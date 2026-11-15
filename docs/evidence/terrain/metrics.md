@@ -80,6 +80,19 @@ The prescribed Chromium executable reports SwiftShader; the browser closed succe
 - Seeded massif counts and axes remove fixed seven-slot repetition, but the central valley and connecting envelope still impose a visible radial framework.
 - Snow depends on slope and aspect; very steep faces retain little snow. Neither snow rendering nor the views establish full alpine-style acceptance.
 
+## Tuning lessons
+
+Further trials were rejected; [their measured summaries](v3/rejected-trials.json)
+are separate from the committed candidate’s evidence. Restricting the broad
+apron to the inner range recovered Hack .519–.534 on seeds 1/42/99, but their
+low-belt medians returned to about 42–43° and cliffs covered about 48–49% of
+land. A final height compression reduced those slopes, but attempts to retain
+the cols and peaks either left too many low cliffs or made eroded divide
+sharpness worse than base. Stronger fine incision alone did not recover Hack.
+These trials were reverted; their temporary parameters are not the defaults.
+The main unresolved issue is organizing drainage on the final gentle landform,
+without remapping away the coarse erosion or steepening the coastal hills.
+
 ## Engineering checks and timing
 
 `make test` and `make wasm-test` pass. `build/terrain_test --heavy` independently passes
