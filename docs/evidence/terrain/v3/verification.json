@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-15",
+  "generator_version": 3,
+  "acceptance": "INCOMPLETE",
+  "checks": [
+    {
+      "command": "nice -n 10 make test",
+      "exit_code": 0,
+      "result": "PASS: terrain smoke, seven metrics tests, core, combat, tournament arithmetic and combat goldens"
+    },
+    {
+      "command": "nice -n 10 build/terrain_test --heavy",
+      "exit_code": 0,
+      "result": "PASS: W12 and W15 slope checks on all six seeds at N=1024"
+    },
+    {
+      "command": "source ~/emsdk/emsdk_env.sh; nice -n 10 make terrain-test",
+      "exit_code": 2,
+      "result": "FAIL: strict natural-structure acceptance. Seed 1 Rb 6.2583 outside [3,5]. All six Hack fits below .5; four Rb fits above 5. Parity prerequisite passes. Full metrics JSON retained. Heavy recipe not reached; run separately."
+    },
+    {
+      "command": "source ~/emsdk/emsdk_env.sh; nice -n 10 make wasm-test",
+      "exit_code": 0,
+      "result": "PASS: three small goldens, eight terrain native/WASM hashes and W13 bound; combat golden replays and encounters"
+    },
+    {
+      "command": "nice -n 10 cc -O1 -g -std=c99 -fno-fast-math -ffp-contract=off -fsanitize=address,undefined -fno-omit-frame-pointer -Icore/include tests/test_terrain.c core/src/terrain.c core/src/rng.c -o build/verify/terrain_sanitize -lm; nice -n 10 build/verify/terrain_sanitize --heavy",
+      "exit_code": 0,
+      "result": "PASS: full six-seed run, no sanitizer report"
+    },
+    {
+      "command": "cc -O0 --coverage with deterministic flags; native smoke; gcov -b",
+      "exit_code": 0,
+      "result": "98.90% of 819 terrain lines; 98.85% branches executed; 91.19% taken at least once"
+    },
+    {
+      "command": "NODE_PATH=/home/diego/Desarrollo/cpore-wt/_agent/node_modules nice -n 10 node tools/terrain/capture.cjs --no-base",
+      "exit_code": 0,
+      "result": "PASS: four terrains, 12 terrain images and two lab smoke images; SwiftShader asserted, no page errors, browser closed"
+    },
+    {
+      "command": "nice -n 10 python3 tools/terrain/sheet.py; UV_PYTHON_DOWNLOADS=never nice -n 10 uv run --no-project --python /usr/bin/python3 --with matplotlib python tools/terrain/plot_slopes.py",
+      "exit_code": 0,
+      "result": "PASS: shape-v3.png and slopes-v3.png produced"
+    }
+  ],
+  "open_issues": [
+    "Strict Rb/Hack acceptance fails; tests intentionally retain their exact requested ranges.",
+    "Cliff-band and cirque readability remains weak; central-valley framework remains visible.",
+    "Moraine and stream relief added, but distinct boulder bumps not implemented.",
+    "No owner visual approval and no game/world integration."
+  ]
+}

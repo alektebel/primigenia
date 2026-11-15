@@ -1,0 +1,63 @@
+{
+  "node": "v26.13.0",
+  "platform": "linux",
+  "arch": "x64",
+  "rows": [
+    {
+      "seed": 1,
+      "n": 256,
+      "hash": "7b5ba480c4612e6b",
+      "native_seconds": 0.2552,
+      "wasm_seconds": 0.27489127299999994
+    },
+    {
+      "seed": 7,
+      "n": 256,
+      "hash": "ef27969550b6be30",
+      "native_seconds": 0.2214,
+      "wasm_seconds": 0.27873863100000007
+    },
+    {
+      "seed": 42,
+      "n": 256,
+      "hash": "4da50f7a615c34d3",
+      "native_seconds": 0.2238,
+      "wasm_seconds": 0.2825480379999999
+    },
+    {
+      "seed": 99,
+      "n": 256,
+      "hash": "8cdeef6d0e65c8e4",
+      "native_seconds": 0.247,
+      "wasm_seconds": 0.2724449020000002
+    },
+    {
+      "seed": 1234,
+      "n": 256,
+      "hash": "e3b689e2c05dd90a",
+      "native_seconds": 0.2706,
+      "wasm_seconds": 0.27834002599999985
+    },
+    {
+      "seed": 31337,
+      "n": 256,
+      "hash": "348755e40bf5043e",
+      "native_seconds": 0.2813,
+      "wasm_seconds": 0.323137886
+    },
+    {
+      "seed": 1,
+      "n": 1024,
+      "hash": "d4f59279cfc2b84a",
+      "native_seconds": 3.6119,
+      "wasm_seconds": 4.769662686999999
+    },
+    {
+      "seed": 42,
+      "n": 1024,
+      "hash": "5d1448435119d6b6",
+      "native_seconds": 3.7828,
+      "wasm_seconds": 4.743491747000002
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+File 'core/src/terrain.c'
+Lines executed:98.90% of 819
+Branches executed:98.85% of 522
+Taken at least once:91.19% of 522
+Calls executed:97.12% of 243
+Creating 'terrain.c.gcov'
+
+Lines executed:98.90% of 819

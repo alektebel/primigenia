@@ -107,8 +107,8 @@ function albedo(i,mode){
   c=mix(c,C.scree,loose*step(.30,.55,slope)*(1-step(1.0,1.4,slope))*.9);
   c=mix(c,C.gravel,loose*(1-step(.12,.35,slope))*.55);
   c=mix(c,C.sand,1-step(1.5,6,h));
-  const snowline=325-north*50-Math.min(30,sed*10);
-  c=mix(c,C.snow,step(snowline,snowline+60,h)*(1-step(1.5,2.6,slope)*.85));
+  const snowline=290-north*50-Math.min(30,sed*10);
+  c=mix(c,C.snow,step(snowline,snowline+60,h)*(1-step(1.5,2.6,slope)*.65));
   if(area>=CHANNEL_M2)c=mix(c,C.river,.55+.25*step(8e3,2e5,area));
   else c=mix(c,[c[0]*.82,c[1]*.9,c[2]*.84],step(1500,CHANNEL_M2,area)*.6);
   return c;
@@ -194,7 +194,7 @@ for(const id of ['warp','ridge','stream','droplets','erosion','thermal'])$(id).a
 $('controls').addEventListener('submit',event=>{
   event.preventDefault();if(busy||!$('controls').reportValidity())return;
   busy=true;document.body.dataset.error='false';$('generate').disabled=true;$('status').textContent='A world is taking shape…';$('progress').value=0;
-  worker.postMessage({engine:query.get('engine')==='v1'?'v1':'current',seed:Number($('seed').value),n:Number($('resolution').value),base:$('base').checked,
+  worker.postMessage({engine:['v1','v2'].includes(query.get('engine'))?query.get('engine'):'current',seed:Number($('seed').value),n:Number($('resolution').value),base:$('base').checked,
     warp:Number($('warp').value),ridge:Number($('ridge').value),stream:Number($('stream').value),droplets:Number($('droplets').value),erosion:Number($('erosion').value),thermal:Number($('thermal').value)});
 });
 $('shading').addEventListener('change',recolor);$('drainage').addEventListener('change',hillshade);$('reset').addEventListener('click',cameraReset);
@@ -215,7 +215,7 @@ $('scene').addEventListener('keydown',e=>{
 });
 window.addEventListener('pagehide',()=>{worker.terminate();renderer.dispose();},{once:true});
 // Query parameters are also the capture interface: no second terrain implementation.
-// seed, n, base=1, view=valley, map=<pixels>, mesh=<segments>, engine=v1 (phase-A module, if built).
+// seed, n, base=1, view=valley, map=<pixels>, mesh=<segments>, engine=v1 or v2 (older module, if built).
 if(query.has('seed'))$('seed').value=query.get('seed');if(query.has('n'))$('resolution').value=query.get('n');
 if(query.has('map')){const px=Math.max(64,Math.min(2048,Number(query.get('map'))||512));$('map').width=px;$('map').height=px;}
 $('base').checked=query.get('base')==='1';cameraReset();$('controls').requestSubmit();

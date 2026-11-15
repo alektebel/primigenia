@@ -1,174 +1,118 @@
-# Terrain structure, shape and performance evidence
+# Terrain version 3: evidence and unresolved acceptance
 
-Measured 2026-11-15 on generator **version 2** (W11 shape pass). Defaults:
-N=1024, 3,600 m square, 48/16/6 stream-power steps at N/4, N/2 and N, 80,000
-droplets, 8 scree sweeps. "Base" turns all three off and keeps the same shape
-function and drainage analysis. Seeds are 1, 7 and 42. "Phase A" rows are the
-version-1 generator (commit `6336202`, 2,000 m square, 70,000 droplets),
-rebuilt from git and measured with the same tool. Heavy processes ran with
-`nice -n 10`.
+Measured 2026-11-15 at N=1024, with a 3.6 km square and the six prescribed seeds.
+**This candidate is incomplete. `make terrain-test` fails the strict drainage gate.**
+W12, the slope-distribution checks, paired shape improvements and native/WASM parity pass.
+No owner approval or visual W15 acceptance is claimed.
 
-Pictures: [shape-v2.png](shape-v2.png) puts phase A seed 42 above version 2
-seeds 42, 1 and 7, each from the fixed oblique camera, the valley-floor camera
-and as hillshade with drainage.
+Pictures: [v2/v3 shape sheet](shape-v3.png), [before/after slope histogram](slopes-v3.png).
+Raw data: [six-seed measurements](v3/metrics.json), [v2 seed 42](v3/metrics-v2-seed42.json),
+[parity](v3/parity.json), [browser](v3/browser.json), [verification](v3/verification.json).
 
-## What is measured
+## Measurement definitions
 
-The channel threshold is **8,000 m²** of contributing area. Only land (height
-above 0) can be a channel; the sea is an outlet. Directions in the dump are the
-generator's routed receivers.
+The drainage measurements retain the v2 definitions and the **8,000 m²** channel threshold.
+Only land above sea level is a channel. Directions are the generator’s routed receivers.
 
-- **Rb**: Horton regression of Strahler segment counts, as before. Target 3–5.
-- **Hack h**: OLS of log(longest divide-to-outlet path) on log(area) at
-  independent basin outlets, as before. Target 0.5–0.6.
-- **HI**: hypsometric integral, (mean − min)/(max − min), sea floor included.
-- **Drainage density**: channel length per land area, km/km².
-- **Valley depth** (new): mean, over channel cells, of how far the channel lies
-  below the mean ground on a 75 m circle around it. A stream crossing a plane
-  scores 0 at any slope; only a cut valley scores.
-- **Ridge sharpness** (new): measured on drainage divides, the lines between
-  the hillslopes of two different channel segments (a segment starts at a
-  channel head and below every confluence, so the two banks of one stream do
-  not make a divide). At each divide cell: the mean fall 10 m to both sides,
-  across the best of four axes, and 0 where the divide is not a crest. Mean
-  over divide cells, rise/run. "Crest" is the fraction of divide cells that
-  are crests at all.
+- **Rb:** Horton regression of log Strahler segment counts against stream order; target 3–5.
+- **Hack h:** OLS of log longest divide-to-outlet length against log basin area at independent outlets; target .5–.6. No nested junction samples enter the acceptance fit.
+- **Valley depth:** channel height subtracted from mean ground on a 75 m circle, averaged over channel cells.
+- **Divide sharpness:** mean symmetric fall 10 m to both sides of drainage divides, choosing the strongest of four axes; non-crests contribute zero. Same channel-segment labeling and distances as v2.
+- **Low-belt median:** central-difference slope in degrees for land strictly between 42 and 192 m (reference valley floor plus 0–150 m); required 12–30°.
+- **Cliff share:** fraction of all land with slope above 45°; required 8–25%.
+- **High cliffs:** fraction of those cliffs above 192 m; required at least 60%.
+- The histogram uses 5° bins over all land, normalized by land-cell count.
 
-## Results
+Analytic-plane tests cover slope units and normalization. Synthetic acceptance tests reject
+out-of-range Rb/Hack and slope results. The loose v2 tolerances (Rb ±.5, h ±.05)
+have been removed. Failures still write the complete raw JSON for diagnosis.
 
-| Gen | Seed | Stage | Channel cells | Strahler segments | Rb | Hack h | R² | Basins | HI | Density | Valley depth m | Ridge sharpness | Crest | Peak m |
-|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| A | 1 | base | 9784 | 1:96, 2:21, 3:5 | 4.382 | 0.5346 | 0.91 | 18 | 0.293 | 5.76 | 6.6 | 0.094 | 0.24 | 586 |
-| A | 1 | eroded | 14097 | 1:164, 2:33, 3:9, 4:3 | 3.782 | 0.5112 | 0.89 | 24 | 0.295 | 8.48 | 8.0 | 0.170 | 0.43 | 581 |
-| A | 7 | base | 10235 | 1:111, 2:32, 3:8, 4:1 | 4.718 | 0.4719 | 0.85 | 23 | 0.300 | 5.98 | 6.0 | 0.093 | 0.25 | 570 |
-| A | 7 | eroded | 16483 | 1:160, 2:39, 3:12, 4:3 | 3.709 | 0.5258 | 0.93 | 23 | 0.302 | 9.94 | 6.9 | 0.174 | 0.43 | 563 |
-| A | 42 | base | 10426 | 1:109, 2:27, 3:6, 4:1 | 4.748 | 0.4709 | 0.91 | 20 | 0.313 | 6.19 | 6.9 | 0.102 | 0.25 | 571 |
-| A | 42 | eroded | 16388 | 1:170, 2:42, 3:12, 4:2 | 4.298 | 0.4985 | 0.91 | 23 | 0.316 | 9.92 | 8.3 | 0.175 | 0.43 | 564 |
-| v2 | 1 | base | 13963 | 1:228, 2:52, 3:9, 4:2, 5:1 | 4.103 | 0.4540 | 0.88 | 71 | 0.189 | 8.08 | 7.8 | 0.375 | 0.59 | 463 |
-| v2 | 1 | eroded | 13527 | 1:230, 2:53, 3:9, 4:2, 5:1 | 4.118 | 0.5108 | 0.93 | 76 | 0.176 | 8.08 | **26.4** | **0.490** | 0.79 | 434 |
-| v2 | 7 | base | 13860 | 1:245, 2:57, 3:13, 4:1 | 6.039 | 0.4630 | 0.86 | 73 | 0.185 | 7.78 | 8.5 | 0.384 | 0.62 | 488 |
-| v2 | 7 | eroded | 13481 | 1:206, 2:45, 3:9, 4:2, 5:1 | 3.963 | 0.4986 | 0.94 | 72 | 0.168 | 7.79 | **27.9** | **0.495** | 0.80 | 472 |
-| v2 | 42 | base | 14530 | 1:237, 2:59, 3:14, 4:3, 5:1 | 4.021 | 0.4649 | 0.90 | 68 | 0.165 | 8.14 | 8.4 | 0.465 | 0.63 | 520 |
-| v2 | 42 | eroded | 13632 | 1:223, 2:52, 3:9, 4:2 | 4.902 | 0.5106 | 0.94 | 71 | 0.157 | 7.88 | **26.0** | **0.496** | 0.79 | 482 |
+## Six-seed results
 
-Reading it:
+| Seed | Rb | Hack h | Valley depth, base → eroded (m) | Divide sharpness, base → eroded |
+|---|---:|---:|---:|---:|
+| 1 | 6.2583 | 0.4745 | 8.35 → 13.78 | 0.1504 → 0.2931 |
+| 7 | 3.9969 | 0.4713 | 8.62 → 13.46 | 0.0966 → 0.3045 |
+| 42 | 6.2075 | 0.4571 | 7.63 → 12.51 | 0.1195 → 0.2630 |
+| 99 | 6.4299 | 0.4614 | 9.21 → 12.16 | 0.1127 → 0.2721 |
+| 1234 | 3.9991 | 0.4725 | 9.67 → 13.93 | 0.1486 → 0.3036 |
+| 31337 | 6.2481 | 0.4683 | 8.18 → 13.62 | 0.1310 → 0.2721 |
 
-- **Valley depth separates base from eroded by a factor of three** in version 2
-  (about 8 m to 26–28 m on every seed). In phase A erosion moved it from about
-  6.5 m to about 7.7 m: the reviewer's "it only scratches rills" as a number.
-- **Ridge sharpness rises on every seed** in version 2 (0.375 → 0.490,
-  0.384 → 0.495, 0.465 → 0.496) and the share of divides that are crests goes
-  from about 0.6 to 0.8. Seed 42's margin is small, 0.031: its base is already
-  creased by the ridged noise. Eroded version 2 is about 2.8 times phase A's
-  eroded value (0.17).
-- **Rb** is in 3–5 for all three eroded maps; seed 7's base is not (6.04).
-- **Hack h** is 0.511, 0.499 and 0.511 eroded, against 0.454–0.465 base. Seed 7
-  is 0.0014 under the strict lower bound. Fits now rest on 71–76 independent
-  basins, not 18–24, because the island has a whole coast to drain to.
-- **HI** falls from about 0.31 to about 0.17. Most of that is the sea floor
-  entering the height range and the lowland around the range, not erosion.
-- **Drainage density** barely changes with erosion in version 2 (the threshold
-  is an area, and the island's area is the same). It is reported, not gated.
+Both shape measures improve on every seed, with positive margins. Their absolute values
+are lower than v2’s because slopes are gentler. Drainage is a regression: **all six Hack
+fits miss .5, and seeds 1, 42, 99 and 31337 miss Rb 5.** The first failing gate is seed 1,
+Rb 6.2583. The test remains red; the version bump does not signify acceptance.
 
-The interval gap used in phase A, `distance(Rb,[3,5])/2 + distance(h,[0.5,0.6])/0.1`,
-goes 0.460 → 0, 0.890 → 0.014 and 0.351 → 0 for seeds 1, 7 and 42.
+| Seed | Low median ° | Land >45° | Cliffs above 192 m | Flat start cells | Peak m |
+|---|---:|---:|---:|---:|---:|
+| 1 | 27.14 | 17.39% | 67.04% | 97.76% | 576.15 |
+| 7 | 27.28 | 18.37% | 68.91% | 97.23% | 611.04 |
+| 42 | 26.00 | 14.69% | 65.95% | 97.18% | 581.48 |
+| 99 | 27.04 | 17.76% | 65.33% | 98.01% | 507.47 |
+| 1234 | 27.71 | 17.63% | 70.65% | 96.79% | 560.04 |
+| 31337 | 25.97 | 16.50% | 68.48% | 96.01% | 571.23 |
 
-`make terrain-test` now fails unless, on every seed, eroded beats base on both
-valley depth and ridge sharpness, eroded Rb is within 0.5 of [3,5] and eroded
-Hack h within 0.05 of [0.5,0.6]. The phase-A gate compared interval gaps
-between base and eroded; it could not fail a seed whose base was already in
-range, which is why it is replaced.
+All six pass the slope gate and the connected W12 guarantees: ≥90% of cells within
+90 m of the centre below 10°; lake bottom below 30 m and a held depth of at least 10 m;
+a connected start-to-sea path below start+5 m; with that gap blocked, no escape below
+100 m but an escape below 300 m; and peaks above the strengthened 440 m test bound.
+The weakest peak is 507.47 m, 107.47 m above W12’s original 400 m requirement.
 
-## Limits of these numbers
+## Before and after
 
-- Ridge sharpness was first tried on "cells no water flows into" and on plain
-  local maxima. On both, the version-2 **base beat the eroded map**, because
-  the ridged noise puts thin sharp creases everywhere and erosion removes those
-  that are not divides. The divide-based measure is the one that asks the
-  question the pictures ask (are the ridges between valleys sharp?), but it was
-  chosen after seeing that; treat the 0.03 margin on seed 42 accordingly.
-- Slopes are steep. Of the ground above 100 m, 24–25% lies at 40–50°, 35–39%
-  at 50–60° and 20–23% at 60–70° (phase A eroded seed 42: 15%, 19%, 25%, plus
-  16% above 70°). The base is gentler than the eroded map: stream power cuts
-  until valley walls stand at the bedrock angle.
-- Pooled Hack fits (junctions and outlets, correlated samples) stay under the
-  range: 0.393/0.404/0.419 base and 0.448/0.419/0.455 eroded for seeds 1/7/42
-  ([metrics-pooled.json](metrics-pooled.json)).
-- Three seeds, one resolution, one synthetic island. No confidence intervals
-  and no comparison with real terrain.
+For seed 42, v2’s low-belt median is **47.72°**, its cliff share **49.91%** and its high-cliff
+fraction **29.92%**. V3 changes those to **26.00°**, **14.69%** and **65.95%**. The before
+metrics use the original v2 dump, not the v3 base. The accompanying histogram uses the
+same resolution, slope operator and land mask definition.
 
-## Tuning notes
+The shape sheet has four rows: v2 seed 42, then v3 seeds 42, 1 and 7. Columns are the
+fixed oblique view, eye height 2.2 m above the valley floor, and top hillshade with drainage.
+All rows use the current lab’s same cameras and shading; v2 is rebuilt into a separate
+ignored WASM directory. [Browser metadata](v3/browser.json) records versions, hashes,
+errors and timing. Four page loads produced 12 terrain views plus two lab smoke images.
+The prescribed Chromium executable reports SwiftShader; the browser closed successfully.
 
-What was tried, in order, and why it changed:
+## What remains visibly weak
 
-1. A lobed ring with a tent profile and spur-modulated width, plus stream
-   power: richly dissected flanks, but still one continuous crest and radial
-   drainage on both sides. It read as an eroded caldera.
-2. Seven massifs over a low connecting ridge: separate mountains, saddles of
-   different depth, valleys between massifs. This is the change that removed
-   the crater look.
-3. Stream power wore every ridge down as fast as its gullies cut, because at
-   one cell of area the incision term does not vanish. A hillslope threshold
-   fixed it.
-4. 260,000 strong droplets refilled the valleys stream power had cut (valley
-   depth fell from about 30 m to 11 m in the test that found it) and blurred the crests. They are now
-   80,000 and weaker, and run before the fine stream-power pass.
-5. A 3,200 m square left the range too little room; it is 3,600 m.
-6. A single bedrock angle left every wall at one slope; it now varies with a
-   rock-strength noise.
+- Lower approaches are gentler and mountain axes form longer ridges, but steep upper faces still read as smooth or fluted from the valley. Rock-strength bands are present in the model; they do not yet make consistently clear ledges.
+- Cirque and trough geometry is a proxy, and several bowls remain too subtle or too low to read as high glacial headwalls.
+- Mouth cones and the low moraine/stream relief exist, but fans are modest and the floor remains visually sparse. Distinct small boulder bumps were not added.
+- Seeded massif counts and axes remove fixed seven-slot repetition, but the central valley and connecting envelope still impose a visible radial framework.
+- Snow depends on slope and aspect; very steep faces retain little snow. Neither snow rendering nor the views establish full alpine-style acceptance.
 
-## Parity and timings
+## Engineering checks and timing
 
-Machine: x86-64 Linux, **AMD Ryzen AI 7 350**, GCC 16.2.1, Emscripten 7.0.0,
-Node v26.13.0. Native and WASM use `-O2 -std=c99 -fno-fast-math -ffp-contract=off`.
-Timings surround generation only; single observations under normal load.
-Exact values are in [parity.json](parity.json).
+`make test` and `make wasm-test` pass. `build/terrain_test --heavy` independently passes
+all six W12 and slope checks. `make terrain-test` exits 2 because its metrics prerequisite
+fails; its final heavy-test recipe therefore does not run in that invocation.
 
-| Seed | N | Native s | Node/WASM s | Hash (both) | Phase A native / WASM s |
-|---|---:|---:|---:|---|---|
-| 1 | 256 | 0.232 | 0.288 | `64441dac0935b95d` | 0.673 / 0.750 |
-| 7 | 256 | 0.241 | 0.292 | `d14d5771ab85cfd3` | 0.647 / 0.698 |
-| 42 | 256 | 0.234 | 0.286 | `76446142865887e8` | 0.682 / 0.776 |
-| 1 | 1024 | 2.605 | 3.555 | `9691c6eff8be38cc` | 1.298 / 1.356 |
+Native/WASM parity covers all six seeds at N=256, seeds 1 and 42 at N=1024, and all three
+N=32 golden fixtures. The latest recorded N=1024 WASM times are 4.77 and 4.74 s, below
+the 10 s bound. Browser observations are 4.66–5.05 s for the three v3 maps. These are
+single observations under normal load, not a benchmark distribution.
 
-All four parity cases match, as do the three re-recorded N=32 goldens through
-the WASM ABI. N=1024 costs about 2.6 times phase A in WASM and stays well
-inside W13's ~10 s. In the lab's Web Worker under SwiftShader Chromium the same
-generation reported 4.7–5.4 s ([browser.json](browser.json)).
-
-## Vista evidence
-
-Chromium 1254 with only `--use-angle=swiftshader --enable-unsafe-swiftshader`;
-[browser.json](browser.json) records the renderer and each terrain's hash and
-time. All pictures are N=1024 maps on a 512-segment mesh with the lab's baked
-shading; the phase-A row uses the same shading and cameras on the phase-A maps.
-
-| Terrain | From above | Valley floor | Hillshade + drainage |
-|---|---|---|---|
-| Phase A, seed 42 | [oblique](before-42-oblique.png) | [valley](before-42-valley.png) | [top](before-42-top.png) |
-| v2 base, seed 42 | [oblique](base-42-oblique.png) | [valley](base-42-valley.png) | [top](base-42-top.png) |
-| v2, seed 42 | [oblique](after-42-oblique.png) | [valley](after-42-valley.png) | [top](after-42-top.png) |
-| v2, seed 1 | [oblique](after-1-oblique.png) | [valley](after-1-valley.png) | [top](after-1-top.png) |
-| v2, seed 7 | [oblique](after-7-oblique.png) | [valley](after-7-valley.png) | [top](after-7-top.png) |
-
-The capture also exercises the five surface modes, both views, keyboard camera,
-reset, drainage toggle, invalid seed rejection, regeneration and mobile
-overflow ([lab-desktop.png](lab-desktop.png), [lab-mobile.png](lab-mobile.png)).
-No owner approval and no normal-browser frame rate is claimed.
+Native smoke coverage is **98.90% of 819 terrain lines**, **98.85% of branches executed**,
+and **91.19% taken at least once** ([gcov output](v3/coverage.txt)). Full six-seed ASan/UBSan
+results are recorded in [verification.json](v3/verification.json). No old v2 coverage or
+performance result is represented as a new run.
 
 ## Reproduce
 
 ```sh
-nice -n 10 make terrain-test
-nice -n 10 python3 tools/terrain/metrics.py \
-  build/terrain/terrain-{base,eroded}-{1,7,42}.bin --pooled \
-  --json build/terrain/metrics-pooled.json
-# Serve the repository root on 8031, then:
+nice -n 10 make test
+nice -n 10 build/terrain_test --heavy
+source ~/emsdk/emsdk_env.sh
+nice -n 10 make terrain-test   # expected failure: strict Rb/Hack acceptance
+nice -n 10 make wasm-test
+# After starting the repository-root HTTP server on port 8031:
 NODE_PATH=/home/diego/Desarrollo/cpore-wt/_agent/node_modules \
-  nice -n 10 node tools/terrain/capture.cjs
-python3 tools/terrain/sheet.py
+  nice -n 10 node tools/terrain/capture.cjs --no-base
+nice -n 10 python3 tools/terrain/sheet.py
+# Copy the generated metrics/parity JSON into v3/ before plotting:
+UV_PYTHON_DOWNLOADS=never nice -n 10 uv run --no-project --python /usr/bin/python3 \
+  --with matplotlib python tools/terrain/plot_slopes.py
 ```
 
-Raw numbers: [metrics.json](metrics.json), [metrics-pooled.json](metrics-pooled.json)
-and [metrics-phase-a.json](metrics-phase-a.json). Maps and WASM stay under
-ignored `build/`.
+The earlier [v2 raw measurements](metrics.json), [pooled sensitivity fit](metrics-pooled.json),
+[phase-A measurements](metrics-phase-a.json) and [v2 sheet](shape-v2.png) remain unchanged.
+Game/world integration, cache, loading story, islets, caves and other biomes are outside this work.

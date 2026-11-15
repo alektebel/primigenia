@@ -1,0 +1,13 @@
+W15 seed 1: low 385223 below12 0.065 above30 0.404 steep 0.174 high 0.670 peak 576.2
+W12 seed 1: 97.76% flat within 90m; lake holds >=10m; river gap <= start+5m; col between 100 and 300m; peak 576.15m
+W15 seed 7: low 384212 below12 0.063 above30 0.408 steep 0.184 high 0.689 peak 611.0
+W12 seed 7: 97.23% flat within 90m; lake holds >=10m; river gap <= start+5m; col between 100 and 300m; peak 611.04m
+W15 seed 42: low 397052 below12 0.063 above30 0.359 steep 0.147 high 0.659 peak 581.5
+W12 seed 42: 97.18% flat within 90m; lake holds >=10m; river gap <= start+5m; col between 100 and 300m; peak 581.48m
+W15 seed 99: low 386099 below12 0.070 above30 0.397 steep 0.178 high 0.653 peak 507.5
+W12 seed 99: 98.01% flat within 90m; lake holds >=10m; river gap <= start+5m; col between 100 and 300m; peak 507.47m
+W15 seed 1234: low 377818 below12 0.055 above30 0.416 steep 0.176 high 0.707 peak 560.0
+W12 seed 1234: 96.79% flat within 90m; lake holds >=10m; river gap <= start+5m; col between 100 and 300m; peak 560.04m
+W15 seed 31337: low 390694 below12 0.070 above30 0.364 steep 0.165 high 0.685 peak 571.2
+W12 seed 31337: 96.01% flat within 90m; lake holds >=10m; river gap <= start+5m; col between 100 and 300m; peak 571.23m
+terrain: PASS

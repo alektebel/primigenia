@@ -300,7 +300,7 @@ def metrics(dump, area_m2, pooled=False):
     median=low[len(low)//2] if low else None
 
     return {
-        "n": n, "size": size, "seed": dump["seed"], "flags": dump["flags"],
+        "version": dump.get("version"), "n": n, "size": size, "seed": dump["seed"], "flags": dump["flags"],
         "area_m2": area_m2, "min_cells": min_cells, "hack_sampling": "pooled" if pooled else "outlets",
         "channel_cells": n_channel, "segments": seg, "ratios": ratios,
         "rb": rb, "rb_how": rb_how, "hack": hack, "hack_r2": hack_r2, "hack_n": len(points),
@@ -402,6 +402,8 @@ def main():
             m = metrics(load_dump(path), args.area, args.pooled)
             rows.append(m)
             print(fmt(m))
+    if args.json:
+        Path(args.json).write_text(json.dumps(rows,indent=2)+"\n")
     if args.check:
         if not args.cli:
             ap.error("--check requires --cli for paired base/eroded data")
@@ -412,8 +414,6 @@ def main():
                 raise SystemExit(str(error))
         print("shape PASS: eroded valley depth and ridge sharpness beat base on every seed")
         print("natural structure PASS: Rb in [3,5], Hack h in [0.5,0.6]; W15 slope distribution PASS")
-    if args.json:
-        Path(args.json).write_text(json.dumps(rows,indent=2)+"\n")
 
 
 if __name__ == "__main__":

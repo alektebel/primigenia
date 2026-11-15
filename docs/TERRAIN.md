@@ -1,242 +1,187 @@
-# Eroded terrain (W11–W13, generator version 2)
+# Eroded terrain (W11–W15, generator version 3 candidate)
 
-The standalone generator is `core/include/cpore/terrain.h` and
-`core/src/terrain.c`. From a seed it produces a 3.6 km square holding one
-island: a flat start valley with a lake, a chain of massifs around it, a river
-gap that drains the valley to the sea, cols between the massifs, and a coast.
-The default seed is **1**. Phase A supplied the engineering (determinism,
-parity, tests); this version reshapes the range and its erosion, because the
-phase-A result read as a crater wall with scratched slopes. Game integration
-still belongs to phase B. It does not replace the old land-stage height function.
+The standalone generator lives in `core/include/cpore/terrain.h` and
+`core/src/terrain.c`. It produces an island about 3.2 km across inside a
+3.6 km square (W14), with a sheltered start valley, lake, river gap, cols,
+mountains and coast. It is separate from the game terrain and world simulation.
 
-Before and after, three views each: [evidence/terrain/shape-v2.png](evidence/terrain/shape-v2.png).
+**W11-A3 is not fully accepted.** Version 3 passes the six-seed W12 guarantees,
+its alpine slope checks and native/WASM parity, but fails the strict drainage
+requirements: Hack h is 0.457–0.475 and four seeds have Rb above 6. The
+`make terrain-test` gate deliberately fails. Cliff bands and cirques are
+implemented approximations; their visual readability still needs work.
 
-## Run
+Evidence: [v2/v3 comparison](evidence/terrain/shape-v3.png),
+[slope histogram](evidence/terrain/slopes-v3.png) and
+[measurements and open issues](evidence/terrain/metrics.md).
+The old [v2 sheet](evidence/terrain/shape-v2.png) and raw evidence remain intact.
 
-From the repository root:
+## Run and verify
 
 ```sh
-nice -n 10 make test            # native regression suite; terrain smoke is N=32
-nice -n 10 make terrain-test    # 1024 guarantees on seeds 1/7/42, paired metrics, WASM parity
-nice -n 10 make wasm            # combat + terrain ES modules and companion WASM
-nice -n 10 make wasm-test       # existing combat checks plus terrain parity
+nice -n 10 make test                  # PASS
+nice -n 10 build/terrain_test --heavy # PASS: W12 and slopes on six seeds
+source ~/emsdk/emsdk_env.sh
+nice -n 10 make terrain-test          # FAIL: strict drainage gate
+nice -n 10 make wasm-test             # PASS: terrain and combat parity
 nice -n 10 make build/terrain_cli
-nice -n 10 build/terrain_cli stats --seed 1 --n 1024
-nice -n 10 build/terrain_cli dump --seed 7 --n 1024 --out build/map.bin
+nice -n 10 build/terrain_cli stats --seed 42 --n 1024
+nice -n 10 build/terrain_cli dump --seed 42 --n 1024 --out build/map.bin
 nice -n 10 build/terrain_cli hash --seed 1 --n 256 --base
 nice -n 10 python3 -m http.server 8031 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8031/web/terrain-lab/`. It imports
-`build/wasm/cpore_terrain.mjs` from a module Worker; serve the repository root,
-not just `web/`. Three.js r128 uses the same CDN as the existing studio, so
-loading the preview requires network access for that script. No Node package
-installation is needed. If `emcc` is absent from PATH, Make sources
-`~/emsdk/emsdk_env.sh`; no SDK is downloaded.
+Open `http://127.0.0.1:8031/web/terrain-lab/`. The lab imports the terrain
+ES module from a Worker. Serve the repository root; Three.js r128 loads from
+the existing CDN. No Node package installation is needed. Make can source the
+installed `~/emsdk/emsdk_env.sh`; it does not download an SDK.
 
-`stats` prints the height range, land fraction, the start-floor check, the
-lake's bottom and spill level, and two sills found by flooding: the lowest
-level at which water from the start reaches the sea (the river gap), and the
-same with the gap corridor closed (the lowest col).
+`stats` prints height range, land fraction, start-floor flatness, lake bottom
+and spill level, and connected flood sills for the river gap and lowest col.
+These are terrain guarantees, not creature pathfinding tests.
 
-## Pipeline
+## Generation
 
-1. **Base shape.** Sea level is 0 m. No angle is ever computed: the unit vector
-   to a point, scaled, samples 2D gradient noise on a circle, which is a smooth
-   periodic function of direction without trig. Those angular fields move a low
-   connecting ridge in and out, widen and narrow its flanks (spurs with bays
-   between), and shape the coast. On top stand **seven massifs** in hashed slots
-   measured from the river gap, each with its own radius, height, long axis and
-   arête spurs; saddles form where two meet, at different depths. A corridor
-   along the pass direction is the **river gap**: its floor starts just under
-   the valley floor and falls to the sea, so the valley drains instead of being
-   a closed bowl. One **col** is lowered on purpose in the `col_x, col_y`
-   direction. Lower ridges and hills fill the land between the range and the
-   coast. Detail is a ridged multifractal whose octaves are damped by the
-   gradient summed so far (Musgrave's fold with Quílez's derivative trick), so
-   detail sits on crests and floors and the flanks stay clean. The start floor
-   and the lake bowl are unwarped.
-2. **Stream power, coarse to fine.** `dh/dt = −K·√A·S`, solved implicitly from
-   the outlets upstream ([Braun & Willett 2013](https://doi.org/10.1016/j.geomorph.2012.10.008)),
-   which is stable at any K. Incision grows with drainage area, so trunks deepen
-   and branch headward; droplets with a short life cannot gather a valley
-   network. It runs `stream_iters` steps at N/4, a third of that at N/2 and an
-   eighth at N. The base is analytic, so each level samples it afresh and adds
-   the coarser level's height change and sediment, resampled; fine noise is
-   never lost to a blurry upsample. Below about 1,600 m² of catchment the ground
-   counts as hillslope and wears at 2.5% of the rate, so crests are not ground
-   down while their gullies cut. Closed pits fill by half per step and are
-   recorded as sediment. A talus sweep at the **bedrock angle** follows every
-   step; that angle varies with a rock-strength noise (hard bands hold cliffs).
-   The start floor and the lake bowl are exempt.
-3. **Droplets** ([Beyer 2015](https://www.firespark.de/resources/downloads/implementation%20of%20a%20methode%20for%20hydraulic%20erosion.pdf)),
-   80,000 at N. They run before the fine stream-power pass and add gullies too
-   small for it. Evaporation is set so a droplet sheds its load gradually over
-   its life; whatever is left at the end is spread over the brush, not dumped in
-   one cell. A droplet that reaches the sea stops there. The fine stream-power
-   pass then cuts the dams the deposits leave in the valleys.
-4. **Scree.** Fixed sweeps at the loose-material angle move a quarter of the
-   largest excess to the steepest D8 neighbour, alternating direction. What
-   arrives is added to the sediment map. Finite sweeps approach the angle; they
-   do not cap slope.
-5. **Drainage.** Priority flood with an epsilon gradient
-   ([Barnes et al.](https://github.com/r-barnes/Barnes2013-Depressions), the
-   improved +ε variant): each cell is at least 1 mm above the cell that flooded
-   it, so every cell but an outlet has a strictly lower neighbour and D8 on the
-   water level cannot stall or cycle. Outlets are the map edge and every cell at
-   or under the sea. Routing reads height plus a hashed jitter of up to 4% of a
-   cell, which changes nothing on a slope and breaks ties on floors, so channels
-   there wander and join instead of running in parallel lines. The physical
-   height keeps its lake. The same routing is used inside stream power.
+1. **Base geography.** Gradient noise and a warped mountain envelope establish
+   the island, protected start floor, lake bowl, sea-level outlet and col.
+   A seed chooses **5–9 massifs**, with centres rejection-sampled rather than
+   placed in angular slots. Each has a different radius and width. Long axes
+   span 1.8–3.0 times the width; odd seeds share a chain direction, while even
+   seeds choose individual axes. Crowded placements can merge into ridges.
+   A low connecting envelope still encloses the start valley.
+2. **Mountain and valley features.** Smooth summit profiles and rounded folds
+   in the ridged multifractal avoid the discontinuity in the old signed
+   gradient-damping term. Detail is quieter than v2. Every other massif gets
+   a bent, parabolic tributary trough, a hanging bowl and a rising back wall.
+   A shallow, widening cone adds relief at each mouth. These are deterministic
+   geometric glacial/deposition approximations, not a glacier simulation.
+   The start floor has low moraine-like noise and a shallow sinuous stream bed
+   leading towards the lake. The protected centre remains gently walkable.
+3. **Coarse erosion.** Stream power `dh/dt = −K·sqrt(A)·S` runs 48 steps at
+   N/4 and 16 at N/2, solved implicitly downstream to upstream
+   ([Braun & Willett](https://doi.org/10.1016/j.geomorph.2012.10.008)). Each
+   refinement resamples the analytic base and adds the preceding height delta
+   and sediment. Hillslopes below about 1,600 m² of catchment erode more slowly.
+   Pits half fill each step; thermal transport follows. Rock strength varies
+   with both spatial noise and noise-shifted 90 m height bands.
+4. **Lowland shaping.** Before fine transport, a smooth hypsometric remap
+   compresses low relief, steepens gradually into the upper crown, and adds a
+   broad, noise-varied apron under the range. The start floor and lake blend
+   back to their original elevations; the river-gap corridor excludes uplift.
+   This stage is not mass-conserving. Applying it after coarse erosion is a
+   current limitation: it can reorganize the drainage that erosion formed.
+5. **Fine transport.** 80,000 deterministic droplets add small gullies and
+   deposits ([Beyer](https://www.firespark.de/resources/downloads/implementation%20of%20a%20methode%20for%20hydraulic%20erosion.pdf)).
+   Their erosion guard grows with height, protecting meadow approaches.
+   Six fine stream-power steps follow; their K also grows with height and
+   varies with a catchment-scale noise field. Fine rock relaxation is gentler
+   below 300 m. Eight final scree sweeps approach the loose-material angle.
+   Hydraulic and thermal transport conserve mass independently; the whole
+   generator, including base shaping and stream incision, does not.
+6. **Drainage.** Priority flood adds a 1 mm epsilon gradient
+   ([Barnes et al.](https://github.com/r-barnes/Barnes2013-Depressions)). D8
+   receivers form a DAG and every land cell drains to sea or the edge. Routing
+   uses a small positive hashed jitter (up to 4% of a cell) to break flat ties.
+   The physical height retains lakes. The completed water level, flow and
+   sediment maps drive lab materials.
 
-Hydraulic and thermal transport conserve the height sum; stream power does not
-(detachment-limited: what it cuts leaves the map), and tests check each.
+The strongest current result is the lowland slope distribution. On seed 42,
+its 42–192 m median changes from **47.72° in v2 to 26.00° in v3**. The share
+of all land above 45° falls from **49.91% to 14.69%**, and 65.95% of those
+remaining cliffs are above 192 m. All six evidence seeds pass the same checks.
+These numbers do not establish visual W15 acceptance.
 
-## Parameters and units
+## Defaults, units and ownership
 
-`cp_terrain_params_default(&p)` initializes every parameter. Set overrides,
-then call `cp_terrain_validate` or `cp_terrain_generate`, which validates again.
-
-| Group | Default |
+| Parameter | Default |
 |---|---|
-| Seed / N / world width | 1 / 1024 / 3600 m (cell 3.52 m) |
-| Noise | 5 octaves; lowest octave 760 m; warp 240 m; ridge weight 0.60 |
-| Valley | radius 300 m; reference floor 42 m |
-| Range | inner foot 340 m; outer foot 1500 m; relief parameter 470 m |
-| River gap | direction (1, 0.15); half-width 90 m; floor 26 m at the crest line |
-| Col | direction (−0.55, −0.83); crest height 230 m |
-| Coast | mean radius 1600 m; the square edge is always sea |
+| Seed / N / square width | 1 / 1024 / 3600 m |
+| Noise | 5 octaves; wavelength 760 m; warp 240 m; ridge weight 0.60 |
+| Start valley | radius 300 m; reference floor 42 m |
+| Range | inner/outer envelope 340/1500 m; raw relief parameter 780 m |
+| River gap | direction (1, 0.15); half-width 90 m; raw crest-line floor 26 m |
+| Col | direction (−0.55, −0.83); raw height parameter 230 m |
+| Coast | mean base radius 1600 m; square edge remains sea |
 | Lake | centre (−150, 70) m; radius 68 m; depth parameter 34 m |
-| Stream power | 48 steps at N/4 (16 at N/2, 6 at N); K·dt 0.07; bedrock angle 62° |
+| Stream power | 48/16/6 steps; raw K·dt 0.60; bedrock angle 62° before strength variation |
 | Droplets | 80,000; lifetime 64; brush radius 2 cells |
-| Droplet dynamics | inertia 0.30; capacity 2.5; deposition 0.25; erosion 0.30 |
-| Water / speed | evaporation 0.045; gravity 4; minimum capacity slope 0.01 |
+| Droplet dynamics | inertia .30; capacity 2.5; deposition .25; erosion .30 |
+| Water / speed | evaporation .045; gravity 4; minimum capacity slope .01 |
 | Scree | 8 sweeps; talus 38° |
 
-Heights and sediment are float32 metres above sea level, flow is the fraction of
-map area contributing to a cell, slope is rise/run. Sediment is cumulative
-**deposition**: pit fill and talus from the stream-power passes (resampled from
-the coarse levels), droplet deposits and scree. Later erosion may remove
-material already counted.
+Heights and sediment are float32 metres; slope is rise/run. Flow is the
+fraction of the square contributing to a cell. Sediment is cumulative
+historical deposition, including resampled coarse deposits, not final loose
+material thickness. The intervening remap and later erosion can change the
+surface under material already counted.
 
-Coordinates sample cell centres: `((i + 0.5) * size_m / N) - size_m / 2`.
-Map +y is south; north is up in the hillshade. Work counts are absolute and
-part of a world's identity, as is N; a small map is not a downsample of a large
-one. Grids under 64 cells skip the N/4 level and under 32 the N/2 level.
+Coordinates sample cell centres: `((i + .5) * size_m / N) - size_m / 2`.
+Map +y points south. Work counts and N are part of terrain identity; a smaller
+map is not a downsample. Native N is 8–2048; the standalone WASM ABI caps it
+at 1024. Small grids skip coarse levels that would be below 16 cells.
 
-N is 8–2048; the standalone WASM ABI caps N at 1024 to bound its static arena.
-The CLI accepts `--stream`, `--droplets`, `--thermal`, `--lifetime`, `--radius`,
-`--erosion`, `--capacity`, `--stream-k`, `--talus`, `--cliff`, `--relief`,
-`--ridge`, `--octaves`, `--base` and `--out`. `--base` turns off stream power,
-droplets and scree.
+Core allocates nothing. The caller supplies three non-overlapping N² float
+output arrays (`height`, `flow`, `sediment`), one N² float scratch array and
+three N² int32 arrays (`recv`, `ups`, `queue`): **28 MiB at N=1024**. Coarse
+passes reuse those buffers. After generation scratch holds the water level,
+recv the receivers and queue a topological order.
 
-## C ownership and progress
+The synchronous callback is `(stage, done, total, user)`. Stages are base and
+coarse erosion (0), droplets (1), fine erosion and scree (2), drainage (3),
+done (4). Progress is monotone within a stage; zero-work stages may be skipped.
+The WASM ABI remains `ct_config`, `ct_generate`, `ct_map` (height, flow,
+sediment, water level), `ct_hash`, `ct_version` and `ct_size`.
 
-Allocate three non-overlapping N² float arrays for `CpTerrain` (`height`, `flow`,
-`sediment`), one N² float scratch array and three N² int32 arrays for
-`CpTerrainWorkspace` (`recv`, `ups`, `queue`). Core uses **no malloc**: the
-coarse levels live inside those same buffers. Total storage is 28 N² bytes:
-**28 MiB at N=1024**. After generation `scratch` holds the routing water level
-(above the ground where a basin holds a lake), `recv` the receivers and `queue`
-all cells in topological order.
+CLI overrides include `--stream`, `--droplets`, `--thermal`, `--lifetime`,
+`--radius`, `--erosion`, `--capacity`, `--stream-k`, `--talus`, `--cliff`,
+`--relief`, `--ridge`, `--octaves`, `--base` and `--out`. `--base` disables all
+three erosion passes while retaining the analytic geography and remap.
 
-The optional callback receives `(stage, done, total, user)` synchronously.
-Stage 0 is the base and the coarse stream-power passes, 1 the droplets, 2 the
-fine stream-power pass and the scree sweeps, 3 the drainage, 4 done. `done` is
-monotone within a stage. Zero-work stages may be skipped.
+## Determinism and lab evidence
 
-The WASM ABI is `ct_config(seed, n, droplets, thermal, warp, ridge, erosion,
-stream)`, `ct_generate`, `ct_map(layer)` (0 height, 1 flow, 2 sediment, 3 water
-level), `ct_hash`, `ct_version` and `ct_size`.
+Canonical floating arithmetic uses only `+ - * / sqrtf`, comparisons, integer
+hashing and polynomial fades. Normalized vectors replace angle calculations;
+talus angles use a polynomial tangent once. Droplets use their own `CpRng`
+seeded by `seed ^ 0xE501D35D`. Native and WASM compile with
+`-O2 -std=c99 -fno-fast-math -ffp-contract=off`.
 
-## Determinism and hashes
+**Generator version is 3.** The three N=32 golden fixtures (seeds 1/7/42,
+300 droplets, three scree sweeps) were deliberately re-recorded. FNV-1a hashes
+cover version, N, size, height, flow and sediment in little-endian byte order,
+with signed zero canonicalized. Tests never regenerate fixtures.
 
-Official scope matches combat: x86-64 Linux and WASM, both `-O2 -std=c99
--fno-fast-math -ffp-contract=off`. The only floating-point arithmetic feeding
-output is `+ - * / sqrtf` with comparisons, integer hashing and polynomial
-fades. The seven slot directions are literal cos/sin constants; their jitter is
-a rotation by a normalised `(1, j)`. The two angles are converted once with a
-polynomial tangent. Counts are fixed. A dedicated `CpRng` seeded with
-`seed ^ 0xE501D35D` drives the droplets.
+All six seeds match native/WASM at N=256, plus seeds 1 and 42 at N=1024.
+Recorded Node/WASM N=1024 times are **4.77 and 4.74 s** under normal load.
+See [parity.json](evidence/terrain/v3/parity.json). Smoke coverage is 98.90%
+of terrain lines; full six-seed guarantees also pass under ASan/UBSan.
 
-`cp_terrain_hash` is FNV-1a 64 over version, N, size, then height, flow and
-sediment, little-endian, with −0 canonicalized. **The generator version is 2.**
-Every byte changed from version 1, so the three `tests/golden/terrain-*.hash`
-fixtures (seeds 1/7/42, N=32, 300 droplets, 3 scree sweeps, other defaults) were
-re-recorded on purpose for this version. Tests read them; they never regenerate
-them.
+The lab bakes lighting, slope, aspect, cast shadows and materials into a
+full-resolution texture. Snow uses height, slope and aspect; deposits drive
+scree and gravel; routed water drives channels and standing water. It offers
+orbit and valley-floor views, five surface modes and a hillshade map. Queries
+include `seed`, `n`, `base=1`, `view=valley`, `map`, `mesh`, and `engine=v1|v2`.
 
-## Verification and timings
-
-`make terrain-test` checks, on seeds 1, 7 and 42 at N=1024:
-
-| Guarantee | Threshold | Measured (1 / 7 / 42) |
-|---|---|---|
-| Start floor | ≥90% of cells within 90 m of the centre have slope <10° | 100% each |
-| Lake | Centre <30 m; its sublevel set at centre +10 m reaches neither sea nor edge | holds 30.9 / 31.9 / 29.7 m |
-| River gap | A connected path from the start to the sea never rises above start +5 m | sill 41.9 m each (the start itself) |
-| Col | With the gap closed, the sea is unreachable under 100 m and reachable under 300 m | lowest col 163 / 180 / 152 m |
-| Peaks | Maximum height >400 m | 434 / 472 / 482 m |
-
-These prove terrain properties, not creature pathfinding. Seed 1's peak clears
-the 400 m line by 34 m; other seeds are not checked.
-
-Native/WASM parity compares the three small goldens, seeds 1/7/42 at N=256 and
-seed 1 at N=1024: all match. Seed 1 at N=1024 took **2.61 s native and 3.56 s in
-Node/WASM** (phase A: 1.30 s and 1.36 s), inside W13's ~10 s. ASan/UBSan pass on
-the full suite; gcov measures 100% of 755 lines, 99.59% of branches executed and
-93.36% taken. See [the metrics report](evidence/terrain/metrics.md).
-
-Screenshots come from the lab through the agent Playwright install:
+Capture uses only software WebGL, with one page per terrain and three views:
 
 ```sh
-# Keep the server above running, then:
 NODE_PATH=/home/diego/Desarrollo/cpore-wt/_agent/node_modules \
-  nice -n 10 node tools/terrain/capture.cjs
-python3 tools/terrain/sheet.py          # composes shape-v2.png
+  nice -n 10 node tools/terrain/capture.cjs --no-base
+nice -n 10 python3 tools/terrain/sheet.py
+UV_PYTHON_DOWNLOADS=never nice -n 10 uv run --no-project --python /usr/bin/python3 \
+  --with matplotlib python tools/terrain/plot_slopes.py
 ```
 
-The capture script uses only Chromium 1254 with `--use-angle=swiftshader
---enable-unsafe-swiftshader`, asserts SwiftShader, takes three pictures per
-terrain from one page load, and always closes the browser. The "before" row
-needs the phase-A module, which is not kept in the tree: check out
-`core/src/terrain.c`, `core/include/cpore/terrain.h` and
-`apps/terrain_wasm_api.c` from commit `6336202` into a scratch directory and
-build them with the Makefile's terrain `emcc` line into `build/wasm-v1/`.
-Without it the script skips that row.
+The v2 row needs its old module in ignored `build/wasm-v2/`. Rebuild
+`core/src/terrain.c` and `core/include/cpore/terrain.h` from commit `3757e28`
+in a scratch build, with `core/src/rng.c`, `apps/terrain_wasm_api.c` and the
+Makefile's terrain emcc flags. Do not replace current tracked files. The
+script skips the row if that module is absent; sheet composition requires it.
+Chromium is the prescribed `chromium-1254` executable with only
+`--use-angle=swiftshader --enable-unsafe-swiftshader`. The script asserts the
+renderer and closes the browser in `finally`.
 
-## The lab
-
-Lighting is baked from the maps at full resolution into one texture: slope and
-aspect, ambient occlusion and the sun's cast shadow from the height field, then
-materials (meadow, forest on moderate low slopes, alpine turf, banded rock where
-steep or high, scree where sediment lies steep, gravel where it lies flat, sand
-at the shore, snow by altitude, slope and aspect, rivers by contributing area).
-Standing water is where the routing level is more than 0.5 m above the ground;
-channels are not drawn across it. Views: from above (orbit) and from the valley
-floor (eye 2.2 m up). Query parameters `seed`, `n`, `base=1`, `view=valley`,
-`map=<pixels>`, `mesh=<segments>` and `engine=v1` drive captures.
-
-## Remaining scope and known weaknesses
-
-- **Slopes are steep.** Of the ground above 100 m, about 60% stands between
-  40° and 60° and another 20% above 60° (central differences, three seeds). Stream power cuts until walls reach the bedrock angle,
-  and 430–480 m peaks inside a 3.6 km square leave no room for gentler ones.
-  The faces read as steep fluted rock, not as alpine benches and meadows.
-- **World size is 3.6 km, island about 3.2 km.** W1 says about 2–3 km. At 2 km
-  the range could only be a wall. This needs the owner's decision.
-- **Massif faces seen from the valley are smooth.** Ribs and gullies are there
-  in the hillshade but faint at eye level; there are no cliff bands or cirque
-  headwalls.
-- **Fans are modest.** Scree aprons show at slope feet; clear alluvial fans at
-  valley mouths do not.
-- **The seven-slot layout is recognisable** across seeds from above: a wheel of
-  massifs with radial valleys. Outer land is spurs and foothills, not separate
-  ranges.
-- Routing on the start floor is still D8: channels there are plausible lines,
-  not riverbeds, and the floor itself is nearly featureless.
-- Three seeds are a small set. Pooled Hack fits stay under 0.5.
-
-Phase B still needs terrain placement in the game, creature traversal and
-material/LOD integration. Whole-island biomes, islets, caves, the W13 cache,
-pre-bake and loading story are not part of this work.
+Remaining work: recover Rb 3–5 and Hack .5–.6 without sacrificing the slope
+checks, make cliff bands/cirques more readable at eye level, reduce the radial
+framework still imposed by the central valley, and add distinct small boulder
+bumps. Game integration, traversal, biome placement, islets, caves, W13 cache,
+pre-baking and loading story remain outside this branch.
