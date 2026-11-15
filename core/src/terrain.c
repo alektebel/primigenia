@@ -182,15 +182,16 @@ static float ridged(float x, float y, int oct, uint32_t seed)
     for (int o = 0; o < oct; o++) {
         float gx, gy, wx, wy, s, sg, damp, t;
         float n = noise2d(px, py, octave_seed(seed, o, 0xB5297A4Du), &gx, &gy) * 1.6f;
-        sg = n < 0.f ? 1.6f : -1.6f;
-        s = 1.f - absf(n);
+        float rounded = sqrtf(n*n + .0225f);
+        sg = -1.6f*n/rounded;
+        s = 1.15f - rounded;
         if (s < 0.f) { s = 0.f; sg = 0.f; }
         /* World-frame gradient of s*s, per octave wavelength. */
         wx = (rc * gx + rs * gy) * sg * 2.f * s;
         wy = (-rs * gx + rc * gy) * sg * 2.f * s;
         gxs += wx * amp;
         gys += wy * amp;
-        damp = 1.f / (1.f + 0.4f * (gxs * gxs + gys * gys));
+        damp = 1.f / (1.f + 0.03f * (gxs * gxs + gys * gys));
         sum += amp * s * s * damp;
         norm += amp;
         amp *= 0.5f;
@@ -226,7 +227,7 @@ void cp_terrain_params_default(CpTerrainParams *p)
     p->valley_floor_m = 42.f;
     p->ring_inner_m = 340.f;
     p->ring_outer_m = 1500.f;
-    p->ring_height_m = 470.f;
+    p->ring_height_m = 740.f;
     p->pass_x = 1.f;
     p->pass_y = 0.15f;
     p->pass_half_m = 90.f;
@@ -239,7 +240,7 @@ void cp_terrain_params_default(CpTerrainParams *p)
     p->lake_y_m = 70.f;
     p->lake_radius_m = 68.f;
     p->lake_depth_m = 34.f;
-    p->stream_k = 0.07f;
+    p->stream_k = 0.11f;
     p->cliff_deg = 62.f;
     p->inertia = 0.30f;
     p->capacity = 2.5f;
@@ -337,13 +338,14 @@ static void unit_dir(float x, float y, float *ux, float *uy)
 
 /* A massif: a peak with a long axis, so the range is a chain of separate
  * mountains with saddles between them rather than one wall of even height. */
-#define MASSIFS 7
+#define MASSIFS 9
 typedef struct { float x, y, ax, ay, inv_w, inv_l, h; } Massif;
 
 typedef struct {
     float px, py, cx, cy;       /* river-gap and col directions, unit */
     float crest0;               /* mean crest radius */
     float ox, oy;               /* island centre, off the valley centre */
+    int count;
     Massif m[MASSIFS];
 } BaseCtx;
 
@@ -352,41 +354,41 @@ static float hash01(int a, int b, uint32_t seed)
     return (float)(hash2(a, b, seed) >> 8) * (1.f / 16777216.f);
 }
 
-/* Seven slots around the valley, measured from the river gap so the gap
- * always falls between two massifs. cos/sin of (k + 0.5) * 360/7 degrees are
- * literals; the jitter is a rotation by a normalised (1, j), so no trig. */
+/* Rejection-sampled centres, with a shared chain axis on alternate seeds.
+ * Counts, clustering and valley bearings vary without angular slots or trig. */
 static void base_ctx(const CpTerrainParams *p, BaseCtx *c)
 {
-    static const float CS[MASSIFS][2] = {
-        { 0.90096885f,  0.43388376f}, { 0.22252093f,  0.97492790f},
-        {-0.62348980f,  0.78183150f}, {-1.f,          0.f},
-        {-0.62348980f, -0.78183150f}, { 0.22252093f, -0.97492790f},
-        { 0.90096885f, -0.43388376f}
-    };
     uint32_t s = p->seed ^ 0x3956C25Bu;
+    float chainx, chainy;
     unit_dir(p->pass_x, p->pass_y, &c->px, &c->py);
     unit_dir(p->col_x, p->col_y, &c->cx, &c->cy);
+    unit_dir(hash01(71, 1, s)-.5f, hash01(71, 2, s)-.5f, &chainx, &chainy);
+    c->count = 5 + (int)(hash2(72, 0, s) % 5u);
     c->crest0 = p->ring_inner_m + 0.46f * (p->ring_outer_m - p->ring_inner_m);
     c->ox = (hash01(90, 1, s) - 0.5f) * 0.14f * p->island_radius_m - c->px * 0.05f * p->island_radius_m;
     c->oy = (hash01(90, 2, s) - 0.5f) * 0.14f * p->island_radius_m - c->py * 0.05f * p->island_radius_m;
-    for (int k = 0; k < MASSIFS; k++) {
+    for (int k = 0; k < c->count; k++) {
         Massif *m = &c->m[k];
-        float dx = c->px * CS[k][0] - c->py * CS[k][1];
-        float dy = c->px * CS[k][1] + c->py * CS[k][0];
-        float jc, js, t, rad, w, stretch;
-        unit_dir(1.f, (hash01(k, 1, s) - 0.5f) * 0.40f, &jc, &js);
-        t = dx * jc - dy * js;
-        dy = dx * js + dy * jc;
-        dx = t;
-        rad = c->crest0 * (0.94f + 0.22f * hash01(k, 2, s));
-        m->x = dx * rad;
-        m->y = dy * rad;
-        unit_dir(hash01(k, 3, s) - 0.5f, hash01(k, 4, s) - 0.5f, &m->ax, &m->ay);
-        stretch = 1.1f + 0.9f * hash01(k, 5, s);
-        w = (p->ring_outer_m - p->ring_inner_m) * (0.36f + 0.14f * hash01(k, 6, s));
-        m->inv_w = 1.f / maxf(w, 1.f);
-        m->inv_l = 1.f / maxf(w * stretch, 1.f);
-        m->h = 0.60f + 0.40f * hash01(k, 7, s);
+        float dx=0.f, dy=0.f, rad, w, stretch;
+        /* Bounded search: a crowded seed may merge two massifs into a ridge. */
+        for (int j=0; j<24; j++) {
+            int ok=1;
+            unit_dir(hash01(k*24+j, 11, s)-.5f, hash01(k*24+j, 12, s)-.5f, &dx, &dy);
+            rad = c->crest0 * (.88f + .38f * hash01(k*24+j, 2, s));
+            m->x=dx*rad; m->y=dy*rad;
+            if (dx*c->px+dy*c->py>.88f) ok=0;
+            for (int i=0;i<k;i++) {
+                float ex=m->x-c->m[i].x, ey=m->y-c->m[i].y;
+                if(ex*ex+ey*ey<280.f*280.f) ok=0;
+            }
+            if(ok) break;
+        }
+        if (p->seed & 1u) { m->ax=chainx; m->ay=chainy; }
+        else unit_dir(hash01(k, 3, s)-.5f, hash01(k, 4, s)-.5f, &m->ax, &m->ay);
+        stretch = 1.15f + 1.0f * hash01(k, 5, s);
+        w = (p->ring_outer_m-p->ring_inner_m) * (.38f+.16f*hash01(k,6,s));
+        m->inv_w=1.f/maxf(w,1.f); m->inv_l=1.f/maxf(w*stretch,1.f);
+        m->h=.82f+.18f*hash01(k,7,s);
     }
 }
 
@@ -443,7 +445,7 @@ static float base_height(const CpTerrainParams *p, const BaseCtx *c, float x, fl
     /* A broad crown, not a tent: the ridged field inside it decides where
      * the crests run, so they wander, double up and leave peaks off the line. */
     env = t < 1.f ? (1.f - t * t) * (1.f - 0.35f * t) : 0.f;
-    for (int k = 0; k < MASSIFS; k++) {
+    for (int k = 0; k < c->count; k++) {
         const Massif *m = &c->m[k];
         float ex = X - m->x, ey = Y - m->y;
         float a = (ex * m->ax + ey * m->ay) * m->inv_l;
@@ -453,11 +455,11 @@ static float base_height(const CpTerrainParams *p, const BaseCtx *c, float x, fl
          * summit and fall short between them, which leaves cirque hollows. */
         if (q < 1.6f && q > 1.0e-4f) {
             float iq = 2.1f / q;
-            q *= 1.20f - 0.34f * spur(a * iq + 13.f * (float)k, b * iq + 7.f, p->seed ^ 0x62A9D9EDu);
+            q *= 1.10f - 0.18f * spur(a * iq + 13.f * (float)k, b * iq + 7.f, p->seed ^ 0x62A9D9EDu);
         }
         /* Concave flanks that steepen to the summit and meet the ground
          * without a kink. */
-        if (q < 1.f) peaks = maxf(peaks, m->h * (1.f - q) * (1.f - q) * (1.f + 0.5f * q));
+        if (q < 1.f) peaks = maxf(peaks, m->h * (1.f - q*q) * (1.f - q*q));
     }
     /* A low connecting ridge under the massifs keeps the valley enclosed. */
     crest_h = p->ring_height_m * (0.36f * massif * env + 0.64f * peaks);
@@ -498,23 +500,66 @@ static float base_height(const CpTerrainParams *p, const BaseCtx *c, float x, fl
     {
         float sx = nx + fbm(nx * 1.9f + 7.1f, ny * 1.9f + 3.3f, woct, p->seed ^ 0x1F83D9ABu) * 0.22f;
         float sy = ny + fbm(nx * 1.9f + 1.4f, ny * 1.9f + 8.8f, woct, p->seed ^ 0x9B05688Cu) * 0.22f;
-        float rd = ridged(sx, sy, p->octaves, p->seed ^ 0x510E527Fu);
+        float rd = ridged(sx, sy, p->octaves < 3 ? p->octaves : 3, p->seed ^ 0x510E527Fu);
         float hills = fbm(sx * 2.3f, sy * 2.3f, p->octaves, p->seed ^ 0x51F0EDE5u);
         float quiet = smoothstep(vr * 0.3f, vr * 1.1f, r0);
-        float detail = 0.42f + 1.35f * rd;
+        float detail = 0.90f + 0.20f * rd;
         float outer = smoothstep(0.35f, 1.0f, d > 0.f ? t : 0.f);
-        float rd2 = ridged(sx * 1.7f + 5.3f, sy * 1.7f + 9.1f, p->octaves, p->seed ^ 0xBB67AE85u);
+        float rd2 = ridged(sx * 1.7f + 5.3f, sy * 1.7f + 9.1f, p->octaves < 3 ? p->octaves : 3, p->seed ^ 0xBB67AE85u);
         h = ground;
         h += crest_h * (1.f - p->ridge_weight + p->ridge_weight * detail);
         /* Ribs on the faces, where the damped octaves above leave them bare. */
-        h += clampf(crest_h * (1.f / 220.f), 0.f, 1.f) * 45.f * rd2;
+        h += clampf(crest_h * (1.f / 220.f), 0.f, 1.f) * 12.f * rd2;
         /* Lower ranges and hills beyond the main one, so the outer land is
          * not a plain. They fade to the coast with the ground. */
-        h += outer * (30.f + 190.f * rd2 * rd2 * (0.6f + 0.8f * massif));
+        h += outer * (30.f + 70.f * rd2 * rd2 * (0.6f + 0.8f * massif));
         h += hills * (3.f + 26.f * quiet);
+        float floor_mask=1.f-smoothstep(vr*.55f,vr*1.1f,r0);
+        float moraine=noise2(x/48.f+8.f,y/48.f+2.f,p->seed^0x429A15C7u);
+        h += floor_mask * 2.2f*moraine;
+        /* A shallow sinuous bed descends westward into the lake. */
+        float stream_y=p->lake_y_m+20.f*noise2(x/70.f+6.f,3.7f,p->seed^0x571B3Au);
+        float bed=1.f-smoothstep(3.f,11.f,absf(y-stream_y));
+        h -= 1.5f*bed*floor_mask*smoothstep(p->lake_x_m-20.f,p->lake_x_m+50.f,x);
         h -= p->lake_depth_m * (1.f - smoothstep(p->lake_radius_m * 0.2f, p->lake_radius_m,
               sqrtf((x - p->lake_x_m) * (x - p->lake_x_m) + (y - p->lake_y_m) * (y - p->lake_y_m))));
         h = h * (1.f - cut) + (gfloor + hills * 2.f) * cut;
+    }
+
+    /* Glacial tributaries: broad parabolic cross sections lead to hanging
+     * cirque floors. The back wall rises over the final 70..110 metres.
+     * Bearings follow the irregular massifs with a sideways offset, so
+     * neighbouring troughs can converge instead of making a radial wheel. */
+    for(int k=0;k<c->count;k+=2) {
+        const Massif *m=&c->m[k];
+        float mx=m->x, my=m->y, vx,vy;
+        unit_dir(mx,my,&vx,&vy);
+        float side=(hash01(k,31,p->seed)-.5f)*350.f;
+        float headx=mx*.76f-vy*side, heady=my*.76f+vx*side;
+        float len=sqrtf(headx*headx+heady*heady);
+        unit_dir(headx,heady,&vx,&vy);
+        float along=x*vx+y*vy, cross=-x*vy+y*vx;
+        float start=vr*.82f;
+        float t=(along-start)/maxf(len-start,1.f);
+        if(t>0.f && t<1.22f) {
+            float bend=30.f*noise2(along/180.f+2.f,(float)k+5.f,p->seed^0x72B56A4Du);
+            float width=65.f+65.f*clampf(t,0.f,1.f);
+            float q=absf(cross-bend)/width;
+            if(q<1.65f) {
+                float floor=vf+155.f*smoothstep(0.f,.82f,t);
+                float wall=250.f*smoothstep(.87f,1.20f,t);
+                float trough=floor+wall+90.f*q*q;
+                float blend=smoothstep(0.f,.2f,t)*(1.f-smoothstep(1.1f,1.22f,t));
+                h-=maxf(h-trough,0.f)*blend;
+            }
+        }
+        /* A shallow fan below the mouth, wide toe and narrow apex. */
+        float u=(along-(start-90.f))/180.f;
+        if(u>0.f && u<1.f) {
+            float width=120.f-80.f*u;
+            float q=absf(cross)/width;
+            if(q<1.f) h+=9.f*(1.f-q*q)*smoothstep(0.f,.3f,u)*(1.f-smoothstep(.7f,1.f,u));
+        }
     }
 
     /* Coast: a noisy outline, and the square edge is always sea. */
@@ -610,7 +655,7 @@ static void thermal_sweep(int n, float cell, float diag, float talus,
          * soft ones lie back. Without it every wall rests at one angle. */
         if (rock) {
             float wx = ((float)x + 0.5f) * cell - half, wy = ((float)y + 0.5f) * cell - half;
-            tal *= 1.f + 0.85f * noise2(wx * rf + 91.3f, wy * rf + 47.9f, rock->seed ^ 0x0F1E2D3Cu);
+            tal *= 1.f + 0.55f * noise2(wx * rf + 91.3f, wy * rf + 47.9f, rock->seed ^ 0x0F1E2D3Cu);
         }
         for (int d = 0; d < 8; d++) {
             int nx = x + DX[d];
@@ -818,6 +863,12 @@ static void stream_power(const CpTerrainParams *p, int n, float *h, float *sed,
              * would melt at the speed its gullies cut. */
             sa = sqrtf(flow[i] * area);
             sa = sa > 40.f ? sa - 39.f : sa * 0.025f;
+            /* Meadow soil relaxes readily; resistant high bands retain walls.
+             * Vary K on catchment scales so adjacent gullies do not repeat. */
+            float wx=((float)(i%n)+.5f)*cell-p->size_m*.5f;
+            float wy=((float)(i/n)+.5f)*cell-p->size_m*.5f;
+            scale *= .65f + .7f*noise2(wx/310.f+7.f,wy/310.f+19.f,p->seed^0x352A9D1Bu);
+            if (n==p->n) scale *= .0002f+.9998f*smoothstep(230.f,420.f,hi);
             f = p->stream_k * sa * scale /
                 ((di == 1 || di == -1 || di == n || di == -n) ? cell : diag);
             h[i] = (hi + f * hr) / (1.f + f);
@@ -955,7 +1006,8 @@ static void hydraulic(const CpTerrainParams *p, float *height, float *sed, float
     step = p->droplets > 32 ? p->droplets / 32 : 1;
     for (int y = 0; y < n; y++)
         for (int x = 0; x < n; x++)
-            guard[y * n + x] = erode_scale_at(p, cell, x, y);
+            guard[y * n + x] = erode_scale_at(p, cell, x, y) *
+                (.03f+.97f*smoothstep(220.f,400.f,height[y*n+x]));
 
     for (int d = 0; d < p->droplets; d++) {
         float x = 1.f + cp_rng_f(&rng) * (limit - 1.f);
@@ -1163,6 +1215,28 @@ int cp_terrain_generate(const CpTerrainParams *p, CpTerrain *out,
     } else {
         memset(out->sediment, 0, sizeof(float) * (size_t)nn);
     }
+    /* Compress the incised low belt, with a broad, gently tapering apron
+     * under the range. Keep the central floor, lake and sea-level gap. */
+    for (int y=0;y<n;y++) for (int x=0;x<n;x++) {
+        int i=y*n+x;
+        float z=out->height[i]-p->valley_floor_m;
+        float wx=((float)x+.5f)*p->size_m/n-p->size_m*.5f;
+        float wy=((float)y+.5f)*p->size_m/n-p->size_m*.5f;
+        float r=sqrtf(wx*wx+wy*wy), px,py;
+        unit_dir(p->pass_x,p->pass_y,&px,&py);
+        float gap=(1.f-smoothstep(p->pass_half_m*.15f,p->pass_half_m*2.8f,absf(-wx*py+wy*px)))
+                  *smoothstep(0.f,p->valley_radius_m*.6f,wx*px+wy*py);
+        float apron=90.f*smoothstep(p->valley_radius_m*.8f,p->valley_radius_m*1.6f,r)
+                    *(1.f-smoothstep(p->island_radius_m*.65f,p->island_radius_m,r))*(1.f-gap);
+        if(out->height[i]>0.f) {
+            float upper=maxf(z-320.f,0.f);
+            float mapped=z>0.f ? .30f*p->valley_floor_m+.15f*z+.0025f*upper*upper : .30f*out->height[i];
+            mapped+=apron*smoothstep(0.f,40.f,out->height[i]);
+            float weight=erode_scale_at(p,p->size_m/n,x,y);
+            out->height[i]+=(mapped-out->height[i])*weight;
+        }
+    }
+
     shape.done = shape.total - 1;
     shape_tick(&shape);
     /* Droplets go before the fine stream pass, not after: they leave dams
