@@ -151,24 +151,42 @@ static int escapes(Fixture *f,const CpTerrainParams *p,int start,float level,int
     }
     return 0;
 }
-/* W12 on the three evidence seeds: a flat start, a lake that holds water, a
+/* W12 on the six evidence seeds: a flat start, a lake that holds water, a
  * river gap that drains the valley without a climb, a real col (a second way
  * out, high but not a wall), and peaks. */
 static void guarantees(void) {
-    const uint32_t seeds[]={1,7,42};
+    const uint32_t seeds[]={1,7,42,99,1234,31337};
     CpTerrainParams p; cp_terrain_params_default(&p); Fixture f=fixture(p.n);
-    for(int k=0;k<3;k++) {
+    for(int k=0;k<6;k++) {
         p.seed=seeds[k];
         assert(cp_terrain_generate(&p,&f.t,&f.w,NULL,NULL)==0);
         cp_terrain_slope(f.t.height,p.n,p.size_m,f.w.scratch);
+        int low=0,land=0,steep=0,highsteep=0;
         int total=0,flat=0,centre=(p.n/2)*p.n+p.n/2; float peak=-1e9f;
         for(int y=0;y<p.n;y++) for(int x=0;x<p.n;x++) {
             int i=y*p.n+x; float wx=(x+.5f)*p.size_m/p.n-p.size_m*.5f;
             float wy=(y+.5f)*p.size_m/p.n-p.size_m*.5f;
             if(wx*wx+wy*wy<=90.f*90.f) {total++; flat+=f.w.scratch[i]<.17632698f;}
             if(f.t.height[i]>peak) peak=f.t.height[i];
+            float h=f.t.height[i], slope=f.w.scratch[i];
+            if(h>p.valley_floor_m && h<p.valley_floor_m+150.f) {
+                low++;
+            }
+            if(h>0.f) { land++; if(slope>1.f) { steep++; highsteep+=h>p.valley_floor_m+150.f; } }
         }
-        assert(flat>=.9f*total); assert(peak>400.f);
+        assert(flat>=.9f*total); assert(peak>440.f);
+        /* W15: median in 12..30 degrees, 8..25% cliffs, mostly above 192m.
+         * Bin counts below/above both median bounds avoid a sort or libm. */
+        int below=0,above=0;
+        for(int i=0;i<p.n*p.n;i++) if(f.t.height[i]>p.valley_floor_m && f.t.height[i]<p.valley_floor_m+150.f) {
+            below+=f.w.scratch[i]<.21255656f; above+=f.w.scratch[i]>.57735027f;
+        }
+        printf("W15 seed %u: low %d below12 %.3f above30 %.3f steep %.3f high %.3f peak %.1f\n",
+               p.seed,low,(float)below/low,(float)above/low,(float)steep/land,(float)highsteep/steep,peak);
+        fflush(stdout);
+        assert(low>0 && below*2<low && above*2<low);
+        assert(steep>=.08f*land && steep<=.25f*land);
+        assert(highsteep>=.60f*steep);
         int lx=(int)((p.lake_x_m/p.size_m+.5f)*p.n);
         int ly=(int)((p.lake_y_m/p.size_m+.5f)*p.n);
         float bottom=f.t.height[ly*p.n+lx],start=f.t.height[centre];
