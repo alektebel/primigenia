@@ -40,7 +40,7 @@ def load_dump(path):
     magic, version, seed, n, size, flags = struct.unpack_from("<8sIIifI", blob, 0)
     if magic != b"CPTER10\x00":
         raise ValueError(f"{path}: bad magic {magic!r}")
-    if version not in (1,2) or not 8<=n<=2048 or not math.isfinite(size) or size<=0 or flags not in (0,1):
+    if version not in (1,2,3) or not 8<=n<=2048 or not math.isfinite(size) or size<=0 or flags not in (0,1):
         raise ValueError(f"{path}: invalid terrain header")
     nn = n * n
     off = 28
@@ -279,6 +279,26 @@ def metrics(dump, area_m2, pooled=False):
     ridge_sharpness = fall_sum / divides if divides else 0.0
     crest_fraction = crests / divides if divides else 0.0
 
+    # Central differences in metres, matching cp_terrain_slope. All land
+    # enters the histogram; the low belt is 0..150m above the reference floor.
+    low=[]; steep=high_steep=0; hist=[0]*18
+    for y in range(n):
+        for x in range(n):
+            i=y*n+x
+            if height[i]<=0: continue
+            xa,xb=max(0,x-1),min(n-1,x+1)
+            ya,yb=max(0,y-1),min(n-1,y+1)
+            gx=(height[y*n+xb]-height[y*n+xa])/((xb-xa)*cell)
+            gy=(height[yb*n+x]-height[ya*n+x])/((yb-ya)*cell)
+            angle=math.degrees(math.atan(math.hypot(gx,gy)))
+            hist[min(17,int(angle/5))]+=1
+            if 42<height[i]<192: low.append(angle)
+            if angle>45:
+                steep+=1
+                high_steep+=height[i]>192
+    low.sort()
+    median=low[len(low)//2] if low else None
+
     return {
         "n": n, "size": size, "seed": dump["seed"], "flags": dump["flags"],
         "area_m2": area_m2, "min_cells": min_cells, "hack_sampling": "pooled" if pooled else "outlets",
@@ -288,6 +308,9 @@ def metrics(dump, area_m2, pooled=False):
         "land_fraction": land / nn, "drainage_density_km": density,
         "valley_depth_m": valley_depth, "ridge_sharpness": ridge_sharpness, "ridge_cells": divides,
         "divide_crest_fraction": crest_fraction,
+        "low_slope_median_deg": median, "steep_land_fraction": steep/land if land else 0,
+        "high_cliff_fraction": high_steep/steep if steep else 0,
+        "slope_histogram_5deg": hist,
     }
 
 
@@ -312,7 +335,8 @@ def fmt(m):
         f"h {hack} r2 {r2} (n={m['hack_n']}) HI {m['hypsometric']:.3f} "
         f"height [{m['hmin']:.1f}, {m['hmax']:.1f}] "
         f"density {m['drainage_density_km']:.2f} km/km2 valley depth {m['valley_depth_m']:.1f} m "
-        f"ridge sharpness {m['ridge_sharpness']:.3f} (n={m['ridge_cells']}, crest {m['divide_crest_fraction']:.2f})"
+        f"ridge sharpness {m['ridge_sharpness']:.3f} (n={m['ridge_cells']}, crest {m['divide_crest_fraction']:.2f}) "
+        f"low slope {m['low_slope_median_deg']} steep {m['steep_land_fraction']:.3f} high cliffs {m['high_cliff_fraction']:.3f}"
     )
 
 
@@ -329,7 +353,7 @@ def main():
     ap.add_argument("--json", help="write machine-readable metrics to this file")
     ap.add_argument("--area", type=float, default=8000.0, help="channel threshold, m^2")
     ap.add_argument("--cli")
-    ap.add_argument("--seeds", default="1,7,42")
+    ap.add_argument("--seeds", default="1,7,42,99,1234,31337")
     ap.add_argument("--n", type=int, default=1024)
     ap.add_argument("--workdir", default="/tmp")
     args = ap.parse_args()

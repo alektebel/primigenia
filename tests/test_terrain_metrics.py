@@ -27,6 +27,20 @@ class Metrics(unittest.TestCase):
                           'dir':[-1]*64,'seed':1,'flags':0},100)
         self.assertIsNone(result['rb']);self.assertIsNone(result['hack'])
         self.assertEqual(result['hypsometric'],0)
+    def test_slope_distribution_on_plane(self):
+        # A 20-degree plane, with every cell in the 42..192m low belt.
+        rise=math.tan(math.radians(20))
+        result=m.metrics({'n':8,'size':8,'height':[60+rise*x for y in range(8) for x in range(8)],
+                          'flow':[1/64]*64,'dir':[-1]*64,'seed':1,'flags':0},100)
+        self.assertAlmostEqual(result['low_slope_median_deg'],20)
+        self.assertEqual(result['steep_land_fraction'],0)
+        self.assertEqual(sum(result['slope_histogram_5deg']),64)
+    def test_high_cliff_distribution(self):
+        result=m.metrics({'n':8,'size':8,'height':[220+2*x for y in range(8) for x in range(8)],
+                          'flow':[1/64]*64,'dir':[-1]*64,'seed':1,'flags':0},100)
+        self.assertIsNone(result['low_slope_median_deg'])
+        self.assertEqual(result['steep_land_fraction'],1)
+        self.assertEqual(result['high_cliff_fraction'],1)
     def test_dump_validation(self):
         header=struct.pack('<8sIIifI',b'CPTER10\0',1,1,8,8.,0)
         blob=header+struct.pack('<192f',*([1.]*192))+struct.pack('<64b',*([-1]*64))
