@@ -345,11 +345,24 @@ def generate(cli, seed, n, base, path):
     subprocess.check_call(["nice", "-n", "10", *cmd])
 
 
+def check_pair(base, eroded):
+    """Acceptance criteria; keep the measurement definitions independent."""
+    seed=eroded['seed']
+    for key in ('valley_depth_m', 'ridge_sharpness'):
+        if not eroded[key] > base[key]:
+            raise ValueError(f"shape FAIL: seed {seed} {key} {base[key]:.4f} -> {eroded[key]:.4f}")
+    for key,lo,hi in (('rb',3,5),('hack',.5,.6),('low_slope_median_deg',12,30),
+                      ('steep_land_fraction',.08,.25),('high_cliff_fraction',.60,1)):
+        value=eroded[key]
+        if value is None or not lo <= value <= hi:
+            raise ValueError(f"terrain FAIL: seed {seed} {key} {value} outside [{lo},{hi}]")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("dumps", nargs="*")
     ap.add_argument("--pooled", action="store_true", help="sensitivity fit using nested junctions + outlets")
-    ap.add_argument("--check", action="store_true", help="require eroded to beat base on valley depth and ridge sharpness, and eroded Rb/Hack near their natural ranges")
+    ap.add_argument("--check", action="store_true", help="require eroded to beat base on valley depth and ridge sharpness, and require natural Rb/Hack and alpine slope ranges")
     ap.add_argument("--json", help="write machine-readable metrics to this file")
     ap.add_argument("--area", type=float, default=8000.0, help="channel threshold, m^2")
     ap.add_argument("--cli")
@@ -392,20 +405,13 @@ def main():
     if args.check:
         if not args.cli:
             ap.error("--check requires --cli for paired base/eroded data")
-        # Shape: erosion has to cut real valleys and leave sharper divides, on
-        # every seed. Structure: the eroded network has to sit in the natural
-        # ranges, to a stated tolerance; the base is reported, not required
-        # to be worse, because a base already in range cannot be beaten.
-        for seed, pair in by.items():
-            b, e = pair["base"], pair["eroded"]
-            for key in ("valley_depth_m", "ridge_sharpness"):
-                if not e[key] > b[key]:
-                    raise SystemExit(f"shape FAIL: seed {seed} {key} {b[key]:.4f} -> {e[key]:.4f}")
-            gap_rb, gap_h = dist_range(e["rb"], 3, 5), dist_range(e["hack"], .5, .6)
-            if gap_rb is None or gap_h is None or gap_rb > 0.5 or gap_h > 0.05:
-                raise SystemExit(f"natural structure FAIL: seed {seed} Rb {e['rb']} Hack {e['hack']}")
+        for pair in by.values():
+            try:
+                check_pair(pair['base'], pair['eroded'])
+            except ValueError as error:
+                raise SystemExit(str(error))
         print("shape PASS: eroded valley depth and ridge sharpness beat base on every seed")
-        print("natural structure PASS: eroded Rb within 0.5 of [3,5] and Hack h within 0.05 of [0.5,0.6]")
+        print("natural structure PASS: Rb in [3,5], Hack h in [0.5,0.6]; W15 slope distribution PASS")
     if args.json:
         Path(args.json).write_text(json.dumps(rows,indent=2)+"\n")
 

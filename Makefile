@@ -161,5 +161,5 @@ wasm-test: terrain-parity
 
 .PHONY: terrain-metrics
 terrain-metrics: $(BUILD)/terrain_cli
-	nice -n 10 python3 tools/terrain/metrics.py --cli $(BUILD)/terrain_cli --n 1024 --seeds 1,7,42 --workdir $(BUILD)/terrain --json $(BUILD)/terrain/metrics.json --check
+	nice -n 10 python3 tools/terrain/metrics.py --cli $(BUILD)/terrain_cli --n 1024 --seeds 1,7,42,99,1234,31337 --workdir $(BUILD)/terrain --json $(BUILD)/terrain/metrics.json --check
 terrain-test: terrain-metrics

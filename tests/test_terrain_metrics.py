@@ -50,6 +50,15 @@ class Metrics(unittest.TestCase):
             for bad in (b'bad',blob[:-1],blob+b'?',blob[:8]+struct.pack('<I',99)+blob[12:],blob[:-1]+b'\x08'):
                 p.write_bytes(bad)
                 with self.assertRaises(ValueError):m.load_dump(p)
+    def test_acceptance_uses_actual_ranges(self):
+        base={'valley_depth_m':5,'ridge_sharpness':.1}
+        good={'seed':42,'valley_depth_m':12,'ridge_sharpness':.2,'rb':4,'hack':.55,
+              'low_slope_median_deg':22,'steep_land_fraction':.15,'high_cliff_fraction':.8}
+        m.check_pair(base,good)
+        for key,value in [('rb',5.01),('hack',.499),('valley_depth_m',5),('ridge_sharpness',.09),
+                          ('low_slope_median_deg',31),('steep_land_fraction',.26),('high_cliff_fraction',.59)]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                m.check_pair(base,{**good,key:value})
     def test_distance(self):
         self.assertEqual(m.dist_range(.4,.5,.6),.5-.4)
         self.assertEqual(m.dist_range(4,3,5),0)
