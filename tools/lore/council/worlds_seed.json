@@ -1735,5 +1735,4430 @@
   ],
   "batch": 1,
   "paused": true
+ },
+ {
+  "id": "exo_glisa_12b",
+  "name": {
+   "en": "Glisa 12b",
+   "es": "Glisa 12b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "temperate_rocky_hz",
+  "system": {
+   "star": "M4 V, Teff 3328 K, 7 Gyr",
+   "position": "Gliese 12, 39.82 ly from Sol",
+   "distance_ly_from_sol": 39.82
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet Gliese 12 b (in game: Glisa 12b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Earth-sized, 2024 discovery, 40 ly away; 12.8-day orbit with eccentricity 0.24; on the Venus side of the habitable zone. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): sulfuric_acid_carbon, solvent concentrated sulfuric-acid cloud droplets, backbone carbon. Why: 1.62 S_earth (between Earth and Venus) and Teq ~315 K: the planet sits where a runaway greenhouse is a live possibility; if it went Venus-like, the habitable niche is the acid cloud deck, so carbon chemistry in concentrated H2SO4 is the candidate (speculative; atmosphere unknown). Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): an aerial producer living in acid cloud droplets that photosynthesises in the cloud deck",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a floating grazer with an acid-proof skin that keeps its altitude in the temperate layer",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a predator that drifts on the superrotating winds",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: an organism that never touches ground: born, lives and dies aloft, its whole ecology a cloud",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [],
+  "real": {
+   "pl_name": "Gliese 12 b",
+   "iau_name": null,
+   "host": "Gliese 12",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M4 V",
+   "star_teff_k": 3328.0,
+   "star_mass_msun": 0.255,
+   "star_radius_rsun": 0.265,
+   "star_luminosity_lsun": 0.00728,
+   "star_age_gyr": 7.0,
+   "star_metallicity_dex": -0.24,
+   "star_activity": "log R'HK = -5.62: quiet; rotation 85.0 d",
+   "mass_earth": 0.95,
+   "radius_earth": 0.93,
+   "density_gcc": 6.4,
+   "gravity_g": 1.1,
+   "orbital_period_d": 12.761418,
+   "semi_major_axis_au": 0.067,
+   "eccentricity": 0.24,
+   "insolation_searth": 1.62,
+   "teq_k": 314.6,
+   "tidal_locking": "likely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 39.82,
+   "discovery_year": 2024,
+   "discovery_method": "Transit",
+   "discovery_ref": "Kuzuhara et al. 2024",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "sulfuric_acid_carbon",
+   "solvent": "concentrated sulfuric-acid cloud droplets",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "1.62 S_earth (between Earth and Venus) and Teq ~315 K: the planet sits where a runaway greenhouse is a live possibility; if it went Venus-like, the habitable niche is the acid cloud deck, so carbon chemistry in concentrated H2SO4 is the candidate (speculative; atmosphere unknown)."
+  },
+  "derivation_file": "lore/worlds/exo_glisa_12b.derivation.json"
+ },
+ {
+  "id": "exo_kepleria_1649c",
+  "name": {
+   "en": "Kepleria 1649c",
+   "es": "Kepleria 1649c"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "temperate_rocky_hz",
+  "system": {
+   "star": "spectral type unknown, Teff 3240 K",
+   "position": "Kepler-1649, 300.7 ly from Sol",
+   "distance_ly_from_sol": 300.7
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet Kepler-1649 c (in game: Kepleria 1649c). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Earth-sized, 19.5-day orbit around a 3240 K M dwarf 300 ly away, probably locked; near a 9:4 resonance with an inner sibling. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): water_carbon, solvent liquid water, backbone carbon. Why: Earth-sized (1.06 R_earth) with 0.75 S_earth around an M dwarf: liquid water plausible under a modest greenhouse; mass estimated from radius (archive M-R relation), atmosphere unknown. Rescued from false-positive status (Vanderburg 2020), which is part of its lore. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a producer of shallow seas tuned to red light",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a filter-feeder of the substellar sea",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a predator of the cold night-side shelf ice edge",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a species that is almost invisible to its predators (a living 'false positive') by mimicking inert rock in the infrared",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Vanderburg, A.",
+    "year": 2020,
+    "title": "A Habitable-zone Earth-sized Planet Rescued from False Positive Status",
+    "venue": "The Astrophysical Journal Letters",
+    "doi": "10.3847/2041-8213/ab84e5"
+   }
+  ],
+  "real": {
+   "pl_name": "Kepler-1649 c",
+   "iau_name": null,
+   "host": "Kepler-1649",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": null,
+   "star_teff_k": 3240.0,
+   "star_mass_msun": 0.1977,
+   "star_radius_rsun": 0.2317,
+   "star_luminosity_lsun": 0.00516,
+   "star_age_gyr": null,
+   "star_metallicity_dex": -0.15,
+   "star_activity": null,
+   "mass_earth": 1.2,
+   "radius_earth": 1.06,
+   "density_gcc": 5.54,
+   "gravity_g": 1.07,
+   "orbital_period_d": 19.53527,
+   "semi_major_axis_au": 0.0649,
+   "eccentricity": 0.0,
+   "insolation_searth": 0.75,
+   "teq_k": 234.0,
+   "tidal_locking": "likely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 300.7,
+   "discovery_year": 2020,
+   "discovery_method": "Transit",
+   "discovery_ref": "Vanderburg et al. 2020",
+   "confidence": {
+    "mass_earth": "estimated",
+    "radius_earth": "measured",
+    "density_gcc": "estimated",
+    "gravity_g": "estimated",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.spectral_type": "not in pscomppars",
+    "star.age_gyr": "not in pscomppars",
+    "star.activity": "no activity index or rotation period in pscomppars",
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "water_carbon",
+   "solvent": "liquid water",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "Earth-sized (1.06 R_earth) with 0.75 S_earth around an M dwarf: liquid water plausible under a modest greenhouse; mass estimated from radius (archive M-R relation), atmosphere unknown. Rescued from false-positive status (Vanderburg 2020), which is part of its lore."
+  },
+  "derivation_file": "lore/worlds/exo_kepleria_1649c.derivation.json"
+ },
+ {
+  "id": "exo_keplera_442b",
+  "name": {
+   "en": "Keplera 442b",
+   "es": "Keplera 442b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "temperate_rocky_hz",
+  "system": {
+   "star": "spectral type unknown, Teff 4402 K, 2.9 Gyr",
+   "position": "Kepler-442, 1194 ly from Sol",
+   "distance_ly_from_sol": 1194.0
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet Kepler-442 b (in game: Keplera 442b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Large rocky world with a real day and a 112-day year around an orange dwarf 1200 ly away; gravity ~1.3 g (estimated). Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): water_carbon, solvent liquid water, backbone carbon. Why: 1.34 R_earth super-Earth at 0.66 S_earth around a K dwarf (4400 K): a 112-day orbit means it is probably NOT tidally locked, so a day-night cycle and seasons; mass from radius (estimated), atmosphere unknown. Water-carbon with K-star light that is close to optimal for photosynthesis. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a tall-growing producer that benefits from orange starlight and a long, mild year",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a heavy-boned grazer shaped by ~1.3 g",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: an ambush predator whose rhythms follow a day-night cycle (unlocked rotation)",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a producer that grows as a ground-hugging radial sheet hundreds of metres wide because 1.3 g penalises height",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [],
+  "real": {
+   "pl_name": "Kepler-442 b",
+   "iau_name": null,
+   "host": "Kepler-442",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": null,
+   "star_teff_k": 4402.0,
+   "star_mass_msun": 0.609,
+   "star_radius_rsun": 0.598,
+   "star_luminosity_lsun": 0.1169,
+   "star_age_gyr": 2.9,
+   "star_metallicity_dex": -0.37,
+   "star_activity": null,
+   "mass_earth": 2.36,
+   "radius_earth": 1.34,
+   "density_gcc": 5.39,
+   "gravity_g": 1.31,
+   "orbital_period_d": 112.3053,
+   "semi_major_axis_au": 0.409,
+   "eccentricity": 0.04,
+   "insolation_searth": 0.66,
+   "teq_k": 241.0,
+   "tidal_locking": "unlikely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 1194.0,
+   "discovery_year": 2015,
+   "discovery_method": "Transit",
+   "discovery_ref": "Torres et al. 2015",
+   "confidence": {
+    "mass_earth": "estimated",
+    "radius_earth": "measured",
+    "density_gcc": "estimated",
+    "gravity_g": "estimated",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.spectral_type": "not in pscomppars",
+    "star.activity": "no activity index or rotation period in pscomppars",
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "water_carbon",
+   "solvent": "liquid water",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "1.34 R_earth super-Earth at 0.66 S_earth around a K dwarf (4400 K): a 112-day orbit means it is probably NOT tidally locked, so a day-night cycle and seasons; mass from radius (estimated), atmosphere unknown. Water-carbon with K-star light that is close to optimal for photosynthesis."
+  },
+  "derivation_file": "lore/worlds/exo_keplera_442b.derivation.json"
+ },
+ {
+  "id": "exo_proxima_bruma",
+  "name": {
+   "en": "Próxima Bruma",
+   "es": "Próxima Bruma"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "temperate_rocky_hz",
+  "system": {
+   "star": "M5.5 V, Teff 2900 K",
+   "position": "Proxima Cen, 4.244 ly from Sol",
+   "distance_ly_from_sol": 4.244
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet Proxima Cen b (in game: Próxima Bruma). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Nearest exoplanet (4.2 ly); minimum 1.06 Earth masses; tidally locked 11.2-day orbit around a flaring M5.5 dwarf; terminator twilight belt. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): water_carbon, solvent liquid water, backbone carbon. Why: Teq ~218 K with 0.64 S_earth: liquid water is possible only in a substellar 'eyeball' or along the terminator under a greenhouse atmosphere; no atmosphere is measured, mass is a minimum (msini). Water-carbon is the default reading of a temperate rocky planet next door, but the superflares (Howard 2018) dominate the chain. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a producer mat under shallow water or translucent mineral crust at the substellar sea, shielded from superflare UV",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a burrowing grazer that retreats underground during superflares and feeds in the long quiet spells",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "CONSUMER: a scavenger of the terminator wind that lives on organics blown from the dayside to the night ice",
+    "n": 1,
+    "trophic": "decomposer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a migratory organism that rides the permanent dayside-to-nightside wind and returns as ice-encased spores via glacial flow",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Anglada-Escudé, G.",
+    "year": 2016,
+    "title": "A terrestrial planet candidate in a temperate orbit around Proxima Centauri",
+    "venue": "Nature",
+    "doi": "10.1038/nature19106"
+   },
+   {
+    "author": "Howard, W. S.",
+    "year": 2018,
+    "title": "The First Naked-eye Superflare Detected from Proxima Centauri",
+    "venue": "The Astrophysical Journal Letters",
+    "doi": "10.3847/2041-8213/aacaf3"
+   }
+  ],
+  "real": {
+   "pl_name": "Proxima Cen b",
+   "iau_name": null,
+   "host": "Proxima Cen",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M5.5 V",
+   "star_teff_k": 2900.0,
+   "star_mass_msun": 0.1221,
+   "star_radius_rsun": 0.141,
+   "star_luminosity_lsun": 0.00151,
+   "star_age_gyr": null,
+   "star_metallicity_dex": null,
+   "star_activity": "flare star; naked-eye superflare observed in 2016; rotation 83.2 d",
+   "mass_earth": 1.055,
+   "radius_earth": 1.02,
+   "density_gcc": 5.46,
+   "gravity_g": 1.01,
+   "orbital_period_d": 11.18465,
+   "semi_major_axis_au": 0.04848,
+   "eccentricity": 0.0,
+   "insolation_searth": 0.641,
+   "teq_k": 218.0,
+   "tidal_locking": "likely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 4.244,
+   "discovery_year": 2016,
+   "discovery_method": "Radial Velocity",
+   "discovery_ref": "Anglada-Escudé et al. 2016",
+   "confidence": {
+    "mass_earth": "measured_minimum",
+    "radius_earth": "estimated",
+    "density_gcc": "estimated",
+    "gravity_g": "lower_limit",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.age_gyr": "not in pscomppars",
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "water_carbon",
+   "solvent": "liquid water",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "Teq ~218 K with 0.64 S_earth: liquid water is possible only in a substellar 'eyeball' or along the terminator under a greenhouse atmosphere; no atmosphere is measured, mass is a minimum (msini). Water-carbon is the default reading of a temperate rocky planet next door, but the superflares (Howard 2018) dominate the chain."
+  },
+  "derivation_file": "lore/worlds/exo_proxima_bruma.derivation.json"
+ },
+ {
+  "id": "exo_toya_700d",
+  "name": {
+   "en": "Toyá 700d",
+   "es": "Toyá 700d"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "temperate_rocky_hz",
+  "system": {
+   "star": "M2.5 V, Teff 3459 K, 1.5 Gyr",
+   "position": "TOI-700, 101.5 ly from Sol",
+   "distance_ly_from_sol": 101.5
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet TOI-700 d (in game: Toyá 700d). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Earth-sized, locked, 37-day orbit around a 1.5-Gyr M dwarf 100 ly away; a twin, TOI-700 e, sits nearby. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): water_carbon, solvent liquid water, backbone carbon. Why: 0.85 S_earth, Teq ~269 K, Earth-sized, around a fairly quiet M2.5 dwarf; climate models of TOI-700 d allow habitable states; mass estimated, atmosphere unknown. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a producer of the permanently lit substellar ocean",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a grazer that migrates with the slow cloud swirl over the substellar point",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a predator of the dark side's edge that uses bioluminescence",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a species that lives in the stationary storm under the star, never leaving one cloud",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [],
+  "real": {
+   "pl_name": "TOI-700 d",
+   "iau_name": null,
+   "host": "TOI-700",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M2.5 V",
+   "star_teff_k": 3459.0,
+   "star_mass_msun": 0.417,
+   "star_radius_rsun": 0.4104,
+   "star_luminosity_lsun": 0.0233,
+   "star_age_gyr": 1.5,
+   "star_metallicity_dex": -0.07,
+   "star_activity": "rotation period 54.0 d (no activity index in the archive)",
+   "mass_earth": 1.58,
+   "radius_earth": 1.145,
+   "density_gcc": 5.78,
+   "gravity_g": 1.21,
+   "orbital_period_d": 37.423457,
+   "semi_major_axis_au": 0.1642,
+   "eccentricity": 0.042,
+   "insolation_searth": 0.85,
+   "teq_k": 268.8,
+   "tidal_locking": "possible",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 101.5,
+   "discovery_year": 2020,
+   "discovery_method": "Transit",
+   "discovery_ref": "Gilbert et al. 2020",
+   "confidence": {
+    "mass_earth": "estimated",
+    "radius_earth": "measured",
+    "density_gcc": "estimated",
+    "gravity_g": "estimated",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "water_carbon",
+   "solvent": "liquid water",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "0.85 S_earth, Teq ~269 K, Earth-sized, around a fairly quiet M2.5 dwarf; climate models of TOI-700 d allow habitable states; mass estimated, atmosphere unknown."
+  },
+  "derivation_file": "lore/worlds/exo_toya_700d.derivation.json"
+ },
+ {
+  "id": "exo_trapista_1e",
+  "name": {
+   "en": "Trapista-1e",
+   "es": "Trapista-1e"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "temperate_rocky_hz",
+  "system": {
+   "star": "M8.0 V, Teff 2566 K, 7.6 Gyr",
+   "position": "TRAPPIST-1, 40.54 ly from Sol",
+   "distance_ly_from_sol": 40.54
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet TRAPPIST-1 e (in game: Trapista-1e). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Earth-sized, dense, locked to a flaring M8 dwarf with a 6.1-day year; a dim red-infrared sky and six sibling planets visible as moon-like discs. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): water_carbon, solvent liquid water, backbone carbon. Why: Teq ~250 K and Earth-like insolation (0.65 S_earth) allow liquid water under a modest N2/CO2 greenhouse; JWST excludes a primary H2 envelope but not a thin secondary one, so water-carbon is the simplest chain. One of the batch's few water worlds, kept as the control case. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a producer that photosynthesises in the near-infrared on the dayside and survives flare UV under a pigment or water layer",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a grazer that follows the producer's terminator-side belt and times its activity to the star's flare quiet spells",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a predator that uses the sibling planets' transits (periodic dimming events) as a clock",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a creature whose life cycle is synchronised to the 7-planet resonance chain (the moons-in-the-sky schedule)",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Gillon, M.",
+    "year": 2017,
+    "title": "Seven temperate terrestrial planets around the nearby ultracool dwarf star TRAPPIST-1",
+    "venue": "Nature",
+    "doi": "10.1038/nature21360"
+   },
+   {
+    "author": "Espinoza, N.",
+    "year": 2025,
+    "title": "JWST-TST DREAMS: NIRSpec/PRISM Transmission Spectroscopy of the Habitable Zone Planet TRAPPIST-1 e",
+    "venue": "The Astrophysical Journal Letters",
+    "doi": "10.3847/2041-8213/adf42e"
+   },
+   {
+    "author": "Glidden, A.",
+    "year": 2025,
+    "title": "JWST-TST DREAMS: Secondary Atmosphere Constraints for the Habitable Zone Planet TRAPPIST-1 e",
+    "venue": "The Astrophysical Journal Letters",
+    "doi": "10.3847/2041-8213/adf62e"
+   },
+   {
+    "author": "Vida, K.",
+    "year": 2017,
+    "title": "Frequent Flaring in the TRAPPIST-1 System—Unsuited for Life?",
+    "venue": "The Astrophysical Journal",
+    "doi": "10.3847/1538-4357/aa6f05"
+   }
+  ],
+  "real": {
+   "pl_name": "TRAPPIST-1 e",
+   "iau_name": null,
+   "host": "TRAPPIST-1",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M8.0 V",
+   "star_teff_k": 2566.0,
+   "star_mass_msun": 0.0898,
+   "star_radius_rsun": 0.1192,
+   "star_luminosity_lsun": 0.000553,
+   "star_age_gyr": 7.6,
+   "star_metallicity_dex": 0.052,
+   "star_activity": "frequent flares (K2 photometry); rotation 1.4 d",
+   "mass_earth": 0.692,
+   "radius_earth": 0.92,
+   "density_gcc": 4.901605,
+   "gravity_g": 0.818,
+   "orbital_period_d": 6.101013,
+   "semi_major_axis_au": 0.02925,
+   "eccentricity": 0.0051,
+   "insolation_searth": 0.646,
+   "teq_k": 249.7,
+   "tidal_locking": "likely",
+   "atmosphere": "JWST NIRSpec/PRISM: a primary H2-rich atmosphere is ruled out; thin N2-dominated secondary atmospheres with trace CO2 remain allowed; stellar contamination dominates the spectrum",
+   "atmosphere_status": "constrained",
+   "distance_ly": 40.54,
+   "discovery_year": 2017,
+   "discovery_method": "Transit",
+   "discovery_ref": "Gillon et al. 2017",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {}
+  },
+  "biochem_hint": {
+   "class": "water_carbon",
+   "solvent": "liquid water",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "Teq ~250 K and Earth-like insolation (0.65 S_earth) allow liquid water under a modest N2/CO2 greenhouse; JWST excludes a primary H2 envelope but not a thin secondary one, so water-carbon is the simplest chain. One of the batch's few water worlds, kept as the control case."
+  },
+  "derivation_file": "lore/worlds/exo_trapista_1e.derivation.json"
+ },
+ {
+  "id": "exo_trapista_1f",
+  "name": {
+   "en": "Trapista-1f",
+   "es": "Trapista-1f"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "temperate_rocky_hz",
+  "system": {
+   "star": "M8.0 V, Teff 2566 K, 7.6 Gyr",
+   "position": "TRAPPIST-1, 40.54 ly from Sol",
+   "distance_ly_from_sol": 40.54
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet TRAPPIST-1 f (in game: Trapista-1f). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Earth-mass, locked 9.2-day orbit, ice shell likely; ammonia-water ocean below; the inner TRAPPIST planets as bright neighbours. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): ammonia_carbon, solvent ammonia-water mixture under an ice shell, backbone carbon. Why: Teq ~218 K and 0.37 S_earth: surface water would freeze without a strong greenhouse; ammonia lowers the freezing point of water to ~176 K (eutectic), so a subsurface ammonia-water ocean is the candidate solvent. Speculative: no ammonia is measured. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a chemosynthetic producer at the ice-ocean interface using oxidants made by flare radiation in the ice",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a grazer that lives in brine channels of the ice shell",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a predator of the cold ammonia-water column with antifreeze-free biochemistry",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a creature that lives inside the ice shell itself and travels by melting a path with its own metabolic heat",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Gillon, M.",
+    "year": 2017,
+    "title": "Seven temperate terrestrial planets around the nearby ultracool dwarf star TRAPPIST-1",
+    "venue": "Nature",
+    "doi": "10.1038/nature21360"
+   },
+   {
+    "author": "Vida, K.",
+    "year": 2017,
+    "title": "Frequent Flaring in the TRAPPIST-1 System—Unsuited for Life?",
+    "venue": "The Astrophysical Journal",
+    "doi": "10.3847/1538-4357/aa6f05"
+   }
+  ],
+  "real": {
+   "pl_name": "TRAPPIST-1 f",
+   "iau_name": null,
+   "host": "TRAPPIST-1",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M8.0 V",
+   "star_teff_k": 2566.0,
+   "star_mass_msun": 0.0898,
+   "star_radius_rsun": 0.1192,
+   "star_luminosity_lsun": 0.000553,
+   "star_age_gyr": 7.6,
+   "star_metallicity_dex": 0.052,
+   "star_activity": "frequent flares (K2 photometry); rotation 1.4 d",
+   "mass_earth": 1.039,
+   "radius_earth": 1.045,
+   "density_gcc": 5.022904,
+   "gravity_g": 0.951,
+   "orbital_period_d": 9.20754,
+   "semi_major_axis_au": 0.03849,
+   "eccentricity": 0.01007,
+   "insolation_searth": 0.373,
+   "teq_k": 217.7,
+   "tidal_locking": "likely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 40.54,
+   "discovery_year": 2017,
+   "discovery_method": "Transit",
+   "discovery_ref": "Gillon et al. 2017",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "ammonia_carbon",
+   "solvent": "ammonia-water mixture under an ice shell",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "Teq ~218 K and 0.37 S_earth: surface water would freeze without a strong greenhouse; ammonia lowers the freezing point of water to ~176 K (eutectic), so a subsurface ammonia-water ocean is the candidate solvent. Speculative: no ammonia is measured."
+  },
+  "derivation_file": "lore/worlds/exo_trapista_1f.derivation.json"
+ },
+ {
+  "id": "exo_tegarda_b",
+  "name": {
+   "en": "Tegarda b",
+   "es": "Tegarda b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "temperate_rocky_hz",
+  "system": {
+   "star": "M7.0 V, Teff 3034 K, 8 Gyr",
+   "position": "Teegarden's Star, 12.49 ly from Sol",
+   "distance_ly_from_sol": 12.49
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet Teegarden's Star b (in game: Tegarda b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Earth-insolation world 12.5 ly away around a very old, very dim red star; 4.9-day orbit, probably locked; faint, deep-red light. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): water_carbon, solvent liquid water, backbone carbon. Why: 1.08 S_earth and Teq ~277 K around an old (8 Gyr), comparatively quiet M7 dwarf: the closest Earth-insolation analogue in the batch; mass is a minimum and radius is estimated, atmosphere unknown. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a producer with near-black pigments that harvest the deep-red and infrared light",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a slow, long-lived grazer tuned to an old, stable star (billions of years of steady climate)",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a predator that hunts by heat contrast in a world where visible light is scarce",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: an organism that has evolved for extreme longevity because 8 Gyr of stable starlight selected for slowness",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [],
+  "real": {
+   "pl_name": "Teegarden's Star b",
+   "iau_name": null,
+   "host": "Teegarden's Star",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M7.0 V",
+   "star_teff_k": 3034.0,
+   "star_mass_msun": 0.097,
+   "star_radius_rsun": 0.12,
+   "star_luminosity_lsun": 0.000722,
+   "star_age_gyr": 8.0,
+   "star_metallicity_dex": -0.11,
+   "star_activity": "rotation period 96.2 d (no activity index in the archive)",
+   "mass_earth": 1.16,
+   "radius_earth": 1.05,
+   "density_gcc": 5.51,
+   "gravity_g": 1.05,
+   "orbital_period_d": 4.90634,
+   "semi_major_axis_au": 0.0259,
+   "eccentricity": 0.03,
+   "insolation_searth": 1.08,
+   "teq_k": 277.0,
+   "tidal_locking": "likely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 12.49,
+   "discovery_year": 2019,
+   "discovery_method": "Radial Velocity",
+   "discovery_ref": "Zechmeister et al. 2019",
+   "confidence": {
+    "mass_earth": "measured_minimum",
+    "radius_earth": "estimated",
+    "density_gcc": "estimated",
+    "gravity_g": "lower_limit",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "water_carbon",
+   "solvent": "liquid water",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "1.08 S_earth and Teq ~277 K around an old (8 Gyr), comparatively quiet M7 dwarf: the closest Earth-insolation analogue in the batch; mass is a minimum and radius is estimated, atmosphere unknown."
+  },
+  "derivation_file": "lore/worlds/exo_tegarda_b.derivation.json"
+ },
+ {
+  "id": "exo_gejo_1214b",
+  "name": {
+   "en": "Gejo 1214b",
+   "es": "Gejo 1214b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "super_earth_sub_neptune",
+  "system": {
+   "star": "M4 V, Teff 3101 K, 3 Gyr",
+   "position": "GJ 1214, 47.76 ly from Sol",
+   "distance_ly_from_sol": 47.76
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet GJ 1214 b (in game: Gejo 1214b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Archetypal sub-Neptune, 48 ly away, 1.6-day orbit; a bright, haze-wrapped world that hides its interior. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): supercritical_fluid, solvent supercritical CO2/H2O at depth beneath a reflective haze, backbone carbon. Why: Teq ~567 K, 8.4 Earth masses, density 2.26 g/cc; JWST phase curve shows a reflective, metal-rich (>100x solar) atmosphere (Kempton 2023). Liquid water cannot exist; a supercritical CO2-H2O layer is the candidate solvent. Probably lifeless; speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any). Probably lifeless: say so honestly; any life is speculative.",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a haze-layer producer using photochemical haze particles as substrate (speculative)",
+    "n": 1,
+    "trophic": "producer",
+    "speculative": true
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a consumer of the haze rain",
+    "n": 1,
+    "trophic": "primary_consumer",
+    "speculative": true
+   },
+   {
+    "seed": "CONSUMER: a deep-envelope chemotroph in supercritical fluid",
+    "n": 1,
+    "trophic": "consumer",
+    "speculative": true
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: an organism that is itself part of the planet's reflective haze, raising the planet's albedo",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any",
+    "speculative": true
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Kempton, E. M.-R.",
+    "year": 2023,
+    "title": "A reflective, metal-rich atmosphere for GJ 1214b from its JWST phase curve",
+    "venue": "Nature",
+    "doi": "10.1038/s41586-023-06159-5"
+   }
+  ],
+  "real": {
+   "pl_name": "GJ 1214 b",
+   "iau_name": null,
+   "host": "GJ 1214",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M4 V",
+   "star_teff_k": 3101.0,
+   "star_mass_msun": 0.182,
+   "star_radius_rsun": 0.2162,
+   "star_luminosity_lsun": 0.0039,
+   "star_age_gyr": 3.0,
+   "star_metallicity_dex": 0.24,
+   "star_activity": "rotation period 124.7 d (no activity index in the archive)",
+   "mass_earth": 8.41,
+   "radius_earth": 2.733,
+   "density_gcc": 2.26,
+   "gravity_g": 1.13,
+   "orbital_period_d": 1.580404531,
+   "semi_major_axis_au": 0.01505,
+   "eccentricity": 0.0062,
+   "insolation_searth": 17.2,
+   "teq_k": 567.0,
+   "tidal_locking": "likely",
+   "atmosphere": "JWST MIRI phase curve: reflective, metal-rich (high mean molecular weight) atmosphere with hazes/clouds",
+   "atmosphere_status": "detected",
+   "distance_ly": 47.76,
+   "discovery_year": 2009,
+   "discovery_method": "Transit",
+   "discovery_ref": "Charbonneau et al. 2009",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {}
+  },
+  "biochem_hint": {
+   "class": "supercritical_fluid",
+   "solvent": "supercritical CO2/H2O at depth beneath a reflective haze",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "Teq ~567 K, 8.4 Earth masses, density 2.26 g/cc; JWST phase curve shows a reflective, metal-rich (>100x solar) atmosphere (Kempton 2023). Liquid water cannot exist; a supercritical CO2-H2O layer is the candidate solvent. Probably lifeless; speculative."
+  },
+  "derivation_file": "lore/worlds/exo_gejo_1214b.derivation.json"
+ },
+ {
+  "id": "exo_geyota_9827d",
+  "name": {
+   "en": "Geyota 9827d",
+   "es": "Geyota 9827d"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "super_earth_sub_neptune",
+  "system": {
+   "star": "K7 V, Teff 4236 K, 5.465 Gyr",
+   "position": "GJ 9827, 96.74 ly from Sol",
+   "distance_ly_from_sol": 96.74
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet GJ 9827 d (in game: Geyota 9827d). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: A world made largely of hot water vapour, 97 ly away, 6.2-day orbit around a K7 dwarf. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): supercritical_fluid, solvent supercritical water (steam world), backbone carbon. Why: Teq ~675 K, 2.0 R_earth, density 2.5 g/cc; JWST/NIRISS shows a water-rich 'steam world' atmosphere (Piaulet-Ghorayeb 2024). Water is above its critical point (647 K), so any chemistry runs in supercritical water, where organics oxidise readily: probably lifeless; speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any). Probably lifeless: say so honestly; any life is speculative.",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative producer at the steam-envelope level where temperature drops furthest",
+    "n": 1,
+    "trophic": "producer",
+    "speculative": true
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative consumer drifting in the steam",
+    "n": 1,
+    "trophic": "primary_consumer",
+    "speculative": true
+   },
+   {
+    "seed": "CONSUMER: a speculative deep-layer chemotroph",
+    "n": 1,
+    "trophic": "consumer",
+    "speculative": true
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a dissolving organism that only exists as a transient pattern in supercritical water (a dissipative structure that eats gradients)",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any",
+    "speculative": true
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Niraula, P.",
+    "year": 2017,
+    "title": "Three Super-Earths Transiting the Nearby Star GJ 9827",
+    "venue": "The Astronomical Journal",
+    "doi": "10.3847/1538-3881/aa957c"
+   },
+   {
+    "author": "Piaulet-Ghorayeb, C.",
+    "year": 2024,
+    "title": "JWST/NIRISS Reveals the Water-rich \"Steam World\" Atmosphere of GJ 9827 d",
+    "venue": "The Astrophysical Journal Letters",
+    "doi": "10.3847/2041-8213/ad6f00"
+   }
+  ],
+  "real": {
+   "pl_name": "GJ 9827 d",
+   "iau_name": null,
+   "host": "GJ 9827",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "K7 V",
+   "star_teff_k": 4236.0,
+   "star_mass_msun": 0.62,
+   "star_radius_rsun": 0.58,
+   "star_luminosity_lsun": 0.099,
+   "star_age_gyr": 5.465,
+   "star_metallicity_dex": -0.29,
+   "star_activity": "log R'HK = -5.28: quiet; rotation 28.16 d",
+   "mass_earth": 3.02,
+   "radius_earth": 1.98,
+   "density_gcc": 2.51,
+   "gravity_g": 0.77,
+   "orbital_period_d": 6.20183,
+   "semi_major_axis_au": 0.053,
+   "eccentricity": 0.0,
+   "insolation_searth": 34.9,
+   "teq_k": 675.0,
+   "tidal_locking": "likely",
+   "atmosphere": "JWST/NIRISS: water-rich 'steam world' atmosphere",
+   "atmosphere_status": "detected",
+   "distance_ly": 96.74,
+   "discovery_year": 2017,
+   "discovery_method": "Transit",
+   "discovery_ref": "Niraula et al. 2017",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {}
+  },
+  "biochem_hint": {
+   "class": "supercritical_fluid",
+   "solvent": "supercritical water (steam world)",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "Teq ~675 K, 2.0 R_earth, density 2.5 g/cc; JWST/NIRISS shows a water-rich 'steam world' atmosphere (Piaulet-Ghorayeb 2024). Water is above its critical point (647 K), so any chemistry runs in supercritical water, where organics oxidise readily: probably lifeless; speculative."
+  },
+  "derivation_file": "lore/worlds/exo_geyota_9827d.derivation.json"
+ },
+ {
+  "id": "exo_kadosbe",
+  "name": {
+   "en": "Kadosbe",
+   "es": "Kadosbe"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "super_earth_sub_neptune",
+  "system": {
+   "star": "M2.5 V, Teff 3457 K",
+   "position": "K2-18, 124 ly from Sol",
+   "distance_ly_from_sol": 124.0
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet K2-18 b (in game: Kadosbe). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: 8.9 Earth masses, 2.4 R_earth, Earth-like insolation, 33-day orbit; the most debated biosignature claim of the 2020s. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): water_carbon, solvent liquid water under an H2 envelope (hycean hypothesis), backbone carbon. Why: CH4 and CO2 detected (Madhusudhan 2023); a hycean ocean is ONE interpretation and is disputed (the DMS claim is contested: Madhusudhan 2025 vs Luque 2025, Schmidt 2025). Alternative readings are a gas-rich mini-Neptune or a magma interior. Water-carbon chosen because the hycean chain is the in-universe hypothesis; the council must state the dispute. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): an ocean-surface producer under a deep H2 sky (strong Rayleigh scattering, blue-limited light)",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a grazer of the deep, high-pressure ocean column",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a predator adapted to ~1.6 g (derived) and dense water",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a species whose existence is itself disputed by its own scientists (the in-game encyclopedia shows it with a 'contested' tag)",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Montet, B. T.",
+    "year": 2015,
+    "title": "Stellar and planetary properties of K2 Campaign 1 candidates and validation of 17 planets, including a planet receiving Earth-like insolation",
+    "venue": "The Astrophysical Journal",
+    "doi": "10.1088/0004-637x/809/1/25"
+   },
+   {
+    "author": "Madhusudhan, N.",
+    "year": 2023,
+    "title": "Carbon-bearing Molecules in a Possible Hycean Atmosphere",
+    "venue": "The Astrophysical Journal Letters",
+    "doi": "10.3847/2041-8213/acf577"
+   },
+   {
+    "author": "Madhusudhan, N.",
+    "year": 2025,
+    "title": "New Constraints on DMS and DMDS in the Atmosphere of K2-18 b from JWST MIRI",
+    "venue": "The Astrophysical Journal Letters",
+    "doi": "10.3847/2041-8213/adc1c8"
+   },
+   {
+    "author": "Luque, R.",
+    "year": 2025,
+    "title": "Insufficient evidence for DMS and DMDS in the atmosphere of K2-18 b",
+    "venue": "Astronomy & Astrophysics",
+    "doi": "10.1051/0004-6361/202555580"
+   },
+   {
+    "author": "Schmidt, S. P.",
+    "year": 2025,
+    "title": "A Comprehensive Reanalysis of K2-18 b's JWST NIRISS+NIRSpec Transmission Spectrum",
+    "venue": "The Astronomical Journal",
+    "doi": "10.3847/1538-3881/ae019a"
+   }
+  ],
+  "real": {
+   "pl_name": "K2-18 b",
+   "iau_name": null,
+   "host": "K2-18",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M2.5 V",
+   "star_teff_k": 3457.0,
+   "star_mass_msun": 0.359,
+   "star_radius_rsun": 0.411,
+   "star_luminosity_lsun": 0.0253,
+   "star_age_gyr": null,
+   "star_metallicity_dex": 0.12,
+   "star_activity": "log R'HK = -5.183: quiet; rotation 39.63 d",
+   "mass_earth": 8.92,
+   "radius_earth": 2.37,
+   "density_gcc": 4.11,
+   "gravity_g": 1.59,
+   "orbital_period_d": 32.939623,
+   "semi_major_axis_au": 0.1429,
+   "eccentricity": 0.2,
+   "insolation_searth": 1.005,
+   "teq_k": 284.0,
+   "tidal_locking": "possible",
+   "atmosphere": "JWST: CH4 and CO2 detected, no NH3 detected (Madhusudhan 2023); DMS/DMDS claim contested (Madhusudhan 2025 for; Luque 2025, Schmidt 2025 against)",
+   "atmosphere_status": "detected",
+   "distance_ly": 124.0,
+   "discovery_year": 2015,
+   "discovery_method": "Transit",
+   "discovery_ref": "Montet et al. 2015",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.age_gyr": "not in pscomppars"
+   }
+  },
+  "biochem_hint": {
+   "class": "water_carbon",
+   "solvent": "liquid water under an H2 envelope (hycean hypothesis)",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "CH4 and CO2 detected (Madhusudhan 2023); a hycean ocean is ONE interpretation and is disputed (the DMS claim is contested: Madhusudhan 2025 vs Luque 2025, Schmidt 2025). Alternative readings are a gas-rich mini-Neptune or a magma interior. Water-carbon chosen because the hycean chain is the in-universe hypothesis; the council must state the dispute."
+  },
+  "derivation_file": "lore/worlds/exo_kadosbe.derivation.json"
+ },
+ {
+  "id": "exo_keplar_22b",
+  "name": {
+   "en": "Képlar 22b",
+   "es": "Képlar 22b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "super_earth_sub_neptune",
+  "system": {
+   "star": "G5 V, Teff 5596 K, 7 Gyr",
+   "position": "Kepler-22, 634.8 ly from Sol",
+   "distance_ly_from_sol": 634.8
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet Kepler-22 b (in game: Képlar 22b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: First Kepler habitable-zone planet (2011), 635 ly away, 290-day year around a Sun-like star; possibly an ocean world. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): ammonia_carbon, solvent high-pressure ammonia-rich ocean, backbone carbon. Why: 2.1 R_earth with Earth-like insolation (1.01 S) around a G5 star; mass is only an upper limit (<9.1 Earth masses) and eccentricity an upper limit (<0.72). If eccentric, seasons swing hard; a volatile-rich ocean with ammonia is a candidate (speculative) that also widens the liquid range across those swings. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a producer of a sun-lit ammonia-rich ocean with a near-solar spectrum",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a grazer whose life cycle follows a possibly very eccentric year",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a deep-ocean predator",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a species that switches between two whole body forms between the near and far parts of the orbit",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [],
+  "real": {
+   "pl_name": "Kepler-22 b",
+   "iau_name": null,
+   "host": "Kepler-22",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "G5 V",
+   "star_teff_k": 5596.0,
+   "star_mass_msun": 0.857,
+   "star_radius_rsun": 0.869,
+   "star_luminosity_lsun": 0.6453,
+   "star_age_gyr": 7.0,
+   "star_metallicity_dex": -0.255,
+   "star_activity": null,
+   "mass_earth": 9.1,
+   "radius_earth": 2.1,
+   "density_gcc": 5.2,
+   "gravity_g": 2.06,
+   "orbital_period_d": 289.863876,
+   "semi_major_axis_au": 0.812,
+   "eccentricity": 0.72,
+   "insolation_searth": 1.013,
+   "teq_k": 279.0,
+   "tidal_locking": "unlikely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 634.8,
+   "discovery_year": 2011,
+   "discovery_method": "Transit",
+   "discovery_ref": "Borucki et al. 2012",
+   "confidence": {
+    "mass_earth": "upper_limit",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "upper_limit",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.activity": "no activity index or rotation period in pscomppars",
+    "planet.mass_caveat": "mass and eccentricity are upper limits (archive lim flags = 1)",
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "ammonia_carbon",
+   "solvent": "high-pressure ammonia-rich ocean",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "2.1 R_earth with Earth-like insolation (1.01 S) around a G5 star; mass is only an upper limit (<9.1 Earth masses) and eccentricity an upper limit (<0.72). If eccentric, seasons swing hard; a volatile-rich ocean with ammonia is a candidate (speculative) that also widens the liquid range across those swings."
+  },
+  "derivation_file": "lore/worlds/exo_keplar_22b.derivation.json"
+ },
+ {
+  "id": "exo_lehesa_1140b",
+  "name": {
+   "en": "Lehesa 1140b",
+   "es": "Lehesa 1140b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "super_earth_sub_neptune",
+  "system": {
+   "star": "M4.5 V, Teff 3096 K, 5 Gyr",
+   "position": "LHS 1140, 48.88 ly from Sol",
+   "distance_ly_from_sol": 48.88
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet LHS 1140 b (in game: Lehesa 1140b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Massive temperate super-Earth 49 ly away, 24.7-day locked orbit around a quiet M4.5 dwarf; gravity ~1.9 g (derived). Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): water_carbon, solvent liquid water in a substellar ocean under ice (snowball-eyeball), backbone carbon. Why: 5.6 Earth masses, 1.73 R_earth, 0.43 S_earth (Teq ~226 K); JWST rules out an H2-rich envelope and tentatively hints at an N2-rich atmosphere (Cadieux 2024). Most-favoured reading: a water-rich world, possibly a globe of ice with a liquid substellar ocean. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a producer of the open substellar 'eye' of liquid ocean in an ice globe",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a grazer that lives at the ice edge where the eye meets the shelf",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a heavy-bodied predator shaped by ~1.9 g",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a species that keeps the ocean eye open with its own dark, heat-absorbing colonies",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Dittmann, J. A.",
+    "year": 2017,
+    "title": "A temperate rocky super-Earth transiting a nearby cool star",
+    "venue": "Nature",
+    "doi": "10.1038/nature22055"
+   },
+   {
+    "author": "Cadieux, C.",
+    "year": 2024,
+    "title": "Transmission Spectroscopy of the Habitable Zone Exoplanet LHS 1140 b with JWST/NIRISS",
+    "venue": "The Astrophysical Journal Letters",
+    "doi": "10.3847/2041-8213/ad5afa"
+   }
+  ],
+  "real": {
+   "pl_name": "LHS 1140 b",
+   "iau_name": null,
+   "host": "LHS 1140",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M4.5 V",
+   "star_teff_k": 3096.0,
+   "star_mass_msun": 0.1844,
+   "star_radius_rsun": 0.2159,
+   "star_luminosity_lsun": 0.0038,
+   "star_age_gyr": 5.0,
+   "star_metallicity_dex": -0.15,
+   "star_activity": "rotation period 131.0 d (no activity index in the archive)",
+   "mass_earth": 5.6,
+   "radius_earth": 1.73,
+   "density_gcc": 5.9,
+   "gravity_g": 1.87,
+   "orbital_period_d": 24.73723,
+   "semi_major_axis_au": 0.0946,
+   "eccentricity": 0.043,
+   "insolation_searth": 0.43,
+   "teq_k": 226.0,
+   "tidal_locking": "possible",
+   "atmosphere": "JWST/NIRISS: H2-rich envelope ruled out; tentative hint of an N2-rich secondary atmosphere",
+   "atmosphere_status": "constrained",
+   "distance_ly": 48.88,
+   "discovery_year": 2017,
+   "discovery_method": "Transit",
+   "discovery_ref": "Dittmann et al. 2017",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {}
+  },
+  "biochem_hint": {
+   "class": "water_carbon",
+   "solvent": "liquid water in a substellar ocean under ice (snowball-eyeball)",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "5.6 Earth masses, 1.73 R_earth, 0.43 S_earth (Teq ~226 K); JWST rules out an H2-rich envelope and tentatively hints at an N2-rich atmosphere (Cadieux 2024). Most-favoured reading: a water-rich world, possibly a globe of ice with a liquid substellar ocean."
+  },
+  "derivation_file": "lore/worlds/exo_lehesa_1140b.derivation.json"
+ },
+ {
+  "id": "exo_elepe_791d",
+  "name": {
+   "en": "Elepé 791d",
+   "es": "Elepé 791d"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "super_earth_sub_neptune",
+  "system": {
+   "star": "M(6.1 +/- 0.7) V, Teff 2960 K, 0.5 Gyr",
+   "position": "LP 791-18, 86.41 ly from Sol",
+   "distance_ly_from_sol": 86.41
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet LP 791-18 d (in game: Elepé 791d). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Earth-sized, 2.75-day locked orbit around an M6 dwarf 86 ly away, flexed by a neighbour into constant volcanism. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): liquid_sulfur, solvent molten sulfur pools near volcanic vents, backbone carbon-sulfur. Why: Earth-sized and tidally heated by a massive sibling (Peterson 2023; Greklek-McKeon 2025): likely Io-like global volcanism. Liquid sulfur is liquid at ~388-718 K, a candidate solvent (Bains 2004) around vents on a planet whose Teq is ~396 K. Speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a producer of the vent fields that lives on the redox gradient between lava gas and sulfur pools",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a grazer that moves from vent to vent as eruptions start and stop",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a predator that rides lava-crust plates",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a creature that times its migrations to the planet's tidal flexing (the orbit-period pulse of eruptions)",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Greklek-McKeon, M.",
+    "year": 2025,
+    "title": "Updated Mass, Eccentricity, and Tidal Heating Constraints for the Earth-sized Planet LP 791-18 d",
+    "venue": "The Astronomical Journal",
+    "doi": "10.3847/1538-3881/addf2d"
+   },
+   {
+    "author": "Bains, W.",
+    "year": 2004,
+    "title": "Many chemistries could be used to build living systems",
+    "venue": "Astrobiology"
+   }
+  ],
+  "real": {
+   "pl_name": "LP 791-18 d",
+   "iau_name": null,
+   "host": "LP 791-18",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M(6.1 +/- 0.7) V",
+   "star_teff_k": 2960.0,
+   "star_mass_msun": 0.139,
+   "star_radius_rsun": 0.182,
+   "star_luminosity_lsun": 0.0023,
+   "star_age_gyr": 0.5,
+   "star_metallicity_dex": -0.09,
+   "star_activity": null,
+   "mass_earth": 0.91,
+   "radius_earth": 1.032,
+   "density_gcc": 4.56,
+   "gravity_g": 0.854,
+   "orbital_period_d": 2.75485,
+   "semi_major_axis_au": 0.01992,
+   "eccentricity": 0.0011,
+   "insolation_searth": 5.83,
+   "teq_k": 395.5,
+   "tidal_locking": "likely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 86.41,
+   "discovery_year": 2023,
+   "discovery_method": "Transit",
+   "discovery_ref": "Peterson et al. 2023",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.activity": "no activity index or rotation period in pscomppars",
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "liquid_sulfur",
+   "solvent": "molten sulfur pools near volcanic vents",
+   "backbone": "carbon-sulfur",
+   "confidence": "speculative",
+   "why": "Earth-sized and tidally heated by a massive sibling (Peterson 2023; Greklek-McKeon 2025): likely Io-like global volcanism. Liquid sulfur is liquid at ~388-718 K, a candidate solvent (Bains 2004) around vents on a planet whose Teq is ~396 K. Speculative."
+  },
+  "derivation_file": "lore/worlds/exo_elepe_791d.derivation.json"
+ },
+ {
+  "id": "exo_toirra_270d",
+  "name": {
+   "en": "Toirra 270d",
+   "es": "Toirra 270d"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "super_earth_sub_neptune",
+  "system": {
+   "star": "M3 V, Teff 3506 K",
+   "position": "TOI-270, 73.32 ly from Sol",
+   "distance_ly_from_sol": 73.32
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet TOI-270 d (in game: Toirra 270d). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Sub-Neptune 73 ly away, 11.4-day orbit around a quiet M3 dwarf; no sharp surface: air thickens into fluid. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): supercritical_fluid, solvent supercritical water-hydrogen mixed envelope, backbone carbon. Why: Teq ~383 K, 2.0 R_earth, density 2.9 g/cc: CH4, CO2 and H2O detected (Holmberg & Madhusudhan 2024); one interpretation is a hycean ocean, another a miscible metal-rich envelope with no surface. Chosen candidate: carbon chemistry in a supercritical water-rich layer, deliberately different from Kadosbe. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a producer that floats at the depth where the envelope stops being gas and starts being fluid",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a buoyancy-regulating grazer that moves up and down the density gradient",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a predator of the deep supercritical layer that senses pressure waves",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a creature with no top or bottom that tumbles through a world without a surface",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Holmberg, M.",
+    "year": 2024,
+    "title": "Possible Hycean conditions in the sub-Neptune TOI-270 d",
+    "venue": "Astronomy & Astrophysics",
+    "doi": "10.1051/0004-6361/202348238"
+   }
+  ],
+  "real": {
+   "pl_name": "TOI-270 d",
+   "iau_name": null,
+   "host": "TOI-270",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M3 V",
+   "star_teff_k": 3506.0,
+   "star_mass_msun": 0.386,
+   "star_radius_rsun": 0.38,
+   "star_luminosity_lsun": 0.0194,
+   "star_age_gyr": null,
+   "star_metallicity_dex": -0.17,
+   "star_activity": null,
+   "mass_earth": 4.2,
+   "radius_earth": 2.0,
+   "density_gcc": 2.9,
+   "gravity_g": 1.05,
+   "orbital_period_d": 11.38194,
+   "semi_major_axis_au": 0.0721,
+   "eccentricity": 0.0066,
+   "insolation_searth": 9.2135,
+   "teq_k": 383.0,
+   "tidal_locking": "likely",
+   "atmosphere": "JWST: CH4, CO2 and H2O detected; interpreted as possible hycean or as a mixed metal-rich envelope",
+   "atmosphere_status": "detected",
+   "distance_ly": 73.32,
+   "discovery_year": 2019,
+   "discovery_method": "Transit",
+   "discovery_ref": "Günther et al. 2019",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.age_gyr": "not in pscomppars",
+    "star.activity": "no activity index or rotation period in pscomppars"
+   }
+  },
+  "biochem_hint": {
+   "class": "supercritical_fluid",
+   "solvent": "supercritical water-hydrogen mixed envelope",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "Teq ~383 K, 2.0 R_earth, density 2.9 g/cc: CH4, CO2 and H2O detected (Holmberg & Madhusudhan 2024); one interpretation is a hycean ocean, another a miscible metal-rich envelope with no surface. Chosen candidate: carbon chemistry in a supercritical water-rich layer, deliberately different from Kadosbe."
+  },
+  "derivation_file": "lore/worlds/exo_toirra_270d.derivation.json"
+ },
+ {
+  "id": "exo_gejina_486b",
+  "name": {
+   "en": "Gejina 486b",
+   "es": "Gejina 486b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "tidally_locked_m_dwarf",
+  "system": {
+   "star": "M3.5 V, Teff 3317 K, 4 Gyr",
+   "position": "GJ 486, 26.33 ly from Sol",
+   "distance_ly_from_sol": 26.33
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet GJ 486 b (in game: Gejina 486b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Hot super-Earth 26 ly away, 1.5-day locked orbit; maybe a thin steamy atmosphere, maybe bare rock. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): silicon_hot, solvent hot steam over rock (hydrothermal silicate gels), backbone silicon (siloxanes, silicate gels). Why: Teq ~700 K with a possible water-rich atmosphere OR stellar contamination (Moran 2023). If steam is present, hot water and silica make sol-gel silicate chemistry plausible: siloxane chains form and break in hot vapour. Different from the house silicon_hot world because the solvent is steam, not sulfur or melt. Speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative silica-gel producer that grows where steam condenses on the night-side edge",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative grazer of silica films",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a speculative predator built of fused silicate plates",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a creature whose glass skeleton rings like a bell when steam winds blow through it",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Moran, S. E.",
+    "year": 2023,
+    "title": "High Tide or Riptide on the Cosmic Shoreline? A Water-rich Atmosphere or Stellar Contamination for the Warm Super-Earth GJ 486b from JWST Observations",
+    "venue": "The Astrophysical Journal Letters",
+    "doi": "10.3847/2041-8213/accb9c"
+   },
+   {
+    "author": "Bains, W.",
+    "year": 2004,
+    "title": "Many chemistries could be used to build living systems",
+    "venue": "Astrobiology"
+   },
+   {
+    "author": "Petkowski, J.",
+    "year": 2020,
+    "title": "On the Potential of Silicon as a Building Block for Life",
+    "venue": "Life"
+   }
+  ],
+  "real": {
+   "pl_name": "GJ 486 b",
+   "iau_name": null,
+   "host": "GJ 486",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M3.5 V",
+   "star_teff_k": 3317.0,
+   "star_mass_msun": 0.312,
+   "star_radius_rsun": 0.3243,
+   "star_luminosity_lsun": 0.01151,
+   "star_age_gyr": 4.0,
+   "star_metallicity_dex": -0.15,
+   "star_activity": "log R'HK = -5.461: quiet; rotation 130.1 d",
+   "mass_earth": 2.77,
+   "radius_earth": 1.289,
+   "density_gcc": 6.66,
+   "gravity_g": 1.67,
+   "orbital_period_d": 1.46712127,
+   "semi_major_axis_au": 0.01714,
+   "eccentricity": 0.00086,
+   "insolation_searth": 39.2,
+   "teq_k": 696.3,
+   "tidal_locking": "likely",
+   "atmosphere": "JWST NIRSpec: either a water-rich atmosphere or unocculted starspot contamination; not resolved",
+   "atmosphere_status": "ambiguous",
+   "distance_ly": 26.33,
+   "discovery_year": 2021,
+   "discovery_method": "Radial Velocity",
+   "discovery_ref": "Trifonov et al. 2021",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {}
+  },
+  "biochem_hint": {
+   "class": "silicon_hot",
+   "solvent": "hot steam over rock (hydrothermal silicate gels)",
+   "backbone": "silicon (siloxanes, silicate gels)",
+   "confidence": "speculative",
+   "why": "Teq ~700 K with a possible water-rich atmosphere OR stellar contamination (Moran 2023). If steam is present, hot water and silica make sol-gel silicate chemistry plausible: siloxane chains form and break in hot vapour. Different from the house silicon_hot world because the solvent is steam, not sulfur or melt. Speculative."
+  },
+  "derivation_file": "lore/worlds/exo_gejina_486b.derivation.json"
+ },
+ {
+  "id": "exo_elache_3844b",
+  "name": {
+   "en": "Elache 3844b",
+   "es": "Elache 3844b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "tidally_locked_m_dwarf",
+  "system": {
+   "star": "M4.5-M5.0, Teff 3080 K, 7.8 Gyr",
+   "position": "LHS 3844, 48.55 ly from Sol",
+   "distance_ly_from_sol": 48.55
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet LHS 3844 b (in game: Elache 3844b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Airless, dark basalt world 49 ly away, 11-hour locked orbit; a white-hot dayside and a frozen nightside with no air to move heat. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): silicon_hot, solvent none (airless); solid-state silicate lattice on a dark basaltic surface, backbone silicon (silicates). Why: No thick atmosphere (Kreidberg 2019): dayside ~1040 K (measured brightness), nightside near-cold. Unlike the house silicon_hot world (fluid sulfur/silicate chemistry), here there is NO fluid: the candidate is crystal-lattice 'metabolism' driven by the extreme permanent day-night thermal gradient in regolith. Highly speculative; probably lifeless. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any). Probably lifeless: say so honestly; any life is speculative.",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative 'thermoelectric' producer, a lattice that grows across the day-night temperature gradient",
+    "n": 1,
+    "trophic": "producer",
+    "speculative": true
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative consumer that dismantles lattices near the terminator",
+    "n": 1,
+    "trophic": "primary_consumer",
+    "speculative": true
+   },
+   {
+    "seed": "CONSUMER: a speculative grazer that migrates in the regolith along the terminator",
+    "n": 1,
+    "trophic": "consumer",
+    "speculative": true
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a mineral organism that grows only along the sharp line between permanent day and permanent night",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any",
+    "speculative": true
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Kreidberg, L.",
+    "year": 2019,
+    "title": "Absence of a thick atmosphere on the terrestrial exoplanet LHS 3844b",
+    "venue": "Nature",
+    "doi": "10.1038/s41586-019-1497-4"
+   },
+   {
+    "author": "Bains, W.",
+    "year": 2004,
+    "title": "Many chemistries could be used to build living systems",
+    "venue": "Astrobiology"
+   },
+   {
+    "author": "Petkowski, J.",
+    "year": 2020,
+    "title": "On the Potential of Silicon as a Building Block for Life",
+    "venue": "Life"
+   }
+  ],
+  "real": {
+   "pl_name": "LHS 3844 b",
+   "iau_name": null,
+   "host": "LHS 3844",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M4.5-M5.0",
+   "star_teff_k": 3080.0,
+   "star_mass_msun": 0.151,
+   "star_radius_rsun": 0.189,
+   "star_luminosity_lsun": 0.00272,
+   "star_age_gyr": 7.8,
+   "star_metallicity_dex": 0.22,
+   "star_activity": "rotation period 130.0 d (no activity index in the archive)",
+   "mass_earth": 2.37,
+   "radius_earth": 1.286,
+   "density_gcc": 6.15,
+   "gravity_g": 1.43,
+   "orbital_period_d": 0.462929709,
+   "semi_major_axis_au": 0.00624,
+   "eccentricity": 0.0,
+   "insolation_searth": 73.67,
+   "teq_k": 816.0,
+   "tidal_locking": "likely",
+   "atmosphere": "Spitzer phase curve: no thick atmosphere; dayside brightness ~1040 K; dark, basalt-like surface",
+   "atmosphere_status": "constrained",
+   "distance_ly": 48.55,
+   "discovery_year": 2019,
+   "discovery_method": "Transit",
+   "discovery_ref": "Vanderspek et al. 2019",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {}
+  },
+  "biochem_hint": {
+   "class": "silicon_hot",
+   "solvent": "none (airless); solid-state silicate lattice on a dark basaltic surface",
+   "backbone": "silicon (silicates)",
+   "confidence": "speculative",
+   "why": "No thick atmosphere (Kreidberg 2019): dayside ~1040 K (measured brightness), nightside near-cold. Unlike the house silicon_hot world (fluid sulfur/silicate chemistry), here there is NO fluid: the candidate is crystal-lattice 'metabolism' driven by the extreme permanent day-night thermal gradient in regolith. Highly speculative; probably lifeless."
+  },
+  "derivation_file": "lore/worlds/exo_elache_3844b.derivation.json"
+ },
+ {
+  "id": "exo_eletete_1445b",
+  "name": {
+   "en": "Eletete 1445b",
+   "es": "Eletete 1445b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "tidally_locked_m_dwarf",
+  "system": {
+   "star": "M3.0, Teff 3562 K",
+   "position": "LTT 1445 A, 22.4 ly from Sol",
+   "distance_ly_from_sol": 22.4
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet LTT 1445 A b (in game: Eletete 1445b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Rocky world 22 ly away in a triple red-dwarf system: three red suns, one fixed in the sky, two moving. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): sulfuric_acid_carbon, solvent acid films in a thin atmosphere or cloud deck, backbone carbon. Why: Teq ~431 K; JWST thermal emission is consistent with little or no atmosphere (Wachiraphan 2025). If any atmosphere survives it is thin and volcanic; acid films are the candidate niche. Speculative, probably lifeless. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any). Probably lifeless: say so honestly; any life is speculative.",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative producer living in acid films on the cooler terminator rocks",
+    "n": 1,
+    "trophic": "producer",
+    "speculative": true
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative consumer of those films",
+    "n": 1,
+    "trophic": "primary_consumer",
+    "speculative": true
+   },
+   {
+    "seed": "CONSUMER: a speculative creature that uses the two moving suns as compass",
+    "n": 1,
+    "trophic": "consumer",
+    "speculative": true
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a creature that navigates by the two distant companion suns, the only moving lights in its sky",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any",
+    "speculative": true
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Wachiraphan, P.",
+    "year": 2025,
+    "title": "The Thermal Emission Spectrum of the Nearby Rocky Exoplanet LTT 1445A b from JWST MIRI/LRS",
+    "venue": "The Astronomical Journal",
+    "doi": "10.3847/1538-3881/adc990"
+   }
+  ],
+  "real": {
+   "pl_name": "LTT 1445 A b",
+   "iau_name": null,
+   "host": "LTT 1445 A",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M3.0",
+   "star_teff_k": 3562.0,
+   "star_mass_msun": 0.257,
+   "star_radius_rsun": 0.271,
+   "star_luminosity_lsun": 0.008997,
+   "star_age_gyr": null,
+   "star_metallicity_dex": -0.34,
+   "star_activity": null,
+   "mass_earth": 2.73,
+   "radius_earth": 1.34,
+   "density_gcc": 6.2,
+   "gravity_g": 1.52,
+   "orbital_period_d": 5.3587635,
+   "semi_major_axis_au": 0.0381,
+   "eccentricity": 0.18,
+   "insolation_searth": 5.7,
+   "teq_k": 431.0,
+   "tidal_locking": "likely",
+   "atmosphere": "JWST MIRI/LRS thermal emission; consistent with little or no atmosphere (see paper for limits)",
+   "atmosphere_status": "constrained",
+   "distance_ly": 22.4,
+   "discovery_year": 2019,
+   "discovery_method": "Transit",
+   "discovery_ref": "Winters et al. 2019",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.age_gyr": "not in pscomppars",
+    "star.activity": "no activity index or rotation period in pscomppars"
+   }
+  },
+  "biochem_hint": {
+   "class": "sulfuric_acid_carbon",
+   "solvent": "acid films in a thin atmosphere or cloud deck",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "Teq ~431 K; JWST thermal emission is consistent with little or no atmosphere (Wachiraphan 2025). If any atmosphere survives it is thin and volcanic; acid films are the candidate niche. Speculative, probably lifeless."
+  },
+  "derivation_file": "lore/worlds/exo_eletete_1445b.derivation.json"
+ },
+ {
+  "id": "exo_rosa_128b",
+  "name": {
+   "en": "Rosa 128b",
+   "es": "Rosa 128b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "tidally_locked_m_dwarf",
+  "system": {
+   "star": "M4, Teff 3192 K, 5 Gyr",
+   "position": "Ross 128, 11.01 ly from Sol",
+   "distance_ly_from_sol": 11.01
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet Ross 128 b (in game: Rosa 128b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Temperate world 11 ly away, 9.9-day probably locked orbit, a quiet old M4 star; one of the calmest red-dwarf skies in the batch. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): water_carbon, solvent liquid water, backbone carbon. Why: 1.38 S_earth, Teq ~301 K, minimum mass 1.4 Earth masses, around one of the quietest nearby M dwarfs (Bonfils 2018): low flare stress makes a locked water world easier than around Proxima or TRAPPIST-1. Atmosphere unknown; radius estimated. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a producer in the warm substellar seas",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a grazer of the substellar seas",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a predator of the chilly night hemisphere's edge",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a species that has never seen a flare and has no UV protection at all (a weakness when the player brings UV)",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Bonfils, X.",
+    "year": 2018,
+    "title": "A temperate exo-Earth around a quiet M dwarf at 3.4 parsec",
+    "venue": "Astronomy & Astrophysics",
+    "doi": "10.1051/0004-6361/201731973"
+   }
+  ],
+  "real": {
+   "pl_name": "Ross 128 b",
+   "iau_name": null,
+   "host": "Ross 128",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M4",
+   "star_teff_k": 3192.0,
+   "star_mass_msun": 0.168,
+   "star_radius_rsun": 0.1967,
+   "star_luminosity_lsun": 0.00362,
+   "star_age_gyr": 5.0,
+   "star_metallicity_dex": -0.02,
+   "star_activity": "rotation period 123.0 d (no activity index in the archive)",
+   "mass_earth": 1.4,
+   "radius_earth": 1.11,
+   "density_gcc": 5.63,
+   "gravity_g": 1.14,
+   "orbital_period_d": 9.8658,
+   "semi_major_axis_au": 0.0496,
+   "eccentricity": 0.116,
+   "insolation_searth": 1.38,
+   "teq_k": 301.0,
+   "tidal_locking": "likely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 11.01,
+   "discovery_year": 2017,
+   "discovery_method": "Radial Velocity",
+   "discovery_ref": "Bonfils et al. 2018",
+   "confidence": {
+    "mass_earth": "measured_minimum",
+    "radius_earth": "estimated",
+    "density_gcc": "estimated",
+    "gravity_g": "lower_limit",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "water_carbon",
+   "solvent": "liquid water",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "1.38 S_earth, Teq ~301 K, minimum mass 1.4 Earth masses, around one of the quietest nearby M dwarfs (Bonfils 2018): low flare stress makes a locked water world easier than around Proxima or TRAPPIST-1. Atmosphere unknown; radius estimated."
+  },
+  "derivation_file": "lore/worlds/exo_rosa_128b.derivation.json"
+ },
+ {
+  "id": "exo_trapista_1d",
+  "name": {
+   "en": "Trapista-1d",
+   "es": "Trapista-1d"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "tidally_locked_m_dwarf",
+  "system": {
+   "star": "M8.0 V, Teff 2566 K, 7.6 Gyr",
+   "position": "TRAPPIST-1, 40.54 ly from Sol",
+   "distance_ly_from_sol": 40.54
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet TRAPPIST-1 d (in game: Trapista-1d). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Small (0.39 Earth masses, 0.79 R_earth), locked 4-day orbit, possibly airless, at the inner edge of the TRAPPIST-1 habitable zone. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): water_carbon, solvent brines in the terminator and subsurface, backbone carbon. Why: 1.1 S_earth and Teq ~286 K at the inner edge of the habitable zone; JWST sets strict limits on secondary atmospheres (Piaulet-Ghorayeb 2025), so the surface may be nearly airless. The candidate niche is subsurface brine; speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a subsurface chemotrophic producer in brine aquifers",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a grazer of brine pores",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a predator of the aquifers that senses vibrations of tidal flexing",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: an organism that surfaces only during the shadowed transits of its sibling planets",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Gillon, M.",
+    "year": 2016,
+    "title": "Temperate Earth-sized planets transiting a nearby ultracool dwarf star",
+    "venue": "Nature",
+    "doi": "10.1038/nature17448"
+   },
+   {
+    "author": "Piaulet-Ghorayeb, C.",
+    "year": 2025,
+    "title": "Strict Limits on Potential Secondary Atmospheres on the Temperate Rocky Exo-Earth TRAPPIST-1 d",
+    "venue": "The Astrophysical Journal",
+    "doi": "10.3847/1538-4357/adf207"
+   },
+   {
+    "author": "Vida, K.",
+    "year": 2017,
+    "title": "Frequent Flaring in the TRAPPIST-1 System—Unsuited for Life?",
+    "venue": "The Astrophysical Journal",
+    "doi": "10.3847/1538-4357/aa6f05"
+   }
+  ],
+  "real": {
+   "pl_name": "TRAPPIST-1 d",
+   "iau_name": null,
+   "host": "TRAPPIST-1",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M8.0 V",
+   "star_teff_k": 2566.0,
+   "star_mass_msun": 0.0898,
+   "star_radius_rsun": 0.1192,
+   "star_luminosity_lsun": 0.000553,
+   "star_age_gyr": 7.6,
+   "star_metallicity_dex": 0.052,
+   "star_activity": "frequent flares (K2 photometry); rotation 1.4 d",
+   "mass_earth": 0.388,
+   "radius_earth": 0.788,
+   "density_gcc": 4.366784,
+   "gravity_g": 0.625,
+   "orbital_period_d": 4.049219,
+   "semi_major_axis_au": 0.02227,
+   "eccentricity": 0.00837,
+   "insolation_searth": 1.115,
+   "teq_k": 286.2,
+   "tidal_locking": "likely",
+   "atmosphere": "JWST: strict limits; clear CO2- or H2-rich secondary atmospheres of substantial pressure are disfavoured; the planet may be nearly airless",
+   "atmosphere_status": "constrained",
+   "distance_ly": 40.54,
+   "discovery_year": 2016,
+   "discovery_method": "Transit",
+   "discovery_ref": "Gillon et al. 2016",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {}
+  },
+  "biochem_hint": {
+   "class": "water_carbon",
+   "solvent": "brines in the terminator and subsurface",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "1.1 S_earth and Teq ~286 K at the inner edge of the habitable zone; JWST sets strict limits on secondary atmospheres (Piaulet-Ghorayeb 2025), so the surface may be nearly airless. The candidate niche is subsurface brine; speculative."
+  },
+  "derivation_file": "lore/worlds/exo_trapista_1d.derivation.json"
+ },
+ {
+  "id": "exo_lobo_1069b",
+  "name": {
+   "en": "Lobo 1069b",
+   "es": "Lobo 1069b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "tidally_locked_m_dwarf",
+  "system": {
+   "star": "M5.0 V, Teff 3158 K",
+   "position": "Wolf 1069, 31.26 ly from Sol",
+   "distance_ly_from_sol": 31.26
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet Wolf 1069 b (in game: Lobo 1069b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Earth-mass, locked, 31 ly away around an M5 dwarf; a frozen planet with one round warm sea under a fixed red sun. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): water_carbon, solvent liquid water in a substellar ocean, backbone carbon. Why: 0.65 S_earth, Teq ~250 K, minimum mass 1.26 Earth masses, 15.6-day locked orbit (Kossakowski 2023): climate models of locked planets at this insolation allow a substellar liquid region. Atmosphere unknown; radius estimated. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a producer of the warm substellar sea",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a grazer of the ice rim",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a pack predator that patrols the ice rim",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: an organism whose life cycle is a one-way trip from the warm eye to the cold rim, carried by currents, then back as wind-borne spores",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [],
+  "real": {
+   "pl_name": "Wolf 1069 b",
+   "iau_name": null,
+   "host": "Wolf 1069",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M5.0 V",
+   "star_teff_k": 3158.0,
+   "star_mass_msun": 0.167,
+   "star_radius_rsun": 0.1813,
+   "star_luminosity_lsun": 0.002944,
+   "star_age_gyr": null,
+   "star_metallicity_dex": 0.07,
+   "star_activity": "rotation period 160.0 d (no activity index in the archive)",
+   "mass_earth": 1.26,
+   "radius_earth": 1.08,
+   "density_gcc": 5.5,
+   "gravity_g": 1.08,
+   "orbital_period_d": 15.564,
+   "semi_major_axis_au": 0.0672,
+   "eccentricity": null,
+   "insolation_searth": 0.652,
+   "teq_k": 250.1,
+   "tidal_locking": "likely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 31.26,
+   "discovery_year": 2023,
+   "discovery_method": "Radial Velocity",
+   "discovery_ref": "Kossakowski et al. 2023",
+   "confidence": {
+    "mass_earth": "measured_minimum",
+    "radius_earth": "estimated",
+    "density_gcc": "estimated",
+    "gravity_g": "lower_limit",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.age_gyr": "not in pscomppars",
+    "planet.eccentricity": "not published",
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "water_carbon",
+   "solvent": "liquid water in a substellar ocean",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "0.65 S_earth, Teq ~250 K, minimum mass 1.26 Earth masses, 15.6-day locked orbit (Kossakowski 2023): climate models of locked planets at this insolation allow a substellar liquid region. Atmosphere unknown; radius estimated."
+  },
+  "derivation_file": "lore/worlds/exo_lobo_1069b.derivation.json"
+ },
+ {
+  "id": "exo_cancrina_55e",
+  "name": {
+   "en": "Cancrina 55e",
+   "es": "Cancrina 55e"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "lava_ultrahot",
+  "system": {
+   "star": "G8 V, Teff 5172 K, 5.5 Gyr",
+   "position": "55 Cnc, 41.05 ly from Sol",
+   "distance_ly_from_sol": 41.05
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet 55 Cnc e (in game: Cancrina 55e). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Dense lava super-Earth (8 Earth masses) 41 ly away, 18-hour orbit around a G8 star in a five-planet system; IAU name Janssen. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): silicon_hot, solvent silicate magma ocean, backbone silicon (silicate melt networks). Why: Dayside ~2000 K, a CO/CO2-rich secondary atmosphere over a magma ocean (Hu 2024), variable dayside. The silicate melt itself is the solvent: much hotter than the house silicon_hot world (150-450 C). Candidate: self-organising silicate networks in melt. Highly speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative melt-network producer powered by the dayside-nightside thermal gradient",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative consumer of crystallising crust",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "CONSUMER: a speculative creature of the gas-melt interface",
+    "n": 1,
+    "trophic": "consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a creature that exists only while molten and 'dies' into a crystal whenever it drifts to the cold side",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Hu, R.",
+    "year": 2024,
+    "title": "A secondary atmosphere on the rocky exoplanet 55 Cancri e",
+    "venue": "Nature",
+    "doi": "10.1038/s41586-024-07432-x"
+   },
+   {
+    "author": "Bains, W.",
+    "year": 2004,
+    "title": "Many chemistries could be used to build living systems",
+    "venue": "Astrobiology"
+   },
+   {
+    "author": "Petkowski, J.",
+    "year": 2020,
+    "title": "On the Potential of Silicon as a Building Block for Life",
+    "venue": "Life"
+   }
+  ],
+  "real": {
+   "pl_name": "55 Cnc e",
+   "iau_name": "Janssen",
+   "host": "55 Cnc",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "G8 V",
+   "star_teff_k": 5172.0,
+   "star_mass_msun": 0.905,
+   "star_radius_rsun": 0.943,
+   "star_luminosity_lsun": 0.6354,
+   "star_age_gyr": 5.5,
+   "star_metallicity_dex": 0.35,
+   "star_activity": "log R'HK = -5.04: quiet; rotation 38.8 d",
+   "mass_earth": 7.99,
+   "radius_earth": 1.875,
+   "density_gcc": 6.66,
+   "gravity_g": 2.27,
+   "orbital_period_d": 0.7365474,
+   "semi_major_axis_au": 0.01544,
+   "eccentricity": 0.05,
+   "insolation_searth": 2657.8322,
+   "teq_k": 1958.0,
+   "tidal_locking": "likely",
+   "atmosphere": "JWST: secondary atmosphere rich in CO and/or CO2 over a magma ocean",
+   "atmosphere_status": "detected",
+   "distance_ly": 41.05,
+   "discovery_year": 2004,
+   "discovery_method": "Radial Velocity",
+   "discovery_ref": "McArthur et al. 2004",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {}
+  },
+  "biochem_hint": {
+   "class": "silicon_hot",
+   "solvent": "silicate magma ocean",
+   "backbone": "silicon (silicate melt networks)",
+   "confidence": "speculative",
+   "why": "Dayside ~2000 K, a CO/CO2-rich secondary atmosphere over a magma ocean (Hu 2024), variable dayside. The silicate melt itself is the solvent: much hotter than the house silicon_hot world (150-450 C). Candidate: self-organising silicate networks in melt. Highly speculative."
+  },
+  "derivation_file": "lore/worlds/exo_cancrina_55e.derivation.json"
+ },
+ {
+  "id": "exo_corota_7b",
+  "name": {
+   "en": "Corota 7b",
+   "es": "Corota 7b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "lava_ultrahot",
+  "system": {
+   "star": "G9 V, Teff 5275 K, 1.8 Gyr",
+   "position": "CoRoT-7, 521.5 ly from Sol",
+   "distance_ly_from_sol": 521.5
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet CoRoT-7 b (in game: Corota 7b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: One of the first rocky planets with a measured radius (2009), 520 ly away; a dense iron-rich world with a lava ocean facing its star. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): silicon_hot, solvent dayside magma ocean, backbone silicon (silicate glasses). Why: Teq ~1756 K, density ~9.4 g/cc (very iron-rich), locked 20-hour orbit (Léger 2009): a dayside lava lake against a frozen nightside. Candidate: silicate glass and quench crystal chemistry at the lake shore. Atmosphere unknown. Highly speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative producer at the lava-lake shoreline where melt quenches into glass",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative consumer of glass",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "CONSUMER: a speculative creature of the nightside ice of frozen volatiles",
+    "n": 1,
+    "trophic": "consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a glass organism that reproduces by thermal shattering",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Bains, W.",
+    "year": 2004,
+    "title": "Many chemistries could be used to build living systems",
+    "venue": "Astrobiology"
+   }
+  ],
+  "real": {
+   "pl_name": "CoRoT-7 b",
+   "iau_name": null,
+   "host": "CoRoT-7",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "G9 V",
+   "star_teff_k": 5275.0,
+   "star_mass_msun": 0.82,
+   "star_radius_rsun": 0.83,
+   "star_luminosity_lsun": 0.5136,
+   "star_age_gyr": 1.8,
+   "star_metallicity_dex": 0.05,
+   "star_activity": null,
+   "mass_earth": 4.07660518,
+   "radius_earth": 1.68135,
+   "density_gcc": 9.355,
+   "gravity_g": 1.44,
+   "orbital_period_d": 0.85359163,
+   "semi_major_axis_au": 0.017016,
+   "eccentricity": 0.0,
+   "insolation_searth": 1773.7952,
+   "teq_k": 1756.0,
+   "tidal_locking": "likely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 521.5,
+   "discovery_year": 2009,
+   "discovery_method": "Transit",
+   "discovery_ref": "Leger et al. 2009",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.activity": "no activity index or rotation period in pscomppars",
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "silicon_hot",
+   "solvent": "dayside magma ocean",
+   "backbone": "silicon (silicate glasses)",
+   "confidence": "speculative",
+   "why": "Teq ~1756 K, density ~9.4 g/cc (very iron-rich), locked 20-hour orbit (Léger 2009): a dayside lava lake against a frozen nightside. Candidate: silicate glass and quench crystal chemistry at the lake shore. Atmosphere unknown. Highly speculative."
+  },
+  "derivation_file": "lore/worlds/exo_corota_7b.derivation.json"
+ },
+ {
+  "id": "exo_geju_367b",
+  "name": {
+   "en": "Gejú 367b",
+   "es": "Gejú 367b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "lava_ultrahot",
+  "system": {
+   "star": "M V, Teff 3535 K",
+   "position": "GJ 367, 30.7 ly from Sol",
+   "distance_ly_from_sol": 30.7
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet GJ 367 b (in game: Gejú 367b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: An iron world smaller than Earth, 31 ly away, a year of 7.7 hours; airless, scorched and dark. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): probably_lifeless, solvent none (airless), backbone none. Why: Teq ~1329 K (dayside ~1700 K measured), airless and dark (Zhang 2024), 0.5 Earth masses with an iron-rich interior and a 7.7-hour orbit. No solvent, no atmosphere: honestly lifeless. The council may propose only a speculative iron-sulfide or mineral self-organisation curiosity. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any). Probably lifeless: say so honestly; any life is speculative.",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative mineral self-organisation (not alive) that the encyclopedia files as a 'near-life' curiosity",
+    "n": 1,
+    "trophic": "producer",
+    "speculative": true
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative trace of organics on the cold nightside, delivered by comets",
+    "n": 1,
+    "trophic": "primary_consumer",
+    "speculative": true
+   },
+   {
+    "seed": "CONSUMER: a speculative chemistry that only acts during eclipses",
+    "n": 1,
+    "trophic": "consumer",
+    "speculative": true
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: the strangest 'species' here is a mineral pattern the player first mistakes for life",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any",
+    "speculative": true
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Zhang, M.",
+    "year": 2024,
+    "title": "GJ 367b Is a Dark, Hot, Airless Sub-Earth",
+    "venue": "The Astrophysical Journal Letters",
+    "doi": "10.3847/2041-8213/ad1a07"
+   }
+  ],
+  "real": {
+   "pl_name": "GJ 367 b",
+   "iau_name": null,
+   "host": "GJ 367",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M V",
+   "star_teff_k": 3535.0,
+   "star_mass_msun": 0.451,
+   "star_radius_rsun": 0.457,
+   "star_luminosity_lsun": 0.0288,
+   "star_age_gyr": null,
+   "star_metallicity_dex": -0.01,
+   "star_activity": "log R'HK = -5.169: quiet; rotation 51.3 d",
+   "mass_earth": 0.503,
+   "radius_earth": 0.736,
+   "density_gcc": 6.9,
+   "gravity_g": 0.929,
+   "orbital_period_d": 0.3219226,
+   "semi_major_axis_au": 0.0071,
+   "eccentricity": 0.0,
+   "insolation_searth": 579.0,
+   "teq_k": 1329.0,
+   "tidal_locking": "likely",
+   "atmosphere": "JWST MIRI: dark, hot, airless",
+   "atmosphere_status": "constrained",
+   "distance_ly": 30.7,
+   "discovery_year": 2021,
+   "discovery_method": "Transit",
+   "discovery_ref": "Lam et al. 2021",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.age_gyr": "not in pscomppars"
+   }
+  },
+  "biochem_hint": {
+   "class": "probably_lifeless",
+   "solvent": "none (airless)",
+   "backbone": "none",
+   "confidence": "speculative",
+   "why": "Teq ~1329 K (dayside ~1700 K measured), airless and dark (Zhang 2024), 0.5 Earth masses with an iron-rich interior and a 7.7-hour orbit. No solvent, no atmosphere: honestly lifeless. The council may propose only a speculative iron-sulfide or mineral self-organisation curiosity."
+  },
+  "derivation_file": "lore/worlds/exo_geju_367b.derivation.json"
+ },
+ {
+  "id": "exo_kados_141b",
+  "name": {
+   "en": "Kados 141b",
+   "es": "Kados 141b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "lava_ultrahot",
+  "system": {
+   "star": "K7 V, Teff 4570 K, 6.3 Gyr",
+   "position": "K2-141, 201.8 ly from Sol",
+   "distance_ly_from_sol": 201.8
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet K2-141 b (in game: Kados 141b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: 6.7-hour orbit around a K7 dwarf 200 ly away; rock evaporates, blows supersonically to the night side and falls as stone snow. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): silicon_hot, solvent magma ocean plus rock-vapour atmosphere, backbone silicon (silicates, SiO vapour). Why: Dayside ~2100 K with a tenuous rock-vapour atmosphere (Zieba 2022): Na, SiO and SiO2 evaporate on the dayside, blow to the nightside and snow out. The candidate is silicon chemistry driven by a rock 'water cycle'. Distinct from Cancrina 55e: here the cycle (evaporation, wind, rock rain) is the engine. Highly speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative producer that grows where rock snow falls on the nightside",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative grazer that rides the returning magma currents",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a speculative predator of the terminator",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a creature that eats rock rain and builds itself out of falling stone",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Malavolta, L.",
+    "year": 2018,
+    "title": "An Ultra-short Period Rocky Super-Earth with a Secondary Eclipse and a Neptune-like Companion around K2-141",
+    "venue": "The Astronomical Journal",
+    "doi": "10.3847/1538-3881/aaa5b5"
+   },
+   {
+    "author": "Zieba, S.",
+    "year": 2022,
+    "title": "K2 and Spitzer phase curves of the rocky ultra-short-period planet K2-141 b hint at a tenuous rock vapor atmosphere",
+    "venue": "Astronomy & Astrophysics",
+    "doi": "10.1051/0004-6361/202142912"
+   },
+   {
+    "author": "Bains, W.",
+    "year": 2004,
+    "title": "Many chemistries could be used to build living systems",
+    "venue": "Astrobiology"
+   }
+  ],
+  "real": {
+   "pl_name": "K2-141 b",
+   "iau_name": null,
+   "host": "K2-141",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "K7 V",
+   "star_teff_k": 4570.0,
+   "star_mass_msun": 0.708,
+   "star_radius_rsun": 0.681,
+   "star_luminosity_lsun": 0.1778,
+   "star_age_gyr": 6.3,
+   "star_metallicity_dex": 0.0,
+   "star_activity": "rotation period 15.17 d (no activity index in the archive)",
+   "mass_earth": 4.97,
+   "radius_earth": 1.51,
+   "density_gcc": 7.93,
+   "gravity_g": 2.18,
+   "orbital_period_d": 0.2803244,
+   "semi_major_axis_au": 0.00747,
+   "eccentricity": 0.0,
+   "insolation_searth": 3260.0,
+   "teq_k": 2103.0,
+   "tidal_locking": "likely",
+   "atmosphere": "K2 + Spitzer phase curves hint at a tenuous rock-vapour atmosphere",
+   "atmosphere_status": "tentative",
+   "distance_ly": 201.8,
+   "discovery_year": 2018,
+   "discovery_method": "Transit",
+   "discovery_ref": "Malavolta et al. 2018",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {}
+  },
+  "biochem_hint": {
+   "class": "silicon_hot",
+   "solvent": "magma ocean plus rock-vapour atmosphere",
+   "backbone": "silicon (silicates, SiO vapour)",
+   "confidence": "speculative",
+   "why": "Dayside ~2100 K with a tenuous rock-vapour atmosphere (Zieba 2022): Na, SiO and SiO2 evaporate on the dayside, blow to the nightside and snow out. The candidate is silicon chemistry driven by a rock 'water cycle'. Distinct from Cancrina 55e: here the cycle (evaporation, wind, rock rain) is the engine. Highly speculative."
+  },
+  "derivation_file": "lore/worlds/exo_kados_141b.derivation.json"
+ },
+ {
+  "id": "exo_kadusta_22b",
+  "name": {
+   "en": "Kadusta 22b",
+   "es": "Kadusta 22b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "lava_ultrahot",
+  "system": {
+   "star": "M0 V, Teff 3879 K",
+   "position": "K2-22, 795.3 ly from Sol",
+   "distance_ly_from_sol": 795.3
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet K2-22 b (in game: Kadusta 22b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: A planet evaporating into a dust tail, 795 ly away, 9-hour orbit; it will not exist much longer. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): silicon_hot, solvent silicate dust and gas tail, backbone silicon (silicate grains). Why: A disintegrating rocky planet with a comet-like dust tail (Sanchis-Ojeda 2015; JWST dust and gas, Tusay 2025); mass only an upper limit. Teq ~2100 K. Any 'life' would be silicate grains that self-assemble in the tail. Highly speculative and probably lifeless: the planet is evaporating. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any). Probably lifeless: say so honestly; any life is speculative.",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative self-assembling grain colony in the dust tail",
+    "n": 1,
+    "trophic": "producer",
+    "speculative": true
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative consumer grain",
+    "n": 1,
+    "trophic": "primary_consumer",
+    "speculative": true
+   },
+   {
+    "seed": "CONSUMER: a speculative remnant that survives on the shrinking surface",
+    "n": 1,
+    "trophic": "consumer",
+    "speculative": true
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a life form whose whole world is a comet tail, and which goes extinct when the planet is gone",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any",
+    "speculative": true
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Sanchis-Ojeda, R.",
+    "year": 2015,
+    "title": "The K2-ESPRINT Project. I. Discovery of the disintegrating rocky planet K2-22b with a cometary head and leading tail",
+    "venue": "The Astrophysical Journal",
+    "doi": "10.1088/0004-637x/812/2/112"
+   },
+   {
+    "author": "Tusay, N.",
+    "year": 2025,
+    "title": "A Disintegrating Rocky World Shrouded in Dust and Gas: Mid-infrared Observations of K2-22 b Using JWST",
+    "venue": "The Astrophysical Journal Letters",
+    "doi": "10.3847/2041-8213/addfd0"
+   }
+  ],
+  "real": {
+   "pl_name": "K2-22 b",
+   "iau_name": null,
+   "host": "K2-22",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M0 V",
+   "star_teff_k": 3879.0,
+   "star_mass_msun": 0.595292,
+   "star_radius_rsun": 0.58,
+   "star_luminosity_lsun": 0.08426,
+   "star_age_gyr": null,
+   "star_metallicity_dex": 0.032,
+   "star_activity": null,
+   "mass_earth": 444.962,
+   "radius_earth": 2.3,
+   "density_gcc": null,
+   "gravity_g": 84.1,
+   "orbital_period_d": 0.381073,
+   "semi_major_axis_au": 0.009,
+   "eccentricity": 0.19,
+   "insolation_searth": 114.0,
+   "teq_k": 2100.0,
+   "tidal_locking": "likely",
+   "atmosphere": "JWST mid-infrared: disintegrating rocky planet shrouded in dust and gas",
+   "atmosphere_status": "detected",
+   "distance_ly": 795.3,
+   "discovery_year": 2015,
+   "discovery_method": "Transit",
+   "discovery_ref": "Sanchis-Ojeda et al. 2015",
+   "confidence": {
+    "mass_earth": "upper_limit",
+    "radius_earth": "measured",
+    "density_gcc": null,
+    "gravity_g": "upper_limit",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.age_gyr": "not in pscomppars",
+    "star.activity": "no activity index or rotation period in pscomppars"
+   }
+  },
+  "biochem_hint": {
+   "class": "silicon_hot",
+   "solvent": "silicate dust and gas tail",
+   "backbone": "silicon (silicate grains)",
+   "confidence": "speculative",
+   "why": "A disintegrating rocky planet with a comet-like dust tail (Sanchis-Ojeda 2015; JWST dust and gas, Tusay 2025); mass only an upper limit. Teq ~2100 K. Any 'life' would be silicate grains that self-assemble in the tail. Highly speculative and probably lifeless: the planet is evaporating."
+  },
+  "derivation_file": "lore/worlds/exo_kadusta_22b.derivation.json"
+ },
+ {
+  "id": "exo_kelta_9b",
+  "name": {
+   "en": "Kelta 9b",
+   "es": "Kelta 9b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "lava_ultrahot",
+  "system": {
+   "star": "A, Teff 9270 K, 0.45 Gyr",
+   "position": "KELT-9, 666.8 ly from Sol",
+   "distance_ly_from_sol": 666.8
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet KELT-9 b (in game: Kelta 9b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: The hottest known planet, a gas giant 670 ly away around a blue-white A star; molecules break apart in its air. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): probably_lifeless, solvent none (ionised gas), backbone none. Why: Teq ~3900 K, hotter than many stars, with atomic Fe and Ti in its atmosphere (Hoeijmakers 2018) around an A star: molecules dissociate. Honestly lifeless. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any). Lifeless: say so honestly; any life is speculative.",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative self-sustaining vortex in the ionised upper atmosphere that the encyclopedia files as non-life (the chain must show why molecules cannot persist)",
+    "n": 1,
+    "trophic": "producer",
+    "speculative": true
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative magnetically confined dust or ion structure that feeds on the stellar wind (non-life)",
+    "n": 1,
+    "trophic": "primary_consumer",
+    "speculative": true
+   },
+   {
+    "seed": "CONSUMER: a speculative structure of the cooler nightside where some molecules may reform (non-life unless the chain proves otherwise)",
+    "n": 1,
+    "trophic": "consumer",
+    "speculative": true
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: the strangest fact: nothing can live here, and the player can verify it",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any",
+    "speculative": true
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Hoeijmakers, H. J.",
+    "year": 2018,
+    "title": "Atomic iron and titanium in the atmosphere of the exoplanet KELT-9b",
+    "venue": "Nature",
+    "doi": "10.1038/s41586-018-0401-y"
+   }
+  ],
+  "real": {
+   "pl_name": "KELT-9 b",
+   "iau_name": null,
+   "host": "KELT-9",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "A",
+   "star_teff_k": 9270.0,
+   "star_mass_msun": 2.32,
+   "star_radius_rsun": 2.418,
+   "star_luminosity_lsun": 38.9,
+   "star_age_gyr": 0.45,
+   "star_metallicity_dex": 0.07,
+   "star_activity": null,
+   "mass_earth": 915.34581216,
+   "radius_earth": 21.70058664,
+   "density_gcc": 0.491,
+   "gravity_g": 1.94,
+   "orbital_period_d": 1.4811235,
+   "semi_major_axis_au": 0.03368,
+   "eccentricity": 0.0,
+   "insolation_searth": 44900.0,
+   "teq_k": 3921.0,
+   "tidal_locking": "likely",
+   "atmosphere": "High-resolution spectroscopy: atomic Fe and Ti (Fe+, Ti+) in the atmosphere",
+   "atmosphere_status": "detected",
+   "distance_ly": 666.8,
+   "discovery_year": 2017,
+   "discovery_method": "Transit",
+   "discovery_ref": "Gaudi et al. 2017",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.activity": "no activity index or rotation period in pscomppars"
+   }
+  },
+  "biochem_hint": {
+   "class": "probably_lifeless",
+   "solvent": "none (ionised gas)",
+   "backbone": "none",
+   "confidence": "speculative",
+   "why": "Teq ~3900 K, hotter than many stars, with atomic Fe and Ti in its atmosphere (Hoeijmakers 2018) around an A star: molecules dissociate. Honestly lifeless."
+  },
+  "derivation_file": "lore/worlds/exo_kelta_9b.derivation.json"
+ },
+ {
+  "id": "exo_toisa_561b",
+  "name": {
+   "en": "Toisa 561b",
+   "es": "Toisa 561b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "lava_ultrahot",
+  "system": {
+   "star": "G9 V, Teff 5342 K, 16.1 Gyr",
+   "position": "TOI-561, 279.8 ly from Sol",
+   "distance_ly_from_sol": 279.8
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet TOI-561 b (in game: Toisa 561b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Ancient lava world, 280 ly away, 10.7-hour orbit; a magma ocean hidden under thick air; host star metal-poor ([Fe/H] -0.41). Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): silicon_hot, solvent magma ocean under a thick volatile atmosphere, backbone silicon (silicates exchanging with volatiles). Why: Teq ~2300 K yet unusually low density (4.1 g/cc) and a thick volatile atmosphere (Teske 2025) around an old, metal-poor star (Lacedelli 2021; the archive's 16.1 Gyr age exceeds the age of the universe and must be treated as uncertain). Candidate: silicon chemistry at the magma-volatile interface. Highly speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative producer at the magma-atmosphere boundary",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative consumer of volatile-rich melt",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a speculative predator of the high atmosphere",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a creature made of element-poor material because its host star formed before the galaxy was enriched",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Lacedelli, G.",
+    "year": 2021,
+    "title": "An unusually low density ultra-short period super-Earth and three mini-Neptunes around the old star TOI-561",
+    "venue": "Monthly Notices of the Royal Astronomical Society",
+    "doi": "10.1093/mnras/staa3728"
+   },
+   {
+    "author": "Teske, J.",
+    "year": 2025,
+    "title": "A Thick Volatile Atmosphere on the Ultrahot Super-Earth TOI-561 b",
+    "venue": "The Astrophysical Journal Letters",
+    "doi": "10.3847/2041-8213/ae0a4c"
+   },
+   {
+    "author": "Bains, W.",
+    "year": 2004,
+    "title": "Many chemistries could be used to build living systems",
+    "venue": "Astrobiology"
+   }
+  ],
+  "real": {
+   "pl_name": "TOI-561 b",
+   "iau_name": null,
+   "host": "TOI-561",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "G9 V",
+   "star_teff_k": 5342.0,
+   "star_mass_msun": 0.806,
+   "star_radius_rsun": 0.843,
+   "star_luminosity_lsun": 0.522,
+   "star_age_gyr": 16.1,
+   "star_metallicity_dex": -0.41,
+   "star_activity": "log R'HK = -5.003: quiet",
+   "mass_earth": 2.02,
+   "radius_earth": 1.397,
+   "density_gcc": 4.1,
+   "gravity_g": 1.04,
+   "orbital_period_d": 0.4465697,
+   "semi_major_axis_au": 0.01064,
+   "eccentricity": 0.0,
+   "insolation_searth": 4709.0,
+   "teq_k": 2319.0,
+   "tidal_locking": "likely",
+   "atmosphere": "JWST: thick volatile atmosphere on an ultra-hot super-Earth",
+   "atmosphere_status": "detected",
+   "distance_ly": 279.8,
+   "discovery_year": 2020,
+   "discovery_method": "Transit",
+   "discovery_ref": "Lacedelli et al. 2021",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.age_gyr_caveat": "archive age 16.1 Gyr exceeds the age of the universe (13.8 Gyr): treat as unreliable"
+   }
+  },
+  "biochem_hint": {
+   "class": "silicon_hot",
+   "solvent": "magma ocean under a thick volatile atmosphere",
+   "backbone": "silicon (silicates exchanging with volatiles)",
+   "confidence": "speculative",
+   "why": "Teq ~2300 K yet unusually low density (4.1 g/cc) and a thick volatile atmosphere (Teske 2025) around an old, metal-poor star (Lacedelli 2021; the archive's 16.1 Gyr age exceeds the age of the universe and must be treated as uncertain). Candidate: silicon chemistry at the magma-volatile interface. Highly speculative."
+  },
+  "derivation_file": "lore/worlds/exo_toisa_561b.derivation.json"
+ },
+ {
+  "id": "exo_moara_192",
+  "name": {
+   "en": "Moára 192",
+   "es": "Moára 192"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "very_cold_cryogenic",
+  "system": {
+   "star": "spectral type unknown",
+   "position": "MOA-2007-BLG-192L, 7045 ly from Sol",
+   "distance_ly_from_sol": 7045.0
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet MOA-2007-BLG-192L b (in game: Moára 192). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Cold, massive world 7,000 ly away around a very low-mass star; a possible H2-rich sky over cryogenic seas. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): silicon_cold, solvent liquid N2/CH4 above a thick H2 greenhouse or in subsurface layers, backbone silicon (silanes). Why: 12.5 Earth masses (Terry 2024 revision via the archive) at ~2 AU from a very low-mass host; radius estimated; no temperature published. A massive cold world could hold an H2 envelope that warms a surface into the liquid N2/CH4 range (speculative). Cryogenic silanes in an H2-rich, oxygen-free world. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative cryogenic producer at the base of an H2 sky",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative grazer of cryogenic shores",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a speculative predator of the methane seas",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a species built from silicon hydride chains that would explode on contact with oxygen (so the player's own atmosphere is lethal to it)",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Bennett, D. P.",
+    "year": 2008,
+    "title": "A Low-Mass Planet with a Possible Sub-Stellar-Mass Host in Microlensing Event MOA-2007-BLG-192",
+    "venue": "The Astrophysical Journal",
+    "doi": "10.1086/589940"
+   },
+   {
+    "author": "Bains, W.",
+    "year": 2004,
+    "title": "Many chemistries could be used to build living systems",
+    "venue": "Astrobiology"
+   }
+  ],
+  "real": {
+   "pl_name": "MOA-2007-BLG-192L b",
+   "iau_name": null,
+   "host": "MOA-2007-BLG-192L",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": null,
+   "star_teff_k": null,
+   "star_mass_msun": 0.28,
+   "star_radius_rsun": null,
+   "star_luminosity_lsun": null,
+   "star_age_gyr": null,
+   "star_metallicity_dex": null,
+   "star_activity": null,
+   "mass_earth": 12.49,
+   "radius_earth": 3.58,
+   "density_gcc": 1.5,
+   "gravity_g": 0.975,
+   "orbital_period_d": null,
+   "semi_major_axis_au": 2.02,
+   "eccentricity": null,
+   "insolation_searth": null,
+   "teq_k": null,
+   "tidal_locking": null,
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 7045.0,
+   "discovery_year": 2008,
+   "discovery_method": "Microlensing",
+   "discovery_ref": "Bennett et al. 2008",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "estimated",
+    "density_gcc": "estimated",
+    "gravity_g": "estimated",
+    "tidal_locking": null,
+    "teq_k": null
+   },
+   "nulls": {
+    "star.spectral_type": "not in pscomppars",
+    "star.age_gyr": "not in pscomppars",
+    "star.activity": "no activity index or rotation period in pscomppars",
+    "planet.teq_k": "not published or not computable in pscomppars (no host luminosity or orbit)",
+    "planet.insolation_searth": "not in pscomppars",
+    "planet.eccentricity": "not published",
+    "planet.orbital_period_d": "not published (microlensing gives projected separation only)",
+    "star.teff_k": "not in pscomppars (microlensing lens or pulsar)",
+    "planet.tidal_locking": "orbital period unknown (microlensing)",
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "silicon_cold",
+   "solvent": "liquid N2/CH4 above a thick H2 greenhouse or in subsurface layers",
+   "backbone": "silicon (silanes)",
+   "confidence": "speculative",
+   "why": "12.5 Earth masses (Terry 2024 revision via the archive) at ~2 AU from a very low-mass host; radius estimated; no temperature published. A massive cold world could hold an H2 envelope that warms a surface into the liquid N2/CH4 range (speculative). Cryogenic silanes in an H2-rich, oxygen-free world."
+  },
+  "derivation_file": "lore/worlds/exo_moara_192.derivation.json"
+ },
+ {
+  "id": "exo_oglea_390",
+  "name": {
+   "en": "Oglea 390",
+   "es": "Oglea 390"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "very_cold_cryogenic",
+  "system": {
+   "star": "spectral type unknown",
+   "position": "OGLE-2005-BLG-390L, 21530 ly from Sol",
+   "distance_ly_from_sol": 21530.0
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet OGLE-2005-BLG-390L b (in game: Oglea 390). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: A cold super-Earth 21,500 ly away toward the galactic bulge, found by microlensing; a ~9-year orbit around a dim red star. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): silicon_cold, solvent liquid nitrogen or N2-CH4 in subsurface pockets warmed by internal heat, backbone silicon (silanes, polysilanes). Why: 5.5 Earth masses at ~2.6 AU from a faint M dwarf; discovery paper estimates ~50 K surface (Beaulieu 2006). At 50 K N2 is frozen (liquid at 63-77 K at 1 bar), so liquids exist only where internal or greenhouse heat raises temperature: candidate silanes in cryogenic N2 pockets. Colder than the house silicon_cryo world (60-110 K seas), so here the solvent is underground, not open seas. Highly speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative silane producer living on chemical energy at the boundary of subsurface N2 pockets",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative grazer that diffuses through frost",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a speculative predator moving through nitrogen-ice cracks",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a creature whose metabolism is so slow that one heartbeat takes a year",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Bains, W.",
+    "year": 2004,
+    "title": "Many chemistries could be used to build living systems",
+    "venue": "Astrobiology"
+   },
+   {
+    "author": "Petkowski, J.",
+    "year": 2020,
+    "title": "On the Potential of Silicon as a Building Block for Life",
+    "venue": "Life"
+   }
+  ],
+  "real": {
+   "pl_name": "OGLE-2005-BLG-390L b",
+   "iau_name": null,
+   "host": "OGLE-2005-BLG-390L",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": null,
+   "star_teff_k": null,
+   "star_mass_msun": 0.22,
+   "star_radius_rsun": null,
+   "star_luminosity_lsun": null,
+   "star_age_gyr": null,
+   "star_metallicity_dex": null,
+   "star_activity": null,
+   "mass_earth": 5.5,
+   "radius_earth": 2.21,
+   "density_gcc": 2.8,
+   "gravity_g": 1.13,
+   "orbital_period_d": 3285.0,
+   "semi_major_axis_au": 2.6,
+   "eccentricity": null,
+   "insolation_searth": null,
+   "teq_k": 50.0,
+   "tidal_locking": "unlikely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 21530.0,
+   "discovery_year": 2005,
+   "discovery_method": "Microlensing",
+   "discovery_ref": "Beaulieu et al. 2006",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "estimated",
+    "density_gcc": "estimated",
+    "gravity_g": "estimated",
+    "tidal_locking": "estimated",
+    "teq_k": "estimated"
+   },
+   "nulls": {
+    "star.spectral_type": "not in pscomppars",
+    "star.age_gyr": "not in pscomppars",
+    "star.activity": "no activity index or rotation period in pscomppars",
+    "planet.insolation_searth": "not in pscomppars",
+    "planet.eccentricity": "not published",
+    "star.teff_k": "not in pscomppars (microlensing lens or pulsar)",
+    "planet.teq_caveat": "the 50 K value is the discovery paper's estimate, not a measurement",
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "silicon_cold",
+   "solvent": "liquid nitrogen or N2-CH4 in subsurface pockets warmed by internal heat",
+   "backbone": "silicon (silanes, polysilanes)",
+   "confidence": "speculative",
+   "why": "5.5 Earth masses at ~2.6 AU from a faint M dwarf; discovery paper estimates ~50 K surface (Beaulieu 2006). At 50 K N2 is frozen (liquid at 63-77 K at 1 bar), so liquids exist only where internal or greenhouse heat raises temperature: candidate silanes in cryogenic N2 pockets. Colder than the house silicon_cryo world (60-110 K seas), so here the solvent is underground, not open seas. Highly speculative."
+  },
+  "derivation_file": "lore/worlds/exo_oglea_390.derivation.json"
+ },
+ {
+  "id": "exo_oglea_1195",
+  "name": {
+   "en": "Oglea 1195",
+   "es": "Oglea 1195"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "very_cold_cryogenic",
+  "system": {
+   "star": "spectral type unknown",
+   "position": "OGLE-2016-BLG-1195L, 12750 ly from Sol",
+   "distance_ly_from_sol": 12750.0
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet OGLE-2016-BLG-1195L b (in game: Oglea 1195). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: An Earth-mass world 12,800 ly away around a star barely big enough to be a star; an ice ball in near-darkness. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): silicon_cold, solvent liquid nitrogen/methane where internal heat allows, backbone silicon (silanes). Why: 1.43 Earth masses at 1.16 AU from an ultracool dwarf near the hydrogen-burning limit (Shvartzvald 2017): very little starlight, so the surface is far below 100 K (Teq not published; null). Candidate cryogenic silane chemistry; highly speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative cryogenic producer powered by radiogenic heat, not light",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative frost grazer",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a speculative predator of cryogenic fluid veins",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a species that sees only in the far infrared, the only light its world has",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Shvartzvald, Y.",
+    "year": 2017,
+    "title": "An Earth-mass Planet in a 1 au Orbit around an Ultracool Dwarf",
+    "venue": "The Astrophysical Journal Letters",
+    "doi": "10.3847/2041-8213/aa6d09"
+   },
+   {
+    "author": "Bains, W.",
+    "year": 2004,
+    "title": "Many chemistries could be used to build living systems",
+    "venue": "Astrobiology"
+   },
+   {
+    "author": "Petkowski, J.",
+    "year": 2020,
+    "title": "On the Potential of Silicon as a Building Block for Life",
+    "venue": "Life"
+   }
+  ],
+  "real": {
+   "pl_name": "OGLE-2016-BLG-1195L b",
+   "iau_name": null,
+   "host": "OGLE-2016-BLG-1195L",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": null,
+   "star_teff_k": null,
+   "star_mass_msun": 0.078,
+   "star_radius_rsun": null,
+   "star_luminosity_lsun": null,
+   "star_age_gyr": null,
+   "star_metallicity_dex": null,
+   "star_activity": null,
+   "mass_earth": 1.43,
+   "radius_earth": 1.11,
+   "density_gcc": 5.75,
+   "gravity_g": 1.16,
+   "orbital_period_d": null,
+   "semi_major_axis_au": 1.16,
+   "eccentricity": null,
+   "insolation_searth": null,
+   "teq_k": null,
+   "tidal_locking": null,
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 12750.0,
+   "discovery_year": 2017,
+   "discovery_method": "Microlensing",
+   "discovery_ref": "Shvartzvald et al. 2017",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "estimated",
+    "density_gcc": "estimated",
+    "gravity_g": "estimated",
+    "tidal_locking": null,
+    "teq_k": null
+   },
+   "nulls": {
+    "star.spectral_type": "not in pscomppars",
+    "star.age_gyr": "not in pscomppars",
+    "star.activity": "no activity index or rotation period in pscomppars",
+    "planet.teq_k": "not published or not computable in pscomppars (no host luminosity or orbit)",
+    "planet.insolation_searth": "not in pscomppars",
+    "planet.eccentricity": "not published",
+    "planet.orbital_period_d": "not published (microlensing gives projected separation only)",
+    "star.teff_k": "not in pscomppars (microlensing lens or pulsar)",
+    "planet.tidal_locking": "orbital period unknown (microlensing)",
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "silicon_cold",
+   "solvent": "liquid nitrogen/methane where internal heat allows",
+   "backbone": "silicon (silanes)",
+   "confidence": "speculative",
+   "why": "1.43 Earth masses at 1.16 AU from an ultracool dwarf near the hydrogen-burning limit (Shvartzvald 2017): very little starlight, so the surface is far below 100 K (Teq not published; null). Candidate cryogenic silane chemistry; highly speculative."
+  },
+  "derivation_file": "lore/worlds/exo_oglea_1195.derivation.json"
+ },
+ {
+  "id": "exo_trapista_1h",
+  "name": {
+   "en": "Trapista-1h",
+   "es": "Trapista-1h"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "cold_icy_subsurface",
+  "system": {
+   "star": "M8.0 V, Teff 2566 K, 7.6 Gyr",
+   "position": "TRAPPIST-1, 40.54 ly from Sol",
+   "distance_ly_from_sol": 40.54
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet TRAPPIST-1 h (in game: Trapista-1h). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Outermost TRAPPIST-1 planet, 0.33 Earth masses, 18.8-day orbit; the coldest sibling, a small ice world. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): ammonia_carbon, solvent ammonia-water ocean under ice, backbone carbon. Why: Teq ~172 K at 0.14 S_earth: surface is frozen; a subsurface ammonia-water ocean (eutectic ~176 K) kept liquid by tidal heat is the candidate. Distinct from Trapista-1f: lower gravity (0.57 g, derived) and colder, so a thicker ice shell. Speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a chemosynthetic producer at the ocean floor powered by tidal heat",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a grazer of the ice-shell underside",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a predator of the dark ocean",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a species that lives in the tides themselves, its life cycle beating with the 18.8-day orbit",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Gillon, M.",
+    "year": 2017,
+    "title": "Seven temperate terrestrial planets around the nearby ultracool dwarf star TRAPPIST-1",
+    "venue": "Nature",
+    "doi": "10.1038/nature21360"
+   }
+  ],
+  "real": {
+   "pl_name": "TRAPPIST-1 h",
+   "iau_name": null,
+   "host": "TRAPPIST-1",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "M8.0 V",
+   "star_teff_k": 2566.0,
+   "star_mass_msun": 0.0898,
+   "star_radius_rsun": 0.1192,
+   "star_luminosity_lsun": 0.000553,
+   "star_age_gyr": 7.6,
+   "star_metallicity_dex": 0.052,
+   "star_activity": "frequent flares (K2 photometry); rotation 1.4 d",
+   "mass_earth": 0.326,
+   "radius_earth": 0.755,
+   "density_gcc": 4.16278,
+   "gravity_g": 0.572,
+   "orbital_period_d": 18.772866,
+   "semi_major_axis_au": 0.06189,
+   "eccentricity": 0.00567,
+   "insolation_searth": 0.144,
+   "teq_k": 171.7,
+   "tidal_locking": "likely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 40.54,
+   "discovery_year": 2017,
+   "discovery_method": "Transit",
+   "discovery_ref": "Gillon et al. 2017",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "ammonia_carbon",
+   "solvent": "ammonia-water ocean under ice",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "Teq ~172 K at 0.14 S_earth: surface is frozen; a subsurface ammonia-water ocean (eutectic ~176 K) kept liquid by tidal heat is the candidate. Distinct from Trapista-1f: lower gravity (0.57 g, derived) and colder, so a thicker ice shell. Speculative."
+  },
+  "derivation_file": "lore/worlds/exo_trapista_1h.derivation.json"
+ },
+ {
+  "id": "exo_keplaria_167e",
+  "name": {
+   "en": "Keplaria 167e",
+   "es": "Keplaria 167e"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "giant_cloud_layer",
+  "system": {
+   "star": "K4, Teff 4884 K, 7.1 Gyr",
+   "position": "Kepler-167, 1115 ly from Sol",
+   "distance_ly_from_sol": 1115.0
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet Kepler-167 e (in game: Keplaria 167e). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: A cold Jupiter twin 1,100 ly away with a 2.9-year orbit around a K4 star. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): ammonia_carbon, solvent ammonia cloud droplets, backbone carbon. Why: A transiting Jupiter analogue (Kipping 2016) with Teq ~134 K and a 1071-day orbit: the upper cloud deck is ammonia, the water deck deeper. Candidate: aerial carbon chemistry in ammonia droplets, deliberately different from Épsilon Indra's water clouds. Speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): an aerial producer in ammonia clouds",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: an aerial grazer that rides zonal jets",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a predator of the storm belts",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a creature that lives inside one long-lived storm for its whole species' history",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Kipping, D. M.",
+    "year": 2016,
+    "title": "A Transiting Jupiter Analog",
+    "venue": "The Astrophysical Journal",
+    "doi": "10.3847/0004-637x/820/2/112"
+   }
+  ],
+  "real": {
+   "pl_name": "Kepler-167 e",
+   "iau_name": null,
+   "host": "Kepler-167",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "K4",
+   "star_teff_k": 4884.0,
+   "star_mass_msun": 0.777,
+   "star_radius_rsun": 0.749,
+   "star_luminosity_lsun": 0.289,
+   "star_age_gyr": 7.1,
+   "star_metallicity_dex": 0.02,
+   "star_activity": null,
+   "mass_earth": 321.00669107,
+   "radius_earth": 10.16,
+   "density_gcc": 1.68,
+   "gravity_g": 3.11,
+   "orbital_period_d": 1071.23205,
+   "semi_major_axis_au": 1.883,
+   "eccentricity": 0.29,
+   "insolation_searth": 0.1,
+   "teq_k": 134.4,
+   "tidal_locking": "unlikely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 1115.0,
+   "discovery_year": 2016,
+   "discovery_method": "Transit",
+   "discovery_ref": "Kipping et al. 2016",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.activity": "no activity index or rotation period in pscomppars",
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "ammonia_carbon",
+   "solvent": "ammonia cloud droplets",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "A transiting Jupiter analogue (Kipping 2016) with Teq ~134 K and a 1071-day orbit: the upper cloud deck is ammonia, the water deck deeper. Candidate: aerial carbon chemistry in ammonia droplets, deliberately different from Épsilon Indra's water clouds. Speculative."
+  },
+  "derivation_file": "lore/worlds/exo_keplaria_167e.derivation.json"
+ },
+ {
+  "id": "exo_huaspa_107b",
+  "name": {
+   "en": "Huaspa 107b",
+   "es": "Huaspa 107b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "giant_cloud_layer",
+  "system": {
+   "star": "K6, Teff 4425 K, 3.4 Gyr",
+   "position": "WASP-107, 211.2 ly from Sol",
+   "distance_ly_from_sol": 211.2
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet WASP-107 b (in game: Huaspa 107b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: A super-puff: Jupiter-sized but 30 Earth masses, 210 ly away; silicate sand clouds and a sulfur-dioxide haze, puffed up by tidal heat. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): probably_lifeless, solvent hot H2 atmosphere with silicate clouds, backbone none. Why: Teq ~740 K, extremely low density (0.16 g/cc); SO2 and silicate clouds, no CH4 (Dyrek 2024), methane depletion and high internal heat (Sing 2024; Welbanks 2024). Every layer below the clouds is hotter, so there is no temperate layer: honestly probably lifeless. The brief's label 'temperate' does not fit the measured 740 K. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any). Probably lifeless: say so honestly; any life is speculative.",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative aerial structure in silicate clouds (encyclopedia: non-life)",
+    "n": 1,
+    "trophic": "producer",
+    "speculative": true
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative SO2 photochemical cycle that mimics metabolism",
+    "n": 1,
+    "trophic": "primary_consumer",
+    "speculative": true
+   },
+   {
+    "seed": "CONSUMER: a speculative 'what if' in the escaping helium tail",
+    "n": 1,
+    "trophic": "consumer",
+    "speculative": true
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: the strangest fact: a planet so puffy it would float in water, and still too hot for life",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any",
+    "speculative": true
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Anderson, D. R.",
+    "year": 2017,
+    "title": "The discoveries of WASP-91b, WASP-105b and WASP-107b: Two warm Jupiters and a planet in the transition region between ice giants and gas giants",
+    "venue": "Astronomy & Astrophysics",
+    "doi": "10.1051/0004-6361/201730439"
+   },
+   {
+    "author": "Dyrek, A.",
+    "year": 2024,
+    "title": "SO2, silicate clouds, but no CH4 detected in a warm Neptune",
+    "venue": "Nature",
+    "doi": "10.1038/s41586-023-06849-0"
+   },
+   {
+    "author": "Sing, D. K.",
+    "year": 2024,
+    "title": "A warm Neptune's methane reveals core mass and vigorous atmospheric mixing",
+    "venue": "Nature",
+    "doi": "10.1038/s41586-024-07395-z"
+   },
+   {
+    "author": "Welbanks, L.",
+    "year": 2024,
+    "title": "A high internal heat flux and large core in a warm Neptune exoplanet",
+    "venue": "Nature",
+    "doi": "10.1038/s41586-024-07514-w"
+   }
+  ],
+  "real": {
+   "pl_name": "WASP-107 b",
+   "iau_name": null,
+   "host": "WASP-107",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "K6",
+   "star_teff_k": 4425.0,
+   "star_mass_msun": 0.683,
+   "star_radius_rsun": 0.657,
+   "star_luminosity_lsun": 0.132,
+   "star_age_gyr": 3.4,
+   "star_metallicity_dex": 0.02,
+   "star_activity": "rotation period 17.1 d (no activity index in the archive)",
+   "mass_earth": 33.02237149,
+   "radius_earth": 10.48039695,
+   "density_gcc": 0.157,
+   "gravity_g": 0.301,
+   "orbital_period_d": 5.7214875,
+   "semi_major_axis_au": 0.055,
+   "eccentricity": 0.052,
+   "insolation_searth": 51.0,
+   "teq_k": 736.0,
+   "tidal_locking": "likely",
+   "atmosphere": "JWST: SO2, H2O, silicate clouds, no/low CH4; methane depletion implies high internal heat and vigorous mixing",
+   "atmosphere_status": "detected",
+   "distance_ly": 211.2,
+   "discovery_year": 2017,
+   "discovery_method": "Transit",
+   "discovery_ref": "Anderson et al. 2017",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {}
+  },
+  "biochem_hint": {
+   "class": "probably_lifeless",
+   "solvent": "hot H2 atmosphere with silicate clouds",
+   "backbone": "none",
+   "confidence": "speculative",
+   "why": "Teq ~740 K, extremely low density (0.16 g/cc); SO2 and silicate clouds, no CH4 (Dyrek 2024), methane depletion and high internal heat (Sing 2024; Welbanks 2024). Every layer below the clouds is hotter, so there is no temperate layer: honestly probably lifeless. The brief's label 'temperate' does not fit the measured 740 K."
+  },
+  "derivation_file": "lore/worlds/exo_huaspa_107b.derivation.json"
+ },
+ {
+  "id": "exo_epsilon_indra",
+  "name": {
+   "en": "Épsilon Indra",
+   "es": "Épsilon Indra"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "giant_cloud_layer",
+  "system": {
+   "star": "K5 V, Teff 4700 K, 3.48 Gyr",
+   "position": "eps Ind A, 11.87 ly from Sol",
+   "distance_ly_from_sol": 11.87
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet eps Ind A b (in game: Épsilon Indra). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: Nearest imaged giant (12 ly), ~6.5 Jupiter masses (archive), 15.8 AU, a 70-year orbit around a K5 star; an ammonia-rich sky. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): water_carbon, solvent water cloud droplets in the deeper atmosphere, backbone carbon. Why: A cold super-Jupiter imaged by JWST at ~275 K (Matthews 2024), ammonia confirmed (Matthews 2026). In a ~275 K giant, water clouds condense at depth: aerial carbon life in water droplets (the Sagan-Salpeter floater idea) is the candidate. Speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): an aerial producer floating at the water-cloud level, lit by faint starlight from above and heat from below",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a floating grazer that controls altitude by gas bladders",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a large aerial predator that hunts in updrafts",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a floater the size of a city that is mostly empty gas sac",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Feng, F.",
+    "year": 2019,
+    "title": "Detection of the nearest Jupiter analogue in radial velocity and astrometry data",
+    "venue": "Monthly Notices of the Royal Astronomical Society",
+    "doi": "10.1093/mnras/stz2912"
+   },
+   {
+    "author": "Matthews, E. C.",
+    "year": 2024,
+    "title": "A temperate super-Jupiter imaged with JWST in the mid-infrared",
+    "venue": "Nature",
+    "doi": "10.1038/s41586-024-07837-8"
+   },
+   {
+    "author": "Matthews, E. C.",
+    "year": 2026,
+    "title": "A Second Visit to Eps Ind Ab with JWST: New Photometry Confirms Ammonia and Suggests Thick Clouds",
+    "venue": "The Astrophysical Journal Letters",
+    "doi": "10.3847/2041-8213/ae5823"
+   }
+  ],
+  "real": {
+   "pl_name": "eps Ind A b",
+   "iau_name": null,
+   "host": "eps Ind A",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "K5 V",
+   "star_teff_k": 4700.0,
+   "star_mass_msun": 0.8,
+   "star_radius_rsun": 0.713,
+   "star_luminosity_lsun": 0.239,
+   "star_age_gyr": 3.48,
+   "star_metallicity_dex": -0.17,
+   "star_activity": "log R'HK = -4.72: active; rotation 18.33 d",
+   "mass_earth": 2065.8846455,
+   "radius_earth": 12.7,
+   "density_gcc": 5.54,
+   "gravity_g": 12.8,
+   "orbital_period_d": 25450.0,
+   "semi_major_axis_au": 15.76,
+   "eccentricity": 0.25,
+   "insolation_searth": 0.001,
+   "teq_k": 275.0,
+   "tidal_locking": "unlikely",
+   "atmosphere": "JWST MIRI imaging: ~275 K temperate super-Jupiter; ammonia confirmed by new photometry, thick clouds suggested",
+   "atmosphere_status": "detected",
+   "distance_ly": 11.87,
+   "discovery_year": 2019,
+   "discovery_method": "Radial Velocity",
+   "discovery_ref": "Feng et al. 2019",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "estimated",
+    "density_gcc": "estimated",
+    "gravity_g": "estimated",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "planet.teq_caveat": "275 K is the imaged effective temperature (JWST MIRI), which for a giant includes internal heat; not a pure equilibrium temperature"
+   }
+  },
+  "biochem_hint": {
+   "class": "water_carbon",
+   "solvent": "water cloud droplets in the deeper atmosphere",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "A cold super-Jupiter imaged by JWST at ~275 K (Matthews 2024), ammonia confirmed (Matthews 2026). In a ~275 K giant, water clouds condense at depth: aerial carbon life in water droplets (the Sagan-Salpeter floater idea) is the candidate. Speculative."
+  },
+  "derivation_file": "lore/worlds/exo_epsilon_indra.derivation.json"
+ },
+ {
+  "id": "exo_hachede_80606b",
+  "name": {
+   "en": "Hachedé 80606b",
+   "es": "Hachedé 80606b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "eccentric",
+  "system": {
+   "star": "G5, Teff 5565 K, 5.9 Gyr",
+   "position": "HD 80606, 216.8 ly from Sol",
+   "distance_ly_from_sol": 216.8
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet HD 80606 b (in game: Hachedé 80606b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: A 4-Jupiter-mass giant 217 ly away on a comet-like orbit: a few hours of furnace, then months of cold. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): water_carbon, solvent water cloud droplets deep in the atmosphere during the cold phase, backbone carbon. Why: Eccentricity 0.93: the atmosphere heats from ~800 K to ~1500 K within hours at periastron (Laughlin 2009) and cools over the rest of the 111-day orbit. Only a deep water cloud layer during the long cold phase could host aerial life with dormancy through the flash. Highly speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative aerial producer that grows only during the cold months",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative consumer that encysts before each periastron flash",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a speculative predator that sinks to deeper, steadier layers",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a creature that lives its whole life in one orbit (111 days) and dies in the flash, leaving heat-proof spores",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Naef, D.",
+    "year": 2001,
+    "title": "HD 80606 b, a planet on an extremely elongated orbit",
+    "venue": "Astronomy & Astrophysics",
+    "doi": "10.1051/0004-6361:20010853"
+   },
+   {
+    "author": "Laughlin, G.",
+    "year": 2009,
+    "title": "Rapid heating of the atmosphere of an extrasolar planet",
+    "venue": "Nature",
+    "doi": "10.1038/nature07649"
+   }
+  ],
+  "real": {
+   "pl_name": "HD 80606 b",
+   "iau_name": null,
+   "host": "HD 80606",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": "G5",
+   "star_teff_k": 5565.0,
+   "star_mass_msun": 1.05,
+   "star_radius_rsun": 1.05,
+   "star_luminosity_lsun": 0.9946,
+   "star_age_gyr": 5.9,
+   "star_metallicity_dex": 0.35,
+   "star_activity": "log R'HK = -5.09: quiet",
+   "mass_earth": 1323.46926959,
+   "radius_earth": 11.56766808,
+   "density_gcc": 5.08,
+   "gravity_g": 9.89,
+   "orbital_period_d": 111.436765,
+   "semi_major_axis_au": 0.4603,
+   "eccentricity": 0.93183,
+   "insolation_searth": 4.6941,
+   "teq_k": 405.0,
+   "tidal_locking": "unlikely",
+   "atmosphere": "Spitzer 8 um: atmosphere heats from ~800 K to ~1500 K within hours of periastron",
+   "atmosphere_status": "detected",
+   "distance_ly": 216.8,
+   "discovery_year": 2001,
+   "discovery_method": "Radial Velocity",
+   "discovery_ref": "Naef et al. 2001",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {}
+  },
+  "biochem_hint": {
+   "class": "water_carbon",
+   "solvent": "water cloud droplets deep in the atmosphere during the cold phase",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "Eccentricity 0.93: the atmosphere heats from ~800 K to ~1500 K within hours at periastron (Laughlin 2009) and cools over the rest of the 111-day orbit. Only a deep water cloud layer during the long cold phase could host aerial life with dormancy through the flash. Highly speculative."
+  },
+  "derivation_file": "lore/worlds/exo_hachede_80606b.derivation.json"
+ },
+ {
+  "id": "exo_kepladoble_16b",
+  "name": {
+   "en": "Kepladoble 16b",
+   "es": "Kepladoble 16b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "circumbinary",
+  "system": {
+   "star": "spectral type unknown, Teff 4450 K, 3.8 Gyr, two stars (circumbinary)",
+   "position": "Kepler-16, 244.9 ly from Sol",
+   "distance_ly_from_sol": 244.9
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet Kepler-16 b (in game: Kepladoble 16b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: The first transiting circumbinary planet (2011), 245 ly away; two suns, a 229-day orbit. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): ammonia_carbon, solvent ammonia cloud droplets, backbone carbon. Why: A Saturn-mass planet orbiting two stars (Doyle 2011), Teq ~206 K (archive, calculated): too cold for water clouds near the top; an ammonia cloud deck is the candidate aerial niche. Two suns give double eclipses and irregular light. Speculative. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): an aerial producer whose photosynthesis tracks two suns with different colours",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a grazer that rides the cloud belts",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a predator that hunts during the double-sun eclipses",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a creature with two sets of eyes, one tuned to each sun's colour",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [],
+  "real": {
+   "pl_name": "Kepler-16 b",
+   "iau_name": null,
+   "host": "Kepler-16",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": null,
+   "star_teff_k": 4450.0,
+   "star_mass_msun": 0.6897,
+   "star_radius_rsun": 0.6489,
+   "star_luminosity_lsun": 0.125,
+   "star_age_gyr": 3.8,
+   "star_metallicity_dex": -0.3,
+   "star_activity": null,
+   "mass_earth": 105.833,
+   "radius_earth": 8.4493,
+   "density_gcc": 0.964,
+   "gravity_g": 1.48,
+   "orbital_period_d": 228.776,
+   "semi_major_axis_au": 0.7048,
+   "eccentricity": 0.0069,
+   "insolation_searth": 0.2517,
+   "teq_k": 205.9,
+   "tidal_locking": "unlikely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 244.9,
+   "discovery_year": 2011,
+   "discovery_method": "Transit",
+   "discovery_ref": "Doyle et al. 2011",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "measured",
+    "density_gcc": "measured",
+    "gravity_g": "derived",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.spectral_type": "not in pscomppars",
+    "star.activity": "no activity index or rotation period in pscomppars",
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "ammonia_carbon",
+   "solvent": "ammonia cloud droplets",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "A Saturn-mass planet orbiting two stars (Doyle 2011), Teq ~206 K (archive, calculated): too cold for water clouds near the top; an ammonia cloud deck is the candidate aerial niche. Two suns give double eclipses and irregular light. Speculative."
+  },
+  "derivation_file": "lore/worlds/exo_kepladoble_16b.derivation.json"
+ },
+ {
+  "id": "exo_pulsara_1257c",
+  "name": {
+   "en": "Pulsara 1257c",
+   "es": "Pulsara 1257c"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "pulsar",
+  "system": {
+   "star": "pulsar, 3 Gyr",
+   "position": "PSR B1257+12, 1957 ly from Sol",
+   "distance_ly_from_sol": 1957.0
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet PSR B1257+12 c (in game: Pulsara 1257c). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: One of the first exoplanets ever found (1992), 1,960 ly away, orbiting a dead star's spinning core; IAU name Poltergeist. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): silicon_cold, solvent cryogenic N2 or CH4 (if any); energy from particle radiolysis, backbone silicon (silanes). Why: 4.3 Earth masses at 0.36 AU from a millisecond pulsar (Wolszczan & Frail 1992): almost no optical light, but a wind of high-energy particles and X-rays. Teq is unknown (null): surface temperature depends on how much of the pulsar wind is absorbed. Candidate: cold, oxygen-free silane chemistry driven by radiolysis. Highly speculative; probably lifeless. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any).",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative radiolysis-powered producer under a radiation-shielding crust",
+    "n": 1,
+    "trophic": "producer"
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative grazer of radiolytic products",
+    "n": 1,
+    "trophic": "primary_consumer"
+   },
+   {
+    "seed": "PREDATOR: a speculative predator that senses the pulsar's 6.2 ms radio pulse",
+    "n": 1,
+    "trophic": "secondary_consumer"
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a creature that keeps time by the pulsar's 6.2-millisecond tick (the most precise clock any life could have)",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any"
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Wolszczan, A.",
+    "year": 1992,
+    "title": "A planetary system around the millisecond pulsar PSR1257 + 12",
+    "venue": "Nature",
+    "doi": "10.1038/355145a0"
+   },
+   {
+    "author": "Wolszczan, A.",
+    "year": 1994,
+    "title": "Confirmation of Earth-Mass Planets Orbiting the Millisecond Pulsar PSR B1257 + 12",
+    "venue": "Science",
+    "doi": "10.1126/science.264.5158.538"
+   },
+   {
+    "author": "Bains, W.",
+    "year": 2004,
+    "title": "Many chemistries could be used to build living systems",
+    "venue": "Astrobiology"
+   }
+  ],
+  "real": {
+   "pl_name": "PSR B1257+12 c",
+   "iau_name": "Poltergeist",
+   "host": "PSR B1257+12",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": null,
+   "star_teff_k": null,
+   "star_mass_msun": 1.4,
+   "star_radius_rsun": null,
+   "star_luminosity_lsun": null,
+   "star_age_gyr": 3.0,
+   "star_metallicity_dex": null,
+   "star_activity": null,
+   "mass_earth": 4.3,
+   "radius_earth": 1.91,
+   "density_gcc": 3.39,
+   "gravity_g": 1.18,
+   "orbital_period_d": 66.5419,
+   "semi_major_axis_au": 0.36,
+   "eccentricity": 0.0186,
+   "insolation_searth": null,
+   "teq_k": null,
+   "tidal_locking": "unlikely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 1957.0,
+   "discovery_year": 1992,
+   "discovery_method": "Pulsar Timing",
+   "discovery_ref": "Wolszczan et al. 1992",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "estimated",
+    "density_gcc": "estimated",
+    "gravity_g": "estimated",
+    "tidal_locking": "estimated",
+    "teq_k": null
+   },
+   "nulls": {
+    "star.spectral_type": "not in pscomppars",
+    "star.activity": "no activity index or rotation period in pscomppars",
+    "planet.teq_k": "not published or not computable in pscomppars (no host luminosity or orbit)",
+    "planet.insolation_searth": "not in pscomppars",
+    "star.teff_k": "not in pscomppars (microlensing lens or pulsar)",
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "silicon_cold",
+   "solvent": "cryogenic N2 or CH4 (if any); energy from particle radiolysis",
+   "backbone": "silicon (silanes)",
+   "confidence": "speculative",
+   "why": "4.3 Earth masses at 0.36 AU from a millisecond pulsar (Wolszczan & Frail 1992): almost no optical light, but a wind of high-energy particles and X-rays. Teq is unknown (null): surface temperature depends on how much of the pulsar wind is absorbed. Candidate: cold, oxygen-free silane chemistry driven by radiolysis. Highly speculative; probably lifeless."
+  },
+  "derivation_file": "lore/worlds/exo_pulsara_1257c.derivation.json"
+ },
+ {
+  "id": "exo_matusalena_1620b",
+  "name": {
+   "en": "Matusalena 1620b",
+   "es": "Matusalena 1620b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "pulsar",
+  "system": {
+   "star": "pulsar, two stars (circumbinary)",
+   "position": "PSR B1620-26, distance not in the archive",
+   "distance_ly_from_sol": null
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet PSR B1620-26 b (in game: Matusalena 1620b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: 'Methuselah': among the oldest known planets, in the globular cluster M4, orbiting a dead star pair; distance not in the archive's composite table (null). Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): ammonia_carbon, solvent ammonia cloud droplets (if any), backbone carbon. Why: A ~2.5-Jupiter-mass planet orbiting a pulsar and a white dwarf at ~23 AU in the old, metal-poor globular cluster M4 (Sigurdsson 2003). Very little light and very few heavy elements: aerial carbon chemistry in ammonia clouds is the candidate, element-starved. Speculative; probably lifeless. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any). Probably lifeless: say so honestly; any life is speculative. The distance to M4 is not in the archive's composite table: the council must cite a published cluster distance or leave it null.",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): a speculative aerial producer powered by internal heat",
+    "n": 1,
+    "trophic": "producer",
+    "speculative": true
+   },
+   {
+    "seed": "PRIMARY CONSUMER: a speculative grazer starved of heavy elements",
+    "n": 1,
+    "trophic": "primary_consumer",
+    "speculative": true
+   },
+   {
+    "seed": "PREDATOR: a speculative predator",
+    "n": 1,
+    "trophic": "secondary_consumer",
+    "speculative": true
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: a creature that has almost no metal in its body because its world formed before metals were common",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any",
+    "speculative": true
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Sigurdsson, S.",
+    "year": 2003,
+    "title": "A Young White Dwarf Companion to Pulsar B1620-26: Evidence for Early Planet Formation",
+    "venue": "Science",
+    "doi": "10.1126/science.1086326"
+   }
+  ],
+  "real": {
+   "pl_name": "PSR B1620-26 b",
+   "iau_name": null,
+   "host": "PSR B1620-26",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": null,
+   "star_teff_k": null,
+   "star_mass_msun": 1.35,
+   "star_radius_rsun": null,
+   "star_luminosity_lsun": null,
+   "star_age_gyr": null,
+   "star_metallicity_dex": null,
+   "star_activity": null,
+   "mass_earth": 794.575,
+   "radius_earth": 13.3,
+   "density_gcc": 1.86,
+   "gravity_g": 4.49,
+   "orbital_period_d": null,
+   "semi_major_axis_au": 23.0,
+   "eccentricity": null,
+   "insolation_searth": null,
+   "teq_k": null,
+   "tidal_locking": null,
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": null,
+   "discovery_year": 2003,
+   "discovery_method": "Pulsar Timing",
+   "discovery_ref": "Sigurdsson et al. 2003",
+   "confidence": {
+    "mass_earth": "measured",
+    "radius_earth": "estimated",
+    "density_gcc": "estimated",
+    "gravity_g": "estimated",
+    "tidal_locking": null,
+    "teq_k": null
+   },
+   "nulls": {
+    "star.spectral_type": "not in pscomppars",
+    "star.age_gyr": "not in pscomppars",
+    "star.activity": "no activity index or rotation period in pscomppars",
+    "planet.teq_k": "not published or not computable in pscomppars (no host luminosity or orbit)",
+    "planet.insolation_searth": "not in pscomppars",
+    "planet.eccentricity": "not published",
+    "planet.orbital_period_d": "not published (microlensing gives projected separation only)",
+    "star.teff_k": "not in pscomppars (microlensing lens or pulsar)",
+    "distance": "not in pscomppars",
+    "planet.tidal_locking": "unknown period",
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "ammonia_carbon",
+   "solvent": "ammonia cloud droplets (if any)",
+   "backbone": "carbon",
+   "confidence": "speculative",
+   "why": "A ~2.5-Jupiter-mass planet orbiting a pulsar and a white dwarf at ~23 AU in the old, metal-poor globular cluster M4 (Sigurdsson 2003). Very little light and very few heavy elements: aerial carbon chemistry in ammonia clouds is the candidate, element-starved. Speculative; probably lifeless."
+  },
+  "derivation_file": "lore/worlds/exo_matusalena_1620b.derivation.json"
+ },
+ {
+  "id": "exo_iraza_04125b",
+  "name": {
+   "en": "Iraza 04125b",
+   "es": "Iraza 04125b"
+  },
+  "kind": "exoplanet",
+  "exo_kind": "youngest",
+  "system": {
+   "star": "spectral type unknown, Teff 4080 K, 0.0033 Gyr",
+   "position": "IRAS 04125+2902, 519.4 ly from Sol",
+   "distance_ly_from_sol": 519.4
+  },
+  "stage": "space",
+  "habitat_word": "world",
+  "creature_kind": "new",
+  "notes": "REAL exoplanet IRAS 04125+2902 b (in game: Iraza 04125b). The `real` block holds measured values from the NASA Exoplanet Archive (pscomppars, retrieved 2026-11-21T13:44Z) and the cited papers: never contradict it; fill gaps only, marked estimated or speculative; nulls stay unknown unless you derive them with a stated method. Key physics: The youngest transiting planet known (2024), 520 ly away; a puffy newborn giant still contracting. Candidate biochemistry (speculative; the council derives it, it may reject this candidate with a reason): probably_lifeless, solvent none yet (the planet is still forming), backbone none. Why: Orbits a 3-Myr protostar with a misaligned disc (Barber 2024): Jupiter-sized, mass from the archive's M-R relation (estimated), Teq ~854 K. Too young and hot for life; at most prebiotic chemistry. Honestly lifeless. Method: lore/rules/derivation.md (Weir): derivation sheet first, then the biosphere (producers and food web), then creatures; every creature trait cites a sheet key; at most one declared violation. Technosphere fact per lore/rules/technosphere.md (the O2 gate; if there is no free O2, say which alternative path is open, if any). Lifeless: say so honestly; any life is speculative.",
+  "creatures": [],
+  "species": [
+   {
+    "seed": "PRODUCER (the base of the food web): speculative prebiotic chemistry in the cooler outer envelope (encyclopedia: pre-life, explain why life has had no time)",
+    "n": 1,
+    "trophic": "producer",
+    "speculative": true
+   },
+   {
+    "seed": "PRIMARY CONSUMER: speculative organic-rich ice grains in the misaligned disc that will rain onto the planet (pre-life)",
+    "n": 1,
+    "trophic": "primary_consumer",
+    "speculative": true
+   },
+   {
+    "seed": "CONSUMER: a speculative projection of what this world could host once it cools (marked future, not present)",
+    "n": 1,
+    "trophic": "consumer",
+    "speculative": true
+   },
+   {
+    "seed": "the strangest species this world's physics could force, one that surprises even a biologist: the strangest fact: a world younger than the oldest human lineages on Earth",
+    "n": 1,
+    "strangest": true,
+    "trophic": "any",
+    "speculative": true
+   }
+  ],
+  "batch": 2,
+  "paused": true,
+  "seed_refs": [
+   {
+    "author": "Barber, M. G.",
+    "year": 2024,
+    "title": "A giant planet transiting a 3-Myr protostar with a misaligned disk",
+    "venue": "Nature",
+    "doi": "10.1038/s41586-024-08123-3"
+   }
+  ],
+  "real": {
+   "pl_name": "IRAS 04125+2902 b",
+   "iau_name": null,
+   "host": "IRAS 04125+2902",
+   "retrieved": "2026-11-21T13:44Z",
+   "source": "NASA Exoplanet Archive pscomppars",
+   "data_file": "lore/exoplanets/exoplanets-40.json",
+   "star_spectral_type": null,
+   "star_teff_k": 4080.0,
+   "star_mass_msun": 0.7,
+   "star_radius_rsun": 1.45,
+   "star_luminosity_lsun": 0.466,
+   "star_age_gyr": 0.0033,
+   "star_metallicity_dex": null,
+   "star_activity": "rotation period 11.31 d (no activity index in the archive)",
+   "mass_earth": 80.8,
+   "radius_earth": 10.73820351,
+   "density_gcc": 0.359,
+   "gravity_g": 0.701,
+   "orbital_period_d": 8.834978,
+   "semi_major_axis_au": 0.077,
+   "eccentricity": null,
+   "insolation_searth": 41.4199,
+   "teq_k": 854.0,
+   "tidal_locking": "likely",
+   "atmosphere": null,
+   "atmosphere_status": null,
+   "distance_ly": 519.4,
+   "discovery_year": 2024,
+   "discovery_method": "Transit",
+   "discovery_ref": "Barber et al. 2024",
+   "confidence": {
+    "mass_earth": "estimated",
+    "radius_earth": "measured",
+    "density_gcc": "estimated",
+    "gravity_g": "estimated",
+    "tidal_locking": "estimated",
+    "teq_k": "measured"
+   },
+   "nulls": {
+    "star.spectral_type": "not in pscomppars",
+    "planet.eccentricity": "not published",
+    "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+   }
+  },
+  "biochem_hint": {
+   "class": "probably_lifeless",
+   "solvent": "none yet (the planet is still forming)",
+   "backbone": "none",
+   "confidence": "speculative",
+   "why": "Orbits a 3-Myr protostar with a misaligned disc (Barber 2024): Jupiter-sized, mass from the archive's M-R relation (estimated), Teq ~854 K. Too young and hot for life; at most prebiotic chemistry. Honestly lifeless."
+  },
+  "derivation_file": "lore/worlds/exo_iraza_04125b.derivation.json"
  }
 ]
