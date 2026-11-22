@@ -25,6 +25,7 @@ var actions: Dictionary = {}
 var frame_ms: Array = []
 var _last_us := 0
 var _probe_log: Array = []
+var c6: Dictionary = {}               # rearrange / duplicate facts the scorer checks (tools/creator/score.py group "c6")
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -68,8 +69,9 @@ func _mm(pos: Vector2, rel := Vector2.ZERO) -> InputEventMouseMotion:
 	e.relative = rel
 	return e
 
-func _mb(pos: Vector2, pressed: bool, idx := MOUSE_BUTTON_LEFT) -> InputEventMouseButton:
+func _mb(pos: Vector2, pressed: bool, idx := MOUSE_BUTTON_LEFT, ctrl := false) -> InputEventMouseButton:
 	var e := InputEventMouseButton.new()
+	e.ctrl_pressed = ctrl
 	e.position = pos
 	e.global_position = pos
 	e.button_index = idx
@@ -79,11 +81,11 @@ func _mb(pos: Vector2, pressed: bool, idx := MOUSE_BUTTON_LEFT) -> InputEventMou
 func _move(pos: Vector2, rel := Vector2.ZERO) -> void:
 	ui._stage_input(_mm(pos, rel))
 
-func _press(pos: Vector2) -> void:
-	ui._stage_input(_mb(pos, true))
+func _press(pos: Vector2, ctrl := false) -> void:
+	ui._stage_input(_mb(pos, true, MOUSE_BUTTON_LEFT, ctrl))
 
-func _release(pos: Vector2) -> void:
-	ui._stage_input(_mb(pos, false))
+func _release(pos: Vector2, ctrl := false) -> void:
+	ui._stage_input(_mb(pos, false, MOUSE_BUTTON_LEFT, ctrl))
 
 func _wheel(pos: Vector2, up: bool) -> void:
 	_move(pos)
@@ -248,6 +250,8 @@ func _run() -> void:
 	actions["scale"] = _t()
 	await _frames(10)
 	await _shot("part_rotate")
+	await _c6_rearrange()
+	await _c6_duplicate()
 	# final: the paint step
 	m.select(-1)
 	ui.set_mode("paint")
@@ -259,10 +263,104 @@ func _run() -> void:
 	var f := FileAccess.open(out.path_join("replay.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify({"fps": FPS, "starter": STARTER, "part": PART, "viewport": moments["start"]["viewport"], "moments": moments,
 		"actions": actions, "events": events, "frame_ms_median": fm[fm.size() / 2], "frame_ms_p95": fm[int(fm.size() * 0.95)], "frames": fm.size(),
-		"has_probe": ui.has_method("creator_probe"), "probe_log": _probe_log_changes()}, "  "))
+		"has_probe": ui.has_method("creator_probe"), "probe_log": _probe_log_changes(), "c6": c6}, "  "))
 	f.close()
 	print("replay done: ", events.size(), " events, median frame ms ", fm[fm.size() / 2])
 	quit()
+
+const HORN := 2   # Merodeador's cuerno: a mirrored pair, so the twin visibly follows
+
+func _part_screen(i: int) -> Vector2:
+	return _scr(ui.view.part_anchor(i)["pos"])
+
+## A screen point where a press picks part i (not a spine sphere, not a neighbouring part): the nearest one to its anchor.
+func _grab_point(i: int) -> Vector2:
+	var c := _part_screen(i)
+	var best := c
+	var bd := INF
+	for dx in range(-60, 61, 4):
+		for dy in range(-60, 61, 4):
+			var p := c + Vector2(dx, dy)
+			var r: Array = ui._stage_ray(p)
+			if ui.view.hit_node(r[0], r[1]) < 0 and ui.view.hit_part(r[0], r[1]) == i and p.distance_to(c) < bd:
+				bd = p.distance_to(c)
+				best = p
+	return best
+
+func _body_target(node: int, lift: float) -> Vector2:
+	return _scr(ui.view.spine_node_positions()[node] + Vector3(0, lift, 0))
+
+## C6 rearrange: grab the horn, slide it off the body (red, reason), back over the body and along it, release = one undo step.
+func _c6_rearrange() -> void:
+	m.select(-1)
+	await _frames(8)
+	var n0: int = m.doc["parts"].size()
+	var t0: float = m.doc["parts"][HORN]["t"]
+	var hist0: int = m._hist.size()
+	var from := _grab_point(HORN)
+	_move(from)
+	await _frames(4)
+	actions["move_press"] = _t()
+	_press(from)
+	var off := Vector2(ui.stage.size.x * 0.74, 150.0)
+	for i in range(1, 7):
+		_move(from.lerp(off, float(i) / 6.0))
+		await process_frame
+	await _frames(3)
+	c6["invalid_tip"] = ui.tip_text()
+	c6["invalid_hidden"] = ui.view.is_part_hidden(HORN)
+	await _shot("part_invalid")
+	var to := _body_target(5, .5)
+	for i in range(1, 11):
+		_move(off.lerp(to, float(i) / 10.0))
+		await process_frame
+		if i == 8:
+			await _frames(2)
+			c6["over_tip"] = ui.tip_text()
+			await _shot("part_moved")
+	_release(to)
+	actions["move_release"] = _t()
+	await _frames(12)
+	c6["move"] = {"parts_same": m.doc["parts"].size() == n0, "t_before": t0, "t_after": m.doc["parts"][HORN]["t"], "one_step": m._hist.size() == hist0 + 1}
+	m.undo()
+	await _frames(2)
+	c6["move"]["undo_restores"] = absf(float(m.doc["parts"][HORN]["t"]) - t0) < 1e-6 and m.doc["parts"].size() == n0
+	m.redo()
+	await _frames(6)
+
+## C6 duplicate: Ctrl-drag the horn (Alt works the same in editors whose window manager lets it through): a copy follows the pointer
+## with the "Copy for N DNA" tooltip, release = puff + cost + one undo step, the source stays.
+func _c6_duplicate() -> void:
+	m.select(-1)
+	await _frames(6)
+	var n0: int = m.doc["parts"].size()
+	var dna0: int = ui.dna_value()
+	var src_t: float = m.doc["parts"][HORN]["t"]
+	var hist0: int = m._hist.size()
+	var from := _grab_point(HORN)
+	_move(from)
+	await _frames(3)
+	actions["dup_press"] = _t()
+	_press(from, true)
+	var to := _body_target(3, .7)
+	for i in range(1, 11):
+		_move(from.lerp(to, float(i) / 10.0))
+		await process_frame
+		if i == 7:
+			await _frames(2)
+			c6["dup_tip"] = ui.tip_text()
+			c6["dup_dna_during"] = ui.dna_value() - dna0
+			await _shot("part_duplicated")
+	_release(to, true)
+	actions["dup_release"] = _t()
+	await _frames(14)
+	c6["dup"] = {"parts_plus_one": m.doc["parts"].size() == n0 + 1, "source_t_same": absf(float(m.doc["parts"][HORN]["t"]) - src_t) < 1e-6,
+		"one_step": m._hist.size() == hist0 + 1, "cost": ui.dna_value() - dna0}
+	m.undo()
+	await _frames(2)
+	c6["dup"]["undo_restores"] = m.doc["parts"].size() == n0
+	m.redo()
+	await _frames(8)
 
 ## The probe log reduced to its changes ([frame, probe] only when the value differs from the previous frame).
 func _probe_log_changes() -> Array:

@@ -14,6 +14,8 @@
   "part_dropped": "part_dropped",
   "spine_drag": "spine_drag",
   "part_rotate": "part_rotate",
+  "part_moved": "part_dropped",
+  "part_duplicated": "part_dropped",
   "final": "final"
  },
  "moments": {

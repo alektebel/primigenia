@@ -96,6 +96,7 @@ func _init() -> void:
 	await t_no_other_actuation_path()
 	await t_topbar()
 	await t_nest_drawer()
+	await t_c6()
 	print("studio interaction tests: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -641,3 +642,105 @@ func t_nest_drawer() -> void:
 	ok(not st.right_card.visible and st.nest_actions.size() == 3, "language rebuild preserves closed nest drawer and its actions")
 	sv.queue_free()
 	await _frames(2)
+
+# ------------------------------------------------------------------ C6 rearrange, duplicate, idle camera
+func ctrl_button(pos: Vector2, pressed: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.position = pos
+	e.global_position = pos
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = pressed
+	e.ctrl_pressed = true
+	ui._stage_input(e)
+
+func grab_point(i: int) -> Vector2:
+	var c := part_pos(i)
+	var best := c
+	var bd := INF
+	for dx in range(-60, 61, 4):
+		for dy in range(-60, 61, 4):
+			var p := c + Vector2(dx, dy)
+			var r: Array = ui._stage_ray(p)
+			if ui.view.hit_node(r[0], r[1]) < 0 and ui.view.hit_part(r[0], r[1]) == i and p.distance_to(c) < bd:
+				bd = p.distance_to(c)
+				best = p
+	return best
+
+func t_c6() -> void:
+	await fresh("Merodeador")
+	var horn := 2
+	var n0: int = m.doc["parts"].size()
+	var t0: float = m.doc["parts"][horn]["t"]
+	var h0: int = m._hist.size()
+	var from := grab_point(horn)
+	var onto := screen(ui.view.spine_node_positions()[5] + Vector3(0, .5, 0))
+	# off the body: the part hides, a red reason shows, nothing is committed until release
+	motion(from)
+	button(from, MOUSE_BUTTON_LEFT, true)
+	var off := Vector2(ui.stage.size.x * .75, 150.0)
+	for i in range(1, 7):
+		motion(from.lerp(off, float(i) / 6.0))
+	await _frames(3)
+	ok(ui.tip_text() != "" and ui.view.is_part_hidden(horn), "off the body: red reason tooltip and the part is hidden")
+	for i in range(1, 9):
+		motion(off.lerp(onto, float(i) / 8.0))
+	ok(ui.tip_text() == "" and not ui.view.is_part_hidden(horn), "back over the body: tooltip gone, part follows the surface")
+	var evs := []
+	ui.creator_event.connect(func(n, d): evs.append(n))
+	button(onto, MOUSE_BUTTON_LEFT, false)
+	await _frames(2)
+	ok(absf(float(m.doc["parts"][horn]["t"]) - t0) > .02 and m.doc["parts"].size() == n0, "release moves the part along the body")
+	ok(m._hist.size() == h0 + 1 and "part_moved" in evs, "one undo step, part_moved emitted")
+	m.undo()
+	ok(absf(float(m.doc["parts"][horn]["t"]) - t0) < 1e-6, "undo puts the part back")
+	m.redo()
+	await _frames(2)
+	# release off the body removes it (still one undo step)
+	# Ctrl-drag duplicates: copy for N, source stays, one undo step
+	var dna0: int = ui.dna_value()
+	h0 = m._hist.size()
+	n0 = m.doc["parts"].size()
+	var src_t: float = m.doc["parts"][horn]["t"]
+	from = grab_point(horn)
+	var to := screen(ui.view.spine_node_positions()[3] + Vector3(0, .7, 0))
+	motion(from)
+	ctrl_button(from, true)
+	for i in range(1, 9):
+		motion(from.lerp(to, float(i) / 8.0))
+	await _frames(2)
+	ok(m.doc["parts"].size() == n0 + 1 and ui.dna_value() > dna0, "Ctrl-drag adds a live copy that costs DNA")
+	ok(ui.tip_text().contains(str(ui.dna_value() - dna0)) and (ui.tip_text().contains("Copiar") or ui.tip_text().contains("Copy")), "tooltip says the copy cost (%s)" % ui.tip_text())
+	evs.clear()
+	ctrl_button(to, false)
+	await _frames(2)
+	ok("part_duplicated" in evs and "puff_spawned" in evs, "release: part_duplicated with the landing puff")
+	ok(m.doc["parts"].size() == n0 + 1 and absf(float(m.doc["parts"][horn]["t"]) - src_t) < 1e-6 and m._hist.size() == h0 + 1, "source stays, one undo step")
+	m.undo()
+	ok(m.doc["parts"].size() == n0, "undo removes the copy")
+	m.redo()
+	await _frames(2)
+	# a copy released off the body is rejected without a trace
+	n0 = m.doc["parts"].size()
+	h0 = m._hist.size()
+	from = grab_point(horn)
+	motion(from)
+	ctrl_button(from, true)
+	for i in range(1, 9):
+		motion(from.lerp(off, float(i) / 8.0))
+	await _frames(2)
+	ok(ui.tip_text() != "" and m.doc["parts"].size() == n0, "off-body copy: red reason, no part added")
+	evs.clear()
+	ctrl_button(off, false)
+	await _frames(2)
+	ok(m.doc["parts"].size() == n0 and m._hist.size() == h0 and "part_rejected" in evs, "off-body copy release adds nothing and writes no history")
+	# idle camera: after 6 s it returns to the front three-quarter view and rests there
+	ui._yaw = ui.REST_YAW + 1.4
+	ui._pitch = .6
+	ui._idle = 7.0
+	await create_timer(4.0).timeout
+	ui._idle = 9.0
+	ok(absf(wrapf(ui._yaw - ui.REST_YAW, -PI, PI)) < .03 and absf(ui._pitch - ui.REST_PITCH) < .03, "idle camera eases back to the front three-quarter view")
+	var y1: float = ui._yaw
+	await create_timer(1.0).timeout
+	ui._idle = 12.0
+	ok(is_equal_approx(ui._yaw, y1) or absf(ui._yaw - y1) < .004 and absf(wrapf(ui._yaw - ui.REST_YAW, -PI, PI)) < .005, "and then stays put (no auto-rotate)")

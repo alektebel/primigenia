@@ -38,7 +38,7 @@ const BREATH_PERIOD := 3.4            # s per breath
 const LOOK_DELAY := .3                # s between a part landing and the head starting to turn (the reference shows ~0.33 s)
 const LOOK_HOLD := 2.6                # s the head stays on the part before it relaxes
 const POSE_GAP := 3.0                 # one-shot pose at most once per 3 s
-const YAW_MAX := .6                   # rad, head turn clamp
+const YAW_MAX := .5                   # rad, head turn clamp
 var _alive_t := 0.0
 var _look_part := -1
 var _look_wait := -1.0                # >=0 while waiting LOOK_DELAY
@@ -48,6 +48,7 @@ var _yaw_goal := 0.0
 var _pose_t := -1.0                   # >=0 while the one-shot pose plays (0..POSE_LEN)
 var _last_pose := -100.0
 const POSE_LEN := .55
+const POSE_NOD := .12               # rad, total over the neck chain; the old -.28 roared the head up
 const HANDLE_FADE := .12              # s, handles reach full opacity in 120 ms (linear: it is only an opacity ramp)
 const SPHERE_PX := 11.0               # vertebra sphere radius on screen, constant at any camera distance
 var _sphere_group: Node3D
@@ -590,7 +591,7 @@ func _tick_alive(dt: float) -> void:
 		if _pose_t >= POSE_LEN:
 			_pose_t = -1.0
 		else:
-			pitch = -.28 * sin(PI * _pose_t / POSE_LEN)
+			pitch = POSE_NOD * sin(PI * _pose_t / POSE_LEN)   # a small nod toward the part (positive = head down); never lifts the head
 	var sk: Skeleton3D = creature.get("skeleton")
 	var hb: int = int(creature.get("head_bone")) if creature.get("head_bone") != null else -1
 	var neck = creature.get("neck_bones")

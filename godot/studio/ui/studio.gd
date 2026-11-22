@@ -104,8 +104,9 @@ var _frame_pending := false
 var _spine_mid := Vector3(0, 2.0, 0)
 var _theta := 0.0                     # heading of the creature on the Test path (camera follows)
 var _idle := 0.0                      # seconds since the last user input
-const IDLE_ROTATE_AFTER := 6.0
-const IDLE_ROTATE_SPEED := .18
+const IDLE_RETURN_AFTER := 6.0       # idle seconds, then the camera eases back to the front three-quarter view and rests there
+const REST_YAW := .785
+const REST_PITCH := .21
 const DIST_MIN := .6
 const DIST_MAX := 60.0
 var _drag := {}
@@ -210,8 +211,11 @@ func _process(dt: float) -> void:
 	else:
 		_theta = 0.0
 		_target_goal = _spine_mid
-	if _idle > IDLE_ROTATE_AFTER and _drag.is_empty() and model.mode != "test":
-		_yaw += IDLE_ROTATE_SPEED * dt
+	if _idle > IDLE_RETURN_AFTER and _drag.is_empty() and model.mode != "test":
+		var kr := 1.0 - exp(-dt * 1.6)       # ease-out toward the rest view by the short way round; it never drifts on
+		var dy := wrapf(REST_YAW - _yaw, -PI, PI)
+		_yaw = REST_YAW if absf(dy) < .002 else _yaw + dy * kr
+		_pitch = REST_PITCH if absf(REST_PITCH - _pitch) < .002 else lerpf(_pitch, REST_PITCH, kr)
 	var k := 1.0 - pow(.01, dt)
 	_target = _target.lerp(_target_goal, k)
 	_dist = lerpf(_dist, _dist_goal, 1.0 - pow(.002, dt))
@@ -1487,7 +1491,7 @@ func _update_new_drag(gpos: Vector2) -> void:
 		if d["idx"] < 0:
 			model.begin()
 			d["tx"] = true
-			d["idx"] = model.add_part(d["type"], h["t"], h["ang"])
+			d["idx"] = model.add_part(d["type"], h["t"], h["ang"], d.get("params", {}))
 		else:
 			model.place_part(d["idx"], h["t"], h["ang"])
 		d["point"] = h["point"]
@@ -1497,16 +1501,57 @@ func _update_new_drag(gpos: Vector2) -> void:
 	_ghost.visible = not d["over"]
 	_ghost.position = gpos - Vector2(52, 52)
 	_ghost.modulate = Color.WHITE if inside else Color(1, .55, .5, .9)
-	_set_hint("Suelta para colocar" if d["over"] else "Llévala hasta el cuerpo de la criatura")
+	if d.get("dup", false):
+		if not d["over"]:
+			_set_hint("Fuera del cuerpo: no se copia")
+			_show_tip(T("Fuera del cuerpo: no se copia"), ThemeFactory.DANGER, gpos)
+		elif dna_value() > DNA_BUDGET:
+			_set_hint("No cabe: supera el presupuesto de ADN")
+			_show_tip(T("No cabe: supera el presupuesto de ADN"), ThemeFactory.DANGER, gpos)
+		else:
+			_set_hint("Suelta para copiar")
+			_show_tip(T("Copiar por %d ADN") % maxi(0, dna_value() - _dna_ref), ThemeFactory.MOSS, gpos)
+	else:
+		_set_hint("Suelta para colocar" if d["over"] else "Llévala hasta el cuerpo de la criatura")
 	overlay.queue_redraw()
+
+## Alt/Ctrl-drag on a placed part: from the first movement a copy of it (same size, length, curve, legs) follows the pointer over the body,
+## mirrored like any part; the source stays where it was. It is the same flow as a palette part, with the source's own parameters.
+func _start_copy_drag(pos: Vector2) -> void:
+	var src: int = _drag["part"]
+	var sp: Dictionary = model.doc["parts"][src]
+	var params: Dictionary = sp.duplicate(true)
+	for k in ["type", "t", "ang"]:
+		params.erase(k)
+	_drag = {"kind": "new", "type": sp["type"], "params": params, "dup": true, "src": src, "start": get_viewport().get_mouse_position(),
+		"moved": true, "idx": -1, "tx": false, "over": false}
+	_ghost.texture = _thumb_tex(sp["type"], "")
+	_mouse = stage.global_position + pos
+	_update_new_drag(_mouse)
 
 func _finish_new_drag(pos: Vector2) -> void:
 	var d := _drag
 	_drag = {}
 	_ghost.visible = false
+	_hide_tip()
 	if not d["moved"]:
 		_pending_type = d["type"]          # click: then click the body to place
 		_flash(T("Toca el cuerpo para colocar"))
+	elif d.get("dup", false):
+		if d["idx"] >= 0 and dna_value() <= DNA_BUDGET:
+			var cost := maxi(0, dna_value() - _dna_ref)
+			model.end()
+			_dropped(d["idx"], d.get("point", Vector3.ZERO))
+			creator_ev("part_duplicated", {"idx": d["idx"], "src": d["src"], "cost": cost})
+		else:
+			var why := "No cabe: supera el presupuesto de ADN" if d["idx"] >= 0 else "Fuera del cuerpo: no se copia"
+			if d["tx"]:
+				model.cancel()
+			if d["idx"] >= 0:
+				_tick_counter(true)
+			creator_ev("part_rejected", {"reason": why})
+			_flash(T(why))
+			_click()
 	else:
 		if d["idx"] >= 0:
 			model.end()
@@ -1532,6 +1577,51 @@ func _dropped(idx: int, point: Vector3) -> void:
 		view.look_at_part(idx)
 	if dna_value() > DNA_BUDGET:
 		_flash(T("No cabe: supera el presupuesto de ADN"))
+
+## A dragged part was released on the body: it pops and rings, no cost (it is not new), and the move is one undo step.
+func _moved(idx: int, point: Vector3, from: Array) -> void:
+	view.pulse_part(idx)
+	_drop_fx = {"point": point, "t": 0.0}
+	_click()
+	var p: Dictionary = model.doc["parts"][idx]
+	creator_ev("drop_ring", {"idx": idx})
+	creator_ev("part_moved", {"idx": idx, "t": float(p["t"]), "ang": float(p["ang"]), "from_t": from[0] if from.size() == 2 else -1.0, "from_ang": from[1] if from.size() == 2 else -1.0})
+	if view.has_method("look_at_part"):
+		view.look_at_part(idx)
+
+# ---- the drag tooltip ("Copiar por N ADN", or the red reason a spot is invalid): follows the pointer, fades in over 100 ms
+var _tip: Label
+var _tip_tween: Tween
+
+func _show_tip(text: String, col: Color, gpos: Vector2) -> void:
+	if _tip == null:
+		_tip = Label.new()
+		_tip.name = "DragTip"
+		_tip.add_theme_font_size_override("font_size", 16)
+		_tip.add_theme_color_override("font_outline_color", Color(0, 0, 0, .8))
+		_tip.add_theme_constant_override("outline_size", 5)
+		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_tip.visible = false
+		overlay.add_child(_tip)
+	_tip.add_theme_color_override("font_color", col)
+	_tip.text = text
+	_tip.reset_size()
+	var local := gpos - overlay.global_position + Vector2(20, 22)
+	_tip.position = Vector2(clampf(local.x, 4.0, maxf(4.0, overlay.size.x - _tip.size.x - 4.0)), clampf(local.y, 4.0, maxf(4.0, overlay.size.y - _tip.size.y - 4.0)))
+	if not _tip.visible:
+		_tip.visible = true
+		_tip.modulate.a = 0.0
+		if _tip_tween != null and _tip_tween.is_valid():
+			_tip_tween.kill()
+		_tip_tween = create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		_tip_tween.tween_property(_tip, "modulate:a", 1.0, .1)
+
+func _hide_tip() -> void:
+	if _tip != null:
+		_tip.visible = false
+
+func tip_text() -> String:
+	return _tip.text if _tip != null and _tip.visible else ""
 
 func _dna_panel() -> Control:
 	var n: Node = dna_label
@@ -1610,6 +1700,7 @@ func _cancel_drag() -> void:
 		view.hide_part(-1, false)
 	view.set_active_node(-1)
 	_drag = {}
+	_hide_tip()
 	if _ghost:
 		_ghost.visible = false
 	if _wheel_open:
@@ -1759,7 +1850,9 @@ func _stage_press(e: InputEventMouseButton) -> void:
 	var pi: int = view.hit_part(r[0], r[1])
 	if pi >= 0:
 		model.select(pi)
-		_drag = {"kind": "part", "part": pi, "start": pos, "moved": false, "t0": Time.get_ticks_msec()}
+		# Alt or Ctrl held on the grab = drag a copy (Alt+drag is the window-move gesture in KDE and other WMs, so Ctrl does the same)
+		var dup: bool = e.alt_pressed or e.ctrl_pressed or e.meta_pressed
+		_drag = {"kind": "part", "part": pi, "start": pos, "moved": false, "t0": Time.get_ticks_msec(), "dup": dup}
 		return
 	_drag = {"kind": "cam", "last": pos, "moved": false}
 
@@ -1817,10 +1910,15 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 		"part":
 			if not _drag["moved"] and pos.distance_to(_drag["start"]) < CLICK_PX:
 				return
+			if _drag.get("dup", false):
+				_start_copy_drag(pos)
+				return
 			if not _drag["moved"]:
 				_drag["moved"] = true
 				model.begin()
 				_drag["tx"] = true
+				var sp0: Dictionary = model.doc["parts"][_drag["part"]]
+				_drag["from"] = [float(sp0["t"]), float(sp0["ang"])]
 			var h := _hit_body(pos)
 			_drag["over"] = not h.is_empty()
 			if _drag["over"]:
@@ -1834,6 +1932,14 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 				_ghost.modulate = Color(1, .55, .5, .9)
 				_ghost.position = get_viewport().get_mouse_position() - Vector2(52, 52)
 			_set_hint("Suelta para colocar" if _drag["over"] else "Suelta fuera del cuerpo para quitar la pieza")
+			if _drag["over"]:
+				_hide_tip()
+			else:
+				_show_tip(T("Fuera del cuerpo: se quitará la pieza"), ThemeFactory.DANGER, get_viewport().get_mouse_position())
+		"new":
+			if _drag.get("dup", false) and _drag["moved"]:
+				_mouse = stage.global_position + pos
+				_update_new_drag(_mouse)
 		"rot":
 			var r2 := _stage_ray(pos)
 			var a: float = view.rot_from_ray(model.selected, r2[0], r2[1])
@@ -1859,9 +1965,13 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 				model.set_leg_joint(_drag["leg"], res["key"], res["value"])
 			_set_hint("El pie se desliza por el suelo" if _drag["joint"] == "f" else "Suelta para fijar la rodilla")
 
-func _stage_release(_e: InputEventMouseButton) -> void:
+func _stage_release(e: InputEventMouseButton) -> void:
 	var d := _drag
+	if d.get("kind", "") == "new":              # a copy drag started on the stage ends here (palette drags end in _input)
+		_finish_new_drag(stage.global_position + e.position)
+		return
 	_drag = {}
+	_hide_tip()
 	_ghost.visible = false
 	match d.get("kind", ""):
 		"cam":
@@ -1875,7 +1985,7 @@ func _stage_release(_e: InputEventMouseButton) -> void:
 				view.hide_part(-1, false)
 				if d.get("over", true):
 					model.end()
-					_dropped(d["part"], d.get("point", Vector3.ZERO))
+					_moved(d["part"], d.get("point", Vector3.ZERO), d.get("from", []))
 				else:
 					model.remove_part(d["part"])
 					model.end()
@@ -2001,15 +2111,18 @@ func _draw_overlay() -> void:
 		overlay.draw_line(tc + Vector2(0, -52), tc + Vector2(0, 52), Color(ThemeFactory.SKY, .35), 1.5)
 		overlay.draw_circle(hs["tilt"] + off, 8, ThemeFactory.SKY)
 	# placement marker: green ring when the cursor is on the body (valid), red when it is not
-	var placing: bool = (_drag.get("kind", "") == "new" and _drag["moved"]) or _pending_type != ""
+	var placing: bool = (_drag.get("kind", "") == "new" and _drag["moved"]) or (_drag.get("kind", "") == "part" and _drag["moved"]) or _pending_type != ""
 	if placing:
 		var pos := (_mouse - stage.global_position)
 		var h := _hit_body(pos)
+		var over_budget: bool = _drag.get("dup", false) and dna_value() > DNA_BUDGET
 		if not h.is_empty():
 			var sp := camera.unproject_position(h["point"]) + off
-			overlay.draw_arc(sp, 14, 0, TAU, 32, ThemeFactory.MOSS, 3.0, true)
-		elif _pending_type != "":
+			overlay.draw_arc(sp, 14, 0, TAU, 32, ThemeFactory.DANGER if over_budget else ThemeFactory.MOSS, 3.0, true)
+		elif _pending_type != "" or _drag.get("kind", "") != "new" or _drag.get("dup", false):
 			overlay.draw_arc(pos + off, 12, 0, TAU, 24, ThemeFactory.DANGER, 2.5, true)
+			overlay.draw_line(pos + off + Vector2(-6, -6), pos + off + Vector2(6, 6), ThemeFactory.DANGER, 2.5, true)
+			overlay.draw_line(pos + off + Vector2(-6, 6), pos + off + Vector2(6, -6), ThemeFactory.DANGER, 2.5, true)
 	if not _drop_fx.is_empty():
 		var t: float = _drop_fx["t"]
 		var p3: Vector3 = _drop_fx["point"]

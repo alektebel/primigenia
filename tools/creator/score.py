@@ -19,14 +19,14 @@ Metrics per moment (ours measured exactly where the reference was annotated by h
   spheres/ring  Studio.creator_probe() when the editor has it (vertebra spheres, part ring); 0/false before the creator-flow work
 Timing and events come from Studio.creator_event. An event the editor never emits is ABSENT and fails; it never crashes the run.
 """
-import json, os, sys
+import json, os, re, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..", "docs", "evidence", "godot", "creator-score")
 REF_DEFAULT = os.path.join(ROOT, "reference.json")
-MOMENTS = ["start", "spine_hover", "part_picked", "part_dropped", "spine_drag", "part_rotate", "final"]
-REQUIRED_EVENTS = ["part_placed", "puff_spawned", "cost_popup_shown", "cost_popup_hidden", "head_target_changed", "handle_shown"]
+MOMENTS = ["start", "spine_hover", "part_picked", "part_dropped", "spine_drag", "part_rotate", "part_moved", "part_duplicated", "final"]
+REQUIRED_EVENTS = ["part_placed", "puff_spawned", "cost_popup_shown", "cost_popup_hidden", "head_target_changed", "handle_shown", "part_moved", "part_duplicated"]
 GOOD_HANDLE_KINDS = ("vertebra_sphere", "part_ring")
 
 
@@ -89,6 +89,31 @@ def timing_checks(rep, ref):
     t = T["handle_fade_in_s"]
     note = "absent: no vertebra_sphere / part_ring handle event" if good is None else ("absent: handle event has no fade_ms" if fade is None else "")
     out.append(check("handle_fade_in_s", "timing", fade, t["value"], fade is not None and fade <= t["max"], note))
+    return out
+
+
+def c6_checks(rep):
+    """C6 rearrange and duplicate (replay.json "c6", filled by creator_replay.gd): live drag facts, tooltip, one undo step each."""
+    c = rep.get("c6") or {}
+    ev = rep["events"]
+    out = []
+    mv, dp = c.get("move", {}), c.get("dup", {})
+    tip = c.get("invalid_tip", "")
+    out.append(check("c6.invalid_reason", "c6", tip, "non-empty reason, part hidden", bool(tip) and bool(c.get("invalid_hidden")), "" if c else "absent: no c6 data in replay"))
+    moved = abs(float(mv.get("t_after", 0)) - float(mv.get("t_before", 0))) > 0.02
+    out.append(check("c6.move_one_undo", "c6", mv, "t changed, same part count, one undo step that restores", bool(mv) and moved and mv.get("parts_same") and mv.get("one_step") and mv.get("undo_restores"), "" if mv else "absent"))
+    tip = c.get("dup_tip", "")
+    m = re.search(r"(\d+)", tip)
+    n = int(m.group(1)) if m else None
+    out.append(check("c6.dup_tooltip", "c6", tip, "'Copy for N DNA' with N = the real cost (%s)" % c.get("dup_dna_during"), n is not None and n > 0 and n == c.get("dup_dna_during") and ("Copy" in tip or "Copiar" in tip), "" if tip else "absent"))
+    out.append(check("c6.dup_one_undo", "c6", dp, "+1 part, source stays, one undo step that restores, cost > 0",
+                     bool(dp) and dp.get("parts_plus_one") and dp.get("source_t_same") and dp.get("one_step") and dp.get("undo_restores") and dp.get("cost", 0) > 0, "" if dp else "absent"))
+    d = first(ev, "part_duplicated")
+    t0 = d["t"] if d else None
+    puff = first(ev, "puff_spawned", t0) if d else None
+    pop = first(ev, "cost_popup_shown", t0) if d else None
+    ok = bool(puff) and bool(pop) and puff["t"] - t0 <= 0.1 and d["data"].get("cost", 0) > 0 and pop["data"].get("cost") == d["data"].get("cost")
+    out.append(check("c6.dup_feedback", "c6", None if not d else {"puff_dt": None if not puff else round(puff["t"] - t0, 3), "popup_cost": None if not pop else pop["data"].get("cost")}, "puff at the drop and +N popup with the tooltip cost", ok, "" if d else "absent: no part_duplicated event"))
     return out
 
 
@@ -157,6 +182,7 @@ def main():
     for n in MOMENTS:
         checks += moment_checks(n, rep["moments"][n], rep, ref, d)
     checks += timing_checks(rep, ref)
+    checks += c6_checks(rep)
     seen = {e["name"] for e in rep["events"]}
     good = first(rep["events"], "handle_shown", pred=lambda e: e["data"].get("kind") in GOOD_HANDLE_KINDS)
     absent = [e for e in REQUIRED_EVENTS if e not in seen or (e == "handle_shown" and good is None)]
