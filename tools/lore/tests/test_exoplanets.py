@@ -1,4 +1,4 @@
-"""Offline contracts for L-EXO40; never imports the API-backed council."""
+"""Offline contracts for L-EXO40; all model and referee calls are mocked."""
 import copy
 from pathlib import Path
 import os
@@ -28,6 +28,150 @@ def sheet():
 
 
 class ExoplanetTests(unittest.TestCase):
+    def test_computed_dry_run_three_biochemistries(self):
+        seeds = load(os.path.join(ROOT, 'tools/lore/council/worlds_seed.json'))
+        for cls in ('water_carbon', 'silicon_hot', 'probably_lifeless'):
+            seed = next(w for w in seeds if w.get('kind') == 'exoplanet'
+                        and w['biochem_hint']['class'] == cls)
+            before = copy.deepcopy(seed)
+            def model(catalog):
+                response = {k: {'value': cls if k == 'biochemistry' else next(iter(v)),
+                                'reason': 'Conditional hypothesis for referee review.'}
+                            for k, v in catalog['options'].items()}
+                response['pressure']['value'] = 'dense'
+                response['atmosphere']['value'] = 'nitrogen'
+                response['oxygen']['value'] = 'anoxic'
+                response['thermal']['value'] = 'radiative_proxy'
+                response['exobase']['value'] = 'hot_extended'
+                response['tides']['value'] = 'rocky'
+                response['solvent_temperature']['value'] = cls
+                response['violation'] = None
+                return response
+            with patch('exoplanet.choose', side_effect=model, create=True) as mock:
+                doc = exoplanet.derive_sheet(seed, exoplanet.choose)
+            self.assertEqual(mock.call_count, 1)
+            self.assertEqual(doc['world'], seed['id'])
+            self.assertEqual(doc['real'], before['real'])
+            self.assertEqual(seed, before)
+            self.assertEqual(doc['chain'][0]['value']['class'], cls)
+            self.assertEqual(exoplanet.validate_sheet(doc, seed['real']), [])
+            self.assertIn('escape_velocity_m_s', doc['quantities'])
+
+    def test_choices_cannot_supply_physics_or_links(self):
+        seed = dict(id='test', real=sheet()['real'])
+        catalog = exoplanet.derivation_catalog(seed)
+        response = {k: dict(value=next(iter(v)), reason='A conditional assumption.')
+                    for k, v in catalog['options'].items()}
+        response['violation'] = None
+        for field, value in [('world', 'wrong'), ('real', {}), ('quantities', {}),
+                             ('inputs', ['real.invented'])]:
+            with self.assertRaises(ValueError):
+                exoplanet.assemble_sheet(seed, dict(response, **{field: value}))
+        for value in (99, 'invented'):
+            bad = copy.deepcopy(response); bad['pressure']['value'] = value
+            with self.assertRaises(ValueError): exoplanet.assemble_sheet(seed, bad)
+        bad = copy.deepcopy(response); bad['pressure']['inputs'] = ['real.invented']
+        with self.assertRaises(ValueError): exoplanet.assemble_sheet(seed, bad)
+
+    def test_every_scenario_is_computed_and_checker_rejects_tampering(self):
+        seed = dict(id='test', real=dict(sheet()['real'], star_teff_k=5772,
+                    star_mass_msun=1, star_age_gyr=4.5))
+        catalog = exoplanet.derivation_catalog(seed)
+        baseline = {k: dict(value=next(iter(v)), reason='Conditional scenario for L-EXO40.')
+                    for k, v in catalog['options'].items()}
+        baseline['violation'] = None
+        for key in ('pressure', 'atmosphere', 'oxygen', 'thermal', 'radiative', 'exobase', 'tides'):
+            for option in catalog['options'][key]:
+                choices = copy.deepcopy(baseline)
+                for k, v in dict(pressure='dense', atmosphere='nitrogen', oxygen='oxygenated',
+                                 thermal='greenhouse_proxy', exobase='warm_compact', tides='rocky').items():
+                    choices[k]['value'] = v
+                choices[key]['value'] = option
+                doc = exoplanet.assemble_sheet(seed, choices)
+                self.assertEqual(exoplanet.validate_sheet(doc, seed['real']), [], (key, option))
+                bad = copy.deepcopy(doc)
+                bad['quantities']['stellar_peak_wavelength_m']['value'] = 0
+                self.assertTrue(exoplanet.validate_sheet(bad, seed['real']))
+                for qkey, quantity in doc['quantities'].items():
+                    if isinstance(quantity['value'], (int, float)):
+                        bad = copy.deepcopy(doc)
+                        bad['quantities'][qkey]['value'] = quantity['value'] * 2 + 10
+                        self.assertTrue(exoplanet.validate_sheet(bad, seed['real']), qkey)
+
+    def test_missing_data_stays_unknown_and_inconsistent_seed_fails_before_model(self):
+        seed = dict(id='unknown', real={})
+        def choose(catalog):
+            return dict({k: dict(value=next(iter(v)), reason='Insufficient measured data.')
+                         for k, v in catalog['options'].items()}, violation=None)
+        doc = exoplanet.derive_sheet(seed, choose)
+        self.assertTrue(all(q['value'] is None for q in doc['quantities'].values()))
+        archive_only = dict(id='archive', real={'teq_k': 50})
+        def archived_thermal(catalog):
+            choices = choose(catalog)
+            choices['thermal']['value'] = 'radiative_proxy'
+            return choices
+        archived = exoplanet.derive_sheet(archive_only, archived_thermal)
+        self.assertIsNone(archived['quantities']['teq_k']['value'])
+        self.assertEqual(archived['quantities']['temperature_k']['value'], 50)
+        inconsistent = dict(id='bad', real=dict(sheet()['real'], teq_k=10))
+        with patch('exoplanet.choose', create=True) as mock:
+            with self.assertRaisesRegex(ValueError, 'seed data needs review'):
+                exoplanet.derive_sheet(inconsistent, mock)
+            mock.assert_not_called()
+
+    def test_eleven_failed_seeds_have_offline_physics_paths(self):
+        ids = ('exo_glisa_12b', 'exo_kepleria_1649c', 'exo_keplera_442b', 'exo_proxima_bruma',
+               'exo_toya_700d', 'exo_trapista_1e', 'exo_trapista_1f', 'exo_tegarda_b',
+               'exo_gejo_1214b', 'exo_geyota_9827d', 'exo_kadosbe')
+        seeds = {w['id']: w for w in load(os.path.join(ROOT, 'tools/lore/council/worlds_seed.json'))}
+        for wid in ids:
+            def choose(catalog):
+                return dict({k: dict(value=next(iter(v)), reason='Offline physics path, not referee approval.')
+                             for k, v in catalog['options'].items()}, violation=None)
+            doc = exoplanet.derive_sheet(seeds[wid], choose)
+            self.assertEqual(exoplanet.validate_sheet(doc, seeds[wid]['real']), [], wid)
+
+    def test_council_stage_requires_referee_acceptance_before_publication(self):
+        import importlib.util
+        import json
+        seed = dict(id='test_exo', kind='exoplanet', real=sheet()['real'])
+        catalog = exoplanet.derivation_catalog(seed)
+        choices = dict({k: dict(value=next(iter(v)), reason='Offline conditional scenario.')
+                        for k, v in catalog['options'].items()}, violation=None)
+        for accepted in (False, True):
+            with tempfile.TemporaryDirectory() as d:
+                ctx = os.path.join(d, 'ctx.json'); dump(seed, ctx)
+                runs = os.path.join(d, 'runs')
+                with patch.dict(os.environ, NAN_API_KEY='offline-test-placeholder',
+                                LORE_CTX=ctx, LORE_RUNS_DIR=runs):
+                    spec = importlib.util.spec_from_file_location('offline_council',
+                        os.path.join(ROOT, 'tools/lore/council/council.py'))
+                    council = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(council)
+                target = os.path.join(d, 'lore/worlds/test_exo.derivation.json')
+                os.makedirs(os.path.dirname(target))
+                def ask(role, system, user, **kwargs):
+                    self.assertFalse(os.path.exists(target))
+                    if role == 'physicist':
+                        self.assertIn('CATALOG:', user)
+                        return json.dumps(choices)
+                    self.assertEqual(role, 'astrobio')
+                    return json.dumps(dict(accepted=accepted, fixes=[] if accepted else ['Reconsider the biosphere.']))
+                with patch.object(council, 'ROOT', d), patch.object(council, 'ask', side_effect=ask) as mock:
+                    self.assertEqual(council.derivation_main(), 0 if accepted else 1)
+                self.assertEqual(mock.call_count, 2 if accepted else 6)
+                self.assertEqual(os.path.exists(target), accepted)
+                if accepted:
+                    self.assertEqual(exoplanet.validate_sheet(load(target), seed['real']), [])
+                    self.assertTrue(load(os.path.join(runs, 'derivation_referee.json'))['accepted'])
+
+    def test_new_physics_reference_values_and_unknown_numeric_input(self):
+        self.assertAlmostEqual(exoplanet.calculate('escape_velocity_m_s', dict(mass_earth=1, radius_earth=1)), 11178, delta=2)
+        self.assertEqual(exoplanet.calculate('insolation_from_orbit_searth', dict(star_luminosity_lsun=1, semi_major_axis_au=2)), .25)
+        self.assertAlmostEqual(exoplanet.calculate('stellar_peak_wavelength_m', dict(star_teff_k=5772)), 5.02e-7, delta=1e-9)
+        with self.assertRaisesRegex(ValueError, 'unknown numeric inputs'):
+            exoplanet.calculate('gravity_g', dict(mass_earth=1, radius_earth=1, biochem_hint=1))
+
     def test_sheet_and_physical_contradiction(self):
         s = sheet()
         self.assertEqual(exoplanet.validate_sheet(s, s['real']), [])
@@ -263,9 +407,8 @@ class ExoplanetTests(unittest.TestCase):
 
     def test_all_existing_worlds_keep_the_baseline(self):
         errors, warnings = validate.validate_all(ROOT)
-        expected = [f"lore/flora/ceniza_roja.json: $.chains[{i}].id: duplicate chain id 'ceniza_roja.c{i+1}' (also in lore/creatures/ceniza_roja.json)" for i in range(2)]
-        self.assertEqual(errors, expected)
-        self.assertEqual(len(warnings), 46)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 47)
 
     def test_world_cannot_hide_second_violation(self):
         s = sheet(); v = dict(what='test', why='test', where_it_shows_in_play='test')

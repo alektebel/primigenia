@@ -16,7 +16,7 @@
   "summary": "A millimetre-scale crust consortium grows over stable cooled volcanic rock, combining a green photosynthetic layer, mineral-weathering partners and the ancestral nitrogen fixer. Hydrated oxygen-protected cells permit intermittent nitrogen input; dust and dead tissue gradually accumulate around colony margins. Red-purple screening strengthens with sustained exposure, especially on high slopes, while sheltered colonies remain greener (F7, F9, F14, F24, F25).",
   "chains": [
     {
-      "id": "ceniza_roja.c1",
+      "id": "ceniza_roja.f1",
       "trait": "Mineral-weathering crust with oxygen-protected nitrogen-fixing cells",
       "links": [
         "Exposed cooled lava and erosion surfaces provide mineral substrate but little accumulated organic matter or available nitrogen.",
@@ -57,7 +57,7 @@
       }
     },
     {
-      "id": "ceniza_roja.c2",
+      "id": "ceniza_roja.f2",
       "trait": "Exposure-responsive red-purple screening above a green photosynthetic layer",
       "links": [
         "Exposed colonies receive more radiation than adjacent shaded fissures, and high slopes receive elevated UV, reaching approximately 1.4 times Earth's at 2,000 m.",

@@ -1,0 +1,117 @@
+{
+  "date": "2026-11-22",
+  "tracker": "L-EXO40",
+  "council_run": false,
+  "reset": [
+    {
+      "world": "exo_glisa_12b",
+      "archive": "tools/lore/council/runs/exo_glisa_12b/pre-derivation-fix-2026-11-22",
+      "preserved_files": 5,
+      "log_sha256": "089b1d348ac10d1ad55ed8cc719067380ec4608666c3c77c1b33a0f41ad41c01",
+      "state": {
+        "steps": {}
+      },
+      "queued": true
+    },
+    {
+      "world": "exo_kepleria_1649c",
+      "archive": "tools/lore/council/runs/exo_kepleria_1649c/pre-derivation-fix-2026-11-22",
+      "preserved_files": 5,
+      "log_sha256": "28a09ea20c791da31597c99d0f478030b5019b53ae4aad1335e3a2cb84f6a87b",
+      "state": {
+        "steps": {}
+      },
+      "queued": true
+    },
+    {
+      "world": "exo_keplera_442b",
+      "archive": "tools/lore/council/runs/exo_keplera_442b/pre-derivation-fix-2026-11-22",
+      "preserved_files": 5,
+      "log_sha256": "050d82a2d29d10cfb21cd1758b4253fab851c1b9e9dcf3e2b2499e9454534b5a",
+      "state": {
+        "steps": {}
+      },
+      "queued": true
+    },
+    {
+      "world": "exo_proxima_bruma",
+      "archive": "tools/lore/council/runs/exo_proxima_bruma/pre-derivation-fix-2026-11-22",
+      "preserved_files": 5,
+      "log_sha256": "26ba0567ca0d65f8fc32488ef86a909bcb4983416849a941a85be6000b8de6e2",
+      "state": {
+        "steps": {}
+      },
+      "queued": true
+    },
+    {
+      "world": "exo_toya_700d",
+      "archive": "tools/lore/council/runs/exo_toya_700d/pre-derivation-fix-2026-11-22",
+      "preserved_files": 5,
+      "log_sha256": "9f85131bf4ace5aa66fd6ca08e77d85b48bc705a015df4005bac37eacead5888",
+      "state": {
+        "steps": {}
+      },
+      "queued": true
+    },
+    {
+      "world": "exo_trapista_1e",
+      "archive": "tools/lore/council/runs/exo_trapista_1e/pre-derivation-fix-2026-11-22",
+      "preserved_files": 5,
+      "log_sha256": "590ea4eaa4a4803a423a2dcae1ed7cd909e6610495e21470e3de712c7f5d455c",
+      "state": {
+        "steps": {}
+      },
+      "queued": true
+    },
+    {
+      "world": "exo_trapista_1f",
+      "archive": "tools/lore/council/runs/exo_trapista_1f/pre-derivation-fix-2026-11-22",
+      "preserved_files": 5,
+      "log_sha256": "ec2035bfece706e4d967b3df5a944b0417bdb921d22bf0a506522690e2b1d076",
+      "state": {
+        "steps": {}
+      },
+      "queued": true
+    },
+    {
+      "world": "exo_tegarda_b",
+      "archive": "tools/lore/council/runs/exo_tegarda_b/pre-derivation-fix-2026-11-22",
+      "preserved_files": 5,
+      "log_sha256": "b0c10d26eea47a54b79df6edb9bad2ded168b1a556279f8d2afbefa04cfb4313",
+      "state": {
+        "steps": {}
+      },
+      "queued": true
+    },
+    {
+      "world": "exo_gejo_1214b",
+      "archive": "tools/lore/council/runs/exo_gejo_1214b/pre-derivation-fix-2026-11-22",
+      "preserved_files": 6,
+      "log_sha256": "d90f5036452de4c2f6ac17b68c9eccb47f80af1c167ea1610032e326f22f965b",
+      "state": {
+        "steps": {}
+      },
+      "queued": true
+    },
+    {
+      "world": "exo_geyota_9827d",
+      "archive": "tools/lore/council/runs/exo_geyota_9827d/pre-derivation-fix-2026-11-22",
+      "preserved_files": 6,
+      "log_sha256": "f004eaaf730a8749d04cd8e57888ce1e83cc51de94a025ef6f591bc4904f4d0b",
+      "state": {
+        "steps": {}
+      },
+      "queued": true
+    },
+    {
+      "world": "exo_kadosbe",
+      "archive": "tools/lore/council/runs/exo_kadosbe/pre-derivation-fix-2026-11-22",
+      "preserved_files": 5,
+      "log_sha256": "9bc1544548fbf2e91d599a55c1ed3b9cf108ce8303597e2b8d87742893df6338",
+      "state": {
+        "steps": {}
+      },
+      "queued": true
+    }
+  ]
+}

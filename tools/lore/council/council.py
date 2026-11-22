@@ -7,7 +7,7 @@ World-parametric: set LORE_CTX=/path/ctx.json (written by autoloop.py: id, name,
 Without LORE_CTX the original Primigenia behaviour is unchanged. Resumable: existing files are skipped."""
 import json, os, sys, threading, urllib.request, random, re, time, subprocess, tempfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from exoplanet import FRAME as EXO_FRAME, CONTRACT as EXO_CONTRACT, validate_sheet
+from exoplanet import FRAME as EXO_FRAME, CONTRACT as EXO_CONTRACT, derive_sheet, validate_sheet
 from lorelib import ROOT, dump, load
 
 URL = "https://api.nan.builders/v1/chat/completions"; KEY = os.environ["NAN_API_KEY"]; M = "qwen3.6"
@@ -366,13 +366,15 @@ def derivation_main():
         if current.get("world") == CTX["id"] and not validate_sheet(current, CTX["real"]): return 0
     feedback = ""
     for attempt in range(3):
-        raw = ask("physicist", ADV["physicist"] + "\n" + CANON,
-                  EXO_CONTRACT + "\n" + feedback, temp=.3, max_tokens=14000)
         try:
-            doc = best_json(raw)
-            if not isinstance(doc, dict) or doc.get("world") != CTX["id"]: raise ValueError("wrong world id")
-            errs = validate_sheet(doc, CTX["real"])
-            if errs: raise ValueError("; ".join(errs))
+            def choose(catalog):
+                raw = ask("physicist", ADV["physicist"] + "\n" + CANON,
+                          EXO_CONTRACT + "\nCATALOG:\n" + json.dumps(catalog, ensure_ascii=False) +
+                          "\n" + feedback, temp=.3, max_tokens=14000)
+                choices = best_json(raw)
+                dump(choices, os.path.join(D, f"derivation_choices_{attempt}.json"))
+                return choices
+            doc = derive_sheet(CTX, choose)
             # Audit the spreadsheet before any planet prose or creature design.
             review = ask("astrobio", persona("astrobio") + "\n" + CANON,
                          "Audit this derivation FIRST, before creatures. Recompute units and formulas; check solvent, "
@@ -385,7 +387,7 @@ def derivation_main():
             dump(report, os.path.join(D, "derivation_referee.json"))
             return 0
         except (ValueError, TypeError, KeyError) as e:
-            feedback = "Fix these errors in the next complete sheet: " + str(e)
+            feedback = "Revise only the qualitative choices/reasons from the catalog: " + str(e)
             print(feedback, file=sys.stderr, flush=True)
     return 1
 

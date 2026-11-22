@@ -324,7 +324,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[a-z0-9_]+\\.c[0-9]+$"
+          "pattern": "^[a-z0-9_]+\\.[cf][0-9]+$"
         },
         "trait": {
           "type": "string"
