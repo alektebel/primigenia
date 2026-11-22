@@ -1,0 +1,314 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "el_suspiro",
+  "name": {
+    "en": "El Suspiro"
+  },
+  "world": "primigenia",
+  "kind": "new",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "Sea arches, wind-shielded ledges, and waterfall overhangs",
+    "diet": "Fog mist, airborne larvae, drifting carrion particles",
+    "active": "Diurnal during fog, crepuscular otherwise",
+    "predators": []
+  },
+  "body": "Central gas sac with radiating, hydrophobic tentacles; clamps onto rock with calcified pad",
+  "chains": [
+    {
+      "id": "el_suspiro.c1",
+      "trait": "Hydrophobic spines harvest mist from air",
+      "links": [
+        "Need water and suspended food in fogbound niches",
+        "F8 Fog trap concentrates moisture daily in sea arches",
+        "F4 Dense air holds humidity and slows evaporation"
+      ],
+      "roots": [
+        "F4",
+        "F8"
+      ],
+      "skill": {
+        "id": "el_suspiro.fog_sip",
+        "name": {
+          "en": "Fog Sip"
+        },
+        "role": "Basic",
+        "effect": "Restores 5 HP by absorbing moisture from fog; ineffective in clear/dry air.",
+        "numbers": {}
+      },
+      "weakness": "Starves rapidly in clear, dry summer afternoons when fog lifts.",
+      "observe": [
+        "Tentacles coated in crystalline salt spray",
+        "Sac pulsing rhythmically as it draws air",
+        "Tentacles rearing when wind direction shifts"
+      ],
+      "journal": {
+        "en": "It drinks the sky. A living net that waits for the fog to bring its dinner."
+      },
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "F8 gives ~180 foggy mornings per year in the arches and overhangs; F4 raises humidity and slows evaporation so condensate on hydrophobic surfaces can yield net water, matching a sessile trap that cannot chase drink. Beetle-style fog harvesting is passive and fits the stated stamina-light Basic move. Airborne insect larvae and salt aerosol at a tidal, windy coast are credible suspended food; drifting carrion aerosol is minor but not impossible near arches.",
+        "fixes": [
+          "F8 gives ~180 foggy mornings per year in the arches and overhangs; F4 raises humidity and slows evaporation so condensate on hydrophobic surfaces can yield net water, matching a sessile trap that cannot chase drink. Beetle-style fog harvesting is passive and fits the stated stamina-light Basic move. Airborne insect larvae and salt aerosol at a tidal, windy coast are credible suspended food; drifting carrion aerosol is minor but not impossible near arches."
+        ],
+        "analogues": [
+          {
+            "organism": "Namib darkling beetles (e.g. Stenocara / Onymacris): head-stand fog basking and elytra microstructures that condense and channel fog droplets (mechanism widely reported; Parker & Lawrence-style surface physics).",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own"
+          }
+        ],
+        "scores": {
+          "astrobio": 8,
+          "skeptic": 6
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "el_suspiro.c2",
+      "trait": "Gas bladder modulates buoyancy via heat",
+      "links": [
+        "Drift slowly to ambush prey without flying muscles",
+        "F4 Low terminal velocity in dense air allows slow drift",
+        "F5 High oxygen partial pressure supports aerobic gas production"
+      ],
+      "roots": [
+        "F4",
+        "F5"
+      ],
+      "skill": {
+        "id": "el_suspiro.buoyant_drift",
+        "name": {
+          "en": "Buoyant Drift"
+        },
+        "role": "Control",
+        "effect": "Hovers at chosen altitude; falls 40% slower, drifts 20% slower. Uses 1% stamina per second.",
+        "numbers": {}
+      },
+      "weakness": "Wind shear (F19) pushes it off course; cannot fight effectively while drifting.",
+      "observe": [
+        "Sac color shifts with temperature (blue when cool, red when heated)",
+        "Gentle bobbing motion against steady wind",
+        "Exhales visible vapor plumes when cooling"
+      ],
+      "journal": {
+        "en": "No wings. Just a lung that thinks. It rises on warmth and falls by cooling."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Treat the sac as a metabolically regulated gas float (CO₂/N₂/O₂ mix like physostomous fish, or a colonial/siphonophore-like pneumatophore) with modest temperature tinting from perfusion, not primary hot-air lift. Reserve Buoyant Drift for slow pendulum sway and short unanchored repositioning in dense air (F4); full hover only in still air or downgrade to controlled fall/drift.",
+        "fixes": [
+          "Treat the sac as a metabolically regulated gas float (CO₂/N₂/O₂ mix like physostomous fish, or a colonial/siphonophore-like pneumatophore) with modest temperature tinting from perfusion, not primary hot-air lift. Reserve Buoyant Drift for slow pendulum sway and short unanchored repositioning in dense air (F4); full hover only in still air or downgrade to controlled fall/drift."
+        ],
+        "analogues": [
+          {
+            "organism": "Portuguese man-o'-war (Physalia): pneumatophore filled with mostly CO₂–N₂ for float; fish swim bladder (physostome gas secretion) for buoyancy change without wing muscles—neither relies on deliberate hot-air ballooning.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 2
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "el_suspiro.c3",
+      "trait": "Tentacles distinguish wind drag from prey struggle",
+      "links": [
+        "Must separate wind load from living targets to avoid wasting strikes",
+        "F19 Wind force per m/s is 1.6× Earth's, creating constant vibration",
+        "F4 Sound carries far; wind noise drowns out subtle vibrations"
+      ],
+      "roots": [
+        "F4",
+        "F19"
+      ],
+      "skill": {
+        "id": "el_suspiro.recoil_strike",
+        "name": {
+          "en": "Recoil Strike"
+        },
+        "role": "Basic",
+        "effect": "+30% damage and stun chance if hit from the side; senses tension wave.",
+        "numbers": {}
+      },
+      "weakness": "Loud roars or sonic attacks overload tension sensors, causing disorientation.",
+      "observe": [
+        "Tentacles curl only when vibration frequency matches heartbeat",
+        "Sac tightens grip when prey is caught",
+        "Ignores falling debris but strikes living movement"
+      ],
+      "journal": {
+        "en": "It feels the world's tension. A heartbeat in the wind is a meal."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Drop the Srinivasan citation; anchor observe/journal beats to web-vibration filtering. Note overload weakness: chronic gales (F19) may force retreat to sheltered ledges because filtering has limits, not only loud roars.",
+        "fixes": [
+          "Drop the Srinivasan citation; anchor observe/journal beats to web-vibration filtering. Note overload weakness: chronic gales (F19) may force retreat to sheltered ledges because filtering has limits, not only loud roars."
+        ],
+        "analogues": [
+          {
+            "organism": "Orb-weaving spiders (e.g. Araneidae): vibration discrimination on silk for prey vs. debris/wind (slit sensilla and web mechanics).",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "srinivasan_2014_visual"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 7
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "el_suspiro.c4",
+      "trait": "Calcium-secreting anchor clamp fuses to rock",
+      "links": [
+        "Must cling to wet, windy cliffs during tides and gales",
+        "F13 Tides raise water level 3.2 m, submerging lower ledges",
+        "F19 Gale force pushes light creatures; F2 Gravity pulls down",
+        "F9 Andesite and basalt offer rough surfaces for mineral bonding"
+      ],
+      "roots": [
+        "F2",
+        "F9",
+        "F13",
+        "F19"
+      ],
+      "skill": {
+        "id": "el_suspiro.unshakeable_grip",
+        "name": {
+          "en": "Unshakeable Grip"
+        },
+        "role": "Passive",
+        "effect": "Resists 75% knockback and cannot be dislodged by wind when anchored.",
+        "numbers": {}
+      },
+      "weakness": "Fire ignites the internal gas sac; high O2 makes explosion lethal.",
+      "observe": [
+        "Base fused to stone with white calcareous crust",
+        "Tentacles extend only when wind is calm enough to anchor",
+        "Releases anchor only at low tide when tides recede"
+      ],
+      "journal": {
+        "en": "Stone and flesh, one. The wind cannot take it. Fire must."
+      },
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Sessile life on wave-washed arches and tidal ledges (F13 ±3.2 m) under F19 gales favors permanent cementation on F9 rough andesite/basalt. Calcified proteinaceous cement is a known marine and littoral solution; fusion reads as mature, thick encrustation over seasons, not instant welding. Fire vulnerability fits a gas-filled sac in 21% O₂ at 1.6 bar (F5) if sac gases or tissues are flammable—game-honest if sac is not pure CO₂.",
+        "fixes": [
+          "Sessile life on wave-washed arches and tidal ledges (F13 ±3.2 m) under F19 gales favors permanent cementation on F9 rough andesite/basalt. Calcified proteinaceous cement is a known marine and littoral solution; fusion reads as mature, thick encrustation over seasons, not instant welding. Fire vulnerability fits a gas-filled sac in 21% O₂ at 1.6 bar (F5) if sac gases or tissues are flammable—game-honest if sac is not pure CO₂."
+        ],
+        "analogues": [
+          {
+            "organism": "Barnacles (Cirripedia): permanent calcareous base bonded to rock through tidal cycles; limpets and mussels add alternative anchor strategies.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          }
+        ],
+        "scores": {
+          "astrobio": 8,
+          "skeptic": 4
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "Rondo",
+      "kind": "cousin",
+      "note": "(council kind 'Competitor') Rondo herd spits acid; the spray clears fog and forces El Suspiro to retreat from preferred feeding ledges."
+    },
+    {
+      "with": "Zanco",
+      "kind": "cousin",
+      "note": "(council kind 'Commensal') Long legs allow Zanco to reach El Suspiro's lower tentacles to eat shed chitin bits without being struck."
+    },
+    {
+      "with": "Espinodo",
+      "kind": "cousin",
+      "note": "(council kind 'Predator') Espinodo will fire spine volleys at El Suspiro to break the anchor and harvest the gas sac as high-energy meat."
+    }
+  ],
+  "provenance": {
+    "council_run": "autoloop-2026-11-22",
+    "by": [
+      "naturalist/qwen"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-22",
+      "who": "import_got",
+      "what": "imported from council run autoloop-2026-11-22"
+    },
+    {
+      "date": "2026-11-22",
+      "who": "autoloop",
+      "what": "removed rejected references from analogues"
+    }
+  ],
+  "body_plan": {
+    "symmetry": "biradial",
+    "arms": 8,
+    "origin": "Modified Babosa ancestor that colonized vertical cliffs and evolved buoyancy"
+  },
+  "temperament": "Passive trap; thrashes violently if anchor is threatened",
+  "secrets": [
+    "The oldest El Suspiro on the highest ledge has fused completely with the rock; its tentacles now form a natural bridge to a hidden cave entrance blocked by loose scree.",
+    "Rare albino variants have white sacs that reflect UV; they can be seen with night eyes glowing faintly against the star-eating line at the horizon."
+  ],
+  "moments": [
+    "At dawn, the sea arches sing. A chorus of hundreds of El Suspiro inhale the fog simultaneously, their translucent sacs swelling and glowing faintly as they draw in the mist, turning the archway into a ribcage of the world."
+  ],
+  "journal": [
+    {
+      "en": "It builds a house of calcium and breathes the sky."
+    },
+    {
+      "en": "Fire is its only enemy. We must watch the wind."
+    }
+  ]
+}

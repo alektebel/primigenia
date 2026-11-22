@@ -161,15 +161,20 @@
 | Creature | Kind | Status | Chains | Verdicts |
 |---|---|---|---|---|
 | [Acechalunas](acechalunas.md) | native | draft | 4 | 4 plausible |
+| [Alaflote](alaflote.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Albinos](albinos.md) | native | draft | 5 | 1 fixable, 4 plausible |
 | [Alula](alula.md) | new | draft | 4 | 2 fixable, 2 plausible |
+| [Anillo](anillo.md) | new | draft | 4 | 1 fixable, 3 plausible |
 | [Babosa](babosa.md) | native | draft | 4 | 4 plausible |
 | [Brújula](brujula.md) | new | draft | 4 | 2 fixable, 2 plausible |
+| [Cáliz](caliz.md) | new | draft | 4 | 2 fixable, 2 plausible |
+| [Cincozapas](cincozapas.md) | new | draft | 4 | 3 fixable, 1 plausible |
 | [Coloso](coloso.md) | native | draft | 4 | 1 fixable, 3 plausible |
 | [Corona](corona.md) | new | draft | 4 | 3 fixable, 1 plausible |
 | [Cuarteta](cuarteta.md) | new | draft | 4 | 3 fixable, 1 plausible |
-| [Ecolumbre](ecolumbre.md) | native | draft | 9 | 3 fixable, 6 plausible |
+| [Ecolumbre](ecolumbre.md) | native | draft | 14 | 4 fixable, 10 plausible |
 | [El Resoplido](el_resoplido.md) | new | draft | 4 | 2 fixable, 2 plausible |
+| [El Suspiro](el_suspiro.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Espinodo](espinodo.md) | native | draft | 5 | 5 plausible |
 | [Garfio](garfio.md) | native | draft | 4 | 4 plausible |
 | [Merodeador](merodeador.md) | native | draft | 4 | 4 plausible |

@@ -1,0 +1,317 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "anillo",
+  "name": {
+    "en": "Anillo"
+  },
+  "world": "primigenia",
+  "kind": "new",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "Sunken cave (flooded lava tube) tidal zone",
+    "diet": "Plankton, drifting organic matter, small fish, calcium-rich sediment",
+    "active": "Continuous benthic; peaks during tidal flow shifts (twilight/night)",
+    "predators": []
+  },
+  "body": "Sessile basalt-clinging base, translucent central disc, 8 flexible radial tentacles with ciliated electroreceptive fringes, crimson vascular channels",
+  "chains": [
+    {
+      "id": "anillo.c1",
+      "trait": "Ten long tentacles ring the central mouth",
+      "links": [
+        "Food drifts unpredictably in cave currents",
+        "Must intercept prey from any angle",
+        "No head or directional bias needed",
+        "Multidirectional tidal flow through sea cave"
+      ],
+      "roots": [
+        "F13",
+        "F20"
+      ],
+      "skill": {
+        "id": "anillo.ring_feed",
+        "name": {
+          "en": "Ring Feed"
+        },
+        "role": "Basic",
+        "effect": "Extends all tentacles to filter/entangle prey in a 3m radius, healing 5 HP per hit.",
+        "numbers": {}
+      },
+      "weakness": "Immobile while feeding; cannot dodge lateral attacks.",
+      "observe": [
+        "Water ripples across the cave floor without wind",
+        "Tentacles snap shut on drifting kelp and carcass flakes",
+        "A circular feeding shadow marks its territorial claim"
+      ],
+      "journal": {
+        "en": "It eats the tide. I eat the creature that eats the tide."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Pick one arm count (8 is cleaner for radial symmetry); state founder was an anthozoan- or ophiuroid-like marine colonist of the flooded tube, or add a longer cryptic surface lineage so bilateral-to-radial is paedomorphic/highly speculative, not fast terrestrial-mammal evolution.",
+        "fixes": [
+          "Pick one arm count (8 is cleaner for radial symmetry); state founder was an anthozoan- or ophiuroid-like marine colonist of the flooded tube, or add a longer cryptic surface lineage so bilateral-to-radial is paedomorphic/highly speculative, not fast terrestrial-mammal evolution."
+        ],
+        "analogues": [
+          {
+            "organism": "Sea anemone (Actiniaria) — oral disc with tentacles and passive/current-assisted capture; basket stars (Euryalida) — radial arms intercepting plankton in surge.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 4
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "anillo.c2",
+      "trait": "Fine ciliated fringes sense bioelectric pulses",
+      "links": [
+        "Sunken cave is pitch black below entrance",
+        "Eyes are useless in total darkness",
+        "Muscle twitches and heartbeat create local fields",
+        "Reliance on pressure and electric sense in turbid depths"
+      ],
+      "roots": [
+        "F20",
+        "F5"
+      ],
+      "skill": {
+        "id": "anillo.twitch_sense",
+        "name": {
+          "en": "Twitch Sense"
+        },
+        "role": "Poke",
+        "effect": "Highlights prey and allies in a 5m radius through water and rock. Reveals hidden movement.",
+        "numbers": {}
+      },
+      "weakness": "Drains stamina quickly; ineffective in stagnant water.",
+      "observe": [
+        "Tentacles tilt toward a swimming fish's heartbeat",
+        "Fringe glows faint blue when a predator nears",
+        "Withdraws instantly from sudden voltage spikes"
+      ],
+      "journal": {
+        "en": "Darkness is not empty. It hums. I learned to listen."
+      },
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Limit Twitch Sense to water (conductive medium), ~1–2 m for fish-sized prey, not through rock; treat faint blue fringe as optional bioluminescent warning (symbiont or own photocytes), not part of electroreception; stamina drain in stagnant water is already correct.",
+        "fixes": [
+          "Limit Twitch Sense to water (conductive medium), ~1–2 m for fish-sized prey, not through rock; treat faint blue fringe as optional bioluminescent warning (symbiont or own photocytes), not part of electroreception; stamina drain in stagnant water is already correct."
+        ],
+        "analogues": [
+          {
+            "organism": "Shark and ray ampullae of Lorenzini — passive detection of bioelectric fields from prey muscle and gill activity; weak electric sense in aquatic vertebrates per Bullock's synthesis.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "bullock_2005_electroreception"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 8,
+          "skeptic": 5
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "anillo.c3",
+      "trait": "Muscular sole locks to basalt and tuff",
+      "links": [
+        "Spring tides surge at 3.2m amplitude",
+        "Strong currents would scour the bottom",
+        "Must anchor firmly during flow reversals",
+        "Geological grip provided by layered basalt and tuff"
+      ],
+      "roots": [
+        "F13",
+        "F9"
+      ],
+      "skill": {
+        "id": "anillo.litho_grip",
+        "name": {
+          "en": "Litho-Grip"
+        },
+        "role": "Defence",
+        "effect": "Anchors to terrain, reducing knockback by 80% and granting immunity to drag effects.",
+        "numbers": {}
+      },
+      "weakness": "Cannot flee if anchored in a trap zone or cave collapse.",
+      "observe": [
+        "It presses its base flat against the rock",
+        "Water rushes past, but the rim stays fixed",
+        "Releases only when the current weakens"
+      ],
+      "journal": {
+        "en": "Roots in stone. The sea pushes. It does not move."
+      },
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "None required; optionally note periodic weak-current shedding to reposition (as some limpets/anemones do) so it is not permanently trapped without a gameplay cost.",
+        "fixes": [
+          "None required; optionally note periodic weak-current shedding to reposition (as some limpets/anemones do) so it is not permanently trapped without a gameplay cost."
+        ],
+        "analogues": [
+          {
+            "organism": "Sea anemone pedal disc (Actinia) — muscular adhesion to rock; blue mussel (Mytilus) — byssal attachment resisting drag.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          }
+        ],
+        "scores": {
+          "astrobio": 8,
+          "skeptic": 8
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "anillo.c4",
+      "trait": "Red-veined skin stores alkaloids and sulfur",
+      "links": [
+        "Fumaroles leak sulfur and hot springs leach arsenic",
+        "Sediment traps these compounds in the cave floor",
+        "Filter-feeders concentrate them through their fringes",
+        "Chemical accumulation provides passive deterrence"
+      ],
+      "roots": [
+        "F23",
+        "F26"
+      ],
+      "skill": {
+        "id": "anillo.toxin_cloud",
+        "name": {
+          "en": "Toxin Cloud"
+        },
+        "role": "Signature",
+        "effect": "Releases a 4m cloud of bitter/sulfurous mucus that forces attackers to flee or take 3 damage over time.",
+        "numbers": {}
+      },
+      "weakness": "Depletes energy reserves; usable only once per battle.",
+      "observe": [
+        "Skin ripples with crimson channels",
+        "A predator tests a tentacle, then gags and backs away",
+        "Vents a sharp, chemical haze when cornered"
+      ],
+      "journal": {
+        "en": "Stone breathes poison. I wear it. The hungry think twice."
+      },
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Keep sulfur mucus irritating/repellent (SO₂/H₂S taint) rather than broadly lethal fire-breath chemistry; tie recharge to tidal feeding pulses so toxin cloud cannot spam; crimson channels as visible aposematic signal, aligned with F25 honest signaling.",
+        "fixes": [
+          "Keep sulfur mucus irritating/repellent (SO₂/H₂S taint) rather than broadly lethal fire-breath chemistry; tie recharge to tidal feeding pulses so toxin cloud cannot spam; crimson channels as visible aposematic signal, aligned with F25 honest signaling."
+        ],
+        "analogues": [
+          {
+            "organism": "Sponges and tunicates — filter-feeding accumulation of defensive alkaloids (Pawlik); sea hare (Aplysia) — irritant mucus/ink when threatened.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own"
+          }
+        ],
+        "scores": {
+          "astrobio": 8,
+          "skeptic": 3
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "Rondo",
+      "kind": "cousin",
+      "note": "(council kind 'Resource') Herds trail carcass flakes and plankton-rich waste that sustain Anillo's filter nets."
+    },
+    {
+      "with": "Zanco",
+      "kind": "cousin",
+      "note": "(council kind 'Commensalism') Zanco's long legs break surface turbulence, creating calm eddies where Anillo can anchor safely."
+    },
+    {
+      "with": "Garfio",
+      "kind": "cousin",
+      "note": "(council kind 'Predator-Prey') Garfio targets them as easy meals, but avoids the pack's coordinated attacks that shake the cave floor."
+    }
+  ],
+  "provenance": {
+    "council_run": "autoloop-2026-11-22",
+    "by": [
+      "naturalist/qwen"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-22",
+      "who": "import_got",
+      "what": "imported from council run autoloop-2026-11-22"
+    },
+    {
+      "date": "2026-11-22",
+      "who": "autoloop",
+      "what": "removed rejected references from analogues"
+    }
+  ],
+  "body_plan": {
+    "symmetry": "radial",
+    "arms": 8,
+    "origin": "Derived from a bilateral filter-feeding ancestor that lost cephalization to maximize omnidirectional prey interception in high-turbulence cave currents"
+  },
+  "temperament": "Passive, highly reactive to water displacement, territorially fixed over feeding zones",
+  "secrets": [
+    "Bone spines: Eat calcium-rich shells shed by Rondo herds to harden tentacle fringes.",
+    "Hidden cave: The sunken cave's upper lava tube holds fossilized ancestors with bilateral symmetry and rudimentary heads.",
+    "Nocturnal variant: Night-tide Anillo have brighter blue fringes that glow under starlight, boosting electroreception range.",
+    "Viewpoint: A tide-pool above the cave entrance offers a panoramic view of the volcano and the islet causeway."
+  ],
+  "moments": [
+    "At low spring tide, the sunken cave drains to a sliver. The Anillo contracts into a leathery, star-shaped rosette, waiting in the drying mud. I press my palm to its base. It pulses, slow and steady, against the stone. The sea will return. So will I."
+  ],
+  "journal": [
+    {
+      "en": "It does not chase. It waits. The water brings the meal, and the stone keeps it safe."
+    },
+    {
+      "en": "Ten arms in a ring. No eyes. No head. Just hunger and geometry."
+    }
+  ]
+}

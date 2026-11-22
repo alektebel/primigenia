@@ -1,0 +1,305 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "cincozapas",
+  "name": {
+    "en": "Cincozapas"
+  },
+  "world": "primigenia",
+  "kind": "new",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "Intertidal rocks, sea arches, islet bases; tide pools on the shallow shelf",
+    "diet": "Detritus, small crabs, algae, salt",
+    "active": "Tide-active; day",
+    "predators": []
+  },
+  "body": "Pentaradial star with five muscular arms; tube feet on ventral side; hydrostatic skeleton; no head; sensory ring",
+  "chains": [
+    {
+      "id": "cincozapas.c1",
+      "trait": "Five arms with tube feet for multi-directional grip",
+      "links": [
+        "Radial arms grip prey and rock from any angle",
+        "Tube feet adhere strongly to wet surfaces",
+        "Strong adhesion required to resist wind drag on exposed shelf",
+        "Dense atmosphere causes high wind drag"
+      ],
+      "roots": [
+        "F13",
+        "F19"
+      ],
+      "skill": {
+        "id": "cincozapas.clinging_grasp",
+        "name": {
+          "en": "Clinging Grasp"
+        },
+        "role": "Defence",
+        "effect": "-50% wind blow chance, +15% hold damage",
+        "numbers": {}
+      },
+      "weakness": "Vulnerable when lifted by water current; movement slow on bare ground",
+      "observe": [
+        "See tube feet grip vertical rock against wind",
+        "See arms wrap around crab prey from side",
+        "See creature hold position during gale"
+      ],
+      "journal": {
+        "en": "Five arms for five directions; tube feet glue it to the rock."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Tie Clinging Grasp to wet or submerged surfaces and recent splash; apply wind penalty only when the body is hydrated. Note descent from a radial marine founder rafted to the island (F26/F27), not fresh pentamery in 1.2 Myr from a terrestrial bilateral.",
+        "fixes": [
+          "Tie Clinging Grasp to wet or submerged surfaces and recent splash; apply wind penalty only when the body is hydrated. Note descent from a radial marine founder rafted to the island (F26/F27), not fresh pentamery in 1.2 Myr from a terrestrial bilateral."
+        ],
+        "analogues": [
+          {
+            "organism": "Ochre and other intertidal sea stars (Patiriella, Asterias)—tube feet plus suckers on wet rock; tolerance of brief exposure varies by species.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own"
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 4
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "cincozapas.c2",
+      "trait": "Regenerating hydrostatic arms with autotomy",
+      "links": [
+        "Arms can detach to escape crab bites",
+        "Rapid regrowth restores function quickly",
+        "High oxygen partial pressure fuels expensive tissue synthesis",
+        "Atmosphere holds 0.34 bar O2"
+      ],
+      "roots": [
+        "F5"
+      ],
+      "skill": {
+        "id": "cincozapas.hydrostatic_thrust",
+        "name": {
+          "en": "Hydrostatic Thrust"
+        },
+        "role": "Basic",
+        "effect": "Strike at range with 10 damage, 20% break chance",
+        "numbers": {}
+      },
+      "weakness": "Breakage leaves weak regeneration phase; high metabolic cost",
+      "observe": [
+        "See arm detach and wriggle to distract predator",
+        "See new tissue sprout from stump",
+        "See arms extend rapidly to strike"
+      ],
+      "journal": {
+        "en": "High oxygen feeds the pump; lose an arm, grow two."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Regrow one arm per lost arm over many local days; optional rare secret for fragment budding. Gate Hydrostatic Thrust to submerged or pool-filled arms; add exhaustion if regrowth overlaps with desiccation stress. Drop or rephrase 'grow two' unless that secret is explicit.",
+        "fixes": [
+          "Regrow one arm per lost arm over many local days; optional rare secret for fragment budding. Gate Hydrostatic Thrust to submerged or pool-filled arms; add exhaustion if regrowth overlaps with desiccation stress. Drop or rephrase 'grow two' unless that secret is explicit."
+        ],
+        "analogues": [
+          {
+            "organism": "Linckia multifora and Asterias rubens—detach arm under predation, regenerate; Linckia can produce multiple bodies from fragments (specialized, slow).",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 3
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "cincozapas.c3",
+      "trait": "Radial sensory ring, no head",
+      "links": [
+        "Distributed chemosense detects food from any direction",
+        "No head reduces profile and blind spots",
+        "Turbid shallows limit vision, favoring touch and smell",
+        "Shallow waters are opaque to light"
+      ],
+      "roots": [
+        "F20"
+      ],
+      "skill": {
+        "id": "cincozapas.scent_drift",
+        "name": {
+          "en": "Scent Drift"
+        },
+        "role": "Social",
+        "effect": "Reveal all creatures and food within 20m radius",
+        "numbers": {}
+      },
+      "weakness": "Cannot target specific direction; sensitive to chemical干扰",
+      "observe": [
+        "See sensory ring quiver toward fruit wash",
+        "See arms orient toward hidden crab",
+        "See creature turn body slowly to sample water"
+      ],
+      "journal": {
+        "en": "No face to hide fear; a ring of nose and touch."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Replace Foster citation with echinoderm sensory literature. Scent Drift: 20 m in calm pool water or downwind at pool edge, not omnidirectional air max range. Weakness: tidal surge and predator wash (e.g. Garfio splashing) scrambles chemical gradients, not generic '干扰'.",
+        "fixes": [
+          "Replace Foster citation with echinoderm sensory literature. Scent Drift: 20 m in calm pool water or downwind at pool edge, not omnidirectional air max range. Weakness: tidal surge and predator wash (e.g. Garfio splashing) scrambles chemical gradients, not generic '干扰'."
+        ],
+        "analogues": [
+          {
+            "organism": "Sea stars and brittle stars—radial nerve ring, chemosensory tube feet and skin (e.g. orientation toward prey odor in flow).",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own"
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 4
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "cincozapas.c4",
+      "trait": "Pentaradial calcareous armor plates",
+      "links": [
+        "Five plates match arms and protect soft body",
+        "Plate growth requires calcium intake",
+        "Calcium available in shell beds and bone debris",
+        "Island shelf rich in calcium sources"
+      ],
+      "roots": [
+        "F23"
+      ],
+      "skill": {
+        "id": "cincozapas.test_shield",
+        "name": {
+          "en": "Test Shield"
+        },
+        "role": "Defence",
+        "effect": "+20% defense against radial attacks, -10% move speed",
+        "numbers": {}
+      },
+      "weakness": "Heavy armor limits agility; plates brittle against sharp tools",
+      "observe": [
+        "See plates interlock during attack",
+        "See creature graze on shell bed",
+        "See plate damage from Garfio bite"
+      ],
+      "journal": {
+        "en": "Five plates for five directions; calcium builds the fortress."
+      },
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Clarify armor as ossicles or fused plates (star-urchin intermediate), not a full closed test, so tube feet still function ventrally. Plate buff only when arms are tucked (Test Shield), matching observed interlock behavior.",
+        "fixes": [
+          "Clarify armor as ossicles or fused plates (star-urchin intermediate), not a full closed test, so tube feet still function ventrally. Plate buff only when arms are tucked (Test Shield), matching observed interlock behavior."
+        ],
+        "analogues": [
+          {
+            "organism": "Green sea urchin (Strongylocentrotus) and crown-of-thorns ossicle armor; asteroids with calcareous ossicles in the aboral skeleton.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          }
+        ],
+        "scores": {
+          "astrobio": 8,
+          "skeptic": 4
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "Garfio",
+      "kind": "cousin",
+      "note": "(council kind 'predator') Garfio raids tide pools for Cincozapas during spring low tide; Cincozapas clings tight but loses arms."
+    },
+    {
+      "with": "Rondo",
+      "kind": "cousin",
+      "note": "(council kind 'commensal') Rondo fruit washes to shelf, feeding Cincozapas; Rondo herd disturbs crabs, drawing Cincozapas."
+    }
+  ],
+  "provenance": {
+    "council_run": "autoloop-2026-11-22",
+    "by": [
+      "naturalist/qwen"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-22",
+      "who": "import_got",
+      "what": "imported from council run autoloop-2026-11-22"
+    },
+    {
+      "date": "2026-11-22",
+      "who": "autoloop",
+      "what": "removed rejected references from analogues"
+    }
+  ],
+  "body_plan": {
+    "symmetry": "radial",
+    "arms": 5,
+    "origin": "Secondary radialization from bilateral ancestor; pentamery reinforced by water-vascular pressure"
+  },
+  "temperament": "Defensive, clings tight, slow mover",
+  "secrets": [
+    "Tidal migration route to hidden cave",
+    "Calcium-rich diet strengthens plates",
+    "Rare albino variant with weak grip"
+  ],
+  "moments": [
+    "Spring low tide exposes the shelf; hundreds of Cincozapas cling to rocks, arms motionless and grey as the sun dries them, waiting for the tide to return and re-pressurize their hydrostatic bodies."
+  ],
+  "journal": [
+    {
+      "en": "Five arms for five directions; tube feet glue it to the rock."
+    },
+    {
+      "en": "No face to hide fear; a ring of nose and touch."
+    }
+  ]
+}

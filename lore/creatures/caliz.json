@@ -1,0 +1,311 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "caliz",
+  "name": {
+    "en": "Cáliz"
+  },
+  "world": "primigenia",
+  "kind": "new",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "Turbid volcanic shallows and coastal reef zones",
+    "diet": "Plankton, small crustaceans, dissolved minerals",
+    "active": "Crepuscular and continuous drifter, peaks at dawn",
+    "predators": []
+  },
+  "body": "Translucent grey-green gelatinous bell, eight tapering arms lined with stinging filaments, central mouth",
+  "chains": [
+    {
+      "id": "caliz.c1",
+      "trait": "Octoradial body with eight trailing arms",
+      "links": [
+        "Octoradial body with eight trailing arms",
+        "Turbid shallows blind sight, food drifts from all directions",
+        "Radial symmetry maximizes encounter angles in low-visibility water",
+        "F20"
+      ],
+      "roots": [
+        "F20",
+        "F4"
+      ],
+      "skill": {
+        "id": "caliz.sting_web",
+        "name": {
+          "en": "Sting Web"
+        },
+        "role": "Engage",
+        "effect": "Releases a 3m cloud of cnidocytes; damages and slows prey for 4s.",
+        "numbers": {}
+      },
+      "weakness": "Arms are fragile; strong claws can sever them, forcing a brief regrowth stun.",
+      "observe": [
+        "Drifting arms sweep 360° without head orientation",
+        "Bell contracts rhythmically in still water",
+        "Prey vanishes instantly upon brushing the trailing filaments"
+      ],
+      "journal": {
+        "en": "It does not hunt forward; it waits for the sea to bring dinner."
+      },
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Turbid volcanic shallows (F20) favour contact-based capture over vision; radial symmetry lets a passive drifter present capture surfaces from any bearing without aiming. Eight arms fit an island-radiation cnidarian lineage (F27) derived from benthic polyps, comparable to scyphozoan polyarm plans scaled to reef-shallow size.",
+        "fixes": [
+          "Turbid volcanic shallows (F20) favour contact-based capture over vision; radial symmetry lets a passive drifter present capture surfaces from any bearing without aiming. Eight arms fit an island-radiation cnidarian lineage (F27) derived from benthic polyps, comparable to scyphozoan polyarm plans scaled to reef-shallow size."
+        ],
+        "analogues": [
+          {
+            "organism": "Moon jelly Aurelia aurita (scyphozoan bell + trailing marginal structures); sea anemone Metridium senile (radial tentacle crown in low-visibility benthic water).",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          }
+        ],
+        "scores": {
+          "astrobio": 8,
+          "skeptic": 6
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "caliz.c2",
+      "trait": "Muscular bell pulsing for jet propulsion",
+      "links": [
+        "Muscular bell pulsing for jet propulsion",
+        "High dissolved oxygen supports rapid aerobic muscle contraction",
+        "Jet bursts required for predator evasion and repositioning in dense water",
+        "F5"
+      ],
+      "roots": [
+        "F5",
+        "F2",
+        "F20"
+      ],
+      "skill": {
+        "id": "caliz.jet_surge",
+        "name": {
+          "en": "Jet Surge"
+        },
+        "role": "Basic",
+        "effect": "Rapid backward dash (12m); breaks aggro and reaches shallow ledges. Costs 25 stamina.",
+        "numbers": {}
+      },
+      "weakness": "Leaves a strong pressure wake that alerts nearby predators; causes 1s disorientation.",
+      "observe": [
+        "Bell expands like a lung, filling with murky water",
+        "Water expelled downward in a concentrated cone",
+        "Body recoils upward with a sharp hydrodynamic kick"
+      ],
+      "journal": {
+        "en": "A slow pulse, then a sudden kick. It trades silence for speed."
+      },
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Medusoid jetting is standard cnidarian locomotion. Elevated dissolved O₂ at 1.6 bar (F5) supports repeated anaerobic-aerobic burst cycles; slightly higher surface gravity (F2) does not materially change underwater weight but makes reaching the surface after evasion slightly costlier—short jets still fit. Turbid shelf habitat (F20) rewards quick repositioning without sustained chase.",
+        "fixes": [
+          "Medusoid jetting is standard cnidarian locomotion. Elevated dissolved O₂ at 1.6 bar (F5) supports repeated anaerobic-aerobic burst cycles; slightly higher surface gravity (F2) does not materially change underwater weight but makes reaching the surface after evasion slightly costlier—short jets still fit. Turbid shelf habitat (F20) rewards quick repositioning without sustained chase."
+        ],
+        "analogues": [
+          {
+            "organism": "Aurelia aurita bell pulsation and escape jets; cubozoan Chironex fleckeri rapid jet turns.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own"
+          }
+        ],
+        "scores": {
+          "astrobio": 8,
+          "skeptic": 5
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "caliz.c3",
+      "trait": "Cnidocytes triggered by bioelectric fields",
+      "links": [
+        "Cnidocytes triggered by bioelectric fields",
+        "Volcanic runoff increases water conductivity and scatters light",
+        "Electroreceptors detect prey muscle micro-currents through sediment",
+        "F23"
+      ],
+      "roots": [
+        "F23",
+        "F20",
+        "F5"
+      ],
+      "skill": {
+        "id": "caliz.spike_volley",
+        "name": {
+          "en": "Spike Volley"
+        },
+        "role": "Poke",
+        "effect": "Hurls charged arm tips (6m range); deals damage and applies shock (interrupts enemy actions for 2s).",
+        "numbers": {}
+      },
+      "weakness": "Drains stamina rapidly in cold currents; ineffective against insulated rock shells.",
+      "observe": [
+        "Arms twitch at invisible pressure waves",
+        "Sudden sting fires on a passing shadow without aiming",
+        "Prey convulses as venom paralyzes muscle tissue"
+      ],
+      "journal": {
+        "en": "It does not see the strike. It feels the twitch and answers with fire."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Split the trait: low-frequency vibration/pressure and near-field contact trigger cnidocytes (fits vibration-sensitive temperament + F20); optional separate electroreceptor pit organs for aim at 0.5–1 m in clear eddies only. Rename skill logic to sting on brush or shock-assisted mechanical trigger, not remote electric firing. Spike Volley becomes charged filament flick or concentrated local discharge after contact, not insulated-shell-piercing ranged shock.",
+        "fixes": [
+          "Split the trait: low-frequency vibration/pressure and near-field contact trigger cnidocytes (fits vibration-sensitive temperament + F20); optional separate electroreceptor pit organs for aim at 0.5–1 m in clear eddies only. Rename skill logic to sting on brush or shock-assisted mechanical trigger, not remote electric firing. Spike Volley becomes charged filament flick or concentrated local discharge after contact, not insulated-shell-piercing ranged shock."
+        ],
+        "analogues": [
+          {
+            "organism": "Shark ampullae of Lorenzini (electrodetection, separate from strike organs); hydrozoan nematocyst firing on touch (Hydra vulgaris).",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own"
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 3
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "caliz.c4",
+      "trait": "Calcium-rich gelatinous tissue for buoyancy",
+      "links": [
+        "Calcium-rich gelatinous tissue for buoyancy",
+        "High gravity demands weight support in dense medium",
+        "Dissolved calcium and salts abundant near volcanic vents",
+        "F23"
+      ],
+      "roots": [
+        "F2",
+        "F23",
+        "F4"
+      ],
+      "skill": {
+        "id": "caliz.mineral_gel",
+        "name": {
+          "en": "Mineral Gel"
+        },
+        "role": "Defence",
+        "effect": "Hardens tissue temporarily, reducing incoming damage by 30% for 3s; absorbs minerals to restore 15 stamina.",
+        "numbers": {}
+      },
+      "weakness": "Movement halts while hardened; highly vulnerable to sudden temperature spikes from fumaroles.",
+      "observe": [
+        "Translucent body dusted with fine volcanic silt",
+        "Slow, limbless drift maintains constant depth",
+        "Bell surface subtly thickens when threatened"
+      ],
+      "journal": {
+        "en": "A living sponge, drinking the sea's bitter salts to stay aloft."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Reframe: ingest volcanic salts/Ca for temporary mesoglea stiffening (Mineral Gel) and ion homeostasis; buoyancy from standard low-density gel and neutral drift in the shelf halocline. Drop ‘stay aloft’ wording in journal; keep silt-dusted translucence as behavioural mineral uptake.",
+        "fixes": [
+          "Reframe: ingest volcanic salts/Ca for temporary mesoglea stiffening (Mineral Gel) and ion homeostasis; buoyancy from standard low-density gel and neutral drift in the shelf halocline. Drop ‘stay aloft’ wording in journal; keep silt-dusted translucence as behavioural mineral uptake."
+        ],
+        "analogues": [
+          {
+            "organism": "Aurelia mesoglea (isosmotic, low-density gel); some deep siphonophores use sulfur compounds for float—different mechanism than calcium gel.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 2
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "Garfio",
+      "kind": "cousin",
+      "note": "(council kind 'Predator-Prey') Garfio raids Cáliz clusters near shorelines, but thick arms and stings give the drifter a chance to escape into deeper turbid water."
+    },
+    {
+      "with": "Espinodo",
+      "kind": "cousin",
+      "note": "(council kind 'Competitor') Both compete for coastal reef territory; Espinodo's territorial patrols keep Cáliz away from rocky crevices."
+    }
+  ],
+  "provenance": {
+    "council_run": "autoloop-2026-11-22",
+    "by": [
+      "naturalist/qwen"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-22",
+      "who": "import_got",
+      "what": "imported from council run autoloop-2026-11-22"
+    },
+    {
+      "date": "2026-11-22",
+      "who": "autoloop",
+      "what": "removed rejected references from analogues"
+    }
+  ],
+  "body_plan": {
+    "symmetry": "radial",
+    "arms": 8,
+    "origin": "Island radiation from benthic filter-feeders adapting to open drift niches (F27)"
+  },
+  "temperament": "Patient, solitary, vibration-sensitive",
+  "secrets": [
+    "Fossil: A pressed, impossibly thin calcium-gel impression found in the hidden cave (dry tube), proving they once thrived on land during a past drought.",
+    "Viewpoint: From the rock spire, watch them pulse in unison during the first dawn fog, creating a visible pressure ripple pattern.",
+    "Albino variant: A rare white morph that lacks UV-pigment, glowing faintly under moonlight."
+  ],
+  "moments": [
+    "During a spring tide, the Cálizs rise in a silent, pulsing cloud as the causeway to the islet floods. The evening planet reflects off their bells, and for a moment, the water looks like a field of drifting stars."
+  ],
+  "journal": [
+    {
+      "en": "It does not chase. The current hunts for it."
+    },
+    {
+      "en": "A bell, eight arms, and the patience of stone."
+    }
+  ]
+}

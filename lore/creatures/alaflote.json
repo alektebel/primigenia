@@ -1,0 +1,290 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "alaflote",
+  "name": {
+    "en": "Alaflote"
+  },
+  "world": "primigenia",
+  "kind": "new",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "Alpine slopes and cliff edges",
+    "diet": "Aerial plankton, nectar, wind-blown spores",
+    "active": "Noon and storm thermals",
+    "predators": []
+  },
+  "body": "Kite-like wings, hollow bones, keeled sternum, iridescent underwings",
+  "chains": [
+    {
+      "id": "alaflote.c1",
+      "trait": "Hollow bones and broad wings",
+      "links": [
+        "Wide wings catch rising thermals",
+        "Dense air lowers terminal velocity",
+        "1.6 bar atmosphere reduces drag"
+      ],
+      "roots": [
+        "F4"
+      ],
+      "skill": {
+        "id": "alaflote.updraft_glide",
+        "name": {
+          "en": "Updraft Glide"
+        },
+        "role": "Control",
+        "effect": "Sustained flight in thermals, -30% stamina drain",
+        "numbers": {}
+      },
+      "weakness": "Grounded in still air, vulnerable to ground predators",
+      "observe": [
+        "See ribs expand under thin skin",
+        "Watch wings catch thermal swirls",
+        "Note dust tracks on cliff edges"
+      ],
+      "journal": {
+        "en": "They ride the dead air like fallen leaves."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Rewrite the F4 chain as: dense air → higher ρ → lower terminal velocity and better lift at moderate speed, but higher parasite drag and costly sprints; gliding/soaring favored on thermals. Keep hollow bones/keel. Either retain small grasping hind feet (anisodactyl perchers) for cliffs and Coloso nests, or make them true hindlimb-less soarers that only land on flat Coloso skin/shoulder grooves and are helpless in still air—lean into that weakness.",
+        "fixes": [
+          "Rewrite the F4 chain as: dense air → higher ρ → lower terminal velocity and better lift at moderate speed, but higher parasite drag and costly sprints; gliding/soaring favored on thermals. Keep hollow bones/keel. Either retain small grasping hind feet (anisodactyl perchers) for cliffs and Coloso nests, or make them true hindlimb-less soarers that only land on flat Coloso skin/shoulder grooves and are helpless in still air—lean into that weakness."
+        ],
+        "analogues": [
+          {
+            "organism": "Andean condor / turkey vulture: broad-wing soarers on ridge and thermal lift; bird pneumatic bones and keeled sternum; pterosaurs (highly modified forelimb wing, reduced hindlimb role) as a limb-allocation analogue, not a stilt-walker descent.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 4
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "alaflote.c2",
+      "trait": "Curved beak for nectar and spore stripping",
+      "links": [
+        "Aerial particles concentrate in wind shear",
+        "Dense air carries spores to high altitudes",
+        "Volcanic updrafts trap airborne matter"
+      ],
+      "roots": [
+        "F8",
+        "F19"
+      ],
+      "skill": {
+        "id": "alaflote.nectar_sip",
+        "name": {
+          "en": "Nectar Sip"
+        },
+        "role": "Engage",
+        "effect": "Feeds on alpine flowers, +8 befriending",
+        "numbers": {}
+      },
+      "weakness": "Beak breaks on hard seeds, avoids ground feeding",
+      "observe": [
+        "See tongue flick between petals",
+        "Watch dust cloud follow flight",
+        "Note pollen stains on feathers"
+      ],
+      "journal": {
+        "en": "A living dandelion, sipping the sky's breath."
+      },
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Alpine and cliff-edge nectarivory plus pollen/spore trapping is a standard packaged niche. F8 volcanic convection and F19 wind shear can loft spores, pollen, and insect larvae (aerial plankton); curved, slender bills strip viscous nectar and rake particles from blooms or aerial filaments without requiring heavy seed-crushing jaws—consistent with “beak breaks on hard seeds.” Competition with ground-grazing Zanco for overlapping floral resources is ecologically normal with partitioning by microhabitat (thermal ridges vs. meadows). Spore concentration at altitude is mostly wind and topography, not barometry per se; that part is weak but not load-bearing.",
+        "fixes": [
+          "Alpine and cliff-edge nectarivory plus pollen/spore trapping is a standard packaged niche. F8 volcanic convection and F19 wind shear can loft spores, pollen, and insect larvae (aerial plankton); curved, slender bills strip viscous nectar and rake particles from blooms or aerial filaments without requiring heavy seed-crushing jaws—consistent with “beak breaks on hard seeds.” Competition with ground-grazing Zanco for overlapping floral resources is ecologically normal with partitioning by microhabitat (thermal ridges vs. meadows). Spore concentration at altitude is mostly wind and topography, not barometry per se; that part is weak but not load-bearing."
+        ],
+        "analogues": [
+          {
+            "organism": "Hummingbirds and sunbirds (curved nectar bills); numerous pollen- and spore-feeding lepidoptera; aeolian plankton (pollen, fungal spores, micro-arthropods) in boundary layers.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          }
+        ],
+        "scores": {
+          "astrobio": 8,
+          "skeptic": 3
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "alaflote.c3",
+      "trait": "Iridescent underwing flashes",
+      "links": [
+        "High altitude exposes DNA to UV",
+        "Reflective compounds scatter harmful rays",
+        "Ozone thinning at elevation increases exposure"
+      ],
+      "roots": [
+        "F14"
+      ],
+      "skill": {
+        "id": "alaflote.sunflare",
+        "name": {
+          "en": "Sunflare"
+        },
+        "role": "Defence",
+        "effect": "Dazzles predators with UV reflection, 50% chance to interrupt attack",
+        "numbers": {}
+      },
+      "weakness": "Useless in fog or cloud cover",
+      "observe": [
+        "See wing undersides shift blue-gold",
+        "Watch sudden flash during dive",
+        "Note sun-angle preference for perches"
+      ],
+      "journal": {
+        "en": "They wear mirrors to survive the high sun."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "Split traits: (1) dorsal/covert pigment against F14 UV for tissue protection; (2) iridescent underwing as conditional startle display in clear sun only (weakness in fog stands). Drop ‘ozone thinning’; cite less atmosphere above + F14. Tone down combat effect to brief orientation break, not reliable 50% negate.",
+        "fixes": [
+          "Split traits: (1) dorsal/covert pigment against F14 UV for tissue protection; (2) iridescent underwing as conditional startle display in clear sun only (weakness in fog stands). Drop ‘ozone thinning’; cite less atmosphere above + F14. Tone down combat effect to brief orientation break, not reliable 50% negate."
+        ],
+        "analogues": [
+          {
+            "organism": "Morpho butterflies and hummingbird gorgets: thin-film iridescence for sudden directional flashes; many passerines have UV-reflective plumage used in communication; contrasting underwing flash in moths (startle/deception)—less documented as UV-specific anti-predator dazzle.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 3
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "alaflote.c4",
+      "trait": "Low, rumbling contact calls",
+      "links": [
+        "High frequencies die in grass and fog",
+        "Low frequencies travel farther in dense air",
+        "Acoustic ducting amplifies bass tones"
+      ],
+      "roots": [
+        "F4"
+      ],
+      "skill": {
+        "id": "alaflote.distant_hum",
+        "name": {
+          "en": "Distant Hum"
+        },
+        "role": "Control",
+        "effect": "Coordinates flock movement, 100 m range, calms allies",
+        "numbers": {}
+      },
+      "weakness": "Ineffective against silent stalkers, deaf to short-range whistles",
+      "observe": [
+        "See throat pouch vibrate",
+        "Watch flock turn as one unit",
+        "Listen for bass notes over wind"
+      ],
+      "journal": {
+        "en": "Their voices are the only thread in the wind."
+      },
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/autoloop-2026-11-22",
+        "date": "2026-11-22",
+        "summary": "This matches F4 almost verbatim: in 1.6 bar still, foggy dawns, low frequencies propagate farther via ground ducting and excess attenuation of highs in grass/fog; valley fog (F8, ~180 mornings) selects long-range, low-frequency flock coordination over whistles. A resonating throat pouch or inflated esophagus is a cheap amplifier for sub-500 Hz contact calls at 100 m on favorable mornings; inefficiency in windy noon or against silent ambush fits the stated weaknesses. High pO₂ (F5) pays for loud, sustained vocalization if needed.",
+        "fixes": [
+          "This matches F4 almost verbatim: in 1.6 bar still, foggy dawns, low frequencies propagate farther via ground ducting and excess attenuation of highs in grass/fog; valley fog (F8, ~180 mornings) selects long-range, low-frequency flock coordination over whistles. A resonating throat pouch or inflated esophagus is a cheap amplifier for sub-500 Hz contact calls at 100 m on favorable mornings; inefficiency in windy noon or against silent ambush fits the stated weaknesses. High pO₂ (F5) pays for loud, sustained vocalization if needed."
+        ],
+        "analogues": [
+          {
+            "organism": "Greater prairie-chicken / sage-grouse low booming; howler monkey Hyoid hypertrophy for low-frequency long-range calls; oilbird and cave swiftlet orient in dark with low-frequency clicks (different function, same physics of low-frequency carry).",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          }
+        ],
+        "scores": {
+          "astrobio": 8,
+          "skeptic": 6
+        }
+      },
+      "provenance": {
+        "council_run": "autoloop-2026-11-22",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "Zanco",
+      "kind": "cousin",
+      "note": "(council kind 'Competitor') Both seek high-altitude nectar and spores, but Alaflote dominates thermal ridges while Zanco grazes meadows"
+    },
+    {
+      "with": "Coloso",
+      "kind": "cousin",
+      "note": "(council kind 'Mutualist') Alaflotes nest in Coloso’s shoulder grooves, cleaning parasites while providing alarm calls"
+    },
+    {
+      "with": "Garfio",
+      "kind": "cousin",
+      "note": "(council kind 'Predator') Garfio ambushes grounded Alaflotes during still-air mornings"
+    }
+  ],
+  "provenance": {
+    "council_run": "autoloop-2026-11-22",
+    "by": [
+      "naturalist/qwen"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-22",
+      "who": "import_got",
+      "what": "imported from council run autoloop-2026-11-22"
+    }
+  ],
+  "body_plan": {
+    "symmetry": "bilateral",
+    "origin": "Derived from Zancuda stilt-walker lineage that lost hindlimbs to forelimb wings"
+  },
+  "temperament": "Skittish but curious",
+  "secrets": [
+    "A flock follows the faint line from the setting sun to the evening planet (A20), mistaking its glow for a perpetual thermal."
+  ],
+  "moments": [
+    "On a calm dawn, a flock hangs motionless in the valley fog, wings perfectly still, drinking the mist like flowers."
+  ],
+  "journal": [
+    {
+      "en": "They ride the dead air like fallen leaves."
+    },
+    {
+      "en": "A living dandelion, sipping the sky's breath."
+    }
+  ]
+}

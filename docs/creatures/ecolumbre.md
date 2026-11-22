@@ -30,6 +30,11 @@ small and light, dark back, glowing belly patches (ventral photophores), large e
 | ecolumbre.c7 | Migrates to humid lava tube before spring tides | Spring tides flood the lower waterfall overhang ← Adults carry eggs to a drip-fed upper lava tube ← Summer heat dries lower zones but upper stays cool ← Tidal rhythm dictates safe migration windows | **F9** Rock: andesite makes steep, unstable cliffs; basalt makes lava tubes (the caves); **F13** Tides 0.4 m in open ocean but ~3.2 m on the island's shelf (shelf resonance, Bay of Fundy-style but milder): at spring low tide a causeway to the islet opens | Tide Crawl (`ecolumbre.tide_crawl`) | Engage | Sprints along wet walls, gaining +30% movement speed and wall-walking for 4s. Drops a decoy egg that taunts nearby enemies for 3s. If destroyed, releases a 1s stun cloud. | Egg sacs are brittle; rocks or strong bites pop them. Neap tides strand larvae. |
 | ecolumbre.c8 | Climbs alpine grit licks to shed UV-stressed keratin | 1.05g gravity makes high climbs costly ← Summer UV spikes at altitude strip old armor ← Migration to shaded snowline gullies at dawn/dusk minimizes heat stress ← Ingesting olivine grit repairs keratin and hardens new growth | **F2** Gravity 1.05 g (R 1.04 R⊕, M 1.14 M⊕); **F14** Magnetic field 1.8× Earth's; surface UV 0.9× Earth's at sea level (more ozone in the thick air) but 1.4× at 2,000 m: the high slopes are a UV hazard; **F15** Composition N₂ ~77%, O₂ 21%, Ar 1.5%, CO₂ ~0.1%, humid; **F23** Minerals creatures eat: salt from spray and seeps, calcium from shell beds and bone, basalt/olivine grit (gastroliths), kaolin clay (gut detox), sulfur at fumaroles | Sun Shed (`ecolumbre.sun_shed`) | Poke | Rubs against basalt outcrops. Removes one debuff, grants 15% flat damage reduction for 10s as new keratin hardens. | Vulnerable while shedding; attacks during this window deal +30% damage. |
 | ecolumbre.c9 | Scoops bioluminescent crustaceans from waterfall spray | Waterfall updrafts trap drifting crustacean swarms ← Dense air and spray create a feeding ring ← Creatures scoop prey with broad keratinous snouts ← Roost behind the fall where noise masks bio-signatures | **F9** Rock: andesite makes steep, unstable cliffs; basalt makes lava tubes (the caves); **F21** The rock spire is a hard dyke left standing by erosion; the giant tree grows at the spring where that dyke dams groundwater; **F20** Seas: salinity ~3.8%, carcasses float and drift ashore; the shallows are turbid (visibility under 10 m) from volcanic sediment and plankton, so sea creatures rely on pressure sense, touch and electric sense more than sight; **F4** Dense air: 1.6 bar | Mist-scoop (`ecolumbre.mist_scoop`) | Defence | Snatch prey from spray; +10% restore. Dive into spray to become invisible to sound and sight for 3s. | Wind shear scatters updraft. Vibration sense detects movement through water. |
+| ecolumbre.c10 | Gastrolith-chewing sulfur-mat grazer | Chitin and fungal mats require mechanical breakdown ← Ingested basalt grit acts as a gizzard mill ← Sulfur-oxidizing bacterial mats at seeps provide calories ← High-sulfur diet demands sulfide-binding blood and a detox organ | **F23** Minerals creatures eat: salt from spray and seeps, calcium from shell beds and bone, basalt/olivine grit (gastroliths), kaolin clay (gut detox), sulfur at fumaroles; **F26** Food: sugars, starchy fruit, flesh, chitin, bone, salt; **F9** Rock: andesite makes steep, unstable cliffs; basalt makes lava tubes (the caves); **F24** One biochemistry from the seed capsule: a porphyrin photosystem, DNA-like heredity, L-amino acids, a nitrogen-fixing symbiont | Grit Grind (`ecolumbre.grit_grind`) | Basic | Chews grit and mats while stationary for 2s. Costs grit resource; grants +25% damage for 3s. | Stops moving to chew; vulnerable to ambush. Grit depletes quickly on tough mats. |
+| ecolumbre.c11 | Low-band staggered ping chorus | Lava tubes cause long reverberation and echo overlap ← Overlapping low-frequency pings (15–25 kHz) create acoustic masking ← Flock staggers call timing to time-share the channel ← Clean returns allow collision-free movement at walking speed | **F4** Dense air: 1.6 bar; **F9** Rock: andesite makes steep, unstable cliffs; basalt makes lava tubes (the caves) | Echo-Sync (`ecolumbre.echo_sync`) | Control | Synchronizes flock movement in darkness. +15% speed, no stumble below 2 m/s. Disrupted by external loud noise; sync break causes scatter until a new leader taps out. | Disrupted by external loud noise; sync break causes scatter. Chewing masks calls, so they ping only while walking. |
+| ecolumbre.c12 | Spring-tide clutch on geothermal dyke | Spring tides lower the shelf, exposing dyke faces ← Flock cements eggs to fractured dyke roofs ← Fractures channel warm fumarole air for passive incubation ← Moonless nights reduce visual predation during the 6-hour flooding window | **F6** One large moon: 1.2 Lunar masses at 450,000 km; month 29.7 d; spring tides every 14.9 d; **F7** The island is a hotspot stratovolcano, 1.2 Myr old, ~2,050 m high, visible top 3.6 km across over an 8 km submarine base; **F13** Tides 0.4 m in open ocean but ~3.2 m on the island's shelf (shelf resonance, Bay of Fundy-style but milder): at spring low tide a causeway to the islet opens; **F21** The rock spire is a hard dyke left standing by erosion; the giant tree grows at the spring where that dyke dams groundwater; **F23** Minerals creatures eat: salt from spray and seeps, calcium from shell beds and bone, basalt/olivine grit (gastroliths), kaolin clay (gut detox), sulfur at fumaroles | Heat-Lock (`ecolumbre.heat_lock`) | Social | Attracts flock to dyke; defends clutch. +2 defense for nearby allies. Visible dyke cooling/cracking warns of incubation failure. | Static target; clutch dies if dyke cools, cracks, or is exposed to H2S/SO2 seepage. Flooded by spring tide if timing is wrong. |
+| ecolumbre.c13 | Waterfall-band calling and spray huddle | Waterfall overhangs produce broadband acoustic noise ← Flock matches call frequency to stream noise for crypsis ← Dense air carries low hums through spray but kills high pitches ← Huddling in wind-sheltered spray reduces heat loss on cold nights | **F4** Dense air: 1.6 bar; **F8** Fog: cold upwelling sea on the west coast meets warm volcanic ground; the east start valley is a fog trap about 180 mornings a year; **F9** Rock: andesite makes steep, unstable cliffs; basalt makes lava tubes (the caves); **F14** Magnetic field 1.8× Earth's; surface UV 0.9× Earth's at sea level (more ozone in the thick air) but 1.4× at 2,000 m: the high slopes are a UV hazard; **F15** Composition N₂ ~77%, O₂ 21%, Ar 1.5%, CO₂ ~0.1%, humid; **F25** Plants are green by ancestry (the seed's pigment), not because green is optimal | Mist Shroud (`ecolumbre.mist_shroud`) | Defence | Huddles in waterfall spray for 5s. Breaks lock-on for 3s for attacker and target alike; costs flock's own chirps. Only usable at waterfall locations. | Use low-frequency roars to bypass fog defense. Spray breaks lock-on for both sides; flock loses its own chirps. Restricted to waterfall zones. |
+| ecolumbre.c14 | Learned salt-run along ejecta ray | Impact ejecta ray fractures tuff, creating a low-drag corridor ← Flock follows worn trails to seasonal spray seeps and rim licks ← Route aligns with the spring tide cycle to reach coastal licks ← Salt run is a learned tradition, rivalled by the sunken cave route | **F4** Dense air: 1.6 bar; **F13** Tides 0.4 m in open ocean but ~3.2 m on the island's shelf (shelf resonance, Bay of Fundy-style but milder): at spring low tide a causeway to the islet opens; **F22** Two arrivals; **F23** Minerals creatures eat: salt from spray and seeps, calcium from shell beds and bone, basalt/olivine grit (gastroliths), kaolin clay (gut detox), sulfur at fumaroles; **F9** Rock: andesite makes steep, unstable cliffs; basalt makes lava tubes (the caves) | Salt Trail (`ecolumbre.salt_trail`) | Poke | Lures flock along predictable path. +1 befriending chance if waiting at destination; reveals ejecta ray on map. | Migration path is slow and exposed on open crater rim; high predation risk. Rival route to sunken cave competes. |
 
 ### ecolumbre.c1: sees with sound
 
@@ -190,6 +195,99 @@ Trait ← Waterfall updrafts trap drifting crustacean swarms ← Dense air and s
   - Fix: Prefer wind- or spray-blown marine harpacticoids/amphipods from west-coast shallows (F20) in the mist plume; if bioluminescence stays, limit it to rare tidal swarms, not everyday freshwater falls.
 - **Chain provenance:** council run `autoloop-2026-11-18`; by mythmaker, physicist, wildcard
 
+### ecolumbre.c10: Gastrolith-chewing sulfur-mat grazer
+
+Trait ← Chitin and fungal mats require mechanical breakdown ← Ingested basalt grit acts as a gizzard mill ← Sulfur-oxidizing bacterial mats at seeps provide calories ← High-sulfur diet demands sulfide-binding blood and a detox organ ← F23, F26, F9, F24
+
+- **Skill:** Grit Grind (Basic): Chews grit and mats while stationary for 2s. Costs grit resource; grants +25% damage for 3s.
+- **Weakness:** Stops moving to chew; vulnerable to ambush. Grit depletes quickly on tough mats.
+- **Observe:**
+  1. Mouth dusting on dark stone
+  2. Gizzard clicks audible in tunnels
+  3. Diet of white bacterial mats
+- **Journal:** They chew the dark. Stone mills the mats, and the mats burn.
+- **Plausibility:** plausible (judge astrobio/autoloop-2026-11-22, 2026-11-22)
+  - scores: astrobio 8, designer 9, physicist 5, skeptic 4
+  - Analogue: Cave isopods and cave salamanders (Proteus) grazing fungal/detrital mats on wet rock; poultry and crocodilians use swallowed gastroliths to grind tough food and supplement minerals—sulfur here should be trace licking at fumarole seeps (F23), not bulk raw sulfur (F26).: as named by the judge; no mechanism or reference recorded
+  - Analogue: real biology behind this chain: see the cited works; chain wording is the council's own (Wings 2007 [unverified])
+- **Chain provenance:** council run `autoloop-2026-11-22`; by designer, skeptic, physicist
+
+### ecolumbre.c11: Low-band staggered ping chorus
+
+Trait ← Lava tubes cause long reverberation and echo overlap ← Overlapping low-frequency pings (15–25 kHz) create acoustic masking ← Flock staggers call timing to time-share the channel ← Clean returns allow collision-free movement at walking speed ← F4, F9
+
+- **Skill:** Echo-Sync (Control): Synchronizes flock movement in darkness. +15% speed, no stumble below 2 m/s. Disrupted by external loud noise; sync break causes scatter until a new leader taps out.
+- **Weakness:** Disrupted by external loud noise; sync break causes scatter. Chewing masks calls, so they ping only while walking.
+- **Observe:**
+  1. Ping wave sweeps flock in order
+  2. Flock moves as single mass
+  3. Leader sets tempo with foot taps
+- **Journal:** One mind, a thousand clicks. Darkness loses its edge.
+- **Plausibility:** plausible (judge astrobio/autoloop-2026-11-22, 2026-11-22)
+  - Use oilbird/swiftlet-range clicks (roughly 1–8 kHz), not bat ultrasound; in F4 dense air, keep calls low and staggered to beat lava-tube reverberation and flock masking. Leader ‘deafness’ should mean failed echo discrimination, not total silence.
+  - scores: astrobio 7, designer 8, physicist 9, skeptic 6
+  - Analogue: Oilbird (Steatornis caripensis) and swiftlets (Aerodramus) audible echolocation in caves; horseshoe bats shift call timing to reduce mutual jamming (jamming-avoidance response).: as named by the judge; no mechanism or reference recorded
+  - Analogue: real biology behind this chain: see the cited works; chain wording is the council's own (Ulanovsky 2004 [unverified]; Griffin 1971 [unverified])
+  - Fix: Use oilbird/swiftlet-range clicks (roughly 1–8 kHz), not bat ultrasound; in F4 dense air, keep calls low and staggered to beat lava-tube reverberation and flock masking. Leader ‘deafness’ should mean failed echo discrimination, not total silence.
+- **Chain provenance:** council run `autoloop-2026-11-22`; by designer, physicist
+
+### ecolumbre.c12: Spring-tide clutch on geothermal dyke
+
+Trait ← Spring tides lower the shelf, exposing dyke faces ← Flock cements eggs to fractured dyke roofs ← Fractures channel warm fumarole air for passive incubation ← Moonless nights reduce visual predation during the 6-hour flooding window ← F6, F7, F13, F21, F23
+
+- **Skill:** Heat-Lock (Social): Attracts flock to dyke; defends clutch. +2 defense for nearby allies. Visible dyke cooling/cracking warns of incubation failure.
+- **Weakness:** Static target; clutch dies if dyke cools, cracks, or is exposed to H2S/SO2 seepage. Flooded by spring tide if timing is wrong.
+- **Observe:**
+  1. Eggs fused to rock face
+  2. Flock guards dyke perimeter
+  3. Steam rises from clutch at night
+- **Journal:** The dyke hums warmth. They time their birth to the dark.
+- **Plausibility:** plausible (judge astrobio/autoloop-2026-11-22, 2026-11-22)
+  - Treat incubation as megapode-style dependence on conductive dyke warmth vented near fumaroles (not arbitrary room temperature); eggs are glued with mucilage like cliff swifts; moonless nesting is predator avoidance under F6’s truly dark nights, not a requirement that all eggs sit on one exposed roof.
+  - scores: astrobio 7, designer 9, physicist 7, skeptic 4
+  - Analogue: Australian brush-turkey and malleefowl (Megapodiidae) use soil/volcanic heat for passive incubation; colonial swifts cement nests to vertical rock.: as named by the judge; no mechanism or reference recorded
+  - Analogue: real biology behind this chain: see the cited works; chain wording is the council's own (Jones 1995 [verified]; Frith 1956 [verified])
+  - Fix: Treat incubation as megapode-style dependence on conductive dyke warmth vented near fumaroles (not arbitrary room temperature); eggs are glued with mucilage like cliff swifts; moonless nesting is predator avoidance under F6’s truly dark nights, not a requirement that all eggs sit on one exposed roof.
+- **Chain provenance:** council run `autoloop-2026-11-22`; by designer, mythmaker, skeptic
+
+### ecolumbre.c13: Waterfall-band calling and spray huddle
+
+Trait ← Waterfall overhangs produce broadband acoustic noise ← Flock matches call frequency to stream noise for crypsis ← Dense air carries low hums through spray but kills high pitches ← Huddling in wind-sheltered spray reduces heat loss on cold nights ← F4, F8, F9, F14, F15, F25
+
+- **Skill:** Mist Shroud (Defence): Huddles in waterfall spray for 5s. Breaks lock-on for 3s for attacker and target alike; costs flock's own chirps. Only usable at waterfall locations.
+- **Weakness:** Use low-frequency roars to bypass fog defense. Spray breaks lock-on for both sides; flock loses its own chirps. Restricted to waterfall zones.
+- **Observe:**
+  1. Flock huddled in waterfall spray
+  2. Flock vibrates body/wings in rhythm
+  3. Predator misses attack due to confusion
+- **Journal:** They dance in the water's veil, where sound dies and only their hum survives.
+- **Plausibility:** fixable (judge astrobio/autoloop-2026-11-22, 2026-11-22)
+  - Make ‘Mist Shroud’ a behaviour at the waterfall-cave/tuff overhang (F9): huddle in natural spray, rotate periphery like a huddle—not a 5 s innate fog gland; mist mainly blinds high-pitch sonar (F4), which hurts enemies more if Ecolumbre relies on low hums; thermoregulation is the main benefit, UV shielding secondary in spray shade.
+  - scores: astrobio 6, designer 8, physicist 6, skeptic 3
+  - Analogue: Emperor penguin huddling for heat economy (Ancel); riparian mammals and birds using waterfall spray as microclimate refugia.: as named by the judge; no mechanism or reference recorded
+  - Analogue: real biology behind this chain: see the cited works; chain wording is the council's own (Ancel 1997 [verified])
+  - Fix: Make ‘Mist Shroud’ a behaviour at the waterfall-cave/tuff overhang (F9): huddle in natural spray, rotate periphery like a huddle—not a 5 s innate fog gland; mist mainly blinds high-pitch sonar (F4), which hurts enemies more if Ecolumbre relies on low hums; thermoregulation is the main benefit, UV shielding secondary in spray shade.
+- **Chain provenance:** council run `autoloop-2026-11-22`; by mythmaker, physicist, skeptic
+
+### ecolumbre.c14: Learned salt-run along ejecta ray
+
+Trait ← Impact ejecta ray fractures tuff, creating a low-drag corridor ← Flock follows worn trails to seasonal spray seeps and rim licks ← Route aligns with the spring tide cycle to reach coastal licks ← Salt run is a learned tradition, rivalled by the sunken cave route ← F4, F13, F22, F23, F9
+
+- **Skill:** Salt Trail (Poke): Lures flock along predictable path. +1 befriending chance if waiting at destination; reveals ejecta ray on map.
+- **Weakness:** Migration path is slow and exposed on open crater rim; high predation risk. Rival route to sunken cave competes.
+- **Observe:**
+  1. Flock moving uphill toward dark glassy rim
+  2. Eating salt crusts
+  3. Route matches bent ejecta ray
+- **Journal:** They climb the scar where the star fell, drawn by the salt that binds the bones.
+- **Plausibility:** plausible (judge astrobio/autoloop-2026-11-22, 2026-11-22)
+  - Salt drive is F23 (spray, seeps, bone/shell beds); the ~12 ka crater (F22) mainly fractures and exposes seeps along the ejecta ray, not a deep exotic salt layer—migration is mineral-lick philopatry along that erosion corridor, with rim exposure as predation cost.
+  - scores: astrobio 7, designer 9, physicist 8, skeptic 5
+  - Analogue: Ungulates and elephants on repeated mineral-lick trails (e.g. salar/seep fidelity in African elephants); alpine herbivores migrating to sodium-rich sites.: as named by the judge; no mechanism or reference recorded
+  - Analogue: real biology behind this chain: see the cited works; chain wording is the council's own (Brightsmith 2004 [unverified]; Robbins 1993 [unverified])
+  - Fix: Salt drive is F23 (spray, seeps, bone/shell beds); the ~12 ka crater (F22) mainly fractures and exposes seeps along the ejecta ray, not a deep exotic salt layer—migration is mineral-lick philopatry along that erosion corridor, with rim exposure as predation cost.
+- **Chain provenance:** council run `autoloop-2026-11-22`; by mythmaker, wildcard
+
 ## Relations
 
 | With | Kind | Via | Note |
@@ -204,6 +302,14 @@ Trait ← Waterfall updrafts trap drifting crustacean swarms ← Dense air and s
 | Player | mimicry | F4 | Player species can mimic Ecolumbre's ventral flashes and low hums to befriended flocks or calm Rondo herds. |
 | Nocturnal Creature | opposite | F3 | Nocturnal creature has night variant bonus; Ecolumbre syncs to tides and uses flashes in twilight/dawn (F3), avoiding deep night competition. |
 | Albinos | rivalry | F14 | Albinos lack pigment; Ecolumbre thrives at UV-stressed grit licks (F14) where albinos suffer higher damage, securing access to mineral licks. |
+| Rondo | convergent | F4 | Both evolved low-band vocalizations to overcome dense-air attenuation and valley fog; Rondo uses melodic songs for herd cohesion, Ecolumbre uses staggered pings for tidal navigation and mate location. |
+| Coloso | convergent | F13, F21 | Both time reproduction to spring tides when causeways open; Coloso claims the islet summit, Ecolumbre nests on lower geothermal dykes, sharing the tidal breeding window. |
+| Garfio | predation | F13, F22 | Garfio raids the spring-tide clutch; Ecolumbre's migration along the meteor ejecta ray concentrates juveniles near the crater, creating predictable ambush zones for the raider. |
+| Rondo | symbiosis | F23, F22 | Rondo follows Ecolumbre's learned salt-run along the ejecta ray to access mineral licks, gaining digestive benefits without evolving the sulfur-mat processing trait. |
+| Espinodo | rivalry | F9, F14 | Espinodo's territorial patrols overlap with Ecolumbre's waterfall spray-huddle; Espinodo claims cave overhangs for ambush, forcing Ecolumbre to use spray for UV and thermal regulation. |
+| Nocturnal variant | convergent | F4, F8 | Both rely on low-band acoustic and olfactory cues during foggy dawns and moonless nights when visual hunting fails; the variant uses night-adapted eyes, Ecolumbre uses echo-pings. |
+| Albinos | opposite | F14, F25 | Albinos lack UV-protective pigments, making high-slope grazing lethal; Ecolumbre mitigates UV stress via waterfall spray huddling and geothermal shade, an opposite physiological strategy to the same radiation pressure. |
+| Zanco | mimicry | F22, F23 | Zanco juveniles mimic Ecolumbre's staggered ping calls to approach salt-run grazing grounds undetected, exploiting the chorus's social function to bypass territorial Espinodo patrols. |
 
 ## Journal
 
@@ -232,3 +338,5 @@ council run `manual example 2026-11-18`; by opus (derivation), astrobio/composer
 - 2026-11-19 import_got: merged run autoloop-2026-11-19: 0 chain(s) added, 0 plausibility block(s) filled, 0 relation(s) added
 - 2026-11-19 import_got: merged run autoloop-2026-11-19: 0 chain(s) added, 0 plausibility block(s) filled, 0 relation(s) added
 - 2026-11-19 import_got: merged run autoloop-2026-11-19: 0 chain(s) added, 0 plausibility block(s) filled, 0 relation(s) added
+- 2026-11-22 import_got: merged run autoloop-2026-11-22: 5 chain(s) added, 0 plausibility block(s) filled, 8 relation(s) added
+- 2026-11-22 autoloop: removed rejected references from analogues
