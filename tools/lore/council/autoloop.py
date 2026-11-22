@@ -13,7 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LORE = os.path.dirname(HERE)
 ROOT = os.path.dirname(os.path.dirname(LORE))
 sys.path.insert(0, LORE)
-from lorelib import load, dump, slug
+from lorelib import load, dump, slug, world_files
+from exoplanet import FRAME as EXO_FRAME, validate_sheet, validate_facts
 RUNS = os.path.abspath(os.environ.get("LORE_RUNS_DIR", os.path.join(HERE, "runs")))
 DATE = datetime.date.today().isoformat()
 PY = sys.executable
@@ -74,12 +75,14 @@ def lore_entries(w):
 
 def build_ctx(w, rd):
     ents = lore_entries(w)
-    ctx = {k: w[k] for k in ("id", "name", "kind", "system", "habitat_word", "gen_voices", "batch", "chains_per", "rounds", "species", "stage") if k in w}
+    ctx = {k: w[k] for k in ("id", "name", "kind", "system", "habitat_word", "gen_voices", "batch", "chains_per", "rounds", "species", "stage", "real", "biochem_hint", "exo_kind", "derivation_file", "trophic", "strangest", "speculative") if k in w}
     ctx.setdefault("habitat_word", "world")
     if w.get("use_default_frame"):
         ctx["canon_text"] = open(os.path.join(HERE, "canon.md")).read()
     else:
         ctx["canon_text"] = FRAME.format(name=w["name"]["en"], kind=w["kind"])
+    if w["kind"] == "exoplanet":
+        ctx["canon_text"] += EXO_FRAME
     notes = w.get("notes", "")
     if w.get("lore_file"):
         if ents:
@@ -99,10 +102,10 @@ def build_ctx(w, rd):
             c["name"] = e["name"] if e else c["lore_id"]
             c["brief"] = ("Third-party easter egg, in our own words. Lore entry: " + json.dumps({k: e.get(k) for k in ("origin", "body_plan", "environment", "temperament_culture", "fate") if e.get(k)}, ensure_ascii=False)) if e else ""
             cmap[c["name"]] = {"id": "at_" + c["lore_id"].replace("-", "_"), "name": {"en": c["name"]}, "lore_ref": {"file": w["lore_file"], "id": c["lore_id"]}, "kind": "easter_egg"}
-        cres.append({"name": c["name"], "brief": c.get("brief", "")})
+        cres.append({k: c[k] for k in ("name", "brief", "trophic", "strangest", "speculative") if k in c})
     ctx["creatures"] = cres
-    json.dump(ctx, open(os.path.join(rd, "ctx.json"), "w"), indent=1, ensure_ascii=False)
-    json.dump(cmap, open(os.path.join(rd, "cmap.json"), "w"), indent=1, ensure_ascii=False)
+    dump(ctx, os.path.join(rd, "ctx.json"))
+    dump(cmap, os.path.join(rd, "cmap.json"))
     return ctx, cmap
 
 
@@ -130,6 +133,14 @@ def add_refs(specs):
 def write_world(w, rd):
     cf = os.path.join(rd, "chair_final.json")
     ch = load(cf)
+    derivation = None
+    if w["kind"] == "exoplanet":
+        expected = f"lore/worlds/{w['id']}.derivation.json"
+        if w.get("derivation_file") != expected: raise ValueError("invalid derivation path")
+        derivation = load(os.path.join(ROOT, expected))
+        errs = validate_sheet(derivation, w["real"])
+        if derivation.get("world") != w["id"]: errs.append("wrong derivation world id")
+        if errs: raise ValueError("; ".join(errs))
     ref_ids = add_refs(ch.get("references") or [])
     known = {r["id"] for r in load(os.path.join(ROOT, "lore", "references.json"))}
     facts, seen = [], set()
@@ -146,6 +157,11 @@ def write_world(w, rd):
         if f.get("unit"): nf["unit"] = str(f["unit"])
         if f.get("consequences"): nf["consequences"] = [str(x) for x in f["consequences"] if x]
         rf = [r for r in (f.get("refs") or []) if isinstance(r, str) and r in known]
+        if w["kind"] == "exoplanet":
+            key = f.get("derivation_key")
+            if key not in set(derivation_key["key"] for derivation_key in derivation["chain"]) | set(derivation.get("quantities", {})) | {"real." + k for k in w["real"]}:
+                raise ValueError(f"fact {fid} missing valid derivation_key")
+            nf["provenance"]["derivation_key"] = key
         if rf: nf["refs"] = rf
         facts.append(nf)
     sysd = ch.get("system") or {}
@@ -154,6 +170,11 @@ def write_world(w, rd):
     nm = ch.get("name") if isinstance(ch.get("name"), dict) and ch["name"].get("en") else w["name"]
     doc = {"schema": "cpore.world/1", "id": w["id"], "kind": w["kind"], "system": system, "name": nm, "status": "draft", "facts": facts,
            "changelog": [{"date": DATE, "who": "autoloop", "what": f"world canon drafted by the council chair from {len(facts)} facts (planet drafts, peer reviews, astrobio referee)"}]}
+    if derivation is not None:
+        doc.update({k: w[k] for k in ("real", "biochem_hint", "exo_kind", "derivation_file") if k in w})
+    if derivation is not None:
+        errs = validate_facts(doc, derivation)
+        if errs: raise ValueError("; ".join(errs))
     if w.get("lore_source"): doc["lore_source"] = w["lore_source"]
     dump(doc, os.path.join(ROOT, "lore", "worlds", f"{w['id']}.json"))
     # planet_canon.md for the GoT prompts
@@ -162,7 +183,10 @@ def write_world(w, rd):
         if f["status"] == "active":
             v = f" [{f['value']}{(' ' + f['unit']) if f.get('unit') else ''}]" if "value" in f else ""
             lines.append(f"- **{f['id']}** ({f['group']}) {f['claim']}{v}. {f['justification']}")
-    open(os.path.join(rd, "planet_canon.md"), "w").write("\n".join(lines) + "\n")
+    if derivation is not None:
+        lines += ["", "# DERIVATION (every trait needs because: <key>)", json.dumps(derivation, ensure_ascii=False)]
+    with open(os.path.join(rd, "planet_canon.md"), "w") as canon_file:
+        canon_file.write("\n".join(lines) + "\n")
     return len(facts)
 
 
@@ -265,13 +289,13 @@ def repair_rejected(w=None, log_=log):
     if not bad: return 0
     n = 0
     # refcheck is global, so a reference cited by an EARLIER world can be rejected now: repair every world and every creature
-    for wp in sorted(glob.glob(os.path.join(ROOT, "lore", "worlds", "*.json"))):
+    for wp in world_files(ROOT):
         wd = load(wp); ch = 0
         for f in wd["facts"]:
             if f.get("refs") and set(f["refs"]) & bad:
                 f["refs"] = [r for r in f["refs"] if r not in bad]; ch += 1
                 if not f["refs"]: del f["refs"]
-            if wd["kind"] == "real" and f["status"] == "active" and not f.get("refs"):
+            if wd["kind"] in ("real", "exoplanet") and f["status"] == "active" and not f.get("refs"):
                 f["status"] = "retired"; ch += 1; log_(f"repair: retired {wd['id']}.{f['id']} (all references rejected)")
         if ch:
             wd["changelog"].append({"date": DATE, "who": "autoloop", "what": "removed rejected references; retired real facts left without references"}); dump(wd, wp); n += ch
@@ -283,7 +307,7 @@ def repair_rejected(w=None, log_=log):
                     a["refs"] = [r for r in a["refs"] if r not in bad]; ch0 = True
                     if not a["refs"]: del a["refs"]
         if ch0: n += 1; c["changelog"].append({"date": DATE, "who": "autoloop", "what": "removed rejected references from analogues"}); dump(c, p)
-    for wp in glob.glob(os.path.join(ROOT, "lore", "worlds", "*.json")):
+    for wp in world_files(ROOT):
         sanitize({"id": os.path.basename(wp)[:-5]}, log_)
     return n
 
@@ -328,6 +352,15 @@ def process(w, args, opus_wait=False):
     env = {"LORE_RUNS_DIR": rd, "LORE_CTX": os.path.join(rd, "ctx.json")}
     council = os.path.join(HERE, "council.py"); got = os.path.join(HERE, "got.py")
     cwd = HERE
+    # Exoplanets: audited spreadsheet is the first output, before planet prose.
+    if w["kind"] == "exoplanet":
+        dp = os.path.join(ROOT, w["derivation_file"])
+        def sheet_ok():
+            try: return load(dp).get("world") == wid and not validate_sheet(load(dp), w["real"])
+            except (OSError, ValueError, TypeError): return False
+        if not retry("derivation", lambda: sh([PY, council, "derivation"], env, cwd), sheet_ok, tries=3):
+            mark("derivation", "FAILED"); return finish(w, st, mark, args, "derivation failed")
+        mark("derivation", "ok")
     # 1 planet + chair
     wp = os.path.join(ROOT, "lore", "worlds", f"{wid}.json")
     if w.get("skip_planet"):
@@ -461,6 +494,7 @@ def write_summary():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--dry-run", action="store_true", help="offline: build contexts only; no council, API, imports or commits")
     ap.add_argument("--only"); ap.add_argument("--max-worlds", type=int, default=0)
     ap.add_argument("--no-commit", action="store_true"); ap.add_argument("--no-wait-opus", action="store_true")
     ap.add_argument("--include-paused", action="store_true", help="also run worlds marked paused in worlds_seed.json")
@@ -478,6 +512,12 @@ def main():
             if not str(sm.get("why", "")).endswith("deferred") and not (args.retry_failed and (sm.get("failures") or sm.get("why") != "done")): continue
         todo.append(w)
     if args.max_worlds: todo = todo[:args.max_worlds]
+    if args.dry_run:
+        for w in todo:
+            rd = os.path.join(RUNS, w["id"]); os.makedirs(rd, exist_ok=True)
+            build_ctx(w, rd)
+            print(f"dry run: {w['id']} context ready in {rd}; no API calls")
+        return
     deferred = []
     for w in todo:
         try:

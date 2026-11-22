@@ -75,6 +75,7 @@ def csl_from_spec(spec):
     try: r["issued"] = {"date-parts": [[int(spec["year"])]]}
     except (KeyError, ValueError, TypeError): pass
     if spec.get("venue"): r["container-title"] = str(spec["venue"])
+    if spec.get("DOI") or spec.get("doi"): r["DOI"] = str(spec.get("DOI") or spec["doi"])
     return r
 
 
@@ -103,6 +104,7 @@ def convert_chain(cid, n, ch, scores, idx, total, run, date, refs_out=None):
            "observe": [str(x) for x in (ch.get("observe") or [])][:4] or ["(nothing recorded)"],
            "journal": jr,
            "plausibility": plausibility(scores, ch, idx, total, run, date)}
+    if "because" in ch: out["because"] = ch["because"]
     rids = chain_refs(ch, refs_out if refs_out is not None else {})
     if rids:
         pl = out["plausibility"]

@@ -39,8 +39,11 @@ CHAIN_SCHEMA = """{"creature": str, "trait": str (the observable trait, 3-8 word
  "weakness": str (how the player can exploit it), "observe": [str, str, str] (three things the player must SEE to reveal the chain),
  "journal": str (one terse, curious line),
  "references": [{"author": "Family, G.", "year": int, "title": str, "venue": str}] (OPTIONAL, 0-2 real published works behind the biology; only if you are sure they exist)}"""
-if CTX.get("kind") == "real":
+if CTX.get("kind") in ("real", "exoplanet"):
     CHAIN_SCHEMA = CHAIN_SCHEMA.replace("(OPTIONAL, 0-2", "(REQUIRED for this real world, 1-2")
+
+if CTX.get("kind") == "exoplanet":
+    CHAIN_SCHEMA = CHAIN_SCHEMA.replace('{"creature": str,', '{"because": str (REQUIRED derivation key from the audited sheet), "creature": str,')
 
 
 def jparse(text):
@@ -247,9 +250,11 @@ def profiles(names=None, final=None):
 
 
 # ---- SPECIATE (new creatures from physics) --------------------------------------------------------------------
-def speciate(seed, n=3, base=None):
+def speciate(seed, n=3, base=None, constraints=None):
     tag = re.sub(r"\W+", "_", seed or "niches")[:40]
     sdir = os.path.join(OUT, "species")
+    if constraints:
+        seed = (seed or "") + " Species constraints: " + json.dumps(constraints, sort_keys=True)
     existing = ", ".join(CREATURES) or "(none yet)"
     gen = cached(f"6_species_{tag}.json", lambda: jparse(ask("naturalist", ADV["naturalist"] + "\n\n" + BASE,
         (f"Derive {n} NEW creature species of this world around the concept: '{seed}'. First ask: in THIS world, where and why "
@@ -277,7 +282,17 @@ VERD = {"plausible": 8, "fixable": 6, "implausible": 3}
 def species_all():
     sdir = os.path.join(OUT, "species"); os.makedirs(sdir, exist_ok=True)
     specs = CTX.get("species") or []
-    results = par(list(range(len(specs))), lambda i: speciate(specs[i].get("seed"), int(specs[i].get("n", 3))))
+    def generate(i):
+        return speciate(specs[i].get("seed"), int(specs[i].get("n", 3)),
+                        constraints={**{k: specs[i][k] for k in ("trophic", "strangest", "speculative") if k in specs[i]},
+                                     **({"biosphere_so_far": [r.get("species") for r in results.values() if r]} if CTX.get("kind") == "exoplanet" else {})})
+    # Producers and their audited food-web output precede consumers on exoplanets.
+    if CTX.get("kind") == "exoplanet":
+        results = {}
+        for i in sorted(range(len(specs)), key=lambda i: specs[i].get("trophic") != "producer"):
+            results[i] = generate(i)
+    else:
+        results = par(list(range(len(specs))), generate)
     chains, edges, profs = {}, [], {}
     for i in range(len(specs)):
         r = results.get(i)

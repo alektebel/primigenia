@@ -1,0 +1,274 @@
+"""Offline contracts for L-EXO40; never imports the API-backed council."""
+import copy
+from pathlib import Path
+import os
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), 'council'))
+import exoplanet
+import autoloop
+import import_got
+import validate
+from lorelib import ROOT, load, dump
+
+
+def sheet():
+    return {'schema': 'cpore.derivation/1', 'world': 'test_exo', 'real': {
+        'mass_earth': 1, 'radius_earth': 1, 'gravity_g': 1,
+        'star_luminosity_lsun': 1, 'semi_major_axis_au': 1, 'teq_k': 278.3,
+    }, 'chain': [dict(key=k, value={'class': 'water_carbon'} if k == 'biochemistry' else 'test',
+                       formula_or_source='test source', inputs=['real.mass_earth'], confidence='speculative')
+                 for k in exoplanet.CHAIN_KEYS], 'quantities': {
+                     'gravity_g': dict(value=1, inputs={'mass_earth': 1, 'radius_earth': 1}, formula_or_source='M/R^2', confidence='derived'),
+                     'teq_k': dict(value=278.3, inputs={'star_luminosity_lsun': 1, 'semi_major_axis_au': 1}, formula_or_source='radiative balance', confidence='derived')}}
+
+
+class ExoplanetTests(unittest.TestCase):
+    def test_sheet_and_physical_contradiction(self):
+        s = sheet()
+        self.assertEqual(exoplanet.validate_sheet(s, s['real']), [])
+        s['quantities']['gravity_g'] = dict(value=3, inputs={'mass_earth': 1, 'radius_earth': 1},
+            formula_or_source='M/R^2', confidence='derived')
+        self.assertTrue(any('gravity_g' in e for e in exoplanet.validate_sheet(s, s['real'])))
+
+    def test_limits(self):
+        s = sheet(); s['real']['gravity_g'] = 3
+        s['real']['confidence'] = {'gravity_g': 'upper_limit'}
+        self.assertEqual(exoplanet.validate_sheet(s, s['real']), [])
+        s['real']['confidence']['gravity_g'] = 'measured_minimum'
+        self.assertTrue(exoplanet.validate_sheet(s, s['real']))
+
+    def test_real_block_and_chain_contract(self):
+        s = sheet(); real = copy.deepcopy(s['real']); s['real']['mass_earth'] = 2
+        self.assertTrue(any('real' in e for e in exoplanet.validate_sheet(s, real)))
+        s = sheet(); s['chain'].reverse()
+        self.assertTrue(exoplanet.validate_sheet(s, s['real']))
+        s = sheet(); s['chain'][0].pop('confidence')
+        self.assertTrue(exoplanet.validate_sheet(s, s['real']))
+        s = sheet(); s['violation'] = [{}, {}]
+        self.assertTrue(exoplanet.validate_sheet(s, s['real']))
+
+    def test_calculations(self):
+        s = sheet()
+        cases = {'scale_height_m': ({'temperature_k': 288, 'molar_mass_g_mol': 28.97, 'gravity_g': 1}, 8429),
+                 'water_boiling_k': ({'pressure_bar': 1.01325}, 373.15),
+                 'jeans_parameter': ({'temperature_k': 1000, 'molecular_mass_u': 2, 'mass_earth': 1, 'radius_earth': 1}, 15.05)}
+        for key, (inputs, value) in cases.items():
+            s['quantities'][key] = dict(value=value, inputs=inputs, confidence='derived', formula_or_source='test')
+            self.assertEqual(exoplanet.validate_sheet(s, s['real']), [], key)
+            s['quantities'][key]['value'] *= 2
+            self.assertTrue(exoplanet.validate_sheet(s, s['real']), key)
+            del s['quantities'][key]
+
+    def test_oxygen(self):
+        s = sheet()
+        s['quantities']['oxygen'] = dict(value={'o2_pct': 15, 'pressure_bar': 1, 'po2_bar': .15,
+            'flame': True, 'wildfire': False, 'wet_wildfire': False, 'open_fire': False, 'underwater': False},
+            inputs=['real.mass_earth'], confidence='estimated', formula_or_source='D-28')
+        self.assertTrue(any('flame' in e for e in exoplanet.validate_sheet(s, s['real'])))
+        s['quantities']['oxygen']['value']['flame'] = False
+        self.assertEqual(exoplanet.validate_sheet(s, s['real']), [])
+
+    def test_because(self):
+        c = {'chains': [{'trait': 'sturdy legs', 'because': 'gravity_pressure'}]}
+        self.assertEqual(exoplanet.validate_traits(c, sheet()), [])
+        c['chains'][0].pop('because')
+        self.assertTrue(exoplanet.validate_traits(c, sheet()))
+        c['chains'][0]['because'] = 'invented'
+        self.assertTrue(exoplanet.validate_traits(c, sheet()))
+
+    def test_quota(self):
+        seeds = load(os.path.join(ROOT, 'tools/lore/council/worlds_seed.json'))
+        q = exoplanet.quota_report(seeds, {})
+        self.assertEqual(q['hint']['counts']['water_carbon'], 13)
+        self.assertEqual(q['hint']['silicon'], 11)
+        self.assertTrue(q['hint']['passes'])
+        self.assertFalse(q['derived']['complete'])
+        exos = [w for w in seeds if w.get('kind') == 'exoplanet']
+        sheets = {w['id']: sheet() for w in exos}
+        q = exoplanet.quota_report(exos, sheets)
+        self.assertFalse(q['derived']['passes'])
+        self.assertTrue(q['derived']['complete'])
+
+    def test_context_and_doi(self):
+        w = next(w for w in load(os.path.join(ROOT, 'tools/lore/council/worlds_seed.json')) if w.get('kind') == 'exoplanet' and w.get('seed_refs'))
+        with tempfile.TemporaryDirectory() as d:
+            ctx, _ = autoloop.build_ctx(w, d)
+        for k in ('real', 'biochem_hint', 'exo_kind', 'derivation_file', 'species'):
+            self.assertEqual(ctx[k], w[k])
+        self.assertEqual(import_got.csl_from_spec(w['seed_refs'][0])['DOI'], w['seed_refs'][0]['doi'])
+        self.assertIn('probably lifeless', ctx['canon_text'])
+
+    def test_kind_schema(self):
+        w = load(os.path.join(ROOT, 'lore/worlds/primigenia.json'))
+        w.update(kind='exoplanet', real={}, derivation_file='lore/worlds/primigenia.derivation.json', exo_kind='test')
+        self.assertEqual(validate.schema_errors(w, load(os.path.join(ROOT, 'lore/schema/world.schema.json')), 'test'), [])
+
+    def test_write_world_preserves_measurements_and_sheet(self):
+        w = dict(id='test_exo', kind='exoplanet', name={'en': 'Test'}, system={'star': 'Sun', 'position': 'test', 'distance_ly_from_sol': 1},
+                 real=sheet()['real'], derivation_file='lore/worlds/test_exo.derivation.json')
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, 'lore/worlds'))
+            dump(sheet(), os.path.join(d, w['derivation_file']))
+            dump({'facts': []}, os.path.join(d, 'chair_final.json'))
+            with patch.object(autoloop, 'ROOT', d), patch.object(autoloop, 'add_refs', return_value=[]):
+                dump([], os.path.join(d, 'lore/references.json'))
+                autoloop.write_world(w, d)
+            doc = load(os.path.join(d, 'lore/worlds/test_exo.json'))
+            self.assertEqual(doc['real'], w['real'])
+            self.assertIn('DERIVATION', Path(d, 'planet_canon.md').read_text())
+
+    def test_invalid_numbers_and_domains_fail(self):
+        for key, inputs in [('gravity_g', {'mass_earth': -1, 'radius_earth': 1}),
+                            ('teq_k', {'star_luminosity_lsun': 1, 'semi_major_axis_au': 1, 'albedo': 2}),
+                            ('water_boiling_k', {'pressure_bar': 250})]:
+            with self.assertRaises(ValueError): exoplanet.calculate(key, inputs)
+        self.assertAlmostEqual(exoplanet.calculate('water_boiling_k', {'pressure_bar': 29.4}), 506.0, delta=2)
+        s = sheet(); s['quantities']['gravity_g']['value'] = float('nan')
+        self.assertTrue(exoplanet.validate_sheet(s, s['real']))
+        s = sheet(); s['quantities']['gravity_g']['inputs']['mass_earth'] = 2
+        self.assertTrue(any('input mass_earth' in e for e in exoplanet.validate_sheet(s, s['real'])))
+
+    def test_limit_on_quantity_and_bounded_mass(self):
+        s = sheet(); s['real']['mass_earth'] = 3; s['real']['gravity_g'] = 3
+        s['real']['confidence'] = {'mass_earth': 'upper_limit', 'gravity_g': 'upper_limit'}
+        self.assertEqual(exoplanet.validate_sheet(s, s['real']), [])
+        s['quantities']['gravity_g']['value'] = 4
+        self.assertTrue(exoplanet.validate_sheet(s, s['real']))
+
+    def test_missing_computable_quantity_and_unknown_links(self):
+        s = sheet(); s['quantities'].pop('gravity_g')
+        self.assertTrue(any('required' in e for e in exoplanet.validate_sheet(s, s['real'])))
+        s = sheet(); s['chain'][0]['inputs'] = ['quantities.absent']
+        self.assertTrue(any('unknown input' in e for e in exoplanet.validate_sheet(s, s['real'])))
+        s['chain'][0]['inputs'] = ['quantities.teq_k', 'gravity_pressure']
+        self.assertEqual(exoplanet.validate_sheet(s, s['real']), [])
+
+    def test_one_declared_violation_only(self):
+        s = sheet(); v = dict(what='test', why='test', where_it_shows_in_play='test')
+        s['violation'] = v
+        self.assertEqual(exoplanet.validate_sheet(s, s['real']), [])
+        s['chain'][0]['violation'] = v
+        self.assertTrue(any('more than one' in e for e in exoplanet.validate_sheet(s, s['real'])))
+
+    def test_malformed_sheet_reports_errors(self):
+        for s in ([], {}, dict(sheet(), chain={}), dict(sheet(), quantities=[])):
+            self.assertTrue(exoplanet.validate_sheet(s, sheet()['real']))
+        s = sheet(); s['quantities']['gravity_g'] = 'oops'
+        # Invalid item structure must be a reported error rather than a crash.
+        self.assertTrue(exoplanet.validate_sheet(s, s['real']))
+
+    def test_oxygen_boundaries(self):
+        for pct in (0, 15.99, 16, 17.99, 18, 25, 25.01):
+            for underwater in (False, True):
+                s = sheet()
+                v = dict(o2_pct=pct, pressure_bar=2, po2_bar=pct/50, underwater=underwater,
+                         flame=pct >= 16 and not underwater, wildfire=pct >= 18 and not underwater,
+                         wet_wildfire=pct > 25 and not underwater, open_fire=pct >= 18 and not underwater)
+                s['quantities']['oxygen'] = dict(value=v, inputs=['gravity_pressure'], formula_or_source='D-28 starting values', confidence='estimated')
+                self.assertEqual(exoplanet.validate_sheet(s, s['real']), [], (pct, underwater))
+                v['po2_bar'] += 1
+                self.assertTrue(exoplanet.validate_sheet(s, s['real']))
+        s['quantities']['oxygen']['value'] = {}
+        self.assertTrue(exoplanet.validate_sheet(s, s['real']))
+
+    def test_import_preserves_because(self):
+        fixture = os.path.join(ROOT, 'tools/lore/tests/fixtures/got')
+        graph = load(os.path.join(fixture, 'graph.json'))
+        for chains in graph['chains'].values():
+            for chain in chains: chain['because'] = 'gravity_pressure'
+        docs = import_got.build(graph, fixture, 'test', '2026-11-21', 'test_exo')
+        for c in docs.values():
+            self.assertTrue(all(ch['because'] == 'gravity_pressure' for ch in c['chains']))
+
+    def test_validator_integration_and_sidecar_readers(self):
+        import shutil
+        import render
+        with tempfile.TemporaryDirectory() as d:
+            shutil.copytree(os.path.join(ROOT, 'lore'), os.path.join(d, 'lore'))
+            baseline, warnings = validate.validate_all(d)
+            world = load(os.path.join(d, 'lore/worlds/primigenia.json'))
+            wid = world['id'] = 'test_exo'
+            world.update(kind='exoplanet', real=sheet()['real'], derivation_file='lore/worlds/test_exo.derivation.json')
+            for f in world['facts']:
+                f['refs'] = ['balbi_frank_2023_oxygen_bottleneck']
+                f.pop('value', None)
+                f['provenance'] = {'derivation_key': 'gravity_pressure'}
+            wp = os.path.join(d, 'lore/worlds/test_exo.json')
+            dp = os.path.join(d, world['derivation_file'])
+            dump(world, wp); dump(sheet(), dp)
+            errors, warns = validate.validate_all(d)
+            self.assertEqual(errors, baseline)
+            self.assertEqual(warns, warnings)
+            self.assertIn('docs/lore/worlds/test_exo.md', render.render_all(d))
+            world['facts'][0].update(value=2, provenance={'derivation_key': 'real.mass_earth'})
+            dump(world, wp)
+            self.assertTrue(any('contradicts real.mass_earth' in e for e in validate.validate_all(d)[0]))
+            creature = load(os.path.join(d, 'lore/creatures/ecolumbre.json'))
+            creature['world'] = wid
+            dump(creature, os.path.join(d, 'lore/creatures/ecolumbre.json'))
+            self.assertTrue(any('needs because' in e for e in validate.validate_all(d)[0]))
+            os.remove(dp)
+            self.assertTrue(any('missing or invalid derivation' in e for e in validate.validate_all(d)[0]))
+
+    def test_offline_cli_does_not_launch_subprocesses(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(autoloop, 'RUNS', d), \
+                patch.object(sys, 'argv', ['autoloop', '--only', 'exo_trapista_1e', '--dry-run']), \
+                patch.object(autoloop, 'process', side_effect=AssertionError('no council allowed')), \
+                patch.object(autoloop, 'git', side_effect=AssertionError('no git mutations allowed')):
+            # Use a real seed id, without assuming a spelling convention.
+            w = next(w for w in load(os.path.join(ROOT, 'tools/lore/council/worlds_seed.json')) if w.get('kind') == 'exoplanet')
+            sys.argv[2] = w['id']
+            autoloop.main()
+            self.assertTrue(os.path.exists(os.path.join(d, w['id'], 'ctx.json')))
+
+    def test_teq_explicit_assumptions_and_mismatch(self):
+        s = sheet(); s['real']['teq_k'] = 234
+        s['quantities']['teq_k']['value'] = 234
+        s['quantities']['teq_k']['inputs']['albedo'] = .5
+        self.assertEqual(exoplanet.validate_sheet(s, s['real']), [])
+        s['quantities']['teq_k']['inputs']['albedo'] = 0
+        self.assertTrue(any('teq_k' in e for e in exoplanet.validate_sheet(s, s['real'])))
+        self.assertAlmostEqual(exoplanet.calculate('teq_k', dict(star_luminosity_lsun=1, semi_major_axis_au=1, redistribution_factor=4)), 393.58, delta=.1)
+
+    def test_quota_at_boundaries_and_per_batch(self):
+        worlds = [dict(id=str(i), kind='exoplanet', batch=2, biochem_hint={'class': 'water_carbon' if i < 16 else 'silicon_hot' if i < 20 else 'silicon_cold' if i < 24 else 'ammonia_carbon'}) for i in range(40)]
+        sheets = {}
+        for w in worlds:
+            s = sheet(); s['chain'][0]['value'] = w['biochem_hint']; sheets[w['id']] = s
+        self.assertTrue(exoplanet.quota_report(worlds, sheets)['derived']['passes'])
+        sheets['24']['chain'][0]['value'] = {'class': 'water_carbon'}
+        self.assertFalse(exoplanet.quota_report(worlds, sheets)['derived']['passes'])
+        worlds[0]['batch'] = 3
+        q = exoplanet.quota_report(worlds, sheets)
+        self.assertEqual(q['by_batch']['3']['hint']['total'], 1)
+
+    def test_seed_immutability_in_integration(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as d:
+            shutil.copytree(os.path.join(ROOT, 'lore'), os.path.join(d, 'lore'))
+            os.makedirs(os.path.join(d, 'tools/lore/council'))
+            world = load(os.path.join(d, 'lore/worlds/primigenia.json'))
+            world.update(kind='exoplanet', real=sheet()['real'], derivation_file='lore/worlds/primigenia.derivation.json')
+            seed = dict(id='primigenia', kind='exoplanet', real=copy.deepcopy(world['real']), biochem_hint={'class': 'ammonia_carbon'})
+            seed['real']['mass_earth'] = 2
+            dump([seed], os.path.join(d, 'tools/lore/council/worlds_seed.json'))
+            dump(world, os.path.join(d, 'lore/worlds/primigenia.json'))
+            s = sheet(); s['world'] = 'primigenia'; dump(s, os.path.join(d, world['derivation_file']))
+            self.assertTrue(any('contradicts immutable seed' in e for e in validate.validate_all(d)[0]))
+
+    def test_all_existing_worlds_keep_the_baseline(self):
+        errors, warnings = validate.validate_all(ROOT)
+        expected = [f"lore/flora/ceniza_roja.json: $.chains[{i}].id: duplicate chain id 'ceniza_roja.c{i+1}' (also in lore/creatures/ceniza_roja.json)" for i in range(2)]
+        self.assertEqual(errors, expected)
+        self.assertEqual(len(warnings), 46)
+
+    def test_world_cannot_hide_second_violation(self):
+        s = sheet(); v = dict(what='test', why='test', where_it_shows_in_play='test')
+        s['violation'] = v
+        w = dict(real=s['real'], facts=[dict(id='F1', provenance={'derivation_key': 'light', 'violation': v})])
+        self.assertTrue(any('more than one violation' in e for e in exoplanet.validate_facts(w, s)))

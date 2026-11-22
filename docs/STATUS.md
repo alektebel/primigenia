@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-11-21 (integration of all WIP + limp fix merged; game relaunched for the owner). Rewritten at the end of every session; keep it to one page.
+Updated 2026-11-21 (exoplanets Step 2 implemented locally; council not run). Rewritten at the end of every session; keep it to one page.
 
 ## Focus now
 **Procedural creature movement that looks like the references.** Order (research plan `docs/research/procedural-locomotion.md`, tracker stages M0–M6):
@@ -25,7 +25,11 @@ Launch on the RTX: `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia
 | Branch | State | Next step |
 |---|---|---|
 | `w11-alpine` | skipped by the integrator (rewrites terrain v4 heights/goldens, drainage unresolved) | Owner: merge or close |
-| `anim/gait-lab` | paused by the owner 2026-11-21; brief only (`docs/briefs/gait-lab.md`, 63115fd): three.js 4×4 lab, 16 mutated bodies walking side by side, gait by Froude | Resume when the owner asks: relaunch a Sonnet agent with the brief |
+| `anim/gait-lab` | **merged fa67103**: lab confirms wrong gait selection at 5.1 m/s; port rules in `docs/evidence/loco/gaitlab.md`. Owner: "2 m/s seems the sweet spot" (noted on D-26) | Port to loco_gait.gd + D-26 speed once the owner confirms |
+| `devtools/options` | **Running** (Sonnet): F10 option mode, then phase 2 in-game notes (Shift+F8 flag, pins); brief `docs/briefs/dev-options.md`; tracker DT-OPT, DT-NOTES | Review, merge |
+| `art/world-light` | **Art lane A1, running** (Sonnet): world light follows the day cycle (D-25); brief `docs/briefs/world-light.md` | Review look-score compare + blind A/B; merge under A33 |
+| `lore/food-web` | **Lore lane, running** (Sonnet + council): Primigenia full food web; brief `docs/briefs/trophic-web.md` | Review validate + contact sheet; owner L-TROPHIC |
+| `lore/exoplanets-40` | **Step 2 implemented, uncommitted Codex handoff**: exoplanet kind, audited derivation stage, physics/traits/quota validator; 24 new tests pass; baseline unchanged (2 errors / 46 warnings); 40 seeds unpaused. Report `docs/lore/exoplanets-step2.md` | Sonnet/Claude commit + merge main before review; review 3 Teq discrepancies (Épsilon Indra blocks derivation); then council Step 3 / Opus Step 4; owner L-EXO40 pending |
 | `tools/gaitopt` | merged as tooling; pilot failed (6/10 bodies fall) | Paused; D-02 |
 
 Integration follow-ups (owner): wild slot reserve for cousins (radial animals capped at 23 of 24); Garfio no longer charges before the first evolve; cave mesher not wired into the island; untracked debug files in cpore-wt/art-underwater.

@@ -29,3 +29,10 @@ def slug(text):
 def flora_files(root):
     d = os.path.join(root, "lore", "flora")
     return sorted(os.path.join(d, n) for n in os.listdir(d) if n.endswith(".json")) if os.path.isdir(d) else []
+
+
+def world_files(root):
+    """World canons only; derivation sidecars have their own contract."""
+    d = os.path.join(root, "lore", "worlds")
+    return sorted(os.path.join(d, n) for n in os.listdir(d)
+                  if n.endswith(".json") and not n.endswith(".derivation.json")) if os.path.isdir(d) else []

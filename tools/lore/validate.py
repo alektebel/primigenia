@@ -5,10 +5,11 @@
 
 Exit 1 on errors; warnings (unresolved relation targets of draft creatures) do not fail.
 """
-import argparse, os, sys
+import argparse, json, os, sys
 import jsonschema
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lorelib import ROOT, load, creature_files, flora_files
+from lorelib import ROOT, load, creature_files, flora_files, world_files
+from exoplanet import validate_sheet, validate_traits, validate_facts, quota_report
 
 
 def _path(err):
@@ -29,9 +30,12 @@ def validate_all(root):
     refs_p = os.path.join(root, "lore", "references.json")
     refs = load(refs_p) if os.path.exists(refs_p) else None
     if refs is None: errors.append("lore/references.json: missing")
-    wdir = os.path.join(root, "lore", "worlds")
     worlds = {}  # id -> (all fact ids, active fact ids)
-    wfiles = sorted(os.path.join(wdir, n) for n in os.listdir(wdir) if n.endswith(".json")) if os.path.isdir(wdir) else []
+    wfiles = world_files(root)
+    sheets = {}
+    seed_path = os.path.join(root, "tools/lore/council/worlds_seed.json")
+    seeds = load(seed_path) if os.path.exists(seed_path) else []
+    seed_map = {w["id"]: w for w in seeds}
     if not wfiles: errors.append("lore/worlds: no world files")
     status = {}
     if refs is not None:
@@ -51,13 +55,28 @@ def validate_all(root):
         errors += schema_errors(w, sch["world"], fn)
         if w.get("id") != os.path.basename(wp)[:-5]:
             errors.append(f"{fn}: $.id: id '{w.get('id')}' does not match the file name")
+        if w.get("kind") == "exoplanet":
+            dp = f"lore/worlds/{w.get('id')}.derivation.json"
+            if w.get("derivation_file") != dp: errors.append(f"{fn}: invalid derivation_file")
+            if w.get("id") in seed_map and w.get("real") != seed_map[w["id"]].get("real"):
+                errors.append(f"{fn}: real block contradicts immutable seed")
+            try:
+                sheet = load(os.path.join(root, dp))
+                if not isinstance(sheet, dict): raise ValueError('derivation must be an object')
+                if sheet.get("world") != w['id']: errors.append(f"{dp}: wrong world id")
+                sheet_errors = validate_sheet(sheet, w.get("real", {}))
+                errors += [f"{dp}: {e}" for e in sheet_errors]
+                if not sheet_errors:
+                    sheets[w["id"]] = sheet
+                    errors += [f"{fn}: {e}" for e in validate_facts(w, sheet)]
+            except (OSError, ValueError, TypeError) as e: errors.append(f"{dp}: missing or invalid derivation: {e}")
         allf, act, seen = set(), set(), set()
         for i, f in enumerate(w.get("facts", [])):
             fid = f.get("id")
             if fid in seen: errors.append(f"{fn}: $.facts[{i}].id: duplicate fact id {fid}")
             seen.add(fid); allf.add(fid)
             if f.get("status") == "active": act.add(fid)
-            if w.get("kind") == "real" and f.get("status") == "active" and not f.get("refs"):
+            if w.get("kind") in ("real", "exoplanet") and f.get("status") == "active" and not f.get("refs"):
                 errors.append(f"{fn}: $.facts[{i}].refs: fact {fid} of a real world must cite references")
             check_refs(fn, f"$.facts[{i}].refs", f.get("refs", []))
         worlds[w.get("id")] = (allf, act)
@@ -86,6 +105,7 @@ def validate_all(root):
         if wid not in worlds:
             errors.append(f"{fn}: $.world: world '{wid}' has no file lore/worlds/{wid}.json")
         all_facts, active = worlds.get(wid, (set(), set()))
+        if wid in sheets: errors += [f"{fn}: {e}" for e in validate_traits(c, sheets[wid])]
         for i, ch in enumerate(c.get("chains", [])):
             base = f"$.chains[{i}]"
             chid = ch.get("id", "")
@@ -136,14 +156,29 @@ def validate_all(root):
             for i, r in enumerate(c.get("relations", [])):
                 if r.get("with", "").lower() not in targets and r.get("with") not in pids:
                     (warnings if c.get("status") == "draft" else errors).append(f"{fn}: $.relations[{i}].with: '{r.get('with')}' is not a known creature, alias or plant")
+    if seeds:
+        q = quota_report(seeds, sheets)
+        for batch, counts in q.get('by_batch', {'all': q}).items():
+            if counts['hint']['total'] and not counts['hint']['passes']: errors.append(f'exoplanet batch {batch} hint quota failed')
+            if counts['derived']['complete'] and counts['derived']['total'] and not counts['derived']['passes']:
+                errors.append(f'exoplanet batch {batch} derived quota failed: water-carbon >40%, silicon <20%, or missing hot/cold silicon')
     return errors, warnings
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", default=ROOT)
+    ap.add_argument("--quota-report", action="store_true", help="print hint and derived biochemistry counts, including incomplete batches")
     a = ap.parse_args()
     errors, warnings = validate_all(a.root)
+    if a.quota_report:
+        seeds = load(os.path.join(a.root, 'tools/lore/council/worlds_seed.json'))
+        sheets = {}
+        for w in seeds:
+            if w.get('kind') != 'exoplanet': continue
+            dp = os.path.join(a.root, f"lore/worlds/{w['id']}.derivation.json")
+            if os.path.exists(dp): sheets[w['id']] = load(dp)
+        print(json.dumps(quota_report(seeds, sheets), indent=2))
     for w in warnings: print("warning:", w)
     for e in errors: print("error:", e)
     print(f"lore validate: {len(errors)} error(s), {len(warnings)} warning(s)")

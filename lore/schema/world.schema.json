@@ -113,7 +113,8 @@
       "enum": [
         "fictional",
         "real",
-        "third_party"
+        "third_party",
+        "exoplanet"
       ]
     },
     "system": {
@@ -142,6 +143,35 @@
     "lore_source": {
       "type": "string",
       "description": "id into a third-party lore file such as lore/hailmary.en.json"
+    },
+    "real": {
+      "type": "object"
+    },
+    "biochem_hint": {
+      "type": "object"
+    },
+    "exo_kind": {
+      "type": "string"
+    },
+    "derivation_file": {
+      "type": "string"
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "exoplanet"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "real",
+          "derivation_file"
+        ]
+      }
+    }
+  ]
 }

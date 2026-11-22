@@ -226,6 +226,9 @@
         },
         "provenance": {
           "$ref": "#/$defs/provenance"
+        },
+        "because": {
+          "type": "string"
         }
       }
     }

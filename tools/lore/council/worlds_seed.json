@@ -1778,7 +1778,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [],
   "real": {
    "pl_name": "Gliese 12 b",
@@ -1874,7 +1873,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Vanderburg, A.",
@@ -1981,7 +1979,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [],
   "real": {
    "pl_name": "Kepler-442 b",
@@ -2079,7 +2076,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Anglada-Escudé, G.",
@@ -2191,7 +2187,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [],
   "real": {
    "pl_name": "TOI-700 d",
@@ -2287,7 +2282,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Gillon, M.",
@@ -2410,7 +2404,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Gillon, M.",
@@ -2521,7 +2514,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [],
   "real": {
    "pl_name": "Teegarden's Star b",
@@ -2621,7 +2613,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Kempton, E. M.-R.",
@@ -2727,7 +2718,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Niraula, P.",
@@ -2836,7 +2826,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Montet, B. T.",
@@ -2968,7 +2957,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [],
   "real": {
    "pl_name": "Kepler-22 b",
@@ -3066,7 +3054,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Dittmann, J. A.",
@@ -3175,7 +3162,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Greklek-McKeon, M.",
@@ -3286,7 +3272,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Holmberg, M.",
@@ -3391,7 +3376,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Moran, S. E.",
@@ -3509,7 +3493,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Kreidberg, L.",
@@ -3627,7 +3610,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Wachiraphan, P.",
@@ -3732,7 +3714,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Bonfils, X.",
@@ -3836,7 +3817,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Gillon, M.",
@@ -3952,7 +3932,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [],
   "real": {
    "pl_name": "Wolf 1069 b",
@@ -4050,7 +4029,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Hu, R.",
@@ -4164,7 +4142,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Bains, W.",
@@ -4272,7 +4249,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Zhang, M.",
@@ -4376,7 +4352,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Malavolta, L.",
@@ -4495,7 +4470,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Sanchis-Ojeda, R.",
@@ -4611,7 +4585,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Hoeijmakers, H. J.",
@@ -4715,7 +4688,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Lacedelli, G.",
@@ -4832,7 +4804,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Bennett, D. P.",
@@ -4951,7 +4922,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Bains, W.",
@@ -5067,7 +5037,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Shvartzvald, Y.",
@@ -5192,7 +5161,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Gillon, M.",
@@ -5296,7 +5264,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Kipping, D. M.",
@@ -5405,7 +5372,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Anderson, D. R.",
@@ -5528,7 +5494,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Feng, F.",
@@ -5646,7 +5611,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Naef, D.",
@@ -5755,7 +5719,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [],
   "real": {
    "pl_name": "Kepler-16 b",
@@ -5853,7 +5816,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Wolszczan, A.",
@@ -5979,7 +5941,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Sigurdsson, S.",
@@ -6097,7 +6058,6 @@
    }
   ],
   "batch": 2,
-  "paused": true,
   "seed_refs": [
    {
     "author": "Barber, M. G.",

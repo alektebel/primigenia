@@ -6,6 +6,9 @@
 World-parametric: set LORE_CTX=/path/ctx.json (written by autoloop.py: id, name, kind, system, notes, canon_text, habitat_word, ...).
 Without LORE_CTX the original Primigenia behaviour is unchanged. Resumable: existing files are skipped."""
 import json, os, sys, threading, urllib.request, random, re, time, subprocess, tempfile
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from exoplanet import FRAME as EXO_FRAME, CONTRACT as EXO_CONTRACT, validate_sheet
+from lorelib import ROOT, dump, load
 
 URL = "https://api.nan.builders/v1/chat/completions"; KEY = os.environ["NAN_API_KEY"]; M = "qwen3.6"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -14,6 +17,10 @@ D = os.path.abspath(os.environ.get("LORE_RUNS_DIR", os.path.join(HERE, "runs")))
 os.makedirs(os.path.join(D, "tmp"), exist_ok=True)
 CTX = json.load(open(os.environ["LORE_CTX"])) if os.environ.get("LORE_CTX") else {}
 CANON = CTX.get("canon_text") or open(os.path.join(HERE, "canon.md")).read()
+if CTX.get("kind") == "exoplanet":
+    CANON += EXO_FRAME + "\nFIXED INPUTS:\n" + json.dumps({k: CTX.get(k) for k in ("id", "real", "biochem_hint", "exo_kind")}, ensure_ascii=False)
+    dp = os.path.join(ROOT, "lore", "worlds", f"{CTX['id']}.derivation.json")
+    if os.path.exists(dp): CANON += "\nAUDITED DERIVATION (fixed):\n" + open(dp).read()
 HABITAT = CTX.get("habitat_word", "island")
 PC = os.path.join(D, "planet_canon.md")
 PLANET = open(PC).read() if os.path.exists(PC) else ""
@@ -179,7 +186,14 @@ TASK_PLANET_THIRD = """Write THE WORLD FACT SHEET of this world, which comes fro
 Sections: ## Star and orbit  ## Body  ## Atmosphere or medium  ## Oceans, geology and chemistry  ## Life's chemistry
 ## 12 consequences for life (physical fact -> pressure -> favoured trait -> playable skill or system)
 Original wording only (never copy text from the work). Max ~2000 words."""
-TASK_PLANET = {"fictional": TASK_PLANET_FICTIONAL, "real": TASK_PLANET_REAL, "third_party": TASK_PLANET_THIRD}.get(CTX.get("kind", "fictional"))
+TASK_PLANET_EXOPLANET = TASK_PLANET_REAL + EXO_FRAME + """
+Measured values in real are fixed, including confidence bounds. Fill only nulls,
+label inferred numbers estimated/speculative. The audited derivation sheet is
+binding: derive the biosphere and producers first, then the food web; give every
+physical fact a derivation_key (chain key or quantities key). Do not force life
+where the physics makes it probably lifeless. Every fact still needs references.
+"""
+TASK_PLANET = {"fictional": TASK_PLANET_FICTIONAL, "real": TASK_PLANET_REAL, "exoplanet": TASK_PLANET_EXOPLANET, "third_party": TASK_PLANET_THIRD}.get(CTX.get("kind", "fictional"))
 EXTRA_PLANET = ("\n\n# NOTES FOR THIS WORLD\n" + CTX["notes"]) if CTX.get("notes") else ""
 
 TASK_CREATURES = """Using the canon and THE PLANET above, write the creature stage's lore from first principles. Markdown:
@@ -237,10 +251,10 @@ CHAIR_SCHEMA = """{"name": {"en": str, "es": str},
  "system": {"star": str, "position": str (real galactic/stellar position, or "fictional"), "distance_ly_from_sol": number or null},
  "facts": [{"id": "F1", "group": one of [%s], "claim": str (one clear statement, with the key number), "value": number or short string (optional),
             "unit": str (optional), "justification": str (why, one or two sentences), "consequences": [str] (2-3 short consequences for life), "refs": [CSL ids from "references"],
-            "status": "active"}],
+            "status": "active", "derivation_key": str (exoplanets: required, a key from the audited sheet or real.FIELD; numeric facts require quantities key or real.FIELD)}],
  "references": [{"id": "lowercase_author_year_shortword", "type": "article-journal|book|chapter|report|webpage", "title": str, "author": [{"family": str, "given": str}],
                  "issued": {"date-parts": [[year]]}, "container-title": str (journal, optional), "DOI": str (only if sure), "ISBN": str (only if sure)}]}""" % FACT_GROUPS
-CHAIR_RULES = """Rules: 14 to 28 numbered facts F1..Fn, ordered star/energy -> body -> atmosphere or medium -> geology/chemistry -> life's chemistry; facts must be consistent with each other and must not duplicate. Each fact states ONE thing creatures can be derived from. Keep the numbers the referee accepted; apply the referee's fixes; drop what it called implausible unless a fix exists. Where real science supports a fact (physics, chemistry, biology), cite 1-3 references from the 'references' list (author, year, title, journal/publisher; ONLY works you are sure exist; they will be checked against Crossref/OpenLibrary and removed if not found; never invent). For kind 'real' EVERY fact MUST have at least one ref. For kind 'third_party', facts stated in the LORE TEXT are given: keep them, mark in justification '(given by the lore)', and fill gaps with '(inferred)'. Do not copy third-party text; original wording. Output ONLY the JSON object, no commentary."""
+CHAIR_RULES = """Rules: 14 to 28 numbered facts F1..Fn, ordered star/energy -> body -> atmosphere or medium -> geology/chemistry -> life's chemistry; facts must be consistent with each other and must not duplicate. Each fact states ONE thing creatures can be derived from. Keep the numbers the referee accepted; apply the referee's fixes; drop what it called implausible unless a fix exists. Where real science supports a fact (physics, chemistry, biology), cite 1-3 references from the 'references' list (author, year, title, journal/publisher; ONLY works you are sure exist; they will be checked against Crossref/OpenLibrary and removed if not found; never invent). For kind 'real' or 'exoplanet' EVERY fact MUST have at least one ref. For kind 'third_party', facts stated in the LORE TEXT are given: keep them, mark in justification '(given by the lore)', and fill gaps with '(inferred)'. Do not copy third-party text; original wording. Output ONLY the JSON object, no commentary."""
 
 
 def _read(p):
@@ -317,7 +331,7 @@ def chair_main():
     reviews = "\n\n".join(f"=== PEER REVIEW by {k} ===\n{_read(os.path.join(pd, f'review_{k}.md'))}" for k in ADV if _read(os.path.join(pd, f"review_{k}.md")))
     ref = _read(os.path.join(pd, "review_astrobio.md"))
     head = f"WORLD: {CTX.get('name', '?')} (id {CTX.get('id', '?')}, kind {kind}).\nNOTES:\n{CTX.get('notes', '')}\n\n"
-    base = head + "# PLANET DRAFTS\n" + drafts + "\n\n# PEER REVIEWS\n" + reviews + "\n\n# ASTROBIOLOGY REFEREE\n" + ref
+    base = CANON + "\n" + head + "# PLANET DRAFTS\n" + drafts + "\n\n# PEER REVIEWS\n" + reviews + "\n\n# ASTROBIOLOGY REFEREE\n" + ref
     sysmsg = ADV["skeptic"] + "\n\nYou are now the CHAIR of the council: merge the drafts into the world's canon facts."
     p0 = os.path.join(D, "chair_0.json"); pr = os.path.join(D, "referee_chair.json"); pf = os.path.join(D, "chair_final.json")
     if not os.path.exists(p0):
@@ -344,8 +358,42 @@ def chair_main():
         json.dump(doc, open(pf, "w"), indent=1, ensure_ascii=False); print("chair final ok", len(doc["facts"]), "facts", flush=True)
     return 0
 
+def derivation_main():
+    if CTX.get("kind") != "exoplanet": raise ValueError("derivation stage requires exoplanet")
+    dp = os.path.join(ROOT, "lore", "worlds", f"{CTX['id']}.derivation.json")
+    if os.path.exists(dp):
+        current = load(dp)
+        if current.get("world") == CTX["id"] and not validate_sheet(current, CTX["real"]): return 0
+    feedback = ""
+    for attempt in range(3):
+        raw = ask("physicist", ADV["physicist"] + "\n" + CANON,
+                  EXO_CONTRACT + "\n" + feedback, temp=.3, max_tokens=14000)
+        try:
+            doc = best_json(raw)
+            if not isinstance(doc, dict) or doc.get("world") != CTX["id"]: raise ValueError("wrong world id")
+            errs = validate_sheet(doc, CTX["real"])
+            if errs: raise ValueError("; ".join(errs))
+            # Audit the spreadsheet before any planet prose or creature design.
+            review = ask("astrobio", persona("astrobio") + "\n" + CANON,
+                         "Audit this derivation FIRST, before creatures. Recompute units and formulas; check solvent, "
+                         "phase windows, Jeans escape, oxygen thresholds, honest lifelessness, and at most one violation. "
+                         "Return ONLY JSON {\"accepted\": bool, \"fixes\": [str]}.\n" + json.dumps(doc), temp=.2, max_tokens=5000)
+            report = best_json(review)
+            if not isinstance(report, dict) or report.get("accepted") is not True:
+                raise ValueError("referee fixes: " + json.dumps(report))
+            dump(doc, dp)
+            dump(report, os.path.join(D, "derivation_referee.json"))
+            return 0
+        except (ValueError, TypeError, KeyError) as e:
+            feedback = "Fix these errors in the next complete sheet: " + str(e)
+            print(feedback, file=sys.stderr, flush=True)
+    return 1
+
+
 if __name__ != "__main__":
     pass
+elif sys.argv[1:] == ["derivation"]:
+    sys.exit(derivation_main())
 elif sys.argv[1:] == ["planet-astrobio"]:
     od = os.path.join(D, "planet"); keys = list(ADV); lab = json.load(open(os.path.join(od, "labels.json")))
     anon = "\n\n".join(f"=== RESPONSE {lab[k]} ===\n{open(os.path.join(od, f'draft_{k}.md')).read()}" for k in sorted(keys, key=lambda k: lab[k])
