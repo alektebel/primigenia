@@ -13484,5 +13484,639 @@
       ]
     },
     "container-title": "Annual Review of Entomology"
+  },
+  {
+    "id": "kuzuhara_2024_gliese12b",
+    "type": "article-journal",
+    "title": "Gliese 12 b: A Temperate Earth-sized Planet at 12 pc Ideal for Atmospheric Transmission Spectroscopy",
+    "author": [
+      {
+        "family": "Kuzuhara",
+        "given": "Masayuki"
+      },
+      {
+        "family": "Fukui",
+        "given": "Akihiko"
+      },
+      {
+        "family": "Livingston",
+        "given": "John H."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "france_2016_muscles",
+    "type": "article-journal",
+    "title": "The MUSCLES Treasury Survey. I. Motivation and Overview",
+    "author": [
+      {
+        "family": "France",
+        "given": "Kevin"
+      },
+      {
+        "family": "Loyd",
+        "given": "R. O. Parke"
+      },
+      {
+        "family": "Youngblood",
+        "given": "Allison"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kiang_2007_photosynthesis",
+    "type": "article-journal",
+    "title": "Spectral Signatures of Photosynthesis. I. Review of Earth Organisms",
+    "author": [
+      {
+        "family": "Kiang",
+        "given": "Nancy Y."
+      },
+      {
+        "family": "Siegfried",
+        "given": "Janet"
+      },
+      {
+        "family": "Sohl-Dickstein",
+        "given": "Jascha"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kasting_1993_habitable_zones",
+    "type": "article-journal",
+    "title": "Habitable Zones around Main Sequence Stars",
+    "author": [
+      {
+        "family": "Kasting",
+        "given": "James F."
+      },
+      {
+        "family": "Whitmire",
+        "given": "Daniel P."
+      },
+      {
+        "family": "Reynolds",
+        "given": "Ray T."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1993
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kopparapu_2013_habitable_zones",
+    "type": "article-journal",
+    "title": "Habitable Zones around Main-sequence Stars: New Estimates",
+    "author": [
+      {
+        "family": "Kopparapu",
+        "given": "Ravi Kumar"
+      },
+      {
+        "family": "Ramirez",
+        "given": "Ramses"
+      },
+      {
+        "family": "Kasting",
+        "given": "James F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2013
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "goldreich_1966_tidal",
+    "type": "article-journal",
+    "title": "Q in the Solar System",
+    "author": [
+      {
+        "family": "Goldreich",
+        "given": "Peter"
+      },
+      {
+        "family": "Soter",
+        "given": "Steven"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1966
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "leconte_2010_tidal",
+    "type": "article-journal",
+    "title": "Is tidal locking of exoplanets inevitable?",
+    "author": [
+      {
+        "family": "Leconte",
+        "given": "Jérémy"
+      },
+      {
+        "family": "Chabrier",
+        "given": "Gilles"
+      },
+      {
+        "family": "Baraffe",
+        "given": "Isabelle"
+      },
+      {
+        "family": "Levrard",
+        "given": "Benjamin"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "seager_2007_mass_radius",
+    "type": "article-journal",
+    "title": "Mass-Radius Relationships for Solid Exoplanets",
+    "author": [
+      {
+        "family": "Seager",
+        "given": "S."
+      },
+      {
+        "family": "Kuchner",
+        "given": "M."
+      },
+      {
+        "family": "Hier-Majumder",
+        "given": "C. A."
+      },
+      {
+        "family": "Militzer",
+        "given": "B."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "catling_2017_atmospheric_evolution",
+    "type": "book",
+    "title": "Atmospheric Evolution on Inhabited and Lifeless Worlds",
+    "author": [
+      {
+        "family": "Catling",
+        "given": "David C."
+      },
+      {
+        "family": "Kasting",
+        "given": "James F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Cambridge University Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "zahnle_2017_escape",
+    "type": "article-journal",
+    "title": "The Cosmic Shoreline: The Evidence that Escape Determines which Planets Have Atmospheres, and what this May Mean for Proxima Centauri b",
+    "author": [
+      {
+        "family": "Zahnle",
+        "given": "Kevin"
+      },
+      {
+        "family": "Catling",
+        "given": "David C."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "luger_2015_water_loss",
+    "type": "article-journal",
+    "title": "Extreme Water Loss and Abiotic O2 Buildup on Planets Throughout the Habitable Zones of M Dwarfs",
+    "author": [
+      {
+        "family": "Luger",
+        "given": "Rodrigo"
+      },
+      {
+        "family": "Barnes",
+        "given": "Rory"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "limaye_2018_venus",
+    "type": "article-journal",
+    "title": "Venus' Spectral Signatures and the Potential for Life in the Clouds",
+    "author": [
+      {
+        "family": "Limaye",
+        "given": "Sanjay S."
+      },
+      {
+        "family": "Mogul",
+        "given": "Rakesh"
+      },
+      {
+        "family": "Smith",
+        "given": "David J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "wordsworth_2015_terminator",
+    "type": "article-journal",
+    "title": "Atmospheric Heat Redistribution and Collapse on Tidally Locked Rocky Planets",
+    "author": [
+      {
+        "family": "Wordsworth",
+        "given": "Robin"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "showman_2011_superrotation",
+    "type": "chapter",
+    "title": "Atmospheric Circulation of Exoplanets",
+    "author": [
+      {
+        "family": "Showman",
+        "given": "Adam P."
+      },
+      {
+        "family": "Cho",
+        "given": "James Y-K."
+      },
+      {
+        "family": "Menou",
+        "given": "Kristen"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2011
+        ]
+      ]
+    },
+    "container-title": "Exoplanets",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "bains_2004_acid",
+    "type": "article-journal",
+    "title": "Many Chemistries Could Be Used to Build Living Systems",
+    "author": [
+      {
+        "family": "Bains",
+        "given": "William"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2004
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "nrc_2007_limits",
+    "type": "book",
+    "title": "The Limits of Organic Life in Planetary Systems",
+    "author": [
+      {
+        "family": "National Research Council",
+        "given": ""
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "container-title": "National Academies Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "petkowski_2020_silicon",
+    "type": "article-journal",
+    "title": "On the Potential of Silicon as a Building Block for Life",
+    "author": [
+      {
+        "family": "Petkowski",
+        "given": "Janusz Jurand"
+      },
+      {
+        "family": "Bains",
+        "given": "William"
+      },
+      {
+        "family": "Seager",
+        "given": "Sara"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2020
+        ]
+      ]
+    },
+    "container-title": "Life",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "cavanaugh_1981_riftia",
+    "type": "article-journal",
+    "title": "Prokaryotic Cells in the Hydrothermal Vent Tube Worm Riftia pachyptila Jones: Possible Chemoautotrophic Symbionts",
+    "author": [
+      {
+        "family": "Cavanaugh",
+        "given": "Colleen M."
+      },
+      {
+        "family": "Gardiner",
+        "given": "Stephen L."
+      },
+      {
+        "family": "Jones",
+        "given": "Meredith L."
+      },
+      {
+        "family": "Jannasch",
+        "given": "Holger W."
+      },
+      {
+        "family": "Waterbury",
+        "given": "John B."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1981
+        ]
+      ]
+    },
+    "container-title": "Science",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "jannasch_1985_vent",
+    "type": "article-journal",
+    "title": "Geomicrobiology of Deep-Sea Hydrothermal Vents",
+    "author": [
+      {
+        "family": "Jannasch",
+        "given": "Holger W."
+      },
+      {
+        "family": "Mottl",
+        "given": "Michael J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1985
+        ]
+      ]
+    },
+    "container-title": "Science",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "schleper_1995_picrophilus",
+    "type": "article-journal",
+    "title": "Picrophilus gen. nov., fam. nov.: a Novel Aerobic, Heterotrophic, Thermoacidophilic Genus and Family Comprising Archaea Able to Grow around pH 0",
+    "author": [
+      {
+        "family": "Schleper",
+        "given": "Christa"
+      },
+      {
+        "family": "Puehler",
+        "given": "Gabriele"
+      },
+      {
+        "family": "Holz",
+        "given": "Ingrid"
+      },
+      {
+        "family": "Gambacorta",
+        "given": "Antonio"
+      },
+      {
+        "family": "Janekovic",
+        "given": "Davor"
+      },
+      {
+        "family": "Santarius",
+        "given": "Ute"
+      },
+      {
+        "family": "Klenk",
+        "given": "Hans-Peter"
+      },
+      {
+        "family": "Zillig",
+        "given": "Wolfram"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1995
+        ]
+      ]
+    },
+    "container-title": "Journal of Bacteriology",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "belcher_2008_oxygen",
+    "type": "article-journal",
+    "title": "Limits for Combustion in Low O2 Redefine Paleoatmospheric Predictions for the Mesozoic",
+    "author": [
+      {
+        "family": "Belcher",
+        "given": "Claire M."
+      },
+      {
+        "family": "Yearsley",
+        "given": "Jonathan M."
+      },
+      {
+        "family": "Hadden",
+        "given": "Rory M."
+      },
+      {
+        "family": "McElwain",
+        "given": "Jennifer C."
+      },
+      {
+        "family": "Rein",
+        "given": "Guillermo"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2008
+        ]
+      ]
+    },
+    "container-title": "Science",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "wagner_2002_iapws",
+    "type": "article-journal",
+    "title": "The IAPWS Formulation 1995 for the Thermodynamic Properties of Ordinary Water Substance for General and Scientific Use",
+    "author": [
+      {
+        "family": "Wagner",
+        "given": "W."
+      },
+      {
+        "family": "Pruss",
+        "given": "A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2002
+        ]
+      ]
+    },
+    "container-title": "Journal of Physical and Chemical Reference Data",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]

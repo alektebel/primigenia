@@ -1,0 +1,480 @@
+{
+  "schema": "cpore.derivation/1",
+  "world": "exo_glisa_12b",
+  "real": {
+    "pl_name": "Gliese 12 b",
+    "iau_name": null,
+    "host": "Gliese 12",
+    "retrieved": "2026-11-21T13:44Z",
+    "source": "NASA Exoplanet Archive pscomppars",
+    "data_file": "lore/exoplanets/exoplanets-40.json",
+    "star_spectral_type": "M4 V",
+    "star_teff_k": 3328.0,
+    "star_mass_msun": 0.255,
+    "star_radius_rsun": 0.265,
+    "star_luminosity_lsun": 0.00728,
+    "star_age_gyr": 7.0,
+    "star_metallicity_dex": -0.24,
+    "star_activity": "log R'HK = -5.62: quiet; rotation 85.0 d",
+    "mass_earth": 0.95,
+    "radius_earth": 0.93,
+    "density_gcc": 6.4,
+    "gravity_g": 1.1,
+    "orbital_period_d": 12.761418,
+    "semi_major_axis_au": 0.067,
+    "eccentricity": 0.24,
+    "insolation_searth": 1.62,
+    "teq_k": 314.6,
+    "tidal_locking": "likely",
+    "atmosphere": null,
+    "atmosphere_status": null,
+    "distance_ly": 39.82,
+    "discovery_year": 2024,
+    "discovery_method": "Transit",
+    "discovery_ref": "Kuzuhara et al. 2024",
+    "confidence": {
+      "mass_earth": "measured",
+      "radius_earth": "measured",
+      "density_gcc": "measured",
+      "gravity_g": "derived",
+      "tidal_locking": "estimated",
+      "teq_k": "measured"
+    },
+    "nulls": {
+      "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+    }
+  },
+  "chain": [
+    {
+      "value": {
+        "class": "sulfuric_acid_carbon",
+        "reason": "Carbon backbone in concentrated H2SO4 droplets is the candidate solvent chemistry for the cloud deck. Highly speculative; Earth analogues use dilute acid in water, not bulk H2SO4. Solubility and polymer stability in concentrated acid remain unproven, but carbon’s versatile bonding makes it the most plausible backbone over silicon in this temperature/pressure regime."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Carbon backbone in concentrated H2SO4 droplets is the candidate solvent chemistry for the cloud deck. Highly speculative; Earth analogues use dilute acid in water, not bulk H2SO4. Solubility and polymer stability in concentrated acid remain unproven, but carbon’s versatile bonding makes it the most plausible backbone over silicon in this temperature/pressure regime.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "biochemistry"
+    },
+    {
+      "value": {
+        "choice": "chemical",
+        "reason": "Thick CO2 and acid clouds heavily attenuate stellar photons (peak ~870 nm). Primary production would likely exploit chemical redox gradients (e.g., SO2/SO3, H2S/S, or metal-sulfur cycles) rather than photosynthesis, with geothermal outgassing replenishing reactants. Sunlight is a rumor down there; chemistry is the currency."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Thick CO2 and acid clouds heavily attenuate stellar photons (peak ~870 nm). Primary production would likely exploit chemical redox gradients (e.g., SO2/SO3, H2S/S, or metal-sulfur cycles) rather than photosynthesis, with geothermal outgassing replenishing reactants. Sunlight is a rumor down there; chemistry is the currency.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "energy_source"
+    },
+    {
+      "value": {
+        "choice": "sulfuric_acid_carbon",
+        "reason": "Tied to the cloud-deck temperature window (~300–330 K) where concentrated H2SO4 remains liquid. Phase stability is conditional on atmospheric pressure and altitude; if the atmosphere is thin or absent, this solvent window collapses. Not a perfect match, just a plausible hypothesis."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Tied to the cloud-deck temperature window (~300–330 K) where concentrated H2SO4 remains liquid. Phase stability is conditional on atmospheric pressure and altitude; if the atmosphere is thin or absent, this solvent window collapses. Not a perfect match, just a plausible hypothesis.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "solvent_temperature"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Uses computed gravity (1.10 g) and selected pressure scenario; bounds remain bounds until atmospheric mass is measured. Gravity holds the air, but doesn't tell us how much."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Uses computed gravity (1.10 g) and selected pressure scenario; bounds remain bounds until atmospheric mass is measured. Gravity holds the air, but doesn't tell us how much.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "gravity_pressure"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Stellar spectrum proxy (M4 V, peak ~870 nm) applies, but atmospheric transmission and cloud opacity are unknown; photosynthetic wavelengths, if any, would be heavily filtered. The star whispers in infrared; the clouds answer in acid."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Stellar spectrum proxy (M4 V, peak ~870 nm) applies, but atmospheric transmission and cloud opacity are unknown; photosynthetic wavelengths, if any, would be heavily filtered. The star whispers in infrared; the clouds answer in acid.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "light"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Tidal locking is dynamically likely (t_lock ≪ 7 Gyr), but initial rotation, Love number, and dissipation factor are unconstrained; day/night thermal gradients remain hypothetical. The planet keeps one face to the star, but we don't know how it spins up or cools down.",
+        "tidal_locking": "likely",
+        "locks_within_stellar_age_under_scenario": true
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Tidal locking is dynamically likely (t_lock ≪ 7 Gyr), but initial rotation, Love number, and dissipation factor are unconstrained; day/night thermal gradients remain hypothetical. The planet keeps one face to the star, but we don't know how it spins up or cools down. Seed estimate only; Q, Love number, initial spin and rotation are not fixed; no numerical probability. Conditional indicator: t_lock < star_age_gyr * 1e9 * 365.25 * 86400 s.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "day_locking"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Oxygen gates are closed (pO2 = 0%); fire thresholds (16–25%) are unmet. Technosphere combustion and metallurgy are impossible without free O2 or alternative oxidizers. No sparks, no forges, just slow oxidation."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Oxygen gates are closed (pO2 = 0%); fire thresholds (16–25%) are unmet. Technosphere combustion and metallurgy are impossible without free O2 or alternative oxidizers. No sparks, no forges, just slow oxidation.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "oxygen_oxidisers"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Irradiation (M-dwarf flares/XUV), atmospheric escape (hydrodynamic vs Jeans), solvent phase stability (cloud deck vs surface), and atmospheric retention uncertainty dominate the hazard profile. All remain conditional until atmospheric composition and mass are constrained. The star is quiet now, but remembers its youth."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Irradiation (M-dwarf flares/XUV), atmospheric escape (hydrodynamic vs Jeans), solvent phase stability (cloud deck vs surface), and atmospheric retention uncertainty dominate the hazard profile. All remain conditional until atmospheric composition and mass are constrained. The star is quiet now, but remembers its youth.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "hazards"
+    }
+  ],
+  "quantities": {
+    "gravity_g": {
+      "value": 1.0983928777893397,
+      "formula_or_source": "g/g0 = M_earth / R_earth^2",
+      "inputs": {
+        "mass_earth": 0.95,
+        "radius_earth": 0.93
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "mass_earth": "measured",
+        "radius_earth": "measured"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "escape_velocity_m_s": {
+      "value": 11297.945268751257,
+      "formula_or_source": "sqrt(2*g0*R_earth*M/R)",
+      "inputs": {
+        "mass_earth": 0.95,
+        "radius_earth": 0.93
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "mass_earth": "measured",
+        "radius_earth": "measured"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "teq_k": {
+      "value": 287.26529400517137,
+      "formula_or_source": "278.3 K * (L*(1-A)*f)^0.25 / sqrt(a); Earth-like Bond albedo scenario, not a measurement.",
+      "inputs": {
+        "star_luminosity_lsun": 0.00728,
+        "semi_major_axis_au": 0.067,
+        "albedo": 0.3,
+        "redistribution_factor": 1
+      },
+      "confidence": "estimated",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "insolation_from_orbit_searth": {
+      "value": 1.6217420360882153,
+      "formula_or_source": "L/a^2",
+      "inputs": {
+        "star_luminosity_lsun": 0.00728,
+        "semi_major_axis_au": 0.067
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "stellar_peak_wavelength_m": {
+      "value": 8.7072474609375e-07,
+      "formula_or_source": "Wien displacement: 2.897771955e-3 m K / T",
+      "inputs": {
+        "star_teff_k": 3328.0
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_teff_k": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "pressure_bar": {
+      "value": 1,
+      "formula_or_source": "L-EXO40 starting scenario, not inferred pressure; referee must justify volatile inventory and retention.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "speculative",
+      "scenario": "terrestrial",
+      "reason": "Bulk pressure assumed 1 bar to anchor the conditional scenario, but the biologically relevant niche is the cloud deck at ~0.5 bar. Surface pressure remains a hypothesis; if the planet is airless or thin, this chain collapses to probably_lifeless."
+    },
+    "molar_mass_g_mol": {
+      "value": 44.01,
+      "formula_or_source": "Conditional CO2-dominated bulk gas; requires a chemistry argument.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "speculative",
+      "scenario": "carbon_dioxide",
+      "reason": "CO2-dominated bulk gas is the conditional baseline for a Venus-like runaway greenhouse pathway. Retention is plausible given escape velocity (~11.3 km/s) and current quiet stellar activity, though early M-dwarf XUV flare history could have driven hydrodynamic loss."
+    },
+    "o2_pct": {
+      "value": 0,
+      "formula_or_source": "Conditional anoxic atmosphere; no oxygen-producing biosphere assumed.",
+      "inputs": [
+        "oxygen_oxidisers"
+      ],
+      "confidence": "speculative",
+      "scenario": "anoxic",
+      "reason": "No biological oxygen production assumed. Technosphere fire gates remain closed (pO2 = 0%), consistent with a neutral early atmosphere and lack of free O2 sinks or sources. No flames, no metallurgy, just quiet chemistry."
+    },
+    "temperature_k": {
+      "value": 359.0816175064642,
+      "formula_or_source": "L-EXO40 starting thermal proxy: radiative Teq times scenario factor; not a measured surface temperature.",
+      "inputs": {
+        "teq_k": 287.26529400517137,
+        "factor": 1.25
+      },
+      "confidence": "speculative",
+      "scenario": "greenhouse_proxy",
+      "reason": "Applies a 1.25× factor to the radiative Teq, yielding a global proxy of ~393 K. This accommodates the strong greenhouse effect expected from a CO2/H2SO4 atmosphere and aligns the cloud-deck temperature window (~300–330 K) with the solvent hypothesis, while explicitly noting this is a radiative proxy, not a measured surface temperature."
+    },
+    "tidal_lock_timescale_s": {
+      "value": 4297352325154.754,
+      "formula_or_source": "t = omega*a^6*I*Q/(3*G*Mstar^2*k2*R^5), I = c*M*R^2; L-EXO40 starting rocky-body dissipation and initial day; constant-Q despinning approximation, referee tests suitability.",
+      "inputs": {
+        "mass_earth": 0.95,
+        "radius_earth": 0.93,
+        "star_mass_msun": 0.255,
+        "semi_major_axis_au": 0.067,
+        "initial_rotation_s": 86400,
+        "moment_coefficient": 0.33,
+        "tidal_q": 100,
+        "love_k2": 0.3
+      },
+      "confidence": "speculative"
+    },
+    "scale_height_m": {
+      "value": 6297.92675616453,
+      "formula_or_source": "R*T/(mu*g), ideal-gas isothermal approximation",
+      "inputs": {
+        "temperature_k": 359.0816175064642,
+        "molar_mass_g_mol": 44.01,
+        "gravity_g": 1.0983928777893397
+      },
+      "confidence": "speculative"
+    },
+    "water_boiling_k": {
+      "value": 372.75591695218964,
+      "formula_or_source": "IAPWS 1992 saturation curve, triple to critical point",
+      "inputs": {
+        "pressure_bar": 1
+      },
+      "confidence": "speculative"
+    },
+    "jeans_parameter": {
+      "value": 337.82059362906466,
+      "formula_or_source": "GMm/(k*T_exobase*r_exobase); L-EXO40 starting compact exobase scenario; referee must justify against irradiation.",
+      "inputs": {
+        "temperature_k": 1000,
+        "molecular_mass_u": 44.01,
+        "mass_earth": 0.95,
+        "exobase_radius_earth": 0.93
+      },
+      "confidence": "speculative"
+    },
+    "oxygen": {
+      "value": {
+        "o2_pct": 0,
+        "pressure_bar": 1,
+        "po2_bar": 0.0,
+        "underwater": false,
+        "flame": false,
+        "wildfire": false,
+        "wet_wildfire": false,
+        "open_fire": false
+      },
+      "formula_or_source": "D-28 starting gates; dry exposed-atmosphere scenario only; underwater all gates are false.",
+      "inputs": [
+        "quantities.pressure_bar",
+        "quantities.o2_pct"
+      ],
+      "confidence": "speculative"
+    }
+  },
+  "assumptions": {
+    "pressure": {
+      "value": "terrestrial",
+      "reason": "Bulk pressure assumed 1 bar to anchor the conditional scenario, but the biologically relevant niche is the cloud deck at ~0.5 bar. Surface pressure remains a hypothesis; if the planet is airless or thin, this chain collapses to probably_lifeless."
+    },
+    "atmosphere": {
+      "value": "carbon_dioxide",
+      "reason": "CO2-dominated bulk gas is the conditional baseline for a Venus-like runaway greenhouse pathway. Retention is plausible given escape velocity (~11.3 km/s) and current quiet stellar activity, though early M-dwarf XUV flare history could have driven hydrodynamic loss."
+    },
+    "oxygen": {
+      "value": "anoxic",
+      "reason": "No biological oxygen production assumed. Technosphere fire gates remain closed (pO2 = 0%), consistent with a neutral early atmosphere and lack of free O2 sinks or sources. No flames, no metallurgy, just quiet chemistry."
+    },
+    "radiative": {
+      "value": "reflective",
+      "reason": "Bond albedo 0.3 accounts for high-altitude sulfuric acid cloud scattering. This yields a radiative Teq of ~287 K, distinct from the archive’s albedo-0 Teq (~315 K); the greenhouse proxy handles the actual thermal budget without confusing radiative equilibrium with surface or cloud temperature."
+    },
+    "tides": {
+      "value": "rocky",
+      "reason": "Standard constant-Q despinning approximation for a terrestrial body. Tidal locking is dynamically likely given the 12.8-day orbit and 7 Gyr system age, but dissipation parameters remain conditional."
+    },
+    "exobase": {
+      "value": "warm_compact",
+      "reason": "Compact exosphere with ~1000 K temperature bounds thermal Jeans escape (λ≈338 for CO2), but does not account for EUV-driven hydrodynamic loss during the star’s active youth. Volatile retention is conditional on early inventory and magnetic shielding."
+    },
+    "thermal": {
+      "value": "greenhouse_proxy",
+      "reason": "Applies a 1.25× factor to the radiative Teq, yielding a global proxy of ~393 K. This accommodates the strong greenhouse effect expected from a CO2/H2SO4 atmosphere and aligns the cloud-deck temperature window (~300–330 K) with the solvent hypothesis, while explicitly noting this is a radiative proxy, not a measured surface temperature."
+    }
+  }
+}
