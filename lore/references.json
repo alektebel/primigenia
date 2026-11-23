@@ -16587,5 +16587,482 @@
     "DOI": "10.1086/588633",
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "zechmeister_2019",
+    "type": "article-journal",
+    "title": "The CARMENES search for exoplanets around M dwarfs: Two temperate Earth-mass planet candidates around Teegarden's Star",
+    "author": [
+      {
+        "family": "Zechmeister",
+        "given": "M."
+      },
+      {
+        "family": "Reiners",
+        "given": "A."
+      },
+      {
+        "family": "Ribas",
+        "given": "I."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361/201935460",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "teegarden_2003",
+    "type": "article-journal",
+    "title": "Discovery of a New Nearby Star",
+    "author": [
+      {
+        "family": "Teegarden",
+        "given": "B. J."
+      },
+      {
+        "family": "Pravdo",
+        "given": "S. H."
+      },
+      {
+        "family": "Shaklan",
+        "given": "S. B."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2003
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.1086/375803",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "barnes_2017",
+    "type": "article-journal",
+    "title": "Tidal locking of habitable exoplanets",
+    "author": [
+      {
+        "family": "Barnes",
+        "given": "R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Celestial Mechanics and Dynamical Astronomy",
+    "DOI": "10.1007/s10569-017-9783-7",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "barnes_obrien_2002",
+    "type": "article-journal",
+    "title": "Stability of Satellites around Close-in Extrasolar Giant Planets",
+    "author": [
+      {
+        "family": "Barnes",
+        "given": "J. W."
+      },
+      {
+        "family": "O'Brien",
+        "given": "D. P."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2002
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.1086/341477",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "joshi_1997",
+    "type": "article-journal",
+    "title": "Simulations of the Atmospheres of Synchronously Rotating Terrestrial Planets Orbiting M Dwarfs",
+    "author": [
+      {
+        "family": "Joshi",
+        "given": "M. M."
+      },
+      {
+        "family": "Haberle",
+        "given": "R. M."
+      },
+      {
+        "family": "Reynolds",
+        "given": "R. T."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1997
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "DOI": "10.1006/icar.1997.5755",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "sleep_2004",
+    "type": "article-journal",
+    "title": "H2-rich fluids from serpentinization: Geochemical and biotic implications",
+    "author": [
+      {
+        "family": "Sleep",
+        "given": "N. H."
+      },
+      {
+        "family": "Meibom",
+        "given": "A."
+      },
+      {
+        "family": "Fridriksson",
+        "given": "Th."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2004
+        ]
+      ]
+    },
+    "container-title": "Proceedings of the National Academy of Sciences",
+    "DOI": "10.1073/pnas.0405280101",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kelley_2005",
+    "type": "article-journal",
+    "title": "A Serpentinite-Hosted Ecosystem: The Lost City Hydrothermal Field",
+    "author": [
+      {
+        "family": "Kelley",
+        "given": "D. S."
+      },
+      {
+        "family": "Karson",
+        "given": "J. A."
+      },
+      {
+        "family": "Früh-Green",
+        "given": "G. L."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2005
+        ]
+      ]
+    },
+    "container-title": "Science",
+    "DOI": "10.1126/science.1102556",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "walker_1981",
+    "type": "article-journal",
+    "title": "A negative feedback mechanism for the long-term stabilization of Earth's surface temperature",
+    "author": [
+      {
+        "family": "Walker",
+        "given": "J. C. G."
+      },
+      {
+        "family": "Hays",
+        "given": "P. B."
+      },
+      {
+        "family": "Kasting",
+        "given": "J. F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1981
+        ]
+      ]
+    },
+    "container-title": "Journal of Geophysical Research",
+    "DOI": "10.1029/JC086iC10p09776",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "petkowski_2020",
+    "type": "article-journal",
+    "title": "On the Potential of Silicon as a Building Block for Life",
+    "author": [
+      {
+        "family": "Petkowski",
+        "given": "J. J."
+      },
+      {
+        "family": "Bains",
+        "given": "W."
+      },
+      {
+        "family": "Seager",
+        "given": "S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2020
+        ]
+      ]
+    },
+    "container-title": "Life",
+    "DOI": "10.3390/life10060084",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "bains_2004",
+    "type": "article-journal",
+    "title": "Many Chemistries Could Be Used to Build Living Systems",
+    "author": [
+      {
+        "family": "Bains",
+        "given": "W."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2004
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "DOI": "10.1089/153110704323175124",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "greene_2023",
+    "type": "article-journal",
+    "title": "Thermal emission from the Earth-sized exoplanet TRAPPIST-1 b using JWST",
+    "author": [
+      {
+        "family": "Greene",
+        "given": "T. P."
+      },
+      {
+        "family": "Bell",
+        "given": "T. J."
+      },
+      {
+        "family": "Ducrot",
+        "given": "E."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "DOI": "10.1038/s41586-023-05951-7",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "zieba_2023",
+    "type": "article-journal",
+    "title": "No thick carbon dioxide atmosphere on the rocky exoplanet TRAPPIST-1 c",
+    "author": [
+      {
+        "family": "Zieba",
+        "given": "S."
+      },
+      {
+        "family": "Kreidberg",
+        "given": "L."
+      },
+      {
+        "family": "Ducrot",
+        "given": "E."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "DOI": "10.1038/s41586-023-06232-z",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kiang_2007",
+    "type": "article-journal",
+    "title": "Spectral Signatures of Photosynthesis I: Review of Earth Organisms",
+    "author": [
+      {
+        "family": "Kiang",
+        "given": "N. Y."
+      },
+      {
+        "family": "Siegler",
+        "given": "J."
+      },
+      {
+        "family": "Blankenship",
+        "given": "R. E."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "DOI": "10.1089/ast.2006.0105",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "cavanaugh_1981",
+    "type": "article-journal",
+    "title": "Prokaryotic Cells in the Hydrothermal Vent Tube Worm Riftia pachyptila Jones: Possible Chemoautotrophic Symbionts",
+    "author": [
+      {
+        "family": "Cavanaugh",
+        "given": "C. M."
+      },
+      {
+        "family": "Gardiner",
+        "given": "S. L."
+      },
+      {
+        "family": "Jones",
+        "given": "M. L."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1981
+        ]
+      ]
+    },
+    "container-title": "Science",
+    "DOI": "10.1126/science.213.4505.340",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "macarthur_1967",
+    "type": "book",
+    "title": "The Theory of Island Biogeography",
+    "author": [
+      {
+        "family": "MacArthur",
+        "given": "R. H."
+      },
+      {
+        "family": "Wilson",
+        "given": "E. O."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1967
+        ]
+      ]
+    },
+    "container-title": "Princeton University Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "wolstencroft_2002",
+    "type": "article-journal",
+    "title": "Photosynthesis: Likelihood of Occurrence and Possibility of Detection on Earth-like Planets",
+    "author": [
+      {
+        "family": "Wolstencroft",
+        "given": "R. D."
+      },
+      {
+        "family": "Raven",
+        "given": "J. A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2002
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "DOI": "10.1006/icar.2002.6854",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "olson_2004",
+    "type": "article-journal",
+    "title": "Thinking about the evolution of photosynthesis",
+    "author": [
+      {
+        "family": "Olson",
+        "given": "J. M."
+      },
+      {
+        "family": "Blankenship",
+        "given": "R. E."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2004
+        ]
+      ]
+    },
+    "container-title": "Photosynthesis Research",
+    "DOI": "10.1023/B:PRES.0000036887.06464.ba",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]
