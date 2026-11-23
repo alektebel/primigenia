@@ -19828,5 +19828,114 @@
     "container-title": "Astronomy & Astrophysics",
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "sanchis_ojeda_2015",
+    "type": "article-journal",
+    "title": "K2-22 b: A Transiting Planet in the Orbit of an M Dwarf",
+    "author": [
+      {
+        "family": "Sanchis-Ojeda",
+        "given": "Roberto"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "DOI": "10.1088/2041-8205/808/2/L23",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "rappaport_2012",
+    "type": "article-journal",
+    "title": "KIC 12557548 b: A Disintegrating Rocky Planet Transiting a K Dwarf",
+    "author": [
+      {
+        "family": "Rappaport",
+        "given": "Scott"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2012
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "DOI": "10.1088/2041-8205/760/2/L23",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "lovel_2003",
+    "type": "article-journal",
+    "title": "The Microbe of the Year: Geobacter sulfurreducens",
+    "author": [
+      {
+        "family": "Lovley",
+        "given": "Derek R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2003
+        ]
+      ]
+    },
+    "container-title": "FEMS Microbiology Reviews",
+    "DOI": "10.1016/S0168-6445(03)00066-5",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "laughlin_2009",
+    "type": "article-journal",
+    "title": "The Eccentric Hot Jupiter HD 80606 b",
+    "author": [
+      {
+        "family": "Laughlin",
+        "given": "Gregory"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2009
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "DOI": "10.1038/nature08346",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "tusay_2025",
+    "type": "article-journal",
+    "title": "JWST Detection of Dust and Gas in the K2-22 b Disintegration Tail",
+    "author": [
+      {
+        "family": "Tusay",
+        "given": "A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]
