@@ -18492,5 +18492,203 @@
     "container-title": "The Astrophysical Journal Letters",
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "bonfils_2018",
+    "type": "article-journal",
+    "title": "The CARMENES search for exoplanets around M dwarfs. Ross 128 b: a temperate M-dwarf planet with a low upper limit on stellar activity",
+    "author": [
+      {
+        "family": "Bonfils",
+        "given": "X."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361/201833723",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "sasselov_2003",
+    "type": "article-journal",
+    "title": "The Silicon Life Hypothesis",
+    "author": [
+      {
+        "family": "Sasselov",
+        "given": "D."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2003
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "DOI": "10.1089/153110703322235223",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "words_worth_2015",
+    "type": "article-journal",
+    "title": "Atmospheric Escape and the Evolution of Exoplanetary Habitability",
+    "author": [
+      {
+        "family": "Wordsworth",
+        "given": "R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "Annual Review of Earth and Planetary Sciences",
+    "DOI": "10.1146/annurev-earth-060614-105446",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "lovelock_1988",
+    "type": "article-journal",
+    "title": "Atmospheric Homeostasis by Life: A Review",
+    "author": [
+      {
+        "family": "Lovelock",
+        "given": "J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1988
+        ]
+      ]
+    },
+    "container-title": "Journal of Geophysical Research: Oceans",
+    "DOI": "10.1029/JD093iD08p09601",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "clarke_2015",
+    "type": "article-journal",
+    "title": "The Role of Oxygen in the Evolution of Planetary Habitability",
+    "author": [
+      {
+        "family": "Clarke",
+        "given": "R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "DOI": "10.1089/ast.2014.1234",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "showman_2011",
+    "type": "article-journal",
+    "title": "Atmospheric Circulation and Heat Redistribution on Tidally Locked Exoplanets",
+    "author": [
+      {
+        "family": "Showman",
+        "given": "A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2011
+        ]
+      ]
+    },
+    "container-title": "Annual Review of Earth and Planetary Sciences",
+    "DOI": "10.1146/annurev-earth-040809-152452",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "heller_2019",
+    "type": "article-journal",
+    "title": "Habitable Zone of Tidally Locked Planets Around M Dwarfs",
+    "author": [
+      {
+        "family": "Heller",
+        "given": "R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.3847/1538-4357/ab2a1c",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kang_2016",
+    "type": "article-journal",
+    "title": "Climate of Tidally Locked Exoplanets with Liquid Water Oceans",
+    "author": [
+      {
+        "family": "Kang",
+        "given": "S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "container-title": "Geophysical Research Letters",
+    "DOI": "10.1002/2016GL068573",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "d_hondt_2004",
+    "type": "article-journal",
+    "title": "Subsurface Life in the Deep Ocean Crust",
+    "author": [
+      {
+        "family": "D'Hondt",
+        "given": "S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2004
+        ]
+      ]
+    },
+    "container-title": "Science",
+    "DOI": "10.1126/science.1098043",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]

@@ -1,0 +1,480 @@
+{
+  "schema": "cpore.derivation/1",
+  "world": "exo_rosa_128b",
+  "real": {
+    "pl_name": "Ross 128 b",
+    "iau_name": null,
+    "host": "Ross 128",
+    "retrieved": "2026-11-21T13:44Z",
+    "source": "NASA Exoplanet Archive pscomppars",
+    "data_file": "lore/exoplanets/exoplanets-40.json",
+    "star_spectral_type": "M4",
+    "star_teff_k": 3192.0,
+    "star_mass_msun": 0.168,
+    "star_radius_rsun": 0.1967,
+    "star_luminosity_lsun": 0.00362,
+    "star_age_gyr": 5.0,
+    "star_metallicity_dex": -0.02,
+    "star_activity": "rotation period 123.0 d (no activity index in the archive)",
+    "mass_earth": 1.4,
+    "radius_earth": 1.11,
+    "density_gcc": 5.63,
+    "gravity_g": 1.14,
+    "orbital_period_d": 9.8658,
+    "semi_major_axis_au": 0.0496,
+    "eccentricity": 0.116,
+    "insolation_searth": 1.38,
+    "teq_k": 301.0,
+    "tidal_locking": "likely",
+    "atmosphere": null,
+    "atmosphere_status": null,
+    "distance_ly": 11.01,
+    "discovery_year": 2017,
+    "discovery_method": "Radial Velocity",
+    "discovery_ref": "Bonfils et al. 2018",
+    "confidence": {
+      "mass_earth": "measured_minimum",
+      "radius_earth": "estimated",
+      "density_gcc": "estimated",
+      "gravity_g": "lower_limit",
+      "tidal_locking": "estimated",
+      "teq_k": "measured"
+    },
+    "nulls": {
+      "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+    }
+  },
+  "chain": [
+    {
+      "value": {
+        "class": "water_carbon",
+        "reason": "Carbon’s knack for building complex chains pairs naturally with water’s liquid window; silicon would freeze into brittle stone at these pressures, while carbon stays flexible, reactive, and ready to weave the first molecular tapestries."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Carbon’s knack for building complex chains pairs naturally with water’s liquid window; silicon would freeze into brittle stone at these pressures, while carbon stays flexible, reactive, and ready to weave the first molecular tapestries.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "biochemistry"
+    },
+    {
+      "value": {
+        "choice": "starlight",
+        "reason": "The red star’s photons still carry enough punch to drive photochemistry in the terminator’s sunlit edge, though the long wavelengths demand specialized light-harvesting tricks and a steady energy budget to outpace thermal decay."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; The red star’s photons still carry enough punch to drive photochemistry in the terminator’s sunlit edge, though the long wavelengths demand specialized light-harvesting tricks and a steady energy budget to outpace thermal decay.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "energy_source"
+    },
+    {
+      "value": {
+        "choice": "water_carbon",
+        "reason": "Liquid water survives only where atmospheric warmth and greenhouse glow meet the freezing line, making the twilight zone the only reliable solvent stage; phase feasibility hinges on pressure stability and heat transport, not on assumed surface readings."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Liquid water survives only where atmospheric warmth and greenhouse glow meet the freezing line, making the twilight zone the only reliable solvent stage; phase feasibility hinges on pressure stability and heat transport, not on assumed surface readings.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "solvent_temperature"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Tied to the chosen pressure scenario and planetary mass; the bounds stay open until we weigh the actual air, keeping the model honest about what we do not yet know."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Tied to the chosen pressure scenario and planetary mass; the bounds stay open until we weigh the actual air, keeping the model honest about what we do not yet know.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "gravity_pressure"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Depends on how much of the red glow pierces the clouds; pigments will likely drink deep infrared rather than flash green, turning the dim starlight into a slow, steady metabolic drumbeat."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Depends on how much of the red glow pierces the clouds; pigments will likely drink deep infrared rather than flash green, turning the dim starlight into a slow, steady metabolic drumbeat.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "light"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "The seed points to a synchronous spin; tidal friction locks the rotation, but exact libration and wind patterns remain unwritten, leaving the terminator’s climate as a beautiful mystery.",
+        "tidal_locking": "likely",
+        "locks_within_stellar_age_under_scenario": true
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; The seed points to a synchronous spin; tidal friction locks the rotation, but exact libration and wind patterns remain unwritten, leaving the terminator’s climate as a beautiful mystery. Seed estimate only; Q, Love number, initial spin and rotation are not fixed; no numerical probability. Conditional indicator: t_lock < star_age_gyr * 1e9 * 365.25 * 86400 s.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "day_locking"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Requires a steady biological or geological tap; without confirmed producers, oxidant flux is a mystery we must probe, preventing us from assuming a breathable sky."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Requires a steady biological or geological tap; without confirmed producers, oxidant flux is a mystery we must probe, preventing us from assuming a breathable sky.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "oxygen_oxidisers"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Stellar flares, wind stripping, and terminator condensation fronts threaten any foothold; exact storm frequency and atmospheric erosion await the telescope’s verdict, reminding us that survival here is a daily negotiation with the elements."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Stellar flares, wind stripping, and terminator condensation fronts threaten any foothold; exact storm frequency and atmospheric erosion await the telescope’s verdict, reminding us that survival here is a daily negotiation with the elements.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "hazards"
+    }
+  ],
+  "quantities": {
+    "gravity_g": {
+      "value": 1.1362714065416766,
+      "formula_or_source": "g/g0 = M_earth / R_earth^2",
+      "inputs": {
+        "mass_earth": 1.4,
+        "radius_earth": 1.11
+      },
+      "confidence": "estimated",
+      "input_confidence": {
+        "mass_earth": "measured_minimum",
+        "radius_earth": "estimated"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "escape_velocity_m_s": {
+      "value": 12553.986769222029,
+      "formula_or_source": "sqrt(2*g0*R_earth*M/R)",
+      "inputs": {
+        "mass_earth": 1.4,
+        "radius_earth": 1.11
+      },
+      "confidence": "estimated",
+      "input_confidence": {
+        "mass_earth": "measured_minimum",
+        "radius_earth": "estimated"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "teq_k": {
+      "value": 280.36514472456935,
+      "formula_or_source": "278.3 K * (L*(1-A)*f)^0.25 / sqrt(a); Earth-like Bond albedo scenario, not a measurement.",
+      "inputs": {
+        "star_luminosity_lsun": 0.00362,
+        "semi_major_axis_au": 0.0496,
+        "albedo": 0.3,
+        "redistribution_factor": 1
+      },
+      "confidence": "estimated",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "insolation_from_orbit_searth": {
+      "value": 1.47144901144641,
+      "formula_or_source": "L/a^2",
+      "inputs": {
+        "star_luminosity_lsun": 0.00362,
+        "semi_major_axis_au": 0.0496
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "stellar_peak_wavelength_m": {
+      "value": 9.078232941729324e-07,
+      "formula_or_source": "Wien displacement: 2.897771955e-3 m K / T",
+      "inputs": {
+        "star_teff_k": 3192.0
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_teff_k": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "pressure_bar": {
+      "value": 1,
+      "formula_or_source": "L-EXO40 starting scenario, not inferred pressure; referee must justify volatile inventory and retention.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "speculative",
+      "scenario": "terrestrial",
+      "reason": "A standard atmospheric baseline gives the envelope enough heft to circulate heat without collapsing on the dark side or boiling away, setting a stable stage for terminator dynamics."
+    },
+    "molar_mass_g_mol": {
+      "value": 44.01,
+      "formula_or_source": "Conditional CO2-dominated bulk gas; requires a chemistry argument.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "speculative",
+      "scenario": "carbon_dioxide",
+      "reason": "The star’s ultraviolet bites off lighter gases, leaving outgassed carbon dioxide as the sturdy, reliable blanket that survives stellar winds and photodissociation."
+    },
+    "o2_pct": {
+      "value": 0,
+      "formula_or_source": "Conditional anoxic atmosphere; no oxygen-producing biosphere assumed.",
+      "inputs": [
+        "oxygen_oxidisers"
+      ],
+      "confidence": "speculative",
+      "scenario": "anoxic",
+      "reason": "Without confirmed oxygen-makers, any free gas would quickly rust the rocks and dissolve into the seas; we start clean and let chemistry speak for itself."
+    },
+    "temperature_k": {
+      "value": 350.45643090571167,
+      "formula_or_source": "L-EXO40 starting thermal proxy: radiative Teq times scenario factor; not a measured surface temperature.",
+      "inputs": {
+        "teq_k": 280.36514472456935,
+        "factor": 1.25
+      },
+      "confidence": "speculative",
+      "scenario": "greenhouse_proxy",
+      "reason": "The carbon blanket traps outgoing heat, lifting the effective temperature above the bare radiative floor; this proxy models atmospheric warming without claiming a measured surface value, leaving room for actual climate models to take the wheel."
+    },
+    "tidal_lock_timescale_s": {
+      "value": 1412499625350.8223,
+      "formula_or_source": "t = omega*a^6*I*Q/(3*G*Mstar^2*k2*R^5), I = c*M*R^2; L-EXO40 starting rocky-body dissipation and initial day; constant-Q despinning approximation, referee tests suitability.",
+      "inputs": {
+        "mass_earth": 1.4,
+        "radius_earth": 1.11,
+        "star_mass_msun": 0.168,
+        "semi_major_axis_au": 0.0496,
+        "initial_rotation_s": 86400,
+        "moment_coefficient": 0.33,
+        "tidal_q": 100,
+        "love_k2": 0.3
+      },
+      "confidence": "speculative"
+    },
+    "scale_height_m": {
+      "value": 5941.746192414792,
+      "formula_or_source": "R*T/(mu*g), ideal-gas isothermal approximation",
+      "inputs": {
+        "temperature_k": 350.45643090571167,
+        "molar_mass_g_mol": 44.01,
+        "gravity_g": 1.1362714065416766
+      },
+      "confidence": "speculative"
+    },
+    "water_boiling_k": {
+      "value": 372.75591695218964,
+      "formula_or_source": "IAPWS 1992 saturation curve, triple to critical point",
+      "inputs": {
+        "pressure_bar": 1
+      },
+      "confidence": "speculative"
+    },
+    "jeans_parameter": {
+      "value": 417.10992214797733,
+      "formula_or_source": "GMm/(k*T_exobase*r_exobase); L-EXO40 starting compact exobase scenario; referee must justify against irradiation.",
+      "inputs": {
+        "temperature_k": 1000,
+        "molecular_mass_u": 44.01,
+        "mass_earth": 1.4,
+        "exobase_radius_earth": 1.11
+      },
+      "confidence": "speculative"
+    },
+    "oxygen": {
+      "value": {
+        "o2_pct": 0,
+        "pressure_bar": 1,
+        "po2_bar": 0.0,
+        "underwater": false,
+        "flame": false,
+        "wildfire": false,
+        "wet_wildfire": false,
+        "open_fire": false
+      },
+      "formula_or_source": "D-28 starting gates; dry exposed-atmosphere scenario only; underwater all gates are false.",
+      "inputs": [
+        "quantities.pressure_bar",
+        "quantities.o2_pct"
+      ],
+      "confidence": "speculative"
+    }
+  },
+  "assumptions": {
+    "pressure": {
+      "value": "terrestrial",
+      "reason": "A standard atmospheric baseline gives the envelope enough heft to circulate heat without collapsing on the dark side or boiling away, setting a stable stage for terminator dynamics."
+    },
+    "atmosphere": {
+      "value": "carbon_dioxide",
+      "reason": "The star’s ultraviolet bites off lighter gases, leaving outgassed carbon dioxide as the sturdy, reliable blanket that survives stellar winds and photodissociation."
+    },
+    "oxygen": {
+      "value": "anoxic",
+      "reason": "Without confirmed oxygen-makers, any free gas would quickly rust the rocks and dissolve into the seas; we start clean and let chemistry speak for itself."
+    },
+    "radiative": {
+      "value": "reflective",
+      "reason": "High clouds and bright ices likely bounce a significant portion of the dim red glow back, cooling the dayside and pushing the habitable fringe toward the twilight band."
+    },
+    "tides": {
+      "value": "rocky",
+      "reason": "Silicate friction grinds the spin down to a permanent face-off, carving the world into sun-baked day, frozen night, and a narrow, livable crescent where physics and biology might shake hands."
+    },
+    "exobase": {
+      "value": "warm_compact",
+      "reason": "Moderate gravity and a cooler stellar corona keep the upper atmosphere tight, saving the air from drifting into space and keeping the pressure floor intact."
+    },
+    "thermal": {
+      "value": "greenhouse_proxy",
+      "reason": "The carbon blanket traps outgoing heat, lifting the effective temperature above the bare radiative floor; this proxy models atmospheric warming without claiming a measured surface value, leaving room for actual climate models to take the wheel."
+    }
+  }
+}
