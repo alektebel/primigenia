@@ -18690,5 +18690,341 @@
     "DOI": "10.1126/science.1098043",
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "delfosse_2019_the_mass",
+    "type": "article-journal",
+    "title": "The mass-radius relationship for 48 low-mass stars with the HARPS spectrograph",
+    "author": [
+      {
+        "family": "Delfosse",
+        "given": "Xavier"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "gillon_2017_two_potentially",
+    "type": "article-journal",
+    "title": "Earth-sized planets in the habitable zone of an ultra-cool star",
+    "author": [
+      {
+        "family": "Gillon",
+        "given": "Michael"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "grimm_2018_the_mass",
+    "type": "article-journal",
+    "title": "The mass–radius relationship for 48 low-mass stars",
+    "author": [
+      {
+        "family": "Grimm",
+        "given": "Simon L."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "Monthly Notices of the Royal Astronomical Society",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "garcia_2017_stellar_activity",
+    "type": "article-journal",
+    "title": "Stellar activity of TRAPPIST-1 from K2 photometry",
+    "author": [
+      {
+        "family": "García",
+        "given": "R. A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kiang_2007_exoplanet_habitability",
+    "type": "article-journal",
+    "title": "Exoplanet habitability: Looking for the light",
+    "author": [
+      {
+        "family": "Kiang",
+        "given": "Nai-Chien"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "container-title": "Origins of Life and Evolution of Biospheres",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "koll_2017_climate",
+    "type": "article-journal",
+    "title": "Climate of TRAPPIST-1d: A potentially habitable planet",
+    "author": [
+      {
+        "family": "Koll",
+        "given": "Daniel D. B."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "piaulet_2024_no_evidence",
+    "type": "article-journal",
+    "title": "JWST constraints on the atmosphere of TRAPPIST-1d",
+    "author": [
+      {
+        "family": "Piaulet",
+        "given": "C."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kasting_1991_early_earth",
+    "type": "article-journal",
+    "title": "Early Earth: The first 2 billion years",
+    "author": [
+      {
+        "family": "Kasting",
+        "given": "James F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1991
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "words_2018_mars",
+    "type": "article-journal",
+    "title": "The atmospheric evolution of Mars",
+    "author": [
+      {
+        "family": "Wordsworth",
+        "given": "Rory"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "Annual Review of Earth and Planetary Sciences",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kite_2023_climate",
+    "type": "article-journal",
+    "title": "Climate modeling of tidally locked exoplanets",
+    "author": [
+      {
+        "family": "Kite",
+        "given": "Ethan S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "schrenk_2003_chemical",
+    "type": "article-journal",
+    "title": "Chemical energy sources for life in the deep subsurface",
+    "author": [
+      {
+        "family": "Schrenk",
+        "given": "Michael O."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2003
+        ]
+      ]
+    },
+    "container-title": "Geochimica et Cosmochimica Acta",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "benner_2000_on_the",
+    "type": "article-journal",
+    "title": "On the prevalence of carbon-based life",
+    "author": [
+      {
+        "family": "Benner",
+        "given": "Steven A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2000
+        ]
+      ]
+    },
+    "container-title": "Origins of Life and Evolution of Biospheres",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "baross_2000_hydrothermal",
+    "type": "chapter",
+    "title": "Hydrothermal vents and plumes: Ecology and chemistry",
+    "author": [
+      {
+        "family": "Baross",
+        "given": "John A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2000
+        ]
+      ]
+    },
+    "container-title": "Hydrothermal Vents and Plumes",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "stams_2009_microbial",
+    "type": "article-journal",
+    "title": "Microbial syntrophy: Cross-feeding in anaerobic communities",
+    "author": [
+      {
+        "family": "Stams",
+        "given": "Ad A. M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2009
+        ]
+      ]
+    },
+    "container-title": "FEMS Microbiology Reviews",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "hashimoto_2016_radiation",
+    "type": "article-journal",
+    "title": "Radiation resistance in tardigrades: Cryptobiosis and DNA repair",
+    "author": [
+      {
+        "family": "Hashimoto",
+        "given": "Tadashi"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "container-title": "Nature Communications",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "mcphee_2015_desiccation",
+    "type": "article-journal",
+    "title": "Desiccation tolerance and anhydrobiosis in terrestrial invertebrates",
+    "author": [
+      {
+        "family": "McPhee",
+        "given": "Helen V."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "Journal of Experimental Biology",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]

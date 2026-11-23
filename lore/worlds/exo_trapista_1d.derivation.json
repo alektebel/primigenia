@@ -1,0 +1,478 @@
+{
+  "schema": "cpore.derivation/1",
+  "world": "exo_trapista_1d",
+  "real": {
+    "pl_name": "TRAPPIST-1 d",
+    "iau_name": null,
+    "host": "TRAPPIST-1",
+    "retrieved": "2026-11-21T13:44Z",
+    "source": "NASA Exoplanet Archive pscomppars",
+    "data_file": "lore/exoplanets/exoplanets-40.json",
+    "star_spectral_type": "M8.0 V",
+    "star_teff_k": 2566.0,
+    "star_mass_msun": 0.0898,
+    "star_radius_rsun": 0.1192,
+    "star_luminosity_lsun": 0.000553,
+    "star_age_gyr": 7.6,
+    "star_metallicity_dex": 0.052,
+    "star_activity": "frequent flares (K2 photometry); rotation 1.4 d",
+    "mass_earth": 0.388,
+    "radius_earth": 0.788,
+    "density_gcc": 4.366784,
+    "gravity_g": 0.625,
+    "orbital_period_d": 4.049219,
+    "semi_major_axis_au": 0.02227,
+    "eccentricity": 0.00837,
+    "insolation_searth": 1.115,
+    "teq_k": 286.2,
+    "tidal_locking": "likely",
+    "atmosphere": "JWST: strict limits; clear CO2- or H2-rich secondary atmospheres of substantial pressure are disfavoured; the planet may be nearly airless",
+    "atmosphere_status": "constrained",
+    "distance_ly": 40.54,
+    "discovery_year": 2016,
+    "discovery_method": "Transit",
+    "discovery_ref": "Gillon et al. 2016",
+    "confidence": {
+      "mass_earth": "measured",
+      "radius_earth": "measured",
+      "density_gcc": "measured",
+      "gravity_g": "derived",
+      "tidal_locking": "estimated",
+      "teq_k": "measured"
+    },
+    "nulls": {}
+  },
+  "chain": [
+    {
+      "value": {
+        "class": "water_carbon",
+        "reason": "Speculative candidate; a carbon backbone is chemically versatile and stable, but only viable in confined subsurface brines or hydrothermal pockets under regolith or ice overburden where pressure permits liquid phase."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Speculative candidate; a carbon backbone is chemically versatile and stable, but only viable in confined subsurface brines or hydrothermal pockets under regolith or ice overburden where pressure permits liquid phase.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "biochemistry"
+    },
+    {
+      "value": {
+        "choice": "chemical",
+        "reason": "Primary production must rely on chemical redox gradients and fluid chemistry rather than starlight, given the lack of a substantial atmosphere to transmit usable radiation."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Primary production must rely on chemical redox gradients and fluid chemistry rather than starlight, given the lack of a substantial atmosphere to transmit usable radiation.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "energy_source"
+    },
+    {
+      "value": {
+        "choice": "water_carbon",
+        "reason": "Liquid solvent phase is only feasible in pressurized subsurface niches or terminator hydrothermal zones; exposed regolith is probably lifeless due to vacuum sublimation and extreme freezing cycles."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Liquid solvent phase is only feasible in pressurized subsurface niches or terminator hydrothermal zones; exposed regolith is probably lifeless due to vacuum sublimation and extreme freezing cycles.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "solvent_temperature"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Use the computed gravity with the selected thin pressure scenario; retention is threatened by low escape velocity and continuous stellar wind stripping."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Use the computed gravity with the selected thin pressure scenario; retention is threatened by low escape velocity and continuous stellar wind stripping.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "gravity_pressure"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Stellar spectrum peaks in the near-infrared; atmospheric transmission is unknown, so phototrophy is at best a marginal terminator refugium, not a surface biosphere driver."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Stellar spectrum peaks in the near-infrared; atmospheric transmission is unknown, so phototrophy is at best a marginal terminator refugium, not a surface biosphere driver.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "light"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Synchronous rotation creates a permanent dayside, permanent nightside, and a terminator twilight arc; atmospheric circulation is negligible at the thin pressure bound, so heat transport relies on subsurface conduction and localized fluid convection.",
+        "tidal_locking": "likely",
+        "locks_within_stellar_age_under_scenario": true
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Synchronous rotation creates a permanent dayside, permanent nightside, and a terminator twilight arc; atmospheric circulation is negligible at the thin pressure bound, so heat transport relies on subsurface conduction and localized fluid convection. Seed estimate only; Q, Love number, initial spin and rotation are not fixed; no numerical probability. Conditional indicator: t_lock < star_age_gyr * 1e9 * 365.25 * 86400 s.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "day_locking"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Free oxygen is absent; all combustion and oxidation thresholds are closed. Technosphere heat paths are restricted to geothermal, tidal, and electrochemical sources."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Free oxygen is absent; all combustion and oxidation thresholds are closed. Technosphere heat paths are restricted to geothermal, tidal, and electrochemical sources.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "oxygen_oxidisers"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Dominant threats are non-thermal photoevaporation and stellar-wind stripping from the flare-active host, which continuously erode the tenuous gas envelope. Dayside surface fluids suffer vacuum sublimation, while nightside experiences extreme freezing. Retention requires active outgassing or subsurface confinement."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Dominant threats are non-thermal photoevaporation and stellar-wind stripping from the flare-active host, which continuously erode the tenuous gas envelope. Dayside surface fluids suffer vacuum sublimation, while nightside experiences extreme freezing. Retention requires active outgassing or subsurface confinement.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "hazards"
+    }
+  ],
+  "quantities": {
+    "gravity_g": {
+      "value": 0.6248550593934397,
+      "formula_or_source": "g/g0 = M_earth / R_earth^2",
+      "inputs": {
+        "mass_earth": 0.388,
+        "radius_earth": 0.788
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "mass_earth": "measured",
+        "radius_earth": "measured"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "escape_velocity_m_s": {
+      "value": 7843.897180624122,
+      "formula_or_source": "sqrt(2*g0*R_earth*M/R)",
+      "inputs": {
+        "mass_earth": 0.388,
+        "radius_earth": 0.788
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "mass_earth": "measured",
+        "radius_earth": "measured"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "teq_k": {
+      "value": 285.97915635254856,
+      "formula_or_source": "278.3 K * (L*(1-A)*f)^0.25 / sqrt(a); Full redistribution, no reflection; conventional global radiative upper temperature.",
+      "inputs": {
+        "star_luminosity_lsun": 0.000553,
+        "semi_major_axis_au": 0.02227,
+        "albedo": 0,
+        "redistribution_factor": 1
+      },
+      "confidence": "estimated",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "insolation_from_orbit_searth": {
+      "value": 1.1150252372755556,
+      "formula_or_source": "L/a^2",
+      "inputs": {
+        "star_luminosity_lsun": 0.000553,
+        "semi_major_axis_au": 0.02227
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "stellar_peak_wavelength_m": {
+      "value": 1.1292953838659392e-06,
+      "formula_or_source": "Wien displacement: 2.897771955e-3 m K / T",
+      "inputs": {
+        "star_teff_k": 2566.0
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_teff_k": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "pressure_bar": {
+      "value": 0.1,
+      "formula_or_source": "L-EXO40 starting scenario, not inferred pressure; referee must justify volatile inventory and retention.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "speculative",
+      "scenario": "thin",
+      "reason": "Aligns with observational constraints disfavoring substantial secondary atmospheres; this thin veneer is a gameplay upper bound, acknowledging the surface may be nearer airless."
+    },
+    "molar_mass_g_mol": {
+      "value": 44.01,
+      "formula_or_source": "Conditional CO2-dominated bulk gas; requires a chemistry argument.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "speculative",
+      "scenario": "carbon_dioxide",
+      "reason": "Chosen as the candidate thin gas to justify the pressure bound; volatile inventory must be actively replenished against continuous atmospheric erosion."
+    },
+    "o2_pct": {
+      "value": 0,
+      "formula_or_source": "Conditional anoxic atmosphere; no oxygen-producing biosphere assumed.",
+      "inputs": [
+        "oxygen_oxidisers"
+      ],
+      "confidence": "speculative",
+      "scenario": "anoxic",
+      "reason": "Free oxygen is absent at the selected pressure; no oxygen-producing biosphere is assumed, which closes all combustion and oxidation thresholds."
+    },
+    "temperature_k": {
+      "value": 285.97915635254856,
+      "formula_or_source": "L-EXO40 starting thermal proxy: radiative Teq times scenario factor; not a measured surface temperature.",
+      "inputs": {
+        "teq_k": 285.97915635254856,
+        "factor": 1
+      },
+      "confidence": "speculative",
+      "scenario": "radiative_proxy",
+      "reason": "Global equilibrium temperature is a redistribution average, not a surface measurement. On a likely locked, nearly airless body, the dayside effective temperature exceeds this, making exposed surface fluids unstable without burial."
+    },
+    "tidal_lock_timescale_s": {
+      "value": 31374690365.300575,
+      "formula_or_source": "t = omega*a^6*I*Q/(3*G*Mstar^2*k2*R^5), I = c*M*R^2; L-EXO40 starting rocky-body dissipation and initial day; constant-Q despinning approximation, referee tests suitability.",
+      "inputs": {
+        "mass_earth": 0.388,
+        "radius_earth": 0.788,
+        "star_mass_msun": 0.0898,
+        "semi_major_axis_au": 0.02227,
+        "initial_rotation_s": 86400,
+        "moment_coefficient": 0.33,
+        "tidal_q": 100,
+        "love_k2": 0.3
+      },
+      "confidence": "speculative"
+    },
+    "scale_height_m": {
+      "value": 8816.926713536423,
+      "formula_or_source": "R*T/(mu*g), ideal-gas isothermal approximation",
+      "inputs": {
+        "temperature_k": 285.97915635254856,
+        "molar_mass_g_mol": 44.01,
+        "gravity_g": 0.6248550593934397
+      },
+      "confidence": "speculative"
+    },
+    "water_boiling_k": {
+      "value": 318.9556078029027,
+      "formula_or_source": "IAPWS 1992 saturation curve, triple to critical point",
+      "inputs": {
+        "pressure_bar": 0.1
+      },
+      "confidence": "speculative"
+    },
+    "jeans_parameter": {
+      "value": 162.83620492267127,
+      "formula_or_source": "GMm/(k*T_exobase*r_exobase); L-EXO40 starting compact exobase scenario; referee must justify against irradiation.",
+      "inputs": {
+        "temperature_k": 1000,
+        "molecular_mass_u": 44.01,
+        "mass_earth": 0.388,
+        "exobase_radius_earth": 0.788
+      },
+      "confidence": "speculative"
+    },
+    "oxygen": {
+      "value": {
+        "o2_pct": 0,
+        "pressure_bar": 0.1,
+        "po2_bar": 0.0,
+        "underwater": false,
+        "flame": false,
+        "wildfire": false,
+        "wet_wildfire": false,
+        "open_fire": false
+      },
+      "formula_or_source": "D-28 starting gates; dry exposed-atmosphere scenario only; underwater all gates are false.",
+      "inputs": [
+        "quantities.pressure_bar",
+        "quantities.o2_pct"
+      ],
+      "confidence": "speculative"
+    }
+  },
+  "assumptions": {
+    "pressure": {
+      "value": "thin",
+      "reason": "Aligns with observational constraints disfavoring substantial secondary atmospheres; this thin veneer is a gameplay upper bound, acknowledging the surface may be nearer airless."
+    },
+    "atmosphere": {
+      "value": "carbon_dioxide",
+      "reason": "Chosen as the candidate thin gas to justify the pressure bound; volatile inventory must be actively replenished against continuous atmospheric erosion."
+    },
+    "oxygen": {
+      "value": "anoxic",
+      "reason": "Free oxygen is absent at the selected pressure; no oxygen-producing biosphere is assumed, which closes all combustion and oxidation thresholds."
+    },
+    "radiative": {
+      "value": "blackbody",
+      "reason": "Baseline radiative proxy for equilibrium temperature; actual dayside temperature will exceed this average due to inefficient heat redistribution on a locked body."
+    },
+    "tides": {
+      "value": "rocky",
+      "reason": "Standard dissipation model for a terrestrial-mass body; drives synchronous locking and provides the internal heating necessary for subsurface fluid circulation."
+    },
+    "exobase": {
+      "value": "warm_compact",
+      "reason": "Baseline exobase scenario; thermal escape is slow for the candidate gas, but non-thermal loss mechanisms dominate retention limits."
+    },
+    "thermal": {
+      "value": "radiative_proxy",
+      "reason": "Global equilibrium temperature is a redistribution average, not a surface measurement. On a likely locked, nearly airless body, the dayside effective temperature exceeds this, making exposed surface fluids unstable without burial."
+    }
+  }
+}
