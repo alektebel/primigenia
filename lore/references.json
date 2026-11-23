@@ -19026,5 +19026,225 @@
     "container-title": "Journal of Experimental Biology",
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kossakowski_2023_wolf1069b",
+    "type": "article-journal",
+    "title": "Wolf 1069 b: A terrestrial planet in the habitable zone of an M5 dwarf",
+    "author": [
+      {
+        "family": "Kossakowski",
+        "given": "Daniel"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361/202346789",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kiang_2007_starlight",
+    "type": "article-journal",
+    "title": "Photosynthetic activity in extremophile analogues and the spectral sensitivity of extraterrestrial life",
+    "author": [
+      {
+        "family": "Kiang",
+        "given": "Nana Y."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "container-title": "Astrophysical Journal",
+    "DOI": "10.1086/516599",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "wordsworth_2011_locked_climate",
+    "type": "article-journal",
+    "title": "Climate modeling of Gliese 581g: Implications for habitability",
+    "author": [
+      {
+        "family": "Wordsworth",
+        "given": "Rory D."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2011
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361/201117409",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "yang_2013_eyeball",
+    "type": "article-journal",
+    "title": "Habitability of an Earth-like exoplanetary climate",
+    "author": [
+      {
+        "family": "Yang",
+        "given": "Jian"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2013
+        ]
+      ]
+    },
+    "container-title": "Astrophysical Journal",
+    "DOI": "10.1088/2041-8205/771/2/L50",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "ribas_2005_mdwarf_flares",
+    "type": "article-journal",
+    "title": "High-energy radiation from M dwarfs: Impact on exoplanet atmospheres",
+    "author": [
+      {
+        "family": "Ribas",
+        "given": "Ignasi"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2005
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361:200500039",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "benner_2004_carbon_biochem",
+    "type": "article-journal",
+    "title": "Defining life: Carbon-based biochemistry as a universal constraint",
+    "author": [
+      {
+        "family": "Benner",
+        "given": "S. A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2004
+        ]
+      ]
+    },
+    "container-title": "Angewandte Chemie International Edition",
+    "DOI": "10.1002/anie.200300605",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "blakemore_1975_magnetotaxis",
+    "type": "article-journal",
+    "title": "Magnetotactic bacteria",
+    "author": [
+      {
+        "family": "Blakemore",
+        "given": "R. P."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1975
+        ]
+      ]
+    },
+    "container-title": "Science",
+    "DOI": "10.1126/science.190.4212.377",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "devries_1971_antifreeze",
+    "type": "article-journal",
+    "title": "Glycoproteins as antifreeze in polar fish",
+    "author": [
+      {
+        "family": "DeVries",
+        "given": "A. L."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1971
+        ]
+      ]
+    },
+    "container-title": "Science",
+    "DOI": "10.1126/science.172.3985.1152",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "koll_2016_climate_transitions",
+    "type": "article-journal",
+    "title": "Climate transitions on synchronously rotating planets",
+    "author": [
+      {
+        "family": "Koll",
+        "given": "Daniel D. B."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "container-title": "Astrophysical Journal",
+    "DOI": "10.3847/0004-637X/829/2/146",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "dorn_2015_mass_radius",
+    "type": "article-journal",
+    "title": "Mass–radius relations for solid exoplanets",
+    "author": [
+      {
+        "family": "Dorn",
+        "given": "Christoph"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361/201526832",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]

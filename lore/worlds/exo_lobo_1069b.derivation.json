@@ -1,0 +1,482 @@
+{
+  "schema": "cpore.derivation/1",
+  "world": "exo_lobo_1069b",
+  "real": {
+    "pl_name": "Wolf 1069 b",
+    "iau_name": null,
+    "host": "Wolf 1069",
+    "retrieved": "2026-11-21T13:44Z",
+    "source": "NASA Exoplanet Archive pscomppars",
+    "data_file": "lore/exoplanets/exoplanets-40.json",
+    "star_spectral_type": "M5.0 V",
+    "star_teff_k": 3158.0,
+    "star_mass_msun": 0.167,
+    "star_radius_rsun": 0.1813,
+    "star_luminosity_lsun": 0.002944,
+    "star_age_gyr": null,
+    "star_metallicity_dex": 0.07,
+    "star_activity": "rotation period 160.0 d (no activity index in the archive)",
+    "mass_earth": 1.26,
+    "radius_earth": 1.08,
+    "density_gcc": 5.5,
+    "gravity_g": 1.08,
+    "orbital_period_d": 15.564,
+    "semi_major_axis_au": 0.0672,
+    "eccentricity": null,
+    "insolation_searth": 0.652,
+    "teq_k": 250.1,
+    "tidal_locking": "likely",
+    "atmosphere": null,
+    "atmosphere_status": null,
+    "distance_ly": 31.26,
+    "discovery_year": 2023,
+    "discovery_method": "Radial Velocity",
+    "discovery_ref": "Kossakowski et al. 2023",
+    "confidence": {
+      "mass_earth": "measured_minimum",
+      "radius_earth": "estimated",
+      "density_gcc": "estimated",
+      "gravity_g": "lower_limit",
+      "tidal_locking": "estimated",
+      "teq_k": "measured"
+    },
+    "nulls": {
+      "star.age_gyr": "not in pscomppars",
+      "planet.eccentricity": "not published",
+      "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+    }
+  },
+  "chain": [
+    {
+      "value": {
+        "class": "water_carbon",
+        "reason": "Carbon in liquid water is selected as a conditional hypothesis. At regional pressures and temperatures, carbon polymers offer superior kinetic flexibility and bond stability compared to silicon analogues, which suffer from sluggish reaction rates and thermodynamic instability in aqueous media. Cryogenic silanes and hot silicate chemistries fail here due to phase mismatch and kinetic arrest. This choice remains speculative pending atmospheric and surface data."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Carbon in liquid water is selected as a conditional hypothesis. At regional pressures and temperatures, carbon polymers offer superior kinetic flexibility and bond stability compared to silicon analogues, which suffer from sluggish reaction rates and thermodynamic instability in aqueous media. Cryogenic silanes and hot silicate chemistries fail here due to phase mismatch and kinetic arrest. This choice remains speculative pending atmospheric and surface data.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "biochemistry"
+    },
+    {
+      "value": {
+        "choice": "starlight",
+        "reason": "Primary production is conditionally tied to stellar irradiance, but usable phototrophy is restricted to the terminator and substellar regions where near-infrared flux penetrates. Dark-side ecosystems would rely on chemical redox or geothermal gradients. Photosynthetic pigments would likely be infrared-adapted analogues, not Earth-like chlorophyll."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Primary production is conditionally tied to stellar irradiance, but usable phototrophy is restricted to the terminator and substellar regions where near-infrared flux penetrates. Dark-side ecosystems would rely on chemical redox or geothermal gradients. Photosynthetic pigments would likely be infrared-adapted analogues, not Earth-like chlorophyll.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "energy_source"
+    },
+    {
+      "value": {
+        "choice": "water_carbon",
+        "reason": "Liquid water is conditionally viable only in regional pockets where the greenhouse proxy raises local temperatures above freezing. The global mean is cryogenic; open-ocean extent and seasonal ice dynamics are speculative. If atmospheric greenhouse effects prove insufficient, this niche collapses to a lifeless iceball."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Liquid water is conditionally viable only in regional pockets where the greenhouse proxy raises local temperatures above freezing. The global mean is cryogenic; open-ocean extent and seasonal ice dynamics are speculative. If atmospheric greenhouse effects prove insufficient, this niche collapses to a lifeless iceball.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "solvent_temperature"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Surface gravity and the chosen pressure scenario are linked conditionally. Atmospheric scale height and retention depend on this pairing, but actual surface pressure and density profiles remain unconstrained by observation."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Surface gravity and the chosen pressure scenario are linked conditionally. Atmospheric scale height and retention depend on this pairing, but actual surface pressure and density profiles remain unconstrained by observation.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "gravity_pressure"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Stellar irradiance peaks in the near-infrared. Atmospheric transmission is unknown, so light availability for phototrophy is conditional on cloud opacity, scattering, and molecular absorption bands. Surface photon flux could range from dim infrared glow to moderate illumination."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Stellar irradiance peaks in the near-infrared. Atmospheric transmission is unknown, so light availability for phototrophy is conditional on cloud opacity, scattering, and molecular absorption bands. Surface photon flux could range from dim infrared glow to moderate illumination.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "light"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Tidal despinning timescales suggest locking is plausible within the system’s age, but the host star’s age is unknown. The synchronous or resonant spin state remains a conditional assumption, not a measured fact.",
+        "tidal_locking": "likely",
+        "locks_within_stellar_age_under_scenario": null
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Tidal despinning timescales suggest locking is plausible within the system’s age, but the host star’s age is unknown. The synchronous or resonant spin state remains a conditional assumption, not a measured fact. Seed estimate only; Q, Love number, initial spin and rotation are not fixed; no numerical probability. Conditional indicator: t_lock < star_age_gyr * 1e9 * 365.25 * 86400 s.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "day_locking"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "With an anoxic baseline, oxidative weathering and surface redox gradients are speculative. Any future oxygen accumulation would gate metallurgy and fire thresholds, but current chemistry is dominated by reduced volatiles and surface minerals."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; With an anoxic baseline, oxidative weathering and surface redox gradients are speculative. Any future oxygen accumulation would gate metallurgy and fire thresholds, but current chemistry is dominated by reduced volatiles and surface minerals.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "oxygen_oxidisers"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Primary hazards include stellar flare-driven extreme ultraviolet erosion, cryogenic nightside ice sheets, and terminator thermal gradients. Atmospheric composition and magnetic shielding are unknown, making long-term volatile retention and surface radiation dose highly uncertain."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Primary hazards include stellar flare-driven extreme ultraviolet erosion, cryogenic nightside ice sheets, and terminator thermal gradients. Atmospheric composition and magnetic shielding are unknown, making long-term volatile retention and surface radiation dose highly uncertain.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "hazards"
+    }
+  ],
+  "quantities": {
+    "gravity_g": {
+      "value": 1.0802469135802468,
+      "formula_or_source": "g/g0 = M_earth / R_earth^2",
+      "inputs": {
+        "mass_earth": 1.26,
+        "radius_earth": 1.08
+      },
+      "confidence": "estimated",
+      "input_confidence": {
+        "mass_earth": "measured_minimum",
+        "radius_earth": "estimated"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "escape_velocity_m_s": {
+      "value": 12074.037850556319,
+      "formula_or_source": "sqrt(2*g0*R_earth*M/R)",
+      "inputs": {
+        "mass_earth": 1.26,
+        "radius_earth": 1.08
+      },
+      "confidence": "estimated",
+      "input_confidence": {
+        "mass_earth": "measured_minimum",
+        "radius_earth": "estimated"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "teq_k": {
+      "value": 228.73758483669502,
+      "formula_or_source": "278.3 K * (L*(1-A)*f)^0.25 / sqrt(a); Earth-like Bond albedo scenario, not a measurement.",
+      "inputs": {
+        "star_luminosity_lsun": 0.002944,
+        "semi_major_axis_au": 0.0672,
+        "albedo": 0.3,
+        "redistribution_factor": 1
+      },
+      "confidence": "estimated",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "insolation_from_orbit_searth": {
+      "value": 0.6519274376417235,
+      "formula_or_source": "L/a^2",
+      "inputs": {
+        "star_luminosity_lsun": 0.002944,
+        "semi_major_axis_au": 0.0672
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "stellar_peak_wavelength_m": {
+      "value": 9.175971991766942e-07,
+      "formula_or_source": "Wien displacement: 2.897771955e-3 m K / T",
+      "inputs": {
+        "star_teff_k": 3158.0
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_teff_k": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "pressure_bar": {
+      "value": 1,
+      "formula_or_source": "L-EXO40 starting scenario, not inferred pressure; referee must justify volatile inventory and retention.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "speculative",
+      "scenario": "terrestrial",
+      "reason": "Speculative secondary-atmosphere hypothesis. Heavy-gas retention is plausible given the body’s escape velocity and Jeans stability for molecular volatiles, but volatile inventory and outgassing history remain unconstrained without direct atmospheric detection."
+    },
+    "molar_mass_g_mol": {
+      "value": 44.01,
+      "formula_or_source": "Conditional CO2-dominated bulk gas; requires a chemistry argument.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "speculative",
+      "scenario": "carbon_dioxide",
+      "reason": "Chosen as a conditional greenhouse scenario to bridge the global radiative equilibrium temperature to regional warmth. A carbon dioxide-dominated bulk gas is speculative; it relies on outgassing retention rather than direct detection, and its actual partial pressure and trace composition are unknown."
+    },
+    "o2_pct": {
+      "value": 0,
+      "formula_or_source": "Conditional anoxic atmosphere; no oxygen-producing biosphere assumed.",
+      "inputs": [
+        "oxygen_oxidisers"
+      ],
+      "confidence": "speculative",
+      "scenario": "anoxic",
+      "reason": "No biospheric oxygen production is assumed. Without measured free oxygen, an anoxic baseline is the only physically honest starting point. Any future oxygen would require sustained phototrophy or abiotic photolysis, both speculative here."
+    },
+    "temperature_k": {
+      "value": 285.9219810458688,
+      "formula_or_source": "L-EXO40 starting thermal proxy: radiative Teq times scenario factor; not a measured surface temperature.",
+      "inputs": {
+        "teq_k": 228.73758483669502,
+        "factor": 1.25
+      },
+      "confidence": "speculative",
+      "scenario": "greenhouse_proxy",
+      "reason": "Applies a speculative greenhouse factor to the radiative equilibrium temperature, yielding a regional proxy that does not imply global warmth. It only marks the substellar eye or terminator belt as conditionally habitable for liquid solvents, while the nightside remains cryogenic ice."
+    },
+    "tidal_lock_timescale_s": {
+      "value": 8638527520890.075,
+      "formula_or_source": "t = omega*a^6*I*Q/(3*G*Mstar^2*k2*R^5), I = c*M*R^2; L-EXO40 starting rocky-body dissipation and initial day; constant-Q despinning approximation, referee tests suitability.",
+      "inputs": {
+        "mass_earth": 1.26,
+        "radius_earth": 1.08,
+        "star_mass_msun": 0.167,
+        "semi_major_axis_au": 0.0672,
+        "initial_rotation_s": 86400,
+        "moment_coefficient": 0.33,
+        "tidal_q": 100,
+        "love_k2": 0.3
+      },
+      "confidence": "speculative"
+    },
+    "scale_height_m": {
+      "value": 5099.019243800097,
+      "formula_or_source": "R*T/(mu*g), ideal-gas isothermal approximation",
+      "inputs": {
+        "temperature_k": 285.9219810458688,
+        "molar_mass_g_mol": 44.01,
+        "gravity_g": 1.0802469135802468
+      },
+      "confidence": "speculative"
+    },
+    "water_boiling_k": {
+      "value": 372.75591695218964,
+      "formula_or_source": "IAPWS 1992 saturation curve, triple to critical point",
+      "inputs": {
+        "pressure_bar": 1
+      },
+      "confidence": "speculative"
+    },
+    "jeans_parameter": {
+      "value": 385.8266779868791,
+      "formula_or_source": "GMm/(k*T_exobase*r_exobase); L-EXO40 starting compact exobase scenario; referee must justify against irradiation.",
+      "inputs": {
+        "temperature_k": 1000,
+        "molecular_mass_u": 44.01,
+        "mass_earth": 1.26,
+        "exobase_radius_earth": 1.08
+      },
+      "confidence": "speculative"
+    },
+    "oxygen": {
+      "value": {
+        "o2_pct": 0,
+        "pressure_bar": 1,
+        "po2_bar": 0.0,
+        "underwater": false,
+        "flame": false,
+        "wildfire": false,
+        "wet_wildfire": false,
+        "open_fire": false
+      },
+      "formula_or_source": "D-28 starting gates; dry exposed-atmosphere scenario only; underwater all gates are false.",
+      "inputs": [
+        "quantities.pressure_bar",
+        "quantities.o2_pct"
+      ],
+      "confidence": "speculative"
+    }
+  },
+  "assumptions": {
+    "pressure": {
+      "value": "terrestrial",
+      "reason": "Speculative secondary-atmosphere hypothesis. Heavy-gas retention is plausible given the body’s escape velocity and Jeans stability for molecular volatiles, but volatile inventory and outgassing history remain unconstrained without direct atmospheric detection."
+    },
+    "atmosphere": {
+      "value": "carbon_dioxide",
+      "reason": "Chosen as a conditional greenhouse scenario to bridge the global radiative equilibrium temperature to regional warmth. A carbon dioxide-dominated bulk gas is speculative; it relies on outgassing retention rather than direct detection, and its actual partial pressure and trace composition are unknown."
+    },
+    "oxygen": {
+      "value": "anoxic",
+      "reason": "No biospheric oxygen production is assumed. Without measured free oxygen, an anoxic baseline is the only physically honest starting point. Any future oxygen would require sustained phototrophy or abiotic photolysis, both speculative here."
+    },
+    "radiative": {
+      "value": "reflective",
+      "reason": "Adopting an Earth-like Bond albedo scenario yields a global radiative equilibrium temperature consistent with the archive estimate. This albedo is a conditional proxy, not a measurement, and accounts for potential cloud or ice coverage."
+    },
+    "tides": {
+      "value": "rocky",
+      "reason": "Uses constant-dissipation parameters for a terrestrial-mass body. Tidal locking is plausible given the short orbital period and stellar irradiation, but the exact dissipation factor and initial spin are unknown, so locking remains a conditional estimate rather than a proven state."
+    },
+    "exobase": {
+      "value": "warm_compact",
+      "reason": "A compact exobase scenario is a conditional starting point. Jeans escape calculations support retention of heavy volatiles, while hydrodynamic erosion from stellar extreme ultraviolet flux remains a speculative hazard that could strip lighter species over long timescales."
+    },
+    "thermal": {
+      "value": "greenhouse_proxy",
+      "reason": "Applies a speculative greenhouse factor to the radiative equilibrium temperature, yielding a regional proxy that does not imply global warmth. It only marks the substellar eye or terminator belt as conditionally habitable for liquid solvents, while the nightside remains cryogenic ice."
+    }
+  }
+}
