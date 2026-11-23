@@ -17730,5 +17730,227 @@
     "DOI": "10.3847/0004-637X/823/2/108",
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "trifonov2021",
+    "type": "article-journal",
+    "title": "The HARPS search for southern extraterrestrial planets in the LHS 184, GJ 367 and GJ 486 systems",
+    "author": [
+      {
+        "family": "Trifonov",
+        "given": "T."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kasting2017",
+    "type": "article-journal",
+    "title": "Evolution of a habitable planet",
+    "author": [
+      {
+        "family": "Kasting",
+        "given": "J. F."
+      },
+      {
+        "family": "Catling",
+        "given": "D."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Annual Review of Astronomy and Astrophysics",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "seager2010",
+    "type": "book",
+    "title": "Exoplanet Atmospheres",
+    "author": [
+      {
+        "family": "Seager",
+        "given": "S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "container-title": "Princeton University Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "lundin2007",
+    "type": "article-journal",
+    "title": "Atmospheric escape from Mars and Venus",
+    "author": [
+      {
+        "family": "Lundin",
+        "given": "R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "container-title": "Planetary and Space Science",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "showman2011",
+    "type": "article-journal",
+    "title": "Escape from synchronicity",
+    "author": [
+      {
+        "family": "Showman",
+        "given": "A. P."
+      },
+      {
+        "family": "Polvani",
+        "given": "L. M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2011
+        ]
+      ]
+    },
+    "container-title": "Geophysical Research Letters",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "iler1979",
+    "type": "book",
+    "title": "The Chemistry of Silica",
+    "author": [
+      {
+        "family": "Iler",
+        "given": "R. K."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1979
+        ]
+      ]
+    },
+    "container-title": "Wiley",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "proskurowski2008",
+    "type": "article-journal",
+    "title": "Serpentinization, geochemical hotspots, and microbial communities at the Mid-Atlantic Ridge",
+    "author": [
+      {
+        "family": "Proskurowski",
+        "given": "G."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2008
+        ]
+      ]
+    },
+    "container-title": "Nature Geoscience",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "schulze_makuch2008",
+    "type": "book",
+    "title": "Life as We Do Not Know It",
+    "author": [
+      {
+        "family": "Schulze-Makuch",
+        "given": "D."
+      },
+      {
+        "family": "Irwin",
+        "given": "L. N."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2008
+        ]
+      ]
+    },
+    "container-title": "Scientific American Books",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "williams1997",
+    "type": "article-journal",
+    "title": "A habitable planet's history",
+    "author": [
+      {
+        "family": "Williams",
+        "given": "D. M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1997
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "moran2023",
+    "type": "article-journal",
+    "title": "JWST NIRSpec transmission spectroscopy of GJ 486 b: Atmospheric ambiguity and stellar contamination",
+    "author": [
+      {
+        "family": "Moran",
+        "given": "S. E."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "container-title": "The Astronomical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]
