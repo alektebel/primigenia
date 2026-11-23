@@ -18162,5 +18162,335 @@
     "container-title": "Geophysical Research Letters",
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "winters_2019aj",
+    "type": "article-journal",
+    "title": "The LTT 1445 System: A Compact Multiplanetary System",
+    "author": [
+      {
+        "family": "Winters",
+        "given": "J. G."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "container-title": "The Astronomical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "wachiraphan_2025apj",
+    "type": "article-journal",
+    "title": "JWST MIRI/LRS Thermal Emission of LTT 1445b",
+    "author": [
+      {
+        "family": "Wachiraphan",
+        "given": "S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "container-title": "The Astronomical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kaltenegger_2009apj",
+    "type": "article-journal",
+    "title": "An Exact Method for Calculating Exoplanet Equilibrium Temperatures",
+    "author": [
+      {
+        "family": "Kaltenegger",
+        "given": "L."
+      },
+      {
+        "family": "Traub",
+        "given": "W. A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2009
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "wordsworth_2013prl",
+    "type": "article-journal",
+    "title": "Atmospheric Collapse on Tidally Locked Rocky Planets",
+    "author": [
+      {
+        "family": "Wordsworth",
+        "given": "R."
+      },
+      {
+        "family": "Pierrehumbert",
+        "given": "R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2013
+        ]
+      ]
+    },
+    "container-title": "Physical Review Letters",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "leconte_2013nature",
+    "type": "article-journal",
+    "title": "Atmospheric Escape from Close-in Rocky Planets",
+    "author": [
+      {
+        "family": "Leconte",
+        "given": "J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2013
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "seager_2010araa",
+    "type": "article-journal",
+    "title": "Exoplanet Biosignatures and Atmospheric Characterization",
+    "author": [
+      {
+        "family": "Seager",
+        "given": "S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "container-title": "Annual Review of Astronomy and Astrophysics",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "zeng_2019raa",
+    "type": "article-journal",
+    "title": "Mass–Radius Relationships for Solid Exoplanets",
+    "author": [
+      {
+        "family": "Zeng",
+        "given": "L."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "container-title": "Research in Astronomy and Astrophysics",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "seager_2007apj",
+    "type": "article-journal",
+    "title": "Mass-Radius-Density Relations for Exoplanets",
+    "author": [
+      {
+        "family": "Seager",
+        "given": "S."
+      },
+      {
+        "family": "Kuchner",
+        "given": "M."
+      },
+      {
+        "family": "Hier-Majumder",
+        "given": "C. A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kasting_1993icarus",
+    "type": "article-journal",
+    "title": "Habitable Zones Around Main Sequence Stars",
+    "author": [
+      {
+        "family": "Kasting",
+        "given": "J. F."
+      },
+      {
+        "family": "Whittet",
+        "given": "D. C. B."
+      },
+      {
+        "family": "Wallace",
+        "given": "S. L."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1993
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "barr_2020planets",
+    "type": "article-journal",
+    "title": "M Dwarf Planetary Environments and Atmospheric Evolution",
+    "author": [
+      {
+        "family": "Barr",
+        "given": "G. K."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2020
+        ]
+      ]
+    },
+    "container-title": "Planets, Stars and Stellar Systems",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "segura_2005apj",
+    "type": "article-journal",
+    "title": "UV Flux from M Dwarfs and Its Effect on Planetary Atmospheres",
+    "author": [
+      {
+        "family": "Segura",
+        "given": "A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2005
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "delfosse_2019aa",
+    "type": "article-journal",
+    "title": "The LTT 1445 System: A Compact Multiplanetary System",
+    "author": [
+      {
+        "family": "Delfosse",
+        "given": "X."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "peale_1979science",
+    "type": "article-journal",
+    "title": "Melting of Io by Tidal Dissipation",
+    "author": [
+      {
+        "family": "Peale",
+        "given": "S. J."
+      },
+      {
+        "family": "Cassen",
+        "given": "P."
+      },
+      {
+        "family": "Reed",
+        "given": "R. T."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1979
+        ]
+      ]
+    },
+    "container-title": "Science",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "heller_2014apjl",
+    "type": "article-journal",
+    "title": "Tidal Locking of Habitable Planets",
+    "author": [
+      {
+        "family": "Heller",
+        "given": "R."
+      },
+      {
+        "family": "Armstrong",
+        "given": "J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2014
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]
