@@ -1,0 +1,471 @@
+{
+  "schema": "cpore.derivation/1",
+  "world": "exo_geju_367b",
+  "real": {
+    "pl_name": "GJ 367 b",
+    "iau_name": null,
+    "host": "GJ 367",
+    "retrieved": "2026-11-21T13:44Z",
+    "source": "NASA Exoplanet Archive pscomppars",
+    "data_file": "lore/exoplanets/exoplanets-40.json",
+    "star_spectral_type": "M V",
+    "star_teff_k": 3535.0,
+    "star_mass_msun": 0.451,
+    "star_radius_rsun": 0.457,
+    "star_luminosity_lsun": 0.0288,
+    "star_age_gyr": null,
+    "star_metallicity_dex": -0.01,
+    "star_activity": "log R'HK = -5.169: quiet; rotation 51.3 d",
+    "mass_earth": 0.503,
+    "radius_earth": 0.736,
+    "density_gcc": 6.9,
+    "gravity_g": 0.929,
+    "orbital_period_d": 0.3219226,
+    "semi_major_axis_au": 0.0071,
+    "eccentricity": 0.0,
+    "insolation_searth": 579.0,
+    "teq_k": 1329.0,
+    "tidal_locking": "likely",
+    "atmosphere": "JWST MIRI: dark, hot, airless",
+    "atmosphere_status": "constrained",
+    "distance_ly": 30.7,
+    "discovery_year": 2021,
+    "discovery_method": "Transit",
+    "discovery_ref": "Lam et al. 2021",
+    "confidence": {
+      "mass_earth": "measured",
+      "radius_earth": "measured",
+      "density_gcc": "measured",
+      "gravity_g": "derived",
+      "tidal_locking": "estimated",
+      "teq_k": "measured"
+    },
+    "nulls": {
+      "star.age_gyr": "not in pscomppars"
+    }
+  },
+  "chain": [
+    {
+      "value": {
+        "class": "probably_lifeless",
+        "reason": "Surface temperatures vaporize all common solvents; airless conditions prevent solvent pooling and chemical cycling."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Surface temperatures vaporize all common solvents; airless conditions prevent solvent pooling and chemical cycling.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "biochemistry"
+    },
+    {
+      "value": {
+        "choice": "none",
+        "reason": "No liquid medium or stable redox gradients exist to support primary production."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; No liquid medium or stable redox gradients exist to support primary production.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "energy_source"
+    },
+    {
+      "value": {
+        "choice": "probably_lifeless",
+        "reason": "No temperature window supports liquid solvents; silicate melts dominate and preclude aqueous or alternative biochemistry."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; No temperature window supports liquid solvents; silicate melts dominate and preclude aqueous or alternative biochemistry.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "solvent_temperature"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Use the computed gravity and selected pressure scenario; bounds remain bounds."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Use the computed gravity and selected pressure scenario; bounds remain bounds.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "gravity_pressure"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Use stellar spectrum proxy; atmospheric transmission remains unknown."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Use stellar spectrum proxy; atmospheric transmission remains unknown.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "light"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Use seed tidal-locking estimate, not a measured rotation.",
+        "tidal_locking": "likely",
+        "locks_within_stellar_age_under_scenario": null
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Use seed tidal-locking estimate, not a measured rotation. Seed estimate only; Q, Love number, initial spin and rotation are not fixed; no numerical probability. Conditional indicator: t_lock < star_age_gyr * 1e9 * 365.25 * 86400 s.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "day_locking"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Use selected oxygen scenario and code-computed D-28 gates."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Use selected oxygen scenario and code-computed D-28 gates.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "oxygen_oxidisers"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Explain irradiation, escape, phase stability and uncertainties from this catalog."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Explain irradiation, escape, phase stability and uncertainties from this catalog.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "hazards"
+    }
+  ],
+  "quantities": {
+    "gravity_g": {
+      "value": 0.9285650992438564,
+      "formula_or_source": "g/g0 = M_earth / R_earth^2",
+      "inputs": {
+        "mass_earth": 0.503,
+        "radius_earth": 0.736
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "mass_earth": "measured",
+        "radius_earth": "measured"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "escape_velocity_m_s": {
+      "value": 9241.111780888434,
+      "formula_or_source": "sqrt(2*g0*R_earth*M/R)",
+      "inputs": {
+        "mass_earth": 0.503,
+        "radius_earth": 0.736
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "mass_earth": "measured",
+        "radius_earth": "measured"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "teq_k": {
+      "value": 1360.605286115778,
+      "formula_or_source": "278.3 K * (L*(1-A)*f)^0.25 / sqrt(a); Full redistribution, no reflection; conventional global radiative upper temperature.",
+      "inputs": {
+        "star_luminosity_lsun": 0.0288,
+        "semi_major_axis_au": 0.0071,
+        "albedo": 0,
+        "redistribution_factor": 1
+      },
+      "confidence": "estimated",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "insolation_from_orbit_searth": {
+      "value": 571.3152152350723,
+      "formula_or_source": "L/a^2",
+      "inputs": {
+        "star_luminosity_lsun": 0.0288,
+        "semi_major_axis_au": 0.0071
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "stellar_peak_wavelength_m": {
+      "value": 8.197374695898162e-07,
+      "formula_or_source": "Wien displacement: 2.897771955e-3 m K / T",
+      "inputs": {
+        "star_teff_k": 3535.0
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_teff_k": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "pressure_bar": {
+      "value": null,
+      "formula_or_source": "Pressure is not measured; no pressure-dependent claim.",
+      "inputs": [
+        "real.atmosphere"
+      ],
+      "confidence": "estimated",
+      "scenario": "unknown",
+      "reason": "JWST MIRI constrains the world as dark and airless; no bulk pressure or volatile inventory is measured or gravitationally retained."
+    },
+    "molar_mass_g_mol": {
+      "value": null,
+      "formula_or_source": "No quantitative bulk mixture established by the seed.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "estimated",
+      "scenario": "unknown",
+      "reason": "No quantitative bulk mixture established; surface is exposed to vacuum with negligible gas retention."
+    },
+    "o2_pct": {
+      "value": null,
+      "formula_or_source": "No measured free oxygen abundance.",
+      "inputs": [
+        "oxygen_oxidisers"
+      ],
+      "confidence": "estimated",
+      "scenario": "unknown",
+      "reason": "No measured free oxygen; anoxic by default in a vacuum with no biospheric or photochemical production."
+    },
+    "temperature_k": {
+      "value": 1700.7566076447224,
+      "formula_or_source": "L-EXO40 starting thermal proxy: radiative Teq times scenario factor; not a measured surface temperature.",
+      "inputs": {
+        "teq_k": 1360.605286115778,
+        "factor": 1.25
+      },
+      "confidence": "speculative",
+      "scenario": "greenhouse_proxy",
+      "reason": "Dayside measurements reach ~1700 K, exceeding the global radiative Teq; a proxy matching the observed hot dayside is selected."
+    },
+    "tidal_lock_timescale_s": {
+      "value": 2078209.3628447806,
+      "formula_or_source": "t = omega*a^6*I*Q/(3*G*Mstar^2*k2*R^5), I = c*M*R^2; L-EXO40 starting rocky-body dissipation and initial day; constant-Q despinning approximation, referee tests suitability.",
+      "inputs": {
+        "mass_earth": 0.503,
+        "radius_earth": 0.736,
+        "star_mass_msun": 0.451,
+        "semi_major_axis_au": 0.0071,
+        "initial_rotation_s": 86400,
+        "moment_coefficient": 0.33,
+        "tidal_q": 100,
+        "love_k2": 0.3
+      },
+      "confidence": "speculative"
+    },
+    "scale_height_m": {
+      "value": null,
+      "formula_or_source": "Unknown: required inputs unavailable. R*T/(mu*g), ideal-gas isothermal approximation",
+      "inputs": {
+        "temperature_k": 1700.7566076447224,
+        "molar_mass_g_mol": null,
+        "gravity_g": 0.9285650992438564
+      },
+      "confidence": "speculative"
+    },
+    "water_boiling_k": {
+      "value": null,
+      "formula_or_source": "Unknown: required inputs unavailable. IAPWS 1992 saturation curve, triple to critical point",
+      "inputs": {
+        "pressure_bar": null
+      },
+      "confidence": "speculative"
+    },
+    "jeans_parameter": {
+      "value": null,
+      "formula_or_source": "Unknown: required inputs unavailable. GMm/(k*T_exobase*r_exobase); Exobase not measured; Jeans escape remains unknown.",
+      "inputs": {
+        "temperature_k": null,
+        "molecular_mass_u": null,
+        "mass_earth": 0.503,
+        "exobase_radius_earth": null
+      },
+      "confidence": "speculative"
+    },
+    "oxygen": {
+      "value": null,
+      "formula_or_source": "D-28 starting gates; dry exposed-atmosphere scenario only; underwater all gates are false.",
+      "inputs": [
+        "quantities.pressure_bar",
+        "quantities.o2_pct"
+      ],
+      "confidence": "speculative"
+    }
+  },
+  "assumptions": {
+    "pressure": {
+      "value": "unknown",
+      "reason": "JWST MIRI constrains the world as dark and airless; no bulk pressure or volatile inventory is measured or gravitationally retained."
+    },
+    "atmosphere": {
+      "value": "unknown",
+      "reason": "No quantitative bulk mixture established; surface is exposed to vacuum with negligible gas retention."
+    },
+    "oxygen": {
+      "value": "unknown",
+      "reason": "No measured free oxygen; anoxic by default in a vacuum with no biospheric or photochemical production."
+    },
+    "radiative": {
+      "value": "blackbody",
+      "reason": "Observations describe the planet as 'dark', implying negligible Bond albedo; full redistribution Teq matches the ~1360 K baseline."
+    },
+    "tides": {
+      "value": "rocky",
+      "reason": "Iron-rich density and close orbit imply a terrestrial body; constant-Q despinning is the standard starting assumption for rocky close-in worlds."
+    },
+    "exobase": {
+      "value": "unknown",
+      "reason": "Exobase parameters are not measured; Jeans escape rates remain unconstrained without a retained atmosphere."
+    },
+    "thermal": {
+      "value": "greenhouse_proxy",
+      "reason": "Dayside measurements reach ~1700 K, exceeding the global radiative Teq; a proxy matching the observed hot dayside is selected."
+    }
+  }
+}

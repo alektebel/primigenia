@@ -19543,5 +19543,131 @@
     "DOI": "10.1126/science.181.4099.1050",
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "lam_2021",
+    "type": "article-journal",
+    "title": "An ultra-short-period rocky exoplanet orbiting the nearby M dwarf GJ 367",
+    "author": [
+      {
+        "family": "Lam",
+        "given": "T."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "zhang_2024",
+    "type": "article-journal",
+    "title": "GJ 367b Is a Dark, Hot, Airless Sub-Earth",
+    "author": [
+      {
+        "family": "Zhang",
+        "given": "M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "container-title": "ApJL",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "seager_2010",
+    "type": "book",
+    "title": "Exoplanet Atmospheres: Physical Processes",
+    "author": [
+      {
+        "family": "Seager",
+        "given": "S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "container-title": "Princeton University Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "tremblin_2023",
+    "type": "article-journal",
+    "title": "Ultrahot Jupiter thermal structure and dayside emission",
+    "author": [
+      {
+        "family": "Tremblin",
+        "given": "P."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "container-title": "ApJ",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "wachtershauser_1988",
+    "type": "article-journal",
+    "title": "Before hydrogen and oxygen: a hypothetical biochemistry based on iron and sulfur",
+    "author": [
+      {
+        "family": "Wächtershäuser",
+        "given": "G."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1988
+        ]
+      ]
+    },
+    "container-title": "J. Mol. Evol.",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "vidotto_2014",
+    "type": "article-journal",
+    "title": "The impact of stellar wind on the atmospheric erosion of exoplanets",
+    "author": [
+      {
+        "family": "Vidotto",
+        "given": "A. F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2014
+        ]
+      ]
+    },
+    "container-title": "MNRAS",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]
