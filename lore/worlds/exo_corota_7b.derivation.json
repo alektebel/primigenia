@@ -1,0 +1,472 @@
+{
+  "schema": "cpore.derivation/1",
+  "world": "exo_corota_7b",
+  "real": {
+    "pl_name": "CoRoT-7 b",
+    "iau_name": null,
+    "host": "CoRoT-7",
+    "retrieved": "2026-11-21T13:44Z",
+    "source": "NASA Exoplanet Archive pscomppars",
+    "data_file": "lore/exoplanets/exoplanets-40.json",
+    "star_spectral_type": "G9 V",
+    "star_teff_k": 5275.0,
+    "star_mass_msun": 0.82,
+    "star_radius_rsun": 0.83,
+    "star_luminosity_lsun": 0.5136,
+    "star_age_gyr": 1.8,
+    "star_metallicity_dex": 0.05,
+    "star_activity": null,
+    "mass_earth": 4.07660518,
+    "radius_earth": 1.68135,
+    "density_gcc": 9.355,
+    "gravity_g": 1.44,
+    "orbital_period_d": 0.85359163,
+    "semi_major_axis_au": 0.017016,
+    "eccentricity": 0.0,
+    "insolation_searth": 1773.7952,
+    "teq_k": 1756.0,
+    "tidal_locking": "likely",
+    "atmosphere": null,
+    "atmosphere_status": null,
+    "distance_ly": 521.5,
+    "discovery_year": 2009,
+    "discovery_method": "Transit",
+    "discovery_ref": "Leger et al. 2009",
+    "confidence": {
+      "mass_earth": "measured",
+      "radius_earth": "measured",
+      "density_gcc": "measured",
+      "gravity_g": "derived",
+      "tidal_locking": "estimated",
+      "teq_k": "measured"
+    },
+    "nulls": {
+      "star.activity": "no activity index or rotation period in pscomppars",
+      "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+    }
+  },
+  "chain": [
+    {
+      "value": {
+        "class": "silicon_hot",
+        "reason": "Speculative. Carbon-based chemistry collapses into volatile gases at these temperatures. Silicon forms refractory networks and siloxane chains that polymerize in cooling melt zones. This pathway is highly uncertain but represents the only plausible backbone given the thermal regime."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Speculative. Carbon-based chemistry collapses into volatile gases at these temperatures. Silicon forms refractory networks and siloxane chains that polymerize in cooling melt zones. This pathway is highly uncertain but represents the only plausible backbone given the thermal regime.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "biochemistry"
+    },
+    {
+      "value": {
+        "choice": "chemical",
+        "reason": "Starlight is unusable. Primary production relies on redox gradients between cooling silicate crust, rising magma, and vaporized surface layers. Geothermal flux sustains these gradients."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Starlight is unusable. Primary production relies on redox gradients between cooling silicate crust, rising magma, and vaporized surface layers. Geothermal flux sustains these gradients.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "energy_source"
+    },
+    {
+      "value": {
+        "choice": "silicon_hot",
+        "reason": "Liquid rock serves as the reaction medium. Silicate melts remain fluid across the terminator and in cooling lakes, providing a continuous solvent phase for polymerization and mineral cycling."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Liquid rock serves as the reaction medium. Silicate melts remain fluid across the terminator and in cooling lakes, providing a continuous solvent phase for polymerization and mineral cycling.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "solvent_temperature"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Surface pressure scales with volatile inventory and escape rate. High gravity aids retention slightly, but extreme thermal flux dominates. Game mechanics will scale pressure-dependent traits against the chosen atmospheric scenario."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Surface pressure scales with volatile inventory and escape rate. High gravity aids retention slightly, but extreme thermal flux dominates. Game mechanics will scale pressure-dependent traits against the chosen atmospheric scenario.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "gravity_pressure"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Stellar spectrum peaks in the visible, but atmospheric transmission is unknown. Surface irradiance will be heavily filtered by vapor plumes and dust. Game mechanics will adjust optical traits based on atmospheric opacity."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Stellar spectrum peaks in the visible, but atmospheric transmission is unknown. Surface irradiance will be heavily filtered by vapor plumes and dust. Game mechanics will adjust optical traits based on atmospheric opacity.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "light"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Tidal locking creates a permanent dayside magma ocean and a frozen nightside. The terminator zone offers the only stable thermal gradient. Game mechanics will tie movement and metabolism to proximity to the twilight line.",
+        "tidal_locking": "likely",
+        "locks_within_stellar_age_under_scenario": true
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Tidal locking creates a permanent dayside magma ocean and a frozen nightside. The terminator zone offers the only stable thermal gradient. Game mechanics will tie movement and metabolism to proximity to the twilight line. Seed estimate only; Q, Love number, initial spin and rotation are not fixed; no numerical probability. Conditional indicator: t_lock < star_age_gyr * 1e9 * 365.25 * 86400 s.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "day_locking"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "With an anoxic atmosphere and zero fuel moisture, dry and wet wildfire thresholds cannot be met. Open fire and metallurgy require atmospheric shifts. Alternative heat paths rely on geothermal flux and chemical redox. Game mechanics will gate fire-based skills behind specific atmospheric changes, with high uncertainty near any hypothetical oxygenation events."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; With an anoxic atmosphere and zero fuel moisture, dry and wet wildfire thresholds cannot be met. Open fire and metallurgy require atmospheric shifts. Alternative heat paths rely on geothermal flux and chemical redox. Game mechanics will gate fire-based skills behind specific atmospheric changes, with high uncertainty near any hypothetical oxygenation events.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "oxygen_oxidisers"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Primary hazards include thermal stress, atmospheric stripping, tidal cracking, and solvent instability. Extreme heat eliminates fuel moisture, making wildfires impossible. Alternative heat paths are limited to geothermal flux and chemical redox. Game mechanics will apply damage and trait penalties based on proximity to the magma ocean, escape flux, and terminator stability, with uncertainty near any atmospheric thickening events."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Primary hazards include thermal stress, atmospheric stripping, tidal cracking, and solvent instability. Extreme heat eliminates fuel moisture, making wildfires impossible. Alternative heat paths are limited to geothermal flux and chemical redox. Game mechanics will apply damage and trait penalties based on proximity to the magma ocean, escape flux, and terminator stability, with uncertainty near any atmospheric thickening events.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "hazards"
+    }
+  ],
+  "quantities": {
+    "gravity_g": {
+      "value": 1.442056895469621,
+      "formula_or_source": "g/g0 = M_earth / R_earth^2",
+      "inputs": {
+        "mass_earth": 4.07660518,
+        "radius_earth": 1.68135
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "mass_earth": "measured",
+        "radius_earth": "measured"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "escape_velocity_m_s": {
+      "value": 17406.01686746303,
+      "formula_or_source": "sqrt(2*g0*R_earth*M/R)",
+      "inputs": {
+        "mass_earth": 4.07660518,
+        "radius_earth": 1.68135
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "mass_earth": "measured",
+        "radius_earth": "measured"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "teq_k": {
+      "value": 1806.0955461497638,
+      "formula_or_source": "278.3 K * (L*(1-A)*f)^0.25 / sqrt(a); Full redistribution, no reflection; conventional global radiative upper temperature.",
+      "inputs": {
+        "star_luminosity_lsun": 0.5136,
+        "semi_major_axis_au": 0.017016,
+        "albedo": 0,
+        "redistribution_factor": 1
+      },
+      "confidence": "estimated",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "insolation_from_orbit_searth": {
+      "value": 1773.8220992372233,
+      "formula_or_source": "L/a^2",
+      "inputs": {
+        "star_luminosity_lsun": 0.5136,
+        "semi_major_axis_au": 0.017016
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "stellar_peak_wavelength_m": {
+      "value": 5.493406549763034e-07,
+      "formula_or_source": "Wien displacement: 2.897771955e-3 m K / T",
+      "inputs": {
+        "star_teff_k": 5275.0
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_teff_k": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "pressure_bar": {
+      "value": null,
+      "formula_or_source": "Pressure is not measured; no pressure-dependent claim.",
+      "inputs": [
+        "real.atmosphere"
+      ],
+      "confidence": "estimated",
+      "scenario": "unknown",
+      "reason": "Surface pressure is unconstrained due to extreme vaporization and rapid thermal escape. Without a measured volatile inventory, any pressure scenario remains speculative."
+    },
+    "molar_mass_g_mol": {
+      "value": null,
+      "formula_or_source": "No quantitative bulk mixture established by the seed.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "estimated",
+      "scenario": "unknown",
+      "reason": "No confirmed bulk composition exists. Silicate and metal vapors may dominate locally, but long-term retention is doubtful without a thick envelope."
+    },
+    "o2_pct": {
+      "value": 0,
+      "formula_or_source": "Conditional anoxic atmosphere; no oxygen-producing biosphere assumed.",
+      "inputs": [
+        "oxygen_oxidisers"
+      ],
+      "confidence": "speculative",
+      "scenario": "anoxic",
+      "reason": "Partial pressure of oxygen is effectively zero. The environment is strongly reducing, dominated by metal vapors and silicate gases. Combustion thresholds are irrelevant without free oxygen."
+    },
+    "temperature_k": {
+      "value": 1806.0955461497638,
+      "formula_or_source": "L-EXO40 starting thermal proxy: radiative Teq times scenario factor; not a measured surface temperature.",
+      "inputs": {
+        "teq_k": 1806.0955461497638,
+        "factor": 1
+      },
+      "confidence": "speculative",
+      "scenario": "radiative_proxy",
+      "reason": "Without a substantial greenhouse blanket, dayside temperature tracks radiative equilibrium. Night-side cooling is rapid, but the dayside proxy remains the dominant constraint."
+    },
+    "tidal_lock_timescale_s": {
+      "value": 80983990.03782195,
+      "formula_or_source": "t = omega*a^6*I*Q/(3*G*Mstar^2*k2*R^5), I = c*M*R^2; L-EXO40 starting rocky-body dissipation and initial day; constant-Q despinning approximation, referee tests suitability.",
+      "inputs": {
+        "mass_earth": 4.07660518,
+        "radius_earth": 1.68135,
+        "star_mass_msun": 0.82,
+        "semi_major_axis_au": 0.017016,
+        "initial_rotation_s": 86400,
+        "moment_coefficient": 0.33,
+        "tidal_q": 100,
+        "love_k2": 0.3
+      },
+      "confidence": "speculative"
+    },
+    "scale_height_m": {
+      "value": null,
+      "formula_or_source": "Unknown: required inputs unavailable. R*T/(mu*g), ideal-gas isothermal approximation",
+      "inputs": {
+        "temperature_k": 1806.0955461497638,
+        "molar_mass_g_mol": null,
+        "gravity_g": 1.442056895469621
+      },
+      "confidence": "speculative"
+    },
+    "water_boiling_k": {
+      "value": null,
+      "formula_or_source": "Unknown: required inputs unavailable. IAPWS 1992 saturation curve, triple to critical point",
+      "inputs": {
+        "pressure_bar": null
+      },
+      "confidence": "speculative"
+    },
+    "jeans_parameter": {
+      "value": null,
+      "formula_or_source": "Unknown: required inputs unavailable. GMm/(k*T_exobase*r_exobase); L-EXO40 starting hot extended exobase scenario; referee must justify against irradiation.",
+      "inputs": {
+        "temperature_k": 3000,
+        "molecular_mass_u": null,
+        "mass_earth": 4.07660518,
+        "exobase_radius_earth": 1.849485
+      },
+      "confidence": "speculative"
+    },
+    "oxygen": {
+      "value": null,
+      "formula_or_source": "D-28 starting gates; dry exposed-atmosphere scenario only; underwater all gates are false.",
+      "inputs": [
+        "quantities.pressure_bar",
+        "quantities.o2_pct"
+      ],
+      "confidence": "speculative"
+    }
+  },
+  "assumptions": {
+    "pressure": {
+      "value": "unknown",
+      "reason": "Surface pressure is unconstrained due to extreme vaporization and rapid thermal escape. Without a measured volatile inventory, any pressure scenario remains speculative."
+    },
+    "atmosphere": {
+      "value": "unknown",
+      "reason": "No confirmed bulk composition exists. Silicate and metal vapors may dominate locally, but long-term retention is doubtful without a thick envelope."
+    },
+    "oxygen": {
+      "value": "anoxic",
+      "reason": "Partial pressure of oxygen is effectively zero. The environment is strongly reducing, dominated by metal vapors and silicate gases. Combustion thresholds are irrelevant without free oxygen."
+    },
+    "radiative": {
+      "value": "blackbody",
+      "reason": "Molten rock exhibits low reflectivity. Stable reflective clouds are unlikely at these temperatures, making a near-zero albedo the most defensible proxy."
+    },
+    "tides": {
+      "value": "rocky",
+      "reason": "High density and terrestrial mass indicate a differentiated silicate-iron body. Tidal dissipation follows rocky rheology, driving internal heating and crustal flexure."
+    },
+    "exobase": {
+      "value": "hot_extended",
+      "reason": "Intense irradiation and surface vaporization create a thermally expanded exosphere. Light elements and metal vapors readily escape, pushing the exobase outward."
+    },
+    "thermal": {
+      "value": "radiative_proxy",
+      "reason": "Without a substantial greenhouse blanket, dayside temperature tracks radiative equilibrium. Night-side cooling is rapid, but the dayside proxy remains the dominant constraint."
+    }
+  }
+}

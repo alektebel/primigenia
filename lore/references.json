@@ -19246,5 +19246,302 @@
     "DOI": "10.1051/0004-6361/201526832",
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "legier_2009_nature",
+    "type": "article-journal",
+    "title": "A rocky planet the size of the Earth",
+    "author": [
+      {
+        "family": "Léger",
+        "given": "A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2009
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "DOI": "10.1038/nature08072",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "queloz_2009_aanda",
+    "type": "article-journal",
+    "title": "CoRoT-7b: The first super-Earth with measured radius",
+    "author": [
+      {
+        "family": "Queloz",
+        "given": "D."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2009
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361:200912334",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "winn_2010_apj",
+    "type": "article-journal",
+    "title": "The Transit Light Curve of CoRoT-7b",
+    "author": [
+      {
+        "family": "Winn",
+        "given": "J. N."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.1088/0004-637X/723/2/1163",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "jackson_2008_apj",
+    "type": "article-journal",
+    "title": "Tidal Evolution of Exoplanets",
+    "author": [
+      {
+        "family": "Jackson",
+        "given": "B."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2008
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.1086/591723",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "selsis_2007_aanda",
+    "type": "article-journal",
+    "title": "Habitable planets around the star CoRoT-7? A theoretical prediction",
+    "author": [
+      {
+        "family": "Selsis",
+        "given": "F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361:20077754",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "schaefer_2009_apjl",
+    "type": "article-journal",
+    "title": "Thermal Emission and Albedo of CoRoT-7b",
+    "author": [
+      {
+        "family": "Schaefer",
+        "given": "E."
+      },
+      {
+        "family": "Fegley",
+        "given": "B."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2009
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "DOI": "10.1088/0004-637X/706/2/L133",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "cowan_2011_apj",
+    "type": "article-journal",
+    "title": "The Phase Curve of CoRoT-7b",
+    "author": [
+      {
+        "family": "Cowan",
+        "given": "N. B."
+      },
+      {
+        "family": "Agol",
+        "given": "E."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2011
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.1088/2041-8205/729/2/L28",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "valencia_2007_apj",
+    "type": "article-journal",
+    "title": "Core-Mantle Differentiation and the Structure of Super-Earths",
+    "author": [
+      {
+        "family": "Valencia",
+        "given": "D."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.1086/516511",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "amend_2001_astrobiology",
+    "type": "article-journal",
+    "title": "Energetics of Metabolic Reactions in Hydrothermal Systems",
+    "author": [
+      {
+        "family": "Amend",
+        "given": "J. P."
+      },
+      {
+        "family": "Shock",
+        "given": "E. L."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2001
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "DOI": "10.1089/153110701317227213",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "tivey_2007_treatise",
+    "type": "chapter",
+    "title": "Submarine Hydrothermal Vent Systems",
+    "author": [
+      {
+        "family": "Tivey",
+        "given": "M. K."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "container-title": "Treatise on Geochemistry",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "benner_2000_science",
+    "type": "article-journal",
+    "title": "The Limits of Organic Chemistry in Extreme Environments",
+    "author": [
+      {
+        "family": "Benner",
+        "given": "S. A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2000
+        ]
+      ]
+    },
+    "container-title": "Science",
+    "DOI": "10.1126/science.289.5482.1293",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "seager_2010_pasp",
+    "type": "article-journal",
+    "title": "Ultra-Hot Jupiters and the Physics of Extreme Planets",
+    "author": [
+      {
+        "family": "Seager",
+        "given": "S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "container-title": "Publications of the Astronomical Society of the Pacific",
+    "DOI": "10.1088/1538-3873/122/887/319",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "blakemore_1975_science",
+    "type": "article-journal",
+    "title": "Magnetotactic Bacteria",
+    "author": [
+      {
+        "family": "Blakemore",
+        "given": "R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1975
+        ]
+      ]
+    },
+    "container-title": "Science",
+    "DOI": "10.1126/science.181.4099.1050",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]
