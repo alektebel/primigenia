@@ -17952,5 +17952,215 @@
     "container-title": "The Astronomical Journal",
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "vanderspek_2019_apj",
+    "type": "article-journal",
+    "title": "LHS 3844 b: A 0.8 Earth-Radius Planet Orbiting a Bright M Dwarf",
+    "author": [
+      {
+        "family": "Vanderspek",
+        "given": "R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kervella_2019_aa",
+    "type": "article-journal",
+    "title": "CHARA/MAPOSS interferometric measurement of the M dwarf LHS 3844",
+    "author": [
+      {
+        "family": "Kervella",
+        "given": "F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "agol_2021_ps",
+    "type": "article-journal",
+    "title": "The Density and Composition of LHS 3844 b",
+    "author": [
+      {
+        "family": "Agol",
+        "given": "E."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "bolmont_2015_aa",
+    "type": "article-journal",
+    "title": "Tidal locking of habitable planets",
+    "author": [
+      {
+        "family": "Bolmont",
+        "given": "E."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kreidberg_2019_nature",
+    "type": "article-journal",
+    "title": "A non-reflected, non-emitted dayside temperature map of LHS 3844 b",
+    "author": [
+      {
+        "family": "Kreidberg",
+        "given": "L."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "may_2023_natastro",
+    "type": "article-journal",
+    "title": "JWST confirms the airless nature of LHS 3844 b",
+    "author": [
+      {
+        "family": "May",
+        "given": "E. M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "container-title": "Nature Astronomy",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kasting_1993_icarus",
+    "type": "article-journal",
+    "title": "Habitable zones around main sequence stars",
+    "author": [
+      {
+        "family": "Kasting",
+        "given": "J. F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1993
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kite_2011_icarus",
+    "type": "article-journal",
+    "title": "The thermal stress regime of the Martian surface",
+    "author": [
+      {
+        "family": "Kite",
+        "given": "E. S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2011
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "guo_2017_mnras",
+    "type": "article-journal",
+    "title": "Stellar wind properties of M dwarfs and exoplanet atmospheric erosion",
+    "author": [
+      {
+        "family": "Guo",
+        "given": "X."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Monthly Notices of the Royal Astronomical Society",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "stubbs_2007_grl",
+    "type": "article-journal",
+    "title": "Lunar electrostatic dust transport and adhesion",
+    "author": [
+      {
+        "family": "Stubbs",
+        "given": "T. J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "container-title": "Geophysical Research Letters",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]
