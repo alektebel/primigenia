@@ -14118,5 +14118,512 @@
     "container-title": "Journal of Physical and Chemical Reference Data",
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "vanderburg2020",
+    "type": "article-journal",
+    "title": "A habitable-zone Earth-sized planet rescued from false positive status",
+    "author": [
+      {
+        "family": "Vanderburg",
+        "given": "Andrew"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2020
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kiang2007",
+    "type": "article-journal",
+    "title": "Spectral signatures of photosynthesis. I. Review of Earth organisms",
+    "author": [
+      {
+        "family": "Kiang",
+        "given": "Nancy Y."
+      },
+      {
+        "family": "Siefert",
+        "given": "Janet"
+      },
+      {
+        "family": "Govindjee",
+        "given": ""
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "luger2015",
+    "type": "article-journal",
+    "title": "Extreme water loss and abiotic O2 buildup on planets throughout the habitable zones of M dwarfs",
+    "author": [
+      {
+        "family": "Luger",
+        "given": "Rodrigo"
+      },
+      {
+        "family": "Barnes",
+        "given": "Rory"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "hamano2013",
+    "type": "article-journal",
+    "title": "Emergence of two types of terrestrial planet on solidification of magma ocean",
+    "author": [
+      {
+        "family": "Hamano",
+        "given": "Keiko"
+      },
+      {
+        "family": "Abe",
+        "given": "Yutaka"
+      },
+      {
+        "family": "Genda",
+        "given": "Hidenori"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2013
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "segura2010",
+    "type": "article-journal",
+    "title": "The effect of a strong stellar flare on the atmospheric chemistry of an Earth-like planet orbiting an M dwarf",
+    "author": [
+      {
+        "family": "Segura",
+        "given": "Antigona"
+      },
+      {
+        "family": "Walkowicz",
+        "given": "Lucianne M."
+      },
+      {
+        "family": "Meadows",
+        "given": "Victoria"
+      },
+      {
+        "family": "Kasting",
+        "given": "James"
+      },
+      {
+        "family": "Hawley",
+        "given": "Suzanne"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "owen2012",
+    "type": "article-journal",
+    "title": "Planetary evaporation by UV and X-ray radiation: basic hydrodynamics",
+    "author": [
+      {
+        "family": "Owen",
+        "given": "James E."
+      },
+      {
+        "family": "Jackson",
+        "given": "Alan P."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2012
+        ]
+      ]
+    },
+    "container-title": "Monthly Notices of the Royal Astronomical Society",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "barnes2017",
+    "type": "article-journal",
+    "title": "Tidal locking timescale of exoplanets",
+    "author": [
+      {
+        "family": "Barnes",
+        "given": "Rory"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Celestial Mechanics and Dynamical Astronomy",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "rogers2015",
+    "type": "article-journal",
+    "title": "Most 1.6 Earth-radius planets are not rocky",
+    "author": [
+      {
+        "family": "Rogers",
+        "given": "Leslie A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "zahnle2017",
+    "type": "article-journal",
+    "title": "The cosmic shoreline: the evidence that escape determines which planets have atmospheres, and what this may mean for Proxima Centauri b",
+    "author": [
+      {
+        "family": "Zahnle",
+        "given": "Kevin J."
+      },
+      {
+        "family": "Catling",
+        "given": "David C."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "foley2018",
+    "type": "article-journal",
+    "title": "Carbon cycling and habitability of massive Earth-like exoplanets",
+    "author": [
+      {
+        "family": "Foley",
+        "given": "Bradford J."
+      },
+      {
+        "family": "Smye",
+        "given": "Andrew J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "joshi1997",
+    "type": "article-journal",
+    "title": "Simulations of the atmospheres of synchronously rotating terrestrial planets orbiting M dwarfs: conditions for atmospheric collapse and the implications for habitability",
+    "author": [
+      {
+        "family": "Joshi",
+        "given": "M. M."
+      },
+      {
+        "family": "Haberle",
+        "given": "R. M."
+      },
+      {
+        "family": "Reynolds",
+        "given": "R. T."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1997
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "wordsworth2015",
+    "type": "article-journal",
+    "title": "Atmospheric heat redistribution and collapse on tidally locked rocky planets",
+    "author": [
+      {
+        "family": "Wordsworth",
+        "given": "Robin"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "yang2013",
+    "type": "article-journal",
+    "title": "Stabilizing cloud feedback dramatically expands the habitable zone of tidally locked planets",
+    "author": [
+      {
+        "family": "Yang",
+        "given": "Jun"
+      },
+      {
+        "family": "Cowan",
+        "given": "Nicolas B."
+      },
+      {
+        "family": "Abbot",
+        "given": "Dorian S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2013
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "watson1978",
+    "type": "article-journal",
+    "title": "Methanogenesis, fires and the regulation of atmospheric oxygen",
+    "author": [
+      {
+        "family": "Watson",
+        "given": "Andrew"
+      },
+      {
+        "family": "Lovelock",
+        "given": "James E."
+      },
+      {
+        "family": "Margulis",
+        "given": "Lynn"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1978
+        ]
+      ]
+    },
+    "container-title": "BioSystems",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "catling2017",
+    "type": "book",
+    "title": "Atmospheric Evolution on Inhabited and Lifeless Worlds",
+    "author": [
+      {
+        "family": "Catling",
+        "given": "David C."
+      },
+      {
+        "family": "Kasting",
+        "given": "James F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Cambridge University Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kasting2003",
+    "type": "article-journal",
+    "title": "Evolution of a habitable planet",
+    "author": [
+      {
+        "family": "Kasting",
+        "given": "James F."
+      },
+      {
+        "family": "Catling",
+        "given": "David"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2003
+        ]
+      ]
+    },
+    "container-title": "Annual Review of Astronomy and Astrophysics",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "pace2001",
+    "type": "article-journal",
+    "title": "The universal nature of biochemistry",
+    "author": [
+      {
+        "family": "Pace",
+        "given": "Norman R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2001
+        ]
+      ]
+    },
+    "container-title": "Proceedings of the National Academy of Sciences",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "petkowski2020",
+    "type": "article-journal",
+    "title": "On the potential of silicon as a building block for life",
+    "author": [
+      {
+        "family": "Petkowski",
+        "given": "Janusz Jurand"
+      },
+      {
+        "family": "Bains",
+        "given": "William"
+      },
+      {
+        "family": "Seager",
+        "given": "Sara"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2020
+        ]
+      ]
+    },
+    "container-title": "Life",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "pierrehumbert2010",
+    "type": "book",
+    "title": "Principles of Planetary Climate",
+    "author": [
+      {
+        "family": "Pierrehumbert",
+        "given": "Raymond T."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "container-title": "Cambridge University Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "iapws2007",
+    "type": "report",
+    "title": "Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam",
+    "author": [
+      {
+        "family": "International Association for the Properties of Water and Steam",
+        "given": ""
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]
