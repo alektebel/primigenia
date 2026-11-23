@@ -15383,5 +15383,531 @@
     "container-title": "Cambridge University Press",
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "gillon_2017_seven",
+    "type": "article-journal",
+    "title": "Seven temperate terrestrial planets around the nearby ultracool dwarf star TRAPPIST-1",
+    "author": [
+      {
+        "family": "Gillon",
+        "given": "Michaël"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "van_grootel_2018_stellar",
+    "type": "article-journal",
+    "title": "Stellar Parameters for TRAPPIST-1",
+    "author": [
+      {
+        "family": "Van Grootel",
+        "given": "Valérie"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "vida_2017_flaring",
+    "type": "article-journal",
+    "title": "Frequent Flaring in the TRAPPIST-1 System - Unsuited for Life?",
+    "author": [
+      {
+        "family": "Vida",
+        "given": "Krisztián"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "agol_2021_refining",
+    "type": "article-journal",
+    "title": "Refining the Transit-timing and Photometric Analysis of TRAPPIST-1: Masses, Radii, Densities, Dynamics, and Ephemerides",
+    "author": [
+      {
+        "family": "Agol",
+        "given": "Eric"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "container-title": "The Planetary Science Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "grimm_2018_nature",
+    "type": "article-journal",
+    "title": "The nature of the TRAPPIST-1 exoplanets",
+    "author": [
+      {
+        "family": "Grimm",
+        "given": "Simon L."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "luger_2017_resonant",
+    "type": "article-journal",
+    "title": "A seven-planet resonant chain in TRAPPIST-1",
+    "author": [
+      {
+        "family": "Luger",
+        "given": "Rodrigo"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Nature Astronomy",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "turbet_2018_modeling",
+    "type": "article-journal",
+    "title": "Modeling climate diversity, tidal dynamics and the fate of volatiles on TRAPPIST-1 planets",
+    "author": [
+      {
+        "family": "Turbet",
+        "given": "Martin"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "wolf_2017_assessing",
+    "type": "article-journal",
+    "title": "Assessing the Habitability of the TRAPPIST-1 System Using a 3D Climate Model",
+    "author": [
+      {
+        "family": "Wolf",
+        "given": "Eric T."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "wordsworth_2015_atmospheric",
+    "type": "article-journal",
+    "title": "Atmospheric Heat Redistribution and Collapse on Tidally Locked Rocky Planets",
+    "author": [
+      {
+        "family": "Wordsworth",
+        "given": "Robin"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "bolmont_2017_water",
+    "type": "article-journal",
+    "title": "Water loss from terrestrial planets orbiting ultracool dwarfs: implications for the planets of TRAPPIST-1",
+    "author": [
+      {
+        "family": "Bolmont",
+        "given": "Emeline"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Monthly Notices of the Royal Astronomical Society",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "bourrier_2017_temporal",
+    "type": "article-journal",
+    "title": "Temporal Evolution of the High-energy Irradiation and Water Content of TRAPPIST-1 Exoplanets",
+    "author": [
+      {
+        "family": "Bourrier",
+        "given": "Vincent"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "The Astronomical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "mccollom_1999_methanogenesis",
+    "type": "article-journal",
+    "title": "Methanogenesis as a potential source of chemical energy for primary biomass production by autotrophic organisms in hydrothermal systems on Europa",
+    "author": [
+      {
+        "family": "McCollom",
+        "given": "Thomas M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1999
+        ]
+      ]
+    },
+    "container-title": "Journal of Geophysical Research",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "hoehler_2013_microbial",
+    "type": "article-journal",
+    "title": "Microbial life under extreme energy limitation",
+    "author": [
+      {
+        "family": "Hoehler",
+        "given": "Tori M."
+      },
+      {
+        "family": "Jørgensen",
+        "given": "Bo Barker"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2013
+        ]
+      ]
+    },
+    "container-title": "Nature Reviews Microbiology",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "davies_2010_heat",
+    "type": "article-journal",
+    "title": "Earth's surface heat flux",
+    "author": [
+      {
+        "family": "Davies",
+        "given": "J. Huw"
+      },
+      {
+        "family": "Davies",
+        "given": "D. R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "container-title": "Solid Earth",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "catling_2017_atmospheric",
+    "type": "book",
+    "title": "Atmospheric Evolution on Inhabited and Lifeless Worlds",
+    "author": [
+      {
+        "family": "Catling",
+        "given": "David C."
+      },
+      {
+        "family": "Kasting",
+        "given": "James F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Cambridge University Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "dorn_2017_generalized",
+    "type": "article-journal",
+    "title": "A generalized Bayesian inference method for constraining the interiors of super Earths and sub-Neptunes",
+    "author": [
+      {
+        "family": "Dorn",
+        "given": "Caroline"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "tian_2015_water",
+    "type": "article-journal",
+    "title": "Water contents of Earth-mass planets around M dwarfs",
+    "author": [
+      {
+        "family": "Tian",
+        "given": "Feng"
+      },
+      {
+        "family": "Ida",
+        "given": "Shigeru"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "Nature Geoscience",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "rackham_2018_transit",
+    "type": "article-journal",
+    "title": "The Transit Light Source Effect: False Spectral Features and Incorrect Densities for M-dwarf Transiting Planets",
+    "author": [
+      {
+        "family": "Rackham",
+        "given": "Benjamin V."
+      },
+      {
+        "family": "Apai",
+        "given": "Dániel"
+      },
+      {
+        "family": "Giampapa",
+        "given": "Mark S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "lincowski_2018_evolved",
+    "type": "article-journal",
+    "title": "Evolved Climates and Observational Discriminants for the TRAPPIST-1 Planetary System",
+    "author": [
+      {
+        "family": "Lincowski",
+        "given": "Andrew P."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "heng_2015_dynamics",
+    "type": "article-journal",
+    "title": "Atmospheric Dynamics of Hot Exoplanets",
+    "author": [
+      {
+        "family": "Heng",
+        "given": "Kevin"
+      },
+      {
+        "family": "Showman",
+        "given": "Adam P."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "Annual Review of Earth and Planetary Sciences",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "de_wit_2018_recon",
+    "type": "article-journal",
+    "title": "Atmospheric reconnaissance of the habitable-zone Earth-sized planets orbiting TRAPPIST-1",
+    "author": [
+      {
+        "family": "de Wit",
+        "given": "Julien"
+      },
+      {
+        "family": "Wakeford",
+        "given": "Hannah R."
+      },
+      {
+        "family": "Lewis",
+        "given": "Nikole K."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "Nature Astronomy",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "zieba_2023_no",
+    "type": "article-journal",
+    "title": "No thick carbon dioxide atmosphere on the rocky exoplanet TRAPPIST-1 c",
+    "author": [
+      {
+        "family": "Zieba",
+        "given": "Sebastian"
+      },
+      {
+        "family": "Kreidberg",
+        "given": "Laura"
+      },
+      {
+        "family": "Ducrot",
+        "given": "Elsa"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "nasa_exoplanet_archive_pscomppars",
+    "type": "webpage",
+    "title": "NASA Exoplanet Archive: Planetary Systems Composite Parameters",
+    "author": [
+      {
+        "family": "NASA Exoplanet Archive",
+        "given": ""
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]
