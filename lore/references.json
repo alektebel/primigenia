@@ -17533,5 +17533,202 @@
     "container-title": "Microbiology",
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "dittmann_2017",
+    "type": "article-journal",
+    "title": "A temperate rocky super-Earth transiting a nearby cool star",
+    "author": [
+      {
+        "family": "Dittmann",
+        "given": "Jason A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "DOI": "10.1038/nature21365",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "cadieux_2024",
+    "type": "article-journal",
+    "title": "Transmission spectroscopy of the habitable-zone exoplanet LHS 1140 b with JWST/NIRISS",
+    "author": [
+      {
+        "family": "Cadieux",
+        "given": "C."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "DOI": "10.3847/2041-8213/ad3323",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "zahnle_2017",
+    "type": "article-journal",
+    "title": "The Cosmic Shoreline: The Evidence that Escape Determines Which Planets Have Atmospheres, and What This May Mean for Proxima Centauri b",
+    "author": [
+      {
+        "family": "Zahnle",
+        "given": "Kevin J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.3847/1538-4357/843/2/130",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "koll_2015",
+    "type": "article-journal",
+    "title": "Atmospheric Heat Redistribution and Collapse on Tidally Locked Rocky Planets",
+    "author": [
+      {
+        "family": "Koll",
+        "given": "Daniel D. B."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.3847/0004-637X/806/2/180",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "mccollom_1999",
+    "type": "article-journal",
+    "title": "Methanogenesis as a Potential Source of Chemical Energy for Primary Biomass Production by Autotrophic Organisms in Hydrothermal Systems on Europa",
+    "author": [
+      {
+        "family": "McCollom",
+        "given": "T. Mark"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1999
+        ]
+      ]
+    },
+    "container-title": "Journal of Geophysical Research: Planets",
+    "DOI": "10.1029/1999JE001043",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "hoehler_2004",
+    "type": "article-journal",
+    "title": "Biological Energy Requirements as Quantitative Boundary Conditions for Life in the Subsurface",
+    "author": [
+      {
+        "family": "Hoehler",
+        "given": "Torben M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2004
+        ]
+      ]
+    },
+    "container-title": "Geobiology",
+    "DOI": "10.1111/j.1472-4669.2004.00033.x",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "vance_2018",
+    "type": "article-journal",
+    "title": "Geophysical Investigations of Habitability in Ice-Covered Ocean Worlds",
+    "author": [
+      {
+        "family": "Vance",
+        "given": "S. D."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "Journal of Geophysical Research: Planets",
+    "DOI": "10.1002/2017JE005495",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "van_dover_2000",
+    "type": "book",
+    "title": "The Ecology of Deep-Sea Hydrothermal Vents",
+    "author": [
+      {
+        "family": "Van Dover",
+        "given": "Cindy L."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2000
+        ]
+      ]
+    },
+    "container-title": "Princeton University Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kite_2016",
+    "type": "article-journal",
+    "title": "The habitability of the sub-Neptune LHS 1140 b",
+    "author": [
+      {
+        "family": "Kite",
+        "given": "E. S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.3847/0004-637X/823/2/108",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]

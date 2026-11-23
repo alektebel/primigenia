@@ -1,0 +1,478 @@
+{
+  "schema": "cpore.derivation/1",
+  "world": "exo_lehesa_1140b",
+  "real": {
+    "pl_name": "LHS 1140 b",
+    "iau_name": null,
+    "host": "LHS 1140",
+    "retrieved": "2026-11-21T13:44Z",
+    "source": "NASA Exoplanet Archive pscomppars",
+    "data_file": "lore/exoplanets/exoplanets-40.json",
+    "star_spectral_type": "M4.5 V",
+    "star_teff_k": 3096.0,
+    "star_mass_msun": 0.1844,
+    "star_radius_rsun": 0.2159,
+    "star_luminosity_lsun": 0.0038,
+    "star_age_gyr": 5.0,
+    "star_metallicity_dex": -0.15,
+    "star_activity": "rotation period 131.0 d (no activity index in the archive)",
+    "mass_earth": 5.6,
+    "radius_earth": 1.73,
+    "density_gcc": 5.9,
+    "gravity_g": 1.87,
+    "orbital_period_d": 24.73723,
+    "semi_major_axis_au": 0.0946,
+    "eccentricity": 0.043,
+    "insolation_searth": 0.43,
+    "teq_k": 226.0,
+    "tidal_locking": "possible",
+    "atmosphere": "JWST/NIRISS: H2-rich envelope ruled out; tentative hint of an N2-rich secondary atmosphere",
+    "atmosphere_status": "constrained",
+    "distance_ly": 48.88,
+    "discovery_year": 2017,
+    "discovery_method": "Transit",
+    "discovery_ref": "Dittmann et al. 2017",
+    "confidence": {
+      "mass_earth": "measured",
+      "radius_earth": "measured",
+      "density_gcc": "measured",
+      "gravity_g": "derived",
+      "tidal_locking": "estimated",
+      "teq_k": "measured"
+    },
+    "nulls": {}
+  },
+  "chain": [
+    {
+      "value": {
+        "class": "water_carbon",
+        "reason": "Carbon solubility and polymer complexity are maximized in liquid water. Speculative subglacial habitability relies on brine persistence under ice pressure and tidal warmth, not surface conditions. Silicon chemistry is disfavored by cryogenic surface temperatures, low thermal gradients, and lack of high-temperature mineral fluxes required for silicate polymerization."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Carbon solubility and polymer complexity are maximized in liquid water. Speculative subglacial habitability relies on brine persistence under ice pressure and tidal warmth, not surface conditions. Silicon chemistry is disfavored by cryogenic surface temperatures, low thermal gradients, and lack of high-temperature mineral fluxes required for silicate polymerization.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "biochemistry"
+    },
+    {
+      "value": {
+        "choice": "chemical",
+        "reason": "Stellar photons are heavily attenuated by ice and atmospheric scattering. Primary production must rely on chemical redox gradients driven by hydrothermal circulation and tidal flexing, analogous to icy moon analogues. Photosynthesis is demoted to negligible due to optical depth, making chemosynthesis the only viable primary producer budget."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Stellar photons are heavily attenuated by ice and atmospheric scattering. Primary production must rely on chemical redox gradients driven by hydrothermal circulation and tidal flexing, analogous to icy moon analogues. Photosynthesis is demoted to negligible due to optical depth, making chemosynthesis the only viable primary producer budget.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "energy_source"
+    },
+    {
+      "value": {
+        "choice": "water_carbon",
+        "reason": "Liquid water is thermodynamically stable only beneath the ice shell where pressure and tidal heat raise the local temperature above the brine eutectic. Surface and near-surface layers remain solid; solvent phase is strictly subglacial, requiring pressure-dependent phase modeling rather than surface radiative proxies."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Liquid water is thermodynamically stable only beneath the ice shell where pressure and tidal heat raise the local temperature above the brine eutectic. Surface and near-surface layers remain solid; solvent phase is strictly subglacial, requiring pressure-dependent phase modeling rather than surface radiative proxies.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "solvent_temperature"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Surface gravity compresses the ice shell and atmosphere, but the relevant pressure for biochemistry is the hydrostatic load at the ice-ocean interface. Pressure gradients dictate phase transitions, solubility limits, and metabolic work constraints, requiring conditional evaluation rather than fixed surface values."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Surface gravity compresses the ice shell and atmosphere, but the relevant pressure for biochemistry is the hydrostatic load at the ice-ocean interface. Pressure gradients dictate phase transitions, solubility limits, and metabolic work constraints, requiring conditional evaluation rather than fixed surface values.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "gravity_pressure"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Photosynthetically active radiation is extinguished within meters of the ice surface. Any surface or shallow subsurface life would rely on bioluminescence, chemiluminescence, or thermal sensing; true phototrophy is restricted to hypothetical ice-shelf cracks or future atmospheric thinning, making light availability strictly conditional."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Photosynthetically active radiation is extinguished within meters of the ice surface. Any surface or shallow subsurface life would rely on bioluminescence, chemiluminescence, or thermal sensing; true phototrophy is restricted to hypothetical ice-shelf cracks or future atmospheric thinning, making light availability strictly conditional.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "light"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Synchronous rotation is the likely end state given the orbital period and stellar mass. The substellar point is a permanent cold trap, while the nightside experiences extreme radiative cooling. Habitability is confined to the terminator or subsurface, independent of diurnal cycles, with tidal dissipation providing the necessary thermal variance.",
+        "tidal_locking": "possible",
+        "locks_within_stellar_age_under_scenario": true
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Synchronous rotation is the likely end state given the orbital period and stellar mass. The substellar point is a permanent cold trap, while the nightside experiences extreme radiative cooling. Habitability is confined to the terminator or subsurface, independent of diurnal cycles, with tidal dissipation providing the necessary thermal variance. Seed estimate only; Q, Love number, initial spin and rotation are not fixed; no numerical probability. Conditional indicator: t_lock < star_age_gyr * 1e9 * 365.25 * 86400 s.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "day_locking"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "With zero free oxygen, all oxidation-dependent technosphere gates are inactive. The anoxic state is stable because photochemical production is suppressed by ice opacity and rapid chemical scavenging in the reducing ocean. Gates only trigger if the atmosphere is artificially or naturally oxidized, keeping all metallurgy and combustion pathways closed."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; With zero free oxygen, all oxidation-dependent technosphere gates are inactive. The anoxic state is stable because photochemical production is suppressed by ice opacity and rapid chemical scavenging in the reducing ocean. Gates only trigger if the atmosphere is artificially or naturally oxidized, keeping all metallurgy and combustion pathways closed.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "oxygen_oxidisers"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "M-dwarf high-energy flares and superflares drive atmospheric erosion and surface sterilization on the dayside. The synchronous nightside faces permanent cryogenic freeze. Only the shielded subglacial ocean is protected, making radiation and thermal contrast the primary environmental filters that shape evolutionary pathways."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; M-dwarf high-energy flares and superflares drive atmospheric erosion and surface sterilization on the dayside. The synchronous nightside faces permanent cryogenic freeze. Only the shielded subglacial ocean is protected, making radiation and thermal contrast the primary environmental filters that shape evolutionary pathways.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "hazards"
+    }
+  ],
+  "quantities": {
+    "gravity_g": {
+      "value": 1.8710949246550166,
+      "formula_or_source": "g/g0 = M_earth / R_earth^2",
+      "inputs": {
+        "mass_earth": 5.6,
+        "radius_earth": 1.73
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "mass_earth": "measured",
+        "radius_earth": "measured"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "escape_velocity_m_s": {
+      "value": 20111.761032742765,
+      "formula_or_source": "sqrt(2*g0*R_earth*M/R)",
+      "inputs": {
+        "mass_earth": 5.6,
+        "radius_earth": 1.73
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "mass_earth": "measured",
+        "radius_earth": "measured"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "teq_k": {
+      "value": 205.48874856870086,
+      "formula_or_source": "278.3 K * (L*(1-A)*f)^0.25 / sqrt(a); Earth-like Bond albedo scenario, not a measurement.",
+      "inputs": {
+        "star_luminosity_lsun": 0.0038,
+        "semi_major_axis_au": 0.0946,
+        "albedo": 0.3,
+        "redistribution_factor": 1
+      },
+      "confidence": "estimated",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "insolation_from_orbit_searth": {
+      "value": 0.42462085827049684,
+      "formula_or_source": "L/a^2",
+      "inputs": {
+        "star_luminosity_lsun": 0.0038,
+        "semi_major_axis_au": 0.0946
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "stellar_peak_wavelength_m": {
+      "value": 9.359728536821706e-07,
+      "formula_or_source": "Wien displacement: 2.897771955e-3 m K / T",
+      "inputs": {
+        "star_teff_k": 3096.0
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_teff_k": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "pressure_bar": {
+      "value": 1,
+      "formula_or_source": "L-EXO40 starting scenario, not inferred pressure; referee must justify volatile inventory and retention.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "speculative",
+      "scenario": "terrestrial",
+      "reason": "Surface pressure set to terrestrial baseline at the ice-atmosphere interface. This value does not imply open-surface liquid stability; it merely defines the overburden for the ice shell. Ocean floor pressure will be significantly higher, governed by ice thickness and hydrostatic load, making surface boiling irrelevant to subsurface phase ceilings."
+    },
+    "molar_mass_g_mol": {
+      "value": 28.014,
+      "formula_or_source": "Conditional N2-dominated bulk gas; requires a retention and chemistry argument.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "speculative",
+      "scenario": "nitrogen",
+      "reason": "Transmission hints point to a heavy, secondary envelope dominated by molecular nitrogen. High molar mass and moderate surface gravity yield a large Jeans parameter at the exobase, ensuring long-term retention against stellar wind stripping and preserving the volatile inventory required for a secondary atmosphere."
+    },
+    "o2_pct": {
+      "value": 0,
+      "formula_or_source": "Conditional anoxic atmosphere; no oxygen-producing biosphere assumed.",
+      "inputs": [
+        "oxygen_oxidisers"
+      ],
+      "confidence": "speculative",
+      "scenario": "anoxic",
+      "reason": "Closed subglacial ocean and ice-shielded surface maintain a strictly reducing environment. No sustained photolytic or biological production is possible; all technosphere oxidation gates remain false until atmospheric exposure occurs, keeping the system firmly below flame and wildfire thresholds."
+    },
+    "temperature_k": {
+      "value": 256.86093571087605,
+      "formula_or_source": "L-EXO40 starting thermal proxy: radiative Teq times scenario factor; not a measured surface temperature.",
+      "inputs": {
+        "teq_k": 205.48874856870086,
+        "factor": 1.25
+      },
+      "confidence": "speculative",
+      "scenario": "greenhouse_proxy",
+      "reason": "The radiative proxy only models equilibrium at the ice-atmosphere interface, yielding temperatures below freshwater freezing. Bulk liquid water is excluded from the surface and must be confined to a subglacial layer via tidal heating, brine depression, and ice-shell pressure, stopping any implication that surface greenhouse effects alone yield liquid water."
+    },
+    "tidal_lock_timescale_s": {
+      "value": 59625557000173.63,
+      "formula_or_source": "t = omega*a^6*I*Q/(3*G*Mstar^2*k2*R^5), I = c*M*R^2; L-EXO40 starting rocky-body dissipation and initial day; constant-Q despinning approximation, referee tests suitability.",
+      "inputs": {
+        "mass_earth": 5.6,
+        "radius_earth": 1.73,
+        "star_mass_msun": 0.1844,
+        "semi_major_axis_au": 0.0946,
+        "initial_rotation_s": 86400,
+        "moment_coefficient": 0.33,
+        "tidal_q": 100,
+        "love_k2": 0.3
+      },
+      "confidence": "speculative"
+    },
+    "scale_height_m": {
+      "value": 4154.709133465723,
+      "formula_or_source": "R*T/(mu*g), ideal-gas isothermal approximation",
+      "inputs": {
+        "temperature_k": 256.86093571087605,
+        "molar_mass_g_mol": 28.014,
+        "gravity_g": 1.8710949246550166
+      },
+      "confidence": "speculative"
+    },
+    "water_boiling_k": {
+      "value": 372.75591695218964,
+      "formula_or_source": "IAPWS 1992 saturation curve, triple to critical point",
+      "inputs": {
+        "pressure_bar": 1
+      },
+      "confidence": "speculative"
+    },
+    "jeans_parameter": {
+      "value": 681.4141435826758,
+      "formula_or_source": "GMm/(k*T_exobase*r_exobase); L-EXO40 starting compact exobase scenario; referee must justify against irradiation.",
+      "inputs": {
+        "temperature_k": 1000,
+        "molecular_mass_u": 28.014,
+        "mass_earth": 5.6,
+        "exobase_radius_earth": 1.73
+      },
+      "confidence": "speculative"
+    },
+    "oxygen": {
+      "value": {
+        "o2_pct": 0,
+        "pressure_bar": 1,
+        "po2_bar": 0.0,
+        "underwater": false,
+        "flame": false,
+        "wildfire": false,
+        "wet_wildfire": false,
+        "open_fire": false
+      },
+      "formula_or_source": "D-28 starting gates; dry exposed-atmosphere scenario only; underwater all gates are false.",
+      "inputs": [
+        "quantities.pressure_bar",
+        "quantities.o2_pct"
+      ],
+      "confidence": "speculative"
+    }
+  },
+  "assumptions": {
+    "pressure": {
+      "value": "terrestrial",
+      "reason": "Surface pressure set to terrestrial baseline at the ice-atmosphere interface. This value does not imply open-surface liquid stability; it merely defines the overburden for the ice shell. Ocean floor pressure will be significantly higher, governed by ice thickness and hydrostatic load, making surface boiling irrelevant to subsurface phase ceilings."
+    },
+    "atmosphere": {
+      "value": "nitrogen",
+      "reason": "Transmission hints point to a heavy, secondary envelope dominated by molecular nitrogen. High molar mass and moderate surface gravity yield a large Jeans parameter at the exobase, ensuring long-term retention against stellar wind stripping and preserving the volatile inventory required for a secondary atmosphere."
+    },
+    "oxygen": {
+      "value": "anoxic",
+      "reason": "Closed subglacial ocean and ice-shielded surface maintain a strictly reducing environment. No sustained photolytic or biological production is possible; all technosphere oxidation gates remain false until atmospheric exposure occurs, keeping the system firmly below flame and wildfire thresholds."
+    },
+    "radiative": {
+      "value": "reflective",
+      "reason": "High Bond albedo arises from permanent ice cover on the substellar hemisphere and terminator cloud decks. The computed equilibrium temperature differs from the archive estimate solely due to albedo convention differences; both indicate a globally frozen surface, aligning the radiative scenario with observed ice reflectivity."
+    },
+    "tides": {
+      "value": "rocky",
+      "reason": "Tidal dissipation timescale is orders of magnitude shorter than the system age, making synchronous rotation highly probable under standard rocky dissipation models. Residual orbital eccentricity provides the flexing needed for internal heating, driving the hydrothermal activity that sustains the biosphere."
+    },
+    "exobase": {
+      "value": "warm_compact",
+      "reason": "A compact upper atmosphere is consistent with moderate stellar heating of a heavy envelope. The high Jeans parameter prevents rapid thermal escape, preserving the volatile inventory required for a secondary atmosphere and maintaining the pressure regime needed for ice-phase stability."
+    },
+    "thermal": {
+      "value": "greenhouse_proxy",
+      "reason": "The radiative proxy only models equilibrium at the ice-atmosphere interface, yielding temperatures below freshwater freezing. Bulk liquid water is excluded from the surface and must be confined to a subglacial layer via tidal heating, brine depression, and ice-shell pressure, stopping any implication that surface greenhouse effects alone yield liquid water."
+    }
+  }
+}
