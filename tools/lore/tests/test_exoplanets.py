@@ -1,5 +1,7 @@
 """Offline contracts for L-EXO40; all model and referee calls are mocked."""
 import copy
+import importlib.util
+import json
 from pathlib import Path
 import os
 import sys
@@ -28,6 +30,141 @@ def sheet():
 
 
 class ExoplanetTests(unittest.TestCase):
+    def test_repair_units_ambiguity_unknowns_and_tolerance(self):
+        s = sheet()
+        s['quantities']['escape_velocity_m_s'] = dict(value=12000)
+        for value, expected in [(12, 12000), ('12', 12000), (12.5, 12500)]:
+            f, _ = exoplanet.repair_fact(dict(claim='Escape velocity', value=value, unit='km/s'), s)
+            self.assertEqual(f['value'], expected)
+            self.assertEqual(f['unit'], 'm/s')
+            self.assertEqual(f['provenance']['derivation_key'], 'escape_velocity_m_s')
+        s['real']['star_teff_k'] = 278.3
+        s['real']['mass_earth'] = None
+        for fact in [dict(claim='Unknown', value=1, unit='unknown'),
+                     dict(claim='Mass', value=1, unit='M⊕'),
+                     dict(claim='Temperature', unit='K'),
+                     dict(claim='Gravity', value=float('nan'), unit='g'),
+                     dict(claim='Gravity', value=True, unit='g'),
+                     dict(claim='Gravity', value=1.1, unit='g'),
+                     dict(claim='Equilibrium stellar temperature', value=278.3, unit='K'),
+                     dict(claim='Life', value='state', unit='habitability')]:
+            self.assertIsNone(exoplanet.repair_fact(fact, s)[0], fact)
+        # Equalities apply to bounds too: a tiny mass cannot be laundered under an upper limit.
+        s['real']['confidence'] = {'gravity_g': 'upper_limit'}
+        self.assertIsNone(exoplanet.repair_fact(dict(claim='Gravity', value=.1, unit='g'), s)[0])
+        s['real']['mass_earth'] = 1
+        f, _ = exoplanet.repair_fact(dict(claim='Planet mass', value=1), s)
+        self.assertEqual(f['provenance']['derivation_key'], 'real.mass_earth')
+        f, _ = exoplanet.repair_fact(dict(claim='Unknown qualitative claim',
+            provenance={'derivation_key': 'biochemistry'}), s)
+        self.assertEqual(f['provenance']['derivation_key'], 'biochemistry')
+        f, _ = exoplanet.repair_fact(dict(claim='Uncertain setting',
+            provenance={'derivation_key': ['bad-key']}), s)
+        self.assertEqual(f['provenance']['derivation_key'], 'chain')
+
+    def test_sol_and_each_fallback_share_prompt_and_world_repair(self):
+        for provider in ('sol', 'skeptic', 'qwen'):
+            with self.subTest(provider=provider), tempfile.TemporaryDirectory() as d:
+                s = sheet()
+                w = dict(id='test_exo', kind='exoplanet', real=s['real'], name={'en': 'Test'},
+                         system={'star': 'Sun', 'position': 'test', 'distance_ly_from_sol': 1},
+                         derivation_file='lore/worlds/test_exo.derivation.json')
+                os.makedirs(os.path.join(d, 'lore/worlds'))
+                dump(s, os.path.join(d, w['derivation_file']))
+                dump([], os.path.join(d, 'lore/references.json'))
+                ctx = os.path.join(d, 'ctx.json'); dump(w, ctx)
+                with patch.dict(os.environ, NAN_API_KEY='offline-test-placeholder',
+                                LORE_CTX=ctx, LORE_RUNS_DIR=os.path.join(d, 'runs')):
+                    spec = importlib.util.spec_from_file_location('offline_chair',
+                        os.path.join(ROOT, 'tools/lore/council/council.py'))
+                    council = importlib.util.module_from_spec(spec)
+                    # ROOT is imported from lorelib during module loading.
+                    with patch('lorelib.ROOT', d): spec.loader.exec_module(council)
+                response = json.dumps(dict(facts=[dict(claim='Surface gravity', value=1, unit='g'),
+                    dict(claim='Equilibrium temperature', value=278.3, unit='K', derivation_key='wrong'),
+                    dict(claim='Planet mass', value=1, unit='M⊕', derivation_key='real.mass_earth'),
+                    dict(claim='Surface gravity', value=99, unit='g', derivation_key='gravity_g')]))
+                with patch.object(council, 'sol_chat', return_value=response if provider == 'sol' else '(failed)') as sol, \
+                     patch.object(council, 'oc_chat', return_value=response if provider == 'skeptic' else '(failed)') as oc, \
+                     patch.object(council, 'chat', return_value=response) as qwen:
+                    doc = council._chair_ask('system', 'task')
+                self.assertIn('real.mass_earth:', sol.call_args.args[1])
+                self.assertIn('Example qualitative fact:', sol.call_args.args[1])
+                self.assertEqual(oc.call_count, provider != 'sol')
+                self.assertEqual(qwen.call_count, provider == 'qwen')
+                dump(doc, os.path.join(d, 'chair_final.json'))
+                with patch.object(autoloop, 'ROOT', d), patch.object(autoloop, 'log'):
+                    self.assertEqual(autoloop.write_world(w, d), 3)
+                self.assertEqual(exoplanet.validate_facts(load(os.path.join(d, 'lore/worlds/test_exo.json')), s), [])
+                if provider == 'sol':
+                    import subprocess
+                    with patch.object(council.subprocess, 'run', return_value=
+                                      subprocess.CompletedProcess([], 1, '', 'usage limit')) as run, \
+                         patch.object(council.time, 'time', return_value=1000):
+                        self.assertEqual(council.sol_chat('system', 'task'), '(failed)')
+                        self.assertEqual(council.sol_chat('system', 'task'), '(failed)')
+                        run.assert_called_once()
+                    cooldown = os.path.join(d, 'sol_down_until')
+                    self.assertEqual(float(Path(cooldown).read_text()), 4600)
+                    os.remove(cooldown)
+                    with patch.object(council.subprocess, 'run', side_effect=FileNotFoundError):
+                        self.assertEqual(council.sol_chat('system', 'task'), '(failed)')
+
+    def test_chair_facts_repaired_before_world_publication(self):
+        s = sheet()
+        w = dict(id='test_exo', kind='exoplanet', name={'en': 'Test'},
+                 system={'star': 'Sun', 'position': 'test', 'distance_ly_from_sol': 1},
+                 real=s['real'], derivation_file='lore/worlds/test_exo.derivation.json')
+        facts = [dict(id='F1', claim='Surface gravity', value=1, unit='g'),
+                 dict(id='F2', claim='Equilibrium temperature', value=278.3, unit='K', derivation_key='bogus'),
+                 dict(id='F3', claim='Planet mass', value=1, unit='M⊕', derivation_key='real.mass_earth'),
+                 dict(id='F4', claim='Surface gravity', value=99, unit='g', derivation_key='gravity_g'),
+                 dict(id='F5', claim='Magic power', value=42, unit='watts'),
+                 dict(id='F6', claim='Chemical redox supports metabolism'),
+                 dict(id='F7', claim='An uncertain setting', derivation_key='bogus')]
+        before = copy.deepcopy(facts)
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, 'lore/worlds'))
+            dump(s, os.path.join(d, w['derivation_file']))
+            dump([], os.path.join(d, 'lore/references.json'))
+            dump({'facts': facts}, os.path.join(d, 'chair_final.json'))
+            with patch.object(autoloop, 'ROOT', d), patch.object(autoloop, 'log') as logs:
+                self.assertEqual(autoloop.write_world(w, d), 5)
+            doc = load(os.path.join(d, 'lore/worlds/test_exo.json'))
+            self.assertEqual(exoplanet.validate_facts(doc, s), [])
+            self.assertEqual([f['provenance']['derivation_key'] for f in doc['facts']],
+                             ['gravity_g', 'teq_k', 'real.mass_earth', 'energy_source', 'chain'])
+            self.assertTrue(logs.called)
+            self.assertEqual(load(os.path.join(d, w['derivation_file'])), s)
+        self.assertEqual(facts, before)
+
+    def test_numeric_validation_cannot_hide_behind_chain_or_unknown(self):
+        s = sheet()
+        for key, value in [('chain', 1), ('biochemistry', '42'), ('real.missing', 1), ('teq_k', 999)]:
+            world = dict(real=s['real'], facts=[dict(id='F1', value=value, unit='K',
+                         provenance={'derivation_key': key})])
+            self.assertTrue(exoplanet.validate_facts(world, s), key)
+
+    def test_toisa_catalog_requires_honest_lifelessness_and_does_not_use_bad_age(self):
+        seed = next(w for w in load(os.path.join(ROOT, 'tools/lore/council/worlds_seed.json'))
+                    if w['id'] == 'exo_toisa_561b')
+        catalog = exoplanet.derivation_catalog(seed)
+        self.assertEqual(set(catalog['options']['biochemistry']), {'probably_lifeless'})
+        choices = dict({k: dict(value=next(iter(v)), reason='Offline conditional scenario.')
+                        for k, v in catalog['options'].items()}, violation=None)
+        choices['tides']['value'] = 'rocky'
+        # Replay the contradictory choices seen before fix 2: dependencies are
+        # code-owned, so they cannot keep a hot global biosphere alive.
+        choices['biochemistry']['value'] = 'silicon_hot'
+        choices['solvent_temperature']['value'] = 'silicon_hot'
+        choices['energy_source']['value'] = 'chemical'
+        doc = exoplanet.assemble_sheet(seed, choices)
+        self.assertEqual(doc['chain'][0]['value']['class'], 'probably_lifeless')
+        self.assertEqual(doc['chain'][2]['value']['choice'], 'unknown')
+        self.assertEqual(doc['chain'][1]['value']['choice'], 'none')
+        self.assertIsNone(doc['chain'][5]['value']['locks_within_stellar_age_under_scenario'])
+        self.assertEqual(doc['real'], seed['real'])
+
     def test_computed_dry_run_three_biochemistries(self):
         seeds = load(os.path.join(ROOT, 'tools/lore/council/worlds_seed.json'))
         for cls in ('water_carbon', 'silicon_hot', 'probably_lifeless'):
@@ -341,6 +478,7 @@ class ExoplanetTests(unittest.TestCase):
             for f in world['facts']:
                 f['refs'] = ['balbi_frank_2023_oxygen_bottleneck']
                 f.pop('value', None)
+                f.pop('unit', None)
                 f['provenance'] = {'derivation_key': 'gravity_pressure'}
             wp = os.path.join(d, 'lore/worlds/test_exo.json')
             dp = os.path.join(d, world['derivation_file'])
@@ -351,7 +489,7 @@ class ExoplanetTests(unittest.TestCase):
             self.assertIn('docs/lore/worlds/test_exo.md', render.render_all(d))
             world['facts'][0].update(value=2, provenance={'derivation_key': 'real.mass_earth'})
             dump(world, wp)
-            self.assertTrue(any('contradicts real.mass_earth' in e for e in validate.validate_all(d)[0]))
+            self.assertTrue(any('numeric fact contradicts' in e for e in validate.validate_all(d)[0]))
             creature = load(os.path.join(d, 'lore/creatures/ecolumbre.json'))
             creature['world'] = wid
             dump(creature, os.path.join(d, 'lore/creatures/ecolumbre.json'))

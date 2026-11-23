@@ -7,7 +7,7 @@ World-parametric: set LORE_CTX=/path/ctx.json (written by autoloop.py: id, name,
 Without LORE_CTX the original Primigenia behaviour is unchanged. Resumable: existing files are skipped."""
 import json, os, sys, threading, urllib.request, random, re, time, subprocess, tempfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from exoplanet import FRAME as EXO_FRAME, CONTRACT as EXO_CONTRACT, derive_sheet, validate_sheet
+from exoplanet import FRAME as EXO_FRAME, CONTRACT as EXO_CONTRACT, derive_sheet, validate_sheet, fact_key_descriptions
 from lorelib import ROOT, dump, load
 
 URL = "https://api.nan.builders/v1/chat/completions"; KEY = os.environ["NAN_API_KEY"]; M = "qwen3.6"
@@ -20,7 +20,18 @@ CANON = CTX.get("canon_text") or open(os.path.join(HERE, "canon.md")).read()
 if CTX.get("kind") == "exoplanet":
     CANON += EXO_FRAME + "\nFIXED INPUTS:\n" + json.dumps({k: CTX.get(k) for k in ("id", "real", "biochem_hint", "exo_kind")}, ensure_ascii=False)
     dp = os.path.join(ROOT, "lore", "worlds", f"{CTX['id']}.derivation.json")
-    if os.path.exists(dp): CANON += "\nAUDITED DERIVATION (fixed):\n" + open(dp).read()
+    if os.path.exists(dp):
+        CANON += "\nAUDITED DERIVATION (fixed):\n" + open(dp).read()
+        EXO_FACT_RULES = ("\nEXACT VALID FACT derivation_key VALUES (use one per fact):\n" +
+            "\n".join(k + ': ' + v for k, v in fact_key_descriptions(load(dp)).items()) +
+            '\nExample qualitative fact: {"id":"F1","group":"biochemistry",'
+            '"claim":"The proposed biochemistry is conditional on the audited phase window.",'
+            '"justification":"See the derivation scenario.","derivation_key":"biochemistry"}.'
+            '\nNumeric facts must use a scalar quantity or real.FIELD key, the listed canonical unit, '
+            'and its exact checked value. Omit value and unit for qualitative facts. '
+            'Never add unsupported numeric estimates.\n')
+    else: EXO_FACT_RULES = ''
+else: EXO_FACT_RULES = ''
 HABITAT = CTX.get("habitat_word", "island")
 PC = os.path.join(D, "planet_canon.md")
 PLANET = open(PC).read() if os.path.exists(PC) else ""
@@ -101,13 +112,18 @@ def sol_chat(system, user):
     down = os.path.join(os.path.dirname(D), "sol_down_until")
     msg = f"Read the file {pf} and do the TASK. Output ONLY the requested answer."
     for a in range(5):
-        if os.path.exists(down) and time.time() < float(open(down).read() or 0): return "(failed)"
+        if os.path.exists(down) and time.time() < float(open(down).read() or 0):
+            print("sol cooldown: skipping chair until", open(down).read(), file=sys.stderr, flush=True)
+            return "(failed)"
         with solsem:
             try:
                 r = subprocess.run(["codex", "exec", "--skip-git-repo-check", "-m", SOL_MODEL["chair"], "-s", "read-only", msg], cwd=wd,
                                    stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
             except subprocess.TimeoutExpired:
                 print("sol timeout", a, file=sys.stderr, flush=True); continue
+            except OSError as e:
+                print("sol unavailable", type(e).__name__, file=sys.stderr, flush=True)
+                return "(failed)"
         out = ANSI.sub("", r.stdout)
         if "\ncodex\n" in out: out = out.rsplit("\ncodex\n", 1)[1]
         out = "\n".join(l for l in out.splitlines() if not l.startswith(("hook:", "tokens used"))).strip()
@@ -125,9 +141,15 @@ def persona(k):
 def ask(k, system, user, **kw):
     if k in SOL_MODEL:  # chair: sol, falling back to the DeepSeek skeptic via opencode, then qwen
         t = sol_chat(system, user)
-        if not t.startswith("(failed)"): return t
+        if not t.startswith("(failed)"):
+            _chair_provider(SOL_MODEL[k]); return t
+        print("chair fallback: sol unavailable; trying skeptic", file=sys.stderr, flush=True)
         t = oc_chat(OC_MODEL["skeptic"], system, user)
-        return t if not t.startswith("(failed)") else chat(system, user, **kw)
+        if not t.startswith("(failed)"):
+            _chair_provider(OC_MODEL["skeptic"]); return t
+        print("chair fallback: skeptic unavailable; trying qwen", file=sys.stderr, flush=True)
+        _chair_provider(M)
+        return chat(system, user, **kw)
     if k in CUR_MODEL: return cur_chat(CUR_MODEL[k], system, user)
     return oc_chat(OC_MODEL[k], system, user) if k in OC_MODEL else chat(system, user, **kw)
 
@@ -310,10 +332,15 @@ def _jload(text):
     return doc
 
 
+def _chair_provider(model):
+    with open(os.path.join(D, 'chair_providers.jsonl'), 'a') as stream:
+        stream.write(json.dumps(dict(time=time.time(), model=model)) + '\n')
+
+
 def _chair_ask(system, user):
-    """Chair = DeepSeek skeptic via opencode, fallback qwen."""
+    """Sol chair with the same deterministic publication repair for every fallback."""
     for attempt in range(3):
-        t = ask("skeptic", system, user, temp=0.3, max_tokens=12000) if attempt < 2 else chat(system, user, temp=0.3, max_tokens=20000)
+        t = ask("chair", system, user + EXO_FACT_RULES, temp=0.3, max_tokens=12000)
         if t.startswith("(failed)"): continue
         open(os.path.join(D, f"chair_raw_{int(time.time())}.txt"), "w").write(t)
         try: return _jload(t)
@@ -332,7 +359,7 @@ def chair_main():
     ref = _read(os.path.join(pd, "review_astrobio.md"))
     head = f"WORLD: {CTX.get('name', '?')} (id {CTX.get('id', '?')}, kind {kind}).\nNOTES:\n{CTX.get('notes', '')}\n\n"
     base = CANON + "\n" + head + "# PLANET DRAFTS\n" + drafts + "\n\n# PEER REVIEWS\n" + reviews + "\n\n# ASTROBIOLOGY REFEREE\n" + ref
-    sysmsg = ADV["skeptic"] + "\n\nYou are now the CHAIR of the council: merge the drafts into the world's canon facts."
+    sysmsg = persona("chair")
     p0 = os.path.join(D, "chair_0.json"); pr = os.path.join(D, "referee_chair.json"); pf = os.path.join(D, "chair_final.json")
     if not os.path.exists(p0):
         doc = None

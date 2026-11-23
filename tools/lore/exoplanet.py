@@ -255,6 +255,125 @@ def quota_report(seeds, sheets):
     return result
 
 
+# Canonical units and conservative claim vocabulary. Conversion changes representation,
+# never the underlying quantity. Unknown or ambiguous numeric claims are discarded.
+FACT_QUANTITIES = {
+    'gravity_g': ('g', ('gravity', 'gravedad')),
+    'teq_k': ('K', ('equilibrium', 'equilibrio', 'teq')),
+    'temperature_k': ('K', ('surface temperature', 'thermal proxy', 'temperatura superficial')),
+    'escape_velocity_m_s': ('m/s', ('escape',)),
+    'scale_height_m': ('m', ('scale height', 'altura de escala')),
+    'water_boiling_k': ('K', ('boiling', 'ebullición')),
+    'jeans_parameter': ('1', ('jeans',)),
+    'insolation_from_orbit_searth': ('S⊕', ('insolation', 'irradiation', 'insolación')),
+    'insolation_searth': ('S⊕', ('insolation', 'irradiation', 'insolación')),
+    'stellar_peak_wavelength_m': ('m', ('wavelength', 'wien', 'longitud de onda')),
+    'pressure_bar': ('bar', ('pressure', 'presión')),
+    'molar_mass_g_mol': ('g/mol', ('molar mass', 'molecular weight')),
+    'o2_pct': ('%', ('oxygen', 'o2', 'oxid', 'oxígeno')),
+    'tidal_lock_timescale_s': ('s', ('locking timescale', 'despin', 'tiempo de bloqueo')),
+    'mass_earth': ('M⊕', ('planet mass', 'mass bound', 'earth masses', 'masa')),
+    'radius_earth': ('R⊕', ('radius', 'radio')),
+    'density_gcc': ('g/cm3', ('density', 'densidad')),
+    'distance_ly': ('ly', ('distance', 'distancia')),
+    'orbital_period_d': ('d', ('orbital period', 'year', 'period', 'órbita')),
+    'semi_major_axis_au': ('AU', ('semi-major', 'semimajor', 'orbital distance')),
+    'eccentricity': ('1', ('eccentricity', 'excentricidad')),
+    'star_teff_k': ('K', ('star', 'stellar', 'host', 'estrella')),
+    'star_age_gyr': ('Gyr', ('age', 'edad')),
+    'star_luminosity_lsun': ('L⊙', ('luminosity', 'luminosidad')),
+    'star_mass_msun': ('M⊙', ('star mass', 'stellar mass', 'host mass')),
+    'star_radius_rsun': ('R⊙', ('star radius', 'stellar radius', 'host radius')),
+    'star_metallicity_dex': ('dex', ('metallicity', 'metalicidad')),
+    'discovery_year': ('year', ('discovery', 'discovered', 'descubrim')),
+}
+CHAIN_WORDS = {
+    'biochemistry': ('biochem', 'silicon', 'carbon', 'life', 'biosphere', 'bioquímica'),
+    'energy_source': ('energy', 'metabol', 'redox', 'photosynth', 'energía'),
+    'solvent_temperature': ('solvent', 'temperature', 'phase', 'thermal', 'temperatura'),
+    'gravity_pressure': ('gravity', 'pressure', 'atmosphere', 'envelope', 'gravedad'),
+    'light': ('light', 'spectrum', 'wavelength', 'sky', 'luz'),
+    'day_locking': ('tidal', 'locking', 'dayside', 'nightside', 'terminator', 'rotation'),
+    'oxygen_oxidisers': ('oxygen', 'oxid', 'fire', 'combust', 'oxígeno'),
+    'hazards': ('hazard', 'escape', 'erosion', 'radiation', 'flare', 'evapor', 'peligro'),
+}
+UNIT_ALIASES = {
+    'g': ('g', 1), 'g⊕': ('g', 1), 'g_earth': ('g', 1),
+    'k': ('K', 1), 'kelvin': ('K', 1), 'm/s': ('m/s', 1), 'km/s': ('m/s', 1000),
+    'm': ('m', 1), 'km': ('m', 1000), 'nm': ('m', 1e-9), 'μm': ('m', 1e-6),
+    'bar': ('bar', 1), 'pa': ('bar', 1e-5), 'kpa': ('bar', .01),
+    '%': ('%', 1), 'po₂%': ('%', 1), 'o2%': ('%', 1),
+    's⊕': ('S⊕', 1), 's_earth': ('S⊕', 1),
+    'm⊕': ('M⊕', 1), 'm_earth': ('M⊕', 1), 'r⊕': ('R⊕', 1), 'r_earth': ('R⊕', 1),
+    'm⊙': ('M⊙', 1), 'r⊙': ('R⊙', 1), 'l⊙': ('L⊙', 1),
+    'g/mol': ('g/mol', 1), 'g/cm3': ('g/cm3', 1), 'g/cm³': ('g/cm3', 1),
+    'ly': ('ly', 1), 'au': ('AU', 1), 'gyr': ('Gyr', 1), 'dex': ('dex', 1),
+    'd': ('d', 1), 'days': ('d', 1), 's': ('s', 1), 'year': ('year', 1),
+    '1': ('1', 1), 'dimensionless': ('1', 1), 'e': ('1', 1),
+}
+
+
+def fact_key_descriptions(sheet):
+    """Exact valid key inventory, also shared by repair and the chair prompt."""
+    result = {'chain': 'Generic qualitative link to the audited derivation; no numeric claims.'}
+    result.update({k: 'Qualitative ' + k.replace('_', ' ') + ' causal chain.' for k in CHAIN_KEYS})
+    for k, q in sheet.get('quantities', {}).items():
+        result[k] = f"{k.replace('_', ' ')}; value={q.get('value')!r}" + (
+            f"; unit={FACT_QUANTITIES[k][0]}" if k in FACT_QUANTITIES else '')
+    for k, v in sheet.get('real', {}).items():
+        result['real.' + k] = f"Immutable archive {k.replace('_', ' ')}; value={v!r}" + (
+            f"; unit={FACT_QUANTITIES[k][0]}" if k in FACT_QUANTITIES else '')
+    return result
+
+
+def repair_fact(fact, sheet):
+    """Return (copy, reason) or (None, reason); never fabricate or replace numbers."""
+    import copy
+    out = copy.deepcopy(fact)
+    key = out.get('provenance', {}).get('derivation_key')
+    if 'value' not in out and not out.get('unit'):
+        if not isinstance(key, str) or key not in fact_key_descriptions(sheet):
+            claim = out.get('claim', '').casefold()
+            scores = {k: sum(word in claim for word in words) for k, words in CHAIN_WORDS.items()}
+            key = max(scores, key=scores.get) if any(scores.values()) else 'chain'
+        out.setdefault('provenance', {})['derivation_key'] = key
+        return out, 'qualitative link'
+    value = out.get('value')
+    if isinstance(value, str):
+        try: value = float(value)
+        except ValueError: return None, 'value/unit fact has no checkable numeric value'
+    if not _number(value): return None, 'non-finite or missing numeric value'
+    unit = UNIT_ALIASES.get(str(out.get('unit', '')).casefold().replace(' ', ''))
+    if out.get('unit') and unit is None: return None, 'unknown numeric unit'
+    claim = out.get('claim', '').casefold()
+    candidates = []
+    for candidate in list(sheet.get('quantities', {})) + ['real.' + k for k in sheet.get('real', {})]:
+        field = candidate.removeprefix('real.')
+        spec = FACT_QUANTITIES.get(field)
+        if not spec: continue
+        canonical, words = spec
+        if unit and unit[0] != canonical: continue
+        score = sum(word in claim for word in words)
+        if not score and candidate != key: continue
+        expected = (sheet['real'][field] if candidate.startswith('real.') else sheet['quantities'][field].get('value'))
+        converted = value * (unit[1] if unit else 1)
+        # Fact equality remains strict even for archive upper/lower bounds.
+        if not _number(expected) or not _matches(converted, expected, absolute=1e-12): continue
+        candidates.append((candidate == key, score, candidate, converted, canonical))
+    if not candidates: return None, 'no matching checked quantity/value/unit'
+    candidates.sort(key=lambda c: (c[0], c[1]), reverse=True)
+    best = candidates[0]
+    if len(candidates) > 1 and best[:2] == candidates[1][:2]:
+        # A measured and computed copy of the same field is unambiguous.
+        if any(c[2].removeprefix('real.') != best[2].removeprefix('real.')
+               for c in candidates if c[:2] == best[:2]):
+            return None, 'ambiguous numeric quantity'
+    out['value'] = best[3]
+    if unit: out['unit'] = best[4]
+    out.setdefault('provenance', {})['derivation_key'] = best[2]
+    return out, 'checked numeric link'
+
+
 def validate_facts(world, sheet):
     """Facts use explicit keys; do not try to infer numbers out of prose."""
     errors = []
@@ -262,22 +381,16 @@ def validate_facts(world, sheet):
         errors.append('more than one violation across world and derivation')
     real = world.get('real', {})
     quantities = sheet.get('quantities', {})
-    keys = set(quantities) | set(CHAIN_KEYS) | {'real.' + k for k in real}
+    keys = set(quantities) | set(CHAIN_KEYS) | {'chain'} | {'real.' + k for k in real}
     for fact in world.get('facts', []):
         key = fact.get('provenance', {}).get('derivation_key')
         fid = fact.get('id')
         if not isinstance(key, str) or key not in keys:
             errors.append(f'{fid}: missing or invalid derivation_key'); continue
-        if 'value' not in fact: continue
-        value = fact['value']
-        if key.startswith('real.'):
-            field = key[5:]
-            if real[field] is not None and not _matches(value, real[field], real.get('confidence', {}).get(field, '')):
-                errors.append(f'{fid}: contradicts real.{field}')
-        elif key in quantities:
-            expected = quantities[key].get('value')
-            if not _matches(value, expected): errors.append(f'{fid}: contradicts derivation quantity {key}')
-        elif _number(value): errors.append(f'{fid}: numeric fact needs a quantity or real.FIELD key')
+        if 'value' not in fact and not fact.get('unit'): continue
+        repaired, reason = repair_fact(fact, sheet)
+        if repaired is None or repaired['provenance']['derivation_key'] != key:
+            errors.append(f'{fid}: numeric fact contradicts or lacks checked quantity ({reason})')
     return errors
 
 BIOCHEMISTRIES = {
@@ -418,6 +531,15 @@ def derivation_catalog(seed):
             options['thermal'][name] = _record(teq * factor,
                 'L-EXO40 starting thermal proxy: radiative Teq times scenario factor; not a measured surface temperature.',
                 {'teq_k': teq, 'factor': factor}, 'speculative')
+    # House silicon_hot window ends near 1500 K (lore/rules/derivation.md).
+    # If even the coolest offered radiative scenario exceeds it, support no
+    # global biosphere; localized cooler habitats need a separate audited model.
+    ultra_hot = (bool(options['radiative']) and quantities['teq_k']['value'] is not None
+                 and min(v.get('teq_k', math.inf) for v in options['radiative'].values()) > 1500)
+    if ultra_hot:
+        options['biochemistry'] = {'probably_lifeless': BIOCHEMISTRIES['probably_lifeless']}
+        options['energy_source'] = {'none': 'No supported biological primary production in this ultra-hot scenario.'}
+        options['solvent_temperature'] = {'unknown': 'No supported global biochemical solvent phase.'}
     return dict(quantities=quantities, options=options,
                 tidal_locking=_record(real.get('tidal_locking'),
                     'Seed estimate only; Q, Love number, initial spin and rotation are not fixed; no numerical probability.',
@@ -433,15 +555,30 @@ def assemble_sheet(seed, choices):
     options = catalog['options']
     if not isinstance(choices, dict) or set(choices) != set(options) | {'violation'}:
         raise ValueError('Return exactly the catalog choice keys plus violation')
-    selected = {}
-    for key, allowed in options.items():
-        item = choices[key]
+    for key, item in choices.items():
+        if key == 'violation': continue
         if not isinstance(item, dict) or set(item) != {'value', 'reason'}:
             raise ValueError(f'{key}: only value and reason allowed')
-        if not isinstance(item['value'], str) or item['value'] not in allowed:
+        if not isinstance(item['value'], str):
             raise ValueError(f'{key}: choose an offered option id')
         if not isinstance(item['reason'], str) or not item['reason'].strip():
             raise ValueError(f'{key}: qualitative reason required')
+    choices = copy.deepcopy(choices)
+    if set(options['biochemistry']) == {'probably_lifeless'}:
+        for key, value in [('biochemistry', 'probably_lifeless'), ('energy_source', 'none'),
+                           ('solvent_temperature', 'unknown')]:
+            choices[key] = dict(value=value, reason='Code constraint from lore/rules/derivation.md: '
+                'every offered radiative scenario exceeds the hot-biochemistry window; no supported global '
+                'biosphere, biological energy budget or solvent. Seed hint superseded; cooler local habitats '
+                'require a separate audited phase model. Abiotic redox is not metabolism.')
+    elif choices.get('biochemistry', {}).get('value') == 'probably_lifeless':
+        choices['energy_source'] = dict(value='none', reason='No supported biological primary production '
+            'on a probably lifeless world; abiotic energy gradients do not establish metabolism.')
+    selected = {}
+    for key, allowed in options.items():
+        item = choices[key]
+        if item['value'] not in allowed:
+            raise ValueError(f'{key}: choose an offered option id')
         selected[key] = allowed[item['value']]
     bio = choices['biochemistry']['value']
     if choices['solvent_temperature']['value'] not in ('unknown', bio):
@@ -499,7 +636,10 @@ def assemble_sheet(seed, choices):
             value['tidal_locking'] = catalog['tidal_locking']['value']
             age = seed['real'].get('star_age_gyr')
             value['locks_within_stellar_age_under_scenario'] = (tidal_time < age * 1e9 * 365.25 * 86400
-                if tidal_time is not None and _number(age) and age > 0 else None)
+                if tidal_time is not None and _number(age) and 0 < age <= 13.8 else None)
+            value['age_caveat'] = ('Archive age unusable for locking comparison: missing, invalid or exceeds '
+                                   'the 13.8 Gyr ceiling (seed real.nulls star.age_gyr_caveat).'
+                                   if not _number(age) or not 0 < age <= 13.8 else '')
         chain.append(_record(value, 'Qualitative choice under code-generated conditional scenarios; ' + choices[key]['reason'],
                              ['quantities.' + k for k in q] + ['real.' + k for k in ('tidal_locking', 'star_age_gyr', 'atmosphere') if k in seed['real']], 'speculative'))
         chain[-1]['key'] = key

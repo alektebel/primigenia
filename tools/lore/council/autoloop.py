@@ -14,7 +14,7 @@ LORE = os.path.dirname(HERE)
 ROOT = os.path.dirname(os.path.dirname(LORE))
 sys.path.insert(0, LORE)
 from lorelib import load, dump, slug, world_files
-from exoplanet import FRAME as EXO_FRAME, validate_sheet, validate_facts
+from exoplanet import FRAME as EXO_FRAME, validate_sheet, validate_facts, repair_fact
 RUNS = os.path.abspath(os.environ.get("LORE_RUNS_DIR", os.path.join(HERE, "runs")))
 DATE = datetime.date.today().isoformat()
 PY = sys.executable
@@ -152,16 +152,19 @@ def write_world(w, rd):
         g = str(f.get("group", "planet")).lower()
         g = g if g in GROUPS else ("planet" if "body" not in g else "planet")
         nf = {"id": fid, "group": g, "claim": str(f.get("claim", "")).strip() or "(no claim)", "justification": str(f.get("justification", "")).strip() or "see the claim",
-              "status": "retired" if f.get("status") == "retired" else "active", "provenance": {"council": "planet drafts + peer reviews + astrobio referee, merged by the chair (deepseek skeptic)"}}
+              "status": "retired" if f.get("status") == "retired" else "active", "provenance": {"council": "planet drafts + peer reviews + astrobio referee, merged by the council chair"}}
         if isinstance(f.get("value"), (int, float, str)) and f.get("value") != "": nf["value"] = f["value"]
         if f.get("unit"): nf["unit"] = str(f["unit"])
         if f.get("consequences"): nf["consequences"] = [str(x) for x in f["consequences"] if x]
         rf = [r for r in (f.get("refs") or []) if isinstance(r, str) and r in known]
         if w["kind"] == "exoplanet":
-            key = f.get("derivation_key")
-            if key not in set(derivation_key["key"] for derivation_key in derivation["chain"]) | set(derivation.get("quantities", {})) | {"real." + k for k in w["real"]}:
-                raise ValueError(f"fact {fid} missing valid derivation_key")
-            nf["provenance"]["derivation_key"] = key
+            nf["provenance"]["derivation_key"] = f.get("derivation_key")
+            nf, reason = repair_fact(nf, derivation)
+            if nf is None:
+                log(f"fact {fid} dropped: {reason}")
+                continue
+            if nf["provenance"]["derivation_key"] != f.get("derivation_key"):
+                log(f"fact {fid} repaired derivation_key: {f.get('derivation_key')!r} -> {nf['provenance']['derivation_key']}")
         if rf: nf["refs"] = rf
         facts.append(nf)
     sysd = ch.get("system") or {}

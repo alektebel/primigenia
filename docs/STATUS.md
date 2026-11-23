@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-11-22 (L-EXO40 derivation repair implemented locally; no live council run). Rewritten at the end of every session; keep it to one page.
+Updated 2026-11-23 (L-EXO40 fix 2 implemented locally; no live council run). Rewritten at the end of every session; keep it to one page.
 
 ## Focus now
 **Procedural creature movement that looks like the references.** Order (research plan `docs/research/procedural-locomotion.md`, tracker stages M0–M6):
@@ -29,7 +29,7 @@ Launch on the RTX: `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia
 | `devtools/options` | **Running** (Sonnet): F10 option mode, then phase 2 in-game notes (Shift+F8 flag, pins); brief `docs/briefs/dev-options.md`; tracker DT-OPT, DT-NOTES | Review, merge |
 | `art/world-light` | **Art lane A1, running** (Sonnet): world light follows the day cycle (D-25); brief `docs/briefs/world-light.md` | Review look-score compare + blind A/B; merge under A33 |
 | `lore/food-web` | **Lore lane, running** (Sonnet + council): Primigenia full food web; brief `docs/briefs/trophic-web.md` | Review validate + contact sheet; owner L-TROPHIC |
-| `lore/exoplanets-40` | **Derivation repair implemented, uncommitted Codex handoff**: Python computes physics and assembles immutable sheets; model chooses catalog options/prose; strict checker + astrobio acceptance retained. 49 lore tests pass, validate 0 errors / 47 existing warnings. 11 failed runs reset to pending, all prior files preserved. Report `docs/lore/exoplanets-derivation-fix.md` | Claude commit + main integration (139 commits ahead), review, then restart council. No live council run; Épsilon Indra effective-vs-equilibrium temperature needs seed review; owner L-EXO40 pending |
+| `lore/exoplanets-40` | **Fix 2 implemented, uncommitted Codex handoff**: deterministic world-fact key/value/unit repair; chair now calls sol with repaired fallbacks; ultra-hot lifelessness and unreliable-age constraints fix Toisa contradictions. 54 lore tests pass; validate 0 errors / 47 warnings. All 19 cached chairs write valid temporary worlds; 28 failed states/summaries archived and reset. Report `docs/lore/exoplanets-derivation-fix2.md` | Claude commit + main integration, review, then restart council. No live run or referee approval; owner L-EXO40 pending |
 | `tools/gaitopt` | merged as tooling; pilot failed (6/10 bodies fall) | Paused; D-02 |
 
 Integration follow-ups (owner): wild slot reserve for cousins (radial animals capped at 23 of 24); Garfio no longer charges before the first evolve; cave mesher not wired into the island; untracked debug files in cpore-wt/art-underwater.

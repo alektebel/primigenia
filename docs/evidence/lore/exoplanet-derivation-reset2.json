@@ -1,0 +1,257 @@
+{
+  "date": "2026-11-23",
+  "worlds": [
+    {
+      "world": "exo_glisa_12b",
+      "archive": "tools/lore/council/runs/exo_glisa_12b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "c6f0888cce8077f00327279c858b1fb4e37a85e81f76adeafa4faf3dcdd3daad",
+        "state.json": "9c4bd6da5093a771aa59802905a0e58a61abf42a82f90a2b38955261ecf895b5"
+      },
+      "log_sha256": "ea1f882fcc3470f8da30a76d90e7635c0494eb81aab0d26ff4e2fecf7993c4bd"
+    },
+    {
+      "world": "exo_kepleria_1649c",
+      "archive": "tools/lore/council/runs/exo_kepleria_1649c/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "19b1e6cf29cd16da0b38faedbc9983a9d096786b7b7ce67d23b4d0fd6573b3a1",
+        "state.json": "5ae6a631bb2d508edb1930294fb57bb341cd670bb8498f8ffb6bfb95f86d3fac"
+      },
+      "log_sha256": "7163232e5342a29688ea2ab04069306ce524ddb2954d723e40f68dd6af05145b"
+    },
+    {
+      "world": "exo_keplera_442b",
+      "archive": "tools/lore/council/runs/exo_keplera_442b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "b5a56962ed42ffaa9f6d63a166eedc92d89d2efb54af348e46aec31dd104c7d3",
+        "state.json": "a65d6d9dd90b3520f085c724adb0993bc9c13a5fca8052f25721a2e4e4988d2f"
+      },
+      "log_sha256": "1ae49115109217f3bf4cdb704e7aed768b60c68445a288132017f548d1118b91"
+    },
+    {
+      "world": "exo_proxima_bruma",
+      "archive": "tools/lore/council/runs/exo_proxima_bruma/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "c6f0888cce8077f00327279c858b1fb4e37a85e81f76adeafa4faf3dcdd3daad",
+        "state.json": "9c4bd6da5093a771aa59802905a0e58a61abf42a82f90a2b38955261ecf895b5"
+      },
+      "log_sha256": "d83f4d7f6914257c14f1b14657a9e899323ec54e0c8eab9116ee7ea7ce349ea7"
+    },
+    {
+      "world": "exo_toya_700d",
+      "archive": "tools/lore/council/runs/exo_toya_700d/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "b5a56962ed42ffaa9f6d63a166eedc92d89d2efb54af348e46aec31dd104c7d3",
+        "state.json": "a65d6d9dd90b3520f085c724adb0993bc9c13a5fca8052f25721a2e4e4988d2f"
+      },
+      "log_sha256": "73e7867330135a913520a22afbffe5b06b3b7671efcbe6aa81897733b340b723"
+    },
+    {
+      "world": "exo_trapista_1e",
+      "archive": "tools/lore/council/runs/exo_trapista_1e/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "19b1e6cf29cd16da0b38faedbc9983a9d096786b7b7ce67d23b4d0fd6573b3a1",
+        "state.json": "5ae6a631bb2d508edb1930294fb57bb341cd670bb8498f8ffb6bfb95f86d3fac"
+      },
+      "log_sha256": "51b89e81b00e7373f3cf4cab5a64643fa5fd904c6cc0c07ed8c63a65973a8db6"
+    },
+    {
+      "world": "exo_trapista_1f",
+      "archive": "tools/lore/council/runs/exo_trapista_1f/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "19b1e6cf29cd16da0b38faedbc9983a9d096786b7b7ce67d23b4d0fd6573b3a1",
+        "state.json": "5ae6a631bb2d508edb1930294fb57bb341cd670bb8498f8ffb6bfb95f86d3fac"
+      },
+      "log_sha256": "dda5bfd54013999806a85d263035f0c18d67a4252e408fdc7b6108373023ea3e"
+    },
+    {
+      "world": "exo_tegarda_b",
+      "archive": "tools/lore/council/runs/exo_tegarda_b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "19b1e6cf29cd16da0b38faedbc9983a9d096786b7b7ce67d23b4d0fd6573b3a1",
+        "state.json": "5ae6a631bb2d508edb1930294fb57bb341cd670bb8498f8ffb6bfb95f86d3fac"
+      },
+      "log_sha256": "315ea59c4d5dca4627038b4557b83e2b53ad0102dd59030669b9a4bb538a9ac1"
+    },
+    {
+      "world": "exo_gejo_1214b",
+      "archive": "tools/lore/council/runs/exo_gejo_1214b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "b5a56962ed42ffaa9f6d63a166eedc92d89d2efb54af348e46aec31dd104c7d3",
+        "state.json": "a65d6d9dd90b3520f085c724adb0993bc9c13a5fca8052f25721a2e4e4988d2f"
+      },
+      "log_sha256": "95a11ba501ad5387f42c66d337e56c58c4c00cc3c2ca850fe74f42b64e72dc2b"
+    },
+    {
+      "world": "exo_geyota_9827d",
+      "archive": "tools/lore/council/runs/exo_geyota_9827d/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "b5a56962ed42ffaa9f6d63a166eedc92d89d2efb54af348e46aec31dd104c7d3",
+        "state.json": "a65d6d9dd90b3520f085c724adb0993bc9c13a5fca8052f25721a2e4e4988d2f"
+      },
+      "log_sha256": "5820f97f4978ee2314e4b415bca7bba43f470601766606fcd1524b45c6a4dbaa"
+    },
+    {
+      "world": "exo_kadosbe",
+      "archive": "tools/lore/council/runs/exo_kadosbe/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "c6f0888cce8077f00327279c858b1fb4e37a85e81f76adeafa4faf3dcdd3daad",
+        "state.json": "9c4bd6da5093a771aa59802905a0e58a61abf42a82f90a2b38955261ecf895b5"
+      },
+      "log_sha256": "fade39d9c6468e919b9cce641eec2032fa8f0ecaa07cc880b04bc22878080526"
+    },
+    {
+      "world": "exo_keplar_22b",
+      "archive": "tools/lore/council/runs/exo_keplar_22b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "b5a56962ed42ffaa9f6d63a166eedc92d89d2efb54af348e46aec31dd104c7d3",
+        "state.json": "a65d6d9dd90b3520f085c724adb0993bc9c13a5fca8052f25721a2e4e4988d2f"
+      },
+      "log_sha256": "f8d75f363e8088ab2dd303c3c186b230790f050eac5390d1346b7d7ce2f1ac8c"
+    },
+    {
+      "world": "exo_lehesa_1140b",
+      "archive": "tools/lore/council/runs/exo_lehesa_1140b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "4adc98705a56bbda634ed2df50792ff7ab3c818421f5fe9585267250cc56875e",
+        "state.json": "4ba9470c3c27c05c2469a837fea00e34c8029ac33db78d529c47189e3031a3ec"
+      },
+      "log_sha256": "52b4a3eb4848761d0cf3164c0bd3c527f632a2ef61e0a8acff0532c952dfa207"
+    },
+    {
+      "world": "exo_elepe_791d",
+      "archive": "tools/lore/council/runs/exo_elepe_791d/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "b5a56962ed42ffaa9f6d63a166eedc92d89d2efb54af348e46aec31dd104c7d3",
+        "state.json": "a65d6d9dd90b3520f085c724adb0993bc9c13a5fca8052f25721a2e4e4988d2f"
+      },
+      "log_sha256": "1d9f801041e0369668f063b4a0d41121ae069543598efabdccf78a58291a2cdc"
+    },
+    {
+      "world": "exo_toirra_270d",
+      "archive": "tools/lore/council/runs/exo_toirra_270d/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "b5a56962ed42ffaa9f6d63a166eedc92d89d2efb54af348e46aec31dd104c7d3",
+        "state.json": "a65d6d9dd90b3520f085c724adb0993bc9c13a5fca8052f25721a2e4e4988d2f"
+      },
+      "log_sha256": "2fbb6df6995867f9e0ef9dd0aee3d633b6717dbf9a0d32a802f2dbd7f26e5860"
+    },
+    {
+      "world": "exo_gejina_486b",
+      "archive": "tools/lore/council/runs/exo_gejina_486b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "851e538bf628748c96fb7c909a3f1e4e2d058885865b2e3eb2120f5a970e39c6",
+        "state.json": "2c44d8699bba3a1a73d14a74d38cf48d1e6d5d1423fe5ec23ad8cb0481f75106"
+      },
+      "log_sha256": "d4be652865f75dade7c95dff4e7b76d0501cee4b35f0ec6d98e78ee6b07cb978"
+    },
+    {
+      "world": "exo_elache_3844b",
+      "archive": "tools/lore/council/runs/exo_elache_3844b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "497b4a5f6e04a19a1c8966cce3e406e2cbf9bed6fd32cc65e3579d9ee8dad246",
+        "state.json": "74710fef8b5f57127333213cee9245347d8c58fa8a9f798597795a9b2027ca8a"
+      },
+      "log_sha256": "86cc5d4233a639a82469623b928a84d0f95c09fe6a2502a20d650527ee46eb80"
+    },
+    {
+      "world": "exo_eletete_1445b",
+      "archive": "tools/lore/council/runs/exo_eletete_1445b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "595c3a9ece301aefa2ce57aab3300181971f39f75db00a949bd7816cdbf780c8",
+        "state.json": "29ce9d6fc791fe46ab5220630f099cec93d7e826532207f3f2d7d5f17116e14b"
+      },
+      "log_sha256": "284aa4d79728c196c701b4e6b605afa5a8aa52c370c12a90f2739c1c91c73a11"
+    },
+    {
+      "world": "exo_rosa_128b",
+      "archive": "tools/lore/council/runs/exo_rosa_128b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "19b1e6cf29cd16da0b38faedbc9983a9d096786b7b7ce67d23b4d0fd6573b3a1",
+        "state.json": "5ae6a631bb2d508edb1930294fb57bb341cd670bb8498f8ffb6bfb95f86d3fac"
+      },
+      "log_sha256": "c295a91b8e4a483261774d6585d375328ba034e03b083c20b4c78fcb5824a58d"
+    },
+    {
+      "world": "exo_trapista_1d",
+      "archive": "tools/lore/council/runs/exo_trapista_1d/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "851e538bf628748c96fb7c909a3f1e4e2d058885865b2e3eb2120f5a970e39c6",
+        "state.json": "2c44d8699bba3a1a73d14a74d38cf48d1e6d5d1423fe5ec23ad8cb0481f75106"
+      },
+      "log_sha256": "a40d293596670bfe9b1ef9ea875ed354e358d9a79f324692714f7ac125aabf8f"
+    },
+    {
+      "world": "exo_lobo_1069b",
+      "archive": "tools/lore/council/runs/exo_lobo_1069b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "7e6fb1000cdd09d95fda436e1bc6241fa0bea3b75edad4469663110fbd6d230e",
+        "state.json": "1a89ced71005aff91817932e4790b46f8b30a749050a220b24ce0a011187d0b9"
+      },
+      "log_sha256": "bbf59cef01a718a8530228f0c6b64f7272cb30c3d81e5b65843e95e1ba332f87"
+    },
+    {
+      "world": "exo_cancrina_55e",
+      "archive": "tools/lore/council/runs/exo_cancrina_55e/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "b5a56962ed42ffaa9f6d63a166eedc92d89d2efb54af348e46aec31dd104c7d3",
+        "state.json": "a65d6d9dd90b3520f085c724adb0993bc9c13a5fca8052f25721a2e4e4988d2f"
+      },
+      "log_sha256": "e54c64cdd0e1b7b2845903a1d59b45c1739ea982314023f0684a146993828f0a"
+    },
+    {
+      "world": "exo_corota_7b",
+      "archive": "tools/lore/council/runs/exo_corota_7b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "7e6fb1000cdd09d95fda436e1bc6241fa0bea3b75edad4469663110fbd6d230e",
+        "state.json": "1a89ced71005aff91817932e4790b46f8b30a749050a220b24ce0a011187d0b9"
+      },
+      "log_sha256": "bf98d31a4a401d195941214690c27e1864f21a31d90bb365c6c157c4655f8191"
+    },
+    {
+      "world": "exo_geju_367b",
+      "archive": "tools/lore/council/runs/exo_geju_367b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "595c3a9ece301aefa2ce57aab3300181971f39f75db00a949bd7816cdbf780c8",
+        "state.json": "29ce9d6fc791fe46ab5220630f099cec93d7e826532207f3f2d7d5f17116e14b"
+      },
+      "log_sha256": "52b2c3d6a50e1e416d8dd4e1908e36376d4c71ee3c2d4f2470d3bec62c36b090"
+    },
+    {
+      "world": "exo_kados_141b",
+      "archive": "tools/lore/council/runs/exo_kados_141b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "c6f0888cce8077f00327279c858b1fb4e37a85e81f76adeafa4faf3dcdd3daad",
+        "state.json": "9c4bd6da5093a771aa59802905a0e58a61abf42a82f90a2b38955261ecf895b5"
+      },
+      "log_sha256": "c288f0b4a678a734e1ade5eba2a8a4acf010cb07beb80263b175626d7fa975da"
+    },
+    {
+      "world": "exo_kadusta_22b",
+      "archive": "tools/lore/council/runs/exo_kadusta_22b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "d3f0ccf4e3d14fd96f84fdca8c8ca8083c38ae32c4b900470162854a24501520",
+        "state.json": "a74ff745700e34be6d1dd31caabf93f6916a66eca87335bf30495bcc914b25d0"
+      },
+      "log_sha256": "a512bf8bc2d2b2d072bbc776748c8b3d0de176d9c9dd3b238ce5f1ec0595e315"
+    },
+    {
+      "world": "exo_kelta_9b",
+      "archive": "tools/lore/council/runs/exo_kelta_9b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "19b1e6cf29cd16da0b38faedbc9983a9d096786b7b7ce67d23b4d0fd6573b3a1",
+        "state.json": "5ae6a631bb2d508edb1930294fb57bb341cd670bb8498f8ffb6bfb95f86d3fac"
+      },
+      "log_sha256": "58de9d0a0f42d80e53bf5c34bdcbbb7b7e03c866e98a8efb6c83362566b24dc7"
+    },
+    {
+      "world": "exo_toisa_561b",
+      "archive": "tools/lore/council/runs/exo_toisa_561b/pre-derivation-fix2-2026-11-23",
+      "sha256": {
+        "summary.json": "b5a56962ed42ffaa9f6d63a166eedc92d89d2efb54af348e46aec31dd104c7d3",
+        "state.json": "a65d6d9dd90b3520f085c724adb0993bc9c13a5fca8052f25721a2e4e4988d2f"
+      },
+      "log_sha256": "200d358bdfca76146f10985ea568e9b0fe9ba58033965bdf1b19777d3071d06b"
+    }
+  ]
+}

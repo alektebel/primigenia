@@ -1,0 +1,549 @@
+[
+  {
+    "world": "exo_glisa_12b",
+    "before": 28,
+    "after": 5,
+    "errors": [],
+    "drops": [
+      "fact F3 dropped: unknown numeric unit",
+      "fact F4 dropped: unknown numeric unit",
+      "fact F6 dropped: unknown numeric unit",
+      "fact F7 dropped: unknown numeric unit",
+      "fact F8 dropped: unknown numeric unit",
+      "fact F9 dropped: value/unit fact has no checkable numeric value",
+      "fact F10 dropped: value/unit fact has no checkable numeric value",
+      "fact F11 dropped: no matching checked quantity/value/unit",
+      "fact F13 dropped: no matching checked quantity/value/unit",
+      "fact F14 dropped: no matching checked quantity/value/unit",
+      "fact F15 dropped: no matching checked quantity/value/unit",
+      "fact F16 dropped: unknown numeric unit",
+      "fact F18 dropped: value/unit fact has no checkable numeric value",
+      "fact F19 dropped: no matching checked quantity/value/unit",
+      "fact F20 dropped: value/unit fact has no checkable numeric value",
+      "fact F21 dropped: value/unit fact has no checkable numeric value",
+      "fact F22 dropped: value/unit fact has no checkable numeric value",
+      "fact F23 dropped: value/unit fact has no checkable numeric value",
+      "fact F24 dropped: value/unit fact has no checkable numeric value",
+      "fact F25 dropped: value/unit fact has no checkable numeric value",
+      "fact F26 dropped: value/unit fact has no checkable numeric value",
+      "fact F27 dropped: value/unit fact has no checkable numeric value",
+      "fact F28 dropped: value/unit fact has no checkable numeric value"
+    ],
+    "repairs": [
+      "fact F12 repaired derivation_key: 'real.equilibrium_temp_k' -> real.teq_k",
+      "fact F17 repaired derivation_key: 'scenario.oxygen_fraction' -> o2_pct"
+    ]
+  },
+  {
+    "world": "exo_kepleria_1649c",
+    "before": 30,
+    "after": 8,
+    "errors": [],
+    "drops": [
+      "fact F2 dropped: no matching checked quantity/value/unit",
+      "fact F3 dropped: value/unit fact has no checkable numeric value",
+      "fact F4 dropped: value/unit fact has no checkable numeric value",
+      "fact F8 dropped: unknown numeric unit",
+      "fact F10 dropped: value/unit fact has no checkable numeric value",
+      "fact F11 dropped: no matching checked quantity/value/unit",
+      "fact F13 dropped: no matching checked quantity/value/unit",
+      "fact F14 dropped: value/unit fact has no checkable numeric value",
+      "fact F15 dropped: value/unit fact has no checkable numeric value",
+      "fact F16 dropped: no matching checked quantity/value/unit",
+      "fact F17 dropped: no matching checked quantity/value/unit",
+      "fact F18 dropped: value/unit fact has no checkable numeric value",
+      "fact F19 dropped: value/unit fact has no checkable numeric value",
+      "fact F20 dropped: value/unit fact has no checkable numeric value",
+      "fact F21 dropped: value/unit fact has no checkable numeric value",
+      "fact F22 dropped: value/unit fact has no checkable numeric value",
+      "fact F23 dropped: no matching checked quantity/value/unit",
+      "fact F24 dropped: unknown numeric unit",
+      "fact F25 dropped: unknown numeric unit",
+      "fact F26 dropped: value/unit fact has no checkable numeric value",
+      "fact F27 dropped: value/unit fact has no checkable numeric value",
+      "fact F28 dropped: no matching checked quantity/value/unit"
+    ],
+    "repairs": [
+      "fact F5 repaired derivation_key: 'real.orbital_period_days' -> real.orbital_period_d",
+      "fact F7 repaired derivation_key: 'quantities.tidal_lock_time_s' -> tidal_lock_timescale_s",
+      "fact F9 repaired derivation_key: 'quantities.surface_gravity_earth_g' -> gravity_g",
+      "fact F12 repaired derivation_key: 'quantities.atmosphere_scale_height_km' -> scale_height_m",
+      "fact F29 repaired derivation_key: 'quantities.equilibrium_temperature_k' -> teq_k",
+      "fact F30 repaired derivation_key: 'quantities.jeans_parameter' -> jeans_parameter"
+    ]
+  },
+  {
+    "world": "exo_proxima_bruma",
+    "before": 28,
+    "after": 24,
+    "errors": [],
+    "drops": [
+      "fact F3 dropped: no matching checked quantity/value/unit",
+      "fact F6 dropped: unknown numeric unit",
+      "fact F8 dropped: unknown numeric unit",
+      "fact F18 dropped: unknown numeric unit"
+    ],
+    "repairs": [
+      "fact F5 repaired derivation_key: 'quantities.teq_k' -> teq_k",
+      "fact F14 repaired derivation_key: 'quantities.temperature_k' -> temperature_k"
+    ]
+  },
+  {
+    "world": "exo_trapista_1e",
+    "before": 26,
+    "after": 6,
+    "errors": [],
+    "drops": [
+      "fact F2 dropped: unknown numeric unit",
+      "fact F3 dropped: value/unit fact has no checkable numeric value",
+      "fact F4 dropped: no matching checked quantity/value/unit",
+      "fact F6 dropped: value/unit fact has no checkable numeric value",
+      "fact F8 dropped: unknown numeric unit",
+      "fact F9 dropped: value/unit fact has no checkable numeric value",
+      "fact F12 dropped: no matching checked quantity/value/unit",
+      "fact F13 dropped: value/unit fact has no checkable numeric value",
+      "fact F14 dropped: value/unit fact has no checkable numeric value",
+      "fact F16 dropped: no matching checked quantity/value/unit",
+      "fact F17 dropped: value/unit fact has no checkable numeric value",
+      "fact F18 dropped: value/unit fact has no checkable numeric value",
+      "fact F19 dropped: value/unit fact has no checkable numeric value",
+      "fact F20 dropped: value/unit fact has no checkable numeric value",
+      "fact F21 dropped: value/unit fact has no checkable numeric value",
+      "fact F22 dropped: unknown numeric unit",
+      "fact F23 dropped: value/unit fact has no checkable numeric value",
+      "fact F24 dropped: value/unit fact has no checkable numeric value",
+      "fact F25 dropped: value/unit fact has no checkable numeric value",
+      "fact F26 dropped: unknown numeric unit"
+    ],
+    "repairs": [
+      "fact F5 repaired derivation_key: 'quantities.teq_k' -> teq_k",
+      "fact F7 repaired derivation_key: 'quantities.gravity_g' -> gravity_g",
+      "fact F10 repaired derivation_key: 'quantities.pressure_bar' -> pressure_bar",
+      "fact F11 repaired derivation_key: 'quantities.scale_height_m' -> scale_height_m",
+      "fact F15 repaired derivation_key: 'quantities.water_boiling_k' -> water_boiling_k"
+    ]
+  },
+  {
+    "world": "exo_trapista_1f",
+    "before": 26,
+    "after": 7,
+    "errors": [],
+    "drops": [
+      "fact F2 dropped: unknown numeric unit",
+      "fact F3 dropped: no matching checked quantity/value/unit",
+      "fact F4 dropped: no matching checked quantity/value/unit",
+      "fact F5 dropped: no matching checked quantity/value/unit",
+      "fact F10 dropped: value/unit fact has no checkable numeric value",
+      "fact F11 dropped: value/unit fact has no checkable numeric value",
+      "fact F14 dropped: no matching checked quantity/value/unit",
+      "fact F15 dropped: value/unit fact has no checkable numeric value",
+      "fact F16 dropped: value/unit fact has no checkable numeric value",
+      "fact F17 dropped: value/unit fact has no checkable numeric value",
+      "fact F18 dropped: value/unit fact has no checkable numeric value",
+      "fact F19 dropped: value/unit fact has no checkable numeric value",
+      "fact F20 dropped: value/unit fact has no checkable numeric value",
+      "fact F21 dropped: value/unit fact has no checkable numeric value",
+      "fact F22 dropped: value/unit fact has no checkable numeric value",
+      "fact F23 dropped: value/unit fact has no checkable numeric value",
+      "fact F24 dropped: value/unit fact has no checkable numeric value",
+      "fact F25 dropped: value/unit fact has no checkable numeric value",
+      "fact F26 dropped: value/unit fact has no checkable numeric value"
+    ],
+    "repairs": [
+      "fact F7 repaired derivation_key: 'quantities.surface_gravity_g' -> gravity_g",
+      "fact F8 repaired derivation_key: 'quantities.escape_velocity_km_s' -> escape_velocity_m_s",
+      "fact F9 repaired derivation_key: 'real.planet_density_g_cm3' -> real.density_gcc",
+      "fact F12 repaired derivation_key: 'quantities.o2_pct' -> o2_pct",
+      "fact F13 repaired derivation_key: 'quantities.equilibrium_temperature_k' -> teq_k"
+    ]
+  },
+  {
+    "world": "exo_tegarda_b",
+    "before": 26,
+    "after": 3,
+    "errors": [],
+    "drops": [
+      "fact F1 dropped: value/unit fact has no checkable numeric value",
+      "fact F2 dropped: no matching checked quantity/value/unit",
+      "fact F3 dropped: ambiguous numeric quantity",
+      "fact F5 dropped: no matching checked quantity/value/unit",
+      "fact F7 dropped: no matching checked quantity/value/unit",
+      "fact F9 dropped: no matching checked quantity/value/unit",
+      "fact F10 dropped: value/unit fact has no checkable numeric value",
+      "fact F11 dropped: value/unit fact has no checkable numeric value",
+      "fact F12 dropped: unknown numeric unit",
+      "fact F13 dropped: unknown numeric unit",
+      "fact F14 dropped: value/unit fact has no checkable numeric value",
+      "fact F15 dropped: value/unit fact has no checkable numeric value",
+      "fact F16 dropped: value/unit fact has no checkable numeric value",
+      "fact F17 dropped: value/unit fact has no checkable numeric value",
+      "fact F18 dropped: value/unit fact has no checkable numeric value",
+      "fact F19 dropped: value/unit fact has no checkable numeric value",
+      "fact F20 dropped: value/unit fact has no checkable numeric value",
+      "fact F21 dropped: value/unit fact has no checkable numeric value",
+      "fact F22 dropped: value/unit fact has no checkable numeric value",
+      "fact F23 dropped: value/unit fact has no checkable numeric value",
+      "fact F24 dropped: no matching checked quantity/value/unit",
+      "fact F25 dropped: value/unit fact has no checkable numeric value",
+      "fact F26 dropped: value/unit fact has no checkable numeric value"
+    ],
+    "repairs": [
+      "fact F4 repaired derivation_key: 'real.equilibrium_temperature_k' -> real.teq_k",
+      "fact F6 repaired derivation_key: 'real.surface_gravity_m_s2' -> gravity_g"
+    ]
+  },
+  {
+    "world": "exo_kadosbe",
+    "before": 29,
+    "after": 10,
+    "errors": [],
+    "drops": [
+      "fact F2 dropped: no matching checked quantity/value/unit",
+      "fact F3 dropped: no matching checked quantity/value/unit",
+      "fact F4 dropped: no matching checked quantity/value/unit",
+      "fact F6 dropped: unknown numeric unit",
+      "fact F10 dropped: no matching checked quantity/value/unit",
+      "fact F11 dropped: value/unit fact has no checkable numeric value",
+      "fact F12 dropped: value/unit fact has no checkable numeric value",
+      "fact F14 dropped: no matching checked quantity/value/unit",
+      "fact F15 dropped: no matching checked quantity/value/unit",
+      "fact F17 dropped: value/unit fact has no checkable numeric value",
+      "fact F19 dropped: value/unit fact has no checkable numeric value",
+      "fact F20 dropped: value/unit fact has no checkable numeric value",
+      "fact F21 dropped: value/unit fact has no checkable numeric value",
+      "fact F22 dropped: value/unit fact has no checkable numeric value",
+      "fact F23 dropped: value/unit fact has no checkable numeric value",
+      "fact F24 dropped: no matching checked quantity/value/unit",
+      "fact F26 dropped: value/unit fact has no checkable numeric value",
+      "fact F28 dropped: value/unit fact has no checkable numeric value",
+      "fact F29 dropped: value/unit fact has no checkable numeric value"
+    ],
+    "repairs": [
+      "fact F8 repaired derivation_key: 'real.planet_density_g_cm3' -> real.density_gcc",
+      "fact F9 repaired derivation_key: 'quantities.gravity_g' -> gravity_g",
+      "fact F13 repaired derivation_key: 'quantities.scale_height_m' -> scale_height_m",
+      "fact F16 repaired derivation_key: 'quantities.jeans_escape_parameter' -> jeans_parameter",
+      "fact F18 repaired derivation_key: 'quantities.water_boiling_k_10bar' -> water_boiling_k",
+      "fact F25 repaired derivation_key: 'quantities.oxygen' -> o2_pct"
+    ]
+  },
+  {
+    "world": "exo_lehesa_1140b",
+    "before": 23,
+    "after": 10,
+    "errors": [],
+    "drops": [
+      "fact F3 dropped: non-finite or missing numeric value",
+      "fact F8 dropped: value/unit fact has no checkable numeric value",
+      "fact F12 dropped: non-finite or missing numeric value",
+      "fact F13 dropped: value/unit fact has no checkable numeric value",
+      "fact F14 dropped: value/unit fact has no checkable numeric value",
+      "fact F15 dropped: value/unit fact has no checkable numeric value",
+      "fact F16 dropped: value/unit fact has no checkable numeric value",
+      "fact F17 dropped: value/unit fact has no checkable numeric value",
+      "fact F18 dropped: value/unit fact has no checkable numeric value",
+      "fact F19 dropped: value/unit fact has no checkable numeric value",
+      "fact F20 dropped: value/unit fact has no checkable numeric value",
+      "fact F21 dropped: non-finite or missing numeric value",
+      "fact F23 dropped: unknown numeric unit"
+    ],
+    "repairs": [
+      "fact F10 repaired derivation_key: 'oxygen' -> o2_pct",
+      "fact F11 repaired derivation_key: 'teq_k' -> real.teq_k",
+      "fact F22 repaired derivation_key: 'atmosphere_pressure' -> pressure_bar"
+    ]
+  },
+  {
+    "world": "exo_gejina_486b",
+    "before": 20,
+    "after": 7,
+    "errors": [],
+    "drops": [
+      "fact F2 dropped: unknown numeric unit",
+      "fact F3 dropped: no matching checked quantity/value/unit",
+      "fact F9 dropped: unknown numeric unit",
+      "fact F11 dropped: no matching checked quantity/value/unit",
+      "fact F12 dropped: no matching checked quantity/value/unit",
+      "fact F13 dropped: non-finite or missing numeric value",
+      "fact F14 dropped: non-finite or missing numeric value",
+      "fact F15 dropped: non-finite or missing numeric value",
+      "fact F16 dropped: non-finite or missing numeric value",
+      "fact F17 dropped: non-finite or missing numeric value",
+      "fact F18 dropped: non-finite or missing numeric value",
+      "fact F19 dropped: non-finite or missing numeric value",
+      "fact F20 dropped: non-finite or missing numeric value"
+    ],
+    "repairs": [
+      "fact F4 repaired derivation_key: 'quantities.teq_k' -> teq_k",
+      "fact F5 repaired derivation_key: 'real.mass_earth' -> real.density_gcc",
+      "fact F6 repaired derivation_key: 'quantities.gravity_g' -> gravity_g",
+      "fact F7 repaired derivation_key: 'quantities.pressure_bar' -> pressure_bar",
+      "fact F8 repaired derivation_key: 'quantities.jeans_parameter' -> jeans_parameter",
+      "fact F10 repaired derivation_key: 'quantities.scale_height_m' -> scale_height_m"
+    ]
+  },
+  {
+    "world": "exo_elache_3844b",
+    "before": 21,
+    "after": 9,
+    "errors": [],
+    "drops": [
+      "fact F2 dropped: no matching checked quantity/value/unit",
+      "fact F3 dropped: no matching checked quantity/value/unit",
+      "fact F5 dropped: no matching checked quantity/value/unit",
+      "fact F17 dropped: unknown numeric unit",
+      "fact F7 dropped: no matching checked quantity/value/unit",
+      "fact F20 dropped: no matching checked quantity/value/unit",
+      "fact F11 dropped: unknown numeric unit",
+      "fact F8 dropped: unknown numeric unit",
+      "fact F12 dropped: no matching checked quantity/value/unit",
+      "fact F13 dropped: unknown numeric unit",
+      "fact F14 dropped: non-finite or missing numeric value",
+      "fact F10 dropped: value/unit fact has no checkable numeric value"
+    ],
+    "repairs": [
+      "fact F1 repaired derivation_key: 'star_teff_k' -> real.star_teff_k",
+      "fact F21 repaired derivation_key: 'star_age_gyr' -> real.star_age_gyr",
+      "fact F19 repaired derivation_key: 'mass_earth' -> real.mass_earth",
+      "fact F4 repaired derivation_key: 'gravity_pressure' -> real.density_gcc",
+      "fact F6 repaired derivation_key: 'oxygen_oxidisers' -> o2_pct",
+      "fact F16 repaired derivation_key: 'pressure' -> chain"
+    ]
+  },
+  {
+    "world": "exo_eletete_1445b",
+    "before": 19,
+    "after": 5,
+    "errors": [],
+    "drops": [
+      "fact F1 dropped: no matching checked quantity/value/unit",
+      "fact F15 dropped: no matching checked quantity/value/unit",
+      "fact F16 dropped: non-finite or missing numeric value",
+      "fact F7 dropped: unknown numeric unit",
+      "fact F4 dropped: non-finite or missing numeric value",
+      "fact F5 dropped: non-finite or missing numeric value",
+      "fact F8 dropped: no matching checked quantity/value/unit",
+      "fact F17 dropped: no matching checked quantity/value/unit",
+      "fact F10 dropped: non-finite or missing numeric value",
+      "fact F11 dropped: non-finite or missing numeric value",
+      "fact F12 dropped: non-finite or missing numeric value",
+      "fact F13 dropped: non-finite or missing numeric value",
+      "fact F14 dropped: unknown numeric unit",
+      "fact F18 dropped: no matching checked quantity/value/unit"
+    ],
+    "repairs": [
+      "fact F19 repaired derivation_key: 'system' -> chain",
+      "fact F3 repaired derivation_key: 'gravity_pressure' -> gravity_g",
+      "fact F6 repaired derivation_key: 'day_locking' -> teq_k",
+      "fact F9 repaired derivation_key: 'oxygen_oxidisers' -> o2_pct"
+    ]
+  },
+  {
+    "world": "exo_rosa_128b",
+    "before": 22,
+    "after": 8,
+    "errors": [],
+    "drops": [
+      "fact F2 dropped: no matching checked quantity/value/unit",
+      "fact F4 dropped: no matching checked quantity/value/unit",
+      "fact F9 dropped: no matching checked quantity/value/unit",
+      "fact F11 dropped: no matching checked quantity/value/unit",
+      "fact F12 dropped: value/unit fact has no checkable numeric value",
+      "fact F14 dropped: value/unit fact has no checkable numeric value",
+      "fact F15 dropped: value/unit fact has no checkable numeric value",
+      "fact F16 dropped: value/unit fact has no checkable numeric value",
+      "fact F17 dropped: value/unit fact has no checkable numeric value",
+      "fact F18 dropped: value/unit fact has no checkable numeric value",
+      "fact F19 dropped: value/unit fact has no checkable numeric value",
+      "fact F20 dropped: value/unit fact has no checkable numeric value",
+      "fact F21 dropped: value/unit fact has no checkable numeric value",
+      "fact F22 dropped: no matching checked quantity/value/unit"
+    ],
+    "repairs": [
+      "fact F6 repaired derivation_key: 'quantities.gravity_g' -> gravity_g",
+      "fact F10 repaired derivation_key: 'quantities.o2_pct' -> o2_pct"
+    ]
+  },
+  {
+    "world": "exo_trapista_1d",
+    "before": 25,
+    "after": 8,
+    "errors": [],
+    "drops": [
+      "fact F3 dropped: value/unit fact has no checkable numeric value",
+      "fact F4 dropped: no matching checked quantity/value/unit",
+      "fact F9 dropped: unknown numeric unit",
+      "fact F11 dropped: non-finite or missing numeric value",
+      "fact F21 dropped: value/unit fact has no checkable numeric value",
+      "fact F12 dropped: value/unit fact has no checkable numeric value",
+      "fact F13 dropped: value/unit fact has no checkable numeric value",
+      "fact F14 dropped: value/unit fact has no checkable numeric value",
+      "fact F15 dropped: value/unit fact has no checkable numeric value",
+      "fact F16 dropped: value/unit fact has no checkable numeric value",
+      "fact F17 dropped: value/unit fact has no checkable numeric value",
+      "fact F18 dropped: value/unit fact has no checkable numeric value",
+      "fact F19 dropped: value/unit fact has no checkable numeric value",
+      "fact F20 dropped: value/unit fact has no checkable numeric value",
+      "fact F23 dropped: value/unit fact has no checkable numeric value",
+      "fact F24 dropped: value/unit fact has no checkable numeric value",
+      "fact F25 dropped: value/unit fact has no checkable numeric value"
+    ],
+    "repairs": [
+      "fact F5 repaired derivation_key: 'quantities.tidal_lock_timescale_s' -> real.orbital_period_d",
+      "fact F6 repaired derivation_key: 'quantities.gravity_g' -> gravity_g",
+      "fact F7 repaired derivation_key: 'quantities.escape_velocity_m_s' -> escape_velocity_m_s",
+      "fact F8 repaired derivation_key: 'quantities.pressure_bar' -> pressure_bar",
+      "fact F10 repaired derivation_key: 'quantities.scale_height_m' -> scale_height_m",
+      "fact F22 repaired derivation_key: 'quantities.water_boiling_k' -> water_boiling_k"
+    ]
+  },
+  {
+    "world": "exo_lobo_1069b",
+    "before": 21,
+    "after": 6,
+    "errors": [],
+    "drops": [
+      "fact F2 dropped: ambiguous numeric quantity",
+      "fact F3 dropped: no matching checked quantity/value/unit",
+      "fact F8 dropped: unknown numeric unit",
+      "fact F19 dropped: value/unit fact has no checkable numeric value",
+      "fact F9 dropped: unknown numeric unit",
+      "fact F11 dropped: value/unit fact has no checkable numeric value",
+      "fact F10 dropped: value/unit fact has no checkable numeric value",
+      "fact F12 dropped: value/unit fact has no checkable numeric value",
+      "fact F13 dropped: no matching checked quantity/value/unit",
+      "fact F14 dropped: value/unit fact has no checkable numeric value",
+      "fact F15 dropped: value/unit fact has no checkable numeric value",
+      "fact F16 dropped: value/unit fact has no checkable numeric value",
+      "fact F17 dropped: value/unit fact has no checkable numeric value",
+      "fact F18 dropped: value/unit fact has no checkable numeric value",
+      "fact F21 dropped: value/unit fact has no checkable numeric value"
+    ],
+    "repairs": [
+      "fact F1 repaired derivation_key: 'light' -> real.star_teff_k",
+      "fact F20 repaired derivation_key: 'light' -> teq_k",
+      "fact F4 repaired derivation_key: 'gravity_pressure' -> gravity_g",
+      "fact F5 repaired derivation_key: 'real.density' -> real.density_gcc",
+      "fact F7 repaired derivation_key: 'oxygen' -> o2_pct"
+    ]
+  },
+  {
+    "world": "exo_corota_7b",
+    "before": 23,
+    "after": 20,
+    "errors": [],
+    "drops": [
+      "fact F1 dropped: unknown numeric unit",
+      "fact F22 dropped: unknown numeric unit",
+      "fact F12 dropped: no matching checked quantity/value/unit"
+    ],
+    "repairs": [
+      "fact F5 repaired derivation_key: 'quantities.gravity_g' -> gravity_g",
+      "fact F6 repaired derivation_key: 'quantities.o2_pct' -> o2_pct",
+      "fact F9 repaired derivation_key: 'quantities.temperature_k' -> solvent_temperature",
+      "fact F13 repaired derivation_key: 'quantities.solvent_temperature' -> solvent_temperature",
+      "fact F14 repaired derivation_key: 'quantities.biochemistry' -> biochemistry",
+      "fact F15 repaired derivation_key: 'quantities.light' -> solvent_temperature",
+      "fact F16 repaired derivation_key: 'quantities.density_gcc' -> chain",
+      "fact F17 repaired derivation_key: 'quantities.teq_k' -> oxygen_oxidisers",
+      "fact F18 repaired derivation_key: 'quantities.solvent_temperature' -> chain",
+      "fact F19 repaired derivation_key: 'quantities.solvent_temperature' -> solvent_temperature",
+      "fact F20 repaired derivation_key: 'quantities.hazards' -> solvent_temperature"
+    ]
+  },
+  {
+    "world": "exo_geju_367b",
+    "before": 22,
+    "after": 16,
+    "errors": [],
+    "drops": [
+      "fact F2 dropped: unknown numeric unit",
+      "fact F4 dropped: no matching checked quantity/value/unit",
+      "fact F7 dropped: no matching checked quantity/value/unit",
+      "fact F9 dropped: no matching checked quantity/value/unit",
+      "fact F10 dropped: no matching checked quantity/value/unit",
+      "fact F12 dropped: no matching checked quantity/value/unit"
+    ],
+    "repairs": [
+      "fact F19 repaired derivation_key: 'quantities.teq_k' -> teq_k",
+      "fact F20 repaired derivation_key: 'quantities.temperature_k' -> day_locking",
+      "fact F6 repaired derivation_key: 'quantities.gravity_g' -> gravity_g",
+      "fact F8 repaired derivation_key: 'climate.heat_transport' -> chain",
+      "fact F11 repaired derivation_key: 'quantities.teq_k' -> solvent_temperature",
+      "fact F14 repaired derivation_key: 'geology.thermal_conductivity' -> solvent_temperature",
+      "fact F16 repaired derivation_key: 'quantities.o2_pct' -> solvent_temperature",
+      "fact F21 repaired derivation_key: 'quantities.o2_pct' -> oxygen_oxidisers",
+      "fact F17 repaired derivation_key: 'quantities.solvent_temperature' -> solvent_temperature"
+    ]
+  },
+  {
+    "world": "exo_kados_141b",
+    "before": 19,
+    "after": 16,
+    "errors": [],
+    "drops": [
+      "fact F3 dropped: ambiguous numeric quantity",
+      "fact F8 dropped: no matching checked quantity/value/unit",
+      "fact F9 dropped: no matching checked quantity/value/unit"
+    ],
+    "repairs": [
+      "fact F4 repaired derivation_key: 'quantities.gravity_g' -> gravity_g",
+      "fact F6 repaired derivation_key: 'quantities.pressure_bar' -> pressure_bar",
+      "fact F7 repaired derivation_key: 'quantities.o2_pct' -> o2_pct",
+      "fact F16 repaired derivation_key: 'quantities.escape_velocity_m_s' -> solvent_temperature",
+      "fact F17 repaired derivation_key: 'quantities.pressure_bar' -> solvent_temperature",
+      "fact F10 repaired derivation_key: 'quantities.temperature_k' -> day_locking",
+      "fact F11 repaired derivation_key: 'quantities.solvent_temperature' -> day_locking",
+      "fact F18 repaired derivation_key: 'declared_violation_1' -> day_locking",
+      "fact F19 repaired derivation_key: 'survey_synthesis' -> biochemistry"
+    ]
+  },
+  {
+    "world": "exo_kadusta_22b",
+    "before": 21,
+    "after": 9,
+    "errors": [],
+    "drops": [
+      "fact F21 dropped: value/unit fact has no checkable numeric value",
+      "fact F4 dropped: value/unit fact has no checkable numeric value",
+      "fact F8 dropped: value/unit fact has no checkable numeric value",
+      "fact F10 dropped: value/unit fact has no checkable numeric value",
+      "fact F11 dropped: value/unit fact has no checkable numeric value",
+      "fact F12 dropped: value/unit fact has no checkable numeric value",
+      "fact F13 dropped: value/unit fact has no checkable numeric value",
+      "fact F17 dropped: no matching checked quantity/value/unit",
+      "fact F14 dropped: value/unit fact has no checkable numeric value",
+      "fact F15 dropped: value/unit fact has no checkable numeric value",
+      "fact F16 dropped: value/unit fact has no checkable numeric value",
+      "fact F20 dropped: value/unit fact has no checkable numeric value"
+    ],
+    "repairs": [
+      "fact F3 repaired derivation_key: 'real.orbital_period_d' -> real.eccentricity",
+      "fact F6 repaired derivation_key: 'gravity_pressure' -> gravity_g",
+      "fact F9 repaired derivation_key: 'oxygen_oxidisers' -> o2_pct"
+    ]
+  },
+  {
+    "world": "exo_kelta_9b",
+    "before": 20,
+    "after": 15,
+    "errors": [],
+    "drops": [
+      "fact F7 dropped: unknown numeric unit",
+      "fact F8 dropped: no matching checked quantity/value/unit",
+      "fact F9 dropped: no matching checked quantity/value/unit",
+      "fact F11 dropped: unknown numeric unit",
+      "fact F18 dropped: no matching checked quantity/value/unit"
+    ],
+    "repairs": [
+      "fact F1 repaired derivation_key: 'light' -> real.star_teff_k",
+      "fact F2 repaired derivation_key: 'quantities.insolation_from_orbit_searth' -> real.insolation_searth",
+      "fact F3 repaired derivation_key: 'day_locking' -> real.orbital_period_d",
+      "fact F4 repaired derivation_key: 'quantities.gravity_g' -> real.density_gcc",
+      "fact F5 repaired derivation_key: 'quantities.escape_velocity_m_s' -> escape_velocity_m_s",
+      "fact F6 repaired derivation_key: 'quantities.scale_height_m' -> scale_height_m",
+      "fact F20 repaired derivation_key: 'quantities.pressure_bar' -> solvent_temperature",
+      "fact F13 repaired derivation_key: 'biochemistry' -> teq_k"
+    ]
+  }
+]

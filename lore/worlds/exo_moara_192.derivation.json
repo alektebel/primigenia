@@ -1,0 +1,472 @@
+{
+  "schema": "cpore.derivation/1",
+  "world": "exo_moara_192",
+  "real": {
+    "pl_name": "MOA-2007-BLG-192L b",
+    "iau_name": null,
+    "host": "MOA-2007-BLG-192L",
+    "retrieved": "2026-11-21T13:44Z",
+    "source": "NASA Exoplanet Archive pscomppars",
+    "data_file": "lore/exoplanets/exoplanets-40.json",
+    "star_spectral_type": null,
+    "star_teff_k": null,
+    "star_mass_msun": 0.28,
+    "star_radius_rsun": null,
+    "star_luminosity_lsun": null,
+    "star_age_gyr": null,
+    "star_metallicity_dex": null,
+    "star_activity": null,
+    "mass_earth": 12.49,
+    "radius_earth": 3.58,
+    "density_gcc": 1.5,
+    "gravity_g": 0.975,
+    "orbital_period_d": null,
+    "semi_major_axis_au": 2.02,
+    "eccentricity": null,
+    "insolation_searth": null,
+    "teq_k": null,
+    "tidal_locking": null,
+    "atmosphere": null,
+    "atmosphere_status": null,
+    "distance_ly": 7045.0,
+    "discovery_year": 2008,
+    "discovery_method": "Microlensing",
+    "discovery_ref": "Bennett et al. 2008",
+    "confidence": {
+      "mass_earth": "measured",
+      "radius_earth": "estimated",
+      "density_gcc": "estimated",
+      "gravity_g": "estimated",
+      "tidal_locking": null,
+      "teq_k": null
+    },
+    "nulls": {
+      "star.spectral_type": "not in pscomppars",
+      "star.age_gyr": "not in pscomppars",
+      "star.activity": "no activity index or rotation period in pscomppars",
+      "planet.teq_k": "not published or not computable in pscomppars (no host luminosity or orbit)",
+      "planet.insolation_searth": "not in pscomppars",
+      "planet.eccentricity": "not published",
+      "planet.orbital_period_d": "not published (microlensing gives projected separation only)",
+      "star.teff_k": "not in pscomppars (microlensing lens or pulsar)",
+      "planet.tidal_locking": "orbital period unknown (microlensing)",
+      "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+    }
+  },
+  "chain": [
+    {
+      "value": {
+        "class": "silicon_cold",
+        "reason": "Speculative candidate: anoxic, oxygen-poor, and cryogenic kinetics suppress carbon chain polymerization, making silanes a plausible but unproven backbone alternative; exposed layers remain probably lifeless."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Speculative candidate: anoxic, oxygen-poor, and cryogenic kinetics suppress carbon chain polymerization, making silanes a plausible but unproven backbone alternative; exposed layers remain probably lifeless.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "biochemistry"
+    },
+    {
+      "value": {
+        "choice": "chemical",
+        "reason": "Primary production relies on H₂–CH₄–N₂ disequilibrium maintained by geothermal gradients or speculative cosmic-ray chemistry, explicitly excluding photochemistry until light conditions are defined."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Primary production relies on H₂–CH₄–N₂ disequilibrium maintained by geothermal gradients or speculative cosmic-ray chemistry, explicitly excluding photochemistry until light conditions are defined.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "energy_source"
+    },
+    {
+      "value": {
+        "choice": "silicon_cold",
+        "reason": "Demoted to conditional phase stability; liquid N₂/CH₄ strata are plausible only within a speculative 70–120 K band driven by internal/primordial heat, not derived from stellar equilibrium."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Demoted to conditional phase stability; liquid N₂/CH₄ strata are plausible only within a speculative 70–120 K band driven by internal/primordial heat, not derived from stellar equilibrium.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "solvent_temperature"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Gravity and escape velocity set retention bounds, but atmospheric mass and volatile inventory remain unconstrained; pressure scenarios are hypothetical starting points."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Gravity and escape velocity set retention bounds, but atmospheric mass and volatile inventory remain unconstrained; pressure scenarios are hypothetical starting points.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "gravity_pressure"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Stellar spectrum and irradiance are unknown; photic zone depth and spectral transmission cannot be modeled until host luminosity and orbital parameters are resolved."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Stellar spectrum and irradiance are unknown; photic zone depth and spectral transmission cannot be modeled until host luminosity and orbital parameters are resolved.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "light"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Microlensing provides only projected separation; true orbital period and tidal dissipation are unknown, making rotational state and locking probability indeterminate.",
+        "tidal_locking": null,
+        "locks_within_stellar_age_under_scenario": null
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Microlensing provides only projected separation; true orbital period and tidal dissipation are unknown, making rotational state and locking probability indeterminate. Seed estimate only; Q, Love number, initial spin and rotation are not fixed; no numerical probability. Conditional indicator: t_lock < star_age_gyr * 1e9 * 365.25 * 86400 s.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "day_locking"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "With anoxic baseline and no biological oxidizers assumed, oxidative pathways and technosphere gates remain closed; future oxygenation requires explicit biospheric or geological triggers."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; With anoxic baseline and no biological oxidizers assumed, oxidative pathways and technosphere gates remain closed; future oxygenation requires explicit biospheric or geological triggers.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "oxygen_oxidisers"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Atmospheric escape, volatile condensation depths, and phase stability boundaries are uncertain; irradiation and thermal gradients are speculative until radiative and thermal scenarios are selected."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Atmospheric escape, volatile condensation depths, and phase stability boundaries are uncertain; irradiation and thermal gradients are speculative until radiative and thermal scenarios are selected.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "hazards"
+    }
+  ],
+  "quantities": {
+    "gravity_g": {
+      "value": 0.9745326300677257,
+      "formula_or_source": "g/g0 = M_earth / R_earth^2",
+      "inputs": {
+        "mass_earth": 12.49,
+        "radius_earth": 3.58
+      },
+      "confidence": "estimated",
+      "input_confidence": {
+        "mass_earth": "measured",
+        "radius_earth": "estimated"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "escape_velocity_m_s": {
+      "value": 20879.43988449459,
+      "formula_or_source": "sqrt(2*g0*R_earth*M/R)",
+      "inputs": {
+        "mass_earth": 12.49,
+        "radius_earth": 3.58
+      },
+      "confidence": "estimated",
+      "input_confidence": {
+        "mass_earth": "measured",
+        "radius_earth": "estimated"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "teq_k": {
+      "value": null,
+      "formula_or_source": "Unknown: missing positive star_luminosity_lsun, semi_major_axis_au",
+      "inputs": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": 2.02
+      },
+      "confidence": "estimated"
+    },
+    "insolation_from_orbit_searth": {
+      "value": null,
+      "formula_or_source": "Unknown: missing positive star_luminosity_lsun, semi_major_axis_au",
+      "inputs": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": 2.02
+      },
+      "confidence": "estimated"
+    },
+    "stellar_peak_wavelength_m": {
+      "value": null,
+      "formula_or_source": "Unknown: missing positive star_teff_k",
+      "inputs": {
+        "star_teff_k": null
+      },
+      "confidence": "estimated"
+    },
+    "pressure_bar": {
+      "value": 10,
+      "formula_or_source": "L-EXO40 starting scenario, not inferred pressure; referee must justify volatile inventory and retention.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "speculative",
+      "scenario": "dense",
+      "reason": "A thick H₂ shroud clings tightly; 10 bar marks the upper volatile boundary, pushing cryogenic liquid strata deeper where pressure, not light, holds the line. No surface shore is implied."
+    },
+    "molar_mass_g_mol": {
+      "value": 2.016,
+      "formula_or_source": "Conditional H2-dominated bulk gas; trace detections do not fix bulk composition.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "speculative",
+      "scenario": "hydrogen",
+      "reason": "High escape velocity and frigid conditions favor primordial H₂ retention; trace disequilibrium chemistry whispers of hidden gradients, though exact mixing ratios remain unconstrained."
+    },
+    "o2_pct": {
+      "value": 0,
+      "formula_or_source": "Conditional anoxic atmosphere; no oxygen-producing biosphere assumed.",
+      "inputs": [
+        "oxygen_oxidisers"
+      ],
+      "confidence": "speculative",
+      "scenario": "anoxic",
+      "reason": "Zero free oxygen; the air refuses to burn. Oxidative gates stay shut, consistent with a reducing envelope and no biological oxygen production."
+    },
+    "temperature_k": {
+      "value": null,
+      "formula_or_source": "Surface temperature and greenhouse are unconstrained.",
+      "inputs": [
+        "solvent_temperature"
+      ],
+      "confidence": "estimated",
+      "scenario": "unknown",
+      "reason": "No stellar flux or greenhouse model is active; surface and subsurface temperatures are unconstrained, waiting for a radiative scenario to light the way."
+    },
+    "tidal_lock_timescale_s": {
+      "value": null,
+      "formula_or_source": "t = omega*a^6*I*Q/(3*G*Mstar^2*k2*R^5), I = c*M*R^2; Unknown dissipation and initial spin; no locking timescale can be fixed.",
+      "inputs": {
+        "mass_earth": 12.49,
+        "radius_earth": 3.58,
+        "star_mass_msun": 0.28,
+        "semi_major_axis_au": 2.02,
+        "initial_rotation_s": null,
+        "moment_coefficient": null,
+        "tidal_q": null,
+        "love_k2": null
+      },
+      "confidence": "speculative"
+    },
+    "scale_height_m": {
+      "value": null,
+      "formula_or_source": "Unknown: required inputs unavailable. R*T/(mu*g), ideal-gas isothermal approximation",
+      "inputs": {
+        "temperature_k": null,
+        "molar_mass_g_mol": 2.016,
+        "gravity_g": 0.9745326300677257
+      },
+      "confidence": "speculative"
+    },
+    "water_boiling_k": {
+      "value": 453.0279705482167,
+      "formula_or_source": "IAPWS 1992 saturation curve, triple to critical point",
+      "inputs": {
+        "pressure_bar": 10
+      },
+      "confidence": "speculative"
+    },
+    "jeans_parameter": {
+      "value": null,
+      "formula_or_source": "Unknown: required inputs unavailable. GMm/(k*T_exobase*r_exobase); Exobase not measured; Jeans escape remains unknown.",
+      "inputs": {
+        "temperature_k": null,
+        "molecular_mass_u": 2.016,
+        "mass_earth": 12.49,
+        "exobase_radius_earth": null
+      },
+      "confidence": "speculative"
+    },
+    "oxygen": {
+      "value": {
+        "o2_pct": 0,
+        "pressure_bar": 10,
+        "po2_bar": 0.0,
+        "underwater": false,
+        "flame": false,
+        "wildfire": false,
+        "wet_wildfire": false,
+        "open_fire": false
+      },
+      "formula_or_source": "D-28 starting gates; dry exposed-atmosphere scenario only; underwater all gates are false.",
+      "inputs": [
+        "quantities.pressure_bar",
+        "quantities.o2_pct"
+      ],
+      "confidence": "speculative"
+    }
+  },
+  "assumptions": {
+    "pressure": {
+      "value": "dense",
+      "reason": "A thick H₂ shroud clings tightly; 10 bar marks the upper volatile boundary, pushing cryogenic liquid strata deeper where pressure, not light, holds the line. No surface shore is implied."
+    },
+    "atmosphere": {
+      "value": "hydrogen",
+      "reason": "High escape velocity and frigid conditions favor primordial H₂ retention; trace disequilibrium chemistry whispers of hidden gradients, though exact mixing ratios remain unconstrained."
+    },
+    "oxygen": {
+      "value": "anoxic",
+      "reason": "Zero free oxygen; the air refuses to burn. Oxidative gates stay shut, consistent with a reducing envelope and no biological oxygen production."
+    },
+    "radiative": {
+      "value": "cloudy",
+      "reason": "Adopted as a conditional template; H₂ greenhouse and thermal inversion effects are noted but remain inert until stellar luminosity and equilibrium temperature are constrained."
+    },
+    "tides": {
+      "value": "unknown",
+      "reason": "Microlensing catches only a fleeting shadow; orbital period and dissipation remain unknown, leaving tidal locking and rotation to future models."
+    },
+    "exobase": {
+      "value": "unknown",
+      "reason": "The exobase temperature and Jeans parameter are unknown; EUV-driven escape and volatile limits keep atmospheric retention claims speculative."
+    },
+    "thermal": {
+      "value": "unknown",
+      "reason": "No stellar flux or greenhouse model is active; surface and subsurface temperatures are unconstrained, waiting for a radiative scenario to light the way."
+    }
+  }
+}

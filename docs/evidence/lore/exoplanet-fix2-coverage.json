@@ -1,0 +1,33 @@
+{
+  "module": "tools/lore/exoplanet.py",
+  "executable_lines": 543,
+  "covered_lines": 448,
+  "percent": 82.5,
+  "tests": 36,
+  "success": true,
+  "repair_fact": {
+    "covered": 42,
+    "executable": 43,
+    "percent": 97.7
+  },
+  "fact_key_descriptions": {
+    "covered": 9,
+    "executable": 10,
+    "percent": 90.0
+  },
+  "validate_facts": {
+    "covered": 16,
+    "executable": 17,
+    "percent": 94.1
+  },
+  "derivation_catalog": {
+    "covered": 85,
+    "executable": 86,
+    "percent": 98.8
+  },
+  "assemble_sheet": {
+    "covered": 88,
+    "executable": 95,
+    "percent": 92.6
+  }
+}
