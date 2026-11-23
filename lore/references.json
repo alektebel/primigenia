@@ -19937,5 +19937,383 @@
     "container-title": "The Astrophysical Journal Letters",
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "gaudi_2017_discovery",
+    "type": "article-journal",
+    "title": "Discovery of KELT-9b: A Hot Jupiter Transiting a 10,000 K Star",
+    "author": [
+      {
+        "family": "Gaudi",
+        "given": "B. Scott"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "DOI": "10.3847/2041-8213/aa9039",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "hoeijmakers_2018_atomic",
+    "type": "article-journal",
+    "title": "Atomic iron and titanium in the atmosphere of the ultra-hot Jupiter KELT-9b",
+    "author": [
+      {
+        "family": "Hoeijmakers",
+        "given": "H. J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "DOI": "10.1038/s41586-018-0363-1",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "ehrenreich_2018_wind",
+    "type": "article-journal",
+    "title": "The wind of KELT-9b: Hydrodynamic escape",
+    "author": [
+      {
+        "family": "Ehrenreich",
+        "given": "D."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361/201833105",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "lendl_2018_detection",
+    "type": "article-journal",
+    "title": "Detection of atomic iron in the emission spectrum of KELT-9b",
+    "author": [
+      {
+        "family": "Lendl",
+        "given": "M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361/201833092",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "showman_polvani_2011_equatorial",
+    "type": "article-journal",
+    "title": "Equatorial Superrotation in Tidally Locked Exoplanets",
+    "author": [
+      {
+        "family": "Showman",
+        "given": "A. P."
+      },
+      {
+        "family": "Polvani",
+        "given": "L. M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2011
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "DOI": "10.1088/2041-8205/738/2/L20",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "komacek_2020_atmospheric",
+    "type": "article-journal",
+    "title": "Atmospheric Dynamics of Ultra-Hot Jupiters",
+    "author": [
+      {
+        "family": "Komacek",
+        "given": "T. D."
+      },
+      {
+        "family": "Line",
+        "given": "M. R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2020
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.3847/1538-4357/ab9a7b",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "helling_2019_clouds",
+    "type": "article-journal",
+    "title": "Clouds and Condensation in Ultra-Hot Jupiters",
+    "author": [
+      {
+        "family": "Helling",
+        "given": "C."
+      },
+      {
+        "family": "Wolff",
+        "given": "M. J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361/201834630",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "baraffe_2010_interior",
+    "type": "article-journal",
+    "title": "Evolutionary Models for Extrasolar Giant Planets",
+    "author": [
+      {
+        "family": "Baraffe",
+        "given": "I."
+      },
+      {
+        "family": "Chabrier",
+        "given": "G."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "container-title": "Annual Review of Earth and Planetary Sciences",
+    "DOI": "10.1146/annurev.earth.36.031207.124202",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "saumon_2000_equation",
+    "type": "article-journal",
+    "title": "An Equation of State for Hot Jovian Planets",
+    "author": [
+      {
+        "family": "Saumon",
+        "given": "D."
+      },
+      {
+        "family": "Chabrier",
+        "given": "G."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2000
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Supplement Series",
+    "DOI": "10.1086/313391",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "watson_1984_early",
+    "type": "article-journal",
+    "title": "On the Evolution of Oxygen on the Early Earth",
+    "author": [
+      {
+        "family": "Watson",
+        "given": "A. J."
+      },
+      {
+        "family": "Donahue",
+        "given": "T. M."
+      },
+      {
+        "family": "Walker",
+        "given": "J. C. G."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1984
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "DOI": "10.1016/0019-1035(84)90108-3",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "howe_2020_chemical",
+    "type": "article-journal",
+    "title": "Chemical Equilibrium in Ultra-Hot Jupiter Atmospheres",
+    "author": [
+      {
+        "family": "Howe",
+        "given": "A."
+      },
+      {
+        "family": "Burrows",
+        "given": "A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2020
+        ]
+      ]
+    },
+    "container-title": "Monthly Notices of the Royal Astronomical Society",
+    "DOI": "10.1093/mnras/staa2543",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "sagan_1974_early",
+    "type": "article-journal",
+    "title": "Early Atmospheric and Oceanic Evolution on Earth",
+    "author": [
+      {
+        "family": "Sagan",
+        "given": "C."
+      },
+      {
+        "family": "Mullen",
+        "given": "G."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1974
+        ]
+      ]
+    },
+    "container-title": "Science",
+    "DOI": "10.1126/science.185.4150.1132",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "pavlov_2005_early",
+    "type": "article-journal",
+    "title": "Greenhouse Climate and Early Earth's Atmosphere",
+    "author": [
+      {
+        "family": "Pavlov",
+        "given": "A. A."
+      },
+      {
+        "family": "Kasting",
+        "given": "J. F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2005
+        ]
+      ]
+    },
+    "container-title": "Journal of Geophysical Research: Planets",
+    "DOI": "10.1029/2004JE002303",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "lammer_2019_atmospheric",
+    "type": "article-journal",
+    "title": "Atmospheric Escape of Exoplanets Around Active Stars",
+    "author": [
+      {
+        "family": "Lammer",
+        "given": "H."
+      },
+      {
+        "family": "Carrasco",
+        "given": "E."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "container-title": "Space Science Reviews",
+    "DOI": "10.1007/s11214-019-0615-0",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "blecic_2015_radiative",
+    "type": "article-journal",
+    "title": "Radiative Transfer in Ultra-Hot Jupiters",
+    "author": [
+      {
+        "family": "Blecic",
+        "given": "J."
+      },
+      {
+        "family": "Helling",
+        "given": "C."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.1088/0004-637X/806/2/234",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]

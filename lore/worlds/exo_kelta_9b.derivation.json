@@ -1,0 +1,480 @@
+{
+  "schema": "cpore.derivation/1",
+  "world": "exo_kelta_9b",
+  "real": {
+    "pl_name": "KELT-9 b",
+    "iau_name": null,
+    "host": "KELT-9",
+    "retrieved": "2026-11-21T13:44Z",
+    "source": "NASA Exoplanet Archive pscomppars",
+    "data_file": "lore/exoplanets/exoplanets-40.json",
+    "star_spectral_type": "A",
+    "star_teff_k": 9270.0,
+    "star_mass_msun": 2.32,
+    "star_radius_rsun": 2.418,
+    "star_luminosity_lsun": 38.9,
+    "star_age_gyr": 0.45,
+    "star_metallicity_dex": 0.07,
+    "star_activity": null,
+    "mass_earth": 915.34581216,
+    "radius_earth": 21.70058664,
+    "density_gcc": 0.491,
+    "gravity_g": 1.94,
+    "orbital_period_d": 1.4811235,
+    "semi_major_axis_au": 0.03368,
+    "eccentricity": 0.0,
+    "insolation_searth": 44900.0,
+    "teq_k": 3921.0,
+    "tidal_locking": "likely",
+    "atmosphere": "High-resolution spectroscopy: atomic Fe and Ti (Fe+, Ti+) in the atmosphere",
+    "atmosphere_status": "detected",
+    "distance_ly": 666.8,
+    "discovery_year": 2017,
+    "discovery_method": "Transit",
+    "discovery_ref": "Gaudi et al. 2017",
+    "confidence": {
+      "mass_earth": "measured",
+      "radius_earth": "measured",
+      "density_gcc": "measured",
+      "gravity_g": "derived",
+      "tidal_locking": "estimated",
+      "teq_k": "measured"
+    },
+    "nulls": {
+      "star.activity": "no activity index or rotation period in pscomppars"
+    }
+  },
+  "chain": [
+    {
+      "value": {
+        "class": "probably_lifeless",
+        "reason": "Molecules dissociate at 3900 K; carbon and silicon cannot form stable backbones in ionized gas, ruling out life and leaving only atomic plasma and metal vapor."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Molecules dissociate at 3900 K; carbon and silicon cannot form stable backbones in ionized gas, ruling out life and leaving only atomic plasma and metal vapor.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "biochemistry"
+    },
+    {
+      "value": {
+        "choice": "none",
+        "reason": "No chemical gradients survive; the energy budget is purely radiative, offering no harvestable fuel for any metabolism or redox engine."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; No chemical gradients survive; the energy budget is purely radiative, offering no harvestable fuel for any metabolism or redox engine.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "energy_source"
+    },
+    {
+      "value": {
+        "choice": "probably_lifeless",
+        "reason": "No condensed phase exists; water, ammonia, and hydrocarbons are fully ionized, leaving no liquid medium for chemistry to pool or cycle."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; No condensed phase exists; water, ammonia, and hydrocarbons are fully ionized, leaving no liquid medium for chemistry to pool or cycle.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "solvent_temperature"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Mass and radius set the scale height; gravity retains the gas, but thermal escape steadily strips it, defining the retention limit for any future volatile inventory."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Mass and radius set the scale height; gravity retains the gas, but thermal escape steadily strips it, defining the retention limit for any future volatile inventory.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "gravity_pressure"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Peak emission sits in the ultraviolet; atomic opacity blocks the visible spectrum, making photosynthesis impossible and bathing the world in ionizing radiation."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Peak emission sits in the ultraviolet; atomic opacity blocks the visible spectrum, making photosynthesis impossible and bathing the world in ionizing radiation.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "light"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Synchronous rotation is enforced by tidal forces; the permanent dayside drives the thermal gradient that powers atmospheric escape and weather.",
+        "tidal_locking": "likely",
+        "locks_within_stellar_age_under_scenario": true
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Synchronous rotation is enforced by tidal forces; the permanent dayside drives the thermal gradient that powers atmospheric escape and weather. Seed estimate only; Q, Love number, initial spin and rotation are not fixed; no numerical probability. Conditional indicator: t_lock < star_age_gyr * 1e9 * 365.25 * 86400 s.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "day_locking"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Anoxic baseline confirmed; without stable oxygen or solvents, the technosphere thresholds remain unbreachable, keeping fire and metallurgy out of reach."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Anoxic baseline confirmed; without stable oxygen or solvents, the technosphere thresholds remain unbreachable, keeping fire and metallurgy out of reach.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "oxygen_oxidisers"
+    },
+    {
+      "value": {
+        "choice": "conditional",
+        "reason": "Extreme UV flux, hydrodynamic stripping, and thermal dissociation create a sterilizing crucible; the physics actively dismantles complexity, making survival impossible."
+      },
+      "formula_or_source": "Qualitative choice under code-generated conditional scenarios; Extreme UV flux, hydrodynamic stripping, and thermal dissociation create a sterilizing crucible; the physics actively dismantles complexity, making survival impossible.",
+      "inputs": [
+        "quantities.gravity_g",
+        "quantities.escape_velocity_m_s",
+        "quantities.teq_k",
+        "quantities.insolation_from_orbit_searth",
+        "quantities.stellar_peak_wavelength_m",
+        "quantities.pressure_bar",
+        "quantities.molar_mass_g_mol",
+        "quantities.o2_pct",
+        "quantities.temperature_k",
+        "quantities.tidal_lock_timescale_s",
+        "quantities.scale_height_m",
+        "quantities.water_boiling_k",
+        "quantities.jeans_parameter",
+        "quantities.oxygen",
+        "real.tidal_locking",
+        "real.star_age_gyr",
+        "real.atmosphere"
+      ],
+      "confidence": "speculative",
+      "key": "hazards"
+    }
+  ],
+  "quantities": {
+    "gravity_g": {
+      "value": 1.9437582515319436,
+      "formula_or_source": "g/g0 = M_earth / R_earth^2",
+      "inputs": {
+        "mass_earth": 915.34581216,
+        "radius_earth": 21.70058664
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "mass_earth": "measured",
+        "radius_earth": "measured"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "escape_velocity_m_s": {
+      "value": 72599.89630521479,
+      "formula_or_source": "sqrt(2*g0*R_earth*M/R)",
+      "inputs": {
+        "mass_earth": 915.34581216,
+        "radius_earth": 21.70058664
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "mass_earth": "measured",
+        "radius_earth": "measured"
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "teq_k": {
+      "value": 3787.1679499415227,
+      "formula_or_source": "278.3 K * (L*(1-A)*f)^0.25 / sqrt(a); Full redistribution, no reflection; conventional global radiative upper temperature.",
+      "inputs": {
+        "star_luminosity_lsun": 38.9,
+        "semi_major_axis_au": 0.03368,
+        "albedo": 0,
+        "redistribution_factor": 1
+      },
+      "confidence": "estimated",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "insolation_from_orbit_searth": {
+      "value": 34292.99654143228,
+      "formula_or_source": "L/a^2",
+      "inputs": {
+        "star_luminosity_lsun": 38.9,
+        "semi_major_axis_au": 0.03368
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_luminosity_lsun": null,
+        "semi_major_axis_au": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "stellar_peak_wavelength_m": {
+      "value": 3.125967588996764e-07,
+      "formula_or_source": "Wien displacement: 2.897771955e-3 m K / T",
+      "inputs": {
+        "star_teff_k": 9270.0
+      },
+      "confidence": "derived",
+      "input_confidence": {
+        "star_teff_k": null
+      },
+      "caveat": "Input bounds and estimates propagate; this is not an exact measurement."
+    },
+    "pressure_bar": {
+      "value": 10,
+      "formula_or_source": "L-EXO40 starting scenario, not inferred pressure; referee must justify volatile inventory and retention.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "speculative",
+      "scenario": "dense",
+      "reason": "Ten-bar level anchors the observable sky; gas-giant gravity holds the envelope, setting the stage for metal-vapor weather and defining the photosphere where iron and titanium lines form."
+    },
+    "molar_mass_g_mol": {
+      "value": 2.016,
+      "formula_or_source": "Conditional H2-dominated bulk gas; trace detections do not fix bulk composition.",
+      "inputs": [
+        "gravity_pressure"
+      ],
+      "confidence": "speculative",
+      "scenario": "hydrogen",
+      "reason": "Hydrogen and helium form the bulk, carrying atomic iron and titanium as trace metals; the spectrum matches a reduced, metal-rich envelope with no stable molecules surviving the heat."
+    },
+    "o2_pct": {
+      "value": 0,
+      "formula_or_source": "Conditional anoxic atmosphere; no oxygen-producing biosphere assumed.",
+      "inputs": [
+        "oxygen_oxidisers"
+      ],
+      "confidence": "speculative",
+      "scenario": "anoxic",
+      "reason": "Zero free oxygen; thermal dissociation shatters oxide bonds, locking the flame and metallurgy gates permanently shut while the chemistry stays deeply reducing."
+    },
+    "temperature_k": {
+      "value": 3787.1679499415227,
+      "formula_or_source": "L-EXO40 starting thermal proxy: radiative Teq times scenario factor; not a measured surface temperature.",
+      "inputs": {
+        "teq_k": 3787.1679499415227,
+        "factor": 1
+      },
+      "confidence": "speculative",
+      "scenario": "radiative_proxy",
+      "reason": "Dayside reradiation caps the heat; without efficient transport, the thermal budget stays trapped under the star, making nightside temperatures plummet and reinforcing the thermal divide."
+    },
+    "tidal_lock_timescale_s": {
+      "value": 28877684577.810665,
+      "formula_or_source": "t = omega*a^6*I*Q/(3*G*Mstar^2*k2*R^5), I = c*M*R^2; L-EXO40 starting giant-body dissipation and initial day; constant-Q approximation, referee tests suitability.",
+      "inputs": {
+        "mass_earth": 915.34581216,
+        "radius_earth": 21.70058664,
+        "star_mass_msun": 2.32,
+        "semi_major_axis_au": 0.03368,
+        "initial_rotation_s": 86400,
+        "moment_coefficient": 0.25,
+        "tidal_q": 100000,
+        "love_k2": 0.5
+      },
+      "confidence": "speculative"
+    },
+    "scale_height_m": {
+      "value": 819398.7497011842,
+      "formula_or_source": "R*T/(mu*g), ideal-gas isothermal approximation",
+      "inputs": {
+        "temperature_k": 3787.1679499415227,
+        "molar_mass_g_mol": 2.016,
+        "gravity_g": 1.9437582515319436
+      },
+      "confidence": "speculative"
+    },
+    "water_boiling_k": {
+      "value": 453.0279705482167,
+      "formula_or_source": "IAPWS 1992 saturation curve, triple to critical point",
+      "inputs": {
+        "pressure_bar": 10
+      },
+      "confidence": "speculative"
+    },
+    "jeans_parameter": {
+      "value": 193.6352443104009,
+      "formula_or_source": "GMm/(k*T_exobase*r_exobase); L-EXO40 starting hot extended exobase scenario; referee must justify against irradiation.",
+      "inputs": {
+        "temperature_k": 3000,
+        "molecular_mass_u": 2.016,
+        "mass_earth": 915.34581216,
+        "exobase_radius_earth": 23.870645304000004
+      },
+      "confidence": "speculative"
+    },
+    "oxygen": {
+      "value": {
+        "o2_pct": 0,
+        "pressure_bar": 10,
+        "po2_bar": 0.0,
+        "underwater": false,
+        "flame": false,
+        "wildfire": false,
+        "wet_wildfire": false,
+        "open_fire": false
+      },
+      "formula_or_source": "D-28 starting gates; dry exposed-atmosphere scenario only; underwater all gates are false.",
+      "inputs": [
+        "quantities.pressure_bar",
+        "quantities.o2_pct"
+      ],
+      "confidence": "speculative"
+    }
+  },
+  "assumptions": {
+    "pressure": {
+      "value": "dense",
+      "reason": "Ten-bar level anchors the observable sky; gas-giant gravity holds the envelope, setting the stage for metal-vapor weather and defining the photosphere where iron and titanium lines form."
+    },
+    "atmosphere": {
+      "value": "hydrogen",
+      "reason": "Hydrogen and helium form the bulk, carrying atomic iron and titanium as trace metals; the spectrum matches a reduced, metal-rich envelope with no stable molecules surviving the heat."
+    },
+    "oxygen": {
+      "value": "anoxic",
+      "reason": "Zero free oxygen; thermal dissociation shatters oxide bonds, locking the flame and metallurgy gates permanently shut while the chemistry stays deeply reducing."
+    },
+    "radiative": {
+      "value": "blackbody",
+      "reason": "Near-zero albedo; atomic metals absorb starlight like soot, turning the dayside into a glowing furnace with no reflective cloud decks to bounce light back."
+    },
+    "tides": {
+      "value": "giant",
+      "reason": "Fluid dissipation and low tidal Q lock the rotation; one hemisphere bakes under constant irradiation while the other freezes, driving extreme super-rotating winds."
+    },
+    "exobase": {
+      "value": "hot_extended",
+      "reason": "Stellar EUV inflates the exosphere; hydrodynamic escape bleeds the atmosphere, keeping the boundary layer puffed and hot well above the 1-bar radius."
+    },
+    "thermal": {
+      "value": "radiative_proxy",
+      "reason": "Dayside reradiation caps the heat; without efficient transport, the thermal budget stays trapped under the star, making nightside temperatures plummet and reinforcing the thermal divide."
+    }
+  }
+}
