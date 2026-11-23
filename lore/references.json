@@ -15909,5 +15909,683 @@
     },
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "gillon_2016_trappist",
+    "type": "article-journal",
+    "title": "Temperate Earth-sized planets transiting a nearby ultracool dwarf star",
+    "author": [
+      {
+        "family": "Gillon",
+        "given": "Michaël"
+      },
+      {
+        "family": "Jehin",
+        "given": "Emmanuël"
+      },
+      {
+        "family": "Lederer",
+        "given": "Susan M."
+      },
+      {
+        "family": "Delrez",
+        "given": "Laetitia"
+      },
+      {
+        "family": "de Wit",
+        "given": "Julien"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "DOI": "10.1038/nature17448",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "gillon_2017_trappist",
+    "type": "article-journal",
+    "title": "Seven temperate terrestrial planets around the nearby ultracool dwarf star TRAPPIST-1",
+    "author": [
+      {
+        "family": "Gillon",
+        "given": "Michaël"
+      },
+      {
+        "family": "Triaud",
+        "given": "Amaury H. M. J."
+      },
+      {
+        "family": "Demory",
+        "given": "Brice-Olivier"
+      },
+      {
+        "family": "Jehin",
+        "given": "Emmanuël"
+      },
+      {
+        "family": "Agol",
+        "given": "Eric"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "DOI": "10.1038/nature21360",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "agol_2021_trappist",
+    "type": "article-journal",
+    "title": "Refining the transit-timing and photometric analysis of TRAPPIST-1: masses, radii, densities, dynamics, and ephemerides",
+    "author": [
+      {
+        "family": "Agol",
+        "given": "Eric"
+      },
+      {
+        "family": "Dorn",
+        "given": "Caroline"
+      },
+      {
+        "family": "Grimm",
+        "given": "Simon L."
+      },
+      {
+        "family": "Turbet",
+        "given": "Martin"
+      },
+      {
+        "family": "Ducrot",
+        "given": "Elsa"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "container-title": "The Planetary Science Journal",
+    "DOI": "10.3847/PSJ/abd022",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "luger_2017_chain",
+    "type": "article-journal",
+    "title": "A seven-planet resonant chain in TRAPPIST-1",
+    "author": [
+      {
+        "family": "Luger",
+        "given": "Rodrigo"
+      },
+      {
+        "family": "Sestovic",
+        "given": "Marko"
+      },
+      {
+        "family": "Kruse",
+        "given": "Ethan"
+      },
+      {
+        "family": "Grimm",
+        "given": "Simon L."
+      },
+      {
+        "family": "Demory",
+        "given": "Brice-Olivier"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Nature Astronomy",
+    "DOI": "10.1038/s41550-017-0129",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "barr_2018_tidal",
+    "type": "article-journal",
+    "title": "Interior structures and tidal heating in the TRAPPIST-1 planets",
+    "author": [
+      {
+        "family": "Barr",
+        "given": "Amy C."
+      },
+      {
+        "family": "Dobos",
+        "given": "Vera"
+      },
+      {
+        "family": "Kiss",
+        "given": "László L."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361/201731992",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "turbet_2018_climate",
+    "type": "article-journal",
+    "title": "Modeling climate diversity, tidal dynamics and the fate of volatiles on TRAPPIST-1 planets",
+    "author": [
+      {
+        "family": "Turbet",
+        "given": "Martin"
+      },
+      {
+        "family": "Bolmont",
+        "given": "Emeline"
+      },
+      {
+        "family": "Leconte",
+        "given": "Jeremy"
+      },
+      {
+        "family": "Forget",
+        "given": "François"
+      },
+      {
+        "family": "Selsis",
+        "given": "Franck"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361/201731620",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "vida_2017_flares",
+    "type": "article-journal",
+    "title": "Frequent flaring in the TRAPPIST-1 system: unsuited for life?",
+    "author": [
+      {
+        "family": "Vida",
+        "given": "Krisztián"
+      },
+      {
+        "family": "Kővári",
+        "given": "Zsolt"
+      },
+      {
+        "family": "Pál",
+        "given": "András"
+      },
+      {
+        "family": "Oláh",
+        "given": "Katalin"
+      },
+      {
+        "family": "Kriskovics",
+        "given": "Levente"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.3847/1538-4357/aa6f05",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "wheatley_2017_xuv",
+    "type": "article-journal",
+    "title": "Strong XUV irradiation of the Earth-sized exoplanets orbiting the ultracool dwarf TRAPPIST-1",
+    "author": [
+      {
+        "family": "Wheatley",
+        "given": "Peter J."
+      },
+      {
+        "family": "Louden",
+        "given": "Tom"
+      },
+      {
+        "family": "Bourrier",
+        "given": "Vincent"
+      },
+      {
+        "family": "Ehrenreich",
+        "given": "David"
+      },
+      {
+        "family": "Gillon",
+        "given": "Michaël"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Monthly Notices of the Royal Astronomical Society: Letters",
+    "DOI": "10.1093/mnrasl/slw192",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "bourrier_2017_escape",
+    "type": "article-journal",
+    "title": "Temporal evolution of the high-energy irradiation and water content of TRAPPIST-1 exoplanets",
+    "author": [
+      {
+        "family": "Bourrier",
+        "given": "Vincent"
+      },
+      {
+        "family": "de Wit",
+        "given": "Julien"
+      },
+      {
+        "family": "Bolmont",
+        "given": "Emeline"
+      },
+      {
+        "family": "Stamenković",
+        "given": "Vlada"
+      },
+      {
+        "family": "Wheatley",
+        "given": "Peter J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "The Astronomical Journal",
+    "DOI": "10.3847/1538-3881/aa859c",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "gladman_1996_locking",
+    "type": "article-journal",
+    "title": "Synchronous locking of tidally evolving satellites",
+    "author": [
+      {
+        "family": "Gladman",
+        "given": "Brett"
+      },
+      {
+        "family": "Quinn",
+        "given": "D. D."
+      },
+      {
+        "family": "Nicholson",
+        "given": "Philip"
+      },
+      {
+        "family": "Rand",
+        "given": "Richard"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1996
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "DOI": "10.1006/icar.1996.0118",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "luger_2015_abiotic_o2",
+    "type": "article-journal",
+    "title": "Extreme water loss and abiotic O2 buildup on planets throughout the habitable zones of M dwarfs",
+    "author": [
+      {
+        "family": "Luger",
+        "given": "Rodrigo"
+      },
+      {
+        "family": "Barnes",
+        "given": "Rory"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "DOI": "10.1089/ast.2014.1231",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "hussmann_2006_oceans",
+    "type": "article-journal",
+    "title": "Subsurface oceans and deep interiors of medium-sized outer planet satellites and large trans-Neptunian objects",
+    "author": [
+      {
+        "family": "Hussmann",
+        "given": "Hauke"
+      },
+      {
+        "family": "Sohl",
+        "given": "Frank"
+      },
+      {
+        "family": "Spohn",
+        "given": "Tilman"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2006
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "DOI": "10.1016/j.icarus.2006.06.005",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "croft_1988_eos",
+    "type": "article-journal",
+    "title": "Equation of state for ammonia-water mixtures",
+    "author": [
+      {
+        "family": "Croft",
+        "given": "Steven K."
+      },
+      {
+        "family": "Lunine",
+        "given": "Jonathan I."
+      },
+      {
+        "family": "Kargel",
+        "given": "Jeffrey S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1988
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "DOI": "10.1016/0019-1035(88)90095-0",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kargel_1991_brine",
+    "type": "article-journal",
+    "title": "Brine volcanism and the interior structures of asteroids and icy satellites",
+    "author": [
+      {
+        "family": "Kargel",
+        "given": "Jeffrey S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1991
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "DOI": "10.1016/0019-1035(91)90232-I",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "benner_2004_model",
+    "type": "article-journal",
+    "title": "Is there a common chemical model for life in the universe?",
+    "author": [
+      {
+        "family": "Benner",
+        "given": "Steven A."
+      },
+      {
+        "family": "Ricardo",
+        "given": "Alonso"
+      },
+      {
+        "family": "Carrigan",
+        "given": "Matthew A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2004
+        ]
+      ]
+    },
+    "container-title": "Current Opinion in Chemical Biology",
+    "DOI": "10.1016/j.cbpa.2004.10.003",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "sleep_2004_serpentinization",
+    "type": "article-journal",
+    "title": "H2-rich fluids from serpentinization: geochemical and biotic implications",
+    "author": [
+      {
+        "family": "Sleep",
+        "given": "Norman H."
+      },
+      {
+        "family": "Meibom",
+        "given": "Anders"
+      },
+      {
+        "family": "Fridriksson",
+        "given": "Thráinn"
+      },
+      {
+        "family": "Coleman",
+        "given": "Robert G."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2004
+        ]
+      ]
+    },
+    "container-title": "Proceedings of the National Academy of Sciences",
+    "DOI": "10.1073/pnas.0405289101",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "waite_2017_enceladus",
+    "type": "article-journal",
+    "title": "Cassini finds molecular hydrogen in the Enceladus plume: evidence for hydrothermal processes",
+    "author": [
+      {
+        "family": "Waite",
+        "given": "J. Hunter"
+      },
+      {
+        "family": "Glein",
+        "given": "Christopher R."
+      },
+      {
+        "family": "Perryman",
+        "given": "Rebecca S."
+      },
+      {
+        "family": "Teolis",
+        "given": "Brian D."
+      },
+      {
+        "family": "Magee",
+        "given": "Brian A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Science",
+    "DOI": "10.1126/science.aai8703",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "thauer_1977_energetics",
+    "type": "article-journal",
+    "title": "Energy conservation in chemotrophic anaerobic bacteria",
+    "author": [
+      {
+        "family": "Thauer",
+        "given": "Rudolf K."
+      },
+      {
+        "family": "Jungermann",
+        "given": "Kurt"
+      },
+      {
+        "family": "Decker",
+        "given": "Karl"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1977
+        ]
+      ]
+    },
+    "container-title": "Bacteriological Reviews",
+    "DOI": "10.1128/br.41.1.100-180.1977",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "price_2007_ice",
+    "type": "article-journal",
+    "title": "Microbial life in glacial ice and implications for a cold origin of life",
+    "author": [
+      {
+        "family": "Price",
+        "given": "P. Buford"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "container-title": "FEMS Microbiology Ecology",
+    "DOI": "10.1111/j.1574-6941.2006.00234.x",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "chyba_2001_europa",
+    "type": "article-journal",
+    "title": "Possible ecosystems and the search for life on Europa",
+    "author": [
+      {
+        "family": "Chyba",
+        "given": "Christopher F."
+      },
+      {
+        "family": "Phillips",
+        "given": "Cynthia B."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2001
+        ]
+      ]
+    },
+    "container-title": "Proceedings of the National Academy of Sciences",
+    "DOI": "10.1073/pnas.98.3.801",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "schorghofer_2008_ice",
+    "type": "article-journal",
+    "title": "The lifetime of ice on main belt asteroids",
+    "author": [
+      {
+        "family": "Schorghofer",
+        "given": "Norbert"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2008
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.1086/588633",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]
