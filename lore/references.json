@@ -14625,5 +14625,763 @@
     },
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "angladaescude_2016_proxima",
+    "type": "article-journal",
+    "title": "A terrestrial planet candidate in a habitable zone around Proxima Centauri",
+    "author": [
+      {
+        "family": "Anglada-Escudé",
+        "given": "Guillem"
+      },
+      {
+        "family": "Amado",
+        "given": "Pedro J."
+      },
+      {
+        "family": "Barnes",
+        "given": "John"
+      },
+      {
+        "family": "Berdiñas",
+        "given": "Zaira M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "DOI": "10.1038/nature19106",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kervella_2017_orbit",
+    "type": "article-journal",
+    "title": "Proxima's orbit around Alpha Centauri",
+    "author": [
+      {
+        "family": "Kervella",
+        "given": "Pierre"
+      },
+      {
+        "family": "Thévenin",
+        "given": "Frédéric"
+      },
+      {
+        "family": "Lovis",
+        "given": "Christophe"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361/201629930",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "howard_2018_superflare",
+    "type": "article-journal",
+    "title": "The first naked-eye superflare detected from Proxima Centauri",
+    "author": [
+      {
+        "family": "Howard",
+        "given": "Ward S."
+      },
+      {
+        "family": "Tilley",
+        "given": "Matt A."
+      },
+      {
+        "family": "Corbett",
+        "given": "Hank"
+      },
+      {
+        "family": "Youngblood",
+        "given": "Allison"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "DOI": "10.3847/2041-8213/aacaf3",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "macgregor_2016_flare",
+    "type": "article-journal",
+    "title": "Detection of a millimeter flare from Proxima Centauri",
+    "author": [
+      {
+        "family": "MacGregor",
+        "given": "Meredith A."
+      },
+      {
+        "family": "Wilner",
+        "given": "David J."
+      },
+      {
+        "family": "Bower",
+        "given": "Geoffrey C."
+      },
+      {
+        "family": "Lisse",
+        "given": "Carey"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "ribas_2016_habitability",
+    "type": "article-journal",
+    "title": "The habitability of Proxima Centauri b. I. Irradiation, rotation and volatile inventory from formation to the present",
+    "author": [
+      {
+        "family": "Ribas",
+        "given": "Ignasi"
+      },
+      {
+        "family": "Bolmont",
+        "given": "Emeline"
+      },
+      {
+        "family": "Selsis",
+        "given": "Franck"
+      },
+      {
+        "family": "Reiners",
+        "given": "Ansgar"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361/201629576",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "barnes_2017_locking",
+    "type": "article-journal",
+    "title": "Tidal locking of habitable exoplanets",
+    "author": [
+      {
+        "family": "Barnes",
+        "given": "Rory"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "Celestial Mechanics and Dynamical Astronomy",
+    "DOI": "10.1007/s10569-017-9783-7",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "zeng_2019_growth",
+    "type": "article-journal",
+    "title": "Growth model interpretation of planet size distribution",
+    "author": [
+      {
+        "family": "Zeng",
+        "given": "Li"
+      },
+      {
+        "family": "Jacobsen",
+        "given": "Stein B."
+      },
+      {
+        "family": "Sasselov",
+        "given": "Dimitar D."
+      },
+      {
+        "family": "Petaev",
+        "given": "Michail I."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "container-title": "Proceedings of the National Academy of Sciences",
+    "DOI": "10.1073/pnas.1812905116",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "zahnle_2017_shoreline",
+    "type": "article-journal",
+    "title": "The cosmic shoreline: the evidence that escape determines which planets have atmospheres, and what this may mean for Proxima Centauri b",
+    "author": [
+      {
+        "family": "Zahnle",
+        "given": "Kevin J."
+      },
+      {
+        "family": "Catling",
+        "given": "David C."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.3847/1538-4357/aa7846",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "meadows_2018_proxima",
+    "type": "article-journal",
+    "title": "The habitability of Proxima Centauri b: environmental states and observational discriminants",
+    "author": [
+      {
+        "family": "Meadows",
+        "given": "Victoria S."
+      },
+      {
+        "family": "Arney",
+        "given": "Giada N."
+      },
+      {
+        "family": "Schwieterman",
+        "given": "Edward W."
+      },
+      {
+        "family": "Lustig-Yaeger",
+        "given": "Jacob"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "DOI": "10.1089/ast.2016.1589",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "seager_2010_atmospheres",
+    "type": "book",
+    "title": "Exoplanet Atmospheres: Physical Processes",
+    "author": [
+      {
+        "family": "Seager",
+        "given": "Sara"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "container-title": "Princeton University Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "turbet_2016_climates",
+    "type": "article-journal",
+    "title": "The habitability of Proxima Centauri b. II. Possible climates and observability",
+    "author": [
+      {
+        "family": "Turbet",
+        "given": "Martin"
+      },
+      {
+        "family": "Leconte",
+        "given": "Jérémy"
+      },
+      {
+        "family": "Selsis",
+        "given": "Franck"
+      },
+      {
+        "family": "Bolmont",
+        "given": "Emeline"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "container-title": "Astronomy & Astrophysics",
+    "DOI": "10.1051/0004-6361/201629577",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "garciasage_2017_magnetic",
+    "type": "article-journal",
+    "title": "On the magnetic protection of the atmosphere of Proxima Centauri b",
+    "author": [
+      {
+        "family": "Garcia-Sage",
+        "given": "Kevin"
+      },
+      {
+        "family": "Glocer",
+        "given": "Alex"
+      },
+      {
+        "family": "Drake",
+        "given": "Jeremy J."
+      },
+      {
+        "family": "Gronoff",
+        "given": "Guillaume"
+      },
+      {
+        "family": "Cohen",
+        "given": "Ofer"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "DOI": "10.3847/2041-8213/aa7eca",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "luger_2015_abiotic",
+    "type": "article-journal",
+    "title": "Extreme water loss and abiotic O2 buildup on planets throughout the habitable zones of M dwarfs",
+    "author": [
+      {
+        "family": "Luger",
+        "given": "Rodrigo"
+      },
+      {
+        "family": "Barnes",
+        "given": "Rory"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "DOI": "10.1089/ast.2014.1231",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "wagner_2002_water",
+    "type": "article-journal",
+    "title": "The IAPWS formulation 1995 for the thermodynamic properties of ordinary water substance for general and scientific use",
+    "author": [
+      {
+        "family": "Wagner",
+        "given": "Wolfgang"
+      },
+      {
+        "family": "Pruß",
+        "given": "Andreas"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2002
+        ]
+      ]
+    },
+    "container-title": "Journal of Physical and Chemical Reference Data",
+    "DOI": "10.1063/1.1461829",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "delgenio_2019_dynamic",
+    "type": "article-journal",
+    "title": "Habitable climate scenarios for Proxima Centauri b with a dynamic ocean",
+    "author": [
+      {
+        "family": "Del Genio",
+        "given": "Anthony D."
+      },
+      {
+        "family": "Way",
+        "given": "Michael J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "wordsworth_2015_collapse",
+    "type": "article-journal",
+    "title": "Atmospheric heat redistribution and collapse on tidally locked rocky planets",
+    "author": [
+      {
+        "family": "Wordsworth",
+        "given": "Robin D."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.1088/0004-637X/806/2/180",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "pierrehumbert_2011_palette",
+    "type": "article-journal",
+    "title": "A palette of climates for Gliese 581g",
+    "author": [
+      {
+        "family": "Pierrehumbert",
+        "given": "Raymond T."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2011
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "DOI": "10.1088/2041-8205/726/1/L8",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "hu_2014_ocean",
+    "type": "article-journal",
+    "title": "Role of ocean heat transport in climates of tidally locked exoplanets around M dwarf stars",
+    "author": [
+      {
+        "family": "Hu",
+        "given": "Yongyun"
+      },
+      {
+        "family": "Yang",
+        "given": "Jun"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2014
+        ]
+      ]
+    },
+    "container-title": "Proceedings of the National Academy of Sciences",
+    "DOI": "10.1073/pnas.1315213111",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "joshi_1997_sync",
+    "type": "article-journal",
+    "title": "Simulations of the atmospheres of synchronously rotating terrestrial planets orbiting M dwarfs",
+    "author": [
+      {
+        "family": "Joshi",
+        "given": "Manoj"
+      },
+      {
+        "family": "Haberle",
+        "given": "Robert"
+      },
+      {
+        "family": "Reynolds",
+        "given": "Ray"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1997
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "DOI": "10.1006/icar.1997.5793",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "turcotte_2002_geodynamics",
+    "type": "book",
+    "title": "Geodynamics",
+    "author": [
+      {
+        "family": "Turcotte",
+        "given": "Donald L."
+      },
+      {
+        "family": "Schubert",
+        "given": "Gerald"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2002
+        ]
+      ]
+    },
+    "container-title": "Cambridge University Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "kasting_1993_early",
+    "type": "article-journal",
+    "title": "Earth's early atmosphere",
+    "author": [
+      {
+        "family": "Kasting",
+        "given": "James F."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1993
+        ]
+      ]
+    },
+    "container-title": "Science",
+    "DOI": "10.1126/science.11536547",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "bains_2004_chemistries",
+    "type": "article-journal",
+    "title": "Many chemistries could be used to build living systems",
+    "author": [
+      {
+        "family": "Bains",
+        "given": "William"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2004
+        ]
+      ]
+    },
+    "container-title": "Astrobiology",
+    "DOI": "10.1089/153110704323175124",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "blankenship_2014_photosynthesis",
+    "type": "book",
+    "title": "Molecular Mechanisms of Photosynthesis",
+    "author": [
+      {
+        "family": "Blankenship",
+        "given": "Robert E."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2014
+        ]
+      ]
+    },
+    "container-title": "Wiley-Blackwell",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "vandover_2000_vents",
+    "type": "book",
+    "title": "The Ecology of Deep-Sea Hydrothermal Vents",
+    "author": [
+      {
+        "family": "Van Dover",
+        "given": "Cindy Lee"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2000
+        ]
+      ]
+    },
+    "container-title": "Princeton University Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "post_2002_foodchain",
+    "type": "article-journal",
+    "title": "The long and short of food-chain length",
+    "author": [
+      {
+        "family": "Post",
+        "given": "David M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2002
+        ]
+      ]
+    },
+    "container-title": "Trends in Ecology & Evolution",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "schmidt_nielsen_1964_desert",
+    "type": "book",
+    "title": "Desert Animals: Physiological Problems of Heat and Water",
+    "author": [
+      {
+        "family": "Schmidt-Nielsen",
+        "given": "Knut"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1964
+        ]
+      ]
+    },
+    "container-title": "Oxford University Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "crowe_1992_anhydrobiosis",
+    "type": "article-journal",
+    "title": "Anhydrobiosis",
+    "author": [
+      {
+        "family": "Crowe",
+        "given": "John H."
+      },
+      {
+        "family": "Hoekstra",
+        "given": "Folkert A."
+      },
+      {
+        "family": "Crowe",
+        "given": "Lois M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1992
+        ]
+      ]
+    },
+    "container-title": "Annual Review of Physiology",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "cotterell_1990_technology",
+    "type": "book",
+    "title": "Mechanics of Pre-industrial Technology",
+    "author": [
+      {
+        "family": "Cotterell",
+        "given": "Brian"
+      },
+      {
+        "family": "Kamminga",
+        "given": "Johan"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1990
+        ]
+      ]
+    },
+    "container-title": "Cambridge University Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]
