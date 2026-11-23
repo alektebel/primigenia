@@ -114,6 +114,15 @@
 | [Hidrazón](hidrazon.md) | new | draft | 4 | 1 fixable, 3 plausible |
 | [Nubezón](nubezon.md) | new | draft | 4 | 3 fixable, 1 plausible |
 
+## Kadusta 22b (`exo_kadusta_22b`)
+
+| Creature | Kind | Status | Chains | Verdicts |
+|---|---|---|---|---|
+| [Ceniza Errante](ceniza_errante.md) | new | draft | 4 | 3 fixable, 1 implausible |
+| [Ceniza Fractal](ceniza_fractal.md) | new | draft | 3 | 2 fixable, 1 implausible |
+| [Ceniza Rastrera](ceniza_rastrera.md) | new | draft | 4 | 3 fixable, 1 implausible |
+| [Corriente Roja](corriente_roja.md) | new | draft | 4 | 3 fixable, 1 implausible |
+
 ## Ardent (`icemoon`)
 
 | Creature | Kind | Status | Chains | Verdicts |

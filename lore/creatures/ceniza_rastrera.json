@@ -1,0 +1,325 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "ceniza_rastrera",
+  "name": {
+    "en": "Ceniza Rastrera"
+  },
+  "world": "exo_kadusta_22b",
+  "kind": "new",
+  "status": "draft",
+  "stage": "space",
+  "niche": {
+    "habitat": "The Substellar Vapor Interface (boiling crust edge)",
+    "diet": "Sublimated silicates, metal-oxide gradients, quenching heat",
+    "active": "Crawling along the boiling crust edge, siphoning vapor and shedding armor during periapsis",
+    "predators": []
+  },
+  "body": "Low-slung, heavily armored crawler with a central redox siphon and heat-radiating dermal pits",
+  "chains": [
+    {
+      "id": "ceniza_rastrera.c1",
+      "trait": "Broad, low-slung ceramic armor plates",
+      "links": [
+        "84g surface gravity crushes vertical structures",
+        "mass must be distributed laterally across the crust",
+        "evolves a wide, flattened profile with dense, layered silicate armor",
+        "provides stability against abrasive vapor drag and prevents crushing under its own weight"
+      ],
+      "roots": [
+        "F18"
+      ],
+      "skill": {
+        "id": "ceniza_rastrera.gravitic_stance",
+        "name": {
+          "en": "Gravitic Stance"
+        },
+        "role": "Basic",
+        "effect": "Reduces movement speed by 50% but grants +5 armor and immunity to knockback from plume surges",
+        "numbers": {}
+      },
+      "weakness": "Cannot navigate steep terrain or escape sudden vapor bursts",
+      "observe": [
+        "Sits perfectly flat against the glowing crust",
+        "Moves with heavy, grinding momentum",
+        "Sheds glassy scale fragments with each step"
+      ],
+      "journal": {
+        "en": "It carries a fortress but is too heavy to run."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-23",
+        "date": "2026-11-23",
+        "summary": "Reframe the body as an inorganic accretion: laminar silicate–metal scales precipitated from the Redox Siphon, sintered on a compliant mineral lattice, not grown keratin/ceramic tissue. Hedge gravity: note F19—true g may be far below 84 g⊕ if mass is well under the upper limit—so do not lock every crawl speed/armor mass to max-g only.",
+        "fixes": [
+          "Reframe the body as an inorganic accretion: laminar silicate–metal scales precipitated from the Redox Siphon, sintered on a compliant mineral lattice, not grown keratin/ceramic tissue. Hedge gravity: note F19—true g may be far below 84 g⊕ if mass is well under the upper limit—so do not lock every crawl speed/armor mass to max-g only."
+        ],
+        "analogues": [
+          {
+            "organism": "Deep-sea isopods and horseshoe crabs (flattened, armor-bearing benthic crawlers); terrestrial analogy is scaling of supportive structures under high apparent weight (McMahon-style elastic similarity, from memory, unverified).",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "sanchisojeda_2015_evaporation"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 6
+        }
+      },
+      "because": "gravity_pressure",
+      "provenance": {
+        "council_run": "autoloop-2026-11-23",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "ceniza_rastrera.c2",
+      "trait": "Dermal heat-radiating pits and IR photoreceptors",
+      "links": [
+        "Dayside is bathed in intense IR and erratic flares",
+        "skin requires active heat dissipation and radiation sensing",
+        "evolves deep dermal pits filled with high-thermal-capacity metal slurry",
+        "acts as both a radiative heat sink and a piezoelectric sensor for ground vibrations caused by crust fracturing"
+      ],
+      "roots": [
+        "F2"
+      ],
+      "skill": {
+        "id": "ceniza_rastrera.thermal_radiance",
+        "name": {
+          "en": "Thermal Radiance"
+        },
+        "role": "Poke",
+        "effect": "Overheats dermal pits to +30 heat, blinding IR-sensitive foes and revealing hidden plume currents within 20m",
+        "numbers": {}
+      },
+      "weakness": "Pits can be clogged by abrasive dust, causing rapid internal overheating",
+      "observe": [
+        "Pits glow white-hot during stellar flares",
+        "Vibrates sharply when the crust cracks nearby",
+        "Leaves a trail of rapidly cooled, smooth slag"
+      ],
+      "journal": {
+        "en": "It thinks in heat and fracture."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-23",
+        "date": "2026-11-23",
+        "summary": "Split traits: (1) high-emissivity vent slots that open only during flares/periapsis to shed transient overheating, not routine cooling; (2) 'IR sense' as brightness-gradient navigation in the dust-shrouded plume (forward-scattered stellar hardening per key light), not predator-style pit vision; (3) separate anchored piezoelectric mineral whiskers in the legs/rostrum for crust-crack vibrations. Drop metabolic active cooling unless you declare one named exotic violation.",
+        "fixes": [
+          "Split traits: (1) high-emissivity vent slots that open only during flares/periapsis to shed transient overheating, not routine cooling; (2) 'IR sense' as brightness-gradient navigation in the dust-shrouded plume (forward-scattered stellar hardening per key light), not predator-style pit vision; (3) separate anchored piezoelectric mineral whiskers in the legs/rostrum for crust-crack vibrations. Drop metabolic active cooling unless you declare one named exotic violation."
+        ],
+        "analogues": [
+          {
+            "organism": "Pit vipers (Crotalinae) use facial pits for thermal contrast at modest ΔT; freshwater mussels and some fish use statocyst-like structures for substrate vibration—keep those roles separate.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "tusay_2025_infrared"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 6
+        }
+      },
+      "because": "light",
+      "provenance": {
+        "council_run": "autoloop-2026-11-23",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "ceniza_rastrera.c3",
+      "trait": "Porous, suction-feeding rostrum with redox filtering",
+      "links": [
+        "Free oxygen is zero, atmosphere is metal-rich vapor",
+        "oxidative respiration is impossible",
+        "evolves a rostrum that pumps vapor through a central digestion sac",
+        "extracts chemical energy from Fe3+/Fe2+ and Si-O bond transitions as vapor cools slightly above the surface",
+        "precipitates trace metals onto its shell for reinforcement"
+      ],
+      "roots": [
+        "F9",
+        "F7"
+      ],
+      "skill": {
+        "id": "ceniza_rastrera.redox_siphon",
+        "name": {
+          "en": "Redox Siphon"
+        },
+        "role": "Engage",
+        "effect": "Drains chemical energy from local plumes, healing 15 HP and building +2 armor from precipitated rust over 2 turns",
+        "numbers": {}
+      },
+      "weakness": "Starves rapidly if vapor density drops or enters metal-poor tail regions",
+      "observe": [
+        "Rostrum glows faintly orange during feeding",
+        "Spits out perfectly uniform clean silica spheres",
+        "Clusters around metal-rich upwellings"
+      ],
+      "journal": {
+        "en": "It eats the sky's rust and breathes heat."
+      },
+      "plausibility": {
+        "verdict": "implausible",
+        "judge": "astrobio/autoloop-2026-11-23",
+        "date": "2026-11-23",
+        "summary": "Keep the rostrum as a passive or catalytic mineral chimney: venturi entrainment at a quench front where vapor briefly nucleates condensate; 'healing' becomes accretion of condensed oxides onto the shell (abiotic or speculative mineral metabolism). Do not call it respiration or HP heal unless you add an explicit, single declared exotic biochemistry violation and move feeding to cooler nightside lee zones.",
+        "fixes": [
+          "Keep the rostrum as a passive or catalytic mineral chimney: venturi entrainment at a quench front where vapor briefly nucleates condensate; 'healing' becomes accretion of condensed oxides onto the shell (abiotic or speculative mineral metabolism). Do not call it respiration or HP heal unless you add an explicit, single declared exotic biochemistry violation and move feeding to cooler nightside lee zones."
+        ],
+        "analogues": [
+          {
+            "organism": "Geobacter metallireducens and Shewanella oneidensis (extracellular metal reduction in water at ~room temperature)—mechanism only, not temperature regime.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "sanchisojeda_2015_evaporation"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 3,
+          "skeptic": 6
+        }
+      },
+      "because": "oxygen_oxidisers",
+      "provenance": {
+        "council_run": "autoloop-2026-11-23",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "ceniza_rastrera.c4",
+      "trait": "Periapsis-triggered mass molting and dispersal",
+      "links": [
+        "Orbital eccentricity doubles insolation at closest approach",
+        "extreme thermal cycling fractures the heavy armor",
+        "evolves a programmed molt that sheds the outer layer",
+        "the shed armor is launched by the stronger blow-off current to seed new feeding zones downstream",
+        "ensures lineage survival across the 9-hour orbital cycle"
+      ],
+      "roots": [
+        "F18"
+      ],
+      "skill": {
+        "id": "ceniza_rastrera.molten_cast",
+        "name": {
+          "en": "Molten Cast"
+        },
+        "role": "Defence",
+        "effect": "Drops outer armor layer to evade 100% of incoming damage, but launches heavy fragments dealing 10 heat damage to nearby foes; -50% defense for 2 turns after",
+        "numbers": {}
+      },
+      "weakness": "Vulnerable soft core immediately after molting; must hide in crustal cracks",
+      "observe": [
+        "Cracks form a perfect star pattern on its back",
+        "Outer shell splits and flies away on thermal updrafts",
+        "Emerges glowing and soft before hardening"
+      ],
+      "journal": {
+        "en": "It survives by leaving itself behind."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-23",
+        "date": "2026-11-23",
+        "summary": "Treat molting as stress-accumulator failure of the outer sintered layer at periapsis (thermal fatigue), not a neural program; dispersal works for mineral 'propagules' only if you allow speculative silicate grain templating. Vulnerable soft core after shed must be a narrower temperature-tolerant inner lattice, not flesh. Match F18: fragments ride outflow entrainment rather than ballistic launch against ~155 km/s escape.",
+        "fixes": [
+          "Treat molting as stress-accumulator failure of the outer sintered layer at periapsis (thermal fatigue), not a neural program; dispersal works for mineral 'propagules' only if you allow speculative silicate grain templating. Vulnerable soft core after shed must be a narrower temperature-tolerant inner lattice, not flesh. Match F18: fragments ride outflow entrainment rather than ballistic launch against ~155 km/s escape."
+        ],
+        "analogues": [
+          {
+            "organism": "Palolo worms (Eunice spp.) and coral spawning tied to lunar/tidal clocks; passive cometary dust entrainment in disintegrating-planet tails as the dispersal physics analog.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "tusay_2025_infrared"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 6
+        }
+      },
+      "because": "day_locking",
+      "provenance": {
+        "council_run": "autoloop-2026-11-23",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "ceniza_errante",
+      "kind": "cousin",
+      "note": "(council kind 'competitor') Competes for the same metal-oxide dust in the plume base, but the Errante filters it from the air while the Rastrera harvests it directly from the boiling crust."
+    },
+    {
+      "with": "ceniza_fractal",
+      "kind": "cousin",
+      "note": "(council kind 'beneficiary') Benefits from the Fractal's shed dust and the lattice's ability to stabilize local thermal gradients, allowing the Rastrera to feed safely near the plume edge."
+    }
+  ],
+  "provenance": {
+    "council_run": "autoloop-2026-11-23",
+    "by": [
+      "naturalist/qwen"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-23",
+      "who": "import_got",
+      "what": "imported from council run autoloop-2026-11-23"
+    }
+  ],
+  "body_plan": {
+    "symmetry": "asymmetric",
+    "arms": 6,
+    "origin": "hydrodynamic plume / crustal evaporation"
+  },
+  "temperament": "Patient, slow-moving, explosive during flares",
+  "secrets": [
+    "The 'clean silica spheres' it spits out are not waste; they are deliberately polished to high refractive indices, likely used as communication beacons or mating signals.",
+    "During massive stellar flares, the creature's dermal pits glow bright white-hot, acting as temporary, blinding strobes in the opaque dust."
+  ],
+  "moments": [
+    "As periapsis approaches, a colony of Ceniza Rastrera synchronizes their molts, launching a sudden storm of heavy, glassy armor plates into the rising vapor, momentarily turning the boiling crust into a glittering, descending rain of stone."
+  ],
+  "journal": [
+    {
+      "en": "It carries a fortress but is too heavy to run."
+    },
+    {
+      "en": "It eats the sky's rust and breathes heat."
+    }
+  ]
+}

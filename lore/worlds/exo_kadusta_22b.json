@@ -1,0 +1,256 @@
+{
+  "schema": "cpore.world/1",
+  "id": "exo_kadusta_22b",
+  "kind": "exoplanet",
+  "system": {
+    "star": "K2-22",
+    "position": "fictional",
+    "distance_ly_from_sol": 795.3
+  },
+  "name": {
+    "en": "Kadusta 22b",
+    "es": "Kadusta 22b"
+  },
+  "status": "draft",
+  "facts": [
+    {
+      "id": "F1",
+      "group": "star",
+      "claim": "The host star K2-22 is an M0 V red dwarf radiating at 3879 K, with unpredictable flare activity bathing the system in near-infrared light.",
+      "justification": "A quiet stellar ember with intermittent high-energy outbursts; peak emission falls in the red/infrared, forcing any visual systems to hunt thermal signatures rather than visible color.",
+      "status": "retired",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "real.star_teff_k"
+      },
+      "value": 3879,
+      "unit": "K",
+      "consequences": [
+        "Stellar flares deliver unpredictable UV/X-ray spikes",
+        "Photosynthesis is restricted to highly speculative visitor lineages",
+        "Sensory organs shift to thermal/IR detection"
+      ]
+    },
+    {
+      "id": "F2",
+      "group": "star",
+      "claim": "Insolation reaches 114 times Earth's solar constant, turning the dayside into a permanent stellar forge.",
+      "justification": "The planet drinks stellar fire at a rate that boils rock and strips atmospheres, making radiative absorption the dominant energy pathway; note that orbital derivations sometimes yield ~1040 S⊕ due to normalization differences, but 114 S⊕ is the measured/listed baseline.",
+      "status": "active",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "real.insolation_searth"
+      },
+      "value": 114,
+      "unit": "S⊕",
+      "consequences": [
+        "Metabolism is N/A on a lifeless baseline",
+        "Heat management dictates speculative activity cycles",
+        "Albedo adjustment remains a primary survival trait for any entrained material"
+      ],
+      "refs": [
+        "seager_2010"
+      ]
+    },
+    {
+      "id": "F3",
+      "group": "orbit",
+      "claim": "The 9.1-hour year features an eccentricity of 0.19, swinging insolation by a factor of ~2.2 between periapsis and apoapsis.",
+      "justification": "Orbital mechanics replace diurnal rhythms; the flux ratio ((1+e)/(1−e))² ≈ 2.2 drives extreme thermal cycling, though Laughlin et al. 2009 applies to HD 80606b and serves only as an eccentric-heating analogy.",
+      "status": "retired",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "real.eccentricity"
+      },
+      "value": 0.19,
+      "unit": "1",
+      "consequences": [
+        "Lineages evolve flux-sensing dormancy (highly speculative)",
+        "Metabolic rates pulse with orbital proximity (N/A baseline)",
+        "Reproduction is synchronized to apoastron cooling (speculative overlay)"
+      ]
+    },
+    {
+      "id": "F5",
+      "group": "planet",
+      "claim": "The planet's radius measures 2.3 Earth radii, a rocky super-Earth actively losing mass to stellar erosion.",
+      "justification": "Surface area-to-volume ratios favor low, broad morphologies; structural load scales with planetary curvature rather than height, and volatile retention is negligible given the disintegration rate.",
+      "status": "retired",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "real.radius_earth"
+      },
+      "value": 2.3,
+      "unit": "R⊕",
+      "consequences": [
+        "Macroscopic builds must be wide and low",
+        "Ballistic dispersal is suppressed by curvature",
+        "Surface features span vast thermal gradients"
+      ]
+    },
+    {
+      "id": "F6",
+      "group": "planet",
+      "claim": "If the mass bound holds, surface gravity crushes at ~84 g⊕, warping fluid dynamics and rendering buoyancy obsolete.",
+      "justification": "Eighty-four times Earth's weight follows from an upper-limit mass estimate; macroscopic motility requires distributed mass, reinforced lattices, and near-zero verticality, while fluid fauna are impossible without a hydrostatic envelope.",
+      "status": "retired",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "gravity_g"
+      },
+      "value": 84,
+      "unit": "g",
+      "consequences": [
+        "Locomotion demands load-distributing stances",
+        "Carrying capacity drops to microscopic scales",
+        "Plume knockback becomes a lethal terrain hazard"
+      ]
+    },
+    {
+      "id": "F7",
+      "group": "planet",
+      "claim": "Substellar equilibrium temperature hovers near 2100 K, exceeding the stability window for any known solvent or organic polymer.",
+      "justification": "The substellar point glows like a forge under high irradiation; molecular bonds rupture, making refractory silicate chemistry the only viable baseline, while the nightside remains significantly colder under tidal lock.",
+      "status": "active",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "real.teq_k"
+      },
+      "value": 2100,
+      "unit": "K",
+      "consequences": [
+        "Biology must be mineral or absent",
+        "Phase-change storage replaces liquid transport",
+        "Rapid cooling shatters unhardened structures"
+      ],
+      "refs": [
+        "seager_2010"
+      ]
+    },
+    {
+      "id": "F19",
+      "group": "planet",
+      "claim": "Mass is constrained to an upper limit of 444 Earth masses, driving significant uncertainty in surface gravity estimates.",
+      "justification": "Without a direct mass measurement, the upper bound propagates through all gravitational scaling laws, meaning actual surface gravity could be substantially lower than the 84 g⊕ estimate.",
+      "status": "retired",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "real.mass_earth"
+      },
+      "value": 444,
+      "unit": "M⊕",
+      "consequences": [
+        "Locomotion physics remain probabilistic",
+        "Buoyancy thresholds are highly uncertain",
+        "Structural load calculations require wide safety margins"
+      ]
+    },
+    {
+      "id": "F9",
+      "group": "atmosphere",
+      "claim": "Composition is dominated by vaporized silicates and metal oxides; free oxygen is effectively zero, instantly scavenged by iron and magnesium.",
+      "justification": "The anoxic plumes erase oxidative decay and combustion; chemical energy must be extracted from metal-silicate redox couples, though Fe³⁺/Fe²⁺ harvesting remains highly speculative outside low-temperature aqueous analogs like Geobacter.",
+      "status": "active",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "o2_pct"
+      },
+      "value": 0,
+      "unit": "%",
+      "consequences": [
+        "Metabolism shifts to Fe³⁺/Fe²⁺ harvesting (highly speculative)",
+        "Oxidative weapons cause runaway surface flaking",
+        "Corrosion resistance is mandatory for survival"
+      ],
+      "refs": [
+        "rappaport_2012"
+      ]
+    },
+    {
+      "id": "F18",
+      "group": "biochemistry",
+      "claim": "Escape velocity (~155 km/s) and hydrodynamic blow-off make ballistic ejection impossible; legacy persists only by riding the evaporating outflow.",
+      "justification": "The world's gravity well is too deep for natural dispersal; lineages must synchronize with plume cycles to seed the system, relying on entrainment rather than chemical rockets.",
+      "status": "active",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "escape_velocity_m_s"
+      },
+      "value": 155000,
+      "unit": "m/s",
+      "consequences": [
+        "Reproduction is tied to plume density mapping",
+        "Spatial strategy focuses on tail entrainment",
+        "Isolation is permanent without external intervention"
+      ],
+      "refs": [
+        "rappaport_2012"
+      ]
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-11-23",
+      "who": "autoloop",
+      "what": "world canon drafted by the council chair from 9 facts (planet drafts, peer reviews, astrobio referee)"
+    },
+    {
+      "date": "2026-11-23",
+      "who": "autoloop",
+      "what": "removed rejected references; retired real facts left without references"
+    }
+  ],
+  "real": {
+    "pl_name": "K2-22 b",
+    "iau_name": null,
+    "host": "K2-22",
+    "retrieved": "2026-11-21T13:44Z",
+    "source": "NASA Exoplanet Archive pscomppars",
+    "data_file": "lore/exoplanets/exoplanets-40.json",
+    "star_spectral_type": "M0 V",
+    "star_teff_k": 3879.0,
+    "star_mass_msun": 0.595292,
+    "star_radius_rsun": 0.58,
+    "star_luminosity_lsun": 0.08426,
+    "star_age_gyr": null,
+    "star_metallicity_dex": 0.032,
+    "star_activity": null,
+    "mass_earth": 444.962,
+    "radius_earth": 2.3,
+    "density_gcc": null,
+    "gravity_g": 84.1,
+    "orbital_period_d": 0.381073,
+    "semi_major_axis_au": 0.009,
+    "eccentricity": 0.19,
+    "insolation_searth": 114.0,
+    "teq_k": 2100.0,
+    "tidal_locking": "likely",
+    "atmosphere": "JWST mid-infrared: disintegrating rocky planet shrouded in dust and gas",
+    "atmosphere_status": "detected",
+    "distance_ly": 795.3,
+    "discovery_year": 2015,
+    "discovery_method": "Transit",
+    "discovery_ref": "Sanchis-Ojeda et al. 2015",
+    "confidence": {
+      "mass_earth": "upper_limit",
+      "radius_earth": "measured",
+      "density_gcc": null,
+      "gravity_g": "upper_limit",
+      "tidal_locking": "estimated",
+      "teq_k": "measured"
+    },
+    "nulls": {
+      "star.age_gyr": "not in pscomppars",
+      "star.activity": "no activity index or rotation period in pscomppars"
+    }
+  },
+  "biochem_hint": {
+    "class": "silicon_hot",
+    "solvent": "silicate dust and gas tail",
+    "backbone": "silicon (silicate grains)",
+    "confidence": "speculative",
+    "why": "A disintegrating rocky planet with a comet-like dust tail (Sanchis-Ojeda 2015; JWST dust and gas, Tusay 2025); mass only an upper limit. Teq ~2100 K. Any 'life' would be silicate grains that self-assemble in the tail. Highly speculative and probably lifeless: the planet is evaporating."
+  },
+  "exo_kind": "lava_ultrahot",
+  "derivation_file": "lore/worlds/exo_kadusta_22b.derivation.json"
+}

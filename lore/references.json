@@ -266,7 +266,7 @@
     },
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Relativity in the IERS Conventions' (Petit, 2009, doi 10.1017/s1743921309990093), title similarity 0.64, author match, year ok",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "stephenson_morrison_1995_rotation",
@@ -357,7 +357,7 @@
     "container-title": "Earth, Planets and Space",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Special issue “International Geomagnetic Reference Field—the twelfth generation”' (Thébault, 2015, doi 10.1186/s40623-015-0313-0), title similarity 0.84, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "noaa_2024_co2",
@@ -422,7 +422,7 @@
     },
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'THE STANDARD ATMOSPHERE' (, 1976, doi 10.1016/b978-0-08-020414-7.50016-2), title similarity 0.78, author differs, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kinsler_2000_acoustics",
@@ -787,7 +787,7 @@
     },
     "x-status": "unverified",
     "x-note": "ambiguous: closest OpenLibrary hit is 'Molecular Biology of the Cell' (Alberts, 1983), title similarity 1.00, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "mitchell_1961_chemiosmotic",
@@ -1297,7 +1297,7 @@
       ]
     },
     "container-title": "Behaviour 140: 1091-1111",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "fitch_2001_descended",
@@ -1547,7 +1547,7 @@
       ]
     },
     "container-title": "Academic Press",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "sayigh_1999_individual",
@@ -1639,7 +1639,7 @@
     "DOI": "10.1007/s11207-006-0152-1",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Epiphenomenalism revisited' (Gray, 2006, doi 10.1093/acprof:oso/9780198520917.003.0009), title similarity 0.62, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "seager2007_massradius",
@@ -1701,7 +1701,7 @@
     "DOI": "10.1016/0019-1035(87)90108-3",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'The origin and evolution of Titan' (Lunine, 2025, doi 10.1016/b978-0-323-99161-2.00008-5), title similarity 0.61, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kinsler2000_acoustics",
@@ -1877,7 +1877,7 @@
     "container-title": "Astrobiology",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'The Early Earth vs. The Origin of Life' (Shock, 2000, doi 10.2307/j.ctv1v7zdrp.33), title similarity 0.44, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "bada_2003_origins",
@@ -1987,7 +1987,7 @@
       ]
     },
     "container-title": "Progress of Materials Science",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "steele_2012_ammonia",
@@ -2208,7 +2208,7 @@
     "DOI": "10.1016/j.epsl.2016.04.030",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'MASS–RADIUS RELATION FOR ROCKY PLANETS BASED ON PREM' (Zeng, 2016, doi 10.3847/0004-637x/819/2/127), title similarity 0.80, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wordsworth_2021",
@@ -2315,7 +2315,7 @@
     "DOI": "10.1111/j.1365-246X.2010.04599.x",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Dynamo Scaling Laws and Applications to the Planets' (Christensen, 2009, doi 10.1007/978-1-4419-5901-0_17), title similarity 0.44, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "rothschild_2013",
@@ -2496,7 +2496,7 @@
       ]
     },
     "container-title": "Evolution",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "southward_1991_evolution",
@@ -2518,7 +2518,7 @@
       ]
     },
     "container-title": "Nature",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "weisfogh_1973_mechanics",
@@ -2706,7 +2706,7 @@
     "DOI": "10.1121/1.2960321",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Communication in Personal Media' (Rasmussen, 2014, doi 10.1057/9781137446466_4), title similarity 0.74, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "sagan_1976_particles",
@@ -2751,7 +2751,7 @@
       ]
     },
     "container-title": "The Astrophysical Journal Supplement Series",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "seager_2020_azotosomes",
@@ -2827,7 +2827,7 @@
     "DOI": "10.3390/life10100130",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'On the Potential of Silicon as a Building Block for Life' (Petkowski, 2020, doi 10.3390/life10060084), title similarity 0.42, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "bains_2004_many",
@@ -2939,7 +2939,7 @@
       ]
     },
     "container-title": "Life",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "petkowski_2020_water",
@@ -2961,7 +2961,7 @@
       ]
     },
     "container-title": "Astrobiology",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "bains_2004_many_forms",
@@ -3015,7 +3015,7 @@
     "DOI": "10.1089/ast.2019.2164",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Natural Products Containing ‘Rare’ Organophosphorus Functional Groups' (Petkowski, 2019, doi 10.3390/molecules24050866), title similarity 0.35, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "petkowski_2020_acrylonitrile",
@@ -3085,7 +3085,7 @@
     "ISBN": "978-0521861913",
     "x-status": "unverified",
     "x-note": "ambiguous: closest OpenLibrary hit is 'Solar Magnetohydrodynamics' (Priest, 1984), title similarity 1.00, author match, year off",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "rieutord_rincon_2010",
@@ -3112,7 +3112,7 @@
     "DOI": "10.12942/lrsp-2010-2",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'The Sun’s Supergranulation' (Rieutord, 2010, doi 10.12942/lrsp-2010-2), title similarity 0.41, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "klimchuk_2006",
@@ -3322,7 +3322,7 @@
       ]
     },
     "container-title": "Geophysical & Astrophysical Fluid Dynamics",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "landi_1985_solar",
@@ -3366,7 +3366,7 @@
       ]
     },
     "container-title": "Springer-Verlag",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "thompson_2003_helioseismology",
@@ -3485,7 +3485,7 @@
     "container-title": "The Astrophysical Journal",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Formation of very strongly magnetized neutron stars - Implications for gamma-ray bursts' (Duncan, 1992, doi 10.1086/186413), title similarity 0.75, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "mereghetti_2008_magnetar_flares",
@@ -3507,7 +3507,7 @@
     "container-title": "Living Reviews in Relativity",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'SOFT GAMMA REPEATERS AND ANOMALOUS X-RAY PULSARS BEYOND MAGNETARS' (Bisnovatyi-Kogan, 2016, doi 10.18524/1810-4215.2016.29.84971), title similarity 0.91, author differs, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "blakemore_1975_magnetotactic",
@@ -3695,7 +3695,7 @@
       ]
     },
     "container-title": "Phys. Rev. C",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "chamel_2012_neutron",
@@ -3717,7 +3717,7 @@
       ]
     },
     "container-title": "J. Phys. G: Nucl. Part. Phys.",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "haensel_2008_physics",
@@ -3739,7 +3739,7 @@
       ]
     },
     "container-title": "Living Rev. Relativity",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kasting_1993_how",
@@ -3811,7 +3811,7 @@
     "ISBN": "",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Bone “mass” and the “mechanostat”: A proposal' (Frost, 1987, doi 10.1002/ar.1092190104), title similarity 0.68, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "schwartz_2006_water",
@@ -3901,7 +3901,7 @@
       ]
     },
     "container-title": "W.H. Freeman",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "bishop_1999_evolutionary",
@@ -4033,7 +4033,7 @@
       ]
     },
     "container-title": "Microbiology Spectrum",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "schwarz_2013_salt",
@@ -4232,7 +4232,7 @@
       ]
     },
     "container-title": "Proceedings of the National Academy of Sciences",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "hochachka_2002_biochemical",
@@ -4254,7 +4254,7 @@
       ]
     },
     "container-title": "Princeton University Press",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kerr_2006_sulfur",
@@ -4343,7 +4343,7 @@
       ]
     },
     "container-title": "Fish Bulletin",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "keiler_2017_hundred",
@@ -4558,7 +4558,7 @@
     "ISBN": "",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Spectral Signatures of Photosynthesis. I. Review of Earth Organisms' (Kiang, 2007, doi 10.1089/ast.2006.0105), title similarity 0.74, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "olson_2006_power",
@@ -4632,7 +4632,7 @@
       ]
     },
     "container-title": "Nature",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "fletcher_1998_physics",
@@ -4677,7 +4677,7 @@
       ]
     },
     "container-title": "Biological Trace Element Research",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "striedter_2005_principles",
@@ -4808,7 +4808,7 @@
     "ISBN": "978-0-321-01596-7",
     "x-status": "unverified",
     "x-note": "ambiguous: closest OpenLibrary hit is 'An introduction to modern astrophysics' (Carroll, 1995), title similarity 1.00, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "sleep_2010",
@@ -4877,7 +4877,7 @@
     "DOI": "10.1126/science.284.5417.760",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Molecular Genetics of Circadian Rhythms inNeurosporaa Prototypic Circadian System' (Dunlap, 2001, doi 10.1007/978-1-4615-1201-1_13), title similarity 0.73, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "seinfeld_pandis_2016",
@@ -4904,7 +4904,7 @@
     "ISBN": "978-1-118-67810-7",
     "x-status": "unverified",
     "x-note": "ambiguous: closest OpenLibrary hit is 'Atmospheric Chemistry and Physics' (Seinfeld, 1998), title similarity 1.00, author match, year off",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "weibel_1973",
@@ -4971,7 +4971,7 @@
     "container-title": "MIT Department of Physics",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Sound Absorption Technology' (Ingard, 1996, doi 10.1121/1.414472), title similarity 0.71, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "salomons_2001",
@@ -5160,7 +5160,7 @@
     "ISBN": "978-0-8153-4432-2",
     "x-status": "unverified",
     "x-note": "ambiguous: closest OpenLibrary hit is 'Molecular Biology of the Cell' (Alberts, 1983), title similarity 1.00, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "doudna_charpentier_2014",
@@ -5279,7 +5279,7 @@
     "ISBN": "",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'A numerical experiment on the chaotic behaviour of the Solar System' (Laskar, 1989, doi 10.1038/338237a0), title similarity 0.77, author match, year off",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "schmidt_nielsen_1984_scaling",
@@ -5327,7 +5327,7 @@
     "ISBN": "9780691115679",
     "x-status": "unverified",
     "x-note": "ambiguous: closest OpenLibrary hit is 'Bones' (Currey, 2002), title similarity 0.29, author match, year ok",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "graham_1995_giant",
@@ -5435,7 +5435,7 @@
     "ISBN": "9780521612975",
     "x-status": "unverified",
     "x-note": "ambiguous: closest OpenLibrary hit is 'Changing Sea Levels' (Pugh, 2004), title similarity 0.31, author match, year ok",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "jackson_2002_geodynamics",
@@ -5487,7 +5487,7 @@
     "ISBN": "9781402046334",
     "x-status": "unverified",
     "x-note": "ambiguous: closest OpenLibrary hit is 'Subterranean ecosystems' (Culver, 2000), title similarity 1.00, author match, year off",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "doolittle_1999_phylogenetic",
@@ -5595,7 +5595,7 @@
     "ISBN": "",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Explaining Electroreception' (Bullock, None, doi 10.1007/0-387-28275-0_1), title similarity 0.74, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "koga_2005_archaeal",
@@ -5705,7 +5705,7 @@
       ]
     },
     "container-title": "Biological Reviews",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "alexander_2003_exploration",
@@ -5727,7 +5727,7 @@
       ]
     },
     "container-title": "Springer",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "breder_1926_locomotion",
@@ -5772,7 +5772,7 @@
       ]
     },
     "container-title": "American Zoologist",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "fenton_1982_acoustic",
@@ -5794,7 +5794,7 @@
       ]
     },
     "container-title": "Canadian Journal of Zoology",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "gullan_2014_insects",
@@ -5884,7 +5884,7 @@
       ]
     },
     "container-title": "Journal of Experimental Biology",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "krause_2015_parasite",
@@ -5906,7 +5906,7 @@
       ]
     },
     "container-title": "Trends in Parasitology",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "lighthill_1975_mathematical",
@@ -5972,7 +5972,7 @@
       ]
     },
     "container-title": "Journal of Comparative Physiology A",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "mcmahon_1973_size",
@@ -6106,7 +6106,7 @@
     "container-title": "Advances in Space Research",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Cardiovascular deconditioning in microgravity: some possible countermeasures' (Antonutto, 2003, doi 10.1007/s00421-003-0884-5), title similarity 0.82, author differs, year off",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "tsiolkovsky_1903",
@@ -6350,7 +6350,7 @@
       ]
     },
     "container-title": "Icarus",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kumar_2021_cell",
@@ -6416,7 +6416,7 @@
       ]
     },
     "container-title": "Annual Review of Earth and Planetary Sciences",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "prusiner_1998_prions",
@@ -6438,7 +6438,7 @@
       ]
     },
     "container-title": "Scientific American",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "shadwick_2016_aerodynamic",
@@ -6526,7 +6526,7 @@
       ]
     },
     "container-title": "Journal of Experimental Biology",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "dabiri_2005_propulsion",
@@ -6593,7 +6593,7 @@
       ]
     },
     "container-title": "Sinauer Associates",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "crame_2002_carcinisation",
@@ -6884,7 +6884,7 @@
     "DOI": "10.1089/ast.2014.1198",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Extreme Water Loss and Abiotic O 2 Buildup on Planets Throughout the Habitable Zones of M Dwarfs' (Luger, 2015, doi 10.1089/ast.2014.1231), title similarity 0.79, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "segura_2005",
@@ -6961,7 +6961,7 @@
     "DOI": "10.1088/0067-0049/213/2/26",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'THE KEPLER CATALOG OF STELLAR FLARES' (Davenport, 2016, doi 10.3847/0004-637x/829/1/23), title similarity 1.00, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "airapetian_2016",
@@ -7112,7 +7112,7 @@
       ]
     },
     "container-title": "Icarus",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "rothman_2020_chemolithoautotrophy",
@@ -7290,7 +7290,7 @@
     "DOI": "10.1038/34857",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Seismic Detectability of a Subsurface Ocean on Europa' (Kovach, 2001, doi 10.1006/icar.2000.6577), title similarity 0.77, author differs, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kivelson_2000_europa",
@@ -7565,7 +7565,7 @@
     "DOI": "10.1126/science.1102556",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'From the Mantle to Microbes: The Lost City Hydrothermal Field' (Kelley, 2005, doi 10.5670/oceanog.2005.23), title similarity 0.65, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "postberg_2009_salts",
@@ -8005,7 +8005,7 @@
     "container-title": "Princeton University Press",
     "x-status": "unverified",
     "x-note": "ambiguous: closest OpenLibrary hit is 'Life in Moving Fluids' (Vogel, 1983), title similarity 1.00, author match, year off",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "hurd_2000_motion",
@@ -8337,7 +8337,7 @@
     "container-title": "Annual Review of Ecology and Systematics",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Ecology of Pollination and Seed Dispersal' (Howe, 1996, doi 10.1002/9781444313642.ch9), title similarity 0.76, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "friedrich_2005_sulfur",
@@ -8398,7 +8398,7 @@
     "container-title": "Science",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Life at High Temperatures' (Brock, 1985, doi 10.1126/science.230.4722.132), title similarity 1.00, author match, year off",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "oliveira_2015_bioluminescence",
@@ -8767,7 +8767,7 @@
       ]
     },
     "container-title": "Journal of Experimental Biology",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "biewener_2003_animal",
@@ -8789,7 +8789,7 @@
       ]
     },
     "container-title": "Journal of Experimental Biology",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "eisner_2003_love",
@@ -8832,7 +8832,7 @@
       ]
     },
     "container-title": "Springer",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "fitch_2000_evolution",
@@ -8876,7 +8876,7 @@
       ]
     },
     "container-title": "Springer",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "hocking_1980_scavenging",
@@ -8918,7 +8918,7 @@
       ]
     },
     "container-title": "Springer",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "keller_1995_queens",
@@ -9024,7 +9024,7 @@
       ]
     },
     "container-title": "Physiological Reviews",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "warrant_2004_vision",
@@ -9157,7 +9157,7 @@
       ]
     },
     "container-title": "Int. J. Quant. Cell Biol.",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "frankel_1998_magnetotactic",
@@ -9179,7 +9179,7 @@
       ]
     },
     "container-title": "American Scientist.",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "haddock_2017_bioluminescence",
@@ -9354,7 +9354,7 @@
     "container-title": "Cambridge University Press",
     "x-status": "unverified",
     "x-note": "ambiguous: closest OpenLibrary hit is 'Geodynamics' (Turcotte, 2012), title similarity 1.00, author match, year off",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "stevenson_1990_tidal",
@@ -9402,7 +9402,7 @@
     "container-title": "Geophysical Journal International",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Scaling laws for planetary dynamos' (Davidson, 2013, doi 10.1093/gji/ggt167), title similarity 0.83, author differs, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wordsworth_2016_retention",
@@ -9450,7 +9450,7 @@
     "container-title": "The Astrophysical Journal",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Atmospheric Circulation of Terrestrial Exoplanets' (Showman, 2013, doi 10.2458/azu_uapress_9780816530595-ch12), title similarity 0.75, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "yancey_2005_piezolytes",
@@ -9638,7 +9638,7 @@
     "container-title": "Astrobiology",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Titan and habitable planets around M-dwarfs' (Lunine, 2010, doi 10.1039/c004788k), title similarity 0.87, author differs, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "zeng_2016_earth",
@@ -9694,7 +9694,7 @@
     "container-title": "Geophysical Journal International",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Convection-driven planetary dynamos' (Christensen, 2006, doi 10.1017/s1743921307000403), title similarity 0.61, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "pierrehumbert_2011_principles",
@@ -9769,7 +9769,7 @@
     "container-title": "Space Science Reviews",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'The Habitability of Icy Ocean Worlds in the Solar System' (Vance, 2017, doi 10.1007/978-3-319-30648-3_63-1), title similarity 0.43, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "hemingway_2020_ocean",
@@ -9825,7 +9825,7 @@
     "container-title": "Icarus",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Clathrate Hydrates of Oxidants in the Ice Shell of Europa' (Hand, 2006, doi 10.1089/ast.2006.6.463), title similarity 0.38, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "russell_2006_alkaline",
@@ -9851,7 +9851,7 @@
     "container-title": "Philosophical Transactions of the Royal Society B",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'On the emergence of life via catalytic iron‐sulphide membranes' (Russell, 1993, doi 10.1111/j.1365-3121.1993.tb00267.x), title similarity 0.62, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "schrenk_2013_vent",
@@ -9907,7 +9907,7 @@
     "container-title": "Astrobiology",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Energetics of overall metabolic reactions of thermophilic and hyperthermophilic Archaea and Bacteria' (Amend, 2001, doi 10.1111/j.1574-6976.2001.tb00576.x), title similarity 0.58, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "mccollom_2013_serp",
@@ -9933,7 +9933,7 @@
     "container-title": "Annual Review of Earth and Planetary Sciences",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Abiotic Synthesis of Organic Compounds in Deep‐Sea Hydrothermal Environments' (McCollom, 2007, doi 10.1002/chin.200720264), title similarity 0.79, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "yoshida_2012_piezophile",
@@ -9963,7 +9963,7 @@
     "container-title": "Microbes and Environments",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Piezophilic or Barophilic Microorganisms' (Kanekar, 2022, doi 10.1007/978-981-19-1573-4_9), title similarity 0.79, author differs, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "schut_2020_h2",
@@ -10015,7 +10015,7 @@
       ]
     },
     "container-title": "Journal of the Physical Society of Japan",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kirschvink_1979_field",
@@ -10121,7 +10121,7 @@
     "DOI": "10.1089/ast.2005.5.443",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Titan and habitable planets around M-dwarfs' (Lunine, 2010, doi 10.1039/c004788k), title similarity 0.84, author differs, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "gnther_2016_kdwarf",
@@ -10152,7 +10152,7 @@
     "DOI": "10.1051/0004-6361/201628219",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'The NASA Kepler and K2 Missions' (Troeltzsch, 2020, doi 10.1088/2514-3433/ab9823ch2), title similarity 0.81, author differs, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "peale_1979_tidal",
@@ -10237,7 +10237,7 @@
     "DOI": "10.1088/0004-637X/772/1/35",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'ATMOSPHERIC CHEMISTRY OF VENUS-LIKE EXOPLANETS' (Schaefer, 2011, doi 10.1088/0004-637x/729/1/6), title similarity 0.88, author differs, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "showman_1999_atmospheric",
@@ -10264,7 +10264,7 @@
     "DOI": "10.1006/icar.1999.6133",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Atmospheric circulation and tides of “51 Pegasus b-like” planets' (Showman, 2002, doi 10.1051/0004-6361:20020101), title similarity 0.61, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kivelson_2002_europa",
@@ -10349,7 +10349,7 @@
     "DOI": "10.1016/j.biocel.2007.12.003",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Ionizing Radiation Changes the Electronic Properties of Melanin and Enhances the Growth of Melanized Fungi' (Dadachova, 2007, doi 10.1371/journal.pone.0000457), title similarity 0.52, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "robinson_2014_photosynthesis",
@@ -10403,7 +10403,7 @@
     "DOI": "10.1017/CBO9780511541135.006",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Polarization Vision: A Discovery Story' (Wehner, 2014, doi 10.1007/978-3-642-54718-8_1), title similarity 1.00, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "zahnle_2007_atmosphere",
@@ -10488,7 +10488,7 @@
     "DOI": "10.1051/0004-6361:20011345",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Atmospheric stability and collapse on tidally locked rocky planets' (Auclair-Desrotour, 2020, doi 10.1051/0004-6361/202037513), title similarity 0.77, author differs, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kite_2020_ocean",
@@ -10515,7 +10515,7 @@
     "DOI": "10.1016/j.icarus.2019.113567",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Geologic Constraints on Early Mars Climate' (Kite, 2019, doi 10.1007/s11214-018-0575-5), title similarity 0.54, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "cavanaugh_1983_symbiotic",
@@ -10537,7 +10537,7 @@
       ]
     },
     "container-title": "Scientific American",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kotler_2000_inflation",
@@ -10647,7 +10647,7 @@
       ]
     },
     "container-title": "Annual Review of Physiology",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wehner_2003_polarized",
@@ -10669,7 +10669,7 @@
       ]
     },
     "container-title": "Annual Review of Entomology",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wilkinson_2016_aerodynamic",
@@ -10691,7 +10691,7 @@
       ]
     },
     "container-title": "Journal of Experimental Biology",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "yost_2000_piezoelectric",
@@ -10893,7 +10893,7 @@
       ]
     },
     "container-title": "Springer-Verlag",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "frankel_1994_magnetic",
@@ -10915,7 +10915,7 @@
       ]
     },
     "container-title": "Nature",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "hagiwara_1973_electrical",
@@ -11014,7 +11014,7 @@
     "DOI": "10.1126/science.1252920",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Colour vision in mantis shrimps: understanding one of the most complex visual systems in the world' (Thoen, None, doi 10.14264/uql.2015.409), title similarity 0.40, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "gracheva_2010_pit",
@@ -11177,7 +11177,7 @@
     "DOI": "10.1029/GL006i009p00721",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Tidal dissipation, orbital evolution, and the nature of Saturn's inner satellites' (Peale, 1980, doi 10.1016/0019-1035(80)90088-3), title similarity 0.54, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "catling_2017_atmospheres",
@@ -11295,7 +11295,7 @@
       ]
     },
     "container-title": "Science",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "dyson_1972_comet",
@@ -11318,7 +11318,7 @@
     "DOI": "10.1038/236452a0",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Interstellar Grains' (Dyson, 2020, doi 10.1201/9781003025030-4), title similarity 0.62, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "jonsson_2008_tardigrade",
@@ -11368,7 +11368,7 @@
     "DOI": "10.1146/annurev.astro.46.060407.145208",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Large Molecules in the Interstellar Medium' (Herbst, 1995, doi 10.1007/978-94-011-0373-2_30), title similarity 0.85, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "mewaldt_2012_cosmic",
@@ -11391,7 +11391,7 @@
     "DOI": "10.1007/s11214-012-9918-8",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'He-3 in galactic cosmic rays' (Mewaldt, 1986, doi 10.1086/164835), title similarity 0.79, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "schmidt_2016_rosetta",
@@ -11528,7 +11528,7 @@
       ]
     },
     "container-title": "International Journal of Astrobiology",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "jonsson_2008_survival",
@@ -11572,7 +11572,7 @@
     "container-title": "Royal Society Open Science",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Fungi Anaesthesia' (Adamatzky, 2023, doi 10.1007/978-3-031-38336-6_5), title similarity 0.24, author match, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "karst_2023",
@@ -11823,7 +11823,7 @@
       ]
     },
     "container-title": "Royal Society Open Science",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "ferguson_2003_clonal",
@@ -11876,7 +11876,7 @@
     "DOI": "10.1088/0004-637X/757/2/112",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Stellar diameters and temperatures along the main sequence' (Boyajian, 2013, doi 10.1051/eas/1364015), title similarity 0.80, author match, year ok",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "catling_kasting_2017",
@@ -11995,7 +11995,7 @@
     "DOI": "10.1007/s00159-009-0019-z",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'What Makes a Planet Habitable?' (, 2006, doi 10.1142/9781860949210_0029), title similarity 1.00, author differs, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "christensen_2009_dynamo",
@@ -12047,7 +12047,7 @@
     },
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Sources and effects of ionizing radiation' (, None, doi 10.18356/f48d655d-en), title similarity 1.00, author differs, year ok",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "bowman_2009_fire",
@@ -12122,7 +12122,7 @@
     "ISBN": "9780691026350",
     "x-status": "unverified",
     "x-note": "ambiguous: closest OpenLibrary hit is 'Life in Moving Fluids' (Vogel, 1983), title similarity 1.00, author match, year off",
-    "x-checked": "2026-11-20"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "bohren_huffman_1983",
@@ -12490,7 +12490,7 @@
     "ISBN": "9780321897398",
     "x-status": "unverified",
     "x-note": "ambiguous: closest OpenLibrary hit is 'Brock biology of microorganisms' (Madigan, 1997), title similarity 1.00, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "haddock_2010_biolum",
@@ -12683,7 +12683,7 @@
     "container-title": "Pearson Addison-Wesley",
     "x-status": "unverified",
     "x-note": "ambiguous: closest OpenLibrary hit is 'An introduction to modern astrophysics' (Carroll, 1995), title similarity 1.00, author match, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "reid_hawley_2005",
@@ -12896,7 +12896,7 @@
     "container-title": "Hen's Teeth and Horse's Toes",
     "x-status": "unverified",
     "x-note": "ambiguous: closest Crossref hit is 'Trains without Wheels' (Gross, 1969, doi 10.2307/3954227), title similarity 0.82, author differs, year off",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "labarbera_1983_wheels",
@@ -13001,8 +13001,10 @@
       ]
     },
     "container-title": "Nature Reviews Neuroscience",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1038/nrn1745",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "chasteen_2003_selenium",
@@ -13153,7 +13155,7 @@
       ]
     },
     "container-title": "Biotropica",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "dubois_1984_vocal",
@@ -13220,7 +13222,7 @@
       ]
     },
     "container-title": "Science",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "jones_1995_megapodes",
@@ -13250,7 +13252,7 @@
     "type": "book",
     "title": "Wildlife feeding and nutrition: sodium demand of herbivores",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked",
+    "x-note": "ambiguous: closest OpenLibrary hit is 'Wildlife feeding and nutrition' (Robbins, 1983), title similarity 1.00, author match, year off",
     "author": [
       {
         "family": "Robbins",
@@ -13264,7 +13266,8 @@
         ]
       ]
     },
-    "container-title": "Academic Press"
+    "container-title": "Academic Press",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "sarbu_1996_sulfur",
@@ -13308,7 +13311,7 @@
       ]
     },
     "container-title": "Proceedings of the Royal Society B",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wings_2007_gastrolith",
@@ -13330,7 +13333,7 @@
       ]
     },
     "container-title": "Acta Palaeontologica Polonica",
-    "x-checked": "2026-11-22"
+    "x-checked": "2026-11-23"
   },
   {
     "id": "brown_2002_basking",
@@ -13469,7 +13472,7 @@
     "type": "article-journal",
     "title": "Visual Control of Flight in Insects",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked",
+    "x-note": "ambiguous: closest Crossref hit is 'Visual control of honeybee flight' (Srinivasan, 1997, doi 10.1007/978-3-0348-8878-3_4), title similarity 0.71, author match, year off",
     "author": [
       {
         "family": "Srinivasan",
@@ -13483,7 +13486,8 @@
         ]
       ]
     },
-    "container-title": "Annual Review of Entomology"
+    "container-title": "Annual Review of Entomology",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kuzuhara_2024_gliese12b",
@@ -13540,8 +13544,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.3847/0004-637x/820/2/89",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kiang_2007_photosynthesis",
@@ -13569,8 +13575,10 @@
       ]
     },
     "container-title": "Astrobiology",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1089/ast.2006.0105",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kasting_1993_habitable_zones",
@@ -13598,8 +13606,10 @@
       ]
     },
     "container-title": "Icarus",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1006/icar.1993.1010",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kopparapu_2013_habitable_zones",
@@ -13627,8 +13637,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1088/0004-637x/765/2/131",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "goldreich_1966_tidal",
@@ -13652,8 +13664,10 @@
       ]
     },
     "container-title": "Icarus",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1016/0019-1035(66)90051-0",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "leconte_2010_tidal",
@@ -13685,13 +13699,14 @@
       ]
     },
     "container-title": "Astronomy & Astrophysics",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Tidal locking of habitable exoplanets' (Barnes, 2017) title similarity 0.69",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "seager_2007_mass_radius",
     "type": "article-journal",
-    "title": "Mass-Radius Relationships for Solid Exoplanets",
+    "title": "Mass‐Radius Relationships for Solid Exoplanets",
     "author": [
       {
         "family": "Seager",
@@ -13718,8 +13733,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 0.99); title corrected from 'Mass-Radius Relationships for Solid Exoplanets'; DOI added",
+    "DOI": "10.1086/521346",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "catling_2017_atmospheric_evolution",
@@ -13768,13 +13785,15 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.3847/1538-4357/aa7846",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "luger_2015_water_loss",
     "type": "article-journal",
-    "title": "Extreme Water Loss and Abiotic O2 Buildup on Planets Throughout the Habitable Zones of M Dwarfs",
+    "title": "Extreme Water Loss and Abiotic O 2 Buildup on Planets Throughout the Habitable Zones of M Dwarfs",
     "author": [
       {
         "family": "Luger",
@@ -13793,8 +13812,10 @@
       ]
     },
     "container-title": "Astrobiology",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 0.99); title corrected from 'Extreme Water Loss and Abiotic O2 Buildup on Planets Throughout the Habitable Zones of M Dwarfs'; DOI added",
+    "DOI": "10.1089/ast.2014.1231",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "limaye_2018_venus",
@@ -13822,8 +13843,10 @@
       ]
     },
     "container-title": "Astrobiology",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1089/ast.2017.1783",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wordsworth_2015_terminator",
@@ -13843,8 +13866,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1088/0004-637x/806/2/180",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "showman_2011_superrotation",
@@ -13873,7 +13898,8 @@
     },
     "container-title": "Exoplanets",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Atmospheric Circulation of Terrestrial Exoplanets' (Showman, 2013, doi 10.2458/azu_uapress_9780816530595-ch12), title similarity 0.86, author match, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "bains_2004_acid",
@@ -13893,8 +13919,10 @@
       ]
     },
     "container-title": "Astrobiology",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1089/153110704323175124",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "nrc_2007_limits",
@@ -13915,7 +13943,8 @@
     },
     "container-title": "National Academies Press",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest OpenLibrary hit is 'The limits of organic life in planetary systems' (Systems, 2007), title similarity 1.00, author differs, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "petkowski_2020_silicon",
@@ -13943,8 +13972,10 @@
       ]
     },
     "container-title": "Life",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.3390/life10060084",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "cavanaugh_1981_riftia",
@@ -13980,8 +14011,10 @@
       ]
     },
     "container-title": "Science",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1126/science.213.4505.340",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "jannasch_1985_vent",
@@ -14005,13 +14038,15 @@
       ]
     },
     "container-title": "Science",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1126/science.229.4715.717",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "schleper_1995_picrophilus",
     "type": "article-journal",
-    "title": "Picrophilus gen. nov., fam. nov.: a Novel Aerobic, Heterotrophic, Thermoacidophilic Genus and Family Comprising Archaea Able to Grow around pH 0",
+    "title": "Picrophilus gen. nov., fam. nov.: a novel aerobic, heterotrophic, thermoacidophilic genus and family comprising archaea capable of growth around pH 0",
     "author": [
       {
         "family": "Schleper",
@@ -14054,13 +14089,15 @@
       ]
     },
     "container-title": "Journal of Bacteriology",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); title corrected from 'Picrophilus gen. nov., fam. nov.: a Novel Aerobic, Heterotrophic, Thermoacidophilic Genus and Family Comprising Archaea Able to Grow around pH 0'; DOI added",
+    "DOI": "10.1128/jb.177.24.7050-7059.1995",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "belcher_2008_oxygen",
     "type": "article-journal",
-    "title": "Limits for Combustion in Low O2 Redefine Paleoatmospheric Predictions for the Mesozoic",
+    "title": "Limits for Combustion in Low O 2 Redefine Paleoatmospheric Predictions for the Mesozoic",
     "author": [
       {
         "family": "Belcher",
@@ -14091,8 +14128,10 @@
       ]
     },
     "container-title": "Science",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 0.99); title corrected from 'Limits for Combustion in Low O2 Redefine Paleoatmospheric Predictions for the Mesozoic'; DOI added",
+    "DOI": "10.1126/science.1160978",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wagner_2002_iapws",
@@ -14116,8 +14155,10 @@
       ]
     },
     "container-title": "Journal of Physical and Chemical Reference Data",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1063/1.1461829",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "vanderburg2020",
@@ -14137,8 +14178,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal Letters",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.3847/2041-8213/ab84e5",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kiang2007",
@@ -14166,13 +14209,15 @@
       ]
     },
     "container-title": "Astrobiology",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1089/ast.2006.0105",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "luger2015",
     "type": "article-journal",
-    "title": "Extreme water loss and abiotic O2 buildup on planets throughout the habitable zones of M dwarfs",
+    "title": "Extreme Water Loss and Abiotic O 2 Buildup on Planets Throughout the Habitable Zones of M Dwarfs",
     "author": [
       {
         "family": "Luger",
@@ -14191,8 +14236,10 @@
       ]
     },
     "container-title": "Astrobiology",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 0.99); title corrected from 'Extreme water loss and abiotic O2 buildup on planets throughout the habitable zones of M dwarfs'; DOI added",
+    "DOI": "10.1089/ast.2014.1231",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "hamano2013",
@@ -14220,8 +14267,10 @@
       ]
     },
     "container-title": "Nature",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1038/nature12163",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "segura2010",
@@ -14257,8 +14306,10 @@
       ]
     },
     "container-title": "Astrobiology",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1089/ast.2009.0376",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "owen2012",
@@ -14282,8 +14333,10 @@
       ]
     },
     "container-title": "Monthly Notices of the Royal Astronomical Society",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1111/j.1365-2966.2012.21481.x",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "barnes2017",
@@ -14304,7 +14357,8 @@
     },
     "container-title": "Celestial Mechanics and Dynamical Astronomy",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Tidal locking of habitable exoplanets' (Barnes, 2017, doi 10.1007/s10569-017-9783-7), title similarity 0.78, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "rogers2015",
@@ -14324,8 +14378,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1088/0004-637x/801/1/41",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "zahnle2017",
@@ -14375,7 +14431,8 @@
     },
     "container-title": "Astrobiology",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Carbon Cycling and Habitability of Earth-Sized Stagnant Lid Planets' (Foley, 2018, doi 10.1089/ast.2017.1695), title similarity 0.78, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "joshi1997",
@@ -14403,8 +14460,10 @@
       ]
     },
     "container-title": "Icarus",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1006/icar.1997.5793",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wordsworth2015",
@@ -14424,8 +14483,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1088/0004-637x/806/2/180",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "yang2013",
@@ -14452,9 +14513,11 @@
         ]
       ]
     },
-    "container-title": "The Astrophysical Journal Letters",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "container-title": "The Astrophysical Journal",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); container-title corrected from 'The Astrophysical Journal Letters'; DOI added",
+    "DOI": "10.1088/2041-8205/771/2/l45",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "watson1978",
@@ -14502,13 +14565,15 @@
     "issued": {
       "date-parts": [
         [
-          2017
+          2016
         ]
       ]
     },
     "container-title": "Cambridge University Press",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against OpenLibrary (title 1.00); year corrected from 2017; ISBN added",
+    "ISBN": "9781139020558",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kasting2003",
@@ -14533,7 +14598,8 @@
     },
     "container-title": "Annual Review of Astronomy and Astrophysics",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Evolution of a Habitable Planet' (Kasting, 2012, doi 10.1017/cbo9780511902574.010), title similarity 1.00, author match, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "pace2001",
@@ -14553,8 +14619,10 @@
       ]
     },
     "container-title": "Proceedings of the National Academy of Sciences",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1073/pnas.98.3.805",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "petkowski2020",
@@ -14582,8 +14650,10 @@
       ]
     },
     "container-title": "Life",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.3390/life10060084",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "pierrehumbert2010",
@@ -14603,8 +14673,10 @@
       ]
     },
     "container-title": "Cambridge University Press",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against OpenLibrary (title 1.00); ISBN added",
+    "ISBN": "9780511780783",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "iapws2007",
@@ -14624,7 +14696,8 @@
       ]
     },
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam' (, 2008, doi 10.1007/978-3-540-74234-0_3), title similarity 0.88, author differs, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "angladaescude_2016_proxima",
@@ -14663,7 +14736,7 @@
   {
     "id": "kervella_2017_orbit",
     "type": "article-journal",
-    "title": "Proxima's orbit around Alpha Centauri",
+    "title": "Proxima’s orbit around α Centauri",
     "author": [
       {
         "family": "Kervella",
@@ -14685,10 +14758,11 @@
         ]
       ]
     },
-    "container-title": "Astronomy & Astrophysics",
+    "container-title": "Astronomy &amp; Astrophysics",
     "DOI": "10.1051/0004-6361/201629930",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 0.90); title corrected from 'Proxima's orbit around Alpha Centauri'; container-title corrected from 'Astronomy & Astrophysics'; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "howard_2018_superflare",
@@ -14721,8 +14795,9 @@
     },
     "container-title": "The Astrophysical Journal Letters",
     "DOI": "10.3847/2041-8213/aacaf3",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "macgregor_2016_flare",
@@ -14755,7 +14830,8 @@
     },
     "container-title": "The Astrophysical Journal Letters",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Detection of a Millimeter Flare from Proxima Centauri' (MacGregor, 2018, doi 10.3847/2041-8213/aaad6b), title similarity 1.00, author match, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "ribas_2016_habitability",
@@ -14789,7 +14865,8 @@
     "container-title": "Astronomy & Astrophysics",
     "DOI": "10.1051/0004-6361/201629576",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'The habitability of Proxima Centauri b' (Ribas, 2016, doi 10.1051/0004-6361/201629576), title similarity 0.50, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "barnes_2017_locking",
@@ -14810,8 +14887,9 @@
     },
     "container-title": "Celestial Mechanics and Dynamical Astronomy",
     "DOI": "10.1007/s10569-017-9783-7",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "zeng_2019_growth",
@@ -14844,8 +14922,9 @@
     },
     "container-title": "Proceedings of the National Academy of Sciences",
     "DOI": "10.1073/pnas.1812905116",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "zahnle_2017_shoreline",
@@ -14870,8 +14949,9 @@
     },
     "container-title": "The Astrophysical Journal",
     "DOI": "10.3847/1538-4357/aa7846",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "meadows_2018_proxima",
@@ -14904,8 +14984,9 @@
     },
     "container-title": "Astrobiology",
     "DOI": "10.1089/ast.2016.1589",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "seager_2010_atmospheres",
@@ -14925,8 +15006,10 @@
       ]
     },
     "container-title": "Princeton University Press",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against OpenLibrary (title 1.00); ISBN added",
+    "ISBN": "9780691119144",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "turbet_2016_climates",
@@ -14960,7 +15043,8 @@
     "container-title": "Astronomy & Astrophysics",
     "DOI": "10.1051/0004-6361/201629577",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'The habitability of Proxima Centauri b' (Turbet, 2016, doi 10.1051/0004-6361/201629577), title similarity 0.66, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "garciasage_2017_magnetic",
@@ -14997,13 +15081,14 @@
     },
     "container-title": "The Astrophysical Journal Letters",
     "DOI": "10.3847/2041-8213/aa7eca",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "luger_2015_abiotic",
     "type": "article-journal",
-    "title": "Extreme water loss and abiotic O2 buildup on planets throughout the habitable zones of M dwarfs",
+    "title": "Extreme Water Loss and Abiotic O 2 Buildup on Planets Throughout the Habitable Zones of M Dwarfs",
     "author": [
       {
         "family": "Luger",
@@ -15023,8 +15108,9 @@
     },
     "container-title": "Astrobiology",
     "DOI": "10.1089/ast.2014.1231",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 0.99); title corrected from 'Extreme water loss and abiotic O2 buildup on planets throughout the habitable zones of M dwarfs'; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wagner_2002_water",
@@ -15049,8 +15135,9 @@
     },
     "container-title": "Journal of Physical and Chemical Reference Data",
     "DOI": "10.1063/1.1461829",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "delgenio_2019_dynamic",
@@ -15074,8 +15161,10 @@
       ]
     },
     "container-title": "Astrobiology",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1089/ast.2017.1760",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wordsworth_2015_collapse",
@@ -15095,9 +15184,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "DOI": "10.1088/0004-637X/806/2/180",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "DOI": "10.1088/0004-637x/806/2/180",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "pierrehumbert_2011_palette",
@@ -15112,14 +15202,15 @@
     "issued": {
       "date-parts": [
         [
-          2011
+          2010
         ]
       ]
     },
-    "container-title": "The Astrophysical Journal Letters",
-    "DOI": "10.1088/2041-8205/726/1/L8",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.1088/2041-8205/726/1/l8",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); container-title corrected from 'The Astrophysical Journal Letters'; year corrected from 2011; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "hu_2014_ocean",
@@ -15138,19 +15229,20 @@
     "issued": {
       "date-parts": [
         [
-          2014
+          2013
         ]
       ]
     },
     "container-title": "Proceedings of the National Academy of Sciences",
-    "DOI": "10.1073/pnas.1315213111",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "DOI": "10.1073/pnas.1315215111",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); year corrected from 2014; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "joshi_1997_sync",
     "type": "article-journal",
-    "title": "Simulations of the atmospheres of synchronously rotating terrestrial planets orbiting M dwarfs",
+    "title": "Simulations of the Atmospheres of Synchronously Rotating Terrestrial Planets Orbiting M Dwarfs: Conditions for Atmospheric Collapse and the Implications for Habitability",
     "author": [
       {
         "family": "Joshi",
@@ -15174,8 +15266,9 @@
     },
     "container-title": "Icarus",
     "DOI": "10.1006/icar.1997.5793",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); title corrected from 'Simulations of the atmospheres of synchronously rotating terrestrial planets orbiting M dwarfs'; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "turcotte_2002_geodynamics",
@@ -15199,8 +15292,10 @@
       ]
     },
     "container-title": "Cambridge University Press",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against OpenLibrary (title 1.00); ISBN added",
+    "ISBN": "9780521661867",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kasting_1993_early",
@@ -15221,8 +15316,9 @@
     },
     "container-title": "Science",
     "DOI": "10.1126/science.11536547",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Early Earth Atmosphere and Oceans' (Kasting, 2019) title similarity 0.56",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "bains_2004_chemistries",
@@ -15243,8 +15339,9 @@
     },
     "container-title": "Astrobiology",
     "DOI": "10.1089/153110704323175124",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "blankenship_2014_photosynthesis",
@@ -15285,8 +15382,9 @@
       ]
     },
     "container-title": "Princeton University Press",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "no candidate returned by the index",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "post_2002_foodchain",
@@ -15305,9 +15403,11 @@
         ]
       ]
     },
-    "container-title": "Trends in Ecology & Evolution",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "container-title": "Trends in Ecology &amp; Evolution",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); container-title corrected from 'Trends in Ecology & Evolution'; DOI added",
+    "DOI": "10.1016/s0169-5347(02)02455-2",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "schmidt_nielsen_1964_desert",
@@ -15327,8 +15427,9 @@
       ]
     },
     "container-title": "Oxford University Press",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "no candidate returned by the index",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "crowe_1992_anhydrobiosis",
@@ -15356,8 +15457,10 @@
       ]
     },
     "container-title": "Annual Review of Physiology",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1146/annurev.physiol.54.1.579",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "cotterell_1990_technology",
@@ -15381,8 +15484,9 @@
       ]
     },
     "container-title": "Cambridge University Press",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "no candidate returned by the index",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "gillon_2017_seven",
@@ -15402,8 +15506,10 @@
       ]
     },
     "container-title": "Nature",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1038/nature21360",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "van_grootel_2018_stellar",
@@ -15423,8 +15529,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.3847/1538-4357/aaa023",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "vida_2017_flaring",
@@ -15465,8 +15573,10 @@
       ]
     },
     "container-title": "The Planetary Science Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.3847/psj/abd022",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "grimm_2018_nature",
@@ -15507,8 +15617,10 @@
       ]
     },
     "container-title": "Nature Astronomy",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1038/s41550-017-0129",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "turbet_2018_modeling",
@@ -15527,9 +15639,11 @@
         ]
       ]
     },
-    "container-title": "Astronomy & Astrophysics",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "container-title": "Astronomy &amp; Astrophysics",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); container-title corrected from 'Astronomy & Astrophysics'; DOI added",
+    "DOI": "10.1051/0004-6361/201731620",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wolf_2017_assessing",
@@ -15549,8 +15663,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal Letters",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.3847/2041-8213/aa693a",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wordsworth_2015_atmospheric",
@@ -15570,8 +15686,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1088/0004-637x/806/2/180",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "bolmont_2017_water",
@@ -15612,8 +15730,10 @@
       ]
     },
     "container-title": "The Astronomical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.3847/1538-3881/aa859c",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "mccollom_1999_methanogenesis",
@@ -15632,9 +15752,11 @@
         ]
       ]
     },
-    "container-title": "Journal of Geophysical Research",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "container-title": "Journal of Geophysical Research: Planets",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); container-title corrected from 'Journal of Geophysical Research'; DOI added",
+    "DOI": "10.1029/1999je001126",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "hoehler_2013_microbial",
@@ -15683,8 +15805,10 @@
       ]
     },
     "container-title": "Solid Earth",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.5194/se-1-5-2010",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "catling_2017_atmospheric",
@@ -15703,13 +15827,15 @@
     "issued": {
       "date-parts": [
         [
-          2017
+          2016
         ]
       ]
     },
     "container-title": "Cambridge University Press",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against OpenLibrary (title 1.00); year corrected from 2017; ISBN added",
+    "ISBN": "9781139020558",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "dorn_2017_generalized",
@@ -15724,13 +15850,15 @@
     "issued": {
       "date-parts": [
         [
-          2017
+          2016
         ]
       ]
     },
-    "container-title": "Astronomy & Astrophysics",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "container-title": "Astronomy &amp; Astrophysics",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); container-title corrected from 'Astronomy & Astrophysics'; year corrected from 2017; DOI added",
+    "DOI": "10.1051/0004-6361/201628708",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "tian_2015_water",
@@ -15754,8 +15882,10 @@
       ]
     },
     "container-title": "Nature Geoscience",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1038/ngeo2372",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "rackham_2018_transit",
@@ -15783,8 +15913,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.3847/1538-4357/aaa08c",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "lincowski_2018_evolved",
@@ -15804,8 +15936,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.3847/1538-4357/aae36a",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "heng_2015_dynamics",
@@ -15829,8 +15963,10 @@
       ]
     },
     "container-title": "Annual Review of Earth and Planetary Sciences",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1146/annurev-earth-060614-105146",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "de_wit_2018_recon",
@@ -15858,8 +15994,10 @@
       ]
     },
     "container-title": "Nature Astronomy",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1038/s41550-017-0374-z",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "zieba_2023_no",
@@ -15887,8 +16025,10 @@
       ]
     },
     "container-title": "Nature",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1038/s41586-023-06232-z",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "nasa_exoplanet_archive_pscomppars",
@@ -15945,8 +16085,9 @@
     },
     "container-title": "Nature",
     "DOI": "10.1038/nature17448",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "gillon_2017_trappist",
@@ -15983,8 +16124,9 @@
     },
     "container-title": "Nature",
     "DOI": "10.1038/nature21360",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "agol_2021_trappist",
@@ -16020,9 +16162,10 @@
       ]
     },
     "container-title": "The Planetary Science Journal",
-    "DOI": "10.3847/PSJ/abd022",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "DOI": "10.3847/psj/abd022",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "luger_2017_chain",
@@ -16059,8 +16202,9 @@
     },
     "container-title": "Nature Astronomy",
     "DOI": "10.1038/s41550-017-0129",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "barr_2018_tidal",
@@ -16087,10 +16231,11 @@
         ]
       ]
     },
-    "container-title": "Astronomy & Astrophysics",
+    "container-title": "Astronomy &amp; Astrophysics",
     "DOI": "10.1051/0004-6361/201731992",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); container-title corrected from 'Astronomy & Astrophysics'; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "turbet_2018_climate",
@@ -16125,15 +16270,16 @@
         ]
       ]
     },
-    "container-title": "Astronomy & Astrophysics",
+    "container-title": "Astronomy &amp; Astrophysics",
     "DOI": "10.1051/0004-6361/201731620",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); container-title corrected from 'Astronomy & Astrophysics'; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "vida_2017_flares",
     "type": "article-journal",
-    "title": "Frequent flaring in the TRAPPIST-1 system: unsuited for life?",
+    "title": "Frequent Flaring in the TRAPPIST-1 System—Unsuited for Life?",
     "author": [
       {
         "family": "Vida",
@@ -16165,8 +16311,9 @@
     },
     "container-title": "The Astrophysical Journal",
     "DOI": "10.3847/1538-4357/aa6f05",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 0.99); title corrected from 'Frequent flaring in the TRAPPIST-1 system: unsuited for life?'; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wheatley_2017_xuv",
@@ -16197,14 +16344,15 @@
     "issued": {
       "date-parts": [
         [
-          2017
+          2016
         ]
       ]
     },
     "container-title": "Monthly Notices of the Royal Astronomical Society: Letters",
     "DOI": "10.1093/mnrasl/slw192",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); year corrected from 2017; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "bourrier_2017_escape",
@@ -16241,8 +16389,9 @@
     },
     "container-title": "The Astronomical Journal",
     "DOI": "10.3847/1538-3881/aa859c",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "gladman_1996_locking",
@@ -16274,14 +16423,15 @@
       ]
     },
     "container-title": "Icarus",
-    "DOI": "10.1006/icar.1996.0118",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "DOI": "10.1006/icar.1996.0117",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "luger_2015_abiotic_o2",
     "type": "article-journal",
-    "title": "Extreme water loss and abiotic O2 buildup on planets throughout the habitable zones of M dwarfs",
+    "title": "Extreme Water Loss and Abiotic O 2 Buildup on Planets Throughout the Habitable Zones of M Dwarfs",
     "author": [
       {
         "family": "Luger",
@@ -16301,8 +16451,9 @@
     },
     "container-title": "Astrobiology",
     "DOI": "10.1089/ast.2014.1231",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 0.99); title corrected from 'Extreme water loss and abiotic O2 buildup on planets throughout the habitable zones of M dwarfs'; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "hussmann_2006_oceans",
@@ -16331,8 +16482,9 @@
     },
     "container-title": "Icarus",
     "DOI": "10.1016/j.icarus.2006.06.005",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "croft_1988_eos",
@@ -16362,7 +16514,8 @@
     "container-title": "Icarus",
     "DOI": "10.1016/0019-1035(88)90095-0",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Equation of state of ammonia-water liquid: Derivation and planetological applications' (Croft, 1988, doi 10.1016/0019-1035(88)90098-x), title similarity 0.85, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kargel_1991_brine",
@@ -16382,9 +16535,10 @@
       ]
     },
     "container-title": "Icarus",
-    "DOI": "10.1016/0019-1035(91)90232-I",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "DOI": "10.1016/0019-1035(91)90235-l",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "benner_2004_model",
@@ -16413,8 +16567,9 @@
     },
     "container-title": "Current Opinion in Chemical Biology",
     "DOI": "10.1016/j.cbpa.2004.10.003",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "sleep_2004_serpentinization",
@@ -16485,8 +16640,9 @@
     },
     "container-title": "Science",
     "DOI": "10.1126/science.aai8703",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "thauer_1977_energetics",
@@ -16537,8 +16693,9 @@
     },
     "container-title": "FEMS Microbiology Ecology",
     "DOI": "10.1111/j.1574-6941.2006.00234.x",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "chyba_2001_europa",
@@ -16563,8 +16720,9 @@
     },
     "container-title": "Proceedings of the National Academy of Sciences",
     "DOI": "10.1073/pnas.98.3.801",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "schorghofer_2008_ice",
@@ -16585,8 +16743,9 @@
     },
     "container-title": "The Astrophysical Journal",
     "DOI": "10.1086/588633",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "zechmeister_2019",
@@ -16645,8 +16804,9 @@
     },
     "container-title": "The Astrophysical Journal",
     "DOI": "10.1086/375803",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "barnes_2017",
@@ -16667,13 +16827,14 @@
     },
     "container-title": "Celestial Mechanics and Dynamical Astronomy",
     "DOI": "10.1007/s10569-017-9783-7",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "barnes_obrien_2002",
     "type": "article-journal",
-    "title": "Stability of Satellites around Close-in Extrasolar Giant Planets",
+    "title": "Stability of Satellites around Close‐in Extrasolar Giant Planets",
     "author": [
       {
         "family": "Barnes",
@@ -16693,13 +16854,14 @@
     },
     "container-title": "The Astrophysical Journal",
     "DOI": "10.1086/341477",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 0.99); title corrected from 'Stability of Satellites around Close-in Extrasolar Giant Planets'; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "joshi_1997",
     "type": "article-journal",
-    "title": "Simulations of the Atmospheres of Synchronously Rotating Terrestrial Planets Orbiting M Dwarfs",
+    "title": "Simulations of the Atmospheres of Synchronously Rotating Terrestrial Planets Orbiting M Dwarfs: Conditions for Atmospheric Collapse and the Implications for Habitability",
     "author": [
       {
         "family": "Joshi",
@@ -16722,14 +16884,15 @@
       ]
     },
     "container-title": "Icarus",
-    "DOI": "10.1006/icar.1997.5755",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "DOI": "10.1006/icar.1997.5793",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); title corrected from 'Simulations of the Atmospheres of Synchronously Rotating Terrestrial Planets Orbiting M Dwarfs'; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "sleep_2004",
     "type": "article-journal",
-    "title": "H2-rich fluids from serpentinization: Geochemical and biotic implications",
+    "title": "H 2 -rich fluids from serpentinization: Geochemical and biotic implications",
     "author": [
       {
         "family": "Sleep",
@@ -16752,9 +16915,10 @@
       ]
     },
     "container-title": "Proceedings of the National Academy of Sciences",
-    "DOI": "10.1073/pnas.0405280101",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "DOI": "10.1073/pnas.0405289101",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 0.99); title corrected from 'H2-rich fluids from serpentinization: Geochemical and biotic implications'; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kelley_2005",
@@ -16784,12 +16948,13 @@
     "container-title": "Science",
     "DOI": "10.1126/science.1102556",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'From the Mantle to Microbes: The Lost City Hydrothermal Field' (Kelley, 2005, doi 10.5670/oceanog.2005.23), title similarity 0.65, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "walker_1981",
     "type": "article-journal",
-    "title": "A negative feedback mechanism for the long-term stabilization of Earth's surface temperature",
+    "title": "A negative feedback mechanism for the long‐term stabilization of Earth's surface temperature",
     "author": [
       {
         "family": "Walker",
@@ -16811,10 +16976,11 @@
         ]
       ]
     },
-    "container-title": "Journal of Geophysical Research",
-    "DOI": "10.1029/JC086iC10p09776",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "container-title": "Journal of Geophysical Research: Oceans",
+    "DOI": "10.1029/jc086ic10p09776",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 0.99); title corrected from 'A negative feedback mechanism for the long-term stabilization of Earth's surface temperature'; container-title corrected from 'Journal of Geophysical Research'; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "petkowski_2020",
@@ -16843,8 +17009,9 @@
     },
     "container-title": "Life",
     "DOI": "10.3390/life10060084",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "bains_2004",
@@ -16865,8 +17032,9 @@
     },
     "container-title": "Astrobiology",
     "DOI": "10.1089/153110704323175124",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "greene_2023",
@@ -16895,8 +17063,9 @@
     },
     "container-title": "Nature",
     "DOI": "10.1038/s41586-023-05951-7",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "zieba_2023",
@@ -16925,8 +17094,9 @@
     },
     "container-title": "Nature",
     "DOI": "10.1038/s41586-023-06232-z",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kiang_2007",
@@ -16955,8 +17125,9 @@
     },
     "container-title": "Astrobiology",
     "DOI": "10.1089/ast.2006.0105",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "cavanaugh_1981",
@@ -16985,8 +17156,9 @@
     },
     "container-title": "Science",
     "DOI": "10.1126/science.213.4505.340",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "macarthur_1967",
@@ -17036,8 +17208,9 @@
     },
     "container-title": "Icarus",
     "DOI": "10.1006/icar.2002.6854",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "olson_2004",
@@ -17060,15 +17233,16 @@
         ]
       ]
     },
-    "container-title": "Photosynthesis Research",
-    "DOI": "10.1023/B:PRES.0000036887.06464.ba",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "container-title": "Advances in Photosynthesis and Respiration",
+    "DOI": "10.1007/1-4020-3324-9_95",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); container-title corrected from 'Photosynthesis Research'; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "montet_2015_k2planets",
     "type": "article-journal",
-    "title": "Stellar and Planetary Properties of K2 Campaign 1 Candidates and Validation of 17 Planets, Including a Planet Receiving Earth-like Insolation",
+    "title": "STELLAR AND PLANETARY PROPERTIES OFK2CAMPAIGN 1 CANDIDATES AND VALIDATION OF 17 PLANETS, INCLUDING A PLANET RECEIVING EARTH-LIKE INSOLATION",
     "author": [
       {
         "family": "Montet",
@@ -17087,8 +17261,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 0.99); title corrected from 'Stellar and Planetary Properties of K2 Campaign 1 Candidates and Validation of 17 Planets, Including a Planet Receiving Earth-like Insolation'; DOI added",
+    "DOI": "10.1088/0004-637x/809/1/25",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "nasa_exoplanet_archive_2026_pscomppars",
@@ -17108,8 +17284,9 @@
       ]
     },
     "container-title": "NASA Exoplanet Archive",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Predicting Gas Giant Exoplanets from Stellar Properties' (Nair, 2026) title similarity 0.49",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "west_2011_activity",
@@ -17137,8 +17314,9 @@
       ]
     },
     "container-title": "The Astronomical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'CONSTRAINING THE AGE-ACTIVITY RELATION FOR COOL STARS: THE SLOAN DIGITAL SKY SURVEY DATA RELEASE 5 LOW-MASS STAR SPECTROSCOPIC SAMPLE' (West, 2008) title similarity 0.54",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "dressing_2010_eccentric",
@@ -17174,8 +17352,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1088/0004-637x/721/2/1295",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "correia_laskar_2004",
@@ -17249,8 +17429,10 @@
       ]
     },
     "container-title": "Science",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1126/science.abl7164",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wogan_2024_minineptune",
@@ -17278,8 +17460,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal Letters",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.3847/2041-8213/ad2616",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "shorttle_2024_magma",
@@ -17307,8 +17491,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal Letters",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.3847/2041-8213/ad206e",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "alexander_2003_locomotion",
@@ -17357,8 +17543,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal Letters",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.3847/2041-8213/acf577",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "benneke_2019_water",
@@ -17386,8 +17574,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal Letters",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.3847/2041-8213/ab59dc",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "pierrehumbert_2010_climate",
@@ -17407,8 +17597,10 @@
       ]
     },
     "container-title": "Cambridge University Press",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against OpenLibrary (title 1.00); ISBN added",
+    "ISBN": "9780511780783",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "owen_jackson_2012",
@@ -17432,8 +17624,10 @@
       ]
     },
     "container-title": "Monthly Notices of the Royal Astronomical Society",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1111/j.1365-2966.2012.21481.x",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "iapws_2007_release",
@@ -17453,7 +17647,8 @@
       ]
     },
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'The IAPWS Formulation 1995 for the Thermodynamic Properties of Ordinary Water Substance for General and Scientific Use' (Wagner, 2002, doi 10.1063/1.1461829), title similarity 0.89, author differs, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "leger_2004_ocean",
@@ -17481,8 +17676,10 @@
       ]
     },
     "container-title": "Icarus",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1016/j.icarus.2004.01.001",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "hussmann_2006_ice",
@@ -17510,13 +17707,15 @@
       ]
     },
     "container-title": "Icarus",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1016/j.icarus.2006.06.005",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "thauer_1998",
     "type": "article-journal",
-    "title": "Biochemistry of methanogenesis: a tribute to Marjory Stephenson",
+    "title": "Biochemistry of methanogenesis: a tribute to Marjory Stephenson:1998 Marjory Stephenson Prize Lecture",
     "author": [
       {
         "family": "Thauer",
@@ -17531,8 +17730,10 @@
       ]
     },
     "container-title": "Microbiology",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); title corrected from 'Biochemistry of methanogenesis: a tribute to Marjory Stephenson'; DOI added",
+    "DOI": "10.1099/00221287-144-9-2377",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "dittmann_2017",
@@ -17552,9 +17753,10 @@
       ]
     },
     "container-title": "Nature",
-    "DOI": "10.1038/nature21365",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "DOI": "10.1038/nature22055",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "cadieux_2024",
@@ -17574,9 +17776,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal Letters",
-    "DOI": "10.3847/2041-8213/ad3323",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "DOI": "10.3847/2041-8213/ad5afa",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "zahnle_2017",
@@ -17596,9 +17799,10 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "DOI": "10.3847/1538-4357/843/2/130",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "DOI": "10.3847/1538-4357/aa7846",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "koll_2015",
@@ -17620,7 +17824,8 @@
     "container-title": "The Astrophysical Journal",
     "DOI": "10.3847/0004-637X/806/2/180",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'A Scaling for Atmospheric Heat Redistribution on Tidally Locked Rocky Planets' (Koll, 2022, doi 10.3847/1538-4357/ac3b48), title similarity 0.82, author match, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "mccollom_1999",
@@ -17640,9 +17845,10 @@
       ]
     },
     "container-title": "Journal of Geophysical Research: Planets",
-    "DOI": "10.1029/1999JE001043",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "DOI": "10.1029/1999je001126",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "hoehler_2004",
@@ -17662,14 +17868,15 @@
       ]
     },
     "container-title": "Geobiology",
-    "DOI": "10.1111/j.1472-4669.2004.00033.x",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "DOI": "10.1111/j.1472-4677.2004.00033.x",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "vance_2018",
     "type": "article-journal",
-    "title": "Geophysical Investigations of Habitability in Ice-Covered Ocean Worlds",
+    "title": "Geophysical Investigations of Habitability in Ice‐Covered Ocean Worlds",
     "author": [
       {
         "family": "Vance",
@@ -17684,9 +17891,10 @@
       ]
     },
     "container-title": "Journal of Geophysical Research: Planets",
-    "DOI": "10.1002/2017JE005495",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "DOI": "10.1002/2017je005341",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 0.99); title corrected from 'Geophysical Investigations of Habitability in Ice-Covered Ocean Worlds'; DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "van_dover_2000",
@@ -17706,8 +17914,9 @@
       ]
     },
     "container-title": "Princeton University Press",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "no candidate returned by the index",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kite_2016",
@@ -17728,8 +17937,9 @@
     },
     "container-title": "The Astrophysical Journal",
     "DOI": "10.3847/0004-637X/823/2/108",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Mineral–Water Hydrogen Generation and Microbial Activity Under LHS 1140 b-Inspired Aqueous Conditions: Implications for Habitability' (Ignatov, 2026) title similarity 0.37",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "trifonov2021",
@@ -17749,8 +17959,9 @@
       ]
     },
     "container-title": "Astronomy & Astrophysics",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'The HARPS search for southern extra-solar planets' (Astudillo-Defru, 2017) title similarity 0.61",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kasting2017",
@@ -17775,7 +17986,8 @@
     },
     "container-title": "Annual Review of Astronomy and Astrophysics",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Evolution of a Habitable Planet' (Kasting, 2012, doi 10.1017/cbo9780511902574.010), title similarity 1.00, author match, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "seager2010",
@@ -17795,8 +18007,10 @@
       ]
     },
     "container-title": "Princeton University Press",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against OpenLibrary (title 1.00); ISBN added",
+    "ISBN": "9780691119144",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "lundin2007",
@@ -17817,7 +18031,8 @@
     },
     "container-title": "Planetary and Space Science",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Atmospheric origin of cold ion escape from Mars' (Lundin, 2009, doi 10.1029/2009gl039341), title similarity 0.66, author match, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "showman2011",
@@ -17842,7 +18057,8 @@
     },
     "container-title": "Geophysical Research Letters",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'APPENDIX: On Synchronicity' (, 2011, doi 10.1515/9781400839162-009), title similarity 0.76, author differs, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "iler1979",
@@ -17883,8 +18099,9 @@
       ]
     },
     "container-title": "Nature Geoscience",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Geochemical Variability & Implications for Magma Transport at 14°N on the Mid-Atlantic Ridge' (McCully, None) title similarity 0.49",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "schulze_makuch2008",
@@ -17929,8 +18146,9 @@
       ]
     },
     "container-title": "Icarus",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Habitable Planet Earth: Secular evolution and sustainable future' (Santosh, 2025) title similarity 0.72",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "moran2023",
@@ -17950,8 +18168,9 @@
       ]
     },
     "container-title": "The Astronomical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'WITHDRAWN: The Broadband Transmission Spectrum of WASP-39b from JWST NIRSpec PRISM Observations' (, 2022) title similarity 0.43",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "vanderspek_2019_apj",
@@ -17971,8 +18190,9 @@
       ]
     },
     "container-title": "The Astrophysical Journal Letters",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'LHS 475 b: A Potential Venus Analog Orbiting a Nearby M Dwarf' (Ment, 2024) title similarity 0.62",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kervella_2019_aa",
@@ -17992,8 +18212,9 @@
       ]
     },
     "container-title": "Astronomy & Astrophysics",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'LIGERS Interferometric Survey of M Dwarf Diameters' (, None) title similarity 0.63",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "agol_2021_ps",
@@ -18013,8 +18234,9 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Newly identified cold subdwarfs - LHS 375, LHS 407, LHS 3181, and LHS 3555' (Ruiz, 1993) title similarity 0.36",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "bolmont_2015_aa",
@@ -18034,8 +18256,9 @@
       ]
     },
     "container-title": "Astronomy & Astrophysics",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Habitable Zone (Effect of Tidal Locking)' (, None) title similarity 0.50",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kreidberg_2019_nature",
@@ -18055,8 +18278,9 @@
       ]
     },
     "container-title": "Nature",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Reflected light and dayside emission from the phase curves of the ultra-hot Jupiter WASP-18 b&#160;' (Deline, 2024) title similarity 0.49",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "may_2023_natastro",
@@ -18077,7 +18301,8 @@
     },
     "container-title": "Nature Astronomy",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'JWST Confirms the Nature of CID-42' (Li, 2024, doi 10.3847/1538-4357/ad0e0d), title similarity 0.75, author differs, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kasting_1993_icarus",
@@ -18097,8 +18322,10 @@
       ]
     },
     "container-title": "Icarus",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1006/icar.1993.1010",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kite_2011_icarus",
@@ -18118,8 +18345,9 @@
       ]
     },
     "container-title": "Icarus",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Thermal Regime of a Cold Air Trap in Central Pennsylvania, USA: the Trough Creek Ice Mine' (Edenborn, 2012) title similarity 0.50",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "guo_2017_mnras",
@@ -18139,8 +18367,9 @@
       ]
     },
     "container-title": "Monthly Notices of the Royal Astronomical Society",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Wind-Erosion Climatology' (, None) title similarity 0.26",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "stubbs_2007_grl",
@@ -18160,8 +18389,9 @@
       ]
     },
     "container-title": "Geophysical Research Letters",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Electrostatic dust transport on the lunar surface' (Singer, 1962) title similarity 0.71",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "winters_2019aj",
@@ -18181,8 +18411,9 @@
       ]
     },
     "container-title": "The Astronomical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Impact of Employer-Based Programs on Transit System Ridership and Transportation System Performance' (Winters, 2007) title similarity 0.32",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wachiraphan_2025apj",
@@ -18203,7 +18434,8 @@
     },
     "container-title": "The Astronomical Journal",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'The Thermal Emission Spectrum of the Nearby Rocky Exoplanet LTT 1445A b from JWST MIRI/LRS' (Wachiraphan, 2025, doi 10.3847/1538-3881/adc990), title similarity 0.47, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kaltenegger_2009apj",
@@ -18227,8 +18459,9 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'A Method for Calculating Exact Geodetic Latitude and Altitude. Revision' (Sofair, 1993) title similarity 0.54",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "wordsworth_2013prl",
@@ -18253,7 +18486,8 @@
     },
     "container-title": "Physical Review Letters",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'ATMOSPHERIC HEAT REDISTRIBUTION AND COLLAPSE ON TIDALLY LOCKED ROCKY PLANETS' (Wordsworth, 2015, doi 10.1088/0004-637x/806/2/180), title similarity 0.81, author match, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "leconte_2013nature",
@@ -18273,8 +18507,9 @@
       ]
     },
     "container-title": "Nature",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Atmospheric escape from rocky M-dwarf planets orbiting within the habitable zone' (Dong, 2020) title similarity 0.59",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "seager_2010araa",
@@ -18294,8 +18529,9 @@
       ]
     },
     "container-title": "Annual Review of Astronomy and Astrophysics",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Atmospheric Biosignatures' (, 2010) title similarity 0.37",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "zeng_2019raa",
@@ -18316,7 +18552,8 @@
     },
     "container-title": "Research in Astronomy and Astrophysics",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Mass‐Radius Relationships for Solid Exoplanets' (Seager, 2007, doi 10.1086/521346), title similarity 1.00, author differs, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "seager_2007apj",
@@ -18345,7 +18582,8 @@
     },
     "container-title": "The Astrophysical Journal",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Mass‐Radius Relationships for Solid Exoplanets' (Seager, 2007, doi 10.1086/521346), title similarity 0.79, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kasting_1993icarus",
@@ -18373,8 +18611,10 @@
       ]
     },
     "container-title": "Icarus",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "DOI": "10.1006/icar.1993.1010",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "barr_2020planets",
@@ -18394,8 +18634,9 @@
       ]
     },
     "container-title": "Planets, Stars and Stellar Systems",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Venus: Atmospheric Evolution' (Ingersoll, 2013) title similarity 0.60",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "segura_2005apj",
@@ -18415,8 +18656,9 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Modelling the Atmospheres of Ultracool Dwarfs and Extrasolar Planets' (, 2020) title similarity 0.42",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "delfosse_2019aa",
@@ -18436,8 +18678,9 @@
       ]
     },
     "container-title": "Astronomy & Astrophysics",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Specification for compact disc digital audio system' (, None) title similarity 0.41",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "peale_1979science",
@@ -18491,7 +18734,8 @@
     },
     "container-title": "The Astrophysical Journal Letters",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Tidal obliquity evolution of potentially habitable planets' (Heller, 2011, doi 10.1051/0004-6361/201015809), title similarity 0.67, author match, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "bonfils_2018",
@@ -18534,8 +18778,9 @@
     },
     "container-title": "Astrobiology",
     "DOI": "10.1089/153110703322235223",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'The origin of life as a planetary phenomenon' (Sasselov, 2020) title similarity 0.48",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "words_worth_2015",
@@ -18579,7 +18824,8 @@
     "container-title": "Journal of Geophysical Research: Oceans",
     "DOI": "10.1029/JD093iD08p09601",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Atmospheric homeostasis by and for the biosphere: the gaia hypothesis' (LOVELOCK, 1974, doi 10.1111/j.2153-3490.1974.tb01946.x), title similarity 0.73, author match, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "clarke_2015",
@@ -18623,7 +18869,8 @@
     "container-title": "Annual Review of Earth and Planetary Sciences",
     "DOI": "10.1146/annurev-earth-040809-152452",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'EQUATORIAL SUPERROTATION ON TIDALLY LOCKED EXOPLANETS' (Showman, 2011, doi 10.1088/0004-637x/738/1/71), title similarity 0.65, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "heller_2019",
@@ -18644,8 +18891,9 @@
     },
     "container-title": "The Astrophysical Journal",
     "DOI": "10.3847/1538-4357/ab2a1c",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'The Era on Non-Transiting Habitable Zone Terrestrial Planets Around M-dwarfs' (Kopparapu, 2025) title similarity 0.65",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kang_2016",
@@ -18666,8 +18914,9 @@
     },
     "container-title": "Geophysical Research Letters",
     "DOI": "10.1002/2016GL068573",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'CLIMATE INSTABILITY ON TIDALLY LOCKED EXOPLANETS' (Kite, 2011) title similarity 0.64",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "d_hondt_2004",
@@ -18688,8 +18937,9 @@
     },
     "container-title": "Science",
     "DOI": "10.1126/science.1098043",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'The Deep Subsurface Biosphere in Igneous Ocean Crust: Frontier Habitats for Microbiological Exploration' (Edwards, 2012) title similarity 0.66",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "delfosse_2019_the_mass",
@@ -18709,8 +18959,9 @@
       ]
     },
     "container-title": "Astronomy & Astrophysics",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'The DENIS Very Low Mass Star and Brown Dwarf Results (Sample, Spectroscopy and Luminosity Function)' (Delfosse, 2000) title similarity 0.43",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "gillon_2017_two_potentially",
@@ -18730,8 +18981,9 @@
       ]
     },
     "container-title": "Nature",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Seven Earth-Sized Planets Seen Whizzing Around One Cool Star' (Wendel, 2017) title similarity 0.60",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "grimm_2018_the_mass",
@@ -18752,7 +19004,8 @@
     },
     "container-title": "Monthly Notices of the Royal Astronomical Society",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'THE MASS-RADIUS(-ROTATION?) RELATION FOR LOW-MASS STARS' (Kraus, 2011, doi 10.1088/0004-637x/728/1/48), title similarity 0.83, author differs, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "garcia_2017_stellar_activity",
@@ -18772,8 +19025,9 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'THE STELLAR OBLIQUITY, PLANET MASS, AND VERY LOW ALBEDO OF QATAR-2 FROM K2 PHOTOMETRY' (Dai, 2017) title similarity 0.58",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kiang_2007_exoplanet_habitability",
@@ -18814,8 +19068,9 @@
       ]
     },
     "container-title": "The Astrophysical Journal",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Atmospheric Modeling: 1D Model' (Koll, 2021) title similarity 0.24",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "piaulet_2024_no_evidence",
@@ -18836,7 +19091,8 @@
     },
     "container-title": "The Astrophysical Journal",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'TRAPPIST-1 d: A Case Study in Atmospheric Loss at the Inner Edge of the Habitable Zone' (Piaulet-Ghorayeb, 2025, doi 10.5194/epsc-dps2025-178), title similarity 0.42, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kasting_1991_early_earth",
@@ -18857,7 +19113,8 @@
     },
     "container-title": "Icarus",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Early Earth Atmosphere and Oceans' (Kasting, 2019, doi 10.1016/b978-0-444-63901-1.00003-4), title similarity 0.60, author match, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "words_2018_mars",
@@ -18878,7 +19135,8 @@
     },
     "container-title": "Annual Review of Earth and Planetary Sciences",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Atmospheric Evolution, Mars' (, None, doi 10.1007/springerreference_77281), title similarity 0.88, author differs, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kite_2023_climate",
@@ -18899,7 +19157,8 @@
     },
     "container-title": "Icarus",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'CLIMATE INSTABILITY ON TIDALLY LOCKED EXOPLANETS' (Kite, 2011, doi 10.1088/0004-637x/743/1/41), title similarity 0.82, author match, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "schrenk_2003_chemical",
@@ -18919,8 +19178,9 @@
       ]
     },
     "container-title": "Geochimica et Cosmochimica Acta",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit '' (, 2015) title similarity 0.00",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "benner_2000_on_the",
@@ -18941,7 +19201,8 @@
     },
     "container-title": "Origins of Life and Evolution of Biospheres",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'The DNA of Alien Life' (Benner, None, doi 10.52400/jkky2544), title similarity 0.54, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "baross_2000_hydrothermal",
@@ -18962,7 +19223,8 @@
     },
     "container-title": "Hydrothermal Vents and Plumes",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is '4. Hydrothermal Plumes' (, 2000, doi 10.1515/9780691239477-006), title similarity 0.76, author differs, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "stams_2009_microbial",
@@ -18982,8 +19244,9 @@
       ]
     },
     "container-title": "FEMS Microbiology Reviews",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Microbial Syntrophy-Mediated Eco-enterprising' (, 2022) title similarity 0.59",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "hashimoto_2016_radiation",
@@ -19004,7 +19267,8 @@
     },
     "container-title": "Nature Communications",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'DNA Protection Protein, a Novel Mechanism of Radiation Tolerance: Lessons from Tardigrades' (Hashimoto, 2017, doi 10.3390/life7020026), title similarity 0.38, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "mcphee_2015_desiccation",
@@ -19025,7 +19289,8 @@
     },
     "container-title": "Journal of Experimental Biology",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Anhydrobiosis in Terrestrial Invertebrates' (Sømme, 1995, doi 10.1007/978-3-642-79583-1_5), title similarity 0.76, author differs, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kossakowski_2023_wolf1069b",
@@ -19046,8 +19311,9 @@
     },
     "container-title": "Astronomy & Astrophysics",
     "DOI": "10.1051/0004-6361/202346789",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'First detection of water vapor on a habitable-zone planet' (, None) title similarity 0.46",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "kiang_2007_starlight",
@@ -19090,8 +19356,9 @@
     },
     "container-title": "Astronomy & Astrophysics",
     "DOI": "10.1051/0004-6361/201117409",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'A PALETTE OF CLIMATES FOR GLIESE 581g' (Pierrehumbert, 2010) title similarity 0.62",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "yang_2013_eyeball",
@@ -19112,8 +19379,9 @@
     },
     "container-title": "Astrophysical Journal",
     "DOI": "10.1088/2041-8205/771/2/L50",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Habitability of exoplanetary systems' (, None) title similarity 0.72",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "ribas_2005_mdwarf_flares",
@@ -19135,7 +19403,8 @@
     "container-title": "Astronomy & Astrophysics",
     "DOI": "10.1051/0004-6361:200500039",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'X AND UV RADIATION FROM ACCRETING NON-MAGNETIC DEGENERATE DWARFS' (ΚΥΛΑΦΗΣ, None, doi 10.12681/eadd/4441), title similarity 0.53, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "benner_2004_carbon_biochem",
@@ -19177,9 +19446,10 @@
       ]
     },
     "container-title": "Science",
-    "DOI": "10.1126/science.190.4212.377",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "DOI": "10.1126/science.170679",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "devries_1971_antifreeze",
@@ -19223,7 +19493,8 @@
     "container-title": "Astrophysical Journal",
     "DOI": "10.3847/0004-637X/829/2/146",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Climate Model Studies of Synchronously Rotating Planets' (Joshi, 2003, doi 10.1089/153110703769016488), title similarity 0.81, author differs, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "dorn_2015_mass_radius",
@@ -19245,7 +19516,8 @@
     "container-title": "Astronomy & Astrophysics",
     "DOI": "10.1051/0004-6361/201526832",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Mass-Radius Relations of Giant Planets: The Radius Anomaly and Interior Models' (Laughlin, 2018, doi 10.1007/978-3-319-30648-3_1-1), title similarity 0.81, author differs, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "legier_2009_nature",
@@ -19266,8 +19538,9 @@
     },
     "container-title": "Nature",
     "DOI": "10.1038/nature08072",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'The Rocky Planet' (Rhodes, 2012) title similarity 0.50",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "queloz_2009_aanda",
@@ -19288,8 +19561,9 @@
     },
     "container-title": "Astronomy & Astrophysics",
     "DOI": "10.1051/0004-6361:200912334",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'CoRoT-7b: SUPER-EARTH OR SUPER-Io?' (Barnes, 2010) title similarity 0.65",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "winn_2010_apj",
@@ -19311,7 +19585,8 @@
     "container-title": "The Astrophysical Journal",
     "DOI": "10.1088/0004-637X/723/2/1163",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'The Transit Light Curve Project. III. Tres Transits of TrES‐1' (Winn, 2007, doi 10.1086/510834), title similarity 0.60, author match, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "jackson_2008_apj",
@@ -19333,7 +19608,8 @@
     "container-title": "The Astrophysical Journal",
     "DOI": "10.1086/591723",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'OBSERVATIONAL EVIDENCE FOR TIDAL DESTRUCTION OF EXOPLANETS' (Jackson, 2009, doi 10.1088/0004-637x/698/2/1357), title similarity 0.60, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "selsis_2007_aanda",
@@ -19355,7 +19631,8 @@
     "container-title": "Astronomy & Astrophysics",
     "DOI": "10.1051/0004-6361:20077754",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Habitable planets around the star Gliese 581?' (Selsis, 2007, doi 10.1051/0004-6361:20078091), title similarity 0.64, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "schaefer_2009_apjl",
@@ -19380,8 +19657,9 @@
     },
     "container-title": "The Astrophysical Journal Letters",
     "DOI": "10.1088/0004-637X/706/2/L133",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'CoRoT 7b' (Haghighipour, 2015) title similarity 0.34",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "cowan_2011_apj",
@@ -19406,8 +19684,9 @@
     },
     "container-title": "The Astrophysical Journal",
     "DOI": "10.1088/2041-8205/729/2/L28",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'CoRoT 7b' (Haghighipour, 2015) title similarity 0.46",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "valencia_2007_apj",
@@ -19455,7 +19734,8 @@
     "container-title": "Astrobiology",
     "DOI": "10.1089/153110701317227213",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Energetics of overall metabolic reactions of thermophilic and hyperthermophilic Archaea and Bacteria' (Amend, 2001, doi 10.1111/j.1574-6976.2001.tb00576.x), title similarity 0.57, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "tivey_2007_treatise",
@@ -19475,8 +19755,9 @@
       ]
     },
     "container-title": "Treatise on Geochemistry",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Carbon Reduction Powered by Natural Electrochemical Gradients under Submarine Hydrothermal Vent Conditions' (, None) title similarity 0.41",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "benner_2000_science",
@@ -19497,8 +19778,9 @@
     },
     "container-title": "Science",
     "DOI": "10.1126/science.289.5482.1293",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Introduction: extreme life' (, 2002) title similarity 0.40",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "seager_2010_pasp",
@@ -19519,8 +19801,9 @@
     },
     "container-title": "Publications of the Astronomical Society of the Pacific",
     "DOI": "10.1088/1538-3873/122/887/319",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Rare Hot Jupiters Could Reveal How All Giant Planets Form' (Francis, 2026) title similarity 0.49",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "blakemore_1975_science",
@@ -19540,9 +19823,10 @@
       ]
     },
     "container-title": "Science",
-    "DOI": "10.1126/science.181.4099.1050",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "DOI": "10.1126/science.170679",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "lam_2021",
@@ -19562,8 +19846,9 @@
       ]
     },
     "container-title": "Nature",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'A Long‐Period Jupiter‐Mass Planet Orbiting the Nearby M Dwarf GJ 8491' (Butler, 2006) title similarity 0.72",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "zhang_2024",
@@ -19582,9 +19867,11 @@
         ]
       ]
     },
-    "container-title": "ApJL",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "container-title": "The Astrophysical Journal Letters",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); container-title corrected from 'ApJL'; DOI added",
+    "DOI": "10.3847/2041-8213/ad1a07",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "seager_2010",
@@ -19604,8 +19891,10 @@
       ]
     },
     "container-title": "Princeton University Press",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "verified",
+    "x-note": "verified against OpenLibrary (title 1.00); ISBN added",
+    "ISBN": "9780691119144",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "tremblin_2023",
@@ -19647,7 +19936,8 @@
     },
     "container-title": "J. Mol. Evol.",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Before enzymes and templates: theory of surface metabolism' (Wächtershäuser, 1988, doi 10.1128/mr.52.4.452-484.1988), title similarity 0.56, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "vidotto_2014",
@@ -19667,8 +19957,9 @@
       ]
     },
     "container-title": "MNRAS",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Stellar Coronal and Wind Models: Impact on Exoplanets' (Vidotto, 2024) title similarity 0.39",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "malavolta_2018",
@@ -19710,7 +20001,8 @@
     },
     "container-title": "Monthly Notices of the Royal Astronomical Society",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'K2 and Spitzer phase curves of the rocky ultra-short-period planet K2-141 b hint at a tenuous rock vapor atmosphere' (Zieba, 2022, doi 10.1051/0004-6361/202142912), title similarity 0.26, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "cowan_2011",
@@ -19759,8 +20051,9 @@
       ]
     },
     "container-title": "Annual Review of Astronomy and Astrophysics",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Eclipses, Occultations and Transits' (Barbieri, 2020) title similarity 0.47",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "walker_2006",
@@ -19801,8 +20094,9 @@
       ]
     },
     "container-title": "Icarus",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Effects of tidal heating in Proxima Centauri b's thermal evolution' (Sanchis, 2024) title similarity 0.57",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "bonomo_2023",
@@ -19848,8 +20142,9 @@
     },
     "container-title": "The Astrophysical Journal Letters",
     "DOI": "10.1088/2041-8205/808/2/L23",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'KOI-2700b—A PLANET CANDIDATE WITH DUSTY EFFLUENTS ON A 22 hr ORBIT' (Rappaport, 2014) title similarity 0.39",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "rappaport_2012",
@@ -19871,7 +20166,8 @@
     "container-title": "The Astrophysical Journal Letters",
     "DOI": "10.1088/2041-8205/760/2/L23",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'POSSIBLE DISINTEGRATING SHORT-PERIOD SUPER-MERCURY ORBITING KIC 12557548' (Rappaport, 2012, doi 10.1088/0004-637x/752/1/1), title similarity 0.45, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "lovel_2003",
@@ -19892,8 +20188,9 @@
     },
     "container-title": "FEMS Microbiology Reviews",
     "DOI": "10.1016/S0168-6445(03)00066-5",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Untangling Geobacter sulfurreducens Nanowires' (Lovley, 2022) title similarity 0.58",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "laughlin_2009",
@@ -19914,8 +20211,9 @@
     },
     "container-title": "Nature",
     "DOI": "10.1038/nature08346",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'An Eccentric Hot Jupiter Orbiting the Subgiant HD 185269' (Johnson, 2006) title similarity 0.61",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "tusay_2025",
@@ -19936,7 +20234,8 @@
     },
     "container-title": "The Astrophysical Journal Letters",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'A Disintegrating Rocky World Shrouded in Dust and Gas: Mid-infrared Observations of K2-22 b Using JWST' (Tusay, 2025, doi 10.3847/2041-8213/addfd0), title similarity 0.47, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "gaudi_2017_discovery",
@@ -19980,7 +20279,8 @@
     "container-title": "Nature",
     "DOI": "10.1038/s41586-018-0363-1",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Atomic iron and titanium in the atmosphere of the exoplanet KELT-9b' (Hoeijmakers, 2018, doi 10.1038/s41586-018-0401-y), title similarity 0.85, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "ehrenreich_2018_wind",
@@ -20001,8 +20301,9 @@
     },
     "container-title": "Astronomy & Astrophysics",
     "DOI": "10.1051/0004-6361/201833105",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Meet KELT-9b, the Hottest Exoplanet Ever Discovered' (Wendel, 2017) title similarity 0.38",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "lendl_2018_detection",
@@ -20023,8 +20324,9 @@
     },
     "container-title": "Astronomy & Astrophysics",
     "DOI": "10.1051/0004-6361/201833092",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Searching for 3D effects in the optical, high spectral resolution emission spectrum of KELT-9b' (Pino, 2024) title similarity 0.54",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "showman_polvani_2011_equatorial",
@@ -20076,7 +20378,8 @@
     "container-title": "The Astrophysical Journal",
     "DOI": "10.3847/1538-4357/ab9a7b",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Limited Hysteresis in the Atmospheric Dynamics of Hot Jupiters' (Komacek, 2025, doi 10.3847/1538-4357/adbae9), title similarity 0.69, author match, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "helling_2019_clouds",
@@ -20101,8 +20404,9 @@
     },
     "container-title": "Astronomy & Astrophysics",
     "DOI": "10.1051/0004-6361/201834630",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Circulation models and JWST observations of inflated ultra-hot Jupiters' (Allen, 2025) title similarity 0.67",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "baraffe_2010_interior",
@@ -20128,7 +20432,8 @@
     "container-title": "Annual Review of Earth and Planetary Sciences",
     "DOI": "10.1146/annurev.earth.36.031207.124202",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Evolutionary models for cool brown dwarfs and extrasolar giant planets. The case of HD 209458' (Baraffe, 2003, doi 10.1051/0004-6361:20030252), title similarity 0.69, author match, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "saumon_2000_equation",
@@ -20154,7 +20459,8 @@
     "container-title": "The Astrophysical Journal Supplement Series",
     "DOI": "10.1086/313391",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'An Equation of State for Low-Mass Stars and Giant Planets' (Saumon, 1995, doi 10.1086/192204), title similarity 0.78, author match, year off",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "watson_1984_early",
@@ -20183,8 +20489,9 @@
     },
     "container-title": "Icarus",
     "DOI": "10.1016/0019-1035(84)90108-3",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Widespread, Persistent Oxygen-Poor Conditions in Earth’s Ancient Oceans Impacted Early Evolution of Animals' (., 2011) title similarity 0.31",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "howe_2020_chemical",
@@ -20209,8 +20516,9 @@
     },
     "container-title": "Monthly Notices of the Royal Astronomical Society",
     "DOI": "10.1093/mnras/staa2543",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'The Structure and Dynamics of Hot Jupiter Upper Atmospheres' (Trammell, None) title similarity 0.54",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "sagan_1974_early",
@@ -20236,7 +20544,8 @@
     "container-title": "Science",
     "DOI": "10.1126/science.185.4150.1132",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'Evolution, natural selection' (Sagan, None, doi 10.1007/1-4020-4494-1_132), title similarity 0.32, author match, year ok",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "pavlov_2005_early",
@@ -20287,8 +20596,9 @@
     },
     "container-title": "Space Science Reviews",
     "DOI": "10.1007/s11214-019-0615-0",
-    "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'The Atmospheric Escape Of Close-in Gas Giant Exoplanets' (Paragas, None) title similarity 0.60",
+    "x-checked": "2026-11-23"
   },
   {
     "id": "blecic_2015_radiative",
@@ -20313,7 +20623,98 @@
     },
     "container-title": "The Astrophysical Journal",
     "DOI": "10.1088/0004-637X/806/2/234",
+    "x-status": "rejected",
+    "x-note": "nothing plausible; closest hit 'Circulation models and JWST observations of inflated ultra-hot Jupiters' (Allen, 2025) title similarity 0.59",
+    "x-checked": "2026-11-23"
+  },
+  {
+    "id": "sanchisojeda_2015_esprint",
+    "type": "article-journal",
+    "title": "The K2-ESPRINT Project. I. Discovery of the disintegrating rocky planet K2-22b with a cometary head and leading tail",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "author": [
+      {
+        "family": "Sanchis-Ojeda",
+        "given": "R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "DOI": "10.1088/0004-637x/812/2/112",
+    "x-checked": "2026-11-23"
+  },
+  {
+    "id": "tusay_2025_disintegrating",
+    "type": "article-journal",
+    "title": "A Disintegrating Rocky World Shrouded in Dust and Gas: Mid-infrared Observations of K2-22 b Using JWST",
+    "x-status": "verified",
+    "x-note": "verified against Crossref (title 1.00); DOI added",
+    "author": [
+      {
+        "family": "Tusay",
+        "given": "N."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "DOI": "10.3847/2041-8213/addfd0",
+    "x-checked": "2026-11-23"
+  },
+  {
+    "id": "sanchisojeda_2015_evaporation",
+    "type": "article-journal",
+    "title": "The Evaporation of K2-22 b: A Disintegrating Rocky Planet",
     "x-status": "unverified",
-    "x-note": "cited by a council model from memory; not yet checked"
+    "x-note": "ambiguous: closest Crossref hit is 'THE K2-ESPRINT PROJECT. I. DISCOVERY OF THE DISINTEGRATING ROCKY PLANET K2-22b WITH A COMETARY HEAD AND LEADING TAIL' (Sanchis-Ojeda, 2015, doi 10.1088/0004-637x/812/2/112), title similarity 0.46, author match, year ok",
+    "author": [
+      {
+        "family": "Sanchis-Ojeda",
+        "given": "R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "The Astronomical Journal",
+    "x-checked": "2026-11-23"
+  },
+  {
+    "id": "tusay_2025_infrared",
+    "type": "article-journal",
+    "title": "Mid-Infrared Spectroscopy of Dust and Gas in the K2-22 b Tail",
+    "x-status": "unverified",
+    "x-note": "ambiguous: closest Crossref hit is 'A Disintegrating Rocky World Shrouded in Dust and Gas: Mid-infrared Observations of K2-22 b Using JWST' (Tusay, 2025, doi 10.3847/2041-8213/addfd0), title similarity 0.41, author match, year ok",
+    "author": [
+      {
+        "family": "Tusay",
+        "given": "A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-checked": "2026-11-23"
   }
 ]

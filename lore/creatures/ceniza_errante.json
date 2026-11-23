@@ -1,0 +1,323 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "ceniza_errante",
+  "name": {
+    "en": "Ceniza Errante"
+  },
+  "world": "exo_kadusta_22b",
+  "kind": "new",
+  "status": "draft",
+  "stage": "space",
+  "niche": {
+    "habitat": "The evaporating dust tail (coma) trailing the substellar point",
+    "diet": "Shed silicate grains, metal-oxide dust, trace redox compounds",
+    "active": "Filter-feeding the dense plume flow, clustering around Ceniza Fractal shedding zones",
+    "predators": []
+  },
+  "body": "Dense, low-profile ceramic shell with a central redox digestion chamber and IR-sensitive eye clusters",
+  "chains": [
+    {
+      "id": "ceniza_errante.c1",
+      "trait": "Low-slung, heavy armored shell",
+      "links": [
+        "High surface gravity crushes soft tissues",
+        "must distribute mass and anchor against drag",
+        "evolves into dense, low-profile ceramic plates"
+      ],
+      "roots": [
+        "F18"
+      ],
+      "skill": {
+        "id": "ceniza_errante.anchor_plume",
+        "name": {
+          "en": "Anchor Plume"
+        },
+        "role": "Basic",
+        "effect": "Reduces drift by 50% and stabilizes position in tail currents",
+        "numbers": {}
+      },
+      "weakness": "Cannot escape sudden density spikes; easily buried",
+      "observe": [
+        "Sits low to the flow",
+        "Shell is heavily pitted",
+        "Drifts with heavy momentum"
+      ],
+      "journal": {
+        "en": "It carries its own fortress to outrun the wind."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-23",
+        "date": "2026-11-23",
+        "summary": "State that locomotion is mostly passive drift in tail currents; armor is sintered silicate accretion, not thick muscle-powered plates. Tie shell mass to a lower-gravity branch if mass is below the archive upper limit, and flag the grazer niche as highly speculative.",
+        "fixes": [
+          "State that locomotion is mostly passive drift in tail currents; armor is sintered silicate accretion, not thick muscle-powered plates. Tie shell mass to a lower-gravity branch if mass is below the archive upper limit, and flag the grazer niche as highly speculative."
+        ],
+        "analogues": [
+          {
+            "organism": "Limpets and other flattened grazers under high load (mechanical analogue); trilobite-calcareous exoskeletons against abrasion—not gravity at 84 g.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "sanchisojeda_2015_evaporation"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 6
+        }
+      },
+      "because": "gravity_pressure",
+      "provenance": {
+        "council_run": "autoloop-2026-11-23",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "ceniza_errante.c2",
+      "trait": "Metal-oxide scavenging digestive sac",
+      "links": [
+        "Free oxygen is zero, instantly scavenged by iron",
+        "must extract energy from metal-silicate redox couples",
+        "harvests Fe3+/Fe2+ transitions in shed dust"
+      ],
+      "roots": [
+        "F9",
+        "F7"
+      ],
+      "skill": {
+        "id": "ceniza_errante.rust_digest",
+        "name": {
+          "en": "Rust Digest"
+        },
+        "role": "Engage",
+        "effect": "Converts local rust dust into +3 armor and heals 10 HP",
+        "numbers": {}
+      },
+      "weakness": "Starves rapidly in metal-poor tail regions",
+      "observe": [
+        "Dark red streaks along its underbelly",
+        "Spits out clean silica grains",
+        "Gathers around Ceniza Fractal shedding zones"
+      ],
+      "journal": {
+        "en": "It eats the sky's rust and breathes heat."
+      },
+      "plausibility": {
+        "verdict": "implausible",
+        "judge": "astrobio/autoloop-2026-11-23",
+        "date": "2026-11-23",
+        "summary": "Reframe Engage as passive oxide segregation (grain sorting, differential sublimation, or lattice annealing in the plume) or chemosymbiosis with a not-yet-defined physical 'producer' (e.g. Ceniza Fractal as mineral process, not life). Drop '+3 armor / heal' to slow surface toughening; keep 'metal-poor regions starve' as depleted plume chemistry.",
+        "fixes": [
+          "Reframe Engage as passive oxide segregation (grain sorting, differential sublimation, or lattice annealing in the plume) or chemosymbiosis with a not-yet-defined physical 'producer' (e.g. Ceniza Fractal as mineral process, not life). Drop '+3 armor / heal' to slow surface toughening; keep 'metal-poor regions starve' as depleted plume chemistry."
+        ],
+        "analogues": [
+          {
+            "organism": "Geobacter spp. extracellular iron reduction in anoxic sediment—aqueous, ~ambient to moderate T, not molten oxide plumes.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "tusay_2025_infrared"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 3,
+          "skeptic": 6
+        }
+      },
+      "because": "oxygen_oxidisers",
+      "provenance": {
+        "council_run": "autoloop-2026-11-23",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "ceniza_errante.c3",
+      "trait": "Infrared-sensitive photoreceptor clusters",
+      "links": [
+        "Stellar spectrum is heavily attenuated by dust",
+        "visible light does not penetrate the opaque coma",
+        "must hunt thermal signatures in the near-IR"
+      ],
+      "roots": [
+        "F2"
+      ],
+      "skill": {
+        "id": "ceniza_errante.thermal_sight",
+        "name": {
+          "en": "Thermal Sight"
+        },
+        "role": "Poke",
+        "effect": "Reveals hidden prey and plume currents within 15m range",
+        "numbers": {}
+      },
+      "weakness": "Blinded by direct stellar flares or intense thermal blooms",
+      "observe": [
+        "Eyes glow faint orange",
+        "Tracks heat sources, not shadows",
+        "Hunts near glowing Ceniza lattices"
+      ],
+      "journal": {
+        "en": "It sees the world as a map of burning shadows."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-23",
+        "date": "2026-11-23",
+        "summary": "Describe clusters as bolometric pits sensing ΔT across ~15 m in the plume, not glowing camera eyes. Note highly speculative silicate or cavity radiometer structures; weakness = saturation when the whole field approaches uniform substellar brightness.",
+        "fixes": [
+          "Describe clusters as bolometric pits sensing ΔT across ~15 m in the plume, not glowing camera eyes. Note highly speculative silicate or cavity radiometer structures; weakness = saturation when the whole field approaches uniform substellar brightness."
+        ],
+        "analogues": [
+          {
+            "organism": "Crotalus pit organs (infrared-sensitive pits targeting warm prey); melastomatine and other beetles locating forest fires by IR—all gradient sensors, not high-res eyes.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "sanchisojeda_2015_evaporation"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 6
+        }
+      },
+      "because": "light",
+      "provenance": {
+        "council_run": "autoloop-2026-11-23",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "ceniza_errante.c4",
+      "trait": "Shedding exoskeleton layers",
+      "links": [
+        "Surface conditions subject to abrasive dust flux",
+        "extreme thermal cycling fractures hard armor",
+        "molts the outer layer to shed stress and abrasion"
+      ],
+      "roots": [
+        "F18"
+      ],
+      "skill": {
+        "id": "ceniza_errante.molten_cast",
+        "name": {
+          "en": "Molten Cast"
+        },
+        "role": "Defence",
+        "effect": "Drops armor layer to evade 100% of incoming damage, but -2 speed for 2 turns",
+        "numbers": {}
+      },
+      "weakness": "Soft and vulnerable immediately after molting",
+      "observe": [
+        "Left behind glass-like husks",
+        "Shimmering heat haze around body",
+        "Sheds periodically during periapsis heating"
+      ],
+      "journal": {
+        "en": "It survives by leaving itself behind."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-23",
+        "date": "2026-11-23",
+        "summary": "Rename Defence to ablative spall: outer glassy layer flakes off under periapsis heating/abrasion; 'vulnerable after molt' becomes brief exposure of fresh soft sinter until vapor-deposition re-glazes. Slow regrowth only in dense plume near shedding sources; keep glass husks as gameplay loot.",
+        "fixes": [
+          "Rename Defence to ablative spall: outer glassy layer flakes off under periapsis heating/abrasion; 'vulnerable after molt' becomes brief exposure of fresh soft sinter until vapor-deposition re-glazes. Slow regrowth only in dense plume near shedding sources; keep glass husks as gameplay loot."
+        ],
+        "analogues": [
+          {
+            "organism": "Crustacean ecdysis (concept only); re-entry ablative heat shields—sacrificial outer layer under cyclic heat and particle wear.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "tusay_2025_infrared"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 6
+        }
+      },
+      "because": "hazards",
+      "provenance": {
+        "council_run": "autoloop-2026-11-23",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "ceniza_fractal",
+      "kind": "cousin",
+      "note": "(council kind 'foundation') Filters the shed metal-oxide dust and silicate grains produced by the Ceniza Fractal's periapsis blooms."
+    },
+    {
+      "with": "ceniza_rastrera",
+      "kind": "cousin",
+      "note": "(council kind 'competitor') Competes for the same metal-oxide dust in the plume base, but the Errante filters it from the air while the Rastrera harvests it directly from the boiling crust."
+    },
+    {
+      "with": "corriente_roja",
+      "kind": "cousin",
+      "note": "(council kind 'competitor') Competes for the same metal-oxide dust, but the Errante filters it from the air while the Corriente Roja harvests the kinetic and chemical energy of the flow itself."
+    }
+  ],
+  "provenance": {
+    "council_run": "autoloop-2026-11-23",
+    "by": [
+      "naturalist/qwen"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-23",
+      "who": "import_got",
+      "what": "imported from council run autoloop-2026-11-23"
+    }
+  ],
+  "body_plan": {
+    "symmetry": "bilateral",
+    "origin": "hydrodynamic plume"
+  },
+  "temperament": "Docile, slow-moving drifters that cluster in high-density plume currents",
+  "secrets": [
+    "The 'clean silica grains' it spits out are perfectly uniform spheres, suggesting a deliberate chemical polishing process.",
+    "During massive stellar flares, their internal redox chambers glow bright white-hot, acting as temporary beacons in the opaque dust."
+  ],
+  "moments": [
+    "A swarm of Ceniza Errante drifts past the substellar point, their IR eyes reflecting the burning rock, leaving a trail of clean glass husks that sparkle like a dying constellation."
+  ],
+  "journal": [
+    {
+      "en": "It carries its own fortress."
+    },
+    {
+      "en": "A grazer that eats the world's shedding."
+    }
+  ]
+}

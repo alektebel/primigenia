@@ -1,0 +1,266 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "ceniza_fractal",
+  "name": {
+    "en": "Ceniza Fractal"
+  },
+  "world": "exo_kadusta_22b",
+  "kind": "new",
+  "status": "draft",
+  "stage": "space",
+  "niche": {
+    "habitat": "The evaporating dust tail (coma) trailing the substellar point",
+    "diet": "Stellar IR flux, vaporized silica and metal oxide plumes",
+    "active": "Drifting with the outflow, crystallizing during periapsis heating",
+    "predators": []
+  },
+  "body": "Porous, fractal lattice of vaporized silicates and trace metals",
+  "chains": [
+    {
+      "id": "ceniza_fractal.c1",
+      "trait": "IR-absorbing crystalline lattice",
+      "links": [
+        "Harvests intense stellar IR",
+        "drives charge separation in silicate bonds",
+        "precipitates trace metal oxides as energy storage"
+      ],
+      "roots": [
+        "F2"
+      ],
+      "skill": {
+        "id": "ceniza_fractal.thermal_lattice",
+        "name": {
+          "en": "Thermal Lattice"
+        },
+        "role": "Basic",
+        "effect": "Absorbs +15 heat over 3 turns, stabilizes internal temp in plumes",
+        "numbers": {}
+      },
+      "weakness": "Rapid cooling at apoapsis causes lattice shattering",
+      "observe": [
+        "Glowing orange facets track the star",
+        "Metallic dust shed into the outflow",
+        "Pulses slowly with stellar flare cycles"
+      ],
+      "journal": {
+        "en": "It drinks the star's heat and breathes rock vapor."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-23",
+        "date": "2026-11-23",
+        "summary": "Label highly speculative; reclassify as coma aggregate with passive IR thermal buffering (skill stays fun, drop phototroph/redox harvester). If life is kept anyway, declare the single allowed physics stretch and tie growth only to episodic vapor-phase annealing in cooler tail nodes, not sustained redox at substellar Teq.",
+        "fixes": [
+          "Label highly speculative; reclassify as coma aggregate with passive IR thermal buffering (skill stays fun, drop phototroph/redox harvester). If life is kept anyway, declare the single allowed physics stretch and tie growth only to episodic vapor-phase annealing in cooler tail nodes, not sustained redox at substellar Teq."
+        ],
+        "analogues": [
+          {
+            "organism": "Fluffy silicate interplanetary dust (IR absorbers in comae); piezoelectric stress in quartz (mineral physics, not life).",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "sanchisojeda_2015_evaporation",
+              "tusay_2025_infrared"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 6
+        }
+      },
+      "because": "light, energy_source",
+      "provenance": {
+        "council_run": "autoloop-2026-11-23",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "ceniza_fractal.c2",
+      "trait": "Fractal, low-density branching structure",
+      "links": [
+        "High surface gravity traps most volatiles",
+        "escaping grains enter the hydrodynamic blow-off tail",
+        "must resist extreme drag and turbulence to survive"
+      ],
+      "roots": [
+        "F18"
+      ],
+      "skill": {
+        "id": "ceniza_fractal.ride_the_plume",
+        "name": {
+          "en": "Ride the Plume"
+        },
+        "role": "Engage",
+        "effect": "Moves upwind in dust storms at 2x speed for 2 turns",
+        "numbers": {}
+      },
+      "weakness": "Fragile if tail density drops below threshold",
+      "observe": [
+        "Spiderweb-like silica scaffolding",
+        "Suspended silently in glowing gas",
+        "Resists abrasive dust impacts"
+      ],
+      "journal": {
+        "en": "A glass spider caught in the breath of a dying world."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-23",
+        "date": "2026-11-23",
+        "summary": "Cap body size to sub-millimetre to centimetre aerodynamic clusters in the exospheric plume, not metre-scale scaffolding on the planet. Ride the Plume = entrainment in dense tail gas; weakness = dispersal when local mass-loading drops (ablative thinning), not biology starving.",
+        "fixes": [
+          "Cap body size to sub-millimetre to centimetre aerodynamic clusters in the exospheric plume, not metre-scale scaffolding on the planet. Ride the Plume = entrainment in dense tail gas; weakness = dispersal when local mass-loading drops (ablative thinning), not biology starving."
+        ],
+        "analogues": [
+          {
+            "organism": "Soot and combustion fractal aggregates (high surface-area branching); cometary coma fluffy grains entrained in expanding gas.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "sanchisojeda_2015_evaporation"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 6
+        }
+      },
+      "because": "gravity_pressure, hazards",
+      "provenance": {
+        "council_run": "autoloop-2026-11-23",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "ceniza_fractal.c4",
+      "trait": "Surface-scavenging metal-oxide precipitators",
+      "links": [
+        "Anoxic, metal-rich vapor plumes dominate",
+        "scavenges iron and magnesium oxides",
+        "uses them as electron sinks to drive silicate polymerization"
+      ],
+      "roots": [
+        "F9",
+        "F7"
+      ],
+      "skill": {
+        "id": "ceniza_fractal.scavenge_dust",
+        "name": {
+          "en": "Scavenge Dust"
+        },
+        "role": "Control",
+        "effect": "Gathers local resources, builds +2 armor from precipitated rust",
+        "numbers": {}
+      },
+      "weakness": "Growth stalls in metal-poor tail regions",
+      "observe": [
+        "Dark metallic speckling on crystals",
+        "Sheds rust-colored dust",
+        "Gathers around metal-rich gas pockets"
+      ],
+      "journal": {
+        "en": "It eats the sky's rust."
+      },
+      "plausibility": {
+        "verdict": "implausible",
+        "judge": "astrobio/autoloop-2026-11-23",
+        "date": "2026-11-23",
+        "summary": "Scavenge Dust builds armor by sticky accretion and surface oxidation of entrained metal oxide nanoparticles when local gas cools below condensation point (still anoxic). Remove electron-sink polymerization and any oxidizer-dependent secret unless cooled reactive powder is purely mineral pyrophoricity, not biology.",
+        "fixes": [
+          "Scavenge Dust builds armor by sticky accretion and surface oxidation of entrained metal oxide nanoparticles when local gas cools below condensation point (still anoxic). Remove electron-sink polymerization and any oxidizer-dependent secret unless cooled reactive powder is purely mineral pyrophoricity, not biology."
+        ],
+        "analogues": [
+          {
+            "organism": "Abiotic condensation of iron-bearing silicates on cooling dust (stellar/cometary mineralogy); not dissimilatory metal-reducing bacteria.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "sanchisojeda_2015_evaporation"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 3,
+          "skeptic": 6
+        }
+      },
+      "because": "oxygen_oxidisers, biochemistry",
+      "provenance": {
+        "council_run": "autoloop-2026-11-23",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "None (first species)",
+      "kind": "cousin",
+      "note": "(council kind 'foundation') Forms the basal plume producer; all other tail life must harvest its shed metal-oxide dust or shelter in its fractal scaffolding."
+    },
+    {
+      "with": "ceniza_errante",
+      "kind": "cousin",
+      "note": "(council kind 'foundation') Filters the shed metal-oxide dust and silicate grains produced by the Ceniza Fractal's periapsis blooms."
+    },
+    {
+      "with": "ceniza_rastrera",
+      "kind": "cousin",
+      "note": "(council kind 'beneficiary') Benefits from the Fractal's shed dust and the lattice's ability to stabilize local thermal gradients, allowing the Rastrera to feed safely near the plume edge."
+    },
+    {
+      "with": "corriente_roja",
+      "kind": "cousin",
+      "note": "(council kind 'beneficiary') The ribbon is woven from the shed silicate grains and dust produced by the Fractal's periapsis blooms; without the Fractal, the ribbon has no raw material."
+    }
+  ],
+  "provenance": {
+    "council_run": "autoloop-2026-11-23",
+    "by": [
+      "naturalist/qwen"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-23",
+      "who": "import_got",
+      "what": "imported from council run autoloop-2026-11-23"
+    }
+  ],
+  "body_plan": {
+    "symmetry": "asymmetric",
+    "origin": "hydrodynamic plume"
+  },
+  "temperament": "Passive, symbiotic drifters; synchronizes with plume cycles",
+  "secrets": [
+    "If cooled rapidly, the lattice collapses into a fine, highly reactive silica powder that can ignite on contact with trace oxidizers.",
+    "The 'popping' sounds are actually piezoelectric discharges from stressed quartz-like bonds."
+  ],
+  "moments": [
+    "During periapsis, the entire tail ignites in a synchronized pulse of orange crystalline bloom, turning the planet's shadow into a glittering, breathing forest of glass."
+  ],
+  "journal": [
+    {
+      "en": "It thinks in heat and fracture."
+    },
+    {
+      "en": "A colony that lives only in the act of dying."
+    }
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "corriente_roja",
+  "name": {
+    "en": "Corriente Roja"
+  },
+  "world": "exo_kadusta_22b",
+  "kind": "new",
+  "status": "draft",
+  "stage": "space",
+  "niche": {
+    "habitat": "The hydrodynamic tail (coma) trailing the planet",
+    "diet": "Kinetic energy of escaping gas, cooling redox gradients (Fe3+ to Fe2+), trace magnetic flux",
+    "active": "Drifting kilometers in the tail, harvesting the kinetic and chemical energy of the escaping atmosphere",
+    "predators": []
+  },
+  "body": "A ribbon of self-assembling, magnetically aligned silicate and metal-oxide dust, spanning up to 5 km",
+  "chains": [
+    {
+      "id": "corriente_roja.c1",
+      "trait": "Ribbon spanning kilometers, shaped by continuous outflow",
+      "links": [
+        "The planet is actively evaporating into a comet-like tail",
+        "Gas and dust are blown away in a constant, high-speed stream",
+        "The creature must align with this flow to survive and harvest",
+        "It evolves into a long, thin ribbon that spans the flow"
+      ],
+      "roots": [
+        "F18",
+        "F9"
+      ],
+      "skill": {
+        "id": "corriente_roja.ride_the_outflow",
+        "name": {
+          "en": "Ride the Outflow"
+        },
+        "role": "Basic",
+        "effect": "Moves upwind in the tail at 2x speed for 3 turns; reduces drift by 50%",
+        "numbers": {}
+      },
+      "weakness": "Cannot move against the flow; trapped if the plume direction shifts",
+      "observe": [
+        "A black-red ribbon spans the sky",
+        "Moves silently with the wind",
+        "Gathers dust along its length"
+      ],
+      "journal": {
+        "en": "It is not a creature. It is a wave in the wind."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-23",
+        "date": "2026-11-23",
+        "summary": "Keep the sky-ribbon as a standing dust structure in the tail; frame biology as optional quasi-life (dust-wave with inherited charge/magnet alignment) or confine play to the cooler, expanding outer coma. Drop implicit metabolism on the substellar forge; cite because: hazards + conditional life flag.",
+        "fixes": [
+          "Keep the sky-ribbon as a standing dust structure in the tail; frame biology as optional quasi-life (dust-wave with inherited charge/magnet alignment) or confine play to the cooler, expanding outer coma. Drop implicit metabolism on the substellar forge; cite because: hazards + conditional life flag."
+        ],
+        "analogues": [
+          {
+            "organism": "Comet 1P/Halley and other comets show synchrones and striae—dust trails locked to outflow and solar-wind/MHD geometry; magnetized dusty plasmas align grains along field lines (not life, but the same flow-trapping physics).",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "sanchisojeda_2015_evaporation"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 6
+        }
+      },
+      "because": "hazards",
+      "provenance": {
+        "council_run": "autoloop-2026-11-23",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "corriente_roja.c2",
+      "trait": "Internal redox engine using Fe3+/Fe2+ transitions",
+      "links": [
+        "No free oxygen exists in the anoxic vapor plumes",
+        "Energy must come from metal redox couples",
+        "The cooling vapor contains iron oxides as it expands",
+        "The creature uses a central \"heart\" of porous silica to catalyze the transition, releasing energy"
+      ],
+      "roots": [
+        "F9",
+        "F7"
+      ],
+      "skill": {
+        "id": "corriente_roja.redox_heart",
+        "name": {
+          "en": "Redox Heart"
+        },
+        "role": "Engage",
+        "effect": "Converts local redox potential into +3 armor and heals 15 HP over 2 turns",
+        "numbers": {}
+      },
+      "weakness": "Starves rapidly in metal-poor tail regions or if vapor density drops",
+      "observe": [
+        "Central chamber glows orange during feeding",
+        "Sheds clean, iron-free silica dust",
+        "Clusters near metal-rich gas pockets"
+      ],
+      "journal": {
+        "en": "It eats the sky's rust and breathes heat."
+      },
+      "plausibility": {
+        "verdict": "implausible",
+        "judge": "astrobio/autoloop-2026-11-23",
+        "date": "2026-11-23",
+        "summary": "Relocate feeding to the cooling expansion zone where T drops quickly and Fe oxide condensates are far from equilibrium (quench harvest only), or replace biology with slow abiotic oxidation of ferrous condensate on grain surfaces and treat Redox Heart as a gameplay buff tied to metal-rich knots from Ceniza Fractal blooms—not a general-purpose metabolism.",
+        "fixes": [
+          "Relocate feeding to the cooling expansion zone where T drops quickly and Fe oxide condensates are far from equilibrium (quench harvest only), or replace biology with slow abiotic oxidation of ferrous condensate on grain surfaces and treat Redox Heart as a gameplay buff tied to metal-rich knots from Ceniza Fractal blooms—not a general-purpose metabolism."
+        ],
+        "analogues": [
+          {
+            "organism": "Geobacter metallireducens extracellular Fe(III) reduction in sediment pore water—mechanism incompatible with silicate vapor at ultrahot temperatures.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "tusay_2025_infrared"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 3,
+          "skeptic": 6
+        }
+      },
+      "because": "oxygen_oxidisers",
+      "provenance": {
+        "council_run": "autoloop-2026-11-23",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "corriente_roja.c3",
+      "trait": "IR-sensitive piezoelectric dust sensors",
+      "links": [
+        "Visible light is heavily attenuated by the dust coma",
+        "Survival depends on sensing thermal gradients and flare events",
+        "The creature incorporates piezoelectric quartz grains",
+        "These grains vibrate with IR flux, acting as both sensors and charge generators"
+      ],
+      "roots": [
+        "F2"
+      ],
+      "skill": {
+        "id": "corriente_roja.piezo_pulse",
+        "name": {
+          "en": "Piezo Pulse"
+        },
+        "role": "Poke",
+        "effect": "Overheats piezo-sensors to +20 heat, blinding IR-sensitive foes and revealing hidden plume currents within 20m",
+        "numbers": {}
+      },
+      "weakness": "Overheats and shuts down during intense stellar flares",
+      "observe": [
+        "Sparks jump between dust grains along the ribbon",
+        "Vibrates sharply with thermal waves",
+        "Gathers near hot gas pockets"
+      ],
+      "journal": {
+        "en": "It sees the world as a map of burning shadows."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-23",
+        "date": "2026-11-23",
+        "summary": "Rename sense modality to triboelectric/IR-thermal grain networks (mix quartz stress with pyroelectric or charge-separation minerals). Limit Piezo Pulse to plume-current mapping and flare shutdown; avoid claiming crisp imaging at 5 km scale without a declared violation.",
+        "fixes": [
+          "Rename sense modality to triboelectric/IR-thermal grain networks (mix quartz stress with pyroelectric or charge-separation minerals). Limit Piezo Pulse to plume-current mapping and flare shutdown; avoid claiming crisp imaging at 5 km scale without a declared violation."
+        ],
+        "analogues": [
+          {
+            "organism": "Volcanic and thunderstorm lightning in ash plumes (triboelectric charging and grain discharge); pit vipers (Crotalus) use thermal IR pits—biological IR, not piezo, but validates IR-guided behavior in low-visibility environments.",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "sanchisojeda_2015_evaporation"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 6
+        }
+      },
+      "because": "light",
+      "provenance": {
+        "council_run": "autoloop-2026-11-23",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    },
+    {
+      "id": "corriente_roja.c4",
+      "trait": "Reproduction by shedding \"knots\" that catch the current",
+      "links": [
+        "Gravity is too deep for ballistic dispersal of heavy matter",
+        "The creature must rely on the escaping outflow to disperse its young",
+        "It forms dense knots of charged dust that are lightweight enough to be caught by the blow-off stream",
+        "These knots grow into new ribbons downstream"
+      ],
+      "roots": [
+        "F18"
+      ],
+      "skill": {
+        "id": "corriente_roja.knot_cast",
+        "name": {
+          "en": "Knot Cast"
+        },
+        "role": "Defence",
+        "effect": "Drops a heavy, charged knot that blocks 100% of incoming damage for 1 turn; seeds a new Corriente Roja downstream if it catches the wind",
+        "numbers": {}
+      },
+      "weakness": "Knots are soft and vulnerable; if they don't catch the wind, they fall back to the planet and die",
+      "observe": [
+        "Drops heavy, glassy knots",
+        "Knots spin and glow as they catch the flow",
+        "New ribbons form downstream from shed knots"
+      ],
+      "journal": {
+        "en": "It will die when the river stops."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/autoloop-2026-11-23",
+        "date": "2026-11-23",
+        "summary": "Define knots as propagules only above a critical charge-to-mass ratio in the outer tail; specify heredity (e.g., Fractal-seeded mineral lattice copied by magnetic self-assembly). If mass bound is much lower than 444 M⊕ (F19), allow rare failed knots to survive on the nightside as inert seeds, not automatic offspring.",
+        "fixes": [
+          "Define knots as propagules only above a critical charge-to-mass ratio in the outer tail; specify heredity (e.g., Fractal-seeded mineral lattice copied by magnetic self-assembly). If mass bound is much lower than 444 M⊕ (F19), allow rare failed knots to survive on the nightside as inert seeds, not automatic offspring."
+        ],
+        "analogues": [
+          {
+            "organism": "Wind-dispersed fungal spores and plant diaspores (entrainment selection on size and loft); comet jets entraining refractory grains (physical transport without replication).",
+            "mechanism": "as named by the judge; no mechanism or reference recorded"
+          },
+          {
+            "organism": "real biology behind this chain",
+            "mechanism": "see the cited works; chain wording is the council's own",
+            "refs": [
+              "tusay_2025_infrared"
+            ]
+          }
+        ],
+        "scores": {
+          "astrobio": 6,
+          "skeptic": 6
+        }
+      },
+      "because": "gravity_pressure",
+      "provenance": {
+        "council_run": "autoloop-2026-11-23",
+        "by": [
+          "naturalist/qwen"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "ceniza_fractal",
+      "kind": "cousin",
+      "note": "(council kind 'beneficiary') The ribbon is woven from the shed silicate grains and dust produced by the Fractal's periapsis blooms; without the Fractal, the ribbon has no raw material."
+    },
+    {
+      "with": "ceniza_errante",
+      "kind": "cousin",
+      "note": "(council kind 'competitor') Competes for the same metal-oxide dust, but the Errante filters it from the air while the Corriente Roja harvests the kinetic and chemical energy of the flow itself."
+    }
+  ],
+  "provenance": {
+    "council_run": "autoloop-2026-11-23",
+    "by": [
+      "naturalist/qwen"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-23",
+      "who": "import_got",
+      "what": "imported from council run autoloop-2026-11-23"
+    }
+  ],
+  "body_plan": {
+    "symmetry": "asymmetric",
+    "origin": "hydrodynamic plume / magnetic self-assembly"
+  },
+  "temperament": "Passive, slow-moving ribbon that pulses with chemical energy",
+  "secrets": [
+    "The ribbon is not solid; it is a standing wave of dust. If cut, the wind simply re-forms it downstream.",
+    "The 'sparks' are actually microscopic lightning discharges between charged grains, a byproduct of the piezoelectric sensors."
+  ],
+  "moments": [
+    "A river of black glass dust flows through the sky, a ribbon of living stone that catches the star's heat and turns it into a slow, pulsing song of light. It spans the horizon, a living scar on the planet's dying breath."
+  ],
+  "journal": [
+    {
+      "en": "It is not a creature. It is a wave in the wind."
+    },
+    {
+      "en": "It will die when the river stops."
+    }
+  ]
+}
