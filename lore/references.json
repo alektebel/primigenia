@@ -17064,5 +17064,474 @@
     "DOI": "10.1023/B:PRES.0000036887.06464.ba",
     "x-status": "unverified",
     "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "montet_2015_k2planets",
+    "type": "article-journal",
+    "title": "Stellar and Planetary Properties of K2 Campaign 1 Candidates and Validation of 17 Planets, Including a Planet Receiving Earth-like Insolation",
+    "author": [
+      {
+        "family": "Montet",
+        "given": "Benjamin T."
+      },
+      {
+        "family": "Fossati",
+        "given": "Luca"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "nasa_exoplanet_archive_2026_pscomppars",
+    "type": "webpage",
+    "title": "NASA Exoplanet Archive: Planetary Systems Composite Parameters (PSCompPars), K2-18",
+    "author": [
+      {
+        "family": "NASA Exoplanet Science Institute",
+        "given": ""
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "container-title": "NASA Exoplanet Archive",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "west_2011_activity",
+    "type": "article-journal",
+    "title": "Chromospheric Activity and Rotation of Low-Mass Stars in the Sloan Digital Sky Survey",
+    "author": [
+      {
+        "family": "West",
+        "given": "Andrew A."
+      },
+      {
+        "family": "Morgan",
+        "given": "Dylan P."
+      },
+      {
+        "family": "Bochanski",
+        "given": "John J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2011
+        ]
+      ]
+    },
+    "container-title": "The Astronomical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "dressing_2010_eccentric",
+    "type": "article-journal",
+    "title": "Habitable Climates: The Influence of Eccentricity",
+    "author": [
+      {
+        "family": "Dressing",
+        "given": "Courtney D."
+      },
+      {
+        "family": "Spiegel",
+        "given": "David S."
+      },
+      {
+        "family": "Scharf",
+        "given": "Caleb A."
+      },
+      {
+        "family": "Menou",
+        "given": "Kristen"
+      },
+      {
+        "family": "Raymond",
+        "given": "Sean N."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "correia_laskar_2004",
+    "type": "article-journal",
+    "title": "Mercury's capture into the 3/2 spin-orbit resonance as a result of its chaotic dynamics",
+    "author": [
+      {
+        "family": "Correia",
+        "given": "Alexandre C. M."
+      },
+      {
+        "family": "Laskar",
+        "given": "Jacques"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2004
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "rogers_seager_2010",
+    "type": "article-journal",
+    "title": "A Framework for Quantifying the Degeneracies of Exoplanet Interior Compositions",
+    "author": [
+      {
+        "family": "Rogers",
+        "given": "Leslie A."
+      },
+      {
+        "family": "Seager",
+        "given": "Sara"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "luque_palle_2022",
+    "type": "article-journal",
+    "title": "Density, not radius, separates rocky and water-rich small planets orbiting M dwarf stars",
+    "author": [
+      {
+        "family": "Luque",
+        "given": "Rafael"
+      },
+      {
+        "family": "Pallé",
+        "given": "Enric"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "container-title": "Science",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "wogan_2024_minineptune",
+    "type": "article-journal",
+    "title": "JWST Observations of K2-18b Can Be Explained by a Gas-rich Mini-Neptune with No Habitable Surface",
+    "author": [
+      {
+        "family": "Wogan",
+        "given": "Nicholas F."
+      },
+      {
+        "family": "Batalha",
+        "given": "Natasha E."
+      },
+      {
+        "family": "Zahnle",
+        "given": "Kevin J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "shorttle_2024_magma",
+    "type": "article-journal",
+    "title": "Distinguishing Oceans of Water from Magma on Mini-Neptune K2-18b",
+    "author": [
+      {
+        "family": "Shorttle",
+        "given": "Oliver"
+      },
+      {
+        "family": "Jordan",
+        "given": "Sean"
+      },
+      {
+        "family": "Nicholls",
+        "given": "Oliver"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "alexander_2003_locomotion",
+    "type": "book",
+    "title": "Principles of Animal Locomotion",
+    "author": [
+      {
+        "family": "Alexander",
+        "given": "R. McNeill"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2003
+        ]
+      ]
+    },
+    "container-title": "Princeton University Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "madhusudhan_2023_hycean",
+    "type": "article-journal",
+    "title": "Carbon-bearing Molecules in a Possible Hycean Atmosphere",
+    "author": [
+      {
+        "family": "Madhusudhan",
+        "given": "Nikku"
+      },
+      {
+        "family": "Sarkar",
+        "given": "Subhajit"
+      },
+      {
+        "family": "Constantinou",
+        "given": "Savvas"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "benneke_2019_water",
+    "type": "article-journal",
+    "title": "Water Vapor and Clouds on the Habitable-zone Sub-Neptune Exoplanet K2-18b",
+    "author": [
+      {
+        "family": "Benneke",
+        "given": "Björn"
+      },
+      {
+        "family": "Wong",
+        "given": "Ian"
+      },
+      {
+        "family": "Piaulet",
+        "given": "Caroline"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "container-title": "The Astrophysical Journal Letters",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "pierrehumbert_2010_climate",
+    "type": "book",
+    "title": "Principles of Planetary Climate",
+    "author": [
+      {
+        "family": "Pierrehumbert",
+        "given": "Raymond T."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "container-title": "Cambridge University Press",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "owen_jackson_2012",
+    "type": "article-journal",
+    "title": "Planetary evaporation by UV and X-ray radiation: basic hydrodynamics",
+    "author": [
+      {
+        "family": "Owen",
+        "given": "James E."
+      },
+      {
+        "family": "Jackson",
+        "given": "Alan P."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2012
+        ]
+      ]
+    },
+    "container-title": "Monthly Notices of the Royal Astronomical Society",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "iapws_2007_release",
+    "type": "report",
+    "title": "Revised Release on the IAPWS Industrial Formulation 1995 for the Thermodynamic Properties of Ordinary Water Substance for General and Scientific Use",
+    "author": [
+      {
+        "family": "International Association for the Properties of Water and Steam",
+        "given": ""
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "leger_2004_ocean",
+    "type": "article-journal",
+    "title": "A new family of planets? Ocean-Planets",
+    "author": [
+      {
+        "family": "Léger",
+        "given": "Alain"
+      },
+      {
+        "family": "Selsis",
+        "given": "Franck"
+      },
+      {
+        "family": "Barge",
+        "given": "C."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2004
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "hussmann_2006_ice",
+    "type": "article-journal",
+    "title": "Subsurface oceans and deep interiors of medium-sized outer planet satellites and large trans-Neptunian objects",
+    "author": [
+      {
+        "family": "Hussmann",
+        "given": "Hauke"
+      },
+      {
+        "family": "Sohl",
+        "given": "Frank"
+      },
+      {
+        "family": "Spohn",
+        "given": "Tilman"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2006
+        ]
+      ]
+    },
+    "container-title": "Icarus",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
+  },
+  {
+    "id": "thauer_1998",
+    "type": "article-journal",
+    "title": "Biochemistry of methanogenesis: a tribute to Marjory Stephenson",
+    "author": [
+      {
+        "family": "Thauer",
+        "given": "Rudolf K."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1998
+        ]
+      ]
+    },
+    "container-title": "Microbiology",
+    "x-status": "unverified",
+    "x-note": "cited by a council model from memory; not yet checked"
   }
 ]
