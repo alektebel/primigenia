@@ -345,6 +345,20 @@ def stats(w):
 
 
 # ---------------- one world ----------------
+def derived_lifeless(w):
+    """True when the world is lifeless: the seed hint says so, or the audited derivation sheet concludes
+    'probably_lifeless' (class or choice in its chain). Such worlds keep the planet and world file but
+    skip the creature and species steps (owner decision 2026-11-24)."""
+    hint = w.get("biochem_hint")
+    if (hint.get("class") if isinstance(hint, dict) else hint) == "probably_lifeless": return True
+    if w.get("kind") != "exoplanet" or not w.get("derivation_file"): return False
+    try: chain = load(os.path.join(ROOT, w["derivation_file"])).get("chain") or []
+    except (OSError, ValueError, TypeError): return False
+    for c in chain:
+        v = c.get("value") if isinstance(c, dict) else None
+        if isinstance(v, dict) and "probably_lifeless" in (v.get("class"), v.get("choice")): return True
+    return False
+
 def process(w, args, opus_wait=False):
     wid = w["id"]; rd = os.path.join(RUNS, wid); os.makedirs(rd, exist_ok=True)
     LOG[0] = os.path.join(rd, "log.txt")
@@ -386,6 +400,11 @@ def process(w, args, opus_wait=False):
             except Exception as e:
                 log(f"world file FAILED: {e!r}"); mark("world", f"FAILED {e!r}"); return finish(w, st, mark, args, "world file failed")
     if w.get("seed_refs"): add_refs(w["seed_refs"])
+    if derived_lifeless(w):
+        log("lifeless world (derivation): planet and world file only, creature and species steps skipped")
+        mark("got", "skipped (lifeless)"); mark("species", "skipped (lifeless)")
+        sh([PY, os.path.join(LORE, "render.py")])
+        return finish(w, st, mark, args, "done (lifeless)")
     # 2 GoT
     gdir = os.path.join(rd, "got")
     if ctx["creatures"]:
