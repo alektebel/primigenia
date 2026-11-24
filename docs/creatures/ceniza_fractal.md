@@ -82,15 +82,6 @@ Trait ← Anoxic, metal-rich vapor plumes dominate ← scavenges iron and magnes
   - Fix: Scavenge Dust builds armor by sticky accretion and surface oxidation of entrained metal oxide nanoparticles when local gas cools below condensation point (still anoxic). Remove electron-sink polymerization and any oxidizer-dependent secret unless cooled reactive powder is purely mineral pyrophoricity, not biology.
 - **Chain provenance:** council run `autoloop-2026-11-23`; by naturalist/qwen
 
-## Relations
-
-| With | Kind | Via | Note |
-|---|---|---|---|
-| None (first species) | cousin |  | (council kind 'foundation') Forms the basal plume producer; all other tail life must harvest its shed metal-oxide dust or shelter in its fractal scaffolding. |
-| ceniza_errante | cousin |  | (council kind 'foundation') Filters the shed metal-oxide dust and silicate grains produced by the Ceniza Fractal's periapsis blooms. |
-| ceniza_rastrera | cousin |  | (council kind 'beneficiary') Benefits from the Fractal's shed dust and the lattice's ability to stabilize local thermal gradients, allowing the Rastrera to feed safely near the plume edge. |
-| corriente_roja | cousin |  | (council kind 'beneficiary') The ribbon is woven from the shed silicate grains and dust produced by the Fractal's periapsis blooms; without the Fractal, the ribbon has no raw material. |
-
 ## Journal
 
 - EN: It thinks in heat and fracture.
@@ -112,3 +103,4 @@ council run `autoloop-2026-11-23`; by naturalist/qwen
 ## Changelog
 
 - 2026-11-23 import_got: imported from council run autoloop-2026-11-23
+- 2026-11-24 Codex: Normalised because derivation keys to lists. Removed the empty first-species relation placeholder.

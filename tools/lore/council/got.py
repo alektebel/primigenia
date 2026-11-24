@@ -43,7 +43,7 @@ if CTX.get("kind") in ("real", "exoplanet"):
     CHAIN_SCHEMA = CHAIN_SCHEMA.replace("(OPTIONAL, 0-2", "(REQUIRED for this real world, 1-2")
 
 if CTX.get("kind") == "exoplanet":
-    CHAIN_SCHEMA = CHAIN_SCHEMA.replace('{"creature": str,', '{"because": str (REQUIRED derivation key from the audited sheet), "creature": str,')
+    CHAIN_SCHEMA = CHAIN_SCHEMA.replace('{"creature": str,', '{"because": [str, ...] (REQUIRED: one or more keys, as a list, from the audited derivation sheet), "creature": str,')
 
 
 def jparse(text):

@@ -72,7 +72,10 @@
           "skeptic": 6
         }
       },
-      "because": "light, energy_source",
+      "because": [
+        "light",
+        "energy_source"
+      ],
       "provenance": {
         "council_run": "autoloop-2026-11-23",
         "by": [
@@ -135,7 +138,10 @@
           "skeptic": 6
         }
       },
-      "because": "gravity_pressure, hazards",
+      "because": [
+        "gravity_pressure",
+        "hazards"
+      ],
       "provenance": {
         "council_run": "autoloop-2026-11-23",
         "by": [
@@ -199,35 +205,16 @@
           "skeptic": 6
         }
       },
-      "because": "oxygen_oxidisers, biochemistry",
+      "because": [
+        "oxygen_oxidisers",
+        "biochemistry"
+      ],
       "provenance": {
         "council_run": "autoloop-2026-11-23",
         "by": [
           "naturalist/qwen"
         ]
       }
-    }
-  ],
-  "relations": [
-    {
-      "with": "None (first species)",
-      "kind": "cousin",
-      "note": "(council kind 'foundation') Forms the basal plume producer; all other tail life must harvest its shed metal-oxide dust or shelter in its fractal scaffolding."
-    },
-    {
-      "with": "ceniza_errante",
-      "kind": "cousin",
-      "note": "(council kind 'foundation') Filters the shed metal-oxide dust and silicate grains produced by the Ceniza Fractal's periapsis blooms."
-    },
-    {
-      "with": "ceniza_rastrera",
-      "kind": "cousin",
-      "note": "(council kind 'beneficiary') Benefits from the Fractal's shed dust and the lattice's ability to stabilize local thermal gradients, allowing the Rastrera to feed safely near the plume edge."
-    },
-    {
-      "with": "corriente_roja",
-      "kind": "cousin",
-      "note": "(council kind 'beneficiary') The ribbon is woven from the shed silicate grains and dust produced by the Fractal's periapsis blooms; without the Fractal, the ribbon has no raw material."
     }
   ],
   "provenance": {
@@ -241,6 +228,11 @@
       "date": "2026-11-23",
       "who": "import_got",
       "what": "imported from council run autoloop-2026-11-23"
+    },
+    {
+      "date": "2026-11-24",
+      "who": "Codex",
+      "what": "Normalised because derivation keys to lists. Removed the empty first-species relation placeholder."
     }
   ],
   "body_plan": {

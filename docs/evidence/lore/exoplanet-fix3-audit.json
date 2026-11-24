@@ -1,0 +1,193 @@
+{
+  "world": "exo_kadusta_22b",
+  "original_dropped": 12,
+  "original_reasons": {
+    "value/unit fact has no checkable numeric value": 11,
+    "no matching checked quantity/value/unit": 1
+  },
+  "outcomes": {
+    "restored": 3,
+    "rejected reference": 1,
+    "value/unit fact has no checkable numeric value": 8
+  },
+  "facts": [
+    {
+      "id": "F21",
+      "value": "none",
+      "unit": "energy_source",
+      "original_reason": "value/unit fact has no checkable numeric value",
+      "result": "checked qualitative state label",
+      "restored": true,
+      "rejected_refs": []
+    },
+    {
+      "id": "F4",
+      "value": "likely",
+      "unit": "lock_state",
+      "original_reason": "value/unit fact has no checkable numeric value",
+      "result": "checked qualitative state label",
+      "restored": false,
+      "rejected_refs": [
+        "sanchis_ojeda_2015"
+      ]
+    },
+    {
+      "id": "F8",
+      "value": "disintegrating",
+      "unit": "state",
+      "original_reason": "value/unit fact has no checkable numeric value",
+      "result": "value/unit fact has no checkable numeric value",
+      "restored": false,
+      "rejected_refs": []
+    },
+    {
+      "id": "F10",
+      "value": "cometary",
+      "unit": "tail_type",
+      "original_reason": "value/unit fact has no checkable numeric value",
+      "result": "value/unit fact has no checkable numeric value",
+      "restored": false,
+      "rejected_refs": []
+    },
+    {
+      "id": "F11",
+      "value": "substellar_melt",
+      "unit": "surface_state",
+      "original_reason": "value/unit fact has no checkable numeric value",
+      "result": "value/unit fact has no checkable numeric value",
+      "restored": false,
+      "rejected_refs": []
+    },
+    {
+      "id": "F12",
+      "value": "cold_trap",
+      "unit": "condensation_zone",
+      "original_reason": "value/unit fact has no checkable numeric value",
+      "result": "value/unit fact has no checkable numeric value",
+      "restored": false,
+      "rejected_refs": []
+    },
+    {
+      "id": "F13",
+      "value": "anoxic",
+      "unit": "redox_state",
+      "original_reason": "value/unit fact has no checkable numeric value",
+      "result": "value/unit fact has no checkable numeric value",
+      "restored": false,
+      "rejected_refs": [
+        "lovel_2003"
+      ]
+    },
+    {
+      "id": "F17",
+      "value": 0,
+      "unit": "pO₂ %",
+      "original_reason": "no matching checked quantity/value/unit",
+      "result": "checked numeric link",
+      "restored": true,
+      "rejected_refs": []
+    },
+    {
+      "id": "F14",
+      "value": "probably_lifeless",
+      "unit": "habitability",
+      "original_reason": "value/unit fact has no checkable numeric value",
+      "result": "checked qualitative state label",
+      "restored": true,
+      "rejected_refs": []
+    },
+    {
+      "id": "F15",
+      "value": "speculative",
+      "unit": "assembly_type",
+      "original_reason": "value/unit fact has no checkable numeric value",
+      "result": "value/unit fact has no checkable numeric value",
+      "restored": false,
+      "rejected_refs": []
+    },
+    {
+      "id": "F16",
+      "value": "thermal_homeostasis",
+      "unit": "violation_type",
+      "original_reason": "value/unit fact has no checkable numeric value",
+      "result": "value/unit fact has no checkable numeric value",
+      "restored": false,
+      "rejected_refs": []
+    },
+    {
+      "id": "F20",
+      "value": "transient",
+      "unit": "lifetime_state",
+      "original_reason": "value/unit fact has no checkable numeric value",
+      "result": "value/unit fact has no checkable numeric value",
+      "restored": false,
+      "rejected_refs": []
+    }
+  ],
+  "retired_facts": [
+    "F1",
+    "F3",
+    "F5",
+    "F6",
+    "F19"
+  ],
+  "validation": {
+    "errors": [],
+    "warnings": 47,
+    "warning_categories": {
+      "unresolved named target": 41,
+      "absence placeholder": 4,
+      "gameplay or variant label": 2
+    },
+    "warning_messages": [
+      "lore/creatures/anillo_sangre.json: $.relations[0].with: 'Polvo-Vivo' is not a known creature id or alias",
+      "lore/creatures/brumascara.json: $.relations[0].with: 'none' is not a known creature id or alias",
+      "lore/creatures/cantobrisa.json: $.relations[0].with: 'Kiln-Strider' is not a known creature id or alias",
+      "lore/creatures/cantobrisa.json: $.relations[1].with: 'Spore-Mat' is not a known creature id or alias",
+      "lore/creatures/carapaz.json: $.relations[0].with: 'Kite-rays' is not a known creature id or alias",
+      "lore/creatures/carapaz.json: $.relations[1].with: 'Vent-vents' is not a known creature id or alias",
+      "lore/creatures/carmesa.json: $.relations[0].with: 'Air Whales' is not a known creature id or alias",
+      "lore/creatures/carmesa.json: $.relations[1].with: 'Jet Hunters' is not a known creature id or alias",
+      "lore/creatures/ceniza_polipo.json: $.relations[0].with: 'Aero-Wasp' is not a known creature id or alias",
+      "lore/creatures/ceniza_roja.json: $.relations[0].with: 'Coraza Peregrina' is not a known creature id or alias",
+      "lore/creatures/cenizor.json: $.relations[0].with: 'none (baseline)' is not a known creature id or alias",
+      "lore/creatures/centellon.json: $.relations[0].with: 'Sky Reef filter-feeders' is not a known creature id or alias",
+      "lore/creatures/cortezon.json: $.relations[0].with: 'none' is not a known creature id or alias",
+      "lore/creatures/cromabuceo.json: $.relations[2].with: 'Siderobacter' is not a known creature id or alias",
+      "lore/creatures/cromavolante.json: $.relations[1].with: 'Lámina-nidus' is not a known creature id or alias",
+      "lore/creatures/cryostrata_lar.json: $.relations[1].with: 'Thermarctus ferox' is not a known creature id or alias",
+      "lore/creatures/cuerda_de_hierro.json: $.relations[0].with: 'Silt-Crawler' is not a known creature id or alias",
+      "lore/creatures/cuerda_de_hierro.json: $.relations[1].with: 'Vent-Limpet' is not a known creature id or alias",
+      "lore/creatures/ecolumbre.json: $.relations[7].with: 'Player' is not a known creature id or alias",
+      "lore/creatures/ecolumbre.json: $.relations[15].with: 'Nocturnal variant' is not a known creature id or alias",
+      "lore/creatures/el_susurrador_de_hielo.json: $.relations[0].with: 'Vessica Grazers' is not a known creature id or alias",
+      "lore/creatures/el_susurrador_de_hielo.json: $.relations[1].with: 'Vent-Spinners' is not a known creature id or alias",
+      "lore/creatures/el_susurrador_de_hielo.json: $.relations[2].with: 'Deep Silencers' is not a known creature id or alias",
+      "lore/creatures/eridians.json: $.relations[0].with: 'K'thar' is not a known creature id or alias",
+      "lore/creatures/eridians.json: $.relations[1].with: 'Krr-shatter' is not a known creature id or alias",
+      "lore/creatures/eridians.json: $.relations[2].with: 'Nimbus-wisp' is not a known creature id or alias",
+      "lore/creatures/eridians.json: $.relations[3].with: 'Silt-sponge' is not a known creature id or alias",
+      "lore/creatures/eridians.json: $.relations[4].with: 'Iron-back' is not a known creature id or alias",
+      "lore/creatures/eridians.json: $.relations[5].with: 'Vacuum-biter' is not a known creature id or alias",
+      "lore/creatures/espinovent.json: $.relations[0].with: 'Eridian Crawler' is not a known creature id or alias",
+      "lore/creatures/hidrazon.json: $.relations[0].with: 'Eridian Crawler' is not a known creature id or alias",
+      "lore/creatures/khol_zhar.json: $.relations[0].with: 'Gale-Strider' is not a known creature id or alias",
+      "lore/creatures/khol_zhar.json: $.relations[1].with: 'Fog-Weaver' is not a known creature id or alias",
+      "lore/creatures/laja_tres.json: $.relations[0].with: 'Sulfur-Skimmer' is not a known creature id or alias",
+      "lore/creatures/lombardo.json: $.relations[0].with: 'Siltfilter' is not a known creature id or alias",
+      "lore/creatures/nubezon.json: $.relations[0].with: 'Eridian Crawler' is not a known creature id or alias",
+      "lore/creatures/ojolarca.json: $.relations[0].with: 'Cieloscopa' is not a known creature id or alias",
+      "lore/creatures/rastreadorceniza.json: $.relations[1].with: 'Brisacoral' is not a known creature id or alias",
+      "lore/creatures/salcaran.json: $.relations[0].with: 'Kiln-runner' is not a known creature id or alias",
+      "lore/creatures/sifonera_de_pluma.json: $.relations[0].with: 'Rock-scourer' is not a known creature id or alias",
+      "lore/creatures/soplilloalado.json: $.relations[1].with: 'Brisacoral' is not a known creature id or alias",
+      "lore/creatures/stratiforma_velum.json: $.relations[2].with: 'Thermarctus ferox' is not a known creature id or alias",
+      "lore/creatures/sustrisoma.json: $.relations[0].with: 'Siltfilter' is not a known creature id or alias",
+      "lore/creatures/trenza_de_fuego.json: $.relations[1].with: 'Remo de Plasma' is not a known creature id or alias",
+      "lore/creatures/vaelen_tok.json: $.relations[0].with: 'Ochre-grazer' is not a known creature id or alias",
+      "lore/creatures/velaescura.json: $.relations[0].with: 'none' is not a known creature id or alias",
+      "lore/creatures/vibra_losa.json: $.relations[0].with: 'Sialagón' is not a known creature id or alias"
+    ],
+    "removed_warning": "ceniza_fractal: None (first species) absence placeholder"
+  }
+}

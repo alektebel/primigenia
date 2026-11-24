@@ -72,7 +72,9 @@
           "skeptic": 6
         }
       },
-      "because": "gravity_pressure",
+      "because": [
+        "gravity_pressure"
+      ],
       "provenance": {
         "council_run": "autoloop-2026-11-23",
         "by": [
@@ -136,7 +138,9 @@
           "skeptic": 6
         }
       },
-      "because": "light",
+      "because": [
+        "light"
+      ],
       "provenance": {
         "council_run": "autoloop-2026-11-23",
         "by": [
@@ -202,7 +206,9 @@
           "skeptic": 6
         }
       },
-      "because": "oxygen_oxidisers",
+      "because": [
+        "oxygen_oxidisers"
+      ],
       "provenance": {
         "council_run": "autoloop-2026-11-23",
         "by": [
@@ -267,7 +273,9 @@
           "skeptic": 6
         }
       },
-      "because": "day_locking",
+      "because": [
+        "day_locking"
+      ],
       "provenance": {
         "council_run": "autoloop-2026-11-23",
         "by": [
@@ -299,6 +307,11 @@
       "date": "2026-11-23",
       "who": "import_got",
       "what": "imported from council run autoloop-2026-11-23"
+    },
+    {
+      "date": "2026-11-24",
+      "who": "Codex",
+      "what": "Normalised because derivation keys to lists."
     }
   ],
   "body_plan": {

@@ -10,6 +10,7 @@ Never overwrites a creature whose status is reviewed or canon; drafts are merged
 import argparse, datetime, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lorelib import ROOT, load, dump, slug
+from exoplanet import because_keys
 
 ROLES = {"Basic", "Engage", "Poke", "Control", "Defence", "Signature", "Passive", "Social"}
 KINDS = {"predation", "prey", "convergent", "opposite", "symbiosis", "mimicry", "rivalry", "counter", "cousin"}
@@ -104,7 +105,7 @@ def convert_chain(cid, n, ch, scores, idx, total, run, date, refs_out=None):
            "observe": [str(x) for x in (ch.get("observe") or [])][:4] or ["(nothing recorded)"],
            "journal": jr,
            "plausibility": plausibility(scores, ch, idx, total, run, date)}
-    if "because" in ch: out["because"] = ch["because"]
+    if "because" in ch: out["because"] = because_keys(ch["because"])
     rids = chain_refs(ch, refs_out if refs_out is not None else {})
     if rids:
         pl = out["plausibility"]
@@ -152,6 +153,8 @@ def merge(existing, new, date, run):
     rel_new = [r for r in new.get("relations", []) if (r["with"], r["kind"]) not in have]
     if rel_new: m.setdefault("relations", []).extend(rel_new)
     m["changelog"].append({"date": date, "who": "import_got", "what": f"merged run {run}: {added} chain(s) added, {updated} plausibility block(s) filled, {len(rel_new)} relation(s) added"})
+    for ch in m["chains"]:
+        if "because" in ch: ch["because"] = because_keys(ch["because"])
     return m, (added, updated, len(rel_new))
 
 

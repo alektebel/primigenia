@@ -186,6 +186,65 @@
       "refs": [
         "rappaport_2012"
       ]
+    },
+    {
+      "id": "F21",
+      "group": "star",
+      "claim": "No sustained autotrophic energy source exists; the system lacks a stable chemical or radiative baseline for continuous biological work.",
+      "justification": "Without liquid solvents, stable redox couples, or consistent photon flux, metabolic gradients collapse rapidly, reinforcing the baseline state of a lifeless world.",
+      "consequences": [
+        "All biological activity must be episodic or speculative",
+        "Growth loops are secondary to survival",
+        "Extinction is the thermodynamic default"
+      ],
+      "refs": [
+        "seager_2010"
+      ],
+      "status": "active",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "energy_source"
+      }
+    },
+    {
+      "id": "F17",
+      "group": "chemistry",
+      "claim": "The anoxic environment closes all fire and metallurgy gates; heat processing must rely on stellar plasma, electric arcs, or catalytic exothermic reactions.",
+      "value": 0,
+      "unit": "%",
+      "justification": "The anoxic plumes and vaporized fuel prevent open combustion; toolcraft focuses on thermal shaping, plasma welding, and Joule heating in conducting grains rather than geothermal reliance.",
+      "consequences": [
+        "Fire-based warfare is impossible",
+        "Metallurgy requires external energy sources",
+        "Alternative heat paths dominate technological development"
+      ],
+      "refs": [
+        "rappaport_2012"
+      ],
+      "status": "active",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "o2_pct"
+      }
+    },
+    {
+      "id": "F14",
+      "group": "biochemistry",
+      "claim": "The surface is probably lifeless; thermal dissociation, lack of stable solvents, and rapid evaporation erase sustained metabolic gradients.",
+      "justification": "The physics of Kadusta 22b reject organic chemistry; survival requires refractory mineral structures or speculative tail-assembly, making extinction the baseline state without adaptation.",
+      "consequences": [
+        "Player lineages must be refractory or speculative",
+        "Survival loops prioritize heat shielding over growth",
+        "Extinction is the baseline state without adaptation"
+      ],
+      "refs": [
+        "seager_2010"
+      ],
+      "status": "active",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "biochemistry"
+      }
     }
   ],
   "changelog": [
@@ -198,6 +257,11 @@
       "date": "2026-11-23",
       "who": "autoloop",
       "what": "removed rejected references; retired real facts left without references"
+    },
+    {
+      "date": "2026-11-24",
+      "who": "Codex",
+      "what": "Restored F21 and F14 by removing exact audited state labels from numeric fields; restored F17 via checked oxygen alias. Rejected references and retired facts remain excluded."
     }
   ],
   "real": {

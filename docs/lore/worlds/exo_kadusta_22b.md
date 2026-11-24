@@ -17,8 +17,11 @@ Status: **DRAFT** · kind: exoplanet · id: `exo_kadusta_22b`
 | F6 | planet | If the mass bound holds, surface gravity crushes at ~84 g⊕, warping fluid dynamics and rendering buoyancy obsolete. | 84 g | Eighty-four times Earth's weight follows from an upper-limit mass estimate; macroscopic motility requires distributed mass, reinforced lattices, and near-zero verticality, while fluid fauna are impossible without a hydrostatic envelope. |  | retired |
 | F7 | planet | Substellar equilibrium temperature hovers near 2100 K, exceeding the stability window for any known solvent or organic polymer. | 2100 K | The substellar point glows like a forge under high irradiation; molecular bonds rupture, making refractory silicate chemistry the only viable baseline, while the nightside remains significantly colder under tidal lock. | Seager 2010 [verified] | active |
 | F9 | atmosphere | Composition is dominated by vaporized silicates and metal oxides; free oxygen is effectively zero, instantly scavenged by iron and magnesium. | 0 % | The anoxic plumes erase oxidative decay and combustion; chemical energy must be extracted from metal-silicate redox couples, though Fe³⁺/Fe²⁺ harvesting remains highly speculative outside low-temperature aqueous analogs like Geobacter. | Rappaport 2012 [unverified] | active |
+| F14 | biochemistry | The surface is probably lifeless; thermal dissociation, lack of stable solvents, and rapid evaporation erase sustained metabolic gradients. |  | The physics of Kadusta 22b reject organic chemistry; survival requires refractory mineral structures or speculative tail-assembly, making extinction the baseline state without adaptation. | Seager 2010 [verified] | active |
+| F17 | chemistry | The anoxic environment closes all fire and metallurgy gates; heat processing must rely on stellar plasma, electric arcs, or catalytic exothermic reactions. | 0 % | The anoxic plumes and vaporized fuel prevent open combustion; toolcraft focuses on thermal shaping, plasma welding, and Joule heating in conducting grains rather than geothermal reliance. | Rappaport 2012 [unverified] | active |
 | F18 | biochemistry | Escape velocity (~155 km/s) and hydrodynamic blow-off make ballistic ejection impossible; legacy persists only by riding the evaporating outflow. | 155000 m/s | The world's gravity well is too deep for natural dispersal; lineages must synchronize with plume cycles to seed the system, relying on entrainment rather than chemical rockets. | Rappaport 2012 [unverified] | active |
 | F19 | planet | Mass is constrained to an upper limit of 444 Earth masses, driving significant uncertainty in surface gravity estimates. | 444 M⊕ | Without a direct mass measurement, the upper bound propagates through all gravitational scaling laws, meaning actual surface gravity could be substantially lower than the 84 g⊕ estimate. |  | retired |
+| F21 | star | No sustained autotrophic energy source exists; the system lacks a stable chemical or radiative baseline for continuous biological work. |  | Without liquid solvents, stable redox couples, or consistent photon flux, metabolic gradients collapse rapidly, reinforcing the baseline state of a lifeless world. | Seager 2010 [verified] | active |
 
 ## Consequences
 
@@ -31,8 +34,12 @@ Status: **DRAFT** · kind: exoplanet · id: `exo_kadusta_22b`
 - **F19**: Locomotion physics remain probabilistic; Buoyancy thresholds are highly uncertain; Structural load calculations require wide safety margins
 - **F9**: Metabolism shifts to Fe³⁺/Fe²⁺ harvesting (highly speculative); Oxidative weapons cause runaway surface flaking; Corrosion resistance is mandatory for survival
 - **F18**: Reproduction is tied to plume density mapping; Spatial strategy focuses on tail entrainment; Isolation is permanent without external intervention
+- **F21**: All biological activity must be episodic or speculative; Growth loops are secondary to survival; Extinction is the thermodynamic default
+- **F17**: Fire-based warfare is impossible; Metallurgy requires external energy sources; Alternative heat paths dominate technological development
+- **F14**: Player lineages must be refractory or speculative; Survival loops prioritize heat shielding over growth; Extinction is the baseline state without adaptation
 
 ## Changelog
 
 - 2026-11-23 autoloop: world canon drafted by the council chair from 9 facts (planet drafts, peer reviews, astrobio referee)
 - 2026-11-23 autoloop: removed rejected references; retired real facts left without references
+- 2026-11-24 Codex: Restored F21 and F14 by removing exact audited state labels from numeric fields; restored F17 via checked oxygen alias. Rejected references and retired facts remain excluded.

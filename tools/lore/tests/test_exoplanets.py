@@ -30,6 +30,55 @@ def sheet():
 
 
 class ExoplanetTests(unittest.TestCase):
+    def test_because_multiple_keys_and_writing(self):
+        for value in ['light', ' light, energy_source ', 'light;energy_source',
+                      'light + energy_source', 'light and energy_source',
+                      ['light', 'energy_source'], 'light, energy_source; hazards + day_locking and gravity_g']:
+            with self.subTest(value=value):
+                ch = dict(trait='test', because=value)
+                before = copy.deepcopy(ch)
+                self.assertEqual(exoplanet.validate_traits({'chains': [ch]}, sheet()), [])
+                converted = import_got.convert_chain('test', 1, ch, {}, 0, 1, 'offline', '2026-11-24')
+                self.assertIsInstance(converted['because'], list)
+                self.assertEqual(exoplanet.validate_traits({'chains': [converted]}, sheet()), [])
+                self.assertEqual(ch, before)
+
+    def test_because_rejects_empty_malformed_and_names_unknown_keys(self):
+        for value in [None, '', [], {}, 1, ['light', None], ['light', ['hazards']],
+                      ['light', ''], 'light,,hazards', 'light +', ['light, hazards']]:
+            with self.subTest(value=value):
+                self.assertTrue(exoplanet.validate_traits({'chains': [{'because': value}]}, sheet()))
+        for value in ['light, missing_one and missing_two', ['light', 'missing_one', 'missing_two']]:
+            errors = exoplanet.validate_traits({'chains': [{'because': value}]}, sheet())
+            self.assertIn('missing_one', errors[0])
+            self.assertIn('missing_two', errors[0])
+            self.assertNotIn("'light'", errors[0])
+
+    def test_checked_state_labels_and_oxygen_alias(self):
+        s = sheet()
+        s['chain'][0]['value'] = {'class': 'probably_lifeless'}
+        s['chain'][1]['value'] = {'choice': 'none'}
+        s['real']['tidal_locking'] = 'likely'
+        s['quantities']['o2_pct'] = {'value': 0}
+        for key, value, unit in [('energy_source', 'none', 'energy_source'),
+                                 ('real.tidal_locking', 'likely', 'lock_state'),
+                                 ('biochemistry', 'probably_lifeless', 'habitability')]:
+            fact = dict(claim='State label', value=value, unit=unit, provenance={'derivation_key': key})
+            before = copy.deepcopy(fact)
+            repaired, _ = exoplanet.repair_fact(fact, s)
+            self.assertIsNotNone(repaired)
+            self.assertNotIn('value', repaired)
+            self.assertNotIn('unit', repaired)
+            self.assertEqual(repaired['provenance']['derivation_key'], key)
+            self.assertEqual(fact, before)
+            fact['value'] = 'invented'
+            self.assertIsNone(exoplanet.repair_fact(fact, s)[0])
+        for value, expected in [(0, 'o2_pct'), (10, None)]:
+            fact = dict(claim='Anoxic environment', value=value, unit='pO₂ %',
+                        provenance={'derivation_key': 'oxygen'})
+            repaired, _ = exoplanet.repair_fact(fact, s)
+            self.assertEqual(repaired['provenance']['derivation_key'] if repaired else None, expected)
+
     def test_repair_units_ambiguity_unknowns_and_tolerance(self):
         s = sheet()
         s['quantities']['escape_velocity_m_s'] = dict(value=12000)
@@ -464,7 +513,38 @@ class ExoplanetTests(unittest.TestCase):
             for chain in chains: chain['because'] = 'gravity_pressure'
         docs = import_got.build(graph, fixture, 'test', '2026-11-21', 'test_exo')
         for c in docs.values():
-            self.assertTrue(all(ch['because'] == 'gravity_pressure' for ch in c['chains']))
+            self.assertTrue(all(ch['because'] == ['gravity_pressure'] for ch in c['chains']))
+
+    def test_merge_normalises_legacy_because_without_mutating_input(self):
+        fixture = os.path.join(ROOT, 'tools/lore/tests/fixtures/got')
+        graph = load(os.path.join(fixture, 'graph.json'))
+        doc = next(iter(import_got.build(graph, fixture, 'test', '2026-11-21', 'test_exo').values()))
+        for ch in doc['chains']: ch['because'] = 'light, energy_source'
+        before = copy.deepcopy(doc)
+        merged, _ = import_got.merge(doc, copy.deepcopy(doc), '2026-11-24', 'offline')
+        self.assertTrue(all(ch['because'] == ['light', 'energy_source'] for ch in merged['chains']))
+        self.assertEqual(doc, before)
+
+    def test_kadusta_files_and_recovered_facts(self):
+        world = load(os.path.join(ROOT, 'lore/worlds/exo_kadusta_22b.json'))
+        s = load(os.path.join(ROOT, world['derivation_file']))
+        self.assertEqual(exoplanet.validate_sheet(s, world['real']), [])
+        self.assertEqual(exoplanet.validate_facts(world, s), [])
+        facts = {f['id']: f for f in world['facts']}
+        self.assertTrue({'F21', 'F14', 'F17'} <= facts.keys())
+        self.assertNotIn('F4', facts)  # Its only reference was rejected.
+        self.assertEqual(facts['F17']['provenance']['derivation_key'], 'o2_pct')
+        for fid in ['F21', 'F14']:
+            self.assertNotIn('value', facts[fid])
+            self.assertNotIn('unit', facts[fid])
+        creatures = [load(p) for p in Path(ROOT, 'lore/creatures').glob('*.json')
+                     if load(p).get('world') == world['id']]
+        self.assertEqual(len(creatures), 4)
+        schema = load(os.path.join(ROOT, 'lore/schema/creature.schema.json'))
+        for c in creatures:
+            self.assertEqual(exoplanet.validate_traits(c, s), [])
+            self.assertEqual(validate.schema_errors(c, schema, c['id']), [])
+            self.assertTrue(all(isinstance(ch['because'], list) for ch in c['chains']))
 
     def test_validator_integration_and_sidecar_readers(self):
         import shutil

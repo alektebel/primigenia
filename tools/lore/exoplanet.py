@@ -6,6 +6,7 @@ conventions. Teq uses full redistribution, Bond albedo 0 unless stated.
 These are validator tolerances, not gameplay values.
 """
 import math
+import re
 from collections import Counter
 
 CHAIN_KEYS = ('biochemistry', 'energy_source', 'solvent_temperature', 'gravity_pressure',
@@ -20,7 +21,7 @@ from temperature, pressure and available elements, explain silicon vs carbon.
 First write and audit the derivation sheet, then the BIOSPHERE (producers,
 energy budget, food web), then creatures. Say 'probably lifeless' honestly;
 extremophiles, future life and exotic chemistry must be marked speculative.
-Every creature trait needs a structured because: <derivation key>. Biosphere
+Every creature trait needs because: [<derivation key>, ...], one or more keys. Biosphere
 before characters; at most one named violation of known physics per world.
 Oxygen gates per lore/rules/technosphere.md: flame >=16% outside water,
 dry wildfire >=18%, wet wildfire >25%, open fire/metallurgy >=18%.
@@ -229,10 +230,25 @@ def validate_sheet(sheet, real):
     return errors
 
 
+def because_keys(value):
+    """Read legacy strings and JSON lists without silently dropping invalid entries."""
+    if isinstance(value, str):
+        value = re.split(r'[,;+]|\s+and\s+', value.strip())
+    if not isinstance(value, list) or not value or any(not isinstance(k, str) or not k.strip() for k in value):
+        raise ValueError('because needs one or more derivation keys as a string or list')
+    return [k.strip() for k in value]
+
+
 def validate_traits(creature, sheet):
     keys = {i['key'] for i in sheet.get('chain', []) if isinstance(i, dict) and 'key' in i} | set(sheet.get('quantities', {}))
-    return [f'chains[{i}]: trait needs because: <derivation key> (unknown or missing {ch.get("because")!r})'
-            for i, ch in enumerate(creature.get('chains', [])) if not isinstance(ch.get('because'), str) or ch['because'] not in keys]
+    errors = []
+    for i, ch in enumerate(creature.get('chains', [])):
+        try:
+            unknown = [k for k in because_keys(ch.get('because')) if k not in keys]
+            if unknown: errors.append(f'chains[{i}]: trait needs because derivation keys; unknown: {", ".join(repr(k) for k in unknown)}')
+        except ValueError as e:
+            errors.append(f'chains[{i}]: trait needs because: {e}')
+    return errors
 
 
 def quota_report(seeds, sheets):
@@ -331,6 +347,23 @@ def repair_fact(fact, sheet):
     import copy
     out = copy.deepcopy(fact)
     key = out.get('provenance', {}).get('derivation_key')
+    # The chair sometimes puts exact audited state labels in numeric fields.
+    # Only these explicit field/unit pairs are representation repairs; arbitrary
+    # strings and unverified prose must still fail the numeric checks below.
+    state_fields = {'energy_source': ('energy_source', 'choice'),
+                    'habitability': ('biochemistry', 'class'),
+                    'lock_state': ('real.tidal_locking', None)}
+    state = state_fields.get(out.get('unit')) if isinstance(out.get('unit'), str) else None
+    if state and key == state[0] and isinstance(out.get('value'), str):
+        if state[1] is None:
+            expected = sheet.get('real', {}).get('tidal_locking')
+        else:
+            link = next((c for c in sheet.get('chain', []) if c.get('key') == key), {})
+            expected = link.get('value', {}).get(state[1]) if isinstance(link.get('value'), dict) else None
+        if out['value'] == expected:
+            del out['value']
+            del out['unit']
+            return out, 'checked qualitative state label'
     if 'value' not in out and not out.get('unit'):
         if not isinstance(key, str) or key not in fact_key_descriptions(sheet):
             claim = out.get('claim', '').casefold()
@@ -345,6 +378,7 @@ def repair_fact(fact, sheet):
     if not _number(value): return None, 'non-finite or missing numeric value'
     unit = UNIT_ALIASES.get(str(out.get('unit', '')).casefold().replace(' ', ''))
     if out.get('unit') and unit is None: return None, 'unknown numeric unit'
+    if key == 'oxygen' and unit and unit[0] == '%': key = 'o2_pct'
     claim = out.get('claim', '').casefold()
     candidates = []
     for candidate in list(sheet.get('quantities', {})) + ['real.' + k for k in sheet.get('real', {})]:
