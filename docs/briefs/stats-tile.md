@@ -1,0 +1,8 @@
+# Brief: live stats tile in the creator (A115). Read DESIGN A115, A39, docs/godot/UI-DIEGETIC.md, studio.gd (Details drawer, "Capabilities" pips, view.stats()), and the Emil rules in AGENTS.md.
+1. First: list every stat the C core really uses for a body (profile, gait, grip, stamina, hp, mass, radius, food/energy use, moves, senses, social) with the function that computes it. The tile shows only what the game really has; never a made-up number. If something the owner named does not exist
+   (throw velocity, daily metabolic cost), show it as "not in the game yet" in the report, not in the tile, and say what C would need.
+2. A button and a key in the creator toggle a tile on the right: walk speed, top speed, steepest slope, jump, stamina, hp, body mass, each mouth/strike value, what eats and how much (if it exists); grouped, with units. While dragging or changing a part: the number and a delta (up/down by form, not colour only)
+   against the state when the edit began; hover a part in the palette to preview. Readable words, ES and EN; no pips.
+3. Costs: compute at most every 100 ms while dragging, off the drag path; measure. Does not cover the creature at 1280x720; keyboard and mouse; remembers open/closed; reduced motion.
+4. Correctness test: for 12 genomes the tile equals the values the C world reports after spawning that creature (same units). Must fail if a formula is copied and drifts: call the core, do not re-implement.
+No C changes: if a value is only inside C, say which getter is missing and leave the row out. Not creature meshes (art/body-parts in flight). Evidence JPG ES/EN, before/after edits, 1280x720 and 1920x1080. Suites: studio, ui_test, godot-test, play-test, devtools.
