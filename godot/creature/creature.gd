@@ -500,9 +500,16 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	var fv := Vector3(pose["f"][0], pose["f"][1], pose["f"][2])
 	var a: float = max(.12, kv.length())
 	var b: float = max(.12, (fv - kv).length())
-	var segs := maker.make_leg(p["type"], pose, A["p"], a, b)
-	var leg := CreatureLegChain.new()
+	# Root direction: from the hip on the skin towards the body axis, in the limb's own space at rest (owner e165fe / 72aad0).
+	var kd := Vector3(kv.x * sg, kv.y, kv.z).normalized()
+	var inward_local := Quaternion(Vector3.DOWN, kd).inverse() * (-(A["n"] as Vector3))
+	if fitted and sg < 0:
+		inward_local.x = -inward_local.x
 	var mode := float(bio["limbs"][pi]["mode"]) if bio.get("limbs", {}).has(pi) else 1.0
+	var segs := maker.make_leg(p["type"], pose, A["p"], a, b, inward_local if CreatureJoints.level > 0 else Vector3.ZERO, mode, clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0), _torso_radius_at(A) if radial == null else 0.0, CreatureParts.root_colour_gap(genome["skin"], clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0)))   # `today` = the old straight-up root
+	if CreatureJoints.level > 0 and radial == null and segs["ridge"]:
+		_add_haunch(A, float(segs["hip_r"]), segs, kd)
+	var leg := CreatureLegChain.new()
 	leg.upper_mat = _limb_skin(segs["up"], 1, a, mode)
 	leg.lower_mat = _limb_skin(segs["lo"], 2, b, mode)
 	leg.creature = self
@@ -528,9 +535,70 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	hip.transform = Transform3D(Basis(), A["p"])
 	leg.hip_bone = _attach(hip, p["t"])
 	leg.hip_marker = hip
+	if segs.get("haunch") is CreatureGeo:
+		var hm := maker._mesh(segs["haunch"], "skin", hip)
+		hm.name = "haunch"
 	leg.rest_knee = Vector3(kv.x * sg, kv.y, kv.z)
 	leg.rest_foot = Vector3(fv.x * sg, fv.y, fv.z)
 	legs.append(leg)
+
+
+## Body-fixed haunch / shoulder mass for one leg (round 3), a child of the hip marker; returned in `segs["haunch"]` for the caller.
+func _add_haunch(A: Dictionary, r: float, segs: Dictionary, leg_dir: Vector3) -> void:
+	var n: Vector3 = A["n"]
+	var u: Vector3 = A["u"]
+	# The ridge continues the thigh backwards (away from the knee) along the flank: the thigh's own axis, projected on the skin.
+	var up := -leg_dir - n * (-leg_dir).dot(n)
+	if up.length_squared() < .04:
+		up = u - n * u.dot(n)
+	up = up.normalized() if up.length_squared() > .04 else A["t"]
+	var t: Vector3 = A["t"]
+	var g := CreatureParts.haunch_ridge(r, t, n, up, _torso_radius_at(A))
+	var hip_pos: Vector3 = A["p"]
+	var n_v := g.pos.size()
+	g.skin.resize(n_v * 4)
+	for i in n_v:
+		var bp := hip_pos + g.pos[i]
+		var b := _body_coords(bp)
+		g.skin[i * 4] = bp.x
+		g.skin[i * 4 + 1] = bp.y
+		g.skin[i * 4 + 2] = bp.z
+		g.skin[i * 4 + 3] = clampf(b["dd"] + CreatureParts.SHADE_SHIFT, -1.0, 1.0)
+	segs["haunch"] = g
+
+
+## Distance from the spine to the hip anchor along the surface normal (the torso radius the haunch ridge follows).
+func _torso_radius_at(A: Dictionary) -> float:
+	var best := 1e9
+	var bi := 0
+	for i in NS:
+		var d: float = (A["p"] as Vector3).distance_squared_to(rest[i])
+		if d < best:
+			best = d
+			bi = i
+	return maxf(((A["p"] as Vector3) - rest[bi]).dot(A["n"]), .02)
+
+
+## The body tube's own skin coordinates at a point beside it (back/belly weight, UV, UV2 exactly as the body vertices get them in build()),
+## so a mesh given them with the body material takes the body's colour, pattern and thickness shading and is displaced like the body.
+func _body_coords(p: Vector3) -> Dictionary:
+	var best := 1e9
+	var bi := 0
+	for i in NS:
+		var d := p.distance_squared_to(rest[i])
+		if d < best:
+			best = d
+			bi = i
+	var fr: Dictionary = frames[bi]
+	var v: Vector3 = p - rest[bi]
+	v -= fr["t"] * v.dot(fr["t"])
+	var dd := 0.0
+	if v.length_squared() > 1e-8:
+		dd = clampf(v.normalized().dot(fr["u"]), -1.0, 1.0)
+	var arc := 0.0
+	for i in range(1, bi + 1):
+		arc += rest[i].distance_to(rest[i - 1])
+	return {"dd": dd, "uv": Vector2(arc, acos(dd) * rad[bi]), "uv2": Vector2(rad[bi], float(bi) / (NS - 1))}
 
 
 ## Gives the skin meshes of one limb segment their own copy of the skin material (the flex uniform is per segment).

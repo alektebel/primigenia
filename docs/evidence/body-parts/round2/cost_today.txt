@@ -1,0 +1,6 @@
+b_runner       legs   8352 tris, creature   20034 tris, build 39.6 ms
+a_grazer       legs   8192 tris, creature   22614 tris, build 64.4 ms
+c_sprawler     legs  10896 tris, creature   22040 tris, build 44.3 ms
+d_knuckle      legs  10896 tris, creature   32014 tris, build 74.4 ms
+merodeador     legs  10896 tris, creature   23254 tris, build 58.7 ms
+TOTAL today: legs 49232 tris, creature 119956 tris, build 281.3 ms

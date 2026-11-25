@@ -1,0 +1,6 @@
+# Brief: hatching, round 3 (A116). Review of 94b4aa6d: shell hides the creature, camera dips top-down at 3.3 s, big pieces left in the foreground, no real step.
+1. Shell: the lid in one or two pieces falls behind/aside away from the camera; the lower shell stays a bowl until the body is out, then splits low; pieces at most a third of the egg's length; by the end only 4-6 small pieces on the straw, none between camera and creature. The creature's head and forelegs visible from the cap on.
+2. Camera: one steady three-quarter front view, slow push-in, one smooth return under the same elevation; no frame with elevation over 35 degrees; no cut. Test it: camera elevation and angular speed limits per frame.
+3. First step: from the shaky stand, one real stride (both a fore and a hind foot lift and land 15-30 cm ahead) using the controller's feet, then the rest pose; nothing slides.
+4. Visibility test: share of creature skin pixels not hidden by shell (id pass) at least 30 % at cap off, 60 % when hauling out, 95 % at the end, on Starter B, hero, biped.
+5. Motion: a clip per body, /home/diego/Desarrollo/cpore-wt/_agent/hatch3.mp4 (software GL, real time), look at it frame by frame. Wriggle and burst untouched. Same suites and joint test.

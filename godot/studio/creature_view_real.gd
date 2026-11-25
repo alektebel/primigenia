@@ -9,6 +9,7 @@ extends "creature_view.gd"
 
 const CREATURE := "res://creature/creature.gd"
 const LOCO := ["res://locomotion/loco_controller.gd", "res://locomotion/loco_morphology.gd", "res://locomotion/loco_rig_adapter.gd"]
+const JOINTS := "res://creature/creature_joints.gd"   # F10 option `joints`, loaded at run time like the rest of the module
 const Placeholder := preload("placeholder/placeholder_view.gd")
 
 var creature: Node3D = null
@@ -284,6 +285,12 @@ func set_playing(on: bool) -> void:
 func _place() -> void:
 	creature.transform = Transform3D(Basis(), Vector3(0.0, -creature.ground_offset, 0.0))
 
+## Today's size shrunk to the F10 `joints` level (75 / 55 / 40 % of the excess over `floor_size`); today's size without the module.
+func _joint_size(today_size: float, floor_size: float) -> float:
+	if not ResourceLoader.exists(JOINTS):
+		return today_size
+	return load(JOINTS).eased(today_size, floor_size)
+
 func _vert_radius(i: int) -> float:
 	return .06 + float(genome.nodes[i].r) * .24
 
@@ -323,9 +330,14 @@ func _build_handles() -> void:
 		var b = N[mini(i + 1, N.size() - 1)]
 		var t := Vector3(0, float(b.y) - float(a.y), float(b.z) - float(a.z)).normalized()
 		var r := _vert_radius(i)
+		var vg := Node3D.new()
+		vg.position = Vector3(0, n.y, n.z)
+		vg.basis = Basis(Quaternion(Vector3.UP, t)) if t.dot(Vector3.UP) > -0.999 else Basis(Vector3.RIGHT, PI)
+		# Owner 456212 "vertebras are too big": F10 option `joints` keeps 75 / 55 / 40 % of the excess over a floor (a vertebra still seen, a handle still grabbed; hit radii unchanged).
+		# The picking radius stays today's; only the drawn vertebra shrinks. The inner node carries it so g.scale stays the hover pulse.
 		var g := Node3D.new()
-		g.position = Vector3(0, n.y, n.z)
-		g.basis = Basis(Quaternion(Vector3.UP, t)) if t.dot(Vector3.UP) > -0.999 else Basis(Vector3.RIGHT, PI)
+		g.scale = Vector3.ONE * (_joint_size(r, .01 + r * .05) / r)
+		vg.add_child(g)
 		_vert_part(g, r, r, .13, 0.0)
 		_vert_part(g, r * 1.12, r * 1.12, .025, .065)
 		_vert_part(g, r * 1.12, r * 1.12, .025, -.065)
@@ -336,8 +348,8 @@ func _build_handles() -> void:
 			var sc := _vert_part(g, .0, .03 + r * .1, .06 + r * .5, 0.0)
 			sc.rotation.z = -sx * PI / 2
 			sc.position = Vector3(sx * (r + .03 + r * .25), 0, 0)
-		_handles.add_child(g)
-		_verts.append(g)
+		_handles.add_child(vg)
+		_verts.append(vg)
 		if i > 0:
 			var q = N[i - 1]
 			var d := Vector2(float(n.y) - float(q.y), float(n.z) - float(q.z)).length()
@@ -841,8 +853,8 @@ func _build_leg_handles(index: int) -> void:
 	var by_side := {}
 	for h in hs:
 		var sm := SphereMesh.new()
-		sm.radius = .13
-		sm.height = .26
+		sm.radius = _joint_size(.13, .02)   # owner 456212 "joints are too big": F10 option `joints`
+		sm.height = sm.radius * 2.0
 		var mi := MeshInstance3D.new()
 		mi.mesh = sm
 		mi.material_override = m

@@ -1,0 +1,34 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+renderer: gl_compatibility (blocked (headless, script, explicit method or already relaunched))
+== 40% (game default), branch head
+hero     all 1.49  outside-skin-only 1.49
+giant    all 1.49  outside-skin-only 1.49
+spider   all 1.45  outside-skin-only 1.45
+beetle   all 1.46  outside-skin-only 1.46
+seed101  all 1.45  outside-skin-only 1.45
+seed102  all 1.43  outside-skin-only 1.43
+seed103  all 1.45  outside-skin-only 1.45
+seed104  all 1.46  outside-skin-only 1.46
+seed105  all 1.46  outside-skin-only 1.45
+seed106  all 1.40  outside-skin-only 1.40
+seed107  all 1.44  outside-skin-only 1.44
+seed108  all 1.45  outside-skin-only 1.44
+seed109  all 1.47  outside-skin-only 1.47
+seed110  all 1.44  outside-skin-only 1.44
+== synthetic old ball root
+hero     all 3.48  outside-skin-only 3.48   (ball 3.6 x knee end at the hip, leg 0)
+giant    all 3.48  outside-skin-only 3.48   (ball 3.6 x knee end at the hip, leg 0)
+spider   all 3.48  outside-skin-only 3.48   (ball 3.6 x knee end at the hip, leg 0)
+beetle   all 3.48  outside-skin-only 3.48   (ball 3.6 x knee end at the hip, leg 0)
+seed101  all 3.48  outside-skin-only 3.48   (ball 3.6 x knee end at the hip, leg 0)
+seed102  all 3.48  outside-skin-only 3.48   (ball 3.6 x knee end at the hip, leg 0)
+seed103  all 3.48  outside-skin-only 3.48   (ball 3.6 x knee end at the hip, leg 0)
+seed104  all 3.48  outside-skin-only 3.48   (ball 3.6 x knee end at the hip, leg 0)
+seed105  all 3.48  outside-skin-only 3.48   (ball 3.6 x knee end at the hip, leg 0)
+seed106  all 3.48  outside-skin-only 3.48   (ball 3.6 x knee end at the hip, leg 0)
+seed107  all 3.48  outside-skin-only 3.48   (ball 3.6 x knee end at the hip, leg 0)
+seed108  all 3.48  outside-skin-only 3.48   (ball 3.6 x knee end at the hip, leg 0)
+seed109  all 3.48  outside-skin-only 3.48   (ball 3.6 x knee end at the hip, leg 0)
+seed110  all 3.48  outside-skin-only 3.48   (ball 3.6 x knee end at the hip, leg 0)
+ERROR: 7 resources still in use at exit (run with --verbose for details).

@@ -39,7 +39,16 @@ static func hash_creature(c: Creature) -> String:
 	return ctx.finish().hex_encode()
 
 
+## The fixture is the pre-radial meshes, so it is always compared at F10 joints `today` whatever the default level is.
 static func compute(root: Node) -> Dictionary:
+	var keep_level: int = CreatureJoints.level
+	CreatureJoints.level = 0
+	var out := _compute(root)
+	CreatureJoints.level = keep_level
+	return out
+
+
+static func _compute(root: Node) -> Dictionary:
 	var out := {}
 	var seeds := Creature.seeds()
 	for k in seeds:

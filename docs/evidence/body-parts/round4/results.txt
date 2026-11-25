@@ -1,0 +1,44 @@
+Body parts round 4 (A120), branch art/body-parts, software GL / headless
+
+RULE (creature_parts.gd, root_colour_gap + root_clash, used in make_leg): a muscle limb whose root clashes in colour with the body at the hip keeps
+the round 2 root: no haunch ridge and no hip colour blend. Palette only. Body at the hip = the shader's back/belly mix at the mount weight
+(cos(ang)+0.3), limb = the same mix at 0.15, both in linear light, compared in CIE Lab. Clash when
+   Lab a,b distance >= 25            (a different colour; starting value)
+   or Lab L distance >= 19 with a,b distance < 17   (same hue, very different value: dark limb on pale belly; starting values).
+One distance could not do it: hero/giant/merodeador are 20.5 in L and 20.0 in a,b; seed101 is 20.8 / 6.5; seed103 is 10.2 / 27.7. A plain
+Lab distance of 29 caught 103 but not 101; below 21.8 it also removed the hero. Starting values to be confirmed by the owner's eye.
+
+BODIES THAT CHANGE (round 3 -> round 4), each now byte-identical to round 2 in upper, lower and foot meshes (hash_compare.txt):
+  seed101 (2 legs lose the ridge), seed103 (4 of 6), seed105 (4), seed107 (2), seed109 (2 of 6), seed114 (6)  [of the 14 part-fit bodies]
+  plus seed104, 113, 116, 117, 119 of the 20-seed check (seed104, 113, 116, 117 had no ridge; they lose the round 3 hip colour blend only).
+UNCHANGED (hash equal to round 3): hero, giant, spider, beetle, seed102, 106, 108, 110, and all starters a_grazer, b_runner, c_sprawler, d_knuckle, merodeador.
+Knees, ankles, feet: lower-leg and foot meshes equal round 2 on all 29 bodies.
+
+EYE CHECK of 20 seeds (101..120, shoulder close-up of a ridge leg, round 3 left / round 4 right: seeds101_120_r3_left_r4_right.jpg):
+  101 muddy red/grey ghost -> clean; 103 lighter ghost ridge -> clean; 105, 107, 109, 119 ghost or seam -> clean round 2 root; 114 white notch -> clean.
+  Ridge kept and clean: 102, 111, 120 (and hero family, named_r3_left_r4_right.jpg identical to round 3).
+  Seed 107 still shows its dark blue/green pattern jump at the root: that is the limb's own pattern, as in round 2.
+
+SUITES (this branch head, one at a time, software, headless):
+  creature: test_creature 1600/0, test_realism 64/0, test_radial 286/0, part-fit 0 of 14 fail, joint fold 1392/0 (worst ball/tube 1.050)
+  godot-studio-test (web validator 36 files, 0 failures) exit 0; godot-studio-ix-test exit 0 (stats tile 330/0); godot-test 2447/0;
+  godot-play-test 247/0; godot-loco-test 305/0; godot-devtools-test 1707/0.  No failures.
+  loco scorecard, round 3 tree vs this branch: improved 0, regressed 0, unchanged 603 (35 cases).
+
+FAIRNESS OF THE BULGE MEASURE (no change made; test_fit and HIP_BULGE_MAX 1.6 untouched)
+  Worst thigh/knee bulge per body, counting all vertices (as the test does) / counting only vertices outside the body skin (sdf > 0):
+    hero 1.49/1.49 giant 1.49/1.49 spider 1.45/1.45 beetle 1.46/1.46 seed101 1.44/1.44 102 1.43/1.43 103 1.45/1.45 104 1.46/1.46
+    105 1.46/1.45 106 1.40/1.40 107 1.44/1.44 108 1.45/1.44 109 1.47/1.47 110 1.44/1.44
+  Largest difference 0.01. With the UPPER_OVER clamp removed (temporary experiment, reverted) the unclamped thigh measures 1.43-1.70 either way
+  (all vs outside only: hero 1.56/1.56, spider 1.66/1.66, seed103 1.70/1.70, seed107 1.63/1.62, seed108 1.70/1.70).
+  Picture: startB_root_section.jpg. Starter B, left a cut at the hip plane (torso hollow, thin torso, root dome red inside it), right the flank
+  with the body transparent. Red = triangles whose centroid is inside the body skin: 93 of 280 root vertices (181 of 532 triangles), all of them
+  in the dome above the hip ring. The test skips the first 10 % of the upper limb (u < 0.1) and only bins 10..60 %, so that buried dome is
+  already not counted; the measure does NOT count buried mass as a ball. The bulge of the current shapes is real visible flare, not mass in the torso.
+  Synthetic old ball root (a sphere of 3.6 x knee-end radius at the hip, added to leg 0 of each of the 14 bodies): 3.48 counting all, 3.48 outside only.
+  (The historic round 1 shape is not in the tree; the level-0 "today" root measures 1.36.)
+  A FAIR RULE would be: keep the 1.6 limit and the u >= 0.1 skip; count only vertices outside the body skin (sdf > 0 by CreatureFit.body_sdf);
+  measure the haunch ridge as well (today it is a separate mesh under the hip marker, not in l.upper, so it is not measured at all).
+  It still catches the ball (3.48, more than twice the limit) and would let a ball buried in the torso pass, which nobody can see.
+  It would NOT free the thigh: the numbers above are equal, so counting outside only does not allow a thicker visible thigh root.
+  Unclamped thigh 1.56-1.70 is visible mass; whether it should pass 1.6 is a look question for the owner, not a fairness one.

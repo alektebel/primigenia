@@ -14,6 +14,7 @@ const ActionClock := preload("res://actions/action_clock.gd")
 
 static func register(reg, island, console_registry = null) -> void:
 	_creature(reg, island)
+	_hatch(reg)
 	_wingbeat(reg, island)
 	_look(reg)
 	_light(reg)
@@ -34,6 +35,12 @@ static func _creature(reg, island) -> void:
 			if err != "":
 				push_warning("option starter %s: %s" % [v, err]),
 		true, {"desc": "respawns the player body with that genome (a debug path: the old body stays as a cousin)."})
+
+## Hatch animation (docs/briefs/hatch-anim.md): which of the three candidate hatches plays after a nest edit; `current` stays the default until the owner picks.
+static func _hatch(reg) -> void:
+	var HS := preload("res://game/stage/hatch_sequence.gd")
+	reg.add_choice("hatch", "creature", HS.VERSIONS, "current", func(): return HS.version, func(v): HS.version = str(v), false,
+		{"desc": "which hatch plays after a nest edit: current, wriggle (A), burst (B), peck (C). Visual only; F10 then Evolve in the editor to see it."})
 
 ## Wingbeat scaling (A56 open question, owner decides): the game's Pennycuick-style 4.5 m^-1/6 against the flight lab's geometric
 ## similarity 4.8 m^-1/3. Masses are the lab table's (starter B 36 kg, hatchling 30 kg); the live player's own rate is in `fly report`.
@@ -60,6 +67,11 @@ static func _look(reg) -> void:
 		func(): return "v1" if CreatureMaterials.realism else "pre-v1",
 		func(v): CreatureMaterials.realism = (v == "v1"), false,
 		{"desc": "realism pilot skin or the pre-pilot look; applies to creatures built after the change (change the starter)."})
+
+	reg.add_choice("joints", "look", Array(CreatureJoints.NAMES), "40%",
+		func(): return CreatureJoints.level_name(),
+		func(v): CreatureJoints.set_level_name(v), false,
+		{"desc": "size of the knee balls, limb roots (today = the old straight-up root) and the creator's vertebrae and joint handles (owner 456212): keeps 75 / 55 / 40 % of today's excess over the smallest size that still covers the joint; today = the old size. Applies to creatures built after the change (change the starter) and to the creator at its next rebuild."})
 
 static func _light(reg) -> void:
 	reg.add_choice("light", "light", ["live", "dawn", "day", "dusk", "night"], "live", Callable(), func(v):
