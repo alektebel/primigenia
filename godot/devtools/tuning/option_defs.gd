@@ -70,23 +70,24 @@ static func _light(reg) -> void:
 
 ## H2, the real sky (docs/briefs/sky-h2.md). `sky` painted (default until the owner approves) | real; quality low always stays painted.
 ## Knobs, neutral values in brackets: exposure x1.0, sun warmth 0.0, haze x1.0 (the Mie coefficients; the LUTs rebuild on a worker thread).
-static func _sky(reg, island) -> void:
+static func _sky(reg, _island) -> void:
 	var Atmo := preload("res://game/island/atmosphere.gd")
-	var atmo = island.get("atmosphere") if island != null else null
 	reg.add_choice("sky", "sky", ["painted", "real"], "painted",
-		func(): return atmo.mode if atmo != null else "painted",
+		func(): return Atmo.current.mode if is_instance_valid(Atmo.current) else Atmo.mode_default,
 		func(v):
 			Atmo.mode_default = v
-			if atmo != null:
-				atmo.set_mode(v),
+			if is_instance_valid(Atmo.current):
+				Atmo.current.set_mode(v),
 		false, {"desc": "painted = today's gradient sky; real = Hillaire 2020 atmosphere (sky-view LUT, sun disc). Quality low keeps painted. Night is painted either way. Clouds are the same on both."})
-	if atmo == null:
-		return
-	var knob := func(key: String, lo: float, hi: float, step: float, neutral: float, getter: Callable, setter: Callable) -> void:
-		reg.add(key, "sky", lo, hi, step, neutral, getter, setter)
-	knob.call("sky/exposure", 0.25, 4.0, 0.05, Atmo.EV_NEUTRAL, func(): return atmo.exposure, func(v): atmo.set_knobs(v, atmo.warmth, atmo.haze))
-	knob.call("sky/warmth", -1.0, 1.0, 0.05, Atmo.WARMTH_NEUTRAL, func(): return atmo.warmth, func(v): atmo.set_knobs(atmo.exposure, v, atmo.haze))
-	knob.call("sky/haze", 0.2, 4.0, 0.05, Atmo.HAZE_NEUTRAL, func(): return atmo.haze, func(v): atmo.set_knobs(atmo.exposure, atmo.warmth, v))
+	reg.add("sky/exposure", "sky", 0.25, 4.0, 0.05, Atmo.EV_NEUTRAL,
+		func(): return Atmo.current.exposure if is_instance_valid(Atmo.current) else Atmo.EV_NEUTRAL,
+		func(v): if is_instance_valid(Atmo.current): Atmo.current.set_knobs(v, Atmo.current.warmth, Atmo.current.haze))
+	reg.add("sky/warmth", "sky", -1.0, 1.0, 0.05, Atmo.WARMTH_NEUTRAL,
+		func(): return Atmo.current.warmth if is_instance_valid(Atmo.current) else Atmo.WARMTH_NEUTRAL,
+		func(v): if is_instance_valid(Atmo.current): Atmo.current.set_knobs(Atmo.current.exposure, v, Atmo.current.haze))
+	reg.add("sky/haze", "sky", 0.2, 4.0, 0.05, Atmo.HAZE_NEUTRAL,
+		func(): return Atmo.current.haze if is_instance_valid(Atmo.current) else Atmo.HAZE_NEUTRAL,
+		func(v): if is_instance_valid(Atmo.current): Atmo.current.set_knobs(Atmo.current.exposure, Atmo.current.warmth, v))
 
 static func _camera(reg, island) -> void:
 	reg.add_choice("view", "camera", ["default", "close", "mid", "far", "tactical"], "default", Callable(), func(v):

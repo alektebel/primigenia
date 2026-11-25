@@ -4,7 +4,7 @@ extends Node
 ##   * transmittance 256x64 and multiple scattering 32x32: built on the CPU by the extension (CporeAtmosphere.build, RGBAF), once when the sky
 ##     is first switched on and again, on a worker thread, when the haze knob changes. Never per frame.
 ##   * sky-view 192x108: a SubViewport (use_hdr_2d, RGBA16F) with game/shaders/atmo_skyview.gdshader, re-rendered (UPDATE_ONCE) only when the
-##     sun elevation, the camera height or a knob moved, at most every UPDATE_MIN_S.
+##     sun elevation, the camera height or a knob moved, at most every UPDATE_MIN_S (0.5 s).
 ## Mode: "painted" (default; today's gradient sky, nothing is built or rendered) or "real" (the F10 option `sky`). Quality low keeps painted.
 ## Night stays painted: the real sky is weighted by the sun's elevation (WEIGHT_FROM..WEIGHT_TO degrees) and the night layers are not touched.
 const DayNight := preload("res://game/island/day_night.gd")
@@ -13,7 +13,7 @@ const SKYVIEW_W := 192
 const SKYVIEW_H := 108
 const WEIGHT_FROM := -7.0     # sun elevation (deg) below which the sky is fully painted
 const WEIGHT_TO := -2.0       # ... and above which it is fully real
-const UPDATE_MIN_S := 0.1
+const UPDATE_MIN_S := 0.5      # a sky-view pass costs ~100 ms on software GL (loaded llvmpipe); the sun moves ~0.5 deg/s at most, so 2 per second is smooth
 const SUN_EL_EPS := 0.04      # deg; a smaller sun move does not re-render the sky-view
 const CAM_REL_EPS := 0.03
 const CAM_ABS_EPS_KM := 0.002
@@ -27,6 +27,8 @@ const HAZE_NEUTRAL := 1.0     # multiplier on the Mie coefficients (canon is alr
 const BASE_EV := 9.0
 
 static var mode_default := "painted"
+## The live node of the island, for the F10 options (their callables must not capture the node: the registry outlives the island).
+static var current: Node = null
 var mode := "painted"
 var exposure := EV_NEUTRAL
 var warmth := WARMTH_NEUTRAL
@@ -56,6 +58,13 @@ var _weight := 0.0
 
 # Cost counters (read by the tests): CPU time of the node's own work, per call that did something and in total.
 var stats := {"updates": 0, "update_us_total": 0, "update_us_max": 0, "rebuilds": 0, "lut_build_ms": 0.0, "frames": 0, "frame_us_total": 0}
+
+func _enter_tree() -> void:
+	current = self
+
+func _exit_tree() -> void:
+	if current == self:
+		current = null
 
 func is_real() -> bool:
 	return mode == "real" and not quality_low
