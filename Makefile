@@ -540,6 +540,9 @@ godot-editor-exit-evidence: godot
 QUALITY ?=
 godot-play-test: godot
 	nice -n 10 timeout 900 $(GODOT) --headless --fixed-fps 60 --path godot --script res://game/tests/play_test.gd $(if $(QUALITY),-- $(QUALITY),)
+.PHONY: godot-run-attack-test
+godot-run-attack-test: godot
+	nice -n 10 timeout 300 $(GODOT) --headless --fixed-fps 60 --path godot --script res://game/tests/run_attack_test.gd
 godot-wire-evidence: godot
 	@mkdir -p docs/evidence/godot/wire
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 1200 xvfb-run -a $(GODOT) --rendering-driver opengl3 --max-fps 15 --resolution 1280x720 --path godot \
