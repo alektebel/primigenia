@@ -135,7 +135,7 @@ func _run() -> void:
 		var biggest := 0.0
 		var front := 0.0
 		var cam_h: Vector3 = Vector3(a.cam_dir.x, 0, a.cam_dir.z).normalized()
-		var back_h: Vector3 = -(a.rest.basis * Vector3(0, 0, 1))
+		var back_h: Vector3 = a.rest.basis * Vector3(sin(a.chase_az), 0, cos(a.chase_az))
 		var ctr_w: Vector3 = a.rest.origin
 		for p in a._pieces:
 			var pbox := AABB()

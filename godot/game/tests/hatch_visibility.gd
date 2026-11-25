@@ -10,6 +10,7 @@ const SPEED_MAX := 110.0                 # degrees per second of the view direct
 const CAP_OFF := 2.45
 const HAULING := 2.95
 const NEED := [0.30, 0.60, 0.95]
+var shell_px := 0
 var checks := 0
 var fails := 0
 
@@ -47,9 +48,13 @@ func skin_pixels() -> int:
 	im.convert(Image.FORMAT_RGB8)
 	var d := im.get_data()
 	var n := 0
+	var cy := 0
 	for i in range(0, d.size(), 3):
 		if d[i] > 180 and d[i + 1] < 80 and d[i + 2] > 180:
 			n += 1
+		elif d[i] < 60 and d[i + 1] > 180 and d[i + 2] > 180:
+			cy += 1
+	shell_px = cy
 	return n
 
 func _run() -> void:
@@ -123,7 +128,7 @@ func _run() -> void:
 				a._root.visible = true
 				var vis := await skin_pixels()
 				shares.append(float(vis) / maxf(float(base), 1.0))
-				print("  %s t=%.2f skin px without shell %d, with shell %d" % [body, t, base, vis])
+				print("  %s t=%.2f skin px without shell %d, with shell %d (shell px %d)" % [body, t, base, vis, shell_px])
 				mi += 1
 		var last_off := cam.global_transform.origin.distance_to(cam0.origin) + (cam.global_transform.basis.z - cam0.basis.z).length()
 		ok(shares[0] >= NEED[0], "%s: %.0f%% of the skin visible with the cap off (need %.0f%%)" % [body, shares[0] * 100.0, NEED[0] * 100.0])

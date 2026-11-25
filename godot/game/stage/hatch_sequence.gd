@@ -216,8 +216,8 @@ static func _out(x: float) -> float:
 ## the elevation never goes beyond the larger of the two ends (the hatch view is 16 degrees), and there is no cut: at the very ends the
 ## camera IS the chase pose. A slow push-in (18 %) runs through the hatch.
 const CAM_EL := 16.0                   # degrees, the hatch view's elevation
-const CAM_ARRIVE := 1.9
-const CAM_RETURN := 1.9
+const CAM_ARRIVE := 2.3
+const CAM_RETURN := 2.3
 const CAM_PUSH := 0.18
 
 func _orbit_of(xf: Transform3D) -> Array:

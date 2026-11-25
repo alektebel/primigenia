@@ -85,6 +85,11 @@ func _run() -> void:
 					pf = f
 			if seq.done:
 				break
+			if m == 4.9 and seq._anim != null:
+				for pc in seq._anim._pieces:
+					if (pc.node as Node3D).visible:
+						print("  piece at 4.9: keep %s mode %s dist to camera %.2f m, at %s, scale %s" % [pc.keep, pc.mode, (pc.node as Node3D).global_position.distance_to(cam.global_position), (pc.node as Node3D).global_position, (pc.node as Node3D).global_transform.basis.get_scale()])
+				print("  camera at %s, host at %s, host scale %s" % [cam.global_position, island.hosts[0].global_position, island.hosts[0].scale])
 			sheet.blit_rect(await tile(), Rect2i(0, 0, TW, TH), Vector2i(col * TW, row * TH))
 			col += 1
 		while not seq.done:

@@ -96,6 +96,8 @@ var dbg_contact := []
 var _dust2: CPUParticles3D
 var dbg_drop := 0.0                    # the deepest dip of the body during the stride (m)
 var _cam_side := 1.0
+var chase_az := PI                     # azimuth (from the creature's front, +x side positive) of the island's chase camera
+var land_az := -1.0                    # where the kept shell pieces land (round 3: away from both cameras)
 
 static func _ss(a: float, b: float, x: float) -> float:
 	return smoothstep(a, b, x)
@@ -155,6 +157,15 @@ func setup(parent: Node3D, h: Node3D, ver: String) -> void:
 	if posed:
 		_pick_camera()
 		_cam_side = 1.0 if sin(_phi_cam) >= 0.0 else -1.0
+		var cv: Vector3 = rest.basis.inverse() * (seq.get("_cam_from").origin - rest.origin)      # where the island's chase camera stands
+		chase_az = atan2(cv.x, cv.z) if Vector2(cv.x, cv.z).length() > 0.3 else PI
+		var best := -1.0
+		for i in 126:                      # the shell lands where it is far from BOTH cameras (the hatch view and the chase view it returns to)
+			var az := -PI + float(i) * 0.05
+			var sc := minf(absf(angle_difference(az, _phi_cam)), absf(angle_difference(az, chase_az)))
+			if sc > best:
+				best = sc
+				land_az = az
 	_root = Node3D.new()
 	_root.name = "HatchEgg"
 	seq.add_child(_root)
@@ -429,8 +440,8 @@ func _build_peck_lying() -> void:
 	lid.fall_t1 = 2.95
 	lid.pry_ang = 0.9
 	lid.keep = true
-	lid.az = -cs * 0.55                  # ahead of the creature on the far side of the lens: never in front of the head
-	var keep_az := [-1.15, -1.45, -1.75, -1.98]
+	lid.az = land_az - 0.8                # the lid lands beside the kept pieces
+	var keep_az := [land_az - 0.45, land_az - 0.15, land_az + 0.15, land_az + 0.45]
 	var ki := 0
 	var starts := [2.14, 2.26, 2.4, 2.52]
 	var k := 0
@@ -465,10 +476,10 @@ func _build_peck_lying() -> void:
 				pc.fall_t0 = pc.pry_t1
 				pc.fall_t1 = pc.fall_t0 + 0.4
 				pc.pry_ang = 0.45
-				pc.az = -cs * (1.0 + 0.9 * float(k % 5) / 4.0)
+				pc.az = land_az + (float(k % 5) - 2.0) * 0.3
 				if (bi == 1 or bi == 2) and (absf(cs * q + 90.0) < 1.0 or absf(cs * q + 135.0) < 1.0) and ki < 4:
 					pc.keep = true
-					pc.az = -cs * absf(keep_az[ki])
+					pc.az = keep_az[ki]
 					ki += 1
 				else:
 					pc.crumble = pc.fall_t1 + 0.45 + 0.04 * float(k % 4)
@@ -1057,7 +1068,7 @@ func _rest_of_lying(p: Dictionary) -> void:
 		ext = maxf(ext, Vector2(w.x, w.z).length())
 	var az: float = p.az if not is_nan(p.az) else (atan2(nw.x, nw.z) if Vector2(nw.x, nw.z).length() > 0.3 else float(p.ph) * 1.7 + 1.0)
 	az = wrapf(az, -PI, PI)
-	if absf(az) > 2.0:                       # nothing lands behind the creature: the chase camera looks from there
+	if is_nan(p.az) and absf(az) > 2.0:      # nothing lands behind the creature: the chase camera looks from there
 		az = signf(az) * 2.0
 	var dir := Vector3(sin(az), 0, cos(az))
 	var rad := Vector2(_fx * dir.x, _fz * dir.z).length()
