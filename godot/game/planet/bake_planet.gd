@@ -487,9 +487,9 @@ func _bake_lights() -> void:
 			if _ang(Vector3(t.x, t.y, t.z), dv) < 6.5:
 				ok = false
 		if ok:
-			var sg := exp(rng.randf_range(log(1.0), log(3.6)))
+			var sg := exp(rng.randf_range(log(1.3), log(4.6)))
 			towns.append(Vector4(dv.x, dv.y, dv.z, deg_to_rad(sg)))
-			tamp.append(lerpf(0.55, 1.0, (sg - 1.0) / 2.6) * rng.randf_range(0.85, 1.0))
+			tamp.append(lerpf(0.55, 1.0, (sg - 1.3) / 3.3) * rng.randf_range(0.85, 1.0))
 	print("towns placed ", towns.size())
 	# ---- trunk network: a minimum spanning tree over the towns (no closed loops), arcs that stay mostly on land
 	var n := towns.size()
