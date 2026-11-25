@@ -396,6 +396,10 @@ godot-render-test: godot
 godot-atmo-test: godot
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 300 xvfb-run -a -s "-screen 0 640x360x24" \
 	  $(GODOT) --rendering-driver opengl3 --resolution 640x360 --path godot --script res://game/tests/atmo_test.gd
+.PHONY: godot-sky-test
+godot-sky-test: godot
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 300 xvfb-run -a -s "-screen 0 640x360x24" \
+	  $(GODOT) --rendering-driver opengl3 --resolution 640x360 --path godot --script res://game/tests/sky_h2_test.gd -- $(CURDIR)/docs/evidence/sky/h2/gates.json
 godot-evidence: godot
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 1800 xvfb-run -a -s "-screen 0 1280x720x24" \
 	  $(GODOT) --rendering-driver opengl3 --max-fps 15 --resolution 1280x720 --path godot \
