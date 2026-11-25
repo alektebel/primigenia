@@ -16,12 +16,16 @@ const Env := preload("../studio_env.gd")
 const Baker := preload("../thumb_baker.gd")
 const FlowIcons := preload("flow_icons.gd")
 const Ring := preload("actuator_ring.gd")
+const StatsTile := preload("stats_tile.gd")
 
 signal creature_saved(path: String)
 signal nest_confirmed(genome: Dictionary)
 signal nest_applied(genome: Dictionary)
 var applied_genome: Dictionary = {}
 var _baseline := ""                  # canonical doc at open (A73): leaving with the doc equal to it is "no changes"
+var stats_tile: PanelContainer       # live stats tile (A115), right of the stage; its open state is remembered in user://studio/ui.cfg
+var stats_button: Button
+var stats_open := false
 var done_button: Button              # primary "Done / Back to the nest" (A73), bottom right
 var cancel_button: Button
 var _confirm: Control                # in-game confirm panel, never a browser or OS dialog
@@ -170,6 +174,7 @@ func _ready() -> void:
 	i18n.parts = parts_db
 	var game := get_node_or_null("/root/Game")
 	storage = Storage.new(str(game.studio_dir) if game != null and "studio_dir" in game else "user://studio")
+	stats_open = _stats_flag(null)
 	model = Model.new(parts_db)
 	model.new_from_seed(_starter_seed(), false)       # the starter body (A29); Merodeador stays a seed in the list
 	model.changed.connect(_on_model_changed)
@@ -463,6 +468,8 @@ func _on_exit() -> void:
 func free_viewport() -> Rect2:
 	var left_edge := 322.0 if palette_open else 88.0
 	var right_edge: float = stage.size.x - (300.0 if details_open else 24.0)
+	if stats_open:
+		right_edge -= StatsTile.WIDTH + 14.0
 	return Rect2(left_edge, 78.0, maxf(right_edge - left_edge, 200.0), maxf(stage.size.y - 110.0, 200.0))
 
 ## Rest bounds include legs, wings and placed parts, rather than spine length alone.
@@ -515,8 +522,18 @@ func frame_creature(snap := true) -> void:
 			var p := camera.unproject_position(box.get_endpoint(j))
 			lo = lo.min(p)
 			hi = hi.max(p)
-		var ratio := maxf((hi.y - lo.y) / (stage.size.y * .8), (hi.x - lo.x) / (free_viewport().size.x * 1.12))
+		var ratio := maxf((hi.y - lo.y) / (stage.size.y * .8), (hi.x - lo.x) / (free_viewport().size.x * (.94 if stats_open else 1.12)))
 		_dist = clampf(_dist * ratio, DIST_MIN, DIST_MAX)
+		if stats_open:
+			# With the stats tile open the creature is centred in the free stage (between palette and tile/drawer), not just scaled to it.
+			var cx := (lo.x + hi.x) * .5
+			var want := free_viewport().get_center().x
+			var px_per_m: float = stage.size.y / (2.0 * tan(deg_to_rad(camera.fov) / 2.0) * _dist)
+			var shift: Vector3 = -camera.global_transform.basis.x * ((want - cx) / px_per_m)
+			shift.y = 0.0
+			_target += shift
+			_target_goal += shift
+			_spine_mid += shift
 	_dist_goal = _dist
 	if env_node.has_method("set_extent"):
 		env_node.set_extent(box)
@@ -554,6 +571,8 @@ func _apply_model() -> void:
 func _on_model_changed(live: bool) -> void:
 	_apply_model()
 	_update_dna()
+	if stats_tile != null and stats_open:
+		stats_tile.note_change(model.doc)
 	if nest_world != null and nest_cost != null:
 		_nest_labels()
 	if name_edit and not name_edit.has_focus():
@@ -594,6 +613,7 @@ func _build_hud() -> void:
 	_build_top_bar()
 	_build_palette()
 	_build_right_panel()
+	_build_stats_tile()
 	_build_exit_bar()
 	_wire_presses(hud)
 	hint_label = Label.new()
@@ -674,6 +694,17 @@ func _build_top_bar() -> void:
 	help.tooltip_text += "\n" + ("Botón derecho: orbitar · rueda en vacío: zoom · Ctrl+S: guardar" if lang == "es" else "Right-drag: orbit · wheel on empty space: zoom · Ctrl+S: save")
 	help.pressed.connect(func(): _flash(help.tooltip_text))
 	row.add_child(help)
+	stats_button = _icon_button("stats", T("Estadísticas") + " · I")
+	stats_button.name = "StatsButton"
+	stats_button.toggle_mode = true
+	stats_button.button_pressed = stats_open
+	stats_button.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed:
+			stats_button.set_meta("mouse", true))
+	stats_button.pressed.connect(func():
+		set_stats_open(not stats_open, bool(stats_button.get_meta("mouse", false)))
+		stats_button.set_meta("mouse", false))
+	row.add_child(stats_button)
 	if nest_world == null:
 		play_creature_btn = _icon_button("test", T("Jugar con esta criatura"))
 		play_creature_btn.name = "PlayCreatureButton"
@@ -700,6 +731,9 @@ func set_details_open(on: bool, animate := false) -> void:
 	if details_button != null: details_button.set_pressed_no_signal(on)
 	if _drawer_tween != null and _drawer_tween.is_valid(): _drawer_tween.kill()
 	var right := -14.0 if on else 286.0
+	_place_stats_tile(animate)
+	if stats_open:
+		_schedule_frame()
 	if on: right_card.show()
 	if animate:
 		_drawer_tween = create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
@@ -711,6 +745,73 @@ func set_details_open(on: bool, animate := false) -> void:
 		right_card.offset_left = right - 268
 		right_card.offset_right = right
 		right_card.visible = on
+
+# ---- live stats tile (A115): numbers read from the C core by stats_probe.gd, on a worker thread
+
+func _stats_cfg_path() -> String:
+	return storage.dir.path_join("ui.cfg")
+
+## Remembered open/closed. `set_to` null reads it, a bool writes it (a failed read or write is just "closed" / not remembered).
+func _stats_flag(set_to) -> bool:
+	if storage == null:
+		return false
+	var cfg := ConfigFile.new()
+	cfg.load(_stats_cfg_path())
+	if set_to == null:
+		return bool(cfg.get_value("studio", "stats_open", false))
+	cfg.set_value("studio", "stats_open", bool(set_to))
+	cfg.save(_stats_cfg_path())
+	return bool(set_to)
+
+func _build_stats_tile() -> void:
+	stats_tile = StatsTile.new()
+	stats_tile.lang = lang
+	stats_tile.open_state = stats_open
+	hud.add_child(stats_tile)
+	_place_stats_tile(false)
+	stats_tile.request(model.doc)
+
+## Right of the stage; left of the Details drawer while that is open, so neither covers the other.
+func _place_stats_tile(animate: bool) -> void:
+	if stats_tile == null:
+		return
+	var right := (-296.0 if details_open else -14.0)
+	if animate and stats_tile.visible and not _reduced_motion():
+		var tw := create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT).set_parallel(true)
+		tw.tween_property(stats_tile, "offset_left", right - StatsTile.WIDTH, .2)
+		tw.tween_property(stats_tile, "offset_right", right, .2)
+	else:
+		stats_tile.offset_left = right - StatsTile.WIDTH
+		stats_tile.offset_right = right
+
+func _reduced_motion() -> bool:
+	var game := get_node_or_null("/root/Game")
+	return game != null and "settings" in game and bool(game.settings.get("reduced_motion", false))
+
+func set_stats_open(on: bool, animate := false) -> void:
+	stats_open = on
+	_stats_flag(on)
+	if stats_button != null:
+		stats_button.set_pressed_no_signal(on)
+	if stats_tile != null:
+		if on:
+			stats_tile.request(model.doc)
+		stats_tile.set_open(on, animate)
+	_schedule_frame()
+
+## Hover over a palette part: the tile shows the numbers the creature would have with that part added.
+func _stats_preview(id: String, on: bool) -> void:
+	if stats_tile == null or not stats_open or model.mode != "build":
+		return
+	if not on:
+		if stats_tile.preview_part == id:
+			stats_tile.set_preview("")
+		return
+	var scratch := Model.new(parts_db)
+	scratch.import_doc(model.get_doc())
+	if scratch.add_part(id) < 0:
+		return
+	stats_tile.set_preview(id, scratch.doc)
 
 func set_palette_open(on: bool) -> void:
 	palette_open = on
@@ -937,6 +1038,7 @@ func _palette_hover(id: String, on: bool) -> void:
 	var b: Button = palette_buttons.get(id)
 	if b == null:
 		return
+	_stats_preview(id, on)
 	if on:
 		_hover_part_id = id
 		if baker != null:
@@ -1618,6 +1720,10 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_O:
 			if ctrl:
 				_open_dialog("import")
+		KEY_I:
+			if not ctrl and not e.echo:
+				set_stats_open(not stats_open)
+				get_viewport().set_input_as_handled()
 		KEY_DELETE, KEY_BACKSPACE:
 			if model.mode == "build" and model.selected >= 0:
 				on_key_delete()
@@ -2384,7 +2490,9 @@ func _nest_confirm() -> void:
 		else:
 			nest_status.text = "Edición rechazada (%d). Revisa las piezas, hitos y el espacio para un primo." % rc if lang == "es" else "Evolution refused (%d). Check parts, milestones and room for a cousin." % rc
 		return
-	Game.loop_event.emit("evolve", {"parts": doc.get("parts", []).size(), "dna": int(nest_world.state().social.dna_balance)})     # the DNA already paid: the balance after
+	var loop_game := get_node_or_null("/root/Game")      # not the global: scripts run by --script compile before the autoload exists
+	if loop_game != null:
+		loop_game.loop_event.emit("evolve", {"parts": doc.get("parts", []).size(), "dna": int(nest_world.state().social.dna_balance)})     # the DNA already paid: the balance after
 	nest_confirmed.emit(doc)
 
 func _draw_arrows(off: Vector2) -> void:
