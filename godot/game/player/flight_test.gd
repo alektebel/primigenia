@@ -70,6 +70,7 @@ const LAUNCH_PUSH_S := 0.10           # s of leg push: the lift-off is at CROUCH
 const LAUNCH_CROUCH_K := 0.18         # crouch depth, share of the centre-of-mass height
 const LAUNCH_BEAT_AT := 0.65          # the strong downstroke starts this share of the way to the top of the jump (vj / g after the lift-off), so the stroke bottoms out at the top
 const LAUNCH_CLEAR := 0.3             # m the wing tips keep above the ground at the bottom of the downstroke (starting value)
+const LAUNCH_CLIMB_OUT_S := 0.6       # s of climb-friendly lift after the lift-off (a take-off from a run keeps CLIMB_OUT_S = 1.2): the downstroke and the jump carry it, not a rocket
 const LAUNCH_APEX_MIN := 0.45         # m, lowest jump apex
 const LAUNCH_APEX_MAX := 3.0          # m, highest jump apex (a long wing on a slope)
 const WING_DOWN_GLIDE := 0.20         # LocoWing.GLIDE_FLAP: dihedral of the glide pose (rad)
@@ -375,7 +376,7 @@ func _launch(dt: float, ground: Callable) -> void:
 		pos.y = base
 		vel = Vector3(launch_dir.x * launch_vf, launch_vj, launch_dir.y * launch_vf)
 		mode = "glide"
-		climb_out = CLIMB_OUT_S
+		climb_out = LAUNCH_CLIMB_OUT_S
 		launch_beat = true
 		launch_lift_t = t
 
