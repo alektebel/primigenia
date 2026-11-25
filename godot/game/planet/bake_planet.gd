@@ -911,7 +911,7 @@ func _bake_lights() -> void:
 			continue
 		var imp := minf(s_amp[bi], s_amp[bj])
 		var major: bool = s_kind[bi] == 0 or s_kind[bj] == 0
-		roads.draw(raster, path, 1.15 if major else 0.85, 1.0 if major else 0.8)
+		roads.draw(raster, path, 0.46 if major else 0.34, 1.0 if major else 0.8)
 		linked[Vector2i(mini(bi, bj), maxi(bi, bj))] = true
 		n_main += 1
 	# mid links: each city to its two nearest other big places not yet linked
@@ -930,7 +930,7 @@ func _bake_lights() -> void:
 			var path: PackedVector2Array = roads.route(sites[i], sites[j])
 			if path.is_empty() or roads.length_deg(path) > 1.8 * cand[k][0] + 3.0:
 				continue
-			roads.draw(raster, path, 0.70, 0.62)
+			roads.draw(raster, path, 0.28, 0.62)
 			linked[Vector2i(mini(i, j), maxi(i, j))] = true
 			n_mid += 1
 	# thin links: villages to the nearest town or city
@@ -949,7 +949,7 @@ func _bake_lights() -> void:
 		var path: PackedVector2Array = roads.route(sites[i], sites[bj2])
 		if path.is_empty() or roads.length_deg(path) > 1.8 * bestd + 2.0:
 			continue
-		roads.draw(raster, path, 0.52, 0.45)
+		roads.draw(raster, path, 0.24, 0.45)
 		n_thin += 1
 	print("routes: main ", n_main, " mid ", n_mid, " thin ", n_thin)
 	var rdata := PackedByteArray()
@@ -1026,7 +1026,7 @@ func _bake_lights() -> void:
 	float branch = (br1 + .7 * br2) * cm * ss(.03, .30, prox);
 	float sprawl = ss(.34, .80, prox * (.7 + .6 * no(w * 9. + 5.))) * (1. - .6 * ss(.6, .95, alt)) * (.45 + .55 * max(cm, exp(-pow(max(cd, 0.) / 40., 2.))));
 	float spg = .14 + 1.05 * clamp(pts(w * 60., .75, 12.) + .5 * pts(w * 120., .6, 14.), 0., 1.);
-	float net = clamp(max(max(max(tr * (.75 + .25 * no(w * 50.)), BR_AMP * branch), node), SPR_AMP * sprawl * spg) * lm, 0., 1.);   // round 6: no halo disc round a city
+	float net = clamp(max(max(max(TR_AMP * tr * (.75 + .25 * no(w * 50.)), BR_AMP * branch), node), SPR_AMP * sprawl * spg) * lm, 0., 1.);   // round 6: no halo disc round a city
 	// A: space-age fill, dots of varying density, brighter near the towns; sparse cool points at sea
 	float dens2 = clamp(1.0 * f3(w * 4. + 3.) - .52 + 1.7 * prox2, 0., 1.);
 	float urban = ss(.30, .75, dens2);
@@ -1036,7 +1036,7 @@ func _bake_lights() -> void:
 	float fill = (.0 + .90 * mix(dotsR, dotsU, urban * urban) + .60 * big + .10 * (branch + tr)+ .02 * halo + .012 * halo2) * lm * (1. - .35 * ss(.55, .95, alt));
 	float sea = clamp(pts(w * 22., .14, 200.), 0., 1.) * (1. - lm);
 	COLOR = sqrt(vec4(clamp(rf, 0., 1.), green, net, clamp(fill + sea, 0., 1.)));   // sqrt-coded: the tails keep their precision in 8 bits
-	""", "uniform sampler2D geo : filter_linear;\nuniform sampler2D roads : filter_linear;\nuniform vec4 fire[128];\nuniform float famp[128];\nuniform vec4 town[128];\nuniform float tamp[128];\nuniform float tbig[128];\nconst float COAST_W = 12.;\nconst float BR_N1 = 26.;\nconst float BR_N2 = 22.;\nconst float BR_COAST = 14.;\nconst float BR_AMP = .32;\nconst float SPR_AMP = .30;\n")
+	""", "uniform sampler2D geo : filter_linear;\nuniform sampler2D roads : filter_linear;\nuniform vec4 fire[128];\nuniform float famp[128];\nuniform vec4 town[128];\nuniform float tamp[128];\nuniform float tbig[128];\nconst float COAST_W = 12.;\nconst float BR_N1 = 40.;\nconst float BR_N2 = 34.;\nconst float TR_AMP = .55;\nconst float BR_COAST = 14.;\nconst float BR_AMP = .32;\nconst float SPR_AMP = .30;\n")
 	var img := await _render(code, Vector2i(W, H), {"geo": ImageTexture.create_from_image(geoimg), "roads": ImageTexture.create_from_image(road_img), "fire": fire_arr, "famp": famp, "town": town_arr, "tamp": tamp_arr, "tbig": tbig})
 	_save(img, "planet_lights.png")
 	var d := img.get_data()

@@ -264,6 +264,7 @@ func _layout() -> void:
 		rw = minf(448.0, cap)
 		if Ruler.min_gap(rw) < 8.0:
 			rw = minf(rw + 32.0, minf(480.0, cap))     # spec s5: widen to 480 when the labels touch, but never under the lit disc: the disc wins
+	ruler.font_px = Ruler.fit_px(rw)                   # A120: where the disc still caps the width, the labels shrink (18 down to 14 px) until 8 px apart
 	ruler.position = Vector2(COL_X - 10, line_y - Ruler.TOP)
 	ruler.size = Vector2(rw + 20, Ruler.TOP + 14 + 40)
 	ruler.ruler_w = rw
@@ -579,6 +580,7 @@ class Ruler extends Control:
 	const TOP := 28.0                     # line y inside the control
 	var screen
 	var ruler_w := 448.0
+	var font_px := 18
 	var _drag := false
 
 	func _init() -> void:
@@ -589,11 +591,11 @@ class Ruler extends Control:
 		return 10.0 + ruler_w * float(i) / 5.0
 
 	## Smallest gap between two neighbouring labels at ruler width w (first label left-aligned, last right-aligned, the rest centred, size 18).
-	static func min_gap(w: float) -> float:
+	static func min_gap(w: float, px := 18) -> float:
 		var f: Font = Style.font_sans(true)
 		var ws := []
 		for k in KEYS:
-			ws.append(f.get_string_size(Strings.t(k), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x)
+			ws.append(f.get_string_size(Strings.t(k), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
 		var step := w / 5.0
 		var worst := 1e9
 		for i in 5:
@@ -601,6 +603,13 @@ class Ruler extends Control:
 			var left: float = (step * 5 - ws[5]) if i == 4 else (step * (i + 1) - ws[i + 1] * 0.5)
 			worst = minf(worst, left - right)
 		return worst
+
+	## Largest label size, 18 down to 14, that keeps 8 px between neighbours at ruler width w (14 if none does).
+	static func fit_px(w: float) -> int:
+		for px in range(18, 13, -1):
+			if min_gap(w, px) >= 8.0:
+				return px
+		return 14
 
 	func nearest(x: float) -> int:
 		return clampi(roundi((x - 10.0) / ruler_w * 5.0), 0, 5)
@@ -633,10 +642,10 @@ class Ruler extends Control:
 			var txt: String = Strings.t(KEYS[i])
 			var font: Font = fm if on else f
 			var col: Color = Palette.COPPER if on else dim
-			var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+			var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x
 			var lx := x - tw * 0.5
 			if i == 0:
 				lx = x
 			elif i == 5:
 				lx = x - tw
-			draw_string(font, Vector2(lx, TOP + 14.0 + font.get_ascent(18)), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, col)
+			draw_string(font, Vector2(lx, TOP + 14.0 + font.get_ascent(font_px)), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, col)
