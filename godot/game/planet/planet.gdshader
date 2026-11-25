@@ -23,7 +23,7 @@ varying vec3 w_obj;
 varying vec3 sun_obj;
 
 float ss(float a, float b, float x) { return smoothstep(a, b, x); }
-const float GAIN[6] = float[6](2.2, 1.2, 1.2, 1.25, 1.0, 0.55);
+const float GAIN[6] = float[6](2.2, 1.12, 1.12, 1.1, 0.88, 0.35);
 float key6(float e, float k[6]) {
 	float x = clamp(e, 0.0, 4.9999);
 	int i = int(floor(x));
@@ -110,8 +110,8 @@ void fragment() {
 	// ground: dark forest, meadow, steppe, ochre, bare rock
 	float pat = dt.a;
 	vec3 rockp = mix(vec3(0.15, 0.125, 0.11), vec3(0.28, 0.24, 0.21), clamp(alt + 0.3 * wet + 0.25 * (dt.r - 0.5), 0.0, 1.0));
-	vec3 lush = mix(vec3(0.045, 0.17, 0.04), vec3(0.20, 0.33, 0.07), wet);
-	vec3 gnd = mix(lush, vec3(0.34, 0.33, 0.13), ss(0.48, 0.74, pat) * (0.35 + 0.65 * (1.0 - wet)));
+	vec3 lush = mix(vec3(0.05, 0.20, 0.04), vec3(0.23, 0.37, 0.07), wet);
+	vec3 gnd = mix(lush, vec3(0.30, 0.34, 0.12), ss(0.48, 0.74, pat) * (0.35 + 0.65 * (1.0 - wet)));
 	gnd = mix(gnd, vec3(0.52, 0.40, 0.22), ss(0.55, 0.75, wet) * (1.0 - ss(0.35, 0.5, abs(w.y))));
 	vec3 rockv = mix(vec3(0.21, 0.18, 0.155), vec3(0.36, 0.31, 0.27), pat * 0.6 + 0.4 * alt);
 	vec3 mount = mix(gnd, rockv, ss(0.45, 0.9, alt));
@@ -125,8 +125,8 @@ void fragment() {
 	// sea: dark teal at the shore, darkening smoothly with depth over a narrow band, no bright rim
 	float depth = max(-cd, 0.0);
 	float sh = 1.0 - ss(0.0, 11.0, depth);
-	vec3 deepc = mix(vec3(0.010, 0.058, 0.150), vec3(0.016, 0.085, 0.19), dt.a);
-	vec3 seac = mix(deepc, vec3(0.040, 0.175, 0.215), sh * sh * 0.85);
+	vec3 deepc = mix(vec3(0.012, 0.070, 0.170), vec3(0.020, 0.100, 0.215), dt.a);
+	vec3 seac = mix(deepc, vec3(0.050, 0.215, 0.255), sh * sh * 0.85);
 	vec3 oc = mix(vec3(0.012, 0.018, 0.024), seac, veg);
 	vec3 c = mix(oc, ld, lm);
 	float relief = mix(1.0, bump, lm);
@@ -151,7 +151,7 @@ void fragment() {
 	vec3 amb = (al * vec3(0.02, 0.05, 0.28) + vec3(0.0010, 0.0025, 0.0075)) * (1.0 - 0.7 * day);
 	vec3 lit = c * day * sunc * gain * relief * (1.0 - 0.40 * cshade * day) + amb + spec * day;
 	vec3 ccol = mix(vec3(0.84, 0.86, 0.91), vec3(0.99, 0.98, 0.96), ss(0.10, 0.80, c1.r));
-	vec3 clit = ccol * (0.80 + 0.20 * c1.r) * (day * sunc * (gain * 0.55 + 1.02) + vec3(0.012, 0.028, 0.07));
+	vec3 clit = ccol * (0.80 + 0.20 * c1.r) * (day * sunc * (gain * 0.55 + 1.10) + vec3(0.012, 0.028, 0.07));
 	lit = mix(lit, clit, cld * 0.92 * (1.0 - 0.35 * smog));
 	lit = mix(lit, vec3(1.0, 0.52, 0.22) * (day * 0.95 + 0.02) + amb * 2.0, hz);
 	lit = mix(lit, vec3(0.52, 0.42, 0.29) * (day + 0.01), smog * 0.38);
@@ -161,13 +161,13 @@ void fragment() {
 	lit += vec3(1.0, 0.62, 0.34) * prim * 0.30 * pow(max(L, 0.0), 5.0) * day * hz;   // haze sheen under the sun
 
 	// lights of the night side
-	float low = lm * (1.0 - 0.65 * ss(0.55, 0.95, alt)) * (1.0 - ice);
+	float low = lm * (1.0 - 0.40 * ss(0.55, 0.95, alt)) * (1.0 - ice);
 	float sea_w = (1.0 - lm) * (1.0 - ice);
 	float flick = mix(1.0, 0.8 + 0.2 * sin(clock * 18.85 + (uv.x * 40.0 + uv.y * 60.0)), motion);
 	vec3 glow = vec3(1.0, 0.50, 0.16) * fire * low * lt.r * 3.4 * flick;
 	glow += vec3(1.0, 0.66, 0.30) * town * low * lt.g * 5.8 * (1.0 - 0.3 * net);
 	glow += vec3(1.0, 0.78, 0.48) * net * low * lt.b * 3.0 * (1.0 - 0.45 * spc);
-	glow += spc * lt.a * (vec3(1.0, 0.90, 0.72) * 5.2 * low + vec3(0.75, 0.90, 1.0) * 1.4 * sea_w);
+	glow += spc * lt.a * (vec3(1.0, 0.90, 0.72) * 3.9 * low + vec3(0.75, 0.90, 1.0) * 1.4 * sea_w);
 	lit += glow * night * (1.0 - cld * 0.45);
 
 	// atmosphere: blue rim also on the night side, and a warm band along the terminator

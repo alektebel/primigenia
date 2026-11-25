@@ -1,7 +1,45 @@
-Start planet, step 1 (planet only). Software GL (llvmpipe), 640x360 test renders, clock frozen at 20 s, libration 0.
-Sun azimuth keys tuned (godot/game/planet/tune_sun.gd) so the night share of the visible disc (L < -0.10) matches spec 2.1:
-  83.9 62.6 79.0 88.7 96.2 103.6 degrees (spec start values 52 68 56 48 42 36 could not give the table's shares).
-Home: bay centre 18 N, 71 W. With the spec axis (tilt 24, roll 20) home cannot reach y = 0.50 h together with x = 0.69 w:
-  x matched (883 px at 1280), y lands at 530 px (0.74 h). Matching y needs tilt 5.6 deg, which pushes the pole 87 px above the frame.
-Bakes (godot/game/planet/tex): geo 2048x1024 1.23 MB, normal 2048x1024 1.27 MB, cover 2048x1024 (spec: 1024x512) 1.68 MB, lights 2048x1024 1.33 MB PNG.
-Full grey-test output: grey-test-output.txt
+Start planet, round 2 (planet only). Software GL (llvmpipe) under xvfb; grey test at 640x360, clock frozen at 20 s, libration 0.
+Grey test: 55 checks, 0 failed, thresholds unchanged from the spec (grey-test-output.txt). Margins that are thin:
+  Creature day mean 129.1 (max 130), Cell day std 17.9 (max 20), Band-Realm gap 18.7 (min 16), Creature-Band gap 17.5 (min 16), Realm lit 0.0345 (min 0.030).
+Sun azimuth keys (planet_geom.gd): 83.9 62.6 79.0 91.3 96.2 103.6 (Realm moved from 88.7 to 91.3: night share 0.525, inside 0.50 +- 0.04; needed for Band-Realm >= 16).
+Per epoch (night share / lit fraction / night mean / day mean / day std / day whites):
+  Cell      0.448 / 0.0739 / 29.0 / 109.6 / 17.9 / 0.000
+  Creature  0.248 / 0.0000 /  4.5 / 129.1 / 60.1 / 0.189
+  Band      0.398 / 0.0055 /  6.0 / 128.8 / 64.8 / 0.227
+  Realm     0.525 / 0.0345 / 12.7 / 131.5 / 71.3 / 0.279
+  Industry  0.578 / 0.1485 / 44.0 / 108.3 / 28.0 / 0.000
+  Space     0.658 / 0.3658 / 72.7 / 120.6 / 51.1 / 0.000
+Grey gaps (need 16 adjacent, 14 other): Cell-Creature 40.3, Cell-Band 34.7, Cell-Realm 38.1, Cell-Industry 28.9, Cell-Space 46.5,
+  Creature-Band 17.5, Creature-Realm 33.6, Creature-Industry 49.8, Creature-Space 61.0, Band-Realm 18.7, Band-Industry 45.0,
+  Band-Space 58.6, Realm-Industry 34.8, Realm-Space 53.5, Industry-Space 28.7.
+
+Home (item 11). Spec axis (tilt 24, roll 20) put home at x 0.69 w, y 0.737 h (round 1 note said 0.74). Options with x held at 0.69 w, computed in Python from the same basis:
+  tilt roll | home y | pole screen y (720p) | ice cap (lat > 62) share of frame
+   24   20  |  0.737 |  -26 px  | 5.5 %   round 1
+   24  -10  |  0.634 |  -48 px  | 4.2 %   (pole swings to the upper right; whole map turns 30 degrees)
+   20   20  |  0.687 |  -39 px  | 4.3 %
+   18   20  |  0.661 |  -44 px  | 3.7 %
+   16   20  |  0.636 |  -49 px  | 3.2 %   CHOSEN: only the tilt changes, the map keeps its orientation, home lands in the 0.60-0.65 band
+   14   20  |  0.610 |  -54 px  | 2.7 %
+   12   20  |  0.584 |  -58 px  | 2.3 %
+  The pole itself was already 26 px above the frame in round 1 and is 49 px above it now; what is kept is the ice cap (3.2 % of the frame at the top of the lit area, the Industry retreat 62 -> 76 degrees stays readable).
+  Home at exactly 0.50 h still needs tilt 5.6 and loses the cap.
+
+Textures (godot/game/planet/tex, PNG on disk / uncompressed on the GPU with mipmaps, no VRAM compression):
+  planet_geo.png     2048x1024 RGBA  1.23 MB / 11.2 MB  R height, G wetness, B signed coast distance, A river distance (unchanged from round 1)
+  planet_normal.png  2048x1024 RGB   1.27 MB /  8.4 MB  relief slope (unchanged)
+  planet_lights.png  2048x1024 RGBA  0.84 MB / 11.2 MB  R fires, G towns, B trunk/branch/sprawl net, A space fill and sea points (rebaked)
+  planet_cover.png   2048x1024 RGBA  1.55 MB / 11.2 MB  R clearings, G built ground, B lava core, A lava glow (rebaked; spec asked 1024x512: lava needs the 2048)
+  planet_cloud.png   2048x1024 RGB   1.59 MB /  8.4 MB  R dense cores, G thin veils (new)
+  planet_detail.png   512x512  RGBA  0.44 MB /  1.4 MB  tileable 22.5 degrees: R fine height, GB slope, A patchy albedo (new)
+  Total about 52 MB on the GPU (round 1: about 42 MB without cloud and detail). Spec target was 30 MB: over, as in round 1.
+Samples per planet fragment: 7 (geo, slope, lights, cover, detail, cloud, cloud again offset towards the sun for the shadow). Round 1: 5. Spec budget: at most 8.
+  No loops, no fbm, one pow with a variable exponent (the sun glint, as before) plus one fixed pow(1 - n.z, 2.6) and the final pow(c, 0.86). The background quad keeps its 56-star loop and a 7-glint loop only when spc > 0.01.
+Cost, software GL only (llvmpipe, machine load average 27 from other agents, so read as relative): ms per frame of the planet viewport
+  1280x720   e0 42  e1 40  e2 42  e3 42  e4 48  e5 81
+  1920x1080  e0 114 e1 114 e2 122 e3 126 e4 124 e5 136
+  The e5 jump is the background shader (ring and glints); GPU time on the owner's machine is NOT measured.
+Bakes (godot/game/planet/bake_planet.gd, stages geo|detail|cloud|cover|lights, seed 20261125, each stage 4-6 s on llvmpipe). The geo stage was not rerun: same land and coast as round 1.
+Fires (Band): 7, along coasts and rivers, sizes sigma 0.34-0.82 degrees, no vertical line-up (rule in the bake), screen positions at 720p listed in the bake output.
+Towns: 14 on coasts and rivers (sizes 1.3-4.6 degrees) plus 2 upland towns on the plateau; trunk tree of 15 edges (minimum spanning tree, no loops), widths 0.15-0.27 degrees.
+Stars: 26 by Poisson disc (min 64 px), none in the text column rectangles of the spec plus 28 px, none within 1.1 R of the disc centre.

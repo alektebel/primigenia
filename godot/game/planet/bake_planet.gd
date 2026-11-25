@@ -490,6 +490,30 @@ func _bake_lights() -> void:
 			var sg := exp(rng.randf_range(log(1.3), log(4.6)))
 			towns.append(Vector4(dv.x, dv.y, dv.z, deg_to_rad(sg)))
 			tamp.append(lerpf(0.55, 1.0, (sg - 1.3) / 3.3) * rng.randf_range(0.85, 1.0))
+	# two upland settlements on the plateau that read as a dark oval from orbit (screen box about x 740-930, y 130-350 at 720p)
+	var hi := 0
+	tries = 0
+	while hi < 2 and tries < 90000:
+		tries += 1
+		var dv := _rand_near(hd, 62.0)
+		var cr := _cdrd(gd, dv)
+		var al := _alt_of(gd, dv)
+		if cr.x < 3.0 or al < 0.50 or al > 0.90:
+			continue
+		var pv := m * dv
+		var sx := 1024.0 + 533.0 * pv.x
+		var sy := 432.0 - 533.0 * pv.y
+		if pv.z < 0.2 or sx < 740.0 or sx > 930.0 or sy < 130.0 or sy > 350.0 or pv.dot(sun3) > -0.12:
+			continue
+		var ok := true
+		for t in towns:
+			if _ang(Vector3(t.x, t.y, t.z), dv) < 6.0:
+				ok = false
+		if ok:
+			towns.append(Vector4(dv.x, dv.y, dv.z, deg_to_rad(2.4)))
+			tamp.append(0.8)
+			hi += 1
+			print("  upland town at screen ", Vector2i(int(sx), int(sy)), " alt ", snappedf(al, 0.01))
 	print("towns placed ", towns.size())
 	# ---- trunk network: a minimum spanning tree over the towns (no closed loops), arcs that stay mostly on land
 	var n := towns.size()
@@ -618,9 +642,9 @@ func _bake_lights() -> void:
 	float dens2 = clamp(2.2 * f3(w * 4. + 3.) - .85 + 1.4 * prox2, 0., 1.);
 	float urban = ss(.30, .75, dens2);
 	float dotsU = clamp(pts(w * 46., .9, 10.) + .7 * pts(w * 80., .7, 12.), 0., 1.);
-	float dotsR = clamp(pts(w * 46., .30, 10.) + .5 * pts(w * 80., .18, 12.), 0., 1.);
+	float dotsR = clamp(pts(w * 46., .22, 10.) + .5 * pts(w * 80., .14, 12.), 0., 1.);
 	float big = pts(w * 24., .55, 26.) * clamp(prox * 1.4, 0., 1.);
-	float fill = (.02 + .85 * mix(dotsR, dotsU, urban) + .55 * big + .10 * (branch + tr)) * lm * (1. - .35 * ss(.55, .95, alt));
+	float fill = (.05 + .80 * mix(dotsR, dotsU, urban) + .55 * big + .10 * (branch + tr)) * lm * (1. - .35 * ss(.55, .95, alt));
 	float sea = clamp(pts(w * 22., .14, 200.), 0., 1.) * (1. - lm);
 	COLOR = sqrt(vec4(clamp(rf, 0., 1.), green, net, clamp(fill + sea, 0., 1.)));   // sqrt-coded: the tails keep their precision in 8 bits
 	""", "uniform sampler2D geo : filter_linear;\nuniform vec4 fire[8];\nuniform float famp[8];\nuniform vec4 town[16];\nuniform float tamp[16];\nuniform vec3 sa[16];\nuniform vec3 sb[16];\nuniform vec3 sn[16];\nuniform vec2 sw[16];\nconst float COAST_W = 12.;\nconst float BR_N1 = 26.;\nconst float BR_N2 = 22.;\nconst float BR_COAST = 14.;\nconst float BR_AMP = .32;\nconst float SPR_AMP = .42;\n")

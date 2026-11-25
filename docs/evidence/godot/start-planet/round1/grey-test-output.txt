@@ -1,0 +1,66 @@
+--- 1. grey gap between epochs (mean absolute grey difference over the disc's bounding box at 200 px, 0-255)
+PASS  gap Cell-Creature = 46.7 (need >= 16)
+PASS  gap Cell-Band = 35.3 (need >= 14)
+PASS  gap Cell-Realm = 35.1 (need >= 14)
+PASS  gap Cell-Industry = 29.6 (need >= 14)
+PASS  gap Cell-Space = 44.5 (need >= 14)
+PASS  gap Creature-Band = 20.7 (need >= 16)
+PASS  gap Creature-Realm = 36.4 (need >= 14)
+PASS  gap Creature-Industry = 55.2 (need >= 14)
+PASS  gap Creature-Space = 63.2 (need >= 14)
+PASS  gap Band-Realm = 18.8 (need >= 16)
+PASS  gap Band-Industry = 43.6 (need >= 14)
+PASS  gap Band-Space = 57.1 (need >= 14)
+PASS  gap Realm-Industry = 34.7 (need >= 16)
+PASS  gap Realm-Space = 51.4 (need >= 14)
+PASS  gap Industry-Space = 29.6 (need >= 16)
+--- 2. signature of each epoch (spec 2.1)
+    Cell: night 0.448  lit 0.0894  night mean 23.8  day mean 99.2  std 10.7  white 0.000
+PASS  Cell night share 0.448 within 0.04 of 0.45
+PASS  Cell lit fraction 0.0894 in [0.060, 0.090]
+PASS  Cell day mean grey 99.2 in [95, 120]
+PASS  Cell day std 10.7 in [0, 20]
+PASS  Cell day whites (>200) 0.000 in [0.00, 0.00]
+    Creature: night 0.248  lit 0.0000  night mean 0.0  day mean 123.3  std 64.6  white 0.202
+PASS  Creature night share 0.248 within 0.04 of 0.25
+PASS  Creature lit fraction 0.0000 in [0.000, 0.000]
+PASS  Creature day mean grey 123.3 in [105, 130]
+PASS  Creature day std 64.6 in [50, 255]
+PASS  Creature day whites (>200) 0.202 in [0.18, 0.24]
+PASS  Creature night zone mean grey 0.0 under 8
+    Band: night 0.398  lit 0.0070  night mean 1.9  day mean 113.3  std 67.8  white 0.205
+PASS  Band night share 0.398 within 0.04 of 0.40
+PASS  Band lit fraction 0.0070 in [0.004, 0.009]
+PASS  Band day mean grey 113.3 in [105, 130]
+PASS  Band day std 67.8 in [50, 255]
+PASS  Band day whites (>200) 0.205 in [0.18, 0.24]
+    Realm: night 0.498  lit 0.0327  night mean 7.3  day mean 117.1  std 69.3  white 0.223
+PASS  Realm night share 0.498 within 0.04 of 0.50
+PASS  Realm lit fraction 0.0327 in [0.030, 0.050]
+PASS  Realm day mean grey 117.1 in [110, 135]
+PASS  Realm day std 69.3 in [45, 255]
+PASS  Realm day whites (>200) 0.223 in [0.00, 1.00]
+    Industry: night 0.578  lit 0.1373  night mean 30.8  day mean 99.9  std 26.5  white 0.000
+PASS  Industry night share 0.578 within 0.04 of 0.58
+PASS  Industry lit fraction 0.1373 in [0.120, 0.160]
+PASS  Industry day mean grey 99.9 in [90, 110]
+PASS  Industry day std 26.5 in [25, 35]
+PASS  Industry day whites (>200) 0.000 in [0.00, 0.06]
+    Space: night 0.658  lit 0.3247  night mean 63.2  day mean 108.4  std 44.9  white 0.085
+PASS  Space night share 0.658 within 0.04 of 0.66
+PASS  Space lit fraction 0.3247 in [0.300, 0.400]
+PASS  Space day mean grey 108.4 in [100, 125]
+PASS  Space day std 44.9 in [40, 255]
+PASS  Space day whites (>200) 0.085 in [0.00, 1.00]
+--- 3. lit fraction rises Creature < Band < Realm < Industry < Space
+PASS  lit Creature 0.0000 < Band 0.0070
+PASS  lit Band 0.0070 < Realm 0.0327
+PASS  lit Realm 0.0327 < Industry 0.1373
+PASS  lit Industry 0.1373 < Space 0.3247
+--- 4. same world: land mask identical in all six epochs at the frozen rotation
+PASS  land mask epoch 1 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 2 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 3 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 4 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 5 identical to epoch 0 (691200 bytes)
+RESULT: 0 check(s) failed
