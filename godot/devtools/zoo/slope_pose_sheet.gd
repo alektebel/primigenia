@@ -221,7 +221,7 @@ func _shoot(cam: Camera3D, pos: Vector3, fh: Vector3, hh: float, dir: String, pr
 	elif side.z < 0.0:
 		side = -side
 	cam.fov = 38.0
-	cam.global_position = tgt + side * 6.2 * maxf(hh, 0.8) + Vector3(0, 0.15 * hh, 0)
+	cam.global_position = tgt + side * 9.0 * maxf(hh, 0.8) + Vector3(0, 0.15 * hh, 0)
 	cam.look_at(tgt)
 	cam.make_current()
 	await process_frame

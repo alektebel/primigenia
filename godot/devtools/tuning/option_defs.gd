@@ -126,10 +126,10 @@ static func _movement(reg) -> void:
 		func(): return {"bold": "bold (default for now)", "natural": "natural", "subtle": "subtle"}[Gait.gallop_look],
 		func(v): Gait.gallop_look = str(v).split(" ")[0], false,
 		{"desc": "quadruped gallop and canter: bold = 34% of the cycle in the air, two clear leg pairs, body rock x2, spine gather/extend, bigger bob, head counter-motion (canter milder); natural = the A42 table; subtle = calmer. Applies when the style next changes."})
-	reg.add_choice("climb", "movement", ["today", "goat", "lizard", "bear"], "today",
+	reg.add_choice("climb", "movement", ["today", "goat", "lizard", "bear"], "goat",
 		func(): return str(Ctl.slope_pose),
 		func(v): Ctl.slope_pose = StringName(v), false,
-		{"desc": "how the body stands on a steep face, 15 degrees and up, looks only (docs/briefs/slope-posture.md; the owner picks, none is final): today = as it was; goat = low crouch along the slope, body parallel to it; lizard = splayed wide and flat on the face; bear = leaning in, forelegs reaching up, hind legs bent under, body between the slope and level. Flat ground is the same in all four. Applies at once."})
+		{"desc": "how the body stands on a steep face, 25 degrees and up, looks only (docs/briefs/slope-posture-2.md): goat (default) = body parallel to the face, hips lowered only where a stance leg would hang straight (a loop on the leg stretch, 0.66-0.88 of its length at 50 degrees), hind feet under the body, forelegs braced ahead going down, head lifted going down; today = as it was before; lizard and bear = the earlier tries. Flat ground is the same in all. Applies at once."})
 
 ## Speed knobs (owner 2026-11-22, "the creature moves too slow"): C motion parameters walk_fr (walk Froude number, default .24) and
 ## sprint_k (run Froude number, default 2.2 since A54; it was 1.5); both go through the logged PARAM debug op, so a session with them replays bit for bit.

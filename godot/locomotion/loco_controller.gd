@@ -52,11 +52,17 @@ static var LATERAL_FOLLOW := 0.35   # share of a side slope the hip plane rolls 
 ## front and hind feet moved ahead along the body by this share of the leg (only when climbing, they fade to zero going down), neck = extra head pitch down (rad per rad of slope).
 ## Starting values; the checks are the rules in the brief (hip-ankle 0.6-0.9, belly >= 3 cm, feet flat), measured by devtools/zoo/slope_pose_sheet.gd.
 static var SLOPE_POSES := {
-	&"goat": {"drop": -0.06, "drop_stand": -0.10, "pitch": 0.95, "roll": 0.85, "splay": 0.0, "reach": 0.8, "under": 0.0, "neck": 0.0},
+	&"goat": {"drop": 0.0, "drop_stand": 0.0, "pitch": 0.95, "roll": 0.85, "splay": 0.0, "reach": 0.1, "under": 0.3, "neck": 0.4,
+		"len_up": 0.9, "len_down": 0.93, "len_across": 0.92, "r_lo": 0.66, "r_hi": 0.88, "reach_dn": 0.2, "under_dn": 0.5, "hip_min": 0.5},
 	&"lizard": {"drop": -0.05, "drop_stand": -0.08, "pitch": 1.0, "roll": 1.0, "splay": 0.3, "reach": 0.5, "under": 0.1, "neck": 0.0},
 	&"bear": {"drop": -0.03, "drop_stand": -0.05, "pitch": 0.65, "roll": 0.6, "splay": 0.0, "reach": 0.8, "under": 0.2, "neck": 0.0},
 }
-static var slope_pose: StringName = &"today"
+## Goat extras (slope-posture-2): len_* = the share of the leg a stance leg may stretch to (today 0.958 on quadrupeds, 0.985 on the rest) going up, going down and across
+## the face, so the hips stand lower and no leg is straight; reach_dn / under_dn = front / hind feet moved ahead along the body going down (braced forelegs, hind legs bent under).
+static var slope_pose: StringName = &"goat"
+var _gdy := 0.0                          # goat height correction (m), see _goat_height
+var _pose_s := 0.0                       # how steep: 0 under ~30 degrees .. 1 from ~50 (the goat stands lower only where a stance leg would hang straight)
+var _pose_w := Vector3(1.0, 0.0, 0.0)    # weights (up, down, across) of the slope under the body, they add up to 1
 const CROUCH_MAX_QUAD := 0.03   # quadrupeds hardly crouch (size rule, docs/canon/MOTION.md section 2): the stride is clipped instead
 
 signal push_off(position: Vector3, strength: float)   # A54: a hind foot leaves the ground in a burst (dust)
@@ -195,13 +201,18 @@ func _slope_pose_step(h: float, settle: bool) -> void:
 	var mag := sqrt(_slope_f * _slope_f + _slope_l * _slope_l)
 	var spp: Dictionary = SLOPE_POSES.get(slope_pose, {})
 	if not spp.is_empty() and not _legs.is_empty() and morph.plan != &"legless":
-		tgt = smoothstep(0.15, 0.42, mag)
+		tgt = smoothstep(0.5, 0.95, mag) if spp.has("len_up") else smoothstep(0.15, 0.42, mag)     # the goat comes in from 27 degrees, full at 43: moderate slopes stay as they were
 	_pose_b = tgt if settle else lerpf(_pose_b, tgt, _lp(0.25, h))
 	if tgt == 0.0 and _pose_b < 0.002:
 		_pose_b = 0.0
 	if _home0.size() != morph.legs.size():
 		return
+	_pose_s = smoothstep(0.55, 1.15, mag)
 	var up_w := clampf(_slope_f / maxf(mag, 1e-4), 0.0, 1.0)      # 1 climbing, 0 across or going down
+	var dn_w := clampf(-_slope_f / maxf(mag, 1e-4), 0.0, 1.0)
+	var ac_w := absf(_slope_l) / maxf(mag, 1e-4)
+	var wsum := maxf(up_w + dn_w + ac_w, 1e-4)
+	_pose_w = Vector3(up_w, dn_w, ac_w) / wsum
 	var ns: int = morph.stations.size()
 	for i in range(morph.legs.size()):
 		var m: Dictionary = morph.legs[i]
@@ -212,8 +223,55 @@ func _slope_pose_step(h: float, settle: bool) -> void:
 			continue
 		var t := float(m.station) / float(ns - 1) if ns > 1 else 0.5
 		var hx: float = h0.x + signf(h0.x) * float(spp.splay) * _pose_b * float(m.length)
-		var hz: float = h0.z + lerpf(float(spp.under), float(spp.reach), t) * _pose_b * up_w * float(m.length)
+		var hz: float = h0.z + lerpf(float(spp.under), float(spp.reach), t) * _pose_b * up_w * float(m.length) \
+			+ lerpf(float(spp.get("under_dn", 0.0)), float(spp.get("reach_dn", 0.0)), t) * _pose_b * dn_w * float(m.length)
 		m.home = Vector3(hx, h0.y, hz)
+
+## The share of the leg a stance leg may stretch to: `base` on the flat and under `today`; the goat pose lowers it to its len_* (by the slope's direction).
+func _pose_len(spp: Dictionary, base: float) -> float:
+	if spp.is_empty() or not spp.has("len_up"):
+		return base
+	var k: float = _pose_w.x * float(spp.len_up) + _pose_w.y * float(spp.len_down) + _pose_w.z * float(spp.len_across)
+	return lerpf(base, minf(base, k), _pose_b * _pose_s)
+
+## Goat height loop: the hips go up or down (vertical, smoothed) until the stretched stance leg is between r_lo and r_hi of its length, whatever the body
+## (the leg lengths and the slope decide, not a table per body). Acts with the steepness blend; the planted feet do not move, only the body.
+func _goat_height(root: Transform3D, h: float, settle: bool) -> void:
+	var spp: Dictionary = SLOPE_POSES.get(slope_pose, {})
+	var r_hi: float = lerpf(1.0, float(spp.r_hi), _pose_s)
+	var r_lo: float = lerpf(0.0, float(spp.r_lo), _pose_s)
+	var rmax := 0.0
+	var rmin := 9.0
+	var hmin := 9.0                # lowest hip above the face, perpendicular, in leg lengths: the belly must clear the ground
+	var lsum := 0.0
+	var n := 0
+	for i in range(_legs.size()):
+		var l: Dictionary = _legs[i]
+		if l.swing:
+			continue
+		var m: Dictionary = morph.legs[i]
+		var hip_w: Vector3 = root * Vector3(m.hip.x, m.hip.y, m.hip.z)
+		var ank: Vector3 = l.foot + Vector3.UP * float(m.ankle)
+		var r: float = (hip_w - ank).length() / maxf(float(m.length), 1e-3)
+		rmax = maxf(rmax, r)
+		rmin = minf(rmin, r)
+		hmin = minf(hmin, (hip_w.y - _gy(hip_w.x, hip_w.z)) / sqrt(1.0 + _slope_f * _slope_f + _slope_l * _slope_l) / maxf(float(m.length), 1e-3))
+		lsum += float(m.length)
+		n += 1
+	if n == 0:
+		return
+	var step_m := 0.0
+	var h_floor: float = float(spp.get("hip_min", 0.5)) * _pose_s
+	if hmin < h_floor:
+		step_m = h_floor - hmin                                         # the belly first: up, whatever the legs say
+	elif rmax > r_hi:
+		step_m = maxf(r_hi - rmax, minf(h_floor - hmin, 0.0))
+	elif rmax < r_lo:
+		step_m = (r_lo - rmax)
+	var lm: float = lsum / float(n)
+	var tgt: float = clampf(_gdy + step_m * lm * 0.9, -0.6 * _ref_h, 0.12 * _ref_h) if step_m != 0.0 else _gdy
+	tgt = lerpf(0.0, tgt, _pose_s) if _pose_s < 1.0 else tgt
+	_gdy = tgt if settle else lerpf(_gdy, tgt, _lp(0.5, h))
 
 func _gy(x: float, z: float) -> float:
 	return float(ground.call(x, z)) if ground.is_valid() else 0.0
@@ -630,7 +688,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 				var ramp_s: float = smoothstep(0.5, 1.0, l.u)
 				if ramp_s > 0.0:
 					var hn_s: Vector3 = p + basis * Vector3(_hip_loc[i].x, 0.0, _hip_loc[i].z) + left * _sx.x + fwd * _sz.x + v * l.t_td
-					var lp_s: float = (STRAIGHT_QUAD if morph.plan == &"quadruped" else STRAIGHT) * m.length
+					var lp_s: float = _pose_len(spp, (STRAIGHT_QUAD if morph.plan == &"quadruped" else STRAIGHT)) * m.length
 					var d_s: float = min(Vector2(l.target.x - hn_s.x, l.target.z - hn_s.z).length(), 0.95 * lp_s)
 					caps[i] = l.g_to + sqrt(lp_s * lp_s - d_s * d_s) - m.rest_h
 					scs[i] = ramp_s
@@ -638,7 +696,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 				# inverted pendulum: the hip may not be higher than a straight leg
 				# allows (sprawled legs are not pendulums: they vault less)
 				var hn: Vector3 = p + basis * Vector3(_hip_loc[i].x, 0.0, _hip_loc[i].z) + left * _sx.x + fwd * _sz.x
-				var lp: float = (STRAIGHT_QUAD if morph.plan == &"quadruped" else STRAIGHT) * m.length
+				var lp: float = _pose_len(spp, (STRAIGHT_QUAD if morph.plan == &"quadruped" else STRAIGHT)) * m.length
 				var d: float = min(Vector2(l.foot.x - hn.x, l.foot.z - hn.z).length(), 0.95 * lp)
 				var erect: float = lerpf(1.0 - clamp(abs(m.home.x - m.hip.x) / (0.5 * lp), 0.0, 1.0), 1.0, ERECT_FLOOR if morph.plan == &"quadruped" else 0.0)
 				cap_e = sqrt(lp * lp - d * d) - m.rest_h
@@ -774,9 +832,9 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	var pitch := -atan(slope_b)                    # rotation about +X (left)
 	var roll := atan(c_o) + _bank.x + _gr.x               # rotation about +Z (forward)
 	if not spp.is_empty():
-		roll += _pose_b * (atan(_slope_l * float(spp.roll)) - atan(c_o))
+		roll += _pose_b * (_pose_w.z if spp.has("len_up") else 1.0) * (atan(_slope_l * float(spp.roll)) - atan(c_o))
 	var piv := Vector3(0.0, morph.com.y, morph.com.z)
-	var height: float = a_o + b_o * morph.com.z + _y.x - crouch * _ref_h
+	var height: float = a_o + b_o * morph.com.z + _y.x - crouch * _ref_h + _gdy
 	if not spp.is_empty():
 		height -= _pose_b * lerpf(float(spp.drop_stand), float(spp.drop), _moving) * _ref_h * sqrt(1.0 + _slope_f * _slope_f + _slope_l * _slope_l)     # the drop is across the face
 	if legless:
@@ -784,6 +842,10 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	var origin: Vector3 = p + left * (_sx.x - morph.com.y * sin(_bank.x) * 0.5) + fwd * _sz.x + Vector3.UP * height
 	var rot := Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, roll)
 	var root := Transform3D(basis, origin) * Transform3D(Basis(), piv) * Transform3D(rot, Vector3.ZERO) * Transform3D(Basis(), -piv)
+	if not spp.is_empty() and spp.has("r_hi"):
+		_goat_height(root, h, settle)
+	else:
+		_gdy = lerpf(_gdy, 0.0, _lp(0.25, h)) if absf(_gdy) > 1e-5 else 0.0
 	# --- 14a. girdles: each pair of hips turns toward its leading foot, the
 	# spine bends between stations (rigs read pose.hips and spine_at())
 	var kappa: float = _yawrate / max(_speed_f, 0.5)          # path curvature, 1/m
@@ -876,7 +938,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	var nk: float = max(morph.neck.length, 0.05)
 	var wn: float = clamp(2.2 * sqrt(G / nk), 4.0, 30.0)
 	var stretch: float = -0.25 * min(1.0, fr / 2.0) if morph.plan != &"upright_biped" else 0.0
-	_neck_p = _spring(_neck_p, clamp(-(0.9 if Gait.froude_mode else 0.7) * (slope_b - bt * 0.5) - 0.8 * vy / (nk * wn) + stretch - (_pose_b * float(spp.neck) * _slope_f if not spp.is_empty() else 0.0), -0.8, 0.8), wn, 0.7, h)
+	_neck_p = _spring(_neck_p, clamp(-(0.9 if Gait.froude_mode else 0.7) * (slope_b - bt * 0.5) - 0.8 * vy / (nk * wn) + stretch - (_pose_b * float(spp.neck) * _slope_f if not spp.is_empty() else 0.0), -0.8, 0.8 + (0.5 * _pose_b if not spp.is_empty() else 0.0)), wn, 0.7, h)
 	_neck_y = _spring(_neck_y, clamp(0.35 * _yawrate, -0.6, 0.6) + (float(_sd.head) * sin(TAU * phase + 0.7) * _moving if _style != &"" else 0.0) + (clamp(0.6 * d_int, -0.6, 0.6) if intent_yaw != null else 0.0), wn, 0.8, h)
 	# --- 16. undulation for legless bodies
 	var wave_amp := 0.0
