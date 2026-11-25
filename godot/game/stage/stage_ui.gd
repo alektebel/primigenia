@@ -886,6 +886,7 @@ func _update_world_signs(state: Dictionary) -> void:
 		mm.target = Vector2(float(te.x), float(te.z))
 		mm.target_hostile = bool(te.get("hostile", false))
 	mm.fade = clampf(float(island.icons.alpha), 0.0, 1.0) if island.icons != null else 0.0
+	ui.stamina_ring.map_fade = mm.fade
 	mm.enabled = bool(Game.settings.get("minimap", true))
 	mm.refresh()
 	var hunters := []

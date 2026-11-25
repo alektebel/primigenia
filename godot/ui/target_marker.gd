@@ -23,6 +23,8 @@ var hover_id := -1
 var hover_mode: StringName = Modes.NONE
 var hover_label := ""
 var label_dx := 22.0                 # how far (u) the name sits to the side of the head: the stage clears the hotbar petals
+const HOVER_NAME_S := 0.6            # s: the cursor must rest on a creature this long before its name shows (playtest b8dde2); names_always skips it
+var _hover_dwell := 0.0
 var _a := 0.0                        # fade of the lock, 0..1
 var _clock := 0.0
 
@@ -54,6 +56,8 @@ func clear_lock() -> void:
 	queue_redraw()
 
 func set_hover(id: int, mode: StringName, label: String) -> void:
+	if id != hover_id:
+		_hover_dwell = 0.0
 	hover_id = id
 	hover_mode = mode
 	hover_label = label
@@ -66,11 +70,16 @@ func head_point(id: int) -> Vector2:
 	var p: Vector3 = a.pos + Vector3(0, float(a.height), 0)
 	return Vector2.INF if camera.is_position_behind(p) else camera.unproject_position(p)
 
+## Whether the hovered creature's name is drawn: the setting that keeps names on, or the cursor has rested on it.
+func name_visible() -> bool:
+	return Style.names_always() or _hover_dwell >= HOVER_NAME_S
+
 func _anchor(id: int) -> Dictionary:
 	return anchor_fn.call(id) if anchor_fn.is_valid() and id >= 0 else {}
 
 func _process(dt: float) -> void:
 	_clock += dt
+	_hover_dwell = _hover_dwell + dt if hover_id >= 0 else 0.0
 	_a = Style.approach(_a, 1.0 if locked_id >= 0 else 0.0, dt, 0.18)
 	if locked_id >= 0 or hover_id >= 0 or _a > 0.01:
 		queue_redraw()
@@ -89,7 +98,7 @@ func _draw() -> void:
 		if hp != Vector2.INF:
 			var col := color_of(hover_mode)
 			_chevron(hp + Vector2(0, -Style.u(10.0)), Vector2.DOWN, Color(col, 0.7), Style.u(9.0), Style.u(8.0))
-			if hover_label != "":
+			if hover_label != "" and name_visible():
 				var f := Style.font_sans(true)
 				Style.text(self, f, hp + Vector2(Style.u(14.0), -Style.u(16.0)), hover_label, Style.u(15.0), Color(Palette.BONE, 0.8))
 	if locked_id < 0 or _a <= 0.01:

@@ -25,7 +25,7 @@ func setup(bridge: Node, ground: Callable) -> void:
 		light.shadow_enabled = false
 		root.add_child(light)
 		var label := Label3D.new()
-		label.text = "E · " + Strings.t("shard")
+		label.text = Strings.t("act_shard")
 		label.position.y = 2.4
 		label.font_size = 32
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

@@ -17,6 +17,7 @@ const Words := preload("res://ui/words.gd")
 const Veil := preload("res://ui/veil.gd")
 const RingFx := preload("res://ui/ring_fx.gd")
 const CreatureBars := preload("res://ui/creature_bars.gd")
+const StaminaRing := preload("res://ui/stamina_ring.gd")
 const Note := preload("res://ui/field_note.gd")
 const Menu := preload("res://ui/menu.gd")
 const Stub := preload("res://ui/stub_view.gd")
@@ -73,6 +74,7 @@ var onboarding
 var loadout_panel
 var dig_chip                        # DigChip: the dig entry at the player's feet
 var verb_bar                        # VerbBar: Attack, Befriend, Eat, Observe, Intimidate (verb first, then the creature)
+var stamina_ring                   # StaminaRing: the run bar beside the player's creature
 var marker                          # TargetMarker: red or green arrows on the locked creature
 var nest_prompt                     # NestPrompt: "E: Edit creature" while inside the nest radius
 signal dig_pressed
@@ -89,6 +91,8 @@ var anchor_fn := Callable():
 			bars.anchor_fn = v
 		if marker != null:
 			marker.anchor_fn = v
+		if stamina_ring != null:
+			stamina_ring.anchor_fn = v
 var fight := false
 var player_name := ""
 var dying := false
@@ -136,6 +140,10 @@ func _ready() -> void:
 	root.add_child(marker)
 	marker.camera = camera
 	marker.anchor_fn = anchor_fn
+	stamina_ring = StaminaRing.new()
+	root.add_child(stamina_ring)
+	stamina_ring.camera = camera
+	stamina_ring.anchor_fn = anchor_fn
 	nest_prompt = NestPrompt.new()
 	root.add_child(nest_prompt)
 	nest_prompt.pressed.connect(func() -> void: nest_requested.emit())
@@ -203,6 +211,8 @@ func set_camera(cam: Camera3D) -> void:
 		bars.camera = cam
 	if marker != null:
 		marker.camera = cam
+	if stamina_ring != null:
+		stamina_ring.camera = cam
 
 func set_ground_marks(gm) -> void:
 	ground_marks = gm
@@ -221,6 +231,7 @@ func set_player(pname: String, hp: float, hp_max: float, stamina: float, stamina
 
 func set_run(stamina_1000: int, running: bool) -> void:
 	signs.set_run(stamina_1000, running)
+	stamina_ring.set_run(stamina_1000, running)
 
 ## info: see docs/godot/UI.md (id, name, species, temperament, diet, relationship, resolved, likes, hp, hp_max, world_pos,
 ## body_pos, height, radius_m, fight). Shows the field note and the ground ring and opens the mode ring (no mode is chosen
@@ -519,6 +530,7 @@ func _profile__process(dt: float) -> void:
 	nest_prompt.want = calm and loadout_available and not fight and not dying
 	nest_prompt.modulate.a = 1.0 if calm else 0.0
 	marker.visible = calm
+	stamina_ring.calm = calm
 	quest_card.hide_now = paused or journal.visible or stub.open or dying or loadout_panel.visible_open
 	if not selected.is_empty():
 		_track_ring()
