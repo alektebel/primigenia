@@ -1,6 +1,6 @@
 # Senses plan: sentinel, eyes, heat, tremor, radio (A125, A129, A130)
 
-> **Owner amendments (A133, 2026-11-25):** the underwater sense is **sonar** (echolocation), replacing underwater eyes; its section, physics and price are to be rewritten before its build step. Radio (questions 7-9) is reopened. The other defaults are accepted.
+> **Owner amendments (A133, 2026-11-25):** the underwater sense is **sonar** (echolocation), replacing underwater eyes; its section, physics and price are to be rewritten before its build step. Radio organ and herd array are dropped, questions 7-8 void; the crystal set stays design-only for the civilisation stage (A134). The other defaults are accepted.
 
 Status: **plan, 2026-11-25. Nothing here is approved to build.** The owner asked for this document (A130). Section 12 holds the questions.
 
