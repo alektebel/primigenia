@@ -508,7 +508,7 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	var mode := float(bio["limbs"][pi]["mode"]) if bio.get("limbs", {}).has(pi) else 1.0
 	var segs := maker.make_leg(p["type"], pose, A["p"], a, b, inward_local if CreatureJoints.level > 0 else Vector3.ZERO, mode, clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0), _torso_radius_at(A) if radial == null else 0.0)   # `today` = the old straight-up root
 	if CreatureJoints.level > 0 and radial == null and segs["ridge"]:
-		_add_haunch(A, float(segs["hip_r"]), segs)
+		_add_haunch(A, float(segs["hip_r"]), segs, kd)
 	var leg := CreatureLegChain.new()
 	leg.upper_mat = _limb_skin(segs["up"], 1, a, mode)
 	leg.lower_mat = _limb_skin(segs["lo"], 2, b, mode)
@@ -544,10 +544,13 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 
 
 ## Body-fixed haunch / shoulder mass for one leg (round 3), a child of the hip marker; returned in `segs["haunch"]` for the caller.
-func _add_haunch(A: Dictionary, r: float, segs: Dictionary) -> void:
+func _add_haunch(A: Dictionary, r: float, segs: Dictionary, leg_dir: Vector3) -> void:
 	var n: Vector3 = A["n"]
 	var u: Vector3 = A["u"]
-	var up := u - n * u.dot(n)
+	# The ridge continues the thigh backwards (away from the knee) along the flank: the thigh's own axis, projected on the skin.
+	var up := -leg_dir - n * (-leg_dir).dot(n)
+	if up.length_squared() < .04:
+		up = u - n * u.dot(n)
 	up = up.normalized() if up.length_squared() > .04 else A["t"]
 	var t: Vector3 = A["t"]
 	var g := CreatureParts.haunch_ridge(r, t, n, up, _torso_radius_at(A))

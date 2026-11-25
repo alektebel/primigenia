@@ -912,9 +912,10 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		# both limb ends, the calf starts full behind and tapers. Cursorial mammals and birds (cheetah, ostrich): the joint is narrow.
 		var rj := knee_end_radius(w)
 		var thigh := minf(w * 1.3, rj * 1.34)
-		haunch = torso_r > 0.0 and thigh <= HAUNCH_RHO_MAX * torso_r
+		haunch = mode < 1.5 and torso_r > 0.0 and thigh <= HAUNCH_RHO_MAX * torso_r   # only limbs of muscle on bone: arthropod sclerites have no gluteal mass
 		var ug := _upper_limb(w, a, rj, inward, thigh, haunch).skinify(o, .15)
-		blend_root_shade(ug, a, w, hip_dd if haunch else lerpf(hip_dd, .15, .5), 1.5 if haunch else 1.0)
+		if mode < 1.5:
+			blend_root_shade(ug, a, w, hip_dd if haunch else lerpf(hip_dd, .15, .5), 1.5 if haunch else 1.0)
 		_mesh(ug, "skin", up)
 		hip_r = float(ug.get_meta("hip_r"))
 		_mesh(_lower_limb(w, b, rj).skinify(o, .05), "skin", lo)
@@ -1047,10 +1048,10 @@ static func haunch_ridge(r: float, t: Vector3, n: Vector3, up: Vector3, big_r: f
 		rad.append(rr * (1.0 + .1 * sm))
 	for j in cap_n:
 		var ph := 1.3 * float(j + 1) / float(cap_n)
-		pts.append(-up * (rr * sin(ph)))
+		pts.append(-up * (rr * sin(ph) * .4))     # a flat cap: below the hip the thigh itself must be what shows (a full ball z-fights with it)
 		rad.append(rr * cos(ph))
 	var g := CreatureGeo.alloc_tube(pts.size(), 14)
-	g.fill_tube(pts, rad, 14, t, false)
+	g.fill_tube(pts, rad, 14, n, false)      # frame hint: the outward normal, never parallel to the axis (the spine direction could be)
 	return g
 
 
@@ -1133,7 +1134,7 @@ static func _upper_limb(w: float, a: float, knee_r: float = -1.0, inward := Vect
 		cap_n = 5
 		for j in cap_n:
 			var ph := 1.3 * float(cap_n - j) / float(cap_n)
-			top.append(Vector3(0, rb * sin(ph), 0))
+			top.append(Vector3(0, rb * sin(ph) * .7, 0))     # flattened: it stays inside the ridge, which sinks away from it above the hip
 			top_r.append(rb * cos(ph))
 		pts = top + pts
 		rad = top_r + rad

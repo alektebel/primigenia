@@ -16,7 +16,9 @@ func _run() -> void:
 	var c := Creature.new()
 	stage.world_root.add_child(c)
 	var gs := ""
-	if a[2].begins_with("id:"):
+	if a[2].begins_with("seed:"):
+		gs = JSON.stringify(CreatureFit.random_genome(int(a[2].substr(5))))
+	elif a[2].begins_with("id:"):
 		gs = JSON.stringify(load("res://creature/tools/realism_creatures.gd").genome(a[2].substr(3)))
 	else:
 		gs = FileAccess.get_file_as_string(a[2])
