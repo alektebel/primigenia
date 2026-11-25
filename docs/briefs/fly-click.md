@@ -1,0 +1,6 @@
+# Brief: fly by clicking, infinite flight (A147). Godot only (flight_mode.gd, flight_test.gd, devtools, strings, tests); no core change.
+1. In flight, left press on the ground sets a destination (marker at the hit point; hold and drag moves it): the creature flies there by itself: bank-limited turns, keeps safe height over terrain and trees, climbs when needed, glides when it can, circles and lands (existing landing) at the point. Space flaps/keeps flying as today; any manual A/D/W/S or Ctrl input cancels the order. A click during take-off is remembered. Unreachable (sea, too steep): say so, fly to the nearest point that works.
+   Left drag must still orbit (existing threshold); check the pointer code and the walk order so the click does not also order a walk.
+2. F10 > movement: "infinite flight" on/off (dev only, default off): flight stamina never drops. Persist for the session.
+3. Camera belongs to ui/camera-free: do not edit chase_camera.gd.
+Tests: route reach within 5 m from 8 headings and 3 heights, over a ridge, no terrain hit, manual cancel, stamina on/off, replay unchanged (teleports logged as today); test_flight, play-test, devtools, actions. Evidence: overhead track JPGs.
