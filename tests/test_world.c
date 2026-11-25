@@ -733,7 +733,7 @@ static void debug_ops(void){
     dbg_op(CP_STAGE_DBG_CLOCK,0,5000,0,0,0,0);
     assert(w.clock==5000);
     dbg_op(CP_STAGE_DBG_CLOCK,0,CP_STAGE_DAY_TICKS,0,0,0,-1);
-    dbg_op(CP_STAGE_DBG_FLAGS,0,4,0,0,0,-1);
+    dbg_op(CP_STAGE_DBG_FLAGS,0,8,0,0,0,-1);
     dbg_op(CP_STAGE_DBG_FLAGS,0,3,0,0,0,0);
     assert(w.debug_flags==3);
     dbg_op(CP_STAGE_DBG_FLAGS,0,0,0,0,0,0);
@@ -759,6 +759,12 @@ static void debug_ops(void){
     w.combat.c[0].hp=5;
     dbg_op(CP_STAGE_DBG_HEAL,0,0,60,-1,0,0);
     assert(w.combat.c[0].hp==60&&w.player.hp==60);
+    /* INF_STAMINA in a fight: the combat creature's stamina is topped up at tick end, hp stays, and the flag is accepted next to the others */
+    dbg_op(CP_STAGE_DBG_FLAGS,0,CP_STAGE_FLAG_GOD|CP_STAGE_FLAG_AI_OFF|CP_STAGE_FLAG_INF_STAMINA,0,0,0,0);
+    dbg_op(CP_STAGE_DBG_FLAGS,0,8,0,0,0,-1);
+    w.combat.c[0].stamina=1;w.player.stamina=1;{const float hp_before=w.combat.c[0].hp;cp_stage_step(&w,NULL);
+    assert(w.combat.c[0].stamina==w.player.profile.stamina&&w.player.stamina==w.player.profile.stamina&&w.combat.c[0].hp<=hp_before);}
+    dbg_op(CP_STAGE_DBG_FLAGS,0,0,0,0,0,0);
     /* GOD survives a fight it would lose, and AI_OFF freezes the wild */
     uint64_t plain_hash=0,god_hash=0;
     for(int god=0;god<2;god++){

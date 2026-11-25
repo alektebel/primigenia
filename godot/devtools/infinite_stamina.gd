@@ -1,57 +1,58 @@
 extends Node
-## Dev toggle: infinite move stamina (sprint, jump, dig, combat moves: the C `stamina` of the player). Owner 2026-11-24 (P3 299e28).
-## It goes through the logged HEAL debug op (id 0, hp kept as it is, stamina = max), queued after every tick in which the
-## player's stamina is below its max, so a recorded session carries the ops in its debug log and replays to the same hashes.
-## DEFAULT ON in dev builds that a person plays; OFF (and never bound) under a harness (CPORE_TEST, --script, --test-isolated),
-## with --agent and with --no-infinite-stamina. Not covered: the run latch `run_stamina` (Shift): no debug op reaches it (see the brief report).
+## Dev toggle: infinite stamina (owner 2026-11-24, P3 299e28): the run bar, move stamina (sprint, jump, dig, combat moves) and the
+## fight's creature stay full. The C core does the work: debug flag CP_STAGE_FLAG_INF_STAMINA (bit 4 of the FLAGS debug op) tops
+## the player up at tick end and never touches hp. This node only keeps that bit equal to the toggle with ONE logged FLAGS op
+## (the other bits, god and ai-off, are kept), when the toggle changes or a stage binds. So a recording carries the op and
+## replays to the same hashes, and with the toggle off nothing is ever logged.
+## DEFAULT ON in a dev build a person plays; OFF and never acting under any harness (CPORE_TEST, --script, --test-isolated), with
+## --agent and with --no-infinite-stamina. Nothing is queued during a load: the check runs between frames (_process), so after a
+## scenario load or replay_recipe the toggle is applied afterwards as an explicit logged op.
 
 const TestIsolation := preload("res://devtools/test_isolation.gd")
-const DBG_HEAL := 4
+const DBG_FLAGS := 6
+const FLAG_INF_STAMINA := 4
 
 var on := false
+var harness := false      # true: never acts (tests, scenarios, soak, e2e, loop bot)
 var stage = null
-var heals := 0
 
 ## The default for a fresh dev session: on for a person at the game, off for every harness.
-static func default_on(args: PackedStringArray, harness: bool) -> bool:
-	if harness or "--agent" in args or "--no-infinite-stamina" in args:
+static func default_on(args: PackedStringArray, harness_run: bool) -> bool:
+	if harness_run or "--agent" in args or "--no-infinite-stamina" in args:
 		return false
 	return true
 
 func _ready() -> void:
-	on = default_on(OS.get_cmdline_user_args(), TestIsolation.active())
+	harness = TestIsolation.active()
+	on = default_on(OS.get_cmdline_user_args(), harness)
 
 func bind(s) -> void:
-	if stage != null and is_instance_valid(stage) and stage.ticked.is_connected(_on_tick):
-		stage.ticked.disconnect(_on_tick)
 	stage = s
-	if stage != null:
-		stage.ticked.connect(_on_tick)
+	sync()
 
 func set_on(v: bool) -> void:
 	on = v
+	sync()
 
 func _process(_dt: float) -> void:
 	if Game.stage != stage:
 		bind(Game.stage)
+	else:
+		sync()
 
-## The op that tops the player's stamina up, or {} when there is nothing to do.
-static func op_for(state: Dictionary) -> Dictionary:
-	var ents: Array = state.get("entities", [])
-	if ents.is_empty():
-		return {}
-	var e: Dictionary = ents[0]
-	var hp := float(e.get("hp", 0.0))
-	if hp <= 0.0:
-		return {}
-	if float(e.get("stamina", 0.0)) >= float(e.get("stamina_max", 1e30)) - 1e-3:
-		return {}
-	return {"op": DBG_HEAL, "id": 0, "x": hp, "z": -1.0}
+## The FLAGS value that makes the bit equal to the toggle, or -1 when the world already has it.
+static func flags_to_set(cur_flags: int, want: bool) -> int:
+	var f := (cur_flags | FLAG_INF_STAMINA) if want else (cur_flags & ~FLAG_INF_STAMINA)
+	return f if f != cur_flags else -1
 
-func _on_tick(state: Dictionary) -> void:
-	if not on or stage == null:
-		return
-	var op := op_for(state)
-	if not op.is_empty():
-		stage.queue_debug(op)
-		heals += 1
+## Logs one FLAGS op when the world's bit differs from the toggle. Returns true when it did.
+func sync() -> bool:
+	if harness or stage == null or stage.cur.is_empty():
+		return false
+	var f := flags_to_set(int(stage.cur.get("flags", 0)), on)
+	if f < 0:
+		return false
+	var rc: int = stage.debug_now({"op": DBG_FLAGS, "a": f})
+	if rc == 0:
+		stage.cur = stage.world.state()    # the flags show in cur at once, so the next frame does not repeat the op
+	return rc == 0

@@ -170,12 +170,12 @@ static func _speed(reg) -> void:
 		reg.choices["run speed"].desc = _speed_desc(cur_walk[0], cur_run[0]) + "run Froude number (motion parameter sprint_k), Shift or Ctrl.",
 		true, {"desc": _speed_desc(0.24, 2.2) + "run Froude number (motion parameter sprint_k), Shift or Ctrl."})
 
-## Infinite stamina (owner, P3 299e28): the node Dev.infinite_stamina queues the logged HEAL op while it is on. Default on for a person at
-## the game, off under a harness; the node decides, this choice only shows it and flips it. Covers move stamina, not the run latch.
+## Infinite stamina (owner, P3 299e28): Dev.infinite_stamina keeps the C debug flag INF_STAMINA equal to this choice with one logged FLAGS op.
+## Default on for a person at the game, off under a harness (the node decides). Covers the run bar, move stamina and the fight's creature.
 static func _stamina(reg) -> void:
 	var node = Dev.infinite_stamina if Dev != null else null
 	var def := "on" if node != null and node.on else "off"
 	reg.add_choice("infinite stamina", "movement", ["on", "off"], def,
 		func(): return "on" if node != null and node.on else "off",
 		func(v): if node != null: node.set_on(v == "on"), true,
-		{"desc": "dev: the player's stamina (sprint, jump, dig, combat moves) is topped up after every tick through the logged HEAL op, so recorded sessions replay to the same hashes. Default on in dev builds you play, off in tests, scenarios, the agent and the loop bot. The run latch (Shift) is not covered."})
+		{"desc": "dev: run bar, move stamina and the fight's stamina stay full (C debug flag, one logged op, hp untouched). Default on in dev builds you play, off in tests, scenarios, the agent and the loop bot."})
