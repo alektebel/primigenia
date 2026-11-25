@@ -1858,7 +1858,7 @@ static int pack_follow(CpStageWorld *w,int i,int k){
     const CpStageCreature *p=&w->player;
     const float d=dist(e,p);
     if(pk->mode[k]==CP_PACK_HOME){
-        if(d>CP_PACK_RESUME)return 0;
+        if(d>CP_PACK_RESUME||w->respawn_ticks>0||w->parts.lost)return 0;   /* not while the player is down: it goes home first */
         pk->mode[k]=CP_PACK_FOLLOW;e->returning=0;pk->timer[k]=0;   /* the player is back: it follows again */
     }
     if(d>CP_PACK_GIVE_UP){pack_home(w,k);return 0;}

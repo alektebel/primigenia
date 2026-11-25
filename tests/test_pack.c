@@ -442,6 +442,97 @@ static void step4(void){
     }
 }
 
+/* ---- step 5: leave and death ---- */
+static int until_over(int max){for(int t=0;t<max&&w.active>=0;t++)cp_stage_step(&w,NULL);return w.active<0;}
+static void step5(void){
+    /* the wild dies: companions follow again, one kill, the reward once, to the player */
+    {
+        const Spot c[2]={{3,4,0},{2,6,0}};   /* the friend is right behind the enemy and the player stands still */
+        arena(c,2,1);
+        w.debug_flags|=CP_STAGE_FLAG_GOD;
+        for(int t=0;t<200&&w.pack.mode[0]!=CP_PACK_FIGHT;t++)cp_stage_step(&w,NULL);
+        assert(w.pack.mode[0]==CP_PACK_FIGHT);
+        heal(1,1);   /* one hit left */
+        assert(until_over(400));
+        assert(w.outcome==CP_STAGE_VICTORY&&w.wild[0].dead);
+        assert(ev_count(CP_STAGE_EV_KILL)==1&&w.social.kills[3]==1&&w.social.dna_by_source[CP_DNA_KILL]==6);
+        assert(w.pack.mode[0]==CP_PACK_FOLLOW&&w.pack.cidx[0]==-1&&w.pack.slot[0]==1);
+        CpStageEvent e;assert(last_event(CP_STAGE_EV_FRIEND_LEFT,&e)&&e.by==2&&e.move==CP_PACK_LEFT_OVER);
+        assert(ev_count(CP_STAGE_EV_FRIEND_JOINED)==ev_count(CP_STAGE_EV_FRIEND_LEFT));
+        PASS("when the wild one dies the friends follow again; one kill, one reward, to the player");
+    }
+    /* under 30 % hp: retreat run, then no rejoining */
+    {
+        const Spot c[2]={{3,4,0},{2,-3,0}};
+        arena(c,2,1);
+        w.debug_flags|=CP_STAGE_FLAG_GOD;
+        w.wild[0].profile.hp=w.wild[0].hp=100000;
+        for(int t=0;t<200&&w.pack.mode[0]!=CP_PACK_FIGHT;t++)cp_stage_step(&w,NULL);
+        assert(w.pack.mode[0]==CP_PACK_FIGHT);
+        const float low=w.wild[1].profile.hp*.25f;
+        heal(2,low);
+        steps(2);
+        assert(w.pack.mode[0]==CP_PACK_RETREAT&&w.pack.cidx[0]==-1&&!w.combat.c[2].alive);
+        assert(w.wild[1].hp>=low-1&&w.wild[1].hp<=low+.01f);
+        CpStageEvent e;assert(last_event(CP_STAGE_EV_FRIEND_LEFT,&e)&&e.move==CP_PACK_LEFT_HP);
+        const float x0=w.wild[1].x;
+        steps(20);
+        assert(fabsf(w.wild[1].x-x0)>1.f);   /* it runs */
+        steps(200);
+        assert(w.pack.mode[0]==CP_PACK_FOLLOW&&w.combat.n==3&&!w.combat.c[2].alive);   /* wounded, it does not rejoin */
+        assert(w.wild[1].hp>=low-1&&w.wild[1].hp<=low+.01f);
+        PASS("under 30 % hp it retreats at a run and does not rejoin; its wounds stay");
+    }
+    /* the wild one flees (timid, hurt): companions leave */
+    {
+        const Spot c[2]={{0,4,0},{2,-3,0}};   /* a Rondo enemy */
+        arena(c,2,1);
+        w.debug_flags|=CP_STAGE_FLAG_GOD;
+        w.wild[0].profile.hp=w.wild[0].hp=1000;
+        assert(cp_stage_command(&w,"attack #1 bite")==0);
+        steps(3);
+        assert(w.pack.mode[0]==CP_PACK_FIGHT);
+        heal(1,100);   /* below half of 1000 */
+        steps(3);
+        assert(w.pack.mode[0]==CP_PACK_FOLLOW&&w.active>=0);
+        CpStageEvent e;assert(last_event(CP_STAGE_EV_FRIEND_LEFT,&e)&&e.move==CP_PACK_LEFT_FLED);
+        PASS("when the wild one flees the friends let it go");
+    }
+    /* death is real */
+    {
+        const Spot c[2]={{3,6,0},{2,5,0}};   /* the friend between the player and the enemy: the enemy's nearest */
+        arena(c,2,1);
+        w.debug_flags|=CP_STAGE_FLAG_GOD;
+        w.wild[0].profile.hp=w.wild[0].hp=100000;
+        w.wild[1].profile.hp=40;w.wild[1].hp=14;
+        for(int t=0;t<400&&!w.wild[1].dead;t++)cp_stage_step(&w,NULL);
+        assert(w.wild[1].dead&&w.wild[1].hp==0);
+        assert(cp_stage_pack_slot(&w,1)==-1&&cp_stage_pack_count(&w)==0&&w.pack.cidx[0]==-1);
+        CpStageEvent e;assert(last_event(CP_STAGE_EV_FRIEND_LEFT,&e)&&e.by==2&&e.move==CP_PACK_LEFT_DIED);
+        assert(w.social.c[1].bonded);   /* the bond is a record; the slot is free */
+        char *ob=malloc(1<<17);
+        assert(cp_stage_observe_v(&w,ob,1<<17,2)>0&&strstr(ob,"\"type\":\"friend_left\"")&&strstr(ob,"\"state\":\"carcass\""));
+        free(ob);
+        PASS("a companion can die: remains, free slot, event");
+    }
+    /* the player dies: the friends go home */
+    {
+        const Spot c[2]={{3,3,0},{2,-4,0}};
+        arena(c,2,1);
+        w.parts.eggs=3;   /* a hatchling lives on: the player respawns */
+        w.wild[1].home_x=-40;   /* its home is far, so going home is something to do */
+        w.wild[0].profile.hp=w.wild[0].hp=100000;
+        for(int t=0;t<200&&w.pack.mode[0]!=CP_PACK_FIGHT;t++)cp_stage_step(&w,NULL);
+        assert(w.pack.mode[0]==CP_PACK_FIGHT);
+        heal(0,1);
+        assert(until_over(600));
+        assert(w.outcome==CP_STAGE_DEATH);
+        assert(w.pack.mode[0]==CP_PACK_HOME&&w.wild[1].returning);
+        CpStageEvent e;assert(last_event(CP_STAGE_EV_FRIEND_LEFT,&e)&&e.move==CP_PACK_LEFT_PLAYER_DIED);
+        PASS("when the player dies the friends flee home");
+    }
+}
+
 
 int main(void){
     step1();
@@ -449,6 +540,7 @@ int main(void){
     step2_field();
     step3();
     step4();
+    step5();
     printf("pack: all passed\n");
     return 0;
 }
