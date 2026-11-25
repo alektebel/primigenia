@@ -1,5 +1,6 @@
 #include "cpore/world.h"
 #include "cpore/steer.h"
+#include "cpore/flora.h"
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
@@ -544,6 +545,122 @@ static float walk_dist(float hx,float hz,int ticks){
     float x0=w.player.x,z0=w.player.z;
     for(int i=0;i<ticks;i++)cp_stage_step(&w,&a);
     return sqrtf((w.player.x-x0)*(w.player.x-x0)+(w.player.z-z0)*(w.player.z-z0));
+}
+/* ---- island-realism M3: cover and trunks in the field; the field hash covers both ---- */
+static void trunk_field(void){
+    static uint8_t cover[FN*FN];
+    static CpStageTrunk rec[3];
+    static int32_t start[16*16+1],index[3];   /* 64 cells * 4 m = 256 m, 16 m buckets */
+    static CpStageTrunks tr;
+    field_build(0);
+    const uint64_t terrain_hash=fld.hash;
+    /* a bare field keeps the terrain hash untouched */
+    {CpStageField f=fld;cp_stage_field_seal(&f,terrain_hash);assert(f.hash==terrain_hash);}
+    for(int i=0;i<FN*FN;i++)cover[i]=(uint8_t)(i%FN<32?200:1);   /* west half dense undergrowth, east half light; nothing is 0 */
+    cover[10*FN+10]=0;                                           /* one trail cell */
+    rec[0]=(CpStageTrunk){0,0,.5f,15,CP_FLORA_SP_NIEBLON};
+    rec[1]=(CpStageTrunk){40,-30,.7f,18,CP_FLORA_SP_NIEBLON};
+    rec[2]=(CpStageTrunk){-90,90,1.6f,30,CP_FLORA_SP_MADRE};
+    assert(cp_stage_trunks_cells(FN*FCELL)==16&&cp_stage_trunks_index(&tr,rec,3,FN*FCELL,start,index)==0&&tr.count==3);
+    CpStageField f=fld;f.cover=cover;f.trunks=&tr;
+    cp_stage_field_seal(&f,terrain_hash);
+    const uint64_t base=f.hash;
+    assert(base!=terrain_hash);
+    {   /* every member is covered */
+        CpStageField g=f;uint8_t keep=cover[100];cover[100]^=1;cp_stage_field_seal(&g,terrain_hash);assert(g.hash!=base);cover[100]=keep;
+        rec[1].r=.71f;cp_stage_field_seal(&g,terrain_hash);assert(g.hash!=base);rec[1].r=.7f;
+        rec[2].species=CP_FLORA_SP_NIEBLON;cp_stage_field_seal(&g,terrain_hash);assert(g.hash!=base);rec[2].species=CP_FLORA_SP_MADRE;
+        g.cover_slow=.4f;cp_stage_field_seal(&g,terrain_hash);assert(g.hash!=base);
+        g.cover_slow=0;g.trail_bonus=.15f;cp_stage_field_seal(&g,terrain_hash);assert(g.hash!=base);
+        g.trail_bonus=0;cp_stage_field_seal(&g,terrain_hash);assert(g.hash==base);   /* deterministic: same inputs, same hash */
+        g.cover=NULL;cp_stage_field_seal(&g,terrain_hash);assert(g.hash!=base);
+    }
+    /* a snapshot made on one field refuses another with different trunks (the field hash is in the header) */
+    {
+        CpStageField other=f;rec[0].x=1;cp_stage_field_seal(&other,terrain_hash);rec[0].x=0;
+        assert(other.hash!=f.hash);
+        cp_stage_setup_default(&setup,42);setup.terrain=CP_STAGE_FIELD;setup.n=0;setup.nest_x=-50;setup.nest_z=0;
+        memset(&w,0,sizeof w);assert(cp_stage_attach_field(&w,&f)==0&&cp_stage_reset(&w,&setup)==0);
+        static uint8_t blob[48+offsetof(CpStageWorld,field)];
+        assert(cp_stage_snapshot(&w,blob,sizeof blob)>0);
+        static CpStageWorld r;memset(&r,0,sizeof r);
+        assert(cp_stage_restore(&r,blob,sizeof blob,&other)==CP_STAGE_SNAP_ERR_FIELD);
+        memset(&r,0,sizeof r);assert(cp_stage_restore(&r,blob,sizeof blob,&f)==CP_STAGE_SNAP_OK);
+    }
+    /* trunks are circle obstacles: the spatial hash finds the same trunks as a brute-force scan, and can_walk refuses what they cover */
+    f.cover_slow=0;f.trail_bonus=0;cp_stage_field_seal(&f,terrain_hash);
+    memset(&w,0,sizeof w);assert(cp_stage_attach_field(&w,&f)==0&&cp_stage_reset(&w,&setup)==0);
+    for(int k=0;k<4000;k++){
+        const float x=-120+240*(float)((k*7919)%1000)/1000.f,z=-120+240*(float)((k*104729)%1000)/1000.f,r=.3f+(float)(k%5)*.6f;
+        int brute=0;
+        for(int i=0;i<3;i++)if(sqrtf((x-rec[i].x)*(x-rec[i].x)+(z-rec[i].z)*(z-rec[i].z))<rec[i].r+r)brute=1;
+        assert(cp_stage_trunk_hit(&w,x,z,r)==brute);
+    }
+    assert(!cp_stage_can_walk(&w,-10,0,10,0,.6f));      /* straight through the trunk at the origin */
+    assert(cp_stage_can_walk(&w,-10,5,10,5,.6f));       /* 5 m beside it */
+    assert(cp_stage_can_walk(&w,-10,1,10,1,.1f));       /* 1 m beside it, reach .6 */
+    assert(!cp_stage_can_walk(&w,-10,1,10,1,.6f));      /* reach 1.1 */
+    /* a body that starts inside a trunk's reach may leave it, but a move that gets nearer or runs through it is refused: the old test compared
+     * only the end points, so a long move from inside the reach straight through the trunk passed (m3 steering: can_walk refused at r 4.0 what it
+     * allowed at r 4.5, and the planner's segments ran through trunks). Trunk at the origin, radius .5. */
+    assert(!cp_stage_can_walk(&w,-4.6f,0,8,0,4.5f));    /* starts at 4.6 (< 5.0), runs through the trunk */
+    assert(!cp_stage_can_walk(&w,-4.6f,0,8,0,4.0f));    /* the same for the plain body */
+    assert(cp_stage_can_walk(&w,-4.6f,0,-12,0,4.5f));   /* leaving it is fine */
+    assert(cp_stage_can_walk(&w,-4.6f,0,-4.6f,12,4.5f));/* sideways, not getting nearer: fine */
+    assert(!cp_stage_can_walk(&w,-4.6f,3,8,0,4.5f));    /* passing close, gets nearer: refused */
+    /* speed: 1 with both tunings 0; with them on, dense undergrowth slows, a trail speeds, light undergrowth barely slows */
+    assert(cp_stage_ground_speed(&w,-100,-100)==1.f&&cp_stage_ground_speed(&w,cc(10),cc(10))==1.f);
+    f.cover_slow=CP_FIELD_COVER_SLOW_PLAN;f.trail_bonus=CP_FIELD_TRAIL_BONUS_PLAN;cp_stage_field_seal(&f,terrain_hash);
+    memset(&w,0,sizeof w);assert(cp_stage_attach_field(&w,&f)==0&&cp_stage_reset(&w,&setup)==0);
+    assert(fabsf(cp_stage_ground_speed(&w,cc(10),cc(10))-1.15f)<1e-6f);
+    assert(fabsf(cp_stage_ground_speed(&w,cc(5),cc(30))-(1.f-.4f*200.f/255.f))<1e-5f);
+    assert(cp_stage_ground_speed(&w,cc(50),cc(30))>.998f);
+    puts("PASS trunk field: hash covers cover, trunks and tunings; obstacles; speed factors");
+}
+/* ---- m3 steering: a wall of trunks with one opening that no cell line passes through; a 4 m body goes through it round the trunks,
+ * and where no opening is wide enough the order ends instead of pushing for ever ---- */
+static void trunk_wall(void){
+    static CpStageTrunk rec[64];
+    static int32_t start[16*16+1],index[64];
+    static CpStageTrunks tr;
+    static CpStageField f;
+    field_build(0);
+    const uint64_t terrain_hash=fld.hash;
+    for(int pass=0;pass<2;pass++){
+        int n=0;
+        /* a wall along x=0, trunks 9 m apart (the 4 m body needs 10 between centres), except one 14 m opening centred at z=13 when pass==0 */
+        for(float z=-126;z<=126;z+=9){
+            if(pass==0&&z>7&&z<19)continue;
+            rec[n++]=(CpStageTrunk){0,z,.5f,15,CP_FLORA_SP_NIEBLON};
+        }
+        if(pass==0){rec[n++]=(CpStageTrunk){0,6,.5f,15,CP_FLORA_SP_NIEBLON};rec[n++]=(CpStageTrunk){0,20,.5f,15,CP_FLORA_SP_NIEBLON};}
+        assert(cp_stage_trunks_cells(FN*FCELL)==16&&cp_stage_trunks_index(&tr,rec,n,FN*FCELL,start,index)==0);
+        f=fld;f.trunks=&tr;cp_stage_field_seal(&f,terrain_hash);
+        cp_stage_setup_default(&setup,42);
+        setup.terrain=CP_STAGE_FIELD;setup.n=0;setup.nest_x=-40;setup.nest_z=-30;
+        setup.player.radius_cm=400;
+        memset(&w,0,sizeof w);
+        assert(cp_stage_attach_field(&w,&f)==0&&cp_stage_reset(&w,&setup)==0);
+        CpStageInput go={.verb=CP_STAGE_GO,.x=40,.z=-30};
+        const int rc=cp_stage_order(&w,&go);
+        int ticks=0,stalls=0,overlap=0;
+        if(rc==0)while(w.order.verb==CP_STAGE_GO&&ticks<8000){
+            cp_stage_step(&w,NULL);ticks++;
+            if(w.blocked_reason)stalls++;
+            overlap|=cp_stage_trunk_hit(&w,w.player.x,w.player.z,4.f-.01f);
+        }
+        const float left=sqrtf((w.player.x-40)*(w.player.x-40)+(w.player.z+30)*(w.player.z+30));
+        if(pass==0){
+            printf("  trunk wall with a 14 m opening: rc %d, %d ticks, %d stalled, %.1f m from the goal\n",rc,ticks,stalls,left);
+            assert(rc==0&&left<3.f&&!overlap&&stalls<=20);
+        }
+        else{
+            printf("  trunk wall without an opening: rc %d, %d ticks, %d stalled, %.1f m from the goal, order verb %d\n",rc,ticks,stalls,left,w.order.verb);
+            fflush(stdout);assert(rc!=0||(w.order.verb==CP_STAGE_NONE&&left>3.f));   /* refused up front, or ended short: never an endless GO */
+            assert(ticks<8000&&!overlap);
+        }
+    }
+    puts("PASS trunk wall: through the opening round the trunks, refused or ended where the gap is too narrow");
 }
 static void field_mode(void){
     /* reset needs a field */
@@ -1100,6 +1217,8 @@ int main(void) {
     numeric_boundaries();
     snapshots();
     field_mode();
+    trunk_field();
+    trunk_wall();
     field_fight();
     debug_ops();
     nav_contract();

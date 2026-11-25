@@ -4,7 +4,8 @@ extends SceneTree
 ## Wheel over a part scales it, joints drag without a mode, spine arrows extend neck and tail, a click on a limb
 ## opens the actuator ring (and nothing else changes actuation).
 
-const Studio := preload("../ui/studio.gd")
+## Loaded at run time: studio.gd names the `Game` autoload (loop_event), which a preload cannot resolve in a --script run
+## (compile error, then _init never ran and the process idled until the timeout).
 
 var fails := 0
 var checks := 0
@@ -82,7 +83,8 @@ func leg_index() -> int:
 	return -1
 
 func _init() -> void:
-	ui = Studio.new()
+	await process_frame     # the autoloads join the tree on the first frame
+	ui = load("res://studio/ui/studio.gd").new()
 	root.add_child(ui)
 	await _frames(6)
 	m = ui.model
@@ -562,7 +564,7 @@ func t_topbar() -> void:
 		var sv := SubViewport.new()
 		sv.size = sz
 		root.add_child(sv)
-		var st = Studio.new()
+		var st = load("res://studio/ui/studio.gd").new()
 		sv.add_child(st)
 		await _frames(5)
 		for lg in ["es", "en"]:
@@ -619,7 +621,7 @@ func t_nest_drawer() -> void:
 	var sv := SubViewport.new()
 	sv.size = Vector2i(1024, 600)
 	root.add_child(sv)
-	var st = Studio.new()
+	var st = load("res://studio/ui/studio.gd").new()
 	st.nest_world = w
 	st.nest_genome = doc_model.doc
 	sv.add_child(st)
