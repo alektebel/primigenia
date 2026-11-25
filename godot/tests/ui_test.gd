@@ -705,6 +705,7 @@ func test_loadout_ui() -> void:
 	ok(ui.petals.state_at(0) == &"cooling" and is_equal_approx(ui.petals.cooldown_at(0), 0.5) and ui.petals.state_at(1) == &"ready", "a cooling petal shows the part still to wait")
 	ui.set_cooldowns([0.0, 0.0, 0.0, 0.0])
 	ok(ui.petals.state_at(0) == &"ready", "and is ready when the move is")
+	_attack_bar_checks(ui)
 	ui.set_mode(Modes.BEFRIEND)
 	ok(ids(ui.abilities) == ["sing", "dance", "charm", "pose"], "other modes keep their own abilities")
 	ui.set_mode(Modes.ATTACK)
@@ -1120,3 +1121,67 @@ func _frames(n: int) -> void:
 
 func _marks(m) -> int:
 	return int(m.get("last_marks")) if "last_marks" in m else -1
+
+
+# A142/A143: the attack bar at the bottom centre, its fill, states and shake (headless: model and geometry only; the pixel
+# checks are in tests/attack_bar_test.gd).
+func _attack_bar_checks(ui) -> void:
+	var pt = ui.petals
+	var QuestCard := preload("res://ui/quest_card.gd")
+	var Signs := preload("res://ui/quiet_signs.gd")
+	for vs in [Vector2(1280, 720), Vector2(1024, 600), Vector2(1920, 1080), Vector2(3440, 1440)]:
+		pt.view_size = vs
+		var rect: Rect2 = pt.bar_rect()
+		var xs := []
+		for i in 4:
+			xs.append(pt.petal_pos(i).x)
+		ok(xs[0] < xs[1] and xs[1] < xs[2] and xs[2] < xs[3], "bar slots run left to right in slot order at %s" % [vs])
+		ok(absf((xs[0] + xs[3]) * 0.5 - vs.x * 0.5) < 0.5 and pt.petal_pos(0).y > vs.y * 0.7, "the bar is centred in the bottom part at %s" % [vs])
+		ok(Rect2(Vector2(Style.u(24.0), Style.u(24.0)), vs - Vector2(Style.u(48.0), Style.u(48.0))).encloses(rect), "the bar keeps safe margins at %s (%s)" % [vs, rect])
+		for i in 3:
+			ok(pt.petal_pos(i + 1).x - pt.petal_pos(i).x >= Style.u(24.0) * 2.0, "slots do not overlap each other at %s" % [vs])
+		var quest: Rect2 = Rect2(Vector2(Style.u(QuestCard.MARGIN), Style.u(QuestCard.MARGIN)), Vector2(Style.u(QuestCard.WIDTH), Style.u(260.0)))
+		var stats := Rect2(Vector2(0, vs.y - Style.u(110.0)), Vector2(Style.u(Signs.LINE_X + Signs.LINE_LEN + 60.0), Style.u(110.0)))
+		var nest := Rect2(Vector2(Style.u(34.0), vs.y - Style.u(130.0)), Vector2(Style.u(180.0), Style.u(48.0)))
+		var map := Rect2(Vector2(vs.x - Style.u(190.0), 0), Vector2(Style.u(190.0), Style.u(190.0)))
+		var whisper := Rect2(Vector2(vs.x * 0.5 - Style.u(260.0), vs.y - Style.u(66.0)), Vector2(Style.u(520.0), Style.u(66.0)))
+		for pair in [["quest text", quest], ["stats and health", stats], ["nest prompt", nest], ["minimap", map], ["whisper", whisper]]:
+			ok(not rect.intersects(pair[1]), "the bar does not cover the %s at %s" % [pair[0], vs])
+	pt.view_size = Vector2(1280, 720)
+	# the fill rises from the bottom: charge = 1 - fraction left; a move without a cooldown has none
+	for f in [0.0, 0.25, 0.5, 0.75, 1.0]:
+		pt.set_cooldowns([f, 0.0, 0.0, 0.0])
+		var c: float = pt.charge_at(0)
+		var level: float = pt.fill_level(0, pt.bar_pos(0), Style.u(24.0))
+		var sp: Vector2 = pt.shape_span(0, pt.bar_pos(0), Style.u(24.0))
+		ok(is_equal_approx(c, 1.0 - f) and is_equal_approx((sp.y - level) / (sp.y - sp.x), 1.0 - f), "fill at cooldown %.2f is %.2f of the icon, measured from the bottom" % [f, 1.0 - f])
+	ok(pt.has_cooldown(0) and not pt.has_cooldown(2) and pt.charge_at(2) < 0.0, "an empty slot has no fill")
+	pt.set_items([{"id": "bite", "name": "Bite", "move": 0, "role": "basic", "stamina": 9, "cooldown": 0}, {"id": "spit", "name": "Spit", "move": 3, "role": "poke", "stamina": 12, "cooldown": 30}], Modes.ATTACK)
+	pt.set_cooldowns([0.4, 0.4])
+	ok(pt.charge_at(0) < 0.0, "no fill on a move without a cooldown")
+	ok(pt.charge_at(1) > 0.59 and pt.charge_at(1) < 0.61, "a cooldown move shows its charge")
+	# distinct states
+	pt.set_items(ui.loadout_abilities, Modes.ATTACK)
+	pt.set_cooldowns([0.0, 0.0, 0.0, 0.0])
+	pt.set_conditions(["stamina", "range", "", ""])
+	ok(pt.state_at(0) == &"tired" and pt.state_at(1) == &"far" and pt.state_at(3) == &"ready" and pt.state_at(2) == &"empty", "stamina, range, ready and empty are four states")
+	pt.set_cooldowns([0.5, 0.0, 0.0, 0.0])
+	ok(pt.state_at(0) == &"cooling", "cooling beats the condition badge for the state")
+	# an early press shakes, a ready press lights
+	pt.set_cooldowns([0.0, 0.0, 0.0, 0.0])
+	pt.set_conditions(["", "", "", ""])
+	pt.press(0)
+	ok(pt.state_at(0) == &"active" and pt._shake[0] == 0.0, "a ready press lights the slot")
+	pt._pressed_t[0] = 0.0
+	pt.set_cooldowns([0.5, 0.0, 0.0, 0.0])
+	pt.press(0)
+	ok(pt._shake[0] > 0.0 and pt.state_at(0) == &"cooling", "an early press shakes the slot and does not light it")
+	# the ready flash fires when the cooldown ends
+	pt.set_cooldowns([0.0, 0.0, 0.0, 0.0])
+	ok(pt._flash[0] > 0.0 and pt._flash[0] <= 0.25, "a soft flash (<= 250 ms) when the move is ready again")
+	ok(Strings.t("bar_stamina") != "bar_stamina" and Strings.t("bar_range") != "bar_range", "the bar's state words exist in the table")
+	# the bar is Attack only: Befriend keeps its arc above the target
+	var bar0: Vector2 = pt.petal_pos(0)
+	ui.set_mode(Modes.BEFRIEND)
+	ok(not pt.bar_mode() and pt.petal_pos(0) != bar0, "Befriend keeps the petals around the target")
+	ui.set_mode(Modes.ATTACK)

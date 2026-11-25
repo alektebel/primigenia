@@ -19,6 +19,9 @@ const TABLE := {
 	"recipe_hinted": ["Bone, jaw, spines… there is a pattern.", "Hueso, mandíbula, espinas… hay un patrón."],
 	"recipe_known": ["Back spines and a carnivore jaw turn bones into darts.", "Las espinas dorsales y la mandíbula carnívora convierten huesos en dardos."],
 	"recipe_mastered": ["The bones fly true.", "Los huesos vuelan certeros."],
+	# the attack bar: why a ready move will not fire (shown beside its name)
+	"bar_stamina": ["too tired", "sin aguante"],
+	"bar_range": ["too far", "muy lejos"],
 	# modes (ring)
 	"befriend": ["Befriend", "Amistad"],
 	"attack": ["Attack", "Atacar"],
