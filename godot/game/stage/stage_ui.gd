@@ -119,6 +119,7 @@ func setup(island_node: Node3D, name_text: String) -> void:
 	ui.menu.setting_changed.connect(func(key: String, v) -> void:
 		if key == "edit_anywhere":
 			stage.edit_anywhere = bool(v))
+	ui.menu.camera_action.connect(island.camera_menu_action)
 	ui.gift_pressed.connect(give_gift)
 	ui.gift_cycle_pressed.connect(cycle_gift)
 	ui.pause_toggled.connect(_on_pause)
