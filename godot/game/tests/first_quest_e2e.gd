@@ -349,7 +349,7 @@ func _friend() -> void:
 				sui.lock_target(target)             # the pursuit was cancelled (a fight, a move key): lock it again
 			if tick() - last_say >= 300:
 				last_say = tick()
-				say("friend pursuit: me %.0f,%.0f d %.1f order %d blocked %s speed %.2f" % [float(me().x), float(me().z), dist_to(target), int(state().order.verb), str(state().get("blocked", "")), float(me().speed)])
+				say("friend pursuit: body r %d cm; me %.1f,%.1f target #%d %.1f,%.1f d %.1f order %d blocked %s speed %.2f" % [int(me().get("radius_cm", 0)), float(me().x), float(me().z), target, float(en.x), float(en.z), dist_to(target), int(state().order.verb), str(state().get("blocked", "")), float(me().speed)])
 			var act: Dictionary = state().social.action
 			if tick() != last_run_tick and dist_to(target) >= 8.0 and int(act.verb) == 0:
 				# (8 m, not 9: the beat keys below start under 8 m, so a creature that backs off to 8-9 m after a skill left the bot standing
