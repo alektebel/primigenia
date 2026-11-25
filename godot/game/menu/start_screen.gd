@@ -260,6 +260,8 @@ func _layout() -> void:
 		if absf(dy) < rad:
 			rw = minf(448.0, c.x - sqrt(rad * rad - dy * dy) - CLEAR - COL_X)
 		rw = maxf(rw, 320.0)
+		if Ruler.min_gap(rw) < 8.0:
+			rw = minf(rw + 32.0, 480.0)     # spec s5: widen to 480, never shrink the type (Spanish 'Industria' and 'Espacio')
 	ruler.position = Vector2(COL_X - 10, line_y - Ruler.TOP)
 	ruler.size = Vector2(rw + 20, Ruler.TOP + 14 + 40)
 	ruler.ruler_w = rw
@@ -583,6 +585,20 @@ class Ruler extends Control:
 
 	func mark_x(i: int) -> float:
 		return 10.0 + ruler_w * float(i) / 5.0
+
+	## Smallest gap between two neighbouring labels at ruler width w (first label left-aligned, last right-aligned, the rest centred, size 18).
+	static func min_gap(w: float) -> float:
+		var f: Font = Style.font_sans(true)
+		var ws := []
+		for k in KEYS:
+			ws.append(f.get_string_size(Strings.t(k), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x)
+		var step := w / 5.0
+		var worst := 1e9
+		for i in 5:
+			var right: float = (step * i + ws[i]) if i == 0 else (step * i + ws[i] * 0.5)
+			var left: float = (step * 5 - ws[5]) if i == 4 else (step * (i + 1) - ws[i + 1] * 0.5)
+			worst = minf(worst, left - right)
+		return worst
 
 	func nearest(x: float) -> int:
 		return clampi(roundi((x - 10.0) / ruler_w * 5.0), 0, 5)

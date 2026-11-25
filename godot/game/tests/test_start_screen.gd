@@ -151,6 +151,7 @@ func _run() -> void:
 	# layout: the text column and the ruler sit where the spec puts them; nothing is wider than the column
 	await _frames(2)
 	ok(s.title_label.position.is_equal_approx(Vector2(64, 50)), "title at (64, 50)")
+	ok(s.ruler.min_gap(s.ruler.ruler_w) >= 8.0, "English: ruler labels clear each other by 8 px (gap %.1f)" % s.ruler.min_gap(s.ruler.ruler_w))
 	ok(s.ruler_rect().position.x >= 54.0 and s.ruler_rect().end.x <= 64.0 + 448.0 + 20.0, "the ruler is at most 448 wide")
 	m.queue_free()
 	await _frames(2)
@@ -166,6 +167,7 @@ func _run() -> void:
 	s.select(2)
 	ok(s.name_label.text == "Banda" and s.soon_label.text == "Próximamente", "Spanish locked epoch: Banda, Próximamente")
 	ok(not m.legacy_label.visible, "the legacy line hides on a locked epoch")
+	ok(s.ruler.min_gap(s.ruler.ruler_w) >= 8.0, "Spanish: ruler labels clear each other by 8 px (gap %.1f at width %.0f)" % [s.ruler.min_gap(s.ruler.ruler_w), s.ruler.ruler_w])
 	m.queue_free()
 	await _frames(2)
 	game.settings["language"] = "en"
