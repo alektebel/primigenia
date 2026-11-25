@@ -50,9 +50,8 @@ static func apply(chase, s: Dictionary) -> void:
 static func preset(name: String) -> Dictionary:
 	var v := {"camera/distance": 1.0, "camera/height": 0.0, "camera/tilt": 0.0, "camera/fov": 48.0, "camera/side": 0.0, "camera/keep_angle": false, "z": 0.0}
 	if name == "landscape":
-		v["camera/distance"] = 1.5
+		v["camera/distance"] = 1.3       # the chase view's creature already sits low in the frame (aim 1.5 body heights up); a lower angle puts the horizon in the upper third
 		v["camera/height"] = -4.0
-		v["camera/tilt"] = 10.0
 		v["camera/fov"] = 60.0
 		v["z"] = 0.15
 	return v

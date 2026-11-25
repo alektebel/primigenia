@@ -239,10 +239,12 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 		z = z_target
 	z = z_target if absf(z_target - z) < 1e-4 else clampf(z, 0.0, 1.0)
 	distance = curve_distance(z) * _dist_k()
-	if dist_mul < 1.0:
-		# a closer view never crops the creature: keep at least the distance that frames its height (or today's, if that is nearer)
-		var need := height * maxf(look_height(), 1.0 - look_height()) / (tan(deg_to_rad(fov_base) * 0.5) * FRAME_MARGIN)
-		distance = maxf(distance, minf(curve_distance(z), need))
+	if dist_mul < 1.0 or fov_base < 48.0:
+		# a closer or narrower view never crops the creature: keep at least the distance that frames its height (or today's, widened for a narrower lens, if that is nearer)
+		var lh := maxf(height * look_height(), 0.8)         # the look-at point is never lower than 0.8 m above the ground
+		var need := maxf(lh, height - lh) / (tan(deg_to_rad(fov_base) * 0.5) * FRAME_MARGIN)
+		var ref := curve_distance(z) * maxf(1.0, tan(deg_to_rad(24.0)) / tan(deg_to_rad(fov_base) * 0.5))
+		distance = maxf(distance, minf(ref, need))
 	# the orbit pitch goes back with the yaw (not while standing still, not in free orbit)
 	if (_reset or (moving and manual == 0.0 and not _stay)) and not orbit_active:
 		if dt > 0.0:
@@ -253,7 +255,12 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 	var base_pitch := curve_pitch(z)
 	if keep_angle:
 		base_pitch = lerpf(curve_pitch(Z_CHASE), base_pitch, smoothstep(0.7, 1.0, z))      # the wheel moves the distance only, until the map
-	look_pitch = clampf(base_pitch + orbit_pitch + deg_to_rad(height_deg) * (1.0 - mb), LOOK_MIN, MAX_PITCH)
+	var raise := deg_to_rad(height_deg) * (1.0 - mb)
+	if raise < 0.0:
+		base_pitch = maxf(base_pitch + raise, FLOOR_PITCH)      # the height setting never tips the view up past the creature (looking at the sky is the orbit's)
+	else:
+		base_pitch += raise
+	look_pitch = clampf(base_pitch + orbit_pitch, LOOK_MIN, MAX_PITCH)
 	pitch = maxf(look_pitch, FLOOR_PITCH)
 	var h := height
 	# the discrete first-order follow (player moved first, then eased) lags by dt (1-k)/k = about tau - dt/2: lead by exactly that
