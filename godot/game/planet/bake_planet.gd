@@ -430,12 +430,61 @@ func _preview(h: PackedFloat32Array, wet: PackedByteArray, path: String) -> void
 	sheet.save_jpg(path, 0.9)
 	print("preview ", path)
 
+## Round 6 (A116): the home bay is an open, broken bay, not a round basin. Real basis: drowned-valley (ria) and fjord coasts, e.g. the Bay of Fundy and Cook Inlet:
+## a basin of irregular outline (two lobes and headlands) with a wide, funnel-shaped mouth to the sea on the east, narrow side inlets cut into the western land,
+## and an irregular scatter of islets of unequal size, some at the mouth. Same centre as before (the largest islet is still home), so the screen position is unchanged.
+func _vh(ix: int, iy: int) -> float:
+	var n := (ix * 73856093) ^ (iy * 19349663) ^ 0x2545F49
+	n = (n ^ (n >> 13)) * 1274126177
+	n = n ^ (n >> 16)
+	return float(n & 0xFFFFFF) / 16777215.0
+
+func _vn(x: float, y: float) -> float:
+	var ix := int(floor(x))
+	var iy := int(floor(y))
+	var fx := x - float(ix)
+	var fy := y - float(iy)
+	fx = fx * fx * (3.0 - 2.0 * fx)
+	fy = fy * fy * (3.0 - 2.0 * fy)
+	return lerpf(lerpf(_vh(ix, iy), _vh(ix + 1, iy), fx), lerpf(_vh(ix, iy + 1), _vh(ix + 1, iy + 1), fx), fy)
+
+## Distance (degrees) from p to the segment a-b.
+func _seg(p: Vector2, a: Vector2, b: Vector2) -> Vector2:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / maxf(ab.dot(ab), 1e-6), 0.0, 1.0)
+	return Vector2((p - (a + ab * t)).length(), t)
+
+## Signed water field of the bay at local tangent coordinates (x east, y north, degrees): positive inside the water.
+func _bay_field(x: float, y: float) -> float:
+	var p := Vector2(x, y)
+	var th := atan2(y - 0.1, x + 0.3)
+	var rb := 3.0 + 0.95 * cos(2.0 * (th - 0.7)) + 0.55 * cos(3.0 * th + 1.1)
+	var s := rb - (p - Vector2(-0.3, 0.1)).length()
+	# the mouth: a funnel to the east, wide and bent to the south-east, widening from 2.3 to 6 degrees across
+	if x > -0.5:
+		var xc := clampf(x, 0.0, 16.0)
+		var yc := -0.40 * xc + 0.5 * sin(xc * 0.5) + 2.6 * (_vn(xc * 0.55 + 9.0, 4.2) - 0.5)
+		var hw := (2.3 + 0.26 * xc) * (0.72 + 0.56 * _vn(xc * 0.62 + 3.0, 1.7))
+		s = maxf(s, hw - absf(y - yc) - 9.0 * smoothstep(13.5, 17.0, x) - maxf(0.0, -x) * 2.0)
+	# side inlets: narrow, sinuous, cut into the land on the west, north and south
+	var inl := [[Vector2(-2.4, 1.6), Vector2(-5.3, 3.6), 0.34], [Vector2(-2.9, -0.7), Vector2(-6.6, -1.2), 0.42], [Vector2(-1.2, -2.6), Vector2(-3.0, -5.6), 0.30], [Vector2(-0.5, 2.7), Vector2(0.8, 5.4), 0.28]]
+	for k in inl.size():
+		var ia: Vector2 = inl[k][0]
+		var ib: Vector2 = inl[k][1]
+		var wob := Vector2(-(ib - ia).y, (ib - ia).x).normalized()
+		var q := p + wob * 0.45 * sin(p.length() * 2.1 + float(k) * 1.7)
+		var sd := _seg(q, ia, ib)
+		var hwid: float = inl[k][2] * (1.0 - 0.55 * sd.y) + 0.12
+		s = maxf(s, hwid - sd.x)
+	# a ragged outline at three scales
+	s += 0.55 * (_vn(x * 1.1 + 7.0, y * 1.1 + 3.0) - 0.5) + 0.34 * (_vn(x * 2.7 + 1.0, y * 2.7 + 9.0) - 0.5) + 0.16 * (_vn(x * 6.3 + 5.0, y * 6.3 + 2.0) - 0.5)
+	return s
+
 func _carve_home(h: PackedFloat32Array) -> void:
 	var hd := Geom.dir_of(Geom.HOME_LAT, Geom.HOME_LON)
-	# bay of 9 degrees (radius 4.5), shallow shelf water, and an arc of 5 islets; the largest (1.2 deg across) stands for home
-	var islets := [[0.0, 0.0, 0.60], [1.9, 40.0, 0.38], [2.6, 110.0, 0.30], [2.2, 185.0, 0.26], [3.0, 250.0, 0.22]]
+	var isl := [[0.0, 0.0, 0.60], [2.3, 1.4, 0.34], [4.0, -1.6, 0.28], [5.5, 0.7, 0.22], [-1.9, -1.7, 0.26], [1.0, -2.4, 0.20], [1.55, -2.9, 0.15], [-1.3, 2.2, 0.22], [3.1, 0.2, 0.14], [-3.2, 0.6, 0.18]]
 	var cl := cos(deg_to_rad(Geom.HOME_LAT))
-	var lat_span := 9.0
+	var lat_span := 17.0
 	var lon_span := lat_span / maxf(cl, 0.2)
 	var east := Vector3(cos(deg_to_rad(Geom.HOME_LON)), 0, -sin(deg_to_rad(Geom.HOME_LON)))
 	var north := hd.cross(east).normalized()
@@ -450,17 +499,21 @@ func _carve_home(h: PackedFloat32Array) -> void:
 			if absf(dl) > lon_span:
 				continue
 			var dr := Geom.dir_of(lat, lon)
-			var d := rad_to_deg(acos(clampf(dr.dot(hd), -1.0, 1.0)))
+			var lx := rad_to_deg(asin(clampf(dr.dot(east), -1.0, 1.0)))
+			var ly := rad_to_deg(asin(clampf(dr.dot(north), -1.0, 1.0)))
 			var i := y * W + x
-			if d < 4.5:
-				var t := 1.0 - smoothstep(3.3, 4.5, d)
-				var target := Geom.SEA - 0.012 - 0.012 * (1.0 - d / 4.5)
+			var sf := _bay_field(lx, ly)
+			if sf > -0.3:
+				var t := smoothstep(-0.12, 0.2, sf)
+				var target := Geom.SEA - 0.012 - 0.014 * clampf(sf / 3.0, 0.0, 1.0)
 				h[i] = lerpf(h[i], minf(h[i], target), t)
-			for isl in islets:
-				var ca := deg_to_rad(isl[1])
-				var c := hd * cos(deg_to_rad(isl[0])) + (east * cos(ca) + north * sin(ca)) * sin(deg_to_rad(isl[0]))
-				var di := rad_to_deg(acos(clampf(dr.dot(c.normalized()), -1.0, 1.0)))
-				var sg: float = isl[2] * 0.6
+			for q in isl:
+				var ddx: float = lx - float(q[0])
+				var ddy: float = ly - float(q[1])
+				var di := sqrt(ddx * ddx + ddy * ddy)
+				var sg: float = float(q[2]) * 0.6
+				if di > sg * 6.0:
+					continue
 				var bump := exp(-di * di / (2.0 * sg * sg))
 				if bump > 0.02:
 					h[i] = maxf(h[i], Geom.SEA - 0.012 + 0.05 * bump)
@@ -959,13 +1012,13 @@ func _bake_lights() -> void:
 		gt += tamp[i] * exp(-pow(a / (c.w * 1.7), 2.));
 		prox = max(prox, tamp[i] * exp(-pow(dg / (cs * 2.8), 2.)));
 		prox2 = max(prox2, tamp[i] * exp(-pow(dg / (cs * 1.6), 2.)));
-		node = max(node, tamp[i] * exp(-pow(dg / (.45 + .25 * cs), 2.)));
+		node = max(node, tamp[i] * exp(-pow(dg / (.20 + .10 * cs), 2.)));   // round 6: a node is a point, not a disc
 		halo += tbig[i] * tamp[i] * exp(-pow(dg / (cs * 1.5), 2.));
 		halo2 += tamp[i] * (tbig[i] * .55 + .45) * exp(-pow(dg / (cs * 3.4), 2.));
 	}
 	float dens = gt * mask * (.65 + .7 * no(w * 22. + 3.));
-	float d1 = pts(w * 34., clamp(dens * 6.0, 0., 1.), 26.);   // round 4: smaller points, no solid fill, so a town is a handful of lights and not a blob
-	float d2 = pts(w * 70., clamp(dens * 4.0, 0., 1.), 30.);
+	float d1 = pts(w * 34., clamp(dens * 6.0, 0., .82), 26.);   // round 6: the densest fields thinned (the probability of a light is capped, so a core is dotted, not solid)   // round 4: smaller points, no solid fill, so a town is a handful of lights and not a blob
+	float d2 = pts(w * 70., clamp(dens * 4.0, 0., .55), 30.);
 	float strings = exp(-rd * rd / 2.) * pts(w * 60., .55, 40.) * .9 * ss(.02, .15, prox);
 	float green = clamp((d1 + .6 * d2) * ss(.03, .14, dens) + strings * .8, 0., 1.) * lm;
 	// B: routed trunk lines, fine branches along coasts and valleys, bright nodes, sprawl
@@ -975,15 +1028,15 @@ func _bake_lights() -> void:
 	float cm = max(exp(-pow(max(cd, 0.) / BR_COAST, 2.)), exp(-rd * rd / 4.));
 	float branch = (br1 + .7 * br2) * cm * ss(.03, .30, prox);
 	float sprawl = ss(.34, .80, prox * (.7 + .6 * no(w * 9. + 5.))) * (1. - .6 * ss(.6, .95, alt)) * (.45 + .55 * max(cm, exp(-pow(max(cd, 0.) / 40., 2.))));
-	float spg = .30 + .95 * clamp(pts(w * 60., .75, 12.) + .5 * pts(w * 120., .6, 14.), 0., 1.);
-	float net = clamp(max(max(max(tr * (.75 + .25 * no(w * 50.)), BR_AMP * branch), node), SPR_AMP * sprawl * spg) * lm + .04 * halo * lm, 0., 1.);
+	float spg = .06 + 1.10 * clamp(pts(w * 60., .75, 12.) + .5 * pts(w * 120., .6, 14.), 0., 1.);
+	float net = clamp(max(max(max(tr * (.75 + .25 * no(w * 50.)), BR_AMP * branch), node), SPR_AMP * sprawl * spg) * lm, 0., 1.);   // round 6: no halo disc round a city
 	// A: space-age fill, dots of varying density, brighter near the towns; sparse cool points at sea
 	float dens2 = clamp(1.0 * f3(w * 4. + 3.) - .52 + 1.7 * prox2, 0., 1.);
 	float urban = ss(.30, .75, dens2);
 	float dotsU = clamp(pts(w * 46., .55, 34.) + .7 * pts(w * 80., .40, 40.), 0., 1.);   // round 4: discrete city lights, dark countryside, no milky blanket
 	float dotsR = clamp(pts(w * 46., .03, 34.) + .5 * pts(w * 80., .02, 40.), 0., 1.);
 	float big = pts(w * 24., .55, 60.) * clamp(prox * 1.4, 0., 1.);
-	float fill = (.0 + .90 * mix(dotsR, dotsU, urban * urban) + .60 * big + .10 * (branch + tr)+ .02 * halo + .012 * halo2) * lm * (1. - .35 * ss(.55, .95, alt));
+	float fill = (.0 + .90 * mix(dotsR, dotsU, urban * urban) + .22 * big + .10 * (branch + tr)) * lm * (1. - .35 * ss(.55, .95, alt));
 	float sea = clamp(pts(w * 22., .14, 200.), 0., 1.) * (1. - lm);
 	COLOR = sqrt(vec4(clamp(rf, 0., 1.), green, net, clamp(fill + sea, 0., 1.)));   // sqrt-coded: the tails keep their precision in 8 bits
 	""", "uniform sampler2D geo : filter_linear;\nuniform sampler2D roads : filter_linear;\nuniform vec4 fire[128];\nuniform float famp[128];\nuniform vec4 town[128];\nuniform float tamp[128];\nuniform float tbig[128];\nconst float COAST_W = 12.;\nconst float BR_N1 = 26.;\nconst float BR_N2 = 22.;\nconst float BR_COAST = 14.;\nconst float BR_AMP = .32;\nconst float SPR_AMP = .30;\n")

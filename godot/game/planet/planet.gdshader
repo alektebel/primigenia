@@ -184,6 +184,8 @@ void fragment() {
 	lit = mix(lit, vec3(0.52, 0.42, 0.29) * (day + 0.01), smog * 0.22);
 	// round 4, Cell: the sea is not flat black, the murk lights it faintly; the glow of the cracks lights the murk over the night side
 	lit += (1.0 - lm) * prim * vec3(0.030, 0.015, 0.008) * (0.30 + 0.70 * day) * (1.0 + 1.2 * pow(1.0 - n.z, 2.0)) * gain * 0.4;
+	// round 6 (A116): from Band on, starlit sea at night, a little stronger over the shallow water, so a bay or a hole in the clouds never reads as a black disc
+	lit += (1.0 - lm) * (1.0 - ice) * ss(1.3, 2.0, e) * night * vec3(0.0075, 0.0215, 0.0480) * (0.45 + 0.55 * sh) * (1.0 - 0.6 * ss(0.9, 1.0, rr));
 	lit += prim * vec3(0.0035, 0.0016, 0.0008) * (1.0 + 0.8 * lm) * night + (1.0 - lm) * prim * vec3(0.010, 0.0045, 0.0022) * night;
 	// lava (Cell): thin cracks from the fine tile under a coarse mask, never on the limb
 	float ridge = 1.0 - abs(2.0 * dt.r - 1.0);
