@@ -5,6 +5,7 @@ extends Node3D
 ## dig, soil flies from under your front feet. Presentation only: nothing here feeds back into the world except the order itself.
 
 const Strings := preload("res://ui/strings.gd")
+const DigAnim := preload("res://actions/dig_anim.gd")
 
 const NEAR_LABEL := 7.0       # metres within which a bed shows its key
 const PUFF_RANGE := 80.0      # metres within which a bed puffs dust
@@ -58,6 +59,8 @@ func _build_bed(b: Dictionary) -> void:
 	var patch := _mat(Color("5d6030") if wing else Color("4f6030"), 1.0)         # paler, drier grass than the meadow (dark values: the island sun is strong)
 	var dry := _mat(Color("6e5c3c"), 1.0)
 	var crack := _mat(Color("2a2118"), 1.0)
+	for m in [patch, dry, crack]:
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var bone := _mat(Color("a79b80"), 0.8)
 	var glass := _mat(Color("1b2128"), 0.12, 0.55)
 	var r: float = b.r
@@ -67,12 +70,9 @@ func _build_bed(b: Dictionary) -> void:
 		var d := sqrt(rng.randf()) * r * 0.85
 		var x := cx + cos(a) * d
 		var z := cz + sin(a) * d
-		var disc := CylinderMesh.new()
-		disc.top_radius = rng.randf_range(0.4, 0.8)
-		disc.bottom_radius = disc.top_radius
-		disc.height = 0.03
-		disc.radial_segments = 14
-		_piece(root, disc, dry if i % 3 else patch, Vector3(x, ground.call(x, z) + 0.03, z), Vector3(0, rng.randf() * TAU, 0))
+		var rr := rng.randf_range(0.4, 0.8)
+		rng.randf()                                   # (the disc used to take a random turn; a round patch does not need one)
+		_patch(root, dry if i % 3 else patch, x, z, rr, 0.015)
 	# cracks: thin dark slivers fanning out from the middle
 	for i in 11:
 		var a := rng.randf() * TAU
@@ -80,10 +80,8 @@ func _build_bed(b: Dictionary) -> void:
 		var d0 := rng.randf_range(0.2, r * 0.6)
 		var x := cx + cos(a) * d0
 		var z := cz + sin(a) * d0
-		var box := BoxMesh.new()
-		box.size = Vector3(len, 0.012, 0.045)
-		var mi := _piece(root, box, crack, Vector3(x, ground.call(x, z) + 0.05, z), Vector3(0, -a + rng.randf_range(-0.4, 0.4), 0))
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var turn := -a + rng.randf_range(-0.4, 0.4)
+		_ribbon(root, crack, x, z, Vector2(cos(turn), -sin(turn)), len, 0.045, 0.025)
 	# bone splinters sticking out of the ground
 	for i in (7 if wing else 4):
 		var a := rng.randf() * TAU
@@ -163,7 +161,73 @@ func _soft_quad(size: float) -> QuadMesh:
 	q.material = m
 	return q
 
+## Flat things on a slope float on one side and sink on the other, so everything laid on the ground takes its height vertex by vertex
+## from the same visual ground the terrain mesh follows (dig-look: the "plank" on the steep slope was a horizontal lathe).
+## Vertices are in the parent's frame (world for the bed pieces, whose parent sits at the origin).
+func _gy(x: float, z: float) -> float:
+	return float(ground.call(x, z))
+
+func _patch(parent: Node3D, material: Material, cx: float, cz: float, r: float, lift: float) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var seg := 14
+	for ring in 2:                                      # a centre fan and one outer band, so a curved slope is followed too
+		var r0 := 0.0 if ring == 0 else r * 0.5
+		var r1 := r * 0.5 if ring == 0 else r
+		for s in seg:
+			var a0 := TAU * s / seg
+			var a1 := TAU * (s + 1) / seg
+			var p00 := _gv(cx, cz, r0, a0, lift)
+			var p01 := _gv(cx, cz, r0, a1, lift)
+			var p10 := _gv(cx, cz, r1, a0, lift)
+			var p11 := _gv(cx, cz, r1, a1, lift)
+			for v in [p00, p10, p01, p01, p10, p11]:
+				st.add_vertex(v)
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = material
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+func _gv(cx: float, cz: float, r: float, a: float, lift: float) -> Vector3:
+	var x := cx + cos(a) * r
+	var z := cz + sin(a) * r
+	return Vector3(x, _gy(x, z) + lift, z)
+
+func _ribbon(parent: Node3D, material: Material, cx: float, cz: float, dir: Vector2, length: float, width: float, lift: float) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 5
+	var side := Vector2(-dir.y, dir.x) * width * 0.5
+	var rowsl := []
+	var rowsr := []
+	for i in n + 1:
+		var c := Vector2(cx, cz) + dir * length * (float(i) / n - 0.5)
+		var l := c + side
+		var r := c - side
+		rowsl.append(Vector3(l.x, _gy(l.x, l.y) + lift, l.y))
+		rowsr.append(Vector3(r.x, _gy(r.x, r.y) + lift, r.y))
+	for i in n:
+		for v in [rowsl[i], rowsr[i], rowsl[i + 1], rowsl[i + 1], rowsr[i], rowsr[i + 1]]:
+			st.add_vertex(v)
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = material
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
 # --- holes -----------------------------------------------------------------------------------------------------------
+
+## A lathe vertex: the profile's height above the ground under that very vertex (not above the ground at the hole's centre).
+func _lathe_v(root: Node3D, gy: float, pr: Vector2, a: float) -> Vector3:
+	var lx := cos(a) * pr.x
+	var lz := sin(a) * pr.x
+	var w := root.transform * Vector3(lx, 0.0, lz)
+	return Vector3(lx, _gy(w.x, w.z) - gy + pr.y, lz)
 
 func _build_hole(h: Dictionary) -> void:
 	var key := "%.2f,%.2f" % [float(h.x), float(h.z)]
@@ -187,10 +251,10 @@ func _build_hole(h: Dictionary) -> void:
 		for s in seg:
 			var a0 := TAU * s / seg
 			var a1 := TAU * (s + 1) / seg
-			var p00 := Vector3(cos(a0) * profile[i].x, profile[i].y, sin(a0) * profile[i].x)
-			var p01 := Vector3(cos(a1) * profile[i].x, profile[i].y, sin(a1) * profile[i].x)
-			var p10 := Vector3(cos(a0) * profile[i + 1].x, profile[i + 1].y, sin(a0) * profile[i + 1].x)
-			var p11 := Vector3(cos(a1) * profile[i + 1].x, profile[i + 1].y, sin(a1) * profile[i + 1].x)
+			var p00 := _lathe_v(root, gy, profile[i], a0)
+			var p01 := _lathe_v(root, gy, profile[i], a1)
+			var p10 := _lathe_v(root, gy, profile[i + 1], a0)
+			var p11 := _lathe_v(root, gy, profile[i + 1], a1)
 			var c := Color("1d1610") if i < 2 else (Color("3b2d1f") if i < 4 else Color("5b4a36"))
 			for tri in [[p00, p10, p01], [p01, p10, p11]]:
 				for v in tri:
@@ -262,13 +326,38 @@ func _tick(state: Dictionary) -> void:
 			_holes[k].queue_free()
 			_holes.erase(k)
 	var digging := int(dig.get("digging", 0))
-	if digging > 0:
-		# soil flies from just in front of the creature, in the direction it faces
-		var fwd := Vector2(float(me.fx), float(me.fz))
-		var gx: float = float(me.x) + fwd.x * 0.9
-		var gz: float = float(me.z) + fwd.y * 0.9
-		_dig_fx.global_position = Vector3(gx, float(ground.call(gx, gz)) + 0.1, gz)
-		_dig_fx.emitting = (digging % 4) < 3
-	else:
-		_dig_fx.emitting = false
+	_me = Vector3(float(me.x), 0.0, float(me.z))
+	_fwd = Vector2(float(me.fx), float(me.fz))
 	_was_digging = digging
+	_soil()
+
+var _me := Vector3.ZERO
+var _fwd := Vector2.ZERO
+
+func _process(_dt: float) -> void:
+	if _dig_fx != null and _was_digging > 0:
+		_soil()
+
+## Soil flies from where the digging paws (or mouth) are, backwards, when the body animation says so (actions/dig_anim.gd);
+## otherwise from just in front of the creature in the direction it faces.
+func _soil() -> void:
+	if _dig_fx == null:
+		return
+	if _was_digging <= 0:
+		_dig_fx.emitting = false
+		return
+	var kick: Dictionary = DigAnim.kick
+	if bool(kick.on):
+		_dig_fx.global_position = kick.pos
+		_dig_fx.direction = kick.dir
+		_dig_fx.initial_velocity_min = 1.4 * float(kick.power)
+		_dig_fx.initial_velocity_max = 2.6 * float(kick.power)
+		_dig_fx.emitting = true
+		return
+	_dig_fx.direction = Vector3.UP
+	_dig_fx.initial_velocity_min = 1.4
+	_dig_fx.initial_velocity_max = 2.6
+	var gx: float = _me.x + _fwd.x * 0.9
+	var gz: float = _me.z + _fwd.y * 0.9
+	_dig_fx.global_position = Vector3(gx, float(ground.call(gx, gz)) + 0.1, gz)
+	_dig_fx.emitting = (_was_digging % 4) < 3

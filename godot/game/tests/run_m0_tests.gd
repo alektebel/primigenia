@@ -33,6 +33,7 @@ const TESTS := [
 	"res://game/tests/test_plant_gaze.gd",
 	"res://game/tests/test_first_quest.gd",
 	"res://game/tests/test_verb_target.gd",
+	"res://game/tests/test_dig_look.gd",
 ]
 
 var checks := 0
