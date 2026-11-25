@@ -19,6 +19,7 @@ static func register(reg, island, console_registry = null) -> void:
 	_wingbeat(reg, island)
 	_look(reg)
 	_light(reg)
+	_sky(reg, island)
 	_camera(reg, island)
 	_world(reg)
 	_overlays(reg, console_registry)
@@ -68,6 +69,34 @@ static func _light(reg) -> void:
 		if v != "live" and st != null:
 			st.debug_now({"op": DBG_CLOCK, "a": int(LIGHT_HOURS[v] * TICKS_PER_HOUR)}),
 		true, {"desc": "jumps the clock: dawn 6:48, day 12:30, dusk 18:12, night 0:00 (a logged debug op)."})
+
+## H2, the real sky (docs/briefs/sky-h2.md). `sky` painted (default until the owner approves) | real; quality low always stays painted.
+## Knobs, neutral values in brackets: exposure x1.0, sun warmth 0.0, haze x1.0 (the Mie coefficients; the LUTs rebuild on a worker thread).
+static func _sky(reg, _island) -> void:
+	var Atmo := preload("res://game/island/atmosphere.gd")
+	reg.add_choice("sky", "sky", ["painted", "real"], "painted",
+		func(): return Atmo.current.mode if is_instance_valid(Atmo.current) else Atmo.mode_default,
+		func(v):
+			Atmo.mode_default = v
+			if is_instance_valid(Atmo.current):
+				Atmo.current.set_mode(v),
+		false, {"desc": "painted = today's gradient sky; real = Hillaire 2020 atmosphere (sky-view LUT, sun disc). Quality low keeps painted. Night is painted either way. Clouds are the same on both."})
+	reg.add("sky/exposure", "sky", 0.25, 4.0, 0.05, Atmo.EV_NEUTRAL,
+		func(): return Atmo.current.exposure if is_instance_valid(Atmo.current) else Atmo.EV_NEUTRAL,
+		func(v): if is_instance_valid(Atmo.current): Atmo.current.set_knobs(v, Atmo.current.warmth, Atmo.current.haze))
+	reg.add("sky/warmth", "sky", -1.0, 1.0, 0.05, Atmo.WARMTH_NEUTRAL,
+		func(): return Atmo.current.warmth if is_instance_valid(Atmo.current) else Atmo.WARMTH_NEUTRAL,
+		func(v): if is_instance_valid(Atmo.current): Atmo.current.set_knobs(Atmo.current.exposure, v, Atmo.current.haze))
+	reg.add("sky/haze", "sky", 0.2, 4.0, 0.05, Atmo.HAZE_NEUTRAL,
+		func(): return Atmo.current.haze if is_instance_valid(Atmo.current) else Atmo.HAZE_NEUTRAL,
+		func(v): if is_instance_valid(Atmo.current): Atmo.current.set_knobs(Atmo.current.exposure, Atmo.current.warmth, v))
+	# ARTISTIC multipliers (A111): saturation neutral 1.0 (default SAT_ART), adapt neutral 1.0 = full adaptation, 0 = fixed exposure (default ADAPT_ART).
+	reg.add("sky/saturation", "sky", 0.6, 2.0, 0.05, Atmo.SAT_ART,
+		func(): return Atmo.current.saturation if is_instance_valid(Atmo.current) else Atmo.SAT_ART,
+		func(v): if is_instance_valid(Atmo.current): Atmo.current.set_look(v, Atmo.current.adapt))
+	reg.add("sky/adapt", "sky", 0.0, 1.0, 0.05, Atmo.ADAPT_ART,
+		func(): return Atmo.current.adapt if is_instance_valid(Atmo.current) else Atmo.ADAPT_ART,
+		func(v): if is_instance_valid(Atmo.current): Atmo.current.set_look(Atmo.current.saturation, v))
 
 static func _camera(reg, island) -> void:
 	reg.add_choice("view", "camera", ["default", "close", "mid", "far", "tactical"], "default", Callable(), func(v):

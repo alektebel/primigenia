@@ -1,0 +1,20 @@
+PASS  rest position puts home at x = 0.6900 w (got 0.6900)
+forward: from 250.0 deg, 46 frames over 877 ms, spin angles [250.0, 301.1, 305.4, 307.3, 310.4, 313.6, 316.1, 318.7, 321
+PASS  forward run ends at the rest position (0.00)
+PASS  forward run only ever turns in the planet's direction
+PASS  forward run is finished
+PASS  forward run: home at x = 0.6900 w
+backward: from 100.0 deg, 45 frames over 680 ms, spin angles [100.0, 32.5, 28.4, 23.2, 20.8, 18.0, 16.3, 15.1, 13.9, 12.
+PASS  backward run only ever turns back
+PASS  backward run ends at the rest position (0.00)
+PASS  backward run: home at x = 0.6900 w
+goto1: from 200.0 deg, 25 frames over 743 ms, spin angles [200.0, 269.2, 286.0, 303.4, 307.1, 311.7, 316.1, 319.2, 322.3
+PASS  go_to(1) ends at epoch 1 (1.000)
+PASS  go_to(1) put the planet at its rest position (0.00)
+PASS  reduced motion: no tween running
+PASS  reduced motion: jumped to rest at once (0.000)
+PASS  reduced motion: home at x = 0.6900 w
+PASS  reduced motion: the planet stays still afterwards
+resume: from 120.0 deg, 26 frames over 806 ms, spin angles [120.6, 107.5, 88.5, 84.7, 75.1, 63.4, 43.3, 32.0, 23.9, 15.1
+PASS  rotation resumes after the focus (0.61 -> 6.48)
+RESULT: 0 check(s) failed

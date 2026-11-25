@@ -1,0 +1,24 @@
+Planet round 6 (A116). Software GL (llvmpipe) under xvfb; grey test at 640x360, clock frozen at 20 s, libration 0. Thresholds unchanged.
+Launch grey test: 55 checks, 0 failed (grey-test-output.txt). Round 5 baseline re-run before any change: 55 checks, 0 failed.
+Per epoch (night share / lit / night mean / day mean / day std / day whites):
+  Cell      0.447 / 0.0608 / 43.7 / 103.3 /  8.2 / 0.000   (round 5: .447 .061 43.8 103.3 8.2)
+  Creature  0.207 / 0.0000 /  5.6 / 124.6 / 54.0 / 0.129   (126.8 / 54.2 / .129)
+  Band      0.261 / 0.0069 / 10.2 / 106.6 / 54.9 / 0.083   (108.4 / 55.4 / .082)
+  Realm     0.344 / 0.0349 / 16.0 / 112.9 / 52.5 / 0.080   (115.3 / 53.8 / .078; lit .0497)
+  Industry  0.418 / 0.1417 / 36.3 /  96.7 / 28.5 / 0.000   (lit .1372)
+  Space     0.515 / 0.1595 / 46.4 / 100.7 / 45.9 / 0.000   (lit .1742)
+Gaps (need 16 adjacent, 14 other): Creature-Band 19.1 (19.2), Band-Realm 17.0 (18.9), Realm-Industry 27.3 (29.1), Industry-Space 16.4 (18.6); the others are far from their limits.
+Thin margins at launch: Industry-Space 16.4 (min 16), Band-Realm 17.0 (min 16), Band whites .083 (min .08), Realm lit .0349 (min .03).
+Failures seen on the way (all fixed before the final run, none loosened):
+  after the bay, no discs, thinned Realm dots: Realm lit .0274 (min .03), Industry lit .0657 (min .12), Space lit .0925 (min .10), Industry-Space gap 15.0 (min 16)
+  after retuning gains: Industry lit .1167 (min .12), Industry-Space gap 14.7 (min 16), then Space's own fill terms restored: Industry lit .1167 alone failed
+  final: Industry net gain 1.25 -> 3.6, town gain 7.4 -> 10.0, sprawl floor .14, node radius smaller; Space gain unchanged (3.6)
+  cost of the retune: Industry roads and sprawl read bolder than round 5 (the glow discs that carried the lit fraction are gone, the lines carry it now). Owner's eye.
+Sweep (report only): 96 of 400 checks fail over 8 longitudes (round 5: 94 of 400): same families as before (Cell lit, Creature day mean/whites, Band-Realm and Industry-Space gaps).
+Textures: geo 2048x1024, normal 1024x512, lights 2048x1024, cover 1024x512, cloud 2048x1024, detail 512^2; planet_atmo.png deleted (nothing sampled it, its bake stage is gone): about 40 MB on the GPU as round 5 minus 0.1 MB. Samples per fragment: 8 (the ice edge reads the detail tile a second time at a quarter frequency); the brief's limit is 8.
+Bakes are bit-exact: geo, normal, lights and cover re-baked from the round 5 code gave byte-identical PNGs before any change.
+Items: 1 bay (bake_planet.gd _carve_home: ria-type basin of irregular outline, funnel mouth 2.3 to 6 degrees wide bent to the south-east, four side inlets, ten islets; largest islet and home unchanged; night: starlit sea from Band on, shallows stronger).
+       2 mountains (bake_plates.gd ridged multifractal crests/spurs on folded coordinates; random roughness steps back under ridges; planet.gdshader: on high ground the fine-tile slope is cut 92 %, the coarse slope is read one mip softer, the patchy albedo is evened out).
+       3 ice edge (planet.gdshader: edge wanders by +-5 degrees from the detail tile read at a quarter frequency, offset per hemisphere, plus two gentle longitude waves; the seed-map preview uses the same idea).
+       4 glow discs (bake lights: no halo term in the net, nodes a point not a disc, sprawl floor down; Realm dot probability capped at .92/.72) and planet_atmo.png dropped.
+       5 focus_home(): planet_focus_check.gd, 15 checks, all pass (focus.txt), filmstrips focus-*.jpg. API unchanged.

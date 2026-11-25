@@ -1,0 +1,3 @@
+# Brief: planet roads thinner (A120)
+Industry and Space roads read like lightning. Thinner (about 40 % of the width), dimmer trunk lines with brighter nodes, fine branches; no glow discs back. The Industry night lit range in test_start_epochs may go down to whatever the new look gives, but not below 0.06 (was 0.12-0.16); Space stays 0.10-0.40; every other threshold unchanged,
+gaps included; if a gap fails, report. Also: Spanish ruler labels "Industria" "Espacio" need 8 px between them at 1280x720 (start_screen.gd). Texture memory: list what to shrink for 40 MB without visible change and do the safe ones. Frames before/after, start_screen_gl_test, test_start_screen, test_start_epochs, godot-test.

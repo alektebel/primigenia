@@ -1,0 +1,63 @@
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+PASS  gap Cell-Creature = 40.3 (need >= 16)
+PASS  gap Cell-Band = 34.7 (need >= 14)
+PASS  gap Cell-Realm = 38.1 (need >= 14)
+PASS  gap Cell-Industry = 28.9 (need >= 14)
+PASS  gap Cell-Space = 46.5 (need >= 14)
+PASS  gap Creature-Band = 17.5 (need >= 16)
+PASS  gap Creature-Realm = 33.6 (need >= 14)
+PASS  gap Creature-Industry = 49.8 (need >= 14)
+PASS  gap Creature-Space = 61.0 (need >= 14)
+PASS  gap Band-Realm = 18.7 (need >= 16)
+PASS  gap Band-Industry = 45.0 (need >= 14)
+PASS  gap Band-Space = 58.6 (need >= 14)
+PASS  gap Realm-Industry = 34.8 (need >= 16)
+PASS  gap Realm-Space = 53.5 (need >= 14)
+PASS  gap Industry-Space = 28.7 (need >= 16)
+    Cell: night 0.448  lit 0.0739  night mean 29.0  day mean 109.6  std 17.9  white 0.000
+PASS  Cell night share 0.448 within 0.04 of 0.45
+PASS  Cell lit fraction 0.0739 in [0.060, 0.090]
+PASS  Cell day mean grey 109.6 in [95, 120]
+PASS  Cell day std 17.9 in [0, 20]
+PASS  Cell day whites (>200) 0.000 in [0.00, 0.00]
+    Creature: night 0.248  lit 0.0000  night mean 4.5  day mean 129.1  std 60.1  white 0.189
+PASS  Creature night share 0.248 within 0.04 of 0.25
+PASS  Creature lit fraction 0.0000 in [0.000, 0.000]
+PASS  Creature day mean grey 129.1 in [105, 130]
+PASS  Creature day std 60.1 in [50, 255]
+PASS  Creature day whites (>200) 0.189 in [0.18, 0.24]
+PASS  Creature night zone mean grey 4.5 under 8
+    Band: night 0.398  lit 0.0055  night mean 6.0  day mean 128.8  std 64.8  white 0.227
+PASS  Band night share 0.398 within 0.04 of 0.40
+PASS  Band lit fraction 0.0055 in [0.004, 0.009]
+PASS  Band day mean grey 128.8 in [105, 130]
+PASS  Band day std 64.8 in [50, 255]
+PASS  Band day whites (>200) 0.227 in [0.18, 0.24]
+    Realm: night 0.525  lit 0.0345  night mean 12.7  day mean 131.5  std 71.3  white 0.279
+PASS  Realm night share 0.525 within 0.04 of 0.50
+PASS  Realm lit fraction 0.0345 in [0.030, 0.050]
+PASS  Realm day mean grey 131.5 in [110, 135]
+PASS  Realm day std 71.3 in [45, 255]
+PASS  Realm day whites (>200) 0.279 in [0.00, 1.00]
+    Industry: night 0.578  lit 0.1485  night mean 44.0  day mean 108.3  std 28.0  white 0.000
+PASS  Industry night share 0.578 within 0.04 of 0.58
+PASS  Industry lit fraction 0.1485 in [0.120, 0.160]
+PASS  Industry day mean grey 108.3 in [90, 110]
+PASS  Industry day std 28.0 in [25, 35]
+PASS  Industry day whites (>200) 0.000 in [0.00, 0.06]
+    Space: night 0.658  lit 0.3658  night mean 72.7  day mean 120.6  std 51.1  white 0.000
+PASS  Space night share 0.658 within 0.04 of 0.66
+PASS  Space lit fraction 0.3658 in [0.300, 0.400]
+PASS  Space day mean grey 120.6 in [100, 125]
+PASS  Space day std 51.1 in [40, 255]
+PASS  Space day whites (>200) 0.000 in [0.00, 1.00]
+PASS  lit Creature 0.0000 < Band 0.0055
+PASS  lit Band 0.0055 < Realm 0.0345
+PASS  lit Realm 0.0345 < Industry 0.1485
+PASS  lit Industry 0.1485 < Space 0.3658
+PASS  land mask epoch 1 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 2 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 3 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 4 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 5 identical to epoch 0 (691200 bytes)
+RESULT: 0 check(s) failed
