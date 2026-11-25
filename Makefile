@@ -231,6 +231,19 @@ island-pack-check:
 $(BUILD)/island_star_test: tests/test_island_star.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 
+# A125: every river ends (tests/test_rivers.c). river-test is the analyser on synthetic maps (a good river and nine bad ones: blocked, loop,
+# pit, uphill, gap, off the map, puddle, wrong water level, hole): gating, part of `make test`. river-island runs it on the shipped Star
+# massif (seeds 1, 7, 42 at n 1536, about 50 s): the island FAILS it today (docs/evidence/rivers/README.md), so it is NOT part of
+# `make test`; run it on purpose, and once the island is fixed add it to `test:` below.
+.PHONY: river-test river-island
+$(BUILD)/rivers_test: tests/test_rivers.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+river-test: $(BUILD)/rivers_test
+	nice -n 10 ./$(BUILD)/rivers_test
+river-island: $(BUILD)/rivers_test
+	nice -n 10 ./$(BUILD)/rivers_test --island
+test: river-test
+
 # F1 gate: the desc made from layout 1 (splines off) maps within 2% of the layout-1 stats the picker shipped (n 1536, about 8 s).
 .PHONY: island-stats
 island-stats: $(BUILD)/terrain_cli $(ISLAND_F0)
