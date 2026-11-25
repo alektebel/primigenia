@@ -479,7 +479,7 @@ func _rest_of(p: Dictionary) -> void:
 	var dir := Vector3(sin(az), 0, cos(az))
 	if p.bowl:
 		dir = Vector3(sign(dir.x), 0, 0)
-		ext = _ay * 1.15
+		ext = _ay * 1.3
 	var rad := Vector2(_fx * dir.x, _fz * dir.z).length() if not p.bowl else _fx * 1.0
 	var spot := dir * (rad + ext * (1.0 if not p.lone else 0.9) + 0.04)
 	var dy := _ground_dy(Vector3(spot.x, 0, spot.z))
