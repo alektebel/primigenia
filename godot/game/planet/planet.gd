@@ -13,9 +13,11 @@ var render_size := Vector2i.ZERO:
 	set(v):
 		render_size = v
 		_layout()
-## >= 0 freezes the clock (and with `libration` false the rotation), as the grey test needs.
+## >= 0 freezes the clock (clouds and flicker); `spin` false stops the rotation, as the grey test needs.
 var frozen_clock := -1.0
-var libration := true
+var spin := true
+## Extra longitude turn in degrees, added to the rest position. The grey test and the sheets sweep it.
+var phase_deg := 0.0
 ## Owner decision D4: the game's existing setting; callers may override it.
 var reduced_motion := false
 var debug_land := false:
@@ -26,6 +28,7 @@ var debug_land := false:
 		_apply()
 
 var _clock := 0.0
+var _spin_deg := 0.0
 var _push := 0.0
 var _tween: Tween
 var _home := Vector3.ZERO
@@ -81,11 +84,18 @@ func disc() -> Dictionary:
 	var s := Vector2(_vp.size)
 	return {"center": Vector2(Geom.CENTER_FRAC.x * s.x, Geom.CENTER_FRAC.y * s.y), "radius": Geom.RADIUS_FRAC * s.y}
 
+## Rotation is a constant west-to-east turn about the tilted axis (A109). It never depends on `epoch`, so an epoch change cannot jerk it.
+## Reduced motion keeps the planet still. The first frame shows home at its rest position; call this to bring it back.
+func reset_rotation() -> void:
+	_spin_deg = 0.0
+
 func _process(delta: float) -> void:
 	if frozen_clock >= 0.0:
 		_clock = frozen_clock
 	else:
 		_clock = fposmod(_clock + delta, 3600.0)
+		if spin and not reduced_motion:
+			_spin_deg = fposmod(_spin_deg + delta * 360.0 / Geom.SPIN_PERIOD, 360.0)
 	_apply()
 
 func _layout() -> void:
@@ -107,9 +117,7 @@ func _apply() -> void:
 	var rad := Geom.RADIUS_FRAC * s.y * (1.0 + _push)
 	var center := Vector2(Geom.CENTER_FRAC.x * s.x, Geom.CENTER_FRAC.y * s.y)
 	var motion := 0.0 if reduced_motion else 1.0
-	var lon := _home_solution.lon0 as float
-	if libration and not reduced_motion:
-		lon += Geom.LIB_DEG * sin(TAU * _clock / Geom.LIB_PERIOD)
+	var lon := (_home_solution.lon0 as float) + phase_deg + _spin_deg
 	var rot := Geom.basis_of(lon, _home_solution.tilt as float)
 	_planet.transform = Transform3D(rot.scaled(Vector3.ONE * rad), Vector3(center.x - s.x * 0.5, s.y * 0.5 - center.y, 0.0))
 	var sun := Geom.sun_view(epoch)

@@ -31,7 +31,7 @@ func _run() -> void:
 	holder.add_child(_planet)
 	_planet.size = Vector2(1280, 720)
 	_planet.frozen_clock = 20.0
-	_planet.libration = false
+	_planet.spin = false
 	var sizes := [Vector2i(1280, 720)] if quick else [Vector2i(1280, 720), Vector2i(1920, 1080)]
 	var small: Array = []
 	for sz in sizes:

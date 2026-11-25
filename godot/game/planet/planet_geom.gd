@@ -11,8 +11,7 @@ const SUN_ELEVATION := 30.0
 const SUN_AZ_KEYS := [83.9, 62.6, 79.0, 91.3, 96.2, 103.6]
 const TILT_DEG := 16.0           # north pole towards the camera (round 1: 24; 16 puts home at 0.636 h, see numbers.txt)
 const ROLL_DEG := 20.0           # and to the left
-const LIB_DEG := 28.0            # libration amplitude about the home coast (D2)
-const LIB_PERIOD := 240.0        # seconds
+const SPIN_PERIOD := 210.0       # seconds for one full turn, west to east (A109: 180-240 s, picked by eye; 1.71 degrees/s)
 # Disc on screen as fractions of the viewport (1280x720: centre (1024,432), radius 533)
 const CENTER_FRAC := Vector2(0.8, 0.6)
 const RADIUS_FRAC := 0.74        # of the viewport height (D5)

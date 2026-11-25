@@ -88,7 +88,7 @@ void fragment() {
 	float sy = dot(sun_obj, north);
 
 	// clouds: dense cores plus thin veils, drifting; the same field offset towards the sun gives a soft shadow
-	vec2 drift = vec2(clock * motion * 0.00095, 0.0);
+	vec2 drift = vec2(-clock * motion * (3.0 / 3600.0), 0.0);   // eastward, 0.3 degrees/s faster than the ground; 3 turns per 3600 s clock wrap, so no jump
 	vec2 c1 = textureGrad(cloud_t, uv + drift, gx, gy).rg;
 	vec2 c2 = textureGrad(cloud_t, uv + drift + vec2(sx * 0.0042 / max(coslat, 0.3), -sy * 0.0083), gx, gy).rg;
 	float kc = mix(1.0, 0.50, smog);            // Industry: flatter, the cores weaken and the veils spread

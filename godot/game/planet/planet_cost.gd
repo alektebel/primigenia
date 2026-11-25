@@ -14,7 +14,7 @@ func _run() -> void:
 	_planet = load("res://game/planet/planet.tscn").instantiate()
 	holder.add_child(_planet)
 	_planet.frozen_clock = 20.0
-	_planet.libration = false
+	_planet.spin = false
 	for sz in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		_planet.render_size = sz
 		var row := "%dx%d ms/frame:" % [sz.x, sz.y]

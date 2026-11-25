@@ -47,7 +47,7 @@ func _run() -> void:
 	holder.add_child(_planet)
 	_planet.render_size = SIZE
 	_planet.frozen_clock = 20.0    # time frozen at t = 20 s
-	_planet.libration = false      # libration 0
+	_planet.spin = false      # libration 0
 	var imgs: Array = []
 	var sigs: Array = []
 	var smalls: Array = []
