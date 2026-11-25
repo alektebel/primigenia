@@ -176,6 +176,17 @@ func verb_is_armed() -> bool:
 	return verb != Modes.NONE
 
 # The creature can be the target of this verb: Eat needs remains with meat, the others a living creature.
+## Whether the creature's body is on screen, visible and not hidden by terrain (Pointer.is_drawn).
+func _drawn(id: int, a: Dictionary, cam: Camera3D) -> bool:
+	var host = island.hosts.get(id)
+	var mid: Vector3 = a.pos + Vector3(0, float(a.height) * 0.5, 0)
+	var top: Vector3 = a.pos + Vector3(0, float(a.height), 0)
+	var body_px := 0.0
+	if not cam.is_position_behind(mid) and not cam.is_position_behind(top):
+		body_px = absf(cam.unproject_position(mid).y - cam.unproject_position(top).y) * 2.0
+	var hidden: bool = id < stage.cur.entities.size() and bool(stage.cur.entities[id].get("hidden", false))
+	return Pointer.is_drawn(host != null and host.is_visible_in_tree(), hidden, body_px, cam.global_position, top, Callable(Game, "visual_ground"))
+
 func _valid_for(mode: StringName, id: int) -> bool:
 	var ents: Array = stage.cur.entities
 	if id <= 0 or id >= ents.size():
@@ -207,12 +218,24 @@ func pick_for_verb(mouse: Vector2, mode: StringName = Modes.NONE) -> int:
 			continue
 		var a := _anchor(id)
 		if a.is_empty():
-			var gp := Vector3(float(e.x), Game.ground(float(e.x), float(e.z)), float(e.z))
-			a = {"pos": gp, "height": 1.2}
+			continue
 		cands.append({"id": id, "feet": a.pos, "height": a.height})
 	var project := func(w: Vector3) -> Variant:
 		return null if cam.is_position_behind(w) else cam.unproject_position(w)
-	return Pointer.pick_screen(mouse, cands, project, Style.u(44.0))
+	# Nearest to the mouse first (cheap); only that one pays for the drawn test (a ray march). One that is not drawn (no host, asleep, a
+	# speck, behind a ridge) is dropped and the next nearest is tried, so nothing undrawn can be picked or hovered.
+	while not cands.is_empty():
+		var best: int = Pointer.pick_screen(mouse, cands, project, Style.u(44.0))
+		if best < 0:
+			return -1
+		for i in cands.size():
+			if int(cands[i].id) == best:
+				var c: Dictionary = cands[i]
+				if _drawn(best, {"pos": c.feet, "height": c.height}, cam):
+					return best
+				cands.remove_at(i)
+				break
+	return -1
 
 # The click on a creature with a verb armed: lock it, select it, and start the verb (pursuit and all).
 func lock_target(id: int) -> bool:
@@ -898,6 +921,7 @@ func _update_world_signs(state: Dictionary) -> void:
 		mm.target = Vector2(float(te.x), float(te.z))
 		mm.target_hostile = bool(te.get("hostile", false))
 	mm.fade = clampf(float(island.icons.alpha), 0.0, 1.0) if island.icons != null else 0.0
+	ui.stamina_ring.map_fade = mm.fade
 	mm.enabled = bool(Game.settings.get("minimap", true))
 	mm.refresh()
 	var hunters := []

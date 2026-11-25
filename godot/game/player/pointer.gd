@@ -60,6 +60,22 @@ static func pick_entity(origin: Vector3, dir: Vector3, entities: Array, ground: 
 # PICK_BODY plus PICK_PAD pixels, never under `min_px`, so it scales with the distance (a far creature is small but still
 # catchable) and the nearest by that measure wins. Starting values: owner test V-LOCK checks them.
 const PICK_BODY := 1.5
+const MIN_BODY_PX := 6.0         # STARTING VALUE (checked by test_verb_target.gd 'undrawn: a speck of 3 px' and the owner's hover test); a body smaller than this on screen is not really drawn: nothing to hover or pick (playtest b8dde2)
+
+## Whether terrain stands between `from` and `to`: ground(x, z) rises above the sight line (minus `slack` m) somewhere along it.
+## `step` (2 m) and `slack` (0.3 m) are STARTING VALUES; test_verb_target.gd 'ridge' checks them, and game/tests/pick_cost.gd measures the cost.
+static func terrain_blocks(from: Vector3, to: Vector3, ground: Callable, step := 2.0, slack := 0.3) -> bool:
+	var n := maxi(int(from.distance_to(to) / step), 1)
+	for i in range(1, n):
+		var p := from.lerp(to, float(i) / float(n))
+		if float(ground.call(p.x, p.z)) > p.y + slack:
+			return true
+	return false
+
+## Whether a creature is actually seen: it has a visible host (not asleep or hidden), its body spans at least MIN_BODY_PX on screen and
+## no ridge hides its top from the camera (a body seen partly over a rise still counts). Verb picking and the hover tag use it, so nothing undrawn can be pointed at.
+static func is_drawn(host_visible: bool, hidden: bool, body_px: float, cam_pos: Vector3, body_top: Vector3, ground: Callable) -> bool:
+	return host_visible and not hidden and body_px >= MIN_BODY_PX and not terrain_blocks(cam_pos, body_top, ground)
 const PICK_PAD := 28.0
 static func pick_screen(mouse: Vector2, cands: Array, project: Callable, min_px: float = 44.0) -> int:
 	var best := -1

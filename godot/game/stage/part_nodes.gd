@@ -136,7 +136,7 @@ func _label(node: Dictionary) -> String:
 		key = "stones"
 	elif key == "":
 		key = "fossil" if int(node.get("kind", -1)) == 3 else "bones"
-	return "E · " + Strings.t(key)
+	return Strings.t("act_" + key) if Strings.TABLE.has("act_" + key) else Strings.t("act_bones")
 
 func _nodes(state: Dictionary) -> Array:
 	var nodes: Array = state.get("parts", {}).get("nodes", []).duplicate(true)

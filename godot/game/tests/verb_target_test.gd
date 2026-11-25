@@ -168,6 +168,19 @@ func _run() -> void:
 	check(sui.pick_for_verb(c + Vector2(60, 40)) == rondo, "hover: a generous radius, 60 px right and 40 px down still picks it")
 	check(sui.pick_for_verb(Vector2(40, 40)) == -1, "hover: far from every creature picks nothing")
 	check(sui.pick_for_verb(c, &"eat") == -1, "Eat does not pick a living creature")
+	# playtest b8dde2: only a creature that is actually drawn can be hovered or picked
+	var rhost = island.hosts[rondo]
+	rhost.visible = false
+	check(sui.pick_for_verb(c) == -1, "undrawn: a creature whose host is hidden is not picked")
+	rhost.visible = true
+	check(sui.pick_for_verb(c) == rondo, "drawn again: picked again")
+	island.hosts.erase(rondo)
+	check(sui.pick_for_verb(c) == -1, "undrawn: a creature with no host (no body made up for it) is not picked")
+	island.hosts[rondo] = rhost
+	stage.cur.entities[rondo]["hidden"] = true
+	check(sui.pick_for_verb(c) == -1, "undrawn: a sleeping (hidden) creature is not picked")
+	stage.cur.entities[rondo]["hidden"] = false
+	check(sui.pick_for_verb(c) == rondo, "awake: picked")
 	await shot("1_attack_armed_hover")
 	island._click_ground(true, c + Vector2(30, -20))
 	await settle(2)
@@ -316,7 +329,9 @@ func _run() -> void:
 		var moved: Vector2 = screen_of(zanco)
 		var off := p0.distance_to(moved)
 		var got: int = sui.pick_for_verb(p0)
-		if got == zanco:
+		var za: Dictionary = sui._anchor(zanco)
+		var hidden_by_ground: bool = Pointer.terrain_blocks(game.camera.global_position, za.pos + Vector3(0, float(za.height), 0), Callable(game, "visual_ground"))
+		if got == zanco or (got == -1 and hidden_by_ground):      # a creature behind a rise is not drawn, so it is rightly not picked
 			near_ok += 1
 		print("   at %2.0f m: a 2 m lag is %.0f px; the pick at the old spot gives #%d" % [d, off, got])
 	check(near_ok == 4, "the pick finds a creature 2 m from the aim at 8, 20, 45 and 90 m (%d of 4)" % near_ok)

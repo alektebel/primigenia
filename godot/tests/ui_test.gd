@@ -46,6 +46,8 @@ func _initialize() -> void:
 	call_deferred("_finish")
 
 func _finish() -> void:
+	await test_ui_tags()
+	await test_marker_redraw()
 	await test_ui_flow()
 	await test_loadout_ui()
 	await test_signs_and_words()
@@ -994,3 +996,127 @@ func test_first_quest_ui() -> void:
 	mm.quest_ping = Vector2(30.0, 40.0)
 	ok(mm.quest_ping.x < 1e8, "minimap: a ping can be set")
 	mm.free()
+
+# Playtest P2 (docs/briefs/ui-tags.md): no name over a creature that is only near the cursor, plain E prompts, the stamina ring.
+func test_ui_tags() -> void:
+	var g: Node = root.get_node("Game")
+	# 990d7d: the prompts at a find say what E does
+	for k in ["spined_fossil", "quill_wounds", "eat_bones", "stones", "fossil", "bones", "shard"]:
+		for lang in ["en", "es"]:
+			g.settings["language"] = lang
+			var t: String = Strings.t("act_" + k)
+			ok(t.begins_with("E: ") and not t.contains("·") and t.length() > 8, "prompt act_%s (%s): %s" % [k, lang, t])
+	g.settings["language"] = "en"
+	ok(Strings.t("act_spined_fossil") == "E: examine the spined fossil", "spined fossil prompt reads as an action")
+	# 870702: the stamina ring
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.position = Vector3(0, 2, 8)
+	await process_frame
+	var anchor := {"pos": Vector3.ZERO, "height": 1.6}
+	var sr_script = load("res://ui/stamina_ring.gd") if ResourceLoader.exists("res://ui/stamina_ring.gd") else null
+	ok(sr_script != null, "the stamina ring exists")
+	if sr_script == null:
+		cam.free()
+		return
+	var sr = sr_script.new()
+	sr.camera = cam
+	sr.anchor_fn = func(_id: int) -> Dictionary: return anchor
+	var vp := Vector2(1280, 720)
+	sr.set_run(1000, false)
+	ok(not sr.wanted(), "full and idle: no ring")
+	sr.set_run(1000, true)
+	ok(sr.wanted(), "running: ring")
+	sr.set_run(600, false)
+	ok(sr.wanted(), "refilling: ring")
+	sr.map_fade = 1.0
+	ok(not sr.wanted(), "hidden in the map view")
+	sr.map_fade = 0.0
+	sr.calm = false
+	ok(not sr.wanted(), "hidden while paused")
+	sr.calm = true
+	var c: Vector2 = sr.place(vp)
+	ok(c != Vector2.INF and c.x > 640.0 and c.x < vp.x and c.y > 0.0 and c.y < vp.y, "ring sits to the right of the creature on screen: %s" % [c])
+	var body_mid: Vector2 = cam.unproject_position(Vector3(0, 0.8, 0))
+	ok(c.x - body_mid.x > 25.0 and c.x - body_mid.x < 100.0, "ring hugs the body's outline, not floating off it: %f px from the middle" % (c.x - body_mid.x))
+	anchor.pos = Vector3(60, 0, 0)               # at the right edge: flips to the left, stays on screen
+	var e: Vector2 = sr.place(vp)
+	ok(e.x >= 0.0 and e.x <= vp.x and e.y >= 0.0 and e.y <= vp.y, "ring stays on screen at the edge: %s" % [e])
+	anchor.pos = Vector3.ZERO
+	cam.position = Vector3(0, 2, 3)                # closer zoom: still beside the body, not on it
+	var near: Vector2 = sr.place(vp)
+	ok(near.x > 640.0 and near.x < vp.x, "ring follows at a closer zoom: %s" % [near])
+	sr.alpha = 1.0
+	sr.set_run(1000, false)
+	sr._process(0.1)
+	ok(sr.alpha < 1.0 and sr.alpha > 0.0, "fades out, not a pop: %f" % sr.alpha)
+	sr._process(0.15)
+	ok(sr.alpha <= 0.002, "gone within 250 ms")
+	sr.alpha = 0.0
+	sr.set_run(500, false)
+	sr._process(0.01)
+	ok(sr.alpha > 0.0, "fades in")
+	g.settings["reduced_motion"] = true
+	sr.alpha = 1.0
+	sr.set_run(1000, false)
+	sr._process(0.1)
+	ok(sr.alpha < 0.002 or sr.alpha < 0.51, "reduced motion: not slower")
+	g.settings["reduced_motion"] = false
+	sr.free()
+	cam.free()
+
+# Ghost tags (playtest b8dde2 and others): a hover or lock that ends, or whose body vanishes, must trigger a real draw that puts nothing
+# on the canvas, otherwise the last chevron and name stay at a fixed pixel. Counted on the canvas item's own `draw` signal.
+func test_marker_redraw() -> void:
+	var marker_script = load("res://ui/target_marker.gd")
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.position = Vector3(0, 2, 8)
+	await process_frame
+	var anchors := {5: {"pos": Vector3.ZERO, "height": 1.6, "radius": 0.8}}
+	var m = marker_script.new()
+	m.camera = cam
+	m.anchor_fn = func(id: int) -> Dictionary: return anchors.get(id, {})
+	root.add_child(m)
+	var draws := [0]
+	m.draw.connect(func() -> void: draws[0] += 1)
+	ok("last_marks" in m, "the marker reports what its last draw put on the canvas")
+	await _frames(3)
+	m.set_hover(5, Modes.ATTACK, "Zanco")
+	await _frames(3)
+	ok(_marks(m) >= 2, "a hovered creature gets a chevron and a name")
+	draws[0] = 0
+	m.set_hover(-1, Modes.NONE, "")
+	await _frames(3)
+	ok(draws[0] >= 1, "the hover ends: at least one draw follows (%d)" % draws[0])
+	ok(_marks(m) == 0, "the hover ends: that draw puts nothing on the canvas")
+	# the anchor disappears under a hover
+	m.set_hover(5, Modes.ATTACK, "Zanco")
+	await _frames(3)
+	draws[0] = 0
+	anchors.erase(5)
+	await _frames(3)
+	ok(draws[0] >= 1 and _marks(m) == 0, "the anchor vanishes: a draw wipes the chevron (%d draws)" % draws[0])
+	m.set_hover(-1, Modes.NONE, "")
+	await _frames(3)
+	# a lock, then its fade to nothing
+	anchors[5] = {"pos": Vector3.ZERO, "height": 1.6, "radius": 0.8}
+	m.set_lock(5, Modes.ATTACK, "Zanco", "prey")
+	for i in 60:
+		await process_frame
+	ok(_marks(m) >= 4, "a lock draws its ring and arrows")
+	draws[0] = 0
+	m.clear_lock()
+	for i in 90:
+		await process_frame
+	ok(draws[0] >= 1, "the lock ends: draws follow (%d)" % draws[0])
+	ok(_marks(m) == 0, "the lock fade is over: nothing is left on the canvas")
+	m.free()
+	cam.free()
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+func _marks(m) -> int:
+	return int(m.get("last_marks")) if "last_marks" in m else -1
