@@ -5,9 +5,12 @@ const SHEETS = {
   new: { scene: 'new', view: 'compare', mode: 'gaze', moons: 2 }, full: { scene: 'full', view: 'compare', mode: 'gaze', moons: 2 },
   dusk: { scene: 'dusk', view: 'compare', mode: 'gaze', moons: 2 }, summit: { scene: 'summit', view: 'compare', mode: 'gaze', moons: 2 }, lake: { scene: 'lake', view: 'compare', mode: 'gaze', moons: 2 },
   eye_new: { scene: 'new', view: 'compare', mode: 'eye', moons: 2 }, eye_full: { scene: 'full', view: 'compare', mode: 'eye', moons: 2 },
-  moonclose: { scene: 'full', view: 'compare', mode: 'gaze', zoom: 'close' },
+  moonclose: { scene: 'full', view: 'compare', mode: 'gaze', zoom: 'close', aim: 'moon', aimEl: 0 },
+  mooncrescent: { scene: 'dusk', view: 'compare', mode: 'gaze', zoom: 'close', aim: 'moon', aimEl: 0 },
   tiers_planet: { scene: 'dusk', view: 'tiers', body: 0 }, tiers_moon: { scene: 'dusk', view: 'tiers', body: 1 }, tiers_moonlet: { scene: 'dusk', view: 'tiers', body: 2 },
-  lake_moon: { scene: 'lake', view: 'compare', mode: 'gaze', elong: 120, t: 0 },
+  lake_moon: { scene: 'lake', view: 'compare', mode: 'gaze', elong: 120, t: 0, aim: 'moon', aimEl: -9 },
+  summit_eye: { scene: 'summit', view: 'compare', mode: 'eye' }, dusk_names: { scene: 'dusk', view: 'single', variant: 'A', names: true },
+  new_names: { scene: 'new', view: 'single', variant: 'D', names: true, moons: 1 },
   ground_none: { scene: 'dusk', view: 'single', variant: 'A', fg: 0 },
   moon_phases: null
 };
@@ -20,7 +23,7 @@ const SHEETS = {
   await pg.waitForFunction('window.__ready', null, { timeout: 60000 });
   for (const [k, o] of Object.entries(SHEETS)) {
     if (!o || (only.length && !only.includes(k))) continue;
-    await pg.evaluate(o2 => { NLab.S.fg = null; NLab.S.zoom = 'wide'; NLab.S.elong = null; NLab.S.body = 0; NLab.set(Object.assign({ view: 'compare', mode: 'gaze', moons: 2, t: 0 }, o2)); }, o);
+    await pg.evaluate(o2 => { NLab.S.fg = null; NLab.S.zoom = 'wide'; NLab.S.elong = null; NLab.S.body = 0; NLab.S.names = false; const e = o2.elong; const aim = o2.aim, ael = o2.aimEl; delete o2.aim; delete o2.aimEl; delete o2.elong; NLab.set(Object.assign({ view: 'compare', mode: 'gaze', moons: 2, t: 0 }, o2)); if (e != null) { NLab.S.elong = e; } if (aim) NLab.aimAt(aim, ael || 0); else NLab.render(); }, JSON.parse(JSON.stringify(o)));
     await pg.waitForTimeout(150);
     await (await pg.$('#stage')).screenshot({ path: path.join(out, k + '.jpg'), type: 'jpeg', quality: 72 });
     console.log('shot', k);

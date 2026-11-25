@@ -77,7 +77,7 @@
       uBandGain: { value: 1 }, uBandSat: { value: 1 }, uChroma: { value: 1 }, uAirGain: { value: 1 }, uPhotoK: { value: 0.6 }, uBandTint: { value: new V3(1, 1, 1) }, uMW: { value: mwTex },
       uLim: { value: 6.5 }, uSat: { value: 1.5 }, uStarGain: { value: 1 }, uStarSize: { value: 1 }, uSizeScale: { value: 1 }, uTwk: { value: 1.3 }, uVeilL0: { value: 0.0035 }, uVeilP: { value: 0.55 }, uPlanetFlag: { value: 0 },
       uEnv: { value: 0 }, uFg: { value: 3 }, uAz: { value: 0 }, uVolAz: { value: 0 }, uRidgeBase: { value: 0.0 }, uRidgeAmp: { value: 1 }, uCreature: { value: 1 }, uWater: { value: 0.5 }, uCloud: { value: 0 },
-      uGroundL: { value: new V3() }, uSkyMir: { value: null }, uMoonF2: { value: 0 }, uTrees: { value: 1 }
+      uHorizonY: { value: 0 }, uGroundL: { value: new V3() }, uSkyMir: { value: null }, uMoonF2: { value: 0 }, uTrees: { value: 1 }
     };
     const noDepth = { depthTest: false, depthWrite: false };
     const triGeo = new THREE_.BufferGeometry(); triGeo.setAttribute('position', new THREE_.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
@@ -206,7 +206,7 @@
       const F = [Math.sin(az) * Math.cos(p), Math.sin(p), -Math.cos(az) * Math.cos(p)], R = [Math.cos(az), 0, Math.sin(az)], Up = [-Math.sin(az) * Math.sin(p), Math.cos(p), Math.cos(az) * Math.sin(p)];
       U.uCamF.value.set(F[0], F[1], F[2]); U.uCamR.value.set(R[0], R[1], R[2]); U.uCamU.value.set(Up[0], Up[1], Up[2]);
       const short = Math.min(w, h), fov = (sc.fov * ZOOM[S.zoom]) * D2R;
-      U.uPx.value = 2 * Math.tan(fov / 2) / short; U.uRes.value.set(w, h);
+      U.uPx.value = 2 * Math.tan(fov / 2) / short; U.uRes.value.set(w, h); U.uHorizonY.value = h / 2 - Math.tan(p) / U.uPx.value;
       U.uSizeScale.value = Math.max(0.85, Math.min(1.6, Math.sqrt(short / 560)));
     }
     const cellEls = []; let cellsInfo = [];
@@ -243,7 +243,7 @@
       const rA = 0.25 * D2R * v.moonX, rL = 0.033 * D2R * 2;
       const mb = moonBasis(A, A.moonH, mirror), mm = moonA.material.uniforms;
       mm.uMDir.value.set(...mb.dir); mm.uMR.value.set(...mb.right); mm.uMU.value.set(...mb.up); mm.uSunL.value.set(...mb.sunL); mm.uMRad.value = Math.tan(rA);
-      mm.uEarth.value = 0.03 * Math.pow(A.planetPhase, 1.3);
+      mm.uEarth.value = 0.08 * Math.pow(A.planetPhase, 1.3);
       const X = airmass(Math.asin(Math.max(A.moonH[1], 0.0)));
       const tr = [Math.exp(-U.uK.value.x * X), Math.exp(-U.uK.value.y * X), Math.exp(-U.uK.value.z * X)];
       mm.uMtrans.value.set(Math.min(1, tr[0] * 1.15), tr[1], tr[2]); moonA.visible = A.moonH[1] > -0.06 || mirror < 0;
@@ -290,7 +290,7 @@
       const body = S.body;
       const sunL = body === 2 ? moonBasis(A, A.letH, 1).sunL : mb.sunL;
       IU.uTier.value = o.tier; IU.uBody.value = body; IU.uTime.value = performance.now() / 1000 * 0.4 + S.t * 0.2; IU.uSunL.value.set(sunL[0], sunL[1], sunL[2]);
-      IU.uEarth.value = 0.03 * Math.pow(A.planetPhase, 1.3);
+      IU.uEarth.value = 0.08 * Math.pow(A.planetPhase, 1.3);
       renderer.setViewport(x, H - y - d, d, d); renderer.setScissor(x, H - y - d, d, d); renderer.setScissorTest(true);
       renderer.render(insetScene, cam);
     }
@@ -305,7 +305,7 @@
       cellsBox.appendChild(d); cellEls.push(d);
     });
     function chips(groupId, items, get, set) {
-      const g = $(groupId); items.forEach(function (it) { const b = document.createElement('button'); b.textContent = it.label; b.dataset.k = it.k; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', function () { set(it.k); sync(); render(); }); g.appendChild(b); });
+      const g = $(groupId); items.forEach(function (it) { const b = document.createElement('button'); b.textContent = it.label; b.dataset.k = it.k; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', function () { set(it.k); syncChips(); render(); }); g.appendChild(b); });
       g._get = get;
     }
     function syncChips() {
@@ -395,7 +395,7 @@
     function drawInsetOnly(A, rect, d, tier) {
       const H = renderer.domElement.clientHeight;
       IU.uTier.value = tier; IU.uBody.value = S.body; const sunL = (S.body === 2 ? moonBasis(A, A.letH, 1) : moonBasis(A, A.moonH, 1)).sunL; IU.uSunL.value.set(sunL[0], sunL[1], sunL[2]);
-      IU.uTime.value = performance.now() / 1000 * 0.4 + S.t * 0.2; IU.uEarth.value = 0.03 * Math.pow(A.planetPhase, 1.3);
+      IU.uTime.value = performance.now() / 1000 * 0.4 + S.t * 0.2; IU.uEarth.value = 0.08 * Math.pow(A.planetPhase, 1.3);
       const cx = rect.x + rect.w / 2, cy = rect.y + rect.h / 2 + 4, x = cx - d / 2, y = cy - d / 2;
       renderer.setViewport(x, H - y - d, d, d); renderer.setScissor(x, H - y - d, d, d); renderer.render(insetScene, cam);
     }

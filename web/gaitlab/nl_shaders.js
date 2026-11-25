@@ -56,7 +56,7 @@ vec3 skyScatter(vec3 w) {
     float ve = exp(-ael / (0.07 + 0.20 * toward));
     vec3 hot = mix(vec3(1.0, 0.30, 0.07), vec3(1.0, 0.66, 0.32), exp(-sunAng * 2.4));
     tc += tw * 1.15 * toward * ve * hot * uHaze;
-    tc += tw * 0.32 * exp(-sunAng * 1.3) * vec3(0.95, 0.50, 0.28);
+    tc += tw * 0.18 * exp(-sunAng * 1.3) * vec3(0.95, 0.50, 0.28);
     tc += twd * 0.55 * vec3(0.04, 0.12, 0.45) * (0.45 + 0.55 * exp(-ael * 0.8));
     float anti = clamp(-caz, 0.0, 1.0);
     float edge = 0.80 * max(-uSunAlt, 0.0) + 0.02;
@@ -219,7 +219,7 @@ void main() {
 uniform float uEnv, uFg, uAz, uVolAz, uRidgeBase, uRidgeAmp, uCreature, uWater, uCloud;
 uniform vec3 uGroundL;
 uniform sampler2D uSkyMir;
-uniform float uMoonF2, uTrees;
+uniform float uMoonF2, uTrees, uHorizonY;
 
 float n1(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h11(i), h11(i + 1.0), f); }
 float fbm1(float x) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n1(x); x = x * 2.07 + 3.1; a *= 0.5; } return s; }
@@ -341,7 +341,8 @@ void main() {
   if (uFg > 1.5) {
     float S = 0.52 * uCreature;
     float x0 = 0.04 * asp + 0.02;
-    float hy = hillY((sc.x - x0) / S + 0.02) * S;
+    float baseY = uEnv < 0.5 ? clamp(uHorizonY / uRes.y - 0.035, 0.0, 0.45) : 0.0;
+    float hy = baseY + (hillY((sc.x - x0) / S + 0.02) - 0.038) * S + 0.038 * S;
     float ground = sc.y - hy;
     float aa = 1.6 / uRes.y;
     vec2 u = (sc - vec2(x0, hy * 0.98 + 0.004)) / S;
@@ -349,7 +350,7 @@ void main() {
     float m = max(1.0 - smoothstep(-aa, aa, ground), 1.0 - smoothstep(-aa / S, aa / S, cd));
     vec3 fgc = uGroundL * 0.10 + vec3(0.00015, 0.0002, 0.00035);
     float rim = smoothstep(0.016 / S, 0.0, -cd) * step(cd, 0.0) + smoothstep(0.012, 0.0, -ground) * step(ground, 0.0);
-    fgc += (uGroundL * 0.8 + hz * 0.45) * rim;
+    fgc += (uGroundL * 0.8 + hz * 0.16) * rim;
     o = mix(o, vec4(fgc, 1.0), m);
   }
   if (uEnv > 0.5 && uEnv < 1.5 && uFg > 0.5) {                          // summit rock at the lower right
@@ -463,24 +464,25 @@ vec3 planetView(vec2 p, float tier) {
 }
 vec3 moonView(vec2 p, float tier, float shape) {
   vec3 bg = vec3(0.0014, 0.0020, 0.0038);
-  float R = tier < 0.5 ? 0.07 : tier < 1.5 ? 0.22 : tier < 2.5 ? 0.55 : 0.88;
+  float R = tier < 0.5 ? 0.09 : tier < 1.5 ? 0.24 : tier < 2.5 ? 0.55 : 0.88;
   if (shape > 0.5) R = tier < 0.5 ? 0.0 : tier < 1.5 ? 0.03 : tier < 2.5 ? 0.20 : 0.52;
   vec2 q = p / max(R, 0.001);
-  float r = length(q);
-  if (shape > 0.5) { q = vec2(q.x * 0.82, q.y * 1.22 + 0.12 * sin(q.x * 3.0 + 1.0)); float a = atan(q.y, q.x); r = length(q) * (1.0 - 0.14 * sin(a * 3.0 + 1.0) - 0.08 * sin(a * 5.0)); }
-  float see = tier < 0.5 ? 0.15 : 0.03 / max(tier, 1.0);
-  float disc = R > 0.0 ? smoothstep(1.0 + see / max(R, 0.05), 1.0 - see / max(R, 0.05), r) : 0.0;
   vec3 col = bg;
   vec2 sp = floor(p * 38.0); col += vec3(0.9, 0.95, 1.0) * step(0.965, h21(sp + 3.0)) * exp(-dot(fract(p * 38.0) - 0.5, fract(p * 38.0) - 0.5) * 70.0) * 0.5 * (0.4 + 0.6 * h21(sp));
   if (shape > 0.5 && tier < 0.5) { return col + vec3(1.0, 0.95, 0.85) * exp(-dot(p, p) * 3000.0) * 1.4; }
+  float r = length(q);
+  if (shape > 0.5) { q = vec2(q.x * 0.82, q.y * 1.22 + 0.12 * sin(q.x * 3.0 + 1.0)); float a = atan(q.y, q.x); r = length(q) * (1.0 - 0.14 * sin(a * 3.0 + 1.0) - 0.08 * sin(a * 5.0)); }
+  float aa = max(fwidth(r) * 1.2, 0.004);
+  float disc = smoothstep(1.0 + aa, 1.0 - aa, r);
   vec3 n = vec3(q, sqrt(max(1.0 - r * r, 0.0)));
   float mu0 = dot(n, uSunL), mu = max(n.z, 0.001);
   float lit = smoothstep(-0.015, 0.05, mu0);
   float LS = max(mu0, 0.0) / (max(mu0, 0.0) + mu) * lit;
-  float bias = tier < 0.5 ? 5.0 : tier < 1.5 ? 2.5 : tier < 2.5 ? 0.5 : -0.5;
-  float alb = shape > 0.5 ? 0.12 * (0.7 + 0.5 * vn2(q * 7.0 + uSeed) + 0.5 * smoothstep(0.55, 0.62, vn2(q * 13.0))) : texture2D(uMoonTex, q * 0.5 + 0.5, bias).r;
-  if (shape < 0.5) { alb = alb / 0.78; }
-  vec3 mc = vec3(1.0, 0.975, 0.92) * LS * 2.0 * alb * 1.5 + vec3(0.62, 0.78, 1.0) * uEarth * alb * mu * (1.0 - lit * 0.9);
+  float bias = tier < 0.5 ? 3.0 : tier < 1.5 ? 2.0 : tier < 2.5 ? 0.5 : -0.5;
+  vec2 tq = clamp(q, -0.985, 0.985);
+  float alb = shape > 0.5 ? 0.14 * (0.75 + 0.5 * vn2(q * 3.5 + uSeed) - 0.35 * smoothstep(0.35, 0.75, vn2(q * 6.0 + 4.0))) : texture2D(uMoonTex, tq * 0.5 + 0.5, bias).r;
+  if (shape < 0.5) { alb = alb / 0.78 * 0.78; }
+  vec3 mc = vec3(1.0, 0.975, 0.92) * LS * 2.0 * alb * 0.55 + vec3(0.62, 0.78, 1.0) * uEarth * alb * mu * 0.8 * (1.0 - lit * 0.9);
   return mix(col, mc, disc);
 }
 void main() {
