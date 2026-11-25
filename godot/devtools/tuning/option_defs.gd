@@ -48,9 +48,7 @@ static func _hatch(reg) -> void:
 static func _throw_test(reg, island) -> void:
 	var TT := preload("res://game/throw/throw_test.gd")
 	reg.add_choice("throw test", "creature", ["off", "on"], "off",
-		func():
-			var n = island.get_node_or_null("ThrowTest") if island != null else null
-			return "on" if n != null and n.enabled else "off",
+		func(): return "on" if TT.active else "off",
 		func(v):
 			if island == null:
 				return

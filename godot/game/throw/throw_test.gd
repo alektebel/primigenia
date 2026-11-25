@@ -29,6 +29,8 @@ const CELL := 16.0                    # trunk grid cell, metres
 
 enum Ph { IDLE, PICKUP, HOLD, THROW, RECOVER }
 
+## True while a throw node is on in the running island. A static so the F10 getter captures nothing (a lambda that captured the island errors once the island is freed).
+static var active := false
 var island
 var enabled := false
 var phase: int = Ph.IDLE
@@ -92,6 +94,7 @@ func set_enabled(on: bool) -> void:
 	if on == enabled:
 		return
 	enabled = on
+	active = on
 	if not on:
 		_reset_pose()
 		phase = Ph.IDLE
@@ -102,6 +105,9 @@ func set_enabled(on: bool) -> void:
 	else:
 		_resolve_arm()
 		say("throw test on: hold V to pick up a stone, mouse aims, release throws" if _arm_node != null else "throw test: this body has no arms")
+
+func _exit_tree() -> void:
+	active = false
 
 func say(s: String) -> void:
 	message = s

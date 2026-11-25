@@ -10,6 +10,7 @@ var tt
 var out := "/tmp/throw_frames"
 var shots := 0
 var cam_mode := "close"
+var follow := Vector3.ZERO
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -29,13 +30,14 @@ func _cam() -> void:
 		if side.dot(tt._arm_node.global_position - host.position) < 0.0:
 			side = -side                        # the camera looks at the arm from outside
 		var fwd: Vector3 = host.basis.z.normalized()
-		cam.global_position = tt._arm_node.global_position + side * 1.7 + fwd * 0.3 + Vector3.UP * 0.15
+		cam.global_position = tt._arm_node.global_position + side * 1.0 + fwd * 0.15 + Vector3.UP * 0.1
 		cam.look_at(tt._arm_node.global_position + fwd * 0.2 - Vector3.UP * 0.1, Vector3.UP)
 	else:
 		var fwd2: Vector3 = host.basis.z.normalized()
 		var side2: Vector3 = host.basis.x.normalized()
-		cam.global_position = host.position - fwd2 * 7.0 + side2 * 5.0 + Vector3.UP * 6.0
-		cam.look_at(host.position + fwd2 * 14.0 + Vector3.UP * 3.0, Vector3.UP)
+		var sp: Vector3 = follow
+		cam.global_position = sp - fwd2 * 4.5 + side2 * 2.5 + Vector3.UP * 1.2
+		cam.look_at(sp, Vector3.UP)
 
 func shot(name: String) -> void:
 	await process_frame
@@ -104,18 +106,22 @@ func _run() -> void:
 			await shot("recover_40")
 			mi = 99
 	cam_mode = "wide"
-	for i in 3:
+	for i in 1:
 		await tick(0.1)
 	var st: Dictionary = tt.stones[tt.stones.size() - 1]
+	follow = st.node.global_position
 	await shot("flight_start")
 	var n := 0
 	while st.state == "flight" and n < 900:
+		follow = st.node.global_position
 		await tick(0.1)
 		n += 1
-		if n % 6 == 0:
+		if n % 5 == 0:
 			await shot("flight_%d" % n)
+	follow = st.node.global_position
+	await tick(0.1)
 	await shot("impact_dust")
-	for i in 5:
+	for i in 6:
 		await tick(0.1)
 	await shot("rested")
 	print("frames ", shots, " in ", out, "; stone rested at ", st.node.global_position, " hit ", st.hit)
