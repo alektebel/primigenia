@@ -25,7 +25,7 @@ const SHEETS = {
     if (!o || (only.length && !only.includes(k))) continue;
     await pg.evaluate(o2 => { NLab.S.fg = null; NLab.S.zoom = 'wide'; NLab.S.elong = null; NLab.S.body = 0; NLab.S.names = false; const e = o2.elong; const aim = o2.aim, ael = o2.aimEl; delete o2.aim; delete o2.aimEl; delete o2.elong; NLab.set(Object.assign({ view: 'compare', mode: 'gaze', moons: 2, t: 0 }, o2)); if (e != null) { NLab.S.elong = e; } if (aim) NLab.aimAt(aim, ael || 0); else NLab.render(); }, JSON.parse(JSON.stringify(o)));
     await pg.waitForTimeout(150);
-    await (await pg.$('#stage')).screenshot({ path: path.join(out, k + '.jpg'), type: 'jpeg', quality: 72 });
+    await (await pg.$('#stage')).screenshot({ path: path.join(out, k + '.jpg'), type: 'jpeg', quality: 62 });
     console.log('shot', k);
   }
   console.log('errors', errs.length ? errs.join('\n') : 'none'); await b.close();

@@ -285,13 +285,16 @@ vec3 cloudSea(vec3 d, vec3 hz) {
   vec2 P = d.xz * (0.9 / s);
   float t = uTime * 0.01;
   float n = fbm(vec3(P * 0.28 + vec2(t, 0.0), 1.7)) * 0.8 + 0.2 * vn(vec3(P * 1.5, 3.1));
+  float det = smoothstep(0.01, 0.16, s);
+  n = mix(0.52, n, det);
   float c = smoothstep(0.30, 0.68, n);
   float n2 = fbm(vec3(P * 0.28 + vec2(t, 0.0) + uMoonH.xz * 0.15, 1.7)) * 0.8 + 0.2 * vn(vec3(P * 1.5 + uMoonH.xz * 0.3, 3.1));
+  n2 = mix(0.52, n2, det);
   float shade = clamp(0.55 + (n2 - n) * 6.0, 0.0, 1.0);
   vec3 lit = uGroundL * 14.0 * (0.25 + 1.0 * shade) * (0.25 + 0.95 * c);
   lit += vec3(0.0030, 0.0046, 0.0085) * (0.35 + 1.0 * c) * (0.6 + 0.8 * shade);
-  float haze = exp(-s * 22.0);
-  return mix(lit, hz * 0.7 + lit * 0.4, haze);
+  float haze = max(exp(-s * 22.0), 1.0 - smoothstep(0.003, 0.03, s));
+  return mix(lit, lit * 1.2 + hz * 0.5 + vec3(0.0025, 0.0035, 0.006), haze * 0.7);
 }
 
 vec3 water(vec3 d, vec3 hz) {
@@ -350,7 +353,7 @@ void main() {
     float m = max(1.0 - smoothstep(-aa, aa, ground), 1.0 - smoothstep(-aa / S, aa / S, cd));
     vec3 fgc = uGroundL * 0.10 + vec3(0.00015, 0.0002, 0.00035);
     float rim = smoothstep(0.016 / S, 0.0, -cd) * step(cd, 0.0) + smoothstep(0.012, 0.0, -ground) * step(ground, 0.0);
-    fgc += (uGroundL * 0.8 + hz * 0.16) * rim;
+    fgc += (uGroundL * 0.8 + vec3(hz.g) * vec3(0.7, 0.9, 1.1) * 0.16) * rim;
     o = mix(o, vec4(fgc, 1.0), m);
   }
   if (uEnv > 0.5 && uEnv < 1.5 && uFg > 0.5) {                          // summit rock at the lower right
