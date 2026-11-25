@@ -174,6 +174,7 @@ func _bake_geo() -> void:
 			gdata[i * 4 + 3] = int(clampf(river[i] / RIVER_RANGE, 0.0, 1.0) * 255.0 + 0.5)
 	slope = Image.create_from_data(W, H, false, Image.FORMAT_RGB8, sdata)
 	_save(Image.create_from_data(W, H, false, Image.FORMAT_RGBA8, gdata), "planet_geo.png")
+	slope.resize(W / 2, H / 2, Image.INTERPOLATE_LANCZOS)   # round 3: the coarse relief at 1024 x 512, the fine relief comes from the detail tile
 	_save(slope, "planet_normal.png")
 
 func _carve_home(h: PackedFloat32Array) -> void:
@@ -268,6 +269,26 @@ func _trace_rivers(h: PackedFloat32Array, usea: PackedFloat32Array, river: Packe
 				ok = false
 		if ok:
 			sources.append([x, y, dv])
+	# round 3: rivers all round the world (the planet turns), 22 more sources over the whole globe
+	tries = 0
+	while sources.size() < 28 and tries < 60000:
+		tries += 1
+		var dv2 := Vector3(rng.randfn(), rng.randfn(), rng.randfn()).normalized()
+		if absf(dv2.y) > 0.92:
+			continue
+		var lon2 := rad_to_deg(atan2(dv2.x, dv2.z))
+		var lat2 := rad_to_deg(asin(dv2.y))
+		var x2 := int(fposmod((lon2 + 180.0) / 360.0 * W, W))
+		var y2 := clampi(int((90.0 - lat2) / 180.0 * H), 1, H - 2)
+		var i2 := y2 * W + x2
+		if h[i2] < Geom.SEA + 0.10 or usea[i2] < 30.0:
+			continue
+		var ok2 := true
+		for s in sources:
+			if rad_to_deg(acos(clampf(dv2.dot(s[2]), -1.0, 1.0))) < 10.0:
+				ok2 = false
+		if ok2:
+			sources.append([x2, y2, dv2])
 	for s in sources:
 		var x: int = s[0]
 		var y: int = s[1]
@@ -350,7 +371,7 @@ func _bake_cloud() -> void:
 		placed.append(c)
 		var rad := deg_to_rad(rg.randf_range(5.0, 8.0) if tropical else rg.randf_range(8.0, 14.0))
 		cyc.append(Vector4(c.x, c.y, c.z, rad))
-		cs.append((1.0 if lat > 0.0 else -1.0) * rg.randf_range(2.0, 3.2))
+		cs.append((1.0 if lat > 0.0 else -1.0) * rg.randf_range(1.4, 2.4))
 	while cyc.size() < 16:
 		cyc.append(Vector4(0, 1, 0, 0.001))
 		cs.append(0.0)
@@ -379,8 +400,10 @@ func _bake_cloud() -> void:
 	float base = fb(wq * 1.2 + 1.1);
 	float fine = .55 * no(wq * 9. + 5.) + .30 * no(wq * 21. + 2.) + .15 * no(wq * 47. + 9.);
 	float dens = base + .15 * (fine - .5);
-	float thr = .611 - .27 * band;
+	float thr = .580 - .27 * band;
 	float deck = ss(thr, thr + .20, dens);
+	float thick = fb(wq * 2.3 + 4.) + .35 * (fine - .5);
+	deck *= .50 + .50 * ss(.30, .70, thick);
 	// thin veils: stretched, wide, soft
 	vec3 v = p * vec3(3., 11., 3.);
 	vec3 wv = v + 1.5 * (vec3(no(v * .55 + 1.), no(v * .55 + 9.), no(v * .55 + 4.)) - .5);
@@ -427,7 +450,7 @@ func _load_geo() -> Image:
 	img.convert(Image.FORMAT_RGBA8)
 	return img
 
-## R clearings, G built ground, B lava core (thin), A lava glow (wide, faint). 2048x1024.
+## R clearings, G built ground, B coarse lava mask (the thin cracks are the detail tile's ridges under it), A lava glow (wide, faint). 1024 x 512.
 func _bake_cover() -> void:
 	var geo := ImageTexture.create_from_image(_load_geo())
 	var code := _shader("""
@@ -441,31 +464,13 @@ func _bake_cover() -> void:
 	float blt = ss(BUILT_LO, BUILT_LO + .16, f3(w * 6. + 11.)) * low;
 	float cr = 1. - abs(2. * fb(w * 4.6 + 6.) - 1.);
 	float cr2 = 1. - abs(2. * fb(w * 9. + 2.) - 1.);
-	float cr3 = 1. - abs(2. * no(w * 19. + 4.) - 1.);
 	float cover = (.6 + .6 * no(w * 8.)) * ss(.25, .40, f3(w * 5. + 2.)) * lm;
-	float core = max(max(pow(cr, LAVA_N1), .85 * pow(cr2, LAVA_N2)), .65 * pow(cr3, LAVA_N3)) * cover;
-	float glow = max(max(pow(cr, 9.), .7 * pow(cr2, 12.)), .35 * pow(cr3, 16.)) * cover;
-	COLOR = vec4(clr, blt, clamp(core, 0., 1.), clamp(glow, 0., 1.));
-	""", "uniform sampler2D geo : filter_linear;\nconst float CLEAR_LO = .43;\nconst float BUILT_LO = .50;\nconst float LAVA_N1 = 46.;\nconst float LAVA_N2 = 56.;\nconst float LAVA_N3 = 80.;\n")
-	var img := await _render(code, Vector2i(W, H), {"geo": geo})
+	float mask = clamp(cover * (.35 + .9 * max(pow(cr, 5.), .8 * pow(cr2, 6.))), 0., 1.);
+	float glow = max(max(pow(cr, 9.), .7 * pow(cr2, 12.)), .0) * cover;
+	COLOR = vec4(clr, blt, mask, clamp(glow, 0., 1.));
+	""", "uniform sampler2D geo : filter_linear;\nconst float CLEAR_LO = .43;\nconst float BUILT_LO = .50;\n")
+	var img := await _render(code, Vector2i(W / 2, H / 2), {"geo": geo})
 	_save(img, "planet_cover.png")
-	var d := img.get_data()
-	var clr := 0
-	var low := 0
-	var blt := 0
-	var lv := 0
-	var gd := _load_geo().get_data()
-	for i in W * H:
-		if d[i * 4 + 2] > 128:
-			lv += 1
-		var lowland := gd[i * 4 + 2] > 160 and gd[i * 4] < int(255.0 * 0.62)
-		if lowland:
-			low += 1
-			if d[i * 4] > 128:
-				clr += 1
-			if d[i * 4 + 1] > 128:
-				blt += 1
-	print("cover: clearing share of lowland ", float(clr) / maxf(low, 1.0), " built share ", float(blt) / maxf(low, 1.0), " lava core texels ", float(lv) / float(W * H))
 
 # ---------------------------------------------------------------- lights
 func _ang(a: Vector3, b: Vector3) -> float:

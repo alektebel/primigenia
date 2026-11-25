@@ -108,7 +108,7 @@ void fragment() {
 	// ---- clouds: low deck and veils (R, G), high cirrus (B); the same field offset towards the sun gives the shadow
 	vec2 drift = vec2(-clock * motion * (3.0 / 3600.0), 0.0);   // eastward, 0.3 degrees/s faster than the ground; 3 turns per 3600 s, so no jump when the clock wraps
 	vec3 c1 = textureGrad(cloud_t, uv + drift, gx, gy).rgb;
-	vec3 c2 = textureGrad(cloud_t, uv + drift + vec2(sx * 0.0042 / max(coslat, 0.3), -sy * 0.0083), gx, gy).rgb;
+	vec3 c2 = textureGrad(cloud_t, uv + drift + vec2(sx * 0.0070 / max(coslat, 0.3), -sy * 0.0140), gx, gy).rgb;
 	float kc = mix(1.0, 0.36, smog);            // Industry: flatter, the cores weaken and the veils spread
 	float kv = mix(0.62, 1.00, smog);
 	float hole = ss(0.961, 0.978, dot(w, home_obj));
@@ -155,7 +155,7 @@ void fragment() {
 	// ---- sea: near black blue, shallow water only in a narrow band at the coast
 	float depth = max(-cd, 0.0);
 	float sh = 1.0 - ss(0.0, 10.0, depth);
-	vec3 deepc = mix(vec3(0.0030, 0.0120, 0.0360), vec3(0.0050, 0.0180, 0.0480), dt.a);
+	vec3 deepc = mix(vec3(0.0055, 0.0200, 0.0560), vec3(0.0080, 0.0290, 0.0750), dt.a);
 	vec3 seac = mix(deepc, vec3(0.020, 0.085, 0.100), sh * sh * 0.75);
 	vec3 oc = mix(vec3(0.004, 0.005, 0.007), seac, veg);
 	vec3 alb = mix(oc, ld, lm);
@@ -190,7 +190,7 @@ void fragment() {
 	float NoV = max(n.z, 0.04);
 	float glint = Dg * Fh * PI / (4.0 * NoV) * step(0.0, L) * SE;
 	float Fv = 0.02 + 0.98 * pow(1.0 - NoV, 5.0);
-	surf += oce * (glint * tsun * (1.0 - 0.6 * cshade) + Fv * vec3(0.10, 0.20, 0.45) * SE * ss(-0.2, 0.4, L) * 0.55);
+	surf += oce * (glint * tsun * (1.0 - 0.6 * cshade) + Fv * vec3(0.10, 0.20, 0.45) * SE * ss(-0.2, 0.4, L) * 0.9);
 
 	// ---- clouds, lit by the same sun with a self-shadow, a blue ambient and a grey underside
 	vec3 ccol = mix(vec3(0.62, 0.65, 0.72), vec3(0.93, 0.93, 0.91), ss(0.05, 0.85, c1.r));
@@ -212,7 +212,7 @@ void fragment() {
 	surf = mix(surf, vec3(0.30, 0.22, 0.14) * SE * lam * mix(vec3(1.0), tsun / max(tsun.r, 1e-3), 0.5), smog * 0.50);
 	// lava (Cell): thin cracks from the fine tile under a coarse mask, never on the limb
 	float ridge = 1.0 - abs(2.0 * dt.r - 1.0);
-	float lava = prim * (0.85 * pow(ridge, 14.0) * ss(0.25, 0.60, cv.b) + 0.30 * cv.a) * lm * (1.0 - ss(0.94, 1.0, rr));
+	float lava = prim * (0.62 * pow(ridge, 22.0) * ss(0.25, 0.60, cv.b) + 0.26 * cv.a) * lm * (1.0 - ss(0.94, 1.0, rr));
 	surf += vec3(1.9, 0.50, 0.07) * lava * (0.10 + 0.90 * night) * lava_k;
 
 	// ---- lights of the night side
