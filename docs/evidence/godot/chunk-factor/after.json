@@ -1,0 +1,22 @@
+{
+  "08044b": {
+    "chunks": 576,
+    "ground_below_cam": 2.4,
+    "triangles_all": 251552
+  },
+  "6ab42a": {
+    "chunks": 576,
+    "ground_below_cam": 5.2,
+    "triangles_all": 204056
+  },
+  "b2d7f2": {
+    "chunks": 576,
+    "ground_below_cam": 2.1,
+    "triangles_all": 251552
+  },
+  "d4e6a7": {
+    "chunks": 576,
+    "ground_below_cam": 2.4,
+    "triangles_all": 251552
+  }
+}
