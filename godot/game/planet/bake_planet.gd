@@ -2,19 +2,20 @@ extends SceneTree
 ## Bakes the start-screen planet textures. Reproducible: fixed seed, software GL.
 ##   LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a nice -n 10 timeout 900 godot --rendering-driver opengl3 --path godot \
 ##     --script res://game/planet/bake_planet.gd -- [geo|detail|cloud|cover|lights|all]
-## Output: res://game/planet/tex/planet_geo.png planet_normal.png planet_detail.png planet_cloud.png planet_cover.png planet_lights.png planet_atmo.png
+## Output: res://game/planet/tex/planet_geo.png planet_normal.png planet_detail.png planet_cloud.png planet_cover.png planet_lights.png
 ## Stages are independent files: geo first (height, wetness, coast, rivers, slope), then cover and lights read planet_geo.png.
 ##
-## Atmosphere stage: single-scattering Rayleigh + Mie (Henyey-Greenstein) with ozone absorption, integrated along the view ray and the sun ray,
-## the technique of the real-time planet renderers (reference read: ZyFou/ProceduralPlanets, MIT licence, Copyright (c) 2026 ZyFou, atmosphere()
-## in PlanetPipeline.js). No code was copied: the integral is written here for the orthographic view of this scene and our planet's canon
-## parameters (godot/extension/atmosphere.cpp canon_params). The licence notice is kept in docs/RESOURCES.md for the record.
+## Round 6: the atmosphere LUT stage and planet_atmo.png are gone (nothing samples them; the shader's rim and haze are analytic).
 const Geom = preload("res://game/planet/planet_geom.gd")
 const Common = preload("res://game/planet/bake_common.gd")
 const SEED := 20261125
 const W := 2048
 const H := 1024
-const OUT := "res://game/planet/tex/"
+var OUT := "res://game/planet/tex/"   # `out=DIR` redirects a trial bake
+const Plates = preload("res://game/planet/bake_plates.gd")
+const PICKED_SEED := 1   # round 5: the pick of the four-seed comparison (docs/evidence/godot/start-planet/round5/seeds.jpg)
+var seed_ := PICKED_SEED
+var preview_path := ""
 const COAST_RANGE := 64.0   # B = 0.5 + signed distance in texels / 64
 const RIVER_RANGE := 8.0    # A = river distance in texels / 8
 const SLOPE_RANGE := 6.0    # RG = 0.5 + slope / (2 * 6)
@@ -27,7 +28,14 @@ func _initialize() -> void:
 func _run() -> void:
 	var stage := "all"
 	for a in OS.get_cmdline_user_args():
-		stage = a
+		if a.begins_with("seed="):
+			seed_ = int(a.get_slice("=", 1))
+		elif a.begins_with("out="):
+			OUT = a.get_slice("=", 1).trim_suffix("/") + "/"
+		elif a.begins_with("preview="):
+			preview_path = a.get_slice("=", 1)
+		else:
+			stage = a
 	rng.seed = SEED
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	if stage in ["geo", "all"]:
@@ -40,8 +48,6 @@ func _run() -> void:
 		await _bake_cover()
 	if stage in ["lights", "all"]:
 		await _bake_lights()
-	if stage in ["atmo", "all"]:
-		await _bake_atmo()
 	quit(0)
 
 # ---------------------------------------------------------------- rendering helper
@@ -84,26 +90,86 @@ func _save(img: Image, name: String, rgb := false) -> void:
 
 # ---------------------------------------------------------------- geo
 func _bake_geo() -> void:
-	var p1 := _shader("""
-	vec3 w = dirof(UV);
-	float h = clamp(land(w), 0., 1.);
-	float v = h * 65535.;
-	float hi = floor(v / 255.);
-	float lo = v - hi * 255.;
-	COLOR = vec4(hi / 255., lo / 255., f3(w * 3.1 + 2.), 1.);
-	""")
-	var raw := await _render(p1, Vector2i(W, H), {})
+	var pl: Dictionary = Plates.make(seed_)
+	print("seed ", seed_, " continental crust share (unwarped) ", pl.crust)
+	var params := pl.duplicate()
+	params["sea_level"] = 0.0
+	var raw := await _render(_shader(Plates.HEIGHT_BODY, Plates.UNIFORMS), Vector2i(W, H), params)
 	var d := raw.get_data()
 	var n := W * H
 	var h := PackedFloat32Array()
 	h.resize(n)
+	var belt := PackedByteArray()
+	belt.resize(n)
+	for i in n:
+		h[i] = (float(d[i * 4]) * 255.0 + float(d[i * 4 + 1])) / 65535.0
+		belt[i] = d[i * 4 + 2]
+	# sea level: move it so that LAND_SHARE of the sphere (area weighted) is land. The relief is never scaled.
+	var hist := PackedFloat64Array()
+	hist.resize(4096)
+	var tot := 0.0
+	for y in H:
+		var cw := cos((0.5 - (float(y) + 0.5) / float(H)) * PI)
+		for x in W:
+			var hv := clampf(h[y * W + x], 0.0, 0.9999)
+			hist[int(hv * 4096.0)] += cw
+			tot += cw
+	var acc := 0.0
+	var q := 0.5
+	for k in 4096:
+		acc += hist[k]
+		if acc >= tot * (1.0 - Plates.LAND_SHARE):
+			q = (float(k) + 0.5) / 4096.0
+			break
+	var shift := Geom.SEA - q
+	for i in n:
+		h[i] = clampf(h[i] + shift, 0.0, 1.0)
+	print("sea level shift ", shift)
+	var hq := [0, 0, 0, 0]
+	var lc := 0
+	for i in n:
+		var ev := h[i] - Geom.SEA
+		if ev > 0.0:
+			lc += 1
+			if ev > 0.05:
+				hq[0] += 1
+			if ev > 0.10:
+				hq[1] += 1
+			if ev > 0.15:
+				hq[2] += 1
+	print("land relief: above 0.05 ", float(hq[0]) / float(maxi(lc, 1)), " above 0.10 ", float(hq[1]) / float(maxi(lc, 1)), " above 0.15 ", float(hq[2]) / float(maxi(lc, 1)))
+	# turn the world about the pole so that the home coast has land to the west and sea to the east
+	var col_shift := _home_shift(h)
+	if col_shift != 0:
+		var h2 := h.duplicate()
+		var b2 := belt.duplicate()
+		for y in H:
+			for x in W:
+				h2[y * W + x] = h[y * W + (x + col_shift) % W]
+				b2[y * W + x] = belt[y * W + (x + col_shift) % W]
+		h = h2
+		belt = b2
+	print("world turned by ", float(col_shift) / float(W) * 360.0, " degrees")
+	_deltas(h)
+	if Geom.HOME_LON < 900.0:
+		_carve_home(h)
+	# moisture pass: wind carries the sea's water over the land
+	var hp := PackedByteArray()
+	hp.resize(n * 4)
+	for i in n:
+		var v := int(clampf(h[i], 0.0, 1.0) * 65535.0 + 0.5)
+		hp[i * 4] = v / 255
+		hp[i * 4 + 1] = v % 255
+		hp[i * 4 + 3] = 255
+	var hv_img := Image.create_from_data(W, H, false, Image.FORMAT_RGBA8, hp)
+	var wraw := await _render(_shader(Plates.WET_BODY, Plates.WET_UNIFORMS), Vector2i(W, H), {"hgt": ImageTexture.create_from_image(hv_img), "sea": Geom.SEA})
+	var wd := wraw.get_data()
 	var wet := PackedByteArray()
 	wet.resize(n)
 	for i in n:
-		h[i] = (float(d[i * 4]) * 255.0 + float(d[i * 4 + 1])) / 65535.0
-		wet[i] = d[i * 4 + 2]
-	if Geom.HOME_LON < 900.0:
-		_carve_home(h)
+		wet[i] = wd[i * 4]
+	if preview_path != "":
+		_preview(h, wet, preview_path)
 	# land mask, coast distance
 	var seed_sea := PackedFloat32Array()   # for land pixels: distance to the sea
 	var seed_land := PackedFloat32Array()  # for sea pixels: distance to the land
@@ -177,12 +243,245 @@ func _bake_geo() -> void:
 	slope.resize(W / 2, H / 2, Image.INTERPOLATE_LANCZOS)   # round 3: the coarse relief at 1024 x 512, the fine relief comes from the detail tile
 	_save(slope, "planet_normal.png")
 
+## Column shift (texels) that turns the world about its pole so that (1) the home coast, at HOME_LAT and HOME_LON, has land to the west and sea to the
+## east, and (2) the lit part of the disc at launch (Creature's sun, home at its rest position) shows a good amount of land around the bay, about 40 %.
+func _home_shift(h: PackedFloat32Array) -> int:
+	var hy := int((90.0 - Geom.HOME_LAT) / 180.0 * H)
+	var hx := int((Geom.HOME_LON + 180.0) / 360.0 * W)
+	var cl := cos(deg_to_rad(Geom.HOME_LAT))
+	# launch view: object-space directions of a grid of lit disc points (Creature sun), turned so home sits at its rest position
+	var sol: Dictionary = Geom.solve_home(Geom.dir_of(Geom.HOME_LAT, Geom.HOME_LON))
+	var rot := Geom.basis_of(sol.lon0 as float, sol.tilt as float).transposed()
+	var sun := Geom.sun_view(1.0)
+	var vis: Array = []
+	for yy in range(0, 40):
+		for xx in range(0, 40):
+			# the part of the disc inside the 16:9 frame: centre (0.8, 0.6) w, radius 0.74 h, in disc units x in [-1.8, 0.45], y in [-0.75, 0.97]
+			var px := -1.2 + 1.65 * (float(xx) + 0.5) / 40.0
+			var py := -0.75 + 1.72 * (float(yy) + 0.5) / 40.0
+			var r2 := px * px + py * py
+			if r2 > 0.9:
+				continue
+			var nv := Vector3(px, py, sqrt(1.0 - r2))
+			if nv.dot(sun) < 0.08:
+				continue
+			var wo: Vector3 = rot * nv
+			vis.append(Vector2(atan2(wo.x, wo.z) / TAU + 0.5, 0.5 - asin(clampf(wo.y, -1.0, 1.0)) / PI))
+	var best := -9.0
+	var bs := 0
+	for s in range(0, W, 2):
+		var lw := 0.0
+		var le := 0.0
+		var nw := 0
+		var ne := 0
+		for iy in range(-14, 15, 2):
+			for ix in range(-14, 15, 2):
+				var dy := float(iy) * 0.5   # degrees
+				var dxl := float(ix) * 0.5
+				if dy * dy + dxl * dxl > 49.0:
+					continue
+				var px := hx + int(dxl / 360.0 * float(W) / cl)
+				var py := clampi(hy + int(-dy / 180.0 * float(H)), 0, H - 1)
+				var land := 1.0 if h[py * W + (px + s + W * 4) % W] > Geom.SEA else 0.0
+				if dxl < -1.5:
+					lw += land
+					nw += 1
+				elif dxl > 1.5:
+					le += land
+					ne += 1
+		var coast := lw / float(maxi(nw, 1)) - le / float(maxi(ne, 1))
+		var vl := 0.0
+		for q in vis:
+			var qx := int(q.x * float(W))
+			var qy := clampi(int(q.y * float(H)), 0, H - 1)
+			vl += 1.0 if h[qy * W + (qx + s) % W] > Geom.SEA else 0.0
+		vl /= float(maxi(vis.size(), 1))
+		var sc := coast * 2.0 - absf(vl - 0.42) * 2.5
+		if sc > best:
+			best = sc
+			bs = s
+	print("home shift score ", best)
+	return bs
+
+## Deltas: where a wide shallow shelf lies off a lowland coast, a bird-foot fan of low land (Mississippi, Nile, Ganges-Brahmaputra type).
+func _deltas(h: PackedFloat32Array) -> void:
+	var r2 := RandomNumberGenerator.new()
+	r2.seed = SEED + seed_
+	var sites: Array = []
+	var cands: Array = []
+	for _t in 9000:
+		var lat := rad_to_deg(asin(r2.randf_range(-0.7, 0.7)))
+		var lon := r2.randf_range(-180.0, 180.0)
+		var x := int(fposmod((lon + 180.0) / 360.0 * W, W))
+		var y := clampi(int((90.0 - lat) / 180.0 * H), 2, H - 3)
+		var hv := h[y * W + x]
+		if hv <= Geom.SEA or hv > Geom.SEA + 0.025:
+			continue
+		var shallow := 0
+		var landc := 0
+		var cl := maxf(cos(deg_to_rad(lat)), 0.3)
+		for k in 24:
+			var a := float(k) / 24.0 * TAU
+			for rr in [2.0, 4.0]:
+				var px := int(fposmod(float(x) + cos(a) * rr * 5.7 / cl, W))
+				var py := clampi(y + int(sin(a) * rr * 5.7), 0, H - 1)
+				var v := h[py * W + px]
+				if v <= Geom.SEA and v > Geom.SEA - 0.05:
+					shallow += 1
+				if v > Geom.SEA:
+					landc += 1
+		if landc > 16 and landc < 40:   # a coast, not an island or a lake
+			cands.append([shallow, x, y, lat, lon])
+	cands.sort_custom(func(a, b): return a[0] > b[0])
+	var made := 0
+	for c in cands:
+		if made >= 4:
+			break
+		var dv := Geom.dir_of(c[3], c[4])
+		var ok := true
+		for s in sites:
+			if _ang(s, dv) < 45.0:
+				ok = false
+		if not ok:
+			continue
+		sites.append(dv)
+		made += 1
+		var x0: int = c[1]
+		var y0: int = c[2]
+		var cl := maxf(cos(deg_to_rad(c[3])), 0.3)
+		# seaward direction: mean direction to shallow sea within 4 degrees
+		var sx := 0.0
+		var sy := 0.0
+		for dy in range(-24, 25, 3):
+			for dx in range(-24, 25, 3):
+				var px := (x0 + int(float(dx) / cl) + W) % W
+				var py := clampi(y0 + dy, 0, H - 1)
+				if h[py * W + px] <= Geom.SEA:
+					sx += float(dx)
+					sy += float(dy)
+		var base := atan2(sy, sx)
+		var rad_t := 11.0 + r2.randf_range(0.0, 5.0)   # texels: about 2-3 degrees
+		for dy in range(-int(rad_t) - 2, int(rad_t) + 3):
+			for dx in range(-int(rad_t / cl) - 2, int(rad_t / cl) + 3):
+				var ddx := float(dx) * cl
+				var dist := sqrt(ddx * ddx + float(dy) * float(dy))
+				if dist > rad_t:
+					continue
+				var ang := atan2(float(dy), ddx)
+				var fing := pow(0.5 + 0.5 * cos(3.0 * (ang - base)), 1.5) * (0.6 + 0.4 * cos(9.0 * (ang - base) + 1.3))
+				var reach := rad_t * (0.30 + 0.70 * clampf(fing, 0.0, 1.0))
+				if dist > reach:
+					continue
+				var px := (x0 + dx + W) % W
+				var py := clampi(y0 + dy, 0, H - 1)
+				var i := py * W + px
+				if h[i] > Geom.SEA - 0.05:
+					h[i] = maxf(h[i], Geom.SEA + 0.003 * (1.0 - dist / reach) + 0.0005)
+	print("deltas made ", made)
+
+## A hypsometric map and four globes of the geography, for comparing seeds at thumbnail size.
+func _preview(h: PackedFloat32Array, wet: PackedByteArray, path: String) -> void:
+	var mw := 800
+	var mh := 400
+	var gs := 200
+	var sheet := Image.create(mw, mh + gs, false, Image.FORMAT_RGB8)
+	var col := func(x: int, y: int) -> Color:
+		var i: int = y * W + x
+		var e: float = h[i] - Geom.SEA
+		var lat: float = absf((0.5 - (float(y) + 0.5) / float(H)) * 180.0)
+		if e <= 0.0:
+			return Color(0.45, 0.80, 0.82).lerp(Color(0.04, 0.12, 0.30), clampf(-e / 0.03, 0.0, 1.0))
+		var wt: float = float(wet[i]) / 255.0
+		var c := Color(0.62, 0.52, 0.30).lerp(Color(0.16, 0.42, 0.14), clampf(wt * 1.6, 0.0, 1.0))
+		c = c.lerp(Color(0.40, 0.35, 0.32), clampf((e - 0.05) / 0.06, 0.0, 1.0))
+		var lon_r: float = (float(x) + 0.5) / float(W) * TAU - PI
+		var edge_off: float = 2.4 * sin(3.0 * lon_r + 1.3) + 1.4 * sin(7.0 * lon_r + 4.1) + 6.0 * (_vn(float(x) / 64.0, float(y) / 128.0) - 0.5) * 2.0   # a stand-in for the planet shader's wandering ice edge (round 6; the shader reads the detail tile)
+		if lat + edge_off > 66.0 or e > 0.17:
+			c = c.lerp(Color(0.95, 0.96, 0.98), 0.85)
+		return c
+	for y in mh:
+		for x in mw:
+			sheet.set_pixel(x, y, col.call(x * W / mw, y * H / mh))
+	var tilt := deg_to_rad(18.0)
+	for g in 4:
+		var lon0 := float(g) * 90.0 + 20.0
+		for y in gs:
+			for x in gs:
+				var px := (float(x) + 0.5) / float(gs) * 2.0 - 1.0
+				var py := 1.0 - (float(y) + 0.5) / float(gs) * 2.0
+				var r2 := px * px + py * py
+				if r2 >= 0.98:
+					sheet.set_pixel(g * gs + x, mh + y, Color(0.02, 0.02, 0.03))
+					continue
+				var pz := sqrt(1.0 - r2)
+				# tilt about X, then turn about Y
+				var y1 := py * cos(tilt) + pz * sin(tilt)
+				var z1 := -py * sin(tilt) + pz * cos(tilt)
+				var lon := deg_to_rad(lon0) + atan2(px, z1)
+				var lat := asin(clampf(y1, -1.0, 1.0))
+				var tx := int(fposmod((lon / TAU + 0.5) * W, W))
+				var ty := clampi(int((0.5 - lat / PI) * H), 0, H - 1)
+				var c: Color = col.call(tx, ty)
+				sheet.set_pixel(g * gs + x, mh + y, c * (0.55 + 0.45 * pz))
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	sheet.save_jpg(path, 0.9)
+	print("preview ", path)
+
+## Round 6 (A116): the home bay is an open, broken bay, not a round basin. Real basis: drowned-valley (ria) and fjord coasts, e.g. the Bay of Fundy and Cook Inlet:
+## a basin of irregular outline (two lobes and headlands) with a wide, funnel-shaped mouth to the sea on the east, narrow side inlets cut into the western land,
+## and an irregular scatter of islets of unequal size, some at the mouth. Same centre as before (the largest islet is still home), so the screen position is unchanged.
+func _vh(ix: int, iy: int) -> float:
+	var n := (ix * 73856093) ^ (iy * 19349663) ^ 0x2545F49
+	n = (n ^ (n >> 13)) * 1274126177
+	n = n ^ (n >> 16)
+	return float(n & 0xFFFFFF) / 16777215.0
+
+func _vn(x: float, y: float) -> float:
+	var ix := int(floor(x))
+	var iy := int(floor(y))
+	var fx := x - float(ix)
+	var fy := y - float(iy)
+	fx = fx * fx * (3.0 - 2.0 * fx)
+	fy = fy * fy * (3.0 - 2.0 * fy)
+	return lerpf(lerpf(_vh(ix, iy), _vh(ix + 1, iy), fx), lerpf(_vh(ix, iy + 1), _vh(ix + 1, iy + 1), fx), fy)
+
+## Distance (degrees) from p to the segment a-b.
+func _seg(p: Vector2, a: Vector2, b: Vector2) -> Vector2:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / maxf(ab.dot(ab), 1e-6), 0.0, 1.0)
+	return Vector2((p - (a + ab * t)).length(), t)
+
+## Signed water field of the bay at local tangent coordinates (x east, y north, degrees): positive inside the water.
+func _bay_field(x: float, y: float) -> float:
+	var p := Vector2(x, y)
+	var th := atan2(y - 0.1, x + 0.3)
+	var rb := 3.0 + 0.95 * cos(2.0 * (th - 0.7)) + 0.55 * cos(3.0 * th + 1.1)
+	var s := rb - (p - Vector2(-0.3, 0.1)).length()
+	# the mouth: a funnel to the east, wide and bent to the south-east, widening from 2.3 to 6 degrees across
+	if x > -0.5:
+		var xc := clampf(x, 0.0, 16.0)
+		var yc := -0.40 * xc + 0.5 * sin(xc * 0.5) + 2.6 * (_vn(xc * 0.55 + 9.0, 4.2) - 0.5)
+		var hw := (2.3 + 0.26 * xc) * (0.72 + 0.56 * _vn(xc * 0.62 + 3.0, 1.7))
+		s = maxf(s, hw - absf(y - yc) - 9.0 * smoothstep(13.5, 17.0, x) - maxf(0.0, -x) * 2.0)
+	# side inlets: narrow, sinuous, cut into the land on the west, north and south
+	var inl := [[Vector2(-2.4, 1.6), Vector2(-5.3, 3.6), 0.34], [Vector2(-2.9, -0.7), Vector2(-6.6, -1.2), 0.42], [Vector2(-1.2, -2.6), Vector2(-3.0, -5.6), 0.30], [Vector2(-0.5, 2.7), Vector2(0.8, 5.4), 0.28]]
+	for k in inl.size():
+		var ia: Vector2 = inl[k][0]
+		var ib: Vector2 = inl[k][1]
+		var wob := Vector2(-(ib - ia).y, (ib - ia).x).normalized()
+		var q := p + wob * 0.45 * sin(p.length() * 2.1 + float(k) * 1.7)
+		var sd := _seg(q, ia, ib)
+		var hwid: float = inl[k][2] * (1.0 - 0.55 * sd.y) + 0.12
+		s = maxf(s, hwid - sd.x)
+	# a ragged outline at three scales
+	s += 0.55 * (_vn(x * 1.1 + 7.0, y * 1.1 + 3.0) - 0.5) + 0.34 * (_vn(x * 2.7 + 1.0, y * 2.7 + 9.0) - 0.5) + 0.16 * (_vn(x * 6.3 + 5.0, y * 6.3 + 2.0) - 0.5)
+	return s
+
 func _carve_home(h: PackedFloat32Array) -> void:
 	var hd := Geom.dir_of(Geom.HOME_LAT, Geom.HOME_LON)
-	# bay of 9 degrees (radius 4.5), shallow shelf water, and an arc of 5 islets; the largest (1.2 deg across) stands for home
-	var islets := [[0.0, 0.0, 0.60], [1.9, 40.0, 0.38], [2.6, 110.0, 0.30], [2.2, 185.0, 0.26], [3.0, 250.0, 0.22]]
+	var isl := [[0.0, 0.0, 0.60], [2.3, 1.4, 0.34], [4.0, -1.6, 0.28], [5.5, 0.7, 0.22], [-1.9, -1.7, 0.26], [1.0, -2.4, 0.20], [1.55, -2.9, 0.15], [-1.3, 2.2, 0.22], [3.1, 0.2, 0.14], [-3.2, 0.6, 0.18]]
 	var cl := cos(deg_to_rad(Geom.HOME_LAT))
-	var lat_span := 9.0
+	var lat_span := 17.0
 	var lon_span := lat_span / maxf(cl, 0.2)
 	var east := Vector3(cos(deg_to_rad(Geom.HOME_LON)), 0, -sin(deg_to_rad(Geom.HOME_LON)))
 	var north := hd.cross(east).normalized()
@@ -197,17 +496,21 @@ func _carve_home(h: PackedFloat32Array) -> void:
 			if absf(dl) > lon_span:
 				continue
 			var dr := Geom.dir_of(lat, lon)
-			var d := rad_to_deg(acos(clampf(dr.dot(hd), -1.0, 1.0)))
+			var lx := rad_to_deg(asin(clampf(dr.dot(east), -1.0, 1.0)))
+			var ly := rad_to_deg(asin(clampf(dr.dot(north), -1.0, 1.0)))
 			var i := y * W + x
-			if d < 4.5:
-				var t := 1.0 - smoothstep(3.3, 4.5, d)
-				var target := Geom.SEA - 0.012 - 0.012 * (1.0 - d / 4.5)
+			var sf := _bay_field(lx, ly)
+			if sf > -0.3:
+				var t := smoothstep(-0.12, 0.2, sf)
+				var target := Geom.SEA - 0.012 - 0.014 * clampf(sf / 3.0, 0.0, 1.0)
 				h[i] = lerpf(h[i], minf(h[i], target), t)
-			for isl in islets:
-				var ca := deg_to_rad(isl[1])
-				var c := hd * cos(deg_to_rad(isl[0])) + (east * cos(ca) + north * sin(ca)) * sin(deg_to_rad(isl[0]))
-				var di := rad_to_deg(acos(clampf(dr.dot(c.normalized()), -1.0, 1.0)))
-				var sg: float = isl[2] * 0.6
+			for q in isl:
+				var ddx: float = lx - float(q[0])
+				var ddy: float = ly - float(q[1])
+				var di := sqrt(ddx * ddx + ddy * ddy)
+				var sg: float = float(q[2]) * 0.6
+				if di > sg * 6.0:
+					continue
 				var bump := exp(-di * di / (2.0 * sg * sg))
 				if bump > 0.02:
 					h[i] = maxf(h[i], Geom.SEA - 0.012 + 0.05 * bump)
@@ -397,7 +700,7 @@ func _bake_cloud() -> void:
 		float ang = atan(dot(w, t2), dot(w, t1)) * sign(cs[i]);
 		float dn = max(d / cyc[i].w, .02);
 		float ph = ang * 2. - 2.6 * log(dn + .25);
-		float arm = pow(.5 + .5 * cos(ph), 1.6);
+		float arm = pow(.5 + .5 * cos(ph), 1.3) * .85;
 		float env = exp(-pow(dn / 2.0, 2.));
 		arms = max(arms, arm * env * (1. - exp(-dn * dn * 9.)));
 		eye *= 1. - .85 * exp(-dn * dn * 22.);
@@ -407,20 +710,20 @@ func _bake_cloud() -> void:
 	float track = exp(-pow((la - .90) / .30, 2.));
 	float dry = exp(-pow((la - .45) / .17, 2.));
 	float band = clamp(.26 + .50 * itcz + .62 * track - .45 * dry, 0., 1.);
-	vec3 q = p * vec3(2.3, 2.8, 2.3);
+	vec3 q = p * vec3(2.3, 2.5, 2.3);   // round 5: soft cores, nearly isotropic (a 9 % stretch only): round 2's 1.55 stretch combed
 	vec3 wq = q + .55 * (vec3(no(q * 1.6 + 3.), no(q * 1.6 + 17.), no(q * 1.6 + 29.)) - .5);
 	float base = fb(wq * 1.2 + 1.1);
 	float fine = .50 * no(wq * 9. + 5.) + .30 * no(wq * 21. + 2.) + .20 * no(wq * 47. + 9.);
 	float dens = base + .26 * (fine - .5) + .22 * arms + .12 * onland - .02;
-	float thr = .600 - .27 * band;
-	float deck = ss(thr, thr + .16, dens) * eye;
+	float thr = .560 - .27 * band;
+	float deck = ss(thr, thr + .30, dens) * eye;   // round 5: a wide soft ramp, round 2's soft cores
 	float thick = fb(wq * 2.3 + 4.) + .30 * (fine - .5);
 	deck *= .55 + .45 * ss(.30, .70, thick);
 	// thin veils: isotropic, wide, soft
-	vec3 v = p * vec3(3., 3.6, 3.);
+	vec3 v = p * vec3(3., 3.2, 3.);
 	vec3 wv = v + .8 * (vec3(no(v * .55 + 1.), no(v * .55 + 9.), no(v * .55 + 4.)) - .5);
 	float vb = fb(wv + 2.7) + .14 * (fine - .5);
-	float veil = ss(.40 - .06 * band, .60 - .06 * band, vb) * (.45 + .55 * band);
+	float veil = ss(.38 - .06 * band, .66 - .06 * band, vb) * (.45 + .55 * band);
 	// cumulus fields in the trade-wind belts, in patches, broken cells
 	float belt = ss(.10, .22, la) * (1. - ss(.50, .62, la));
 	float patch_ = ss(.42, .64, fb(w * 5. + 8.));
@@ -706,13 +1009,13 @@ func _bake_lights() -> void:
 		gt += tamp[i] * exp(-pow(a / (c.w * 1.7), 2.));
 		prox = max(prox, tamp[i] * exp(-pow(dg / (cs * 2.8), 2.)));
 		prox2 = max(prox2, tamp[i] * exp(-pow(dg / (cs * 1.6), 2.)));
-		node = max(node, tamp[i] * exp(-pow(dg / (.45 + .25 * cs), 2.)));
+		node = max(node, tamp[i] * exp(-pow(dg / (.20 + .10 * cs), 2.)));   // round 6: a node is a point, not a disc
 		halo += tbig[i] * tamp[i] * exp(-pow(dg / (cs * 1.5), 2.));
 		halo2 += tamp[i] * (tbig[i] * .55 + .45) * exp(-pow(dg / (cs * 3.4), 2.));
 	}
 	float dens = gt * mask * (.65 + .7 * no(w * 22. + 3.));
-	float d1 = pts(w * 34., clamp(dens * 6.0, 0., 1.), 26.);   // round 4: smaller points, no solid fill, so a town is a handful of lights and not a blob
-	float d2 = pts(w * 70., clamp(dens * 4.0, 0., 1.), 30.);
+	float d1 = pts(w * 34., clamp(dens * 6.0, 0., .92), 26.);   // round 6: the densest fields thinned (the probability of a light is capped, so a core is dotted, not solid)   // round 4: smaller points, no solid fill, so a town is a handful of lights and not a blob
+	float d2 = pts(w * 70., clamp(dens * 4.0, 0., .72), 30.);
 	float strings = exp(-rd * rd / 2.) * pts(w * 60., .55, 40.) * .9 * ss(.02, .15, prox);
 	float green = clamp((d1 + .6 * d2) * ss(.03, .14, dens) + strings * .8, 0., 1.) * lm;
 	// B: routed trunk lines, fine branches along coasts and valleys, bright nodes, sprawl
@@ -721,19 +1024,19 @@ func _bake_lights() -> void:
 	float br2 = pow(1. - abs(2. * no(w * 44. + 8.) - 1.), BR_N2);
 	float cm = max(exp(-pow(max(cd, 0.) / BR_COAST, 2.)), exp(-rd * rd / 4.));
 	float branch = (br1 + .7 * br2) * cm * ss(.03, .30, prox);
-	float sprawl = ss(.22, .70, prox * (.7 + .6 * no(w * 9. + 5.))) * (1. - .6 * ss(.6, .95, alt)) * (.45 + .55 * max(cm, exp(-pow(max(cd, 0.) / 40., 2.))));
-	float spg = .30 + .95 * clamp(pts(w * 60., .75, 12.) + .5 * pts(w * 120., .6, 14.), 0., 1.);
-	float net = clamp(max(max(max(tr * (.75 + .25 * no(w * 50.)), BR_AMP * branch), node), SPR_AMP * sprawl * spg) * lm + .10 * halo * lm, 0., 1.);
+	float sprawl = ss(.34, .80, prox * (.7 + .6 * no(w * 9. + 5.))) * (1. - .6 * ss(.6, .95, alt)) * (.45 + .55 * max(cm, exp(-pow(max(cd, 0.) / 40., 2.))));
+	float spg = .14 + 1.05 * clamp(pts(w * 60., .75, 12.) + .5 * pts(w * 120., .6, 14.), 0., 1.);
+	float net = clamp(max(max(max(tr * (.75 + .25 * no(w * 50.)), BR_AMP * branch), node), SPR_AMP * sprawl * spg) * lm, 0., 1.);   // round 6: no halo disc round a city
 	// A: space-age fill, dots of varying density, brighter near the towns; sparse cool points at sea
 	float dens2 = clamp(1.0 * f3(w * 4. + 3.) - .52 + 1.7 * prox2, 0., 1.);
 	float urban = ss(.30, .75, dens2);
 	float dotsU = clamp(pts(w * 46., .55, 34.) + .7 * pts(w * 80., .40, 40.), 0., 1.);   // round 4: discrete city lights, dark countryside, no milky blanket
 	float dotsR = clamp(pts(w * 46., .03, 34.) + .5 * pts(w * 80., .02, 40.), 0., 1.);
 	float big = pts(w * 24., .55, 60.) * clamp(prox * 1.4, 0., 1.);
-	float fill = (.0 + .90 * mix(dotsR, dotsU, urban * urban) + .60 * big + .10 * (branch + tr) + .05 * halo + .03 * halo2) * lm * (1. - .35 * ss(.55, .95, alt));
+	float fill = (.0 + .90 * mix(dotsR, dotsU, urban * urban) + .60 * big + .10 * (branch + tr)+ .02 * halo + .012 * halo2) * lm * (1. - .35 * ss(.55, .95, alt));
 	float sea = clamp(pts(w * 22., .14, 200.), 0., 1.) * (1. - lm);
 	COLOR = sqrt(vec4(clamp(rf, 0., 1.), green, net, clamp(fill + sea, 0., 1.)));   // sqrt-coded: the tails keep their precision in 8 bits
-	""", "uniform sampler2D geo : filter_linear;\nuniform sampler2D roads : filter_linear;\nuniform vec4 fire[128];\nuniform float famp[128];\nuniform vec4 town[128];\nuniform float tamp[128];\nuniform float tbig[128];\nconst float COAST_W = 12.;\nconst float BR_N1 = 26.;\nconst float BR_N2 = 22.;\nconst float BR_COAST = 14.;\nconst float BR_AMP = .32;\nconst float SPR_AMP = .42;\n")
+	""", "uniform sampler2D geo : filter_linear;\nuniform sampler2D roads : filter_linear;\nuniform vec4 fire[128];\nuniform float famp[128];\nuniform vec4 town[128];\nuniform float tamp[128];\nuniform float tbig[128];\nconst float COAST_W = 12.;\nconst float BR_N1 = 26.;\nconst float BR_N2 = 22.;\nconst float BR_COAST = 14.;\nconst float BR_AMP = .32;\nconst float SPR_AMP = .30;\n")
 	var img := await _render(code, Vector2i(W, H), {"geo": ImageTexture.create_from_image(geoimg), "roads": ImageTexture.create_from_image(road_img), "fire": fire_arr, "famp": famp, "town": town_arr, "tamp": tamp_arr, "tbig": tbig})
 	_save(img, "planet_lights.png")
 	var d := img.get_data()
@@ -757,80 +1060,3 @@ func _texel(dv: Vector3) -> Vector2i:
 	var lon := atan2(dv.x, dv.z)
 	var lat := asin(clampf(dv.y, -1.0, 1.0))
 	return Vector2i(int(fposmod((lon / TAU + 0.5) * W, W)), clampi(int((0.5 - lat / PI) * H), 0, H - 1))
-
-# ---------------------------------------------------------------- atmosphere LUT (round 3)
-## planet_atmo.png, 256 x 192 RGBA8: six slices (one per epoch sun) of 32 rows. x: impact parameter b of the view ray in ground radii, 0..1.0151,
-## u = 1 - sqrt((1.0151 - b) / 1.0151) (fine near the limb). y inside a slice: t = cos of the angle between the pixel's radial direction on screen
-## and the sun's screen direction, -1..1. RGB: sqrt(in-scattered radiance / 6) with the sun at irradiance pi, A: view transmittance at the green
-## wavelength (the shader raises it to 0.43 / 1 / 2.44 for R / G / B, the Rayleigh ratio of the canon parameters).
-func _bake_atmo() -> void:
-	var suns := PackedVector3Array()
-	for i in 6:
-		suns.append(Geom.sun_view(float(i)))
-	var code := _shader("""
-	float slice = floor(UV.y * 6.);
-	float j = UV.y * 6. - slice;
-	float t = clamp(j * 2. - 1., -1., 1.);
-	vec3 sv = suns[int(clamp(slice, 0., 5.))];
-	float sz = sv.z;
-	float sxy = sqrt(max(1. - sz * sz, 0.));
-	vec3 s = vec3(sxy, 0., sz);
-	const float RG = 6614.;
-	const float RT = 6714.;
-	const float HR = 7.6;
-	const float HM = 1.2;
-	const vec3 BR = 1.6 * vec3(5.802e-3, 13.558e-3, 33.1e-3);
-	const float BMS = 5.994e-3;
-	const float BME = 12.594e-3;
-	const vec3 BO = vec3(.650e-3, 1.881e-3, .085e-3);
-	float bmax = RT / RG;
-	float bb = bmax * (1. - (1. - UV.x) * (1. - UV.x));
-	float phi = acos(t);
-	vec2 q = vec2(cos(phi), sin(phi));
-	float bk = bb * RG;
-	float zt = sqrt(max(RT * RT - bk * bk, 0.));
-	bool hits = bb < 1.;
-	float zg = hits ? sqrt(max(RG * RG - bk * bk, 0.)) : -zt;
-	float mu = -sz;
-	float pr = 3. / (16. * 3.14159265) * (1. + mu * mu);
-	float g = .8;
-	float pm = (1. - g * g) / (4. * 3.14159265 * pow(1. + g * g - 2. * g * mu, 1.5));
-	const int N = 40;
-	float ds = (zt - zg) / float(N);
-	vec3 od = vec3(0.);
-	vec3 ins = vec3(0.);
-	for (int i = 0; i < N; i++) {
-		float z = zt - (float(i) + .5) * ds;
-		vec3 p = vec3(q * bk, z);
-		float r = length(p);
-		float h = max(r - RG, 0.);
-		float dR = exp(-h / HR);
-		float dM = exp(-h / HM);
-		float dO = max(1. - abs(h - 25.) / 15., 0.);
-		vec3 ext = BR * dR + vec3(BME * dM) + BO * dO;
-		od += ext * ds;
-		// sun ray from p
-		float ps = dot(p, s);
-		vec3 tsun = vec3(0.);
-		float perp2 = r * r - ps * ps;
-		if (!(ps < 0. && perp2 < RG * RG)) {
-			float u1 = -ps + sqrt(max(ps * ps - r * r + RT * RT, 0.));
-			float du = u1 / 6.;
-			vec3 os = vec3(0.);
-			for (int k = 0; k < 6; k++) {
-				vec3 pk = p + s * ((float(k) + .5) * du);
-				float hk = max(length(pk) - RG, 0.);
-				os += (BR * exp(-hk / HR) + vec3(BME * exp(-hk / HM)) + BO * max(1. - abs(hk - 25.) / 15., 0.)) * du;
-			}
-			tsun = exp(-os);
-		}
-		vec3 tv = exp(-(od - ext * ds * .5));
-		ins += tv * tsun * (BR * dR * pr + vec3(BMS * dM * pm)) * ds;
-	}
-	vec3 rad = ins * 3.14159265;
-	float tview = exp(-od.g);
-	COLOR = vec4(sqrt(clamp(rad / 6., 0., 1.)), tview);
-	""", "uniform vec3 suns[6];\n")
-	var img := await _render(code, Vector2i(256, 192), {"suns": suns})
-	_save(img, "planet_atmo.png")
-

@@ -18,5 +18,7 @@ float pn(vec2 p,float per){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 i0=mo
 return mix(mix(h2(i0),h2(vec2(i1.x,i0.y)),f.x),mix(h2(vec2(i0.x,i1.y)),h2(i1),f.x),f.y);}
 float pfb(vec2 uv,float per0){float s=0.,a=.5,n=0.;for(int i=0;i<5;i++){float per=per0*exp2(float(i));s+=a*pn(uv*per+float(i)*13.7,per);n+=a;a*=.52;}return s/n;}
 float pfb3(vec2 uv,float per0){float s=0.,a=.5,n=0.;for(int i=0;i<3;i++){float per=per0*exp2(float(i));s+=a*pn(uv*per+float(i)*7.3,per);n+=a;a*=.5;}return s/n;}
+float fz(vec3 p){return (fb(p)-.5)*3.6;}   // fb recentred and scaled to about +-1 (std 0.45)
+float nz(vec3 p){return (no(p)-.5)*2.;}
 vec3 dirof(vec2 uv){float lon=(uv.x-.5)*TAU2,lat=(.5-uv.y)*3.14159265359;return vec3(cos(lat)*sin(lon),sin(lat),cos(lat)*cos(lon));}
 """
