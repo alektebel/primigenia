@@ -85,9 +85,11 @@ void fragment() {
 		vec2 leaf = vec2(along, abs(axis) * (fern ? 2.5 : 2.15) - 0.32);
 		float leaflet = max(0.77 - dot(leaf, leaf), 0.03 - abs(axis));
 		coverage = edge_coverage(max(0.018 - u, min(1.0 - across, leaflet)));
-		// Detail fade by distance: where the leaflet pattern is below ~2 px it only shimmers (hatching, alpha-to-coverage dither),
+		// Detail fade by distance: where the leaflet pattern is below ~11 px it shows as fine stripes or shimmers (hatching, alpha-to-coverage dither),
 		// so the crown turns into its solid envelope, a little darker for the gaps it hides (forest floor noise, world-light round 2).
-		float resolved_leaf = 1.0 - smoothstep(0.2, 0.55, fwidth(across * count));
+		// The fade used to start at fwidth 0.2 (a 5 px leaflet period): the 1 px slits between leaflets were still drawn on big close
+		// leaves and showed as fine stripes (note 70bc78). Now a slit is only drawn when the period is over ~11 px (full detail from 33 px), so it is never thinner than ~1.5 px.
+		float resolved_leaf = 1.0 - smoothstep(0.03, 0.09, fwidth(across * count));
 		coverage = mix(edge_coverage(max(0.018 - u, 1.0 - across)), coverage, resolved_leaf);
 		pigment *= mix(0.86, 1.0, resolved_leaf);
 		pigment = mix(vec3(dot(pigment, vec3(0.2126, 0.7152, 0.0722))), pigment, 0.82);   // calmer crown chroma, hue kept
