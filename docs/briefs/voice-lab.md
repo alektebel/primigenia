@@ -1,6 +1,6 @@
 # Brief: creature voice lab (V0 of docs/plans/audio.md; A139)
 
-**Launch gate.** Advances MVP-PLAN checklist item 7. There is no tracker test yet: the coordinator adds one ("voices: the owner's picks in the voice lab") and writes its id here before launch. Owner confirms by marking it Passed.
+**Launch gate.** Advances MVP-PLAN checklist item 7. Tracker test: AU-VOICE. Owner confirms by marking it Passed.
 
 For a Sonnet agent. Worktree `/home/diego/Desarrollo/cpore-wt/voice-lab`, branch `lab/voice`, from `claude/v0.1-restore`. Read AGENTS.md and the plan's §4, §11 and §13 (defaults apply unless the owner answered). Only the files below. No Godot, no C, no installs, no network, no audio files, no samples, no outside libraries. Browser checks: headless Chromium, SwiftShader, muted (`--mute-audio`); never play on the owner's speakers.
 
