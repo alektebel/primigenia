@@ -61,7 +61,8 @@ func _run() -> void:
 		L.save(L.derive({"atp_min": 170, "mem": 98, "tier": 3, "pieces": {"fl": 12, "spn": 4, "ldh": 3, "pk": 3}}, {"cells": 7, "defense": 1}), legacy_path)
 	var Scenario = load("res://devtools/scenario.gd")
 	var save_path := "%s/%s.json" % [Scenario.save_dir, Scenario.SAVE_SLOT]
-	if save:
+	var made_save := save and not FileAccess.file_exists(save_path)
+	if made_save:
 		DirAccess.make_dir_recursive_absolute(Scenario.save_dir)
 		var f := FileAccess.open(save_path, FileAccess.WRITE)
 		f.store_string("{}")
@@ -99,5 +100,5 @@ func _run() -> void:
 			elif focus == "creator": st.creator_button.grab_focus()
 			await _shot("%sepoch%d-%s-%dx%d-%s" % [tag, e, ["cell","creature","band","realm","industry","space"][e], sz.x, sz.y, lang])
 	DirAccess.remove_absolute(legacy_path)
-	if save: DirAccess.remove_absolute(save_path)
+	if made_save: DirAccess.remove_absolute(save_path)
 	quit(0)
