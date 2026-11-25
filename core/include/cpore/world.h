@@ -352,6 +352,7 @@ typedef struct {
     float goal[CP_PACK_MAX][2];          /* where the planned path was made for */
     float path[CP_PACK_MAX][CP_PACK_PATH][2];
     CpStageBot bot[CP_PACK_MAX];
+    int32_t left_mask;                   /* bit k: slot k left this fight and does not rejoin it */
     int32_t exempt_all,exempt_species;   /* the player started this fight on a bonded creature / on this species (-1 none): those do not help */
     int32_t foe;                         /* combat index the wild goes for (0 = the player) */
     float threat[CB_MAX_CREATURES];      /* damage each fighter dealt to the wild, decaying */

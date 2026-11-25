@@ -65,7 +65,7 @@ uint64_t cp_stage_pack_hash(const CpStageWorld *w){
     const CpStagePack *p=&w->pack;
     uint64_t h=14695981039346656037ULL;
     hu(&h,0x5041434bu);
-    hu(&h,(uint32_t)p->exempt_all);hu(&h,(uint32_t)p->exempt_species);hu(&h,(uint32_t)p->foe);
+    hu(&h,(uint32_t)p->left_mask);hu(&h,(uint32_t)p->exempt_all);hu(&h,(uint32_t)p->exempt_species);hu(&h,(uint32_t)p->foe);
     for(int i=0;i<CB_MAX_CREATURES;i++)hf(&h,p->threat[i]);
     for(int k=0;k<CP_PACK_MAX;k++){
         hu(&h,(uint32_t)p->slot[k]);

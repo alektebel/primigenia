@@ -1039,6 +1039,7 @@ static void pack_leave(CpStageWorld *w,int k,int reason,int mode,int enemy_id){
     CpStageCreature *e=&w->wild[i];
     if(pk->cidx[k]>=0)cp_combat_remove(&w->combat,pk->cidx[k]);
     ev_push(w,CP_STAGE_EV_FRIEND_LEFT,i+1,enemy_id,reason,e->hp,e->x,e->z);
+    pk->left_mask|=1<<k;
     pk->cidx[k]=-1;
     pk->mode[k]=mode;
     pk->timer[k]=mode==CP_PACK_RETREAT?CP_PACK_RETREAT_TICKS:0;
@@ -1052,7 +1053,7 @@ static void pack_recruit(CpStageWorld *w){
     if(!pk->used||w->active<0)return;
     for(int k=0;k<CP_PACK_MAX;k++){
         const int i=pk->slot[k];
-        if(i<0||i==w->active||pk->mode[k]!=CP_PACK_FOLLOW)continue;
+        if(i<0||i==w->active||pk->mode[k]!=CP_PACK_FOLLOW||(pk->left_mask>>k&1))continue;   /* one stay per fight: a slot is used once */
         CpStageCreature *e=&w->wild[i];
         if(creature_is_dead(e)||dist(e,&w->player)>CP_PACK_JOIN_R)continue;
         if(pk->exempt_all||(pk->exempt_species>=0&&e->species==pk->exempt_species))continue;
@@ -1148,7 +1149,7 @@ static void start(CpStageWorld *w,int index){
         const int started=w->order.verb==CP_STAGE_ATTACK&&w->order.target==index+1;   /* the player's own attack, not a wild one's */
         w->pack.exempt_all=started&&enemy_bonded;
         w->pack.exempt_species=started?e->species:-1;
-        w->pack.foe=0;
+        w->pack.foe=0;w->pack.left_mask=0;
         memset(w->pack.threat,0,sizeof w->pack.threat);
         pack_recruit(w);
     }
@@ -1576,7 +1577,7 @@ static void finish(CpStageWorld *w,int outcome){
             else if(pk->mode[k]==CP_PACK_JOIN||pk->mode[k]==CP_PACK_RETREAT)pk->mode[k]=outcome==CP_STAGE_DEATH?CP_PACK_HOME:CP_PACK_FOLLOW;
             if(pk->mode[k]==CP_PACK_HOME)w->wild[pk->slot[k]].returning=1;
         }
-        pk->foe=0;
+        pk->foe=0;pk->left_mask=0;
         pk->exempt_all=0;pk->exempt_species=-1;
         memset(pk->threat,0,sizeof pk->threat);
     }
@@ -1650,6 +1651,7 @@ static void fight(CpStageWorld *w){
     /* A108: each companion's own bot decides against the wild creature, from its own RNG stream */
     for(int k=0;k<CP_PACK_MAX&&w->pack.used;k++){
         if(w->pack.mode[k]!=CP_PACK_FIGHT||!w->combat.c[w->pack.cidx[k]].alive)continue;
+        if((w->combat.tick+k)&1)continue;   /* a companion decides every other tick (its slot sets the phase): the cost of a 3-companion fight stays under twice a 1v1 tick */
         CpBot fb=bot_load(&w->pack.bot[k]);
         CpCombatAction fa={0};
         if(bot_decide(&fb,&w->combat,w->pack.cidx[k],1,&fa))cp_combat_order(&w->combat,w->pack.cidx[k],&fa);

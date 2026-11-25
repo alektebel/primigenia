@@ -6,6 +6,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+#include <time.h>
 static CpStageWorld w,w2;
 static CpStageSetup su;
 #define PASS(name) printf("PASS pack: %s\n",name)
@@ -559,6 +560,141 @@ static void step6(void){
     }
 }
 
+/* ---- balance, cost and fuzz ---- */
+/* Garfio (hp x1.29 so that the starter, biting on every order, wins about half) comes at the player from 24 m. The friend is the starter's own
+ * body. Modes: 0 the player alone, 1 with a friend, 2 the player stands idle with a friend, 3 idle and alone. Returns 1 when the wild one dies. */
+static int duel(uint32_t seed,int friends,int idle,int *ticks){
+    cp_stage_setup_default(&su,seed);su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.n=1+friends;
+    su.wild[0]=(CpStageSpawn){.x=24,.z=0,.home_x=24,.home_z=0,.species=3,.bot=-1,.profile=CP_STAGE_SPECIES[3].profile};
+    su.wild[0].profile.hp*=1.29f;
+    for(int i=1;i<=friends;i++)su.wild[i]=(CpStageSpawn){.x=-5,.z=3.f*(i-1),.home_x=-5,.home_z=3.f*(i-1),.species=2,.bot=-1,.profile=su.player};
+    assert(cp_stage_reset(&w,&su)==0);
+    w.grace_until=1;
+    for(int i=1;i<=friends;i++)befriend(i);
+    int t;
+    for(t=0;t<1500;t++){
+        if(!idle&&w.active>=0&&(t%5==0||!w.order.verb))cp_stage_command(&w,"attack #1 bite");
+        cp_stage_step(&w,NULL);
+        if(w.started&&w.active<0)break;
+    }
+    *ticks=t;
+    return w.outcome==CP_STAGE_VICTORY;
+}
+static void balance(void){
+    enum{N=200};
+    int win[4]={0};
+    for(int s=0;s<N;s++){int t;win[0]+=duel(1000+s,0,0,&t);win[1]+=duel(1000+s,1,0,&t);win[2]+=duel(1000+s,1,1,&t);win[3]+=duel(1000+s,0,1,&t);}
+    printf("balance (hp x1.29 Garfio, %d seeds): starter alone %.1f %%, with one equal friend %.1f %%, idle player + friend %.1f %%, idle alone %.1f %%\n",N,100.*win[0]/N,100.*win[1]/N,100.*win[2]/N,100.*win[3]/N);
+    assert(win[0]>=N*40/100&&win[0]<=N*60/100);   /* the base is about half */
+    assert(win[1]>=N*75/100);                      /* with one equal friend: at least 75 % */
+    assert(win[2]<N*40/100);                       /* friends do not win alone while the player stands idle, more than 60 % of the time */
+    PASS("balance: a fight won half the time alone is won at least 75 % with one equal friend; friends alone lose over 60 %");
+}
+static double now_s(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return t.tv_sec+t.tv_nsec*1e-9;}
+static void cost(void){
+    /* The same four creatures in both worlds (every wild creature costs the world hash its share); in one of them three are bonded and fight.
+     * The two worlds are timed in alternation and the best of many short runs is kept, so that other work on the machine does not decide. */
+    const Spot c4[4]={{3,5,0},{2,-5,0},{2,-6,3},{2,-6,-3}};
+    CpStageWorld *pk=malloc(sizeof *pk),*solo=malloc(sizeof *solo);
+    arena(c4,4,0);
+    for(int k=0;k<CP_PACK_MAX;k++)cp_stage_pack_remove(&w,w.pack.slot[k]);
+    w.wild[0].profile.hp=w.wild[0].hp=1e9f;w.debug_flags|=CP_STAGE_FLAG_GOD;
+    cp_stage_command(&w,"attack #1 bite");steps(40);
+    assert(w.active>=0&&w.combat.n==2);
+    *solo=w;
+    arena(c4,4,0);
+    w.wild[0].profile.hp=w.wild[0].hp=1e9f;w.debug_flags|=CP_STAGE_FLAG_GOD;
+    cp_stage_command(&w,"attack #1 bite");steps(40);
+    assert(w.active>=0&&w.combat.n==5);
+    *pk=w;
+    double best[2]={1e9,1e9};
+    for(int rep=0;rep<40;rep++){
+        CpStageWorld *x[2]={solo,pk};
+        for(int j=0;j<2;j++){
+            const double t0=now_s();
+            for(int n=0;n<100;n++)cp_stage_step(x[j],NULL);
+            const double us=(now_s()-t0)/100*1e6;
+            if(us<best[j])best[j]=us;
+            assert(x[j]->active>=0);
+        }
+    }
+    free(pk);free(solo);
+    printf("cost: %.2f us per tick in a 1v1 fight, %.2f us with 3 companions fighting (x%.2f); best of 40 runs of 100 ticks, alternating, the same four creatures in both worlds\n",best[0],best[1],best[1]/best[0]);
+    assert(best[1]<=2.0*best[0]);
+    PASS("a fight with 3 companions costs at most 2x a 1v1 tick");
+}
+/* 10 000 ticks of random bonds, deaths, flights, saves and restores, with the pack invariants checked every tick */
+static uint32_t rs=12345;
+static uint32_t rnd(void){rs=rs*1664525u+1013904223u;return rs>>8;}
+static void invariants(const CpStageWorld *x){
+    const CpStagePack *p=&x->pack;
+    int seen_c[CB_MAX_CREATURES]={0};
+    for(int k=0;k<CP_PACK_MAX;k++){
+        const int i=p->slot[k];
+        if(i<0){assert(p->cidx[k]==-1);continue;}
+        assert(i<x->setup.n&&!x->wild[i].dead&&x->wild[i].hp>0);
+        for(int j=k+1;j<CP_PACK_MAX;j++)assert(p->slot[j]!=i);
+        assert(isfinite(x->wild[i].x)&&isfinite(x->wild[i].z)&&isfinite(x->wild[i].hp));
+        if(p->mode[k]==CP_PACK_FIGHT){
+            const int ci=p->cidx[k];
+            assert(x->active>=0&&ci>=2&&ci<x->combat.n&&!seen_c[ci]&&x->combat.c[ci].alive&&x->combat.c[ci].team==0);
+            assert(cp_stage_fighter_id(x,ci)==i+1);
+            seen_c[ci]=1;
+        }
+        else assert(p->cidx[k]==-1);
+        if(x->active<0)assert(p->mode[k]!=CP_PACK_FIGHT);
+    }
+    assert(x->combat.n<=CB_MAX_CREATURES);
+    assert(isfinite(x->player.x)&&isfinite(x->player.hp));
+}
+static void fuzz(void){
+    enum{TICKS=10000};
+    const int sp[8]={2,3,2,0,2,3,1,2};
+    cp_stage_setup_default(&su,99);su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.n=8;
+    for(int i=0;i<8;i++){
+        const float x=20.f*cosf((float)i),z=20.f*sinf((float)i);
+        su.wild[i]=(CpStageSpawn){.x=x,.z=z,.home_x=x,.home_z=z,.species=sp[i],.bot=-1,.profile=CP_STAGE_SPECIES[sp[i]].profile};
+    }
+    assert(cp_stage_reset(&w,&su)==0);
+    w.grace_until=1;w.parts.eggs=100000;
+    int restores=0,bonds=0,kills=0,teleports=0,fights=0,max_n=0;
+    size_t sz=cp_stage_snapshot_size();
+    uint8_t *snap=malloc(sz);
+    for(int t=0;t<TICKS;t++){
+        const uint32_t r=rnd()%1000;
+        char cmd[64];
+        if(r<30){const int i=(int)(rnd()%8);if(!w.wild[i].dead&&!w.social.c[i].bonded&&i!=(w.active)){w.social.c[i].bonded=1;w.social.c[i].trust=60;if(cp_stage_pack_add(&w,i)>=0)bonds++;}}
+        else if(r<33){const int i=(int)(rnd()%8);CpStageDebug d={CP_STAGE_DBG_KILL,i+1,0,0,0,0};if(cp_stage_debug(&w,&d)==0)kills++;}
+        else if(r<20){CpStageDebug d={CP_STAGE_DBG_TELEPORT,0,0,(float)((int)(rnd()%120)-60),(float)((int)(rnd()%120)-60),0};if(cp_stage_debug(&w,&d)==0)teleports++;}
+        else if(r<40){snprintf(cmd,sizeof cmd,"attack #%u bite",rnd()%8+1);cp_stage_command(&w,cmd);}
+        else if(r<60){snprintf(cmd,sizeof cmd,"go %d %d",(int)(rnd()%100)-50,(int)(rnd()%100)-50);cp_stage_command(&w,cmd);}
+        else if(r<66)cp_stage_command(&w,"flee");
+        else if(r<70){CpStageDebug d={CP_STAGE_DBG_HEAL,(int)(rnd()%9),0,(float)(rnd()%90+5),-1,0};cp_stage_debug(&w,&d);}
+        else if(r<74){CpStageDebug d={CP_STAGE_DBG_SPAWN,0,(int)(rnd()%4),(float)((int)(rnd()%80)-40),(float)((int)(rnd()%80)-40),0};if(w.setup.n<20)cp_stage_debug(&w,&d);}
+        if(r>=990){   /* save, restore into the other world, and both go on for a while: the hashes must agree */
+            assert(cp_stage_snapshot(&w,snap,sz)>0);
+            assert(cp_stage_restore(&w2,snap,sz,NULL)==0);
+            assert(cp_stage_hash(&w2)==cp_stage_hash(&w));
+            for(int k=0;k<15&&t<TICKS;k++,t++){
+                const uint64_t a=cp_stage_step(&w,NULL),b=cp_stage_step(&w2,NULL);
+                assert(a==b);
+                invariants(&w);
+            }
+            restores++;
+        }
+        const int was=w.active;
+        cp_stage_step(&w,NULL);
+        if(w.active>=0&&was<0)fights++;
+        if(w.combat.n>max_n)max_n=w.combat.n;
+        invariants(&w);
+    }
+    free(snap);
+    printf("fuzz: %d ticks, %d bonds, %d kills, %d teleports, %d fights, %d restores, up to %d fighters, %d companions in the pack at the end\n",TICKS,bonds,kills,teleports,fights,restores,max_n,cp_stage_pack_count(&w));
+    if(!(bonds>10&&fights>5&&restores>5))printf("fuzz did not exercise enough: %d bonds %d fights %d restores\n",bonds,fights,restores);
+    assert(bonds>10&&fights>5&&restores>5);
+    PASS("10 000 ticks of random bonds, deaths, flights, saves and restores: invariants hold, restored runs hash equal");
+}
+
 int main(void){
     step1();
     step2();
@@ -567,6 +703,9 @@ int main(void){
     step4();
     step5();
     step6();
+    balance();
+    cost();
+    fuzz();
     printf("pack: all passed\n");
     return 0;
 }
