@@ -19,7 +19,7 @@ Merged 2026-11-24/25:
 ## Agents in flight (worktrees in `/home/diego/Desarrollo/cpore-wt/<name>`)
 | Branch (worktree) | Step | Next |
 |---|---|---|
-| `climate/m3-sim` (climate-m3) | M3: trunks + cover in the sim (`CP_STAGE_VERSION` 4; cover/trail multipliers ship OFF). **Paused 01:30 at the owner's request**: core committed (f7a0241f), WIP tests/fixtures (6ac83bee); its last words: "scenarios re-recorded, commit core, then export route fixtures". | restart a fresh agent on the branch: finish route fixtures, run all gates, report; then review, merge, rebuild |
+| `climate/m3-sim` (climate-m3) | M3 core f7a0241f, route fixtures re-exported. Gates 2026-11-25: make test components green except routes; godot-test 2295/0, devtools 1437/0, actions 473/0, soak 32/0, play-test 247/0, nav 20/20 (trail/off-trail 0.60), e2e seeds 1 and 42 31/0. **RED:** routes 286/294 seed 1, 293/294 seed 7, 290/294 seed 42; e2e seed 7 fails task 2 (befriend: player stalls 9 m from the target for 10000 ticks). | fix before merge: 4 m-radius bodies pin on a lone trunk (seeds 1, 42: Acechalunas and the cave mouth); seed 7 shard-2 -> nest ends early (also without trunks); seed 7 e2e befriend stall. Then re-run routes + e2e |
 
 Everything is shut down (no agents, no Godot, council paused). Restart agents from this table on the next session.
 
