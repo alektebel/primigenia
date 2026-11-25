@@ -10,6 +10,7 @@ const Strings := preload("res://ui/strings.gd")
 const Scenario := preload("res://devtools/scenario.gd")
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
 const LoadingScene := preload("res://game/loading/loading_screen.tscn")
+const StartScreen := preload("res://game/menu/start_screen.gd")
 
 const ART := "res://game/menu/art/primigenia-3d-0%d-%s.jpg"
 const CELL_SCENE := "res://cell/cell_stage.tscn"
@@ -52,6 +53,7 @@ var fading := false
 var reduced := false
 
 var _fade: ColorRect
+var start: Control                       # the start screen (planet, ruler, opening); null in the classic card menu
 var _title: Label
 var _tagline: Label
 var _rise: Array[Control] = []           # entrance targets: the cards and the strip
@@ -61,9 +63,36 @@ func _ready() -> void:
 	theme = Palette.make_theme()
 	reduced = Style.reduced_motion()
 	cell_available = assume_cell_scene or ResourceLoader.exists(CELL_SCENE)
-	_build()
-	_entrance()
-	(cell_button if cell_available else play_button).grab_focus.call_deferred()
+	if classic():
+		_build()
+		_entrance()
+		(cell_button if cell_available else play_button).grab_focus.call_deferred()
+	else:
+		_build_start()
+
+## The old card menu stays for one release: `Game.settings["classic_menu"] = true` or `--classic-menu` after "--".
+static func classic() -> bool:
+	return bool(Style.setting("classic_menu", false)) or "--classic-menu" in OS.get_cmdline_user_args()
+
+## The start screen (docs/briefs/start-screen.md). Every action below is this file's own method, so a launch behaves exactly as before.
+func _build_start() -> void:
+	_fade = ColorRect.new()
+	_fade.color = Color("05080B")
+	_fade.color.a = 0.0
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	start = StartScreen.new()
+	add_child(start)
+	add_child(_fade)
+	start.setup(self)
+	cell_button = start.enter_button
+	play_button = start.play_button
+	continue_button = start.continue_button
+	creator_button = start.creator_button
+	plain_button = start.plain_button
+	quit_button = start.quit_button
+	genome_label = start.genome_label
+	legacy_label = start.legacy_label
 
 func _build() -> void:
 	var grad := Gradient.new()
@@ -457,7 +486,10 @@ func _leave(go: Callable) -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, FADE_MS).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
-	tw.tween_callback(go)
+	tw.tween_callback(func() -> void:
+		if start != null:
+			start.release()          # the menu stops rendering and frees the planet before the stage loads
+		go.call())
 
 # --- actions -----------------------------------------------------------------------------------------------------
 

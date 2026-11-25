@@ -1,0 +1,87 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.6-arch1.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 23.1.4, 256 bits)
+
+renderer: gl_compatibility (blocked (headless, script, explicit method or already relaunched))
+--- 1. grey gap between epochs (mean absolute grey difference over the disc's bounding box at 200 px, 0-255)
+PASS  gap Cell-Creature = 51.2 (need >= 16)
+PASS  gap Cell-Band = 44.3 (need >= 14)
+PASS  gap Cell-Realm = 41.5 (need >= 14)
+PASS  gap Cell-Industry = 26.8 (need >= 14)
+PASS  gap Cell-Space = 34.4 (need >= 14)
+PASS  gap Creature-Band = 19.2 (need >= 16)
+PASS  gap Creature-Realm = 28.3 (need >= 14)
+PASS  gap Creature-Industry = 49.1 (need >= 14)
+PASS  gap Creature-Space = 58.1 (need >= 14)
+PASS  gap Band-Realm = 18.9 (need >= 16)
+PASS  gap Band-Industry = 38.8 (need >= 14)
+PASS  gap Band-Space = 46.3 (need >= 14)
+PASS  gap Realm-Industry = 29.1 (need >= 16)
+PASS  gap Realm-Space = 39.9 (need >= 14)
+PASS  gap Industry-Space = 18.6 (need >= 16)
+--- 2. signature of each epoch (spec 2.1)
+    Cell: night 0.447  lit 0.0611  night mean 43.8  day mean 103.3  std 8.2  white 0.000
+PASS  Cell night share 0.447 within 0.04 of 0.45
+PASS  Cell lit fraction 0.0611 in [0.060, 0.090]
+PASS  Cell day mean grey 103.3 in [95, 120]
+PASS  Cell day std 8.2 in [0, 20]
+PASS  Cell day whites (>200) 0.000 in [0.00, 0.00]
+    Creature: night 0.207  lit 0.0000  night mean 5.6  day mean 126.8  std 54.2  white 0.129
+PASS  Creature night share 0.207 within 0.04 of 0.21
+PASS  Creature lit fraction 0.0000 in [0.000, 0.000]
+PASS  Creature day mean grey 126.8 in [105, 130]
+PASS  Creature day std 54.2 in [50, 255]
+PASS  Creature day whites (>200) 0.129 in [0.08, 0.24]
+PASS  Creature night zone mean grey 5.6 under 8
+    Band: night 0.261  lit 0.0073  night mean 9.3  day mean 108.4  std 55.4  white 0.082
+PASS  Band night share 0.261 within 0.04 of 0.26
+PASS  Band lit fraction 0.0073 in [0.004, 0.009]
+PASS  Band day mean grey 108.4 in [105, 130]
+PASS  Band day std 55.4 in [50, 255]
+PASS  Band day whites (>200) 0.082 in [0.08, 0.24]
+    Realm: night 0.344  lit 0.0497  night mean 18.3  day mean 115.3  std 53.8  white 0.078
+PASS  Realm night share 0.344 within 0.04 of 0.35
+PASS  Realm lit fraction 0.0497 in [0.030, 0.050]
+PASS  Realm day mean grey 115.3 in [110, 135]
+PASS  Realm day std 53.8 in [45, 255]
+PASS  Realm day whites (>200) 0.078 in [0.00, 1.00]
+    Industry: night 0.418  lit 0.1372  night mean 36.4  day mean 96.7  std 28.5  white 0.000
+PASS  Industry night share 0.418 within 0.04 of 0.42
+PASS  Industry lit fraction 0.1372 in [0.120, 0.160]
+PASS  Industry day mean grey 96.7 in [90, 110]
+PASS  Industry day std 28.5 in [25, 35]
+PASS  Industry day whites (>200) 0.000 in [0.00, 0.06]
+    Space: night 0.515  lit 0.1742  night mean 50.3  day mean 100.7  std 45.9  white 0.000
+PASS  Space night share 0.515 within 0.04 of 0.52
+PASS  Space lit fraction 0.1742 in [0.100, 0.400]
+PASS  Space day mean grey 100.7 in [100, 125]
+PASS  Space day std 45.9 in [40, 255]
+PASS  Space day whites (>200) 0.000 in [0.00, 1.00]
+--- 3. lit fraction rises Creature < Band < Realm < Industry < Space
+PASS  lit Creature 0.0000 < Band 0.0073
+PASS  lit Band 0.0073 < Realm 0.0497
+PASS  lit Realm 0.0497 < Industry 0.1372
+PASS  lit Industry 0.1372 < Space 0.1742
+--- 4. same world: land mask identical in all six epochs at the frozen rotation
+PASS  land mask epoch 1 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 2 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 3 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 4 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 5 identical to epoch 0 (691200 bytes)
+RESULT: 0 check(s) failed
+SWEEP lon +  0 deg: 0 of 50 checks fail
+SWEEP lon + 45 deg: 11 of 50 checks fail:  Cell lit 0.0478 not in [0.060,0.090];  Cell day mean 124.7 not in [95,120];  Creature day mean 169.2 not in [105,130];  Creature day std 49.3 not in [50,255];  Creature whites 0.369 not in [0.08,0.24];  Band lit 0.0027 not in [0.004,0.009];  Band day mean 156.9 not in [105,130];  Band whites 0.313 not in [0.08,0.24];  Realm day mean 171.5 not in [110,135];  Industry lit 0.0865 not in [0.120,0.160];  Industry day mean 130.3 not in [90,110]
+SWEEP lon + 90 deg: 20 of 50 checks fail:  gap Creature-Band 14.4<16;  gap Band-Realm 13.6<16;  gap Industry-Space 15.2<16;  Cell lit 0.0108 not in [0.060,0.090];  Cell day mean 131.9 not in [95,120];  Creature day mean 194.8 not in [105,130];  Creature day std 41.2 not in [50,255];  Creature whites 0.616 not in [0.08,0.24];  Band lit 0.0000 not in [0.004,0.009];  Band day mean 186.0 not in [105,130];  Band day std 44.7 not in [50,255];  Band whites 0.527 not in [0.08,0.24];  Realm lit 0.0190 not in [0.030,0.050];  Realm day mean 192.9 not in [110,135];  Realm day std 37.6 not in [45,255];  Industry lit 0.0714 not in [0.120,0.160];  Industry day mean 142.9 not in [90,110];  Space day mean 153.5 not in [100,125];  Space day std 38.9 not in [40,255];  lit order Creature>=Band
+SWEEP lon +135 deg: 18 of 50 checks fail:  gap Cell-Industry 12.2<14;  gap Creature-Band 14.8<16;  gap Band-Realm 13.9<16;  gap Industry-Space 14.5<16;  Cell lit 0.0004 not in [0.060,0.090];  Cell day mean 120.7 not in [95,120];  Creature day mean 146.8 not in [105,130];  Creature whites 0.278 not in [0.08,0.24];  Band lit 0.0019 not in [0.004,0.009];  Band day mean 135.3 not in [105,130];  Band whites 0.242 not in [0.08,0.24];  Realm lit 0.0005 not in [0.030,0.050];  Realm day mean 151.1 not in [110,135];  Industry lit 0.0015 not in [0.120,0.160];  Industry day mean 125.8 not in [90,110];  Space lit 0.0020 not in [0.100,0.400];  Space day mean 146.2 not in [100,125];  lit order Band>=Realm
+SWEEP lon +180 deg: 8 of 50 checks fail:  gap Creature-Band 14.9<16;  gap Band-Realm 11.5<16;  gap Industry-Space 14.3<16;  Cell lit 0.0095 not in [0.060,0.090];  Band lit 0.0024 not in [0.004,0.009];  Realm lit 0.0223 not in [0.030,0.050];  Industry lit 0.0484 not in [0.120,0.160];  Space lit 0.0506 not in [0.100,0.400]
+SWEEP lon +225 deg: 13 of 50 checks fail:  gap Band-Realm 13.2<16;  gap Industry-Space 14.2<16;  Cell lit 0.0100 not in [0.060,0.090];  Creature day mean 130.9 not in [105,130];  Band lit 0.0000 not in [0.004,0.009];  Realm lit 0.0008 not in [0.030,0.050];  Realm day mean 107.3 not in [110,135];  Industry lit 0.0064 not in [0.120,0.160];  Industry day std 24.5 not in [25,35];  Space lit 0.0269 not in [0.100,0.400];  Space day mean 78.9 not in [100,125];  Space day std 35.4 not in [40,255];  lit order Creature>=Band
+SWEEP lon +270 deg: 17 of 50 checks fail:  gap Cell-Industry 13.7<14;  gap Creature-Band 14.2<16;  gap Band-Realm 11.2<16;  gap Industry-Space 13.0<16;  Cell lit 0.0007 not in [0.060,0.090];  Creature day mean 163.5 not in [105,130];  Creature whites 0.334 not in [0.08,0.24];  Band lit 0.0000 not in [0.004,0.009];  Band day mean 156.5 not in [105,130];  Band whites 0.301 not in [0.08,0.24];  Realm lit 0.0049 not in [0.030,0.050];  Realm day mean 165.3 not in [110,135];  Industry lit 0.0078 not in [0.120,0.160];  Industry day mean 131.2 not in [90,110];  Space lit 0.0093 not in [0.100,0.400];  Space day mean 141.5 not in [100,125];  lit order Creature>=Band
+SWEEP lon +315 deg: 7 of 50 checks fail:  gap Creature-Band 15.2<16;  gap Band-Realm 12.8<16;  gap Industry-Space 15.6<16;  Cell lit 0.0227 not in [0.060,0.090];  Band lit 0.0106 not in [0.004,0.009];  Industry lit 0.0787 not in [0.120,0.160];  Space lit 0.0788 not in [0.100,0.400]
+SWEEP total: 94 of 400 checks fail over 8 longitudes (report only)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 13 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 7 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

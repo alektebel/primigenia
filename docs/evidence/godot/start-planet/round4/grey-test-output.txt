@@ -1,0 +1,79 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.6 (Core Profile) Mesa 26.2.6-arch1.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 23.1.4, 256 bits)
+
+renderer: gl_compatibility (blocked (headless, script, explicit method or already relaunched))
+--- 1. grey gap between epochs (mean absolute grey difference over the disc's bounding box at 200 px, 0-255)
+PASS  gap Cell-Creature = 44.8 (need >= 16)
+PASS  gap Cell-Band = 41.4 (need >= 14)
+PASS  gap Cell-Realm = 39.8 (need >= 14)
+PASS  gap Cell-Industry = 25.8 (need >= 14)
+PASS  gap Cell-Space = 33.1 (need >= 14)
+PASS  gap Creature-Band = 20.2 (need >= 16)
+PASS  gap Creature-Realm = 18.3 (need >= 14)
+PASS  gap Creature-Industry = 47.6 (need >= 14)
+PASS  gap Creature-Space = 49.1 (need >= 14)
+PASS  gap Band-Realm = 16.7 (need >= 16)
+PASS  gap Band-Industry = 39.1 (need >= 14)
+PASS  gap Band-Space = 36.9 (need >= 14)
+PASS  gap Realm-Industry = 34.4 (need >= 16)
+PASS  gap Realm-Space = 37.6 (need >= 14)
+PASS  gap Industry-Space = 17.2 (need >= 16)
+--- 2. signature of each epoch (spec 2.1)
+    Cell: night 0.447  lit 0.0884  night mean 39.2  day mean 118.1  std 14.0  white 0.000
+PASS  Cell night share 0.447 within 0.04 of 0.45
+PASS  Cell lit fraction 0.0884 in [0.060, 0.090]
+PASS  Cell day mean grey 118.1 in [95, 120]
+PASS  Cell day std 14.0 in [0, 20]
+PASS  Cell day whites (>200) 0.000 in [0.00, 0.00]
+    Creature: night 0.207  lit 0.0000  night mean 6.6  day mean 127.3  std 58.2  white 0.169
+PASS  Creature night share 0.207 within 0.04 of 0.21
+PASS  Creature lit fraction 0.0000 in [0.000, 0.000]
+PASS  Creature day mean grey 127.3 in [105, 130]
+PASS  Creature day std 58.2 in [50, 255]
+PASS  Creature day whites (>200) 0.169 in [0.08, 0.24]
+PASS  Creature night zone mean grey 6.6 under 8
+    Band: night 0.261  lit 0.0080  night mean 7.7  day mean 107.5  std 64.7  white 0.128
+PASS  Band night share 0.261 within 0.04 of 0.26
+PASS  Band lit fraction 0.0080 in [0.004, 0.009]
+PASS  Band day mean grey 107.5 in [105, 130]
+PASS  Band day std 64.7 in [50, 255]
+PASS  Band day whites (>200) 0.128 in [0.08, 0.24]
+    Realm: night 0.344  lit 0.0309  night mean 12.2  day mean 133.8  std 59.3  white 0.228
+PASS  Realm night share 0.344 within 0.04 of 0.35
+PASS  Realm lit fraction 0.0309 in [0.030, 0.050]
+PASS  Realm day mean grey 133.8 in [110, 135]
+PASS  Realm day std 59.3 in [45, 255]
+PASS  Realm day whites (>200) 0.228 in [0.00, 1.00]
+    Industry: night 0.418  lit 0.1303  night mean 29.0  day mean 103.9  std 27.7  white 0.000
+PASS  Industry night share 0.418 within 0.04 of 0.42
+PASS  Industry lit fraction 0.1303 in [0.120, 0.160]
+PASS  Industry day mean grey 103.9 in [90, 110]
+PASS  Industry day std 27.7 in [25, 35]
+PASS  Industry day whites (>200) 0.000 in [0.00, 0.06]
+    Space: night 0.515  lit 0.1466  night mean 37.8  day mean 114.1  std 51.9  white 0.006
+PASS  Space night share 0.515 within 0.04 of 0.52
+PASS  Space lit fraction 0.1466 in [0.100, 0.400]
+PASS  Space day mean grey 114.1 in [100, 125]
+PASS  Space day std 51.9 in [40, 255]
+PASS  Space day whites (>200) 0.006 in [0.00, 1.00]
+--- 3. lit fraction rises Creature < Band < Realm < Industry < Space
+PASS  lit Creature 0.0000 < Band 0.0080
+PASS  lit Band 0.0080 < Realm 0.0309
+PASS  lit Realm 0.0309 < Industry 0.1303
+PASS  lit Industry 0.1303 < Space 0.1466
+--- 4. same world: land mask identical in all six epochs at the frozen rotation
+PASS  land mask epoch 1 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 2 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 3 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 4 identical to epoch 0 (691200 bytes)
+PASS  land mask epoch 5 identical to epoch 0 (691200 bytes)
+RESULT: 0 check(s) failed
+SWEEP lon +  0 deg: 0 of 50 checks fail
+SWEEP lon + 45 deg: 12 of 50 checks fail:  gap Industry-Space 15.9<16;  Cell lit 0.0548 not in [0.060,0.090];  Cell day mean 124.5 not in [95,120];  Creature day mean 153.0 not in [105,130];  Creature whites 0.290 not in [0.08,0.24];  Band day mean 140.4 not in [105,130];  Realm lit 0.0268 not in [0.030,0.050];  Realm day mean 164.5 not in [110,135];  Industry lit 0.1019 not in [0.120,0.160];  Industry day mean 114.5 not in [90,110];  Industry day std 24.9 not in [25,35];  Space day mean 126.9 not in [100,125]
+SWEEP lon + 90 deg: 11 of 50 checks fail:  gap Creature-Band 15.7<16;  gap Band-Realm 12.1<16;  Creature day mean 151.9 not in [105,130];  Creature whites 0.288 not in [0.08,0.24];  Band lit 0.0001 not in [0.004,0.009];  Band day mean 140.4 not in [105,130];  Realm lit 0.0143 not in [0.030,0.050];  Realm day mean 159.1 not in [110,135];  Industry lit 0.0758 not in [0.120,0.160];  Industry day mean 111.3 not in [90,110];  Space lit 0.0937 not in [0.100,0.400]
+SWEEP lon +135 deg: 6 of 50 checks fail:  gap Band-Realm 16.0<16;  Cell lit 0.1762 not in [0.060,0.090];  Creature day mean 147.8 not in [105,130];  Creature whites 0.246 not in [0.08,0.24];  Realm day mean 145.7 not in [110,135];  Industry lit 0.1806 not in [0.120,0.160]
+SWEEP lon +180 deg: 12 of 50 checks fail:  gap Band-Realm 14.9<16;  Cell lit 0.0475 not in [0.060,0.090];  Cell day mean 127.8 not in [95,120];  Creature day mean 159.3 not in [105,130];  Creature whites 0.304 not in [0.08,0.24];  Band lit 0.0002 not in [0.004,0.009];  Band day mean 145.3 not in [105,130];  Realm day mean 170.5 not in [110,135];  Industry lit 0.1026 not in [0.120,0.160];  Industry day mean 120.8 not in [90,110];  Space day mean 147.5 not in [100,125];  Space day std 39.7 not in [40,255]
+SWEEP lon +225 deg: 8 of 50 checks fail:  gap Band-Realm 15.5<16;  gap Industry-Space 14.0<16;  Cell lit 0.0313 not in [0.060,0.090];  Cell day mean 121.3 not in [95,120];  Creature day mean 131.1 not in [105,130];  Band lit 0.0014 not in [0.004,0.009];  Realm lit 0.0127 not in [0.030,0.050];  Industry lit 0.1010 not in [0.120,0.160]
+SWEEP lon +270 deg: 14 of 50 checks fail:  gap Band-Realm 12.6<16;  gap Industry-Space 14.3<16;  Cell lit 0.0135 not in [0.060,0.090];  Creature day mean 143.5 not in [105,130];  Creature whites 0.262 not in [0.08,0.24];  Band lit 0.0022 not in [0.004,0.009];  Band day mean 132.3 not in [105,130];  Realm lit 0.0299 not in [0.030,0.050];  Realm day mean 154.4 not in [110,135];  Industry lit 0.0788 not in [0.120,0.160];  Industry day mean 115.4 not in [90,110];  Space lit 0.0697 not in [0.100,0.400];  Space day mean 131.7 not in [100,125];  lit order Industry>=Space
+SWEEP lon +315 deg: 3 of 50 checks fail:  gap Band-Realm 14.4<16;  Industry lit 0.1747 not in [0.120,0.160];  lit order Industry>=Space
+SWEEP total: 66 of 400 checks fail over 8 longitudes (report only)
