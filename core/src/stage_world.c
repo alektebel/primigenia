@@ -1646,6 +1646,11 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
     cp_stage_secrets_step(w);
     wild_tick(w,skip,engage);
     cp_stage_lineage_tick(w,lineage_x,lineage_z);
+    if(w->debug_flags&CP_STAGE_FLAG_INF_STAMINA){   /* debug: never tired (run bar, move stamina, the fight's creature); hp is not touched */
+        w->player.stamina=w->player.profile.stamina;
+        w->run_stamina=1000;
+        if(w->active>=0)w->combat.c[0].stamina=w->player.profile.stamina;
+    }
     w->tick++;
     w->clock=(w->clock+1)%CP_STAGE_DAY_TICKS;
     return w->hash=cp_stage_hash(w);
@@ -2305,7 +2310,7 @@ int cp_stage_debug(CpStageWorld *w,const CpStageDebug *d){
             w->clock=(uint32_t)d->a;
             break;
         case CP_STAGE_DBG_FLAGS:
-            if(d->a<0||(d->a&~(CP_STAGE_FLAG_GOD|CP_STAGE_FLAG_AI_OFF)))return -1;
+            if(d->a<0||(d->a&~(CP_STAGE_FLAG_GOD|CP_STAGE_FLAG_AI_OFF|CP_STAGE_FLAG_INF_STAMINA)))return -1;
             w->debug_flags=d->a;
             break;
         case CP_STAGE_DBG_PARAM:{

@@ -27,6 +27,7 @@ const QuestionCard := preload("res://devtools/questions/question_card.gd")
 const QuestionCommands := preload("res://devtools/questions/question_commands.gd")
 const LoopRecorder := preload("res://devtools/loop/loop_recorder.gd")
 const LoopCommands := preload("res://devtools/loop/loop_commands.gd")
+const InfiniteStamina := preload("res://devtools/infinite_stamina.gd")
 const OptionDefs := preload("res://devtools/tuning/option_defs.gd")
 
 ## 1. Dev tools ON in every debug build (the editor and `godot --path godot`); `--dev` forces on in any
@@ -43,6 +44,7 @@ const FEEDBACK_USER_DIR := "user://feedback"
 var enabled := false
 var legend: CanvasLayer
 var time_control: CanvasLayer
+var infinite_stamina: Node    # dev toggle (default on for a person at the game, off in harnesses)
 var picker: CanvasLayer
 var agent: Node               # AgentServer when started with --agent
 var feedback: CanvasLayer
@@ -81,6 +83,9 @@ func _ready() -> void:
 		time_control = TimeControl.new()
 		time_control.name = "TimeControl"
 		add_child(time_control)
+		infinite_stamina = InfiniteStamina.new()
+		infinite_stamina.name = "InfiniteStamina"
+		add_child(infinite_stamina)
 		console = Console.new()
 		console.name = "Console"
 		add_child(console)
