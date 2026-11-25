@@ -1,7 +1,7 @@
 extends SceneTree
 # P0 of docs/plans/island-realism.md (section 2): the fixed orbit-to-ground review camera path OG0..OG9 at four times of day.
 #   LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --rendering-driver opengl3 --fixed-fps 30 --resolution 1280x720 --path godot \
-#     --script res://game/tests/island_path_shots.gd -- <out dir> <tier low|medium> [island] [shots OG2,OG5|all] [tods dawn,night|all]
+#     --script res://game/tests/island_path_shots.gd -- <out dir> <tier low|medium> [island] [shots OG2,OG5|all] [tods dawn,night|all] [sky painted|real]
 # island: "0" or "default" = the game's own island (CporeTerrain.defaults()); a path to a packed island (.isl: the authored Star massif with its
 # climate maps; `make godot-island-path ISLAND=godot/game/data/islands/star_massif.isl`); a path to a JSON file = terrain params (the "params"
 # object of `terrain_cli layout-json --layout N`, or that whole output; later steps point it at an island file). `make godot-island-path`
@@ -140,6 +140,9 @@ func _run() -> void:
 	island.tree_entered.connect(func(): current_scene = island, CONNECT_ONE_SHOT)
 	root.add_child(island)
 	await settle(40)
+	if args.size() > 5 and island.atmosphere != null:
+		island.atmosphere.set_mode(args[5])    # H2: painted (default) or real sky
+		await settle(4)
 	hide_ui(root)
 	for tod in want_tods:
 		set_tod(tod)

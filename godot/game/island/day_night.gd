@@ -80,6 +80,10 @@ func apply_state(state: Dictionary) -> void:
 	_inside = 1.0 if int(state.get("cave", {}).get("inside", 0)) > 0 else 0.0
 	_hour = float(state.get("day", {}).get("hour", 12.5))
 
+## The hour the sky and the light follow (tests and evidence may pin it with force_hour).
+func current_hour() -> float:
+	return force_hour if force_hour >= 0.0 else _hour
+
 func _process(delta: float) -> void:
 	if not FrameProfile.enabled:
 		_profile__process(delta)

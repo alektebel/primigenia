@@ -17,6 +17,7 @@ static func register(reg, island, console_registry = null) -> void:
 	_wingbeat(reg, island)
 	_look(reg)
 	_light(reg)
+	_sky(reg, island)
 	_camera(reg, island)
 	_world(reg)
 	_overlays(reg, console_registry)
@@ -66,6 +67,26 @@ static func _light(reg) -> void:
 		if v != "live" and st != null:
 			st.debug_now({"op": DBG_CLOCK, "a": int(LIGHT_HOURS[v] * TICKS_PER_HOUR)}),
 		true, {"desc": "jumps the clock: dawn 6:48, day 12:30, dusk 18:12, night 0:00 (a logged debug op)."})
+
+## H2, the real sky (docs/briefs/sky-h2.md). `sky` painted (default until the owner approves) | real; quality low always stays painted.
+## Knobs, neutral values in brackets: exposure x1.0, sun warmth 0.0, haze x1.0 (the Mie coefficients; the LUTs rebuild on a worker thread).
+static func _sky(reg, island) -> void:
+	var Atmo := preload("res://game/island/atmosphere.gd")
+	var atmo = island.get("atmosphere") if island != null else null
+	reg.add_choice("sky", "sky", ["painted", "real"], "painted",
+		func(): return atmo.mode if atmo != null else "painted",
+		func(v):
+			Atmo.mode_default = v
+			if atmo != null:
+				atmo.set_mode(v),
+		false, {"desc": "painted = today's gradient sky; real = Hillaire 2020 atmosphere (sky-view LUT, sun disc). Quality low keeps painted. Night is painted either way. Clouds are the same on both."})
+	if atmo == null:
+		return
+	var knob := func(key: String, lo: float, hi: float, step: float, neutral: float, getter: Callable, setter: Callable) -> void:
+		reg.add(key, "sky", lo, hi, step, neutral, getter, setter)
+	knob.call("sky/exposure", 0.25, 4.0, 0.05, Atmo.EV_NEUTRAL, func(): return atmo.exposure, func(v): atmo.set_knobs(v, atmo.warmth, atmo.haze))
+	knob.call("sky/warmth", -1.0, 1.0, 0.05, Atmo.WARMTH_NEUTRAL, func(): return atmo.warmth, func(v): atmo.set_knobs(atmo.exposure, v, atmo.haze))
+	knob.call("sky/haze", 0.2, 4.0, 0.05, Atmo.HAZE_NEUTRAL, func(): return atmo.haze, func(v): atmo.set_knobs(atmo.exposure, atmo.warmth, v))
 
 static func _camera(reg, island) -> void:
 	reg.add_choice("view", "camera", ["default", "close", "mid", "far", "tactical"], "default", Callable(), func(v):
