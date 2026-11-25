@@ -2,13 +2,10 @@ extends SceneTree
 ## Bakes the start-screen planet textures. Reproducible: fixed seed, software GL.
 ##   LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a nice -n 10 timeout 900 godot --rendering-driver opengl3 --path godot \
 ##     --script res://game/planet/bake_planet.gd -- [geo|detail|cloud|cover|lights|all]
-## Output: res://game/planet/tex/planet_geo.png planet_normal.png planet_detail.png planet_cloud.png planet_cover.png planet_lights.png planet_atmo.png
+## Output: res://game/planet/tex/planet_geo.png planet_normal.png planet_detail.png planet_cloud.png planet_cover.png planet_lights.png
 ## Stages are independent files: geo first (height, wetness, coast, rivers, slope), then cover and lights read planet_geo.png.
 ##
-## Atmosphere stage: single-scattering Rayleigh + Mie (Henyey-Greenstein) with ozone absorption, integrated along the view ray and the sun ray,
-## the technique of the real-time planet renderers (reference read: ZyFou/ProceduralPlanets, MIT licence, Copyright (c) 2026 ZyFou, atmosphere()
-## in PlanetPipeline.js). No code was copied: the integral is written here for the orthographic view of this scene and our planet's canon
-## parameters (godot/extension/atmosphere.cpp canon_params). The licence notice is kept in docs/RESOURCES.md for the record.
+## Round 6: the atmosphere LUT stage and planet_atmo.png are gone (nothing samples them; the shader's rim and haze are analytic).
 const Geom = preload("res://game/planet/planet_geom.gd")
 const Common = preload("res://game/planet/bake_common.gd")
 const SEED := 20261125
@@ -51,8 +48,6 @@ func _run() -> void:
 		await _bake_cover()
 	if stage in ["lights", "all"]:
 		await _bake_lights()
-	if stage in ["atmo", "all"]:
-		await _bake_atmo()
 	quit(0)
 
 # ---------------------------------------------------------------- rendering helper
@@ -1065,80 +1060,3 @@ func _texel(dv: Vector3) -> Vector2i:
 	var lon := atan2(dv.x, dv.z)
 	var lat := asin(clampf(dv.y, -1.0, 1.0))
 	return Vector2i(int(fposmod((lon / TAU + 0.5) * W, W)), clampi(int((0.5 - lat / PI) * H), 0, H - 1))
-
-# ---------------------------------------------------------------- atmosphere LUT (round 3)
-## planet_atmo.png, 256 x 192 RGBA8: six slices (one per epoch sun) of 32 rows. x: impact parameter b of the view ray in ground radii, 0..1.0151,
-## u = 1 - sqrt((1.0151 - b) / 1.0151) (fine near the limb). y inside a slice: t = cos of the angle between the pixel's radial direction on screen
-## and the sun's screen direction, -1..1. RGB: sqrt(in-scattered radiance / 6) with the sun at irradiance pi, A: view transmittance at the green
-## wavelength (the shader raises it to 0.43 / 1 / 2.44 for R / G / B, the Rayleigh ratio of the canon parameters).
-func _bake_atmo() -> void:
-	var suns := PackedVector3Array()
-	for i in 6:
-		suns.append(Geom.sun_view(float(i)))
-	var code := _shader("""
-	float slice = floor(UV.y * 6.);
-	float j = UV.y * 6. - slice;
-	float t = clamp(j * 2. - 1., -1., 1.);
-	vec3 sv = suns[int(clamp(slice, 0., 5.))];
-	float sz = sv.z;
-	float sxy = sqrt(max(1. - sz * sz, 0.));
-	vec3 s = vec3(sxy, 0., sz);
-	const float RG = 6614.;
-	const float RT = 6714.;
-	const float HR = 7.6;
-	const float HM = 1.2;
-	const vec3 BR = 1.6 * vec3(5.802e-3, 13.558e-3, 33.1e-3);
-	const float BMS = 5.994e-3;
-	const float BME = 12.594e-3;
-	const vec3 BO = vec3(.650e-3, 1.881e-3, .085e-3);
-	float bmax = RT / RG;
-	float bb = bmax * (1. - (1. - UV.x) * (1. - UV.x));
-	float phi = acos(t);
-	vec2 q = vec2(cos(phi), sin(phi));
-	float bk = bb * RG;
-	float zt = sqrt(max(RT * RT - bk * bk, 0.));
-	bool hits = bb < 1.;
-	float zg = hits ? sqrt(max(RG * RG - bk * bk, 0.)) : -zt;
-	float mu = -sz;
-	float pr = 3. / (16. * 3.14159265) * (1. + mu * mu);
-	float g = .8;
-	float pm = (1. - g * g) / (4. * 3.14159265 * pow(1. + g * g - 2. * g * mu, 1.5));
-	const int N = 40;
-	float ds = (zt - zg) / float(N);
-	vec3 od = vec3(0.);
-	vec3 ins = vec3(0.);
-	for (int i = 0; i < N; i++) {
-		float z = zt - (float(i) + .5) * ds;
-		vec3 p = vec3(q * bk, z);
-		float r = length(p);
-		float h = max(r - RG, 0.);
-		float dR = exp(-h / HR);
-		float dM = exp(-h / HM);
-		float dO = max(1. - abs(h - 25.) / 15., 0.);
-		vec3 ext = BR * dR + vec3(BME * dM) + BO * dO;
-		od += ext * ds;
-		// sun ray from p
-		float ps = dot(p, s);
-		vec3 tsun = vec3(0.);
-		float perp2 = r * r - ps * ps;
-		if (!(ps < 0. && perp2 < RG * RG)) {
-			float u1 = -ps + sqrt(max(ps * ps - r * r + RT * RT, 0.));
-			float du = u1 / 6.;
-			vec3 os = vec3(0.);
-			for (int k = 0; k < 6; k++) {
-				vec3 pk = p + s * ((float(k) + .5) * du);
-				float hk = max(length(pk) - RG, 0.);
-				os += (BR * exp(-hk / HR) + vec3(BME * exp(-hk / HM)) + BO * max(1. - abs(hk - 25.) / 15., 0.)) * du;
-			}
-			tsun = exp(-os);
-		}
-		vec3 tv = exp(-(od - ext * ds * .5));
-		ins += tv * tsun * (BR * dR * pr + vec3(BMS * dM * pm)) * ds;
-	}
-	vec3 rad = ins * 3.14159265;
-	float tview = exp(-od.g);
-	COLOR = vec4(sqrt(clamp(rad / 6., 0., 1.)), tview);
-	""", "uniform vec3 suns[6];\n")
-	var img := await _render(code, Vector2i(256, 192), {"suns": suns})
-	_save(img, "planet_atmo.png")
-
