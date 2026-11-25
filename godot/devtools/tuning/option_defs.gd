@@ -15,6 +15,7 @@ const ActionClock := preload("res://actions/action_clock.gd")
 static func register(reg, island, console_registry = null) -> void:
 	_creature(reg, island)
 	_hatch(reg)
+	_throw_test(reg, island)
 	_wingbeat(reg, island)
 	_look(reg)
 	_light(reg)
@@ -41,6 +42,27 @@ static func _hatch(reg) -> void:
 	var HS := preload("res://game/stage/hatch_sequence.gd")
 	reg.add_choice("hatch", "creature", HS.VERSIONS, "current", func(): return HS.version, func(v): HS.version = str(v), false,
 		{"desc": "which hatch plays after a nest edit: current, wriggle (A), burst (B), peck (C). Visual only; F10 then Evolve in the editor to see it."})
+
+## Throwing arm to try out (docs/briefs/throw-test.md, A147): dev-only, off by default, nothing saved. Hold V near the player to pick a stone up,
+## the mouse aims, release throws. Delete with game/throw/ when artillery A1 lands.
+static func _throw_test(reg, island) -> void:
+	var TT := preload("res://game/throw/throw_test.gd")
+	reg.add_choice("throw test", "creature", ["off", "on"], "off",
+		func():
+			var n = island.get_node_or_null("ThrowTest") if island != null else null
+			return "on" if n != null and n.enabled else "off",
+		func(v):
+			if island == null:
+				return
+			var n = island.get_node_or_null("ThrowTest")
+			if n == null:
+				if v != "on":
+					return
+				n = TT.new()
+				island.add_child(n)
+				n.setup(island)
+			n.set_enabled(v == "on"),
+		false, {"desc": "dev: hold V to pick up a stone, the mouse aims on the ground, release throws (20-45 m, charge sets the range). Needs a body with arms (starter D has them). Visual only: no damage, nothing saved."})
 
 ## Wingbeat scaling (A56 open question, owner decides): the game's Pennycuick-style 4.5 m^-1/6 against the flight lab's geometric
 ## similarity 4.8 m^-1/3. Masses are the lab table's (starter B 36 kg, hatchling 30 kg); the live player's own rate is in `fly report`.
