@@ -65,8 +65,8 @@ func _run() -> void:
 			var z = r.s.zenith
 			var h = r.s.hor_away
 			var hs = r.s.hor_sun
-			var m = r.s.el30_away
-			print("el %5.1f ev %6.1f  zen %.2f %.2f %.2f | 30away %.2f %.2f %.2f | hor_away %.2f %.2f %.2f | hor_sun %.2f %.2f %.2f" % [r.el, z.ev2, z.disp2[0], z.disp2[1], z.disp2[2], m.disp2[0], m.disp2[1], m.disp2[2], h.disp2[0], h.disp2[1], h.disp2[2], hs.disp2[0], hs.disp2[1], hs.disp2[2]])
+			var mm = r.s.el30_away
+			print("el %5.1f ev %6.1f  zen %.2f %.2f %.2f | 30away %.2f %.2f %.2f | hor_away %.2f %.2f %.2f | hor_sun %.2f %.2f %.2f" % [r.el, z.ev2, z.disp2[0], z.disp2[1], z.disp2[2], mm.disp2[0], mm.disp2[1], mm.disp2[2], h.disp2[0], h.disp2[1], h.disp2[2], hs.disp2[0], hs.disp2[1], hs.disp2[2]])
 	for v in ["base", "no_ozone", "no_ms"]:
 		print("== %s ev %.2f" % [v, ev])
 		for r in res[v]:

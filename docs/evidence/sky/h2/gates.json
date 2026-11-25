@@ -10,7 +10,7 @@
     "ev_m2": 145.360903211452,
     "max_rel_second_diff": 0.00605828461378608
   },
-  "haze_rebuild_frames": 5,
+  "haze_rebuild_frames": 6,
   "horizon_noon": {
     "disp": [
       0.758106112480164,
@@ -21,12 +21,12 @@
     "painted_hue": 34.0,
     "sat": 0.0751446112990379
   },
-  "lut_build_ms": 8.467913,
+  "lut_build_ms": 7.20611,
   "sun_agreement": {
     "max_deg_above_floor": 0.0,
     "max_deg_below_floor": 5.21143647115384
   },
-  "update_cpu_us_mean": 36.96,
+  "update_cpu_us_mean": 19.76,
   "warmth": {
     "dawn": 2.67321782688551,
     "dusk": 3.29814183358264,
