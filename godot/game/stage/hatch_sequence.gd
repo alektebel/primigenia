@@ -228,21 +228,44 @@ func _orbit_of(xf: Transform3D) -> Array:
 	var r := v.length()
 	return [c, atan2(v.x, v.z), asin(clampf(v.y / maxf(r, 0.001), -1.0, 1.0)), r]
 
+## Round 4 (docs/briefs/hatch-anim-4.md): the camera frames the creature itself, not the egg: the look-at point and the distance follow
+## the creature's own box (smoothed), so it fills at least 35 % of the frame height from cap-off to the first step. The distance holds
+## until the first stride is done and only then eases back to the chase pose; the azimuth swing starts earlier as before.
+const CAM_FRAME := 1.7                 # distance = this x the creature's height (the lens is 48 deg: 0.89 x distance fills the frame)
+const CAM_DIST_MIN := 0.8
+const CAM_PULL := 1.0                 # the distance eases back to the chase pose over this long at the end
+var _cam_c := Vector3.ZERO
+var _cam_h := 0.0
+var _cam_last := -1.0
+
 func _camera_posed(tt: float) -> void:
 	var dur: float = _anim.duration
 	var o0 := _orbit_of(_cam_from)
-	var c1: Vector3 = _focus + _anim.shift_at(tt)
+	var bb: AABB = _anim.creature_box()
+	var h_t := maxf(bb.size.y, 0.4 * maxf(bb.size.x, bb.size.z)) + 0.12
+	var c_t := bb.get_center()
+	if _cam_last < 0.0:
+		_cam_c = c_t
+		_cam_h = h_t
+	else:
+		var k := 1.0 - exp(-5.0 * clampf(tt - _cam_last, 0.0, 0.1))
+		_cam_c = _cam_c.lerp(c_t, k)
+		_cam_h = lerpf(_cam_h, h_t, k)
+	_cam_last = tt
+	var c1: Vector3 = _cam_c
 	var a1 := atan2(_dir.x, _dir.z)
 	var e1 := deg_to_rad(CAM_EL)
-	var r1 := _dist * (1.0 - CAM_PUSH * smoothstep(0.4, dur - CAM_RETURN, tt))
-	var w := smoothstep(0.0, CAM_ARRIVE, tt) * (1.0 - smoothstep(dur - CAM_RETURN, dur, tt))
+	var r1 := clampf(CAM_FRAME * _cam_h, CAM_DIST_MIN, _dist)
+	var wa := smoothstep(0.0, CAM_ARRIVE, tt)
+	var w := wa * (1.0 - smoothstep(dur - CAM_RETURN, dur, tt))
+	var wr := wa * (1.0 - smoothstep(dur - CAM_PULL, dur, tt))
 	if w <= 0.0001 or tt >= dur:
 		camera.global_transform = _cam_from
 		return
 	var c: Vector3 = (o0[0] as Vector3).lerp(c1, w)
 	var az := lerp_angle(float(o0[1]), a1, w)
 	var el := lerpf(float(o0[2]), e1, w)
-	var r := lerpf(float(o0[3]), r1, w)
+	var r := lerpf(float(o0[3]), r1, wr)
 	var pos := c + Vector3(sin(az) * cos(el), sin(el), cos(az) * cos(el)) * r
 	camera.global_transform = Transform3D(Basis(), pos).looking_at(c, Vector3.UP)
 

@@ -5,12 +5,14 @@ extends SceneTree
 ##   LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 600 xvfb-run -a -s "-screen 0 800x450x24" godot --rendering-driver opengl3 \
 ##     --resolution 640x360 --path godot --script res://game/tests/hatch_visibility.gd [-- bodies=starter,hero4,biped]
 const Sheet := preload("res://game/tests/hatch_sheet.gd")
-const PITCH_MAX := 35.0
+const PITCH_MAX := 20.0
 const SPEED_MAX := 110.0                 # degrees per second of the view direction (the swing in and out of the chase pose)
 const CAP_OFF := 2.45
 const HAULING := 2.95
 const NEED := [0.30, 0.60, 0.95]
+const HEIGHT_MIN := 0.35
 var shell_px := 0
+var skin_h := 0.0                        # height of the skin's bounding box in the last pass, as a share of the frame height
 var checks := 0
 var fails := 0
 
@@ -49,13 +51,45 @@ func skin_pixels() -> int:
 	var d := im.get_data()
 	var n := 0
 	var cy := 0
+	var y0 := 99999
+	var y1 := -1
+	var w := im.get_width()
 	for i in range(0, d.size(), 3):
 		if d[i] > 180 and d[i + 1] < 80 and d[i + 2] > 180:
 			n += 1
+			var yy := (i / 3) / w
+			y0 = mini(y0, yy)
+			y1 = maxi(y1, yy)
 		elif d[i] < 60 and d[i + 1] > 180 and d[i + 2] > 180:
 			cy += 1
 	shell_px = cy
+	skin_h = float(y1 - y0 + 1) / float(im.get_height()) if y1 >= 0 else 0.0
 	return n
+
+## Highest world y of a shell piece that is still visible.
+func piece_top(p: Dictionary) -> float:
+	var node: Node3D = p.node
+	if not node.visible:
+		return -1e9
+	var top := -1e9
+	for v in p.verts:
+		top = maxf(top, (node.global_transform * (v as Vector3)).y)
+	return top
+
+## The highest hip of the rig (world y) and the tops of the shell pieces still standing, tilting or falling (not yet landed on the straw).
+func hip_top(host) -> float:
+	var T: Transform3D = host.body.global_transform
+	var back := -1e9
+	for l in host.body.legs:
+		back = maxf(back, (T * l.hip).y)
+	return back
+
+func live_tops(a) -> Array:
+	var out := []
+	for p in a._pieces:
+		if a._tt < float(p.fall_t1):
+			out.append(piece_top(p))
+	return out
 
 func _run() -> void:
 	var bodies := ["starter", "hero4", "biped"]
@@ -102,9 +136,14 @@ func _run() -> void:
 		var shell_mat := flat(Color(0, 1, 1))
 		for m in shell:
 			(m as MeshInstance3D).material_override = shell_mat
-		var marks := [CAP_OFF, HAULING, a.duration - 0.04]
+		var marks := [1.9, 2.15, 2.4, CAP_OFF, 2.7, HAULING, 3.2, 3.5, 3.8, 4.1, 4.4, a.duration - 0.04]
 		var mi := 0
 		var shares := []
+		var heights := []
+		var back_max := -1e9                    # the creature's back: its highest hip in the last frame (the standing posture)
+		var tops_by_frame := []
+		var joint_top_by_frame := []
+		var hip_by_frame := []
 		var max_pitch := 0.0
 		var max_speed := 0.0
 		var max_jump := 0.0
@@ -122,18 +161,51 @@ func _run() -> void:
 			max_jump = maxf(max_jump, xf.origin.distance_to(prev_p))
 			prev_f = f
 			prev_p = xf.origin
+			back_max = hip_top(host)
+			if t >= 2.5 and t <= 3.0:
+				tops_by_frame.append(live_tops(a))
+				var jt := -1e9
+				for q in a.joint_points():
+					jt = maxf(jt, (q as Vector3).y)
+				joint_top_by_frame.append(jt)
+				hip_by_frame.append(hip_top(host))
 			if t >= marks[mi] - 0.0001:
 				a._root.visible = false
 				var base := await skin_pixels()
 				a._root.visible = true
 				var vis := await skin_pixels()
 				shares.append(float(vis) / maxf(float(base), 1.0))
-				print("  %s t=%.2f skin px without shell %d, with shell %d (shell px %d)" % [body, t, base, vis, shell_px])
+				var hs := skin_h
+				heights.append(hs)
+				print("  %s t=%.2f skin px without shell %d, with shell %d (shell px %d), skin height %.0f%% of the frame" % [body, t, base, vis, shell_px, hs * 100.0])
 				mi += 1
 		var last_off := cam.global_transform.origin.distance_to(cam0.origin) + (cam.global_transform.basis.z - cam0.basis.z).length()
-		ok(shares[0] >= NEED[0], "%s: %.0f%% of the skin visible with the cap off (need %.0f%%)" % [body, shares[0] * 100.0, NEED[0] * 100.0])
-		ok(shares[1] >= NEED[1], "%s: %.0f%% visible while hauling out (need %.0f%%)" % [body, shares[1] * 100.0, NEED[1] * 100.0])
-		ok(shares[2] >= NEED[2], "%s: %.0f%% visible at the end (need %.0f%%)" % [body, shares[2] * 100.0, NEED[2] * 100.0])
+		# marks: 0 1.9, 1 2.15, 2 2.4 (honest, report only), 3 cap off, 5 hauling, last = end
+		print("  %s share of skin not hidden by shell at 1.9 / 2.15 / 2.4 s (counts skin pixels in the id pass: magenta with the shell shown over the same pixels with it hidden; the folded body is inside a closed egg): %.0f%% / %.0f%% / %.0f%%" % [body, shares[0] * 100.0, shares[1] * 100.0, shares[2] * 100.0])
+		ok(shares[3] >= NEED[0], "%s: %.0f%% of the skin visible with the cap off (need %.0f%%)" % [body, shares[3] * 100.0, NEED[0] * 100.0])
+		ok(shares[5] >= NEED[1], "%s: %.0f%% visible while hauling out (need %.0f%%)" % [body, shares[5] * 100.0, NEED[1] * 100.0])
+		ok(shares[shares.size() - 1] >= NEED[2], "%s: %.0f%% visible at the end (need %.0f%%)" % [body, shares[shares.size() - 1] * 100.0, NEED[2] * 100.0])
+		var hmin := 1.0
+		for k in range(3, heights.size() - 1):          # cap-off to the first step (the last mark is the chase pose, not part of it)
+			hmin = minf(hmin, heights[k])
+		ok(hmin >= HEIGHT_MIN, "%s: the creature is at least %.0f%% of the frame height from cap-off to the first step (smallest %.0f%%)" % [body, HEIGHT_MIN * 100.0, hmin * 100.0])
+		var max_tall := [0, 0, 0]
+		for fi in tops_by_frame.size():
+			var cb := 0
+			var cj := 0
+			var ch := 0
+			for tp in tops_by_frame[fi]:
+				if tp > back_max:
+					cb += 1
+				if tp > joint_top_by_frame[fi]:
+					cj += 1
+				if tp > hip_by_frame[fi]:
+					ch += 1
+			max_tall = [maxi(max_tall[0], cb), maxi(max_tall[1], cj), maxi(max_tall[2], ch)]
+		# The gate is the creature's own top at that moment (its highest joint: it is hauling out, folded, so its back line is lower than
+		# when standing). The two stricter heights are printed for the record.
+		print("  %s shell pieces still standing or falling, most at one frame in 2.5-3.0 s, taller than: its highest joint %d | its highest hip now %d | its hip when standing at the end (%.2f m) %d" % [body, max_tall[1], max_tall[2], back_max, max_tall[0]])
+		ok(max_tall[1] <= 3, "%s: between 2.5 and 3.0 s at most 3 shell pieces standing or falling taller than the creature's highest joint: %d" % [body, max_tall[1]])
 		ok(max_pitch <= PITCH_MAX, "%s: camera look pitch peaks at %.1f degrees (limit %.0f)" % [body, max_pitch, PITCH_MAX])
 		ok(max_speed <= SPEED_MAX, "%s: camera angular speed peaks at %.0f deg/s (limit %.0f)" % [body, max_speed, SPEED_MAX])
 		ok(max_jump < 0.5, "%s: camera never jumps (largest step %.2f m per frame)" % [body, max_jump])

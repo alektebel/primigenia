@@ -85,6 +85,7 @@ const T_WALK := 3.65                   # the first stride starts (group A feet, 
 const RIM_TH := 0.46 * PI              # upright / unposed egg
 const LID_TH := 0.15 * PI              # lying egg: the lid, one piece, a third of the egg's length across at most
 const FLANK_TH := 0.33 * PI            # lying egg: the front edge of the first flank band (where the forelegs hook)
+const T_FLANK := 1.8                   # the upper flank pieces start to open (round 4: was 2.14-2.52)
 const T_OUT := 3.1                     # the lower shell (the bowl) splits and crumbles once the body is out
 const LYING_BANDS := [[0.15, 0.33, 6], [0.33, 0.5, 8], [0.5, 0.67, 8], [0.67, 0.84, 6]]   # th (x PI) and pieces around
 var duration := DURATION               # the peck on the real rig runs longer (stride + the camera's way back)
@@ -431,19 +432,19 @@ func _build_peck() -> void:
 ## stays whole until the body is out and then splits low and crumbles. Every piece is at most a third of the egg's length. Only the lid and
 ## four far-side flank pieces are left on the straw at the end, none on the camera's side or behind the creature.
 func _build_peck_lying() -> void:
-	t_open = 2.15
+	t_open = T_FLANK + 0.05
 	var cs := _cam_side
 	var lid := _piece(0.0, LID_TH, 0.0, TAU, 4, 12)
-	lid.pry_t0 = 2.1
-	lid.pry_t1 = 2.4
-	lid.fall_t0 = 2.4
-	lid.fall_t1 = 2.95
+	lid.pry_t0 = T_FLANK
+	lid.pry_t1 = T_FLANK + 0.25
+	lid.fall_t0 = T_FLANK + 0.25
+	lid.fall_t1 = T_FLANK + 0.8
 	lid.pry_ang = 0.9
 	lid.keep = true
 	lid.az = land_az - 0.8                # the lid lands beside the kept pieces
 	var keep_az := [land_az - 0.45, land_az - 0.15, land_az + 0.15, land_az + 0.45]
 	var ki := 0
-	var starts := [2.14, 2.26, 2.4, 2.52]
+	var starts := [T_FLANK, T_FLANK + 0.05, T_FLANK + 0.1, T_FLANK + 0.15]   # round 4: the whole upper shell is open and falling by 2.5 s
 	var k := 0
 	for bi in LYING_BANDS.size():
 		var b: Array = LYING_BANDS[bi]
@@ -486,7 +487,7 @@ func _build_peck_lying() -> void:
 	# the rear cap: part of the bowl
 	var rc := _piece(0.84 * PI, PI, 0.0, TAU, 2, 10)
 	rc.mode = "drop"
-	rc.pry_t0 = T_OUT - 0.3
+	rc.pry_t0 = T_FLANK + 0.2
 	rc.pry_t1 = rc.pry_t0 + 0.25
 	rc.fall_t0 = rc.pry_t1
 	rc.fall_t1 = rc.fall_t0 + 0.4
@@ -513,7 +514,7 @@ func _build_peck_lying() -> void:
 		m.scale = Vector3(1.0, 0.7, 1.0)
 		m.visible = false
 		_root.add_child(m)
-		var ti := 0.4 + i * 0.14 + (0.2 if i >= 4 else 0.0) + (0.3 if i >= 7 else 0.0)
+		var ti := (0.4 + i * 0.14 + (0.2 if i >= 4 else 0.0) + (0.3 if i >= 7 else 0.0)) * 0.76     # round 4: the taps end at 1.65 s, the lid goes at 1.8
 		_holes.append({"node": m, "t": ti})
 		_taps.append(ti)
 
@@ -633,6 +634,14 @@ func _drive(dt: float) -> void:
 	if _last_t < 0.0:
 		fit_updates += 1
 	host.call("update", dt, {"pos": rest.origin, "yaw": atan2(rest.basis.z.x, rest.basis.z.z), "speed": 0.0, "vel": Vector3.ZERO}, {})
+
+## Round 4: the creature's box (every joint, world space) for the camera to frame.
+func creature_box() -> AABB:
+	var pts := joint_points()
+	var bb := AABB(pts[0], Vector3.ZERO)
+	for q in pts:
+		bb = bb.expand(q)
+	return bb
 
 ## Every joint of the rig in world space: skeleton bones, knees, ankles, hips.
 func joint_points() -> Array:
@@ -783,7 +792,7 @@ func apply_pose(pose: Dictionary, desc: Dictionary, ground: Callable, layer, dt:
 			_hip_off.append(off)
 	var kb := 1.0 - _ss(T_HAUL, T_STAND, tt)
 	var eo := 1.0 - kb
-	var push := _ss(2.0, 2.3, tt) * (1.0 - _ss(2.45, 2.75, tt))
+	var push := _ss(T_FLANK, T_FLANK + 0.3, tt) * (1.0 - _ss(2.45, 2.75, tt))
 	var wob := _ss(2.95, 3.1, tt) * (1.0 - _ss(3.1, 3.5, tt))
 	var shake := _ss(3.1, 3.2, tt) * (1.0 - _ss(3.3, T_DONE, tt))
 	var o := root0.origin + shift_at(tt) + Vector3.UP * (_fold_dy * kb + 0.03 * _az * push)
@@ -1161,7 +1170,7 @@ func step(tt: float) -> void:
 	for c in _cracks:
 		c.node.visible = tt >= c.t and tt < _crack_end()
 	for h in _holes:
-		h.node.visible = tt >= h.t and (version != "peck" or tt < 2.1)
+		h.node.visible = tt >= h.t and (version != "peck" or tt < T_FLANK)
 	# the egg: rocks, shakes and bulges before it opens
 	var sh := Basis()
 	var sc := Vector3.ONE
@@ -1185,8 +1194,8 @@ func step(tt: float) -> void:
 			for ti in _taps:
 				tap += sin(PI * clampf((tt - ti) / 0.12, 0.0, 1.0))
 			sh = Basis(Vector3(1, 0, 0) if posed else Vector3(0, 0, 1), 0.012 * tap * (1.0 if int(tt * 7.0) % 2 == 0 else -1.0))
-			if tt > 1.95 and tt < 2.1:                      # the rest, then two slow rocks before the cap goes
-				sh = Basis(Vector3(1, 0, 0) if posed else Vector3(0, 0, 1), sin((tt - 1.95) / 0.15 * PI) * 0.05)
+			if tt > T_FLANK - 0.15 and tt < T_FLANK:        # the rest, then a slow rock before the cap goes
+				sh = Basis(Vector3(1, 0, 0) if posed else Vector3(0, 0, 1), sin((tt - (T_FLANK - 0.15)) / 0.15 * PI) * 0.05)
 	if tt >= t_open and version == "burst":
 		_mat.emission_energy_multiplier = 0.0
 	# the egg rocks about its foot (the root sits on the ground)
@@ -1201,7 +1210,7 @@ func step(tt: float) -> void:
 		_dust2.position = Vector3(0, 0, _az * 0.7)
 		_dust2.restart()
 		_dust2.emitting = true
-	if version == "peck" and tt >= 2.15 and not _dust_fired:
+	if version == "peck" and tt >= t_open and not _dust_fired:
 		_dust_fired = true
 		_dust.restart()
 		_dust.emitting = true
