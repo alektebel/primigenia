@@ -63,7 +63,7 @@ static func _look(reg) -> void:
 	reg.add_choice("joints", "look", Array(CreatureJoints.NAMES), "55%",
 		func(): return CreatureJoints.level_name(),
 		func(v): CreatureJoints.set_level_name(v), false,
-		{"desc": "size of the knee balls, limb roots and the creator's vertebrae and joint handles (owner 456212): keeps 75 / 55 / 40 % of today's excess over the smallest size that still covers the joint; today = the old size. Applies to creatures built after the change (change the starter) and to the creator at its next rebuild."})
+		{"desc": "size of the knee balls, limb roots (today = the old straight-up root) and the creator's vertebrae and joint handles (owner 456212): keeps 75 / 55 / 40 % of today's excess over the smallest size that still covers the joint; today = the old size. Applies to creatures built after the change (change the starter) and to the creator at its next rebuild."})
 
 static func _light(reg) -> void:
 	reg.add_choice("light", "light", ["live", "dawn", "day", "dusk", "night"], "live", Callable(), func(v):

@@ -12,6 +12,7 @@ extends RefCounted
 
 const EYE_SINK_MIN := 0.12   ## eyeball centre at least this fraction of its radius below the skin
 const EYE_SINK_MAX := 0.75   ## ... and not so deep that the eye is a dimple
+const HIP_BULGE_MAX_EASED := 2.4   ## same, with F10 joints 75/55/40 %: the knee end is narrower by design (body-parts brief), so the thigh/knee ratio is larger; a ball root measured above 3.5
 const HIP_BULGE_MAX := 1.6   ## thickest part of the upper limb over its knee-end thickness (the root flare is allowed, a ball is not)
 
 
@@ -207,7 +208,13 @@ static func measure(c: Creature) -> Dictionary:
 		bins.resize(20)
 		for mi in ms:
 			var k_hip := true
-			for v in (mi.get_meta("geo") as CreatureGeo).pos:
+			var lpos: PackedVector3Array = (mi.get_meta("geo") as CreatureGeo).pos
+			var bpos := _verts(c, mi)
+			for vi in lpos.size():
+				var v := lpos[vi]
+				# A root that runs into the torso (body-parts brief) is buried, not a ball: only vertices outside the skin count.
+				if body_sdf(c, ring, bpos[vi]) < -.01:
+					continue
 				var u := clampf(-v.y / l.upper_length, 0.0, .999)
 				# The first 10% is the hip ring at the skin (the fillet that merges into the torso); a ball shows below it.
 				if u < .1 and k_hip:
@@ -221,7 +228,7 @@ static func measure(c: Creature) -> Dictionary:
 		var bulge := top / maxf(knee, 1e-5)
 		out["limbs"].append({"type": l.type, "side": l.side, "width": l.width, "gap": st["gap"],
 			"emerge": bulge, "floating": st["gap"] > .02 + .1 * l.width,
-			"ok": st["gap"] <= .02 + .1 * l.width and bulge <= HIP_BULGE_MAX})
+			"ok": st["gap"] <= .02 + .1 * l.width and bulge <= (HIP_BULGE_MAX if CreatureJoints.level == 0 else HIP_BULGE_MAX_EASED)})
 	# Summary.
 	var floating := 0
 	for r in out["parts"]:
