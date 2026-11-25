@@ -46,6 +46,17 @@ const REACH_K_OTHER := 0.6
 const REACH_K_FLIGHT := 0.78    # froude rules, gaits with a flight phase (starting value; checked by slip, leg extension and knee flips in the scorecard)
 const CROUCH_MAX_FROUDE := 0.14  # gait lab rule 3 + owner 2026-11-22: when the reach caps the stride, lower the body (and lengthen the flight) instead of raising the cadence
 static var LATERAL_FOLLOW := 0.35   # share of a side slope the hip plane rolls into (quadrupeds and many-legged). slope-leg tried 0.8: the knees folded less but the climb scorecard regressed (limp_index +0.3 to +0.5 on four bodies), so it stays 0.35; the knobs are for slope_probe and the score A/B
+## Slope poses (docs/briefs/slope-posture.md, F10 option "climb"; visual only). `today` = the plane fit as it is. The other three change how the body
+## stands on a steep face (blend 0 on the flat and under ~10 deg, 1 from ~25 deg): drop = hips lowered while moving, drop_stand = while standing (share of the hip height, across the face), pitch = body pitch as a share
+## of the slope's (1 = parallel to the face, 0 = level), roll = same for a side slope, splay = lateral foot home grown by this share of the leg, reach and under =
+## front and hind feet moved ahead along the body by this share of the leg (only when climbing, they fade to zero going down), neck = extra head pitch down (rad per rad of slope).
+## Starting values; the checks are the rules in the brief (hip-ankle 0.6-0.9, belly >= 3 cm, feet flat), measured by devtools/zoo/slope_pose_sheet.gd.
+static var SLOPE_POSES := {
+	&"goat": {"drop": -0.06, "drop_stand": -0.10, "pitch": 0.95, "roll": 0.85, "splay": 0.0, "reach": 0.8, "under": 0.0, "neck": 0.0},
+	&"lizard": {"drop": -0.05, "drop_stand": -0.08, "pitch": 1.0, "roll": 1.0, "splay": 0.3, "reach": 0.5, "under": 0.1, "neck": 0.0},
+	&"bear": {"drop": -0.03, "drop_stand": -0.05, "pitch": 0.65, "roll": 0.6, "splay": 0.0, "reach": 0.8, "under": 0.2, "neck": 0.0},
+}
+static var slope_pose: StringName = &"today"
 const CROUCH_MAX_QUAD := 0.03   # quadrupeds hardly crouch (size rule, docs/canon/MOTION.md section 2): the stride is clipped instead
 
 signal push_off(position: Vector3, strength: float)   # A54: a hind foot leaves the ground in a burst (dust)
@@ -92,6 +103,8 @@ var _speed_f := 0.0
 var _slope_f := 0.0
 var _slope_l := 0.0
 var _moving := 0.0
+var _pose_b := 0.0              # blend of the slope pose (0 flat .. 1 steep), smoothed
+var _home0: Array = []          # the leg homes as the morphology made them (the slope poses move m.home and give it back)
 # springs: value, velocity
 var _a := Vector2.ZERO          # ground-following height of the body origin
 var _b := Vector2.ZERO          # fore-aft slope of the hip plane (+ = nose up)
@@ -154,7 +167,9 @@ func setup(morphology, ground_fn: Callable = Callable()) -> void:
 			"phi": 0.0, "dir": Vector3.BACK * -1.0, "ball": Vector3.ZERO, "miss": 0})
 	_hip_loc = []
 	_r_feet = 0.0
+	_home0 = []
 	for m in morph.legs:
+		_home0.append(m.home)
 		_hip_loc.append(m.hip)
 		_r_feet += Vector2(m.home.x - morph.com.x, m.home.z - morph.com.z).length()
 	_r_feet = _r_feet / max(float(morph.legs.size()), 1.0)
@@ -172,6 +187,33 @@ func setup(morphology, ground_fn: Callable = Callable()) -> void:
 		_st_yaw.append(0.0)
 		_st_x.append(0.0)
 	_ready_ok = false
+
+## Slope pose: the blend follows the steepness under the body, and the leg homes move with it (m.home is given back to the morphology's own
+## when the blend is 0, so flat ground and the `today` pose are untouched).
+func _slope_pose_step(h: float, settle: bool) -> void:
+	var tgt := 0.0
+	var mag := sqrt(_slope_f * _slope_f + _slope_l * _slope_l)
+	var spp: Dictionary = SLOPE_POSES.get(slope_pose, {})
+	if not spp.is_empty() and not _legs.is_empty() and morph.plan != &"legless":
+		tgt = smoothstep(0.15, 0.42, mag)
+	_pose_b = tgt if settle else lerpf(_pose_b, tgt, _lp(0.25, h))
+	if tgt == 0.0 and _pose_b < 0.002:
+		_pose_b = 0.0
+	if _home0.size() != morph.legs.size():
+		return
+	var up_w := clampf(_slope_f / maxf(mag, 1e-4), 0.0, 1.0)      # 1 climbing, 0 across or going down
+	var ns: int = morph.stations.size()
+	for i in range(morph.legs.size()):
+		var m: Dictionary = morph.legs[i]
+		var h0: Vector3 = _home0[i]
+		if _pose_b == 0.0:
+			if m.home != h0:
+				m.home = h0
+			continue
+		var t := float(m.station) / float(ns - 1) if ns > 1 else 0.5
+		var hx: float = h0.x + signf(h0.x) * float(spp.splay) * _pose_b * float(m.length)
+		var hz: float = h0.z + lerpf(float(spp.under), float(spp.reach), t) * _pose_b * up_w * float(m.length)
+		m.home = Vector3(hx, h0.y, hz)
 
 func _gy(x: float, z: float) -> float:
 	return float(ground.call(x, z)) if ground.is_valid() else 0.0
@@ -290,6 +332,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	_slope_l = lerpf(_slope_l, sl, kt)
 	var dir := v / speed if speed > 1e-4 else fwd
 	var grade := _slope_f * dir.dot(fwd) + _slope_l * dir.dot(left)
+	_slope_pose_step(h, settle)
 	# --- 3. gait and timing
 	var g := Gait.select(morph, gait, 0.0 if pivoting else fr)
 	var sty: Dictionary = {}
@@ -548,6 +591,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	var kp: float = {&"upright_biped": 0.25, &"horizontal_biped": 0.5}.get(morph.plan, 1.0)
 	var bt := _slope_f * kp
 	var ct := _slope_l * (LATERAL_FOLLOW if kp >= 1.0 else 0.15)
+	var spp: Dictionary = SLOPE_POSES.get(slope_pose, {}) if _pose_b > 0.0 and morph.plan != &"legless" else {}
 	var a_t := _gy(p.x, p.z)
 	var b_t := bt
 	var c_t := ct
@@ -722,13 +766,19 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	_gr = _spring(_gr, clampf(gr_t, -bmax - _bank.x, bmax - _bank.x), maxf(TAU * f_eff * 4.0, _omega), 0.9, h)
 	# --- 13. compose the body transform
 	var slope_b := b_o + _p.x + _lean.x
+	if not spp.is_empty():
+		slope_b = lerpf(b_o, _slope_f * float(spp.pitch), _pose_b) + _p.x + _lean.x
 	if _style != &"":
 		var sd: Dictionary = _sd
 		slope_b += tan(float(sd.pitch) + float(sd.rock) * sin(TAU * phase)) * _moving
 	var pitch := -atan(slope_b)                    # rotation about +X (left)
 	var roll := atan(c_o) + _bank.x + _gr.x               # rotation about +Z (forward)
+	if not spp.is_empty():
+		roll += _pose_b * (atan(_slope_l * float(spp.roll)) - atan(c_o))
 	var piv := Vector3(0.0, morph.com.y, morph.com.z)
 	var height: float = a_o + b_o * morph.com.z + _y.x - crouch * _ref_h
+	if not spp.is_empty():
+		height -= _pose_b * lerpf(float(spp.drop_stand), float(spp.drop), _moving) * _ref_h * sqrt(1.0 + _slope_f * _slope_f + _slope_l * _slope_l)     # the drop is across the face
 	if legless:
 		height = _a.x
 	var origin: Vector3 = p + left * (_sx.x - morph.com.y * sin(_bank.x) * 0.5) + fwd * _sz.x + Vector3.UP * height
@@ -826,7 +876,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	var nk: float = max(morph.neck.length, 0.05)
 	var wn: float = clamp(2.2 * sqrt(G / nk), 4.0, 30.0)
 	var stretch: float = -0.25 * min(1.0, fr / 2.0) if morph.plan != &"upright_biped" else 0.0
-	_neck_p = _spring(_neck_p, clamp(-(0.9 if Gait.froude_mode else 0.7) * (slope_b - bt * 0.5) - 0.8 * vy / (nk * wn) + stretch, -0.8, 0.8), wn, 0.7, h)
+	_neck_p = _spring(_neck_p, clamp(-(0.9 if Gait.froude_mode else 0.7) * (slope_b - bt * 0.5) - 0.8 * vy / (nk * wn) + stretch - (_pose_b * float(spp.neck) * _slope_f if not spp.is_empty() else 0.0), -0.8, 0.8), wn, 0.7, h)
 	_neck_y = _spring(_neck_y, clamp(0.35 * _yawrate, -0.6, 0.6) + (float(_sd.head) * sin(TAU * phase + 0.7) * _moving if _style != &"" else 0.0) + (clamp(0.6 * d_int, -0.6, 0.6) if intent_yaw != null else 0.0), wn, 0.8, h)
 	# --- 16. undulation for legless bodies
 	var wave_amp := 0.0
