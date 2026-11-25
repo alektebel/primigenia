@@ -69,7 +69,7 @@ $(BUILD)/combat_golden: tests/combat_golden.c apps/combat_bots.h $(BUILD)/apps/c
 
 # Correctness regressions. Balance acceptance is a separate measured gate:
 # run make tourney as well before claiming P2 acceptance.
-test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test
+test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test senses-test
 	./$(BUILD)/run_fall_test
 	nice -n 10 ./$(BUILD)/terrain_test
 	./$(BUILD)/world_test
@@ -181,6 +181,23 @@ studio-test:
 	CPORE_ARTIFACT_DIR=$(BUILD)/studio-tests nice -n 10 node tests/studio_interaction.cjs
 	CPORE_ARTIFACT_DIR=$(BUILD)/studio-tests nice -n 10 node tests/studio_touch.cjs
 	G48_TEST_OUTPUT=$(BUILD)/studio-tests/g48-tests.json nice -n 10 node tests/studio_procedural_parts.cjs
+
+# S0 senses maths (docs/plans/senses.md): pure integer, tests/test_senses.c against tools/senses/ref.py vectors.
+# senses-test runs the suite with ubsan (1e6 fuzz), then requires the same "hash senses=" on gcc -O0, -O2 and -m32
+# (and clang when installed). Regenerate the vectors with: python3 tools/senses/ref.py vectors
+SENSES_FLAGS := -std=c99 -Wall -Wextra -fno-fast-math -ffp-contract=off -Icore/include -Itests -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE
+.PHONY: senses-test
+senses-test: tests/test_senses.c core/src/senses.c core/include/cpore/senses.h tests/fixtures/senses_vectors.inc
+	@mkdir -p $(BUILD)/senses
+	gcc -O1 $(SENSES_FLAGS) -fsanitize=undefined -fno-sanitize-recover=undefined tests/test_senses.c core/src/senses.c -o $(BUILD)/senses/t_ubsan -lm
+	nice -n 10 ./$(BUILD)/senses/t_ubsan
+	@ref=; for cc in gcc clang; do command -v $$cc >/dev/null 2>&1 || { echo "senses hash: $$cc not installed, skipped"; continue; }; \
+	  for o in -O0 -O2 -m32; do \
+	    $$cc $$o $(SENSES_FLAGS) tests/test_senses.c core/src/senses.c -o $(BUILD)/senses/t_$$cc$$o -lm || { echo "senses: $$cc $$o did not build"; exit 1; }; \
+	    h=`nice -n 10 ./$(BUILD)/senses/t_$$cc$$o | grep 'hash senses='`; \
+	    echo "senses hash $$cc $$o: $$h"; \
+	    if [ -z "$$ref" ]; then ref="$$h"; elif [ "$$h" != "$$ref" ]; then echo "senses hash differs between builds"; exit 1; fi; \
+	  done; done
 
 # M1: moisture climate kernel (plan section 4). Fixtures come from tools/climate/lt_ref.py (plain Python).
 # climate-test runs the C tests, then rebuilds them at -O0 and -O2 (gcc, plus clang when installed) and requires

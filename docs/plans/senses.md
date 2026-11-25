@@ -81,9 +81,39 @@ So 4 m is realistic and 12 m is a STRETCH by a factor of ten in sensitivity. Ran
 - A 27 cm squid eye is argued to see the glow disturbed by a sperm whale at about 120 m, in water deeper than 500 m; the reading is disputed [V-sec 12]. Large eyes mainly help with large dim targets.
 - Night: sight light factor rises with pupil area: twice the pupil diameter gives 4 times the light [C]. Price: more eye mass, day dazzle, lower acuity (bigger receptors or pooling, same trade as §3.2), and visible eye shine.
 
-### 3.6 Underwater eyes (REAL)
-- In air the cornea gives about two thirds of the human eye's power; water removes it [V-sec 13]. Human underwater acuity is 2.95 cycles per degree for European children and 6.06 for trained sea-nomad children [V-sec 13]. Fish use a nearly spherical lens; gannets and seals cope in both [V-sec 14].
-- So four eye settings: air eye (blurred under water), fish eye (blurred in air), amphibious (slightly worse in both, needs level 3), pinhole trade (small pupil, sharper, darker).
+### 3.6 Sonar (A133: replaces underwater eyes) - PROPOSAL, marked for planner review
+The old underwater-eye text (acuity, lens shape) is withdrawn; no underwater-eye maths is in S0. This section is a proposal by the S0 agent; ranges and levels below are [C] from the stated inputs, thresholds are [S]/[U]. Nothing here is built; S0 adds no sonar code.
+
+**Sources.** Opened: [Sonar, Wikipedia](https://en.wikipedia.org/wiki/Sonar) (the sonar equations: active SL - 2PL + TS - (NL - AG) = DT, passive SL - PL = NL - AG + DT; first 100 000 characters read, it gives no spreading or absorption numbers); [Animal echolocation, Wikipedia](https://en.wikipedia.org/wiki/Animal_echolocation) (bat calls 60-140 dB, 133 dB for aerial hunters, 11-212 kHz; moths hear bat calls; "whispering" bats; first 100 000 characters); [dolphin clicks, PMC3253102](https://pmc.ncbi.nlm.nih.gov/articles/PMC3253102/) (source levels 164-217 dB re 1 uPa peak to peak, 189-200 dB at 2-6.5 m on cylinder targets of -22, -28, -34 dB, peak frequency 25 to over 50 kHz, own clicks heard 15.7-35.9 dB below their level); the R `oce` page for seawater absorption (one value: Fisher and Simmons 0.52 dB/km at 10 kHz, 35 PSU, 4-5 C, 500 atm; the page gives no formulas). Not opened, search extracts only: Francois and Garrison 1982 and the NPL calculator for absorption; Urick for target strength. **The Thorp absorption formula below was written from memory, the search result garbled its coefficients: [U], to be checked against Thorp 1967 or Francois-Garrison before use.** Wikipedia "Acoustic attenuation" and "Underwater acoustics" were opened and contain none of the numbers.
+
+**Physics for the game.**
+1. Echo time: two-way, t = 2r / c with c = 1500 m/s in water [U, textbook value]: 75 m is 100 ms, 7.5 m is 10 ms. In integers: t_us = 2 r_mm * 1000 / 1500 (r_mm * 4 / 3 us). The click rate is the sonar's speed limit (the bat page: a 100 ms gap reaches about 17 m in air; the water equivalent is 75 m).
+2. Echo level: EL = SL - 2 TL + TS, with TL = 20 log10(r) + alpha r (spherical spreading plus absorption). Spreading alone costs 6 dB one way and **12 dB for the echo** per doubling of range. [C]
+3. Absorption, Thorp (dB/km, f in kHz) [U]: alpha = 0.11 f^2/(1+f^2) + 44 f^2/(4100+f^2) + 2.75e-4 f^2 + 0.003. Computed: 1 kHz 0.07, 10 kHz 1.19, 30 kHz 8.3, 50 kHz 17.5, 100 kHz 34.1. Fisher-Simmons (opened, deep cold water) gives 0.52 at 10 kHz, so absorption depends on depth and temperature: treat Thorp as the shallow-sea value. **A higher click frequency sees smaller things but reaches less far**: the trade between kinds.
+4. Detection: echo heard when EL >= NL + DT. The threshold NL + DT = 70 dB re 1 uPa is an assumed starting value [S] (not sourced; T-SO1 below sets it from play).
+5. Range [C, solved with the numbers above]:
+
+| Click | Target strength | Echo range |
+|---|---|---|
+| 190 dB, 50 kHz | -34 dB (46 mm cylinder, small fish) | 113 m |
+| | -22 dB (180 mm cylinder) | 192 m |
+| | 0 dB | 425 m |
+| | +10 dB (large body) | 568 m |
+| 180 dB, 25 kHz | -22 dB | 143 m |
+| 170 dB, 50 kHz ("whisper") | -22 dB | 76 m |
+| Same threshold, one-way: a listener hears the 190 dB click out to | | 2.9 km (50 kHz), 5.7 km (180 dB, 25 kHz) |
+
+The one-way range is 15 to 40 times the echo range in the table: **a click gives away the caller far beyond what it sees**. The echo ranges are far beyond play scale (island view is tens of metres): the game scales them down by one named factor (proposal: 1 game metre = 4 real metres) [S], in `senses.h`.
+6. **Target strength by size and softness** [S, shape sourced only by the dolphin cylinders]: TS = TS0 + 10 log10(size ratio^2) for hard bodies (area law), where a 46 mm cylinder is -34 dB and a 180 mm one -22 dB (the opened cylinders differ by 12 dB for 3.9x length, close to 20 log of the length ratio, 11.8 dB [C]). Softness: a body full of gas or fat reflects less. Proposed Q10 offsets by class: shelled or bone -0 dB, flesh -6 dB, soft jelly and fat -15 dB, gas bladder +10 dB [U, guesses to check against Urick]. Fish with a bladder are loud targets, jellies nearly invisible: a counter.
+7. **Click reveals the caller.** Every click is a noise event: within the one-way range of the click any listener with hearing gets bearing and size class of the caller, never species. A quiet click (whisper, 170 dB) shortens both ranges and halves the benefit of listeners: a stealth choice.
+8. **Passive listening gives direction only** (no echo, no range, no shape): hearing level and a bearing sector (the S1 hearing machinery in water, plus the arrival gap from the tremor timing function). Free, silent, short of detail.
+9. Bat precedent: moths hear bat calls; some bats whisper. REAL.
+
+**Price and counters.** Clicks cost energy and time (one pulse per round trip), masked by surf and snapping shrimp [U]; a click answered by a predator's passive listening is a death sentence; sonar is blind to soft things and sees nothing through sand or in air; high-frequency sonar is short ranged.
+
+**Snapshot and part-slot impact (proposal).** S0: none. Build step (not before S1): sonar is an eye-pair kind (like eye kinds, section 7), `eye_stalk`-style mount, **one new part id** (`sonar_melon` or similar), or a field on an existing part if the 64-bit mask is not widened (fallback in section 7). Evidence per channel adds a `sonar` channel to the 4 x u16 (it becomes 5, 18 bytes per wild instead of 16: a snapshot size change in the same bump as S1, so the S1 bump should reserve it). Click timer 1 u16 per emitting creature. Stage version +1 only if wild noticing uses clicks (S3). Events: reuse `SENSED`; a click event is visual-only. Swimming (G64) must exist first: **sonar waits for the sea stage**, so none of this is needed before S3.
+
+**Open questions for the planner.** (a) 1 game metre = 4 real metres, or a per-species scale? (b) Does a listener hear a click through the surface, from land? (default: no, air to water loses 60-70 dB [U]). (c) Is sonar a player kind, or a wild kind (the worm's counterpart in water)? (d) Verify Thorp, c, TS offsets and NL + DT, and decide the T-SO1 test: "an eavesdropping predator and a clicking prey, 50 runs: whisper clicks halve both detections".
 
 ### 3.7 Tremor sense (REAL; range STRETCH in the dune)
 - Sand scorpions use surface waves of about 50 m/s in loose sand over a few decimetres, 200-500 Hz [V-sec 15]; arrival timing at the feet gives direction [V-sec 15]. Namib golden moles are reported to locate sources from up to 20 m [V-sec 16] (one abstract). Elephant signals: 2.2 km in one model, 6.4 km for rumbles and 3.6 km for a fast walk in another [V-sec 17]; ground speeds of 248-264 m/s measured [V-sec 17]. Human footsteps were detected by geophones at 10 m (an old patent figure) to 64 m mean at 50 % probability in a field trial [V-sec 18].
@@ -130,7 +160,7 @@ All numbers [S] unless marked. Ranges grow linearly from level 1 to level 5 (G37
 | **Heat pit** | Warm bodies in dark or behind thin leaves (not rock): soft blob | Night, caves, ambush predators | Blind under water and to wet or muddy bodies; hot ground at noon | +2 % | 4-12 m (giant x3) | STRETCH over 4 m |
 | **Polarised eye** | Water, glass, carapace gloss, sky compass to nest, fish under glare | Coast, desert, cloudy navigation | Night, overcast, matt fur | +1 % | 30 m, 12 m under water | REAL |
 | **Big dark eyes** | Full-strength sight at night (light factor x2) | Night hunts, caves | Day: sight x0.7 and a 2 s adapt; eye shine seen +20 m | +3 % | - | REAL |
-| **Underwater eye** | Clear sight under water (blur gone) | Sea stage | Blurred in air (x0.5 sight) | +1 % | - | REAL |
+| ~~Underwater eye~~ | Withdrawn (A133): replaced by sonar, section 3.6 | | | | | |
 | **Tremor feet** | Steps, digging, worm; direction and weight class | Desert, burrowers, herds | Still feet only; deaf in air, water, and your own steps | +2 % | by ground: dune 12-30 m, soil 25-50, rock 40-80 (vague) | STRETCH in dune |
 | **Radio organ** | Storms (lightning) and the galactic core's rise; a story beacon | Night, weather, the space stage hint | Takes the legendary slot (A87), +50-100 % burn, minimum brain; nothing about animals | legendary | sky, storms 20 km [S] | LEGENDARY |
 
@@ -257,7 +287,7 @@ Each step: own worktree, brief, tracker test, captures. Sizes: 1 = about a day o
 
 | Step | Content | Files | Depends on | Done when |
 |---|---|---|---|---|
-| **S0** Physics and test bed (1) | `core/src/sense.c`, `sense.h`: pure integer functions (range by ground, light, wet; evidence step) with Python-checked vectors. Nothing wired | new files, `tests/test_sense.c` | none | T1 |
+| **S0** Physics and test bed (1) | `core/src/senses.c`, `senses.h`: pure integer functions (range by ground, light, wet; evidence step) with Python-checked vectors. Nothing wired | new files, `tests/test_senses.c`, `tools/senses/ref.py` | none | T1 |
 | **S1** Sentinel, smallest playable (2) | Stance key, hearing and raised sight using `oreja`, `tallo`, `antena` levels, evidence, arc cue, calm and alarm sound. One concealed ambusher (Acechalunas at night in undergrowth) with a rustle tell. Snapshot +1 | `stage_world.c` (small hook), `stage_secrets.c`, Godot: `sense_arc.gd`, `game_ui` | S0, A108 (shared snapshot order) | T2, T3, T4, T10 |
 | **S2** Friend sentinel (1.5) | One friend, high ground, calls, blind rear, relief, hunters hear the alarm | friend role of A108 | S1, A108 | T5 |
 | **S3** Wild senses and line of sight (2) | Sense table, LOS, hide and search, fair tell; `CP_STAGE_VERSION` +1; scenarios re-recorded | `stage_social.c`, `stage_world.c` | S1; loop score ready | T3, T7, T9, T11 |
