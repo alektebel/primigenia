@@ -204,14 +204,52 @@ func _process(dt: float) -> void:
 		_creature_step(t)
 	if _hint != null:
 		_hint.modulate.a = clampf(1.0 - (t - 2.6) / 0.4, 0.0, 1.0) * clampf(t / 0.4, 0.0, 1.0)
-	if t >= DURATION:
+	if t >= (_anim.duration if _anim != null else DURATION):
 		_finish()
 
 static func _out(x: float) -> float:
 	x = clampf(x, 0.0, 1.0)
 	return 1.0 - pow(1.0 - x, 3.0)
 
+## Round 3 (docs/briefs/hatch-anim-3.md): one steady three-quarter front view. The camera is an orbit (centre, azimuth, elevation, distance)
+## blended between the island's chase pose and the hatch pose with one smooth ease each way; elevation and azimuth move monotonically, so
+## the elevation never goes beyond the larger of the two ends (the hatch view is 16 degrees), and there is no cut: at the very ends the
+## camera IS the chase pose. A slow push-in (18 %) runs through the hatch.
+const CAM_EL := 16.0                   # degrees, the hatch view's elevation
+const CAM_ARRIVE := 1.9
+const CAM_RETURN := 1.9
+const CAM_PUSH := 0.18
+
+func _orbit_of(xf: Transform3D) -> Array:
+	var fwd := -xf.basis.z
+	var d := maxf(0.5, (_focus - xf.origin).dot(fwd))
+	var c := xf.origin + fwd * d
+	var v := xf.origin - c
+	var r := v.length()
+	return [c, atan2(v.x, v.z), asin(clampf(v.y / maxf(r, 0.001), -1.0, 1.0)), r]
+
+func _camera_posed(tt: float) -> void:
+	var dur: float = _anim.duration
+	var o0 := _orbit_of(_cam_from)
+	var c1: Vector3 = _focus + _anim.shift_at(tt)
+	var a1 := atan2(_dir.x, _dir.z)
+	var e1 := deg_to_rad(CAM_EL)
+	var r1 := _dist * (1.0 - CAM_PUSH * smoothstep(0.4, dur - CAM_RETURN, tt))
+	var w := smoothstep(0.0, CAM_ARRIVE, tt) * (1.0 - smoothstep(dur - CAM_RETURN, dur, tt))
+	if w <= 0.0001 or tt >= dur:
+		camera.global_transform = _cam_from
+		return
+	var c: Vector3 = (o0[0] as Vector3).lerp(c1, w)
+	var az := lerp_angle(float(o0[1]), a1, w)
+	var el := lerpf(float(o0[2]), e1, w)
+	var r := lerpf(float(o0[3]), r1, w)
+	var pos := c + Vector3(sin(az) * cos(el), sin(el), cos(az) * cos(el)) * r
+	camera.global_transform = Transform3D(Basis(), pos).looking_at(c, Vector3.UP)
+
 func _camera(tt: float) -> void:
+	if _anim != null and _anim.posed:
+		_camera_posed(tt)
+		return
 	var look := _focus
 	var pos := _focus + _dir * _dist + Vector3.UP * _dist * 0.16
 	var target := Transform3D(Basis(), pos).looking_at(look, Vector3.UP)
