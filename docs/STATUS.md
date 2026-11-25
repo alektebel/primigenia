@@ -41,8 +41,11 @@ Council (lore-exo autoloop) **paused**: all chair/referee quotas out. Recommende
 ## After M3 (owner 2026-11-25)
 Measure creature meshes crossing ground, rocks and trunks on Star massif: worst depth by body part (max, not p95), random bodies, slopes, turns, attacks; list the wanted overlaps (bites, grabs, digging, wading). Measurement only; the fix (a last correction after animation) is decided from it.
 
+## Labs queued after P4 (owner 2026-11-25, one at a time)
+1. Start page planet (`docs/briefs/start-page.md`; browser demo first). 2. Cloud lab V0 from ZyFou/ProceduralTerrains (MIT): three looks, one after the Liam Tart shot. 3. Fire lab: flamethrower as today / CC0 flipbook / Blender bake. 4. Dune lab: 400 x 400 m, three sand amounts, own code from Kroy-Sauermann-Herrmann. Sources: `docs/RESOURCES.md`.
+
 ## Design queue (one study at a time, A60)
-**start page: planet in six epochs, galaxy opening (`docs/briefs/start-page.md`, owner 2026-11-25; plan awaits confirmation)** · rolling (A90) → v1 giant (A88) → lasing crystal (A87) → three-worlds feel lab (A93) → torn-in-two study (A100) → trap burrowers (note 396323) → end-of-stage recap with a 16-type creature personality (owner idea 2026-11-25, playtest file P5). DESIGN entries: up to A103.
+**start page: planet in six epochs, galaxy opening (`docs/briefs/start-page.md`, owner 2026-11-25; plan awaits confirmation)** · rolling (A90) → v1 giant (A88) → lasing crystal (A87) → three-worlds feel lab (A93) → torn-in-two study (A100) → trap burrowers (note 396323) → living artillery (A104, lab in flight) → commanded swarm (A105, grilling first) → end-of-stage recap with a 16-type creature personality (owner idea 2026-11-25, playtest file P5). DESIGN entries: up to A106.
 
 ## Background jobs (die on shutdown)
 - Agent logs: `/home/diego/Desarrollo/cpore-wt/_agent/`. Owner's game log: `/tmp/claude-1000/owner-game.log`.

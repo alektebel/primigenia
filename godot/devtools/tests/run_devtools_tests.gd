@@ -20,6 +20,7 @@ const TESTS := [
 	"res://devtools/tests/test_feedback.gd",
 	"res://devtools/tests/test_curated.gd",
 	"res://devtools/tests/test_zoo.gd",
+	"res://devtools/tests/test_dig_joints.gd",
 	"res://devtools/tests/test_loco_score.gd",
 	"res://devtools/tests/test_loop.gd",
 ]
@@ -63,9 +64,7 @@ func _run_all() -> void:
 			check(false, "cannot load " + path)
 			continue
 		var started := Time.get_ticks_msec()
-		var r = script.new().run(self)
-		if r is Object and r.get_class() == "GDScriptFunctionState":
-			await r
+		await script.new().run(self)                # a test may await (test_dig_joints waits one frame for the rigs); a plain one returns at once
 		print("  %s done in %d ms" % [current, Time.get_ticks_msec() - started])
 	print("devtools tests: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
