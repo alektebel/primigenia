@@ -77,8 +77,17 @@ static void step1(void){
     assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==0);
     assert(cp_stage_hash(&w2)==hs&&!memcmp(w2.pack.slot,w.pack.slot,sizeof w.pack.slot));
     for(int i=0;i<30;i++){cp_stage_step(&w,NULL);cp_stage_step(&w2,NULL);assert(w.hash==w2.hash);}
+    /* the exact version is the contract: a snapshot of format 16 (or 18) is refused, and the world is untouched */
+    {
+        const uint64_t before=cp_stage_hash(&w2);
+        uint8_t old=snap[8];
+        snap[8]=16;assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==CP_STAGE_SNAP_ERR_FORMAT);
+        snap[8]=18;assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==CP_STAGE_SNAP_ERR_FORMAT);
+        snap[8]=old;
+        assert(cp_stage_hash(&w2)==before&&CP_STAGE_SNAPSHOT_VERSION==17);
+    }
     free(snap);
-    PASS("snapshot 17 restores the pack and the run continues identically");
+    PASS("snapshot 17 restores the pack and the run continues identically; 16 and 18 are refused");
     /* a broken bond frees the slot: attacking bonded #4 */
     assert(cp_stage_command(&w,"attack #4 bite")==0);
     steps(40);
