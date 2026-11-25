@@ -4,6 +4,8 @@ extends SceneTree
 var game
 var island
 var out := ""
+var all_versions := true
+var only_version := "A"
 
 func frames(k: int) -> void:
 	for i in k:
@@ -20,8 +22,8 @@ func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	out = a[0] if a.size() > 0 else "/tmp/dig-island"
 	if a.size() > 1:
-		var v: int = {"A": 0, "B": 1, "C": 2}[a[1]]
-		load("res://actions/dig_anim.gd").version = load("res://actions/dig_anim.gd").VERSIONS[v]
+		all_versions = false
+		only_version = a[1]
 	_run.call_deferred()
 
 func _scene_is(s: String) -> bool:
@@ -33,13 +35,17 @@ func _slope_deg(x: float, z: float) -> float:
 	var gz: float = (game.visual_ground(x, z + e) - game.visual_ground(x, z - e)) / (2.0 * e)
 	return rad_to_deg(atan(Vector2(gx, gz).length()))
 
-## A side view of the player from its left, 3 m out and a little above, looking at the middle of the body.
+## A side view of the player from the flank that faces downhill (the uphill side is inside the hill), 3 m out, looking at the middle of the body.
 func _side(cam: Camera3D, st) -> void:
 	var sm: Dictionary = st.sample(0)
-	var yaw: float = sm.yaw
-	var left := Vector3(cos(yaw), 0.0, -sin(yaw))
-	var tgt: Vector3 = sm.pos + Vector3(0, 0.6, 0)
-	cam.global_position = tgt + left * 3.0 + Vector3(0, 0.5, 0)
+	var p: Vector3 = sm.pos
+	var gx: float = game.visual_ground(p.x + 1.0, p.z) - game.visual_ground(p.x - 1.0, p.z)
+	var gz: float = game.visual_ground(p.x, p.z + 1.0) - game.visual_ground(p.x, p.z - 1.0)
+	var down := Vector3(-gx, 0.0, -gz).normalized()
+	var tgt: Vector3 = p + Vector3(0, 0.55, 0)
+	var left := Vector3(cos(float(sm.yaw)), 0.0, -sin(float(sm.yaw)))
+	var side := left if left.dot(down) >= 0.0 else -left      # the creature's flank that faces downhill, so the camera is never in the hill
+	cam.global_position = tgt + side * 3.2 + Vector3(0, 0.35, 0)
 	cam.look_at(tgt)
 	cam.make_current()
 
@@ -87,41 +93,46 @@ func _run() -> void:
 				bd = Vector2(ix, iz).length()
 				best = Vector2(x, z)
 	print("slope spot ", best, " ", _slope_deg(best.x, best.y), " deg, ", bd, " m from the start")
-	st.debug_now({"op": 1, "id": 0, "x": best.x, "z": best.y})
-	# face across the slope (along the contour), so the side shows
-	var gx: float = game.visual_ground(best.x + 1.0, best.y) - game.visual_ground(best.x - 1.0, best.y)
-	var gz: float = game.visual_ground(best.x, best.y + 1.0) - game.visual_ground(best.x, best.y - 1.0)
-	var along := Vector2(-gz, gx).normalized()
-	st.queue_order({"verb": 3, "hx": int(along.x * 32767), "hz": int(along.y * 32767)})
-	st.queue_order({"verb": 1})
-	await ticks(10)
-	await frames(60)
-	if island.get("chase") != null:
-		island.chase.set_zoom(0.0, true)
-	await frames(30)
 	DirAccess.make_dir_recursive_absolute(out)
-	var n := 0
-	for p in [true, false]:
-		var e := InputEventKey.new()
-		e.keycode = KEY_X
-		e.physical_keycode = KEY_X
-		e.pressed = p
-		root.push_input(e)
-	var t0 := int(st.cur.tick)
 	var cam := Camera3D.new()
 	cam.fov = 40.0
 	cam.near = 0.1
 	island.add_child(cam)
-	for want in [4, 9, 15]:
-		while int(st.cur.tick) - t0 < want:
+	var Dig = load("res://actions/dig_anim.gd")
+	var versions: Array = ["A", "B", "C"] if all_versions else [only_version]
+	var gx: float = game.visual_ground(best.x + 1.0, best.y) - game.visual_ground(best.x - 1.0, best.y)
+	var gz: float = game.visual_ground(best.x, best.y + 1.0) - game.visual_ground(best.x, best.y - 1.0)
+	var along := Vector2(-gz, gx).normalized()
+	for vi in versions.size():
+		Dig.version = Dig.VERSIONS[{"A": 0, "B": 1, "C": 2}[versions[vi]]]
+		var spot := best + along * 5.0 * vi                    # a fresh patch of the same slope for each version (one hole per spot)
+		st.debug_now({"op": 1, "id": 0, "x": spot.x, "z": spot.y})
+		st.queue_order({"verb": 3, "hx": int(along.x * 32767), "hz": int(along.y * 32767)})
+		st.queue_order({"verb": 1})
+		await ticks(10)
+		await frames(40)
+		print("version ", versions[vi], " at ", spot, " slope ", _slope_deg(spot.x, spot.y), " deg")
+		for p in [true, false]:
+			var e := InputEventKey.new()
+			e.keycode = KEY_X
+			e.physical_keycode = KEY_X
+			e.pressed = p
+			root.push_input(e)
+		var t0 := int(st.cur.tick)
+		await ticks(2)
+		var total := maxi(int(st.cur.dig.ticks), 20)
+		print("dig ticks ", total, " digging ", st.cur.dig.digging)
+		var n := 0
+		for frac in [0.1, 0.3, 0.5, 0.7, 0.9]:
+			while int(st.cur.tick) - t0 < int(frac * total):
+				_side(cam, st)
+				await process_frame
+			for i in 3:
+				_side(cam, st)
+				await process_frame
 			_side(cam, st)
 			await process_frame
-		for i in 2:
-			_side(cam, st)
-			await process_frame
-		_side(cam, st)
-		await process_frame
-		n += 1
-		root.get_texture().get_image().save_jpg("%s/island_%d.jpg" % [out, n], 0.88)
-	print("dig state ", st.cur.dig.digging, " frames ", n)
+			n += 1
+			root.get_texture().get_image().save_jpg("%s/island_%s_%d.jpg" % [out, versions[vi], n], 0.88)
+		await ticks(30)
 	quit(0)

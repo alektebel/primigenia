@@ -36,6 +36,13 @@ const PARAMS := {
 	"C": {"who": "hind", "sync": false, "hz": 3.0, "drop": 0.17, "pitch": 0.10, "sway": 0.0, "roll": 0.05, "fwd": 0.12, "back": 0.85, "lift": 0.45, "nod": 0.35, "power": 1.4},
 }
 const MAX_NOD := 0.8
+## How far a leg may fold or reach, as shares of ITS OWN length (upper + lower): the hip-to-ankle distance stays between FOLD_MIN and
+## REACH_MAX, and the ankle stays at least BELOW_MIN below the hip, so no knee is pushed up past the spine or into the trunk. The crouch
+## is the share P.drop of the SHORTEST leg and never lower than the fold limit lets every leg go (starter B has fore and hind legs of
+## very different length: a mean length folded the hind legs under the body and threw the fore knees over the back).
+const FOLD_MIN := 0.7
+const REACH_MAX := 0.97
+const BELOW_MIN := 0.7
 const STROKE := 0.6                  # share of the cycle the paw is on the ground, pulling
 
 var k := 0.0
@@ -43,6 +50,7 @@ var t := 0.0
 var _front := []                     # leg indices (in the described legs) of the foreleg pair
 var _hind := []
 var _sig := -1
+var _hip_off := []                  # per described leg: where the rig's hip really is (spine bend, girdle) minus root * described hip, taken as the dig starts
 
 static func key() -> String:
 	return String(version).left(1)
@@ -82,7 +90,7 @@ func _legs_of(desc: Dictionary) -> void:
 			_hind.append(h)
 
 ## pose: LocoController.pose (edited in place); layer: the action layer (or null); ground: func(x, z) -> y.
-func apply(pose: Dictionary, desc: Dictionary, ground: Callable, layer, dt: float, dig: Dictionary) -> void:
+func apply(pose: Dictionary, desc: Dictionary, ground: Callable, layer, dt: float, dig: Dictionary, body = null) -> void:
 	var on := bool(dig.get("on", false))
 	if on:
 		k = minf(1.0, k + dt / START)
@@ -90,6 +98,7 @@ func apply(pose: Dictionary, desc: Dictionary, ground: Callable, layer, dt: floa
 		k = maxf(0.0, k - dt / STOP)
 	if k <= 0.0:
 		t = 0.0
+		_hip_off = []
 		kick.on = false
 		_set_source(false)
 		return
@@ -113,15 +122,52 @@ func apply(pose: Dictionary, desc: Dictionary, ground: Callable, layer, dt: floa
 	var ph := t * float(P.hz)
 	# --- the body: lower, pitch the nose down, rock with the stroke ---
 	var mouth_only := not has_legs
-	var drop: float = float(P.drop) * ref * (0.6 if mouth_only else 1.0)
-	var pitch: float = float(P.pitch) + float(P.sway) * sin(TAU * ph)
-	if mouth_only:
-		pitch *= 0.8
-	var b := root.basis * Basis(Vector3.RIGHT, pitch * e) * Basis(Vector3.BACK, float(P.roll) * e * sin(TAU * ph * 0.5))
+	var lmin := 1e9
+	for l in legs:
+		lmin = minf(lmin, float(l.upper) + float(l.lower))
+	var drop: float = float(P.drop) * (lmin if lmin < 1e8 else ref) * (0.6 if mouth_only else 1.0)
+	var pmax: float = (float(P.pitch) + absf(float(P.sway))) * (0.8 if mouth_only else 1.0)       # the worst of the stroke: q must not flicker
+	var pitch: float = (float(P.pitch) + float(P.sway) * sin(TAU * ph)) * (0.8 if mouth_only else 1.0)
+	var roll: float = float(P.roll) * sin(TAU * ph * 0.5)
+	# the crouch, the nose-down pitch and the roll are scaled together until no leg is folded past FOLD_MIN of its own length with its
+	# foot where the controller planted it (the pitch lowers a front hip by z * sin(pitch) on top of the crouch)
+	var hips0 := PackedVector3Array()                        # the hips from the body description (rest space) through the root: the controller's own list can lag the root
+	if _hip_off.size() != legs.size():
+		_hip_off = []
+		for j in legs.size():
+			var off := Vector3.ZERO
+			if body != null and j < desc.get("leg_ids", []).size():
+				var rl = body.legs[desc.leg_ids[j]]
+				off = (body.global_transform * (rl.hip as Vector3)) - root * (legs[j].hip as Vector3)
+			_hip_off.append(off)
+	for j in legs.size():
+		hips0.append(root * (legs[j].hip as Vector3) + (_hip_off[j] as Vector3))
+	var q := 1.0
+	for it in 14:
+		var rb := root.basis * Basis(Vector3.RIGHT, pmax * e * q) * Basis(Vector3.BACK, float(P.roll) * e * q)
+		var rt := Transform3D(rb, root.origin - Vector3.UP * drop * e * q)
+		var to_n := rt * root.affine_inverse()
+		var fits := true
+		for j in mini(legs.size(), hips0.size()):
+			var lj: float = float(legs[j].upper) + float(legs[j].lower)
+			var dn: float = ((to_n * hips0[j]) - (pose.feet[j] as Vector3)).length()
+			if dn < FOLD_MIN * lj and dn < (hips0[j] - (pose.feet[j] as Vector3)).length():
+				fits = false
+				break
+		if fits:
+			break
+		q *= 0.8
+	if q < 0.2:
+		q = 0.0
+	drop *= q
+	pitch *= q
+	roll *= q
+	var b := root.basis * Basis(Vector3.RIGHT, pitch * e) * Basis(Vector3.BACK, roll * e)
 	var o := root.origin - Vector3.UP * drop * e
 	pose.root = Transform3D(b, o)
 	# --- the paws ---
-	var hips: PackedVector3Array = pose.get("hips", PackedVector3Array())
+	var hips := hips0
+	var to_new: Transform3D = pose.root * root.affine_inverse()      # the hips ride the new root
 	var centre := Vector3.ZERO
 	var n_in := 0
 	for idx in raking.size():
@@ -130,25 +176,40 @@ func apply(pose: Dictionary, desc: Dictionary, ground: Callable, layer, dt: floa
 		var base: Vector3 = pose.feet[j]
 		var gy: float = float(ground.call(base.x, base.z))
 		var above := base.y - gy
+		var lj: float = float(legs[j].upper) + float(legs[j].lower) if j < legs.size() else ref
 		var off := 0.0
 		var lift := 0.0
 		var contact := true
 		var sw := 0.0
 		if u < STROKE:
-			off = lerpf(float(P.fwd), -float(P.back), u / STROKE) * ref
+			off = lerpf(float(P.fwd), -float(P.back), u / STROKE) * lj
 		else:
 			sw = (u - STROKE) / (1.0 - STROKE)
-			off = lerpf(-float(P.back), float(P.fwd), sw) * ref
-			lift = float(P.lift) * ref * sin(PI * sw)
+			off = lerpf(-float(P.back), float(P.fwd), sw) * lj
+			lift = float(P.lift) * lj * sin(PI * sw)
 			contact = false
 		var tgt := base + fwd * off * e
+		var hipn: Vector3 = to_new * hips[j] if j < hips.size() else Vector3(0, 1e9, 0)
+		# how far under its hip the ankle may be: BELOW_MIN of the leg, but never more than the planted foot has on this ground (uphill the
+		# hip is close to the ground and the planted foot itself is only so far below it)
+		var need: float = minf(BELOW_MIN * lj, maxf(hipn.y - base.y, 0.0))
+		if j < hips.size() and j < legs.size():
+			for it in 5:                                          # the ground in front rises toward the hip: shorten the stroke until it fits
+				if float(ground.call(tgt.x, tgt.z)) + above <= hipn.y - need:
+					break
+				off *= 0.6
+				tgt = base + fwd * off * e
 		tgt.y = float(ground.call(tgt.x, tgt.z)) + above + lift * e
-		if j < hips.size():                                   # stay inside the leg's reach
-			var hip: Vector3 = hips[j] - Vector3.UP * drop * e
-			var lmax: float = float(legs[j].upper) + float(legs[j].lower)
-			var d: Vector3 = tgt - hip
-			if d.length() > lmax:
-				tgt = hip + d.normalized() * lmax
+		if j < hips.size() and j < legs.size():              # stay inside the leg's own range: not folded up, not overstretched, below the hip
+			var floor_y: float = float(ground.call(tgt.x, tgt.z)) + above
+			tgt.y = maxf(minf(tgt.y, hipn.y - need), floor_y)
+			var d: Vector3 = tgt - hipn
+			var dl := d.length()
+			if dl > REACH_MAX * lj:
+				tgt = hipn + d / dl * (REACH_MAX * lj)
+			elif dl < FOLD_MIN * lj and dl > 1e-5:
+				tgt = hipn + d / dl * (FOLD_MIN * lj)
+			tgt.y = maxf(tgt.y, floor_y)                      # and never into the ground
 		pose.feet[j] = pose.feet[j].lerp(tgt, minf(1.0, e * 1.0))
 		if k > 0.05 or on:
 			pose.contact[j] = contact

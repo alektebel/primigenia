@@ -296,7 +296,7 @@ func _dig_pose(dt: float, dig: Dictionary) -> void:
 		if not bool(dig.get("on", false)):
 			return
 		_dig = DigAnim.new()
-	_dig.apply(controller.pose, desc, _ground, layer if actions_enabled else null, dt, dig)
+	_dig.apply(controller.pose, desc, _ground, layer if actions_enabled else null, dt, dig, body)
 
 # s: StageWorld.sample() -> {pos, yaw, speed, vel}, optionally intent (the world yaw the player asks for)
 # ctx (optional): what the action layer reads, see actions/action_layer.gd
