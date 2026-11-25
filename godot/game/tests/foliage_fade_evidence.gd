@@ -46,7 +46,7 @@ func _run() -> void:
 		for i in 40:
 			await process_frame
 		hide_ui(root)
-		var shots := star_shots() if layout == "star" else ring_shots(game, island)
+		var shots := star_shots(game) if layout == "star" else ring_shots(game, island)
 		for nm in shots:
 			if args.has("crown_only") and nm != "crown":
 				continue
@@ -92,23 +92,56 @@ func _run() -> void:
 						for i in 40:
 							await RenderingServer.frame_post_draw
 						print("bench ", key, " fade ", on, " ms/frame ", snappedf((Time.get_ticks_usec() - t0) / 40000.0, 0.01))
-				print("wrote ", key, " focus at px ", cam.unproject_position(s.focus), " dist ", snappedf(cam.global_position.distance_to(s.focus), 0.1), " normal.y ", snappedf(game.data.smooth_normal(s.focus.x, s.focus.z).y, 0.01))
+				print("wrote ", key, " lum ", lum(cam.unproject_position(s.focus)), " focus at px ", cam.unproject_position(s.focus), " dist ", snappedf(cam.global_position.distance_to(s.focus), 0.1), " normal.y ", snappedf(game.data.smooth_normal(s.focus.x, s.focus.z).y, 0.01))
 		info[layout] = shots.keys()
 		island.queue_free()
 		await process_frame
 		await process_frame
 	quit(0)
 
+# Mean luma (Rec.709, 0..1) of a 320x240 window centred on the focus pixel: the slope itself, not the sky.
+func lum(px: Vector2) -> float:
+	var img := root.get_texture().get_image()
+	var x0 := clampi(int(px.x) - 160, 0, img.get_width() - 320)
+	var y0 := clampi(int(px.y) - 120, 0, img.get_height() - 240)
+	var sum := 0.0
+	for y in range(y0, y0 + 240, 2):
+		for x in range(x0, x0 + 320, 2):
+			var c := img.get_pixel(x, y)
+			sum += 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+	return snappedf(sum / (120.0 * 160.0), 0.0001)
+
 func save(path: String) -> void:
 	var img := root.get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
 	img.save_jpg(path, 0.85)
 
-func star_shots() -> Dictionary:
-	return {
+func star_shots(game) -> Dictionary:
+	var out := {
 		"70bc78": {"cam": Vector3(-175.98, 59.15, -154.86), "focus": Vector3(-187.51, 46.94, -164.52), "rot": [-35.7, 50.1]},
 		"e1a940": {"cam": Vector3(-169.03, 48.51, 295.39), "focus": Vector3(-186.14, 46.36, 302.32), "rot": [-2.0, 112.1], "slope": true},
 	}
+	# Four more steep faces on the Star massif at normal.y about 0.64 / 0.70 / 0.75 / 0.79 (50 to 38 degrees), seen from 14 m up-slope.
+	var d = game.data
+	var want := [0.64, 0.70, 0.75, 0.79]
+	var got := {}
+	for iz in range(-700, 700, 10):
+		for ix in range(-700, 700, 10):
+			var n: Vector3 = d.normal(float(ix), float(iz))
+			var h: float = d.visual_ground(float(ix), float(iz))
+			if h < 12.0 or h > 120.0:
+				continue
+			for i in want.size():
+				if not got.has(i) and absf(n.y - want[i]) < 0.012 and (ix * 7 + iz * 13) % 3 == 0:
+					got[i] = Vector2(ix, iz)
+	for i in got:
+		var b: Vector2 = got[i]
+		var n2: Vector3 = d.normal(b.x, b.y)
+		var up := Vector2(n2.x, n2.z).normalized()
+		var cx := b.x + up.x * 14.0
+		var cz := b.y + up.y * 14.0
+		out["steep%d" % i] = {"cam": Vector3(cx, d.visual_ground(cx, cz) + 4.0, cz), "focus": Vector3(b.x, d.visual_ground(b.x, b.y) + 0.7, b.y), "slope": true}
+	return out
 
 # A tree with the focus 3 m from its trunk and the camera 7 m up the other way; a slope with normal.y about 0.7 seen from 14 m.
 func ring_shots(game, island) -> Dictionary:
