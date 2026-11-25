@@ -27,12 +27,17 @@ func _run() -> void:
 	var fade_off := args.has("fade_off")
 	var debug := args.has("debug")
 	DirAccess.make_dir_recursive_absolute(out_dir)
-	root.size = Vector2i(1280, 720)
+	root.size = Vector2i(1920, 1080) if args.has("hd") else Vector2i(1280, 720)
 	var game = root.get_node("Game")
 	Clouds.frozen_time = 40.0
 	game.settings.grass = 120000
 	game.settings.quality = "medium"
 	game.settings.wild = false
+	var only := ""
+	var dbgs: Array = [0]
+	for a in args:
+		if a.begins_with("only="):
+			only = a.substr(5)
 	var info := {}
 	for layout in (["star"] if args.has("star_only") else ["star", "ring"]):
 		var params := TerrainCache.game_params(1) if layout == "star" else {"seed": 1}
@@ -50,8 +55,15 @@ func _run() -> void:
 		for nm in shots:
 			if args.has("crown_only") and nm != "crown":
 				continue
+			if only != "" and nm != only:
+				continue
 			var s: Dictionary = shots[nm]
-			for tod in (["day"] if args.has("day_only") else HOURS.keys()):
+			var combos := []
+			for tod_c in (["day"] if args.has("day_only") else HOURS.keys()):
+				for dbg_c in dbgs:
+					combos.append([tod_c, dbg_c])
+			for combo in combos:
+				var tod: String = combo[0]
 				Clouds.apply({"tod": 0.5, "cover": 0.55, "fog": 0.0})
 				var dn: Node = island.day_night
 				dn.force_light = 1.0 if tod == "day" else 0.0
