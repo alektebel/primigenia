@@ -19,7 +19,7 @@ Merged 2026-11-24/25:
 ## Agents in flight (worktrees in `/home/diego/Desarrollo/cpore-wt/<name>`)
 | Branch (worktree) | Step | Next |
 |---|---|---|
-| `climate/m3-sim` (climate-m3) | M3 core f7a0241f, route fixtures re-exported. Gates 2026-11-25: make test components green except routes; godot-test 2295/0, devtools 1437/0, actions 473/0, soak 32/0, play-test 247/0, nav 20/20 (trail/off-trail 0.60), e2e seeds 1 and 42 31/0. **RED:** routes 286/294 seed 1, 293/294 seed 7, 290/294 seed 42; e2e seed 7 fails task 2 (befriend: player stalls 9 m from the target for 10000 ticks). | fix before merge: 4 m-radius bodies pin on a lone trunk (seeds 1, 42: Acechalunas and the cave mouth); seed 7 shard-2 -> nest ends early (also without trunks); seed 7 e2e befriend stall. Then re-run routes + e2e |
+| `climate/m3-sim` (climate-m3) | M3 steering done 2026-11-25. Cause of the pinned 4 m bodies: `trunk_in_way`'s lenient test compared only end points, so a move that began inside a trunk's clearance ran through it (can_walk refused at r 4.0 what r 4.5 allowed); the planner then drew lines through trunks. Fixed (`stage_world.c`), plus planner nodes in the pockets between trunks, one-bend edges round a blocking trunk, head-on slide goes round. Routes 294/294 seeds 1 and 42, 293/294 seed 7 (shard-2 -> nest, 2 legs r 4: identical on `claude/v0.1-restore` with the same place, not M3's). e2e seed 7 task 2 fails identically on main HEAD (order is WAIT, not GO: the bot's pursuit is cancelled, not a nav stall). | Owner decides on the two main-side items; then merge. |
 
 Everything is shut down (no agents, no Godot, council paused). Restart agents from this table on the next session.
 
