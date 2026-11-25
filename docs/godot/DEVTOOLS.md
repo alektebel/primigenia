@@ -15,8 +15,8 @@ Implements `PLAN-devtools.md` and `PLAN-heights.md`. Code: `godot/devtools/`, C:
 
 ## Keys (InputMap actions, physical keycodes; the legend shows the real label)
 F1 legend in all builds: hold = the key sheet (a veil with Alegreya text and outlined key caps, no panel; the menu's "Keys" pins it until Esc). The corner hint is off by default since the diegetic UI (docs/godot/UI-DIEGETIC.md; `legend.corner_visible`, a tap on F1 still toggles it); the onboarding hints replace it in play (D13 is the sheet only). `legend.json` lists `journal` (J) and `family_tree` (T) and the four ring gestures of the `radial` context; the `radial_*` letter actions are gone. Dev builds: console on the key left of 1 or F12; F2 sites picker, Ctrl+B
-bookmark; F3 tuning panel, F4 swap A/B; F5 quick save, F6 scenario picker; F8 feedback; F10 option mode; F11 metadata overlay; N note card, Ctrl+N instant note, Shift+N notes browser; owner-question card keys 1-4 / T / Tab / N / L / Esc (only while a card shows); Shift+F8 flag mode; P pause, `.` step, `[` `]` timescale.
-Reserved, not bound: F7 free camera, F9 scrubber.
+bookmark; F3 tuning panel, F4 swap A/B; F5 quick save, F6 scenario picker; F8 feedback; F10 option mode; F11 metadata overlay; N note card, Ctrl+N instant note, Shift+N notes browser; owner-question card keys 1-4 / T / Tab / N / L / Esc (only while a card shows); Shift+F8 flag mode; P pause, `.` step, `[` `]` timescale, F9 cycles x1 / x2 / x5 (chip top-right; fixed ticks, more of them per frame, never a bigger dt).
+Reserved, not bound: F7 free camera (the F9 scrubber slot went to the speed cycle).
 
 ## Formats
 Scenario: `<name>.json` (`primigenia.scenario/1`) + `.cpstate` + `.log` recipe; saves are scenarios with `kind: "save"` in
@@ -143,3 +143,9 @@ lane, a figure-8) and runs the same scripted orders, so you watch the real steer
 rate, turn radius, grade, state (run, turn, pivot, climb, descend, stalled, slide). Keys: Space pause, +/- speed, 1-9 follow, 0 all.
 Bodies are the Merodeador scaled or re-legged (`zoo_genomes.gd`). Test: `test_zoo.gd`; evidence: `devtools/tests/zoo_evidence.gd`
 (`make godot-zoo-evidence`).
+
+## Dev switches: speed cycle and infinite stamina (P3 299e28, 79d9ea)
+* **F9** (`time_cycle`, `time_control.gd`): x1 -> x2 -> x5 -> x1; from any other speed it goes to x1. Same `StageWorld.timescale` as `[` `]`, so the chip and the ticks-per-frame cap are shared.
+* **Infinite stamina** (`infinite_stamina.gd`, F10 option `infinite stamina`, group movement, or `opt "infinite stamina" off`): after every tick in which the player's stamina is below its max, the logged HEAL debug op (id 0, hp kept, stamina max) is queued for the next tick. Covers sprint, jump, dig and combat-move stamina. The ops are in the session's debug log, so a recording replays to the same hashes.
+  Default ON in a dev build that a person plays. OFF (node never acts) under any harness (`CPORE_TEST=1`, `--script`, `--test-isolated`: tests, scenarios, soak, e2e, loop bot), with `--agent`, and with `-- --no-infinite-stamina`.
+  NOT covered: the run latch (`run_stamina`, the Shift run bar). No debug op reaches it; it needs a C change (see the dev-speed report). Tests: `devtools/tests/test_dev_speed.gd`.
