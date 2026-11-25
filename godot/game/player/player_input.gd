@@ -127,6 +127,13 @@ func _run_want(k: Dictionary, is_blocked: bool) -> int:
 		run_locked = false
 	return 1 if (held and not run_locked) else 0
 
+# The sprint key is held and movement is not blocked: approach orders (attack, befriend...) carry it, the C order keeps it.
+func sprint_held() -> bool:
+	if suspended:
+		return false
+	var is_blocked: bool = blocked.is_valid() and blocked.call()
+	return bool(_read_keys().get("sprint", false)) and not is_blocked
+
 func sample() -> Dictionary:
 	if suspended:
 		return {"verb": VERB_WAIT}
