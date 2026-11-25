@@ -92,8 +92,9 @@ func _run() -> void:
 		cl = cl.lerp(c, 0.2) if f > 0 else c
 		if f % every == 0:
 			var up := Vector3(-tn, 1.0, 0.0).normalized()           # the face's normal (rises towards +x)
-			cam.global_position = cl + Vector3(-1.5, 0.0, 5.0) + up * 1.0
-			cam.look_at(cl + up * 0.45)
+			var sc := clampf(float(z.runners[0].host.height()) / 0.7, 1.0, 6.0)      # frame big bodies from farther
+			cam.global_position = cl + (Vector3(-1.5, 0.0, 5.0) + up * 1.0) * sc
+			cam.look_at(cl + up * 0.45 * sc)
 			cam.make_current()
 			await process_frame
 			root.get_texture().get_image().save_jpg("%s/f_%04d.jpg" % [out, shot], 0.8)
