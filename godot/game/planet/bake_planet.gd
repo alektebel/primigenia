@@ -411,7 +411,7 @@ func _bake_cloud() -> void:
 	vec3 wq = q + .55 * (vec3(no(q * 1.6 + 3.), no(q * 1.6 + 17.), no(q * 1.6 + 29.)) - .5);
 	float base = fb(wq * 1.2 + 1.1);
 	float fine = .50 * no(wq * 9. + 5.) + .30 * no(wq * 21. + 2.) + .20 * no(wq * 47. + 9.);
-	float dens = base + .26 * (fine - .5) + .22 * arms + .09 * onland - .02;
+	float dens = base + .26 * (fine - .5) + .22 * arms + .12 * onland - .02;
 	float thr = .600 - .27 * band;
 	float deck = ss(thr, thr + .16, dens) * eye;
 	float thick = fb(wq * 2.3 + 4.) + .30 * (fine - .5);
@@ -478,7 +478,7 @@ func _bake_cover() -> void:
 	float mask = clamp(cover * (.35 + .9 * max(pow(cr, 5.), .8 * pow(cr2, 6.))), 0., 1.);
 	float glow = max(max(pow(cr, 9.), .7 * pow(cr2, 12.)), .0) * cover;
 	COLOR = vec4(clr, blt, mask, clamp(glow, 0., 1.));
-	""", "uniform sampler2D geo : filter_linear;\nconst float CLEAR_LO = .43;\nconst float BUILT_LO = .50;\n")
+	""", "uniform sampler2D geo : filter_linear;\nconst float CLEAR_LO = .33;\nconst float BUILT_LO = .50;\n")
 	var img := await _render(code, Vector2i(W / 2, H / 2), {"geo": geo})
 	_save(img, "planet_cover.png")
 

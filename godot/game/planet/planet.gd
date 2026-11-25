@@ -33,6 +33,8 @@ var _clock := 0.0
 var _spin_deg := 0.0
 var _push := 0.0
 var _tween: Tween
+var _focus_tween: Tween
+var _focusing := false
 var _home := Vector3.ZERO
 var _home_solution := {}
 var _ready_done := false
@@ -61,6 +63,8 @@ func set_epoch(v: float) -> void:
 
 ## Tween `epoch` to a stop (0.8 s smoothstep with a small camera push; under reduced motion 0.2 s and no push).
 func go_to(target: float) -> void:
+	if is_equal_approx(target, 1.0):
+		focus_home()   # choosing Creature brings the home bay into view together with the morph
 	if _tween != null:
 		_tween.kill()
 	var from := epoch
@@ -75,6 +79,31 @@ func go_to(target: float) -> void:
 		, 0.0, 1.0, dur)
 	_tween.finished.connect(func() -> void:
 		_push = 0.0
+		_apply())
+
+## Round 4 (A110): ease the planet round to its rest position, where home is in view (Geom.solve_home), the shortest way, in 0.8 s with ease-out,
+## alongside the epoch morph. Under reduced motion it jumps. The constant rotation resumes from there. `phase_deg` (a test and sheet hook) counts as part of the turn.
+func focus_home(duration := 0.8) -> void:
+	if _focus_tween != null:
+		_focus_tween.kill()
+	var total := _spin_deg + phase_deg
+	var d := wrapf(-total, -180.0, 180.0)   # signed degrees to the nearest rest position: positive is the planet's own direction of travel
+	if reduced_motion or duration <= 0.0 or absf(d) < 0.01:
+		_spin_deg = fposmod(_spin_deg + d, 360.0)
+		_focusing = false
+		_apply()
+		return
+	_focusing = true
+	var from := _spin_deg
+	_focus_tween = create_tween()
+	_focus_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_focus_tween.tween_method(func(k: float) -> void:
+		_spin_deg = from + d * k
+		_apply()
+		, 0.0, 1.0, duration)
+	_focus_tween.finished.connect(func() -> void:
+		_spin_deg = fposmod(from + d, 360.0)
+		_focusing = false
 		_apply())
 
 func capture_image() -> Image:
@@ -94,7 +123,7 @@ func _process(delta: float) -> void:
 		_clock = frozen_clock
 	else:
 		_clock = fposmod(_clock + delta, 3600.0)
-		if spin and not reduced_motion:
+		if spin and not reduced_motion and not _focusing:
 			_spin_deg = fposmod(_spin_deg + delta * 360.0 / Geom.SPIN_PERIOD, 360.0)
 	_apply()
 

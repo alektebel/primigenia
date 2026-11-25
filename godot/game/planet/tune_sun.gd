@@ -2,7 +2,7 @@ extends SceneTree
 ## Round 4 (A110): solves the sun azimuth key of each epoch so the LIT share of the visible disc (L > 0) hits the brief (about two thirds in
 ## Creature, Band, Realm; Industry half; Space 40 %), and prints the resulting night share (L < -0.10) that test_start_epochs.gd now uses.
 const Geom = preload("res://game/planet/planet_geom.gd")
-const TARGET := [0.47, 0.70, 0.62, 0.64, 0.50, 0.40]   # lit share, L > 0
+const TARGET := [0.47, 0.73, 0.67, 0.58, 0.50, 0.40]   # lit share, L > 0
 func share(az: float, thr := 0.0) -> float:
 	var el := deg_to_rad(Geom.SUN_ELEVATION)
 	var s := Vector3(sin(deg_to_rad(az)) * cos(el), sin(el), cos(deg_to_rad(az)) * cos(el))

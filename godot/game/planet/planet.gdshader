@@ -26,7 +26,7 @@ uniform int debug = 0;                        // 1 = land mask only (the "same w
 
 
 float ss(float a, float b, float x) { return smoothstep(a, b, x); }
-const float GAIN[6] = float[6](1.1, 0.84, 0.87, 0.89, 0.80, 0.74);   // sun irradiance multiplier per epoch (exposure is fixed within an epoch)
+const float GAIN[6] = float[6](1.1, 0.76, 0.46, 0.93, 0.80, 0.74);   // sun irradiance multiplier per epoch (exposure is fixed within an epoch)
 float key6(float e, float k[6]) {
 	float x = clamp(e, 0.0, 4.9999);
 	int i = int(floor(x));
@@ -152,7 +152,7 @@ void fragment() {
 	vec3 ld = mix(mount, vec3(0.66, 0.68, 0.72), snow * veg);
 	vec3 rockp = mix(vec3(0.075, 0.062, 0.055), vec3(0.17, 0.145, 0.125), clamp(alt + 0.3 * geo.g + 0.25 * (dt.r - 0.5), 0.0, 1.0));   // primordial rock, no green
 	ld = mix(rockp, ld, veg) * (0.93 + 0.14 * dt.r);
-	ld = mix(ld, vec3(0.40, 0.33, 0.15), town * cv.r);
+	ld = mix(ld, vec3(0.47, 0.38, 0.165), town * cv.r);
 	ld = mix(ld, vec3(0.16, 0.145, 0.125), net * (1.0 - 0.5 * spc) * cv.g * 0.7);
 	float riv = 1.0 - ss(0.25, 1.2, geo.a * 8.0);
 	ld = mix(ld, vec3(0.012, 0.04, 0.075), riv * veg * 0.8);
@@ -199,7 +199,8 @@ void fragment() {
 
 	// ---- clouds, lit by the same sun with a self-shadow, a blue ambient and a grey underside
 	vec3 ccol = mix(vec3(0.62, 0.65, 0.72), vec3(0.93, 0.93, 0.91), ss(0.05, 0.85, c1.r));
-	vec3 cl = ccol * 1.5 * (tsun * SE * (0.20 + 0.80 * Lp) * (1.0 - 0.60 * selfsh) + skyl * 1.6 + vec3(0.0016, 0.0022, 0.0040) * (1.0 - day) * 0.8);
+	float CE = max(SE, 0.78);   // cloud tops keep their brightness when an epoch's ground is exposed lower (Band)
+	vec3 cl = ccol * 1.5 * (tsun * CE * (0.20 + 0.80 * Lp) * (1.0 - 0.60 * selfsh) + skyl * 1.6 + vec3(0.0016, 0.0022, 0.0040) * (1.0 - day) * 0.8);
 	surf = mix(surf, cl, ss(0.12, 0.78, lowc) * 0.95 * (1.0 - 0.30 * smog));
 	vec3 hc = vec3(0.90, 0.92, 0.95) * (tsun * SE * (0.25 + 0.75 * Lp) + skyl * 1.2 + vec3(0.0012, 0.0018, 0.0032) * (1.0 - day));
 	surf = mix(surf, hc, highc * 0.7);
@@ -227,8 +228,8 @@ void fragment() {
 	float low = lm * (1.0 - 0.40 * ss(0.55, 0.95, alt)) * (1.0 - ice);
 	float sea_w = (1.0 - lm) * (1.0 - ice);
 	float flick = mix(1.0, 0.8 + 0.2 * sin(clock * 18.85 + (uv.x * 40.0 + uv.y * 60.0)), motion);
-	vec3 glow = vec3(1.0, 0.50, 0.16) * fire * low * lt.r * 1.5 * flick;
-	glow += vec3(1.0, 0.66, 0.30) * town * low * lt.g * 14.0 * (1.0 - 0.3 * net);
+	vec3 glow = vec3(1.0, 0.50, 0.16) * fire * low * lt.r * 1.35 * flick;
+	glow += vec3(1.0, 0.66, 0.30) * town * low * lt.g * 18.0 * (1.0 - 0.3 * net);
 	glow += vec3(1.0, 0.78, 0.48) * net * low * lt.b * 2.4 * (1.0 - 0.45 * spc);
 	glow += spc * lt.a * (vec3(1.0, 0.90, 0.72) * 3.6 * low + vec3(0.75, 0.90, 1.0) * 0.7 * sea_w);
 	surf += glow * night * (1.0 - cld * 0.45);
