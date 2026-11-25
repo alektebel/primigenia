@@ -975,9 +975,122 @@ static CpBot bot_load(const CpStageBot *s){
     b.timer=s->timer;
     return b;
 }
+/* ---- A108 pack in the fight ----
+ * Index map, in one place: combat 0 = the player, 1 = the wild creature that is `active`, 2.. = companions in the order they joined
+ * (pack.cidx[k] holds slot k's combat index while it is CP_PACK_FIGHT). cp_stage_fighter_id() is the only function that turns a combat
+ * index into a world id; every other place asks it. Companions join through cp_combat_add at their real position and leave through
+ * cp_combat_remove; a world with no pack never reaches any of this (pack.used is 0). */
+static int creature_is_dead(const CpStageCreature *e);
+int cp_stage_fighter_id(const CpStageWorld *w,int ci){
+    if(w->active<0||ci<0||ci>=w->combat.n)return -1;
+    if(ci==0)return 0;
+    if(ci==1)return w->active+1;
+    for(int k=0;k<CP_PACK_MAX;k++)if(w->pack.mode[k]==CP_PACK_FIGHT&&w->pack.cidx[k]==ci)return w->pack.slot[k]+1;
+    return -1;
+}
+#define CP_PACK_RETREAT_TICKS 50   /* a wounded or timid companion runs this long from the fight (5 s) */
+#define CP_PACK_FOE_RANGE 20.f     /* the wild scores a fighter by threat + (this - gap) * CP_PACK_FOE_NEAR ... */
+#define CP_PACK_FOE_NEAR .5f       /* ... hp per metre closer: with no damage dealt yet the nearest one is the target */
+#define CP_PACK_THREAT_DECAY .99f  /* per tick: half after 7 s */
+static int pack_in_arena(const CpStageWorld *w,const CpStageCreature *e){
+    const float r=cp_combat_body_radius(&e->profile),x=e->x-w->arena_x+20,y=e->z-w->arena_z+20;
+    return x>=r+.5f&&x<=40-r-.5f&&y>=r+.5f&&y<=40-r-.5f;
+}
+static int pack_join(CpStageWorld *w,int k){
+    CpStagePack *pk=&w->pack;
+    const int i=pk->slot[k];
+    CpStageCreature *e=&w->wild[i];
+    const CpStageCreature *en=&w->wild[w->active];
+    CpCombatSpawn sp={0};
+    sp.prof=e->profile;
+    sp.calcium=w->recipes.wild_calcium[i];
+    if(e->species==2){   /* the same Espinodo kit start() gives the wild one */
+        sp.prof.extra[7]=2;sp.prof.carnivore=1;sp.prof.mouth=2;
+        sp.has_loadout=1;cp_combat_loadout_default(&sp.loadout,&sp.prof);
+        sp.loadout.known|=1u<<CB_SPINE_VOLLEY;sp.loadout.sig_slot=3;sp.loadout.slot[3]=CB_SPINE_VOLLEY;
+    }
+    sp.prof.hp=e->hp;
+    sp.prof.stamina=e->stamina;
+    sp.x=e->x-w->arena_x+20;
+    sp.y=e->z-w->arena_z+20;
+    sp.fx=en->x-e->x;
+    sp.fy=en->z-e->z;
+    sp.team=0;
+    const int ci=cp_combat_add(&w->combat,&sp);
+    if(ci<0)return -1;
+    const int generation=cp_stage_cousin_generation(w,i+1);
+    if(generation>0&&w->parts.tiers_on)cp_stage_genome_tiers(w->ancestry.forms[generation-1].form.body,w->combat.c[ci].tiers);
+    w->combat.ally_pass=1;
+    CpBot b;
+    int kind=w->setup.wild[i].bot;
+    if(kind<0)kind=CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TERRITORIAL?BOT_GREEDY:BOT_COUNTER;
+    bot_init(&b,kind,w->setup.seed+1+0x9E3779B1u*(uint32_t)(i+2));   /* its own stream: nothing the wild or the world draws changes */
+    bot_store(&pk->bot[k],&b);
+    pk->cidx[k]=ci;
+    pk->mode[k]=CP_PACK_FIGHT;
+    pk->path_n[k]=pk->path_i[k]=0;
+    ev_push(w,CP_STAGE_EV_FRIEND_JOINED,i+1,w->active+1,k,0,e->x,e->z);
+    return 0;
+}
+/* A companion leaves the fight (it keeps the hp the combat gave it) and does `mode` next. */
+static void pack_leave(CpStageWorld *w,int k,int reason,int mode,int enemy_id){
+    CpStagePack *pk=&w->pack;
+    const int i=pk->slot[k];
+    CpStageCreature *e=&w->wild[i];
+    if(pk->cidx[k]>=0)cp_combat_remove(&w->combat,pk->cidx[k]);
+    ev_push(w,CP_STAGE_EV_FRIEND_LEFT,i+1,enemy_id,reason,e->hp,e->x,e->z);
+    pk->cidx[k]=-1;
+    pk->mode[k]=mode;
+    pk->timer[k]=mode==CP_PACK_RETREAT?CP_PACK_RETREAT_TICKS:0;
+    pk->path_n[k]=pk->path_i[k]=0;
+    if(mode==CP_PACK_HOME)e->returning=1;
+}
+/* Who may join: a living companion within R of the player and at least 30 % hp that is not timid, and not on a fight the player started
+ * against a bonded creature or against its own species (today's rules for attacking a bonded creature or its kin stay). Timid ones flee. */
+static void pack_recruit(CpStageWorld *w){
+    CpStagePack *pk=&w->pack;
+    if(!pk->used||w->active<0)return;
+    for(int k=0;k<CP_PACK_MAX;k++){
+        const int i=pk->slot[k];
+        if(i<0||i==w->active||pk->mode[k]!=CP_PACK_FOLLOW)continue;
+        CpStageCreature *e=&w->wild[i];
+        if(creature_is_dead(e)||dist(e,&w->player)>CP_PACK_JOIN_R)continue;
+        if(pk->exempt_all||(pk->exempt_species>=0&&e->species==pk->exempt_species))continue;
+        if(e->hp<CP_PACK_HP_MIN*e->profile.hp)continue;
+        if(CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TIMID){pk->mode[k]=CP_PACK_RETREAT;pk->timer[k]=CP_PACK_RETREAT_TICKS;continue;}
+        if(pack_in_arena(w,e)){if(pack_join(w,k)==0)continue;}
+        pk->mode[k]=CP_PACK_JOIN;
+    }
+}
+/* A companion that was outside the arena enters when its body is inside. */
+static void pack_arrive(CpStageWorld *w){
+    CpStagePack *pk=&w->pack;
+    for(int k=0;k<CP_PACK_MAX;k++)
+        if(pk->slot[k]>=0&&pk->mode[k]==CP_PACK_JOIN&&pack_in_arena(w,&w->wild[pk->slot[k]]))pack_join(w,k);
+}
+/* The wild goes for the fighter with the highest threat (damage dealt to it, decaying) plus nearness; a change of target needs a 25 % better score. */
+static int pack_foe(CpStageWorld *w){
+    CpStagePack *pk=&w->pack;
+    const CpCombatCreature *en=&w->combat.c[1];
+    float best=-1,cur=-1;
+    int bi=0;
+    for(int ci=0;ci<w->combat.n;ci++){
+        if(ci==1||!w->combat.c[ci].alive||(ci>1&&cp_stage_fighter_id(w,ci)<0))continue;
+        const CpCombatCreature *c=&w->combat.c[ci];
+        float gap=length(c->x-en->x,c->y-en->y)-cp_combat_body_radius(&c->prof);
+        if(gap<0)gap=0;
+        const float score=pk->threat[ci]+(CP_PACK_FOE_RANGE>gap?(CP_PACK_FOE_RANGE-gap)*CP_PACK_FOE_NEAR:0);
+        if(ci==pk->foe)cur=score;
+        if(score>best){best=score;bi=ci;}
+    }
+    if(cur>=0&&best<cur*1.25f+2.f)bi=pk->foe;
+    pk->foe=bi;
+    return bi;
+}
 static void start(CpStageWorld *w,int index){
     CpStageCreature *e=&w->wild[index],*p=&w->player;
     if(w->falling||e->slip_air)return; /* an encounter must not freeze a fall */
+    const int enemy_bonded=w->social.c[index].bonded;   /* A108: read before on_fight breaks the bond */
     cp_stage_social_on_fight(w,index);
     w->arena_x=(p->x+e->x)/2;
     w->arena_z=(p->z+e->z)/2;
@@ -1031,6 +1144,14 @@ static void start(CpStageWorld *w,int index){
     w->active=index;
     w->started++;
     w->outcome=0;
+    if(w->pack.used){
+        const int started=w->order.verb==CP_STAGE_ATTACK&&w->order.target==index+1;   /* the player's own attack, not a wild one's */
+        w->pack.exempt_all=started&&enemy_bonded;
+        w->pack.exempt_species=started?e->species:-1;
+        w->pack.foe=0;
+        memset(w->pack.threat,0,sizeof w->pack.threat);
+        pack_recruit(w);
+    }
 }
 /* Ground gradient (rise/run) over a 0.5 m stencil, the one the ceiling is measured with. */
 static void ground_grad(const CpStageWorld *w,float x,float z,float *gx,float *gz,float h){
@@ -1446,9 +1567,23 @@ static void finish(CpStageWorld *w,int outcome){
         }
         else {if(w->ledger.enabled)cp_stage_lineage_award(w,CP_DEED_FLED,1,id);ev_push(w,CP_STAGE_EV_FLED,0,id,-1,0,w->player.x,w->player.z);}
     }
+    if(w->pack.used){
+        /* A108: the fight is over for everyone. The player's death sends the companions home; otherwise they follow again. */
+        CpStagePack *pk=&w->pack;
+        for(int k=0;k<CP_PACK_MAX;k++){
+            if(pk->slot[k]<0)continue;
+            if(pk->mode[k]==CP_PACK_FIGHT)pack_leave(w,k,outcome==CP_STAGE_DEATH?CP_PACK_LEFT_PLAYER_DIED:CP_PACK_LEFT_OVER,outcome==CP_STAGE_DEATH?CP_PACK_HOME:CP_PACK_FOLLOW,id);
+            else if(pk->mode[k]==CP_PACK_JOIN||pk->mode[k]==CP_PACK_RETREAT)pk->mode[k]=outcome==CP_STAGE_DEATH?CP_PACK_HOME:CP_PACK_FOLLOW;
+            if(pk->mode[k]==CP_PACK_HOME)w->wild[pk->slot[k]].returning=1;
+        }
+        pk->foe=0;
+        pk->exempt_all=0;pk->exempt_species=-1;
+        memset(pk->threat,0,sizeof pk->threat);
+    }
 }
 static void fight(CpStageWorld *w){
     CpStageInput *in=&w->order;
+    if(w->pack.used){pack_recruit(w);pack_arrive(w);}   /* A108: companions that came into range or into the arena join now */
     CpCombatAction a={
         0
     };
@@ -1500,16 +1635,25 @@ static void fight(CpStageWorld *w){
     CpCombatAction enemy={
         0
     };
+    const int foe=w->pack.used?pack_foe(w):0;   /* A108: whom the wild goes for (always the player without companions) */
     if(CP_STAGE_SPECIES[w->wild[w->active].species].temperament==CP_STAGE_TIMID&&w->combat.c[1].hp<w->wild[w->active].profile.hp*.5f){
         enemy.verb=CB_V_FLEE;
-        enemy.target=0;
+        enemy.target=(int8_t)foe;
         w->accepted[1]=1;
     }
-    else w->accepted[1]=bot_decide(&b,&w->combat,1,0,&enemy);
+    else w->accepted[1]=bot_decide(&b,&w->combat,1,foe,&enemy);
     bot_store(&w->bot,&b);
     if(w->accepted[1]){
         w->accepted[1]=cp_combat_order(&w->combat,1,&enemy)==0;
         w->combat_orders[1]=enemy;
+    }
+    /* A108: each companion's own bot decides against the wild creature, from its own RNG stream */
+    for(int k=0;k<CP_PACK_MAX&&w->pack.used;k++){
+        if(w->pack.mode[k]!=CP_PACK_FIGHT||!w->combat.c[w->pack.cidx[k]].alive)continue;
+        CpBot fb=bot_load(&w->pack.bot[k]);
+        CpCombatAction fa={0};
+        if(bot_decide(&fb,&w->combat,w->pack.cidx[k],1,&fa))cp_combat_order(&w->combat,w->pack.cidx[k],&fa);
+        bot_store(&w->pack.bot[k],&fb);
     }
     /* Debug GOD: the player cannot die. A hit cannot be undone once cp_combat_step kills, so the player gets a
      * 1000 hp buffer for the tick and what the tick took is subtracted afterwards (hp floors at 1). */
@@ -1547,8 +1691,14 @@ static void fight(CpStageWorld *w){
     for(int i=0;i<w->combat.n_ev;i++){
         const CpCombatEvent *ev=&w->combat.ev[i];
         if(ev->type==CB_EV_HIT&&ev->a==0&&ev->b==1)cp_stage_parts_usage(w,ev->move,0);
-        if(ev->type==CB_EV_HIT&&ev->a<2&&ev->b<2)ev_push(w,CP_STAGE_EV_HIT,ev->a?w->active+1:0,ev->b?w->active+1:0,ev->move,ev->amount,0,0);
+        if(ev->type==CB_EV_HIT){
+            const int ia=cp_stage_fighter_id(w,ev->a),ib=cp_stage_fighter_id(w,ev->b);   /* a<2&&b<2 before A108: now every fighter has an id */
+            if(ia>=0&&ib>=0)ev_push(w,CP_STAGE_EV_HIT,ia,ib,ev->move,ev->amount,0,0);
+            if(ev->b==1&&ev->a>1&&w->pack.used)w->pack.threat[ev->a]+=ev->amount;
+            if(ev->b==1&&ev->a==0&&w->pack.used)w->pack.threat[0]+=ev->amount;
+        }
     }
+    if(w->pack.used)for(int ci=0;ci<CB_MAX_CREATURES;ci++)w->pack.threat[ci]*=CP_PACK_THREAT_DECAY;
     if(god){
         CpCombatCreature *p=&w->combat.c[0];
         float taken=(real_hp+1000)-p->hp;
@@ -1557,11 +1707,13 @@ static void fight(CpStageWorld *w){
         p->stamina=w->player.profile.stamina;
         p->alive=1;
     }
-    CpStageCreature *entities[2]={
+    CpStageCreature *entities[CB_MAX_CREATURES]={
         &w->player,&w->wild[w->active]
     };
-    for(int i=0;i<2;i++){
+    for(int k=0;k<CP_PACK_MAX;k++)if(w->pack.used&&w->pack.mode[k]==CP_PACK_FIGHT)entities[w->pack.cidx[k]]=&w->wild[w->pack.slot[k]];
+    for(int i=0;i<w->combat.n;i++){
         CpStageCreature *e=entities[i];
+        if(!e)continue;   /* a companion that has left: its combat slot stays used but dead */
         CpCombatCreature *c=&w->combat.c[i];
         float old=e->speed;
         if(w->setup.terrain==CP_STAGE_FIELD&&!cp_stage_can_walk(w,e->x,e->z,w->arena_x+c->x-20,w->arena_z+c->y-20,cp_combat_body_radius(&e->profile))){
@@ -1597,6 +1749,26 @@ static void fight(CpStageWorld *w){
         e->fz=c->fy;
         e->hp=c->hp;
         e->stamina=c->stamina;
+    }
+    if(w->pack.used){
+        /* A108: a companion dies in the fight (a real death: carcass, slot free), or leaves: hp under 30 %, the player beyond 60 m, the wild one fleeing */
+        CpStagePack *pk=&w->pack;
+        const int en_id=w->active+1;
+        for(int k=0;k<CP_PACK_MAX;k++){
+            if(pk->slot[k]<0||pk->mode[k]!=CP_PACK_FIGHT)continue;
+            const int i=pk->slot[k];
+            CpStageCreature *e=&w->wild[i];
+            const CpCombatCreature *cc=&w->combat.c[pk->cidx[k]];
+            if(!cc->alive){
+                e->hp=0;e->dead=1;e->speed=0;
+                ev_push(w,CP_STAGE_EV_FRIEND_LEFT,i+1,en_id,CP_PACK_LEFT_DIED,0,e->x,e->z);
+                pk->cidx[k]=-1;
+                cp_stage_pack_remove(w,i);
+            }
+            else if(e->hp<CP_PACK_HP_MIN*e->profile.hp)pack_leave(w,k,CP_PACK_LEFT_HP,CP_PACK_RETREAT,en_id);
+            else if(dist(e,&w->player)>CP_PACK_GIVE_UP)pack_leave(w,k,CP_PACK_LEFT_FAR,CP_PACK_HOME,en_id);
+            else if(CP_STAGE_SPECIES[w->wild[w->active].species].temperament==CP_STAGE_TIMID&&w->combat.c[1].hp<w->wild[w->active].profile.hp*.5f)pack_leave(w,k,CP_PACK_LEFT_FLED,CP_PACK_FOLLOW,en_id);
+        }
     }
     if(!w->combat.c[0].alive)finish(w,CP_STAGE_DEATH);
     else if(!w->combat.c[1].alive)finish(w,CP_STAGE_VICTORY);
@@ -1734,8 +1906,29 @@ static int pack_follow(CpStageWorld *w,int i,int k){
 }
 /* One companion's tick outside the wild loop. 1 = handled (the caller skips the ordinary wild AI). */
 static int pack_tick(CpStageWorld *w,int i,int k){
-    switch(w->pack.mode[k]){
+    CpStagePack *pk=&w->pack;
+    CpStageCreature *e=&w->wild[i];
+    switch(pk->mode[k]){
         case CP_PACK_FIGHT:return 1;   /* the fight moves it */
+        case CP_PACK_JOIN:{
+            if(w->active<0){pk->mode[k]=CP_PACK_FOLLOW;return pack_follow(w,i,k);}
+            if(dist(e,&w->player)>CP_PACK_GIVE_UP){pack_home(w,k);return 0;}
+            float jog,run;
+            pack_gaits(w,e,&jog,&run);
+            const CpStageCreature *en=&w->wild[w->active];
+            pack_go(w,i,k,en->x,en->z,run,jog);   /* a run at the enemy until its body is inside the arena */
+            return 1;
+        }
+        case CP_PACK_RETREAT:{
+            float jog,run;
+            pack_gaits(w,e,&jog,&run);
+            if(w->active<0||--pk->timer[k]<=0){pk->mode[k]=CP_PACK_FOLLOW;pk->timer[k]=0;return pack_follow(w,i,k);}
+            const CpStageCreature *en=&w->wild[w->active];
+            float tx=e->x+(e->x-en->x),tz=e->z+(e->z-en->z);
+            if(tx==e->x&&tz==e->z)tx+=1.f;
+            pack_go(w,i,k,tx,tz,run,jog);
+            return 1;
+        }
         default:return pack_follow(w,i,k);
     }
 }
@@ -1758,7 +1951,13 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
             if(engage&&w->active<0&&!e->returning&&!w->cooldown_ticks&&targeted&&dist(&w->player,e)<engage_range(w))start(w,i);
             continue;
         }
-        {const int pk=cp_stage_pack_slot(w,i);if(pk>=0&&pack_tick(w,i,pk))continue;}   /* A108: a companion follows (or fights), it does not roam */
+        {
+            const int pk=cp_stage_pack_slot(w,i);
+            if(pk>=0&&pack_tick(w,i,pk)){   /* A108: a companion follows (or fights), it does not roam; the player can still attack it (the bond breaks, today's rule) */
+                if(engage&&w->active<0&&!w->cooldown_ticks&&w->order.verb==CP_STAGE_ATTACK&&w->order.target==i+1&&dist(&w->player,e)<engage_range(w))start(w,i);
+                continue;
+            }
+        }
         if(cp_stage_creature_hidden(w,i))continue;   /* asleep by day (W8): it neither walks nor engages */
         const CpStageSpecies *s=&CP_STAGE_SPECIES[e->species];
         float d=dist(e,&w->player),tx=e->goal_x,tz=e->goal_z;
@@ -2384,7 +2583,7 @@ static const char *creature_state(const CpStageWorld *w,int i){
     const CpStageCreature *e=&w->wild[i];
     const CpStageSpecies *s=&CP_STAGE_SPECIES[e->species];
     if(creature_is_dead(e))return "carcass";
-    if(w->active==i)return "fighting";
+    if(w->active==i||cp_stage_pack_fighting(w,i))return "fighting";
     if(cp_stage_creature_hunkered(w,i))return "hunkered";
     const float d=dist(&w->player,e);
     if(e->returning)return "roam";
@@ -2475,7 +2674,7 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
         if(d>40||cp_stage_creature_hidden(w,i))continue;   /* an asleep nocturnal creature cannot be perceived */
         if(version==2){
             const char *state=creature_state(w,i);
-            ADD("%s{\"id\":%d,\"type\":\"%s\",\"species\":\"%s\",\"distance\":%.6f,\"bearing\":%.6f,\"hp\":%.6f,\"hp_max\":%.6f,\"state\":\"%s\",\"in_fight\":%s,\"attackable\":%s}",comma?",":"",i+1,creature_is_dead(e)?"carcass":"creature",CP_STAGE_SPECIES[e->species].name,d,bearing(&w->player,e->x,e->z),e->hp,e->profile.hp,state,w->active==i?"true":"false",creature_attackable(w,i)?"true":"false");
+            ADD("%s{\"id\":%d,\"type\":\"%s\",\"species\":\"%s\",\"distance\":%.6f,\"bearing\":%.6f,\"hp\":%.6f,\"hp_max\":%.6f,\"state\":\"%s\",\"in_fight\":%s,\"attackable\":%s}",comma?",":"",i+1,creature_is_dead(e)?"carcass":"creature",CP_STAGE_SPECIES[e->species].name,d,bearing(&w->player,e->x,e->z),e->hp,e->profile.hp,state,(w->active==i||cp_stage_pack_fighting(w,i))?"true":"false",creature_attackable(w,i)?"true":"false");
             {
                 const int generation=cp_stage_cousin_generation(w,i+1);
                 if(generation){
@@ -2669,6 +2868,11 @@ int cp_stage_debug(CpStageWorld *w,const CpStageDebug *d){
             c->stamina=st;
             if(w->active>=0&&(d->id==0||d->id==w->active+1)){
                 CpCombatCreature *cc=&w->combat.c[d->id?1:0];
+                cc->hp=hp;
+                cc->stamina=st;
+            }
+            else if(d->id&&cp_stage_pack_fighting(w,d->id-1)){
+                CpCombatCreature *cc=&w->combat.c[w->pack.cidx[cp_stage_pack_slot(w,d->id-1)]];
                 cc->hp=hp;
                 cc->stamina=st;
             }

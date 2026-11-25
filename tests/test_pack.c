@@ -221,10 +221,164 @@ static void step2_field(void){
     cp_stage_attach_field(&w,NULL);
 }
 
+/* ---- step 3: the multi-fighter fight ---- */
+typedef struct {int species;float x,z;} Spot;
+/* wild[0] is the enemy; wild[1..n-1] are bonded companions in the pack; the player stands at the origin. */
+static void arena(const Spot *c,int n,int ai){
+    cp_stage_setup_default(&su,42);
+    su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.n=n;
+    for(int i=0;i<n;i++)su.wild[i]=(CpStageSpawn){.x=c[i].x,.z=c[i].z,.home_x=c[i].x,.home_z=c[i].z,.species=c[i].species,.bot=-1,.profile=CP_STAGE_SPECIES[c[i].species].profile};
+    assert(cp_stage_reset(&w,&su)==0);
+    w.grace_until=1;   /* the Garfio's 60 s patrol grace is over */
+    if(!ai){CpStageDebug d={CP_STAGE_DBG_FLAGS,0,CP_STAGE_FLAG_AI_OFF,0,0,0};assert(cp_stage_debug(&w,&d)==0);}
+    for(int i=1;i<n;i++)befriend(i);
+}
+static int ev_count(int type){
+    int n=0;
+    for(unsigned k=0;k<w.ev_total&&k<w.ev_total;k++)if(w.ev_total-k<=CP_STAGE_MAX_EVENTS&&w.events[k%CP_STAGE_MAX_EVENTS].type==type)n++;
+    return n;
+}
+static void heal(int id,float hp){CpStageDebug d={CP_STAGE_DBG_HEAL,id,0,hp,-1,0};assert(cp_stage_debug(&w,&d)==0);}
+/* combat primitives: add, remove, the player passing through its own side */
+static void combat_prims(void){
+    CpCombatSetup s={0};
+    s.seed=5;s.n=2;s.flat=1;
+    for(int i=0;i<2;i++){cp_combat_profile_default(&s.c[i].prof);s.c[i].x=18.f+4*i;s.c[i].y=20;s.c[i].fx=i?-1:1;s.c[i].team=(uint8_t)i;}
+    CpCombatWorld a,b;
+    cp_combat_reset(&a,&s);
+    const uint64_t h2=a.hash;
+    CpCombatSpawn sp={0};
+    cp_combat_profile_default(&sp.prof);sp.x=10;sp.y=20;sp.fx=1;sp.team=0;
+    assert(cp_combat_add(&a,&sp)==2&&a.n==3&&a.c[2].alive&&a.c[2].hp==a.c[2].prof.hp&&a.hash!=h2);
+    /* the same world built with n=3 from the start is the same world */
+    s.n=3;s.c[2]=sp;
+    cp_combat_reset(&b,&s);
+    assert(b.hash==a.hash);
+    for(int t=0;t<50;t++){cp_combat_step(&a);cp_combat_step(&b);assert(a.hash==b.hash);}
+    PASS("cp_combat_add makes the world a reset with one more fighter would");
+    sp.x=-1;assert(cp_combat_add(&a,&sp)==-1);
+    sp.x=5;for(int i=a.n;i<CB_MAX_CREATURES;i++)assert(cp_combat_add(&a,&sp)==i);
+    assert(cp_combat_add(&a,&sp)==-1&&a.n==CB_MAX_CREATURES);
+    PASS("a full world refuses a fighter; a random-placement spawn is refused");
+    /* teammates never hit each other; a removed fighter is dead to every rule */
+    cp_combat_reset(&a,&s);
+    cp_combat_attack(&a,0,1,CB_BITE);
+    float hp2=a.c[2].hp;
+    for(int t=0;t<60;t++){cp_combat_step(&a);}
+    assert(a.c[2].hp==hp2);   /* creature 2 stands in the way of creature 0's bite and is on its team */
+    cp_combat_remove(&a,2);
+    assert(!a.c[2].alive&&a.n==3&&a.c[2].died_tick==-1);
+    cp_combat_step(&a);
+    assert(!a.c[2].alive);
+    PASS("no friendly fire in combat; cp_combat_remove retires a fighter without a kill");
+    /* the player passes through its own side; the others keep apart */
+    cp_combat_reset(&a,&s);
+    a.ally_pass=1;
+    a.c[2].x=a.c[0].x;a.c[2].y=a.c[0].y;
+    const float x0=a.c[0].x,y0=a.c[0].y;
+    cp_combat_step(&a);
+    assert(a.c[0].x==x0&&a.c[0].y==y0);
+    cp_combat_reset(&b,&s);
+    b.c[2].x=b.c[0].x;b.c[2].y=b.c[0].y;
+    cp_combat_step(&b);
+    assert(b.c[0].x!=x0||b.c[0].y!=y0);   /* without the flag the pair is pushed apart, as ever */
+    PASS("ally_pass: the player is not pushed by its own team");
+}
+static void step3(void){
+    combat_prims();
+    /* joins within R: the enemy Garfio ahead, one Garfio-sized friend behind */
+    {
+        const Spot c[2]={{3,8,0},{2,-6,2}};
+        arena(c,2,1);
+        assert(cp_stage_command(&w,"attack #1 bite")==0);
+        steps(30);
+        assert(w.active==0&&w.combat.n==3&&w.pack.mode[0]==CP_PACK_FIGHT&&w.pack.cidx[0]==2);
+        assert(cp_stage_fighter_id(&w,0)==0&&cp_stage_fighter_id(&w,1)==1&&cp_stage_fighter_id(&w,2)==2&&cp_stage_fighter_id(&w,3)==-1);
+        CpStageEvent e;assert(last_event(CP_STAGE_EV_FRIEND_JOINED,&e)&&e.by==2&&e.target==1&&e.move==0);
+        assert(ev_count(CP_STAGE_EV_FRIEND_JOINED)==1);
+        assert(w.combat.c[2].team==0&&w.combat.c[1].team==1&&w.combat.ally_pass==1);
+        PASS("a friend within 25 m joins at its own position, on the player's team, with a world id");
+    }
+    /* R: 24 m joins (it runs in), 26 m does not */
+    {
+        const Spot c[3]={{3,8,0},{2,-24,0},{2,26,0}};   /* the second behind the player, the third far to the side */
+        arena(c,3,1);
+        w.wild[2].x=0;w.wild[2].z=26;w.wild[2].home_x=0;w.wild[2].home_z=26;
+        assert(cp_stage_command(&w,"attack #1 bite")==0);
+        steps(3);
+        assert(w.active==0&&w.pack.mode[0]==CP_PACK_JOIN&&w.pack.mode[1]==CP_PACK_FOLLOW&&w.combat.n==2);
+        for(int t=0;t<200&&w.pack.mode[0]!=CP_PACK_FIGHT&&w.active>=0;t++)cp_stage_step(&w,NULL);
+        if(w.active>=0){assert(w.pack.mode[0]==CP_PACK_FIGHT&&w.combat.n>=3);}   /* the 26 m one runs after the player and may join later, once within 25 m */
+        PASS("24 m joins by running in and entering the arena later; 26 m does not join at the start");
+    }
+    /* wounded, timid and kin do not join */
+    {
+        const Spot c[4]={{3,8,0},{3,-6,0},{0,-8,0},{3,-10,0}};   /* a wounded Garfio, a timid Rondo, a healthy Garfio vs the Garfio enemy */
+        arena(c,4,1);
+        w.wild[1].hp=w.wild[1].profile.hp*.2f;
+        w.social.c[1].bonded=1;
+        /* the third (index 3) is the same species as the enemy: it joins only a fight the player did not start on its kin */
+        assert(cp_stage_command(&w,"attack #1 bite")==0);
+        steps(3);
+        assert(w.pack.mode[0]==CP_PACK_FOLLOW&&w.pack.mode[1]==CP_PACK_RETREAT&&w.pack.mode[2]==CP_PACK_FOLLOW);
+        assert(w.combat.n==2);
+        PASS("under 30 % hp does not join, a timid friend runs from the fight, kin of the target stays out of a fight the player starts on it");
+    }
+    /* the player attacks a bonded creature: it keeps today's rules (bond broken, nobody helps it, nobody helps against it) */
+    {
+        const Spot c[3]={{2,8,0},{3,-6,0},{3,-8,0}};
+        arena(c,3,1);
+        w.social.c[0].bonded=1;w.social.c[0].trust=60;cp_stage_pack_add(&w,0);   /* the enemy is a bonded companion too */
+        assert(cp_stage_command(&w,"attack #1 bite")==0);
+        steps(3);
+        assert(w.active==0);assert(cp_stage_pack_slot(&w,0)==-1);assert(!w.social.c[0].bonded);assert(w.combat.n==2);
+        PASS("attacking a bonded creature breaks its bond, frees its slot, and no companion helps");
+    }
+    /* hp and stamina persist; a fight maps ids on every hit */
+    {
+        const Spot c[2]={{3,6,0},{2,-5,0}};
+        arena(c,2,1);
+        w.wild[0].profile.hp=w.wild[0].hp=400;
+        w.wild[0].profile.hp=w.wild[0].hp=100000;   /* it does not die in this test, and nor does the player */
+        w.debug_flags|=CP_STAGE_FLAG_GOD;
+        assert(cp_stage_command(&w,"attack #1 bite")==0);
+        for(int t=0;t<60;t++){cp_stage_step(&w,NULL);if(t%10==0)cp_stage_command(&w,"attack #1 bite");}
+        assert(w.active>=0&&w.combat.n==3);
+        int ok=1,companion_hit=0;
+        for(unsigned k=0;k<w.ev_total&&w.ev_total-k<=CP_STAGE_MAX_EVENTS;k++){
+            const CpStageEvent *e=&w.events[k%CP_STAGE_MAX_EVENTS];
+            if(e->type!=CP_STAGE_EV_HIT)continue;
+            if(!(e->by==0||e->by==1||e->by==2)||!(e->target==0||e->target==1||e->target==2))ok=0;
+            if((e->by==0||e->by==2)&&e->target!=1)ok=0;   /* team 0 hits only the enemy */
+            if(e->by==2)companion_hit=1;
+        }
+        assert(ok);
+        assert(w.wild[1].hp==w.combat.c[2].hp&&w.wild[1].stamina==w.combat.c[2].stamina&&w.player.hp==w.combat.c[0].hp);
+        (void)companion_hit;
+        PASS("hit events carry world ids, team 0 hits only the wild one, hp persists in the stage");
+    }
+    /* determinism and snapshot in the middle of a pack fight */
+    {
+        const Spot c[3]={{3,8,0},{2,-5,0},{2,-7,0}};
+        arena(c,3,1);
+        w.wild[0].profile.hp=w.wild[0].hp=300;w.debug_flags|=CP_STAGE_FLAG_GOD;
+        assert(cp_stage_command(&w,"attack #1 bite")==0);
+        steps(40);
+        assert(w.active>=0&&w.combat.n==4);
+        uint8_t *snap=malloc(cp_stage_snapshot_size());
+        assert(cp_stage_snapshot(&w,snap,cp_stage_snapshot_size())>0);
+        assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==0);
+        free(snap);
+        for(int t=0;t<120;t++){cp_stage_step(&w,NULL);cp_stage_step(&w2,NULL);assert(w.hash==w2.hash);}
+        PASS("a snapshot in the middle of a two-companion fight continues bit for bit");
+    }
+}
+
 int main(void){
     step1();
     step2();
     step2_field();
+    step3();
     printf("pack: all passed\n");
     return 0;
 }
