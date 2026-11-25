@@ -291,6 +291,15 @@ int main(int argc,char **argv){
     printf("sea target (%.0f,%.0f): code %d '%s' in %.2f ms\n",sx,sz,rc,cp_stage_order_error(rc),now_ms()-a);
     assert(rc==-4&&world.last_error==-4&&cp_stage_hash(&world)==before);
     if(star&&terrain.climate_n>0)forest_cases(&p,nx,nz);
+    if(star&&seed==7){
+        /* first_quest_e2e seed 7 (2026-11-25): the befriend chase stalls with the player at (142.2,-77.5), body 64 cm, and the creature 9 m away at
+         * (142.1,-86.5), speed about 0. The order there is 1 = CP_STAGE_WAIT, not GO: the planner is not what holds the body (the same run, to the
+         * digit, on claude/v0.1-restore). Here the same trip as a GO is walked in full. */
+        int reached=0;
+        const int ticks=trip(&field,142.2f,-77.5f,142.1f,-86.5f,&reached);
+        printf("e2e seed 7 stand-off: GO (142.2,-77.5) -> (142.1,-86.5): %s in %d ticks\n",reached?"REACHED":"NOT REACHED",ticks);
+        assert(reached&&ticks<2000);
+    }
     puts("PASS nav");
     return 0;
 }

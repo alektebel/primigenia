@@ -349,7 +349,7 @@ func _friend() -> void:
 				sui.lock_target(target)             # the pursuit was cancelled (a fight, a move key): lock it again
 			if tick() - last_say >= 300:
 				last_say = tick()
-				say("friend pursuit: me %.0f,%.0f d %.1f order %d blocked %s speed %.2f" % [float(me().x), float(me().z), dist_to(target), int(state().order.verb), str(state().get("blocked", "")), float(me().speed)])
+				say("friend pursuit: body r %d cm; me %.1f,%.1f target #%d %.1f,%.1f d %.1f order %d blocked %s speed %.2f" % [int(me().get("radius_cm", 0)), float(me().x), float(me().z), target, float(en.x), float(en.z), dist_to(target), int(state().order.verb), str(state().get("blocked", "")), float(me().speed)])
 			var act: Dictionary = state().social.action
 			if tick() != last_run_tick and dist_to(target) > 9.0 and int(act.verb) == 0:
 				# A54: a timid creature flees at its run speed from 12 m, faster than the starter walks (the UI's pursuit walks); the bot runs the
