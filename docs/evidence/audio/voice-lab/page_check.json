@@ -1,0 +1,155 @@
+{
+ "packedFolder": "/tmp/voice-pack-oVT13n/voice-lab",
+ "checks": {
+  "no audio context before the first click": {
+   "pass": true,
+   "detail": {
+    "ctx": true,
+    "started": 0
+   }
+  },
+  "no horizontal page scroll at 1280": {
+   "pass": true,
+   "detail": {
+    "sw": 1280,
+    "iw": 1280
+   }
+  },
+  "picks line is valid JSON with all six parts": {
+   "pass": true,
+   "detail": {
+    "v": 1,
+    "styles": {
+     "Hatchling": "C",
+     "Starter B": null,
+     "Garfio": null,
+     "Zanco": null,
+     "Insect": null,
+     "Giant": null
+    },
+    "redo": {
+     "calls": [
+      "pain"
+     ],
+     "note": "too shrill"
+    },
+    "motif": 2,
+    "own": [
+     0,
+     3,
+     5,
+     7,
+     10,
+     7,
+     5,
+     12
+    ],
+    "roughMax": 100,
+    "sentinelRate": 1,
+    "sizeTest": {
+     "score": 1,
+     "of": 10
+    },
+    "meaningTest": {
+     "score": 2,
+     "of": 12
+    },
+    "stars": []
+   }
+  },
+  "WebAudio ran muted: sources started and level seen after the limiter": {
+   "pass": true,
+   "detail": {
+    "maxLevel": 0.352,
+    "state": "running",
+    "started": 34,
+    "master": 30
+   }
+  },
+  "master volume starts at 30 %": {
+   "pass": true,
+   "detail": 30
+  },
+  "arrow keys walk through all five tabs": {
+   "pass": true,
+   "detail": [
+    "voices",
+    "free",
+    "scene",
+    "theme",
+    "picks"
+   ]
+  },
+  "Tab moves on from every tab": {
+   "pass": true,
+   "detail": {
+    "voices": true,
+    "free": true,
+    "scene": true,
+    "theme": true,
+    "picks": true
+   }
+  },
+  "bracket key changes tab": {
+   "pass": true,
+   "detail": "free"
+  },
+  "key 3 selects body, t plays hunt, space replays": {
+   "pass": true,
+   "detail": {
+    "cur": 2,
+    "last": {
+     "bi": 2,
+     "callId": "hunt"
+    }
+   }
+  },
+  "stars and picks survive a reload": {
+   "pass": true,
+   "detail": {
+    "before": [
+     "Hatchling|C|greet"
+    ],
+    "after": [
+     "Hatchling|C|greet"
+    ],
+    "garfio": "C",
+    "rough": 0
+   }
+  },
+  "no horizontal page scroll at 390": {
+   "pass": true,
+   "detail": {
+    "sw": 390,
+    "iw": 390
+   }
+  },
+  "blocked storage does not break the page (page works, picks live in memory)": {
+   "pass": true,
+   "detail": {
+    "newErrors": 0,
+    "blocked": true,
+    "stars": [
+     "Hatchling|C|greet"
+    ],
+    "zanco": "A"
+   }
+  },
+  "no console or page error in any run": {
+   "pass": true,
+   "detail": []
+  },
+  "only files of the packed folder were requested (self-contained, no external host)": {
+   "pass": true,
+   "detail": {
+    "requests": [
+     "index.html",
+     "voice_core.js"
+    ],
+    "outside": []
+   }
+  }
+ },
+ "pickJson": "{\"v\":1,\"styles\":{\"Hatchling\":\"C\",\"Starter B\":null,\"Garfio\":null,\"Zanco\":null,\"Insect\":null,\"Giant\":null},\"redo\":{\"calls\":[\"pain\"],\"note\":\"too shrill\"},\"motif\":2,\"own\":[0,3,5,7,10,7,5,12],\"roughMax\":100,\"sentinelRate\":1,\"sizeTest\":{\"score\":1,\"of\":10},\"meaningTest\":{\"score\":2,\"of\":12},\"stars\":[]}",
+ "pass": true
+}

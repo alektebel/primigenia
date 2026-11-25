@@ -648,12 +648,12 @@
    "title": "cost: at most 20 ms per second of audio per voice",
    "pass": true,
    "numbers": {
-    "worstMedianCpuMsPerS": 6.6,
-    "worstMedianWallMsPerS": 14.2,
+    "worstMedianCpuMsPerS": 9.7,
+    "worstMedianWallMsPerS": 12.6,
     "loadAverage_1_5_15": [
-     41.7,
-     45.5,
-     43.5
+     63.5,
+     55.3,
+     47.9
     ],
     "cores": 16,
     "medianOf": 5,
@@ -661,218 +661,218 @@
      {
       "body": "Hatchling",
       "call": "greet",
-      "wallMsPerS": 2.2,
-      "cpuMsPerS": 2.2
-     },
-     {
-      "body": "Hatchling",
-      "call": "alarm",
-      "wallMsPerS": 2.3,
-      "cpuMsPerS": 2.3
-     },
-     {
-      "body": "Hatchling",
-      "call": "hunt",
-      "wallMsPerS": 2.8,
-      "cpuMsPerS": 2.7
-     },
-     {
-      "body": "Hatchling",
-      "call": "roar",
-      "wallMsPerS": 2.9,
-      "cpuMsPerS": 2.8
-     },
-     {
-      "body": "Hatchling",
-      "call": "death",
-      "wallMsPerS": 2.8,
-      "cpuMsPerS": 2.8
-     },
-     {
-      "body": "Hatchling",
-      "call": "song",
-      "wallMsPerS": 1.6,
-      "cpuMsPerS": 1.5
-     },
-     {
-      "body": "Starter B",
-      "call": "greet",
-      "wallMsPerS": 2.5,
-      "cpuMsPerS": 2.5
-     },
-     {
-      "body": "Starter B",
-      "call": "alarm",
-      "wallMsPerS": 2.5,
-      "cpuMsPerS": 2.5
-     },
-     {
-      "body": "Starter B",
-      "call": "hunt",
-      "wallMsPerS": 3,
-      "cpuMsPerS": 2.9
-     },
-     {
-      "body": "Starter B",
-      "call": "roar",
-      "wallMsPerS": 3.3,
-      "cpuMsPerS": 2.7
-     },
-     {
-      "body": "Starter B",
-      "call": "death",
-      "wallMsPerS": 14.2,
-      "cpuMsPerS": 3.2
-     },
-     {
-      "body": "Starter B",
-      "call": "song",
-      "wallMsPerS": 4.7,
-      "cpuMsPerS": 1.8
-     },
-     {
-      "body": "Garfio",
-      "call": "greet",
       "wallMsPerS": 2.6,
-      "cpuMsPerS": 2.5
+      "cpuMsPerS": 2.6
+     },
+     {
+      "body": "Hatchling",
+      "call": "alarm",
+      "wallMsPerS": 2.8,
+      "cpuMsPerS": 2.7
+     },
+     {
+      "body": "Hatchling",
+      "call": "hunt",
+      "wallMsPerS": 3.3,
+      "cpuMsPerS": 3.2
+     },
+     {
+      "body": "Hatchling",
+      "call": "roar",
+      "wallMsPerS": 3,
+      "cpuMsPerS": 3.1
+     },
+     {
+      "body": "Hatchling",
+      "call": "death",
+      "wallMsPerS": 3.1,
+      "cpuMsPerS": 3.1
+     },
+     {
+      "body": "Hatchling",
+      "call": "song",
+      "wallMsPerS": 4.3,
+      "cpuMsPerS": 1.7
+     },
+     {
+      "body": "Starter B",
+      "call": "greet",
+      "wallMsPerS": 3,
+      "cpuMsPerS": 2.9
+     },
+     {
+      "body": "Starter B",
+      "call": "alarm",
+      "wallMsPerS": 6.1,
+      "cpuMsPerS": 2.9
+     },
+     {
+      "body": "Starter B",
+      "call": "hunt",
+      "wallMsPerS": 6.4,
+      "cpuMsPerS": 3.1
+     },
+     {
+      "body": "Starter B",
+      "call": "roar",
+      "wallMsPerS": 4.5,
+      "cpuMsPerS": 3.2
+     },
+     {
+      "body": "Starter B",
+      "call": "death",
+      "wallMsPerS": 3.3,
+      "cpuMsPerS": 3.2
+     },
+     {
+      "body": "Starter B",
+      "call": "song",
+      "wallMsPerS": 1.8,
+      "cpuMsPerS": 1.7
+     },
+     {
+      "body": "Garfio",
+      "call": "greet",
+      "wallMsPerS": 2.5,
+      "cpuMsPerS": 2.4
      },
      {
       "body": "Garfio",
       "call": "alarm",
-      "wallMsPerS": 11.5,
-      "cpuMsPerS": 2.7
+      "wallMsPerS": 2.6,
+      "cpuMsPerS": 2.6
      },
      {
       "body": "Garfio",
       "call": "hunt",
-      "wallMsPerS": 11.7,
-      "cpuMsPerS": 3.2
+      "wallMsPerS": 3.1,
+      "cpuMsPerS": 3.1
      },
      {
       "body": "Garfio",
       "call": "roar",
       "wallMsPerS": 3.3,
-      "cpuMsPerS": 3.3
+      "cpuMsPerS": 3.2
      },
      {
       "body": "Garfio",
       "call": "death",
-      "wallMsPerS": 3,
-      "cpuMsPerS": 2.9
+      "wallMsPerS": 3.2,
+      "cpuMsPerS": 3.2
      },
      {
       "body": "Garfio",
       "call": "song",
-      "wallMsPerS": 1.5,
-      "cpuMsPerS": 1.5
+      "wallMsPerS": 1.8,
+      "cpuMsPerS": 1.7
      },
      {
       "body": "Zanco",
       "call": "greet",
+      "wallMsPerS": 2.5,
+      "cpuMsPerS": 2.5
+     },
+     {
+      "body": "Zanco",
+      "call": "alarm",
       "wallMsPerS": 2.6,
       "cpuMsPerS": 2.6
      },
      {
       "body": "Zanco",
-      "call": "alarm",
-      "wallMsPerS": 2.4,
-      "cpuMsPerS": 2.3
-     },
-     {
-      "body": "Zanco",
       "call": "hunt",
       "wallMsPerS": 2.8,
-      "cpuMsPerS": 2.7
+      "cpuMsPerS": 2.8
      },
      {
       "body": "Zanco",
       "call": "roar",
       "wallMsPerS": 3,
+      "cpuMsPerS": 3
+     },
+     {
+      "body": "Zanco",
+      "call": "death",
+      "wallMsPerS": 2.9,
       "cpuMsPerS": 2.9
      },
      {
       "body": "Zanco",
-      "call": "death",
-      "wallMsPerS": 4.9,
-      "cpuMsPerS": 3
-     },
-     {
-      "body": "Zanco",
       "call": "song",
-      "wallMsPerS": 2.1,
-      "cpuMsPerS": 1.6
+      "wallMsPerS": 2.7,
+      "cpuMsPerS": 2.3
      },
      {
       "body": "Insect",
       "call": "greet",
-      "wallMsPerS": 2.5,
-      "cpuMsPerS": 2.5
-     },
-     {
-      "body": "Insect",
-      "call": "alarm",
-      "wallMsPerS": 2.6,
-      "cpuMsPerS": 2.5
-     },
-     {
-      "body": "Insect",
-      "call": "hunt",
       "wallMsPerS": 3.5,
-      "cpuMsPerS": 3
+      "cpuMsPerS": 3.5
+     },
+     {
+      "body": "Insect",
+      "call": "alarm",
+      "wallMsPerS": 3.7,
+      "cpuMsPerS": 3.4
+     },
+     {
+      "body": "Insect",
+      "call": "hunt",
+      "wallMsPerS": 7.7,
+      "cpuMsPerS": 4.4
      },
      {
       "body": "Insect",
       "call": "roar",
-      "wallMsPerS": 3.3,
-      "cpuMsPerS": 3.1
+      "wallMsPerS": 4.5,
+      "cpuMsPerS": 4.4
      },
      {
       "body": "Insect",
       "call": "death",
-      "wallMsPerS": 3.2,
-      "cpuMsPerS": 3.1
+      "wallMsPerS": 5.3,
+      "cpuMsPerS": 4.2
      },
      {
       "body": "Insect",
       "call": "song",
-      "wallMsPerS": 1.5,
-      "cpuMsPerS": 1.5
+      "wallMsPerS": 2.3,
+      "cpuMsPerS": 2.2
      },
      {
       "body": "Giant",
       "call": "greet",
-      "wallMsPerS": 5.8,
-      "cpuMsPerS": 5.5
+      "wallMsPerS": 8.4,
+      "cpuMsPerS": 8.2
      },
      {
       "body": "Giant",
       "call": "alarm",
-      "wallMsPerS": 5.1,
-      "cpuMsPerS": 5.1
+      "wallMsPerS": 7.6,
+      "cpuMsPerS": 7.4
      },
      {
       "body": "Giant",
       "call": "hunt",
-      "wallMsPerS": 6.7,
-      "cpuMsPerS": 6.4
+      "wallMsPerS": 10.4,
+      "cpuMsPerS": 9.5
      },
      {
       "body": "Giant",
       "call": "roar",
-      "wallMsPerS": 6.7,
-      "cpuMsPerS": 6.6
+      "wallMsPerS": 10.4,
+      "cpuMsPerS": 9.7
      },
      {
       "body": "Giant",
       "call": "death",
-      "wallMsPerS": 6.5,
-      "cpuMsPerS": 6.4
+      "wallMsPerS": 12.6,
+      "cpuMsPerS": 9.4
      },
      {
       "body": "Giant",
       "call": "song",
-      "wallMsPerS": 3.9,
-      "cpuMsPerS": 3.8
+      "wallMsPerS": 8.4,
+      "cpuMsPerS": 5.6
      }
     ]
    },
