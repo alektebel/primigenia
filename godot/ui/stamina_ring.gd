@@ -43,11 +43,12 @@ func place(vp: Vector2) -> Vector2:
 	var a: Dictionary = anchor_fn.call(0)
 	if a.is_empty() or camera.is_position_behind(a.pos):
 		return Vector2.INF
-	var feet := camera.unproject_position(a.pos)
-	var top := camera.unproject_position(a.pos + Vector3(0, float(a.height), 0))
-	var body_h := absf(feet.y - top.y)
-	var mid := (feet + top) * 0.5
-	var off := clampf(body_h * 0.3, Style.u(28.0), Style.u(90.0)) + Style.u(R + 8.0)
+	var h := float(a.height)
+	var mid3: Vector3 = a.pos + Vector3(0, h * 0.5, 0)
+	var mid := camera.unproject_position(mid3)
+	# the half width of the body's projected outline at its middle: the radius of the body along the camera's right axis
+	var half_w := absf(camera.unproject_position(mid3 + camera.global_transform.basis.x * minf(float(a.get("radius", h * 0.2)) / 1.25, h * 0.14)).x - mid.x)
+	var off := clampf(half_w, Style.u(10.0), Style.u(150.0)) + Style.u(R + 4.0)
 	var m := Style.u(MARGIN)
 	var x := mid.x + off
 	if x > vp.x - m:

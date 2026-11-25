@@ -31,6 +31,18 @@ func run(t) -> void:
 	t.eq(Pointer.pick_screen(project(Vector3(0.4, 0.75, -10)), [a, b], pr), 4, "pick: of two neighbours the nearer wins")
 	t.eq(Pointer.pick_screen(at_near, [{"id": 5, "feet": Vector3(0, 0, 5), "height": 1.5}], pr), -1, "pick: a creature behind the camera is ignored")
 	t.eq(Pointer.pick_screen(at_near, [], pr), -1, "pick: no candidates")
+	# playtest b8dde2: drawn means a visible host, not hidden, a body of a few pixels and no ridge in the way
+	var flat := func(_x: float, _z: float) -> float: return 0.0
+	var ridge := func(_x: float, z: float) -> float: return 30.0 if absf(z + 50.0) < 4.0 else 0.0
+	var cam := Vector3(0, 2, 0)
+	var body := Vector3(0, 1, -90)
+	t.check(not Pointer.terrain_blocks(cam, body, flat), "ridge: open ground blocks nothing")
+	t.check(Pointer.terrain_blocks(cam, body, ridge), "ridge: a 30 m ridge between camera and creature blocks it")
+	t.check(Pointer.is_drawn(true, false, 40.0, cam, body, flat), "drawn: a visible, awake, open-ground creature")
+	t.check(not Pointer.is_drawn(true, false, 40.0, cam, body, ridge), "undrawn: behind a ridge")
+	t.check(not Pointer.is_drawn(false, false, 40.0, cam, body, flat), "undrawn: no visible host (also a cousin with no body)")
+	t.check(not Pointer.is_drawn(true, true, 40.0, cam, body, flat), "undrawn: hidden (asleep)")
+	t.check(not Pointer.is_drawn(true, false, 3.0, cam, body, flat), "undrawn: a speck of 3 px")
 	# verb bar
 	var bar = VerbBar.new()
 	bar.size = Vector2(1280, 720)

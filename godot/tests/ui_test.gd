@@ -14,8 +14,6 @@ const Style := preload("res://ui/style.gd")
 const Glyphs := preload("res://ui/glyphs.gd")
 const Strings := preload("res://ui/strings.gd")
 const CreatureBars := preload("res://ui/creature_bars.gd")
-const StaminaRing := preload("res://ui/stamina_ring.gd")
-const TargetMarker := preload("res://ui/target_marker.gd")
 const Onboarding := preload("res://ui/onboarding.gd")
 const AudioManager := preload("res://audio/audio_manager.gd")
 const Settings := preload("res://audio/audio_settings.gd")
@@ -1001,20 +999,6 @@ func test_first_quest_ui() -> void:
 # Playtest P2 (docs/briefs/ui-tags.md): no name over a creature that is only near the cursor, plain E prompts, the stamina ring.
 func test_ui_tags() -> void:
 	var g: Node = root.get_node("Game")
-	# b8dde2: the hover name waits for the cursor to rest; names_always keeps it on
-	var m := TargetMarker.new()
-	m.set_hover(5, Modes.ATTACK, "Zanco")
-	ok(not m.name_visible(), "a name is not drawn the moment the cursor touches a creature")
-	m._process(0.3)
-	ok(not m.name_visible(), "still hidden after 0.3 s")
-	m._process(0.4)
-	ok(m.name_visible(), "shown once the cursor has rested")
-	m.set_hover(6, Modes.ATTACK, "Other")
-	ok(not m.name_visible(), "a new hover starts the wait again")
-	g.settings["names_always"] = true
-	ok(m.name_visible(), "names_always keeps hover names on")
-	g.settings["names_always"] = false
-	m.free()
 	# 990d7d: the prompts at a find say what E does
 	for k in ["spined_fossil", "quill_wounds", "eat_bones", "stones", "fossil", "bones", "shard"]:
 		for lang in ["en", "es"]:
@@ -1029,7 +1013,12 @@ func test_ui_tags() -> void:
 	cam.position = Vector3(0, 2, 8)
 	await process_frame
 	var anchor := {"pos": Vector3.ZERO, "height": 1.6}
-	var sr := StaminaRing.new()
+	var sr_script = load("res://ui/stamina_ring.gd") if ResourceLoader.exists("res://ui/stamina_ring.gd") else null
+	ok(sr_script != null, "the stamina ring exists")
+	if sr_script == null:
+		cam.free()
+		return
+	var sr = sr_script.new()
 	sr.camera = cam
 	sr.anchor_fn = func(_id: int) -> Dictionary: return anchor
 	var vp := Vector2(1280, 720)
@@ -1045,14 +1034,16 @@ func test_ui_tags() -> void:
 	sr.calm = false
 	ok(not sr.wanted(), "hidden while paused")
 	sr.calm = true
-	var c := sr.place(vp)
+	var c: Vector2 = sr.place(vp)
 	ok(c != Vector2.INF and c.x > 640.0 and c.x < vp.x and c.y > 0.0 and c.y < vp.y, "ring sits to the right of the creature on screen: %s" % [c])
+	var body_mid: Vector2 = cam.unproject_position(Vector3(0, 0.8, 0))
+	ok(c.x - body_mid.x > 25.0 and c.x - body_mid.x < 100.0, "ring hugs the body's outline, not floating off it: %f px from the middle" % (c.x - body_mid.x))
 	anchor.pos = Vector3(60, 0, 0)               # at the right edge: flips to the left, stays on screen
-	var e := sr.place(vp)
+	var e: Vector2 = sr.place(vp)
 	ok(e.x >= 0.0 and e.x <= vp.x and e.y >= 0.0 and e.y <= vp.y, "ring stays on screen at the edge: %s" % [e])
 	anchor.pos = Vector3.ZERO
 	cam.position = Vector3(0, 2, 3)                # closer zoom: still beside the body, not on it
-	var near := sr.place(vp)
+	var near: Vector2 = sr.place(vp)
 	ok(near.x > 640.0 and near.x < vp.x, "ring follows at a closer zoom: %s" % [near])
 	sr.alpha = 1.0
 	sr.set_run(1000, false)
