@@ -1,0 +1,7 @@
+Start planet, step 1 (planet only). Software GL (llvmpipe), 640x360 test renders, clock frozen at 20 s, libration 0.
+Sun azimuth keys tuned (godot/game/planet/tune_sun.gd) so the night share of the visible disc (L < -0.10) matches spec 2.1:
+  83.9 62.6 79.0 88.7 96.2 103.6 degrees (spec start values 52 68 56 48 42 36 could not give the table's shares).
+Home: bay centre 18 N, 71 W. With the spec axis (tilt 24, roll 20) home cannot reach y = 0.50 h together with x = 0.69 w:
+  x matched (883 px at 1280), y lands at 530 px (0.74 h). Matching y needs tilt 5.6 deg, which pushes the pole 87 px above the frame.
+Bakes (godot/game/planet/tex): geo 2048x1024 1.23 MB, normal 2048x1024 1.27 MB, cover 2048x1024 (spec: 1024x512) 1.68 MB, lights 2048x1024 1.33 MB PNG.
+Full grey-test output: grey-test-output.txt

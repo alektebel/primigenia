@@ -307,7 +307,7 @@ func _bake_cover() -> void:
 	float lm = ss(-.8, .8, cd);
 	vec3 q = w * vec3(2.6, 4.2, 2.6);
 	float cf = f3(q * 1.6 + 1.4 * f3(q + 3.)) + .20 * no(q * 7. + 1.) + .10 * no(q * 17. + 5.);
-	float cl = ss(CLOUD_LO, CLOUD_LO + .14, cf);
+	float cl = ss(CLOUD_LO, CLOUD_LO + .30, cf);
 	float low = (1. - ss(.40, .70, alt)) * lm;
 	float clr = ss(CLEAR_LO, CLEAR_LO + .10, f3(w * 9. + 4.)) * low * (1. - ss(16., 30., cd));
 	float blt = ss(BUILT_LO, BUILT_LO + .16, f3(w * 6. + 11.)) * low;
@@ -315,7 +315,7 @@ func _bake_cover() -> void:
 	float cr2 = 1. - abs(2. * fb(w * 9. + 2.) - 1.);
 	float lava = max(pow(cr, 24.), .8 * pow(cr2, 30.)) * (.6 + .6 * no(w * 8.)) * ss(.25, .40, f3(w * 5. + 2.)) * lm;
 	COLOR = vec4(cl, clr, blt, clamp(lava, 0., 1.));
-	""", "uniform sampler2D geo : filter_linear;\nconst float CLOUD_LO = .715;\nconst float CLEAR_LO = .43;\nconst float BUILT_LO = .50;\n")
+	""", "uniform sampler2D geo : filter_linear;\nconst float CLOUD_LO = .655;\nconst float CLEAR_LO = .43;\nconst float BUILT_LO = .50;\n")
 	var img := await _render(code, Vector2i(W, H), {"geo": geo})
 	_save(img, "planet_cover.png")
 	var d := img.get_data()

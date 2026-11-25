@@ -91,8 +91,8 @@ void fragment() {
 	// polar ice, exaggerated on purpose so its retreat can be read
 	float thr = mix(62.0, 76.0, ss(3.2, 4.0, e));
 	thr = mix(thr, 80.0, spc);
-	float ice = veg * ss(thr, thr + 3.0, abs(lat_deg) + 8.0 * (wet - 0.5) + 6.0 * alt);
-	c = mix(c, mix(vec3(0.74, 0.84, 0.92), vec3(0.90, 0.94, 0.97), wet) * (0.80 + 0.20 * bump), ice);
+	float ice = veg * ss(thr, thr + 2.0, abs(lat_deg) + 14.0 * (wet - 0.5) + 6.0 * alt);
+	c = mix(c, mix(vec3(0.52, 0.68, 0.84), vec3(0.78, 0.88, 0.95), smoothstep(0.3, 0.7, wet) * lm + 0.3 * (1.0 - lm)) * (0.80 + 0.20 * bump), ice);
 	float spec = pow(max(dot(reflect(-sun_dir, n), vec3(0.0, 0.0, 1.0)), 0.0), 28.0) * (1.0 - lm) * veg * 0.5;
 
 	// air colour, haze, cloud (with a cloud-free hole over home)
@@ -100,13 +100,13 @@ void fragment() {
 	air = mix(air, vec3(0.72, 0.55, 0.36), smog * 0.75);
 	float th = 1.0 + prim + smog * 0.5;
 	float hole = ss(0.961, 0.978, dot(w, home_obj));
-	float cl = ss(0.35, 0.65, cloud_raw) * ss(0.1, 1.0, e) * (1.0 - hole);
+	float cl = ss(0.10, 0.70, cloud_raw) * ss(0.1, 1.0, e) * (1.0 - hole);
 	float hz = prim * 0.62 * (0.7 + 0.3 * cloud_raw);
-	float gain = 1.85 + 0.2 * ss(1.2, 2.6, e) + 0.45 * town * (1.0 - ss(3.1, 4.0, e)) + 0.9 * spc - 0.35 * smog;   // slightly stronger sun as the haze lifts, so every epoch keeps its day-side value
+	float gain = 1.85 + 0.2 * ss(1.2, 2.6, e) + 0.45 * town * (1.0 - ss(3.1, 4.0, e)) + 1.3 * spc - 0.35 * smog;   // slightly stronger sun as the haze lifts, so every epoch keeps its day-side value
 	vec3 lit = c * (day * vec3(1.08, 1.0, 0.92) * gain + 0.012) + spec * day;
-	lit = mix(lit, vec3(0.97, 0.96, 0.94) * (day * gain + 0.012), cl * 0.86 * (1.0 - 0.35 * smog));
+	lit = mix(lit, vec3(0.97, 0.96, 0.94) * (0.78 + 0.22 * cloud_raw) * (day * gain + 0.012), cl * 0.92 * (1.0 - 0.35 * smog));
 	lit = mix(lit, vec3(1.0, 0.52, 0.22) * (day * 0.95 + 0.02), hz);
-	lit = mix(lit, vec3(0.52, 0.42, 0.29) * (day + 0.01), smog * 0.42);
+	lit = mix(lit, vec3(0.52, 0.42, 0.29) * (day + 0.01), smog * 0.38);
 	// lava, never on the limb
 	float lava = prim * cv.a * lm * (1.0 - ss(0.94, 1.0, rr));
 	lit += vec3(2.4, 0.60, 0.08) * lava * (0.10 + 0.90 * night);
@@ -114,7 +114,7 @@ void fragment() {
 	// lights of the night side
 	float low = lm * (1.0 - ss(0.45, 0.8, alt)) * (1.0 - ice);
 	float sea_w = (1.0 - lm) * (1.0 - ice);
-	float flick = mix(1.0, 0.8 + 0.2 * sin(clock * 18.85 + (uv.x * 37.0 + uv.y * 53.0) * 40.0), motion);
+	float flick = mix(1.0, 0.8 + 0.2 * sin(clock * 18.85 + (uv.x * 40.0 + uv.y * 60.0)), motion);
 	vec3 glow = vec3(1.0, 0.50, 0.16) * fire * low * lt.r * 3.4 * flick;
 	glow += vec3(1.0, 0.66, 0.30) * town * low * lt.g * 6.5 * (1.0 - 0.3 * net);
 	glow += vec3(1.0, 0.78, 0.48) * net * low * lt.b * 2.6 * (1.0 - 0.45 * spc);
