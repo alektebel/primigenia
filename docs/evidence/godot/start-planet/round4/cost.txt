@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.6 (Core Profile) Mesa 26.2.6-arch1.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 23.1.4, 256 bits)
+
+renderer: gl_compatibility (blocked (headless, script, explicit method or already relaunched))
+1280x720 ms/frame:  e0 45  e1 45  e2 43  e3 54  e4 56  e5 57
+1920x1080 ms/frame:  e0 60  e1 118  e2 125  e3 61  e4 85  e5 83

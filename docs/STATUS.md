@@ -16,14 +16,12 @@ Merged 2026-11-24/25:
 
 `godot/bin` rebuilt after B1 (rc 0); `make godot-play-test` on main 247/0. B1 gates: make test rc 0, godot-test 2285/0, devtools 1387/0, actions 473/0, soak 32/0, routes 294/294, e2e 31/0 on seeds 1/7/42.
 
-## Agents in flight (worktrees in `/home/diego/Desarrollo/cpore-wt/<name>`)
-| Branch (worktree) | Step | Next |
-|---|---|---|
-| `climate/m3-sim` (climate-m3) | M3: trunks + cover in the sim (`CP_STAGE_VERSION` 4; cover/trail multipliers ship OFF). **Paused 01:30 at the owner's request**: core committed (f7a0241f), WIP tests/fixtures (6ac83bee); its last words: "scenarios re-recorded, commit core, then export route fixtures". | restart a fresh agent on the branch: finish route fixtures, run all gates, report; then review, merge, rebuild |
-
-Everything is shut down (no agents, no Godot, council paused). Restart agents from this table on the next session.
-
-Council (lore-exo autoloop) **paused**: all chair/referee quotas out. Recommended restart once Codex resets (2026-11-25 23:13) with Codex as chair and referee; owner hasn't confirmed.
+## HANDOFF 2026-11-25: stopped 19:40 at the 5-hour limit, resumed after 19:50 (the four mid-work branches below have agents again)
+Owner said 32 % of the weekly quota around 17:00 (later he lifted the 3-agent limit: "span more agents as needed"). Main = local `claude/v0.1-restore`, not pushed; last full test run on 868ef0da (all suites green, make test not re-run). Decisions: DESIGN A103-A119.
+**Finished, waiting for the owner's merge OK:** `ui/start-planet` efe0eb54 (start screen + planet round 6; texture memory 52 MB over the 40 MB budget; needs `godot --import`), `ui/stats-tile` 9243b537, `sky/h2` f745b904 (real sky as an F10 option, painted default), `plan/diet-energy` a06b8d9e (18 questions), `lab/artillery` 7e4e20d6 (study, do not merge), `ui/planet-5` a5161822 (already inside ui/start-planet).
+**Stopped mid-work (WIP committed, untested; restart fresh agents from the brief on the branch):** `climate/m3-sim` (docs/briefs/m3-steering.md; its "steering result" commit is the last finished step, the report was never received), `anim/slope-leg` (slope-posture-2.md + items 7-9: more bodies, steep clips, slipping; the scorecard knee-guard workaround must be gone), `anim/hatch` (hatch-anim-3.md), `art/body-parts` (body-parts-3.md; round 2 fe2dfc32 is accepted for knees).
+**Open questions to the owner (recommended yes):** merge start screen; merge stats tile; thin Industry/Space roads and lower that grey-test light limit; energy design 18 defaults; night sky 12 defaults + look lab; real sky as an option; artillery picks (2B over-head or tongs, octopus rolling or salvo) and the build plan. After playing: leaf fade (70bc78), dig A/B/C (af08ef).
+**Then:** A108 friends as real fighters (design A in docs/briefs/pack-defend.md, branch sim/pack-defend, after M3); council restart with Codex (quota resets 23:13, owner said yes; not scheduled); underwater lab after the sky; labs list below. Owner pages: start screen LgKYGqVh9NdCtTpkab2PWz, planet rounds 4egMNjo4YmD1qw8vr6C9Tk, artillery 1KuRdmjsCouVM6LWB2t4nz, slope poses A54rkTYB3fiC5Jr96Kw4nv, sky A48os7PtqLQvCpqyqsLgSh (claude.ai/artifact/<id>).
 
 ## Waiting on the owner
 - Nest-valley lake: keep (recommended) or drain.
@@ -45,7 +43,7 @@ Measure creature meshes crossing ground, rocks and trunks on Star massif: worst 
 1. Start page planet (`docs/briefs/start-page.md`; browser demo first). 2. **H2 real sky** (Rayleigh + Mie + ozone from the H1 LUTs into `sky.gdshader`), after M3, before the clouds (owner 2026-11-25). 3. **Underwater lab** (owner 2026-11-25): one seabed at three depths (reef, kelp, trench), against Noniv/abyssal-garden (MIT); audit the `art-underwater` branch (71 uncommitted files) first; own plants and animals; then the real seabed, then swimming. 4. Cloud lab V0 from ZyFou/ProceduralTerrains (MIT): three looks, one after the Liam Tart shot. 5. Fire lab: flamethrower as today / CC0 flipbook / Blender bake. 6. Dune lab: 400 x 400 m, three sand amounts, own code from Kroy-Sauermann-Herrmann. Sources: `docs/RESOURCES.md`.
 
 ## Design queue (one study at a time, A60)
-**start page: planet in six epochs, galaxy opening (`docs/briefs/start-page.md`, owner 2026-11-25; plan awaits confirmation)** · rolling (A90) → v1 giant (A88) → lasing crystal (A87) → three-worlds feel lab (A93) → torn-in-two study (A100) → trap burrowers (note 396323) → living artillery (A104, lab in flight) → commanded swarm (A105, grilling first) → end-of-stage recap with a 16-type creature personality (owner idea 2026-11-25, playtest file P5). DESIGN entries: up to A116.
+**start page: planet in six epochs, galaxy opening (`docs/briefs/start-page.md`, owner 2026-11-25; plan awaits confirmation)** · rolling (A90) → v1 giant (A88) → lasing crystal (A87) → three-worlds feel lab (A93) → torn-in-two study (A100) → trap burrowers (note 396323) → living artillery (A104, lab in flight) → commanded swarm (A105, grilling first) → end-of-stage recap with a 16-type creature personality (owner idea 2026-11-25, playtest file P5). DESIGN entries: up to A120.
 
 ## Background jobs (die on shutdown)
 - Agent logs: `/home/diego/Desarrollo/cpore-wt/_agent/`. Owner's game log: `/tmp/claude-1000/owner-game.log`.

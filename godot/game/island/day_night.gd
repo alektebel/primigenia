@@ -24,6 +24,7 @@ var _hour := 12.5
 const SUNRISE := 6.0     # the C clock: light 0.5 at 06:00 and 19:00 (stage_secrets.c), noon at 12:30
 const SUNSET := 19.0
 const SUN_MAX_DEG := 38.0
+const LIGHT_FLOOR_DEG := 5.0   # the terrain light never sinks below this (the sky's sun disc is drawn at the same floored direction: atmosphere.gd land_sun)
 const MID_AZ := Vector3(-0.6259115, 0.0, -0.7268649)   # horizontal direction of the sun at noon (the old fixed sun's azimuth)
 # key colours: low sun (dawn, dusk), full day, night. sun_color is the multiplier on the world's linear colour.
 const K_SUN := {"low": Vector3(1.18, 0.86, 0.58), "day": Vector3(1.0, 1.0, 1.0), "night": Vector3(0.68, 0.82, 1.05)}
@@ -49,7 +50,7 @@ static func light_dir(hour: float) -> Vector3:
 		horiz = -horiz
 		e = clampf(-e, 14.0, 44.0)
 	else:
-		e = maxf(e, 5.0)
+		e = maxf(e, LIGHT_FLOOR_DEG)
 	var er := deg_to_rad(e)
 	return (horiz * cos(er) + Vector3.UP * sin(er)).normalized()
 
@@ -79,6 +80,10 @@ func apply_state(state: Dictionary) -> void:
 	_light = float(state.get("day", {}).get("light", 1000)) / 1000.0
 	_inside = 1.0 if int(state.get("cave", {}).get("inside", 0)) > 0 else 0.0
 	_hour = float(state.get("day", {}).get("hour", 12.5))
+
+## The hour the sky and the light follow (tests and evidence may pin it with force_hour).
+func current_hour() -> float:
+	return force_hour if force_hour >= 0.0 else _hour
 
 func _process(delta: float) -> void:
 	if not FrameProfile.enabled:

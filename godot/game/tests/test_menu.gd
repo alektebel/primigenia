@@ -18,6 +18,7 @@ func _initialize() -> void:
 	MenuScene = load("res://game/menu/main_menu.tscn")
 	MainScript = load("res://game/main.gd")
 	root.get_node("Game").persist_settings = false
+	root.get_node("Game").settings["classic_menu"] = true   # this file tests the card menu, which stays behind the dev option; test_start_screen.gd covers the new one
 	call_deferred("_run")
 
 func _frames(n: int) -> void:

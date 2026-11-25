@@ -1,0 +1,12 @@
+Start planet round 3 (A109). Software GL (llvmpipe) under xvfb, other agents running, so ms are relative only.
+Rotation: one full turn west to east about the tilted axis in 210 s (1.71 deg/s), constant, independent of epoch; reduced motion = still.
+Clouds drift 0.3 deg/s eastward relative to the ground (3 uv turns per 3600 s clock wrap).
+Samples per planet fragment: 8 (geo, slope, lights, cover, detail, cloud, cloud offset for shadow and self-shadow, atmosphere LUT); 9 only while the epoch is between two stops (LUT blend during the 0.8 s morph).
+No per-pixel loops in the planet shader. Background quad: stars one hashed cell per pixel, ring glints one sector per pixel, no loops.
+Textures on the GPU (uncompressed, with mipmaps except the LUT): geo 2048x1024 RGBA 11.2 MB; lights 2048x1024 RGBA 11.2; cloud 2048x1024 RGB 8.4;
+  cover 1024x512 RGBA 2.8; normal(slope) 1024x512 RGB 2.1; detail 512x512 RGBA 1.4; atmo LUT 256x192 RGBA 0.2. Total 37.3 MB (round 2: 52 MB).
+Bake: godot/game/planet/bake_planet.gd (+ bake_roads.gd), seed 20261125, stages geo|detail|cloud|cover|lights|atmo, all in about 12 s.
+Content: 28 rivers, 70+ fires, 123 settlements (14 cities, 46 towns, 62 villages), 48 main + 13 mid + 51 thin least-cost routes (A* on a 1024x512 slope grid, Chaikin-smoothed).
+Cost ms/frame (see cost.txt): 1280x720 e0 26 e1 27 e2 38 e3 38 e4 31 e5 50; 1920x1080 e0 49 e1 56 e2 76 e3 50 e4 56 e5 59.
+Grey test at the launch longitude: 55 checks, 0 failed. Margins thin: Creature-Band gap 17.1 (16), Band-Realm gap 16.1 (16), Creature whites 0.186 (0.18), Industry day mean 90.7 (90), Realm lit 0.0367 (0.030).
+Sweep over 8 longitudes (report only): see grey-test-output.txt, 49 of 400 checks fail.
