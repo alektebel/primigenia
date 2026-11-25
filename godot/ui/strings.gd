@@ -363,6 +363,7 @@ const LEGEND_ES := {
 	"Dodge right": "Esquivar a la derecha",
 	"Family tree": "Árbol familiar",
 	"Faster": "Más rápido",
+	"Speed x1 / x2 / x5": "Velocidad x1 / x2 / x5",
 	"Note: text, quick tags, optional pin to an entity (the frame is grabbed first, the sim pauses)": "Nota: texto, etiquetas rápidas, anclar a una entidad (se captura el fotograma antes, la simulación se pausa)",
 	"Instant note: screenshot and metadata, no text, no pause": "Nota al instante: captura y datos, sin texto ni pausa",
 	"Notes browser: thumbnails, metadata, load the moment": "Explorador de notas: miniaturas, datos, cargar el momento",

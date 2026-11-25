@@ -610,6 +610,10 @@ func _actions_end(island, st: Dictionary) -> void:
 			while di < dbg.size() and int(dbg[di].tick) == int(w2.state().tick):
 				w2.debug(dbg[di].op)
 				di += 1
+			if parsed.inputs[i].has("run"):
+				w2.set_run(int(parsed.inputs[i].run) != 0)       # as StageWorld does before each step (log v4 run column)
+			if int(parsed.inputs[i].get("jump", 0)) != 0:
+				w2.jump()
 			if w2.step(parsed.inputs[i]) != hs[i]:
 				replay_ok = false
 				break

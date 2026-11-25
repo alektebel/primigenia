@@ -8,6 +8,7 @@ const TESTS := [
 	"res://devtools/tests/test_inputmap.gd",
 	"res://devtools/tests/test_legend.gd",
 	"res://devtools/tests/test_time.gd",
+	"res://devtools/tests/test_dev_speed.gd",
 	"res://devtools/tests/test_console.gd",
 	"res://devtools/tests/test_scenario.gd",
 	"res://devtools/tests/test_sites.gd",

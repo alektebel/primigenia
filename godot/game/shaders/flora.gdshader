@@ -3,6 +3,12 @@ render_mode cull_disabled, alpha_to_coverage;
 uniform vec4 leaf_margin : source_color = vec4(0.44, 0.24, 0.34, 1.0);
 // UV2.x selects scraped soil (-4), down (-3), hairy leaf (-2), bark (-1), solid tissue (0), a blade (1), or a compound spray.
 global uniform vec3 ambient_color;   // the world's night fill (day_night.gd), 0 by day
+global uniform vec4 foliage_focus;   // xyz the player's chest, w 1 when a player is in the world (island.gd)
+// See-through foliage: a screen-door dither (interleaved gradient noise, no alpha sort, shadows untouched) on whatever lies between
+// the camera and the player, inside a soft cone around the line of sight. Leaves thin to LEAF_FLOOR of their coverage, wood to WOOD_FLOOR.
+const float FOCUS_RADIUS = 2.2;   // m at the player's depth where the cone is fully open
+const float LEAF_FLOOR = 0.25;
+const float WOOD_FLOOR = 0.7;
 varying float pigment_shift;
 varying vec3 wood_tangent;
 
@@ -11,6 +17,23 @@ void vertex() {
 	pigment_shift = sin(phase * 1.73);
 	wood_tangent = mat3(MODELVIEW_MATRIX) * cross(vec3(0.0, 1.0, 0.0), NORMAL);
 	VERTEX.x += 1.6 * UV2.y * (0.012 * sin(TIME * 1.7 + phase) + 0.005 * sin(3.7 * TIME + phase + VERTEX.y * 5.0));
+}
+
+// Share of the fragment that stays drawn (1 = untouched).
+float focus_keep(vec3 cam, vec3 frag_world, float floor_k) {
+	if (foliage_focus.w < 0.5) {
+		return 1.0;
+	}
+	vec3 to_p = foliage_focus.xyz - cam;
+	float dp = max(length(to_p), 0.5);
+	vec3 axis = to_p / dp;
+	vec3 to_f = frag_world - cam;
+	float along = dot(to_f, axis);
+	float lateral = length(to_f - axis * along) / max(along, 0.05);   // tangent of the angle off the line of sight
+	float r0 = FOCUS_RADIUS / dp;
+	float open = 1.0 - smoothstep(r0, r0 * 2.4, lateral);
+	float in_front = 1.0 - smoothstep(dp - 2.5, dp - 0.4, along);   // leaves beside or behind the creature are left alone
+	return 1.0 - open * in_front * (1.0 - floor_k);
 }
 
 float edge_coverage(float distance_inside) {
@@ -73,6 +96,11 @@ void fragment() {
 		if (!fern && !FRONT_FACING) { NORMAL = -NORMAL; }
 	} else if (style > 0.5) {
 		coverage = edge_coverage(0.09 + 0.91 * sin(pow(v, 0.78) * 3.14159) - u);
+	}
+	float keep = focus_keep(CAMERA_POSITION_WORLD, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, style < -0.5 && style > -1.5 ? WOOD_FLOOR : LEAF_FLOOR);
+	if (keep < 0.999) {
+		float dither = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));   // interleaved gradient noise
+		coverage *= step(dither, keep);
 	}
 	ALPHA = coverage;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;

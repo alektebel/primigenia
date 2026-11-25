@@ -199,5 +199,19 @@ int main(void){
         reset(0);w.player.profile.radius_cm=300;assert(cp_stage_jump_height(&w)<=1.2f+1e-4f);
         w.player.profile.radius_cm=20;assert(cp_stage_jump_height(&w)<=.5f*cp_stage_safe_drop(&w)+1e-4f);
     }
+    /* debug INF_STAMINA: the run bar and move stamina stay full while running; without the flag they drain; hp is never touched */
+    for(int on=0;on<2;on++){
+        reset(0);w.debug_flags=on?CP_STAGE_FLAG_INF_STAMINA:0;cp_stage_set_run(&w,1);
+        int low=1000;float lowst=w.player.profile.stamina,hp0=w.player.hp;
+        for(int i=0;i<300;i++){
+            cp_stage_step(&w,&east);
+            if(w.run_stamina<low)low=w.run_stamina;
+            if(w.player.stamina<lowst)lowst=w.player.stamina;
+            if(!on&&!w.running)cp_stage_set_run(&w,1);
+        }
+        assert(w.player.hp==hp0);
+        if(on){assert(low==1000&&w.running&&lowst==w.player.profile.stamina);}
+        else assert(low<150);
+    }
     puts("PASS run/fall");return 0;
 }

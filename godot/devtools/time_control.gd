@@ -5,6 +5,8 @@ extends CanvasLayer
 
 const Palette := preload("res://ui/palette.gd")
 const LADDER := [0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0, 100.0]
+## F9: x1 -> x2 -> x5 -> x1 (owner, P3 79d9ea: "let me x2 or x5 the speed"). From any other speed it goes to x1.
+const CYCLE := [1.0, 2.0, 5.0]
 
 var stage = null            # StageWorld
 var chip: Label
@@ -48,6 +50,12 @@ func faster() -> void:
 func slower() -> void:
 	set_timescale(LADDER[maxi(_idx - 1, 0)])
 
+func cycle() -> void:
+	if stage == null:
+		return
+	var i := CYCLE.find(LADDER[_idx])
+	set_timescale(CYCLE[(i + 1) % CYCLE.size()] if i >= 0 else 1.0)
+
 func toggle_pause() -> void:
 	if stage != null:
 		stage.paused = not stage.paused
@@ -87,6 +95,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		faster()
 	elif e.is_action_pressed("time_slower"):
 		slower()
+	elif e.is_action_pressed("time_cycle"):
+		cycle()
 	else:
 		return
 	get_viewport().set_input_as_handled()
