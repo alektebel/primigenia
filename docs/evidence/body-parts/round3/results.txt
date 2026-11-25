@@ -1,0 +1,7 @@
+Body parts round 3 (A120), suite results at the branch head, software, headless
+part-fit 14 bodies at HIP_BULGE_MAX 1.6, plain counting: 0 of 14 fail
+worst thigh/knee bulge: hero 1.49; giant 1.49; spider 1.45; beetle 1.46; seed101 1.44; seed102 1.43; seed103 1.47; seed104 1.46; seed105 1.47; seed106 1.40; seed107 1.47; seed108 1.45; seed109 1.47; seed110 1.44 (round 2: 1.46 1.46 1.45 1.46 1.45 1.46 1.45 1.46 1.46 1.40 1.44 1.45 1.47 1.44)
+creature: test_creature 1600/0, test_realism 64/0, test_radial 286/0 (hash guard at joints today), test_fit 0 of 14, test_joint_fold 1392/0
+godot-studio-test 909/0 (web validator 36 files 0 failures); godot-studio-ix-test 202/0; godot-test 2447/0; godot-play-test 247/0; godot-loco-test 305/0; godot-devtools-test 1707/0
+loco scorecard round 2 tree vs this branch: improved 0, regressed 0, unchanged 603 (35 cases)
+knees, ankles, feet: lower-leg and foot meshes (vertices and normals) byte-identical to round 2 on all 18 bodies (4 pilots, 4 starters, 10 seeds), 40 %

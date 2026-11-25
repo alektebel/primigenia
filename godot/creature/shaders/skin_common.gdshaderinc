@@ -91,6 +91,10 @@ void vertex() {
 				VERTEX.x += 0.05 * seg_len * sin(sl * 5.0 - TIME * 1.6 + act_phase) * sl;
 			} else if (m < 5.5) {          // elastic tendon: thin sinewy limb, muscle only near the hip
 				k = -0.52 + 0.62 * exp(-sl * sl * 10.0) - 0.04 * swell;
+				// Body-parts round 2: the cord thins away from the joints, never at them (the upper segment used to end at half
+				// width on the knee, the lower one lost a third of its width within a tenth of its length).
+				if (leg_part < 1.5) k = mix(k, 0.0, smoothstep(0.6, 1.0, sl));
+				else k *= smoothstep(0.0, 0.35, sl);
 				vAct.w = atan(VERTEX.x, VERTEX.z);
 			} else if (m < 6.5) {          // spring-latch: a coiled, loaded joint, thin rod beyond it
 				k = 0.5 * exp(-sl * sl * 30.0) - 0.3 * smoothstep(0.25, 0.55, sl) + 0.1 * sin(sl * 48.0) * (1.0 - smoothstep(0.15, 0.5, sl));
@@ -132,6 +136,10 @@ void fragment() {
 		float freq = uScale * 1.7 * (0.7 / max(body_r, 0.05));
 		float px = length(fwidth(rp)) * freq;           // cells per pixel: detail fades before it aliases
 		float fade = 1.0 - smoothstep(0.22, 0.8, px);
+		// Owner 72aad0 "texture looks a bit wrong": the pores run at 5x the cell frequency but shared the cell fade, so from the
+		// creator's distance they were 2-3 samples per pixel and showed as sandpaper speckle in colour, roughness and normal.
+		// They now fade on their own footprint (5 x px: gone by 0.25 cycles per pixel) before they alias.
+		float pfade = 1.0 - smoothstep(0.015, 0.05, px);
 		// ---- Turing pattern (object-space, physical scale) ----
 		float tex = 0.5;
 		if (tur_kind > .5) {
@@ -161,11 +169,11 @@ void fragment() {
 		vec2 w1 = wor(rp * freq);
 		float sh = smoothstep(0.0, 0.2, w1.y - w1.x);
 		float plate = smoothstep(0.0, 0.55, w1.y - w1.x);
-		float pores = n3(rp * freq * 5.0);
+		float pores = mix(0.5, n3(rp * freq * 5.0), pfade);
 		float cre = n3(rp * freq * 0.45 + n3(rp * freq * 0.2) * 3.0);
 		float wr = 1.0 - abs(2.0 * cre - 1.0);
-		float hgt = scale_amt * plate * 0.085 + pores * 0.025 + wrinkle * wr * wr * 0.22;
-		hgt *= fade / freq;
+		float hgt = scale_amt * plate * 0.085 * fade + (pores - 0.5) * 0.025 * pfade + wrinkle * wr * wr * 0.22 * fade;
+		hgt /= freq;
 		hgt -= vAct.z * 0.05;                 // segment grooves of an exoskeleton read in the normal too
 		sk *= mix(1.0, mix(0.86, 1.0, sh), scale_amt * 0.7 * fade) * (0.95 + 0.1 * pores);
 		// plates of an exoskeleton: dark joint rings, polished sclerites

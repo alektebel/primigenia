@@ -53,6 +53,7 @@ func _run() -> void:
 ## The hash fixture was recorded before the radial work; bilateral bodies must be byte-identical.
 func _test_bilateral_guard() -> void:
 	var want = JSON.parse_string(FileAccess.get_file_as_string(MeshHashes.FIXTURE))
+	# The fixture is the pre-radial meshes: MeshHashes.compute pins joints option `today` (old knee balls and limb roots).
 	var cur: Dictionary = MeshHashes.compute(root)
 	check(want.size() >= 10, "bilateral hash fixture present")
 	for k in want:
