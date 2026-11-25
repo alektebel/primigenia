@@ -1,6 +1,6 @@
 {
 	"camera": {},
-	"created": "2026-11-25T00:59:14",
+	"created": "2026-11-25T18:59:20",
 	"engine": {
 		"build": "unknown",
 		"layout": "c1425e625a51a7ea",
@@ -138,7 +138,7 @@
 			"wet": 0.3
 		}
 	},
-	"hash": "a3fdf120db4d0a90",
+	"hash": "e84d084de8aff1e6",
 	"island": {
 		"seed": 1,
 		"terrain_hash": "21bdd31b1ce706a5",
@@ -221,7 +221,7 @@
 		"traits": []
 	},
 	"name": "cliff_crossing",
-	"note": "Below a cliff with a GO target on the rim (~94 m detour, 6 waypoints): path overlay and A* routing.",
+	"note": "Below a cliff with a GO target on the rim (~92 m detour, 4 waypoints): path overlay and A* routing.",
 	"plants": [],
 	"quest": {},
 	"recipe": "cliff_crossing.log",
