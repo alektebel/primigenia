@@ -30,6 +30,7 @@ const TESTS := [
 	"res://game/tests/test_secrets.gd",
 	"res://game/tests/test_hatchling.gd",
 	"res://game/tests/test_flight.gd",
+	"res://game/tests/test_flight_nav.gd",
 	"res://game/tests/test_plant_gaze.gd",
 	"res://game/tests/test_first_quest.gd",
 	"res://game/tests/test_verb_target.gd",

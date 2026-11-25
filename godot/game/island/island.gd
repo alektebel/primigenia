@@ -1101,6 +1101,11 @@ func _click_ground(allow_pick: bool, mouse: Vector2, follow: bool = false) -> vo
 	if allow_pick and not verb_first and stage_ui != null and selected_id > 0:
 		stage_ui.ui.clear_selection()       # a click on empty ground deselects (and walks there); an armed verb keeps its lock
 	var hit = Pointer.ground_hit(camera, mouse, ground, maxf(900.0, chase.distance * 2.0))
+	if hit != null and flight != null and flight.accepts_order():
+		# A147: in flight (or in the take-off) a click on the ground is a flight order, never a walk order
+		player_input.clear_destination()
+		flight.order_to(hit, follow)
+		return
 	if hit != null:
 		if walk_blocked(hit):
 			player_input.clear_destination()

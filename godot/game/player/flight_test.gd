@@ -64,6 +64,16 @@ const CD_FLARE := 0.3                 # extra drag coefficient of the cupped win
 const RUN_DECEL := 6.0                # m/s2 after a running landing (legs absorb the speed over a few metres; the lab brakes at 0.5 g)
 const FLARE_STYLE_K := 1.45             # the flare + stall touchdown starts higher (2.2 body lengths, lab: 2.2 L) than the running landing
 const LEG_TAU := 0.14                 # s, legs tuck and extend (lab: 0.14)
+# Take-off by a jump and one wingbeat (owner A147 addition 2026-11-25). Starting values; the timeline test checks them.
+const LAUNCH_CROUCH_S := 0.07         # s of crouch before the push
+const LAUNCH_PUSH_S := 0.10           # s of leg push: the lift-off is at CROUCH + PUSH = 0.17 s, inside the 0.25 s the owner asked for
+const LAUNCH_CROUCH_K := 0.18         # crouch depth, share of the centre-of-mass height
+const LAUNCH_BEAT_AT := 0.4           # the strong downstroke starts when the climb rate is down to this share of the jump speed (near the top)
+const LAUNCH_CLEAR := 0.3             # m the wing tips keep above the ground at the bottom of the downstroke (starting value)
+const LAUNCH_APEX_MIN := 0.45         # m, lowest jump apex
+const LAUNCH_APEX_MAX := 3.0          # m, highest jump apex (a long wing on a slope)
+const WING_DOWN_GLIDE := 0.20         # LocoWing.GLIDE_FLAP: dihedral of the glide pose (rad)
+const WING_DOWN_FRAC := 0.45          # LocoWing.beat(): the bottom of the stroke is this share of the stroke angle below the dihedral
 
 # global tuning (the F3 panel, flight/*): the owner's "fun" knobs, never per creature
 var lift_mul := 1.0
@@ -99,6 +109,15 @@ var climb_out := 0.0          # s left of the post-takeoff climb-out (no auto fl
 var flap_timer := 0.0         # s of flapping owed to a tap (one beat)
 var last_lift := 0.0
 var last_cl := 0.0
+var infinite_flight := false  # dev (F10 > movement > infinite flight): the flight stamina never drops
+var launch_t := 0.0           # s since the press while mode == "launch"
+var launch_vj := 0.0          # m/s, the jump speed at lift-off
+var launch_dir := Vector2(0.0, 1.0)
+var launch_v0 := 0.0          # m/s, the ground speed at the press (a running take-off keeps it)
+var launch_vf := 0.0          # m/s, the speed after the lift-off
+var launch_beat := false      # the strong downstroke is still owed
+var beat_fired := false       # set when the strong downstroke starts; the wing driver consumes it
+var launch_lift_t := -1.0     # launch_t at the lift-off
 var _exhausted := false
 
 
@@ -111,7 +130,9 @@ static func make_spec(mass: float, infos: Array, body_length: float, com_h: floa
 	var ldw := 0.0
 	var mus := 0.0
 	var flapw := 0.0
+	var stroke_max := 70.0
 	for i in infos:
+		stroke_max = maxf(stroke_max, float(i.get("stroke", [70.0, 110.0])[1]))
 		var a: float = float(i.area)
 		area += a
 		span = maxf(span, 2.0 * float(i.span))
@@ -130,7 +151,7 @@ static func make_spec(mass: float, infos: Array, body_length: float, com_h: floa
 	var flaps := flapw / area > 0.5
 	return {"mass": mass, "area": area, "span": span, "ar": ar, "e": e, "ld": ld, "k": k, "cd0": cd0, "muscle": muscle,
 		"power": muscle * mass * POWER_PER_KG, "length": body_length, "com_h": com_h, "flaps": flaps,
-		"vs_1g": sqrt(2.0 * mass * G / (RHO * area * CL_MAX)), "beat_hz": LocoWing.beat_hz(mass)}
+		"vs_1g": sqrt(2.0 * mass * G / (RHO * area * CL_MAX)), "beat_hz": LocoWing.beat_hz(mass), "stroke_max": stroke_max}
 
 
 func _init(s: Dictionary = {}) -> void:
@@ -139,6 +160,29 @@ func _init(s: Dictionary = {}) -> void:
 
 func valid() -> bool:
 	return not spec.is_empty()
+
+## A copy of the whole state (for the autopilot's what-if runs; the spec is shared, it never changes).
+func clone():
+	var c = get_script().new(spec)
+	for pr in get_property_list():
+		if int(pr.usage) & PROPERTY_USAGE_SCRIPT_VARIABLE and pr.name != "spec":
+			var v = get(pr.name)
+			c.set(pr.name, v.duplicate() if (v is Dictionary or v is Array) else v)
+	return c
+
+## Where this body would come to rest on the ground if the pilot let go now (no flap, no pitch, wings level): a what-if run on a copy.
+## Returns the rest point (x, z) and whether it landed within max_s.
+func predict_rest(ground: Callable, max_s := 20.0, dt := 1.0 / 30.0) -> Dictionary:
+	var c = clone()
+	c.bank_t = 0.0
+	c.roll_rate = 0.0
+	c.flap_timer = 0.0
+	c.launch_beat = false
+	var t := 0.0
+	while c.mode != "ground" and t < max_s:
+		c.step(dt, {}, ground)
+		t += dt
+	return {"x": c.pos.x, "z": c.pos.z, "ok": c.mode == "ground", "t": t}
 
 
 # ---- derived numbers (the creator shows these; the tests check them) ----------------------------------------------------------
@@ -202,27 +246,136 @@ func active() -> bool:
 # ---- takeoff ------------------------------------------------------------------------------------------------------------------
 ## origin: the creature's feet-level position; ground_vel: its horizontal velocity. Returns {ok, reason, burst}.
 func takeoff(origin: Vector3, ground_vel: Vector3, heading: Vector2) -> Dictionary:
+	var gate := takeoff_gate(ground_vel)
+	if not gate.ok:
+		return gate
+	var vs := stall_speed()
+	var speed := Vector2(ground_vel.x, ground_vel.z).length()
+	var h := heading.normalized() if heading.length() > 0.01 else Vector2(0.0, 1.0)
+	yaw_dir = h
+	var v_fwd := maxf(speed, 1.15 * vs)
+	pos = origin + Vector3(0.0, float(spec.com_h) + 0.05, 0.0)
+	vel = Vector3(h.x * v_fwd, 1.5 if gate.run_ok else 3.0, h.y * v_fwd)
+	mode = "glide"
+	bank_t = 0.0
+	roll_rate = 0.0
+	stalled = false
+	climb_out = CLIMB_OUT_S
+	return {"ok": true, "reason": "", "burst": not gate.run_ok}
+
+
+## Can this body leave the ground at this ground speed (a run to 1.1 stall speeds, or a burst of power)? {ok, reason, burst, run_ok}
+func takeoff_gate(ground_vel: Vector3) -> Dictionary:
 	if not valid():
-		return {"ok": false, "reason": "no wings", "burst": false}
+		return {"ok": false, "reason": "no wings", "burst": false, "run_ok": false}
 	var vs := stall_speed()
 	var speed := Vector2(ground_vel.x, ground_vel.z).length()
 	var run_ok := speed >= 1.1 * vs
 	var p_req := power_required(vs * 1.15)
 	var burst_ok := power_available(true) > 1.5 * p_req and bool(spec.flaps)
 	if not run_ok and not burst_ok:
-		return {"ok": false, "burst": false, "reason": "cannot take off: wing loading %.0f N/m2, stall %.1f m/s (run %.1f), burst power %.0f W vs %.0f W needed" %
+		return {"ok": false, "burst": false, "run_ok": false, "reason": "cannot take off: wing loading %.0f N/m2, stall %.1f m/s (run %.1f), burst power %.0f W vs %.0f W needed" %
 			[wing_loading(), vs, speed, power_available(true), 1.5 * p_req if p_req < INF else -1.0]}
+	return {"ok": true, "reason": "", "burst": not run_ok, "run_ok": run_ok}
+
+
+# ---- take-off by a jump and one wingbeat ------------------------------------------------------------------------------------------
+## How far below the hinge the wing tip goes at the bottom of the downstroke (m): half the span times the sine of the lowest stroke angle.
+func wing_drop() -> float:
+	var a := deg_to_rad(float(spec.get("stroke_max", 110.0)))
+	var down := WING_DOWN_FRAC * a - WING_DOWN_GLIDE
+	return 0.5 * float(spec.span) * sin(clampf(down, 0.0, 1.5)) if down > 0.0 else 0.0
+
+## Height of the lowest wing tip over the ground it flies above when the wings are at `drop` below the hinge (hinge taken at the centre
+## of mass): both tips are sampled across the body, the ground under the higher one counts.
+func tip_clearance(ground: Callable, drop := -1.0) -> float:
+	var d := wing_drop() if drop < 0.0 else drop
+	var side := Vector2(yaw_dir.y, -yaw_dir.x) * (0.5 * float(spec.span) * 0.9)
+	var gmax := maxf(float(ground.call(pos.x, pos.z)), maxf(float(ground.call(pos.x + side.x, pos.z + side.y)), float(ground.call(pos.x - side.x, pos.z - side.y))))
+	return pos.y - d - gmax
+
+## The apex (m above the standing height) the jump has to reach so that the downstroke clears the ground, with the ground ahead on a slope.
+func launch_apex(origin: Vector3, h: Vector2, v_fwd: float, ground: Callable) -> float:
+	var com_h := float(spec.com_h)
+	var a0 := wing_drop() - com_h + LAUNCH_CLEAR
+	var t_ap := sqrt(2.0 * maxf(a0, LAUNCH_APEX_MIN) / G) + 0.15
+	var side := Vector2(h.y, -h.x) * (0.5 * float(spec.span) * 0.9)
+	var p := Vector2(origin.x, origin.z) + h * v_fwd * t_ap
+	var gmax := maxf(float(ground.call(p.x, p.y)), maxf(float(ground.call(p.x + side.x, p.y + side.y)), float(ground.call(p.x - side.x, p.y - side.y))))
+	var rise := maxf(0.0, gmax - origin.y)
+	return clampf(a0 + rise, LAUNCH_APEX_MIN, LAUNCH_APEX_MAX)
+
+## Starts the take-off: crouch, leg push, lift-off at LAUNCH_CROUCH_S + LAUNCH_PUSH_S, then flight with one strong downstroke owed near the top.
+## origin: feet position; ground_vel: horizontal velocity (a run keeps its speed). Returns {ok, reason, burst}.
+func begin_launch(origin: Vector3, ground_vel: Vector3, heading: Vector2, ground: Callable) -> Dictionary:
+	var gate := takeoff_gate(ground_vel)
+	if not gate.ok:
+		return gate
+	var vs := stall_speed()
+	var speed := Vector2(ground_vel.x, ground_vel.z).length()
 	var h := heading.normalized() if heading.length() > 0.01 else Vector2(0.0, 1.0)
 	yaw_dir = h
-	var v_fwd := maxf(speed, 1.15 * vs)
-	pos = origin + Vector3(0.0, float(spec.com_h) + 0.05, 0.0)
-	vel = Vector3(h.x * v_fwd, 1.5 if run_ok else 3.0, h.y * v_fwd)
-	mode = "glide"
+	launch_dir = h
+	launch_v0 = speed
+	launch_vf = maxf(speed, 1.15 * vs)
+	launch_vj = sqrt(2.0 * G * launch_apex(origin, h, launch_vf, ground))
+	launch_t = 0.0
+	launch_lift_t = -1.0
+	launch_beat = false
+	beat_fired = false
+	pos = origin + Vector3(0.0, float(spec.com_h), 0.0)
+	vel = Vector3(h.x * speed, 0.0, h.y * speed)
+	mode = "launch"
 	bank_t = 0.0
 	roll_rate = 0.0
 	stalled = false
-	climb_out = CLIMB_OUT_S
-	return {"ok": true, "reason": "", "burst": not run_ok}
+	wo_phase = ""
+	return {"ok": true, "reason": "", "burst": gate.burst}
+
+func launching() -> bool:
+	return mode == "launch"
+
+## True while the legs push or the body crouches (the wing driver keeps the wings in the ground pose during the crouch only).
+func in_crouch() -> bool:
+	return mode == "launch" and launch_t < LAUNCH_CROUCH_S
+
+## The wing-driver mode for the current flight mode: the crouch keeps the ground pose, the push opens the wings on the way up.
+func wing_mode() -> String:
+	if mode == "launch":
+		return "ground" if launch_t < LAUNCH_CROUCH_S else "glide"
+	return mode if mode in ["glide", "flap", "dive", "flare"] else "ground"
+
+## True once, when the strong downstroke starts (the wing driver restarts the beat at the top of the stroke).
+func take_beat() -> bool:
+	var b := beat_fired
+	beat_fired = false
+	return b
+
+func _launch(dt: float, ground: Callable) -> void:
+	launch_t += dt
+	var t := launch_t
+	var push_s := clampf((t - LAUNCH_CROUCH_S) / LAUNCH_PUSH_S, 0.0, 1.0)
+	var sp := lerpf(launch_v0, launch_vf, push_s * push_s)
+	vel = Vector3(launch_dir.x * sp, 0.0, launch_dir.y * sp)
+	pos.x += vel.x * dt
+	pos.z += vel.z * dt
+	var base: float = float(ground.call(pos.x, pos.z)) + float(spec.com_h)
+	var depth := LAUNCH_CROUCH_K * float(spec.com_h)
+	legs_tuck += (0.0 - legs_tuck) * minf(1.0, dt / LEG_TAU)      # the legs push, so they are extended (they tuck after lift-off)
+	if t < LAUNCH_CROUCH_S:
+		var c := LocoWing.smooth(t / LAUNCH_CROUCH_S)
+		pos.y = base - depth * c
+	elif t < LAUNCH_CROUCH_S + LAUNCH_PUSH_S:
+		var b := launch_vj * LAUNCH_PUSH_S - 2.0 * depth
+		var a := 3.0 * depth - launch_vj * LAUNCH_PUSH_S
+		pos.y = maxf(base - depth, base - depth + a * push_s * push_s + b * push_s * push_s * push_s)
+	else:
+		pos.y = base
+		vel = Vector3(launch_dir.x * launch_vf, launch_vj, launch_dir.y * launch_vf)
+		mode = "glide"
+		climb_out = CLIMB_OUT_S
+		launch_beat = true
+		launch_lift_t = t
 
 
 ## Wingbeat rate now (Hz): the scaling option (LocoWing.scaling) is read live.
@@ -278,6 +431,8 @@ func step(dt: float, input: Dictionary, ground: Callable) -> Dictionary:
 		left -= h
 		if mode == "skid":
 			_skid(h, ground, ev)
+		elif mode == "launch":
+			_launch(h, ground)
 		else:
 			_fly(h, input, ground, ev)
 	if mode == "ground":
@@ -300,6 +455,9 @@ func altitude(ground: Callable) -> float:
 
 
 func _fly(dt: float, input: Dictionary, ground: Callable, ev: Dictionary) -> void:
+	if infinite_flight:
+		stamina = 1.0
+		_exhausted = false
 	var m := float(spec.mass)
 	var s_full := float(spec.area)
 	var v2 := vel.length_squared()
@@ -308,6 +466,10 @@ func _fly(dt: float, input: Dictionary, ground: Callable, ev: Dictionary) -> voi
 	var q := 0.5 * RHO * v2
 	var alt := altitude(ground)
 	var want_dive: bool = bool(input.get("dive", false))
+	if launch_beat and vel.y <= LAUNCH_BEAT_AT * launch_vj:
+		launch_beat = false           # near the top of the jump: one strong downstroke (a full burst beat), then normal flight
+		beat_fired = true
+		flap_timer = maxf(flap_timer, 1.0 / maxf(beat_hz(), 0.5))
 	# roll leads, yaw follows: the keys command a roll rate; the heading changes only through the horizontal part of the banked lift
 	_horizontal_dir()
 	var roll_cmd := clampf(float(input.get("roll", 0.0)), -1.0, 1.0)
@@ -415,7 +577,7 @@ func _fly(dt: float, input: Dictionary, ground: Callable, ev: Dictionary) -> voi
 		flapping = true
 		if not flaring:
 			mode = "flap"
-		stamina = maxf(0.0, stamina - STAMINA_DRAIN * dt)
+		stamina = 1.0 if infinite_flight else maxf(0.0, stamina - STAMINA_DRAIN * dt)
 		if stamina <= 0.0:
 			_exhausted = true
 			flapping = false

@@ -25,6 +25,7 @@ static func register(reg, island, console_registry = null) -> void:
 	_movement(reg)
 	_speed(reg)
 	_stamina(reg)
+	_infinite_flight(reg)
 
 ## Starter body: respawns the player with that genome through the existing evolve path (lineage_form, logged by the stage).
 static func _creature(reg, island) -> void:
@@ -145,6 +146,8 @@ static func _overlays(reg, console_registry) -> void:
 		func(v): if Dev.legend != null: Dev.legend.corner_visible = (v == "on"), false,
 		{"desc": "the creature legend corner hint (key list)."})
 
+const FlightModeRef := preload("res://game/player/flight_mode.gd")
+
 static func _movement(reg) -> void:
 	reg.add_choice("attack set", "movement", ["A (A74 picks)", "B (A75 extras)"], "A (A74 picks)",
 		func(): return "B (A75 extras)" if ActionClock.attack_set == "b" else "A (A74 picks)",
@@ -225,3 +228,11 @@ static func _stamina(reg) -> void:
 		func(): return "on" if node != null and node.on else "off",
 		func(v): if node != null: node.set_on(v == "on"), true,
 		{"desc": "dev: run bar, move stamina and the fight's stamina stay full (C debug flag, one logged op, hp untouched). Default on in dev builds you play, off in tests, scenarios, the agent and the loop bot."})
+
+## Infinite flight (A147): the flight stamina (the model's own bar, not the C stamina above) never drops. Dev only, default off.
+## The value lives in FlightMode.infinite_flight (static), so it lasts for the session.
+static func _infinite_flight(reg) -> void:
+	reg.add_choice("infinite flight", "movement", ["off", "on"], "on" if FlightModeRef.infinite_flight else "off",
+		func(): return "on" if FlightModeRef.infinite_flight else "off",
+		func(v): FlightModeRef.infinite_flight = (v == "on"), false,
+		{"desc": "dev: the flight stamina never drops, so a flap or a click-to-fly route never ends in exhaustion. Off by default; kept for the session."})

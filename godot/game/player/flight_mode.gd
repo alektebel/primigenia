@@ -10,6 +10,7 @@ extends RefCounted
 ## heading follows from the tilted lift, release rolls out); the mouse does the same (sideways = bank, up / down = pitch). Space on the ground takes off (a run helps; the HUD says why a body cannot).
 
 const FlightTest := preload("res://game/player/flight_test.gd")
+const FlightNav := preload("res://game/player/flight_nav.gd")
 const LocoWing := preload("res://locomotion/loco_wing.gd")
 const Strings := preload("res://ui/strings.gd")
 ## Owner picks (A56 starter B, A57 hatchling; lab web/gaitlab/flight.html): cruise = flap-glide (hold Space: bursts until fast, glide
@@ -21,8 +22,18 @@ const DOUBLE_TAP_S := 0.35
 const DBG_TELEPORT := 1
 const HUD_FADE := 4.0
 
+## Dev, F10 > movement > infinite flight (A147): the flight stamina never drops. Static, so it lasts for the whole session (a new island or
+## a new flight mode object keeps it).
+static var infinite_flight := false
+
 var island
 var stage
+var nav = null                       # FlightNav while a click-to-fly order is being flown (A147)
+var pending_goal: Variant = null     # an order given on the ground or during the take-off: the autopilot starts when the body is in the air
+var last_order: Dictionary = {}      # {goal, end, miss, arrived} of the last order that ended
+var orders_cancelled := 0
+var _tops: Dictionary = {}           # Vector2i cell -> Array of [x, z, radius, top height]: the trees and rocks the autopilot flies over
+var _tops_built := false
 var model: FlightTest = null
 var wing: LocoWing = null
 var enabled := true            # `fly off` or flight/enabled = 0 turns the test mode off
@@ -160,8 +171,15 @@ func handle_input(event: InputEvent) -> bool:
 		if model != null and model.active() or _c_airborne_by_jump():
 			_space_edge = true
 			return true
+		# A147: Space on the ground by a body that can fly is the whole take-off (crouch, jump, wings, one downstroke); a body that cannot
+		# fly falls through to the island's jump
+		if model != null and model.mode == "ground" and stage != null and int(stage.cur.get("active", -1)) < 0 and not Game.movement_blocked():
+			var bs: Dictionary = stage.sample(0)
+			if bool(model.takeoff_gate(Vector3(float(bs.vel.x), 0.0, float(bs.vel.z))).ok):
+				_space_edge = true
+				return true
 		return false
-	if event is InputEventMouseMotion and model != null and model.airborne() and event.button_mask == 0:
+	if event is InputEventMouseMotion and model != null and model.airborne() and event.button_mask == 0 and nav == null:
 		_mouse_dx += event.relative.x
 		_mouse_dy += event.relative.y
 	return false
@@ -194,33 +212,62 @@ func tick(dt: float) -> void:
 	var base: Dictionary = stage.sample(0)
 	model.cruise_style = cruise_style
 	model.landing_style = landing_style()
+	model.infinite_flight = infinite_flight
 	if model.mode == "ground":
 		if _space_edge and stage.cur.active < 0 and not Game.movement_blocked():
 			var yaw := float(base.yaw)
-			var r := model.takeoff(base.pos, base.vel, Vector2(sin(yaw), cos(yaw)))
+			var heading := Vector2(sin(yaw), cos(yaw))
+			var r: Dictionary
+			if _c_airborne_by_jump():
+				r = model.takeoff(base.pos, base.vel, heading)          # already in the air by a jump (the second press): fly from there
+			else:
+				r = model.begin_launch(base.pos, base.vel, heading, Callable(Game, "visual_ground"))     # crouch, push, wings, one downstroke
 			if r.ok:
 				_begin_flight(" (burst)" if r.burst else "")
 			else:
 				_say(r.reason)
-	else:
+				pending_goal = null
+		elif pending_goal != null and not _space_edge:
+			pending_goal = null                                          # an order from the ground that never took off
+	if model.mode != "ground":
+		if pending_goal != null:
+			_start_order(pending_goal)
+			pending_goal = null
 		if stage.cur.active >= 0:
 			_abort("a fight started: flight ended")
 		else:
-			if _space_edge:
+			if _space_edge and model.mode != "launch":
 				model.press_flap()
 			var turn := float(k.get("turn", 0.0))
-			_wingover_trigger(turn, int(k.get("wingover", 0)))
 			var pitch := float(k.get("pitch", 0.0))
-			if keys_override == null and dt > 0.0:
-				# the mouse commands like the keys: sideways movement is the roll rate (right = D), up / down is the pitch (up = W)
-				var gain := 1.0 - exp(-dt / 0.12)
-				_mouse_turn = lerpf(_mouse_turn, clampf(_mouse_dx / dt / MOUSE_FULL, -1.0, 1.0), gain)
-				_mouse_pitch = lerpf(_mouse_pitch, clampf(_mouse_dy / dt / MOUSE_FULL, -1.0, 1.0), gain)
-				turn = clampf(turn + _mouse_turn, -1.0, 1.0)
-				pitch = clampf(pitch + _mouse_pitch, -1.0, 1.0)
+			var want_flap := bool(k.get("flap", false))
+			var want_dive := bool(k.get("dive", false))
+			if nav != null:
+				if absf(turn) > 0.01 or absf(pitch) > 0.01 or want_dive:
+					cancel_order()                                        # any manual A / D / W / S / Ctrl gives the flight back to the player
+				elif model.mode != "launch":
+					var cmd: Dictionary = nav.command(model, dt, Callable(Game, "visual_ground"), Callable(self, "_top_at"))
+					turn = float(cmd.turn)
+					pitch = float(cmd.pitch)
+					want_dive = bool(cmd.dive)
+					want_flap = want_flap or bool(cmd.flap)
+					model.cruise_style = str(cmd.style) if str(cmd.style) != "" else cruise_style
+					_turn_prev = 0.0
+				else:
+					turn = 0.0
+					pitch = 0.0
+			if nav == null:
+				_wingover_trigger(turn, int(k.get("wingover", 0)))
+				if keys_override == null and dt > 0.0:
+					# the mouse commands like the keys: sideways movement is the roll rate (right = D), up / down is the pitch (up = W)
+					var gain := 1.0 - exp(-dt / 0.12)
+					_mouse_turn = lerpf(_mouse_turn, clampf(_mouse_dx / dt / MOUSE_FULL, -1.0, 1.0), gain)
+					_mouse_pitch = lerpf(_mouse_pitch, clampf(_mouse_dy / dt / MOUSE_FULL, -1.0, 1.0), gain)
+					turn = clampf(turn + _mouse_turn, -1.0, 1.0)
+					pitch = clampf(pitch + _mouse_pitch, -1.0, 1.0)
 			_mouse_dx = 0.0
 			_mouse_dy = 0.0
-			var ev := model.step(dt, {"flap": bool(k.get("flap", false)), "dive": bool(k.get("dive", false)), "pitch": pitch, "roll": -turn}, Callable(Game, "visual_ground"))
+			var ev := model.step(dt, {"flap": want_flap, "dive": want_dive, "pitch": pitch, "roll": -turn}, Callable(Game, "visual_ground"))
 			if ev.landed:
 				_touchdown(ev)
 			if ev.ended:
@@ -274,6 +321,7 @@ func _touchdown(ev: Dictionary) -> void:
 
 
 func _end_flight() -> void:
+	_finish_order()
 	var rc := _send_teleport(true)
 	if rc != 0:
 		# the touchdown spot is inside a rock or tree, or in deep water: the nearest spot the world accepts (rings of 1.5 m up to 9 m)
@@ -299,6 +347,7 @@ func _end_flight() -> void:
 
 
 func _abort(why: String) -> void:
+	cancel_order(false)
 	model.mode = "ground"
 	model.vel = Vector3.ZERO
 	island.player_input.suspended = false
@@ -311,9 +360,10 @@ func _abort(why: String) -> void:
 func _update_wing(dt: float, k: Dictionary) -> void:
 	if wing == null:
 		return
-	var m := "ground"
-	if model.mode in ["glide", "flap", "dive", "flare"]:
-		m = model.mode
+	var m: String = model.wing_mode()
+	if model.take_beat():
+		wing.phase = 0.0                      # the strong downstroke near the top of the take-off jump starts at the top of the stroke
+		wing.amp = maxf(wing.amp, 0.8)
 	wing.step(dt, {"mode": m, "power": 1.0, "pitch": -float(k.get("pitch", 0.0)) if m != "ground" else 0.0, "bank": clampf(model.bank_t / FlightTest.BANK_MAX_T, -1.0, 1.0) if m != "ground" else 0.0})
 	if m != "ground" or wing.deploy > 0.01 or wing.amp > 0.01:
 		_wing_pose_pending = wing.channels()      # written in post_update, after the action layer's own hinge values
@@ -325,7 +375,7 @@ func _update_wing(dt: float, k: Dictionary) -> void:
 
 # ---- the C world ----------------------------------------------------------------------------------------------------------
 func _on_tick(_state: Dictionary) -> void:
-	if model != null and model.mode in ["glide", "flap", "dive", "flare", "skid"]:
+	if model != null and model.mode in ["launch", "glide", "flap", "dive", "flare", "skid"]:
 		_send_teleport()
 
 func _send_teleport(now := false) -> int:
@@ -381,6 +431,129 @@ func altitude() -> float:
 	return maxf(0.0, model.altitude(Callable(Game, "visual_ground")))
 
 
+# ---- click to fly (A147) -------------------------------------------------------------------------------------------------------
+## True when a left click on the ground is a flight order: in the air, in the take-off, or in the jump that the take-off continues.
+func accepts_order() -> bool:
+	if not available() or not has_wings() or model == null:
+		return false
+	return model.active() or _c_airborne_by_jump() or _space_edge
+
+## The reason a mark cannot be landed on ("" = it can): the sea, a lake or a deep river, or ground too steep to rest on.
+func blocked_reason(hit: Vector3) -> String:
+	var d = Game.data
+	if d == null:
+		return ""
+	var k: int = d.cell_index(hit.x, hit.z)
+	if d.is_sea(k) or d.is_pond(k) or d.river_class(k) >= 3:
+		return Strings.t("fl_reason_sea")
+	if d.normal(hit.x, hit.z).y < 0.621:
+		return Strings.t("fl_reason_steep")
+	return ""
+
+## A click on the ground at `hit` (follow: the held button moves the mark). Returns the mark actually ordered ({goal, moved, reason}).
+func order_to(hit: Vector3, follow := false) -> Dictionary:
+	var plan: Dictionary = FlightNav.plan_goal(hit, Callable(self, "blocked_reason"), 190.0)
+	var goal: Vector2 = plan.goal
+	if plan.moved:
+		_say(Strings.t("fl_go_moved", [plan.reason]))
+	var at := Vector3(goal.x, hit.y, goal.y)
+	if model.active() and model.mode != "launch":
+		if nav == null:
+			_start_order(goal)
+		else:
+			nav.set_goal(goal)
+	else:
+		pending_goal = goal                                             # a click during the take-off is remembered
+	_mark(at, follow)
+	return plan
+
+## An order from the ground (console, tests): take off, then fly there.
+func fly_to(goal: Vector2) -> void:
+	pending_goal = goal
+	_space_edge = true
+
+func _start_order(goal: Vector2) -> void:
+	nav = FlightNav.new(goal)
+	if message_t <= 0.0:
+		_say(Strings.t("fl_go"))
+
+func cancel_order(announce := true) -> void:
+	pending_goal = null
+	if nav == null:
+		return
+	nav = null
+	orders_cancelled += 1
+	_clear_mark(false)
+	if announce:
+		_say(Strings.t("fl_go_cancel"))
+
+func _finish_order() -> void:
+	if nav == null:
+		return
+	var miss: float = Vector2(model.pos.x, model.pos.z).distance_to(nav.goal)
+	last_order = {"goal": nav.goal, "end": Vector2(model.pos.x, model.pos.z), "miss": miss, "arrived": true}
+	_say(Strings.t("fl_go_arrived", ["%.0f" % miss]))
+	print("flight: order done, %.1f m from the mark" % miss)
+	nav = null
+	_clear_mark(true)
+
+func _marks():
+	return island.get("ground_marks") if island != null else null
+
+func _mark(at: Vector3, follow: bool) -> void:
+	var gm = _marks()
+	if gm == null:
+		return
+	if follow:
+		gm.follow_marker(at)
+	else:
+		gm.move_marker(at)
+
+func _clear_mark(arrived: bool) -> void:
+	var gm = _marks()
+	if gm != null:
+		gm.clear_move(arrived)
+
+## Height of the highest tree or rock top over (x, z), or -1e9: the autopilot flies over them (the C world has no trees to ask).
+func _top_at(x: float, z: float) -> float:
+	if not _tops_built:
+		_build_tops()
+	var best := -1e9
+	var cx := int(floor(x / TOP_CELL))
+	var cz := int(floor(z / TOP_CELL))
+	for i in range(cx - 1, cx + 2):
+		for j in range(cz - 1, cz + 2):
+			var cell: Array = _tops.get(Vector2i(i, j), [])
+			for e in cell:
+				var dx: float = x - float(e[0])
+				var dz: float = z - float(e[1])
+				if dx * dx + dz * dz <= float(e[2]) * float(e[2]):
+					best = maxf(best, float(e[3]))
+	return best
+
+const TOP_CELL := 16.0
+const ROCK_IDS := ["boulder", "scree", "outcrop"]
+
+func _build_tops() -> void:
+	_tops_built = true
+	_tops.clear()
+	var props = island.get("props") if island != null else null
+	if props == null:
+		return
+	for rec in props.records:
+		var id: String = str(rec.id)
+		var form: String = "rock" if id in ROCK_IDS else str(props.recipe.get(id, {}).get("form", ""))
+		if form != "tree" and form != "rock":
+			continue
+		var p: Vector3 = rec.p
+		var h: float = float(rec.height)
+		var r := clampf(h * 0.3, 1.5, 8.0) + 1.0                      # the crown, with a metre to spare
+		var key := Vector2i(int(floor(p.x / TOP_CELL)), int(floor(p.z / TOP_CELL)))
+		if not _tops.has(key):
+			_tops[key] = []
+		(_tops[key] as Array).append([p.x, p.z, r, p.y + h])
+
+
 # ---- HUD, messages -------------------------------------------------------------------------------------------------------
 func _say(text: String) -> void:
 	message = text
@@ -421,7 +594,7 @@ func _set_mul(which: String, v: float) -> void:
 		model.cd0_mul = _cd0_mul
 
 func register_console(r) -> void:
-	r.register("fly", "[on|off|report|land|wingover [l|r]|cruise flapglide|continuous|landing flare|run|auto]", "flight test: toggle it, print the wing numbers, or end a flight", func(a):
+	r.register("fly", "[on|off|report|land|go x z|wingover [l|r]|cruise flapglide|continuous|landing flare|run|auto]", "flight test: toggle it, print the wing numbers, or end a flight", func(a):
 		var sub: String = a[0] if a.size() > 0 else ""
 		if sub == "off":
 			if active():
@@ -433,6 +606,11 @@ func register_console(r) -> void:
 			if not has_wings():
 				return r.ok("flight test on, but the player has no wings (add wing_glider, wing_vane, wing_insect or wing_flap in the creator)")
 			sub = "report"
+		if sub == "go" and a.size() > 2:
+			if not has_wings():
+				return r.fail("the player has no wings")
+			fly_to(Vector2(float(a[1]), float(a[2])))
+			return r.ok("flying to %.0f %.0f" % [float(a[1]), float(a[2])])
 		if sub == "land" and active():
 			_abort("flight ended")
 			return r.ok("landed")
