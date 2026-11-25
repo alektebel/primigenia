@@ -351,7 +351,9 @@ func _friend() -> void:
 				last_say = tick()
 				say("friend pursuit: me %.0f,%.0f d %.1f order %d blocked %s speed %.2f" % [float(me().x), float(me().z), dist_to(target), int(state().order.verb), str(state().get("blocked", "")), float(me().speed)])
 			var act: Dictionary = state().social.action
-			if tick() != last_run_tick and dist_to(target) > 9.0 and int(act.verb) == 0:
+			if tick() != last_run_tick and dist_to(target) >= 8.0 and int(act.verb) == 0:
+				# (8 m, not 9: the beat keys below start under 8 m, so a creature that backs off to 8-9 m after a skill left the bot standing
+				# on WAIT in a dead band, forever, with no order and no key; the UI's pursuit is a one-shot that ends at its stop distance)
 				# A54: a timid creature flees at its run speed from 12 m, faster than the starter walks (the UI's pursuit walks); the bot runs the
 				# gap down (an approach order with sprint) and the pursuit takes over for the last metres, like a player holding Shift
 				last_run_tick = tick()
