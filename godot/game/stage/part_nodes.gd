@@ -122,9 +122,13 @@ func setup(bridge: Node, ground: Callable) -> void:
 				mesh.add_child(spike)
 		var label := Label3D.new()
 		label.text = _label(node)
-		label.position.y = 1.5
-		label.font_size = 32
+		label.position.y = 1.05   # just above the find (mound 0.1 m, spined fossil tips 0.9 m)
+		label.font_size = 22
+		label.pixel_size = 0.005   # 0.11 m of type (was 32 px = 0.16 m)
+		label.outline_size = 8
+		label.outline_modulate = Color(0.05, 0.04, 0.03, 0.95)
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
 		mesh.add_child(label)
 		markers[int(node.id)] = {"mesh": mesh, "label": label}
 	stage.ticked.connect(_tick)
