@@ -533,6 +533,31 @@ static void step5(void){
     }
 }
 
+/* ---- step 6: joins both ways ---- */
+static void step6(void){
+    /* a wild creature starts on the player (the player gave no order): a friend of the same species helps */
+    {
+        const Spot c[2]={{3,4.5f,0},{3,-4,0}};
+        arena(c,2,1);
+        w.debug_flags|=CP_STAGE_FLAG_GOD;
+        w.wild[0].profile.hp=w.wild[0].hp=100000;
+        assert(w.order.verb==CP_STAGE_NONE);
+        for(int t=0;t<200&&w.active<0;t++)cp_stage_step(&w,NULL);
+        assert(w.active==0);
+        assert(w.pack.mode[0]==CP_PACK_FIGHT&&w.combat.n==3);
+        assert(w.pack.exempt_all==0&&w.pack.exempt_species==-1);
+        PASS("a wild creature that starts on the player is fought by the player and its friends");
+    }
+    /* the player starts on a wild creature of another species: the friend joins */
+    {
+        const Spot c[2]={{3,9,0},{2,-4,0}};
+        arena(c,2,0);
+        assert(cp_stage_command(&w,"attack #1 bite")==0);
+        steps(3);
+        assert(w.active==0&&w.pack.mode[0]==CP_PACK_FIGHT&&w.pack.exempt_species==3);
+        PASS("a fight the player starts on another species is joined");
+    }
+}
 
 int main(void){
     step1();
@@ -541,6 +566,7 @@ int main(void){
     step3();
     step4();
     step5();
+    step6();
     printf("pack: all passed\n");
     return 0;
 }
