@@ -787,6 +787,7 @@ func _profile__update_actors(dt: float) -> void:
 		flight.post_update(dt)
 	var p: Dictionary = player_sample() if flight != null else player_pose
 	player_pos = p.pos
+	RenderingServer.global_shader_parameter_set("foliage_focus", Color(player_pos.x, player_pos.y + 0.7, player_pos.z, 1.0))   # flora.gdshader dithers foliage out of the line of sight
 	var occ := []
 	if occluders_enabled:
 		for id in hosts:
