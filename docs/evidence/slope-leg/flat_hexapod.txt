@@ -1,0 +1,6 @@
+hexapod   up     walk  0 | 177 1.3 |   0.0 -31.6  -1.0 -42.4 -52.9 -64.2 |   -9.9    4.2   0 |    1.2   -7.2 | 0.96 0.67 | 0  t=0.27 d/L=0.69 knee-hip y=-1.3 cm L=88 cm side=-1 swing_u=0.48 st=8
+hexapod   up     run   0 | 177 3.8 |   0.0 -21.9  -1.0 -27.3 -51.1 -42.8 |    6.2    2.3   0 |    1.1  -16.0 | 0.99 0.54 | 0  t=0.47 d/L=0.63 knee-hip y=15.9 cm L=88 cm side=1 swing_u=0.00 st=8
+hexapod   down   walk  0 | 177 1.3 |   0.0 -31.6  -1.0 -42.4 -52.9 -64.2 |   -9.9    4.2   0 |    1.2   -7.2 | 0.96 0.67 | 0  t=0.27 d/L=0.69 knee-hip y=-1.3 cm L=88 cm side=-1 swing_u=0.48 st=8
+hexapod   down   run   0 | 177 3.8 |   0.0 -21.9  -1.0 -27.3 -51.1 -42.8 |    6.2    2.3   0 |    1.1  -16.0 | 0.99 0.54 | 0  t=0.47 d/L=0.63 knee-hip y=15.9 cm L=88 cm side=1 swing_u=0.00 st=8
+hexapod   across walk  0 | 177 1.3 |   0.0 -31.6  -1.0 -42.4 -52.9 -64.2 |   -9.9    4.2   0 |    1.2   -7.2 | 0.96 0.67 | 0  t=0.27 d/L=0.69 knee-hip y=-1.3 cm L=88 cm side=-1 swing_u=0.48 st=8
+hexapod   across run   0 | 177 3.8 |   0.0 -21.9  -1.0 -27.3 -51.1 -42.8 |    6.2    2.3   0 |    1.1  -16.0 | 0.99 0.54 | 0  t=0.47 d/L=0.63 knee-hip y=15.9 cm L=88 cm side=1 swing_u=0.00 st=8

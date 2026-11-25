@@ -17,6 +17,8 @@ const RAMP_Z0 := 40.0
 const RAMP_SPACING := 4.8
 const RAMP_HALF := 2.0
 const START_Z := -100.0
+## Probe-only: > 0 replaces the whole field by a plane of this slope rising towards +x between x = -30 and 30 (a long side slope for slope_probe.gd; 0 = the zoo).
+static var plane_deg := 0.0
 const NAMES := ["figure8", "zigzag", "steps", "uturn", "ramps", "all"]
 
 static func lane_x(i: int, count: int) -> float:
@@ -30,6 +32,9 @@ static func ramp_len(k: int) -> float:
 
 # Ground height at a world point for a zoo of `count` lanes.
 static func height(x: float, z: float, count: int) -> float:
+	if plane_deg > 0.0:
+		var tn := tan(deg_to_rad(plane_deg))
+		return BASE_H + 30.0 * tn + tn * clampf(x, -30.0, 30.0)
 	var i := clampi(int(round(x / LANE_W + float(count - 1) * 0.5)), 0, count - 1)
 	var lx := x - lane_x(i, count)
 	var h := BASE_H
