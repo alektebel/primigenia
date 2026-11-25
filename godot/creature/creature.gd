@@ -500,7 +500,12 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	var fv := Vector3(pose["f"][0], pose["f"][1], pose["f"][2])
 	var a: float = max(.12, kv.length())
 	var b: float = max(.12, (fv - kv).length())
-	var segs := maker.make_leg(p["type"], pose, A["p"], a, b)
+	# Root direction: from the hip on the skin towards the body axis, in the limb's own space at rest (owner e165fe / 72aad0).
+	var kd := Vector3(kv.x * sg, kv.y, kv.z).normalized()
+	var inward_local := Quaternion(Vector3.DOWN, kd).inverse() * (-(A["n"] as Vector3))
+	if fitted and sg < 0:
+		inward_local.x = -inward_local.x
+	var segs := maker.make_leg(p["type"], pose, A["p"], a, b, inward_local)
 	var leg := CreatureLegChain.new()
 	var mode := float(bio["limbs"][pi]["mode"]) if bio.get("limbs", {}).has(pi) else 1.0
 	leg.upper_mat = _limb_skin(segs["up"], 1, a, mode)

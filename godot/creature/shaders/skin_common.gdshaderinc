@@ -132,6 +132,10 @@ void fragment() {
 		float freq = uScale * 1.7 * (0.7 / max(body_r, 0.05));
 		float px = length(fwidth(rp)) * freq;           // cells per pixel: detail fades before it aliases
 		float fade = 1.0 - smoothstep(0.22, 0.8, px);
+		// Owner 72aad0 "texture looks a bit wrong": the pores run at 5x the cell frequency but shared the cell fade, so from the
+		// creator's distance they were 2-3 samples per pixel and showed as sandpaper speckle in colour, roughness and normal.
+		// They now fade on their own footprint (5 x px: gone by 0.25 cycles per pixel) before they alias.
+		float pfade = 1.0 - smoothstep(0.015, 0.05, px);
 		// ---- Turing pattern (object-space, physical scale) ----
 		float tex = 0.5;
 		if (tur_kind > .5) {
@@ -161,11 +165,11 @@ void fragment() {
 		vec2 w1 = wor(rp * freq);
 		float sh = smoothstep(0.0, 0.2, w1.y - w1.x);
 		float plate = smoothstep(0.0, 0.55, w1.y - w1.x);
-		float pores = n3(rp * freq * 5.0);
+		float pores = mix(0.5, n3(rp * freq * 5.0), pfade);
 		float cre = n3(rp * freq * 0.45 + n3(rp * freq * 0.2) * 3.0);
 		float wr = 1.0 - abs(2.0 * cre - 1.0);
-		float hgt = scale_amt * plate * 0.085 + pores * 0.025 + wrinkle * wr * wr * 0.22;
-		hgt *= fade / freq;
+		float hgt = scale_amt * plate * 0.085 * fade + (pores - 0.5) * 0.025 * pfade + wrinkle * wr * wr * 0.22 * fade;
+		hgt /= freq;
 		hgt -= vAct.z * 0.05;                 // segment grooves of an exoskeleton read in the normal too
 		sk *= mix(1.0, mix(0.86, 1.0, sh), scale_amt * 0.7 * fade) * (0.95 + 0.1 * pores);
 		// plates of an exoskeleton: dark joint rings, polished sclerites

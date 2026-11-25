@@ -889,8 +889,11 @@ func _creator_shape(type: String, p: Dictionary, r: float, s: float, context: Di
 
 ## rig.js legMeshes(): returns {up, lo, ft} Node3D groups. `up` hangs from the
 ## hip along local -Y for length a, `lo` from the knee for b, `ft` sits at the sole.
-func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float) -> Dictionary:
+func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inward := Vector3.ZERO) -> Dictionary:
 	var w: float = p["w"]
+	# Knee ball: today 1.08 w; F10 "joints" keeps 75/55/40 % of its excess over 0.6 w (the thin shank). Both limb tubes end at or
+	# inside the ball, so no gap opens however far the knee bends (owner 456212).
+	var rk := CreatureJoints.eased(w * 1.08, w * .6)
 	var kind: String = meta(type).get("foot", "garra")
 	var up := Node3D.new()
 	up.name = "upper"
@@ -898,9 +901,9 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float) -> Di
 	lo.name = "lower"
 	var ft := Node3D.new()
 	ft.name = "foot"
-	_mesh(_upper_limb(w, a).skinify(o, .15), "skin", up)
-	_mesh(CreatureGeo.cylinder(w, w * .6, b, 14, 4).translate(0, -b / 2, 0).skinify(o, .05), "skin", lo)
-	_mesh(CreatureGeo.ell(w * 1.08, w * 1.08, w * 1.08).skinify(o, .1), "skin", lo)
+	_mesh(_upper_limb(w, a, minf(w * 1.02, rk * .97), inward).skinify(o, .15), "skin", up)
+	_mesh(CreatureGeo.cylinder(minf(w, rk * .95), w * .6, b, 14, 4).translate(0, -b / 2, 0).skinify(o, .05), "skin", lo)
+	_mesh(CreatureGeo.ell(rk, rk, rk).skinify(o, .1), "skin", lo)
 	if kind in ["runner", "sucker", "spring", "cloven", "gecko"]:
 		_creator_foot(kind, w, o, lo, ft, b)
 	elif kind == "pezuna":
@@ -924,7 +927,9 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float) -> Di
 
 ## Upper limb as one lathe along -Y: a flared root buried in the body (a fillet where limb meets torso, no ball), a
 ## taper to the knee and a mild muscle swell. Replaces the old cylinder + thigh ellipsoid that read as a separate blob.
-static func _upper_limb(w: float, a: float) -> CreatureGeo:
+static func _upper_limb(w: float, a: float, knee_r: float = -1.0, inward := Vector3.ZERO) -> CreatureGeo:
+	if knee_r < 0.0:
+		knee_r = w * 1.02
 	var n := 14
 	var pts := []
 	var rad := []
@@ -932,14 +937,21 @@ static func _upper_limb(w: float, a: float) -> CreatureGeo:
 	# hip on the skin, so on a thin chest its rim stuck out as a flat sail ("shoulders detached", owner note e165fe).
 	var r0: float = w * 1.3 * 1.4
 	var e0: float = w * 0.9                      # straight run behind the hip before the dome starts
+	# Owner 72aad0 / e165fe, still open after A54: the dome went straight UP from the hip while the hip sits on the flank, so on a
+	# slim torso a ball of 1.8 w hung beside the body, not inside it. With `inward` (the way to the body axis, in limb space, from
+	# CreatureParts.make_leg) the root runs into the torso and its dome centre sits about one radius deep.
+	var dir := Vector3.UP
+	if inward.length_squared() > .01:
+		dir = inward.normalized()
+		e0 = r0 * .95
 	var cap_n := 6
 	for j in cap_n:
 		var ph := 1.36 * float(cap_n - j) / float(cap_n)     # tip first; the pole itself (90 deg) is drawn at 78 deg
-		pts.append(Vector3(0, e0 + r0 * sin(ph), 0))
+		pts.append(dir * (e0 + r0 * sin(ph)))
 		rad.append(r0 * cos(ph))
 	for i in n:
 		var u := float(i) / (n - 1)
-		var taper := lerpf(1.3, 1.02, u * u * (3.0 - 2.0 * u))
+		var taper := lerpf(1.3, knee_r / w, u * u * (3.0 - 2.0 * u))
 		var swell := 1.0 + .08 * sin(PI * clampf(u / .75, 0.0, 1.0))
 		var flare := 1.0 + .4 * exp(-u / .06)
 		pts.append(Vector3(0, -a * u, 0))
