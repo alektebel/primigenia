@@ -34,3 +34,18 @@ Tolerances (all in the test header): uphill 4% of a cell; mouth = height 0 to 0.
 - The ribbons were not compared pixel by pixel to the test's chains: `rivers.gd` was re-implemented in C from reading it, not run.
 - Seeds other than 1, 7, 42 and sizes other than 1536 (n 512 is faster but was not run on the island).
 - `cp_stage_water_depth` was not called; its rule (height <= 0 or level - height > 0.5 m) was copied.
+
+## Ponds and circularity (seed 1, n 1536; read-only, nothing changed)
+Pond = connected standing water (level - height > 0.5 m, not river, 8-connected), 102 bodies of >= 9 cells, 2,623 of any size. Circularity 4*pi*A/P^2 with P = cell-edge count * pi/4 (exact for a disc; digital edge counts alone cap a disc at 0.64). `seed1-ponds-nest-valley.jpg` is the top-down view (ponds light blue).
+
+| pond | centre (m) | area m2 | circularity | depth |
+|---|---|---|---|---|
+| A, nest valley floor | (0, 0) | 4548 (r about 38 m) | 1.03 | up to 2.7 m |
+| B, nest lake | (-69, 32) | 2137 (r about 27 m) | 1.02 | up to 30 m |
+| next 13 largest (1071 to 220 m2) | (382,-424) ... | | 0.08 to 0.42, median 0.2 | 1.9 to 5.5 m |
+All 102 bodies: median 0.27. Only A and B are round; both lie in the protected nest valley, the rest are irregular gully hollows. The two circles are the "perfectly circular pond".
+
+Where the shape comes from:
+- B is the lake bowl: `nest.lake` in `data/islands/star_massif.island.json:12` (x_dm -1500, y_dm 700, r_dm 680, depth_cm 3400) -> `lake_x_m/lake_radius_m/lake_depth_m` (island_desc.c:255-258) -> `h -= lake_depth * (1 - smoothstep(0.2 r, r, distance))` (terrain.c:574): a radially symmetric bowl, 34 m deep, filled to its rim by `flow_accum`. It is also held out of erosion (`protect_mask`, terrain.c:702-712, radius 1.25 r to 1.9 r) and out of river carving (terrain.c:1552). Setting `lake_depth_cm` to 0 in a copy of the desc removes pond B (height at (-69,32) goes 11.3 to 44.7 m). Unexplained: the pond is centred about (+81, -38) m from the authored lake centre (-150, 70); the bowl is cut into a slope and the fill level spills at the low rim, so only the part below the spill level is water.
+- A is not a lake: it stays with lake depth 0 (level 42.68 vs bed 42.12 m at the origin). It is the flat floor of the nest valley (`nest` r_dm 1900, floor_cm 4200 -> `valley_radius_m 300`, `valley_floor_m 42`, island_desc.c:253-254, protect mask terrain.c:702-712), a circle centred on the origin, flooded 0.5 to 2.7 m by the router because the floor is flat and slightly dished. Sim sees it as pond (> 0.5 m).
+- `lk.c`-style check only: both findings come from regenerating the desc with the field changed in a scratch copy, not from reading a debugger; the scratch program is not committed.
