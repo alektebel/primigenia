@@ -26,7 +26,7 @@ uniform int debug = 0;                        // 1 = land mask only (the "same w
 
 
 float ss(float a, float b, float x) { return smoothstep(a, b, x); }
-const float GAIN[6] = float[6](1.1, 0.70, 0.78, 0.86, 0.75, 0.56);   // sun irradiance multiplier per epoch (exposure is fixed within an epoch)
+const float GAIN[6] = float[6](1.1, 0.84, 0.87, 0.89, 0.80, 0.74);   // sun irradiance multiplier per epoch (exposure is fixed within an epoch)
 float key6(float e, float k[6]) {
 	float x = clamp(e, 0.0, 4.9999);
 	int i = int(floor(x));
@@ -37,15 +37,16 @@ void vertex() {
 	POSITION = vec4(VERTEX.xy, 0.0, 1.0);   // one full-frame quad; the sphere is intersected analytically (orthographic view), so there is no mesh seam
 }
 
+const float RIMK = 3.2;   // round 4: the round 3 LUT stays, its strength was too low (thin bright blue limb on the lit side)
 const float BMAX = 1.01512;   // top of the atmosphere over the ground radius (6714 / 6614 km)
 
 // sun colour at the ground: Kasten-Young air mass through the canon atmosphere's vertical optical depth (Rayleigh x1.6, Mie x1.5, ozone)
 vec3 sun_ground(float L) {
 	float c = clamp(L, 0.0, 1.0);
-	float vis = ss(-0.02, 0.07, L);
+	float vis = ss(-0.10, 0.14, L);
 	float m = 1.0 / (c + 0.50572 * pow(max(96.07995 - degrees(acos(c)), 0.5), -1.6364));
 	vec3 tau = vec3(0.0705, 0.1650, 0.4020) + vec3(0.0151) + vec3(0.0165, 0.0480, 0.0022);
-	return exp(-tau * 0.42 * m) * vis;   // 0.62: the sun's own path is thinner than the canon optical depth suggests once multiple scattering lights the twilight
+	return exp(-tau * 0.26 * m) * vis;   // 0.62: the sun's own path is thinner than the canon optical depth suggests once multiple scattering lights the twilight
 }
 vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 
@@ -134,10 +135,10 @@ void fragment() {
 	float mlat = 0.5 + 0.35 * cos(radians(lat_deg * 6.0));   // wet at the equator and 60 degrees, dry at 30
 	float moist = clamp(geo.g * 0.75 + mlat * 0.55 - 0.04 - alt * 0.12, 0.0, 1.0);
 	float cold = ss(50.0, 76.0, alat + 24.0 * alt);
-	vec3 desert = mix(vec3(0.30, 0.22, 0.125), vec3(0.42, 0.32, 0.19), pat);
-	vec3 steppe = mix(vec3(0.165, 0.150, 0.075), vec3(0.245, 0.215, 0.105), pat);
-	vec3 grass = mix(vec3(0.060, 0.110, 0.030), vec3(0.115, 0.170, 0.045), pat);
-	vec3 forest = mix(vec3(0.016, 0.046, 0.014), vec3(0.036, 0.080, 0.024), pat);
+	vec3 desert = mix(vec3(0.36, 0.26, 0.145), vec3(0.50, 0.38, 0.21), pat);
+	vec3 steppe = mix(vec3(0.19, 0.17, 0.075), vec3(0.30, 0.27, 0.10), pat);
+	vec3 grass = mix(vec3(0.062, 0.150, 0.030), vec3(0.200, 0.270, 0.055), pat);
+	vec3 forest = mix(vec3(0.022, 0.075, 0.016), vec3(0.085, 0.155, 0.030), pat);
 	vec3 boreal = mix(vec3(0.020, 0.040, 0.028), vec3(0.034, 0.056, 0.036), pat);
 	vec3 tundra = mix(vec3(0.095, 0.090, 0.068), vec3(0.150, 0.140, 0.105), pat);
 	vec3 rock = mix(vec3(0.105, 0.092, 0.082), vec3(0.205, 0.180, 0.160), pat * 0.7 + 0.3 * alt);
@@ -159,8 +160,8 @@ void fragment() {
 	// ---- sea: near black blue, shallow water only in a narrow band at the coast
 	float depth = max(-cd, 0.0);
 	float sh = 1.0 - ss(0.0, 10.0, depth);
-	vec3 deepc = mix(vec3(0.0055, 0.0200, 0.0560), vec3(0.0080, 0.0290, 0.0750), dt.a);
-	vec3 seac = mix(deepc, vec3(0.020, 0.085, 0.100), sh * sh * 0.75);
+	vec3 deepc = mix(vec3(0.0100, 0.0420, 0.1300), vec3(0.0150, 0.0600, 0.1700), dt.a);
+	vec3 seac = mix(deepc, vec3(0.040, 0.170, 0.200), sh * sh * 0.45);
 	vec3 oc = mix(vec3(0.004, 0.005, 0.007), seac, veg);
 	vec3 alb = mix(oc, ld, lm);
 	float relief = mix(1.0, bump, lm);
@@ -174,7 +175,7 @@ void fragment() {
 	// ---- light: sun through the air (reddens towards the terminator), a little skylight, then the surface
 	float SE = key6(e, GAIN);
 	vec3 tsun = sun_ground(L);
-	float Lp = max(L, 0.0);
+	float Lp = clamp((L + 0.10) / 1.10, 0.0, 1.0);   // wrapped: the light reaches the terminator, so two thirds of the disc read as lit
 	vec3 sunl = tsun * SE * (Lp * (1.0 - 0.45 * cshade) * relief);
 	vec3 skyl = vec3(0.30, 0.46, 0.80) * 0.10 * SE * ss(-0.30, 0.30, L) * (0.6 + 0.4 * relief);
 	float al = dot(alb, vec3(0.299, 0.587, 0.114));
@@ -198,7 +199,7 @@ void fragment() {
 
 	// ---- clouds, lit by the same sun with a self-shadow, a blue ambient and a grey underside
 	vec3 ccol = mix(vec3(0.62, 0.65, 0.72), vec3(0.93, 0.93, 0.91), ss(0.05, 0.85, c1.r));
-	vec3 cl = ccol * 2.0 * (tsun * SE * (0.20 + 0.80 * Lp) * (1.0 - 0.60 * selfsh) + skyl * 1.6 + vec3(0.0016, 0.0022, 0.0040) * (1.0 - day) * 0.8);
+	vec3 cl = ccol * 1.5 * (tsun * SE * (0.20 + 0.80 * Lp) * (1.0 - 0.60 * selfsh) + skyl * 1.6 + vec3(0.0016, 0.0022, 0.0040) * (1.0 - day) * 0.8);
 	surf = mix(surf, cl, ss(0.12, 0.78, lowc) * 0.95 * (1.0 - 0.30 * smog));
 	vec3 hc = vec3(0.90, 0.92, 0.95) * (tsun * SE * (0.25 + 0.75 * Lp) + skyl * 1.2 + vec3(0.0012, 0.0018, 0.0032) * (1.0 - day));
 	surf = mix(surf, hc, highc * 0.7);
@@ -241,13 +242,14 @@ void fragment() {
 		vec4 at2 = texture(atmo_t, vec2(bu, (s0 + 1.0 + tqc) / 6.0));
 		at = mix(at, at2, ss(0.0, 1.0, ef));
 	}
-	vec3 ins = at.rgb * at.rgb * 6.0 * SE;
+	vec3 ins = at.rgb * at.rgb * 6.0 * mix(1.0, RIMK, ss(0.82, 0.995, rr)) * SE;   // stronger only at the limb
 	vec3 tv = pow(vec3(max(at.a, 1e-4)), vec3(0.43, 1.0, 2.44));
 	vec3 col = surf * tv + ins * mix(vec3(1.0), vec3(1.15, 0.85, 0.55), prim * 0.8 + smog * 0.5);
-	col += vec3(0.004, 0.010, 0.008) * pow(1.0 - n.z, 4.0) * night * (1.0 - 0.5 * day);   // faint airglow on the night limb
+	col += vec3(0.010, 0.026, 0.065) * pow(1.0 - n.z, 4.0) * night * veg;   // round 4: a faint blue limb that fades round to the night side
 	col += vec3(1.0, 0.62, 0.34) * prim * 0.30 * pow(Lp, 5.0) * day * hz * SE * 0.2;
 
 	col = pow(aces(col * 1.0), vec3(1.0 / 2.2));
+	if (debug == 9) { col = vec3(lm, cld, 0.0); }
 	if (debug == 4) { col = geo.rgb; }
 	if (debug == 5) { col = c1; }
 	if (debug == 6) { col = sqrt(lt.rgb); }

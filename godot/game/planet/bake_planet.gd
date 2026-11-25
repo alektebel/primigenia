@@ -343,10 +343,10 @@ func _bake_detail() -> void:
 	var img := await _render(code, Vector2i(512, 512), {})
 	_save(img, "planet_detail.png")
 
-# ---------------------------------------------------------------- clouds (round 3)
-## RGB, 2048x1024. Weather, not blobs: R low deck (ITCZ band, storm tracks at 40-60 degrees, fronts as stretched swirls and a dozen cyclones
-## whose noise field is twisted into spirals), G low cumulus (popcorn cells in the trade-wind belts) and thin veils, B high cirrus (long streaks
-## along the parallels, strongest in the jet belts). Clear subtropics. Seamless: everything is 3D noise on the sphere.
+# ---------------------------------------------------------------- clouds (round 4)
+## RGB, 2048x1024. Weather, not strokes (round 3 combed): R low deck (ITCZ band, storm tracks at 40-60 degrees) with six real spiral cyclones
+## (explicit logarithmic arms, a clear eye, broken edges), G cumulus fields in the trade-wind belts plus thin isotropic veils, B faint high cirrus.
+## No anisotropic stretch anywhere, so nothing is combed. Clear subtropics. Seamless: everything is 3D noise on the sphere.
 func _bake_cloud() -> void:
 	var cyc := PackedVector4Array()
 	var cs := PackedFloat32Array()
@@ -354,77 +354,87 @@ func _bake_cloud() -> void:
 	rg.seed = SEED + 77
 	var placed: Array = []
 	var tries := 0
-	while placed.size() < 16 and tries < 4000:
+	while placed.size() < 6 and tries < 4000:
 		tries += 1
-		var tropical := placed.size() >= 12
-		var lat := rg.randf_range(14.0, 22.0) if tropical else rg.randf_range(33.0, 64.0)
+		var tropical := placed.size() >= 4
+		var lat := rg.randf_range(14.0, 22.0) if tropical else rg.randf_range(34.0, 60.0)
 		if rg.randf() < 0.5:
 			lat = -lat
 		var lon := rg.randf_range(-180.0, 180.0)
 		var c := Geom.dir_of(lat, lon)
-		var ok := true
+		var ok := _ang(Geom.dir_of(Geom.HOME_LAT, Geom.HOME_LON), c) > 40.0
 		for q in placed:
-			if _ang(q, c) < (16.0 if not tropical else 12.0):
+			if _ang(q, c) < 50.0:
 				ok = false
 		if not ok:
 			continue
 		placed.append(c)
-		var rad := deg_to_rad(rg.randf_range(5.0, 8.0) if tropical else rg.randf_range(8.0, 14.0))
+		var rad := deg_to_rad(rg.randf_range(6.0, 8.0) if tropical else rg.randf_range(10.0, 15.0))
 		cyc.append(Vector4(c.x, c.y, c.z, rad))
-		cs.append((1.0 if lat > 0.0 else -1.0) * rg.randf_range(1.0, 1.8))
-	while cyc.size() < 16:
+		cs.append((1.0 if lat > 0.0 else -1.0) * rg.randf_range(1.2, 1.8))
+	while cyc.size() < 6:
 		cyc.append(Vector4(0, 1, 0, 0.001))
 		cs.append(0.0)
+	var geo_t := ImageTexture.create_from_image(_load_geo())
 	var code := _shader("""
 	vec3 w = dirof(UV);
 	float lat = asin(w.y);
 	float la = abs(lat);
-	// cyclones: twist the sampling position about each centre, strongest at the middle, so the noise field winds into a spiral
+	float onland = ss(-.8, .8, (texture(geo, UV).b - .5) * 64.);   // clouds gather over land a little more than over the open sea
+	// cyclones: twist the sampling position about each centre so the field winds, plus explicit spiral arms and a clear eye
 	vec3 p = w;
-	for (int i = 0; i < 16; i++) {
+	float arms = 0.;
+	float eye = 1.;
+	for (int i = 0; i < 6; i++) {
 		vec3 c = cyc[i].xyz;
 		float d = acos(clamp(dot(p, c), -1., 1.));
 		float tw = cs[i] * exp(-pow(d / cyc[i].w, 2.) * 0.9);
 		vec3 pc = c * dot(p, c);
 		vec3 pp = p - pc;
 		p = pc + pp * cos(tw) + cross(c, pp) * sin(tw);
+		vec3 t1 = normalize(abs(c.y) > .95 ? cross(c, vec3(1., 0., 0.)) : cross(c, vec3(0., 1., 0.)));
+		vec3 t2 = cross(c, t1);
+		float ang = atan(dot(w, t2), dot(w, t1)) * sign(cs[i]);
+		float dn = max(d / cyc[i].w, .02);
+		float ph = ang * 2. - 2.6 * log(dn + .25);
+		float arm = pow(.5 + .5 * cos(ph), 1.6);
+		float env = exp(-pow(dn / 2.0, 2.));
+		arms = max(arms, arm * env * (1. - exp(-dn * dn * 9.)));
+		eye *= 1. - .85 * exp(-dn * dn * 22.);
 	}
 	// bands by latitude: wet ITCZ, dry subtropics (about 25 degrees), storm tracks near 50, thin polar cover
 	float itcz = exp(-pow((lat - .03) / .13, 2.));
 	float track = exp(-pow((la - .90) / .30, 2.));
 	float dry = exp(-pow((la - .45) / .17, 2.));
-	float band = clamp(.30 + .55 * itcz + .62 * track - .42 * dry, 0., 1.);
-	// frontal stretch: a gentle wave of the sampling position along the parallels
-	vec3 q = p * vec3(2.4, 3.6, 2.4);
-	vec3 wq = q + 1.05 * (vec3(no(q * 1.6 + 3.), no(q * 1.6 + 17.), no(q * 1.6 + 29.)) - .5);
+	float band = clamp(.26 + .50 * itcz + .62 * track - .45 * dry, 0., 1.);
+	vec3 q = p * vec3(2.3, 2.8, 2.3);
+	vec3 wq = q + .55 * (vec3(no(q * 1.6 + 3.), no(q * 1.6 + 17.), no(q * 1.6 + 29.)) - .5);
 	float base = fb(wq * 1.2 + 1.1);
-	float fine = .55 * no(wq * 9. + 5.) + .30 * no(wq * 21. + 2.) + .15 * no(wq * 47. + 9.);
-	float dens = base + .15 * (fine - .5);
-	float thr = .580 - .27 * band;
-	float deck = ss(thr, thr + .20, dens);
-	float thick = fb(wq * 2.3 + 4.) + .35 * (fine - .5);
-	deck *= .50 + .50 * ss(.30, .70, thick);
-	// thin veils: stretched, wide, soft
-	vec3 v = p * vec3(3., 11., 3.);
-	vec3 wv = v + 1.5 * (vec3(no(v * .55 + 1.), no(v * .55 + 9.), no(v * .55 + 4.)) - .5);
-	float vb = fb(wv + 2.7) + .10 * (no(wv * 6. + 3.) - .5);
-	float veil = ss(.42 - .10 * band, .72 - .10 * band, vb) * (.25 + .75 * band);
-	// popcorn cumulus in the trade-wind belts, in patches
+	float fine = .50 * no(wq * 9. + 5.) + .30 * no(wq * 21. + 2.) + .20 * no(wq * 47. + 9.);
+	float dens = base + .26 * (fine - .5) + .22 * arms + .09 * onland - .02;
+	float thr = .600 - .27 * band;
+	float deck = ss(thr, thr + .16, dens) * eye;
+	float thick = fb(wq * 2.3 + 4.) + .30 * (fine - .5);
+	deck *= .55 + .45 * ss(.30, .70, thick);
+	// thin veils: isotropic, wide, soft
+	vec3 v = p * vec3(3., 3.6, 3.);
+	vec3 wv = v + .8 * (vec3(no(v * .55 + 1.), no(v * .55 + 9.), no(v * .55 + 4.)) - .5);
+	float vb = fb(wv + 2.7) + .14 * (fine - .5);
+	float veil = ss(.40 - .06 * band, .60 - .06 * band, vb) * (.45 + .55 * band);
+	// cumulus fields in the trade-wind belts, in patches, broken cells
 	float belt = ss(.10, .22, la) * (1. - ss(.50, .62, la));
-	float patch_ = ss(.40, .62, fb(w * 5. + 8.));
+	float patch_ = ss(.42, .64, fb(w * 5. + 8.));
 	float pop = clamp(pts(w * 15., .60, 8.) + .8 * pts(w * 29., .52, 9.) + .5 * pts(w * 53., .45, 9.), 0., 1.) * belt * patch_;
-	pop = ss(.10, .75, pop) * .9;
+	pop = ss(.12, .75, pop) * .9;
 	float low_cov = max(deck, .0);
-	float g = clamp(max(veil * .85, pop) * (1. - .6 * deck), 0., 1.);
-	// cirrus: long streaks along the parallels, sheared, jet-belt weighted
-	float lon = atan(w.x, w.z);
-	vec3 cq = vec3(cos(lon + .5 * sin(lat * 5.)) * 1.5, sin(lon + .5 * sin(lat * 5.)) * 1.5, lat * 9.);
-	float ci = fb(cq + vec3(3., 7., 1.)) + .06 * (no(cq * vec3(2., 2., 5.) + 4.) - .5);
+	float g = clamp(max(veil * .95, pop) * (1. - .6 * deck), 0., 1.);
+	// cirrus: faint, isotropic, jet-belt weighted
 	float jet = clamp(.30 + .70 * exp(-pow((la - .75) / .35, 2.)) + .5 * itcz, 0., 1.);
-	float cir = ss(.50 - .12 * jet, .80 - .12 * jet, ci) * jet * (.72 + .28 * no(cq * vec3(1., 1., 2.) * 3. + 2.));
+	float ci = fb(w * 3.4 + vec3(3., 7., 1.)) + .12 * (fine - .5);
+	float cir = ss(.52 - .10 * jet, .80 - .10 * jet, ci) * jet * .8;
 	COLOR = vec4(low_cov, g, clamp(cir, 0., 1.), 1.);
-	""", "uniform vec4 cyc[16];\nuniform float cs[16];\n")
-	var img := await _render(code, Vector2i(W, H), {"cyc": cyc, "cs": cs})
+	""", "uniform vec4 cyc[6];\nuniform float cs[6];\nuniform sampler2D geo : filter_linear;\n")
+	var img := await _render(code, Vector2i(W, H), {"cyc": cyc, "cs": cs, "geo": geo_t})
 	_save(img, "planet_cloud.png", true)
 	var d := img.get_data()
 	var c1 := 0

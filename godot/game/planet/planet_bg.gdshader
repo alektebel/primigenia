@@ -12,8 +12,9 @@ uniform vec2 view_px = vec2(1280.0, 720.0);
 uniform vec2 center_px = vec2(1024.0, 432.0);
 uniform float rad_px = 533.0;
 
+const float RIMK = 3.2;
 const float BMAX = 1.01512;
-const float GAIN[6] = float[6](1.1, 0.70, 0.78, 0.86, 0.75, 0.56);
+const float GAIN[6] = float[6](1.1, 0.84, 0.87, 0.89, 0.80, 0.74);
 
 float ss(float a, float b, float x) { return smoothstep(a, b, x); }
 float key6(float e, float k[6]) {
@@ -41,7 +42,7 @@ void fragment() {
 	float prim = 1.0 - ss(0.0, 0.85, e);
 	float spc = ss(4.15, 5.0, e);
 	float smog = ss(3.1, 4.0, e) * (1.0 - 0.65 * spc);
-	float th = 1.0 + prim + smog * 0.5;   // the primordial and smog atmospheres are thicker
+	float th = 1.7 + prim + smog * 0.5;   // round 4: a wider soft halo; the primordial and smog atmospheres are thicker
 	vec3 col = vec3(0.0);
 	float outside = ss(1.0 - 1.5 / rad_px, 1.0, r);
 	if (r >= 1.0 - 1.5 / rad_px) {
@@ -72,10 +73,16 @@ void fragment() {
 				vec4 at2 = texture(atmo_t, vec2(bu, (s0 + 1.0 + tqc) / 6.0));
 				at = mix(at, at2, ss(0.0, 1.0, ef));
 			}
-			vec3 ins = at.rgb * at.rgb * 6.0 * key6(e, GAIN);
+			vec3 ins = at.rgb * at.rgb * 6.0 * RIMK * key6(e, GAIN);
 			ins *= mix(vec3(1.0), vec3(1.15, 0.85, 0.55), prim * 0.8 + smog * 0.5);
 			col += ins * (1.0 + 0.6 * (th - 1.0)) * outside * ss(1.0, 1.0 + 0.4 / rad_px, r);
 		}
+	}
+	if (r >= 1.0) {
+		// round 4: a soft blue halo outside the disc, strongest towards the sun and fading round to the night side (a floor of 15 %)
+		float dpx = (r - 1.0) * rad_px / ref;
+		float side = 0.15 + 0.85 * ss(-0.7, 0.7, dot(p / max(r, 1e-4), normalize(sun_dir.xy + vec2(1e-5))));
+		col += vec3(0.10, 0.24, 0.62) * 0.16 * exp(-dpx / (7.0 * th)) * side * (1.0 - 0.7 * prim) * key6(e, GAIN) / 0.9;
 	}
 	col = pow(aces(col), vec3(1.0 / 2.2));
 	if (spc > 0.01) {

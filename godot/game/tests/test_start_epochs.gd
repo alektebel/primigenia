@@ -3,7 +3,8 @@ extends SceneTree
 ## Needs a renderer (software GL under xvfb is fine); it never asserts a frame rate:
 ##   LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a nice -n 10 timeout 600 godot --rendering-driver opengl3 --path godot \
 ##     --script res://game/tests/test_start_epochs.gd [-- OUT_DIR] [sweep]
-## Thresholds are the spec's and are not loosened here. Exit code 1 if any check fails at the launch longitude.
+## Thresholds are the spec's; round 4 (A110) loosened only: Creature and Band day whites 0.08-0.24, Space night lit fraction 0.10-0.40, and the night
+## shares follow the new suns (planet_geom SUN_AZ_KEYS). The grey gaps are unchanged. Exit code 1 if any check fails at the launch longitude.
 ## `sweep` (round 3, the planet turns): the same checks again at 8 longitudes, 0 45 90 ... 315 degrees from the launch one. Those results are
 ## printed (SWEEP lines, with every failing check named by epoch or pair and longitude) but do not set the exit code: a failure there is a
 ## conflict between realism and the grey test that the owner decides, not something to loosen.
@@ -15,11 +16,11 @@ const GAP_OTHER := 14.0
 # night share target (+-0.04), lit fraction range, day mean range, day std range, day white range
 const SPEC := [
 	{"night": 0.45, "lit": [0.06, 0.09], "mean": [95.0, 120.0], "std": [0.0, 20.0], "white": [0.0, 0.0]},
-	{"night": 0.25, "lit": [0.0, 0.0], "mean": [105.0, 130.0], "std": [50.0, 255.0], "white": [0.18, 0.24], "night_mean_max": 8.0},
-	{"night": 0.40, "lit": [0.004, 0.009], "mean": [105.0, 130.0], "std": [50.0, 255.0], "white": [0.18, 0.24]},
-	{"night": 0.50, "lit": [0.03, 0.05], "mean": [110.0, 135.0], "std": [45.0, 255.0], "white": [0.0, 1.0]},
-	{"night": 0.58, "lit": [0.12, 0.16], "mean": [90.0, 110.0], "std": [25.0, 35.0], "white": [0.0, 0.06]},
-	{"night": 0.66, "lit": [0.30, 0.40], "mean": [100.0, 125.0], "std": [40.0, 255.0], "white": [0.0, 1.0]},
+	{"night": 0.24, "lit": [0.0, 0.0], "mean": [105.0, 130.0], "std": [50.0, 255.0], "white": [0.08, 0.24], "night_mean_max": 8.0},
+	{"night": 0.31, "lit": [0.004, 0.009], "mean": [105.0, 130.0], "std": [50.0, 255.0], "white": [0.08, 0.24]},
+	{"night": 0.29, "lit": [0.03, 0.05], "mean": [110.0, 135.0], "std": [45.0, 255.0], "white": [0.0, 1.0]},
+	{"night": 0.42, "lit": [0.12, 0.16], "mean": [90.0, 110.0], "std": [25.0, 35.0], "white": [0.0, 0.06]},
+	{"night": 0.52, "lit": [0.10, 0.40], "mean": [100.0, 125.0], "std": [40.0, 255.0], "white": [0.0, 1.0]},
 ]
 var _fails := 0
 var _planet

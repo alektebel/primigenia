@@ -8,7 +8,7 @@ const SEA := 0.492               # demo sea level; stored as 0.5 in planet_geo.p
 const SUN_ELEVATION := 30.0
 # Sun azimuth (degrees from the view axis towards screen right), one key per epoch. Spec start values 52 68 56 48 42 36;
 # tuned in step 1 so the night shares of spec s2.1 hold (see docs/evidence/godot/start-planet/numbers.txt).
-const SUN_AZ_KEYS := [83.9, 62.6, 79.0, 91.3, 96.2, 103.6]
+const SUN_AZ_KEYS := [83.8, 60.9, 69.4, 67.3, 81.0, 90.3]   # round 4 (A110): solved by tune_sun.gd for the lit shares of the brief
 const TILT_DEG := 16.0           # north pole towards the camera (round 1: 24; 16 puts home at 0.636 h, see numbers.txt)
 const ROLL_DEG := 20.0           # and to the left
 const SPIN_PERIOD := 210.0       # seconds for one full turn, west to east (A109: 180-240 s, picked by eye; 1.71 degrees/s)
