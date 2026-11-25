@@ -21,4 +21,4 @@ Items: 1 bay (bake_planet.gd _carve_home: ria-type basin of irregular outline, f
        2 mountains (bake_plates.gd ridged multifractal crests/spurs on folded coordinates; random roughness steps back under ridges; planet.gdshader: on high ground the fine-tile slope is cut 92 %, the coarse slope is read one mip softer, the patchy albedo is evened out).
        3 ice edge (planet.gdshader: edge wanders by +-5 degrees from the detail tile read at a quarter frequency, offset per hemisphere, plus two gentle longitude waves; the seed-map preview uses the same idea).
        4 glow discs (bake lights: no halo term in the net, nodes a point not a disc, sprawl floor down; Realm dot probability capped at .92/.72) and planet_atmo.png dropped.
-       5 focus_home(): planet_focus_check.gd, 20 checks (focus.txt), filmstrips focus-*.jpg. API unchanged.
+       5 focus_home(): planet_focus_check.gd, 15 checks, all pass (focus.txt), filmstrips focus-*.jpg. API unchanged.
