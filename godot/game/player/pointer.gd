@@ -60,9 +60,10 @@ static func pick_entity(origin: Vector3, dir: Vector3, entities: Array, ground: 
 # PICK_BODY plus PICK_PAD pixels, never under `min_px`, so it scales with the distance (a far creature is small but still
 # catchable) and the nearest by that measure wins. Starting values: owner test V-LOCK checks them.
 const PICK_BODY := 1.5
-const MIN_BODY_PX := 6.0         # a body smaller than this on screen is not really drawn: nothing to hover or pick (playtest b8dde2)
+const MIN_BODY_PX := 6.0         # STARTING VALUE (checked by test_verb_target.gd 'undrawn: a speck of 3 px' and the owner's hover test); a body smaller than this on screen is not really drawn: nothing to hover or pick (playtest b8dde2)
 
 ## Whether terrain stands between `from` and `to`: ground(x, z) rises above the sight line (minus `slack` m) somewhere along it.
+## `step` (2 m) and `slack` (0.3 m) are STARTING VALUES; test_verb_target.gd 'ridge' checks them, and game/tests/pick_cost.gd measures the cost.
 static func terrain_blocks(from: Vector3, to: Vector3, ground: Callable, step := 2.0, slack := 0.3) -> bool:
 	var n := maxi(int(from.distance_to(to) / step), 1)
 	for i in range(1, n):

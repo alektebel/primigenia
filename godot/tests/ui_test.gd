@@ -47,6 +47,7 @@ func _initialize() -> void:
 
 func _finish() -> void:
 	await test_ui_tags()
+	await test_marker_redraw()
 	await test_ui_flow()
 	await test_loadout_ui()
 	await test_signs_and_words()
@@ -1063,3 +1064,59 @@ func test_ui_tags() -> void:
 	g.settings["reduced_motion"] = false
 	sr.free()
 	cam.free()
+
+# Ghost tags (playtest b8dde2 and others): a hover or lock that ends, or whose body vanishes, must trigger a real draw that puts nothing
+# on the canvas, otherwise the last chevron and name stay at a fixed pixel. Counted on the canvas item's own `draw` signal.
+func test_marker_redraw() -> void:
+	var marker_script = load("res://ui/target_marker.gd")
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.position = Vector3(0, 2, 8)
+	await process_frame
+	var anchors := {5: {"pos": Vector3.ZERO, "height": 1.6, "radius": 0.8}}
+	var m = marker_script.new()
+	m.camera = cam
+	m.anchor_fn = func(id: int) -> Dictionary: return anchors.get(id, {})
+	root.add_child(m)
+	var draws := [0]
+	m.draw.connect(func() -> void: draws[0] += 1)
+	ok("last_marks" in m, "the marker reports what its last draw put on the canvas")
+	await _frames(3)
+	m.set_hover(5, Modes.ATTACK, "Zanco")
+	await _frames(3)
+	ok(_marks(m) >= 2, "a hovered creature gets a chevron and a name")
+	draws[0] = 0
+	m.set_hover(-1, Modes.NONE, "")
+	await _frames(3)
+	ok(draws[0] >= 1, "the hover ends: at least one draw follows (%d)" % draws[0])
+	ok(_marks(m) == 0, "the hover ends: that draw puts nothing on the canvas")
+	# the anchor disappears under a hover
+	m.set_hover(5, Modes.ATTACK, "Zanco")
+	await _frames(3)
+	draws[0] = 0
+	anchors.erase(5)
+	await _frames(3)
+	ok(draws[0] >= 1 and _marks(m) == 0, "the anchor vanishes: a draw wipes the chevron (%d draws)" % draws[0])
+	m.set_hover(-1, Modes.NONE, "")
+	await _frames(3)
+	# a lock, then its fade to nothing
+	anchors[5] = {"pos": Vector3.ZERO, "height": 1.6, "radius": 0.8}
+	m.set_lock(5, Modes.ATTACK, "Zanco", "prey")
+	for i in 60:
+		await process_frame
+	ok(_marks(m) >= 4, "a lock draws its ring and arrows")
+	draws[0] = 0
+	m.clear_lock()
+	for i in 90:
+		await process_frame
+	ok(draws[0] >= 1, "the lock ends: draws follow (%d)" % draws[0])
+	ok(_marks(m) == 0, "the lock fade is over: nothing is left on the canvas")
+	m.free()
+	cam.free()
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+func _marks(m) -> int:
+	return int(m.get("last_marks")) if "last_marks" in m else -1

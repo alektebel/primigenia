@@ -217,12 +217,25 @@ func pick_for_verb(mouse: Vector2, mode: StringName = Modes.NONE) -> int:
 		if Vector2(float(e.x) - float(p.x), float(e.z) - float(p.z)).length() > 160.0:
 			continue
 		var a := _anchor(id)
-		if a.is_empty() or not _drawn(id, a, cam):      # no host, asleep, a speck, or behind a ridge: nothing is drawn, nothing to pick
+		if a.is_empty():
 			continue
 		cands.append({"id": id, "feet": a.pos, "height": a.height})
 	var project := func(w: Vector3) -> Variant:
 		return null if cam.is_position_behind(w) else cam.unproject_position(w)
-	return Pointer.pick_screen(mouse, cands, project, Style.u(44.0))
+	# Nearest to the mouse first (cheap); only that one pays for the drawn test (a ray march). One that is not drawn (no host, asleep, a
+	# speck, behind a ridge) is dropped and the next nearest is tried, so nothing undrawn can be picked or hovered.
+	while not cands.is_empty():
+		var best: int = Pointer.pick_screen(mouse, cands, project, Style.u(44.0))
+		if best < 0:
+			return -1
+		for i in cands.size():
+			if int(cands[i].id) == best:
+				var c: Dictionary = cands[i]
+				if _drawn(best, {"pos": c.feet, "height": c.height}, cam):
+					return best
+				cands.remove_at(i)
+				break
+	return -1
 
 # The click on a creature with a verb armed: lock it, select it, and start the verb (pursuit and all).
 func lock_target(id: int) -> bool:

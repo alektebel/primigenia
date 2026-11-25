@@ -23,6 +23,7 @@ var hover_id := -1
 var hover_mode: StringName = Modes.NONE
 var hover_label := ""
 var label_dx := 22.0                 # how far (u) the name sits to the side of the head: the stage clears the hotbar petals
+var last_marks := 0                  # marks (chevrons, texts) the last _draw put on the canvas: tests read it to prove nothing stays behind
 var _a := 0.0                        # fade of the lock, 0..1
 var _clock := 0.0
 
@@ -54,6 +55,8 @@ func clear_lock() -> void:
 	queue_redraw()
 
 func set_hover(id: int, mode: StringName, label: String) -> void:
+	if id != hover_id or mode != hover_mode or label != hover_label:
+		queue_redraw()                  # a hover that ends must repaint the canvas empty (playtest ghost tags)
 	hover_id = id
 	hover_mode = mode
 	hover_label = label
@@ -72,7 +75,7 @@ func _anchor(id: int) -> Dictionary:
 func _process(dt: float) -> void:
 	_clock += dt
 	_a = Style.approach(_a, 1.0 if locked_id >= 0 else 0.0, dt, 0.18)
-	if locked_id >= 0 or hover_id >= 0 or _a > 0.01:
+	if locked_id >= 0 or hover_id >= 0 or _a > 0.01 or last_marks > 0:      # last_marks: one more draw to wipe what is still on the canvas
 		queue_redraw()
 
 # A chevron pointing along `dir` (screen space) with its tip at `tip`.
@@ -82,6 +85,7 @@ func _chevron(tip: Vector2, dir: Vector2, col: Color, w: float, h: float) -> voi
 	Style.polyline(self, PackedVector2Array([back + perp * w, tip, back - perp * w]), col, Style.u(3.2))
 
 func _draw() -> void:
+	last_marks = 0
 	if camera == null:
 		return
 	if hover_id >= 0 and hover_id != locked_id and hover_mode != Modes.NONE:
@@ -89,9 +93,11 @@ func _draw() -> void:
 		if hp != Vector2.INF:
 			var col := color_of(hover_mode)
 			_chevron(hp + Vector2(0, -Style.u(10.0)), Vector2.DOWN, Color(col, 0.7), Style.u(9.0), Style.u(8.0))
+			last_marks += 1
 			if hover_label != "":
 				var f := Style.font_sans(true)
 				Style.text(self, f, hp + Vector2(Style.u(14.0), -Style.u(16.0)), hover_label, Style.u(15.0), Color(Palette.BONE, 0.8))
+				last_marks += 1
 	if locked_id < 0 or _a <= 0.01:
 		return
 	var a := _anchor(locked_id)
@@ -114,6 +120,7 @@ func _draw() -> void:
 			var sp := camera.unproject_position(wp)
 			var inward := (centre - sp).normalized() if sp.distance_to(centre) > 1.0 else Vector2.DOWN
 			_chevron(sp, inward, Color(col, 0.9 * k), Style.u(10.0), Style.u(10.0))
+			last_marks += 1
 	var hp := head_point(locked_id)
 	if hp == Vector2.INF:
 		return
@@ -122,6 +129,7 @@ func _draw() -> void:
 	for i in 3:
 		var tip := hp + Vector2(0, -Style.u(8.0) - Style.u(15.0) * sc * i + bob)
 		_chevron(tip, Vector2.DOWN, Color(col, (1.0 - 0.28 * i) * k), Style.u(15.0) * sc, Style.u(12.0) * sc)
+		last_marks += 1
 	var f := Style.font_sans(true)
 	var x := hp.x + Style.u(label_dx)
 	var y := hp.y - Style.u(36.0)
@@ -130,6 +138,7 @@ func _draw() -> void:
 	if x + w > size.x - Style.u(20.0):
 		x = hp.x - Style.u(label_dx) - w                     # flips to the left near the right edge
 	Style.text(self, f, Vector2(x, y), lock_label, name_size, Color(Palette.BONE, k))
+	last_marks += 1
 	if lock_relation != "":
 		Style.text(self, f, Vector2(x, y + Style.u(18.0)), lock_relation, Style.u(14.0), Color(col, k))
 	if lock_hint != "":
