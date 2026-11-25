@@ -13,7 +13,7 @@ uniform vec2 center_px = vec2(1024.0, 432.0);
 uniform float rad_px = 533.0;
 
 const float BMAX = 1.01512;
-const float GAIN[6] = float[6](3.4, 1.9, 1.9, 1.9, 1.7, 1.0);
+const float GAIN[6] = float[6](1.1, 0.70, 0.78, 0.86, 0.75, 0.56);
 
 float ss(float a, float b, float x) { return smoothstep(a, b, x); }
 float key6(float e, float k[6]) {

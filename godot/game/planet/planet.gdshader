@@ -25,7 +25,7 @@ varying vec3 w_obj;
 varying vec3 sun_obj;
 
 float ss(float a, float b, float x) { return smoothstep(a, b, x); }
-const float GAIN[6] = float[6](3.4, 1.9, 1.9, 1.9, 1.7, 1.0);   // sun irradiance multiplier per epoch (exposure is fixed within an epoch)
+const float GAIN[6] = float[6](1.1, 0.70, 0.78, 0.86, 0.75, 0.56);   // sun irradiance multiplier per epoch (exposure is fixed within an epoch)
 float key6(float e, float k[6]) {
 	float x = clamp(e, 0.0, 4.9999);
 	int i = int(floor(x));
@@ -109,7 +109,7 @@ void fragment() {
 	vec2 drift = vec2(-clock * motion * (3.0 / 3600.0), 0.0);   // eastward, 0.3 degrees/s faster than the ground; 3 turns per 3600 s, so no jump when the clock wraps
 	vec3 c1 = textureGrad(cloud_t, uv + drift, gx, gy).rgb;
 	vec3 c2 = textureGrad(cloud_t, uv + drift + vec2(sx * 0.0042 / max(coslat, 0.3), -sy * 0.0083), gx, gy).rgb;
-	float kc = mix(1.0, 0.50, smog);            // Industry: flatter, the cores weaken and the veils spread
+	float kc = mix(1.0, 0.36, smog);            // Industry: flatter, the cores weaken and the veils spread
 	float kv = mix(0.62, 1.00, smog);
 	float hole = ss(0.961, 0.978, dot(w, home_obj));
 	float vis = ss(0.1, 1.0, e) * (1.0 - hole);
@@ -194,8 +194,8 @@ void fragment() {
 
 	// ---- clouds, lit by the same sun with a self-shadow, a blue ambient and a grey underside
 	vec3 ccol = mix(vec3(0.62, 0.65, 0.72), vec3(0.93, 0.93, 0.91), ss(0.05, 0.85, c1.r));
-	vec3 cl = ccol * (tsun * SE * (0.20 + 0.80 * Lp) * (1.0 - 0.60 * selfsh) + skyl * 1.6 + vec3(0.0016, 0.0022, 0.0040) * (1.0 - day) * 0.8);
-	surf = mix(surf, cl, lowc * 0.94 * (1.0 - 0.30 * smog));
+	vec3 cl = ccol * 2.0 * (tsun * SE * (0.20 + 0.80 * Lp) * (1.0 - 0.60 * selfsh) + skyl * 1.6 + vec3(0.0016, 0.0022, 0.0040) * (1.0 - day) * 0.8);
+	surf = mix(surf, cl, ss(0.12, 0.78, lowc) * 0.95 * (1.0 - 0.30 * smog));
 	vec3 hc = vec3(0.90, 0.92, 0.95) * (tsun * SE * (0.25 + 0.75 * Lp) + skyl * 1.2 + vec3(0.0012, 0.0018, 0.0032) * (1.0 - day));
 	surf = mix(surf, hc, highc * 0.7);
 	float cld = max(lowc, highc * 0.7);
@@ -206,9 +206,10 @@ void fragment() {
 	float th = 1.0 + prim + smog * 0.5;
 	float hn = clamp(c1.r * 1.2 + c1.g * 0.6, 0.0, 1.0);
 	float hz = prim * (0.45 + 0.14 * hn);
+	float lam = 0.15 * ss(-0.05, 0.25, L) + 0.85 * Lp;   // haze is lit like a thick cloud: it follows the sun, not a flat tint
 	vec3 hazec = mix(vec3(0.55, 0.20, 0.07), vec3(0.62, 0.30, 0.12), Lp) * SE;
-	surf = mix(surf, hazec * (day * 0.9 + 0.02) + earthlit * 2.0, hz);
-	surf = mix(surf, vec3(0.30, 0.22, 0.14) * SE * (day + 0.01), smog * 0.38);
+	surf = mix(surf, hazec * lam * 1.05 + earthlit * 2.0, hz);
+	surf = mix(surf, vec3(0.30, 0.22, 0.14) * SE * lam * mix(vec3(1.0), tsun / max(tsun.r, 1e-3), 0.5), smog * 0.50);
 	// lava (Cell): thin cracks from the fine tile under a coarse mask, never on the limb
 	float ridge = 1.0 - abs(2.0 * dt.r - 1.0);
 	float lava = prim * (0.85 * pow(ridge, 14.0) * ss(0.25, 0.60, cv.b) + 0.30 * cv.a) * lm * (1.0 - ss(0.94, 1.0, rr));
@@ -218,11 +219,11 @@ void fragment() {
 	float low = lm * (1.0 - 0.40 * ss(0.55, 0.95, alt)) * (1.0 - ice);
 	float sea_w = (1.0 - lm) * (1.0 - ice);
 	float flick = mix(1.0, 0.8 + 0.2 * sin(clock * 18.85 + (uv.x * 40.0 + uv.y * 60.0)), motion);
-	vec3 glow = vec3(1.0, 0.50, 0.16) * fire * low * lt.r * 3.4 * flick;
-	glow += vec3(1.0, 0.66, 0.30) * town * low * lt.g * 5.8 * (1.0 - 0.3 * net);
-	glow += vec3(1.0, 0.78, 0.48) * net * low * lt.b * 3.0 * (1.0 - 0.45 * spc);
-	glow += spc * lt.a * (vec3(1.0, 0.90, 0.72) * 3.9 * low + vec3(0.75, 0.90, 1.0) * 1.4 * sea_w);
-	surf += glow * 0.16 * night * (1.0 - cld * 0.45);
+	vec3 glow = vec3(1.0, 0.50, 0.16) * fire * low * lt.r * 1.5 * flick;
+	glow += vec3(1.0, 0.66, 0.30) * town * low * lt.g * 1.9 * (1.0 - 0.3 * net);
+	glow += vec3(1.0, 0.78, 0.48) * net * low * lt.b * 1.8 * (1.0 - 0.45 * spc);
+	glow += spc * lt.a * (vec3(1.0, 0.90, 0.72) * 1.9 * low + vec3(0.75, 0.90, 1.0) * 0.7 * sea_w);
+	surf += glow * night * (1.0 - cld * 0.45);
 
 	// ---- atmosphere: baked single scattering. In-scatter adds, the view transmittance dims the surface and reddens it a little.
 	float bu = 1.0 - sqrt(max((BMAX - rr) / BMAX, 0.0));

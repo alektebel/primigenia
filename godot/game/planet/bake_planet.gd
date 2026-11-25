@@ -379,7 +379,7 @@ func _bake_cloud() -> void:
 	float base = fb(wq * 1.2 + 1.1);
 	float fine = .55 * no(wq * 9. + 5.) + .30 * no(wq * 21. + 2.) + .15 * no(wq * 47. + 9.);
 	float dens = base + .15 * (fine - .5);
-	float thr = .64 - .27 * band;
+	float thr = .611 - .27 * band;
 	float deck = ss(thr, thr + .20, dens);
 	// thin veils: stretched, wide, soft
 	vec3 v = p * vec3(3., 11., 3.);
@@ -484,155 +484,164 @@ func _alt_of(gd: PackedByteArray, dv: Vector3) -> float:
 func _screen(m: Basis, dv: Vector3) -> Vector3:
 	return m * dv
 
+## Places a settlement: `kind` 0 city, 1 town, 2 village. Returns the direction or Vector3.ZERO.
+func _pick_site(gd: PackedByteArray, placed: Array, min_sep: float, coast_max: float, alt_max: float) -> Vector3:
+	for _t in 6000:
+		var dv := Vector3(rng.randfn(), rng.randfn(), rng.randfn()).normalized()
+		if absf(dv.y) > 0.90:
+			continue
+		var cr := _cdrd(gd, dv)
+		if cr.x < 2.5 or _alt_of(gd, dv) > alt_max:
+			continue
+		if not (cr.x < coast_max or cr.y < 3.0):
+			continue
+		var ok := true
+		for q in placed:
+			if _ang(q, dv) < min_sep:
+				ok = false
+				break
+		if ok:
+			return dv
+	return Vector3.ZERO
+
 func _bake_lights() -> void:
 	var geoimg := _load_geo()
 	var gd := geoimg.get_data()
 	var hd := Geom.dir_of(Geom.HOME_LAT, Geom.HOME_LON)
-	var sol := Geom.solve_home(hd)
-	var m := Geom.basis_of(sol.lon0, sol.tilt)
-	var sun2 := Geom.sun_view(2.0)
-	var sun3 := Geom.sun_view(3.0)
-	# ---- fires: along coasts and rivers near home, irregular sizes, no vertical line-up
+	rng.seed = SEED + 5
+	# ---- fires (Band): all round the world, along coasts and rivers, irregular sizes, some close pairs. The first is at home.
 	var fires: Array = [hd]
 	var fsz: Array = [Vector2(0.58, 1.0)]
-	var tries := 0
-	while fires.size() < 5 and tries < 80000:
-		tries += 1
-		var dv := _rand_near(hd, 34.0)
-		var cr := _cdrd(gd, dv)
-		if cr.x < 1.0 or _alt_of(gd, dv) > 0.62:
-			continue
-		if not (cr.x < 11.0 or cr.y < 2.5):
-			continue
-		var pv := m * dv
-		if pv.z < 0.25 or pv.dot(sun2) > -0.14:
-			continue
-		var sx := 1024.0 + 533.0 * pv.x
-		var sy := 432.0 - 533.0 * pv.y
-		if sx > 1250.0 or sy < 30.0 or sy > 690.0:
-			continue
-		var ok := true
-		for f in fires:
-			if _ang(f, dv) < 5.0:
-				ok = false
-			var q: Vector3 = m * f
-			if absf(q.x - pv.x) < 0.075 and Vector2(q.x - pv.x, q.y - pv.y).length() > 0.04:
-				ok = false   # no vertical line-ups
-		if ok:
-			fires.append(dv)
-			var sg := rng.randf_range(0.33, 0.82)
-			fsz.append(Vector2(sg, lerpf(0.65, 1.0, (sg - 0.33) / 0.49)))
-	# two close pairs: a small partner 1.6-3 degrees from fire 1 and fire 3
-	for k in [1, 3]:
-		if k >= fires.size():
-			continue
-		var dv2 := hd
-		for _t in 4000:
-			var c := _rand_near(fires[k], 3.0)
-			if _ang(fires[k], c) < 1.5 or _cdrd(gd, c).x < 0.5 or (m * c).dot(sun2) > -0.12:
-				continue
-			var okp := true
-			var pc: Vector3 = m * c
-			for fi in fires.size():
-				var pq: Vector3 = m * fires[fi]
-				if fi != k and absf(pq.x - pc.x) < 0.05 and Vector2(pq.x - pc.x, pq.y - pc.y).length() > 0.05:
-					okp = false
-			if okp and absf((m * fires[k]).x - pc.x) > 0.025:
-				dv2 = c
+	var guard := 0
+	while fires.size() < 70 and guard < 400:
+		guard += 1
+		var dv := _pick_site(gd, fires, 5.2, 12.0, 0.62)
+		if dv == Vector3.ZERO:
+			break
+		fires.append(dv)
+		var sg := exp(rng.randf_range(log(0.34), log(0.82)))
+		fsz.append(Vector2(sg, lerpf(0.65, 1.0, (sg - 0.34) / 0.48)))
+		if rng.randf() < 0.25 and fires.size() < 96:
+			for _t in 400:
+				var c := _rand_near(dv, 3.0)
+				if _ang(dv, c) > 1.5 and _cdrd(gd, c).x > 0.5:
+					fires.append(c)
+					fsz.append(Vector2(0.34, 0.7))
+					break
+	print("fires placed ", fires.size())
+	# ---- settlements: cities, towns, villages on coasts and rivers
+	var sites: Array = [hd]
+	var s_sig: Array = [1.7]
+	var s_amp: Array = [1.0]
+	var s_kind: Array = [1]
+	for cls in [[0, 14, 15.0, 30.0, 2.6, 4.4, 0.9, 1.0], [1, 46, 6.8, 16.0, 1.4, 2.6, 0.65, 0.9], [2, 62, 3.6, 12.0, 0.7, 1.3, 0.5, 0.7]]:
+		var made := 0
+		var tries := 0
+		while made < int(cls[1]) and tries < 400:
+			tries += 1
+			var dv := _pick_site(gd, sites, float(cls[2]), float(cls[3]), 0.60)
+			if dv == Vector3.ZERO:
 				break
-		fires.append(dv2)
-		fsz.append(Vector2(0.34, 0.7))
-	print("fires placed ", fires.size(), " (tries ", tries, ")")
-	for i in fires.size():
-		var q: Vector3 = m * fires[i]
-		print("  fire ", i, " lat/lon ", snappedf(rad_to_deg(asin(fires[i].y)), 0.1), " ", snappedf(rad_to_deg(atan2(fires[i].x, fires[i].z)), 0.1), " sigma ", snappedf(fsz[i].x, 0.01), " screen(720p) ", Vector2i(int(1024.0 + 533.0 * q.x), int(432.0 - 533.0 * q.y)), " L(Band)=", snappedf(q.dot(sun2), 0.01))
-	# ---- towns: coasts, rivers and bays, sizes from 1 to 3.6 degrees
-	var towns: Array = [Vector4(hd.x, hd.y, hd.z, deg_to_rad(1.7))]
-	var tamp: Array = [1.0]
-	tries = 0
-	while towns.size() < 14 and tries < 90000:
-		tries += 1
-		var dv := _rand_near(hd, 62.0)
-		var cr := _cdrd(gd, dv)
-		if cr.x < 3.0 or _alt_of(gd, dv) > 0.60:
-			continue
-		if (m * dv).dot(sun3) > -0.12:
-			continue   # towns are authored on the night side of the Realm epoch, so they show from Realm to Space
-		if cr.x > 16.0 and cr.y > 3.0:
-			continue
-		var ok := true
-		for t in towns:
-			if _ang(Vector3(t.x, t.y, t.z), dv) < 6.5:
-				ok = false
-		if ok:
-			var sg := exp(rng.randf_range(log(1.3), log(4.6)))
-			towns.append(Vector4(dv.x, dv.y, dv.z, deg_to_rad(sg)))
-			tamp.append(lerpf(0.55, 1.0, (sg - 1.3) / 3.3) * rng.randf_range(0.85, 1.0))
-	# two upland settlements on the plateau that read as a dark oval from orbit (screen box about x 740-930, y 130-350 at 720p)
-	var hi := 0
-	tries = 0
-	while hi < 2 and tries < 90000:
-		tries += 1
-		var dv := _rand_near(hd, 62.0)
-		var cr := _cdrd(gd, dv)
-		var al := _alt_of(gd, dv)
-		if cr.x < 3.0 or al < 0.50 or al > 0.90:
-			continue
-		var pv := m * dv
-		var sx := 1024.0 + 533.0 * pv.x
-		var sy := 432.0 - 533.0 * pv.y
-		if pv.z < 0.2 or sx < 740.0 or sx > 930.0 or sy < 130.0 or sy > 350.0 or pv.dot(sun3) > -0.12:
-			continue
-		var ok := true
-		for t in towns:
-			if _ang(Vector3(t.x, t.y, t.z), dv) < 6.0:
-				ok = false
-		if ok:
-			towns.append(Vector4(dv.x, dv.y, dv.z, deg_to_rad(2.4)))
-			tamp.append(0.8)
-			hi += 1
-			print("  upland town at screen ", Vector2i(int(sx), int(sy)), " alt ", snappedf(al, 0.01))
-	print("towns placed ", towns.size())
-	# ---- trunk network: a minimum spanning tree over the towns (no closed loops), arcs that stay mostly on land
-	var n := towns.size()
-	var in_tree := [0]
-	var edges: Array = []
-	while in_tree.size() < n:
+			sites.append(dv)
+			s_sig.append(exp(rng.randf_range(log(float(cls[4])), log(float(cls[5])))))
+			s_amp.append(rng.randf_range(float(cls[6]), float(cls[7])))
+			s_kind.append(int(cls[0]))
+			made += 1
+	var n := sites.size()
+	print("settlements placed ", n)
+	# ---- trunk network: least-cost routes over the terrain between the big places, then thinner links
+	var roads = load("res://game/planet/bake_roads.gd").new()
+	roads.setup(gd)
+	var raster := PackedFloat32Array()
+	raster.resize(W * H)
+	var big: Array = []
+	for i in n:
+		if s_kind[i] <= 1:
+			big.append(i)
+	var in_tree: Array = [big[0]]
+	var linked := {}
+	var n_main := 0
+	var n_mid := 0
+	var n_thin := 0
+	while in_tree.size() < big.size():
 		var best := 1e9
 		var bi := -1
 		var bj := -1
 		for i in in_tree:
-			for j in n:
+			for j in big:
 				if j in in_tree:
 					continue
-				var a3 := Vector3(towns[i].x, towns[i].y, towns[i].z)
-				var b3 := Vector3(towns[j].x, towns[j].y, towns[j].z)
-				var landf := 0
-				for k in 17:
-					var pt := a3.slerp(b3, float(k) / 16.0)
-					if _cdrd(gd, pt).x > 0.0:
-						landf += 1
-				var cost := _ang(a3, b3) * (1.0 if landf >= 14 else 6.0)
-				if cost < best:
-					best = cost
+				var d := _ang(sites[i], sites[j]) / minf(s_amp[i] * 0.5 + 0.5, s_amp[j] * 0.5 + 0.5)
+				if d < best:
+					best = d
 					bi = i
 					bj = j
-		if bi < 0:
-			break
+		if bi < 0 or best > 70.0:
+			# the rest cannot be reached over land from the tree: start another tree from the first unreached big place
+			var rest: Array = []
+			for j in big:
+				if not (j in in_tree):
+					rest.append(j)
+			if rest.is_empty():
+				break
+			in_tree.append(rest[0])
+			continue
 		in_tree.append(bj)
-		var a3 := Vector3(towns[bi].x, towns[bi].y, towns[bi].z)
-		var b3 := Vector3(towns[bj].x, towns[bj].y, towns[bj].z)
-		var landf2 := 0
-		for k in 17:
-			if _cdrd(gd, a3.slerp(b3, float(k) / 16.0)).x > 0.0:
-				landf2 += 1
-		if landf2 >= 14 and _ang(a3, b3) < 40.0:
-			var imp := minf(tamp[bi], tamp[bj])
-			edges.append([a3, b3, lerpf(0.15, 0.27, clampf((imp - 0.55) / 0.40, 0.0, 1.0)), lerpf(0.55, 1.0, clampf((imp - 0.55) / 0.40, 0.0, 1.0))])
-	print("trunk edges ", edges.size())
+		var path: PackedVector2Array = roads.route(sites[bi], sites[bj])
+		var gcd := _ang(sites[bi], sites[bj])
+		if path.is_empty() or roads.length_deg(path) > 2.0 * gcd + 4.0:
+			continue
+		var imp := minf(s_amp[bi], s_amp[bj])
+		var major: bool = s_kind[bi] == 0 or s_kind[bj] == 0
+		roads.draw(raster, path, 1.15 if major else 0.85, 1.0 if major else 0.8)
+		linked[Vector2i(mini(bi, bj), maxi(bi, bj))] = true
+		n_main += 1
+	# mid links: each city to its two nearest other big places not yet linked
+	for i in big:
+		if s_kind[i] != 0:
+			continue
+		var cand: Array = []
+		for j in big:
+			if j != i and not linked.has(Vector2i(mini(i, j), maxi(i, j))):
+				cand.append([_ang(sites[i], sites[j]), j])
+		cand.sort_custom(func(p, q): return p[0] < q[0])
+		for k in mini(2, cand.size()):
+			var j: int = cand[k][1]
+			if cand[k][0] > 32.0:
+				continue
+			var path: PackedVector2Array = roads.route(sites[i], sites[j])
+			if path.is_empty() or roads.length_deg(path) > 1.8 * cand[k][0] + 3.0:
+				continue
+			roads.draw(raster, path, 0.70, 0.62)
+			linked[Vector2i(mini(i, j), maxi(i, j))] = true
+			n_mid += 1
+	# thin links: villages to the nearest town or city
+	for i in n:
+		if s_kind[i] != 2:
+			continue
+		var bestd := 1e9
+		var bj2 := -1
+		for j in big:
+			var d := _ang(sites[i], sites[j])
+			if d < bestd:
+				bestd = d
+				bj2 = j
+		if bj2 < 0 or bestd > 14.0:
+			continue
+		var path: PackedVector2Array = roads.route(sites[i], sites[bj2])
+		if path.is_empty() or roads.length_deg(path) > 1.8 * bestd + 2.0:
+			continue
+		roads.draw(raster, path, 0.52, 0.45)
+		n_thin += 1
+	print("routes: main ", n_main, " mid ", n_mid, " thin ", n_thin)
+	var rdata := PackedByteArray()
+	rdata.resize(W * H)
+	for i in W * H:
+		rdata[i] = int(clampf(raster[i], 0.0, 1.0) * 255.0 + 0.5)
+	var road_img := Image.create_from_data(W, H, false, Image.FORMAT_L8, rdata)
 	var fire_arr := PackedVector4Array()
 	var famp := PackedFloat32Array()
-	for i in 8:
+	for i in 128:
 		if i < fires.size():
 			fire_arr.append(Vector4(fires[i].x, fires[i].y, fires[i].z, fsz[i].x))
 			famp.append(fsz[i].y)
@@ -641,29 +650,16 @@ func _bake_lights() -> void:
 			famp.append(0.0)
 	var town_arr := PackedVector4Array()
 	var tamp_arr := PackedFloat32Array()
-	for i in 16:
+	var tbig := PackedFloat32Array()
+	for i in 128:
 		if i < n:
-			town_arr.append(towns[i])
-			tamp_arr.append(tamp[i])
+			town_arr.append(Vector4(sites[i].x, sites[i].y, sites[i].z, deg_to_rad(s_sig[i])))
+			tamp_arr.append(s_amp[i])
+			tbig.append(1.0 if s_kind[i] == 0 else 0.0)
 		else:
 			town_arr.append(Vector4(0, -1, 0, 0.001))
 			tamp_arr.append(0.0)
-	var sa := PackedVector3Array()
-	var sb := PackedVector3Array()
-	var sn := PackedVector3Array()
-	var sw := PackedVector2Array()
-	for i in 16:
-		if i < edges.size():
-			var e: Array = edges[i]
-			sa.append(e[0])
-			sb.append(e[1])
-			sn.append((e[0] as Vector3).cross(e[1]).normalized())
-			sw.append(Vector2(e[2], e[3]))
-		else:
-			sa.append(Vector3(0, 1, 0))
-			sb.append(Vector3(0, 1, 0))
-			sn.append(Vector3(1, 0, 0))
-			sw.append(Vector2(0, 0))
+			tbig.append(0.0)
 	var code := _shader("""
 	vec3 w = dirof(UV);
 	vec4 g = texture(geo, UV);
@@ -673,60 +669,56 @@ func _bake_lights() -> void:
 	float lm = ss(-.8, .8, cd);
 	// R: fires, gaussian core plus a faint skirt, each with its own size
 	float rf = 0.;
-	for (int i = 0; i < 8; i++) {
-		float a = degrees(acos(clamp(dot(w, fire[i].xyz), -1., 1.)));
+	for (int i = 0; i < 128; i++) {
+		float dd = dot(w, fire[i].xyz);
+		if (dd < .985) { continue; }
+		float a = degrees(acos(clamp(dd, -1., 1.)));
 		float s = fire[i].w;
 		rf += famp[i] * (exp(-a * a / (2. * s * s)) + .10 * exp(-a * a / (2. * 2.2 * s * 2.2 * s)));
 	}
-	// towns: clusters hug the shore and the rivers, dark land between
+	// towns: clusters hug the shore and the rivers, dark land between; halos only at the big cities
 	float cb = exp(-pow(max(cd, 0.) / COAST_W, 2.));
 	float rb = exp(-rd * rd / 3.);
 	float mask = max(cb, .9 * rb) * .92 + .08;
-	float gt = 0., prox = 0., node = 0., prox2 = 0.;
-	for (int i = 0; i < 16; i++) {
+	float gt = 0., prox = 0., node = 0., prox2 = 0., halo = 0.;
+	for (int i = 0; i < 128; i++) {
 		vec4 c = town[i];
-		float a = acos(clamp(dot(w, c.xyz), -1., 1.));
+		float dd = dot(w, c.xyz);
+		if (dd < .80) { continue; }
+		float a = acos(clamp(dd, -1., 1.));
+		float dg = degrees(a);
+		float cs = degrees(c.w);
 		gt += tamp[i] * exp(-pow(a / c.w, 2.));
-		prox = max(prox, tamp[i] * exp(-pow(degrees(a) / (i == 0 ? 26. : 15.), 2.)));
-		prox2 = max(prox2, tamp[i] * exp(-pow(degrees(a) / (i == 0 ? 14. : 7.), 2.)));
-		float nr = .45 + .25 * degrees(c.w);
-		node = max(node, tamp[i] * exp(-pow(degrees(a) / nr, 2.)));
+		prox = max(prox, tamp[i] * exp(-pow(dg / (cs * 2.8), 2.)));
+		prox2 = max(prox2, tamp[i] * exp(-pow(dg / (cs * 1.6), 2.)));
+		node = max(node, tamp[i] * exp(-pow(dg / (.45 + .25 * cs), 2.)));
+		halo += tbig[i] * tamp[i] * exp(-pow(dg / (cs * 1.9), 2.));
 	}
 	float dens = gt * mask * (.65 + .7 * no(w * 22. + 3.));
-	// dots whose chance falls off with the density: bright grained centres thinning out along the shore, dark land between
 	float d1 = pts(w * 34., clamp(dens * 2.2, 0., 1.), 6.);
 	float d2 = pts(w * 70., clamp(dens * 1.4, 0., 1.), 7.);
 	float strings = exp(-rd * rd / 2.) * pts(w * 60., .55, 40.) * .9 * ss(.02, .15, prox);
-	float green = clamp((d1 + .6 * d2 + .38 * ss(.15, .8, dens)) * ss(.03, .14, dens) + strings * .8, 0., 1.) * lm;
-	// B: trunk lines (a tree: no loops), fine branches along coasts and valleys, bright nodes
-	vec3 wp = normalize(w + .045 * (vec3(no(w * 6. + 1.), no(w * 6. + 7.), no(w * 6. + 13.)) - .5));
-	float tr = 0.;
-	for (int i = 0; i < 16; i++) {
-		if (sw[i].x > 0.) {
-			float dd = asin(clamp(dot(wp, sn[i]), -1., 1.));
-			bool inside = dot(cross(sa[i], wp), sn[i]) > 0. && dot(cross(wp, sb[i]), sn[i]) > 0.;
-			float dist = degrees(inside ? abs(dd) : min(acos(clamp(dot(wp, sa[i]), -1., 1.)), acos(clamp(dot(wp, sb[i]), -1., 1.))));
-			tr = max(tr, sw[i].y * exp(-dist * dist / (2. * sw[i].x * sw[i].x)));
-		}
-	}
+	float green = clamp((d1 + .6 * d2 + .38 * ss(.15, .8, dens)) * ss(.03, .14, dens) + strings * .8 + .22 * halo * lm, 0., 1.) * lm;
+	// B: routed trunk lines, fine branches along coasts and valleys, bright nodes, sprawl
+	float tr = texture(roads, UV).r;
 	float br1 = pow(1. - abs(2. * no(w * 20. + 3.) - 1.), BR_N1);
 	float br2 = pow(1. - abs(2. * no(w * 44. + 8.) - 1.), BR_N2);
 	float cm = max(exp(-pow(max(cd, 0.) / BR_COAST, 2.)), exp(-rd * rd / 4.));
 	float branch = (br1 + .7 * br2) * cm * ss(.03, .30, prox);
 	float sprawl = ss(.22, .70, prox * (.7 + .6 * no(w * 9. + 5.))) * (1. - .6 * ss(.6, .95, alt)) * (.45 + .55 * max(cm, exp(-pow(max(cd, 0.) / 40., 2.))));
 	float spg = .30 + .95 * clamp(pts(w * 60., .75, 12.) + .5 * pts(w * 120., .6, 14.), 0., 1.);
-	float net = clamp(max(max(max(tr * (.75 + .25 * no(w * 50.)), BR_AMP * branch), node), SPR_AMP * sprawl * spg) * lm, 0., 1.);
+	float net = clamp(max(max(max(tr * (.75 + .25 * no(w * 50.)), BR_AMP * branch), node), SPR_AMP * sprawl * spg) * lm + .10 * halo * lm, 0., 1.);
 	// A: space-age fill, dots of varying density, brighter near the towns; sparse cool points at sea
 	float dens2 = clamp(2.2 * f3(w * 4. + 3.) - .85 + 1.4 * prox2, 0., 1.);
 	float urban = ss(.30, .75, dens2);
 	float dotsU = clamp(pts(w * 46., .9, 10.) + .7 * pts(w * 80., .7, 12.), 0., 1.);
 	float dotsR = clamp(pts(w * 46., .22, 10.) + .5 * pts(w * 80., .14, 12.), 0., 1.);
 	float big = pts(w * 24., .55, 26.) * clamp(prox * 1.4, 0., 1.);
-	float fill = (.05 + .80 * mix(dotsR, dotsU, urban) + .55 * big + .10 * (branch + tr)) * lm * (1. - .35 * ss(.55, .95, alt));
+	float fill = (.05 + .80 * mix(dotsR, dotsU, urban) + .55 * big + .10 * (branch + tr) + .18 * halo) * lm * (1. - .35 * ss(.55, .95, alt));
 	float sea = clamp(pts(w * 22., .14, 200.), 0., 1.) * (1. - lm);
 	COLOR = sqrt(vec4(clamp(rf, 0., 1.), green, net, clamp(fill + sea, 0., 1.)));   // sqrt-coded: the tails keep their precision in 8 bits
-	""", "uniform sampler2D geo : filter_linear;\nuniform vec4 fire[8];\nuniform float famp[8];\nuniform vec4 town[16];\nuniform float tamp[16];\nuniform vec3 sa[16];\nuniform vec3 sb[16];\nuniform vec3 sn[16];\nuniform vec2 sw[16];\nconst float COAST_W = 12.;\nconst float BR_N1 = 26.;\nconst float BR_N2 = 22.;\nconst float BR_COAST = 14.;\nconst float BR_AMP = .32;\nconst float SPR_AMP = .42;\n")
-	var img := await _render(code, Vector2i(W, H), {"geo": ImageTexture.create_from_image(geoimg), "fire": fire_arr, "famp": famp, "town": town_arr, "tamp": tamp_arr, "sa": sa, "sb": sb, "sn": sn, "sw": sw})
+	""", "uniform sampler2D geo : filter_linear;\nuniform sampler2D roads : filter_linear;\nuniform vec4 fire[128];\nuniform float famp[128];\nuniform vec4 town[128];\nuniform float tamp[128];\nuniform float tbig[128];\nconst float COAST_W = 12.;\nconst float BR_N1 = 26.;\nconst float BR_N2 = 22.;\nconst float BR_COAST = 14.;\nconst float BR_AMP = .32;\nconst float SPR_AMP = .42;\n")
+	var img := await _render(code, Vector2i(W, H), {"geo": ImageTexture.create_from_image(geoimg), "roads": ImageTexture.create_from_image(road_img), "fire": fire_arr, "famp": famp, "town": town_arr, "tamp": tamp_arr, "tbig": tbig})
 	_save(img, "planet_lights.png")
 	var d := img.get_data()
 	var nlit := [0, 0, 0, 0]
@@ -736,6 +728,19 @@ func _bake_lights() -> void:
 				nlit[c] += 1
 	print("lights share of all texels >60: fires ", nlit[0], " towns ", nlit[1], " net ", nlit[2], " space ", nlit[3])
 
+func _rand_near(c: Vector3, deg: float) -> Vector3:
+	# uniform point on the cap of angular radius deg around c
+	var cz := rng.randf_range(cos(deg_to_rad(deg)), 1.0)
+	var az := rng.randf_range(0.0, TAU)
+	var sz := sqrt(1.0 - cz * cz)
+	var east := Vector3.UP.cross(c).normalized()
+	var north := c.cross(east)
+	return (c * cz + (east * cos(az) + north * sin(az)) * sz).normalized()
+
+func _texel(dv: Vector3) -> Vector2i:
+	var lon := atan2(dv.x, dv.z)
+	var lat := asin(clampf(dv.y, -1.0, 1.0))
+	return Vector2i(int(fposmod((lon / TAU + 0.5) * W, W)), clampi(int((0.5 - lat / PI) * H), 0, H - 1))
 
 # ---------------------------------------------------------------- atmosphere LUT (round 3)
 ## planet_atmo.png, 256 x 192 RGBA8: six slices (one per epoch sun) of 32 rows. x: impact parameter b of the view ray in ground radii, 0..1.0151,
@@ -813,16 +818,3 @@ func _bake_atmo() -> void:
 	var img := await _render(code, Vector2i(256, 192), {"suns": suns})
 	_save(img, "planet_atmo.png")
 
-func _rand_near(c: Vector3, deg: float) -> Vector3:
-	# uniform point on the cap of angular radius deg around c
-	var cz := rng.randf_range(cos(deg_to_rad(deg)), 1.0)
-	var az := rng.randf_range(0.0, TAU)
-	var sz := sqrt(1.0 - cz * cz)
-	var east := Vector3.UP.cross(c).normalized()
-	var north := c.cross(east)
-	return (c * cz + (east * cos(az) + north * sin(az)) * sz).normalized()
-
-func _texel(dv: Vector3) -> Vector2i:
-	var lon := atan2(dv.x, dv.z)
-	var lat := asin(clampf(dv.y, -1.0, 1.0))
-	return Vector2i(int(fposmod((lon / TAU + 0.5) * W, W)), clampi(int((0.5 - lat / PI) * H), 0, H - 1))
