@@ -33,7 +33,9 @@ func samples(a, el: float, ev: float) -> Dictionary:
 		var L := px(img, pts[k][0], pts[k][1])
 		var t := M.tm(L * ev)
 		var d := M.disp(L, ev)
-		o[k] = {"L": [L.x, L.y, L.z], "lum_L": 0.2126 * L.x + 0.7152 * L.y + 0.0722 * L.z, "sat_L": sat(L),
+		var ev2 := Atmo.ev_for(el, Atmo.ADAPT_ART)
+		var d2 := M.disp(L, ev2, Atmo.sat_for(el, Atmo.SAT_ART))
+		o[k] = {"ev2": ev2, "disp2": [d2.x, d2.y, d2.z], "sat_disp2": sat(d2), "L": [L.x, L.y, L.z], "lum_L": 0.2126 * L.x + 0.7152 * L.y + 0.0722 * L.z, "sat_L": sat(L),
 			"x_ev": [L.x * ev, L.y * ev, L.z * ev], "tm_lin": [t.x, t.y, t.z], "sat_tm": sat(t), "disp": [d.x, d.y, d.z], "sat_disp": sat(d)}
 	return o
 
@@ -57,6 +59,14 @@ func _run() -> void:
 	m.set_shader_parameter("atmo_ms", black)
 	for el in ELS:
 		res.no_ms.append({"el": el, "s": await samples(a, el, ev)})
+	for v in ["base"]:
+		print("== round 2 display (ev_for, sat_for, ozone x%.1f)" % a.ozone)
+		for r in res[v]:
+			var z = r.s.zenith
+			var h = r.s.hor_away
+			var hs = r.s.hor_sun
+			var m = r.s.el30_away
+			print("el %5.1f ev %6.1f  zen %.2f %.2f %.2f | 30away %.2f %.2f %.2f | hor_away %.2f %.2f %.2f | hor_sun %.2f %.2f %.2f" % [r.el, z.ev2, z.disp2[0], z.disp2[1], z.disp2[2], m.disp2[0], m.disp2[1], m.disp2[2], h.disp2[0], h.disp2[1], h.disp2[2], hs.disp2[0], hs.disp2[1], hs.disp2[2]])
 	for v in ["base", "no_ozone", "no_ms"]:
 		print("== %s ev %.2f" % [v, ev])
 		for r in res[v]:

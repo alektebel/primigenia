@@ -51,6 +51,7 @@ func _run() -> void:
 	a.camera = cam
 	a.day_night = dn
 	root.add_child(a)
+	a.set_process(false)   # the strip pins the sun itself
 	Clouds.frozen_time = 40.0
 	var out := Image.create(TW * ELS.size(), TH * 3, false, Image.FORMAT_RGB8)
 	for ci in ELS.size():
@@ -61,13 +62,15 @@ func _run() -> void:
 		for key in pal:
 			RenderingServer.global_shader_parameter_set(key, pal[key])
 		Clouds.apply({"tod": clampf(pal.sky_tod, 0.0, 1.0), "cover": 0.55, "fog": 0.0})
-		var ls := Atmo.land_sun(hour)
-		var toward := Vector3(ls.x, 0.0, ls.z)
+		var az := Vector3(DayNight.MID_AZ.x, 0.0, DayNight.MID_AZ.z).normalized()   # the strip pins the azimuth: the sun can be raised to 60 deg here
+		var ls := (az * cos(deg_to_rad(maxf(el, 5.0))) + Vector3.UP * sin(deg_to_rad(maxf(el, 5.0)))).normalized()
+		RenderingServer.global_shader_parameter_set("sun_dir", ls)
+		var toward := az
 		var pitch_t := clampf(el * 0.5, 5.0, 30.0)
 		a.set_mode("painted")
 		out.blit_rect(await shot(cam, toward, pitch_t), Rect2i(0, 0, TW, TH), Vector2i(ci * TW, 0))
 		a.set_mode("real")
-		a._sun_dir = Atmo.true_sun(hour)
+		a._sun_dir = (az * cos(deg_to_rad(el)) + Vector3.UP * sin(deg_to_rad(el))).normalized()
 		a._land_dir = ls
 		a._true_el = rad_to_deg(asin(a._sun_dir.y))
 		a._ev_set = -1.0

@@ -50,10 +50,10 @@ vec3 real_cloud_lit(vec3 painted_lit) {
 	vec3 tn = atmo_T(r_c, 0.62);   // sin(38 deg): the day's highest sun
 	vec3 rel = clamp(tc / max(tn, vec3(1e-4)), 0.0, 1.0);
 	float dim = mix(0.85, 1.0, smoothstep(0.0, 0.34, atmo_sun_mu));   // the lit side dims with the sun's height (sin 20 deg = 0.34)
-	return min(vec3(1.0, 0.99, 0.97) * rel * dim * 1.08, vec3(1.0));
+	return min(vec3(1.0, 0.99, 0.97) * rel * dim * 1.25, vec3(1.0));
 }
 vec3 real_cloud_shade(vec3 lit) {
-	return mix(real_sky_display(vec3(0.0, 1.0, 0.0)), lit * 0.72 + 0.14, 0.55);
+	return mix(real_sky_display(vec3(0.0, 1.0, 0.0)) * 0.8 + 0.2, lit * 0.5 + 0.2, 0.35);
 }
 void sky() {
 	vec3 n = EYEDIR;
