@@ -10,6 +10,7 @@ const CAMERA_Z := {"close": 0.0, "mid": 0.15, "far": 0.40, "tactical": 0.70}
 const STARTERS := ["hatchling", "a_grazer", "b_runner", "c_sprawler", "d_knuckle"]
 const Gait := preload("res://locomotion/loco_gait.gd")
 const Ctl := preload("res://locomotion/loco_controller.gd")
+const Slip := preload("res://locomotion/loco_slip.gd")
 const DigAnim := preload("res://actions/dig_anim.gd")
 const ActionClock := preload("res://actions/action_clock.gd")
 
@@ -130,6 +131,10 @@ static func _movement(reg) -> void:
 		func(): return str(Ctl.slope_pose),
 		func(v): Ctl.slope_pose = StringName(v), false,
 		{"desc": "how the body stands on a steep face, 25 degrees and up, looks only (docs/briefs/slope-posture-2.md): goat (default) = body parallel to the face, hips lowered only where a stance leg would hang straight (a loop on the leg stretch, 0.66-0.88 of its length at 50 degrees), hind feet under the body, forelegs braced ahead going down, head lifted going down; today = as it was before; lizard and bear = the earlier tries. Flat ground is the same in all. Applies at once."})
+	reg.add_choice("slip", "movement", ["off", "A scrabble", "B sit"], "A scrabble",
+		func(): return {"off": "off", "A": "A scrabble", "B": "B sit"}[str(Slip.mode)],
+		func(v): Slip.mode = StringName(str(v).split(" ")[0]), false,
+		{"desc": "a body on a face past its grip (C slides it; A66 limits: plain 51.6, claws +10, many legs +8, suckers 75-80): within 3 degrees of the limit one foot scrabbles; then the legs splay, the body drops and faces uphill, the tail goes up; A = the feet rake the slope (heavy bodies sit back anyway), B = the hind end sits down and the forelegs brace ahead; after the slide a shaky stand. Looks only. Applies at once."})
 
 ## Speed knobs (owner 2026-11-22, "the creature moves too slow"): C motion parameters walk_fr (walk Froude number, default .24) and
 ## sprint_k (run Froude number, default 2.2 since A54; it was 1.5); both go through the logged PARAM debug op, so a session with them replays bit for bit.

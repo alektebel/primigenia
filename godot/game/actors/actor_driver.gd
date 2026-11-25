@@ -274,6 +274,25 @@ func _jump_pose(dt: float, s: Dictionary) -> void:
 	if "_ref_h" in controller:
 		_jump.apply(dt, jumping, air, controller.pose, float(controller._ref_h), controller._hip_loc)
 
+## Slipping (locomotion/loco_slip.gd, F10 option slip): a foot loses its grip within 3 degrees of the body's limit, then the slide. Created on the first need.
+const LocoSlip := preload("res://locomotion/loco_slip.gd")
+var _slip = null
+func _slip_pose(dt: float, s: Dictionary) -> void:
+	var sliding := bool(s.get("sliding", false))
+	var sf: float = controller._slope_f
+	var sl: float = controller._slope_l
+	var mag := sqrt(sf * sf + sl * sl)
+	var grip := float(s.get("grip_deg", 51.6))
+	if _slip == null:
+		if not sliding and rad_to_deg(atan(mag)) < grip - LocoSlip.WARN_DEG:
+			return
+		_slip = LocoSlip.new()
+	var yaw: float = s.yaw
+	var up := Vector3(sin(yaw), 0.0, cos(yaw)) * sf + Vector3(cos(yaw), 0.0, -sin(yaw)) * sl
+	up = up.normalized() if up.length() > 1e-4 else Vector3(sin(yaw), 0.0, cos(yaw))
+	var mass := clampf((float(controller._ref_h) - 0.6) / 1.0, 0.0, 1.0)
+	_slip.apply(dt, sliding, mag, grip, up, yaw, mass, controller.pose, float(controller._ref_h), controller._hip_loc)
+
 var _eat_squash := 0.0
 ## Fallback of the meal for a body with no action layer: a quick dip-and-rebound of the body on each bite (decays in update).
 func eat_pulse() -> void:
@@ -327,6 +346,8 @@ func _profile_update(dt: float, s: Dictionary, ctx: Dictionary = {}) -> void:
 		controller.step(dt, s.pos, s.yaw, s.vel)
 		if s.has("jumping") or _jump != null:
 			_jump_pose(dt, s)
+		if s.get("sliding", false) or _slip != null or controller._slope_f * controller._slope_f + controller._slope_l * controller._slope_l > 0.5:
+			_slip_pose(dt, s)
 		var acting: bool = actions_enabled and layer != null and int(ctx.get("lod", 0)) < 2
 		if acting:
 			var c2: Dictionary = ctx.duplicate()
