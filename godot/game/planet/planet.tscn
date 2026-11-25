@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://game/planet/planet.gd" id="1"]
 [ext_resource type="Shader" path="res://game/planet/planet.gdshader" id="2"]
@@ -27,12 +27,6 @@ shader_parameter/atmo_t = ExtResource("10")
 render_priority = 1
 shader = ExtResource("3")
 shader_parameter/atmo_t = ExtResource("10")
-
-[sub_resource type="SphereMesh" id="sphere"]
-radial_segments = 128
-rings = 64
-radius = 1.0
-height = 2.0
 
 [sub_resource type="QuadMesh" id="quad"]
 size = Vector2(2, 2)
@@ -66,8 +60,9 @@ far = 4000.0
 
 [node name="Planet" type="MeshInstance3D" parent="View"]
 material_override = SubResource("mat_planet")
-mesh = SubResource("sphere")
+mesh = SubResource("quad")
 cast_shadow = 0
+extra_cull_margin = 16384.0
 
 [node name="Bg" type="MeshInstance3D" parent="View"]
 material_override = SubResource("mat_bg")

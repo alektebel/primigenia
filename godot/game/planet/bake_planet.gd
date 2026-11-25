@@ -371,7 +371,7 @@ func _bake_cloud() -> void:
 		placed.append(c)
 		var rad := deg_to_rad(rg.randf_range(5.0, 8.0) if tropical else rg.randf_range(8.0, 14.0))
 		cyc.append(Vector4(c.x, c.y, c.z, rad))
-		cs.append((1.0 if lat > 0.0 else -1.0) * rg.randf_range(1.4, 2.4))
+		cs.append((1.0 if lat > 0.0 else -1.0) * rg.randf_range(1.0, 1.8))
 	while cyc.size() < 16:
 		cyc.append(Vector4(0, 1, 0, 0.001))
 		cs.append(0.0)
@@ -685,7 +685,7 @@ func _bake_lights() -> void:
 	float cb = exp(-pow(max(cd, 0.) / COAST_W, 2.));
 	float rb = exp(-rd * rd / 3.);
 	float mask = max(cb, .9 * rb) * .92 + .08;
-	float gt = 0., prox = 0., node = 0., prox2 = 0., halo = 0.;
+	float gt = 0., prox = 0., node = 0., prox2 = 0., halo = 0., halo2 = 0.;
 	for (int i = 0; i < 128; i++) {
 		vec4 c = town[i];
 		float dd = dot(w, c.xyz);
@@ -698,6 +698,7 @@ func _bake_lights() -> void:
 		prox2 = max(prox2, tamp[i] * exp(-pow(dg / (cs * 1.6), 2.)));
 		node = max(node, tamp[i] * exp(-pow(dg / (.45 + .25 * cs), 2.)));
 		halo += tbig[i] * tamp[i] * exp(-pow(dg / (cs * 1.9), 2.));
+		halo2 += tamp[i] * (tbig[i] * .55 + .45) * exp(-pow(dg / (cs * 3.4), 2.));
 	}
 	float dens = gt * mask * (.65 + .7 * no(w * 22. + 3.));
 	float d1 = pts(w * 34., clamp(dens * 2.2, 0., 1.), 6.);
@@ -714,12 +715,12 @@ func _bake_lights() -> void:
 	float spg = .30 + .95 * clamp(pts(w * 60., .75, 12.) + .5 * pts(w * 120., .6, 14.), 0., 1.);
 	float net = clamp(max(max(max(tr * (.75 + .25 * no(w * 50.)), BR_AMP * branch), node), SPR_AMP * sprawl * spg) * lm + .10 * halo * lm, 0., 1.);
 	// A: space-age fill, dots of varying density, brighter near the towns; sparse cool points at sea
-	float dens2 = clamp(2.2 * f3(w * 4. + 3.) - .85 + 1.4 * prox2, 0., 1.);
+	float dens2 = clamp(1.0 * f3(w * 4. + 3.) - .52 + 1.7 * prox2, 0., 1.);
 	float urban = ss(.30, .75, dens2);
 	float dotsU = clamp(pts(w * 46., .9, 10.) + .7 * pts(w * 80., .7, 12.), 0., 1.);
-	float dotsR = clamp(pts(w * 46., .22, 10.) + .5 * pts(w * 80., .14, 12.), 0., 1.);
+	float dotsR = clamp(pts(w * 46., .10, 10.) + .5 * pts(w * 80., .06, 12.), 0., 1.);
 	float big = pts(w * 24., .55, 26.) * clamp(prox * 1.4, 0., 1.);
-	float fill = (.05 + .80 * mix(dotsR, dotsU, urban) + .55 * big + .10 * (branch + tr) + .18 * halo) * lm * (1. - .35 * ss(.55, .95, alt));
+	float fill = (.01 + .80 * mix(dotsR, dotsU, urban) + .55 * big + .10 * (branch + tr) + .42 * halo + .36 * halo2) * lm * (1. - .35 * ss(.55, .95, alt));
 	float sea = clamp(pts(w * 22., .14, 200.), 0., 1.) * (1. - lm);
 	COLOR = sqrt(vec4(clamp(rf, 0., 1.), green, net, clamp(fill + sea, 0., 1.)));   // sqrt-coded: the tails keep their precision in 8 bits
 	""", "uniform sampler2D geo : filter_linear;\nuniform sampler2D roads : filter_linear;\nuniform vec4 fire[128];\nuniform float famp[128];\nuniform vec4 town[128];\nuniform float tamp[128];\nuniform float tbig[128];\nconst float COAST_W = 12.;\nconst float BR_N1 = 26.;\nconst float BR_N2 = 22.;\nconst float BR_COAST = 14.;\nconst float BR_AMP = .32;\nconst float SPR_AMP = .42;\n")

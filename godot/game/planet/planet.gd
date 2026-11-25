@@ -119,7 +119,6 @@ func _apply() -> void:
 	var motion := 0.0 if reduced_motion else 1.0
 	var lon := (_home_solution.lon0 as float) + phase_deg + _spin_deg
 	var rot := Geom.basis_of(lon, _home_solution.tilt as float)
-	_planet.transform = Transform3D(rot.scaled(Vector3.ONE * rad), Vector3(center.x - s.x * 0.5, s.y * 0.5 - center.y, 0.0))
 	var sun := Geom.sun_view(epoch)
 	var pm := _planet.material_override as ShaderMaterial
 	pm.set_shader_parameter("epoch", epoch)
@@ -127,6 +126,9 @@ func _apply() -> void:
 	pm.set_shader_parameter("clock", _clock)
 	pm.set_shader_parameter("motion", motion)
 	pm.set_shader_parameter("rad_px", rad)
+	pm.set_shader_parameter("view_px", s)
+	pm.set_shader_parameter("center_px", center)
+	pm.set_shader_parameter("obj_from_view", rot.transposed())
 	pm.set_shader_parameter("home_obj", _home)
 	pm.set_shader_parameter("debug", debug_mode if debug_mode > 0 else (1 if debug_land else 0))
 	var bm := _bg.material_override as ShaderMaterial

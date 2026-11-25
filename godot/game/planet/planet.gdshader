@@ -2,7 +2,7 @@ shader_type spatial;
 // The planet of the start screen (docs/briefs/start-page-spec.md). One material, one uniform `epoch` (0-5) drives every state.
 // Eight texture samples per pixel (geo, slope, lights, cover, detail tile, cloud, cloud again offset for its shadow and self-shadow, atmosphere LUT),
 // no loops, no fbm. Linear light end to end: sun irradiance pi, single-scattering atmosphere from the baked LUT, ACES, sRGB.
-render_mode unshaded, cull_back, depth_draw_never, blend_mix;
+render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, blend_mix;
 
 uniform sampler2D geo_t : filter_linear_mipmap_anisotropic, repeat_enable;     // R height, G wetness, B signed coast distance, A river distance
 uniform sampler2D slope_t : filter_linear_mipmap_anisotropic, repeat_enable;   // RG relief slope
@@ -17,12 +17,13 @@ uniform vec3 sun_dir = vec3(0.7, 0.5, 0.5);   // view space, set from the epoch 
 uniform float clock = 20.0;                   // seconds; the grey test freezes it
 uniform float motion = 1.0;                   // 0 under reduced motion: no drift, no flicker
 uniform float rad_px = 533.0;
+uniform vec2 view_px = vec2(1280.0, 720.0);
+uniform vec2 center_px = vec2(1024.0, 432.0);
+uniform mat3 obj_from_view = mat3(1.0);   // the planet's turn: view space to object space
 uniform vec3 home_obj = vec3(0.0, 0.0, 1.0);
 uniform float lava_k = 1.0;
 uniform int debug = 0;                        // 1 = land mask only (the "same world" test)
 
-varying vec3 w_obj;
-varying vec3 sun_obj;
 
 float ss(float a, float b, float x) { return smoothstep(a, b, x); }
 const float GAIN[6] = float[6](1.1, 0.70, 0.78, 0.86, 0.75, 0.56);   // sun irradiance multiplier per epoch (exposure is fixed within an epoch)
@@ -33,11 +34,8 @@ float key6(float e, float k[6]) {
 }
 
 void vertex() {
-	w_obj = normalize(VERTEX);
-	mat3 r = mat3(normalize(MODEL_MATRIX[0].xyz), normalize(MODEL_MATRIX[1].xyz), normalize(MODEL_MATRIX[2].xyz));
-	sun_obj = transpose(r) * sun_dir;   // camera looks down -Z with no rotation, so view space = world space
+	POSITION = vec4(VERTEX.xy, 0.0, 1.0);   // one full-frame quad; the sphere is intersected analytically (orthographic view), so there is no mesh seam
 }
-
 
 const float BMAX = 1.01512;   // top of the atmosphere over the ground radius (6714 / 6614 km)
 
@@ -52,8 +50,11 @@ vec3 sun_ground(float L) {
 vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 
 void fragment() {
-	vec3 n = normalize(NORMAL);
-	vec3 w = normalize(w_obj);
+	vec2 pxy = vec2(SCREEN_UV.x * view_px.x - center_px.x, center_px.y - SCREEN_UV.y * view_px.y) / rad_px;
+	float r2 = dot(pxy, pxy);
+	vec3 n = vec3(pxy, sqrt(max(1.0 - min(r2, 1.0), 0.0)));
+	vec3 w = normalize(obj_from_view * n);
+	vec3 sun_obj = obj_from_view * sun_dir;
 	float e = epoch;
 	float prim = 1.0 - ss(0.0, 0.85, e);
 	float veg = ss(0.15, 1.0, e);
@@ -66,20 +67,23 @@ void fragment() {
 	float day = ss(-0.04, 0.16, L);
 	float night = 1.0 - ss(-0.16, 0.10, L);
 
-	// equirectangular lookup, with the gradients taken from whichever side of the seam is continuous
+	// equirectangular lookup, gradients corrected across the seam
 	float u = atan(w.x, w.z) / TAU + 0.5;
 	float v = 0.5 - asin(clamp(w.y, -1.0, 1.0)) / PI;
-	float ub = fract(u + 0.5);
-	vec2 ga1 = dFdx(vec2(u, v)); vec2 ga2 = dFdy(vec2(u, v));
-	vec2 gb1 = dFdx(vec2(ub, v)); vec2 gb2 = dFdy(vec2(ub, v));
-	bool useb = dot(ga1, ga1) + dot(ga2, ga2) > dot(gb1, gb1) + dot(gb2, gb2);
-	vec2 gx = useb ? gb1 : ga1;
-	vec2 gy = useb ? gb2 : ga2;
+	vec2 gx = dFdx(vec2(u, v));
+	vec2 gy = dFdy(vec2(u, v));
+	gx.x -= round(gx.x);   // a pixel quad that straddles the wrap sees a jump of one: take the short way round
+	gy.x -= round(gy.x);
 	vec2 uv = vec2(u, v);
+	// mip level from the seam-corrected gradients, applied with textureLod (textureGrad shows a dotted line along the wrap on llvmpipe);
+	// the bias keeps some of the anisotropic detail towards the limb
+	vec2 gtx = gx * vec2(2048.0, 1024.0);
+	vec2 gty = gy * vec2(2048.0, 1024.0);
+	float lod2k = max(0.5 * log2(max(max(dot(gtx, gtx), dot(gty, gty)), 1e-8)) - 0.8, 0.0);
 	float coslat = sqrt(max(1.0 - w.y * w.y, 0.0));
 	float dfade = ss(0.30, 0.62, coslat);
-	vec4 geo = textureGrad(geo_t, uv, gx, gy);
-	vec4 dt = textureGrad(detail_t, uv * vec2(16.0, 8.0), gx * vec2(16.0, 8.0), gy * vec2(16.0, 8.0));
+	vec4 geo = textureLod(geo_t, uv, lod2k);
+	vec4 dt = textureLod(detail_t, uv * vec2(16.0, 8.0), lod2k + 2.0);
 	// the coast is ragged at the scale of the tile, the same in every epoch
 	float cd = (geo.b - 0.5) * 64.0 + (dt.r - 0.5) * dfade * 9.0;
 	float lm = ss(-0.8, 0.8, cd);
@@ -90,10 +94,10 @@ void fragment() {
 		ALBEDO = vec3(lm);
 		ALPHA = 1.0;
 	} else {
-	vec2 sl = textureGrad(slope_t, uv, gx, gy).rg;
-	vec4 lt = textureGrad(lights_t, uv, gx, gy);
+	vec2 sl = textureLod(slope_t, uv, max(lod2k - 1.0, 0.0)).rg;
+	vec4 lt = textureLod(lights_t, uv, lod2k);
 	lt *= lt;   // sqrt-coded
-	vec4 cv = textureGrad(cover_t, uv, gx, gy);
+	vec4 cv = textureLod(cover_t, uv, max(lod2k - 1.0, 0.0));
 	float alt = clamp((geo.r - 0.5) / 0.22 + (dt.r - 0.5) * 0.16 * dfade, 0.0, 1.0);   // the 8-bit height steps are dithered by the tile
 	float lat_deg = degrees(asin(clamp(w.y, -1.0, 1.0)));
 	float alat = abs(lat_deg);
@@ -107,8 +111,8 @@ void fragment() {
 
 	// ---- clouds: low deck and veils (R, G), high cirrus (B); the same field offset towards the sun gives the shadow
 	vec2 drift = vec2(-clock * motion * (3.0 / 3600.0), 0.0);   // eastward, 0.3 degrees/s faster than the ground; 3 turns per 3600 s, so no jump when the clock wraps
-	vec3 c1 = textureGrad(cloud_t, uv + drift, gx, gy).rgb;
-	vec3 c2 = textureGrad(cloud_t, uv + drift + vec2(sx * 0.0070 / max(coslat, 0.3), -sy * 0.0140), gx, gy).rgb;
+	vec3 c1 = textureLod(cloud_t, uv + drift, lod2k).rgb;
+	vec3 c2 = textureLod(cloud_t, uv + drift + vec2(sx * 0.0070 / max(coslat, 0.3), -sy * 0.0140), lod2k).rgb;
 	float kc = mix(1.0, 0.36, smog);            // Industry: flatter, the cores weaken and the veils spread
 	float kv = mix(0.62, 1.00, smog);
 	float hole = ss(0.961, 0.978, dot(w, home_obj));
@@ -222,7 +226,7 @@ void fragment() {
 	vec3 glow = vec3(1.0, 0.50, 0.16) * fire * low * lt.r * 1.5 * flick;
 	glow += vec3(1.0, 0.66, 0.30) * town * low * lt.g * 1.9 * (1.0 - 0.3 * net);
 	glow += vec3(1.0, 0.78, 0.48) * net * low * lt.b * 1.8 * (1.0 - 0.45 * spc);
-	glow += spc * lt.a * (vec3(1.0, 0.90, 0.72) * 1.9 * low + vec3(0.75, 0.90, 1.0) * 0.7 * sea_w);
+	glow += spc * lt.a * (vec3(1.0, 0.90, 0.72) * 1.7 * low + vec3(0.75, 0.90, 1.0) * 0.7 * sea_w);
 	surf += glow * night * (1.0 - cld * 0.45);
 
 	// ---- atmosphere: baked single scattering. In-scatter adds, the view transmittance dims the surface and reddens it a little.
@@ -239,7 +243,13 @@ void fragment() {
 	col += vec3(1.0, 0.62, 0.34) * prim * 0.30 * pow(Lp, 5.0) * day * hz * SE * 0.2;
 
 	col = pow(aces(col * 1.0), vec3(1.0 / 2.2));
+	if (debug == 4) { col = geo.rgb; }
+	if (debug == 5) { col = c1; }
+	if (debug == 6) { col = sqrt(lt.rgb); }
+	if (debug == 7) { col = cv.rgb; }
+	if (debug == 8) { col = dt.rgb; }
+	if (debug == 3) { col = (u < 0.003 || u > 0.997) ? vec3(1.0, 0.0, 0.0) : col; }
 	ALBEDO = col;
-	ALPHA = ss(0.0, sqrt(3.0 / rad_px), n.z);
+	ALPHA = ss(0.0, sqrt(3.0 / rad_px), n.z) * step(r2, 1.0);
 	}
 }
