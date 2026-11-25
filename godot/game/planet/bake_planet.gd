@@ -309,8 +309,8 @@ func _bake_detail() -> void:
 	float h0 = pfb(uv, 4.);
 	float hx = pfb(uv + vec2(e, 0.), 4.) - pfb(uv - vec2(e, 0.), 4.);
 	float hy = pfb(uv + vec2(0., e), 4.) - pfb(uv - vec2(0., e), 4.);
-	float a = pfb(uv * 1.0 + vec2(.37, .81), 2.) * .7 + .3 * pfb(uv + vec2(.11, .52), 8.);
-	COLOR = vec4(clamp((h0 - .5) * 2.4 + .5, 0., 1.), clamp(.5 + hx * 30., 0., 1.), clamp(.5 + hy * 30., 0., 1.), clamp((a - .5) * 2.2 + .5, 0., 1.));
+	float a = pfb3(uv + vec2(.37, .81), 2.);
+	COLOR = vec4(clamp((h0 - .5) * 2.4 + .5, 0., 1.), clamp(.5 + hx * 100., 0., 1.), clamp(.5 + hy * 100., 0., 1.), clamp((a - .5) * 2.0 + .5, 0., 1.));
 	""")
 	var img := await _render(code, Vector2i(512, 512), {})
 	_save(img, "planet_detail.png")

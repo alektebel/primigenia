@@ -76,7 +76,7 @@ void fragment() {
 	vec4 lt = textureGrad(lights_t, uv, gx, gy);
 	lt *= lt;   // sqrt-coded
 	vec4 cv = textureGrad(cover_t, uv, gx, gy);
-	float alt = clamp((geo.r - 0.5) / 0.22, 0.0, 1.0);
+	float alt = clamp((geo.r - 0.5) / 0.22 + (dt.r - 0.5) * 0.16 * dfade, 0.0, 1.0);   // the 8-bit height steps are dithered by the tile
 	float wet = geo.g;
 	float lat_deg = degrees(asin(clamp(w.y, -1.0, 1.0)));
 	float rr = sqrt(max(1.0 - n.z * n.z, 0.0));
@@ -102,10 +102,10 @@ void fragment() {
 	cshade *= vis;
 
 	// relief: coarse slope plus the fine tile, soft
-	vec2 sg = (sl - 0.5) * 8.0 + (dt.gb - 0.5) * dfade * 2.2;
+	vec2 sg = (sl - 0.5) * 10.5 + (dt.gb - 0.5) * dfade * 0.66;
 	float gs = sg.x * sx + sg.y * sy;
-	float bump = clamp(1.0 - gs * 0.75, 0.55, 1.5);
-	float steep = ss(0.7, 2.2, length((sl - 0.5) * 8.0));
+	float bump = clamp(1.0 - gs * 0.85, 0.5, 1.5);
+	float steep = ss(0.9, 2.8, length((sl - 0.5) * 10.5));
 
 	// ground: dark forest, meadow, steppe, ochre, bare rock
 	float pat = dt.a;
@@ -143,12 +143,12 @@ void fragment() {
 	air = mix(air, vec3(0.72, 0.55, 0.36), smog * 0.75);
 	float th = 1.0 + prim + smog * 0.5;
 	float hn = clamp(c1.r * 1.2 + c1.g * 0.6, 0.0, 1.0);
-	float hz = prim * (0.40 + 0.14 * hn);
+	float hz = prim * (0.45 + 0.14 * hn);
 	float gain = key6(e, GAIN);   // day-side exposure per epoch, tuned so every epoch keeps the day-zone grey of spec 2.1
 	// the sun reddens towards the terminator; the night side keeps a faint blue ambient, stronger on the paler ground
 	vec3 sunc = mix(vec3(1.20, 0.86, 0.62), vec3(1.08, 1.0, 0.92), ss(0.0, 0.14, L));
 	float al = dot(c, vec3(0.299, 0.587, 0.114));
-	vec3 amb = (al * vec3(0.02, 0.05, 0.28) + vec3(0.0006, 0.0015, 0.004)) * (1.0 - 0.7 * day);
+	vec3 amb = (al * vec3(0.02, 0.05, 0.28) + vec3(0.0010, 0.0025, 0.0075)) * (1.0 - 0.7 * day);
 	vec3 lit = c * day * sunc * gain * relief * (1.0 - 0.40 * cshade * day) + amb + spec * day;
 	vec3 ccol = mix(vec3(0.84, 0.86, 0.91), vec3(0.99, 0.98, 0.96), ss(0.10, 0.80, c1.r));
 	vec3 clit = ccol * (0.80 + 0.20 * c1.r) * (day * sunc * (gain * 0.55 + 1.02) + vec3(0.012, 0.028, 0.07));
