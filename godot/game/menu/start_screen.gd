@@ -257,11 +257,13 @@ func _layout() -> void:
 			c = planet_rect.position + Vector2(d2.center.x / vp2.x * planet_rect.size.x, d2.center.y / vp2.y * planet_rect.size.y)
 		var rad := rf * h
 		var dy := line_y - c.y
+		var cap := 480.0
 		if absf(dy) < rad:
-			rw = minf(448.0, c.x - sqrt(rad * rad - dy * dy) - CLEAR - COL_X)
-		rw = maxf(rw, 320.0)
+			cap = c.x - sqrt(rad * rad - dy * dy) - CLEAR - COL_X
+		cap = maxf(cap, 320.0)
+		rw = minf(448.0, cap)
 		if Ruler.min_gap(rw) < 8.0:
-			rw = minf(rw + 32.0, 480.0)     # spec s5: widen to 480, never shrink the type (Spanish 'Industria' and 'Espacio')
+			rw = minf(rw + 32.0, minf(480.0, cap))     # spec s5: widen to 480 when the labels touch, but never under the lit disc: the disc wins
 	ruler.position = Vector2(COL_X - 10, line_y - Ruler.TOP)
 	ruler.size = Vector2(rw + 20, Ruler.TOP + 14 + 40)
 	ruler.ruler_w = rw

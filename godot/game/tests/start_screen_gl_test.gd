@@ -65,7 +65,13 @@ func _run() -> void:
 	root.content_scale_size = Vector2i(1280, 720)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
-	for sz in SIZES:
+	var runs: Array = []
+	for z in SIZES:
+		runs.append([z, "en"])
+	runs.append([Vector2i(1280, 720), "es"])
+	for run_ in runs:
+		var sz: Vector2i = run_[0]
+		game.settings["language"] = run_[1]
 		root.size = sz
 		await process_frame
 		var m = load("res://game/menu/main_menu.tscn").instantiate()
@@ -104,11 +110,12 @@ func _run() -> void:
 				for x in range(int(a2.x), int(a2.x) + 20):
 					if _grey(probe.get_pixel(x, y)) > 40.0:
 						lit_hits += 1
-		ok(lit_hits > 50, "%dx%d: the detector sees lit planet pixels where the disc is (%d), so the zero below means something" % [sz.x, sz.y, lit_hits])
-		ok(worst_all == 0, "%dx%d (canvas %s): no text over a planet pixel above grey 40 in any epoch (worst %d px, epoch %d)" % [sz.x, sz.y, str(m.size), worst_all, worst_e])
+		ok(lit_hits > 50, "%dx%d %s: the detector sees lit planet pixels where the disc is (%d), so the zero below means something" % [sz.x, sz.y, run_[1], lit_hits])
+		ok(worst_all == 0, "%dx%d %s (canvas %s): no text over a planet pixel above grey 40 in any epoch (worst %d px, epoch %d)" % [sz.x, sz.y, run_[1], str(m.size), worst_all, worst_e])
 		m.queue_free()
 		await process_frame
 		await process_frame
+	game.settings["language"] = "en"
 	# release
 	root.size = Vector2i(1280, 720)
 	await process_frame

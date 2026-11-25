@@ -13,6 +13,7 @@ var reduce := false
 var low := false
 var tag := ""
 var focus := ""
+var clip_fps := 0
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -29,6 +30,7 @@ func _initialize() -> void:
 		elif a.begins_with("opening="):
 			for t in a.substr(8).split(","):
 				opening.append(float(t))
+		elif a.begins_with("clip="): clip_fps = int(a.substr(5))
 		elif a == "legacy": legacy = true
 		elif a == "save": save = true
 		elif a == "reduce": reduce = true
@@ -51,8 +53,8 @@ func _run() -> void:
 	game.settings["language"] = lang
 	game.settings["reduced_motion"] = reduce
 	if low: game.settings["quality"] = "low"
-	game.settings["force_opening"] = not opening.is_empty()
-	game.settings["skip_opening"] = opening.is_empty()
+	game.settings["force_opening"] = not opening.is_empty() or clip_fps > 0
+	game.settings["skip_opening"] = opening.is_empty() and clip_fps == 0
 	var legacy_path := "user://cap_legacy.json"
 	DirAccess.remove_absolute(legacy_path)
 	game.legacy_path = legacy_path
@@ -75,7 +77,7 @@ func _run() -> void:
 	var m = load("res://game/menu/main_menu.tscn").instantiate()
 	root.add_child(m)
 	var st = m.start
-	if not opening.is_empty():
+	if not opening.is_empty() or clip_fps > 0:
 		st.freeze_opening = true
 	# wait for the planet (threaded load) 
 	var n := 0
@@ -83,7 +85,36 @@ func _run() -> void:
 		await process_frame
 		n += 1
 	print("planet ready after %d frames; canvas %s" % [n, str(m.size)])
-	if not opening.is_empty():
+	if clip_fps > 0:
+		# every frame of the opening at clip_fps, then the six epochs (stills, held) : frames_NNNN.jpg for ffmpeg
+		DirAccess.make_dir_recursive_absolute(out)
+		var n_f := 0
+		var dt := 1.0 / float(clip_fps)
+		for k in int(4.4 / dt) + 1:
+			var t := float(k) * dt
+			st.opening_t = t
+			st.apply_opening(minf(t, 4.2))
+			for i in 2:
+				await process_frame
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_jpg("%s/frames_%04d.jpg" % [out, n_f], 0.85)
+			n_f += 1
+		st.opening_t = 99.0
+		st.freeze_opening = false
+		for e in [2, 3, 4, 5, 0, 1]:
+			st.select(e)
+			st.planet.frozen_clock = 20.0
+			st.planet.spin = false
+			if st.planet._tween != null: st.planet._tween.kill()
+			st.planet.epoch = float(e)
+			for h in clip_fps:
+				for i in 2:
+					await process_frame
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_jpg("%s/frames_%04d.jpg" % [out, n_f], 0.85)
+				n_f += 1
+		print("clip frames: ", n_f)
+	elif not opening.is_empty():
 		for t in opening:
 			st.opening_t = t
 			st.apply_opening(t)
