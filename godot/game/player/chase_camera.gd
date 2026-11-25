@@ -41,7 +41,7 @@ const FOLLOW_RETURNS := 0        # after an orbit the camera comes back behind t
 const FOLLOW_STAYS := 1          # it stays where the player put it
 const FOLLOW_RUNNING := 2        # it comes back behind only while the creature runs, or in a fight
 const RUN_SHARE := 0.5           # share of the top speed that counts as running for FOLLOW_RUNNING (starting value; test: test_camera "follow")
-var follow_mode := FOLLOW_RETURNS
+var follow_mode := FOLLOW_RETURNS   # the class keeps the old behaviour; the game's default is `stays` (camera_settings.gd DEFAULTS, owner 2026-11-25)
 var dist_mul := 1.0              # x the zoom curve's distance (not at the strategic map)
 var height_deg := 0.0            # degrees added to the camera elevation (not at the strategic map)
 var tilt_deg := 0.0              # look-ahead tilt: the view is aimed this many degrees above the creature (the horizon sits higher), clamped to keep the creature in frame
@@ -277,7 +277,7 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 		tgt.z = lerpf(tgt.z, map_center.y, mb)
 		tgt.y = lerpf(tgt.y, ground.call(tgt.x, tgt.z), mb)
 	fight_blend = lerpf(fight_blend, 1.0 if fighting else 0.0, 1.0 - exp(-dt / 0.25) if dt > 0.0 else 1.0)
-	view_yaw = yaw + fight_blend * 0.85
+	view_yaw = yaw + (0.0 if _stay else fight_blend * 0.85)       # a fight turns the view only in a returning mode
 	var desired := distance * (1.25 if aspect < 0.7 else 1.0)
 	var kick_goal := clampf((float(player.speed) - 0.8 * top_speed) / (0.2 * top_speed), 0.0, 1.0) if kick else 0.0
 	_kick_k = lerpf(_kick_k, kick_goal, 1.0 - exp(-dt / 0.3) if dt > 0.0 else 1.0)
@@ -286,9 +286,10 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 	_burst_k = lerpf(_burst_k, clampf((accel_p - 1.5) / 3.0, 0.0, 1.0) if kick else 0.0, 1.0 - exp(-dt / 0.15) if dt > 0.0 else 1.0)
 	fov_add = KICK_FOV * _kick_k + BURST_FOV * _burst_k - 8.0 * smoothstep(0.7, 1.0, z)       # a flatter, map-like view at the far end
 	desired *= 1.0 + KICK_BOOM * _kick_k
-	desired *= 1.0 + 0.6 * _air_k
-	fov_add += 8.0 * _air_dive_k
-	if fighting and enemy != null:
+	if not _stay:
+		desired *= 1.0 + 0.6 * _air_k             # flight pulls the view back and widens it in a dive, only in a returning mode (the look-at still follows the flyer)
+		fov_add += 8.0 * _air_dive_k
+	if fighting and enemy != null and not _stay:
 		tgt.x = (player.x + enemy.x) / 2.0
 		tgt.z = (player.z + enemy.z) / 2.0
 		tgt.y = (ground.call(player.x, player.z) + ground.call(enemy.x, enemy.z)) / 2.0 + h * 1.5

@@ -27,6 +27,13 @@ func ok(cond: bool, msg: String) -> void:
 		fails += 1
 		printerr("FAIL: ", msg)
 
+func _key_ev(code: int) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.physical_keycode = code
+	e.pressed = true
+	return e
+
 func ids(list: Array) -> Array:
 	return list.map(func(a): return a["id"])
 
@@ -928,6 +935,42 @@ func test_creature_bars() -> void:
 	mn.nest_edit_available = true
 	ok(mn.item_enabled("nest_edit") and not mn.item_enabled("loadout"), "menu: Edit creature is enabled by the world's can_edit, the loadout by the nest")
 	mn.free()
+	# brief camera-free: the Camera page of the menu
+	var cm = preload("res://ui/menu.gd").new()
+	cm._build_rows()
+	var picked := []
+	cm.camera_action.connect(func(id: String) -> void: picked.append(id))
+	var gs: Dictionary = root.get_node("Game").settings
+	var gsave: bool = root.get_node("Game").persist_settings
+	root.get_node("Game").persist_settings = false
+	ok(cm.item_ids().has("camera"), "camera page: the menu lists Camera")
+	cm.activate("camera")
+	ok(cm.column == 1 and cm.page == "camera" and cm.rows.any(func(r): return r.key == "camera/follow") and cm.rows.any(func(r): return r.key == "camera/fov"), "camera page: Camera opens its own rows (follow, sliders)")
+	var all_labelled := true
+	for r in cm.rows:
+		all_labelled = all_labelled and Strings.t(r.label) != r.label
+		for o in r.get("options", []):
+			all_labelled = all_labelled and Strings.t(o) != o
+	ok(all_labelled, "camera page: every row and option has a label in both languages' table")
+	ok(cm.value_of("camera/fov") == 48.0 and cm.value_of("camera/follow") == "stays" and cm.choice_index(cm.row_by_key("camera/follow")) == 1, "camera page: defaults are today's camera")
+	cm.set_choice("camera/follow", 2)
+	ok(gs["camera/follow"] == "running", "camera page: the follow choice writes the setting")
+	var fov_row: Dictionary = cm.row_by_key("camera/fov")
+	cm.row_focus = cm.rows.find(fov_row)
+	cm._change(fov_row, 1)
+	ok(gs["camera/fov"] > 48.0 and gs["camera/fov"] <= 90.0, "camera page: a key press moves the slider (%s)" % str(gs["camera/fov"]))
+	cm.row_focus = cm.rows.find(cm.row_by_key("cam_view_2"))
+	cm._key(_key_ev(KEY_RIGHT))
+	cm._key(_key_ev(KEY_ENTER))
+	cm.row_focus = cm.rows.find(cm.row_by_key("cam_views"))
+	cm._key(_key_ev(KEY_ENTER))
+	ok(picked == ["go_2", "landscape"], "camera page: the pick rows send their action (%s)" % str(picked))
+	cm.activate("settings")
+	ok(cm.page == "settings" and cm.rows.any(func(r): return r.key == "edit_anywhere"), "camera page: Settings still opens the old rows")
+	gs["camera/follow"] = "stays"
+	gs["camera/fov"] = 48.0
+	root.get_node("Game").persist_settings = gsave
+	cm.free()
 	# brief creature-fixes 6: the journal has a Plants section, four to a spread
 	var jv = JournalView.new()
 	ok(JournalView.TABS.has("plants") and Strings.t("jt_plants") != "" and Strings.t("j_plants_empty") != "" and Strings.t("plant_new", ["x"]).contains("x"), "journal: the Plants tab and its strings exist")

@@ -419,8 +419,8 @@ func _mouse_walk(t) -> void:
 
 
 # ---- the player-set camera (docs/briefs/camera-free.md) -------------------------------------------------------------------------------
-# md5 of the scripted run below, recorded from chase_camera.gd BEFORE the brief (git 62fdd85d): the defaults are bit-identical to today.
-const BASELINE_MD5 := "dcd4cb1f32f3db6e67a7758619724844"
+# md5 of the scripted run below, recorded from chase_camera.gd BEFORE the brief (git 62fdd85d; four runs, the third at z 0.15): the defaults are bit-identical to today.
+const BASELINE_MD5 := "ef025ad8286dd19e54ede0813f95d40a"
 
 func _scripted(settings: Dictionary) -> String:
 	var hill = func(x: float, z: float) -> float: return 10.0 + 0.3 * x + 2.0 * sin(z * 0.2)
@@ -429,11 +429,12 @@ func _scripted(settings: Dictionary) -> String:
 		var c = ChaseCamera.new(2.0, PI, hill)
 		if not settings.is_empty():
 			CameraSettings.apply(c, settings)
+			c.follow_mode = ChaseCamera.FOLLOW_RETURNS       # the baseline is the old behaviour, which is the `returns behind` mode
 		var p := {"x": 0.0, "z": 0.0, "yaw": 0.0, "speed": 0.0, "vx": 0.0, "vz": 0.0}
 		if cfg == 1:
 			c.set_zoom(0.3, true)
 		if cfg == 2:
-			c.free_orbit = true
+			c.set_zoom(0.15, true)          # (the stays mode no longer turns in a fight, so this run does not use free_orbit any more)
 		for i in 600:
 			if i == 60:
 				c.orbit(-80.0, 30.0)
@@ -466,7 +467,8 @@ func _free(t) -> void:
 	var flat = func(x: float, z: float) -> float: return 10.0
 	# defaults are bit-identical to before the brief, with and without applying the default settings
 	t.eq(_scripted({}).md5_text(), BASELINE_MD5, "free camera: the untouched camera is bit-identical to the one before the brief")
-	t.eq(_scripted(CameraSettings.defaults()).md5_text(), BASELINE_MD5, "free camera: the default settings are bit-identical too")
+	t.eq(_scripted(CameraSettings.defaults()).md5_text(), BASELINE_MD5, "free camera: the default settings, with the returns-behind mode, are bit-identical to the old camera")
+	t.eq(CameraSettings.defaults()["camera/follow"], "stays", "free camera: the game's default follow mode is stays (owner 2026-11-25)")
 	var base := _pose(2.0, flat, func(_c): pass)
 	# each setting changes only what it says
 	var d1 := _pose(2.0, flat, func(c): c.dist_mul = 1.6)
@@ -523,6 +525,28 @@ func _free(t) -> void:
 	var c1 = ChaseCamera.new(2.0, PI, flat)
 	c1.orbit(10.0, 10.0)
 	t.check(absf((cs.yaw - PI) - 2.0 * (c1.yaw - PI)) < 1e-9 and absf(cs.orbit_pitch - 2.0 * c1.orbit_pitch) < 1e-9, "free camera: sensitivity scales the orbit")
+	# stays (the default): a fight and a flight do not turn or pull the view; returns behind keeps them
+	var fz := func(mode: int, fight: bool, air: bool) -> Dictionary:
+		var c = ChaseCamera.new(2.0, PI, flat)
+		c.follow_mode = mode
+		c.air_on = air
+		c.air_y = 10.0
+		var pl := {"x": 0.0, "z": 0.0, "yaw": 0.0, "speed": 0.0, "vx": 0.0, "vz": 0.0}
+		c.orbit(-100.0, 20.0)
+		var y0: float = c.yaw
+		var r: Dictionary = {}
+		for i in 360:
+			r = c.update(pl, {"x": 6.0, "z": 0.0} if fight else null, fight, 1.0 / 60.0)
+		r["dy"] = c.yaw - y0
+		return r
+	var calm: Dictionary = fz.call(ChaseCamera.FOLLOW_STAYS, false, false)
+	var fought: Dictionary = fz.call(ChaseCamera.FOLLOW_STAYS, true, false)
+	var flown: Dictionary = fz.call(ChaseCamera.FOLLOW_STAYS, false, true)
+	t.check(absf(fought.yaw - calm.yaw) < 1e-9 and absf(fought.distance - calm.distance) < 1e-6 and fought.target.distance_to(calm.target) < 1e-6, "free camera: stays: a fight neither turns nor pulls the view")
+	t.check(absf(flown.yaw - calm.yaw) < 1e-9 and absf(flown.distance - calm.distance) < 1e-6 and absf(flown.fov_add - calm.fov_add) < 1e-9, "free camera: stays: flight does not turn, pull back or widen the view")
+	var fought_r: Dictionary = fz.call(ChaseCamera.FOLLOW_RETURNS, true, false)
+	var flown_r: Dictionary = fz.call(ChaseCamera.FOLLOW_RETURNS, false, true)
+	t.check(absf(fought_r.yaw - calm.yaw) > 0.3 and flown_r.distance > calm.distance * 1.3, "free camera: returns behind keeps the fight turn (%.2f rad) and the flight pull (%.1f vs %.1f m)" % [fought_r.yaw - calm.yaw, flown_r.distance, calm.distance])
 	# follow modes: stays / returns behind / only when running or fighting
 	var follow := func(mode: int, speed: float, fight: bool) -> float:
 		var c = ChaseCamera.new(2.0, 0.0, flat)
@@ -609,7 +633,7 @@ func _free(t) -> void:
 		rp = cp.update(still0, null, false, 1.0 / 60.0, 16.0 / 9.0)
 	t.check(absf(cp.distance - 1.8 * 2.0) < 1e-6 and absf(cp.pitch - deg_to_rad(8.0)) < 1e-9 and sp["camera/fov"] == 48.0, "free camera: close is today's view")
 	CameraSettings.reset(cp, sp)
-	t.check(sp["camera/follow"] == "returns" and sp["camera/distance"] == 1.0, "free camera: reset puts every setting back")
+	t.check(sp["camera/follow"] == "stays" and sp["camera/distance"] == 1.0, "free camera: reset puts every setting back")
 	# never below the ground, three slopes, every slider at an extreme
 	var slopes := [func(x: float, z: float) -> float: return 10.0 + 0.5 * x, func(x: float, z: float) -> float: return 10.0 - 0.7 * z + 3.0 * sin(x * 0.3), func(x: float, z: float) -> float: return 10.0 + 8.0 * sin(x * 0.15) * cos(z * 0.15)]
 	var under := 0

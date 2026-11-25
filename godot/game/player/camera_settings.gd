@@ -1,7 +1,7 @@
 extends RefCounted
 ## The player-set camera (docs/briefs/camera-free.md): the settings keys, their ranges, the presets and the saved views.
 ## Game.settings is the one source: the menu and F10 write it, the island applies it to the ChaseCamera every frame (live preview).
-## Defaults are today's behaviour.
+## Defaults: the camera stays where the player puts it (owner 2026-11-25); every other value is today's. `returns` keeps the old behaviour.
 
 const FOLLOWS := ["returns", "stays", "running"]       # index = ChaseCamera.FOLLOW_*
 ## key -> [default, min, max, step] for the sliders
@@ -14,7 +14,7 @@ const SLIDERS := {
 	"camera/smooth": [1.0, 0.5, 3.0, 0.05],
 	"camera/sensitivity": [1.0, 0.4, 2.5, 0.05],
 }
-const DEFAULTS := {"camera/follow": "returns", "camera/keep_angle": false, "camera/invert_y": false}
+const DEFAULTS := {"camera/follow": "stays", "camera/keep_angle": false, "camera/invert_y": false}
 const SLOTS := 3
 const LOOK_KEYS := ["camera/distance", "camera/height", "camera/tilt", "camera/fov", "camera/side", "camera/keep_angle"]
 
@@ -33,7 +33,7 @@ static func _num(s: Dictionary, key: String) -> float:
 
 ## Settings -> camera. Cheap: called every frame.
 static func apply(chase, s: Dictionary) -> void:
-	var f := FOLLOWS.find(str(s.get("camera/follow", "returns")))
+	var f := FOLLOWS.find(str(s.get("camera/follow", "stays")))
 	chase.follow_mode = maxi(f, 0)
 	chase.free_orbit = bool(s.get("camera/free_orbit", false))
 	chase.dist_mul = _num(s, "camera/distance")
