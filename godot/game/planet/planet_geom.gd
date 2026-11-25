@@ -9,14 +9,14 @@ const SUN_ELEVATION := 30.0
 # Sun azimuth (degrees from the view axis towards screen right), one key per epoch. Spec start values 52 68 56 48 42 36;
 # tuned in step 1 so the night shares of spec s2.1 hold (see docs/evidence/godot/start-planet/numbers.txt).
 const SUN_AZ_KEYS := [83.9, 62.6, 79.0, 88.7, 96.2, 103.6]
-const TILT_DEG := 24.0           # north pole towards the camera
+const TILT_DEG := 16.0           # north pole towards the camera (round 1: 24; 16 puts home at 0.636 h, see numbers.txt)
 const ROLL_DEG := 20.0           # and to the left
 const LIB_DEG := 28.0            # libration amplitude about the home coast (D2)
 const LIB_PERIOD := 240.0        # seconds
 # Disc on screen as fractions of the viewport (1280x720: centre (1024,432), radius 533)
 const CENTER_FRAC := Vector2(0.8, 0.6)
 const RADIUS_FRAC := 0.74        # of the viewport height (D5)
-const HOME_SCREEN_FRAC := Vector2(0.69, 0.50)
+const HOME_SCREEN_FRAC := Vector2(0.69, 0.636)   # x is solved; y follows from the axis (round 2 option C)
 
 static func sun_az(e: float) -> float:
 	e = clampf(e, 0.0, 5.0)

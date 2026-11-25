@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://game/planet/planet.gd" id="1"]
 [ext_resource type="Shader" path="res://game/planet/planet.gdshader" id="2"]
@@ -8,6 +8,9 @@
 [ext_resource type="Texture2D" path="res://game/planet/tex/planet_lights.png" id="6"]
 [ext_resource type="Texture2D" path="res://game/planet/tex/planet_cover.png" id="7"]
 
+[ext_resource type="Texture2D" path="res://game/planet/tex/planet_detail.png" id="8"]
+[ext_resource type="Texture2D" path="res://game/planet/tex/planet_cloud.png" id="9"]
+
 [sub_resource type="ShaderMaterial" id="mat_planet"]
 render_priority = 0
 shader = ExtResource("2")
@@ -15,6 +18,8 @@ shader_parameter/geo_t = ExtResource("4")
 shader_parameter/slope_t = ExtResource("5")
 shader_parameter/lights_t = ExtResource("6")
 shader_parameter/cover_t = ExtResource("7")
+shader_parameter/detail_t = ExtResource("8")
+shader_parameter/cloud_t = ExtResource("9")
 
 [sub_resource type="ShaderMaterial" id="mat_bg"]
 render_priority = 1

@@ -131,33 +131,37 @@ func _apply() -> void:
 	bm.set_shader_parameter("rad_px", rad)
 	bm.set_shader_parameter("stars", _stars)
 
-## 52 stars, fixed seed: brightness u^3.5 (most barely visible, five clearly bright), none in the text column
-## (x < 440 of 1280) except four in the empty bands y 180-230 and 440-600, none on the disc.
+## Stars: Poisson-disc over the free parts of the frame only (never near the text column of the spec, never on the disc), so they do not
+## clump in one column. Brightness u^3.5, three clearly bright, none over 2 px. Positions are fractions of the frame (1280x720 layout).
 func _make_stars() -> PackedVector4Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261125
-	var out := PackedVector4Array()
-	var in_bands := 0
+	var text_rects := [Rect2(36, 22, 416, 200), Rect2(36, 222, 416, 232), Rect2(36, 600, 510, 120)]   # spec s5 text and ruler, plus 28 px
+	var pts: Array = []
 	var guard := 0
-	while out.size() < 56 and guard < 20000:
+	while pts.size() < 26 and guard < 60000:
 		guard += 1
-		var x := rng.randf_range(8.0, 1272.0)
-		var y := rng.randf_range(8.0, 712.0)
-		if x < 440.0:
-			var in_band := (y > 180.0 and y < 230.0) or (y > 440.0 and y < 600.0)
-			if not in_band or in_bands >= 4:
-				continue
-			in_bands += 1
-		var d := Vector2(x - Geom.CENTER_FRAC.x * 1280.0, y - Geom.CENTER_FRAC.y * 720.0).length()
-		if d < Geom.RADIUS_FRAC * 720.0 * 1.12:
+		var p := Vector2(rng.randf_range(8.0, 1272.0), rng.randf_range(8.0, 712.0))
+		if p.distance_to(Vector2(Geom.CENTER_FRAC.x * 1280.0, Geom.CENTER_FRAC.y * 720.0)) < Geom.RADIUS_FRAC * 720.0 * 1.10:
 			continue
+		var blocked := false
+		for r in text_rects:
+			if (r as Rect2).has_point(p):
+				blocked = true
+		if blocked:
+			continue
+		for q in pts:
+			if p.distance_to(q) < 64.0:
+				blocked = true
+		if not blocked:
+			pts.append(p)
+	var out := PackedVector4Array()
+	for i in pts.size():
 		var u := rng.randf()
 		var b := pow(u, 3.5)
-		if out.size() < 5:
-			b = rng.randf_range(0.7, 1.0)
-		if out.size() >= 52:
-			b = 0.0   # unused slots
-		out.append(Vector4(x / 1280.0, y / 720.0, b, 0.0))
+		if i < 3:
+			b = rng.randf_range(0.55, 0.9)
+		out.append(Vector4(pts[i].x / 1280.0, pts[i].y / 720.0, b, 0.0))
 	while out.size() < 56:
 		out.append(Vector4(0.5, 0.5, 0.0, 0.0))
 	return out
