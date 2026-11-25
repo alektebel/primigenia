@@ -505,9 +505,9 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	var inward_local := Quaternion(Vector3.DOWN, kd).inverse() * (-(A["n"] as Vector3))
 	if fitted and sg < 0:
 		inward_local.x = -inward_local.x
-	var segs := maker.make_leg(p["type"], pose, A["p"], a, b, inward_local if CreatureJoints.level > 0 else Vector3.ZERO)   # `today` = the old straight-up root
-	var leg := CreatureLegChain.new()
 	var mode := float(bio["limbs"][pi]["mode"]) if bio.get("limbs", {}).has(pi) else 1.0
+	var segs := maker.make_leg(p["type"], pose, A["p"], a, b, inward_local if CreatureJoints.level > 0 else Vector3.ZERO, mode)   # `today` = the old straight-up root
+	var leg := CreatureLegChain.new()
 	leg.upper_mat = _limb_skin(segs["up"], 1, a, mode)
 	leg.lower_mat = _limb_skin(segs["lo"], 2, b, mode)
 	leg.creature = self

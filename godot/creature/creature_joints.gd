@@ -4,11 +4,11 @@ extends RefCounted
 ## F10 option "joints" (devtools/tuning/option_defs.gd): `today` keeps the old size; the others keep 75 / 55 / 40 % of today's
 ## EXCESS, where excess = today's size minus the floor below which the part stops doing its job (a knee ball that still covers the
 ## ends of the two limb tubes, a vertebra that is still seen and grabbed). Starting values: the owner picks one (test 456212).
-## Default 55 %, the middle one, until the owner picks.
+## Default 40 % (owner pick, A111); `today` stays for the mesh-hash guard and as an option.
 
 const NAMES := ["today", "75%", "55%", "40%"]
 const KEEP := [1.0, 0.75, 0.55, 0.40]
-static var level := 2
+static var level := 3
 
 static func keep() -> float:
 	return KEEP[clampi(level, 0, KEEP.size() - 1)]
@@ -22,4 +22,4 @@ static func level_name() -> String:
 
 static func set_level_name(n: String) -> void:
 	var i := NAMES.find(n)
-	level = i if i >= 0 else 2
+	level = i if i >= 0 else 3

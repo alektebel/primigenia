@@ -91,6 +91,10 @@ void vertex() {
 				VERTEX.x += 0.05 * seg_len * sin(sl * 5.0 - TIME * 1.6 + act_phase) * sl;
 			} else if (m < 5.5) {          // elastic tendon: thin sinewy limb, muscle only near the hip
 				k = -0.52 + 0.62 * exp(-sl * sl * 10.0) - 0.04 * swell;
+				// Body-parts round 2: the cord thins away from the joints, never at them (the upper segment used to end at half
+				// width on the knee, the lower one lost a third of its width within a tenth of its length).
+				if (leg_part < 1.5) k = mix(k, 0.0, smoothstep(0.6, 1.0, sl));
+				else k *= smoothstep(0.0, 0.35, sl);
 				vAct.w = atan(VERTEX.x, VERTEX.z);
 			} else if (m < 6.5) {          // spring-latch: a coiled, loaded joint, thin rod beyond it
 				k = 0.5 * exp(-sl * sl * 30.0) - 0.3 * smoothstep(0.25, 0.55, sl) + 0.1 * sin(sl * 48.0) * (1.0 - smoothstep(0.15, 0.5, sl));
