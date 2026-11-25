@@ -32,3 +32,18 @@ func run(t):
 		t.check(r.flips <= c[6], "%s: no knee pole flips (%d, limit %d)" % [tag, r.flips, c[6]])
 		t.check(r.foot_deep <= 1.5, "%s: no sole under the visual ground (%.1f cm)" % [tag, r.foot_deep])
 	Chain.knee_guard = guard
+
+	# slope poses (docs/briefs/slope-posture.md): flat ground is identical in every pose, and on a 40 degree ramp the bear leans in (less nose-up than today)
+	var Ctl2 = load("res://locomotion/loco_controller.gd")
+	var was: StringName = Ctl2.slope_pose
+	var flat := {}
+	var ramp := {}
+	for pose in [&"today", &"goat", &"lizard", &"bear"]:
+		Ctl2.slope_pose = pose
+		flat[pose] = Probe.run(t.root, "startB", -1, "up", false, 3.0)
+		ramp[pose] = Probe.run(t.root, "startB", 3, "up", false, 6.0)
+	Ctl2.slope_pose = was
+	for pose in [&"goat", &"lizard", &"bear"]:
+		t.check(is_equal_approx(flat[pose].pitch_err_deg, flat[&"today"].pitch_err_deg) and is_equal_approx(flat[pose].stretch, flat[&"today"].stretch), "pose %s: flat ground identical to today" % pose)
+	t.check(ramp[&"bear"].pitch_err_deg < ramp[&"today"].pitch_err_deg - 5.0, "bear leans in: pitch error %.1f vs today %.1f deg" % [ramp[&"bear"].pitch_err_deg, ramp[&"today"].pitch_err_deg])
+	t.check(ramp[&"goat"].foot_deep <= 1.5 and ramp[&"lizard"].foot_deep <= 1.5 and ramp[&"bear"].foot_deep <= 1.5, "no sole under the ground in any pose")
