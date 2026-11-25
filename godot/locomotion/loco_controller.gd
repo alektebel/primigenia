@@ -45,7 +45,7 @@ const REACH_K_QUAD := 0.60      # quadrupeds: stance legs stay within this share
 const REACH_K_OTHER := 0.6
 const REACH_K_FLIGHT := 0.78    # froude rules, gaits with a flight phase (starting value; checked by slip, leg extension and knee flips in the scorecard)
 const CROUCH_MAX_FROUDE := 0.14  # gait lab rule 3 + owner 2026-11-22: when the reach caps the stride, lower the body (and lengthen the flight) instead of raising the cadence
-static var LATERAL_FOLLOW := 0.8     # slope-leg: the share of a side slope the hip plane rolls into, for quadrupeds and many-legged bodies (was 0.35: the uphill legs folded into the hill; slope_probe across rows)
+static var LATERAL_FOLLOW := 0.35   # share of a side slope the hip plane rolls into (quadrupeds and many-legged). slope-leg tried 0.8: the knees folded less but the climb scorecard regressed (limp_index +0.3 to +0.5 on four bodies), so it stays 0.35; the knobs are for slope_probe and the score A/B
 const CROUCH_MAX_QUAD := 0.03   # quadrupeds hardly crouch (size rule, docs/canon/MOTION.md section 2): the stride is clipped instead
 
 signal push_off(position: Vector3, strength: float)   # A54: a hind foot leaves the ground in a burst (dust)

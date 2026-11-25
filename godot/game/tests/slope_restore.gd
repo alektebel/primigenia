@@ -22,6 +22,8 @@ func _run() -> void:
 	var out: String = a[1]
 	var n_ticks := int(a[2]) if a.size() > 2 else 60
 	game = root.get_node("Game")
+	if OS.get_environment("SLOPE_BASELINE") == "1":     # the knee as it was before the slope-leg brief
+		load("res://creature/creature_leg_chain.gd").knee_guard = false
 	root.size = Vector2i(960, 540)
 	game.persist_settings = false
 	game.settings.seed = 1

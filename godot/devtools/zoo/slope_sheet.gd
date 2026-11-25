@@ -8,6 +8,8 @@ func _initialize() -> void:
 func _run() -> void:
 	await process_frame
 	var Zoo = load("res://devtools/zoo/zoo.gd")
+	if OS.get_environment("SLOPE_BASELINE") == "1":     # the knee as it was before the slope-leg brief
+		load("res://creature/creature_leg_chain.gd").knee_guard = false
 	var Course = load("res://devtools/zoo/zoo_course.gd")
 	var a := OS.get_cmdline_user_args()
 	var body: String = a[0]
