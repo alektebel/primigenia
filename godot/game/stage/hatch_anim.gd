@@ -550,7 +550,8 @@ func _fit_fold() -> void:
 	ctr = Vector3((lo.x + hi.x) * 0.5, 0.0, (lo.z + hi.z) * 0.5)
 	_ax = maxf((hi.x - lo.x) * 0.5 + pad, 0.09)
 	_az = maxf((hi.y - lo.y) * 0.5 + pad, 0.09)
-	_ay = maxf((hi.z - lo.z) * 0.5 + pad, 1.25 * maxf(_ax, _az))
+	var zpad := maxf(pad, 0.1 * _aabb.size.z)         # snout and tail tip stand beyond the last bone
+	_ay = maxf((hi.z - lo.z) * 0.5 + zpad, 1.25 * maxf(_ax, _az))
 	var dy := 0.0
 	for it in 80:                          # grow the egg, one axis at a time (the one the worst joint leans on), until every joint is inside
 		_ax = maxf(_ax, 0.62 * _ay)        # an egg, not a sausage: never narrower than 0.62 of its length
