@@ -22,7 +22,7 @@
 #define CP_STAGE_GRACE_TICKS 600 /* 60 seconds at 10 Hz */
 #define CP_STAGE_WAKE_RADIUS 6.f
 #define CP_STAGE_WAKE_TICKS 150 /* 15 seconds since the last approach */
-#define CP_STAGE_SNAPSHOT_VERSION 16   /* 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
+#define CP_STAGE_SNAPSHOT_VERSION 17   /* 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
 /* A31 fall damage: 10 HP per metre beyond the safe drop, capped at 60 % of max HP unless the fall is free (air above 2x the safe drop). */
 #define CP_FALL_CAP_PERMILLE 600
 #define CP_FALL_FREE_X 2
@@ -209,7 +209,9 @@ enum { CP_STAGE_EV_HIT=1, CP_STAGE_EV_KILL, CP_STAGE_EV_DEATH, CP_STAGE_EV_RESPA
        CP_STAGE_EV_RECIPE,        /* numeric id 28 */
        CP_STAGE_EV_VOLLEY,        /* numeric id 29 */
        CP_STAGE_EV_DUG,        /* numeric id 30: target = hole index, move = CP_FIND_* (-1 = the dig was interrupted), value = bed index or -1, x/z = the hole */
-       CP_STAGE_EV_MOVE_USED };  /* numeric id 31: the player started a combat move: move = move id, value = 1 */
+       CP_STAGE_EV_MOVE_USED,  /* numeric id 31: the player started a combat move: move = move id, value = 1 */
+       CP_STAGE_EV_FRIEND_JOINED,  /* numeric id 32 (A108): by = the companion's world id, target = the enemy's, move = pack slot 0..2 */
+       CP_STAGE_EV_FRIEND_LEFT };  /* numeric id 33: by = companion, target = enemy, move = CP_PACK_LEFT_* (3 = it died), value = its hp, x/z = where */
 
 enum { CP_STAGE_BLOCK_NONE, CP_STAGE_BLOCK_CLIFF, CP_STAGE_BLOCK_WATER, CP_STAGE_BLOCK_EDGE,
        CP_STAGE_BLOCK_CREATURE, CP_STAGE_BLOCK_UNREACHABLE, CP_STAGE_BLOCK_OBSTACLE };
@@ -326,6 +328,34 @@ typedef struct {
     CpStageBed bed[CP_STAGE_BEDS];
     CpStageHole hole[CP_STAGE_HOLES];
 } CpStageDig;
+/* A108 pack: up to CP_PACK_MAX bonded companions that follow the player and fight beside it (core/src/stage_pack.c, stage_world.c).
+ * `slot` holds a wild index or -1. Hashed, like every optional block, only once a bond entered the pack (`used`), so a world without
+ * one keeps every hash. All fields are integers and floats driven by the tick, no RNG outside each companion's own `bot.rng`. */
+#define CP_PACK_MAX 3
+#define CP_PACK_PATH 12          /* waypoints a companion keeps (the planner's string pull is cut to this) */
+#define CP_PACK_BAND_MIN 4.f     /* follow band, metres from the player (starting values, tests in tests/test_pack.c) */
+#define CP_PACK_BAND_MAX 9.f
+#define CP_PACK_CATCHUP 14.f     /* beyond this a companion runs */
+#define CP_PACK_GIVE_UP 60.f     /* beyond this it gives up and roams home (R2) */
+#define CP_PACK_RESUME 30.f      /* a companion that gave up follows again once the player is this close */
+#define CP_PACK_JOIN_R 25.f      /* a fight within this of the player is joined (R) */
+#define CP_PACK_HP_MIN .3f       /* below this share of max hp a companion retreats and does not join */
+enum { CP_PACK_FOLLOW, CP_PACK_HOME, CP_PACK_JOIN, CP_PACK_FIGHT, CP_PACK_RETREAT };
+enum { CP_PACK_LEFT_OVER, CP_PACK_LEFT_HP, CP_PACK_LEFT_FAR, CP_PACK_LEFT_DIED, CP_PACK_LEFT_FLED, CP_PACK_LEFT_PLAYER_DIED, CP_PACK_LEFT_TIMID };
+typedef struct {
+    int32_t used;
+    int32_t slot[CP_PACK_MAX];           /* wild index, -1 = free; oldest bond first */
+    int32_t mode[CP_PACK_MAX];           /* CP_PACK_* */
+    int32_t timer[CP_PACK_MAX];          /* retreat ticks left */
+    int32_t cidx[CP_PACK_MAX];           /* combat index while CP_PACK_FIGHT, else -1 */
+    int32_t path_n[CP_PACK_MAX],path_i[CP_PACK_MAX];
+    float goal[CP_PACK_MAX][2];          /* where the planned path was made for */
+    float path[CP_PACK_MAX][CP_PACK_PATH][2];
+    CpStageBot bot[CP_PACK_MAX];
+    int32_t exempt_all,exempt_species;   /* the player started this fight on a bonded creature / on this species (-1 none): those do not help */
+    int32_t foe;                         /* combat index the wild goes for (0 = the player) */
+    float threat[CB_MAX_CREATURES];      /* damage each fighter dealt to the wild, decaying */
+} CpStagePack;
 typedef struct {
     CpStageSetup setup;
     CpRng spawn_rng,roam_rng;
@@ -367,6 +397,7 @@ typedef struct {
     int32_t jumping,jump_cd;         /* jump: the current air phase was a jump (keeps the run-up speed on landing); ticks until another jump is allowed */
     CpStageDig dig;                  /* first-quest: fossil beds, holes, the dig in progress (snapshot 9) */
     uint32_t grace_until,wake_until[CP_STAGE_MAX_WILD]; /* v8 AI clocks; zero keeps legacy hashes */
+    CpStagePack pack;                /* A108 (snapshot 17) */
     const CpStageField *field;       /* not owned, not in the snapshot, set by cp_stage_attach_field */
 } CpStageWorld;
 /* Speed factor of the ground at (x,z) from the field's cover (1 off the field, without cover, or with both tunings 0). */
@@ -481,6 +512,17 @@ void cp_stage_ack_events(CpStageWorld *w);
 typedef struct { uint32_t tick; CpStageInput input; } CpStageLogEntry;
 uint64_t cp_stage_replay(const CpStageSetup *setup,const CpStageLogEntry *log,
                          int count,uint32_t ticks,uint64_t *hashes);
+/* --- A108 pack (core/src/stage_pack.c; follow and fight in stage_world.c) --- */
+void cp_stage_pack_reset(CpStageWorld *w);
+int cp_stage_pack_add(CpStageWorld *w,int index);      /* wild index into the first free slot (0..2), or -1 (full, dead, already in) */
+void cp_stage_pack_remove(CpStageWorld *w,int index);  /* broken bond, death, anything: frees the slot (no event) */
+void cp_stage_pack_clear(CpStageWorld *w);             /* evolve */
+int cp_stage_pack_slot(const CpStageWorld *w,int index);   /* slot of a wild index or -1 */
+int cp_stage_pack_count(const CpStageWorld *w);
+int cp_stage_pack_fighting(const CpStageWorld *w,int index);   /* the wild index is a companion in the running fight */
+int cp_stage_fighter_id(const CpStageWorld *w,int combat_index);   /* world id of a combat fighter: 0 player, 1..n wild, -1 none; the one place combat and stage indices meet */
+uint64_t cp_stage_pack_hash(const CpStageWorld *w);
+int cp_stage_pack_json(const CpStageWorld *w,char *out,size_t cap);   /* "[{id,slot,mode,hp}]" of the occupied slots */
 /* --- C2 social layer (core/src/stage_social.c) --- */
 typedef struct { const char *name; int windup,active,recovery; float range; float stamina; } CpStageSkill;
 extern const CpStageSkill CP_STAGE_SKILLS[CP_SOC_COUNT];   /* sing, dance, charm, pose */

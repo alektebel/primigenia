@@ -917,6 +917,7 @@ int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
     w->field_hash=field?field->hash:0;
     w->setup=copy;
     cp_stage_social_reset(w);
+    cp_stage_pack_reset(w);
     w->active=-1;
     cp_rng_seed(&w->spawn_rng,copy.seed^0x53504157u);
     cp_rng_seed(&w->roam_rng,copy.seed^0x524f414du);
@@ -2048,6 +2049,7 @@ uint64_t cp_stage_hash(const CpStageWorld *w){
     if(w->ledger.enabled){uint64_t lh=cp_ledger_hash(&w->ledger);u32(&h,(uint32_t)lh);u32(&h,(uint32_t)(lh>>32));uint64_t ah=cp_stage_ancestry_hash(w);u32(&h,(uint32_t)ah);u32(&h,(uint32_t)(ah>>32));}
     if(w->grace_until){u32(&h,0x47524143u);u32(&h,w->grace_until);}
     for(int i=0;i<s->n;i++)if(w->wake_until[i]){u32(&h,0x57414b45u+(uint32_t)i);u32(&h,w->wake_until[i]);}
+    if(w->pack.used){const uint64_t kh=cp_stage_pack_hash(w);u32(&h,(uint32_t)kh);u32(&h,(uint32_t)(kh>>32));}   /* A108: only once a bond entered the pack */
     return h;
 }
 uint16_t cp_stage_known_moves(const CpStageWorld *w){
@@ -2292,6 +2294,7 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
     if(version==2){char parts[16384];if(cp_stage_parts_json(w,parts,sizeof parts)<0)return -1;ADD("\"parts\":%s,",parts);}
     if(version==2){char sec[8192];if(cp_stage_secrets_json(w,sec,sizeof sec)<0)return -1;ADD("\"secrets\":%s,",sec);}
     if(version==2){char dg[2048];if(cp_stage_dig_observe(w,dg,sizeof dg)<0)return -1;ADD("\"dig\":%s,",dg);}
+    if(version==2&&w->pack.used){char pk[1024];if(cp_stage_pack_json(w,pk,sizeof pk)<0)return -1;ADD("\"pack\":%s,",pk);}   /* A108: absent until a bond entered the pack */
     if(version==2)ADD("\"world\":{\"bound\":%.6f,\"units\":\"metres; x and z are the ground plane; heading 0 = +z and 90 = +x (clockwise seen from above with +z up); bearing is relative to your facing, positive = clockwise (to your right), 0 = dead ahead, +-180 = behind\",\"nest\":{\"x\":%.6f,\"z\":%.6f},\"tick_hz\":10},",cp_stage_bound(w),w->setup.nest_x,w->setup.nest_z);
     if(version==2){int scores[4],prev=w->ancestry.count>1?w->ancestry.forms[w->ancestry.count-2].type:15;char code[8];int type=cp_type_score(w->ledger.current,prev,scores);cp_type_code(type,code);
         ADD("\"lineage\":{\"format\":\"cpore.lineage/1\",\"enabled\":%s,\"generation\":%u,\"trait_mask\":%u,\"entries\":%u,\"deeds_aggregated\":%u,\"type_code\":\"%s\",\"scores\":[%d,%d,%d,%d]},",w->ledger.enabled?"true":"false",w->ledger.generation,w->ledger.traits,w->ledger.count,w->ledger.dropped,code,scores[0],scores[1],scores[2],scores[3]);}
@@ -2316,6 +2319,8 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
                 case CP_STAGE_EV_ORDER_REJECTED:ADD("%s{\"tick\":%u,\"type\":\"order_rejected\",\"error\":\"%s\"}",sep,e->tick,cp_stage_order_error((int)e->value));break;
                 case CP_STAGE_EV_PATH_FOUND:ADD("%s{\"tick\":%u,\"type\":\"path_found\",\"length\":%.1f,\"x\":%.3f,\"z\":%.3f}",sep,e->tick,e->value,e->x,e->z);break;
                 case CP_STAGE_EV_ARRIVED:ADD("%s{\"tick\":%u,\"type\":\"arrived\",\"x\":%.3f,\"z\":%.3f}",sep,e->tick,e->x,e->z);break;
+                case CP_STAGE_EV_FRIEND_JOINED:ADD("%s{\"tick\":%u,\"type\":\"friend_joined\",\"by\":%d,\"target\":%d,\"slot\":%d}",sep,e->tick,e->by,e->target,e->move);break;
+                case CP_STAGE_EV_FRIEND_LEFT:ADD("%s{\"tick\":%u,\"type\":\"friend_left\",\"by\":%d,\"target\":%d,\"reason\":%d,\"hp\":%.3f}",sep,e->tick,e->by,e->target,e->move,e->value);break;
                 case CP_STAGE_EV_FLED:ADD("%s{\"tick\":%u,\"type\":\"fled\",\"target\":%d}",sep,e->tick,e->target);break;
                 case CP_STAGE_EV_PATH_FAILED:ADD("%s{\"tick\":%u,\"type\":\"path_failed\",\"x\":%.3f,\"z\":%.3f,\"reason\":\"%s\"}",sep,e->tick,e->x,e->z,block_name((int)e->value));break;
                 default:{
@@ -2491,7 +2496,7 @@ int cp_stage_debug(CpStageWorld *w,const CpStageDebug *d){
         case CP_STAGE_DBG_TELEPORT:{
             if(d->id<0||d->id>w->setup.n||!isfinite(d->x)||!isfinite(d->z))return -1;
             CpStageCreature *c=d->id?&w->wild[d->id-1]:&w->player;
-            if(w->active>=0&&(d->id==0||d->id==w->active+1))return -2;
+            if(w->active>=0&&(d->id==0||d->id==w->active+1||cp_stage_pack_fighting(w,d->id-1)))return -2;
             if(!spot_ok(w,d->x,d->z,cp_combat_body_radius(&c->profile)))return -4;
             c->x=d->x;
             c->z=d->z;
@@ -2515,8 +2520,9 @@ int cp_stage_debug(CpStageWorld *w,const CpStageDebug *d){
         }
         case CP_STAGE_DBG_KILL:
             if(d->id<1||d->id>w->setup.n)return -1;
-            if(w->active==d->id-1)return -2;
+            if(w->active==d->id-1||cp_stage_pack_fighting(w,d->id-1))return -2;
             w->wild[d->id-1].dead=1;
+            cp_stage_pack_remove(w,d->id-1);
             break;
         case CP_STAGE_DBG_HEAL:{
             if(d->id<0||d->id>w->setup.n||!isfinite(d->x)||!isfinite(d->z)||d->x==0)return -1;
@@ -2590,7 +2596,7 @@ uint64_t cp_stage_layout(void){
     LAY(CpStageWorld,blocked_ticks);LAY(CpStageWorld,replans);LAY(CpStageWorld,path_goal_x);LAY(CpStageWorld,path_goal_z);
     LAY(CpStageWorld,blocked_reason);LAY(CpStageWorld,blocked_x);LAY(CpStageWorld,blocked_z);LAY(CpStageWorld,ev_total);
     LAY(CpStageWorld,running);LAY(CpStageWorld,run_stamina);LAY(CpStageWorld,falling);LAY(CpStageWorld,fall_y_mm);LAY(CpStageWorld,fall_v_mm_s);LAY(CpStageWorld,fall_start_mm);LAY(CpStageWorld,fall_dx_mm);LAY(CpStageWorld,fall_dz_mm);LAY(CpStageWorld,jumping);LAY(CpStageWorld,jump_cd);
-    LAY(CpStageWorld,ev_acked);LAY(CpStageWorld,events);LAY(CpStageWorld,loadout);LAY(CpStageWorld,social);LAY(CpStageWorld,ledger);LAY(CpStageWorld,ancestry);LAY(CpStageWorld,parts);LAY(CpStageWorld,recipes);LAY(CpStageWorld,secrets);LAY(CpStageWorld,dig);LAY(CpStageWorld,grace_until);LAY(CpStageWorld,wake_until);LAY(CpStageWorld,field);lay(&h,sizeof(CpStageSecrets));lay(&h,sizeof(CpStageCave));lay(&h,sizeof(CpStageSocial));lay(&h,sizeof(CpStageSocialCreature));lay(&h,sizeof(CpStageEvent));
+    LAY(CpStageWorld,ev_acked);LAY(CpStageWorld,events);LAY(CpStageWorld,loadout);LAY(CpStageWorld,social);LAY(CpStageWorld,ledger);LAY(CpStageWorld,ancestry);LAY(CpStageWorld,parts);LAY(CpStageWorld,recipes);LAY(CpStageWorld,secrets);LAY(CpStageWorld,dig);LAY(CpStageWorld,grace_until);LAY(CpStageWorld,wake_until);LAY(CpStageWorld,pack);LAY(CpStageWorld,field);lay(&h,sizeof(CpStagePack));lay(&h,sizeof(CpStageSecrets));lay(&h,sizeof(CpStageCave));lay(&h,sizeof(CpStageSocial));lay(&h,sizeof(CpStageSocialCreature));lay(&h,sizeof(CpStageEvent));
     LAY(CpStageSetup,seed);LAY(CpStageSetup,terrain_seed);LAY(CpStageSetup,terrain);LAY(CpStageSetup,n);
     LAY(CpStageSetup,n_obstacles);LAY(CpStageSetup,nest_x);LAY(CpStageSetup,nest_z);LAY(CpStageSetup,flat_height);
     LAY(CpStageSetup,water_x);LAY(CpStageSetup,water_z);LAY(CpStageSetup,water_radius);LAY(CpStageSetup,player);LAY(CpStageSetup,player_legs);
