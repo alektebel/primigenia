@@ -75,10 +75,16 @@ func _run() -> void:
 		entry = TerrainCache.build(TerrainCache.game_params(1), CporeTerrain.new())
 	game.set_island(entry)
 	game.goto_island()
-	for i in 9000:
+	# Wait by wall clock, not frames: with --fixed-fps a frame count runs out long before the island is built.
+	var t_wait := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_wait < 60000:
 		await process_frame
 		if game.stage != null and current_scene != null and current_scene.get("stage_ui") != null:
 			break
+	if game.stage == null or current_scene == null or current_scene.get("stage_ui") == null:
+		printerr("FAIL: the island was not built within 60 s")
+		quit(1)
+		return
 	await settle(20)
 	island = current_scene
 	stage = game.stage
