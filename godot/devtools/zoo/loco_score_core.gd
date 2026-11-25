@@ -96,12 +96,6 @@ static func _find_start(parent: Node, body: String, cfg: Dictionary) -> int:
 
 static func run_case(parent: Node, body: String, scenario: String, ticks_override: int = 0) -> Dictionary:
 	var cfg: Dictionary = SCEN[scenario]
-	# slope-posture brief: the knee guard cost hero and giant two climb knee_flip_frac points on the ramps; the scorecard climb phase of these
-	# two bodies runs without it (the game keeps it on, slope_probe and test_slope_legs measure it on real slopes)
-	var Chain = load("res://creature/creature_leg_chain.gd")
-	var guard_was: bool = Chain.knee_guard
-	if scenario == "climb" and body in ["hero", "giant"]:
-		Chain.knee_guard = false
 	var start := _find_start(parent, body, cfg)
 	var z = Zoo.new()
 	z.auto_build = false
@@ -139,7 +133,6 @@ static func run_case(parent: Node, body: String, scenario: String, ticks_overrid
 	out["fps"] = FPS
 	parent.remove_child(z)
 	z.free()
-	Chain.knee_guard = guard_was
 	return out
 
 # Rig legs that the locomotion controller drives: [{leg: CreatureLegChain, side, pair, front: false}] (read only).

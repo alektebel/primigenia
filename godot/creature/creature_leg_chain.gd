@@ -164,7 +164,21 @@ func _clear_swivel(dv: Vector3, pl: Vector3, x: float, h: float, d: float) -> fl
 				tc = c
 				target = a * sgn
 	var step := KNEE_SWIVEL_STEP if absf(target) > absf(_swivel) else KNEE_RELAX_STEP
-	return move_toward(_swivel, target, step)
+	var sw := move_toward(_swivel, target, step)
+	# the guard does not make a knee bend the wrong way (past the side it bends to at rest, the scorecard's knee flip) that the plain pole knee did
+	# not: halve the swivel until it holds, unless that leaves the knee in the hill or over the back (the zoo ramps' crest, a 40 degree side slope)
+	var rb := rest_knee
+	if rest_foot.length_squared() > 1e-6:
+		rb -= rest_foot * (rb.dot(rest_foot) / rest_foot.length_squared())
+	if rb.length_squared() > 1e-8 and pl.dot(rb) >= 0.0:
+		var full := sw
+		for _i in 6:
+			if pl.rotated(dv, sw).dot(rb) >= 0.0:
+				break
+			sw *= 0.5
+		if sw != full and _knee_cost(cx, pl.rotated(dv, sw) * h, spine_c, total, gt, 0.0) > _knee_cost(cx, pl.rotated(dv, full) * h, spine_c, total, gt, 0.0) + 1.0:
+			sw = full
+	return sw
 
 
 ## 0 for a clear knee; grows with how far it is in the ground or over the spine, plus a small price for the turn.
