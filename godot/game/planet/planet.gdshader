@@ -81,7 +81,6 @@ void fragment() {
 		ALBEDO = vec3(lm);
 		ALPHA = 1.0;
 	} else {
-	vec2 sl = textureLod(slope_t, uv, max(lod2k - 1.0, 0.0)).rg;
 	vec4 lt = textureLod(lights_t, uv, lod2k);
 	lt *= lt;   // sqrt-coded
 	vec4 cv = textureLod(cover_t, uv, max(lod2k - 1.0, 0.0));
@@ -113,13 +112,16 @@ void fragment() {
 	cshade *= vis;
 
 	// ---- relief: coarse slope plus the fine tile, soft
-	vec2 sg = (sl - 0.5) * 10.5 + (dt.gb - 0.5) * dfade * 0.66;
+	// round 6: on high ground the shading comes from the baked ridges, not from the fine tile (it crumpled the mountains like paper)
+	float hills = ss(0.10, 0.40, alt);
+	vec2 sl = textureLod(slope_t, uv, max(lod2k - 1.0, 0.0) + 1.1 * hills).rg;   // softer slope on high ground
+	vec2 sg = (sl - 0.5) * 10.5 + (dt.gb - 0.5) * dfade * 0.66 * (1.0 - 0.92 * hills);
 	float gs = sg.x * sx + sg.y * sy;
 	float bump = mix(clamp(1.0 - gs * 0.70, 0.58, 1.42), 1.0, 0.5 * prim);
 	float steep = ss(0.9, 2.8, length((sl - 0.5) * 10.5));
 
 	// ---- ground by moisture (baked: wind-carried from the sea, rained out by mountains), latitude and height
-	float pat = dt.a;
+	float pat = mix(dt.a, 0.5 + (dt.a - 0.5) * 0.35, hills);   // and the patchy albedo evens out into ridge and valley tones
 	float mlat = 0.5 + 0.35 * cos(radians(lat_deg * 6.0));
 	float moist = clamp(geo.g * 1.05 + 0.12 * mlat + 0.03 - alt * 0.07 + (pat - 0.5) * 0.26, 0.0, 1.0);
 	float cold = ss(50.0, 76.0, alat + 24.0 * alt);
@@ -159,7 +161,14 @@ void fragment() {
 	// polar ice, exaggerated on purpose so its retreat can be read
 	float thr = mix(62.0, 76.0, ss(3.2, 4.0, e));
 	thr = mix(thr, 80.0, spc);
-	float ice = veg * ss(thr, thr + 2.0, alat + 14.0 * (geo.g - 0.5) + 6.0 * alt);
+	// round 6 (A116): the ice edge is not a latitude line. The fine tile, read at one quarter of its frequency and a different offset in each hemisphere, wanders the edge by several
+	// degrees (its noise is stretched along the parallels by the map, so at the poles the edge breaks into streaks that run along the meridians, like outlet glaciers),
+	// plus two gentle longitude waves; the tile at its own scale roughens the border. Zero mean: the cap keeps its size, so the retreat in Industry stays readable.
+	float lonr = atan(w.x, w.z);
+	float hem = w.y >= 0.0 ? 0.0 : 0.43;
+	float dts = textureLod(detail_t, uv * vec2(4.0, 2.0) + vec2(0.31 + hem, 0.57 + hem), lod2k + 1.2).r;
+	float edge_off = 10.5 * (dts - 0.5) + 2.4 * sin(3.0 * lonr + 1.3 + 4.0 * hem) + 1.4 * sin(7.0 * lonr + 4.1 + 2.0 * hem) + 4.0 * (dt.r - 0.5);
+	float ice = veg * ss(thr, thr + 2.4, alat + 14.0 * (geo.g - 0.5) + 6.0 * alt + edge_off);
 	c = mix(c, mix(vec3(0.52, 0.68, 0.84), vec3(0.78, 0.88, 0.95), smoothstep(0.3, 0.7, geo.g) * lm + 0.3 * (1.0 - lm)) * (0.9 + 0.2 * dt.r), ice);
 	relief = mix(relief, 0.72 + 0.28 * bump, ice);
 	float spec = pow(max(dot(reflect(-sun_dir, n), vec3(0.0, 0.0, 1.0)), 0.0), 28.0) * (1.0 - lm) * veg * 0.5;

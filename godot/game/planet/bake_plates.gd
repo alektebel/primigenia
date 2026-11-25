@@ -260,6 +260,12 @@ const HEIGHT_BODY := """
 	// glaciated coasts at high latitude: ridged noise cut into the crust (fjords)
 	float rid = pow(clamp(1. - abs(fz(w * 6. + sd.zyx)), 0., 1.), 1.6);
 	float rid2 = pow(clamp(1. - abs(fz(w * 14. + sd)), 0., 1.), 1.6);
+	// round 6 (A116): ridge-and-valley relief. Ridged multifractal on the folded coordinates: long crests (rA), side spurs (rB) and small spurs only on the spurs (rC),
+	// with the valleys where the crests are absent, the way a fold belt looks from orbit (Zagros, Appalachians), not random bumps.
+	float rA = pow(clamp(1. - abs(fz(wc * 3.6 + sd.xzy + 1.)), 0., 1.), 1.5);
+	float rB = pow(clamp(1. - abs(fz(wc * 8.5 + sd.yxz + 4.)), 0., 1.), 1.5);
+	float rC = pow(clamp(1. - abs(fz(wc * 19. + sd.zzy)), 0., 1.), 1.5);
+	float ridge = rA * (.55 + .45 * rB) + .20 * rC * rA * rB;
 	float fj = ss(.80, 1.15, la);
 	T -= fj * .16 * rid2 * rid2 * (.4 + .6 * cc) * nw;
 	vec3 dc = pc[i2] - pc[i1];
@@ -278,21 +284,22 @@ const HEIGHT_BODY := """
 	float land = ss(TC, TC + .06, T);
 	float craton = ss(.18, .5, dB);
 
-	float inl = ss(TC + .05, 1.1, T);
-	float base = .08 * ss(TC, 1.15, T) + .010 * fz(w * 2.6 + sd) * (1. - .5 * craton);
-	float rough = fz(w * 7. + sd.zxy) * mix(.020, .006, craton) + fz(w * 21. + sd) * mix(.010, .003, craton);
-	e = mix(e, base + rough * inl, land);
 	float belt = 0.;
 	// tectonic features at the borders, where the crust allows them
 	float cont = ss(TC - .25, TC, T);
 	float oce = 1. - ss(.32, .46, T);
 	float boff = (ptyp[i1] > .5 && ptyp[i2] < .5) ? .11 : 0.;   // an Andean belt stands inland of the coast, a collision belt on the suture
-	float bl = conv_p * exp(-pow((dB - boff) / .08, 2.)) * (.35 + .85 * rid) * cont;
+	float bl = conv_p * exp(-pow((dB - boff) / .08, 2.)) * (.35 + .85 * ridge) * cont;
 	float plat = conv_p * .03 * ss(0., .25, dB) * (1. - ss(.25, .50, dB)) * cont;
 	float act = exp(-pow(dB / .32, 2.));   // ranges and uplands cluster near the plate borders; the shield interior stays flat
-	float ranges = pow(clamp(1. - abs(fz(w * 5.5 + sd.xzy + 1.)), 0., 1.), 2.) * ss(-.2, .5, fz(w * 2.4 + sd.yyx));
-	e += .20 * bl + plat + .085 * ranges * act * land + .03 * ss(-.2, .6, fz(w * 3.3 + sd.zxx)) * act * land;
+	float ranges = ridge * ss(-.2, .5, fz(w * 2.4 + sd.yyx));
 	belt = bl;
+	float inl = ss(TC + .05, 1.1, T);
+	float base = .08 * ss(TC, 1.15, T) + .010 * fz(w * 2.6 + sd) * (1. - .5 * craton);
+	float rough = fz(w * 7. + sd.zxy) * mix(.020, .006, craton) + fz(w * 21. + sd) * mix(.010, .003, craton);
+	float mtn = ss(.012, .05, .2 * bl + .085 * ranges * act * land) * land + ss(.03, .12, base) * .6 * land;   // where ridges stand, the random roughness steps back
+	e = mix(e, base + rough * inl * (1. - .85 * mtn), land);
+	e += .20 * bl + plat + .085 * ranges * act * land + .03 * ss(-.2, .6, fz(w * 3.3 + sd.zxx)) * act * land;
 	float rift = div_p * exp(-pow(dB / .05, 2.)) * gate * ss(TC - .1, TC + .1, T);
 	e -= .11 * rift;
 	e += .07 * div_p * exp(-pow(dB / .07, 2.)) * oce;

@@ -399,7 +399,9 @@ func _preview(h: PackedFloat32Array, wet: PackedByteArray, path: String) -> void
 		var wt: float = float(wet[i]) / 255.0
 		var c := Color(0.62, 0.52, 0.30).lerp(Color(0.16, 0.42, 0.14), clampf(wt * 1.6, 0.0, 1.0))
 		c = c.lerp(Color(0.40, 0.35, 0.32), clampf((e - 0.05) / 0.06, 0.0, 1.0))
-		if lat > 66.0 or e > 0.17:
+		var lon_r: float = (float(x) + 0.5) / float(W) * TAU - PI
+		var edge_off: float = 2.4 * sin(3.0 * lon_r + 1.3) + 1.4 * sin(7.0 * lon_r + 4.1) + 6.0 * (_vn(float(x) / 64.0, float(y) / 128.0) - 0.5) * 2.0   # a stand-in for the planet shader's wandering ice edge (round 6; the shader reads the detail tile)
+		if lat + edge_off > 66.0 or e > 0.17:
 			c = c.lerp(Color(0.95, 0.96, 0.98), 0.85)
 		return c
 	for y in mh:
