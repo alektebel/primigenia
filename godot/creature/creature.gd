@@ -506,7 +506,7 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	if fitted and sg < 0:
 		inward_local.x = -inward_local.x
 	var mode := float(bio["limbs"][pi]["mode"]) if bio.get("limbs", {}).has(pi) else 1.0
-	var segs := maker.make_leg(p["type"], pose, A["p"], a, b, inward_local if CreatureJoints.level > 0 else Vector3.ZERO, mode, clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0), _torso_radius_at(A) if radial == null else 0.0)   # `today` = the old straight-up root
+	var segs := maker.make_leg(p["type"], pose, A["p"], a, b, inward_local if CreatureJoints.level > 0 else Vector3.ZERO, mode, clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0), _torso_radius_at(A) if radial == null else 0.0, CreatureParts.root_colour_gap(genome["skin"], clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0)))   # `today` = the old straight-up root
 	if CreatureJoints.level > 0 and radial == null and segs["ridge"]:
 		_add_haunch(A, float(segs["hip_r"]), segs, kd)
 	var leg := CreatureLegChain.new()

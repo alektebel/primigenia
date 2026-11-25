@@ -889,7 +889,7 @@ func _creator_shape(type: String, p: Dictionary, r: float, s: float, context: Di
 
 ## rig.js legMeshes(): returns {up, lo, ft} Node3D groups. `up` hangs from the
 ## hip along local -Y for length a, `lo` from the knee for b, `ft` sits at the sole.
-func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inward := Vector3.ZERO, mode := 1.0, hip_dd := 0.15, torso_r := 0.0) -> Dictionary:
+func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inward := Vector3.ZERO, mode := 1.0, hip_dd := 0.15, torso_r := 0.0, root_gap := 0.0) -> Dictionary:
 	var w: float = p["w"]
 	var kind: String = meta(type).get("foot", "garra")
 	var up := Node3D.new()
@@ -913,8 +913,11 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		var rj := knee_end_radius(w)
 		var thigh := minf(w * 1.3, rj * 1.34)
 		haunch = mode < 1.5 and torso_r > 0.0 and thigh <= HAUNCH_RHO_MAX * torso_r   # only limbs of muscle on bone: arthropod sclerites have no gluteal mass
+		# Round 4: a strongly two-coloured body keeps the round 2 root (no ridge, no hip colour blend): see root_colour_gap.
+		var plain := torso_r > 0.0 and root_gap > haunch_gap_max
+		haunch = haunch and not plain
 		var ug := _upper_limb(w, a, rj, inward, thigh, haunch).skinify(o, .15)
-		if mode < 1.5:
+		if mode < 1.5 and not plain:
 			blend_root_shade(ug, a, w, hip_dd if haunch else lerpf(hip_dd, .15, .5), 1.5 if haunch else 1.0)
 		_mesh(ug, "skin", up)
 		hip_r = float(ug.get_meta("hip_r"))
@@ -1006,6 +1009,36 @@ static func blend_root_shade(g: CreatureGeo, a: float, w: float, hip_dd: float, 
 		var d := clampf(-g.pos[i].y, 0.0, 1e9) / maxf(w, 1e-4)
 		var k := smoothstep(0.0, 1.0, d / widths)
 		g.skin[i * 4 + 3] = lerpf(hip_dd, 0.15, k)
+
+
+## Round 4: colour distance (CIE76 delta E, perceptual: about 2 is just visible, 20 or more is a clearly different colour) between what the
+## body shows at the hip and what the limb shows at its root, from the skin palette: the back/belly mix the shader makes
+## (skin_common.gdshaderinc, in linear light) at the body's weight at the hip and at the limb's weight (0.15). Palette only: no geometry.
+## Above HAUNCH_GAP_MAX the haunch ridge is not built and the root stays as in round 2 (a ridge in the body's colour over a limb in
+## another colour shows as a muddy patch where the two overlap). Starting value, checked on 14 bodies and seeds 101..120 by eye
+## (docs/evidence/body-parts/round4); it does not separate every muddy body from every clean one (see round4/results.txt).
+const HAUNCH_GAP_MAX := 29.0
+static var haunch_gap_max := HAUNCH_GAP_MAX     ## static var only so the evidence tools can sweep it
+
+
+static func _countershade(s: Dictionary, dd: float) -> Color:
+	var k := (1.0 - smoothstep(-0.6, 0.3, dd)) * clampf(0.35 + 0.65 * float(s.get("cs", .5)), 0.0, 1.0)
+	return Color(s["cA"]).srgb_to_linear().lerp(Color(s["cC"]).srgb_to_linear(), k)
+
+
+static func _lab(c: Color) -> Vector3:
+	var x := (.4124 * c.r + .3576 * c.g + .1805 * c.b) / .95047
+	var y := .2126 * c.r + .7152 * c.g + .0722 * c.b
+	var z := (.0193 * c.r + .1192 * c.g + .9505 * c.b) / 1.08883
+	var f := func(t: float) -> float: return pow(t, 1.0 / 3.0) if t > .008856 else 7.787 * t + 16.0 / 116.0
+	var fx: float = f.call(x)
+	var fy: float = f.call(y)
+	var fz: float = f.call(z)
+	return Vector3(116.0 * fy - 16.0, 500.0 * (fx - fy), 200.0 * (fy - fz))
+
+
+static func root_colour_gap(s: Dictionary, hip_dd: float) -> float:
+	return _lab(_countershade(s, hip_dd)).distance_to(_lab(_countershade(s, 0.15)))
 
 
 ## Round 3 (A120): the haunch / shoulder mass. The muscle the thigh swings in belongs to the torso, so it is a body-fixed ridge (it does not
