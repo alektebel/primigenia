@@ -30,7 +30,6 @@ func _run() -> void:
 	root.add_child(holder)
 	_planet = load("res://game/planet/planet.tscn").instantiate()
 	holder.add_child(_planet)
-	_planet.size = Vector2(1280, 720)
 	_planet.frozen_clock = 20.0
 	_planet.spin = false
 	_planet.render_size = Vector2i(w, h)
