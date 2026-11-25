@@ -697,14 +697,14 @@ func _bake_lights() -> void:
 		prox = max(prox, tamp[i] * exp(-pow(dg / (cs * 2.8), 2.)));
 		prox2 = max(prox2, tamp[i] * exp(-pow(dg / (cs * 1.6), 2.)));
 		node = max(node, tamp[i] * exp(-pow(dg / (.45 + .25 * cs), 2.)));
-		halo += tbig[i] * tamp[i] * exp(-pow(dg / (cs * 1.9), 2.));
+		halo += tbig[i] * tamp[i] * exp(-pow(dg / (cs * 1.5), 2.));
 		halo2 += tamp[i] * (tbig[i] * .55 + .45) * exp(-pow(dg / (cs * 3.4), 2.));
 	}
 	float dens = gt * mask * (.65 + .7 * no(w * 22. + 3.));
 	float d1 = pts(w * 34., clamp(dens * 2.2, 0., 1.), 6.);
 	float d2 = pts(w * 70., clamp(dens * 1.4, 0., 1.), 7.);
 	float strings = exp(-rd * rd / 2.) * pts(w * 60., .55, 40.) * .9 * ss(.02, .15, prox);
-	float green = clamp((d1 + .6 * d2 + .38 * ss(.15, .8, dens)) * ss(.03, .14, dens) + strings * .8 + .22 * halo * lm, 0., 1.) * lm;
+	float green = clamp((d1 + .6 * d2 + .16 * ss(.15, .8, dens)) * ss(.03, .14, dens) + strings * .8 + .10 * halo * lm, 0., 1.) * lm;
 	// B: routed trunk lines, fine branches along coasts and valleys, bright nodes, sprawl
 	float tr = texture(roads, UV).r;
 	float br1 = pow(1. - abs(2. * no(w * 20. + 3.) - 1.), BR_N1);

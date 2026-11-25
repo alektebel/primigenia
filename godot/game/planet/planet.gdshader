@@ -224,7 +224,7 @@ void fragment() {
 	float sea_w = (1.0 - lm) * (1.0 - ice);
 	float flick = mix(1.0, 0.8 + 0.2 * sin(clock * 18.85 + (uv.x * 40.0 + uv.y * 60.0)), motion);
 	vec3 glow = vec3(1.0, 0.50, 0.16) * fire * low * lt.r * 1.5 * flick;
-	glow += vec3(1.0, 0.66, 0.30) * town * low * lt.g * 1.9 * (1.0 - 0.3 * net);
+	glow += vec3(1.0, 0.66, 0.30) * town * low * lt.g * 2.6 * (1.0 - 0.3 * net);
 	glow += vec3(1.0, 0.78, 0.48) * net * low * lt.b * 1.8 * (1.0 - 0.45 * spc);
 	glow += spc * lt.a * (vec3(1.0, 0.90, 0.72) * 1.7 * low + vec3(0.75, 0.90, 1.0) * 0.7 * sea_w);
 	surf += glow * night * (1.0 - cld * 0.45);
