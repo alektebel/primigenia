@@ -214,7 +214,21 @@ func _camera(tt: float) -> void:
 		shake = Vector3(sin(tt * 61.0), cos(tt * 47.0), 0.0) * a
 	var cur := _cam_from.interpolate_with(target, k)
 	cur.origin += cur.basis * shake
-	if back > 0.0:
+	if back > 0.0 and _anim != null:
+		# the way back swings AROUND the egg (a straight blend between the two poses sweeps through the nest: the close-up of shell)
+		var fwd_c := -_cam_from.basis.z
+		var fc := _cam_from.origin + fwd_c * maxf(0.1, (_focus - _cam_from.origin).dot(fwd_c))
+		var a := (target.origin - _focus)
+		var b := (_cam_from.origin - _focus)
+		var da := a.length()
+		var db := b.length()
+		var kk := back * back * (3.0 - 2.0 * back)
+		var dirv := a.normalized().slerp(b.normalized(), kk) if a.normalized().dot(b.normalized()) > -0.98 else a.normalized().rotated(Vector3.UP, PI * kk)
+		var apos := _focus + dirv * lerpf(da, db, kk)
+		apos.y = maxf(apos.y, _focus.y + 0.3 * _egg_h)
+		var around := Transform3D(Basis(), apos).looking_at(_focus.lerp(fc, kk), Vector3.UP)
+		cur = around.interpolate_with(_cam_from, pow(back, 8.0))
+	elif back > 0.0:
 		cur = cur.interpolate_with(_cam_from, back)
 	camera.global_transform = cur
 

@@ -21,7 +21,7 @@ class FakeIsland extends Node3D:
 	var props := FakeProps.new()
 
 var out_dir := ""
-var marks := [0.5, 1.0, 1.5, 1.9, 2.2, 2.45, 2.7, 2.9, 3.1, 3.3, 3.45, 3.6]
+var marks := [0.5, 1.0, 1.5, 1.9, 2.2, 2.45, 2.7, 2.9, 3.1, 3.3, 3.45, 3.58]
 var last_report := {}
 
 func _initialize() -> void:

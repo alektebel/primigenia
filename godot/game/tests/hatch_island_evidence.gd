@@ -3,9 +3,9 @@ extends SceneTree
 ##   LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 \
 ##     --resolution 1280x720 --path godot --script res://game/tests/hatch_island_evidence.gd -- <out dir>
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
-const MARKS := [0.5, 1.2, 1.6, 1.9, 2.2, 2.6, 3.0, 3.3, 3.55]
-const TW := 320
-const TH := 180
+const MARKS := [0.5, 1.0, 1.5, 1.9, 2.2, 2.45, 2.7, 2.9, 3.1, 3.3, 3.45, 3.58]
+const TW := 240
+const TH := 135
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -66,19 +66,27 @@ func _run() -> void:
 			fails += 1
 			printerr("FAIL: %s did not start" % v)
 			continue
+		# the sequence is stepped by hand at 30 fps (not by the render clock, which software GL makes slow and uneven), so every mark gets
+		# its own frame: the gate below is "all marks", never fewer
+		seq.set_process(false)
 		var col := 0
-		var guard := 0
-		while seq != null and is_instance_valid(seq) and not seq.done and guard < 6000:
-			await process_frame
-			guard += 1
-			if col < MARKS.size() and seq.t >= MARKS[col]:
-				sheet.blit_rect(await tile(), Rect2i(0, 0, TW, TH), Vector2i(col * TW, row * TH))
-				col += 1
+		var t := 0.0
+		for m in MARKS:
+			while t < m - 0.0001 and not seq.done:
+				var dt := minf(1.0 / 30.0, m - t)
+				seq._process(dt)
+				t += dt
+			if seq.done:
+				break
+			sheet.blit_rect(await tile(), Rect2i(0, 0, TW, TH), Vector2i(col * TW, row * TH))
+			col += 1
+		while not seq.done:
+			seq._process(1.0 / 30.0)
 		await settle(3)
 		var ok_end: bool = sui.hatch == null and not stage.paused and island.chase_enabled
 		var ticks: int = int(stage.cur.tick) - tick0
 		print("%s: frames %d, ended cleanly %s, sim ticks during hatch %d, host moved %.3f m" % [v, col, ok_end, ticks, island.hosts[0].position.distance_to(p0)])
-		if not ok_end or col < 5 or ticks > 10:
+		if not ok_end or col < MARKS.size() or ticks > 10:
 			fails += 1
 		row += 1
 		await settle(20)

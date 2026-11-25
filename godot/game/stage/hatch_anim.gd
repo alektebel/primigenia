@@ -57,6 +57,9 @@ var _hold_set := false
 ## is folded in the egg (sitting up, legs tucked, head down on the chest) and unfolds limb by limb into the controller's own standing pose.
 ## The creature is never scaled: the egg is fitted around the folded rig (measured), the hatchling keeps its size all along.
 var posed := false
+var _xf := Transform3D.IDENTITY        # egg frame -> world. The peck egg LIES along the creature's length (blunt end forward, the lid), local +y = forward
+var _lie := Basis()
+var _fs := -1.0                        # which end is blunt: -1 the top pole (the old upright eggs), +1 the pole at local +y
 var ctr := Vector3.ZERO                # egg centre (x, z) in the rest frame
 var _tt := 0.0
 var _last_t := -1.0
@@ -70,7 +73,7 @@ var _nest_at := Vector2.ZERO
 var _nest_k := 0.0
 var _mat_in: StandardMaterial3D
 var _has_nest := false
-const FOLD_PITCH := 1.0                # rad, the sitting-up curl (nose up)
+const FOLD_PITCH := 0.12               # rad, the sitting-up curl (nose up)
 const T_DONE := 3.52                   # after this the pose is the controller's own, untouched
 const T_RIM := 2.4
 const T_HAUL := 2.55
@@ -111,9 +114,15 @@ func setup(parent: Node3D, h: Node3D, ver: String) -> void:
 		_nest_k = float(seq.island.get("props").nest_scale)
 	posed = version == "peck" and _can_pose()
 	if posed:
+		_fs = 1.0
+		_lie = Basis(Vector3.RIGHT, PI / 2.0)
 		_fit_fold()
-	_e = Vector3(0, _ay, 0)
-	egg_h = 2.0 * _ay
+		_e = Vector3.ZERO
+		egg_h = 2.0 * _az
+		_xf = Transform3D(rest.basis * _lie, rest.origin + rest.basis * Vector3(ctr.x, _az, ctr.z))
+	else:
+		_e = Vector3(0, _ay, 0)
+		egg_h = 2.0 * _ay
 	var fwd := rest.basis * Vector3(0, 0, 1)
 	var right := rest.basis * Vector3(1, 0, 0)
 	cam_dir = (fwd * 0.72 + right * 0.69).normalized()
@@ -123,7 +132,7 @@ func setup(parent: Node3D, h: Node3D, ver: String) -> void:
 	_root = Node3D.new()
 	_root.name = "HatchEgg"
 	seq.add_child(_root)
-	_root.global_transform = Transform3D(rest.basis, rest.origin + rest.basis * ctr)
+	_root.global_transform = _xf if posed else Transform3D(rest.basis, rest.origin + rest.basis * ctr)
 	_mat = StandardMaterial3D.new()
 	_mat.albedo_color = Color(0.86, 0.80, 0.66)
 	_mat.roughness = 0.72
@@ -194,7 +203,7 @@ func _pick_camera() -> void:
 # ---------------------------------------------------------------- shell geometry
 
 func _surf(th: float, ph: float) -> Vector3:
-	var f := 1.0 - 0.10 * cos(th)           # an egg: blunt below, narrower above
+	var f := 1.0 + _fs * 0.10 * cos(th)     # an egg: one end blunt, the other narrower
 	return Vector3(_ax * f * sin(th) * sin(ph), _ay * cos(th), _az * f * sin(th) * cos(ph))
 
 func _nrm(p: Vector3) -> Vector3:
@@ -325,18 +334,17 @@ func _build_peck() -> void:
 	# cap above the pip ring (it lands on the side away from the camera), five flanks that crumble outward from the front, a four-part base
 	var cap := _piece(0.0, RIM_TH, 0.0, TAU, 5, 12)
 	cap.lone = true
-	cap.az = _phi_cam + 2.3
+	cap.az = -signf(_phi_cam if absf(_phi_cam) > 0.05 else 1.0) * 1.35        # to the side away from the camera, never behind (the chase camera looks from there)
 	cap.pry_t0 = 2.1
 	cap.pry_t1 = 2.4
 	cap.fall_t0 = 2.4
 	cap.fall_t1 = 2.95
 	cap.pry_ang = 0.62
-	cap.hinge = _e + _surf(RIM_TH, _phi_cam + PI)
+	cap.hinge = _e + _surf(RIM_TH, 0.0)                 # the lid tips forward and down off the bottom of the rim
 	for g in 5:
 		var ph0 := deg_to_rad(g * 72.0 - 36.0)
 		var f := _piece(RIM_TH, 0.78 * PI, ph0, ph0 + deg_to_rad(72.0), 3, 4)
-		var front := cos(deg_to_rad(g * 72.0))          # the front gives way first: the forelegs push it, the rear wall is behind the body
-		f.pry_t0 = T_HAUL + 0.3 * (1.0 - front) * 0.5
+		f.pry_t0 = T_HAUL + 0.3 * float(g) / 4.0         # the flanks go one after another around the ring
 		f.pry_t1 = f.pry_t0 + 0.2
 		f.fall_t0 = f.pry_t1
 		f.fall_t1 = f.fall_t0 + 0.45
@@ -344,18 +352,19 @@ func _build_peck() -> void:
 	for g in 4:
 		var ph0 := deg_to_rad(g * 90.0 - 45.0)
 		var c := _piece(0.78 * PI, 0.97 * PI, ph0, ph0 + deg_to_rad(90.0), 2, 4)
-		c.pry_t0 = 2.85 + 0.04 * g
+		c.pry_t0 = 2.7 + 0.04 * g
 		c.pry_t1 = c.pry_t0 + 0.2
 		c.fall_t0 = c.pry_t1
 		c.fall_t1 = c.fall_t0 + 0.4
 		c.pry_ang = 0.3
 	# the ring of pips (the egg-tooth), tapped one after another with rests between bursts
 	var holes := 10
+	var ph_c := atan2(0.9 * sin(_phi_cam), -0.45)      # the ring of pips faces the camera: up and to its side (local +z is down)
 	var dark := StandardMaterial3D.new()
 	dark.albedo_color = Color(0.16, 0.10, 0.06)
 	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for i in holes:
-		var ph := _phi_cam - deg_to_rad(125.0) + deg_to_rad(250.0) * float(i) / (holes - 1)
+		var ph := ph_c - deg_to_rad(125.0) + deg_to_rad(250.0) * float(i) / (holes - 1)
 		var p := _surf(RIM_TH, ph)
 		var sm := SphereMesh.new()
 		var rr := 0.012 + 0.05 * _ay * 0.35
@@ -508,11 +517,11 @@ func joint_points() -> Array:
 
 ## 1.0 on the shell surface, < 1 inside, for a point in world space (the shell is the egg ellipsoid with the narrower top).
 func egg_norm(world: Vector3) -> float:
-	var l: Vector3 = rest.basis.inverse() * (world - rest.origin) - ctr
-	var yr := (l.y - _ay) / _ay
+	var l: Vector3 = _xf.affine_inverse() * world
+	var yr := l.y / _ay
 	if absf(yr) >= 1.0:
 		return 1.0 + absf(yr)
-	var f := 1.0 - 0.10 * yr
+	var f := 1.0 + _fs * 0.10 * yr
 	return sqrt(pow(l.x / (_ax * f), 2) + pow(l.z / (_az * f), 2) + yr * yr)
 
 func _fit_fold() -> void:
@@ -536,26 +545,39 @@ func _fit_fold() -> void:
 			hi = hi.max(l)
 		tt += 0.05 if tt > 0.3 else 0.4
 	_tt = 0.0
+	# The egg lies along the creature: semi-axes ax (width), ay (length, blunt end forward) and az (height). Its centre rests az above the floor.
 	var pad := maxf(0.03, 0.22 * minf(_aabb.size.x, _aabb.size.y))
 	ctr = Vector3((lo.x + hi.x) * 0.5, 0.0, (lo.z + hi.z) * 0.5)
 	_ax = maxf((hi.x - lo.x) * 0.5 + pad, 0.09)
-	_az = maxf((hi.z - lo.z) * 0.5 + pad, 0.11)
-	_ay = maxf((hi.y - lo.y) * 0.5 + pad, 0.9 * maxf(_ax, _az))
+	_az = maxf((hi.y - lo.y) * 0.5 + pad, 0.09)
+	_ay = maxf((hi.z - lo.z) * 0.5 + pad, 1.25 * maxf(_ax, _az))
 	var dy := 0.0
-	for it in 20:                          # grow the egg until every joint sits inside with a margin; the body rests on the shell's inner curve
-		dy = 0.22 * _ay - lo.y
+	for it in 80:                          # grow the egg, one axis at a time (the one the worst joint leans on), until every joint is inside
+		_ax = maxf(_ax, 0.62 * _ay)        # an egg, not a sausage: never narrower than 0.62 of its length
+		_az = maxf(_az, 0.62 * _ay)
+		dy = _az - (lo.y + hi.y) * 0.5
 		var worst := 0.0
+		var axis := 1
 		for l in loc:
-			var d: Vector3 = (l as Vector3) - ctr
-			var yr := (d.y + dy - _ay) / _ay
-			var f := 1.0 - 0.10 * clampf(yr, -1.0, 1.0)
-			worst = maxf(worst, 9.0 if absf(yr) >= 1.0 else sqrt(pow(d.x / (_ax * f), 2) + pow(d.z / (_az * f), 2) + yr * yr))
-		if worst <= 0.9:
+			var u := Vector3((l as Vector3).x - ctr.x, (l as Vector3).y + dy - _az, (l as Vector3).z - ctr.z)      # u.y: height above the egg centre
+			var yr := u.z / _ay
+			var f := 1.0 + 0.10 * clampf(yr, -1.0, 1.0)
+			var cxx: float = pow(u.x / (_ax * f), 2)
+			var czz: float = pow(u.y / (_az * f), 2)
+			var n: float = 9.0 if absf(yr) >= 1.0 else sqrt(cxx + czz + yr * yr)
+			if n > worst:
+				worst = n
+				axis = 1 if (yr * yr > cxx + czz) else (0 if cxx > czz else 2)
+		if worst <= 0.92:
 			break
-		var g := minf(worst / 0.86, 1.25)
-		_ax *= g
-		_az *= g
-		_ay *= g
+		var g := minf(worst / 0.9, 1.1)
+		match axis:
+			0:
+				_ax *= g
+			1:
+				_ay *= g
+			_:
+				_az *= g
 	_fold_dy = dy
 	_tt = 0.0
 	for i in 6:                            # back to the folded pose with its final lift, so the first frame is the egg with the curled body in it
@@ -617,9 +639,7 @@ func apply_pose(pose: Dictionary, desc: Dictionary, ground: Callable, layer, dt:
 	var push := _ss(2.0, 2.3, tt) * (1.0 - _ss(2.45, 2.75, tt))
 	var wob := _ss(2.95, 3.1, tt) * (1.0 - _ss(3.1, 3.5, tt))
 	var shake := _ss(3.1, 3.2, tt) * (1.0 - _ss(3.3, T_DONE, tt))
-	var rim_w := rest.origin.y + _ay * (1.0 + cos(RIM_TH))
-	var hump := maxf(0.0, rim_w - root0.origin.y) * 0.9 + 0.05 * _ay
-	var o := root0.origin + Vector3.UP * (_fold_dy * kb + 0.05 * _ay * push + hump * sin(PI * eo) * (1.0 if kb < 1.0 else 0.0))
+	var o := root0.origin + Vector3.UP * (_fold_dy * kb + 0.03 * _az * push)
 	o.y -= 0.03 * _ay * wob * absf(sin(tt * 13.0))
 	var yaw := sin(tt * 38.0) * 0.16 * shake
 	var roll := sin((tt - 3.0) * 13.0) * 0.1 * wob
@@ -640,7 +660,7 @@ func apply_pose(pose: Dictionary, desc: Dictionary, ground: Callable, layer, dt:
 		var from := fold_f
 		if is_front:
 			var side := float(legs[j].side)
-			var rim := rest * (ctr + _e + Vector3(side * 0.4 * _ax, _ay * cos(RIM_TH) + 0.02, _az * 0.95 * sin(RIM_TH)))
+			var rim: Vector3 = _xf * (_surf(RIM_TH, PI - side * 0.7) * 1.02)         # the forelegs hook the top of the lid's rim, one each side
 			from = fold_f.lerp(rim, _ss(T_RIM, T_RIM + 0.3, tt))
 		from = _reach(from, hip, lj)
 		var tgt := from.lerp(cf, u)
@@ -693,8 +713,8 @@ func crosses_wall(tt: float, p0: Vector3, p1: Vector3) -> bool:
 	if (n0 - 1.0) * (n1 - 1.0) >= 0.0:
 		return false
 	var m := (p0 + p1) * 0.5
-	var l: Vector3 = rest.basis.inverse() * (m - rest.origin) - ctr
-	var yr := clampf((l.y - _ay) / _ay, -1.0, 1.0)
+	var l: Vector3 = _xf.affine_inverse() * m
+	var yr := clampf(l.y / _ay, -1.0, 1.0)
 	var th := acos(yr)
 	var ph := fposmod(atan2(l.x, l.z), TAU)
 	for pc in _pieces:
@@ -846,9 +866,37 @@ func _rest_of(p: Dictionary) -> void:
 	p["rest_pos"] = Vector3(spot.x, need, spot.z)
 	p["rest_basis"] = rb
 
+## Where a piece of the lying egg ends: flat on the nest bed (outer face up), on the highest straw under any of its points, outside the
+## creature's footprint on a ring. Stored in world space as p.rest_xf.
+func _rest_of_lying(p: Dictionary) -> void:
+	if p.has("rest_xf"):
+		return
+	var nw: Vector3 = _xf.basis * (p.n as Vector3)
+	var q := Quaternion(nw, UP) if absf(nw.dot(UP) + 1.0) > 0.001 else Quaternion(Vector3(1, 0, 0), PI)
+	var Rw := Basis(UP, _rng.randf_range(0, TAU)) * Basis(q) * _xf.basis
+	var ext := 0.0
+	for v in p.verts:
+		var w: Vector3 = Rw * v
+		ext = maxf(ext, Vector2(w.x, w.z).length())
+	var az: float = p.az if not is_nan(p.az) else (atan2(nw.x, nw.z) if Vector2(nw.x, nw.z).length() > 0.3 else float(p.ph) * 1.7 + 1.0)
+	az = wrapf(az, -PI, PI)
+	if absf(az) > 2.0:                       # nothing lands behind the creature: the chase camera looks from there
+		az = signf(az) * 2.0
+	var dir := Vector3(sin(az), 0, cos(az))
+	var rad := Vector2(_fx * dir.x, _fz * dir.z).length()
+	var spot := rest * (dir * (rad + ext * (1.0 if not p.lone else 0.9) + 0.04))
+	var need := -1e9
+	for v in p.verts:
+		var w: Vector3 = Rw * v
+		need = maxf(need, _surface(spot.x + w.x, spot.z + w.z) + 0.006 - w.y)
+	p["rest_xf"] = Transform3D(Rw, Vector3(spot.x, need, spot.z))
+
 func _step_pieces(tt: float) -> void:
 	for p in _pieces:
-		_rest_of(p)
+		if posed:
+			_rest_of_lying(p)
+		else:
+			_rest_of(p)
 		var node: Node3D = p.node
 		var closed: Vector3 = p.p0
 		var pos := closed
@@ -871,6 +919,16 @@ func _step_pieces(tt: float) -> void:
 			bas = Basis().slerp(pry_rot, u)
 			if tt < p.fall_t0:          # a loosened piece trembles
 				pos += Vector3(0, sin(tt * 40.0 + p.ph * 5.0), 0) * 0.004 * _ay
+		if tt >= p.fall_t0 and posed:           # the lying egg: from the pried pose to the bed, in world space
+			var u2 := clampf((tt - p.fall_t0) / maxf(p.fall_t1 - p.fall_t0, 0.01), 0.0, 1.0)
+			var P: Transform3D = _root.global_transform * Transform3D(pry_rot, pry_pos)
+			var R: Transform3D = p.rest_xf
+			var hz := Vector2(P.origin.x, P.origin.z).lerp(Vector2(R.origin.x, R.origin.z), _eo(u2))
+			var yy := lerpf(P.origin.y, R.origin.y, u2 * u2) + 0.12 * _az * sin(PI * u2) * (1.0 - u2)
+			node.global_transform = Transform3D(P.basis.orthonormalized().slerp(R.basis, _eo(u2 * 1.2)), Vector3(hz.x, yy, hz.y))
+			if u2 >= 1.0:
+				node.global_transform = R
+			continue
 		if tt >= p.fall_t0:
 			var u2 := clampf((tt - p.fall_t0) / maxf(p.fall_t1 - p.fall_t0, 0.01), 0.0, 1.0)
 			var rp: Vector3 = p.rest_pos
@@ -903,7 +961,7 @@ func step(tt: float) -> void:
 	for c in _cracks:
 		c.node.visible = tt >= c.t and tt < _crack_end()
 	for h in _holes:
-		h.node.visible = tt >= h.t
+		h.node.visible = tt >= h.t and (version != "peck" or tt < 2.1)
 	# the egg: rocks, shakes and bulges before it opens
 	var sh := Basis()
 	var sc := Vector3.ONE
@@ -926,13 +984,13 @@ func step(tt: float) -> void:
 			var tap := 0.0
 			for ti in _taps:
 				tap += sin(PI * clampf((tt - ti) / 0.12, 0.0, 1.0))
-			sh = Basis(Vector3(0, 0, 1), 0.012 * tap * (1.0 if int(tt * 7.0) % 2 == 0 else -1.0))
+			sh = Basis(Vector3(1, 0, 0) if posed else Vector3(0, 0, 1), 0.012 * tap * (1.0 if int(tt * 7.0) % 2 == 0 else -1.0))
 			if tt > 1.95 and tt < 2.1:                      # the rest, then two slow rocks before the cap goes
-				sh = Basis(Vector3(0, 0, 1), sin((tt - 1.95) / 0.15 * PI) * 0.05)
+				sh = Basis(Vector3(1, 0, 0) if posed else Vector3(0, 0, 1), sin((tt - 1.95) / 0.15 * PI) * 0.05)
 	if tt >= t_open and version == "burst":
 		_mat.emission_energy_multiplier = 0.0
 	# the egg rocks about its foot (the root sits on the ground)
-	_root.transform = Transform3D(rest.basis * sh * Basis.from_scale(sc), rest.origin + rest.basis * ctr)
+	_root.transform = Transform3D(rest.basis * sh * _lie * Basis.from_scale(sc), _xf.origin if posed else rest.origin + rest.basis * ctr)
 	if tt >= t_open and (version == "wriggle" or version == "burst") and not _dust_fired:
 		_dust_fired = true
 		_dust.restart()
