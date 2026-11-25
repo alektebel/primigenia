@@ -6,3 +6,4 @@ creature suite: test_creature 1600/0, test_realism 64/0, test_radial 286/0 (hash
 godot-studio-test 909/0 (+ web validator 36 files 0 failures); godot-studio-ix-test 202/0; godot-test 2447/0; godot-play-test 247/0
 godot-loco-test 305/0; godot-devtools-test 1707/0
 loco scorecard base (round 1 tree) vs this branch: improved 0, regressed 0, unchanged 603 (35 cases)
+worst thigh/knee bulge per body at 1.6 limit: hero 1.46; giant 1.46; spider 1.45; beetle 1.46; seed101 1.45; seed102 1.46; seed103 1.45; seed104 1.46; seed105 1.46; seed106 1.40; seed107 1.44; seed108 1.45; seed109 1.47; seed110 1.44
