@@ -466,24 +466,28 @@ func _build_peck_lying() -> void:
 				pc.pry_ang = 0.3
 			elif cs * q > 0.0 and absf(q) < 157.0:         # the camera's side: opens early and drops straight down, crumbling (never lies in front)
 				pc.mode = "drop"
-				pc.pry_t0 = tb - 0.14 + 0.02 * g
-				pc.pry_t1 = pc.pry_t0 + 0.15
+				pc.pry_t0 = tb - 0.1 + 0.01 * g
+				pc.pry_t1 = pc.pry_t0 + 0.08
+				pc.fall_t0 = pc.pry_t1
+				pc.fall_t1 = pc.fall_t0 + 0.22
+				pc.pry_ang = 0.12             # the petals barely tilt: a wide swing towards the lens fills the frame
+			else:                                           # the far side and the top: falls away from the camera
+				pc.pry_t0 = tb + 0.01 * g
+				pc.pry_t1 = pc.pry_t0 + 0.1
 				pc.fall_t0 = pc.pry_t1
 				pc.fall_t1 = pc.fall_t0 + 0.3
-				pc.pry_ang = 0.55
-			else:                                           # the far side and the top: falls away from the camera
-				pc.pry_t0 = tb + 0.02 * g
-				pc.pry_t1 = pc.pry_t0 + 0.14
-				pc.fall_t0 = pc.pry_t1
-				pc.fall_t1 = pc.fall_t0 + 0.4
 				pc.pry_ang = 0.45
 				pc.az = land_az + (float(k % 5) - 2.0) * 0.3
 				if (bi == 1 or bi == 2) and (absf(cs * q + 90.0) < 1.0 or absf(cs * q + 135.0) < 1.0) and ki < 4:
 					pc.keep = true
 					pc.az = keep_az[ki]
 					ki += 1
-				else:
-					pc.crumble = pc.fall_t1 + 0.45 + 0.04 * float(k % 4)
+				else:                                           # round 4: what is not kept drops straight down and crumbles, nothing tumbles past the lens
+					pc.mode = "drop"
+					pc.pry_t1 = pc.pry_t0 + 0.08
+					pc.fall_t0 = pc.pry_t1
+					pc.fall_t1 = pc.fall_t0 + 0.22
+					pc.pry_ang = 0.12             # the petals barely tilt: a wide swing towards the lens fills the frame
 	# the rear cap: part of the bowl
 	var rc := _piece(0.84 * PI, PI, 0.0, TAU, 2, 10)
 	rc.mode = "drop"

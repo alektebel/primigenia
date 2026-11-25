@@ -248,7 +248,7 @@ func _camera_posed(tt: float) -> void:
 		_cam_c = c_t
 		_cam_h = h_t
 	else:
-		var k := 1.0 - exp(-5.0 * clampf(tt - _cam_last, 0.0, 0.1))
+		var k := 1.0 - exp(-9.0 * clampf(tt - _cam_last, 0.0, 0.1))
 		_cam_c = _cam_c.lerp(c_t, k)
 		_cam_h = lerpf(_cam_h, h_t, k)
 	_cam_last = tt
