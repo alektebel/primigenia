@@ -1,5 +1,7 @@
 # Senses plan: sentinel, eyes, heat, tremor, radio (A125, A129, A130)
 
+> **Owner amendments (A133, 2026-11-25):** the underwater sense is **sonar** (echolocation), replacing underwater eyes; its section, physics and price are to be rewritten before its build step. Radio (questions 7-9) is reopened. The other defaults are accepted.
+
 Status: **plan, 2026-11-25. Nothing here is approved to build.** The owner asked for this document (A130). Section 12 holds the questions.
 
 How to read the numbers:
