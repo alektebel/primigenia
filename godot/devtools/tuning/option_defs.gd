@@ -19,6 +19,7 @@ static func register(reg, island, console_registry = null) -> void:
 	_light(reg)
 	_sky(reg, island)
 	_camera(reg, island)
+	_follow(reg)
 	_world(reg)
 	_overlays(reg, console_registry)
 	_movement(reg)
@@ -111,6 +112,14 @@ static func _camera(reg, island) -> void:
 		else:
 			ch.set_zoom(CAMERA_Z[v], true),
 		false, {"desc": "zoom presets of the chase camera (z 0, 0.15, 0.40, 0.70)."})
+
+## After an orbit: the camera returns behind, stays, or returns only while running (the menu's Camera page, saved in the settings).
+static func _follow(reg) -> void:
+	var CS := preload("res://game/player/camera_settings.gd")
+	reg.add_choice("follow", "camera", CS.FOLLOWS, "returns",
+		func(): return str(Game.settings.get("camera/follow", "returns")),
+		func(v): Game.settings["camera/follow"] = v, false,
+		{"desc": "what the camera does after you orbit it: returns behind the creature (today), stays where you put it, or returns only while the creature runs or fights."})
 
 static func _world(reg) -> void:
 	var cur := str(Game.settings.get("quality", "auto"))     # the default is what the player's settings file says
