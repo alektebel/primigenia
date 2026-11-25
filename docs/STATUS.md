@@ -56,4 +56,4 @@ Measure creature meshes crossing ground, rocks and trunks on Star massif: worst 
 - ~26 older worktrees have uncommitted files; not audited. Don't remove any without looking.
 
 ## Next free ids
-- C events: next free **32**. Snapshot: 16. Terrain version: 5. `CP_STAGE_VERSION`: 3 (M3 → 4).
+- C events: next free **32**. Snapshot: 16. Terrain version: 5. `CP_STAGE_VERSION`: 4.
