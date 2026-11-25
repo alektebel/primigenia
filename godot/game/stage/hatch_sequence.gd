@@ -46,6 +46,11 @@ var _focus: Vector3
 var _dir := Vector3(0, 0, 1)
 var _dist := 4.0
 var _chase_was := true
+var _fam: Node = null
+var _fam_was := 0
+
+func _anim_wanted() -> bool:
+	return version != "current" and version in VERSIONS
 var _burst_done := false
 var _hint: Label
 var _rng := RandomNumberGenerator.new()
@@ -71,6 +76,10 @@ func start(isl: Node3D, force := false) -> void:
 	_dir = away.normalized() if away.length() > 0.01 else Vector3(0, 0, 1)
 	_dist = clampf(maxf(_egg_h, host.height()) * 3.3, 2.8, 10.0)
 	_chase_was = island.chase_enabled
+	_fam = island.get("family") if _anim_wanted() else null
+	if _fam != null and _fam is Node:
+		_fam_was = (_fam as Node).process_mode
+		(_fam as Node).process_mode = Node.PROCESS_MODE_DISABLED        # the siblings stand still: none walks into the lens (restored when it ends)
 	island.chase_enabled = false
 	island.add_child(self)
 	if version != "current" and version in VERSIONS:
@@ -335,6 +344,8 @@ func _finish() -> void:
 	if host != null and is_instance_valid(host):
 		host.visible = true
 		host.scale = Vector3.ONE
+	if _fam != null and is_instance_valid(_fam):
+		_fam.process_mode = _fam_was as Node.ProcessMode
 	if island != null and is_instance_valid(island):
 		island.chase_enabled = _chase_was
 	if camera != null and is_instance_valid(camera) and not _cam_from.origin.is_zero_approx():

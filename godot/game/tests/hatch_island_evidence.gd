@@ -34,7 +34,7 @@ func _run() -> void:
 		entry = TerrainCache.build(TerrainCache.game_params(1), CporeTerrain.new())
 	game.set_island(entry)
 	game.goto_island()
-	for i in 900:
+	for i in 9000:
 		await process_frame
 		if game.stage != null and current_scene != null and current_scene.get("stage_ui") != null:
 			break
@@ -42,7 +42,7 @@ func _run() -> void:
 	var island = current_scene
 	var stage = game.stage
 	var guard0 := 0
-	while not island.hosts.has(0) and guard0 < 900:
+	while not island.hosts.has(0) and guard0 < 9000:
 		await process_frame
 		guard0 += 1
 	await settle(30)
@@ -60,7 +60,6 @@ func _run() -> void:
 		var p0: Vector3 = host.position
 		var tick0: int = int(stage.cur.tick)
 		sui.play_hatch(true)
-		await process_frame
 		var seq = sui.hatch
 		if seq == null:
 			fails += 1
@@ -68,14 +67,11 @@ func _run() -> void:
 			continue
 		# the sequence is stepped by hand at 30 fps (not by the render clock, which software GL makes slow and uneven), so every mark gets
 		# its own frame: the gate below is "all marks", never fewer
-		seq.set_process(false)
+		seq.set_process(false)                  # at once: not one render frame of real time may pass into the sequence clock
 		var col := 0
-		var t := 0.0
 		for m in MARKS:
-			while t < m - 0.0001 and not seq.done:
-				var dt := minf(1.0 / 30.0, m - t)
-				seq._process(dt)
-				t += dt
+			while seq.t < m - 0.0001 and not seq.done:
+				seq._process(minf(1.0 / 30.0, m - seq.t))
 			if seq.done:
 				break
 			sheet.blit_rect(await tile(), Rect2i(0, 0, TW, TH), Vector2i(col * TW, row * TH))

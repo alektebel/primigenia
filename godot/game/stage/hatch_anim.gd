@@ -145,12 +145,14 @@ func setup(parent: Node3D, h: Node3D, ver: String) -> void:
 	_mat_in.roughness = 0.95
 	_mat_in.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if version == "peck":                  # lit like an egg, not flat grey: warm cream, speckled, a faint warm fill in the shade
-		_mat.albedo_color = Color(0.95, 0.86, 0.66)
+		_mat.albedo_color = Color(0.74, 0.62, 0.42)
 		_mat.albedo_texture = _speckle()
 		_mat.uv1_triplanar = true
-		_mat.uv1_scale = Vector3.ONE * (1.0 / maxf(_ay, 0.2))
-		_mat.roughness = 0.55
-		_mat.emission_energy_multiplier = 0.12
+		_mat.uv1_scale = Vector3.ONE * (1.6 / maxf(_ay, 0.2))
+		_mat.roughness = 0.8
+		_mat.metallic_specular = 0.2
+		_mat.emission_energy_multiplier = 0.06
+		_mat_in.albedo_color = Color(0.80, 0.62, 0.48)
 	match version:
 		"wriggle":
 			_build_wriggle()
@@ -180,10 +182,10 @@ func _pick_camera() -> void:
 			if h != host and h is Node3D:
 				others.append(h)
 		var fam = isl.get("family")
-		if fam != null and fam is Node:
-			for c in (fam as Node).get_children():
-				if c is Node3D and c.visible:
-					others.append(c)
+		if fam != null and fam.get("sibs") != null:
+			for sb in fam.sibs:
+				if sb.host != null and is_instance_valid(sb.host):
+					others.append(sb.host)
 	var reach := maxf(4.0, egg_h * 3.3)
 	var best := 1e9
 	for deg in [45.0, -45.0, 65.0, -65.0, 25.0, -25.0, 90.0, -90.0]:
@@ -332,15 +334,13 @@ func _build_burst() -> void:
 func _build_peck() -> void:
 	t_open = 2.15
 	# cap above the pip ring (it lands on the side away from the camera), five flanks that crumble outward from the front, a four-part base
-	var cap := _piece(0.0, RIM_TH, 0.0, TAU, 5, 12)
-	cap.lone = true
-	cap.az = -signf(_phi_cam if absf(_phi_cam) > 0.05 else 1.0) * 1.35        # to the side away from the camera, never behind (the chase camera looks from there)
-	cap.pry_t0 = 2.1
-	cap.pry_t1 = 2.4
-	cap.fall_t0 = 2.4
-	cap.fall_t1 = 2.95
-	cap.pry_ang = 0.62
-	cap.hinge = _e + _surf(RIM_TH, 0.0)                 # the lid tips forward and down off the bottom of the rim
+	for g in 4:                            # the lid cracks into four petals that open and fall (a one-piece lid was a huge slab on the island)
+		var pc := _piece(0.0, RIM_TH, deg_to_rad(g * 90.0 + 45.0), deg_to_rad(g * 90.0 + 135.0), 5, 4)
+		pc.pry_t0 = 2.1 + 0.04 * g
+		pc.pry_t1 = pc.pry_t0 + 0.3
+		pc.fall_t0 = pc.pry_t1
+		pc.fall_t1 = pc.fall_t0 + 0.55
+		pc.pry_ang = 0.75
 	for g in 5:
 		var ph0 := deg_to_rad(g * 72.0 - 36.0)
 		var f := _piece(RIM_TH, 0.78 * PI, ph0, ph0 + deg_to_rad(72.0), 3, 4)
@@ -488,9 +488,9 @@ func _speckle() -> ImageTexture:
 	im.fill(Color(1, 1, 1))
 	var r := RandomNumberGenerator.new()
 	r.seed = 9
-	for i in 70:
+	for i in 150:
 		var c := Vector2i(r.randi_range(0, 63), r.randi_range(0, 63))
-		var col := Color(0.72, 0.58, 0.42) if r.randf() < 0.6 else Color(0.85, 0.78, 0.66)
+		var col := Color(0.52, 0.36, 0.24) if r.randf() < 0.6 else Color(0.74, 0.66, 0.52)
 		for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)]:
 			im.set_pixelv(Vector2i((c.x + d.x) % 64, (c.y + d.y) % 64), col)
 	return ImageTexture.create_from_image(im)
