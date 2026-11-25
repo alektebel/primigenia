@@ -39,6 +39,12 @@ var foot_yaw := 0.0           ## GLOBAL yaw of the foot (rig.js uses the facing)
 var foot_pitch := 0.0         ## toe pitch (rig.js lifts -.5*sin during swing)
 var foot_tilt := Vector2()    ## ground slope under the planted foot: x along the foot's heading (rise per metre), y to its left (A54)
 var allow_stretch := false    ## stretch bones when the target is out of reach (terrain)
+var ground := Callable()      ## (x, z) -> ground height in world space, or invalid: the knee then keeps out of the ground (slope-leg)
+static var knee_guard := true ## off = the plain pole knee (slope_probe compares the two)
+const KNEE_ABOVE_SPINE := 0.25 ## a knee may stand this share of the leg length above the spine line of its hip, along the body's up axis (flat gaits peak near 0.22)
+const KNEE_SWIVEL_STEP := deg_to_rad(40.0)   ## the knee swivels at most this much per solve towards a clear position...
+const KNEE_RELAX_STEP := deg_to_rad(8.0)     ## ...and relaxes back this much, so it never pops
+var _swivel := 0.0            ## rad, the knee's turn about the hip-ankle axis away from its pole plane
 
 ## Outputs of the last solve (creature space).
 var upper_mat: ShaderMaterial ## skin copies of the two segments (flex uniform), null without the realism shader
@@ -121,10 +127,56 @@ func solve_local(sole: Vector3, yaw_local := 0.0, pitch := 0.0, body_basis := Ba
 	if pl.length_squared() < 1e-4:
 		pl = Vector3(0, 0, 1)
 	pl = pl.normalized()
-	knee = hip + dv * x + pl * h
+	if knee_guard and h > 1e-4:
+		_swivel = _clear_swivel(dv, pl, x, h, d)
+	var pls := pl.rotated(dv, _swivel) if absf(_swivel) > 1e-5 else pl
+	knee = hip + dv * x + pls * h
 	ankle = hip + dv * d
 	_apply(yaw_local, pitch, extension, body_basis)
 	return d / (la + lb)
+
+
+## Where the knee may be: not inside the ground (a leg that folds into a slope) and not far above the spine (a leg folded over the back). The
+## knee is turned about the hip-ankle axis, so the foot, the hip and both bone lengths stay as the gait asked. Returns the swivel to use now.
+func _clear_swivel(dv: Vector3, pl: Vector3, x: float, h: float, d: float) -> float:
+	if not creature.is_inside_tree():
+		return 0.0
+	var gt: Transform3D = creature.global_transform
+	var total := total_length()
+	var cx := hip + dv * x
+	var spine_c := hip
+	var sk = creature.get("skeleton")
+	if sk != null and hip_bone >= 0:
+		spine_c = gt.affine_inverse() * (sk.global_transform * sk.get_bone_global_pose(hip_bone).origin)
+	var best := _swivel
+	var best_cost := _knee_cost(cx, pl.rotated(dv, _swivel) * h, spine_c, total, gt, 0.0)
+	if best_cost <= 0.0 and absf(_swivel) < 1e-4:
+		return 0.0
+	# the clearest knee over a fan of swivels, cheapest turn first
+	var cost0 := _knee_cost(cx, pl * h, spine_c, total, gt, 0.0)
+	var target := 0.0
+	var tc := cost0
+	for k in range(1, 8):
+		var a := deg_to_rad(15.0) * float(k)
+		for sgn in [1.0, -1.0]:
+			var c := _knee_cost(cx, pl.rotated(dv, a * sgn) * h, spine_c, total, gt, a)
+			if c < tc - 1e-6:
+				tc = c
+				target = a * sgn
+	var step := KNEE_SWIVEL_STEP if absf(target) > absf(_swivel) else KNEE_RELAX_STEP
+	return move_toward(_swivel, target, step)
+
+
+## 0 for a clear knee; grows with how far it is in the ground or over the spine, plus a small price for the turn.
+func _knee_cost(cx: Vector3, off: Vector3, spine_c: Vector3, total: float, gt: Transform3D, turn: float) -> float:
+	var kc := cx + off
+	var c := 0.02 * turn
+	c += maxf(0.0, kc.y - spine_c.y - KNEE_ABOVE_SPINE * total) / total * 10.0
+	c += maxf(0.0, 0.02 - float(side) * (kc.x - spine_c.x)) / total * 25.0     # the knee stays on its own side of the trunk
+	if ground.is_valid():
+		var kw: Vector3 = gt * kc
+		c += maxf(0.0, float(ground.call(kw.x, kw.z)) + width * 0.5 - kw.y) / total * 40.0
+	return c
 
 
 func _apply(yaw_local: float, pitch: float, extension: float, body_basis := Basis()) -> void:

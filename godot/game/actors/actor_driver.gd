@@ -339,7 +339,7 @@ func _profile_update(dt: float, s: Dictionary, ctx: Dictionary = {}) -> void:
 			layer.apply(controller.pose, dt)
 		if ctx.has("dig") or _dig != null:
 			_dig_pose(dt, ctx.get("dig", {}))
-		adapter.loco_apply(body, controller.pose, desc)
+		adapter.loco_apply(body, controller.pose, desc, _ground)
 		if acting:
 			_rig_script.apply_parts(body, controller.pose.act)
 			_impact_script.apply_flash(body, layer.flash)

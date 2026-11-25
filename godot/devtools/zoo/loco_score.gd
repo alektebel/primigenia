@@ -16,6 +16,9 @@ func _run() -> void:
 		load("res://locomotion/loco_gait.gd").style_mode = OS.get_environment("LOCO_STYLE")
 	if OS.get_environment("LOCO_GALLOP") in ["bold", "natural", "subtle"]:     # A/B: F10 option gallop look
 		load("res://locomotion/loco_gait.gd").gallop_look = OS.get_environment("LOCO_GALLOP")
+	if OS.get_environment("SLOPE_BASELINE") == "1":     # A/B: the controller before the slope-leg brief (side-slope roll 0.35, no knee guard)
+		load("res://locomotion/loco_controller.gd").LATERAL_FOLLOW = 0.35
+		load("res://creature/creature_leg_chain.gd").knee_guard = false
 	if OS.get_environment("LOCO_GAIT") == "today":     # A/B: the pre-port gait rules (F10 option gait: today)
 		load("res://locomotion/loco_gait.gd").froude_mode = false
 	var args := OS.get_cmdline_user_args()

@@ -181,6 +181,8 @@ static func _profile_loco_apply(creature, pose: Dictionary, desc: Dictionary, gr
 		var l = creature.legs[ids[j]]
 		var contact: bool = pose.contact[j]
 		var up: float = SOLE * l.width * unit
+		if "ground" in l:
+			l.ground = ground   # the knee keeps out of the ground (creature_leg_chain.gd); invalid: only the spine rule
 		l.foot_target = (pose.feet[j] as Vector3) - Vector3.UP * up
 		if contact:
 			l.foot_pitch = pose.foot_pitch[j]             # heel raised = toe down = +X rotation

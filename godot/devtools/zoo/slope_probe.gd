@@ -4,7 +4,7 @@ extends RefCounted
 ##   var r := SlopeProbe.run(parent_node, "startB", 2, "up", false)     # ramp 0..4 = 10, 20, 30, 40, 50 degrees; dir up | down | across
 ## Returns (all cm below ground are depths, positive = under the visual ground, for a sphere of the ring radius for belly/tail/snout):
 ##   frames, speed (mean m/s on the slope), foot_deep, knee_deep, ankle_deep, belly_deep, tail_deep, snout_deep (worst depth),
-##   joint_above (worst knee or ankle above the spine line at its attachment), cross (worst knee past the spine plane), flips (pole flips),
+##   joint_above (worst knee or ankle above the spine line at its attachment, along the body's up axis), cross (worst knee past the spine plane), flips (pole flips),
 ##   pitch_err_deg (worst signed body pitch minus slope, deg, + = nose too high), pitch_err_abs_deg, stretch (max |hip-ankle| / leg length),
 ##   stretch_min, slid (frames C reports sliding), legs, detail (the worst joint frame).
 
@@ -82,7 +82,7 @@ static func new_acc(body: String, dir: String, sprint: bool, deg: float, drv) ->
 		legs.append(drv.body.legs[drv.desc.leg_ids[j]])
 	return {"body": body, "dir": dir, "run": sprint, "deg": deg, "frames": 0, "speed": 0.0, "foot_deep": -1e9, "knee_deep": -1e9, "ankle_deep": -1e9,
 		"belly_deep": -1e9, "tail_deep": -1e9, "snout_deep": -1e9, "joint_above": -1e9, "cross": -1e9, "flips": 0, "pitch_err_deg": -1e9,
-		"pitch_err_min_deg": 1e9, "pitch_err_abs_deg": 0.0, "stretch": 0.0, "stretch_min": 1e9, "slid": 0, "legs": legs.size(), "detail": "", "worst_leg": -1,
+		"pitch_err_min_deg": 1e9, "pitch_err_abs_deg": 0.0, "stretch": 0.0, "stretch_min": 1e9, "stance_stretch": 0.0, "slid": 0, "legs": legs.size(), "detail": "", "worst_leg": -1,
 		"_legs": legs, "_last_dir": {}, "_speed_sum": 0.0}
 
 static func finish(out: Dictionary) -> void:
@@ -146,7 +146,8 @@ static func frame(out: Dictionary, drv, ground: Callable, s: Dictionary, tsec: f
 		out.knee_deep = maxf(out.knee_deep, kd * 100.0)
 		out.ankle_deep = maxf(out.ankle_deep, (float(ground.call(ankle.x, ankle.z)) - ankle.y + l.width * 0.5) * 100.0)
 		out.foot_deep = maxf(out.foot_deep, (float(ground.call(sole.x, sole.z)) - sole.y) * 100.0)
-		var ja: float = maxf(knee.y - spine.y, ankle.y - spine.y) * 100.0
+		var up: Vector3 = T.basis.y                  # above the spine along the body's own up axis (a body rolled into a slope is not level)
+		var ja: float = maxf((knee - spine).dot(up), (ankle - spine).dot(up)) * 100.0
 		if ja > out.joint_above:
 			out.joint_above = ja
 			out.worst_leg = legs.find(l)
@@ -158,6 +159,9 @@ static func frame(out: Dictionary, drv, ground: Callable, s: Dictionary, tsec: f
 		out.cross = maxf(out.cross, -lat * 100.0)
 		var st: float = (ankle - hip).length() / Lw
 		out.stretch = maxf(out.stretch, st)
+		var ctl = drv.controller
+		if ctl != null and ctl.pose.has("contact") and bool(ctl.pose.contact[legs.find(l)]):
+			out.stance_stretch = maxf(out.stance_stretch, st)
 		out.stretch_min = minf(out.stretch_min, st)
 		var ad: Vector3 = ankle - hip
 		var kv: Vector3 = (knee - hip) - ad * ((knee - hip).dot(ad) / maxf(ad.length_squared(), 1e-6))
