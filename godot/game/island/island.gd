@@ -1080,7 +1080,8 @@ func _click_ground(allow_pick: bool, mouse: Vector2, follow: bool = false) -> vo
 	elif allow_pick:
 		var picked := Pointer.pick_entity(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse), stage.cur.entities, ground)
 		if not picked.is_empty():
-			player_input.clear_destination()
+			# Selecting a creature is not an order: the click-walk / sprint in progress goes on (playtest 2d7828). A verb the player
+			# then picks replaces it (stage_ui clears the destination when it sends one).
 			last_click = mouse
 			Game.creature_clicked.emit(picked.id, picked.pos)
 			return
