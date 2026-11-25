@@ -7,16 +7,21 @@ extends SceneTree
 var Genomes = null
 var ActorHost = null
 var Seq = null
-const TW := 288
-const TH := 216
+const TW := 240
+const TH := 180
+
+class FakeProps extends RefCounted:
+	var nest_scale := 0.5
 
 class FakeIsland extends Node3D:
 	var hosts := {}
 	var camera: Camera3D
 	var chase_enabled := true
+	var _nest := Vector2.ZERO               # the nest bed the shell must rest on (same cross-section as island_props.nest_point)
+	var props := FakeProps.new()
 
 var out_dir := ""
-var marks := [0.6, 1.2, 1.6, 1.9, 2.2, 2.6, 3.0, 3.2, 3.6]
+var marks := [0.5, 1.0, 1.5, 1.9, 2.2, 2.45, 2.7, 2.9, 3.1, 3.3, 3.45, 3.6]
 var last_report := {}
 
 func _initialize() -> void:
@@ -33,7 +38,7 @@ func body_genome(id: String) -> Dictionary:
 	var base = Genomes.genome("hero")
 	match id:
 		"starter":
-			return Genomes.genome("start0")
+			return Genomes.genome("startB")
 		"hero4":
 			return Genomes.scaled(base, 0.18)
 		"hexa":
@@ -70,16 +75,24 @@ func build_scene() -> Node3D:
 	gm.albedo_color = Color(0.3, 0.5, 0.24)
 	g.material_override = gm
 	world.add_child(g)
-	var nest := MeshInstance3D.new()       # a stand-in for the nest: a low straw ring around the spot
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.9
-	tm.outer_radius = 1.15
-	nest.mesh = tm
+	var nest := MeshInstance3D.new()       # the nest bed: the island's cross-section at scale 0.5, straw coloured
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings := 30
+	var segs := 40
+	for i in rings:
+		for j in segs:
+			for q in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]:
+				var r: float = float(q[0]) / rings * 1.3
+				var a: float = TAU * float(q[1]) / segs
+				var tt := clampf(1.0 - absf(r / 0.5 - 1.68) / 0.72, 0.0, 1.0)
+				st.set_normal(Vector3.UP)
+				st.add_vertex(Vector3(cos(a), 0, sin(a) * 0.82) * r + Vector3(0, 0.0125 + smoothstep(0.0, 1.0, tt) * 0.225, 0))
+	nest.mesh = st.commit()
 	var nm := StandardMaterial3D.new()
 	nm.albedo_color = Color(0.72, 0.55, 0.2)
+	nm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	nest.material_override = nm
-	nest.scale = Vector3(1, 0.5, 1)
-	nest.position = Vector3(0, 0.05, 0)
 	world.add_child(nest)
 	return world
 
@@ -97,7 +110,7 @@ func grab() -> Image:
 	await RenderingServer.frame_post_draw
 	var im := root.get_texture().get_image()
 	im.convert(Image.FORMAT_RGB8)
-	im = im.get_region(Rect2i(232, 190, 560, 420))
+	im = im.get_region(Rect2i(212, 154, 600, 450))
 	im.resize(TW, TH, Image.INTERPOLATE_BILINEAR)
 	return im
 

@@ -339,6 +339,8 @@ func _profile_update(dt: float, s: Dictionary, ctx: Dictionary = {}) -> void:
 			layer.apply(controller.pose, dt)
 		if ctx.has("dig") or _dig != null:
 			_dig_pose(dt, ctx.get("dig", {}))
+		if host.has_meta(&"hatch_pose"):                              # the hatch animation folds the rig (game/stage/hatch_anim.gd)
+			host.get_meta(&"hatch_pose").apply_pose(controller.pose, desc, _ground, layer if actions_enabled else null, dt, body)
 		adapter.loco_apply(body, controller.pose, desc)
 		if acting:
 			_rig_script.apply_parts(body, controller.pose.act)
