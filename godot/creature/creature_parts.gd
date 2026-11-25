@@ -913,7 +913,7 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		_mesh(_upper_limb(w, a, rj, inward, thigh).skinify(o, .15), "skin", up)
 		_mesh(_lower_limb(w, b, rj).skinify(o, .05), "skin", lo)
 		var rs := rj * KNEE_OVER
-		_mesh(CreatureGeo.sphere(1.0, 20, 12).scale(rs * .94, rs * .98, rs).skinify(o, .1), "skin", lo)
+		_mesh(CreatureGeo.sphere(1.0, 20, 12).scale(rs, rs, rs).skinify(o, .1), "skin", lo)
 		_mesh(CreatureGeo.sphere(1.0, 12, 8).scale(rs * .4, rs * .36, rs * .3).translate(0, rs * .06, rs * .78).skinify(o, .1), "skin", lo)
 		ankle_r = ankle_ball_radius(w, mode)
 	if kind in ["runner", "sucker", "spring", "cloven", "gecko"]:
