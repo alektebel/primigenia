@@ -10,6 +10,7 @@ static func make(id: String) -> ImageTexture:
 		"redo": '<path d="M15 4l6 6-6 6M21 10h-10a7 7 0 00-7 7"/>',
 		"file": '<path d="M4 5h6l2 3h8v12H4z"/>',
 		"details": '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/>',
+		"stats": '<path d="M5 20V11M12 20V5M19 20v-6"/>',
 		"help": '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 016 0c0 2-3 2-3 5M12 17v.2"/>',
 	}
 	var img := Image.new()
