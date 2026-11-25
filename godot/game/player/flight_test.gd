@@ -68,7 +68,7 @@ const LEG_TAU := 0.14                 # s, legs tuck and extend (lab: 0.14)
 const LAUNCH_CROUCH_S := 0.07         # s of crouch before the push
 const LAUNCH_PUSH_S := 0.10           # s of leg push: the lift-off is at CROUCH + PUSH = 0.17 s, inside the 0.25 s the owner asked for
 const LAUNCH_CROUCH_K := 0.18         # crouch depth, share of the centre-of-mass height
-const LAUNCH_BEAT_AT := 0.4           # the strong downstroke starts when the climb rate is down to this share of the jump speed (near the top)
+const LAUNCH_BEAT_AT := 0.65          # the strong downstroke starts this share of the way to the top of the jump (vj / g after the lift-off), so the stroke bottoms out at the top
 const LAUNCH_CLEAR := 0.3             # m the wing tips keep above the ground at the bottom of the downstroke (starting value)
 const LAUNCH_APEX_MIN := 0.45         # m, lowest jump apex
 const LAUNCH_APEX_MAX := 3.0          # m, highest jump apex (a long wing on a slope)
@@ -117,6 +117,7 @@ var launch_v0 := 0.0          # m/s, the ground speed at the press (a running ta
 var launch_vf := 0.0          # m/s, the speed after the lift-off
 var launch_beat := false      # the strong downstroke is still owed
 var beat_fired := false       # set when the strong downstroke starts; the wing driver consumes it
+var launch_air_t := 0.0       # s since the lift-off, while the strong downstroke is owed
 var launch_lift_t := -1.0     # launch_t at the lift-off
 var _exhausted := false
 
@@ -322,6 +323,7 @@ func begin_launch(origin: Vector3, ground_vel: Vector3, heading: Vector2, ground
 	launch_t = 0.0
 	launch_lift_t = -1.0
 	launch_beat = false
+	launch_air_t = 0.0
 	beat_fired = false
 	pos = origin + Vector3(0.0, float(spec.com_h), 0.0)
 	vel = Vector3(h.x * speed, 0.0, h.y * speed)
@@ -466,7 +468,9 @@ func _fly(dt: float, input: Dictionary, ground: Callable, ev: Dictionary) -> voi
 	var q := 0.5 * RHO * v2
 	var alt := altitude(ground)
 	var want_dive: bool = bool(input.get("dive", false))
-	if launch_beat and vel.y <= LAUNCH_BEAT_AT * launch_vj:
+	if launch_beat:
+		launch_air_t += dt
+	if launch_beat and launch_air_t >= LAUNCH_BEAT_AT * launch_vj / G:
 		launch_beat = false           # near the top of the jump: one strong downstroke (a full burst beat), then normal flight
 		beat_fired = true
 		flap_timer = maxf(flap_timer, 1.0 / maxf(beat_hz(), 0.5))

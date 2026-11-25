@@ -62,6 +62,7 @@ func run(t) -> void:
 	_ridge_case(t)
 	_trees_case(t)
 	_stamina(t)
+	_launch(t)
 
 func _plan(t) -> void:
 	var sea := func(h: Vector3) -> String: return "water" if h.x > 10.0 else ""
@@ -152,3 +153,138 @@ func _stamina(t) -> void:
 			t.check(low == 1.0, "infinite flight: the stamina never drops (lowest %.2f after 40 s of flapping)" % low)
 		else:
 			t.check(low < 0.5, "infinite flight off: flapping drains the stamina (lowest %.2f)" % low)
+
+
+# ---- take-off by a jump and one wingbeat ------------------------------------------------------------------------------------------
+func _creature(genome: Dictionary):
+	var c = load("res://creature/creature.gd").new()
+	var r: Dictionary = c.load_genome(genome)
+	return c if r.ok else null
+
+func _bodies() -> Array:
+	var out: Array = []
+	var fly: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/flyer.json"))
+	out.append(["flyer (vane, 2.4 m)", fly])
+	for pair in [["starter B + big vane", "res://game/data/starters/b_runner.json", 3.0], ["hatchling + small vane", "res://game/data/hatchling.json", 1.6]]:
+		var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(pair[1]))
+		var parts: Array = g.parts
+		var wing := {"type": "wing_vane", "t": 0.62, "ang": 1.3, "size": 1, "level": 1, "tier": 0, "wing": {"span": float(pair[2]), "breadth": 0.3, "spars": 5, "anchor": "flank", "mode": "forelimb", "fold": "flank", "muscle": 0.2}}
+		parts.append(wing)
+		out.append([pair[0], g])
+	return out
+
+func _model_of(c) -> Dictionary:
+	var d: Dictionary = Adapter.loco_describe(c, 1.0)
+	var m = Morph.analyse(d)
+	var infos: Array = []
+	for e in c.parts:
+		if e.node.has_meta("wing_info"):
+			infos.append(e.node.get_meta("wing_info"))
+	if infos.is_empty():
+		return {}
+	var f := FlightTest.new(FlightTest.make_spec(float(m.mass), infos, float(m.body_length), float(m.com.y)))
+	return {"model": f, "wing": LocoWing.new(float(m.mass), infos[0])}
+
+## A slope: rises `along` per metre in the heading (+z) and `across` per metre sideways (+x).
+class Slope:
+	var along := 0.0
+	var across := 0.0
+	func ground(x: float, z: float) -> float:
+		return along * z + across * x
+
+## Runs the launch exactly as flight_mode does (model + wing driver). Returns the timeline.
+func _run_launch(f: FlightTest, w: LocoWing, slope: Slope, speed: float, secs := 3.0) -> Dictionary:
+	var g := Callable(slope, "ground")
+	var r := f.begin_launch(Vector3(0.0, slope.ground(0.0, 0.0), 0.0), Vector3(0.0, 0.0, speed), Vector2(0.0, 1.0), g)
+	var dt := 1.0 / 60.0
+	var t := 0.0
+	var res := {"ok": r.ok, "lift": -1.0, "beat": -1.0, "apex": -1.0, "min_clear": INF, "min_dip": 0.0, "wings_open_before_lift": false, "v_lift": 0.0, "landed": false, "vj": f.launch_vj, "apex_y": 0.0, "crouch_y": 0.0}
+	if not r.ok:
+		return res
+	var base_y := f.pos.y
+	var peak := -1e9
+	while t < secs and f.mode != "ground":
+		var was := f.mode
+		var ev := f.step(dt, {"flap": false, "dive": false, "pitch": 0.0, "roll": 0.0}, g)
+		if f.take_beat():
+			w.phase = 0.0
+			w.amp = maxf(w.amp, 0.8)
+			res.beat = t
+		w.step(dt, {"mode": f.wing_mode(), "power": 1.0, "pitch": 0.0, "bank": 0.0})
+		t += dt
+		if was == "launch" and f.mode != "launch":
+			res.lift = t
+			res.v_lift = Vector2(f.vel.x, f.vel.z).length()
+		if f.mode == "launch":
+			res.min_dip = minf(res.min_dip, f.pos.y - (slope.ground(f.pos.x, f.pos.z) + float(f.spec.com_h)))
+			if f.launch_t >= FlightTest.LAUNCH_CROUCH_S and w.deploy > 0.05:
+				res.wings_open_before_lift = true
+		if f.pos.y > peak:
+			peak = f.pos.y
+			res.apex = t
+			res.apex_y = f.pos.y
+		# the lowest wing tip: hinge at the centre of mass, the stroke angle and span scale of the wing driver
+		var ch := w.channels()
+		var half := 0.5 * float(f.spec.span) * float(ch.span)
+		var tip_y: float = f.pos.y + half * sin(float(ch.flap))
+		var side := Vector2(f.yaw_dir.y, -f.yaw_dir.x) * half * cos(float(ch.flap))
+		var gt := maxf(slope.ground(f.pos.x + side.x, f.pos.z + side.y), slope.ground(f.pos.x - side.x, f.pos.z - side.y))
+		res.min_clear = minf(res.min_clear, tip_y - gt)
+		if ev.landed:
+			res.landed = true
+			break
+		if f.mode != "launch" and t > 1.6:
+			break
+	return res
+
+func _launch(t) -> void:
+	# timeline on the plan numbers: stand still (burst) and a 9 m/s run
+	for speed in [0.0, 9.0]:
+		var f := _model()
+		var w := LocoWing.new(30.0, {"type": "wing_vane", "span": 2.55, "area": 1.85, "chord": 0.73, "muscle": 0.2, "flaps": true, "ld": 11.0, "e": 0.8})
+		var r := _run_launch(f, w, Slope.new(), speed)
+		var tag := "standing" if speed == 0.0 else "running 9 m/s"
+		t.check(r.ok, "take-off %s is accepted" % tag)
+		t.check(r.lift > 0.0 and r.lift <= 0.25, "take-off %s: lift-off %.2f s after the press (limit 0.25 s)" % [tag, r.lift])
+		t.check(r.min_dip < -0.02, "take-off %s: the body crouches first (%.2f m dip)" % [tag, r.min_dip])
+		t.check(r.wings_open_before_lift, "take-off %s: the wings open during the push, before the feet leave" % tag)
+		var top: float = r.lift + r.vj / FlightTest.G       # the top of the jump: lift-off plus vj / g
+		t.check(r.beat > r.lift and absf(r.beat - top) < 0.25, "take-off %s: one strong downstroke near the top of the jump (at %.2f s, top of the jump %.2f s)" % [tag, r.beat, top])
+		t.check(not r.landed, "take-off %s: flies on, no ground contact" % tag)
+		if speed > 0.0:
+			t.check(r.v_lift >= speed - 0.01, "take-off running: keeps its speed (%.1f m/s at lift-off, %.1f before)" % [r.v_lift, speed])
+	# a body that cannot fly just jumps (the gate says no, begin_launch refuses)
+	var heavy := FlightTest.new(FlightTest.make_spec(6000.0, [{"type": "wing_glider", "span": 2.0, "area": 1.0, "chord": 0.5, "muscle": 0.1, "flaps": false, "ld": 8.0, "e": 0.7}], 3.0, 1.0))
+	var no := heavy.begin_launch(Vector3.ZERO, Vector3.ZERO, Vector2(0.0, 1.0), Callable(self, "_flat"))
+	t.check(not no.ok and heavy.mode == "ground", "a body that cannot fly is refused (it just jumps): %s" % str(no.reason).left(40))
+	# wing-ground clearance: three winged bodies on flat ground and on slopes
+	var worst := INF
+	var worst_tag := ""
+	var checked := 0
+	for b in _bodies():
+		var c = _creature(b[1])
+		if c == null:
+			t.check(false, "%s loads" % b[0])
+			continue
+		var d := _model_of(c)
+		if d.is_empty():
+			t.check(false, "%s has wings" % b[0])
+			c.free()
+			continue
+		for sl in [[0.0, 0.0], [0.25, 0.0], [-0.25, 0.0], [0.0, 0.25], [0.2, -0.2]]:
+			var s := Slope.new()
+			s.along = sl[0]
+			s.across = sl[1]
+			var f2: FlightTest = FlightTest.new(d.model.spec)
+			var w2 := LocoWing.new(float(d.model.spec.mass), d.wing.info)
+			var res := _run_launch(f2, w2, s, 0.0)
+			if not res.ok:
+				continue
+			checked += 1
+			if res.min_clear < worst:
+				worst = res.min_clear
+				worst_tag = "%s on slope %s, drop %.2f m, apex %.2f m" % [b[0], str(sl), f2.wing_drop(), (res.vj * res.vj) / (2.0 * FlightTest.G)]
+			if res.min_clear < 0.0:
+				printerr("  clearance case %s slope %s: %.2f m (lift-off %.2f s, landed %s)" % [b[0], str(sl), res.min_clear, res.lift, res.landed])
+		c.free()
+	t.check(checked >= 12 and worst >= 0.0, "wing tips clear the ground on the downstroke: %d runs (3 bodies x 5 slopes), worst %.2f m (%s)" % [checked, worst, worst_tag])
