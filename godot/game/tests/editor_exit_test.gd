@@ -150,3 +150,33 @@ func _hatch() -> void:
 	s3.start(isl)
 	await process_frame
 	ok(fin3[0] == 1 and isl.chase_enabled, "headless runs skip the sequence")
+	# the three candidate hatches (dev option "hatch"): each runs its 3.6 s, hands the host back exactly, and a key skips it
+	for ver in ["wriggle", "burst", "peck"]:
+		var HS = load("res://game/stage/hatch_sequence.gd")
+		HS.version = ver
+		h.transform = Transform3D(Basis(), Vector3(1, 0, 0))      # the island rewrites the host basis every frame; no island here
+		var rest0 := h.global_transform
+		var sq: Node3D = HS.new()
+		var fv := [0]
+		sq.finished.connect(func() -> void: fv[0] += 1)
+		sq.start(isl, true)
+		sq.set_process(false)
+		for i in 20:
+			sq._process(0.1)
+		ok(h.has_meta(&"hatch_hold") and fv[0] == 0, "%s: mid-way the host is held by the animation, not finished" % ver)
+		for i in 40:                                   # 3.6 s for wriggle / burst, 5.4 s for the peck on the real rig (stride + the camera's way back)
+			if fv[0] == 0:
+				sq._process(0.1)
+		ok(fv[0] == 1 and not h.has_meta(&"hatch_hold") and h.visible, "%s: finished once, hold released" % ver)
+		ok(h.global_transform.is_equal_approx(rest0), "%s: the host ends exactly on its rest transform" % ver)
+		await process_frame
+		var sk: Node3D = HS.new()
+		var fk := [0]
+		sk.finished.connect(func() -> void: fk[0] += 1)
+		sk.start(isl, true)
+		sk.set_process(false)
+		sk._process(0.9)
+		sk._input(key(KEY_SPACE))
+		ok(fk[0] == 1 and isl.chase_enabled and h.global_transform.is_equal_approx(rest0) and not h.has_meta(&"hatch_hold"), "%s: any key skips and restores the host" % ver)
+		await process_frame
+	load("res://game/stage/hatch_sequence.gd").version = "current"

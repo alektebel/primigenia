@@ -14,6 +14,7 @@ const ActionClock := preload("res://actions/action_clock.gd")
 
 static func register(reg, island, console_registry = null) -> void:
 	_creature(reg, island)
+	_hatch(reg)
 	_wingbeat(reg, island)
 	_look(reg)
 	_light(reg)
@@ -34,6 +35,12 @@ static func _creature(reg, island) -> void:
 			if err != "":
 				push_warning("option starter %s: %s" % [v, err]),
 		true, {"desc": "respawns the player body with that genome (a debug path: the old body stays as a cousin)."})
+
+## Hatch animation (docs/briefs/hatch-anim.md): which of the three candidate hatches plays after a nest edit; `current` stays the default until the owner picks.
+static func _hatch(reg) -> void:
+	var HS := preload("res://game/stage/hatch_sequence.gd")
+	reg.add_choice("hatch", "creature", HS.VERSIONS, "current", func(): return HS.version, func(v): HS.version = str(v), false,
+		{"desc": "which hatch plays after a nest edit: current, wriggle (A), burst (B), peck (C). Visual only; F10 then Evolve in the editor to see it."})
 
 ## Wingbeat scaling (A56 open question, owner decides): the game's Pennycuick-style 4.5 m^-1/6 against the flight lab's geometric
 ## similarity 4.8 m^-1/3. Masses are the lab table's (starter B 36 kg, hatchling 30 kg); the live player's own rate is in `fly report`.

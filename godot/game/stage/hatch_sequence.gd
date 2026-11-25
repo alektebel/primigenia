@@ -9,6 +9,11 @@ extends Node3D
 
 signal finished
 
+## Dev option "hatch" (F10): which hatch plays. `current` is the A73 original and stays the default until the owner picks;
+## wriggle / burst / peck are the candidates in hatch_anim.gd (brief docs/briefs/hatch-anim.md).
+const VERSIONS := ["current", "wriggle", "burst", "peck"]
+static var version := "current"
+
 const DURATION := 3.6
 const T_FRAME := 0.55          # camera arrives
 const T_WOBBLE := 0.45         # egg starts to rock
@@ -41,9 +46,16 @@ var _focus: Vector3
 var _dir := Vector3(0, 0, 1)
 var _dist := 4.0
 var _chase_was := true
+var _fam: Node = null
+var _fam_was := 0
+
+func _anim_wanted() -> bool:
+	return version != "current" and version in VERSIONS
 var _burst_done := false
 var _hint: Label
 var _rng := RandomNumberGenerator.new()
+var _anim                         # hatch_anim.gd when a candidate version plays
+var _tb := T_BURST                # when the shell gives way (camera knock)
 
 ## `force` plays it even headless (tests); otherwise a headless run skips straight to `finished`.
 func start(isl: Node3D, force := false) -> void:
@@ -64,9 +76,22 @@ func start(isl: Node3D, force := false) -> void:
 	_dir = away.normalized() if away.length() > 0.01 else Vector3(0, 0, 1)
 	_dist = clampf(maxf(_egg_h, host.height()) * 3.3, 2.8, 10.0)
 	_chase_was = island.chase_enabled
+	_fam = island.get("family") if _anim_wanted() else null
+	if _fam != null and _fam is Node:
+		_fam_was = (_fam as Node).process_mode
+		(_fam as Node).process_mode = Node.PROCESS_MODE_DISABLED        # the siblings stand still: none walks into the lens (restored when it ends)
 	island.chase_enabled = false
 	island.add_child(self)
-	_build_egg()
+	if version != "current" and version in VERSIONS:
+		_anim = preload("res://game/stage/hatch_anim.gd").new()
+		_anim.setup(self, host, version)
+		_egg_h = _anim.egg_h
+		_tb = _anim.t_open
+		_focus = _base + Vector3.UP * maxf(_egg_h, host.height()) * 0.5
+		_dir = _anim.cam_dir
+		_dist = clampf(maxf(_egg_h, host.height()) * 3.3, 2.8, 10.0)
+	else:
+		_build_egg()
 	_build_hint()
 
 func _build_egg() -> void:
@@ -169,33 +194,111 @@ func _process(dt: float) -> void:
 		return
 	t += dt
 	_camera(t)
-	_egg_step(t)
-	if t >= T_BURST and not _burst_done:
-		_do_burst()
-	_pieces_step(dt)
-	_creature_step(t)
+	if _anim != null:
+		_anim.step(t)
+	else:
+		_egg_step(t)
+		if t >= T_BURST and not _burst_done:
+			_do_burst()
+		_pieces_step(dt)
+		_creature_step(t)
 	if _hint != null:
 		_hint.modulate.a = clampf(1.0 - (t - 2.6) / 0.4, 0.0, 1.0) * clampf(t / 0.4, 0.0, 1.0)
-	if t >= DURATION:
+	if t >= (_anim.duration if _anim != null else DURATION):
 		_finish()
 
 static func _out(x: float) -> float:
 	x = clampf(x, 0.0, 1.0)
 	return 1.0 - pow(1.0 - x, 3.0)
 
+## Round 3 (docs/briefs/hatch-anim-3.md): one steady three-quarter front view. The camera is an orbit (centre, azimuth, elevation, distance)
+## blended between the island's chase pose and the hatch pose with one smooth ease each way; elevation and azimuth move monotonically, so
+## the elevation never goes beyond the larger of the two ends (the hatch view is 16 degrees), and there is no cut: at the very ends the
+## camera IS the chase pose. A slow push-in (18 %) runs through the hatch.
+const CAM_EL := 16.0                   # degrees, the hatch view's elevation
+const CAM_ARRIVE := 2.3
+const CAM_RETURN := 2.3
+const CAM_PUSH := 0.18
+
+func _orbit_of(xf: Transform3D) -> Array:
+	var fwd := -xf.basis.z
+	var d := maxf(0.5, (_focus - xf.origin).dot(fwd))
+	var c := xf.origin + fwd * d
+	var v := xf.origin - c
+	var r := v.length()
+	return [c, atan2(v.x, v.z), asin(clampf(v.y / maxf(r, 0.001), -1.0, 1.0)), r]
+
+## Round 4 (docs/briefs/hatch-anim-4.md): the camera frames the creature itself, not the egg: the look-at point and the distance follow
+## the creature's own box (smoothed), so it fills at least 35 % of the frame height from cap-off to the first step. The distance holds
+## until the first stride is done and only then eases back to the chase pose; the azimuth swing starts earlier as before.
+const CAM_FRAME := 1.7                 # distance = this x the creature's height (the lens is 48 deg: 0.89 x distance fills the frame)
+const CAM_DIST_MIN := 0.8
+const CAM_PULL := 1.0                 # the distance eases back to the chase pose over this long at the end
+var _cam_c := Vector3.ZERO
+var _cam_h := 0.0
+var _cam_last := -1.0
+
+func _camera_posed(tt: float) -> void:
+	var dur: float = _anim.duration
+	var o0 := _orbit_of(_cam_from)
+	var bb: AABB = _anim.creature_box()
+	var h_t := maxf(bb.size.y, 0.4 * maxf(bb.size.x, bb.size.z)) + 0.12
+	var c_t := bb.get_center()
+	if _cam_last < 0.0:
+		_cam_c = c_t
+		_cam_h = h_t
+	else:
+		var k := 1.0 - exp(-9.0 * clampf(tt - _cam_last, 0.0, 0.1))
+		_cam_c = _cam_c.lerp(c_t, k)
+		_cam_h = lerpf(_cam_h, h_t, k)
+	_cam_last = tt
+	var c1: Vector3 = _cam_c
+	var a1 := atan2(_dir.x, _dir.z)
+	var e1 := deg_to_rad(CAM_EL)
+	var r1 := clampf(CAM_FRAME * _cam_h, CAM_DIST_MIN, _dist)
+	var wa := smoothstep(0.0, CAM_ARRIVE, tt)
+	var w := wa * (1.0 - smoothstep(dur - CAM_RETURN, dur, tt))
+	var wr := wa * (1.0 - smoothstep(dur - CAM_PULL, dur, tt))
+	if w <= 0.0001 or tt >= dur:
+		camera.global_transform = _cam_from
+		return
+	var c: Vector3 = (o0[0] as Vector3).lerp(c1, w)
+	var az := lerp_angle(float(o0[1]), a1, w)
+	var el := lerpf(float(o0[2]), e1, w)
+	var r := lerpf(float(o0[3]), r1, wr)
+	var pos := c + Vector3(sin(az) * cos(el), sin(el), cos(az) * cos(el)) * r
+	camera.global_transform = Transform3D(Basis(), pos).looking_at(c, Vector3.UP)
+
 func _camera(tt: float) -> void:
+	if _anim != null and _anim.posed:
+		_camera_posed(tt)
+		return
 	var look := _focus
 	var pos := _focus + _dir * _dist + Vector3.UP * _dist * 0.16
 	var target := Transform3D(Basis(), pos).looking_at(look, Vector3.UP)
 	var k := _out(tt / T_FRAME)
 	var back := _out((tt - T_BACK) / (DURATION - T_BACK))
 	var shake := Vector3.ZERO
-	if tt > T_CRACK and tt < T_BURST + 0.35:        # a small knock at the burst: a decaying sine, no random numbers
-		var a: float = 0.02 * _egg_h * (1.0 if tt < T_BURST else (1.0 - (tt - T_BURST) / 0.35))
+	if tt > _tb - 0.6 and tt < _tb + 0.35:        # a small knock at the burst: a decaying sine, no random numbers
+		var a: float = 0.02 * _egg_h * (1.0 if tt < _tb else (1.0 - (tt - _tb) / 0.35))
 		shake = Vector3(sin(tt * 61.0), cos(tt * 47.0), 0.0) * a
 	var cur := _cam_from.interpolate_with(target, k)
 	cur.origin += cur.basis * shake
-	if back > 0.0:
+	if back > 0.0 and _anim != null:
+		# the way back swings AROUND the egg (a straight blend between the two poses sweeps through the nest: the close-up of shell)
+		var fwd_c := -_cam_from.basis.z
+		var fc := _cam_from.origin + fwd_c * maxf(0.1, (_focus - _cam_from.origin).dot(fwd_c))
+		var a := (target.origin - _focus)
+		var b := (_cam_from.origin - _focus)
+		var da := a.length()
+		var db := b.length()
+		var kk := back * back * (3.0 - 2.0 * back)
+		var dirv := a.normalized().slerp(b.normalized(), kk) if a.normalized().dot(b.normalized()) > -0.98 else a.normalized().rotated(Vector3.UP, PI * kk)
+		var apos := _focus + dirv * lerpf(da, db, kk)
+		apos.y = maxf(apos.y, _focus.y + 0.3 * _egg_h)
+		var around := Transform3D(Basis(), apos).looking_at(_focus.lerp(fc, kk), Vector3.UP)
+		cur = around.interpolate_with(_cam_from, pow(back, 8.0))
+	elif back > 0.0:
 		cur = cur.interpolate_with(_cam_from, back)
 	camera.global_transform = cur
 
@@ -297,9 +400,13 @@ func _finish() -> void:
 	if done:
 		return
 	done = true
+	if _anim != null:
+		_anim.finish()
 	if host != null and is_instance_valid(host):
 		host.visible = true
 		host.scale = Vector3.ONE
+	if _fam != null and is_instance_valid(_fam):
+		_fam.process_mode = _fam_was as Node.ProcessMode
 	if island != null and is_instance_valid(island):
 		island.chase_enabled = _chase_was
 	if camera != null and is_instance_valid(camera) and not _cam_from.origin.is_zero_approx():
