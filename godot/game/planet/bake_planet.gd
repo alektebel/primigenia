@@ -591,12 +591,13 @@ func _bake_lights() -> void:
 		node = max(node, tamp[i] * exp(-pow(degrees(a) / nr, 2.)));
 	}
 	float dens = gt * mask * (.65 + .7 * no(w * 22. + 3.));
-	float dots = clamp(1.2 * pts(w * 34., .78, 16.) + .6 * pts(w * 70., .7, 14.), 0., 1.);
-	float cluster = ss(.10, .40, dens);
+	// dots whose chance falls off with the density: bright grained centres thinning out along the shore, dark land between
+	float d1 = pts(w * 34., clamp(dens * 2.2, 0., 1.), 6.);
+	float d2 = pts(w * 70., clamp(dens * 1.4, 0., 1.), 7.);
 	float strings = exp(-rd * rd / 2.) * pts(w * 60., .55, 40.) * .9 * ss(.02, .15, prox);
-	float green = clamp((cluster * (.40 + .9 * dots) + .22 * ss(.04, .22, dens) + strings) * lm, 0., 1.);
+	float green = clamp((d1 + .6 * d2 + .38 * ss(.15, .8, dens)) * ss(.03, .14, dens) + strings * .8, 0., 1.) * lm;
 	// B: trunk lines (a tree: no loops), fine branches along coasts and valleys, bright nodes
-	vec3 wp = normalize(w + .03 * (vec3(no(w * 6. + 1.), no(w * 6. + 7.), no(w * 6. + 13.)) - .5));
+	vec3 wp = normalize(w + .045 * (vec3(no(w * 6. + 1.), no(w * 6. + 7.), no(w * 6. + 13.)) - .5));
 	float tr = 0.;
 	for (int i = 0; i < 16; i++) {
 		if (sw[i].x > 0.) {
@@ -611,7 +612,8 @@ func _bake_lights() -> void:
 	float cm = max(exp(-pow(max(cd, 0.) / BR_COAST, 2.)), exp(-rd * rd / 4.));
 	float branch = (br1 + .7 * br2) * cm * ss(.03, .30, prox);
 	float sprawl = ss(.22, .70, prox * (.7 + .6 * no(w * 9. + 5.))) * (1. - .6 * ss(.6, .95, alt)) * (.45 + .55 * max(cm, exp(-pow(max(cd, 0.) / 40., 2.))));
-	float net = clamp(max(max(max(tr * (.75 + .25 * no(w * 50.)), BR_AMP * branch), node), SPR_AMP * sprawl) * lm, 0., 1.);
+	float spg = .30 + .95 * clamp(pts(w * 60., .75, 12.) + .5 * pts(w * 120., .6, 14.), 0., 1.);
+	float net = clamp(max(max(max(tr * (.75 + .25 * no(w * 50.)), BR_AMP * branch), node), SPR_AMP * sprawl * spg) * lm, 0., 1.);
 	// A: space-age fill, dots of varying density, brighter near the towns; sparse cool points at sea
 	float dens2 = clamp(2.2 * f3(w * 4. + 3.) - .85 + 1.4 * prox2, 0., 1.);
 	float urban = ss(.30, .75, dens2);
@@ -621,7 +623,7 @@ func _bake_lights() -> void:
 	float fill = (.02 + .85 * mix(dotsR, dotsU, urban) + .55 * big + .10 * (branch + tr)) * lm * (1. - .35 * ss(.55, .95, alt));
 	float sea = clamp(pts(w * 22., .14, 200.), 0., 1.) * (1. - lm);
 	COLOR = sqrt(vec4(clamp(rf, 0., 1.), green, net, clamp(fill + sea, 0., 1.)));   // sqrt-coded: the tails keep their precision in 8 bits
-	""", "uniform sampler2D geo : filter_linear;\nuniform vec4 fire[8];\nuniform float famp[8];\nuniform vec4 town[16];\nuniform float tamp[16];\nuniform vec3 sa[16];\nuniform vec3 sb[16];\nuniform vec3 sn[16];\nuniform vec2 sw[16];\nconst float COAST_W = 14.;\nconst float BR_N1 = 26.;\nconst float BR_N2 = 22.;\nconst float BR_COAST = 14.;\nconst float BR_AMP = .40;\nconst float SPR_AMP = .19;\n")
+	""", "uniform sampler2D geo : filter_linear;\nuniform vec4 fire[8];\nuniform float famp[8];\nuniform vec4 town[16];\nuniform float tamp[16];\nuniform vec3 sa[16];\nuniform vec3 sb[16];\nuniform vec3 sn[16];\nuniform vec2 sw[16];\nconst float COAST_W = 12.;\nconst float BR_N1 = 26.;\nconst float BR_N2 = 22.;\nconst float BR_COAST = 14.;\nconst float BR_AMP = .32;\nconst float SPR_AMP = .42;\n")
 	var img := await _render(code, Vector2i(W, H), {"geo": ImageTexture.create_from_image(geoimg), "fire": fire_arr, "famp": famp, "town": town_arr, "tamp": tamp_arr, "sa": sa, "sb": sb, "sn": sn, "sw": sw})
 	_save(img, "planet_lights.png")
 	var d := img.get_data()
