@@ -10,6 +10,7 @@ extends SceneTree
 const Studio := preload("../ui/studio.gd")
 const Model := preload("../model.gd")
 const StatsTile := preload("../ui/stats_tile.gd")
+const Probe := preload("../stats_probe.gd")
 
 var fails := 0
 var checks := 0
@@ -67,14 +68,14 @@ func independent(doc: Dictionary, ops: Array = []) -> Dictionary:
 		w.step({})
 	w.debug({"op": 4, "id": 0, "x": -1.0, "z": -1.0})
 	w.command("heading 0")
-	for i in 25:
+	for i in 60:
 		w.step({})
 	out["walk"] = float(w.state().entities[0].speed)
 	w.set_run(true)
-	for i in 25:
+	for i in 40:
 		w.step({})
 	out["run"] = float(w.state().entities[0].speed)
-	var ticks := 25
+	var ticks := 40
 	while bool(w.state().player.running) and ticks < 300:
 		w.step({})
 		ticks += 1
@@ -124,7 +125,7 @@ func t_correct() -> void:
 			continue
 		seen_walk[snappedf(ref.walk, .001)] = true
 		for k in ["hp", "stamina", "radius", "grip_deg", "jump", "jump_cost", "walk", "run", "run_s"]:
-			ok(same(float(cur[k]), float(ref[k])), "%s: %s tile %.4f = core %.4f" % [name, k, float(cur[k]), float(ref[k])])
+			ok(same(float(cur[k]), float(ref[k]), .002 if k in ["walk", "run"] else .0002), "%s: %s tile %.4f = core %.4f" % [name, k, float(cur[k]), float(ref[k])])
 		ok(same(float(cur.grip_deg), float(ref.grip_state)), "%s: slope is the same through grip_profile() and the entity" % name)
 		ok(cur.moves.size() == ref.moves.size(), "%s: same strike set (%d)" % [name, cur.moves.size()])
 		for mv in cur.moves:
@@ -133,7 +134,10 @@ func t_correct() -> void:
 		for id in ["walk", "run", "grip_deg", "jump", "hp", "radius"]:
 			var def := _def(id)
 			var shown: String = tile._rows[id].value.text
-			var want: String = tile.fmt(float(ref[id]), def[4]) + " " + def[3]
+			var unit: String = def[3]
+			if StatsTile.UNIT_WORDS.has(unit):
+				unit = StatsTile.UNIT_WORDS[unit][0]
+			var want: String = tile.fmt(float(ref[id]), def[4]) + " " + unit
 			ok(shown == want, "%s: label %s reads '%s' (want '%s')" % [name, id, shown, want])
 	ok(seen_walk.size() >= 4, "the 12 genomes do not all walk alike (%d distinct walk speeds): the test can tell numbers apart" % seen_walk.size())
 	print("refused by the core: ", refused)
@@ -169,9 +173,10 @@ func t_drift() -> void:
 	var moved := float(tile.current.walk)
 	var ref := independent(doc, [op])
 	print("walk speed: core default %.3f (copied formula %.3f), core with walk_fr .5: tile %.3f, second world %.3f" % [base_walk, copy, moved, float(ref.walk)])
+	print("settled walk speed %.4f after %d ticks of heading (1 tick = 0.1 s)" % [base_walk, int(tile.current.walk_ticks)])
 	ok(same(base_walk, copy, .01), "at the default the core and the textbook formula agree, so a copy would pass the test above")
 	ok(moved > base_walk * 1.3, "a changed core parameter moves the tile (%.3f -> %.3f)" % [base_walk, moved])
-	ok(same(moved, float(ref.walk)), "and it equals the second world with the same parameter")
+	ok(same(moved, float(ref.walk), .002), "and it equals the second world with the same parameter")
 	ok(absf(moved - copy) > .3, "a copied formula (%.3f) would now be wrong by %.2f m/s" % [copy, absf(moved - copy)])
 	tile.probe.extra_ops = []
 
@@ -332,6 +337,7 @@ func t_layout(w: int, h: int) -> void:
 			ok(ui.size.x == w, "layout runs at %d wide (got %d)" % [w, ui.size.x])
 			var hit := tr.intersects(body.grow(-4))
 			print("layout %dx%d details=%s palette=%s: creature %s tile %s drawer %s" % [w, h, details, pal, body, tr, ui.right_card.get_global_rect() if details else "-"])
+			ok(body.position.y >= 0.0 and body.end.y <= h and body.position.x >= 0.0, "%dx%d details=%s palette=%s: the whole creature box is on screen" % [w, h, details, pal])
 			ok(not hit, "%dx%d details=%s palette=%s: the tile does not cover the creature" % [w, h, details, pal])
 			ok(tr.position.x >= 0 and tr.end.x <= w and tr.end.y <= h, "%dx%d: the tile is on screen" % [w, h])
 			if details:
@@ -339,6 +345,69 @@ func t_layout(w: int, h: int) -> void:
 	sv.queue_free()
 	ui = old
 	m = ui.model
+
+# ------------------------------------------------------------------ 4 threads
+## A game world on the generated island: a GO order that plans a path, 200 ticks, and an "island entry" (a second world reset and
+## nav-warmed on a worker thread, the stage paused) half way. Its hashes must not change when the probe loops on another thread.
+func game_run(entry: Dictionary, probing: bool) -> Dictionary:
+	var setup := CporeWorld.default_setup(1)
+	setup.terrain = 2
+	setup.nest = Vector2(0, 0)
+	setup.wild = []
+	var g := CporeWorld.new()
+	g.set_field(entry)
+	g.reset(setup)
+	var g2 := CporeWorld.new()
+	g2.set_field(entry)
+	var stop := [false]
+	var count := [0]
+	var probe := Probe.new()
+	var doc: Dictionary = Model.new(ui.parts_db).get_doc()
+	var task := -1
+	if probing:
+		task = WorkerThreadPool.add_task(func() -> void:
+			while not stop[0]:
+				probe.measure(doc)
+				count[0] += 1)
+	var rc := -1
+	for t in [[40, 30], [-35, 25], [30, -40], [20, 20]]:
+		rc = g.command("go %d %d" % [t[0], t[1]])
+		if rc == 0:
+			break
+	var hashes: Array = []
+	var warm := [0]
+	for i in 200:
+		g.step({})
+		if i % 25 == 0:
+			hashes.append(g.hash())
+		if probing:
+			OS.delay_msec(4)
+		if i == 100:
+			# island entry: the stage is paused, a worker resets the new world and warms the navigation cache
+			var job := WorkerThreadPool.add_task(func() -> void:
+				g2.reset(setup)
+				warm[0] = g2.nav_warm())
+			WorkerThreadPool.wait_for_task_completion(job)
+	hashes.append(g.hash())
+	hashes.append(g2.hash())
+	stop[0] = true
+	if task >= 0:
+		WorkerThreadPool.wait_for_task_completion(task)
+	return {"hashes": hashes, "rc": rc, "probes": count[0], "warm": warm[0], "x": float(g.state().entities[0].x), "z": float(g.state().entities[0].z)}
+
+func t_threads() -> void:
+	var p: Dictionary = CporeTerrain.defaults()
+	p.n = 256
+	p.seed = 1
+	var entry: Dictionary = CporeTerrain.new().generate(p)
+	var a := game_run(entry, false)
+	var b := game_run(entry, true)
+	print("threads: GO rc %d, nav_warm dim %d, player ends (%.2f, %.2f); %d probes ran during the second run" % [a.rc, a.warm, a.x, a.z, b.probes])
+	ok(a.rc == 0, "the GO order is accepted (a path is planned on the island)")
+	ok(a.warm > 0, "the island entry warms the navigation cache")
+	ok(absf(a.x) + absf(a.z) > 5.0, "the player actually walked the planned path")
+	ok(b.probes >= 5, "the probe looped while the game world ran (%d probes)" % b.probes)
+	ok(a.hashes == b.hashes, "the game world hashes over 200 ticks (GO path and island entry) are identical with and without the probe thread")
 
 func _init() -> void:
 	root.size = Vector2i(1280, 720)
@@ -350,6 +419,7 @@ func _init() -> void:
 	await _frames(2)
 	t_correct()
 	t_drift()
+	t_threads()
 	await t_deltas()
 	await t_rate()
 	await t_ui()

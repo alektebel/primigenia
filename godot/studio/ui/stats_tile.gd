@@ -15,7 +15,7 @@ signal toggled(open: bool)
 
 const REFRESH_MS := 100          # the brief: compute at most every 100 ms while dragging
 const SESSION_GAP_MS := 1500     # edits closer than this belong to one session; its start is the delta reference
-const WIDTH := 300.0
+const WIDTH := 340.0
 const NAMES := {
 	"bite": ["Mordisco", "Bite"], "charge": ["Embestida", "Charge"], "spit": ["Escupitajo", "Spit"], "tail_strike": ["Coletazo", "Tail strike"],
 	"claw_swipe": ["Zarpazo", "Claw swipe"], "peck": ["Picotazo", "Peck"], "pounce": ["Salto sobre la presa", "Pounce"],
@@ -30,13 +30,15 @@ const GROUPS := [
 		["grip_deg", "Pendiente máxima", "Steepest slope", "°", 1],
 		["jump", "Altura de salto", "Jump height", "m", 2]]],
 	["Cuerpo", "Body", [
-		["hp", "Salud", "Health", "pt", 0],
+		["hp", "Salud", "Health", "pts", 0],
 		["radius", "Radio del cuerpo", "Body radius", "m", 2]]],
 	["Aguante", "Stamina", [
-		["stamina", "Aguante", "Stamina", "pt", 0],
+		["stamina", "Aguante", "Stamina", "pts", 0],
 		["run_s", "Carrera sostenida", "Sustained run", "s", 1],
-		["jump_cost", "Coste de un salto", "Cost of a jump", "pt", 1]]],
+		["jump_cost", "Coste de un salto", "Cost of a jump", "cost", 1]]],
 ]
+## Unit words for the two game-specific units (the game calls the resource "aguante" / "stamina").
+const UNIT_WORDS := {"pts": ["puntos", "points"], "cost": ["de aguante", "stamina"]}
 const STRIKES_TITLE := ["Ataques · coste de aguante", "Strikes · stamina cost"]
 const TXT := {
 	"title": ["Estadísticas", "Stats"], "hint": ["Valores del núcleo del juego", "Values from the game core"],
@@ -91,7 +93,7 @@ func _exit_tree() -> void:
 func _t(k: String) -> String:
 	return TXT[k][0 if lang == "es" else 1]
 
-func _label(text: String, size := 13, col := ThemeFactory.PAPER) -> Label:
+func _label(text: String, size := 14, col := ThemeFactory.PAPER) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
@@ -106,15 +108,17 @@ func _row(parent: Control, id: String, text: String) -> void:
 	var l := _label(text)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.clip_text = true
+	l.tooltip_text = text
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	h.add_child(l)
 	var v := _label("—")
 	v.name = "Value"
-	v.custom_minimum_size.x = 70
+	v.custom_minimum_size.x = 96
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	h.add_child(v)
-	var d := _label("", 12, ThemeFactory.AMBER)
+	var d := _label("", 13, ThemeFactory.AMBER)
 	d.name = "Delta"
-	d.custom_minimum_size.x = 58
+	d.custom_minimum_size.x = 64
 	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	h.add_child(d)
 	parent.add_child(h)
@@ -132,7 +136,7 @@ func _build() -> void:
 	var title := _label(_t("title").to_upper(), 14, ThemeFactory.AMBER)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
-	_preview_tag = _label("", 12, ThemeFactory.SKY)
+	_preview_tag = _label("", 13, ThemeFactory.SKY)
 	_preview_tag.name = "PreviewTag"
 	head.add_child(_preview_tag)
 	var close := Button.new()
@@ -154,16 +158,16 @@ func _build() -> void:
 	_scroll.add_child(_body)
 	var li := 0 if lang == "es" else 1
 	for g in GROUPS:
-		_body.add_child(_label(String(g[li]).to_upper(), 11, ThemeFactory.MUTED))
+		_body.add_child(_label(String(g[li]).to_upper(), 13, ThemeFactory.MUTED))
 		for r in g[2]:
 			_row(_body, r[0], r[1 + li])
-	var st := _label(STRIKES_TITLE[li].to_upper(), 11, ThemeFactory.MUTED)
+	var st := _label(STRIKES_TITLE[li].to_upper(), 13, ThemeFactory.MUTED)
 	_body.add_child(st)
 	_strike_box = VBoxContainer.new()
 	_strike_box.name = "Strikes"
 	_strike_box.add_theme_constant_override("separation", 3)
 	_body.add_child(_strike_box)
-	_status = _label("", 12, ThemeFactory.MUTED)
+	_status = _label("", 13, ThemeFactory.MUTED)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size.x = WIDTH - 26
 	col.add_child(_status)
@@ -300,7 +304,8 @@ func _set_row(id: String, value, ref, unit: String, decimals: int) -> void:
 		shown.value.text = "—"
 		shown.delta.text = ""
 		return
-	var tag := "" if unit == "" else " " + unit
+	var word: String = UNIT_WORDS[unit][0 if lang == "es" else 1] if UNIT_WORDS.has(unit) else unit
+	var tag := "" if word == "" else " " + word
 	shown.value.text = fmt(float(value), decimals) + tag
 	var text := ""
 	if ref != null:
@@ -352,7 +357,7 @@ func _show_strikes(src: Dictionary, base: Dictionary) -> void:
 				_rows.erase(k)
 		_strike_names = names
 		if names.is_empty():
-			_strike_box.add_child(_label(_t("none"), 12, ThemeFactory.MUTED))
+			_strike_box.add_child(_label(_t("none"), 13, ThemeFactory.MUTED))
 		for m in src.get("moves", []):
 			_row(_strike_box, "strike:" + str(m.name), "%s · %s m" % [_move_name(str(m.name)), fmt(float(m.reach), 1)])
 	var bm := {}
@@ -360,7 +365,7 @@ func _show_strikes(src: Dictionary, base: Dictionary) -> void:
 		bm[str(m.name)] = m
 	for m in src.get("moves", []):
 		var b = bm.get(str(m.name))
-		_set_row("strike:" + str(m.name), float(m.stamina), float(b.stamina) if b != null else null, "pt", 1)
+		_set_row("strike:" + str(m.name), float(m.stamina), float(b.stamina) if b != null else null, "cost", 1)
 		if b == null and not bm.is_empty():
 			_rows["strike:" + str(m.name)].delta.text = "▲ " + ("nuevo" if lang == "es" else "new")     # a strike the body did not have before
 

@@ -11,11 +11,28 @@ extends RefCounted
 ##   strikes                              observe().attack_moves         (C: cp_combat_move_stamina, the move table)
 ## There is no formula in this file. Anything the core does not report is simply not a row (see ROWS_LEFT_OUT).
 ##
+## THREADS. The tile runs measure() on a worker thread while the game world may exist. The core has process-wide mutable statics:
+## the navigation cache (stage_world.c 300-307 nav_mask, nav_gr, nav_g, nav_stamp, nav_dir, nav_heap, nav_cells, nav; 425 heap_n; 456
+## nav_expanded_last), the shard grid (stage_secrets.c 41-45 g_cell, g_ok, g_seen, g_queue) and cb_cd_override (combat.c 220).
+## None of them is reachable from here, by construction, and spawn() checks it:
+##  - every nav access goes through nav_ready() (stage_world.c 325), which returns 0 at line 326 before it reads or writes any of
+##    them unless setup.terrain == CP_STAGE_FIELD; its callers are plan_path (519: GO at 1155, step at 1524 and 1622, and
+##    cp_stage_route_from_nest 633 from stage_recipes.c 63 during reset), cp_stage_nav_warm (645) and cp_stage_nav_cell (366);
+##  - the shard grid is only written by place_shards (stage_secrets.c 176), called from cp_stage_secrets_reset line 277, which returns at
+##    line 261 unless terrain == FIELD;
+##  - cb_cd_override exists only under #ifdef CP_COMBAT_TEST (combat.c 219), which the library the extension links never defines.
+## The probe world is always CP_STAGE_FLAT (terrain 1) and the probe only issues heading orders, never GO, so it neither reads nor
+## writes those statics, and the game world's island entry (nav_warm on a worker, stage paused) cannot race with it.
+## test_stats_tile.gd proves it: a game world's hash over 200 ticks, with a GO order and an island entry, is identical with the probe
+## looping on another thread and without it.
+##
 ## The probe is deterministic: the same genome always gives the same numbers, in any order of calls.
 
 const TICK_S := 0.1               # the sim runs at 10 Hz (observe world.tick_hz)
-const WALK_TICKS := 20            # a heading order for 2 s: the speed has settled by tick 12 (steer ease .45 per tick)
-const RUN_CAP_TICKS := 140        # the run stamina lasts 100 ticks; the cap only guards a changed core
+const SETTLE_MIN := 8             # ticks of a heading order before the speed is judged settled
+const SETTLE_MAX := 80            # and the most it is given: steer closes .45 of the speed error per tick, so it settles in about 12
+const SETTLE_EPS := .0005         # m/s: settled when two reads 2 ticks apart differ by less than this
+const RUN_CAP_TICKS := 200        # the run stamina lasts 100 ticks; the cap only guards a changed core
 const DNA_STEPS := 32             # quest_award steps, 1000 DNA each: the scratch world can pay any evolve
 
 ## What the owner named and the core cannot report today, with the getter that is missing. Shown in the report, never in the tile.
@@ -45,9 +62,16 @@ func _fresh_world() -> CporeWorld:
 		_world.debug(op)
 	return _world
 
+## Hard guard for the thread-safety argument above: never measure on anything but the flat terrain.
+func _is_flat(w: CporeWorld) -> bool:
+	return int(w.get_setup().terrain) == 1
+
 ## The scratch world with `doc` spawned as the player, or null with the core's refusal in `err`.
 func spawn(doc: Dictionary, err: Array = []) -> CporeWorld:
 	var w := _fresh_world()
+	if not _is_flat(w):
+		err.append("terrain")
+		return null
 	w.set_edit_anywhere(true)
 	w.debug({"op": 8, "id": 0, "a": -1})              # CP_STAGE_DBG_GRANT: every part discovered and owned
 	for i in DNA_STEPS:
@@ -72,12 +96,22 @@ func _observed(w: CporeWorld) -> Dictionary:
 	var o = JSON.parse_string(w.observe())
 	return o if typeof(o) == TYPE_DICTIONARY else {}
 
-func _speed_after(w: CporeWorld, run: bool) -> float:
+## The settled speed of a heading order: steps until two reads 2 ticks apart agree. Returns {speed, ticks}.
+func _speed_after(w: CporeWorld, run: bool) -> Dictionary:
 	w.set_run(run)
 	w.command("heading 0")
-	for i in WALK_TICKS:
+	var ticks := 0
+	var prev := -1.0
+	var speed := 0.0
+	while ticks < SETTLE_MAX:
 		w.step({})
-	return float(_observed(w).own.speed)
+		ticks += 1
+		if ticks % 2 == 0:
+			speed = float(_observed(w).own.speed)
+			if ticks >= SETTLE_MIN and absf(speed - prev) < SETTLE_EPS:
+				break
+			prev = speed
+	return {"speed": speed, "ticks": ticks}
 
 ## {ok, err} or {ok: true, hp, stamina, radius, grip_deg, walk, run, run_s, jump, jump_cost, moves: [{name, stamina, reach, windup, active, recover, cooldown}], ms}
 func measure(doc: Dictionary) -> Dictionary:
@@ -102,13 +136,16 @@ func measure(doc: Dictionary) -> Dictionary:
 	else:
 		out["jump_cost"] = -1.0                        # the core refused a jump (no stamina, busy): no row
 	w.debug({"op": 4, "id": 0, "x": -1.0, "z": -1.0})  # CP_STAGE_DBG_HEAL: full hp and stamina again
-	out["walk"] = _speed_after(w, false)
-	out["run"] = _speed_after(w, true)
+	var wk := _speed_after(w, false)
+	out["walk"] = wk.speed
+	out["walk_ticks"] = wk.ticks
+	var rn := _speed_after(w, true)
+	out["run"] = rn.speed
 	var ticks := 0
 	while ticks < RUN_CAP_TICKS and w.observe().contains("\"running\":true"):
 		w.step({})
 		ticks += 1
-	out["run_s"] = (WALK_TICKS + ticks) * TICK_S      # the run began WALK_TICKS ago
+	out["run_s"] = (int(rn.ticks) + ticks) * TICK_S      # the run began rn.ticks ago
 	var moves: Array = []
 	var obs := _observed(w)
 	if not obs.is_empty():

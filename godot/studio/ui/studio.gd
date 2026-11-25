@@ -522,15 +522,16 @@ func frame_creature(snap := true) -> void:
 			var p := camera.unproject_position(box.get_endpoint(j))
 			lo = lo.min(p)
 			hi = hi.max(p)
-		var ratio := maxf((hi.y - lo.y) / (stage.size.y * .8), (hi.x - lo.x) / (free_viewport().size.x * (.94 if stats_open else 1.12)))
+		var ratio := maxf((hi.y - lo.y) / ((free_viewport().size.y * .84) if stats_open else (stage.size.y * .8)), (hi.x - lo.x) / (free_viewport().size.x * (.94 if stats_open else 1.12)))
 		_dist = clampf(_dist * ratio, DIST_MIN, DIST_MAX)
 		if stats_open:
 			# With the stats tile open the creature is centred in the free stage (between palette and tile/drawer), not just scaled to it.
 			var cx := (lo.x + hi.x) * .5
 			var want := free_viewport().get_center().x
 			var px_per_m: float = stage.size.y / (2.0 * tan(deg_to_rad(camera.fov) / 2.0) * _dist)
-			var shift: Vector3 = -camera.global_transform.basis.x * ((want - cx) / px_per_m)
-			shift.y = 0.0
+			var cy := (lo.y + hi.y) * .5
+			var want_y := free_viewport().get_center().y
+			var shift: Vector3 = -camera.global_transform.basis.x * ((want - cx) / px_per_m) + camera.global_transform.basis.y * ((want_y - cy) / px_per_m)
 			_target += shift
 			_target_goal += shift
 			_spine_mid += shift
