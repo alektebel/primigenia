@@ -762,6 +762,8 @@ func _profile__update_actors(dt: float) -> void:
 			ctx["dodge_dir"] = int(dodge_hint.dir) if Time.get_ticks_msec() < int(dodge_hint.until) else 0
 			if int(stage.cur.order.verb) == 13:      # C is running the player's observe order
 				ctx["mode"] = "observe"
+			var dg: Dictionary = stage.cur.get("dig", {})
+			ctx["dig"] = {"on": int(dg.get("digging", 0)) > 0, "t": int(dg.get("digging", 0)), "ticks": int(dg.get("ticks", 0))}
 			var eat := _eat_ctx()
 			if not eat.is_empty():
 				ctx["eat"] = eat

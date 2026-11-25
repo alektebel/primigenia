@@ -288,6 +288,16 @@ func _eat_fallback(dt: float) -> void:
 		var k := _eat_squash * _eat_squash
 		(body as Node3D).scale = Vector3(1.0 + 0.06 * k, 1.0 - 0.10 * k, 1.0 + 0.06 * k)
 
+## The dig (actions/dig_anim.gd): lowers the body and rakes the ground while C runs the order; created on the first dig order.
+const DigAnim := preload("res://actions/dig_anim.gd")
+var _dig = null
+func _dig_pose(dt: float, dig: Dictionary) -> void:
+	if _dig == null:
+		if not bool(dig.get("on", false)):
+			return
+		_dig = DigAnim.new()
+	_dig.apply(controller.pose, desc, _ground, layer if actions_enabled else null, dt, dig, body)
+
 # s: StageWorld.sample() -> {pos, yaw, speed, vel}, optionally intent (the world yaw the player asks for)
 # ctx (optional): what the action layer reads, see actions/action_layer.gd
 func update(dt: float, s: Dictionary, ctx: Dictionary = {}) -> void:
@@ -327,6 +337,8 @@ func _profile_update(dt: float, s: Dictionary, ctx: Dictionary = {}) -> void:
 			layer.light = int(ctx.get("lod", 0)) >= 1
 			layer.update(dt, c2)
 			layer.apply(controller.pose, dt)
+		if ctx.has("dig") or _dig != null:
+			_dig_pose(dt, ctx.get("dig", {}))
 		adapter.loco_apply(body, controller.pose, desc)
 		if acting:
 			_rig_script.apply_parts(body, controller.pose.act)
