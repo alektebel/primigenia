@@ -15,7 +15,7 @@ signal toggled(open: bool)
 
 const REFRESH_MS := 100          # the brief: compute at most every 100 ms while dragging
 const SESSION_GAP_MS := 1500     # edits closer than this belong to one session; its start is the delta reference
-const WIDTH := 252.0
+const WIDTH := 300.0
 const NAMES := {
 	"bite": ["Mordisco", "Bite"], "charge": ["Embestida", "Charge"], "spit": ["Escupitajo", "Spit"], "tail_strike": ["Coletazo", "Tail strike"],
 	"claw_swipe": ["Zarpazo", "Claw swipe"], "peck": ["Picotazo", "Peck"], "pounce": ["Salto sobre la presa", "Pounce"],
@@ -109,12 +109,12 @@ func _row(parent: Control, id: String, text: String) -> void:
 	h.add_child(l)
 	var v := _label("—")
 	v.name = "Value"
-	v.custom_minimum_size.x = 78
+	v.custom_minimum_size.x = 70
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	h.add_child(v)
 	var d := _label("", 12, ThemeFactory.AMBER)
 	d.name = "Delta"
-	d.custom_minimum_size.x = 62
+	d.custom_minimum_size.x = 58
 	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	h.add_child(d)
 	parent.add_child(h)
