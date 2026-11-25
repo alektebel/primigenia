@@ -1,0 +1,10 @@
+{
+  "_note": "Realistic reference colours (sRGB hex, what the ground reads as in the real place) per biome and slot. Sources are in docs/plans/ground-cards.md. 'one step' and 'two steps' are computed from these by tools/look/ground_cards.py (stretch()), never typed by hand. Hex values are approximations read from the cited Munsell / reflectance data (conversion by the standard sRGB route, not measured by the author).",
+  "forest":   {"soil": "#3b2d22", "rock": "#6a6c6b", "shade": "#3f4244", "cover": "#4a6232", "accent": "#6a4b2e"},
+  "meadow":   {"soil": "#5a4530", "rock": "#8c887e", "shade": "#55565a", "cover": "#6f8f3a", "accent": "#a89a63"},
+  "desert":   {"soil": "#a89478", "rock": "#b5694a", "shade": "#6a4a3c", "cover": "#8a8a62", "accent": "#cdb68f"},
+  "badlands": {"soil": "#8b7058", "rock": "#9d5b49", "shade": "#77687a", "cover": "#85804f", "accent": "#cfc4ad"},
+  "tundra":   {"soil": "#44352c", "rock": "#8c8e8a", "shade": "#585c60", "cover": "#6e6e45", "accent": "#b2ae6a"},
+  "snow":     {"soil": "#51453b", "rock": "#5e6166", "shade": "#3c4046", "cover": "#6f6a50", "accent": "#b7cde0", "snow": "#ececee"},
+  "beach":    {"soil": "#7a6a52", "rock": "#4a4847", "shade": "#2f2e2f", "cover": "#78864a", "accent": "#c7b29e", "wet": "#8f7b66"}
+}
