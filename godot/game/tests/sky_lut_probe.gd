@@ -21,6 +21,7 @@ func _run() -> void:
 	var rows := []
 	for el in [60.0, 38.0, 20.0, 10.0, 5.0, 3.0, 1.0, 0.0, -2.0, -4.0, -6.0]:
 		a._sun_dir = Vector3(cos(deg_to_rad(el)), sin(deg_to_rad(el)), 0.0)
+	a._land_dir = Vector3(cos(deg_to_rad(maxf(el, 5.0))), sin(deg_to_rad(maxf(el, 5.0))), 0.0)
 		a.update_now(el, 0.01)
 		await process_frame
 		await process_frame

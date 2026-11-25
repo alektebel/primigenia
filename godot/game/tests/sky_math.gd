@@ -18,9 +18,10 @@ func enc(c: float) -> float:
 	c = clampf(c, 0.0, 1.0)
 	return c * 12.92 if c < 0.0031308 else 1.055 * pow(c, 1.0 / 2.4) - 0.055
 
-func disp(L: Vector3, ev: float) -> Vector3:
+func disp(L: Vector3, ev: float, sat := 1.0) -> Vector3:
 	var t := tm(L * ev)
-	return Vector3(enc(t.x), enc(t.y), enc(t.z))
+	var l := 0.2126 * t.x + 0.7152 * t.y + 0.0722 * t.z
+	return Vector3(enc(maxf(l + sat * (t.x - l), 0.0)), enc(maxf(l + sat * (t.y - l), 0.0)), enc(maxf(l + sat * (t.z - l), 0.0)))
 
 func lin(c: float) -> float:
 	return c / 12.92 if c <= 0.04045 else pow((c + 0.055) / 1.055, 2.4)

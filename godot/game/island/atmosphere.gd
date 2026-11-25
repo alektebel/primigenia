@@ -22,6 +22,15 @@ const MIN_CAM_KM := 0.002
 # Owner-visible knobs (F10 group "sky"). Neutral values:
 const EV_NEUTRAL := 1.0       # exposure multiplier on BASE_EV
 const WARMTH_NEUTRAL := 0.0   # 0 = the physical sun colour; +1 tilts the sun illuminance x1.17 red, x0.70 blue; -1 the other way
+const OZONE_NEUTRAL := 1.0    # multiplier on the ozone absorption (the real column varies about 0.6..1.6 x the standard one)
+## ARTISTIC multipliers (round 2, A111). Each has its physical/neutral value; the shipped default is the artistic one. Starting values,
+## checked by docs/evidence/sky/h2r2 (the 12-elevation strip and the painted/round 1/round 2 frames).
+const OZONE_ART := 2.0        # neutral 1.0 = the standard column; real columns reach ~1.6 x; 2.0 deepens the blue of the twilight zenith (Chappuis band)
+const SAT_NEUTRAL := 1.0      # display saturation after the tone map (ACES desaturates the bright blue sky: zenith 0.80 -> 0.62 at noon)
+const SAT_ART := 1.3
+const ADAPT_NEUTRAL := 1.0    # 1 = the exposure follows the zenith luminance fully (an eye or camera that adapts), 0 = fixed exposure (round 1)
+const ADAPT_ART := 0.75
+const EV_MAX := 60.0          # the exposure never exceeds this (soft cap): the sun at/below the horizon is a dim sky, not a bright one
 const HAZE_NEUTRAL := 1.0     # multiplier on the Mie coefficients (canon is already x1.5 Earth, plan 7.2)
 ## sky_ev at neutral: calibrated so the noon zenith matches the painted zenith luminance (docs/evidence/sky/h2/gates.md). Starting value.
 const BASE_EV := 9.0
@@ -33,6 +42,9 @@ var mode := "painted"
 var exposure := EV_NEUTRAL
 var warmth := WARMTH_NEUTRAL
 var haze := HAZE_NEUTRAL
+var ozone := OZONE_ART
+var saturation := SAT_ART
+var adapt := ADAPT_ART
 var quality_low := false       # quality low keeps the painted sky whatever the option says
 
 var env: Environment
@@ -55,6 +67,9 @@ var _last_cam := -1.0
 var _dirty := true
 var _sun_dir := Vector3.UP
 var _weight := 0.0
+var _land_dir := Vector3.UP    # the terrain light's direction (the art arc with the 5 degree floor): the sun disc is drawn there
+var _true_el := 90.0
+var _ev_set := -1.0
 
 # Cost counters (read by the tests): CPU time of the node's own work, per call that did something and in total.
 var stats := {"updates": 0, "update_us_total": 0, "update_us_max": 0, "rebuilds": 0, "lut_build_ms": 0.0, "frames": 0, "frame_us_total": 0}
@@ -85,6 +100,13 @@ func set_knobs(ev: float, warm: float, hz: float) -> void:
 			_request_rebuild()
 	_dirty = true
 
+## Look knobs (A111): display saturation and how fully the exposure follows the sky's luminance (see SAT_ART, ADAPT_ART).
+func set_look(sat: float, adapt_amount: float) -> void:
+	saturation = sat
+	adapt = adapt_amount
+	_dirty = true
+	_ev_set = -1.0
+
 ## The sun elevation (deg) and direction of an hour: the art arc of DayNight without the 5 degree floor and the moon swap.
 static func true_sun(hour: float) -> Vector3:
 	var e := DayNight.sun_elevation(hour)
@@ -92,6 +114,42 @@ static func true_sun(hour: float) -> Vector3:
 	var horiz: Vector3 = DayNight.MID_AZ.rotated(Vector3.UP, -(u - 0.5) * PI)
 	var er := deg_to_rad(e)
 	return (horiz * cos(er) + Vector3.UP * sin(er)).normalized()
+
+## The land sun: the direction DayNight.light_dir gives the terrain light (art arc, elevation floored at 5 degrees) without its moon swap
+## below -6 degrees (the real sky is weight 0 there anyway). The sky's sun disc is drawn exactly here, so the disc, the terrain light and the
+## shadows share one direction wherever the disc is visible (true elevation >= 5 degrees: identical to true_sun; below: the disc stays at
+## 5 degrees, the terrain light does too, and the disc fades out between 0.5 and -2 degrees of TRUE elevation, see sky.gdshader).
+static func land_sun(hour: float) -> Vector3:
+	var e := maxf(DayNight.sun_elevation(hour), DayNight.LIGHT_FLOOR_DEG)
+	var u := (hour - DayNight.SUNRISE) / (DayNight.SUNSET - DayNight.SUNRISE)
+	var horiz: Vector3 = DayNight.MID_AZ.rotated(Vector3.UP, -(u - 0.5) * PI)
+	var er := deg_to_rad(e)
+	return (horiz * cos(er) + Vector3.UP * sin(er)).normalized()
+
+## Sky exposure that follows the sun (A111). The sky's own luminance (the zenith of the LUT, measured with sky_diag.gd at ozone x2:
+## docs/evidence/sky/h2r2/diag_oz2.json) falls 14x from 38 degrees to the horizon; a fixed exposure turned dawn and dusk dark and grey.
+## ev = BASE_EV * (L_zenith(38) / L_zenith(el)) ^ adapt, smooth (Catmull-Rom on ln of the ratio, no kinks), soft-capped at EV_MAX.
+const EV_NODE_EL := [-1.0, 0.0, 1.0, 3.0, 5.0, 10.0, 20.0, 38.0, 60.0]
+const EV_NODE_LN := [3.21, 2.646, 2.244, 1.656, 1.273, 0.775, 0.365, 0.0, -0.313]    # ln(L_zenith(38) / L_zenith(el))
+static func ev_for(el_deg: float, adapt_amount: float) -> float:
+	var n := EV_NODE_EL.size()
+	var e := clampf(el_deg, EV_NODE_EL[0], EV_NODE_EL[n - 1])
+	var i := 0
+	while i < n - 2 and e > EV_NODE_EL[i + 1]:
+		i += 1
+	var t0: float = EV_NODE_EL[i]
+	var t1: float = EV_NODE_EL[i + 1]
+	var w := (e - t0) / (t1 - t0)
+	var pre: float = EV_NODE_LN[maxi(i - 1, 0)]
+	var post: float = EV_NODE_LN[mini(i + 2, n - 1)]
+	var pre_t: float = (EV_NODE_EL[maxi(i - 1, 0)] - t0) if i > 0 else -1.0
+	var post_t: float = (EV_NODE_EL[mini(i + 2, n - 1)] - t0) if i + 2 < n else (t1 - t0) + 1.0
+	var r := cubic_interp_ln(EV_NODE_LN[i], EV_NODE_LN[i + 1], pre, post, w, t1 - t0, pre_t, post_t)
+	var raw := BASE_EV * exp(adapt_amount * r)
+	return raw / pow(1.0 + pow(raw / EV_MAX, 8.0), 0.125)
+
+static func cubic_interp_ln(a: float, b: float, pre: float, post: float, w: float, b_t: float, pre_t: float, post_t: float) -> float:
+	return cubic_interpolate_in_time(a, b, pre, post, w, b_t, pre_t, post_t)
 
 static func weight_for(elev_deg: float) -> float:
 	return smoothstep(WEIGHT_FROM, WEIGHT_TO, elev_deg)
@@ -108,6 +166,7 @@ func _params() -> Dictionary:
 	var p: Dictionary = CporeAtmosphere.params_canon()
 	p["mie_scattering"] = float(p["mie_scattering"]) * haze
 	p["mie_absorption"] = float(p["mie_absorption"]) * haze
+	p["ozone_absorption"] = (p["ozone_absorption"] as Vector3) * ozone
 	return p
 
 func _build_now() -> void:
@@ -207,8 +266,12 @@ func _process(delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	_poll_rebuild()
 	if is_real() and _built:
-		_sun_dir = true_sun(_hour())
+		var hr := _hour()
+		_sun_dir = true_sun(hr)
+		_land_dir = land_sun(hr)
+		_true_el = rad_to_deg(asin(clampf(_sun_dir.y, -1.0, 1.0)))
 		_apply_weight()
+		_apply_look()
 		_t_since += delta
 		if _weight > 0.0 and _t_since >= UPDATE_MIN_S:
 			_maybe_update()
@@ -216,6 +279,19 @@ func _process(delta: float) -> void:
 		_apply_weight()
 	stats["frames"] += 1
 	stats["frame_us_total"] += Time.get_ticks_usec() - t0
+
+## Exposure follows the sun, every frame (cheap: a few multiplies); the uniforms only change when the value moved 0.1 %.
+func _apply_look() -> void:
+	var s := _sky_material()
+	if s == null:
+		return
+	var ev := ev_for(_true_el, adapt) * exposure
+	if absf(ev - _ev_set) > 0.001 * ev:
+		_ev_set = ev
+		s.set_shader_parameter("atmo_ev", ev)
+		s.set_shader_parameter("atmo_sat", saturation)
+		s.set_shader_parameter("atmo_sun_mu", sin(deg_to_rad(_true_el)))
+	s.set_shader_parameter("atmo_sun", _land_dir)
 
 func _poll_rebuild() -> void:
 	if _task < 0 or not WorkerThreadPool.is_task_completed(_task):
@@ -249,9 +325,11 @@ func update_now(el_deg: float, cam_km: float) -> int:
 	var s := _sky_material()
 	if s != null:
 		s.set_shader_parameter("atmo_cam_km", cam_km)
-		s.set_shader_parameter("atmo_sun", _sun_dir)
+		s.set_shader_parameter("atmo_sun", _land_dir)
 		s.set_shader_parameter("atmo_E", sun_tint())
-		s.set_shader_parameter("atmo_ev", BASE_EV * exposure)
+		s.set_shader_parameter("atmo_ev", ev_for(el_deg, adapt) * exposure)
+		s.set_shader_parameter("atmo_sat", saturation)
+		s.set_shader_parameter("atmo_sun_mu", sin(deg_to_rad(el_deg)))
 	var us := Time.get_ticks_usec() - t0
 	stats["updates"] += 1
 	stats["update_us_total"] += us

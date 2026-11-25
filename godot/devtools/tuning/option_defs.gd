@@ -88,6 +88,13 @@ static func _sky(reg, _island) -> void:
 	reg.add("sky/haze", "sky", 0.2, 4.0, 0.05, Atmo.HAZE_NEUTRAL,
 		func(): return Atmo.current.haze if is_instance_valid(Atmo.current) else Atmo.HAZE_NEUTRAL,
 		func(v): if is_instance_valid(Atmo.current): Atmo.current.set_knobs(Atmo.current.exposure, Atmo.current.warmth, v))
+	# ARTISTIC multipliers (A111): saturation neutral 1.0 (default SAT_ART), adapt neutral 1.0 = full adaptation, 0 = fixed exposure (default ADAPT_ART).
+	reg.add("sky/saturation", "sky", 0.6, 2.0, 0.05, Atmo.SAT_ART,
+		func(): return Atmo.current.saturation if is_instance_valid(Atmo.current) else Atmo.SAT_ART,
+		func(v): if is_instance_valid(Atmo.current): Atmo.current.set_look(v, Atmo.current.adapt))
+	reg.add("sky/adapt", "sky", 0.0, 1.0, 0.05, Atmo.ADAPT_ART,
+		func(): return Atmo.current.adapt if is_instance_valid(Atmo.current) else Atmo.ADAPT_ART,
+		func(v): if is_instance_valid(Atmo.current): Atmo.current.set_look(Atmo.current.saturation, v))
 
 static func _camera(reg, island) -> void:
 	reg.add_choice("view", "camera", ["default", "close", "mid", "far", "tactical"], "default", Callable(), func(v):
