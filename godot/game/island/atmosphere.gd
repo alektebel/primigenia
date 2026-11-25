@@ -30,7 +30,7 @@ const SAT_NEUTRAL := 1.0      # display saturation after the tone map (ACES desa
 const SAT_ART := 1.3
 const ADAPT_NEUTRAL := 1.0    # 1 = the exposure follows the zenith luminance fully (an eye or camera that adapts), 0 = fixed exposure (round 1)
 const ADAPT_ART := 0.75
-const EV_MAX := 60.0          # the exposure never exceeds this (soft cap): the sun at/below the horizon is a dim sky, not a bright one
+const EV_MAX := 150.0         # the exposure never exceeds this (soft cap): the sun at/below the horizon is a dim sky, not a bright one
 const HAZE_NEUTRAL := 1.0     # multiplier on the Mie coefficients (canon is already x1.5 Earth, plan 7.2)
 ## sky_ev at neutral: calibrated so the noon zenith matches the painted zenith luminance (docs/evidence/sky/h2/gates.md). Starting value.
 const BASE_EV := 9.0
@@ -129,8 +129,8 @@ static func land_sun(hour: float) -> Vector3:
 ## Sky exposure that follows the sun (A111). The sky's own luminance (the zenith of the LUT, measured with sky_diag.gd at ozone x2:
 ## docs/evidence/sky/h2r2/diag_oz2.json) falls 14x from 38 degrees to the horizon; a fixed exposure turned dawn and dusk dark and grey.
 ## ev = BASE_EV * (L_zenith(38) / L_zenith(el)) ^ adapt, smooth (Catmull-Rom on ln of the ratio, no kinks), soft-capped at EV_MAX.
-const EV_NODE_EL := [-1.0, 0.0, 1.0, 3.0, 5.0, 10.0, 20.0, 38.0, 60.0]
-const EV_NODE_LN := [3.21, 2.646, 2.244, 1.656, 1.273, 0.775, 0.365, 0.0, -0.313]    # ln(L_zenith(38) / L_zenith(el))
+const EV_NODE_EL := [-3.0, -2.0, -1.0, 0.0, 1.0, 3.0, 5.0, 10.0, 20.0, 38.0, 60.0]
+const EV_NODE_LN := [4.69, 3.96, 3.21, 2.646, 2.244, 1.656, 1.273, 0.775, 0.365, 0.0, -0.313]    # ln(L_zenith(38) / L_zenith(el))
 static func ev_for(el_deg: float, adapt_amount: float) -> float:
 	var n := EV_NODE_EL.size()
 	var e := clampf(el_deg, EV_NODE_EL[0], EV_NODE_EL[n - 1])
@@ -147,6 +147,10 @@ static func ev_for(el_deg: float, adapt_amount: float) -> float:
 	var r := cubic_interp_ln(EV_NODE_LN[i], EV_NODE_LN[i + 1], pre, post, w, t1 - t0, pre_t, post_t)
 	var raw := BASE_EV * exp(adapt_amount * r)
 	return raw / pow(1.0 + pow(raw / EV_MAX, 8.0), 0.125)
+
+## Display saturation vs the TRUE sun elevation: the artistic boost fades out as the sun goes down (the pure red afterglow of round 2's first frames).
+static func sat_for(el_deg: float, sat_amount: float) -> float:
+	return lerpf(1.0, sat_amount, smoothstep(-2.0, 4.0, el_deg))
 
 static func cubic_interp_ln(a: float, b: float, pre: float, post: float, w: float, b_t: float, pre_t: float, post_t: float) -> float:
 	return cubic_interpolate_in_time(a, b, pre, post, w, b_t, pre_t, post_t)
@@ -289,7 +293,7 @@ func _apply_look() -> void:
 	if absf(ev - _ev_set) > 0.001 * ev:
 		_ev_set = ev
 		s.set_shader_parameter("atmo_ev", ev)
-		s.set_shader_parameter("atmo_sat", saturation)
+		s.set_shader_parameter("atmo_sat", sat_for(_true_el, saturation))
 		s.set_shader_parameter("atmo_sun_mu", sin(deg_to_rad(_true_el)))
 	s.set_shader_parameter("atmo_sun", _land_dir)
 
@@ -328,7 +332,7 @@ func update_now(el_deg: float, cam_km: float) -> int:
 		s.set_shader_parameter("atmo_sun", _land_dir)
 		s.set_shader_parameter("atmo_E", sun_tint())
 		s.set_shader_parameter("atmo_ev", ev_for(el_deg, adapt) * exposure)
-		s.set_shader_parameter("atmo_sat", saturation)
+		s.set_shader_parameter("atmo_sat", sat_for(el_deg, saturation))
 		s.set_shader_parameter("atmo_sun_mu", sin(deg_to_rad(el_deg)))
 	var us := Time.get_ticks_usec() - t0
 	stats["updates"] += 1

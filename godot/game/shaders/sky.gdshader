@@ -16,7 +16,7 @@ uniform float atmo_sun_mu = 1.0;     // sin(true sun elevation): the sun colour 
 uniform float atmo_sat = 1.0;        // display saturation after the tone map (artistic; 1 = as tone mapped)
 uniform float atmo_cam_km = 0.01;    // the camera height the LUT was rendered for
 uniform vec3 atmo_E = vec3(1.0);     // sun tint (warmth knob)
-uniform float atmo_sun_rad = 0.0105; // angular radius of the disc, rad (0.6 deg, a stylised 2x the real 0.267 deg)
+uniform float atmo_sun_rad = 0.02;   // angular radius of the disc, rad (1.15 deg: ARTISTIC, 4.3x the real 0.267 deg; the painted disc is ~2.5 deg; round 1 had 0.6 deg and vanished)
 
 vec3 real_sky_display(vec3 n) {
 	float el_h = atmo_horizon_el(atmo_cam_km);
@@ -49,11 +49,11 @@ vec3 real_cloud_lit(vec3 painted_lit) {
 	vec3 tc = atmo_E * atmo_T(r_c, max(atmo_sun_mu, 0.0));
 	vec3 tn = atmo_T(r_c, 0.62);   // sin(38 deg): the day's highest sun
 	vec3 rel = clamp(tc / max(tn, vec3(1e-4)), 0.0, 1.0);
-	float dim = mix(0.55, 1.0, smoothstep(0.0, 0.34, atmo_sun_mu));   // the lit side dims with the sun's height (sin 20 deg = 0.34)
+	float dim = mix(0.85, 1.0, smoothstep(0.0, 0.34, atmo_sun_mu));   // the lit side dims with the sun's height (sin 20 deg = 0.34)
 	return min(vec3(1.0, 0.99, 0.97) * rel * dim * 1.08, vec3(1.0));
 }
 vec3 real_cloud_shade(vec3 lit) {
-	return mix(real_sky_display(vec3(0.0, 1.0, 0.0)), lit * 0.78, 0.42);
+	return mix(real_sky_display(vec3(0.0, 1.0, 0.0)), lit * 0.72 + 0.14, 0.55);
 }
 void sky() {
 	vec3 n = EYEDIR;

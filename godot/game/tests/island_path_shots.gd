@@ -18,6 +18,10 @@ const TODS := {
 	"midday": {"light": 1.0, "hour": 12.5, "cloud": {"tod": 0.5, "cover": 0.55, "fog": 0.0}},
 	"dusk": {"light": 0.55, "hour": 18.67, "cloud": {"tod": 1.0, "cover": 0.55, "fog": 0.0}},
 	"night": {"light": 0.0, "hour": 23.0, "cloud": {"tod": 1.0, "cover": 0.55, "fog": 0.0}},
+	# A111 (sky round 2): the twilight hours between. dawn20 = dawn + 20 min, dusk20 = 20 min before dusk, after = after sunset.
+	"dawn20": {"light": 0.70, "hour": 6.83, "cloud": {"tod": 0.04, "cover": 0.55, "fog": 0.6}},
+	"dusk20": {"light": 0.70, "hour": 18.33, "cloud": {"tod": 0.96, "cover": 0.55, "fog": 0.0}},
+	"after": {"light": 0.22, "hour": 19.4, "cloud": {"tod": 1.0, "cover": 0.55, "fog": 0.0}},
 }
 # pos/look are x, y, z in world metres. "agl" / "look_agl": y is metres above the visual ground instead of absolute.
 # "stand_in": true until the step that makes the real shot (OG0/OG1 need the orbit sky, O1; nothing renders a planet yet).
@@ -32,6 +36,8 @@ const SHOTS := [
 	{"name": "OG7", "pos": [940, 1.8, -1180], "agl": true, "look": [961, 1.6, -1214], "look_agl": true, "fov": 70.0},
 	{"name": "OG8", "pos": [0, 2.5, 115], "agl": true, "look": [390, 60, -515], "look_agl": true, "fov": 62.0},
 	{"name": "OG9", "chase": 0.45},
+	# A111: a west-facing coast view (the camera stands on the beach where the island's west coast crosses z = -200 and looks west over the sea).
+	{"name": "OGW", "coast_west": -200.0, "fov": 62.0},
 ]
 
 var game
@@ -160,8 +166,18 @@ func _run() -> void:
 				path_log[nm] = {"chase_zoom": s.chase}
 			else:
 				island.chase_enabled = false
-				var pos := Vector3(s.pos[0], s.pos[1], s.pos[2])
-				var look := Vector3(s.look[0], s.look[1], s.look[2])
+				var pos := Vector3.ZERO
+				var look := Vector3.ZERO
+				if s.has("coast_west"):
+					var zc := float(s.coast_west)
+					var xc := -6000.0
+					while xc < 0.0 and ground(xc, zc) < 2.0:
+						xc += 25.0
+					pos = Vector3(xc + 60.0, ground(xc + 60.0, zc) + 3.0, zc)
+					look = Vector3(xc - 4000.0, pos.y + 40.0, zc + 900.0)
+				else:
+					pos = Vector3(s.pos[0], s.pos[1], s.pos[2])
+					look = Vector3(s.look[0], s.look[1], s.look[2])
 				if s.get("agl", false):
 					pos.y = ground(pos.x, pos.z) + float(s.pos[1])
 				if s.get("look_agl", false):
