@@ -600,6 +600,14 @@ static void trunk_field(void){
     assert(cp_stage_can_walk(&w,-10,5,10,5,.6f));       /* 5 m beside it */
     assert(cp_stage_can_walk(&w,-10,1,10,1,.1f));       /* 1 m beside it, reach .6 */
     assert(!cp_stage_can_walk(&w,-10,1,10,1,.6f));      /* reach 1.1 */
+    /* a body that starts inside a trunk's reach may leave it, but a move that gets nearer or runs through it is refused: the old test compared
+     * only the end points, so a long move from inside the reach straight through the trunk passed (m3 steering: can_walk refused at r 4.0 what it
+     * allowed at r 4.5, and the planner's segments ran through trunks). Trunk at the origin, radius .5. */
+    assert(!cp_stage_can_walk(&w,-4.6f,0,8,0,4.5f));    /* starts at 4.6 (< 5.0), runs through the trunk */
+    assert(!cp_stage_can_walk(&w,-4.6f,0,8,0,4.0f));    /* the same for the plain body */
+    assert(cp_stage_can_walk(&w,-4.6f,0,-12,0,4.5f));   /* leaving it is fine */
+    assert(cp_stage_can_walk(&w,-4.6f,0,-4.6f,12,4.5f));/* sideways, not getting nearer: fine */
+    assert(!cp_stage_can_walk(&w,-4.6f,3,8,0,4.5f));    /* passing close, gets nearer: refused */
     /* speed: 1 with both tunings 0; with them on, dense undergrowth slows, a trail speeds, light undergrowth barely slows */
     assert(cp_stage_ground_speed(&w,-100,-100)==1.f&&cp_stage_ground_speed(&w,cc(10),cc(10))==1.f);
     f.cover_slow=CP_FIELD_COVER_SLOW_PLAN;f.trail_bonus=CP_FIELD_TRAIL_BONUS_PLAN;cp_stage_field_seal(&f,terrain_hash);
