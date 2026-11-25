@@ -444,6 +444,8 @@ static struct {
     float cs,bound,radius,climb,grip;
     uint32_t gen;
 } nav;
+#define NAV_NODE_CACHE 4096   /* direct-mapped by cell index: an edge test and the string pull ask for the same few cells again and again */
+static struct {int32_t idx;float x,z;} nav_node_cache[NAV_NODE_CACHE];
 static const int NAV_DX[8]={1,1,0,-1,-1,-1,0,1},NAV_DZ[8]={0,1,1,1,0,-1,-1,-1};
 static void sig_u32(uint64_t *h,uint32_t v){
     for(int i=0;i<4;i++){
@@ -495,6 +497,7 @@ static int nav_ready(const CpStageWorld *w){
     nav.valid=1;
     memset(nav_mask,0,(size_t)dim*dim*sizeof *nav_mask);
     memset(nav_gr,0xFF,(size_t)dim*dim*sizeof *nav_gr);
+    for(int k=0;k<NAV_NODE_CACHE;k++)nav_node_cache[k].idx=-1;
     return 1;
 }
 float cp_stage_nav_cell(const CpStageWorld *w){
@@ -506,12 +509,20 @@ static float nav_c(int i){
 /* Where the planner stands for cell (i,j): the cell centre, pushed out of any trunk's clearance disc (a few passes, deepest first). A 7.8 m cell
  * has a trunk inside its centre's clearance for a 4 m body about a third of the time; a node there could never be left or entered. With no
  * trunk near, the centre itself (bit-identical to the plain grid). */
+static void nav_node_place(const CpStageWorld *w,int i,int j,float *x,float *z);
 static void nav_node(const CpStageWorld *w,int i,int j,float *x,float *z){
+    const int32_t idx=(int32_t)(j*nav.dim+i);
+    uint32_t h=(uint32_t)idx*2654435761u;h>>=20;   /* 12 bits */
+    if(nav_node_cache[h].idx==idx){*x=nav_node_cache[h].x;*z=nav_node_cache[h].z;return;}
+    nav_node_place(w,i,j,x,z);
+    nav_node_cache[h].idx=idx;nav_node_cache[h].x=*x;nav_node_cache[h].z=*z;
+}
+static void nav_node_place(const CpStageWorld *w,int i,int j,float *x,float *z){
     float px=nav_c(i),pz=nav_c(j);
     const float clear=trunk_clear(nav.radius);
     {   /* among the centre and its 8 neighbours at a third of a cell, the spot with the most room (the first of equals): nodes sit in the
          * pockets between the trunks, so two neighbouring nodes see each other through the gap more often */
-        const float cap=clear+3.f,step=nav.cs*(1.f/3.f);
+        const float cap=clear+1.5f,step=nav.cs*(1.f/3.f);
         float bg=trunk_gap(w,px,pz,cap);
         if(bg<cap){
             const float cx=px,cz=pz;
