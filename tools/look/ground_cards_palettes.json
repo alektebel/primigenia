@@ -1,7 +1,7 @@
 {
   "_note": "Realistic reference colours (sRGB hex, what the ground reads as in the real place) per biome and slot. Sources are in docs/plans/ground-cards.md. 'one step' and 'two steps' are computed from these by tools/look/ground_cards.py (stretch()), never typed by hand. Hex values are approximations read from the cited Munsell / reflectance data (conversion by the standard sRGB route, not measured by the author).",
-  "forest":   {"soil": "#3b2d22", "rock": "#6a6c6b", "shade": "#3f4244", "cover": "#4a6232", "accent": "#6a4b2e"},
-  "meadow":   {"soil": "#5a4530", "rock": "#8c887e", "shade": "#55565a", "cover": "#6f8f3a", "accent": "#a89a63"},
+  "forest":   {"soil": "#5a4331", "rock": "#8a8d8c", "shade": "#555a5c", "cover": "#6f9445", "accent": "#8a6038"},
+  "meadow":   {"soil": "#5a4530", "rock": "#8c887e", "shade": "#55565a", "cover": "#6f8f3a", "accent": "#8a7a48"},
   "desert":   {"soil": "#a89478", "rock": "#b5694a", "shade": "#6a4a3c", "cover": "#8a8a62", "accent": "#cdb68f"},
   "badlands": {"soil": "#8b7058", "rock": "#9d5b49", "shade": "#77687a", "cover": "#85804f", "accent": "#cfc4ad"},
   "tundra":   {"soil": "#44352c", "rock": "#8c8e8a", "shade": "#585c60", "cover": "#6e6e45", "accent": "#b2ae6a"},

@@ -78,7 +78,7 @@ def prep(scratch):
 def godot(scratch, args, timeout):
     proj = os.path.join(scratch, "proj")
     env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1")
-    cmd = ["nice", "-n", "10", "timeout", str(timeout), "xvfb-run", "-a", "-s", "-screen 0 1280x720x24", GODOT, "--audio-driver", "Dummy", "--rendering-driver", "opengl3",
+    cmd = ["nice", "-n", "19", "timeout", str(timeout), "xvfb-run", "-a", "-s", "-screen 0 1280x720x24", GODOT, "--audio-driver", "Dummy", "--rendering-driver", "opengl3",
            "--fixed-fps", "30", "--resolution", "1280x720", "--path", proj, "--script", "res://game/tests/ground_cards_shots.gd", "--"] + args
     print(" ".join(cmd))
     return subprocess.call(cmd, env=env)
@@ -271,7 +271,7 @@ def measure(out, version, masks_from="out"):
     """Per biome and light: class means (Lab), rock-vs-ground contrast (dE76, dE2000, dL, also under deutan / protan) and dist_contrast."""
     res = {}
     for jf in sorted(os.listdir(out)):
-        if not jf.startswith(version + "_") or not jf.endswith(".json") or jf.count("_") != 1:
+        if not jf.startswith(version + "_") or not jf.endswith(".json"):
             continue
         biome = jf[len(version) + 1:-5]
         meta = json.load(open(os.path.join(out, jf)))
@@ -410,7 +410,7 @@ def site_sheet(out, key, dest, spec):
             hexes = [(n, c[n]) for n in SLOTS]
         sw = tw // 5
         for i, (n, hx) in enumerate(hexes):
-            d.rectangle([x + i * sw, y, x + (i + 1) * sw - 3, y + 40], fill=hex_to_rgb(hx))
+            d.rectangle([x + i * sw, y, x + (i + 1) * sw - 3, y + 40], fill=tuple(hex_to_rgb(hx)))
             d.text((x + i * sw + 2, y + 44), "%s %s" % (n, hx), fill=(210, 210, 210), font=_font(10))
     sh.save(dest, quality=88)
 
@@ -446,3 +446,44 @@ if __name__ == "__main__" and sys.argv[1] == "sheets":
         site_sheet(out, k, os.path.join(dest, "sheet_%s.jpg" % k), spec)
     overview(out, os.path.join(dest, "overview.jpg"), keys)
     print("sheets", keys)
+
+
+# ---------------------------------------------------------------- tables for docs/plans/ground-cards.md ----
+def tables(scratch):
+    spec = json.load(open(os.path.join(HERE, "ground_cards_palettes.json")))
+    t = read_today()
+    today_slots = {"soil": t["PH_SOIL_PAL"], "rock": t["R1"], "shade": t["R0"], "cover": t["G1"], "accent": t["SCREE"]}
+    L = ["| slot | today (shader constant) | real reference | ONE STEP (card) | two steps |", "|---|---|---|---|---|"]
+    out = []
+    for b in spec:
+        if b.startswith("_"):
+            continue
+        out.append("#### %s" % b)
+        out += L
+        c0, c1, c2 = card(spec, b, 0), card(spec, b, 1), card(spec, b, 2)
+        for s in SLOTS + [k for k in spec[b] if k not in SLOTS]:
+            fm = lambda h: "`%s` L%.0f a%.0f b%.0f" % ((h,) + tuple(rgb_to_lab(hex_to_rgb(h))))
+            today = fm(rgb_to_hex(const_to_srgb(today_slots[s]))) if s in today_slots else "-"
+            out.append("| %s | %s | %s | %s | %s |" % (s, today, fm(c0[s]), fm(c1[s]), fm(c2[s])))
+        out.append("")
+    return "\n".join(out)
+
+
+def contrast_table(scratch):
+    rows = ["| site | light | version | rock vs | dE2000 | dL | dE2000 deutan | dE2000 protan | rock vs soil dE2000 | dist_contrast (scene) | dist_contrast (terrain only) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for v in ["today", "one", "two"]:
+        p = os.path.join(scratch, "measure_%s.json" % v)
+        if not os.path.exists(p):
+            continue
+        m = json.load(open(p))
+        for site, ls in m.items():
+            for light, r in ls.items():
+                pr = r.get("pair", {})
+                rows.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (site, light, v, pr.get("rock_vs", "-"), pr.get("dE2000", "-"), pr.get("dL", "-"), pr.get("dE2000_deutan", "-"),
+                            pr.get("dE2000_protan", "-"), r.get("rock_soil", {}).get("dE2000", "-"), r.get("dist_contrast"), r.get("dist_contrast_ground")))
+    return "\n".join(rows)
+
+
+if __name__ == "__main__" and sys.argv[1] == "tables":
+    print(tables(os.path.abspath(sys.argv[2])))
+    print(contrast_table(os.path.abspath(sys.argv[2])))
