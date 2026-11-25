@@ -14,7 +14,11 @@ const Common = preload("res://game/planet/bake_common.gd")
 const SEED := 20261125
 const W := 2048
 const H := 1024
-const OUT := "res://game/planet/tex/"
+var OUT := "res://game/planet/tex/"   # `out=DIR` redirects a trial bake
+const Plates = preload("res://game/planet/bake_plates.gd")
+const PICKED_SEED := 1   # round 5: the pick of the four-seed comparison (docs/evidence/godot/start-planet/round5/seeds.jpg)
+var seed_ := PICKED_SEED
+var preview_path := ""
 const COAST_RANGE := 64.0   # B = 0.5 + signed distance in texels / 64
 const RIVER_RANGE := 8.0    # A = river distance in texels / 8
 const SLOPE_RANGE := 6.0    # RG = 0.5 + slope / (2 * 6)
@@ -27,7 +31,14 @@ func _initialize() -> void:
 func _run() -> void:
 	var stage := "all"
 	for a in OS.get_cmdline_user_args():
-		stage = a
+		if a.begins_with("seed="):
+			seed_ = int(a.get_slice("=", 1))
+		elif a.begins_with("out="):
+			OUT = a.get_slice("=", 1).trim_suffix("/") + "/"
+		elif a.begins_with("preview="):
+			preview_path = a.get_slice("=", 1)
+		else:
+			stage = a
 	rng.seed = SEED
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	if stage in ["geo", "all"]:
@@ -84,26 +95,86 @@ func _save(img: Image, name: String, rgb := false) -> void:
 
 # ---------------------------------------------------------------- geo
 func _bake_geo() -> void:
-	var p1 := _shader("""
-	vec3 w = dirof(UV);
-	float h = clamp(land(w), 0., 1.);
-	float v = h * 65535.;
-	float hi = floor(v / 255.);
-	float lo = v - hi * 255.;
-	COLOR = vec4(hi / 255., lo / 255., f3(w * 3.1 + 2.), 1.);
-	""")
-	var raw := await _render(p1, Vector2i(W, H), {})
+	var pl: Dictionary = Plates.make(seed_)
+	print("seed ", seed_, " continental crust share (unwarped) ", pl.crust)
+	var params := pl.duplicate()
+	params["sea_level"] = 0.0
+	var raw := await _render(_shader(Plates.HEIGHT_BODY, Plates.UNIFORMS), Vector2i(W, H), params)
 	var d := raw.get_data()
 	var n := W * H
 	var h := PackedFloat32Array()
 	h.resize(n)
+	var belt := PackedByteArray()
+	belt.resize(n)
+	for i in n:
+		h[i] = (float(d[i * 4]) * 255.0 + float(d[i * 4 + 1])) / 65535.0
+		belt[i] = d[i * 4 + 2]
+	# sea level: move it so that LAND_SHARE of the sphere (area weighted) is land. The relief is never scaled.
+	var hist := PackedFloat64Array()
+	hist.resize(4096)
+	var tot := 0.0
+	for y in H:
+		var cw := cos((0.5 - (float(y) + 0.5) / float(H)) * PI)
+		for x in W:
+			var hv := clampf(h[y * W + x], 0.0, 0.9999)
+			hist[int(hv * 4096.0)] += cw
+			tot += cw
+	var acc := 0.0
+	var q := 0.5
+	for k in 4096:
+		acc += hist[k]
+		if acc >= tot * (1.0 - Plates.LAND_SHARE):
+			q = (float(k) + 0.5) / 4096.0
+			break
+	var shift := Geom.SEA - q
+	for i in n:
+		h[i] = clampf(h[i] + shift, 0.0, 1.0)
+	print("sea level shift ", shift)
+	var hq := [0, 0, 0, 0]
+	var lc := 0
+	for i in n:
+		var ev := h[i] - Geom.SEA
+		if ev > 0.0:
+			lc += 1
+			if ev > 0.05:
+				hq[0] += 1
+			if ev > 0.10:
+				hq[1] += 1
+			if ev > 0.15:
+				hq[2] += 1
+	print("land relief: above 0.05 ", float(hq[0]) / float(maxi(lc, 1)), " above 0.10 ", float(hq[1]) / float(maxi(lc, 1)), " above 0.15 ", float(hq[2]) / float(maxi(lc, 1)))
+	# turn the world about the pole so that the home coast has land to the west and sea to the east
+	var col_shift := _home_shift(h)
+	if col_shift != 0:
+		var h2 := h.duplicate()
+		var b2 := belt.duplicate()
+		for y in H:
+			for x in W:
+				h2[y * W + x] = h[y * W + (x + col_shift) % W]
+				b2[y * W + x] = belt[y * W + (x + col_shift) % W]
+		h = h2
+		belt = b2
+	print("world turned by ", float(col_shift) / float(W) * 360.0, " degrees")
+	_deltas(h)
+	if Geom.HOME_LON < 900.0:
+		_carve_home(h)
+	# moisture pass: wind carries the sea's water over the land
+	var hp := PackedByteArray()
+	hp.resize(n * 4)
+	for i in n:
+		var v := int(clampf(h[i], 0.0, 1.0) * 65535.0 + 0.5)
+		hp[i * 4] = v / 255
+		hp[i * 4 + 1] = v % 255
+		hp[i * 4 + 3] = 255
+	var hv_img := Image.create_from_data(W, H, false, Image.FORMAT_RGBA8, hp)
+	var wraw := await _render(_shader(Plates.WET_BODY, Plates.WET_UNIFORMS), Vector2i(W, H), {"hgt": ImageTexture.create_from_image(hv_img), "sea": Geom.SEA})
+	var wd := wraw.get_data()
 	var wet := PackedByteArray()
 	wet.resize(n)
 	for i in n:
-		h[i] = (float(d[i * 4]) * 255.0 + float(d[i * 4 + 1])) / 65535.0
-		wet[i] = d[i * 4 + 2]
-	if Geom.HOME_LON < 900.0:
-		_carve_home(h)
+		wet[i] = wd[i * 4]
+	if preview_path != "":
+		_preview(h, wet, preview_path)
 	# land mask, coast distance
 	var seed_sea := PackedFloat32Array()   # for land pixels: distance to the sea
 	var seed_land := PackedFloat32Array()  # for sea pixels: distance to the land
@@ -176,6 +247,188 @@ func _bake_geo() -> void:
 	_save(Image.create_from_data(W, H, false, Image.FORMAT_RGBA8, gdata), "planet_geo.png")
 	slope.resize(W / 2, H / 2, Image.INTERPOLATE_LANCZOS)   # round 3: the coarse relief at 1024 x 512, the fine relief comes from the detail tile
 	_save(slope, "planet_normal.png")
+
+## Column shift (texels) that turns the world about its pole so that (1) the home coast, at HOME_LAT and HOME_LON, has land to the west and sea to the
+## east, and (2) the lit part of the disc at launch (Creature's sun, home at its rest position) shows a good amount of land around the bay, about 40 %.
+func _home_shift(h: PackedFloat32Array) -> int:
+	var hy := int((90.0 - Geom.HOME_LAT) / 180.0 * H)
+	var hx := int((Geom.HOME_LON + 180.0) / 360.0 * W)
+	var cl := cos(deg_to_rad(Geom.HOME_LAT))
+	# launch view: object-space directions of a grid of lit disc points (Creature sun), turned so home sits at its rest position
+	var sol: Dictionary = Geom.solve_home(Geom.dir_of(Geom.HOME_LAT, Geom.HOME_LON))
+	var rot := Geom.basis_of(sol.lon0 as float, sol.tilt as float).transposed()
+	var sun := Geom.sun_view(1.0)
+	var vis: Array = []
+	for yy in range(0, 40):
+		for xx in range(0, 40):
+			# the part of the disc inside the 16:9 frame: centre (0.8, 0.6) w, radius 0.74 h, in disc units x in [-1.8, 0.45], y in [-0.75, 0.97]
+			var px := -1.2 + 1.65 * (float(xx) + 0.5) / 40.0
+			var py := -0.75 + 1.72 * (float(yy) + 0.5) / 40.0
+			var r2 := px * px + py * py
+			if r2 > 0.9:
+				continue
+			var nv := Vector3(px, py, sqrt(1.0 - r2))
+			if nv.dot(sun) < 0.08:
+				continue
+			var wo: Vector3 = rot * nv
+			vis.append(Vector2(atan2(wo.x, wo.z) / TAU + 0.5, 0.5 - asin(clampf(wo.y, -1.0, 1.0)) / PI))
+	var best := -9.0
+	var bs := 0
+	for s in range(0, W, 2):
+		var lw := 0.0
+		var le := 0.0
+		var nw := 0
+		var ne := 0
+		for iy in range(-14, 15, 2):
+			for ix in range(-14, 15, 2):
+				var dy := float(iy) * 0.5   # degrees
+				var dxl := float(ix) * 0.5
+				if dy * dy + dxl * dxl > 49.0:
+					continue
+				var px := hx + int(dxl / 360.0 * float(W) / cl)
+				var py := clampi(hy + int(-dy / 180.0 * float(H)), 0, H - 1)
+				var land := 1.0 if h[py * W + (px + s + W * 4) % W] > Geom.SEA else 0.0
+				if dxl < -1.5:
+					lw += land
+					nw += 1
+				elif dxl > 1.5:
+					le += land
+					ne += 1
+		var coast := lw / float(maxi(nw, 1)) - le / float(maxi(ne, 1))
+		var vl := 0.0
+		for q in vis:
+			var qx := int(q.x * float(W))
+			var qy := clampi(int(q.y * float(H)), 0, H - 1)
+			vl += 1.0 if h[qy * W + (qx + s) % W] > Geom.SEA else 0.0
+		vl /= float(maxi(vis.size(), 1))
+		var sc := coast * 2.0 - absf(vl - 0.42) * 2.5
+		if sc > best:
+			best = sc
+			bs = s
+	print("home shift score ", best)
+	return bs
+
+## Deltas: where a wide shallow shelf lies off a lowland coast, a bird-foot fan of low land (Mississippi, Nile, Ganges-Brahmaputra type).
+func _deltas(h: PackedFloat32Array) -> void:
+	var r2 := RandomNumberGenerator.new()
+	r2.seed = SEED + seed_
+	var sites: Array = []
+	var cands: Array = []
+	for _t in 9000:
+		var lat := rad_to_deg(asin(r2.randf_range(-0.7, 0.7)))
+		var lon := r2.randf_range(-180.0, 180.0)
+		var x := int(fposmod((lon + 180.0) / 360.0 * W, W))
+		var y := clampi(int((90.0 - lat) / 180.0 * H), 2, H - 3)
+		var hv := h[y * W + x]
+		if hv <= Geom.SEA or hv > Geom.SEA + 0.025:
+			continue
+		var shallow := 0
+		var landc := 0
+		var cl := maxf(cos(deg_to_rad(lat)), 0.3)
+		for k in 24:
+			var a := float(k) / 24.0 * TAU
+			for rr in [2.0, 4.0]:
+				var px := int(fposmod(float(x) + cos(a) * rr * 5.7 / cl, W))
+				var py := clampi(y + int(sin(a) * rr * 5.7), 0, H - 1)
+				var v := h[py * W + px]
+				if v <= Geom.SEA and v > Geom.SEA - 0.05:
+					shallow += 1
+				if v > Geom.SEA:
+					landc += 1
+		if landc > 16 and landc < 40:   # a coast, not an island or a lake
+			cands.append([shallow, x, y, lat, lon])
+	cands.sort_custom(func(a, b): return a[0] > b[0])
+	var made := 0
+	for c in cands:
+		if made >= 4:
+			break
+		var dv := Geom.dir_of(c[3], c[4])
+		var ok := true
+		for s in sites:
+			if _ang(s, dv) < 45.0:
+				ok = false
+		if not ok:
+			continue
+		sites.append(dv)
+		made += 1
+		var x0: int = c[1]
+		var y0: int = c[2]
+		var cl := maxf(cos(deg_to_rad(c[3])), 0.3)
+		# seaward direction: mean direction to shallow sea within 4 degrees
+		var sx := 0.0
+		var sy := 0.0
+		for dy in range(-24, 25, 3):
+			for dx in range(-24, 25, 3):
+				var px := (x0 + int(float(dx) / cl) + W) % W
+				var py := clampi(y0 + dy, 0, H - 1)
+				if h[py * W + px] <= Geom.SEA:
+					sx += float(dx)
+					sy += float(dy)
+		var base := atan2(sy, sx)
+		var rad_t := 11.0 + r2.randf_range(0.0, 5.0)   # texels: about 2-3 degrees
+		for dy in range(-int(rad_t) - 2, int(rad_t) + 3):
+			for dx in range(-int(rad_t / cl) - 2, int(rad_t / cl) + 3):
+				var ddx := float(dx) * cl
+				var dist := sqrt(ddx * ddx + float(dy) * float(dy))
+				if dist > rad_t:
+					continue
+				var ang := atan2(float(dy), ddx)
+				var fing := pow(0.5 + 0.5 * cos(3.0 * (ang - base)), 1.5) * (0.6 + 0.4 * cos(9.0 * (ang - base) + 1.3))
+				var reach := rad_t * (0.30 + 0.70 * clampf(fing, 0.0, 1.0))
+				if dist > reach:
+					continue
+				var px := (x0 + dx + W) % W
+				var py := clampi(y0 + dy, 0, H - 1)
+				var i := py * W + px
+				if h[i] > Geom.SEA - 0.05:
+					h[i] = maxf(h[i], Geom.SEA + 0.003 * (1.0 - dist / reach) + 0.0005)
+	print("deltas made ", made)
+
+## A hypsometric map and four globes of the geography, for comparing seeds at thumbnail size.
+func _preview(h: PackedFloat32Array, wet: PackedByteArray, path: String) -> void:
+	var mw := 800
+	var mh := 400
+	var gs := 200
+	var sheet := Image.create(mw, mh + gs, false, Image.FORMAT_RGB8)
+	var col := func(x: int, y: int) -> Color:
+		var i: int = y * W + x
+		var e: float = h[i] - Geom.SEA
+		var lat: float = absf((0.5 - (float(y) + 0.5) / float(H)) * 180.0)
+		if e <= 0.0:
+			return Color(0.45, 0.80, 0.82).lerp(Color(0.04, 0.12, 0.30), clampf(-e / 0.03, 0.0, 1.0))
+		var wt: float = float(wet[i]) / 255.0
+		var c := Color(0.62, 0.52, 0.30).lerp(Color(0.16, 0.42, 0.14), clampf(wt * 1.6, 0.0, 1.0))
+		c = c.lerp(Color(0.40, 0.35, 0.32), clampf((e - 0.05) / 0.06, 0.0, 1.0))
+		if lat > 66.0 or e > 0.17:
+			c = c.lerp(Color(0.95, 0.96, 0.98), 0.85)
+		return c
+	for y in mh:
+		for x in mw:
+			sheet.set_pixel(x, y, col.call(x * W / mw, y * H / mh))
+	var tilt := deg_to_rad(18.0)
+	for g in 4:
+		var lon0 := float(g) * 90.0 + 20.0
+		for y in gs:
+			for x in gs:
+				var px := (float(x) + 0.5) / float(gs) * 2.0 - 1.0
+				var py := 1.0 - (float(y) + 0.5) / float(gs) * 2.0
+				var r2 := px * px + py * py
+				if r2 >= 0.98:
+					sheet.set_pixel(g * gs + x, mh + y, Color(0.02, 0.02, 0.03))
+					continue
+				var pz := sqrt(1.0 - r2)
+				# tilt about X, then turn about Y
+				var y1 := py * cos(tilt) + pz * sin(tilt)
+				var z1 := -py * sin(tilt) + pz * cos(tilt)
+				var lon := deg_to_rad(lon0) + atan2(px, z1)
+				var lat := asin(clampf(y1, -1.0, 1.0))
+				var tx := int(fposmod((lon / TAU + 0.5) * W, W))
+				var ty := clampi(int((0.5 - lat / PI) * H), 0, H - 1)
+				var c: Color = col.call(tx, ty)
+				sheet.set_pixel(g * gs + x, mh + y, c * (0.55 + 0.45 * pz))
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	sheet.save_jpg(path, 0.9)
+	print("preview ", path)
 
 func _carve_home(h: PackedFloat32Array) -> void:
 	var hd := Geom.dir_of(Geom.HOME_LAT, Geom.HOME_LON)
@@ -397,7 +650,7 @@ func _bake_cloud() -> void:
 		float ang = atan(dot(w, t2), dot(w, t1)) * sign(cs[i]);
 		float dn = max(d / cyc[i].w, .02);
 		float ph = ang * 2. - 2.6 * log(dn + .25);
-		float arm = pow(.5 + .5 * cos(ph), 1.6);
+		float arm = pow(.5 + .5 * cos(ph), 1.3) * .85;
 		float env = exp(-pow(dn / 2.0, 2.));
 		arms = max(arms, arm * env * (1. - exp(-dn * dn * 9.)));
 		eye *= 1. - .85 * exp(-dn * dn * 22.);
@@ -407,20 +660,20 @@ func _bake_cloud() -> void:
 	float track = exp(-pow((la - .90) / .30, 2.));
 	float dry = exp(-pow((la - .45) / .17, 2.));
 	float band = clamp(.26 + .50 * itcz + .62 * track - .45 * dry, 0., 1.);
-	vec3 q = p * vec3(2.3, 2.8, 2.3);
+	vec3 q = p * vec3(2.3, 2.5, 2.3);   // round 5: soft cores, nearly isotropic (a 9 % stretch only): round 2's 1.55 stretch combed
 	vec3 wq = q + .55 * (vec3(no(q * 1.6 + 3.), no(q * 1.6 + 17.), no(q * 1.6 + 29.)) - .5);
 	float base = fb(wq * 1.2 + 1.1);
 	float fine = .50 * no(wq * 9. + 5.) + .30 * no(wq * 21. + 2.) + .20 * no(wq * 47. + 9.);
 	float dens = base + .26 * (fine - .5) + .22 * arms + .12 * onland - .02;
-	float thr = .600 - .27 * band;
-	float deck = ss(thr, thr + .16, dens) * eye;
+	float thr = .560 - .27 * band;
+	float deck = ss(thr, thr + .30, dens) * eye;   // round 5: a wide soft ramp, round 2's soft cores
 	float thick = fb(wq * 2.3 + 4.) + .30 * (fine - .5);
 	deck *= .55 + .45 * ss(.30, .70, thick);
 	// thin veils: isotropic, wide, soft
-	vec3 v = p * vec3(3., 3.6, 3.);
+	vec3 v = p * vec3(3., 3.2, 3.);
 	vec3 wv = v + .8 * (vec3(no(v * .55 + 1.), no(v * .55 + 9.), no(v * .55 + 4.)) - .5);
 	float vb = fb(wv + 2.7) + .14 * (fine - .5);
-	float veil = ss(.40 - .06 * band, .60 - .06 * band, vb) * (.45 + .55 * band);
+	float veil = ss(.38 - .06 * band, .66 - .06 * band, vb) * (.45 + .55 * band);
 	// cumulus fields in the trade-wind belts, in patches, broken cells
 	float belt = ss(.10, .22, la) * (1. - ss(.50, .62, la));
 	float patch_ = ss(.42, .64, fb(w * 5. + 8.));

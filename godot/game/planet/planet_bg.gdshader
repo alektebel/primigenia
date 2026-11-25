@@ -1,9 +1,8 @@
 shader_type spatial;
-// Everything outside the limb (atmosphere ring from the baked LUT, a few stars) plus the orbital ring and glints.
+// Everything outside the limb (round 2's soft halo, a few stars) plus the orbital ring and glints.
 // One full-frame quad drawn additively after the planet. No per-pixel loops: stars are one hashed cell per pixel, the ring glints one sector per pixel.
 render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, blend_add;
 
-uniform sampler2D atmo_t : filter_linear, repeat_disable;
 uniform float epoch = 1.0;
 uniform vec3 sun_dir = vec3(0.7, 0.5, 0.5);
 uniform float clock = 20.0;
@@ -12,17 +11,8 @@ uniform vec2 view_px = vec2(1280.0, 720.0);
 uniform vec2 center_px = vec2(1024.0, 432.0);
 uniform float rad_px = 533.0;
 
-const float RIMK = 3.2;
-const float BMAX = 1.01512;
-const float GAIN[6] = float[6](1.1, 0.72, 0.43, 0.92, 0.76, 0.70);
 
 float ss(float a, float b, float x) { return smoothstep(a, b, x); }
-float key6(float e, float k[6]) {
-	float x = clamp(e, 0.0, 4.9999);
-	int i = int(floor(x));
-	return mix(k[i], k[i + 1], x - float(i));
-}
-vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 vec3 h23(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
 	q += dot(q, q.yxz + 33.33);
@@ -42,7 +32,9 @@ void fragment() {
 	float prim = 1.0 - ss(0.0, 0.85, e);
 	float spc = ss(4.15, 5.0, e);
 	float smog = ss(3.1, 4.0, e) * (1.0 - 0.65 * spc);
-	float th = 1.7 + prim + smog * 0.5;   // round 4: a wider soft halo; the primordial and smog atmospheres are thicker
+	vec3 air = mix(vec3(0.28, 0.55, 1.0), vec3(1.0, 0.45, 0.16), prim);
+	air = mix(air, vec3(0.72, 0.55, 0.36), smog * 0.75);
+	float th = 1.0 + prim + smog * 0.5;
 	vec3 col = vec3(0.0);
 	float outside = ss(1.0 - 1.5 / rad_px, 1.0, r);
 	if (r >= 1.0 - 1.5 / rad_px) {
@@ -59,32 +51,14 @@ void fragment() {
 			vec2 d = (sp - spos);
 			col += vec3(0.95, 0.93, 0.88) * b * exp(-dot(d, d) * 1.1) * 0.9;
 		}
-		// the atmosphere: the baked single-scattering ring beyond the limb
-		float bo = 1.0 + (r - 1.0) / th;
-		if (bo < BMAX) {
-			float bu = 1.0 - sqrt(max((BMAX - bo) / BMAX, 0.0));
-			vec2 sxy = normalize(sun_dir.xy + vec2(1e-5));
-			float tq = dot(p / max(r, 1e-4), sxy);
-			float tqc = clamp(0.5 * tq + 0.5, 0.5 / 32.0, 1.0 - 0.5 / 32.0);
-			float s0 = clamp(floor(e), 0.0, 5.0);
-			vec4 at = texture(atmo_t, vec2(bu, (s0 + tqc) / 6.0));
-			float ef = clamp(e - s0, 0.0, 1.0);
-			if (ef > 0.001 && s0 < 4.5) {
-				vec4 at2 = texture(atmo_t, vec2(bu, (s0 + 1.0 + tqc) / 6.0));
-				at = mix(at, at2, ss(0.0, 1.0, ef));
-			}
-			vec3 ins = at.rgb * at.rgb * 6.0 * RIMK * key6(e, GAIN);
-			ins *= mix(vec3(1.0), vec3(1.15, 0.85, 0.55), prim * 0.8 + smog * 0.5);
-			col += ins * (1.0 + 0.6 * (th - 1.0)) * outside * ss(1.0, 1.0 + 0.4 / rad_px, r);
-		}
+		// round 2's halo: thin and bright at the limb, a wide faint skirt, strongest towards the sun and fading round to the night side
+		col += vec3(0.012, 0.018, 0.024) * outside;
+		float o = max(r - 1.0, 0.0);
+		vec2 pn = p / max(r, 1e-4);
+		float sun = ss(-0.35, 0.75, dot(pn, normalize(sun_dir.xy + vec2(1e-4))));
+		col += air * (exp(-o * mix(34.0, 17.0, clamp(th - 1.0, 0.0, 1.0))) * 0.75 + exp(-o * 8.0) * 0.10 * th) * (sun * 0.95 + 0.03) * outside;
 	}
-	if (r >= 1.0) {
-		// round 4: a soft blue halo outside the disc, strongest towards the sun and fading round to the night side (a floor of 15 %)
-		float dpx = (r - 1.0) * rad_px / ref;
-		float side = 0.15 + 0.85 * ss(-0.7, 0.7, dot(p / max(r, 1e-4), normalize(sun_dir.xy + vec2(1e-5))));
-		col += vec3(0.10, 0.24, 0.62) * 0.16 * exp(-dpx / (7.0 * th)) * side * (1.0 - 0.7 * prim) * key6(e, GAIN) / 0.9;
-	}
-	col = pow(aces(col), vec3(1.0 / 2.2));
+	col = pow(1.0 - exp(-col * 1.25), vec3(0.86));
 	if (spc > 0.01) {
 		// ring: 1.08 R, tilted, two lines (1.5 and 1 reference px), broken into segments, hidden behind the disc
 		float cr = cos(0.20), sr = sin(0.20);
