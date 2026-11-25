@@ -16,6 +16,8 @@ var render_size := Vector2i.ZERO:
 ## >= 0 freezes the clock (clouds and flicker); `spin` false stops the rotation, as the grey test needs.
 var frozen_clock := -1.0
 var spin := true
+## Test hook for clips: multiplies the rotation speed (1.0 in the game).
+var spin_scale := 1.0
 ## Extra longitude turn in degrees, added to the rest position. The grey test and the sheets sweep it.
 var phase_deg := 0.0
 ## Owner decision D4: the game's existing setting; callers may override it.
@@ -29,6 +31,10 @@ var debug_land := false:
 
 ## Shader debug view: 1 land mask, 2 tone-curve probe (n.x as grey).
 var debug_mode := 0
+## Evidence hooks (frames of the poles and of the whole disc): a full-disc framing and a tilt override. Defaults leave the start-screen layout untouched.
+var debug_center_frac := Vector2(-1.0, -1.0)
+var debug_radius_frac := -1.0
+var debug_tilt := -999.0
 var _clock := 0.0
 var _spin_deg := 0.0
 var _push := 0.0
@@ -124,7 +130,7 @@ func _process(delta: float) -> void:
 	else:
 		_clock = fposmod(_clock + delta, 3600.0)
 		if spin and not reduced_motion and not _focusing:
-			_spin_deg = fposmod(_spin_deg + delta * 360.0 / Geom.SPIN_PERIOD, 360.0)
+			_spin_deg = fposmod(_spin_deg + delta * spin_scale * 360.0 / Geom.SPIN_PERIOD, 360.0)
 	_apply()
 
 func _layout() -> void:
@@ -143,11 +149,13 @@ func _apply() -> void:
 	if not _ready_done:
 		return
 	var s := Vector2(_vp.size)
-	var rad := Geom.RADIUS_FRAC * s.y * (1.0 + _push)
+	var rad := (debug_radius_frac if debug_radius_frac > 0.0 else Geom.RADIUS_FRAC) * s.y * (1.0 + _push)
 	var center := Vector2(Geom.CENTER_FRAC.x * s.x, Geom.CENTER_FRAC.y * s.y)
+	if debug_center_frac.x >= 0.0:
+		center = Vector2(debug_center_frac.x * s.x, debug_center_frac.y * s.y)
 	var motion := 0.0 if reduced_motion else 1.0
 	var lon := (_home_solution.lon0 as float) + phase_deg + _spin_deg
-	var rot := Geom.basis_of(lon, _home_solution.tilt as float)
+	var rot := Geom.basis_of(lon, debug_tilt if debug_tilt > -900.0 else _home_solution.tilt as float)
 	var sun := Geom.sun_view(epoch)
 	var pm := _planet.material_override as ShaderMaterial
 	pm.set_shader_parameter("epoch", epoch)

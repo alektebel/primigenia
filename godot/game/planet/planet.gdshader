@@ -26,7 +26,7 @@ uniform int debug = 0;                        // 1 = land mask only (the "same w
 
 
 float ss(float a, float b, float x) { return smoothstep(a, b, x); }
-const float GAIN[6] = float[6](1.1, 0.76, 0.46, 0.93, 0.80, 0.74);   // sun irradiance multiplier per epoch (exposure is fixed within an epoch)
+const float GAIN[6] = float[6](1.1, 0.72, 0.43, 0.92, 0.76, 0.70);   // sun irradiance multiplier per epoch (exposure is fixed within an epoch)
 float key6(float e, float k[6]) {
 	float x = clamp(e, 0.0, 4.9999);
 	int i = int(floor(x));
@@ -84,7 +84,7 @@ void fragment() {
 	float coslat = sqrt(max(1.0 - w.y * w.y, 0.0));
 	float dfade = ss(0.30, 0.62, coslat);
 	vec4 geo = textureLod(geo_t, uv, lod2k);
-	vec4 dt = textureLod(detail_t, uv * vec2(16.0, 8.0), lod2k + 2.0);
+	vec4 dt = textureLod(detail_t, uv * vec2(16.0, 8.0), lod2k + 0.9);   // round 4: was +2, which blurred the ground; 8192 texels round the equator against about 5000 pixels needs about +0.7
 	// the coast is ragged at the scale of the tile, the same in every epoch
 	float cd = (geo.b - 0.5) * 64.0 + (dt.r - 0.5) * dfade * 9.0;
 	float lm = ss(-0.8, 0.8, cd);
@@ -131,14 +131,14 @@ void fragment() {
 	float steep = ss(0.9, 2.8, length((sl - 0.5) * 10.5));
 
 	// ---- ground: biomes by latitude, wetness and height, snow on the mountains, muted natural albedo (linear)
-	float pat = dt.a;
+	float pat = ss(0.22, 0.78, dt.a);   // round 4: sharper patches, as in round 2
 	float mlat = 0.5 + 0.35 * cos(radians(lat_deg * 6.0));   // wet at the equator and 60 degrees, dry at 30
-	float moist = clamp(geo.g * 0.75 + mlat * 0.55 - 0.04 - alt * 0.12, 0.0, 1.0);
+	float moist = clamp(geo.g * 0.75 + mlat * 0.55 - 0.04 - alt * 0.12 + (dt.a - 0.5) * 0.34, 0.0, 1.0);   // round 4: patches of forest, grass and dry ground
 	float cold = ss(50.0, 76.0, alat + 24.0 * alt);
-	vec3 desert = mix(vec3(0.36, 0.26, 0.145), vec3(0.50, 0.38, 0.21), pat);
-	vec3 steppe = mix(vec3(0.19, 0.17, 0.075), vec3(0.30, 0.27, 0.10), pat);
-	vec3 grass = mix(vec3(0.062, 0.150, 0.030), vec3(0.200, 0.270, 0.055), pat);
-	vec3 forest = mix(vec3(0.022, 0.075, 0.016), vec3(0.085, 0.155, 0.030), pat);
+	vec3 desert = mix(vec3(0.40, 0.28, 0.14), vec3(0.56, 0.41, 0.21), pat);
+	vec3 steppe = mix(vec3(0.22, 0.20, 0.075), vec3(0.36, 0.31, 0.10), pat);
+	vec3 grass = mix(vec3(0.060, 0.190, 0.028), vec3(0.290, 0.360, 0.060), pat);
+	vec3 forest = mix(vec3(0.026, 0.105, 0.018), vec3(0.130, 0.220, 0.036), pat);
 	vec3 boreal = mix(vec3(0.020, 0.040, 0.028), vec3(0.034, 0.056, 0.036), pat);
 	vec3 tundra = mix(vec3(0.095, 0.090, 0.068), vec3(0.150, 0.140, 0.105), pat);
 	vec3 rock = mix(vec3(0.105, 0.092, 0.082), vec3(0.205, 0.180, 0.160), pat * 0.7 + 0.3 * alt);
@@ -151,7 +151,7 @@ void fragment() {
 	float snow = ss(snowline, snowline + 0.14, alt + 0.10 * (dt.r - 0.5)) * (1.0 - 0.45 * steep);
 	vec3 ld = mix(mount, vec3(0.66, 0.68, 0.72), snow * veg);
 	vec3 rockp = mix(vec3(0.075, 0.062, 0.055), vec3(0.17, 0.145, 0.125), clamp(alt + 0.3 * geo.g + 0.25 * (dt.r - 0.5), 0.0, 1.0));   // primordial rock, no green
-	ld = mix(rockp, ld, veg) * (0.93 + 0.14 * dt.r);
+	ld = mix(rockp, ld, veg) * (0.52 + 0.96 * dt.r);   // round 4: mottled ground, as in round 2
 	ld = mix(ld, vec3(0.47, 0.38, 0.165), town * cv.r);
 	ld = mix(ld, vec3(0.16, 0.145, 0.125), net * (1.0 - 0.5 * spc) * cv.g * 0.7);
 	float riv = 1.0 - ss(0.25, 1.2, geo.a * 8.0);

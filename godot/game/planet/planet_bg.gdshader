@@ -14,7 +14,7 @@ uniform float rad_px = 533.0;
 
 const float RIMK = 3.2;
 const float BMAX = 1.01512;
-const float GAIN[6] = float[6](1.1, 0.76, 0.46, 0.93, 0.80, 0.74);
+const float GAIN[6] = float[6](1.1, 0.72, 0.43, 0.92, 0.76, 0.70);
 
 float ss(float a, float b, float x) { return smoothstep(a, b, x); }
 float key6(float e, float k[6]) {
