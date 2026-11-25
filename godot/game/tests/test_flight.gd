@@ -177,6 +177,19 @@ func _creature_wings(t) -> void:
 	t.check(absf(rep.ld - 11.0) < 0.25, "the vane flyer's best glide ratio is the table's 11 (got %.2f)" % rep.ld)
 	t.check(fm.takeoff(Vector3.ZERO, Vector3.ZERO, Vector2(0, 1)).ok, "the test flyer takes off from a standstill (burst)")
 	fc.free()
+	# the throw-test creature (docs/briefs/throw-test.md): two real arms and a wing that passes as flap-capable
+	var tg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/thrower.json"))
+	var tc = _creature(tg)
+	t.check(tc != null, "thrower.json loads in the creature builder")
+	if tc != null:
+		var trep := _model_for(tc).report()
+		t.check(trep.capability == "flap", "the thrower is flap-capable (%.0f W vs %.0f W, stall %.1f m/s)" % [trep.power, trep.p_req, trep.stall])
+		var arms := 0
+		for e in tc.parts:
+			if e.hooks.has("arm"):
+				arms += 1
+		t.eq(arms, 2, "the thrower has two arms")
+		tc.free()
 
 func _kinematics(t) -> void:
 	t.check(absf(LocoWing.beat_hz(1.0) - 4.5) < 1e-5, "beat frequency is 4.5 Hz at 1 kg")

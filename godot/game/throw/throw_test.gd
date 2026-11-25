@@ -9,7 +9,7 @@ extends Node3D
 const Math := preload("res://game/throw/throw_math.gd")
 const Pointer := preload("res://game/player/pointer.gd")
 
-const KEY := KEY_V                    # free in the input map and in code (G is gift)
+const ACTION := &"dev_throw"          # physical V, project.godot; shown in the key legend (G is gift)
 const PICKUP_S := 0.9                 # owner brief
 const THROW_S := 0.5                  # aim / wind-up / whip / follow-through; the stone leaves at RELEASE_AT
 const RECOVER_S := 0.8
@@ -20,8 +20,8 @@ const RANGE_MAX_M := 45.0
 const ELEV_DEG := 40                  # the launch.c vectors are at 40 degrees
 const ROCK_G := 1000                  # starting value: a 1 kg stone (plan vectors L1-L5 use 0.5-2 kg)
 const MUSCLE_SHARE := 0.15            # starting value: throw muscle as a share of body mass (plan clamp 0.04-0.20)
-const ARM_CAP := false                # false: the launch speed is the one that gives the asked range. true: also limited by launch.c's
-                                      # release speed for this body (starter D has a 0.2 m arm: 5.4 m/s, about 3 m). Open question for A1.
+const ARM_CAP := true                 # the launch speed is the one that gives the asked range, but never above launch.c's release speed for this body
+                                      # (false: charge alone sets the range, whatever the arm). starter D's 0.2 m arm gives about 3 m with the cap.
 const BRACE_PM := 200                 # starting value
 const MAX_STONES := 64
 const SUBSTEP := 1.0 / Math.SUBSTEP_HZ
@@ -45,6 +45,7 @@ var thrown_total := 0
 var last_throw: Dictionary = {}       # {v, range_m, release, heading, can_lift, tip} of the last throw
 var _arm_node: Node3D = null
 var _hand_local := Vector3.ZERO
+var _tip_reach := 0.0                 # shoulder to the farthest vertex of the arm, metres (launch.c's limb length)
 var _arm_body = null
 var _held: MeshInstance3D = null
 var _ring: MeshInstance3D
@@ -58,6 +59,8 @@ var _cancel_on_up := false
 var _stone_mat: StandardMaterial3D
 var _arm_theta := 0.0
 var _arm_psi := 0.0
+var _twist := 0.0                     # body turn about the vertical (rad), written on the creature's body_root
+var _twist_w := 0.0                   # coil weight: 0 rest, +toward the aim, -away (wind-up)
 var _arm_driven := false
 
 func setup(isl) -> void:
@@ -136,6 +139,7 @@ func _resolve_arm() -> void:
 	_arm_body = host.body
 	_arm_node = best.hooks.arm
 	_hand_local = _find_hand(_arm_node)
+	_tip_reach = _find_tip(_arm_node)
 
 ## The hand: the centre of the arm's mesh that is farthest from the shoulder (arm node origin), in arm space.
 func _find_hand(arm: Node3D) -> Vector3:
@@ -152,6 +156,18 @@ func _find_hand(arm: Node3D) -> Vector3:
 			best = c
 	return best
 
+func _find_tip(arm: Node3D) -> float:
+	var far := 0.0
+	var inv := arm.global_transform.affine_inverse()
+	for n in arm.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or mi.mesh.get_surface_count() == 0:
+			continue
+		var tr: Transform3D = inv * mi.global_transform
+		for v in (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+			far = maxf(far, (tr * v).length())
+	return far
+
 func has_arm() -> bool:
 	if _arm_node == null or not is_instance_valid(_arm_node) or _arm_body != _player_host().body:
 		_resolve_arm()
@@ -166,14 +182,14 @@ func body_inputs(release_h_m: float) -> Dictionary:
 	var morph = host.driver.controller.morph if host.driver.controller != null else null
 	var mass_kg: float = float(morph.mass) if morph != null else 20.0
 	var track: float = float(morph.track_width) if morph != null else 0.3
-	var limb: float = (_arm_node.global_transform.basis * _hand_local).length() if _arm_node != null else 0.6
+	var limb: float = _tip_reach if _tip_reach > 0.0 else 0.6
 	return {"body_g": int(mass_kg * 1000.0), "stance_mm": int(track * 500.0), "height_mm": int(release_h_m * 1000.0),
 		"limb_mm": int(limb * 1000.0), "muscle_g": int(mass_kg * 1000.0 * MUSCLE_SHARE), "rock_g": ROCK_G, "arms": 1, "brace_pm": BRACE_PM}
 
 # ---------------------------------------------------------------- input
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not enabled or not (event is InputEventKey) or event.physical_keycode != KEY or event.echo:
+	if not enabled or not (event is InputEventKey) or event.echo or not event.is_action(ACTION):
 		return
 	get_viewport().set_input_as_handled()
 	if event.pressed:
@@ -223,6 +239,7 @@ func _process(dt: float) -> void:
 	_arm_driven = phase != Ph.IDLE
 	if _arm_driven and _arm_node != null and is_instance_valid(_arm_node):
 		_arm_node.rotation = Vector3(_arm_theta, _arm_psi, 0.0)
+		_apply_twist()
 	_update_ring()
 	if phase == Ph.HOLD or phase == Ph.PICKUP or phase == Ph.THROW:
 		_hud.queue_redraw()
@@ -248,9 +265,12 @@ func _advance(dt: float) -> void:
 		Ph.HOLD:
 			charge = clampf(t / CHARGE_S, 0.0, 1.0)
 			_arm_theta = -1.15 - 0.45 * charge
-			_arm_psi = _aim_psi()
+			_twist_w = lerpf(_twist_w, 0.6, minf(1.0, dt * 8.0))        # the body turns toward the aim while it is held
+			_arm_psi = _shoulder_psi()
 		Ph.THROW:
 			_arm_theta = _throw_theta(t)
+			_twist_w = _throw_twist(t)
+			_arm_psi = _shoulder_psi()
 			if not _released and t >= RELEASE_AT:
 				_released = true
 				_launch()
@@ -263,6 +283,7 @@ func _advance(dt: float) -> void:
 			var k := 1.0 - pow(1.0 - u, 3.0)       # ease-out
 			_arm_theta = lerpf(_recover_from, 0.0, k)
 			_arm_psi = lerpf(_arm_psi, 0.0, k)
+			_twist_w = lerpf(_twist_w, 0.0, k)
 			if t >= RECOVER_S:
 				phase = Ph.IDLE
 				t = 0.0
@@ -287,6 +308,31 @@ func _throw_theta(tt: float) -> float:
 		return lerpf(-2.4, -0.35, pow((tt - 0.18) / (RELEASE_AT - 0.18), 1.6))
 	return lerpf(-0.35, 1.2, _ease((tt - RELEASE_AT) / (THROW_S - RELEASE_AT)))
 
+## Body coil: turns away from the aim while the arm winds up (0.18 s), whips round past the aim with the arm, holds through the follow-through.
+func _throw_twist(tt: float) -> float:
+	if tt < 0.18:
+		return lerpf(0.6, -0.55, _ease(tt / 0.18))
+	if tt < RELEASE_AT:
+		return lerpf(-0.55, 1.0, pow((tt - 0.18) / (RELEASE_AT - 0.18), 1.4))
+	return 1.0
+
+func _rel_yaw() -> float:
+	var h := heading_xz()
+	return wrapf(atan2(h.x, h.y) - _player_host().rotation.y, -PI, PI)
+
+## The body turn: a share of the angle to the aim, at least 0.6 rad so the coil reads when the aim is straight ahead.
+func _apply_twist() -> void:
+	var rel := clampf(_rel_yaw(), -1.2, 1.2)
+	var dir := 1.0 if rel >= 0.0 else -1.0
+	_twist = dir * maxf(absf(rel) * 0.7, 0.6) * _twist_w
+	var host = _player_host()
+	if host != null and host.body != null and "body_root" in host.body and host.body.body_root != null:
+		host.body.body_root.rotation.y = _twist
+
+## The shoulder takes what the body turn leaves of the angle to the aim.
+func _shoulder_psi() -> float:
+	return clampf(_rel_yaw() - _twist, -1.4, 1.4) * 0.9
+
 static func _ease(x: float) -> float:
 	x = clampf(x, 0.0, 1.0)
 	return 1.0 - pow(1.0 - x, 3.0)
@@ -294,6 +340,10 @@ static func _ease(x: float) -> float:
 func _reset_pose() -> void:
 	_arm_theta = 0.0
 	_arm_psi = 0.0
+	_twist_w = 0.0
+	var host = _player_host()
+	if host != null and host.body != null and "body_root" in host.body and host.body.body_root != null:
+		host.body.body_root.rotation.y = 0.0
 	if _arm_node != null and is_instance_valid(_arm_node) and _arm_driven:
 		_arm_node.rotation = Vector3.ZERO
 	_arm_driven = false
@@ -318,12 +368,6 @@ func heading_xz() -> Vector2:
 		if q.length() > 0.2:
 			d = q
 	return d.normalized()
-
-func _aim_psi() -> float:
-	var h := heading_xz()
-	var host = _player_host()
-	var yaw := atan2(h.x, h.y)
-	return clampf(wrapf(yaw - host.rotation.y, -PI, PI), -1.4, 1.4) * 0.8
 
 func range_for_charge(c: float) -> float:
 	return lerpf(RANGE_MIN_M, RANGE_MAX_M, clampf(c, 0.0, 1.0))
@@ -400,7 +444,7 @@ func _launch() -> void:
 	var hx := clampi(roundi(h.x * 32768.0), -32768, 32768)
 	var hz := clampi(roundi(h.y * 32768.0), -32768, 32768)
 	spawn_stone(o, v, hx, hz)
-	last_throw = {"v": v, "v_need": v_need, "v_cap": int(calc.v), "range_m": rng_m, "release": o, "heading": h, "tip_state": int(calc.tip_state), "lift_pm": int(calc.lift_pm), "capped": v < v_need}
+	last_throw = {"rel_h": rel_h, "v": v, "v_need": v_need, "v_cap": int(calc.v), "range_m": rng_m, "release": o, "heading": h, "tip_state": int(calc.tip_state), "lift_pm": int(calc.lift_pm), "capped": v < v_need}
 	if v < v_need:
 		say("arm limit: %.1f m/s (wanted %.1f)" % [v / 1000.0, v_need / 1000.0])
 	_drop_held()

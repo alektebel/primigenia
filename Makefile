@@ -440,8 +440,8 @@ godot-devtools-test: godot
 .PHONY: godot-throw-test
 godot-throw-test: godot
 	nice -n 19 timeout 120 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/throw/tests/throw_math_test.gd
-	nice -n 19 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/throw/tests/throw_play_test.gd -- --genome=res://game/data/starters/d_knuckle.json --mode=on
-	nice -n 19 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/throw/tests/throw_play_test.gd -- --genome=res://game/data/starters/d_knuckle.json --mode=off
+	nice -n 19 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/throw/tests/throw_play_test.gd -- --genome=res://game/data/thrower.json --mode=on
+	nice -n 19 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/throw/tests/throw_play_test.gd -- --genome=res://game/data/thrower.json --mode=off
 	nice -n 19 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/throw/tests/throw_play_test.gd -- --genome=res://game/data/starters/b_runner.json --mode=on
 godot-devtools-evidence: godot
 	@mkdir -p docs/evidence/godot/devtools

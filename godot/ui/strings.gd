@@ -412,6 +412,7 @@ const LEGEND_ES := {
 	"Step one tick (paused)": "Avanzar un tic (en pausa)",
 	"Swap tuning A/B": "Cambiar ajuste A/B",
 	"Tuning panel": "Panel de ajustes",
+	"Throw a stone (hold: pick up and charge, release: throw; F10 > creature > throw test)": "Lanzar una piedra (mantén: recoge y carga, suelta: lanza; F10 > creature > throw test)",
 	"1-4 (card)": "1-4 (tarjeta)",
 	"T (card)": "T (tarjeta)",
 	"Tab (card)": "Tab (tarjeta)",

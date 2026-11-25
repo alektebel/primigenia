@@ -128,6 +128,8 @@ func _run() -> void:
 	var rng_c: float = tt.range_for_charge(tt.charge)
 	var t_theta_min := 0.0
 	var t_theta_max := -9.0
+	var tw_min := 0.0
+	var tw_max := 0.0
 	tt.release()
 	check(tt.phase == tt.Ph.THROW, "V released: throw starts")
 	n = 0
@@ -137,6 +139,8 @@ func _run() -> void:
 		await tick()
 		n += 1
 		t_theta_min = minf(t_theta_min, tt._arm_node.rotation.x)
+		tw_min = minf(tw_min, tt._twist)
+		tw_max = maxf(tw_max, tt._twist)
 		t_theta_max = maxf(t_theta_max, tt._arm_node.rotation.x)
 		if rel_n < 0 and tt.stones.size() > st0:
 			rel_n = n
@@ -144,6 +148,7 @@ func _run() -> void:
 	check(absf(n * DT - 0.5) <= 2 * DT, "throw (aim, wind-up, whip) lasts 0.5 s (%.3f)" % (n * DT))
 	check(rel_n > 0 and absf(rel_n * DT - 0.3) <= 2 * DT, "the stone leaves the hand mid-whip at 0.3 s")
 	check(t_theta_min < -2.0 and t_theta_max > 1.0, "the arm winds up behind (%.2f) and follows through (%.2f)" % [t_theta_min, t_theta_max])
+	check(tw_max - tw_min > 0.8 and absf(tt._twist) <= 1.3, "the body coils and turns through the throw (twist %.2f to %.2f rad)" % [tw_min, tw_max])
 	check(tt._held == null, "no stone left in the hand")
 	n = 0
 	while tt.phase == tt.Ph.RECOVER and n < 200:
@@ -193,6 +198,31 @@ func _run() -> void:
 		var v := Math.speed_for_range(int(want * 1000.0), 40, 1500, 1000)
 		var f := Math.fly(v, 40, 1500, 1000, 32768, 0)
 		check(absf(f.land_x / 1000.0 - want) < 0.5, "charge %.1f asks %.0f m and the maths gives %.2f m" % [ch, want, f.land_x / 1000.0])
+	# ---- 2b. with the arm cap, a short and a full charge reach 20 and 45 m on flat ground (the maths of the throw that was just made)
+	var capped_any := false
+	var ranges := []
+	for hold_frames in [0, 90]:
+		tt.press()
+		var guard := 0
+		while tt.phase != tt.Ph.HOLD and guard < 200:
+			await tick()
+			guard += 1
+		await tick(hold_frames)
+		var ch2: float = tt.charge
+		tt.release()
+		guard = 0
+		while tt.phase != tt.Ph.IDLE and guard < 400:
+			await tick()
+			guard += 1
+		var lt: Dictionary = tt.last_throw
+		var flat := Math.fly(int(lt.v), 40, int(float(lt.rel_h) * 1000.0), 1000, 32768, 0)
+		ranges.append(float(flat.land_x) / 1000.0)
+		print("charge %.2f: asked %.1f m, v %d (need %d, arm cap %d) -> flat-ground range %.1f m, limb %.2f m" % [ch2, lt.range_m, lt.v, lt.v_need, lt.v_cap, float(flat.land_x) / 1000.0, tt._tip_reach])
+		capped_any = capped_any or bool(lt.capped)
+	check(tt.ARM_CAP, "ARM_CAP is on by default")
+	check(float(ranges[0]) >= 19.0 and float(ranges[0]) <= 21.5, "a short charge throws about 20 m with the cap (%.1f m)" % float(ranges[0]))
+	check(float(ranges[1]) >= 43.0 and float(ranges[1]) <= 46.0 and not capped_any, "a full charge throws about 45 m and the arm limit does not bite (%.1f m)" % float(ranges[1]))
+	check(tt._tip_reach >= 0.6 and tt._tip_reach <= 0.85, "the arm reaches 0.6-0.85 m shoulder to tip (%.2f m)" % tt._tip_reach)
 	# ---- 3. a trunk stops a stone
 	var trunk := {}
 	tt._build_grid()

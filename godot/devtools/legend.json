@@ -41,6 +41,7 @@
     "dev_sites": {"label": "Sites and bookmarks", "group": "Dev tools", "dev": true, "contexts": ["walk", "fight"]},
     "dev_bookmark": {"label": "Bookmark here", "group": "Dev tools", "dev": true, "contexts": ["walk", "fight"]},
     "dev_tuning": {"label": "Tuning panel", "group": "Dev tools", "dev": true, "contexts": ["walk", "fight"]},
+    "dev_throw": {"label": "Throw a stone (hold: pick up and charge, release: throw; F10 > creature > throw test)", "group": "Dev tools", "dev": true, "contexts": ["walk"]},
     "dev_ab_swap": {"label": "Swap tuning A/B", "group": "Dev tools", "dev": true, "contexts": ["walk", "fight"]},
     "dev_quicksave": {"label": "Quick save scenario", "group": "Dev tools", "dev": true, "contexts": ["walk", "fight"]},
     "dev_quickload": {"label": "Scenario picker", "group": "Dev tools", "dev": true, "contexts": ["walk", "fight"]},
