@@ -9,6 +9,11 @@ extends Node3D
 
 signal finished
 
+## Dev option "hatch" (F10): which hatch plays. `current` is the A73 original and stays the default until the owner picks;
+## wriggle / burst / peck are the candidates in hatch_anim.gd (brief docs/briefs/hatch-anim.md).
+const VERSIONS := ["current", "wriggle", "burst", "peck"]
+static var version := "current"
+
 const DURATION := 3.6
 const T_FRAME := 0.55          # camera arrives
 const T_WOBBLE := 0.45         # egg starts to rock
@@ -44,6 +49,8 @@ var _chase_was := true
 var _burst_done := false
 var _hint: Label
 var _rng := RandomNumberGenerator.new()
+var _anim                         # hatch_anim.gd when a candidate version plays
+var _tb := T_BURST                # when the shell gives way (camera knock)
 
 ## `force` plays it even headless (tests); otherwise a headless run skips straight to `finished`.
 func start(isl: Node3D, force := false) -> void:
@@ -66,7 +73,16 @@ func start(isl: Node3D, force := false) -> void:
 	_chase_was = island.chase_enabled
 	island.chase_enabled = false
 	island.add_child(self)
-	_build_egg()
+	if version != "current" and version in VERSIONS:
+		_anim = preload("res://game/stage/hatch_anim.gd").new()
+		_anim.setup(self, host, version)
+		_egg_h = _anim.egg_h
+		_tb = _anim.t_open
+		_focus = _base + Vector3.UP * maxf(_egg_h, host.height()) * 0.5
+		_dir = _anim.cam_dir
+		_dist = clampf(maxf(_egg_h, host.height()) * 3.3, 2.8, 10.0)
+	else:
+		_build_egg()
 	_build_hint()
 
 func _build_egg() -> void:
@@ -169,11 +185,14 @@ func _process(dt: float) -> void:
 		return
 	t += dt
 	_camera(t)
-	_egg_step(t)
-	if t >= T_BURST and not _burst_done:
-		_do_burst()
-	_pieces_step(dt)
-	_creature_step(t)
+	if _anim != null:
+		_anim.step(t)
+	else:
+		_egg_step(t)
+		if t >= T_BURST and not _burst_done:
+			_do_burst()
+		_pieces_step(dt)
+		_creature_step(t)
 	if _hint != null:
 		_hint.modulate.a = clampf(1.0 - (t - 2.6) / 0.4, 0.0, 1.0) * clampf(t / 0.4, 0.0, 1.0)
 	if t >= DURATION:
@@ -190,8 +209,8 @@ func _camera(tt: float) -> void:
 	var k := _out(tt / T_FRAME)
 	var back := _out((tt - T_BACK) / (DURATION - T_BACK))
 	var shake := Vector3.ZERO
-	if tt > T_CRACK and tt < T_BURST + 0.35:        # a small knock at the burst: a decaying sine, no random numbers
-		var a: float = 0.02 * _egg_h * (1.0 if tt < T_BURST else (1.0 - (tt - T_BURST) / 0.35))
+	if tt > _tb - 0.6 and tt < _tb + 0.35:        # a small knock at the burst: a decaying sine, no random numbers
+		var a: float = 0.02 * _egg_h * (1.0 if tt < _tb else (1.0 - (tt - _tb) / 0.35))
 		shake = Vector3(sin(tt * 61.0), cos(tt * 47.0), 0.0) * a
 	var cur := _cam_from.interpolate_with(target, k)
 	cur.origin += cur.basis * shake
@@ -297,6 +316,8 @@ func _finish() -> void:
 	if done:
 		return
 	done = true
+	if _anim != null:
+		_anim.finish()
 	if host != null and is_instance_valid(host):
 		host.visible = true
 		host.scale = Vector3.ONE

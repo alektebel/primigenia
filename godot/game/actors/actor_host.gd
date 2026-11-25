@@ -38,6 +38,8 @@ func visual_interval(camera: Camera3D, player_distance: float) -> int:
 
 ## Root motion always follows C. Invisible time is discarded; resume resets feet at the current root.
 func update_visual(dt: float, s: Dictionary, ctx: Dictionary, interval: int, frame: int) -> void:
+	if has_meta(&"hatch_hold"):         # the hatch animation owns the transform (game/stage/hatch_anim.gd); the pose stays as it was
+		return
 	if interval == 0:
 		position = s.pos
 		rotation = Vector3(0, s.yaw, 0)
