@@ -38,6 +38,9 @@ Council (lore-exo autoloop) **paused**: all chair/referee quotas out. Recommende
 - B1 risks: far GO into the cave refused (7.8 m nav cells); 2-legged bodies can't use the three passes; uncached gen ~10.5 s (W13 limit); lake water-quad shows a pale rectangle; first cave ~370 m from the nest.
 - `make terrain-test` → `terrain-metrics` seed 31337 (Rb 6.0036 > 5.5), stale pin; recommend widening.
 
+## After M3 (owner 2026-11-25)
+Measure creature meshes crossing ground, rocks and trunks on Star massif: worst depth by body part (max, not p95), random bodies, slopes, turns, attacks; list the wanted overlaps (bites, grabs, digging, wading). Measurement only; the fix (a last correction after animation) is decided from it.
+
 ## Design queue (one study at a time, A60)
 **start page: planet in six epochs, galaxy opening (`docs/briefs/start-page.md`, owner 2026-11-25; plan awaits confirmation)** · rolling (A90) → v1 giant (A88) → lasing crystal (A87) → three-worlds feel lab (A93) → torn-in-two study (A100) → trap burrowers (note 396323) → end-of-stage recap with a 16-type creature personality (owner idea 2026-11-25, playtest file P5). DESIGN entries: up to A103.
 
