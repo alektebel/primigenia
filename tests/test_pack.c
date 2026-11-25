@@ -374,11 +374,81 @@ static void step3(void){
     }
 }
 
+/* ---- step 4: bots, threat, no body block ---- */
+static void step4(void){
+    /* each companion has its own bot stream; the world's streams draw nothing for it */
+    {
+        const Spot c[3]={{3,6,0},{2,-5,0},{2,-5,3}};
+        arena(c,3,0);
+        w.wild[0].profile.hp=w.wild[0].hp=100000;w.debug_flags|=CP_STAGE_FLAG_GOD;
+        const CpRng spawn0=w.spawn_rng,roam0=w.roam_rng;
+        assert(cp_stage_command(&w,"attack #1 bite")==0);
+        steps(100);
+        assert(w.combat.n==4&&w.pack.mode[0]==CP_PACK_FIGHT&&w.pack.mode[1]==CP_PACK_FIGHT);
+        assert(memcmp(&spawn0,&w.spawn_rng,sizeof spawn0)==0&&memcmp(&roam0,&w.roam_rng,sizeof roam0)==0);
+        assert(memcmp(&w.pack.bot[0].rng,&w.pack.bot[1].rng,sizeof(CpRng))&&memcmp(&w.pack.bot[0].rng,&w.bot.rng,sizeof(CpRng)));
+        assert(w.pack.bot[0].kind>=0&&w.pack.bot[1].kind>=0);
+        PASS("each companion has its own bot stream; the world's streams are not drawn from");
+    }
+    /* the wild goes for the nearer fighter; threat can change that */
+    {
+        const Spot c[2]={{3,4,0},{2,7,0}};   /* the enemy 4 m ahead, the friend 3 m behind the enemy: the friend is nearer to it */
+        arena(c,2,1);
+        w.debug_flags|=CP_STAGE_FLAG_GOD;
+        w.wild[0].profile.hp=w.wild[0].hp=100000;
+        int target=0;
+        for(int t=0;t<200&&!target;t++){cp_stage_step(&w,NULL);if(w.active>=0&&w.pack.mode[0]==CP_PACK_FIGHT&&w.combat.c[1].verb_target==2)target=1;}
+        assert(target&&w.pack.foe==2);
+        PASS("the wild attacks the friend that is nearer to it");
+    }
+    {
+        const Spot c[2]={{3,4,0},{2,-3,0}};   /* the player is nearer */
+        arena(c,2,1);
+        w.debug_flags|=CP_STAGE_FLAG_GOD;
+        w.wild[0].profile.hp=w.wild[0].hp=100000;
+        for(int t=0;t<200&&w.pack.mode[0]!=CP_PACK_FIGHT;t++)cp_stage_step(&w,NULL);
+        assert(w.pack.mode[0]==CP_PACK_FIGHT&&w.pack.foe==0&&w.combat.c[1].verb_target<=0);
+        w.pack.threat[2]=60;   /* the friend has been hurting it */
+        steps(2);
+        assert(w.pack.foe==2);
+        w.pack.threat[2]=0;w.pack.threat[0]=200;
+        steps(2);
+        assert(w.pack.foe==0);
+        PASS("the wild picks its target by threat and nearness, with a margin before it switches");
+    }
+    /* friends do not push the player: the player's position follows its own order only */
+    {
+        const Spot c[2]={{3,8,0},{2,0,0}};
+        arena(c,2,0);
+        w.wild[1].x=0.1f;   /* standing almost on the player */
+        w.wild[0].profile.hp=w.wild[0].hp=100000;w.debug_flags|=CP_STAGE_FLAG_GOD;
+        assert(cp_stage_command(&w,"attack #1 bite")==0);
+        steps(4);
+        assert(w.pack.mode[0]==CP_PACK_FIGHT&&w.combat.ally_pass==1);
+        PASS("a friend on top of the player joins without pushing it");
+    }
+    /* the whole fight with companions is deterministic across runs */
+    {
+        uint64_t a[200],b[200];
+        for(int rep=0;rep<2;rep++){
+            const Spot c[3]={{3,7,0},{2,-5,1},{2,-5,-2}};
+            arena(c,3,1);
+            w.wild[0].profile.hp=w.wild[0].hp=300;w.debug_flags|=CP_STAGE_FLAG_GOD;
+            cp_stage_command(&w,"attack #1 bite");
+            for(int t=0;t<200;t++)(rep?b:a)[t]=cp_stage_step(&w,NULL);
+        }
+        assert(!memcmp(a,b,sizeof a));
+        PASS("a pack fight is deterministic");
+    }
+}
+
+
 int main(void){
     step1();
     step2();
     step2_field();
     step3();
+    step4();
     printf("pack: all passed\n");
     return 0;
 }
