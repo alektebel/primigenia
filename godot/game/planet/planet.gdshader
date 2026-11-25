@@ -121,7 +121,7 @@ void fragment() {
 	// ---- ground by moisture (baked: wind-carried from the sea, rained out by mountains), latitude and height
 	float pat = dt.a;
 	float mlat = 0.5 + 0.35 * cos(radians(lat_deg * 6.0));
-	float moist = clamp(geo.g * 1.05 + 0.12 * mlat - 0.04 - alt * 0.08 + (pat - 0.5) * 0.26, 0.0, 1.0);
+	float moist = clamp(geo.g * 1.05 + 0.12 * mlat + 0.03 - alt * 0.07 + (pat - 0.5) * 0.26, 0.0, 1.0);
 	float cold = ss(50.0, 76.0, alat + 24.0 * alt);
 	vec3 rockp = mix(vec3(0.15, 0.125, 0.11), vec3(0.28, 0.24, 0.21), clamp(alt + 0.3 * geo.g + 0.25 * (dt.r - 0.5), 0.0, 1.0));
 	vec3 desert = mix(vec3(0.46, 0.34, 0.18), vec3(0.58, 0.44, 0.24), ss(0.40, 0.80, pat));
@@ -184,7 +184,7 @@ void fragment() {
 	lit = mix(lit, vec3(0.52, 0.42, 0.29) * (day + 0.01), smog * 0.22);
 	// round 4, Cell: the sea is not flat black, the murk lights it faintly; the glow of the cracks lights the murk over the night side
 	lit += (1.0 - lm) * prim * vec3(0.030, 0.015, 0.008) * (0.30 + 0.70 * day) * (1.0 + 1.2 * pow(1.0 - n.z, 2.0)) * gain * 0.4;
-	lit += prim * vec3(0.0035, 0.0016, 0.0008) * (1.0 + 0.8 * lm) * night;
+	lit += prim * vec3(0.0035, 0.0016, 0.0008) * (1.0 + 0.8 * lm) * night + (1.0 - lm) * prim * vec3(0.010, 0.0045, 0.0022) * night;
 	// lava (Cell): thin cracks from the fine tile under a coarse mask, never on the limb
 	float ridge = 1.0 - abs(2.0 * dt.r - 1.0);
 	float lava = prim * (0.62 * pow(ridge, 22.0) * ss(0.25, 0.60, cv.b) + 0.26 * cv.a) * lm * (1.0 - ss(0.94, 1.0, rr));
@@ -203,7 +203,7 @@ void fragment() {
 	float flick = mix(1.0, 0.8 + 0.2 * sin(clock * 18.85 + (uv.x * 40.0 + uv.y * 60.0)), motion);
 	vec3 glow = vec3(1.0, 0.50, 0.16) * fire * low * lt.r * 0.60 * flick;
 	glow += vec3(1.0, 0.66, 0.30) * town * low * lt.g * 7.4 * (1.0 - 0.55 * net);
-	glow += vec3(1.0, 0.78, 0.48) * net * low * lt.b * 0.95 * (1.0 - 0.45 * spc);
+	glow += vec3(1.0, 0.78, 0.48) * net * low * lt.b * 1.25 * (1.0 - 0.45 * spc);
 	glow += spc * lt.a * (vec3(1.0, 0.90, 0.72) * 3.6 * low + vec3(0.75, 0.90, 1.0) * 0.7 * sea_w);
 	glow *= night * (1.0 - cld * 0.45) * (1.0 - 0.6 * ss(0.9, 1.0, rr));
 	vec3 gd = pow(aces(glow), vec3(1.0 / 2.2));
