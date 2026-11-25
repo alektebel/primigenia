@@ -1,9 +1,13 @@
 extends Control
-## The ability petals (docs/godot/UI-DIEGETIC.md 7.4): the moves on keys 1-4 as small glyph discs on an arc above the
-## target, left to right, with their key under them; in Befriend a smaller gift petal (G, H cycles the item). Replaces the
-## bottom hotbar and its cooldown sweeps. A petal is a smoke disc, an outline in the mode colour (the role shape in Attack),
-## the glyph in bone and the key. Cooling down: the outline is only the recharged part and closes. Not enough stamina:
-## dashed and dim. Empty slot: a dashed circle. Pure drawing and hit testing; the UI feeds it.
+## The ability petals (docs/godot/UI-DIEGETIC.md 7.4): the moves on keys 1-4 as small glyph discs, left to right, with
+## their key under them; in Befriend a smaller gift petal (G, H cycles the item). In Befriend they sit on an arc above the
+## target; in Attack (A142, A143) they are the attack bar, a row at the bottom centre of the screen in slot order.
+## A petal is a smoke disc, an outline in the mode colour (the role shape in Attack), the glyph in bone and the key.
+## Attack bar states: a move with a cooldown shows its charge as a colour fill that rises from the bottom of the icon to the
+## top (1 - the fraction left), with a clear bone edge at the top of the fill and a short soft flash when it is ready;
+## a move without a cooldown has no fill. Too little stamina: dashed outline and a bolt badge. Out of range: solid dim
+## outline and a double chevron badge. Empty slot: a dashed circle. An early press shakes the slot. Pure drawing and
+## hit testing; the UI feeds it.
 
 const Palette := preload("res://ui/palette.gd")
 const Style := preload("res://ui/style.gd")
@@ -18,12 +22,21 @@ signal gift_cycled
 const R_PETAL := 20.0
 const R_GIFT := 15.0
 const SPACING := 28.0
+# The attack bar (starting values; the 4-resolution layout test checks them).
+const R_BAR := 24.0                    # slot radius (u)
+const STEP_BAR := 60.0                 # distance between slot centres (u)
+const BAR_LIFT := 140.0                # slot centre above the bottom edge (u): clear of the whisper and hint lines
+const FILL_ALPHA := 0.5
+const FLASH_S := 0.22
 
 var centre := Vector2.ZERO
 var body_half_height := 90.0
 var mode: StringName = Modes.NONE
 var items: Array = []                  # [{id, name, role, enabled, empty, stamina}]
 var cooldowns: Array = []
+var conditions: Array = []             # per slot: "" | "stamina" | "range" (what keeps a ready move from firing)
+var view_size := Vector2.ZERO          # tests: the screen size to lay out for (0 = the viewport)
+var draw_glyphs := true                # tests switch the glyph off to measure the fill
 var likes: Array = []
 var dislikes: Array = []
 var gift_item := -1                    # Modes.ITEMS index; -1 hides the gift petal
@@ -35,6 +48,8 @@ var _alpha := 0.0
 var _rise_t := 0.0
 var _pressed_t: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _shake: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _flash: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _was_cooling: Array[bool] = [false, false, false, false]
 var _gift_glyph_t := 1.0
 var _press_consumed := false
 
@@ -56,7 +71,7 @@ func glyph_at(i: int) -> String:
 		return ""
 	return Glyphs.for_move(String(items[i].id))
 
-## ready / cooling / off / empty / active
+## ready / cooling / off / empty / active / tired (no stamina) / far (out of range)
 func state_at(i: int) -> StringName:
 	if i < 0 or i >= items.size():
 		return &"empty"
@@ -69,7 +84,26 @@ func state_at(i: int) -> StringName:
 		return &"off"
 	if cooldown_at(i) > 0.001:
 		return &"cooling"
+	match condition_at(i):
+		"stamina":
+			return &"tired"
+		"range":
+			return &"far"
 	return &"ready"
+
+func condition_at(i: int) -> String:
+	return String(conditions[i]) if i >= 0 and i < conditions.size() else ""
+
+## True when the move has a cooldown at all (a move without one never shows a fill).
+func has_cooldown(i: int) -> bool:
+	return i >= 0 and i < items.size() and int(items[i].get("cooldown", 0)) > 0 and not bool(items[i].get("empty", false))
+
+## How much of the icon is coloured: 1 - the fraction still to wait. -1 for a move without a cooldown.
+func charge_at(i: int) -> float:
+	return 1.0 - cooldown_at(i) if bar_mode() and has_cooldown(i) else -1.0
+
+func bar_mode() -> bool:
+	return mode == Modes.ATTACK
 
 func cooldown_at(i: int) -> float:
 	return clampf(float(cooldowns[i]), 0.0, 1.0) if i >= 0 and i < cooldowns.size() else 0.0
@@ -95,6 +129,15 @@ func set_items(list: Array, new_mode: StringName) -> void:
 
 func set_cooldowns(fracs: Array) -> void:
 	cooldowns = fracs
+	for i in 4:
+		var now := cooldown_at(i) > 0.001
+		if _was_cooling[i] and not now and has_cooldown(i):
+			_flash[i] = FLASH_S
+		_was_cooling[i] = now
+
+## What keeps each slot from firing although it is not cooling: "stamina", "range" or "".
+func set_conditions(list: Array) -> void:
+	conditions = list
 
 func set_gift(item: int, n: int) -> void:
 	if item != gift_item:
@@ -103,7 +146,11 @@ func set_gift(item: int, n: int) -> void:
 	gift_count = n
 
 func press(i: int) -> void:
-	if i >= 0 and i < 4:
+	if i < 0 or i >= 4:
+		return
+	if bar_mode() and (cooldown_at(i) > 0.001 or condition_at(i) != ""):
+		refuse(i)                      # an early press is refused: the slot shakes, nothing lights up
+	else:
 		_pressed_t[i] = 0.18
 
 func refuse(i: int) -> void:
@@ -115,7 +162,31 @@ func refuse(i: int) -> void:
 func petal_radius() -> float:
 	return clampf(body_half_height + Style.u(62.0), Style.u(84.0), Style.u(150.0))
 
+func _view() -> Vector2:
+	if view_size != Vector2.ZERO:
+		return view_size
+	return get_viewport_rect().size if is_inside_tree() else Vector2(1280, 720)
+
+func _bar_step() -> float:
+	return minf(Style.u(STEP_BAR), _view().x * 0.2)
+
+## Centre of slot i in the attack bar: bottom centre, in slot order (slot 1 on the left).
+func bar_pos(i: int) -> Vector2:
+	var v := _view()
+	var n := maxi(items.size(), 4)
+	return Vector2(v.x * 0.5 + (float(i) - (n - 1) * 0.5) * _bar_step(), v.y - Style.u(BAR_LIFT))
+
+## The rectangle the bar occupies: slot discs with their badges above and their keys below.
+func bar_rect() -> Rect2:
+	var n := maxi(items.size(), 4)
+	var r := Style.u(R_BAR) * 1.2
+	var a := bar_pos(0)
+	var b := bar_pos(n - 1)
+	return Rect2(Vector2(a.x - r, a.y - r - Style.u(6.0)), Vector2(b.x - a.x + 2.0 * r, 2.0 * r + Style.u(6.0) + Style.u(24.0)))
+
 func petal_pos(i: int) -> Vector2:
+	if bar_mode():
+		return bar_pos(i)
 	var n := maxi(items.size(), 1)
 	var a := (float(i) - (n - 1) * 0.5) * SPACING
 	return _clamp_margin(Style.on_circle(centre, petal_radius(), a))
@@ -124,7 +195,7 @@ func gift_pos() -> Vector2:
 	return _clamp_margin(Style.on_circle(centre, petal_radius(), 74.0))
 
 func _clamp_margin(p: Vector2) -> Vector2:
-	var vp := get_viewport_rect().size if is_inside_tree() else Vector2(1280, 720)
+	var vp := _view()
 	var m := Style.u(24.0 + R_PETAL)
 	return Vector2(clampf(p.x, m, vp.x - m), clampf(p.y, m, vp.y - m - Style.u(14.0)))
 
@@ -134,7 +205,7 @@ func petal_at(pos: Vector2) -> int:
 	for i in items.size():
 		if bool(items[i].get("empty", false)) and false:
 			continue
-		if pos.distance_to(petal_pos(i)) <= Style.u(22.0):
+		if pos.distance_to(petal_pos(i)) <= Style.u(R_BAR + 2.0 if bar_mode() else 22.0):
 			return i
 	if gift_visible() and pos.distance_to(gift_pos()) <= Style.u(R_GIFT + 6.0):
 		return 100
@@ -173,6 +244,7 @@ func _process(dt: float) -> void:
 	for i in 4:
 		_pressed_t[i] = maxf(_pressed_t[i] - dt, 0.0)
 		_shake[i] = maxf(_shake[i] - dt, 0.0)
+		_flash[i] = maxf(_flash[i] - dt, 0.0)
 	_gift_glyph_t = minf(_gift_glyph_t + dt / maxf(Style.dur(Style.SWAP), 0.001), 1.0)
 	if _alpha <= 0.003 and not shown:
 		visible = false
@@ -185,7 +257,10 @@ func _draw() -> void:
 		return
 	var col: Color = Palette.MODE_COLORS.get(mode, Palette.BONE)
 	for i in items.size():
-		_draw_petal(i, col)
+		if bar_mode():
+			_draw_slot(i, col)
+		else:
+			_draw_petal(i, col)
 	if gift_visible():
 		_draw_gift(col)
 
@@ -194,6 +269,150 @@ func _rise_of(i: int) -> float:
 
 func _petal_alpha(i: int) -> float:
 	return _alpha * Style.ease_out(_rise_of(i))
+
+# --- the attack bar ----------------------------------------------------------------------------------------------------
+
+## The part of a shape's outline polygon at or below the horizontal line y (Sutherland-Hodgman against one half-plane).
+static func clip_below(pts: PackedVector2Array, y: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var n := pts.size()
+	if n > 1 and pts[0].is_equal_approx(pts[n - 1]):
+		n -= 1
+	for k in n:
+		var a := pts[k]
+		var b := pts[(k + 1) % n]
+		var ain := a.y >= y
+		var bin := b.y >= y
+		if ain:
+			out.append(a)
+		if ain != bin:
+			var t := (y - a.y) / (b.y - a.y)
+			out.append(a + (b - a) * t)
+	return out
+
+## Vertical extent of the shape of slot i around p: [top, bottom].
+func shape_span(i: int, p: Vector2, r: float) -> Vector2:
+	var pts := Style.shape_points(shape_at(i), p, r)
+	var lo := INF
+	var hi := -INF
+	for q in pts:
+		lo = minf(lo, q.y)
+		hi = maxf(hi, q.y)
+	return Vector2(lo, hi)
+
+## y of the top edge of the fill of slot i around p (bottom of the shape when empty, top when full).
+func fill_level(i: int, p: Vector2, r: float) -> float:
+	var sp := shape_span(i, p, r)
+	return lerpf(sp.y, sp.x, clampf(charge_at(i), 0.0, 1.0))
+
+func _draw_glyph_part(name: String, p: Vector2, size_u: float, color: Color, from_y: float) -> void:
+	var t = Glyphs.tex(name)
+	if t == null:
+		return
+	var s := Style.u(size_u)
+	var rect := Rect2(p - Vector2(s, s) * 0.5, Vector2(s, s))
+	if from_y >= rect.end.y:
+		return
+	var top := clampf(from_y, rect.position.y, rect.end.y)
+	var f := (top - rect.position.y) / s
+	var tsz: Vector2 = t.get_size()
+	draw_texture_rect_region(t, Rect2(Vector2(rect.position.x, top), Vector2(s, rect.end.y - top)), Rect2(Vector2(0, tsz.y * f), Vector2(tsz.x, tsz.y * (1.0 - f))), color)
+
+func _draw_slot(i: int, col: Color) -> void:
+	var it: Dictionary = items[i]
+	var a := _petal_alpha(i)
+	var st := state_at(i)
+	var cond := condition_at(i)
+	var p := bar_pos(i)
+	p.y += (1.0 - Style.ease_out(_rise_of(i))) * Style.u(8.0)
+	if _shake[i] > 0.0:
+		p.x += sin(_shake[i] / 0.2 * TAU * 2.0) * Style.u(3.0) * (_shake[i] / 0.2)
+	var r := Style.u(R_BAR)
+	var shape := shape_at(i)
+	var signature := String(it.get("role", "")) == "signature"
+	var w := Style.u(1.6)
+	var flash := Style.ease_out(_flash[i] / FLASH_S) if _flash[i] > 0.0 else 0.0
+	var empty := st == &"empty"
+	var charge := charge_at(i)
+	var cooling := st == &"cooling"
+	var disc := 0.5 if cooling else (0.34 if st != &"active" else 0.5)
+	draw_circle(p, r, Color(Palette.INK, disc * a))
+	var level := 0.0
+	var glyph_bright := a
+	if charge >= 0.0 and not empty:
+		level = fill_level(i, p, r)
+		var poly := clip_below(Style.shape_points(shape, p, r), level)
+		if poly.size() >= 3 and charge > 0.0:
+			draw_colored_polygon(poly, Color(col, FILL_ALPHA * a))
+		glyph_bright = a
+	var glyph_dim := a * (0.36 if cooling else 1.0)
+	match st:
+		&"empty":
+			Style.shape_outline(self, &"circle", p, r, Color(col, 0.3 * a), w, true)
+		&"off":
+			Style.shape_outline(self, shape, p, r, Color(col, 0.35 * a), w, true)
+			glyph_dim = a * 0.38
+		&"tired":
+			Style.shape_outline(self, shape, p, r, Color(col, 0.55 * a), w, true)
+			draw_circle(p, r, Color(Palette.INK, 0.25 * a))
+			glyph_dim = a * 0.3
+		&"far":
+			Style.shape_outline(self, shape, p, r, Color(col, 0.8 * a), Style.u(1.1))
+			glyph_dim = a * 0.7
+		&"cooling":
+			Style.shape_outline(self, shape, p, r, Color(col, 0.3 * a), w)
+		&"active":
+			Style.shape_outline(self, shape, p, r, Color(col, a), Style.u(2.8), false, signature)
+		_:
+			Style.shape_outline(self, shape, p, r, Color(col, (0.85 + 0.15 * flash) * a), w + Style.u(1.2) * flash, false, signature)
+	if flash > 0.0:
+		draw_circle(p, r * (1.0 + 0.18 * (1.0 - flash)), Color(Palette.BONE, 0.22 * flash * a))
+	if charge >= 0.0 and charge > 0.0 and charge < 1.0 and not empty:
+		# the clear top edge of the fill
+		var sp := shape_span(i, p, r)
+		var ys := clampf(level, sp.x, sp.y)
+		var row := clip_below(Style.shape_points(shape, p, r), ys + 0.01)
+		var x0 := INF
+		var x1 := -INF
+		for q in row:
+			if absf(q.y - ys) < 0.05:
+				x0 = minf(x0, q.x)
+				x1 = maxf(x1, q.x)
+		if x0 < x1:
+			draw_line(Vector2(x0, ys), Vector2(x1, ys), Color(Palette.BONE, 0.95 * a), Style.u(1.5))
+	if not empty and draw_glyphs:
+		var g := glyph_at(i)
+		if cooling and charge >= 0.0:
+			Glyphs.draw(self, g, p, 26.0, Color(Palette.BONE, glyph_dim))
+			_draw_glyph_part(g, p, 26.0, Color(Palette.BONE, glyph_bright), level)
+		else:
+			Glyphs.draw(self, g, p, 26.0, Color(Palette.BONE, glyph_dim))
+	match cond:
+		"stamina":
+			_draw_bolt(p + Vector2(r * 0.78, -r * 0.78), Style.u(7.0), Color(Palette.BONE, 0.95 * a))
+		"range":
+			_draw_chevrons(p + Vector2(r * 0.78, -r * 0.78), Style.u(7.0), Color(Palette.BONE, 0.95 * a))
+	var key := str(i + 1)
+	Style.key_cap(self, key, p + Vector2(0, r + Style.u(16.0)), Style.u(14.5), Color(Palette.BONE, a * (0.5 if st == &"off" or empty else 0.9)))
+	if hover == i or Style.names_always():
+		var nm := String(it.get("name", it.get("id", "")))
+		if cond != "":
+			nm += "  " + Strings.t("bar_" + cond)
+		if not empty and nm != "":
+			Style.key_cap(self, nm, p + Vector2(0, -r - Style.u(14.0)), Style.u(14.5), Color(Palette.BONE, a))
+
+## A small lightning bolt: not enough stamina.
+func _draw_bolt(c: Vector2, s: float, color: Color) -> void:
+	draw_circle(c, s * 1.25, Color(Palette.INK, 0.8 * color.a))
+	var pts := PackedVector2Array([c + Vector2(0.25, -1.0) * s, c + Vector2(-0.55, 0.1) * s, c + Vector2(-0.05, 0.1) * s, c + Vector2(-0.3, 1.0) * s, c + Vector2(0.6, -0.15) * s, c + Vector2(0.1, -0.15) * s])
+	draw_colored_polygon(pts, color)
+
+## Two chevrons pointing away from each other: the target is too far.
+func _draw_chevrons(c: Vector2, s: float, color: Color) -> void:
+	draw_circle(c, s * 1.25, Color(Palette.INK, 0.8 * color.a))
+	var w := Style.u(1.5)
+	draw_polyline(PackedVector2Array([c + Vector2(-0.1, -0.6) * s, c + Vector2(0.5, 0.0) * s, c + Vector2(-0.1, 0.6) * s]), color, w, true)
+	draw_polyline(PackedVector2Array([c + Vector2(-0.7, -0.6) * s, c + Vector2(-0.1, 0.0) * s, c + Vector2(-0.7, 0.6) * s]), Color(color, color.a * 0.6), w, true)
 
 func _draw_petal(i: int, col: Color) -> void:
 	var it: Dictionary = items[i]
