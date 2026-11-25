@@ -889,7 +889,7 @@ func _creator_shape(type: String, p: Dictionary, r: float, s: float, context: Di
 
 ## rig.js legMeshes(): returns {up, lo, ft} Node3D groups. `up` hangs from the
 ## hip along local -Y for length a, `lo` from the knee for b, `ft` sits at the sole.
-func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inward := Vector3.ZERO, mode := 1.0, hip_dd := 0.15, torso_r := 0.0, root_gap := 0.0) -> Dictionary:
+func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inward := Vector3.ZERO, mode := 1.0, hip_dd := 0.15, torso_r := 0.0, root_gap := Vector2.ZERO) -> Dictionary:
 	var w: float = p["w"]
 	var kind: String = meta(type).get("foot", "garra")
 	var up := Node3D.new()
@@ -914,7 +914,7 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		var thigh := minf(w * 1.3, rj * 1.34)
 		haunch = mode < 1.5 and torso_r > 0.0 and thigh <= HAUNCH_RHO_MAX * torso_r   # only limbs of muscle on bone: arthropod sclerites have no gluteal mass
 		# Round 4: a strongly two-coloured body keeps the round 2 root (no ridge, no hip colour blend): see root_colour_gap.
-		var plain := torso_r > 0.0 and root_gap > haunch_gap_max
+		var plain := torso_r > 0.0 and root_clash(root_gap)
 		haunch = haunch and not plain
 		var ug := _upper_limb(w, a, rj, inward, thigh, haunch).skinify(o, .15)
 		if mode < 1.5 and not plain:
@@ -1011,14 +1011,16 @@ static func blend_root_shade(g: CreatureGeo, a: float, w: float, hip_dd: float, 
 		g.skin[i * 4 + 3] = lerpf(hip_dd, 0.15, k)
 
 
-## Round 4: colour distance (CIE76 delta E, perceptual: about 2 is just visible, 20 or more is a clearly different colour) between what the
-## body shows at the hip and what the limb shows at its root, from the skin palette: the back/belly mix the shader makes
-## (skin_common.gdshaderinc, in linear light) at the body's weight at the hip and at the limb's weight (0.15). Palette only: no geometry.
-## Above HAUNCH_GAP_MAX the haunch ridge is not built and the root stays as in round 2 (a ridge in the body's colour over a limb in
-## another colour shows as a muddy patch where the two overlap). Starting value, checked on 14 bodies and seeds 101..120 by eye
-## (docs/evidence/body-parts/round4); it does not separate every muddy body from every clean one (see round4/results.txt).
-const HAUNCH_GAP_MAX := 29.0
-static var haunch_gap_max := HAUNCH_GAP_MAX     ## static var only so the evidence tools can sweep it
+## Round 4: does the limb root clash with the body at the hip? Palette only (no geometry): the back/belly mix the shader makes
+## (skin_common.gdshaderinc, in linear light) at the body's weight at the hip and at the limb's weight (0.15), compared in CIE Lab
+## (about 2 is just visible, 20 or more a clearly different colour). A haunch ridge in the body's colour over a limb in another colour
+## shows as a muddy patch where the two overlap, so a clashing body keeps the round 2 root: no ridge, no hip colour blend.
+## One distance does not separate the muddy bodies from the clean ones (the hero is as far in lightness as seed 101, as far in
+## colour as seed 103), so two clauses, both starting values checked on 14 bodies and seeds 101..120 by eye (docs/evidence/body-parts/round4):
+const CLASH_CHROMA := 25.0           ## hue/chroma distance (Lab a,b) between body and limb at the root: a different colour
+const CLASH_VALUE := 19.0            ## lightness distance (Lab L) ...
+const CLASH_VALUE_CHROMA_MAX := 17.0 ## ... with the same hue (chroma distance below this): a dark limb on a pale belly
+static var root_rule := true         ## static var only so the evidence tools can switch the rule off (round 3 look)
 
 
 static func _countershade(s: Dictionary, dd: float) -> Color:
@@ -1037,8 +1039,15 @@ static func _lab(c: Color) -> Vector3:
 	return Vector3(116.0 * fy - 16.0, 500.0 * (fx - fy), 200.0 * (fy - fz))
 
 
-static func root_colour_gap(s: Dictionary, hip_dd: float) -> float:
-	return _lab(_countershade(s, hip_dd)).distance_to(_lab(_countershade(s, 0.15)))
+## (lightness distance, hue/chroma distance) of body and limb at the root, Lab units.
+static func root_colour_gap(s: Dictionary, hip_dd: float) -> Vector2:
+	var b := _lab(_countershade(s, hip_dd))
+	var l := _lab(_countershade(s, 0.15))
+	return Vector2(absf(b.x - l.x), Vector2(b.y - l.y, b.z - l.z).length())
+
+
+static func root_clash(gap: Vector2) -> bool:
+	return root_rule and (gap.y >= CLASH_CHROMA or (gap.x >= CLASH_VALUE and gap.y < CLASH_VALUE_CHROMA_MAX))
 
 
 ## Round 3 (A120): the haunch / shoulder mass. The muscle the thigh swings in belongs to the torso, so it is a body-fixed ridge (it does not
