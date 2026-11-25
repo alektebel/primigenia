@@ -1125,11 +1125,6 @@ static func _upper_limb(w: float, a: float, knee_r: float = -1.0, inward := Vect
 			var fc := minf(1.0, limit * .98 / maxf(cap_peak, 1e-5))
 			for i in rad.size():
 				rad[i] = rad[i] * fc if i < cap_n else knee_r + (rad[i] - knee_r) * f
-	if rounded and not ball_top:
-		# Round 3, thin trunks (no room for a haunch ridge): a short fillet in the first 10 % of the limb, which part-fit does not count
-		# (it is the ring that merges into the skin), so the thigh opens into the flank instead of meeting it at a hard edge.
-		rad[cap_n] = rad[cap_n] * 1.2
-		rad[cap_n + 1] = rad[cap_n + 1] * 1.08
 	if ball_top:
 		# Round 3: the thigh ends in a ball at the hip (the pivot); the body-fixed haunch ridge covers it at rest (haunch_ridge).
 		var top := []
