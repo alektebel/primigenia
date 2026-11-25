@@ -617,6 +617,51 @@ static void trunk_field(void){
     assert(cp_stage_ground_speed(&w,cc(50),cc(30))>.998f);
     puts("PASS trunk field: hash covers cover, trunks and tunings; obstacles; speed factors");
 }
+/* ---- m3 steering: a wall of trunks with one opening that no cell line passes through; a 4 m body goes through it round the trunks,
+ * and where no opening is wide enough the order ends instead of pushing for ever ---- */
+static void trunk_wall(void){
+    static CpStageTrunk rec[64];
+    static int32_t start[16*16+1],index[64];
+    static CpStageTrunks tr;
+    static CpStageField f;
+    field_build(0);
+    const uint64_t terrain_hash=fld.hash;
+    for(int pass=0;pass<2;pass++){
+        int n=0;
+        /* a wall along x=0, trunks 9 m apart (the 4 m body needs 10 between centres), except one 14 m opening centred at z=13 when pass==0 */
+        for(float z=-126;z<=126;z+=9){
+            if(pass==0&&z>7&&z<19)continue;
+            rec[n++]=(CpStageTrunk){0,z,.5f,15,CP_FLORA_SP_NIEBLON};
+        }
+        if(pass==0){rec[n++]=(CpStageTrunk){0,6,.5f,15,CP_FLORA_SP_NIEBLON};rec[n++]=(CpStageTrunk){0,20,.5f,15,CP_FLORA_SP_NIEBLON};}
+        assert(cp_stage_trunks_cells(FN*FCELL)==16&&cp_stage_trunks_index(&tr,rec,n,FN*FCELL,start,index)==0);
+        f=fld;f.trunks=&tr;cp_stage_field_seal(&f,terrain_hash);
+        cp_stage_setup_default(&setup,42);
+        setup.terrain=CP_STAGE_FIELD;setup.n=0;setup.nest_x=-40;setup.nest_z=-30;
+        setup.player.radius_cm=400;
+        memset(&w,0,sizeof w);
+        assert(cp_stage_attach_field(&w,&f)==0&&cp_stage_reset(&w,&setup)==0);
+        CpStageInput go={.verb=CP_STAGE_GO,.x=40,.z=-30};
+        const int rc=cp_stage_order(&w,&go);
+        int ticks=0,stalls=0,overlap=0;
+        if(rc==0)while(w.order.verb==CP_STAGE_GO&&ticks<8000){
+            cp_stage_step(&w,NULL);ticks++;
+            if(w.blocked_reason)stalls++;
+            overlap|=cp_stage_trunk_hit(&w,w.player.x,w.player.z,4.f-.01f);
+        }
+        const float left=sqrtf((w.player.x-40)*(w.player.x-40)+(w.player.z+30)*(w.player.z+30));
+        if(pass==0){
+            printf("  trunk wall with a 14 m opening: rc %d, %d ticks, %d stalled, %.1f m from the goal\n",rc,ticks,stalls,left);
+            assert(rc==0&&left<3.f&&!overlap&&stalls<=20);
+        }
+        else{
+            printf("  trunk wall without an opening: rc %d, %d ticks, %d stalled, %.1f m from the goal, order verb %d\n",rc,ticks,stalls,left,w.order.verb);
+            fflush(stdout);assert(rc!=0||(w.order.verb==CP_STAGE_NONE&&left>3.f));   /* refused up front, or ended short: never an endless GO */
+            assert(ticks<8000&&!overlap);
+        }
+    }
+    puts("PASS trunk wall: through the opening round the trunks, refused or ended where the gap is too narrow");
+}
 static void field_mode(void){
     /* reset needs a field */
     cp_stage_setup_default(&setup,42);
@@ -1173,6 +1218,7 @@ int main(void) {
     snapshots();
     field_mode();
     trunk_field();
+    trunk_wall();
     field_fight();
     debug_ops();
     nav_contract();
