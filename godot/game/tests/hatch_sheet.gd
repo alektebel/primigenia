@@ -7,8 +7,8 @@ extends SceneTree
 var Genomes = null
 var ActorHost = null
 var Seq = null
-const TW := 240
-const TH := 180
+var TW := 240
+var TH := 180
 
 class FakeProps extends RefCounted:
 	var nest_scale := 0.5
@@ -51,9 +51,9 @@ func body_genome(id: String) -> Dictionary:
 			return g
 	return {}
 
-func build_scene() -> Node3D:
+func build_scene(parent: Node = null) -> Node3D:
 	var world := Node3D.new()
-	root.add_child(world)
+	(parent if parent != null else root).add_child(world)
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
@@ -140,7 +140,10 @@ func run_one(version: String, genome: Dictionary, body: String) -> Array:
 			seq._process(dt)
 			t += dt
 		tiles.append(await grab())
-	seq._process(0.05)                  # past the end: the sequence must have finished and handed the host back
+	var guard := 0
+	while not seq.done and guard < 240:     # run on to the end (3.6 s for wriggle / burst, 5.4 s for the peck): it must hand the host back
+		seq._process(1.0 / 30.0)
+		guard += 1
 	var report := {"version": version, "body": body, "done": seq.done}
 	var was_done: bool = seq.done
 	await settle(1)
@@ -163,6 +166,9 @@ func _run() -> void:
 		if a.begins_with("out="): out_dir = a.substr(4)
 		elif a.begins_with("bodies="): bodies = a.substr(7).split(",")
 		elif a.begins_with("versions="): versions = a.substr(9).split(",")
+		elif a.begins_with("tw="):
+			TW = int(a.substr(3))
+			TH = TW * 3 / 4
 		elif a.begins_with("marks="):
 			marks = []
 			for s in a.substr(6).split(","): marks.append(float(s))

@@ -111,6 +111,7 @@ func _run() -> void:
 				mx = maxf(mx, adv)
 			ok(lifted.size() == legs, "%s: every foot lifts in the stride (%d of %d)" % [body, lifted.size(), legs])
 			ok(mn >= 0.145 and mx <= 0.305, "%s: every foot lands %.0f-%.0f cm ahead of where it stood" % [body, mn * 100.0, mx * 100.0])
+			print("  %s: stride dip of the body %.1f cm (leg %.0f cm)" % [body, a.dbg_drop * 100.0, 100.0 * (float(host.driver.desc.legs[0].upper) + float(host.driver.desc.legs[0].lower))])
 			ok(slide < 0.001, "%s: a planted foot never slides (worst %.2f mm per frame)" % [body, slide * 1000.0])
 		ok(scale_ok, "%s: the hatchling is never scaled" % body)
 		ok(seq.done and not host.has_meta(&"hatch_pose") and not host.has_meta(&"hatch_hold"), "%s: finished and the driver is free again" % body)

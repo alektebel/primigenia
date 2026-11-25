@@ -94,6 +94,7 @@ var _grp := []                         # per leg: 0 / 1, the foot group that ste
 var dbg_feet := []                     # last apply_pose: foot targets and contact flags (for the tests)
 var dbg_contact := []
 var _dust2: CPUParticles3D
+var dbg_drop := 0.0                    # the deepest dip of the body during the stride (m)
 var _cam_side := 1.0
 
 static func _ss(a: float, b: float, x: float) -> float:
@@ -431,7 +432,7 @@ func _build_peck_lying() -> void:
 	lid.az = -cs * 0.55                  # ahead of the creature on the far side of the lens: never in front of the head
 	var keep_az := [-1.15, -1.45, -1.75, -1.98]
 	var ki := 0
-	var starts := [2.15, 2.35, 2.55, 2.7]
+	var starts := [2.14, 2.26, 2.4, 2.52]
 	var k := 0
 	for bi in LYING_BANDS.size():
 		var b: Array = LYING_BANDS[bi]
@@ -453,17 +454,17 @@ func _build_peck_lying() -> void:
 				pc.pry_ang = 0.3
 			elif cs * q > 0.0 and absf(q) < 157.0:         # the camera's side: opens early and drops straight down, crumbling (never lies in front)
 				pc.mode = "drop"
-				pc.pry_t0 = tb - 0.12 + 0.02 * g
-				pc.pry_t1 = pc.pry_t0 + 0.25
+				pc.pry_t0 = tb - 0.14 + 0.02 * g
+				pc.pry_t1 = pc.pry_t0 + 0.15
 				pc.fall_t0 = pc.pry_t1
-				pc.fall_t1 = pc.fall_t0 + 0.4
+				pc.fall_t1 = pc.fall_t0 + 0.3
 				pc.pry_ang = 0.55
 			else:                                           # the far side and the top: falls away from the camera
 				pc.pry_t0 = tb + 0.02 * g
-				pc.pry_t1 = pc.pry_t0 + 0.25
+				pc.pry_t1 = pc.pry_t0 + 0.14
 				pc.fall_t0 = pc.pry_t1
-				pc.fall_t1 = pc.fall_t0 + 0.55
-				pc.pry_ang = 0.7
+				pc.fall_t1 = pc.fall_t0 + 0.4
+				pc.pry_ang = 0.45
 				pc.az = -cs * (1.0 + 0.9 * float(k % 5) / 4.0)
 				if (bi == 1 or bi == 2) and (absf(cs * q + 90.0) < 1.0 or absf(cs * q + 135.0) < 1.0) and ki < 4:
 					pc.keep = true
@@ -828,6 +829,7 @@ func apply_pose(pose: Dictionary, desc: Dictionary, ground: Callable, layer, dt:
 			var d: Vector3 = (tg[j] as Vector3) - (hp[j] as Vector3)
 			var hmax := sqrt(maxf(pow(0.95 * lj2, 2) - d.x * d.x - d.z * d.z, 0.0))
 			drop = maxf(drop, -d.y - hmax)
+	dbg_drop = maxf(dbg_drop, drop)
 	if drop > 0.0:
 		pose.root = Transform3D(b, o - Vector3.UP * drop)
 	for j in legs.size():

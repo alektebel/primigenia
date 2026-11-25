@@ -164,9 +164,10 @@ func _hatch() -> void:
 		for i in 20:
 			sq._process(0.1)
 		ok(h.has_meta(&"hatch_hold") and fv[0] == 0, "%s: mid-way the host is held by the animation, not finished" % ver)
-		for i in 20:
-			sq._process(0.1)
-		ok(fv[0] == 1 and not h.has_meta(&"hatch_hold") and h.visible, "%s: finished once after 3.6 s, hold released" % ver)
+		for i in 40:                                   # 3.6 s for wriggle / burst, 5.4 s for the peck on the real rig (stride + the camera's way back)
+			if fv[0] == 0:
+				sq._process(0.1)
+		ok(fv[0] == 1 and not h.has_meta(&"hatch_hold") and h.visible, "%s: finished once, hold released" % ver)
 		ok(h.global_transform.is_equal_approx(rest0), "%s: the host ends exactly on its rest transform" % ver)
 		await process_frame
 		var sk: Node3D = HS.new()

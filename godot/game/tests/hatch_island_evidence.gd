@@ -3,7 +3,7 @@ extends SceneTree
 ##   LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 \
 ##     --resolution 1280x720 --path godot --script res://game/tests/hatch_island_evidence.gd -- <out dir>
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
-const MARKS := [0.5, 1.0, 1.5, 1.9, 2.2, 2.45, 2.7, 2.9, 3.1, 3.3, 3.45, 3.58]
+const MARKS := [0.5, 1.0, 1.6, 2.1, 2.3, 2.5, 2.7, 2.95, 3.3, 3.7, 4.1, 4.5, 4.9, 5.3]       # the peck runs 5.4 s (round 3)
 const TW := 240
 const TH := 135
 
@@ -50,7 +50,7 @@ func _run() -> void:
 	await settle(30)
 	var sui = island.stage_ui
 	var Seq = load("res://game/stage/hatch_sequence.gd")
-	var versions := ["current", "wriggle", "burst", "peck"]
+	var versions := ["peck"]            # the island sheet is about the peck; wriggle / burst are 3.6 s and untouched
 	var sheet := Image.create(TW * MARKS.size(), TH * versions.size(), false, Image.FORMAT_RGB8)
 	var fails := 0
 	var row := 0
@@ -69,9 +69,20 @@ func _run() -> void:
 		# its own frame: the gate below is "all marks", never fewer
 		seq.set_process(false)                  # at once: not one render frame of real time may pass into the sequence clock
 		var col := 0
+		var cam = island.camera
+		var pitch0 := rad_to_deg(asin(-(-cam.global_transform.basis.z).y))
+		var pitch_max := pitch0
+		var spd_max := 0.0
+		var pf: Vector3 = -cam.global_transform.basis.z
 		for m in MARKS:
 			while seq.t < m - 0.0001 and not seq.done:
-				seq._process(minf(1.0 / 30.0, m - seq.t))
+				var dts := minf(1.0 / 30.0, m - seq.t)
+				seq._process(dts)
+				if not seq.done:
+					var f: Vector3 = -cam.global_transform.basis.z
+					pitch_max = maxf(pitch_max, rad_to_deg(asin(-f.y)))
+					spd_max = maxf(spd_max, rad_to_deg(pf.angle_to(f)) / dts)
+					pf = f
 			if seq.done:
 				break
 			sheet.blit_rect(await tile(), Rect2i(0, 0, TW, TH), Vector2i(col * TW, row * TH))
@@ -81,11 +92,15 @@ func _run() -> void:
 		await settle(3)
 		var ok_end: bool = sui.hatch == null and not stage.paused and island.chase_enabled
 		var ticks: int = int(stage.cur.tick) - tick0
+		print("%s: camera look pitch starts at %.1f deg (the chase pose), peaks at %.1f; angular speed peaks at %.0f deg/s" % [v, pitch0, pitch_max, spd_max])
+		if pitch_max > 35.0:
+			fails += 1
+			printerr("FAIL: camera pitch above 35 degrees")
 		print("%s: frames %d, ended cleanly %s, sim ticks during hatch %d, host moved %.3f m" % [v, col, ok_end, ticks, island.hosts[0].position.distance_to(p0)])
 		if not ok_end or col < MARKS.size() or ticks > 10:
 			fails += 1
 		row += 1
 		await settle(20)
-	sheet.save_jpg(out.path_join("island_starter.jpg"), 0.8)
+	sheet.save_jpg(out.path_join("hatch3_island_starterB.jpg"), 0.8)
 	print("hatch island: %d failures" % fails)
 	quit(1 if fails else 0)
