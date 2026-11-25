@@ -4,7 +4,7 @@ extends SceneTree
 ##   xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 godot --rendering-driver opengl3 --path godot --script res://creature/tools/leg_closeups.gd -- <level> <out.jpg> <genome.json>
 ## level = an F10 `joints` name: today | 75% | 55% | 40%.
 const CELL := Vector2i(300, 300)
-const POSES := ["rest", "stride fwd", "stride back", "half fold", "deep fold", "shoulder", "game cam"]
+const POSES := ["rest", "stride fwd", "stride back", "half fold", "deep fold", "shoulder", "crouch", "game cam"]
 
 func _initialize() -> void:
 	_run()
@@ -15,7 +15,12 @@ func _run() -> void:
 	var stage := CreaturePreview.new(self, CELL)
 	var c := Creature.new()
 	stage.world_root.add_child(c)
-	var r := c.load_genome(FileAccess.get_file_as_string(a[2]))
+	var gs := ""
+	if a[2].begins_with("id:"):
+		gs = JSON.stringify(load("res://creature/tools/realism_creatures.gd").genome(a[2].substr(3)))
+	else:
+		gs = FileAccess.get_file_as_string(a[2])
+	var r := c.load_genome(gs)
 	if not r["ok"]:
 		push_error(r["error"])
 		quit(1)
@@ -46,13 +51,14 @@ func _run() -> void:
 				3: sole = l.hip_local() + Vector3(0, -tl * .46, tl * .08)
 				4: sole = l.hip_local() + Vector3(0, -tl * .2, tl * .1)
 				5: sole = base
+				6: sole = l.hip_local() + Vector3(0, -tl * .3, tl * .05)
 			for m in c.legs:
 				m.solve_local(m.hip_local() + m.rest_foot - Vector3(0, m.width * .6, 0), 0.0, 0.0, Basis())
 			l.solve_local(sole, 0.0, 0.0, Basis())
 			var g := Vector3(0, c.ground_offset, 0)
-			if pose == 6:
+			if pose == 7:
 				stage.orbit(CreaturePreview.mid_target(c), 0.9, 0.2, blen * 1.7 + 1.4, 42)
-			elif pose == 5:
+			elif pose == 5 or pose == 6:
 				stage.orbit(l.hip + g, 0.85, 0.12, tl * .75 + .25, 42)
 			else:
 				var mid: Vector3 = (l.hip + l.ankle) * .5 + g

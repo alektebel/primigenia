@@ -889,7 +889,7 @@ func _creator_shape(type: String, p: Dictionary, r: float, s: float, context: Di
 
 ## rig.js legMeshes(): returns {up, lo, ft} Node3D groups. `up` hangs from the
 ## hip along local -Y for length a, `lo` from the knee for b, `ft` sits at the sole.
-func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inward := Vector3.ZERO, mode := 1.0) -> Dictionary:
+func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inward := Vector3.ZERO, mode := 1.0, hip_dd := 0.15, torso_r := 0.0) -> Dictionary:
 	var w: float = p["w"]
 	var kind: String = meta(type).get("foot", "garra")
 	var up := Node3D.new()
@@ -898,6 +898,8 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 	lo.name = "lower"
 	var ft := Node3D.new()
 	ft.name = "foot"
+	var hip_r := 0.0
+	var haunch := false
 	var ankle_r := w * .7           # the garra ankle ball; `dedos` uses .8 w
 	if CreatureJoints.level == 0:
 		# F10 `today`: the old knee ball (1.08 w) and straight tubes. Kept byte for byte for the radial mesh-hash guard.
@@ -910,7 +912,11 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		# both limb ends, the calf starts full behind and tapers. Cursorial mammals and birds (cheetah, ostrich): the joint is narrow.
 		var rj := knee_end_radius(w)
 		var thigh := minf(w * 1.3, rj * 1.34)
-		_mesh(_upper_limb(w, a, rj, inward, thigh).skinify(o, .15), "skin", up)
+		haunch = torso_r > 0.0 and thigh <= HAUNCH_RHO_MAX * torso_r
+		var ug := _upper_limb(w, a, rj, inward, thigh, haunch).skinify(o, .15)
+		blend_root_shade(ug, a, w, hip_dd if haunch else lerpf(hip_dd, .15, .5), 1.5 if haunch else 1.0)
+		_mesh(ug, "skin", up)
+		hip_r = float(ug.get_meta("hip_r"))
 		_mesh(_lower_limb(w, b, rj).skinify(o, .05), "skin", lo)
 		var rs := rj * KNEE_OVER
 		_mesh(CreatureGeo.sphere(1.0, 20, 12).scale(rs, rs, rs).skinify(o, .1), "skin", lo)
@@ -935,7 +941,7 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 			var c := _mesh(CreatureGeo.cone(w * .27, w * .95, 8).translate(0, w * .45, 0), "bone", ft)
 			c.position = Vector3(cx * w, w * .3, w * (2.25 - abs(cx) * .4))
 			set_euler(c, 1.85, 0, -cx * .35)
-	return {"up": up, "lo": lo, "ft": ft}
+	return {"up": up, "lo": lo, "ft": ft, "hip_r": hip_r, "ridge": haunch}
 
 
 ## Knee end radius of both limb tubes at the current F10 `joints` level: the old ball radius (1.08 w at `today`) shrunk to keep that
@@ -987,11 +993,72 @@ static func _lower_limb(w: float, b: float, rj: float) -> CreatureGeo:
 	return g
 
 
+## Body-parts round 3: the limb carries the body's own back/belly weight at the hip (CUSTOM0.w, the cosine of the mount angle) and eases
+## to the limb value (0.15) over about 1.5 limb widths, so the thigh grows out of the flank in the flank's own colour and pattern
+## instead of being a dark sleeve pulled over a tan belly. Skin weight only: no vertex moves.
+const ROOT_SHADE_WIDTHS := 1.5
+## Added to the body's back/belly weight when the limb root and the haunch take it: the body tube reads lighter than its weight alone
+## suggests (measured by eye against the body next to the hip, hero and a_grazer), so a mesh with the raw weight shows as a pale patch.
+const SHADE_SHIFT := 0.3
+static func blend_root_shade(g: CreatureGeo, a: float, w: float, hip_dd: float, widths := ROOT_SHADE_WIDTHS) -> void:
+	for i in g.pos.size():
+		var d := clampf(-g.pos[i].y, 0.0, 1e9) / maxf(w, 1e-4)
+		var k := smoothstep(0.0, 1.0, d / widths)
+		g.skin[i * 4 + 3] = lerpf(hip_dd, 0.15, k)
+
+
+## Round 3 (A120): the haunch / shoulder mass. The muscle the thigh swings in belongs to the torso, so it is a body-fixed ridge (it does not
+## turn with the thigh): a tube of the thigh's radius that continues UP the flank from the hip and sinks into the torso along a smooth S,
+## so the part outside the skin tapers away tangentially over about 1.5 limb widths. Below the hip it ends in a ball (the hip joint). At
+## rest it is the thigh's own tube run on up the flank; when the thigh swings, the thigh's rounded top turns inside the ball and the ridge
+## stays on the body. Real basis: the gluteal mass of a horse, the shoulder girdle of a lizard.
+## Returns the mesh in the hip frame (body orientation, origin at the hip). `n` outward, `t` along the spine, `up` along the flank.
+const HAUNCH_REACH := 2.4      ## axis run up the flank, in thigh radii (at most 0.8 of the torso radius)
+const HAUNCH_SINK := 1.4       ## depth of the buried top, in thigh radii (at most what the torso leaves: 0.9 R - r)
+const HAUNCH_RHO_MAX := 0.38   ## thigh radius over torso radius above which there is no room for a ridge (thin trunks: the starters)
+const HAUNCH_OVER := 1.03      ## ridge radius over the thigh's, so the ridge (not the thigh's dome) is what shows at rest
+## `big_r` is the torso radius at the hip: the axis follows the cross-section circle of the torso (concentric, sinking), so it can never
+## leave the body on a curved flank. On a thin body (thigh radius near the torso radius) there is no room to sink the ridge: it shrinks
+## to the hip ball (the limb is then a limb on a thin trunk, as it was).
+static func haunch_ridge(r: float, t: Vector3, n: Vector3, up: Vector3, big_r: float) -> CreatureGeo:
+	var rr := r * HAUNCH_OVER
+	var sink := minf(r * HAUNCH_SINK, maxf(0.0, big_r * .9 - rr))
+	var reach := minf(r * HAUNCH_REACH, big_r * .8) * smoothstep(.3, 1.0, sink / r)
+	var pts := []
+	var rad := []
+	var steps := 10
+	var centre := -n * big_r
+	var axis := func(k: float) -> Vector3:          # k = 1 at the top, 0 at the hip
+		var sm := k * k * (3.0 - 2.0 * k)
+		var phi := reach * k / big_r
+		return centre + (big_r - sink * sm) * (n * cos(phi) + up * sin(phi))
+	var top: Vector3 = axis.call(1.0)
+	var top_dir: Vector3 = (top - axis.call(.9)).normalized()
+	var top_r := rr * 1.1
+	var cap_n := 5
+	for j in cap_n:
+		var ph := 1.3 * float(cap_n - j) / float(cap_n)
+		pts.append(top + top_dir * (top_r * sin(ph)))
+		rad.append(top_r * cos(ph))
+	for j in steps + 1:
+		var k := 1.0 - float(j) / float(steps)
+		var sm := k * k * (3.0 - 2.0 * k)
+		pts.append(axis.call(k))
+		rad.append(rr * (1.0 + .1 * sm))
+	for j in cap_n:
+		var ph := 1.3 * float(j + 1) / float(cap_n)
+		pts.append(-up * (rr * sin(ph)))
+		rad.append(rr * cos(ph))
+	var g := CreatureGeo.alloc_tube(pts.size(), 14)
+	g.fill_tube(pts, rad, 14, t, false)
+	return g
+
+
 ## Upper limb as one lathe along -Y: a flared root buried in the body (a fillet where limb meets torso, no ball), a
 ## taper to the knee and a mild muscle swell. Replaces the old cylinder + thigh ellipsoid that read as a separate blob.
 ## `thigh` (rounded levels): the thigh radius at the top; the root fillet then decays over about one limb width and the thigh tapers
 ## into the knee. Negative = today's shape.
-static func _upper_limb(w: float, a: float, knee_r: float = -1.0, inward := Vector3.ZERO, thigh := -1.0) -> CreatureGeo:
+static func _upper_limb(w: float, a: float, knee_r: float = -1.0, inward := Vector3.ZERO, thigh := -1.0, ball_top := false) -> CreatureGeo:
 	if knee_r < 0.0:
 		knee_r = w * 1.02
 	var n := 14
@@ -1011,7 +1078,7 @@ static func _upper_limb(w: float, a: float, knee_r: float = -1.0, inward := Vect
 	if inward.length_squared() > .01:
 		dir = inward.normalized()
 		e0 = r0 * .95
-	var cap_n := 6
+	var cap_n := 0 if ball_top else 6      # with a haunch ridge the top is a ball at the hip, added after the clamp below
 	for j in cap_n:
 		var ph := 1.36 * float(cap_n - j) / float(cap_n)     # tip first; the pole itself (90 deg) is drawn at 78 deg
 		pts.append(dir * (e0 + r0 * sin(ph)))
@@ -1058,8 +1125,26 @@ static func _upper_limb(w: float, a: float, knee_r: float = -1.0, inward := Vect
 			var fc := minf(1.0, limit * .98 / maxf(cap_peak, 1e-5))
 			for i in rad.size():
 				rad[i] = rad[i] * fc if i < cap_n else knee_r + (rad[i] - knee_r) * f
+	if rounded and not ball_top:
+		# Round 3, thin trunks (no room for a haunch ridge): a short fillet in the first 10 % of the limb, which part-fit does not count
+		# (it is the ring that merges into the skin), so the thigh opens into the flank instead of meeting it at a hard edge.
+		rad[cap_n] = rad[cap_n] * 1.2
+		rad[cap_n + 1] = rad[cap_n + 1] * 1.08
+	if ball_top:
+		# Round 3: the thigh ends in a ball at the hip (the pivot); the body-fixed haunch ridge covers it at rest (haunch_ridge).
+		var top := []
+		var top_r := []
+		var rb: float = rad[0]
+		cap_n = 5
+		for j in cap_n:
+			var ph := 1.3 * float(cap_n - j) / float(cap_n)
+			top.append(Vector3(0, rb * sin(ph), 0))
+			top_r.append(rb * cos(ph))
+		pts = top + pts
+		rad = top_r + rad
 	var g := CreatureGeo.alloc_tube(n + cap_n, 14)
 	g.fill_tube(pts, rad, 14, X0, false)
+	g.set_meta("hip_r", rad[cap_n])        # radius of the hip ring (the ridge of haunch_ridge matches it)
 	return g
 
 
