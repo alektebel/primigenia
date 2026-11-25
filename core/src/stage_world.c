@@ -130,6 +130,70 @@ static float field_ground(const CpStageField *f,float x,float z){
     const float *h=f->height+(size_t)j*f->n+i;
     return fu>=fv?h[0]+fu*(h[1]-h[0])+fv*(h[f->n+1]-h[1]):h[0]+fv*(h[f->n]-h[0])+fu*(h[f->n+1]-h[f->n]);
 }
+/* --- island-realism M3: the field's cover (speed) and trunks (circle obstacles). Static and derived: no snapshot change. --- */
+static void seal_u32(uint64_t *h,uint32_t v){for(int i=0;i<4;i++){*h^=(uint8_t)(v>>(8*i));*h*=1099511628211ULL;}}
+static void seal_f(uint64_t *h,float v){uint32_t b=0;if(v!=0.f)memcpy(&b,&v,4);seal_u32(h,b);}
+void cp_stage_field_seal(CpStageField *f,uint64_t terrain_hash){
+    if(!f)return;
+    uint64_t h=terrain_hash;
+    if(f->cover||f->trunks){
+        seal_u32(&h,0x4d33434fu);   /* "M3CO" */
+        seal_u32(&h,(uint32_t)CP_STAGE_VERSION);
+        if(f->cover){
+            const size_t nn=(size_t)f->n*(size_t)f->n;
+            seal_u32(&h,(uint32_t)f->n);
+            for(size_t i=0;i<nn;i++){h^=f->cover[i];h*=1099511628211ULL;}
+        }
+        if(f->trunks){
+            seal_u32(&h,(uint32_t)f->trunks->count);
+            for(int i=0;i<f->trunks->count;i++){
+                const CpStageTrunk *t=&f->trunks->rec[i];
+                seal_f(&h,t->x);seal_f(&h,t->z);seal_f(&h,t->r);seal_f(&h,t->h);seal_u32(&h,(uint32_t)t->species);
+            }
+        }
+        seal_f(&h,f->cover_slow);seal_f(&h,f->trail_bonus);
+    }
+    f->hash=h;
+}
+float cp_stage_ground_speed(const CpStageWorld *w,float x,float z){
+    if(!w||w->setup.terrain!=CP_STAGE_FIELD||!field_ok(w->field)||!w->field->cover)return 1.f;
+    const CpStageField *f=w->field;
+    if(f->cover_slow==0.f&&f->trail_bonus==0.f)return 1.f;
+    const float lim=(float)f->n;
+    const int i=clampi(floor_int(clamp((x+f->half)/f->cell,-1,lim)),0,f->n-1),j=clampi(floor_int(clamp((z+f->half)/f->cell,-1,lim)),0,f->n-1);
+    const uint8_t c=f->cover[(size_t)j*f->n+i];
+    return c==0?1.f+f->trail_bonus:1.f-f->cover_slow*((float)c*(1.f/255.f));
+}
+/* The first trunk the segment (x,z)->(x+dx,z+dz) of a body of radius r runs into, or -1. A body that already overlaps a trunk (a spawn, a
+ * teleport) may move away from it: only a move that gets closer, or crosses it, is refused. */
+static int trunk_in_way(const CpStageWorld *w,float x,float z,float dx,float dz,float r,int lenient){
+    if(w->setup.terrain!=CP_STAGE_FIELD||!field_ok(w->field)||!w->field->trunks||w->field->trunks->count<1)return -1;
+    const CpStageField *f=w->field;
+    const CpStageTrunks *tr=f->trunks;
+    const float pad=r+CP_TRUNK_RMAX,ex=x+dx,ez=z+dz;
+    const float lo_x=(x<ex?x:ex)-pad,hi_x=(x>ex?x:ex)+pad,lo_z=(z<ez?z:ez)-pad,hi_z=(z>ez?z:ez)+pad;
+    const int cn=tr->cell_n;
+    const int i0=clampi(floor_int((lo_x+f->half)/tr->cell),0,cn-1),i1=clampi(floor_int((hi_x+f->half)/tr->cell),0,cn-1);
+    const int j0=clampi(floor_int((lo_z+f->half)/tr->cell),0,cn-1),j1=clampi(floor_int((hi_z+f->half)/tr->cell),0,cn-1);
+    const float d2=dx*dx+dz*dz;
+    for(int j=j0;j<=j1;j++)for(int i=i0;i<=i1;i++){
+        const int c=j*cn+i;
+        for(int q=tr->start[c];q<tr->start[c+1];q++){
+            const CpStageTrunk *t=&tr->rec[tr->index[q]];
+            const float u=d2>0?clamp(((t->x-x)*dx+(t->z-z)*dz)/d2,0,1):0;
+            const float reach=t->r+r;
+            if(length(x+dx*u-t->x,z+dz*u-t->z)>=reach)continue;
+            /* already inside and not going deeper: the closest point of the move is its start (it never gets nearer). Comparing only the end
+             * points let a move that runs clean through the trunk pass when it began inside the margin (can_walk at r 4.0 refused what r 4.5 allowed). */
+            if(lenient&&length(x-t->x,z-t->z)<reach&&(t->x-x)*dx+(t->z-z)*dz<=0)continue;
+            return tr->index[q];
+        }
+    }
+    return -1;
+}
+int cp_stage_trunk_hit(const CpStageWorld *w,float x,float z,float r){
+    return trunk_in_way(w,x,z,0,0,r,0)>=0;
+}
 static float bound_of(int terrain,const CpStageField *f){
     return terrain==CP_STAGE_FIELD&&field_ok(f)?f->half-2*f->cell:195.f;
 }
@@ -199,6 +263,7 @@ int cp_stage_can_walk(const CpStageWorld *w,float x,float z,float nx,float nz,fl
         const float t=distance>0?clamp(((o->x-x)*dx+(o->z-z)*dz)/(distance*distance),0,1):0;
         if(length(x+dx*t-o->x,z+dz*t-o->z)<o->r+radius)return 0;
     }
+    if(trunk_in_way(w,x,z,dx,dz,radius,1)>=0)return 0;
     return 1;
 }
 /* A body does not follow a planned line to the centimetre (yaw inertia, turn radius), so a route may not skim blocking water:
@@ -206,6 +271,50 @@ int cp_stage_can_walk(const CpStageWorld *w,float x,float z,float nx,float nz,fl
  * Carved deep rivers are one cell wide, so without this a plan threads the corner between two deep cells and the body drives
  * into the channel. Field terrain only (the other terrains have no narrow channels). */
 #define WATER_MARGIN 1.f
+#define TRUNK_MARGIN .5f
+/* The one clearance rule for trunks: the centre of a body of radius r keeps r + margin from a trunk's surface (the planner's cell edges, the
+ * string-pulled segments, the bend points and the follower's avoidance all ask this function). */
+static float trunk_clear(float r){return r+TRUNK_MARGIN;}
+/* Distance from (x,z) to the nearest trunk's surface, `cap` when none is nearer. */
+static float trunk_gap(const CpStageWorld *w,float x,float z,float cap){
+    if(w->setup.terrain!=CP_STAGE_FIELD||!field_ok(w->field)||!w->field->trunks||w->field->trunks->count<1)return cap;
+    const CpStageField *f=w->field;
+    const CpStageTrunks *tr=f->trunks;
+    const float pad=cap+CP_TRUNK_RMAX;
+    const int cn=tr->cell_n;
+    const int i0=clampi(floor_int((x-pad+f->half)/tr->cell),0,cn-1),i1=clampi(floor_int((x+pad+f->half)/tr->cell),0,cn-1);
+    const int j0=clampi(floor_int((z-pad+f->half)/tr->cell),0,cn-1),j1=clampi(floor_int((z+pad+f->half)/tr->cell),0,cn-1);
+    float best=cap;
+    for(int j=j0;j<=j1;j++)for(int i=i0;i<=i1;i++){
+        const int c=j*cn+i;
+        for(int q=tr->start[c];q<tr->start[c+1];q++){
+            const CpStageTrunk *t=&tr->rec[tr->index[q]];
+            const float d=length(x-t->x,z-t->z)-t->r;
+            if(d<best)best=d;
+        }
+    }
+    return best;
+}
+/* The trunk whose clearance disc (radius clear + its own) holds (x,z) deepest, or -1. */
+static int trunk_deepest(const CpStageWorld *w,float x,float z,float clear){
+    if(w->setup.terrain!=CP_STAGE_FIELD||!field_ok(w->field)||!w->field->trunks||w->field->trunks->count<1)return -1;
+    const CpStageField *f=w->field;
+    const CpStageTrunks *tr=f->trunks;
+    const float pad=clear+CP_TRUNK_RMAX;
+    const int cn=tr->cell_n;
+    const int i0=clampi(floor_int((x-pad+f->half)/tr->cell),0,cn-1),i1=clampi(floor_int((x+pad+f->half)/tr->cell),0,cn-1);
+    const int j0=clampi(floor_int((z-pad+f->half)/tr->cell),0,cn-1),j1=clampi(floor_int((z+pad+f->half)/tr->cell),0,cn-1);
+    int best=-1;float depth=0;
+    for(int j=j0;j<=j1;j++)for(int i=i0;i<=i1;i++){
+        const int c=j*cn+i;
+        for(int q=tr->start[c];q<tr->start[c+1];q++){
+            const CpStageTrunk *t=&tr->rec[tr->index[q]];
+            const float d=clear+t->r-length(x-t->x,z-t->z);
+            if(d>depth||(d==depth&&d>0&&tr->index[q]<best)){depth=d;best=tr->index[q];}
+        }
+    }
+    return best;
+}
 static int water_clear(const CpStageWorld *w,float x,float z,float nx,float nz,float clear){
     if(w->setup.terrain!=CP_STAGE_FIELD)return 1;
     const float dx=nx-x,dz=nz-z,distance=length(dx,dz);
@@ -247,7 +356,31 @@ static int walk_ok(const CpStageWorld *w,float x,float z,float nx,float nz,float
         if(ab(height-previous)>(climb+.0001f)*run)return 0;
         previous=height;
     }
+    if(trunk_in_way(w,x,z,nx-x,nz-z,trunk_clear(radius),1)>=0)return 0;   /* the body does not hold a line to the centimetre: keep clear of the trunks too */
     return water_clear(w,x,z,nx,nz,radius+WATER_MARGIN);
+}
+/* A cell edge or a straightened segment that a trunk blocks may still be walkable round it: one bend point beside the first trunk in the way,
+ * on whichever side is shorter (ties: the left of the heading), clear of the trunk by trunk_clear + BEND_EXTRA. Both legs must pass walk_ok
+ * as they are. Returns 0 straight, 1 with the bend in (*bx,*bz), -1 no way (also when something other than a trunk blocks). Cells are
+ * 7.8 m, so a gap between two trunks that is wide enough for the body but not centred on a cell line is only found this way. */
+#define BEND_EXTRA .1f
+static int walk_bend(const CpStageWorld *w,float x,float z,float nx,float nz,float radius,float climb,float grip,float *bx,float *bz){
+    if(walk_ok(w,x,z,nx,nz,radius,climb,grip))return 0;
+    const float dx=nx-x,dz=nz-z,len=length(dx,dz);
+    if(len<1e-4f)return -1;
+    const int t=trunk_in_way(w,x,z,dx,dz,trunk_clear(radius),1);
+    if(t<0)return -1;
+    const CpStageTrunk *tk=&w->field->trunks->rec[t];
+    const float ux=dx/len,uz=dz/len,R=trunk_clear(radius)+tk->r+BEND_EXTRA;
+    float best=1e30f;int found=0;
+    for(int side=0;side<2;side++){
+        const float s=side?-1.f:1.f,px=tk->x-uz*s*R,pz=tk->z+ux*s*R;
+        const float cost=length(px-x,pz-z)+length(nx-px,nz-pz);
+        if(cost>=best)continue;
+        if(!walk_ok(w,x,z,px,pz,radius,climb,grip)||!walk_ok(w,px,pz,nx,nz,radius,climb,grip))continue;
+        best=cost;*bx=px;*bz=pz;found=1;
+    }
+    return found?1:-1;
 }
 static float player_climb(const CpStageWorld *w){
     CpSteerBody body;
@@ -284,6 +417,7 @@ static int block_reason(const CpStageWorld *w,float x,float z,float nx,float nz,
         const float t=distance>0?clamp(((o->x-x)*dx+(o->z-z)*dz)/(distance*distance),0,1):0;
         if(length(x+dx*t-o->x,z+dz*t-o->z)<o->r+radius)return CP_STAGE_BLOCK_OBSTACLE;
     }
+    if(trunk_in_way(w,x,z,dx,dz,radius,1)>=0)return CP_STAGE_BLOCK_OBSTACLE;
     return CP_STAGE_BLOCK_CLIFF;
 }
 /* The walk grid: cells of ~4 m over the walkable square, 8 passability bits per cell computed with
@@ -310,6 +444,8 @@ static struct {
     float cs,bound,radius,climb,grip;
     uint32_t gen;
 } nav;
+#define NAV_NODE_CACHE 4096   /* direct-mapped by cell index: an edge test and the string pull ask for the same few cells again and again */
+static struct {int32_t idx;float x,z;} nav_node_cache[NAV_NODE_CACHE];
 static const int NAV_DX[8]={1,1,0,-1,-1,-1,0,1},NAV_DZ[8]={0,1,1,1,0,-1,-1,-1};
 static void sig_u32(uint64_t *h,uint32_t v){
     for(int i=0;i<4;i++){
@@ -361,6 +497,7 @@ static int nav_ready(const CpStageWorld *w){
     nav.valid=1;
     memset(nav_mask,0,(size_t)dim*dim*sizeof *nav_mask);
     memset(nav_gr,0xFF,(size_t)dim*dim*sizeof *nav_gr);
+    for(int k=0;k<NAV_NODE_CACHE;k++)nav_node_cache[k].idx=-1;
     return 1;
 }
 float cp_stage_nav_cell(const CpStageWorld *w){
@@ -368,6 +505,48 @@ float cp_stage_nav_cell(const CpStageWorld *w){
 }
 static float nav_c(int i){
     return -nav.bound+((float)i+.5f)*nav.cs;
+}
+/* Where the planner stands for cell (i,j): the cell centre, pushed out of any trunk's clearance disc (a few passes, deepest first). A 7.8 m cell
+ * has a trunk inside its centre's clearance for a 4 m body about a third of the time; a node there could never be left or entered. With no
+ * trunk near, the centre itself (bit-identical to the plain grid). */
+static void nav_node_place(const CpStageWorld *w,int i,int j,float *x,float *z);
+static void nav_node(const CpStageWorld *w,int i,int j,float *x,float *z){
+    const int32_t idx=(int32_t)(j*nav.dim+i);
+    uint32_t h=(uint32_t)idx*2654435761u;h>>=20;   /* 12 bits */
+    if(nav_node_cache[h].idx==idx){*x=nav_node_cache[h].x;*z=nav_node_cache[h].z;return;}
+    nav_node_place(w,i,j,x,z);
+    nav_node_cache[h].idx=idx;nav_node_cache[h].x=*x;nav_node_cache[h].z=*z;
+}
+static void nav_node_place(const CpStageWorld *w,int i,int j,float *x,float *z){
+    float px=nav_c(i),pz=nav_c(j);
+    const float clear=trunk_clear(nav.radius);
+    {   /* among the centre and its 8 neighbours at a third of a cell, the spot with the most room (the first of equals): nodes sit in the
+         * pockets between the trunks, so two neighbouring nodes see each other through the gap more often */
+        const float cap=clear+1.5f,step=nav.cs*(1.f/3.f);
+        float bg=trunk_gap(w,px,pz,cap);
+        if(bg<cap){
+            const float cx=px,cz=pz;
+            for(int k=0;k<9;k++){
+                const int dx=k%3-1,dz=k/3-1;
+                if(!dx&&!dz)continue;
+                const float qx=cx+dx*step,qz=cz+dz*step,g=trunk_gap(w,qx,qz,cap);
+                if(g>bg+1e-3f){bg=g;px=qx;pz=qz;}
+            }
+        }
+    }
+    for(int pass=0;pass<6;pass++){
+        const int t=trunk_deepest(w,px,pz,clear);
+        if(t<0)break;
+        const CpStageTrunk *tk=&w->field->trunks->rec[t];
+        float ux=px-tk->x,uz=pz-tk->z;
+        const float ul=length(ux,uz);
+        if(ul<1e-4f){ux=1;uz=0;}
+        else{ux/=ul;uz/=ul;}
+        const float R=clear+tk->r+.05f;
+        px=tk->x+ux*R;
+        pz=tk->z+uz*R;
+    }
+    *x=px;*z=pz;
 }
 static int nav_index_of(float v){
     int i=floor_int((v+nav.bound)/nav.cs);
@@ -390,7 +569,7 @@ static int nav_edge(const CpStageWorld *w,int idx,int d){
     uint8_t m=nav_mask[from];
     if(!(m&(16u<<dir))){
         /* an edge steeper than the player's body can climb is no edge (the walk cost below also prefers flatter routes) */
-        const int ok=walk_ok(w,nav_c(fi),nav_c(fj),nav_c(fi+NAV_DX[dir]),nav_c(fj+NAV_DZ[dir]),nav.radius,nav.climb,nav.grip);
+        float ax,az,bx,bz;nav_node(w,fi,fj,&ax,&az);nav_node(w,fi+NAV_DX[dir],fj+NAV_DZ[dir],&bx,&bz);const int ok=walk_bend(w,ax,az,bx,bz,nav.radius,nav.climb,nav.grip,&bx,&bz)>=0;
         m|=(uint8_t)((16u<<dir)|(ok?1u<<dir:0));
         nav_mask[from]=m;
     }
@@ -497,7 +676,12 @@ static int nav_astar(const CpStageWorld *w,int start,int goal){
             if(!(m&(1u<<d)))continue;
             const int n=(j+NAV_DZ[d])*nav.dim+i+NAV_DX[d];
             const float rise=nav_ground(w,i+NAV_DX[d],j+NAV_DZ[d])-nav_ground(w,i,j);
-            const int ng=nav_g[idx]+((d&1)?14:10)+(int)(ab(rise)/nav.cs*6*(CP_STEER_GRADE_MAX/nav.grip));   /* a steeper step costs more: 6 per unit of grade */
+            int step=((d&1)?14:10)+(int)(ab(rise)/nav.cs*6*(CP_STEER_GRADE_MAX/nav.grip));   /* a steeper step costs more: 6 per unit of grade */
+            {   /* island-realism M3: slow undergrowth costs more, a trail less (a factor of exactly 1 changes nothing) */
+                const float sp=cp_stage_ground_speed(w,nav_c(i+NAV_DX[d]),nav_c(j+NAV_DZ[d]));
+                if(sp!=1.f)step=(int)((float)step/sp+.5f);
+            }
+            const int ng=nav_g[idx]+step;
             if(nav_stamp[n]==nav.gen&&ng>=nav_g[n])continue;
             nav_stamp[n]=nav.gen;
             nav_g[n]=ng;
@@ -509,11 +693,19 @@ static int nav_astar(const CpStageWorld *w,int start,int goal){
     }
     return -1;
 }
-static float point_x(int k,int count,float sx,float ex){
-    return k==0?sx:k==count+1?ex:nav_c(nav_cells[k-1]%nav.dim);
+static float point_x(const CpStageWorld *w,int k,int count,float sx,float ex){
+    if(k==0)return sx;
+    if(k==count+1)return ex;
+    float x,z;
+    nav_node(w,nav_cells[k-1]%nav.dim,nav_cells[k-1]/nav.dim,&x,&z);
+    return x;
 }
-static float point_z(int k,int count,float sz,float ez){
-    return k==0?sz:k==count+1?ez:nav_c(nav_cells[k-1]/nav.dim);
+static float point_z(const CpStageWorld *w,int k,int count,float sz,float ez){
+    if(k==0)return sz;
+    if(k==count+1)return ez;
+    float x,z;
+    nav_node(w,nav_cells[k-1]%nav.dim,nav_cells[k-1]/nav.dim,&x,&z);
+    return z;
 }
 /* Plans from the player to (tx,tz). 0 = path stored (and an event), CP_STAGE_BLOCK_UNREACHABLE otherwise. */
 static int plan_path(CpStageWorld *w,float tx,float tz){
@@ -542,7 +734,7 @@ static int plan_path(CpStageWorld *w,float tx,float tz){
                 for(int k=0;k<n;k++)if(idxs[k]>=0&&(best<0||d2[k]<d2[best]||(d2[k]==d2[best]&&idxs[k]<idxs[best])))best=k;
                 const int idx=idxs[best];
                 idxs[best]=-1;
-                if(walk_ok(w,sx,sz,nav_c(idx%nav.dim),nav_c(idx/nav.dim),radius,nav.climb,nav.grip)&&nav_cell(w,idx))start=idx;
+                {float cx,cz;nav_node(w,idx%nav.dim,idx/nav.dim,&cx,&cz);if(walk_ok(w,sx,sz,cx,cz,radius,nav.climb,nav.grip)&&nav_cell(w,idx))start=idx;}
             }
         }
         if(start<0)return CP_STAGE_BLOCK_UNREACHABLE;
@@ -567,7 +759,7 @@ static int plan_path(CpStageWorld *w,float tx,float tz){
                 const int idx=idxs[best];
                 idxs[best]=-1;
                 if(!nav_cell(w,idx))continue;
-                if(walk_ok(w,nav_c(idx%nav.dim),nav_c(idx/nav.dim),tx,tz,radius,nav.climb,nav.grip))gcell=idx;
+                {float cx,cz;nav_node(w,idx%nav.dim,idx/nav.dim,&cx,&cz);if(walk_ok(w,cx,cz,tx,tz,radius,nav.climb,nav.grip))gcell=idx;}
             }
         }
         if(gcell<0)return CP_STAGE_BLOCK_UNREACHABLE;
@@ -591,12 +783,12 @@ static int plan_path(CpStageWorld *w,float tx,float tz){
         length_m=length(ex-sx,ez-sz);
     }
     else while(anchor<m-1&&n<CP_STAGE_MAX_PATH){
-        const float ax=point_x(anchor,count,sx,ex),az=point_z(anchor,count,sz,ez);
+        const float ax=point_x(w,anchor,count,sx,ex),az=point_z(w,anchor,count,sz,ez);
         int lo=anchor+1,hi=-1,t=2;
         while(lo<m-1){
             int j=anchor+t;
             if(j>m-1)j=m-1;
-            if(walk_ok(w,ax,az,point_x(j,count,sx,ex),point_z(j,count,sz,ez),radius,nav.climb,nav.grip)){
+            if(walk_ok(w,ax,az,point_x(w,j,count,sx,ex),point_z(w,j,count,sz,ez),radius,nav.climb,nav.grip)){
                 lo=j;
                 t*=2;
             }
@@ -607,10 +799,19 @@ static int plan_path(CpStageWorld *w,float tx,float tz){
         }
         while(hi>0&&hi-lo>1){
             const int mid=(lo+hi)/2;
-            if(walk_ok(w,ax,az,point_x(mid,count,sx,ex),point_z(mid,count,sz,ez),radius,nav.climb,nav.grip))lo=mid;
+            if(walk_ok(w,ax,az,point_x(w,mid,count,sx,ex),point_z(w,mid,count,sz,ez),radius,nav.climb,nav.grip))lo=mid;
             else hi=mid;
         }
-        const float bx=point_x(lo,count,sx,ex),bz=point_z(lo,count,sz,ez);
+        const float bx=point_x(w,lo,count,sx,ex),bz=point_z(w,lo,count,sz,ez);
+        if(lo==anchor+1&&n<CP_STAGE_MAX_PATH-1){
+            /* a cell edge the straight walk refuses is one the planner took round a trunk (walk_bend): put the bend in the path */
+            float cx,cz;
+            if(walk_bend(w,ax,az,bx,bz,radius,nav.climb,nav.grip,&cx,&cz)==1){
+                pp[n][0]=cx;pp[n++][1]=cz;
+                length_m+=length(cx-px,cz-pz);
+                px=cx;pz=cz;
+            }
+        }
         pp[n][0]=bx;
         pp[n++][1]=bz;
         length_m+=length(bx-px,bz-pz);
@@ -910,6 +1111,7 @@ static int fall_clear(const CpStageWorld *w,float x,float z,float nx,float nz,fl
         float t=d2>0?clamp(((o->x-x)*dx+(o->z-z)*dz)/d2,0,1):0;
         if(length(x+dx*t-o->x,z+dz*t-o->z)<o->r+r)return 0;
     }
+    if(trunk_in_way(w,x,z,dx,dz,r,1)>=0)return 0;
     return 1;
 }
 static void fall_tick(CpStageWorld *w){
@@ -1011,6 +1213,7 @@ static void walk(CpStageWorld *w,CpStageCreature *c,float dx,float dz,float spee
     const float ox=c->x,oz=c->z,old=c->speed,r=cp_combat_body_radius(&c->profile);
     CpSteerBody body;
     cp_steer_creature(m,c,&body);
+    speed*=cp_stage_ground_speed(w,c->x,c->z);   /* undergrowth slows, a game trail speeds (1 unless the field is tuned; island-realism M3) */
     if(c!=&w->player){
         float gx,gz;ground_grad(w,c->x,c->z,&gx,&gz,.25f);
         if(c->slip_air||length(gx,gz)>body.slide+.0001f){
@@ -1060,8 +1263,32 @@ static void walk(CpStageWorld *w,CpStageCreature *c,float dx,float dz,float spee
         c->z=nz;
     }
     else {
+        const float bx=c->x,bz=c->z;
         if(!steep_up(w,c,c->x,c->z,nx,c->z)&&cp_stage_can_walk(w,c->x,c->z,nx,c->z,r))c->x=nx;
         if(!steep_up(w,c,c->x,c->z,c->x,nz)&&cp_stage_can_walk(w,c->x,c->z,c->x,nz,r))c->z=nz;
+        if(c->x==bx&&c->z==bz){
+            /* island-realism M3: a round trunk blocks both axis moves when met diagonally; slide round it (the move less its component into the trunk) */
+            const int t=trunk_in_way(w,bx,bz,nx-bx,nz-bz,r,1);
+            if(t>=0){
+                const CpStageTrunk *tk=&w->field->trunks->rec[t];
+                const float ux=bx-tk->x,uz=bz-tk->z,ul=length(ux,uz);
+                if(ul>1e-4f){
+                    const float qx=ux/ul,qz=uz/ul,mx=nx-bx,mz=nz-bz,into=mx*qx+mz*qz;
+                    if(into<0){
+                        float sx2=bx+mx-qx*into,sz2=bz+mz-qz*into;
+                        /* Head-on, the move less its inward part is almost nothing and the body would sit on the trunk for ever: go round it. The side is
+                         * a pure function of the heading and the offset (the cross product; exact zero goes left), so it holds while the trunk is ahead
+                         * and needs no state in the snapshot. The slide keeps at least half the move's length. */
+                        const float ml=length(mx,mz),tx=mx-qx*into,tz=mz-qz*into;
+                        if(ml>1e-6f&&length(tx,tz)<.5f*ml){
+                            const float side=(mx*qz-mz*qx)>=0?1.f:-1.f,px=qz*side,pz=-qx*side;   /* the tangent on the side the heading already leans to */
+                            sx2=bx+px*ml*.5f;sz2=bz+pz*ml*.5f;
+                        }
+                        if(!steep_up(w,c,bx,bz,sx2,sz2)&&cp_stage_can_walk(w,bx,bz,sx2,sz2,r)){c->x=sx2;c->z=sz2;}
+                    }
+                }
+            }
+        }
     }
     /* A54: .01 not .02: a softer start (and the slow creep down to a shore, wanted speed x .4) must still count as pushing against a wall */
     if(c==&w->player&&step>.01f&&length(c->x-ox,c->z-oz)<step*.5f&&!w->blocked_reason){
@@ -2245,6 +2472,7 @@ static int spot_ok(const CpStageWorld *w,float x,float z,float radius){
         const CpStageObstacle *o=&w->setup.obstacles[i];
         if(length(x-o->x,z-o->z)<o->r+radius)return 0;
     }
+    if(cp_stage_trunk_hit(w,x,z,radius))return 0;
     return 1;
 }
 const char *cp_stage_debug_error(int code){
