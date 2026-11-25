@@ -459,9 +459,10 @@ func provide() -> Dictionary:
 		elif not ps.sent:
 			ps.sent = true
 			_pending_sent_tick = int(st.tick)
-			return {"verb": ps.verb, "target": ps.target, "move": ps.move}
+			# befriending does not charge by default: it walks up unless a sprint / run key is held, which runs it (playtest 4f8fe4)
+			return {"verb": ps.verb, "target": ps.target, "move": ps.move, "run": _run_key(s)}
 		elif int(st.order.verb) == ps.verb:
-			return {"verb": 0}            # still running in C: keep it (WAIT would cancel it)
+			return {"verb": 0, "run": _run_key(s)}            # still running in C: keep it (WAIT would cancel it); Shift still latches / releases the run
 		else:
 			_pending_social = null        # finished or rejected
 	if _pending_attack != null:
@@ -472,7 +473,13 @@ func provide() -> Dictionary:
 			if _pending_attack.get("chain", false) and int(st.tick) - int(_pending_attack.get("tick", 0)) > CHAIN_TICKS + 4:
 				_pending_attack.move = MOVE_BITE          # the chained peck was never thrown: back to the bite
 				_pending_attack.chain = false
-			var order := {"verb": V_ATTACK, "target": tgt, "move": _pending_attack.move}
+			var order := {"verb": V_ATTACK, "target": tgt, "move": _pending_attack.move, "run": _run_key(s)}
+			if not active:
+				# The approach to a strike runs by default (playtest 51d0b8, 4f8fe4) with the run latch: the same gait as the sprint key
+				# (motion.sprint_k), C drops the latch the moment the fight starts, and it costs run_stamina. The sprint FLAG is not sent:
+				# it drains the fighter's own stamina, and a hunter that sprinted in arrives empty and never lands a blow (the e2e bot,
+				# which holds both keys, lost its first fight that way). So holding Shift or the sprint key changes nothing here: both run.
+				order["run"] = 1
 			if int(_pending_attack.move) == MOVE_SPIT:
 				# A74/A69: tap = the jet (the lob from far), hold the key = the charged glob (the charged lob). Set B (A75): the glob without holding.
 				if not _pending_attack.has("hold"):
@@ -502,8 +509,13 @@ func provide() -> Dictionary:
 				if pu.then == "observe":
 					social_order("observe", pid, 0)
 				return s
-			return {"verb": V_APPROACH, "target": pid}
+			return {"verb": V_APPROACH, "target": pid, "run": _run_key(s)}
 	return s
+
+# The run latch an approach order carries: Shift (run, already in the sampled input) or the sprint key. Both are the same gait in C
+# (motion.sprint_k); the sprint FLAG is not used for approaches because it drains the fighter's own stamina into a fight.
+func _run_key(sampled: Dictionary) -> int:
+	return 1 if (int(sampled.get("run", 0)) != 0 or player_input.sprint_held()) else 0
 
 # --- selection ------------------------------------------------------------------
 

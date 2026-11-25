@@ -54,7 +54,8 @@
     "time_pause": {"label": "Pause time", "group": "Time", "dev": true, "contexts": ["walk", "fight"]},
     "time_step": {"label": "Step one tick (paused)", "group": "Time", "dev": true, "contexts": ["walk", "fight"]},
     "time_slower": {"label": "Slower", "group": "Time", "dev": true, "contexts": ["walk", "fight"]},
-    "time_faster": {"label": "Faster", "group": "Time", "dev": true, "contexts": ["walk", "fight"]}
+    "time_faster": {"label": "Faster", "group": "Time", "dev": true, "contexts": ["walk", "fight"]},
+    "time_cycle": {"label": "Speed x1 / x2 / x5", "group": "Time", "dev": true, "contexts": ["walk", "fight"]}
   },
   "gestures": [
     {"label": "Move to the point", "keys": "Left click", "group": "Move", "contexts": ["walk"]},
@@ -83,5 +84,5 @@
     {"label": "Delete part", "keys": "Del / Backspace", "group": "Studio", "contexts": ["studio"]},
     {"label": "Nudge part", "keys": "Arrows", "group": "Studio", "contexts": ["studio"]}
   ],
-  "reserved": {"F7": "free camera (DT1)", "F9": "scrubber (DT1)"}
+  "reserved": {"F7": "free camera (DT1)"}
 }

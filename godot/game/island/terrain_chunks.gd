@@ -14,8 +14,10 @@ const TIER_SHADERS := [
 const PHOTO_ALBEDO := preload("res://game/textures/photo/rock_albedo.jpg")   # Texture2DArray, 8 CC0 materials (textures/CREDITS.md)
 const PHOTO_PACK := preload("res://game/textures/photo/rock_pack.jpg")
 
-# Chunks are 64 sim cells (224 m) wide = CHUNK visual cells. LOD steps are in visual cells (0.88 m): 0.9, 1.8, 3.5, 7, 14, 28, 56 m.
-const CHUNK := TerrainData.CHUNK_CELLS * TerrainData.VISUAL_FACTOR
+# Chunks are 64 sim cells wide (224 m on the 1024 seed islands, 333 m on the Star massif). In visual cells that is
+# CHUNK_CELLS * (vn / n): 256 at factor 4, 128 at factor 2 (see chunk_visual_cells). LOD steps are in visual cells
+# (0.88 m at factor 4, 2.6 m on the Star massif): 0.9, 1.8, 3.5, 7, 14, 28, 56 m and 2.6 .. 167 m.
+const CHUNK := TerrainData.CHUNK_CELLS * TerrainData.VISUAL_FACTOR   # default for factor 4 only; use chunk_visual_cells(data)
 const STEPS := [1, 2, 4, 8, 16, 32, 64]
 const THRESHOLDS := [130.0, 280.0, 600.0, 1200.0, 2400.0, 3800.0]   # metres; LOD i is used below THRESHOLDS[i]
 const HYSTERESIS := 0.10
@@ -53,6 +55,19 @@ func _quality() -> String:
 	var game = get_tree().root.get_node_or_null("Game") if is_inside_tree() else null
 	return String(game.settings.get("quality", "auto")) if game != null else "auto"
 
+# Visual cells per chunk side for a terrain data: 64 sim cells times the data's own visual factor.
+static func chunk_visual_cells(terrain_data) -> int:
+	return TerrainData.CHUNK_CELLS * (terrain_data.vn / terrain_data.n)
+
+# Skirt depth of a LOD (metres), also used to extend the culling box downwards.
+static func skirt_depth(step: int, cell: float) -> float:
+	return maxf(2.0, 1.15 * float(step) * cell)
+
+# Culling box of a chunk in node-local space: sim height bounds with margin, and the skirt depth of the LOD in use.
+static func chunk_aabb(mn: float, mx: float, width: float, step: int, cell: float) -> AABB:
+	var below := maxf(64.0, skirt_depth(step, cell) + 8.0)
+	return AABB(Vector3(0.0, mn - below, 0.0), Vector3(width, mx - mn + below + 16.0, width))
+
 # Pure function for tests: LOD for a distance given the current LOD (hysteresis of 10 %).
 static func lod_for(distance: float, current: int) -> int:
 	var lod := current
@@ -63,8 +78,8 @@ static func lod_for(distance: float, current: int) -> int:
 	return lod
 
 # One flat grid LOD: returns {mesh, grid_vertices, skirt_vertices}. Local x/z in metres.
-static func build_lod_mesh(step: int, cell: float) -> ArrayMesh:
-	var per_side := CHUNK / step + 1
+static func build_lod_mesh(step: int, cell: float, chunk_cells: int = CHUNK) -> ArrayMesh:
+	var per_side := chunk_cells / step + 1
 	var verts := PackedVector3Array()
 	var uv2 := PackedVector2Array()
 	var idx := PackedInt32Array()
@@ -94,7 +109,7 @@ static func build_lod_mesh(step: int, cell: float) -> ArrayMesh:
 	var su := PackedVector2Array()
 	var sn := PackedVector3Array()
 	var si := PackedInt32Array()
-	var depth := maxf(2.0, 1.15 * float(step) * cell)
+	var depth := skirt_depth(step, cell)
 	var ring := []
 	for a in per_side:
 		ring.append(Vector2i(a, 0))
@@ -138,8 +153,9 @@ func build(terrain_data) -> void:
 		get_viewport().anisotropic_filtering_level = Viewport.ANISOTROPY_2X if tier == 2 else Viewport.ANISOTROPY_8X   # the photographic materials are seen at grazing angles
 	_skirt_shader = Shader.new()
 	_skirt_shader.code = shader.code.replace("cull_back", "cull_disabled")
+	var cc := chunk_visual_cells(data)
 	for lod in STEPS.size():
-		var mesh := build_lod_mesh(STEPS[lod], data.vcell)
+		var mesh := build_lod_mesh(STEPS[lod], data.vcell, cc)
 		var grid_mat := ShaderMaterial.new()
 		grid_mat.shader = shader
 		var skirt_mat := ShaderMaterial.new()
@@ -174,13 +190,13 @@ func build(terrain_data) -> void:
 			mi.name = "Chunk_%d_%d" % [ci, cj]
 			mi.mesh = lod_meshes[0]
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mi.position = Vector3((ci * CHUNK + 0.5) * data.vcell - data.half, 0.0, (cj * CHUNK + 0.5) * data.vcell - data.half)
+			mi.position = Vector3((ci * cc + 0.5) * data.vcell - data.half, 0.0, (cj * cc + 0.5) * data.vcell - data.half)
 			var mn: float = data.chunk_bounds[(cj * cps + ci) * 2]
 			var mx: float = data.chunk_bounds[(cj * cps + ci) * 2 + 1]
-			var aabb := AABB(Vector3(0.0, mn - 64.0, 0.0), Vector3(CHUNK * data.vcell, mx - mn + 80.0, CHUNK * data.vcell))
+			var aabb := chunk_aabb(mn, mx, cc * data.vcell, STEPS[0], data.vcell)
 			mi.custom_aabb = aabb
 			add_child(mi)
-			chunks.append({"node": mi, "lod": 0, "aabb": AABB(aabb.position + mi.position, aabb.size)})
+			chunks.append({"node": mi, "lod": 0, "mn": mn, "mx": mx, "aabb": AABB(aabb.position + mi.position, aabb.size)})
 	update_lods(Vector3.ZERO, true)
 
 static func _lod_color(lod: int) -> Vector3:
@@ -217,6 +233,7 @@ func update_lods(cam_pos: Vector3, force: bool = false) -> void:
 		if lod != c.lod:
 			c.lod = lod
 			c.node.mesh = lod_meshes[lod]
+			c.node.custom_aabb = chunk_aabb(c.mn, c.mx, c.aabb.size.x, STEPS[lod], data.vcell)   # the skirt of a coarse LOD hangs deeper (c.aabb, the LOD distance box, stays as it was)
 
 func _process(delta: float) -> void:
 	if not FrameProfile.enabled:
