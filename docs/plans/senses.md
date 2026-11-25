@@ -150,7 +150,7 @@ Energy costs use the share of rest shape of diet-energy §3.2, where the electri
 - **Player stance (S1):** hold still, press the sense key: the body rises (Emil motion rules, under 250 ms UI; the body pose itself is animation). Vigilance takes 1.5 s to fill [S].
 - **Friend role (S2, after A108):** one bonded friend stands on high ground near the nest or pack. It calls: a short calm note every 8 s (silent on the HUD, safe to feed), a long note for a threat. A sentinel **does not eat**, and has a bout of 60 s before it wants relief [S]. Rotating two sentinels is the skill.
 - **Fairness:** it misses: rear 120 degrees blind, ×0.5 by night without dark eyes. A hunter **hears the alarm too** and either breaks off (first 10 s of surprise lost) or goes for the sentinel (30 % [S], seeded).
-- Lead time = (detect range - 28 m) / speed. At run Froude 1.5, body radius 1 m: 2.87 m/s [C, before `wild_k`]; detect at 50 m gives 7.6 s; radius 2 m, 5.4 s. **Target: median warning at least 5 s** for an ambusher, 15 s for a raid (T2).
+- Lead time = (detect range - range where the attack starts) / speed, at run Froude 1.5 and body radius 1 m: 2.87 m/s [C, before `wild_k`]. Open chaser (Garfio, 28 m): L1 sight 40 m gives 4.2 s, L3 55 m gives 9.4 s. Night ambusher starting at 8 m and walking in: hearing L1 15 m gives 2.4 s, L3 25 m gives 5.9 s, L5 35 m gives 9.4 s [C]. A slower stalker gives more. **Target: 2 s or more at L1, 5 s at L3** (T2); a raid, 15 s with a friend sentinel (T5).
 - Combos: shield formation (A124) forms inside the warning; artillery (A121) may pre-aim by the sentinel's cue but **not** shoot unseen targets (question 11); flush and strike (A125) uses heat or tremor to find the hider.
 
 ### 4.3 How they stack
@@ -263,15 +263,15 @@ Each step: own worktree, brief, tracker test, captures. Sizes: 1 = about a day o
 | **S5** Heat pit (1.5) | Wet and mud state, blob look, hot-ground factor | id, `water` flag in C, shader | S3, LOOK exception | T6, T13 |
 | **S6** Eye kinds (2) | UV, dark, polar, underwater; editor; night sky modifiers | ids, studio, `creature_fit`, NS4 | NS1, widening; underwater eye waits for swimming | T13, T14 |
 | **S7** Raid warning (1) | Sentinel and tremor against real raids | raid AI (G18, A88 not built) | raid system | T5 |
-| **S8** Radio organ and herd line (2) | Legendary, storm cue, core hiss, beacon | sky module NS1, A87 slot | NS1/NS4, A87, energy steps 3 and 8 | T14 |
+| **S8** Radio organ and herd line (2) | Legendary, storm cue, core hiss, beacon | sky module NS1, A87 slot | NS1/NS4, A87, energy step 3 | T14 |
 | **S9** Crystal set | Design only until Tribe stage | - | Q56 | - |
 
 ### Tests and numbers
 | Test | Measure | Pass [S] |
 |---|---|---|
 | T1 | Vectors for range, ground and wet factors against the Python reference; identical on gcc, clang, native and WASM | exact |
-| T2 | Warning lead, 200 seeded ambush approaches (seeds 1, 7, 42), focused sentinel L1 | median at least 5 s and 10th percentile at least 2 s; no organ: median at most 2.5 s, plain tell always at least 0.9 s |
-| T3 | False alarms per 10 minutes, quiet meadow | at most 2; sentinel detection rate 90 % within L1 range in clear ground, 0 % behind a hill |
+| T2 | Warning lead, 200 seeded ambush approaches (seeds 1, 7, 42), focused sentinel | L1 median at least 2 s, L3 at least 5 s, L3 10th percentile at least 2 s; no organ: median at most 2.5 s, plain tell always at least 0.9 s |
+| T3 | False alarms per 10 minutes, quiet meadow | at most 2; sentinel detection rate 90 % within L1 range in clear ground, 0 % by sight behind a hill (hearing still works, weaker) |
 | T4 | With `setup.senses` 0: hashes of all goldens, e2e 1/7/42, soak | unchanged |
 | T5 | Friend sentinel: 30 raids scripted, defenders ready before contact | 24 or more; relief within 10 s |
 | T6 | Heat and tremor ranges against §3.3 and §3.7: wet target 5 % or less; rock direction error at least 2x dune error; loose dune range 12-30 m | in tolerance 5 % |
