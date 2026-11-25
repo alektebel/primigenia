@@ -197,7 +197,7 @@ func _run() -> void:
 	check(f.nav == null and f.orders_cancelled == cancelled0 + 1, "D cancels the order")
 	# 6. Space keeps flying with no order
 	await play(1.0, {"flap": true, "dive": false, "pitch": 0.0, "turn": 0.0})
-	check(f.active(), "Space flaps and keeps the flight going after a cancel")
+	check(f.active(), "Space flaps and keeps the flight going after a cancel (mode %s, agl %.1f, vy %.1f, v %.1f, stamina %.2f)" % [f.model.mode, f.altitude(), f.model.vel.y, f.model.vel.length(), f.model.stamina])
 	# 7. a mark in the water: says so and flies to the nearest spot that works
 	var sea_pt := Vector2.INF
 	for r in range(150, 900, 30):
