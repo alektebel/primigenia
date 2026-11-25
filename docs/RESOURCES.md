@@ -62,3 +62,11 @@ Source: owner paste 2026-11-20 (keno "GPT Dot" builds itself and a Tesla Roadste
 - Workflow with checkpoints: **brief → rough shapes → preview → correction → detail → final test → delivery.** Name failures precisely instead of "make it better"; keep approved camera/lighting while changing one part.
 - **Five checks before an asset is usable:** turn it around; inspect the parts (separately selectable/renamable); test the actual output (load it in the game); reopen the delivered project from its files alone; estimate the final cost (render time / runtime cost).
 - Procedure for us: `.claude/skills/cpore-assets`.
+
+## Shared 2026-11-25 (owner)
+| Resource | Verdict | Why |
+|---|---|---|
+| akella, codevember-2026 day 19 "erosion" https://akella.github.io/codevember-2026/19/ (notes: `coast-notes.html`; source: `19-erosion/`) | technique only: the repo has **no licence**, copy no code or data | Dune coast loop. Continuum dune model after Kroy, Sauermann and Herrmann (published): separation envelope, Fourier wind stress, saturation length 2 m, slides at slope 0.62, sea erosion; 0.6 m cells, about 15 min offline in Python. Candidate for desert dunes; our terrain has no wind erosion |
+| Liam Tart, volumetric cloud shot (Enviro 3), X 2026-11-25; `~/Desarrollo/cpore-refs/look/clouds-liamtart-2026-11-25.jpeg` | look reference for cloud lab V0 | Blue shaded side, warm edges, haze at the base, empty sky. No code |
+| EmberGen 2 alpha (text only, no link seen) | later | Paid fire/smoke simulation; try Blender bakes first. 2.0 licence and Linux support unchecked |
+| Unity Labs flipbooks https://unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks | trial only | CC0 fire, smoke and explosion sheets (2016) to test a flipbook look |
