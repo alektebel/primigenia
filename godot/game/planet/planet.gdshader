@@ -215,6 +215,9 @@ void fragment() {
 	vec3 hazec = mix(vec3(0.55, 0.20, 0.07), vec3(0.62, 0.30, 0.12), Lp) * SE;
 	surf = mix(surf, hazec * lam * 1.05 + earthlit * 2.0, hz);
 	surf = mix(surf, vec3(0.30, 0.22, 0.14) * SE * lam * mix(vec3(1.0), tsun / max(tsun.r, 1e-3), 0.5), smog * 0.50);
+	// round 4, Cell: the sea is not flat black, the murk lights it faintly (a haze-lit sheen that follows the sun and rises towards the limb)
+	surf += (1.0 - lm) * prim * vec3(0.030, 0.015, 0.008) * (0.30 + 0.70 * Lp) * (1.0 + 1.2 * pow(1.0 - n.z, 2.0)) * SE;
+	surf += prim * vec3(0.0035, 0.0016, 0.0008) * (1.0 + 0.8 * lm) * night;   // the glow of the cracks lights the murk over the whole night side, so no land or sea is a flat black shape
 	// lava (Cell): thin cracks from the fine tile under a coarse mask, never on the limb
 	float ridge = 1.0 - abs(2.0 * dt.r - 1.0);
 	float lava = prim * (0.62 * pow(ridge, 22.0) * ss(0.25, 0.60, cv.b) + 0.26 * cv.a) * lm * (1.0 - ss(0.94, 1.0, rr));
@@ -225,9 +228,9 @@ void fragment() {
 	float sea_w = (1.0 - lm) * (1.0 - ice);
 	float flick = mix(1.0, 0.8 + 0.2 * sin(clock * 18.85 + (uv.x * 40.0 + uv.y * 60.0)), motion);
 	vec3 glow = vec3(1.0, 0.50, 0.16) * fire * low * lt.r * 1.5 * flick;
-	glow += vec3(1.0, 0.66, 0.30) * town * low * lt.g * 3.0 * (1.0 - 0.3 * net);
-	glow += vec3(1.0, 0.78, 0.48) * net * low * lt.b * 1.8 * (1.0 - 0.45 * spc);
-	glow += spc * lt.a * (vec3(1.0, 0.90, 0.72) * 1.7 * low + vec3(0.75, 0.90, 1.0) * 0.7 * sea_w);
+	glow += vec3(1.0, 0.66, 0.30) * town * low * lt.g * 14.0 * (1.0 - 0.3 * net);
+	glow += vec3(1.0, 0.78, 0.48) * net * low * lt.b * 2.4 * (1.0 - 0.45 * spc);
+	glow += spc * lt.a * (vec3(1.0, 0.90, 0.72) * 3.6 * low + vec3(0.75, 0.90, 1.0) * 0.7 * sea_w);
 	surf += glow * night * (1.0 - cld * 0.45);
 
 	// ---- atmosphere: baked single scattering. In-scatter adds, the view transmittance dims the surface and reddens it a little.

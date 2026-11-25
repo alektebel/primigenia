@@ -703,7 +703,7 @@ func _bake_lights() -> void:
 		float a = acos(clamp(dd, -1., 1.));
 		float dg = degrees(a);
 		float cs = degrees(c.w);
-		gt += tamp[i] * exp(-pow(a / c.w, 2.));
+		gt += tamp[i] * exp(-pow(a / (c.w * 1.7), 2.));
 		prox = max(prox, tamp[i] * exp(-pow(dg / (cs * 2.8), 2.)));
 		prox2 = max(prox2, tamp[i] * exp(-pow(dg / (cs * 1.6), 2.)));
 		node = max(node, tamp[i] * exp(-pow(dg / (.45 + .25 * cs), 2.)));
@@ -711,10 +711,10 @@ func _bake_lights() -> void:
 		halo2 += tamp[i] * (tbig[i] * .55 + .45) * exp(-pow(dg / (cs * 3.4), 2.));
 	}
 	float dens = gt * mask * (.65 + .7 * no(w * 22. + 3.));
-	float d1 = pts(w * 34., clamp(dens * 2.2, 0., 1.), 6.);
-	float d2 = pts(w * 70., clamp(dens * 1.4, 0., 1.), 7.);
+	float d1 = pts(w * 34., clamp(dens * 6.0, 0., 1.), 26.);   // round 4: smaller points, no solid fill, so a town is a handful of lights and not a blob
+	float d2 = pts(w * 70., clamp(dens * 4.0, 0., 1.), 30.);
 	float strings = exp(-rd * rd / 2.) * pts(w * 60., .55, 40.) * .9 * ss(.02, .15, prox);
-	float green = clamp((d1 + .6 * d2 + .16 * ss(.15, .8, dens)) * ss(.03, .14, dens) + strings * .8 + .10 * halo * lm, 0., 1.) * lm;
+	float green = clamp((d1 + .6 * d2) * ss(.03, .14, dens) + strings * .8, 0., 1.) * lm;
 	// B: routed trunk lines, fine branches along coasts and valleys, bright nodes, sprawl
 	float tr = texture(roads, UV).r;
 	float br1 = pow(1. - abs(2. * no(w * 20. + 3.) - 1.), BR_N1);
@@ -727,10 +727,10 @@ func _bake_lights() -> void:
 	// A: space-age fill, dots of varying density, brighter near the towns; sparse cool points at sea
 	float dens2 = clamp(1.0 * f3(w * 4. + 3.) - .52 + 1.7 * prox2, 0., 1.);
 	float urban = ss(.30, .75, dens2);
-	float dotsU = clamp(pts(w * 46., .9, 10.) + .7 * pts(w * 80., .7, 12.), 0., 1.);
-	float dotsR = clamp(pts(w * 46., .10, 10.) + .5 * pts(w * 80., .06, 12.), 0., 1.);
-	float big = pts(w * 24., .55, 26.) * clamp(prox * 1.4, 0., 1.);
-	float fill = (.01 + .80 * mix(dotsR, dotsU, urban) + .55 * big + .10 * (branch + tr) + .42 * halo + .36 * halo2) * lm * (1. - .35 * ss(.55, .95, alt));
+	float dotsU = clamp(pts(w * 46., .55, 34.) + .7 * pts(w * 80., .40, 40.), 0., 1.);   // round 4: discrete city lights, dark countryside, no milky blanket
+	float dotsR = clamp(pts(w * 46., .03, 34.) + .5 * pts(w * 80., .02, 40.), 0., 1.);
+	float big = pts(w * 24., .55, 60.) * clamp(prox * 1.4, 0., 1.);
+	float fill = (.0 + .90 * mix(dotsR, dotsU, urban * urban) + .60 * big + .10 * (branch + tr) + .05 * halo + .03 * halo2) * lm * (1. - .35 * ss(.55, .95, alt));
 	float sea = clamp(pts(w * 22., .14, 200.), 0., 1.) * (1. - lm);
 	COLOR = sqrt(vec4(clamp(rf, 0., 1.), green, net, clamp(fill + sea, 0., 1.)));   // sqrt-coded: the tails keep their precision in 8 bits
 	""", "uniform sampler2D geo : filter_linear;\nuniform sampler2D roads : filter_linear;\nuniform vec4 fire[128];\nuniform float famp[128];\nuniform vec4 town[128];\nuniform float tamp[128];\nuniform float tbig[128];\nconst float COAST_W = 12.;\nconst float BR_N1 = 26.;\nconst float BR_N2 = 22.;\nconst float BR_COAST = 14.;\nconst float BR_AMP = .32;\nconst float SPR_AMP = .42;\n")
