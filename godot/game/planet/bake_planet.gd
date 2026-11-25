@@ -2,8 +2,13 @@ extends SceneTree
 ## Bakes the start-screen planet textures. Reproducible: fixed seed, software GL.
 ##   LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a nice -n 10 timeout 900 godot --rendering-driver opengl3 --path godot \
 ##     --script res://game/planet/bake_planet.gd -- [geo|detail|cloud|cover|lights|all]
-## Output: res://game/planet/tex/planet_geo.png planet_normal.png planet_detail.png planet_cloud.png planet_cover.png planet_lights.png
+## Output: res://game/planet/tex/planet_geo.png planet_normal.png planet_detail.png planet_cloud.png planet_cover.png planet_lights.png planet_atmo.png
 ## Stages are independent files: geo first (height, wetness, coast, rivers, slope), then cover and lights read planet_geo.png.
+##
+## Atmosphere stage: single-scattering Rayleigh + Mie (Henyey-Greenstein) with ozone absorption, integrated along the view ray and the sun ray,
+## the technique of the real-time planet renderers (reference read: ZyFou/ProceduralPlanets, MIT licence, Copyright (c) 2026 ZyFou, atmosphere()
+## in PlanetPipeline.js). No code was copied: the integral is written here for the orthographic view of this scene and our planet's canon
+## parameters (godot/extension/atmosphere.cpp canon_params). The licence notice is kept in docs/RESOURCES.md for the record.
 const Geom = preload("res://game/planet/planet_geom.gd")
 const Common = preload("res://game/planet/bake_common.gd")
 const SEED := 20261125
@@ -35,6 +40,8 @@ func _run() -> void:
 		await _bake_cover()
 	if stage in ["lights", "all"]:
 		await _bake_lights()
+	if stage in ["atmo", "all"]:
+		await _bake_atmo()
 	quit(0)
 
 # ---------------------------------------------------------------- rendering helper
@@ -315,33 +322,104 @@ func _bake_detail() -> void:
 	var img := await _render(code, Vector2i(512, 512), {})
 	_save(img, "planet_detail.png")
 
-# ---------------------------------------------------------------- clouds (round 2)
-## RG, 2048x1024. R: dense cores (soft, warped, two scales), G: thin veils (stretched along the parallels). No hard threshold anywhere.
+# ---------------------------------------------------------------- clouds (round 3)
+## RGB, 2048x1024. Weather, not blobs: R low deck (ITCZ band, storm tracks at 40-60 degrees, fronts as stretched swirls and a dozen cyclones
+## whose noise field is twisted into spirals), G low cumulus (popcorn cells in the trade-wind belts) and thin veils, B high cirrus (long streaks
+## along the parallels, strongest in the jet belts). Clear subtropics. Seamless: everything is 3D noise on the sphere.
 func _bake_cloud() -> void:
+	var cyc := PackedVector4Array()
+	var cs := PackedFloat32Array()
+	var rg := RandomNumberGenerator.new()
+	rg.seed = SEED + 77
+	var placed: Array = []
+	var tries := 0
+	while placed.size() < 16 and tries < 4000:
+		tries += 1
+		var tropical := placed.size() >= 12
+		var lat := rg.randf_range(14.0, 22.0) if tropical else rg.randf_range(33.0, 64.0)
+		if rg.randf() < 0.5:
+			lat = -lat
+		var lon := rg.randf_range(-180.0, 180.0)
+		var c := Geom.dir_of(lat, lon)
+		var ok := true
+		for q in placed:
+			if _ang(q, c) < (16.0 if not tropical else 12.0):
+				ok = false
+		if not ok:
+			continue
+		placed.append(c)
+		var rad := deg_to_rad(rg.randf_range(5.0, 8.0) if tropical else rg.randf_range(8.0, 14.0))
+		cyc.append(Vector4(c.x, c.y, c.z, rad))
+		cs.append((1.0 if lat > 0.0 else -1.0) * rg.randf_range(2.0, 3.2))
+	while cyc.size() < 16:
+		cyc.append(Vector4(0, 1, 0, 0.001))
+		cs.append(0.0)
 	var code := _shader("""
 	vec3 w = dirof(UV);
-	vec3 q = w * vec3(2.2, 3.4, 2.2);
-	vec3 wq = q + 1.0 * (vec3(no(q * 1.7 + 3.), no(q * 1.7 + 17.), no(q * 1.7 + 29.)) - .5);
-	float base = fb(wq * 1.25 + 1.1);
+	float lat = asin(w.y);
+	float la = abs(lat);
+	// cyclones: twist the sampling position about each centre, strongest at the middle, so the noise field winds into a spiral
+	vec3 p = w;
+	for (int i = 0; i < 16; i++) {
+		vec3 c = cyc[i].xyz;
+		float d = acos(clamp(dot(p, c), -1., 1.));
+		float tw = cs[i] * exp(-pow(d / cyc[i].w, 2.) * 0.9);
+		vec3 pc = c * dot(p, c);
+		vec3 pp = p - pc;
+		p = pc + pp * cos(tw) + cross(c, pp) * sin(tw);
+	}
+	// bands by latitude: wet ITCZ, dry subtropics (about 25 degrees), storm tracks near 50, thin polar cover
+	float itcz = exp(-pow((lat - .03) / .13, 2.));
+	float track = exp(-pow((la - .90) / .30, 2.));
+	float dry = exp(-pow((la - .45) / .17, 2.));
+	float band = clamp(.30 + .55 * itcz + .62 * track - .42 * dry, 0., 1.);
+	// frontal stretch: a gentle wave of the sampling position along the parallels
+	vec3 q = p * vec3(2.4, 3.6, 2.4);
+	vec3 wq = q + 1.05 * (vec3(no(q * 1.6 + 3.), no(q * 1.6 + 17.), no(q * 1.6 + 29.)) - .5);
+	float base = fb(wq * 1.2 + 1.1);
 	float fine = .55 * no(wq * 9. + 5.) + .30 * no(wq * 21. + 2.) + .15 * no(wq * 47. + 9.);
-	float core = ss(CORE_LO, CORE_LO + .26, base + .16 * (fine - .5));
-	vec3 v = w * vec3(3.2, 12., 3.2);
+	float dens = base + .15 * (fine - .5);
+	float thr = .64 - .27 * band;
+	float deck = ss(thr, thr + .20, dens);
+	// thin veils: stretched, wide, soft
+	vec3 v = p * vec3(3., 11., 3.);
 	vec3 wv = v + 1.5 * (vec3(no(v * .55 + 1.), no(v * .55 + 9.), no(v * .55 + 4.)) - .5);
 	float vb = fb(wv + 2.7) + .10 * (no(wv * 6. + 3.) - .5);
-	float veil = ss(VEIL_LO, VEIL_LO + .30, vb);
-	COLOR = vec4(core, veil, 0., 1.);
-	""", "const float CORE_LO = .42;\nconst float VEIL_LO = .44;\n")
-	var img := await _render(code, Vector2i(W, H), {})
+	float veil = ss(.42 - .10 * band, .72 - .10 * band, vb) * (.25 + .75 * band);
+	// popcorn cumulus in the trade-wind belts, in patches
+	float belt = ss(.10, .22, la) * (1. - ss(.50, .62, la));
+	float patch_ = ss(.40, .62, fb(w * 5. + 8.));
+	float pop = clamp(pts(w * 15., .60, 8.) + .8 * pts(w * 29., .52, 9.) + .5 * pts(w * 53., .45, 9.), 0., 1.) * belt * patch_;
+	pop = ss(.10, .75, pop) * .9;
+	float low_cov = max(deck, .0);
+	float g = clamp(max(veil * .85, pop) * (1. - .6 * deck), 0., 1.);
+	// cirrus: long streaks along the parallels, sheared, jet-belt weighted
+	float lon = atan(w.x, w.z);
+	vec3 cq = vec3(cos(lon + .5 * sin(lat * 5.)) * 1.5, sin(lon + .5 * sin(lat * 5.)) * 1.5, lat * 15.);
+	float ci = fb(cq + vec3(3., 7., 1.)) + .12 * (no(cq * vec3(2., 2., 7.) + 4.) - .5);
+	float jet = clamp(.30 + .70 * exp(-pow((la - .75) / .35, 2.)) + .5 * itcz, 0., 1.);
+	float cir = ss(.50 - .12 * jet, .78 - .12 * jet, ci) * jet * (.55 + .45 * no(cq * vec3(1., 1., 4.) * 5. + 2.));
+	COLOR = vec4(low_cov, g, clamp(cir, 0., 1.), 1.);
+	""", "uniform vec4 cyc[16];\nuniform float cs[16];\n")
+	var img := await _render(code, Vector2i(W, H), {"cyc": cyc, "cs": cs})
 	_save(img, "planet_cloud.png", true)
 	var d := img.get_data()
 	var c1 := 0
 	var c2 := 0
-	for i in W * H:
-		if d[i * 4] > 128:
-			c1 += 1
-		if d[i * 4 + 1] > 128:
-			c2 += 1
-	print("cloud: core>0.5 ", float(c1) / float(W * H), " veil>0.5 ", float(c2) / float(W * H))
+	var c3 := 0
+	var tot := 0.0
+	for y in H:
+		var cw := cos((0.5 - (float(y) + 0.5) / float(H)) * PI)
+		for x in W:
+			var i := (y * W + x) * 4
+			tot += cw
+			if d[i] > 128:
+				c1 += int(1000.0 * cw)
+			if d[i + 1] > 128:
+				c2 += int(1000.0 * cw)
+			if d[i + 2] > 128:
+				c3 += int(1000.0 * cw)
+	print("cloud (area weighted): deck>0.5 ", float(c1) / 1000.0 / tot, " veil/cumulus>0.5 ", float(c2) / 1000.0 / tot, " cirrus>0.5 ", float(c3) / 1000.0 / tot)
 
 # ---------------------------------------------------------------- cover
 func _load_geo() -> Image:
@@ -657,6 +735,83 @@ func _bake_lights() -> void:
 			if d[i * 4 + c] > 60:
 				nlit[c] += 1
 	print("lights share of all texels >60: fires ", nlit[0], " towns ", nlit[1], " net ", nlit[2], " space ", nlit[3])
+
+
+# ---------------------------------------------------------------- atmosphere LUT (round 3)
+## planet_atmo.png, 256 x 192 RGBA8: six slices (one per epoch sun) of 32 rows. x: impact parameter b of the view ray in ground radii, 0..1.0151,
+## u = 1 - sqrt((1.0151 - b) / 1.0151) (fine near the limb). y inside a slice: t = cos of the angle between the pixel's radial direction on screen
+## and the sun's screen direction, -1..1. RGB: sqrt(in-scattered radiance / 6) with the sun at irradiance pi, A: view transmittance at the green
+## wavelength (the shader raises it to 0.43 / 1 / 2.44 for R / G / B, the Rayleigh ratio of the canon parameters).
+func _bake_atmo() -> void:
+	var suns := PackedVector3Array()
+	for i in 6:
+		suns.append(Geom.sun_view(float(i)))
+	var code := _shader("""
+	float slice = floor(UV.y * 6.);
+	float j = UV.y * 6. - slice;
+	float t = clamp(j * 2. - 1., -1., 1.);
+	vec3 sv = suns[int(clamp(slice, 0., 5.))];
+	float sz = sv.z;
+	float sxy = sqrt(max(1. - sz * sz, 0.));
+	vec3 s = vec3(sxy, 0., sz);
+	const float RG = 6614.;
+	const float RT = 6714.;
+	const float HR = 7.6;
+	const float HM = 1.2;
+	const vec3 BR = 1.6 * vec3(5.802e-3, 13.558e-3, 33.1e-3);
+	const float BMS = 5.994e-3;
+	const float BME = 12.594e-3;
+	const vec3 BO = vec3(.650e-3, 1.881e-3, .085e-3);
+	float bmax = RT / RG;
+	float bb = bmax * (1. - (1. - UV.x) * (1. - UV.x));
+	float phi = acos(t);
+	vec2 q = vec2(cos(phi), sin(phi));
+	float bk = bb * RG;
+	float zt = sqrt(max(RT * RT - bk * bk, 0.));
+	bool hits = bb < 1.;
+	float zg = hits ? sqrt(max(RG * RG - bk * bk, 0.)) : -zt;
+	float mu = -sz;
+	float pr = 3. / (16. * 3.14159265) * (1. + mu * mu);
+	float g = .8;
+	float pm = (1. - g * g) / (4. * 3.14159265 * pow(1. + g * g - 2. * g * mu, 1.5));
+	const int N = 40;
+	float ds = (zt - zg) / float(N);
+	vec3 od = vec3(0.);
+	vec3 ins = vec3(0.);
+	for (int i = 0; i < N; i++) {
+		float z = zt - (float(i) + .5) * ds;
+		vec3 p = vec3(q * bk, z);
+		float r = length(p);
+		float h = max(r - RG, 0.);
+		float dR = exp(-h / HR);
+		float dM = exp(-h / HM);
+		float dO = max(1. - abs(h - 25.) / 15., 0.);
+		vec3 ext = BR * dR + vec3(BME * dM) + BO * dO;
+		od += ext * ds;
+		// sun ray from p
+		float ps = dot(p, s);
+		vec3 tsun = vec3(0.);
+		float perp2 = r * r - ps * ps;
+		if (!(ps < 0. && perp2 < RG * RG)) {
+			float u1 = -ps + sqrt(max(ps * ps - r * r + RT * RT, 0.));
+			float du = u1 / 6.;
+			vec3 os = vec3(0.);
+			for (int k = 0; k < 6; k++) {
+				vec3 pk = p + s * ((float(k) + .5) * du);
+				float hk = max(length(pk) - RG, 0.);
+				os += (BR * exp(-hk / HR) + vec3(BME * exp(-hk / HM)) + BO * max(1. - abs(hk - 25.) / 15., 0.)) * du;
+			}
+			tsun = exp(-os);
+		}
+		vec3 tv = exp(-(od - ext * ds * .5));
+		ins += tv * tsun * (BR * dR * pr + vec3(BMS * dM * pm)) * ds;
+	}
+	vec3 rad = ins * 3.14159265;
+	float tview = exp(-od.g);
+	COLOR = vec4(sqrt(clamp(rad / 6., 0., 1.)), tview);
+	""", "uniform vec3 suns[6];\n")
+	var img := await _render(code, Vector2i(256, 192), {"suns": suns})
+	_save(img, "planet_atmo.png")
 
 func _rand_near(c: Vector3, deg: float) -> Vector3:
 	# uniform point on the cap of angular radius deg around c
