@@ -24,6 +24,13 @@ func _run() -> void:
 	game = root.get_node("Game")
 	if OS.get_environment("SLOPE_BASELINE") == "1":     # the knee as it was before the slope-leg brief
 		load("res://creature/creature_leg_chain.gd").knee_guard = false
+	if OS.get_environment("SLOPE_POSE") != "":      # F10 option climb: today | goat | lizard | bear
+		load("res://locomotion/loco_controller.gd").slope_pose = StringName(OS.get_environment("SLOPE_POSE"))
+	var note_cam := Vector3.ZERO
+	var nj = JSON.parse_string(FileAccess.get_file_as_string(note + "/note.json"))
+	if nj is Dictionary and nj.has("camera"):
+		var cp: Array = nj.camera.pos
+		note_cam = Vector3(cp[0], cp[1], cp[2])
 	root.size = Vector2i(960, 540)
 	game.persist_settings = false
 	game.settings.seed = 1
@@ -89,7 +96,7 @@ func _run() -> void:
 			n += 1
 			var high := n % 2 == 1
 			if high:
-				cam.global_position = tgt + Vector3(0, 13.0, 0) - fwd * 8.0
+				cam.global_position = note_cam if note_cam != Vector3.ZERO else tgt + Vector3(0, 13.0, 0) - fwd * 8.0
 			else:
 				cam.global_position = tgt + left * 4.0 + Vector3(0, 0.4, 0)
 			cam.look_at(tgt)

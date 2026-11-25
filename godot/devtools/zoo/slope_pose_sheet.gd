@@ -217,20 +217,20 @@ func _shoot(cam: Camera3D, pos: Vector3, fh: Vector3, hh: float, dir: String, pr
 	# profile: horizontal, perpendicular to the heading; across looks from the downhill side (the plane rises towards +x)
 	var side := Vector3(fh.z, 0.0, -fh.x)
 	if dir == "across":
-		side = Vector3(-1, 0, 0)
+		side = fh        # from in front of the creature, along the contour: the lean into the face shows in cross-section
 	elif side.z < 0.0:
 		side = -side
 	cam.fov = 38.0
-	cam.global_position = tgt + side * 3.6 * maxf(hh, 0.8) + Vector3(0, 0.15 * hh, 0)
+	cam.global_position = tgt + side * 6.2 * maxf(hh, 0.8) + Vector3(0, 0.15 * hh, 0)
 	cam.look_at(tgt)
 	cam.make_current()
 	await process_frame
 	await process_frame
 	_save(root.get_texture().get_image(), prefix + "_prof.jpg", 640, 400)
-	# game camera: behind the heading, 33.8 degrees down, fov 48, distance 18.5 m, the note's (7b0a41)
+	# game camera: behind the heading, 33.8 degrees down, fov 48, distance 8 m (the note's is 18.5 m: the creature is 60 px there)
 	cam.fov = 48.0
 	var pitch := deg_to_rad(33.8)
-	cam.global_position = tgt - fh * 18.5 * cos(pitch) + Vector3(0, 18.5 * sin(pitch), 0)
+	cam.global_position = tgt - fh * 8.0 * cos(pitch) + Vector3(0, 8.0 * sin(pitch), 0)
 	cam.look_at(tgt)
 	await process_frame
 	await process_frame
