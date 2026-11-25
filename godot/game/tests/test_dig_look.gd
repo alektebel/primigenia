@@ -49,6 +49,22 @@ func _marks(t, deg: float) -> void:
 					worst_edge = maxf(worst_edge, absf(dy))
 			else:
 				worst_bed = maxf(worst_bed, absf(dy))
+	var floating := 0.0
+	var buried := 0
+	for mi in meshes:                                         # every piece, small ones too: its lowest point touches, it is not buried
+		var up: Transform3D = (mi.get_parent() as Node3D).transform * (mi as Node3D).transform
+		var lo := 1e9
+		var hi := -1e9
+		for v in (mi.mesh as Mesh).get_faces():
+			var w: Vector3 = up * v
+			var dy := w.y - float(ground.call(w.x, w.z))
+			lo = minf(lo, dy)
+			hi = maxf(hi, dy)
+		floating = maxf(floating, lo)
+		if hi < 0.0 or lo < -0.12:
+			buried += 1
+	t.check(floating <= 0.03, "%.1f deg: no piece (clod, splinter, chip, patch, crack) floats: lowest point at most 3 cm up (worst %.1f cm)" % [deg, floating * 100.0])
+	t.check(buried == 0, "%.1f deg: no piece is buried whole or sunk more than 12 cm (%d)" % [deg, buried])
 	t.check(worst_bed <= 0.03, "%.1f deg: bed patches and cracks stay within 3 cm of the ground (worst %.1f cm)" % [deg, worst_bed * 100.0])
 	t.check(worst_edge <= 0.03, "%.1f deg: the hole's outer edge stays within 3 cm of the ground (worst %.1f cm)" % [deg, worst_edge * 100.0])
 	t.check(below >= -0.01, "%.1f deg: nothing sinks under the ground (%.1f cm)" % [deg, below * 100.0])
@@ -101,12 +117,15 @@ func _anim(t) -> void:
 			t.check(a.active() and lowest < -0.01, "%s %d legs: the body lowers while digging (%.1f cm)" % [ver, n, lowest * 100.0])
 			t.check(n < 4 or moved > 0.1, "%s %d legs: the paws rake (%.0f cm travel)" % [ver, n, moved * 100.0])
 			t.check(n >= 4 or moved < 0.001, "%s %d legs: legs are left alone on a body with fewer than four" % [ver, n])
-			t.check(DigAnim.kick.on, "%s %d legs: soil flies while digging" % [ver, n])
+			t.check(a.kick.on and DigAnim.source() == a, "%s %d legs: soil flies while digging, from this creature" % [ver, n])
+			var other := DigAnim.new()
+			other.apply(_pose(d), d, ground, null, 1.0 / 60.0, {"on": false})
+			t.check(DigAnim.source() == a and not other.kick.on, "%s %d legs: a creature that is not digging neither writes nor clears another's soil" % [ver, n])
 			# C ends or cancels the dig: it eases out and then touches nothing
 			for f in 40:
 				var p2 := _pose(d)
 				a.apply(p2, d, ground, null, 1.0 / 60.0, {"on": false})
-			t.check(not a.active() and not DigAnim.kick.on, "%s %d legs: stops cleanly within 0.4 s of the end or a cancel" % [ver, n])
+			t.check(not a.active() and not a.kick.on and DigAnim.source() == null, "%s %d legs: stops cleanly within 0.4 s of the end or a cancel" % [ver, n])
 			var p3 := _pose(d)
 			a.apply(p3, d, ground, null, 1.0 / 60.0, {"on": false})
 			t.check((p3.root as Transform3D).origin == Vector3.ZERO and (n == 0 or p3.feet[0] == base.feet[0]), "%s %d legs: after the dig the pose is the controller's, untouched" % [ver, n])
@@ -115,7 +134,49 @@ func _anim(t) -> void:
 	t.check(traces["A rake"] != traces["B scoop"] and traces["B scoop"] != traces["C kick"] and traces["A rake"] != traces["C kick"], "the three versions move differently")
 	DigAnim.version = DigAnim.VERSIONS[0]
 
+## The head dip is shared along the chain and never beyond the joints' limits (the two-legged body used to curl into a ring).
+class FakeMap extends RefCounted:
+	var head_chain := [3, 4, 5, 6, 7]
+	var head_arc := PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
+	var head_limit := PackedFloat32Array([0.3, 0.3, 0.3, 0.3, 0.3])
+class FakeLayer extends RefCounted:
+	var map := FakeMap.new()
+	var _mouth_world := Vector3.ZERO
+
+func _bend(t) -> void:
+	var ground := func(x: float, z: float) -> float: return 0.0
+	for ver in DigAnim.VERSIONS:
+		DigAnim.version = ver
+		for n in [0, 2, 4]:
+			var d := _desc(n)
+			var a := DigAnim.new()
+			var worst := 0.0
+			var worst_joint := 0.0
+			for f in 120:
+				var p := _pose(d)
+				p["act"] = {"bone_dp": PackedFloat32Array([0, 0, 0, 0, 0, 0, 0, 0])}
+				a.apply(p, d, ground, FakeLayer.new(), 1.0 / 60.0, {"on": true})
+				var sum := 0.0
+				for i in range(3, 8):
+					sum += p.act.bone_dp[i]
+					worst_joint = maxf(worst_joint, absf(p.act.bone_dp[i]))
+				worst = maxf(worst, absf(sum))
+			t.check(worst <= DigAnim.MAX_NOD + 0.001 and worst_joint <= 0.3 + 0.001, "%s %d legs: the head dip stays under %.2f rad in all (%.2f) and each joint within its limit (%.2f)" % [ver, n, DigAnim.MAX_NOD, worst, worst_joint])
+	DigAnim.version = DigAnim.VERSIONS[0]
+
+func _free(t) -> void:
+	var ground := func(x: float, z: float) -> float: return 0.0
+	var d := _desc(4)
+	var a := DigAnim.new()
+	for f in 30:
+		a.apply(_pose(d), d, ground, null, 1.0 / 60.0, {"on": true})
+	t.check(DigAnim.source() == a, "a digging creature is the soil source")
+	a = null
+	t.check(DigAnim.source() == null, "a freed driver (death, scene change) leaves no soil source behind")
+
 func run(t) -> void:
+	_bend(t)
+	_free(t)
 	for deg in [0.0, 25.0, 45.0, 51.6]:
 		_marks(t, deg)
 	_anim(t)

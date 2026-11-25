@@ -93,7 +93,8 @@ func _build_bed(b: Dictionary) -> void:
 		cap.height = rng.randf_range(0.25, 0.5)
 		cap.radial_segments = 8
 		cap.rings = 3
-		_piece(root, cap, bone, Vector3(x, ground.call(x, z) + 0.12, z), Vector3(rng.randf_range(-0.9, 0.9), rng.randf() * TAU, rng.randf_range(-0.9, 0.9)))
+		var sp := _piece(root, cap, bone, Vector3(x, ground.call(x, z) + 0.12, z), Vector3(rng.randf_range(-0.9, 0.9), rng.randf() * TAU, rng.randf_range(-0.9, 0.9)))
+		_seat(sp, Transform3D.IDENTITY, 0.02)
 	# the burnt, glassy flecks of the wing bed
 	if wing:
 		for i in 6:
@@ -103,7 +104,8 @@ func _build_bed(b: Dictionary) -> void:
 			var z := cz + sin(a) * d
 			var chip := PrismMesh.new()
 			chip.size = Vector3(rng.randf_range(0.1, 0.22), rng.randf_range(0.08, 0.2), rng.randf_range(0.08, 0.16))
-			_piece(root, chip, glass, Vector3(x, ground.call(x, z) + 0.05, z), Vector3(rng.randf_range(-0.5, 0.5), rng.randf() * TAU, rng.randf_range(-0.5, 0.5)))
+			var gl := _piece(root, chip, glass, Vector3(x, ground.call(x, z) + 0.05, z), Vector3(rng.randf_range(-0.5, 0.5), rng.randf() * TAU, rng.randf_range(-0.5, 0.5)))
+			_seat(gl, Transform3D.IDENTITY, 0.01)
 	var puff := CPUParticles3D.new()
 	puff.position = Vector3(cx, ground.call(cx, cz) + 0.2, cz)
 	puff.amount = 6
@@ -220,6 +222,15 @@ func _ribbon(parent: Node3D, material: Material, cx: float, cz: float, dir: Vect
 	parent.add_child(mi)
 	return mi
 
+## Sits a small piece (splinter, chip, clod) on the ground under ITS OWN lowest point: its lowest vertex ends `sink` metres under the
+## surface there, whatever the tilt of the piece and of the slope. `to_world` is the parent's transform to world.
+func _seat(mi: MeshInstance3D, to_world: Transform3D, sink: float) -> void:
+	var low := 1e9
+	for v in mi.mesh.get_faces():
+		var w: Vector3 = to_world * (mi.transform * v)
+		low = minf(low, w.y - _gy(w.x, w.z))
+	mi.position.y -= low + sink
+
 # --- holes -----------------------------------------------------------------------------------------------------------
 
 ## A lathe vertex: the profile's height above the ground under that very vertex (not above the ground at the hole's centre).
@@ -276,9 +287,8 @@ func _build_hole(h: Dictionary) -> void:
 		clod.height = clod.radius * 1.4
 		clod.radial_segments = 8
 		clod.rings = 4
-		var px := x + cos(a + root.rotation.y) * d
-		var pz := z + sin(a + root.rotation.y) * d
-		_piece(root, clod, soil, Vector3(cos(a) * d, ground.call(px, pz) - gy + clod.radius * 0.35, sin(a) * d), Vector3(0, rng.randf() * TAU, 0), Vector3(1, 0.7, 1))
+		var cm := _piece(root, clod, soil, Vector3(cos(a) * d, 0.0, sin(a) * d), Vector3(0, rng.randf() * TAU, 0), Vector3(1, 0.7, 1))
+		_seat(cm, root.transform, clod.radius * 0.3)           # on the ground under its own lowest point, a third of it sunk in
 	add_child(root)
 	_holes[key] = root
 
@@ -286,22 +296,22 @@ func _build_hole(h: Dictionary) -> void:
 
 func _soil_burst() -> CPUParticles3D:
 	var p := CPUParticles3D.new()
-	p.amount = 36
-	p.lifetime = 0.6
+	p.amount = 16
+	p.lifetime = 0.4
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	p.emission_sphere_radius = 0.18
+	p.emission_sphere_radius = 0.06
 	p.direction = Vector3(0, 1, 0)
 	p.spread = 40.0
-	p.initial_velocity_min = 1.4
-	p.initial_velocity_max = 2.6
-	p.gravity = Vector3(0, -7.0, 0)
-	p.scale_amount_min = 0.6
-	p.scale_amount_max = 1.2
+	p.initial_velocity_min = 0.9
+	p.initial_velocity_max = 1.7
+	p.gravity = Vector3(0, -14.0, 0)
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.0
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.7, 1.0])
-	g.colors = PackedColorArray([Color(0.36, 0.28, 0.2, 0.95), Color(0.3, 0.23, 0.16, 0.8), Color(0.3, 0.23, 0.16, 0.0)])
+	g.colors = PackedColorArray([Color(0.24, 0.18, 0.12, 1.0), Color(0.2, 0.15, 0.1, 0.9), Color(0.2, 0.15, 0.1, 0.0)])
 	p.color_ramp = g
-	p.mesh = _soft_quad(0.22)
+	p.mesh = _soft_quad(0.12)
 	p.emitting = false
 	return p
 
@@ -346,17 +356,24 @@ func _soil() -> void:
 	if _was_digging <= 0:
 		_dig_fx.emitting = false
 		return
-	var kick: Dictionary = DigAnim.kick
-	if bool(kick.on):
+	var src = DigAnim.source()
+	if src != null:
+		var kick: Dictionary = src.kick
+		var sz: float = float(kick.size)                       # body size 0.3 (a mite) .. 1.5: grains, speed and reach follow it
 		_dig_fx.global_position = kick.pos
 		_dig_fx.direction = kick.dir
-		_dig_fx.initial_velocity_min = 1.4 * float(kick.power)
-		_dig_fx.initial_velocity_max = 2.6 * float(kick.power)
+		var v: float = sqrt(sz) * float(kick.power)
+		_dig_fx.initial_velocity_min = 0.9 * v
+		_dig_fx.initial_velocity_max = 1.7 * v
+		_dig_fx.scale_amount_min = 0.5 * sz
+		_dig_fx.scale_amount_max = 1.0 * sz
 		_dig_fx.emitting = true
 		return
+	_dig_fx.scale_amount_min = 0.5
+	_dig_fx.scale_amount_max = 1.0
 	_dig_fx.direction = Vector3.UP
-	_dig_fx.initial_velocity_min = 1.4
-	_dig_fx.initial_velocity_max = 2.6
+	_dig_fx.initial_velocity_min = 0.9
+	_dig_fx.initial_velocity_max = 1.7
 	var gx: float = _me.x + _fwd.x * 0.9
 	var gz: float = _me.z + _fwd.y * 0.9
 	_dig_fx.global_position = Vector3(gx, float(ground.call(gx, gz)) + 0.1, gz)

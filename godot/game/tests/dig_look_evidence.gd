@@ -23,6 +23,8 @@ func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	if what in ["all", "marks"]:
 		await _marks(out)
+	if what in ["all", "depth"]:
+		await _depth(out)
 	if what in ["all", "bodies"]:
 		for ver in DigAnim.VERSIONS:
 			await _bodies(out, ver)
@@ -166,3 +168,77 @@ func _bodies(out: String, ver: String) -> void:
 		z.queue_free()
 		await process_frame
 	sheet.save_jpg(out.path_join("bodies_%s.jpg" % ver.left(1)), 0.85)
+
+# --- depth below the visual ground ---------------------------------------------------------------------------------------
+
+## Per version and body, flat and on the 20 and 30 degree zoo ramps (the zoo has no 25): the deepest any sole target and the head
+## (head bone, mouth) go below the ground under them over the whole dig, next to the same numbers just before it starts.
+func _depth(out: String) -> void:
+	var Zoo = load("res://devtools/zoo/zoo.gd")
+	var Course = load("res://devtools/zoo/zoo_course.gd")
+	var lines := PackedStringArray(["version  body     slope  foot_min_cm (rest)  head_bone_min_cm (rest)  mouth_min_cm (rest)   [negative = below visual_ground]"])
+	for ver in DigAnim.VERSIONS:
+		DigAnim.version = ver
+		for body in ["hero", "hexapod", "mite"]:
+			for k in [-1, 1, 2]:
+				var z = Zoo.new()
+				z.morph_ids = [body]
+				z.course_name = "figure8"
+				root.add_child(z)
+				await process_frame
+				await process_frame
+				z.set_process(false)
+				var r = z.runners[0]
+				r.steps = [Course.wait(1000000)]
+				r.si = 0
+				var deg := 0.0
+				if k >= 0:
+					deg = Course.RAMP_DEG[k]
+					r.sw.debug_now({"op": 1, "id": 0, "x": Course.ramp_x(k), "z": Course.RAMP_Z0 + Course.ramp_len(k) * 0.5})
+					r.sw.queue_order({"verb": 3, "hx": 0, "hz": 32767})
+					z.step_ticks(30)
+				r.sw.queue_order({"verb": 1})
+				z.step_ticks(40)
+				var ground: Callable = r.ground
+				var drv = r.host.driver
+				var dt := 1.0 / 30.0
+				var foot := [0.0, 0.0]
+				var head := [0.0, 0.0]
+				var mouth := [0.0, 0.0]
+				var seen := [false, false]
+				for f in int(2.8 / dt):
+					var tsec := f * dt
+					var on := tsec >= 0.3 and tsec < 2.3
+					var s: Dictionary = r.sw.sample(0)
+					r.host.update(dt, s, {"dig": {"on": on, "t": f, "ticks": 24}})
+					var body_node = drv.body
+					var idx := 1 if on else (0 if tsec < 0.3 else -1)
+					if idx < 0:
+						continue
+					var lo_foot := 1e9
+					for l in body_node.legs:
+						var p: Vector3 = l.foot_target
+						lo_foot = minf(lo_foot, p.y - float(ground.call(p.x, p.z)))
+					var sk: Skeleton3D = body_node.skeleton
+					var hb: int = int(body_node.get("head_bone"))
+					var hp: Vector3 = sk.global_transform * sk.get_bone_global_pose(hb).origin
+					var lo_head: float = hp.y - float(ground.call(hp.x, hp.z))
+					var lo_mouth := 1e9
+					if drv.layer != null and drv.layer._mouth_world != Vector3.ZERO:
+						var mw: Vector3 = drv.layer._mouth_world
+						lo_mouth = mw.y - float(ground.call(mw.x, mw.z))
+					if not seen[idx]:
+						foot[idx] = lo_foot
+						head[idx] = lo_head
+						mouth[idx] = lo_mouth
+						seen[idx] = true
+					else:
+						foot[idx] = minf(foot[idx], lo_foot)
+						head[idx] = minf(head[idx], lo_head)
+						mouth[idx] = minf(mouth[idx], lo_mouth)
+				lines.append("%-8s %-8s %4.0f   %7.1f (%6.1f)   %7.1f (%6.1f)   %7.1f (%6.1f)" % [ver.left(1), body, deg, foot[1] * 100.0, foot[0] * 100.0, head[1] * 100.0, head[0] * 100.0, mouth[1] * 100.0 if mouth[1] < 1e8 else 0.0, mouth[0] * 100.0 if mouth[0] < 1e8 else 0.0])
+				z.queue_free()
+				await process_frame
+	var f := FileAccess.open(out.path_join("depth.txt"), FileAccess.WRITE)
+	f.store_string("\n".join(lines) + "\n")
+	f.close()

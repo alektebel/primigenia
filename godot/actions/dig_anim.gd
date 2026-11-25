@@ -11,16 +11,31 @@ extends RefCounted
 
 const VERSIONS := ["A rake", "B scoop", "C kick"]
 static var version := "A rake"
-## Where the soil leaves this frame, for dig_site.gd: {on, pos (world), dir (unit, world), power}.
-static var kick := {"on": false, "pos": Vector3.ZERO, "dir": Vector3.UP, "power": 1.0}
+## Where the soil leaves this frame, for dig_site.gd: {on, pos (world), dir (unit, world), power, size}. One per creature (instance
+## state); only the player's driver gets ctx.dig (island.gd), so only it ever creates one. `source()` is the instance that is digging now
+## (a weak reference: a freed driver or a scene change leaves nothing behind), and it is cleared the moment the dig eases out.
+var kick := {"on": false, "pos": Vector3.ZERO, "dir": Vector3.UP, "power": 1.0, "size": 1.0}
+static var _src: WeakRef = null
+
+static func source():
+	var o = _src.get_ref() if _src != null else null
+	return o if o != null and o.kick.on else null
+
+func _set_source(on: bool) -> void:
+	var cur = _src.get_ref() if _src != null else null
+	if on:
+		_src = weakref(self)
+	elif cur == self:
+		_src = null
 
 const START := 0.25
 const STOP := 0.3
 const PARAMS := {
-	"A": {"who": "front", "sync": false, "hz": 1.8, "drop": 0.14, "pitch": 0.10, "sway": 0.0, "roll": 0.0, "fwd": 0.50, "back": 0.45, "lift": 0.35, "nod": 0.12, "power": 1.0},
-	"B": {"who": "front", "sync": true, "hz": 1.1, "drop": 0.14, "pitch": 0.14, "sway": 0.07, "roll": 0.0, "fwd": 0.75, "back": 0.60, "lift": 0.50, "nod": 0.35, "power": 1.8},
-	"C": {"who": "hind", "sync": false, "hz": 3.0, "drop": 0.17, "pitch": 0.10, "sway": 0.0, "roll": 0.05, "fwd": 0.12, "back": 0.85, "lift": 0.45, "nod": 0.18, "power": 1.4},
+	"A": {"who": "front", "sync": false, "hz": 1.8, "drop": 0.14, "pitch": 0.10, "sway": 0.0, "roll": 0.0, "fwd": 0.50, "back": 0.45, "lift": 0.35, "nod": 0.25, "power": 1.0},
+	"B": {"who": "front", "sync": true, "hz": 1.1, "drop": 0.14, "pitch": 0.14, "sway": 0.07, "roll": 0.0, "fwd": 0.75, "back": 0.60, "lift": 0.50, "nod": 0.6, "power": 1.8},
+	"C": {"who": "hind", "sync": false, "hz": 3.0, "drop": 0.17, "pitch": 0.10, "sway": 0.0, "roll": 0.05, "fwd": 0.12, "back": 0.85, "lift": 0.45, "nod": 0.35, "power": 1.4},
 }
+const MAX_NOD := 0.8
 const STROKE := 0.6                  # share of the cycle the paw is on the ground, pulling
 
 var k := 0.0
@@ -76,9 +91,11 @@ func apply(pose: Dictionary, desc: Dictionary, ground: Callable, layer, dt: floa
 	if k <= 0.0:
 		t = 0.0
 		kick.on = false
+		_set_source(false)
 		return
 	if desc.has("radial") or not pose.has("root") or not pose.has("feet"):
 		kick.on = false
+		_set_source(false)
 		return
 	t += dt
 	var e := 1.0 - (1.0 - k) * (1.0 - k)                      # ease-out
@@ -141,14 +158,22 @@ func apply(pose: Dictionary, desc: Dictionary, ground: Callable, layer, dt: floa
 			n_in += 1
 	# --- the head: the mouth digs on a body with no forelegs, a nod on the others ---
 	if layer != null and pose.has("act") and layer.map != null:
-		var amp: float = float(P.nod) * (2.4 if mouth_only else 1.0) * e
-		var nod: float = amp * (0.55 + 0.45 * sin(TAU * ph * (1.0 if P.sync else 2.0) - 1.2))
+		var total: float = minf(float(P.nod) * (1.4 if mouth_only else 1.0), MAX_NOD) * e     # rad over the whole chain: the eat action's head dip is 0.85
+		var nod: float = total * (0.55 + 0.45 * sin(TAU * ph * (1.0 if P.sync else 2.0) - 1.2))
 		var hc: Array = layer.map.head_chain
 		var arc: PackedFloat32Array = layer.map.head_arc
+		var lim: PackedFloat32Array = layer.map.head_limit
+		var wsum := 0.0
+		for i in hc.size():
+			wsum += 0.4 + 0.6 * (float(arc[i]) if i < arc.size() else 0.5)
 		var dp = pose.act.bone_dp
 		for i in hc.size():
 			var bi: int = hc[i]
-			dp[bi] = float(dp[bi]) + nod * (0.4 + 0.6 * float(arc[i]) if i < arc.size() else 0.5)
+			var w := (0.4 + 0.6 * (float(arc[i]) if i < arc.size() else 0.5)) / maxf(wsum, 0.001)
+			var add := nod * w
+			if i < lim.size():
+				add = clampf(add, -float(lim[i]), float(lim[i]))
+			dp[bi] = float(dp[bi]) + add
 		pose.act.bone_dp = dp
 	# --- the soil ---
 	var at := root.origin + fwd * 0.5 * ref
@@ -160,4 +185,6 @@ func apply(pose: Dictionary, desc: Dictionary, ground: Callable, layer, dt: floa
 	kick.pos = at
 	kick.dir = (-fwd * 0.8 + Vector3.UP * (0.35 if mouth_only else 0.7)).normalized()
 	kick.power = float(P.power)
+	kick.size = clampf(ref / 0.7, 0.3, 1.5)
 	kick.on = k > 0.3
+	_set_source(kick.on)
