@@ -12,7 +12,7 @@ extends RefCounted
 
 const FlightTestRef := preload("res://game/player/flight_test.gd")
 const G := 9.81
-const CLEAR_FAR := 4.0          # m of clearance over ground and trees while far from the mark (starting value)
+const CLEAR_FAR := 8.0          # m of clearance over ground and trees while far from the mark (starting value)
 const CLEAR_NEAR := 1.0         # m of clearance at the mark itself (it has to land there)
 const NEAR_ZONE := 60.0         # m around the mark over which the clearance shrinks from CLEAR_FAR to CLEAR_NEAR
 const CLIMB_SLOPE := 0.08       # rise per metre the pilot counts on when it checks the ground ahead (about 6 degrees)
@@ -20,16 +20,17 @@ const LOOK_S := 10.0             # s of flight the ground is checked ahead
 const LOOK_MIN := 40.0
 const LOOK_MAX := 300.0
 const STEP := 6.0               # m between the checks
-const CLIMB_MARGIN := 1.5       # climb when below the needed height + this...
-const CLIMB_DONE := 4.0         # ...until this far above it
+const CLIMB_MARGIN := 2.0       # climb when below the needed height + this...
+const CLIMB_DONE := 6.0         # ...until this far above it
 const GLIDE_SPARE := 12.0       # m of spare height over the glide to the mark that lets it stop flapping
 const TURN_GAIN := 1.1          # 1/s: heading error to yaw rate
 const TAN_LIMIT := 0.7          # the pilot never banks past tan(52 degrees) (the model's limit is 1.73)
 const ROLL_GAIN := 4.0
 const SLOPE_K := 0.55           # the pilot descends at this share of the best glide ratio (banks, flares and the margin eat the rest)
 const RELEASE_M := 20.0        # m from the mark at which the level run-in is released into the glide, flare and skid (starting value, tuned by the reach test)
-const RUN_ALT := 5.5            # m: the height of the level run-in (just above the model's own flare height, 1.5 body lengths x 1.45)
+const RUN_ALT := 9.0            # m: the height of the level run-in (just above the model's own flare height, 1.5 body lengths x 1.45)
 const D_DESC := 175.0           # m from the mark of the orbit that sheds height (its far side stays beyond FINAL_MIN)
+const ORBIT_MIN := 60.0         # m: closer than this to the mark it flies out before it sheds height
 const FINAL_MIN := 100.0        # m: the shortest run-in
 const FINAL_MAX := 190.0
 const GO_AROUND_M := 140.0       # m from the mark a go-around flies out to before it turns back in
@@ -156,11 +157,11 @@ func command(m, dt: float, ground: Callable, top: Callable) -> Dictionary:
 				var a := TAU * float(k) / 16.0
 				if _surface(ground, top, p2.x + cos(a) * rr, p2.y + sin(a) * rr) > alt_abs - CLEAR_FAR - 2.0:
 					ring_clear = false
-		var open_air: bool = ring_clear and need - surf_here <= CLEAR_FAR + 2.0 and not climbing and alt_abs - need > CLIMB_DONE and absf(surf_here - goal_y) < 3.0      # nothing to climb over ahead: room to orbit
-		if not low and dist < FINAL_MIN + 30.0 and not _away:
+		var open_air: bool = ring_clear and not climbing and alt_abs - need > CLIMB_DONE      # nothing to climb over within the orbit: room to orbit
+		if not low and dist < ORBIT_MIN and not _away:
 			_away = true                                     # too close to shed height: out to the orbit distance first
 			_away_min = D_DESC
-		elif not low and dist >= FINAL_MIN + 30.0 and dist < D_DESC + 10.0 and not _away and open_air:
+		elif not low and dist >= ORBIT_MIN and dist < D_DESC + 10.0 and not _away and open_air:
 			phase = "circle"
 			side = -1.0 if err >= 0.0 else 1.0                # the orbit centre is on the side away from the mark
 			_orbit_r = maxf(25.0, turn_radius(maxf(spd, 6.0)) * 1.3)
@@ -169,7 +170,7 @@ func command(m, dt: float, ground: Callable, top: Callable) -> Dictionary:
 		elif low and dist < FINAL_MIN and not _away and absf(err) > 0.3:
 			_away = true                                     # no room to line up for the run-in
 			_away_min = GO_AROUND_M
-		elif low and dist >= FINAL_MIN and dist < FINAL_MAX and absf(err) < 0.5 and not _away and absf(surf_here - goal_y) < 3.0 and need - surf_here <= CLEAR_FAR + 2.0:
+		elif low and dist >= FINAL_MIN and dist < FINAL_MAX and absf(err) < 0.5 and not _away:
 			phase = "final"
 	elif phase == "circle":
 		if low:
@@ -258,7 +259,7 @@ func command(m, dt: float, ground: Callable, top: Callable) -> Dictionary:
 			out.pitch = -0.15 if _slow else 0.0
 			out.style = "continuous"
 	elif phase == "circle":
-		out.pitch = clampf((m.cruise_speed() - spd) * 0.2, -0.7, 0.1)     # a gentle orbit: a bank near the stall speed zooms and stalls, so keep it at cruise speed
+		out.pitch = clampf((spd - m.cruise_speed()) * 0.15, -0.5, 0.5)     # a gentle orbit: a bank near the stall speed zooms and stalls, so keep it at cruise speed
 	elif low:
 		out.flap = _hold_up                                   # level run-in: bang-bang on the height (flap climbs, glide sinks slowly)
 		out.style = "continuous"

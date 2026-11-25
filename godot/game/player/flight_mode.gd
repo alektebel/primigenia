@@ -452,7 +452,7 @@ func blocked_reason(hit: Vector3) -> String:
 
 ## A click on the ground at `hit` (follow: the held button moves the mark). Returns the mark actually ordered ({goal, moved, reason}).
 func order_to(hit: Vector3, follow := false) -> Dictionary:
-	var plan: Dictionary = FlightNav.plan_goal(hit, Callable(self, "blocked_reason"), 190.0)
+	var plan: Dictionary = FlightNav.plan_goal(hit, Callable(self, "blocked_reason"), float(island.player_input.limit) - 5.0)
 	var goal: Vector2 = plan.goal
 	if plan.moved:
 		_say(Strings.t("fl_go_moved", [plan.reason]))
