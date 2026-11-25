@@ -25,7 +25,7 @@ uniform float lava_k = 1.0;
 uniform int debug = 0;                        // 1 = land mask only (the "same world" test)
 
 float ss(float a, float b, float x) { return smoothstep(a, b, x); }
-const float GAIN[6] = float[6](2.2, 1.12, 1.12, 1.1, 0.88, 0.35);   // day-side exposure per epoch (round 2 values)
+const float GAIN[6] = float[6](2.2, 1.55, 0.98, 1.30, 0.88, 0.62);   // day-side exposure per epoch (round 2: 2.2 1.12 1.12 1.1 0.88 0.35); the ladder keeps the grey gaps
 float key6(float e, float k[6]) {
 	float x = clamp(e, 0.0, 4.9999);
 	int i = int(floor(x));
@@ -102,7 +102,7 @@ void fragment() {
 	float lodc = lod2k + 0.7;   // clouds are soft: no bias towards sharpness, so nothing is combed towards the limb
 	vec3 c1 = textureLod(cloud_t, uv + drift, lodc).rgb;
 	vec2 c2 = textureLod(cloud_t, uv + drift + vec2(sx * 0.0042 / max(coslat, 0.3), -sy * 0.0083), lodc).rg;
-	float kc = mix(1.0, 0.50, smog);            // Industry: flatter, the cores weaken and the veils spread
+	float kc = mix(1.0, 0.70, smog);            // Industry: flatter, the cores weaken and the veils spread
 	float kv = mix(0.62, 1.00, smog);
 	float hole = ss(0.961, 0.978, dot(w, home_obj));
 	float cld = clamp(c1.r * kc + c1.g * kv * 0.5 * (1.0 - 0.5 * c1.r) + c1.b * 0.22, 0.0, 1.0);
@@ -115,7 +115,7 @@ void fragment() {
 	// ---- relief: coarse slope plus the fine tile, soft
 	vec2 sg = (sl - 0.5) * 10.5 + (dt.gb - 0.5) * dfade * 0.66;
 	float gs = sg.x * sx + sg.y * sy;
-	float bump = clamp(1.0 - gs * 0.70, 0.58, 1.42);
+	float bump = mix(clamp(1.0 - gs * 0.70, 0.58, 1.42), 1.0, 0.5 * prim);
 	float steep = ss(0.9, 2.8, length((sl - 0.5) * 10.5));
 
 	// ---- ground by moisture (baked: wind-carried from the sea, rained out by mountains), latitude and height
@@ -177,17 +177,18 @@ void fragment() {
 	vec3 amb = (al * vec3(0.02, 0.05, 0.20) + vec3(0.0010, 0.0022, 0.0055)) * (1.0 - 0.7 * day);   // round 5: a little less navy than round 2
 	vec3 lit = c * day * sunc * gain * relief * (1.0 - 0.40 * cshade * day) + amb + spec * day;
 	vec3 ccol = mix(vec3(0.84, 0.86, 0.91), vec3(0.99, 0.98, 0.96), ss(0.10, 0.80, c1.r));
-	vec3 clit = ccol * (0.80 + 0.20 * c1.r) * (day * sunc * (gain * 0.55 + 1.10) + vec3(0.012, 0.028, 0.07));
+	float cgain = max(gain, 1.30 * (1.0 - ss(2.2, 3.0, e)));   // Band's ground is exposed lower (the grey gap to Creature) but its cloud tops keep their white
+	vec3 clit = ccol * (0.80 + 0.20 * c1.r) * (day * sunc * (cgain * 0.55 + 1.10) + vec3(0.012, 0.028, 0.07));
 	lit = mix(lit, clit, cld * 0.92 * (1.0 - 0.35 * smog));
 	lit = mix(lit, vec3(1.0, 0.52, 0.22) * (day * 0.95 + 0.02) + amb * 2.0, hz);
-	lit = mix(lit, vec3(0.52, 0.42, 0.29) * (day + 0.01), smog * 0.38);
+	lit = mix(lit, vec3(0.52, 0.42, 0.29) * (day + 0.01), smog * 0.22);
 	// round 4, Cell: the sea is not flat black, the murk lights it faintly; the glow of the cracks lights the murk over the night side
 	lit += (1.0 - lm) * prim * vec3(0.030, 0.015, 0.008) * (0.30 + 0.70 * day) * (1.0 + 1.2 * pow(1.0 - n.z, 2.0)) * gain * 0.4;
 	lit += prim * vec3(0.0035, 0.0016, 0.0008) * (1.0 + 0.8 * lm) * night;
 	// lava (Cell): thin cracks from the fine tile under a coarse mask, never on the limb
 	float ridge = 1.0 - abs(2.0 * dt.r - 1.0);
 	float lava = prim * (0.62 * pow(ridge, 22.0) * ss(0.25, 0.60, cv.b) + 0.26 * cv.a) * lm * (1.0 - ss(0.94, 1.0, rr));
-	lit += vec3(1.9, 0.50, 0.07) * lava * (0.10 + 0.90 * night) * lava_k;
+	lit += vec3(1.9, 0.50, 0.07) * lava * (0.10 + 0.90 * night) * lava_k * 1.8;
 	lit += vec3(1.0, 0.62, 0.34) * prim * 0.30 * pow(max(L, 0.0), 5.0) * day * hz;   // haze sheen under the sun
 
 	// ---- atmosphere: blue rim, also on the night side, and a warm band along the terminator
@@ -200,9 +201,9 @@ void fragment() {
 	float low = lm * (1.0 - 0.40 * ss(0.55, 0.95, alt)) * (1.0 - ice);
 	float sea_w = (1.0 - lm) * (1.0 - ice);
 	float flick = mix(1.0, 0.8 + 0.2 * sin(clock * 18.85 + (uv.x * 40.0 + uv.y * 60.0)), motion);
-	vec3 glow = vec3(1.0, 0.50, 0.16) * fire * low * lt.r * 1.35 * flick;
-	glow += vec3(1.0, 0.66, 0.30) * town * low * lt.g * 18.0 * (1.0 - 0.3 * net);
-	glow += vec3(1.0, 0.78, 0.48) * net * low * lt.b * 2.4 * (1.0 - 0.45 * spc);
+	vec3 glow = vec3(1.0, 0.50, 0.16) * fire * low * lt.r * 0.60 * flick;
+	glow += vec3(1.0, 0.66, 0.30) * town * low * lt.g * 7.4 * (1.0 - 0.55 * net);
+	glow += vec3(1.0, 0.78, 0.48) * net * low * lt.b * 0.95 * (1.0 - 0.45 * spc);
 	glow += spc * lt.a * (vec3(1.0, 0.90, 0.72) * 3.6 * low + vec3(0.75, 0.90, 1.0) * 0.7 * sea_w);
 	glow *= night * (1.0 - cld * 0.45) * (1.0 - 0.6 * ss(0.9, 1.0, rr));
 	vec3 gd = pow(aces(glow), vec3(1.0 / 2.2));

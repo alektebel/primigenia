@@ -976,14 +976,14 @@ func _bake_lights() -> void:
 	float branch = (br1 + .7 * br2) * cm * ss(.03, .30, prox);
 	float sprawl = ss(.22, .70, prox * (.7 + .6 * no(w * 9. + 5.))) * (1. - .6 * ss(.6, .95, alt)) * (.45 + .55 * max(cm, exp(-pow(max(cd, 0.) / 40., 2.))));
 	float spg = .30 + .95 * clamp(pts(w * 60., .75, 12.) + .5 * pts(w * 120., .6, 14.), 0., 1.);
-	float net = clamp(max(max(max(tr * (.75 + .25 * no(w * 50.)), BR_AMP * branch), node), SPR_AMP * sprawl * spg) * lm + .10 * halo * lm, 0., 1.);
+	float net = clamp(max(max(max(tr * (.75 + .25 * no(w * 50.)), BR_AMP * branch), node), SPR_AMP * sprawl * spg) * lm + .04 * halo * lm, 0., 1.);
 	// A: space-age fill, dots of varying density, brighter near the towns; sparse cool points at sea
 	float dens2 = clamp(1.0 * f3(w * 4. + 3.) - .52 + 1.7 * prox2, 0., 1.);
 	float urban = ss(.30, .75, dens2);
 	float dotsU = clamp(pts(w * 46., .55, 34.) + .7 * pts(w * 80., .40, 40.), 0., 1.);   // round 4: discrete city lights, dark countryside, no milky blanket
 	float dotsR = clamp(pts(w * 46., .03, 34.) + .5 * pts(w * 80., .02, 40.), 0., 1.);
 	float big = pts(w * 24., .55, 60.) * clamp(prox * 1.4, 0., 1.);
-	float fill = (.0 + .90 * mix(dotsR, dotsU, urban * urban) + .60 * big + .10 * (branch + tr) + .05 * halo + .03 * halo2) * lm * (1. - .35 * ss(.55, .95, alt));
+	float fill = (.0 + .90 * mix(dotsR, dotsU, urban * urban) + .60 * big + .10 * (branch + tr)+ .02 * halo + .012 * halo2) * lm * (1. - .35 * ss(.55, .95, alt));
 	float sea = clamp(pts(w * 22., .14, 200.), 0., 1.) * (1. - lm);
 	COLOR = sqrt(vec4(clamp(rf, 0., 1.), green, net, clamp(fill + sea, 0., 1.)));   // sqrt-coded: the tails keep their precision in 8 bits
 	""", "uniform sampler2D geo : filter_linear;\nuniform sampler2D roads : filter_linear;\nuniform vec4 fire[128];\nuniform float famp[128];\nuniform vec4 town[128];\nuniform float tamp[128];\nuniform float tbig[128];\nconst float COAST_W = 12.;\nconst float BR_N1 = 26.;\nconst float BR_N2 = 22.;\nconst float BR_COAST = 14.;\nconst float BR_AMP = .32;\nconst float SPR_AMP = .42;\n")
