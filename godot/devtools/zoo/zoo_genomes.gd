@@ -19,6 +19,8 @@ const INFO := {
 	"start0": {"label": "start0 (today's hatchling)", "speed": 4.0, "file": "res://game/data/hatchling.json"},
 	"startA": {"label": "startA (grazer-hunter)", "speed": 4.0, "file": "res://game/data/starters/a_grazer.json"},
 	"startB": {"label": "startB (lean runner)", "speed": 4.0, "file": "res://game/data/starters/b_runner.json"},
+	"startBclaw": {"label": "startB with a claw part (grip +10)", "speed": 4.0, "file": "res://devtools/zoo/variants/b_claw.json"},
+	"startBsucker": {"label": "startB on sucker legs (grip 75-80)", "speed": 4.0, "file": "res://devtools/zoo/variants/b_sucker.json"},
 	"startC": {"label": "startC (armoured sprawler)", "speed": 4.0, "file": "res://game/data/starters/c_sprawler.json"},
 	"startD": {"label": "startD (knuckle-walker)", "speed": 4.0, "file": "res://game/data/starters/d_knuckle.json"},
 }
