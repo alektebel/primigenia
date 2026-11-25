@@ -1,0 +1,10 @@
+Start screen, measured on a shared machine (load average 27-50), software GL llvmpipe under xvfb and headless. Relative numbers only; measured before merging planet round 6.
+Boot to menu (godot/game/tests/menu_boot_bench.gd): ms from main.tscn to the menu scene ready / first drawn frame
+  old card menu, headless:      244 302 ... (3 runs 244 244 302; later 321-587 under higher load)    GL: ready 401-793, drawn 504-1025
+  new screen,    headless:      158-226 (text and ruler up; no planet headless)                       GL: ready 307-802, drawn 534-1215, planet drawn 979-1429 (threaded load, 0.4-0.6 s after the text)
+  The text is up no later than before; the planet arrives after it (threaded ResourceLoader), so boot is not delayed.
+Texture memory (Performance RENDER_TEXTURE_MEM_USED): old menu 34.8 MB; new screen at rest 51.9 MB (planet textures about 36 MB by file size + its 1280x720 viewport); during the opening 63.0 MB (+11 MB: galaxy viewport, haze 1024x1024), freed at 4.2 s.
+  The 40 MB budget is NOT met: the planet's own textures are 36 MB and are not editable on this branch.
+Leaving: release() stops the planet viewport and frees the planet and galaxy before the scene change (start_screen_gl_test).
+Quality low: planet at half resolution (640x360 for a 1280x720 screen), still, viewport stops rendering after 4 idle frames, wakes on an epoch change.
+Ruler: 448 px at 16:9; Spanish labels Industria/Espacio gap about 3-5 px (spec asks 8): the disc caps the width.
