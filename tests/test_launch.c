@@ -39,14 +39,14 @@ static const LV LVS[10] = {
 typedef struct { int32_t v, el, h, m; int32_t steps, x, apex, spd; int32_t lab_x; } FV;
 /* land x, apex and speed: pinned; lab_x is the lab's 1 ms integrator (exact radius), mm */
 static const FV FVS[8] = {
- {17640,40, 900, 500, 189,30446, 7250,17104, 30414},
- {14560,40, 900,1000, 159,21618, 5290,14674, 21581},
- {23900,30,1800,2000, 204,50440, 8866,22992, 50410},
- {22300,40,2200,5000, 243,50166,12429,22193, 50134},
- {15000,40,1200,1000, 166,23154, 5854,15268, 23114},
- {10000,45,1000, 500, 126,10886, 3520,10797, 10877},
- {44100, 7, 900,  80,  98,47365, 2270,35502, 47229},
- { 6100,45, 500,  50,  79, 4172, 1439, 6806,  4166},
+ {17640,40,900,500, 189,30418,7246,17091, 30414},
+ {14560,40,900,1000, 159,21589,5287,14657, 21581},
+ {23900,30,1800,2000, 204,50420,8865,22982, 50410},
+ {22300,40,2200,5000, 243,50146,12426,22186, 50134},
+ {15000,40,1200,1000, 166,23121,5850,15250, 23114},
+ {10000,45,1000,500, 126,10883,3519,10794, 10877},
+ {44100,7,900,80, 97,47216,2267,35379, 47229},
+ {6100,45,500,50, 79,4169,1439,6803, 4166},
 };
 
 static void calc(int32_t M, int32_t b, int32_t h, int32_t L, int32_t mt, int32_t m, int32_t nA, int32_t br, CpLaunchOut *o) {
@@ -228,20 +228,26 @@ static void fuzz(void) {
 }
 
 static void flights(void) {
-    /* 20 random cases against the lab integrator (exact radius, 1 ms). The plan asks for 0.5 % of range. */
+    /* the lab integrator (exact radius, 1 ms) against the integer flight: the 20 cases of the plan's T3, then 3000 more over rocks 0.03-5 kg.
+     * The limit is the plan's 0.5 % of range and is not loosened: any miss fails the test. */
     long double worst = 0; int worst_i = 0, over = 0;
-    for (int i = 0; i < 20; i++) {
-        int32_t v = rr(5000, 35000), el = rr(15, 60), h = rr(500, 2500), m = rr(300, 5000);
+    for (int i = 0; i < 3020; i++) {
+        int32_t v, el, h, m;
+        if (i < 20) { v = rr(5000, 35000); el = rr(15, 60); h = rr(500, 2500); m = rr(300, 5000); }
+        else { v = rr(3000, 60000); el = rr(5, 80); h = rr(300, 3000); m = rr(30, 5000); if (i % 3 == 0) m = rr(30, 300); }
         CpLaunchFlight f; cp_launch_fly(v, el, h, m, 32768, 0, &f);
         long double lf = lab_fly(v / 1000.0L, el, h / 1000.0L, m / 1000.0L), d = fabsl(f.land_x - lf) / lf;
         CHECK(f.landed, "no landing case %d", i);
         if (d > worst) { worst = d; worst_i = i; }
-        if (d >= 0.005L) over++;
-        /* KNOWN GAP: the plan's integer radius (floor, in mm) puts range up to 0.9 % off the lab for 0.3-5 kg and up to 7 % for rocks under 0.5 kg (brief: report, do not retune). The bound here is 1 %. */
-        CHECK(d < 0.01L, "flight %d: v %d el %d h %d m %d got %d lab %.0Lf", i, v, el, h, m, f.land_x, lf);
+        if (d >= 0.005L) { over++; if (over <= 5) printf("OVER 0.5%%: case %d v %d el %d h %d m %d got %d lab %.0Lf (%.3Lf %%)\n", i, v, el, h, m, f.land_x, lf, d * 100); }
+        CHECK(d < 0.005L, "flight %d: v %d el %d h %d m %d got %d lab %.0Lf", i, v, el, h, m, f.land_x, lf);
         hash(f.land_x); hash(f.steps);
     }
-    printf("flight vs lab, 20 random cases (rocks 0.3-5 kg), worst %.3Lf %% (case %d), %d over the plan's 0.5 %%\n", worst * 100, worst_i, over);
+    printf("flight vs lab, 3020 random cases (rocks 0.03-5 kg), worst %.3Lf %% (case %d), %d over 0.5 %%\n", worst * 100, worst_i, over);
+    /* drag k over the whole rock range: positive, never rises with mass, within the step clamp */
+    int kbad = 0, kprev = 1 << 30;
+    for (int m = 1; m <= 20000; m++) { int k = cp_launch_drag_k(m); if (k <= 0 || k > 30000 || k > kprev) kbad++; kprev = k; hash(k); }
+    CHECK(kbad == 0, "drag k not monotone or out of range at %d masses", kbad);
     /* the integrator never diverges at 60 m/s, for every rock and elevation: it lands, energy never rises, speed stays below start */
     int bad = 0;
     for (int m = 20; m <= 20000; m = m * 3 / 2 + 1)

@@ -47,7 +47,7 @@ int32_t  cp_launch_cos_q14(int deg);
 
 /* Rock geometry (plan 4, Flight): rock density 2300 kg/m3. */
 int32_t  cp_launch_radius_mm(int32_t rock_g);   /* floor(cbrt(3 m / (4 pi rho))), at least 1 */
-int32_t  cp_launch_drag_k(int32_t rock_g);      /* k x 1e-6 per metre: 0.6 Cd pi r^2 / m with Cd 0.5 and the rounded radius */
+int32_t  cp_launch_drag_k(int32_t rock_g);      /* k x 1e-6 per metre: 0.6 Cd pi r^2 / m with Cd 0.5, 20815.8 / cbrt(m in g); integer cube root, radius not rounded; 1 g gives 20816 */
 
 /* ---- flight: 8 sub-steps per 100 ms tick, 12.5 ms each ---- */
 #define CP_LAUNCH_SUBSTEP_HZ 80

@@ -1,5 +1,5 @@
 /* Artillery A0: launch and flight maths. See launch.h. Integer only; divides truncate except lift and the two tips, which round to nearest.
- * Overflow budget (clamped inputs): the largest intermediates are about 1.4e17 (torque, drag product) and 6e16 (release tip), under 9.2e18. */
+ * Overflow budget (clamped inputs): the largest intermediates are about 1.4e17 (torque) and 4.3e17 (drag product, k at most 30000) and 6e16 (release tip), under 9.2e18. */
 #include "cpore/launch.h"
 
 static int64_t clampi(int64_t v, int64_t lo, int64_t hi) { return v < lo ? lo : (v > hi ? hi : v); }
@@ -84,9 +84,11 @@ int32_t cp_launch_radius_mm(int32_t rock_g) {
     return (int32_t)(r < 1 ? 1 : r);
 }
 int32_t cp_launch_drag_k(int32_t rock_g) {
-    int64_t m = clampi(rock_g, 1, 20000), r = cp_launch_radius_mm((int32_t)m);
-    /* 0.6 * 0.5 * pi * r^2 / m, r in mm and m in g: 942.48 r^2 / m, times 1e-6 per metre */
-    return (int32_t)(r * r * 94248 / (100 * m));
+    int64_t m = clampi(rock_g, 1, 20000);
+    /* k = 0.6 Cd pi r^2 / m with Cd 0.5 and r^3 = 3 m / (4 pi 2300) is 20815.8187 / cbrt(m in g), x 1e-6 per metre.
+     * The radius is not rounded: rounding it to mm put range up to 7 % off the lab. c = cbrt(m) * 1e4. */
+    int64_t c = cp_icbrt64((uint64_t)(m * 1000000000000LL));
+    return (int32_t)((208158187 + c / 2) / c);
 }
 
 void cp_launch_start(CpLaunchBody *b, int32_t x, int32_t y, int32_t z, int32_t v, int elev, int32_t hx, int32_t hz) {
@@ -110,7 +112,7 @@ static void adv(int32_t *p, int16_t *f, int32_t vo, int32_t vn) {
     *p = (int32_t)fl; *f = (int16_t)(q - fl * 64);
 }
 void cp_launch_step(CpLaunchBody *b, int32_t k) {
-    int64_t kk = clampi(k, 0, 20000);
+    int64_t kk = clampi(k, 0, 30000);
     int64_t s = (int64_t)b->vx * b->vx + (int64_t)b->vy * b->vy + (int64_t)b->vz * b->vz;
     int64_t sp = cp_isqrt64((uint64_t)s);                 /* speed * 64 */
     /* dv = k[1/m] * speed[m/s] * v * dt; in the x64 scale that is k_e6 * speed64 * v64 / (1e6 * 64000 * 80) */
