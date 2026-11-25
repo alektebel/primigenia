@@ -64,9 +64,14 @@ void fragment() {
 			float bu = 1.0 - sqrt(max((BMAX - bo) / BMAX, 0.0));
 			vec2 sxy = normalize(sun_dir.xy + vec2(1e-5));
 			float tq = dot(p / max(r, 1e-4), sxy);
-			float sl6 = clamp(floor(e + 0.5), 0.0, 5.0);
-			float av = (sl6 + clamp(0.5 * tq + 0.5, 0.5 / 32.0, 1.0 - 0.5 / 32.0)) / 6.0;
-			vec4 at = texture(atmo_t, vec2(bu, av));
+			float tqc = clamp(0.5 * tq + 0.5, 0.5 / 32.0, 1.0 - 0.5 / 32.0);
+			float s0 = clamp(floor(e), 0.0, 5.0);
+			vec4 at = texture(atmo_t, vec2(bu, (s0 + tqc) / 6.0));
+			float ef = clamp(e - s0, 0.0, 1.0);
+			if (ef > 0.001 && s0 < 4.5) {
+				vec4 at2 = texture(atmo_t, vec2(bu, (s0 + 1.0 + tqc) / 6.0));
+				at = mix(at, at2, ss(0.0, 1.0, ef));
+			}
 			vec3 ins = at.rgb * at.rgb * 6.0 * key6(e, GAIN);
 			ins *= mix(vec3(1.0), vec3(1.15, 0.85, 0.55), prim * 0.8 + smog * 0.5);
 			col += ins * (1.0 + 0.6 * (th - 1.0)) * outside * ss(1.0, 1.0 + 0.4 / rad_px, r);

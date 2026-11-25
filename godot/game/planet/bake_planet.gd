@@ -418,10 +418,10 @@ func _bake_cloud() -> void:
 	float g = clamp(max(veil * .85, pop) * (1. - .6 * deck), 0., 1.);
 	// cirrus: long streaks along the parallels, sheared, jet-belt weighted
 	float lon = atan(w.x, w.z);
-	vec3 cq = vec3(cos(lon + .5 * sin(lat * 5.)) * 1.5, sin(lon + .5 * sin(lat * 5.)) * 1.5, lat * 15.);
-	float ci = fb(cq + vec3(3., 7., 1.)) + .12 * (no(cq * vec3(2., 2., 7.) + 4.) - .5);
+	vec3 cq = vec3(cos(lon + .5 * sin(lat * 5.)) * 1.5, sin(lon + .5 * sin(lat * 5.)) * 1.5, lat * 9.);
+	float ci = fb(cq + vec3(3., 7., 1.)) + .06 * (no(cq * vec3(2., 2., 5.) + 4.) - .5);
 	float jet = clamp(.30 + .70 * exp(-pow((la - .75) / .35, 2.)) + .5 * itcz, 0., 1.);
-	float cir = ss(.50 - .12 * jet, .78 - .12 * jet, ci) * jet * (.55 + .45 * no(cq * vec3(1., 1., 4.) * 5. + 2.));
+	float cir = ss(.50 - .12 * jet, .80 - .12 * jet, ci) * jet * (.72 + .28 * no(cq * vec3(1., 1., 2.) * 3. + 2.));
 	COLOR = vec4(low_cov, g, clamp(cir, 0., 1.), 1.);
 	""", "uniform vec4 cyc[16];\nuniform float cs[16];\n")
 	var img := await _render(code, Vector2i(W, H), {"cyc": cyc, "cs": cs})

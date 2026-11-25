@@ -2,8 +2,11 @@ extends SceneTree
 ## Numeric test of the start-screen planet (spec s2.4): the six epochs must read apart at 200 px in grey.
 ## Needs a renderer (software GL under xvfb is fine); it never asserts a frame rate:
 ##   LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a nice -n 10 timeout 600 godot --rendering-driver opengl3 --path godot \
-##     --script res://game/tests/test_start_epochs.gd [-- OUT_DIR]
-## Thresholds are the spec's and are not loosened here. Exit code 1 if any check fails.
+##     --script res://game/tests/test_start_epochs.gd [-- OUT_DIR] [sweep]
+## Thresholds are the spec's and are not loosened here. Exit code 1 if any check fails at the launch longitude.
+## `sweep` (round 3, the planet turns): the same checks again at 8 longitudes, 0 45 90 ... 315 degrees from the launch one. Those results are
+## printed (SWEEP lines, with every failing check named by epoch or pair and longitude) but do not set the exit code: a failure there is a
+## conflict between realism and the grey test that the owner decides, not something to loosen.
 const Metrics = preload("res://game/planet/planet_metrics.gd")
 const NAMES := ["Cell", "Creature", "Band", "Realm", "Industry", "Space"]
 const SIZE := Vector2i(640, 360)
@@ -93,4 +96,57 @@ func _run() -> void:
 			sheet.blit_rect(Metrics.to_grey_image(smalls[i]), Rect2i(0, 0, tw, th), Vector2i(8 + i * (tw + 8), 8))
 		sheet.save_jpg(args[0] + "/grey-sheet-test.jpg", 0.95)
 	print("RESULT: %d check(s) failed" % _fails)
-	quit(1 if _fails > 0 else 0)
+	var launch_fails := _fails
+	if args.has("sweep"):
+		await _sweep()
+	quit(1 if launch_fails > 0 else 0)
+
+## The whole check list at 8 longitudes. Report only.
+func _sweep() -> void:
+	var total_fail := 0
+	var total := 0
+	for k in 8:
+		var ph := 45.0 * float(k)
+		_planet.phase_deg = ph
+		var sigs: Array = []
+		var smalls: Array = []
+		for e in 6:
+			var img: Image = await _frame(float(e))
+			sigs.append(Metrics.analyze(img, float(e)))
+			smalls.append(Metrics.grey_small(img))
+		var fails: Array = []
+		var n := 0
+		for i in 6:
+			for j in range(i + 1, 6):
+				n += 1
+				var gap := Metrics.mean_abs_diff(smalls[i], smalls[j])
+				var need := GAP_ADJACENT if j == i + 1 else GAP_OTHER
+				if gap < need:
+					fails.append("gap %s-%s %.1f<%.0f" % [NAMES[i], NAMES[j], gap, need])
+		for e in 6:
+			var s: Dictionary = sigs[e]
+			var sp: Dictionary = SPEC[e]
+			n += 5
+			if absf(s.night_share - sp.night) > 0.04:
+				fails.append("%s night %.3f" % [NAMES[e], s.night_share])
+			if s.lit_fraction < sp.lit[0] - 1e-6 or s.lit_fraction > sp.lit[1] + 1e-6:
+				fails.append("%s lit %.4f not in [%.3f,%.3f]" % [NAMES[e], s.lit_fraction, sp.lit[0], sp.lit[1]])
+			if s.day_mean < sp.mean[0] or s.day_mean > sp.mean[1]:
+				fails.append("%s day mean %.1f not in [%.0f,%.0f]" % [NAMES[e], s.day_mean, sp.mean[0], sp.mean[1]])
+			if s.day_std < sp.std[0] or s.day_std > sp.std[1]:
+				fails.append("%s day std %.1f not in [%.0f,%.0f]" % [NAMES[e], s.day_std, sp.std[0], sp.std[1]])
+			if s.day_white < sp.white[0] - 1e-6 or s.day_white > sp.white[1] + 1e-6:
+				fails.append("%s whites %.3f not in [%.2f,%.2f]" % [NAMES[e], s.day_white, sp.white[0], sp.white[1]])
+			if sp.has("night_mean_max"):
+				n += 1
+				if s.night_mean >= sp.night_mean_max:
+					fails.append("%s night mean %.1f" % [NAMES[e], s.night_mean])
+		for e in range(1, 5):
+			n += 1
+			if sigs[e].lit_fraction >= sigs[e + 1].lit_fraction:
+				fails.append("lit order %s>=%s" % [NAMES[e], NAMES[e + 1]])
+		total_fail += fails.size()
+		total += n
+		print("SWEEP lon +%3d deg: %d of %d checks fail%s" % [int(ph), fails.size(), n, "" if fails.is_empty() else ":  " + ";  ".join(PackedStringArray(fails))])
+	_planet.phase_deg = 0.0
+	print("SWEEP total: %d of %d checks fail over 8 longitudes (report only)" % [total_fail, total])
