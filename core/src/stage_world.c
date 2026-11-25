@@ -707,14 +707,13 @@ static float point_z(const CpStageWorld *w,int k,int count,float sz,float ez){
     nav_node(w,nav_cells[k-1]%nav.dim,nav_cells[k-1]/nav.dim,&x,&z);
     return z;
 }
-/* Plans from the player to (tx,tz). 0 = path stored (and an event), CP_STAGE_BLOCK_UNREACHABLE otherwise. */
-static int plan_path(CpStageWorld *w,float tx,float tz){
-    const float radius=cp_combat_body_radius(&w->player.profile),sx=w->player.x,sz=w->player.z;
-    float pp[CP_STAGE_MAX_PATH][2];
+/* Plans from (sx,sz) to (tx,tz) for a body of the given radius on the player's nav grid. 0 = the points are in pp[0..*np) and the length in
+ * *lenp, CP_STAGE_BLOCK_UNREACHABLE otherwise. The player's plan and a companion's (A108) are this one function. */
+static int plan_core(const CpStageWorld *w,float sx,float sz,float radius,float climb,float grip,float tx,float tz,float pp[][2],int *np,float *lenp){
     if(!nav_ready(w)||!isfinite(tx)||!isfinite(tz))return CP_STAGE_BLOCK_UNREACHABLE;
     float ex=tx,ez=tz;
     int count=0;
-    if(!walk_ok(w,sx,sz,tx,tz,radius,nav.climb,nav.grip)){
+    if(!walk_ok(w,sx,sz,tx,tz,radius,climb,grip)){
         /* start cell: the nearest cell centre of the 5x5 block the player can walk to */
         const int ci=nav_index_of(sx),cj=nav_index_of(sz);
         int start=-1,gcell=-1;
@@ -734,7 +733,7 @@ static int plan_path(CpStageWorld *w,float tx,float tz){
                 for(int k=0;k<n;k++)if(idxs[k]>=0&&(best<0||d2[k]<d2[best]||(d2[k]==d2[best]&&idxs[k]<idxs[best])))best=k;
                 const int idx=idxs[best];
                 idxs[best]=-1;
-                {float cx,cz;nav_node(w,idx%nav.dim,idx/nav.dim,&cx,&cz);if(walk_ok(w,sx,sz,cx,cz,radius,nav.climb,nav.grip)&&nav_cell(w,idx))start=idx;}
+                {float cx,cz;nav_node(w,idx%nav.dim,idx/nav.dim,&cx,&cz);if(walk_ok(w,sx,sz,cx,cz,radius,climb,grip)&&nav_cell(w,idx))start=idx;}
             }
         }
         if(start<0)return CP_STAGE_BLOCK_UNREACHABLE;
@@ -759,7 +758,7 @@ static int plan_path(CpStageWorld *w,float tx,float tz){
                 const int idx=idxs[best];
                 idxs[best]=-1;
                 if(!nav_cell(w,idx))continue;
-                {float cx,cz;nav_node(w,idx%nav.dim,idx/nav.dim,&cx,&cz);if(walk_ok(w,cx,cz,tx,tz,radius,nav.climb,nav.grip))gcell=idx;}
+                {float cx,cz;nav_node(w,idx%nav.dim,idx/nav.dim,&cx,&cz);if(walk_ok(w,cx,cz,tx,tz,radius,climb,grip))gcell=idx;}
             }
         }
         if(gcell<0)return CP_STAGE_BLOCK_UNREACHABLE;
@@ -788,7 +787,7 @@ static int plan_path(CpStageWorld *w,float tx,float tz){
         while(lo<m-1){
             int j=anchor+t;
             if(j>m-1)j=m-1;
-            if(walk_ok(w,ax,az,point_x(w,j,count,sx,ex),point_z(w,j,count,sz,ez),radius,nav.climb,nav.grip)){
+            if(walk_ok(w,ax,az,point_x(w,j,count,sx,ex),point_z(w,j,count,sz,ez),radius,climb,grip)){
                 lo=j;
                 t*=2;
             }
@@ -799,14 +798,14 @@ static int plan_path(CpStageWorld *w,float tx,float tz){
         }
         while(hi>0&&hi-lo>1){
             const int mid=(lo+hi)/2;
-            if(walk_ok(w,ax,az,point_x(w,mid,count,sx,ex),point_z(w,mid,count,sz,ez),radius,nav.climb,nav.grip))lo=mid;
+            if(walk_ok(w,ax,az,point_x(w,mid,count,sx,ex),point_z(w,mid,count,sz,ez),radius,climb,grip))lo=mid;
             else hi=mid;
         }
         const float bx=point_x(w,lo,count,sx,ex),bz=point_z(w,lo,count,sz,ez);
         if(lo==anchor+1&&n<CP_STAGE_MAX_PATH-1){
             /* a cell edge the straight walk refuses is one the planner took round a trunk (walk_bend): put the bend in the path */
             float cx,cz;
-            if(walk_bend(w,ax,az,bx,bz,radius,nav.climb,nav.grip,&cx,&cz)==1){
+            if(walk_bend(w,ax,az,bx,bz,radius,climb,grip,&cx,&cz)==1){
                 pp[n][0]=cx;pp[n++][1]=cz;
                 length_m+=length(cx-px,cz-pz);
                 px=cx;pz=cz;
@@ -819,6 +818,17 @@ static int plan_path(CpStageWorld *w,float tx,float tz){
         pz=bz;
         anchor=lo;
     }
+    *np=n;
+    *lenp=length_m;
+    return 0;
+}
+/* Plans from the player to (tx,tz). 0 = path stored (and an event), CP_STAGE_BLOCK_UNREACHABLE otherwise. */
+static int plan_path(CpStageWorld *w,float tx,float tz){
+    float pp[CP_STAGE_MAX_PATH][2],length_m=0;
+    int n=0;
+    if(!nav_ready(w))return CP_STAGE_BLOCK_UNREACHABLE;   /* builds nav.climb and nav.grip, which the call below reads */
+    if(plan_core(w,w->player.x,w->player.z,cp_combat_body_radius(&w->player.profile),nav.climb,nav.grip,tx,tz,pp,&n,&length_m))return CP_STAGE_BLOCK_UNREACHABLE;
+    const float ex=tx,ez=tz;
     memset(w->path,0,sizeof w->path);
     memcpy(w->path,pp,(size_t)n*sizeof *pp);
     w->n_path=n;
@@ -1605,6 +1615,130 @@ static float engage_range(const CpStageWorld *w){
     const int m=w->order.move;
     return (m==CB_BITE||m==CB_POUNCE||m==CB_SPIT||m==CB_ROAR)?CB_BAND_MAX_GAP:5.5f;
 }
+/* ---- A108 pack: a companion follows the player ----
+ * Same body, steering (walk), walkability (walk_ok) and planner (plan_core on the player's nav grid) as any creature; its own grip and speed:
+ * the gaits are the player's law (Froude number by body size, motion.jog_k) without the wild damping, so an equal body keeps pace. */
+static void pack_gaits(const CpStageWorld *w,const CpStageCreature *e,float *jog,float *run){
+    if(e->species<6){
+        *jog=gait_speed(&e->profile,w->motion.walk_fr)*w->motion.jog_k;
+        *run=gait_speed(&e->profile,w->motion.sprint_k)*w->motion.jog_k;
+    }
+    else{*jog=e->profile.speed;*run=e->profile.speed*1.5f;}   /* star, slug, radial: their authored speed */
+}
+/* The spot slot k keeps behind the player: back left, back right, straight behind (cos/sin of 35 degrees as literals: no trig in the sim). */
+static void pack_spot(const CpStageWorld *w,int k,float *gx,float *gz){
+    static const float cs[CP_PACK_MAX][2]={{.82f,.57f},{.82f,-.57f},{1.f,0.f}},rad[CP_PACK_MAX]={6.f,6.f,8.f};
+    const float bx=-w->player.fx,bz=-w->player.fz;
+    *gx=w->player.x+(bx*cs[k][0]-bz*cs[k][1])*rad[k];
+    *gz=w->player.z+(bx*cs[k][1]+bz*cs[k][0])*rad[k];
+}
+/* Walks companion k (wild index i) toward (tx,tz); round a trunk, a cliff or water by a planned path of at most CP_PACK_PATH waypoints
+ * (one companion plans per tick: tick % 3 == slot). Returns 0 while it can move, 1 when it has no way (the caller counts that). */
+static int pack_go(CpStageWorld *w,int i,int k,float tx,float tz,float speed,float jog){
+    CpStageCreature *e=&w->wild[i];
+    CpStagePack *pk=&w->pack;
+    CpSteerBody body;
+    cp_steer_creature(&w->motion,e,&body);
+    const float r=cp_combat_body_radius(&e->profile),grip=cp_stage_grip_grade(&e->profile,e->legs),climb=body.climb;   /* its own climb and grip, as the player's walk uses them */
+    float gx=tx,gz=tz;
+    int stuck=0;
+    if(!walk_ok(w,e->x,e->z,tx,tz,r,climb,grip)){
+        if(pk->path_n[k]>0&&length(pk->goal[k][0]-tx,pk->goal[k][1]-tz)>6.f)pk->path_n[k]=pk->path_i[k]=0;   /* the goal moved on */
+        if(pk->path_n[k]==0&&(int)(w->tick%CP_PACK_MAX)==k){
+            float pp[CP_STAGE_MAX_PATH][2],len=0;
+            int n=0;
+            if(plan_core(w,e->x,e->z,r,climb,grip,tx,tz,pp,&n,&len)==0&&n>0){
+                if(n>CP_PACK_PATH)n=CP_PACK_PATH;
+                memcpy(pk->path[k],pp,(size_t)n*sizeof pp[0]);
+                pk->path_n[k]=n;pk->path_i[k]=0;pk->goal[k][0]=tx;pk->goal[k][1]=tz;
+            }
+        }
+        if(pk->path_n[k]>0){
+            while(pk->path_i[k]<pk->path_n[k]-1){
+                const float *wp=pk->path[k][pk->path_i[k]],*nx=pk->path[k][pk->path_i[k]+1];
+                if(length(wp[0]-e->x,wp[1]-e->z)<1.5f||walk_ok(w,e->x,e->z,nx[0],nx[1],r,climb,grip))pk->path_i[k]++;
+                else break;
+            }
+            const float *wp=pk->path[k][pk->path_i[k]];
+            if(pk->path_i[k]==pk->path_n[k]-1&&length(wp[0]-e->x,wp[1]-e->z)<.8f)pk->path_n[k]=pk->path_i[k]=0;
+            else{gx=wp[0];gz=wp[1];}
+        }
+        else{speed=0;stuck=1;}
+    }
+    else pk->path_n[k]=pk->path_i[k]=0;
+    const float ox=e->x,oz=e->z;
+    walk(w,e,gx-e->x,gz-e->z,speed,jog);
+    /* a planned line is only a plan (walk_ok keeps margins the walk itself does not need): what counts is whether the body moved */
+    if(!stuck&&speed>.3f&&length(e->x-ox,e->z-oz)<.003f)stuck=1;
+    return stuck;
+}
+static void pack_home(CpStageWorld *w,int k){
+    CpStagePack *pk=&w->pack;
+    pk->mode[k]=CP_PACK_HOME;
+    pk->timer[k]=0;
+    pk->path_n[k]=pk->path_i[k]=0;
+    w->wild[pk->slot[k]].returning=1;
+}
+/* Follow, wait or give up. Returns 1 when the companion was moved here, 0 when it runs the ordinary wild loop (it gave up and roams home). */
+static int pack_follow(CpStageWorld *w,int i,int k){
+    CpStageCreature *e=&w->wild[i];
+    CpStagePack *pk=&w->pack;
+    const CpStageCreature *p=&w->player;
+    const float d=dist(e,p);
+    if(pk->mode[k]==CP_PACK_HOME){
+        if(d>CP_PACK_RESUME)return 0;
+        pk->mode[k]=CP_PACK_FOLLOW;e->returning=0;pk->timer[k]=0;   /* the player is back: it follows again */
+    }
+    if(d>CP_PACK_GIVE_UP){pack_home(w,k);return 0;}
+    float jog,run;
+    pack_gaits(w,e,&jog,&run);
+    const float gap=1.5f*(cp_combat_body_radius(&e->profile)+cp_combat_body_radius(&p->profile));   /* never in the player's way */
+    const int moving=e->speed>.05f;
+    float tx=e->x,tz=e->z,speed=0;
+    if(d>CP_PACK_BAND_MAX||(moving&&d>CP_PACK_BAND_MAX-2.5f)){
+        pack_spot(w,k,&tx,&tz);
+        speed=d>CP_PACK_CATCHUP?run:jog;
+        const float stop=sqrtf(clamp(length(tx-e->x,tz-e->z)-.08f,0,10000)*12);
+        if(stop<speed)speed=stop;
+    }
+    else if(d<gap){
+        tx=e->x+(e->x-p->x);tz=e->z+(e->z-p->z);   /* step off the player's line */
+        if(tx==e->x&&tz==e->z)tx+=1.f;
+        speed=jog;
+    }
+    else{
+        /* standing: keep clear of the other companions */
+        for(int j=0;j<CP_PACK_MAX;j++){
+            const int o=pk->slot[j];
+            if(j==k||o<0||pk->mode[j]==CP_PACK_FIGHT)continue;
+            if(dist(e,&w->wild[o])<1.5f*(cp_combat_body_radius(&e->profile)+cp_combat_body_radius(&w->wild[o].profile))){
+                tx=e->x+(e->x-w->wild[o].x);tz=e->z+(e->z-w->wild[o].z);
+                if(tx==e->x&&tz==e->z)tx+=1.f;   /* exactly on top: the lower slot yields to the right */
+                speed=jog;
+                break;
+            }
+        }
+    }
+    if(speed>0){
+        if(pack_go(w,i,k,tx,tz,speed,jog)){
+            if(++pk->timer[k]>=150){pack_home(w,k);return 0;}
+            if(pk->timer[k]%10==9)pk->path_n[k]=pk->path_i[k]=0;   /* blocked for a second: plan again from here */
+        }
+        else pk->timer[k]=0;
+    }
+    else{
+        pk->path_n[k]=pk->path_i[k]=0;
+        walk(w,e,p->x-e->x,p->z-e->z,0,jog);   /* the body still settles (brake, turn toward the player) */
+    }
+    return 1;
+}
+/* One companion's tick outside the wild loop. 1 = handled (the caller skips the ordinary wild AI). */
+static int pack_tick(CpStageWorld *w,int i,int k){
+    switch(w->pack.mode[k]){
+        case CP_PACK_FIGHT:return 1;   /* the fight moves it */
+        default:return pack_follow(w,i,k);
+    }
+}
 static void wild_tick(CpStageWorld *w,int skip,int engage){
     /* Respawn is emitted before AI runs. Keep this clock here so player movement stays independent. */
     for(uint32_t n=0;n<w->ev_total&&n<CP_STAGE_MAX_EVENTS;n++){
@@ -1624,6 +1758,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
             if(engage&&w->active<0&&!e->returning&&!w->cooldown_ticks&&targeted&&dist(&w->player,e)<engage_range(w))start(w,i);
             continue;
         }
+        {const int pk=cp_stage_pack_slot(w,i);if(pk>=0&&pack_tick(w,i,pk))continue;}   /* A108: a companion follows (or fights), it does not roam */
         if(cp_stage_creature_hidden(w,i))continue;   /* asleep by day (W8): it neither walks nor engages */
         const CpStageSpecies *s=&CP_STAGE_SPECIES[e->species];
         float d=dist(e,&w->player),tx=e->goal_x,tz=e->goal_z;
