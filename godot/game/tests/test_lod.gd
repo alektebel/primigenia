@@ -67,3 +67,42 @@ func run(t) -> void:
 					if hv2 < box.position.y or hv2 > box.end.y:
 						out += 1
 	t.eq(out, 0, "chunk culling boxes contain their heights")
+	_real_island(t)
+
+# The REAL game island (Star massif, factor 2): chunks tile the island exactly and each culling box (as built, and as set by
+# every LOD's skirt) contains the visual heights of the chunk footprint.
+func _real_island(t) -> void:
+	var TC := preload("res://game/island/terrain_cache.gd")
+	var e: Dictionary = CporeTerrain.new().generate(TC.game_params(1))
+	TerrainData.prepare(e)
+	var d = TerrainData.new()
+	d.setup(e, true)
+	var node = Chunks.new()
+	node.build(d)
+	var cps: int = d.chunks_per_side
+	var w: float = 64.0 * d.cell
+	var first: Vector3 = node.chunks[0].node.position
+	var last: Vector3 = node.chunks[cps * cps - 1].node.position
+	var span: float = last.x - first.x + w
+	t.check(absf(span - d.size_m) < 0.01, "game island: %d chunks span %.1f m, the island is %.1f m" % [cps, span, d.size_m])
+	t.check(absf(node.chunks[0].aabb.size.x - w) < 0.01, "game island: a chunk is 64 sim cells wide (%.1f m, want %.1f)" % [node.chunks[0].aabb.size.x, w])
+	var out := 0
+	var worst := 0.0
+	for cj in cps:
+		for ci in cps:
+			var c: Dictionary = node.chunks[cj * cps + ci]
+			var x0: float = c.node.position.x - 0.5 * d.vcell
+			var z0: float = c.node.position.z - 0.5 * d.vcell
+			var box: AABB = c.node.custom_aabb
+			for b in 33:
+				for a in 33:
+					var h: float = d.visual_ground(minf(x0 + a * w / 32.0, d.half - 0.01), minf(z0 + b * w / 32.0, d.half - 0.01))
+					if h < box.position.y or h > box.end.y:
+						out += 1
+						worst = maxf(worst, maxf(box.position.y - h, h - box.end.y))
+	t.eq(out, 0, "game island: every chunk box contains its visual heights (worst miss %.1f m)" % worst)
+	# skirts of every LOD stay inside the box built for that LOD
+	for lod in Chunks.STEPS.size():
+		var bl: AABB = Chunks.chunk_aabb(0.0, 0.0, w, Chunks.STEPS[lod], d.vcell)
+		t.check(bl.position.y <= -Chunks.skirt_depth(Chunks.STEPS[lod], d.vcell), "LOD %d culling box covers its skirt depth" % lod)
+	node.free()
