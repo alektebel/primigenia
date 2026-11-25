@@ -74,7 +74,11 @@ func _run() -> void:
 	stage.debug_now({"op": 6, "a": 3})            # god mode, wild AI off
 	var prof: Dictionary = stage.world.get_setup().player
 	print("loadout ", st().loadout.slots, " diet ", st().social.diet)
-	check(7 in st().loadout.slots, "starter B has the peck in its loadout")
+	# A62: the starting slots are bite, pounce, spit, roar; the peck is known (bit 7) but unslotted, so the test equips it the way the loadout panel does
+	check((int(st().loadout.known) >> 7) & 1 == 1, "starter B knows the peck")
+	sui.assign_loadout(2, 7)
+	stage.step_ticks(2)
+	check(7 in st().loadout.slots, "the peck can be equipped (slots %s)" % [st().loadout.slots])
 
 	print("-- 1. click a carcass: walk there and eat")
 	var dead_id := nearest_rondo([])
@@ -92,7 +96,8 @@ func _run() -> void:
 	stage.paused = false
 	var closest := d0
 	var ate := false
-	for t in 500:
+	var t_loop := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_loop < 40000:   # wall clock: the sim steps with real time, a frame count is a few ticks when frames are fast
 		await process_frame
 		closest = minf(closest, dist(0, dead_id))
 		if int(st().entities[dead_id].meat) < meat0 or float(st().social.food) > food0 + 0.01:
@@ -124,7 +129,8 @@ func _run() -> void:
 	var saw_peck := false
 	var saw_close := 1e9
 	var hit := false
-	for t in 400:
+	t_loop = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_loop < 20000:
 		await process_frame
 		var f: Array = st().combat.fighters
 		if f.size() > 0 and int(f[0].move) == 7:

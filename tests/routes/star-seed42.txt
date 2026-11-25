@@ -12,11 +12,11 @@ exit-2-north-pass 250 -330
 exit-3-south-pass -196.938538 267.391022
 exit-4-west-saddle -302.82843 97.1715698
 hidden-cave-entrance -384.669689 -153.87702
-shard-1 81.446 118.852
-shard-2 218.601 206.133
-shard-3 368.225 355.757
-shard-4 492.912 605.131
-shard-5 704.88 817.098
+shard-1 6.633 206.133
+shard-2 231.07 343.288
+shard-3 455.507 580.193
+shard-4 916.848 492.912
+shard-5 1253.503 667.474
 cave-chamber -401.425 -178.762
 pairs 17
 0 1

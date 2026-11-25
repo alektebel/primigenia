@@ -1,0 +1,6 @@
+Round 5 (A112). Software GL, grey test at 640x360, clock frozen 20 s. Grey test at launch: 55 checks, 0 failed (grey-test-output.txt). Sweep (report only): 94 of 400 checks fail over 8 longitudes, listed there.
+Per epoch (night/lit/day mean/std/whites): Cell .447/.061/103.3/8.2/0 ; Creature .207/0/126.7/54.2/.130 ; Band .261/.008/108.4/55.4/.082 ; Realm .344/.051/115.2/53.8/.078 ; Industry .418/.137/96.7/28.5/0 ; Space .515/.175/100.6/45.9/0
+Thin margins at launch: Creature day mean 126.7 (max 130), Band whites .082 (min .08), Realm lit .0497-.051 (max .05).
+Geography: seed 1 of 4; 11 plates (5 continental, 46 % crust), sea level moved to 29 % land by area; world turned 185 degrees about the pole so the home coast has land west and sea east; 4 deltas, 2 inland seas with outlets.
+Textures unchanged in size: geo 2048x1024, normal 1024x512, lights 2048x1024, cover 1024x512, cloud 2048x1024, detail 512^2 (about 40 MB on GPU, as round 4). planet_atmo.png is no longer sampled. Samples per fragment: 7.
+Cost (llvmpipe, loaded machine, relative only): see cost.txt.

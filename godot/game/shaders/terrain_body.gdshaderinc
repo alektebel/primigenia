@@ -120,6 +120,14 @@ bool terrain_weights(vec3 gn, float steep, float wet, float grass, float dist, M
 	float apron = smoothstep(0.3, 0.7, em.b) * smoothstep(0.55, 0.7, gn.y);
 	w[2] += w[1] * apron;
 	w[1] -= w[1] * apron;
+	// Loose scree rests at about 30 degrees (SCREE_TOE_SLOPE) and stays there up to about 38 (normal.y 0.79). On 38 to 50 degree faces
+	// it breaks into patches of rock and scree (the transition is shifted by low-frequency noise, and two fifths of the scree always
+	// stays); only above about 50 degrees (normal.y 0.64) is it all rock. Note e1a940: a 41 degree face was one flat brown carpet.
+	// No new texture taps: rock is sampled wherever scree is, and scree_sample is skipped when the weight is gone.
+	float scree_patch = landNoise(xz * 0.31 + 11.7) - 0.5;
+	float steep_scree = (1.0 - smoothstep(0.62, 0.79, gn.y + scree_patch * 0.12)) * 0.6 + 0.4 * (1.0 - smoothstep(0.60, 0.66, gn.y));
+	w[1] += w[2] * steep_scree;
+	w[2] -= w[2] * steep_scree;
 	float turf_slope = smoothstep(0.74, 0.94, gn.y);
 	rt = RockTex(0.0, 0.5, 0.5, 1.0, vec3(0.0), R0, VOLCANIC_R0);
 	st = ScreeTex(0.5, 1.0, vec3(0.0), SCREE);
@@ -239,7 +247,8 @@ void fragment() {
 		float turf_slope = smoothstep(0.74, 0.94, gn.y);
 		float w_meadow = w[0] * turf_slope;
 		// Where the turf gives out on a slope, bare volcanic soil shows before the rock does.
-		float w_soil = w[0] * (1.0 - turf_slope) * PH_SOIL_SHARE * (1.0 - steep);
+		float soil_vary = 0.55 + 0.9 * smoothstep(0.25, 0.75, landNoise(xz * 0.23 + 7.3));   // the soil band breaks into patches of soil and rock
+		float w_soil = w[0] * (1.0 - turf_slope) * min(PH_SOIL_SHARE * soil_vary, 1.0) * (1.0 - steep);
 		float w_rock = w[1] + w[0] * (1.0 - turf_slope) - w_soil;
 		vec3 rock_c = vec3(0.0);
 		vec3 scree_c = vec3(0.0);

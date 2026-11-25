@@ -15,6 +15,7 @@ const Grass := preload("res://game/island/grass.gd")
 const StageWorld := preload("res://game/stage/stage_world.gd")
 const CaveSite := preload("res://game/island/cave_site.gd")
 const DayNight := preload("res://game/island/day_night.gd")
+const Atmosphere := preload("res://game/island/atmosphere.gd")
 const StageSetup := preload("res://game/stage/stage_setup.gd")
 const Profile := preload("res://game/stage/profile.gd")
 const PlayerInput := preload("res://game/player/player_input.gd")
@@ -40,6 +41,7 @@ const CameraOccluders := preload("res://game/player/camera_occluders.gd")
 var terrain_chunks: Node3D
 var world_env: WorldEnvironment
 var sun: DirectionalLight3D
+var atmosphere                 # Atmosphere: the real sky (H2); painted unless the F10 option `sky` says real
 var day_night                  # DayNight: sun, ambient and exposure follow the C clock
 var cave_site                  # CaveSite: the hidden chamber (null/off when the world has none)
 var _hidden := {}              # entity id -> true while a nocturnal creature sleeps (draw nothing)
@@ -658,6 +660,14 @@ func _build_secrets(ground: Callable) -> void:
 	day_night.k = float(stage.cur.get("day", {}).get("light", 1000)) / 1000.0
 	day_night.update_now()
 	stage.ticked.connect(day_night.apply_state)
+	atmosphere = Atmosphere.new()
+	atmosphere.name = "Atmosphere"
+	atmosphere.env = world_env.environment
+	atmosphere.camera = camera
+	atmosphere.day_night = day_night
+	atmosphere.quality_low = terrain_chunks.tier <= 1
+	add_child(atmosphere)
+	atmosphere.set_mode(Atmosphere.mode_default)
 	var cave: Dictionary = stage.cur.get("cave", {})
 	cave_site = CaveSite.from_state(cave)
 	Game.data.cave_site = cave_site if cave_site.on else null

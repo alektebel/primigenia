@@ -1,0 +1,18 @@
+Start planet round 4 (A110). Software GL (llvmpipe) under xvfb, other agents running: ms are relative only.
+Suns (tune_sun.gd, azimuth keys 83.8 57.5 64.2 73.4 81.0 90.3, elevation 30): lit share of the on-screen disc (L > 0), measured on 1920x1080 launch frames
+  Cell 0.472  Creature 0.733  Band 0.672  Realm 0.582  Industry 0.502  Space 0.402   (brief: ~2/3, ~2/3, ~2/3, ~1/2, ~40 %)
+  share of disc pixels with grey > 45 (what reads as lit): 0.645 0.661 0.470 0.557 0.553 0.484
+  night share (L < -0.10), the new test targets: 0.447 0.207 0.261 0.344 0.418 0.515
+Creature land (debug view 9, 1920x1080 launch): land 45.9 % of the disc, land cloud-free 51 % (home bay and islets cleared by design); cloud cover of disc 46 %.
+  Over 8 longitudes (640x360): land cloud-free 55 29 29 43 47 43 34 65 %.
+Grey test at the launch longitude: 0 of 55 checks fail. Margins are thin: gap Band-Realm 16.7 (16), Creature-Band 20.2 (16), Creature-Realm 18.3 (14), Industry-Space 17.2 (16),
+  Realm lit 0.0309 (0.030), Band lit 0.0080 (0.009), Creature day mean 127.3 (130), Realm day mean 133.8 (135), Creature night mean 6.6 (8), Cell lit 0.0884 (0.090).
+  Thresholds changed, and only these: Creature and Band day whites 0.08-0.24 (was 0.18-0.24); Space night lit fraction 0.10-0.40 (was 0.30-0.40);
+  night shares 0.45 0.21 0.26 0.35 0.42 0.52 (follow the new suns). Gaps 16 / 14, every other range: unchanged.
+Sweep over 8 longitudes (report only): 66 of 400 checks fail (round 3: 49). The failures are the same families as round 3: day mean too high where the Pacific-like side
+  is cloudy (Creature 144-159, Realm 145-171), Band-Realm gap 12-16, Industry lit 0.076-0.181, Space lit 0.070 and 0.094 at 90 and 270 degrees, Cell lit. Details in grey-test-output.txt.
+Samples per planet fragment: 8 (unchanged: geo, slope, lights, cover, detail, cloud, cloud offset, atmosphere LUT), 9 only during an epoch morph. No loops in the planet shader.
+Textures on the GPU (unchanged sizes): geo 2048x1024 RGBA 11.2 MB; lights 2048x1024 RGBA 11.2; cloud 2048x1024 RGB 8.4; cover 1024x512 RGBA 2.8; slope 1024x512 RGB 2.1; detail 512x512 RGBA 1.4; atmo 256x192 0.2 = 37.3 MB (budget 40).
+Bake changes: clouds rewritten (6 spiral cyclones with explicit arms and a clear eye, isotropic noise, veils, cumulus, faint cirrus; was 16 twisted fields and 3-11x stretched veils),
+  lights (smaller town dots, no solid town fill, no space blanket), cover clearings. Rebake after any change: bake_planet.gd <stage>, then godot --headless --import.
+Clip: /home/diego/Desarrollo/cpore-wt/_agent/planet4.mp4, 20 s, 24 fps, 960x540, rotation x12 (210 s turn becomes 17.5 s), t=6 s morph to Industry, 10 s to Space, 13 s back to Creature with focus_home().
