@@ -16,7 +16,7 @@ Merged 2026-11-24/25:
 
 `godot/bin` rebuilt after B1 (rc 0); `make godot-play-test` on main 247/0. B1 gates: make test rc 0, godot-test 2285/0, devtools 1387/0, actions 473/0, soak 32/0, routes 294/294, e2e 31/0 on seeds 1/7/42.
 
-## HANDOFF 2026-11-25 (19:40): stopped at the Claude usage limit; all agents stopped, nothing running
+## HANDOFF 2026-11-25: stopped 19:40 at the 5-hour limit, resumed after 19:50 (the four mid-work branches below have agents again)
 Owner said 32 % of the weekly quota around 17:00 (later he lifted the 3-agent limit: "span more agents as needed"). Main = local `claude/v0.1-restore`, not pushed; last full test run on 868ef0da (all suites green, make test not re-run). Decisions: DESIGN A103-A119.
 **Finished, waiting for the owner's merge OK:** `ui/start-planet` efe0eb54 (start screen + planet round 6; texture memory 52 MB over the 40 MB budget; needs `godot --import`), `ui/stats-tile` 9243b537, `sky/h2` f745b904 (real sky as an F10 option, painted default), `plan/diet-energy` a06b8d9e (18 questions), `lab/artillery` 7e4e20d6 (study, do not merge), `ui/planet-5` a5161822 (already inside ui/start-planet).
 **Stopped mid-work (WIP committed, untested; restart fresh agents from the brief on the branch):** `climate/m3-sim` (docs/briefs/m3-steering.md; its "steering result" commit is the last finished step, the report was never received), `anim/slope-leg` (slope-posture-2.md + items 7-9: more bodies, steep clips, slipping; the scorecard knee-guard workaround must be gone), `anim/hatch` (hatch-anim-3.md), `art/body-parts` (body-parts-3.md; round 2 fe2dfc32 is accepted for knees).
