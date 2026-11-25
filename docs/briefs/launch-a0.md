@@ -1,0 +1,4 @@
+# Brief: artillery A0, the launch maths (docs/plans/artillery.md; owner accepted, A121)
+Pure integer/fixed-point C functions exactly as the plan's launch and flight sections: lift, release speed, tip, flight step, drag. New files only (core/include/cpore/launch.h, core/src/launch.c, tests/test_launch.c) plus Makefile lines. No stage state, snapshot, version, event id, part id or behaviour change; nothing calls it yet.
+Use the plan's 10 launch and 8 flight vectors as tests (recompute them independently from the lab's artillery_phys.js and say where they differ); properties: baby arm cannot lift, an interior optimum arm length, heavier rock slower, bracing never hurts, no overflow over the whole genome range (fuzz 1e6), identical on gcc and clang -O0/-O2.
+If the plan's fixed-point form is wrong or overflows, stop and report with the numbers; do not retune it. make test for the new suite and check-core.

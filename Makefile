@@ -32,6 +32,21 @@ $(BUILD)/libcpore.so: $(CORE_OBJ)
 
 $(BUILD)/cpore_test: tests/test_core.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+$(BUILD)/launch_test: tests/test_launch.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+# A0 artillery launch maths: native run, then gcc and clang (when installed) at -O0 and -O2 must print the same hash line; gcc also under UBSan (signed overflow).
+.PHONY: launch-test
+launch-test: $(BUILD)/launch_test
+	nice -n 10 ./$(BUILD)/launch_test
+	@mkdir -p $(BUILD)/launch; ref=; \
+	for cc in gcc clang; do command -v $$cc >/dev/null 2>&1 || { echo "launch hash: $$cc not installed, skipped"; continue; }; \
+	  for o in -O0 -O2; do \
+	    $$cc $$o -std=c99 -Wall -Wextra -fno-fast-math -ffp-contract=off -Icore/include -D_POSIX_C_SOURCE=200809L tests/test_launch.c core/src/launch.c -o $(BUILD)/launch/t_$$cc$$o -lm || exit 1; \
+	    h=`nice -n 10 ./$(BUILD)/launch/t_$$cc$$o | grep 'launch hash'`; \
+	    echo "$$cc $$o: $$h"; \
+	    if [ -z "$$ref" ]; then ref="$$h"; elif [ "$$h" != "$$ref" ]; then echo "launch hash differs between builds"; exit 1; fi; \
+	  done; done; \
+	gcc -O1 -std=c99 -fsanitize=undefined,signed-integer-overflow -fno-sanitize-recover=all -Icore/include tests/test_launch.c core/src/launch.c -o $(BUILD)/launch/t_ubsan -lm && nice -n 10 ./$(BUILD)/launch/t_ubsan | tail -1
 $(BUILD)/steer_test: tests/test_steer.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 $(BUILD)/cpore_bench: apps/bench.c $(HDRS) $(BUILD)/libcpore.a
@@ -54,7 +69,7 @@ $(BUILD)/combat_golden: tests/combat_golden.c apps/combat_bots.h $(BUILD)/apps/c
 
 # Correctness regressions. Balance acceptance is a separate measured gate:
 # run make tourney as well before claiming P2 acceptance.
-test: island-test climate-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test
+test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test
 	./$(BUILD)/run_fall_test
 	nice -n 10 ./$(BUILD)/terrain_test
 	./$(BUILD)/world_test

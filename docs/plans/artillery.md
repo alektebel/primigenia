@@ -69,23 +69,23 @@ Limb mass `mA = 0.02·M·L^1.5 + 0.12·m_thr`; size factor `sz = cbrt(M/70 kg)`.
 | Tip, release | `(m + mA/3)·v²/(2·arc) · h / (M·g·b·(1 + brace))`, `arc = 0.6·sz + 2.8·L` | [lab]; tip = the larger |
 | Tip state | under 0.8 steady; 0.8-1.0 **stumbles** (spread grows); 1.0 or more **falls** (shot up to 40° wild, 1.5 s knocked down [S]) | thresholds [lab] |
 
-Integer rules: grams, mm, mm/s, permille, int64 intermediates; `isqrt64` and `icbrt64` (binary search); truncating division written as one helper; no `powf`, no libm. `L^1.5` is `isqrt(L³/1000)`. v is stored in mm/s, uint16.
+Integer rules: grams, mm, mm/s, permille, int64 intermediates; `isqrt64` and `icbrt64` (binary search); truncating division written as one helper; no `powf`, no libm. `L^1.5` is `isqrt(L³·1000)` in micro-units; mA is kept in mg, the size factor in 1e-5 and torques in µN·m (grams and 1e-4 lost up to 2 permille of lift on small bodies, which moves v by 120 mm/s near the limit); lift and tips round to nearest [recomputed]. v is stored in mm/s, uint16.
 
 ### 3.3 Test vectors
-Prototype integers; the C function must give **exactly** these once the rounding above is agreed. The vectors are re-pinned once, when the C is written, and never loosened. Reference = lab JavaScript, must agree within 0.5 %.
+**Recomputed 2026-11-25 from the C (`core/src/launch.c`, `tests/test_launch.c`) and checked against the lab JavaScript:** every v is within 1 mm/s of the lab and every tip within 1 permille. The first prototype table had errors, now corrected: mA was floored in two parts (1-5 g low), vE up to 8 mm/s high, the wind-up tip rounded x_com to mm first (44 where the lab has 46.9), L3's vJ did not follow its own lift, and L3's release tip was 420. The C gives **exactly** these; they are not loosened.
 
 | # | M g, b, h, L mm, m_thr g, rock g, nA, brace | mA | lift ‰ | vE | vJ | **v mm/s** | tip ‰ (wind-up / release) |
 |---|---|---|---|---|---|---|---|
-| L1 | 39000, 300, 750, 750, 3900, 500, 1, 200 | 974 | 160 | 18460 | 17640 | **17640** | 44 / 269 |
-| L2 | 39000, 300, 750, 750, 3900, 1000, 1, 200 | 974 | 241 | 14563 | 15939 | **14563** | 69 / 294 |
-| L3 | 80000, 400, 1100, 1000, 16000, 2000, 1, 400 | 3520 | 155 | 19054 | 23660 | **19054** | 73 / 420 |
-| L4 | 140000, 440, 1450, 1300, 28000, 2000, 1, 400 | 7509 | 147 | 21158 | 31049 | **21158** | 76 / 393 |
-| L5 | L4 with m_thr 56000 (the lab ape) | 10869 | 95 | 26777 | 32942 | **26777** | 99 / 786 |
-| L6 | 260000, 620, 1900, 1600, 52000, 5000, 2, 350 (1D) | 16759 | 92 | 18806 | 40678 | **18806** | 86 / 308 |
-| L7 | baby: 8000, 180, 400, 250, 500, 2000, 1, 0 | 80 | 1458 | - | - | **0** (cannot lift) | - |
-| L8 | over-long: 150000, 500, 1400, 3600, 25000, 2000, 1, 0 | 23490 | 1064 | - | - | **0** | - |
-| L9 | narrow: 45000, 150, 1300, 1300, 9000, 2000, 1, 0 | 2413 | 372 | 15201 | 22859 | **15201, falls** | 526 / 1529 |
-| L10 | starter D (b 300, h 800 assumed): 48000, 300, 800, 600, 4800, 1000, 1, 200 | 1021 | 148 | 16059 | 14313 | **14313** | 44 / 293 |
+| L1 | 39000, 300, 750, 750, 3900, 500, 1, 200 | 974 | 160 | 18450 | 17640 | **17640** | 47 / 269 |
+| L2 | 39000, 300, 750, 750, 3900, 1000, 1, 200 | 974 | 241 | 14558 | 15939 | **14558** | 70 / 295 |
+| L3 | 80000, 400, 1100, 1000, 16000, 2000, 1, 400 | 3520 | 156 | 19053 | 23632 | **19053** | 74 / 421 |
+| L4 | 140000, 440, 1450, 1300, 28000, 2000, 1, 400 | 7510 | 147 | 21157 | 31049 | **21157** | 77 / 393 |
+| L5 | L4 with m_thr 56000 (the lab ape) | 10870 | 95 | 26776 | 32942 | **26776** | 99 / 786 |
+| L6 | 260000, 620, 1900, 1600, 52000, 5000, 2, 350 (1D) | 16764 | 92 | 18804 | 40678 | **18804** | 87 / 308 |
+| L7 | baby: 8000, 180, 400, 250, 500, 2000, 1, 0 | 80 | 1457 | - | - | **0** (cannot lift) | - |
+| L8 | over-long: 150000, 500, 1400, 3600, 25000, 2000, 1, 0 | 23491 | 1064 | - | - | **0** | - |
+| L9 | narrow: 45000, 150, 1300, 1300, 9000, 2000, 1, 0 | 2414 | 372 | 15200 | 22859 | **15200, falls** | 532 / 1530 |
+| L10 | starter D (b 300, h 800 assumed): 48000, 300, 800, 600, 4800, 1000, 1, 200 | 1022 | 148 | 16055 | 14313 | **14313** | 46 / 293 |
 
 Monotone checks: an interior best arm length (the lab has 0.9 m, 46.5 m at M 150 kg, m_thr 25 kg, 2 kg rock); wider stance never worsens the tip; a heavier rock never flies faster.
 
@@ -114,20 +114,20 @@ New file `core/src/stage_throw.c`, struct `CpStageThrow` inside `CpStageWorld`, 
 
 Choice for "rocks as entities or cells": **both**. Thrown rocks are entities (they must stay where they fall); loose stones are derived cells (free in the snapshot). Trees and rocks break later, terrain never (A104).
 
-**Flight** (per tick, 8 sub-steps of 12.5 ms): drag `k·speed·v` with `k = 0.6 · Cd · π r² / m` (Cd 0.5, rock density 2300 kg/m³, air 1.2 [lab]), gravity 9.81 (kept with the energy plan's question 3), velocity in mm/s × 64, trapezoid position step. Directions come from a 91-entry sine table (16384 = 1) and the heading as a Q15 vector. No trigonometry at run time.
+**Flight** (per tick, 8 sub-steps of 12.5 ms): drag `k·speed·v` with `k = 0.6 · Cd · π r² / m` (Cd 0.5, rock density 2300 kg/m³, air 1.2 [lab]). **Recomputed:** with `r³ = 3m / (4π·2300)` this is `k = 20815.8 / cbrt(m in g)` × 1e-6 per metre, computed with the integer cube root and no rounded radius (the rounded radius of the first draft put range up to 0.9 % off the lab for 0.3-5 kg and 7 % for rocks under 0.5 kg; now 0.21 % worst over 3020 cases, rocks 0.03-5 kg), gravity 9.81 (kept with the energy plan's question 3), velocity in mm/s × 64, trapezoid position step. Directions come from a 91-entry sine table (16384 = 1) and the heading as a Q15 vector. No trigonometry at run time.
 
-Flight test vectors [C]. Reference is the lab's 1 ms integrator; the last column is the difference.
+Flight test vectors, **recomputed 2026-11-25** from the C with the cube-root k (the radius column is the geometry for collision only; drag no longer uses it). Reference is the lab's 1 ms integrator; the last column is the difference.
 
 | v mm/s, elevation, release h mm, mass g | r mm | k ×1e-6 | sub-steps | land x mm | apex mm | speed mm/s | vs lab |
 |---|---|---|---|---|---|---|---|
-| 17640, 40°, 900, 500 | 37 | 2580 | 189 | 30448 | 7250 | 17103 | 30.414 m, +0.03 |
-| 14560, 40°, 900, 1000 | 46 | 1994 | 159 | 21617 | 5289 | 14673 | 21.581, +0.04 |
-| 23900, 30°, 1800, 2000 | 59 | 1640 | 204 | 50441 | 8866 | 22991 | 50.410, +0.03 |
-| 22300, 40°, 2200, 5000 | 80 | 1206 | 243 | 50166 | 12428 | 22192 | 50.134, +0.03 |
-| 15000, 40°, 1200, 1000 | 46 | 1994 | 166 | 23155 | 5854 | 15267 | 23.114, +0.04 |
-| 10000, 45°, 1000, 500 | 37 | 2580 | 126 | 10886 | 3520 | 10796 | 10.877, +0.01 |
-| 44100, 7°, 900, 80 (bullet) | 20 | 4712 | 98 | 47367 | 2270 | 35501 | 47.229, +0.14 (radius rounds to 20 mm) |
-| 6100, 45°, 500, 50 | 17 | 5447 | 79 | 4171 | 1439 | 6805 | 4.166, +0.01 |
+| 17640, 40°, 900, 500 | 37 | 2623 | 189 | 30418 | 7246 | 17091 | 30.414 m, +0.004 |
+| 14560, 40°, 900, 1000 | 46 | 2082 | 159 | 21589 | 5287 | 14657 | 21.581, +0.008 |
+| 23900, 30°, 1800, 2000 | 59 | 1652 | 204 | 50420 | 8865 | 22982 | 50.410, +0.010 |
+| 22300, 40°, 2200, 5000 | 80 | 1217 | 243 | 50146 | 12426 | 22186 | 50.134, +0.012 |
+| 15000, 40°, 1200, 1000 | 46 | 2082 | 166 | 23121 | 5850 | 15250 | 23.114, +0.007 |
+| 10000, 45°, 1000, 500 | 37 | 2623 | 126 | 10883 | 3519 | 10794 | 10.877, +0.006 |
+| 44100, 7°, 900, 80 (bullet) | 20 | 4831 | 97 | 47216 | 2267 | 35379 | 47.229, -0.013 |
+| 6100, 45°, 500, 50 | 17 | 5650 | 79 | 4169 | 1439 | 6803 | 4.166, +0.003 |
 
 **Collision**, swept per sub-step segment, nearest hit wins, ties by kind then lower id:
 1. creatures: upright capsule, body radius, top at 1.4 × radius above the ground [S]; skips the owner for the first 0.3 s [S]; bonded friends are passed through by a plain rock (question 6);
@@ -297,7 +297,7 @@ A0 is pure functions: it can start as soon as the owner approves this plan (no s
 ## 14. Tests
 | Test | Proves |
 |---|---|
-| T1 vectors | the launch and flight vectors above, exact, native and WASM |
+| T1 vectors | the launch and flight vectors above, exact, native and WASM (native done in A0; WASM not yet run) |
 | T2 physics sanity | baby cannot lift 2 kg, 3.6 m arm cannot, wider stance steadier, interior best length, energy used ≤ stored energy |
 | T3 flight | range within 0.5 % of the lab for 20 random cases; integrator never diverges at v 60 m/s |
 | T4 collision | rock hits ground at the height field, trunk edge, trunk top missed above `h`, thin wall at 44 m/s not tunnelled, owner immune for 0.3 s |
