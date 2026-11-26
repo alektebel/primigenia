@@ -181,7 +181,7 @@ func _pick_lone_firs() -> void:
 		for t in _lone_firs:
 			if Vector2(t.x - x, t.y - z).length() < 34.0:
 				ok = false
-		if data.ctrl_base(x, z) != 0 or Vector2(x + 8.0, z - 52.0).length() < 22.0 or Vector2(x + 30.0, z - 40.0).length() < 22.0:
+		if data.ctrl_base(x, z) != 0 or Vector2(x + 8.0, z - 52.0).length() < 22.0 or Vector2(x + 30.0, z - 40.0).length() < 22.0 or Vector2(x - 150.0, z - 95.0).length() < 26.0:
 			ok = false   # keep the preset camera spots free
 		if ok:
 			_lone_firs.append(Vector3(x, z, rng.randf_range(9.0, 15.0)))
@@ -193,11 +193,11 @@ func _put(buf: PackedFloat32Array, pos: Vector3, yaw: float, sxz: float, sy: flo
 
 func _broadleaf_tint(rng: RandomNumberGenerator) -> Color:
 	var r := rng.randf()
-	if r < 0.05:
+	if r < 0.03:
 		return Color.from_hsv(rng.randf_range(0.0, 0.07), 0.62, rng.randf_range(0.36, 0.5))     # red / brown specks
 	if r < 0.17:
 		return Color.from_hsv(rng.randf_range(0.14, 0.18), 0.6, rng.randf_range(0.42, 0.55))    # yellow green
-	return Color.from_hsv(rng.randf_range(0.22, 0.31), rng.randf_range(0.55, 0.8), rng.randf_range(0.3, 0.46))
+	return Color.from_hsv(rng.randf_range(0.2, 0.3), rng.randf_range(0.5, 0.75), rng.randf_range(0.38, 0.56))
 
 func _gen_tree_chunk(cx: int, cz: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
@@ -402,7 +402,7 @@ func _gen_layer(li: int, cx: int, cz: int) -> Dictionary:
 					continue
 				var y := data.h(x, z)
 				var tn := _n_tint.get_noise_2d(x, z) * 0.5 + 0.5
-				var tint := Color(lerpf(0.85, 1.4, tn), lerpf(0.95, 1.22, tn), lerpf(0.55, 0.7, tn)) * Color(1.0 + rp * 0.18 - 0.09, 1.0 + rp * 0.1 - 0.05, 1.0)
+				var tint := Color(lerpf(0.9, 1.5, tn), lerpf(1.0, 1.35, tn), lerpf(0.5, 0.65, tn)) * Color(1.0 + rp * 0.18 - 0.09, 1.0 + rp * 0.1 - 0.05, 1.0)
 				var sc: float = (0.75 + rs * 0.6) * float(L["sc"]) * (0.55 + 0.45 * mw)
 				_put(bufs[0], Vector3(x, y - 0.02, z), ry * TAU, sc, sc * (0.85 + rp * 0.3), tint, rp)
 				ymin = minf(ymin, y)
@@ -423,8 +423,8 @@ func _gen_layer(li: int, cx: int, cz: int) -> Dictionary:
 				var b := data.ctrl_base(x, z)
 				if b != 0:
 					continue
-				var pa := smoothstep(0.34, 0.62, _n_patch_a.get_noise_2d(x, z) * 0.5 + 0.5)
-				var pb := smoothstep(0.36, 0.64, _n_patch_b.get_noise_2d(x, z) * 0.5 + 0.5)
+				var pa := smoothstep(0.27, 0.55, _n_patch_a.get_noise_2d(x, z) * 0.5 + 0.5)
+				var pb := smoothstep(0.3, 0.58, _n_patch_b.get_noise_2d(x, z) * 0.5 + 0.5)
 				var pc := smoothstep(0.5, 0.7, _n_patch_c.get_noise_2d(x, z) * 0.5 + 0.5)
 				var y := data.h(x, z)
 				# fireweed (0.04 scattered, 3.6 / m2 in drifts), daisies (0.03 / 3.9), buttercups (0.02 / 1.2); chosen by one random draw each
