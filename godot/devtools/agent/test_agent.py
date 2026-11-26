@@ -36,10 +36,11 @@ def main():
         check(r["ok"], "console god on")
         check(not g.send("console", text="frobnicate")["ok"], "an unknown console command fails with a sentence")
         check(g.send("act", order="go 1 2")["ok"] and not g.send("act", order="nonsense")["ok"], "act validates orders")
+        g.send("act", order="wait")        # the go order above would walk the player away from Garfio, and the fight is what the loop below waits for
         s = g.send("step", ticks=50)
         check(s["ok"] and s["tick"] == 50 and len(s["hash"]) == 16, "step 50 -> tick 50")
         fought = False
-        for i in range(60):
+        for i in range(200):          # Garfio turns hostile after its grace (about tick 600) and the fight starts about 100 ticks later
             o = g.send("observe")
             if o["obs"]["fighting"]:
                 fought = True
@@ -47,14 +48,14 @@ def main():
             s = g.send("step", ticks=10)
             if fought and not s["obs"]["fighting"]:
                 break
-            if s["tick"] >= 650:
+            if s["tick"] >= 2000:
                 break
         check(fought, "the fight started and was played (ticks %d)" % s["tick"])
         v = g.send("verify")
         check(v["ok"] and v["match"] and v["ticks"] == s["tick"], "verify replays the session log: match over %s ticks" % v.get("ticks"))
         sc = g.send("scenario_save", name="agent-test")
         check(sc["ok"], "scenario_save %s" % sc.get("error", ""))
-        ld = g.send("scenario_load", name="user://scenarios/agent-test")
+        ld = g.send("scenario_load", name="agent-test")   # by name: the user scenario dir is isolated under tests (TestIsolation)
         check(ld["ok"], "scenario_load %s" % ld.get("error", ""))
         o1 = g.send("opt", set={"light": "dusk", "skin": "pre-v1"})
         check(o1["ok"] and o1["options"] == {"light": "dusk", "skin": "pre-v1"} and "light dusk" in o1["line"], "opt set variants: %s" % o1)

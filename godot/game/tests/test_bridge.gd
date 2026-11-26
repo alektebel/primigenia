@@ -51,6 +51,8 @@ func _run() -> void:
 	game.settings.language = "en"
 	game.settings.grass = 3000
 	game.settings.wild = true
+	game.settings.first_loop = false          # the legacy bridge is tested on the Star valley with the old starter (FL1 made grey-box e_first the default)
+	game.settings.island = "star"
 	game.legacy_path = "user://cell_legacy_bridge_test.json"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.legacy_path))
 	root.size = Vector2i(1280, 720)
@@ -143,7 +145,7 @@ func _flow() -> void:
 		ok(isl._genome.parts.any(func(p): return p.type == part), "and equipped on the body")
 	else:
 		ok(state.parts.discovered.size() == 3, "no starter part for 'ninguna'")
-	var base: Dictionary = game._read_genome("res://game/data/hatchling.json")
+	var base: Dictionary = game._read_genome(game.STARTER_FILES["b_runner"])     # the Star-valley starter (STARTER_FILES, first_loop off)
 	var k: float = Legacy.scale_for(leg)
 	ok(is_equal_approx(float(isl._genome.nodes[2].r) / float(base.nodes[2].r), k), "the hatchling is scaled x%.1f" % k)
 	ok(isl.stage_ui.ui.words.whisper_text.begins_with("Your lineage began as a "), "the whisper at the first frames: %s" % isl.stage_ui.ui.words.whisper_text)
@@ -174,7 +176,8 @@ func _plain() -> void:
 	if isl == null:
 		return
 	var state: Dictionary = game.stage.world.state()
-	ok(game.applied_legacy.is_empty() and state.social.diet == 2 and state.parts.discovered.size() == 3, "no legacy: omnivore, the three starter parts")
+	var found: Array = state.parts.discovered.map(func(p): return p.id)
+	ok(game.applied_legacy.is_empty() and state.social.diet == 2 and "pico" in found and "pata" in found and "ojo" in found, "no legacy: omnivore, the starter parts (pico, pata, ojo + the starter's own: %s)" % str(found))
 	ok(isl.stage_ui.ui.words.whisper_text == "", "no whisper")
 	# the menu: a saved legacy is used by the card, "sin herencia" starts plain
 	var d := {"version": 1, "source": "dev", "diet": "carronero", "defense": "placas", "size_class": "large", "stats": {}, "tally": {}}

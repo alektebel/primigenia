@@ -16,9 +16,14 @@ assert w.observe()["parts"]["eggs"] == 3
 assert w.command("buy_part pua") < 0
 for node in w.observe()["parts"]["nodes"]:
     assert w.command(f'go {node["x"]} {node["z"]}') == 0
-    for _ in range(400):
-        w.step()
-    assert w.command(f'inspect #{node["id"]}') == 0
+    # walk until the node is in reach (the starter's pace and the route length drift with tuning), then inspect
+    for _ in range(40):
+        for _ in range(50):
+            w.step()
+        if w.command(f'inspect #{node["id"]}') == 0:
+            break
+    else:
+        raise AssertionError(f'node {node["id"]} never came in reach')
     for _ in range(20):
         w.step()
     obs = w.observe()
