@@ -10,6 +10,10 @@ Checks: full M0 2621/0, final focused FL1 147/0, play 247/0, devtools 1798/0, ol
 
 **Remaining:** (1) Xvfb cannot bind its display sockets here: spawn JPGs/actual visual verification and owner playtest remain; only CPU top maps exist. (2) C timid flight ignores walk/run, so “grazers flee only if running” is unmet under the explicit no-C scope; needs critical-C follow-up. (3) Step 0 commit `f82a0066` succeeded with Codex trailer; subsequent Git index writes report read-only. Steps 1–7 and placement refinements are uncommitted by the authorized fallback. Claude/Sonnet must commit WIP, merge current main (advanced beyond the branch base, including pack-defend), resolve conflicts and rerun gates before review. No push/stash/install; no C edit, id allocation, snapshot bump or re-recorded scenarios. Branch still uses snapshot 16, main 17; next ids below reflect main. No tracker Passed or merge approval inferred.
 
+
+## FL6a (grey-box island v1), `game/first-loop-6a`, finished, waits for the owner's tracker pass
+Closed 210 m cliff ring, one northern pass (12 m floor), ledge, goat path, marks, visual-only sinkhole/stand-in giant/boulders. No C, Star massif or id changes. Numbers, tuning and hashes: `docs/evidence/first-loop/FL6A.md`. Owner walks edge, pass, path, then marks FL6a Passed.
+
 ## Focus now (owner, 2026-11-25): the Star massif playtest feedback
 **Start here:** `docs/feedback/2026-11-25-star-massif-playtest.md` (24 notes, grouped). Order: P1 rendering bugs (torn mountain sheets at night, ground vanishing when looking up) → P2 controls (selecting must not stop movement, run to attack, pack defends) → P3 debug switches (infinite stamina, ×2/×5 speed) → P4 creature look/anim → P5 grilling (befriend own species with 3 slots, camera freedom, trap burrowers).
 Island realism continues in parallel (`docs/plans/island-realism.md`): M3 in flight, then H2/H3, T1 (after the forest pick), G, R.
