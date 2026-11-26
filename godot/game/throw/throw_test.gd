@@ -25,6 +25,7 @@ const ARM_CAP := true                 # the launch speed is the one that gives t
 const BRACE_PM := 200                 # starting value
 const MAX_STONES := 64
 const SUBSTEP := 1.0 / Math.SUBSTEP_HZ
+const ARC_EVERY := 4                  # arc dot spacing in sub-steps (50 ms)
 const CELL := 16.0                    # trunk grid cell, metres
 
 enum Ph { IDLE, PICKUP, HOLD, THROW, RECOVER }
@@ -62,6 +63,11 @@ var _arm_psi := 0.0
 var _twist := 0.0                     # body turn about the vertical (rad), written on the creature's body_root
 var _twist_w := 0.0                   # coil weight: 0 rest, +toward the aim, -away (wind-up)
 var _arm_driven := false
+var arc: Dictionary = {}              # the predicted arc while charging: {pts, end, hit, steps, v}
+var _arc_key = null
+var _vneed_cache := {}                # (range mm, release height mm) -> launch speed that gives the range
+var _arc_ms := 0
+var _dots: MultiMeshInstance3D
 
 func setup(isl) -> void:
 	island = isl
@@ -84,6 +90,24 @@ func setup(isl) -> void:
 	_ring.scale = Vector3(1, 0.05, 1)
 	_ring.visible = false
 	add_child(_ring)
+	_dots = MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var dm := SphereMesh.new()
+	dm.radius = 0.12
+	dm.height = 0.24
+	dm.radial_segments = 8
+	dm.rings = 4
+	mm.mesh = dm
+	_dots.multimesh = mm
+	var dmat := StandardMaterial3D.new()
+	dmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dmat.albedo_color = Color(1.0, 0.9, 0.45)
+	dmat.no_depth_test = true
+	_dots.material_override = dmat
+	_dots.top_level = true
+	_dots.visible = false
+	add_child(_dots)
 	_layer = CanvasLayer.new()
 	_layer.layer = 70
 	_hud = Control.new()
@@ -375,16 +399,31 @@ func range_for_charge(c: float) -> float:
 func _update_ring() -> void:
 	var show := phase == Ph.HOLD and _arm_node != null
 	_ring.visible = show
+	_dots.visible = show
 	if not show:
+		_arc_key = null
+		arc = {}
 		return
 	var h := heading_xz()
-	var o := hand_world()
 	var rng_m := range_for_charge(charge)
-	var p := Vector3(o.x + h.x * rng_m, 0.0, o.z + h.y * rng_m)
-	p.y = Game.ground(p.x, p.z) + 0.1
-	_ring.global_position = p
+	var o := release_hand()
+	var key := [snappedf(rng_m, 0.05), snappedf(h.x, 0.002), snappedf(h.y, 0.002), snappedf(o.x, 0.02), snappedf(o.y, 0.02), snappedf(o.z, 0.02)]
+	if key != _arc_key and Time.get_ticks_msec() - _arc_ms >= 60:
+		_arc_key = key
+		_arc_ms = Time.get_ticks_msec()
+		arc = predict_arc(o, h, rng_m)
+		_set_dots(arc.pts)
+	if arc.is_empty():
+		return
+	_ring.global_position = (arc.end as Vector3) + Vector3(0, 0.1 - _stone_radius_m(), 0)
 	var s := 0.6 + 1.2 * charge
 	_ring.scale = Vector3(s, 0.05, s)
+
+func _set_dots(pts: PackedVector3Array) -> void:
+	var mm: MultiMesh = _dots.multimesh
+	mm.instance_count = pts.size()
+	for i in pts.size():
+		mm.set_instance_transform(i, Transform3D(Basis(), pts[i]))
 
 func _draw_hud() -> void:
 	if message != "":
@@ -430,24 +469,74 @@ func _begin_throw() -> void:
 	_released = false
 	_throw_from = _arm_theta
 
-func _launch() -> void:
-	var o := hand_world()
-	var h := heading_xz()
-	var rng_m := range_for_charge(charge)
+## The hand where the stone will leave it: the arm and body at the RELEASE_AT pose of the throw for the current aim. Both the throw and
+## the predicted arc use it, so they start from the same point. The live pose is put back afterwards.
+func release_hand() -> Vector3:
+	var node := _arm_node
+	var host = _player_host()
+	var broot = host.body.body_root if (host.body != null and "body_root" in host.body) else null
+	var rot0: Vector3 = node.rotation
+	var br0 := 0.0
+	if broot != null:
+		br0 = broot.rotation.y
+	var tw0 := _twist
+	var w0 := _twist_w
+	_twist_w = _throw_twist(RELEASE_AT)
+	_apply_twist()
+	node.rotation = Vector3(_throw_theta(RELEASE_AT), _shoulder_psi(), 0.0)
+	var p := hand_world()
+	node.rotation = rot0
+	if broot != null:
+		broot.rotation.y = br0
+	_twist = tw0
+	_twist_w = w0
+	return p
+
+## Launch numbers for a throw from `o` along `h` at charge range `rng_m`: {v, v_need, v_cap, rel_h, hx, hz, tip_state, lift_pm}.
+func launch_params(o: Vector3, h: Vector2, rng_m: float) -> Dictionary:
 	var rel_h := maxf(0.3, o.y - Game.ground(o.x, o.z))
-	var inp := body_inputs(rel_h)
-	var calc := Math.calc(inp)
-	var v_need := Math.speed_for_range(int(rng_m * 1000.0), ELEV_DEG, int(rel_h * 1000.0), ROCK_G)
+	var calc := Math.calc(body_inputs(rel_h))
+	var vk := Vector2i(int(rng_m * 1000.0), int(rel_h * 1000.0))
+	if not _vneed_cache.has(vk):
+		if _vneed_cache.size() > 512:
+			_vneed_cache.clear()
+		_vneed_cache[vk] = Math.speed_for_range(vk.x, ELEV_DEG, vk.y, ROCK_G)
+	var v_need: int = _vneed_cache[vk]
 	var v := v_need                  # the charge picks the range (20-45 m); the body's own limit is only reported, see ARM_CAP
 	if ARM_CAP and int(calc.can_lift) == 1 and int(calc.v) > 0:
 		v = mini(v_need, int(calc.v))
-	var hx := clampi(roundi(h.x * 32768.0), -32768, 32768)
-	var hz := clampi(roundi(h.y * 32768.0), -32768, 32768)
-	spawn_stone(o, v, hx, hz)
-	last_throw = {"rel_h": rel_h, "v": v, "v_need": v_need, "v_cap": int(calc.v), "range_m": rng_m, "release": o, "heading": h, "tip_state": int(calc.tip_state), "lift_pm": int(calc.lift_pm), "capped": v < v_need}
-	if v < v_need:
-		say("arm limit: %.1f m/s (wanted %.1f)" % [v / 1000.0, v_need / 1000.0])
+	return {"v": v, "v_need": v_need, "v_cap": int(calc.v), "rel_h": rel_h, "tip_state": int(calc.tip_state), "lift_pm": int(calc.lift_pm),
+		"hx": clampi(roundi(h.x * 32768.0), -32768, 32768), "hz": clampi(roundi(h.y * 32768.0), -32768, 32768)}
+
+func _launch() -> void:
+	var o := release_hand()
+	var h := heading_xz()
+	var rng_m := range_for_charge(charge)
+	var lp := launch_params(o, h, rng_m)
+	var v: int = lp.v
+	spawn_stone(o, v, lp.hx, lp.hz)
+	last_throw = {"rel_h": lp.rel_h, "v": v, "v_need": lp.v_need, "v_cap": lp.v_cap, "range_m": rng_m, "release": o, "heading": h, "tip_state": lp.tip_state, "lift_pm": lp.lift_pm, "capped": v < lp.v_need}
+	if v < int(lp.v_need):
+		say("arm limit: %.1f m/s (wanted %.1f)" % [v / 1000.0, int(lp.v_need) / 1000.0])
 	_drop_held()
+
+## The predicted flight of the throw the player would make now (A152): the same integer sub-steps and the same terrain and trunk hits as the
+## real stone (_substep), run on a copy. Returns {pts (every ARC_EVERY-th sub-step, then the end), end, hit, steps}.
+func predict_arc(o: Vector3, h: Vector2, rng_m: float) -> Dictionary:
+	var lp := launch_params(o, h, rng_m)
+	var st := {"node": null, "body": Math.start(roundi(o.x * 1000.0), roundi(o.y * 1000.0), roundi(o.z * 1000.0), lp.v, ELEV_DEG, lp.hx, lp.hz),
+		"k": Math.drag_k(ROCK_G), "r": _stone_radius_m(), "state": "flight", "n": 0, "prev": o, "rock_g": ROCK_G, "hit": ""}
+	var pts := PackedVector3Array([o])
+	while st.state == "flight" and int(st.n) < Math.MAX_STEPS:
+		_substep(st, false)
+		if st.state == "flight":
+			if st.hit != "":
+				st.state = "rest"        # a trunk stops the arc where it touches
+			elif int(st.n) % ARC_EVERY == 0:
+				pts.append(_pos_of(st.body))
+	var e := _pos_of(st.body)
+	pts.append(e)
+	return {"pts": pts, "end": e, "hit": st.hit if st.hit != "" else "none", "steps": int(st.n), "v": lp.v}
 
 ## Starts a stone flying from world point `at` (metres) with launch speed `v` mm/s, `elev` degrees (40 by default), heading Q15 (hx, hz).
 func spawn_stone(at: Vector3, v: int, hx: int, hz: int, elev := ELEV_DEG) -> Dictionary:
@@ -507,7 +596,7 @@ func _fly_stones(dt: float) -> void:
 		if is_instance_valid(st.node) and st.state == "flight":
 			st.node.global_position = _pos_of(st.body)
 
-func _substep(st: Dictionary) -> void:
+func _substep(st: Dictionary, fx := true) -> void:
 	var b: Dictionary = st.body
 	var prev := _pos_of(b)
 	st.n += 1
@@ -532,7 +621,8 @@ func _substep(st: Dictionary) -> void:
 		if int(b.vy) > 0:
 			b.vy = 0
 		st.hit = "trunk"
-		_puff(p, 0.4)
+		if fx:
+			_puff(p, 0.4)
 	var g := Game.ground(p.x, p.z)
 	if p.y - r <= g and int(b.vy) <= 0:
 		var gp := Game.ground(prev.x, prev.z)
@@ -543,13 +633,14 @@ func _substep(st: Dictionary) -> void:
 		q.y = Game.ground(q.x, q.z) + r
 		st.state = "rest"
 		st.hit = st.hit if st.hit != "" else "ground"
-		if is_instance_valid(st.node):
+		if fx and is_instance_valid(st.node):
 			st.node.global_position = q
 		st.body.x = roundi(q.x * 1000.0)
 		st.body.y = roundi(q.y * 1000.0)
 		st.body.z = roundi(q.z * 1000.0)
-		_puff(q, clampf(float(Math.speed_mms(b)) / 25000.0, 0.2, 1.0))
-		impacts.append(q)
+		if fx:
+			_puff(q, clampf(float(Math.speed_mms(b)) / 25000.0, 0.2, 1.0))
+			impacts.append(q)
 
 var impacts: Array = []
 

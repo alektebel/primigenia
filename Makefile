@@ -468,13 +468,14 @@ godot-cell-evidence:
 .PHONY: godot-devtools-test godot-devtools-evidence godot-agent-test
 godot-devtools-test: godot
 	nice -n 10 timeout 600 $(GODOT) --headless --fixed-fps 60 --path godot --script res://devtools/tests/run_devtools_tests.gd
-# Throw test (docs/briefs/throw-test.md): the launch.c port against the C vectors, then the play test on the real island (twice: on, off; the world hashes must match)
+# Throw test (docs/briefs/throw-test.md): the launch.c port against the C vectors, then the play test on the real island (twice: on, off; the world hashes must match), then the aim-arc test (A152)
 .PHONY: godot-throw-test
 godot-throw-test: godot
 	nice -n 19 timeout 120 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/throw/tests/throw_math_test.gd
 	nice -n 19 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/throw/tests/throw_play_test.gd -- --genome=res://game/data/thrower.json --mode=on
 	nice -n 19 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/throw/tests/throw_play_test.gd -- --genome=res://game/data/thrower.json --mode=off
 	nice -n 19 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/throw/tests/throw_play_test.gd -- --genome=res://game/data/starters/b_runner.json --mode=on
+	nice -n 19 timeout 900 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/throw/tests/throw_arc_test.gd -- --genome=res://game/data/thrower.json
 godot-devtools-evidence: godot
 	@mkdir -p docs/evidence/godot/devtools
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 600 xvfb-run -a $(GODOT) --rendering-driver opengl3 --max-fps 15 \

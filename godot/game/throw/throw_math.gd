@@ -12,15 +12,15 @@ const TIP_STUMBLES := 1
 const TIP_FALLS := 2
 
 static func isqrt(n: int) -> int:
-	var lo := 0
-	var hi := 4294967295
-	while lo < hi:
-		var mid := lo + (hi - lo + 1) / 2
-		if mid * mid <= n:
-			lo = mid
-		else:
-			hi = mid - 1
-	return lo
+	# float seed, then exact integer correction (same result as the bisection it replaces, much cheaper)
+	if n <= 0:
+		return 0
+	var r := int(sqrt(float(n)))
+	while r * r > n:
+		r -= 1
+	while (r + 1) * (r + 1) <= n:
+		r += 1
+	return mini(r, 4294967295)
 
 static func icbrt(n: int) -> int:
 	var lo := 0
