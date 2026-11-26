@@ -489,6 +489,7 @@ godot-studio-test:
 godot-studio-ix-test:
 	nice -n 10 timeout 600 $(GODOT) --headless --path godot --script res://studio/tests/test_interaction.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --path godot --script res://studio/tests/test_stats_tile.gd
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_creator_feel.gd
 godot-studio-ix-evidence:
 	@mkdir -p docs/evidence/godot/creator-ix
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --rendering-driver opengl3 --max-fps 30 --resolution 1280x720 --path godot \

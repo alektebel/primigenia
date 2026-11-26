@@ -49,6 +49,30 @@ var _yaw_goal := 0.0
 var _pose_t := -1.0                   # >=0 while the one-shot pose plays (0..POSE_LEN)
 var _last_pose := -100.0
 const POSE_LEN := .55
+const BREATH_AMP := .025               # +-2.5 % of height (A160-2; was .9 %)
+const SQUASH_AMP := .04                # drop squash <= 4 % of height (A160-1)
+const SQUASH_LEN := .15                # s
+const LEAN_MAX := .4363                # 25 deg, the most the neck and spine lean toward a held part
+const LEAN_TAU := .08                  # s
+const SWAY_FRAC := .035                # pelvis sway amplitude as a share of the creature height (A160-2)
+const SWAP_MIN := 2.0                  # s between weight swaps
+const SWAP_MAX := 4.0
+var _held = null                       # Vector3 (view space) while a part is held, else null
+var _was_held := false
+var _lean := Vector2.ZERO              # (yaw, pitch) of the neck and spine, radians
+var _held_pitch := 0.0
+var _squash := 0.0
+var _squash_t := -1.0
+var _sway := 0.0
+var _sway_side := 1.0
+var _swap_in := 1.5
+var _swap_age := 10.0
+var _lift := 0.0
+var _lift_side := 0
+var _rng := RandomNumberGenerator.new()
+var _plant := {}                       # leg -> floor point (view space) the foot stays on
+var _plant_dirty := true
+var _height_cache := -1.0
 const HANDLE_FADE := .12              # s, handles reach full opacity in 120 ms (linear: it is only an opacity ramp)
 const SPHERE_PX := 11.0               # vertebra sphere radius on screen, constant at any camera distance
 var _sphere_group: Node3D
@@ -81,6 +105,7 @@ static func make_default(db: RefCounted = null) -> Node3D:
 	return Placeholder.new(db)
 
 func _init(_db: RefCounted = null) -> void:
+	_rng.seed = 160
 	creature = (load(CREATURE) as GDScript).new()
 	creature.name = "Creature"
 	add_child(creature)
@@ -147,6 +172,8 @@ func set_genome(doc: Dictionary) -> void:
 	node_count = genome.nodes.size()
 	_tri.clear()
 	_place()
+	_plant_dirty = true
+	_height_cache = -1.0
 	_build_handles()
 	_apply_selection()
 	_update_sel_nodes()
@@ -573,14 +600,28 @@ func look_at_part(i: int) -> void:
 	_look_part = i
 	_look_wait = LOOK_DELAY
 
-## Idle breathing, head turn and one-shot pose. Visual only (bone poses on the editor skeleton); the sim never sees it.
+## Living idle + reaction to the held part (A160 items 1 and 2). Visual only (bone poses on the editor skeleton and a planted-foot IK
+## solve); the sim never sees it.
+##  - breath: +-BREATH_AMP of height (2.5 %), +-1 % of width, 3.4 s period
+##  - weight shift: the pelvis (root bone) slides sideways by SWAY_FRAC of the creature height, flipping side every 2-4 s; the foot on the
+##    unloaded side lifts 2.5 cm and is set down on the same spot; every other foot stays exactly where it is (IK to a fixed floor point)
+##  - held part: neck and spine lean toward it (<= LEAN_MAX in total), the head tracks it (<= YAW_MAX), squash on drop
 func _tick_alive(dt: float) -> void:
 	if creature == null or _playing:
 		_yaw = 0.0
+		_lean = Vector2.ZERO
 		return
 	_alive_t += dt
 	var br := sin(TAU * _alive_t / BREATH_PERIOD)
-	creature.scale = Vector3(1.0 + .004 * br, 1.0 + .009 * br, 1.0 + .004 * br)
+	var sq := 0.0
+	if _squash_t >= 0.0:
+		_squash_t += dt
+		if _squash_t >= SQUASH_LEN:
+			_squash_t = -1.0
+		else:
+			sq = SQUASH_AMP * pow(1.0 - _squash_t / SQUASH_LEN, 2.0)   # full squash on impact, ease-out back to 1
+	_squash = sq
+	creature.scale = Vector3((1.0 + .01 * br) * (1.0 + sq * .5), (1.0 + BREATH_AMP * br) * (1.0 - sq), (1.0 + .01 * br) * (1.0 + sq * .5))
 	if _look_wait >= 0.0:
 		_look_wait -= dt
 		if _look_wait < 0.0:
@@ -595,30 +636,165 @@ func _tick_alive(dt: float) -> void:
 		_look_hold -= dt
 		if _look_hold <= 0.0:
 			_yaw_goal = 0.0
-	_yaw = lerpf(_yaw, _yaw_goal, 1.0 - exp(-dt / .09))
-	var pitch := 0.0
-	if _pose_t >= 0.0:
-		_pose_t += dt
-		if _pose_t >= POSE_LEN:
-			_pose_t = -1.0
-		else:
-			pitch = -.28 * sin(PI * _pose_t / POSE_LEN)
 	var sk: Skeleton3D = creature.get("skeleton")
 	var hb: int = int(creature.get("head_bone")) if creature.get("head_bone") != null else -1
 	var neck = creature.get("neck_bones")
 	if sk == null or hb < 0 or hb >= sk.get_bone_count() or neck == null:
 		return
+	# held part: lean goal and head goal (override the look-at-placed-part goal while a part is held)
+	var lean_goal := Vector2.ZERO
+	var pitch_goal := 0.0
+	if _held != null:
+		var hd := _held_dirs(sk, hb)
+		lean_goal = hd.lean
+		_yaw_goal = clampf(hd.yaw - _lean.x, -YAW_MAX, YAW_MAX)
+		pitch_goal = hd.pitch
+		_look_wait = -1.0
+		_look_hold = 0.0
+	elif _was_held:
+		_yaw_goal = 0.0
+	_was_held = _held != null
+	var kl := 1.0 - exp(-dt / LEAN_TAU)
+	_lean = _lean.lerp(lean_goal, kl)
+	_yaw = lerpf(_yaw, _yaw_goal, 1.0 - exp(-dt / .09))
+	_held_pitch = lerpf(_held_pitch, pitch_goal, kl)
+	var pitch := _held_pitch
+	if _pose_t >= 0.0:
+		_pose_t += dt
+		if _pose_t >= POSE_LEN:
+			_pose_t = -1.0
+		else:
+			pitch += -.28 * sin(PI * _pose_t / POSE_LEN)
 	var chain: Array = []
 	for b in neck:
 		chain.append(int(b))
 	chain.append(hb)
 	var share := 1.0 / float(chain.size())
+	var yaw_of := {}
+	var pitch_of := {}
 	for b in chain:
-		if b < 0 or b >= sk.get_bone_count():
-			continue
+		yaw_of[b] = _yaw * share
+		pitch_of[b] = pitch * share
+	var lean_chain := _lean_bones()
+	if lean_chain.size() > 0:
+		var ls := 1.0 / float(lean_chain.size())
+		for b in lean_chain:
+			yaw_of[b] = float(yaw_of.get(b, 0.0)) + _lean.x * ls
+			pitch_of[b] = float(pitch_of.get(b, 0.0)) + _lean.y * ls
+	_tick_weight(dt, sk)
+	for b in sk.get_bone_count():
 		var rest := sk.get_bone_rest(b)
-		var q := Basis(Vector3.UP, _yaw * share) * Basis(Vector3.RIGHT, pitch * share)
-		sk.set_bone_pose(b, Transform3D(rest.basis * q, rest.origin))
+		var origin := rest.origin
+		if b == int(creature.get("root_bone")):
+			origin += rest.basis.x * _sway
+		var q := Basis(Vector3.UP, float(yaw_of.get(b, 0.0))) * Basis(Vector3.RIGHT, float(pitch_of.get(b, 0.0)))
+		sk.set_bone_pose(b, Transform3D(rest.basis * q, origin))
+	_plant_feet()
+
+func _lean_bones() -> Array:
+	var out := []
+	var root: int = int(creature.get("root_bone"))
+	for b in creature.get("torso_bones"):
+		if int(b) > root:
+			out.append(int(b))
+	for b in creature.get("neck_bones"):
+		out.append(int(b))
+	return out
+
+## Direction to the held point seen from the head bone and from the body centre: {yaw, pitch, lean (Vector2 yaw, pitch; |lean| <= LEAN_MAX)}.
+func _held_dirs(sk: Skeleton3D, hb: int) -> Dictionary:
+	var p: Vector3 = _held
+	var gr := sk.get_bone_global_rest(hb)
+	var dh: Vector3 = gr.basis.inverse() * (p - gr.origin)
+	var yaw := atan2(dh.x, maxf(dh.z, .05))
+	var pitch := -clampf(atan2(dh.y, Vector2(dh.x, dh.z).length()), -.4, .4)
+	var rb := sk.get_bone_global_rest(int(creature.get("root_bone")))
+	var dr: Vector3 = rb.basis.inverse() * (p - rb.origin)
+	var lean := Vector2(atan2(dr.x, maxf(absf(dr.z), .05)), -atan2(dr.y - .0, Vector2(dr.x, dr.z).length()) * .5)
+	if lean.length() > LEAN_MAX:
+		lean = lean.normalized() * LEAN_MAX
+	return {"yaw": clampf(yaw, -YAW_MAX * 2.0, YAW_MAX * 2.0), "pitch": pitch, "lean": lean}
+
+## Pelvis sway state: side flips every 2-4 s; `_sway` is the lateral offset of the root bone in metres.
+func _tick_weight(dt: float, sk: Skeleton3D) -> void:
+	_swap_in -= dt
+	if _swap_in <= 0.0:
+		_swap_in = _rng.randf_range(SWAP_MIN, SWAP_MAX)
+		_sway_side = -_sway_side
+		_swap_age = 0.0
+	_swap_age += dt
+	var amp := clampf(_height() * SWAY_FRAC, .008, .06)
+	_sway = lerpf(_sway, _sway_side * amp, 1.0 - exp(-dt / .35))
+	# the leg on the side the weight leaves lifts after the shift has started, then comes down on the same spot
+	var k := clampf((_swap_age - .4) / .45, 0.0, 1.0)
+	_lift = 0.025 * sin(PI * k) if k < 1.0 else 0.0
+	_lift_side = -int(_sway_side)
+
+func _height() -> float:
+	if _height_cache < 0.0:
+		var b: AABB = creature.rest_aabb() if creature != null else AABB()
+		_height_cache = maxf(b.size.y, .1)
+	return _height_cache
+
+## Feet stay on fixed floor points: IK to the planted point every frame (the unloaded foot is raised a little during a weight swap).
+func _plant_feet() -> void:
+	if _plant_dirty:
+		_plant.clear()
+		for l in creature.legs:
+			var hip: Vector3 = creature.anchor(float(l.part["t"]), l.side * float(l.part["ang"])).p
+			_plant[l] = hip + l.rest_foot - Vector3(0, l.width * .6, 0)
+		_plant_dirty = false
+	for l in creature.legs:
+		if not _plant.has(l):
+			continue
+		var up := _lift if (l.side == _lift_side and _lift > 0.0) else 0.0
+		l.foot_target = to_global(_plant[l] + Vector3(0, up, 0))
+		l.solve()
+
+## Where a leg's foot is planted this frame (view space), for tests.
+func planted_foot(leg_index: int) -> Vector3:
+	var i := 0
+	for l in creature.legs:
+		if i == leg_index:
+			return to_local(l.foot.global_position) if l.foot != null else Vector3.ZERO
+		i += 1
+	return Vector3.ZERO
+
+func leg_count() -> int:
+	return creature.legs.size()
+
+## Root (pelvis) offset in metres, current breath scale, squash and lean, for tests and evidence.
+func pelvis_offset() -> float:
+	return _sway
+
+func squash_amount() -> float:
+	return _squash
+
+func lean_angle() -> float:
+	return _lean.length()
+
+func lean_yaw() -> float:
+	return _lean.x
+
+## Actual yaw of the head bone away from its rest orientation (about the bone's own up axis), radians.
+func head_yaw_actual() -> float:
+	var sk: Skeleton3D = creature.get("skeleton")
+	var hb: int = int(creature.get("head_bone"))
+	if sk == null or hb < 0:
+		return 0.0
+	var rel := sk.get_bone_global_rest(hb).basis.inverse() * sk.get_bone_global_pose(hb).basis
+	return atan2(rel.z.x, rel.z.z)
+
+## Hold a point (view space) or null: while set, the neck and spine lean toward it and the head tracks it.
+func set_held_target(p) -> void:
+	_held = p
+
+func held_target():
+	return _held
+
+## Drop impact: a small squash (<= 4 %, 150 ms, ease-out).
+func drop_squash() -> void:
+	_squash_t = 0.0
 
 ## Yaw (clamped) from the head's rest direction to the part, in the head bone's own frame.
 func _look_goal() -> float:

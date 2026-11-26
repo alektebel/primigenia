@@ -201,6 +201,7 @@ func _process(dt: float) -> void:
 		if _flash_timer <= 0.0:
 			_set_hint("")
 	_idle += dt
+	_tick_held()
 	_tick_drop_fx(dt)
 	if _drag.get("kind", "") != "new":
 		_dna_ref = dna_value()
@@ -230,6 +231,21 @@ func _process(dt: float) -> void:
 		env_node.set_floor(view.floor_y())
 	if overlay:
 		overlay.queue_redraw()
+
+## A160-1: the creature reacts to the part in hand (neck and spine lean, head tracks). The point is the body point under the cursor while
+## the part is over the body, else the cursor ray on the plane through the spine facing the camera.
+func held_point():
+	var k: String = _drag.get("kind", "")
+	if not ((k == "new" or k == "part") and _drag.get("moved", false)):
+		return null
+	if _drag.get("over", false) and _drag.has("point"):
+		return _drag["point"]
+	var r := _stage_ray(_mouse - stage.global_position)
+	return Plane(-camera.global_transform.basis.z, _spine_mid).intersects_ray(r[0], r[1])
+
+func _tick_held() -> void:
+	if view.has_method("set_held_target") and not model.playing:
+		view.set_held_target(held_point())
 
 # =================================================================== stage
 func _build_stage() -> void:
@@ -1812,6 +1828,8 @@ func _finish_new_drag(pos: Vector2) -> void:
 ## Drop feedback: the part pops, a ring spreads on the surface, a click.
 func _dropped(idx: int, point: Vector3) -> void:
 	view.pulse_part(idx)
+	if view.has_method("drop_squash"):
+		view.drop_squash()
 	_drop_fx = {"point": point, "t": 0.0}
 	creator_ev("part_placed", {"idx": idx})
 	creator_ev("drop_ring", {"idx": idx})
