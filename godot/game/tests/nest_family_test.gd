@@ -89,6 +89,8 @@ func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	game = root.get_node("Game")
 	game.persist_settings = false
+	game.settings.first_loop = false          # these suites test the Star valley (FL1 made the grey-box island the default)
+	game.settings.island = "star"
 	game.settings.grass = 3000
 	game.settings["onboarding"] = 0x1ff
 	game.settings.edit_anywhere = false          # the nest rule is what is under test

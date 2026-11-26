@@ -69,6 +69,8 @@ func _run() -> void:
 	root.size = Vector2i(960, 540)
 	game = root.get_node("Game")
 	game.persist_settings = false
+	game.settings.first_loop = false          # these suites test the Star valley (FL1 made the grey-box island the default)
+	game.settings.island = "star"
 	game.settings.grass = 500
 	var entry := TerrainCache.load_entry(TerrainCache.game_params(1))
 	if entry.is_empty():

@@ -8,15 +8,19 @@ s.terrain, s.n, s.n_obstacles = 1, 0, 0
 assert w._lib.cp_stage_reset(w._world, ctypes.byref(s)) == 0
 assert w.observe()["recipes"]["bone_spines"]["state"] == "unknown"
 
-def visit(node):
+def visit(node, verb="inspect"):
+    # walk until the node is in reach (the starter's pace drifts with tuning); the verb is the reach probe
     assert w.command(f'go {node["x"]} {node["z"]}') == 0
-    for _ in range(1000):
-        w.step()
+    for _ in range(60):
+        for _ in range(50):
+            w.step()
+        if w.command(f'{verb} #{node["id"]}') == 0:
+            return
+    raise AssertionError(f'node {node["id"]} never came in reach')
 
 for i, state in [(0, "hinted"), (1, "known")]:
     node = w.observe()["parts"]["nodes"][i]
     visit(node)
-    assert w.command(f'inspect #{node["id"]}') == 0
     for _ in range(20):
         w.step()
     obs = w.observe()
@@ -30,8 +34,7 @@ for _ in range(2):
         w.step()
 assert w.observe()["recipes"]["meters"]["calcium"]["value"] == 40
 stone = w.observe()["recipes"]["stones"][0]
-visit(stone)
-assert w.command(f'eat #{stone["id"]}') == 0
+visit(stone, "eat")
 for _ in range(5):
     w.step()
 assert w.observe()["recipes"]["meters"]["mineral"]["value"] == 25
