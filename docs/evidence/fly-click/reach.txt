@@ -1,0 +1,7 @@
+Click-to-fly reach on the real island (A147), final numbers. Miss = metres from the ordered mark to where the body rests.
+Per mark, each flown alone from the cliff plateau start (godot/game/tests/fly_reach_test.gd, one mark per run):
+seed 1:  near 0.1 | ahead 92.0 | far diagonal 0.3 | far behind 0.1 | high ground 0.1
+seed 7:  near 0.2 | ahead 0.1  | far diagonal 0.1 | far behind 0.1 | high ground 48.3
+seed 42: near 2.9 | ahead 0.1  | far diagonal 117.3 (0.8 with infinite flight: stamina) | far behind 0.1 | high ground 0.1
+12 of 15 within 3 m. Before (WIP a8f558ae): seed 1 near 170, ahead 52, diagonal 90, behind 434, high 141 (chained), first-order 111.
+Fast terrain-only harness (fly_terrain_test.gd, real heights, no trees, 92 flights seeds 1/7/42): 88 within 3 m, mean 0.5 m, worst 16.8 m.
