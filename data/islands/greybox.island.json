@@ -1,0 +1,171 @@
+{
+  "format": "primigenia.island/1",
+  "id": "greybox",
+  "size_dm": 16000,
+  "island_radius_dm": 6000,
+  "n": 512,
+  "scale_pm": 1000,
+  "erosion": {
+    "stream_iters": 0,
+    "droplets": 0
+  },
+  "nest": {
+    "r_dm": 10,
+    "floor_cm": 3200,
+    "lake": {
+      "x_dm": 0,
+      "y_dm": -180,
+      "r_dm": 60,
+      "depth_cm": 300
+    }
+  },
+  "features": [
+    {
+      "kind": "plateau",
+      "x_dm": 0,
+      "y_dm": 0,
+      "r_dm": 1600,
+      "cliff_dm": 1200,
+      "top_cm": 4100,
+      "name": "Gentle first ring"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 0,
+      "y_dm": 0,
+      "r_dm": 120,
+      "cliff_dm": 160,
+      "top_cm": 2900,
+      "name": "Home hollow"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -650,
+      "y_dm": -375,
+      "r_dm": 120,
+      "cliff_dm": 160,
+      "top_cm": 3000,
+      "name": "Grazer hollow"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 650,
+      "y_dm": -375,
+      "r_dm": 120,
+      "cliff_dm": 160,
+      "top_cm": 3000,
+      "name": "Raider hollow"
+    },
+    {
+      "kind": "cone",
+      "x_dm": 0,
+      "y_dm": -650,
+      "reach_dm": 220,
+      "h_cm": 180,
+      "name": "Half-see knoll"
+    },
+    {
+      "kind": "cone",
+      "x_dm": 0,
+      "y_dm": -5000,
+      "reach_dm": 300,
+      "h_cm": 12000,
+      "name": "Far grey needle"
+    },
+    {
+      "kind": "channel",
+      "pts": [
+        [
+          -650,
+          -375,
+          120,
+          2800
+        ],
+        [
+          -1300,
+          -750,
+          160,
+          2500
+        ],
+        [
+          -3900,
+          -2250,
+          200,
+          -1000
+        ]
+      ],
+      "wall_dm": 160,
+      "name": "Grazer drainage"
+    },
+    {
+      "kind": "channel",
+      "pts": [
+        [
+          650,
+          -375,
+          120,
+          2800
+        ],
+        [
+          1300,
+          -750,
+          160,
+          2500
+        ],
+        [
+          3900,
+          -2250,
+          200,
+          -1000
+        ]
+      ],
+      "wall_dm": 160,
+      "name": "Raider drainage"
+    },
+    {
+      "kind": "channel",
+      "pts": [
+        [
+          0,
+          0,
+          250,
+          2850
+        ],
+        [
+          0,
+          600,
+          180,
+          2500
+        ],
+        [
+          0,
+          6000,
+          220,
+          -1000
+        ]
+      ],
+      "wall_dm": 160,
+      "name": "Home drainage"
+    }
+  ],
+  "marks": [
+    {
+      "name": "Grazer hollow",
+      "kind": "nest",
+      "x_dm": -650,
+      "y_dm": -375
+    },
+    {
+      "name": "Raider hollow",
+      "kind": "nest",
+      "x_dm": 650,
+      "y_dm": -375
+    },
+    {
+      "name": "Far grey needle",
+      "kind": "spire",
+      "x_dm": 0,
+      "y_dm": -5000
+    }
+  ]
+}

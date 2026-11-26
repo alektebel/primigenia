@@ -22,6 +22,7 @@ var settings: Dictionary = {"seed": 1, "grass": 252000, "flora_density": -1.0, "
 	"controls/strafe_latch": true, "controls/tank": false, "camera/kick": true,
 	"ui_scale": 1.0, "language": "", "names_always": false, "numbers": false, "strong_outlines": false, "reduced_motion": false,
 	"onboarding": 0, "minimap": true, "edit_anywhere": true, "hint_dig_seen": false,
+	"island": "star", "greybox/look": true,
 	"renderer": "auto", "camera/free_orbit": false}   # auto | forward_plus | compatibility, read at launch by RenderChoice (relaunches into Forward+ on discrete GPUs)
 var terrain: Dictionary = {}
 var data = null          # TerrainData
@@ -133,7 +134,7 @@ var kit_hits := 0                    # how many islands were built from the kit 
 func kit_key() -> Array:
 	return [data.get_instance_id() if data != null else 0, int(settings.get("grass", 0)), str(settings.get("quality", "auto")),
 		bool(settings.get("sun_shadows", false)), float(settings.get("flora_density", -1.0)), float(settings.get("flora_lod_scale", 1.0)),
-		bool(settings.get("wild", true))]
+		bool(settings.get("wild", true)), bool(settings.get("greybox/look", true))]
 
 # Called before any scene change: if the running scene is an island, its kit nodes move out of it.
 func park_island() -> void:
@@ -232,7 +233,7 @@ func _entry_finished() -> void:
 ## Starts the screen (terrain generation inside it when the terrain is not in memory yet) and then changes to the island.
 ## Every way into the island goes through here (menu, cell bridge, studio, load, --play).
 func enter_island(from: String = "") -> void:
-	var params := TerrainCache.game_params(int(settings.seed))     # B1: the frozen Star massif (A101); the seed varies micro detail only
+	var params := TerrainCache.game_params(int(settings.seed), str(settings.island))     # B1: the frozen Star massif (A101); the seed varies micro detail only
 	var have := data != null and int(terrain.get("seed", settings.seed)) == int(settings.seed) \
 			and str(terrain.get("island_hash", "")) == str(TerrainCache.resolve(params).get("island_hash", "?"))
 	if not have:

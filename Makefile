@@ -258,8 +258,10 @@ island-test-heavy: $(BUILD)/island_test $(BUILD)/terrain_climate_test $(BUILD)/i
 .PHONY: island-pack island-pack-check
 island-pack:
 	node tools/island/freeze.mjs
+	node tools/island/pack.mjs data/islands/greybox.island.json godot/game/data/islands/greybox.isl
 island-pack-check:
 	node tools/island/freeze.mjs --check
+	node tools/island/check-greybox.mjs
 $(BUILD)/island_star_test: tests/test_island_star.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 
