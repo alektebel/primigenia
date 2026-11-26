@@ -8,6 +8,7 @@ Primigenia (internal codename **cpore**) is a creature-evolution game: Godot 4.7
 ## Where things live (one home per fact)
 | What | Where |
 |---|---|
+| What the game is and why: fantasy, pillars, arc, what we are not making (planners read it before every plan; each brief names its pillar) | `docs/VISION.md` |
 | Current state, branches in flight, what waits on the owner | `docs/STATUS.md` (rewritten at the end of every session) |
 | Accepted decisions with their reasons | `docs/DESIGN.md` |
 | Owner tests to confirm and open decisions | Tracker page https://claude.ai/artifact/AVN2K7HLTX7c8fzZPgAvuR (owner clicks; Claude copies answers into DESIGN.md) |
@@ -41,7 +42,7 @@ One tracker test at a time: **brief → agent builds it in its own worktree → 
 - **GPU is the owner's.** Agents render with software GL only: `LIBGL_ALWAYS_SOFTWARE=1`, `xvfb-run -a`, `--rendering-driver opengl3`. Browser captures with SwiftShader, never GPU flags.
 - **Silence:** every agent Godot run uses `--audio-driver Dummy` (xvfb runs play through the owner's speakers).
 - Godot runs: always `timeout`, `--check-only` first for new scripts, headless or xvfb, `nice -n 10`.
-- Kill only processes you started, **by the pid you recorded when you started them** (`$!`, or a pid file). **Never use `pkill`, `pkill -f`, `pkill -x`, `killall`, or `kill $(pgrep …)`**: they match by name or pattern and also hit the owner's running game and other agents' runs. That happened three times on 2026-11-23. `pgrep -f <pattern>` also matches your own shell. Leaked Godot pid 265493 is the owner's to kill.
+- Kill only processes you started, **by the pid you recorded when you started them** (`$!`, or a pid file). **Never use `pkill`, `pkill -f`, `pkill -x`, `killall`, or `kill $(pgrep …)`**: they match by name or pattern and also hit the owner's running game and other agents' runs. That happened three times on 2026-11-23. `pgrep -f <pattern>` also matches your own shell.
 - No installs, no pushes, no emsdk without asking.
 - Codex in the background needs `< /dev/null`.
 
