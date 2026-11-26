@@ -5,16 +5,26 @@ extends Node3D
 
 const TEX := [
 	# name, uv_scale (Terrain3D: 1/metres per repeat), normal_depth, roughness mod
+	# 2K maps: texel density on the ground = 2048 x uv_scale px/m; round 2 raises every layer to >= 410 px/m (plan 4: >= 400 within 5 m)
 	["grass", 0.2, 1.0, 0.0],
-	["forest_floor", 0.16, 1.2, 0.0],
-	["rock", 0.09, 1.6, 0.0],
-	["moss", 0.14, 1.2, 0.0],
-	["mud", 0.2, 1.0, 0.0],
+	["forest_floor", 0.2, 1.2, 0.0],
+	["rock", 0.2, 1.6, 0.0],
+	["moss", 0.2, 1.2, 0.0],
+	["mud", 0.22, 1.0, 0.0],
 	["pebbles", 0.25, 1.4, 0.0],
+	["litter", 0.2, 1.4, 0.0],      # Poly Haven forest_leaves_02: twigs, needles, moss
+	["dry_soil", 0.2, 1.2, 0.0],    # Poly Haven dry_ground_01
 ]
 
 var data: FRData
 var terrain: Terrain3D
+
+## printed by the lab: texel density per layer in px/m (2048 px per repeat)
+static func texel_density() -> String:
+	var parts: PackedStringArray = []
+	for t in TEX:
+		parts.append("%s %d" % [t[0], int(2048.0 * t[1])])
+	return "ground texel density px/m: " + ", ".join(parts)
 
 func build(d: FRData, camera: Camera3D) -> void:
 	data = d
@@ -140,44 +150,12 @@ func _build_far_ring() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 
-# ---------------------------------------------------------------- stream
+# ---------------------------------------------------------------- water
+
+var water: FRWaterBuild
 
 func _build_water() -> void:
-	if data.stream.size() < 2:
-		return
-	var verts := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var idx := PackedInt32Array()
-	var along := 0.0
-	for i in data.stream.size():
-		var s := data.stream[i]
-		var a := data.stream[maxi(i - 1, 0)]
-		var b := data.stream[mini(i + 1, data.stream.size() - 1)]
-		var t := Vector2(b.x - a.x, b.y - a.y).normalized()
-		var nrm := Vector2(-t.y, t.x)
-		if i > 0:
-			along += Vector2(s.x - a.x, s.y - a.y).length()
-		var hw := s.w * 1.05
-		var y := minf(s.z - 0.03, minf(data.h(s.x + nrm.x * hw, s.y + nrm.y * hw), data.h(s.x - nrm.x * hw, s.y - nrm.y * hw)) + 0.35)
-		verts.append(Vector3(s.x + nrm.x * hw, y, s.y + nrm.y * hw))
-		verts.append(Vector3(s.x - nrm.x * hw, y, s.y - nrm.y * hw))
-		uvs.append(Vector2(0.0, along))
-		uvs.append(Vector2(1.0, along))
-		if i < data.stream.size() - 1:
-			var k := i * 2
-			idx.append_array([k, k + 1, k + 2, k + 1, k + 3, k + 2])
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = verts
-	arr[Mesh.ARRAY_TEX_UV] = uvs
-	arr[Mesh.ARRAY_INDEX] = idx
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://shaders/fr_water.gdshader")
-	var mi := MeshInstance3D.new()
-	mi.name = "Stream"
-	mi.mesh = m
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
+	water = FRWaterBuild.new()
+	water.name = "Water"
+	add_child(water)
+	water.build(data)

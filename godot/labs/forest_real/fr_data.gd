@@ -13,6 +13,10 @@ var control: PackedInt32Array          # uint32 bit patterns: base<<27 | overlay
 var color_bytes: PackedByteArray       # rgba8 macro tint
 var moisture: PackedByteArray          # 0..255 discharge (SimpleHydrology style flow tracking), blurred
 var stream: Array[Vector4] = []        # x, z, bed height, half width
+var water_level: PackedFloat32Array    # surface height in a band around the stream and in the pond, 0 = no water (tools/forest_real/terrain_gen.c)
+var water_flow: PackedByteArray        # rgb8: flow dir x, z (0..255 -> -1..1), speed (0..255 -> 0..2.5 m/s)
+var pond := Vector4(0, 0, 0, 0)        # x, z, level, 0 (centre of the pond); axes are in meta.txt
+var stream_rocks: Array[Vector4] = []  # x, z, radius, yaw: boulders in and beside the stream (foam around them, props in fr_veg)
 var meadow := Vector4(20.0, 70.0, 190.0, 130.0)  # centre x, z, radii x, z (the clearing's ellipse)
 var _hb: PackedByteArray
 
@@ -34,7 +38,54 @@ func load_all() -> bool:
 		var p := line.split(" ")
 		if p.size() >= 4:
 			stream.append(Vector4(float(p[0]), float(p[1]), float(p[2]), float(p[3])))
+	water_level = _load_gz("water_level.r32").to_float32_array()
+	water_flow = _load_gz("water_flow.rgb8")
+	for line in FileAccess.get_file_as_string(DIR + "meta.txt").split("\n", false):
+		if line.begins_with("pond "):
+			var q := line.split(" ")
+			pond = Vector4(float(q[1]), float(q[2]), float(q[3]), 0.0)
+	_place_stream_rocks()
 	return true
+
+## Deterministic boulders along the stream (about one per 14 m, plus a ring round the pond).
+func _place_stream_rocks() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77031
+	var i := 2
+	while i < stream.size() - 2:
+		var s := stream[i]
+		var a := stream[i - 1]
+		var b := stream[i + 1]
+		var t := Vector2(b.x - a.x, b.y - a.y).normalized()
+		var n := Vector2(-t.y, t.x)
+		var off := rng.randf_range(-0.85, 0.85) * s.w
+		var r := rng.randf_range(0.25, 0.7)
+		stream_rocks.append(Vector4(s.x + n.x * off, s.y + n.y * off, r, rng.randf() * TAU))
+		i += rng.randi_range(3, 7)    # stream.txt samples are ~2.8 m apart
+	for k in 9:
+		var ang := rng.randf() * TAU
+		var rad := Vector2(cos(ang) * 17.0, sin(ang) * 10.0)
+		stream_rocks.append(Vector4(pond.x + rad.x, pond.y + rad.y, rng.randf_range(0.3, 0.8), rng.randf() * TAU))
+
+## water level at a world position (0 = none)
+func wlevel(x: float, z: float) -> float:
+	var ix := clampi(int(x + HALF), 0, N - 1)
+	var iz := clampi(int(z + HALF), 0, N - 1)
+	return water_level[iz * N + ix]
+
+## true where the stream or the pond covers the ground (level above the terrain)
+func is_water(x: float, z: float) -> bool:
+	var lv := wlevel(x, z)
+	return lv > 0.0 and lv > h(x, z)
+
+func level_image() -> Image:
+	return Image.create_from_data(N, N, false, Image.FORMAT_RF, water_level.to_byte_array())
+
+func flow_image() -> Image:
+	return Image.create_from_data(N, N, false, Image.FORMAT_RGB8, water_flow)
+
+func bed_image() -> Image:
+	return Image.create_from_data(N, N, false, Image.FORMAT_RF, _hb)
 
 ## Terrain3D wants 1024 x 1024 images (regions are powers of two): crop the 1025 grid.
 func crop_bytes(src: PackedByteArray, bytes_per_px: int) -> PackedByteArray:

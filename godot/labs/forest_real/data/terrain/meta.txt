@@ -1,7 +1,8 @@
+pond -10.76 95.01 8.537 -0.927 0.375
 seed 1126
 droplets 2000000
 size 1025
-min_h 5.788
+min_h 4.193
 max_h 112.008
 meadow_cx 20.0
 meadow_cz 70.0

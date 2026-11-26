@@ -14,6 +14,11 @@ uniform float appear_end = 0.0;
 uniform bool use_vertex_color = false;   // flowers: COLOR.rgb colour, COLOR.a = how much the instance tint applies
 uniform float translucency = 0.35;
 uniform float roughness_val = 0.6;
+uniform bool card_mode = false;           // fine grass: alpha blades on crossed cards (UV across, up)
+uniform float card_blades = 9.0;
+uniform vec3 head_color : source_color = vec3(0.55, 0.45, 0.22);   // seed heads (UV2.x = 1)
+uniform float backlight = 0.35;
+varying float v_head;
 varying float v_h;
 varying vec3 v_tint;
 varying float v_tm;
@@ -34,9 +39,22 @@ void vertex() {
 	v_h = hh;
 	v_tint = INSTANCE_CUSTOM.rgb;
 	v_tm = UV2.y;
+	v_head = use_vertex_color ? 0.0 : UV2.x;
 }
 
 void fragment() {
+	if (card_mode) {
+		// thin blades: each of `card_blades` columns holds one blade with its own height, lean and taper (alpha-scissor, no texture)
+		float gx = UV.x * card_blades;
+		float id = floor(gx);
+		float hb = 0.55 + 0.45 * fr_hash12(vec2(id, 3.0));
+		float lean = (fr_hash12(vec2(id, 9.0)) - 0.5) * 0.5;
+		float u = fract(gx) - 0.5 - lean * UV.y * UV.y;
+		float w = (0.03 + 0.17 * (1.0 - UV.y / hb)) * 0.6;
+		if (UV.y > hb || abs(u) > w) {
+			discard;
+		}
+	}
 	vec3 col;
 	if (use_vertex_color) {
 		col = vec3(UV.x, UV.y, UV2.x);
@@ -44,12 +62,13 @@ void fragment() {
 		col *= mix(0.55, 1.0, v_h);
 	} else {
 		col = mix(base_color, tip_color, v_h * v_h * 0.6 + v_h * 0.4) * v_tint;
-		col *= mix(0.5, 1.0, smoothstep(0.0, 0.5, v_h));   // contact shadow at the base (no SSAO needed at this scale)
+		col = mix(col, head_color * v_tint, v_head * smoothstep(0.55, 0.8, v_h));
+		col *= mix(0.4, 1.0, smoothstep(0.0, 0.3, v_h));   // dark at the root (plan 6: fake contact shadow, 0.4 -> 1 over the lower 30 %)
 	}
 	ALBEDO = col;
 	ROUGHNESS = roughness_val;
 	SPECULAR = 0.25;
-	BACKLIGHT = col * translucency;
+	BACKLIGHT = col * backlight;
 	// stable soft lighting on both sides: shade like the ground, not per blade
 	NORMAL = normalize(mix(NORMAL, normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz), 0.75));
 }

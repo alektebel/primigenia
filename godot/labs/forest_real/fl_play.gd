@@ -3,11 +3,16 @@ extends Node3D
 ## Q/E down/up in fly mode, Esc frees the mouse, G toggles vegetation, T cycles the time of day.
 ## Env: FR_TIER=light (no SDFGI/volumetric fog/SSIL), FR_VEG=0 (terrain only), FR_PRESET=n (start preset).
 
-const PRESETS := {
+var PRESETS := {
 	1: {"name": "meadow eye 0.8 m", "xz": Vector2(-8, 52), "eye": 0.8, "yaw": -65.0, "pitch": 2.0, "walk": true},
 	2: {"name": "meadow 3 m", "xz": Vector2(-30, 40), "eye": 3.0, "yaw": -40.0, "pitch": -4.0, "walk": true},
 	3: {"name": "forest edge", "xz": Vector2(150, 95), "eye": 1.7, "yaw": -95.0, "pitch": 3.0, "walk": true},
 	4: {"name": "aerial 150 m", "xz": Vector2(40, -240), "eye": 150.0, "yaw": 160.0, "pitch": -16.0, "walk": false},
+	# 5-8 are placed from the data at start (see _resolve_presets): stream bank, pond shore, forest floor, stream from 30 m
+	5: {"name": "stream bank eye 0.8 m", "xz": Vector2.ZERO, "eye": 0.8, "yaw": 0.0, "pitch": -4.0, "walk": true},
+	6: {"name": "pond eye 0.8 m", "xz": Vector2.ZERO, "eye": 0.8, "yaw": 0.0, "pitch": -3.0, "walk": true},
+	7: {"name": "forest floor eye 0.8 m", "xz": Vector2.ZERO, "eye": 0.8, "yaw": 0.0, "pitch": -2.0, "walk": true},
+	8: {"name": "stream from 30 m", "xz": Vector2.ZERO, "eye": 30.0, "yaw": 0.0, "pitch": -30.0, "walk": false},
 }
 
 var data: FRData
@@ -22,6 +27,7 @@ var eye_h := 1.7
 var hud: Label
 var tod := 15.3
 var _fps_t := 0.0
+var overlay: FROverlay
 
 func _ready() -> void:
 	data = FRData.new()
@@ -57,12 +63,83 @@ func _ready() -> void:
 	hud.add_theme_constant_override("shadow_offset_y", 1)
 	layer.add_child(hud)
 	add_child(layer)
+	overlay = FROverlay.new()
+	overlay.name = "Overlay"
+	overlay.scene_stats = func() -> String:
+		var w: Dictionary = terrain_node.water.stats if terrain_node and terrain_node.water else {}
+		var v: Dictionary = veg.stats if veg else {}
+		return "loaded instances %s   water %s" % [v, w]
+	add_child(overlay)
+	_resolve_presets()
 	var p := 1
 	if OS.get_environment("FR_PRESET") != "":
 		p = int(OS.get_environment("FR_PRESET"))
 	goto_preset(p)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+## stream sample whose z is nearest to `z` (in the clearing the stream runs roughly along +z)
+func _stream_at_z(z: float) -> int:
+	var best := 0
+	var bd := 1e9
+	for i in data.stream.size():
+		var d := absf(data.stream[i].y - z)
+		if d < bd:
+			bd = d
+			best = i
+	return best
+
+static func _yaw_to(from: Vector2, to: Vector2) -> float:
+	var d := to - from
+	return atan2(-d.x, -d.y)
+
+## Presets 5-8 sit on the data: stream bank (clearing, 4.5 m off the water), pond shore, a forest-floor spot under canopy, the stream from 30 m up.
+func _resolve_presets() -> void:
+	var i := _stream_at_z(8.0)
+	var s := data.stream[i]
+	var a := data.stream[i - 1]
+	var b := data.stream[i + 1]
+	var t := Vector2(b.x - a.x, b.y - a.y).normalized()
+	var n := Vector2(-t.y, t.x)
+	var cam5 := Vector2(s.x, s.y) + n * 4.5
+	PRESETS[5]["xz"] = cam5
+	PRESETS[5]["yaw"] = rad_to_deg(_yaw_to(cam5, Vector2(s.x, s.y) + t * 3.0))
+	# pond: stand on the shore at the side of the long axis, look across it; the axis direction is the stream tangent at the pond
+	var pc := Vector2(data.pond.x, data.pond.y)
+	var pi := _stream_at_z(pc.y)
+	var pa := data.stream[maxi(pi - 1, 0)]
+	var pb := data.stream[mini(pi + 1, data.stream.size() - 1)]
+	var pt := Vector2(pb.x - pa.x, pb.y - pa.y).normalized()
+	var pn := Vector2(-pt.y, pt.x)
+	var cam6 := pc + pn * 13.5 - pt * 4.0
+	# walk inwards until we are just outside the water
+	for k in 40:
+		if not data.is_water(cam6.x, cam6.y):
+			break
+		cam6 += pn * 0.5
+	var shore_step := 0
+	while not data.is_water(cam6.x, cam6.y) and shore_step < 40:
+		cam6 -= pn * 0.5
+		shore_step += 1
+	cam6 += pn * 1.0
+	PRESETS[6]["xz"] = cam6
+	PRESETS[6]["yaw"] = rad_to_deg(_yaw_to(cam6, pc + pt * 2.0))
+	# forest floor: first flat, dry, forest-covered spot scanning out from (210, 60)
+	var best := Vector2(210, 60)
+	var found := false
+	for r in range(0, 160, 7):
+		for ang in range(0, 360, 30):
+			var q := Vector2(210, 60) + Vector2(cos(deg_to_rad(ang)), sin(deg_to_rad(ang))) * r
+			if not found and data.meadow_w(q.x, q.y) < 0.02 and data.slope_deg(q.x, q.y) < 9.0 and data.stream_dist(q.x, q.y) > 25.0 and data.ctrl_base(q.x, q.y) == 1 and data.ctrl_overlay(q.x, q.y) != 2:
+				best = q
+				found = true
+	PRESETS[7]["xz"] = best
+	PRESETS[7]["yaw"] = -95.0
+	var j := _stream_at_z(-60.0)
+	var sj := data.stream[j]
+	var cam8 := Vector2(sj.x, sj.y) + Vector2(30.0, 30.0)
+	PRESETS[8]["xz"] = cam8
+	PRESETS[8]["yaw"] = rad_to_deg(_yaw_to(cam8, Vector2(sj.x, sj.y)))
 
 func goto_preset(n: int) -> void:
 	var s: Dictionary = PRESETS[n]
@@ -84,8 +161,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_apply_look()
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		match ev.keycode:
-			KEY_1, KEY_2, KEY_3, KEY_4:
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8:
 				goto_preset(ev.keycode - KEY_0)
+			KEY_F3:
+				overlay.toggle()
 			KEY_F:
 				walk = not walk
 				if walk:
@@ -127,4 +206,4 @@ func _process(dt: float) -> void:
 	_fps_t += dt
 	if _fps_t > 0.4 and hud:
 		_fps_t = 0.0
-		hud.text = "%d fps  %s   pos %.0f %.0f %.0f   [1-4 presets  F walk/fly  Shift fast  G vegetation  T time  Esc mouse]" % [Engine.get_frames_per_second(), "walk" if walk else "fly", cam.position.x, cam.position.y, cam.position.z]
+		hud.text = "%d fps  %s   pos %.0f %.0f %.0f   [1-8 presets  F3 stats  F walk/fly  Shift fast  G vegetation  T time  Esc mouse]" % [Engine.get_frames_per_second(), "walk" if walk else "fly", cam.position.x, cam.position.y, cam.position.z]

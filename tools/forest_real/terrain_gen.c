@@ -78,8 +78,17 @@ static float ridged(float x, float y, int oct) {
 static const float PX[PATH_N] = { 300, 250, 160, 70, 30, -20, -90, -200, -330 };
 static const float PZ[PATH_N] = { -520, -360, -200, -60, 40, 140, 250, 380, 520 };
 #define SP 4096
-static float SPX[SP], SPZ[SP], SPB[SP], SPT[SP];
+static float SPX[SP], SPZ[SP], SPB[SP], SPB2[SP], SPT[SP];
 static int SPN;
+static int g_final;   /* 0: bed profile as in round 1 (erosion sees the same terrain), 1: with the cascade drops (after erosion) */
+static int g_qi;      /* index of the nearest path sample of the last stream_query */
+/* water-look round 2: the pond (~30 x 18 m, 1.5 m deep) on the stream in the meadow, cascade drops, water maps */
+#define WATER_DEPTH 0.30f   /* water level above the bed height of the path */
+#define POND_A 16.0f
+#define POND_B 9.0f
+#define POND_DEPTH 1.5f
+static int POND_I = -1;
+static float POND_CX, POND_CZ, POND_TX, POND_TZ, POND_L;
 
 static float meadow_d(float x, float z) {
 	float dx = (x - MEADOW_CX) / MEADOW_RX, dz = (z - MEADOW_CZ) / MEADOW_RZ;
@@ -122,7 +131,8 @@ static float stream_query(float x, float z, float *bed) {
 		float dx = SPX[i] - x, dz = SPZ[i] - z, d = dx * dx + dz * dz;
 		if (d < best) { best = d; bi = i; }
 	}
-	if (bed) *bed = SPB[bi];
+	if (bed) *bed = g_final ? SPB2[bi] : SPB[bi];
+	g_qi = bi;
 	return sqrtf(best);
 }
 
@@ -248,6 +258,15 @@ static float slope_deg(int x, int y) {
 	return atanf(sqrtf(gx * gx + gy * gy)) * 57.29578f;
 }
 
+/* elliptical radius of the pond with an irregular shore: <1 inside */
+static float pond_q(float x, float z) {
+	if (POND_I < 0) return 9.0f;
+	float dx = x - POND_CX, dz = z - POND_CZ;
+	float u = dx * POND_TX + dz * POND_TZ, v = -dx * POND_TZ + dz * POND_TX;
+	float q = sqrtf((u / POND_A) * (u / POND_A) + (v / POND_B) * (v / POND_B));
+	return q * (1.0f + 0.22f * gnoise(x * 0.11f + 70, z * 0.11f) + 0.08f * gnoise(x * 0.31f, z * 0.31f + 9));
+}
+
 int main(int argc, char **argv) {
 	if (argc < 2) { fprintf(stderr, "usage: %s <out dir> [seed] [droplets]\n", argv[0]); return 1; }
 	const char *out = argv[1];
@@ -275,6 +294,31 @@ int main(int argc, char **argv) {
 		}
 		float run2 = 1e9f;
 		for (int i = 0; i < SPN; i++) { run2 = fminf(run2 - 0.002f, sm[i]); SPB[i] = run2; }
+		/* cascade drops: three 0.45 m steps over ~3 m in the hills (the water look needs foam at drops); applied after erosion only */
+		{
+			const int dropi[3] = { 900, 1650, 2250 };
+			float cum = 0.0f;
+			for (int i = 0; i < SPN; i++) {
+				for (int k = 0; k < 3; k++) {
+					float t = clampf((i - dropi[k]) / 7.0f, 0.0f, 1.0f);
+					cum += 0.0f; (void)t;
+				}
+				float dsum = 0.0f;
+				for (int k = 0; k < 3; k++) dsum += 0.45f * sstep(0.0f, 1.0f, clampf((i - dropi[k]) / 7.0f, 0.0f, 1.0f));
+				SPB2[i] = SPB[i] - dsum;
+			}
+			(void)cum;
+		}
+		/* pond site: the first path sample in the clearing with z >= 95 */
+		for (int i = 0; i < SPN && POND_I < 0; i++) if (SPZ[i] >= 95.0f && meadow_d(SPX[i], SPZ[i]) < 0.6f) POND_I = i;
+		if (POND_I >= 0) {
+			int a = POND_I > 6 ? POND_I - 6 : 0, b = POND_I + 6 < SPN ? POND_I + 6 : SPN - 1;
+			float tx = SPX[b] - SPX[a], tz = SPZ[b] - SPZ[a], l = sqrtf(tx * tx + tz * tz) + 1e-6f;
+			POND_TX = tx / l; POND_TZ = tz / l;
+			POND_CX = SPX[POND_I]; POND_CZ = SPZ[POND_I];
+			POND_L = SPB2[POND_I] + WATER_DEPTH;
+			fprintf(stderr, "pond at %.1f %.1f level %.3f\n", POND_CX, POND_CZ, POND_L);
+		}
 	}
 	for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
 		float wx = x - HALF, wz = y - HALF;
@@ -303,7 +347,8 @@ int main(int argc, char **argv) {
 		}
 		for (int y = 1; y < N - 1; y++) for (int x = 1; x < N - 1; x++) H[y * N + x] = lerpf(H[y * N + x], t[y * N + x], 0.6f);
 	}
-	/* hard channel carve: the stream bed the water ribbon follows, so the water always sits in a trough */
+	g_final = 1;
+	/* hard channel carve: the stream bed the water follows, so the water always sits in a trough (round 2: 0.25 m deeper in the middle) */
 	for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
 		float wx = x - HALF, wz = y - HALF, bed;
 		float d = stream_query(wx, wz, &bed);
@@ -311,10 +356,56 @@ int main(int argc, char **argv) {
 		float md = meadow_d(wx, wz);
 		float chw = lerpf(2.2f, 3.6f, 1.0f - sstep(0.4f, 1.3f, md)); /* channel half width */
 		if (d < chw + 5.0f) {
-			float prof = bed + sstep(0.0f, chw, d) * 0.55f + 0.0f; /* bed lower in the middle */
+			float prof = bed - 0.25f + sstep(0.0f, chw, d) * 0.8f; /* bed lower in the middle */
 			float w = 1.0f - sstep(chw * 0.6f, chw + 5.0f, d);
 			H[y * N + x] = lerpf(H[y * N + x], fminf(H[y * N + x], prof + (d > chw ? (d - chw) * 0.35f : 0)), w);
 		}
+	}
+	/* pond: bowl 1.5 m deep with an irregular shore, banks rising ~25 degrees until they meet the ground */
+	if (POND_I >= 0) for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+		float wx = x - HALF, wz = y - HALF;
+		float q = pond_q(wx, wz);
+		if (q > 2.2f) continue;
+		float target;
+		if (q < 1.0f) target = POND_L - POND_DEPTH * (1.0f - q * q);
+		else target = POND_L + 0.12f + (q - 1.0f) * POND_B * 0.45f;
+		float w = 1.0f - sstep(1.5f, 2.2f, q);
+		float h0 = H[y * N + x];
+		H[y * N + x] = lerpf(h0, fminf(h0, target), w);
+	}
+	/* water maps: level of the surface (0 = none) in a band around the path and in the pond; flow direction and speed */
+	static float WL[N * N];
+	static uint8_t WF[N * N * 3];
+	memset(WL, 0, sizeof WL);
+	for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+		float wx = x - HALF, wz = y - HALF, bed;
+		float d = stream_query(wx, wz, &bed);
+		int bi = g_qi;
+		float md = meadow_d(wx, wz);
+		float chw = lerpf(2.2f, 3.6f, 1.0f - sstep(0.4f, 1.3f, md));
+		float lv = bed + WATER_DEPTH;
+		float q = pond_q(wx, wz);
+		float inband = d < chw + 3.0f ? 1.0f : 0.0f;
+		float pw = POND_I >= 0 ? 1.0f - sstep(1.0f, 1.35f, q) : 0.0f;
+		if (inband < 0.5f && pw < 0.01f) continue;
+		if (pw > 0.0f) lv = lerpf(lv, POND_L, pw);
+		WL[y * N + x] = lv;
+		int a = bi > 6 ? bi - 6 : 0, b = bi + 6 < SPN ? bi + 6 : SPN - 1;
+		float tx = SPX[b] - SPX[a], tz = SPZ[b] - SPZ[a], l = sqrtf(tx * tx + tz * tz) + 1e-6f;
+		tx /= l; tz /= l;
+		float slope = (SPB2[a] - SPB2[b]) / l;
+		float spd = clampf(0.35f + 14.0f * slope, 0.25f, 2.2f);
+		spd *= 1.0f - 0.55f * clampf(d / (chw + 1.0f), 0, 1) * clampf(d / (chw + 1.0f), 0, 1);   /* fastest mid-channel */
+		if (pw > 0.0f) {
+			float v = pond_q(wx, wz);
+			float off = fabsf(-(wx - POND_CX) * POND_TZ + (wz - POND_CZ) * POND_TX);
+			float jet = expf(-(off * off) / 18.0f);
+			spd = lerpf(spd, 0.06f + 0.45f * jet, pw);
+			(void)v;
+		}
+		WF[(y * N + x) * 3 + 0] = (uint8_t)clampf((tx * 0.5f + 0.5f) * 255.0f, 0, 255);
+		WF[(y * N + x) * 3 + 1] = (uint8_t)clampf((tz * 0.5f + 0.5f) * 255.0f, 0, 255);
+		WF[(y * N + x) * 3 + 2] = (uint8_t)clampf(spd / 2.5f * 255.0f, 0, 255);
 	}
 	/* moisture from discharge: log scale, blurred; plus proximity to the stream */
 	{
@@ -342,11 +433,30 @@ int main(int argc, char **argv) {
 		rockw = clampf(rockw, 0, 1);
 		float mossw = (base == 1) ? sstep(0.35f, 0.8f, m) * (0.5f + 0.5f * nz2) * (1.0f - sstep(24.0f, 34.0f, s)) : 0;
 		float mudw = sstep(14.0f, 3.5f, d) * (1.0f - rockw);  /* wet bank */
+		float lit = sstep(0.40f, 0.62f, gnoise(wx * 0.045f + 80, wz * 0.045f) * 0.5f + 0.5f + (gnoise(wx * 0.2f, wz * 0.2f) - 0.0f) * 0.08f);
+		float dry = sstep(0.55f, 0.78f, gnoise(wx * 0.03f + 200, wz * 0.03f) * 0.5f + 0.5f) * sstep(3.0f, 9.0f, s) * (1.0f - MOIST[i]);
+		/* wet band: out to 0.6 m from the waterline and 0.15 m above it, with a noisy edge (round 2) */
+		float wet = 0.0f;
+		if (WL[i] > 0.0f || d < 12.0f || pond_q(wx, wz) < 2.2f) {
+			float bedq; float dq = stream_query(wx, wz, &bedq);
+			float lvl = bedq + WATER_DEPTH;
+			if (POND_I >= 0) { float qq = pond_q(wx, wz); lvl = lerpf(lvl, POND_L, 1.0f - sstep(1.0f, 1.8f, qq)); }
+			(void)dq;
+			float gx = (H[y * N + (x < N - 1 ? x + 1 : x)] - H[y * N + (x > 0 ? x - 1 : x)]) * 0.5f, gz = (H[(y < N - 1 ? y + 1 : y) * N + x] - H[(y > 0 ? y - 1 : y) * N + x]) * 0.5f;
+			float g = clampf(sqrtf(gx * gx + gz * gz), 0.1f, 1.2f);
+			float band = 0.15f + 0.6f * g;
+			float dh = H[i] - lvl + (gnoise(wx * 0.9f, wz * 0.9f) * 0.5f + 0.5f - 0.5f) * 0.12f;
+			wet = 1.0f - sstep(0.0f, band, dh);
+		}
 		float peb = sstep(4.2f, 2.0f, d);
-		if (peb > 0.05f) { base = 5; ov = 4; bl = clampf(1.0f - peb, 0, 1) * 0.0f + (d > 3.0f ? (d - 3.0f) / 1.2f : 0); }
+		if (wet > 0.35f) { base = 5; ov = 4; bl = clampf(0.25f + 0.5f * (1.0f - wet) + 0.35f * (nz - 0.5f), 0.0f, 0.8f); }
+		else if (peb > 0.05f) { base = 5; ov = 4; bl = clampf(1.0f - peb, 0, 1) * 0.0f + (d > 3.0f ? (d - 3.0f) / 1.2f : 0); }
 		else if (rockw > 0.08f) { ov = 2; bl = rockw; }
 		else if (mudw > 0.1f) { ov = 4; bl = mudw * 0.9f; }
 		else if (mossw > 0.1f) { ov = 3; bl = mossw * 0.85f; }
+		/* round 2: twig / needle litter (texture 6) patches in the forest, dry soil (7) on drier, sloping meadow */
+		else if (base == 1 && (1.0f - meadow) > 0.5f && lit > 0.2f) { ov = 6; bl = clampf(lit * 0.95f, 0, 1); }
+		else if (base == 0 && meadow > 0.5f && dry > 0.25f) { ov = 7; bl = clampf(dry * 0.85f, 0, 1); }
 		else if (base == 0 && meadow < 0.9f) { ov = 1; bl = (1.0f - meadow) * 0.9f; }
 		else if (base == 1 && meadow > 0.1f) { ov = 0; bl = meadow * 0.6f; }
 		if (bl > 1) bl = 1;
@@ -360,7 +470,8 @@ int main(int argc, char **argv) {
 		COL[i * 4 + 0] = (uint8_t)clampf(tr * 128.0f, 0, 255);
 		COL[i * 4 + 1] = (uint8_t)clampf(tg * 128.0f, 0, 255);
 		COL[i * 4 + 2] = (uint8_t)clampf(tb * 128.0f, 0, 255);
-		COL[i * 4 + 3] = 128;
+		if (wet > 0.0f) { COL[i * 4 + 0] = (uint8_t)(COL[i * 4 + 0] * (1.0f - 0.4f * wet)); COL[i * 4 + 1] = (uint8_t)(COL[i * 4 + 1] * (1.0f - 0.4f * wet)); COL[i * 4 + 2] = (uint8_t)(COL[i * 4 + 2] * (1.0f - 0.4f * wet)); }
+		COL[i * 4 + 3] = (uint8_t)(128.0f - 45.0f * wet);   /* roughness mod: -0.35 at full wetness */
 	}
 	char p[1024];
 	FILE *f;
@@ -372,18 +483,21 @@ int main(int argc, char **argv) {
 		for (int i = 0; i < N * N; i++) fl[i] = (uint8_t)(MOIST[i] * 255.0f);
 		snprintf(p, sizeof p, "%s/flow.r8", out); f = fopen(p, "wb"); fwrite(fl, 1, N * N, f); fclose(f);
 	}
+	snprintf(p, sizeof p, "%s/water_level.r32", out); f = fopen(p, "wb"); fwrite(WL, 4, N * N, f); fclose(f);
+	snprintf(p, sizeof p, "%s/water_flow.rgb8", out); f = fopen(p, "wb"); fwrite(WF, 1, N * N * 3, f); fclose(f);
 	snprintf(p, sizeof p, "%s/stream.txt", out); f = fopen(p, "w");
 	for (int i = 0; i < SPN; i += 6) {
 		float wx = SPX[i], wz = SPZ[i];
 		int ix = (int)clampf(wx + HALF, 0, N - 1), iy = (int)clampf(wz + HALF, 0, N - 1);
 		float md = meadow_d(wx, wz);
-		fprintf(f, "%.2f %.2f %.3f %.2f\n", wx, wz, SPB[i] + 0.55f, lerpf(2.2f, 3.6f, 1.0f - sstep(0.4f, 1.3f, md)) * 0.95f);
+		fprintf(f, "%.2f %.2f %.3f %.2f\n", wx, wz, SPB2[i] + WATER_DEPTH, lerpf(2.2f, 3.6f, 1.0f - sstep(0.4f, 1.3f, md)) * 0.95f);
 		(void)ix; (void)iy;
 	}
 	fclose(f);
 	float mn = 1e9, mxh = -1e9;
 	for (int i = 0; i < N * N; i++) { if (H[i] < mn) mn = H[i]; if (H[i] > mxh) mxh = H[i]; }
 	snprintf(p, sizeof p, "%s/meta.txt", out); f = fopen(p, "w");
+	if (POND_I >= 0) fprintf(f, "pond %.2f %.2f %.3f %.3f %.3f\n", POND_CX, POND_CZ, POND_L, POND_TX, POND_TZ);
 	fprintf(f, "seed %u\ndroplets %ld\nsize %d\nmin_h %.3f\nmax_h %.3f\nmeadow_cx %.1f\nmeadow_cz %.1f\nmeadow_rx %.1f\nmeadow_rz %.1f\n", SEED, drops, N, mn, mxh, MEADOW_CX, MEADOW_CZ, MEADOW_RX, MEADOW_RZ);
 	fclose(f);
 	/* hillshade preview */

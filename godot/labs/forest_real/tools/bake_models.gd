@@ -9,6 +9,11 @@ const SPECS := {
 	"shrub_03": {"hi": 0},
 	"fern_02": {"hi": 0},
 	"shrub_04": {"hi": 2600},
+	# round 2 ground props
+	"dead_tree_trunk_02": {"hi": 3500},
+	"tree_stump_01": {"hi": 2500},
+	"rock_moss_set_01": {"hi": 1800},
+	"dry_branches_medium_01": {"hi": 1500},
 }
 
 func _init() -> void:

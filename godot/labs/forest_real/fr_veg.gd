@@ -27,6 +27,9 @@ var _n_patch_b := FastNoiseLite.new()
 var _n_patch_c := FastNoiseLite.new()
 var _n_tint := FastNoiseLite.new()
 var _n_dens := FastNoiseLite.new()
+var _n_clump := FastNoiseLite.new()     # grass clumps: ground shows between them
+var _n_seedpat := FastNoiseLite.new()   # patches of seed-head grass
+var _n_fine := FastNoiseLite.new()      # fine-scale colour noise (second scale)
 var _tree_meshes := {}      # species -> {hi: [Mesh], mid: [Mesh], far: Mesh}
 var _lone_firs: Array[Vector3] = []   # x, z, height
 var _mat_cache := {}
@@ -34,7 +37,7 @@ var _mat_cache := {}
 func build(d: FRData, c: Camera3D) -> void:
 	data = d
 	cam = c
-	for nz in [_n_patch_a, _n_patch_b, _n_patch_c, _n_tint, _n_dens]:
+	for nz in [_n_patch_a, _n_patch_b, _n_patch_c, _n_tint, _n_dens, _n_clump, _n_seedpat, _n_fine]:
 		nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 		nz.fractal_octaves = 2
 	_n_patch_a.seed = 11
@@ -47,6 +50,12 @@ func build(d: FRData, c: Camera3D) -> void:
 	_n_tint.frequency = 0.012
 	_n_dens.seed = 91
 	_n_dens.frequency = 0.007
+	_n_clump.seed = 123
+	_n_clump.frequency = 0.45
+	_n_seedpat.seed = 7
+	_n_seedpat.frequency = 0.03
+	_n_fine.seed = 66
+	_n_fine.frequency = 0.9
 	_pick_lone_firs()
 	_make_tree_meshes()
 	_make_layers()
@@ -323,13 +332,21 @@ func _apply_tree_chunk(r: Dictionary) -> void:
 # ------------------------------------------------------------------ streamed layers (grass, flowers, undergrowth)
 
 func _make_layers() -> void:
-	var tuft_hi := FRMeshes.grass_tuft(9, 0.62, 0.05, 0.11, 1)
-	var tuft_mid := FRMeshes.grass_tuft(7, 0.78, 0.09, 0.2, 2)
-	var tuft_edge := FRMeshes.grass_tuft(6, 0.4, 0.06, 0.14, 3)
+	# round 2: three species. Tussock blades at half the round-1 width (0.05 -> 0.026 m), fine grass as alpha-blade cards, seed-head grass
+	var tuft_hi := FRMeshes.grass_tuft(11, 0.62, 0.026, 0.11, 1)
+	var tuft_mid := FRMeshes.grass_tuft(7, 0.78, 0.05, 0.2, 2)
+	var tuft_edge := FRMeshes.grass_tuft(7, 0.4, 0.03, 0.14, 3)
+	var cards := FRMeshes.grass_cards(0.34, 0.5, 5)
+	var seedg := FRMeshes.seed_grass(6, 0.8, 9)
 	tuft_hi.surface_set_material(0, _plant_mat("g_hi", Color(0.08, 0.14, 0.03), Color(0.40, 0.46, 0.12), 0.62, 40.0, 57.0))
 	tuft_mid.surface_set_material(0, _plant_mat("g_mid", Color(0.08, 0.14, 0.03), Color(0.40, 0.46, 0.12), 0.78, 128.0, 152.0, 42.0, 60.0))
 	tuft_edge.surface_set_material(0, _plant_mat("g_edge", Color(0.06, 0.11, 0.03), Color(0.3, 0.38, 0.1), 0.4, 40.0, 57.0))
-	_layers.append({"name": "grass_near", "chunk": 24.0, "radius": 62.0, "mode": "grass", "meshes": [tuft_hi], "dm": 13.0, "df": 0.0, "sc": 1.0, "stat": "grass_near", "shadows": false, "max_alt": 45.0})
+	var card_mat := _plant_mat("g_cards", Color(0.09, 0.16, 0.035), Color(0.42, 0.5, 0.13), 0.5, 40.0, 57.0)
+	card_mat.set_shader_parameter("card_mode", true)
+	card_mat.set_shader_parameter("card_blades", 9.0)
+	cards.surface_set_material(0, card_mat)
+	seedg.surface_set_material(0, _plant_mat("g_seed", Color(0.1, 0.16, 0.04), Color(0.46, 0.5, 0.15), 0.8, 40.0, 57.0))
+	_layers.append({"name": "grass_near", "chunk": 24.0, "radius": 62.0, "mode": "grass", "meshes": [cards, tuft_hi, seedg], "species": 3, "dm": 13.0, "df": 0.0, "sc": 1.0, "stat": "grass_near", "shadows": false, "max_alt": 45.0})
 	_layers.append({"name": "grass_mid", "chunk": 48.0, "radius": 158.0, "mode": "grass", "meshes": [tuft_mid], "dm": 2.6, "df": 0.0, "sc": 1.0, "stat": "grass_mid", "shadows": false, "max_alt": 120.0})
 	# the forest floor and meadow border get short grass too, so the PBR ground is never bare near the camera
 	_layers.append({"name": "grass_floor", "chunk": 24.0, "radius": 40.0, "mode": "grass", "meshes": [tuft_edge], "dm": 0.0, "df": 3.0, "sc": 0.8, "stat": "grass_near", "shadows": false, "max_alt": 30.0})
@@ -393,6 +410,9 @@ func _gen_layer(li: int, cx: int, cz: int) -> Dictionary:
 					continue
 				var mw := data.meadow_w(x, z)
 				var dens := df + (dm - df) * mw
+				# clumps: ground shows between them (mean factor ~0.85 keeps the count within 20 % of round 1)
+				var clump := smoothstep(-0.3, 0.4, _n_clump.get_noise_2d(x, z))
+				dens *= 0.35 + 1.0 * clump
 				if rk * mx > dens:
 					continue
 				var b := data.ctrl_base(x, z)
@@ -402,9 +422,28 @@ func _gen_layer(li: int, cx: int, cz: int) -> Dictionary:
 					continue
 				var y := data.h(x, z)
 				var tn := _n_tint.get_noise_2d(x, z) * 0.5 + 0.5
+				var tf := _n_fine.get_noise_2d(x, z) * 0.5 + 0.5      # second colour scale (about 1 m)
 				var tint := Color(lerpf(0.9, 1.5, tn), lerpf(1.0, 1.35, tn), lerpf(0.5, 0.65, tn)) * Color(1.0 + rp * 0.18 - 0.09, 1.0 + rp * 0.1 - 0.05, 1.0)
+				tint *= Color(lerpf(0.82, 1.18, tf), lerpf(0.9, 1.1, tf), lerpf(0.9, 1.1, 1.0 - tf))
 				var sc: float = (0.75 + rs * 0.6) * float(L["sc"]) * (0.55 + 0.45 * mw)
-				_put(bufs[0], Vector3(x, y - 0.02, z), ry * TAU, sc, sc * (0.85 + rp * 0.3), tint, rp)
+				var vi := 0
+				var sy := sc * (0.85 + rp * 0.3)
+				if L.has("species"):
+					# fine cards 45 %, tussock 40 %, seed heads 5-50 % (patches)
+					var ps := 0.06 + 0.42 * smoothstep(0.45, 0.75, _n_seedpat.get_noise_2d(x, z) * 0.5 + 0.5)
+					if fposmod(rk * 977.0 + rs * 313.0, 1.0) < ps:
+						vi = 2
+					elif fposmod(rp * 631.0 + ry * 17.0, 1.0) < 0.5:
+						vi = 0
+					else:
+						vi = 1
+				# 12 % dry blades, half of them broken short (the rest of the sward stays green)
+				var rd := fposmod(rs * 5113.0 + rk * 211.0, 1.0)
+				if rd < 0.12:
+					tint = Color(1.6, 1.35, 1.25) * Color(lerpf(0.9, 1.1, tf), 1.0, 1.0)
+					if rd < 0.06:
+						sy *= 0.55
+				_put(bufs[vi], Vector3(x, y - 0.02, z), ry * TAU, sc, sy, tint, rp)
 				ymin = minf(ymin, y)
 				ymax = maxf(ymax, y)
 		"flowers":

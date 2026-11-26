@@ -62,15 +62,77 @@ static func grass_tuft(blades: int, height: float, width: float, radius: float, 
 			var w := wd * (1.0 - t * t * 0.92) * 0.5 if s < 3 else 0.0
 			var up := Vector3.UP
 			if s < 3:
-				var l := b.vert(p - side * w, up, Color.WHITE)
-				var rr := b.vert(p + side * w, up, Color.WHITE)
+				var l := b.vert(p - side * w, up, Color(0, 0, 0, 1))
+				var rr := b.vert(p + side * w, up, Color(0, 0, 0, 1))
 				if prev_l >= 0:
 					b.quad(prev_l, prev_r, rr, l)
 				prev_l = l
 				prev_r = rr
 			else:
-				var tip := b.vert(p, up, Color.WHITE)
+				var tip := b.vert(p, up, Color(0, 0, 0, 1))
 				b.tri(prev_l, prev_r, tip)
+	return b.mesh()
+
+## Fine grass: crossed cards (3 quads, 3 rows) whose blades are an alpha pattern drawn by fr_plant.gdshader (card_mode). UV = (across 0..1, up 0..1).
+static func grass_cards(width: float, height: float, seed_: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var b := MB.new()
+	for c in 3:
+		var a := c * PI / 3.0 + rng.randf() * 0.4
+		var d := Vector3(cos(a), 0.0, sin(a)) * width * 0.5
+		var off := Vector3(rng.randf_range(-0.05, 0.05), 0.0, rng.randf_range(-0.05, 0.05))
+		var rows := []
+		for r in 4:
+			var v := r / 3.0
+			var l := b.vert(off - d + Vector3(0, v * height, 0), Vector3.UP, Color(0, 0, 0, 1), Vector2(0.0, v))
+			var rr := b.vert(off + d + Vector3(0, v * height, 0), Vector3.UP, Color(0, 0, 0, 1), Vector2(1.0, v))
+			rows.append([l, rr])
+		for r in 3:
+			b.quad(rows[r][0], rows[r][1], rows[r + 1][1], rows[r + 1][0])
+	return b.mesh()
+
+## Seed-head grass: thin stems (width 6 mm) with a tapered seed head on top; UV2.x = 1 on the head (own colour in the shader).
+static func seed_grass(stems: int, height: float, seed_: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var b := MB.new()
+	for k in stems:
+		var a := rng.randf() * TAU
+		var r := 0.09 * sqrt(rng.randf())
+		var root := Vector3(cos(a) * r, 0.0, sin(a) * r)
+		var yaw := rng.randf() * TAU
+		var dir := Vector3(cos(yaw), 0.0, sin(yaw))
+		var side := Vector3(-dir.z, 0.0, dir.x)
+		var hgt := height * rng.randf_range(0.7, 1.1)
+		var lean := rng.randf_range(0.08, 0.28) * hgt
+		var prev_l := -1
+		var prev_r := -1
+		var top := Vector3.ZERO
+		for s in 5:
+			var t := s / 4.0
+			var bend := lean * t * t
+			var p := root + dir * bend + Vector3(0, hgt * t - bend * 0.15, 0)
+			var w := 0.0035 * (1.0 - t * 0.4)
+			var l := b.vert(p - side * w, Vector3.UP, Color(0, 0, 0, 1))
+			var rr := b.vert(p + side * w, Vector3.UP, Color(0, 0, 0, 1))
+			if prev_l >= 0:
+				b.quad(prev_l, prev_r, rr, l)
+			prev_l = l
+			prev_r = rr
+			top = p
+		# seed head: two crossed tapered quads along the stem tip, 7 cm long
+		var hl := 0.075 * rng.randf_range(0.8, 1.3)
+		var hd := (dir * 0.3 + Vector3.UP).normalized()
+		for cr in 2:
+			var ax := side if cr == 0 else dir
+			var h0 := b.vert(top - ax * 0.006, Vector3.UP, Color(1, 0, 0, 1))
+			var h1 := b.vert(top + ax * 0.006, Vector3.UP, Color(1, 0, 0, 1))
+			var m0 := b.vert(top + hd * hl * 0.5 - ax * 0.011, Vector3.UP, Color(1, 0, 0, 1))
+			var m1 := b.vert(top + hd * hl * 0.5 + ax * 0.011, Vector3.UP, Color(1, 0, 0, 1))
+			var tp := b.vert(top + hd * hl, Vector3.UP, Color(1, 0, 0, 1))
+			b.quad(h0, h1, m1, m0)
+			b.tri(m0, m1, tp)
 	return b.mesh()
 
 # ------------------------------------------------------------------ flowers
