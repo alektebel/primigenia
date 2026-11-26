@@ -24,7 +24,7 @@ const CLIMB_MARGIN := 2.0       # climb when below the needed height + this...
 const CLIMB_DONE := 6.0         # ...until this far above it
 const GLIDE_SPARE := 12.0       # m of spare height over the glide to the mark that lets it stop flapping
 const TURN_GAIN := 1.1          # 1/s: heading error to yaw rate
-const TAN_LOW := 0.2            # the bank limit while below the safe height
+const TAN_LOW := 0.25           # the bank limit while below the safe height
 const TAN_LIMIT := 0.7          # the pilot never banks past tan(52 degrees) (the model's limit is 1.73)
 const ROLL_GAIN := 4.0
 const SLOPE_K := 0.55           # the pilot descends at this share of the best glide ratio (banks, flares and the margin eat the rest)
@@ -292,8 +292,8 @@ func command(m, dt: float, ground: Callable, top: Callable) -> Dictionary:
 		steer = signed_left(h, (aim - p2).normalized() if (aim - p2).length() > 0.5 else h)
 	# ---- bank: yaw rate = g tan(bank) / v
 	var tan_cap := TAN_LIMIT
-	if phase != "final" and alt_abs - need < 4.0:
-		tan_cap = lerpf(TAN_LOW, TAN_LIMIT, clampf((alt_abs - need + 10.0) / 14.0, 0.0, 1.0))     # below the safe height: no hard turns, the bank costs lift it does not have
+	if phase != "final":
+		tan_cap = lerpf(TAN_LOW, TAN_LIMIT, clampf((alt_abs - surf_here - 3.0) / 10.0, 0.0, 1.0))     # skimming the ground or the tree tops: no hard turns, the bank costs lift it does not have
 	var tan_des := clampf(TURN_GAIN * steer * maxf(spd, 4.0) / G, -tan_cap, tan_cap)
 	var roll := clampf((tan_des - m.bank_t) * ROLL_GAIN, -1.0, 1.0)     # + = roll left
 	if absf(roll) < 0.011 and (absf(tan_des) > 0.03 or absf(m.bank_t) > 0.1):
