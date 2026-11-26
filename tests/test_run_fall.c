@@ -209,7 +209,9 @@ int main(void){
         reset(0);w.debug_flags=on?CP_STAGE_FLAG_INF_STAMINA:0;cp_stage_set_run(&w,1);
         int low=1000;float lowst=w.player.profile.stamina,hp0=w.player.hp;
         for(int i=0;i<300;i++){
-            cp_stage_step(&w,&east);
+            /* the field is 128 m wide: turn back before its edge (a body pushing a wall does not drain) */
+            static CpStageInput west={.verb=CP_STAGE_HEADING,.hx=-32767};
+            cp_stage_step(&w,w.player.x>30?&west:&east);
             if(w.run_stamina<low)low=w.run_stamina;
             if(w.player.stamina<lowst)lowst=w.player.stamina;
             if(!on&&w.running!=CP_GAIT_SPRINT)cp_stage_set_run(&w,1);
@@ -224,7 +226,7 @@ int main(void){
         const float slopes[]={0,.1,.3,.5,-.1,-.3,-.5};
         for(int k=0;k<7;k++)for(int mode=0;mode<2;mode++){
             reset(0);
-            for(int j=0;j<256;j++)for(int i=0;i<256;i++)heights[j*256+i]=10+slopes[k]*(i*.5f-64);
+            for(int j=0;j<256;j++)for(int i=0;i<256;i++)heights[j*256+i]=40+slopes[k]*(i*.5f-64);
             w.player.x=0;w.player.z=0;
             CpStageInput in=east;
             if(mode)cp_stage_set_run(&w,1);else in.sprint=1;
@@ -233,7 +235,7 @@ int main(void){
             assert(cp_stage_jump(&w)==0);
             int n=0;
             while(w.falling&&n<60){cp_stage_step(&w,&in);n++;}
-            assert(n>=1&&n<60&&!w.falling);   /* A164: at the new speeds a jump up a 0.3 slope at 6.7 m/s meets the ground again after one tick (it was two at the old pace) */
+            assert(n>=1&&n<60&&!w.falling);   /* A164: at the new speeds a jump up a 0.3 slope at 6.7 m/s meets the ground again after one tick (it was two at the old pace); the test slope starts at 40 m so a downhill sprint does not run into the sea 
             assert((w.player.x-x0)>=.9f*sp*.1f*n);              /* along the run: the jump does not stop dead */
             assert(fabsf(w.player.z)<.01f);                       /* and it stays on the line of the run */
         }
