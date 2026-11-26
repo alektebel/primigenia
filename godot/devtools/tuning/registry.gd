@@ -10,6 +10,7 @@ const DBG_PARAM := 7
 const DEV_DIR := "res://tuning"
 const TestIsolation := preload("res://devtools/test_isolation.gd")
 static var USER_DIR := TestIsolation.user("tuning")
+const CameraSettings := preload("res://game/player/camera_settings.gd")
 const CAMERA := {"lead": [0.0, 0.5, 0.01], "pos_tau": [0.02, 0.5, 0.01], "vel_tau": [0.02, 0.6, 0.01], "yaw_tau": [0.1, 2.0, 0.05],
 	"yaw_max": [0.5, 6.0, 0.05], "yaw_acc": [1.0, 20.0, 0.5], "away_max": [0.5, 3.1, 0.05], "pivot_rate": [0.5, 8.0, 0.1],
 	"engage_time": [0.0, 1.0, 0.01], "engage_tol": [0.05, 1.0, 0.01]}
@@ -108,6 +109,13 @@ func bind_island(isl) -> void:
 		add("camera/" + k, "camera", c[0], c[1], c[2], def,
 			func(): return float(island.chase.get(prop)) if island.chase != null else 0.0,
 			func(v): if island.chase != null: island.chase.set(prop, v))
+	# The player's camera sliders (Game.settings is the source; the menu's Camera page shows the same values): quick try on F10.
+	for k in CameraSettings.SLIDERS:
+		var r: Array = CameraSettings.SLIDERS[k]
+		var skey: String = k
+		add("view/" + k.trim_prefix("camera/"), "camera", r[1], r[2], r[3], r[0],
+			func(): return float(Game.settings.get(skey, r[0])),
+			func(v): Game.settings[skey] = v)
 	for k in LOCO:
 		var c: Array = LOCO[k]
 		var prop: String = k

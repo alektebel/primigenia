@@ -238,7 +238,9 @@ func set_run(stamina_1000: int, running: bool) -> void:
 ## yet) unless open_menu is false; `info.fight` with open_menu false goes straight to Attack (a fight started).
 func select(info: Dictionary, open_menu: bool = true, menu_pos: Variant = null) -> void:
 	if int(info.get("id", -1)) != int(selected.get("id", -2)):
-		Game.loop_event.emit("select", {"id": int(info.get("id", -1)), "open_menu": open_menu})
+		var g := get_node_or_null("/root/Game")     # by path: the headless --script tests compile this file before the autoload exists
+		if g != null:
+			g.loop_event.emit("select", {"id": int(info.get("id", -1)), "open_menu": open_menu})
 	selected = info
 	selections += 1
 	onboarding.notify("select")
@@ -314,6 +316,10 @@ func set_loadout_abilities(list: Array) -> void:
 ## Cooldown fractions (1 = just used, 0 = ready) per hotbar slot.
 func set_cooldowns(fracs: Array) -> void:
 	petals.set_cooldowns(fracs)
+
+## Per hotbar slot what keeps a ready move from firing: "stamina", "range" or "" (the attack bar draws a badge for each).
+func set_conditions(list: Array) -> void:
+	petals.set_conditions(list)
 
 ## The gift of the G key: item index (Modes.ITEMS) and how many are carried; H cycles the item.
 func set_gift(item: int, count: int) -> void:
@@ -523,7 +529,7 @@ func _profile__process(dt: float) -> void:
 	var book: float = journal.modulate.a if journal.visible else 0.0     # the signs and the map step back behind the open book
 	signs.fade_all = maxf(veil.death, book)
 	minimap.modulate.a = 1.0 - book
-	marker.label_dx = (petals.petal_radius() / maxf(Style.u(1.0), 0.001) + 26.0) if petals.visible else 22.0
+	marker.label_dx = (petals.petal_radius() / maxf(Style.u(1.0), 0.001) + 26.0) if petals.visible and not petals.bar_mode() else 22.0
 	note.modulate.a = 0.0 if marker.locked_id >= 0 else 1.0      # the marker carries the name and relation of a locked target
 	var calm: bool = not (paused or journal.visible or stub.open or dying or loadout_panel.visible_open)
 	verb_bar.visible = calm

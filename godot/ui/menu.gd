@@ -10,6 +10,7 @@ const Palette := preload("res://ui/palette.gd")
 const Style := preload("res://ui/style.gd")
 const Strings := preload("res://ui/strings.gd")
 const Scenario := preload("res://devtools/scenario.gd")
+const CameraSettings := preload("res://game/player/camera_settings.gd")
 
 signal resume_requested
 signal menu_requested
@@ -23,6 +24,7 @@ signal keys_requested
 signal questions_requested
 signal hints_reset_requested
 signal setting_changed(key: String, value)
+signal camera_action(id: String)          # a preset / saved view picked on the camera page: landscape, close, reset, save_1, go_1 ...
 
 const ROW_H := 33.0
 const LIST_X := 64.0
@@ -39,6 +41,7 @@ const ITEMS := [
 	["loadout", "loadout", "L"],
 	["nest_edit", "nest_edit", ""],
 	["settings", "settings", ""],
+	["camera", "camera", ""],
 	["keys", "keys", "F1"],
 	["questions", "questions", ""],
 	["save", "save", ""],
@@ -53,7 +56,9 @@ var focus := 0                        # index in the list
 var row_focus := 0                    # index in the settings
 var loadout_available := false
 var nest_edit_available := false      # the C world accepts a creature edit here (at the nest, or anywhere with Edit anywhere)
-var rows: Array = []                  # the settings rows: {key, label, kind, options?, min, max}
+var rows: Array = []                  # the rows of the open page: {key, label, kind, options?, min, max, step?}
+var page := "settings"                 # settings | camera
+var _pick := {}                       # row key -> the option the keyboard is on, for the pick rows
 var _alpha := 0.0
 var _hover_t := 0.0
 var _drag := ""                       # the slider being dragged
@@ -65,7 +70,12 @@ func _ready() -> void:
 	_build_rows()
 
 func _build_rows() -> void:
-	rows = [
+	rows = _page_rows("settings")
+
+func _page_rows(which: String) -> Array:
+	if which == "camera":
+		return _camera_rows()
+	return [
 		{"key": "language", "label": "language", "kind": "choice", "options": ["english", "spanish"]},
 		{"key": "ui_scale", "label": "size_signs", "kind": "slider", "min": 0.85, "max": 1.5},
 		{"key": "names_always", "label": "names_signs", "kind": "choice", "options": ["on_hover", "always"]},
@@ -82,6 +92,23 @@ func _build_rows() -> void:
 		{"key": "mute", "label": "mute", "kind": "choice", "options": ["off", "on"]},
 		{"key": "show_hints", "label": "show_hints", "kind": "action"},
 	]
+
+## The camera page (briefs/camera-free.md): follow, the sliders (live: the island applies Game.settings every frame), the views.
+func _camera_rows() -> Array:
+	var out: Array = [
+		{"key": "camera/follow", "label": "cam_follow", "kind": "choice", "options": ["cam_returns", "cam_stays", "cam_running"]},
+		{"key": "camera/keep_angle", "label": "cam_keep_angle", "kind": "choice", "options": ["off", "on"]},
+	]
+	var names := {"camera/distance": "cam_distance", "camera/height": "cam_height", "camera/tilt": "cam_tilt", "camera/fov": "cam_fov",
+		"camera/side": "cam_side", "camera/smooth": "cam_smooth", "camera/sensitivity": "cam_sensitivity"}
+	for k in names:
+		var r: Array = CameraSettings.SLIDERS[k]
+		out.append({"key": k, "label": names[k], "kind": "slider", "min": r[1], "max": r[2], "step": r[3]})
+	out.append({"key": "camera/invert_y", "label": "cam_invert_y", "kind": "choice", "options": ["off", "on"]})
+	out.append({"key": "cam_views", "label": "cam_views", "kind": "pick", "options": ["cam_landscape", "cam_close", "cam_reset"], "ids": ["landscape", "close", "reset"]})
+	for i in CameraSettings.SLOTS:
+		out.append({"key": "cam_view_%d" % (i + 1), "label": "cam_view_%d" % (i + 1), "kind": "pick", "options": ["cam_save", "cam_go"], "ids": ["save_%d" % (i + 1), "go_%d" % (i + 1)]})
+	return out
 
 func bind_audio(a) -> void:
 	audio = a
@@ -130,6 +157,9 @@ func value_of(key: String) -> Variant:
 		return Strings.language()
 	if key == "renderer":
 		return str(_game_settings().get("renderer", "auto"))
+	if key.begins_with("camera/"):
+		var d: Variant = CameraSettings.defaults()[key]
+		return _game_settings().get(key, d)
 	return _game_settings().get(key, (key == "edit_anywhere") if key != "ui_scale" else 1.0)
 
 func choice_index(row: Dictionary) -> int:
@@ -138,6 +168,8 @@ func choice_index(row: Dictionary) -> int:
 		return 1 if v == "es" else 0
 	if row.key == "renderer":
 		return {"auto": 0, "forward_plus": 1, "compatibility": 2}.get(str(v), 0)
+	if row.key == "camera/follow":
+		return maxi(CameraSettings.FOLLOWS.find(str(v)), 0)
 	return 1 if bool(v) else 0
 
 ## Write a setting through the right place: audio buses to the audio manager, the rest to Game.settings (saved).
@@ -160,6 +192,8 @@ func set_value(key: String, v: Variant) -> void:
 func set_choice(key: String, index: int) -> void:
 	if key == "language":
 		set_value(key, "es" if index == 1 else "en")
+	elif key == "camera/follow":
+		set_value(key, CameraSettings.FOLLOWS[clampi(index, 0, 2)])
 	elif key == "renderer":
 		set_value(key, ["auto", "forward_plus", "compatibility"][clampi(index, 0, 2)])     # read at launch: applies on restart
 	else:
@@ -188,9 +222,11 @@ func activate(id: String) -> void:
 			nest_requested.emit()
 		"loadout":
 			loadout_requested.emit()
-		"settings":
+		"settings", "camera":
 			column = 1
 			row_focus = 0
+			page = id
+			rows = _page_rows(id)
 		"keys":
 			keys_requested.emit()
 		"questions":
@@ -273,7 +309,7 @@ func handle_input(e: InputEvent) -> bool:
 		var i := item_at(e.position)
 		if i >= 0:
 			focus = i
-			column = 0 if ITEMS[i][0] != "settings" else column
+			column = 0 if not ITEMS[i][0] in ["settings", "camera"] else column
 			activate(ITEMS[i][0])
 			return true
 		var r := row_at(e.position)
@@ -282,6 +318,11 @@ func handle_input(e: InputEvent) -> bool:
 			var row: Dictionary = rows[r]
 			if row.kind == "action":
 				hints_reset_requested.emit()
+			elif row.kind == "pick":
+				var prects := _choice_rects(row, row_y(r))
+				for k in prects.size():
+					if prects[k].has_point(e.position):
+						camera_action.emit(row.ids[k])
 			elif row.kind == "choice":
 				var rects := _choice_rects(row, row_y(r))
 				for k in rects.size():
@@ -301,7 +342,7 @@ func _drag_to(pos: Vector2) -> void:
 		return
 	var rect := _slider_rect(row_y(rows.find(r)))
 	var f := clampf((pos.x - rect.position.x) / rect.size.x, 0.0, 1.0)
-	set_value(_drag, snappedf(lerpf(float(r.min), float(r.max), f), 0.05))
+	set_value(_drag, snappedf(lerpf(float(r.min), float(r.max), f), float(r.get("step", 0.05))))
 
 func _key(e: InputEventKey) -> bool:
 	var code: Key = e.physical_keycode if e.physical_keycode != 0 else e.keycode
@@ -329,7 +370,15 @@ func _key(e: InputEventKey) -> bool:
 		elif down:
 			row_focus = (row_focus + 1) % rows.size()
 		elif left or right or go:
-			_change(rows[row_focus], -1 if left else 1)
+			var row: Dictionary = rows[row_focus]
+			if row.kind == "pick":
+				var key: String = row.key
+				if left or right:
+					_pick[key] = clampi(int(_pick.get(key, 0)) + (1 if right else -1), 0, row.options.size() - 1)
+				else:
+					camera_action.emit(row.ids[int(_pick.get(key, 0))])
+			else:
+				_change(row, -1 if left else 1)
 		elif code == KEY_ESCAPE:
 			column = 0
 		else:
@@ -345,6 +394,10 @@ func _change(row: Dictionary, dir: int) -> void:
 		var n: int = (choice_index(row) + dir + row.options.size()) % row.options.size()
 		set_choice(row.key, n)
 	else:
+		if row.has("step"):
+			var st := maxf(float(row.step), (float(row.max) - float(row.min)) / 20.0)       # a key press moves a twentieth of the range
+			set_value(row.key, clampf(snappedf(float(value_of(row.key)) + dir * st, float(row.step)), float(row.min), float(row.max)))
+			return
 		var v := float(value_of(row.key)) + dir * 0.05 * (float(row.max) - float(row.min)) / (1.0 if row.key in BUSES else 1.0)
 		set_value(row.key, clampf(snappedf(v, 0.05), float(row.min), float(row.max)))
 
@@ -365,7 +418,7 @@ func _draw() -> void:
 		var id: String = ITEMS[i][0]
 		var y := list_y(i)
 		var on := item_enabled(id)
-		var focused := i == focus and (column == 0 or id == "settings")
+		var focused := i == focus and (column == 0 or id == page)
 		var a := (1.0 if focused else 0.82) * (1.0 if on else Style.DISABLED_ALPHA / 0.82 * 0.82) * _alpha
 		if not on:
 			a = Style.DISABLED_ALPHA * _alpha
@@ -385,7 +438,7 @@ func _draw() -> void:
 
 func _draw_settings() -> void:
 	var f := Style.font_sans()
-	Style.text(self, Style.font_italic(), Vector2(Style.u(SET_X), row_y(0) - Style.u(ROW_H + 4.0)), Strings.t("settings"), Style.u(23.0), Color(Palette.BONE, _alpha))
+	Style.text(self, Style.font_italic(), Vector2(Style.u(SET_X), row_y(0) - Style.u(ROW_H + 4.0)), Strings.t(page), Style.u(23.0), Color(Palette.BONE, _alpha))
 	for i in rows.size():
 		var row: Dictionary = rows[i]
 		var y := row_y(i)
@@ -395,6 +448,14 @@ func _draw_settings() -> void:
 			Style.line(self, Vector2(Style.u(SET_X - 18.0), y - Style.u(5.0)), Vector2(Style.u(SET_X - 8.0), y - Style.u(5.0)), Color(Palette.COPPER, _alpha), Style.u(2.0))
 		if row.kind == "action":
 			pass
+		elif row.kind == "pick":
+			var prects := _choice_rects(row, y)
+			for k in prects.size():
+				var r2: Rect2 = prects[k]
+				var on_it: bool = focused and k == int(_pick.get(row.key, 0))
+				Style.text(self, Style.font_sans(on_it), Vector2(r2.position.x + 4, y), Strings.t(row.options[k]), Style.u(16.5), Color(Palette.BONE, (1.0 if on_it else 0.7) * _alpha))
+				if on_it:
+					Style.line(self, Vector2(r2.position.x + 4, y + Style.u(5.0)), Vector2(r2.end.x - 4, y + Style.u(5.0)), Color(Palette.COPPER, _alpha), Style.u(1.6))
 		elif row.kind == "choice":
 			var rects := _choice_rects(row, y)
 			var ci := choice_index(row)
@@ -411,3 +472,5 @@ func _draw_settings() -> void:
 			var kx := rect.position.x + rect.size.x * slider_fraction(row)
 			draw_circle(Vector2(kx, cy), Style.u(5.0) + 1.5, Color(Palette.INK, 0.5 * _alpha))
 			draw_circle(Vector2(kx, cy), Style.u(5.0), Color(Palette.BONE, _alpha))
+			if row.has("step"):
+				Style.text(self, f, Vector2(rect.end.x + Style.u(14.0), y), ("%.2f" if float(row.step) < 1.0 else "%d") % float(value_of(row.key)), Style.u(14.0), Color(Palette.FOG, _alpha))
