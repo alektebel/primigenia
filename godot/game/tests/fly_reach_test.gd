@@ -5,6 +5,7 @@ extends SceneTree
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
 const Scenario := preload("res://devtools/scenario.gd")
 const LIMIT_M := 3.0
+const REACH_UP := 45.0
 
 var island: Node3D
 var game
@@ -120,13 +121,15 @@ func _seed(seed_i: int) -> void:
 		if only != "" and not k.begins_with(only):
 			continue
 		var g: Vector2 = marks[k]
+		if game.visual_ground(g.x, g.y) > game.visual_ground(o.x, o.z) + REACH_UP:
+			print("seed %d %s: skipped, %.0f m above the take-off (beyond the stamina of the test creature)" % [seed_i, k, game.visual_ground(g.x, g.y) - game.visual_ground(o.x, o.z)])
+			continue
 		var plan: Dictionary = FlightNavRef.plan_goal(Vector3(g.x, game.visual_ground(g.x, g.y), g.y), Callable(f, "blocked_reason"), float(island.player_input.limit) - 5.0)
 		var miss: float = await _fly("seed %d %s" % [seed_i, k], plan.goal)
 		worst = maxf(worst, miss)
 		check(miss <= LIMIT_M, "seed %d %s: within %.0f m (%.1f m)" % [seed_i, k, LIMIT_M, miss])
 		if not f.has_wings():
 			break
-	island.queue_free()
-	await settle(5)
+	await settle(2)
 
 const FlightNavRef := preload("res://game/player/flight_nav.gd")

@@ -101,15 +101,17 @@ static func plan_goal(hit: Vector3, blocked: Callable, limit := 190.0) -> Dictio
 	return {"goal": best, "moved": false, "reason": why, "ok": false}
 
 
-## A landing zone has to be level: the ground within 12 m of the mark stays within ROUGH_M of the mark's own height (a cliff edge, a
-## ridge crest or a gully there cannot take a glide and a skid; the mark moves to the nearest level spot).
-const ROUGH_M := 3.5
+## A landing zone has to be level: the ground within 12 m of the mark stays within 3.5 m of the mark's own height, within 20 m within
+## 6 m, within 30 m within 8 m (a cliff edge, a ridge crest, a pit or a ledge there cannot take a glide and a skid; the mark moves to
+## the nearest level spot). Starting values, checked by fly_terrain_test.
+const ROUGH_RINGS := [[6.0, 3.5], [12.0, 3.5], [20.0, 6.0], [30.0, 8.0]]
 static func rough(ground: Callable, x: float, z: float) -> bool:
 	var h0: float = ground.call(x, z)
-	for rr in [6.0, 12.0]:
+	for ring in ROUGH_RINGS:
+		var rr: float = ring[0]
 		for k in 8:
 			var a := TAU * float(k) / 8.0
-			if absf(float(ground.call(x + cos(a) * rr, z + sin(a) * rr)) - h0) > ROUGH_M:
+			if absf(float(ground.call(x + cos(a) * rr, z + sin(a) * rr)) - h0) > float(ring[1]):
 				return true
 	return false
 

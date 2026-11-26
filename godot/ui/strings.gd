@@ -341,6 +341,7 @@ const TABLE := {
 	"fl_go_circling": ["Circling to lose height", "Girando para perder altura"],
 	"fl_go_near": ["Mark too close to fly to: taking off free", "Marca demasiado cerca para volar: despegas libre"],
 	"fl_reason_sea": ["water", "agua"],
+	"fl_reason_rough": ["rough ground", "terreno irregular"],
 	"fl_reason_steep": ["too steep", "demasiado empinado"],
 	"fl_overbank": ["BANK TOO STEEP: sinking", "DEMASIADO INCLINADO: cae"],
 	"fl_stalling": ["STALLING", "EN PÉRDIDA"],
