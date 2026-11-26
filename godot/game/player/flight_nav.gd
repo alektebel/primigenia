@@ -16,7 +16,7 @@ const CLEAR_FAR := 8.0          # m of clearance over ground and trees while far
 const CLEAR_NEAR := 1.0         # m of clearance at the mark itself (it has to land there)
 const NEAR_ZONE := 60.0         # m around the mark over which the clearance shrinks from CLEAR_FAR to CLEAR_NEAR
 const CLIMB_SLOPE := 0.08       # rise per metre the pilot counts on when it checks the ground ahead (about 6 degrees)
-const LOOK_S := 10.0             # s of flight the ground is checked ahead
+const LOOK_S := 20.0             # s of flight the ground is checked ahead
 const LOOK_MIN := 40.0
 const LOOK_MAX := 300.0
 const STEP := 6.0               # m between the checks
@@ -35,10 +35,13 @@ const FINAL_MIN := 100.0        # m: the shortest run-in
 const FINAL_MAX := 190.0
 const GO_AROUND_M := 140.0       # m from the mark a go-around flies out to before it turns back in
 const RELEASE_LONG := 1.5        # m: ...and not more than this beyond it
+const REL_MAX := 45.0           # m: the glide may pass the mark by this much at the release (a negative pitch shortens it by more, see BRAKE_M)
+const BRAKE_M := 150.0          # m of glide per unit of pitch (negative pitch), measured on the test body
 const RELEASE_TOL := 0.5         # m: let go when the predicted rest point is this close to the mark or beyond it
 const HOLD_BAND := 0.8          # m: the level run-in flaps below RUN_ALT - this and glides above RUN_ALT + this
 const RUN_LEN := 30.0           # m of run-in at least before the release
 const CIRCLE_R_MIN := 25.0
+const CLEAR_ORBIT := 6.0         # m over the highest ground in the orbit disc
 const ARRIVED_M := 3.0
 const FINAL_RANGE := 110.0      # m from the mark at which it starts to manage the approach
 const HIGH_M := 3.0            # m above the glide slope: too high to come straight in, orbit first
@@ -59,6 +62,7 @@ var climbing := false
 var min_clear := INF            # lowest height over the surface seen so far (the test reads it)
 var over := 1000.0              # predicted rest point minus the mark along the line (m; the autopilot reads it, the test too)
 var _released := false
+var _p := 0.0                   # the pitch the released glide flies (0 .. -1)
 var _away := false
 var _slow := false
 var _orbit_c := Vector2.ZERO
@@ -67,6 +71,10 @@ var _hold_up := false
 var _away_min := 0.0
 var _predict_clock := 0.0
 var _last_rest := Vector2.INF
+var _planned := false
+var y_run := -INF               # absolute height (m, feet level) the descent in the orbit comes down to: over the orbit disc and the run-in corridor
+var _orbit_need := -INF         # absolute height the orbit must keep (highest ground and tree top in the orbit disc + clearance)
+var _orbit_ok := true
 
 func _init(g := Vector2.ZERO) -> void:
 	goal = g
@@ -98,6 +106,10 @@ static func turn_radius(speed: float) -> float:
 func set_goal(g: Vector2) -> void:
 	goal = g
 	done = false
+	_planned = false
+	phase = "cruise"
+	_away = false
+	_released = false
 
 
 static func _surface(ground: Callable, top: Callable, x: float, z: float) -> float:
@@ -110,6 +122,44 @@ static func signed_left(h: Vector2, d: Vector2) -> float:
 	var left := Vector2(h.y, -h.x)
 	return atan2(d.dot(left), d.dot(h))
 
+
+
+## The orbit that sheds height has to be over ground the flyer can come down to the run-in height over. Looks for the orbit centre (rings of
+## 3 distances x 16 directions round the mark) where the highest ground and tree top in the orbit disc and along the way to the mark is lowest:
+## y_run = that height plus the clearance, never below the run-in height over the mark itself.
+func _plan(m, ground: Callable, top: Callable, p2: Vector2, spd: float) -> void:
+	_planned = true
+	_orbit_r = maxf(CIRCLE_R_MIN, turn_radius(maxf(spd, 6.0)) * 1.3)
+	var goal_y := _surface(ground, top, goal.x, goal.y)
+	var floor_y := goal_y + RUN_ALT
+	var best_score := INF
+	for dc: float in [120.0, 150.0, 180.0]:
+		for k in 16:
+			var a := TAU * float(k) / 16.0
+			var c: Vector2 = goal + Vector2(cos(a), sin(a)) * dc
+			var mx := -INF
+			for rr: float in [0.0, 0.5 * _orbit_r, _orbit_r, _orbit_r + 12.0]:
+				var nn := 1 if rr == 0.0 else 16
+				for j in nn:
+					var b := TAU * float(j) / float(nn)
+					var q: Vector2 = c + Vector2(cos(b), sin(b)) * rr
+					mx = maxf(mx, _surface(ground, top, q.x, q.y))
+			var need_orbit := mx + CLEAR_ORBIT
+			var s := 0.0
+			var corr := -INF
+			while s <= dc:
+				var q2: Vector2 = goal.lerp(c, s / dc)
+				if s > 40.0:
+					corr = maxf(corr, _surface(ground, top, q2.x, q2.y))
+				s += STEP
+			var y := maxf(floor_y, maxf(need_orbit, corr + 5.0))
+			var score := y + 0.02 * p2.distance_to(c)
+			if score < best_score:
+				best_score = score
+				_orbit_c = c
+				y_run = y
+				_orbit_need = need_orbit
+	_orbit_ok = true
 
 func command(m, dt: float, ground: Callable, top: Callable) -> Dictionary:
 	var out := {"flap": false, "dive": false, "pitch": 0.0, "turn": 0.0, "style": ""}
@@ -142,38 +192,42 @@ func command(m, dt: float, ground: Callable, top: Callable) -> Dictionary:
 			var clear := clampf(CLEAR_NEAR + maxf(dg - RELEASE_M - RUN_LEN, 0.0) / (2.0 * ratio), CLEAR_NEAR, CLEAR_FAR)     # shrinks along the glide to the mark
 			need = maxf(need, _surface(ground, top, q.x, q.y) + clear - CLIMB_SLOPE * s)
 			s += STEP
+	if phase == "circle":
+		need = _orbit_need                                   # the orbit keeps clear of the highest ground in its whole disc
 	if dist > 40.0:
 		min_clear = minf(min_clear, alt_abs - _surface(ground, top, p2.x, p2.y))     # the last metres are the landing itself
 	# ---- phases. The landing is a long, level, low run-in at the mark (the model's own flare and skid do the rest), released by a what-if
 	# run of the model. Height is lost far from the mark, in an orbit, and a pass that comes too close to run in is flown out and repeated.
 	var err := signed_left(h, to / maxf(dist, 0.01))
 	var surf_here := _surface(ground, top, p2.x, p2.y)
-	var low := alt_abs - surf_here < RUN_ALT + (8.0 if phase == "final" else 4.0)     # (the run-in keeps its phase through the hold's small climbs)
+	if not _planned:
+		_plan(m, ground, top, p2, spd)
+	# the run-in height: level, over the highest ground and tree top of the way to the mark (the first 120 m), never below the run-in height at the mark
+	var env := surf_here
+	var to_dir := to / maxf(dist, 0.01)
+	var se := STEP
+	while se <= minf(dist, 120.0):
+		env = maxf(env, _surface(ground, top, p2.x + to_dir.x * se, p2.y + to_dir.y * se))
+		se += STEP
+	var hold_t := maxf(goal_y + RUN_ALT, env + 4.0)
+	var low := alt_abs - hold_t < 4.0 + (4.0 if phase == "final" else 0.0)     # (the run-in keeps its phase through the hold's small climbs)
+	var final_max := FINAL_MAX + maxf(0.0, y_run - goal_y - RUN_ALT) * r_hi
 	var e_slope: float = alt_abs - (maxf(goal_y, surf_here) + RUN_ALT)
 	if phase == "cruise":
-		var ring_clear := true
-		for rr in [20.0, 40.0, 60.0]:
-			for k in 16:
-				var a := TAU * float(k) / 16.0
-				if _surface(ground, top, p2.x + cos(a) * rr, p2.y + sin(a) * rr) > alt_abs - CLEAR_FAR - 2.0:
-					ring_clear = false
-		var open_air: bool = ring_clear and not climbing and alt_abs - need > CLIMB_DONE      # nothing to climb over within the orbit: room to orbit
-		if not low and dist < ORBIT_MIN and not _away:
-			_away = true                                     # too close to shed height: out to the orbit distance first
-			_away_min = D_DESC
-		elif not low and dist >= ORBIT_MIN and dist < D_DESC + 10.0 and not _away and open_air:
+		var high_in := alt_abs - y_run > maxf(dist - FINAL_MIN, 0.0) / (0.7 * r_hi) + CIRCLE_EXIT_M     # too high to glide in straight: shed it in the planned orbit
+		if not low and dist < final_max + D_DESC - FINAL_MAX + 10.0 and not _away and high_in:
 			phase = "circle"
-			side = -1.0 if err >= 0.0 else 1.0                # the orbit centre is on the side away from the mark
-			_orbit_r = maxf(25.0, turn_radius(maxf(spd, 6.0)) * 1.3)
-			_orbit_c = p2 + Vector2(h.y, -h.x) * side * _orbit_r
+			var tc0 := _orbit_c - p2
+			var ang0 := signed_left(h, tc0 / maxf(tc0.length(), 0.01))
+			side = 1.0 if ang0 >= 0.0 else -1.0                 # the orbit centre is on the left of the way in: counter-clockwise
 			circling_noted = true
 		elif low and dist < FINAL_MIN and not _away and absf(err) > 0.3:
 			_away = true                                     # no room to line up for the run-in
 			_away_min = GO_AROUND_M
-		elif low and dist >= FINAL_MIN and dist < FINAL_MAX and absf(err) < 0.5 and not _away:
+		elif low and dist >= FINAL_MIN and dist < final_max and absf(err) < 0.5 and not _away:
 			phase = "final"
 	elif phase == "circle":
-		if low:
+		if (alt_abs - y_run < CIRCLE_EXIT_M or low) and absf(err) < 0.35 and dist > FINAL_MIN * 0.9:
 			phase = "cruise"                                 # sunk to the run-in height: level out and come in from here
 	elif phase == "final":
 		if not low and m.mode != "flare" and not _released:
@@ -188,7 +242,7 @@ func command(m, dt: float, ground: Callable, top: Callable) -> Dictionary:
 			_away_min = 0.0
 	elif phase == "cruise" and dist < 2.0 * rt and absf(err) > 1.2:
 		_away = true
-	elif phase == "final" and over > RELEASE_LONG + 3.0 and dist < FINAL_MIN and not _released and m.mode != "flare":
+	elif phase == "final" and over > REL_MAX and dist < FINAL_MIN and not _released and m.mode != "flare":
 		_away = true                                    # the glide from here would carry it past the mark: go around for a longer run-in
 		_away_min = GO_AROUND_M
 		phase = "cruise"
@@ -214,17 +268,22 @@ func command(m, dt: float, ground: Callable, top: Callable) -> Dictionary:
 	out.turn = -roll                                         # the keys' turn is + = right
 	# ---- the release: let go when the glide, flare and skid from here would end on the mark (a what-if run of the model itself).
 	# over = how far past the mark the body would come to rest (+) or how far short of it (-): short, hold the height; long, brake.
-	if phase == "final" and not _released and dist < FINAL_MAX and dist > 6.0 and absf(err) < 0.1:
+	if phase == "final" and dist < final_max and dist > 4.0 and (absf(err) < 0.1 or _released):
 		_predict_clock -= dt
 		if _predict_clock <= 0.0:
 			_predict_clock = 0.1
-			var r: Dictionary = m.predict_rest(ground)
+			var r: Dictionary = m.predict_rest(ground, 20.0, 1.0 / 30.0, _p if _released else 0.0)
 			_last_rest = Vector2(float(r.x), float(r.z))
 			over = (_last_rest - p2).dot(to / maxf(dist, 0.01)) - dist if r.ok else 1000.0
-			if over >= -RELEASE_TOL and over <= RELEASE_LONG:
-				_released = true
+			if not _released:
+				if over >= -RELEASE_TOL and over <= REL_MAX:
+					_released = true                          # the glide from here reaches the mark, or passes it by less than the brake can take off
+					_p = 0.0
+			elif r.ok and m.mode != "flare":
+				_p = clampf(_p - over / BRAKE_M, -1.0, 0.0)      # the closed loop: a negative pitch (faster, steeper) shortens the glide, 0 is the longest
 	elif phase != "final":
 		_released = false
+		_p = 0.0
 	# ---- height: climb when below what the ground ahead needs; glide when it can; else hold
 	var above := alt_abs - need
 	var near_k := clampf((dist - RELEASE_M) / NEAR_ZONE, 0.0, 1.0)      # near the mark the margins shrink: it has to come down there
@@ -234,14 +293,14 @@ func command(m, dt: float, ground: Callable, top: Callable) -> Dictionary:
 		climbing = true
 	elif above > CLIMB_DONE * near_k:
 		climbing = false
-	var alt_s := alt_abs - surf_here
+	var alt_s := alt_abs - hold_t + RUN_ALT
 	var alt_pred := alt_s + 1.5 * float(m.vel.y)                # where the height is heading in 1.5 s: bang-bang on that, so the flap bursts do not overshoot
 	if alt_pred < RUN_ALT - HOLD_BAND:
 		_hold_up = true
 	elif alt_pred > RUN_ALT + HOLD_BAND:
 		_hold_up = false
 	if _released:
-		pass                                                  # let go: glide, flare, skid (the what-if run saw exactly this)
+		out.pitch = _p                                        # let go: glide, flare, skid; the pitch trims the glide so the what-if run keeps ending on the mark
 	elif climbing:
 		# a steady climb: the flap-glide cruise raises its energy reference with the pitch (2.5 m/s at full pitch, at cruise speed: no
 		# stall); only when that is far too slow does it flap flat out for a while (it bleeds speed, so it dips the nose near the stall)

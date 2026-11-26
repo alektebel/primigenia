@@ -174,7 +174,7 @@ func clone():
 
 ## Where this body would come to rest on the ground if the pilot let go now (no flap, no pitch, wings level): a what-if run on a copy.
 ## Returns the rest point (x, z) and whether it landed within max_s.
-func predict_rest(ground: Callable, max_s := 20.0, dt := 1.0 / 30.0) -> Dictionary:
+func predict_rest(ground: Callable, max_s := 20.0, dt := 1.0 / 30.0, pitch := 0.0) -> Dictionary:
 	var c = clone()
 	c.bank_t = 0.0
 	c.roll_rate = 0.0
@@ -182,7 +182,7 @@ func predict_rest(ground: Callable, max_s := 20.0, dt := 1.0 / 30.0) -> Dictiona
 	c.launch_beat = false
 	var t := 0.0
 	while c.mode != "ground" and t < max_s:
-		c.step(dt, {}, ground)
+		c.step(dt, {"pitch": pitch}, ground)
 		t += dt
 	return {"x": c.pos.x, "z": c.pos.z, "ok": c.mode == "ground", "t": t}
 
