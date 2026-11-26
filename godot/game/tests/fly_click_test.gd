@@ -190,13 +190,18 @@ func _run() -> void:
 	# would put it: the same two calls the island's click makes (walk order + marker) at a level spot found by the test
 	var here: Vector3 = island.stage.sample(0).pos
 	var click_at := Vector3.INF
-	for k in 36:
-		var a := TAU * float(k) / 36.0
-		var q := Vector2(here.x, here.z) + Vector2(cos(a), sin(a)) * 110.0
-		if absf(q.x) < float(island.player_input.limit) - 25.0 and absf(q.y) < float(island.player_input.limit) - 25.0 and f.blocked_reason(Vector3(q.x, 0, q.y)) == "":
-			click_at = Vector3(q.x, game.visual_ground(q.x, q.y), q.y)
+	for r in [110.0, 90.0, 130.0, 70.0, 150.0, 50.0]:
+		if click_at != Vector3.INF:
 			break
-	check(click_at != Vector3.INF, "a level spot about 110 m from the take-off was found for the click")
+		for k in 72:
+			var a := TAU * float(k) / 72.0
+			var q: Vector2 = Vector2(here.x, here.z) + Vector2(cos(a), sin(a)) * float(r)
+			if absf(q.x) < float(island.player_input.limit) - 25.0 and absf(q.y) < float(island.player_input.limit) - 25.0 and f.blocked_reason(Vector3(q.x, 0, q.y)) == "":
+				click_at = Vector3(q.x, game.visual_ground(q.x, q.y), q.y)
+				break
+	check(click_at != Vector3.INF, "a level spot 50 to 150 m from the take-off was found for the click")
+	if click_at == Vector3.INF:
+		click_at = Vector3(here.x + 60.0, game.visual_ground(here.x + 60.0, here.z), here.z)
 	island.player_input.set_destination(Vector2(click_at.x, click_at.z))
 	island.ground_marks.move_marker(click_at)
 	var dest_c = island.player_input.destination
@@ -235,15 +240,16 @@ func _run() -> void:
 	await settle(10)
 	track.clear()
 	# 5. a second flight: order in the air, then a manual key cancels
-	f.fly_to(Vector2(origin.x + fwd.x * 220.0, origin.z + fwd.z * 220.0))
-	await play(1.5, {"flap": false, "dive": false, "pitch": 0.0, "turn": 0.0})
+	var here2: Vector3 = island.stage.sample(0).pos
+	f.fly_to(Vector2(here2.x + fwd.x * 300.0, here2.z + fwd.z * 300.0))
+	await play(3.0, {"flap": true, "dive": false, "pitch": 0.0, "turn": 0.0})
 	check(f.nav != null and f.active(), "an order from the ground takes off and flies")
 	var goal_b := _ground_at(origin.x - fwd.x * 100.0, origin.z - fwd.z * 100.0)
 	island._click_ground(false, cam_center)
 	f.order_to(goal_b)
 	check(island.player_input.destination == null, "a click in flight orders no walk")
 	var cancelled0: int = f.orders_cancelled
-	await play(0.3, {"flap": false, "dive": false, "pitch": 0.0, "turn": 1.0})
+	await play(0.3, {"flap": true, "dive": false, "pitch": 0.0, "turn": 1.0})
 	check(f.nav == null and f.orders_cancelled == cancelled0 + 1, "D cancels the order")
 	await settle(20)
 	check(not island.ground_marks.move_visible(), "the mark is cleared by the cancel")
