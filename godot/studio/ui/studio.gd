@@ -22,6 +22,11 @@ signal creature_saved(path: String)
 signal nest_confirmed(genome: Dictionary)
 signal nest_applied(genome: Dictionary)
 var applied_genome: Dictionary = {}
+## A160-6: a new creature starts as the bare spine (no limbs, no parts), the spine handles visible, and the left rail stays hidden until
+## the first hover. Off by default so the test and evidence scenes keep their starter bodies; studio.tscn turns it on.
+@export var bare_start := false
+var _bare_active := false            # spine shown and rail hidden until the first hover
+var _rail_tween: Tween
 var _baseline := ""                  # canonical doc at open (A73): leaving with the doc equal to it is "no changes"
 var stats_tile: PanelContainer       # live stats tile (A115), right of the stage; its open state is remembered in user://studio/ui.cfg
 var stats_button: Button
@@ -189,6 +194,8 @@ func _ready() -> void:
 	stats_open = _stats_flag(null)
 	model = Model.new(parts_db)
 	model.new_from_seed(_starter_seed(), false)       # the starter body (A29); Merodeador stays a seed in the list
+	if bare_start and nest_world == null:
+		_strip_to_bare_spine()
 	model.changed.connect(_on_model_changed)
 	model.selection_changed.connect(_on_selection_changed)
 	model.history_changed.connect(_sync_history)
@@ -638,10 +645,49 @@ func _hit_body(pos: Vector2) -> Dictionary:
 	var r := _stage_ray(pos)
 	return view.hit_body(r[0], r[1])
 
+## The starter body without its parts: just the skinned spine, nothing in the history, nothing to save yet.
+func _strip_to_bare_spine() -> void:
+	model.doc["parts"] = []
+	model.clear_history()
+	model.dirty = false
+	_baseline = model.snapshot()
+	_bare_active = true
+
+## Show or hide the left rail (the parts palette). The reveal fades in 200 ms ease-out; hiding is immediate.
+func _set_rail(on: bool, animate := true) -> void:
+	if palette_card == null:
+		return
+	if _rail_tween != null and _rail_tween.is_valid():
+		_rail_tween.kill()
+	var live: bool = on and model.mode == "build"
+	palette_card.mouse_filter = Control.MOUSE_FILTER_STOP if live else Control.MOUSE_FILTER_IGNORE
+	if not on:
+		palette_card.modulate = Color(1, 1, 1, 0)
+	elif animate and not _reduced_motion():
+		_rail_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_rail_tween.tween_property(palette_card, "modulate:a", 1.0, .2)
+	else:
+		palette_card.modulate = Color.WHITE
+
+func rail_visible() -> bool:
+	return palette_card != null and palette_card.modulate.a > .01
+
+func bare_active() -> bool:
+	return _bare_active
+
+## First hover over the creature or the left edge ends the bare start: the rail comes in and the spine returns to hover-only.
+func _first_hover(pos: Vector2, over_body: bool) -> void:
+	if not _bare_active:
+		return
+	if over_body or pos.x < 96.0:
+		_bare_active = false
+		_set_rail(true)
+		creator_ev("first_hover", {})
+
 func _apply_model() -> void:
 	view.set_genome(model.doc)
 	view.set_selection(model.selected)
-	view.set_spine_visible(model.mode == "build" and _spine_hover)
+	view.set_spine_visible(model.mode == "build" and (_spine_hover or _bare_active))
 	view.set_playing(model.playing)
 
 # =================================================================== model events
@@ -706,6 +752,8 @@ func _build_hud() -> void:
 	_set_hint("")
 	_rebuild_panel()
 	_sync_history()
+	if _bare_active:
+		_set_rail(false, false)
 
 func T(s: String) -> String:
 	return i18n.tr_(s)
@@ -1637,8 +1685,9 @@ func set_mode(m: String) -> void:
 		mode_buttons[k].set_pressed_no_signal(k == m)
 	_set_hint("")
 	if palette_card != null:               # the palette only works while building
-		palette_card.modulate = Color.WHITE if m == "build" else Color(1, 1, 1, 0.0)
-		palette_card.mouse_filter = Control.MOUSE_FILTER_STOP if m == "build" else Control.MOUSE_FILTER_IGNORE
+		var show_rail: bool = m == "build" and not _bare_active
+		palette_card.modulate = Color.WHITE if show_rail else Color(1, 1, 1, 0.0)
+		palette_card.mouse_filter = Control.MOUSE_FILTER_STOP if show_rail else Control.MOUSE_FILTER_IGNORE
 	set_palette_open(false)
 	set_details_open(m != "build")
 	_queue_rebuild()
@@ -1707,7 +1756,12 @@ func _fill_load_menu() -> void:
 
 func _on_file_menu(id: int) -> void:
 	match id:
-		0: model.new_from_seed(_starter_seed()); frame_creature()
+		0:
+			model.new_from_seed(_starter_seed())
+			if bare_start and nest_world == null:
+				while model.doc["parts"].size() > 0:      # through the model, so Undo brings the old starter back
+					model.remove_part(0)
+			frame_creature()
 		1: save_current()
 		3: _open_dialog("import")
 		4: _open_dialog("export")
@@ -2167,6 +2221,7 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 	var k: String = _drag.get("kind", "")
 	match k:
 		"":
+			_first_hover(pos, false)            # the left edge counts even though the (hidden) rail covers it
 			var over_hud := _over_hud(e.global_position)
 			if model.mode == "build" and not over_hud:
 				var r := _stage_ray(pos)
@@ -2196,7 +2251,8 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 				_spine_hover = over_body or arrow != "" or (_spine_hover and _arrow_at(pos, ARROW_NEAR_PX) != "")
 				if _spine_hover and not was_hover:
 					creator_ev("handle_shown", {"kind": "spine_arrows"})
-				view.set_spine_visible(_spine_hover)
+				_first_hover(pos, over_body)
+				view.set_spine_visible(_spine_hover or _bare_active)
 				if _pending_type != "":
 					stage.mouse_default_cursor_shape = Control.CURSOR_CAN_DROP if not view.hit_body(r[0], r[1]).is_empty() else Control.CURSOR_FORBIDDEN
 				else:

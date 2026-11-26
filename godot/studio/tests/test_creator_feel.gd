@@ -81,6 +81,7 @@ func _init() -> void:
 	await t_camera()
 	await t_attach()
 	await t_gizmo()
+	await t_bare()
 	print("creator feel tests: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -368,3 +369,72 @@ func t_gizmo() -> void:
 	var rot0: float = m.doc["parts"][eye].get("rot", 0.0)
 	drag(hs["rot"], hs["c"] + Vector2(hs["rot"].y - hs["c"].y, -(hs["rot"].x - hs["c"].x)).normalized() * hs["c"].distance_to(hs["rot"]), 8)
 	ok(absf(float(m.doc["parts"][eye].get("rot", 0.0)) - rot0) > .3, "the rotate bead still turns the part")
+
+# ------------------------------------------------------------------ 6 bare spine start
+func t_bare() -> void:
+	print("item 6: bare spine start")
+	var sv := SubViewport.new()
+	sv.size = Vector2i(1280, 720)
+	root.add_child(sv)
+	var st = load("res://studio/ui/studio.gd").new()
+	st.bare_start = true
+	sv.add_child(st)
+	await _frames(5)
+	st.set_process(false)
+	st.view.set_process(false)
+	for i in 40:
+		st._process(DT)
+		st.view._process(DT)
+	ok(st.model.doc["parts"].size() == 0, "a new creature has no parts: %d" % st.model.doc["parts"].size())
+	ok(st.model.doc["nodes"].size() >= 4, "...but keeps its spine (%d vertebrae)" % st.model.doc["nodes"].size())
+	ok(st.model.validate()["ok"], "the bare creature is a valid genome")
+	ok(not st.has_changes() and not st.model.can_undo(), "nothing to save or undo yet")
+	ok(st.view.spine_alpha() > .9, "the spine is shown without any hover: %.2f" % st.view.spine_alpha())
+	ok(not st.rail_visible() and st.palette_card.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the left rail is hidden and inert on the first frame")
+	# a mouse move over empty sky changes nothing; the first hover over the body brings the rail
+	var m0 := Vector2(st.stage.size.x * .9, st.stage.size.y * .1)
+	var e := InputEventMouseMotion.new()
+	e.position = m0
+	e.global_position = m0
+	st._stage_input(e)
+	for i in 20:
+		st._process(DT)
+	ok(not st.rail_visible() and st.bare_active(), "hovering empty space does not reveal the rail")
+	var pts: PackedVector3Array = st.view.spine_node_positions()
+	var mid: Vector3 = pts[pts.size() / 2]
+	var sp: Vector2 = st.camera.unproject_position(mid)
+	e = InputEventMouseMotion.new()
+	e.position = sp
+	e.global_position = sp
+	st._stage_input(e)
+	st._process(DT * 3)
+	var a3: float = st.palette_card.modulate.a
+	for i in 20:
+		st._process(DT)
+	await create_timer(.35).timeout       # the reveal is a SceneTree tween (200 ms)
+	note("rail alpha %.2f after the first hover, %.2f later" % [a3, st.palette_card.modulate.a])
+	ok(not st.bare_active() and st.rail_visible(), "the first hover over the creature reveals the rail")
+	ok(st.palette_card.modulate.a > .99 and st.palette_card.mouse_filter == Control.MOUSE_FILTER_STOP, "the rail ends fully visible and live")
+	# the left edge is a hover too
+	var st2 = load("res://studio/ui/studio.gd").new()
+	st2.bare_start = true
+	sv.add_child(st2)
+	await _frames(4)
+	e = InputEventMouseMotion.new()
+	e.position = Vector2(30, 300)
+	e.global_position = e.position
+	st2._stage_input(e)
+	ok(not st2.bare_active(), "hovering the left edge reveals the rail too")
+	# default and nest editors are untouched; studio.tscn turns the bare start on
+	var st3 = load("res://studio/ui/studio.gd").new()
+	sv.add_child(st3)
+	await _frames(4)
+	ok(st3.model.doc["parts"].size() > 0 and st3.rail_visible(), "without the flag the starter keeps its parts and the rail")
+	var scene: Node = (load("res://studio/ui/studio.tscn") as PackedScene).instantiate()
+	ok(scene.bare_start, "studio.tscn starts bare")
+	scene.free()
+	st.queue_free()
+	st2.queue_free()
+	st3.queue_free()
+	sv.queue_free()
+	await _frames(2)
