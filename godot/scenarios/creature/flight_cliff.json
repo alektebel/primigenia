@@ -1,12 +1,13 @@
 {
 	"camera": {},
-	"created": "2026-11-26T19:09:04",
+	"created": "2026-11-27T00:24:23",
 	"engine": {
 		"build": "unknown",
 		"layout": "6749da6312b1383a",
 		"snapshot_version": 3,
 		"stage_version": 5
 	},
+	"first_loop": false,
 	"format": "primigenia.scenario/1",
 	"genome": {
 		"name": "Planeador",
@@ -134,7 +135,7 @@
 			"wet": 0.2
 		}
 	},
-	"hash": "4f36a85de0a40ed9",
+	"hash": "fd74e83b9158e536",
 	"island": {
 		"seed": 1,
 		"terrain_hash": "21bdd31b1ce706a5",

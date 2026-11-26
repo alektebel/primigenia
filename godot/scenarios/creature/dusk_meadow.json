@@ -1,12 +1,13 @@
 {
 	"camera": {},
-	"created": "2026-11-26T19:08:47",
+	"created": "2026-11-27T00:24:05",
 	"engine": {
 		"build": "unknown",
 		"layout": "6749da6312b1383a",
 		"snapshot_version": 3,
 		"stage_version": 5
 	},
+	"first_loop": false,
 	"format": "primigenia.scenario/1",
 	"genome": {
 		"name": "Merodeador",
