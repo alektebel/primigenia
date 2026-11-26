@@ -293,6 +293,8 @@ static func add_radial(setup: Dictionary, data, seed: int, nest: Vector2) -> Dic
 static func apply_starter_parts(world) -> int:
 	return world.apply_legacy(-1, "fauces")
 
+# FL2 starting value: the raider mound's hp (A158; 28 starter bites, tests/test_nest.c; the first-loop e2e checks the time).
+const RAIDER_NEST_HP := 300.0
 # FL1 starting values (A156/A158), verified by test_first_loop on seeds 1/7/42.
 static func hollow_depth(data, p: Vector2) -> float:
 	var mean := 0.0
@@ -326,8 +328,8 @@ static func find_nest_site(data, nest: Vector2, taken: Array, probe = null):
 					return p
 	return null
 
-# FL1 has no C nest state yet. These tags are presentation metadata, not world
-# setup fields; FL2 replaces them with the deterministic nest block.
+# FL2: the nests are in the C setup (setup.nests, CpStageNests): HOME at the player's nest (hp 0, never a target), the grazers' nest, and the
+# raiders' mound (hp RAIDER_NEST_HP, 5 members: the big one leads). `out.first_loop` keeps the presentation tags.
 static func add_first_loop(setup: Dictionary, data, nest: Vector2, seed: int, garfio: Dictionary, probe, out: Dictionary) -> void:
 	var home = find_home(data, nest, probe, 160.0, false) # A158: >=150m; checked by test_first_loop
 	if home == null:
@@ -345,6 +347,16 @@ static func add_first_loop(setup: Dictionary, data, nest: Vector2, seed: int, ga
 	var raider_first: int = setup.wild.size() + 1
 	# Starting HP/radius multipliers from the FL1 brief; FL3's duel tests tune them.
 	_add_loop_group(setup, data, raider, 2, [45, 45, 100, 100, 160], [0.7, 0.7, 1.0, 1.0, 1.4], species[2].profile)
+	var members_of := func(first_index: int, n: int) -> Array:
+		var m := []
+		for i in n:
+			m.append(first_index + i)
+		return m
+	setup["nests"] = [
+		{"kind": 0, "x": nest.x, "z": nest.y, "hp": 0.0, "leader": -1, "members": []},
+		{"kind": 1, "x": grazer.x, "z": grazer.y, "hp": 0.0, "leader": leader - 1, "members": members_of.call(leader - 1, 4)},
+		{"kind": 2, "x": raider.x, "z": raider.y, "hp": RAIDER_NEST_HP, "leader": raider_first - 1 + 4, "members": members_of.call(raider_first - 1, 5)},
+	]
 	out["first_loop"] = {"grazer": {"pos": grazer, "leader": leader}, "raider": {"pos": raider, "first": raider_first}}
 	var fallback := int(nest.distance_to(grazer) < 59.99 or nest.distance_to(grazer) > 90.01 or nest.distance_to(raider) < 59.99 or nest.distance_to(raider) > 90.01)
 	print("first_loop sites island=%s seed=%d grazer=(%.2f,%.2f,%.2f,%.2f) raider=(%.2f,%.2f,%.2f,%.2f) fallback=%d" % [data.island_id, seed,

@@ -1013,6 +1013,8 @@ func _process(delta: float) -> void:
 
 func _profile__process(delta: float) -> void:
 	Clouds.set_time(Time.get_ticks_msec() * 0.001)
+	if first_loop_markers != null and stage != null and not stage.cur.is_empty():
+		first_loop_markers.apply_state(stage.cur.get("nests", []))   # FL2: the raider mound's bar and remains
 	if stage == null or _building:
 		return
 	_sync_controls()
@@ -1165,6 +1167,9 @@ func _click_ground(allow_pick: bool, mouse: Vector2, follow: bool = false) -> vo
 	if allow_pick and not verb_first and stage_ui != null and selected_id > 0:
 		stage_ui.ui.clear_selection()       # a click on empty ground deselects (and walks there); an armed verb keeps its lock
 	var hit = Pointer.ground_hit(camera, mouse, ground, maxf(900.0, chase.distance * 2.0))
+	if hit != null and allow_pick and stage_ui != null and _click_nest(hit):
+		last_click = mouse
+		return
 	if hit != null:
 		if walk_blocked(hit):
 			player_input.clear_destination()
@@ -1177,6 +1182,19 @@ func _click_ground(allow_pick: bool, mouse: Vector2, follow: bool = false) -> vo
 		else:
 			player_input.set_destination(Vector2(hit.x, hit.z))
 			ground_marks.move_marker(hit)
+
+const NEST_CLICK_R := 3.0   # FL2: a click this close to a standing raider mound bites it (the player walks there; C refuses a far one)
+
+## FL2: a ground click on a living mound orders a bite on it (ATTACK on target 3200+k with the bite, move 0). Returns true when it did.
+func _click_nest(hit: Vector3) -> bool:
+	for n in stage.cur.get("nests", []):
+		if str(n.get("state", "")) != "alive" or float(n.get("hp_max", 0.0)) <= 0.0:
+			continue
+		if Vector2(hit.x - float(n.x), hit.z - float(n.z)).length() <= NEST_CLICK_R:
+			player_input.clear_destination()
+			stage_ui._send({"verb": 5, "target": int(n.id), "move": 0}, "bite nest")
+			return true
+	return false
 
 # Deep water (sea, lake, deep river: the C world blocks on them) or ground steeper than the slope ceiling: a click there
 # orders nothing and shows the cut "cannot go there" ring.

@@ -168,6 +168,17 @@ func _spawns(t, script, data, probe, seed_n: int) -> void:
 	t.eq(radii, [42, 42, 60, 60, 84], "raider radius scales 0.7/1/1.4")
 	t.eq(hp, [45, 45, 100, 100, 160], "scout, guard and big starting HP (FL3 tunes)")
 	t.eq(probe.reset(configured), 0, "C accepts FL1 roster")
+	# FL2: the nests are in the C setup and in the state JSON
+	t.eq(configured.nests.size(), 3, "FL2 three nests in the setup (home, grazers, raiders)")
+	t.eq([configured.nests[0].kind, configured.nests[1].kind, configured.nests[2].kind], [0, 1, 2], "FL2 nest kinds")
+	t.eq(configured.nests[2].members.size(), 5, "FL2 raider mound has five members")
+	t.eq(float(configured.nests[2].hp), 300.0, "FL2 raider mound hp 300")
+	var st: Dictionary = probe.state()
+	t.check(st.has("nests") and st.nests.size() == 3, "FL2 state has the nests")
+	t.eq(int(st.nests[2].id), 3202, "FL2 raider nest id 3200+k")
+	t.eq(float(st.nests[0].hp_max), 0.0, "FL2 the home has no hp (never a target)")
+	t.eq(float(st.nests[2].hp_max), 300.0, "FL2 raider mound hp_max in state")
+	t.eq(int(st.nests[2].leader), configured.nests[2].leader + 1, "FL2 big raider leads")
 
 func _markers(t) -> void:
 	var path := "res://game/island/nest_markers.gd"
@@ -177,6 +188,11 @@ func _markers(t) -> void:
 	for kind in ["grazer", "raider"]:
 		var mesh: ArrayMesh = markers.geometry(kind)
 		t.check(absf(mesh.get_aabb().end.y - 2.5) < 0.01, "%s marker top exactly 2.5m" % kind)
+	# FL2: the hp bar model and the remains swap
+	t.check(not markers.bar_model({"hp_max": 0.0, "hp": 0.0, "state": "alive"}).show, "FL2 no bar on a nest without hp")
+	t.eq(markers.bar_model({"hp_max": 300.0, "hp": 75.0, "state": "alive"}), {"show": true, "fill": 0.25}, "FL2 bar fill follows hp")
+	t.check(not markers.bar_model({"hp_max": 300.0, "hp": 0.0, "state": "broken"}).show, "FL2 no bar on broken remains")
+	t.check(markers.remains_geometry("raider").get_aabb().end.y < 0.5, "FL2 remains mesh is flat")
 	markers.free()
 
 class BareTerrain extends RefCounted:

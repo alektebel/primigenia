@@ -88,6 +88,20 @@ Dictionary setup_to_dict(const CpStageSetup &s) {
     }
     d["obstacles"] = obstacles;
     d["secrets"] = int(s.secrets); d["start_clock"] = int(s.start_clock);
+    if (s.n_nests > 0) {
+        // FL2: [{kind 0 home / 1 grazer / 2 raider, x, z, hp, leader (wild index or -1), members (wild indices, 0-based as in "wild")}]
+        Array nests;
+        for (int k = 0; k < s.n_nests; ++k) {
+            const CpStageNestSpawn &n = s.nests[k];
+            Dictionary nd;
+            nd["kind"] = int(n.kind); nd["x"] = double(n.x); nd["z"] = double(n.z); nd["hp"] = double(n.hp); nd["leader"] = int(n.leader);
+            Array members;
+            for (int i = 0; i < 32; ++i) if (n.members & (1u << i)) members.append(i);
+            nd["members"] = members;
+            nests.append(nd);
+        }
+        d["nests"] = nests;
+    }
     if (s.cave.on) {
         Dictionary c;
         c["x"] = double(s.cave.x); c["z"] = double(s.cave.z); c["fx"] = double(s.cave.fx); c["fz"] = double(s.cave.fz);
@@ -108,7 +122,7 @@ bool vec2_from(const Variant &v, float &x, float &z) {
 bool setup_from_dict(const Dictionary &d, CpStageSetup &s) {
     static const char *const known[] = {"seed", "terrain_seed", "terrain", "nest", "flat_height",
                                         "water", "player", "player_legs", "wild", "obstacles",
-                                        "secrets", "start_clock", "cave"};
+                                        "secrets", "start_clock", "cave", "nests"};
     const Array keys = d.keys();
     for (int i = 0; i < keys.size(); ++i) {
         bool ok = false;
@@ -174,6 +188,32 @@ bool setup_from_dict(const Dictionary &d, CpStageSetup &s) {
     }
     if (d.has("secrets")) { if (!cpore::to_int(d["secrets"], 0, 3, n)) return false; s.secrets = int(n); }
     if (d.has("start_clock")) { if (!cpore::to_int(d["start_clock"], 0, CP_STAGE_DAY_TICKS - 1, n)) return false; s.start_clock = int(n); }
+    if (d.has("nests")) {
+        if (d["nests"].get_type() != Variant::ARRAY) return false;
+        const Array nests = d["nests"];
+        if (nests.size() > CP_NEST_MAX) return false;
+        s.n_nests = nests.size();
+        for (int k = 0; k < s.n_nests; ++k) {
+            if (nests[k].get_type() != Variant::DICTIONARY) return false;
+            const Dictionary nd = nests[k];
+            CpStageNestSpawn c{};
+            c.leader = -1;
+            if (nd.has("kind")) { if (!cpore::to_int(nd["kind"], 0, 2, n)) return false; c.kind = int(n); }
+            if (nd.has("x") && !cpore::to_float(nd["x"], c.x)) return false;
+            if (nd.has("z") && !cpore::to_float(nd["z"], c.z)) return false;
+            if (nd.has("hp") && !cpore::to_float(nd["hp"], c.hp)) return false;
+            if (nd.has("leader")) { if (!cpore::to_int(nd["leader"], -1, 31, n)) return false; c.leader = int(n); }
+            if (nd.has("members")) {
+                if (nd["members"].get_type() != Variant::ARRAY) return false;
+                const Array m = nd["members"];
+                for (int i = 0; i < m.size(); ++i) {
+                    if (!cpore::to_int(m[i], 0, 31, n)) return false;
+                    c.members |= 1u << int(n);
+                }
+            }
+            s.nests[k] = c;
+        }
+    }
     if (d.has("cave")) {
         // {x, z, fx, fz} of the terrain cave record (map metres and the outward unit vector); half/length/radius optional (m)
         if (d["cave"].get_type() != Variant::DICTIONARY) return false;
@@ -610,6 +650,22 @@ Dictionary CporeWorld::state() const {
             pack.append(c);
         }
         d["pack"] = pack;
+    }
+    if (w.nests.used) {
+        // FL2: the nests, {id, kind, x, z, hp, hp_max, state, members (world ids), leader (world id, 0 none), fleeing, gone (counts)}
+        static const char *const KIND[] = {"home", "grazer", "raider"};
+        Array nests;
+        for (int k = 0; k < w.nests.n; ++k) {
+            const CpStageNest &n = w.nests.nest[k];
+            Dictionary nd;
+            nd["id"] = CP_NEST_ID + k; nd["kind"] = String(KIND[n.kind]); nd["x"] = double(n.x); nd["z"] = double(n.z);
+            nd["hp"] = double(n.hp); nd["hp_max"] = double(n.hp_max); nd["state"] = String(n.state == CP_NEST_BROKEN ? "broken" : "alive");
+            Array members;
+            for (int i = 0; i < 32; ++i) if (n.members & (1u << i)) members.append(i + 1);
+            nd["members"] = members; nd["leader"] = n.leader + 1;
+            nests.append(nd);
+        }
+        d["nests"] = nests;
     }
     Dictionary combat;
     combat["tick"] = int(w.combat.tick);

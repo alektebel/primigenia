@@ -3,6 +3,8 @@ extends "res://game/tests/first_quest_e2e.gd"
 # Later briefs add raid, nest HP, beats, evolution and both orders to this harness.
 var loop_fight := -1
 var loop_friend := -1
+var loop_nest := -1
+var loop_bites := 0
 var replay_start := PackedByteArray()
 var replay_from := 0
 var spawn_only := false
@@ -73,6 +75,7 @@ func _run() -> void:
 		ui._press(0)
 		await ticks(20)
 	check(loop_fight >= 0, "walking into raider territory starts a fight")
+	await _loop_break_nest()
 	game.stage.paused = true
 	check(game.stage.log_debug.is_empty(), "play uses no debug operations")
 	var replay := CporeWorld.new()
@@ -84,8 +87,52 @@ func _run() -> void:
 			replay.jump()
 		replay.step(input)
 	check(replay.hash() == game.stage.cur.hash, "replay produces the same final hash")
-	print("first_loop seed=%d island=greybox sight=0 fight=%d friend=%d hash=%s" % [seed_n, loop_fight, loop_friend, game.stage.cur.hash])
+	print("first_loop seed=%d island=greybox sight=0 fight=%d friend=%d nest=%d bites=%d hash=%s" % [seed_n, loop_fight, loop_friend, loop_nest, loop_bites, game.stage.cur.hash])
 	_finish()
+
+## FL2: fight what comes, walk to the raider mound and bite it until it breaks (the bite order is the real verb: the click on the mound).
+## The tick of the break is printed (`nest=`); its band is checked in FL5. Fails if the mound does not break, no spines are found, the DNA
+## is not +25 once, or a survivor is still around 400 ticks after.
+func _loop_break_nest() -> void:
+	var started := tick()
+	var mound_id := 3202
+	var dna0 := int(state().social.dna_sources.get("dominate", 0))
+	var nest: Dictionary = {}
+	while tick() - started <= 6000:
+		if int(state().active) >= 0:
+			await _fight_out(tick())
+			continue
+		nest = _mound()
+		if nest.is_empty() or str(nest.state) == "broken":
+			break
+		if int(state().order.verb) != V_ATTACK_ORDER and float(me().stamina) > 12.0:
+			game.stage.queue_order({"verb": 5, "target": mound_id, "move": 0})
+			loop_bites += 1
+		await frames(4)
+	nest = _mound()
+	if check(not nest.is_empty() and str(nest.state) == "broken", "the raider mound breaks (hp %s)" % str(nest.get("hp", "?"))):
+		loop_nest = tick()
+	var found := false
+	for part in state().parts.discovered:
+		if part.id == "pua":
+			found = true
+	check(found, "spines (pua) are found when the mound breaks")
+	check(int(state().social.dna_sources.get("dominate", 0)) - dna0 == 25, "DNA +25 exactly once for the mound")
+	await ticks(450)
+	var gone := 0
+	for id in nest.get("members", []):
+		if bool(ent(int(id)).get("hidden", false)) or bool(ent(int(id)).get("dead", false)):
+			gone += 1
+	check(gone == nest.get("members", []).size(), "all raider survivors are gone or dead 450 ticks after the break (%d of %d)" % [gone, nest.get("members", []).size()])
+	print("first_loop nest seed=%d break_tick=%d bites_ordered=%d dna_dominate=%d" % [seed_n, loop_nest, loop_bites, int(state().social.dna_sources.get("dominate", 0)) - dna0])
+
+const V_ATTACK_ORDER := 5
+
+func _mound() -> Dictionary:
+	for n in state().get("nests", []):
+		if int(n.id) == 3202:
+			return n
+	return {}
 
 func _loop_befriend() -> void:
 	var started := tick()
