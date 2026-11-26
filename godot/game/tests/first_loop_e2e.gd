@@ -55,6 +55,13 @@ func _run() -> void:
 		var screen: Vector2 = island.camera.unproject_position(marker)
 		print("first_loop projection seed=%d kind=%s screen=%s camera=%s" % [seed_n, kind, screen, island.camera.position])
 		check(not island.camera.is_position_behind(marker) and rect.has_point(screen), "%s marker inside spawn view (sight=0)" % kind)
+	check(island.valley_props != null, "greybox valley props exist")
+	if island.valley_props != null:
+		var guard: Node3D = island.valley_props.guard
+		var tip := guard.position + Vector3.UP * 5.0
+		var screen: Vector2 = island.camera.unproject_position(tip)
+		check(not island.camera.is_position_behind(tip) and rect.has_point(screen), "Pass guard silhouette inside spawn view (giant_sight=0)")
+		print("first_loop giant projection seed=%d screen=%s" % [seed_n, screen])
 	await _capture_spawn()
 	if spawn_only:
 		return _finish()
@@ -84,7 +91,7 @@ func _run() -> void:
 			replay.jump()
 		replay.step(input)
 	check(replay.hash() == game.stage.cur.hash, "replay produces the same final hash")
-	print("first_loop seed=%d island=greybox sight=0 fight=%d friend=%d hash=%s" % [seed_n, loop_fight, loop_friend, game.stage.cur.hash])
+	print("first_loop seed=%d island=greybox sight=0 giant_sight=0 fight=%d friend=%d hash=%s" % [seed_n, loop_fight, loop_friend, game.stage.cur.hash])
 	_finish()
 
 func _loop_befriend() -> void:
@@ -126,7 +133,7 @@ func _capture_spawn() -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(evidence_dir)
 	await frames(30)
-	root.get_texture().get_image().save_jpg("%s/fl1-greybox-seed%d.jpg" % [evidence_dir, seed_n], 0.93)
+	root.get_texture().get_image().save_jpg("%s/fl6a-spawn-seed%d.jpg" % [evidence_dir, seed_n], 0.93)
 	# A plan-view capture uses the same built scene, without moving the world.
 	var old: Transform3D = island.camera.transform
 	var centre: Vector2 = island._nest
@@ -151,7 +158,7 @@ func _capture_spawn() -> void:
 			overlay.draw_line(c, s, Color.WHITE, 1.0))
 	overlay.queue_redraw()
 	await frames(3)
-	root.get_texture().get_image().save_jpg("%s/fl1-greybox-map-seed%d.jpg" % [evidence_dir, seed_n], 0.93)
+	root.get_texture().get_image().save_jpg("%s/fl6a-overview-seed%d.jpg" % [evidence_dir, seed_n], 0.93)
 	overlay.queue_free()
 	island.camera.transform = old
 	island.chase_enabled = true
