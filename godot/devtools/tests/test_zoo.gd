@@ -75,7 +75,7 @@ func run(t) -> void:
 	var sw_walk = zw.runners[0].sw
 	var sw_run = zs.runners[0].sw
 	sw_run.set_vis_speed(2.0)   # the console `runvis` facility is still there; the zoo's run mode itself no longer sets it (the C world runs at the real speed since CP_STAGE_VERSION 5)
-	for tick in 50:      # a short straight start: the figure eight loops back at higher speeds
+	for tick in 25:      # a short straight start: the figure eight loops back at higher speeds (50 ticks before the run became 3x the walk)
 		zw.step_ticks(1)
 		zs.step_ticks(1)
 	var d_walk: float = Vector2(zw.stats(0).x - Course.lane_x(0, 1), zw.stats(0).z - Course.START_Z).length()

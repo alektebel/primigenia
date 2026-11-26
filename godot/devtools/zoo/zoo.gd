@@ -91,7 +91,6 @@ func build() -> void:
 		var world = sw.world
 		var ground := func(x: float, z: float) -> float: return world.ground(x, z)
 		sw.ground_fn = ground
-		sw.input_provider = func() -> Dictionary: return {}
 		add_child(sw)
 		var rc := sw.reset(setup)
 		if rc != 0:
@@ -100,6 +99,8 @@ func build() -> void:
 		var r := {"id": id, "sw": sw, "genome": genome, "x0": x0, "legs": int(setup.player_legs), "radius_cm": int(prof.get("radius_cm", 0)),
 			"steps": Course.course(course_name, x0), "si": -1, "t": 0, "laps": 0, "host": null, "label": null, "ground": ground}
 		sw.after_tick = func(state: Dictionary) -> void: _on_tick(r, state)
+		# the C gait byte resets when the body falls or fights, and a course order is sent once: every other tick carries the gait again (CONTINUE keeps the order)
+		sw.input_provider = func() -> Dictionary: return {"verb": 0, "run": 0, "walk": 1} if run_speed <= 1.0 else {"verb": 0, "run": 0}
 		if with_visuals:
 			var host := ActorHost.new()
 			host.name = "Host_%s" % id
