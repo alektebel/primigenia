@@ -25,7 +25,7 @@ var _tx_start := ""
 var dirty := false
 var selected_region := -1             # index into doc.regions (UI state, not in the history)
 
-const STARTER_SEEDS := {"hatchling": "Hatchling", "a_grazer": "Starter A", "b_runner": "Starter B", "c_sprawler": "Starter C", "d_knuckle": "Starter D"}
+const STARTER_SEEDS := {"e_first": "Starter E", "hatchling": "Hatchling", "a_grazer": "Starter A", "b_runner": "Starter B", "c_sprawler": "Starter C", "d_knuckle": "Starter D"}
 const SEEDS := {
 	"Hatchling": {"name": "Hatchling", "nodes": [{"y": 0.256, "z": -0.544, "r": 0.03}, {"y": 0.272, "z": -0.396, "r": 0.033}, {"y": 0.296, "z": -0.247, "r": 0.066}, {"y": 0.32, "z": -0.099, "r": 0.115}, {"y": 0.328, "z": 0.066, "r": 0.135}, {"y": 0.344, "z": 0.215, "r": 0.107}, {"y": 0.4, "z": 0.33, "r": 0.11}, {"y": 0.44, "z": 0.446, "r": 0.134}],
 		"parts": [{"type": "pico", "t": 1, "ang": 0, "size": 0.3}, {"type": "ojo", "t": 0.9, "ang": 0.95, "size": 0.314}, {"type": "pata", "t": 0.44, "ang": 2.1, "w": 0.05, "k": [0.05, -0.091, 0.066], "f": [0.066, -0.223, -0.008]}, {"type": "pata", "t": 0.7, "ang": 2.1, "w": 0.05, "k": [0.041, -0.115, -0.05], "f": [0.058, -0.239, 0.008]}],
@@ -64,7 +64,8 @@ func _init(db: RefCounted = null) -> void:
 	new_from_seed("Merodeador", false)
 
 static func seed_doc(seed_name: String) -> Dictionary:
-	var d: Dictionary = SEEDS[seed_name].duplicate(true)
+	# FL1 keeps one source for the new genome (the other seeds predate it).
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/starters/e_first.json")) if seed_name == "Starter E" else SEEDS[seed_name].duplicate(true)
 	d["schema"] = Genome.SCHEMA
 	d["regions"] = []
 	for part in d.parts:

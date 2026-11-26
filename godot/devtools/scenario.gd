@@ -43,6 +43,7 @@ static func build(stage, ctx: Dictionary, kind: String, scenario_name: String, n
 		"name": scenario_name, "stage": "creature", "kind": kind, "note": note, "created": iso_now(),
 		"engine": {"stage_version": CporeWorld.version(), "snapshot_version": 3, "layout": w.layout(), "build": ctx.get("build", build_text())},
 		"island": ctx.get("island", {}),
+		"first_loop": bool(ctx.get("first_loop", false)),
 		"setup": _jsonable(w.get_setup()),
 		"state": scenario_name.get_file() + ".cpstate", "tick": int(st.tick), "hash": st.hash,
 		"genome": ctx.get("genome", {}),

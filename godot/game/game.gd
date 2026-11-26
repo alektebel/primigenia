@@ -22,7 +22,7 @@ var settings: Dictionary = {"seed": 1, "grass": 252000, "flora_density": -1.0, "
 	"controls/strafe_latch": true, "controls/tank": false, "camera/kick": true,
 	"ui_scale": 1.0, "language": "", "names_always": false, "numbers": false, "strong_outlines": false, "reduced_motion": false,
 	"onboarding": 0, "minimap": true, "edit_anywhere": true, "hint_dig_seen": false,
-	"island": "star", "greybox/look": true,
+	"first_loop": true, "island": "auto", "greybox/look": true,
 	"renderer": "auto", "camera/free_orbit": false}   # auto | forward_plus | compatibility, read at launch by RenderChoice (relaunches into Forward+ on discrete GPUs)
 var terrain: Dictionary = {}
 var data = null          # TerrainData
@@ -233,7 +233,8 @@ func _entry_finished() -> void:
 ## Starts the screen (terrain generation inside it when the terrain is not in memory yet) and then changes to the island.
 ## Every way into the island goes through here (menu, cell bridge, studio, load, --play).
 func enter_island(from: String = "") -> void:
-	var params := TerrainCache.game_params(int(settings.seed), str(settings.island))     # B1: the frozen Star massif (A101); the seed varies micro detail only
+	apply_scenario_settings()
+	var params := TerrainCache.game_params(int(settings.seed), island_choice())     # FL1: greybox for the new loop, Star massif for legacy games
 	var have := data != null and int(terrain.get("seed", settings.seed)) == int(settings.seed) \
 			and str(terrain.get("island_hash", "")) == str(TerrainCache.resolve(params).get("island_hash", "?"))
 	if not have:
@@ -314,8 +315,8 @@ func goto_studio() -> void:
 		push_warning("studio module not present")
 
 # The starter body: ONE LINE to switch it (docs/evidence/godot/starter/README.md). Values: hatchling (today), a_grazer, b_runner, c_sprawler, d_knuckle.
-const STARTER := "b_runner"
-const STARTER_FILES := {"hatchling": "res://game/data/hatchling.json", "a_grazer": "res://game/data/starters/a_grazer.json", "b_runner": "res://game/data/starters/b_runner.json", "c_sprawler": "res://game/data/starters/c_sprawler.json", "d_knuckle": "res://game/data/starters/d_knuckle.json"}
+const STARTER := "e_first"
+const STARTER_FILES := {"e_first": "res://game/data/starters/e_first.json", "hatchling": "res://game/data/hatchling.json", "a_grazer": "res://game/data/starters/a_grazer.json", "b_runner": "res://game/data/starters/b_runner.json", "c_sprawler": "res://game/data/starters/c_sprawler.json", "d_knuckle": "res://game/data/starters/d_knuckle.json"}
 
 # Player genome source: --genome=<path> after "--", else the newest studio_dir/*.json (user://studio) that
 # parses, else the bundled starter hatchling (G78/A29; Merodeador is the adult form and a wild species).
@@ -340,7 +341,7 @@ func player_genome() -> Dictionary:
 					newest_time = t
 	if newest != "":
 		return _read_genome(newest)
-	return _read_genome(STARTER_FILES[STARTER])
+	return _read_genome(STARTER_FILES[STARTER if bool(settings.get("first_loop", false)) else "b_runner"])
 
 func _read_genome(path: String) -> Dictionary:
 	var text := FileAccess.get_file_as_string(path)
@@ -368,3 +369,19 @@ func _read_genome(path: String) -> Dictionary:
 			if not is_finite(float(n[k])):
 				return {}
 	return v
+
+# Explicit island choices override the first-loop default (FL5 ports to Star massif).
+func island_choice() -> String:
+	var choice := str(settings.get("island", "auto"))
+	return choice if choice in ["greybox", "star"] else ("greybox" if bool(settings.get("first_loop", false)) else "star")
+
+# JSON save metadata, not the C snapshot version. Pre-FL1 saves name neither
+# setting and must boot their original Star valley before restoring their state.
+func apply_scenario_settings() -> void:
+	if pending_scenario.is_empty():
+		return
+	var saved: Dictionary = pending_scenario.get("dict", {})
+	settings.first_loop = bool(saved.get("first_loop", false))
+	var saved_island: Dictionary = saved.get("island", {})
+	settings.island = str(saved_island.get("id", "star"))
+	settings.seed = int(saved_island.get("seed", settings.seed))
