@@ -125,7 +125,7 @@ func _capture_spawn() -> void:
 	if evidence_dir == "":
 		return
 	DirAccess.make_dir_recursive_absolute(evidence_dir)
-	await frames(3)
+	await frames(30)
 	root.get_texture().get_image().save_jpg("%s/fl1-greybox-seed%d.jpg" % [evidence_dir, seed_n], 0.93)
 	# A plan-view capture uses the same built scene, without moving the world.
 	var old: Transform3D = island.camera.transform
