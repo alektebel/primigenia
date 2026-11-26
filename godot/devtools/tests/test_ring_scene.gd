@@ -31,6 +31,7 @@ func run(t) -> void:
 	var t0 := Time.get_ticks_msec()
 	var sc := Scene.new()
 	sc.auto_build = false
+	Engine.get_main_loop().root.add_child(sc)
 	var err := sc.build("dummy")
 	var ms := Time.get_ticks_msec() - t0
 	t.eq(err, "", "the arena builds")

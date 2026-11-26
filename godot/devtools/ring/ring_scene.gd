@@ -153,7 +153,7 @@ func _build_scene() -> void:
 	for r in range(5, 40, 5):
 		var lab := Label3D.new()
 		lab.text = "%d m" % r
-		lab.rotation_degrees = Vector3(-90, 0, 0)
+		lab.rotation_degrees = Vector3(-90, 180, 0)
 		lab.pixel_size = 0.012
 		lab.font_size = 36
 		lab.outline_size = 8
@@ -184,10 +184,10 @@ func _build_scene() -> void:
 	font.font_names = PackedStringArray(["monospace"])
 	hud_text_node = _label(font, 13, Vector2(10, 8))
 	help_node = _label(font, 12, Vector2(10, 8))
-	help_node.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	help_node.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	help_node.position = Vector2(-10, 8)
-	help_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	help_node.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	help_node.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	help_node.offset_left = 10.0
+	help_node.offset_bottom = -8.0
 	help_node.text = help_text()
 	bars = Bars.new()
 	bars.session = session
@@ -362,8 +362,7 @@ func _update_camera(_dt: float) -> void:
 		return
 	var look := _target + Vector3(0, 0.8, 0)
 	var dir := Vector3(sin(cam_yaw) * cos(cam_pitch), sin(cam_pitch), cos(cam_yaw) * cos(cam_pitch))
-	camera.position = look + dir * cam_dist
-	camera.look_at(look)
+	camera.look_at_from_position(look + dir * cam_dist, look)
 
 func hud_text() -> String:
 	var st = session.stage
