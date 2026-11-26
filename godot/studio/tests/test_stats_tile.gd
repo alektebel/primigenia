@@ -167,7 +167,7 @@ func t_drift() -> void:
 	tile.flush()
 	var base_walk := float(tile.current.walk)
 	var radius := float(tile.current.radius)
-	var copy := sqrt(.24 * 9.81 * .56 * radius) * 1.87     # what a copied formula would keep saying (the default jog_k, A164)
+	var copy := sqrt(.24 * 9.81 * .56 * radius) * 2.16     # what a copied formula would keep saying (the default jog_k, A164)
 	var op := {"op": 7, "id": 0, "a": idx, "v": .5}
 	tile.probe.extra_ops = [op]
 	tile.request(doc)

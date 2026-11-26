@@ -48,12 +48,12 @@ static float jump_len(int radius_cm,int gait,int *air){
 }
 int main(void){
     for(int j=0;j<256;j++)for(int i=0;i<256;i++)heights[j*256+i]=0;
-    /* 1. starter B (r 0.85 m, hip 0.476 m): walk / run / sprint 2.0 / 6.0 / 9.0 +- 0.1 m/s on flat ground */
-    const float walkB=steady(85,CP_GAIT_WALK,40),runB=steady(85,CP_GAIT_RUN,40),sprintB=steady(85,CP_GAIT_SPRINT,40);
-    printf("starter B (r 0.85): walk %.2f run %.2f sprint %.2f m/s\n",walkB,runB,sprintB);
+    /* 1. the real starters (b_runner, e_first: C profile radius 64 cm, hip 0.358 m): walk / run / sprint 2.0 / 6.0 / 9.0 +- 0.1 m/s on flat ground (owner numbers, M = 2.16) */
+    const float walkB=steady(64,CP_GAIT_WALK,40),runB=steady(64,CP_GAIT_RUN,40),sprintB=steady(64,CP_GAIT_SPRINT,40);
+    printf("real starter (r 0.64): walk %.2f run %.2f sprint %.2f m/s\n",walkB,runB,sprintB);
     CHECK(fabsf(walkB-2.0f)<.1f&&fabsf(runB-6.0f)<.1f&&fabsf(sprintB-9.0f)<.1f);
     /* bodies of other sizes follow sqrt(r) x M (Froude number kept, A39), within 2 % */
-    const int radii[]={45,60,85,150,300};
+    const int radii[]={45,60,64,85,150,300};
     for(unsigned k=0;k<sizeof radii/sizeof *radii;k++){
         const float a=steady(radii[k],CP_GAIT_WALK,50),b=steady(radii[k],CP_GAIT_RUN,50),c=steady(radii[k],CP_GAIT_SPRINT,50);
         printf("  r %.2f m: walk %.2f (law %.2f) run %.2f (law %.2f) sprint %.2f (law %.2f)\n",radii[k]*.01f,a,law(.24f,radii[k]),b,law(2.2f,radii[k]),c,law(2.2f,radii[k])*CP_STAGE_SPRINT_K);
@@ -73,7 +73,7 @@ int main(void){
     reset_w(&w,85);cp_stage_set_walk(&w,1);for(int i=0;i<60;i++)cp_stage_step(&w,&east);CHECK(w.run_stamina==1000&&w.running==CP_GAIT_WALK);
     /* 3. from standing to 95 % of the run speed: 5 ticks (0.5 s). The same measure on main before this change: 5 ticks for a run (set_run) and 6 for the
      * default walk, starter B (the brief said 'about 0.9 s'; the measured value is 0.5-0.6 s, and the new one is inside +-10 % of it plus one tick of resolution) */
-    const int t95=ticks_to_95(85,runB);
+    const int t95=ticks_to_95(64,runB);
     printf("stand to 95 %% of run: %d ticks (%.1f s)\n",t95,t95*.1f);
     CHECK(t95>=5&&t95<=6);
     /* 5. a running jump covers 2.4-3.2 m, a standing one stays under 0.1 m (the jump itself is unchanged: apex 0.8 x hip) */

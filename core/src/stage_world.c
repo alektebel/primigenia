@@ -2196,6 +2196,13 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
         /* CP_STAGE_VERSION 5: run is the default gait, Shift (the sprint latch) is run x CP_STAGE_SPRINT_K, Alt is the walk (the old default).
          * The order's sprint flag and a charge's walk-in are sprints too. */
         float speed=(w->running==CP_GAIT_SPRINT||sprint||charge)?run_v*CP_STAGE_SPRINT_K:(w->running==CP_GAIT_WALK?jog:run_v),stop=sqrtf(clamp(remaining-.08f,0,10000)*12);
+        if(following){
+            /* a big fast body slows for the bends, ramps and the end of a planned path (cp_steer_path_speed); the stop uses its real brake */
+            CpSteerBody pb;cp_steer_creature(&w->motion,&w->player,&pb);
+            const float stop2=sqrtf(clamp(remaining-.08f,0,10000)*1.6f*pb.brk);
+            if(stop2<stop)stop=stop2;
+            speed=cp_steer_path_speed(&pb,(const float (*)[2])w->path,w->n_path,w->path_i,w->player.x,w->player.z,w->player.fx,w->player.fz,w->motion.look_min+w->motion.look_k*w->player.speed,speed,jog);
+        }
         if(stop<speed)speed=stop;
         walk(w,&w->player,dx,dz,speed,jog);
         if((w->running==CP_GAIT_SPRINT||charge)&&length(dx,dz)>0&&w->player.speed>.01f){

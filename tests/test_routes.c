@@ -109,6 +109,7 @@ int main(int argc,char **argv){
         while(!rc&&w.order.verb==CP_STAGE_GO&&ticks<20000){
             float px=w.player.x,pz=w.player.z;
             digest^=cp_stage_step(&w,NULL);digest*=1099511628211ULL;ticks++;
+            if(getenv("ROUTES_TRACE")&&atoi(getenv("ROUTES_TRACE"))==w.player.legs*1000+radius)fprintf(stderr,"t%d x %.2f z %.2f v %.2f f %.2f %.2f blk %d fall %d idx %d/%d\n",ticks,w.player.x,w.player.z,w.player.speed,w.player.fx,w.player.fz,w.blocked_reason,w.falling,w.path_i,w.n_path);
             deep_water|=cp_stage_water_depth(&w,w.player.x,w.player.z)>.7f;
             float d=dist(w.player.x-px,w.player.z-pz);walked+=d;
             if(w.blocked_reason)stalls++;

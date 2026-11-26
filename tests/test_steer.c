@@ -15,7 +15,7 @@ static int checks;
 #define CHECK(c) do{checks++;if(!(c)){fprintf(stderr,"FAIL %s:%d %s\n",__FILE__,__LINE__,#c);return 1;}}while(0)
 
 /* These tests check the steering law at its original scale: the walk gait with M = 1 (accel, brake and grip at their pre-A164 values).
- * The game default (M = 1.87, run) is checked in tests/test_speeds.c. */
+ * The game default (M = 2.16, run) is checked in tests/test_speeds.c. */
 static void legacy(CpStageWorld *world){
     world->motion.jog_k=1;world->motion.accel=7;world->motion.brake=7;world->motion.grip=11.8f;
     cp_stage_set_walk(world,1);

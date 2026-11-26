@@ -42,6 +42,8 @@ float cp_steer_slope(const CpStageMotion *m,const CpSteerBody *b,float grade);
 float cp_steer_tick(const CpStageMotion *m,const CpSteerBody *b,CpSteer *s,float dx,float dz,float wanted,float jog,float slope);
 /* Pure pursuit: the point `look` metres ahead along the polyline (px,pz) -> path[first] -> ... -> path[n-1]. */
 void cp_steer_carrot(const float (*path)[2],int n,int first,float px,float pz,float look,float *ox,float *oz);
+/* The most speed a body can still steer along the planned path (pure pursuit curvature, bends ahead, its real brake); `speed` is what the order asks for. */
+float cp_steer_path_speed(const CpSteerBody *b,const float (*path)[2],int n,int first,float px,float pz,float fx,float fz,float look,float speed,float jog);
 /* Legacy tan(51.6 deg), retained for cost normalization and exact compatibility. A59 bodies use their own grip grade. */
 #define CP_STEER_GRADE_MAX 1.26f
 /* Downhill slide speed (m/s) for a ground gradient magnitude `g`; 0 below the body's slide grade. */

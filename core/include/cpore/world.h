@@ -4,7 +4,7 @@
 #include "cpore/combat.h"
 #include "cpore/ledger.h"
 #include "cpore/creature_types.h"
-#define CP_STAGE_VERSION 5   /* 5: faceoff-1 (one game speed multiplier jog_k 1.87, run is the default gait, Shift sprints, Alt walks); 4: island-realism M3 (static trunks are circle obstacles; the field may carry cover and trunks) */
+#define CP_STAGE_VERSION 5   /* 5: faceoff-1 (one game speed multiplier jog_k 2.16, run is the default gait, Shift sprints, Alt walks); 4: island-realism M3 (static trunks are circle obstacles; the field may carry cover and trunks) */
 /* Roster v9 (T9, docs/plans/creature-loop.md): 32 wild slots. The island setup fills at most CP_STAGE_ROSTER_CAP of them; the rest are
  * reserved so evolving always finds a free slot for the cousin and the nest family can later be backed by C slots (godot/game/island/family.gd).
  * It is a budget, not fixed indices (cp_stage_evolve and the debug spawn take the next free index, setup.n):
@@ -100,8 +100,8 @@ extern const CpStageSpecies CP_STAGE_SPECIES[CP_STAGE_SPECIES_COUNT];
 /* Stage locomotion (PLAN-feel, version 2; speed by body size A39). jog = sqrt(Fr_walk g h)*jog_k, run/sprint = sqrt(sprint_k g h)*jog_k
  * (sprint_k is the run Froude number, 2.2 since A54: starter B runs about 3.2 m/s), wild = the same times wild_k; h = 0.56 * body radius. See stage_world.c. */
 /* The one game speed multiplier M (motion.jog_k, A164): every gait, wild and pack speed and the authored speeds of star/slug/radial pass through it.
- * Starter B (hip 0.476 m): walk 2.0, run 6.0, sprint 9.0 m/s. accel, brake and grip default to their old value x M (about 0.9 s to full speed). */
-#define CP_STAGE_GAME_K 1.87f
+ * The real starters (b_runner, e_first; C profile radius 64 cm, hip 0.358 m): walk 2.0, run 6.0, sprint 9.0 m/s (owner, 2026-11-26). accel, brake and grip default to their old value x M (about 0.9 s to full speed). */
+#define CP_STAGE_GAME_K 2.16f
 #define CP_STAGE_SPRINT_K 1.5f   /* sprint = run x this (starting value, test SP1) */
 /* The player's `running` byte is the gait: */
 enum { CP_GAIT_RUN=0, CP_GAIT_SPRINT=1, CP_GAIT_WALK=2 };

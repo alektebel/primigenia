@@ -451,7 +451,7 @@ static void clamp_prof(CpCombatProfile *p)
     if (p->fire   > CB_PART_MAX_LEVEL) p->fire   = CB_PART_MAX_LEVEL;
     p->hp      = cb_clampf(p->hp, 1.0f, 100000.0f);
     p->stamina = cb_clampf(p->stamina, 1.0f, 100000.0f);
-    p->speed   = cb_clampf(p->speed, 0.5f, 24.0f);   /* the stage's run speed of a big body (A164, x1.87) is above the old cap of 12 */
+    p->speed   = cb_clampf(p->speed, 0.5f, 24.0f);   /* the stage's run speed of a big body (A164, x2.16) is above the old cap of 12 */
     /* 0 stays 0 so the hash can omit the default. Any other value is centimetres. */
     if (p->radius_cm != 0) {
         if (p->radius_cm < CB_RADIUS_CM_MIN) p->radius_cm = CB_RADIUS_CM_MIN;
