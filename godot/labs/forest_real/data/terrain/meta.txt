@@ -1,0 +1,9 @@
+seed 1126
+droplets 2000000
+size 1025
+min_h 6.516
+max_h 112.008
+meadow_cx 20.0
+meadow_cz 70.0
+meadow_rx 190.0
+meadow_rz 130.0

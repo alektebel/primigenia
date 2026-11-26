@@ -1,0 +1,386 @@
+/* Forest real lab terrain generator (A168).
+ *
+ * 1 km x 1 km heightfield, 1025 x 1025 samples at 1 m spacing, shaped by particle hydraulic erosion.
+ * Method: particle ("droplet") erosion with inertia, sediment capacity, deposition and evaporation, after
+ *   - Hans Theobald Beyer, "Implementation of a method for hydraulic erosion" (2015), and Sebastian Lague's write-up of it;
+ *   - Nick McDonald, SimpleHydrology (github.com/weigert/SimpleHydrology, MIT) and SoilMachine: the per-cell discharge
+ *     ("flow tracking") map that every droplet adds to, used here as the moisture / stream-strength field.
+ * Base shape: domain-warped ridged fbm with a meadow clearing and a stream valley carved in before erosion.
+ *
+ * build:  cc -O2 -o terrain_gen terrain_gen.c -lm
+ * run:    terrain_gen <out dir> [seed] [droplets]
+ * writes: height.r32 (float32 LE, metres), control.u32 (Terrain3D control map: base<<27 | overlay<<22 | blend<<14),
+ *         color.rgba8 (macro tint, A = roughness mod 128), flow.r8 (moisture 0..255), stream.txt (path: x z bed_y half_width),
+ *         hill.ppm (preview), meta.txt.
+ * Texture ids: 0 grass, 1 forest floor, 2 rock, 3 moss, 4 mud, 5 river pebbles.
+ */
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define N 1025
+#define HALF 512.0f
+static float H[N * N], FLOW[N * N], MOIST[N * N], DIST[N * N];
+static uint32_t CTRL[N * N];
+static uint8_t COL[N * N * 4];
+
+static uint32_t rng_state = 1;
+static uint32_t rnd(void) { rng_state ^= rng_state << 13; rng_state ^= rng_state >> 17; rng_state ^= rng_state << 5; return rng_state; }
+static float frand(void) { return (rnd() & 0xFFFFFF) / 16777216.0f; }
+
+static uint32_t hash2(int x, int y, uint32_t seed) {
+	uint32_t h = (uint32_t)x * 374761393u + (uint32_t)y * 668265263u + seed * 2246822519u;
+	h = (h ^ (h >> 13)) * 1274126177u;
+	return h ^ (h >> 16);
+}
+static float smooth(float t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+static float sstep(float a, float b, float x) { float t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+static float lerpf(float a, float b, float t) { return a + (b - a) * t; }
+static float clampf(float x, float a, float b) { return x < a ? a : x > b ? b : x; }
+
+static uint32_t SEED = 1126;
+/* gradient noise, range about -1..1 */
+static float gnoise(float x, float y) {
+	int xi = (int)floorf(x), yi = (int)floorf(y);
+	float xf = x - xi, yf = y - yi, v[4];
+	for (int k = 0; k < 4; k++) {
+		int dx = k & 1, dy = k >> 1;
+		uint32_t h = hash2(xi + dx, yi + dy, SEED);
+		float a = (h & 0xFFFF) / 65536.0f * 6.2831853f;
+		v[k] = cosf(a) * (xf - dx) + sinf(a) * (yf - dy);
+	}
+	float u = smooth(xf), w = smooth(yf);
+	return lerpf(lerpf(v[0], v[1], u), lerpf(v[2], v[3], u), w) * 1.4f;
+}
+static float fbm(float x, float y, int oct, float lac, float gain) {
+	float a = 1, s = 0, n = 0;
+	for (int i = 0; i < oct; i++) { s += a * gnoise(x, y); n += a; x *= lac; y *= lac; a *= gain; x += 17.3f; y += 9.1f; }
+	return s / n;
+}
+static float ridged(float x, float y, int oct) {
+	float a = 1, s = 0, n = 0, w = 1;
+	for (int i = 0; i < oct; i++) {
+		float r = 1.0f - fabsf(gnoise(x, y)); r *= r; r *= w;
+		w = clampf(r * 1.6f, 0.0f, 1.0f);
+		s += r * a; n += a; x *= 2.07f; y *= 2.07f; a *= 0.5f; x += 31.7f; y += 3.3f;
+	}
+	return s / n;
+}
+
+/* ---- layout: meadow ellipse and stream path (world metres) ---- */
+#define MEADOW_CX 20.0f
+#define MEADOW_CZ 70.0f
+#define MEADOW_RX 190.0f
+#define MEADOW_RZ 130.0f
+#define PATH_N 9
+static const float PX[PATH_N] = { 300, 250, 160, 70, 30, -20, -90, -200, -330 };
+static const float PZ[PATH_N] = { -520, -360, -200, -60, 40, 140, 250, 380, 520 };
+#define SP 4096
+static float SPX[SP], SPZ[SP], SPB[SP], SPT[SP];
+static int SPN;
+
+static float meadow_d(float x, float z) {
+	float dx = (x - MEADOW_CX) / MEADOW_RX, dz = (z - MEADOW_CZ) / MEADOW_RZ;
+	/* warp the outline so it is not a perfect ellipse */
+	float wob = 0.16f * gnoise(x * 0.011f + 5, z * 0.011f - 3) + 0.07f * gnoise(x * 0.03f, z * 0.03f);
+	return sqrtf(dx * dx + dz * dz) + wob;
+}
+
+static void build_path(void) {
+	/* Catmull-Rom through the control points, plus a meander that fades in downstream */
+	SPN = 0;
+	for (int s = 0; s < PATH_N - 1; s++) {
+		int i0 = s > 0 ? s - 1 : 0, i1 = s, i2 = s + 1, i3 = s + 2 < PATH_N ? s + 2 : PATH_N - 1;
+		for (int k = 0; k < 400 && SPN < SP; k++) {
+			float t = k / 400.0f, t2 = t * t, t3 = t2 * t;
+			float x = 0.5f * ((2 * PX[i1]) + (-PX[i0] + PX[i2]) * t + (2 * PX[i0] - 5 * PX[i1] + 4 * PX[i2] - PX[i3]) * t2 + (-PX[i0] + 3 * PX[i1] - 3 * PX[i2] + PX[i3]) * t3);
+			float z = 0.5f * ((2 * PZ[i1]) + (-PZ[i0] + PZ[i2]) * t + (2 * PZ[i0] - 5 * PZ[i1] + 4 * PZ[i2] - PZ[i3]) * t2 + (-PZ[i0] + 3 * PZ[i1] - 3 * PZ[i2] + PZ[i3]) * t3);
+			SPX[SPN] = x; SPZ[SPN] = z; SPN++;
+		}
+	}
+	/* meander: offset perpendicular to the path */
+	static float ox[SP], oz[SP];
+	memcpy(ox, SPX, sizeof(ox)); memcpy(oz, SPZ, sizeof(oz));
+	float acc = 0;
+	for (int i = 0; i < SPN; i++) {
+		int a = i > 8 ? i - 8 : 0, b = i + 8 < SPN ? i + 8 : SPN - 1;
+		float tx = ox[b] - ox[a], tz = oz[b] - oz[a], l = sqrtf(tx * tx + tz * tz) + 1e-6f;
+		tx /= l; tz /= l;
+		acc += 1.0f;
+		float m = 16.0f * sinf(acc * 0.0105f) + 6.0f * sinf(acc * 0.027f + 1.3f);
+		SPX[i] = ox[i] - tz * m; SPZ[i] = oz[i] + tx * m;
+		SPT[i] = acc;
+	}
+}
+
+/* distance to the stream polyline and the bed height at the nearest point */
+static float stream_query(float x, float z, float *bed) {
+	float best = 1e9f; int bi = 0;
+	for (int i = 0; i < SPN; i += 2) {
+		float dx = SPX[i] - x, dz = SPZ[i] - z, d = dx * dx + dz * dz;
+		if (d < best) { best = d; bi = i; }
+	}
+	if (bed) *bed = SPB[bi];
+	return sqrtf(best);
+}
+
+static float height_base(float x, float z) {
+	/* domain warp */
+	float wx = x + 90.0f * fbm(x * 0.004f + 11, z * 0.004f + 7, 3, 2.0f, 0.5f);
+	float wz = z + 90.0f * fbm(x * 0.004f - 5, z * 0.004f + 19, 3, 2.0f, 0.5f);
+	float md = meadow_d(x, z);
+	float mount = sstep(0.95f, 2.1f, md);                 /* 0 in the clearing, 1 in the hills */
+	float far = sstep(1.8f, 4.0f, md);
+	float ridge = ridged(wx * 0.0045f, wz * 0.0045f, 5);        /* ~220 m features */
+	float rolling = fbm(wx * 0.011f, wz * 0.011f, 5, 2.0f, 0.5f);
+	float h = 14.0f + 5.5f * fbm(x * 0.02f, z * 0.02f, 4, 2.0f, 0.5f);          /* gently rolling meadow */
+	float hills = 12.0f * (rolling + 0.4f) + 46.0f * ridge;
+	h = lerpf(h, 14.0f + hills, mount);
+	h += 16.0f * far * (ridge + 0.2f);
+	/* a long soft rise towards the north-east and west so the aerial view has a skyline */
+	h += 18.0f * sstep(-100, -520, z) * 0 + 26.0f * sstep(-150.0f, -512.0f, z) + 10.0f * sstep(250.0f, 512.0f, fabsf(x));
+	return h;
+}
+
+/* ---- erosion ---- */
+#define INERTIA 0.05f
+#define CAPACITY 5.0f
+#define MIN_SLOPE 0.01f
+#define DEPOSIT 0.25f
+#define ERODE 0.07f
+#define MAX_STEP 0.12f /* max metres removed per droplet step: keeps gullies from digging runaway pits on 1 m cells */
+#define EVAP 0.012f
+#define GRAV 4.0f
+#define MAX_LIFE 110
+#define BRUSH 4
+#define MARGIN 12 /* droplets stop at the border and nothing erodes there (it would dig a runaway pit) */
+static float brush_w[(2 * BRUSH + 1) * (2 * BRUSH + 1)];
+static int brush_dx[(2 * BRUSH + 1) * (2 * BRUSH + 1)], brush_dy[(2 * BRUSH + 1) * (2 * BRUSH + 1)];
+static int brush_n;
+
+static void init_brush(void) {
+	float sum = 0; brush_n = 0;
+	for (int dy = -BRUSH; dy <= BRUSH; dy++)
+		for (int dx = -BRUSH; dx <= BRUSH; dx++) {
+			float d = sqrtf((float)(dx * dx + dy * dy));
+			if (d <= BRUSH) { brush_dx[brush_n] = dx; brush_dy[brush_n] = dy; brush_w[brush_n] = BRUSH - d; sum += BRUSH - d; brush_n++; }
+		}
+	for (int i = 0; i < brush_n; i++) brush_w[i] /= sum;
+}
+
+static void height_grad(float px, float py, float *h, float *gx, float *gy) {
+	int x = (int)px, y = (int)py;
+	float u = px - x, v = py - y;
+	float h00 = H[y * N + x], h10 = H[y * N + x + 1], h01 = H[(y + 1) * N + x], h11 = H[(y + 1) * N + x + 1];
+	*gx = (h10 - h00) * (1 - v) + (h11 - h01) * v;
+	*gy = (h01 - h00) * (1 - u) + (h11 - h10) * u;
+	*h = h00 * (1 - u) * (1 - v) + h10 * u * (1 - v) + h01 * (1 - u) * v + h11 * u * v;
+}
+
+static void erode_droplet(void) {
+	float px = MARGIN + frand() * (N - 2 * MARGIN - 1), py = MARGIN + frand() * (N - 2 * MARGIN - 1);
+	float dx = 0, dy = 0, speed = 1, water = 1, sediment = 0;
+	for (int life = 0; life < MAX_LIFE; life++) {
+		int ix = (int)px, iy = (int)py;
+		float u = px - ix, v = py - iy;
+		float h, gx, gy;
+		height_grad(px, py, &h, &gx, &gy);
+		dx = dx * INERTIA - gx * (1 - INERTIA);
+		dy = dy * INERTIA - gy * (1 - INERTIA);
+		float len = sqrtf(dx * dx + dy * dy);
+		if (len < 1e-5f) { float a = frand() * 6.2831853f; dx = cosf(a); dy = sinf(a); len = 1; }
+		dx /= len; dy /= len;
+		float npx = px + dx, npy = py + dy;
+		if (npx < MARGIN || npx >= N - MARGIN || npy < MARGIN || npy >= N - MARGIN) break;
+		float nh, ngx, ngy;
+		height_grad(npx, npy, &nh, &ngx, &ngy);
+		float dh = nh - h;
+		/* SimpleHydrology style discharge: every cell visited accumulates the droplet's water */
+		FLOW[iy * N + ix] += water;
+		float cap = fmaxf(-dh, MIN_SLOPE) * speed * water * CAPACITY;
+		if (sediment > cap || dh > 0) {
+			float amt = (dh > 0) ? fminf(dh, sediment) : (sediment - cap) * DEPOSIT;
+			sediment -= amt;
+			H[iy * N + ix] += amt * (1 - u) * (1 - v);
+			H[iy * N + ix + 1] += amt * u * (1 - v);
+			H[(iy + 1) * N + ix] += amt * (1 - u) * v;
+			H[(iy + 1) * N + ix + 1] += amt * u * v;
+		} else {
+			float edge = fminf(fminf(px, N - 1 - px), fminf(py, N - 1 - py));
+			float fade = sstep(MARGIN, MARGIN + 60.0f, edge); /* drainage to the border would dig a pit: fade erosion out near it */
+			float amt = fminf(fminf((cap - sediment) * ERODE, -dh), MAX_STEP) * fade;
+			for (int i = 0; i < brush_n; i++) {
+				int cx = ix + brush_dx[i], cy = iy + brush_dy[i];
+				if (cx < 0 || cy < 0 || cx >= N || cy >= N) continue;
+				float w = amt * brush_w[i];
+				/* soil does not erode below a hard cap per step, keeps ridges crisp */
+				H[cy * N + cx] -= w;
+			}
+			sediment += amt;
+		}
+		speed = sqrtf(fmaxf(speed * speed + (-dh) * GRAV, 0.0f));
+		water *= (1 - EVAP);
+		px = npx; py = npy;
+	}
+}
+
+static void blur(float *a, int r, int passes) {
+	static float t[N * N];
+	for (int p = 0; p < passes; p++) {
+		for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+			float s = 0; int c = 0;
+			for (int k = -r; k <= r; k++) { int xx = x + k; if (xx >= 0 && xx < N) { s += a[y * N + xx]; c++; } }
+			t[y * N + x] = s / c;
+		}
+		for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+			float s = 0; int c = 0;
+			for (int k = -r; k <= r; k++) { int yy = y + k; if (yy >= 0 && yy < N) { s += t[yy * N + x]; c++; } }
+			a[y * N + x] = s / c;
+		}
+	}
+}
+
+static float slope_deg(int x, int y) {
+	int xa = x > 0 ? x - 1 : x, xb = x < N - 1 ? x + 1 : x, ya = y > 0 ? y - 1 : y, yb = y < N - 1 ? y + 1 : y;
+	float gx = (H[y * N + xb] - H[y * N + xa]) / (xb - xa), gy = (H[yb * N + x] - H[ya * N + x]) / (yb - ya);
+	return atanf(sqrtf(gx * gx + gy * gy)) * 57.29578f;
+}
+
+int main(int argc, char **argv) {
+	if (argc < 2) { fprintf(stderr, "usage: %s <out dir> [seed] [droplets]\n", argv[0]); return 1; }
+	const char *out = argv[1];
+	SEED = argc > 2 ? (uint32_t)atoi(argv[2]) : 1126;
+	long drops = argc > 3 ? atol(argv[3]) : 2200000;
+	rng_state = SEED * 2654435761u | 1;
+	build_path();
+	/* bed height along the path: falls from 30 m upstream to 6 m at the exit, then a bit of noise */
+	for (int i = 0; i < SPN; i++) {
+		float t = (float)i / (SPN - 1);
+		SPB[i] = lerpf(34.0f, 6.5f, powf(t, 0.8f));
+	}
+	for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+		float wx = x - HALF, wz = y - HALF;
+		float h = height_base(wx, wz);
+		float bed; float d = stream_query(wx, wz, &bed);
+		/* stream valley: V profile around the bed, wide in the hills, shallow in the meadow */
+		float md = meadow_d(wx, wz);
+		float bank = lerpf(0.045f, 0.012f, 1.0f - sstep(0.4f, 1.2f, md)); /* slope of the valley wall */
+		float valley = bed + 0.6f + d * d * bank * 0.5f + d * 0.05f;
+		float wgt = 1.0f - sstep(14.0f, 85.0f, d);
+		if (valley < h) h = lerpf(h, valley, wgt);
+		else h = lerpf(h, fminf(h, valley + 2.0f), wgt * 0.5f);
+		H[y * N + x] = h;
+	}
+	init_brush();
+	for (long i = 0; i < drops; i++) {
+		erode_droplet();
+		if ((i % 400000) == 0) fprintf(stderr, "droplets %ld/%ld\n", i, drops);
+	}
+	/* settle: very light smoothing so single-cell spikes from deposition vanish */
+	{
+		static float t[N * N];
+		for (int y = 1; y < N - 1; y++) for (int x = 1; x < N - 1; x++) {
+			float s = H[y * N + x] * 4 + H[y * N + x - 1] + H[y * N + x + 1] + H[(y - 1) * N + x] + H[(y + 1) * N + x];
+			t[y * N + x] = s / 8.0f;
+		}
+		for (int y = 1; y < N - 1; y++) for (int x = 1; x < N - 1; x++) H[y * N + x] = lerpf(H[y * N + x], t[y * N + x], 0.6f);
+	}
+	/* hard channel carve: the stream bed the water ribbon follows, so the water always sits in a trough */
+	for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+		float wx = x - HALF, wz = y - HALF, bed;
+		float d = stream_query(wx, wz, &bed);
+		DIST[y * N + x] = d;
+		float md = meadow_d(wx, wz);
+		float chw = lerpf(2.2f, 3.6f, 1.0f - sstep(0.4f, 1.3f, md)); /* channel half width */
+		if (d < chw + 5.0f) {
+			float prof = bed + sstep(0.0f, chw, d) * 0.55f + 0.0f; /* bed lower in the middle */
+			float w = 1.0f - sstep(chw * 0.6f, chw + 5.0f, d);
+			H[y * N + x] = lerpf(H[y * N + x], fminf(H[y * N + x], prof + (d > chw ? (d - chw) * 0.35f : 0)), w);
+		}
+	}
+	/* moisture from discharge: log scale, blurred; plus proximity to the stream */
+	{
+		float mx = 0;
+		for (int i = 0; i < N * N; i++) { FLOW[i] = logf(1.0f + FLOW[i]); if (FLOW[i] > mx) mx = FLOW[i]; }
+		memcpy(MOIST, FLOW, sizeof(MOIST));
+		blur(MOIST, 2, 2);
+		float m2 = 0; for (int i = 0; i < N * N; i++) if (MOIST[i] > m2) m2 = MOIST[i];
+		for (int i = 0; i < N * N; i++) MOIST[i] = clampf(MOIST[i] / (0.7f * m2), 0, 1);
+	}
+	/* control, colour */
+	for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+		int i = y * N + x;
+		float wx = x - HALF, wz = y - HALF;
+		float s = slope_deg(x, y);
+		float md = meadow_d(wx, wz);
+		float meadow = 1.0f - sstep(0.80f, 1.02f, md);
+		float d = DIST[i];
+		float nz = gnoise(wx * 0.08f, wz * 0.08f) * 0.5f + 0.5f;
+		float nz2 = gnoise(wx * 0.021f + 40, wz * 0.021f) * 0.5f + 0.5f;
+		float m = clampf(MOIST[i] + clampf(1.0f - d / 40.0f, 0, 1) * 0.6f, 0, 1);
+		int base = (meadow + (nz - 0.5f) * 0.3f > 0.5f) ? 0 : 1;
+		int ov = base; float bl = 0;
+		float rockw = sstep(30.0f + 4.0f * (nz - 0.5f), 41.0f, s) + sstep(60.0f, 120.0f, H[i]) * sstep(18.0f, 30.0f, s);
+		rockw = clampf(rockw, 0, 1);
+		float mossw = (base == 1) ? sstep(0.35f, 0.8f, m) * (0.5f + 0.5f * nz2) * (1.0f - sstep(24.0f, 34.0f, s)) : 0;
+		float mudw = sstep(14.0f, 3.5f, d) * (1.0f - rockw);  /* wet bank */
+		float peb = sstep(4.2f, 2.0f, d);
+		if (peb > 0.05f) { base = 5; ov = 4; bl = clampf(1.0f - peb, 0, 1) * 0.0f + (d > 3.0f ? (d - 3.0f) / 1.2f : 0); }
+		else if (rockw > 0.08f) { ov = 2; bl = rockw; }
+		else if (mudw > 0.1f) { ov = 4; bl = mudw * 0.9f; }
+		else if (mossw > 0.1f) { ov = 3; bl = mossw * 0.85f; }
+		else if (base == 0 && meadow < 0.9f) { ov = 1; bl = (1.0f - meadow) * 0.9f; }
+		else if (base == 1 && meadow > 0.1f) { ov = 0; bl = meadow * 0.6f; }
+		if (bl > 1) bl = 1;
+		CTRL[i] = ((uint32_t)base << 27) | ((uint32_t)ov << 22) | ((uint32_t)(bl * 255.0f) << 14);
+		/* macro tint: meadow golden-green patches, forest darker and cooler */
+		float tr = lerpf(0.62f, 1.10f, meadow), tg = lerpf(0.68f, 1.06f, meadow), tb = lerpf(0.60f, 0.70f, meadow);
+		float patch = nz2 * 0.35f + 0.82f;
+		tr *= patch; tg *= patch; tb *= patch * 0.98f;
+		if (base == 5 || ov == 4) { tr = tg = tb = 0.85f; }
+		if (ov == 2 && bl > 0.5f) { tr = tg = tb = 0.95f; }
+		COL[i * 4 + 0] = (uint8_t)clampf(tr * 140.0f, 0, 255);
+		COL[i * 4 + 1] = (uint8_t)clampf(tg * 140.0f, 0, 255);
+		COL[i * 4 + 2] = (uint8_t)clampf(tb * 140.0f, 0, 255);
+		COL[i * 4 + 3] = 128;
+	}
+	char p[1024];
+	FILE *f;
+	snprintf(p, sizeof p, "%s/height.r32", out); f = fopen(p, "wb"); fwrite(H, 4, N * N, f); fclose(f);
+	snprintf(p, sizeof p, "%s/control.u32", out); f = fopen(p, "wb"); fwrite(CTRL, 4, N * N, f); fclose(f);
+	snprintf(p, sizeof p, "%s/color.rgba8", out); f = fopen(p, "wb"); fwrite(COL, 1, N * N * 4, f); fclose(f);
+	{
+		static uint8_t fl[N * N];
+		for (int i = 0; i < N * N; i++) fl[i] = (uint8_t)(MOIST[i] * 255.0f);
+		snprintf(p, sizeof p, "%s/flow.r8", out); f = fopen(p, "wb"); fwrite(fl, 1, N * N, f); fclose(f);
+	}
+	snprintf(p, sizeof p, "%s/stream.txt", out); f = fopen(p, "w");
+	for (int i = 0; i < SPN; i += 6) {
+		float wx = SPX[i], wz = SPZ[i];
+		int ix = (int)clampf(wx + HALF, 0, N - 1), iy = (int)clampf(wz + HALF, 0, N - 1);
+		float md = meadow_d(wx, wz);
+		fprintf(f, "%.2f %.2f %.3f %.2f\n", wx, wz, SPB[i] + 0.55f, lerpf(2.2f, 3.6f, 1.0f - sstep(0.4f, 1.3f, md)) * 0.95f);
+		(void)ix; (void)iy;
+	}
+	fclose(f);
+	float mn = 1e9, mxh = -1e9;
+	for (int i = 0; i < N * N; i++) { if (H[i] < mn) mn = H[i]; if (H[i] > mxh) mxh = H[i]; }
+	snprintf(p, sizeof p, "%s/meta.txt", out); f = fopen(p, "w");
+	fprintf(f, "seed %u\ndroplets %ld\nsize %d\nmin_h %.3f\nmax_h %.3f\nmeadow_cx %.1f\nmeadow_cz %.1f\nmeadow_rx %.1f\nmeadow_rz %.1f\n", SEED, drops, N, mn, mxh, MEADOW_CX, MEADOW_CZ, MEADOW_RX, MEADOW_RZ);
+	fclose(f);
+	/* hillshade preview */
+	snprintf(p, sizeof p, "%s/hill.ppm", out); f = fopen(p, "wb"); fprintf(f, "P6\n%d %d\n255\n", N, N);
+	for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+		int xa = x > 0 ? x - 1 : x, xb = x < N - 1 ? x + 1 : x, ya = y > 0 ? y - 1 : y, yb = y < N - 1 ? y + 1 : y;
+		float gx = (H[y * N + xb] - H[y * N + xa]) * 0.5f, gy = (H[yb * N + x] - H[ya * N + x]) * 0.5f;
+		float sh = clampf(0.5f + (-gx * 0.7f - gy * 0.7f) * 0.3f, 0, 1);
+		float hh = clampf((H[y * N + x] - mn) / (mxh - mn), 0, 1);
+		uint8_t px[3] = { (uint8_t)(sh * 200 * (0.6f + 0.4f * hh)), (uint8_t)(sh * 210), (uint8_t)(sh * 170 + (DIST[y * N + x] < 4 ? 80 : 0)) };
+		fwrite(px, 1, 3, f);
+	}
+	fclose(f);
+	printf("height %.1f .. %.1f m\n", mn, mxh);
+	return 0;
+}
