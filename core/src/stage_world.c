@@ -2587,7 +2587,7 @@ uint64_t cp_stage_replay_run(const CpStageSetup *setup,const uint8_t *snapshot,s
     for(uint32_t k=0;k<ticks;k++){
         const uint32_t tick=first+k;
         while(dcursor<dbg_count&&dbg[dcursor].tick==tick)cp_stage_debug(&replay,&dbg[dcursor++].d);
-        while(rcursor<run_count&&runs[rcursor].tick==tick){cp_stage_set_run(&replay,runs[rcursor].on&1);if(runs[rcursor].on&2)cp_stage_jump(&replay);rcursor++;}
+        while(rcursor<run_count&&runs[rcursor].tick==tick){cp_stage_set_run(&replay,runs[rcursor].on&1);cp_stage_set_walk(&replay,(runs[rcursor].on&4)!=0);if(runs[rcursor].on&2)cp_stage_jump(&replay);rcursor++;}
         while(cursor<count&&log[cursor].tick==tick)cp_stage_order(&replay,&log[cursor++].input);
         uint64_t hash=cp_stage_step(&replay,NULL);
         if(hashes)hashes[k]=hash;

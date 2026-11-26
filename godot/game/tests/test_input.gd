@@ -34,7 +34,15 @@ func run(t) -> void:
 	var inp = PlayerInput.new()
 	inp.keys_override = {"forward": true, "back": false, "left": false, "right": false, "sprint": true}
 	var s: Dictionary = inp.sample()
-	t.eq([s.verb, s.hx, s.hz, s.sprint], [3, 0, -32767, 1], "W with view yaw 0 heads -Z, sprinting")
+	# CP_STAGE_VERSION 5: the order's sprint flag is retired; Ctrl (the old sprint key) is an alias of Shift and sends the sprint latch in `run`
+	t.eq([s.verb, s.hx, s.hz, s.sprint, s.run], [3, 0, -32767, 0, 1], "W with view yaw 0 heads -Z, sprinting (Ctrl = Shift: run latch 1)")
+	var wk = PlayerInput.new()
+	wk.keys_override = {"forward": true, "back": false, "left": false, "right": false, "sprint": false, "walk": true}
+	var ws: Dictionary = wk.sample()
+	t.check(int(ws.get("walk", 0)) == 1 and int(ws.run) == 0, "Alt held: the walk gait, no sprint")
+	var wr = PlayerInput.new()
+	wr.keys_override = {"forward": true, "back": false, "left": false, "right": false, "sprint": false, "run": true, "walk": true}
+	t.check(int(wr.sample().run) == 1, "Shift and Alt together: the sprint latch is sent (C: sprint wins over walk)")
 	# Run (Shift): its own intent, apart from the legacy sprint; exhaustion needs a release before running restarts
 	var rk := {"forward": true, "back": false, "left": false, "right": false, "sprint": false, "run": true}
 	var ri = PlayerInput.new()

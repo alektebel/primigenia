@@ -591,7 +591,7 @@ extern const int CP_STAGE_PARAM_COUNT;
 uint64_t cp_stage_replay_ex(const CpStageSetup *setup,const uint8_t *snapshot,size_t snap_len,const CpStageField *field,
                             const CpStageLogEntry *log,int count,const CpStageDebugEntry *dbg,int dbg_count,
                             uint32_t ticks,uint64_t *hashes);
-/* Input log v4/v5: bit 0 of `on` is the run toggle of a tick, bit 1 (v5) a jump requested that tick (cp_stage_jump after set_run). Run toggle (`on` 0/1, applied with cp_stage_set_run after that tick's debug ops, before its order and
+/* Input log v4/v5: bit 0 of `on` is the run toggle of a tick (the sprint latch since CP_STAGE_VERSION 5), bit 1 (v5) a jump requested that tick (cp_stage_jump after set_run), bit 2 (v5) Alt held (cp_stage_set_walk after set_run). Run toggle (`on` 0/1, applied with cp_stage_set_run after that tick's debug ops, before its order and
  * step, as the Godot session does). Entries carry absolute world ticks, ascending. cp_stage_replay_ex is this with no run entries. */
 typedef struct { uint32_t tick; int32_t on; } CpStageRunEntry;
 uint64_t cp_stage_replay_run(const CpStageSetup *setup,const uint8_t *snapshot,size_t snap_len,const CpStageField *field,
