@@ -78,8 +78,8 @@ int main(void){
     CHECK(t95>=5&&t95<=6);
     /* 5. a running jump covers 2.4-3.2 m, a standing one stays under 0.1 m (the jump itself is unchanged: apex 0.8 x hip) */
     printf("jump (r cm, gait): length m / air ticks\n");
-    const int jr[]={60,85};
-    for(int k=0;k<2;k++){
+    const int jr[]={60,85,64};   /* 64 cm is the C profile radius of the real starters (b_runner, e_first) */
+    for(int k=0;k<3;k++){
         int a0,a1,a2,a3;
         const float lw=jump_len(jr[k],CP_GAIT_WALK,&a0),lr=jump_len(jr[k],CP_GAIT_RUN,&a1),ls=jump_len(jr[k],CP_GAIT_SPRINT,&a2),lz=jump_len(jr[k],3,&a3);
         printf("  r %d: walk %.2f m (%d ticks), run %.2f m (%d), sprint %.2f m (%d), standing %.2f m (%d)\n",jr[k],lw,a0,lr,a1,ls,a2,lz,a3);
@@ -87,7 +87,8 @@ int main(void){
          * is 0.56 s of air, rounded up to the 10 Hz tick), so at 5.99 m/s it is 3.59 m, over the band. The jump is not changed (owner A166): it is
          * reported, and checked here only as run speed x airtime. */
         if(jr[k]==60)CHECK(lr>=2.4f&&lr<=3.2f);
-        CHECK(fabsf(lr-(k?runB:5.04f)*.1f*a1)<.08f*lr);
+        if(jr[k]==64)CHECK(lr>=2.4f&&lr<=3.2f);
+        CHECK(fabsf(lr-steady(jr[k],CP_GAIT_RUN,40)*.1f*a1)<.08f*lr);
         CHECK(lz<.1f);
         CHECK(lw<lr&&lr<ls);
     }
