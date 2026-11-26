@@ -1,0 +1,190 @@
+extends RefCounted
+# FL1 step 0: authored geometry, full-resolution generation and cache separation.
+const Cache := preload("res://game/island/terrain_cache.gd")
+const Data := preload("res://game/island/terrain_data.gd")
+
+func run(t) -> void:
+	_starter(t)
+	_settings(t)
+	_markers(t)
+	_no_climate(t)
+	var path := "res://game/data/islands/greybox.isl"
+	if not t.check(FileAccess.file_exists(path), "greybox blob shipped"):
+		return
+	var blob := FileAccess.get_file_as_bytes(path)
+	var info: Dictionary = CporeTerrain.island_info(blob)
+	if not t.eq(info.get("error", -1), 0, "greybox blob parses"):
+		return
+	t.eq(info.id, "greybox", "greybox id")
+	for seed_n in [1, 7, 42]:
+		var params: Dictionary = Cache.game_params(seed_n, "greybox")
+		t.check(Cache.cache_path(params) != Cache.cache_path(Cache.game_params(seed_n)), "islands have separate cache keys")
+		var started := Time.get_ticks_msec()
+		var entry: Dictionary = Cache.build(params, CporeTerrain.new(), "", false)
+		var ms := Time.get_ticks_msec() - started
+		if not t.eq(entry.get("error", -1), 0, "greybox generates seed %d" % seed_n):
+			continue
+		t.check(ms <= 10000, "W13 generation + maps <= 10s (got %dms)" % ms)
+		var data := Data.new()
+		data.setup(entry, false)
+		var points := [Vector2.ZERO, Vector2(-65, -37.5), Vector2(65, -37.5), Vector2(0, -500)]
+		var heights := []
+		var depths := []
+		for i in points.size():
+			var p: Vector2 = points[i]
+			var h: float = data.ground(p.x, p.y)
+			heights.append(snappedf(h, 0.01))
+			t.check(h > 1.0 and not data.is_pond_at(p.x, p.y), "landmark %d dry seed %d" % [i, seed_n])
+			if i < 3:
+				var mean := 0.0
+				for k in 16:
+					var a := k * TAU / 16.0
+					mean += data.ground(p.x + cos(a) * 30, p.y + sin(a) * 30) / 16.0
+				depths.append(snappedf(mean - h, 0.01))
+				t.check(mean - h >= 1.5, "hollow %d depth %.2f seed %d" % [i, mean - h, seed_n])
+			else:
+				t.check(h > 65, "needle rises above gentle ground")
+		var pond := Vector2(0, 40)
+		t.check(data.is_pond_at(pond.x, pond.y), "small home pond seed %d" % seed_n)
+		_sites(t, data, entry, seed_n)
+		print("first_loop geometry seed=%d ms=%d heights=%s depths=%s pond=%.2f" % [seed_n, ms, heights, depths, data.ground(pond.x, pond.y)])
+
+func _starter(t) -> void:
+	var path := "res://game/data/starters/e_first.json"
+	if not t.check(FileAccess.file_exists(path), "e_first starter exists"):
+		return
+	var profile_script := preload("res://game/stage/profile.gd")
+	var genome := profile_script.load_json(path)
+	var manifest := profile_script.load_json("res://game/data/parts.json")
+	var converted := profile_script.from_studio(genome, manifest)
+	if not t.check(converted.ok, "starter projects to combat profile"):
+		return
+	var legs := 0
+	for part in genome.parts:
+		if part.type == "pata":
+			legs += 2
+	t.eq(legs, 4, "starter has four legs")
+	var model := preload("res://studio/model.gd")
+	t.check(model.STARTER_SEEDS.has("e_first"), "creator recognizes first-loop starter")
+	var base := profile_script.from_studio(profile_script.load_json("res://game/data/starters/b_runner.json"), manifest)
+	t.check(absf(float(converted.profile.radius_cm) / float(base.profile.radius_cm) - 1.0) <= 0.1, "starter keeps runner radius within 10 percent")
+	var world := CporeWorld.new()
+	var setup: Dictionary = CporeWorld.default_setup(1)
+	setup.player = converted.profile
+	t.eq(world.reset(setup), 0, "starter world reset")
+	t.eq(world.state().loadout.known, 1 << 0, "starter knows bite only (CB_BITE=0)")
+	var setup_script := preload("res://game/stage/stage_setup.gd")
+	if not t.check(setup_script.new().has_method("apply_starter_parts"), "new game grants the jaws through legacy API"):
+		return
+	t.eq(setup_script.new().call("apply_starter_parts", world), 0, "starting jaws accepted")
+	var owned := false
+	for part in world.state().parts.discovered:
+		if part.id == "fauces":
+			owned = part.owned and int(part.level) == 1
+	t.check(owned, "fauces owned at level one in the shop")
+
+func _settings(t) -> void:
+	var script = load("res://game/game.gd")
+	var game = script.new()
+	t.check(bool(game.settings.get("first_loop", false)), "fresh settings enable first loop")
+	if not t.check(game.has_method("island_choice"), "island setting resolves first-loop default"):
+		game.free()
+		return
+	t.eq(game.island_choice(), "greybox", "new first-loop game selects greybox")
+	game.settings.first_loop = false
+	t.eq(game.island_choice(), "star", "old game selects Star massif")
+	var original: String = script.SETTINGS_PATH
+	script.SETTINGS_PATH = "user://fl1-old-settings.cfg"
+	var cfg := ConfigFile.new()
+	cfg.set_value("game", "seed", 7)
+	t.eq(cfg.save(script.SETTINGS_PATH), OK, "write isolated old settings")
+	game.settings.first_loop = true
+	game.load_settings()
+	t.eq(game.settings.first_loop, true, "old preferences do not disable the default for a fresh game")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(script.SETTINGS_PATH))
+	script.SETTINGS_PATH = original
+	if t.check(game.has_method("apply_scenario_settings"), "saved profiles carry the first-loop setting"):
+		game.pending_scenario = {"dict": {"island": {"seed": 7}}}
+		game.settings.first_loop = true
+		game.apply_scenario_settings()
+		t.eq(game.settings.first_loop, false, "old profile defaults to old loop")
+		t.eq(game.island_choice(), "star", "old profile defaults to Star massif")
+		game.pending_scenario = {"dict": {"first_loop": true, "island": {"seed": 42, "id": "greybox"}}}
+		game.apply_scenario_settings()
+		t.check(game.settings.first_loop and game.island_choice() == "greybox" and game.settings.seed == 42, "FL1 profile restores loop, island and seed")
+	game.free()
+
+func _sites(t, data, entry: Dictionary, seed_n: int) -> void:
+	var setup = load("res://game/stage/stage_setup.gd").new()
+	if not t.check(setup.has_method("find_nest_site"), "nest-site search exists"):
+		return
+	var probe := CporeWorld.new()
+	t.eq(probe.set_field(entry), 0, "site probe has field")
+	t.eq(probe.reset({"terrain": 2}), 0, "site probe reset")
+	var nest: Vector2 = setup.find_nest(data)
+	var taken := []
+	for kind in ["grazer", "raider"]:
+		var found = setup.find_nest_site(data, nest, taken, probe)
+		if not t.check(found != null, "%s site exists seed %d" % [kind, seed_n]):
+			return
+		var p: Vector2 = found
+		var distance := nest.distance_to(p)
+		t.check(distance >= 60.0 - 0.01 and distance <= 90.0 + 0.01, "%s uses primary ring" % kind)
+		t.check(setup.hollow_depth(data, p) >= 1.5, "%s is a hollow" % kind)
+		t.check(setup.in_sight(data, nest, p, 2.5), "%s marker in view" % kind)
+		t.check(setup.line_dry(data, nest, p) and setup.shore_ok(data, p), "%s dry approach and shore" % kind)
+		t.check(probe.can_walk(nest.x, nest.y, p.x, p.y, 0.6), "%s C probe can walk" % kind)
+		if not taken.is_empty():
+			t.check(p.distance_to(taken[0]) >= 80.0, "nests at least 80m apart")
+			t.check(absf((p - nest).angle_to(taken[0] - nest)) >= deg_to_rad(100.0), "nests at least 100 degrees apart")
+		taken.append(p)
+		print("first_loop site seed=%d kind=%s nest=%s pos=%s d=%.2f depth=%.2f" % [seed_n, kind, nest, p, distance, setup.hollow_depth(data, p)])
+	_spawns(t, setup, data, probe, seed_n)
+
+
+func _spawns(t, script, data, probe, seed_n: int) -> void:
+	if not t.check(script.has_method("add_first_loop"), "first-loop roster exists"):
+		return
+	var manifest := preload("res://game/stage/profile.gd").load_json("res://game/data/parts.json")
+	var player := preload("res://game/stage/profile.gd").from_studio(preload("res://game/stage/profile.gd").load_json("res://game/data/starters/e_first.json"), manifest)
+	var plan := {}
+	var configured: Dictionary = script.build(data, seed_n, player.profile, script.garfio_profile(manifest), true, probe, true, false, plan, true)
+	t.check(configured.wild.size() <= 24, "FL1 roster within 24 slots")
+	var counts := {}
+	for w in configured.wild:
+		counts[w.species] = counts.get(w.species, 0) + 1
+	t.eq(counts.get(0, 0), 4, "four Rondo grazers")
+	t.eq(counts.get(1, 0), 4, "four Zanco at the unchanged band")
+	t.eq(counts.get(2, 0), 5, "five Espinodo raiders")
+	t.eq(counts.get(3, 0), 1, "Garfio remains entity one")
+	t.check(Vector2(configured.wild[0].home_x, configured.wild[0].home_z).distance_to(configured.nest) >= 150.0, "Garfio at least 150m out")
+	t.check(plan.has("first_loop") and plan.first_loop.grazer.leader > 1, "grazer leader tagged")
+	var hp := []
+	var radii := []
+	for w in configured.wild:
+		if w.species == 2:
+			hp.append(int(w.profile.hp))
+			radii.append(int(w.profile.radius_cm))
+	t.eq(radii, [42, 42, 60, 60, 84], "raider radius scales 0.7/1/1.4")
+	t.eq(hp, [45, 45, 100, 100, 160], "scout, guard and big starting HP (FL3 tunes)")
+	t.eq(probe.reset(configured), 0, "C accepts FL1 roster")
+
+func _markers(t) -> void:
+	var path := "res://game/island/nest_markers.gd"
+	if not t.check(FileAccess.file_exists(path), "visual nest markers exist"):
+		return
+	var markers = load(path).new()
+	for kind in ["grazer", "raider"]:
+		var mesh: ArrayMesh = markers.geometry(kind)
+		t.check(absf(mesh.get_aabb().end.y - 2.5) < 0.01, "%s marker top exactly 2.5m" % kind)
+	markers.free()
+
+class BareTerrain extends RefCounted:
+	func has_climate() -> bool:
+		return false
+	func ground(x: float, _z: float) -> float:
+		return 5.0 if x > 15.0 and x < 30.0 else 0.0
+
+func _no_climate(t) -> void:
+	var script = load("res://game/stage/stage_setup.gd")
+	t.check(not script.in_sight(BareTerrain.new(), Vector2.ZERO, Vector2(60, 0), 2.5), "bare island still ray-tests marker occlusion")

@@ -1,6 +1,14 @@
 # Status
 
-Updated 2026-11-25 (01:20). Session: creature-stage loop + island realism. Rewritten at the end of every session; keep it to one page. **Resume rule:** the owner asked to stop at 93% of the weekly Claude quota and resume from this file.
+Updated 2026-11-26. Session: FL1 implementation in `game/first-loop-1`; prior project handoff retained below. Rewritten at the end of every session; keep it to one page. **Resume rule:** the owner asked to stop at 93% of the weekly Claude quota and resume from this file.
+
+## FL1 handoff — implementation present, NOT owner-passed
+
+`game/first-loop-1`, brief `docs/briefs/first-loop-1.md`, tracker **FL1**. Steps 0–7 implemented tests first: greybox + loader/look, four-legged bite-only starter, jaws ownership, loop/save compatibility, geometric nest search, bounded roster, visual markers/icons, real-verb e2e with input replay. Detailed numbers/files/limits: `docs/evidence/first-loop/README.md`; maps + `fl1-metrics.json` alongside it. Both sites 75m on seeds 1/7/42, no fallback; friend/fight ticks 954/1885, 706/1344, 888/1797. Star finds no qualifying pair (report only; FL5).
+
+Checks: full M0 2621/0, final focused FL1 147/0, play 247/0, devtools 1798/0, old first-quest e2e 31/0 on each seed, island-pack-check passed. First-loop make e2e 18/0 per seed with matching replay hashes. Native routes finished 294/294, 293/294, 294/294 on seeds 1/7/42; the documented seed-7 shard-2 return failure reproduces. Standard `make test` is blocked by sandbox rejection of its 32-bit senses executable; native senses/climate pass.
+
+**Remaining:** (1) Xvfb cannot bind its display sockets here: spawn JPGs/actual visual verification and owner playtest remain; only CPU top maps exist. (2) C timid flight ignores walk/run, so “grazers flee only if running” is unmet under the explicit no-C scope; needs critical-C follow-up. (3) Step 0 commit `f82a0066` succeeded with Codex trailer; subsequent Git index writes report read-only. Steps 1–7 and placement refinements are uncommitted by the authorized fallback. Claude/Sonnet must commit WIP, merge current main (advanced beyond the branch base, including pack-defend), resolve conflicts and rerun gates before review. No push/stash/install; no C edit, id allocation, snapshot bump or re-recorded scenarios. Branch still uses snapshot 16, main 17; next ids below reflect main. No tracker Passed or merge approval inferred.
 
 ## Focus now (owner, 2026-11-25): the Star massif playtest feedback
 **Start here:** `docs/feedback/2026-11-25-star-massif-playtest.md` (24 notes, grouped). Order: P1 rendering bugs (torn mountain sheets at night, ground vanishing when looking up) → P2 controls (selecting must not stop movement, run to attack, pack defends) → P3 debug switches (infinite stamina, ×2/×5 speed) → P4 creature look/anim → P5 grilling (befriend own species with 3 slots, camera freedom, trap burrowers).

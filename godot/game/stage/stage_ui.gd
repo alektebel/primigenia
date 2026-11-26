@@ -934,6 +934,9 @@ func _update_world_signs(state: Dictionary) -> void:
 	mm.player = Vector2(float(p.x), float(p.z))
 	mm.heading = atan2(float(p.fx), -float(p.fz))
 	mm.nest = island._nest
+	mm.nest_sites = []
+	for kind in island.first_loop_sites:
+		mm.nest_sites.append({"pos": island.first_loop_sites[kind].pos, "kind": kind})
 	mm.target = Vector2.INF
 	if selected_id > 0 and selected_id < state.entities.size():
 		var te: Dictionary = state.entities[selected_id]

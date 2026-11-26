@@ -12,7 +12,7 @@ const CLOCK_START := 4000          # world clock at tick 0: 08:00 (500 ticks an 
 
 # data: TerrainData. player_profile / garfio_profile: CporeWorld profile dictionaries.
 # probe: a CporeWorld with the field attached and reset into terrain 2, so Garfio's path is also checked with the C walk rule.
-static func build(data, seed: int, player_profile: Dictionary, garfio_profile: Dictionary, with_wild: bool = true, probe = null, herds: bool = false, secrets: bool = true, radial_plan_out: Dictionary = {}) -> Dictionary:
+static func build(data, seed: int, player_profile: Dictionary, garfio_profile: Dictionary, with_wild: bool = true, probe = null, herds: bool = false, secrets: bool = true, radial_plan_out: Dictionary = {}, first_loop: bool = false) -> Dictionary:
 	var setup: Dictionary = CporeWorld.default_setup(seed)
 	setup.terrain = 2
 	var nest := find_nest(data)
@@ -22,13 +22,16 @@ static func build(data, seed: int, player_profile: Dictionary, garfio_profile: D
 	setup.wild = []
 	setup.obstacles = []
 	setup.start_clock = CLOCK_START
-	if secrets:
+	if secrets and not (first_loop and data.island_id == "greybox"):
 		# C2 secrets (docs/SECRETS-REPORT.md): the C world places the five meteor shards from the island field and opens the
 		# hidden cave chamber behind the first (gameplay) cave entrance of the terrain.
 		setup.secrets = 3
 		if data.caves.size() > 0:
 			var cave = data.caves[0]
 			setup.cave = {"x": cave.position.x, "z": cave.position.z, "fx": cave.facing.x, "fz": cave.facing.z}
+	if with_wild and first_loop:
+		add_first_loop(setup, data, nest, seed, garfio_profile, probe, radial_plan_out)
+		return setup
 	if with_wild:
 		var home = find_home(data, nest, probe)
 		if home != null:
@@ -127,11 +130,11 @@ static func shore_ok(data, p: Vector2) -> bool:
 
 # Garfio's home must be seen from the nest (the low chase camera, 1.5 m up at the nest, 0.8 m up at the target; checked every 2 m): on the Star massif the first home
 # at 60 m sat 6 m down behind the lip of the nest terrace, so the first creature the player meets was hidden and could not be clicked.
-static func in_sight(data, nest: Vector2, target: Vector2) -> bool:
-	if not data.has_climate():
+static func in_sight(data, nest: Vector2, target: Vector2, tip_height: float = 0.8) -> bool:
+	if not data.has_climate() and tip_height <= 0.8:
 		return true
 	var eye: float = data.ground(nest.x, nest.y) + 1.5
-	var tip: float = data.ground(target.x, target.y) + 0.8
+	var tip: float = data.ground(target.x, target.y) + tip_height
 	var steps := int(nest.distance_to(target) / 2.0)
 	for i in range(1, steps):
 		var t := float(i) / steps
@@ -189,10 +192,11 @@ static func find_nest(data, water: Vector3 = Vector3.ZERO) -> Vector2:
 	return Vector2.ZERO
 
 # First of 64 directions at 60 m whose straight path from the nest is dry and gentle.
-static func find_home(data, nest: Vector2, probe = null):
-	for k in 64:
-		var a := k * TAU / 64.0
-		var target := nest + Vector2(sin(a), cos(a)) * GARFIO_DISTANCE
+static func find_home(data, nest: Vector2, probe = null, distance: float = GARFIO_DISTANCE, require_view: bool = true):
+	var directions := 256 if distance >= 150.0 else 64
+	for k in directions:
+		var a := k * TAU / float(directions)
+		var target := nest + Vector2(sin(a), cos(a)) * distance
 		if not in_valley(target, nest, 1.0):
 			continue
 		var ok := true
@@ -201,7 +205,7 @@ static func find_home(data, nest: Vector2, probe = null):
 			if not dry(data, p.x, p.y) or data.normal(p.x, p.y).y <= spot_gentle(data):
 				ok = false
 				break
-		if ok and shore_ok(data, target) and in_sight(data, nest, target) and (probe == null or probe.can_walk(nest.x, nest.y, target.x, target.y, 0.6)):
+		if ok and shore_ok(data, target) and (not require_view or in_sight(data, nest, target)) and (probe == null or probe.can_walk(nest.x, nest.y, target.x, target.y, 0.6)):
 			return target
 	return null
 
@@ -283,3 +287,82 @@ static func add_radial(setup: Dictionary, data, seed: int, nest: Vector2) -> Dic
 				"species": sp, "bot": -1, "legs": 5 if sp == 6 else 6, "profile": species[sp].profile})
 
 	return placement
+
+# FL1: ownership of the equipped starter mouth, through the existing C legacy API.
+# Called only after a fresh first-loop reset, never on a restored profile/scenario.
+static func apply_starter_parts(world) -> int:
+	return world.apply_legacy(-1, "fauces")
+
+# FL1 starting values (A156/A158), verified by test_first_loop on seeds 1/7/42.
+static func hollow_depth(data, p: Vector2) -> float:
+	var mean := 0.0
+	for k in 16:
+		var a := k * TAU / 16.0
+		mean += data.ground(p.x + cos(a) * 30.0, p.y + sin(a) * 30.0) / 16.0
+	return mean - data.ground(p.x, p.y)
+
+static func nest_site_ok(data, nest: Vector2, p: Vector2, taken: Array, probe = null) -> bool:
+	for other: Vector2 in taken:
+		if p.distance_to(other) < 80.0 or absf((p - nest).angle_to(other - nest)) < deg_to_rad(100.0):
+			return false
+	if not dry(data, p.x, p.y) or hollow_depth(data, p) < 1.5:
+		return false
+	# Unlike old encounter placement, these geometry checks run without climate maps.
+	if not in_sight(data, nest, p, 2.5) or not shore_clear(data, p.x, p.y, 8.0) or not line_dry(data, nest, p):
+		return false
+	for s in 31:
+		var q := nest.lerp(p, s / 30.0)
+		if not dry(data, q.x, q.y) or data.normal(q.x, q.y).y <= SPOT_GENTLE:
+			return false
+	return probe == null or probe.can_walk(nest.x, nest.y, p.x, p.y, 0.6)
+
+static func find_nest_site(data, nest: Vector2, taken: Array, probe = null):
+	for radii in [[75.0, 70.0, 80.0, 65.0, 85.0, 60.0, 90.0], [55.0, 95.0, 50.0, 100.0, 105.0, 110.0]]:
+		for distance: float in radii:
+			for k in 128:
+				var a := k * TAU / 128.0
+				var p := nest + Vector2(sin(a), cos(a)) * distance
+				if nest_site_ok(data, nest, p, taken, probe):
+					return p
+	return null
+
+# FL1 has no C nest state yet. These tags are presentation metadata, not world
+# setup fields; FL2 replaces them with the deterministic nest block.
+static func add_first_loop(setup: Dictionary, data, nest: Vector2, seed: int, garfio: Dictionary, probe, out: Dictionary) -> void:
+	var home = find_home(data, nest, probe, 160.0, false) # A158: >=150m; checked by test_first_loop
+	if home == null:
+		push_error("first_loop: no reachable far Garfio home")
+		return
+	setup.wild.append({"x": home.x, "z": home.y, "home_x": home.x, "home_z": home.y, "species": 3, "bot": -1, "profile": garfio})
+	var grazer = find_nest_site(data, nest, [], probe)
+	var raider = find_nest_site(data, nest, [grazer], probe) if grazer != null else null
+	if grazer == null or raider == null:
+		push_error("first_loop: missing nest site island=%s seed=%d" % [data.island_id, seed])
+		return
+	var species: Array = CporeWorld.species()
+	var leader: int = setup.wild.size() + 1
+	_add_loop_group(setup, data, grazer, 0, [60, 60, 60, 60], [1.0, 1.0, 1.0, 1.0], species[0].profile)
+	var raider_first: int = setup.wild.size() + 1
+	# Starting HP/radius multipliers from the FL1 brief; FL3's duel tests tune them.
+	_add_loop_group(setup, data, raider, 2, [45, 45, 100, 100, 160], [0.7, 0.7, 1.0, 1.0, 1.4], species[2].profile)
+	out["first_loop"] = {"grazer": {"pos": grazer, "leader": leader}, "raider": {"pos": raider, "first": raider_first}}
+	var fallback := int(nest.distance_to(grazer) < 59.99 or nest.distance_to(grazer) > 90.01 or nest.distance_to(raider) < 59.99 or nest.distance_to(raider) > 90.01)
+	print("first_loop sites island=%s seed=%d grazer=(%.2f,%.2f,%.2f,%.2f) raider=(%.2f,%.2f,%.2f,%.2f) fallback=%d" % [data.island_id, seed,
+		grazer.x, grazer.y, nest.distance_to(grazer), hollow_depth(data, grazer), raider.x, raider.y, nest.distance_to(raider), hollow_depth(data, raider), fallback])
+	# Zanco remains at its old 110m band, as explicitly requested by FL1.
+	var zanco = find_spot(data, nest, 110.0, HERD_ARC[1], probe, [])
+	if zanco != null:
+		_add_loop_group(setup, data, zanco, 1, [70, 70, 70, 70], [1.0, 1.0, 1.0, 1.0], species[1].profile)
+
+static func _add_loop_group(setup: Dictionary, data, centre: Vector2, species: int, hp: Array, scales: Array, base: Dictionary) -> void:
+	for i in hp.size():
+		var a := (i - 1) * TAU / float(hp.size() - 1)
+		var p := centre if i == 0 else centre + Vector2(sin(a), cos(a)) * 3.0
+		if not dry(data, p.x, p.y):
+			p = centre
+		var profile := base.duplicate(true)
+		profile.hp = float(hp[i])
+		# species() uses radius_cm=0 for the legacy 0.6m body.
+		var radius := int(base.get("radius_cm", 0))
+		profile.radius_cm = maxi(1, roundi((60 if radius == 0 else radius) * float(scales[i])))
+		setup.wild.append({"x": p.x, "z": p.y, "home_x": centre.x, "home_z": centre.y, "species": species, "bot": -1, "profile": profile})
