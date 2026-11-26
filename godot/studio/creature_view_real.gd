@@ -494,20 +494,29 @@ func _start_loco() -> void:
 	_ctl = load(LOCO[0]).new(morph.analyse(_desc), func(_x: float, _z: float) -> float: return -creature.ground_offset)
 	_time = 0.0
 	_loco_step(0.0)
-	_ctl.reset(Vector3(PATH_C.x + PATH_R, -creature.ground_offset, 0.0), 0.0)
+	var a0 := _path_a0
+	var p0 := Vector3(_path_c.x + cos(a0) * _path_r, -creature.ground_offset, _path_c.y + sin(a0) * _path_r)
+	_ctl.reset(p0, atan2(-sin(a0), cos(a0)))
 
 const PATH_C := Vector2(-7.0, 0.0)
 const PATH_R := 7.0
+var _path_c := PATH_C
+var _path_r := PATH_R
+var _path_a0 := 0.0                   # start angle on the circle (the Test path starts at 0; the finish payoff starts at the creature's feet)
+var _payoff_left := -1.0              # >= 0 while the finish payoff walks (A160-7)
+signal payoff_finished
+
+func _loco_speed() -> float:
+	var speed := clampf(float(_ctl.morph.hip_height) * 1.4, 0.6, 4.0) if _ctl.morph.legs.size() > 0 else 0.8
+	return speed * 1.8 if _run else speed
 
 func _loco_step(dt: float) -> void:
 	_time += dt
-	var speed := clampf(float(_ctl.morph.hip_height) * 1.4, 0.6, 4.0) if _ctl.morph.legs.size() > 0 else 0.8
-	if _run:
-		speed *= 1.8
-	var w := speed / PATH_R
-	var a := _time * w
-	var pos := Vector3(PATH_C.x + cos(a) * PATH_R, -creature.ground_offset, PATH_C.y + sin(a) * PATH_R)
-	var vel := Vector3(-sin(a) * PATH_R * w, 0.0, cos(a) * PATH_R * w)
+	var speed := _loco_speed()
+	var w := speed / _path_r
+	var a := _time * w + _path_a0
+	var pos := Vector3(_path_c.x + cos(a) * _path_r, -creature.ground_offset, _path_c.y + sin(a) * _path_r)
+	var vel := Vector3(-sin(a) * _path_r * w, 0.0, cos(a) * _path_r * w)
 	_ctl.step(maxf(dt, 1e-4), pos, atan2(vel.x, vel.z), vel)
 	_adapter.loco_apply(creature, _ctl.pose, _desc)
 	_tick_actions(dt)
@@ -529,12 +538,45 @@ func _tick_actions(dt: float) -> void:
 				elif hk == "sacs":
 					(node as Node3D).scale = Vector3.ONE * (1.0 + .35 * sing)
 
+## Finish payoff (A160-7): the creature turns and walks a short loop with its own gait, starting at its feet, for `secs` seconds.
+## The loop radius makes the walk about three quarters of a circle; `max_radius` keeps it on the pedestal. Emits payoff_finished.
+func payoff_start(secs: float, max_radius: float) -> void:
+	if _playing or _payoff_left >= 0.0:
+		return
+	_path_a0 = PI / 2.0
+	_path_r = 1.0
+	_path_c = Vector2(0.0, -1.0)
+	_payoff_left = secs
+	set_playing(true)
+	if _ctl == null:                    # no locomotion module: nothing to walk, finish at once
+		_end_payoff()
+		return
+	var r := clampf(_loco_speed() * secs / (1.5 * PI), .5, maxf(max_radius, .5))
+	_path_r = r
+	_path_c = Vector2(0.0, -r)          # a0 = pi/2 puts the start on the circle at (0, 0): the creature does not jump
+	_start_loco()
+
+func payoff_active() -> bool:
+	return _payoff_left >= 0.0
+
+func _end_payoff() -> void:
+	_payoff_left = -1.0
+	_path_c = PATH_C
+	_path_r = PATH_R
+	_path_a0 = 0.0
+	set_playing(false)
+	payoff_finished.emit()
+
 func action_active(a: String) -> bool:
 	return _actions.has(a)
 
 func _process(dt: float) -> void:
 	if _playing and _ctl != null:
 		_loco_step(minf(dt, 0.1))
+		if _payoff_left >= 0.0:
+			_payoff_left -= dt
+			if _payoff_left < 0.0:
+				_end_payoff()
 	_tick_spine(dt)
 	_tick_handles(dt)
 	_tick_alive(dt)

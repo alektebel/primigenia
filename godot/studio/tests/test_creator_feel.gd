@@ -82,6 +82,7 @@ func _init() -> void:
 	await t_attach()
 	await t_gizmo()
 	await t_bare()
+	await t_payoff()
 	print("creator feel tests: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -437,4 +438,91 @@ func t_bare() -> void:
 	st2.queue_free()
 	st3.queue_free()
 	sv.queue_free()
+	await _frames(2)
+
+# ------------------------------------------------------------------ 7 finish payoff
+func nest_editor(payoff: bool, seed_name := "Merodeador") -> Node:
+	var w := CporeWorld.new()
+	var setup := CporeWorld.default_setup(42)
+	setup.terrain = 1
+	setup.wild = []
+	setup.obstacles = []
+	w.reset(setup)
+	var mm = preload("../model.gd").new(preload("../parts_db.gd").new())
+	mm.new_from_seed(seed_name)
+	var ed = load("res://studio/ui/studio.gd").new()
+	ed.nest_world = w
+	ed.nest_genome = mm.doc
+	ed.payoff_on = payoff
+	root.add_child(ed)
+	await _frames(4)
+	ed.set_process(false)
+	ed.view.set_process(false)
+	return ed
+
+func t_payoff() -> void:
+	print("item 7: finish payoff")
+	# off: Done leaves at once (what every older test relies on)
+	var ed0 = await nest_editor(false)
+	var left0 := [0]
+	ed0.exit_requested.connect(func() -> void: left0[0] += 1)
+	ed0.request_done()
+	ok(left0[0] == 1 and not ed0.payoff_running(), "without payoff_on Done leaves at once")
+	ed0.queue_free()
+	# on: the creature walks, then the editor leaves
+	var ed = await nest_editor(true)
+	var left := [0]
+	ed.exit_requested.connect(func() -> void: left[0] += 1)
+	var evs: Array = []
+	ed.creator_event.connect(func(n: String, _d: Dictionary): evs.append(n))
+	ed.request_done()
+	ok(left[0] == 0 and ed.payoff_running() and ed.view.payoff_active(), "Done starts the payoff and does not leave yet")
+	ok("payoff_started" in evs, "payoff_started is reported")
+	var v = ed.view
+	var start: Vector3 = v.body_position()
+	var far := 0.0
+	var steps := 0
+	var t := 0.0
+	var pr: float = ed.env_node.pedestal.scale.x
+	var cz: float = ed.env_node.pedestal.position.z
+	var out_max := 0.0
+	var turned := 0.0
+	var h0 := 0.0
+	var foot_moved := 0.0
+	var foot0: Vector3 = Vector3.ZERO
+	while left[0] == 0 and t < 6.0:
+		ed._process(DT)
+		v._process(DT)
+		t += DT
+		steps += 1
+		var bp: Vector3 = v.body_position()
+		far = maxf(far, bp.distance_to(start))
+		out_max = maxf(out_max, Vector2(bp.x, bp.z - cz).length())
+		var fwd: Vector3 = v.creature.global_transform.basis.z
+		if steps == 10:
+			h0 = atan2(fwd.x, fwd.z)
+		turned = maxf(turned, absf(angle_difference(h0, atan2(fwd.x, fwd.z)))) if steps > 10 else 0.0
+	note("payoff: ended after %.2f s, walked %.2f m from the start, turned %.0f deg, farthest %.2f m from the pedestal centre (pedestal radius %.2f m)" % [t, far, rad_to_deg(turned), out_max, pr])
+	ok(left[0] == 1, "the editor leaves after the payoff")
+	ok(t >= ed.PAYOFF_SECS - .1 and t <= ed.PAYOFF_SECS + .3, "payoff lasts %.1f s: %.2f" % [ed.PAYOFF_SECS, t])
+	ok(far > .5, "the creature really walks (%.2f m)" % far)
+	ok(turned > .8, "...and turns (%.0f deg)" % rad_to_deg(turned))
+	ok(out_max <= pr, "the walk stays on the pedestal (%.2f of %.2f m)" % [out_max, pr])
+	ok("payoff_finished" in evs and not v.payoff_active() and not v.is_playing(), "payoff cleans up the view")
+	ed.queue_free()
+	# any key skips it
+	var ed2 = await nest_editor(true, "Hatchling")
+	var left2 := [0]
+	ed2.exit_requested.connect(func() -> void: left2[0] += 1)
+	ed2.request_done()
+	for i in 20:
+		ed2._process(DT)
+		ed2.view._process(DT)
+	ok(left2[0] == 0, "still walking after a third of a second")
+	var k := InputEventKey.new()
+	k.keycode = KEY_SPACE
+	k.pressed = true
+	ed2._unhandled_key_input(k)
+	ok(left2[0] == 1 and not ed2.payoff_running(), "a key press skips the payoff")
+	ed2.queue_free()
 	await _frames(2)

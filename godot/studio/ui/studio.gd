@@ -25,6 +25,10 @@ var applied_genome: Dictionary = {}
 ## A160-6: a new creature starts as the bare spine (no limbs, no parts), the spine handles visible, and the left rail stays hidden until
 ## the first hover. Off by default so the test and evidence scenes keep their starter bodies; studio.tscn turns it on.
 @export var bare_start := false
+## A160-7: after Done the creature turns and walks a short loop on the pedestal, then the editor exits. Off by default like bare_start.
+@export var payoff_on := false
+const PAYOFF_SECS := 2.4
+var _payoff := false
 var _bare_active := false            # spine shown and rail hidden until the first hover
 var _rail_tween: Tween
 var _baseline := ""                  # canonical doc at open (A73): leaving with the doc equal to it is "no changes"
@@ -233,7 +237,10 @@ func _process(dt: float) -> void:
 		_scale_fx["t"] -= dt
 		if _scale_fx["t"] <= 0.0:
 			_scale_fx = {}
-	if view.is_playing() if view.has_method("is_playing") else false:
+	if _payoff:
+		_theta = 0.0
+		_target_goal = _spine_mid
+	elif view.is_playing() if view.has_method("is_playing") else false:
 		var bp: Vector3 = view.body_position()
 		_theta = atan2(bp.z, bp.x - Env.PATH_CENTER.x)
 		_target_goal = _spine_mid + Vector3(bp.x, 0, bp.z)
@@ -389,7 +396,7 @@ static func _style_primary(b: Button) -> void:
 ## Done: accept the edit and go back. At the nest the free changes (paint, layout) are applied; changes that need Evolve ask first.
 ## Standalone it saves and goes to the menu.
 func request_done(from_mouse := false) -> void:
-	if _confirm != null:
+	if _confirm != null or _payoff:
 		return
 	creator_ev("exit", {"kind": "done", "changes": has_changes()})
 	_cancel_drag()
@@ -399,14 +406,14 @@ func request_done(from_mouse := false) -> void:
 			if save_current() == "":
 				_flash(T("No se pudo guardar"))
 				return
-		_on_exit()
+		_finish_exit()
 		return
 	if not has_changes():
-		_on_exit()
+		_finish_exit()
 		return
 	var rc := _nest_apply()
 	if rc == 0:
-		_on_exit()                       # applied_genome is set: the world reloads it and plays the hatch
+		_finish_exit()                       # applied_genome is set: the world reloads it and plays the hatch
 		return
 	if rc != -23:
 		_flash(nest_status.text)
@@ -417,6 +424,41 @@ func request_done(from_mouse := false) -> void:
 		_show_confirm(T("Evolucionar cuesta %d ADN y tienes %d.") % [cost, have], [[T("Seguir editando"), Callable(), true], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse)
 	else:
 		_show_confirm((T("Evolucionar por %d ADN y volver al nido") % cost), [[T("Evolucionar") + " · %d ADN" % cost, _nest_confirm, true], [T("Seguir editando"), Callable(), false], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse)
+
+## Done succeeded: with the payoff on, the creature turns and walks a short loop first (any key or click skips it), then the editor leaves.
+func _finish_exit() -> void:
+	if not payoff_on or _payoff or model.mode != "build" or model.playing or not view.has_method("payoff_start") or _reduced_motion():
+		_on_exit()
+		return
+	_payoff = true
+	_close_ring()
+	_pending_type = ""
+	view.set_selection(-1)
+	view.set_hover_part(-1)
+	view.set_spine_visible(false)
+	view.payoff_finished.connect(_end_payoff_exit, CONNECT_ONE_SHOT)
+	var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(hud, "modulate:a", 0.0, .2)
+	creator_ev("payoff_started", {})
+	view.payoff_start(PAYOFF_SECS, maxf(env_node.pedestal.scale.x * .4, .5) if env_node != null and "pedestal" in env_node else 2.0)
+
+func payoff_running() -> bool:
+	return _payoff
+
+func _end_payoff_exit() -> void:
+	if not _payoff:
+		return
+	_payoff = false
+	creator_ev("payoff_finished", {})
+	_on_exit()
+
+## Skip the payoff: leave now.
+func skip_payoff() -> void:
+	if _payoff:
+		if view.has_signal("payoff_finished") and view.payoff_finished.is_connected(_end_payoff_exit):
+			view.payoff_finished.disconnect(_end_payoff_exit)
+		view._end_payoff()
+		_end_payoff_exit()
 
 ## Cancel / Esc: leave without changes; with unsaved changes an in-game panel asks first.
 func request_cancel(from_mouse := false) -> void:
@@ -1811,6 +1853,10 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	if focus is LineEdit or focus is TextEdit:
 		return
 	var ctrl: bool = e.ctrl_pressed or e.meta_pressed
+	if _payoff:
+		skip_payoff()
+		get_viewport().set_input_as_handled()
+		return
 	if _confirm != null:                   # the confirm panel owns the keyboard: Enter = its default, Esc = keep editing
 		if e.keycode == KEY_ESCAPE:
 			_close_confirm()
@@ -2046,6 +2092,10 @@ func _cancel_drag() -> void:
 		_close_wheel_tx()
 
 func _stage_input(e: InputEvent) -> void:
+	if _payoff:
+		if e is InputEventMouseButton and e.pressed:
+			skip_payoff()
+		return
 	_idle = 0.0
 	if e is InputEventMouseMotion:
 		_mouse = e.position
