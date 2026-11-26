@@ -36,6 +36,7 @@ const FINAL_MAX := 190.0
 const GO_AROUND_M := 140.0       # m from the mark a go-around flies out to before it turns back in
 const RELEASE_LONG := 1.5        # m: ...and not more than this beyond it
 const REL_MAX := 45.0           # m: the glide may pass the mark by this much at the release (a negative pitch shortens it by more, see BRAKE_M)
+const UNRELEASE_M := 5.0        # m short of the mark at the longest glide: take the release back
 const BRAKE_M := 150.0          # m of glide per unit of pitch (negative pitch), measured on the test body
 const RELEASE_TOL := 0.5         # m: let go when the predicted rest point is this close to the mark or beyond it
 const HOLD_BAND := 0.8          # m: the level run-in flaps below RUN_ALT - this and glides above RUN_ALT + this
@@ -280,6 +281,9 @@ func command(m, dt: float, ground: Callable, top: Callable) -> Dictionary:
 					_released = true                          # the glide from here reaches the mark, or passes it by less than the brake can take off
 					_p = 0.0
 			elif r.ok and m.mode != "flare":
+				if over < -UNRELEASE_M and _p > -0.05 and alt_abs - surf_here > 7.0:
+					_released = false                         # even the longest glide falls short (a rise before the mark): flap on, level, and release later
+					_p = 0.0
 				_p = clampf(_p - over / BRAKE_M, -1.0, 0.0)      # the closed loop: a negative pitch (faster, steeper) shortens the glide, 0 is the longest
 	elif phase != "final":
 		_released = false
