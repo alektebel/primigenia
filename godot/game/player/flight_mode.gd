@@ -21,6 +21,7 @@ const LANDING_BY_BODY := {"Hatchling": "run"}     # genome name -> landing style
 const DOUBLE_TAP_S := 0.35
 const DBG_TELEPORT := 1
 const HUD_FADE := 4.0
+const MIN_ORDER_M := 30.0          # a mark closer than this is a walk, not a flight: the turn circle of the flyer is 20 m (starting value, tested by fly_terrain_test close marks)
 
 ## Dev, F10 > movement > infinite flight (A147): the flight stamina never drops. Static, so it lasts for the whole session (a new island or
 ## a new flight mode object keeps it).
@@ -180,7 +181,10 @@ func handle_input(event: InputEvent) -> bool:
 				# a click on the ground marked a place (the walk marker): Space flies there instead of walking there (A147)
 				var dest = island.player_input.destination
 				if dest != null:
-					pending_goal = Vector2(dest.x, dest.y)
+					if Vector2(dest.x, dest.y).distance_to(Vector2(bs.pos.x, bs.pos.z)) >= MIN_ORDER_M:
+						pending_goal = Vector2(dest.x, dest.y)
+					else:
+						_say(Strings.t("fl_go_near"))
 				return true
 		return false
 	if event is InputEventMouseMotion and model != null and model.airborne() and event.button_mask == 0 and nav == null:

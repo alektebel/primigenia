@@ -74,7 +74,7 @@ func _run() -> void:
 			var heading := Vector2.from_angle(rng.randf() * TAU)
 			var marks := {}
 			var sf: Vector2 = st
-			for spec in [["near", 80.0, 0.0], ["ahead", 200.0, 0.3], ["diagonal", 380.0, 0.9], ["behind", 300.0, PI]]:
+			for spec in [["close", 35.0, 0.5], ["near", 80.0, 0.0], ["ahead", 200.0, 0.3], ["diagonal", 380.0, 0.9], ["behind", 300.0, PI]]:
 				for tries in 12:
 					var q: Vector2 = sf + heading.rotated(float(spec[2]) + 0.35 * tries) * float(spec[1])
 					if _flight_goal_ok(q.x, q.y) and game.visual_ground(q.x, q.y) < game.visual_ground(sf.x, sf.y) + REACH_UP:

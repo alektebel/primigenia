@@ -7,6 +7,7 @@ extends SceneTree
 
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
 const Scenario := preload("res://devtools/scenario.gd")
+const Pointer := preload("res://game/player/pointer.gd")
 
 var out_dir := ""
 var island: Node3D
@@ -185,7 +186,19 @@ func _run() -> void:
 
 	# 4b. click on the ground, then Space: the walk marker is the mark, Space takes off and flies there (A147)
 	var track_c_start := track.size()
-	island._click_ground(false, cam_center)
+	# a click on the ground about 110 m away. Headless the camera only sees a few metres of ground, so the click lands where the pointer
+	# would put it: the same two calls the island's click makes (walk order + marker) at a level spot found by the test
+	var here: Vector3 = island.stage.sample(0).pos
+	var click_at := Vector3.INF
+	for k in 36:
+		var a := TAU * float(k) / 36.0
+		var q := Vector2(here.x, here.z) + Vector2(cos(a), sin(a)) * 110.0
+		if absf(q.x) < float(island.player_input.limit) - 25.0 and absf(q.y) < float(island.player_input.limit) - 25.0 and f.blocked_reason(Vector3(q.x, 0, q.y)) == "":
+			click_at = Vector3(q.x, game.visual_ground(q.x, q.y), q.y)
+			break
+	check(click_at != Vector3.INF, "a level spot about 110 m from the take-off was found for the click")
+	island.player_input.set_destination(Vector2(click_at.x, click_at.z))
+	island.ground_marks.move_marker(click_at)
 	var dest_c = island.player_input.destination
 	check(dest_c != null, "a click on the ground (on the ground) marks a place")
 	var goal_c := Vector2.ZERO
@@ -203,8 +216,10 @@ func _run() -> void:
 		check(island.player_input.destination == null, "the walk order is gone")
 		await play(240.0, {"flap": false, "dive": false, "pitch": 0.0, "turn": 0.0}, func(): return not f.active())
 		var miss_c: float = f.last_order.get("miss", 1e9)
-		print("order click+Space: mark ", goal_c, " (%.0f m away) landed ", Vector2(f.model.pos.x, f.model.pos.z), " miss ", miss_c)
-		check(miss_c <= 3.0, "click then Space lands within 3 m of the mark (%.1f m, mark %.0f m from the start)" % [miss_c, goal_c.distance_to(Vector2(origin.x, origin.z))])
+		print("order click+Space: mark ", goal_c, " landed ", Vector2(f.model.pos.x, f.model.pos.z), " miss ", miss_c)
+		var ordered: Vector2 = f.last_order.get("goal", Vector2.INF)
+		check(ordered.distance_to(goal_c) <= 25.0 and ordered != goal_a2, "the order flown is the click's mark (goal %s, mark %s)" % [ordered, goal_c])
+		check(miss_c <= 3.0, "click then Space lands within 3 m of the mark (%.1f m, mark %.0f m from the take-off)" % [miss_c, goal_c.distance_to(Vector2(here.x, here.z))])
 		await settle(10)
 	var track_c := track.slice(track_c_start)
 	# 4c. click, Space, then a key before the lift-off: the mark goes and nothing flies to it
@@ -221,14 +236,14 @@ func _run() -> void:
 	track.clear()
 	# 5. a second flight: order in the air, then a manual key cancels
 	f.fly_to(Vector2(origin.x + fwd.x * 220.0, origin.z + fwd.z * 220.0))
-	await play(4.0, {"flap": false, "dive": false, "pitch": 0.0, "turn": 0.0})
+	await play(1.5, {"flap": false, "dive": false, "pitch": 0.0, "turn": 0.0})
 	check(f.nav != null and f.active(), "an order from the ground takes off and flies")
 	var goal_b := _ground_at(origin.x - fwd.x * 100.0, origin.z - fwd.z * 100.0)
 	island._click_ground(false, cam_center)
 	f.order_to(goal_b)
 	check(island.player_input.destination == null, "a click in flight orders no walk")
 	var cancelled0: int = f.orders_cancelled
-	await play(0.5, {"flap": false, "dive": false, "pitch": 0.0, "turn": 1.0})
+	await play(0.3, {"flap": false, "dive": false, "pitch": 0.0, "turn": 1.0})
 	check(f.nav == null and f.orders_cancelled == cancelled0 + 1, "D cancels the order")
 	await settle(20)
 	check(not island.ground_marks.move_visible(), "the mark is cleared by the cancel")
