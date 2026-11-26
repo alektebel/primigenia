@@ -13,6 +13,7 @@ const VISUAL_FACTOR := 4
 static func visual_factor(n: int) -> int:
 	return clampi(4096 / maxi(n, 1), 2, VISUAL_FACTOR)
 
+var island_id := ""
 var n: int = 0
 var size_m: float = 0.0
 var cell: float = 0.0
@@ -65,6 +66,7 @@ static func prepare(entry: Dictionary) -> void:
 	entry["render_prep"] = RENDER_PREP_VERSION
 
 func setup(entry: Dictionary, build_textures: bool = true) -> void:
+	island_id = str(entry.get("island", ""))
 	n = entry.n
 	size_m = entry.size_m
 	cell = size_m / float(n)

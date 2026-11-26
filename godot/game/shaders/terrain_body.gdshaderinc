@@ -12,6 +12,8 @@ uniform float lod_debug : hint_range(0.0, 1.0) = 0.0;
 // 3 = strata (R cap rock, G bedding faces, B bedding phase), 4 = rock light with the detail normal (unclamped), 5 = legacy planar xz grid (the old mapping, for the stretch test),
 // 12 = erosion maps (R flow, G deposition, B talus apron), 13 = exposure, 6 = masks (R rock, G snow, B steeper than 55 degrees), 7 = the same with the pre-blend snow, 10 / 11 = material weights after / before the height blend, 8 = ramp bands of the rock light (flicker test), 9 = relief channels.
 uniform int rock_debug = 0;
+// FL1: a single grey-box look switch, including the terrain needle.
+uniform bool greybox = false;
 
 varying vec3 wp;
 
@@ -312,5 +314,8 @@ void fragment() {
 		if (lod_debug > 0.5) {
 			ALBEDO = godot_albedo(mix(land, lod_color, 0.7));   // no haze: LOD colours stay readable
 		}
+	}
+	if (greybox) {
+		ALBEDO = vec3(0.48);
 	}
 }

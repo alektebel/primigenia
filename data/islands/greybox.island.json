@@ -1,0 +1,158 @@
+{
+  "format": "primigenia.island/1",
+  "id": "greybox",
+  "size_dm": 16000,
+  "island_radius_dm": 6000,
+  "n": 512,
+  "scale_pm": 1000,
+  "erosion": {
+    "stream_iters": 0,
+    "droplets": 0
+  },
+  "nest": {
+    "r_dm": 10,
+    "floor_cm": 3200,
+    "lake": {
+      "x_dm": 0,
+      "y_dm": 400,
+      "r_dm": 60,
+      "depth_cm": 1000
+    }
+  },
+  "features": [
+    {
+      "kind": "plateau",
+      "x_dm": 0,
+      "y_dm": 0,
+      "r_dm": 1600,
+      "cliff_dm": 1200,
+      "top_cm": 4500,
+      "name": "Gentle first ring"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 0,
+      "y_dm": 0,
+      "r_dm": 120,
+      "cliff_dm": 160,
+      "top_cm": 4000,
+      "name": "Home hollow"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -650,
+      "y_dm": -375,
+      "r_dm": 120,
+      "cliff_dm": 160,
+      "top_cm": 3700,
+      "name": "Grazer hollow"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 650,
+      "y_dm": -375,
+      "r_dm": 120,
+      "cliff_dm": 160,
+      "top_cm": 3700,
+      "name": "Raider hollow"
+    },
+    {
+      "kind": "cone",
+      "x_dm": 0,
+      "y_dm": -650,
+      "reach_dm": 220,
+      "h_cm": 180,
+      "name": "Half-see knoll"
+    },
+    {
+      "kind": "cone",
+      "x_dm": 0,
+      "y_dm": -5000,
+      "reach_dm": 300,
+      "h_cm": 12000,
+      "name": "Far grey needle"
+    },
+    {
+      "kind": "channel",
+      "pts": [
+        [
+          0,
+          0,
+          100,
+          3900
+        ],
+        [
+          -650,
+          -375,
+          120,
+          3500
+        ],
+        [
+          -1300,
+          -750,
+          240,
+          2800
+        ],
+        [
+          -4550,
+          -2625,
+          300,
+          -1000
+        ]
+      ],
+      "wall_dm": 160,
+      "name": "Grazer approach and drainage"
+    },
+    {
+      "kind": "channel",
+      "pts": [
+        [
+          0,
+          0,
+          100,
+          3900
+        ],
+        [
+          650,
+          -375,
+          120,
+          3500
+        ],
+        [
+          1300,
+          -750,
+          240,
+          2800
+        ],
+        [
+          4550,
+          -2625,
+          300,
+          -1000
+        ]
+      ],
+      "wall_dm": 160,
+      "name": "Raider approach and drainage"
+    }
+  ],
+  "marks": [
+    {
+      "name": "Grazer hollow",
+      "kind": "nest",
+      "x_dm": -650,
+      "y_dm": -375
+    },
+    {
+      "name": "Raider hollow",
+      "kind": "nest",
+      "x_dm": 650,
+      "y_dm": -375
+    },
+    {
+      "name": "Far grey needle",
+      "kind": "spire",
+      "x_dm": 0,
+      "y_dm": -5000
+    }
+  ]
+}

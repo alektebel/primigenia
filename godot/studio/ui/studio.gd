@@ -164,7 +164,7 @@ func _init(db: RefCounted = null, view_node: Node3D = null) -> void:
 ## The seed of the starter body: Game.STARTER (one line to switch), "Hatchling" without the autoload.
 func _starter_seed() -> String:
 	var game := get_node_or_null("/root/Game")
-	var key: String = str(game.STARTER) if game != null and "STARTER" in game else "hatchling"
+	var key: String = (str(game.STARTER) if bool(game.settings.get("first_loop", false)) else "b_runner") if game != null and "STARTER" in game else "hatchling"
 	return Model.STARTER_SEEDS.get(key, "Hatchling")
 
 func _ready() -> void:

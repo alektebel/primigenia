@@ -1,0 +1,134 @@
+{
+  "tracker": "FL1",
+  "acceptance": "pending",
+  "island": "greybox",
+  "seeds": [
+    {
+      "seed": 1,
+      "grazer": {
+        "x": 66.1441,
+        "z": -35.35476,
+        "distance_m": 75,
+        "depth_m": 3.51
+      },
+      "raider": {
+        "x": -57.97578,
+        "z": -47.57949,
+        "distance_m": 75,
+        "depth_m": 3.32
+      },
+      "angle_deg": 112.5,
+      "separation_m": 124.72,
+      "fallback": 0,
+      "sight": 0,
+      "friend_tick": 954,
+      "fight_tick": 1885,
+      "final_hash": "140f13d1ce328994",
+      "replay_matches": true,
+      "visual_sweet_straw_m": 10.35
+    },
+    {
+      "seed": 7,
+      "grazer": {
+        "x": 72.75234,
+        "z": -18.22351,
+        "distance_m": 75,
+        "depth_m": 4.88
+      },
+      "raider": {
+        "x": -32.06663,
+        "z": -67.7992,
+        "distance_m": 75,
+        "depth_m": 4.3
+      },
+      "angle_deg": 101.25,
+      "separation_m": 115.95,
+      "fallback": 0,
+      "sight": 0,
+      "friend_tick": 706,
+      "fight_tick": 1344,
+      "final_hash": "774f28dc0e5d3135",
+      "replay_matches": true,
+      "visual_sweet_straw_m": 18.22
+    },
+    {
+      "seed": 42,
+      "grazer": {
+        "x": 69.29096,
+        "z": -28.70126,
+        "distance_m": 75,
+        "depth_m": 5.31
+      },
+      "raider": {
+        "x": -55.57133,
+        "z": -50.36692,
+        "distance_m": 75,
+        "depth_m": 4.71
+      },
+      "angle_deg": 115.31,
+      "separation_m": 126.73,
+      "fallback": 0,
+      "sight": 0,
+      "friend_tick": 888,
+      "fight_tick": 1797,
+      "final_hash": "5f577799d4618974",
+      "replay_matches": true,
+      "visual_sweet_straw_m": 14.15
+    }
+  ],
+  "star_sites": {
+    "1": null,
+    "7": null,
+    "42": null
+  },
+  "limits": [
+    "walk-only grazer calm requires C change outside FL1",
+    "spawn JPG captures blocked by Xvfb socket restriction",
+    "main synchronization and remaining commits blocked by Git index read-only"
+  ],
+  "tests": {
+    "focused_fl1": {
+      "checks": 147,
+      "failures": 0
+    },
+    "godot_m0": {
+      "checks": 2621,
+      "failures": 0
+    },
+    "godot_play": {
+      "checks": 247,
+      "failures": 0
+    },
+    "devtools": {
+      "checks": 1798,
+      "failures": 0
+    },
+    "first_loop_e2e": {
+      "checks_per_seed": 18,
+      "failures": 0
+    },
+    "legacy_first_quest_e2e": {
+      "checks_per_seed": 31,
+      "failures": 0
+    },
+    "island_pack_check": "pass",
+    "standard_make_test": "blocked: sandbox rejects 32-bit senses executable",
+    "routes": {
+      "1": {
+        "reached": 294,
+        "total": 294
+      },
+      "7": {
+        "reached": 293,
+        "total": 294,
+        "known_failure": "2 legs / 4m radius, shard-2 to nest"
+      },
+      "42": {
+        "reached": 294,
+        "total": 294
+      },
+      "all_trajectories_replay_identically": true
+    },
+    "remaining_native_make_test": "exit 2: documented seed-7 route failure"
+  }
+}

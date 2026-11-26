@@ -24,6 +24,7 @@ var target := Vector2.INF
 var target_hostile := false
 var quest_ping := Vector2.INF      # where the current task points (a quiet copper pulse, never an arrow); INF = none
 var _ping_t := 0.0
+var nest_sites: Array = []         # FL1: {pos, kind}, visual nest icons
 var places: Array = []             # [Vector2] discovered places (drawn as `?`)
 var fade := 0.0                    # 1 = hidden (the strategic camera is on)
 var _tex: ImageTexture
@@ -126,6 +127,8 @@ func _profile__draw() -> void:
 	# the nest: a glyph, or a tick at the edge when it is out of range
 	if nest.x < 1e8:
 		_mark(c, r, nest, a, "nest", Palette.COPPER)
+	for site in nest_sites:
+		_mark(c, r, site.pos, a, "nest", Color("8b9d62") if site.kind == "grazer" else Color("c68f78"))
 	for p in places:
 		_mark_text(c, r, p, a, "?")
 	if target.x < 1e8:

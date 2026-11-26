@@ -34,9 +34,31 @@ static func star_blob() -> PackedByteArray:
 			_star_n = int(info.n)
 	return _star_blob
 
-static func game_params(seed: int = 1) -> Dictionary:
-	var blob := star_blob()
-	return {"seed": seed, "n": _star_n, "island_blob": blob}
+# FL1 (A158): callers without an island argument retain Star massif. New-loop
+# entry points select greybox explicitly from Game.settings; caches stay keyed by desc hash.
+const GREY_BLOB_PATH := "res://game/data/islands/greybox.isl"
+static var _grey_blob := PackedByteArray()
+
+static func grey_blob() -> PackedByteArray:
+	if _grey_blob.is_empty():
+		var blob := FileAccess.get_file_as_bytes(GREY_BLOB_PATH)
+		var info: Dictionary = CporeTerrain.island_info(blob)
+		if info.get("error", -1) != 0:
+			push_error("the shipped greybox island does not parse")
+			return PackedByteArray()
+		_grey_blob = blob
+	return _grey_blob
+
+static func game_params(seed: int = 1, island: String = "star") -> Dictionary:
+	var blob := grey_blob() if island == "greybox" else star_blob()
+	var info: Dictionary = CporeTerrain.island_info(blob)
+	var params := {"seed": seed, "n": int(info.get("n", 0)), "island_blob": blob}
+	if island == "greybox":
+		# FL1 grey box: preserve the authored test geometry, without erosion,
+		# coordinate warp, caves or rivers. X2 takes over shaping this island.
+		params.merge({"stream_iters": 0, "droplets": 0, "thermal_iters": 0,
+			"warp_m": 0.0, "rivers": 0.0, "caves": 0.0, "sea_cliffs": 0.0})
+	return params
 
 const MAGIC := 0x30304D43  # "CM00"
 const FORMAT_VERSION := 1
