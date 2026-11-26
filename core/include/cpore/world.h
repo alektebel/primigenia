@@ -566,7 +566,7 @@ int cp_stage_social_legal(const CpStageWorld *w,int verb);               /* the 
 /* --- debug ops (PLAN-devtools step 4): the only way the dev tools change the simulation --- */
 enum { CP_STAGE_DBG_TELEPORT=1, CP_STAGE_DBG_SPAWN, CP_STAGE_DBG_KILL, CP_STAGE_DBG_HEAL,
        CP_STAGE_DBG_CLOCK, CP_STAGE_DBG_FLAGS, CP_STAGE_DBG_PARAM, CP_STAGE_DBG_GRANT };
-enum { CP_STAGE_FLAG_GOD=1, CP_STAGE_FLAG_AI_OFF=2, CP_STAGE_FLAG_INF_STAMINA=4, CP_STAGE_FLAG_JOIN_NOW=8 /* tests: companions join with no reaction delay */ };
+enum { CP_STAGE_FLAG_GOD=1, CP_STAGE_FLAG_AI_OFF=2, CP_STAGE_FLAG_INF_STAMINA=4, CP_STAGE_FLAG_JOIN_NOW=16 /* tests: companions join with no reaction delay */ };
 /* TELEPORT id x z | SPAWN a=species x z | KILL id | HEAL id x=hp z=stamina (negative = max) | CLOCK a=tick |
  * FLAGS a=mask (INF_STAMINA: at tick end the player's stamina, in a fight too, returns to its max and run_stamina to 1000; hp is never touched) | PARAM a=index into CP_STAGE_PARAMS v=value (clamped) |
  * GRANT a=part id (catalogue index) or -1 for every part: discovered and owned at level >= 1 (dev builds: a creature made in the creator
