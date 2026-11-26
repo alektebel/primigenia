@@ -73,7 +73,10 @@ func _check_ready() -> void:
 		st.paused = true                       # lock-step: the agent steps it
 		st.combat_events.connect(func(ev): _events.append_array(ev))
 		st.input_provider = func() -> Dictionary: return {}
-	if not ready_sent and st != null and Game.startup_error == "":
+	# Ready only when the island has finished building (no loading veil) and a --scenario has been applied: the stage exists
+	# earlier, mid-build, and an observe then shows the nest rather than the scenario's state.
+	var entering: bool = (Game.veil != null and is_instance_valid(Game.veil)) or not Game.pending_scenario.is_empty()
+	if not ready_sent and st != null and Game.startup_error == "" and not entering:
 		ready_sent = true
 		print("AGENT_READY " + JSON.stringify({"port": port, "build": Scenario.build_text(), "protocol": PROTOCOL}))
 	elif not ready_sent and Game.startup_error != "":
