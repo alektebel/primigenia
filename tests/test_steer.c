@@ -339,8 +339,28 @@ static int test_determinism(void){
     for(int i=0;i<200;i++)CHECK(cp_stage_step(&w,NULL)==cp_stage_step(&twin,NULL));
     return 0;
 }
+/* cp_steer_path_speed: a big body slows for a bend and for a misaligned heading; a small body at its run keeps it; a straight path changes nothing */
+static int test_path_speed(void){
+    CpSteerBody big,small;
+    cp_steer_body(&CP_STAGE_MOTION,4.f,2,&big);
+    cp_steer_body(&CP_STAGE_MOTION,.64f,4,&small);
+    const float line[2][2]={{0,10},{0,60}},bend[3][2]={{0,10},{0,30},{30,30}};
+    /* straight and aligned: the asked speed stands */
+    CHECK(fabsf(cp_steer_path_speed(&big,line,2,0,0,0,0,1,3,15,4.9f)-15)<1e-3f);
+    CHECK(fabsf(cp_steer_path_speed(&small,line,2,0,0,0,0,1,3,6,2)-6)<1e-3f);
+    /* a 90 degree bend 30 m ahead: a big body is held below its run, and the cap grows with the distance (brake in time) */
+    const float near_cap=cp_steer_path_speed(&big,bend,3,0,0,20,0,1,10,15,4.9f);
+    const float far_cap=cp_steer_path_speed(&big,bend,3,0,0,0,0,1,10,15,4.9f);
+    CHECK(near_cap<15&&far_cap>=near_cap&&near_cap>0);
+    /* the small starter runs the same bend at its full 6 m/s */
+    CHECK(fabsf(cp_steer_path_speed(&small,bend,3,0,0,0,0,1,3,6,2)-6)<1e-3f);
+    /* pointing away from the path (a U-turn): at most the walking speed */
+    CHECK(cp_steer_path_speed(&big,line,2,0,0,0,0,-1,3,15,4.9f)<=4.9f+1e-3f);
+    return 0;
+}
 int main(void){
     int rc=0;
+    printf("path speed\n");rc|=test_path_speed();
     printf("turns\n");rc|=test_turns();
     printf("no heading snap\n");rc|=test_no_snap();
     printf("pivot rule\n");rc|=test_pivot();

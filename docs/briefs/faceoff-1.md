@@ -2,6 +2,8 @@
 
 **Critical C: yes** (stage locomotion, input, goldens). Builder: Sonnet 5.5 or Codex sol. Worktree `/home/diego/Desarrollo/cpore-wt/faceoff-1`, branch `sim/speeds`, from main **after `sim/charge-sprint` and `dev/fight-ring` are merged**.
 
+> **Update 2026-11-26 (owner's numbers):** M is **2.16**, not 1.87. The real starters (b_runner, e_first; C profile radius 64 cm) measured 1.72 / 5.20 / 7.80 m/s at 1.87; at 2.16 they walk 1.98, run 6.01, sprint 9.01. Starter B of the tests (r 0.85 m) is now 2.29 / 6.92 / 10.38. Big bodies at run speed no longer break the routes: the player's planned-path speed is capped by `cp_steer_path_speed` (core/src/steer.c; pure-pursuit curvature, bends ahead with the body's real brake, walking speed while misaligned), routes 294/293/294.
+
 ## Tracker test SP1
 - **How:** new game with starter B. Move without keys held, then hold Shift, then hold Alt. Charge a creature. Jump while running. Fight one Rondo and one Garfio.
 - **Pass if:** the default is a run of about 6 m/s, Shift sprints at about 9 m/s and drains the bar (about 10 s from full), and Alt walks at about 2 m/s. Bigger and smaller bodies are faster and slower by size. No foot sliding is worse than today. A running jump clearly goes forward (2.4-3.2 m). The charge comes in at sprint. Fights move at the new pace.
