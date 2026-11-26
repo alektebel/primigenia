@@ -14,9 +14,9 @@
     "floor_cm": 3200,
     "lake": {
       "x_dm": 0,
-      "y_dm": -180,
+      "y_dm": 400,
       "r_dm": 60,
-      "depth_cm": 300
+      "depth_cm": 1000
     }
   },
   "features": [
@@ -26,7 +26,7 @@
       "y_dm": 0,
       "r_dm": 1600,
       "cliff_dm": 1200,
-      "top_cm": 4100,
+      "top_cm": 4500,
       "name": "Gentle first ring"
     },
     {
@@ -35,7 +35,7 @@
       "y_dm": 0,
       "r_dm": 120,
       "cliff_dm": 160,
-      "top_cm": 2900,
+      "top_cm": 4000,
       "name": "Home hollow"
     },
     {
@@ -44,7 +44,7 @@
       "y_dm": -375,
       "r_dm": 120,
       "cliff_dm": 160,
-      "top_cm": 3000,
+      "top_cm": 3700,
       "name": "Grazer hollow"
     },
     {
@@ -53,7 +53,7 @@
       "y_dm": -375,
       "r_dm": 120,
       "cliff_dm": 160,
-      "top_cm": 3000,
+      "top_cm": 3700,
       "name": "Raider hollow"
     },
     {
@@ -76,76 +76,63 @@
       "kind": "channel",
       "pts": [
         [
+          0,
+          0,
+          100,
+          3900
+        ],
+        [
           -650,
           -375,
           120,
-          2800
+          3500
         ],
         [
           -1300,
           -750,
-          160,
-          2500
+          240,
+          2800
         ],
         [
-          -3900,
-          -2250,
-          200,
+          -4550,
+          -2625,
+          300,
           -1000
         ]
       ],
       "wall_dm": 160,
-      "name": "Grazer drainage"
+      "name": "Grazer approach and drainage"
     },
     {
       "kind": "channel",
       "pts": [
+        [
+          0,
+          0,
+          100,
+          3900
+        ],
         [
           650,
           -375,
           120,
-          2800
+          3500
         ],
         [
           1300,
           -750,
-          160,
-          2500
+          240,
+          2800
         ],
         [
-          3900,
-          -2250,
-          200,
+          4550,
+          -2625,
+          300,
           -1000
         ]
       ],
       "wall_dm": 160,
-      "name": "Raider drainage"
-    },
-    {
-      "kind": "channel",
-      "pts": [
-        [
-          0,
-          0,
-          250,
-          2850
-        ],
-        [
-          0,
-          600,
-          180,
-          2500
-        ],
-        [
-          0,
-          6000,
-          220,
-          -1000
-        ]
-      ],
-      "wall_dm": 160,
-      "name": "Home drainage"
+      "name": "Raider approach and drainage"
     }
   ],
   "marks": [
