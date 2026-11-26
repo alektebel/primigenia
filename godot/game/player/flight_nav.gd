@@ -231,7 +231,8 @@ func command(m, dt: float, ground: Callable, top: Callable) -> Dictionary:
 	dbg = "low=%s alt-hold=%.1f err=%.2f fmax=%.0f yrun-goal=%.0f" % [low, alt_abs - hold_t, err, final_max, y_run - goal_y]
 	var e_slope: float = alt_abs - (maxf(goal_y, surf_here) + RUN_ALT)
 	if phase == "cruise":
-		var high_in := alt_abs - y_run > maxf(dist - FINAL_MIN, 0.0) / (0.7 * r_hi) + CIRCLE_EXIT_M     # too high to glide in straight: shed it in the planned orbit
+		var glide_in := maxf(dist - FINAL_MIN, 0.0) / (0.7 * r_hi) + CIRCLE_EXIT_M          # height the glide to the run-in can lose
+		var high_in := alt_abs - minf(hold_t, y_run) > glide_in + 1.5 and alt_abs - y_run > 0.0     # too high to glide in straight: shed it in the planned orbit
 		if not low and dist < final_max + D_DESC - FINAL_MAX + 10.0 and not _away and high_in:
 			phase = "circle"
 			var tc0 := _orbit_c - p2
@@ -244,7 +245,7 @@ func command(m, dt: float, ground: Callable, top: Callable) -> Dictionary:
 		elif low and dist >= FINAL_MIN and dist < final_max and absf(err) < 0.5 and not _away:
 			phase = "final"
 	elif phase == "circle":
-		if (alt_abs - y_run < CIRCLE_EXIT_M or low) and absf(err) < 0.35 and dist > FINAL_MIN * 0.9:
+		if (alt_abs - y_run < CIRCLE_EXIT_M or low or alt_abs - hold_t < maxf(dist - FINAL_MIN, 0.0) / (0.7 * r_hi) + CIRCLE_EXIT_M) and absf(err) < 0.35 and dist > FINAL_MIN * 0.9:
 			phase = "cruise"                                 # sunk to the run-in height: level out and come in from here
 	elif phase == "final":
 		if not low and m.mode != "flare" and not _released:

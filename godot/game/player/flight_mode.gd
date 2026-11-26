@@ -177,6 +177,10 @@ func handle_input(event: InputEvent) -> bool:
 			var bs: Dictionary = stage.sample(0)
 			if bool(model.takeoff_gate(Vector3(float(bs.vel.x), 0.0, float(bs.vel.z))).ok):
 				_space_edge = true
+				# a click on the ground marked a place (the walk marker): Space flies there instead of walking there (A147)
+				var dest = island.player_input.destination
+				if dest != null:
+					pending_goal = Vector2(dest.x, dest.y)
 				return true
 		return false
 	if event is InputEventMouseMotion and model != null and model.airborne() and event.button_mask == 0 and nav == null:
@@ -242,6 +246,8 @@ func tick(dt: float) -> void:
 			var pitch := float(k.get("pitch", 0.0))
 			var want_flap := bool(k.get("flap", false))
 			var want_dive := bool(k.get("dive", false))
+			if nav == null and pending_goal != null and (absf(turn) > 0.01 or absf(pitch) > 0.01 or want_dive):
+				cancel_order()                                            # a key during the take-off drops the remembered mark too
 			if nav != null:
 				if absf(turn) > 0.01 or absf(pitch) > 0.01 or want_dive:
 					cancel_order()                                        # any manual A / D / W / S / Ctrl gives the flight back to the player
@@ -303,6 +309,9 @@ func _wingover_trigger(turn: float, forced: int) -> void:
 func _begin_flight(note: String) -> void:
 	island.player_input.suspended = true
 	island.player_input.clear_destination()
+	island._had_dest = false                      # the walk marker stays: it is the flight's mark now
+	if pending_goal != null:
+		_mark(Vector3(pending_goal.x, Game.visual_ground(pending_goal.x, pending_goal.y), pending_goal.y), false)
 	wing.deploy = maxf(wing.deploy, 0.0)
 	model.fg_on = true
 	model.wo_phase = ""
@@ -472,14 +481,20 @@ func fly_to(goal: Vector2) -> void:
 	pending_goal = goal
 	_space_edge = true
 
-func _start_order(goal: Vector2) -> void:
+func _start_order(raw: Vector2) -> void:
+	var plan: Dictionary = FlightNav.plan_goal(Vector3(raw.x, Game.visual_ground(raw.x, raw.y), raw.y), Callable(self, "blocked_reason"), float(island.player_input.limit) - 5.0)
+	var goal: Vector2 = plan.goal
+	if plan.moved:
+		_say(Strings.t("fl_go_moved", [plan.reason]))
+		_mark(Vector3(goal.x, Game.visual_ground(goal.x, goal.y), goal.y), false)
 	nav = FlightNav.new(goal)
 	if message_t <= 0.0:
 		_say(Strings.t("fl_go"))
 
 func cancel_order(announce := true) -> void:
+	var had_pending := pending_goal != null
 	pending_goal = null
-	if nav == null:
+	if nav == null and not had_pending:
 		return
 	nav = null
 	orders_cancelled += 1

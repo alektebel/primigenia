@@ -176,17 +176,52 @@ func _run() -> void:
 	check(not f.active(), "the flight ended on the ground (landed)")
 	var miss: float = f.last_order.get("miss", 1e9)
 	print("order 1: goal ", goal_a2, " landed ", Vector2(f.model.pos.x, f.model.pos.z), " miss ", miss)
-	check(miss <= 5.0, "the ordered flight lands within 5 m of the mark (%.1f m)" % miss)
+	check(miss <= 3.0, "the ordered flight lands within 3 m of the mark (%.1f m)" % miss)
 	check(f.landings >= 1 and float(f.last_landing.get("damage", 1.0)) == 0.0, "a clean landing")
 	check(not island.player_input.suspended, "C has the creature back")
 	check(island.stage.log_debug.size() > teleports0 + 20, "teleports are logged during the ordered flight (%d ops)" % (island.stage.log_debug.size() - teleports0))
 	var track_a := track.slice(0)
 	await settle(10)
 
-	# 5. a second flight: order in the air, then a manual key cancels
+	# 4b. click on the ground, then Space: the walk marker is the mark, Space takes off and flies there (A147)
+	var track_c_start := track.size()
+	island._click_ground(false, cam_center)
+	var dest_c = island.player_input.destination
+	check(dest_c != null, "a click on the ground (on the ground) marks a place")
+	var goal_c := Vector2.ZERO
+	if dest_c != null:
+		goal_c = dest_c
+		check(island.ground_marks.move_visible(), "the mark is visible")
+		var ev2 := InputEventKey.new()
+		ev2.physical_keycode = KEY_SPACE
+		ev2.pressed = true
+		island._unhandled_input(ev2)
+		check(f.pending_goal != null, "Space with a mark takes off to it (the order is remembered)")
+		await play(2.0, {"flap": false, "dive": false, "pitch": 0.0, "turn": 0.0})
+		check(f.active() and f.nav != null, "the creature jumped, flapped and is flying the order")
+		check(island.ground_marks.move_visible(), "the mark stays visible in flight")
+		check(island.player_input.destination == null, "the walk order is gone")
+		await play(240.0, {"flap": false, "dive": false, "pitch": 0.0, "turn": 0.0}, func(): return not f.active())
+		var miss_c: float = f.last_order.get("miss", 1e9)
+		print("order click+Space: mark ", goal_c, " (%.0f m away) landed ", Vector2(f.model.pos.x, f.model.pos.z), " miss ", miss_c)
+		check(miss_c <= 3.0, "click then Space lands within 3 m of the mark (%.1f m, mark %.0f m from the start)" % [miss_c, goal_c.distance_to(Vector2(origin.x, origin.z))])
+		await settle(10)
+	var track_c := track.slice(track_c_start)
+	# 4c. click, Space, then a key before the lift-off: the mark goes and nothing flies to it
+	island._click_ground(false, cam_center)
+	var ev3 := InputEventKey.new()
+	ev3.physical_keycode = KEY_SPACE
+	ev3.pressed = true
+	island._unhandled_input(ev3)
+	var canc0: int = f.orders_cancelled
+	await play(0.15, {"flap": false, "dive": false, "pitch": 0.0, "turn": 1.0})
+	check(f.nav == null and f.pending_goal == null, "a key during the take-off drops the remembered mark")
+	await play(30.0, {"flap": false, "dive": false, "pitch": 0.0, "turn": 0.0}, func(): return not f.active())
+	await settle(10)
 	track.clear()
-	f.fly_to(Vector2(origin.x + fwd.x * 40.0, origin.z + fwd.z * 40.0))
-	await play(3.0, {"flap": false, "dive": false, "pitch": 0.0, "turn": 0.0})
+	# 5. a second flight: order in the air, then a manual key cancels
+	f.fly_to(Vector2(origin.x + fwd.x * 220.0, origin.z + fwd.z * 220.0))
+	await play(4.0, {"flap": false, "dive": false, "pitch": 0.0, "turn": 0.0})
 	check(f.nav != null and f.active(), "an order from the ground takes off and flies")
 	var goal_b := _ground_at(origin.x - fwd.x * 100.0, origin.z - fwd.z * 100.0)
 	island._click_ground(false, cam_center)
@@ -195,6 +230,8 @@ func _run() -> void:
 	var cancelled0: int = f.orders_cancelled
 	await play(0.5, {"flap": false, "dive": false, "pitch": 0.0, "turn": 1.0})
 	check(f.nav == null and f.orders_cancelled == cancelled0 + 1, "D cancels the order")
+	await settle(20)
+	check(not island.ground_marks.move_visible(), "the mark is cleared by the cancel")
 	# 6. Space keeps flying with no order
 	await play(1.0, {"flap": true, "dive": false, "pitch": 0.0, "turn": 0.0})
 	check(f.active(), "Space flaps and keeps the flight going after a cancel (mode %s, agl %.1f, vy %.1f, v %.1f, stamina %.2f)" % [f.model.mode, f.altitude(), f.model.vel.y, f.model.vel.length(), f.model.stamina])
@@ -231,5 +268,7 @@ func _run() -> void:
 	f.keys_override = {"flap": false, "dive": false, "pitch": 0.0, "turn": 0.0}
 	await play(60.0, {"flap": false, "dive": false, "pitch": 0.0, "turn": 0.0}, func(): return not f.active())
 	_overhead("track_order.jpg", [Vector2(goal_a2.x, goal_a2.y)], track_a)
+	if goal_c != Vector2.ZERO:
+		_overhead("track_click_space.jpg", [goal_c], track_c)
 	print("fly-click: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

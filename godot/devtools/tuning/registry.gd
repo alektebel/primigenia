@@ -102,6 +102,8 @@ func bind_sim(st) -> void:
 
 func bind_island(isl) -> void:
 	island = isl
+	if isl == null:
+		return          # scripts that add the island under the root (tests, tools) have no current scene: nothing to bind
 	for k in CAMERA:
 		var c: Array = CAMERA[k]
 		var prop: String = k.to_upper()
