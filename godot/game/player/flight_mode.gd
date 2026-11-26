@@ -446,7 +446,7 @@ func blocked_reason(hit: Vector3) -> String:
 	var k: int = d.cell_index(hit.x, hit.z)
 	if d.is_sea(k) or d.is_pond(k) or d.river_class(k) >= 3:
 		return Strings.t("fl_reason_sea")
-	if d.normal(hit.x, hit.z).y < 0.621:
+	if d.normal(hit.x, hit.z).y < 0.621 or FlightNav.rough(Callable(Game, "visual_ground"), hit.x, hit.z):
 		return Strings.t("fl_reason_steep")
 	return ""
 

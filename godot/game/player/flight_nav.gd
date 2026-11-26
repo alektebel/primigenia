@@ -72,6 +72,7 @@ var _hold_up := false
 var _away_min := 0.0
 var _predict_clock := 0.0
 var _last_rest := Vector2.INF
+var dbg := ""
 var _planned := false
 var y_run := -INF               # absolute height (m, feet level) the descent in the orbit comes down to: over the orbit disc and the run-in corridor
 var _orbit_need := -INF         # absolute height the orbit must keep (highest ground and tree top in the orbit disc + clearance)
@@ -98,6 +99,19 @@ static func plan_goal(hit: Vector3, blocked: Callable, limit := 190.0) -> Dictio
 			if str(blocked.call(Vector3(q.x, hit.y, q.y))) == "":
 				return {"goal": q, "moved": true, "reason": why, "ok": true}
 	return {"goal": best, "moved": false, "reason": why, "ok": false}
+
+
+## A landing zone has to be level: the ground within 12 m of the mark stays within ROUGH_M of the mark's own height (a cliff edge, a
+## ridge crest or a gully there cannot take a glide and a skid; the mark moves to the nearest level spot).
+const ROUGH_M := 3.5
+static func rough(ground: Callable, x: float, z: float) -> bool:
+	var h0: float = ground.call(x, z)
+	for rr in [6.0, 12.0]:
+		for k in 8:
+			var a := TAU * float(k) / 8.0
+			if absf(float(ground.call(x + cos(a) * rr, z + sin(a) * rr)) - h0) > ROUGH_M:
+				return true
+	return false
 
 
 ## Turn radius (m) at the bank limit of the pilot.
@@ -211,8 +225,10 @@ func command(m, dt: float, ground: Callable, top: Callable) -> Dictionary:
 		env = maxf(env, _surface(ground, top, p2.x + to_dir.x * se, p2.y + to_dir.y * se))
 		se += STEP
 	var hold_t := maxf(goal_y + RUN_ALT, env + 4.0)
-	var low := alt_abs - hold_t < 4.0 + (4.0 if phase == "final" else 0.0)     # (the run-in keeps its phase through the hold's small climbs)
+	var slack := maxf(dist - 60.0, 0.0) / (1.2 * r_hi)         # height the glide can still lose on the way in: further out it need not be at the run height yet
+	var low := alt_abs - hold_t < 4.0 + slack + (4.0 if phase == "final" else 0.0)
 	var final_max := FINAL_MAX + maxf(0.0, y_run - goal_y - RUN_ALT) * r_hi
+	dbg = "low=%s alt-hold=%.1f err=%.2f fmax=%.0f yrun-goal=%.0f" % [low, alt_abs - hold_t, err, final_max, y_run - goal_y]
 	var e_slope: float = alt_abs - (maxf(goal_y, surf_here) + RUN_ALT)
 	if phase == "cruise":
 		var high_in := alt_abs - y_run > maxf(dist - FINAL_MIN, 0.0) / (0.7 * r_hi) + CIRCLE_EXIT_M     # too high to glide in straight: shed it in the planned orbit

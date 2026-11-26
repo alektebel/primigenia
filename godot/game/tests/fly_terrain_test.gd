@@ -20,7 +20,7 @@ func landable(x: float, z: float) -> bool:
 	var k: int = data.cell_index(x, z)
 	if data.is_sea(k) or data.is_pond(k) or data.river_class(k) >= 3:
 		return false
-	return data.normal(x, z).y >= 0.621
+	return data.normal(x, z).y >= 0.621 and not FlightNav.rough(Callable(game, "visual_ground"), x, z)
 
 func _flight_goal_ok(x: float, z: float) -> bool:
 	return absf(x) < 560.0 and absf(z) < 560.0 and landable(x, z)
@@ -37,7 +37,7 @@ func _traced(tt, f, nav, ground: Callable, top: Callable, g: Vector2) -> Diction
 		if t >= next:
 			next += 1.0
 			var gnd: float = ground.call(f.pos.x, f.pos.z)
-			print("   t=%.0f %s %s pos=(%.0f,%.0f) gnd=%.0f agl=%.0f d=%.0f v=%.1f stam=%.2f clb=%s away=%s over=%.1f rel=%s" % [t, nav.phase, f.mode, f.pos.x, f.pos.z, gnd, f.pos.y - float(f.spec.com_h) - gnd, Vector2(f.pos.x, f.pos.z).distance_to(g), Vector3(f.vel.x, 0, f.vel.z).length(), f.stamina, nav.climbing, nav._away, nav.over, nav._released])
+			print("   t=%.0f %s %s pos=(%.0f,%.0f) gnd=%.0f agl=%.0f d=%.0f v=%.1f stam=%.2f clb=%s away=%s over=%.1f rel=%s %s" % [t, nav.phase, f.mode, f.pos.x, f.pos.z, gnd, f.pos.y - float(f.spec.com_h) - gnd, Vector2(f.pos.x, f.pos.z).distance_to(g), Vector3(f.vel.x, 0, f.vel.z).length(), f.stamina, nav.climbing, nav._away, nav.over, nav._released, nav.dbg])
 	return {"end": Vector2(f.pos.x, f.pos.z), "first": Vector2.INF, "t": t, "ended": f.mode == "ground", "phases": {}}
 
 func _run() -> void:
