@@ -20,6 +20,9 @@ You hatch weak, with legs and a mouth, in a closed valley. You grow a pack, a li
 3. **Evolve and resettle:** each evolution is a new nest elsewhere with 3 allies; the old species stays behind as cousins (A13, A145).
 4. **Grow the lineage:** parts from kills, allies, fossils and legendary organs; the ledger carries choices forward (A3, A87).
 
+## Length targets (owner 2026-11-27)
+Main path about **6 h**; everything (10 legendary organs, about 11 giants, 8 biomes) about **20 h**; v1/MVP (prologue, the island, 2-3 giants, one legendary organ) about **3-5 h**. Budget per piece: prologue 20 min, biome 45-75 min, giant 15-30 min, legendary organ 15-40 min. Measured with e2e bot runs and owner playtests, then cut or padded from the numbers.
+
 ## Long arc
 Six stages: Cell → Creature → Band → Realm → Industry → Space. Earlier choices reach space (A1, A3). **One stage at a time:** the creature stage ships complete before any later stage is built (A17). The MVP is the cell plus the creature's first hour (`docs/MVP-PLAN.md`).
 
