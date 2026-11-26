@@ -87,3 +87,15 @@ Licences read from the GitHub API the same day. Nothing installed. "Use" still n
 | ConfettiFX/The-Forge | Apache-2.0 | skip | For building an engine; we use Godot |
 | zeux/meshoptimizer | MIT | **use (already partly)** | Godot uses it for LODs and its mesh import; run gltfpack/simplifier in the flora and rock pipeline (T0-T3) and for creature far LODs |
 | Auburn/FastNoise2 | MIT | reference | SIMD noise is not bit-identical across CPUs, so not in the terrain core; fine for baking textures offline |
+
+## Forest real lab: add-ons, CC0 assets, methods (agent 2026-11-26, A168/A169; lab in `godot/labs/forest_real/`)
+Fetch scripts: `tools/forest_real/fetch_pbr.py`, `fetch_models.py`; terrain: `tools/forest_real/make_terrain.sh` (C, erosion). Never commit anything from `cpore-refs`.
+| Id | Resource | Licence | Use |
+|---|---|---|---|
+| F1 | Terrain3D v1.1.0-stable https://github.com/TokisanGames/Terrain3D (GDExtension; only the Linux x86_64 release/debug libs and editor brushes-free add-on are committed in `addons/terrain_3d/`) | MIT | clipmap terrain, 6-texture PBR array, control map from our slope/moisture/height rules |
+| F2 | Sky3D v2.1.0 https://github.com/TokisanGames/Sky3D (GDScript, `addons/sky_3d/`) | MIT (Moon/Milky Way textures: see `addons/sky_3d/ThirdParty.md`) | physical sky, clouds, screen-space aerial haze, sun light |
+| F3 | ProtonScatter https://github.com/HungryProton/scatter | MIT | NOT added: own streamed MultiMesh scatter (`fr_veg.gd`) because the camera moves and the layers must rebuild at run time |
+| F4 | Poly Haven textures (https://polyhaven.com/textures): `leafy_grass` (grass), `forest_leaves_04` (forest floor), `rock_wall_02` (rock), `rocky_terrain_02` (moss), `mud_forest` (mud), `river_small_rocks` (pebbles); 2K, packed albedo+height and normal(DirectX)+rough, WebP | CC0 | Terrain3D texture array, `godot/labs/forest_real/assets/pbr/` |
+| F5 | Poly Haven models (https://polyhaven.com/models): `shrub_03` (a-d), `shrub_04`, `fern_02` (a-d); 1K glTF, shrub_04 decimated with Godot's meshoptimizer (`godot/labs/forest_real/tools/bake_models.gd`). `fir_sapling` and `pine_sapling_small` were downloaded and REJECTED: geometry needles collapse to a bare skeleton when decimated, and the packed atlas is not usable as cards. Conifers and broadleaf crowns are procedural (`fr_meshes.gd`) | CC0 | undergrowth |
+| F6 | Particle hydraulic erosion: Hans Theobald Beyer, "Implementation of a method for hydraulic erosion" (2015); Sebastian Lague's write-up; Nick McDonald SimpleHydrology https://github.com/weigert/SimpleHydrology (MIT, discharge map idea) and SoilMachine | papers / MIT | `tools/forest_real/terrain_gen.c`: 1025^2 heightfield at 1 m, 2 M droplets, moisture = per-cell discharge |
+| F7 | Mesa lavapipe (Android SDK emulator copy at `~/android-sdk/emulator/lib64/vulkan/lvp_icd.json`) | MIT | tried for Forward+ captures: crashes in the driver on this machine (see lab README); owner installs `vulkan-swrast` |

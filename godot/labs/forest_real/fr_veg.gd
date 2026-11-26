@@ -1,4 +1,595 @@
 class_name FRVeg
 extends Node3D
-func build(_d: FRData, _c: Camera3D) -> void:
-	pass
+## Vegetation of the forest_real lab: rule-driven MultiMesh scattering (slope, moisture, clearing, stream) on the eroded terrain.
+##  - trees: static, chunked 64 m, 3 LODs per chunk cross-faded per instance by a dither in the shader (no popping):
+##    Poly Haven fir_sapling (CC0, decimated) conifers + procedural broadleaf crowns, far cone impostors
+##  - grass: streamed around the camera (near 0-55 m dense tufts, mid 40-150 m larger sparse tufts), wind + distance shrink
+##  - flowers: fireweed / daisy / buttercup patches placed by noise, meadow only
+##  - undergrowth: Poly Haven shrub_03, shrub_04, fern_02 (CC0) in the forest, streamed
+## MultiMesh was chosen over ProtonScatter: the scatter must rebuild around a moving camera at run time and ProtonScatter is an
+## editor-time rule tool; the rules (slope, moisture, clearing, stream) are the same ones it would apply.
+
+const TREE_CHUNK := 64.0
+const GRID := 16
+
+var data: FRData
+var cam: Camera3D
+var stats := {"trees": 0, "grass_near": 0, "grass_mid": 0, "flowers": 0, "undergrowth": 0}
+
+var _mutex := Mutex.new()
+var _results: Array = []
+var _layers: Array = []
+var _tree_todo: Array[Vector2i] = []
+var _tree_inflight := 0
+var _stream_timer := 0.0
+var _n_patch_a := FastNoiseLite.new()
+var _n_patch_b := FastNoiseLite.new()
+var _n_patch_c := FastNoiseLite.new()
+var _n_tint := FastNoiseLite.new()
+var _n_dens := FastNoiseLite.new()
+var _tree_meshes := {}      # species -> {hi: [Mesh], mid: [Mesh], far: Mesh}
+var _lone_firs: Array[Vector3] = []   # x, z, height
+var _mat_cache := {}
+
+func build(d: FRData, c: Camera3D) -> void:
+	data = d
+	cam = c
+	for nz in [_n_patch_a, _n_patch_b, _n_patch_c, _n_tint, _n_dens]:
+		nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		nz.fractal_octaves = 2
+	_n_patch_a.seed = 11
+	_n_patch_a.frequency = 0.016   # fireweed: large drifts
+	_n_patch_b.seed = 23
+	_n_patch_b.frequency = 0.02    # daisies
+	_n_patch_c.seed = 37
+	_n_patch_c.frequency = 0.03    # buttercups
+	_n_tint.seed = 5
+	_n_tint.frequency = 0.012
+	_n_dens.seed = 91
+	_n_dens.frequency = 0.007
+	_pick_lone_firs()
+	_make_tree_meshes()
+	_make_layers()
+	for cz in GRID:
+		for cx in GRID:
+			_tree_todo.append(Vector2i(cx, cz))
+	# nearest chunks to the camera first
+	var cp := Vector2(cam.position.x, cam.position.z)
+	_tree_todo.sort_custom(func(a, b):
+		return (Vector2(-512 + (a.x + 0.5) * TREE_CHUNK, -512 + (a.y + 0.5) * TREE_CHUNK) - cp).length_squared() > (Vector2(-512 + (b.x + 0.5) * TREE_CHUNK, -512 + (b.y + 0.5) * TREE_CHUNK) - cp).length_squared())
+
+# ------------------------------------------------------------------ materials and meshes
+
+func _plant_mat(key: String, base: Color, tip: Color, height: float, fade_s: float, fade_e: float, app_s: float = 0.0, app_e: float = 0.0, vcol: bool = false, wind: float = 0.16) -> ShaderMaterial:
+	if _mat_cache.has(key):
+		return _mat_cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/fr_plant.gdshader")
+	m.set_shader_parameter("base_color", base)
+	m.set_shader_parameter("tip_color", tip)
+	m.set_shader_parameter("plant_height", height)
+	m.set_shader_parameter("fade_start", fade_s)
+	m.set_shader_parameter("fade_end", fade_e)
+	m.set_shader_parameter("appear_start", app_s)
+	m.set_shader_parameter("appear_end", app_e)
+	m.set_shader_parameter("use_vertex_color", vcol)
+	m.set_shader_parameter("wind_strength", wind)
+	_mat_cache[key] = m
+	return m
+
+func _tex_mat(key: String, dir: String, prefix: String, lod_in: Vector2, lod_out: Vector2, tree_h: float, sway: float, flutter: float) -> ShaderMaterial:
+	if _mat_cache.has(key):
+		return _mat_cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/fr_tree.gdshader")
+	m.set_shader_parameter("albedo_tex", load("res://assets/models/%s/%s_diff_1k.jpg" % [dir, prefix]))
+	m.set_shader_parameter("normal_tex", load("res://assets/models/%s/%s_nor_gl_1k.jpg" % [dir, prefix]))
+	m.set_shader_parameter("arm_tex", load("res://assets/models/%s/%s_arm_1k.jpg" % [dir, prefix]))
+	m.set_shader_parameter("use_tex", true)
+	m.set_shader_parameter("tree_height", tree_h)
+	m.set_shader_parameter("sway", sway)
+	m.set_shader_parameter("flutter", flutter)
+	m.set_shader_parameter("lod_in_start", lod_in.x)
+	m.set_shader_parameter("lod_in_end", lod_in.y)
+	m.set_shader_parameter("lod_out_start", lod_out.x)
+	m.set_shader_parameter("lod_out_end", lod_out.y)
+	_mat_cache[key] = m
+	return m
+
+func _flat_mat(key: String, col: Color, lod_in: Vector2, lod_out: Vector2, tree_h: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/fr_tree.gdshader")
+	m.set_shader_parameter("use_tex", false)
+	m.set_shader_parameter("flat_color", col)
+	m.set_shader_parameter("tree_height", tree_h)
+	m.set_shader_parameter("sway", 0.0)
+	m.set_shader_parameter("lod_in_start", lod_in.x)
+	m.set_shader_parameter("lod_in_end", lod_in.y)
+	m.set_shader_parameter("lod_out_start", lod_out.x)
+	m.set_shader_parameter("lod_out_end", lod_out.y)
+	return m
+
+func _leafy_mat(lod_in: Vector2, lod_out: Vector2, far: bool, tree_h: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/fr_leafy.gdshader")
+	m.set_shader_parameter("tree_height", tree_h)
+	m.set_shader_parameter("far_lod", far)
+	m.set_shader_parameter("lod_in_start", lod_in.x)
+	m.set_shader_parameter("lod_in_end", lod_in.y)
+	m.set_shader_parameter("lod_out_start", lod_out.x)
+	m.set_shader_parameter("lod_out_end", lod_out.y)
+	return m
+
+# LOD distances (metres, from the camera to the instance): hi fades out 130-170, mid in 110-150 out 340-420, far in 330-410.
+const HI_OUT := Vector2(130.0, 170.0)
+const MID_IN := Vector2(110.0, 150.0)
+const MID_OUT := Vector2(340.0, 420.0)
+const FAR_IN := Vector2(330.0, 410.0)
+
+func _conifer_mat(lod_in: Vector2, lod_out: Vector2) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/fr_conifer.gdshader")
+	m.set_shader_parameter("lod_in_start", lod_in.x)
+	m.set_shader_parameter("lod_in_end", lod_in.y)
+	m.set_shader_parameter("lod_out_start", lod_out.x)
+	m.set_shader_parameter("lod_out_end", lod_out.y)
+	return m
+
+func _make_tree_meshes() -> void:
+	var fir := {"hi": [], "mid": [], "far": null, "h": []}
+	for k in 3:
+		var hm := FRMeshes.conifer(200 + k, 2)
+		hm.surface_set_material(0, _conifer_mat(Vector2.ZERO, HI_OUT))
+		var lm := FRMeshes.conifer(200 + k, 1)
+		lm.surface_set_material(0, _conifer_mat(MID_IN, MID_OUT))
+		fir["hi"].append(hm)
+		fir["mid"].append(lm)
+		fir["h"].append(1.0)
+	var cone := FRMeshes.cone_tree()
+	cone.surface_set_material(0, _flat_mat("cone", Color(0.045, 0.11, 0.045), FAR_IN, Vector2(1e5, 1e5 + 1.0), 12.0))
+	fir["far"] = cone
+	_tree_meshes["conifer"] = fir
+	var bl := {"hi": [], "mid": [], "far": null, "h": [1.0, 1.0]}
+	for k in 2:
+		var hi := FRMeshes.broadleaf(100 + k, 2)
+		hi.surface_set_material(0, _leafy_mat(Vector2.ZERO, HI_OUT, false, 12.0))
+		var mid := FRMeshes.broadleaf(100 + k, 1)
+		mid.surface_set_material(0, _leafy_mat(MID_IN, MID_OUT, false, 12.0))
+		bl["hi"].append(hi)
+		bl["mid"].append(mid)
+	var far := FRMeshes.broadleaf(100, 0)
+	far.surface_set_material(0, _leafy_mat(FAR_IN, Vector2(1e5, 1e5 + 1.0), true, 12.0))
+	bl["far"] = far
+	_tree_meshes["broadleaf"] = bl
+
+# ------------------------------------------------------------------ trees
+
+func _pick_lone_firs() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var tries := 0
+	while _lone_firs.size() < 16 and tries < 4000:
+		tries += 1
+		var x := rng.randf_range(-170.0, 210.0)
+		var z := rng.randf_range(-70.0, 200.0)
+		if data.meadow_w(x, z) < 0.92 or data.slope_deg(x, z) > 12.0:
+			continue
+		var ok := true
+		for t in _lone_firs:
+			if Vector2(t.x - x, t.y - z).length() < 34.0:
+				ok = false
+		if data.ctrl_base(x, z) != 0 or (absf(x - -8.0) < 14.0 and absf(z - 52.0) < 14.0):
+			ok = false   # keep the eye-level camera spot free
+		if ok:
+			_lone_firs.append(Vector3(x, z, rng.randf_range(9.0, 15.0)))
+
+func _put(buf: PackedFloat32Array, pos: Vector3, yaw: float, sxz: float, sy: float, tint: Color, phase: float) -> void:
+	var c := cos(yaw)
+	var s := sin(yaw)
+	buf.append_array([c * sxz, 0.0, s * sxz, pos.x, 0.0, sy, 0.0, pos.y, -s * sxz, 0.0, c * sxz, pos.z, tint.r, tint.g, tint.b, phase])
+
+func _broadleaf_tint(rng: RandomNumberGenerator) -> Color:
+	var r := rng.randf()
+	if r < 0.05:
+		return Color.from_hsv(rng.randf_range(0.0, 0.07), 0.62, rng.randf_range(0.36, 0.5))     # red / brown specks
+	if r < 0.17:
+		return Color.from_hsv(rng.randf_range(0.14, 0.18), 0.6, rng.randf_range(0.42, 0.55))    # yellow green
+	return Color.from_hsv(rng.randf_range(0.22, 0.31), rng.randf_range(0.55, 0.8), rng.randf_range(0.3, 0.46))
+
+func _gen_tree_chunk(cx: int, cz: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = cx * 7919 + cz * 104729 + 13
+	var x0 := -512.0 + cx * TREE_CHUNK
+	var z0 := -512.0 + cz * TREE_CHUNK
+	# buffers: conifer a, b, c, broadleaf 0, 1
+	var bufs: Array = []
+	for _i in 5:
+		bufs.append(PackedFloat32Array())
+	var ymin := 1e9
+	var ymax := -1e9
+	var count := 0
+	var spacing := 5.2
+	var n := int(ceil(TREE_CHUNK / spacing))
+	for j in n:
+		for i in n:
+			var x := x0 + (i + rng.randf()) * spacing
+			var z := z0 + (j + rng.randf()) * spacing
+			if x > 505.0 or x < -505.0 or z > 505.0 or z < -505.0:
+				continue
+			var mw := data.meadow_w(x, z)
+			var rr := rng.randf()
+			var rs := rng.randf()
+			var ry := rng.randf()
+			if mw > 0.6:
+				# meadow proper: only a few young firs
+				if rr < 0.006:
+					var ys := data.h(x, z)
+					var hgt_s := 1.4 + rs * 2.2
+					var vs := 0 if rs < 0.5 else 2
+					var mhs: float = _tree_meshes["conifer"]["h"][vs]
+					_put(bufs[vs], Vector3(x, ys - 0.05, z), ry * TAU, hgt_s / mhs * 0.55, hgt_s / mhs, Color(1, 1, 1), rng.randf())
+					ymin = minf(ymin, ys)
+					ymax = maxf(ymax, ys + 5.0)
+					count += 1
+				continue
+			if mw >= 0.45:
+				continue
+			var b := data.ctrl_base(x, z)
+			var ov := data.ctrl_overlay(x, z)
+			if b == 5 or (ov == 4 and data.ctrl_blend(x, z) > 0.25) or (ov == 2 and data.ctrl_blend(x, z) > 0.45):
+				continue
+			var sl := data.slope_deg(x, z)
+			var y := data.h(x, z)
+			if sl > 36.0 or y > 104.0:
+				continue
+			var dn := _n_dens.get_noise_2d(x, z)
+			var dens := clampf(0.8 + dn * 0.9, 0.0, 1.0)
+			if mw > 0.1:
+				dens *= (0.45 - mw) / 0.35 * 0.8
+			if dn < -0.62:
+				continue   # light gap
+			if rr > dens:
+				continue
+			var moist := data.moist(x, z)
+			var p_conifer := 0.52 + clampf((y - 40.0) / 120.0, 0.0, 0.35) + clampf((sl - 18.0) / 60.0, 0.0, 0.2) - moist * 0.3
+			if rs < p_conifer:
+				var hgt := rng.randf_range(8.0, 19.0) * (1.0 - clampf(sl / 80.0, 0.0, 0.3))
+				var v := rng.randi() % 3
+				var mh: float = _tree_meshes["conifer"]["h"][v]
+				var wide := rng.randf_range(0.85, 1.2)
+				var t := rng.randf_range(0.85, 1.08)
+				_put(bufs[v], Vector3(x, y - 0.1, z), ry * TAU, hgt / mh * wide, hgt / mh, Color(t, t * 1.02, t * 0.95), rng.randf())
+			else:
+				var hgt := rng.randf_range(9.0, 17.0)
+				var wide := rng.randf_range(0.85, 1.25)
+				_put(bufs[3 + (rng.randi() & 1)], Vector3(x, y - 0.1, z), ry * TAU, hgt * wide, hgt, _broadleaf_tint(rng), rng.randf())
+			ymin = minf(ymin, y)
+			ymax = maxf(ymax, y + 22.0)
+			count += 1
+	for t in _lone_firs:
+		if t.x >= x0 and t.x < x0 + TREE_CHUNK and t.y >= z0 and t.y < z0 + TREE_CHUNK:
+			var y := data.h(t.x, t.y)
+			var v := rng.randi() % 2
+			var v2 := 0 if v == 0 else 2
+			var mh: float = _tree_meshes["conifer"]["h"][v2]
+			_put(bufs[v2], Vector3(t.x, y - 0.1, t.y), rng.randf() * TAU, t.z / mh, t.z / mh, Color(1, 1, 1), rng.randf())
+			ymin = minf(ymin, y)
+			ymax = maxf(ymax, y + 20.0)
+			count += 1
+	return {"kind": "tree", "cx": cx, "cz": cz, "bufs": bufs, "ymin": ymin, "ymax": ymax, "count": count}
+
+func _mmi(mesh: Mesh, buf: PackedFloat32Array, aabb: AABB, shadows: bool, vis_begin: float, vis_end: float) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.instance_count = buf.size() / 16
+	mm.buffer = buf
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.custom_aabb = aabb
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if vis_end > 0.0:
+		mi.visibility_range_begin = vis_begin
+		mi.visibility_range_end = vis_end
+	return mi
+
+func _apply_tree_chunk(r: Dictionary) -> void:
+	if r["count"] == 0:
+		return
+	var x0: float = -512.0 + float(r["cx"]) * TREE_CHUNK
+	var z0: float = -512.0 + float(r["cz"]) * TREE_CHUNK
+	var aabb := AABB(Vector3(x0 - 10.0, r["ymin"] - 4.0, z0 - 10.0), Vector3(TREE_CHUNK + 20.0, r["ymax"] - r["ymin"] + 10.0, TREE_CHUNK + 20.0))
+	var holder := Node3D.new()
+	holder.name = "Trees_%d_%d" % [r["cx"], r["cz"]]
+	add_child(holder)
+	for k in 5:
+		var buf: PackedFloat32Array = r["bufs"][k]
+		if buf.is_empty():
+			continue
+		var sp := "conifer" if k < 3 else "broadleaf"
+		var v := k if k < 3 else k - 3
+		var ts: Dictionary = _tree_meshes[sp]
+		holder.add_child(_mmi(ts["hi"][v], buf, aabb, true, 0.0, 240.0))
+		holder.add_child(_mmi(ts["mid"][v], buf, aabb, true, 50.0, 520.0))
+		holder.add_child(_mmi(ts["far"], buf, aabb, false, 250.0, 0.0))
+		stats["trees"] += buf.size() / 16
+
+# ------------------------------------------------------------------ streamed layers (grass, flowers, undergrowth)
+
+func _make_layers() -> void:
+	var tuft_hi := FRMeshes.grass_tuft(9, 0.62, 0.05, 0.11, 1)
+	var tuft_mid := FRMeshes.grass_tuft(7, 0.78, 0.09, 0.2, 2)
+	var tuft_edge := FRMeshes.grass_tuft(6, 0.4, 0.06, 0.14, 3)
+	tuft_hi.surface_set_material(0, _plant_mat("g_hi", Color(0.08, 0.14, 0.03), Color(0.40, 0.46, 0.12), 0.62, 40.0, 57.0))
+	tuft_mid.surface_set_material(0, _plant_mat("g_mid", Color(0.08, 0.14, 0.03), Color(0.40, 0.46, 0.12), 0.78, 128.0, 152.0, 42.0, 60.0))
+	tuft_edge.surface_set_material(0, _plant_mat("g_edge", Color(0.06, 0.11, 0.03), Color(0.3, 0.38, 0.1), 0.4, 40.0, 57.0))
+	_layers.append({"name": "grass_near", "chunk": 24.0, "radius": 62.0, "mode": "grass", "meshes": [tuft_hi], "dm": 13.0, "df": 0.0, "sc": 1.0, "stat": "grass_near", "shadows": false, "max_alt": 45.0})
+	_layers.append({"name": "grass_mid", "chunk": 48.0, "radius": 158.0, "mode": "grass", "meshes": [tuft_mid], "dm": 2.6, "df": 0.0, "sc": 1.0, "stat": "grass_mid", "shadows": false, "max_alt": 120.0})
+	# the forest floor and meadow border get short grass too, so the PBR ground is never bare near the camera
+	_layers.append({"name": "grass_floor", "chunk": 24.0, "radius": 40.0, "mode": "grass", "meshes": [tuft_edge], "dm": 0.0, "df": 3.0, "sc": 0.8, "stat": "grass_near", "shadows": false, "max_alt": 30.0})
+	var fw := FRMeshes.fireweed(7)
+	fw.surface_set_material(0, _plant_mat("fireweed", Color.WHITE, Color.WHITE, 0.95, 62.0, 80.0, 0.0, 0.0, true, 0.1))
+	var dz := FRMeshes.daisy(9)
+	dz.surface_set_material(0, _plant_mat("daisy", Color.WHITE, Color.WHITE, 0.4, 52.0, 70.0, 0.0, 0.0, true, 0.08))
+	_layers.append({"name": "flowers", "chunk": 32.0, "radius": 78.0, "mode": "flowers", "meshes": [fw, dz, dz], "stat": "flowers", "shadows": false, "max_alt": 60.0})
+	var shrubs: Array = []
+	var sh_scale: Array = []
+	for k in ["a", "b", "c", "d"]:
+		var m: ArrayMesh = load("res://assets/models/shrub_03_shrub_03_%s_hi.res" % k).duplicate()
+		m.surface_set_material(0, _tex_mat("shrub3", "shrub_03", "shrub_03", Vector2.ZERO, Vector2(70.0, 100.0), 1.0, 0.02, 0.02))
+		shrubs.append(m)
+	var sh4: ArrayMesh = load("res://assets/models/shrub_04_shrub_04_hi.res").duplicate()
+	sh4.surface_set_material(0, _tex_mat("shrub4", "shrub_04", "shrub_04", Vector2.ZERO, Vector2(70.0, 100.0), 1.0, 0.02, 0.02))
+	var ferns: Array = []
+	for k in ["a", "b", "c", "d"]:
+		var m: ArrayMesh = load("res://assets/models/fern_02_fern_02_%s_hi.res" % k).duplicate()
+		m.surface_set_material(0, _tex_mat("fern", "fern_02", "fern_02", Vector2.ZERO, Vector2(70.0, 100.0), 1.0, 0.02, 0.05))
+		ferns.append(m)
+	# meshes: 4 shrubs, shrub_04, 4 ferns
+	_layers.append({"name": "undergrowth", "chunk": 40.0, "radius": 105.0, "mode": "under", "meshes": shrubs + [sh4] + ferns, "stat": "undergrowth", "shadows": false, "max_alt": 90.0})
+	var lite := OS.get_environment("FR_LITE") != ""
+	for L in _layers:
+		if lite and L.has("dm"):
+			L["dm"] = float(L["dm"]) * 0.3
+			L["df"] = float(L["df"]) * 0.3
+		L["loaded"] = {}
+		L["pending"] = {}
+
+func _gen_layer(li: int, cx: int, cz: int) -> Dictionary:
+	var L: Dictionary = _layers[li]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector3i(cx, cz, li)) + 17
+	var size: float = L["chunk"]
+	var x0 := cx * size
+	var z0 := cz * size
+	var nm: int = L["meshes"].size()
+	var bufs: Array = []
+	for _i in nm:
+		bufs.append(PackedFloat32Array())
+	var ymin := 1e9
+	var ymax := -1e9
+	if x0 > 505.0 or z0 > 505.0 or x0 + size < -505.0 or z0 + size < -505.0:
+		return {"kind": "layer", "li": li, "cx": cx, "cz": cz, "bufs": bufs, "ymin": 0.0, "ymax": 1.0, "count": 0}
+	match L["mode"]:
+		"grass":
+			var dm: float = L["dm"]
+			var df: float = L["df"]
+			var mx := maxf(dm, df)
+			var n := int(size * size * mx)
+			for k in n:
+				var x := x0 + rng.randf() * size
+				var z := z0 + rng.randf() * size
+				var rk := rng.randf()
+				var rs := rng.randf()
+				var rp := rng.randf()
+				var ry := rng.randf()
+				if x > 509.0 or x < -509.0 or z > 509.0 or z < -509.0:
+					continue
+				var mw := data.meadow_w(x, z)
+				var dens := df + (dm - df) * mw
+				if rk * mx > dens:
+					continue
+				var b := data.ctrl_base(x, z)
+				var ov := data.ctrl_overlay(x, z)
+				var bl := data.ctrl_blend(x, z)
+				if b == 5 or b == 2 or (ov == 4 and bl > 0.5) or (ov == 2 and bl > 0.35):
+					continue
+				var y := data.h(x, z)
+				var tn := _n_tint.get_noise_2d(x, z) * 0.5 + 0.5
+				var tint := Color(lerpf(0.85, 1.4, tn), lerpf(0.95, 1.22, tn), lerpf(0.55, 0.7, tn)) * Color(1.0 + rp * 0.18 - 0.09, 1.0 + rp * 0.1 - 0.05, 1.0)
+				var sc: float = (0.75 + rs * 0.6) * float(L["sc"]) * (0.55 + 0.45 * mw)
+				_put(bufs[0], Vector3(x, y - 0.02, z), ry * TAU, sc, sc * (0.85 + rp * 0.3), tint, rp)
+				ymin = minf(ymin, y)
+				ymax = maxf(ymax, y)
+		"flowers":
+			var n := int(size * size * 4.0)
+			for k in n:
+				var x := x0 + rng.randf() * size
+				var z := z0 + rng.randf() * size
+				var rk := rng.randf()
+				var rs := rng.randf()
+				var ry := rng.randf()
+				if x > 509.0 or x < -509.0 or z > 509.0 or z < -509.0:
+					continue
+				var mw := data.meadow_w(x, z)
+				if mw < 0.7:
+					continue
+				var b := data.ctrl_base(x, z)
+				if b != 0:
+					continue
+				var pa := smoothstep(0.34, 0.62, _n_patch_a.get_noise_2d(x, z) * 0.5 + 0.5)
+				var pb := smoothstep(0.36, 0.64, _n_patch_b.get_noise_2d(x, z) * 0.5 + 0.5)
+				var pc := smoothstep(0.5, 0.7, _n_patch_c.get_noise_2d(x, z) * 0.5 + 0.5)
+				var y := data.h(x, z)
+				# fireweed (0.04 scattered, 3.6 / m2 in drifts), daisies (0.03 / 3.9), buttercups (0.02 / 1.2); chosen by one random draw each
+				if rk < (0.04 + 3.6 * pa) / 4.0:
+					var t := Color(0.85 + rs * 0.25, 0.55 + rs * 0.3, 0.95 + rs * 0.3)
+					var sc := 0.8 + rs * 0.5
+					_put(bufs[0], Vector3(x, y - 0.02, z), ry * TAU, sc, sc, t, rs)
+					ymin = minf(ymin, y)
+					ymax = maxf(ymax, y + 1.2)
+				elif rs < (0.03 + 3.9 * pb) / 4.0 * 0.5:
+					var sc := 0.8 + rk * 0.5
+					_put(bufs[1], Vector3(x, y - 0.02, z), ry * TAU, sc, sc, Color(1, 1, 1), rk)
+					ymin = minf(ymin, y)
+					ymax = maxf(ymax, y + 0.5)
+				elif ry < (0.02 + 1.2 * pc) / 4.0 * 0.5:
+					var sc := 0.7 + rs * 0.4
+					_put(bufs[2], Vector3(x, y - 0.02, z), rk * TAU, sc, sc, Color(1.0, 0.82, 0.08), rs)
+					ymin = minf(ymin, y)
+					ymax = maxf(ymax, y + 0.5)
+		"under":
+			var n := int(size * size * 0.35)
+			for k in n:
+				var x := x0 + rng.randf() * size
+				var z := z0 + rng.randf() * size
+				var rk := rng.randf()
+				var rs := rng.randf()
+				var ry := rng.randf()
+				var rv := rng.randf()
+				if x > 505.0 or x < -505.0 or z > 505.0 or z < -505.0:
+					continue
+				var mw := data.meadow_w(x, z)
+				var b := data.ctrl_base(x, z)
+				var ov := data.ctrl_overlay(x, z)
+				if b == 5 or b == 2 or (ov == 2 and data.ctrl_blend(x, z) > 0.3):
+					continue
+				var patch := smoothstep(-0.2, 0.5, _n_dens.get_noise_2d(x * 2.3, z * 2.3))
+				var dens := (0.05 + 0.3 * patch) * (1.0 - smoothstep(0.1, 0.5, mw))      # forest only, thinning at the meadow edge
+				dens += 0.02 * smoothstep(0.3, 0.9, mw) * (1.0 - smoothstep(0.9, 1.0, mw)) * patch   # shrubs at the border of the clearing
+				if rk > dens / 0.35:
+					continue
+				if data.slope_deg(x, z) > 38.0:
+					continue
+				var y := data.h(x, z)
+				var ym := data.moist(x, z)
+				var variant: int
+				var sc: float
+				if rv < 0.38 + 0.2 * (1.0 - ym):
+					variant = 5 + int(rs * 3.999)   # ferns
+					sc = 1.6 + rk * 1.6
+				elif rv < 0.8:
+					variant = int(rs * 3.999)       # shrub_03
+					sc = 2.4 + rk * 1.6
+				else:
+					variant = 4                     # shrub_04
+					sc = 2.2 + rk * 1.6
+				var t := Color(0.8 + rs * 0.35, 0.85 + rs * 0.25, 0.75 + rk * 0.2)
+				_put(bufs[variant], Vector3(x, y - 0.02, z), ry * TAU, sc, sc, t, rs)
+				ymin = minf(ymin, y)
+				ymax = maxf(ymax, y + 2.0)
+	var count := 0
+	for bf in bufs:
+		count += bf.size() / 16
+	return {"kind": "layer", "li": li, "cx": cx, "cz": cz, "bufs": bufs, "ymin": ymin, "ymax": ymax, "count": count}
+
+func _apply_layer_chunk(r: Dictionary) -> void:
+	var L: Dictionary = _layers[r["li"]]
+	var key := Vector2i(r["cx"], r["cz"])
+	L["pending"].erase(key)
+	if r["count"] == 0:
+		L["loaded"][key] = []
+		return
+	var size: float = L["chunk"]
+	var aabb := AABB(Vector3(r["cx"] * size - 2.0, r["ymin"] - 1.0, r["cz"] * size - 2.0), Vector3(size + 4.0, r["ymax"] - r["ymin"] + 3.0, size + 4.0))
+	var nodes: Array = []
+	for k in r["bufs"].size():
+		var buf: PackedFloat32Array = r["bufs"][k]
+		if buf.is_empty():
+			continue
+		var mi := _mmi(L["meshes"][k], buf, aabb, L["shadows"], 0.0, 0.0)
+		add_child(mi)
+		nodes.append(mi)
+	L["loaded"][key] = nodes
+	stats[L["stat"]] += r["count"]
+
+func _job(kind: String, li: int, cx: int, cz: int) -> void:
+	var r: Dictionary = _gen_tree_chunk(cx, cz) if kind == "tree" else _gen_layer(li, cx, cz)
+	_mutex.lock()
+	_results.append(r)
+	_mutex.unlock()
+
+func _update_streams() -> void:
+	var p := Vector2(cam.global_position.x, cam.global_position.z)
+	var queued := 0
+	for li in _layers.size():
+		var L: Dictionary = _layers[li]
+		var size: float = L["chunk"]
+		var radius: float = L["radius"]
+		var c0 := Vector2i(int(floor((p.x - radius) / size)), int(floor((p.y - radius) / size)))
+		var c1 := Vector2i(int(floor((p.x + radius) / size)), int(floor((p.y + radius) / size)))
+		var want := {}
+		var alt := cam.global_position.y - data.h(p.x, p.y)
+		var max_alt: float = L.get("max_alt", 1e9)
+		for cz in range(c0.y, c1.y + 1):
+			if alt > max_alt:
+				break
+			for cx in range(c0.x, c1.x + 1):
+				var centre := Vector2((cx + 0.5) * size, (cz + 0.5) * size)
+				if centre.distance_to(p) <= radius + size * 0.35:
+					var key := Vector2i(cx, cz)
+					want[key] = centre.distance_to(p)
+		# queue nearest first
+		var order := want.keys()
+		order.sort_custom(func(a, b): return want[a] < want[b])
+		for key in order:
+			if L["loaded"].has(key) or L["pending"].has(key):
+				continue
+			if queued >= 6 or _tree_inflight + L["pending"].size() > 40:
+				break
+			L["pending"][key] = true
+			WorkerThreadPool.add_task(_job.bind("layer", li, key.x, key.y))
+			queued += 1
+		# free what the camera left behind
+		for key in L["loaded"].keys():
+			var centre := Vector2((key.x + 0.5) * size, (key.y + 0.5) * size)
+			if centre.distance_to(p) > radius + size * 1.4 or alt > max_alt:
+				for nd in L["loaded"][key]:
+					nd.queue_free()
+				L["loaded"].erase(key)
+
+func _process(dt: float) -> void:
+	if data == null or cam == null:
+		return
+	# trees: a few chunk jobs in flight at a time, nearest first (the list is sorted far -> near, pop from the back)
+	while _tree_inflight < 4 and not _tree_todo.is_empty():
+		var c: Vector2i = _tree_todo.pop_back()
+		_tree_inflight += 1
+		WorkerThreadPool.add_task(_job.bind("tree", 0, c.x, c.y))
+	_mutex.lock()
+	var batch := _results.duplicate()
+	_results.clear()
+	_mutex.unlock()
+	var budget := 0
+	var rest: Array = []
+	for r in batch:
+		if budget >= 6:
+			rest.append(r)
+			continue
+		budget += 1
+		if r["kind"] == "tree":
+			_tree_inflight -= 1
+			_apply_tree_chunk(r)
+		else:
+			_apply_layer_chunk(r)
+	if not rest.is_empty():
+		_mutex.lock()
+		_results.append_array(rest)
+		_mutex.unlock()
+	_stream_timer -= dt
+	if _stream_timer <= 0.0:
+		_stream_timer = 0.25
+		_update_streams()
+
+## True when the first tree wave and the streamed layers around the camera exist (used by the still-shot script).
+func is_settled() -> bool:
+	if not _tree_todo.is_empty() or _tree_inflight > 0:
+		return false
+	for L in _layers:
+		if not L["pending"].is_empty():
+			return false
+	_mutex.lock()
+	var n := _results.size()
+	_mutex.unlock()
+	return n == 0

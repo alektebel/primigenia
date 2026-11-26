@@ -40,7 +40,7 @@ func build(use_tier: String = "rtx") -> void:
 
 func _apply_environment() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.0
+	env.tonemap_exposure = 0.85
 	env.tonemap_white = 6.0
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 0.85

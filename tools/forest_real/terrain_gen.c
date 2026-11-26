@@ -352,7 +352,7 @@ int main(int argc, char **argv) {
 		if (bl > 1) bl = 1;
 		CTRL[i] = ((uint32_t)base << 27) | ((uint32_t)ov << 22) | ((uint32_t)(bl * 255.0f) << 14);
 		/* macro tint: meadow golden-green patches, forest darker and cooler */
-		float tr = lerpf(0.80f, 0.92f, meadow), tg = lerpf(0.84f, 1.0f, meadow), tb = lerpf(0.78f, 0.72f, meadow);
+		float tr = lerpf(0.80f, 0.92f, meadow), tg = lerpf(0.84f, 1.12f, meadow), tb = lerpf(0.78f, 0.55f, meadow);
 		float patch = nz2 * 0.35f + 0.82f;
 		tr *= patch; tg *= patch; tb *= patch * 0.98f;
 		if (base == 5 || ov == 4) { tr = tg = tb = 0.85f; }
