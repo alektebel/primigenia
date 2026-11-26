@@ -1,6 +1,14 @@
 # Status
 
-Updated 2026-11-25 (01:20). Session: creature-stage loop + island realism. Rewritten at the end of every session; keep it to one page. **Resume rule:** the owner asked to stop at 93% of the weekly Claude quota and resume from this file.
+Updated 2026-11-26. Session: FL1 implementation in `game/first-loop-1`; prior project handoff retained below. Rewritten at the end of every session; keep it to one page. **Resume rule:** the owner asked to stop at 93% of the weekly Claude quota and resume from this file.
+
+## FL1 handoff — implementation present, NOT owner-passed
+
+`game/first-loop-1`, brief `docs/briefs/first-loop-1.md`, tracker **FL1**. Steps 0–7 implemented tests first: greybox + loader/look, four-legged bite-only starter, jaws ownership, loop/save compatibility, geometric nest search, bounded roster, visual markers/icons, real-verb e2e with input replay. Detailed numbers/files/limits: `docs/evidence/first-loop/README.md`; maps + `fl1-metrics.json` alongside it. Both sites 75m on seeds 1/7/42, no fallback; friend/fight ticks 954/1885, 706/1344, 888/1797. Star finds no qualifying pair (report only; FL5).
+
+Checks: full M0 2621/0, final focused FL1 147/0, play 247/0, devtools 1798/0, old first-quest e2e 31/0 on each seed, island-pack-check passed. First-loop make e2e 18/0 per seed with matching replay hashes. Native routes finished 294/294, 293/294, 294/294 on seeds 1/7/42; the documented seed-7 shard-2 return failure reproduces. Standard `make test` is blocked by sandbox rejection of its 32-bit senses executable; native senses/climate pass.
+
+**Remaining:** (1) Xvfb cannot bind its display sockets here: spawn JPGs/actual visual verification and owner playtest remain; only CPU top maps exist. (2) C timid flight ignores walk/run, so “grazers flee only if running” is unmet under the explicit no-C scope; needs critical-C follow-up. (3) Step 0 commit `f82a0066` succeeded with Codex trailer; subsequent Git index writes report read-only. Steps 1–7 and placement refinements are uncommitted by the authorized fallback. Claude/Sonnet must commit WIP, merge current main (advanced beyond the branch base, including pack-defend), resolve conflicts and rerun gates before review. No push/stash/install; no C edit, id allocation, snapshot bump or re-recorded scenarios. Branch still uses snapshot 16, main 17; next ids below reflect main. No tracker Passed or merge approval inferred.
 
 ## Focus now (owner, 2026-11-25): the Star massif playtest feedback
 **Start here:** `docs/feedback/2026-11-25-star-massif-playtest.md` (24 notes, grouped). Order: P1 rendering bugs (torn mountain sheets at night, ground vanishing when looking up) → P2 controls (selecting must not stop movement, run to attack, pack defends) → P3 debug switches (infinite stamina, ×2/×5 speed) → P4 creature look/anim → P5 grilling (befriend own species with 3 slots, camera freedom, trap burrowers).
@@ -55,8 +63,11 @@ Measure creature meshes crossing ground, rocks and trunks on Star massif: worst 
 - In-game notes live only in git-ignored `feedback/notes/` (text is copied into the playtest file).
 - ~26 older worktrees have uncommitted files; not audited. Don't remove any without looking.
 
+## A108 friends as fighters (`sim/pack-defend`, 2026-11-25, finished, waiting for the owner's merge OK)
+Pack of up to 3 bonded companions that follow and fight (docs/briefs/friends-fight.md, steps 1-7, one commit each). Snapshot 17, events 32 and 33, `core/src/stage_pack.c`, fight code in `stage_world.c`, `cp_combat_add/remove` in `combat.c`. Tests: `make pack-test` (in `make test`). Numbers and gates are in the agent's final report; the 9 creature scenarios were re-saved only because the layout fingerprint changed (none has a bonded creature). 2026-11-26: main merged in; join reaction delay (32 + hash 0..23 fight ticks, no rng, no snapshot field) tunes one equal friend 100 % -> 77.5 % (alone 47.5 %, idle player + friend 21 %, 200 seeds); all gates green incl. 5-min soak and e2e 1/7/42; debug flag JOIN_NOW=16 for tests. Merged 2026-11-26 (13b0281f).
+
 ## Next free ids
-- C events: next free **32**. Snapshot: 16. Terrain version: 5. `CP_STAGE_VERSION`: 4.
+- C events: next free **34** (32 FRIEND_JOINED, 33 FRIEND_LEFT on main since 13b0281f). Snapshot: **17** on main, next **18** (reserved for first-loop FL2, event 34 nest, 35 raid, 36 beat). Terrain version: 5. `CP_STAGE_VERSION`: 4.
 
 ## Session end 2026-11-25 ~00:00 (usage limit)
 - Main: M3, body parts, hatch merged. DESIGN up to A151.

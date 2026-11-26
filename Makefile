@@ -1011,3 +1011,12 @@ godot-island-path: godot $(BUILD)/terrain_cli
 	done
 	@rm -f $(PATH_OUT)/.island.json
 comma := ,
+
+# FL1 (A156/A158): sight at spawn, current befriend rules, first territorial fight,
+# then replay every player input from the initial snapshot to the identical hash.
+.PHONY: godot-first-loop-e2e
+godot-first-loop-e2e: godot
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 60 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --path godot --check-only --script res://game/tests/first_loop_e2e.gd
+	@for seed in 1 7 42; do \
+	  LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_loop_e2e.gd -- seed=$$seed || exit 1; \
+	done

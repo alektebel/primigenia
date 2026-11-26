@@ -124,6 +124,8 @@ func _run() -> void:
 	game = root.get_node("Game")
 	root.size = Vector2i(1280, 720)
 	game.persist_settings = false
+	game.settings.first_loop = false
+	game.settings.island = "star"
 	game.settings.seed = seed_n
 	game.settings.grass = 3000
 	game.settings.wild = true
