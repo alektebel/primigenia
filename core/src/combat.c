@@ -360,6 +360,7 @@ uint64_t cp_combat_hash(const CpCombatWorld *w)
     fu32(&f, (uint32_t)w->tick);
     fu32(&f, (uint32_t)w->n);
     fu32(&f, (uint32_t)w->n_hills);
+    if (w->ally_pass) fu32(&f, 0x41504153);   /* only a fight with companions sets it, so every other hash is as before */
     for (int k = 0; k < CB_RNG_COUNT; k++)
         for (int j = 0; j < 4; j++) fu32(&f, w->rng[k].s[j]);
     for (int i = 0; i < w->n_hills; i++) {
@@ -458,36 +459,13 @@ static void clamp_prof(CpCombatProfile *p)
     }
 }
 
-void cp_combat_reset(CpCombatWorld *w, const CpCombatSetup *s)
+static void spawn_one(CpCombatWorld *w, int i, const CpCombatSpawn *sp)
 {
-    memset(w, 0, sizeof(*w));
-    w->seed = s->seed;
-    for (int k = 0; k < CB_RNG_COUNT; k++)
-        cp_rng_seed(&w->rng[k], s->seed + 0x7F4A7C15u * (uint32_t)(k + 1));
-
-    if (!s->flat) {
-        CpRng *r = &w->rng[CB_RNG_TERRAIN];
-        w->n_hills = 1 + cp_rng_int(r, CB_MAX_HILLS);
-        for (int i = 0; i < w->n_hills; i++) {
-            CpCombatHill *h = &w->hill[i];
-            h->cx = cp_rng_range(r, 8.0f, CB_ARENA_W - 8.0f);
-            h->cy = cp_rng_range(r, 8.0f, CB_ARENA_H - 8.0f);
-            h->radius = cp_rng_range(r, 6.0f, 12.0f);
-            h->height = cp_rng_range(r, 1.0f, 3.0f);
-        }
-    }
-
-    int n = s->n;
-    if (n < 0) n = 0;
-    if (n > CB_MAX_CREATURES) n = CB_MAX_CREATURES;
-    w->n = n;
-    for (int i = 0; i < n; i++) {
-        const CpCombatSpawn *sp = &s->c[i];
         CpCombatCreature *c = &w->c[i];
         c->alive = 1;
         c->medium = sp->medium ? CB_WATER : CB_GROUND;
         c->team = sp->team;
-        c->calcium=s->c[i].calcium>100?100:s->c[i].calcium;c->mineral=s->c[i].mineral>100?100:s->c[i].mineral;
+        c->calcium=sp->calcium>100?100:sp->calcium;c->mineral=sp->mineral>100?100:sp->mineral;
         c->prof = sp->prof;
         clamp_prof(&c->prof);
         c->x = sp->x; c->y = sp->y; c->fx = sp->fx; c->fy = sp->fy;
@@ -521,7 +499,57 @@ void cp_combat_reset(CpCombatWorld *w, const CpCombatSetup *s)
         c->bleed_src = -1;
         c->burn_src = -1;
         c->died_tick = -1;
+}
+
+void cp_combat_reset(CpCombatWorld *w, const CpCombatSetup *s)
+{
+    memset(w, 0, sizeof(*w));
+    w->seed = s->seed;
+    for (int k = 0; k < CB_RNG_COUNT; k++)
+        cp_rng_seed(&w->rng[k], s->seed + 0x7F4A7C15u * (uint32_t)(k + 1));
+
+    if (!s->flat) {
+        CpRng *r = &w->rng[CB_RNG_TERRAIN];
+        w->n_hills = 1 + cp_rng_int(r, CB_MAX_HILLS);
+        for (int i = 0; i < w->n_hills; i++) {
+            CpCombatHill *h = &w->hill[i];
+            h->cx = cp_rng_range(r, 8.0f, CB_ARENA_W - 8.0f);
+            h->cy = cp_rng_range(r, 8.0f, CB_ARENA_H - 8.0f);
+            h->radius = cp_rng_range(r, 6.0f, 12.0f);
+            h->height = cp_rng_range(r, 1.0f, 3.0f);
+        }
     }
+
+    int n = s->n;
+    if (n < 0) n = 0;
+    if (n > CB_MAX_CREATURES) n = CB_MAX_CREATURES;
+    w->n = n;
+    for (int i = 0; i < n; i++) spawn_one(w, i, &s->c[i]);
+    w->hash = cp_combat_hash(w);
+}
+
+static void cancel_move(CpCombatCreature *c);
+int cp_combat_add(CpCombatWorld *w, const CpCombatSpawn *sp)
+{
+    if (w->n < 0 || w->n >= CB_MAX_CREATURES || sp->x < 0.0f || sp->y < 0.0f) return -1;
+    const int i = w->n;
+    memset(&w->c[i], 0, sizeof w->c[i]);
+    spawn_one(w, i, sp);
+    w->n++;
+    w->hash = cp_combat_hash(w);
+    return i;
+}
+
+void cp_combat_remove(CpCombatWorld *w, int id)
+{
+    if (id < 0 || id >= w->n || !w->c[id].alive) return;
+    CpCombatCreature *c = &w->c[id];
+    c->alive = 0;
+    cancel_move(c);
+    c->verb = CB_V_IDLE;
+    c->verb_target = -1;
+    c->fear_t = 0; c->stun_t = c->bleed_t = c->slow_t = c->burn_t = 0; c->bleed_src = c->burn_src = -1;
+    c->kbx = c->kby = 0.0f;
     w->hash = cp_combat_hash(w);
 }
 
@@ -1094,6 +1122,7 @@ static void separate(CpCombatWorld *w)
             for (int j = i + 1; j < w->n; j++) {
                 if (!w->c[j].alive) continue;
                 CpCombatCreature *a = &w->c[i], *b = &w->c[j];
+                if (w->ally_pass && i == 0 && a->team == b->team) continue;   /* A108: the player passes through its own side */
                 float dx = b->x - a->x, dy = b->y - a->y;
                 float d2 = dx * dx + dy * dy;
                 float min = cp_combat_body_radius(&a->prof) + cp_combat_body_radius(&b->prof);

@@ -14,7 +14,12 @@ func reset() -> void:
 	_last_tick = -1
 	_inst.clear()
 
+## The world id of combat fighter k (A108: the C side numbers them: 0 the player, 1 the wild one, 2.. its friends; -1 for a friend that left).
+## A feed without world ids (the scripted one in the tests) is the two-fighter fight of before.
 static func fighter_entity(cur: Dictionary, k: int) -> int:
+	var fighters: Array = cur.get("combat", {}).get("fighters", [])
+	if k >= 0 and k < fighters.size() and (fighters[k] as Dictionary).has("world_id"):
+		return int(fighters[k].world_id)
 	return 0 if k == 0 else int(cur.get("active", -1)) + 1
 
 func read(prev: Dictionary, cur: Dictionary, alpha: float) -> Dictionary:
@@ -35,12 +40,15 @@ func read(prev: Dictionary, cur: Dictionary, alpha: float) -> Dictionary:
 	for k in fighters.size():
 		var f: Dictionary = fighters[k]
 		var id := fighter_entity(cur, k)
-		if not out.has(id):
+		if id < 0 or not out.has(id):
 			continue
 		var s: Dictionary = out[id]
 		s.fighter = k
 		s.in_fight = true
-		s.target_id = fighter_entity(cur, 1 - k)
+		var tgt := int(f.get("target", -1))          # whom this fighter is going for (A108); a friend goes for the wild one
+		if tgt < 0:
+			tgt = fighter_entity(cur, 1 - k if k < 2 else 1)
+		s.target_id = tgt
 		s.move = int(f.move)
 		s.phase = int(f.phase)
 		s.plen = int(f.phase_length)

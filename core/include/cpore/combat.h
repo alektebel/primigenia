@@ -364,6 +364,7 @@ typedef struct {
     CpCombatHill hill[CB_MAX_HILLS];
     int32_t  n_hills;
     CpCombatCreature c[CB_MAX_CREATURES];
+    uint8_t ally_pass;                /* A108: creature 0 does not push, and is not pushed by, its own team (hashed only when set) */
     CpCombatProj proj[CB_MAX_PROJ];   /* spit projectiles in flight (A69: damage lands on arrival); hashed while any is alive */
 
     /* derived outputs of the last tick (not part of the hashed state) */
@@ -397,6 +398,10 @@ typedef struct {
 } CpCombatLogEntry;
 
 void     cp_combat_reset(CpCombatWorld *w, const CpCombatSetup *s);
+/* A108: a fighter joins a running world at its own position (x,y >= 0, no random placement). Returns its index, or -1 when the world is full. */
+int      cp_combat_add(CpCombatWorld *w, const CpCombatSpawn *sp);
+/* A108: a fighter leaves (not a death: no kill, no event). Its index stays used, dead to every rule. */
+void     cp_combat_remove(CpCombatWorld *w, int id);
 /* Set a standing order. Returns CB_OK or a CB_ERR_* code; a rejected order
  * changes nothing. Re-issuing the identical order is a no-op, so an agent may
  * repeat its verb every tick. */
