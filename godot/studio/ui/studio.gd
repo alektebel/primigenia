@@ -115,6 +115,14 @@ var _idle := 0.0                      # seconds since the last user input
 const IDLE_ROTATE_AFTER := 6.0
 const IDLE_ROTATE_SPEED := .18
 const DIST_MIN := .6
+const FOCUS_SECS := .22                # camera eases to the edited part and back (A160-3): <= 250 ms, ease-out
+const FOCUS_ZOOM := .6                 # share of the framing distance while focused
+var _focus_on := false
+var _focus_pos := Vector3.ZERO         # frozen when the edit starts, so the camera never chases the cursor
+var _focus_e := 0.0                    # 0 = full view, 1 = on the part
+var _focus_e0 := 0.0
+var _focus_p := 1.0
+var _cam_dist_eff := 13.0
 const DIST_MAX := 60.0
 var _drag := {}
 var _pending_type := ""
@@ -223,6 +231,7 @@ func _process(dt: float) -> void:
 		_target_goal = _spine_mid
 	if _idle > IDLE_ROTATE_AFTER and _drag.is_empty() and model.mode != "test":
 		_yaw += IDLE_ROTATE_SPEED * dt
+	_tick_focus(dt)
 	var k := 1.0 - pow(.01, dt)
 	_target = _target.lerp(_target_goal, k)
 	_dist = lerpf(_dist, _dist_goal, 1.0 - pow(.002, dt))
@@ -531,7 +540,7 @@ func frame_creature(snap := true) -> void:
 	_dist = maxf(.6, box.size.y / (2.0 * tan(deg_to_rad(camera.fov) / 2.0) * .8))
 	# Perspective depth changes apparent size: solve from all eight rest-bound corners.
 	for i in 8:
-		_place_camera()
+		_place_camera(false)
 		var lo := Vector2(INF, INF)
 		var hi := Vector2(-INF, -INF)
 		for j in 8:
@@ -557,15 +566,56 @@ func frame_creature(snap := true) -> void:
 	if not snap:
 		_target = old_target
 		_dist = old_dist
-	_place_camera()
+	_place_camera(false)
 
-func _place_camera() -> void:
+## The point being edited, once the edit has started: a spine vertebra or end, a leg joint, a part over the body. Null otherwise.
+func focus_point():
+	var k: String = _drag.get("kind", "")
+	var pts: PackedVector3Array = view.spine_node_positions()
+	match k:
+		"node":
+			var n: int = _drag.get("node", -1)
+			if n >= 0 and n < pts.size():
+				return pts[n]
+		"end":
+			if pts.size() > 0:
+				return pts[pts.size() - 1 if _drag.get("head", true) else 0]
+		"joint":
+			for h in view.leg_handles(_drag.get("leg", -1)):
+				if h.joint == _drag.get("joint", "") and h.side == _drag.get("side", 1):
+					return h.pos
+		"part", "new":
+			if _drag.get("moved", false) and _drag.get("over", false) and _drag.has("point"):
+				return _drag["point"]
+	return null
+
+## Ease the camera onto the edited point and back to the full view: ease-out cubic over FOCUS_SECS, from wherever it is now.
+func _tick_focus(dt: float) -> void:
+	var fp = focus_point()
+	var want: bool = fp != null and not _reduced_motion() and model.mode == "build" and not model.playing
+	if want and not _focus_on:
+		_focus_pos = fp
+	if want != _focus_on:
+		_focus_on = want
+		_focus_e0 = _focus_e
+		_focus_p = 0.0
+	_focus_p = minf(_focus_p + dt / FOCUS_SECS, 1.0)
+	var goal := 1.0 if _focus_on else 0.0
+	_focus_e = lerpf(_focus_e0, goal, 1.0 - pow(1.0 - _focus_p, 3.0))
+
+func focus_amount() -> float:
+	return _focus_e
+
+func _place_camera(use_focus := true) -> void:
 	var cp := cos(_pitch)
 	var a := _yaw - _theta
 	var floor_y: float = view.floor_y()
+	var fe := _focus_e if use_focus else 0.0
+	var dist := _dist * lerpf(1.0, FOCUS_ZOOM, fe)
+	_cam_dist_eff = dist
 	# The reference keeps the creature right of centre (its parts shelf is on the left): slide the view target sideways.
-	var look := _target - Vector3(cos(a), 0, -sin(a)) * _dist * .17
-	camera.position = look + Vector3(sin(a) * cp, sin(_pitch), cos(a) * cp) * _dist
+	var look := _target.lerp(_focus_pos, fe) - Vector3(cos(a), 0, -sin(a)) * dist * .17
+	camera.position = look + Vector3(sin(a) * cp, sin(_pitch), cos(a) * cp) * dist
 	camera.position.y = maxf(camera.position.y, floor_y + .3)
 	camera.look_at(look, Vector3.UP)
 	if overlay:

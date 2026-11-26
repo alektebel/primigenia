@@ -94,8 +94,19 @@ func _disc(radius: float, height: float, y: float, c: Color) -> void:
 	mi.material_override = _mat(c)
 	pedestal.add_child(mi)
 
+## Pedestal radius = PEDESTAL_FIT x the creature's footprint radius (half the diagonal of its floor box), A160-3. The old 1.2 m floor made a
+## small creature stand on a huge disc; the floor is now only a minimum that keeps the plinth visible.
+const PEDESTAL_FIT := 1.3
+const PEDESTAL_MIN := .5
+
+static func footprint_radius(box: AABB) -> float:
+	return Vector2(box.size.x, box.size.z).length() * .5
+
+static func pedestal_radius_for(box: AABB) -> float:
+	return maxf(PEDESTAL_MIN, footprint_radius(box) * PEDESTAL_FIT)
+
 func set_extent(box: AABB) -> void:
-	var radius := maxf(1.2, Vector2(box.size.x, box.size.z).length() * .65)
+	var radius := pedestal_radius_for(box)
 	pedestal.scale = Vector3(radius, 1, radius)
 	pedestal.position.z = box.get_center().z
 

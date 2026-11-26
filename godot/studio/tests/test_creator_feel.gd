@@ -56,6 +56,7 @@ func _init() -> void:
 	view.set_process(false)
 	await t_react()
 	await t_idle()
+	await t_camera()
 	print("creator feel tests: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -195,3 +196,78 @@ func t_idle() -> void:
 		ok(err_max < .001, "%s: planted feet slide 0 cm (error %.4f cm)" % [seed_name, err_max * 100.0])
 		ok(slide_max < .0005, "%s: planted feet do not move between frames (%.4f cm)" % [seed_name, slide_max * 100.0])
 		ok(lift_max > .01, "%s: the unloaded foot is lifted during a swap" % seed_name)
+
+# ------------------------------------------------------------------ 3 camera eases to the edited part, pedestal fits the creature
+func look_angle(p: Vector3) -> float:
+	var fwd: Vector3 = -ui.camera.global_transform.basis.z
+	return fwd.angle_to((p - ui.camera.global_position).normalized())
+
+func t_camera() -> void:
+	print("item 3: camera focus and pedestal")
+	await fresh("Merodeador")
+	step(2.0)
+	var full: float = ui._cam_dist_eff
+	var pts: PackedVector3Array = view.spine_node_positions()
+	var tip: Vector3 = pts[pts.size() - 1]
+	var d_full: float = ui.camera.global_position.distance_to(tip)
+	var a_full: float = look_angle(tip)
+	ui._drag = {"kind": "end", "head": true, "tx": false, "off": Vector2.ZERO}
+	step(DT * 5)
+	var third: float = ui.focus_amount()
+	var ts := 5 * DT
+	step(.25 - ts)
+	var e_in: float = ui.focus_amount()
+	var d_foc: float = ui.camera.global_position.distance_to(tip)
+	var a_foc: float = look_angle(tip)
+	note("focus in: %.0f %% after %.0f ms (linear would be %.0f %%), 250 ms: %.1f %%; camera-to-tip %.2f -> %.2f m, angle off axis %.1f -> %.1f deg" % [third * 100.0, ts * 1000.0, ts / ui.FOCUS_SECS * 100.0, e_in * 100.0, d_full, d_foc, rad_to_deg(a_full), rad_to_deg(a_foc)])
+	ok(ui._focus_on, "an end-of-spine drag turns the focus on")
+	ok(third > ts / ui.FOCUS_SECS + .1, "the focus eases out (fast start): %.2f at %.0f ms" % [third, ts * 1000.0])
+	ok(e_in >= .99, "camera is on the part within 250 ms: %.3f" % e_in)
+	ok(d_foc < d_full * .75, "camera comes closer to the edited end: %.2f -> %.2f" % [d_full, d_foc])
+	ok(a_foc < a_full * .6 + .02, "the edited end moves toward the screen centre: %.1f -> %.1f deg" % [rad_to_deg(a_full), rad_to_deg(a_foc)])
+	var hold: Vector3 = ui._focus_pos
+	step(.5)
+	ok(ui._focus_pos == hold, "the focus point is frozen while the edit goes on")
+	ui._drag = {}
+	step(DT * 5)
+	var back_third: float = ui.focus_amount()
+	step(.25 - ts)
+	note("focus out: %.0f %% left after %.0f ms, %.1f %% after 250 ms" % [back_third * 100.0, ts * 1000.0, ui.focus_amount() * 100.0])
+	ok(back_third < 1.0 - (ts / ui.FOCUS_SECS) - .1, "the way back is also ease-out")
+	ok(ui.focus_amount() <= .01, "the full view is back within 250 ms on release")
+	ok(absf(ui._cam_dist_eff - full) < full * .01, "camera distance is back to the framed value")
+	# every edit kind focuses; a drag that is not an edit does not
+	ui._drag = {"kind": "cam", "last": Vector2.ZERO, "moved": true}
+	step(.3)
+	ok(not ui._focus_on, "orbiting does not zoom in")
+	ui._drag = {}
+	var li := -1
+	for i in m.doc["parts"].size():
+		if ui.parts_db.is_leg(m.doc["parts"][i]["type"]):
+			li = i
+			break
+	ui._drag = {"kind": "joint", "leg": li, "joint": "f", "side": 1, "tx": false}
+	step(.3)
+	ok(ui._focus_on and ui.focus_amount() >= .99, "a leg joint drag focuses on that leg")
+	ui._drag = {}
+	step(.3)
+	ui._drag = {"kind": "node", "node": 3, "tx": false}
+	step(.3)
+	ok(ui._focus_on, "a vertebra drag focuses")
+	ui._drag = {}
+	step(.3)
+	ui._drag = {"kind": "part", "part": 0, "moved": true, "over": true, "point": Vector3(0, 2, 1)}
+	step(.3)
+	ok(ui._focus_on, "a part held over the body focuses")
+	ui._drag = {}
+	step(.3)
+	# pedestal radius: 1.3 x the footprint (half the floor diagonal), not the old 1.2 m floor
+	for seed_name in ["Hatchling", "Merodeador", "Zancuda", "Babosa"]:
+		await fresh(seed_name)
+		step(.2)
+		var box: AABB = ui.creature_bounds()
+		var fp: float = ui.env_node.footprint_radius(box)
+		var rad: float = ui.env_node.pedestal.scale.x
+		var old_rad := maxf(1.2, Vector2(box.size.x, box.size.z).length() * .65)
+		note("%s: footprint radius %.2f m, pedestal %.2f m (%.2f x), before %.2f m (%.2f x)" % [seed_name, fp, rad, rad / fp, old_rad, old_rad / fp])
+		ok(rad >= ui.env_node.PEDESTAL_MIN and (absf(rad / fp - 1.3) < .02 or rad == ui.env_node.PEDESTAL_MIN), "%s: pedestal is 1.3 x the footprint" % seed_name)
