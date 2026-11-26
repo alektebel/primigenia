@@ -338,6 +338,12 @@ typedef struct {
 #define CP_PACK_CATCHUP 14.f     /* beyond this a companion runs */
 #define CP_PACK_GIVE_UP 60.f     /* beyond this it gives up and roams home (R2) */
 #define CP_PACK_RESUME 30.f      /* a companion that gave up follows again once the player is this close */
+#ifndef CP_PACK_JOIN_BASE
+#define CP_PACK_JOIN_BASE 32     /* a companion enters a fight this many fight ticks after the first blow at the earliest (3.2 s; starting value, balance test in test_pack.c: 77 % with one equal friend) ... */
+#endif
+#ifndef CP_PACK_JOIN_SPREAD
+#define CP_PACK_JOIN_SPREAD 24   /* ... and up to this many later: its reaction time, a hash of seed, companion and fight start (no rng drawn) */
+#endif
 #define CP_PACK_JOIN_R 25.f      /* a fight within this of the player is joined (R) */
 #define CP_PACK_HP_MIN .3f       /* below this share of max hp a companion retreats and does not join */
 enum { CP_PACK_FOLLOW, CP_PACK_HOME, CP_PACK_JOIN, CP_PACK_FIGHT, CP_PACK_RETREAT };
@@ -560,7 +566,7 @@ int cp_stage_social_legal(const CpStageWorld *w,int verb);               /* the 
 /* --- debug ops (PLAN-devtools step 4): the only way the dev tools change the simulation --- */
 enum { CP_STAGE_DBG_TELEPORT=1, CP_STAGE_DBG_SPAWN, CP_STAGE_DBG_KILL, CP_STAGE_DBG_HEAL,
        CP_STAGE_DBG_CLOCK, CP_STAGE_DBG_FLAGS, CP_STAGE_DBG_PARAM, CP_STAGE_DBG_GRANT };
-enum { CP_STAGE_FLAG_GOD=1, CP_STAGE_FLAG_AI_OFF=2, CP_STAGE_FLAG_INF_STAMINA=4 };
+enum { CP_STAGE_FLAG_GOD=1, CP_STAGE_FLAG_AI_OFF=2, CP_STAGE_FLAG_INF_STAMINA=4, CP_STAGE_FLAG_JOIN_NOW=8 /* tests: companions join with no reaction delay */ };
 /* TELEPORT id x z | SPAWN a=species x z | KILL id | HEAL id x=hp z=stamina (negative = max) | CLOCK a=tick |
  * FLAGS a=mask (INF_STAMINA: at tick end the player's stamina, in a fight too, returns to its max and run_stamina to 1000; hp is never touched) | PARAM a=index into CP_STAGE_PARAMS v=value (clamped) |
  * GRANT a=part id (catalogue index) or -1 for every part: discovered and owned at level >= 1 (dev builds: a creature made in the creator

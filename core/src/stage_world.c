@@ -991,6 +991,15 @@ int cp_stage_fighter_id(const CpStageWorld *w,int ci){
 #define CP_PACK_RETREAT_TICKS 50   /* a wounded or timid companion runs this long from the fight (5 s) */
 #define CP_PACK_FOE_RANGE 20.f     /* the wild scores a fighter by threat + (this - gap) * CP_PACK_FOE_NEAR ... */
 #define CP_PACK_FOE_NEAR .5f       /* ... hp per metre closer: with no damage dealt yet the nearest one is the target */
+static int pack_join_delay(const CpStageWorld *w,int i){
+    if(w->debug_flags&CP_STAGE_FLAG_JOIN_NOW)return 0;
+    uint32_t h=w->setup.seed*0x9E3779B1u^(uint32_t)(i+1)*0x85EBCA6Bu^(w->tick-(uint32_t)w->combat.tick)*0xC2B2AE35u;
+    h^=h>>15;h*=0x2C1B3C6Du;h^=h>>12;h*=0x297A2D39u;h^=h>>15;
+    return CP_PACK_JOIN_BASE+(int)(h%CP_PACK_JOIN_SPREAD);
+}
+#ifndef CP_PACK_PLAYER_BIAS
+#define CP_PACK_PLAYER_BIAS 0.f
+#endif
 #define CP_PACK_THREAT_DECAY .99f  /* per tick: half after 7 s */
 static int pack_in_arena(const CpStageWorld *w,const CpStageCreature *e){
     const float r=cp_combat_body_radius(&e->profile),x=e->x-w->arena_x+20,y=e->z-w->arena_z+20;
@@ -1059,7 +1068,7 @@ static void pack_recruit(CpStageWorld *w){
         if(pk->exempt_all||(pk->exempt_species>=0&&e->species==pk->exempt_species))continue;
         if(e->hp<CP_PACK_HP_MIN*e->profile.hp)continue;
         if(CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TIMID){pk->mode[k]=CP_PACK_RETREAT;pk->timer[k]=CP_PACK_RETREAT_TICKS;continue;}
-        if(pack_in_arena(w,e)){if(pack_join(w,k)==0)continue;}
+        if(w->combat.tick>=pack_join_delay(w,i)&&pack_in_arena(w,e)){if(pack_join(w,k)==0)continue;}   /* before the delay it runs in and waits at the edge */
         pk->mode[k]=CP_PACK_JOIN;
     }
 }
@@ -1067,7 +1076,7 @@ static void pack_recruit(CpStageWorld *w){
 static void pack_arrive(CpStageWorld *w){
     CpStagePack *pk=&w->pack;
     for(int k=0;k<CP_PACK_MAX;k++)
-        if(pk->slot[k]>=0&&pk->mode[k]==CP_PACK_JOIN&&pack_in_arena(w,&w->wild[pk->slot[k]]))pack_join(w,k);
+        if(pk->slot[k]>=0&&pk->mode[k]==CP_PACK_JOIN&&w->combat.tick>=pack_join_delay(w,pk->slot[k])&&pack_in_arena(w,&w->wild[pk->slot[k]]))pack_join(w,k);
 }
 /* The wild goes for the fighter with the highest threat (damage dealt to it, decaying) plus nearness; a change of target needs a 25 % better score. */
 static int pack_foe(CpStageWorld *w){
@@ -1080,7 +1089,7 @@ static int pack_foe(CpStageWorld *w){
         const CpCombatCreature *c=&w->combat.c[ci];
         float gap=length(c->x-en->x,c->y-en->y)-cp_combat_body_radius(&c->prof);
         if(gap<0)gap=0;
-        const float score=pk->threat[ci]+(CP_PACK_FOE_RANGE>gap?(CP_PACK_FOE_RANGE-gap)*CP_PACK_FOE_NEAR:0);
+        const float score=(ci==0?CP_PACK_PLAYER_BIAS:0.f)+pk->threat[ci]+(CP_PACK_FOE_RANGE>gap?(CP_PACK_FOE_RANGE-gap)*CP_PACK_FOE_NEAR:0);
         if(ci==pk->foe)cur=score;
         if(score>best){best=score;bi=ci;}
     }
@@ -2885,7 +2894,7 @@ int cp_stage_debug(CpStageWorld *w,const CpStageDebug *d){
             w->clock=(uint32_t)d->a;
             break;
         case CP_STAGE_DBG_FLAGS:
-            if(d->a<0||(d->a&~(CP_STAGE_FLAG_GOD|CP_STAGE_FLAG_AI_OFF|CP_STAGE_FLAG_INF_STAMINA)))return -1;
+            if(d->a<0||(d->a&~(CP_STAGE_FLAG_GOD|CP_STAGE_FLAG_AI_OFF|CP_STAGE_FLAG_INF_STAMINA|CP_STAGE_FLAG_JOIN_NOW)))return -1;
             w->debug_flags=d->a;
             break;
         case CP_STAGE_DBG_PARAM:{
