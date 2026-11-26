@@ -39,6 +39,8 @@ func _run(scn: Node, out: String, ids: Array, frames: int) -> void:
 		var img := root.get_viewport().get_texture().get_image()
 		img.convert(Image.FORMAT_RGB8)
 		img.save_jpg("%s/preset%d.jpg" % [out, id], 0.9)
+		var pr: Dictionary = scn.PRESETS[id]
+		print("PRESET %d xz=(%.1f, %.1f) eye=%.1f yaw=%.1f pitch=%.1f" % [id, pr["xz"].x, pr["xz"].y, pr["eye"], pr["yaw"], pr["pitch"]])
 		print("STATS preset=%d frame_ms=%.0f cpu_ms=%.1f gpu_ms=%.1f draw_calls=%d objects=%d prims=%d tex_mb=%.0f vid_mb=%.0f instances=%s" % [id, ms, st["cpu_ms"], st["gpu_ms"], st["draw_calls"], st["objects"], st["prims"], st["tex_mb"], st["vid_mb"], scn.veg.stats if scn.veg else "-"])
 		print(FRTerrain.texel_density())
 		print("shot ", id, " ", scn.PRESETS[id]["name"], " waited frames, stats ", scn.veg.stats if scn.veg else "-")

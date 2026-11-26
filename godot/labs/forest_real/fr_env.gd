@@ -48,6 +48,8 @@ func _apply_environment() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 0.85
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		env.ambient_light_energy = 1.8        # layout stills only: Compatibility has no SDFGI, so shade under the canopy would be black
 	# --- Forward+ only from here ---
 	env.ssao_enabled = true
 	env.ssao_radius = 0.8

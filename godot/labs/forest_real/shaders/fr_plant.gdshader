@@ -16,7 +16,7 @@ uniform float translucency = 0.35;
 uniform float roughness_val = 0.6;
 uniform bool card_mode = false;           // fine grass: alpha blades on crossed cards (UV across, up)
 uniform float card_blades = 9.0;
-uniform vec3 head_color : source_color = vec3(0.55, 0.45, 0.22);   // seed heads (UV2.x = 1)
+uniform vec3 head_color : source_color = vec3(0.36, 0.29, 0.13);   // seed heads (UV2.x = 1)
 uniform float backlight = 0.35;
 varying float v_head;
 varying float v_h;

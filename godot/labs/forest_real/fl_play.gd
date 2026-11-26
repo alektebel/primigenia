@@ -124,17 +124,29 @@ func _resolve_presets() -> void:
 	cam6 += pn * 1.0
 	PRESETS[6]["xz"] = cam6
 	PRESETS[6]["yaw"] = rad_to_deg(_yaw_to(cam6, pc + pt * 2.0))
-	# forest floor: first flat, dry, forest-covered spot scanning out from (210, 60)
+	# forest floor: first flat, dry, forest-covered spot scanning out from (210, 60) that is at least 3.5 m from every trunk, looking down the clearest line
 	var best := Vector2(210, 60)
 	var found := false
-	for r in range(0, 160, 7):
+	for r in range(0, 160, 6):
 		for ang in range(0, 360, 30):
 			var q := Vector2(210, 60) + Vector2(cos(deg_to_rad(ang)), sin(deg_to_rad(ang))) * r
-			if not found and data.meadow_w(q.x, q.y) < 0.02 and data.slope_deg(q.x, q.y) < 9.0 and data.stream_dist(q.x, q.y) > 25.0 and data.ctrl_base(q.x, q.y) == 1 and data.ctrl_overlay(q.x, q.y) != 2:
+			if not found and data.meadow_w(q.x, q.y) < 0.02 and data.slope_deg(q.x, q.y) < 9.0 and data.stream_dist(q.x, q.y) > 25.0 and data.ctrl_base(q.x, q.y) == 1 and data.ctrl_overlay(q.x, q.y) != 2 and (veg == null or veg.nearest_tree(q.x, q.y) > 3.5):
 				best = q
 				found = true
 	PRESETS[7]["xz"] = best
-	PRESETS[7]["yaw"] = -95.0
+	var best_yaw := -95.0
+	if veg != null:
+		var best_score := -1.0
+		for yd in range(0, 360, 30):
+			var dv := Vector2(-sin(deg_to_rad(yd)), -cos(deg_to_rad(yd)))
+			var sc := 0.0
+			for dist in [3.0, 6.0, 9.0, 12.0]:
+				var pp: Vector2 = best + dv * dist
+				sc += minf(veg.nearest_tree(pp.x, pp.y), 6.0)
+			if sc > best_score:
+				best_score = sc
+				best_yaw = yd
+	PRESETS[7]["yaw"] = best_yaw
 	var j := _stream_at_z(-60.0)
 	var sj := data.stream[j]
 	var cam8 := Vector2(sj.x, sj.y) + Vector2(30.0, 30.0)

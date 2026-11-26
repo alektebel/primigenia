@@ -230,6 +230,31 @@ func _pick_lone_firs() -> void:
 		if ok:
 			_lone_firs.append(Vector3(x, z, rng.randf_range(9.0, 15.0)))
 
+var _tree_pos_cache := {}
+
+## Distance to the nearest tree of the (deterministic) tree layout, for placing camera presets clear of trunks.
+func nearest_tree(x: float, z: float) -> float:
+	var best := 1e9
+	var cx0 := int(floor((x + 512.0) / TREE_CHUNK))
+	var cz0 := int(floor((z + 512.0) / TREE_CHUNK))
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			var cx := cx0 + dx
+			var cz := cz0 + dz
+			if cx < 0 or cz < 0 or cx >= GRID or cz >= GRID:
+				continue
+			var key := Vector2i(cx, cz)
+			if not _tree_pos_cache.has(key):
+				var r := _gen_tree_chunk(cx, cz)
+				var pts := PackedVector2Array()
+				for buf in r["bufs"]:
+					for i in range(0, buf.size(), 16):
+						pts.append(Vector2(buf[i + 3], buf[i + 11]))
+				_tree_pos_cache[key] = pts
+			for p in _tree_pos_cache[key]:
+				best = minf(best, Vector2(p.x - x, p.y - z).length())
+	return best
+
 func _put(buf: PackedFloat32Array, pos: Vector3, yaw: float, sxz: float, sy: float, tint: Color, phase: float) -> void:
 	var c := cos(yaw)
 	var s := sin(yaw)

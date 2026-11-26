@@ -119,7 +119,8 @@ FRWater fr_water_surface(
 	float scatter_k = 1.0 - (T.r + T.g + T.b) / 3.0;
 
 	// foam: banks (depth < 0.08), rocks (baked ring), drops (bed slope along the flow, with a trail downstream)
-	float f_bank = 1.0 - smoothstep(0.03, 0.14, depth + (fr_foam_noise(foam_tex, wpos.xz * 1.7, dir, spd, t) - 0.5) * 0.12);   // brief: depth < 0.08 m, noisy edge
+	float bank_w = mix(0.07, 0.15, smoothstep(0.1, 0.8, spd));          // still water (pond) gets a thinner rim than a riffle
+	float f_bank = 1.0 - smoothstep(0.02, bank_w, depth + (fr_foam_noise(foam_tex, wpos.xz * 1.7, dir, spd, t) - 0.5) * 0.08);   // brief: depth < 0.08 m, noisy edge
 	float f_rock = texture(rockfoam_tex, muv).r;
 	float slope = 0.0;
 	for (int k = 0; k < 4; k++) {
