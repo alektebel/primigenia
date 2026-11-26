@@ -43,7 +43,7 @@ Measure creature meshes crossing ground, rocks and trunks on Star massif: worst 
 1. Start page planet (`docs/briefs/start-page.md`; browser demo first). 2. **H2 real sky** (Rayleigh + Mie + ozone from the H1 LUTs into `sky.gdshader`), after M3, before the clouds (owner 2026-11-25). 2b. **Layered forest lab** (A121, after M3). 3. **Underwater lab** (owner 2026-11-25): one seabed at three depths (reef, kelp, trench), against Noniv/abyssal-garden (MIT); audit the `art-underwater` branch (71 uncommitted files) first; own plants and animals; then the real seabed, then swimming. 4. Cloud lab V0 from ZyFou/ProceduralTerrains (MIT): three looks, one after the Liam Tart shot. 5. Fire lab: flamethrower as today / CC0 flipbook / Blender bake. 6. Dune lab: 400 x 400 m, three sand amounts, own code from Kroy-Sauermann-Herrmann. Sources: `docs/RESOURCES.md`.
 
 ## Design queue (one study at a time, A60)
-**start page: planet in six epochs, galaxy opening (`docs/briefs/start-page.md`, owner 2026-11-25; plan awaits confirmation)** · rolling (A90) → v1 giant (A88) → lasing crystal (A87) → three-worlds feel lab (A93) → torn-in-two study (A100) → trap burrowers (note 396323) → living artillery (A104, lab in flight) → commanded swarm (A105, grilling first) → end-of-stage recap with a 16-type creature personality (owner idea 2026-11-25, playtest file P5). DESIGN entries: up to A134.
+**start page: planet in six epochs, galaxy opening (`docs/briefs/start-page.md`, owner 2026-11-25; plan awaits confirmation)** · rolling (A90) → v1 giant (A88) → lasing crystal (A87) → three-worlds feel lab (A93) → torn-in-two study (A100) → trap burrowers (note 396323) → living artillery (A104, lab in flight) → commanded swarm (A105, grilling first) → end-of-stage recap with a 16-type creature personality (owner idea 2026-11-25, playtest file P5). DESIGN entries: up to A152.
 
 ## Background jobs (die on shutdown)
 - Agent logs: `/home/diego/Desarrollo/cpore-wt/_agent/`. Owner's game log: `/tmp/claude-1000/owner-game.log`.
@@ -57,3 +57,11 @@ Measure creature meshes crossing ground, rocks and trunks on Star massif: worst 
 
 ## Next free ids
 - C events: next free **32**. Snapshot: 16. Terrain version: 5. `CP_STAGE_VERSION`: 4.
+
+## Session end 2026-11-25 ~00:00 (usage limit)
+- Main: M3, body parts, hatch merged. DESIGN up to A151.
+- All agents STOPPED with WIP committed: fight-ring (dev/fight-ring), fly-click (game/fly-click), throw-test (dev/throw-test, thrower.json 390 kg), artillery round 7 (lab/artillery), ground-cards (look/ground-cards).
+- Done, waiting merge (owner approved camera/attack bar/launch/senses after a combined test): integ/play-1125 partial test passed (Godot suites, UI); still to run e2e 1/7/42 and make test (seed 7 route known).
+- Done, needs owner OK: sim/pack-defend (A108; soak unfinished), plan/water (11 defaults), world/river-test, plan/senses merged to docs.
+- Queued: water fix, pond, charge sprint, 1.8 m/s walk, recruits, creator body move + joint wheel, jump direction (A151), new nest per evolution (A145/A146), voice lab picks (AU-VOICE).
+- Owner game: running from throw-test worktree (pid in cpore-wt/_agent/owner-game.pid).
