@@ -123,8 +123,8 @@ func _rejections(t) -> void:
 func _kiter(t) -> void:
 	var s := Session.new()
 	s.start(_genome(), [{"kind": "kiter", "x": 0.0, "z": 10.0}])
-	# the player walks at the kiter: the gap must stay in the band once it settled
-	s.keys_override = func() -> Dictionary: return {"verb": 3, "hx": 0, "hz": 32767, "sprint": 0}
+	# the player walks (Alt: the walk gait; the default is a run since CP_STAGE_VERSION 5) at the kiter: the gap must stay in the band once it settled
+	s.keys_override = func() -> Dictionary: return {"verb": 3, "hx": 0, "hz": 32767, "sprint": 0, "walk": 1}
 	var worst_lo := 99.0
 	var worst_hi := 0.0
 	for k in 120:

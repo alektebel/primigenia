@@ -27,7 +27,7 @@ static func run(parent: Node, body: String, ver: String, ramp: int, secs := 2.8)
 	if ramp >= 0:
 		deg = Course.RAMP_DEG[ramp]
 		r.sw.debug_now({"op": 1, "id": 0, "x": Course.ramp_x(ramp), "z": Course.RAMP_Z0 + Course.ramp_len(ramp) * 0.5})
-		r.sw.queue_order({"verb": 3, "hx": 0, "hz": 32767})
+		r.sw.queue_order({"verb": 3, "hx": 0, "hz": 32767, "walk": 1})     # the approach to the ramp is a walk (the pre-version-5 default gait)
 		z.step_ticks(30)
 	r.sw.queue_order({"verb": 1})
 	z.step_ticks(40)

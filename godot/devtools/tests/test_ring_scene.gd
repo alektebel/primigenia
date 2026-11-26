@@ -19,7 +19,7 @@ func _scripted(t, overlays: bool) -> Dictionary:
 	for k in 400:
 		if k == 2:
 			s.press_slot(0)
-		if k == 150:
+		if k == 40:       # was 150: at the version 5 speeds the runner dies in about 80 ticks, so the second press comes sooner
 			s.press_slot(0)
 		s.stage.step_ticks(1)
 	var out := {"hash": s.hash_text(), "summary": s.summary_line(), "csv": s.tracker.to_csv()}
