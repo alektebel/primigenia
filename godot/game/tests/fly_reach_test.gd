@@ -99,6 +99,8 @@ func _seed(seed_i: int) -> void:
 	root.add_child(island)
 	await settle(20)
 	var f = island.flight
+	if OS.get_environment("INFINITE") != "":
+		f.get_script().infinite_flight = true
 	if f == null or not f.has_wings():
 		check(false, "seed %d: winged creature" % seed_i)
 		return
