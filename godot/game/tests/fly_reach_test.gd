@@ -67,7 +67,7 @@ func _fly(label: String, goal: Vector2) -> float:
 		if f.active():
 			started = true
 		if trace and int(t * 30.0) % 30 == 0:
-			print("   t=%.1f %s %s pos=(%.0f,%.0f,%.0f) gnd=%.0f d=%.0f agl=%.1f v=%.1f nav=%s" % [t, f.nav.phase if f.nav != null else "-", f.model.mode, f.model.pos.x, f.model.pos.y, f.model.pos.z, game.visual_ground(f.model.pos.x, f.model.pos.z), Vector2(f.model.pos.x, f.model.pos.z).distance_to(plan_goal), f.altitude(), f.model.vel.length(), f.nav != null])
+			print("   t=%.1f %s %s pos=(%.0f,%.0f,%.0f) gnd=%.0f d=%.0f agl=%.1f v=%.1f nav=%s %s" % [t, f.nav.phase if f.nav != null else "-", f.model.mode, f.model.pos.x, f.model.pos.y, f.model.pos.z, game.visual_ground(f.model.pos.x, f.model.pos.z), Vector2(f.model.pos.x, f.model.pos.z).distance_to(plan_goal), f.altitude(), f.model.vel.length(), f.nav != null, ("over=%.0f rel=%s p=%.2f" % [f.nav.over, f.nav._released, f.nav._p]) if f.nav != null else ""])
 		if started and not f.active():
 			break
 	var miss: float = f.last_order.get("miss", 1e9) if started else 1e9

@@ -24,6 +24,7 @@ const CLIMB_MARGIN := 2.0       # climb when below the needed height + this...
 const CLIMB_DONE := 6.0         # ...until this far above it
 const GLIDE_SPARE := 12.0       # m of spare height over the glide to the mark that lets it stop flapping
 const TURN_GAIN := 1.1          # 1/s: heading error to yaw rate
+const TAN_LOW := 0.2            # the bank limit while below the safe height
 const TAN_LIMIT := 0.7          # the pilot never banks past tan(52 degrees) (the model's limit is 1.73)
 const ROLL_GAIN := 4.0
 const SLOPE_K := 0.55           # the pilot descends at this share of the best glide ratio (banks, flares and the margin eat the rest)
@@ -162,13 +163,22 @@ func _plan(m, ground: Callable, top: Callable, p2: Vector2, spd: float) -> void:
 					var q: Vector2 = c + Vector2(cos(b), sin(b)) * rr
 					mx = maxf(mx, _surface(ground, top, q.x, q.y))
 			var need_orbit := mx + CLEAR_ORBIT
-			var s := 0.0
+			# the way in: from where the flyer leaves the orbit (the two tangent points) and from the centre, 3 lines each, 12 m apart
 			var corr := -INF
-			while s <= dc:
-				var q2: Vector2 = goal.lerp(c, s / dc)
-				if s > 40.0:
-					corr = maxf(corr, _surface(ground, top, q2.x, q2.y))
-				s += STEP
+			var ud := (c - goal).normalized()
+			var beta := asin(clampf(_orbit_r / dc, 0.0, 0.9))
+			var leg := sqrt(maxf(dc * dc - _orbit_r * _orbit_r, 1.0))
+			for start_pt in [c, goal + ud.rotated(beta) * leg, goal + ud.rotated(-beta) * leg]:
+				var dirv: Vector2 = (goal - (start_pt as Vector2)).normalized()
+				var side_v := Vector2(dirv.y, -dirv.x)
+				for off in [-12.0, 0.0, 12.0]:
+					var s := 0.0
+					var ln: float = goal.distance_to(start_pt)
+					while s <= ln:
+						var q2: Vector2 = goal.lerp(start_pt, s / ln) + side_v * off * (s / ln)
+						if s > 40.0:
+							corr = maxf(corr, _surface(ground, top, q2.x, q2.y))
+						s += STEP
 			var y := maxf(floor_y, maxf(need_orbit, corr + 5.0))
 			var score := y + 0.02 * p2.distance_to(c)
 			if score < best_score:
@@ -281,7 +291,10 @@ func command(m, dt: float, ground: Callable, top: Callable) -> Dictionary:
 	else:
 		steer = signed_left(h, (aim - p2).normalized() if (aim - p2).length() > 0.5 else h)
 	# ---- bank: yaw rate = g tan(bank) / v
-	var tan_des := clampf(TURN_GAIN * steer * maxf(spd, 4.0) / G, -TAN_LIMIT, TAN_LIMIT)
+	var tan_cap := TAN_LIMIT
+	if phase != "final" and alt_abs - need < 4.0:
+		tan_cap = lerpf(TAN_LOW, TAN_LIMIT, clampf((alt_abs - need + 10.0) / 14.0, 0.0, 1.0))     # below the safe height: no hard turns, the bank costs lift it does not have
+	var tan_des := clampf(TURN_GAIN * steer * maxf(spd, 4.0) / G, -tan_cap, tan_cap)
 	var roll := clampf((tan_des - m.bank_t) * ROLL_GAIN, -1.0, 1.0)     # + = roll left
 	if absf(roll) < 0.011 and (absf(tan_des) > 0.03 or absf(m.bank_t) > 0.1):
 		roll = 0.011 if tan_des >= m.bank_t else -0.011      # the model rolls out below 0.01: hold the bank with a whisper
@@ -338,7 +351,7 @@ func command(m, dt: float, ground: Callable, top: Callable) -> Dictionary:
 			elif spd > 1.22 * vs:
 				_slow = false
 			out.flap = not _slow
-			out.pitch = -0.15 if _slow else 0.0
+			out.pitch = -0.15 if _slow else clampf((spd - 1.3 * vs) * 0.12, 0.0, 0.7)     # spare speed becomes height: a nose-up pitch (level lift only speeds it up)
 			out.style = "continuous"
 	elif phase == "circle":
 		out.pitch = clampf((spd - m.cruise_speed()) * 0.15, -0.5, 0.5)     # a gentle orbit: a bank near the stall speed zooms and stalls, so keep it at cruise speed
