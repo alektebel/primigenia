@@ -1,0 +1,52 @@
+# Exploration plan: BotW's rules on our island (Opus, 2026-11-26)
+
+Plan only (A154, A155). Nothing here is approved to build. Grounded in `data/islands/star_massif.island.json`, `core/include/cpore/island.h` (feature kinds, CONE included), `godot/game/stage/stage_setup.gd` (placement), `tests/test_routes.c` + `tests/routes/`, `tools/loop/score.py`, `core/src/senses.c`, `docs/plans/senses.md`, `plan/water:docs/plans/water.md`. Every number is a **starting value** unless cited; the check named next to it is what confirms or moves it. Sources: CEDEC 2017 notes (gist idbrii e39fe96...), gamedeveloper.com "gravity to go forward" (A154).
+
+## 0. What we have, and the main gap
+- Star massif: island radius 2,450 m (`island_radius_dm 24500`), 8 named marks that can act as far landmarks: Crown Horn (-300, -240), Split Spire (-640, 920), Great tree (620, -760), Sea arch islet (1180, -1060), Mesa (-1060, -560), Volcano site (-1100, 650), crater, Oklo site (metres).
+- **Everything you can do sits within ~650 m of the nest**: StageSetup searches a 195 m box, Garfio at 60 m, herds 85-140 m, slugs 125 m, first cave ~370 m, the five shards out to ~640 m. The other ~85% of the island has landmarks and nothing to find. BotW's rules cannot pull anyone into empty land; the first job is to give the middle and outer rings content, then shape the ground around it.
+- Senses S0 is merged (`senses.c`: hearing 15-35 m, sight 40-70 m by level). The near pulls can use it.
+- The A83 rule still holds: the island must not read as a clearing ringed by mountains.
+
+## 1. The rules, what changes, how we measure
+One analyser does all the static checks: **`make explore-island`** (C, like the river test: generate the terrain, sample, print a report and JPG maps to `docs/evidence/explore/`). "Open point" = a dry, walkable cell on a 25 m grid, reachable from the nest by nav. Eye height = starter eye (about 0.8 m) unless said. Visibility = ray over the heightfield (trunks and cover ignored in v1; Q6).
+
+| Rule | Change in generation / placement | Check (starting numbers) |
+|---|---|---|
+| **R1 Triangle, 3 scales** | Large = existing massifs and marks (relief >= 150 m). Medium = view-blockers: ridges and knolls 15-60 m high, 200-400 m apart, added as `CONE`/short `RANGE` features. Small = tempo: rocks and mounds 2-8 m, 25-50 m apart, as props from the flora placer (no terrain change). Slopes are triangles, not tables: ridges with one steep and one gentle side so you choose to go round or over. | From open points: a large landmark top visible from **>= 90%**; horizon closed by terrain within 400 m on **30-70%** of 36 rays (half-see: neither a flat plain nor a corridor); along bot paths a new small thing enters the 40 m view at least every **15 s** at 1.8 m/s. "Half-see": for each middle POI, of the open points 150-400 m away, **30-70%** see its top but not its base. |
+| **R2 Gravity** | Middle POIs (nests, caves, ponds, shard spots, bones) are placed by a solver, not by hand: candidates in the region, keep the lowest relative to the ring, never on a local summit. Water leads in: every middle POI sits by a river, lake or dry gully that runs downhill to it. | Each middle POI at least **6 m below** the mean of its 80-120 m ring; **0** POIs on a local maximum within 150 m. After the water fix: **>= 70%** of middle POIs within 60 m of a river or lake, and walking down any river from any river cell meets a POI within **600 m**. |
+| **R3 Chain of interest** | Three tiers in a POI table (new `pois` block in the desc, or a sidecar JSON read by StageSetup): **far** (>= 800 m, seen over everything): worm dune, sea giants offshore, balloons in the sky, crystal glint, the marks above; **middle** (150-600 m): caves, shards, other species' nests, ponds, the nest you will move to; **near** (<= 50 m): food, rocks to throw, burrows, smells and sounds through the senses (icons only if sensed, A133). | From **>= 90%** of open points a far landmark is visible; from **>= 80%** an unvisited middle POI is visible within 600 m (dynamic, on bot runs: "unvisited" = the bot has not been within 20 m); near: **>= 95%** of bot samples have a sensed near thing within 50 m. Longest bot stretch with no unvisited POI in view **<= 60 s**. |
+| **R4 Towers = flyer perches** | 4-6 high perches (Split Spire, Great tree, Crown Horn shoulder, mesa rim, two new rock needles), 600-900 m apart. Landing there reveals the **land** on the map (terrain, water, no icons). Low rock perches (3-6 m) near nests double as sentinel lookouts for walkers. | Union of the perches' viewsheds (eye 2 m above the top, out to 1,500 m) covers **>= 80%** of land; each perch shows **>= 3** middle POIs as silhouettes; every perch is visible from **>= 50%** of open points within 1 km. |
+| **R5 Heat maps** | An **explorer bot** policy: from where it stands, walk to the most salient visible unvisited thing (far < middle < near by distance and tier), detouring for near things on the way. Built on the route bot (`routes_test` planner, star seeds 1/7/42), 10 runs per seed with different seeds for its choices. Output: heat map JPG + numbers. | Coverage of reachable land (50 m cells visited) **>= 40%** after 30 runs; **no** reachable 300 x 300 m block with zero visits outside gated regions; detours (left the line to a target for a near thing and came back) **2-6 per km**; no single corridor except the nest exits carries **> 40%** of traffic. |
+| **R6 Push outward** (A145) | Each evolution offers 2-3 new-nest hollows in the next ring out (400-700 m beyond the current nest, in a hollow by water), each with **>= 3** middle POIs within 600 m that are not visible from the current nest. | Explorer bot over a scripted 3-evolution run: share of visited POIs beyond 400 m of the first nest **>= 30%** after evolution 1, **>= 60%** after evolution 2. |
+
+## 2. Grey-box island test (serves A155 too)
+A small second island desc, `data/islands/greybox.island.json` (radius ~600 m, about 1.2 km across), built with existing feature kinds, drawn with a flat grey material and coloured blocks for POIs (one look switch, no new art). It exists to tune the rules and the first 15 minutes cheaply before Star massif is touched.
+- **Layout:** start nest in a hollow with a pond. **Friend nest** (timid herbivore, befriendable) 120-160 m away in the next hollow, its tall marker tree visible from the start, base hidden by a knoll (half-see). **Enemy nest** (aggressive species, 3 defenders) 180-250 m the other way, behind a ridge, smoke or noise heard before it is seen. One far landmark (a needle) at 500 m, one perch, a dry gully leading from the friend nest downhill to a second ring with 3 POIs and two candidate new-nest hollows.
+- **Start (A155):** body with legs and a mouth only, bite as the only attack in the bottom bar. Food within 30 m of the nest.
+- **Loop:** eat → befriend the friend nest (its friend fights for you, A108) → bite down the enemy nest with the friend → reward (a part from the beaten species + DNA) → evolve → pick a new nest in the second ring.
+- **Needs a new mechanic:** a nest with hit points that can be destroyed (survivors scatter, part drops). That is C state: take the next free event id and snapshot number from STATUS.md at build time (A108 claims snapshot 17 and event 32).
+- **Pass numbers (bot and owner):** first sight of each nest **<= 30 s**; first bond **<= 5 min**; enemy nest down **<= 12 min**; evolve **<= 15 min**; longest gap without progress or stimulus **<= 90 s** (score.py `max_gap_s`); deaths before evolve bot 0 / owner <= 1; all R1-R5 checks above on the grey box. Owner then plays once and answers three questions: fun 1-5, did you know where to go, did you see something you wanted to reach.
+
+## 3. Steps (each one tracker test; ids from the tracker)
+| Step | What | Done when | Waits on |
+|---|---|---|---|
+| X0 | `make explore-island` analyser, report only, R1-R3 static numbers + maps on Star massif seeds 1/7/42 | baseline report and JPGs | nothing |
+| X1 | Explorer bot + heat map (R5), baseline on Star massif | heat map JPG, coverage and detour numbers | X0 |
+| X2 | Grey-box desc + grey look + POI table + gravity solver; R1-R5 pass on it | analyser and bot green on the grey box | X0, X1 |
+| X3 | A155 start on the grey box: legs+mouth starter, bite only, friend nest, destroyable enemy nest | bot completes the loop inside the numbers; owner plays, marks Passed | X2, A108 merged |
+| X4 | Star massif content: middle POIs in the 650-1,500 m ring by the solver (other nests, caves, ponds, shards); tempo props; new knolls only if Q2 = yes | R1-R3 numbers on Star massif; P0 sheet still Star massif | X2; water-led checks wait on water S3/S4 |
+| X5 | Perches + land-only map reveal (R4) | perch viewshed numbers; owner looks from two perches | X4, a playable glide/fly |
+| X6 | New nest per evolution (R6) on both islands | R6 shares | X3, A145 design |
+
+**Depends on the water fix (plan/water):** R2's water checks (needs rivers that end, S3, and the main rivers on exits 1-3, S4), the gully-leads-to-POI rule, the nest-lake shore (S5) as the start hollow, ford slowdown (S7) in the bot's timings. X4 must run after S4 so POIs are placed against the final valleys; the grey box uses a lake and a dry gully only, so X0-X3 do not wait. Terrain version bump for any new knolls rides on water's v6 if they land together, else v7.
+
+## 4. Owner questions (recommended default in bold)
+1. Build and tune on the grey box first, Star massif after? **Yes.**
+2. May we add knolls and rock needles to the frozen Star massif (A101), mid and small scale only, never moving ranges, massif, canyon or mesa? **Yes, data only, checked on the P0 sheet.**
+3. Destroying a nest: **it has HP, bite damages it, its 2-3 defenders fight; when it falls the survivors scatter and it drops the species' part.** (Or: the nest is only "destroyed" when its defenders are dead.)
+4. Perches: **reveal land and water on the map, never icons; walkers get low lookouts (sentinel), the high ones are for flyers.**
+5. Far landmarks: worm dune, offshore sea giants, balloons, crystal glint are visible before they are designed? **Yes, as silhouettes only (grey stand-ins), no gameplay.**
+6. Do trees block sight in the checks? **Not in v1 (terrain only); add trunks and canopy after X1.**
+7. New nest distance: **400-700 m beyond the current nest, 2-3 hollows offered, the player picks.**
+8. Keep the grey box as a permanent test island that the bot runs on every merge? **Yes.**
