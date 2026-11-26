@@ -678,7 +678,7 @@ func _on_tick(state: Dictionary) -> void:
 	var tell := -1.0
 	var label := ""
 	for f in state.combat.fighters:
-		if f.world_id != 0 and f.phase == 1:
+		if int(f.world_id) == int(state.active) + 1 and f.phase == 1:   # the wild one's wind-up, not a friend's
 			tell = clampf(float(f.phase_tick) / maxf(float(f.phase_length), 1.0), 0.0, 1.0)
 			label = MOVE_NAMES[f.move] if f.move >= 0 and f.move < MOVE_NAMES.size() else ""
 	ui.set_windup(tell, label)
@@ -949,12 +949,17 @@ func _update_bars(state: Dictionary) -> void:
 	var fighting := {}
 	for f in state.combat.fighters:
 		fighting[int(f.world_id)] = true
+	var wounded := {}   # A108: a companion that is hurt keeps its line, in or out of a fight (names stay hidden, b8dde2)
+	for c in state.get("pack", []):
+		var pe: Dictionary = state.entities[int(c.id)] if int(c.id) < state.entities.size() else {}
+		if not pe.is_empty() and float(pe.hp) < float(pe.hp_max) - 0.01:
+			wounded[int(c.id)] = true
 	var rows: Array = []
 	for i in range(1, state.entities.size()):
 		var e: Dictionary = state.entities[i]
 		if bool(e.dead):
 			continue
-		var focus: bool = fighting.has(i) or i == selected_id
+		var focus: bool = fighting.has(i) or i == selected_id or wounded.has(i)
 		var hostile: bool = bool(e.get("hostile", false))
 		if not focus and not hostile:
 			continue

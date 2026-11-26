@@ -597,6 +597,20 @@ Dictionary CporeWorld::state() const {
         d["social_events"] = evs;
         d["route_events"] = routes;
     }
+    {
+        // A108: the pack, the occupied slots: {id, slot, mode, hp, fighting}
+        static const char *const MODE[] = {"follow", "home", "join", "fight", "retreat"};
+        Array pack;
+        for (int k = 0; k < CP_PACK_MAX; ++k) {
+            const int i = w.pack.slot[k];
+            if (i < 0) continue;
+            Dictionary c;
+            c["id"] = i + 1; c["slot"] = k; c["mode"] = String(MODE[w.pack.mode[k]]); c["hp"] = double(w.wild[i].hp);
+            c["fighting"] = w.pack.mode[k] == CP_PACK_FIGHT;
+            pack.append(c);
+        }
+        d["pack"] = pack;
+    }
     Dictionary combat;
     combat["tick"] = int(w.combat.tick);
     Array fighters;
@@ -604,7 +618,9 @@ Dictionary CporeWorld::state() const {
         for (int i = 0; i < w.combat.n; ++i) {
             const CpCombatCreature &c = w.combat.c[i];
             Dictionary f;
-            f["world_id"] = i == 0 ? 0 : w.active + 1;
+            f["world_id"] = cp_stage_fighter_id(&w, i);   // A108: the player, the wild one, or a companion (-1: one that left, its slot is dead)
+            f["target"] = c.verb_target >= 0 ? cp_stage_fighter_id(&w, c.verb_target) : -1;   // whom it is going for, as a world id
+            f["team"] = int(c.team); f["alive"] = c.alive != 0;
             f["x"] = double(w.arena_x + c.x - 20); f["z"] = double(w.arena_z + c.y - 20);
             f["fx"] = double(c.fx); f["fz"] = double(c.fy);
             f["hp"] = double(c.hp); f["stamina"] = double(c.stamina);
