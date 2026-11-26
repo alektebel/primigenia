@@ -638,6 +638,27 @@ func bend_end(i: int, y: float, z: float) -> int:
 	end()
 	return keep.size() - 1 if head else 0
 
+## Move the whole body (A140): every vertebra by (dy, dz) in the spine plane; `legs` maps a leg part index to its new {k, f} (the knee and
+## foot offsets from the hip, side +1), computed by the view so the feet stay on the floor spots they were on and the limb lengths do not
+## change. Parts hang on the spine by t, so they travel with it. Returns false (and changes nothing) when a vertebra would leave the
+## genome limits.
+func move_body(dy: float, dz: float, legs: Dictionary) -> bool:
+	var N: Array = doc["nodes"]
+	for n in N:
+		if float(n["y"]) + dy < float(n["r"]) + .1 or float(n["y"]) + dy > 20.0 or absf(float(n["z"]) + dz) > 30.0:
+			return false
+	begin()
+	for n in N:
+		n["y"] = float(n["y"]) + dy
+		n["z"] = float(n["z"]) + dz
+	for pi in legs:
+		if int(pi) >= 0 and int(pi) < doc["parts"].size():
+			doc["parts"][int(pi)]["k"] = legs[pi]["k"]
+			doc["parts"][int(pi)]["f"] = legs[pi]["f"]
+	_touch()
+	end()
+	return true
+
 func set_node_radius(i: int, r: float) -> void:
 	begin()
 	doc["nodes"][i]["r"] = clampf(r, .05, 1.7)

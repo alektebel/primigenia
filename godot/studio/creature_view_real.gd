@@ -1173,6 +1173,43 @@ func leg_drag(index: int, joint: String, side: int, origin: Vector3, dir: Vector
 		return {}
 	return {}
 
+# ------------------------------------------------------------------ whole-body move with planted feet (A140)
+## If the whole body moves by (dy, dz) in the spine plane with every foot staying on its floor spot, the new knee and foot offsets from
+## each hip (side +1; the mirror follows) by two-bone IK with the limb lengths kept: {ok, legs: {part_index: {k: [x,y,z], f: [x,y,z]}}}.
+## ok is false when a foot would be out of reach (then the body cannot go that far) or a leg has nothing to plan (fitted legs derive their pose).
+func body_move_plan(dy: float, dz: float) -> Dictionary:
+	var out := {}
+	var d3 := Vector3(0, dy, dz)
+	for l in creature.legs:
+		if l.side != 1:
+			continue
+		if creature.maker != null and creature.maker.meta(l.type).get("fitted_leg", false):
+			continue
+		var f: Vector3 = l.rest_foot - d3
+		var a: float = l.upper_length
+		var b: float = l.lower_length
+		var d := f.length()
+		if d > a + b - .02 or d < .12:
+			return {"ok": false, "legs": {}}
+		var dv := f / d
+		var pole: Vector3 = (l.pole as Vector3) - dv * (l.pole as Vector3).dot(dv)
+		if pole.length_squared() < 1e-4:
+			pole = Vector3(0, 0, 1) - dv * dv.z
+		pole = pole.normalized()
+		var x := (a * a - b * b + d * d) / (2.0 * d)
+		var h := sqrt(maxf(a * a - x * x, 0.0))
+		var kn := dv * x + pole * h
+		out[l.part_index] = {"k": [kn.x, kn.y, kn.z], "f": [f.x, f.y, f.z]}
+	return {"ok": true, "legs": out}
+
+## View-space floor spot of every foot (both sides): the points that must not move while the body is dragged.
+func foot_spots() -> Array:
+	var out := []
+	for l in creature.legs:
+		var hip: Vector3 = creature.anchor(float(l.part["t"]), l.side * float(l.part["ang"])).p
+		out.append(hip + l.rest_foot)
+	return out
+
 # ------------------------------------------------------------------ misc for the shell
 func floor_y() -> float:
 	return -creature.ground_offset

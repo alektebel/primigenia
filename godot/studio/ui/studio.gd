@@ -2264,7 +2264,30 @@ func _stage_press(e: InputEventMouseButton) -> void:
 		model.select(pi)
 		_drag = {"kind": "part", "part": pi, "start": pos, "moved": false, "t0": Time.get_ticks_msec()}
 		return
+	if not _hit_body(pos).is_empty():
+		_drag = {"kind": "body", "start": pos, "moved": false, "last": _spine_plane_point(pos)}    # A140: the body is a handle too
+		return
 	_drag = {"kind": "cam", "last": pos, "moved": false}
+
+## The point of the spine plane (x = 0) under a screen position as (y, z); the last good one when the ray is parallel to the plane.
+func _spine_plane_point(pos: Vector2) -> Vector2:
+	var r := _stage_ray(pos)
+	if absf(r[1].x) < 1e-4:
+		return _drag.get("last", Vector2.ZERO)
+	var s: float = -r[0].x / r[1].x
+	return Vector2(r[0].y + r[1].y * s, r[0].z + r[1].z * s)
+
+## Move the whole body by the pointer delta with the feet staying on the floor (A140). The step shrinks until every leg can still reach
+## its foot; past the limit the body stops and the pointer runs ahead (it catches up when it comes back).
+func _body_move_step(delta: Vector2) -> Vector2:
+	var scale := 1.0
+	for attempt in 8:
+		var d := delta * scale
+		var plan: Dictionary = view.body_move_plan(d.x, d.y)
+		if plan.get("ok", false) and model.move_body(d.x, d.y, plan["legs"]):
+			return d
+		scale *= .5
+	return Vector2.ZERO
 
 func _stage_motion(e: InputEventMouseMotion) -> void:
 	var pos: Vector2 = e.position
@@ -2306,7 +2329,7 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 				if _pending_type != "":
 					stage.mouse_default_cursor_shape = Control.CURSOR_CAN_DROP if not view.hit_body(r[0], r[1]).is_empty() else Control.CURSOR_FORBIDDEN
 				else:
-					stage.mouse_default_cursor_shape = Control.CURSOR_MOVE if (n >= 0 or bead or grip or joint or arrow != "") else (Control.CURSOR_POINTING_HAND if pi >= 0 else Control.CURSOR_DRAG)
+					stage.mouse_default_cursor_shape = Control.CURSOR_MOVE if (n >= 0 or bead or grip or joint or arrow != "") else (Control.CURSOR_POINTING_HAND if pi >= 0 else (Control.CURSOR_MOVE if over_body else Control.CURSOR_DRAG))
 			elif model.mode != "build":
 				stage.mouse_default_cursor_shape = Control.CURSOR_DRAG
 		"cam":
@@ -2341,6 +2364,17 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 				_ghost.modulate = Color(1, .55, .5, .9)
 				_ghost.position = get_viewport().get_mouse_position() - Vector2(52, 52)
 			_set_hint("Suelta para colocar" if _drag["over"] else "Suelta fuera del cuerpo para quitar la pieza")
+		"body":
+			if not _drag["moved"] and pos.distance_to(_drag["start"]) < CLICK_PX:
+				return
+			if not _drag["moved"]:
+				_drag["moved"] = true
+				model.begin()
+				_drag["tx"] = true
+				_set_hint("Suelta para fijar · los pies se quedan en el suelo")
+			var want: Vector2 = _spine_plane_point(pos) - _drag["last"]
+			var done := _body_move_step(want)
+			_drag["last"] = _drag["last"] + done
 		"rot":
 			var r2 := _stage_ray(pos)
 			var a: float = view.rot_from_ray(model.selected, r2[0], r2[1])
@@ -2376,6 +2410,12 @@ func _stage_release(_e: InputEventMouseButton) -> void:
 	match d.get("kind", ""):
 		"cam":
 			if not d["moved"] and model.mode == "build":
+				model.select(-1)
+		"body":
+			if d["moved"]:
+				model.end()
+				_set_hint("")
+			elif model.mode == "build":
 				model.select(-1)
 		"part":
 			if not d["moved"]:

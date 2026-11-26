@@ -83,6 +83,7 @@ func _init() -> void:
 	await t_gizmo()
 	await t_bare()
 	await t_payoff()
+	await t_body()
 	print("creator feel tests: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -526,3 +527,106 @@ func t_payoff() -> void:
 	ok(left2[0] == 1 and not ed2.payoff_running(), "a key press skips the payoff")
 	ed2.queue_free()
 	await _frames(2)
+
+# ------------------------------------------------------------------ 8 drag the whole body, feet planted (A140)
+## A screen point on the body that is neither a vertebra sphere nor a part: where a press starts the body drag.
+func body_press_point() -> Vector2:
+	for ti in range(20, 90, 3):
+		for ang in [.0, .5, -.5, 1.0]:
+			var sp: Vector2 = ui.camera.unproject_position(view.part_anchor_at(ti / 100.0, ang))
+			var r: Array = ui._stage_ray(sp)
+			if not ui._hit_body(sp).is_empty() and view.hit_node(r[0], r[1]) < 0 and view.hit_part(r[0], r[1]) < 0 and not ui._over_hud(sp):
+				return sp
+	return Vector2(-1, -1)
+
+func spots() -> Array:
+	return view.foot_spots()
+
+func max_spot_shift(a: Array, b: Array) -> float:
+	var worst := 0.0
+	for i in a.size():
+		worst = maxf(worst, (a[i] as Vector3).distance_to(b[i]))
+	return worst
+
+func spine_z_mean() -> float:
+	var t := 0.0
+	for n in m.doc["nodes"]:
+		t += float(n["z"])
+	return t / m.doc["nodes"].size()
+
+func t_body() -> void:
+	print("item 8: whole-body drag with planted feet")
+	await fresh("Merodeador")
+	step(.5)
+	var legs := 0
+	for p in m.doc["parts"]:
+		if ui.parts_db.is_leg(p["type"]):
+			legs += 1
+	ok(legs >= 2, "Merodeador has legs (%d)" % legs)
+	var p0 := body_press_point()
+	ok(p0.x >= 0.0, "found a body point to press: %s" % p0)
+	var before_spots := spots()
+	var nodes_before: Array = m.doc["nodes"].duplicate(true)
+	var z0 := spine_z_mean()
+	var lens_before := leg_lengths()
+	# a click on the body (no movement) changes nothing but the selection
+	m.select(1)
+	motion(p0)
+	button(p0, MOUSE_BUTTON_LEFT, true)
+	button(p0, MOUSE_BUTTON_LEFT, false)
+	ok(m.selected == -1 and JSON.stringify(m.doc["nodes"]) == JSON.stringify(nodes_before), "a plain click on the body only deselects")
+	# drag: the whole trunk moves, the feet do not
+	var target := p0 + Vector2(-70, 0)
+	drag(p0, target, 10)
+	var z1 := spine_z_mean()
+	step(.1)
+	var after_spots := spots()
+	var shift := max_spot_shift(before_spots, after_spots)
+	var lens_after := leg_lengths()
+	var len_err := 0.0
+	for i in lens_before.size():
+		len_err = maxf(len_err, absf(lens_before[i] - lens_after[i]))
+	note("body drag: trunk moved %.2f m along z, feet moved %.4f cm, limb length change %.3f cm" % [z1 - z0, shift * 100.0, len_err * 100.0])
+	ok(absf(z1 - z0) > .15, "the whole trunk moves: %.2f m" % (z1 - z0))
+	var spine_shape_ok := true
+	for i in nodes_before.size():
+		var dz: float = float(m.doc["nodes"][i]["z"]) - float(nodes_before[i]["z"])
+		if absf(dz - (z1 - z0)) > 1e-4:
+			spine_shape_ok = false
+	ok(spine_shape_ok, "every vertebra moved by the same amount (the body is carried, not bent)")
+	ok(shift < .005, "feet stay planted: they moved %.4f cm" % (shift * 100.0))
+	ok(len_err < .002, "limb lengths are kept (IK, not stretch): %.4f cm" % (len_err * 100.0))
+	ok(m.validate()["ok"], "genome stays valid")
+	ok(m.undo() and JSON.stringify(m.doc["nodes"]) == JSON.stringify(nodes_before), "the drag is one undo step")
+	await _frames(2)
+	step(.1)
+	ok(max_spot_shift(before_spots, spots()) < .005, "undo puts the feet where they were")
+	# a long drag stops at the reach limit and the feet still do not move
+	m.redo()
+	await _frames(2)
+	var hold_spots := spots()
+	var pp := body_press_point()
+	var zb := spine_z_mean()
+	ok(pp.x >= 0.0, "a body point is still there to press after the first drag")
+	var px_m: float = 2.0 * ui._dist * tan(deg_to_rad(ui.camera.fov) / 2.0) / ui.stage.size.y
+	drag(pp, pp + Vector2(900, 0), 30)
+	step(.1)
+	var moved := spine_z_mean() - zb
+	note("long drag (900 px = about %.1f m of pointer travel): trunk moved %.2f m, feet moved %.4f cm" % [900.0 * px_m, moved, max_spot_shift(hold_spots, spots()) * 100.0])
+	ok(absf(moved) > .2, "the long drag moved the body (%.2f m)" % moved)
+	ok(absf(moved) < 900.0 * px_m * .9, "...but stopped short of the pointer: the reach limit holds")
+	ok(max_spot_shift(hold_spots, spots()) < .005, "past the limit the feet are still planted")
+	ok(m.validate()["ok"], "genome valid at the reach limit")
+	var reach_ok := true
+	for l in view.creature.legs:
+		if (l.rest_foot as Vector3).length() > l.total_length() + 1e-3:
+			reach_ok = false
+	ok(reach_ok, "no leg is stretched past its length")
+
+func leg_lengths() -> Array:
+	var out := []
+	for l in view.creature.legs:
+		if l.side == 1:
+			out.append(l.upper_length)
+			out.append(l.lower_length)
+	return out
