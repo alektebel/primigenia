@@ -1,0 +1,9 @@
+# Brief: movement lab, Rain World style physics body (A163)
+Tracker test: owner watches 5 odd bodies, today's procedural animation beside a physics-chain body, and picks.
+Idea (Rain World, Videocult): each creature body is a chain of point masses (verlet) joined by distance/angle constraints, colliding with the ground and props; limbs are IK chains that reach for footholds; the sim's root motion (deterministic C, unchanged) is the target the chain is pulled toward with springs. Result: lag, sag, sway, real ground contact, reactions to bumps, for any body plan. Visual only: the C sim, hashes and goldens must not change.
+Bodies (5): worm/snake (no legs), octopus (8 arms), hexapod, long-tailed biped, tripod oddity. Use existing genomes where they exist (godot/game/data, starters, gait lab bodies), else make lab genomes.
+Scenes: flat walk and run, a 25 deg slope, a rock field, a sharp turn, a stop, a hit reaction (impulse), a lunge.
+Deliver: a Godot lab scene (F10 option or standalone under godot/labs/physics_body/) with a today/physics toggle and side-by-side capture; tunables per body (stiffness, damping, mass per segment, foot reach) in one data file.
+Measures (per body x scene): foot slide when planted (cm, max), ground penetration (cm, max), root lag behind the sim target (cm, mean/max, must stay < 0.25 body length so hits still read), jitter (high-frequency energy), cost per creature per frame (ms, CPU) for 1, 10, 30 creatures.
+Evidence: side-by-side frame sheets and short MP4s (ours only) in docs/evidence/physics-body/ (JPG/MP4), software GL captures.
+Rules: software GL + --audio-driver Dummy, timeout, nice -n 10, no GPU flags, no installs, no pushes, kill only own pids, never bare git stash; no core/ C changes; commit WIP before stopping. Read .claude/skills/cpore-motion/SKILL.md first (scorecard, known problems, arms rule).
