@@ -1,0 +1,72 @@
+FL6a validation — 2026-11-26, branch game/first-loop-6a
+
+All Godot runs: software GL / Dummy audio / headless (Xvfb capture blocked) / nice / timeout.
+No C or Star massif source changes. No snapshot, event or stage-version change.
+
+Focused valley target
+fl6a seed=1 face_min=77.60 ledge=19.12 goat_grade=0.234 needle_hidden=346/360 open_outside=3 sealed_outside=0 crossings=[(-3.125, -212.5), (0.0, -212.5), (3.125, -212.5)]
+fl6a seed=7 face_min=74.39 ledge=19.96 goat_grade=0.234 needle_hidden=313/360 open_outside=3 sealed_outside=0 crossings=[(-6.25, -212.5), (-3.125, -212.5), (0.0, -212.5)]
+fl6a seed=42 face_min=71.86 ledge=21.17 goat_grade=0.304 needle_hidden=299/360 open_outside=3 sealed_outside=0 crossings=[(-3.125, -212.5), (0.0, -212.5), (3.125, -212.5)]
+M0 tests: 223 checks, 0 failures
+labelled docs/evidence/first-loop/fl6a-map-seed1.jpg
+labelled docs/evidence/first-loop/fl6a-map-seed7.jpg
+labelled docs/evidence/first-loop/fl6a-map-seed42.jpg
+
+Full Godot M0
+M0 tests: 2700 checks, 0 failures
+
+Star play test
+play test: 247 checks, 0 failures
+
+Final first-loop make e2e
+first_loop food seed=1 visual_sweet_straw_m=10.35
+first_loop seed=1 island=greybox sight=0 giant_sight=0 fight=1597 friend=840 hash=26992858144f7c32
+first loop e2e: 20 checks, 0 failures
+first_loop food seed=7 visual_sweet_straw_m=20.00
+first_loop seed=7 island=greybox sight=0 giant_sight=0 fight=1576 friend=778 hash=e631d54a25b5be19
+first loop e2e: 20 checks, 0 failures
+first_loop food seed=42 visual_sweet_straw_m=14.15
+first_loop seed=42 island=greybox sight=0 giant_sight=0 fight=1496 friend=768 hash=127b977be25747c7
+first loop e2e: 20 checks, 0 failures
+
+Old first quest seed 1
+e2e final tick=4667 hash=0c0487e5ca922b1a tasks={ "hunt": 528, "friend": 1638, "dig": 1659, "wings": 4101, "fire": 4662 }
+first quest e2e: 31 checks, 0 failures
+
+Old first quest seed 7
+e2e final tick=4304 hash=2817b71b36f5ef96 tasks={ "hunt": 515, "friend": 1603, "dig": 1624, "wings": 3781, "fire": 4300 }
+first quest e2e: 31 checks, 0 failures
+
+Old first quest seed 42
+e2e final tick=4107 hash=734a563b42f53a0b tasks={ "hunt": 517, "friend": 1840, "dig": 1861, "wings": 3882, "fire": 4107 }
+first quest e2e: 31 checks, 0 failures
+
+Native senses gate
+hash senses=f6b8b068cb33e343
+973122 checks, 0 failures
+senses hash gcc -O0: hash senses=f6b8b068cb33e343
+senses hash gcc -O2: hash senses=f6b8b068cb33e343
+senses hash gcc -m32: 
+senses hash differs between builds
+
+Native senses 32-bit sandbox rejection
+timeout: the monitored command dumped core
+
+Full make test is NOT green: gcc -m32 senses terminated with Bad system call (exit 159).
+Remaining native aggregate invoked as make -o senses-test test; exits 2 only at the known Star seed-7 route failure. All other suites complete.
+Xvfb capture: X11 display unavailable; Wayland fallback unavailable. Spawn JPG missing.
+Commit attempt: index.lock is read-only. All source/evidence changes remain uncommitted.
+
+Final native Star routes (unchanged source/fixtures)
+# Routes seed 1 (star island) — terrain v5, n=1536, hash 6e034e4f6a739107
+Result: 294/294 reached; each trajectory replayed identically. Budget 20000 ticks.
+# Routes seed 7 (star island) — terrain v5, n=1536, hash e96f47af6e7932bb
+| 2/4.00 | shard-2 → nest | FAIL | 192 | 267.30 | 42.95 | 0.7090 | 0 | 0 | 0 | 0.415 | 0.621 |
+Result: 293/294 reached; each trajectory replayed identically. Budget 20000 ticks.
+# Routes seed 42 (star island) — terrain v5, n=1536, hash 0e12315583454766
+Result: 294/294 reached; each trajectory replayed identically. Budget 20000 ticks.
+make: *** [Makefile:91: test] Error 1
+
+make island-pack-check: passed (Star frozen copies and greybox blob).
+git diff --check: passed.
+main claude/v0.1-restore is already an ancestor of HEAD.

@@ -158,6 +158,7 @@ func _spawns(t, script, data, probe, seed_n: int) -> void:
 	t.eq(counts.get(2, 0), 5, "five Espinodo raiders")
 	t.eq(counts.get(3, 0), 1, "Garfio remains entity one")
 	t.check(Vector2(configured.wild[0].home_x, configured.wild[0].home_z).distance_to(configured.nest) >= 150.0, "Garfio at least 150m out")
+	t.check(Vector2(configured.wild[0].home_x, configured.wild[0].home_z).distance_to(configured.nest) <= 175.0, "Garfio inside ring foot (<=175m)")
 	t.check(plan.has("first_loop") and plan.first_loop.grazer.leader > 1, "grazer leader tagged")
 	var hp := []
 	var radii := []
