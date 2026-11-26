@@ -70,8 +70,11 @@ static func field_entry(count: int) -> Dictionary:
 static func go(x: float, z: float, r: float = 2.5) -> Dictionary:
 	return {"k": "go", "x": x, "z": z, "r": r, "max": 900}
 
-static func head(hx: int, hz: int, ticks: int) -> Dictionary:
-	return {"k": "head", "hx": hx, "hz": hz, "ticks": ticks}
+static func head(hx: int, hz: int, ticks: int, until_z: float = NAN) -> Dictionary:
+	var d := {"k": "head", "hx": hx, "hz": hz, "ticks": ticks}
+	if not is_nan(until_z):
+		d["until_z"] = until_z   # also ends when the body reaches this z
+	return d
 
 static func wait(ticks: int) -> Dictionary:
 	return {"k": "wait", "ticks": ticks}
@@ -105,13 +108,13 @@ static func ramps(x0: float) -> Array:
 		var xc := x0 + ramp_x(k)
 		var ticks := int(maxf(12.0, (ramp_len(k) + 10.0) / 2.0) * 10.0)
 		s.append(go(xc, 34.0, 1.5))
-		s.append(head(0, 32767, ticks))
+		s.append(head(0, 32767, ticks, RAMP_Z0 + ramp_len(k) + 6.0))
 		s.append(wait(15))
 		if k == RAMP_DEG.size() - 1:
 			# the steepest ramp: whoever is not on it is dropped half way up and slides if its legs cannot hold
 			s.append({"k": "tp", "x": xc, "z": RAMP_Z0 + ramp_len(k) * 0.5})
 			s.append(wait(40))
-		s.append(head(0, -32767, ticks))
+		s.append(head(0, -32767, ticks, 36.0))
 		s.append(wait(10))
 	return s
 

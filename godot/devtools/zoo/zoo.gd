@@ -241,6 +241,9 @@ func _on_tick(r: Dictionary, state: Dictionary) -> void:
 			done = Vector2(e.x - st.x, e.z - st.z).length() < float(st.r) or int(state.order.verb) != 2 or r.t > int(st.max)
 		"head", "wait":
 			done = r.t >= int(st.ticks)
+			# a heading may end on a z line (the ramps: at game speed a timed heading runs off the plateau)
+			if st.has("until_z") and not done:
+				done = e.z >= float(st.until_z) if int(st.hz) > 0 else e.z <= float(st.until_z)
 		_:
 			done = true
 	if done:
