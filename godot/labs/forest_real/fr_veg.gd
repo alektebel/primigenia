@@ -165,6 +165,9 @@ func _make_tree_meshes() -> void:
 # ------------------------------------------------------------------ trees
 
 func _pick_lone_firs() -> void:
+	# composed ones in front of the meadow presets (like the reference frames), then random ones
+	_lone_firs.append(Vector3(14.0, 41.0, 11.5))
+	_lone_firs.append(Vector3(-12.0, 21.0, 9.5))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
 	var tries := 0
@@ -178,8 +181,8 @@ func _pick_lone_firs() -> void:
 		for t in _lone_firs:
 			if Vector2(t.x - x, t.y - z).length() < 34.0:
 				ok = false
-		if data.ctrl_base(x, z) != 0 or (absf(x - -8.0) < 14.0 and absf(z - 52.0) < 14.0):
-			ok = false   # keep the eye-level camera spot free
+		if data.ctrl_base(x, z) != 0 or Vector2(x + 8.0, z - 52.0).length() < 22.0 or Vector2(x + 30.0, z - 40.0).length() < 22.0:
+			ok = false   # keep the preset camera spots free
 		if ok:
 			_lone_firs.append(Vector3(x, z, rng.randf_range(9.0, 15.0)))
 
@@ -278,7 +281,7 @@ func _gen_tree_chunk(cx: int, cz: int) -> Dictionary:
 			count += 1
 	return {"kind": "tree", "cx": cx, "cz": cz, "bufs": bufs, "ymin": ymin, "ymax": ymax, "count": count}
 
-func _mmi(mesh: Mesh, buf: PackedFloat32Array, aabb: AABB, shadows: bool, vis_begin: float, vis_end: float) -> MultiMeshInstance3D:
+func _mmi(mesh: Mesh, buf: PackedFloat32Array, aabb: AABB, shadows: bool, vis_begin: float, vis_end: float, gi: bool = false) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
@@ -288,6 +291,8 @@ func _mmi(mesh: Mesh, buf: PackedFloat32Array, aabb: AABB, shadows: bool, vis_be
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	mi.custom_aabb = aabb
+	# SDFGI voxelises STATIC geometry: only the tree LODs 0 and 1 feed it (no grass, flowers, undergrowth, far cones), everything else stays out of the GI volume
+	mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC if gi else GeometryInstance3D.GI_MODE_DISABLED
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if vis_end > 0.0:
 		mi.visibility_range_begin = vis_begin
@@ -310,8 +315,8 @@ func _apply_tree_chunk(r: Dictionary) -> void:
 		var sp := "conifer" if k < 3 else "broadleaf"
 		var v := k if k < 3 else k - 3
 		var ts: Dictionary = _tree_meshes[sp]
-		holder.add_child(_mmi(ts["hi"][v], buf, aabb, true, 0.0, 240.0))
-		holder.add_child(_mmi(ts["mid"][v], buf, aabb, true, 50.0, 520.0))
+		holder.add_child(_mmi(ts["hi"][v], buf, aabb, true, 0.0, 240.0, true))
+		holder.add_child(_mmi(ts["mid"][v], buf, aabb, true, 50.0, 520.0, true))
 		holder.add_child(_mmi(ts["far"], buf, aabb, false, 250.0, 0.0))
 		stats["trees"] += buf.size() / 16
 

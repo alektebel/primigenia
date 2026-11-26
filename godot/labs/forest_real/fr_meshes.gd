@@ -106,24 +106,26 @@ static func fireweed(seed_: int) -> ArrayMesh:
 		var p3 := b.vert(Vector3(0, y - 0.03, 0) + d * 0.32, Vector3.UP, lc)
 		b.tri(p0, p1, p2)
 		b.tri(p1, p3, p2)
-	var florets := 15
+	var florets := 22
 	for k in florets:
 		var t := float(k) / (florets - 1)
-		var y := 0.48 + t * 0.46
+		var y := 0.46 + t * 0.48
 		var ang := k * 2.399963
-		var rad := lerpf(0.05, 0.012, t)
+		var rad := lerpf(0.05, 0.01, t)
 		var cpos := Vector3(cos(ang) * rad, y, sin(ang) * rad) + Vector3(0.03, 0, 0.02) * (y / h)
-		var size := lerpf(0.05, 0.026, t)
+		var size := lerpf(0.045, 0.02, t)
 		var col := Color(0.55, 0.07, 0.34, 1.0).lerp(Color(0.38, 0.05, 0.36, 1.0), rng.randf())
-		if t > 0.85:
+		if t > 0.88:
 			col = Color(0.28, 0.36, 0.14, 1.0)   # unopened buds on top
 		for cr in 2:
 			var ax := Vector3(cos(ang + cr * 1.5708), 0, sin(ang + cr * 1.5708))
-			var q0 := b.vert(cpos - ax * size * 0.5, Vector3.UP, col)
-			var q1 := b.vert(cpos + ax * size * 0.5, Vector3.UP, col)
-			var q2 := b.vert(cpos + ax * size * 0.5 + Vector3(0, size, 0), Vector3.UP, col)
-			var q3 := b.vert(cpos - ax * size * 0.5 + Vector3(0, size, 0), Vector3.UP, col)
-			b.quad(q0, q1, q2, q3)
+			# kite-shaped petal pair: base, two wings, tip
+			var q0 := b.vert(cpos, Vector3.UP, col)
+			var q1 := b.vert(cpos - ax * size * 0.55 + Vector3(0, size * 0.45, 0), Vector3.UP, col)
+			var q2 := b.vert(cpos + ax * size * 0.55 + Vector3(0, size * 0.45, 0), Vector3.UP, col)
+			var q3 := b.vert(cpos + Vector3(0, size * 1.05, 0), Vector3.UP, col)
+			b.tri(q0, q2, q1)
+			b.tri(q1, q2, q3)
 	return b.mesh()
 
 ## Daisy: thin stem, flat head of white petals around a yellow centre. COLOR.a = 1 on petals (tint recolours them: buttercups).

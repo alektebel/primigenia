@@ -104,7 +104,7 @@ func _far_mesh(extent: float, step: float, hole: float, noise: FastNoiseLite) ->
 			var steep := smoothstep(0.55, 0.8, 1.0 - nn.y)
 			var alt := smoothstep(260.0, 520.0, y)
 			var tint := noise.get_noise_2d(x * 2.0 + 9.0, z * 2.0) * 0.5 + 0.5
-			var forest := Color(0.11, 0.2, 0.07).lerp(Color(0.2, 0.3, 0.1), tint)
+			var forest := Color(0.09, 0.17, 0.05).lerp(Color(0.16, 0.26, 0.07), tint)
 			var rock := Color(0.32, 0.3, 0.28)
 			cols[j * (n + 1) + i] = forest.lerp(rock, clampf(steep + alt, 0.0, 1.0))
 	for j in n:
@@ -130,10 +130,8 @@ func _build_far_ring() -> void:
 	noise.seed = 1126
 	noise.frequency = 0.0011
 	noise.fractal_octaves = 5
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 1.0
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/fr_farland.gdshader")
 	for spec in [[1500.0, 12.0, 506.0], [9000.0, 120.0, 1480.0]]:
 		var mi := MeshInstance3D.new()
 		mi.mesh = _far_mesh(spec[0], spec[1], spec[2], noise)
