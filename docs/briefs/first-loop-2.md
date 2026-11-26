@@ -4,13 +4,13 @@
 
 ## Tracker test FL2
 - **How:** new game, walk to the raider nest, bite the mound. Fight the guards that come. Keep biting until it breaks.
-- **Pass if:** the mound has an hp bar that drops with each bite; guards and the big one attack you while you bite it; when it breaks the survivors run away and do not come back, the game says you found **spines** (`pua`), DNA goes up by 25, the mound stays as remains.
+- **Pass if:** (grey box) the mound has an hp bar that drops with each bite; its 2–3 defenders (the guards and the big one, A158) attack you while you bite it; when it breaks the survivors run away and do not come back, the game says you found **spines** (`pua`), DNA goes up by 25, the mound stays as remains.
 
 ## Design (do not widen)
 - New file `core/src/stage_nest.c`, declarations in `world.h`. Block `CpStageNests` in `CpStageWorld`: `used`, `n` (≤ 4), `CpRng rng` (seed `setup.seed ^ 0x4e455354`), and per nest: `kind` (GRAZER, RAIDER), `x,z`, `hp,hp_max`, `members` (bit mask of wild indices), `leader`, `state` (ALIVE, BROKEN), and the fields FL3/FL4 will use, present and zero now: `beat, beat_t, call[4], call_n, call_i, scatter_t, raid_t, raid_kind, raider, eggs_held, food_x, food_z, food_left`. **Land the whole struct now** so FL3/FL4 need no further snapshot bump.
 - Setup: `CpStageSetup` gets `n_nests` and `nests[4] {kind,x,z,hp,leader,members}` filled by `stage_setup.gd` from FL1's sites (setup layout change: update `LAY(...)` lists and the binding in `godot/extension/cpore_world.cpp`). No nests in setup → block unused → every hash bit-identical.
 - Target id **3200+k**. `ATTACK` on a nest target: the player walks to reach (body radius + 1.5 m), each bite order deals the bite's damage (from `CP_COMBAT_MOVES[CB_BITE]` with the player's mouth level) to `hp`, no combat world; costs the bite's stamina; respects the bite cooldown. While a living guard or the big one of that nest is within 25 m, the first bite makes the nearest one start a fight with the player (existing fight start, A108 friends join). Other orders as today.
-- Break at `hp <= 0`: `state = BROKEN`; event **34 NEST** (move 1 broken); each living member gets a flee-for-good state: runs directly away from the player to 250 m from the nest, then `gone` (hidden and untargetable like a sleeping nocturnal, never respawns; reuse the hidden path); event 34 move 2 per member gone. Drop: `cp_stage_part_find(w, pua, CP_PART_NEST)` (new source value 5), `award` +25 DNA (`CP_DNA_DOMINATE`), `eggs_held` returned to `parts.eggs`.
+- Break at `hp <= 0`: `state = BROKEN`; event **34 NEST** (move 1 broken); each living member **scatters** (A158) into a flee-for-good state: runs directly away from the player to 250 m from the nest, then `gone` (hidden and untargetable like a sleeping nocturnal, never respawns; reuse the hidden path); event 34 move 2 per member gone. Drop: `cp_stage_part_find(w, pua, CP_PART_NEST)` (new source value 5), `award` +25 DNA (`CP_DNA_DOMINATE`), `eggs_held` returned to `parts.eggs`.
 - Each bite on the nest: event 34 move 0, value = hp left.
 - State JSON: `nests: [{id, kind, x, z, hp, hp_max, state, members:[...], leader}]`.
 
