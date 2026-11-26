@@ -97,8 +97,10 @@ func _observed(w: CporeWorld) -> Dictionary:
 	return o if typeof(o) == TYPE_DICTIONARY else {}
 
 ## The settled speed of a heading order: steps until two reads 2 ticks apart agree. Returns {speed, ticks}.
-func _speed_after(w: CporeWorld, run: bool) -> Dictionary:
-	w.set_run(run)
+## gait: 0 = walk (Alt), 1 = the sprint (Shift, set_run); the tile's "top speed (running)" is the sprint. CP_STAGE_VERSION 5: the default gait is a run.
+func _speed_after(w: CporeWorld, gait: int) -> Dictionary:
+	w.set_run(gait == 1)
+	w.set_walk(gait == 0)
 	w.command("heading 0")
 	var ticks := 0
 	var prev := -1.0
@@ -136,10 +138,10 @@ func measure(doc: Dictionary) -> Dictionary:
 	else:
 		out["jump_cost"] = -1.0                        # the core refused a jump (no stamina, busy): no row
 	w.debug({"op": 4, "id": 0, "x": -1.0, "z": -1.0})  # CP_STAGE_DBG_HEAL: full hp and stamina again
-	var wk := _speed_after(w, false)
+	var wk := _speed_after(w, 0)
 	out["walk"] = wk.speed
 	out["walk_ticks"] = wk.ticks
-	var rn := _speed_after(w, true)
+	var rn := _speed_after(w, 1)      # the sprint is the top speed; its bar is the "run endurance"
 	out["run"] = rn.speed
 	var ticks := 0
 	while ticks < RUN_CAP_TICKS and w.observe().contains("\"running\":true"):

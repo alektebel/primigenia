@@ -614,6 +614,7 @@ func _actions_end(island, st: Dictionary) -> void:
 				di += 1
 			if parsed.inputs[i].has("run"):
 				w2.set_run(int(parsed.inputs[i].run) != 0)       # as StageWorld does before each step (log v4 run column)
+				w2.set_walk(int(parsed.inputs[i].get("walk", 0)) != 0)   # and the Alt walk (log v5 bit 2)
 			if int(parsed.inputs[i].get("jump", 0)) != 0:
 				w2.jump()
 			if w2.step(parsed.inputs[i]) != hs[i]:

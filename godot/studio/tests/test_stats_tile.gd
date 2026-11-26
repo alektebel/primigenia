@@ -68,9 +68,11 @@ func independent(doc: Dictionary, ops: Array = []) -> Dictionary:
 		w.step({})
 	w.debug({"op": 4, "id": 0, "x": -1.0, "z": -1.0})
 	w.command("heading 0")
+	w.set_walk(true)
 	for i in 60:
 		w.step({})
 	out["walk"] = float(w.state().entities[0].speed)
+	w.set_walk(false)
 	w.set_run(true)
 	for i in 40:
 		w.step({})
@@ -165,7 +167,7 @@ func t_drift() -> void:
 	tile.flush()
 	var base_walk := float(tile.current.walk)
 	var radius := float(tile.current.radius)
-	var copy := sqrt(.24 * 9.81 * .56 * radius)     # what a copied formula would keep saying (jog_k = 1)
+	var copy := sqrt(.24 * 9.81 * .56 * radius) * 1.87     # what a copied formula would keep saying (the default jog_k, A164)
 	var op := {"op": 7, "id": 0, "a": idx, "v": .5}
 	tile.probe.extra_ops = [op]
 	tile.request(doc)
