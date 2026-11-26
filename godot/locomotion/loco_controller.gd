@@ -23,6 +23,11 @@ const LAUNCH_K := 0.5           # A54: a quadruped leans into its first steps (n
 const GALLOP_LEAN := 0.10       # A54: extra forward lean (rad, nose down) of the bold gallop at Fr >= 2.4, on top of the lab's run lean
 const LEAN_ZETA := 0.55         # A54: the acceleration/braking lean is underdamped, so a stop dips and rocks back once instead of freezing
 const STRIDE_ATTACK := 0.04     # s: the stride length follows a rising target this fast (it used to lag 0.15 s, so the first steps shuffled at 2.6 Hz)
+## The world's speed multiplier M (A164, Gait.game_k) reaches the legs as: gait from the physical Froude number (v / M)^2 / (g h), stride length x M^GAME_STRIDE_EXP,
+## so cadence = v / stride grows by M^(1 - GAME_STRIDE_EXP). The plan (faceoff.md section 3) started at 0.5 (sqrt M each); the L0 scorecard (7 zoo bodies, walk and
+## gallop, docs/evidence/speeds/l0-scorecard.md) shows foot slip p95 rising with the exponent (giant gallop 2.3 cm at 0, 3.5 at 0.1, 5.0 at 0.5, against the gate of 3 cm),
+## because the legs' reach is physical and a longer stride overruns it. 0 keeps the feet planted; try 0.5 only with longer legs.
+const GAME_STRIDE_EXP := 0.0
 const SWING_VMAX_SPEED := 2.0   # A54: a swinging foot moves at most this many times the body speed...
 const SWING_VMAX_BASE := 3.5    # ...plus this many times sqrt(g h) (m/s); steady gallops peak near 9 m/s at 2.8 m/s, the start of a run was 24
 const BURST_ACC := 2.2          # A54: m/s2 of forward acceleration (smoothed) that makes a run burst
@@ -329,7 +334,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	var legless: bool = _legs.is_empty()
 	var f_nat_c := 0.25 * sqrt(G / _ref_h)
 	var duty_t := Gait.duty(gait, fr_g, Gait.heavy(morph), morph.stations.size() >= 4)
-	var stride_k := sqrt(gk)       # stride length and cadence each grow by sqrt(M): the feet keep the ground speed M v with no slide
+	var stride_k := pow(gk, GAME_STRIDE_EXP)
 	var stride_t := Gait.stride_length(gait, fr_g, _ref_h) * _stride_mult * stride_k
 	if _style != &"":
 		duty_t = _sd.duty
