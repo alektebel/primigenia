@@ -1,0 +1,51 @@
+{
+  "look": "air",
+  "mode": "today",
+  "shots": {
+    "alt150": {
+      "draw_calls": 177,
+      "frame_ms_median": 192.552,
+      "objects": 177,
+      "primitives": 2022212
+    },
+    "alt220": {
+      "draw_calls": 178,
+      "frame_ms_median": 117.657,
+      "objects": 178,
+      "primitives": 832364
+    },
+    "alt300": {
+      "draw_calls": 154,
+      "frame_ms_median": 82.2,
+      "objects": 154,
+      "primitives": 459808
+    }
+  },
+  "stats": {
+    "broad_imp_instances": 25712,
+    "broad_imp_nodes": 114,
+    "broad_lod0_instances": 25712,
+    "broad_lod0_nodes": 114,
+    "broad_lod1_instances": 25712,
+    "broad_lod1_nodes": 114,
+    "canopy_trees": 27064,
+    "fir_imp_instances": 1352,
+    "fir_imp_nodes": 97,
+    "fir_lod0_instances": 1352,
+    "fir_lod0_nodes": 97,
+    "fir_lod1_instances": 1352,
+    "fir_lod1_nodes": 97,
+    "flower_daisy_instances": 10619,
+    "flower_daisy_nodes": 57,
+    "flower_spike_instances": 7787,
+    "flower_spike_nodes": 56,
+    "grass_far_instances": 24520,
+    "grass_far_nodes": 80,
+    "grass_near_instances": 79524,
+    "grass_near_nodes": 48,
+    "t_place_ms": 1530,
+    "t_rulemap_ms": 14,
+    "t_terrain_ms": 248,
+    "terrain_tris": 306552
+  }
+}

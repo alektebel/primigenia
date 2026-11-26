@@ -1,0 +1,242 @@
+{
+ "meadow_layers_eye08_a": {
+  "lum_emd": 0.0552,
+  "hue_l1": 0.1352,
+  "closest_ref": "meadow_03.jpg",
+  "our_mean_rgb": [
+   131.6,
+   142.0,
+   88.8
+  ],
+  "ref_mean_rgb": [
+   118.3,
+   129.2,
+   66.2
+  ]
+ },
+ "meadow_layers_eye08_b": {
+  "lum_emd": 0.0554,
+  "hue_l1": 0.1566,
+  "closest_ref": "meadow_03.jpg",
+  "our_mean_rgb": [
+   129.1,
+   142.3,
+   86.5
+  ],
+  "ref_mean_rgb": [
+   118.3,
+   129.2,
+   66.2
+  ]
+ },
+ "meadow_layers_eye3_a": {
+  "lum_emd": 0.0532,
+  "hue_l1": 0.1304,
+  "closest_ref": "meadow_03.jpg",
+  "our_mean_rgb": [
+   129.8,
+   141.8,
+   83.7
+  ],
+  "ref_mean_rgb": [
+   118.3,
+   129.2,
+   66.2
+  ]
+ },
+ "meadow_layers_eye3_wall": {
+  "lum_emd": 0.0545,
+  "hue_l1": 0.1451,
+  "closest_ref": "meadow_03.jpg",
+  "our_mean_rgb": [
+   128.7,
+   142.3,
+   89.9
+  ],
+  "ref_mean_rgb": [
+   118.3,
+   129.2,
+   66.2
+  ]
+ },
+ "meadow_today_eye08_a": {
+  "lum_emd": 0.0558,
+  "hue_l1": 0.135,
+  "closest_ref": "meadow_03.jpg",
+  "our_mean_rgb": [
+   131.7,
+   142.1,
+   88.9
+  ],
+  "ref_mean_rgb": [
+   118.3,
+   129.2,
+   66.2
+  ]
+ },
+ "meadow_today_eye08_b": {
+  "lum_emd": 0.0567,
+  "hue_l1": 0.1624,
+  "closest_ref": "meadow_03.jpg",
+  "our_mean_rgb": [
+   129.5,
+   142.7,
+   86.8
+  ],
+  "ref_mean_rgb": [
+   118.3,
+   129.2,
+   66.2
+  ]
+ },
+ "meadow_today_eye3_a": {
+  "lum_emd": 0.0545,
+  "hue_l1": 0.1344,
+  "closest_ref": "meadow_03.jpg",
+  "our_mean_rgb": [
+   130.1,
+   142.2,
+   84.0
+  ],
+  "ref_mean_rgb": [
+   118.3,
+   129.2,
+   66.2
+  ]
+ },
+ "meadow_today_eye3_wall": {
+  "lum_emd": 0.0563,
+  "hue_l1": 0.1458,
+  "closest_ref": "meadow_03.jpg",
+  "our_mean_rgb": [
+   129.3,
+   142.7,
+   90.2
+  ],
+  "ref_mean_rgb": [
+   118.3,
+   129.2,
+   66.2
+  ]
+ },
+ "air_layers_alt150": {
+  "lum_emd": 0.1604,
+  "hue_l1": 0.2881,
+  "closest_ref": "fly_10.jpg",
+  "our_mean_rgb": [
+   126.1,
+   154.3,
+   166.5
+  ],
+  "ref_mean_rgb": [
+   178.1,
+   191.1,
+   195.1
+  ]
+ },
+ "air_layers_alt220": {
+  "lum_emd": 0.1334,
+  "hue_l1": 0.444,
+  "closest_ref": "fly_01.jpg",
+  "our_mean_rgb": [
+   119.6,
+   146.9,
+   149.8
+  ],
+  "ref_mean_rgb": [
+   158.8,
+   180.3,
+   175.1
+  ]
+ },
+ "air_layers_alt300": {
+  "lum_emd": 0.1368,
+  "hue_l1": 0.4778,
+  "closest_ref": "fly_01.jpg",
+  "our_mean_rgb": [
+   119.0,
+   146.1,
+   148.1
+  ],
+  "ref_mean_rgb": [
+   158.8,
+   180.3,
+   175.1
+  ]
+ },
+ "air_today_alt150": {
+  "lum_emd": 0.1601,
+  "hue_l1": 0.3025,
+  "closest_ref": "fly_10.jpg",
+  "our_mean_rgb": [
+   125.6,
+   154.5,
+   166.3
+  ],
+  "ref_mean_rgb": [
+   178.1,
+   191.1,
+   195.1
+  ]
+ },
+ "air_today_alt220": {
+  "lum_emd": 0.133,
+  "hue_l1": 0.4596,
+  "closest_ref": "fly_01.jpg",
+  "our_mean_rgb": [
+   119.0,
+   147.3,
+   149.7
+  ],
+  "ref_mean_rgb": [
+   158.8,
+   180.3,
+   175.1
+  ]
+ },
+ "air_today_alt300": {
+  "lum_emd": 0.1364,
+  "hue_l1": 0.4924,
+  "closest_ref": "fly_01.jpg",
+  "our_mean_rgb": [
+   118.4,
+   146.4,
+   148.0
+  ],
+  "ref_mean_rgb": [
+   158.8,
+   180.3,
+   175.1
+  ]
+ },
+ "night_layers_ridge": {
+  "lum_emd": 0.012,
+  "hue_l1": 0.5162,
+  "closest_ref": "night-ridge-lisyarus.jpg",
+  "our_mean_rgb": [
+   12.9,
+   24.0,
+   33.9
+  ],
+  "ref_mean_rgb": [
+   17.4,
+   24.7,
+   38.7
+  ]
+ },
+ "night_today_ridge": {
+  "lum_emd": 0.012,
+  "hue_l1": 0.5195,
+  "closest_ref": "night-ridge-lisyarus.jpg",
+  "our_mean_rgb": [
+   12.8,
+   24.1,
+   33.9
+  ],
+  "ref_mean_rgb": [
+   17.4,
+   24.7,
+   38.7
+  ]
+ }
+}

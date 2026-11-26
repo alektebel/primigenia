@@ -1,5 +1,9 @@
 shader_type spatial;
+#ifdef RENDERER_COMPATIBILITY
 render_mode ambient_light_disabled, specular_disabled, cull_disabled, world_vertex_coords;
+#else
+render_mode cull_disabled, world_vertex_coords;
+#endif
 #define WORLD_LIT
 #include "fl_look.gdshaderinc"
 // Far trees: one camera-facing card per tree (turns around Y only), the silhouette and the shading drawn from a formula. Instance COLOR = crown
@@ -21,7 +25,7 @@ void vertex() {
 	float h = length(MODEL_MATRIX[1].xyz);
 	vec3 to_cam = CAMERA_POSITION_WORLD - origin;
 	vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), vec3(to_cam.x, 0.0, to_cam.z) + vec3(1e-4, 0.0, 0.0)));
-	vec3 p = origin + right * VERTEX.x * w + vec3(0.0, VERTEX.y * h, 0.0);
+	vec3 p = origin + right * (UV.x - 0.5) * w + vec3(0.0, (1.0 - UV.y) * h, 0.0);   // world_vertex_coords: VERTEX is already world space, so the card is built from UV
 	VERTEX = p;
 	wp = p;
 	v_wp0 = origin;
@@ -67,5 +71,6 @@ void fragment() {
 	if (kind == 1 && y < 0.3) {
 		col = vec3(0.07, 0.05, 0.035);
 	}
-	ALBEDO = lab_out(col, wp, CAMERA_POSITION_WORLD);
+	ALBEDO = FL_OUT(col, base * tex * mix(0.5, 1.1, clamp(dome, 0.0, 1.0)));
+	ROUGHNESS = 1.0;
 }

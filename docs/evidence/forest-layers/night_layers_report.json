@@ -1,0 +1,45 @@
+{
+  "look": "night",
+  "mode": "layers",
+  "shots": {
+    "ridge": {
+      "draw_calls": 235,
+      "frame_ms_median": 268.581,
+      "objects": 235,
+      "primitives": 2073428
+    }
+  },
+  "stats": {
+    "broad_imp_instances": 15492,
+    "broad_imp_nodes": 111,
+    "broad_lod0_instances": 15492,
+    "broad_lod0_nodes": 111,
+    "broad_lod1_instances": 15492,
+    "broad_lod1_nodes": 111,
+    "canopy_trees": 27085,
+    "fallen_log_instances": 104,
+    "fallen_log_nodes": 35,
+    "fern_instances": 4787,
+    "fern_nodes": 55,
+    "fir_imp_instances": 11593,
+    "fir_imp_nodes": 108,
+    "fir_lod0_instances": 11593,
+    "fir_lod0_nodes": 108,
+    "fir_lod1_instances": 11593,
+    "fir_lod1_nodes": 108,
+    "litter_mat_instances": 3285,
+    "litter_mat_nodes": 36,
+    "root_flare_instances": 1095,
+    "root_flare_nodes": 35,
+    "stream_rock_instances": 1402,
+    "stream_rock_nodes": 12,
+    "t_place_ms": 672,
+    "t_rulemap_ms": 15,
+    "t_terrain_ms": 292,
+    "terrain_tris": 306552,
+    "tree_fern_instances": 679,
+    "tree_fern_nodes": 54,
+    "understorey_shrub_instances": 5951,
+    "understorey_shrub_nodes": 64
+  }
+}

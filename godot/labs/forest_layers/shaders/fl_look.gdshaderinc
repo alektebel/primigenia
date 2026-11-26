@@ -1,6 +1,9 @@
 // Look chain of the game (game/shaders/look.gdshaderinc: three r128 ACES, scene_out / godot_albedo), ported with lab globals so the lab
 // renders through the same tone-map round trip as the island. Differences are marked LAB: a stronger, height-aware haze (the game's
 // aerial() starts at 140 m and reaches 18 % at 600 m; the aerial references want a blue ridge), set per look by fl_haze.
+// Two paths. Compatibility (software GL, F10 low tier): the island's baked look, lit colour tone-mapped through lab_out, only the shadow map from the engine.
+// Forward+ (the RTX tier, A161): the shaders output plain albedo and the engine does the light: sun + shadows, SDFGI, SSAO, volumetric fog,
+// aerial haze, glow and the AgX tonemap of the Environment (fl_scene.gd). FL_OUT(lit, base) picks the path.
 global uniform vec3 fl_sun_dir;
 global uniform vec3 fl_sun_color;
 global uniform float fl_sun_vis;
@@ -78,8 +81,13 @@ float vnoise(vec2 p) {
 float dither(vec2 frag) {
 	return fract(52.9829189 * fract(dot(frag, vec2(0.06711056, 0.00583715))));
 }
+#ifdef RENDERER_COMPATIBILITY
+#define FL_OUT(lit, base) lab_out((lit), wp, CAMERA_POSITION_WORLD)
+#else
+#define FL_OUT(lit, base) (base)
+#endif
 // Shadow part of the world's light, as in the game's world_light.gdshaderinc: the shadow map only darkens (tinted), the toon light is baked.
-#ifdef WORLD_LIT
+#if defined(WORLD_LIT) && defined(RENDERER_COMPATIBILITY)
 void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
 		DIFFUSE_LIGHT += mix(mix(vec3(0.78, 0.82, 0.94), vec3(0.34, 0.38, 0.52), fl_sun_vis), vec3(1.0), ATTENUATION);

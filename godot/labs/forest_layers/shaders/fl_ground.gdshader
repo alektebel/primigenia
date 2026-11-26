@@ -1,5 +1,9 @@
 shader_type spatial;
+#ifdef RENDERER_COMPATIBILITY
 render_mode ambient_light_disabled, specular_disabled, cull_back;
+#else
+render_mode cull_back;
+#endif
 #define WORLD_LIT
 #include "fl_look.gdshaderinc"
 // Ground of the lab. The rule map (R canopy, G moisture, B stream bed / rock, A meadow) picks the layer; beyond `mass.x` metres the
@@ -16,6 +20,7 @@ uniform vec3 litter_col : source_color = vec3(0.12, 0.085, 0.05);
 uniform vec3 moss_col : source_color = vec3(0.07, 0.15, 0.04);
 uniform float tint_red = 0.1;                // share of red / brown crowns in the painted mass
 uniform float crown_broad = 1.0;             // 1 broadleaf palette, 0 conifer palette
+uniform vec3 night_rim = vec3(-1.0, 60.0, 1.0);   // x altitude (m) above which the low sun still lights the ground (-1 off), y soft band, z strength
 varying vec3 wp;
 varying vec3 nrm;
 
@@ -107,9 +112,16 @@ void fragment() {
 	if (m > 0.001) {
 		col = mix(col, crown_mass(wp.xz, dist, nrm), clamp(m, 0.0, 1.0));
 	}
+	vec3 base_col = col;
 	// sun
 	float ndl = clamp(dot(normalize(nrm), fl_sun_dir), 0.0, 1.0);
 	float ramp = 0.52 + 0.48 * smoothstep(0.05, 0.7, ndl);
 	col *= ramp * mix(vec3(0.9, 0.95, 1.1), vec3(1.1, 1.03, 0.9), ndl);
-	ALBEDO = lab_out(col, wp, CAMERA_POSITION_WORLD);
+	if (night_rim.x > 0.0) {
+		// the sun is below the valley's horizon but still lights the highest summit: a warm rim on the slopes that face it
+		float rl = smoothstep(night_rim.x, night_rim.x + night_rim.y, wp.y) * pow(clamp(dot(normalize(nrm), fl_sun_dir) * 0.6 + 0.5, 0.0, 1.0), 2.0);
+		col += vec3(0.9, 0.55, 0.38) * rl * night_rim.z / max(fl_sun_color, vec3(0.05));
+	}
+	ALBEDO = FL_OUT(col, base_col);
+	ROUGHNESS = 0.95;
 }

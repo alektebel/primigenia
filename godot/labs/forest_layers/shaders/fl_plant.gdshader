@@ -1,5 +1,9 @@
 shader_type spatial;
+#ifdef RENDERER_COMPATIBILITY
 render_mode ambient_light_disabled, specular_disabled, cull_disabled, world_vertex_coords;
+#else
+render_mode cull_disabled, world_vertex_coords;
+#endif
 #define WORLD_LIT
 #include "fl_look.gdshaderinc"
 // Grass tufts, flower spikes, daisies and ferns (one MultiMesh each). Per instance: COLOR = tint, CUSTOM.x = rank 0..1 (density thinning),
@@ -69,11 +73,14 @@ void fragment() {
 			c = kind == 1 ? inst * (0.85 + 0.35 * smoothstep(0.55, 1.0, v_h)) : inst;
 		}
 	}
+	vec3 base_c = c;
 	// sun: grass is lit from above with a translucent backlight
 	vec3 vdir = normalize(wp - CAMERA_POSITION_WORLD);
 	float back = pow(max(dot(vdir, fl_sun_dir), 0.0), 3.0);
 	float up = 0.62 + 0.38 * clamp(fl_sun_dir.y * 1.4, 0.0, 1.0);
 	c *= up;
 	c += vec3(0.16, 0.19, 0.03) * back * v_h * v_h * (kind == 0 ? 1.0 : 0.3);
-	ALBEDO = lab_out(c, wp, CAMERA_POSITION_WORLD);
+	ALBEDO = FL_OUT(c, base_c);
+	ROUGHNESS = 0.8;
+	BACKLIGHT = base_c * 0.35;
 }

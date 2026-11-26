@@ -27,6 +27,7 @@ var sky_mat: ShaderMaterial
 var ground_mat: ShaderMaterial
 var _mats := {}
 var _rule_tex: ImageTexture
+var rtx := false          # Forward+ (the RTX tier): engine lighting instead of the baked look; UNTESTED here (no Vulkan driver for agents)
 
 # ---------------------------------------------------------------- setup
 
@@ -85,14 +86,19 @@ func _make_environment() -> void:
 	sky.sky_material = sky_mat
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 0.926
-	env.tonemap_white = 15.4
+	rtx = RenderingServer.get_current_rendering_method() == "forward_plus"
+	if rtx:
+		_rtx_environment()
+	else:
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+		env.tonemap_mode = Environment.TONE_MAPPER_ACES
+		env.tonemap_exposure = 0.926
+		env.tonemap_white = 15.4
 	we.environment = env
 	root.add_child(we)
 	sun = DirectionalLight3D.new()
-	sun.light_energy = 1.0
+	sun.light_energy = 3.0 if rtx else 1.0
+	sun.light_angular_distance = 0.5
 	sun.light_color = Color.WHITE
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
@@ -100,6 +106,41 @@ func _make_environment() -> void:
 	sun.shadow_bias = 0.04
 	sun.shadow_normal_bias = 1.0
 	root.add_child(sun)
+
+## The full RTX-tier lighting of A161: SDFGI, volumetric fog, SSAO/SSIL, glow, aerial-perspective fog, AgX. Values are starting points for the owner's RTX.
+func _rtx_environment() -> void:
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.ambient_light_energy = 1.0
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = float(cfg.get("rtx_exposure", 1.0))
+	env.tonemap_white = 6.0
+	env.sdfgi_enabled = true
+	env.sdfgi_cascades = 4
+	env.sdfgi_min_cell_size = 0.4
+	env.sdfgi_use_occlusion = true
+	env.sdfgi_bounce_feedback = 0.5
+	env.sdfgi_energy = 1.0
+	env.ssao_enabled = true
+	env.ssao_radius = 1.5
+	env.ssao_intensity = 2.0
+	env.ssil_enabled = true
+	env.glow_enabled = true
+	env.glow_intensity = 0.5
+	env.glow_bloom = 0.05
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.62, 0.74, 0.92)
+	env.fog_density = float(cfg.get("rtx_fog", 0.0006))
+	env.fog_aerial_perspective = 0.7
+	env.fog_sky_affect = 0.3
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_density = float(cfg.get("rtx_vfog", 0.004))
+	env.volumetric_fog_albedo = Color(0.85, 0.9, 1.0)
+	env.volumetric_fog_length = 200.0
+	env.volumetric_fog_gi_inject = 1.0
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.1
+	env.adjustment_contrast = 1.05
 
 func point_sun(dir_to_sun: Vector3) -> void:
 	sun.transform = Transform3D(Basis.looking_at(-dir_to_sun.normalized(), Vector3.UP), Vector3.ZERO)
@@ -161,15 +202,14 @@ func _flush(name: String, buckets: Dictionary, mesh: Mesh, mat: Material, use_co
 		var b: Bucket = buckets[key]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = use_colors
+		mm.use_colors = true
 		mm.use_custom_data = true
 		mm.mesh = mesh
 		mm.instance_count = b.xf.size()
 		for i in b.xf.size():
 			mm.set_instance_transform(i, b.xf[i])
 			mm.set_instance_custom_data(i, b.cust[i])
-			if use_colors:
-				mm.set_instance_color(i, b.col[i])
+			mm.set_instance_color(i, b.col[i])
 		var mi := MultiMeshInstance3D.new()
 		mi.name = "%s_%d_%d" % [name, key.x, key.y]
 		mi.multimesh = mm
@@ -323,7 +363,8 @@ func _leaf_colour(rng: RandomNumberGenerator, x: float, z: float, conifer: bool)
 		c = Color(0.22, 0.06, 0.03).lerp(Color(0.2, 0.11, 0.04), rng.randf())
 	elif q < red * 1.7:
 		c = Color(0.17, 0.14, 0.04)
-	return c
+	var k := float(cfg.get("leaf_k", 1.5)) * (0.35 if cfg.get("night", false) else 1.0)
+	return Color(c.r * k, c.g * k, c.b * k)
 
 func _tree_materials(lod_in: Vector2, lod_out: Vector2) -> ShaderMaterial:
 	return _shader_mat(SH_TREE, {"kind": 0, "lod": Vector4(lod_in.x, lod_in.y, lod_out.x, lod_out.y)})
@@ -436,9 +477,9 @@ func _make_layers() -> void:
 			var s := rng.randf_range(0.9, 2.7)
 			var p := _ground(x, z, 0.05)
 			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.8, 1.2), s))
-			var col := Color(0.06, 0.18, 0.04).lerp(Color(0.12, 0.26, 0.05), rng.randf())
+			var col := Color(0.14, 0.38, 0.08).lerp(Color(0.26, 0.55, 0.10), rng.randf())
 			if rng.randf() < 0.07:
-				col = Color(0.22, 0.08, 0.04)
+				col = Color(0.45, 0.14, 0.06)
 			_bucket_add(shr, 40.0, p, Transform3D(basis, p), Color(col.r, col.g, col.b, rng.randf()), Color.WHITE)
 	_flush("understorey_shrub", shr, FM.shrub(1, 7), _shader_mat(SH_TREE, {"kind": 0, "lod": Vector4(-10.0, -5.0, 110.0, 150.0)}), false, near, false)
 	# tree ferns in the wet, shaded ground
@@ -457,7 +498,7 @@ func _make_layers() -> void:
 			var p := _ground(x, z, 0.05)
 			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 1.3, s, s * 1.3))
 			var col := Color(0.8, 1.0, 0.7)
-			_bucket_add(tf, 40.0, p, Transform3D(basis, p), Color(0.1, 0.27, 0.06, rng.randf()), Color.WHITE)
+			_bucket_add(tf, 40.0, p, Transform3D(basis, p), Color(0.2, 0.5, 0.1, rng.randf()), Color.WHITE)
 	_flush("tree_fern", tf, FM.tree_fern(9), _shader_mat(SH_TREE, {"kind": 0, "lod": Vector4(-10.0, -5.0, 110.0, 150.0)}), false, near, false)
 	# ground ferns
 	var fe := {}

@@ -1,0 +1,31 @@
+{
+  "look": "night",
+  "mode": "today",
+  "shots": {
+    "ridge": {
+      "draw_calls": 229,
+      "frame_ms_median": 219.346,
+      "objects": 229,
+      "primitives": 2061532
+    }
+  },
+  "stats": {
+    "broad_imp_instances": 15492,
+    "broad_imp_nodes": 111,
+    "broad_lod0_instances": 15492,
+    "broad_lod0_nodes": 111,
+    "broad_lod1_instances": 15492,
+    "broad_lod1_nodes": 111,
+    "canopy_trees": 27085,
+    "fir_imp_instances": 11593,
+    "fir_imp_nodes": 108,
+    "fir_lod0_instances": 11593,
+    "fir_lod0_nodes": 108,
+    "fir_lod1_instances": 11593,
+    "fir_lod1_nodes": 108,
+    "t_place_ms": 384,
+    "t_rulemap_ms": 16,
+    "t_terrain_ms": 251,
+    "terrain_tris": 306552
+  }
+}

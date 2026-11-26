@@ -252,8 +252,8 @@ static func broadleaf(blobs: int, sub: int, seed: int) -> ArrayMesh:
 	var bark := Color(0.30, 0.24, 0.19, 0.5)
 	var lean := Vector3(rng.randf_range(-0.04, 0.04), 0, rng.randf_range(-0.04, 0.04))
 	_tube(b, 0.0, 0.3, 0.032, 0.024, 6, bark, bark, Vector3.ZERO, lean)
-	_tube(b, 0.3, 0.6, 0.024, 0.012, 6, bark, bark, lean, lean * 2.2)
-	var center := Vector3(0, 0.72, 0) + lean * 2.0
+	_tube(b, 0.3, 0.55, 0.024, 0.012, 6, bark, bark, lean, lean * 2.2)
+	var center := Vector3(0, 0.6, 0) + lean * 2.0
 	var leaf := Color(0.8, 0.9, 0.7, 1.0)
 	for i in blobs:
 		var a := TAU * float(i) / float(maxi(blobs, 1)) + rng.randf() * 0.7

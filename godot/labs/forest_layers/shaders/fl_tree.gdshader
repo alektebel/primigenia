@@ -1,5 +1,9 @@
 shader_type spatial;
+#ifdef RENDERER_COMPATIBILITY
 render_mode ambient_light_disabled, specular_disabled, cull_disabled, world_vertex_coords;
+#else
+render_mode cull_disabled, world_vertex_coords;
+#endif
 #define WORLD_LIT
 #include "fl_look.gdshaderinc"
 // Trees, shrubs, logs, rocks, roots. COLOR (mesh) = tint rgb + baked light a; INSTANCE_CUSTOM.rgb = leaf colour (kind 0) or tint (kind 1).
@@ -69,5 +73,7 @@ void fragment() {
 		// leaf speckle
 		lit *= 0.82 + 0.34 * vnoise(wp.xz * 2.2 + wp.y * 1.7);
 	}
-	ALBEDO = lab_out(lit, wp, CAMERA_POSITION_WORLD);
+	ALBEDO = FL_OUT(lit, albedo * mix(0.55, 1.0, v_ao));
+	ROUGHNESS = 0.85;
+	BACKLIGHT = albedo * 0.2 * (1.0 - wood);
 }

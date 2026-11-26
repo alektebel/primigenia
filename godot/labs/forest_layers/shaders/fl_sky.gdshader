@@ -68,5 +68,9 @@ void sky() {
 		float a = cv * smoothstep(0.01, 0.16, n.y);
 		c = mix(c, min(cc, vec3(1.0)), a * 0.95);
 	}
+#ifdef RENDERER_COMPATIBILITY
 	COLOR = display_out(min(c, vec3(1.0)));
+#else
+	COLOR = srgb_decode(min(c, vec3(1.0)));   // Forward+: linear radiance, the Environment tonemaps
+#endif
 }
