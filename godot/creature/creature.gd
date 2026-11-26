@@ -492,6 +492,8 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 		pose = _fitted_pose(p, A["p"].y + ground_offset, mount_radius(p["t"]))
 	else:
 		pose = p.duplicate(true)
+	if p.has("ks"):
+		pose["ks"] = p["ks"]          # A141 knee joint size reaches the mesh builder (fitted poses are rebuilt dictionaries)
 	pose["f"] = pose["f"].duplicate()
 	pose["k"] = pose["k"].duplicate()
 	pose["f"][1] = -(A["p"].y + ground_offset) + float(pose["w"]) * .6
@@ -524,6 +526,7 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	leg.lower_length = b
 	leg.width = pose["w"]
 	leg.mirrored_mesh = fitted
+	leg.foot_scale = float(p.get("fs", 1.0))   # A141: foot joint size, 1 = default
 	var tag := "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]
 	leg.upper.name = tag + "_upper"
 	leg.lower.name = tag + "_lower"

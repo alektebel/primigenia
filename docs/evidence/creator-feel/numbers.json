@@ -1,0 +1,11 @@
+{
+  "1_head_yaw_deg": 56.6,
+  "1_lean_deg": 24.9,
+  "2_pelvis_cm_left": -4.7,
+  "2_pelvis_cm_right": 6.0,
+  "3_focus": 1.0,
+  "4_puff_alpha_at_0_6s": 0.29,
+  "7_exited": true,
+  "8_trunk_shift_m": -0.78,
+  "9_ks": 1.59
+}

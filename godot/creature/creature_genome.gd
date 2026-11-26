@@ -179,7 +179,7 @@ func _validate(g, types: Dictionary):
 		_fail("parts")
 		return null
 	for p in parts:
-		if not _keys(p, ["type", "t", "ang", "size", "len", "curve", "w", "k", "f", "rot", "tilt", "act", "single", "pupil", "wing", "level", "tier"], "parts"):
+		if not _keys(p, ["type", "t", "ang", "size", "len", "curve", "w", "k", "f", "rot", "tilt", "act", "single", "pupil", "wing", "level", "tier", "ks", "fs"], "parts"):
 			return null
 		if not _integer(p.get("level"), 1, 5, "parts.level") or not _integer(p.get("tier"), 0, 2, "parts.tier"):
 			return null
@@ -190,6 +190,10 @@ func _validate(g, types: Dictionary):
 			return null
 		for spec in [["size", .1, 4], ["len", .1, 5], ["curve", -1.5, 1.5], ["w", .05, .8], ["rot", -PI, PI], ["tilt", -1.5, 1.5]]:
 			if p.has(spec[0]) and not _number(p[spec[0]], spec[1], spec[2], "parts." + spec[0]):
+				return null
+		for jk in ["ks", "fs"]:                  # A141: per-joint size of a leg (knee, foot), 1 = default
+			if p.has(jk) and not (p["type"] in LEG_TYPES and _number(p[jk], .4, 2.5, "parts." + jk)):
+				_fail("parts." + jk)
 				return null
 		if p.has("act") and not (p["act"] in ["muscle", "tendon", "spring", "hydrostat", "hydraulic", "peristaltic", "tubefeet", "cilia"]):
 			_fail("parts.act")

@@ -13,6 +13,16 @@ static void genomes(void){
  assert(strstr(f.body,"cpore.creature/5")&&strstr(f.body,"\"level\":1"));
  CpLineageForm normalized;assert(!cp_stage_genome_form(f.body,&normalized));assert(!strcmp(normalized.body,f.body));
  assert(!cp_stage_start_genome(&w,body));assert(cp_stage_start_genome(&w,body)<0);
+ { /* A141: per-joint size keys ks / fs are legs only, 0.4 .. 2.5 */
+  const char *leg="{\"schema\":\"cpore.creature/4\",\"name\":\"Starter\",\"nodes\":[{\"y\":1,\"z\":-2,\"r\":0.1},{\"y\":1,\"z\":-1,\"r\":0.5},{\"y\":1,\"z\":0,\"r\":0.6},{\"y\":1,\"z\":1,\"r\":0.1}],\"parts\":[{\"type\":\"pata\",\"t\":0.5,\"ang\":2.1,\"w\":0.2,\"k\":[0.3,-0.5,0.1],\"f\":[0.4,-1,0]%s}],\"skin\":{\"pat\":0,\"wet\":0.3,\"scale\":7,\"cA\":\"#aabbcc\",\"cB\":\"#112233\",\"cC\":\"#ffffff\",\"sk\":\"endo\"},\"regions\":[]}";
+  char doc[1400];CpLineageForm jf;
+  snprintf(doc,sizeof doc,leg,"");assert(!cp_stage_genome_form(doc,&jf));
+  snprintf(doc,sizeof doc,leg,",\"ks\":1.3,\"fs\":0.5");assert(!cp_stage_genome_form(doc,&jf));
+  snprintf(doc,sizeof doc,leg,",\"ks\":2.6");assert(cp_stage_genome_form(doc,&jf)<0);
+  snprintf(doc,sizeof doc,leg,",\"fs\":0.3");assert(cp_stage_genome_form(doc,&jf)<0);
+  char nl[1400];snprintf(nl,sizeof nl,"%s",body);char *pp=strstr(nl,"\"size\":1}");assert(pp);memmove(pp+8+9,pp+8,strlen(pp+8)+1);memcpy(pp+8,",\"ks\":1.3",9);
+  assert(cp_stage_genome_form(nl,&jf)<0);
+ }
  uint8_t tier_values[CB_PART_COUNT];cp_stage_genome_tiers(f.body,tier_values);assert(tier_values[CB_PART_SPIT]==0);
  int total=w.social.dna_total;
  assert(!cp_stage_edit(&w,f.body));assert(w.ancestry.count==2&&w.ancestry.forms[0].cousin_id>0);assert(w.social.dna_total==total);

@@ -41,8 +41,9 @@ const StudioDocument = (() => {
     if(!Array.isArray(g.nodes)||g.nodes.length<4||g.nodes.length>32)fail('nodes');
     g.nodes.forEach((n,i)=>{keys(n,['y','z','r'],'nodes');number(n.y,-5,20,'nodes.y');number(n.z,-30,30,'nodes.z');number(n.r,.03,3,'nodes.r');if(i&&Math.hypot(n.y-g.nodes[i-1].y,n.z-g.nodes[i-1].z)<.05)fail('nodes.distance')});
     if(!Array.isArray(g.parts)||g.parts.length>256)fail('parts');
-    g.parts.forEach(p=>{keys(p,['type','t','ang','size','len','curve','w','k','f','rot','tilt','level','tier','act','single','pupil'],'parts');if(!Object.hasOwn(types,p.type))fail('parts.type');
+    g.parts.forEach(p=>{keys(p,['type','t','ang','size','len','curve','w','k','f','rot','tilt','level','tier','act','single','pupil','ks','fs'],'parts');if(!Object.hasOwn(types,p.type))fail('parts.type');
       if(g.schema==='cpore.creature/5'){integer(p.level,1,5,'parts.level');integer(p.tier,0,2,'parts.tier')}
+      for(const k of ['ks','fs'])if(p[k]!==undefined){if(!['pata','zanca','pezuna'].includes(p.type))fail('parts.'+k);number(p[k],.4,2.5,'parts.'+k)}
       number(p.t,0,1,'parts.t');number(p.ang,-Math.PI,Math.PI,'parts.ang');
       for(const [k,min,max]of [['size',.1,4],['len',.1,5],['curve',-1.5,1.5],['w',.05,.8],['rot',-Math.PI,Math.PI],['tilt',-1.5,1.5]])if(p[k]!==undefined)number(p[k],min,max,'parts.'+k);
       if(['pata','zanca','pezuna'].includes(p.type)){number(p.w,.05,.8,'parts.w');for(const k of ['k','f']){if(!Array.isArray(p[k])||p[k].length!==3)fail('parts.'+k);p[k].forEach(v=>number(v,-20,20,'parts.'+k))}}

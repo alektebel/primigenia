@@ -137,7 +137,7 @@ static func _validate(g, types) -> bool:
 	if typeof(parts) != TYPE_ARRAY or parts.size() > 256:
 		return _fail("parts")
 	for p in parts:
-		if not _keys(p, ["type", "t", "ang", "size", "len", "curve", "w", "k", "f", "rot", "tilt", "act", "single", "pupil", "wing", "level", "tier"], "parts"):
+		if not _keys(p, ["type", "t", "ang", "size", "len", "curve", "w", "k", "f", "rot", "tilt", "act", "single", "pupil", "wing", "level", "tier", "ks", "fs"], "parts"):
 			return false
 		if not _int(p.get("level"), 1, 5, "parts.level") or not _int(p.get("tier"), 0, 2, "parts.tier"):
 			return false
@@ -148,6 +148,9 @@ static func _validate(g, types) -> bool:
 		for spec in [["size", .1, 4], ["len", .1, 5], ["curve", -1.5, 1.5], ["w", .05, .8], ["rot", -PI, PI], ["tilt", -1.5, 1.5]]:
 			if p.has(spec[0]) and not _num(p[spec[0]], spec[1], spec[2], "parts." + spec[0]):
 				return false
+		for jk in ["ks", "fs"]:                  # A141: per-joint size of a leg (knee, foot), 1 = default
+			if p.has(jk) and not (LEG_TYPES.has(p["type"]) and _num(p[jk], .4, 2.5, "parts." + jk)):
+				return _fail("parts." + jk)
 		if p.has("act") and not (p["act"] in ["muscle", "tendon", "spring", "hydrostat", "hydraulic", "peristaltic", "tubefeet", "cilia"]):
 			return _fail("parts.act")
 		if p.has("single") and not _int(p["single"], -1, 1, "parts.single"):

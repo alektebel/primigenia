@@ -31,6 +31,7 @@ var home := Vector3()         ## rest sole point on the ground (creature space, 
 var hang := 0.0               ## sole height above ground at rest (0 for grounded legs)
 var mirrored_mesh := false    ## fitted G48 legs mirror their meshes by side
 var pair_index := 0           ## index of this leg's mount t among the sorted leg mounts
+var foot_scale := 1.0         ## A141 `fs`: size of the foot joint (the whole foot), 1 = default
 var front := false            ## mount in the front half of the leg mounts
 
 ## Inputs written by locomotion.
@@ -144,7 +145,7 @@ func _apply(yaw_local: float, pitch: float, extension: float, body_basis := Basi
 	# the sole point sits width*.6 under the ankle ALONG THE FOOT'S OWN UP AXIS: with the heel raised the foot pivots about the ankle,
 	# so hanging it straight below (as before A54) sank the toe by width*.6*(1-cos(pitch)) (1.5 cm on starter B at 60 deg of heel-off)
 	foot.position = ankle - fb * Vector3(0, width * .6, 0)
-	foot.transform.basis = fb * Basis.from_scale(Vector3(sx, 1, 1))
+	foot.transform.basis = fb * Basis.from_scale(Vector3(sx, 1, 1) * foot_scale)
 
 
 static func _arc(from: Vector3, to: Vector3) -> Quaternion:

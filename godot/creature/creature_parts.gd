@@ -901,9 +901,10 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 	var hip_r := 0.0
 	var haunch := false
 	var ankle_r := w * .7           # the garra ankle ball; `dedos` uses .8 w
+	var ks := float(p.get("ks", 1.0))   # A141: knee joint size, 1 = default (the knee ball is the only mesh that follows it)
 	if CreatureJoints.level == 0:
 		# F10 `today`: the old knee ball (1.08 w) and straight tubes. Kept byte for byte for the radial mesh-hash guard.
-		var rk := w * 1.08
+		var rk := w * 1.08 * ks
 		_mesh(_upper_limb(w, a, minf(w * 1.02, rk * .97), inward).skinify(o, .15), "skin", up)
 		_mesh(CreatureGeo.cylinder(minf(w, rk * .95), w * .6, b, 14, 4).translate(0, -b / 2, 0).skinify(o, .05), "skin", lo)
 		_mesh(CreatureGeo.ell(rk, rk, rk).skinify(o, .1), "skin", lo)
@@ -922,7 +923,7 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		_mesh(ug, "skin", up)
 		hip_r = float(ug.get_meta("hip_r"))
 		_mesh(_lower_limb(w, b, rj).skinify(o, .05), "skin", lo)
-		var rs := rj * KNEE_OVER
+		var rs := rj * KNEE_OVER * ks
 		_mesh(CreatureGeo.sphere(1.0, 20, 12).scale(rs, rs, rs).skinify(o, .1), "skin", lo)
 		_mesh(CreatureGeo.sphere(1.0, 12, 8).scale(rs * .4, rs * .36, rs * .3).translate(0, rs * .06, rs * .78).skinify(o, .1), "skin", lo)
 		ankle_r = ankle_ball_radius(w, mode)

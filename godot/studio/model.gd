@@ -402,6 +402,31 @@ func scale_part(i: int, factor: float) -> Dictionary:
 	end()
 	return out
 
+## Wheel over one joint of a leg (A141): only that joint's size changes, not the neighbours, not the limb. joint "k" (knee) -> key `ks`,
+## "f" (foot) -> `fs`; 1 is the default and is stored as an absent key so old genomes stay byte-identical. Both sides follow (one part).
+## Returns {value, at_limit, changed} or {} for a part that is not a leg.
+const JOINT_MIN := .4
+const JOINT_MAX := 2.5
+
+func scale_joint(i: int, joint: String, factor: float) -> Dictionary:
+	if i < 0 or i >= doc["parts"].size() or not parts_db.is_leg(doc["parts"][i]["type"]) or not joint in ["k", "f"]:
+		return {}
+	var key := "ks" if joint == "k" else "fs"
+	var p: Dictionary = doc["parts"][i]
+	var cur := float(p.get(key, 1.0))
+	var want := cur * factor
+	var v := clampf(want, JOINT_MIN, JOINT_MAX)
+	if absf(v - 1.0) < .005:
+		v = 1.0
+	begin()
+	if v == 1.0:
+		p.erase(key)
+	else:
+		p[key] = v
+	_touch()
+	end()
+	return {"value": v, "at_limit": absf(clampf(want, JOINT_MIN, JOINT_MAX) - want) > 1e-9, "changed": absf(v - cur) > 1e-9}
+
 ## Optional per-part genome keys of the realism round: act (limb actuation), single (-1 / 0 / 1: only that side),
 ## pupil (auto, round, slit, bar). Absent = default; "auto" / 0 remove the key so old genomes stay byte-identical.
 func set_part_key(i: int, key: String, value) -> void:

@@ -18,7 +18,7 @@ const EN := {
 	"Maza: golpe de resorte (como la galera)": "club: spring strike (like the mantis shrimp)", "Brazo sin hueso: hidrostato muscular": "boneless arm: muscular hydrostat", "Brazo con articulaciones: músculo": "jointed arm: muscle", "Cola: ondas del cuerpo": "tail: body waves", "Cola: músculo del tronco": "tail: trunk muscle", "Lengua balística: hidrostato o resorte": "ballistic tongue: hydrostat or spring", "Trompa blanda: hidrostato muscular": "soft trunk: muscular hydrostat", "Probóscide: presión hidráulica": "proboscis: hydraulic pressure", "Garra excavadora: músculo": "digging claw: muscle",
 	"Pareja (ambos lados)": "Pair (both sides)", "Solo derecha": "Right only", "Solo izquierda": "Left only", "Pupila: según su vida": "Pupil: by way of life", "Pupila redonda": "Round pupil", "Pupila en rendija": "Slit pupil", "Pupila horizontal": "Horizontal pupil",
 	"Combinaciones": "Palettes", "Acciones": "Actions", "Giro": "Rotation", "Inclinación": "Tilt", "Tamaño": "Size",
-	"Largo": "Length", "Curva": "Curve", "Grosor": "Thickness", "Quitar pieza": "Remove part", "Ponle nombre": "Name your creature",
+	"Largo": "Length", "Rodilla": "Knee", "Pie": "Foot", "Curva": "Curve", "Grosor": "Thickness", "Quitar pieza": "Remove part", "Ponle nombre": "Name your creature",
 	"liso": "plain", "rayas": "stripes", "manchas": "spots", "veteado": "marbled",
 	"Color base": "Base colour", "Color del dibujo": "Pattern colour", "Color del vientre": "Belly colour",
 	"Bocas": "Mouths", "Sentidos": "Senses", "Patas": "Legs", "Brazos": "Arms", "Armas": "Weapons", "Alas": "Wings",

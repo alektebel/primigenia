@@ -110,11 +110,12 @@ int cp_stage_genome_form(const char *json,CpLineageForm *out){
  int parts=field(j,0,"parts");if(parts<0||j->t[parts].kind!='['||j->t[parts].count>256)goto done;
  f.profile=(CpCombatProfile){.hp=100,.stamina=100,.speed=4};
  for(int i=parts+1;i<j->t[parts].next;i=j->t[i].next){char name[80];
-  if(!keys(j,i,"|type||t||ang||size||len||curve||w||k||f||rot||tilt||act||single||pupil||level||tier|")||!text(j,field(j,i,"type"),name,sizeof name))goto done;
+  if(!keys(j,i,"|type||t||ang||size||len||curve||w||k||f||rot||tilt||act||single||pupil||level||tier||ks||fs|")||!text(j,field(j,i,"type"),name,sizeof name))goto done;
   int id=cp_stage_part_id(name);if(id<0)goto done;
   if(!num(j,field(j,i,"t"),0,1,NULL)||!num(j,field(j,i,"ang"),-3.141592654,3.141592654,NULL))goto done;
   const char *ks[]={"size","len","curve","w","rot","tilt"};double lo[]={.1,.1,-1.5,.05,-3.141592654,-1.5},hi[]={4,5,1.5,.8,3.141592654,1.5};for(int k=0;k<6;k++)if(!optional(j,i,ks[k],lo[k],hi[k]))goto done;
   int leg=!strcmp(name,"pata")||!strcmp(name,"zanca")||!strcmp(name,"pezuna");
+  if(!optional(j,i,"ks",.4,2.5)||!optional(j,i,"fs",.4,2.5)||(!leg&&(field(j,i,"ks")>=0||field(j,i,"fs")>=0)))goto done; /* A141: joint size, legs only */
   if(leg){if(!num(j,field(j,i,"w"),.05,.8,NULL))goto done;const char *v[]={"k","f"};for(int k=0;k<2;k++){int a=field(j,i,v[k]);if(a<0||j->t[a].kind!='['||j->t[a].count!=3)goto done;for(int b=a+1;b<j->t[a].next;b=j->t[b].next)if(!num(j,b,-20,20,NULL))goto done;}}
   else if(!num(j,field(j,i,"size"),.1,4,NULL))goto done;
   if((!strcmp(name,"cuerno")||!strcmp(name,"asta")||!strcmp(name,"pua")||!strcmp(name,"tallo")||!strcmp(name,"antena"))&&!num(j,field(j,i,"len"),.1,5,NULL))goto done;

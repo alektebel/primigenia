@@ -84,6 +84,7 @@ func _init() -> void:
 	await t_bare()
 	await t_payoff()
 	await t_body()
+	await t_joint()
 	print("creator feel tests: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -630,3 +631,123 @@ func leg_lengths() -> Array:
 			out.append(l.upper_length)
 			out.append(l.lower_length)
 	return out
+
+# ------------------------------------------------------------------ 9 wheel over a joint (A141)
+func wheel(pos: Vector2, up: bool) -> void:
+	motion(pos)
+	button(pos, MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN, true)
+
+func t_joint() -> void:
+	print("item 9: wheel over a joint scales only that joint")
+	await fresh("Merodeador")
+	step(.3)
+	var li := -1
+	for i in m.doc["parts"].size():
+		if ui.parts_db.is_leg(m.doc["parts"][i]["type"]):
+			li = i
+			break
+	m.select(li)
+	step(.3)
+	var js: Array = ui._joint_handles()
+	var knee := Vector2.ZERO
+	var foot := Vector2.ZERO
+	for j in js:
+		if j["side"] == 1 and j["joint"] == "k":
+			knee = j["screen"]
+		if j["side"] == 1 and j["joint"] == "f":
+			foot = j["screen"]
+	ok(knee != Vector2.ZERO and foot != Vector2.ZERO, "knee and foot handles are on screen")
+	var leg0: Dictionary = m.doc["parts"][li].duplicate(true)
+	var nodes0 := JSON.stringify(m.doc["nodes"])
+	var others0 := JSON.stringify(m.doc["parts"].filter(func(p): return p != m.doc["parts"][li]))
+	var dist0: float = ui._dist_goal
+	for i in 5:
+		wheel(knee, true)
+	ui._close_wheel_tx()
+	var leg1: Dictionary = m.doc["parts"][li]
+	note("5 wheel clicks over the knee: ks %.3f, foot fs %s, w %.2f -> %.2f, reach unchanged: %s" % [float(leg1.get("ks", 1.0)), str(leg1.get("fs", "absent")), leg0["w"], leg1["w"], str(leg1["f"] == leg0["f"])])
+	ok(float(leg1.get("ks", 1.0)) > 1.25, "the knee grew: ks %.3f" % float(leg1.get("ks", 1.0)))
+	ok(not leg1.has("fs"), "the foot joint did not change")
+	ok(leg1["w"] == leg0["w"] and leg1["k"] == leg0["k"] and leg1["f"] == leg0["f"], "the limb (thickness, knee and foot vectors) did not change")
+	ok(JSON.stringify(m.doc["nodes"]) == nodes0, "the spine did not change")
+	ok(JSON.stringify(m.doc["parts"].filter(func(p): return p != m.doc["parts"][li])) == others0, "no other part changed")
+	ok(is_equal_approx(ui._dist_goal, dist0), "the camera did not zoom")
+	ok(m.validate()["ok"], "genome valid with ks")
+	# the mesh really changed: the leg builds, the knee ball is bigger
+	await _frames(2)
+	step(.2)
+	var lc = null
+	for l in view.creature.legs:
+		if l.part_index == li and l.side == 1:
+			lc = l
+	var bigger := 0.0
+	for c in lc.lower.get_children():
+		if c is MeshInstance3D and c.mesh != null:
+			bigger = maxf(bigger, c.mesh.get_aabb().size.x)
+	var ref := Node3D.new()
+	var m2 = preload("../model.gd").new(preload("../parts_db.gd").new())
+	m2.new_from_seed("Merodeador")
+	var cr2 = load("res://creature/creature.gd").new()
+	cr2.load_genome(m2.doc)
+	var lc2 = null
+	for l in cr2.legs:
+		if l.part_index == li and l.side == 1:
+			lc2 = l
+	var base := 0.0
+	for c in lc2.lower.get_children():
+		if c is MeshInstance3D and c.mesh != null:
+			base = maxf(base, c.mesh.get_aabb().size.x)
+	note("knee mesh width %.3f -> %.3f" % [base, bigger])
+	ok(bigger > base * 1.2, "the knee ball is drawn bigger (%.3f vs %.3f)" % [bigger, base])
+	ok(is_equal_approx(lc.upper_length, lc2.upper_length) and is_equal_approx(lc.lower_length, lc2.lower_length), "limb segment lengths are the same")
+	ref.free()
+	cr2.free()
+	# the foot joint, then clamps, then back to default stores no key
+	for i in 4:
+		wheel(foot, true)
+	ui._close_wheel_tx()
+	ok(float(m.doc["parts"][li].get("fs", 1.0)) > 1.15 and float(m.doc["parts"][li].get("ks", 1.0)) > 1.25, "wheel over the foot grows the foot, the knee keeps its size")
+	for i in 80:
+		wheel(knee, true)
+	ui._close_wheel_tx()
+	ok(is_equal_approx(float(m.doc["parts"][li]["ks"]), 2.5) and ui._scale_fx["limit"], "the knee clamps at 2.5 and says so")
+	for i in 120:
+		wheel(knee, false)
+	ui._close_wheel_tx()
+	ok(is_equal_approx(float(m.doc["parts"][li]["ks"]), .4), "and at 0.4")
+	for i in 60:
+		wheel(knee, true)
+		if not m.doc["parts"][li].has("ks"):
+			break
+	ui._close_wheel_tx()
+	ok(m.validate()["ok"], "genome valid at the limits")
+	# one wheel burst is one undo step
+	m.new_from_seed("Merodeador")
+	ui.frame_creature()
+	m.select(li)
+	step(.3)
+	var k2 := Vector2.ZERO
+	for j in ui._joint_handles():
+		if j["side"] == 1 and j["joint"] == "k":
+			k2 = j["screen"]
+	for i in 3:
+		wheel(k2, true)
+	ui._close_wheel_tx()
+	ok(m.undo() and not m.doc["parts"][li].has("ks"), "a wheel burst over a joint is one undo step")
+	# the spine: a wheel over a vertebra sphere changes that vertebra only
+	await fresh("Merodeador")
+	step(.3)
+	var radii0: Array = m.doc["nodes"].map(func(n): return n["r"])
+	var parts0 := JSON.stringify(m.doc["parts"])
+	var pts: PackedVector3Array = view.spine_node_positions()
+	var vi := 4
+	wheel(ui.camera.unproject_position(pts[vi]), true)
+	wheel(ui.camera.unproject_position(pts[vi]), true)
+	ui._close_wheel_tx()
+	var radii1: Array = m.doc["nodes"].map(func(n): return n["r"])
+	var changed: Array = []
+	for i in radii0.size():
+		if absf(radii0[i] - radii1[i]) > 1e-9:
+			changed.append(i)
+	ok(changed == [vi], "a wheel over a vertebra changes only that vertebra: %s" % str(changed))
+	ok(JSON.stringify(m.doc["parts"]) == parts0, "...and no part")

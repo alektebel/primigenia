@@ -2302,11 +2302,12 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 				var hs := _handles()
 				var bead: bool = hs.has("rot") and pos.distance_to(hs["rot"]) < 14.0
 				var grip: bool = hs.has("scale") and pos.distance_to(hs["scale"]) < 14.0 and not bead
-				var joint: bool = not _near_joint(pos).is_empty()
+				var jn := _near_joint(pos)
+				var joint: bool = not jn.is_empty()
 				var raw: int = view.hit_part(r[0], r[1])
 				var leg: int = raw if (raw >= 0 and parts_db.is_leg(model.doc["parts"][raw]["type"])) else -1
-				if leg < 0 and joint:
-					leg = _hover_leg      # the foot handle can sit off the mesh: keep the leg while the pointer is on it
+				if joint:
+					leg = jn["leg"]       # the handle under the pointer decides, even over another limb's mesh or off every mesh (A141)
 				if leg != _hover_leg:
 					_hover_leg = leg
 					view.set_hover_leg(leg)
@@ -2439,6 +2440,10 @@ func _stage_release(_e: InputEventMouseButton) -> void:
 
 func _stage_wheel(dir: float, pos: Vector2) -> void:
 	if model.mode == "build" and not model.playing:
+		var jh := _near_joint(pos)
+		if not jh.is_empty():                  # A141: over a knee or foot handle only that joint changes size
+			wheel_scale_joint(jh["leg"], jh["joint"], dir, pos)
+			return
 		var r := _stage_ray(pos)
 		var n: int = view.hit_node(r[0], r[1])
 		if n >= 0:
@@ -2460,6 +2465,15 @@ func wheel_scale_part(pi: int, dir: float, pos := Vector2.ZERO) -> Dictionary:
 		return res
 	var label := T("Largo") if res["kind"] == "reach" else T("Tamaño")
 	_scale_fx = {"pos": pos, "text": "%s %.2f" % [label, res["value"]], "limit": res["at_limit"], "t": 1.2}
+	return res
+
+## Wheel over a leg joint handle: that joint only (knee "k" or foot "f"), clamped to the genome limits.
+func wheel_scale_joint(leg: int, joint: String, dir: float, pos := Vector2.ZERO) -> Dictionary:
+	_wheel_tx()
+	var res: Dictionary = model.scale_joint(leg, joint, 1.0 + dir * .06)
+	if res.is_empty():
+		return res
+	_scale_fx = {"pos": pos, "text": "%s %.2f" % [T("Rodilla") if joint == "k" else T("Pie"), res["value"]], "limit": res["at_limit"], "t": 1.2}
 	return res
 
 func _wheel_tx() -> void:
