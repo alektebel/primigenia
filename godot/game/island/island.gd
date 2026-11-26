@@ -85,6 +85,8 @@ var _orbit_btn := 0               # right/middle button held (1 = right, 2 = mid
 var _mid_travel := 0.0
 var _far := false
 var _sun_shadows_ok := true    # the sun draws a shadow map on this tier (WorldLight); low does not
+var first_loop_sites := {}
+var first_loop_markers: Node3D
 var _nest := Vector2.ZERO
 var family: Node3D                  # Family: the siblings at the nest (visual only, no C slots)
 var _den = null
@@ -319,10 +321,11 @@ func _build_stage() -> void:
 		# A25 trims the creature to the starter parts. A31: in dev builds ("Jugar con esta criatura" in the studio, a creature saved from
 		# the creator) every part stays, and the C world is told the player owns them (debug op GRANT, logged), so the nest checks accept it.
 		var keep_all: bool = FlightMode._dev_on()
+		var starter_mouth := "fauces" if bool(Game.settings.get("first_loop", false)) else "pico"
 		if not keep_all:
-			var keep: Array = ["pico", "pata", "ojo"]
+			var keep: Array = [starter_mouth, "pata", "ojo"]
 			# the starter's own legs and details are its identity (B: hooves, ears, crest); mouths and weapons still come from the nest
-			var starter: Dictionary = Game._read_genome(Game.STARTER_FILES[Game.STARTER])
+			var starter: Dictionary = Game._read_genome(Game.STARTER_FILES[Game.STARTER if bool(Game.settings.get("first_loop", false)) else "b_runner"])
 			if str(genome.get("name", "")) == str(starter.get("name", "?")):
 				var cat := {}
 				for mp in manifest.get("parts", []):
@@ -331,8 +334,8 @@ func _build_stage() -> void:
 					if not cat.get(str(sp.type), "") in ["mouths", "weapons"] and not keep.has(sp.type):
 						keep.append(sp.type)
 			genome.parts = genome.parts.filter(func(p): return p.type in keep)
-		if not genome.parts.any(func(p): return p.type == "pico") and not keep_all:
-			genome.parts.append({"type": "pico", "t": 1.0, "ang": 0.0, "size": 1.0, "level": 1, "tier": 0})
+		if not genome.parts.any(func(p): return p.type == "fauces" or p.type == "pico") and not keep_all:
+			genome.parts.append({"type": starter_mouth, "t": 1.0, "ang": 0.0, "size": 1.0, "level": 1, "tier": 0})
 		genome.schema = "cpore.creature/5"
 		for part in genome.parts:
 			part["level"] = 1
@@ -358,7 +361,13 @@ func _build_stage() -> void:
 		return
 	stage.world.reset({"terrain": 2})     # a probe state so StageSetup can ask the C walk rule
 	var radial_plan := {}
-	var setup := StageSetup.build(Game.data, int(Game.settings.seed), pr.profile, garfio_profile, bool(Game.settings.wild), stage.world, bool(Game.settings.get("herds", true)), bool(Game.settings.get("secrets", true)), radial_plan)
+	var setup := StageSetup.build(Game.data, int(Game.settings.seed), pr.profile, garfio_profile, bool(Game.settings.wild), stage.world, bool(Game.settings.get("herds", true)), bool(Game.settings.get("secrets", true)), radial_plan, bool(Game.settings.get("first_loop", false)))
+	first_loop_sites = radial_plan.get("first_loop", {})
+	if not first_loop_sites.is_empty():
+		first_loop_markers = preload("res://game/island/nest_markers.gd").new()
+		first_loop_markers.name = "NestMarkers"
+		add_child(first_loop_markers)
+		first_loop_markers.build(Game.data, first_loop_sites)
 	stage.edit_anywhere = bool(Game.settings.get("edit_anywhere", true))
 	stage.process_priority = -10     # the world ticks before the actors read it (action timing, G77)
 	add_child(stage)
@@ -380,6 +389,9 @@ func _build_stage() -> void:
 	if stage.reset(setup) != 0:
 		push_error("the C world rejected the island setup")
 		return
+	if Game.pending_scenario.is_empty() and bool(Game.settings.get("first_loop", false)):
+		if StageSetup.apply_starter_parts(stage) != 0:
+			push_error("the first-loop starting jaws were rejected")
 	if not Game.applied_legacy.is_empty():
 		var lrc: int = stage.apply_legacy(CellLegacy.diet_for(Game.applied_legacy), CellLegacy.part_for(Game.applied_legacy))
 		if lrc != 0:
@@ -421,15 +433,19 @@ func _build_stage() -> void:
 	family = preload("res://game/island/family.gd").new()
 	family.name = "Family"
 	add_child(family)
-	family.setup(genome, int(Game.settings.seed), setup.nest, ground, func() -> Vector3: return player_pos,
-		func(p: Vector2) -> bool: return walk_blocked(Vector3(p.x, 0.0, p.y)))
+	if not (bool(Game.settings.get("first_loop", false)) and Game.data.island_id == "greybox"):
+		family.setup(genome, int(Game.settings.seed), setup.nest, ground, func() -> Vector3: return player_pos,
+			func(p: Vector2) -> bool: return walk_blocked(Vector3(p.x, 0.0, p.y)))
 	await _slice()
 	for i in setup.wild.size():
 		var h := ActorHost.new()
 		h.name = "Wild%d" % (i + 1)
 		add_child(h)
 		h.setup(_species_body(int(setup.wild[i].species)), i + 1, setup.wild[i].profile, ground, Game.creature_cache)
-		h.set_meta("base_scale", _species_scale(int(setup.wild[i].species)))
+		var species_scale := _species_scale(int(setup.wild[i].species))
+		if bool(Game.settings.get("first_loop", false)) and int(setup.wild[i].species) == 2:
+			species_scale *= float(setup.wild[i].profile.radius_cm) / 60.0
+		h.set_meta("base_scale", species_scale)
 		hosts[i + 1] = h
 		await _slice()
 	_frame_phase = "creatures"
@@ -441,6 +457,12 @@ func _build_stage() -> void:
 		yaw = atan2(setup.nest.x - setup.wild[0].home_x, setup.nest.y - setup.wild[0].home_z)
 	chase = ChaseCamera.new(player_host.height(), yaw, ground)
 	chase.strategic_distance = Game.data.size_m * 0.85
+	if not first_loop_sites.is_empty():
+		# FL1 starting spawn framing, checked at 1280x720 by first_loop_e2e.
+		var centre: Vector2 = (first_loop_sites.grazer.pos + first_loop_sites.raider.pos) * 0.5
+		chase.view_yaw = atan2(setup.nest.x - centre.x, setup.nest.y - centre.y)
+		chase.yaw = chase.view_yaw
+		CameraSettings.apply_look(chase, Game.settings, {"camera/fov": 85.0, "camera/distance": 2.5, "z": 0.15})
 	chase.free_orbit = bool(Game.settings.get("camera/free_orbit", false))
 	var occ := CameraOccluders.new()          # trunks, bushes and rocks as camera-only proxies (the flora has no physics)
 	occ.build(props.records, props)
@@ -465,7 +487,7 @@ func _build_stage() -> void:
 	flight = FlightMode.new()
 	flight.setup(self, stage)
 	await _slice()
-	if bool(Game.settings.wild):    # S5a: visual-only radial fauna (no C entities), see radial_fauna.gd
+	if bool(Game.settings.wild) and not (bool(Game.settings.get("first_loop", false)) and Game.data.island_id == "greybox"):    # S5a: visual-only radial fauna (no C entities), see radial_fauna.gd
 		var radial_fauna := preload("res://game/island/radial_fauna.gd").new()
 		radial_fauna.name = "RadialFauna"
 		add_child(radial_fauna)
@@ -538,8 +560,8 @@ func scenario_ctx() -> Dictionary:
 	var isl := {}
 	if stage.world.has_field():
 		var info: Dictionary = stage.world.field_info()
-		isl = {"seed": info.seed, "terrain_version": CporeTerrain.version(), "terrain_hash": info.hash}
-	var ctx := {"genome": _genome, "legacy": Game.applied_legacy, "island": isl, "camera": camera_state(), "plants": gaze.to_list()}
+		isl = {"id": Game.data.island_id, "seed": info.seed, "terrain_version": CporeTerrain.version(), "terrain_hash": info.hash}
+	var ctx := {"first_loop": bool(Game.settings.get("first_loop", false)), "genome": _genome, "legacy": Game.applied_legacy, "island": isl, "camera": camera_state(), "plants": gaze.to_list()}
 	if first_quest != null:
 		ctx["quest"] = first_quest.to_dict()
 	var dev = get_tree().root.get_node_or_null("Dev")
@@ -952,6 +974,8 @@ func _apply_zoom_budget(zz: float) -> void:
 # within DEN_SEEN metres). The sites registry (D2) replaces this through `pois_fn` (see strategic_icons.gd).
 func _default_pois() -> Array:
 	var out: Array = [{"id": "nest", "kind": "nest", "pos": _nest, "discovered": true, "label": "Nest"}]
+	for kind in first_loop_sites:
+		out.append({"id": kind + "_nest", "kind": "nest", "pos": first_loop_sites[kind].pos, "discovered": true, "label": kind.capitalize() + " nest"})
 	if _den != null:
 		if not _den_seen and Vector2(player_pos.x, player_pos.z).distance_to(_den) < DEN_SEEN:
 			_den_seen = true
