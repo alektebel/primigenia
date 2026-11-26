@@ -40,3 +40,11 @@ T cycle time of day (+2 h), Esc free the mouse.
 Agents have no working Vulkan driver here (the lavapipe copy inside the Android SDK emulator segfaults in `libvulkan_lvp.so` on device enumeration; SwiftShader there lacks the X surface
 extension), so Forward+ effects (SDFGI, volumetric fog, SSAO/SSIL, glow, AgX, TAA) were NOT seen by the agent. Stills from `run.sh` use the Compatibility renderer with the same
 scene: they show terrain, textures, vegetation, sky and haze but not those effects. Installing `vulkan-swrast` (Mesa lavapipe) would let agents capture Forward+ on the CPU.
+
+## Honest gaps against the references (2026-11-26 round 1)
+- Forward+ look unseen by the agent. Expect to retune on the RTX: exposure (AgX 0.85 now), volumetric fog density, SDFGI energy, SSAO strength, Sky3D haze, grass colour.
+- Grass is plain blade geometry with a flat-shaded look: no per-blade texture, no flowering heads on the grass, no wind-driven colour shift; blades are broader than the reference's.
+- Conifers and broadleaf crowns are procedural (alpha-scissor needles / leaf blobs), not scanned: they read as a clean game asset, close to the stylised reference firs, not photoreal. Poly Haven fir/pine saplings were tried and rejected (see docs/RESOURCES.md F5).
+- Beyond the 1 km square the land is a hazy noise-mountain ring with a procedural canopy shader, not real trees; from 150 m the far field reads as a flat mat compared with the flyover reference.
+- Stream is a ribbon with a scrolling-normal shader (no foam, no depth fade); no lakes or beach. No ground clutter (logs, rocks, leaf litter props), no god-rays beyond what volumetric fog gives.
+- Trees have no collision; walk mode follows the heightfield; there is no shadow from grass.
