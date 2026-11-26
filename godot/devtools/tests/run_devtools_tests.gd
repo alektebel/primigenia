@@ -23,6 +23,8 @@ const TESTS := [
 	"res://devtools/tests/test_dig_joints.gd",
 	"res://devtools/tests/test_loco_score.gd",
 	"res://devtools/tests/test_loop.gd",
+	"res://devtools/tests/test_ring.gd",
+	"res://devtools/tests/test_ring_scene.gd",
 ]
 
 var checks := 0
@@ -57,7 +59,13 @@ func _initialize() -> void:
 	_run_all.call_deferred()
 
 func _run_all() -> void:
+	var only := ""      # `-- only=test_ring` runs the one test whose file name contains it
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("only="):
+			only = a.substr(5)
 	for path in TESTS:
+		if only != "" and not path.contains(only):
+			continue
 		current = path.get_file()
 		var script = load(path)
 		if script == null or not script.can_instantiate():

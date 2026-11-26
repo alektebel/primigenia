@@ -23,6 +23,7 @@ static func register(reg, island, console_registry = null) -> void:
 	_follow(reg)
 	_world(reg)
 	_overlays(reg, console_registry)
+	_ring(reg)
 	_movement(reg)
 	_speed(reg)
 	_stamina(reg)
@@ -134,6 +135,20 @@ static func _world(reg) -> void:
 		func(): return str(Game.settings.get("quality", "auto")),
 		func(v): Game.settings["quality"] = v, false,
 		{"desc": "render tier; it is read when the island is built, so it applies at the next island start."})
+
+## Fight ring (docs/briefs/fight-ring.md): a grey 80 x 80 m arena with counters for attack timing, movement and cancelled attacks. Picking a
+## preset leaves the island for the ring (Esc comes back); "off" is the resting value. Dev only, never reaches C of the island.
+static func _ring(reg) -> void:
+	var ids: Array = ["off"]
+	var dis := {}
+	for p in preload("res://devtools/ring/ring_session.gd").PRESETS:
+		ids.append(str(p.id))
+		if p.has("needs") and not preload("res://devtools/ring/ring_session.gd").preset_available(str(p.id)):
+			dis[str(p.id)] = "needs %s (A108), not merged" % p.needs
+	reg.add_choice("fight ring", "world", ids, "off", func(): return "off", func(v):
+		if str(v) != "off" and Game.has_method("goto_ring"):
+			Game.goto_ring(str(v)),
+		false, {"desc": "tools: a flat grey arena with checker, distance rings and attack counters (presses, landed, missed, cancelled with the reason). Right picks a preset and opens it; Esc inside returns to the island.", "disabled": dis})
 
 static func _overlays(reg, console_registry) -> void:
 	reg.add_choice("path", "overlays", ["off", "on"], "off",
