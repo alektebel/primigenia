@@ -49,7 +49,11 @@ func creator_probe() -> Dictionary:
 		"part_ring": view.ring_visible() if view.has_method("ring_visible") else false, "popup": _popup != null}
 
 # ---- drop feedback state (C4): puff, floating +N cost, counter tick, can't-fit shake
-const PUFF_LEN := .35
+const PUFF_LEN := .75                  # A160-4: was .35 s, gone before the first capture; now visible for >= .6 s
+const FLASH_LEN := .22                 # white ring flash at the joint on the first frames
+var _flash_fx := {}
+var _pop_sound: AudioStreamPlayer
+var pop_count := 0
 const POPUP_DELAY := .3
 const POPUP_LIFE := .45
 const POPUP_RISE := 34.0
@@ -302,6 +306,12 @@ func _build_stage() -> void:
 	if ResourceLoader.exists("res://audio/sounds/click.ogg"):
 		_click_sound.stream = load("res://audio/sounds/click.ogg")
 	add_child(_click_sound)
+	_pop_sound = AudioStreamPlayer.new()      # attach pop: the existing click, higher and a little louder (no new asset)
+	_pop_sound.volume_db = -4.0
+	_pop_sound.pitch_scale = 1.7
+	if _click_sound.stream != null:
+		_pop_sound.stream = _click_sound.stream
+	add_child(_pop_sound)
 
 func _build_baker() -> void:
 	var cr = view.get("creature") if view != null else null
@@ -1883,7 +1893,9 @@ func _dropped(idx: int, point: Vector3) -> void:
 	_drop_fx = {"point": point, "t": 0.0}
 	creator_ev("part_placed", {"idx": idx})
 	creator_ev("drop_ring", {"idx": idx})
-	_click()
+	_pop()
+	_flash_fx = {"point": point, "t": 0.0}
+	creator_ev("ring_flash", {"idx": idx})
 	_puff_fx = {"point": point, "t": 0.0}
 	creator_ev("puff_spawned", {"idx": idx})
 	_popup_wait = {"t": 0.0, "cost": maxi(0, dna_value() - _dna_ref), "point": point}
@@ -1924,6 +1936,10 @@ func _tick_drop_fx(dt: float) -> void:
 		_puff_fx["t"] += dt
 		if _puff_fx["t"] > PUFF_LEN:
 			_puff_fx = {}
+	if not _flash_fx.is_empty():
+		_flash_fx["t"] += dt
+		if _flash_fx["t"] > FLASH_LEN:
+			_flash_fx = {}
 	if not _popup_wait.is_empty():
 		_popup_wait["t"] += dt
 		if _popup_wait["t"] >= POPUP_DELAY:
@@ -2066,6 +2082,22 @@ func _arrow_at(pos: Vector2, radius: float) -> String:
 func _click() -> void:
 	if _click_sound != null and _click_sound.stream != null:
 		_click_sound.play()
+
+## The attach "pop" (A160-4). Counted so a silent run (--audio-driver Dummy) can still check it fired.
+func _pop() -> void:
+	pop_count += 1
+	creator_ev("pop_sound", {})
+	if _pop_sound != null and _pop_sound.stream != null:
+		_pop_sound.play()
+
+## Puff opacity now: .62 -> 0 over PUFF_LEN, ease-in fade so it is still clearly there at .6 s (0 when no puff).
+func puff_alpha() -> float:
+	if _puff_fx.is_empty():
+		return 0.0
+	return .62 * (1.0 - pow(float(_puff_fx["t"]) / PUFF_LEN, 2.2))
+
+func flash_alpha() -> float:
+	return 0.0 if _flash_fx.is_empty() else 1.0 - float(_flash_fx["t"]) / FLASH_LEN
 
 func _stage_press(e: InputEventMouseButton) -> void:
 	_cancel_drag()
@@ -2380,9 +2412,21 @@ func _draw_overlay() -> void:
 		var pk: float = float(_puff_fx["t"]) / PUFF_LEN
 		var pe := 1.0 - pow(1.0 - pk, 3.0)
 		var pc := camera.unproject_position(_puff_fx["point"]) + off
-		for i in 9:
-			var a := float(i) / 9.0 * TAU + .4
-			overlay.draw_circle(pc + Vector2(cos(a), sin(a) * .7) * (8.0 + 30.0 * pe), 4.0 + 6.0 * pe, Color(.96, .94, .88, .55 * (1.0 - pk)))
+		var pa := puff_alpha()
+		for i in 14:
+			var a := float(i) / 14.0 * TAU + .4 + float(i % 3) * .15
+			var ring := 1.0 + .35 * float(i % 3)
+			overlay.draw_circle(pc + Vector2(cos(a), sin(a) * .7) * (14.0 + 70.0 * pe * ring) - Vector2(0, 26.0 * pe), 7.0 + 17.0 * pe, Color(.97, .95, .9, pa))
+		for i in 6:      # sparks: small bright dots thrown further and gone sooner
+			var a2 := float(i) / 6.0 * TAU + .9
+			var sk := clampf(1.0 - pk * 1.6, 0.0, 1.0)
+			overlay.draw_circle(pc + Vector2(cos(a2), sin(a2)) * (20.0 + 110.0 * pe), 3.0, Color(1.0, .9, .55, sk))
+	if not _flash_fx.is_empty() and not camera.is_position_behind(_flash_fx["point"]):
+		var fk: float = float(_flash_fx["t"]) / FLASH_LEN
+		var fe := 1.0 - pow(1.0 - fk, 3.0)
+		var fc := camera.unproject_position(_flash_fx["point"]) + off
+		overlay.draw_circle(fc, 16.0 + 26.0 * fe, Color(1, 1, 1, .45 * (1.0 - fk)))
+		overlay.draw_arc(fc, 10.0 + 64.0 * fe, 0, TAU, 48, Color(1, 1, 1, 1.0 - fk), 5.0 - 3.0 * fk, true)
 	if _girth_fx > 0.0 and _hover_node >= 0:
 		var pts: PackedVector3Array = view.spine_node_positions()
 		if _hover_node < pts.size() and not camera.is_position_behind(pts[_hover_node]):

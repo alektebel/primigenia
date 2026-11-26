@@ -57,6 +57,7 @@ func _init() -> void:
 	await t_react()
 	await t_idle()
 	await t_camera()
+	await t_attach()
 	print("creator feel tests: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -271,3 +272,29 @@ func t_camera() -> void:
 		var old_rad := maxf(1.2, Vector2(box.size.x, box.size.z).length() * .65)
 		note("%s: footprint radius %.2f m, pedestal %.2f m (%.2f x), before %.2f m (%.2f x)" % [seed_name, fp, rad, rad / fp, old_rad, old_rad / fp])
 		ok(rad >= ui.env_node.PEDESTAL_MIN and (absf(rad / fp - 1.3) < .02 or rad == ui.env_node.PEDESTAL_MIN), "%s: pedestal is 1.3 x the footprint" % seed_name)
+
+# ------------------------------------------------------------------ 4 attach moment
+func t_attach() -> void:
+	print("item 4: attach moment")
+	await fresh("Merodeador")
+	step(.5)
+	var evs: Array = []
+	ui.creator_event.connect(func(n: String, _d: Dictionary): evs.append(n))
+	var pops0: int = ui.pop_count
+	ui._dropped(0, Vector3(0, 2, 0))
+	ok("pop_sound" in evs and ui.pop_count == pops0 + 1, "a drop plays the pop sound once")
+	ok("ring_flash" in evs and "puff_spawned" in evs, "a drop emits the ring flash and the puff")
+	ok(ui._pop_sound != null and ui._pop_sound.stream != null and ui._pop_sound.stream.resource_path.ends_with("click.ogg"), "the pop reuses the existing UI click sound")
+	var a0: float = ui.puff_alpha()
+	var f0: float = ui.flash_alpha()
+	ok(f0 > .9, "the ring flash is at full strength on the first frame: %.2f" % f0)
+	ok(a0 > .55, "the puff is strong on the first frame: %.2f" % a0)
+	step(.2)
+	ok(ui.flash_alpha() > 0.0 or ui._flash_fx.is_empty(), "flash fades within %.0f ms" % (ui.FLASH_LEN * 1000.0))
+	step(.4)
+	var a06: float = ui.puff_alpha()
+	note("puff alpha %.2f -> %.2f at 0.6 s (was gone at 0.35 s), flash %.2f at frame 1" % [a0, a06, f0])
+	ok(a06 > .15, "the puff is still visible at 0.6 s: alpha %.2f" % a06)
+	step(.3)
+	ok(ui._puff_fx.is_empty(), "the puff is gone after %.2f s" % ui.PUFF_LEN)
+	ok(ui.flash_alpha() == 0.0, "the flash is gone")
