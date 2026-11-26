@@ -255,10 +255,26 @@ int main(int argc, char **argv) {
 	long drops = argc > 3 ? atol(argv[3]) : 2200000;
 	rng_state = SEED * 2654435761u | 1;
 	build_path();
-	/* bed height along the path: falls from 30 m upstream to 6 m at the exit, then a bit of noise */
-	for (int i = 0; i < SPN; i++) {
-		float t = (float)i / (SPN - 1);
-		SPB[i] = lerpf(34.0f, 6.5f, powf(t, 0.8f));
+	/* bed height along the path: follows the base terrain minus a bank depth, never rises downstream (water must flow),
+	   then smoothed. A linear ramp floated 6 m above the meadow in the first version. */
+	{
+		static float raw[SP], sm[SP];
+		float run = 1e9f;
+		for (int i = 0; i < SPN; i++) {
+			float x = SPX[i], z = SPZ[i];
+			float md = meadow_d(x, z);
+			float depth = lerpf(1.6f, 5.0f, sstep(0.7f, 2.0f, md));
+			float b = height_base(x, z) - depth;
+			run = fminf(run - 0.0025f, b);
+			raw[i] = run;
+		}
+		for (int i = 0; i < SPN; i++) {
+			float acc = 0; int c = 0;
+			for (int k = -40; k <= 40; k++) { int j = i + k; if (j >= 0 && j < SPN) { acc += raw[j]; c++; } }
+			sm[i] = acc / c;
+		}
+		float run2 = 1e9f;
+		for (int i = 0; i < SPN; i++) { run2 = fminf(run2 - 0.002f, sm[i]); SPB[i] = run2; }
 	}
 	for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
 		float wx = x - HALF, wz = y - HALF;
@@ -322,7 +338,7 @@ int main(int argc, char **argv) {
 		float m = clampf(MOIST[i] + clampf(1.0f - d / 40.0f, 0, 1) * 0.6f, 0, 1);
 		int base = (meadow + (nz - 0.5f) * 0.3f > 0.5f) ? 0 : 1;
 		int ov = base; float bl = 0;
-		float rockw = sstep(30.0f + 4.0f * (nz - 0.5f), 41.0f, s) + sstep(60.0f, 120.0f, H[i]) * sstep(18.0f, 30.0f, s);
+		float rockw = sstep(37.0f + 5.0f * (nz - 0.5f), 50.0f, s) + sstep(70.0f, 130.0f, H[i]) * sstep(26.0f, 36.0f, s);
 		rockw = clampf(rockw, 0, 1);
 		float mossw = (base == 1) ? sstep(0.35f, 0.8f, m) * (0.5f + 0.5f * nz2) * (1.0f - sstep(24.0f, 34.0f, s)) : 0;
 		float mudw = sstep(14.0f, 3.5f, d) * (1.0f - rockw);  /* wet bank */
@@ -336,14 +352,14 @@ int main(int argc, char **argv) {
 		if (bl > 1) bl = 1;
 		CTRL[i] = ((uint32_t)base << 27) | ((uint32_t)ov << 22) | ((uint32_t)(bl * 255.0f) << 14);
 		/* macro tint: meadow golden-green patches, forest darker and cooler */
-		float tr = lerpf(0.62f, 1.10f, meadow), tg = lerpf(0.68f, 1.06f, meadow), tb = lerpf(0.60f, 0.70f, meadow);
+		float tr = lerpf(0.80f, 0.92f, meadow), tg = lerpf(0.84f, 1.0f, meadow), tb = lerpf(0.78f, 0.72f, meadow);
 		float patch = nz2 * 0.35f + 0.82f;
 		tr *= patch; tg *= patch; tb *= patch * 0.98f;
 		if (base == 5 || ov == 4) { tr = tg = tb = 0.85f; }
 		if (ov == 2 && bl > 0.5f) { tr = tg = tb = 0.95f; }
-		COL[i * 4 + 0] = (uint8_t)clampf(tr * 140.0f, 0, 255);
-		COL[i * 4 + 1] = (uint8_t)clampf(tg * 140.0f, 0, 255);
-		COL[i * 4 + 2] = (uint8_t)clampf(tb * 140.0f, 0, 255);
+		COL[i * 4 + 0] = (uint8_t)clampf(tr * 128.0f, 0, 255);
+		COL[i * 4 + 1] = (uint8_t)clampf(tg * 128.0f, 0, 255);
+		COL[i * 4 + 2] = (uint8_t)clampf(tb * 128.0f, 0, 255);
 		COL[i * 4 + 3] = 128;
 	}
 	char p[1024];
