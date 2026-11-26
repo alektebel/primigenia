@@ -1,11 +1,11 @@
 {
 	"camera": {},
-	"created": "2026-11-25T21:10:55",
+	"created": "2026-11-26T19:09:04",
 	"engine": {
 		"build": "unknown",
 		"layout": "6749da6312b1383a",
 		"snapshot_version": 3,
-		"stage_version": 4
+		"stage_version": 5
 	},
 	"format": "primigenia.scenario/1",
 	"genome": {
@@ -134,7 +134,7 @@
 			"wet": 0.2
 		}
 	},
-	"hash": "d2e5ce7c8da73d26",
+	"hash": "4f36a85de0a40ed9",
 	"island": {
 		"seed": 1,
 		"terrain_hash": "21bdd31b1ce706a5",
