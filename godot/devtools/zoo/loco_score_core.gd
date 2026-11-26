@@ -94,6 +94,13 @@ static func _find_start(parent: Node, body: String, cfg: Dictionary) -> int:
 	z.free()
 	return maxi(0, found - BACK_OFF_TICKS)
 
+## The pre-A164 motion block through the logged PARAM op (the zoo's own world): jog_k 1, accel 7, brake 7, grip 11.8.
+static func _legacy_motion(sw) -> void:
+	var want := {"jog_k": 1.0, "accel": 7.0, "brake": 7.0, "grip": 11.8}
+	for p in CporeWorld.params():
+		if want.has(str(p.name)):
+			sw.debug_now({"op": 7, "a": int(p.index), "v": float(want[str(p.name)])})
+
 static func run_case(parent: Node, body: String, scenario: String, ticks_override: int = 0) -> Dictionary:
 	var cfg: Dictionary = SCEN[scenario]
 	var start := _find_start(parent, body, cfg)
@@ -107,6 +114,8 @@ static func run_case(parent: Node, body: String, scenario: String, ticks_overrid
 	z.set_process(false)             # we drive the ticks and the rig by hand
 	var r: Dictionary = z.runners[0]
 	r.sw.set_process(false)
+	if OS.get_environment("LOCO_LEGACY") == "1":     # A/B: the world at M = 1 (accel, brake, grip at their pre-A164 values), the animation then follows M = 1 too
+		_legacy_motion(r.sw)
 	var host = r.host
 	z.step_ticks(maxi(0, start - WARMUP_TICKS))
 	var n_ticks: int = ticks_override if ticks_override > 0 else int(cfg.ticks)
