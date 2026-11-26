@@ -1,0 +1,65 @@
+{
+  "look": "air",
+  "mode": "layers",
+  "shots": {
+    "alt150": {
+      "draw_calls": 179,
+      "frame_ms_median": 188.699,
+      "objects": 179,
+      "primitives": 2022500
+    },
+    "alt220": {
+      "draw_calls": 178,
+      "frame_ms_median": 123.263,
+      "objects": 178,
+      "primitives": 832364
+    },
+    "alt300": {
+      "draw_calls": 154,
+      "frame_ms_median": 83.773,
+      "objects": 154,
+      "primitives": 459808
+    }
+  },
+  "stats": {
+    "broad_imp_instances": 25712,
+    "broad_imp_nodes": 114,
+    "broad_lod0_instances": 25712,
+    "broad_lod0_nodes": 114,
+    "broad_lod1_instances": 25712,
+    "broad_lod1_nodes": 114,
+    "canopy_trees": 27064,
+    "fallen_log_instances": 96,
+    "fallen_log_nodes": 36,
+    "fern_instances": 4787,
+    "fern_nodes": 55,
+    "fir_imp_instances": 1352,
+    "fir_imp_nodes": 97,
+    "fir_lod0_instances": 1352,
+    "fir_lod0_nodes": 97,
+    "fir_lod1_instances": 1352,
+    "fir_lod1_nodes": 97,
+    "flower_daisy_instances": 10619,
+    "flower_daisy_nodes": 57,
+    "flower_spike_instances": 7787,
+    "flower_spike_nodes": 56,
+    "grass_far_instances": 14207,
+    "grass_far_nodes": 64,
+    "grass_near_instances": 79524,
+    "grass_near_nodes": 48,
+    "litter_mat_instances": 3276,
+    "litter_mat_nodes": 36,
+    "root_flare_instances": 1092,
+    "root_flare_nodes": 36,
+    "stream_rock_instances": 1402,
+    "stream_rock_nodes": 13,
+    "t_place_ms": 1906,
+    "t_rulemap_ms": 15,
+    "t_terrain_ms": 244,
+    "terrain_tris": 306552,
+    "tree_fern_instances": 679,
+    "tree_fern_nodes": 54,
+    "understorey_shrub_instances": 5951,
+    "understorey_shrub_nodes": 64
+  }
+}

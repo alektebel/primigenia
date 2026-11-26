@@ -1,0 +1,57 @@
+{
+  "look": "meadow",
+  "mode": "today",
+  "shots": {
+    "eye08_a": {
+      "draw_calls": 385,
+      "frame_ms_median": 543.017,
+      "objects": 385,
+      "primitives": 6801074
+    },
+    "eye08_b": {
+      "draw_calls": 386,
+      "frame_ms_median": 638.943,
+      "objects": 386,
+      "primitives": 7764882
+    },
+    "eye3_a": {
+      "draw_calls": 388,
+      "frame_ms_median": 662.509,
+      "objects": 388,
+      "primitives": 6894335
+    },
+    "eye3_wall": {
+      "draw_calls": 349,
+      "frame_ms_median": 533.925,
+      "objects": 349,
+      "primitives": 6493504
+    }
+  },
+  "stats": {
+    "broad_imp_instances": 4741,
+    "broad_imp_nodes": 105,
+    "broad_lod0_instances": 4741,
+    "broad_lod0_nodes": 105,
+    "broad_lod1_instances": 4741,
+    "broad_lod1_nodes": 105,
+    "canopy_trees": 27046,
+    "fir_imp_instances": 22305,
+    "fir_imp_nodes": 114,
+    "fir_lod0_instances": 22305,
+    "fir_lod0_nodes": 114,
+    "fir_lod1_instances": 22305,
+    "fir_lod1_nodes": 114,
+    "flower_daisy_instances": 10619,
+    "flower_daisy_nodes": 57,
+    "flower_spike_instances": 7787,
+    "flower_spike_nodes": 56,
+    "grass_far_instances": 24520,
+    "grass_far_nodes": 80,
+    "grass_near_instances": 79524,
+    "grass_near_nodes": 48,
+    "t_place_ms": 1504,
+    "t_rulemap_ms": 14,
+    "t_terrain_ms": 267,
+    "terrain_tris": 306552
+  }
+}
