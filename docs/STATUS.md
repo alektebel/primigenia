@@ -55,8 +55,11 @@ Measure creature meshes crossing ground, rocks and trunks on Star massif: worst 
 - In-game notes live only in git-ignored `feedback/notes/` (text is copied into the playtest file).
 - ~26 older worktrees have uncommitted files; not audited. Don't remove any without looking.
 
+## A108 friends as fighters (`sim/pack-defend`, 2026-11-25, finished, waiting for the owner's merge OK)
+Pack of up to 3 bonded companions that follow and fight (docs/briefs/friends-fight.md, steps 1-7, one commit each). Snapshot 17, events 32 and 33, `core/src/stage_pack.c`, fight code in `stage_world.c`, `cp_combat_add/remove` in `combat.c`. Tests: `make pack-test` (in `make test`). Numbers and gates are in the agent's final report; the 9 creature scenarios were re-saved only because the layout fingerprint changed (none has a bonded creature). 2026-11-26: main merged in; join reaction delay (32 + hash 0..23 fight ticks, no rng, no snapshot field) tunes one equal friend 100 % -> 77.5 % (alone 47.5 %, idle player + friend 21 %, 200 seeds); all gates green incl. 5-min soak and e2e 1/7/42; debug flag JOIN_NOW=16 for tests. Waiting for the owner's merge.
+
 ## Next free ids
-- C events: next free **32**. Snapshot: 16. Terrain version: 5. `CP_STAGE_VERSION`: 4.
+- C events: next free **34** (32 FRIEND_JOINED and 33 FRIEND_LEFT are taken by `sim/pack-defend`, A108, not merged). Snapshot: **17** on `sim/pack-defend` (16 on main). Terrain version: 5. `CP_STAGE_VERSION`: 4 (A108 does not bump it: an empty pack changes no hash).
 
 ## Session end 2026-11-25 ~00:00 (usage limit)
 - Main: M3, body parts, hatch merged. DESIGN up to A151.

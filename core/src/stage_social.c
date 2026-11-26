@@ -263,6 +263,7 @@ static void check_bond(CpStageWorld *w,int i){
     c->bonded=1;
     s->latched[sp]++;
     push(w,CP_STAGE_EV_BOND_MADE,i+1,sp,(float)c->trust,0,0);
+    cp_stage_pack_add(w,i);   /* A108: the oldest three bonds are the pack */
     if(!c->ever_bonded){
         c->ever_bonded=1;
         award(w,8,CP_DNA_BOND,i+1);
@@ -372,6 +373,7 @@ void cp_stage_social_on_fight(CpStageWorld *w,int index){
     const int sp=species_of(w,index);
     CpStageSocialCreature *c=&s->c[index];
     if(c->bonded){
+        cp_stage_pack_remove(w,index);
         c->bonded=0;
         c->trust=0;
         s->latched[sp]--;
