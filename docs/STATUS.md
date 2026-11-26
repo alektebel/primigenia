@@ -60,7 +60,7 @@ Measure creature meshes crossing ground, rocks and trunks on Star massif: worst 
 
 ## Session end 2026-11-25 ~00:00 (usage limit)
 - Main: M3, body parts, hatch merged. DESIGN up to A151.
-- All agents STOPPED with WIP committed: fight-ring (dev/fight-ring), fly-click (game/fly-click), throw-test (dev/throw-test, thrower.json 390 kg), artillery round 7 (lab/artillery), ground-cards (look/ground-cards).
+- Resumed 2026-11-26 (A153): throw-test (+aim arc), fly-click, pack-defend soak+tune (75%). Queued next as slots free: fight-ring, artillery round 7, ground-cards, slope-leg report, water fix (plan/water defaults approved).
 - Merged 2026-11-26 (827ff1ac): free camera, attack bar, launch maths, senses S0 via integ/play-1125. make test rc only from known routes seed 7 (293/294); e2e 1/7/42 pass and replay.
 - Done, needs owner OK: sim/pack-defend (A108; soak unfinished), plan/water (11 defaults), world/river-test, plan/senses merged to docs.
 - Queued: water fix, pond, charge sprint, 1.8 m/s walk, recruits, creator body move + joint wheel, jump direction (A151), new nest per evolution (A145/A146), voice lab picks (AU-VOICE).
