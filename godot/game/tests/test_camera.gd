@@ -4,6 +4,7 @@ extends RefCounted
 const ChaseCamera := preload("res://game/player/chase_camera.gd")
 const Gesture := preload("res://game/player/pointer_gesture.gd")
 const StrategicIcons := preload("res://game/island/strategic_icons.gd")
+const CameraSettings := preload("res://game/player/camera_settings.gd")
 
 func run(t) -> void:
 	var flat = func(x: float, z: float) -> float: return 10.0
@@ -171,6 +172,7 @@ func run(t) -> void:
 	_gesture(t)
 	_mouse_walk(t)
 	_sky(t)
+	_free(t)
 	_icons(t)
 
 # ---- CAMERA-ZOOM s4 -------------------------------------------------------------------------------
@@ -414,3 +416,294 @@ func _mouse_walk(t) -> void:
 		mover2.x += 5.0 / 60.0
 		k.update(mover2, null, false, 1.0 / 60.0)
 	t.check(k.yaw != 0.0, "keys still let the camera follow (yaw %.3f)" % k.yaw)
+
+
+# ---- the player-set camera (docs/briefs/camera-free.md) -------------------------------------------------------------------------------
+# md5 of the scripted run below, recorded from chase_camera.gd BEFORE the brief (git 62fdd85d; four runs, the third at z 0.15): the defaults are bit-identical to today.
+const BASELINE_MD5 := "ef025ad8286dd19e54ede0813f95d40a"
+
+func _scripted(settings: Dictionary) -> String:
+	var hill = func(x: float, z: float) -> float: return 10.0 + 0.3 * x + 2.0 * sin(z * 0.2)
+	var out := ""
+	for cfg in 4:
+		var c = ChaseCamera.new(2.0, PI, hill)
+		if not settings.is_empty():
+			CameraSettings.apply(c, settings)
+			c.follow_mode = ChaseCamera.FOLLOW_RETURNS       # the baseline is the old behaviour, which is the `returns behind` mode
+		var p := {"x": 0.0, "z": 0.0, "yaw": 0.0, "speed": 0.0, "vx": 0.0, "vz": 0.0}
+		if cfg == 1:
+			c.set_zoom(0.3, true)
+		if cfg == 2:
+			c.set_zoom(0.15, true)          # (the stays mode no longer turns in a fight, so this run does not use free_orbit any more)
+		for i in 600:
+			if i == 60:
+				c.orbit(-80.0, 30.0)
+			if i == 100 and cfg == 3:
+				c.zoom(-3.0)
+			if i > 200:
+				p.speed = 7.0
+				p.vx = 5.0
+				p.vz = 5.0
+				p.x += 5.0 / 60.0
+				p.z += 5.0 / 60.0
+				p.yaw = 0.8
+			var r: Dictionary = c.update(p, null, i > 500 and i < 540, 1.0 / 60.0)
+			if i % 50 == 0:
+				out += "%d %s %s %s\n" % [cfg, var_to_str(r.position), var_to_str(r.aim), var_to_str(r.fov_add)]
+	return out
+
+# pose of a camera settled for 3 s on `ground`, creature standing at the origin (yaw 0), height h
+func _pose(h: float, ground: Callable, setup: Callable, seconds := 3.0) -> Dictionary:
+	var c = ChaseCamera.new(h, PI, ground)
+	setup.call(c)
+	var still := {"x": 0.0, "z": 0.0, "yaw": 0.0, "speed": 0.0, "vx": 0.0, "vz": 0.0}
+	var r: Dictionary = {}
+	for i in int(seconds * 60.0):
+		r = c.update(still, null, false, 1.0 / 60.0, 1.6)
+	r["cam"] = c
+	return r
+
+func _free(t) -> void:
+	var flat = func(x: float, z: float) -> float: return 10.0
+	# defaults are bit-identical to before the brief, with and without applying the default settings
+	t.eq(_scripted({}).md5_text(), BASELINE_MD5, "free camera: the untouched camera is bit-identical to the one before the brief")
+	t.eq(_scripted(CameraSettings.defaults()).md5_text(), BASELINE_MD5, "free camera: the default settings, with the returns-behind mode, are bit-identical to the old camera")
+	t.eq(CameraSettings.defaults()["camera/follow"], "stays", "free camera: the game's default follow mode is stays (owner 2026-11-25)")
+	var base := _pose(2.0, flat, func(_c): pass)
+	# each setting changes only what it says
+	var d1 := _pose(2.0, flat, func(c): c.dist_mul = 1.6)
+	t.check(d1.actual_distance > base.actual_distance * 1.5 and absf(d1.pitch - base.pitch) < 1e-6 and absf(d1.yaw - base.yaw) < 1e-6 and absf(d1.fov_add - base.fov_add) < 1e-6, "free camera: distance changes the distance only")
+	var hh := _pose(2.0, flat, func(c): c.height_deg = 12.0)
+	t.check(absf(hh.pitch - base.pitch - deg_to_rad(12.0)) < 1e-6 and absf(hh.actual_distance - base.actual_distance) < 0.05, "free camera: height angle adds to the pitch only (%.3f rad)" % (hh.pitch - base.pitch))
+	var tl := _pose(2.0, flat, func(c): c.tilt_deg = 6.0; c.set_zoom(0.4, true))
+	var base15 := _pose(2.0, flat, func(c): c.set_zoom(0.4, true))
+	t.check(tl.position.distance_to(base15.position) < 0.01 and absf(tl.pitch - base15.pitch) < 1e-9 and (tl.aim.y - tl.position.y) / (tl.aim - tl.position).length() > (base15.aim.y - base15.position.y) / (base15.aim - base15.position).length() + 0.05, "free camera: look-ahead tilt turns the aim up and leaves the position")
+	var fv := _pose(2.0, flat, func(c): c.fov_base = 70.0)
+	t.check(fv.position.distance_to(base.position) < 0.01 and absf(fv.pitch - base.pitch) < 1e-9, "free camera: field of view leaves the pose (fov_base is read by the island)")
+	var sd := _pose(2.0, flat, func(c): c.side = 1.0)
+	var sdc: Object = sd.cam
+	var f: Vector3 = (sd.aim - sd.position).normalized()
+	var right: Vector3 = f.cross(Vector3.UP).normalized()
+	var rel: Vector3 = Vector3(0, 10.0 + 1.0, 0) - sd.position
+	t.check(sd.position.distance_to(base.position) < 0.01 and rel.dot(right) / rel.dot(f) > 0.05, "free camera: side +1 puts the creature to the right of the frame (%.2f)" % (rel.dot(right) / rel.dot(f)))
+	var sm := _pose(2.0, flat, func(c): c.turn_smooth = 2.0)
+	t.check(sm.position.distance_to(base.position) < 0.01, "free camera: turn smoothing leaves a standing pose alone")
+	# turn smoothing: a slower return behind
+	var tr := func(smooth: float) -> float:
+		var c = ChaseCamera.new(2.0, 0.0, flat)
+		c.turn_smooth = smooth
+		var run := {"x": 0.0, "z": 0.0, "yaw": PI / 2.0, "speed": 5.0, "vx": 5.0, "vz": 0.0}
+		for i in 60:
+			run.x += 5.0 / 60.0
+			c.update(run, null, false, 1.0 / 60.0)
+		return absf(wrapf(run.yaw + PI - c.yaw, -PI, PI))
+	t.check(tr.call(2.5) > tr.call(1.0), "free camera: turn smoothing makes the follow slower (error after 1 s %.2f vs %.2f rad)" % [tr.call(2.5), tr.call(1.0)])
+	# keep my angle: the wheel moves the distance, not the pitch
+	var kz := func(keep: bool) -> Array:
+		var c = ChaseCamera.new(2.0, PI, flat)
+		c.keep_angle = keep
+		var still := {"x": 0.0, "z": 0.0, "yaw": 0.0, "speed": 0.0}
+		c.update(still, null, false, 1.0 / 60.0)
+		var p0: float = c.pitch
+		c.set_zoom(0.4, true)
+		for i in 120:
+			c.update(still, null, false, 1.0 / 60.0)
+		return [p0, c.pitch, c.distance]
+	var kon: Array = kz.call(true)
+	var koff: Array = kz.call(false)
+	t.check(absf(kon[1] - kon[0]) < 1e-9 and kon[2] > 10.0 and absf(koff[1] - koff[0]) > 0.3, "free camera: with keep my angle the wheel zooms and the pitch stays (%.3f -> %.3f; off: %.3f -> %.3f)" % [kon[0], kon[1], koff[0], koff[1]])
+	# invert Y and sensitivity
+	var ci = ChaseCamera.new(2.0, PI, flat)
+	var cn = ChaseCamera.new(2.0, PI, flat)
+	ci.invert_y = true
+	ci.orbit(0.0, 20.0)
+	cn.orbit(0.0, 20.0)
+	t.check(absf(ci.orbit_pitch + cn.orbit_pitch) < 1e-9 and cn.orbit_pitch > 0.0, "free camera: invert Y flips the vertical orbit")
+	var cs = ChaseCamera.new(2.0, PI, flat)
+	cs.sensitivity = 2.0
+	cs.orbit(10.0, 10.0)
+	var c1 = ChaseCamera.new(2.0, PI, flat)
+	c1.orbit(10.0, 10.0)
+	t.check(absf((cs.yaw - PI) - 2.0 * (c1.yaw - PI)) < 1e-9 and absf(cs.orbit_pitch - 2.0 * c1.orbit_pitch) < 1e-9, "free camera: sensitivity scales the orbit")
+	# stays (the default): a fight and a flight do not turn or pull the view; returns behind keeps them
+	var fz := func(mode: int, fight: bool, air: bool) -> Dictionary:
+		var c = ChaseCamera.new(2.0, PI, flat)
+		c.follow_mode = mode
+		c.air_on = air
+		c.air_y = 10.0
+		var pl := {"x": 0.0, "z": 0.0, "yaw": 0.0, "speed": 0.0, "vx": 0.0, "vz": 0.0}
+		c.orbit(-100.0, 20.0)
+		var y0: float = c.yaw
+		var r: Dictionary = {}
+		for i in 360:
+			r = c.update(pl, {"x": 6.0, "z": 0.0} if fight else null, fight, 1.0 / 60.0)
+		r["dy"] = c.yaw - y0
+		return r
+	var calm: Dictionary = fz.call(ChaseCamera.FOLLOW_STAYS, false, false)
+	var fought: Dictionary = fz.call(ChaseCamera.FOLLOW_STAYS, true, false)
+	var flown: Dictionary = fz.call(ChaseCamera.FOLLOW_STAYS, false, true)
+	t.check(absf(fought.yaw - calm.yaw) < 1e-9 and absf(fought.distance - calm.distance) < 1e-6 and fought.target.distance_to(calm.target) < 1e-6, "free camera: stays: a fight neither turns nor pulls the view")
+	t.check(absf(flown.yaw - calm.yaw) < 1e-9 and absf(flown.distance - calm.distance) < 1e-6 and absf(flown.fov_add - calm.fov_add) < 1e-9, "free camera: stays: flight does not turn, pull back or widen the view")
+	var fought_r: Dictionary = fz.call(ChaseCamera.FOLLOW_RETURNS, true, false)
+	var flown_r: Dictionary = fz.call(ChaseCamera.FOLLOW_RETURNS, false, true)
+	t.check(absf(fought_r.yaw - calm.yaw) > 0.3 and flown_r.distance > calm.distance * 1.3, "free camera: returns behind keeps the fight turn (%.2f rad) and the flight pull (%.1f vs %.1f m)" % [fought_r.yaw - calm.yaw, flown_r.distance, calm.distance])
+	# follow modes: stays / returns behind / only when running or fighting
+	var follow := func(mode: int, speed: float, fight: bool) -> float:
+		var c = ChaseCamera.new(2.0, 0.0, flat)
+		c.follow_mode = mode
+		c.top_speed = 8.0
+		c.orbit(-300.0, 0.0)
+		var y0: float = c.yaw
+		var run := {"x": 0.0, "z": 0.0, "yaw": 0.0, "speed": speed, "vx": 0.0, "vz": speed}
+		for i in 360:
+			run.z += speed / 60.0
+			c.update(run, {"x": 3.0, "z": 3.0} if fight else null, fight, 1.0 / 60.0)
+		return absf(c.yaw - y0)
+	t.check(follow.call(ChaseCamera.FOLLOW_STAYS, 7.0, false) == 0.0, "free camera: stays: the yaw never moves while running")
+	t.check(follow.call(ChaseCamera.FOLLOW_RETURNS, 7.0, false) > 0.5, "free camera: returns behind: today's way back")
+	t.check(follow.call(ChaseCamera.FOLLOW_RUNNING, 2.0, false) == 0.0, "free camera: returns only when running: a walk leaves it where it is")
+	t.check(follow.call(ChaseCamera.FOLLOW_RUNNING, 7.0, false) > 0.5, "free camera: returns only when running: a run brings it back")
+	# settings round trip through a config file, and the saved view
+	var s: Dictionary = CameraSettings.defaults()
+	s["camera/follow"] = "stays"
+	s["camera/distance"] = 1.7
+	s["camera/height"] = -3.0
+	s["camera/tilt"] = 9.0
+	s["camera/fov"] = 66.0
+	s["camera/side"] = -0.4
+	s["camera/keep_angle"] = true
+	s["camera/invert_y"] = true
+	var cfg := ConfigFile.new()
+	for k in s:
+		cfg.set_value("game", k, s[k])
+	var cfg2 := ConfigFile.new()
+	var perr := cfg2.parse(cfg.encode_to_text())
+	var s2: Dictionary = CameraSettings.defaults()
+	for k in s2.keys():
+		if cfg2.has_section_key("game", k):
+			s2[k] = cfg2.get_value("game", k)
+	var same := perr == OK
+	for k in s:
+		same = same and s[k] == s2[k]
+	t.check(same, "free camera: every setting survives save and load")
+	var ca = ChaseCamera.new(2.0, PI, flat)
+	CameraSettings.apply(ca, s2)
+	t.check(ca.follow_mode == 1 and absf(ca.dist_mul - 1.7) < 1e-9 and absf(ca.fov_base - 66.0) < 1e-9 and ca.keep_angle and ca.invert_y and absf(ca.side + 0.4) < 1e-9, "free camera: the loaded settings reach the camera")
+	var still0 := {"x": 0.0, "z": 0.0, "yaw": 0.0, "speed": 0.0, "vx": 0.0, "vz": 0.0}
+	var cv = ChaseCamera.new(2.0, PI, flat)
+	var sv: Dictionary = CameraSettings.defaults()
+	cv.orbit(-120.0, 25.0)
+	cv.set_zoom(0.3, true)
+	sv["camera/tilt"] = 5.0
+	CameraSettings.apply(cv, sv)
+	var before: Dictionary = {}
+	for i in 240:
+		before = cv.update(still0, null, false, 1.0 / 60.0)
+	CameraSettings.save_view(cv, sv, 2)
+	cv.orbit(300.0, -40.0)
+	cv.set_zoom(0.0, true)
+	sv["camera/tilt"] = 0.0
+	sv["camera/fov"] = 80.0
+	CameraSettings.apply(cv, sv)
+	for i in 30:
+		cv.update(still0, null, false, 1.0 / 60.0)
+	t.check(CameraSettings.recall_view(cv, sv, 2), "free camera: slot 2 holds a view")
+	var after: Dictionary = {}
+	for i in 2:
+		after = cv.update(still0, null, false, 1.0 / 60.0)
+	t.check(after.position.distance_to(before.position) < 0.02 and after.aim.distance_to(before.aim) < 0.02 and absf(sv["camera/fov"] - 48.0) < 1e-9 and absf(sv["camera/tilt"] - 5.0) < 1e-9, "free camera: a saved view returns the same pose at once (%.4f m off)" % after.position.distance_to(before.position))
+	t.check(not CameraSettings.recall_view(cv, sv, 3), "free camera: an empty slot does nothing")
+	# presets
+	var cp = ChaseCamera.new(2.0, PI, flat)
+	var sp: Dictionary = CameraSettings.defaults()
+	CameraSettings.use_preset(cp, sp, "landscape")
+	var rp: Dictionary = {}
+	for i in 240:
+		rp = cp.update(still0, null, false, 1.0 / 60.0, 16.0 / 9.0)
+	var fwd: Vector3 = (rp.aim - rp.position).normalized()
+	var up: Vector3 = fwd.cross(Vector3.UP).cross(fwd).normalized()
+	var hz: Vector3 = Vector3(fwd.x, 0.0, fwd.z).normalized() * 5000.0
+	var half_v: float = deg_to_rad(cp.fov_base + rp.fov_add) * 0.5
+	var hor_y := 0.5 - ((hz).dot(up) / hz.dot(fwd)) / tan(half_v) * 0.5       # screen y of the horizon, 0 = top
+	var cre: Vector3 = Vector3(0, 10.0 + 1.0, 0) - rp.position
+	var cre_y := 0.5 - ((cre).dot(up) / cre.dot(fwd)) / tan(half_v) * 0.5
+	t.check(hor_y > 0.15 and hor_y < 0.45 and cre_y > 0.6 and cre_y < 0.85, "free camera: landscape: horizon at %.2f from the top, the creature at %.2f (lower third)" % [hor_y, cre_y])
+	CameraSettings.use_preset(cp, sp, "close")
+	for i in 240:
+		rp = cp.update(still0, null, false, 1.0 / 60.0, 16.0 / 9.0)
+	t.check(absf(cp.distance - 1.8 * 2.0) < 1e-6 and absf(cp.pitch - deg_to_rad(8.0)) < 1e-9 and sp["camera/fov"] == 48.0, "free camera: close is today's view")
+	CameraSettings.reset(cp, sp)
+	t.check(sp["camera/follow"] == "stays" and sp["camera/distance"] == 1.0, "free camera: reset puts every setting back")
+	# never below the ground, three slopes, every slider at an extreme
+	var slopes := [func(x: float, z: float) -> float: return 10.0 + 0.5 * x, func(x: float, z: float) -> float: return 10.0 - 0.7 * z + 3.0 * sin(x * 0.3), func(x: float, z: float) -> float: return 10.0 + 8.0 * sin(x * 0.15) * cos(z * 0.15)]
+	var under := 0
+	var worst := 1e9
+	var runs := 0
+	for g in slopes:
+		for ext in _extremes():
+			var c = ChaseCamera.new(2.0, PI, g)
+			_set_all(c, ext)
+			c.orbit(-90.0, 40.0)
+			var pl := {"x": 0.0, "z": 0.0, "yaw": 0.0, "speed": 5.0, "vx": 0.0, "vz": 5.0}
+			for i in 240:
+				pl.z += 5.0 / 60.0
+				var r: Dictionary = c.update(pl, null, false, 1.0 / 60.0)
+				var clear: float = r.position.y - g.call(r.position.x, r.position.z)
+				worst = minf(worst, clear)
+				if clear < 0.2:
+					under += 1
+			runs += 1
+	t.check(under == 0, "free camera: never below the ground + 0.2 m (3 slopes x %d settings, lowest clearance %.2f m)" % [runs / 3, worst])
+	# the creature stays inside the frame: 5 bodies x the extremes of every slider
+	var bad := 0
+	var worst_ndc := 0.0
+	var n := 0
+	for h in [0.65, 1.0, 2.0, 4.0, 8.0]:
+		for ext in _extremes():
+			var c = ChaseCamera.new(h, PI, flat)
+			_set_all(c, ext)
+			var r: Dictionary = {}
+			var pl2 := {"x": 0.0, "z": 0.0, "yaw": 0.0, "speed": 0.0, "vx": 0.0, "vz": 0.0}
+			for i in 300:
+				r = c.update(pl2, null, false, 1.0 / 60.0, 16.0 / 9.0)
+			var m := _ndc_max(r, h, c.fov_base + r.fov_add, 16.0 / 9.0)
+			worst_ndc = maxf(worst_ndc, m)
+			n += 1
+			# the 0.65 m hatchling is cropped a little by today's default view itself (1.04: the look-at point stays 0.8 m over the ground), so it gets 1.15
+			if m > (1.15 if h < 1.0 else 1.0):
+				bad += 1
+	t.check(bad == 0, "free camera: the creature stays inside the frame (5 bodies x %d slider extremes; worst %.2f of the half frame)" % [n / 5, worst_ndc])
+
+func _extremes() -> Array:
+	var out: Array = []
+	for dist in [0.5, 1.0, 2.5]:
+		for hgt in [-10.0, 0.0, 30.0]:
+			for tilt in [0.0, 25.0]:
+				for fov in [40.0, 48.0, 90.0]:
+					for sd in [-1.0, 0.0, 1.0]:
+						for keep in [false, true]:
+							out.append({"dist": dist, "hgt": hgt, "tilt": tilt, "fov": fov, "side": sd, "keep": keep})
+	return out
+
+func _set_all(c, e: Dictionary) -> void:
+	c.dist_mul = e.dist
+	c.height_deg = e.hgt
+	c.tilt_deg = e.tilt
+	c.fov_base = e.fov
+	c.side = e.side
+	c.keep_angle = e.keep
+
+# the largest |ndc| of the creature's feet, head and flanks in a frame of the given vertical fov and aspect (<= 1 = inside)
+func _ndc_max(r: Dictionary, h: float, fov: float, aspect: float) -> float:
+	var f: Vector3 = (r.aim - r.position).normalized()
+	var rt: Vector3 = f.cross(Vector3.UP).normalized()
+	var u: Vector3 = rt.cross(f).normalized()
+	var tv := tan(deg_to_rad(fov) * 0.5)
+	var worst := 0.0
+	for q in [Vector3(0, 10.0, 0), Vector3(0, 10.0 + h, 0), Vector3(0.6 * h, 10.0 + h * 0.5, 0), Vector3(-0.6 * h, 10.0 + h * 0.5, 0)]:
+		var d: Vector3 = q - r.position
+		var dz := d.dot(f)
+		if dz <= 0.01:
+			return 99.0
+		worst = maxf(worst, maxf(absf(d.dot(rt) / dz) / (tv * aspect), absf(d.dot(u) / dz) / tv))
+	return worst

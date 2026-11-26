@@ -119,6 +119,7 @@ func setup(island_node: Node3D, name_text: String) -> void:
 	ui.menu.setting_changed.connect(func(key: String, v) -> void:
 		if key == "edit_anywhere":
 			stage.edit_anywhere = bool(v))
+	ui.menu.camera_action.connect(island.camera_menu_action)
 	ui.gift_pressed.connect(give_gift)
 	ui.gift_cycle_pressed.connect(cycle_gift)
 	ui.pause_toggled.connect(_on_pause)
@@ -444,6 +445,16 @@ func _loadout_abilities(lo: Dictionary) -> Array:
 			"cooldown": int(m.cooldown)})
 	return out
 
+# What keeps each ready slot from firing: "stamina" when the player has less than the move costs (the cost in the move table;
+# C may add modifiers, so this is a hint and C stays the judge). "range" is fed by whoever knows the reach (none yet).
+func _slot_conditions(state: Dictionary, abilities: Array) -> Array:
+	var out := []
+	var have := int(state.entities[0].stamina) if state.entities.size() > 0 else 0
+	for a in abilities:
+		var cost := int(a.get("stamina", 0))
+		out.append("stamina" if not bool(a.get("empty", false)) and cost > 0 and have < cost else "")
+	return out
+
 func _cooldown_fractions(state: Dictionary, abilities: Array) -> Array:
 	var fracs := []
 	var left: Array = state.get("loadout", {}).get("cooldowns", [])
@@ -626,6 +637,7 @@ func _on_tick(state: Dictionary) -> void:
 		_loadout_key = key
 		ui.set_loadout_abilities(_loadout_abilities(lo))
 	ui.set_cooldowns(_cooldown_fractions(state, ui.loadout_abilities))
+	ui.set_conditions(_slot_conditions(state, ui.loadout_abilities))
 	ui.set_loadout_available(bool(lo.can_edit))
 	ui.set_nest_edit_available(bool(state.get("parts", {}).get("can_edit", false)))
 	if ui.loadout_panel.visible_open:
