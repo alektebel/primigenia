@@ -43,7 +43,7 @@ Measure creature meshes crossing ground, rocks and trunks on Star massif: worst 
 1. Start page planet (`docs/briefs/start-page.md`; browser demo first). 2. **H2 real sky** (Rayleigh + Mie + ozone from the H1 LUTs into `sky.gdshader`), after M3, before the clouds (owner 2026-11-25). 2b. **Layered forest lab** (A121, after M3). 3. **Underwater lab** (owner 2026-11-25): one seabed at three depths (reef, kelp, trench), against Noniv/abyssal-garden (MIT); audit the `art-underwater` branch (71 uncommitted files) first; own plants and animals; then the real seabed, then swimming. 4. Cloud lab V0 from ZyFou/ProceduralTerrains (MIT): three looks, one after the Liam Tart shot. 5. Fire lab: flamethrower as today / CC0 flipbook / Blender bake. 6. Dune lab: 400 x 400 m, three sand amounts, own code from Kroy-Sauermann-Herrmann. Sources: `docs/RESOURCES.md`.
 
 ## Design queue (one study at a time, A60)
-**start page: planet in six epochs, galaxy opening (`docs/briefs/start-page.md`, owner 2026-11-25; plan awaits confirmation)** · rolling (A90) → v1 giant (A88) → lasing crystal (A87) → three-worlds feel lab (A93) → torn-in-two study (A100) → trap burrowers (note 396323) → living artillery (A104, lab in flight) → commanded swarm (A105, grilling first) → end-of-stage recap with a 16-type creature personality (owner idea 2026-11-25, playtest file P5). DESIGN entries: up to A134.
+**start page: planet in six epochs, galaxy opening (`docs/briefs/start-page.md`, owner 2026-11-25; plan awaits confirmation)** · rolling (A90) → v1 giant (A88) → lasing crystal (A87) → three-worlds feel lab (A93) → torn-in-two study (A100) → trap burrowers (note 396323) → living artillery (A104, lab in flight) → commanded swarm (A105, grilling first) → end-of-stage recap with a 16-type creature personality (owner idea 2026-11-25, playtest file P5). DESIGN entries: up to A152.
 
 ## Background jobs (die on shutdown)
 - Agent logs: `/home/diego/Desarrollo/cpore-wt/_agent/`. Owner's game log: `/tmp/claude-1000/owner-game.log`.
@@ -60,3 +60,11 @@ Pack of up to 3 bonded companions that follow and fight (docs/briefs/friends-fig
 
 ## Next free ids
 - C events: next free **34** (32 FRIEND_JOINED and 33 FRIEND_LEFT are taken by `sim/pack-defend`, A108, not merged). Snapshot: **17** on `sim/pack-defend` (16 on main). Terrain version: 5. `CP_STAGE_VERSION`: 4 (A108 does not bump it: an empty pack changes no hash).
+
+## Session end 2026-11-25 ~00:00 (usage limit)
+- Main: M3, body parts, hatch merged. DESIGN up to A151.
+- Resumed 2026-11-26 (A153): throw-test (+aim arc), fly-click, pack-defend soak+tune (75%). Queued next as slots free: fight-ring, artillery round 7, ground-cards, slope-leg report, water fix (plan/water defaults approved).
+- Merged 2026-11-26 (827ff1ac): free camera, attack bar, launch maths, senses S0 via integ/play-1125. make test rc only from known routes seed 7 (293/294); e2e 1/7/42 pass and replay.
+- Done, needs owner OK: sim/pack-defend (A108; soak unfinished), plan/water (11 defaults), world/river-test, plan/senses merged to docs.
+- Queued: water fix, pond, charge sprint, 1.8 m/s walk, recruits, creator body move + joint wheel, jump direction (A151), new nest per evolution (A145/A146), voice lab picks (AU-VOICE).
+- Owner game: running from throw-test worktree (pid in cpore-wt/_agent/owner-game.pid).

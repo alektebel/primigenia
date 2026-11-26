@@ -22,7 +22,7 @@ var settings: Dictionary = {"seed": 1, "grass": 252000, "flora_density": -1.0, "
 	"controls/strafe_latch": true, "controls/tank": false, "camera/kick": true,
 	"ui_scale": 1.0, "language": "", "names_always": false, "numbers": false, "strong_outlines": false, "reduced_motion": false,
 	"onboarding": 0, "minimap": true, "edit_anywhere": true, "hint_dig_seen": false,
-	"renderer": "auto"}   # auto | forward_plus | compatibility, read at launch by RenderChoice (relaunches into Forward+ on discrete GPUs)
+	"renderer": "auto", "camera/free_orbit": false}   # auto | forward_plus | compatibility, read at launch by RenderChoice (relaunches into Forward+ on discrete GPUs)
 var terrain: Dictionary = {}
 var data = null          # TerrainData
 var stage = null         # StageWorld while the island runs
@@ -39,6 +39,7 @@ var startup_error := ""                 # set when a --scenario could not be loa
 var studio_dir := TestIsolation.user("studio")   # where the studio saves and Play looks for the newest creature (tests point it elsewhere)
 
 func _ready() -> void:
+	settings.merge(preload("res://game/player/camera_settings.gd").defaults())       # the player-set camera (briefs/camera-free.md)
 	load_settings()
 	if RenderChoice.maybe_relaunch():
 		get_tree().quit()

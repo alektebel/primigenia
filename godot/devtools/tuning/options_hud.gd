@@ -15,7 +15,7 @@ const Scrim := preload("res://devtools/scrim.gd")
 
 const GROUPS := ["Movement", "Creature", "Look", "Light", "Camera", "World", "Overlays", "Tuning", "Presets"]
 ## Numeric entries (registry.order) go to a group by key prefix; "Tuning" lists all of them.
-const NUMERIC_GROUP := {"loco/": "Movement", "camera/": "Camera"}
+const NUMERIC_GROUP := {"loco/": "Movement", "camera/": "Camera", "view/": "Camera"}
 
 var tuning                      # the registry
 var is_open := false
