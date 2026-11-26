@@ -14,6 +14,12 @@ static CpStageField field;
 static int checks;
 #define CHECK(c) do{checks++;if(!(c)){fprintf(stderr,"FAIL %s:%d %s\n",__FILE__,__LINE__,#c);return 1;}}while(0)
 
+/* These tests check the steering law at its original scale: the walk gait with M = 1 (accel, brake and grip at their pre-A164 values).
+ * The game default (M = 1.87, run) is checked in tests/test_speeds.c. */
+static void legacy(CpStageWorld *world){
+    world->motion.jog_k=1;world->motion.accel=7;world->motion.brake=7;world->motion.grip=11.8f;
+    cp_stage_set_walk(world,1);
+}
 static void flat_world(CpStageWorld *world,int radius_cm,float speed,int legs){
     CpStageSetup s;
     cp_stage_setup_default(&s,1);
@@ -24,6 +30,7 @@ static void flat_world(CpStageWorld *world,int radius_cm,float speed,int legs){
     s.player_legs=legs;
     memset(world,0,sizeof *world);
     assert(cp_stage_reset(world,&s)==0);
+    legacy(world);
     world->player.x=0;
     world->player.z=-60;
 }
@@ -164,6 +171,7 @@ static void field_world(CpStageWorld *world,int legs,int radius_cm,float x,float
     memset(world,0,sizeof *world);
     assert(cp_stage_attach_field(world,&field)==0);
     assert(cp_stage_reset(world,&s)==0);
+    legacy(world);
 }
 /* Walks along +-x for `ticks`; steady = mean speed while x is between lo and hi (the whole last 10 ticks when lo == hi). */
 static float walk_heading_in(CpStageWorld *world,float hx,float hz,int ticks,float lo,float hi,float *steady,float *end_x){

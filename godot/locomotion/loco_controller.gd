@@ -270,7 +270,8 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	_yaw = yaw
 	var speed := v.length()
 	_speed_f = lerpf(_speed_f, speed, _lp(0.12, h))
-	fr = Gait.froude(_speed_f, _ref_h)
+	var gk: float = Gait.game_k    # the C world's speed multiplier M: the gait follows the physical speed v / M (A164)
+	fr = Gait.froude(_speed_f / gk, _ref_h)
 	var v_eps := 0.03 * sqrt(G * _ref_h)
 	var moving := _speed_f > v_eps
 	# plant and pivot: a fast turn on the spot steps around on the lowest gait with half the legs down
@@ -278,7 +279,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	pivoting = not _legs.is_empty() and absf(_yawrate) > 1.2 and _speed_f < 0.25 * sqrt(G * _ref_h)
 	if pivoting:
 		moving = true
-	var fr_g := Gait.froude(maxf(_speed_f, v_rot), _ref_h) if pivoting else fr
+	var fr_g := Gait.froude(maxf(_speed_f, v_rot) / gk, _ref_h) if pivoting else fr
 	_moving = lerpf(_moving, 1.0 if moving else 0.0, _lp(0.15, h))
 	# --- 2. terrain under the body
 	var ell: float = max(0.35 * morph.body_length, 0.5 * _ref_h)
@@ -299,7 +300,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 		var a_f := _acc.dot(fwd)
 		var burst_now: bool = cls == "quad" and a_f > BURST_ACC
 		_burst = lerpf(_burst, clampf((a_f - 1.0) / 3.0, 0.0, 1.0) if cls == "quad" else 0.0, _lp(0.12, h))
-		var fr_sel := maxf(fr, Gait.froude(speed + 0.4 * a_f, _ref_h)) if burst_now else fr
+		var fr_sel := maxf(fr, Gait.froude((speed + 0.4 * a_f) / gk, _ref_h)) if burst_now else fr
 		var sn := Gait.style_select(_style, fr_sel, names)
 		if sn != _style and (time - _gait_t >= GAIT_DWELL or _style == &"" or (burst_now and sn == &"gallop")):
 			_style = sn
@@ -328,10 +329,11 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	var legless: bool = _legs.is_empty()
 	var f_nat_c := 0.25 * sqrt(G / _ref_h)
 	var duty_t := Gait.duty(gait, fr_g, Gait.heavy(morph), morph.stations.size() >= 4)
-	var stride_t := Gait.stride_length(gait, fr_g, _ref_h) * _stride_mult
+	var stride_k := sqrt(gk)       # stride length and cadence each grow by sqrt(M): the feet keep the ground speed M v with no slide
+	var stride_t := Gait.stride_length(gait, fr_g, _ref_h) * _stride_mult * stride_k
 	if _style != &"":
 		duty_t = _sd.duty
-		stride_t = Gait.style_stride(_sd, fr_g, _ref_h) * _stride_mult
+		stride_t = Gait.style_stride(_sd, fr_g, _ref_h) * _stride_mult * stride_k
 	if Gait.froude_mode and not pivoting:
 		# turning on a long stance drags the feet sideways: shorten the stride with the path curvature (starting value)
 		stride_t /= 1.0 + 1.5 * minf(absf(_yawrate) / maxf(_speed_f, 0.5), 1.5) * morph.track_width

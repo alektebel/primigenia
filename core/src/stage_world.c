@@ -1001,6 +1001,7 @@ static int pack_join_delay(const CpStageWorld *w,int i){
 #define CP_PACK_PLAYER_BIAS 0.f
 #endif
 #define CP_PACK_THREAT_DECAY .99f  /* per tick: half after 7 s */
+static float gait_speed(const CpCombatProfile *p,float fr);
 static int pack_in_arena(const CpStageWorld *w,const CpStageCreature *e){
     const float r=cp_combat_body_radius(&e->profile),x=e->x-w->arena_x+20,y=e->z-w->arena_z+20;
     return x>=r+.5f&&x<=40-r-.5f&&y>=r+.5f&&y<=40-r-.5f;
@@ -1018,6 +1019,7 @@ static int pack_join(CpStageWorld *w,int k){
         sp.has_loadout=1;cp_combat_loadout_default(&sp.loadout,&sp.prof);
         sp.loadout.known|=1u<<CB_SPINE_VOLLEY;sp.loadout.sig_slot=3;sp.loadout.slot[3]=CB_SPINE_VOLLEY;
     }
+    sp.prof.speed=(e->species<6)?gait_speed(&e->profile,w->motion.sprint_k)*w->motion.jog_k:e->profile.speed*w->motion.jog_k;   /* A164: as in start() */
     sp.prof.hp=e->hp;
     sp.prof.stamina=e->stamina;
     sp.x=e->x-w->arena_x+20;
@@ -1127,6 +1129,9 @@ static void start(CpStageWorld *w,int index){
             s.c[i].has_loadout=1;cp_combat_loadout_default(&s.c[i].loadout,&s.c[i].prof);
             s.c[i].loadout.known|=1u<<CB_SPINE_VOLLEY;s.c[i].loadout.sig_slot=3;s.c[i].loadout.slot[3]=CB_SPINE_VOLLEY;
         }
+        /* A164: a fight is run at the body's run gait (Fr 2.2 x M), for the player and the wild alike (the wild damping wild_k is a roaming matter);
+         * star, slug and radial keep their authored speed x M. Only the stage: the arena's profile speed is its own. */
+        s.c[i].prof.speed=(i==0||c[i]->species<6)?gait_speed(&c[i]->profile,w->motion.sprint_k)*w->motion.jog_k:c[i]->profile.speed*w->motion.jog_k;
         s.c[i].prof.hp=c[i]->hp;
         s.c[i].prof.stamina=c[i]->stamina;
         s.c[i].x=c[i]->x-w->arena_x+20;
@@ -1137,6 +1142,7 @@ static void start(CpStageWorld *w,int index){
     }
     cp_combat_reset(&w->combat,&s);
     cp_combat_ctx_enable(&w->combat,0,p->speed);   /* A72/A74: the player's pressed attacks pick a variant by distance and speed */
+    w->combat.c[0].ctx_on=CB_CTX_STAGE;
     w->combat.c[0].vx=p->fx*p->speed;w->combat.c[0].vy=p->fz*p->speed;
     memcpy(w->combat.c[0].cd,w->recipes.cd,sizeof w->recipes.cd);
     w->combat.c[0].calcium=w->recipes.calcium;w->combat.c[0].mineral=w->recipes.mineral;
@@ -1199,15 +1205,23 @@ static float gait_speed(const CpCombatProfile *p,float fr){
     return sqrtf(fr*9.81f*CP_STAGE_HIP_PER_RADIUS*cp_combat_body_radius(p));
 }
 const CpStageMotion CP_STAGE_MOTION={
-    1.f,2.2f,.6f,7.f,7.f,.45f,.9f,.6f,4.5f,11.8f,.3f,1.2f,7.f,.4f,
+    CP_STAGE_GAME_K,2.2f,.6f,7.f*CP_STAGE_GAME_K,7.f*CP_STAGE_GAME_K,.45f,.9f,.6f,4.5f,11.8f*CP_STAGE_GAME_K,.3f,1.2f,7.f,.4f,
     1.4f,.35f,.03f,.25f,3.2f,1.5f,.8f,.55f,1.35f,1.4f,1.1f,8.f,.15f,
     CP_STAGE_FR_WALK
 };
 /* Run intent is latched until release or exhaustion. A held/repeated request cannot bypass the threshold. */
 void cp_stage_set_run(CpStageWorld *w,int on){
     if(!w)return;
-    if(!on)w->running=0;
-    else if(!w->running&&w->run_stamina>=150&&!w->respawn_ticks&&!w->parts.lost&&w->active<0&&!w->falling)w->running=1;
+    if(!on){if(w->running==CP_GAIT_SPRINT)w->running=CP_GAIT_RUN;}
+    else if(w->running!=CP_GAIT_SPRINT&&w->run_stamina>=150&&!w->respawn_ticks&&!w->parts.lost&&w->active<0&&!w->falling)w->running=CP_GAIT_SPRINT;
+    w->hash=cp_stage_hash(w);
+}
+/* Walk (Alt, held): the gait byte becomes WALK unless a sprint is on (sprint wins over walk). Called every tick after set_run, so a released
+ * sprint falls back to walk while Alt is still down. */
+void cp_stage_set_walk(CpStageWorld *w,int on){
+    if(!w)return;
+    if(!on){if(w->running==CP_GAIT_WALK)w->running=CP_GAIT_RUN;}
+    else if(w->running==CP_GAIT_RUN)w->running=CP_GAIT_WALK;
     w->hash=cp_stage_hash(w);
 }
 static int32_t ground_mm(const CpStageWorld *w,float x,float z);
@@ -1314,7 +1328,7 @@ static void fall_tick(CpStageWorld *w){
             if(w->jumping)w->jump_cd=CP_JUMP_COOLDOWN_TICKS;
             w->jumping=0;
             if(c->hp<=0){
-                w->running=0;w->outcome=CP_STAGE_DEATH;w->order=(CpStageInput){0};path_clear(w);
+                w->running=CP_GAIT_RUN;w->outcome=CP_STAGE_DEATH;w->order=(CpStageInput){0};path_clear(w);
                 cp_stage_parts_death(w);
                 ev_push(w,CP_STAGE_EV_DEATH,0,0,-1,0,c->x,c->z);
             }
@@ -1370,7 +1384,7 @@ static void walk(CpStageWorld *w,CpStageCreature *c,float dx,float dz,float spee
         float gx,gz;ground_grad(w,c->x,c->z,&gx,&gz,.25f);
         float limit=w->order.verb==CP_STAGE_HEADING?body.climb:body.slide;
         if(length(gx,gz)>limit+.0001f){
-            w->falling=1;w->running=0;w->fall_y_mm=w->fall_start_mm=ground_mm(w,ox,oz);
+            w->falling=1;w->running=CP_GAIT_RUN;w->fall_y_mm=w->fall_start_mm=ground_mm(w,ox,oz);
             w->fall_v_mm_s=0;w->fall_dx_mm=w->fall_dz_mm=0;
             fall_tick(w);return;
         }
@@ -1392,7 +1406,7 @@ static void walk(CpStageWorld *w,CpStageCreature *c,float dx,float dz,float spee
         float limit=body.climb;
         float h=cp_stage_ground(w,ox,oz),nh=cp_stage_ground(w,nx,nz);
         if(fall_clear(w,ox,oz,nx,nz,r)&&step>0&&nh<=h&&(length(gx,gz)>limit+.0001f||(h-nh>limit*step+.04f))){
-            w->falling=1;w->running=0;w->fall_y_mm=w->fall_start_mm=ground_mm(w,ox,oz);w->fall_v_mm_s=0;
+            w->falling=1;w->running=CP_GAIT_RUN;w->fall_y_mm=w->fall_start_mm=ground_mm(w,ox,oz);w->fall_v_mm_s=0;
             w->fall_dx_mm=(int32_t)lroundf(c->fx*step*1000);w->fall_dz_mm=(int32_t)lroundf(c->fz*step*1000);
             c->x=nx;c->z=nz;c->sliding=length(gx,gz)>limit+.0001f;c->speed=step*10;return;
         }
@@ -1806,7 +1820,7 @@ static void pack_gaits(const CpStageWorld *w,const CpStageCreature *e,float *jog
         *jog=gait_speed(&e->profile,w->motion.walk_fr)*w->motion.jog_k;
         *run=gait_speed(&e->profile,w->motion.sprint_k)*w->motion.jog_k;
     }
-    else{*jog=e->profile.speed;*run=e->profile.speed*1.5f;}   /* star, slug, radial: their authored speed */
+    else{*jog=e->profile.speed*w->motion.jog_k;*run=*jog*1.5f;}   /* star, slug, radial: their authored speed */
 }
 /* The spot slot k keeps behind the player: back left, back right, straight behind (cos/sin of 35 degrees as literals: no trig in the sim). */
 static void pack_spot(const CpStageWorld *w,int k,float *gx,float *gz){
@@ -1880,7 +1894,7 @@ static int pack_follow(CpStageWorld *w,int i,int k){
     float tx=e->x,tz=e->z,speed=0;
     if(d>CP_PACK_BAND_MAX||(moving&&d>CP_PACK_BAND_MAX-2.5f)){
         pack_spot(w,k,&tx,&tz);
-        speed=d>CP_PACK_CATCHUP?run:jog;
+        speed=d>CP_PACK_CATCHUP?run*CP_STAGE_SPRINT_K:run;   /* A164: the player's own gait is the run now: a companion keeps pace at it and sprints to catch up */
         const float stop=sqrtf(clamp(length(tx-e->x,tz-e->z)-.08f,0,10000)*12);
         if(stop<speed)speed=stop;
     }
@@ -2015,11 +2029,11 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         /* species >= 6 (star, slug, radial) keep their own authored speeds; the daytime and night bodies follow the Froude law */
         const int by_size=e->species<6;
         const float k=w->motion.wild_k*w->motion.jog_k;
-        float jog=by_size?gait_speed(&e->profile,w->motion.walk_fr)*k:e->profile.speed,espeed=jog;
+        float jog=by_size?gait_speed(&e->profile,w->motion.walk_fr)*k:e->profile.speed*w->motion.jog_k,espeed=jog;
         /* chasing or fleeing is a run; roaming, returning home and hunkering are walks */
         if(by_size&&!e->returning&&(hostile||cp_stage_social_leaving(w,i)||timid_flee))espeed=gait_speed(&e->profile,CP_STAGE_WILD_RUN_FR)*k;
         /* A star probes slowly on tube feet, and rows at full speed when driven off or provoked. */
-        if(e->species==6&&!hostile&&!e->returning&&!cp_stage_social_leaving(w,i))espeed=.3f;
+        if(e->species==6&&!hostile&&!e->returning&&!cp_stage_social_leaving(w,i))espeed=.3f*w->motion.jog_k;
         if(length(tx-e->x,tz-e->z)<.4f||(cp_stage_creature_hunkered(w,i)&&!hostile))espeed=0;   /* hunkered: curled up in the noon light */
         if(!walk_ok(w,e->x,e->z,tx,tz,cp_combat_body_radius(&e->profile),cp_stage_grip_grade(&e->profile,e->legs),cp_stage_grip_grade(&e->profile,e->legs)))espeed=0;
         walk(w,e,tx-e->x,tz-e->z,espeed,jog);
@@ -2040,7 +2054,7 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
     /* last_error is the result of the last command and stays until the next one (a step with no input keeps it) */
     if(input)cp_stage_order(w,input);
     int following=0;
-    if(w->active>=0){w->running=0;fight(w);}
+    if(w->active>=0){w->running=CP_GAIT_RUN;fight(w);}
     else if(w->respawn_ticks>0){
         if(--w->respawn_ticks==0){
             ev_push(w,CP_STAGE_EV_RESPAWN,0,0,-1,0,w->setup.nest_x,w->setup.nest_z);
@@ -2176,15 +2190,18 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
         /* A138: the walk-in to a charge is a run (the charge is a gallop at the target, not a stroll). It is paid like running, from the
          * run bar: it starts with the bar at the running threshold (150) and goes on, without a flag, while the body is still above
          * walking speed and the bar lasts; an empty bar walks. The latch is the speed itself, so the snapshot does not change. */
-        const int charge=a->verb==CP_STAGE_ATTACK&&a->move==CB_CHARGE&&!w->running&&length(dx,dz)>0&&
-            (w->run_stamina>=150||(w->run_stamina>0&&w->player.speed>jog*1.2f));
-        float speed=(w->running||sprint||charge)?gait_speed(&w->player.profile,w->motion.sprint_k)*slow:jog,stop=sqrtf(clamp(remaining-.08f,0,10000)*12);
+        const float run_v=gait_speed(&w->player.profile,w->motion.sprint_k)*slow;
+        const int charge=a->verb==CP_STAGE_ATTACK&&a->move==CB_CHARGE&&w->running!=CP_GAIT_SPRINT&&length(dx,dz)>0&&
+            (w->run_stamina>=150||(w->run_stamina>0&&w->player.speed>run_v*1.2f));   /* the latch is the speed itself: above the run gait means sprinting */
+        /* CP_STAGE_VERSION 5: run is the default gait, Shift (the sprint latch) is run x CP_STAGE_SPRINT_K, Alt is the walk (the old default).
+         * The order's sprint flag and a charge's walk-in are sprints too. */
+        float speed=(w->running==CP_GAIT_SPRINT||sprint||charge)?run_v*CP_STAGE_SPRINT_K:(w->running==CP_GAIT_WALK?jog:run_v),stop=sqrtf(clamp(remaining-.08f,0,10000)*12);
         if(stop<speed)speed=stop;
         walk(w,&w->player,dx,dz,speed,jog);
-        if((w->running||charge)&&length(dx,dz)>0&&w->player.speed>.01f){
+        if((w->running==CP_GAIT_SPRINT||charge)&&length(dx,dz)>0&&w->player.speed>.01f){
             run_moved=1;
             w->run_stamina-=10;
-            if(w->run_stamina<=0){w->run_stamina=0;w->running=0;}
+            if(w->run_stamina<=0){w->run_stamina=0;w->running=CP_GAIT_RUN;}
         }
 
         if(following&&w->falling){
@@ -2651,7 +2668,7 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
         ADD("\"lineage\":{\"format\":\"cpore.lineage/1\",\"enabled\":%s,\"generation\":%u,\"trait_mask\":%u,\"entries\":%u,\"deeds_aggregated\":%u,\"type_code\":\"%s\",\"scores\":[%d,%d,%d,%d]},",w->ledger.enabled?"true":"false",w->ledger.generation,w->ledger.traits,w->ledger.count,w->ledger.dropped,code,scores[0],scores[1],scores[2],scores[3]);}
 
     ADD("\"own\":{\"id\":0,\"x\":%.6f,\"z\":%.6f,\"hp\":%.6f,\"stamina\":%.6f,\"hp_max\":%.6f,\"stamina_max\":%.6f,\"speed\":%.6f,\"facing\":[%.6f,%.6f]},\"last_error\":\"%s\",",w->player.x,w->player.z,w->player.hp,w->player.stamina,w->player.profile.hp,w->player.profile.stamina,w->player.speed,w->player.fx,w->player.fz,cp_stage_order_error(w->last_error));
-    if(version==2)ADD("\"player\":{\"running\":%s,\"stamina\":%d,\"falling\":%s,\"y\":%.3f,\"vertical_velocity\":%.3f},",w->running?"true":"false",w->run_stamina,w->falling?"true":"false",w->falling?w->fall_y_mm*.001f:cp_stage_ground(w,w->player.x,w->player.z),w->fall_v_mm_s*.001f);
+    if(version==2)ADD("\"player\":{\"running\":%s,\"gait\":\"%s\",\"stamina\":%d,\"falling\":%s,\"y\":%.3f,\"vertical_velocity\":%.3f},",w->running==CP_GAIT_SPRINT?"true":"false",w->running==CP_GAIT_SPRINT?"sprint":(w->running==CP_GAIT_WALK?"walk":"run"),w->run_stamina,w->falling?"true":"false",w->falling?w->fall_y_mm*.001f:cp_stage_ground(w,w->player.x,w->player.z),w->fall_v_mm_s*.001f);
     if(version==2){
         if(w->blocked_reason)ADD("\"blocked\":{\"reason\":\"%s\",\"x\":%.6f,\"z\":%.6f},",block_name(w->blocked_reason),w->blocked_x,w->blocked_z);
         else ADD("\"blocked\":null,");

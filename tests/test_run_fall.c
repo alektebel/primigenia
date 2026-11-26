@@ -26,19 +26,24 @@ static CpStageEvent fall(float drop){
     assert(!"never landed");return (CpStageEvent){0};
 }
 int main(void){
-    reset(0);for(int i=0;i<30;i++)cp_stage_step(&w,&east);float walk=w.player.speed;
-    cp_stage_set_run(&w,1);assert(w.running);
+    /* CP_STAGE_VERSION 5: run is the default gait (free), Alt walks (the old default), Shift sprints (run x CP_STAGE_SPRINT_K, drains the bar) */
+    reset(0);for(int i=0;i<30;i++)cp_stage_step(&w,&east);float run=w.player.speed;assert(w.running==CP_GAIT_RUN&&w.run_stamina==1000);
+    cp_stage_set_walk(&w,1);assert(w.running==CP_GAIT_WALK);
+    for(int i=0;i<30;i++)cp_stage_step(&w,&east);float walk=w.player.speed;assert(w.run_stamina==1000);
+    assert(fabsf(run/walk-sqrtf(w.motion.sprint_k/.24f))<.005f);   /* run Fr / walk Fr (A39) */
+    cp_stage_set_run(&w,1);assert(w.running==CP_GAIT_SPRINT);      /* sprint wins over walk */
+    cp_stage_set_walk(&w,1);assert(w.running==CP_GAIT_SPRINT);
     for(int i=0;i<30;i++)cp_stage_step(&w,&east);
-    assert(fabsf(w.player.speed/walk-sqrtf(w.motion.sprint_k/.24f))<.005f);   /* run Fr / walk Fr (A39) */assert(w.run_stamina<1000);
+    assert(fabsf(w.player.speed/run-CP_STAGE_SPRINT_K)<.005f);assert(w.run_stamina<1000);
+    cp_stage_set_run(&w,0);assert(w.running==CP_GAIT_RUN);cp_stage_set_walk(&w,1);assert(w.running==CP_GAIT_WALK);cp_stage_set_walk(&w,0);assert(w.running==CP_GAIT_RUN);
     cp_stage_set_run(&w,0);int stamina=w.run_stamina;
     CpStageInput wait={.verb=CP_STAGE_WAIT};for(int i=0;i<20;i++)cp_stage_step(&w,&wait);
     assert(w.run_stamina>stamina);
-    w.run_stamina=149;cp_stage_set_run(&w,1);assert(!w.running);
-    w.run_stamina=150;cp_stage_set_run(&w,1);assert(w.running);
-    for(int i=0;i<100;i++)cp_stage_step(&w,&east);
-    assert(!w.running);
+    w.run_stamina=149;cp_stage_set_run(&w,1);assert(w.running!=CP_GAIT_SPRINT);
+    w.run_stamina=150;    for(int i=0;i<100;i++)cp_stage_step(&w,&east);
+    assert(w.running!=CP_GAIT_SPRINT);   /* the bar ran out: the sprint drops to the default run */
     /* A repeated request below threshold cannot restart; standing still restores stamina. */
-    reset(0);w.run_stamina=149;cp_stage_set_run(&w,1);assert(!w.running);
+    reset(0);w.run_stamina=149;cp_stage_set_run(&w,1);assert(w.running!=CP_GAIT_SPRINT);
     cp_stage_step(&w,&wait);assert(w.run_stamina==154);
     cp_stage_set_run(&w,1);cp_stage_step(&w,&wait);assert(w.run_stamina==159);
     /* Full gradient matters even for contour motion; morphology sets the limit (8 legs: 59.6 degrees, so 1.8 slides). */
@@ -207,10 +212,10 @@ int main(void){
             cp_stage_step(&w,&east);
             if(w.run_stamina<low)low=w.run_stamina;
             if(w.player.stamina<lowst)lowst=w.player.stamina;
-            if(!on&&!w.running)cp_stage_set_run(&w,1);
+            if(!on&&w.running!=CP_GAIT_SPRINT)cp_stage_set_run(&w,1);
         }
         assert(w.player.hp==hp0);
-        if(on){assert(low==1000&&w.running&&lowst==w.player.profile.stamina);}
+        if(on){assert(low==1000&&w.running==CP_GAIT_SPRINT&&lowst==w.player.profile.stamina);}
         else assert(low<150);
     }
     /* A151: a jump while running keeps the run's horizontal velocity (>= 0.9 along the run) on flat ground and on slopes, uphill and down,
@@ -228,7 +233,7 @@ int main(void){
             assert(cp_stage_jump(&w)==0);
             int n=0;
             while(w.falling&&n<60){cp_stage_step(&w,&in);n++;}
-            assert(n>=2&&n<60&&!w.falling);
+            assert(n>=1&&n<60&&!w.falling);   /* A164: at the new speeds a jump up a 0.3 slope at 6.7 m/s meets the ground again after one tick (it was two at the old pace) */
             assert((w.player.x-x0)>=.9f*sp*.1f*n);              /* along the run: the jump does not stop dead */
             assert(fabsf(w.player.z)<.01f);                       /* and it stays on the line of the run */
         }
@@ -248,9 +253,9 @@ int main(void){
                 s.wild[0].x=s.wild[0].home_x=(gap);s.wild[0].z=s.wild[0].home_z=0;memset(&w,0,sizeof w);assert(!cp_stage_attach_field(&w,&field));assert(!cp_stage_reset(&w,&s)); \
                 w.player.x=0;w.player.z=0;w.player.fx=1;w.player.fz=0;w.debug_flags=CP_STAGE_FLAG_AI_OFF;}while(0)
             CHARGE_WORLD(40);cp_stage_set_run(&w,1);for(int i=0;i<40;i++)cp_stage_step(&w,&east);
-            const float run=w.player.speed;
+            const float run=w.player.speed;   /* the sprint latch: the charge walk-in must reach this */
             CHARGE_WORLD(40);for(int i=0;i<40;i++)cp_stage_step(&w,&east);
-            const float walk_sp=w.player.speed;assert(run>walk_sp*2);
+            const float walk_sp=w.player.speed;assert(run>walk_sp*1.4f);   /* walk_sp is the default gait, the run, since version 5 */
             CpStageInput charge={.verb=CP_STAGE_ATTACK,.target=1,.move=CB_CHARGE};
             CHARGE_WORLD(16);
             float top=0;int ticks=0,run_bar=1000;
@@ -265,7 +270,7 @@ int main(void){
             for(int i=0;i<400&&!hits&&w.outcome==CP_STAGE_NONE&&w.active>=0;i++){cp_stage_step(&w,&charge);COUNT_HITS();}
             #undef COUNT_HITS
             assert(hits>0);
-            /* a bite walks in as before; an empty bar walks even for a charge */
+            /* a bite walks in at the default run; an empty bar falls back to the run even for a charge */
             CHARGE_WORLD(25);CpStageInput bite={.verb=CP_STAGE_ATTACK,.target=1,.move=CB_BITE};top=0;
             for(ticks=0;w.active<0&&ticks<400;ticks++){cp_stage_step(&w,&bite);if(w.player.speed>top)top=w.player.speed;}
             assert(top<=walk_sp*1.02f);

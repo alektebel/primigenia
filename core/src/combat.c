@@ -451,7 +451,7 @@ static void clamp_prof(CpCombatProfile *p)
     if (p->fire   > CB_PART_MAX_LEVEL) p->fire   = CB_PART_MAX_LEVEL;
     p->hp      = cb_clampf(p->hp, 1.0f, 100000.0f);
     p->stamina = cb_clampf(p->stamina, 1.0f, 100000.0f);
-    p->speed   = cb_clampf(p->speed, 0.5f, 12.0f);
+    p->speed   = cb_clampf(p->speed, 0.5f, 24.0f);   /* the stage's run speed of a big body (A164, x1.87) is above the old cap of 12 */
     /* 0 stays 0 so the hash can omit the default. Any other value is centimetres. */
     if (p->radius_cm != 0) {
         if (p->radius_cm < CB_RADIUS_CM_MIN) p->radius_cm = CB_RADIUS_CM_MIN;
@@ -744,6 +744,8 @@ static float dir_to(const CpCombatCreature *a, const CpCombatCreature *b, float 
 
 float cp_combat_canter_speed(const CpCombatCreature *c)
 {
+    /* stage fighters (ctx_on 2, A164): prof.speed is the run gait (Fr 2.2) x the game multiplier, so the canter keeps its Froude ratio to it */
+    if (c->ctx_on == CB_CTX_STAGE) return c->prof.speed * sqrtf(CB_CANTER_FR / CB_STAGE_RUN_FR);
     return sqrtf(CB_CANTER_FR * 9.81f * CB_HIP_PER_RADIUS * cp_combat_body_radius(&c->prof));
 }
 int cp_combat_band(float gap)
@@ -984,7 +986,7 @@ static void plan(CpCombatWorld *w, int i, Disp *d)
         turn_toward(c, ux, uy);
         float sp = walk_speed(c);
         if (c->ctx_on) {
-            if (c->vctx == CB_CTX_FAR) sp *= CB_RUN_K;                    /* far band: the run-in is a burst */
+            if (c->vctx == CB_CTX_FAR) sp *= (c->ctx_on == CB_CTX_STAGE ? CB_STAGE_SPRINT_K : CB_RUN_K);                    /* far band: the run-in is a burst */
             else if ((c->vctx == CB_CTX_WALK || c->vctx == CB_CTX_GALLOP) && c->spd > CB_MOVING_SPD && c->spd < sp) sp = c->spd;   /* keeps the pace it was pressed at */
         }
         walk(w, i, d, ux, uy, sp);
@@ -1010,7 +1012,7 @@ static void plan(CpCombatWorld *w, int i, Disp *d)
         turn_toward(c, ux, uy);
         float sp = walk_speed(c);
         if (c->stamina >= CB_SPRINT_COST) {
-            sp *= CB_SPRINT_SPEED;
+            sp *= (c->ctx_on == CB_CTX_STAGE ? CB_STAGE_SPRINT_K : CB_SPRINT_SPEED);
             c->stamina -= CB_SPRINT_COST; c->stamina_spent += CB_SPRINT_COST;
             c->since_spend = 0;
             d->sprinted = 1;

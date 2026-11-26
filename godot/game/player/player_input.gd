@@ -53,7 +53,7 @@ func _read_keys() -> Dictionary:
 	return {
 		"forward": Input.is_action_pressed("move_forward"), "back": Input.is_action_pressed("move_back"),
 		"left": Input.is_action_pressed("move_left"), "right": Input.is_action_pressed("move_right"),
-		"sprint": Input.is_action_pressed("sprint"), "run": Input.is_action_pressed("run"),
+		"sprint": Input.is_action_pressed("sprint"), "run": Input.is_action_pressed("run"), "walk": Input.is_action_pressed("walk"),
 	}
 
 func request_jump() -> void:
@@ -120,12 +120,23 @@ func intent_yaw() -> Variant:
 			return atan2(d.x, d.y)
 	return null
 
-# Run intent for this tick: Shift held, not blocked, not locked out by exhaustion. The world latches it (C: cp_stage_set_run).
+# Sprint intent for this tick (CP_STAGE_VERSION 5: running is the default gait, Shift sprints; Ctrl, the old sprint key, is an alias):
+# held, not blocked, not locked out by exhaustion. The world latches it (C: cp_stage_set_run).
 func _run_want(k: Dictionary, is_blocked: bool) -> int:
-	var held := bool(k.get("run", false)) and not is_blocked
+	var held := (bool(k.get("run", false)) or bool(k.get("sprint", false))) and not is_blocked
 	if not held:
 		run_locked = false
 	return 1 if (held and not run_locked) else 0
+
+# Walk intent (Alt held, not blocked): the slow gait. Sprint wins over it in C.
+func _walk_want(k: Dictionary, is_blocked: bool) -> int:
+	return 1 if (bool(k.get("walk", false)) and not is_blocked) else 0
+
+func walk_held() -> bool:
+	if suspended:
+		return false
+	var is_blocked: bool = blocked.is_valid() and blocked.call()
+	return bool(_read_keys().get("walk", false)) and not is_blocked
 
 # The sprint key is held and movement is not blocked: approach orders (attack, befriend...) carry it, the C order keeps it.
 func sprint_held() -> bool:
@@ -140,9 +151,10 @@ func sample() -> Dictionary:
 	var k := _read_keys()
 	var is_blocked: bool = blocked.is_valid() and blocked.call()
 	var run := _run_want(k, is_blocked)
+	var walk := _walk_want(k, is_blocked)
 	var jump := _jump_want(k, is_blocked)
 	var a := _axes(k, is_blocked)
-	var sprint := 1 if (bool(k.sprint) and not is_blocked) else 0
+	var sprint := 0     # the order's sprint flag is retired (CP_STAGE_VERSION 5): Shift and Ctrl send the sprint latch in `run`
 	var mask := 0 if is_blocked else _mask(k)
 	if mask == 0:
 		frame_yaw = null
@@ -162,23 +174,26 @@ func sample() -> Dictionary:
 			dir = camera_relative(a.x, a.y, frame_yaw if (strafe_latch and frame_yaw != null) else view_yaw)
 		_last_keys = mask
 		var h := heading(dir)
-		return _with_jump({"verb": VERB_HEADING, "hx": h.x, "hz": h.y, "sprint": sprint, "run": run}, jump)
+		return _with_jump({"verb": VERB_HEADING, "hx": h.x, "hz": h.y, "sprint": sprint, "run": run}, jump, walk)
 	_last_keys = mask
 	if destination != null:
 		var d: Vector2 = destination
-		return _with_jump({"verb": VERB_GO, "x": d.x, "z": d.y, "sprint": int(bool(k.sprint)), "run": run}, jump)
-	return _with_jump({"verb": VERB_WAIT, "run": run}, jump)
+		return _with_jump({"verb": VERB_GO, "x": d.x, "z": d.y, "sprint": 0, "run": run}, jump, walk)
+	return _with_jump({"verb": VERB_WAIT, "run": run}, jump, walk)
 
 # The jump column exists only on the ticks that ask for one, so inputs (and the log) of a game without jumps are unchanged.
-static func _with_jump(o: Dictionary, jump: int) -> Dictionary:
+static func _with_jump(o: Dictionary, jump: int, walk := 0) -> Dictionary:
 	if jump != 0:
 		o["jump"] = 1
+	if walk != 0:
+		o["walk"] = 1          # likewise: Alt held (the walk gait); absent means released
 	return o
 
 # Web: the destination is cleared once the world's standing order is no longer GO.
 func after_tick(state: Dictionary) -> void:
-	var running := bool(state.get("player", {}).get("running", false))
-	if _was_running and not running and bool(_read_keys().get("run", false)) and int(state.get("player", {}).get("stamina", 1000)) < 150:
+	var running := bool(state.get("player", {}).get("running", false))     # true = sprinting
+	var k := _read_keys()
+	if _was_running and not running and (bool(k.get("run", false)) or bool(k.get("sprint", false))) and int(state.get("player", {}).get("stamina", 1000)) < 150:
 		run_locked = true         # ran out: no stuttering restart while Shift stays down
 	_was_running = running
 	if bool(state.get("player", {}).get("jumping", false)):

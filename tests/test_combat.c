@@ -557,7 +557,7 @@ static void geometry_and_setup(void)
     }
     cp_combat_reset(&w, &s);
     CHECK(w.n == CB_MAX_CREATURES && w.c[0].prof.mouth == 5 && w.c[0].hp == 1 &&
-          w.c[0].stamina == 1 && w.c[0].prof.speed == 12 && w.c[0].fx == 1 &&
+          w.c[0].stamina == 1 && w.c[0].prof.speed == 24 && w.c[0].fx == 1 &&
           w.c[0].x == CB_ARENA_W - CB_RADIUS, "setup clamps count, profile, position and zero facing");
     s.n = -1; cp_combat_reset(&w, &s); cp_combat_step(&w);
     CHECK(w.n == 0 && cp_combat_alive_count(&w) == 0, "empty arena steps safely");

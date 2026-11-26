@@ -852,7 +852,7 @@ func _run_top_speed() -> float:
 				_sprint_idx = int(p.index)
 	var k: float = stage.world.param(_sprint_idx) if _sprint_idx >= 0 else 2.2
 	var r: float = maxf(0.6, float(stage.cur.entities[0].get("radius_cm", 60)) * 0.01)
-	return sqrt(k * 9.81 * 0.56 * r)
+	return sqrt(k * 9.81 * 0.56 * r) * maxf(0.1, stage.world.param(0))     # x M, the game speed multiplier (A164)
 
 func _landing_shake(dt: float) -> Vector3:
 	if _shake_amp < 0.001 or Game.settings.get("camera/shake", true) == false:

@@ -494,9 +494,9 @@ func provide() -> Dictionary:
 			ps.sent = true
 			_pending_sent_tick = int(st.tick)
 			# befriending does not charge by default: it walks up unless a sprint / run key is held, which runs it (playtest 4f8fe4)
-			return {"verb": ps.verb, "target": ps.target, "move": ps.move, "run": _run_key(s)}
+			return _walk_unless_run({"verb": ps.verb, "target": ps.target, "move": ps.move, "run": _run_key(s)}, true)
 		elif int(st.order.verb) == ps.verb:
-			return {"verb": 0, "run": _run_key(s)}            # still running in C: keep it (WAIT would cancel it); Shift still latches / releases the run
+			return _walk_unless_run({"verb": 0, "run": _run_key(s)}, true)            # still running in C: keep it (WAIT would cancel it); Shift still latches / releases the run
 		else:
 			_pending_social = null        # finished or rejected
 	if _pending_attack != null:
@@ -543,11 +543,18 @@ func provide() -> Dictionary:
 				if pu.then == "observe":
 					social_order("observe", pid, 0)
 				return s
-			return {"verb": V_APPROACH, "target": pid, "run": _run_key(s)}
+			return _walk_unless_run({"verb": V_APPROACH, "target": pid, "run": _run_key(s)}, false)
 	return s
 
+func _walk_unless_run(o: Dictionary, slow_default: bool) -> Dictionary:
+	# CP_STAGE_VERSION 5: the default gait is a run. An approach to befriend walks (the slow-approach beat) unless Shift sprints it; any approach
+	# also walks while Alt is held. The attack approach always sprints (it sets run 1 itself).
+	if int(o.get("run", 0)) == 0 and (slow_default or player_input.walk_held()):
+		o["walk"] = 1
+	return o
+
 # The run latch an approach order carries: Shift (run, already in the sampled input) or the sprint key. Both are the same gait in C
-# (motion.sprint_k); the sprint FLAG is not used for approaches because it drains the fighter's own stamina into a fight.
+# (the C sprint latch); the sprint FLAG is not used for approaches because it drains the fighter's own stamina into a fight.
 func _run_key(sampled: Dictionary) -> int:
 	return 1 if (int(sampled.get("run", 0)) != 0 or player_input.sprint_held()) else 0
 

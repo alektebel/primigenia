@@ -923,6 +923,12 @@ godot-cell2-evidence:
 
 $(BUILD)/run_fall_test: tests/test_run_fall.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+$(BUILD)/speeds_test: tests/test_speeds.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+.PHONY: speeds-test
+speeds-test: $(BUILD)/speeds_test
+	./$(BUILD)/speeds_test
+test: speeds-test
 
 .PHONY: godot-eat-evidence
 godot-eat-evidence:

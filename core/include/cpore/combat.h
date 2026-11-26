@@ -304,6 +304,9 @@ enum { CB_BAND_CLOSE = 0, CB_BAND_MID, CB_BAND_FAR };
 #define CB_BAND_MID_GAP    3.0f   /* surface gap (m): below = close                                  */
 #define CB_BAND_FAR_GAP    5.0f   /* from here to CB_BAND_MAX_GAP = far (run-in / lob)                  */
 #define CB_BAND_MAX_GAP    20.0f
+#define CB_CTX_STAGE       2      /* ctx_on value set by the stage (A164): prof.speed is the run gait, sprint = x CB_STAGE_SPRINT_K; arena duels keep ctx_on 0 or 1 */
+#define CB_STAGE_RUN_FR    2.2f   /* the Froude number prof.speed stands for under CB_CTX_STAGE (the stage's run gait, motion.sprint_k) */
+#define CB_STAGE_SPRINT_K  1.5f   /* the stage's sprint over its run (CP_STAGE_SPRINT_K) */
 #define CB_CANTER_FR       0.50f  /* the canter band of loco_gait.gd (CANTER_FR); gallop context = speed at or above it */
 #define CB_HIP_PER_RADIUS  0.56f  /* the stage's hip height per body radius (A39)                       */
 #define CB_MOVING_SPD      0.25f  /* m/s: slower than this counts as standing                        */

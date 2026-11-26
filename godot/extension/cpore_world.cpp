@@ -325,6 +325,7 @@ void CporeWorld::_bind_methods() {
     ClassDB::bind_method(D_METHOD("nest_edit", "body"), &CporeWorld::nest_edit);
     ClassDB::bind_method(D_METHOD("nest_apply", "body"), &CporeWorld::nest_apply);
     ClassDB::bind_method(D_METHOD("set_run", "on"), &CporeWorld::set_run);
+    ClassDB::bind_method(D_METHOD("set_walk", "on"), &CporeWorld::set_walk);
     ClassDB::bind_method(D_METHOD("jump"), &CporeWorld::jump);
     ClassDB::bind_method(D_METHOD("jump_height"), &CporeWorld::jump_height);
     ClassDB::bind_method(D_METHOD("quest_award", "step", "dna"), &CporeWorld::quest_award);
@@ -485,6 +486,7 @@ int CporeWorld::order(const Dictionary &input) {
 String CporeWorld::order_error(int code) { return String(cp_stage_order_error(code)); }
 
 void CporeWorld::set_run(bool on) { cp_stage_set_run(world.get(), on); }
+void CporeWorld::set_walk(bool on) { cp_stage_set_walk(world.get(), on); }
 int CporeWorld::jump() { return cp_stage_jump(world.get()); }
 double CporeWorld::jump_height() const { return cp_stage_jump_height(world.get()); }
 int CporeWorld::quest_award(int step, int dna) { return cp_stage_quest_award(world.get(), step, dna); }
@@ -499,7 +501,9 @@ Dictionary CporeWorld::state() const {
     d["error"] = int(w.last_error);
     d["arena"] = Vector2(w.arena_x, w.arena_z);
     Dictionary player;
-    player["running"] = w.running != 0; player["stamina"] = int(w.run_stamina);
+    player["running"] = w.running == CP_GAIT_SPRINT;   // true = sprint (Shift)
+    player["gait"] = w.running == CP_GAIT_SPRINT ? "sprint" : (w.running == CP_GAIT_WALK ? "walk" : "run");
+    player["stamina"] = int(w.run_stamina);
     player["falling"] = w.falling != 0;
     player["jumping"] = w.jumping != 0; player["jump_cd"] = int(w.jump_cd);
     player["sliding"] = w.player.sliding != 0;

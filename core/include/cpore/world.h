@@ -4,7 +4,7 @@
 #include "cpore/combat.h"
 #include "cpore/ledger.h"
 #include "cpore/creature_types.h"
-#define CP_STAGE_VERSION 4   /* 4: island-realism M3 (static trunks are circle obstacles; the field may carry cover and trunks) */
+#define CP_STAGE_VERSION 5   /* 5: faceoff-1 (one game speed multiplier jog_k 1.87, run is the default gait, Shift sprints, Alt walks); 4: island-realism M3 (static trunks are circle obstacles; the field may carry cover and trunks) */
 /* Roster v9 (T9, docs/plans/creature-loop.md): 32 wild slots. The island setup fills at most CP_STAGE_ROSTER_CAP of them; the rest are
  * reserved so evolving always finds a free slot for the cousin and the nest family can later be backed by C slots (godot/game/island/family.gd).
  * It is a budget, not fixed indices (cp_stage_evolve and the debug spawn take the next free index, setup.n):
@@ -99,6 +99,12 @@ typedef struct {
 extern const CpStageSpecies CP_STAGE_SPECIES[CP_STAGE_SPECIES_COUNT];
 /* Stage locomotion (PLAN-feel, version 2; speed by body size A39). jog = sqrt(Fr_walk g h)*jog_k, run/sprint = sqrt(sprint_k g h)*jog_k
  * (sprint_k is the run Froude number, 2.2 since A54: starter B runs about 3.2 m/s), wild = the same times wild_k; h = 0.56 * body radius. See stage_world.c. */
+/* The one game speed multiplier M (motion.jog_k, A164): every gait, wild and pack speed and the authored speeds of star/slug/radial pass through it.
+ * Starter B (hip 0.476 m): walk 2.0, run 6.0, sprint 9.0 m/s. accel, brake and grip default to their old value x M (about 0.9 s to full speed). */
+#define CP_STAGE_GAME_K 1.87f
+#define CP_STAGE_SPRINT_K 1.5f   /* sprint = run x this (starting value, test SP1) */
+/* The player's `running` byte is the gait: */
+enum { CP_GAIT_RUN=0, CP_GAIT_SPRINT=1, CP_GAIT_WALK=2 };
 typedef struct {
     float jog_k,sprint_k,wild_k;
     float accel,brake;               /* m/s2 caps on the per-tick speed change */
@@ -425,6 +431,7 @@ int cp_stage_dig_json(const CpStageWorld *w,char *out,size_t cap);
 int cp_stage_dig_observe(const CpStageWorld *w,char *out,size_t cap);   /* the agent's view: progress, holes, and the cue of any bed within 30 m (no coordinates of the far ones) */
 /* --- C2 secrets (core/src/stage_secrets.c) --- */
 void cp_stage_set_run(CpStageWorld *w,int on);
+void cp_stage_set_walk(CpStageWorld *w,int on);   /* Alt held (log v5: bit 2 of the run column); called after set_run every tick */
 /* Space: a hop on the ground, applied before the step like set_run (log v5: bit 2 of the run column). Apex 0.8 x hip height, within
  * [0.2, 1.2] m and at most half the safe drop, so a jump on flat ground never hurts; the horizontal speed carries over. Costs
  * CP_JUMP_STAMINA_PCT % of max stamina. Returns 0 (jumped) or CP_STAGE_ERR_* / -1 when refused (nothing changes). */
