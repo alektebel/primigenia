@@ -25,7 +25,7 @@ void vertex() {
 	float d = length(w - CAMERA_POSITION_WORLD);
 	float k = (1.0 - smoothstep(600.0, 2600.0, d)) * v_forest;
 	float clearing = smoothstep(0.64, 0.72, vn(w.xz * 0.018 + 7.0));
-	VERTEX.y += (crowns(w.xz) - 0.3) * 9.0 * k * (1.0 - clearing);
+	VERTEX.y += (crowns(w.xz) - 0.3) * 5.0 * k * (1.0 - clearing);
 }
 void fragment() {
 	float d = length(v_wpos - CAMERA_POSITION_WORLD);
@@ -42,7 +42,7 @@ void fragment() {
 	float clearing = smoothstep(0.64, 0.72, vn(p * 0.018 + 7.0)) * v_forest;
 	float shade = mix(1.0, 0.2 + 1.6 * cr, k);
 	vec3 forest = v_col * mix(vec3(1.0), hue, k * v_forest) * shade;
-	vec3 meadow = vec3(0.17, 0.27, 0.08) * (0.8 + 0.4 * vn(p * 0.05));
+	vec3 meadow = vec3(0.24, 0.34, 0.11) * (0.8 + 0.4 * vn(p * 0.05));
 	vec3 col = mix(forest, meadow, clearing);
 	ALBEDO = col;
 	ROUGHNESS = 0.95;

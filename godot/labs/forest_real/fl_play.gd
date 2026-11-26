@@ -147,11 +147,15 @@ func _resolve_presets() -> void:
 				best_score = sc
 				best_yaw = yd
 	PRESETS[7]["yaw"] = best_yaw
-	var j := _stream_at_z(-60.0)
+	var j := _stream_at_z(50.0)
 	var sj := data.stream[j]
-	var cam8 := Vector2(sj.x, sj.y) + Vector2(30.0, 30.0)
+	var tj := Vector2(data.stream[j + 1].x - data.stream[j - 1].x, data.stream[j + 1].y - data.stream[j - 1].y).normalized()
+	var nj := Vector2(-tj.y, tj.x)
+	# the side with more meadow (clear view), 38 m off the water, 30 m up, looking at the stream and a little downstream
+	var side := 1.0 if data.meadow_w(sj.x + nj.x * 38.0, sj.y + nj.y * 38.0) >= data.meadow_w(sj.x - nj.x * 38.0, sj.y - nj.y * 38.0) else -1.0
+	var cam8 := Vector2(sj.x, sj.y) + nj * 38.0 * side
 	PRESETS[8]["xz"] = cam8
-	PRESETS[8]["yaw"] = rad_to_deg(_yaw_to(cam8, Vector2(sj.x, sj.y)))
+	PRESETS[8]["yaw"] = rad_to_deg(_yaw_to(cam8, Vector2(sj.x, sj.y) + tj * 6.0))
 
 func goto_preset(n: int) -> void:
 	var s: Dictionary = PRESETS[n]

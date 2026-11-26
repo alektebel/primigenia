@@ -470,6 +470,7 @@ func _make_layers() -> void:
 			L["df"] = float(L["df"]) * 0.3
 		L["loaded"] = {}
 		L["pending"] = {}
+		L["counts"] = {}
 
 func _gen_layer(li: int, cx: int, cz: int) -> Dictionary:
 	var L: Dictionary = _layers[li]
@@ -811,6 +812,7 @@ func _apply_layer_chunk(r: Dictionary) -> void:
 	L["pending"].erase(key)
 	if r["count"] == 0:
 		L["loaded"][key] = []
+		L["counts"][key] = 0
 		return
 	var size: float = L["chunk"]
 	var aabb := AABB(Vector3(r["cx"] * size - 2.0, r["ymin"] - 1.0, r["cz"] * size - 2.0), Vector3(size + 4.0, r["ymax"] - r["ymin"] + 3.0, size + 4.0))
@@ -831,6 +833,7 @@ func _apply_layer_chunk(r: Dictionary) -> void:
 			nodes.append(dc)
 			_decal_count += 1
 	L["loaded"][key] = nodes
+	L["counts"][key] = r["count"]
 	stats[L["stat"]] += r["count"]
 
 func _job(kind: String, li: int, cx: int, cz: int) -> void:
@@ -875,8 +878,11 @@ func _update_streams() -> void:
 			var centre := Vector2((key.x + 0.5) * size, (key.y + 0.5) * size)
 			if centre.distance_to(p) > radius + size * 1.4 or alt > max_alt:
 				for nd in L["loaded"][key]:
-					nd.queue_free()
+					if is_instance_valid(nd):
+						nd.queue_free()
 				L["loaded"].erase(key)
+				stats[L["stat"]] -= int(L["counts"].get(key, 0))   # stats = instances currently loaded
+				L["counts"].erase(key)
 
 func _process(dt: float) -> void:
 	if data == null or cam == null:
