@@ -22,6 +22,7 @@ const PlayerInput := preload("res://game/player/player_input.gd")
 const Pointer := preload("res://game/player/pointer.gd")
 const Gesture := preload("res://game/player/pointer_gesture.gd")
 const ChaseCamera := preload("res://game/player/chase_camera.gd")
+const CameraSettings := preload("res://game/player/camera_settings.gd")
 const FlightMode := preload("res://game/player/flight_mode.gd")
 const ActorHost := preload("res://game/actors/actor_host.gd")
 const StageUI := preload("res://game/stage/stage_ui.gd")
@@ -887,6 +888,7 @@ func _profile__update_camera(dt: float) -> void:
 		enemy = {"x": e.x, "z": e.z}
 	var vp := get_viewport().get_visible_rect().size
 	chase.kick = bool(Game.settings.get("camera/kick", true))
+	CameraSettings.apply(chase, Game.settings)          # the player's camera settings, live (a slider drag shows at once)
 	chase.top_speed = _run_top_speed()
 	chase.mouse_walk = player_input.destination != null      # walking to a click or following the mouse: the camera does not turn for it
 	# An explicit cut (a teleport, a respawn, a return from the editor): the eased camera state restarts instead of gliding across the map.
@@ -895,7 +897,7 @@ func _profile__update_camera(dt: float) -> void:
 		chase.cut()
 	_cam_prev_player = here
 	var r: Dictionary = chase.update({"x": p.pos.x, "z": p.pos.z, "yaw": p.yaw, "speed": p.speed, "vx": p.vel.x, "vz": p.vel.z}, enemy, fighting, dt, vp.x / maxf(vp.y, 1.0))
-	camera.fov = 48.0 + float(r.fov_add)
+	camera.fov = chase.fov_base + float(r.fov_add)
 	camera.near = clampf(float(r.distance) * 0.012, 0.05, 40.0)       # keep the depth buffer precise at 3 km
 	var in_cave: bool = cave_site != null and cave_site.on and cave_site.zone(p.pos.x, p.pos.z) != 0
 	_cave_k = lerpf(_cave_k, 1.0 if in_cave else 0.0, 1.0 - exp(-dt / CAVE_BLEND_TAU) if dt > 0.0 else 1.0)       # the cave's close camera blends in and out, it never cuts
@@ -1029,8 +1031,46 @@ func _unhandled_input(event: InputEvent) -> void:
 		chase.zoom(1.0)
 	elif event.is_action_pressed("camera_reset"):
 		chase.reset_behind()
+	elif event is InputEventKey and _camera_view_key(event as InputEventKey):
+		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
 		_on_button(event as InputEventMouseButton)
+
+## Saved views (3 slots) and the landscape/close toggle. Keys: 7 8 9 recall, Alt+7 8 9 save, C landscape <-> close. Cuts, no animation.
+func _camera_view_key(e: InputEventKey) -> bool:
+	if not e.pressed or e.echo or Game.movement_blocked():
+		return false
+	for i in CameraSettings.SLOTS:
+		if e.is_action_pressed("camera_save_%d" % (i + 1), false, true):
+			CameraSettings.save_view(chase, Game.settings, i + 1)
+			Game.save_settings()
+			if stage_ui != null:
+				stage_ui.ui.show_message(Strings.t("view_saved", [i + 1]))
+			return true
+		if e.is_action_pressed("camera_view_%d" % (i + 1), false, true):
+			if CameraSettings.recall_view(chase, Game.settings, i + 1):
+				Game.save_settings()
+			return true
+	if e.is_action_pressed("camera_landscape", false, true):
+		var landscape: bool = absf(chase.z_target - float(CameraSettings.preset("landscape").z)) < 1e-4 and chase.dist_mul > 1.2
+		CameraSettings.use_preset(chase, Game.settings, "close" if landscape else "landscape")
+		Game.save_settings()
+		return true
+	return false
+
+## The camera page of the menu: a preset, reset, or a saved view slot.
+func camera_menu_action(id: String) -> void:
+	if chase == null:
+		return
+	if id == "reset":
+		CameraSettings.reset(chase, Game.settings)
+	elif id in ["landscape", "close"]:
+		CameraSettings.use_preset(chase, Game.settings, id)
+	elif id.begins_with("save_"):
+		CameraSettings.save_view(chase, Game.settings, int(id.substr(5)))
+	elif id.begins_with("go_"):
+		CameraSettings.recall_view(chase, Game.settings, int(id.substr(3)))
+	Game.save_settings()
 
 func _on_button(e: InputEventMouseButton) -> void:
 	if e.button_index == MOUSE_BUTTON_LEFT:

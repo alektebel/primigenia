@@ -35,7 +35,25 @@ var z := Z_CHASE                 # eased
 var z_target := Z_CHASE
 var strategic_distance := 3000.0 # m at z = 1 (the island; the island sets it from its size)
 var map_center := Vector2.ZERO   # where the strategic view looks (XZ)
-var free_orbit := false          # setting camera/free_orbit: the camera never returns behind by itself
+var free_orbit := false          # setting camera/free_orbit: the camera never returns behind by itself (same as follow_mode FOLLOW_STAYS)
+# Player-set camera (docs/briefs/camera-free.md). Every default below is today's behaviour: a camera with these values is bit-identical to before.
+const FOLLOW_RETURNS := 0        # after an orbit the camera comes back behind the creature (today)
+const FOLLOW_STAYS := 1          # it stays where the player put it
+const FOLLOW_RUNNING := 2        # it comes back behind only while the creature runs, or in a fight
+const RUN_SHARE := 0.5           # share of the top speed that counts as running for FOLLOW_RUNNING (starting value; test: test_camera "follow")
+var follow_mode := FOLLOW_RETURNS   # the class keeps the old behaviour; the game's default is `stays` (camera_settings.gd DEFAULTS, owner 2026-11-25)
+var dist_mul := 1.0              # x the zoom curve's distance (not at the strategic map)
+var height_deg := 0.0            # degrees added to the camera elevation (not at the strategic map)
+var tilt_deg := 0.0              # look-ahead tilt: the view is aimed this many degrees above the creature (the horizon sits higher), clamped to keep the creature in frame
+var side := 0.0                  # -1 creature to the left of the frame, 0 centre, +1 to the right (clamped like the tilt)
+var fov_base := 48.0             # degrees, vertical field of view of the chase view
+var turn_smooth := 1.0           # x the time the follow takes to turn behind the creature
+var keep_angle := false          # the wheel zooms along the distance only: the pitch does not follow the zoom curve
+var invert_y := false
+var sensitivity := 1.0
+const FRAME_MARGIN := 0.85       # the creature's head, feet and flanks stay within this share of the half frame
+const SIDE_SHARE := 0.5          # side = +-1 turns the view by the angle that puts the creature this share of the way to the frame edge
+var _stay := false               # this frame: the camera does not return by itself
 var mouse_walk := false          # the creature walks to a left click / follows the mouse: no auto-turn of the camera for that
 var orbit_active := false        # the mouse is dragging the camera right now
 var _orbited := false            # the player has orbited: the way back may pass the 110 deg "towards the camera" limit
@@ -158,9 +176,9 @@ static func icon_alpha_at(zz: float) -> float:
 
 # ---- input ---------------------------------------------------------------------------------------
 func orbit(dx: float, dy: float) -> void:
-	yaw -= dx * 0.006
-	view_yaw -= dx * 0.006
-	orbit_pitch = clampf(orbit_pitch + dy * 0.004, ORBIT_PITCH_MIN, ORBIT_PITCH_MAX)
+	yaw -= dx * 0.006 * sensitivity
+	view_yaw -= dx * 0.006 * sensitivity
+	orbit_pitch = clampf(orbit_pitch + dy * 0.004 * sensitivity * (-1.0 if invert_y else 1.0), ORBIT_PITCH_MIN, ORBIT_PITCH_MAX)
 	manual = ORBIT_HOLD
 	_orbited = true
 	_reset = false
@@ -178,6 +196,24 @@ func set_zoom(zz: float, immediate: bool = false) -> void:
 		z = z_target
 		distance = curve_distance(z)
 
+# The pose of the view as the player left it, relative to the creature's heading, so it can be recalled later.
+func view_state() -> Dictionary:
+	var ref := (float(_last_player_yaw) if _last_player_yaw != null else yaw) + PI
+	return {"z": z_target, "orbit_pitch": orbit_pitch, "yaw_rel": wrapf(yaw - ref, -PI, PI)}
+
+# A cut (no easing): the same z, pitch and angle to the creature as when the view was saved.
+func apply_view(v: Dictionary) -> void:
+	var ref := (float(_last_player_yaw) if _last_player_yaw != null else yaw) + PI
+	yaw = ref + float(v.get("yaw_rel", 0.0))
+	view_yaw = yaw
+	orbit_pitch = float(v.get("orbit_pitch", 0.0))
+	set_zoom(float(v.get("z", z_target)), true)
+	manual = ORBIT_HOLD
+	_orbited = true
+	_reset = false
+	yaw_rate = 0.0
+	cut()
+
 # Home / middle click: back behind the creature at the default distance.
 func reset_behind() -> void:
 	_reset = true
@@ -189,7 +225,8 @@ func reset_behind() -> void:
 func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float = 1.6) -> Dictionary:
 	_clock += dt
 	var moving: bool = float(player.speed) > 0.4
-	if moving and not orbit_active and not free_orbit:
+	_stay = free_orbit or follow_mode == FOLLOW_STAYS or (follow_mode == FOLLOW_RUNNING and not (float(player.speed) > RUN_SHARE * top_speed or fighting or fight_blend > 0.3))
+	if moving and not orbit_active and not _stay:
 		manual = maxf(0.0, manual - dt)       # the orbit holds while you stand still; it counts down while you move
 	elif orbit_active:
 		manual = ORBIT_HOLD
@@ -201,16 +238,30 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 	else:
 		z = z_target
 	z = z_target if absf(z_target - z) < 1e-4 else clampf(z, 0.0, 1.0)
-	distance = curve_distance(z)
+	distance = curve_distance(z) * _dist_k()
+	if dist_mul < 1.0 or fov_base < 48.0:
+		# a closer or narrower view never crops the creature: keep at least the distance that frames its height (or today's, widened for a narrower lens, if that is nearer)
+		var lh := maxf(height * look_height(), 0.8)         # the look-at point is never lower than 0.8 m above the ground
+		var need := maxf(lh, height - lh) / (tan(deg_to_rad(fov_base) * 0.5) * FRAME_MARGIN)
+		var ref := curve_distance(z) * maxf(1.0, tan(deg_to_rad(24.0)) / tan(deg_to_rad(fov_base) * 0.5))
+		distance = maxf(distance, minf(ref, need))
 	# the orbit pitch goes back with the yaw (not while standing still, not in free orbit)
-	if (_reset or (moving and manual == 0.0 and not free_orbit)) and not orbit_active:
+	if (_reset or (moving and manual == 0.0 and not _stay)) and not orbit_active:
 		if dt > 0.0:
 			orbit_pitch += clampf(-orbit_pitch * (1.0 - exp(-dt / 0.5)), -PITCH_RETURN * dt, PITCH_RETURN * dt)
 		else:
 			orbit_pitch = 0.0
-	look_pitch = clampf(curve_pitch(z) + orbit_pitch, LOOK_MIN, MAX_PITCH)
-	pitch = maxf(look_pitch, FLOOR_PITCH)
 	var mb := map_blend()
+	var base_pitch := curve_pitch(z)
+	if keep_angle:
+		base_pitch = lerpf(curve_pitch(Z_CHASE), base_pitch, smoothstep(0.7, 1.0, z))      # the wheel moves the distance only, until the map
+	var raise := deg_to_rad(height_deg) * (1.0 - mb)
+	if raise < 0.0:
+		base_pitch = maxf(base_pitch + raise, FLOOR_PITCH)      # the height setting never tips the view up past the creature (looking at the sky is the orbit's)
+	else:
+		base_pitch += raise
+	look_pitch = clampf(base_pitch + orbit_pitch, LOOK_MIN, MAX_PITCH)
+	pitch = maxf(look_pitch, FLOOR_PITCH)
 	var h := height
 	# the discrete first-order follow (player moved first, then eased) lags by dt (1-k)/k = about tau - dt/2: lead by exactly that
 	var kf := 1.0 - exp(-dt / POS_TAU) if dt > 0.0 else 1.0
@@ -226,7 +277,7 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 		tgt.z = lerpf(tgt.z, map_center.y, mb)
 		tgt.y = lerpf(tgt.y, ground.call(tgt.x, tgt.z), mb)
 	fight_blend = lerpf(fight_blend, 1.0 if fighting else 0.0, 1.0 - exp(-dt / 0.25) if dt > 0.0 else 1.0)
-	view_yaw = yaw + fight_blend * 0.85
+	view_yaw = yaw + (0.0 if _stay else fight_blend * 0.85)       # a fight turns the view only in a returning mode
 	var desired := distance * (1.25 if aspect < 0.7 else 1.0)
 	var kick_goal := clampf((float(player.speed) - 0.8 * top_speed) / (0.2 * top_speed), 0.0, 1.0) if kick else 0.0
 	_kick_k = lerpf(_kick_k, kick_goal, 1.0 - exp(-dt / 0.3) if dt > 0.0 else 1.0)
@@ -235,9 +286,10 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 	_burst_k = lerpf(_burst_k, clampf((accel_p - 1.5) / 3.0, 0.0, 1.0) if kick else 0.0, 1.0 - exp(-dt / 0.15) if dt > 0.0 else 1.0)
 	fov_add = KICK_FOV * _kick_k + BURST_FOV * _burst_k - 8.0 * smoothstep(0.7, 1.0, z)       # a flatter, map-like view at the far end
 	desired *= 1.0 + KICK_BOOM * _kick_k
-	desired *= 1.0 + 0.6 * _air_k
-	fov_add += 8.0 * _air_dive_k
-	if fighting and enemy != null:
+	if not _stay:
+		desired *= 1.0 + 0.6 * _air_k             # flight pulls the view back and widens it in a dive, only in a returning mode (the look-at still follows the flyer)
+		fov_add += 8.0 * _air_dive_k
+	if fighting and enemy != null and not _stay:
 		tgt.x = (player.x + enemy.x) / 2.0
 		tgt.z = (player.z + enemy.z) / 2.0
 		tgt.y = (ground.call(player.x, player.z) + ground.call(enemy.x, enemy.z)) / 2.0 + h * 1.5
@@ -306,7 +358,58 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 	if look_pitch < pitch:
 		var f := -look_pitch
 		aim = pos + Vector3(-sin(view_yaw) * cos(f), sin(f), -cos(view_yaw) * cos(f)) * 20.0
+	# Look-ahead tilt and side offset: they only turn the aim (never the position), and are scaled down until the creature is inside the frame.
+	if (tilt_deg != 0.0 or side != 0.0) and mb < 1.0:
+		var fov_deg := fov_base + fov_add
+		var half_v := deg_to_rad(fov_deg) * 0.5
+		var half_h := atan(tan(half_v) * maxf(aspect, 0.2))
+		var feet_y: float = lerpf(gy_p, maxf(air_y, gy_p), _air_k)
+		var pts: Array = [Vector3(player.x, feet_y, player.z), Vector3(player.x, feet_y + h, player.z)]
+		var fwd0 := (aim - pos).normalized()
+		var right0 := fwd0.cross(Vector3.UP)
+		right0 = Vector3(1, 0, 0) if right0.length() < 1e-4 else right0.normalized()
+		pts.append(Vector3(player.x, feet_y + h * 0.5, player.z) + right0 * h * 0.6)
+		pts.append(Vector3(player.x, feet_y + h * 0.5, player.z) - right0 * h * 0.6)
+		var kmb := 1.0 - mb
+		var sc := 1.0
+		var best := aim
+		for i in 7:
+			best = _offset_aim(pos, aim, tilt_deg * sc * kmb, side * sc * kmb, half_h)
+			if _in_frame(pos, best, pts, half_v, half_h):
+				break
+			sc = maxf(0.0, sc - 0.2) if i < 5 else 0.0
+			if i == 6:
+				best = aim
+		aim = best
 	return {"fov_add": fov_add, "position": pos, "target": tv, "aim": aim, "look_pitch": look_pitch, "yaw": view_yaw, "pitch": pitch, "distance": boom, "actual_distance": length, "z": z, "roll": roll}
+
+func _dist_k() -> float:
+	return lerpf(1.0, dist_mul, 1.0 - map_blend())
+
+# The aim turned up by `tilt` degrees and towards one side (`sd` in -1..1: + puts the creature right of the centre).
+func _offset_aim(pos: Vector3, aim: Vector3, tilt: float, sd: float, half_h: float) -> Vector3:
+	var v := aim - pos
+	var len := maxf(v.length(), 1.0)
+	var f := v.normalized()
+	var p := asin(clampf(f.y, -1.0, 1.0)) + deg_to_rad(tilt)
+	var y := atan2(f.x, f.z) + sd * atan(tan(half_h) * SIDE_SHARE)
+	p = clampf(p, -1.45, 1.45)
+	return pos + Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p)) * len
+
+# True when every point is inside the frame (a margin of FRAME_MARGIN of the half angle) seen from `pos` looking at `aim`.
+func _in_frame(pos: Vector3, aim: Vector3, pts: Array, half_v: float, half_h: float) -> bool:
+	var f := (aim - pos).normalized()
+	var r := f.cross(Vector3.UP)
+	r = Vector3(1, 0, 0) if r.length() < 1e-4 else r.normalized()
+	var u := r.cross(f).normalized()
+	for q: Vector3 in pts:
+		var d := q - pos
+		var dz := d.dot(f)
+		if dz <= 0.05:
+			return false
+		if absf(d.dot(r) / dz) > tan(half_h) * FRAME_MARGIN or absf(d.dot(u) / dz) > tan(half_v) * FRAME_MARGIN:
+			return false
+	return true
 
 # The boom length the view can have along (yaw, pitch) from the look-at point `tv`: terrain and props, seen from the look-at point
 # and from the creature's body and head (so a low rock or bush between camera and body counts, not only one on the aim line).
@@ -375,11 +478,11 @@ func _follow(player: Dictionary, dt: float) -> void:
 	var away_max := PI if _orbited else AWAY_MAX       # after an orbit the way back behind the creature is allowed to pass 110 deg
 	if _reset:
 		w_goal = clampf(e / YAW_TAU, -YAW_MAX, YAW_MAX)
-	elif air and manual == 0.0 and not free_orbit and absf(e) < away_max:
+	elif air and manual == 0.0 and not _stay and absf(e) < away_max:
 		# flying: the view follows the flight path continuously (a steady turn never counts as "steady" on the ground), smooth lag
-		w_goal = clampf(e / AIR_YAW_TAU, -YAW_MAX, YAW_MAX)
-	elif player.speed > 0.4 and manual == 0.0 and not free_orbit and not mouse_walk and absf(_player_rate) < PIVOT_RATE and absf(e) < away_max and steady:
-		w_goal = clampf(e / YAW_TAU, -YAW_MAX, YAW_MAX)
+		w_goal = clampf(e / (AIR_YAW_TAU * turn_smooth), -YAW_MAX, YAW_MAX)
+	elif player.speed > 0.4 and manual == 0.0 and not _stay and not mouse_walk and absf(_player_rate) < PIVOT_RATE and absf(e) < away_max and steady:
+		w_goal = clampf(e / (YAW_TAU * turn_smooth), -YAW_MAX, YAW_MAX)
 	if manual > 0.0 and not _reset:
 		yaw_rate = 0.0
 	else:
