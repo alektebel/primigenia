@@ -3,6 +3,7 @@ extends SceneTree
 # Each test script exposes `func run(t)`, where t offers check()/eq()/exec().
 
 const TESTS := [
+	"res://game/tests/test_first_loop.gd",
 	"res://game/tests/test_terrain.gd",
 	"res://game/tests/test_world.gd",
 	"res://game/tests/test_field.gd",
