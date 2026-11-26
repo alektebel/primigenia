@@ -121,6 +121,7 @@ int cp_stage_evolve(CpStageWorld *w,const CpLineageForm *f){
  memset(w->ancestry.residence,0,sizeof w->ancestry.residence);w->ancestry.n_residence=0;memset(w->ancestry.perk_serial,0,sizeof w->ancestry.perk_serial);
  w->player.profile=next->form.profile;w->player.hp=f->profile.hp;w->player.stamina=f->profile.stamina;
  w->setup.player=next->form.profile;cp_combat_loadout_starter(&w->loadout,&f->profile);
+ cp_stage_pack_clear(w);   /* A108: a new body, a new pack (the bonds stay, the slots are free) */
  w->hash=cp_stage_hash(w);return 0;
 }
 static void ah_u32(uint64_t *h,uint32_t v){for(int i=0;i<4;i++){*h^=(uint8_t)(v>>(i*8));*h*=1099511628211ULL;}}

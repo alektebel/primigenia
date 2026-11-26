@@ -48,6 +48,7 @@ func _run() -> void:
 	raw = H.load_raw()
 	_t_clock()
 	_t_feed()
+	_t_pack_feed()
 	_t_data()
 	await _t_body_map()
 	await _t_plumbing()
@@ -119,6 +120,27 @@ func _marks(sf, feed, ticks: int, id := 0) -> Array:
 		var s: Dictionary = feed.read(sf.prev, sf.cur, 0.0)
 		out.append(s[id].marks.duplicate())
 	return out
+
+## A108: a fight with friends. The C side numbers the fighters (world_id: 0 the player, 1 the wild one, 2.. friends, -1 a friend that left) and
+## says whom each goes for; the feed follows those ids, and a hit between two friends' side and the wild one reaches both bodies.
+func _t_pack_feed() -> void:
+	print("-- feed with friends")
+	var feed := Feed.new()
+	var idle := {"move": -1, "phase": 0, "phase_tick": 0, "phase_length": 0}
+	var bite := {"move": 0, "phase": 1, "phase_tick": 1, "phase_length": 3}
+	var cur := {
+		"active": 1, "entities": [{"dead": false}, {"dead": false}, {"dead": false}, {"dead": false}],
+		"combat": {"tick": 7, "projectiles": [], "events": [{"type": 1, "a": 2, "b": 1, "move": 0, "amount": 6.0}, {"type": 1, "a": 1, "b": 2, "move": 0, "amount": 4.0}],
+			"fighters": [idle.merged({"world_id": 0, "target": 2}, true), idle.merged({"world_id": 2, "target": 3}, true), bite.merged({"world_id": 3, "target": 2}, true), idle.merged({"world_id": -1, "target": -1}, true)]}}
+	var out: Dictionary = feed.read({}, cur, 0.0)
+	check(out[3].in_fight and out[3].move == 0 and out[3].phase == 1 and out[3].fighter == 2, "a friend (world id 3) is a fighter of its own, in its move")
+	check(out[3].target_id == 2 and out[0].target_id == 2 and out[2].target_id == 3, "each fighter points at the world id the sim says it is going for")
+	check(not out[1].in_fight, "an entity that is not in the fight is not a fighter, whatever its index")
+	check(out[3].events.size() == 2 and out[2].events.size() == 2, "a hit between a friend and the wild one reaches both bodies, by world id")
+	var solo := {"active": 0, "entities": [{"dead": false}, {"dead": false}], "combat": {"tick": 9, "projectiles": [], "events": [],
+		"fighters": [idle.merged({"move": 1, "phase": 1, "phase_tick": 0, "phase_length": 2}, true), idle]}}
+	var o2: Dictionary = Feed.new().read({}, solo, 0.0)
+	check(o2[0].in_fight and o2[1].in_fight and o2[0].target_id == 1 and o2[1].target_id == 0, "a feed without world ids is the two-fighter fight of before")
 
 func _t_feed() -> void:
 	print("-- feed")
