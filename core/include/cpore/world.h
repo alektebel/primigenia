@@ -22,7 +22,7 @@
 #define CP_STAGE_GRACE_TICKS 600 /* 60 seconds at 10 Hz */
 #define CP_STAGE_WAKE_RADIUS 6.f
 #define CP_STAGE_WAKE_TICKS 150 /* 15 seconds since the last approach */
-#define CP_STAGE_SNAPSHOT_VERSION 17   /* 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
+#define CP_STAGE_SNAPSHOT_VERSION 18   /* 18: nests (FL2, CpStageNests and setup.nests); 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
 /* A31 fall damage: 10 HP per metre beyond the safe drop, capped at 60 % of max HP unless the fall is free (air above 2x the safe drop). */
 #define CP_FALL_CAP_PERMILLE 600
 #define CP_FALL_FREE_X 2
@@ -132,6 +132,22 @@ typedef struct {
  * `radius` m. Inside it the walkable ground is flat at `floor` (the heightfield cannot represent a hollow). */
 typedef struct { int32_t on; float x,z,fx,fz,floor,half,length,radius; } CpStageCave;
 enum { CP_SECRETS_SHARDS=1, CP_SECRETS_CAVE=2 };   /* setup.secrets bits; the route tests use the cave alone (the shard placement walks the whole island) */
+/* FL2 nests (core/src/stage_nest.c; docs/briefs/first-loop-2.md). A nest is a place with hp that its members defend. Target ids 3200+k
+ * (the fossil nodes are 3000+, shards 3100+). HOME (the player's siblings, FL7) is never a target. */
+#define CP_NEST_MAX 4
+#define CP_NEST_ID 3200
+#define CP_NEST_REACH 1.5f        /* metres beyond the body radius at which the player bites the mound (starting value) */
+#define CP_NEST_ORDER_R 40.f      /* a bite order is refused from farther than this (the player walks the last stretch) */
+#define CP_NEST_DEFEND_R 25.f     /* a living member within this of the player starts a fight at a bite (A158) */
+#define CP_NEST_FLEE_DIST 250.f   /* survivors run this far from the nest, then they are gone */
+#define CP_NEST_BITE_TICKS 40     /* ticks between bites on a mound (starting value: 25-35 bites, about 2 min of biting; the e2e checks it) */
+#define CP_NEST_FLEE_HIDE 400     /* ... or, this many ticks after the break, as soon as it is CP_NEST_FLEE_FAR from the player (out of sight) */
+#define CP_NEST_FLEE_FAR 60.f
+#define CP_NEST_FLEE_MAX 900      /* ... or after this many ticks since the break whatever happens, so a blocked runner cannot stay for ever */
+enum { CP_NEST_HOME, CP_NEST_GRAZER, CP_NEST_RAIDER };
+enum { CP_NEST_ALIVE, CP_NEST_BROKEN };
+/* setup: `members` is a bit mask of wild indices (0-based, as in setup.wild), `leader` a wild index or -1 */
+typedef struct { int32_t kind; float x,z,hp; int32_t leader; uint32_t members; } CpStageNestSpawn;
 typedef struct {
     uint32_t seed,terrain_seed;
     int32_t terrain,n,n_obstacles;
@@ -144,6 +160,8 @@ typedef struct {
     int32_t secrets;                 /* CP_SECRETS_* bits (FIELD only): 1 place the meteor shards from the island field, 2 open the cave chamber */
     int32_t start_clock;             /* world clock at tick 0 (0 = midnight, 3000 = 06:00); the game starts in the morning */
     CpStageCave cave;                /* the hidden cave entrance record (terrain caves[0]); chamber is derived from it */
+    int32_t n_nests;                 /* FL2: 0 = no nests, and then nothing below touches the simulation or its hash */
+    CpStageNestSpawn nests[CP_NEST_MAX];
 } CpStageSetup;
 typedef struct {
     int32_t verb,target,move,dir,sprint;
@@ -211,7 +229,10 @@ enum { CP_STAGE_EV_HIT=1, CP_STAGE_EV_KILL, CP_STAGE_EV_DEATH, CP_STAGE_EV_RESPA
        CP_STAGE_EV_DUG,        /* numeric id 30: target = hole index, move = CP_FIND_* (-1 = the dig was interrupted), value = bed index or -1, x/z = the hole */
        CP_STAGE_EV_MOVE_USED,  /* numeric id 31: the player started a combat move: move = move id, value = 1 */
        CP_STAGE_EV_FRIEND_JOINED,  /* numeric id 32 (A108): by = the companion's world id, target = the enemy's, move = pack slot 0..2 */
-       CP_STAGE_EV_FRIEND_LEFT };  /* numeric id 33: by = companion, target = enemy, move = CP_PACK_LEFT_* (3 = it died), value = its hp, x/z = where */
+       CP_STAGE_EV_FRIEND_LEFT,    /* numeric id 33: by = companion, target = enemy, move = CP_PACK_LEFT_* (3 = it died), value = its hp, x/z = where */
+       CP_STAGE_EV_NEST,           /* numeric id 34 (FL2): target = nest id 3200+k; move 0 = a bite (value = hp left), 1 = broken, 2 = a member gone for good (by = its world id); x/z = where */
+       CP_STAGE_EV_RAID,           /* numeric id 35: reserved for FL3 (raid), nothing emits it yet */
+       CP_STAGE_EV_BEAT };         /* numeric id 36: reserved for FL4 (befriend beat), nothing emits it yet */
 
 enum { CP_STAGE_BLOCK_NONE, CP_STAGE_BLOCK_CLIFF, CP_STAGE_BLOCK_WATER, CP_STAGE_BLOCK_EDGE,
        CP_STAGE_BLOCK_CREATURE, CP_STAGE_BLOCK_UNREACHABLE, CP_STAGE_BLOCK_OBSTACLE };
@@ -270,7 +291,7 @@ typedef struct {
 /* Part ids are stable catalogue indices, shared by the codex and lineage ledger. */
 #define CP_STAGE_PART_COUNT 49   /* 47 (moves/recipes) + wing_vane, fire_gland (first-quest) */
 #define CP_STAGE_PART_NODES 8
-enum { CP_PART_KILL, CP_PART_ALLY, CP_PART_CARCASS, CP_PART_FOSSIL, CP_PART_OLD_CARCASS };
+enum { CP_PART_KILL, CP_PART_ALLY, CP_PART_CARCASS, CP_PART_FOSSIL, CP_PART_OLD_CARCASS, CP_PART_NEST /* FL2: found by breaking a raider nest */ };
 typedef struct { const char *id; int cost,mouth,charge,spit,tail,guard; } CpStagePartDef;
 extern const CpStagePartDef CP_STAGE_PARTS[CP_STAGE_PART_COUNT];
 extern const uint16_t CP_STAGE_PART_MOVES[CP_STAGE_PART_COUNT]; /* C2 morphology requirements */
@@ -363,6 +384,22 @@ typedef struct {
     int32_t foe;                         /* combat index the wild goes for (0 = the player) */
     float threat[CB_MAX_CREATURES];      /* damage each fighter dealt to the wild, decaying */
 } CpStagePack;
+/* FL2 nest state. The fields FL3 (raids, egg) and FL4 (beats, call, scatter) will use are present and zero now, so those briefs need no
+ * snapshot bump. Hashed only once `used` (a setup with nests). */
+typedef struct {
+    int32_t kind,state,leader;
+    uint32_t members,fleeing,gone;       /* bit masks of wild indices */
+    int32_t broke_t;                     /* ticks since it broke */
+    float x,z,hp,hp_max;
+    int32_t beat,beat_t,call[4],call_n,call_i,scatter_t,raid_t,raid_kind,raider,eggs_held;
+    float food_x,food_z;
+    int32_t food_left;
+} CpStageNest;
+typedef struct {
+    int32_t used,n,bite_cd;              /* bite_cd: ticks until the player can bite a mound again */
+    CpRng rng;                           /* seed ^ 0x4e455354 ("NEST") */
+    CpStageNest nest[CP_NEST_MAX];
+} CpStageNests;
 typedef struct {
     CpStageSetup setup;
     CpRng spawn_rng,roam_rng;
@@ -405,6 +442,7 @@ typedef struct {
     CpStageDig dig;                  /* first-quest: fossil beds, holes, the dig in progress (snapshot 9) */
     uint32_t grace_until,wake_until[CP_STAGE_MAX_WILD]; /* v8 AI clocks; zero keeps legacy hashes */
     CpStagePack pack;                /* A108 (snapshot 17) */
+    CpStageNests nests;              /* FL2 (snapshot 18) */
     const CpStageField *field;       /* not owned, not in the snapshot, set by cp_stage_attach_field */
 } CpStageWorld;
 /* Speed factor of the ground at (x,z) from the field's cover (1 off the field, without cover, or with both tunings 0). */
@@ -519,6 +557,19 @@ void cp_stage_ack_events(CpStageWorld *w);
 typedef struct { uint32_t tick; CpStageInput input; } CpStageLogEntry;
 uint64_t cp_stage_replay(const CpStageSetup *setup,const CpStageLogEntry *log,
                          int count,uint32_t ticks,uint64_t *hashes);
+/* --- FL2 nests (core/src/stage_nest.c; the walk, the fight start and the flight are in stage_world.c) --- */
+int cp_stage_nest_valid(const CpStageSetup *s);
+void cp_stage_nest_reset(CpStageWorld *w);
+int cp_stage_nest_gone(const CpStageWorld *w,int index);       /* wild index: a survivor of a broken nest, hidden for good */
+int cp_stage_nest_fleeing(const CpStageWorld *w,int index);
+int cp_stage_nest_of_target(const CpStageWorld *w,int target); /* nest index of an id 3200+k, or -1 */
+int cp_stage_nest_targetable(const CpStageWorld *w,int k);
+float cp_stage_nest_reach(const CpStageWorld *w);              /* centre-to-centre distance at which the player bites */
+int cp_stage_nest_order(const CpStageWorld *w,const CpStageInput *a);   /* 0 or the error code of an ATTACK on a nest */
+int cp_stage_nest_bite(CpStageWorld *w,int k);                 /* -1 not ready yet, else the defender (wild index) that starts a fight, or -2 */
+void cp_stage_nest_step(CpStageWorld *w);
+uint64_t cp_stage_nest_hash(const CpStageWorld *w);
+int cp_stage_nest_json(const CpStageWorld *w,char *out,size_t cap);   /* "[{id,kind,x,z,hp,hp_max,state,members:[ids],leader}]" */
 /* --- A108 pack (core/src/stage_pack.c; follow and fight in stage_world.c) --- */
 void cp_stage_pack_reset(CpStageWorld *w);
 int cp_stage_pack_add(CpStageWorld *w,int index);      /* wild index into the first free slot (0..2), or -1 (full, dead, already in) */
