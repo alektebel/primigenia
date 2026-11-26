@@ -116,7 +116,7 @@ func _rejections(t) -> void:
 	s.free_all()
 	s = Session.new()
 	s.start(_genome(), [{"kind": "dummy", "x": 0.0, "z": 3.0}])
-	s.stage.debug_now({"op": 3, "id": 1})
+	s.debug({"op": 3, "id": 1})
 	t.check(s.press_slot(0) != "", "no live target: the press is refused before C")
 	s.free_all()
 

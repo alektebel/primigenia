@@ -113,7 +113,7 @@ func _grant_parts() -> void:
 
 ## Same foes, same body, new world. The tracker keeps its counters (a session is many rounds); `clear_counters()` empties it.
 func reset() -> String:
-	return start(genome, foe_specs)
+	return load_preset(preset_id) if preset_id != "" else start(genome, foe_specs)
 
 func free_all() -> void:
 	if stage != null and is_instance_valid(stage):
@@ -158,6 +158,14 @@ func _provide() -> Dictionary:
 	if _was_active and not active:
 		pending = null
 	_was_active = active
+	# the player's own movement is read first: keys or a click-walk replace a standing attack (as stage_ui does)
+	var walk := {"verb": V_WAIT}
+	if keys_override != null:
+		walk = (keys_override as Callable).call()
+	elif move_input.is_valid():
+		walk = move_input.call()
+	if int(walk.get("verb", 0)) == 3 or int(walk.get("verb", 0)) == 2:
+		pending = null
 	var out := {"verb": 0}
 	if pending != null:
 		var tgt: int = int(pending.target)
@@ -169,14 +177,7 @@ func _provide() -> Dictionary:
 				out["dir"] = int(pending.get("hold", 0))
 			_last_input = out
 			return out
-	if keys_override != null:
-		out = (keys_override as Callable).call()
-	elif move_input.is_valid():
-		out = move_input.call()
-	else:
-		out = {"verb": V_WAIT}
-	if int(out.get("verb", 0)) == 3 or int(out.get("verb", 0)) == 2:
-		pending = null          # keys or a click-walk replace the attack
+	out = walk
 	_last_input = out
 	return out
 
@@ -195,6 +196,12 @@ func press_move(mv: int, hold := 0) -> String:
 	attack_log.append({"tick": int(stage.cur.tick), "move": mv, "target": selected})
 	pending = {"target": selected, "move": mv, "hold": hold}
 	return ""
+
+## A debug op applied between ticks (kill, heal, teleport): the result code, with the stage state refreshed so the next press sees it.
+func debug(op: Dictionary) -> int:
+	var rc: int = stage.debug_now(op)
+	stage.cur = stage.world.state()
+	return rc
 
 func select_next() -> void:
 	var n: int = stage.cur.entities.size()

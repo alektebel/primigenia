@@ -33,6 +33,7 @@ var paused_ui := false
 var journal_open := false # the field journal is open (key legend context "journal")
 var options_open := false # the F10 option HUD (devtools/tuning/options_hud.gd): game keys are suspended while it is open
 var console_open := false # the dev console (devtools/console) sets this while it has the keyboard
+var ring_args: Dictionary = {}          # {preset} for the fight ring (devtools/ring), set by goto_ring (F10 > World > fight ring)
 var zoo_args: Dictionary = {}           # {morphs, course} for the locomotion zoo (devtools/zoo), set by the `zoo` console command
 var pending_scenario: Dictionary = {}   # a read() scenario (devtools/scenario.gd) the island applies once it is built
 var startup_error := ""                 # set when a --scenario could not be loaded (read by the agent server and tests)
@@ -303,6 +304,11 @@ func goto_zoo(morphs: Array = [], course: String = "all", run: float = 1.0) -> v
 	zoo_args = {"morphs": morphs, "course": course} if not morphs.is_empty() else {"course": course}
 	zoo_args["run"] = run
 	get_tree().change_scene_to_file("res://devtools/zoo/zoo.tscn")
+
+func goto_ring(preset: String = "dummy") -> void:
+	park_island()
+	ring_args = {"preset": preset}
+	get_tree().change_scene_to_file("res://devtools/ring/ring.tscn")
 
 func goto_studio() -> void:
 	park_island()

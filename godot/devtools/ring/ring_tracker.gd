@@ -258,7 +258,7 @@ func _open_cycle(cur: Dictionary, f0: Dictionary, foe_id: int) -> void:
 	if press_t.is_empty() or int(press_t.move) != move or bool(press_t.get("judged", false)):
 		# a cycle the player did not press this move for (a chained peck, a repeat of another move): an implicit press
 		if not press_t.is_empty() and int(press_t.cycles) == 0:
-			_cancel_pending("replaced", cur)
+			_cancel_pending("replaced", cur)     # (a press already judged and logged is dropped silently there)
 		press_t = _new_pending(move, foe_id, cur, false)
 		press_t.tick = int(cur.tick) - 1
 		pending = press_t
@@ -332,11 +332,17 @@ func _close_cycle(cur: Dictionary, foe_id: int, forced := "") -> void:
 	var own_pending: bool = pending.is_empty() or int(pending.cycles) > 0     # a fresh explicit press made during the cycle stays
 	if own_pending and forced == "" and int(cur.get("active", -1)) >= 0 and order_verb == V_ATTACK:
 		pending = _new_pending(int(cur.order.get("move", move)), int(cur.order.get("target", foe_id)), cur, false)
+		# the repeat inherits where the target was during the cycle just ended: inside the reach then, so a target that is out by now left the range
+		var seen := float(cy.hit_gap) if int(cy.hit_tick) >= 0 else float(cy.start_gap)
+		pending.gap_min = minf(float(pending.gap_min), seen)
 	elif own_pending:
 		pending = {}
 
 func _cancel_pending(reason: String, state: Dictionary, close := true) -> void:
 	if pending.is_empty():
+		return
+	if close and bool(pending.get("judged", false)):
+		pending = {}          # already logged by _judge_stalled: one press, one cancel
 		return
 	var pd := pending
 	var c := _counters(int(pd.move))
