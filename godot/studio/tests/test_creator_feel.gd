@@ -35,6 +35,28 @@ func stepv(secs: float) -> void:
 	for i in int(round(secs / DT)):
 		view._process(DT)
 
+func motion(pos: Vector2, rel := Vector2.ZERO) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = pos
+	e.global_position = pos
+	e.relative = rel
+	ui._stage_input(e)
+
+func button(pos: Vector2, idx: int, pressed: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.position = pos
+	e.global_position = pos
+	e.button_index = idx
+	e.pressed = pressed
+	ui._stage_input(e)
+
+func drag(a: Vector2, b: Vector2, steps := 6) -> void:
+	motion(a)
+	button(a, MOUSE_BUTTON_LEFT, true)
+	for i in range(1, steps + 1):
+		motion(a.lerp(b, float(i) / steps), (b - a) / steps)
+	button(b, MOUSE_BUTTON_LEFT, false)
+
 func fresh(seed_name: String) -> void:
 	m.new_from_seed(seed_name)
 	ui.frame_creature()
@@ -58,6 +80,7 @@ func _init() -> void:
 	await t_idle()
 	await t_camera()
 	await t_attach()
+	await t_gizmo()
 	print("creator feel tests: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -298,3 +321,50 @@ func t_attach() -> void:
 	step(.3)
 	ok(ui._puff_fx.is_empty(), "the puff is gone after %.2f s" % ui.PUFF_LEN)
 	ok(ui.flash_alpha() == 0.0, "the flash is gone")
+
+# ------------------------------------------------------------------ 5 rotate / scale gizmo
+func t_gizmo() -> void:
+	print("item 5: rotate/scale gizmo")
+	await fresh("Merodeador")
+	var eye := 1
+	m.select(eye)
+	step(.3)
+	var size0: float = m.doc["parts"][eye]["size"]
+	var ring: MeshInstance3D = view._rings[0]
+	var tm: TorusMesh = ring.mesh
+	ok(is_equal_approx(ring.scale.x, view.GIZMO_R * size0), "ring radius is GIZMO_R x size: %.3f" % ring.scale.x)
+	ok(view.GIZMO_R / .32 > 1.4, "ring is %.2f x larger than before (.32 -> %.2f)" % [view.GIZMO_R / .32, view.GIZMO_R])
+	ok((tm.outer_radius - tm.inner_radius) * .5 >= .06, "ring line is twice as thick: %.3f of the radius (was .035)" % ((tm.outer_radius - tm.inner_radius) * .5))
+	var fill: MeshInstance3D = ring.get_node("Fill")
+	ok(fill != null and (fill.material_override as StandardMaterial3D).albedo_color.a > .05 and (fill.material_override as StandardMaterial3D).albedo_color.a < .3, "ring has a translucent fill")
+	ok(view._scale_grip.visible and view._rot_bead.visible, "scale grip and rotate bead are both shown")
+	var hs: Dictionary = ui._handles()
+	ok(hs.has("scale") and hs.has("rot"), "editor exposes both screen handles")
+	var gap: float = hs["scale"].distance_to(hs["rot"])
+	note("ring radius on screen: %.0f px, rot-to-grip %.0f px" % [hs["c"].distance_to(hs["rot"]), gap])
+	ok(gap > 30.0, "grip and bead do not overlap: %.0f px" % gap)
+	# hover shows the grip hot, drag outward grows the part, inward shrinks it, one undo step
+	motion(hs["scale"])
+	step(.3)
+	ok(view._grip_hot and view._scale_grip.scale.x > 1.3, "hovering the grip enlarges it")
+	var c: Vector2 = hs["c"]
+	drag(hs["scale"], c + (hs["scale"] - c) * 1.5)
+	var size1: float = m.doc["parts"][eye]["size"]
+	note("drag outward x1.5: size %.2f -> %.2f" % [size0, size1])
+	ok(absf(size1 / size0 - 1.5) < .08, "dragging the grip 1.5x outward grows the part 1.5x: %.2f" % (size1 / size0))
+	ok(m.validate()["ok"], "genome stays valid")
+	step(.2)
+	hs = ui._handles()
+	c = hs["c"]
+	drag(hs["scale"], c + (hs["scale"] - c) * .5)
+	var size2: float = m.doc["parts"][eye]["size"]
+	ok(size2 < size1 * .6 and size2 >= .1, "dragging inward shrinks it: %.2f" % size2)
+	ok(m.undo() and absf(m.doc["parts"][eye]["size"] - size1) < 1e-6, "a grip drag is one undo step")
+	for i in 3:
+		drag(ui._handles()["scale"], ui._handles()["c"] + (ui._handles()["scale"] - ui._handles()["c"]) * 3.0)
+	ok(m.doc["parts"][eye]["size"] <= 2.2 + 1e-6, "size stays under the genome maximum")
+	# the rotate bead still works on the larger ring
+	hs = ui._handles()
+	var rot0: float = m.doc["parts"][eye].get("rot", 0.0)
+	drag(hs["rot"], hs["c"] + Vector2(hs["rot"].y - hs["c"].y, -(hs["rot"].x - hs["c"].x)).normalized() * hs["c"].distance_to(hs["rot"]), 8)
+	ok(absf(float(m.doc["parts"][eye].get("rot", 0.0)) - rot0) > .3, "the rotate bead still turns the part")

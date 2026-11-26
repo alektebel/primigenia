@@ -2023,6 +2023,9 @@ func _handles() -> Dictionary:
 			out["rot"] = camera.unproject_position(bp)
 		else:
 			out["rot"] = c + Vector2(cos(p.get("rot", 0.0)), -sin(p.get("rot", 0.0))) * 52.0
+		var gp: Vector3 = view.scale_handle_pos(model.selected)
+		if gp != Vector3.ZERO and not camera.is_position_behind(gp):
+			out["scale"] = camera.unproject_position(gp)
 		out["tilt"] = c + Vector2(-64.0, -p.get("tilt", 0.0) * 40.0)
 	return out
 
@@ -2121,6 +2124,10 @@ func _stage_press(e: InputEventMouseButton) -> void:
 			model.begin()
 			_drag = {"kind": "rot", "tx": true}
 			return
+		if hs.has("scale") and pos.distance_to(hs["scale"]) < 14.0:
+			model.begin()
+			_drag = {"kind": "scale", "tx": true, "origin": hs["c"], "d0": maxf(pos.distance_to(hs["c"]), 12.0), "s0": float(model.doc["parts"][model.selected].get("size", 1.0))}
+			return
 		if hs.has("tilt") and pos.distance_to(hs["tilt"]) < 11.0:
 			model.begin()
 			_drag = {"kind": "tilt", "tx": true, "origin": hs["c"]}
@@ -2166,6 +2173,7 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 				var n: int = view.hit_node(r[0], r[1])
 				var hs := _handles()
 				var bead: bool = hs.has("rot") and pos.distance_to(hs["rot"]) < 14.0
+				var grip: bool = hs.has("scale") and pos.distance_to(hs["scale"]) < 14.0 and not bead
 				var joint: bool = not _near_joint(pos).is_empty()
 				var raw: int = view.hit_part(r[0], r[1])
 				var leg: int = raw if (raw >= 0 and parts_db.is_leg(model.doc["parts"][raw]["type"])) else -1
@@ -2175,12 +2183,13 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 					_hover_leg = leg
 					view.set_hover_leg(leg)
 				var arrow := _arrow_at(pos, ARROW_PX) if (_spine_hover or view.spine_alpha() > .3) else ""
-				var pi: int = -1 if (n >= 0 or bead or joint or arrow != "") else raw
+				var pi: int = -1 if (n >= 0 or bead or grip or joint or arrow != "") else raw
 				var over_body: bool = n >= 0 or not view.hit_body(r[0], r[1]).is_empty()
 				_hover_node = n
 				view.set_hover_node(n)
 				view.set_hover_part(pi)
 				view.set_bead_hot(bead)
+				view.set_grip_hot(grip)
 				_arrow_hot = arrow
 				# the arrows sit just beyond the body: stay in "spine hover" while travelling to them
 				var was_hover := _spine_hover
@@ -2191,7 +2200,7 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 				if _pending_type != "":
 					stage.mouse_default_cursor_shape = Control.CURSOR_CAN_DROP if not view.hit_body(r[0], r[1]).is_empty() else Control.CURSOR_FORBIDDEN
 				else:
-					stage.mouse_default_cursor_shape = Control.CURSOR_MOVE if (n >= 0 or bead or joint or arrow != "") else (Control.CURSOR_POINTING_HAND if pi >= 0 else Control.CURSOR_DRAG)
+					stage.mouse_default_cursor_shape = Control.CURSOR_MOVE if (n >= 0 or bead or grip or joint or arrow != "") else (Control.CURSOR_POINTING_HAND if pi >= 0 else Control.CURSOR_DRAG)
 			elif model.mode != "build":
 				stage.mouse_default_cursor_shape = Control.CURSOR_DRAG
 		"cam":
@@ -2234,6 +2243,9 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 			_set_hint("Gira la pieza alrededor de su base")
 		"tilt":
 			model.set_param(model.selected, "tilt", -(pos.y - _drag["origin"].y) / 40.0)
+		"scale":
+			model.set_param(model.selected, "size", float(_drag["s0"]) * pos.distance_to(_drag["origin"]) / float(_drag["d0"]))
+			_set_hint("Arrastra para cambiar el tamaño")
 		"end":
 			var re := _stage_ray(pos)
 			if absf(re[1].x) > 1e-4:
@@ -2273,7 +2285,7 @@ func _stage_release(_e: InputEventMouseButton) -> void:
 					model.end()
 					_click()
 				_set_hint("")
-		"node", "rot", "tilt", "joint", "end":
+		"node", "rot", "tilt", "joint", "end", "scale":
 			model.end()
 			view.set_active_node(-1)
 			_set_hint("")

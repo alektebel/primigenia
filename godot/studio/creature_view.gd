@@ -43,6 +43,8 @@ func pulse_part(_i: int) -> void: pass
 func set_bead_hot(_on: bool) -> void: pass
 ## View-space position of the rotation bead (Vector3.ZERO when unknown).
 func rot_handle_pos(_i: int) -> Vector3: return Vector3.ZERO
+func scale_handle_pos(_i: int) -> Vector3: return Vector3.ZERO
+func set_grip_hot(_on: bool) -> void: pass
 ## New `rot` for a ray dragged over the part's surface plane (NAN when unknown).
 func rot_from_ray(_i: int, _o: Vector3, _d: Vector3) -> float: return NAN
 ## [{joint: "k"|"f", side, pos, hip}] for a selected leg.

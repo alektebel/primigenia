@@ -32,6 +32,8 @@ var _hover_mat: StandardMaterial3D
 var _sel_group: Node3D                # selection rings, rotation bead, leg handles
 var _rings: Array = []
 var _rot_bead: MeshInstance3D
+var _scale_grip: MeshInstance3D
+var _grip_hot := false
 var _bead_hot := false
 signal handle_shown(kind: String, fade_ms: float)
 signal head_target_changed(part: int)
@@ -49,6 +51,8 @@ var _yaw_goal := 0.0
 var _pose_t := -1.0                   # >=0 while the one-shot pose plays (0..POSE_LEN)
 var _last_pose := -100.0
 const POSE_LEN := .55
+const GIZMO_R := .46                   # rotate/scale ring radius per unit of part size (A160-5; was .32)
+const GIZMO_THICK := .07               # tube half-width as a share of the ring radius (was .035)
 const BREATH_AMP := .025               # +-2.5 % of height (A160-2; was .9 %)
 const SQUASH_AMP := .04                # drop squash <= 4 % of height (A160-1)
 const SQUASH_LEN := .15                # s
@@ -877,17 +881,35 @@ func _build_sel_nodes() -> void:
 	rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	rm.no_depth_test = true
 	rm.render_priority = 20
+	var fm := StandardMaterial3D.new()          # translucent disc inside the ring
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.albedo_color = Color("ffc04a", .16)
+	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fm.no_depth_test = true
+	fm.render_priority = 19
 	for k in 2:
 		var tm := TorusMesh.new()
-		tm.inner_radius = .965
-		tm.outer_radius = 1.035
-		tm.rings = 40
-		tm.ring_segments = 8
+		tm.inner_radius = 1.0 - GIZMO_THICK
+		tm.outer_radius = 1.0 + GIZMO_THICK
+		tm.rings = 48
+		tm.ring_segments = 10
 		var r := MeshInstance3D.new()
 		r.mesh = tm
 		r.material_override = rm
 		r.visible = false
 		r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var disc := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 1.0
+		cm.bottom_radius = 1.0
+		cm.height = .004
+		cm.radial_segments = 48
+		cm.rings = 1
+		disc.mesh = cm
+		disc.material_override = fm
+		disc.name = "Fill"
+		disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		r.add_child(disc)
 		_sel_group.add_child(r)
 		_rings.append(r)
 	var bm := StandardMaterial3D.new()
@@ -896,14 +918,27 @@ func _build_sel_nodes() -> void:
 	bm.no_depth_test = true
 	bm.render_priority = 22
 	var sm := SphereMesh.new()
-	sm.radius = .1
-	sm.height = .2
+	sm.radius = .13
+	sm.height = .26
 	_rot_bead = MeshInstance3D.new()
 	_rot_bead.mesh = sm
 	_rot_bead.material_override = bm
 	_rot_bead.visible = false
 	_rot_bead.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_sel_group.add_child(_rot_bead)
+	var gm := StandardMaterial3D.new()          # scale grip: an amber cube on the ring, opposite the rotation bead
+	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gm.albedo_color = Color("ffb13a")
+	gm.no_depth_test = true
+	gm.render_priority = 22
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE * .2
+	_scale_grip = MeshInstance3D.new()
+	_scale_grip.mesh = box
+	_scale_grip.material_override = gm
+	_scale_grip.visible = false
+	_scale_grip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_sel_group.add_child(_scale_grip)
 	_leg_group = Node3D.new()
 	_sel_group.add_child(_leg_group)
 
@@ -929,6 +964,7 @@ func _update_sel_nodes() -> void:
 	for r in _rings:
 		(r as Node3D).visible = false
 	_rot_bead.visible = false
+	_scale_grip.visible = false
 	for c in _leg_group.get_children():
 		c.queue_free()
 	if _playing:
@@ -948,32 +984,48 @@ func _update_sel_nodes() -> void:
 		if not r.visible:
 			continue
 		var ax := surface_axes(_selected, sg)
-		var sc: float = float(p.get("w", .2)) * 2.4 if leg else .32 * float(p.get("size", 1.0))
+		var sc: float = float(p.get("w", .2)) * 2.4 if leg else GIZMO_R * float(p.get("size", 1.0))
 		var yv: Vector3 = ax.n
 		var q := Quaternion(Vector3.UP, yv) if yv.dot(Vector3.UP) > -0.999 else Quaternion(Vector3.RIGHT, PI)
 		r.transform = Transform3D(Basis(q).scaled(Vector3.ONE * sc), ax.p + ax.n * .03)
 	if not leg:
 		_rot_bead.visible = true
 		_rot_bead.position = rot_handle_pos(_selected)
+		_scale_grip.visible = true
+		_scale_grip.position = scale_handle_pos(_selected)
+		_scale_grip.basis = Basis.looking_at(surface_axes(_selected).n, Vector3.UP) if absf(surface_axes(_selected).n.dot(Vector3.UP)) < .99 else Basis()
 
 func _tick_selection(dt: float) -> void:
 	_sel_time += dt
 	if _rot_bead.visible:
 		var s := 1.4 if _bead_hot else 1.0
 		_rot_bead.scale = _rot_bead.scale.lerp(Vector3.ONE * s, 1.0 - pow(.001, dt))
+	if _scale_grip.visible:
+		var g := 1.4 if _grip_hot else 1.0
+		_scale_grip.scale = _scale_grip.scale.lerp(Vector3.ONE * g, 1.0 - pow(.001, dt))
 
 func set_bead_hot(on: bool) -> void:
 	_bead_hot = on
 
-## View-space position of the green rotation bead for part `index` ({} part => Vector3.ZERO).
-func rot_handle_pos(index: int) -> Vector3:
+func set_grip_hot(on: bool) -> void:
+	_grip_hot = on
+
+## View-space position of the scale grip: on the ring, opposite the rotation bead.
+func scale_handle_pos(index: int) -> Vector3:
+	return _ring_point(index, PI)
+
+func _ring_point(index: int, extra: float) -> Vector3:
 	var ax := surface_axes(index)
 	if ax.is_empty():
 		return Vector3.ZERO
 	var p: Dictionary = genome.parts[index]
-	var rr := .32 * float(p.get("size", 1.0))
-	var a := float(p.get("rot", 0.0))
+	var rr := GIZMO_R * float(p.get("size", 1.0))
+	var a := float(p.get("rot", 0.0)) + extra
 	return ax.p + ax.x * (-sin(a) * rr) + ax.y * (cos(a) * rr) + ax.n * .03
+
+## View-space position of the green rotation bead for part `index` ({} part => Vector3.ZERO).
+func rot_handle_pos(index: int) -> Vector3:
+	return _ring_point(index, 0.0)
 
 ## New `rot` for a ray dragged on the part's surface plane (NAN when the ray misses it).
 func rot_from_ray(index: int, origin: Vector3, dir: Vector3) -> float:
