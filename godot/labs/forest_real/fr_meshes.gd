@@ -281,6 +281,20 @@ static func _clump(b: MB, centre: Vector3, radius: Vector3, sub: int, seed_: int
 	for k in range(0, _ico_i.size(), 3):
 		b.tri(base + _ico_i[k], base + _ico_i[k + 1], base + _ico_i[k + 2])
 
+## Root flare: a ring of radius `wide` on the ground blending up into the trunk radius `r` at 2.5 % of the height (a 0.3 m bulge on a 12 m tree).
+static func _root_flare(b: MB, sides: int, r: float, wide: float) -> void:
+	var low := []
+	var high := []
+	for k in sides:
+		var a := k * TAU / sides
+		var d := Vector3(cos(a), 0, sin(a))
+		var wob := 1.0 + 0.25 * sin(a * 3.0 + r * 40.0)     # buttress lobes
+		low.append(b.vert(d * wide * wob, (d + Vector3.UP * 0.6).normalized(), Color(0.5, 1.0, 0, 1), Vector2(float(k) / sides, 0)))
+		high.append(b.vert(Vector3(0, 0.025, 0) + d * r, d, Color(0.5, 1.0, 0, 1), Vector2(float(k) / sides, 0)))
+	for k in sides:
+		var k2 := (k + 1) % sides
+		b.quad(low[k], low[k2], high[k2], high[k])
+
 ## Broadleaf tree of height 1.0 (scale the instance). detail 0 = far (flat blobs), 1 = mid, 2 = near.
 static func broadleaf(seed_: int, detail: int) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
@@ -300,6 +314,7 @@ static func broadleaf(seed_: int, detail: int) -> ArrayMesh:
 	for k in sides:
 		var k2 := (k + 1) % sides
 		b.quad(ring0[k], ring0[k2], ring1[k2], ring1[k])
+	_root_flare(b, sides, 0.026, 0.055)
 	var crown_c := Vector3(0, 0.66, 0)
 	var crown_r := 0.34
 	var n: int = [3, 5, 8][detail]
@@ -348,6 +363,7 @@ static func conifer(seed_: int, detail: int) -> ArrayMesh:
 	for k in sides:
 		var k2 := (k + 1) % sides
 		b.quad(ring0[k], ring0[k2], ring1[k2], ring1[k])
+	_root_flare(b, sides, 0.02, 0.048)
 	var whorls: int = [0, 8, 14][detail]
 	var layers: int = 2 if detail == 2 else 1
 	for k in whorls:
@@ -383,4 +399,90 @@ static func conifer(seed_: int, detail: int) -> ArrayMesh:
 					else:
 						var tip := b.vert(c, nrm, Color(ao, 0, 0, 1), Vector2(0.5, 1.0))
 						b.tri(prev_l, prev_r, tip)
+	return b.mesh()
+
+# ------------------------------------------------------------------ ground clutter (procedural, low poly)
+
+## Pebble: displaced low icosphere (80 tris), flattened. Unit size 1 (scale the instance to 3-12 cm). UV from the sphere direction.
+static func pebble(seed_: int) -> ArrayMesh:
+	_icosphere(1)
+	var b := MB.new()
+	var base := 0
+	for k in _ico_v.size():
+		var d := _ico_v[k]
+		var bump := 0.78 + 0.4 * _hash3(d * 2.3, seed_)
+		var p := Vector3(d.x * bump, d.y * bump * 0.55, d.z * bump * 0.85) * 0.5
+		b.vert(p, d, Color(0, 0, 0, 1), Vector2(d.x, d.z) * 1.5)
+	for k in range(0, _ico_i.size(), 3):
+		b.tri(base + _ico_i[k], base + _ico_i[k + 1], base + _ico_i[k + 2])
+	return b.mesh()
+
+## Pinecone: stack of 5 rings of scale tiers, 8 sides (about 60 tris), 7 cm long when scaled 1.
+static func pinecone() -> ArrayMesh:
+	var b := MB.new()
+	var tiers := [[0.0, 0.5], [0.15, 0.85], [0.35, 1.0], [0.6, 0.8], [0.85, 0.4], [1.0, 0.0]]
+	var sides := 8
+	var prev := []
+	for t in tiers:
+		var ring := []
+		for k in sides:
+			var a := k * TAU / sides
+			var rr: float = float(t[1]) * 0.5 * (1.0 + 0.18 * (1.0 if (k % 2) == 0 else -1.0))
+			var d := Vector3(cos(a), 0, sin(a))
+			ring.append(b.vert(Vector3(d.x * rr, float(t[0]) - 0.5, d.z * rr), d, Color(0, 0, 0, 1), Vector2(float(k) / sides, t[0])))
+		if not prev.is_empty():
+			for k in sides:
+				b.quad(prev[k], prev[(k + 1) % sides], ring[(k + 1) % sides], ring[k])
+		prev = ring
+	return b.mesh()
+
+## Fungus: stem + domed cap (about 70 tris). Unit height 1; cap colour comes from the instance tint, the stem is paler (UV2.x = 1 on the stem).
+static func fungus() -> ArrayMesh:
+	var b := MB.new()
+	var sides := 8
+	var stem0 := []
+	var stem1 := []
+	for k in sides:
+		var a := k * TAU / sides
+		var d := Vector3(cos(a), 0, sin(a))
+		stem0.append(b.vert(d * 0.09, d, Color(1, 0, 0, 1), Vector2(float(k) / sides, 0)))
+		stem1.append(b.vert(Vector3(0, 0.62, 0) + d * 0.07, d, Color(1, 0, 0, 1), Vector2(float(k) / sides, 1)))
+	for k in sides:
+		b.quad(stem0[k], stem0[(k + 1) % sides], stem1[(k + 1) % sides], stem1[k])
+	var rings := [[0.58, 0.34], [0.72, 0.31], [0.86, 0.2], [0.95, 0.07]]
+	var prev := []
+	for k in sides:
+		prev.append(b.vert(Vector3(0, 0.6, 0) + Vector3(cos(k * TAU / sides), 0, sin(k * TAU / sides)) * 0.5, Vector3.DOWN, Color(0, 0, 0, 1)))
+	for r in rings:
+		var ring := []
+		for k in sides:
+			var a := k * TAU / sides
+			var d := Vector3(cos(a), 0, sin(a))
+			ring.append(b.vert(Vector3(d.x * float(r[1]) * 1.5, r[0], d.z * float(r[1]) * 1.5) * Vector3(1, 1, 1), (d + Vector3.UP * 0.8).normalized(), Color(0, 0, 0, 1)))
+		for k in sides:
+			b.quad(prev[k], prev[(k + 1) % sides], ring[(k + 1) % sides], ring[k])
+		prev = ring
+	return b.mesh()
+
+## Litter stick: 3-segment tapered prism of length 1, radius 6 mm, slightly bent (8 sides x ... = 24 tris).
+static func stick(seed_: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var b := MB.new()
+	var sides := 4
+	var bend := Vector3(0, rng.randf_range(0.0, 0.05), rng.randf_range(-0.07, 0.07))
+	var prev := []
+	for s in 4:
+		var t := s / 3.0
+		var c := Vector3(t - 0.5, 0, 0) + bend * sin(t * PI)
+		var rr := 0.006 * (1.0 - 0.6 * t)
+		var ring := []
+		for k in sides:
+			var a := k * TAU / sides + PI / 4.0
+			var d := Vector3(0, cos(a), sin(a))
+			ring.append(b.vert(c + d * rr + Vector3(0, rr, 0), d, Color(0, 0, 0, 1), Vector2(t, float(k) / sides)))
+		if not prev.is_empty():
+			for k in sides:
+				b.quad(prev[k], prev[(k + 1) % sides], ring[(k + 1) % sides], ring[k])
+		prev = ring
 	return b.mesh()

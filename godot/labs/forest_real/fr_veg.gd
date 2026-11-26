@@ -14,7 +14,7 @@ const GRID := 16
 
 var data: FRData
 var cam: Camera3D
-var stats := {"trees": 0, "grass_near": 0, "grass_mid": 0, "flowers": 0, "undergrowth": 0}
+var stats := {"trees": 0, "grass_near": 0, "grass_mid": 0, "flowers": 0, "undergrowth": 0, "clutter": 0, "props": 0}
 
 var _mutex := Mutex.new()
 var _results: Array = []
@@ -86,6 +86,36 @@ func _plant_mat(key: String, base: Color, tip: Color, height: float, fade_s: flo
 	_mat_cache[key] = m
 	return m
 
+func _prop_mat(key: String, dir: String, prefix: String, has_arm: bool, moss: float, rough: float) -> ShaderMaterial:
+	if _mat_cache.has(key):
+		return _mat_cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/fr_prop.gdshader")
+	m.set_shader_parameter("albedo_tex", load("res://assets/models/%s/%s_diff_1k.jpg" % [dir, prefix]))
+	m.set_shader_parameter("normal_tex", load("res://assets/models/%s/%s_nor_gl_1k.jpg" % [dir, prefix]))
+	if has_arm:
+		m.set_shader_parameter("arm_tex", load("res://assets/models/%s/%s_arm_1k.jpg" % [dir, prefix]))
+	m.set_shader_parameter("use_arm", has_arm)
+	m.set_shader_parameter("moss_amount", moss)
+	m.set_shader_parameter("roughness_val", rough)
+	_mat_cache[key] = m
+	return m
+
+func _flat_prop_mat(key: String, col: Color, rough: float, fade_s: float, fade_e: float) -> ShaderMaterial:
+	if _mat_cache.has(key):
+		return _mat_cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/fr_prop.gdshader")
+	m.set_shader_parameter("use_tex", false)
+	m.set_shader_parameter("flat_color", col)
+	m.set_shader_parameter("roughness_val", rough)
+	m.set_shader_parameter("moss_amount", 0.0)
+	m.set_shader_parameter("contact_span", 0.06)
+	m.set_shader_parameter("fade_start", fade_s)
+	m.set_shader_parameter("fade_end", fade_e)
+	_mat_cache[key] = m
+	return m
+
 func _tex_mat(key: String, dir: String, prefix: String, lod_in: Vector2, lod_out: Vector2, tree_h: float, sway: float, flutter: float) -> ShaderMaterial:
 	if _mat_cache.has(key):
 		return _mat_cache[key]
@@ -121,6 +151,9 @@ func _flat_mat(key: String, col: Color, lod_in: Vector2, lod_out: Vector2, tree_
 func _leafy_mat(lod_in: Vector2, lod_out: Vector2, far: bool, tree_h: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/fr_leafy.gdshader")
+	m.set_shader_parameter("bark_ah", load("res://assets/pbr/bark_broad_ah.webp"))
+	m.set_shader_parameter("bark_nr", load("res://assets/pbr/bark_broad_nr.webp"))
+	m.set_shader_parameter("use_bark_tex", not far)
 	m.set_shader_parameter("tree_height", tree_h)
 	m.set_shader_parameter("far_lod", far)
 	m.set_shader_parameter("lod_in_start", lod_in.x)
@@ -138,6 +171,8 @@ const FAR_IN := Vector2(330.0, 410.0)
 func _conifer_mat(lod_in: Vector2, lod_out: Vector2) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/fr_conifer.gdshader")
+	m.set_shader_parameter("bark_ah", load("res://assets/pbr/bark_pine_ah.webp"))
+	m.set_shader_parameter("bark_nr", load("res://assets/pbr/bark_pine_nr.webp"))
 	m.set_shader_parameter("lod_in_start", lod_in.x)
 	m.set_shader_parameter("lod_in_end", lod_in.y)
 	m.set_shader_parameter("lod_out_start", lod_out.x)
@@ -202,9 +237,9 @@ func _put(buf: PackedFloat32Array, pos: Vector3, yaw: float, sxz: float, sy: flo
 
 func _broadleaf_tint(rng: RandomNumberGenerator) -> Color:
 	var r := rng.randf()
-	if r < 0.03:
-		return Color.from_hsv(rng.randf_range(0.0, 0.07), 0.62, rng.randf_range(0.36, 0.5))     # red / brown specks
-	if r < 0.17:
+	if r < 0.05:
+		return Color.from_hsv(rng.randf_range(0.0, 0.08), 0.65, rng.randf_range(0.38, 0.55))     # red / brown specks (A157 look 2)
+	if r < 0.19:
 		return Color.from_hsv(rng.randf_range(0.14, 0.18), 0.6, rng.randf_range(0.42, 0.55))    # yellow green
 	return Color.from_hsv(rng.randf_range(0.2, 0.3), rng.randf_range(0.5, 0.75), rng.randf_range(0.38, 0.56))
 
@@ -370,6 +405,39 @@ func _make_layers() -> void:
 		ferns.append(m)
 	# meshes: 4 shrubs, shrub_04, 4 ferns
 	_layers.append({"name": "undergrowth", "chunk": 40.0, "radius": 105.0, "mode": "under", "meshes": shrubs + [sh4] + ferns, "stat": "undergrowth", "shadows": false, "max_alt": 90.0})
+	# --- ground clutter (round 2): small things 0-25 m, big props to 90 m ---
+	var pebbles: Array = []
+	for k in 3:
+		var pm := FRMeshes.pebble(40 + k)
+		pm.surface_set_material(0, _flat_prop_mat("pebble", Color(0.36, 0.34, 0.31), 0.8, 18.0, 26.0))
+		pebbles.append(pm)
+	var cone := FRMeshes.pinecone()
+	cone.surface_set_material(0, _flat_prop_mat("cone", Color(0.2, 0.12, 0.07), 0.9, 18.0, 26.0))
+	var fung := FRMeshes.fungus()
+	fung.surface_set_material(0, _flat_prop_mat("fungus", Color(0.55, 0.3, 0.17), 0.6, 18.0, 26.0))
+	var sticks: Array = []
+	for k in 2:
+		var st := FRMeshes.stick(60 + k)
+		st.surface_set_material(0, _flat_prop_mat("stick", Color(0.24, 0.16, 0.1), 0.9, 16.0, 24.0))
+		sticks.append(st)
+	var branches: Array = []
+	for k in ["a", "b", "c"]:
+		var bm: ArrayMesh = load("res://assets/models/dry_branches_medium_01_dry_branches_medium_01_%s_hi.res" % k).duplicate()
+		bm.surface_set_material(0, _prop_mat("branch", "dry_branches_medium_01", "dry_branches_medium_01", true, 0.0, 0.9))
+		branches.append(bm)
+	# meshes: 0-2 pebbles, 3 cone, 4 fungus, 5-6 sticks, 7-9 branches
+	_layers.append({"name": "clutter", "chunk": 24.0, "radius": 30.0, "mode": "clutter", "meshes": pebbles + [cone, fung] + sticks + branches, "stat": "clutter", "shadows": false, "max_alt": 12.0})
+	var rocks: Array = []
+	for k in ["01", "02", "03", "04", "05", "06"]:
+		var rm: ArrayMesh = load("res://assets/models/rock_moss_set_01_rock_moss_set_01_rock%s_hi.res" % k).duplicate()
+		rm.surface_set_material(0, _prop_mat("rock", "rock_moss_set_01", "rock_moss_set_01", false, 0.35, 0.85))
+		rocks.append(rm)
+	var log_m: ArrayMesh = load("res://assets/models/dead_tree_trunk_02_dead_tree_trunk_02_hi.res").duplicate()
+	log_m.surface_set_material(0, _prop_mat("log", "dead_tree_trunk_02", "dead_tree_trunk_02", true, 0.55, 0.9))
+	var stump_m: ArrayMesh = load("res://assets/models/tree_stump_01_tree_stump_01_hi.res").duplicate()
+	stump_m.surface_set_material(0, _prop_mat("stump", "tree_stump_01", "tree_stump_01", true, 0.5, 0.9))
+	# meshes: 0-5 rocks, 6 log, 7 stump
+	_layers.append({"name": "props", "chunk": 48.0, "radius": 100.0, "mode": "props", "meshes": rocks + [log_m, stump_m], "stat": "props", "shadows": true, "max_alt": 60.0})
 	var lite := OS.get_environment("FR_LITE") != ""
 	for L in _layers:
 		if lite and L.has("dm"):
@@ -391,6 +459,7 @@ func _gen_layer(li: int, cx: int, cz: int) -> Dictionary:
 		bufs.append(PackedFloat32Array())
 	var ymin := 1e9
 	var ymax := -1e9
+	var decals: Array = []     # Forward+ decals: [x, ground y, z, yaw, width, depth, kind] (0 = contact AO blob, 1 = leaf drift)
 	if x0 > 505.0 or z0 > 505.0 or x0 + size < -505.0 or z0 + size < -505.0:
 		return {"kind": "layer", "li": li, "cx": cx, "cz": cz, "bufs": bufs, "ymin": 0.0, "ymax": 1.0, "count": 0}
 	match L["mode"]:
@@ -483,6 +552,140 @@ func _gen_layer(li: int, cx: int, cz: int) -> Dictionary:
 					_put(bufs[2], Vector3(x, y - 0.02, z), rk * TAU, sc, sc, Color(1.0, 0.82, 0.08), rs)
 					ymin = minf(ymin, y)
 					ymax = maxf(ymax, y + 0.5)
+		"clutter":
+			var n := int(size * size * 4.5)
+			for k in n:
+				var x := x0 + rng.randf() * size
+				var z := z0 + rng.randf() * size
+				var r1 := rng.randf()
+				var r2 := rng.randf()
+				var ry := rng.randf()
+				var r3 := rng.randf()
+				if x > 505.0 or x < -505.0 or z > 505.0 or z < -505.0:
+					continue
+				if data.is_water(x, z):
+					continue
+				var mw := data.meadow_w(x, z)
+				var forest := 1.0 - smoothstep(0.1, 0.5, mw)
+				var b := data.ctrl_base(x, z)
+				var ov := data.ctrl_overlay(x, z)
+				var sd := data.stream_dist(x, z)
+				var y := data.h(x, z)
+				var moist := data.moist(x, z)
+				var shore := 1.0 - smoothstep(2.0, 12.0, sd)
+				var rocky := 1.0 if (b == 5 or b == 2 or (ov == 2 and data.ctrl_blend(x, z) > 0.2)) else 0.0
+				var tint := Color(1, 1, 1)
+				var vi := -1
+				var sc := 1.0
+				# pebbles 0.5-1.2 per m2, up to 3.5 near water and rock (3-9 cm)
+				var d_peb := 0.45 + 0.8 * forest + 3.0 * maxf(shore, rocky)
+				var d_cone := 0.5 * forest
+				var d_fung := 0.18 * forest * smoothstep(0.35, 0.6, moist)
+				var d_stick := 1.4 * forest + 0.12
+				var d_branch := 0.1 * forest
+				var tot := d_peb + d_cone + d_fung + d_stick + d_branch
+				var roll := r1 * 6.0     # 6 per m2 candidate budget
+				if roll > tot:
+					continue
+				if roll < d_peb:
+					vi = int(r2 * 2.999)
+					sc = 0.035 + 0.075 * r3 * r3
+					var g := 0.8 + 0.4 * r2
+					tint = Color(g, g * 0.97, g * 0.92)
+				elif roll < d_peb + d_cone:
+					vi = 3
+					sc = 0.05 + 0.04 * r3
+					tint = Color(0.8 + 0.4 * r2, 0.8 + 0.3 * r2, 0.8)
+				elif roll < d_peb + d_cone + d_fung:
+					vi = 4
+					sc = 0.04 + 0.07 * r3
+					# cap colours: brown, ochre, red, pale
+					var cc := r2
+					tint = Color(0.9, 0.62, 0.35) if cc < 0.4 else (Color(1.3, 1.0, 0.45) if cc < 0.7 else (Color(1.9, 0.35, 0.3) if cc < 0.85 else Color(2.3, 2.1, 1.8)))
+				elif roll < d_peb + d_cone + d_fung + d_stick:
+					vi = 5 + int(r2 * 1.999)
+					sc = 0.18 + 0.4 * r3
+					tint = Color(0.8 + 0.5 * r2, 0.8 + 0.4 * r2, 0.8 + 0.3 * r2)
+				else:
+					vi = 7 + int(r2 * 2.999)
+					sc = 0.4 + 0.5 * r3
+				var sy := sc
+				if vi >= 5 and vi <= 6:
+					sy = sc
+				_put(bufs[vi], Vector3(x, y - 0.005, z), ry * TAU, sc, sy, tint, y)
+				ymin = minf(ymin, y)
+				ymax = maxf(ymax, y + 0.4)
+		"props":
+			var area := size * size
+			var n := int(area / 60.0)
+			# stream boulders that fall in this chunk (radius from the foam mask, so foam and meshes agree)
+			for r in data.stream_rocks:
+				if r.x >= x0 and r.x < x0 + size and r.y >= z0 and r.y < z0 + size:
+					var vi := int(fposmod(r.w * 7.0, 1.0) * 5.999)
+					var rm: Mesh = L["meshes"][vi]
+					var ab := rm.get_aabb()
+					var radius := maxf(ab.size.x, ab.size.z) * 0.5
+					var sc := r.z / radius * 1.15
+					var y := data.h(r.x, r.y)
+					var sink := 0.3
+					var yo := y + (-ab.position.y - sink * ab.size.y) * sc
+					_put(bufs[vi], Vector3(r.x, yo, r.y), r.w, sc, sc, Color(0.9, 0.92, 0.9), y)
+					ymin = minf(ymin, y)
+					ymax = maxf(ymax, y + ab.size.y * sc)
+			for k in n:
+				var x := x0 + rng.randf() * size
+				var z := z0 + rng.randf() * size
+				var r1 := rng.randf()
+				var r2 := rng.randf()
+				var r3 := rng.randf()
+				var ry := rng.randf()
+				if x > 500.0 or x < -500.0 or z > 500.0 or z < -500.0:
+					continue
+				if data.is_water(x, z) or data.stream_dist(x, z) < 3.5:
+					continue
+				var mw := data.meadow_w(x, z)
+				var forest := 1.0 - smoothstep(0.1, 0.5, mw)
+				var sl := data.slope_deg(x, z)
+				var y := data.h(x, z)
+				# per 60 m2 candidate: rocks about one per 150 m2 (more on slopes), logs one per 250 m2 and stumps one per 300 m2 in the forest
+				var p_rock := (60.0 / 150.0) * (0.6 + 0.7 * smoothstep(8.0, 30.0, sl) + 0.5 * forest)
+				var p_log := (60.0 / 250.0) * forest * (1.0 - smoothstep(18.0, 30.0, sl))
+				var p_stump := (60.0 / 300.0) * forest * (1.0 - smoothstep(18.0, 30.0, sl))
+				if r1 < p_rock:
+					var vi := int(r2 * 5.999)
+					var rm: Mesh = L["meshes"][vi]
+					var ab := rm.get_aabb()
+					var sc := (0.22 + 0.5 * r3 * r3) * (1.0 + 0.4 * smoothstep(15.0, 35.0, sl))
+					var sink := 0.2 + 0.2 * rng.randf()       # sunk 20-40 %
+					var yo := y + (-ab.position.y - sink * ab.size.y) * sc
+					_put(bufs[vi], Vector3(x, yo, z), ry * TAU, sc, sc * (0.8 + 0.4 * r2), Color(0.85 + 0.3 * r3, 0.9 + 0.2 * r3, 0.85 + 0.25 * r3), y)
+					decals.append([x, y, z, ry * TAU, maxf(ab.size.x, ab.size.z) * sc * 1.5, 1.2, 0])
+					ymin = minf(ymin, y)
+					ymax = maxf(ymax, y + ab.size.y * sc)
+				elif r1 < p_rock + p_log:
+					var lm: Mesh = L["meshes"][6]
+					var ab := lm.get_aabb()
+					var sc := 0.5 + 0.5 * r3
+					var yaw := ry * TAU
+					# lowest ground under the two ends (the log is 4 m long): rests on the high end, the low end hangs a little
+					var ex := cos(yaw) * ab.size.x * 0.5 * sc
+					var ez := -sin(yaw) * ab.size.x * 0.5 * sc
+					var yg := minf(y, minf(data.h(x + ex, z + ez), data.h(x - ex, z - ez)))
+					var yo := yg + (-ab.position.y - 0.18 * ab.size.y) * sc
+					_put(bufs[6], Vector3(x, yo, z), yaw, sc, sc, Color(0.85 + 0.25 * r2, 0.85 + 0.2 * r2, 0.85 + 0.2 * r2), yg)
+					decals.append([x, y, z, yaw, ab.size.x * sc * 1.15, 1.6, 0])
+					decals.append([x + sin(yaw) * 0.5 * sc, y, z + cos(yaw) * 0.5 * sc, yaw, ab.size.x * sc * 0.8, 1.6, 1])
+					ymin = minf(ymin, yg)
+					ymax = maxf(ymax, yg + ab.size.y * sc + 1.0)
+				elif r1 < p_rock + p_log + p_stump:
+					var sm: Mesh = L["meshes"][7]
+					var ab := sm.get_aabb()
+					var sc := 0.45 + 0.5 * r3
+					var yo := y + (-ab.position.y - 0.08 * ab.size.y) * sc
+					_put(bufs[7], Vector3(x, yo, z), ry * TAU, sc, sc * (0.7 + 0.6 * r2), Color(0.85 + 0.25 * r2, 0.85 + 0.2 * r2, 0.85 + 0.2 * r2), y)
+					decals.append([x, y, z, ry * TAU, ab.size.x * sc * 1.4, 1.2, 0])
+					ymin = minf(ymin, y)
+					ymax = maxf(ymax, y + ab.size.y * sc)
 		"under":
 			var n := int(size * size * 0.35)
 			for k in n:
@@ -526,7 +729,56 @@ func _gen_layer(li: int, cx: int, cz: int) -> Dictionary:
 	var count := 0
 	for bf in bufs:
 		count += bf.size() / 16
-	return {"kind": "layer", "li": li, "cx": cx, "cz": cz, "bufs": bufs, "ymin": ymin, "ymax": ymax, "count": count}
+	return {"kind": "layer", "li": li, "cx": cx, "cz": cz, "bufs": bufs, "ymin": ymin, "ymax": ymax, "count": count, "decals": decals}
+
+var _decal_count := 0
+var _decal_tex := {}
+
+## Forward+ decals (ignored by Compatibility): a soft dark contact patch under logs, rocks and stumps (fake ambient occlusion), and a drift of dead leaves against logs.
+func _make_decal(d: Array) -> Decal:
+	var dc := Decal.new()
+	dc.position = Vector3(d[0], d[1] + 0.2, d[2])
+	dc.rotation.y = d[3]
+	var w: float = d[4]
+	var kind: int = d[6]
+	dc.size = Vector3(w, d[5], w * (0.45 if kind == 1 else 1.0))
+	dc.texture_albedo = _get_decal_tex(kind)
+	dc.modulate = Color(1, 1, 1, 0.6 if kind == 0 else 0.85)
+	dc.upper_fade = 0.4
+	dc.lower_fade = 0.4
+	dc.distance_fade_enabled = true
+	dc.distance_fade_begin = 32.0
+	dc.distance_fade_length = 12.0
+	dc.cull_mask = 1
+	return dc
+
+func _get_decal_tex(kind: int) -> Texture2D:
+	if _decal_tex.has(kind):
+		return _decal_tex[kind]
+	var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	var nz := FastNoiseLite.new()
+	nz.frequency = 0.09
+	nz.fractal_octaves = 3
+	nz.seed = 5 + kind
+	var nz2 := FastNoiseLite.new()
+	nz2.frequency = 0.5
+	nz2.seed = 15
+	for j in 128:
+		for i in 128:
+			var u := (i + 0.5) / 128.0 * 2.0 - 1.0
+			var v := (j + 0.5) / 128.0 * 2.0 - 1.0
+			var rr := sqrt(u * u + v * v)
+			var edge := 1.0 - smoothstep(0.35, 1.0, rr + nz.get_noise_2d(i, j) * 0.25)
+			if kind == 0:
+				img.set_pixel(i, j, Color(0.02, 0.015, 0.01, edge * edge))
+			else:
+				var leaf := nz2.get_noise_2d(i, j) * 0.5 + 0.5
+				var col := Color(0.35, 0.2, 0.08).lerp(Color(0.5, 0.36, 0.1), leaf).lerp(Color(0.22, 0.13, 0.06), nz.get_noise_2d(i + 30, j) * 0.5 + 0.5)
+				var a := edge * smoothstep(0.25, 0.55, leaf)
+				img.set_pixel(i, j, Color(col.r, col.g, col.b, a))
+	var tex := ImageTexture.create_from_image(img)
+	_decal_tex[kind] = tex
+	return tex
 
 func _apply_layer_chunk(r: Dictionary) -> void:
 	var L: Dictionary = _layers[r["li"]]
@@ -545,6 +797,14 @@ func _apply_layer_chunk(r: Dictionary) -> void:
 		var mi := _mmi(L["meshes"][k], buf, aabb, L["shadows"], 0.0, 0.0)
 		add_child(mi)
 		nodes.append(mi)
+	if OS.get_environment("FR_TIER") != "light":
+		for dd in r.get("decals", []):
+			if _decal_count >= 420:
+				break
+			var dc := _make_decal(dd)
+			add_child(dc)
+			nodes.append(dc)
+			_decal_count += 1
 	L["loaded"][key] = nodes
 	stats[L["stat"]] += r["count"]
 

@@ -29,6 +29,9 @@ func build(use_tier: String = "rtx") -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 420.0
+	sun.directional_shadow_split_1 = 0.048   # first cascade 0-20 m: sharp shadows where the camera is (plan 2.6)
+	sun.directional_shadow_split_2 = 0.2
+	sun.directional_shadow_split_3 = 0.5
 	sun.directional_shadow_blend_splits = true
 	sun.directional_shadow_fade_start = 0.85
 	sun.shadow_bias = 0.04
@@ -47,7 +50,7 @@ func _apply_environment() -> void:
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	# --- Forward+ only from here ---
 	env.ssao_enabled = true
-	env.ssao_radius = 1.6
+	env.ssao_radius = 0.8
 	env.ssao_intensity = 2.0
 	env.ssao_power = 1.6
 	env.ssao_detail = 0.6
