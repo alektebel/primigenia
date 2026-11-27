@@ -135,6 +135,69 @@ static func apply_world_environment(env: Environment) -> void:
 		env.volumetric_fog_sky_affect = 0.0
 
 
+## Ablation hooks for the AL-5 bench (`BENCH_ABLATE=1`, plans/i1-forward-plus.md section 3/4): `off=` keys that exist so far. Later briefs extend
+## the list (ground_pbr, trees, clutter, props, decals, ssr, water) with the same set_feature(key, on) contract.
+const FEATURES := ["shadows", "ssao", "sdfgi", "vfog", "glow", "grass"]
+## GPU budgets of section 4 (ms, starting values): the bench prints them next to the measured cost.
+const FEATURE_BUDGET_MS := {"shadows": 1.5, "grass": 1.2, "ssao": 0.5, "sdfgi": 1.5, "vfog": 0.6, "glow": 0.5}
+
+## Switch one feature on or off on the running island (node = the island scene). Returns false for an unknown key or a missing part.
+## Environment features are no-ops where the renderer lacks them (Compatibility), the bench then reports ~0 ms.
+static func set_feature(key: String, on: bool, island: Node) -> bool:
+	if island == null:
+		return false
+	var env: Environment = island.world_env.environment if island.get("world_env") != null else null
+	match key:
+		"shadows":
+			if island.get("sun") == null:
+				return false
+			island.sun.shadow_enabled = on
+		"ssao":
+			if env == null:
+				return false
+			env.ssao_enabled = on
+		"sdfgi":
+			if env == null:
+				return false
+			env.sdfgi_enabled = on
+		"vfog":
+			if env == null:
+				return false
+			env.volumetric_fog_enabled = on
+		"glow":
+			if env == null:
+				return false
+			env.glow_enabled = on
+		"grass":
+			if island.get("grass") == null:
+				return false
+			island.grass.visible = on
+		_:
+			return false
+	return true
+
+
+## Current state of a feature (false for an unknown key).
+static func get_feature(key: String, island: Node) -> bool:
+	if island == null:
+		return false
+	var env: Environment = island.world_env.environment if island.get("world_env") != null else null
+	match key:
+		"shadows":
+			return island.get("sun") != null and island.sun.shadow_enabled
+		"ssao":
+			return env != null and env.ssao_enabled
+		"sdfgi":
+			return env != null and env.sdfgi_enabled
+		"vfog":
+			return env != null and env.volumetric_fog_enabled
+		"glow":
+			return env != null and env.glow_enabled
+		"grass":
+			return island.get("grass") != null and island.grass.visible
+	return false
+
+
 static func apply_sun(sun: DirectionalLight3D) -> void:
 	if not is_hq():
 		return

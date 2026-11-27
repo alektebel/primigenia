@@ -9,7 +9,8 @@ var fly: Camera3D
 var anchor := Vector3.ZERO
 var clock := 0.0
 var ready_to_fly := false
-var look := "grey"  # step 7 adds BENCH_LOOK; step 0 measures the bare grey valley
+var look := "dressed"   # BENCH_LOOK=grey measures the bare grey valley (the AL-5 base)
+var ablate := false     # BENCH_ABLATE=1: re-run every spot once per feature switched off (RenderTier.FEATURES)
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -32,6 +33,10 @@ func _run() -> void:
 			warmup = maxf(0.0, a.trim_prefix("warmup=").to_float())
 		elif a.begins_with("out="):
 			out = a.trim_prefix("out=")
+		elif a.begins_with("look="):
+			look = "grey" if a.trim_prefix("look=") == "grey" else "dressed"
+		elif a.begins_with("ablate="):
+			ablate = a.trim_prefix("ablate=") == "1"
 	if DisplayServer.get_name() == "headless":
 		print("BENCH HEADLESS: control-flow smoke only; frame times exclude rendering and rendering counters are zero.")
 	Engine.max_fps = 0
@@ -44,6 +49,7 @@ func _run() -> void:
 	game.settings.first_loop = true
 	game.settings.island = "greybox"
 	game.settings.seed = 1
+	game.settings["valley/look"] = look
 	var params := Cache.game_params(1, "greybox")
 	var entry := Cache.load_entry(params)
 	if entry.is_empty():
@@ -88,52 +94,24 @@ func _run() -> void:
 		pos.y = game.visual_ground(pos.x, pos.z)
 		points.append({"name": pair[0], "position": pos})
 	var rows: Array = []
-	for point in points:
-		anchor = point.position
-		# Keep avatar-relative grass, visibility and creature LOD near the camera.
-		var tp: Dictionary = dev.console.registry.execute("tp %.3f %.3f" % [anchor.x, anchor.z])
-		if not tp.ok:
-			printerr(tp.error)
-			quit(1)
-			return
-		clock = Time.get_ticks_usec()
-		ready_to_fly = true
-		while (Time.get_ticks_usec() - clock) / 1000000.0 < warmup:
-			await process_frame
-		var samples: Array = []
-		var draws := 0.0
-		var objects := 0.0
-		var primitives := 0.0
-		var gpu_sum := 0.0
-		var cpu_sum := 0.0
-		var gpu_samples: Array = []
-		var start := Time.get_ticks_usec()
-		var previous := start
-		while (Time.get_ticks_usec() - start) / 1000000.0 < seconds:
-			await process_frame
-			var now := Time.get_ticks_usec()
-			samples.append((now - previous) / 1000.0)
-			previous = now
-			draws += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
-			objects += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)
-			primitives += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
-			var vp := root.get_viewport_rid()
-			var gpu_ms := RenderingServer.viewport_get_measured_render_time_gpu(vp)
-			gpu_sum += gpu_ms
-			gpu_samples.append(gpu_ms)
-			cpu_sum += RenderingServer.viewport_get_measured_render_time_cpu(vp)
-		var elapsed := (previous - start) / 1000000.0
-		samples.sort()
-		gpu_samples.sort()
-		var n := samples.size()
-		var row := {"spot": point.name, "position": [anchor.x, anchor.y, anchor.z], "samples": n, "seconds": elapsed,
-			"avg_fps": n / elapsed, "p95_ms": samples[clampi(ceili(n * 0.95) - 1, 0, n - 1)], "p99_ms": samples[clampi(ceili(n * 0.99) - 1, 0, n - 1)],
-			"draw_calls_avg": draws / n, "objects_avg": objects / n, "primitives_avg": primitives / n,
-			"gpu_ms_avg": gpu_sum / n, "gpu_ms_p95": gpu_samples[clampi(ceili(n * 0.95) - 1, 0, n - 1)], "cpu_ms_avg": cpu_sum / n,
-			"texture_mb": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0,
-			"renderer": RenderingServer.get_current_rendering_method(), "look": look}
-		rows.append(row)
-		print("BENCH %s avg=%.2f fps p95=%.2fms p99=%.2fms draws=%.0f objects=%.0f primitives=%.0f gpu=%.2fms cpu=%.2fms tex=%.0fMB %s/%s n=%d" % [row.spot, row.avg_fps, row.p95_ms, row.p99_ms, row.draw_calls_avg, row.objects_avg, row.primitives_avg, row.gpu_ms_avg, row.cpu_ms_avg, row.texture_mb, row.renderer, row.look, n])
+	var keys: Array = [""]
+	if ablate:
+		keys.append_array(RenderTier.FEATURES)
+	for key in keys:
+		var was_on: bool = key == "" or RenderTier.get_feature(key, island)
+		if not was_on:
+			print("BENCH ablation skipped: ", key, " is already off in this run")
+			continue
+		if key != "":
+			RenderTier.set_feature(key, false, island)
+		for point in points:
+			var row := await _measure(point, dev, key)
+			if row.is_empty():
+				quit(1)
+				return
+			rows.append(row)
+		if key != "":
+			RenderTier.set_feature(key, true, island)
 	ready_to_fly = false
 	var host := OS.get_environment("HOSTNAME").validate_filename()
 	if host == "" and FileAccess.file_exists("/etc/hostname"):
@@ -150,7 +128,25 @@ func _run() -> void:
 		"method": "Wall-clock frame intervals; avg=count/elapsed; nearest-rank p95/p99; arithmetic mean RenderingServer counters; uncapped, vsync disabled. Per-spot settling excluded. Sim continues at 1x."}
 	var md := "# AL-5 valley benchmark\n\n%s / %s / %s / %s\n\nResolution: %s. Seconds/spot: %s; warmup: %s. Smoke only: %s.\n\n%s\n\n| Spot | Frames | Avg fps | p95 ms | p99 ms | Draw calls | Objects | Primitives | GPU ms | GPU p95 ms | CPU ms | Tex MB |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n" % [host, stamp, report.renderer, report.adapter, report.resolution, seconds, warmup, report.smoke_only, report.method]
 	for row in rows:
-		md += "| %s | %d | %.2f | %.2f | %.2f | %.0f | %.0f | %.0f | %.2f | %.2f | %.2f | %.0f |\n" % [row.spot, row.samples, row.avg_fps, row.p95_ms, row.p99_ms, row.draw_calls_avg, row.objects_avg, row.primitives_avg, row.gpu_ms_avg, row.gpu_ms_p95, row.cpu_ms_avg, row.texture_mb]
+		md += "| %s | %d | %.2f | %.2f | %.2f | %.0f | %.0f | %.0f | %.2f | %.2f | %.2f | %.0f |\n" % [row.spot + ("" if row.off == "" else " off=" + row.off), row.samples, row.avg_fps, row.p95_ms, row.p99_ms, row.draw_calls_avg, row.objects_avg, row.primitives_avg, row.gpu_ms_avg, row.gpu_ms_p95, row.cpu_ms_avg, row.texture_mb]
+	if ablate:
+		# Feature cost = mean GPU ms with everything on minus mean GPU ms with the feature off, over the spots (plans/i1-forward-plus.md section 3).
+		md += "\n## Ablation: GPU ms per feature (all on minus feature off, mean over spots)\n\n| Feature | Cost ms | Budget ms |\n|---|---:|---:|\n"
+		var on_sum := 0.0
+		var on_n := 0
+		for row in rows:
+			if row.off == "":
+				on_sum += row.gpu_ms_avg
+				on_n += 1
+		for key in RenderTier.FEATURES:
+			var off_sum := 0.0
+			var off_n := 0
+			for row in rows:
+				if row.off == key:
+					off_sum += row.gpu_ms_avg
+					off_n += 1
+			if on_n > 0 and off_n > 0:
+				md += "| %s | %.2f | %s |\n" % [key, on_sum / on_n - off_sum / off_n, str(RenderTier.FEATURE_BUDGET_MS.get(key, "-"))]
 	md += "\nCode-reading suspects (hypotheses, not measured attribution):\n\n"
 	for suspect in [
 		"Grass: default 252,000 blades (756,000 triangles), single broad AABB; shader work even when blades are hidden. godot/game/game.gd:21; godot/game/island/grass.gd:69; godot/game/island/grass.gd:96.",
@@ -179,3 +175,50 @@ func _run() -> void:
 	print("BENCH reports: ", base, ".json/.md")
 	print("Owner RTX command: __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only make bench BENCH_TIER=high   (and BENCH_TIER=light for Compatibility)")
 	quit()
+
+## One spot: tp, settle, then `seconds` of samples. `off_key` is the ablated feature ("" = everything on).
+func _measure(point: Dictionary, dev, off_key: String) -> Dictionary:
+	anchor = point.position
+	# Keep avatar-relative grass, visibility and creature LOD near the camera.
+	var tp: Dictionary = dev.console.registry.execute("tp %.3f %.3f" % [anchor.x, anchor.z])
+	if not tp.ok:
+		printerr(tp.error)
+		return {}
+	clock = Time.get_ticks_usec()
+	ready_to_fly = true
+	while (Time.get_ticks_usec() - clock) / 1000000.0 < warmup:
+		await process_frame
+	var samples: Array = []
+	var draws := 0.0
+	var objects := 0.0
+	var primitives := 0.0
+	var gpu_sum := 0.0
+	var cpu_sum := 0.0
+	var gpu_samples: Array = []
+	var start := Time.get_ticks_usec()
+	var previous := start
+	while (Time.get_ticks_usec() - start) / 1000000.0 < seconds:
+		await process_frame
+		var now := Time.get_ticks_usec()
+		samples.append((now - previous) / 1000.0)
+		previous = now
+		draws += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		objects += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)
+		primitives += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+		var vp := root.get_viewport_rid()
+		var gpu_ms := RenderingServer.viewport_get_measured_render_time_gpu(vp)
+		gpu_sum += gpu_ms
+		gpu_samples.append(gpu_ms)
+		cpu_sum += RenderingServer.viewport_get_measured_render_time_cpu(vp)
+	var elapsed := (previous - start) / 1000000.0
+	samples.sort()
+	gpu_samples.sort()
+	var n := samples.size()
+	var row := {"spot": point.name, "position": [anchor.x, anchor.y, anchor.z], "samples": n, "seconds": elapsed,
+		"avg_fps": n / elapsed, "p95_ms": samples[clampi(ceili(n * 0.95) - 1, 0, n - 1)], "p99_ms": samples[clampi(ceili(n * 0.99) - 1, 0, n - 1)],
+		"draw_calls_avg": draws / n, "objects_avg": objects / n, "primitives_avg": primitives / n,
+		"gpu_ms_avg": gpu_sum / n, "gpu_ms_p95": gpu_samples[clampi(ceili(n * 0.95) - 1, 0, n - 1)], "cpu_ms_avg": cpu_sum / n,
+		"texture_mb": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0,
+		"renderer": RenderingServer.get_current_rendering_method(), "look": look, "off": off_key}
+	print("BENCH %s%s avg=%.2f fps p95=%.2fms p99=%.2fms draws=%.0f objects=%.0f primitives=%.0f gpu=%.2fms cpu=%.2fms tex=%.0fMB %s/%s n=%d" % [row.spot, "" if off_key == "" else " off=" + off_key, row.avg_fps, row.p95_ms, row.p99_ms, row.draw_calls_avg, row.objects_avg, row.primitives_avg, row.gpu_ms_avg, row.cpu_ms_avg, row.texture_mb, row.renderer, row.look, n])
+	return row

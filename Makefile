@@ -1043,10 +1043,12 @@ BENCH_TIER ?=
 # BENCH_TIER=high adds Forward+ on Vulkan; BENCH_TIER=light forces Compatibility; empty keeps the project default.
 BENCH_TIER_ARGS := $(if $(filter high,$(BENCH_TIER)),--rendering-method forward_plus --rendering-driver vulkan,$(if $(filter light,$(BENCH_TIER)),--rendering-method gl_compatibility,))
 BENCH_GODOT_ARGS ?= --resolution 2560x1440
+BENCH_LOOK ?= dressed
+BENCH_ABLATE ?= 0
 ALPHA_BENCH_OUT ?= $(CURDIR)/docs/evidence/alpha
 bench: godot
 	nice -n 10 timeout 60 $(GODOT) --headless --audio-driver Dummy --path godot --check-only --script res://devtools/tools/alpha_bench.gd
-	nice -n 10 timeout $(BENCH_TIMEOUT) $(GODOT) --audio-driver Dummy --path godot $(BENCH_TIER_ARGS) $(BENCH_GODOT_ARGS) --script res://devtools/tools/alpha_bench.gd -- seconds=$(BENCH_SECONDS) warmup=$(BENCH_WARMUP) out=$(ALPHA_BENCH_OUT)
+	nice -n 10 timeout $(BENCH_TIMEOUT) $(GODOT) --audio-driver Dummy --path godot $(BENCH_TIER_ARGS) $(BENCH_GODOT_ARGS) --script res://devtools/tools/alpha_bench.gd -- seconds=$(BENCH_SECONDS) warmup=$(BENCH_WARMUP) out=$(ALPHA_BENCH_OUT) look=$(BENCH_LOOK) ablate=$(BENCH_ABLATE)
 
 alpha-tools-test:
 	nice -n 10 timeout 60 $(GODOT) --headless --audio-driver Dummy --path godot --check-only --script res://devtools/tests/test_alpha_tools.gd
