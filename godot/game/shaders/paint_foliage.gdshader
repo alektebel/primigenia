@@ -15,6 +15,8 @@ uniform float band2 = 0.82;
 uniform float band_soft = 0.025;
 uniform float rim_dark = 0.40;
 uniform float ts_sat = 1.2;
+uniform float leaf_bias = -2.0;   // sharper mip for the alpha cards, so a pine's fans keep their coverage at 100-250 m instead of fading to a core (Mid vs Far match)
+uniform vec3 far_tone = vec3(1.0);   // per archetype: the far quads take the Mid crowns' mean colour (paint_tree.gd FAR_TONE)
 uniform float lod_in_start = 0.0;
 uniform float lod_in_end = 0.0;
 uniform float lod_out_start = 100000.0;
@@ -98,7 +100,7 @@ void fragment() {
 	if (fr_ign(FRAGCOORD.xy) >= v_out) { discard; }
 	if (lod_in_end > lod_in_start && fr_ign(FRAGCOORD.xy) < 1.0 - smoothstep(lod_in_start, lod_in_end, dist)) { discard; }
 	bool card = (kind < -1.5 || (kind > -0.5 && kind < 0.5));
-	if (card && texture(leaf_tex, UV).a < (pine ? 0.38 : 0.5)) { discard; }
+	if (card && texture(leaf_tex, UV, leaf_bias).a < (pine ? 0.38 : 0.5)) { discard; }
 	bool bark = kind > 0.5 || (kind < -1.5 && texture(leaf_tex, UV).r < 0.5);
 	vec3 mid; vec3 lit; vec3 shade;
 	if (bark) {
@@ -124,6 +126,7 @@ void fragment() {
 	c_mid = mix(mid, hz, haze);
 	c_lit = mix(lit, hz, haze);
 	c_shade = mix(shade, hz * 0.8, haze);
+	if (kind < -1.5 && !bark) { c_mid *= far_tone; c_lit *= far_tone; c_shade *= far_tone; }   // after the haze, which dominates dark crowns at range
 	// see-through foliage near the player: a screen-door dither on what lies between the camera and the creature
 	float keep = focus_keep(CAMERA_POSITION_WORLD, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, bark ? WOOD_FLOOR : LEAF_FLOOR);
 	if (keep < 0.999) {

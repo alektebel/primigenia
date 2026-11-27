@@ -7,8 +7,8 @@ extends Node3D
 ## Generation is pure data (`plan`, safe on WorkerThreadPool); `apply_chunk` makes the nodes, one chunk per frame.
 const Landmarks := preload("res://game/island/greybox_landmarks.gd")
 const CHUNK := 128.0
-const CELL_P1 := 6.3      # one pine candidate per cell: 1 per 40 m2 (plan 3.1 "P1 1 per 40 m2")
-const CELL_B1 := 11.0     # 1 per 120 m2, at the forest edge
+const CELL_P1 := 5.2      # the lab scatter (fr_veg.gd) spacing: one candidate per 5.2 m cell, pine or broadleaf by a roll
+const CELL_B1 := 5.2
 const CELL_S1 := 7.75     # 1 per 60 m2
 const SNAG_SHARE := 0.02  # X1: 2 % of the trees
 const MAX_SLOPE_DEG := 38.0
@@ -128,8 +128,8 @@ static func plan(data, world_seed: int, nest: Vector2, density: float = 1.0) -> 
 				var edge := 1.0 - smoothstep(0.45, 0.95, w)        # broadleaf where the forest thins, pines in the dense part
 				var p := 0.0
 				match kind:
-					0: p = minf(1.0, w * 1.5) * (1.0 - 0.6 * edge)
-					1: p = (0.25 + 0.75 * edge) * w * 0.9
+					0: p = minf(1.0, w * 1.3) * 0.42
+					1: p = minf(1.0, w * 1.3) * (0.5 + 0.2 * edge)
 					2: p = w * 0.7
 				if roll > p * density:
 					continue
@@ -155,11 +155,11 @@ static func plan(data, world_seed: int, nest: Vector2, density: float = 1.0) -> 
 					meshh = 0.7
 					sxz = 1.0 + 0.4 * rw
 				elif arch == "P1":
-					height = 14.0 + 10.0 * rh
+					height = 9.0 + 10.0 * rh   # the lab's 8-19 m
 					sxz = 0.85 + 0.35 * rw
 				elif arch == "B1":
-					height = 6.0 + 5.0 * rh
-					sxz = 1.0 + 0.3 * rw
+					height = 9.0 + 8.0 * rh    # the lab's 9-17 m, crown 0.85-1.25 wide
+					sxz = 0.85 + 0.4 * rw
 				else:
 					height = 1.0 + 1.5 * rh
 					meshh = 0.37                                   # the lab's bush mesh is 0.37 units tall

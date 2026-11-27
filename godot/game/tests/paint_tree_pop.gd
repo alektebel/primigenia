@@ -30,15 +30,30 @@ func _measure() -> Dictionary:
 	var sum := 0.0
 	var n := 0
 	var rgb := Vector3.ZERO
-	for y in img.get_height():
-		for x in img.get_width():
+	var x0 := 99999
+	var x1 := -1
+	var w := img.get_width()
+	var h := img.get_height()
+	var solid := PackedByteArray()
+	solid.resize(w * h)
+	for y in h:
+		for x in w:
 			var c := img.get_pixel(x, y)
-			if absf(c.r - BG.r) + absf(c.g - BG.g) + absf(c.b - BG.b) < 0.08:
+			solid[y * w + x] = 0 if absf(c.r - BG.r) + absf(c.g - BG.g) + absf(c.b - BG.b) < 0.08 else 1
+	for y in range(1, h - 1):
+		for x in range(1, w - 1):
+			if solid[y * w + x] == 0:
 				continue
+			x0 = mini(x0, x)
+			x1 = maxi(x1, x)
+			# interior pixels only: an edge pixel is blended with the magenta background
+			if solid[y * w + x - 1] == 0 or solid[y * w + x + 1] == 0 or solid[(y - 1) * w + x] == 0 or solid[(y + 1) * w + x] == 0:
+				continue
+			var c := img.get_pixel(x, y)
 			sum += _lum(c)
 			rgb += Vector3(c.r, c.g, c.b)
 			n += 1
-	return {"sum": sum / maxf(n, 1), "n": n, "rgb": rgb / maxf(n, 1)}
+	return {"w": x1 - x0, "sum": sum / maxf(n, 1), "n": n, "rgb": rgb / maxf(n, 1)}
 
 func _show(which: Array) -> void:
 	for nd in nodes:
@@ -48,7 +63,7 @@ func _run() -> void:
 	var out := "/tmp/paint_pop.json"
 	if OS.get_cmdline_user_args().size() > 0:
 		out = OS.get_cmdline_user_args()[0]
-	root.size = Vector2i(480, 270)
+	root.size = Vector2i(1280, 720)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = BG
@@ -98,15 +113,18 @@ func _run() -> void:
 		_grab(250.0)
 		_show([mid_x])
 		await process_frame; await process_frame
-		var cm: Vector3 = _measure().rgb
+		var mm := _measure()
+		var cm: Vector3 = mm.rgb
 		_show([far_x])
 		await process_frame; await process_frame
-		var cf: Vector3 = _measure().rgb
+		var fm := _measure()
+		var cf: Vector3 = fm.rgb
 		root.get_texture().get_image().save_jpg(out.get_basename() + "_%s_far250.jpg" % arch, 0.9)
 		_show([mid_x])
 		await process_frame; await process_frame
 		root.get_texture().get_image().save_jpg(out.get_basename() + "_%s_mid250.jpg" % arch, 0.9)
 		var de := (_lab(Color(cm.x, cm.y, cm.z)) - _lab(Color(cf.x, cf.y, cf.z))).length()
+		print("POPRGB ", arch, " mid ", cm, " far ", cf, " widths px mid/far ", mm.w, "/", fm.w, " pixels ", mm.n, "/", fm.n)
 		report[arch] = {"max_lum_step_hi_mid": worst.hi_mid, "max_lum_step_mid_far": worst.mid_far, "mid_vs_far_delta_e_250m": de}
 		print("POP ", arch, " ", report[arch])
 	var f := FileAccess.open(out, FileAccess.WRITE)

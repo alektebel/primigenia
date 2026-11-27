@@ -19,6 +19,10 @@ const X1 := "X1"
 const ARCHETYPES := [P1, B1, S1, X1]
 const VARIANTS := {P1: 3, B1: 3, S1: 2, X1: 2}
 const SEED_BASE := {P1: 200, B1: 100, S1: 800, X1: 900}   # the lab's seeds (pines 200+k, broadleaf 100+k, shrubs 800+k)
+## Per archetype colour multiplier of the far quads, tuned so their mean colour at 250 m matches the Mid crowns (game/tests/paint_tree_pop.gd).
+const FAR_TONE := {"P1": Vector3(1.49, 1.24, 1.22), "B1": Vector3(1.20, 1.05, 1.155)}
+## Half width of the far quads (the lab had 0.30 and 0.43), tuned to the Mid crowns' width at 250 m.
+const FAR_HALF := {"P1": 0.17, "B1": 0.6}
 const HI := 0
 const MID := 1
 const FAR := 2
@@ -144,7 +148,7 @@ static func build(arch: String, variant: int, detail: int) -> ArrayMesh:
 	if detail == 0:
 		for k in 3:
 			var a := k * PI / 3.0
-			var side := Vector3(cos(a), 0, sin(a)) * (0.30 if pine else 0.43)
+			var side := Vector3(cos(a), 0, sin(a)) * float(FAR_HALF[arch])
 			var start := b.v.size()
 			for q in [Vector2(-1, 0), Vector2(1, 0), Vector2(1, 1), Vector2(-1, 1)]:
 				var p: Vector3 = side * q.x + Vector3(0, q.y, 0)
@@ -349,6 +353,8 @@ static func _make(arch: String, v: int, detail: int, rg_in: Vector2, rg_out: Vec
 	mat.set_shader_parameter("leaf_tex", far_texture(pine, kit) if detail == 0 else leaf_texture(pine, kit))
 	mat.set_shader_parameter("pine", pine)
 	mat.set_shader_parameter("bark_tex", BARK_PINE if pine else BARK_BROAD)
+	if detail == 0:
+		mat.set_shader_parameter("far_tone", FAR_TONE[arch] if FAR_TONE.has(arch) else Vector3.ONE)
 	mat.set_shader_parameter("lod_in_start", rg_in.x)
 	mat.set_shader_parameter("lod_in_end", rg_in.y)
 	mat.set_shader_parameter("lod_out_start", rg_out.x)

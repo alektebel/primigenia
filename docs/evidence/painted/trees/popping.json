@@ -1,12 +1,12 @@
 {
   "B1": {
-    "max_lum_step_hi_mid": 0.00543668861624336,
-    "max_lum_step_mid_far": 0.0168099126047217,
-    "mid_vs_far_delta_e_250m": 60.5759963989258
+    "max_lum_step_hi_mid": 0.00833277695510171,
+    "max_lum_step_mid_far": 0.013250117728032,
+    "mid_vs_far_delta_e_250m": 2.21280884742737
   },
   "P1": {
-    "max_lum_step_hi_mid": 0.0235948315457771,
-    "max_lum_step_mid_far": 0.0508759290329533,
-    "mid_vs_far_delta_e_250m": 64.803337097168
+    "max_lum_step_hi_mid": 0.0367931612723518,
+    "max_lum_step_mid_far": 0.0449298370240125,
+    "mid_vs_far_delta_e_250m": 6.90166139602661
   }
 }
