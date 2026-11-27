@@ -40,3 +40,45 @@ Snapshot **19** (new combat creature fields; 18 is FL2's; the second of the two 
 
 ## Gates
 As faceoff-1, plus `make pack-test`, combat tourney, and agentplay. Goldens: `world-*.hashes` regenerated from unchanged logs ("Golden change" commit, first differing tick = first fight tick), 9 scenarios re-saved. Software GL, `--audio-driver Dummy`, `timeout`, `nice`. Commit WIP before stopping.
+
+## Result (sim/faceoff, Sonnet 5.5)
+Built: `make faceoff-test` (tests/test_faceoff.c, also in `make test`), snapshot 19, CP_STAGE_VERSION 6, event 37 unused. `CP_STAGE_FLAG_NO_FACEOFF` starts a fight under the old rules (the baseline column of the table). Old-rules numbers (scripted player, 200 seeds; away% / back% = player's facing-away and backward-motion share of fight ticks, edge = FLED by the arena-edge rule):
+
+```
+=== old rules (CP_STAGE_FLAG_NO_FACEOFF) ===
+| opponent  |   ticks | away% | back% | w.away | w.back | turn-back% | commit bad/n | short wind/eng | fled | edge | gap<24 |
+| runner    |    3800 | 92.86 | 92.86 |  0.00 |  0.00 |      0.00 |     0/0      |     0/0     |  200 | 200 |   0 |
+| dummy     |   51400 | 34.55 | 20.74 | 53.23 |  0.00 |      0.00 |     0/6800   |     0/600   |  200 | 200 |   0 |
+| Rondo     |   47200 | 26.82 | 15.61 | 43.08 |  0.81 |      0.00 |   800/8000   |     0/200   |  200 | 200 |   0 |
+| Zanco     |   44870 | 31.54 | 16.16 | 25.76 |  0.00 |      0.00 |   974/11566  |     0/200   |   58 |  58 |   0 |
+| Espinodo  |   25605 | 34.94 | 29.23 |  7.38 |  4.30 |      0.00 |  1600/9407   |     0/0     |    0 |   0 |   0 |
+| Garfio    |   20000 | 42.86 | 25.49 |  1.00 |  0.00 |      0.00 |   800/8200   |     0/0     |    0 |   0 |   0 |
+| species4  |   19200 | 41.18 | 33.33 |  0.00 |  0.00 |      0.00 |   800/8000   |     0/0     |    0 |   0 |   0 |
+| species5  |   34126 | 37.18 | 26.07 | 21.93 |  0.00 |      0.00 |   800/6314   |     0/26    |  174 | 174 |   0 |
+| species6  |   22812 | 35.04 | 26.71 |  1.75 |  0.00 |      0.00 |  1000/3677   |     0/0     |    0 |   0 |   0 |
+| species7  |   22028 | 34.94 | 15.83 | 55.17 |  0.00 |      0.00 |   800/3346   |     0/73    |    0 |   0 |   0 |
+```
+Face-off rules (same script):
+```
+=== face-off rules (this build) ===
+| opponent  |   ticks | away% | back% | w.away | w.back | turn-back% | commit bad/n | short wind/eng | fled | edge | gap<24 |
+| runner    |   12000 |  0.00 |  0.00 |  0.00 |  0.00 |      0.00 |     0/0      |     0/0     |  200 |   0 |   0 |
+| dummy     |  140000 |  0.00 |  0.00 |  0.00 |  0.00 |      0.00 |     0/21400  |     0/0     |    0 |   0 |   0 |
+| Rondo     |  127400 |  0.00 |  0.00 | 56.25 |  0.00 |      0.47 |     0/18400  |     0/0     |    0 |   0 |   0 |
+| Zanco     |   25896 |  0.00 |  0.00 |  1.68 |  0.00 |      0.00 |     0/12058  |     0/0     |    0 |   0 |   0 |
+| Espinodo  |   11200 |  0.00 |  0.00 |  0.00 |  0.00 |      0.00 |     0/5600   |     0/0     |    0 |   0 |   0 |
+| Garfio    |   11087 |  0.00 |  0.00 |  0.00 |  0.00 |      0.00 |     0/6394   |     0/0     |    0 |   0 |   0 |
+| species4  |   11800 |  0.00 |  0.00 |  0.00 |  0.00 |      0.00 |     0/7200   |     0/0     |    0 |   0 |   0 |
+| species5  |   87287 |  0.00 |  0.00 |  4.57 |  0.00 |      0.69 |     0/18796  |     0/0     |    0 |   0 |   0 |
+| species6  |   22000 |  0.00 |  0.00 | 13.64 |  0.00 |      0.00 |     0/4200   |     0/0     |    0 |   0 |   0 |
+| species7  |   71977 |  0.00 |  0.00 | 20.86 |  0.00 |      0.00 |     0/10377  |     0/0     |    0 |   0 |   0 |
+```
+FO1 passes for the player: facing away 0 %, backward 0 %, commit 0 over 6 moves x 1000 attacks, wind-ups >= 3 (engage >= 6: peck gather 6, run-in pounce gather 6 under fo_on), 0 edge exits, every FLED has the 24 m gap for exactly 10 ticks. Wild fighters are printed, not asserted (spitters' flee-turn-shoot loop is faceoff-3). "Turn-back" ticks after a whiffed committed attack are counted apart (the lock turn needs up to 8 ticks for 180 degrees).
+
+Decisions taken (starting values): strafe is an arc (no drift), radial correction only inward; a player's flee under fo_on runs until the lock breaks (gap 30), a wild flee stays at 14 m; a standing attack order that finds its target beyond 6 m runs in (far context); under fo_on contexts are only STAND (gap <= 6 m) or FAR, so the close-range moving attacks and their momentum damage are gone; bite/claw lunge is capped at half the gap; A174: CB_LOB_REACH 16 m, a charge engages from 20 m; CP_PACK_JOIN_BASE 32 -> 24.
+
+Garfio (test_pack.c): hp x1.088: alone 47.5 %, one friend 76.5 %, idle + friend 8.5 %, idle alone 0 %. Curve about 13 points per 1 % hp (five bites against six); not softened.
+
+Pounce/layer impact (godot-play-test 6/7 -> all matched): the animation impact of a dash (pounce, peck, charge) was a fixed tick of the active phase while C contact falls on any active tick, depending on distance and closing speed. Fix: for dash moves the layer holds the leap just before its impact tau until C reports the hit, then jumps to it; the impact event is emitted only by the C hit. The fighters' phase lengths now come from C (`ticks` via cp_combat_move_ticks) instead of the table.
+
+Open owner question: balance. Without close-range momentum attacks the starter's bite is about 10 % weaker: the hp at which the starter wins half moved -5.8 % (Espinodo), -4.9 % (Garfio) and -43 % (the starter's own body, scripted bite-spam; printed, not asserted). Win rate within +-10 points is not a meaningful bar on a 13-points-per-1 %-hp curve. Restore some momentum damage, or accept?

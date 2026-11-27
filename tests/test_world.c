@@ -799,6 +799,7 @@ static void field_fight(void){
     setup.wild[0].x=setup.wild[0].home_x=40;setup.wild[0].z=setup.wild[0].home_z=24;
     assert(cp_stage_reset(&w,&setup)==0);
     w.tick=CP_STAGE_GRACE_TICKS; /* this test exercises an established fight at a cliff */
+    w.debug_flags|=CP_STAGE_FLAG_NO_FACEOFF;   /* under the face-off a heading away from the foe holds the ground (S), so this push needs the old rules to go through */
     float far=0;
     for(int i=0;i<80;i++){cp_stage_step(&w,&into);if(w.player.z>far)far=w.player.z;}
     assert(far>cc(40));
