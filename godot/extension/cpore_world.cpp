@@ -633,6 +633,7 @@ Dictionary CporeWorld::state() const {
             f["phase_tick"] = int(c.ptick); f["phase_length"] = int(c.plen);
             f["ctx"] = int(c.mctx); f["hold"] = int(c.mhold); f["over"] = int(c.over_t); f["spd"] = double(c.spd); f["mspd"] = double(c.mspd);
             f["kbx"] = double(c.kbx); f["kbz"] = double(c.kby);
+            { int tk[3]; cp_combat_move_ticks(&c, c.move, tk); Array ta; for (int k = 0; k < 3; ++k) ta.append(tk[k]); f["ticks"] = ta; }   // wind-up, active, recovery the move runs with now (face-off table, context)
             f["lock"] = c.lock >= 0 ? cp_stage_fighter_id(&w, c.lock) : -1;   // A164 face-off: whom it faces (a world id), the spacing band and what the last tick's movement was
             f["band"] = cp_combat_fo_band(&w.combat, i); f["fo_mode"] = int(c.fo_mode); f["fo_on"] = c.fo_on != 0;
             Array cd;

@@ -259,12 +259,12 @@ int main(void){
             CHARGE_WORLD(40);for(int i=0;i<40;i++)cp_stage_step(&w,&east);
             const float walk_sp=w.player.speed;assert(run>walk_sp*1.4f);   /* walk_sp is the default gait, the run, since version 5 */
             CpStageInput charge={.verb=CP_STAGE_ATTACK,.target=1,.move=CB_CHARGE};
-            CHARGE_WORLD(16);
+            CHARGE_WORLD(60);   /* A174: a charge starts the fight from the 20 m far band now (was 5.5 m): a longer walk-in to reach the sprint */
             float top=0;int ticks=0,run_bar=1000;
             while(w.active<0&&ticks<400){cp_stage_step(&w,&charge);if(w.player.speed>top)top=w.player.speed;if(w.run_stamina<run_bar)run_bar=w.run_stamina;ticks++;}
-            assert(w.active==0&&ticks<400);                      /* the fight started at the 5.5 m engage range */
+            assert(w.active==0&&ticks<400);                      /* the fight started at the 20 m engage range */
             assert(top>=.95f*run&&top<=1.02f*run);
-            assert(run_bar<1000-10*(ticks-8));                   /* the run bar drained 10 a tick, like running */
+            assert(run_bar<1000-10*(ticks-12));                   /* the run bar drained 10 a tick, like running */
             int hits=0;
             w.debug_flags|=CP_STAGE_FLAG_GOD;                    /* the wild bot may dodge a charge: the player keeps trying */
             #define COUNT_HITS() for(uint32_t q=0;q<w.ev_total&&q<CP_STAGE_MAX_EVENTS;q++)hits+=w.events[q].type==CP_STAGE_EV_HIT&&w.events[q].by==0&&w.events[q].move==CB_CHARGE

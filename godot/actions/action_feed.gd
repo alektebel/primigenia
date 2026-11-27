@@ -58,7 +58,9 @@ func read(prev: Dictionary, cur: Dictionary, alpha: float) -> Dictionary:
 		s.fear = int(f.get("fear", 0))
 		s.spd = float(f.get("spd", 0.0))
 		if s.move >= 0 and s.phase > 0:
-			var t: Array = Clock.ticks_for(s.move, s.ctx)
+			var t: Array = f.get("ticks", [])        # C says what this move runs with now (A164 face-off: other recovery, pounce gather); the table is the fallback
+			if t.size() != 3 or int(t[1]) <= 0 and int(t[0]) <= 0:
+				t = Clock.ticks_for(s.move, s.ctx)
 			s.w = t[0]; s.a = t[1]; s.r = t[2]
 			s.e = Clock.elapsed(s.move, s.phase, int(f.phase_tick), s.w, s.a)
 			s.tau = Clock.tau(s.e, alpha)
