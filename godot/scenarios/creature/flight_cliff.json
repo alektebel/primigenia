@@ -1,11 +1,11 @@
 {
 	"camera": {},
-	"created": "2026-11-27T00:24:23",
+	"created": "2026-11-27T11:37:23",
 	"engine": {
 		"build": "unknown",
-		"layout": "6749da6312b1383a",
+		"layout": "3f5821e78af9a9ec",
 		"snapshot_version": 3,
-		"stage_version": 5
+		"stage_version": 6
 	},
 	"first_loop": false,
 	"format": "primigenia.scenario/1",
@@ -135,11 +135,11 @@
 			"wet": 0.2
 		}
 	},
-	"hash": "fd74e83b9158e536",
+	"hash": "136f60ca46efdfec",
 	"island": {
-		"seed": 1,
+		"seed": 1.0,
 		"terrain_hash": "21bdd31b1ce706a5",
-		"terrain_version": 5
+		"terrain_version": 5.0
 	},
 	"kind": "scenario",
 	"legacy": {},
