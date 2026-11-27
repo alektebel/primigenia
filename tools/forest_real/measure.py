@@ -8,8 +8,14 @@ from PIL import Image, ImageStat
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 def load_score():
-    spec = importlib.util.spec_from_file_location("look_score", os.path.join(HERE, "..", "look", "score.py"))
-    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    # score.py calls main() at import (no __main__ guard): load its source without that last call
+    src = open(os.path.join(HERE, "..", "look", "score.py")).read().rstrip()
+    if src.endswith("\nmain()"):
+        src = src[:-len("main()")]
+    ns = {"__name__": "look_score", "__file__": os.path.join(HERE, "..", "look", "score.py")}
+    exec(compile(src, "score.py", "exec"), ns)
+    class M: pass
+    m = M(); m.tiling_score = ns["tiling_score"]
     return m
 
 def main():

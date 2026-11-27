@@ -842,9 +842,12 @@ func _job(kind: String, li: int, cx: int, cz: int) -> void:
 	_results.append(r)
 	_mutex.unlock()
 
+var _missing := 0    # wanted chunks not loaded yet (the still-shot tool waits for 0)
+
 func _update_streams() -> void:
 	var p := Vector2(cam.global_position.x, cam.global_position.z)
 	var queued := 0
+	_missing = 0
 	for li in _layers.size():
 		var L: Dictionary = _layers[li]
 		var size: float = L["chunk"]
@@ -866,7 +869,10 @@ func _update_streams() -> void:
 		var order := want.keys()
 		order.sort_custom(func(a, b): return want[a] < want[b])
 		for key in order:
-			if L["loaded"].has(key) or L["pending"].has(key):
+			if L["loaded"].has(key):
+				continue
+			_missing += 1
+			if L["pending"].has(key):
 				continue
 			if queued >= 6 or _tree_inflight + L["pending"].size() > 40:
 				break
@@ -919,7 +925,7 @@ func _process(dt: float) -> void:
 
 ## True when the first tree wave and the streamed layers around the camera exist (used by the still-shot script).
 func is_settled() -> bool:
-	if not _tree_todo.is_empty() or _tree_inflight > 0:
+	if not _tree_todo.is_empty() or _tree_inflight > 0 or _missing > 0:
 		return false
 	for L in _layers:
 		if not L["pending"].is_empty():

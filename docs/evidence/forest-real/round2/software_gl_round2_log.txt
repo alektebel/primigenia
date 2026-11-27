@@ -1,0 +1,24 @@
+PRESET 1 xz=(-8.0, 52.0) eye=0.8 yaw=-65.0 pitch=2.0
+STATS preset=1 frame_ms=5050 cpu_ms=5415.4 gpu_ms=5415.0 draw_calls=3540 objects=3769 prims=38364956 tex_mb=339 vid_mb=371 instances={ "trees": 18494, "grass_near": 124191, "grass_mid": 95220, "flowers": 67979, "undergrowth": 627, "clutter": 2460, "props": 225 }
+ground texel density px/m: grass 409, forest_floor 409, rock 409, moss 409, mud 450, pebbles 512, litter 409, dry_soil 409
+PRESET 5 xz=(35.3, 10.4) eye=0.8 yaw=-90.0 pitch=-4.0
+STATS preset=5 frame_ms=8664 cpu_ms=10973.9 gpu_ms=10973.2 draw_calls=3476 objects=3705 prims=36868084 tex_mb=339 vid_mb=374 instances={ "trees": 18494, "grass_near": 136685, "grass_mid": 105392, "flowers": 82599, "undergrowth": 2213, "clutter": 4882, "props": 359 }
+ground texel density px/m: grass 409, forest_floor 409, rock 409, moss 409, mud 450, pebbles 512, litter 409, dry_soil 409
+PRESET 6 xz=(-10.7, 84.7) eye=0.8 yaw=170.3 pitch=-3.0
+STATS preset=6 frame_ms=6714 cpu_ms=6977.3 gpu_ms=6976.8 draw_calls=2349 objects=2581 prims=25653580 tex_mb=339 vid_mb=374 instances={ "trees": 18494, "grass_near": 142267, "grass_mid": 105432, "flowers": 89801, "undergrowth": 1577, "clutter": 3775, "props": 374 }
+ground texel density px/m: grass 409, forest_floor 409, rock 409, moss 409, mud 450, pebbles 512, litter 409, dry_soil 409
+PRESET 7 xz=(204.8, 63.0) eye=0.8 yaw=60.0 pitch=-2.0
+STATS preset=7 frame_ms=5477 cpu_ms=5098.5 gpu_ms=5098.0 draw_calls=2764 objects=2996 prims=27074772 tex_mb=339 vid_mb=363 instances={ "trees": 18494, "grass_near": 50579, "grass_mid": 61859, "flowers": 22928, "undergrowth": 4191, "clutter": 10278, "props": 540 }
+ground texel density px/m: grass 409, forest_floor 409, rock 409, moss 409, mud 450, pebbles 512, litter 409, dry_soil 409
+PRESET 8 xz=(2.7, 32.6) eye=30.0 yaw=-127.2 pitch=-30.0
+STATS preset=8 frame_ms=10700 cpu_ms=10028.2 gpu_ms=10025.9 draw_calls=2679 objects=2899 prims=29104287 tex_mb=339 vid_mb=371 instances={ "trees": 18494, "grass_near": 117843, "grass_mid": 105293, "flowers": 62272, "undergrowth": 1536, "clutter": 0, "props": 309 }
+ground texel density px/m: grass 409, forest_floor 409, rock 409, moss 409, mud 450, pebbles 512, litter 409, dry_soil 409
+PRESET 2 xz=(-30.0, 40.0) eye=3.0 yaw=-40.0 pitch=-4.0
+STATS preset=2 frame_ms=9013 cpu_ms=9148.1 gpu_ms=9147.4 draw_calls=3811 objects=4043 prims=44100125 tex_mb=339 vid_mb=375 instances={ "trees": 18494, "grass_near": 155750, "grass_mid": 105354, "flowers": 79948, "undergrowth": 1441, "clutter": 1960, "props": 334 }
+ground texel density px/m: grass 409, forest_floor 409, rock 409, moss 409, mud 450, pebbles 512, litter 409, dry_soil 409
+PRESET 3 xz=(150.0, 95.0) eye=1.7 yaw=-95.0 pitch=3.0
+STATS preset=3 frame_ms=8613 cpu_ms=8486.1 gpu_ms=8483.2 draw_calls=2606 objects=2838 prims=38260379 tex_mb=339 vid_mb=370 instances={ "trees": 18494, "grass_near": 112438, "grass_mid": 86002, "flowers": 61030, "undergrowth": 3257, "clutter": 2346, "props": 406 }
+ground texel density px/m: grass 409, forest_floor 409, rock 409, moss 409, mud 450, pebbles 512, litter 409, dry_soil 409
+PRESET 4 xz=(40.0, -240.0) eye=150.0 yaw=160.0 pitch=-16.0
+STATS preset=4 frame_ms=4215 cpu_ms=3568.7 gpu_ms=3568.2 draw_calls=1972 objects=2204 prims=12089761 tex_mb=339 vid_mb=354 instances={ "trees": 18494, "grass_near": 0, "grass_mid": 0, "flowers": 0, "undergrowth": 0, "clutter": 0, "props": 0 }
+ground texel density px/m: grass 409, forest_floor 409, rock 409, moss 409, mud 450, pebbles 512, litter 409, dry_soil 409
