@@ -30,3 +30,12 @@ Claude never pushes or uploads without the owner's go; the Steam credentials sta
 
 ## Order of work
 Now: AL-0 and AL-5 tools (Codex, small), AL-1 and AL-2 continue. Next free Claude slots: AL-3 pack, then I1 (AL-4), then AL-7 Windows build. AL-6 fixes run beside each merge. AL-8 (itch.io) starts only after the alpha is finished and the owner has played fast mode and said it is fun (A178: finish the alpha first).
+
+## Queue and timeline (estimate 2026-11-27; day 0 = 2026-11-27)
+Three Claude lanes plus Codex. A task is about 1 agent-day including review; the owner's tries set the real pace.
+- **Lane A, the fight (C core, serial: shared ids):** speeds (running) → faceoff-2 → faceoff-3 → faceoff-4 with the longer spit and charge (A174). Speeds and face-off merge together, **about day 4-5**.
+- **Lane B, the prologue:** FL2 (running) → FL4 grazers → FL7 siblings and slots, extended with AL-3 (3 allies on every evolution, portraits on the right) → FL3 raid (after faceoff-3: its telegraph comes from there) → FL5 quest, bar, timed loop → FL6 giant (after faceoff-4). **About day 8-10.**
+- **Lane C, look and ship:** forest round 2 (running) → I1 Opus brief, then build → dress the valley + creature notes → AL-7 Windows build (needs the owner to install mingw-w64-gcc and the Godot 4.7.2 export templates) → frame-rate fixes from the owner's bench → AL-6 suites. **About day 9-11.**
+- **Codex:** fast mode and bench (running), mesa lab (running, not alpha), then the prologue bot run, the failing suites, the export and butler scripts.
+- **Alpha feature-complete about day 10-12 (2026-12-07..09); owner fun gate and fixes 2-3 days; itch.io alpha about 2026-12-10..14.**
+- **Full creature stage after the alpha (rough):** 7 more biome looks (~2 days each), ~10 giants (~2-3 days each), 10 legendary organs (~2 days each), the hand-drawn continent, the strategy species (spitter, Ojal) and the evolution/resettle loop: about **3-4 months** of agent work, owner reviews included.
