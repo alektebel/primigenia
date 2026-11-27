@@ -74,7 +74,7 @@ var _sky_saved := {}
 func _set_sky(painted: bool) -> void:
 	if env_node == null or env_node.sky3d == null: return
 	var dome = env_node.sky3d.sky
-	var props := {"cumulus_coverage": 0.32, "cumulus_absorption": 0.35, "cumulus_mie_intensity": 0.6, "cirrus_visible": false, "atm_day_tint": Color(0.88, 0.96, 1.0), "atm_mie": 0.10, "atm_turbidity": 0.004, "atm_horizon_light_tint": Color(0.9, 0.95, 1.0), "sun_disk_color": Color(1.0, 0.97, 0.85), "fog_density": 0.0007}
+	var props := {"cumulus_coverage": 0.32, "cumulus_absorption": 0.35, "cumulus_mie_intensity": 0.6, "cirrus_visible": false, "atm_day_tint": Color(0.55, 0.80, 1.0), "atm_mie": 0.05, "atm_turbidity": 0.001, "atm_sun_intensity": 14.0, "atm_horizon_light_tint": Color(0.7, 0.86, 1.0), "sun_disk_color": Color(1.0, 0.97, 0.85), "fog_density": 0.0007}
 	for k in props:
 		if not _sky_saved.has(k): _sky_saved[k] = dome.get(k)
 		dome.set(k, props[k] if painted else _sky_saved[k])
