@@ -44,3 +44,16 @@ Gates (2026-11-27): `make test` passes except the known `routes_test` seed 7 sha
 Evidence in `docs/evidence/faceoff/`: `ring_fight_sheet.jpg` (+ `.txt`: circle, wind-up, lunge, recovery, dodge, leave), `legs_footprints.jpg` (body-frame foot paths, rows = six plans, columns forward / sidestep / back), `island_fight_sheet.jpg`.
 
 Not done: the grey box island (FL1) is not in this branch, so the island fights ran on the Star massif only (one fight in the play-test, not three; the camera code is the same). The `windup`, `stalk_cue` and `flee_cue` poses were tuned by head height and the ground-clip test and judged on the ring sheet only: the owner's eyes on the RTX are the real check. A deliberate crossing look per body plan ("shuffle" for 4+ legs) is one cross-step rule for all plans for now.
+
+## Owner try (RTX)
+```
+cd /home/diego/Desarrollo/cpore-wt/faceoff && __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only setsid godot --path godot --rendering-method forward_plus --rendering-driver vulkan
+```
+Play, then walk to the Garfio (Rondo, Espinodo too) and press 1 on it to start the fight. The fight ring is F10 > World > fight ring (presets Garfio, Espinodo, Rondo; O toggles the overlays). Camera setting: menu > Camera > "Lock-on camera in fights".
+Look for:
+1. **Lock-on:** the camera swings behind you on the line to the foe within a quarter second, a little to one side, both always in frame; the mouse still orbits; it eases back to the free camera when the fight ends; a copper cone sits over the foe.
+2. **Strafe:** A/D circle the foe, both keep facing each other, legs cross-step without sliding; W closes in, S holds your ground (no running away).
+3. **Sprint turn:** S + Shift held half a second turns you round and you run; the fight ends once you are about 24 m away (S + Shift quickly tapped does nothing).
+4. **Dodge:** Q/E hop sideways, S + Q/E hops back, facing kept.
+5. **Wind-up:** every attack (yours and the foe's) visibly crouches and draws back before it lunges; recovery is a pause you can punish. A stalking wild creature has a low head and slow tail sway, a fleeing one head up and tail out.
+6. **Garfio challenge:** hp is now 100.56; alone you should win about half the fights, with one friend about three in four. Does it feel like a fight, neither a wall nor a pushover?
