@@ -18,22 +18,29 @@ func _run() -> void:
 		ids = []
 		for i in range(1,args.size()): ids.append(int(args[i]))
 	var rows: Array = []
-	# Freeze shader wind/cloud time equally across A/B/C.
-	Engine.time_scale = 0.0
+	for _i in 10: await process_frame
+	var styles: Array = [0,1,2]
+	if OS.get_environment("TS_STYLES") != "":
+		styles = []
+		for ch in OS.get_environment("TS_STYLES"): styles.append("ABC".find(ch))
+	var grass_b := OS.get_environment("TS_GRASS") == "B"
 	for id in ids:
-		RenderingServer.render_loop_enabled = false
+		Engine.time_scale = 1.0
 		scene.goto_preset(id)
-		# Force a fresh desired-chunk pass before checking settled.
-		scene.veg._update_streams()
-		var count := 0
-		while not scene.veg.is_settled() or count < 30:
-			await process_frame
-			scene.veg._update_streams()
-			count += 1
-			if count > 10000:
-				push_error("TS settle timeout"); quit(1); return
-		RenderingServer.render_loop_enabled = true
-		for style in 3:
+		# Settle with time running and rendering on (bounded by wall clock), then freeze shader time.
+		var t0 := Time.get_ticks_msec()
+		var frames := 0
+		var limit := int(OS.get_environment("TS_SETTLE_MS")) if OS.get_environment("TS_SETTLE_MS") != "" else 300000
+		# Drive the streamer by hand without rendering: a software-GL frame costs seconds, the jobs only need CPU.
+		while frames < 40 or (not scene.veg.is_settled() and Time.get_ticks_msec()-t0 < limit):
+			scene.veg._process(0.3)
+			OS.delay_msec(15)
+			frames += 1
+		print("TS_SETTLED preset=%d frames=%d ms=%d settled=%s" % [id,frames,Time.get_ticks_msec()-t0,scene.veg.is_settled()])
+		for _i in 3: await process_frame
+		Engine.time_scale = 0.0
+		for style in styles:
+			scene.veg.set_grass(grass_b and style > 0)
 			scene.set_style(style)
 			for i in 4: await process_frame
 			await RenderingServer.frame_post_draw
