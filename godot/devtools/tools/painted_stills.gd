@@ -15,6 +15,7 @@ const SPOTS := {
 	"low": [6.0, 10.0, 0.5, 20.0, -40.0, 1.0, 62.0],
 	"crest": [-40.0, 210.0, 28.0, 0.0, 0.0, 0.0, 62.0],
 	"dolly": [0.0, 60.0, 0.8, 0.0, -60.0, 2.0, 62.0],
+	"flowers": [8.0, 36.0, 0.8, 10.0, 56.0, 0.6, 62.0],
 }
 
 func _initialize() -> void:
@@ -94,6 +95,7 @@ func _run() -> void:
 	spots.merge(extra, true)
 	var site = dev.sites.find("alpha-hatch")
 	var np: Vector3 = site.pos
+	print("NEST ", np)
 	for name in spots:
 		if only.size() > 0 and not (name in only):
 			continue

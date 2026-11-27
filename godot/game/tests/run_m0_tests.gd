@@ -38,6 +38,7 @@ const TESTS := [
 	"res://game/tests/test_dig_look.gd",
 	"res://game/tests/test_render_tier.gd",
 	"res://game/tests/test_valley_look.gd",
+	"res://game/tests/test_painted_grass.gd",
 ]
 
 var checks := 0

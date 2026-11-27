@@ -135,7 +135,7 @@ func _props_tier() -> int:
 
 func _place_props(setup: Dictionary, records_in = null) -> void:
 	_nest = setup.nest
-	grass.material.set_shader_parameter("nest_center", _nest)
+	grass.set_nest(_nest)
 	props.nest_scale = _nest_scale()
 	if valley_props != null:
 		if records_in == null:
