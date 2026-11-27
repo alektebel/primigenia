@@ -20,7 +20,7 @@ func _skips_menu() -> bool:
 	var args := OS.get_cmdline_user_args()
 	if "--menu" in args:
 		return false
-	return "--play" in args or "--agent" in args or not Game.pending_scenario.is_empty()
+	return "--play" in args or "--fast" in args or (Dev.fast_playtest != null and Dev.fast_playtest.pending_beat != "") or "--agent" in args or not Game.pending_scenario.is_empty()
 
 func _next() -> void:
 	Game.goto_island()
@@ -31,6 +31,9 @@ func _ready() -> void:
 		Game.goto_cell.call_deferred()
 		return
 	var sc_name := _scenario_arg()
+	if "--fast" in OS.get_cmdline_user_args() and sc_name == "":
+		Game.settings.first_loop = true
+		Game.settings.island = "greybox"
 	if sc_name != "":
 		var parsed := Scenario.read(sc_name)
 		if not parsed.ok:
@@ -39,7 +42,16 @@ func _ready() -> void:
 			printerr("SCENARIO_ERROR " + parsed.error)
 			get_tree().quit(1)
 			return
-		Game.pending_scenario = parsed
+		if parsed.has("alpha_beat"):
+			if Dev.fast_playtest == null:
+				push_error("alpha scenarios require dev tools")
+				get_tree().quit(1)
+				return
+			Game.settings.first_loop = true
+			Game.settings.island = "greybox"
+			Dev.fast_playtest.pending_beat = parsed.alpha_beat
+		else:
+			Game.pending_scenario = parsed
 		var isl: Dictionary = parsed.dict.get("island", {})
 		if isl.has("seed"):
 			Game.settings.seed = int(isl.seed)

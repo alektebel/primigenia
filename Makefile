@@ -91,7 +91,7 @@ test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts
 	@failed=0; for seed in 1 7 42; do nice -n 10 ./$(BUILD)/routes_test --island star $$seed || failed=1; done; test $$failed -eq 0
 tourney: $(BUILD)/combat_tourney
 	./$(BUILD)/combat_tourney
-bench: $(BUILD)/cpore_bench
+core-bench: $(BUILD)/cpore_bench
 	./$(BUILD)/cpore_bench
 smoke: lib $(BUILD)/world_cli
 	python3 bindings/python/smoke_test.py
@@ -410,7 +410,7 @@ godot: $(BUILD)/libcpore.a
 	  target=$(GODOT_TARGET) build_profile=$(CURDIR)/godot/extension/build_profile.json
 	@mkdir -p godot/.godot
 	@test -s godot/.godot/extension_list.cfg || echo 'res://cpore.gdextension' > godot/.godot/extension_list.cfg
-	nice -n 10 timeout 600 $(GODOT) --headless --path godot --import
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --import
 .PHONY: godot-cave-mesh-test godot-flora-climate-test
 # Island-realism M4: flora and grass follow the climate maps of the frozen Star massif (counts per biome, no tree in desert cells, the spring tree).
 godot-flora-climate-test: godot
@@ -420,7 +420,7 @@ godot-cave-mesh-test: godot
 	nice -n 10 timeout 120 $(GODOT) --headless --path godot --script res://game/tests/test_cave_mesh.gd
 
 godot-test: godot $(BUILD)/terrain_cli $(BUILD)/world_cli $(ISLAND_F0)
-	nice -n 10 timeout 900 $(GODOT) --headless --path godot --script res://game/tests/run_m0_tests.gd
+	nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/run_m0_tests.gd
 godot-render-test: godot
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" \
 	  $(GODOT) --rendering-driver opengl3 --max-fps 15 --resolution 1280x720 --path godot \
@@ -1032,3 +1032,20 @@ godot-first-loop-valley-check: godot
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 60 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --path godot --check-only --script res://game/tests/test_first_loop_valley.gd
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 180 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --path godot --script res://game/tests/run_m0_tests.gd -- only=test_first_loop
 	/usr/bin/python3 tools/island/label-greybox-maps.py
+
+# AL-5: owner RTX run (default 10 seconds per spot + 2 seconds settling).
+# Agent smoke: LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a make bench BENCH_SECONDS=0.5 BENCH_WARMUP=0.2 BENCH_GODOT_ARGS='--rendering-driver opengl3 --resolution 640x360'
+.PHONY: bench core-bench alpha-tools-test
+BENCH_SECONDS ?= 10
+BENCH_WARMUP ?= 2
+BENCH_TIMEOUT ?= 900
+BENCH_GODOT_ARGS ?= --resolution 2560x1440
+ALPHA_BENCH_OUT ?= $(CURDIR)/docs/evidence/alpha
+bench: godot
+	nice -n 10 timeout 60 $(GODOT) --headless --audio-driver Dummy --path godot --check-only --script res://devtools/tools/alpha_bench.gd
+	nice -n 10 timeout $(BENCH_TIMEOUT) $(GODOT) --audio-driver Dummy --path godot $(BENCH_GODOT_ARGS) --script res://devtools/tools/alpha_bench.gd -- seconds=$(BENCH_SECONDS) warmup=$(BENCH_WARMUP) out=$(ALPHA_BENCH_OUT)
+
+alpha-tools-test:
+	nice -n 10 timeout 60 $(GODOT) --headless --audio-driver Dummy --path godot --check-only --script res://devtools/tests/test_alpha_tools.gd
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://devtools/tests/test_alpha_tools.gd -- --fast
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://devtools/tests/test_alpha_tools.gd -- --fast --scenario creature/alpha_pass

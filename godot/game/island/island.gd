@@ -593,6 +593,8 @@ func load_game() -> String:
 
 # Applies a read() scenario to the running island. Returns "" or one readable sentence.
 func load_scenario(parsed: Dictionary) -> String:
+	if parsed.has("alpha_beat"):
+		return Dev.fast_playtest.load_beat(parsed.alpha_beat) if Dev.fast_playtest != null else "alpha scenarios require dev tools"
 	var res := Scenario.load_into(parsed, stage, scenario_ctx())
 	if not res.ok:
 		return res.error

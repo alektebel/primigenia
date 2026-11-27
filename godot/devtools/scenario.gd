@@ -90,7 +90,7 @@ static func resolve(name_or_path: String, extension: String = ".json") -> String
 
 ## Names of every scenario under res://scenarios and user://scenarios ("creature/garfio_close").
 static func list_names() -> PackedStringArray:
-	var out := PackedStringArray()
+	var out := PackedStringArray(["creature/alpha_hatch", "creature/alpha_befriend", "creature/alpha_raider", "creature/alpha_pass"])
 	for base in [DEV_DIR, USER_DIR]:
 		_scan(base, "", out)
 	out.sort()
@@ -134,6 +134,8 @@ static func save(stage, ctx: Dictionary, path: String, kind: String, note: Strin
 	return ""
 
 static func read(path: String) -> Dictionary:
+	if path in ["creature/alpha_hatch", "creature/alpha_befriend", "creature/alpha_raider", "creature/alpha_pass"]:
+		return {"ok": true, "alpha_beat": path.trim_prefix("creature/alpha_"), "dict": {"first_loop": true}, "error": ""}
 	var jp := resolve(path)
 	if not FileAccess.file_exists(jp):
 		return {"ok": false, "error": "scenario %s: no such file (looked for %s)" % [path, jp]}
