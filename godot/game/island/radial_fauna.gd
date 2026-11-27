@@ -275,11 +275,13 @@ func setup(d, world_seed: int, nest: Vector2, ground: Callable, camera_fn: Calla
 	placement = plan(d, world_seed, nest) if plan_in == null else plan_in
 	for line in placement.log:
 		print(line)
+	# The autoload by node path, not the global name: tests that preload this chain compile before autoloads exist.
+	var game = Engine.get_main_loop().root.get_node_or_null("Game")
 	for id in AMBIENT:
 		var spots: Array = placement[id].spots
 		for i in spots.size():
 			_spawn(id, i, spots[i], world_seed, cache)
-			if Game.veil != null and is_instance_valid(Game.veil):
+			if game != null and game.veil != null and is_instance_valid(game.veil):
 				if slice.is_valid():
 					await slice.call()
 				else:

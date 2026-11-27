@@ -17,12 +17,17 @@ func run() -> void:
 	var game = root.get_node("Game")
 	game.settings.quality = "low"
 	game.settings.grass = 0
+	game.settings.first_loop = false          # Cache.get_or_build({"seed"}) is the Star valley (FL1 made grey-box the default)
+	game.settings.island = "star"
 	var terrain := Cache.get_or_build({"seed": int(game.settings.seed)})
 	check(terrain.entry.get("error", -1) == 0, "terrain ready")
 	game.set_island(terrain.entry)
 	game.goto_island()
-	for i in 5:
+	# The entry builds across frames behind a loading veil (seconds, not 5 frames): wait by wall clock for the stage and its UI.
+	var t_wait := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_wait < 90000 and not (current_scene != null and "stage_ui" in current_scene and current_scene.stage_ui != null and current_scene.stage != null and game.stage != null and game.stage.cur.has("tick")):
 		await process_frame
+	await process_frame
 	var island = current_scene
 	check(island != null and island.stage_ui != null, "real island ready")
 	island.stage.set_process(false)

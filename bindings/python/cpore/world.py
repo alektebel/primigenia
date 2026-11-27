@@ -13,7 +13,7 @@ from .env import lib as _core_lib
 # Layout sizes from the native headers (64-bit LP64). CpStageWorld grows with the engine, so its size
 # is asked from the library (cp_stage_world_size) when the stage API is bound.
 _WORLD_BYTES = 0
-_SETUP_BYTES = 17948
+_SETUP_BYTES = 18560
 
 CP_STAGE_CONTINUE = 0
 CP_STAGE_WAIT = 1
@@ -36,7 +36,7 @@ CP_STAGE_EAT = 15
 SOCIAL_SKILLS = {"sing": 0, "dance": 1, "charm": 2, "pose": 3}
 SOCIAL_ITEMS = {"plant": 0, "fruit": 1, "meat": 2, "bone": 3}
 
-CP_STAGE_MAX_WILD = 24
+CP_STAGE_MAX_WILD = 32
 CP_STAGE_MAX_OBSTACLES = 1024
 
 _STAGE_BOUND = False
@@ -56,7 +56,9 @@ class CpCombatProfile(ctypes.Structure):
         ("radius_cm", c_uint16),
         ("extra", c_uint8 * 8),
         ("carnivore", c_uint8),
-        ("_pad2", c_uint8),
+        ("fire", c_uint8),
+        ("grip_traits", c_uint16),
+        ("grip_legs", c_uint8),
     ]
 
 

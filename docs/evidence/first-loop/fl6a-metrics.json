@@ -1,0 +1,242 @@
+[
+	{
+		"crossings_m": [
+			[
+				-3.125,
+				-212.5
+			],
+			[
+				0.0,
+				-212.5
+			],
+			[
+				3.125,
+				-212.5
+			]
+		],
+		"face_min_deg": 77.5958810857231,
+		"goat_max_grade": 0.233516878167086,
+		"goat_path_m": [
+			[
+				65.0,
+				-137.0
+			],
+			[
+				42.0,
+				-153.0
+			],
+			[
+				18.0,
+				-168.0
+			]
+		],
+		"grazer_m": [
+			69.2909622192383,
+			-28.7012577056885
+		],
+		"island_hash": "5d50c615c489b42f",
+		"ledge_rise_m": 19.1163599395752,
+		"map_cell_m": 3.125,
+		"map_extent_cells": 88,
+		"marks_m": {
+			"Far grey needle": [
+				0.0,
+				-500.0
+			],
+			"Grazer hollow": [
+				-65.0,
+				-37.5
+			],
+			"Ledge lip": [
+				11.0,
+				-174.0
+			],
+			"Pass guard": [
+				5.0,
+				-174.0
+			],
+			"Pass out": [
+				0.0,
+				-250.0
+			],
+			"Raider hollow": [
+				65.0,
+				-37.5
+			],
+			"Sinkhole": [
+				13.0,
+				-149.0
+			]
+		},
+		"needle_foot_samples": 360,
+		"needle_hidden_samples": 346,
+		"open_exterior_cells": 3,
+		"raider_m": [
+			-57.9757843017578,
+			-47.5794944763184
+		],
+		"sealed_exterior_cells": 0,
+		"seed": 1,
+		"terrain_hash": "a3cf584f632226f0"
+	},
+	{
+		"crossings_m": [
+			[
+				-6.25,
+				-212.5
+			],
+			[
+				-3.125,
+				-212.5
+			],
+			[
+				0.0,
+				-212.5
+			]
+		],
+		"face_min_deg": 74.3861613689041,
+		"goat_max_grade": 0.234223525608142,
+		"goat_path_m": [
+			[
+				65.0,
+				-137.0
+			],
+			[
+				42.0,
+				-153.0
+			],
+			[
+				18.0,
+				-168.0
+			]
+		],
+		"grazer_m": [
+			69.2909622192383,
+			-28.7012577056885
+		],
+		"island_hash": "5d50c615c489b42f",
+		"ledge_rise_m": 19.9566132354736,
+		"map_cell_m": 3.125,
+		"map_extent_cells": 88,
+		"marks_m": {
+			"Far grey needle": [
+				0.0,
+				-500.0
+			],
+			"Grazer hollow": [
+				-65.0,
+				-37.5
+			],
+			"Ledge lip": [
+				11.0,
+				-174.0
+			],
+			"Pass guard": [
+				5.0,
+				-174.0
+			],
+			"Pass out": [
+				0.0,
+				-250.0
+			],
+			"Raider hollow": [
+				65.0,
+				-37.5
+			],
+			"Sinkhole": [
+				13.0,
+				-149.0
+			]
+		},
+		"needle_foot_samples": 360,
+		"needle_hidden_samples": 313,
+		"open_exterior_cells": 3,
+		"raider_m": [
+			-55.5713348388672,
+			-50.3669242858887
+		],
+		"sealed_exterior_cells": 0,
+		"seed": 7,
+		"terrain_hash": "cb2e7fd26e1b8404"
+	},
+	{
+		"crossings_m": [
+			[
+				-3.125,
+				-212.5
+			],
+			[
+				0.0,
+				-212.5
+			],
+			[
+				3.125,
+				-212.5
+			]
+		],
+		"face_min_deg": 71.8604334647239,
+		"goat_max_grade": 0.303877114557205,
+		"goat_path_m": [
+			[
+				65.0,
+				-137.0
+			],
+			[
+				42.0,
+				-153.0
+			],
+			[
+				18.0,
+				-168.0
+			]
+		],
+		"grazer_m": [
+			69.2909622192383,
+			-28.7012577056885
+		],
+		"island_hash": "5d50c615c489b42f",
+		"ledge_rise_m": 21.1671578216553,
+		"map_cell_m": 3.125,
+		"map_extent_cells": 88,
+		"marks_m": {
+			"Far grey needle": [
+				0.0,
+				-500.0
+			],
+			"Grazer hollow": [
+				-65.0,
+				-37.5
+			],
+			"Ledge lip": [
+				11.0,
+				-174.0
+			],
+			"Pass guard": [
+				5.0,
+				-174.0
+			],
+			"Pass out": [
+				0.0,
+				-250.0
+			],
+			"Raider hollow": [
+				65.0,
+				-37.5
+			],
+			"Sinkhole": [
+				13.0,
+				-149.0
+			]
+		},
+		"needle_foot_samples": 360,
+		"needle_hidden_samples": 299,
+		"open_exterior_cells": 3,
+		"raider_m": [
+			-57.9757843017578,
+			-47.5794944763184
+		],
+		"sealed_exterior_cells": 0,
+		"seed": 42,
+		"terrain_hash": "0dbccb25ef7809cc"
+	}
+]

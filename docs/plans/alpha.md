@@ -1,0 +1,41 @@
+# Alpha plan (owner 2026-11-27, A177)
+
+**Goal:** an alpha test as soon as possible: the prologue on the dressed valley, then the first biome past the pass, about 45-60 min, no blockers, 60 fps on the RTX, as a private itch.io build for Windows and Linux (A178; Steam later, a few months before the real release, for wishlists). Pillars: `docs/VISION.md`. The grey box stays as the playability test map (A177).
+
+**Owner gate before itch.io:** the owner plays the alpha two or three times in fast mode (A0) and says it is fun. Nothing is uploaded before that.
+
+## Areas, in priority order (each one tracker test)
+| Id | Area | Pass if | State |
+|---|---|---|---|
+| AL-0 | **Fast playtest mode** | `--fast` (or console `fast`): time scale 2x for travel, skip-to-step scenarios for every prologue beat (F2/D3), a timer per beat on screen; the whole prologue plays in under 10 min | new, small |
+| AL-1 | **Prologue end to end** | FL2-FL7 and FL6 (giant) merged; one bot run plays hatch → raiders → grazers → recruit → giant → pass on seeds 1, 7, 42 with no stuck state; median time 15-25 min at 1x | FL1, FL6a merged; FL2 running; FL3-7, FL6 queued |
+| AL-2 | **Fight and movement feel** | speeds 2/6/9 m/s and face-off 1-4 merged together; longer spit and charge (A174); starter vs Garfio and vs a spitter back in the 40-75 % band; owner: "fights read as fights" | speeds running; faceoff-2..4 queued |
+| AL-3 | **Pack** | hatch and every evolution start with 3 allies of your species; portraits with health on the right; slots fill by befriending (A174, A136) | queued, next free slot |
+| AL-4 | **Look in the game** | I1 Forward+ high tier merged; the alpha valley dressed as meadow and forest from the forest round; creature notes fixed (texture, spine beads, unstable walk, legs uphill) | forest round 2 near done; I1 queued |
+| AL-5 | **Frame rate** | a bench fly-through the owner runs once on the RTX (`make bench`, prints avg / p95 per spot); ≥ 60 fps avg and p95 ≤ 20 ms at 1440p in the valley with AL-4 on; today 45 fps / p95 32 ms on bare grey | new, small |
+| AL-6 | **Reliability and first minutes** | all suites green (7 failing today); save/load mid-prologue; task hints; ES/EN; start screen merged within its 40 MB texture budget; no crash in 3 full bot runs | partly built |
+| AL-7 | **Ship build** | Windows build of the C core (mingw cross-compile) and Godot export presets for Windows and Linux; tested on one Windows PC; build size and first load < 10 s | new; only a Linux debug .so exists |
+| AL-8 | **itch.io alpha** | private itch.io page (password or download keys, testers in waves), Windows and Linux builds uploaded with butler (script by Claude), feedback path (F8 note bundle the tester sends, or a form link), AI use and CC0/asset licences listed on the page; linked from the owner's website | after the owner's fun gate; owner creates the free itch account |
+
+## Not in the alpha
+Other biomes beyond the first; legendary organs (placeholder only); giants except the pass giant; Ojal, artillery, spitter and other strategy species beyond the prologue's; flying polish; the cell stage beyond what is merged.
+
+## Steam, later (before the real release; kept for reference)
+1. **Steamworks partner account** (owner): identity, bank and tax forms; Steam Direct fee US$100 per app (recoupable after US$1,000 gross revenue).
+2. **Create the app**, fill the store page (capsule art, screenshots, a short trailer, description in ES/EN), the content survey including **AI disclosure** (agent-written code and any generated art must be declared), and the age-rating questionnaire. Valve reviews the store page and the build (a few business days each).
+3. **Steam Playtest**: a free, separate sign-up app attached to the main app; players request access from the store page, we let in waves (for example 50, then 500). It keeps the alpha off the main reviews. The main page must exist ("coming soon"); Valve asks for it to be public about 2 weeks before a paid release, not before a Playtest.
+4. **Builds**: Godot export for Windows and Linux (Steam Deck runs the Linux or Windows build); upload with SteamPipe (`steamcmd` + app/depot build scripts, which Claude writes); branches `playtest` and `default`.
+5. **Optional later**: GodotSteam for achievements and overlay; crash reports to a feedback folder through the existing F8 notes.
+Claude never pushes or uploads without the owner's go; the Steam credentials stay with the owner.
+
+## Order of work
+Now: AL-0 and AL-5 tools (Codex, small), AL-1 and AL-2 continue. Next free Claude slots: AL-3 pack, then I1 (AL-4), then AL-7 Windows build. AL-6 fixes run beside each merge. AL-8 (itch.io) starts only after the alpha is finished and the owner has played fast mode and said it is fun (A178: finish the alpha first).
+
+## Queue and timeline (estimate 2026-11-27; day 0 = 2026-11-27)
+Three Claude lanes plus Codex. A task is about 1 agent-day including review; the owner's tries set the real pace.
+- **Lane A, the fight (C core, serial: shared ids):** speeds (running) → faceoff-2 → faceoff-3 → faceoff-4 with the longer spit and charge (A174). Speeds and face-off merge together, **about day 4-5**.
+- **Lane B, the prologue:** FL2 (running) → FL4 grazers → FL7 siblings and slots, extended with AL-3 (3 allies on every evolution, portraits on the right) → FL3 raid (after faceoff-3: its telegraph comes from there) → FL5 quest, bar, timed loop → FL6 giant (after faceoff-4). **About day 8-10.**
+- **Lane C, look and ship:** forest round 2 (running) → I1 Opus brief, then build → dress the valley + creature notes → AL-7 Windows build (needs the owner to install mingw-w64-gcc and the Godot 4.7.2 export templates) → frame-rate fixes from the owner's bench → AL-6 suites. **About day 9-11.**
+- **Codex:** fast mode and bench (running), mesa lab (running, not alpha), then the prologue bot run, the failing suites, the export and butler scripts.
+- **Alpha feature-complete about day 10-12 (2026-12-07..09); owner fun gate and fixes 2-3 days; itch.io alpha about 2026-12-10..14.**
+- **Full creature stage after the alpha (rough):** 7 more biome looks (~2 days each), ~10 giants (~2-3 days each), 10 legendary organs (~2 days each), the hand-drawn continent, the strategy species (spitter, Ojal) and the evolution/resettle loop: about **3-4 months** of agent work, owner reviews included.

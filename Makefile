@@ -1031,3 +1031,10 @@ godot-first-loop-e2e: godot
 	@for seed in 1 7 42; do \
 	  LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_loop_e2e.gd -- seed=$$seed || exit 1; \
 	done
+
+# FL6a: sim-grid closure (open and sealed slot), marks, sight and starter routes.
+.PHONY: godot-first-loop-valley-check
+godot-first-loop-valley-check: godot
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 60 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --path godot --check-only --script res://game/tests/test_first_loop_valley.gd
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 180 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --path godot --script res://game/tests/run_m0_tests.gd -- only=test_first_loop
+	/usr/bin/python3 tools/island/label-greybox-maps.py

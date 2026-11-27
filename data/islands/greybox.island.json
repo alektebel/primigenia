@@ -4,7 +4,7 @@
   "size_dm": 16000,
   "island_radius_dm": 6000,
   "n": 512,
-  "scale_pm": 1000,
+  "scale_pm": 100,
   "erosion": {
     "stream_iters": 0,
     "droplets": 0
@@ -21,11 +21,27 @@
   },
   "features": [
     {
+      "kind": "ring",
+      "r_dm": 2100,
+      "half_dm": 300,
+      "h_cm": 4000,
+      "name": "Valley cliff ring"
+    },
+    {
       "kind": "plateau",
       "x_dm": 0,
       "y_dm": 0,
-      "r_dm": 1600,
-      "cliff_dm": 1200,
+      "r_dm": 24500,
+      "cliff_dm": 2000,
+      "top_cm": 8500,
+      "name": "Cliff crest shelf"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 0,
+      "y_dm": 0,
+      "r_dm": 17500,
+      "cliff_dm": 1000,
       "top_cm": 4500,
       "name": "Gentle first ring"
     },
@@ -33,43 +49,43 @@
       "kind": "plateau",
       "x_dm": 0,
       "y_dm": 0,
-      "r_dm": 120,
-      "cliff_dm": 160,
+      "r_dm": 1200,
+      "cliff_dm": 1600,
       "top_cm": 4000,
       "name": "Home hollow"
     },
     {
       "kind": "plateau",
-      "x_dm": -650,
-      "y_dm": -375,
-      "r_dm": 120,
-      "cliff_dm": 160,
+      "x_dm": -6500,
+      "y_dm": -3750,
+      "r_dm": 1200,
+      "cliff_dm": 1600,
       "top_cm": 3700,
       "name": "Grazer hollow"
     },
     {
       "kind": "plateau",
-      "x_dm": 650,
-      "y_dm": -375,
-      "r_dm": 120,
-      "cliff_dm": 160,
+      "x_dm": 6500,
+      "y_dm": -3750,
+      "r_dm": 1200,
+      "cliff_dm": 1600,
       "top_cm": 3700,
       "name": "Raider hollow"
     },
     {
       "kind": "cone",
       "x_dm": 0,
-      "y_dm": -650,
-      "reach_dm": 220,
+      "y_dm": -6500,
+      "reach_dm": 2200,
       "h_cm": 180,
       "name": "Half-see knoll"
     },
     {
       "kind": "cone",
       "x_dm": 0,
-      "y_dm": -5000,
-      "reach_dm": 300,
-      "h_cm": 12000,
+      "y_dm": -50000,
+      "reach_dm": 3000,
+      "h_cm": 20000,
       "name": "Far grey needle"
     },
     {
@@ -78,29 +94,35 @@
         [
           0,
           0,
-          100,
+          1000,
           3900
         ],
         [
-          -650,
-          -375,
-          120,
+          -6500,
+          -3750,
+          1200,
           3500
         ],
         [
-          -1300,
-          -750,
-          240,
-          2800
+          -9000,
+          -6000,
+          1200,
+          3400
         ],
         [
-          -4550,
-          -2625,
-          300,
-          -1000
+          -9000,
+          -11000,
+          1200,
+          3350
+        ],
+        [
+          0,
+          -13000,
+          600,
+          3300
         ]
       ],
-      "wall_dm": 160,
+      "wall_dm": 800,
       "name": "Grazer approach and drainage"
     },
     {
@@ -109,50 +131,554 @@
         [
           0,
           0,
-          100,
+          1000,
           3900
         ],
         [
-          650,
-          -375,
-          120,
+          6500,
+          -3750,
+          1200,
           3500
         ],
         [
-          1300,
-          -750,
-          240,
-          2800
+          9000,
+          -6000,
+          1200,
+          3400
         ],
         [
-          4550,
-          -2625,
-          300,
+          9000,
+          -11000,
+          1200,
+          3350
+        ],
+        [
+          0,
+          -13000,
+          600,
+          3300
+        ]
+      ],
+      "wall_dm": 800,
+      "name": "Raider approach and drainage"
+    },
+    {
+      "kind": "channel",
+      "pts": [
+        [
+          0,
+          0,
+          600,
+          3900
+        ],
+        [
+          0,
+          -16500,
+          600,
+          3200
+        ],
+        [
+          0,
+          -19500,
+          600,
+          3190
+        ],
+        [
+          0,
+          -22500,
+          600,
+          3180
+        ],
+        [
+          0,
+          -26500,
+          600,
+          3170
+        ],
+        [
+          0,
+          -28500,
+          600,
+          3100
+        ],
+        [
+          -10000,
+          -35000,
+          1000,
+          2000
+        ],
+        [
+          -30000,
+          -55000,
+          1500,
           -1000
         ]
       ],
-      "wall_dm": 160,
-      "name": "Raider approach and drainage"
+      "wall_dm": 350,
+      "name": "Only northern pass"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 1800,
+      "y_dm": -17500,
+      "r_dm": 600,
+      "cliff_dm": 3600,
+      "top_cm": 5100,
+      "name": "Pass ledge"
+    },
+    {
+      "kind": "range",
+      "pts": [
+        [
+          1800,
+          -16800,
+          900,
+          1900
+        ],
+        [
+          4200,
+          -15300,
+          900,
+          950
+        ],
+        [
+          6500,
+          -13700,
+          900,
+          0
+        ]
+      ],
+      "rugged_pm": 0,
+      "name": "Goat path"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 0,
+      "y_dm": 21000,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 00"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 3290,
+      "y_dm": 20740,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 01"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 6490,
+      "y_dm": 19970,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 02"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 9530,
+      "y_dm": 18710,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 03"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 12340,
+      "y_dm": 16990,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 04"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 14850,
+      "y_dm": 14850,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 05"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 16990,
+      "y_dm": 12340,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 06"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 18710,
+      "y_dm": 9530,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 07"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 19970,
+      "y_dm": 6490,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 08"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 20740,
+      "y_dm": 3290,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 09"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 21000,
+      "y_dm": 0,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 10"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 20740,
+      "y_dm": -3290,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 11"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 19970,
+      "y_dm": -6490,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 12"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 18710,
+      "y_dm": -9530,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 13"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 16990,
+      "y_dm": -12340,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 14"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 14850,
+      "y_dm": -14850,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 15"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 12340,
+      "y_dm": -16990,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 16"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 9530,
+      "y_dm": -18710,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 17"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 6490,
+      "y_dm": -19970,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 18"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 3290,
+      "y_dm": -20740,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 19"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": 0,
+      "y_dm": -21000,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 20"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -3290,
+      "y_dm": -20740,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 21"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -6490,
+      "y_dm": -19970,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 22"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -9530,
+      "y_dm": -18710,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 23"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -12340,
+      "y_dm": -16990,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 24"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -14850,
+      "y_dm": -14850,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 25"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -16990,
+      "y_dm": -12340,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 26"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -18710,
+      "y_dm": -9530,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 27"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -19970,
+      "y_dm": -6490,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 28"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -20740,
+      "y_dm": -3290,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 29"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -21000,
+      "y_dm": 0,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 30"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -20740,
+      "y_dm": 3290,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 31"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -19970,
+      "y_dm": 6490,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 32"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -18710,
+      "y_dm": 9530,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 33"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -16990,
+      "y_dm": 12340,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 34"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -14850,
+      "y_dm": 14850,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 35"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -12340,
+      "y_dm": 16990,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 36"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -9530,
+      "y_dm": 18710,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 37"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -6490,
+      "y_dm": 19970,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 38"
+    },
+    {
+      "kind": "plateau",
+      "x_dm": -3290,
+      "y_dm": 20740,
+      "r_dm": 2500,
+      "cliff_dm": 350,
+      "top_cm": 8500,
+      "name": "Cliff buttress 39"
+    },
+    {
+      "kind": "channel",
+      "pts": [
+        [
+          300,
+          -18000,
+          400,
+          3200
+        ],
+        [
+          850,
+          -16000,
+          600,
+          3300
+        ],
+        [
+          1300,
+          -14900,
+          600,
+          3400
+        ]
+      ],
+      "wall_dm": 150,
+      "name": "Sinkhole lure approach"
     }
   ],
   "marks": [
     {
       "name": "Grazer hollow",
       "kind": "nest",
-      "x_dm": -650,
-      "y_dm": -375
+      "x_dm": -6500,
+      "y_dm": -3750
     },
     {
       "name": "Raider hollow",
       "kind": "nest",
-      "x_dm": 650,
-      "y_dm": -375
+      "x_dm": 6500,
+      "y_dm": -3750
     },
     {
       "name": "Far grey needle",
       "kind": "spire",
       "x_dm": 0,
-      "y_dm": -5000
+      "y_dm": -50000
+    },
+    {
+      "name": "Pass guard",
+      "kind": "pass",
+      "x_dm": 500,
+      "y_dm": -17400
+    },
+    {
+      "name": "Pass out",
+      "kind": "pass",
+      "x_dm": 0,
+      "y_dm": -25000
+    },
+    {
+      "name": "Ledge lip",
+      "kind": "ledge",
+      "x_dm": 1100,
+      "y_dm": -17400
+    },
+    {
+      "name": "Sinkhole",
+      "kind": "pit",
+      "x_dm": 1300,
+      "y_dm": -14900
     }
   ]
 }
