@@ -39,6 +39,7 @@ func run(t) -> void:
 	_rejections(t)
 	_kiter(t)
 	_faceoff(t)
+	_lock_input(t)
 	_export(t)
 	_determinism(t)
 	_presets(t)
@@ -196,6 +197,46 @@ func _faceoff(t) -> void:
 		t.check(csv.contains(Tracker.CSV_FO_HEAD), "%s: the CSV carries the face-off section" % kind)
 		print("faceoff ring %s: wild %s | %s" % [kind, tr.fo_lines()[tr.fo_lines().size() - 1], tr.summary_line()])
 		s.free_all()
+
+## faceoff-4: in a fight the keys are relative to the line to the foe, not to the camera, so the lock camera (any view yaw) changes neither the input log
+## nor the world: the same key script with two very different camera yaws gives the same log and the same hashes, and the log keeps its format.
+func _lock_input(t) -> void:
+	var PI_ := preload("res://game/player/player_input.gd")
+	var logs: Array = []
+	var hashes: Array = []
+	var fights := 0
+	for view in [0.0, 2.3]:
+		var s := Session.new()
+		s.start(_genome(), [{"kind": "Garfio", "x": 0.0, "z": 9.0}])
+		var pi := PI_.new()
+		pi.view_yaw = view
+		pi.lock_frame_fn = func() -> Variant: return PI_.lock_bearing(s.stage.cur)
+		var keys := {"forward": false, "back": false, "left": false, "right": false, "sprint": false}
+		pi.keys_override = keys
+		s.move_input = Callable(pi, "sample")
+		for k in 400:
+			var on: bool = int(s.stage.cur.get("active", -1)) >= 0       # the camera frame is only used outside a fight
+			keys.forward = on and (k < 60 or (k >= 200 and k < 230))
+			keys.right = on and k >= 60 and k < 140
+			keys.back = on and k >= 140 and k < 200
+			keys.left = on and k >= 230 and k < 300
+			if k % 40 == 20:
+				s.press_slot(0)
+			s.stage.step_ticks(1)
+			if int(s.stage.cur.get("active", -1)) >= 0:
+				fights += 1
+		logs.append(JSON.stringify(s.stage.log_inputs))
+		hashes.append(s.stage.hashes.duplicate())
+		s.free_all()
+	t.check(fights > 100, "the scripted keys fight the Garfio (%d fight ticks)" % fights)
+	t.check(logs[0] == logs[1], "the input log is the same whatever the camera yaw is in a lock")
+	t.check(hashes[0] == hashes[1] and hashes[0].size() >= 400, "the world hashes are the same whatever the camera yaw is in a lock")
+	var fmt_ok := true
+	for e in JSON.parse_string(logs[0]):
+		for key in (e as Dictionary):
+			if not ["verb", "hx", "hz", "run", "walk", "jump", "sprint", "tick", "x", "z", "target", "move", "dir", "hold"].has(str(key)):
+				fmt_ok = false
+	t.check(fmt_ok, "the input log keeps its format (no new keys)")
 
 func _export(t) -> void:
 	var s := Session.new()
