@@ -55,10 +55,14 @@ func set_grass(value: bool) -> void:
 	for key in ["g_hi", "g_mid", "g_edge", "g_cards", "g_seed"]:
 		if not _mat_cache.has(key): continue
 		var mat: ShaderMaterial = _mat_cache[key]
-		if not grass_original.has(key):
-			grass_original[key] = [mat.get_shader_parameter("base_color"),mat.get_shader_parameter("tip_color")]
-		mat.set_shader_parameter("base_color",Color(0.035,0.18,0.08) if value else grass_original[key][0])
-		mat.set_shader_parameter("tip_color",Color(0.48,0.82,0.19) if value else grass_original[key][1])
+		if not grass_original.has(key): grass_original[key] = mat.shader
+		if value and _grass_shader == null: _grass_shader = load("res://shaders/ts_grass.gdshader")
+		mat.shader = _grass_shader if value else grass_original[key]
+		if value:
+			# the painted shader ignores the base/tip colours (they come from the carpet); heads keep their own
+			mat.set_shader_parameter("head_color", Color(0.78, 0.72, 0.38))
+
+var _grass_shader: Shader
 
 func _make_layers() -> void:
 	super._make_layers()

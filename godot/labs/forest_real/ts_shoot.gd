@@ -40,7 +40,7 @@ func _run() -> void:
 		for _i in 3: await process_frame
 		Engine.time_scale = 0.0
 		for style in styles:
-			scene.veg.set_grass(grass_b and style > 0)
+			scene.set_painted_grass(grass_b and style > 0)
 			scene.set_style(style)
 			for i in 4: await process_frame
 			await RenderingServer.frame_post_draw

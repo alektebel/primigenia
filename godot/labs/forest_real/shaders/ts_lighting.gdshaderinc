@@ -1,8 +1,11 @@
-// Shared soft three-band wrap light, art starting values for WL-T1.
+// Painted three-value light: flat shade / mid / lit colours chosen in fragment(), banded here.
+// ALBEDO is 1 and ambient is off (Godot multiplies DIFFUSE_LIGHT by ALBEDO), so the colour is only what light() returns.
 void light() {
- float wrap = dot(NORMAL,LIGHT) * 0.5 + 0.5;
- float band = 0.30 + smoothstep(0.40,0.48,wrap)*0.30 + smoothstep(0.70,0.78,wrap)*0.40;
- vec3 tint = mix(vec3(0.25,0.65,0.72),vec3(1.10,1.08,0.62),band);
- float rim = pow(1.0-max(dot(NORMAL,VIEW),0.0),4.0)*max(dot(-LIGHT,VIEW),0.0)*0.22;
- DIFFUSE_LIGHT += ALBEDO * (tint * band + vec3(1.0,0.73,0.25)*rim) * LIGHT_COLOR * ATTENUATION / PI;
+ float x = dot(NORMAL,LIGHT) * 0.5 + 0.5;
+ x *= mix(1.0, smoothstep(0.30,0.70,ATTENUATION), shadow_amount);
+ float s1 = smoothstep(band1 - band_soft, band1 + band_soft, x);
+ float s2 = smoothstep(band2 - band_soft, band2 + band_soft, x);
+ vec3 c = mix(mix(c_shade, c_mid, s1), c_lit, s2);
+ vec3 lc = LIGHT_COLOR / PI;
+ DIFFUSE_LIGHT += c * lc / max(max(lc.r, max(lc.g, lc.b)), 0.001) * ts_exposure;
 }

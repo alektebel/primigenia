@@ -21,6 +21,7 @@ func _ready() -> void:
 			_far_original[child] = child.material_override
 	set_style(tree_style)
 	var preset := int(OS.get_environment("FR_PRESET"))
+	if OS.get_environment("TS_GRASS") == "B": set_painted_grass(true)
 	if preset >= 9: goto_preset(preset)
 	_label()
 
@@ -32,8 +33,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 				_label()
 				return
 			KEY_G:
-				painted_grass = not painted_grass
-				if veg: veg.set_grass(painted_grass)
+				set_painted_grass(not painted_grass)
 				_label()
 				return
 			KEY_9: goto_preset(9); return
@@ -54,6 +54,19 @@ func _label() -> void:
 
 func goto_preset(n: int) -> void:
 	if PRESETS.has(n): super.goto_preset(n)
+
+var _ground_shader: Shader
+
+func set_painted_grass(value: bool) -> void:
+	painted_grass = value
+	if veg: veg.set_grass(value)
+	_set_ground(value)
+
+func _set_ground(value: bool) -> void:
+	var mat: Terrain3DMaterial = terrain_node.terrain.material
+	if value and _ground_shader == null: _ground_shader = load("res://shaders/ts_ground.gdshader")
+	mat.shader_override = _ground_shader
+	mat.shader_override_enabled = value
 
 func _resolve_reference_eye() -> void:
 	if veg == null: return
