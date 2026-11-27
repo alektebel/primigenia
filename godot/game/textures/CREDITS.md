@@ -26,5 +26,5 @@ Files in `photo/`:
 Before this set the terrain used `rock_detail.png` and `scree_detail.png`, baked procedurally from Voronoi noise by this project (removed).
 
 ## Painted trees (PW-1)
-`paint/bark_pine.webp` (Poly Haven `pine_bark`) and `paint/bark_broad.webp` (Poly Haven `bark_brown_02`), CC0 1.0, albedo layer only, resized to 512 px
+`paint/bark_pine.webp` (Poly Haven `pine_bark`) and `paint/bark_broad.webp` (Poly Haven `bark_brown_02`), CC0 1.0, albedo layer only, resized to 1024 px
 from the 2K files of the tree-style lab (`lab/tree-style-approved`). No attribution is required; given anyway.

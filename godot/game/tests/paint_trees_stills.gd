@@ -1,7 +1,7 @@
 extends SceneTree
 ## PW-1 evidence: stills and counts of the painted forest ring in the real greybox valley, software GL only.
 ##   LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy --resolution 960x540 --path godot \
-##     --script res://game/tests/paint_trees_stills.gd -- <out dir> [seed=7] [trees=off] [quality=high] [shots=eye,m30,crest]
+##     --script res://game/tests/paint_trees_stills.gd -- <out dir> [seed=7] [trees=off] [quality=high] [shots=p9,p10]
 ## Writes <name>.jpg per shot and metrics.json (draw calls, primitives, tree counts). trees=off is the baseline without the painted forest.
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
 
@@ -13,7 +13,7 @@ func _run() -> void:
 	var seed_n := 7
 	var trees := true
 	var game_quality := "auto"
-	var want := ["eye", "m30", "crest"]
+	var want := ["p9", "p10"]
 	var user := OS.get_cmdline_user_args()
 	if user.size() > 0:
 		out_dir = user[0]
@@ -73,10 +73,11 @@ func _run() -> void:
 			best_n = n
 			best = p
 	var inward := (-best).normalized()
+	# lab preset 9 (0.8 m eye under pines, looking along the stand, pitch 8) and preset 10 (65 m over the forest, pitch -24, yaw along the ring)
+	var out_dir_n := best.normalized()
 	var spots := {
-		"eye": [best + inward * 6.0, 0.8, best + inward * -8.0, 8.0],
-		"m30": [best + inward * 30.0, 2.0, best, 9.0],
-		"crest": [best.normalized() * 200.0 + best.normalized().rotated(0.5) * 6.0, 2.0, Vector2.ZERO, 0.0],
+		"p9": [best, 0.8, best + inward * 40.0, 0.8 + 40.0 * tan(deg_to_rad(8.0))],
+		"p10": [out_dir_n * 95.0, 65.0, out_dir_n * 195.0, 65.0 - 100.0 * tan(deg_to_rad(24.0))],
 	}
 	var metrics := {"seed": seed_n, "trees": trees, "shots": {}, "cluster": [best.x, best.y, best_n]}
 	for name in want:
@@ -85,8 +86,10 @@ func _run() -> void:
 		var pos := Vector3(pos2.x, game.visual_ground(pos2.x, pos2.y) + float(s[1]), pos2.y)
 		var at2: Vector2 = s[2]
 		var look := Vector3(at2.x, game.visual_ground(at2.x, at2.y) + float(s[3]), at2.y)
-		if name == "crest":
-			look = Vector3(0, game.visual_ground(0, 0) + 10.0, 0)
+		if name == "p10":
+			look = Vector3(at2.x, pos.y - 100.0 * tan(deg_to_rad(24.0)), at2.y)
+		elif name == "p9":
+			look = Vector3(at2.x, pos.y + 40.0 * tan(deg_to_rad(8.0)), at2.y)
 		island.camera.position = pos
 		island.camera.look_at(look)
 		island.camera.fov = 75.0
