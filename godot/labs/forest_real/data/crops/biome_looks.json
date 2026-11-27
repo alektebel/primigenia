@@ -1,0 +1,20 @@
+{
+  "status": "WL-B1 draft; starting look values; not owner-passed",
+  "scope": "lab only; no gameplay or sim values",
+  "looks": {
+    "mesa_canyon": {
+      "ground": [
+        {"id":"dry_ground_01", "source":"Poly Haven", "alias":"dry_soil", "source_px":2048, "repeats_per_m":0.2, "rule":"flat dry caliche proxy"},
+        {"id":"Ground108", "source":"ambientCG", "alias":"talus", "source_px":512, "repeats_per_m":0.8, "rule":"thermal deposition and apron below steep faces"},
+        {"id":"Ground079S", "source":"ambientCG", "alias":"sand", "source_px":512, "repeats_per_m":0.8, "rule":"discharge on gentle wash floors"},
+        {"id":"Gravel040", "source":"ambientCG", "alias":"gravel", "source_px":512, "repeats_per_m":0.8, "rule":"28 percent gravel in wash material"}
+      ],
+      "rock": {"id":"Rock022", "source":"ambientCG", "source_px":1024, "repeats_per_m":0.4, "slope_start_deg":40, "slope_full_deg":51, "projection":"triplanar", "include":"bl_strata.gdshaderinc"},
+      "strata": {"cap_period_m":47, "dip_x":0.025, "dip_z":-0.018, "cap_wobble_m":10, "cap_start_m":342, "cap_full_m":375, "bedding_period_m":7.3, "source":"godot/game/shaders/rock.gdshaderinc"},
+      "detail": ["cream/ochre/red/grey-purple bedding", "flow-fed vertical desert varnish", "pale band under cap", "high flat mesa lichen"],
+      "scatter": {"seed":172, "chunk_m":64, "attempts_per_chunk":320, "max_slope_deg":39, "block_size_m":[0.5,4.0], "bands_m":{"pebbles":[25,35], "plants":[90,120], "blocks":[180,230]}, "mesa":"tundra tussocks and lichen", "badlands":"sparse dry seed shrubs, tussocks, dead snags", "placement":"visual-only stable coordinate seeds; stream near camera"},
+      "atmosphere": {"time_hours":16.8, "volumetric_density_per_m":0.00065, "volumetric_length_m":420, "sdfgi":"RTX tier", "light":"no SDFGI or fog"},
+      "validation":"WL-B1: shape budgets, >=400 effective px/m, GL tiling/dolly/frame ratios; owner RTX <=16.6ms at 1080p"
+    }
+  }
+}

@@ -53,3 +53,16 @@ scene: they show terrain, textures, vegetation, sky and haze but not those effec
 - Beyond the 1 km square the land is a hazy noise-mountain ring with a procedural canopy shader, not real trees; from 150 m the far field reads as a flat mat compared with the flyover reference.
 - Round 2 replaced the ribbon with real water and added clutter (see the round-2 evidence README for what is still open). No beach or lake beyond the pond, no god-rays beyond what volumetric fog gives.
 - Trees have no collision; walk mode follows the heightfield; there is no shadow from grass.
+
+## Mesa/canyon lab (WL-B1)
+
+Separate main scene, existing forest scene unchanged:
+
+```sh
+godot --path godot/labs/forest_real --rendering-method forward_plus --resolution 1920x1080 res://bl_play.tscn
+```
+
+Keys 1–6: canyon eye / 30 m / rim, mesa foot / aerial, badlands and a lab Split Spire proxy. F3 shows frame/cost stats.
+`FR_TIER=light` removes SDFGI and fog. New files use the `bl_` prefix; frozen Star crops and recipe draft are under `data/crops/`.
+Evidence, numeric checks, source/coordinate corrections, offline assets, capture runner and remaining visual work:
+`docs/evidence/biome-look/mesa-1/README.md`. The sandbox prevented Xvfb display creation; no rendered look or performance pass is claimed.

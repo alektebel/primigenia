@@ -1,0 +1,12 @@
+seed 1
+source_n 202
+source_cell 5.20833349
+origin -2169.27075 -1388.02087
+local_center -1657.27075 -876.020874
+droplets 525312
+thermal_passes 18
+talus_deg 34
+max_water 0.0599999987 count 58040
+max_walkable 0.399999976 count 385045
+max_steep 9.86383057 count 607540
+max_budget_ratio 1
