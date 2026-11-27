@@ -22,16 +22,24 @@ func _ready() -> void:
 	art.changed.connect(_portraits)
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	column.position = Vector2(-250, 216)
+	column.position = Vector2(-250, 200)
 	column.size.x = 236
-	column.add_theme_constant_override("separation", 12)
+	column.add_theme_constant_override("separation", 8)
 	add_child(column)
 	for k in 3:
+		var card := PanelContainer.new()
+		var back := StyleBoxFlat.new()
+		back.bg_color = Color(0.05, 0.07, 0.06, 0.62)
+		back.set_corner_radius_all(6)
+		back.set_content_margin_all(6)
+		card.add_theme_stylebox_override("panel", back)
+		card.custom_minimum_size = Vector2(236, 76)
+		column.add_child(card)
 		var row := HBoxContainer.new()
-		row.custom_minimum_size = Vector2(236, 58)
-		column.add_child(row)
+		row.add_theme_constant_override("separation", 8)
+		card.add_child(row)
 		var portrait := TextureRect.new()
-		portrait.custom_minimum_size = Vector2(64, 52)
+		portrait.custom_minimum_size = Vector2(72, 64)
 		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		row.add_child(portrait)
@@ -40,7 +48,7 @@ func _ready() -> void:
 		row.add_child(details)
 		var label := Label.new()
 		label.add_theme_font_override("font", Style.font_sans(true))
-		label.add_theme_font_size_override("font_size", 18)
+		label.add_theme_font_size_override("font_size", 17)
 		label.add_theme_color_override("font_color", Palette.BONE)
 		label.add_theme_color_override("font_shadow_color", Color(0.08, 0.1, 0.08))
 		label.add_theme_constant_override("shadow_offset_x", 1)
@@ -55,11 +63,13 @@ func _ready() -> void:
 		var fill := StyleBoxFlat.new()
 		fill.bg_color = Palette.LICHEN
 		health.add_theme_stylebox_override("fill", fill)
+		health.set_meta("fill", fill)
 		details.add_child(health)
 		var button := Button.new()
 		button.text = Strings.t("pack_home")
 		button.add_theme_font_override("font", Style.font_sans())
-		button.add_theme_font_size_override("font_size", 16)
+		button.add_theme_font_size_override("font_size", 14)
+		button.custom_minimum_size.y = 26
 		details.add_child(button)
 		rows.append({"id": -1, "portrait": portrait, "label": label, "health": health, "button": button, "key": ""})
 		button.pressed.connect(func():
@@ -100,6 +110,7 @@ func refresh(state: Dictionary, genome: Dictionary, seed: int) -> void:
 		row.label.text = sibling_name(seed, id, int(e.get("lineage_species_id", 0))) if family else BODIES[clampi(int(e.species), 0, BODIES.size() - 1)].capitalize()
 		row.health.max_value = float(e.hp_max)
 		row.health.value = float(e.hp)
+		row.health.get_meta("fill").bg_color = Palette.LICHEN if float(e.hp) >= 0.3 * float(e.hp_max) else Color("D9674A")
 		row.health.tooltip_text = "%d / %d" % [e.hp, e.hp_max]
 		var distance := Vector2(float(e.x) - float(state.entities[0].x), float(e.z) - float(state.entities[0].z)).length()
 		row.button.disabled = int(state.active) >= 0 or distance > 15.0
