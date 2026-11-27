@@ -23,6 +23,20 @@ static func is_hq() -> bool:
 	return method() == "forward_plus"
 
 
+## I1: the engine lights the world (terrain, grass, water) instead of the shaders' own light. High tier (Forward+) by default;
+## CPORE_LIT=1 forces it on Compatibility (software GL layout checks, never the look), CPORE_LIT=0 forces the self-lit path in Forward+.
+static func lit() -> bool:
+	return decide_lit(method(), OS.get_environment("CPORE_LIT"))
+
+
+static func decide_lit(rendering_method: String, override: String) -> bool:
+	if override == "1":
+		return true
+	if override == "0":
+		return false
+	return rendering_method == "forward_plus"
+
+
 static func _flag(name: String) -> bool:
 	return OS.get_environment(name) == "1"
 
