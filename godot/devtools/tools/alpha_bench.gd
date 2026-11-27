@@ -9,6 +9,7 @@ var fly: Camera3D
 var anchor := Vector3.ZERO
 var clock := 0.0
 var ready_to_fly := false
+var look := "grey"  # step 7 adds BENCH_LOOK; step 0 measures the bare grey valley
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -34,6 +35,8 @@ func _run() -> void:
 	if DisplayServer.get_name() == "headless":
 		print("BENCH HEADLESS: control-flow smoke only; frame times exclude rendering and rendering counters are zero.")
 	Engine.max_fps = 0
+	# I1-1 step 0: GPU/CPU render time per frame (the numbers the frame budget of plans/i1-forward-plus.md is checked with).
+	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	Engine.time_scale = 1.0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var game = root.get_node("Game")
@@ -101,6 +104,9 @@ func _run() -> void:
 		var draws := 0.0
 		var objects := 0.0
 		var primitives := 0.0
+		var gpu_sum := 0.0
+		var cpu_sum := 0.0
+		var gpu_samples: Array = []
 		var start := Time.get_ticks_usec()
 		var previous := start
 		while (Time.get_ticks_usec() - start) / 1000000.0 < seconds:
@@ -111,14 +117,23 @@ func _run() -> void:
 			draws += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 			objects += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)
 			primitives += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+			var vp := root.get_viewport_rid()
+			var gpu_ms := RenderingServer.viewport_get_measured_render_time_gpu(vp)
+			gpu_sum += gpu_ms
+			gpu_samples.append(gpu_ms)
+			cpu_sum += RenderingServer.viewport_get_measured_render_time_cpu(vp)
 		var elapsed := (previous - start) / 1000000.0
 		samples.sort()
+		gpu_samples.sort()
 		var n := samples.size()
 		var row := {"spot": point.name, "position": [anchor.x, anchor.y, anchor.z], "samples": n, "seconds": elapsed,
 			"avg_fps": n / elapsed, "p95_ms": samples[clampi(ceili(n * 0.95) - 1, 0, n - 1)], "p99_ms": samples[clampi(ceili(n * 0.99) - 1, 0, n - 1)],
-			"draw_calls_avg": draws / n, "objects_avg": objects / n, "primitives_avg": primitives / n}
+			"draw_calls_avg": draws / n, "objects_avg": objects / n, "primitives_avg": primitives / n,
+			"gpu_ms_avg": gpu_sum / n, "gpu_ms_p95": gpu_samples[clampi(ceili(n * 0.95) - 1, 0, n - 1)], "cpu_ms_avg": cpu_sum / n,
+			"texture_mb": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0,
+			"renderer": RenderingServer.get_current_rendering_method(), "look": look}
 		rows.append(row)
-		print("BENCH %s avg=%.2f fps p95=%.2fms p99=%.2fms draws=%.0f objects=%.0f primitives=%.0f n=%d" % [row.spot, row.avg_fps, row.p95_ms, row.p99_ms, row.draw_calls_avg, row.objects_avg, row.primitives_avg, n])
+		print("BENCH %s avg=%.2f fps p95=%.2fms p99=%.2fms draws=%.0f objects=%.0f primitives=%.0f gpu=%.2fms cpu=%.2fms tex=%.0fMB %s/%s n=%d" % [row.spot, row.avg_fps, row.p95_ms, row.p99_ms, row.draw_calls_avg, row.objects_avg, row.primitives_avg, row.gpu_ms_avg, row.cpu_ms_avg, row.texture_mb, row.renderer, row.look, n])
 	ready_to_fly = false
 	var host := OS.get_environment("HOSTNAME").validate_filename()
 	if host == "" and FileAccess.file_exists("/etc/hostname"):
@@ -133,9 +148,9 @@ func _run() -> void:
 		"rendered": DisplayServer.get_name() != "headless",
 		"settings": game.settings, "arguments": OS.get_cmdline_args(), "spots": rows,
 		"method": "Wall-clock frame intervals; avg=count/elapsed; nearest-rank p95/p99; arithmetic mean RenderingServer counters; uncapped, vsync disabled. Per-spot settling excluded. Sim continues at 1x."}
-	var md := "# AL-5 valley benchmark\n\n%s / %s / %s / %s\n\nResolution: %s. Seconds/spot: %s; warmup: %s. Smoke only: %s.\n\n%s\n\n| Spot | Frames | Avg fps | p95 ms | p99 ms | Draw calls | Objects | Primitives |\n|---|---:|---:|---:|---:|---:|---:|---:|\n" % [host, stamp, report.renderer, report.adapter, report.resolution, seconds, warmup, report.smoke_only, report.method]
+	var md := "# AL-5 valley benchmark\n\n%s / %s / %s / %s\n\nResolution: %s. Seconds/spot: %s; warmup: %s. Smoke only: %s.\n\n%s\n\n| Spot | Frames | Avg fps | p95 ms | p99 ms | Draw calls | Objects | Primitives | GPU ms | GPU p95 ms | CPU ms | Tex MB |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n" % [host, stamp, report.renderer, report.adapter, report.resolution, seconds, warmup, report.smoke_only, report.method]
 	for row in rows:
-		md += "| %s | %d | %.2f | %.2f | %.2f | %.0f | %.0f | %.0f |\n" % [row.spot, row.samples, row.avg_fps, row.p95_ms, row.p99_ms, row.draw_calls_avg, row.objects_avg, row.primitives_avg]
+		md += "| %s | %d | %.2f | %.2f | %.2f | %.0f | %.0f | %.0f | %.2f | %.2f | %.2f | %.0f |\n" % [row.spot, row.samples, row.avg_fps, row.p95_ms, row.p99_ms, row.draw_calls_avg, row.objects_avg, row.primitives_avg, row.gpu_ms_avg, row.gpu_ms_p95, row.cpu_ms_avg, row.texture_mb]
 	md += "\nCode-reading suspects (hypotheses, not measured attribution):\n\n"
 	for suspect in [
 		"Grass: default 252,000 blades (756,000 triangles), single broad AABB; shader work even when blades are hidden. godot/game/game.gd:21; godot/game/island/grass.gd:69; godot/game/island/grass.gd:96.",
@@ -162,5 +177,5 @@ func _run() -> void:
 		file.store_string(JSON.stringify(report, "\t") if ext == "json" else md)
 		file.close()
 	print("BENCH reports: ", base, ".json/.md")
-	print("Owner RTX command: __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only make bench BENCH_GODOT_ARGS='--rendering-method forward_plus --rendering-driver vulkan --resolution 2560x1440'")
+	print("Owner RTX command: __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only make bench BENCH_TIER=high   (and BENCH_TIER=light for Compatibility)")
 	quit()
