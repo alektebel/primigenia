@@ -1,6 +1,6 @@
 {
 	"camera": {},
-	"created": "2026-11-27T12:54:51",
+	"created": "2026-11-27T15:16:35",
 	"engine": {
 		"build": "unknown",
 		"layout": "bce2f32f244c8e2c",
@@ -139,11 +139,11 @@
 			"wet": 0.3
 		}
 	},
-	"hash": "e6de3c141f399251",
+	"hash": "c888e79a5c2d62f2",
 	"island": {
-		"seed": 1.0,
+		"seed": 1,
 		"terrain_hash": "21bdd31b1ce706a5",
-		"terrain_version": 5.0
+		"terrain_version": 5
 	},
 	"kind": "scenario",
 	"legacy": {},
@@ -303,7 +303,7 @@
 					"grip_legs": 0,
 					"grip_traits": 0,
 					"guard": 0,
-					"hp": 80.0,
+					"hp": 100.559997558594,
 					"mouth": 3,
 					"radius_cm": 0,
 					"speed": 5.80000019073486,
@@ -338,7 +338,7 @@
 					"grip_legs": 0,
 					"grip_traits": 0,
 					"guard": 0,
-					"hp": 80.0,
+					"hp": 100.559997558594,
 					"mouth": 3,
 					"radius_cm": 0,
 					"speed": 5.80000019073486,
@@ -373,7 +373,7 @@
 					"grip_legs": 0,
 					"grip_traits": 0,
 					"guard": 0,
-					"hp": 80.0,
+					"hp": 100.559997558594,
 					"mouth": 3,
 					"radius_cm": 0,
 					"speed": 5.80000019073486,
@@ -408,7 +408,7 @@
 					"grip_legs": 0,
 					"grip_traits": 0,
 					"guard": 0,
-					"hp": 80.0,
+					"hp": 100.559997558594,
 					"mouth": 3,
 					"radius_cm": 0,
 					"speed": 5.80000019073486,
@@ -443,7 +443,7 @@
 					"grip_legs": 0,
 					"grip_traits": 0,
 					"guard": 0,
-					"hp": 80.0,
+					"hp": 100.559997558594,
 					"mouth": 3,
 					"radius_cm": 0,
 					"speed": 5.80000019073486,
