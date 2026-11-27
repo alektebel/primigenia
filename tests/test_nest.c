@@ -267,8 +267,115 @@ static void t7(void){
     PASS("the nests are in the state JSON");
     assert(CP_STAGE_SNAPSHOT_VERSION==18);
 }
+/* FL4 fixtures keep AI still to isolate the beats from wandering. */
+static void grazer(uint32_t seed){
+    cp_stage_setup_default(&su,seed);su.terrain=CP_STAGE_FLAT;su.n=5;
+    for(int i=0;i<5;i++)su.wild[i]=(CpStageSpawn){.x=6+i,.z=0,.home_x=6,.home_z=0,.species=i==3?2:0,.bot=-1,.profile=CP_STAGE_SPECIES[i==3?2:0].profile};
+    su.n_nests=1;su.nests[0]=(CpStageNestSpawn){.kind=CP_NEST_GRAZER,.x=6,.leader=0,.members=7};
+    assert(!cp_stage_reset(&w,&su));
+    CpStageDebug d={CP_STAGE_DBG_FLAGS,0,CP_STAGE_FLAG_AI_OFF|CP_STAGE_FLAG_JOIN_NOW,0,0,0};cp_stage_debug(&w,&d);
+    w.wild[0].fx=-1;w.wild[0].fz=0;
+}
+static void answer(void){
+    CpStageNest *n=&w.nests.nest[0];
+    int count=n->call_n;assert(count==3||count==4);
+    for(int j=0;j<count;j++){
+        CpStageInput a={.verb=CP_STAGE_BEFRIEND,.target=1,.move=n->call[j]};
+        assert(!cp_stage_order(&w,&a));steps(1);
+    }
+}
+static void fl4(void){
+    grazer(7);
+    CpStageInput invalid={.verb=CP_STAGE_BEFRIEND,.target=INT32_MIN,.move=0};
+    assert(cp_stage_order(&w,&invalid)==-2);
+
+    for(uint32_t seed=1;seed<=50;seed++){
+        grazer(seed);su.terrain=CP_STAGE_ANALYTIC;assert(!cp_stage_reset(&w,&su));
+        CpStageNest *n=&w.nests.nest[0];
+        float d=hypotf(n->food_x-n->x,n->food_z-n->z);
+        assert(d>=15&&d<=30&&n->food_left==3);
+        assert(cp_stage_water_depth(&w,n->food_x,n->food_z)==0&&cp_stage_walkable_from_nest(&w,n->food_x,n->food_z));
+    }
+    grazer(42);steps(49);assert(w.nests.nest[0].beat==0);steps(1);assert(w.nests.nest[0].beat==1);
+    CpStageNest *n=&w.nests.nest[0];
+    w.social.c[1].trust=40;w.social.c[2].trust=35;
+    w.player.x=n->food_x;w.player.z=n->food_z;
+    CpStageInput pick={.verb=CP_STAGE_EAT,.target=3300};
+    for(int j=0;j<3;j++)assert(!cp_stage_order(&w,&pick));
+    assert(cp_stage_order(&w,&pick)<0);
+    w.player.x=0;w.player.z=0;
+    CpStageInput gift={.verb=CP_STAGE_GIFT,.target=1,.move=0};assert(!cp_stage_order(&w,&gift));
+    for(int j=0;j<100&&n->beat==1;j++)steps(1);
+    assert(n->beat==2);assert(w.social.c[1].trust==65&&w.social.c[2].trust==60&&!w.social.c[2].bonded);steps(1);assert(n->call_n==3);
+    int notes[4];memcpy(notes,n->call,sizeof notes);
+    answer();assert(n->beat==3&&!w.social.c[0].bonded&&w.social.c[1].bonded&&!w.social.c[2].bonded);
+    assert(cp_stage_pack_slot(&w,1)>=0);
+    steps(1);assert(n->call_n==4);
+    /* Full pack: a second bond waits at home. */
+    w.social.c[3].bonded=1;assert(cp_stage_pack_add(&w,3)>=0);
+    w.social.c[4].bonded=1;assert(cp_stage_pack_add(&w,4)>=0);
+    answer();assert(w.social.c[2].bonded&&cp_stage_pack_slot(&w,2)<0);
+    /* FL7 integration uses these existing slot primitives (verbs land in FL7). */
+    cp_stage_pack_remove(&w,3);assert(cp_stage_pack_add(&w,2)>=0);
+    grazer(42);n=&w.nests.nest[0];n->beat=2;steps(1);assert(!memcmp(notes,n->call,3*sizeof(int)));
+    CpStageInput wrong={.verb=CP_STAGE_BEFRIEND,.target=1,.move=(n->call[0]+1)%CP_SOC_COUNT};
+    int mood=w.social.c[0].mood;assert(!cp_stage_order(&w,&wrong));assert(w.social.c[0].mood==mood);steps(1);assert(n->scatter_t>0&&n->beat==1&&ev_count(36,5)==1);
+    steps(400);assert(!n->scatter_t);
+    grazer(42);n=&w.nests.nest[0];n->beat=2;steps(1);w.player.x=12;steps(1);assert(n->scatter_t>0&&n->beat==1);
+    grazer(42);n=&w.nests.nest[0];w.player.x=-8;
+    CpStageInput run={.verb=CP_STAGE_GO,.x=20,.sprint=1};assert(!cp_stage_order(&w,&run));steps(1);assert(n->scatter_t>0);
+    grazer(42);steps(1);assert(!w.nests.nest[0].scatter_t);cp_stage_set_run(&w,1);steps(1);assert(w.nests.nest[0].scatter_t>0);
+    grazer(7);n=&w.nests.nest[0];n->beat=2;steps(1);
+    for(int j=0;j<2;j++){CpStageInput note={.verb=CP_STAGE_BEFRIEND,.target=1,.move=n->call[j]};assert(!cp_stage_order(&w,&note));}
+    cp_stage_set_run(&w,1);
+    CpStageInput last={.verb=CP_STAGE_BEFRIEND,.target=1,.move=n->call[2]};
+    assert(!cp_stage_order(&w,&last));assert(n->scatter_t&&!w.social.c[1].bonded);
+    grazer(42);n=&w.nests.nest[0];n->beat=2;w.social.c[1].trust=5;w.social.c[2].trust=30;
+    steps(1);answer();assert(w.social.c[2].bonded&&!w.social.c[1].bonded);
+    /* Walkers do not trigger the ordinary timid flee branch at 5 m. */
+    grazer(7);n=&w.nests.nest[0];w.player.x=1;
+    w.debug_flags&=~CP_STAGE_FLAG_AI_OFF;
+    for(int j=0;j<3;j++){w.wild[j].goal_x=w.wild[j].x;w.wild[j].goal_z=w.wild[j].z;w.wild[j].roam_ticks=1000;}
+    float px=w.wild[0].x,pz=w.wild[0].z;steps(1);
+    assert(!n->scatter_t&&hypotf(w.wild[0].x-px,w.wild[0].z-pz)<.01f);
+    w.player.x=-3;cp_stage_set_run(&w,1);steps(1);assert(n->scatter_t>0);
+    grazer(7);n=&w.nests.nest[0];n->beat=1;
+    w.debug_flags&=~CP_STAGE_FLAG_AI_OFF;w.wild[0].speed=1;
+    steps(20);assert(w.wild[0].speed<.05f);
+    /* Timeout and bite fail once, keep mood, and lose exactly one beat. */
+    grazer(7);n=&w.nests.nest[0];n->beat=2;steps(1);
+    steps(41);assert(n->scatter_t&&n->beat==1);
+    grazer(7);n=&w.nests.nest[0];n->beat=2;
+    CpStageInput bite={.verb=CP_STAGE_ATTACK,.target=4,.move=CB_BITE};
+    assert(!cp_stage_order(&w,&bite));steps(1);assert(n->scatter_t&&n->beat==1);
+    /* Snapshot halfway through a call retains notes, cursor and deadline. */
+    grazer(7);n=&w.nests.nest[0];n->beat=2;steps(1);
+    CpStageInput first={.verb=CP_STAGE_BEFRIEND,.target=1,.move=n->call[0]};assert(!cp_stage_order(&w,&first));
+    uint8_t *snap=malloc(cp_stage_snapshot_size());assert(cp_stage_snapshot(&w,snap,cp_stage_snapshot_size())>0);
+    assert(!cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL));free(snap);
+    for(int j=0;j<30;j++){cp_stage_step(&w,NULL);cp_stage_step(&w2,NULL);assert(w.hash==w2.hash);}
+    /* AI enabled: scatter runs out, then returns home rather than disappearing. */
+    grazer(7);n=&w.nests.nest[0];n->beat=2;steps(1);
+    CpStageInput bad={.verb=CP_STAGE_BEFRIEND,.target=1,.move=(n->call[0]+1)%4};assert(!cp_stage_order(&w,&bad));
+    w.debug_flags&=~CP_STAGE_FLAG_AI_OFF;w.player.x=-100;w.player.z=-100;
+    steps(180);for(int i=0;i<3;i++)assert(hypotf(w.wild[i].x-n->x,w.wild[i].z-n->z)>=24);
+    steps(220);assert(!n->scatter_t&&!n->gone);
+    for(int i=0;i<3;i++){assert(hypotf(w.wild[i].x-n->x,w.wild[i].z-n->z)<3);}
+    /* A nest grazer fights; the same bonded Rondo outside a nest retreats. */
+    for(int nest=0;nest<2;nest++){
+        grazer(7);if(!nest)w.nests.nest[0].members&=~2u;
+        w.social.c[1].bonded=1;assert(cp_stage_pack_add(&w,1)>=0);
+        w.wild[1].x=1;w.wild[1].z=0;w.wild[3].x=3;w.wild[3].z=0;
+        assert(!cp_stage_command(&w,"attack #4 bite"));
+        for(int j=0;j<50&&w.active<0;j++)steps(1);
+        assert(w.active==3);steps(1);
+        int slot=cp_stage_pack_slot(&w,1);assert(slot>=0);
+        assert(nest?w.pack.mode[slot]==CP_PACK_FIGHT:w.pack.mode[slot]==CP_PACK_RETREAT);
+    }
+    PASS("FL4 approach, 50 seed reeds, deterministic calls, two bonds, full slots, wrong/behind/run scatter");
+}
 int main(void){
-    t1();t2();t3();t4();t5();t6();t7();
+    t1();t2();t3();t4();t5();t6();t7();fl4();
     printf("nest: all passed\n");
     return 0;
 }

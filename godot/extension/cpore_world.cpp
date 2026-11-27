@@ -663,6 +663,11 @@ Dictionary CporeWorld::state() const {
             Array members;
             for (int i = 0; i < 32; ++i) if (n.members & (1u << i)) members.append(i + 1);
             nd["members"] = members; nd["leader"] = n.leader + 1;
+            nd["beat"] = n.beat; nd["call_n"] = n.call_n; nd["call_i"] = n.call_i;
+            Array notes; for (int j = 0; j < 4; ++j) notes.append(n.call[j]); nd["call"] = notes;
+            nd["scatter_t"] = n.scatter_t;
+            nd["food_id"] = CP_REED_ID + k; nd["food_x"] = double(n.food_x); nd["food_z"] = double(n.food_z);
+            nd["food_left"] = n.food_left & 3; nd["carried_reed"] = (n.food_left & CP_REED_CARRIED) != 0;
             nests.append(nd);
         }
         d["nests"] = nests;

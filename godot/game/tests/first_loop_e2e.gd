@@ -174,37 +174,64 @@ func _mound() -> Dictionary:
 			return n
 	return {}
 
+func _grazer_nest() -> Dictionary:
+	for n in state().get("nests", []):
+		if str(n.kind) == "grazer":
+			return n
+	return {}
+
 func _loop_befriend() -> void:
-	var started := tick()
-	var target := nearest_alive(0, true)
-	if not check(target > 0, "a grazer is available"):
+	var n := _grazer_nest()
+	if not check(not n.is_empty(), "grazer nest exists"):
 		return
+	var leader := int(n.leader)
+	var beats := [-1, -1, -1]
+	# Walk only: a sprint within 15m deliberately scatters the herd.
+	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "run": false, "sprint": false}
+	await walk_to(Vector2(float(ent(leader).x), float(ent(leader).z)), 6.0, 3000)
+	var started := tick()
+	while tick() - started < 1200 and int(_grazer_nest().beat) < 1:
+		await frames(3)
+	if not check(int(_grazer_nest().beat) == 1, "beat1 quiet approach"):
+		return
+	beats[0] = tick()
+	n = _grazer_nest()
+	await walk_to(Vector2(float(n.food_x), float(n.food_z)), 1.5, 1800)
+	game.stage.queue_order({"verb": 15, "target": int(n.food_id)})
+	await ticks(2)
+	if not check(bool(_grazer_nest().carried_reed), "reed picked through eat"):
+		return
+	await walk_to(Vector2(float(ent(leader).x), float(ent(leader).z)), 2.0, 1800)
+	sui.select_id(leader)
+	await ticks(1)
+	check(ui.petals.gift_item == 0 and ui.petals.gift_count == 1, "carried reed appears as one plant gift")
+	_key(KEY_G)
+	started = tick()
+	while tick() - started < 150 and int(_grazer_nest().beat) == 1:
+		await frames(1)
+	if not check(int(_grazer_nest().beat) == 2, "beat2 reed shared"):
+		return
+	beats[1] = tick()
 	_key(KEY_B)
-	sui.lock_target(target)
-	var step := 0
-	var last_run_tick := -1
-	while tick() - started <= 12000 and not bool(ent(target).bonded):
-		if int(state().active) >= 0:
-			await _fight_out(tick())
-			continue
-		if sui.locked_id != target:
-			_key(KEY_B)
-			sui.lock_target(target)
-		var act: Dictionary = state().social.action
-		if tick() != last_run_tick and dist_to(target) >= 8.0 and int(act.verb) == 0:
-			last_run_tick = tick()
-			game.stage.queue_order({"verb": 4, "target": target, "sprint": 1})
-		if int(act.verb) == 0 and int(state().order.verb) not in [11, 12] and dist_to(target) < 8.0:
-			if sui.selected_id != target or ui.mode != &"befriend":
-				_key(KEY_B)
-				sui.lock_target(target)
-			if int(ent(target).beat_in) <= 1:
-				ui._press(step % 4)
-				step += 1
-		await process_frame
-	if bool(ent(target).bonded):
-		loop_friend = tick()
-	check(loop_friend >= 0 and tick() - started <= 12000, "grazer bonds within 12000 ticks using current skill rules")
+	sui.lock_target(leader)
+	started = tick()
+	while tick() - started < 100 and int(_grazer_nest().call_n) == 0:
+		await frames(1)
+	n = _grazer_nest()
+	if not check(int(n.call_n) == 3, "leader calls three notes"):
+		return
+	for note in n.call.slice(0, 3):
+		ui._press(int(note))
+		await ticks(3)
+	for member in n.members:
+		if bool(ent(int(member)).bonded):
+			loop_friend = tick()
+	beats[2] = loop_friend
+	check(loop_friend >= 0, "beat3 bonds a non-leader grazer")
+	check(not bool(ent(leader).bonded), "leader never bonds")
+	print("first_loop beats seed=%d beat1=%d beat2=%d beat3=%d friend=%d" % [seed_n, beats[0], beats[1], beats[2], loop_friend])
+	check(loop_friend >= 1800 and loop_friend <= 3600, "first friend pacing 1800–3600 ticks")
+	print("first_loop second_recruit=deferred_FL7 (recruit/disband verbs absent on this branch)")
 	island.player_input.clear_destination()
 	sui.cancel_verb()
 

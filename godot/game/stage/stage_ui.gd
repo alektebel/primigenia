@@ -362,6 +362,10 @@ func social_order(verb: String, target: int, move: int = 0) -> void:
 func give_gift() -> void:
 	if selected_id <= 0:
 		return
+	for n in stage.cur.get("nests", []):
+		if int(n.get("leader", -1)) == selected_id and bool(n.get("carried_reed", false)):
+			social_order("gift", selected_id, 0)
+			return
 	var items: Array = stage.cur.social.items
 	if int(items[_gift]) <= 0:
 		ui.petals.refuse(4)
@@ -834,6 +838,10 @@ func _on_social(state: Dictionary) -> void:
 		return
 	ui.set_meters(int(soc.dna_total), int(soc.dna_balance), int(soc.resolved), int(soc.resolved_total), int(soc.food), int(soc.food_max))
 	ui.set_gift(_gift, int(soc.items[_gift]))
+	for n in state.get("nests", []):
+		if int(n.get("leader", -1)) == selected_id and bool(n.get("carried_reed", false)):
+			ui.set_gift(0, 1) # existing plant glyph; the reed remains a C flag, not an inventory item
+			break
 	# rejected order: say why
 	if _pending_sent_tick >= 0 and int(state.tick) == _pending_sent_tick + 1:
 		_pending_sent_tick = -1
@@ -1043,6 +1051,35 @@ func _social_event(ev: Dictionary, state: Dictionary) -> void:
 		return
 	if int(ev.type) == 26:       # the cave: the passage, then the chamber
 		ui.show_message(Strings.t("cave_chamber" if int(ev.move) == 2 else "cave_passage"), "info")
+		return
+	if int(ev.type) == 36:
+		match int(ev.move):
+			1:
+				ui.show_message("Beat 1 · They trust your quiet approach. Bring a sap reed to the leader (G).", "good")
+			2:
+				ui.show_message("Beat 2 · Favourite food shared. Answer the leader's call with 1–4.", "good")
+			3:
+				ui.show_message("Beat 3 · The call answered.", "good")
+			4:
+				var notes: Array[String] = []
+				var count := 3
+				for n in state.get("nests", []):
+					if int(n.id) == int(ev.target):
+						count = int(n.call_n)
+				for j in count:
+					notes.append(["1 Sing", "2 Dance", "3 Charm", "4 Pose"][(int(ev.value) >> (2 * j)) & 3])
+				ui.show_clue(_target_pos(state, int(ev.by)), "Leader calls: " + " → ".join(notes))
+			5:
+				ui.show_message("The herd scatters. Wait for them to return; one beat lost.", "warn")
+			6:
+				var joined := false
+				for member in state.get("pack", []):
+					if int(member.id) == int(ev.value):
+						joined = true
+				ui.show_message("Beat 3 · A grazer joins you." if joined else "Beat 3 · Your new friend waits at the nest for a free pack slot.", "good")
+		return
+	if int(ev.type) == EV_EAT and int(ev.target) >= 3300:
+		ui.show_message("Sap reed picked. Select the grazer leader and press G to share it.", "good")
 		return
 	var at := _target_pos(state, int(ev.target))
 	var gm = island.ground_marks

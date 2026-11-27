@@ -951,6 +951,7 @@ int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
         w->wild[i].roam_ticks=10+(int)(cp_rng_u32(&w->spawn_rng)%40);
     }
     cp_stage_recipes_reset(w);
+    cp_stage_grazer_reset(w);
     w->hash=cp_stage_hash(w);
     return 0;
 }
@@ -1069,7 +1070,7 @@ static void pack_recruit(CpStageWorld *w){
         if(creature_is_dead(e)||dist(e,&w->player)>CP_PACK_JOIN_R)continue;
         if(pk->exempt_all||(pk->exempt_species>=0&&e->species==pk->exempt_species))continue;
         if(e->hp<CP_PACK_HP_MIN*e->profile.hp)continue;
-        if(CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TIMID){pk->mode[k]=CP_PACK_RETREAT;pk->timer[k]=CP_PACK_RETREAT_TICKS;continue;}
+        if(CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TIMID&&cp_stage_grazer_nest(w,i)<0){pk->mode[k]=CP_PACK_RETREAT;pk->timer[k]=CP_PACK_RETREAT_TICKS;continue;}
         if(w->combat.tick>=pack_join_delay(w,i)&&pack_in_arena(w,e)){if(pack_join(w,k)==0)continue;}   /* before the delay it runs in and waits at the edge */
         pk->mode[k]=CP_PACK_JOIN;
     }
@@ -1476,6 +1477,7 @@ static int order_apply(CpStageWorld *w,const CpStageInput *a){
     if(w->parts.lost)return CP_STAGE_ERR_BUSY;
     if(a->verb==CP_STAGE_CONTINUE)return 0;
     if(w->falling&&a->verb!=CP_STAGE_HEADING&&a->verb!=CP_STAGE_WAIT)return CP_STAGE_ERR_BUSY;
+    {int handled=0;int rc=cp_stage_grazer_order(w,a,&handled);if(handled)return rc;}
     if(a->verb==CP_STAGE_EAT&&a->target>=3000)return cp_stage_stone_eat(w,a->target);
     if(a->verb==CP_STAGE_QUEST)return cp_stage_quest_award(w,a->target,a->move);
     if(a->verb==CP_STAGE_DIG){w->parts.inspect_id=w->parts.inspect_ticks=0;return cp_stage_dig_order(w,a);}
@@ -2003,6 +2005,17 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
             }
         }
         if(w->nests.used&&cp_stage_nest_fleeing(w,i)){nest_flee(w,e);continue;}   /* FL2: a survivor of a broken nest runs for good */
+        {float tx,tz;if(cp_stage_grazer_motion(w,i,&tx,&tz)){
+            const float dx=tx-e->x,dz=tz-e->z,d=length(dx,dz);
+            float jog,run;pack_gaits(w,e,&jog,&run);
+            /* FL4 starting return walk 2 m/s: 35 m / 20 s plus turning;
+             * checked by test_nest's home-within-400-ticks test. */
+            const int scattering=w->nests.nest[cp_stage_grazer_nest(w,i)].scatter_t>0;
+            float speed=scattering?run:fmaxf(jog,2.f);
+            speed=d>.2f?fminf(speed,sqrtf(fmaxf(0,d-.1f)*12.f)):0;
+            walk(w,e,dx,dz,speed,jog); /* settle to idle at the goal, including a waiting leader */
+            continue;
+        }}
         if(cp_stage_creature_hidden(w,i))continue;   /* asleep by day (W8): it neither walks nor engages */
         const CpStageSpecies *s=&CP_STAGE_SPECIES[e->species];
         float d=dist(e,&w->player),tx=e->goal_x,tz=e->goal_z;
@@ -2028,7 +2041,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         /* Loop tuning 1: a timid creature flees only while it is within CP_STAGE_FLEE_LEASH of its home. Without the leash a Zanco ran 394 m with
          * the player trailing at 9 m for 330 s (the sprint lasts 10 s, then the jog cannot close the gap): measured dead stretch 326 s; with it, 35-44 s.
          * Stateless (the home position is already in the snapshot), so no snapshot bump. Starting value, checked by `make godot-loop-score`. */
-        const int timid_flee=s->temperament==CP_STAGE_TIMID&&d<s->sight*.5f&&length(e->x-e->home_x,e->z-e->home_z)<CP_STAGE_FLEE_LEASH;
+        const int timid_flee=s->temperament==CP_STAGE_TIMID&&(cp_stage_grazer_nest(w,i)<0?d<s->sight*.5f:((w->running||w->order.sprint)&&d<10.f))&&length(e->x-e->home_x,e->z-e->home_z)<CP_STAGE_FLEE_LEASH;
         int hostile=cp_stage_social_hostile(w,i);   /* the temperament rule, minus what the social layer pacifies */
         if(e->returning){
             tx=e->home_x;
@@ -2073,6 +2086,7 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
     w->blocked_x=w->blocked_z=0;
     /* last_error is the result of the last command and stays until the next one (a step with no input keeps it) */
     if(input)cp_stage_order(w,input);
+    if(w->nests.used)cp_stage_grazer_danger(w);
     int following=0,nest_bite=-1;
     if(w->active>=0){w->running=0;fight(w);}
     else if(w->respawn_ticks>0){
@@ -2726,6 +2740,7 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
                 case CP_STAGE_EV_ORDER_REJECTED:ADD("%s{\"tick\":%u,\"type\":\"order_rejected\",\"error\":\"%s\"}",sep,e->tick,cp_stage_order_error((int)e->value));break;
                 case CP_STAGE_EV_PATH_FOUND:ADD("%s{\"tick\":%u,\"type\":\"path_found\",\"length\":%.1f,\"x\":%.3f,\"z\":%.3f}",sep,e->tick,e->value,e->x,e->z);break;
                 case CP_STAGE_EV_ARRIVED:ADD("%s{\"tick\":%u,\"type\":\"arrived\",\"x\":%.3f,\"z\":%.3f}",sep,e->tick,e->x,e->z);break;
+                case CP_STAGE_EV_BEAT:ADD("%s{\"tick\":%u,\"type\":\"beat\",\"by\":%d,\"target\":%d,\"move\":%d,\"value\":%.3f}",sep,e->tick,e->by,e->target,e->move,e->value);break;
                 case CP_STAGE_EV_NEST:ADD("%s{\"tick\":%u,\"type\":\"nest\",\"by\":%d,\"target\":%d,\"move\":%d,\"value\":%.3f}",sep,e->tick,e->by,e->target,e->move,e->value);break;
                 case CP_STAGE_EV_FRIEND_JOINED:ADD("%s{\"tick\":%u,\"type\":\"friend_joined\",\"by\":%d,\"target\":%d,\"slot\":%d}",sep,e->tick,e->by,e->target,e->move);break;
                 case CP_STAGE_EV_FRIEND_LEFT:ADD("%s{\"tick\":%u,\"type\":\"friend_left\",\"by\":%d,\"target\":%d,\"reason\":%d,\"hp\":%.3f}",sep,e->tick,e->by,e->target,e->move,e->value);break;

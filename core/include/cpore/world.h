@@ -232,7 +232,7 @@ enum { CP_STAGE_EV_HIT=1, CP_STAGE_EV_KILL, CP_STAGE_EV_DEATH, CP_STAGE_EV_RESPA
        CP_STAGE_EV_FRIEND_LEFT,    /* numeric id 33: by = companion, target = enemy, move = CP_PACK_LEFT_* (3 = it died), value = its hp, x/z = where */
        CP_STAGE_EV_NEST,           /* numeric id 34 (FL2): target = nest id 3200+k; move 0 = a bite (value = hp left), 1 = broken, 2 = a member gone for good (by = its world id); x/z = where */
        CP_STAGE_EV_RAID,           /* numeric id 35: reserved for FL3 (raid), nothing emits it yet */
-       CP_STAGE_EV_BEAT };         /* numeric id 36: reserved for FL4 (befriend beat), nothing emits it yet */
+       CP_STAGE_EV_BEAT };         /* numeric id 36: FL4 beat (1..3 complete, 4 call, 5 scatter, 6 bond) */
 
 enum { CP_STAGE_BLOCK_NONE, CP_STAGE_BLOCK_CLIFF, CP_STAGE_BLOCK_WATER, CP_STAGE_BLOCK_EDGE,
        CP_STAGE_BLOCK_CREATURE, CP_STAGE_BLOCK_UNREACHABLE, CP_STAGE_BLOCK_OBSTACLE };
@@ -558,6 +558,17 @@ typedef struct { uint32_t tick; CpStageInput input; } CpStageLogEntry;
 uint64_t cp_stage_replay(const CpStageSetup *setup,const CpStageLogEntry *log,
                          int count,uint32_t ticks,uint64_t *hashes);
 /* --- FL2 nests (core/src/stage_nest.c; the walk, the fight start and the flight are in stage_world.c) --- */
+/* FL4: brief values. food_left bits 0..1 = count, bit 2 = carried reed.
+ * Preserves the reserved FL2 snapshot 18 layout. */
+#define CP_REED_ID 3300
+#define CP_REED_CARRIED 4
+int cp_stage_grazer_nest(const CpStageWorld *w,int index);
+int cp_stage_grazer_order(CpStageWorld *w,const CpStageInput *a,int *handled);
+void cp_stage_grazer_reset(CpStageWorld *w);
+void cp_stage_grazer_danger(CpStageWorld *w);
+void cp_stage_social_nest_skill(CpStageWorld *w,int index,int skill);
+int cp_stage_grazer_motion(CpStageWorld *w,int index,float *x,float *z);
+void cp_stage_social_nest_trust(CpStageWorld *w,int index,int delta,int bond);
 int cp_stage_nest_valid(const CpStageSetup *s);
 void cp_stage_nest_reset(CpStageWorld *w);
 int cp_stage_nest_gone(const CpStageWorld *w,int index);       /* wild index: a survivor of a broken nest, hidden for good */

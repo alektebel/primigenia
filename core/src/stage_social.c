@@ -255,11 +255,12 @@ static void resolve_species(CpStageWorld *w,int sp,int how,int target){
     push(w,CP_STAGE_EV_SPECIES_RESOLVED,target,sp,(float)how,0,0);
     award(w,20,how==CP_RES_ALLY?CP_DNA_ALLY:CP_DNA_DOMINATE,target);
 }
-static void check_bond(CpStageWorld *w,int i){
+static void check_bond(CpStageWorld *w,int i,int nest_beat){
     CpStageSocial *s=&w->social;
     CpStageSocialCreature *c=&s->c[i];
     const int sp=species_of(w,i);
     if(c->bonded||c->trust<CP_SOC_BOND_TRUST)return;
+    if(!nest_beat&&cp_stage_grazer_nest(w,i)>=0)return;
     c->bonded=1;
     s->latched[sp]++;
     push(w,CP_STAGE_EV_BOND_MADE,i+1,sp,(float)c->trust,0,0);
@@ -274,7 +275,15 @@ static void check_bond(CpStageWorld *w,int i){
 static void add_trust(CpStageWorld *w,int i,int delta){
     CpStageSocialCreature *c=&w->social.c[i];
     c->trust=(int16_t)clampi(c->trust+delta,0,100);
-    check_bond(w,i);
+    check_bond(w,i,0);
+}
+void cp_stage_social_nest_trust(CpStageWorld *w,int i,int delta,int bond){
+    w->social.used=1;
+    CpStageSocialCreature *c=&w->social.c[i];
+    if(bond)c->trust=CP_SOC_BOND_TRUST;
+    else c->trust=(int16_t)clampi(c->trust+delta,0,100);
+    c->last_contact=(int32_t)w->tick+1;
+    if(bond)check_bond(w,i,1);
 }
 static void add_mood(CpStageSocialCreature *c,int delta){
     c->mood=(int16_t)clampi(c->mood+delta,-50,50);
@@ -445,6 +454,12 @@ static void apply_skill(CpStageWorld *w,int i,int sk){
     add_trust(w,i,gain);
     push(w,CP_STAGE_EV_SKILL,i+1,sk|(s->act_rhythm>0?256:0)|(c->combo<<9),(float)gain,(float)mult,(float)c->trust);
 }
+void cp_stage_social_nest_skill(CpStageWorld *w,int i,int sk){
+    int old=w->social.act_rhythm;
+    w->social.act_rhythm=beat_offset(w,i,w->tick)<=CP_SOC_WINDOW;
+    apply_skill(w,i,sk);
+    w->social.act_rhythm=old;
+}
 static void apply_gift(CpStageWorld *w,int i,int item){
     CpStageSocial *s=&w->social;
     CpStageSocialCreature *c=&s->c[i];
@@ -569,6 +584,11 @@ void cp_stage_social_step(CpStageWorld *w){
         s->obs_target=s->obs_ticks=s->obs_need=0;
     }
     if(w->active>=0)return;
+    if(o->verb==CP_STAGE_GIFT){
+        CpStageInput gift=*o;int handled=0;
+        int rc=cp_stage_grazer_order(w,&gift,&handled);
+        if(handled){if(rc){w->last_error=rc;end_order(w);}return;}
+    }
     if(skill_verb(o->verb)){
         const int i=o->target-1;
         if(o->verb==CP_STAGE_EAT&&i>=0&&i<w->setup.n){

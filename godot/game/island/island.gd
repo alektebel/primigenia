@@ -1177,7 +1177,7 @@ func _click_ground(allow_pick: bool, mouse: Vector2, follow: bool = false) -> vo
 	if allow_pick and not verb_first and stage_ui != null and selected_id > 0:
 		stage_ui.ui.clear_selection()       # a click on empty ground deselects (and walks there); an armed verb keeps its lock
 	var hit = Pointer.ground_hit(camera, mouse, ground, maxf(900.0, chase.distance * 2.0))
-	if hit != null and allow_pick and stage_ui != null and _click_nest(hit):
+	if hit != null and allow_pick and stage_ui != null and (_click_reed(hit) or _click_nest(hit)):
 		last_click = mouse
 		return
 	if hit != null:
@@ -1192,6 +1192,23 @@ func _click_ground(allow_pick: bool, mouse: Vector2, follow: bool = false) -> vo
 		else:
 			player_input.set_destination(Vector2(hit.x, hit.z))
 			ground_marks.move_marker(hit)
+
+# The first click walks to the reeds; a click in reach picks through C's EAT verb.
+func _click_reed(hit: Vector3) -> bool:
+	for n in stage.cur.get("nests", []):
+		if str(n.get("kind", "")) != "grazer" or int(n.get("food_left", 0)) <= 0:
+			continue
+		var p := Vector2(float(n.food_x), float(n.food_z))
+		if p.distance_to(Vector2(hit.x, hit.z)) > 2.5:
+			continue
+		if p.distance_to(Vector2(player_pos.x, player_pos.z)) > 2.0:
+			player_input.set_destination(p)
+			ground_marks.move_marker(Vector3(p.x, Game.visual_ground(p.x, p.y), p.y))
+		else:
+			player_input.clear_destination()
+			stage_ui._send({"verb": 15, "target": int(n.food_id)}, "pick sap reed")
+		return true
+	return false
 
 const NEST_BITE_FROM := 8.0    # the bite order walks in a straight line (no planner): from farther, a click on the mound walks there by the planner (GO) first
 const NEST_CLICK_R := 3.0   # FL2: a click this close to a standing raider mound bites it (the player walks there; C refuses a far one)
