@@ -341,25 +341,45 @@ static func lod_ranges(arch: String, lod: int, tier: int) -> Array:
 		return [r.hi, r.mid]
 	return [r.mid, Vector2(1e5, 1e5 + 1.0)]
 
+static func _make(arch: String, v: int, detail: int, rg_in: Vector2, rg_out: Vector2) -> ArrayMesh:
+	var m := build(arch, v, detail)
+	var mat := ShaderMaterial.new()
+	var pine := arch == P1
+	mat.shader = SHADER
+	mat.set_shader_parameter("leaf_tex", far_texture(pine) if detail == 0 else leaf_texture(pine))
+	mat.set_shader_parameter("pine", pine)
+	mat.set_shader_parameter("bark_tex", BARK_PINE if pine else BARK_BROAD)
+	mat.set_shader_parameter("lod_in_start", rg_in.x)
+	mat.set_shader_parameter("lod_in_end", rg_in.y)
+	mat.set_shader_parameter("lod_out_start", rg_out.x)
+	mat.set_shader_parameter("lod_out_end", rg_out.y)
+	m.surface_set_material(0, mat)
+	return m
+
 ## One cached mesh (with its ShaderMaterial) per archetype, variant, LOD and tier. Far has one mesh per archetype (variant 0).
 static func mesh(arch: String, variant: int, lod: int, tier: int) -> ArrayMesh:
 	var v := 0 if lod == FAR else variant
 	var key := [arch, v, lod, tier]
 	if _mesh_cache.has(key):
 		return _mesh_cache[key]
-	var m := build(arch, v, (1 if arch == S1 else 2) if lod == HI else (1 if lod == MID else 0))   # the lab's bush is its detail-1 mesh (200 triangles)
-	var mat := ShaderMaterial.new()
-	var pine := arch == P1
-	mat.shader = SHADER
-	mat.set_shader_parameter("leaf_tex", far_texture(pine) if lod == FAR else leaf_texture(pine))
-	mat.set_shader_parameter("pine", pine)
-	mat.set_shader_parameter("bark_tex", BARK_PINE if pine else BARK_BROAD)
 	var rg := lod_ranges(arch, lod, tier)
-	mat.set_shader_parameter("lod_in_start", (rg[0] as Vector2).x)
-	mat.set_shader_parameter("lod_in_end", (rg[0] as Vector2).y)
-	mat.set_shader_parameter("lod_out_start", (rg[1] as Vector2).x)
-	mat.set_shader_parameter("lod_out_end", (rg[1] as Vector2).y)
-	m.surface_set_material(0, mat)
+	var detail := (1 if arch == S1 else 2) if lod == HI else (1 if lod == MID else 0)   # the lab's bush is its detail-1 mesh (200 triangles)
+	var m := _make(arch, v, detail, rg[0], rg[1])
+	_mesh_cache[key] = m
+	return m
+
+## For the Star massif flora (island_props.gd), whose batches have their own distances: the close mesh (Hi) fades out over the last 15 %
+## of `near`, the outer mesh (Mid) fades in there and out over the last 8 % of `far`.
+static func ranged_mesh(arch: String, variant: int, outer: bool, near: float, far: float) -> ArrayMesh:
+	var key := ["r", arch, variant, outer, near, far]
+	if _mesh_cache.has(key):
+		return _mesh_cache[key]
+	var fade_in := Vector2(near * 0.85, near)
+	var m: ArrayMesh
+	if outer:
+		m = _make(arch, variant, 1, fade_in, Vector2(far * 0.92, far))
+	else:
+		m = _make(arch, variant, 1 if arch == S1 else 2, Vector2.ZERO, fade_in)
 	_mesh_cache[key] = m
 	return m
 

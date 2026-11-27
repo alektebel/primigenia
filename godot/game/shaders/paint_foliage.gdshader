@@ -26,6 +26,9 @@ global uniform vec4 foliage_focus;   // xyz the player's chest, w 1 when a playe
 // Midday sun energy: look.gd CREATURE_SUN_ENERGY (a test compares; LIGHT_COLOR / PI is colour times energy, measured on 4.7.2). The light level is that over this, so the
 // bands are the lab's at noon and darker by dusk and night, as the sun's energy falls (day_night.gd).
 const float SUN_REF = 4.4;
+// Midday sun colour: look.gd CREATURE_SUN_COLOR (a test compares). The lab's light was neutral, so the light's hue is taken relative to it:
+// noon is the approved look exactly, dusk goes warmer and the moon bluer.
+const vec3 SUN_NOON = vec3(1.0, 0.812, 0.604);
 // See-through foliage: the constants of flora.gdshader.
 const float FOCUS_RADIUS = 2.2;
 const float LEAF_FLOOR = 0.25;
@@ -142,5 +145,6 @@ void light() {
 	vec3 c = mix(mix(c_shade, c_mid, s1), c_lit, s2);
 	vec3 lc = LIGHT_COLOR / PI;
 	float level = clamp(max(lc.r, max(lc.g, lc.b)) / SUN_REF, 0.0, 1.0);
-	DIFFUSE_LIGHT += c * lc / max(max(lc.r, max(lc.g, lc.b)), 0.001) * ts_exposure * level;
+	vec3 hue = (lc / max(max(lc.r, max(lc.g, lc.b)), 0.001)) / (SUN_NOON / max(SUN_NOON.r, max(SUN_NOON.g, SUN_NOON.b)));
+	DIFFUSE_LIGHT += c * hue * ts_exposure * level;
 }

@@ -50,6 +50,10 @@ func run(t) -> void:
 	re.compile("const float SUN_REF = ([0-9.]+);")
 	var m := re.search(src)
 	t.check(m != null and absf(m.get_string(1).to_float() - Look.CREATURE_SUN_ENERGY) < 1e-6, "paint_foliage SUN_REF is look.gd CREATURE_SUN_ENERGY")
+	var re2 := RegEx.new()
+	re2.compile("const vec3 SUN_NOON = vec3\\(([0-9.]+), ([0-9.]+), ([0-9.]+)\\);")
+	var m2 := re2.search(src)
+	t.check(m2 != null and absf(m2.get_string(1).to_float() - Look.CREATURE_SUN_COLOR.r) < 1e-6 and absf(m2.get_string(2).to_float() - Look.CREATURE_SUN_COLOR.g) < 1e-6 and absf(m2.get_string(3).to_float() - Look.CREATURE_SUN_COLOR.b) < 1e-6, "paint_foliage SUN_NOON is look.gd CREATURE_SUN_COLOR")
 	var land := FileAccess.get_file_as_string("res://game/shaders/land.gdshaderinc")
 	var wave := "smoothstep(0.45, 0.98, sin(dot(p, vec2(0.8, 0.6)) * 0.085 - t * 1.1))"
 	t.check(land.contains(wave) and src.contains(wave), "paint_gust is the grass's meadowWave")
@@ -57,3 +61,17 @@ func run(t) -> void:
 		t.check(src.contains(tag), "paint_foliage keeps %s" % tag)
 	var flora := FileAccess.get_file_as_string("res://game/shaders/flora.gdshader")
 	t.check(flora.contains("EMISSION = ALBEDO * mix(vec3(dot(ambient_color, vec3(0.2126, 0.7152, 0.0722))), ambient_color, 0.5) * 24.0;") and src.contains("mix(vec3(dot(ambient_color, vec3(0.2126, 0.7152, 0.0722))), ambient_color, 0.5) * 24.0;"), "the night fill is flora.gdshader's")
+	# the Star massif: tree and shrub forms route to the painted generators, dry shrubs and herbs do not
+	var Props := load("res://game/island/island_props.gd")
+	var props = Props.new()
+	for r in load("res://game/island/flora_placement.gd").recipes():
+		props.recipe[r.id] = r
+	for id in ["caramillo", "nieblon", "madre_de_agua", "perlilla", "trenza_de_ribera"]:
+		var near: ArrayMesh = props.geometry(id, 1, true)
+		var far: ArrayMesh = props.geometry(id, 1, false)
+		var near_mat := near.surface_get_material(0) as ShaderMaterial
+		t.check(near_mat != null and near_mat.shader == PaintTree.SHADER, "%s (close) is painted" % id)
+		t.check((far.surface_get_material(0) as ShaderMaterial).shader == PaintTree.SHADER, "%s (far) is painted" % id)
+	var dry: ArrayMesh = props.geometry("salvisca", 0, true)
+	t.check((dry.surface_get_material(0) as ShaderMaterial).shader != PaintTree.SHADER, "salvisca keeps its own mesh")
+	props.free()
