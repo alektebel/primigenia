@@ -163,7 +163,7 @@ func build(terrain_data) -> void:
 		var skirt_mat := ShaderMaterial.new()
 		skirt_mat.shader = _skirt_shader
 		for m in [grid_mat, skirt_mat]:
-			m.set_shader_parameter("greybox", data.island_id == "greybox" and bool(_game_setting("greybox/look", true)))
+			m.set_shader_parameter("greybox", data.island_id == "greybox" and _look_grey())
 			m.set_shader_parameter("height_tex", data.height_tex)
 			m.set_shader_parameter("level_tex", data.level_tex)
 			m.set_shader_parameter("surface_tex", data.surface_tex)
@@ -267,6 +267,16 @@ func triangle_count() -> int:
 		var mesh: ArrayMesh = lod_meshes[c.lod]
 		total += (mesh.surface_get_array_index_len(0) + mesh.surface_get_array_index_len(1)) / 3
 	return total
+
+func _look_grey() -> bool:
+	var game := get_node_or_null("/root/Game") if is_inside_tree() else null
+	return game != null and game.look_grey()
+
+## Live grey/dressed switch (console `look`): the flat grey box is one uniform of every terrain material.
+func set_grey(on: bool) -> void:
+	for lod in materials.size():
+		for m in materials[lod]:
+			m.set_shader_parameter("greybox", on and data != null and data.island_id == "greybox")
 
 func _game_setting(key: String, fallback):
 	var game := get_node_or_null("/root/Game") if is_inside_tree() else null

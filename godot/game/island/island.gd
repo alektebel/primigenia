@@ -99,7 +99,16 @@ var selected_id := -1
 var action_signals: Dictionary = {}   # last frame's per-entity signals (tests read it)
 
 func _ready() -> void:
+	add_to_group("valley_look")
 	build()
+
+## Console `look grey|dressed` (Game.set_valley_look): live part of the switch. The terrain's grey uniform flips and everything in the group
+## "dressing" (scatter, props and trees of the dressed valley, later briefs) is hidden in grey. The stand-ins of ValleyProps keep their colour
+## until the next island load (they are gameplay markers, visible in both looks).
+func apply_look(grey: bool) -> void:
+	if terrain_chunks != null:
+		terrain_chunks.set_grey(grey)
+	get_tree().call_group("dressing", "set_visible", not grey)
 
 # PLAN-rock step 9 switch (Game.settings.sun_shadows, off by default): terrain, scree, meadow and grass go dark in terrain shadows.
 func set_sun_shadows(on: bool) -> void:
@@ -378,7 +387,7 @@ func _build_stage() -> void:
 			valley_props = preload("res://game/island/valley_props.gd").new()
 			valley_props.name = "ValleyProps"
 			add_child(valley_props)
-			valley_props.build(Game.data, bool(Game.settings.get("greybox/look", true)))
+			valley_props.build(Game.data, Game.look_grey())
 	stage.edit_anywhere = bool(Game.settings.get("edit_anywhere", true))
 	stage.process_priority = -10     # the world ticks before the actors read it (action timing, G77)
 	add_child(stage)

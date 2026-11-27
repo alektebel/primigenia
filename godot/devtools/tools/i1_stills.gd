@@ -30,7 +30,7 @@ func _run() -> void:
 	game.settings.first_loop = true
 	game.settings.island = "greybox"
 	game.settings.seed = 1
-	game.settings["greybox/look"] = (look != "dressed")
+	game.settings["valley/look"] = "dressed" if look == "dressed" else "grey"
 	var params := Cache.game_params(1, "greybox")
 	var entry := Cache.load_entry(params)
 	if entry.is_empty():
