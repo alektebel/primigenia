@@ -186,7 +186,7 @@
       ],
       "new": false,
       "spawn": {
-        "forest": 3.935,
+        "forest": 1.968,
         "caves": 2.049,
         "highlands": 4.097
       }
@@ -207,7 +207,8 @@
         "albinos",
         "carrion",
         "ecolumbre",
-        "ciegotela"
+        "ciegotela",
+        "ojal"
       ],
       "new": false,
       "spawn": {
@@ -308,7 +309,7 @@
       "new": false,
       "spawn": {
         "meadow": 19.678,
-        "forest": 19.68,
+        "forest": 19.679,
         "caves": 20.491,
         "highlands": 20.483,
         "vents": 49.261
@@ -942,7 +943,7 @@
       "plan": "legs4",
       "activity": "dawn_dusk",
       "spawn": {
-        "spring": 4.149
+        "spring": 2.075
       }
     },
     "alasucena": {
@@ -1110,7 +1111,7 @@
       "activity": "day",
       "spawn": {
         "meadow": 19.677,
-        "spring": 41.495
+        "spring": 41.494
       }
     },
     "gusano_ceniza": {
@@ -1407,6 +1408,25 @@
       "activity": "night",
       "spawn": {
         "forest": 19.677
+      }
+    },
+    "ojal": {
+      "kind": "creature",
+      "level": "secondary_consumer",
+      "role": "mid_predator",
+      "habitats": [
+        "forest",
+        "spring"
+      ],
+      "eats": [
+        "rondo",
+        "mantohoja",
+        "carrion"
+      ],
+      "new": true,
+      "spawn": {
+        "forest": 1.968,
+        "spring": 2.075
       }
     }
   },
