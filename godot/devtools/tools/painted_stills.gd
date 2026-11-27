@@ -15,7 +15,8 @@ const SPOTS := {
 	"low": [6.0, 10.0, 0.5, 20.0, -40.0, 1.0, 62.0],
 	"crest": [-40.0, 210.0, 28.0, 0.0, 0.0, 0.0, 62.0],
 	"dolly": [0.0, 60.0, 0.8, 0.0, -60.0, 2.0, 62.0],
-	"flowers": [8.0, 36.0, 0.8, 10.0, 56.0, 0.6, 62.0],
+	"flowers": [14.0, 30.0, 0.8, 16.0, 56.0, 0.6, 62.0],
+	"flowers2": [-26.0, 30.0, 1.0, -40.0, 50.0, 0.6, 62.0],
 }
 
 func _initialize() -> void:
@@ -123,6 +124,6 @@ func _run() -> void:
 		var im := root.get_texture().get_image()
 		im.convert(Image.FORMAT_RGB8)
 		im.save_png(out.path_join("%s-%s.png" % [tag, name]))
-		print("STILL ", name)
+		print("STILL ", name, " exposure ", island.world_env.environment.tonemap_exposure, " tonemap ", island.world_env.environment.tonemap_mode, " k ", dn.k, " inside ", dn.inside, " sun ", island.sun.light_color, " energy ", island.sun.light_energy)
 	Engine.time_scale = 1.0
 	quit()

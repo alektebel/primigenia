@@ -143,7 +143,6 @@ void fragment() {
 #ifndef PAINTED
 	land = mix(vec3(dot(land, vec3(0.2126, 0.7152, 0.0722))), land, mix(1.0, 0.7, smoothstep(1.0, 14.0, dist0)));
 #else
-	land *= 1.0 - 0.45 * cavity;   // contact darkening is painted in (no SSAO needed for it)
 #endif
 
 	float rock_share = clamp(w_rock + w[2] + w[3], 0.0, 1.0);

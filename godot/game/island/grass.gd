@@ -296,6 +296,7 @@ func _build_flowers(data) -> void:
 	flower_material.set_shader_parameter("MAP_CELL", data.cell)
 	flower_material.set_shader_parameter("MAP_HALF", data.half)
 	flower_material.set_shader_parameter("flower_r", reach)
+	flower_material.set_shader_parameter("force_all", 1.0 if OS.get_environment("CPORE_FLOWER_DEBUG") == "1" else 0.0)
 	flowers.material_override = flower_material
 	flowers.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	flowers.custom_aabb = AABB(Vector3(-2000, -100, -2000), Vector3(4000, 900, 4000))

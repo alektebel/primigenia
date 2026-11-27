@@ -8,7 +8,7 @@ render_mode ambient_light_disabled, specular_disabled, cull_disabled, world_vert
 
 uniform vec2 nest_center = vec2(-10000.0);
 uniform vec3 center = vec3(0.0);
-uniform sampler2D relief_tex : filter_linear, repeat_disable;   // A: baked sun visibility (PLAN-rock step 9)
+uniform sampler2D relief_tex : filter_linear, repeat_disable;   // kept bound by grass.gd; the painted look uses the real shadow map
 uniform float rock_shadows = 0.0;
 // Island climate: veg.R canopy, veg.B grass density. use_veg 0 = a seed island: every tuft stays.
 uniform sampler2D veg_tex : filter_linear, repeat_disable;
@@ -49,7 +49,6 @@ void vertex() {
 	float rolling = 0.85 + 0.15 * sin(base.x * 0.033 + sin(base.y * 0.027)) + 0.15 * (tone(base) - 0.5);
 	float hg = mix(0.25, 0.45, rnd) * (far > 0.5 ? 0.5 : 1.0) * rolling * tall * mix(0.6, 1.0, turf) * mask * fade * keep * mix(0.7, 1.0, vg);
 	hg *= step(0.008, hg);
-	float vis = mix(1.0, texture(relief_tex, (base + MAP_HALF) / (MAP_CELL * float(MAP_N))).a, rock_shadows);
 	vec2 push = vec2(0.0);
 	if (far < 0.5) {
 		for (int i = 0; i < 12; i++) {
@@ -81,13 +80,14 @@ void vertex() {
 	vec3 w = vec3(base.x + rp.x + face.x * lean + bend * 0.85, ground + p.y * hg, base.y + rp.y + face.y * lean + bend * 0.5);
 	w.xz += push * p.y * hg * 0.9;
 	VERTEX = w;
+	NORMAL = gn;   // the engine's shadow normal bias follows the interpolated vertex normal: the ground's, so tufts are lifted off the terrain's own shadow (no acne)
 	wp = w;
 	v_root = vec3(base.x, ground, base.y);
 	v_h = UV2.x;
 	v_gn = gn;
 	float sun_patch;
 	vec3 root = paint_meadow_k(base, TIME, sun_patch);
-	v_root_col = root * mix(1.0, 0.8, 1.0 - vis);
+	v_root_col = root;                       // real shadows come from the engine's shadow map; the old baked relief visibility is not used
 	// Tips: the sun-patch tone or the plain one; far tufts take the root colour so the ring's edge meets the ground without a seam.
 	float tip_k = 1.0 - 0.8 * smoothstep(near_r, far_r, d);
 	v_tip_col = mix(root, mix(PM_TIP, PM_TIP_SUN, sun_patch), tip_k);

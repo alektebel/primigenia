@@ -20,7 +20,7 @@ float pm_patch_noise(vec2 xz, float t) {
 	vec2 q = xz - PM_WIND * (PM_DRIFT * t);
 	vec2 w = vec2(landNoise(q * 0.02 + vec2(5.2, 1.3)), landNoise(q * 0.02 + vec2(1.7, 9.2))) - 0.5;
 	q += w * 70.0;
-	return landNoise(q * PM_PATCH_SCALE) * 0.7 + landNoise(q * PM_PATCH_SCALE * 2.3 + vec2(13.0, 7.0)) * 0.3;
+	return landNoise(q * PM_PATCH_SCALE) * 0.55 + landNoise(q * PM_PATCH_SCALE * 2.6 + vec2(13.0, 7.0)) * 0.45;
 }
 
 // 0 outside, 1 inside a flower drift (about 12 % of the meadow): the same mask places the flowers (grass.gd) and paints the speckle beyond them.
@@ -32,8 +32,8 @@ float pm_flower_mask(vec2 xz) {
 // Light patch mask (x) and dark patch mask (y) at xz.
 vec2 pm_patches(vec2 xz, float t) {
 	float n = pm_patch_noise(xz, t);
-	// Edges of 1-2 m: a noise step of 0.025 is about 1.5 m where the field's slope is typical.
-	return vec2(smoothstep(0.62, 0.645, n), 1.0 - smoothstep(0.345, 0.37, n));   // about 22 % light and 18 % dark
+	// Edges of 1-2 m: a noise step of 0.025 is about 1 m where the field's slope is typical (about 0.025 per m). Light patches cover about 15 % of the meadow, dark ones 12 %.
+	return vec2(smoothstep(0.645, 0.67, n), 1.0 - smoothstep(0.30, 0.325, n));
 }
 
 // Meadow albedo (linear). `light_k` is the light patch mask, returned through the optional out parameter so the blade tip can take the sun tone.

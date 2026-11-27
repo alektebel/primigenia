@@ -29,13 +29,18 @@ static func painted_variant(base: Shader) -> Shader:
 	var dbg := OS.get_environment("CPORE_PAINT_DEBUG")   # agents: 1 = albedo only, 2 = attenuation, 3 = N.L (the light() body is replaced)
 	if dbg != "" and RenderTier.painted():
 		var d := Shader.new()
-		if dbg == "6":   # palette probe: 8 m stripes of base, light patch and base-in-shade albedo, to read the light, exposure and tonemap on screen
+		if dbg == "6" or dbg == "7":   # palette probe: 8 m stripes of base, light patch and base-in-shade albedo, to read the light, exposure and tonemap on screen
 			var c: String = base.code
 			c = c.replace("uniform float flower_reach = 45.0;", "uniform float flower_reach = 45.0;\nvarying float v_dbg;\nvec3 pm_dbg(vec2 xz) { return mod(floor(xz.x * 0.125), 3.0) < 0.5 ? PM_BASE_LO : (mod(floor(xz.x * 0.125), 3.0) < 1.5 ? PM_LIGHT : PM_BASE_LO); }")
 			var rx := RegEx.new()
 			rx.compile("meadow = paint_meadow_flowers[^\\n]*")
 			c = rx.sub(c, "meadow = pm_dbg(xz); v_dbg = mod(floor(xz.x * 0.125), 3.0) > 1.5 ? 0.0 : 1.0;")
 			c = c.replace("ATTENUATION, 0.0, s, 0.0)", "ATTENUATION * v_dbg, 0.0, s, 0.0)")
+			var what := OS.get_environment("CPORE_PAINT_DEBUG_LIGHT")   # lc = LIGHT_COLOR / PI, att = ATTENUATION, nl = N.L x key, sm = smoothstep of the attenuation
+			if what != "":
+				c = c.replace("DIFFUSE_LIGHT += paint_light(NORMAL, LIGHT, VIEW, ATTENUATION * v_dbg, 0.0, s, 0.0) * LIGHT_COLOR / PI + ambient_color;", "DIFFUSE_LIGHT += " + {"lc": "LIGHT_COLOR / PI", "att": "vec3(ATTENUATION)", "nl": "vec3(dot(NORMAL, LIGHT) * PAINT_KEY)", "sm": "vec3(smoothstep(0.35, 0.65, ATTENUATION))"}.get(what, "vec3(1.0)") + ";")
+			if dbg == "7":   # grey albedo 0.5 on every stripe: the screen shows half the light multiplier (lit stripes, then the shaded one)
+				c = c.replace("meadow = pm_dbg(xz);", "meadow = vec3(0.5);")
 			d.code = c
 		elif dbg == "5":   # white albedo, the real light: the screen shows the light multiplier alone
 			d.code = base.code.replace("ALBEDO = godot_albedo(land);", "ALBEDO = godot_albedo(vec3(1.0));")
