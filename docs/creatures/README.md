@@ -227,6 +227,7 @@
 | [MantoHoja](mantohoja.md) | new | draft | 4 | 1 fixable, 3 plausible |
 | [Merodeador](merodeador.md) | native | draft | 4 | 4 plausible |
 | [Morrudo](morrudo.md) | new | draft | 4 | 2 fixable, 2 plausible |
+| [Ojal](ojal.md) | native | draft | 6 | 1 fixable, 5 plausible |
 | [Pataosca](pataosca.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Pellizcador](pellizcador.md) | new | draft | 4 | 1 fixable, 3 plausible |
 | [Pelotero](pelotero.md) | new | draft | 4 | 3 fixable, 1 plausible |
