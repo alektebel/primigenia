@@ -77,17 +77,19 @@ static void step1(void){
     assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==0);
     assert(cp_stage_hash(&w2)==hs&&!memcmp(w2.pack.slot,w.pack.slot,sizeof w.pack.slot));
     for(int i=0;i<30;i++){cp_stage_step(&w,NULL);cp_stage_step(&w2,NULL);assert(w.hash==w2.hash);}
-    /* the exact version is the contract: a snapshot of format 17 (or 18, FL2's) is refused, and the world is untouched */
+    /* the exact version is the contract: a snapshot of format 17-20 is refused, and the world is untouched */
     {
         const uint64_t before=cp_stage_hash(&w2);
         uint8_t old=snap[8];
         snap[8]=17;assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==CP_STAGE_SNAP_ERR_FORMAT);
         snap[8]=18;assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==CP_STAGE_SNAP_ERR_FORMAT);
+        snap[8]=19;assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==CP_STAGE_SNAP_ERR_FORMAT);
+        snap[8]=20;assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==CP_STAGE_SNAP_ERR_FORMAT);
         snap[8]=old;
-        assert(cp_stage_hash(&w2)==before&&CP_STAGE_SNAPSHOT_VERSION==19);
+        assert(cp_stage_hash(&w2)==before&&CP_STAGE_SNAPSHOT_VERSION==21);
     }
     free(snap);
-    PASS("snapshot 19 restores the pack and the run continues identically; 17 and 18 are refused");
+    PASS("snapshot 21 restores the pack and the run continues identically; 17-20 are refused");
     /* a broken bond frees the slot: attacking bonded #4 */
     assert(cp_stage_command(&w,"attack #4 bite")==0);
     steps(40);
@@ -714,8 +716,71 @@ static void fuzz(void){
     PASS("10 000 ticks of random bonds, deaths, flights, saves and restores: invariants hold, restored runs hash equal");
 }
 
+/* FL7 / AL-3: family is opt-in; three occupied slots supersede FL7's original two. */
+static void fl7(void){
+    cp_stage_setup_default(&su,7);su.terrain=CP_STAGE_FLAT;su.n=1;
+    su.wild[0]=(CpStageSpawn){.x=8,.species=3,.bot=-1,.profile=CP_STAGE_SPECIES[3].profile};
+    su.n_nests=1;su.nests[0]=(CpStageNestSpawn){.kind=CP_NEST_HOME,.leader=-1};
+    su.n_family=3;
+    su.family[0]=(CpStageSpawn){.x=6};su.family[1]=(CpStageSpawn){.x=-3};su.family[2]=(CpStageSpawn){.z=4};
+    assert(!cp_stage_reset(&w,&su));
+    assert(w.setup.n==4&&w.nests.nest[0].members==14&&cp_stage_pack_count(&w)==3);
+    assert(w.pack.slot[0]==2&&w.pack.slot[1]==3&&w.pack.slot[2]==1);
+    for(int i=1;i<4;i++){
+        assert(cp_stage_family(&w,i));
+        assert(!memcmp(&w.wild[i].profile,&su.player,sizeof su.player));
+        assert(w.social.c[i].bonded&&w.social.c[i].trust==CP_SOC_BOND_TRUST);
+        assert(!cp_stage_species_counts_progress(&w,i+1));
+    }
+    /* Full, unbonded, range and fight refusals are atomic. */
+    CpStageInput a={.verb=CP_STAGE_RECRUIT,.target=1};
+    assert(cp_stage_order(&w,&a)==CP_STAGE_ERR_REFUSES);
+    w.social.c[0].bonded=1;
+    assert(cp_stage_order(&w,&a)==CP_STAGE_ERR_PACK_FULL);
+    a.target=3;assert(!cp_stage_order(&w,&a));
+    CpStageEvent ev;assert(last_event(CP_STAGE_EV_FRIEND_LEFT,&ev)&&ev.move==CP_PACK_LEFT_DISBAND);
+    assert(cp_stage_pack_count(&w)==2&&w.social.c[2].bonded);
+    w.wild[2].x=25;w.wild[2].z=0;
+    assert(cp_stage_order(&w,&a)==-2);
+    uint8_t *snap=malloc(cp_stage_snapshot_size());
+    for(int t=0;t<600;t++){
+        if(t%50==0){assert(cp_stage_snapshot(&w,snap,cp_stage_snapshot_size())>0);assert(!cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL));}
+        cp_stage_step(&w,NULL);cp_stage_step(&w2,NULL);assert(w.hash==w2.hash);
+    }
+    assert(hypotf(w.wild[2].x,w.wild[2].z)<=11.1f);
+    assert(!cp_stage_order(&w,&a)&&cp_stage_pack_count(&w)==3);
+    assert(last_event(CP_STAGE_EV_FRIEND_JOINED,&ev)&&ev.target==-1);
+    assert(!cp_stage_order(&w2,&a));
+    for(int t=0;t<100;t++){
+        if(t%50==0){assert(cp_stage_snapshot(&w,snap,cp_stage_snapshot_size())>0);assert(!cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL));}
+        cp_stage_step(&w,NULL);cp_stage_step(&w2,NULL);assert(w.hash==w2.hash);
+    }
+    free(snap);
+    w.active=0;assert(cp_stage_order(&w,&a)==CP_STAGE_ERR_IN_FIGHT);w.active=-1;
+    /* A real fight uses A108's existing join delay. */
+    w.social.c[0].bonded=0;w.cooldown_ticks=0;
+    w.wild[0].x=5;w.wild[0].z=0;w.wild[0].hp=w.wild[0].profile.hp=10000;
+    for(int i=1;i<4;i++){w.wild[i].x=-2*i;w.wild[i].z=0;}
+    w.debug_flags|=CP_STAGE_FLAG_GOD;
+    assert(!cp_stage_command(&w,"attack #1 bite"));steps(80);
+    assert(w.active==0&&w.combat.n>=4);
+    steps(120);
+    int hits=0;
+    for(unsigned k=0;k<w.ev_total;k++)if(w.ev_total-k<=CP_STAGE_MAX_EVENTS&&w.events[k%CP_STAGE_MAX_EVENTS].type==CP_STAGE_EV_HIT&&w.events[k%CP_STAGE_MAX_EVENTS].by>1)hits++;
+    assert(hits>0);
+    /* A fresh generation replaces the family in its reserved slots, leaving room for cousins. */
+    assert(!cp_stage_reset(&w,&su));
+    CpLineageForm f={0};f.profile=su.player;strcpy(f.body,"{\"schema\":\"cpore.creature/4\",\"parts\":[]}");strcpy(f.name,"Family");
+    assert(!cp_stage_lineage_form(&w,&f,0));f.profile.hp+=10;
+    assert(!cp_stage_evolve(&w,&f));assert(w.setup.n==5&&cp_stage_pack_count(&w)==3);
+    for(int i=1;i<4;i++)assert(w.wild[i].profile.hp==f.profile.hp);
+    kill_wild(3);steps(20000);
+    assert(w.wild[2].dead&&!(w.nests.nest[0].members&4)&&cp_stage_pack_slot(&w,2)<0);
+    PASS("FL7 family, AL-3 evolve, recruit/disband, death and snapshot replay");
+}
 int main(void){
     if(getenv("PACK_BAL_ONLY")){balance();return 0;}   /* tuning: only the balance numbers */
+    fl7();
     step1();
     step2();
     step2_field();

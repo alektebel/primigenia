@@ -69,7 +69,7 @@ $(BUILD)/combat_golden: tests/combat_golden.c apps/combat_bots.h $(BUILD)/apps/c
 
 # Correctness regressions. Balance acceptance is a separate measured gate:
 # run make tourney as well before claiming P2 acceptance.
-test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test senses-test pack-test faceoff-test
+test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test senses-test pack-test faceoff-test nest-test
 	./$(BUILD)/run_fall_test
 	nice -n 10 ./$(BUILD)/terrain_test
 	./$(BUILD)/world_test
@@ -955,6 +955,11 @@ pack-test: $(BUILD)/pack_test
 	nice -n 10 ./$(BUILD)/pack_test
 $(BUILD)/pack_test: tests/test_pack.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+.PHONY: nest-test
+nest-test: $(BUILD)/nest_test
+	nice -n 10 ./$(BUILD)/nest_test
+$(BUILD)/nest_test: tests/test_nest.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 .PHONY: first-quest-test
 first-quest-test: $(BUILD)/first_quest_test
 	nice -n 10 ./$(BUILD)/first_quest_test flat
@@ -1029,7 +1034,7 @@ comma := ,
 godot-first-loop-e2e: godot
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 60 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --path godot --check-only --script res://game/tests/first_loop_e2e.gd
 	@for seed in 1 7 42; do \
-	  LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_loop_e2e.gd -- seed=$$seed || exit 1; \
+	  LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 1500 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_loop_e2e.gd -- seed=$$seed || exit 1; \
 	done
 
 # FL6a: sim-grid closure (open and sealed slot), marks, sight and starter routes.

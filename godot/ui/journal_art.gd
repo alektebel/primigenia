@@ -68,7 +68,7 @@ func request_portrait(body: String) -> void:
 	if not FileAccess.file_exists("res://game/data/%s.json" % body):
 		return
 	_queued[key] = true
-	_queue.append(body)
+	_queue.append({"key": key, "genome": JSON.parse_string(FileAccess.get_file_as_string("res://game/data/%s.json" % body))})
 
 func portrait(body: String, silhouette: bool) -> Texture2D:
 	var key := "s:" + body
@@ -78,11 +78,17 @@ func _process(_dt: float) -> void:
 	if not enabled or _busy or _queue.is_empty():
 		return
 	_busy = true
-	_bake_portrait(String(_queue.pop_front()), _gen)
+	_bake_portrait(_queue.pop_front(), _gen)
 
-func _bake_portrait(body: String, gen: int) -> void:
-	var key := "s:" + body
-	var g = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/%s.json" % body))
+func request_genome(key: String, genome: Dictionary) -> void:
+	if not enabled or textures.has(key) or _queued.has(key):
+		return
+	_queued[key] = true
+	_queue.append({"key": key, "genome": genome.duplicate(true)})
+
+func _bake_portrait(job: Dictionary, gen: int) -> void:
+	var key: String = job.key
+	var g = job.genome
 	var c := Creature.new()
 	_pivot.add_child(c)
 	var r: Dictionary = c.load_genome(g) if g is Dictionary else {"ok": false}

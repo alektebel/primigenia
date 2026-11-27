@@ -59,6 +59,7 @@ int cp_stage_daylight(const CpStageWorld *w){
 }
 int cp_stage_creature_hidden(const CpStageWorld *w,int i){
     if(i<0||i>=w->setup.n||w->active==i||cp_stage_pack_slot(w,i)>=0)return 0;   /* a companion is awake */
+    if(w->nests.used&&cp_stage_nest_gone(w,i))return 1;   /* FL2: a survivor of a broken nest is gone for good */
     const CpStageCreature *e=&w->wild[i];
     return CP_STAGE_SPECIES[e->species].activity==CP_ACT_NOCTURNAL&&!e->dead&&cp_stage_daylight(w)>=500&&w->tick>=w->wake_until[i]&&
         (w->player.x-e->x)*(w->player.x-e->x)+(w->player.z-e->z)*(w->player.z-e->z)>CP_STAGE_WAKE_RADIUS*CP_STAGE_WAKE_RADIUS;

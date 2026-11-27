@@ -19,11 +19,12 @@ const SLOTS := [
 	{"mode": Modes.EAT, "glyph": "eat", "key": "R", "action": "verb_eat"},
 	{"mode": Modes.OBSERVE, "glyph": "observe", "key": "O", "action": "verb_observe"},
 	{"mode": Modes.INTIMIDATE, "glyph": "intimidate", "key": "I", "action": "verb_intimidate"},
+	{"mode": Modes.RECRUIT, "glyph": "befriend", "key": "U", "action": "verb_recruit"},
 ]
 
 var armed: StringName = Modes.NONE
 var hover := -1
-var _arm_a := PackedFloat32Array([0, 0, 0, 0, 0])      # per slot 0..1: how armed it looks
+var _arm_a := PackedFloat32Array([0, 0, 0, 0, 0, 0])      # per slot 0..1: how armed it looks
 var _press := -1
 
 func _ready() -> void:
@@ -57,6 +58,9 @@ func index_of(mode: StringName) -> int:
 
 func arm(mode: StringName) -> void:
 	armed = mode
+	if _press < 0: # keyboard or programmatic changes are immediate
+		for i in SLOTS.size():
+			_arm_a[i] = 1.0 if SLOTS[i].mode == mode else 0.0
 	queue_redraw()
 
 func choose(i: int) -> void:

@@ -1,0 +1,84 @@
+FL4 validation — 2026-11-27
+Branch sim/first-loop-4; snapshot 18 unchanged; tests/golden files unchanged.
+Godot invocations: LIBGL_ALWAYS_SOFTWARE=1, nice -n 10, timeout, --headless, --rendering-driver opengl3, --audio-driver Dummy.
+Build: make godot GODOT_CPP=/tmp/fl4-godot-cpp (copy of the existing shared checkout, no install).
+Full C command: make test; sandbox blocks senses gcc -m32 with Bad system call.
+Remaining C command: make -o senses-test test (known accepted routes failure expected).
+Godot command: make godot-test with GODOT overridden to env LIBGL_ALWAYS_SOFTWARE=1 godot --audio-driver Dummy --rendering-driver opengl3.
+Final subset: run_m0_tests.gd -- only=test_first_loop; e2e: first_loop_e2e.gd -- seed=1/7/42.
+
+Final C nest/social/pack
+PASS nest: no nests: the 10 000 tick fuzz hashes are the ones recorded on main (seeds 1, 7, 42)
+PASS nest: a world with a nest hashes the block
+PASS nest: a bite on the nest lowers its hp by the bite damage and pushes event 34/0
+PASS nest: the bite cooldown is respected
+PASS nest: out of reach (100 m) is refused with -2; 20 m is walked to and bitten
+PASS nest: a bite order during a fight is refused (CP_STAGE_ERR_IN_FIGHT)
+PASS nest: a guard 20 m away starts a fight at the first bite
+PASS nest: a guard 26 m away does not
+PASS nest: a HOME nest is never a target and never breaks
+PASS nest: hp 300 breaks in 25-35 bites
+PASS nest: the break: event 34/1, spines found with source 5, +25 DNA, eggs back, the mound stays and is no longer a target
+PASS nest: survivors run away, become gone within 400 ticks, never target, fight or return; DNA paid once
+PASS nest: save at every 50th tick of a full break run, restore, run on: hashes equal
+PASS nest: the nests are in the state JSON
+PASS nest: FL4 approach, 50 seed reeds, deterministic calls, two bonds, full slots, wrong/behind/run scatter
+nest: all passed
+balance (hp x1.29 Garfio, 200 seeds): starter alone 47.5 %, with one equal friend 77.5 %, idle player + friend 21.0 %, idle alone 0.0 %
+pack: all passed
+social: all passed
+
+Full headless make godot-test
+M0 tests: 2752 checks, 0 failures
+
+Final rebuilt first-loop/valley subset
+M0 tests: 275 checks, 0 failures
+
+C legacy goldens
+world_cli replays match the golden hashes
+golden seed 0: 10,000 tick hashes match in a fresh process
+golden seed 1: 10,000 tick hashes match in a fresh process
+golden seed 42: 10,000 tick hashes match in a fresh process
+golden seed 987654321: 10,000 tick hashes match in a fresh process
+golden seed 4294967295: 10,000 tick hashes match in a fresh process
+
+Senses environment blocker
+973122 checks, 0 failures
+senses hash gcc -O0: hash senses=f6b8b068cb33e343
+senses hash gcc -O2: hash senses=f6b8b068cb33e343
+senses hash gcc -m32: 
+senses hash differs between builds
+
+Final headless first-loop e2e seed 1
+  ok carried reed appears as one plant gift
+first_loop beats seed=1 beat1=784 beat2=1141 beat3=1152 friend=1152
+FAIL: first friend pacing 1800–3600 ticks
+  ok replay produces the same final hash
+  ok no script/runtime errors ([])
+first loop e2e: 27 checks, 1 failures
+
+Final headless first-loop e2e seed 7
+  ok carried reed appears as one plant gift
+first_loop beats seed=7 beat1=752 beat2=1058 beat3=1069 friend=1069
+FAIL: first friend pacing 1800–3600 ticks
+  ok replay produces the same final hash
+  ok no script/runtime errors ([])
+first loop e2e: 27 checks, 1 failures
+
+Final headless first-loop e2e seed 42
+  ok carried reed appears as one plant gift
+first_loop beats seed=42 beat1=869 beat2=1272 beat3=1285 friend=1285
+FAIL: first friend pacing 1800–3600 ticks
+  ok replay produces the same final hash
+  ok no script/runtime errors ([])
+first loop e2e: 27 checks, 1 failures
+
+Routes completion (seeds 7/42 ran concurrently using the original binary; temporary build dispatcher restored to ELF afterward)
+seed 1: Result: 294/294 reached; each trajectory replayed identically. Budget 20000 ticks.
+seed 7: Result: 293/294 reached; each trajectory replayed identically. Budget 20000 ticks.
+seed 42: Result: 294/294 reached; each trajectory replayed identically. Budget 20000 ticks.
+| 2/4.00 | shard-2 → nest | FAIL | 192 | 267.30 | 42.95 | 0.7090 | 0 | 0 | 0 | 0.897 | 0.868 |
+make -o senses-test test: exit 2 (inner routes aggregate exits 1 for the accepted case).
+Original build/routes_test binary restored; no test dispatcher left in the tree.
+
+Final nest suite, including 50 analytic terrain seeds and invalid target rejection: stage_nest.c + driver compiled with UBSan; all passed.

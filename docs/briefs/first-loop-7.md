@@ -2,6 +2,12 @@
 
 **Critical C: yes** (setup roster, pack, a new input). Builder: Sonnet 5.5 or Codex sol, Opus-planned (this brief). Worktree `/home/diego/Desarrollo/cpore-wt/first-loop-7`, branch `sim/first-loop-7`, from main **after FL2 merged** (it uses the HOME nest kind). Built before FL3.
 
+## Owner extension: AL-3 (A174, 2026-11-27)
+
+The owner explicitly extends this task with `docs/plans/alpha.md` AL-3: hatch and every evolution start with **three active allies of the player’s species**, with portraits and health on the right. This supersedes the older two-followers/third-at-home and two-occupied/one-free wording below. The three shared slots become available through death or disband and fill by befriending/recruiting. Keep the FL3 hook a stub.
+
+If family setup needs POD fields, extend FL2’s **unreleased snapshot 18**, leave `CP_STAGE_VERSION` unchanged, and record the layout change and validation in `first-loop-7-result.md`. Do not edit STATUS.md; leave changes uncommitted for Claude review.
+
 ## Tracker test FL7
 - **How:** new game on the grey box. Look at the nest: three siblings of your species. Walk away; two follow you. Bite something hostile; they fight beside you. Open the slots panel on the right, send one home, call it back at the nest.
 - **Pass if:** three named siblings at the nest; two follow from the start and fight with you; the panel shows 3 slots (2 siblings + 1 free); disband sends a sibling home and it stays there; calling it within 15 m brings it back; a sibling that dies is gone for good.
@@ -26,4 +32,6 @@ No snapshot change expected (HOME members live in FL2's `CpStageNests`; slots ar
 6. Save/restore every 50th tick through a disband-recruit run → hashes equal.
 
 ## Gates
+**FL7 must restore the nest gate (A187):** FL2's e2e nest step in `godot/game/tests/first_loop_e2e.gd` (`_loop_break_nest`, marked `TODO(FL7)`) only prints its result because a lone bot cannot beat the five raiders. With the two siblings it must again fail unless the mound breaks (50-75 % band per the FL2 brief), `pua` is found, DNA is +25 and the survivors are gone; turn the printed values back into `check(...)` calls.
+
 `make test`, `godot-test`, `devtools`, `actions`, `play-test`, soak 5 min, e2e first quest (`first_loop=false`) and first loop 1/7/42 printing `sibs=2` at tick 0 and `sibs_lost`. Godot: software GL (`LIBGL_ALWAYS_SOFTWARE=1`, `xvfb-run -a`, `--rendering-driver opengl3`), `--audio-driver Dummy`, `timeout`, `nice -n 10`, kill by recorded pid only. Evidence: `docs/evidence/first-loop/fl7-slots.jpg` (panel + siblings). Commit WIP before stopping.
