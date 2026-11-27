@@ -15,6 +15,7 @@ const TESTS := [
 	"res://game/tests/test_water.gd",
 	"res://game/tests/test_grass.gd",
 	"res://game/tests/test_flora.gd",
+	"res://game/tests/test_paint_tree.gd",
 	"res://game/tests/test_radial_fauna.gd",
 	"res://game/tests/test_fliers.gd",
 	"res://game/tests/test_profile.gd",
