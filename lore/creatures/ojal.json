@@ -1,0 +1,420 @@
+{
+ "schema": "cpore.creature/1",
+ "id": "ojal",
+ "name": {
+  "en": "Ojal",
+  "es": "Ojal"
+ },
+ "world": "primigenia",
+ "kind": "native",
+ "status": "draft",
+ "stage": "creature",
+ "niche": {
+  "habitat": "Tall-tree forest of the wet western coast (F18): high trunks, the giant tree at the spring (F21) and the moss and epiphyte mats between them.",
+  "diet": "Soft-tissue slurper: insects, small vertebrates, fruit bats, young herbivores taken at the forest edge.",
+  "active": "Diurnal and crepuscular; swarms gather in the giant tree at dusk.",
+  "predators": [
+   "Environmental (winter gales)",
+   "Rondo herd defence"
+  ],
+  "prey": [
+   "Young Rondo",
+   "Juvenile Zanco",
+   "Fruit bats",
+   "Insects"
+  ],
+  "trophic": "secondary_consumer",
+  "role": "mid_predator"
+ },
+ "body": "A perfectly symmetrical shell, about 1.1 m across, pierced by evenly spaced pores (4 to 12, most often 6); one muscular arm lives in each pore, and the mouth is a pointed tube that can push out through any pore. It travels by ricochet swings between trunks, drops shell-first onto prey, hangs from three arms while three work, and digests prey outside its body. Relations: Rondo: drops on young or stragglers at the forest edge; the herd's spit can break its grip mid-fall. Zanco: takes juveniles stripping bark on low branches. Espinodo: rival at the forest edge; Ojal stays off the ground where the spine volley rules.",
+ "chains": [
+  {
+   "id": "ojal.c1",
+   "trait": "Symmetrical shell with evenly spaced pores",
+   "links": [
+    "The juvenile is a soft crevice-dweller that grips with whatever arms reach in every direction",
+    "Shell plates grow outward around each arm base and push against their neighbours",
+    "Equal pressure between growing arm bases spreads the pores evenly over a sphere, the way pores space themselves on pollen grains",
+    "A sphere is the best all-round crash structure for falls in 1.05 g (F2)"
+   ],
+   "roots": [
+    "F2",
+    "F27"
+   ],
+   "skill": {
+    "id": "ojal.even_shell",
+    "name": {
+     "en": "Even shell"
+    },
+    "role": "Passive",
+    "effect": "Its shell has no front and no weak side: every pore can lead, every arm can grip, and a hit lands on the same armour from any angle.",
+    "numbers": {}
+   },
+   "weakness": "The pores are the only gaps: a spine, beak or bite aimed into an open pore goes through the armour.",
+   "observe": [
+    "pores spaced like dots on a die",
+    "no front or back",
+    "arms leaving any pore"
+   ],
+   "journal": {
+    "en": "It has no front, so it never turns its back."
+   },
+   "plausibility": {
+    "verdict": "fixable",
+    "judge": "astrobio/council-ojal-2026-11-27",
+    "date": "2026-11-27",
+    "summary": "Radial symmetry earned by growth, not inherited: the crevice juvenile and plate pressure explain equal spacing; pore count varies between individuals (4 to 12).",
+    "fixes": [
+     "Radial symmetry earned by growth, not inherited: the crevice juvenile and plate pressure explain equal spacing; pore count varies between individuals (4 to 12)."
+    ],
+    "analogues": [
+     {
+      "organism": "Pantoporate pollen grains",
+      "mechanism": "apertures self-space evenly over a sphere during wall growth"
+     },
+     {
+      "organism": "Sea urchin test",
+      "mechanism": "plates grow around tube-foot pores in regular rows"
+     }
+    ],
+    "scores": {
+     "physicist": 6,
+     "skeptic": 5,
+     "designer": 9
+    }
+   },
+   "provenance": {
+    "council_run": "council-ojal-2026-11-27",
+    "by": [
+     "owner",
+     "skeptic",
+     "astrobio"
+    ]
+   }
+  },
+  {
+   "id": "ojal.c2",
+   "trait": "Ricochet swinging between trunks",
+   "links": [
+    "Trunks in the western forest are tall and close (F18)",
+    "A swing that lets go at the top of its arc crosses a gap in flight, as gibbons do",
+    "Dense air (F4) slows the longest drops just enough to make the flights survivable"
+   ],
+   "roots": [
+    "F4",
+    "F18"
+   ],
+   "skill": {
+    "id": "ojal.ricochet_swing",
+    "name": {
+     "en": "Ricochet swing"
+    },
+    "role": "Basic",
+    "effect": "Hurls an arm at the next trunk, lets go of the last one at the top of the arc and flies across, spinning so a fresh pore leads each swing. Fast and violent through the canopy.",
+    "numbers": {}
+   },
+   "weakness": "No trunks, no travel: on open ground it can only crawl slowly on its arms.",
+   "observe": [
+    "arms whipping out ahead",
+    "flight phase between trunks",
+    "bark scars at arm height"
+   ],
+   "journal": {
+    "en": "It does not climb. It pulls the tree past itself."
+   },
+   "plausibility": {
+    "verdict": "plausible",
+    "judge": "astrobio/council-ojal-2026-11-27",
+    "date": "2026-11-27",
+    "summary": "Ricochetal brachiation with a flight phase is real (gibbons); a 1.1 m shell needs strong arms but no rolling.",
+    "fixes": [
+     "Ricochetal brachiation with a flight phase is real (gibbons); a 1.1 m shell needs strong arms but no rolling."
+    ],
+    "analogues": [
+     {
+      "organism": "Gibbons (Hylobatidae)",
+      "mechanism": "ricochetal brachiation with a flight phase between holds"
+     }
+    ],
+    "scores": {
+     "physicist": 7,
+     "skeptic": 7,
+     "designer": 9
+    }
+   },
+   "provenance": {
+    "council_run": "council-ojal-2026-11-27",
+    "by": [
+     "skeptic",
+     "physicist"
+    ]
+   }
+  },
+  {
+   "id": "ojal.c3",
+   "trait": "Drop and tuck",
+   "links": [
+    "Prey walks the forest floor under the canopy",
+    "The shell survives impact energy, not drag (F2)",
+    "Pulling every arm in turns the body into a falling stone"
+   ],
+   "roots": [
+    "F2",
+    "F4"
+   ],
+   "skill": {
+    "id": "ojal.drop_tuck",
+    "name": {
+     "en": "Drop and tuck"
+    },
+    "role": "Engage",
+    "effect": "Pulls in all its arms and drops shell-first onto prey below, stunning it, then throws three arms out to pin it.",
+    "numbers": {}
+   },
+   "weakness": "While falling every arm is tucked: it cannot grab or steer, and a creature that steps aside leaves it stranded on the ground.",
+   "observe": [
+    "shadow growing overhead",
+    "arms snapping into pores",
+    "thud and a stunned prey"
+   ],
+   "journal": {
+    "en": "The forest roof falls on you."
+   },
+   "plausibility": {
+    "verdict": "plausible",
+    "judge": "astrobio/council-ojal-2026-11-27",
+    "date": "2026-11-27",
+    "summary": "Shell as crash structure is sound; the fall-and-tuck reflex is the startle reflex.",
+    "fixes": [
+     "Shell as crash structure is sound; the fall-and-tuck reflex is the startle reflex."
+    ],
+    "analogues": [
+     {
+      "organism": "Pill bug and three-banded armadillo",
+      "mechanism": "rolling into a ball to present armour"
+     }
+    ],
+    "scores": {
+     "physicist": 8,
+     "skeptic": 7,
+     "designer": 9
+    }
+   },
+   "provenance": {
+    "council_run": "council-ojal-2026-11-27",
+    "by": [
+     "skeptic"
+    ]
+   }
+  },
+  {
+   "id": "ojal.c4",
+   "trait": "Three arms hold while three work",
+   "links": [
+    "A hanging body needs continuous support in gusts (F19)",
+    "Alternating tripods keep three points of grip while the other arms reach, pin or feed",
+    "So six is the common pore count, and fewer pores means a slower, riskier hunter"
+   ],
+   "roots": [
+    "F19",
+    "F2"
+   ],
+   "skill": {
+    "id": "ojal.tripod_hold",
+    "name": {
+     "en": "Tripod hold"
+    },
+    "role": "Passive",
+    "effect": "Keeps three arms locked on bark at all times while hunting or feeding; it cannot be shaken loose by wind or a light hit.",
+    "numbers": {}
+   },
+   "weakness": "In a winter gale its arms act as sails; it stops hunting and clings, and a strong blow to two holding arms drops it.",
+   "observe": [
+    "three arms always on bark",
+    "the other arms busy",
+    "clinging still in wind"
+   ],
+   "journal": {
+    "en": "Three hands for the tree, three for the meal."
+   },
+   "plausibility": {
+    "verdict": "plausible",
+    "judge": "astrobio/council-ojal-2026-11-27",
+    "date": "2026-11-27",
+    "summary": "The tripod gait is the proven solution for continuous grip on a vertical surface (insects).",
+    "fixes": [
+     "The tripod gait is the proven solution for continuous grip on a vertical surface (insects)."
+    ],
+    "analogues": [
+     {
+      "organism": "Insects (hexapod tripod gait)",
+      "mechanism": "three legs support while three swing"
+     }
+    ],
+    "scores": {
+     "physicist": 8,
+     "skeptic": 7,
+     "designer": 8
+    }
+   },
+   "provenance": {
+    "council_run": "council-ojal-2026-11-27",
+    "by": [
+     "skeptic"
+    ]
+   }
+  },
+  {
+   "id": "ojal.c5",
+   "trait": "Digests outside its body",
+   "links": [
+    "Its mouth is a pore in a rigid shell: it cannot swallow anything wider than the pore",
+    "So it must dissolve prey outside and drink it",
+    "One biochemistry (F24): a protein-digesting juice from a gut pouch, sharpened with a bitter toxin stored from red-veined fruit (F23)"
+   ],
+   "roots": [
+    "F23",
+    "F24"
+   ],
+   "skill": {
+    "id": "ojal.dissolve_drip",
+    "name": {
+     "en": "Dissolve drip"
+    },
+    "role": "Poke",
+    "effect": "Drips digestive juice from its lower pores onto pinned prey, then pushes its pointed mouth through a pore, pierces the softened prey and drinks it, leaving an empty husk.",
+    "numbers": {}
+   },
+   "weakness": "While feeding it is anchored and slow for several seconds: a sudden impact or loud noise breaks its grip and it drops the meal.",
+   "observe": [
+    "lower pores weeping",
+    "prey going limp",
+    "a pointed tube from a pore",
+    "empty husks under the trees"
+   ],
+   "journal": {
+    "en": "It eats before it bites. A stomach hanging outside the body."
+   },
+   "plausibility": {
+    "verdict": "plausible",
+    "judge": "astrobio/council-ojal-2026-11-27",
+    "date": "2026-11-27",
+    "summary": "Forced by geometry; enzymes not 'acid'.",
+    "fixes": [
+     "Forced by geometry; enzymes not 'acid'."
+    ],
+    "analogues": [
+     {
+      "organism": "Spiders and assassin bugs",
+      "mechanism": "inject digestive enzymes and suck liquefied prey"
+     },
+     {
+      "organism": "Sea stars",
+      "mechanism": "evert the stomach to digest outside the body"
+     }
+    ],
+    "scores": {
+     "physicist": 7,
+     "skeptic": 7,
+     "designer": 8
+    }
+   },
+   "provenance": {
+    "council_run": "council-ojal-2026-11-27",
+    "by": [
+     "skeptic",
+     "astrobio"
+    ]
+   }
+  },
+  {
+   "id": "ojal.c6",
+   "trait": "Feels prey through the bark",
+   "links": [
+    "Fog fills the understory and high sounds die within tens of metres (F4)",
+    "Low vibrations travel along trunks and roots",
+    "Pads on its arms read the tree like a drum"
+   ],
+   "roots": [
+    "F4",
+    "F8"
+   ],
+   "skill": {
+    "id": "ojal.bark_listening",
+    "name": {
+     "en": "Bark listening"
+    },
+    "role": "Passive",
+    "effect": "Senses footsteps and struggling prey through any trunk it holds, even unseen in fog.",
+    "numbers": {}
+   },
+   "weakness": "Wind and storms shake the trees with false signals: in a gale it strikes at nothing.",
+   "observe": [
+    "arms pressed flat to bark",
+    "pausing before a drop"
+   ],
+   "journal": {
+    "en": "It sees with its hands and tastes the tree's heartbeat."
+   },
+   "plausibility": {
+    "verdict": "plausible",
+    "judge": "astrobio/council-ojal-2026-11-27",
+    "date": "2026-11-27",
+    "summary": "Substrate-borne vibration sensing is common; it is a sense, not a move.",
+    "fixes": [
+     "Substrate-borne vibration sensing is common; it is a sense, not a move."
+    ],
+    "analogues": [
+     {
+      "organism": "Web spiders, treehoppers",
+      "mechanism": "orient by substrate vibration"
+     }
+    ],
+    "scores": {
+     "physicist": 7,
+     "skeptic": 6,
+     "designer": 7
+    }
+   },
+   "provenance": {
+    "council_run": "council-ojal-2026-11-27",
+    "by": [
+     "skeptic",
+     "astrobio"
+    ]
+   }
+  }
+ ],
+ "provenance": {
+  "council_run": "council-ojal-2026-11-27",
+  "by": [
+   "skeptic",
+   "physicist",
+   "astrobio",
+   "designer",
+   "owner"
+  ]
+ },
+ "changelog": [
+  {
+   "date": "2026-11-27",
+   "who": "Claude (Opus) from council run council-ojal-2026-11-27",
+   "what": "draft from the owner's concept (A176) with the council's fixes; owner kept the symmetrical sphere with equidistant pores and the violent swinging; swarm boss of the tall-tree forest (A183)"
+  }
+ ],
+ "aliases": [
+  "the holed swinger",
+  "bola de ojales"
+ ],
+ "temperament": "Patient alone, frenzied in a swarm; territorial, startled by sudden impacts.",
+ "secrets": [
+  "Swarm of the giant tree: at dusk many Ojal gather in the giant tree at the spring (F21) and hunt together, ricocheting between trunks; the tall-tree forest's boss fight",
+  "Fossil in the upper lava tube: a juvenile crevice-dweller with the first shell plates growing around its arms",
+  "Clay at the spring under the giant tree (F23): they eat kaolin to calm their own digestive juice",
+  "A rare night form with reflective eyes and faint glowing slime trails"
+ ],
+ "moments": [
+  "A herbivore goes limp mid-stride; then the wet tear of the mouth pushing through a pore, and an empty husk falls past like dry leaves.",
+  "At dusk the giant tree starts to rattle: a dozen shells ricochet between the trunks at once, and the forest roof begins to fall."
+ ]
+}
