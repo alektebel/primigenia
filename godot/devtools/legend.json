@@ -38,6 +38,7 @@
     "verb_befriend": {"label": "Arm Befriend, then click a creature: green arrows, then keys 1-4 on the beat", "group": "Fight", "contexts": ["walk", "fight"]},
     "verb_eat": {"label": "Arm Eat, then click remains", "group": "Fight", "contexts": ["walk"]},
     "verb_observe": {"label": "Arm Observe, then click a creature", "group": "Fight", "contexts": ["walk"]},
+    "verb_recruit": {"label": "Recruit a bonded ally within 15 m / send a companion home", "group": "Fight", "contexts": ["walk"]},
     "verb_intimidate": {"label": "Arm Intimidate, then click a creature", "group": "Fight", "contexts": ["walk"]},
     "radial_reopen": {"label": "Reopen the mode ring", "group": "Menus", "contexts": ["walk", "fight"]},
     "pause_menu": {"label": "Pause menu / close", "group": "Menus", "contexts": ["walk", "fight", "radial", "paused", "journal"], "corner": ["radial"]},

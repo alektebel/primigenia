@@ -1,9 +1,9 @@
 {
 	"camera": {},
-	"created": "2026-11-26T19:38:15",
+	"created": "2026-11-27T18:12:09",
 	"engine": {
 		"build": "unknown",
-		"layout": "7c6784e6ac1a9952",
+		"layout": "dc54850bac781ba1",
 		"snapshot_version": 3,
 		"stage_version": 4
 	},
@@ -137,9 +137,9 @@
 	},
 	"hash": "d2e5ce7c8da73d26",
 	"island": {
-		"seed": 1,
+		"seed": 1.0,
 		"terrain_hash": "21bdd31b1ce706a5",
-		"terrain_version": 5
+		"terrain_version": 5.0
 	},
 	"kind": "scenario",
 	"legacy": {},

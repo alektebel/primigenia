@@ -352,6 +352,9 @@ static func add_first_loop(setup: Dictionary, data, nest: Vector2, seed: int, ga
 		for i in n:
 			m.append(first_index + i)
 		return m
+	# A174 / AL-3: three same-species companions, authored within the 11 m HOME circle.
+	# Starting offsets; FL7 tests check membership, distance, joins and the nest fight.
+	setup["family"] = [nest + Vector2(-4, 2), nest + Vector2(4, 2), nest + Vector2(0, 7)]
 	setup["nests"] = [
 		{"kind": 0, "x": nest.x, "z": nest.y, "hp": 0.0, "leader": -1, "members": []},
 		{"kind": 1, "x": grazer.x, "z": grazer.y, "hp": 0.0, "leader": leader - 1, "members": members_of.call(leader - 1, 4)},

@@ -2,6 +2,12 @@
 
 **Critical C: yes** (setup roster, pack, a new input). Builder: Sonnet 5.5 or Codex sol, Opus-planned (this brief). Worktree `/home/diego/Desarrollo/cpore-wt/first-loop-7`, branch `sim/first-loop-7`, from main **after FL2 merged** (it uses the HOME nest kind). Built before FL3.
 
+## Owner extension: AL-3 (A174, 2026-11-27)
+
+The owner explicitly extends this task with `docs/plans/alpha.md` AL-3: hatch and every evolution start with **three active allies of the player’s species**, with portraits and health on the right. This supersedes the older two-followers/third-at-home and two-occupied/one-free wording below. The three shared slots become available through death or disband and fill by befriending/recruiting. Keep the FL3 hook a stub.
+
+If family setup needs POD fields, extend FL2’s **unreleased snapshot 18**, leave `CP_STAGE_VERSION` unchanged, and record the layout change and validation in `first-loop-7-result.md`. Do not edit STATUS.md; leave changes uncommitted for Claude review.
+
 ## Tracker test FL7
 - **How:** new game on the grey box. Look at the nest: three siblings of your species. Walk away; two follow you. Bite something hostile; they fight beside you. Open the slots panel on the right, send one home, call it back at the nest.
 - **Pass if:** three named siblings at the nest; two follow from the start and fight with you; the panel shows 3 slots (2 siblings + 1 free); disband sends a sibling home and it stays there; calling it within 15 m brings it back; a sibling that dies is gone for good.

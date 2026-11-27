@@ -34,6 +34,7 @@ const DODGE_RIGHT := 6
 const MOVE_IDS := ["bite", "charge", "guard", "spit", "tail_strike", "dodge", "claw_swipe", "peck", "pounce", "quill_volley", "roar", "stomp", "curl_up", "spine_volley", "flame"]
 const MOVE_NAMES := ["Bite", "Charge", "Guard", "Spit", "Tail strike", "Dodge", "Claw swipe", "Peck", "Pounce", "Quill volley", "Roar", "Stomp", "Curl up", "Bone-spine frenzy", "Flamethrower"]
 
+var pack_slots: Control
 var ui: CanvasLayer
 var island: Node3D
 var stage: Node
@@ -92,6 +93,9 @@ func setup(island_node: Node3D, name_text: String) -> void:
 	ui = GameUI.new()
 	ui.name = "GameUI"
 	island.add_child(ui)
+	pack_slots = preload("res://ui/pack_slots.gd").new()
+	ui.root.add_child(pack_slots)
+	pack_slots.recruit.connect(func(id: int): _send({"verb": 22, "target": id}, "recruit #%d" % id))
 	ui.set_camera(Game.camera)
 	ui.set_ground_marks(island.ground_marks)
 	ui.anchor_fn = _anchor
@@ -195,6 +199,8 @@ func _valid_for(mode: StringName, id: int) -> bool:
 	var e: Dictionary = ents[id]
 	if bool(e.get("hidden", false)):
 		return false
+	if mode == Modes.RECRUIT:
+		return bool(e.get("bonded", false)) and not bool(e.get("dead", false))
 	if mode == Modes.EAT:
 		return bool(e.get("dead", false)) and int(e.get("meat", 0)) > 0
 	return not bool(e.get("dead", false))
@@ -264,6 +270,8 @@ func _engage() -> void:
 	_pursuit = null
 	player_input.clear_destination()
 	match verb:
+		Modes.RECRUIT:
+			_send({"verb": 22, "target": locked_id}, "recruit #%d" % locked_id)
 		Modes.ATTACK:
 			for i in ui.abilities.size():
 				_attack(i)
@@ -577,6 +585,8 @@ func info_for(id: int) -> Dictionary:
 		h = island.hosts[id].height()
 	var cousin: Dictionary = preload("res://game/stage/lineage_session.gd").cousin(stage.world, id)
 	var shown_name: String = str(sp.get("name", "Creature")) if cousin.is_empty() else str(cousin.name)
+	if bool(e.get("family", false)):
+		shown_name = preload("res://ui/pack_slots.gd").sibling_name(int(Game.settings.seed), id, int(e.get("lineage_species_id", 0)))
 	var soc: Dictionary = st.get("social", {})
 	var carcass: bool = bool(e.get("dead", false))
 	var temper := int(e.get("temperament", sp.get("temperament", 1)))
@@ -630,6 +640,9 @@ func _fight_selection(state: Dictionary) -> void:
 var _slip_hint_shown := false
 
 func _on_tick(state: Dictionary) -> void:
+	if pack_slots != null:
+		pack_slots.visible = bool(Game.settings.get("first_loop", false))
+		pack_slots.refresh(state, island._genome, int(Game.settings.seed))
 	if not _slip_hint_shown and bool(state.get("player", {}).get("sliding", false)):
 		_slip_hint_shown = true
 		ui.show_message("Too steep for your feet — claws or suckers would help", "warn")

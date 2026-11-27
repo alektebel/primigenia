@@ -79,6 +79,7 @@ Dictionary setup_to_dict(const CpStageSetup &s) {
         wild.append(w);
     }
     d["wild"] = wild;
+    if(s.n_family){Array family;for(int j=0;j<s.n_family;j++)family.append(Vector2(s.family[j].x,s.family[j].z));d["family"]=family;}
     Array obstacles;
     for (int i = 0; i < s.n_obstacles; ++i) {
         const CpStageObstacle &o = s.obstacles[i];
@@ -122,7 +123,7 @@ bool vec2_from(const Variant &v, float &x, float &z) {
 bool setup_from_dict(const Dictionary &d, CpStageSetup &s) {
     static const char *const known[] = {"seed", "terrain_seed", "terrain", "nest", "flat_height",
                                         "water", "player", "player_legs", "wild", "obstacles",
-                                        "secrets", "start_clock", "cave", "nests"};
+                                        "secrets", "start_clock", "cave", "nests", "family"};
     const Array keys = d.keys();
     for (int i = 0; i < keys.size(); ++i) {
         bool ok = false;
@@ -133,6 +134,12 @@ bool setup_from_dict(const Dictionary &d, CpStageSetup &s) {
         if (!ok) return false;
     }
     int64_t n;
+    if(d.has("family")){
+        if(d["family"].get_type()!=Variant::ARRAY)return false;
+        const Array family=d["family"];if(family.size()>CP_PACK_MAX)return false;
+        s.n_family=family.size();
+        for(int j=0;j<s.n_family;j++)if(!vec2_from(family[j],s.family[j].x,s.family[j].z))return false;
+    }
     if (d.has("seed")) { if (!cpore::to_int(d["seed"], 0, 4294967295LL, n)) return false; s.seed = uint32_t(n); }
     if (d.has("terrain_seed")) { if (!cpore::to_int(d["terrain_seed"], 0, 4294967295LL, n)) return false; s.terrain_seed = uint32_t(n); }
     if (d.has("terrain")) { if (!cpore::to_int(d["terrain"], -2147483648LL, 2147483647LL, n)) return false; s.terrain = int(n); }
@@ -574,7 +581,10 @@ Dictionary CporeWorld::state() const {
         add_social_entity(e, w, i);
         const int generation=cp_stage_cousin_generation(&w,i+1);
         e["cousin_generation"]=generation;
-        e["counts_progress"]=generation==0;
+        const bool family=cp_stage_family(&w,i)!=0;
+        e["family"]=family;
+        e["counts_progress"]=cp_stage_species_counts_progress(&w,i+1)!=0;
+        if(family)e["lineage_species_id"]=4+int(w.ancestry.count);
         if(generation){e["lineage_species_id"]=4+generation;e["trust_bonus"]=20;}
         e["hidden"] = cp_stage_creature_hidden(&w, i) != 0;       // a nocturnal creature asleep by day: draw nothing
         e["hunkered"] = cp_stage_creature_hunkered(&w, i) != 0;   // a crepuscular creature curled up in the noon light
@@ -607,7 +617,7 @@ Dictionary CporeWorld::state() const {
             e["resolution"] = String(RES[w.social.resolution[k]]);
             e["bonded"] = w.social.latched[k]; e["kills"] = w.social.kills[k]; e["observed"] = w.social.obs_items[k];
             int present = 0, hidden = 0;
-            for (int i = 0; i < w.setup.n; ++i) if (w.wild[i].species == k) { ++present; hidden += cp_stage_creature_hidden(&w, i); }
+            for (int i = 0; i < w.setup.n; ++i) if (w.wild[i].species == k && !cp_stage_family(&w,i)) { ++present; hidden += cp_stage_creature_hidden(&w, i); }
             e["present"] = present; e["hidden_now"] = hidden;
             roster.append(e);
         }

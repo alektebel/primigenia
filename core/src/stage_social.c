@@ -197,12 +197,13 @@ int cp_stage_social_hostile(const CpStageWorld *w,int i){
 }
 int cp_stage_social_species_present(const CpStageWorld *w){
     int mask=0,n=0;
-    for(int i=0;i<w->setup.n;i++)if(!(mask&(1<<w->wild[i].species))){mask|=1<<w->wild[i].species;n++;}
+    for(int i=0;i<w->setup.n;i++)if(!cp_stage_family(w,i)&&!(mask&(1<<w->wild[i].species))){mask|=1<<w->wild[i].species;n++;}
     return n;
 }
 int cp_stage_social_species_resolved(const CpStageWorld *w){
     int mask=0,n=0;
     for(int i=0;i<w->setup.n;i++){
+        if(cp_stage_family(w,i))continue;
         const int sp=w->wild[i].species;
         if(!(mask&(1<<sp))){
             mask|=1<<sp;
@@ -260,6 +261,7 @@ static void check_bond(CpStageWorld *w,int i,int nest_beat){
     CpStageSocialCreature *c=&s->c[i];
     const int sp=species_of(w,i);
     if(c->bonded||c->trust<CP_SOC_BOND_TRUST)return;
+    if(cp_stage_family(w,i)){c->bonded=c->ever_bonded=1;cp_stage_pack_add(w,i);return;}
     if(!nest_beat&&cp_stage_grazer_nest(w,i)>=0)return;
     c->bonded=1;
     s->latched[sp]++;
@@ -385,19 +387,20 @@ void cp_stage_social_on_fight(CpStageWorld *w,int index){
         cp_stage_pack_remove(w,index);
         c->bonded=0;
         c->trust=0;
-        s->latched[sp]--;
+        if(!cp_stage_family(w,index))s->latched[sp]--;
         if(s->resolution[sp]==CP_RES_ALLY)s->resolution[sp]=CP_RES_OPEN;   /* the alliance is cancelled */
         push(w,CP_STAGE_EV_BOND_BROKEN,index+1,sp,0,0,0);
         for(int j=0;j<w->setup.n;j++)
-            if(j!=index&&w->wild[j].species==sp&&!is_dead(&w->wild[j])&&dist2(&w->wild[j],&w->wild[index])<45.f)s->c[j].aggro_ticks=AGGRO_TICKS;
+            if(j!=index&&w->wild[j].species==sp&&cp_stage_family(w,j)==cp_stage_family(w,index)&&!is_dead(&w->wild[j])&&dist2(&w->wild[j],&w->wild[index])<45.f)s->c[j].aggro_ticks=AGGRO_TICKS;
     }
     /* hunting one herd member lowers the herd's trust */
     for(int j=0;j<w->setup.n;j++)
-        if(j!=index&&w->wild[j].species==sp&&!is_dead(&w->wild[j])&&dist2(&w->wild[j],&w->wild[index])<30.f)
+        if(j!=index&&w->wild[j].species==sp&&cp_stage_family(w,j)==cp_stage_family(w,index)&&!is_dead(&w->wild[j])&&dist2(&w->wild[j],&w->wild[index])<30.f)
             s->c[j].trust=(int16_t)clampi(s->c[j].trust-10,0,100);
 }
 void cp_stage_social_on_kill(CpStageWorld *w,int index){
     CpStageSocial *s=&w->social;
+    if(cp_stage_family(w,index))return;
     const int sp=species_of(w,index);
     s->kills[sp]++;
     award(w,6,CP_DNA_KILL,index+1);
@@ -534,6 +537,7 @@ static void social_events(CpStageWorld *w){
     const int t=(int)w->tick;
     for(int i=0;i<w->setup.n;i++){
         CpStageSocialCreature *c=&s->c[i];
+        if(cp_stage_family(w,i))continue; /* own species: no template discovery, drift, or trust decay */
         if(c->calm_ticks>0)c->calm_ticks--;
         if(c->leave_ticks>0)c->leave_ticks--;
         if(c->aggro_ticks>0)c->aggro_ticks--;
@@ -830,6 +834,7 @@ int cp_stage_social_json(const CpStageWorld *w,char *out,size_t cap){
     bp(&b,"},\"progress\":{\"resolved\":%d,\"total\":%d},\"species\":[",cp_stage_social_species_resolved(w),cp_stage_social_species_present(w));
     int comma=0,mask=0;
     for(int i=0;i<w->setup.n;i++){
+        if(cp_stage_family(w,i))continue;
         const int sp=w->wild[i].species;
         if(mask&(1<<sp))continue;
         mask|=1<<sp;
@@ -841,6 +846,7 @@ int cp_stage_social_json(const CpStageWorld *w,char *out,size_t cap){
     comma=0;
     mask=0;
     for(int i=0;i<w->setup.n;i++){
+        if(cp_stage_family(w,i))continue;
         const int sp=w->wild[i].species;
         if(mask&(1<<sp))continue;
         mask|=1<<sp;

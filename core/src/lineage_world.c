@@ -38,7 +38,7 @@ int cp_stage_cousin_generation(const CpStageWorld *w,int id){
  for(unsigned i=0;i+1<w->ancestry.count;i++)if(w->ancestry.forms[i].cousin_id==id)return (int)i+1;
  return 0;
 }
-int cp_stage_species_counts_progress(const CpStageWorld *w,int id){return !cp_stage_cousin_generation(w,id);}
+int cp_stage_species_counts_progress(const CpStageWorld *w,int id){return !cp_stage_cousin_generation(w,id)&&!cp_stage_family(w,id-1);}
 static int valid_form(const CpLineageForm *f){
  if(!f||!memchr(f->body,0,sizeof f->body)||!memchr(f->name,0,sizeof f->name)||f->body[0]!='{')return 0;
  const CpCombatProfile *p=&f->profile;
@@ -122,6 +122,7 @@ int cp_stage_evolve(CpStageWorld *w,const CpLineageForm *f){
  w->player.profile=next->form.profile;w->player.hp=f->profile.hp;w->player.stamina=f->profile.stamina;
  w->setup.player=next->form.profile;cp_combat_loadout_starter(&w->loadout,&f->profile);
  cp_stage_pack_clear(w);   /* A108: a new body, a new pack (the bonds stay, the slots are free) */
+ cp_stage_family_hatch(w);
  w->hash=cp_stage_hash(w);return 0;
 }
 static void ah_u32(uint64_t *h,uint32_t v){for(int i=0;i<4;i++){*h^=(uint8_t)(v>>(i*8));*h*=1099511628211ULL;}}

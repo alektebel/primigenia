@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Smoke check for the P4 world ctypes binding."""
+import ctypes
 import os
 import re
 import subprocess
@@ -7,7 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from cpore.world import StageWorld
+from cpore.world import StageWorld, CpStageSetup
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CLI = os.path.join(ROOT, "build", "world_cli")
@@ -139,6 +140,24 @@ def main():
     check(w.observe()["player"]["stamina"] < 1000, "running movement drains stamina")
     w.set_run(False)
     check(not w.observe()["player"]["running"], "run release reaches C")
+
+    # Exercise the complete native setup tail: FL2 nests and FL7 authored family.
+    setup = CpStageSetup()
+    w._lib.cp_stage_setup_default(ctypes.byref(setup), 7)
+    setup.n = 0
+    setup.terrain = 1  # CP_STAGE_FLAT
+    setup.n_nests = 1
+    setup.nests[0].kind = 0  # CP_NEST_HOME
+    setup.nests[0].leader = -1
+    setup.n_family = 3
+    for i in range(3):
+        setup.family[i].x = setup.nest_x + 2 * (i + 1)
+        setup.family[i].z = setup.nest_z
+    check(w._lib.cp_stage_reset(w._world, ctypes.byref(setup)) == 0,
+          "ctypes family and nest setup reaches C")
+    check(len(w.observe()["pack"]) == 3, "AL-3 fills all three slots through ctypes")
+    w.step("recruit #1")
+    check(len(w.observe()["pack"]) == 2, "recruit command disbands through ctypes")
 
     print("\nall world smoke checks passed" if not fails else f"\n{len(fails)} failed")
     return 1 if fails else 0

@@ -8,6 +8,7 @@ var loop_bites := 0
 var replay_start := PackedByteArray()
 var replay_from := 0
 var spawn_only := false
+var siblings_at_start: Array = []
 
 func _run() -> void:
 	wall_limit_s = 1400.0
@@ -32,6 +33,13 @@ func _run() -> void:
 	ui = sui.ui
 	fq = island.first_quest
 	await frames(3)
+	for c in state().get("pack", []):
+		if bool(ent(int(c.id)).get("family", false)):
+			siblings_at_start.append(int(c.id))
+	check(siblings_at_start.size() == 3, "AL-3 three siblings in pack at hatch")
+	check(sui.pack_slots.rows.size() == 3, "three portraits with health and disband controls")
+	# FL7's original two-followers gate is extended to three by A174.
+	print("first_loop hatch seed=%d sibs=%d tick=%d" % [seed_n, siblings_at_start.size(), tick()])
 	check(game.stage.cur.loadout.known == 1, "bite is the only known attack at boot")
 	check(island._genome.parts.filter(func(p): return p.type == "pata").size() == 2, "boot body has two mirrored leg pairs")
 	var jaws := false
@@ -74,15 +82,13 @@ func _run() -> void:
 	game.stage.paused = false
 	await _loop_befriend()
 	var destination: Vector2 = island.first_loop_sites.raider.pos
-	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "run": true, "sprint": true}
+	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "run": false, "sprint": false}
 	await walk_to(destination, 2.0, 5000, func(): return int(state().active) >= 0)
 	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "run": false, "sprint": false}     # a player lets go of Shift: held, it keeps spending the fight's stamina
 	if int(state().active) >= 0:
 		loop_fight = tick()
 		sui.select_id(int(state().active) + 1)
 		ui.set_mode(&"attack")
-		ui._press(0)
-		await ticks(20)
 	check(loop_fight >= 0, "walking into raider territory starts a fight")
 	await _loop_break_nest()
 	game.stage.paused = true
@@ -100,11 +106,23 @@ func _run() -> void:
 	_finish()
 
 ## FL2: fight what comes, walk to the raider mound and bite it until it breaks (the bite order is the real verb: the click on the mound).
-## The result is printed, not checked, until FL7 adds the siblings (A187; TODO FL7: restore the gate). Its band is checked in FL5.
+## FL7 restores the A187 gate. Population win-rate band is measured separately; FL5 checks pacing.
 func _loop_break_nest() -> void:
 	var started := tick()
 	var mound_id := 3202
 	var dna0 := int(state().social.dna_balance)
+	var reward := [-1]
+	var break_seen := [false]
+	# Nest reward is a distinct event 15 (DNA) after 34/1. Kills and exploration
+	# during the approach also raise the balance, so the balance delta is not the reward.
+	var on_reward := func(sample: Dictionary):
+		for ev in sample.get("social_events", []):
+			if int(ev.type) == 34 and int(ev.target) == mound_id and int(ev.move) == 1:
+				break_seen[0] = true
+			elif break_seen[0] and int(ev.type) == 15 and int(ev.move) == 3:
+				reward[0] = int(ev.value)
+				break_seen[0] = false
+	game.world_ticked.connect(on_reward)
 	var nest: Dictionary = {}
 	var deaths := 0
 	var was_dead := false
@@ -130,8 +148,6 @@ func _loop_break_nest() -> void:
 				print("first_loop nest try=%d tick=%d last_error=%s stamina=%.1f dist=%.1f hp=%s active=%d" % [loop_bites, tick(), str(state().get("last_error", "")), float(me().stamina), Vector2(me().x - float(nest.x), me().z - float(nest.z)).length(), str(nest.hp), int(state().active)])
 		await frames(4)
 	nest = _mound()
-	# TODO(FL7): until the two siblings arrive (FL7) a lone bot cannot beat the five raiders (owner decision A187, 2026-11-27), so the nest
-	# step only PRINTS its result. FL7 must turn the checks back into a gate: the mound breaks, pua is found, DNA +25, survivors gone.
 	var broken := not nest.is_empty() and str(nest.state) == "broken"
 	if broken:
 		loop_nest = tick()
@@ -142,14 +158,25 @@ func _loop_break_nest() -> void:
 	var dna_gain := int(state().social.dna_balance) - dna0
 	var gone := -1
 	if broken and not game.stage.paused:
-		await ticks(450)
+		await ticks(910) # CP_NEST_FLEE_MAX=900 includes a survivor blocked near the player
 		gone = 0
 		for id in nest.get("members", []):
 			if bool(ent(int(id)).get("hidden", false)) or bool(ent(int(id)).get("dead", false)):
 				gone += 1
 	if game.stage.paused:
 		deaths = maxi(deaths, 1)     # the run stops paused when the lineage ends, before a dead flag may be seen
-	print("first_loop nest seed=%d broken=%s break_tick=%d bites_ordered=%d nest_hp=%s deaths=%d ticks=%d pua=%s dna_gain=%d lineage_ended=%s gone=%d/%d (printed only, FL7 restores the gate)" % [seed_n, "yes" if broken else "no", loop_nest, loop_bites, str(nest.get("hp", "?")), deaths, tick() - started, str(found), dna_gain, str(game.stage.paused), gone, nest.get("members", []).size()])
+	print("first_loop nest seed=%d broken=%s break_tick=%d bites_ordered=%d nest_hp=%s deaths=%d ticks=%d pua=%s dna_gain=%d lineage_ended=%s gone=%d/%d" % [seed_n, "yes" if broken else "no", loop_nest, loop_bites, str(nest.get("hp", "?")), deaths, tick() - started, str(found), dna_gain, str(game.stage.paused), gone, nest.get("members", []).size()])
+
+	check(broken, "raider mound breaks with siblings")
+	check(found, "broken mound discovers pua")
+	game.world_ticked.disconnect(on_reward)
+	check(int(reward[0]) == 25, "broken mound grants 25 DNA")
+	check(gone == nest.get("members", []).size(), "raider survivors are gone")
+	var lost := 0
+	for id in siblings_at_start:
+		if bool(ent(id).get("dead", false)):
+			lost += 1
+	print("first_loop sibs_lost=%d" % lost)
 
 const V_ATTACK_ORDER := 5
 
@@ -157,16 +184,32 @@ const V_ATTACK_ORDER := 5
 ## fighters that keep pressing stand 17 m apart for 5000 ticks) and lets the stamina come back before the next bite.
 func _fight_catching_breath() -> void:
 	var f0 := tick()
+	game.stage.timescale = 1.0
+	sui._pending_attack = null
 	while int(state().active) >= 0 and tick() - f0 < 900:
 		var id := int(state().active) + 1
 		if sui.selected_id != id:
 			sui.select_id(id)
 		ui.set_mode(&"attack")
-		if float(me().stamina) > 12.0:
+		if tick() - f0 < 70:
+			# Bring the enemy toward the pack while A108's reaction delay runs.
+			var centre := Vector2.ZERO
+			var count := 0
+			for c in state().get("pack", []):
+				var e := ent(int(c.id))
+				centre += Vector2(float(e.x), float(e.z))
+				count += 1
+			if count > 0:
+				centre /= count
+				var heading := (centre - Vector2(float(me().x), float(me().z))).normalized()
+				sui._send({"verb": 3, "hx": roundi(heading.x * 32767), "hz": roundi(heading.y * 32767)}, "cover pack")
+		elif float(me().stamina) > 12.0:
 			ui._press(0)
 		if float(me().hp) < 25.0:
 			sui._send({"verb": 6}, "flee")
-		await frames(6)
+		await frames(1)
+
+	game.stage.timescale = TIMESCALE
 
 func _mound() -> Dictionary:
 	for n in state().get("nests", []):
@@ -231,16 +274,60 @@ func _loop_befriend() -> void:
 	check(not bool(ent(leader).bonded), "leader never bonds")
 	print("first_loop beats seed=%d beat1=%d beat2=%d beat3=%d friend=%d" % [seed_n, beats[0], beats[1], beats[2], loop_friend])
 	check(loop_friend >= 1800 and loop_friend <= 3600, "first friend pacing 1800–3600 ticks")
-	print("first_loop second_recruit=deferred_FL7 (recruit/disband verbs absent on this branch)")
+	var first := -1
+	for member in _grazer_nest().members:
+		if bool(ent(int(member)).bonded):
+			first = int(member)
+	check(not _in_pack(first), "first grazer waits while family fills slots")
+	# The next genuine call has four notes and bonds a second grazer, still waiting.
+	started = tick()
+	while tick() - started < 100 and int(_grazer_nest().call_n) == 0:
+		await frames(1)
+	n = _grazer_nest()
+	if not check(int(n.call_n) == 4, "second grazer four-note call"):
+		return
+	for note in n.call.slice(0, 4):
+		ui._press(int(note))
+		await ticks(3)
+	var second := -1
+	for member in _grazer_nest().members:
+		if int(member) != first and bool(ent(int(member)).bonded):
+			second = int(member)
+	if not check(second > 0 and not _in_pack(second), "second grazer is bonded and waiting"):
+		return
+	var sibling := int(siblings_at_start[0])
+	await walk_to(Vector2(float(ent(sibling).x), float(ent(sibling).z)), 8.0, 1200)
+	sui.pack_slots.rows[0].button.pressed.emit()
+	await ticks(2)
+	check(not _in_pack(sibling) and bool(ent(sibling).bonded), "panel disband keeps sibling bonded")
+	await walk_to(Vector2(float(ent(second).x), float(ent(second).z)), 8.0, 1200)
+	sui.arm_verb(&"recruit")
+	sui.lock_target(second)
+	await ticks(2)
+	check(_in_pack(second), "recruit verb fills freed slot with waiting second grazer")
+	print("first_loop second_recruit=%d id=%d" % [tick(), second])
+	# Restore the AL-3 family for the mound fight through the same real verbs.
+	sui._send({"verb": 22, "target": second}, "recruit #%d" % second)
+	await ticks(2)
+	await walk_to(island._nest, 5.0, 2500)
+	sui._send({"verb": 22, "target": sibling}, "recruit #%d" % sibling)
+	await ticks(2)
+	check(_in_pack(sibling), "sibling called back at HOME")
 	island.player_input.clear_destination()
 	sui.cancel_verb()
+
+func _in_pack(id: int) -> bool:
+	for c in state().get("pack", []):
+		if int(c.id) == id:
+			return true
+	return false
 
 func _capture_spawn() -> void:
 	if evidence_dir == "":
 		return
 	DirAccess.make_dir_recursive_absolute(evidence_dir)
 	await frames(30)
-	root.get_texture().get_image().save_jpg("%s/fl6a-spawn-seed%d.jpg" % [evidence_dir, seed_n], 0.93)
+	root.get_texture().get_image().save_jpg("%s/fl7-slots-seed%d.jpg" % [evidence_dir, seed_n], 0.93)
 	# A plan-view capture uses the same built scene, without moving the world.
 	var old: Transform3D = island.camera.transform
 	var centre: Vector2 = island._nest

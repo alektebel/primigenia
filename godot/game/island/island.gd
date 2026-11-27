@@ -443,7 +443,7 @@ func _build_stage() -> void:
 	family = preload("res://game/island/family.gd").new()
 	family.name = "Family"
 	add_child(family)
-	if not (bool(Game.settings.get("first_loop", false)) and Game.data.island_id == "greybox"):
+	if not bool(Game.settings.get("first_loop", false)):
 		family.setup(genome, int(Game.settings.seed), setup.nest, ground, func() -> Vector3: return player_pos,
 			func(p: Vector2) -> bool: return walk_blocked(Vector3(p.x, 0.0, p.y)))
 	await _slice()
@@ -619,7 +619,9 @@ func load_scenario(parsed: Dictionary) -> String:
 		if not remove:
 			var e: Dictionary = stage.cur.entities[id]
 			var cousin: Dictionary = preload("res://game/stage/lineage_session.gd").cousin(stage.world, id) if int(e.get("cousin_generation", 0)) > 0 else {}
-			if cousin.is_empty():
+			if bool(e.get("family", false)):
+				remove = true
+			elif cousin.is_empty():
 				remove = hosts[id].has_meta("lineage_body")
 			else:
 				remove = str(hosts[id].get_meta("lineage_body", "")) != str(cousin.body_json)
@@ -673,8 +675,11 @@ func _sync_hosts() -> void:
 		add_child(h)
 		var body: Dictionary = _species_body(int(es[i].species)) if cousin.is_empty() else JSON.parse_string(cousin.body_json)
 		var profile: Dictionary = _garfio_profile if cousin.is_empty() else stage.world.get_setup().wild[i - 1].profile
+		if bool(es[i].get("family", false)):
+			body = _genome
+			profile = stage.world.get_setup().wild[i - 1].profile
 		h.setup(body, i, profile, Callable(Game, "visual_ground"), Game.creature_cache)
-		h.set_meta("base_scale", _species_scale(int(es[i].species)))
+		h.set_meta("base_scale", 1.0 if bool(es[i].get("family", false)) else _species_scale(int(es[i].species)))
 		if not cousin.is_empty():
 			h.set_meta("lineage_body", str(cousin.body_json))
 		hosts[i] = h

@@ -14,8 +14,8 @@ const COPPER := Color("E09A5F")    # DNA, progress, the one accent
 const MIST := Color("9CC4DD")      # stamina, guard, dodge
 
 ## Mode -> colour and the line style of its ring (section 4).
-const MODE_COLORS := {&"befriend": LICHEN, &"attack": EMBER_HOT, &"observe": OCHRE, &"intimidate": DUSK, &"eat": OCHRE}
-const MODE_STYLES := {&"befriend": &"smooth", &"attack": &"teeth", &"observe": &"dots", &"intimidate": &"double", &"eat": &"smooth"}
+const MODE_COLORS := {&"befriend": LICHEN, &"attack": EMBER_HOT, &"observe": OCHRE, &"intimidate": DUSK, &"eat": OCHRE, &"recruit": LICHEN}
+const MODE_STYLES := {&"befriend": &"smooth", &"attack": &"teeth", &"observe": &"dots", &"intimidate": &"double", &"eat": &"smooth", &"recruit": &"smooth"}
 ## Role -> outline shape (section 7.14); the role colours below are for the journal only.
 const ROLE_SHAPES := {"basic": &"circle", "engage": &"triangle", "poke": &"diamond", "control": &"square", "defence": &"dome", "signature": &"hexagon"}
 

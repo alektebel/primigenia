@@ -6,11 +6,11 @@
 #include "cpore/creature_types.h"
 #define CP_STAGE_VERSION 4   /* 4: island-realism M3 (static trunks are circle obstacles; the field may carry cover and trunks) */
 /* Roster v9 (T9, docs/plans/creature-loop.md): 32 wild slots. The island setup fills at most CP_STAGE_ROSTER_CAP of them; the rest are
- * reserved so evolving always finds a free slot for the cousin and the nest family can later be backed by C slots (godot/game/island/family.gd).
+ * reserved so evolving always finds a free slot for the cousin and the nest family uses C slots (FL7/AL-3).
  * It is a budget, not fixed indices (cp_stage_evolve and the debug spawn take the next free index, setup.n):
  *   ROSTER_CAP (24)   slots the island setup may fill (radial animals, night and slug species)
  *   RESERVE_COUSIN 4  kept free for cousins, one per evolve (the 3 evolves of a chain leave 3 cousins)
- *   RESERVE_FAMILY 4  kept free for the nest family, not wired yet: the family is still visual only */
+ *   RESERVE_FAMILY 4  kept for the nest family, reused for the new body on evolution */
 #define CP_STAGE_MAX_WILD 32
 #define CP_STAGE_RESERVE_COUSIN 4
 #define CP_STAGE_RESERVE_FAMILY 4
@@ -22,7 +22,7 @@
 #define CP_STAGE_GRACE_TICKS 600 /* 60 seconds at 10 Hz */
 #define CP_STAGE_WAKE_RADIUS 6.f
 #define CP_STAGE_WAKE_TICKS 150 /* 15 seconds since the last approach */
-#define CP_STAGE_SNAPSHOT_VERSION 18   /* 18: nests (FL2, CpStageNests and setup.nests); 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
+#define CP_STAGE_SNAPSHOT_VERSION 18   /* 18 unreleased: nests (FL2), family setup (FL7/AL-3); 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
 /* A31 fall damage: 10 HP per metre beyond the safe drop, capped at 60 % of max HP unless the fall is free (air above 2x the safe drop). */
 #define CP_FALL_CAP_PERMILLE 600
 #define CP_FALL_FREE_X 2
@@ -43,7 +43,7 @@ enum { CP_STAGE_CONTINUE, CP_STAGE_WAIT, CP_STAGE_GO, CP_STAGE_HEADING,
        CP_STAGE_BEFRIEND, CP_STAGE_GIFT, CP_STAGE_OBSERVE, CP_STAGE_INTIMIDATE,
        CP_STAGE_EAT, CP_STAGE_INSPECT, CP_STAGE_BUY_PART, CP_STAGE_BUY_LEVEL, CP_STAGE_BUY_TIER,
        CP_STAGE_DIG,
-       CP_STAGE_QUEST };   /* QUEST: target = task step, move = DNA; instant, once per step (stage_dig.c); a logged input so replays agree */   /* DIG: no target; digs where the player stands (anywhere dry; harder ground takes longer, A54), takes CP_DIG_TICKS standing still, costs stamina (first-quest, stage_dig.c) */   /* EAT: target = a carcass; bites every 10 ticks until it is gone, the player is full, or another order cancels it */
+       CP_STAGE_QUEST, CP_STAGE_RECRUIT };   /* QUEST: target = task step, move = DNA; instant, once per step (stage_dig.c); a logged input so replays agree */   /* DIG: no target; digs where the player stands (anywhere dry; harder ground takes longer, A54), takes CP_DIG_TICKS standing still, costs stamina (first-quest, stage_dig.c) */   /* EAT: target = a carcass; bites every 10 ticks until it is gone, the player is full, or another order cancels it */
 #define CP_STAGE_NEST_RADIUS 12.f   /* metres from the nest within which the loadout can be changed (tunable) */
 /* Stage order codes added by A21 (-1..-6 are older): the loadout and move errors share the combat numbers. */
 enum { CP_STAGE_ERR_ON_COOLDOWN=-8, CP_STAGE_ERR_NOT_EQUIPPED=-9, CP_STAGE_ERR_BAD_SLOT=-10,
@@ -60,7 +60,7 @@ enum { CP_STAGE_ERR_ON_COOLDOWN=-8, CP_STAGE_ERR_NOT_EQUIPPED=-9, CP_STAGE_ERR_B
        CP_STAGE_ERR_NEEDS_EVOLVE=-23, /* nest apply: the change alters parts, levels or tiers; it needs Evolve */
        CP_STAGE_ERR_NO_DNA=-24,
        CP_STAGE_ERR_HARD_GROUND=-27,  /* dig: water or outside the island (any dry ground can be dug, A54) */
-       CP_STAGE_ERR_ALREADY_DUG=-28 };  /* dig: there is a hole here already */    /* nest evolve: the DNA balance does not cover the purchases */      /* eat: the food meter is full */
+       CP_STAGE_ERR_ALREADY_DUG=-28, CP_STAGE_ERR_PACK_FULL=-29 };  /* dig: there is a hole here already */    /* nest evolve: the DNA balance does not cover the purchases */      /* eat: the food meter is full */
 enum { CP_DIET_HERBIVORE, CP_DIET_CARNIVORE, CP_DIET_OMNIVORE };
 #define CP_SOC_CARCASS_BITES 4    /* bites in a carcass */
 #define CP_SOC_BITE_TICKS 5      /* ticks per bite */
@@ -162,6 +162,9 @@ typedef struct {
     CpStageCave cave;                /* the hidden cave entrance record (terrain caves[0]); chamber is derived from it */
     int32_t n_nests;                 /* FL2: 0 = no nests, and then nothing below touches the simulation or its hash */
     CpStageNestSpawn nests[CP_NEST_MAX];
+    /* FL7/AL-3, unreleased snapshot 18: authored positions, no C RNG draws. */
+    int32_t n_family;
+    CpStageSpawn family[CP_STAGE_RESERVE_FAMILY];
 } CpStageSetup;
 typedef struct {
     int32_t verb,target,move,dir,sprint;
@@ -368,7 +371,7 @@ typedef struct {
 #define CP_PACK_JOIN_R 25.f      /* a fight within this of the player is joined (R) */
 #define CP_PACK_HP_MIN .3f       /* below this share of max hp a companion retreats and does not join */
 enum { CP_PACK_FOLLOW, CP_PACK_HOME, CP_PACK_JOIN, CP_PACK_FIGHT, CP_PACK_RETREAT };
-enum { CP_PACK_LEFT_OVER, CP_PACK_LEFT_HP, CP_PACK_LEFT_FAR, CP_PACK_LEFT_DIED, CP_PACK_LEFT_FLED, CP_PACK_LEFT_PLAYER_DIED, CP_PACK_LEFT_TIMID };
+enum { CP_PACK_LEFT_OVER, CP_PACK_LEFT_HP, CP_PACK_LEFT_FAR, CP_PACK_LEFT_DIED, CP_PACK_LEFT_FLED, CP_PACK_LEFT_PLAYER_DIED, CP_PACK_LEFT_TIMID, CP_PACK_LEFT_DISBAND };
 typedef struct {
     int32_t used;
     int32_t slot[CP_PACK_MAX];           /* wild index, -1 = free; oldest bond first */
@@ -583,6 +586,8 @@ uint64_t cp_stage_nest_hash(const CpStageWorld *w);
 int cp_stage_nest_json(const CpStageWorld *w,char *out,size_t cap);   /* "[{id,kind,x,z,hp,hp_max,state,members:[ids],leader}]" */
 /* --- A108 pack (core/src/stage_pack.c; follow and fight in stage_world.c) --- */
 void cp_stage_pack_reset(CpStageWorld *w);
+int cp_stage_family(const CpStageWorld *w,int index);
+void cp_stage_family_hatch(CpStageWorld *w);
 int cp_stage_pack_add(CpStageWorld *w,int index);      /* wild index into the first free slot (0..2), or -1 (full, dead, already in) */
 void cp_stage_pack_remove(CpStageWorld *w,int index);  /* broken bond, death, anything: frees the slot (no event) */
 void cp_stage_pack_clear(CpStageWorld *w);             /* evolve */

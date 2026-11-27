@@ -374,8 +374,24 @@ static void fl4(void){
     }
     PASS("FL4 approach, 50 seed reeds, deterministic calls, two bonds, full slots, wrong/behind/run scatter");
 }
+/* FL7 HOME owns its family, while n_family=0 retains the old setup and hash. */
+static void fl7_home(void){
+    cp_stage_setup_default(&su,1);su.terrain=CP_STAGE_FLAT;su.n=0;su.n_nests=1;
+    su.nests[0]=(CpStageNestSpawn){.kind=CP_NEST_HOME,.leader=-1};
+    assert(!cp_stage_reset(&w,&su));uint64_t empty=w.hash;
+    su.n_family=3;for(int j=0;j<3;j++){su.family[j].x=su.nest_x+(float)(j+1)*2;su.family[j].z=su.nest_z;}
+    assert(!cp_stage_reset(&w,&su)&&w.nests.nest[0].members==7);
+    assert(!cp_stage_nest_targetable(&w,0));
+    assert(cp_stage_social_species_present(&w)==0);
+    /* Expanded setup round-trips without appending another family. */
+    assert(!cp_stage_reset(&w2,&w.setup));assert(w2.hash==w.hash&&w2.setup.n==3);
+    su.n_family=0;assert(!cp_stage_reset(&w,&su)&&w.hash==empty);
+    su.n_family=3;su.family[0].x=su.nest_x+12;
+    assert(cp_stage_reset(&w,&su)==-1);
+    PASS("FL7 HOME membership, stable reset, opt-out hash and authored 11m bound");
+}
 int main(void){
-    t1();t2();t3();t4();t5();t6();t7();fl4();
+    fl7_home();t1();t2();t3();t4();t5();t6();t7();fl4();
     printf("nest: all passed\n");
     return 0;
 }

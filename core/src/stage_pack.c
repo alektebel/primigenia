@@ -96,3 +96,45 @@ int cp_stage_pack_json(const CpStageWorld *w,char *out,size_t cap){
 #undef PK
     return (int)n;
 }
+
+/* HOME setup membership is the stable identity, even after death removes a live member. */
+int cp_stage_family(const CpStageWorld *w,int i){
+    if(!w||!w->setup.n_family||i<0||i>=w->setup.n)return 0;
+    for(int k=0;k<w->setup.n_nests;k++)if(w->setup.nests[k].kind==CP_NEST_HOME)
+        return (w->setup.nests[k].members>>i)&1u;
+    return 0;
+}
+/* A174: each generation starts with three of the new body. Reuse the family reserve,
+ * leaving the cousin budget untouched. No reward/deed for being born with siblings. */
+void cp_stage_family_hatch(CpStageWorld *w){
+    if(!w->setup.n_family)return;
+    cp_stage_pack_clear(w);
+    int j=0;
+    for(int i=0;i<w->setup.n;i++)if(cp_stage_family(w,i)){
+        CpStageCreature *e=&w->wild[i];
+        memset(e,0,sizeof *e);
+        const CpStageSpawn *p=&w->setup.family[j++];
+        e->x=p->x;e->z=p->z;e->fx=0;e->fz=-1;
+        e->home_x=w->setup.nest_x;e->home_z=w->setup.nest_z;
+        e->profile=w->player.profile;e->hp=e->profile.hp;e->stamina=e->profile.stamina;
+        e->species=2; /* behaviour projection only, like cousins; logical species is the player's */
+        e->legs=w->setup.player_legs;e->roam_ticks=40;
+        w->setup.wild[i]=(CpStageSpawn){.x=e->x,.z=e->z,.home_x=e->home_x,.home_z=e->home_z,.species=2,.bot=-1,.profile=e->profile,.legs=e->legs};
+        memset(&w->social.c[i],0,sizeof w->social.c[i]);
+        w->social.c[i].bonded=w->social.c[i].ever_bonded=w->social.c[i].met=1;
+        w->social.c[i].trust=CP_SOC_BOND_TRUST;
+        w->social.used=1;
+        for(int k=0;k<w->nests.n;k++)if(w->nests.nest[k].kind==CP_NEST_HOME)w->nests.nest[k].members|=1u<<i;
+    }
+    /* Nearest first, ties by stable wild index. AL-3 occupies all three slots. */
+    for(int k=0;k<CP_PACK_MAX;k++){
+        int best=-1;float bd=0;
+        for(int i=0;i<w->setup.n;i++)if(cp_stage_family(w,i)&&cp_stage_pack_slot(w,i)<0){
+            float x=w->wild[i].x-w->player.x,z=w->wild[i].z-w->player.z,d=x*x+z*z;
+            if(best<0||d<bd){best=i;bd=d;}
+        }
+        if(best<0)break;
+        int slot=cp_stage_pack_add(w,best);
+        w->events[w->ev_total++%CP_STAGE_MAX_EVENTS]=(CpStageEvent){w->tick,CP_STAGE_EV_FRIEND_JOINED,best+1,-1,slot,0,w->wild[best].x,w->wild[best].z};
+    }
+}

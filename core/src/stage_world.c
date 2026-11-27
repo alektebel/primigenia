@@ -917,6 +917,16 @@ int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
         const CpStageObstacle *o=&s->obstacles[i];
         if(!isfinite(o->x)||!isfinite(o->z)||!isfinite(o->r)||o->r<0||o->r>1000)return -1;
     }
+    if(s->n_family<0||s->n_family>CP_PACK_MAX)return -1;
+    if(s->n_family){
+        int home=-1;
+        for(int k=0;k<s->n_nests;k++)if(s->nests[k].kind==CP_NEST_HOME){if(home>=0)return -1;home=k;}
+        if(home<0)return -1;
+        if(!s->nests[home].members&&s->n+s->n_family>CP_STAGE_MAX_WILD-CP_STAGE_RESERVE_COUSIN)return -1;
+        for(int j=0;j<s->n_family;j++)if(!isfinite(s->family[j].x)||!isfinite(s->family[j].z)||
+            hypotf(s->family[j].x-s->nest_x,s->family[j].z-s->nest_z)>11.f||ab(s->family[j].x)>bound||ab(s->family[j].z)>bound)return -1;
+        if(s->nests[home].members){int n=0;for(int i=0;i<s->n;i++)n+=(s->nests[home].members>>i)&1u;if(n!=s->n_family)return -1;}
+    }
     /* Copy first so resetting from &world.setup is supported. */
     CpStageSetup copy=*s;
     /* The attached field survives reset only in FIELD mode (the caller attaches it first); other modes
@@ -927,6 +937,9 @@ int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
     w->motion=CP_STAGE_MOTION;
     w->field_hash=field?field->hash:0;
     w->setup=copy;
+    if(copy.n_family)for(int k=0;k<copy.n_nests;k++)if(copy.nests[k].kind==CP_NEST_HOME&&!copy.nests[k].members){
+        for(int j=0;j<copy.n_family;j++)w->setup.nests[k].members|=1u<<w->setup.n++;
+    }
     cp_stage_social_reset(w);
     cp_stage_pack_reset(w);
     cp_stage_nest_reset(w);
@@ -942,6 +955,7 @@ int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
     cp_stage_dig_reset(w);
     cp_combat_loadout_starter(&w->loadout,&copy.player);
     for(int i=0;i<copy.n;i++){
+        if(cp_stage_family(w,i))continue; /* authored family never consumes spawn RNG, including expanded setup resets */
         const CpStageSpawn *c=&copy.wild[i];
         creature(&w->wild[i],c->x,c->z,c->species,&c->profile);
         w->wild[i].home_x=c->home_x;
@@ -950,6 +964,7 @@ int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
         w->wild[i].legs=c->legs;
         w->wild[i].roam_ticks=10+(int)(cp_rng_u32(&w->spawn_rng)%40);
     }
+    cp_stage_family_hatch(w);
     cp_stage_recipes_reset(w);
     cp_stage_grazer_reset(w);
     w->hash=cp_stage_hash(w);
@@ -1016,11 +1031,12 @@ static int pack_join(CpStageWorld *w,int k){
     CpCombatSpawn sp={0};
     sp.prof=e->profile;
     sp.calcium=w->recipes.wild_calcium[i];
-    if(e->species==2){   /* the same Espinodo kit start() gives the wild one */
+    if(e->species==2&&!cp_stage_family(w,i)){   /* the same Espinodo kit start() gives the wild one */
         sp.prof.extra[7]=2;sp.prof.carnivore=1;sp.prof.mouth=2;
         sp.has_loadout=1;cp_combat_loadout_default(&sp.loadout,&sp.prof);
         sp.loadout.known|=1u<<CB_SPINE_VOLLEY;sp.loadout.sig_slot=3;sp.loadout.slot[3]=CB_SPINE_VOLLEY;
     }
+    if(cp_stage_family(w,i)){sp.has_loadout=1;sp.loadout=w->loadout;sp.loadout.known=cp_stage_known_moves(w);}
     sp.prof.hp=e->hp;
     sp.prof.stamina=e->stamina;
     sp.x=e->x-w->arena_x+20;
@@ -1068,9 +1084,9 @@ static void pack_recruit(CpStageWorld *w){
         if(i<0||i==w->active||pk->mode[k]!=CP_PACK_FOLLOW||(pk->left_mask>>k&1))continue;   /* one stay per fight: a slot is used once */
         CpStageCreature *e=&w->wild[i];
         if(creature_is_dead(e)||dist(e,&w->player)>CP_PACK_JOIN_R)continue;
-        if(pk->exempt_all||(pk->exempt_species>=0&&e->species==pk->exempt_species))continue;
+        if(pk->exempt_all||(pk->exempt_species>=0&&e->species==pk->exempt_species&&!cp_stage_family(w,i)))continue;
         if(e->hp<CP_PACK_HP_MIN*e->profile.hp)continue;
-        if(CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TIMID&&cp_stage_grazer_nest(w,i)<0){pk->mode[k]=CP_PACK_RETREAT;pk->timer[k]=CP_PACK_RETREAT_TICKS;continue;}
+        if(CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TIMID&&!cp_stage_family(w,i)&&cp_stage_grazer_nest(w,i)<0){pk->mode[k]=CP_PACK_RETREAT;pk->timer[k]=CP_PACK_RETREAT_TICKS;continue;}
         if(w->combat.tick>=pack_join_delay(w,i)&&pack_in_arena(w,e)){if(pack_join(w,k)==0)continue;}   /* before the delay it runs in and waits at the edge */
         pk->mode[k]=CP_PACK_JOIN;
     }
@@ -1125,7 +1141,7 @@ static void start(CpStageWorld *w,int index){
         s.c[i].prof=c[i]->profile;
         s.c[i].calcium=i?w->recipes.wild_calcium[index]:w->recipes.calcium;
         s.c[i].mineral=i?0:w->recipes.mineral;
-        if(i && c[i]->species==2){
+        if(i && c[i]->species==2&&!cp_stage_family(w,index)){
             s.c[i].prof.extra[7]=2;s.c[i].prof.carnivore=1;s.c[i].prof.mouth=2;
             s.c[i].has_loadout=1;cp_combat_loadout_default(&s.c[i].loadout,&s.c[i].prof);
             s.c[i].loadout.known|=1u<<CB_SPINE_VOLLEY;s.c[i].loadout.sig_slot=3;s.c[i].loadout.slot[3]=CB_SPINE_VOLLEY;
@@ -1473,12 +1489,29 @@ static int has_threat(const CpStageWorld *w){
     return 0;
 }
 static int order_apply(CpStageWorld *w,const CpStageInput *a){
-    if(!w||!a||!isfinite(a->x)||!isfinite(a->z)||a->verb<0||a->verb>CP_STAGE_QUEST||a->sprint<0||a->sprint>1)return -1;
+    if(!w||!a||!isfinite(a->x)||!isfinite(a->z)||a->verb<0||a->verb>CP_STAGE_RECRUIT||a->sprint<0||a->sprint>1)return -1;
     if(w->parts.lost)return CP_STAGE_ERR_BUSY;
     if(a->verb==CP_STAGE_CONTINUE)return 0;
     if(w->falling&&a->verb!=CP_STAGE_HEADING&&a->verb!=CP_STAGE_WAIT)return CP_STAGE_ERR_BUSY;
     {int handled=0;int rc=cp_stage_grazer_order(w,a,&handled);if(handled)return rc;}
     if(a->verb==CP_STAGE_EAT&&a->target>=3000)return cp_stage_stone_eat(w,a->target);
+    if(a->verb==CP_STAGE_RECRUIT){
+        if(w->active>=0||w->respawn_ticks>0)return CP_STAGE_ERR_IN_FIGHT;
+        int i=a->target-1;
+        if(i<0||i>=w->setup.n||creature_is_dead(&w->wild[i])||cp_stage_creature_hidden(w,i)||dist(&w->player,&w->wild[i])>15.f)return -2;
+        if(!w->social.c[i].bonded)return CP_STAGE_ERR_REFUSES;
+        int slot=cp_stage_pack_slot(w,i);
+        if(slot>=0){
+            ev_push(w,CP_STAGE_EV_FRIEND_LEFT,i+1,-1,CP_PACK_LEFT_DISBAND,w->wild[i].hp,w->wild[i].x,w->wild[i].z);
+            cp_stage_pack_remove(w,i);w->wild[i].returning=1;
+        }else{
+            slot=cp_stage_pack_add(w,i);
+            if(slot<0)return CP_STAGE_ERR_PACK_FULL;
+            w->wild[i].returning=0;
+            ev_push(w,CP_STAGE_EV_FRIEND_JOINED,i+1,-1,slot,0,w->wild[i].x,w->wild[i].z);
+        }
+        return 0;
+    }
     if(a->verb==CP_STAGE_QUEST)return cp_stage_quest_award(w,a->target,a->move);
     if(a->verb==CP_STAGE_DIG){w->parts.inspect_id=w->parts.inspect_ticks=0;return cp_stage_dig_order(w,a);}
     if(a->verb>=CP_STAGE_INSPECT){int src=0;if(cp_stage_secrets_order(w,a,&src))return src;return cp_stage_parts_order(w,a);}
@@ -1990,6 +2023,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         if(CP_STAGE_SPECIES[e->species].activity==CP_ACT_NOCTURNAL&&!e->dead&&
            (i==w->active||dist(e,&w->player)<=CP_STAGE_WAKE_RADIUS))
             w->wake_until[i]=w->tick+CP_STAGE_WAKE_TICKS;
+        if(e->dead&&cp_stage_family(w,i))for(int k=0;k<w->nests.n;k++)if(w->nests.nest[k].kind==CP_NEST_HOME)w->nests.nest[k].members&=~(1u<<i);
         if(e->dead||i==skip)continue;
         if(w->debug_flags&CP_STAGE_FLAG_AI_OFF){
             /* Debug AI_OFF: the wild neither walk, roam (no RNG draw) nor attack; the player can still start a fight. */
@@ -2016,6 +2050,12 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
             walk(w,e,dx,dz,speed,jog); /* settle to idle at the goal, including a waiting leader */
             continue;
         }}
+        if(cp_stage_family(w,i)){
+            const float dx=e->home_x-e->x,dz=e->home_z-e->z,d=length(dx,dz);
+            float jog,run;pack_gaits(w,e,&jog,&run);
+            walk(w,e,dx,dz,d>.6f?fminf(fmaxf(jog,2.f),d/CP_STAGE_DT):0,jog);
+            continue;
+        }
         if(cp_stage_creature_hidden(w,i))continue;   /* asleep by day (W8): it neither walks nor engages */
         const CpStageSpecies *s=&CP_STAGE_SPECIES[e->species];
         float d=dist(e,&w->player),tx=e->goal_x,tz=e->goal_z;
@@ -2363,6 +2403,7 @@ uint64_t cp_stage_hash(const CpStageWorld *w){
     u32(&h,s->terrain);
     u32(&h,s->n);
     u32(&h,s->n_obstacles);
+    if(s->n_family){u32(&h,0x46414d37);u32(&h,s->n_family);for(int j=0;j<s->n_family;j++){fl(&h,s->family[j].x);fl(&h,s->family[j].z);}}
     fl(&h,s->nest_x);
     fl(&h,s->nest_z);
     fl(&h,s->flat_height);
@@ -2507,6 +2548,7 @@ static int parse_text(const char *text,CpStageInput *out){
         }
         if(a.move<0){rc=-6;goto done;}
     }
+    else if(sscanf(text,"recruit #%d %c",&a.target,&extra)==1){a.verb=CP_STAGE_RECRUIT;}
     else if(sscanf(text,"loadout %d %31s %c",&a.target,move_name,&extra)==2){
         a.verb=CP_STAGE_LOADOUT;
         a.move=-2;
@@ -2600,6 +2642,7 @@ const char *cp_stage_order_error(int code){
         case CP_STAGE_ERR_UNKNOWN_MOVE:return "unknown_move";
         case CP_STAGE_ERR_NOT_AT_NEST:return "not_at_nest";
         case CP_STAGE_ERR_IN_FIGHT:return "in_fight";
+        case CP_STAGE_ERR_PACK_FULL:return "pack full (disband a companion first)";
         case CP_STAGE_ERR_REFUSES:return "refuses (hostile, aggressive and not calmed, or in a bad mood)";
         case CP_STAGE_ERR_NO_ITEM:return "no_item";
         case CP_STAGE_ERR_BAD_SKILL:return "unknown_skill_or_item";
@@ -2766,6 +2809,7 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
             ADD("%s{\"id\":%d,\"type\":\"%s\",\"species\":\"%s\",\"distance\":%.6f,\"bearing\":%.6f,\"hp\":%.6f,\"hp_max\":%.6f,\"state\":\"%s\",\"in_fight\":%s,\"attackable\":%s}",comma?",":"",i+1,creature_is_dead(e)?"carcass":"creature",CP_STAGE_SPECIES[e->species].name,d,bearing(&w->player,e->x,e->z),e->hp,e->profile.hp,state,(w->active==i||cp_stage_pack_fighting(w,i))?"true":"false",creature_attackable(w,i)?"true":"false");
             {
                 const int generation=cp_stage_cousin_generation(w,i+1);
+                if(cp_stage_family(w,i)){used--;ADD(",\"family\":true,\"lineage_species_id\":%d,\"counts_progress\":false}",4+(int)w->ancestry.count);}
                 if(generation){
                     used--;
                     ADD(",\"cousin_generation\":%d,\"lineage_species_id\":%d,\"counts_progress\":false}",generation,4+generation);
@@ -2946,6 +2990,7 @@ int cp_stage_debug(CpStageWorld *w,const CpStageDebug *d){
             if(w->active==d->id-1||cp_stage_pack_fighting(w,d->id-1))return -2;
             w->wild[d->id-1].dead=1;
             cp_stage_pack_remove(w,d->id-1);
+            if(cp_stage_family(w,d->id-1))for(int k=0;k<w->nests.n;k++)if(w->nests.nest[k].kind==CP_NEST_HOME)w->nests.nest[k].members&=~(1u<<(d->id-1));
             break;
         case CP_STAGE_DBG_HEAL:{
             if(d->id<0||d->id>w->setup.n||!isfinite(d->x)||!isfinite(d->z)||d->x==0)return -1;
@@ -3028,7 +3073,7 @@ uint64_t cp_stage_layout(void){
     LAY(CpStageSetup,seed);LAY(CpStageSetup,terrain_seed);LAY(CpStageSetup,terrain);LAY(CpStageSetup,n);
     LAY(CpStageSetup,n_obstacles);LAY(CpStageSetup,nest_x);LAY(CpStageSetup,nest_z);LAY(CpStageSetup,flat_height);
     LAY(CpStageSetup,water_x);LAY(CpStageSetup,water_z);LAY(CpStageSetup,water_radius);LAY(CpStageSetup,player);LAY(CpStageSetup,player_legs);
-    LAY(CpStageSetup,wild);LAY(CpStageSetup,obstacles);LAY(CpStageSetup,secrets);LAY(CpStageSetup,start_clock);LAY(CpStageSetup,cave);LAY(CpStageSetup,n_nests);LAY(CpStageSetup,nests);
+    LAY(CpStageSetup,wild);LAY(CpStageSetup,obstacles);LAY(CpStageSetup,secrets);LAY(CpStageSetup,start_clock);LAY(CpStageSetup,cave);LAY(CpStageSetup,n_nests);LAY(CpStageSetup,nests);LAY(CpStageSetup,n_family);LAY(CpStageSetup,family);
     LAY(CpStageCreature,x);LAY(CpStageCreature,z);LAY(CpStageCreature,fx);LAY(CpStageCreature,fz);
     LAY(CpStageCreature,hp);LAY(CpStageCreature,stamina);LAY(CpStageCreature,speed);LAY(CpStageCreature,acceleration);
     LAY(CpStageCreature,turn_rate);LAY(CpStageCreature,home_x);LAY(CpStageCreature,home_z);LAY(CpStageCreature,goal_x);

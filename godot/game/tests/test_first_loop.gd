@@ -149,6 +149,32 @@ func _spawns(t, script, data, probe, seed_n: int) -> void:
 	var player := preload("res://game/stage/profile.gd").from_studio(preload("res://game/stage/profile.gd").load_json("res://game/data/starters/e_first.json"), manifest)
 	var plan := {}
 	var configured: Dictionary = script.build(data, seed_n, player.profile, script.garfio_profile(manifest), true, probe, true, false, plan, true)
+	t.eq(configured.family.size(), 3, "A174 authored family positions")
+	t.eq(probe.reset(configured), 0, "FL7 family setup accepted")
+	var family_state: Dictionary = probe.state()
+	t.eq(family_state.pack.size(), 3, "AL-3 three occupied slots")
+	t.eq(family_state.entities.size(), configured.wild.size() + 4, "family appended after roster")
+	for member in family_state.pack:
+		var e: Dictionary = family_state.entities[int(member.id)]
+		t.check(bool(e.family) and bool(e.bonded) and not bool(e.counts_progress), "own-species bonded sibling without progression credit")
+		t.check(Vector2(float(e.x), float(e.z)).distance_to(configured.nest) <= 11.0, "sibling inside HOME circle")
+		t.eq(e.hp_max, configured.player.hp, "sibling uses player profile")
+	var panel := preload("res://ui/pack_slots.gd").new()
+	t.root.add_child(panel)
+	if panel.rows.is_empty():
+		panel._ready()
+	panel.refresh(family_state, preload("res://game/stage/profile.gd").load_json("res://game/data/starters/e_first.json"), seed_n)
+	t.eq(panel.rows.size(), 3, "right panel has exactly three slots")
+	for row in panel.rows:
+		t.check(int(row.id) > 0 and row.health.value == family_state.entities[int(row.id)].hp, "portrait slot shows C health")
+		t.check(row.label.text != "" and not row.button.disabled, "sibling named with an enabled disband button")
+	var orders := []
+	panel.recruit.connect(func(id): orders.append(id))
+	panel.rows[0].button.pressed.emit()
+	t.eq(orders, [int(panel.rows[0].id)], "panel emits recruit intent without mutating C")
+	panel.free()
+	t.eq(probe.reset(probe.get_setup()), 0, "expanded family setup round-trips")
+	t.eq(probe.state().pack.size(), 3, "no duplicate family on reset")
 	t.check(configured.wild.size() <= 24, "FL1 roster within 24 slots")
 	var counts := {}
 	for w in configured.wild:
