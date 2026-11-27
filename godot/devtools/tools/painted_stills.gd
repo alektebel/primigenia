@@ -15,8 +15,8 @@ const SPOTS := {
 	"low": [6.0, 10.0, 0.5, 20.0, -40.0, 1.0, 62.0],
 	"crest": [-40.0, 210.0, 28.0, 0.0, 0.0, 0.0, 62.0],
 	"dolly": [0.0, 60.0, 0.8, 0.0, -60.0, 2.0, 62.0],
-	"flowers": [28.0, 38.0, 0.8, 50.0, 56.0, 0.6, 62.0],   # drifts of the flower mask (paint_noise.gd): about 55 m east of the nest
-	"flowers2": [-46.0, 4.0, 1.0, -70.0, 8.0, 0.6, 62.0],
+	"flowers": [30.0, 58.0, 1.3, 55.0, 58.0, 0.0, 62.0],   # drifts of the flower mask (paint_noise.gd): 40-65 m east of the nest
+	"flowers2": [-48.0, 4.0, 1.3, -70.0, 8.0, 0.0, 62.0],
 }
 
 func _initialize() -> void:
@@ -24,7 +24,7 @@ func _initialize() -> void:
 
 func hide_ui(n: Node) -> void:
 	for c in n.get_children():
-		if c is CanvasLayer:
+		if c is CanvasLayer or c is Label3D:
 			c.visible = false
 		else:
 			hide_ui(c)

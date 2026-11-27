@@ -210,6 +210,9 @@ static func tuft_counts(total: int, light: bool) -> Array:
 		return [int(round(NEAR_TUFTS * s * LIGHT_TIER_SCALE)), 0]
 	return [int(round(NEAR_TUFTS * s)), int(round(FAR_TUFTS * s))]
 
+static func flower_reach_now() -> float:
+	return FLOWER_R_LIGHT if light_tier_now() else FLOWER_R
+
 static func light_tier_now() -> bool:
 	match OS.get_environment("CPORE_GRASS_TIER").to_lower():
 		"high":

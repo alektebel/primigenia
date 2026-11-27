@@ -12,6 +12,7 @@ const TIER_SHADERS := [
 	preload("res://game/shaders/terrain_medium.gdshader"),
 	preload("res://game/shaders/terrain_high.gdshader"),
 ]
+const GrassNode := preload("res://game/island/grass.gd")
 const LIT_SHADER := preload("res://game/shaders/terrain_lit.gdshader")   # engine-lit (Forward+ high tier, I1); `RenderTier.lit()`
 const PHOTO_ALBEDO := preload("res://game/textures/photo/rock_albedo.jpg")   # Texture2DArray, 8 CC0 materials (textures/CREDITS.md)
 const PHOTO_PACK := preload("res://game/textures/photo/rock_pack.jpg")
@@ -175,6 +176,8 @@ func build(terrain_data) -> void:
 			m.set_shader_parameter("MAP_CELL", data.cell)
 			m.set_shader_parameter("MAP_HALF", data.half)
 			m.set_shader_parameter("lod_color", _lod_color(lod))
+			if RenderTier.painted():
+				m.set_shader_parameter("flower_reach", GrassNode.flower_reach_now())   # the ground paints the flower drifts as speckle beyond the flower cards
 			m.set_shader_parameter("lod_step", STEPS[lod])
 			m.set_shader_parameter("morph_range", THRESHOLDS[lod] if lod < THRESHOLDS.size() else 0.0)
 			m.set_shader_parameter("lod_debug", 0.0)

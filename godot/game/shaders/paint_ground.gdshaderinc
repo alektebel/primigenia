@@ -19,6 +19,7 @@ const vec3 PM_FLOWER_YELLOW = vec3(0.8929, 0.6197, 0.0606);  // #FFD23F
 const vec2 PM_WIND = vec2(0.8, 0.6);                    // direction of meadowWave
 const float PM_DRIFT = 0.3;                             // m/s, the patches travel with the wind
 const float PM_PATCH_SCALE = 0.012;                     // 1 / m
+const vec2 PM_PATCH_OFFSET = vec2(53.0, 732.0);          // chosen with paint_noise.gd so the nest's 55 m disc starts with 3 % dark and 19 % light patch (a tuning value, not a gameplay number)
 
 // Integer-hash value noise for everything that must land in the same place on every GPU and on the CPU (patches, flower drifts): landNoise()'s
 // sin()-based hash depends on the GPU's sin() accuracy. game/island/paint_noise.gd is the exact twin of these four functions.
@@ -42,7 +43,7 @@ float pm_noise(vec2 p) {
 
 // Wind-drifted, warped noise (0..1) of the large patches. Two octaves; the warp keeps the edges from looking like grid noise.
 float pm_patch_noise(vec2 xz, float t) {
-	vec2 q = xz - PM_WIND * (PM_DRIFT * t);
+	vec2 q = xz + PM_PATCH_OFFSET - PM_WIND * (PM_DRIFT * t);
 	vec2 w = vec2(pm_noise(q * 0.02 + vec2(5.2, 1.3)), pm_noise(q * 0.02 + vec2(1.7, 9.2))) - 0.5;
 	q += w * 70.0;
 	return pm_noise(q * PM_PATCH_SCALE) * 0.55 + pm_noise(q * PM_PATCH_SCALE * 2.6 + vec2(13.0, 7.0)) * 0.45;

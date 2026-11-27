@@ -13,7 +13,7 @@ func _initialize() -> void:
 
 func hide_ui(n: Node) -> void:
 	for c in n.get_children():
-		if c is CanvasLayer:
+		if c is CanvasLayer or c is Label3D:
 			c.visible = false
 		else:
 			hide_ui(c)

@@ -34,7 +34,7 @@ void vertex() {
 	float vg = mix(1.0, texture(veg_tex, (base + MAP_HALF) / (MAP_CELL * float(MAP_N))).b, use_veg);
 	float turf = smoothstep(0.72, 0.9, gn.y);
 	float drift = max(step(0.5, pm_flower_mask(base)) * step(0.15, mask) * step(0.5, turf) * step(cu.z, vg), step(0.5, force_all) * step(force_all, 1.5) + step(2.5, force_all));
-	float hs = mix(0.34, 0.55, COLOR.r) * drift * fade;
+	float hs = mix(0.42, 0.62, COLOR.r) * drift * fade;   // the heads stand above the tufts (0.25-0.45 m, x 1.5 on tall drifts)
 	hs *= step(0.01, hs);
 	float wave = meadowWave(base, PM_TIME);
 	float gust = sin(base.x * 0.12 + base.y * 0.09 + PM_TIME * 1.6);

@@ -73,11 +73,11 @@ func run(t) -> void:
 	t.check(q.all(func(n): return n > 400), "near tufts fill all four quadrants (%s)" % [q])
 
 	# The integer-hash noise: the shader and paint_noise.gd carry the same constants; the CPU twin finds drifts and patches in the stated shares.
-	for c in ["1597334677u", "3812015801u", "2246822519u", "3266489917u"]:
-		t.check(ground.contains(c), "paint_ground.gdshaderinc uses the hash constant " + c)
+	for k in ["1597334677u", "3812015801u", "2246822519u", "3266489917u"]:
+		t.check(ground.contains(k), "paint_ground.gdshaderinc uses the hash constant " + k)
 	var src := FileAccess.get_file_as_string("res://game/island/paint_noise.gd")
-	for c in ["1597334677", "3812015801", "2246822519", "3266489917"]:
-		t.check(src.contains(c), "paint_noise.gd uses the hash constant " + c)
+	for k in ["1597334677", "3812015801", "2246822519", "3266489917"]:
+		t.check(src.contains(k), "paint_noise.gd uses the hash constant " + k)
 	t.eq(PaintNoise.pm_hash(0, 0), PaintNoise.pm_hash(0, 0), "the hash is deterministic")
 	t.check(PaintNoise.pm_hash(1, 2) != PaintNoise.pm_hash(2, 1), "the hash is not symmetric")
 	var rng := RandomNumberGenerator.new()

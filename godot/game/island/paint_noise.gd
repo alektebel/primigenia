@@ -6,6 +6,7 @@ const MASK := 0xFFFFFFFF
 const WIND := Vector2(0.8, 0.6)
 const DRIFT := 0.3
 const PATCH_SCALE := 0.012
+const PATCH_OFFSET := Vector2(53.0, 732.0)   # = PM_PATCH_OFFSET in paint_ground.gdshaderinc
 
 static func pm_hash(x: int, y: int) -> int:
 	var h := ((x & MASK) * 1597334677 & MASK) ^ ((y & MASK) * 3812015801 & MASK)
@@ -26,7 +27,7 @@ static func noise(p: Vector2) -> float:
 	return lerpf(a, b, f.y)
 
 static func patch_noise(xz: Vector2, t: float) -> float:
-	var q := xz - WIND * (DRIFT * t)
+	var q := xz + PATCH_OFFSET - WIND * (DRIFT * t)
 	var w := Vector2(noise(q * 0.02 + Vector2(5.2, 1.3)), noise(q * 0.02 + Vector2(1.7, 9.2))) - Vector2(0.5, 0.5)
 	q += w * 70.0
 	return noise(q * PATCH_SCALE) * 0.55 + noise(q * PATCH_SCALE * 2.6 + Vector2(13.0, 7.0)) * 0.45
