@@ -52,6 +52,7 @@ func _swap(mi: Node) -> void:
 
 func set_grass(value: bool) -> void:
 	grass_b = value
+	_set_clutter(value)
 	for key in ["g_hi", "g_mid", "g_edge", "g_cards", "g_seed"]:
 		if not _mat_cache.has(key): continue
 		var mat: ShaderMaterial = _mat_cache[key]
@@ -63,6 +64,14 @@ func set_grass(value: bool) -> void:
 			mat.set_shader_parameter("head_color", Color(0.78, 0.72, 0.38))
 
 var _grass_shader: Shader
+var _clutter_alt := {}
+
+## Painted carpet: pebbles, sticks and cones are PBR props that read as black specks on it, so B hides that layer.
+func _set_clutter(hidden: bool) -> void:
+	for L in _layers:
+		if L["name"] != "clutter": continue
+		if not _clutter_alt.has("v"): _clutter_alt["v"] = L["max_alt"]
+		L["max_alt"] = -1.0 if hidden else _clutter_alt["v"]
 
 func _make_layers() -> void:
 	super._make_layers()

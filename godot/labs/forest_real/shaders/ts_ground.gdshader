@@ -19,8 +19,8 @@ float ts_band(vec2 p) {
 	return clamp(ts_vn(q * vec2(0.018, 0.05)) * 0.55 + ts_vn(q * vec2(0.06, 0.11) + 7.0) * 0.30 + ts_vn(p * 0.35 + 3.0) * 0.15, 0.0, 1.0);
 }
 vec3 ts_carpet(vec2 p) {
-	float t = smoothstep(0.30, 0.72, ts_band(p));
-	return mix(ts_lin(vec3(0.42, 0.74, 0.30)), ts_lin(vec3(0.70, 0.93, 0.36)), t);
+	float t = smoothstep(0.25, 0.75, ts_band(p));
+	return mix(ts_lin(vec3(0.36, 0.70, 0.26)), ts_lin(vec3(0.74, 0.96, 0.34)), t);
 }
 
 

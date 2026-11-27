@@ -10,7 +10,7 @@ uniform bool pine = false;
 uniform float ts_exposure = 1.0;
 uniform float shadow_amount = 0.0;
 uniform float band1 = 0.44;
-uniform float band2 = 0.86;
+uniform float band2 = 0.82;
 uniform float band_soft = 0.025;
 uniform float rim_dark = 0.40;
 uniform float ts_sat = 1.2;
@@ -44,8 +44,8 @@ void fragment() {
   shade = srgb(vec3(0.07,0.27,0.28));
   if (natural) { mid = srgb(vec3(0.10,0.22,0.14)); lit = srgb(vec3(0.30,0.40,0.18)); shade = srgb(vec3(0.04,0.11,0.09)); }
  } else {
-  mid = mix(srgb(vec3(0.17,0.50,0.35)), srgb(vec3(0.27,0.60,0.34)), jitter);
-  lit = mix(srgb(vec3(0.42,0.74,0.46)), srgb(vec3(0.56,0.82,0.42)), jitter);
+  mid = mix(srgb(vec3(0.22,0.57,0.38)), srgb(vec3(0.32,0.66,0.36)), jitter);
+  lit = mix(srgb(vec3(0.48,0.80,0.50)), srgb(vec3(0.62,0.88,0.44)), jitter);
   shade = mix(srgb(vec3(0.07,0.30,0.30)), srgb(vec3(0.10,0.35,0.29)), jitter);
   if (natural) { mid = mix(srgb(vec3(0.16,0.30,0.12)), srgb(vec3(0.26,0.38,0.12)), jitter); lit = mid * 1.6; shade = srgb(vec3(0.05,0.14,0.08)); }
  }
