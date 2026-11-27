@@ -139,6 +139,7 @@ func _run() -> void:
 	game = root.get_node("Game")
 	game.persist_settings = false
 	game.settings.grass = 3000
+	game.settings.first_loop = false     # FL1 made the grey-box valley the default: the soak walks the full island with its wild creatures
 	# own cache directory: the shared user://terrain can hold an island made before the route-certification terrain curation
 	var entry := TerrainCache.load_entry(TerrainCache.game_params(1), "user://terrain-secrets")
 	if entry.is_empty():
