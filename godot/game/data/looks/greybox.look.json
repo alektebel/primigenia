@@ -1,0 +1,449 @@
+{
+	"_doc": "Look map of the alpha grey-box valley (docs/plans/i1-forward-plus.md 2.6, I1-2). Metres in world x, z (island JSON decimetres / 100: data/islands/greybox.island.json). Zones apply in order. Layers: forest raises R with max(); meadow raises G with max() and carves the forest it covers (R *= 1 - strength); bank raises B; clearing raises A. After the zones G = max(G, 1 - R). Shapes: circle (r, feather), ring (r0..r1, feather), polyline (half_width, inner, feather; inner > 0 leaves the centre free: a wall band). The sim and the heights never read this file. keep_out is exported for brief 3 (scatter and props: nothing grows or lies there).",
+	"version": 1,
+	"island": "greybox",
+	"zones": [
+		{
+			"id": "outside_valley",
+			"layer": "forest",
+			"shape": "ring",
+			"x": 0,
+			"z": 0,
+			"r0": 176,
+			"r1": 100000,
+			"feather": 10,
+			"strength": 1.0
+		},
+		{
+			"id": "grazer_channel_walls",
+			"layer": "forest",
+			"shape": "polyline",
+			"pts": [
+				[
+					0,
+					0
+				],
+				[
+					-65,
+					-37.5
+				],
+				[
+					-90,
+					-60
+				],
+				[
+					-90,
+					-110
+				],
+				[
+					0,
+					-130
+				]
+			],
+			"half_width": 26,
+			"inner": 12,
+			"feather": 10,
+			"strength": 0.6
+		},
+		{
+			"id": "raider_channel_walls",
+			"layer": "forest",
+			"shape": "polyline",
+			"pts": [
+				[
+					0,
+					0
+				],
+				[
+					65,
+					-37.5
+				],
+				[
+					90,
+					-60
+				],
+				[
+					90,
+					-110
+				],
+				[
+					0,
+					-130
+				]
+			],
+			"half_width": 26,
+			"inner": 12,
+			"feather": 10,
+			"strength": 0.6
+		},
+		{
+			"id": "pass_channel_walls",
+			"layer": "forest",
+			"shape": "polyline",
+			"pts": [
+				[
+					0,
+					0
+				],
+				[
+					0,
+					-165
+				],
+				[
+					0,
+					-195
+				],
+				[
+					0,
+					-225
+				],
+				[
+					0,
+					-265
+				],
+				[
+					0,
+					-285
+				],
+				[
+					-100,
+					-350
+				],
+				[
+					-300,
+					-550
+				]
+			],
+			"half_width": 20,
+			"inner": 8,
+			"feather": 8,
+			"strength": 0.7
+		},
+		{
+			"id": "home_floor",
+			"layer": "meadow",
+			"shape": "circle",
+			"x": 0,
+			"z": 0,
+			"r": 40,
+			"feather": 22,
+			"strength": 1.0
+		},
+		{
+			"id": "grazer_hollow_floor",
+			"layer": "meadow",
+			"shape": "circle",
+			"x": -65,
+			"z": -37.5,
+			"r": 40,
+			"feather": 22,
+			"strength": 1.0
+		},
+		{
+			"id": "raider_hollow_floor",
+			"layer": "meadow",
+			"shape": "circle",
+			"x": 65,
+			"z": -37.5,
+			"r": 40,
+			"feather": 22,
+			"strength": 1.0
+		},
+		{
+			"id": "grazer_channel_floor",
+			"layer": "meadow",
+			"shape": "polyline",
+			"pts": [
+				[
+					0,
+					0
+				],
+				[
+					-65,
+					-37.5
+				],
+				[
+					-90,
+					-60
+				],
+				[
+					-90,
+					-110
+				],
+				[
+					0,
+					-130
+				]
+			],
+			"half_width": 10,
+			"inner": 0.0,
+			"feather": 8,
+			"strength": 1.0
+		},
+		{
+			"id": "raider_channel_floor",
+			"layer": "meadow",
+			"shape": "polyline",
+			"pts": [
+				[
+					0,
+					0
+				],
+				[
+					65,
+					-37.5
+				],
+				[
+					90,
+					-60
+				],
+				[
+					90,
+					-110
+				],
+				[
+					0,
+					-130
+				]
+			],
+			"half_width": 10,
+			"inner": 0.0,
+			"feather": 8,
+			"strength": 1.0
+		},
+		{
+			"id": "pass_channel_floor",
+			"layer": "meadow",
+			"shape": "polyline",
+			"pts": [
+				[
+					0,
+					0
+				],
+				[
+					0,
+					-165
+				],
+				[
+					0,
+					-195
+				],
+				[
+					0,
+					-225
+				],
+				[
+					0,
+					-265
+				],
+				[
+					0,
+					-285
+				],
+				[
+					-100,
+					-350
+				],
+				[
+					-300,
+					-550
+				]
+			],
+			"half_width": 6,
+			"inner": 0.0,
+			"feather": 6,
+			"strength": 1.0
+		},
+		{
+			"id": "pond_bank",
+			"layer": "bank",
+			"shape": "circle",
+			"x": 0,
+			"z": 40,
+			"r": 9,
+			"feather": 5,
+			"strength": 1.0
+		},
+		{
+			"id": "sinkhole_rim",
+			"layer": "bank",
+			"shape": "circle",
+			"x": 13,
+			"z": -149,
+			"r": 8,
+			"feather": 4,
+			"strength": 0.8
+		},
+		{
+			"id": "half_see_knoll_clearing",
+			"layer": "clearing",
+			"shape": "circle",
+			"x": 0,
+			"z": -65,
+			"r": 22,
+			"feather": 10,
+			"strength": 1.0
+		},
+		{
+			"id": "pass_guard_clearing",
+			"layer": "clearing",
+			"shape": "circle",
+			"x": 5,
+			"z": -174,
+			"r": 22,
+			"feather": 8,
+			"strength": 0.8
+		}
+	],
+	"keep_out": [
+		{
+			"id": "nest",
+			"shape": "circle",
+			"x": 0,
+			"z": 0,
+			"r": 15
+		},
+		{
+			"id": "mark_grazer_hollow",
+			"shape": "circle",
+			"x": -65,
+			"z": -37.5,
+			"r": 12
+		},
+		{
+			"id": "mark_raider_hollow",
+			"shape": "circle",
+			"x": 65,
+			"z": -37.5,
+			"r": 12
+		},
+		{
+			"id": "mark_far_grey_needle",
+			"shape": "circle",
+			"x": 0,
+			"z": -500,
+			"r": 12
+		},
+		{
+			"id": "mark_pass_guard",
+			"shape": "circle",
+			"x": 5,
+			"z": -174,
+			"r": 20
+		},
+		{
+			"id": "mark_pass_out",
+			"shape": "circle",
+			"x": 0,
+			"z": -250,
+			"r": 12
+		},
+		{
+			"id": "mark_ledge_lip",
+			"shape": "circle",
+			"x": 11,
+			"z": -174,
+			"r": 12
+		},
+		{
+			"id": "mark_sinkhole",
+			"shape": "circle",
+			"x": 13,
+			"z": -149,
+			"r": 12
+		},
+		{
+			"id": "channel_grazer",
+			"shape": "polyline",
+			"pts": [
+				[
+					0,
+					0
+				],
+				[
+					-65,
+					-37.5
+				],
+				[
+					-90,
+					-60
+				],
+				[
+					-90,
+					-110
+				],
+				[
+					0,
+					-130
+				]
+			],
+			"half_width": 4
+		},
+		{
+			"id": "channel_raider",
+			"shape": "polyline",
+			"pts": [
+				[
+					0,
+					0
+				],
+				[
+					65,
+					-37.5
+				],
+				[
+					90,
+					-60
+				],
+				[
+					90,
+					-110
+				],
+				[
+					0,
+					-130
+				]
+			],
+			"half_width": 4
+		},
+		{
+			"id": "channel_pass",
+			"shape": "polyline",
+			"pts": [
+				[
+					0,
+					0
+				],
+				[
+					0,
+					-165
+				],
+				[
+					0,
+					-195
+				],
+				[
+					0,
+					-225
+				],
+				[
+					0,
+					-265
+				],
+				[
+					0,
+					-285
+				],
+				[
+					-100,
+					-350
+				],
+				[
+					-300,
+					-550
+				]
+			],
+			"half_width": 4
+		}
+	]
+}

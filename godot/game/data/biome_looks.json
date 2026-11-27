@@ -1,0 +1,26 @@
+{
+	"_doc": "Biome look recipes (docs/plans/world-look.md section 1, I1-2). Layer weights are starting values before the per-pixel rules in terrain_lit.gdshader; the rules (rule_*) are strengths 0..1 of the rule named. Every number is a starting value checked by the owner on the RTX (docs/briefs/i1-2-ground.md). Layer ids: grass 0, forest_floor 1, rock 2, moss 3, mud 4, pebbles 5, litter 6, dry_soil 7 (godot/game/textures/ground, tools/bake_ground_textures.py).",
+	"version": 1,
+	"layers": ["grass", "forest_floor", "rock", "moss", "mud", "pebbles", "litter", "dry_soil"],
+	"look_map": {"max_texture": 1024, "min_texel_m": 2.0, "blur_m": 15.0, "warp_m": 5.0},
+	"forest": {
+		"biomes": ["jungle", "dry_forest"],
+		"canopy_forest_min": 0.5,
+		"layers": {"forest_floor": 0.55, "litter": 0.3, "moss": 0.1, "rock": 0.05},
+		"rule_litter_canopy": 0.6,
+		"rule_moss_moisture": 0.7,
+		"rule_mud_wet": 0.5,
+		"rule_rock_slope": 0.5,
+		"rock_slope_deg": 35.0
+	},
+	"meadow": {
+		"biomes": ["meadow", "scrub"],
+		"layers": {"grass": 0.82, "dry_soil": 0.06, "pebbles": 0.02, "rock": 0.02},
+		"rule_dry_convex": 0.45,
+		"rule_pebbles_flow": 0.4,
+		"rule_rock_slope": 0.35
+	},
+	"bank": {
+		"layers": {"mud": 0.5, "pebbles": 0.4, "moss": 0.1}
+	}
+}
