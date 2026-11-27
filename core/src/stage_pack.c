@@ -76,6 +76,7 @@ uint64_t cp_stage_pack_hash(const CpStageWorld *w){
         const CpStageBot *b=&p->bot[k];
         for(int i=0;i<4;i++)hu(&h,b->rng.s[i]);
         hu(&h,(uint32_t)b->kind);hu(&h,(uint32_t)b->spam_move);hu(&h,(uint32_t)b->delay);hu(&h,(uint32_t)b->reaction);hu(&h,(uint32_t)b->ranged_commit);hu(&h,(uint32_t)b->timer);
+        hu(&h,(uint32_t)b->sidestep_first);hu(&h,(uint32_t)b->stalk_t);hu(&h,(uint32_t)b->stalk_sw);hu(&h,(uint32_t)b->stalk_dir);hu(&h,(uint32_t)b->fo_atk);hu(&h,(uint32_t)b->side_st);hu(&h,(uint32_t)b->side_t);hu(&h,(uint32_t)b->patience_lo);hu(&h,(uint32_t)b->patience_n);
     }
     return h;
 }

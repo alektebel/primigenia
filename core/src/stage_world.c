@@ -952,6 +952,12 @@ int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
     w->hash=cp_stage_hash(w);
     return 0;
 }
+/* faceoff-3: how long a species stalks before it attacks (ticks at 10 Hz; starting values, tests/test_faceoff.c): aggressive 10..19, territorial 10..25, timid 25..40 */
+static void bot_temper(CpBot *b,int temperament){
+    if(temperament==CP_STAGE_AGGRESSIVE){b->patience_lo=10;b->patience_n=CB_FO_BOT_PAT_AGGR_N;}
+    else if(temperament==CP_STAGE_TERRITORIAL){b->patience_lo=10;b->patience_n=16;}
+    else{b->patience_lo=25;b->patience_n=16;}
+}
 static void bot_store(CpStageBot *s,const CpBot *b){
     s->rng=b->rng;
     s->kind=b->kind;
@@ -960,6 +966,8 @@ static void bot_store(CpStageBot *s,const CpBot *b){
     s->reaction=b->reaction;
     s->ranged_commit=b->ranged_commit;
     s->timer=b->timer;
+    s->sidestep_first=b->sidestep_first;s->stalk_t=b->stalk_t;s->stalk_sw=b->stalk_sw;s->stalk_dir=b->stalk_dir;
+    s->fo_atk=b->fo_atk;s->side_st=b->side_st;s->side_t=b->side_t;s->patience_lo=b->patience_lo;s->patience_n=b->patience_n;
 }
 static CpBot bot_load(const CpStageBot *s){
     CpBot b={
@@ -973,6 +981,8 @@ static CpBot bot_load(const CpStageBot *s){
     b.reaction=s->reaction;
     b.ranged_commit=s->ranged_commit;
     b.timer=s->timer;
+    b.sidestep_first=s->sidestep_first;b.stalk_t=s->stalk_t;b.stalk_sw=s->stalk_sw;b.stalk_dir=s->stalk_dir;
+    b.fo_atk=s->fo_atk;b.side_st=s->side_st;b.side_t=s->side_t;b.patience_lo=s->patience_lo;b.patience_n=s->patience_n;
     return b;
 }
 /* ---- A108 pack in the fight ----
@@ -1039,6 +1049,7 @@ static int pack_join(CpStageWorld *w,int k){
     int kind=w->setup.wild[i].bot;
     if(kind<0)kind=CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TERRITORIAL?BOT_GREEDY:BOT_COUNTER;
     bot_init(&b,kind,w->setup.seed+1+0x9E3779B1u*(uint32_t)(i+2));   /* its own stream: nothing the wild or the world draws changes */
+    bot_temper(&b,CP_STAGE_SPECIES[e->species].temperament);
     bot_store(&pk->bot[k],&b);
     pk->cidx[k]=ci;
     pk->mode[k]=CP_PACK_FIGHT;
@@ -1159,6 +1170,7 @@ static void start(CpStageWorld *w,int index){
     int kind=w->setup.wild[index].bot;
     if(kind<0)kind=CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TERRITORIAL?BOT_GREEDY:BOT_COUNTER;
     bot_init(&b,kind,w->setup.seed+1);
+    bot_temper(&b,CP_STAGE_SPECIES[e->species].temperament);
     bot_store(&w->bot,&b);
     if(w->ledger.enabled&&w->order.verb==CP_STAGE_ATTACK)cp_stage_lineage_award(w,CP_DEED_FIGHTS,1,index+1);
     w->active=index;
@@ -2406,6 +2418,8 @@ uint64_t cp_stage_hash(const CpStageWorld *w){
     u32(&h,w->bot.reaction);
     u32(&h,w->bot.ranged_commit);
     u32(&h,w->bot.timer);
+    u32(&h,w->bot.sidestep_first);u32(&h,w->bot.stalk_t);u32(&h,w->bot.stalk_sw);u32(&h,w->bot.stalk_dir);
+    u32(&h,w->bot.fo_atk);u32(&h,w->bot.side_st);u32(&h,w->bot.side_t);u32(&h,w->bot.patience_lo);u32(&h,w->bot.patience_n);
     if(w->started){
         uint64_t combat=cp_combat_hash(&w->combat);
         u32(&h,(uint32_t)combat);
@@ -3050,6 +3064,7 @@ uint64_t cp_stage_layout(void){
     LAY(CpCombatLoadout,slot);LAY(CpCombatLoadout,sig_slot);LAY(CpCombatLoadout,pad);LAY(CpCombatLoadout,known);
     LAY(CpStageBot,rng);LAY(CpStageBot,kind);LAY(CpStageBot,spam_move);LAY(CpStageBot,delay);
     LAY(CpStageBot,reaction);LAY(CpStageBot,ranged_commit);LAY(CpStageBot,timer);
+    LAY(CpStageBot,sidestep_first);LAY(CpStageBot,stalk_t);LAY(CpStageBot,stalk_sw);LAY(CpStageBot,stalk_dir);LAY(CpStageBot,fo_atk);LAY(CpStageBot,side_st);LAY(CpStageBot,side_t);LAY(CpStageBot,patience_lo);LAY(CpStageBot,patience_n);
     LAY(CpStageMotion,jog_k);LAY(CpStageMotion,sprint_k);LAY(CpStageMotion,wild_k);LAY(CpStageMotion,accel);
     LAY(CpStageMotion,brake);LAY(CpStageMotion,ease);LAY(CpStageMotion,turn_k);LAY(CpStageMotion,turn_min);
     LAY(CpStageMotion,turn_max);LAY(CpStageMotion,grip);LAY(CpStageMotion,pivot_k);LAY(CpStageMotion,pivot_mul);

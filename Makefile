@@ -1041,7 +1041,7 @@ godot-first-loop-valley-check: godot
 
 # faceoff-2 (tracker test FO1): the face-off rules of the C fight, with the old-rules table next to the new one
 .PHONY: faceoff-test
-$(BUILD)/faceoff_test: tests/test_faceoff.c $(HDRS) $(BUILD)/libcpore.a
-	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+$(BUILD)/faceoff_test: tests/test_faceoff.c apps/combat_bots.h $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) -Iapps $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 faceoff-test: $(BUILD)/faceoff_test
 	nice -n 10 ./$(BUILD)/faceoff_test

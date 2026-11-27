@@ -38,6 +38,7 @@ func run(t) -> void:
 	_runner_fight(t)
 	_rejections(t)
 	_kiter(t)
+	_faceoff(t)
 	_export(t)
 	_determinism(t)
 	_presets(t)
@@ -135,6 +136,66 @@ func _kiter(t) -> void:
 			worst_hi = maxf(worst_hi, g)
 	t.check(worst_lo > 6.0 and worst_hi < 14.0, "the kiter keeps the player about 8-12 m away (centre gap %.1f..%.1f)" % [worst_lo, worst_hi])
 	s.free_all()
+
+## A164 face-off counters (faceoff-3): a scripted fight against a Garfio and an Espinodo. The counters equal what C reports: every fighter tick is in exactly one
+## band and one mode, the wind-up histogram keys are the lengths C runs the move with (`ticks[0]`) and its count is the number of wind-ups C began, the wild fighter
+## faces away at most 2 % and stalks inside the circle band, and the CSV carries the section.
+func _faceoff(t) -> void:
+	for kind in ["Garfio", "Espinodo", "Rondo"]:
+		var s := Session.new()
+		var err: String = s.start(_genome(), [{"kind": kind, "x": 0.0, "z": 9.0}])
+		t.eq(err, "", "%s: the ring builds" % kind)
+		var ref := {"ticks": 0, "winds": 0, "wind_len": {}, "prev_phase": 0, "prev_move": -1, "bands": [0, 0, 0, 0]}
+		var presses := {}
+		for k in 80:
+			presses[2 + k * 12] = 0       # the starter presses its first slot about every 1.2 s, so it fights back and the fight runs on
+		for k in 900:
+			if presses.has(k) and s.stage.cur.get("active", -1) >= 0:
+				s.press_slot(0)
+			s.stage.step_ticks(1)
+			var cur: Dictionary = s.stage.cur
+			if int(cur.get("active", -1)) < 0:
+				ref.prev_phase = 0
+				continue
+			for f in cur.combat.fighters:
+				if int(f.get("world_id", -1)) != 1 or not bool(f.alive):
+					continue
+				ref.ticks += 1
+				ref.bands[int(f.band)] += 1
+				var ph := int(f.phase)
+				var mv := int(f.move)
+				if ph == 1 and (int(ref.prev_phase) != 1 or int(ref.prev_move) != mv) and mv != 2 and mv != 5 and mv != 12:
+					ref.winds += 1
+					var n := int((f.ticks as Array)[0])
+					ref.wind_len[n] = int(ref.wind_len.get(n, 0)) + 1
+				ref.prev_phase = ph
+				ref.prev_move = mv
+		var tr = s.tracker
+		t.check(tr.fo.has(1) and tr.fo.has(0), "%s: the tracker has a face-off row for the player and the wild fighter" % kind)
+		if not tr.fo.has(1):
+			s.free_all()
+			continue
+		var row: Dictionary = tr.fo[1]
+		t.eq(int(row.ticks), int(ref.ticks), "%s: the wild fighter's face-off ticks equal the C ticks (%d)" % [kind, ref.ticks])
+		t.eq(row.bands, ref.bands, "%s: time in each band equals the C band of every tick %s" % [kind, ref.bands])
+		var msum := 0
+		for m in row.modes:
+			msum += int(m)
+		t.eq(msum, int(row.ticks), "%s: every tick is in exactly one mode" % kind)
+		t.eq(int(row.winds), int(ref.winds), "%s: the wind-up count equals the wind-ups C began (%d)" % [kind, ref.winds])
+		t.eq(row.wind, ref.wind_len, "%s: the wind-up lengths are C's own ticks %s" % [kind, ref.wind_len])
+		for len in row.wind:
+			t.check(int(len) >= 3, "%s: no wind-up shorter than 0.3 s (%d ticks)" % [kind, int(len)])
+		t.check(tr.fo_rate(1, "away") <= 2.0, "%s: the wild fighter faces away %.2f %% (<= 2 %%)" % [kind, tr.fo_rate(1, "away")])
+		t.check(tr.fo_rate(1, "back") <= 3.0, "%s: the wild fighter moves backward %.2f %% (<= 3 %%)" % [kind, tr.fo_rate(1, "back")])
+		if int(row.stalk) >= 30:
+			t.check(tr.fo_rate(1, "stalk_band") >= 70.0, "%s: %.0f %% of the stalk ticks are in the circle band (%d ticks)" % [kind, tr.fo_rate(1, "stalk_band"), row.stalk])
+			t.check(tr.fo_rate(1, "stalk_speed") >= 0.35, "%s: the stalk moves at %.2f rad/s around the player" % [kind, tr.fo_rate(1, "stalk_speed")])
+		t.check(tr.fo_lines().size() >= 2, "%s: the HUD has a face-off line per fighter" % kind)
+		var csv: String = tr.to_csv()
+		t.check(csv.contains(Tracker.CSV_FO_HEAD), "%s: the CSV carries the face-off section" % kind)
+		print("faceoff ring %s: wild %s | %s" % [kind, tr.fo_lines()[tr.fo_lines().size() - 1], tr.summary_line()])
+		s.free_all()
 
 func _export(t) -> void:
 	var s := Session.new()

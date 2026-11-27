@@ -27,8 +27,30 @@ typedef struct {
     int      reaction;       /* COUNTER/SPAM: sees a wind-up once it is this many
                                 ticks old (default 2, i.e. 200 ms)                  */
     int      ranged_commit;  /* keep a selected shot through its turn/approach     */
-    int      timer;          /* BOT_RANDOM: ticks until the next re-roll            */
+    int      timer;          /* BOT_RANDOM: ticks until the next re-roll; every other kind under fo_on: the back-dodge cooldown */
+    /* A164 faceoff-3: the wild face-off layer. Used only for a fighter with fo_on (arena bots and goldens never read them). */
+    int      sidestep_first; /* an engage move (charge, pounce, peck) is preceded by a lateral dodge and a 3-tick hold facing the foe: FL3's telegraph */
+    int      stalk_t;        /* patience: ticks of stalking left before an attack attempt (-1: draw it when the foe is in the stalk band, 0: attack now) */
+    int      stalk_sw;       /* ticks until the stalk circles the other way                                        */
+    int      stalk_dir;      /* +1 left of the line to the foe, -1 right, 0 not drawn yet                          */
+    int      fo_atk;         /* ticks an attack order has been closing in (0: none); past CB_FO_BOT_CLOSE_MAX the bot gives up and stalks */
+    int      side_st;        /* sidestep_first: 0 idle, 1 dodge ordered, 2 holding                                 */
+    int      side_t;         /* sidestep_first: hold ticks left                                                    */
+    int      patience_lo, patience_n;   /* stalk patience is drawn from patience_lo .. patience_lo + patience_n - 1 ticks (0, 0: by kind: greedy 10..25, others 25..40) */
 } CpBot;
+
+/* Face-off layer starting values (docs/briefs/faceoff-3.md); every one is checked by tests/test_faceoff.c. */
+#define CB_FO_BOT_STALK_GAP     4.0f   /* surface gap a melee stalk circles at: the middle of the circle band (strike band edge about 2 m, circle band to 6 m) */
+#define CB_FO_BOT_STALK_SLACK   1.5f   /* the stalk band is the stalk gap plus this: patience counts down inside it only                */
+#define CB_FO_BOT_PATIENCE_LO   10     /* ticks of stalking before an attack attempt: territorial/greedy draw 10..25, timid/counter 25..40  */
+#define CB_FO_BOT_PATIENCE_MID  25
+#define CB_FO_BOT_PATIENCE_HI   40
+#define CB_FO_BOT_PAT_AGGR_N    10     /* aggressive creatures (Garfio): 10..19 ticks, the shortest stalk                                                */
+#define CB_FO_BOT_SWITCH_LO     15     /* the stalk circles the other way every 15..30 ticks (1.5-3 s)                                    */
+#define CB_FO_BOT_SWITCH_HI     30
+#define CB_FO_BOT_CLOSE_MAX     60     /* an attack order that has not begun after 6 s is dropped                                          */
+#define CB_FO_BOT_HOLD          3      /* sidestep_first: ticks facing the foe between the dodge and the engage move                       */
+#define CB_FO_BOT_BACK_CD       15     /* ticks between two back dodges of a ranged bot                                                      */
 
 /* New bleed contributes new_timer-1 ticks; existing timer is future damage. */
 int bot_bleed_gain(int new_timer, int remaining_ticks);

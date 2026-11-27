@@ -22,7 +22,7 @@
 #define CP_STAGE_GRACE_TICKS 600 /* 60 seconds at 10 Hz */
 #define CP_STAGE_WAKE_RADIUS 6.f
 #define CP_STAGE_WAKE_TICKS 150 /* 15 seconds since the last approach */
-#define CP_STAGE_SNAPSHOT_VERSION 19   /* 19: face-off (CpCombatCreature fo_on, lock, fo_mode, hurt_t, back_t, ret_t, lost_t, circle_gap, lunge; 18 is FL2's); 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
+#define CP_STAGE_SNAPSHOT_VERSION 19   /* 19: face-off (CpStageBot sidestep_first, stalk_t, stalk_sw, stalk_dir, fo_atk, side_st, side_t from faceoff-3; CpCombatCreature fo_on, lock, fo_mode, hurt_t, back_t, ret_t, lost_t, circle_gap, lunge; 18 is FL2's); 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
 /* A31 fall damage: 10 HP per metre beyond the safe drop, capped at 60 % of max HP unless the fall is free (air above 2x the safe drop). */
 #define CP_FALL_CAP_PERMILLE 600
 #define CP_FALL_FREE_X 2
@@ -172,6 +172,7 @@ typedef struct {
 typedef struct {
     CpRng rng;
     int32_t kind,spam_move,delay,reaction,ranged_commit,timer;
+    int32_t sidestep_first,stalk_t,stalk_sw,stalk_dir,fo_atk,side_st,side_t,patience_lo,patience_n;   /* faceoff-3: the wild face-off layer (apps/combat_bots.h) */
 } CpStageBot;
 /* A trunk that matters to the sim (island-realism plan 4.3; core/src/flora_place.c): a circle obstacle, placed once from the vegetation maps. */
 typedef struct CpStageTrunk {

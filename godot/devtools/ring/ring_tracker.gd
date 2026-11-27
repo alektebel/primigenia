@@ -31,6 +31,12 @@ const DT := 0.1
 const FLED_TICKS := 25          ## starting value: no cycle this long after the press and the gap grew = the target ran (test: dummy 0 cancels, runner some)
 const STUCK_TICKS := 15         ## starting value: standing still this long, out of reach, with the target not moving away = "path blocked"
 const FLED_GAIN := 1.0          ## m the gap must have grown to call it a flight
+const FO_MODES := ["free", "hold", "circle", "flee"]      ## CB_FO_* of core/include/cpore/combat.h
+const FO_BANDS := ["grapple", "strike", "circle", "run-in"]    ## CB_FOB_*
+const FO_BACK_SPEED := 0.5      ## m/s: moving away from the target faster than this is backward motion (docs/plans/faceoff.md section 4)
+const MV_GUARD := 2
+const MV_DODGE := 5
+const MV_CURL := 12
 const REASONS := ["target left range", "target fled", "out of stamina", "cooldown", "path blocked", "mode wrong",
 	"interrupted", "replaced", "target gone", "fight ended"]
 const MOVE_NAMES := ["bite", "charge", "guard", "spit", "tail strike", "dodge", "claw swipe", "peck", "pounce", "quill volley", "roar",
@@ -49,6 +55,9 @@ var pending: Dictionary = {}          ## the press (explicit or implicit) waitin
 var cycle: Dictionary = {}            ## the cycle in progress, {} = none
 var fight: Dictionary = {}            ## the fight in progress, {} = none
 var presses_total := 0
+## A164 face-off counters (faceoff-3), one dictionary per fighter (key = world id, 0 = the player), over every tick it fought under the face-off rules.
+var fo: Dictionary = {}
+var _prev_fo: Dictionary = {}          ## world id -> {x, z, ang} of the fighter on the previous tick (velocity and angular speed come from it)
 var _prev_fighter: Dictionary = {}
 var _fight_no := 0
 var _last_tick := -1
@@ -117,6 +126,10 @@ func feed(prev: Dictionary, cur: Dictionary, sent: Dictionary) -> void:
 	var fighters: Array = combat.get("fighters", [])
 	var evs: Array = combat.get("events", [])
 	var f0: Dictionary = fighters[0] if active >= 0 and fighters.size() > 0 else {}
+	if active >= 0:
+		_feed_faceoff(fighters)
+	else:
+		_prev_fo.clear()
 	var foe_id := active + 1 if active >= 0 else int(pending.get("target", -1))
 	if foe_id <= 0 and not fight.is_empty():
 		foe_id = int(fight.foe)
@@ -216,6 +229,146 @@ func feed(prev: Dictionary, cur: Dictionary, sent: Dictionary) -> void:
 	elif active >= 0 and not fight.is_empty():
 		fight.last_tick = tick
 	_prev_fighter = f0
+
+# --- face-off counters (A164, docs/plans/faceoff.md section 4) -----------------------------------------------------
+
+func _fo_row(id: int) -> Dictionary:
+	if not fo.has(id):
+		fo[id] = {"id": id, "kind": "player" if id == 0 else _foe_name(id), "ticks": 0, "away_n": 0, "away": 0, "back_n": 0, "back": 0,
+			"wind": {}, "winds": 0, "bands": [0, 0, 0, 0], "modes": [0, 0, 0, 0], "stalk": 0, "stalk_in_band": 0, "stalk_ang": 0.0, "fights": 0}
+	return fo[id]
+
+## The ticks the facing and backward counts leave out, as in tests/test_faceoff.c: a flee, a dodge, the overshoot, fear, helplessness, and the committed
+## ticks of an attack (active, recovery) where the body is frozen on purpose.
+static func fo_excluded(f: Dictionary) -> bool:
+	if int(f.get("fo_mode", 0)) == 3 or int(f.get("move", -1)) == MV_DODGE or int(f.get("over", 0)) > 0 or int(f.get("fear", 0)) > 0 or int(f.get("stun", 0)) > 0:
+		return true
+	var ph := int(f.get("phase", 0))
+	var mv := int(f.get("move", -1))
+	if mv < 0 and ph == PH_RECOVERY:
+		return true
+	return (ph == PH_ACTIVE or ph == PH_RECOVERY) and mv != MV_GUARD and mv != MV_CURL
+
+func _feed_faceoff(fighters: Array) -> void:
+	var by_id := {}
+	for f in fighters:
+		if bool(f.get("alive", false)) and int(f.get("world_id", -1)) >= 0:
+			by_id[int(f.world_id)] = f
+	var now := {}
+	for id in by_id:
+		var f: Dictionary = by_id[id]
+		if not bool(f.get("fo_on", false)):
+			continue
+		var lk := int(f.get("lock", -1))
+		if lk < 0 or not by_id.has(lk):
+			continue
+		var t: Dictionary = by_id[lk]
+		var row := _fo_row(int(id))
+		var pos := Vector2(float(f.x), float(f.z))
+		var d := Vector2(float(t.x), float(t.z)) - pos
+		var dist := d.length()
+		var u := d / dist if dist > 1e-4 else Vector2(float(f.fx), float(f.fz))
+		var ang := atan2(pos.y - float(t.z), pos.x - float(t.x))
+		now[int(id)] = {"x": pos.x, "z": pos.y, "ang": ang, "mode": int(f.fo_mode), "phase": int(f.phase), "move": int(f.move)}
+		row.ticks += 1
+		var band := int(f.get("band", -1))
+		if band >= 0 and band < 4:
+			row.bands[band] += 1
+		var mode := int(f.get("fo_mode", 0))
+		if mode >= 0 and mode < 4:
+			row.modes[mode] += 1
+		# a wind-up begins: its length is what C runs it with (phase_length at the first wind-up tick)
+		var ph := int(f.phase)
+		var pv: Dictionary = _prev_fo.get(int(id), {})
+		if ph == PH_WINDUP and (pv.is_empty() or int(pv.phase) != PH_WINDUP or int(pv.move) != int(f.move)) and not (int(f.move) == MV_GUARD or int(f.move) == MV_DODGE or int(f.move) == MV_CURL):
+			var n := int(f.get("phase_length", 0))
+			row.wind[n] = int(row.wind.get(n, 0)) + 1
+			row.winds += 1
+		# facing away and backward motion, over the ticks the plan counts
+		if not fo_excluded(f):
+			row.away_n += 1
+			if float(f.fx) * u.x + float(f.fz) * u.y < 0.0:
+				row.away += 1
+			if not pv.is_empty() and dist > 0.05:
+				var v := (pos - Vector2(float(pv.x), float(pv.z))) / DT
+				row.back_n += 1
+				if -(v.dot(u)) > FO_BACK_SPEED:
+					row.back += 1
+		# stalk: the circle mode, its band and the angular speed around the target
+		if mode == 2:
+			row.stalk += 1
+			if band == 2:
+				row.stalk_in_band += 1
+			if not pv.is_empty() and int(pv.mode) == 2:
+				var da := ang - float(pv.ang)
+				if da > PI:
+					da -= TAU
+				elif da < -PI:
+					da += TAU
+				row.stalk_ang += absf(da) / DT
+	_prev_fo = now
+
+func fo_rate(id: int, what: String) -> float:
+	if not fo.has(id):
+		return 0.0
+	var r: Dictionary = fo[id]
+	match what:
+		"away":
+			return 100.0 * float(r.away) / maxf(float(r.away_n), 1.0)
+		"back":
+			return 100.0 * float(r.back) / maxf(float(r.back_n), 1.0)
+		"stalk_band":
+			return 100.0 * float(r.stalk_in_band) / maxf(float(r.stalk), 1.0)
+		"stalk_speed":
+			return float(r.stalk_ang) / maxf(float(r.stalk), 1.0)
+	return 0.0
+
+static func wind_text(w: Dictionary) -> String:
+	var keys := w.keys()
+	keys.sort()
+	var parts := PackedStringArray()
+	for k in keys:
+		parts.append("%d:%d" % [int(k), int(w[k])])
+	return " ".join(parts) if not parts.is_empty() else "-"
+
+## HUD lines: one per fighter that fought under the face-off rules.
+func fo_lines() -> PackedStringArray:
+	var out := PackedStringArray()
+	var ids := fo.keys()
+	ids.sort()
+	for id in ids:
+		var r: Dictionary = fo[id]
+		out.append("face-off %s: away %.1f%% back %.1f%% | wind-ups %s | bands g/s/c/r %d/%d/%d/%d | stalk %d ticks %.0f%% in band %.2f rad/s | flee %d" % [
+			r.kind, fo_rate(int(id), "away"), fo_rate(int(id), "back"), wind_text(r.wind), r.bands[0], r.bands[1], r.bands[2], r.bands[3],
+			r.stalk, fo_rate(int(id), "stalk_band"), fo_rate(int(id), "stalk_speed"), r.modes[3]])
+	return out
+
+## The mode a fighter shows on the overlay: what its body is doing, read the way a player reads it.
+static func fo_mode_name(f: Dictionary) -> String:
+	if int(f.get("fo_mode", 0)) == 3:
+		return "flee"
+	var ph := int(f.get("phase", 0))
+	if ph != PH_IDLE and int(f.get("move", -1)) >= 0 and int(f.get("move", -1)) != MV_GUARD and int(f.get("move", -1)) != MV_DODGE:
+		return "attack"
+	if int(f.get("fo_mode", 0)) == 2:
+		return "stalk"
+	return "hold"
+
+const CSV_FO_HEAD := "fighter,kind,ticks,away_pct,back_pct,windups,windup_lengths,band_grapple,band_strike,band_circle,band_runin,mode_free,mode_hold,mode_circle,mode_flee,stalk_ticks,stalk_in_band_pct,stalk_rad_s"
+
+func fo_csv_lines() -> PackedStringArray:
+	var out := PackedStringArray()
+	if fo.is_empty():
+		return out
+	out.append(CSV_FO_HEAD)
+	var ids := fo.keys()
+	ids.sort()
+	for id in ids:
+		var r: Dictionary = fo[id]
+		out.append("%d,%s,%d,%.2f,%.2f,%d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.1f,%.2f" % [id, r.kind, r.ticks, fo_rate(int(id), "away"), fo_rate(int(id), "back"), r.winds,
+			wind_text(r.wind).replace(" ", ";"), r.bands[0], r.bands[1], r.bands[2], r.bands[3], r.modes[0], r.modes[1], r.modes[2], r.modes[3], r.stalk,
+			fo_rate(int(id), "stalk_band"), fo_rate(int(id), "stalk_speed")])
+	return out
 
 func _no_shot_in_flight(combat: Dictionary) -> bool:
 	for p in combat.get("projectiles", []):
@@ -418,6 +571,8 @@ func lines() -> PackedStringArray:
 	out.append("total: press %d  start %d  land %d  miss %d  cancel %d  hits taken %d" % [t.presses, t.started, t.landed, t.missed, t.cancelled, t.hits_taken])
 	for f in fights.slice(maxi(0, fights.size() - 3)):
 		out.append("fight %d vs %s: %s in %.1fs  hits taken %d  dmg dealt %.0f" % [f.no, f.kind, f.outcome, f.time_s, f.hits_taken, f.damage_dealt])
+	for l in fo_lines():
+		out.append(l)
 	if not fight.is_empty():
 		out.append("fight %d vs %s: running %.1fs  hits taken %d" % [fight.no, fight.kind, float(_last_tick - int(fight.tick0)) * DT, fight.hits_taken])
 	return out
@@ -464,6 +619,10 @@ func to_csv() -> String:
 	out.append("fight,foe,outcome,time_s,time_to_kill_s,hits_taken,damage_taken,damage_dealt,gap_at_start_m")
 	for f in fights:
 		out.append("%d,%s,%s,%.1f,%.1f,%d,%.1f,%.1f,%.2f" % [f.no, f.kind, f.outcome, f.time_s, f.time_to_kill_s, f.hits_taken, f.damage_taken, f.damage_dealt, f.gap0])
+	var fl := fo_csv_lines()
+	if not fl.is_empty():
+		out.append("")
+		out.append_array(fl)
 	return "\n".join(out) + "\n"
 
 ## Writes <dir>/<stamp>.csv and <stamp>.txt (the one-line summary). Returns the csv path, or "" when it could not be written.

@@ -491,7 +491,37 @@ func _draw_overlays() -> void:
 		var goal := Vector2(float(e.goal_x), float(e.goal_z)) - Vector2(float(e.x), float(e.z))
 		if float(e.speed) > 0.3 and goal.length() > 0.5 and away.dot(goal) > 0.0:
 			_seg(here, Vector3(float(e.goal_x), 0.06, float(e.goal_z)), Color(1.0, 0.35, 0.2))
+	_draw_faceoff(cur, p3)
 	_ov_mesh.surface_end()
+
+const COL_BAND := [Color(1.0, 0.3, 0.3, 0.9), Color(1.0, 0.7, 0.2, 0.9), Color(0.5, 0.9, 0.5, 0.8), Color(0.5, 0.6, 0.9, 0.5)]
+const COL_MODE := {"stalk": Color(1.0, 0.9, 0.2), "attack": Color(1.0, 0.2, 0.2), "flee": Color(0.3, 0.7, 1.0), "hold": Color(0.9, 0.9, 0.9)}
+
+## A164 face-off (faceoff-3): the three spacing bands around the player (grapple, strike, circle; the run-in is the last, faint ring at the lock range), each at
+## the centre distance where the surface gap to the selected foe equals its edge, and every wild fighter's ring coloured by its mode with a facing tick.
+## Reads the state only; nothing here reaches C.
+func _draw_faceoff(cur: Dictionary, p3: Vector3) -> void:
+	var fighters: Array = cur.get("combat", {}).get("fighters", [])
+	if fighters.is_empty():
+		return
+	var foe_rad := 0.6
+	var foe_id := session.selected
+	if foe_id < 1 or foe_id >= cur.entities.size():
+		foe_id = int(cur.get("active", -1)) + 1
+	if foe_id >= 1 and foe_id < cur.entities.size():
+		foe_rad = Tracker.radius_of(cur.entities[foe_id])
+	var base := Tracker.radius_of(cur.entities[0]) + foe_rad
+	var strike := float(session.tracker.move_reach.get(0, 1.8)) * 1.1
+	var edges := [0.5, strike, 6.0, 24.0]
+	for i in 4:
+		_ring(p3, base + float(edges[i]), COL_BAND[i])
+	for f in fighters:
+		if int(f.get("world_id", -1)) <= 0 or not bool(f.get("alive", false)) or not bool(f.get("fo_on", false)):
+			continue
+		var c := Vector3(float(f.x), 0.08, float(f.z))
+		var col: Color = COL_MODE[Tracker.fo_mode_name(f)]
+		_ring(c, 0.9, col)
+		_seg(c, c + Vector3(float(f.fx), 0, float(f.fz)) * 1.4, col)
 
 func _ring(c: Vector3, r: float, col: Color) -> void:
 	var n := 48
