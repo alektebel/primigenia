@@ -357,7 +357,6 @@ static void test_stalk(void){
                 if(!fighting||W.active<0)attack_input(&in,CB_BITE);else in.verb=CP_STAGE_WAIT;   /* the player stands still once the fight is on */
                 const int was=W.combat.c[1].phase;
                 cp_stage_step(&W,&in);
-                if(getenv("FO_DBG")&&seed==0&&sp==3)printf("t%d active %d outcome %d wild phase %d mode %d verb %d gap %.2f\n",t,W.active,W.outcome,W.combat.c[1].phase,W.combat.c[1].fo_mode,W.combat.c[1].verb,hypotf(W.combat.c[1].x-W.combat.c[0].x,W.combat.c[1].y-W.combat.c[0].y));
                 if(W.active<0){have=0;continue;}
                 fighting=1;
                 const CpCombatCreature *c=&W.combat.c[1],*p=&W.combat.c[0];
@@ -422,7 +421,7 @@ static void scan_duels(Scan *sc,int sidestep,int n_fights,uint32_t base){
             if(before.phase==CB_PH_IDLE&&c->phase==CB_PH_WINDUP&&c->move!=CB_MOVE_NONE&&CP_COMBAT_MOVES[c->move].role==CB_ROLE_ENGAGE&&b[0].kind!=BOT_RANDOM&&!(b[0].kind==BOT_COUNTER&&foe_winding)){   /* a counter bot's interrupt of a wind-up is a reaction, not an engage: it cannot wait for a telegraph */
                 sc->engage++;sc->n_by_kind[b[0].kind]++;
                 /* the engage move begins from a verb ordered right after the hold: the dodge was lateral, finished, and at least 3 idle ticks followed */
-                if(last_dodge_ok&&dodge_end&&idle_after>=CB_FO_BOT_HOLD&&t-last_dodge<60)sc->engage_ok++;else{if(getenv("FO_DBG")&&sidestep&&b[0].kind==BOT_GREEDY)printf("   bad greedy f=%d p0=%d p1=%d: move %d last_dodge %d ok %d end %d idle_after %d t %d stamina %.0f\n",f,p0,p1,c->move,last_dodge,last_dodge_ok,dodge_end,idle_after,t,before.stamina);sc->engage_bad++;sc->bad_by_kind[b[0].kind]++;}
+                if(last_dodge_ok&&dodge_end&&idle_after>=CB_FO_BOT_HOLD&&t-last_dodge<60)sc->engage_ok++;else{sc->engage_bad++;sc->bad_by_kind[b[0].kind]++;}
                 last_dodge=-1000;dodge_end=0;idle_after=0;last_dodge_ok=0;
             }
         }
@@ -434,7 +433,6 @@ static void test_no_flee_and_sidestep(void){
     printf("  scan 1000 face-off duels (greedy/counter/spam/random bots, five profiles): %ld orders, %ld CB_V_FLEE orders, %ld back dodges\n",a.orders,a.flee,a.backdodge);
     CHECK(a.orders>10000&&a.flee==0);
     scan_duels(&b,1,1000,90000);
-    if(getenv("FO_DBG"))for(int k=0;k<BOT_KIND_COUNT;k++)printf("   kind %s: %ld engage, %ld bad\n",bot_name(k),b.n_by_kind[k],b.bad_by_kind[k]);
     printf("  scan 1000 duels with sidestep_first: %ld engage moves, %ld after a lateral dodge and a >= 3-tick hold, %ld not\n",b.engage,b.engage_ok,b.engage_bad);
     CHECK(b.engage>=100&&b.engage_bad==0);
     CHECK(b.flee==0);
