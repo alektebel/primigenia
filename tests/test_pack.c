@@ -580,7 +580,7 @@ static void step6(void){
  * but its entry delay is CP_PACK_JOIN_BASE 24 (was 32) so that it arrives in time: x1.088 alone 47.5 %, one friend 76.5 %, idle player + friend 8.5 %, idle alone 0 %.
  * Version 6 + faceoff-3 (wild creatures stalk: they circle facing the player for 1-2.5 s before they attack, then strike from the strike band; Garfio's patience is 1.0-1.9 s, and no far charge): Garfio hurts the bite-spamming starter about 16 % less per hp
  * (the stalk and the missing run-in charge), so the factor that gives half is 1.257 (200 seeds: x1.25 alone 65 %, x1.255 54.5 %, x1.257 about 50 %, x1.26 46.5 %, x1.265 38 %, x1.27 33 %; one friend 77.5 / 75 / 73 / 70.5 / 70 %; idle player + friend 0 %, idle alone 0 %). */
-static float BAL_HP=1.257f;   /* PACK_BAL_HP overrides it (tuning only) */
+static float BAL_HP=1.0f;   /* A188: the 1.257 below is now in the shipped Garfio (hp 100.56); PACK_BAL_HP still overrides it (tuning only) */
 static int duel(uint32_t seed,int friends,int idle,int *ticks){
     cp_stage_setup_default(&su,seed);su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.n=1+friends;
     su.wild[0]=(CpStageSpawn){.x=24,.z=0,.home_x=24,.home_z=0,.species=3,.bot=-1,.profile=CP_STAGE_SPECIES[3].profile};

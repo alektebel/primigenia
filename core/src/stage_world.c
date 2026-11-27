@@ -29,7 +29,7 @@ const CpStageSpecies CP_STAGE_SPECIES[CP_STAGE_SPECIES_COUNT]={
     },
     {
         "Garfio",5.8f,28,24,28,CP_STAGE_AGGRESSIVE,{
-            3,0,0,1,0,80,100,5.8f,0,0
+            3,0,0,1,0,100.56f,100,5.8f,0,0     /* hp 80 x 1.257 (A188): the face-off Garfio stalks and hurts the starter ~16 % less per hp; 1.257 puts it back at about half (tests/test_pack.c, 200 seeds). Starting value. */
         },CP_ACT_DIURNAL
     },
     {

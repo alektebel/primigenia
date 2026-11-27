@@ -104,7 +104,7 @@ func setup(island_node: Node3D, name_text: String) -> void:
 		if stage.cur.active >= 0:          # Space guards only in a fight; everywhere else it is the jump (island.gd)
 			_send({"verb": V_GUARD}, "guard"))
 	ui.dodge_pressed.connect(func(d: int) -> void:
-		var back := Input.is_action_pressed("move_back") and island.player_input.lock_frame_fn.is_valid() and island.player_input.lock_frame_fn.call() != null
+		var back: bool = Input.is_action_pressed("move_back") and island.player_input.lock_frame_fn.is_valid() and island.player_input.lock_frame_fn.call() != null
 		island.dodge_hint = {"dir": 0 if back else d, "until": Time.get_ticks_msec() + 700}      # which way the dodge animation leans
 		_send({"verb": V_DODGE, "dir": DODGE_BACK if back else (DODGE_LEFT if d < 0 else DODGE_RIGHT)}, "dodge"))      # S + dodge in a fight: a hop back, still facing the foe (A164)
 	ui.selection_changed.connect(func(id) -> void:

@@ -489,7 +489,7 @@ func _stage() -> void:
 		var f_pos: Vector3 = island.hosts[int(game.stage.cur.active) + 1].global_position
 		if cam.is_position_in_frustum(p_pos + Vector3.UP * 0.5) and cam.is_position_in_frustum(f_pos + Vector3.UP * 0.5):
 			lk_in += 1
-		if cam.global_position.y < float(island.ground.call(cam.global_position.x, cam.global_position.z)) + 0.3:
+		if cam.global_position.y < float(island.chase.ground.call(cam.global_position.x, cam.global_position.z)) + 0.3:
 			lk_clip += 1
 		lk_blend = float(island.chase.lock_blend)
 	check(lk >= 40 and lk_blend > 0.95, "the lock-on camera is on in the fight (blend %.2f over %d frames)" % [lk_blend, lk])
