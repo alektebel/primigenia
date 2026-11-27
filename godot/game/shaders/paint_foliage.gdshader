@@ -16,6 +16,9 @@ uniform float band_soft = 0.025;
 uniform float rim_dark = 0.40;
 uniform float ts_sat = 1.2;
 uniform float leaf_bias = -2.0;   // sharper mip for the alpha cards, so a pine's fans keep their coverage at 100-250 m instead of fading to a core (Mid vs Far match)
+// The lab's sun was cooler and lower than the game's noon sun, so its trunks read darker and greyer; measured on the lab's and the game's
+// 0.8 m stills (trunk mean (130,113,92) against (167,146,94)). The bark takes this tone; foliage is untouched.
+const vec3 BARK_TONE = vec3(0.78, 0.78, 1.0);
 uniform vec3 far_tone = vec3(1.0);   // per archetype: the far quads take the Mid crowns' mean colour (paint_tree.gd FAR_TONE)
 uniform float lod_in_start = 0.0;
 uniform float lod_in_end = 0.0;
@@ -104,7 +107,7 @@ void fragment() {
 	bool bark = kind > 0.5 || (kind < -1.5 && texture(leaf_tex, UV).r < 0.5);
 	vec3 mid; vec3 lit; vec3 shade;
 	if (bark) {
-		mid = texture(bark_tex, UV).rgb;
+		mid = texture(bark_tex, UV).rgb * BARK_TONE;
 		lit = mid * vec3(1.45, 1.15, 0.85);
 		shade = mid * vec3(0.55, 0.5, 0.62);
 	} else if (pine) {

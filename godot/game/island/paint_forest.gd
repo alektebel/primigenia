@@ -1,7 +1,7 @@
 class_name PaintForest
 extends Node3D
 ## PW-1: the painted forest ring of the alpha valley (the greybox island), style C (DESIGN A189, plan docs/plans/painted-world.md 3.5).
-## Visual only: no colliders, no entity ids, not saved. The ring is the foot of the cliff wall (r 120..178 m from the nest), the crest
+## Visual only: no colliders, no entity ids, not saved. The ring is the foot of the cliff wall (r 95..178 m from the nest), the crest
 ## shelf and the first outer slope (r 184..262 m); the meadow floor, the lanes of the game and the sight lines stay clear (keep-outs).
 ## Chunked MultiMeshes (128 m): one per archetype variant per LOD per chunk, with the far quads of an archetype merged per chunk.
 ## Generation is pure data (`plan`, safe on WorkerThreadPool); `apply_chunk` makes the nodes, one chunk per frame.
@@ -80,7 +80,7 @@ static func blocked(p: Vector2, keep: Dictionary, margin: float = 0.0) -> bool:
 
 ## Forest weight 0..1 by distance from the valley centre: the foot of the wall and the crest shelf with its outer slope.
 static func ring_weight(r: float) -> float:
-	var foot := smoothstep(120.0, 148.0, r) * (1.0 - smoothstep(168.0, 178.0, r))
+	var foot := smoothstep(95.0, 125.0, r) * (1.0 - smoothstep(168.0, 178.0, r))
 	var crest := smoothstep(184.0, 194.0, r) * (1.0 - smoothstep(236.0, 262.0, r))
 	return maxf(foot, crest)
 
@@ -122,9 +122,9 @@ static func plan(data, world_seed: int, nest: Vector2, density: float = 1.0) -> 
 				if w <= 0.01:
 					continue
 				var nz := noise.get_noise_2d(x, z)
-				if nz < -0.55:
+				if nz < -0.8:
 					continue                                       # a clearing
-				w *= clampf(0.8 + nz * 0.9, 0.0, 1.0)
+				w *= clampf(0.95 + nz * 0.6, 0.0, 1.0)
 				var edge := 1.0 - smoothstep(0.45, 0.95, w)        # broadleaf where the forest thins, pines in the dense part
 				var p := 0.0
 				match kind:

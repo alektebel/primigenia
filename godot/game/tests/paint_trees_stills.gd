@@ -73,6 +73,26 @@ func _run() -> void:
 			best_n = n
 			best = p
 	var inward := (-best).normalized()
+	# a clear spot beside the stand (no trunk within 1.6 m), so the 0.8 m eye is not inside a trunk
+	var all_trees: Array[Vector2] = []
+	for chunk in plan:
+		for key in plan[chunk]:
+			if key != "ymin" and key != "ymax":
+				var tb: PackedFloat32Array = plan[chunk][key]
+				for i in range(0, tb.size(), 16):
+					all_trees.append(Vector2(tb[i + 3], tb[i + 11]))
+	var spot := best
+	for k in 200:
+		var cand := best + Vector2(cos(k * 2.4), sin(k * 2.4)) * (2.0 + k * 0.1)
+		var clear := true
+		for tp in all_trees:
+			if tp.distance_to(cand) < 1.6:
+				clear = false
+				break
+		if clear:
+			spot = cand
+			break
+	best = spot
 	# lab preset 9 (0.8 m eye under pines, looking along the stand, pitch 8) and preset 10 (65 m over the forest, pitch -24, yaw along the ring)
 	var out_dir_n := best.normalized()
 	var spots := {

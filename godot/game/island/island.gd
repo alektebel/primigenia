@@ -121,7 +121,7 @@ func refit_nest() -> void:
 
 ## The bare playability view (`--grey`, setting look = grey): no painted trees. Set by the I1-1 tier work; read here as plain settings.
 func _bare_view() -> bool:
-	return str(Game.settings.get("look", "")) == "grey" or bool(Game.settings.get("grey", false)) or not bool(Game.settings.get("paint_trees", true))
+	return (Game.has_method("look_grey") and bool(Game.call("look_grey"))) or str(Game.settings.get("look", "")) == "grey" or bool(Game.settings.get("grey", false)) or not bool(Game.settings.get("paint_trees", true))
 
 func _props_tier() -> int:
 	var tier: int = terrain_chunks.tier

@@ -54,7 +54,7 @@ func run(t) -> void:
 					if absf(p.x) < 10.0 and p.y < -150.0:
 						corridor += 1
 					var r := p.length()
-					if r < 118.0 or r > 265.0:
+					if r < 93.0 or r > 265.0:
 						out_of_ring += 1
 					var n: Vector3 = data.normal(p.x, p.y)
 					if rad_to_deg(acos(n.y)) > PaintForest.MAX_SLOPE_DEG + 0.01:
