@@ -195,7 +195,7 @@ const TABLE := {
 	"hint_select": ["Click a creature to choose it", "Haz clic en una criatura para elegirla"],
 	"hint_ring": ["Click a side of the ring to choose how to meet it", "Haz clic en un lado del anillo para elegir cómo acercarte"],
 	"hint_keys": ["Keys 1 to 4 use the moves", "Las teclas 1 a 4 usan los movimientos"],
-	"hint_fight": ["Space guards, Q and E dodge", "Espacio guarda, Q y E esquivan"],
+	"hint_fight": ["Space guards, Q and E dodge, A and D circle the foe", "Espacio guarda, Q y E esquivan, A y D rodean al rival"],
 	"hint_eat": ["Choose Eat on the remains", "Elige Comer en los restos"],
 	"hint_nest": ["L changes your moves at the nest", "L cambia tus movimientos en el nido"],
 	"hint_f1": ["F1 shows every key", "F1 muestra todas las teclas"],

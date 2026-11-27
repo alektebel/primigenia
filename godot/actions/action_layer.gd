@@ -571,12 +571,26 @@ func _handle_stances(sig: Dictionary, ctx: Dictionary) -> void:
 		want["attend"] = true
 	if sig.get("in_fight", false) and sig.get("phase", 0) == 0 and sig.get("move", -1) < 0 and not sig.get("stagger", false) and not sig.get("dead", false):
 		want["combat_ready"] = true
-	for id in ["observe", "attend", "combat_ready"]:
+	# A164 face-off (faceoff-4): the wind-up pose from the first wind-up tick of any attack (scaled by its length), and the mode cue of a wild
+	# creature (no UI: stalk is a low head and a slow tail sway, flee a raised head and the tail out; an attack is the wind-up pose)
+	var in_move: bool = sig.get("in_fight", false) and sig.get("move", -1) >= 0 and not sig.get("dead", false) and not sig.get("stagger", false)
+	if in_move and int(sig.get("phase", 0)) == 1:
+		want["windup"] = true
+	if entity_id > 0 and sig.get("in_fight", false) and not sig.get("dead", false) and not in_move and not sig.get("stagger", false):
+		var fm := int(sig.get("fo_mode", 0))
+		if fm == 2:
+			want["stalk_cue"] = true
+		elif fm == 3:
+			want["flee_cue"] = true
+	for id in ["observe", "attend", "combat_ready", "windup", "stalk_cue", "flee_cue"]:
 		var cur := _find_id(id)
 		if want.get(id, false) and actions.has(id):
 			if cur.is_empty():
 				var i := _new_inst(actions[id], "stance")
 				inst.append(i)
+				cur = i
+			if id == "windup":
+				cur.amp = clampf(0.5 + 0.75 * map.height, 0.75, 1.6)      # the pose is the same for every attack (a short gather needs all of it to read); a body near the ground crouches less, a tall one more (a joint must not go under the ground)
 		elif not cur.is_empty():
 			_fade(cur, _fade_len(cur, "out", 0.25))
 	# rooted cosmetic actions are cancelled by moving
