@@ -299,7 +299,8 @@ func apply_chunk(chunk: Vector2i, rec: Dictionary) -> void:
 				continue
 			var vin: Vector2 = rg[0]
 			var vout: Vector2 = rg[1]
-			holder.add_child(_mmi(PaintTree.mesh(arch, v, lod, tier, _kit), buf, aabb, true, maxf(vin.x - margin, 0.0) if lod != PaintTree.HI else 0.0, vout.y + margin))
+			holder.add_child(_mmi(PaintTree.mesh(arch, v, lod, tier, _kit), buf, aabb, lod == PaintTree.HI,   # Mid does not cast: the sun's shadows end at 80 m and Mid starts at 60 (draw calls)
+			 maxf(vin.x - margin, 0.0) if lod != PaintTree.HI else 0.0, vout.y + margin))
 	var far_end: float = PaintTree.RANGES[tier].far
 	for arch in far_bufs:
 		var rg := PaintTree.lod_ranges(arch, PaintTree.FAR, tier)
