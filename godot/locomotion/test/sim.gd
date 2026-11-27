@@ -18,6 +18,9 @@ var frames: Array = []          # per-frame records
 var steps: Array = []           # completed stance phases: {leg, t0, t1, slide, target_drift}
 var gait_events: Array = []     # {t, from, to, fr}
 var keep_frames := true
+var vel_off := 0.0              # angle of the velocity from the facing (rad): PI/2 a sidestep, PI backwards (the face-off, A164)
+var max_ext := 0.0              # longest hip-to-foot distance over the leg length, after the first 2 s (faceoff-4: a sidestep must not stretch a leg)
+var min_sep := INF              # nearest two feet (horizontal) over the hip height, after the first 2 s (no foot through another)
 var _stance: Array = []
 var nan_seen := false
 var max_stretch := 0.0
@@ -54,7 +57,7 @@ func run(duration: float, speed_fn: Callable, yawrate_fn: Callable = Callable(),
 		var sp: float = speed_fn.call(t)
 		var wr: float = yawrate_fn.call(t) if yawrate_fn.is_valid() else 0.0
 		yaw += wr * dt
-		var vel := Vector3(sin(yaw), 0.0, cos(yaw)) * sp
+		var vel := Vector3(sin(yaw + vel_off), 0.0, cos(yaw + vel_off)) * sp
 		pos += vel * dt
 		t += dt
 		if tick > 0.0:
@@ -116,6 +119,13 @@ func _measure() -> void:
 			var clr: float = target.y - m.ankle - float(ground.call(target.x, target.z))
 			min_clearance = min(min_clearance, clr)
 			max_swing_lift = max(max_swing_lift, clr)
+	if t > 2.0:
+		for i in range(morph.legs.size()):
+			max_ext = max(max_ext, ((p.feet[i] as Vector3) - (p.hips[i] as Vector3)).length() / float(morph.legs[i].length))
+			for j in range(i + 1, morph.legs.size()):
+				var fa: Vector3 = p.feet[i]
+				var fb: Vector3 = p.feet[j]
+				min_sep = min(min_sep, Vector2(fa.x - fb.x, fa.z - fb.z).length() / morph.hip_height)
 	var poly := Support.polygon(p, morph)
 	var com: Vector3 = p.com
 	var margin := Support.margin(poly, Vector2(com.x, com.z))
