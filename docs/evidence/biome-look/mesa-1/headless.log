@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+     at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)
+WARNING: TAA is only available when using the Forward+ renderer.
+     at: viewport_set_use_taa (servers/rendering/renderer_viewport.cpp:1450)
+WARNING: Terrain3D#7545:_notification:1214: free_editor_textures requires `Assets` be saved to a file. Do so, or disable the former to turn off this warning
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] build (res://bl_terrain.gd:35)
+         [1] goto_preset (res://bl_play.gd:79)
+         [2] _ready (res://bl_play.gd:54)
+BL texel density: strata 409.6; talus/sand/gravel 409.6 effective (512 source at 0.8/m); dry soil 409.6 px/m
+BL preset 1 canyon floor eye 0.8 m | world (-730.0, 1120.0) height 23.077
+BL preset 1 canyon floor eye 0.8 m | world (-730.0, 1120.0) height 23.077
+BL_VALIDATE {"camera_local":[146.020874023438,23.0773620605469,27.270751953125],"camera_world":[-730.0,1120.0],"context_ready":true,"crop":"canyon","ground_slope_deg":4.04500305907502,"inside_crop":true,"loaded_scatter":{"blocks":2223,"pebbles":1509,"shrubs":357,"snags":24,"tussocks":398,"wash_boulders":34},"preset":1,"settled":true,"valid":true}
+BL preset 2 canyon 30 m | world (-730.0, 1120.0) height 52.277
+BL_VALIDATE {"camera_local":[146.020874023438,52.2773628234863,27.270751953125],"camera_world":[-730.0,1120.0],"context_ready":true,"crop":"canyon","ground_slope_deg":4.04500305907502,"inside_crop":true,"loaded_scatter":{"blocks":2223,"pebbles":1509,"shrubs":357,"snags":24,"tussocks":398,"wash_boulders":34},"preset":2,"settled":true,"valid":true}
+BL preset 3 canyon rim | world (-884.0, 1080.0) height 110.262
+BL_VALIDATE {"camera_local":[-7.9791259765625,110.261993408203,-12.729248046875],"camera_world":[-884.0,1080.0],"context_ready":true,"crop":"canyon","ground_slope_deg":12.0173059466314,"inside_crop":true,"loaded_scatter":{"blocks":2085,"pebbles":1572,"shrubs":357,"snags":18,"tussocks":370,"wash_boulders":48},"preset":3,"settled":true,"valid":true}
+WARNING: Terrain3D#4942:_notification:1214: free_editor_textures requires `Assets` be saved to a file. Do so, or disable the former to turn off this warning
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] build (res://bl_terrain.gd:35)
+         [1] goto_preset (res://bl_play.gd:79)
+         [2] _run (res://bl_validate.gd:14)
+BL texel density: strata 409.6; talus/sand/gravel 409.6 effective (512 source at 0.8/m); dry soil 409.6 px/m
+BL preset 4 mesa cliff foot eye 0.8 m | world (-1182.0, -873.0) height 159.803
+BL_VALIDATE {"camera_local":[475.270751953125,159.802810668945,3.0208740234375],"camera_world":[-1182.0,-873.0],"context_ready":true,"crop":"mesa","ground_slope_deg":20.5673102215627,"inside_crop":true,"loaded_scatter":{"blocks":454,"pebbles":730,"shrubs":0,"snags":8,"tussocks":245,"wash_boulders":46},"preset":4,"settled":true,"valid":true}
+BL preset 5 mesa aerial 150 m above plateau | world (-1300.0, -650.0) height 627.440
+BL_VALIDATE {"camera_local":[357.270751953125,627.440490722656,226.020874023438],"camera_world":[-1300.0,-650.0],"context_ready":true,"crop":"mesa","ground_slope_deg":73.2870366035614,"inside_crop":true,"loaded_scatter":{"blocks":706,"pebbles":971,"shrubs":0,"snags":12,"tussocks":320,"wash_boulders":53},"preset":5,"settled":true,"valid":true}
+WARNING: Terrain3D#1053:_notification:1214: free_editor_textures requires `Assets` be saved to a file. Do so, or disable the former to turn off this warning
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] build (res://bl_terrain.gd:35)
+         [1] goto_preset (res://bl_play.gd:79)
+         [2] _run (res://bl_validate.gd:14)
+BL texel density: strata 409.6; talus/sand/gravel 409.6 effective (512 source at 0.8/m); dry soil 409.6 px/m
+BL preset 6 badlands and Split Spire | world (-810.0, 1400.0) height 33.503
+BL_VALIDATE {"camera_local":[66.0208740234375,33.5027694702148,307.270751953125],"camera_world":[-810.0,1400.0],"context_ready":true,"crop":"canyon","ground_slope_deg":43.4163512540092,"inside_crop":true,"loaded_scatter":{"blocks":1969,"pebbles":1291,"shrubs":313,"snags":21,"tussocks":320,"wash_boulders":21},"preset":6,"settled":true,"valid":true}
+BL preset 7 canyon shape reference 150 m | world (-730.0, 1120.0) height 172.277
+BL_VALIDATE {"camera_local":[146.020874023438,172.277359008789,27.270751953125],"camera_world":[-730.0,1120.0],"context_ready":true,"crop":"canyon","ground_slope_deg":4.04500305907502,"inside_crop":true,"loaded_scatter":{"blocks":2223,"pebbles":1509,"shrubs":357,"snags":24,"tussocks":398,"wash_boulders":34},"preset":7,"settled":true,"valid":true}

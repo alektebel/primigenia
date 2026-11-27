@@ -102,3 +102,22 @@ Fetch scripts: `tools/forest_real/fetch_pbr.py`, `fetch_models.py`; terrain: `to
 | F8 | Poly Haven textures (round 2, 2K, WebP like F4): `forest_leaves_02` (twig / needle / moss litter ground layer `litter`), `dry_ground_01` (`dry_soil`), `pine_bark` (`bark_pine`, conifer trunks), `bark_brown_02` (`bark_broad`, broadleaf trunks). Fetched with `tools/forest_real/fetch_pbr.py` | CC0 | `godot/labs/forest_real/assets/pbr/`; ground layers 6, 7 of the Terrain3D array; bark in `shaders/fr_conifer.gdshader`, `fr_leafy.gdshader` |
 | F9 | Poly Haven models (round 2, 1K glTF, decimated with `tools/bake_models.gd`, textures re-saved as JPG q70-80): `dead_tree_trunk_02` (fallen log, 83k -> 2.6k tris), `tree_stump_01` (41k -> 1.3k), `rock_moss_set_01` (six mossy rocks, ~1.2k each; roughness map dropped, constant roughness), `dry_branches_medium_01` (three twig clusters, ~1.4k each) | CC0 | ground props in `fr_veg.gd` (layers `props`, `clutter`), shader `fr_prop.gdshader` |
 | F10 | Water look techniques (no code copied): Beer-Lambert absorption with Pope and Fry 1997 coefficients (red 0.45 /m, green 0.07, blue 0.04); Vlachos 2010 "Water Flow in Portal 2" (SIGGRAPH) two-phase flow map; Schlick Fresnel; Dave Hoskins tileable water caustic trig loop (Shadertoy, public domain) re-written in `fr_ground_detail.gdshaderinc` | references | `shaders/fr_water.gdshaderinc` |
+
+## WL-B1 offline mesa/canyon material reuse (2026-11-27)
+
+No network requests or new downloads. `tools/forest_real/pack_biome.py` extracts the already-credited game atlas into lab-only AH/NR WebP
+pairs. Normal Z is reconstructed from the atlas XY, GL Y is flipped to the forest lab's DX packing, roughness is a starting constant 224/255.
+Source detail is retained honestly: Rock022 1024 px, Ground108/Ground079S/Gravel040 512 effective px despite their 1024 atlas slots.
+The dry-ground proxy reuses F8 unchanged. No game files or originals changed.
+
+| Id | Source URL | Licence | WL-B1 use / next download |
+|---|---|---|---|
+| Rock022 | https://ambientcg.com/a/Rock022 | CC0 1.0 (game textures/CREDITS.md) | bedded cliff and blocks; request original 2K Color, NormalGL, Displacement, Roughness later |
+| Ground108 | https://ambientcg.com/a/Ground108 | CC0 1.0 | thermal talus; original 2K later |
+| Ground079S | https://ambientcg.com/a/Ground079S | CC0 1.0 | wash sand; original 2K later |
+| Gravel040 | https://ambientcg.com/a/Gravel040 | CC0 1.0 | gravel wash; original 2K later |
+| Rock061 | https://ambientcg.com/a/Rock061 | CC0 1.0 | candidate warm cracked second rock set, original 2K later; not added in WL-B1 |
+| dry_ground_01 | https://polyhaven.com/a/dry_ground_01 | CC0 (F8) | existing 2K dry soil; caliche proxy, not a claimed scan of caliche |
+
+Specific future downloads and current validation limits: `docs/evidence/biome-look/mesa-1/README.md`. The URLs/CC0 provenance above come
+from existing repository records; remote availability and the later original 2K files were not checked in this offline session.

@@ -1,0 +1,188 @@
+{
+	"failures": 0,
+	"presets": [
+		{
+			"camera_local": [
+				146.020874023438,
+				23.0773620605469,
+				27.270751953125
+			],
+			"camera_world": [
+				-730.0,
+				1120.0
+			],
+			"context_ready": true,
+			"crop": "canyon",
+			"ground_slope_deg": 4.04500305907502,
+			"inside_crop": true,
+			"loaded_scatter": {
+				"blocks": 2223,
+				"pebbles": 1509,
+				"shrubs": 357,
+				"snags": 24,
+				"tussocks": 398,
+				"wash_boulders": 34
+			},
+			"preset": 1,
+			"settled": true,
+			"valid": true
+		},
+		{
+			"camera_local": [
+				146.020874023438,
+				52.2773628234863,
+				27.270751953125
+			],
+			"camera_world": [
+				-730.0,
+				1120.0
+			],
+			"context_ready": true,
+			"crop": "canyon",
+			"ground_slope_deg": 4.04500305907502,
+			"inside_crop": true,
+			"loaded_scatter": {
+				"blocks": 2223,
+				"pebbles": 1509,
+				"shrubs": 357,
+				"snags": 24,
+				"tussocks": 398,
+				"wash_boulders": 34
+			},
+			"preset": 2,
+			"settled": true,
+			"valid": true
+		},
+		{
+			"camera_local": [
+				-7.9791259765625,
+				110.261993408203,
+				-12.729248046875
+			],
+			"camera_world": [
+				-884.0,
+				1080.0
+			],
+			"context_ready": true,
+			"crop": "canyon",
+			"ground_slope_deg": 12.0173059466314,
+			"inside_crop": true,
+			"loaded_scatter": {
+				"blocks": 2085,
+				"pebbles": 1572,
+				"shrubs": 357,
+				"snags": 18,
+				"tussocks": 370,
+				"wash_boulders": 48
+			},
+			"preset": 3,
+			"settled": true,
+			"valid": true
+		},
+		{
+			"camera_local": [
+				475.270751953125,
+				159.802810668945,
+				3.0208740234375
+			],
+			"camera_world": [
+				-1182.0,
+				-873.0
+			],
+			"context_ready": true,
+			"crop": "mesa",
+			"ground_slope_deg": 20.5673102215627,
+			"inside_crop": true,
+			"loaded_scatter": {
+				"blocks": 454,
+				"pebbles": 730,
+				"shrubs": 0,
+				"snags": 8,
+				"tussocks": 245,
+				"wash_boulders": 46
+			},
+			"preset": 4,
+			"settled": true,
+			"valid": true
+		},
+		{
+			"camera_local": [
+				357.270751953125,
+				627.440490722656,
+				226.020874023438
+			],
+			"camera_world": [
+				-1300.0,
+				-650.0
+			],
+			"context_ready": true,
+			"crop": "mesa",
+			"ground_slope_deg": 73.2870366035614,
+			"inside_crop": true,
+			"loaded_scatter": {
+				"blocks": 706,
+				"pebbles": 971,
+				"shrubs": 0,
+				"snags": 12,
+				"tussocks": 320,
+				"wash_boulders": 53
+			},
+			"preset": 5,
+			"settled": true,
+			"valid": true
+		},
+		{
+			"camera_local": [
+				66.0208740234375,
+				33.5027694702148,
+				307.270751953125
+			],
+			"camera_world": [
+				-810.0,
+				1400.0
+			],
+			"context_ready": true,
+			"crop": "canyon",
+			"ground_slope_deg": 43.4163512540092,
+			"inside_crop": true,
+			"loaded_scatter": {
+				"blocks": 1969,
+				"pebbles": 1291,
+				"shrubs": 313,
+				"snags": 21,
+				"tussocks": 320,
+				"wash_boulders": 21
+			},
+			"preset": 6,
+			"settled": true,
+			"valid": true
+		},
+		{
+			"camera_local": [
+				146.020874023438,
+				172.277359008789,
+				27.270751953125
+			],
+			"camera_world": [
+				-730.0,
+				1120.0
+			],
+			"context_ready": true,
+			"crop": "canyon",
+			"ground_slope_deg": 4.04500305907502,
+			"inside_crop": true,
+			"loaded_scatter": {
+				"blocks": 2223,
+				"pebbles": 1509,
+				"shrubs": 357,
+				"snags": 24,
+				"tussocks": 398,
+				"wash_boulders": 34
+			},
+			"preset": 7,
+			"settled": true,
+			"valid": true
+		}
+	],
+	"renderer": "headless dummy; no visual or performance result"
+}

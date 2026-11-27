@@ -1,6 +1,25 @@
 # Status
 
-Updated 2026-11-26. Session: FL1 implementation in `game/first-loop-1`; prior project handoff retained below. Rewritten at the end of every session; keep it to one page. **Resume rule:** the owner asked to stop at 93% of the weekly Claude quota and resume from this file.
+Updated 2026-11-27. Session: WL-B1 implementation in `lab/biome-look-1`; prior project handoffs retained below. Rewritten at session end. **Resume rule:** the owner's weekly Claude quota instruction below remains in effect.
+
+## WL-B1 handoff — implemented, rendered checks blocked, NOT owner-passed
+
+`lab/biome-look-1`, this worktree, brief `docs/briefs/biome-look-1.md`. New `bl_play.tscn` in the forest lab: real Star mesa/canyon crops,
+budgeted bicubic/droplet/thermal refinement, portable strata/varnish/undercut material, talus/washes, streamed arid/tundra props, warm RTX/light
+tiers, six presets and F3. Real 4 km coarse context surrounds each detailed crop. Reuses offline CC0 atlas/forest assets; later 2K IDs recorded.
+The brief used design coordinates: apply frozen desc scale 1.56 to crop centres; export 1048 m source with interpolation halo for final 1024 m maps.
+
+Evidence and resume commands: `docs/evidence/biome-look/mesa-1/README.md`. Shape checks pass on 2,101,250 samples: maximum canyon/mesa steep
+delta 4.088509/9.863831 m; walkable <=0.4 m, water <=0.06 m. C ASan/UBSan clean and O1/O2 map output identical; script checks + all seven
+headless camera/scatter/context checks pass. Four CPU shape diagnostic JPGs opened and inspected. No game/core/add-on source edits, no ids or snapshots changed.
+
+**Remaining:** sandbox denies Xvfb sockets (`Cannot establish any listening sockets`), so no Godot stills, visual correction, same-position P0
+comparison, GL tiling/dolly/frame ratio, draw-call/texture-MB readings or RTX judgement. `tools/forest_real/capture_biome.sh` prepares baseline,
+seven stills, light tier, unrefined views and 90 dolly frames on a host with Xvfb. Procedural Split Spire proxy needs owner judgement; it is a
+named desc mark with no authoritative mesh. Work is uncommitted as explicitly requested (Codex fallback). Claude/Sonnet must commit WIP,
+merge current main (20 main-only commits at handoff), and rerun before review; no tracker Passed or merge approval inferred.
+Owner: `godot --path godot/labs/forest_real --rendering-method forward_plus --resolution 1920x1080 res://bl_play.tscn`.
+
 
 ## FL1 handoff — implementation present, NOT owner-passed
 

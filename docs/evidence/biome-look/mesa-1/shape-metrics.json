@@ -1,0 +1,58 @@
+{
+  "canyon": {
+    "valid": true,
+    "samples": 1050625,
+    "max_displacement_m": {
+      "water": 0.05999946594238281,
+      "walkable": 0.39999961853027344,
+      "steep": 4.088508605957031
+    },
+    "counts": {
+      "water": 43823,
+      "walkable": 685287,
+      "steep": 321515
+    },
+    "max_tri_reference_error_m": 1.513859024271369e-05,
+    "max_budget_excess_m": 1.5271866504740217e-07,
+    "source_origin": [
+      -1398.4375,
+      570.3125
+    ],
+    "map_origin": [
+      -1388.020833015442,
+      580.7291669845581
+    ],
+    "source_cell_m": 5.208333492279053,
+    "source_n": 202,
+    "source_sha256": "fc12ac26a90b6f21234694e2eecca820f4c9c83aaa27cb32eed06c7f8a71ecb4",
+    "height_sha256": "9ca4226765c2cdf6562968b0594076b308557821aa75b892ac26ca60cb0e76b2"
+  },
+  "mesa": {
+    "valid": true,
+    "samples": 1050625,
+    "max_displacement_m": {
+      "water": 0.05999999865889549,
+      "walkable": 0.3999999761581421,
+      "steep": 9.86383056640625
+    },
+    "counts": {
+      "water": 58040,
+      "walkable": 385045,
+      "steep": 607540
+    },
+    "max_tri_reference_error_m": 3.217393532395363e-05,
+    "max_budget_excess_m": 1.9308400378559298e-07,
+    "source_origin": [
+      -2179.6875,
+      -1398.4375
+    ],
+    "map_origin": [
+      -2169.270833015442,
+      -1388.020833015442
+    ],
+    "source_cell_m": 5.208333492279053,
+    "source_n": 202,
+    "source_sha256": "ff29f1524cc58aa914e4c9cf2e64d2327d61b63b2fc2a9dd5d4cdb84957e6d03",
+    "height_sha256": "72902166fae4add50ecaf8119f2d4edbb6efc9958bc1b453d054390dab4adaee"
+  }
+}
