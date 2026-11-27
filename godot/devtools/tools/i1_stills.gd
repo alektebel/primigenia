@@ -14,12 +14,14 @@ func _run() -> void:
 	var out := "/tmp/i1-stills"
 	var tag := "still"
 	var only: PackedStringArray = []
-	var hour := -1.0
+	var look := "grey"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("out="):
 			out = a.trim_prefix("out=")
 		elif a.begins_with("tag="):
 			tag = a.trim_prefix("tag=")
+		elif a.begins_with("look="):
+			look = a.trim_prefix("look=")
 		elif a.begins_with("spots="):
 			only = a.trim_prefix("spots=").split(",")
 	DirAccess.make_dir_recursive_absolute(out)
@@ -28,6 +30,7 @@ func _run() -> void:
 	game.settings.first_loop = true
 	game.settings.island = "greybox"
 	game.settings.seed = 1
+	game.settings["greybox/look"] = (look != "dressed")
 	var params := Cache.game_params(1, "greybox")
 	var entry := Cache.load_entry(params)
 	if entry.is_empty():

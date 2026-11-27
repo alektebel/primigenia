@@ -78,9 +78,20 @@ void vertex() {
 void fragment() {
 	vec2 xz = v_base.xz;
 	float wave = meadowWave(xz, TIME);
+#ifdef LIT_TIER
+	// Engine-lit (I1): the palette, tone patches and blade shading stay; light, shadow and ambient come from the engine. A mid light value
+	// keeps the toon palette's own tint (LIT/SHADE, landRamp) without baking the sun into the colour.
+	vec3 c = meadowColor(tone(xz), 1.0, 0.45, wave, xz) * mix(TUFT0, TUFT1, v_clump) * mix(BLADE_LO, BLADE_HI, smoothstep(0.0, 1.0, v_h)) * vec3(0.6, 0.68, 0.54);
+	float back = pow(max(dot(normalize(wp - CAMERA_POSITION_WORLD), sun_dir), 0.0), 4.0);
+	ALBEDO = godot_albedo(c);   // identity outside Compatibility
+	ROUGHNESS = 0.8;
+	SPECULAR = 0.2;
+	BACKLIGHT = vec3(0.14, 0.2, 0.035) * v_h * v_h * (0.5 + back);   // blades are thin: the sun shows through them
+#else
 	vec3 c = meadowColor(tone(xz), 1.0, v_light, wave, xz) * mix(TUFT0, TUFT1, v_clump) * mix(BLADE_LO, BLADE_HI, smoothstep(0.0, 1.0, v_h)) * mix(SH_K, 1.0, v_sh);
 	c *= mix(S_TINT, vec3(1.0), v_sh);
 	float back = pow(max(dot(normalize(wp - CAMERA_POSITION_WORLD), sun_dir), 0.0), 4.0);
 	c += vec3(0.14, 0.2, 0.035) * v_h * v_h * back * v_sh;
 	ALBEDO = scene_out(c, wp, CAMERA_POSITION_WORLD);
+#endif
 }
