@@ -26,4 +26,6 @@ No snapshot change expected (HOME members live in FL2's `CpStageNests`; slots ar
 6. Save/restore every 50th tick through a disband-recruit run → hashes equal.
 
 ## Gates
+**FL7 must restore the nest gate (A187):** FL2's e2e nest step in `godot/game/tests/first_loop_e2e.gd` (`_loop_break_nest`, marked `TODO(FL7)`) only prints its result because a lone bot cannot beat the five raiders. With the two siblings it must again fail unless the mound breaks (50-75 % band per the FL2 brief), `pua` is found, DNA is +25 and the survivors are gone; turn the printed values back into `check(...)` calls.
+
 `make test`, `godot-test`, `devtools`, `actions`, `play-test`, soak 5 min, e2e first quest (`first_loop=false`) and first loop 1/7/42 printing `sibs=2` at tick 0 and `sibs_lost`. Godot: software GL (`LIBGL_ALWAYS_SOFTWARE=1`, `xvfb-run -a`, `--rendering-driver opengl3`), `--audio-driver Dummy`, `timeout`, `nice -n 10`, kill by recorded pid only. Evidence: `docs/evidence/first-loop/fl7-slots.jpg` (panel + siblings). Commit WIP before stopping.

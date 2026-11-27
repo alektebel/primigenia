@@ -100,14 +100,19 @@ func _run() -> void:
 	_finish()
 
 ## FL2: fight what comes, walk to the raider mound and bite it until it breaks (the bite order is the real verb: the click on the mound).
-## The tick of the break is printed (`nest=`); its band is checked in FL5. Fails if the mound does not break, no spines are found, the DNA
-## is not +25 once, or a survivor is still around 400 ticks after.
+## The result is printed, not checked, until FL7 adds the siblings (A187; TODO FL7: restore the gate). Its band is checked in FL5.
 func _loop_break_nest() -> void:
 	var started := tick()
 	var mound_id := 3202
 	var dna0 := int(state().social.dna_balance)
 	var nest: Dictionary = {}
+	var deaths := 0
+	var was_dead := false
 	while tick() - started <= 6000 and not game.stage.paused:     # paused here = the lineage ended (no eggs left): the run is over
+		var is_dead := bool(me().get("dead", false))
+		if is_dead and not was_dead:
+			deaths += 1
+		was_dead = is_dead
 		if int(state().active) >= 0:
 			await _fight_catching_breath()
 			continue
@@ -125,21 +130,26 @@ func _loop_break_nest() -> void:
 				print("first_loop nest try=%d tick=%d last_error=%s stamina=%.1f dist=%.1f hp=%s active=%d" % [loop_bites, tick(), str(state().get("last_error", "")), float(me().stamina), Vector2(me().x - float(nest.x), me().z - float(nest.z)).length(), str(nest.hp), int(state().active)])
 		await frames(4)
 	nest = _mound()
-	if check(not nest.is_empty() and str(nest.state) == "broken", "the raider mound breaks (hp %s)" % str(nest.get("hp", "?"))):
+	# TODO(FL7): until the two siblings arrive (FL7) a lone bot cannot beat the five raiders (owner decision A187, 2026-11-27), so the nest
+	# step only PRINTS its result. FL7 must turn the checks back into a gate: the mound breaks, pua is found, DNA +25, survivors gone.
+	var broken := not nest.is_empty() and str(nest.state) == "broken"
+	if broken:
 		loop_nest = tick()
 	var found := false
 	for part in state().parts.discovered:
 		if part.id == "pua":
 			found = true
-	check(found, "spines (pua) are found when the mound breaks")
-	check(int(state().social.dna_balance) - dna0 >= 25, "DNA rose by at least the mound's 25 (the exact +25 once is in tests/test_nest.c)")
-	await ticks(450)
-	var gone := 0
-	for id in nest.get("members", []):
-		if bool(ent(int(id)).get("hidden", false)) or bool(ent(int(id)).get("dead", false)):
-			gone += 1
-	check(gone == nest.get("members", []).size(), "all raider survivors are gone or dead 450 ticks after the break (%d of %d)" % [gone, nest.get("members", []).size()])
-	print("first_loop nest seed=%d break_tick=%d bites_ordered=%d dna_gain=%d" % [seed_n, loop_nest, loop_bites, int(state().social.dna_balance) - dna0])
+	var dna_gain := int(state().social.dna_balance) - dna0
+	var gone := -1
+	if broken and not game.stage.paused:
+		await ticks(450)
+		gone = 0
+		for id in nest.get("members", []):
+			if bool(ent(int(id)).get("hidden", false)) or bool(ent(int(id)).get("dead", false)):
+				gone += 1
+	if game.stage.paused:
+		deaths = maxi(deaths, 1)     # the run stops paused when the lineage ends, before a dead flag may be seen
+	print("first_loop nest seed=%d broken=%s break_tick=%d bites_ordered=%d nest_hp=%s deaths=%d ticks=%d pua=%s dna_gain=%d lineage_ended=%s gone=%d/%d (printed only, FL7 restores the gate)" % [seed_n, "yes" if broken else "no", loop_nest, loop_bites, str(nest.get("hp", "?")), deaths, tick() - started, str(found), dna_gain, str(game.stage.paused), gone, nest.get("members", []).size()])
 
 const V_ATTACK_ORDER := 5
 

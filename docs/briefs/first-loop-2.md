@@ -33,4 +33,4 @@ GDScript: `test_first_loop.gd` gets the nest in state JSON and the hp bar model;
 `make test`, `godot-test`, `devtools`, `actions`, `play-test`, soak 5 min, e2e first quest (`first_loop=false`) and first loop 1/7/42 with the new row **nest broken** printed (band checked in FL5). Godot rules: software GL, `--audio-driver Dummy`, `timeout`, `nice -n 10`, kill by recorded pid only. Commit WIP before stopping.
 
 ## Results (2026-11-27)
-See `docs/evidence/first-loop/fl2-results.md`. C and Godot suites pass; the first-loop e2e nest step fails on seeds 1/7/42 (lone bot dies to the five raiders; needs FL7 siblings or an owner decision).
+See `docs/evidence/first-loop/fl2-results.md`. C and Godot suites pass; a lone bot dies to the five raiders on seeds 1/7/42, so by owner decision A187 (2026-11-27) the e2e nest step is a printed result, not a check, until FL7 adds the siblings: `first_loop nest seed= broken= break_tick= bites_ordered= nest_hp= deaths= ticks= pua= dna_gain= lineage_ended= gone=`. TODO FL7: restore the gate (break, pua, DNA +25, survivors gone). The C `tests/test_nest.c` stays a gate. Nothing else was loosened.
