@@ -157,7 +157,8 @@ class Episode:
                 for i, x in enumerate(v):
                     walk(x, f"{path}[{i}]")
         walk(o, "obs")
-        if o.get("schema") != SCHEMA or list(o.keys()) != TOP_KEYS:
+        keys = [k for k in o.keys() if k not in ("face_off", "pack")]   # optional: face_off only in a fight (A164), pack once a bond joined it (A108)
+        if o.get("schema") != SCHEMA or keys != TOP_KEYS:
             self.bug("schema_drift", f"top-level keys {list(o.keys())}")
         world = o.get("world", {})
         if list(world.keys()) != WORLD_KEYS:

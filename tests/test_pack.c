@@ -77,17 +77,17 @@ static void step1(void){
     assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==0);
     assert(cp_stage_hash(&w2)==hs&&!memcmp(w2.pack.slot,w.pack.slot,sizeof w.pack.slot));
     for(int i=0;i<30;i++){cp_stage_step(&w,NULL);cp_stage_step(&w2,NULL);assert(w.hash==w2.hash);}
-    /* the exact version is the contract: a snapshot of format 16 (or 18) is refused, and the world is untouched */
+    /* the exact version is the contract: a snapshot of format 17 (or 18, FL2's) is refused, and the world is untouched */
     {
         const uint64_t before=cp_stage_hash(&w2);
         uint8_t old=snap[8];
-        snap[8]=16;assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==CP_STAGE_SNAP_ERR_FORMAT);
+        snap[8]=17;assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==CP_STAGE_SNAP_ERR_FORMAT);
         snap[8]=18;assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==CP_STAGE_SNAP_ERR_FORMAT);
         snap[8]=old;
-        assert(cp_stage_hash(&w2)==before&&CP_STAGE_SNAPSHOT_VERSION==17);
+        assert(cp_stage_hash(&w2)==before&&CP_STAGE_SNAPSHOT_VERSION==19);
     }
     free(snap);
-    PASS("snapshot 17 restores the pack and the run continues identically; 16 and 18 are refused");
+    PASS("snapshot 19 restores the pack and the run continues identically; 17 and 18 are refused");
     /* a broken bond frees the slot: attacking bonded #4 */
     assert(cp_stage_command(&w,"attack #4 bite")==0);
     steps(40);
@@ -572,12 +572,13 @@ static void step6(void){
 /* ---- balance, cost and fuzz ---- */
 /* Joins have a reaction delay (CP_PACK_JOIN_BASE + a hashed spread) so a friend is not a sure win. Garfio (hp x1.29 so that the starter, biting on every order, wins about half) comes at the player from 24 m. The friend is the starter's own
  * body. Modes: 0 the player alone, 1 with a friend, 2 the player stands idle with a friend, 3 idle and alone. Returns 1 when the wild one dies. */
-/* The Garfio hp factor that puts the starter at about half. 1.29 until CP_STAGE_VERSION 4; at the version 5 speeds (A164: both fighters at their
- * run gait, the player arrives at the fight running) the same fight is much harder for the starter and the factor that gives about half is 0.857
- * (measured on 100 seeds: x0.84 80 %, x0.86 44 %, x0.88 11 %). At M 2.16 (real starters 2/6/9 m/s, 2026-11-26) the player closes the 24 m faster and the factor
- * that gives about half is 1.06 (200 seeds: x1.05 alone 72.5 %, x1.058 60.5 %, x1.06 58 %, x1.065 50 %, x1.07 40 %, x1.08 25.5 %, x1.10 7 %; with one friend 81, 71.5, 70.5, 63.5, 58, 50.5, 37 %).
- * The step is steep (1 % of hp is 8 points), so the 70 % band is touched at the edge: faceoff-2 re-balances Garfio. The bands below are unchanged. */
-static float BAL_HP=1.06f;   /* PACK_BAL_HP overrides it (tuning only) */
+/* The Garfio hp factor that puts the starter at about half. 1.29 until CP_STAGE_VERSION 4; 0.857 at the version 5 speeds (both fighters at their run gait); 1.06 at M 2.16 (2/6/9 m/s).
+ * Version 6 (faceoff-2, the face-off rules): a committed attack stands still, so the close-range moving attacks of the player (momentum damage, A72/A74) are gone and the starter's
+ * bite is about 10 % weaker against Garfio's (the combat balance table of tests/test_faceoff.c prints it: the hp that gave half under the old rules gives about 10 % after). The factor
+ * that gives about half is 1.088 (200 seeds: x1.07 alone 70.5 %, x1.08 57 %, x1.085 52 %, x1.087 50 %, x1.088 47.5 %, x1.09 44 %, x1.10 26 %, x1.12 7 %). The step is as steep as before (about 13 points
+ * per 1 % of hp: the duel is five bites against six, and the damage variance is 10 %), and no rule of the face-off softens it. The friend helps more now: the fights are as long
+ * but its entry delay is CP_PACK_JOIN_BASE 24 (was 32) so that it arrives in time: x1.088 alone 47.5 %, one friend 76.5 %, idle player + friend 8.5 %, idle alone 0 %. */
+static float BAL_HP=1.088f;   /* PACK_BAL_HP overrides it (tuning only) */
 static int duel(uint32_t seed,int friends,int idle,int *ticks){
     cp_stage_setup_default(&su,seed);su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.n=1+friends;
     su.wild[0]=(CpStageSpawn){.x=24,.z=0,.home_x=24,.home_z=0,.species=3,.bot=-1,.profile=CP_STAGE_SPECIES[3].profile};
@@ -712,6 +713,7 @@ static void fuzz(void){
 }
 
 int main(void){
+    if(getenv("PACK_BAL_ONLY")){balance();return 0;}   /* tuning: only the balance numbers */
     step1();
     step2();
     step2_field();

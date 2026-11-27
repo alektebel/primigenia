@@ -110,6 +110,19 @@ const CpCombatCounter CP_COMBAT_COUNTERS[] = {
 };
 const int CP_COMBAT_N_COUNTERS = (int)(sizeof(CP_COMBAT_COUNTERS) / sizeof(CP_COMBAT_COUNTERS[0]));
 
+/* A164 face-off: the committed attack. Lunge metres, recovery ticks and wind-up ticks used only under `fo_on` (0 = the move's own value;
+ * a lunge of a non-dash move is none). Starting values (docs/plans/faceoff.md section 2), checked by tests/test_faceoff.c: a bite or claw steps 0.8 m
+ * in its active tick and then stands 3 ticks; the pounce and the charge keep their reach and gain a recovery (the punish window); the tail
+ * keeps its sweep and recovers 4 (as today); the peck gathers 6 (an engage move reads for at least 0.6 s). Spit, roar, stomp and the rest keep theirs. */
+const CpFaceoffMove CP_FACEOFF_MOVES[CB_MOVE_COUNT] = {
+    [CB_BITE]       = { 0.8f, 3, 0 },
+    [CB_CHARGE]     = { 5.0f, 4, 0 },
+    [CB_TAIL_STRIKE]= { 0.0f, 4, 0 },
+    [CB_CLAW_SWIPE] = { 0.8f, 3, 0 },
+    [CB_PECK]       = { 4.5f, 3, 6 },
+    [CB_POUNCE]     = { 4.8f, 5, 0 },
+};
+
 /* dir 0..7: (cos, sin) of -45 deg * dir, i.e. clockwise from forward with y up */
 static const float DIRS8[8][2] = {
     { 1.0f, 0.0f }, { 0.70710678f, -0.70710678f }, { 0.0f, -1.0f }, { -0.70710678f, -0.70710678f },
@@ -398,6 +411,11 @@ uint64_t cp_combat_hash(const CpCombatWorld *w)
             fu8(&f, c->ctx_on); fu8(&f, c->vctx); fu8(&f, c->vhold); fu8(&f, c->mctx); fu8(&f, c->mhold); fu8(&f, c->over_t);
             ff(&f, c->mspd); ff(&f, c->kbx); ff(&f, c->kby);
         }
+        if (c->fo_on) {   /* A164: only a fighter under the face-off rules writes these, so every arena hash is as before */
+            fu32(&f, 0x464f4f4e);
+            fu8(&f, (uint8_t)c->lock); fu8(&f, c->fo_mode); fu8(&f, c->hurt_t); fu8(&f, c->back_t); fu8(&f, c->ret_t); fu8(&f, c->lost_t); fu8(&f, c->vhold);
+            ff(&f, c->circle_gap); ff(&f, c->lunge_x); ff(&f, c->lunge_y);
+        }
         ff(&f, c->hp); ff(&f, c->stamina);
         fu8(&f, (uint8_t)c->move); fu8(&f, c->phase); fu8(&f, c->ptick); fu8(&f, c->plen);
         fu8(&f, c->hit_mask); ff(&f, c->dash_x); ff(&f, c->dash_y);
@@ -496,6 +514,7 @@ static void spawn_one(CpCombatWorld *w, int i, const CpCombatSpawn *sp)
         else cp_combat_loadout_default(&c->lo, &c->prof);
         c->since_spend = 255;
         c->verb_target = -1;
+        c->lock = -1;
         c->bleed_src = -1;
         c->burn_src = -1;
         c->died_tick = -1;
@@ -593,6 +612,7 @@ int cp_combat_order(CpCombatWorld *w, int id, const CpCombatAction *a)
             if (!hx && !hy) return CB_ERR_BAD_DIR;
         } else if (a->dir < 0 || a->dir > 7) return CB_ERR_BAD_DIR;
         dir = a->dir;
+        vhold = a->hold ? 1 : 0;   /* A164: the sprint held with the heading */
         break;
     case CB_V_DODGE:
         if (a->dir < 0 || a->dir > 7) return CB_ERR_BAD_DIR;
@@ -717,10 +737,9 @@ static int layered(const CpCombatCreature *c)
 #define CB_WIDE_COS 0.92106099f   /* cos/sin(0.4 rad): half the turn rate, the wide turn of a moving attack and its overshoot */
 #define CB_WIDE_SIN 0.38941834f
 
-static void turn_toward(CpCombatCreature *c, float dx, float dy)
+/* turn the facing toward the unit vector (dx,dy) by at most the angle whose cos/sin are (tc,ts) */
+static void turn_by(CpCombatCreature *c, float dx, float dy, float tc, float ts)
 {
-    const int wide = c->over_t > 0 || layered(c);
-    const float tc = wide ? CB_WIDE_COS : CB_TURN_COS, ts = wide ? CB_WIDE_SIN : CB_TURN_SIN;
     float dot = c->fx * dx + c->fy * dy;
     if (dot >= tc) { c->fx = dx; c->fy = dy; return; }
     float cross = c->fx * dy - c->fy * dx;
@@ -729,6 +748,12 @@ static void turn_toward(CpCombatCreature *c, float dx, float dy)
     float ny = c->fx * s + c->fy * tc;
     norm_or(&nx, &ny, c->fx, c->fy);
     c->fx = nx; c->fy = ny;
+}
+static void turn_toward(CpCombatCreature *c, float dx, float dy)
+{
+    if (c->fo_on) { turn_by(c, dx, dy, c->lk_c, c->lk_s); return; }   /* A164: one lock turn rate, no wide turns */
+    const int wide = c->over_t > 0 || layered(c);
+    turn_by(c, dx, dy, wide ? CB_WIDE_COS : CB_TURN_COS, wide ? CB_WIDE_SIN : CB_TURN_SIN);
 }
 
 /* unit vector from a to b and the centre distance */
@@ -758,6 +783,7 @@ int cp_combat_pick_ctx(const CpCombatWorld *w, int id, int tgt)
     const CpCombatCreature *c = &w->c[id], *t = &w->c[tgt];
     float ux, uy;
     float gap = dir_to(c, t, &ux, &uy) - cp_combat_body_radius(&t->prof);
+    if (c->fo_on) return gap > CB_FO_CIRCLE_GAP ? CB_CTX_FAR : CB_CTX_STAND;   /* A164: a committed attack from the circle band stands; the moving attacks are the run-in's */
     if (cp_combat_band(gap) == CB_BAND_FAR) return CB_CTX_FAR;
     if (c->spd >= cp_combat_canter_speed(c)) return CB_CTX_GALLOP;
     return c->spd > CB_MOVING_SPD ? CB_CTX_WALK : CB_CTX_STAND;
@@ -770,6 +796,56 @@ void cp_combat_ctx_enable(CpCombatWorld *w, int id, float speed)
     c->spd = speed;
     c->vx = c->fx * speed; c->vy = c->fy * speed;
 }
+/* ---- A164 face-off: switch, lock, bands, frame shift ---- */
+static int fo_lock_ok(const CpCombatWorld *w, const CpCombatCreature *c, int self);
+void cp_combat_fo_lock(CpCombatWorld *w, int id, int lock)
+{
+    if (id < 0 || id >= w->n) return;
+    w->c[id].lock = (int8_t)((lock >= 0 && lock < w->n && lock != id) ? lock : -1);
+}
+void cp_combat_fo_enable(CpCombatWorld *w, int id, int lock)
+{
+    if (id < 0 || id >= w->n) return;
+    CpCombatCreature *c = &w->c[id];
+    if (!c->fo_on) {
+        c->fo_on = 1;
+        c->hurt_t = 250;
+        c->back_t = c->ret_t = c->lost_t = 0;
+        c->fo_mode = CB_FO_FREE;
+        c->circle_gap = 0.0f;
+        c->lunge_x = c->fx; c->lunge_y = c->fy;
+    }
+    /* the lock turn per tick: 0.4 rad for a 0.6 m body, x sqrt(0.6 / r) for a bigger one; cos from the polynomial, sin from sqrtf (no libm trig) */
+    const float ang = CB_FO_TURN_RAD * sqrtf(CB_RADIUS / cp_combat_body_radius(&c->prof));
+    c->lk_c = cb_cos(ang);
+    c->lk_s = sqrtf(1.0f - c->lk_c * c->lk_c);
+    cp_combat_fo_lock(w, id, lock);
+}
+int cp_combat_fo_band(const CpCombatWorld *w, int id)
+{
+    if (id < 0 || id >= w->n) return -1;
+    const CpCombatCreature *c = &w->c[id];
+    if (!fo_lock_ok(w, c, id)) return -1;
+    const CpCombatCreature *t = &w->c[(int)c->lock];
+    float ux, uy;
+    const float dist = dir_to(c, t, &ux, &uy);
+    const float surface = dist - cp_combat_body_radius(&c->prof) - cp_combat_body_radius(&t->prof);
+    const float gap = dist - cp_combat_body_radius(&t->prof);       /* centre to the target's surface: what a reach is measured from */
+    float reach = CP_COMBAT_MOVES[CB_BITE].reach;
+    for (int m = 0; m < CB_MOVE_COUNT; m++)
+        if (CP_COMBAT_MOVES[m].role == CB_ROLE_BASIC && cp_combat_move_available(c, m) && cp_combat_move_equipped(c, m)) { reach = CP_COMBAT_MOVES[m].reach; break; }
+    if (surface < CB_FO_GRAPPLE_GAP) return CB_FOB_GRAPPLE;
+    if (gap < CB_FO_STRIKE_K * reach) return CB_FOB_STRIKE;
+    return gap < CB_FO_CIRCLE_GAP ? CB_FOB_CIRCLE : CB_FOB_RUNIN;
+}
+void cp_combat_shift(CpCombatWorld *w, float dx, float dy)
+{
+    for (int i = 0; i < w->n; i++) { w->c[i].x -= dx; w->c[i].y -= dy; }
+    for (int k = 0; k < CB_MAX_PROJ; k++) if (w->proj[k].alive) { w->proj[k].x -= dx; w->proj[k].y -= dy; }
+    for (int k = 0; k < w->n_hills; k++) { w->hill[k].cx -= dx; w->hill[k].cy -= dy; }
+    w->hash = cp_combat_hash(w);
+}
+
 /* surface gap from which a move launches; the far spit is a lob */
 static float cb_reach(const CpCombatCreature *c, int mv)
 {
@@ -814,6 +890,43 @@ static float walk_speed(const CpCombatCreature *c)
 /* the peck as a standing jab: no dash vector */
 static int standing_peck(const CpCombatCreature *c){return c->move==CB_PECK&&c->dash_x==0.0f&&c->dash_y==0.0f;}
 
+/* ---- A164 face-off helpers (all inert unless fo_on) ---- */
+static int fo_lock_ok(const CpCombatWorld *w, const CpCombatCreature *c, int self)
+{
+    return c->fo_on && c->lock >= 0 && c->lock < w->n && c->lock != self && w->c[(int)c->lock].alive;
+}
+static int fo_recovery(const CpCombatCreature *c, const CpCombatMove *m, int move)
+{
+    return (c->fo_on && CP_FACEOFF_MOVES[move].recovery) ? CP_FACEOFF_MOVES[move].recovery : m->recovery;
+}
+/* metres a lunge covers over the active ticks: a dash its table value (or its reach), a bite or claw its 0.8 m, anything else none */
+static float fo_lunge_m(const CpCombatCreature *c, const CpCombatMove *m, int move)
+{
+    if (!c->fo_on) return m->reach;
+    return CP_FACEOFF_MOVES[move].lunge_m > 0.0f ? CP_FACEOFF_MOVES[move].lunge_m : ((m->flags & CB_F_DASH) ? m->reach : 0.0f);
+}
+
+/* wind-up ticks of a move for this creature in its current context (tier, face-off table, the pounce's gather) */
+static int move_windup(const CpCombatCreature *c, int move)
+{
+    const CpCombatMove *m = &CP_COMBAT_MOVES[move];
+    int windup = m->windup + tier_mod(c, m->part)->windup;
+    if (c->fo_on && CP_FACEOFF_MOVES[move].windup) windup = CP_FACEOFF_MOVES[move].windup + tier_mod(c, m->part)->windup;
+    if (c->mctx && move == CB_POUNCE) {        /* the gather shortens as the body already moves: a leap off the stride, from the gallop, out of the run-in */
+        if (c->fo_on) { if (c->mctx == CB_CTX_FAR) windup = 6; }   /* face-off: an engage move never reads for less than 0.6 s; only the run-in leap is shorter than the standing gather */
+        else if (c->mctx == CB_CTX_WALK) windup = 6;
+        else if (c->mctx == CB_CTX_GALLOP || c->mctx == CB_CTX_FAR) windup = 3;
+    }
+    return windup;
+}
+void cp_combat_move_ticks(const CpCombatCreature *c, int move, int out[3])
+{
+    out[0] = out[1] = out[2] = 0;
+    if (move < 0 || move >= CB_MOVE_COUNT) return;
+    const CpCombatMove *m = &CP_COMBAT_MOVES[move];
+    out[0] = move_windup(c, move); out[1] = m->active; out[2] = fo_recovery(c, m, move);
+}
+
 static void begin_move(CpCombatCreature *c, int move)
 {
     const CpCombatMove *m = &CP_COMBAT_MOVES[move];
@@ -833,14 +946,11 @@ static void begin_move(CpCombatCreature *c, int move)
         c->mhold = (uint8_t)(c->vhold && (move == CB_SPIT || move == CB_ROAR));
         if (moving_ctx(c, move, c->mctx)) c->mspd = c->spd;
     }
-    int windup=m->windup+tier_mod(c,m->part)->windup;
-    if (c->mctx && move == CB_POUNCE) {        /* the gather shortens as the body already moves: a leap off the stride, from the gallop, out of the run-in */
-        if (c->mctx == CB_CTX_WALK) windup = 6;
-        else if (c->mctx == CB_CTX_GALLOP || c->mctx == CB_CTX_FAR) windup = 3;
-    }
+    int windup=move_windup(c, move);
     if (windup)        { c->phase = CB_PH_WINDUP; c->plen = windup; }
     else if (m->active)   { c->phase = CB_PH_ACTIVE; c->plen = m->active; }
-    else                  { c->phase = CB_PH_RECOVERY; c->plen = m->recovery; }
+    else                  { c->phase = CB_PH_RECOVERY; c->plen = fo_recovery(c, m, move); }
+    c->lunge_x = c->fx; c->lunge_y = c->fy;
     c->verb_started = 1;
     if (m->flags & CB_F_DASH) {
         float dx = c->fx, dy = c->fy;
@@ -859,7 +969,7 @@ static void finish_move(CpCombatCreature *c)
     /* a moving attack on the run overshoots: the body carries on, turns wide, and a miss costs more (exposure) */
     if (c->ctx_on && c->mctx && moving_ctx(c, c->move, c->mctx) && c->mspd >= 0.5f * cp_combat_canter_speed(c)) {
         const int body = c->move == CB_BITE || c->move == CB_POUNCE;
-        c->over_t = (uint8_t)((body && !c->hit_mask) ? CB_OVER_MISS : CB_OVER_HIT);
+        c->over_t = (uint8_t)(c->fo_on ? CB_FO_OVER : ((body && !c->hit_mask) ? CB_OVER_MISS : CB_OVER_HIT));   /* face-off: 3 ticks, decelerating, then the lock turn brings the body back */
     } else c->mspd = 0.0f;
     c->mctx = c->mhold = 0;
     c->move = CB_MOVE_NONE; c->phase = CB_PH_IDLE; c->ptick = c->plen = 0;
@@ -878,11 +988,16 @@ static void advance_phase(CpCombatCreature *c)
     }
     const CpCombatMove *m = &CP_COMBAT_MOVES[c->move];
     c->ptick = 0;
+    const int rec = fo_recovery(c, m, c->move);
     if (c->phase == CB_PH_WINDUP) {
+        if (c->fo_on) {          /* the lunge line is the facing at the last wind-up tick; the dash follows it and nothing turns the body until the recovery ends */
+            c->lunge_x = c->fx; c->lunge_y = c->fy;
+            if ((m->flags & CB_F_DASH) && !(m->flags & CB_F_DIR) && !standing_peck(c)) { c->dash_x = c->fx; c->dash_y = c->fy; }
+        }
         if (m->active)   { c->phase = CB_PH_ACTIVE;   c->plen = m->active;   return; }
-        if (m->recovery) { c->phase = CB_PH_RECOVERY; c->plen = m->recovery; return; }
+        if (rec) { c->phase = CB_PH_RECOVERY; c->plen = (uint8_t)rec; return; }
     } else if (c->phase == CB_PH_ACTIVE) {
-        if (m->recovery) { c->phase = CB_PH_RECOVERY; c->plen = m->recovery; return; }
+        if (rec) { c->phase = CB_PH_RECOVERY; c->plen = (uint8_t)rec; return; }
     }
     finish_move(c);
 }
@@ -904,12 +1019,105 @@ static void walk(const CpCombatWorld *w, int i, Disp *d, float ux, float uy, flo
     d->walked = 1;
 }
 
+/* A164 facing. A fighter with a living lock keeps its face on it: free at the lock turn rate, in a wind-up at 1.5 rad/s, in the active ticks and the
+ * recovery of an attack not at all (the lunge line is chosen at the last wind-up tick and the punish window is real); a guard keeps tracking. */
+static void fo_face(CpCombatWorld *w, int i)
+{
+    CpCombatCreature *c = &w->c[i];
+    if (!c->alive || c->stun_t > 0 || c->fear_t || !fo_lock_ok(w, c, i)) return;
+    float ux, uy;
+    if (c->phase == CB_PH_IDLE) {
+        if (c->verb != CB_V_IDLE && c->verb != CB_V_GUARD && c->verb != CB_V_DODGE) return;   /* the other verbs turn as they move */
+        dir_to(c, &w->c[(int)c->lock], &ux, &uy);
+        turn_by(c, ux, uy, c->lk_c, c->lk_s);
+    } else if (c->phase == CB_PH_WINDUP) {
+        dir_to(c, &w->c[(int)c->lock], &ux, &uy);
+        turn_by(c, ux, uy, CB_FO_WINDUP_COS, CB_FO_WINDUP_SIN);
+    } else if (c->phase == CB_PH_ACTIVE && c->move != CB_MOVE_NONE && (CP_COMBAT_MOVES[c->move].flags & CB_F_GUARD)) {
+        dir_to(c, &w->c[(int)c->lock], &ux, &uy);
+        turn_by(c, ux, uy, c->lk_c, c->lk_s);
+    }
+}
+
+/* A164: the heading order of a fighter with a lock. Split along the line to the target: forward closes in (the sprint order x 1.5), sideways circles it
+ * at half the run speed holding the gap it started at (both mix: a spiral in), backward is dropped (hold ground), except a 1 m hurt retreat within
+ * 0.5 s of a hit and, with the sprint held for 0.5 s, a turn and run (flee). Returns 2 when the order became a flee. */
+static int fo_move(CpCombatWorld *w, int i, Disp *d, float hx, float hy, int prev_mode)
+{
+    CpCombatCreature *c = &w->c[i];
+    const CpCombatCreature *t = &w->c[(int)c->lock];
+    float ux, uy;
+    const float dist = dir_to(c, t, &ux, &uy);
+    const float gap = dist - cp_combat_body_radius(&c->prof) - cp_combat_body_radius(&t->prof);
+    const float tx = -uy, ty = ux;                       /* the left perpendicular of the line to the target (y up) */
+    const float f = hx * ux + hy * uy, s = hx * tx + hy * ty;
+    const int fwd = f > CB_FO_DEAD, side = s > CB_FO_DEAD || s < -CB_FO_DEAD, back = f < -CB_FO_DEAD && !fwd && !side;
+    const float sp = walk_speed(c);
+    float vx = 0.0f, vy = 0.0f;
+    const int sprint_held = c->vhold != 0;
+    if (!back) { c->back_t = 0; c->ret_t = 0; }
+    if (side) {
+        if (prev_mode != CB_FO_CIRCLE || fwd) c->circle_gap = gap;       /* latched when the strafe starts; a spiral in follows its own gap */
+        /* the tangent step is an arc around the target (a small-angle rotation: + - * / only), so the gap does not drift outwards and a close strafe
+         * is not measured as a retreat */
+        const float sg = s > 0.0f ? 1.0f : -1.0f;
+        float th = CB_FO_CIRCLE_K * sp * CB_DT / (dist > 0.05f ? dist : 0.05f);
+        if (th > 0.8f) th = 0.8f;
+        const float th2 = th * th;
+        const float cth = 1.0f - th2 * 0.5f * (1.0f - th2 / 12.0f), sth = th * (1.0f - th2 / 6.0f * (1.0f - th2 / 20.0f));
+        const float phi_s = -sg * sth;                          /* rotating the vector target -> me clockwise moves it along +t */
+        const float rx = -ux * dist, ry = -uy * dist;
+        const float nrx = rx * cth - ry * phi_s, nry = rx * phi_s + ry * cth;
+        vx = (nrx - rx) / CB_DT; vy = (nry - ry) / CB_DT;
+        float corr = CB_FO_GAP_K * (gap - c->circle_gap);   /* only inward: the arc drifts a little outwards, but a foe that closes in is never backed away from (backward is dropped) */
+        if (corr > sp) corr = sp; else if (corr < 0.0f) corr = 0.0f;
+        vx += ux * corr; vy += uy * corr;
+        c->fo_mode = CB_FO_CIRCLE;
+    }
+    if (fwd) {
+        float k = 1.0f;
+        if (sprint_held && c->stamina >= CB_SPRINT_COST) {
+            k = CB_STAGE_SPRINT_K;
+            c->stamina -= CB_SPRINT_COST; c->stamina_spent += CB_SPRINT_COST; c->since_spend = 0;
+            d->sprinted = 1;
+        }
+        vx += ux * sp * k; vy += uy * sp * k;
+        const float top = sp * k, v2 = vx * vx + vy * vy;
+        if (v2 > top * top) { const float sc = top / sqrtf(v2); vx *= sc; vy *= sc; }   /* a diagonal is no faster than straight on */
+    }
+    if (back) {
+        if (sprint_held) { if (c->back_t < 250) c->back_t++; } else c->back_t = 0;
+        if (c->back_t >= CB_FO_FLEE_BACK) {
+            c->verb = CB_V_FLEE; c->verb_target = c->lock; c->verb_ticks = CB_FLEE_TICKS; c->fo_mode = CB_FO_FLEE;
+            c->ret_t = 0;
+            return 2;
+        }
+        if (c->ret_t == 0 && c->hurt_t <= CB_FO_HURT_TICKS) c->ret_t = CB_FO_RETREAT_TICKS;
+        if (c->ret_t) {
+            const float step = CB_FO_RETREAT_M / (float)CB_FO_RETREAT_TICKS / CB_DT;
+            vx = -ux * step; vy = -uy * step;
+            if (--c->ret_t == 0) c->hurt_t = 250;       /* one retreat per hit */
+        } else c->fo_mode = CB_FO_HOLD;
+    }
+    const float v = sqrtf(vx * vx + vy * vy);
+    float px = c->x, py = c->y;
+    if (v > 1e-6f) {
+        walk(w, i, d, vx / v, vy / v, v);
+        px += vx * CB_DT; py += vy * CB_DT;
+    }
+    float lx = t->x - px, ly = t->y - py;                  /* face where the target will be seen from the end of this step */
+    if (lx * lx + ly * ly > 1e-8f) { norm_or(&lx, &ly, ux, uy); turn_by(c, lx, ly, c->lk_c, c->lk_s); }
+    return 0;
+}
+
 static void plan(CpCombatWorld *w, int i, Disp *d)
 {
     CpCombatCreature *c = &w->c[i];
+    const int prev_mode = c->fo_mode;
+    if (c->fo_on) { c->fo_mode = CB_FO_FREE; fo_face(w, i); }
     if (c->alive && c->stun_t == 0 && layered(c)) {      /* A74: the attack plays over the gait, the legs keep going toward the target */
         float lx, ly;
-        if (c->verb_target >= 0 && c->verb_target < w->n && w->c[(int)c->verb_target].alive) {
+        if (!c->fo_on && c->verb_target >= 0 && c->verb_target < w->n && w->c[(int)c->verb_target].alive) {   /* face-off: fo_face turned it (wind-up) or froze it */
             dir_to(c, &w->c[(int)c->verb_target], &lx, &ly);
             turn_toward(c, lx, ly);
         }
@@ -920,7 +1128,7 @@ static void plan(CpCombatWorld *w, int i, Disp *d)
     if (!c->alive || c->stun_t > 0 || c->phase != CB_PH_IDLE) return;
     if (c->over_t && c->verb == CB_V_IDLE && c->mspd > 0.0f) {   /* overshoot: the run does not stop on the spot */
         walk(w, i, d, c->fx, c->fy, c->mspd);
-        c->mspd *= 0.85f;
+        c->mspd *= c->fo_on ? 0.6f : 0.85f;
     }
 
     float ux, uy, dist;
@@ -939,6 +1147,11 @@ static void plan(CpCombatWorld *w, int i, Disp *d)
             float length = sqrtf(ux * ux + uy * uy);
             ux /= length; uy /= length;
         } else { ux = dirs[(int)c->verb_dir][0]; uy = dirs[(int)c->verb_dir][1]; }
+        if (fo_lock_ok(w, c, i)) {                       /* A164: the heading is relative to the foe */
+            if (fo_move(w, i, d, ux, uy, prev_mode) != 2) return;
+            plan(w, i, d);                               /* the order became a flee: do it now */
+            return;
+        }
         turn_toward(c, ux, uy);
         walk(w, i, d, ux, uy, walk_speed(c));
         return;
@@ -985,6 +1198,7 @@ static void plan(CpCombatWorld *w, int i, Disp *d)
         }
         turn_toward(c, ux, uy);
         float sp = walk_speed(c);
+        if (c->fo_on && c->ctx_on && c->vctx != CB_CTX_FAR && gap > CB_FO_CIRCLE_GAP) c->vctx = CB_CTX_FAR;   /* a standing order that finds its target in the run-in band runs in (a chase of a fleeing foe) */
         if (c->ctx_on) {
             if (c->vctx == CB_CTX_FAR) sp *= (c->ctx_on == CB_CTX_STAGE ? CB_STAGE_SPRINT_K : CB_RUN_K);                    /* far band: the run-in is a burst */
             else if ((c->vctx == CB_CTX_WALK || c->vctx == CB_CTX_GALLOP) && c->spd > CB_MOVING_SPD && c->spd < sp) sp = c->spd;   /* keeps the pace it was pressed at */
@@ -1004,10 +1218,12 @@ static void plan(CpCombatWorld *w, int i, Disp *d)
         const CpCombatCreature *t = &w->c[(int)c->verb_target];
         if (!t->alive || c->verb_ticks == 0) { c->verb = CB_V_IDLE; return; }
         dist = dir_to(c, t, &ux, &uy);
-        if (dist - (cp_combat_body_radius(&c->prof) + cp_combat_body_radius(&t->prof)) > CB_FLEE_DONE_GAP) {
+        /* a player's flee under the face-off (a turn and run) goes on until the lock breaks (CB_FO_LOCK_RANGE); every other flee stops at 14 m as before */
+        if (dist - (cp_combat_body_radius(&c->prof) + cp_combat_body_radius(&t->prof)) > ((c->fo_on && c->ctx_on) ? CB_FO_LOCK_RANGE + 6.0f : CB_FLEE_DONE_GAP)) {
             c->verb = CB_V_IDLE; return;
         }
         c->verb_ticks--;
+        if (c->fo_on) c->fo_mode = CB_FO_FLEE;
         ux = -ux; uy = -uy;
         turn_toward(c, ux, uy);
         float sp = walk_speed(c);
@@ -1408,6 +1624,7 @@ static void resolve_hits(CpCombatWorld *w)
         if (h->damage > 0) {
             /* Mineral shell: up to 25% mitigation, paid for by 30% slower movement. */
             d->hp -= h->damage;
+            if (d->fo_on) d->hurt_t = 0;
             d->dmg_taken += h->damage; d->hits_taken++;
             a->dmg_dealt += h->damage; a->hits++;
             if (killer[h->def] < 0) killer[h->def] = h->atk;
@@ -1465,16 +1682,30 @@ uint64_t cp_combat_step(CpCombatWorld *w)
         CpCombatCreature *c = &w->c[i];
         if (!c->alive || c->phase != CB_PH_ACTIVE || c->move == CB_MOVE_NONE) continue;
         const CpCombatMove *m = &CP_COMBAT_MOVES[c->move];
+        if (c->fo_on && !(m->flags & CB_F_DASH) && CP_FACEOFF_MOVES[c->move].lunge_m > 0.0f && !c->hit_mask) {
+            /* A164: a bite or a claw steps into the target along its lunge line, and stops at contact */
+            float st = CP_FACEOFF_MOVES[c->move].lunge_m / (float)m->active;
+            if (c->lock >= 0 && c->lock < w->n && w->c[(int)c->lock].alive) {
+                /* it stops at contact, and never covers more than half the gap (the other one may step in too): two bodies never pass through each other */
+                const CpCombatCreature *t = &w->c[(int)c->lock];
+                float lx, ly, dd = dir_to(c, t, &lx, &ly);
+                const float surf = dd - cp_combat_body_radius(&c->prof) - cp_combat_body_radius(&t->prof);
+                const float room = surf <= CB_CONTACT_GAP ? 0.0f : (surf - CB_CONTACT_GAP) * 0.5f;
+                if (st > room) st = room;
+            }
+            disp[i].dx += c->lunge_x * st; disp[i].dy += c->lunge_y * st;
+            continue;
+        }
         if (!(m->flags & CB_F_DASH)) continue;
         if (!(m->flags & CB_F_SWEEP) && c->hit_mask && !(m->flags & CB_F_SELF)) continue; /* dash ends on contact */
         if (standing_peck(c)) continue;
-        if (c->move == CB_PECK && c->verb_target >= 0 && c->verb_target < w->n && w->c[(int)c->verb_target].alive) {
+        if (!c->fo_on && c->move == CB_PECK && c->verb_target >= 0 && c->verb_target < w->n && w->c[(int)c->verb_target].alive) {
             /* the gallop homes on its target (A65): the run-up is straight but the last metres follow the target, so it does not run past */
             const CpCombatCreature *t = &w->c[(int)c->verb_target];
             float hx = t->x - c->x, hy = t->y - c->y, hl = sqrtf(hx * hx + hy * hy);
             if (hl > 1e-4f) { c->dash_x = hx / hl; c->dash_y = hy / hl; c->fx = c->dash_x; c->fy = c->dash_y; }
         }
-        float step = m->reach / (float)m->active;
+        float step = fo_lunge_m(c, m, c->move) / (float)m->active;
         if (c->medium == CB_WATER) step *= 0.5f;
         disp[i].dx += c->dash_x * step;
         disp[i].dy += c->dash_y * step;
@@ -1520,6 +1751,7 @@ uint64_t cp_combat_step(CpCombatWorld *w)
             if (c->stamina > c->prof.stamina) c->stamina = c->prof.stamina;
         }
         if (c->since_spend < 255) c->since_spend++;
+        if (c->fo_on && c->hurt_t < 250) c->hurt_t++;
         for (int k = 0; k < CB_MOVE_COUNT; k++) if (c->cd[k]) c->cd[k]--;
     }
 

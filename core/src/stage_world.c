@@ -981,6 +981,8 @@ static CpBot bot_load(const CpStageBot *s){
  * index into a world id; every other place asks it. Companions join through cp_combat_add at their real position and leave through
  * cp_combat_remove; a world with no pack never reaches any of this (pack.used is 0). */
 static int creature_is_dead(const CpStageCreature *e);
+/* A164 face-off: every stage fighter fights under it unless a test turns it off (CP_STAGE_FLAG_NO_FACEOFF, the baseline of tests/test_faceoff.c). */
+static int faceoff_on(const CpStageWorld *w){return !(w->debug_flags&CP_STAGE_FLAG_NO_FACEOFF);}
 int cp_stage_fighter_id(const CpStageWorld *w,int ci){
     if(w->active<0||ci<0||ci>=w->combat.n)return -1;
     if(ci==0)return 0;
@@ -1029,6 +1031,7 @@ static int pack_join(CpStageWorld *w,int k){
     sp.team=0;
     const int ci=cp_combat_add(&w->combat,&sp);
     if(ci<0)return -1;
+    if(faceoff_on(w))cp_combat_fo_enable(&w->combat,ci,1);
     const int generation=cp_stage_cousin_generation(w,i+1);
     if(generation>0&&w->parts.tiers_on)cp_stage_genome_tiers(w->ancestry.forms[generation-1].form.body,w->combat.c[ci].tiers);
     w->combat.ally_pass=1;
@@ -1142,6 +1145,7 @@ static void start(CpStageWorld *w,int index){
     }
     cp_combat_reset(&w->combat,&s);
     cp_combat_ctx_enable(&w->combat,0,p->speed);   /* A72/A74: the player's pressed attacks pick a variant by distance and speed */
+    if(faceoff_on(w)){cp_combat_fo_enable(&w->combat,0,1);cp_combat_fo_enable(&w->combat,1,0);}   /* A164: both fighters lock on each other */
     w->combat.c[0].ctx_on=CB_CTX_STAGE;
     w->combat.c[0].vx=p->fx*p->speed;w->combat.c[0].vy=p->fz*p->speed;
     memcpy(w->combat.c[0].cd,w->recipes.cd,sizeof w->recipes.cd);
@@ -1561,7 +1565,10 @@ int cp_stage_order(CpStageWorld *w,const CpStageInput *a){
     else w->last_error=a->verb==CP_STAGE_FLEE&&w->active<0&&!has_threat(w)?-5:0;
     return rc;
 }
-static void finish(CpStageWorld *w,int outcome){
+static void finish_by(CpStageWorld *w,int outcome,int by);
+static void finish(CpStageWorld *w,int outcome){finish_by(w,outcome,0);}
+/* `by` is who left on a FLED end (0 the player, else the wild creature's id): the event's `by`. A wild creature that leaves is no flight of the player's. */
+static void finish_by(CpStageWorld *w,int outcome,int by){
     CpStageCreature *e=&w->wild[w->active];
     w->outcome=outcome;
     w->active=-1;
@@ -1589,7 +1596,7 @@ static void finish(CpStageWorld *w,int outcome){
             cp_stage_parts_death(w);
             ev_push(w,CP_STAGE_EV_DEATH,id,0,-1,0,w->player.x,w->player.z);
         }
-        else {if(w->ledger.enabled)cp_stage_lineage_award(w,CP_DEED_FLED,1,id);ev_push(w,CP_STAGE_EV_FLED,0,id,-1,0,w->player.x,w->player.z);}
+        else {if(w->ledger.enabled&&by==0)cp_stage_lineage_award(w,CP_DEED_FLED,1,id);ev_push(w,CP_STAGE_EV_FLED,by,id,-1,0,w->player.x,w->player.z);}
     }
     if(w->pack.used){
         /* A108: the fight is over for everyone. The player's death sends the companions home; otherwise they follow again. */
@@ -1646,7 +1653,8 @@ static void fight(CpStageWorld *w){
             a.dir=-1;
             a.heading_x=(int16_t)dx;
             a.heading_y=(int16_t)dz;
-            if(in->sprint&&dist(&w->player,&w->wild[w->active])<15.2f)a.verb=CB_V_FLEE;
+            if(faceoff_on(w))a.hold=in->sprint?1:0;   /* A164: the sprint rides with the heading; S + sprint held 0.5 s is the flee (combat.c) */
+            else if(in->sprint&&dist(&w->player,&w->wild[w->active])<15.2f)a.verb=CB_V_FLEE;
             break;
         }
         default:break;
@@ -1660,6 +1668,10 @@ static void fight(CpStageWorld *w){
         0
     };
     const int foe=w->pack.used?pack_foe(w):0;   /* A108: whom the wild goes for (always the player without companions) */
+    if(faceoff_on(w)){   /* A164: the player locks the active wild one, the wild one its foe, a companion the wild one */
+        cp_combat_fo_lock(&w->combat,0,1);cp_combat_fo_lock(&w->combat,1,foe);
+        for(int k=0;k<CP_PACK_MAX&&w->pack.used;k++)if(w->pack.mode[k]==CP_PACK_FIGHT&&w->pack.cidx[k]>=0)cp_combat_fo_lock(&w->combat,w->pack.cidx[k],1);
+    }
     if(CP_STAGE_SPECIES[w->wild[w->active].species].temperament==CP_STAGE_TIMID&&w->combat.c[1].hp<w->wild[w->active].profile.hp*.5f){
         enemy.verb=CB_V_FLEE;
         enemy.target=(int8_t)foe;
@@ -1797,6 +1809,27 @@ static void fight(CpStageWorld *w){
     }
     if(!w->combat.c[0].alive)finish(w,CP_STAGE_DEATH);
     else if(!w->combat.c[1].alive)finish(w,CP_STAGE_VICTORY);
+    else if(w->combat.c[0].fo_on){
+        /* A164: there is no edge to run to. The lock breaks when the surface gap stays beyond CB_FO_LOCK_RANGE for CB_FO_LOST_TICKS; the one that
+         * pulled away is recorded in the event. Meanwhile the frame follows the fight (whole metres, so the floats stay exact and replays agree). */
+        CpCombatCreature *p=&w->combat.c[0];
+        const CpCombatCreature *q=&w->combat.c[1];
+        float ux=q->x-p->x,uy=q->y-p->y;
+        const float centre=length(ux,uy),gap=centre-cp_combat_body_radius(&p->prof)-cp_combat_body_radius(&q->prof);
+        if(gap>CB_FO_LOCK_RANGE){if(p->lost_t<255)p->lost_t++;}else p->lost_t=0;
+        if(p->lost_t>=CB_FO_LOST_TICKS){
+            if(centre>1e-6f){ux/=centre;uy/=centre;}
+            const float away_p=-(p->vx*ux+p->vy*uy),away_q=q->vx*ux+q->vy*uy;   /* who was moving off faster in the last tick */
+            finish_by(w,CP_STAGE_FLED,away_p>=away_q?0:w->active+1);
+        }
+        else{
+            const float mx=(p->x+q->x)*.5f,my=(p->y+q->y)*.5f;
+            float sx=0,sy=0;
+            if(ab(mx-20)>5.f)sx=floorf(mx-20+.5f);
+            if(ab(my-20)>5.f)sy=floorf(my-20+.5f);
+            if(sx!=0||sy!=0){cp_combat_shift(&w->combat,sx,sy);w->arena_x+=sx;w->arena_z+=sy;}
+        }
+    }
     else{
         const CpCombatCreature *p=&w->combat.c[0];
         float edge=p->x;
@@ -1810,7 +1843,7 @@ static void fight(CpStageWorld *w){
  * and the charge are the fight's first moves. Other moves, and wild aggression, keep the 5.5 m of the old walk-in. */
 static float engage_range(const CpStageWorld *w){
     const int m=w->order.move;
-    return (m==CB_BITE||m==CB_POUNCE||m==CB_SPIT||m==CB_ROAR)?CB_BAND_MAX_GAP:5.5f;
+    return (m==CB_BITE||m==CB_POUNCE||m==CB_SPIT||m==CB_ROAR||m==CB_CHARGE)?CB_BAND_MAX_GAP:5.5f;   /* A174: the charge too (it sprints in from the far band) */
 }
 /* ---- A108 pack: a companion follows the player ----
  * Same body, steering (walk), walkability (walk_ok) and planner (plan_core on the player's nav grid) as any creature; its own grip and speed:
@@ -2696,7 +2729,7 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
                 case CP_STAGE_EV_ARRIVED:ADD("%s{\"tick\":%u,\"type\":\"arrived\",\"x\":%.3f,\"z\":%.3f}",sep,e->tick,e->x,e->z);break;
                 case CP_STAGE_EV_FRIEND_JOINED:ADD("%s{\"tick\":%u,\"type\":\"friend_joined\",\"by\":%d,\"target\":%d,\"slot\":%d}",sep,e->tick,e->by,e->target,e->move);break;
                 case CP_STAGE_EV_FRIEND_LEFT:ADD("%s{\"tick\":%u,\"type\":\"friend_left\",\"by\":%d,\"target\":%d,\"reason\":%d,\"hp\":%.3f}",sep,e->tick,e->by,e->target,e->move,e->value);break;
-                case CP_STAGE_EV_FLED:ADD("%s{\"tick\":%u,\"type\":\"fled\",\"target\":%d}",sep,e->tick,e->target);break;
+                case CP_STAGE_EV_FLED:ADD("%s{\"tick\":%u,\"type\":\"fled\",\"by\":%d,\"target\":%d}",sep,e->tick,e->by,e->target);break;
                 case CP_STAGE_EV_PATH_FAILED:ADD("%s{\"tick\":%u,\"type\":\"path_failed\",\"x\":%.3f,\"z\":%.3f,\"reason\":\"%s\"}",sep,e->tick,e->x,e->z,block_name((int)e->value));break;
                 default:{
                     char eb[640];
@@ -2705,6 +2738,18 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
                     break;
                 }
             }
+        }
+        ADD("],");
+    }
+    if(version==2&&w->active>=0&&w->combat.c[0].fo_on){
+        /* A164: the face-off of every fighter: whom it faces (a world id, -1 none), the spacing band (0 grapple, 1 strike, 2 circle, 3 run-in; -1 without a lock) and
+         * what the last tick's movement was (0 free, 1 hold, 2 circle, 3 flee) */
+        ADD("\"face_off\":[");
+        int n_fo=0;
+        for(int ci=0;ci<w->combat.n;ci++){
+            const CpCombatCreature *c=&w->combat.c[ci];
+            if(!c->alive||!c->fo_on)continue;
+            ADD("%s{\"id\":%d,\"lock\":%d,\"band\":%d,\"mode\":%d}",n_fo++?",":"",cp_stage_fighter_id(w,ci),c->lock>=0?cp_stage_fighter_id(w,c->lock):-1,cp_combat_fo_band(&w->combat,ci),(int)c->fo_mode);
         }
         ADD("],");
     }
@@ -2924,7 +2969,7 @@ int cp_stage_debug(CpStageWorld *w,const CpStageDebug *d){
             w->clock=(uint32_t)d->a;
             break;
         case CP_STAGE_DBG_FLAGS:
-            if(d->a<0||(d->a&~(CP_STAGE_FLAG_GOD|CP_STAGE_FLAG_AI_OFF|CP_STAGE_FLAG_INF_STAMINA|CP_STAGE_FLAG_JOIN_NOW)))return -1;
+            if(d->a<0||(d->a&~(CP_STAGE_FLAG_GOD|CP_STAGE_FLAG_AI_OFF|CP_STAGE_FLAG_INF_STAMINA|CP_STAGE_FLAG_JOIN_NOW|CP_STAGE_FLAG_NO_FACEOFF)))return -1;
             w->debug_flags=d->a;
             break;
         case CP_STAGE_DBG_PARAM:{

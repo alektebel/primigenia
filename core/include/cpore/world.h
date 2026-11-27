@@ -4,7 +4,7 @@
 #include "cpore/combat.h"
 #include "cpore/ledger.h"
 #include "cpore/creature_types.h"
-#define CP_STAGE_VERSION 5   /* 5: faceoff-1 (one game speed multiplier jog_k 2.16, run is the default gait, Shift sprints, Alt walks); 4: island-realism M3 (static trunks are circle obstacles; the field may carry cover and trunks) */
+#define CP_STAGE_VERSION 6   /* 6: faceoff-2 (face-off fight rules: lock-on facing, strafe/hold heading, committed attacks, 24 m lock range, re-centred frame; fo_on in every stage fighter); 5: faceoff-1 (one game speed multiplier jog_k 2.16, run is the default gait, Shift sprints, Alt walks); 4: island-realism M3 (static trunks are circle obstacles; the field may carry cover and trunks) */
 /* Roster v9 (T9, docs/plans/creature-loop.md): 32 wild slots. The island setup fills at most CP_STAGE_ROSTER_CAP of them; the rest are
  * reserved so evolving always finds a free slot for the cousin and the nest family can later be backed by C slots (godot/game/island/family.gd).
  * It is a budget, not fixed indices (cp_stage_evolve and the debug spawn take the next free index, setup.n):
@@ -22,7 +22,7 @@
 #define CP_STAGE_GRACE_TICKS 600 /* 60 seconds at 10 Hz */
 #define CP_STAGE_WAKE_RADIUS 6.f
 #define CP_STAGE_WAKE_TICKS 150 /* 15 seconds since the last approach */
-#define CP_STAGE_SNAPSHOT_VERSION 17   /* 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
+#define CP_STAGE_SNAPSHOT_VERSION 19   /* 19: face-off (CpCombatCreature fo_on, lock, fo_mode, hurt_t, back_t, ret_t, lost_t, circle_gap, lunge; 18 is FL2's); 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
 /* A31 fall damage: 10 HP per metre beyond the safe drop, capped at 60 % of max HP unless the fall is free (air above 2x the safe drop). */
 #define CP_FALL_CAP_PERMILLE 600
 #define CP_FALL_FREE_X 2
@@ -345,7 +345,7 @@ typedef struct {
 #define CP_PACK_GIVE_UP 60.f     /* beyond this it gives up and roams home (R2) */
 #define CP_PACK_RESUME 30.f      /* a companion that gave up follows again once the player is this close */
 #ifndef CP_PACK_JOIN_BASE
-#define CP_PACK_JOIN_BASE 32     /* a companion enters a fight this many fight ticks after the first blow at the earliest (3.2 s; starting value, balance test in test_pack.c: 77 % with one equal friend) ... */
+#define CP_PACK_JOIN_BASE 24     /* a companion enters a fight this many fight ticks after the first blow at the earliest (2.4 s; was 32 until the face-off rules: the committed fights are as long but the friend has to help in them: starting value, balance test in test_pack.c: 76.5 % with one equal friend) ... */
 #endif
 #ifndef CP_PACK_JOIN_SPREAD
 #define CP_PACK_JOIN_SPREAD 24   /* ... and up to this many later: its reaction time, a hash of seed, companion and fight start (no rng drawn) */
@@ -573,7 +573,8 @@ int cp_stage_social_legal(const CpStageWorld *w,int verb);               /* the 
 /* --- debug ops (PLAN-devtools step 4): the only way the dev tools change the simulation --- */
 enum { CP_STAGE_DBG_TELEPORT=1, CP_STAGE_DBG_SPAWN, CP_STAGE_DBG_KILL, CP_STAGE_DBG_HEAL,
        CP_STAGE_DBG_CLOCK, CP_STAGE_DBG_FLAGS, CP_STAGE_DBG_PARAM, CP_STAGE_DBG_GRANT };
-enum { CP_STAGE_FLAG_GOD=1, CP_STAGE_FLAG_AI_OFF=2, CP_STAGE_FLAG_INF_STAMINA=4, CP_STAGE_FLAG_JOIN_NOW=16 /* tests: companions join with no reaction delay */ };
+enum { CP_STAGE_FLAG_GOD=1, CP_STAGE_FLAG_AI_OFF=2, CP_STAGE_FLAG_INF_STAMINA=4, CP_STAGE_FLAG_JOIN_NOW=16 /* tests: companions join with no reaction delay */,
+       CP_STAGE_FLAG_NO_FACEOFF=32 /* tests: a fight starts under the old rules (no lock-on, today's FLED edge rule); the face-off baseline of tests/test_faceoff.c */ };
 /* TELEPORT id x z | SPAWN a=species x z | KILL id | HEAL id x=hp z=stamina (negative = max) | CLOCK a=tick |
  * FLAGS a=mask (INF_STAMINA: at tick end the player's stamina, in a fight too, returns to its max and run_stamina to 1000; hp is never touched) | PARAM a=index into CP_STAGE_PARAMS v=value (clamped) |
  * GRANT a=part id (catalogue index) or -1 for every part: discovered and owned at level >= 1 (dev builds: a creature made in the creator
