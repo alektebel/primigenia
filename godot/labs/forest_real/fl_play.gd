@@ -50,7 +50,7 @@ func _ready() -> void:
 	add_child(terrain_node)
 	terrain_node.build(data, cam)
 	if OS.get_environment("FR_VEG") != "0":
-		veg = FRVeg.new()
+		veg = _create_veg()
 		veg.name = "Vegetation"
 		add_child(veg)
 		veg.build(data, cam)
@@ -223,3 +223,6 @@ func _process(dt: float) -> void:
 	if _fps_t > 0.4 and hud:
 		_fps_t = 0.0
 		hud.text = "%d fps  %s   pos %.0f %.0f %.0f   [1-8 presets  F3 stats  F walk/fly  Shift fast  G vegetation  T time  Esc mouse]" % [Engine.get_frames_per_second(), "walk" if walk else "fly", cam.position.x, cam.position.y, cam.position.z]
+
+func _create_veg() -> FRVeg:
+	return FRVeg.new()

@@ -1,0 +1,75 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+     at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)
+WARNING: TAA is only available when using the Forward+ renderer.
+     at: viewport_set_use_taa (servers/rendering/renderer_viewport.cpp:1450)
+WARNING: SDFGI is only available when using the Forward+ renderer.
+     at: environment_set_sdfgi (servers/rendering/storage/environment_storage.cpp:822)
+     GDScript backtrace (most recent call first):
+         [0] _apply_environment (res://fr_env.gd:72)
+         [1] build (res://fr_env.gd:42)
+         [2] _ready (res://fl_play.gd:46)
+         [3] _ready (res://ts_play.gd:12)
+WARNING: Screen-space indirect lighting (SSIL) is only available when using the Forward+ renderer.
+     at: environment_set_ssil (servers/rendering/storage/environment_storage.cpp:775)
+     GDScript backtrace (most recent call first):
+         [0] _apply_environment (res://fr_env.gd:79)
+         [1] build (res://fr_env.gd:42)
+         [2] _ready (res://fl_play.gd:46)
+         [3] _ready (res://ts_play.gd:12)
+WARNING: Volumetric fog is only available when using the Forward+ renderer.
+     at: environment_set_volumetric_fog (servers/rendering/storage/environment_storage.cpp:458)
+     GDScript backtrace (most recent call first):
+         [0] _apply_environment (res://fr_env.gd:83)
+         [1] build (res://fr_env.gd:42)
+         [2] _ready (res://fl_play.gd:46)
+         [3] _ready (res://ts_play.gd:12)
+WARNING: Terrain3D#3169:_notification:1214: free_editor_textures requires `Assets` be saved to a file. Do so, or disable the former to turn off this warning
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] build (res://fr_terrain.gd:59)
+         [1] _ready (res://fl_play.gd:51)
+         [2] _ready (res://ts_play.gd:12)
+TS_MESH conifer hi 0 A=990 B=940
+TS_MESH conifer hi 1 A=990 B=940
+TS_MESH conifer hi 2 A=990 B=940
+TS_MESH conifer mid 0 A=175 B=156
+TS_MESH conifer mid 1 A=175 B=156
+TS_MESH conifer mid 2 A=175 B=156
+TS_MESH conifer far 0 A=21 B=6
+TS_MESH broadleaf hi 0 A=2588 B=940
+TS_MESH broadleaf hi 1 A=2588 B=940
+TS_MESH broadleaf mid 0 A=428 B=296
+TS_MESH broadleaf mid 1 A=428 B=296
+TS_MESH broadleaf far 0 A=76 B=6
+TS_BUDGET A=990 B=940
+TS_BUDGET A=990 B=940
+TS_BUDGET A=990 B=940
+TS_BUDGET A=175 B=156
+TS_BUDGET A=175 B=156
+TS_BUDGET A=175 B=156
+TS_BUDGET A=21 B=6
+TS_BUDGET A=2588 B=940
+TS_BUDGET A=2588 B=940
+TS_BUDGET A=428 B=296
+TS_BUDGET A=428 B=296
+TS_BUDGET A=76 B=6
+TS_BUDGET A=2385 B=192
+TS_BUDGET A=2134 B=192
+TS_BUDGET A=1790 B=192
+TS_BUDGET A=1978 B=192
+TS_BUDGET A=3229 B=192
+TS_LAYOUT tree instances=18494 chunks=256
+TS_GEOMETRY all_lods_A=42793148 all_lods_B=21912548 species_counts=[2477, 2533, 2540, 5458, 5486]
+TS_PRESET 1 {"eye":0.8,"name":"meadow eye 0.8 m","pitch":2.0,"walk":true,"xz":"(-8.0, 52.0)","yaw":-65.0}
+TS_PRESET 2 {"eye":3.0,"name":"meadow 3 m","pitch":-4.0,"walk":true,"xz":"(-30.0, 40.0)","yaw":-40.0}
+TS_PRESET 3 {"eye":1.7,"name":"forest edge","pitch":3.0,"walk":true,"xz":"(150.0, 95.0)","yaw":-95.0}
+TS_PRESET 4 {"eye":150.0,"name":"aerial 150 m","pitch":-16.0,"walk":false,"xz":"(40.0, -240.0)","yaw":160.0}
+TS_PRESET 5 {"eye":0.8,"name":"stream bank eye 0.8 m","pitch":-4.0,"walk":true,"xz":"(35.27721, 10.4283)","yaw":-89.9671847365721}
+TS_PRESET 6 {"eye":0.8,"name":"pond eye 0.8 m","pitch":-3.0,"walk":true,"xz":"(-10.71971, 84.70231)","yaw":170.334079443834}
+TS_PRESET 7 {"eye":0.8,"name":"forest floor eye 0.8 m","pitch":-2.0,"walk":true,"xz":"(204.8038, 63.0)","yaw":60.0}
+TS_PRESET 8 {"eye":30.0,"name":"stream from 30 m","pitch":-30.0,"walk":false,"xz":"(2.72467, 32.608)","yaw":-127.249763697696}
+TS_PRESET 9 {"eye":0.8,"name":"reference under pines","pitch":8.0,"walk":true,"xz":"(198.8038, 75.0)","yaw":26.2978314494701}
+TS_PRESET 10 {"eye":65.0,"name":"reference valley forest","pitch":-24.0,"walk":false,"xz":"(220.0, 110.0)","yaw":-95.0}
+TS_VERIFY checks=122498 failures=0
