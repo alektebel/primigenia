@@ -64,7 +64,7 @@ static func tree(seed_: int, detail: int, pine: bool, bush: bool = false) -> Arr
 
 static func _pine(b: FRMeshes.MB, rng: RandomNumberGenerator, detail: int) -> void:
 	var whole := Vector3(0, 0.66, 0)
-	var tiers := 9 if detail == 2 else 7
+	var tiers := 9 if detail == 2 else 5
 	for k in tiers:
 		var t := float(k) / (tiers - 1)
 		var y := 0.40 + t * 0.55
@@ -72,7 +72,7 @@ static func _pine(b: FRMeshes.MB, rng: RandomNumberGenerator, detail: int) -> vo
 		var rot := rng.randf() * TAU
 		var c := Vector3(0, y, 0)
 		_core(b, c, Vector3(reach * 0.34, 0.04, reach * 0.34), 1 if detail == 2 else 0, whole, 0.6)
-		var n := (7 if detail == 2 else 4) if k < tiers - 1 else 3
+		var n := (7 if detail == 2 else 3) if k < tiers - 1 else 3
 		for j in n:
 			var a := rot + TAU * j / n + rng.randf_range(-0.2, 0.2)
 			var out := Vector3(cos(a), 0, sin(a))
@@ -82,7 +82,7 @@ static func _pine(b: FRMeshes.MB, rng: RandomNumberGenerator, detail: int) -> vo
 			var axis := (out * 0.72 - Vector3.UP * 0.62).normalized()
 			var centre := c + out * reach * 0.45
 			_card(b, centre - axis * half, axis, side, half * 2.0, half, _soft(centre, (out * 0.5 + Vector3.UP * 0.85).normalized(), whole, 0.45), 0.0)
-			if j % 2 == 0:
+			if j % 2 == 0 and (detail == 2 or j == 0):
 				var a2 := a + 0.8
 				var out2 := Vector3(cos(a2), 0, sin(a2))
 				var centre2 := c + out2 * reach * 0.4 + Vector3.UP * 0.01
@@ -106,7 +106,7 @@ static func _broad(b: FRMeshes.MB, rng: RandomNumberGenerator, detail: int, bush
 		if k < 4 and not bush:
 			limb(b, Vector3(0, c.y * 0.58, 0), c, 0.014, 4)
 		_core(b, c, radius * 0.9, 1 if detail == 2 else 0, whole, 0.4)
-	var tips := (50 if detail == 2 else 18)
+	var tips := (50 if detail == 2 else 14)
 	if bush: tips = 24 if detail == 2 else 10
 	for cl in clumps:
 		var c: Vector3 = cl[0]

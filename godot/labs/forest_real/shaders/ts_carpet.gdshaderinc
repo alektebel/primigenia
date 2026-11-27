@@ -16,3 +16,9 @@ vec3 ts_carpet(vec2 p) {
 	float t = smoothstep(0.25, 0.75, ts_band(p));
 	return mix(ts_lin(vec3(0.36, 0.70, 0.26)), ts_lin(vec3(0.74, 0.96, 0.34)), t);
 }
+// Brush streaks near the camera: soft lighter/darker strokes long in the wind direction (ground only; blades give the rest).
+float ts_streak(vec2 p, float dist) {
+	vec2 q = vec2(dot(p, vec2(0.92, 0.38)), dot(p, vec2(-0.38, 0.92)));
+	float s = ts_vn(q * vec2(0.9, 3.2)) * 0.6 + ts_vn(q * vec2(2.4, 8.0) + 5.0) * 0.4;
+	return 1.0 + (s - 0.5) * 0.34 * (1.0 - smoothstep(6.0, 45.0, dist));
+}
