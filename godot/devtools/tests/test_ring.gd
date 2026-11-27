@@ -150,7 +150,7 @@ func _faceoff(t) -> void:
 		for k in 80:
 			presses[2 + k * 12] = 0       # the starter presses its first slot about every 1.2 s, so it fights back and the fight runs on
 		for k in 900:
-			if presses.has(k) and s.stage.cur.get("active", -1) >= 0:
+			if presses.has(k):
 				s.press_slot(0)
 			s.stage.step_ticks(1)
 			var cur: Dictionary = s.stage.cur

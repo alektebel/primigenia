@@ -57,7 +57,9 @@ var fight: Dictionary = {}            ## the fight in progress, {} = none
 var presses_total := 0
 ## A164 face-off counters (faceoff-3), one dictionary per fighter (key = world id, 0 = the player), over every tick it fought under the face-off rules.
 var fo: Dictionary = {}
-var _prev_fo: Dictionary = {}          ## world id -> {x, z, ang} of the fighter on the previous tick (velocity and angular speed come from it)
+var _prev_fo: Dictionary = {}          ## world id -> {x, z, ang, hp, kb} of the fighter on the previous tick (velocity and angular speed come from it)
+var _turnback: Dictionary = {}         ## world id -> true while the body is turning back to its foe after a committed attack (counted apart, as in tests/test_faceoff.c)
+var _hurt_age: Dictionary = {}         ## world id -> ticks since the fighter last lost hp (a hit shoves it: not a move)
 var _prev_fighter: Dictionary = {}
 var _fight_no := 0
 var _last_tick := -1
@@ -127,7 +129,7 @@ func feed(prev: Dictionary, cur: Dictionary, sent: Dictionary) -> void:
 	var evs: Array = combat.get("events", [])
 	var f0: Dictionary = fighters[0] if active >= 0 and fighters.size() > 0 else {}
 	if active >= 0:
-		_feed_faceoff(fighters)
+		_feed_faceoff(fighters, cur)
 	else:
 		_prev_fo.clear()
 	var foe_id := active + 1 if active >= 0 else int(pending.get("target", -1))
@@ -249,7 +251,7 @@ static func fo_excluded(f: Dictionary) -> bool:
 		return true
 	return (ph == PH_ACTIVE or ph == PH_RECOVERY) and mv != MV_GUARD and mv != MV_CURL
 
-func _feed_faceoff(fighters: Array) -> void:
+func _feed_faceoff(fighters: Array, cur: Dictionary) -> void:
 	var by_id := {}
 	for f in fighters:
 		if bool(f.get("alive", false)) and int(f.get("world_id", -1)) >= 0:
@@ -267,9 +269,14 @@ func _feed_faceoff(fighters: Array) -> void:
 		var pos := Vector2(float(f.x), float(f.z))
 		var d := Vector2(float(t.x), float(t.z)) - pos
 		var dist := d.length()
+		var ents: Array = cur.entities
+		var surf := dist - (radius_of(ents[int(id)]) if int(id) < ents.size() else 0.6) - (radius_of(ents[lk]) if lk < ents.size() else 0.6)
 		var u := d / dist if dist > 1e-4 else Vector2(float(f.fx), float(f.fz))
 		var ang := atan2(pos.y - float(t.z), pos.x - float(t.x))
-		now[int(id)] = {"x": pos.x, "z": pos.y, "ang": ang, "mode": int(f.fo_mode), "phase": int(f.phase), "move": int(f.move)}
+		now[int(id)] = {"x": pos.x, "z": pos.y, "ang": ang, "mode": int(f.fo_mode), "phase": int(f.phase), "move": int(f.move), "hp": float(f.hp)}
+		var hurt := not _prev_fo.is_empty() and _prev_fo.has(int(id)) and float(f.hp) < float(_prev_fo[int(id)].hp) - 1e-4
+		_hurt_age[int(id)] = 0 if hurt else int(_hurt_age.get(int(id), 99)) + 1
+		var dotf := float(f.fx) * u.x + float(f.fz) * u.y
 		row.ticks += 1
 		var band := int(f.get("band", -1))
 		if band >= 0 and band < 4:
@@ -284,12 +291,24 @@ func _feed_faceoff(fighters: Array) -> void:
 			var n := int(f.get("phase_length", 0))
 			row.wind[n] = int(row.wind.get(n, 0)) + 1
 			row.winds += 1
-		# facing away and backward motion, over the ticks the plan counts
-		if not fo_excluded(f):
+		# facing away and backward motion, over the ticks the plan counts. After a committed attack the lock turn brings the body back: those ticks are counted apart.
+		var committed := (ph == PH_ACTIVE or ph == PH_RECOVERY) and int(f.move) >= 0 and int(f.move) != MV_GUARD and int(f.move) != MV_CURL
+		var turning := false
+		if committed and dotf < 0.0:
+			_turnback[int(id)] = true
+		elif bool(_turnback.get(int(id), false)) and not committed:
+			if dotf < 0.0:
+				turning = true
+			else:
+				_turnback[int(id)] = false
+		if turning:
+			row.turnback = int(row.get("turnback", 0)) + 1
+		if not fo_excluded(f) and not turning:
 			row.away_n += 1
-			if float(f.fx) * u.x + float(f.fz) * u.y < 0.0:
+			if dotf < 0.0:
 				row.away += 1
-			if not pv.is_empty() and dist > 0.05:
+			var shoved := int(_hurt_age.get(int(id), 99)) <= 5 or absf(float(f.get("kbx", 0.0))) + absf(float(f.get("kbz", 0.0))) > 0.05
+			if not pv.is_empty() and surf > 0.05 and not shoved:      # touching bodies push each other apart: not a move
 				var v := (pos - Vector2(float(pv.x), float(pv.z))) / DT
 				row.back_n += 1
 				if -(v.dot(u)) > FO_BACK_SPEED:

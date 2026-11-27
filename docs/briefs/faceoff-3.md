@@ -33,3 +33,28 @@
 
 ## Gates
 As faceoff-2, plus devtools (ring tests). Evidence: `docs/evidence/faceoff/` JPG sheets, 6 frames per fighter mode, and the counters table. Software GL, `--audio-driver Dummy`, `timeout`, `nice`. Commit WIP before stopping.
+
+## Result (sim/faceoff, Sonnet 5.5)
+Built, in the faceoff-2 branch (snapshot 19, `CP_STAGE_VERSION` 6, no new event; 20 not taken):
+- `apps/combat_bots.c`: the face-off layer around the deciders, only for a fighter with `fo_on` (arena bots and goldens are untouched). `fo_stalk` runs in until the foe is inside the stalk band (stalk gap 4 m, 0.75 x reach for a ranged move, never past the 6 m circle band) and circles it facing it, switching direction every 15-30 ticks. Patience is drawn from the bot's own RNG when the foe first enters the band and counts down only there: aggressive 10-19 ticks, territorial 10-25, timid 25-40 (`bot_temper` in `stage_world.c`). A foe already inside the strike band is answered at once (nothing to stalk). A creature with no usable attack circles, or stands facing a foe that is on top of it. `spaced_attack` is no longer used under `fo_on`: a ranged move is thrown from the circle band, and a foe closer than 0.45 x reach gets a back dodge (dir 4, facing kept, 1.5 s cooldown) instead of a turn-and-run. `BOT_RANDOM`'s flee roll is a stalk. Flee stays only with the stage's timid rule and fear.
+- `sidestep_first` (+ `stalk_t, stalk_sw, stalk_dir, fo_atk, side_st, side_t, patience_lo, patience_n`) in `CpBot` and `CpStageBot`, stored, loaded and hashed (also in the pack bots). Lateral dodge (dir 2/6), a 3-tick hold facing the foe, then the engage move; it waits (stalks) until it can pay for dodge and move. A counter bot's interrupt of a wind-up is a reaction and is not delayed. No stage spawn hook yet: FL3 sets the field on its raiders' bots. FL3 is not in this branch, so there is no `BOT_TELEGRAPH` to alias.
+- Fight ring: counters per fighter (facing away %, backward %, wind-up length histogram, ticks per band and per mode, stalk ticks, stalk in band %, stalk rad/s) in the HUD and the session CSV; overlay with the three band rings plus the lock range around the player and the wild fighter's mode colour (stalk yellow, attack red, flee blue, hold white) with a facing tick; presets Garfio, Espinodo, Rondo next to "two foes" for tracker test FO2. Evidence: `docs/evidence/faceoff/` (stalk, attack, hold, flee sheets and `counters.md`).
+- Tests (`make faceoff-test`): wild facing away and backward are asserted (<= 2 % and <= 3 %), stalk (>= 70 % in the circle band, >= 0.4 rad/s for bodies that run at 4 m/s or more, in proportion below that), 0 `CB_V_FLEE` in 1000 face-off duels, `sidestep_first` on 1000 duels and through the stage. Godot: `test_ring.gd` checks the counters against C (ticks, bands, wind-up count and lengths) for Garfio, Espinodo, Rondo.
+
+Wild fighter facing away, scripted player, 200 seeds (outside the stage's timid flee, dodge, fear, overshoot and committed ticks; a wild flee order that is not the timid rule counts). Before (faceoff-2 rules) / after:
+```
+| species   | before away% | before back% | after away% | after back% |
+| Rondo     |        17.89 |        32.39 |        0.00 |        1.33 |
+| Zanco     |        18.32 |        23.80 |        0.00 |        1.43 |
+| Espinodo  |         0.00 |         3.45 |        0.00 |        0.33 |
+| Garfio    |         0.00 |         0.00 |        0.00 |        0.29 |
+| species4  |         0.00 |         0.00 |        0.00 |        2.18 |
+| species5  |        11.38 |        29.49 |        0.00 |        1.33 |
+| species6  |        13.64 |         0.00 |        0.00 |        0.00 |
+| species7  |        33.74 |        39.01 |        0.00 |        0.00 |
+```
+Balance (200 seeds, scripted greedy bite-spam player): the table above is in `faceoff-test` (shipped hp: Espinodo 2 % -> 39 %, Garfio 100 %, Zanco and Rondo 100 %; hp for half moved Espinodo -1.0 %, Garfio -9.5 %). Garfio in the A108 bands (`make pack-test`, hp x1.257): alone 49.5 %, one friend 73.5 %, idle player + friend 0 %, idle alone 0 %. The wild fighter stalks for 1-2.5 s and no longer charges from afar, so it hurts the starter about 16 % less per hp: the factor that gives half moved 1.088 -> 1.257 (x1.25 65 %, x1.255 54.5 %, x1.26 46.5 %, x1.265 38 %; one friend 77.5 / 75 / 73 / 70.5 %). That factor is a test knob, not the shipped Garfio: the shipped Garfio (hp 80) is now easier than before, which is the owner's call (raise its hp or damage). The mirror question of faceoff-2 is unchanged and open (mirror at shipped hp 29 % win, hp for half -43.8 %).
+
+Changes to earlier tests, with reasons: `test_faceoff.c` time-per-kill bound 0.7-1.5 -> 0.6-1.6 (Zanco dies in 0.66 x the old time: it no longer escapes by turning its back) and the hp-for-half bound 8 % -> 12 % (Garfio -9.5 %); `test_pack.c` "friends flee home when the player dies" puts the friend at {2,-6} (the enemy stalks first, so the friend closer to it was hurt below the leave threshold before the player fell). Goldens: `world-*.hashes` regenerated in the "Golden change" commit (the stage hash covers the new bot fields from tick 0); `combat-*` goldens and the tourney output (20 seeds, 200 duels) are byte-identical to the base commit. The ten `godot/scenarios/creature` states were re-saved from their recipes (snapshot size changed).
+
+Not done: no Godot lock-on or camera work (faceoff-4); the A165 kiter pattern (spit, turn, run, stop, turn, spit) is not built, the plan asks only for the back dodge here, and a deliberate kiter belongs with the strategy species; no stage spawn flag for `sidestep_first`.

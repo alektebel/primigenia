@@ -1,9 +1,9 @@
 {
 	"camera": {},
-	"created": "2026-11-27T11:37:23",
+	"created": "2026-11-27T12:54:52",
 	"engine": {
 		"build": "unknown",
-		"layout": "3f5821e78af9a9ec",
+		"layout": "bce2f32f244c8e2c",
 		"snapshot_version": 3,
 		"stage_version": 6
 	},
@@ -139,7 +139,7 @@
 			"wet": 0.3
 		}
 	},
-	"hash": "f5a4db75ece07922",
+	"hash": "2f241f53f6993892",
 	"island": {
 		"seed": 1.0,
 		"terrain_hash": "21bdd31b1ce706a5",
