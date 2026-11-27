@@ -19,6 +19,10 @@ var keys_override: Variant = null    # tests: {forward, back, left, right, sprin
 var strafe_latch := true
 var tank := false
 var frame_yaw = null         # latched view yaw (null: nothing held)
+# Face-off (faceoff-4, A164): in a fight the keys are relative to the line to the foe, live every tick (no latch): W closes in, A/D circle, S holds
+# ground, and S + Shift (held for 0.5 s) turns and runs (C reads the heading split along the lock line). The world gives it as a Callable
+# returning the bearing atan2(player - foe) or null (see `lock_bearing`); the input log keeps its format, only the headings differ.
+var lock_frame_fn: Callable = Callable()
 var facing_yaw := 0.0        # the creature's heading, set by the island (tank mode, intent)
 var position := Vector2.INF  # the creature's world x, z, set by the island (intent towards a destination)
 var _last_keys := 0
@@ -36,6 +40,32 @@ const K_FWD := 1
 const K_BACK := 2
 const K_LEFT := 4
 const K_RIGHT := 8
+
+## The bearing from the locked foe to the player (atan2(dx, dz)) when the player is in a face-off lock, else null. `state` is the C stage state.
+## camera_relative(x, z, bearing) then makes W (0, -1) point at the foe, S away from it and A/D along the circle.
+static func lock_bearing(state: Dictionary) -> Variant:
+	var l = lock_target(state)
+	if l == null:
+		return null
+	var p: Dictionary = state.entities[0]
+	var e: Dictionary = state.entities[int(l)]
+	var dx: float = float(p.x) - float(e.x)
+	var dz: float = float(p.z) - float(e.z)
+	if dx * dx + dz * dz < 1e-6:
+		return null
+	return atan2(dx, dz)
+
+## The world id of the foe the player's fighter is locked on (C: lock, only with the face-off rules on), or null.
+static func lock_target(state: Dictionary) -> Variant:
+	if state.is_empty() or int(state.get("active", -1)) < 0 or state.entities.size() < 2:
+		return null
+	for f in state.get("combat", {}).get("fighters", []):
+		if int(f.world_id) == 0:
+			var l := int(f.get("lock", -1))
+			if bool(f.get("fo_on", false)) and l > 0 and l < state.entities.size():
+				return l
+			return null
+	return null
 
 # JS Math.round(v / s * 32767) with floor(+.5), so negative halves round like JavaScript.
 static func heading(v: Vector2) -> Vector2i:
@@ -94,11 +124,17 @@ func _axes(k: Dictionary, is_blocked: bool) -> Vector2:
 
 # The view yaw the current keys are relative to (pure: no latch update).
 func _effective_yaw(mask: int) -> float:
+	var lb = _lock_bearing()
+	if lb != null and not tank:
+		return float(lb)
 	if not strafe_latch or tank:
 		return view_yaw
 	if frame_yaw == null or mask != _last_keys:
 		return view_yaw
 	return frame_yaw
+
+func _lock_bearing() -> Variant:
+	return lock_frame_fn.call() if lock_frame_fn.is_valid() else null
 
 # The world yaw (radians, atan2(x, z) bearing) the player is asking for right now, or null. Pure.
 func intent_yaw() -> Variant:
@@ -169,9 +205,14 @@ func sample() -> Dictionary:
 			var ty: float = _tank_yaw if a.y <= 0.0 else _tank_yaw + PI    # S reverses
 			dir = Vector2(sin(ty), cos(ty))
 		else:
-			if strafe_latch and (frame_yaw == null or mask != _last_keys):
-				frame_yaw = view_yaw
-			dir = camera_relative(a.x, a.y, frame_yaw if (strafe_latch and frame_yaw != null) else view_yaw)
+			var lb = _lock_bearing()
+			if lb != null:
+				frame_yaw = null          # the lock line is the frame, live; the latch starts again from the camera when the fight ends
+				dir = camera_relative(a.x, a.y, float(lb))
+			else:
+				if strafe_latch and (frame_yaw == null or mask != _last_keys):
+					frame_yaw = view_yaw
+				dir = camera_relative(a.x, a.y, frame_yaw if (strafe_latch and frame_yaw != null) else view_yaw)
 		_last_keys = mask
 		var h := heading(dir)
 		return _with_jump({"verb": VERB_HEADING, "hx": h.x, "hz": h.y, "sprint": sprint, "run": run}, jump, walk)

@@ -13,6 +13,7 @@ func no_keys() -> Dictionary:
 	return {"forward": false, "back": false, "left": false, "right": false, "sprint": false}
 
 func run(t) -> void:
+	test_lock(t)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	var bad := 0
@@ -151,3 +152,39 @@ func run(t) -> void:
 	t.check(picked.is_empty() or picked.id == 1, "pick never returns the player or a dead entity")
 	var straight: Dictionary = Pointer.pick_entity(Vector3(10, 42.5, 10), Vector3(0, 0, -1), ents, plane)
 	t.eq(straight.get("id", -1), 1, "a ray through the creature picks it before the ground")
+
+# faceoff-4: in a face-off lock the keys are relative to the line to the foe, live every tick (no latch).
+func test_lock(t) -> void:
+	var state := {"active": 0, "entities": [{"x": 0.0, "z": 0.0}, {"x": 0.0, "z": 8.0}],
+		"combat": {"fighters": [{"world_id": 0, "lock": 1, "fo_on": true}, {"world_id": 1, "lock": 0, "fo_on": true}]}}
+	var cur := [state]
+	var pi = PlayerInput.new()
+	pi.lock_frame_fn = func() -> Variant: return PlayerInput.lock_bearing(cur[0])
+	pi.view_yaw = 2.1            # a camera that looks elsewhere: the lock line, not the camera, is the frame
+	var keys := no_keys()
+	pi.keys_override = keys
+	keys.forward = true
+	var o: Dictionary = pi.sample()
+	t.check(o.hx == 0 and o.hz == 32767, "lock: W heads at the foe (+z), whatever the camera yaw")
+	keys.forward = false
+	keys.back = true
+	o = pi.sample()
+	t.check(o.hx == 0 and o.hz == -32767, "lock: S heads away from the foe (C turns it into holding ground)")
+	keys.back = false
+	keys.right = true
+	o = pi.sample()
+	t.check(abs(o.hz) < 2 and abs(o.hx) == 32767, "lock: D is square to the foe line")
+	# the player has circled a quarter turn: the same held key is still square to the (new) line, no latch
+	cur[0] = {"active": 0, "entities": [{"x": 6.0, "z": 0.0}, {"x": 0.0, "z": 0.0}], "combat": state.combat}
+	var o2: Dictionary = pi.sample()
+	t.check(abs(o2.hx) < 2 and abs(o2.hz) == 32767, "lock: held D follows the line as the player circles (no latch)")
+	# no lock (fo_on off, or the fight is over): the old latch frame
+	var off := {"active": 0, "entities": state.entities, "combat": {"fighters": [{"world_id": 0, "lock": 1, "fo_on": false}]}}
+	t.eq(PlayerInput.lock_bearing(off), null, "no lock without the face-off rules")
+	t.eq(PlayerInput.lock_bearing({"active": -1, "entities": state.entities, "combat": state.combat}), null, "no lock outside a fight")
+	cur[0] = off
+	keys.right = false
+	keys.forward = true
+	pi.view_yaw = PI
+	o = pi.sample()
+	t.check(o.hx == 0 and o.hz == 32767, "without a lock W follows the camera as before")

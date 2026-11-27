@@ -14,7 +14,7 @@ const SLIDERS := {
 	"camera/smooth": [1.0, 0.5, 3.0, 0.05],
 	"camera/sensitivity": [1.0, 0.4, 2.5, 0.05],
 }
-const DEFAULTS := {"camera/follow": "stays", "camera/keep_angle": false, "camera/invert_y": false}
+const DEFAULTS := {"camera/follow": "stays", "camera/keep_angle": false, "camera/invert_y": false, "camera/lock": true}
 const SLOTS := 3
 const LOOK_KEYS := ["camera/distance", "camera/height", "camera/tilt", "camera/fov", "camera/side", "camera/keep_angle"]
 
@@ -45,6 +45,7 @@ static func apply(chase, s: Dictionary) -> void:
 	chase.sensitivity = _num(s, "camera/sensitivity")
 	chase.keep_angle = bool(s.get("camera/keep_angle", false))
 	chase.invert_y = bool(s.get("camera/invert_y", false))
+	chase.lock_on = bool(s.get("camera/lock", true))         # faceoff-4: a fight puts the view behind the player on the foe line
 
 ## Preset values: "close" is today's view, "landscape" is farther, low, the creature in the lower third, the horizon about the upper third.
 static func preset(name: String) -> Dictionary:

@@ -31,6 +31,7 @@ const V_DODGE := 9
 const V_LOADOUT := 10       # target = slot 1..4, move = move id or -1: instant, only at the nest (C: not_at_nest / in_fight)
 const DODGE_LEFT := 2       # web/stage: Q -> 2, E -> 6
 const DODGE_RIGHT := 6
+const DODGE_BACK := 4        # A164: S + Q/E in a fight; C reads it as the back dodge, facing kept
 const MOVE_IDS := ["bite", "charge", "guard", "spit", "tail_strike", "dodge", "claw_swipe", "peck", "pounce", "quill_volley", "roar", "stomp", "curl_up", "spine_volley", "flame"]
 const MOVE_NAMES := ["Bite", "Charge", "Guard", "Spit", "Tail strike", "Dodge", "Claw swipe", "Peck", "Pounce", "Quill volley", "Roar", "Stomp", "Curl up", "Bone-spine frenzy", "Flamethrower"]
 
@@ -103,8 +104,9 @@ func setup(island_node: Node3D, name_text: String) -> void:
 		if stage.cur.active >= 0:          # Space guards only in a fight; everywhere else it is the jump (island.gd)
 			_send({"verb": V_GUARD}, "guard"))
 	ui.dodge_pressed.connect(func(d: int) -> void:
-		island.dodge_hint = {"dir": d, "until": Time.get_ticks_msec() + 700}      # which way the dodge animation leans
-		_send({"verb": V_DODGE, "dir": DODGE_LEFT if d < 0 else DODGE_RIGHT}, "dodge"))
+		var back := Input.is_action_pressed("move_back") and island.player_input.lock_frame_fn.is_valid() and island.player_input.lock_frame_fn.call() != null
+		island.dodge_hint = {"dir": 0 if back else d, "until": Time.get_ticks_msec() + 700}      # which way the dodge animation leans
+		_send({"verb": V_DODGE, "dir": DODGE_BACK if back else (DODGE_LEFT if d < 0 else DODGE_RIGHT)}, "dodge"))      # S + dodge in a fight: a hop back, still facing the foe (A164)
 	ui.selection_changed.connect(func(id) -> void:
 		selected_id = -1 if id == null else int(id)
 		island.selected_id = selected_id

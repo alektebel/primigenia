@@ -133,6 +133,7 @@ const TABLE := {
 	"cam_smooth": ["Turn smoothing", "Suavizado de giro"],
 	"cam_sensitivity": ["Mouse sensitivity", "Sensibilidad del ratón"],
 	"cam_invert_y": ["Invert vertical", "Invertir vertical"],
+	"cam_lock": ["Lock-on camera in fights", "Cámara fija al rival en combate"],
 	"cam_views": ["Views", "Vistas"],
 	"cam_landscape": ["Landscape", "Paisaje"],
 	"cam_close": ["Close", "Cerca"],

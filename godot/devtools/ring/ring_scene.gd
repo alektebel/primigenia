@@ -85,6 +85,7 @@ func build(preset_id: String, genome := {}) -> String:
 	session = Session.new()
 	player_input.view_yaw = cam_yaw + PI
 	session.move_input = Callable(player_input, "sample")
+	player_input.lock_frame_fn = func() -> Variant: return PlayerInput.lock_bearing(session.stage.cur) if session != null and session.stage != null else null
 	var g: Dictionary = genome
 	if g.is_empty():
 		g = Game.player_genome() if Game != null and Game.has_method("player_genome") else {}
@@ -357,12 +358,40 @@ func _update_actors(dt: float) -> void:
 			hosts[id].scale = Vector3.ONE * float(hosts[id].get_meta("base_scale", 1.0))
 	_target = p0 if _target == Vector3.ZERO else _target.lerp(p0, 1.0 - exp(-dt * 6.0))
 
-func _update_camera(_dt: float) -> void:
+const LOCK_SIDE := 0.4363           # as ChaseCamera.LOCK_SIDE: behind the player on the foe line, 25 degrees to the side
+const LOCK_TAU := 0.08
+var _lock_k := 0.0
+var _lock_dist := 11.0
+var _lock_off := 0.0                # the player's drag around the locked view
+var _lock_side := 1.0
+var lock_camera := true             # the ring follows the face-off lock like the game (faceoff-4); off: the free orbit camera of before
+
+func _update_camera(dt: float) -> void:
 	if camera == null:
 		return
+	var lt = PlayerInput.lock_target(session.stage.cur) if lock_camera else null
+	if lt != null:
+		var st = session.stage
+		var p: Dictionary = st.cur.entities[0]
+		var e: Dictionary = st.cur.entities[int(lt)]
+		var line := atan2(float(p.x) - float(e.x), float(p.z) - float(e.z))
+		if _lock_k < 0.01:
+			_lock_side = 1.0 if wrapf(cam_yaw - line, -PI, PI) >= 0.0 else -1.0
+			_lock_off = 0.0
+		_lock_k = 1.0
+		var goal := line + _lock_side * LOCK_SIDE + _lock_off
+		cam_yaw += wrapf(goal - cam_yaw, -PI, PI) * (1.0 - exp(-dt / LOCK_TAU) if dt > 0.0 else 1.0)      # ease-out, 95 % in 0.24 s
+		# keep both fighters in the frame: the foe sits on the far side of the player, so the distance grows with the gap
+		var sep := Vector2(float(p.x) - float(e.x), float(p.z) - float(e.z)).length()
+		_lock_dist = lerpf(_lock_dist, maxf(cam_dist, sep * 0.75 + 7.0), 1.0 - exp(-dt / 0.1) if dt > 0.0 else 1.0)
+		var mid := Vector3((float(p.x) + float(e.x)) * 0.5, 0.8, (float(p.z) + float(e.z)) * 0.5)
+		_target = _target.lerp(mid - Vector3(0, 0.8, 0), 1.0 - exp(-dt * 8.0) if dt > 0.0 else 1.0)
+	else:
+		_lock_k = 0.0
+		_lock_dist = cam_dist
 	var look := _target + Vector3(0, 0.8, 0)
 	var dir := Vector3(sin(cam_yaw) * cos(cam_pitch), sin(cam_pitch), cos(cam_yaw) * cos(cam_pitch))
-	camera.look_at_from_position(look + dir * cam_dist, look)
+	camera.look_at_from_position(look + dir * (_lock_dist if _lock_k > 0.01 else cam_dist), look)
 
 func hud_text() -> String:
 	var st = session.stage
@@ -543,7 +572,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_drag = mb.pressed
 	elif ev is InputEventMouseMotion and _drag:
 		var mm := ev as InputEventMouseMotion
-		cam_yaw -= mm.relative.x * 0.006
+		if _lock_k > 0.5:
+			_lock_off -= mm.relative.x * 0.006       # a locked view orbits around the foe line
+		else:
+			cam_yaw -= mm.relative.x * 0.006
 		cam_pitch = clampf(cam_pitch + mm.relative.y * 0.004, 0.08, 1.45)
 	elif ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo:
 		if Game.options_open:

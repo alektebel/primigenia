@@ -173,6 +173,7 @@ func run(t) -> void:
 	_mouse_walk(t)
 	_sky(t)
 	_free(t)
+	_lock(t)
 	_icons(t)
 
 # ---- CAMERA-ZOOM s4 -------------------------------------------------------------------------------
@@ -529,6 +530,7 @@ func _free(t) -> void:
 	var fz := func(mode: int, fight: bool, air: bool) -> Dictionary:
 		var c = ChaseCamera.new(2.0, PI, flat)
 		c.follow_mode = mode
+		c.lock_on = false          # faceoff-4: the lock-on pulls the view in a fight (test _lock); this block checks the follow modes without it
 		c.air_on = air
 		c.air_y = 10.0
 		var pl := {"x": 0.0, "z": 0.0, "yaw": 0.0, "speed": 0.0, "vx": 0.0, "vz": 0.0}
@@ -707,3 +709,88 @@ func _ndc_max(r: Dictionary, h: float, fov: float, aspect: float) -> float:
 			return 99.0
 		worst = maxf(worst, maxf(absf(d.dot(rt) / dz) / (tv * aspect), absf(d.dot(u) / dz) / tv))
 	return worst
+
+# ---- faceoff-4: the lock-on camera (A164) ------------------------------------------------------------------
+# A scripted fight (the player circles a foe that closes, backs off and is knocked away): behind the player on the foe line, 25 deg to the
+# side, both fighters on screen in at least 98 % of the frames with their centres in the middle 80 % of the width; the view goes back to the free
+# camera after the fight, the mouse orbits around the lock, and the lock changes nothing with the setting off.
+func _lock_frame(r: Dictionary, fov: float, aspect: float, pts: Array) -> bool:
+	var f: Vector3 = (r.aim - r.position).normalized()
+	var rt: Vector3 = f.cross(Vector3.UP).normalized()
+	var u: Vector3 = rt.cross(f).normalized()
+	var tv := tan(deg_to_rad(fov) * 0.5)
+	for q: Vector3 in pts:
+		var d: Vector3 = q - r.position
+		var dz := d.dot(f)
+		if dz <= 0.05 or absf(d.dot(rt) / dz) / (tv * aspect) > 0.8 or absf(d.dot(u) / dz) / tv > 1.0:
+			return false
+	return true
+
+func _lock(t) -> void:
+	var flat = func(_x: float, _z: float) -> float: return 0.0
+	for hh in [0.5, 1.0, 3.0]:
+		var cam = ChaseCamera.new(hh, 1.0, flat)
+		var aspect := 16.0 / 9.0
+		var ok := 0
+		var n := 0
+		var tick_pl := Vector2.ZERO
+		var ang := 0.3
+		var gap := 7.0
+		var foe := Vector2(0.0, gap)
+		var player := {"x": 0.0, "z": 0.0, "yaw": 0.0, "speed": 3.0, "vx": 0.0, "vz": 0.0}
+		var r := {}
+		var sees_side := 0.0
+		for i in 60 * 40:
+			var time := float(i) / 60.0
+			gap = 7.0 + 5.0 * sin(time * 0.6)
+			if i == 60 * 22:
+				gap = 18.0                      # knocked away in a tick
+			ang += 0.5 * (1.0 / 60.0) * (1.0 if time < 20.0 else -1.0)
+			foe = Vector2(sin(ang), cos(ang)) * gap
+			player.yaw = ang + PI
+			r = cam.update(player, {"x": foe.x, "z": foe.y}, true, 1.0 / 60.0, aspect)
+			if time > 1.0:
+				n += 1
+				var pts := [Vector3(0, hh * 0.5, 0), Vector3(foe.x, hh * 0.5, foe.y)]
+				if _lock_frame(r, cam.fov_base + float(r.fov_add), aspect, pts):
+					ok += 1
+			if i == 60 * 5:
+				var line := atan2(0.0 - foe.x, 0.0 - foe.y)
+				sees_side = absf(wrapf(cam.view_yaw - line, -PI, PI))
+		t.check(float(ok) / n >= 0.98, "lock camera (body %.1f m): both fighters in the middle 80 %% of the frame in %.1f %% of %d frames (>= 98 %%)" % [hh, 100.0 * ok / n, n])
+		t.check(absf(sees_side - ChaseCamera.LOCK_SIDE) < 0.06, "lock camera (body %.1f m): behind the player on the foe line, %.0f deg to the side (%.1f)" % [hh, rad_to_deg(ChaseCamera.LOCK_SIDE), rad_to_deg(sees_side)])
+	# ease-out: 95 % of the way in 250 ms, never a cut
+	var c2 = ChaseCamera.new(1.0, 0.0, flat)
+	var pl := {"x": 0.0, "z": 0.0, "yaw": 0.0, "speed": 0.0}
+	for i in 60:
+		c2.update(pl, null, false, 1.0 / 60.0, 1.78)
+	var y0: float = c2.view_yaw
+	var goal := atan2(0.0, -8.0) + ChaseCamera.LOCK_SIDE * (1.0 if wrapf(y0 - atan2(0.0, -8.0), -PI, PI) >= 0.0 else -1.0)
+	var first_step := 0.0
+	var prev: float = y0
+	var at250 := 0.0
+	for i in 30:
+		c2.update(pl, {"x": 0.0, "z": 8.0}, true, 1.0 / 60.0, 1.78)
+		if i == 0:
+			first_step = absf(wrapf(c2.view_yaw - prev, -PI, PI))
+		if i == 14:
+			at250 = absf(wrapf(c2.view_yaw - y0, -PI, PI)) / maxf(absf(wrapf(goal - y0, -PI, PI)), 1e-6)
+	t.check(first_step < 0.5 * absf(wrapf(goal - y0, -PI, PI)) and at250 >= 0.9 and at250 <= 1.0, "lock camera eases out: first frame under half the turn, %.0f %% of it after 250 ms" % (100.0 * at250))
+	# the fight ends: the free view comes back
+	for i in 90:
+		c2.update(pl, null, false, 1.0 / 60.0, 1.78)
+	t.check(absf(wrapf(c2.view_yaw - y0, -PI, PI)) < 0.02 and c2.lock_blend == 0.0, "the free camera comes back after the fight")
+	# the mouse orbits around the lock; off, the old view stays
+	var c3 = ChaseCamera.new(1.0, 0.0, flat)
+	for i in 60:
+		c3.update(pl, {"x": 0.0, "z": 8.0}, true, 1.0 / 60.0, 1.78)
+	var before: float = c3.view_yaw
+	c3.orbit(60.0, 0.0)
+	for i in 30:
+		c3.update(pl, {"x": 0.0, "z": 8.0}, true, 1.0 / 60.0, 1.78)
+	t.check(absf(wrapf(c3.view_yaw - before, -PI, PI)) > 0.2, "the mouse still orbits the locked view")
+	var c4 = ChaseCamera.new(1.0, 0.0, flat)
+	c4.lock_on = false
+	for i in 60:
+		c4.update(pl, {"x": 0.0, "z": 8.0}, true, 1.0 / 60.0, 1.78)
+	t.check(c4.lock_blend == 0.0, "camera/lock off: no lock blend")

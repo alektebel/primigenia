@@ -98,6 +98,7 @@ func _camera_rows() -> Array:
 	var out: Array = [
 		{"key": "camera/follow", "label": "cam_follow", "kind": "choice", "options": ["cam_returns", "cam_stays", "cam_running"]},
 		{"key": "camera/keep_angle", "label": "cam_keep_angle", "kind": "choice", "options": ["off", "on"]},
+		{"key": "camera/lock", "label": "cam_lock", "kind": "choice", "options": ["off", "on"]},
 	]
 	var names := {"camera/distance": "cam_distance", "camera/height": "cam_height", "camera/tilt": "cam_tilt", "camera/fov": "cam_fov",
 		"camera/side": "cam_side", "camera/smooth": "cam_smooth", "camera/sensitivity": "cam_sensitivity"}
