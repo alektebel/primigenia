@@ -1,12 +1,13 @@
 {
 	"camera": {},
-	"created": "2026-11-25T21:10:35",
+	"created": "2026-11-27T15:16:35",
 	"engine": {
 		"build": "unknown",
-		"layout": "6749da6312b1383a",
+		"layout": "bce2f32f244c8e2c",
 		"snapshot_version": 3,
-		"stage_version": 4
+		"stage_version": 6
 	},
+	"first_loop": false,
 	"format": "primigenia.scenario/1",
 	"genome": {
 		"name": "Merodeador",
@@ -138,7 +139,7 @@
 			"wet": 0.3
 		}
 	},
-	"hash": "b897902505561bdf",
+	"hash": "c888e79a5c2d62f2",
 	"island": {
 		"seed": 1,
 		"terrain_hash": "21bdd31b1ce706a5",
@@ -302,7 +303,7 @@
 					"grip_legs": 0,
 					"grip_traits": 0,
 					"guard": 0,
-					"hp": 80.0,
+					"hp": 100.559997558594,
 					"mouth": 3,
 					"radius_cm": 0,
 					"speed": 5.80000019073486,
@@ -337,7 +338,7 @@
 					"grip_legs": 0,
 					"grip_traits": 0,
 					"guard": 0,
-					"hp": 80.0,
+					"hp": 100.559997558594,
 					"mouth": 3,
 					"radius_cm": 0,
 					"speed": 5.80000019073486,
@@ -372,7 +373,7 @@
 					"grip_legs": 0,
 					"grip_traits": 0,
 					"guard": 0,
-					"hp": 80.0,
+					"hp": 100.559997558594,
 					"mouth": 3,
 					"radius_cm": 0,
 					"speed": 5.80000019073486,
@@ -407,7 +408,7 @@
 					"grip_legs": 0,
 					"grip_traits": 0,
 					"guard": 0,
-					"hp": 80.0,
+					"hp": 100.559997558594,
 					"mouth": 3,
 					"radius_cm": 0,
 					"speed": 5.80000019073486,
@@ -442,7 +443,7 @@
 					"grip_legs": 0,
 					"grip_traits": 0,
 					"guard": 0,
-					"hp": 80.0,
+					"hp": 100.559997558594,
 					"mouth": 3,
 					"radius_cm": 0,
 					"speed": 5.80000019073486,

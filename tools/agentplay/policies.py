@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import random
 import zlib
 import re
@@ -45,6 +46,7 @@ Only verbs in legal_verbs are available. Observation fields:
   own: x, z, hp, stamina (and their maxima), speed, facing (unit vector)
   last_error: result of your last command ("ok" or why it was rejected); it stays until your next command
   blocked: null, or {{reason: cliff|water|edge|obstacle|creature|unreachable, x, z}} when you were stopped during the last tick
+  face_off (only in a fight): per fighter {{id, lock (the id it faces, -1 none), band (0 grapple, 1 strike, 2 circle, 3 run-in), mode (0 free, 1 hold, 2 circle, 3 flee)}}. In a fight a heading is read against the creature you face: toward it closes in, sideways circles it at half speed, away holds your ground (flee to run with your back turned); an attack commits you: it winds up, lunges and recovers without turning. The fight ends fled when the gap stays above 24 m for 1 s (the event's by says who left)
   events: what happened since your last turn: hit {{by,target,move,damage}}, kill, death, respawn, order_rejected, path_found, arrived, fled, path_failed (ids: 0 = you, 1.. = creatures); a kill, death or fled event also ends your standing order
   loadout: {{slots: your 4 attack slots in order (a move name or null), signature_slot (1-4 or null), can_edit (true at the nest outside a fight), nest_radius_m}}; guard and dodge are always available and never in a slot
   known_moves: the attack moves you may put in a slot
@@ -116,8 +118,14 @@ class ScriptedPolicy:
             if o["own"]["hp"] < 25:
                 return "go_nest", None
             if tgt:
-                if tgt["distance"] > 3:
+                if tgt["distance"] > 6 or not tgt.get("in_fight"):
                     return "approach #1", None
+                # A164 face-off: in a fight the heading is read against the foe you face (forward closes in, sideways circles it, backward holds your ground),
+                # so the scripted fighter circles it for two turns and then strikes (one turn of attacks)
+                if (self.i // 2) % 2 == 0 and tgt["distance"] > 1.5:
+                    fx, fz = o["own"]["facing"]
+                    toward = math.degrees(math.atan2(fx, fz)) + tgt["bearing"]
+                    return f"heading {(toward - 90.0) % 360.0:.0f}", None
                 return f"attack #1 {moves[self.i % len(moves)]}", None
             return "approach #1", None
         if p == "friend":

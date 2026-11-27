@@ -392,6 +392,7 @@ func _build_stage() -> void:
 	stage.ground_fn = ground
 	player_input = PlayerInput.new()
 	player_input.blocked = Callable(Game, "movement_blocked")
+	player_input.lock_frame_fn = func() -> Variant: return PlayerInput.lock_bearing(stage.cur if stage != null else {})     # face-off: the keys are relative to the line to the foe
 	_sync_controls()
 	stage.input_provider = player_input.sample
 	player_input.limit = stage.world.bound() - 0.1
@@ -884,7 +885,7 @@ func _run_top_speed() -> float:
 				_sprint_idx = int(p.index)
 	var k: float = stage.world.param(_sprint_idx) if _sprint_idx >= 0 else 2.2
 	var r: float = maxf(0.6, float(stage.cur.entities[0].get("radius_cm", 60)) * 0.01)
-	return sqrt(k * 9.81 * 0.56 * r)
+	return sqrt(k * 9.81 * 0.56 * r) * maxf(0.1, stage.world.param(0))     # x M, the game speed multiplier (A164)
 
 func _landing_shake(dt: float) -> Vector3:
 	if _shake_amp < 0.001 or Game.settings.get("camera/shake", true) == false:
@@ -916,7 +917,8 @@ func _profile__update_camera(dt: float) -> void:
 		chase.air_bank = flight.model.bank_t if chase.air_on else 0.0
 	var enemy = null
 	if fighting:
-		var e: Dictionary = state.entities[state.active + 1]
+		var lt = PlayerInput.lock_target(state)       # the foe the player's fighter faces (A164), else the wild one the fight is with
+		var e: Dictionary = state.entities[int(lt) if lt != null else state.active + 1]
 		enemy = {"x": e.x, "z": e.z}
 	var vp := get_viewport().get_visible_rect().size
 	chase.kick = bool(Game.settings.get("camera/kick", true))
@@ -1028,6 +1030,7 @@ func _profile__process(delta: float) -> void:
 	_sync_controls()
 	_update_actors(delta)
 	_update_camera(delta)
+	_update_lock_marker(delta)
 	gesture.tick(delta)
 	_update_move_marker()
 	_update_hover(delta)
@@ -1198,6 +1201,41 @@ func walk_blocked(hit: Vector3) -> bool:
 	return d.normal(hit.x, hit.z).y < 0.621     # cos(51.6 degrees): creatures never rest on steeper ground
 
 # The marker clears when the destination goes away: arrived (it expands and fades) or cancelled (WASD, a new order: quick).
+# Face-off lock marker (faceoff-4): a small copper cone over the foe the fight is locked on; it fades in and out (ease-out, 0.15 s), no bobbing.
+var _lock_marker: MeshInstance3D
+var _lock_marker_a := 0.0
+func _update_lock_marker(dt: float) -> void:
+	var lt = PlayerInput.lock_target(stage.cur) if stage != null and not stage.cur.is_empty() else null
+	if lt == null and _lock_marker == null:
+		return
+	if _lock_marker == null:
+		_lock_marker = MeshInstance3D.new()
+		_lock_marker.name = "LockMarker"
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.5
+		cone.bottom_radius = 0.0
+		cone.height = 0.8
+		cone.radial_segments = 4        # a small downward diamond-ish pointer
+		cone.rings = 1
+		_lock_marker.mesh = cone
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(0.93, 0.56, 0.24, 0.9)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.no_depth_test = true
+		m.render_priority = 4
+		_lock_marker.material_override = m
+		_lock_marker.visible = false
+		add_child(_lock_marker)
+	_lock_marker_a = lerpf(_lock_marker_a, 1.0 if lt != null else 0.0, 1.0 - exp(-dt / 0.06) if dt > 0.0 else 1.0)
+	if lt != null and hosts.has(int(lt)):
+		var host: Node3D = hosts[int(lt)]
+		var k: float = clampf(host.height() * 0.22, 0.12, 1.2)       # a small cone: about a fifth of the body's height
+		_lock_marker.scale = Vector3.ONE * k
+		_lock_marker.global_position = host.global_position + Vector3.UP * (host.height() * 1.15 + 0.5 * k)
+		(_lock_marker.material_override as StandardMaterial3D).albedo_color.a = 0.9 * _lock_marker_a
+	_lock_marker.visible = _lock_marker_a > 0.02 and lt != null
+
 func _update_move_marker() -> void:
 	if ground_marks == null or player_input == null:
 		return

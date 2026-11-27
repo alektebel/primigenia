@@ -1,0 +1,88 @@
+{
+ "schema": "cpore.action/1",
+ "id": "windup",
+ "class": "reaction",
+ "driver": {
+  "kind": "c_state",
+  "state": "windup"
+ },
+ "ticks": {
+  "w": 0,
+  "a": 1,
+  "r": 0
+ },
+ "settle": 0.0,
+ "priority": 30,
+ "fade": {
+  "in": 0.05,
+  "out": 0.06,
+  "cancel": 0.08
+ },
+ "legs": "plant",
+ "side": 1,
+ "tracks": [
+  {
+   "ch": "head.pitch",
+   "keys": [
+    [
+     "hold",
+     0,
+     -1.9
+    ]
+   ]
+  },
+  {
+   "ch": "neck.coil",
+   "keys": [
+    [
+     "hold",
+     0,
+     1.4
+    ]
+   ]
+  },
+  {
+   "ch": "root.lift",
+   "keys": [
+    [
+     "hold",
+     0,
+     -0.14
+    ]
+   ]
+  },
+  {
+   "ch": "root.lunge",
+   "keys": [
+    [
+     "hold",
+     0,
+     -0.4
+    ]
+   ]
+  },
+  {
+   "ch": "root.pitch",
+   "keys": [
+    [
+     "hold",
+     0,
+     0.1
+    ]
+   ]
+  },
+  {
+   "ch": "tail.pitch",
+   "keys": [
+    [
+     "hold",
+     0,
+     0.3
+    ]
+   ],
+   "kin": 0
+  }
+ ],
+ "hold": true,
+ "note": "faceoff-4 (A164): the wind-up pose from the first wind-up tick, for every attack: head down and back, the body crouches, the weight goes back. Scaled by the wind-up length (the layer sets amp). It fades as the move's own tracks take over in the lunge."
+}

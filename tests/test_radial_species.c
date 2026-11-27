@@ -34,10 +34,10 @@ int main(void){
   assert(e->legs==5+i&&e->home_x==pair.wild[i].home_x);
  }
  for(int sp=6;sp<8;sp++)social(sp);
- reset(7,30);w.clock=11000;w.wild[0].fx=1;w.wild[0].goal_x=100;w.wild[0].roam_ticks=1000;step(30);assert(w.wild[0].speed>1.39f&&w.wild[0].speed<=1.401f);
+ reset(7,30);w.clock=11000;w.wild[0].fx=1;w.wild[0].goal_x=100;w.wild[0].roam_ticks=1000;step(30);assert(w.wild[0].speed>1.39f*w.motion.jog_k&&w.wild[0].speed<=1.401f*w.motion.jog_k);   /* authored speed x the game multiplier M (A164) */
  reset(7,30);w.wild[0].goal_x=100;w.wild[0].roam_ticks=1000;step(30);assert(w.wild[0].speed==0);
- reset(6,30);w.wild[0].goal_x=100;w.wild[0].roam_ticks=1000;step(60);assert(w.wild[0].speed<=.301f&&w.wild[0].speed>.2f);
- reset(6,30);w.social.c[0].leave_ticks=200;w.wild[0].fx=1;step(30);assert(w.wild[0].speed>1.99f&&w.wild[0].speed<=2.01f);
+ reset(6,30);w.wild[0].goal_x=100;w.wild[0].roam_ticks=1000;step(60);assert(w.wild[0].speed<=.301f*w.motion.jog_k&&w.wild[0].speed>.2f*w.motion.jog_k);
+ reset(6,30);w.social.c[0].leave_ticks=200;w.wild[0].fx=1;step(30);assert(w.wild[0].speed>1.99f*w.motion.jog_k&&w.wild[0].speed<=2.01f*w.motion.jog_k);
  puts("PASS species: radial tables, roam/flee speed and social verbs including bit 63");
  reset(3,20);float old_x=w.wild[0].x;w.wild[0].goal_x=40;w.wild[0].roam_ticks=1000;w.wild[0].fx=1;step(30);assert(w.wild[0].x>old_x&&w.active<0);
  reset(3,2);assert(!cp_stage_social_hostile(&w,0));step(1);assert(w.active<0);w.tick=599;assert(!cp_stage_social_hostile(&w,0));w.tick=600;assert(cp_stage_social_hostile(&w,0));step(1);assert(w.active==0);

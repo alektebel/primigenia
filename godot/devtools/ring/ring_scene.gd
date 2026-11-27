@@ -83,8 +83,9 @@ func _ready() -> void:
 func build(preset_id: String, genome := {}) -> String:
 	var t0 := Time.get_ticks_msec()
 	session = Session.new()
-	player_input.view_yaw = cam_yaw + PI
+	player_input.view_yaw = cam_yaw          # the chase camera's convention: the camera sits at +(sin yaw, cos yaw) of the look-at point, so W goes along -(sin yaw, cos yaw)
 	session.move_input = Callable(player_input, "sample")
+	player_input.lock_frame_fn = func() -> Variant: return PlayerInput.lock_bearing(session.stage.cur) if session != null and session.stage != null else null
 	var g: Dictionary = genome
 	if g.is_empty():
 		g = Game.player_genome() if Game != null and Game.has_method("player_genome") else {}
@@ -321,7 +322,7 @@ func _spawn_kind(kind: String) -> void:
 func _process(delta: float) -> void:
 	if session == null or session.stage == null:
 		return
-	player_input.view_yaw = cam_yaw + PI
+	player_input.view_yaw = cam_yaw          # the chase camera's convention: the camera sits at +(sin yaw, cos yaw) of the look-at point, so W goes along -(sin yaw, cos yaw)
 	if with_visuals:
 		_update_actors(delta)
 		_update_camera(delta)
@@ -357,12 +358,44 @@ func _update_actors(dt: float) -> void:
 			hosts[id].scale = Vector3.ONE * float(hosts[id].get_meta("base_scale", 1.0))
 	_target = p0 if _target == Vector3.ZERO else _target.lerp(p0, 1.0 - exp(-dt * 6.0))
 
-func _update_camera(_dt: float) -> void:
+const LOCK_SIDE := 0.4363           # as ChaseCamera.LOCK_SIDE: behind the player on the foe line, 25 degrees to the side
+const LOCK_TAU := 0.08
+var _lock_k := 0.0
+var _lock_dist := 11.0
+var _lock_pitch := 0.62
+var _lock_off := 0.0                # the player's drag around the locked view
+var _lock_side := 1.0
+var lock_camera := true             # the ring follows the face-off lock like the game (faceoff-4); off: the free orbit camera of before
+
+func _update_camera(dt: float) -> void:
 	if camera == null:
 		return
+	var lt = PlayerInput.lock_target(session.stage.cur) if lock_camera else null
+	if lt != null:
+		var st = session.stage
+		var p: Dictionary = st.cur.entities[0]
+		var e: Dictionary = st.cur.entities[int(lt)]
+		var line := atan2(float(p.x) - float(e.x), float(p.z) - float(e.z))
+		if _lock_k < 0.01:
+			_lock_side = 1.0 if wrapf(cam_yaw - line, -PI, PI) >= 0.0 else -1.0
+			_lock_off = 0.0
+		_lock_k = 1.0
+		_lock_pitch = lerpf(_lock_pitch, minf(cam_pitch, 0.4), 1.0 - exp(-dt / 0.15) if dt > 0.0 else 1.0)      # a lower view in a lock, so the foe is not hidden behind the player
+		var goal := line + _lock_side * LOCK_SIDE + _lock_off
+		cam_yaw += wrapf(goal - cam_yaw, -PI, PI) * (1.0 - exp(-dt / LOCK_TAU) if dt > 0.0 else 1.0)      # ease-out, 95 % in 0.24 s
+		# keep both fighters in the frame: the foe sits on the far side of the player, so the distance grows with the gap
+		var sep := Vector2(float(p.x) - float(e.x), float(p.z) - float(e.z)).length()
+		_lock_dist = lerpf(_lock_dist, maxf(cam_dist * 0.5, sep * 0.8 + 4.5), 1.0 - exp(-dt / 0.1) if dt > 0.0 else 1.0)
+		var mid := Vector3((float(p.x) + float(e.x)) * 0.5, 0.8, (float(p.z) + float(e.z)) * 0.5)
+		_target = _target.lerp(mid - Vector3(0, 0.8, 0), 1.0 - exp(-dt * 8.0) if dt > 0.0 else 1.0)
+	else:
+		_lock_k = 0.0
+		_lock_dist = cam_dist
+		_lock_pitch = cam_pitch
 	var look := _target + Vector3(0, 0.8, 0)
-	var dir := Vector3(sin(cam_yaw) * cos(cam_pitch), sin(cam_pitch), cos(cam_yaw) * cos(cam_pitch))
-	camera.look_at_from_position(look + dir * cam_dist, look)
+	var pit := _lock_pitch if _lock_k > 0.01 else cam_pitch
+	var dir := Vector3(sin(cam_yaw) * cos(pit), sin(pit), cos(cam_yaw) * cos(pit))
+	camera.look_at_from_position(look + dir * (_lock_dist if _lock_k > 0.01 else cam_dist), look)
 
 func hud_text() -> String:
 	var st = session.stage
@@ -491,7 +524,37 @@ func _draw_overlays() -> void:
 		var goal := Vector2(float(e.goal_x), float(e.goal_z)) - Vector2(float(e.x), float(e.z))
 		if float(e.speed) > 0.3 and goal.length() > 0.5 and away.dot(goal) > 0.0:
 			_seg(here, Vector3(float(e.goal_x), 0.06, float(e.goal_z)), Color(1.0, 0.35, 0.2))
+	_draw_faceoff(cur, p3)
 	_ov_mesh.surface_end()
+
+const COL_BAND := [Color(1.0, 0.3, 0.3, 0.9), Color(1.0, 0.7, 0.2, 0.9), Color(0.5, 0.9, 0.5, 0.8), Color(0.5, 0.6, 0.9, 0.5)]
+const COL_MODE := {"stalk": Color(1.0, 0.9, 0.2), "attack": Color(1.0, 0.2, 0.2), "flee": Color(0.3, 0.7, 1.0), "hold": Color(0.9, 0.9, 0.9)}
+
+## A164 face-off (faceoff-3): the three spacing bands around the player (grapple, strike, circle; the run-in is the last, faint ring at the lock range), each at
+## the centre distance where the surface gap to the selected foe equals its edge, and every wild fighter's ring coloured by its mode with a facing tick.
+## Reads the state only; nothing here reaches C.
+func _draw_faceoff(cur: Dictionary, p3: Vector3) -> void:
+	var fighters: Array = cur.get("combat", {}).get("fighters", [])
+	if fighters.is_empty():
+		return
+	var foe_rad := 0.6
+	var foe_id := session.selected
+	if foe_id < 1 or foe_id >= cur.entities.size():
+		foe_id = int(cur.get("active", -1)) + 1
+	if foe_id >= 1 and foe_id < cur.entities.size():
+		foe_rad = Tracker.radius_of(cur.entities[foe_id])
+	var base := Tracker.radius_of(cur.entities[0]) + foe_rad
+	var strike := float(session.tracker.move_reach.get(0, 1.8)) * 1.1
+	var edges := [0.5, strike, 6.0, 24.0]
+	for i in 4:
+		_ring(p3, base + float(edges[i]), COL_BAND[i])
+	for f in fighters:
+		if int(f.get("world_id", -1)) <= 0 or not bool(f.get("alive", false)) or not bool(f.get("fo_on", false)):
+			continue
+		var c := Vector3(float(f.x), 0.08, float(f.z))
+		var col: Color = COL_MODE[Tracker.fo_mode_name(f)]
+		_ring(c, 0.9, col)
+		_seg(c, c + Vector3(float(f.fx), 0, float(f.fz)) * 1.4, col)
 
 func _ring(c: Vector3, r: float, col: Color) -> void:
 	var n := 48
@@ -513,7 +576,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_drag = mb.pressed
 	elif ev is InputEventMouseMotion and _drag:
 		var mm := ev as InputEventMouseMotion
-		cam_yaw -= mm.relative.x * 0.006
+		if _lock_k > 0.5:
+			_lock_off -= mm.relative.x * 0.006       # a locked view orbits around the foe line
+		else:
+			cam_yaw -= mm.relative.x * 0.006
 		cam_pitch = clampf(cam_pitch + mm.relative.y * 0.004, 0.08, 1.45)
 	elif ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo:
 		if Game.options_open:

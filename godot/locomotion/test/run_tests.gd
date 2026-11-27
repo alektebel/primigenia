@@ -37,6 +37,7 @@ func _init() -> void:
 	test_morphology()
 	test_gait_tables()
 	test_foot_slide()
+	test_sidestep()
 	test_run_gaits()
 	test_stability()
 	test_transitions()
@@ -173,6 +174,34 @@ func test_foot_slide() -> void:
 		table[name] = row
 		check(worst < SLIDE_LIMIT, "%s: worst slide %.2f mm over %d steps in %d scenarios" % [name, worst * 1000.0, nsteps, scenarios.size()])
 	out["foot_slide_mm"] = table
+
+# The face-off (A164): the body moves sideways or backwards while it faces the foe. The feet follow where the body goes.
+# Pass if the planted foot does not slide more than going forward, the legs are no more stretched than 5 %, and no foot passes through another.
+func test_sidestep() -> void:
+	print("sidestep and backward walk: slide, leg stretch, foot separation")
+	var table := {}
+	for name in PLANS:
+		var row := {}
+		var fwd_slide := 0.0
+		for fr in [0.25, 1.2]:
+			for off_name in ["forward", "left", "right", "back"]:
+				var off: float = {"forward": 0.0, "left": PI * 0.5, "right": -PI * 0.5, "back": PI}[off_name]
+				var s = Sim.new(Bodies.get_body(name))
+				s.keep_frames = false
+				s.vel_off = off
+				var v: float = min(s.speed_for_froude(fr), s.morph.proposal.max_speed)
+				s.run(8.0, func(_t): return v)
+				var key := "%s fr%.2f" % [off_name, fr]
+				row[key] = {"slide_mm": r(s.max_slide(2.0) * 1000.0, 2), "ext": r(s.max_ext, 3), "sep": r(s.min_sep, 3)}
+				if off_name == "forward":
+					fwd_slide = s.max_slide(2.0)
+					continue
+				check(not s.nan_seen, "%s %s: no non-finite pose" % [name, key])
+				check(s.max_slide(2.0) <= maxf(fwd_slide, 0.001) + 0.001, "%s %s: stance slide %.2f mm not above forward %.2f mm" % [name, key, s.max_slide(2.0) * 1000.0, fwd_slide * 1000.0])
+				check(s.max_ext <= 1.05, "%s %s: leg stretch %.3f <= 1.05" % [name, key, s.max_ext])
+				check(s.min_sep >= 0.12, "%s %s: nearest feet %.2f hip heights apart (>= 0.12)" % [name, key, s.min_sep])
+		table[name] = row
+	out["sidestep"] = table
 
 # ---------------------------------------------------------------- run gaits (run-gait track)
 func test_run_gaits() -> void:

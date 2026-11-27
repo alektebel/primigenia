@@ -1,0 +1,59 @@
+# Brief faceoff-4: lock-on in Godot, sideways legs, then the island (tracker test FO3; plan `docs/plans/faceoff.md` §2, §4)
+
+**Critical C: no** (GDScript only; C is done by faceoff-2/3). Builder: Sonnet 5.5 or Codex. Worktree `/home/diego/Desarrollo/cpore-wt/faceoff-4`, branch `game/faceoff-lock`, from main. The camera and legs steps can start once faceoff-2 has frozen its state fields; the island step needs faceoff-3.
+
+## Tracker test FO3
+- **How:** fight ring first: fight a Garfio with WASD only, then with dodges (Q/E, S + dodge). Then on the island: attack a Rondo, an Espinodo and a Garfio, and run away from one fight (S + Shift).
+- **Pass if:** the fight looks like attacking, not escaping. Both creatures face each other. A/D circles the enemy. S holds ground. Dodges are quick, clear hops. Attacks wind up, lunge and recover. Leaving takes a deliberate turn and run and ends at about 24 m. The legs step sideways and backwards without sliding.
+
+## Design
+- **Lock-on camera** (the chase camera, `godot/game/camera*`): when a fight starts, the camera moves behind the player on the player-target line, offset 25° to the side and framing both (ease-out, ≤ 250 ms, A UI motion rule). It returns to the free camera when the fight ends. The player can still orbit with the mouse. A small marker sits on the locked target. The input stays a camera-relative heading: with the lock camera, W = toward the enemy, which matches C's split.
+- **Input** (`player_input.gd`): no new verb. In a fight, `strafe_latch` uses the lock line instead of the camera yaw at key change, so A/D circle instead of drawing a straight line. S + dodge sends dodge dir 4. S + Shift sends the sprint latch (faceoff-2 reads it). `legend.json` and the help overlay describe the fight keys.
+- **Legs** (`godot/locomotion/loco_controller.gd`, `loco_gait.gd`; follow `.claude/skills/cpore-motion`): foot targets follow the **body-frame velocity**, not the facing. Sideways: a lateral sequence with crossed or shuffled steps by body plan (starting value: shuffle for 4+ legs, cross-step for bipeds). Backward: a short-stride walk reversed (hurt retreat and back dodge only). The gait comes from the physical Froude number of the speed's magnitude (faceoff-1).
+- **Attack poses** (visual only): the wind-up pose starts on the first wind-up tick, from C's phase/ptick. The head goes down and back, the body crouches, and the weight shifts back, scaled by wind-up length. The lunge follows C's root motion. Recovery is a short stagger or recentre. The existing head-down trigger becomes this pose (FL3's one-line animation hook uses it).
+- **Mode cue** for wild creatures: no UI. Stalk is a low head with a slow tail sway, attack is the wind-up pose, and flee is the head up with the tail out. That keeps intent readable from the body (A164).
+- **Island:** the same code runs in the stage. Check slopes: the lock camera must not clip the ground on a hill (reuse the free camera's ground collision).
+
+## Ids and formats
+None (no C change). If a C field is missing, stop and report; do not edit `core/`.
+
+## Tests
+1. Ring scripted fights (from faceoff-3): the Godot counters equal C. The camera keeps both fighters on screen in ≥ 98 % of fight frames, with each fighter's centre inside the middle 80 % of the frame width.
+2. Foot slide on the L0 scorecard for sideways and backward motion: ≤ the forward-run slide of main, for 5 bodies.
+3. The wind-up pose is visible (head height change ≥ 10 % of hip height) on the first wind-up tick for bite, pounce and charge.
+4. Replay hash identical with the lock camera on and off. Input log unchanged in format.
+5. Island: 3 scripted fights on Star massif and the grey box (if FL1 merged) with no camera ground clip.
+
+## Gates
+godot-test, play-test, devtools, actions, e2e seeds 1/7/42 (replay must match). Evidence: `docs/evidence/faceoff/` JPG: a 6-frame sheet of a ring fight (circle, wind-up, lunge, recovery, dodge, leave), one sideways/backward legs sheet per body, and one island fight sheet. Owner plays on the RTX and rates. Software GL (`LIBGL_ALWAYS_SOFTWARE=1`, `xvfb-run -a`, `--rendering-driver opengl3`), `--audio-driver Dummy`, `timeout`, `nice -n 10`, `--check-only` first. Kill only pids you recorded. No installs, no pushes. Commit WIP before stopping.
+
+## Result (sim/faceoff, Sonnet 5.5)
+Built (GDScript only, plus A188 in C data): no new event, no snapshot change (snapshot 19, `CP_STAGE_VERSION` 6 as on the branch; 20 not taken).
+- **Lock-on camera** (`chase_camera.gd`): in a fight (lock_on, setting `camera/lock`, menu row, default on) the view blends behind the player on the player-foe line, 25 deg to the side it was already on, pitch at least 13 deg, framing both (`lock_fit_boom`, both fighters inside the middle 80 % of the width). First-order ease-out (tau 0.08 s, 96 % of the turn at 250 ms), foe line smoothed 0.12 s, boom grows with tau 0.1 s when the fighters part. The mouse orbits around the lock (`lock_off`), the free yaw is kept and the view returns to it after the fight. Marker: a small copper cone over the locked foe (`island._update_lock_marker`). The ring has the same lock (its own simple camera, `lock_camera`).
+- **Input** (`player_input.gd`): `lock_bearing(state)` / `lock_target(state)` from the C fighter fields (`lock`, `fo_on`). In a lock the keys are relative to the foe line, live each tick (no latch): W at the foe, A/D square to it, S away (C holds ground). Shift or Ctrl with a lock now sets `sprint` 1 on the heading: faceoff-2's C reads `in->sprint` as the S + sprint flee, and Godot always sent 0, so the turn and run could not happen in the game before this. S + Q/E sends dodge dir 4 (`stage_ui.gd`). The ring's view yaw had a stray + PI (W ran away from the camera): fixed. Legend, Spanish strings and the fight hint describe the keys.
+- **Legs** (`loco_controller.gd`, the feet already followed the body-frame velocity for the touchdown point; what was missing was the stride and crossing): body-frame lateral share `lat` and backward share `back` (smoothed). Sideways: stride x0.8, the stride limit uses the lateral reach, the trailing-side foot lands `CROSS_Z` = 0.26 hip heights in front of (hind legs: behind) its mirror foot, so it crosses instead of colliding (cross-step for every plan; legs 4+ also keep their own gait offsets, shuffle-like because the rear legs cross behind). Backward: stride x0.75. The gait still comes from the Froude number of the speed magnitude.
+- **Wind-up pose and cues** (`actions/`): stance `windup` (head down and coiled, crouch, weight back, scaled by body size so a low body does not put a joint under the ground) on from the first wind-up tick of every attack and faded in the lunge; `stalk_cue` (low head, slow tail sway) and `flee_cue` (head up, tail out) for a wild fighter by C's `fo_mode` (feed carries `fo_mode`, `phase_tick`).
+- **A188**: shipped Garfio hp 80 -> 100.56 (x1.257, starting value, source `tests/test_pack.c` 200-seed bands); `test_pack.c` BAL_HP is now 1.0. At the shipped value: starter alone 49.5 %, one equal friend 73.5 %, idle player + friend 0.0 %, idle alone 0.0 %. The faceoff-test greedy bite-spam player (a different, weaker script: it never dodges or spaces) wins 0 % against the new Garfio and reaches half at hp x0.869 of the new value (about x1.09 of the old); printed, not asserted. Golden change: `world-debug-42.hashes` only (first differing tick 200, the Garfio fight); the other four world goldens and `combat-*` replay byte-identical. The ten creature scenarios were re-saved from their recipes.
+
+Tests added: `test_camera.gd` `_lock` (3 body sizes x 40 s scripted fight: both in the middle 80 % of the frame in 100 % of 2339 frames, 25 deg side, ease-out, return, orbit, setting off), `test_input.gd` `test_lock` (+ sprint), `test_ring.gd` `_lock_input` (the world hashes and the input log are identical whatever the camera yaw is in a lock, and the log keeps its format), `locomotion/test/run_tests.gd` `test_sidestep` (6 plans x 2 speeds x left/right/back: slide <= forward, leg stretch <= 1.05, nearest feet >= 0.12 hip heights), `actions/test/run_tests.gd` `_t_windup` (head height change >= 10 % of the hip height within the first wind-up tick for bite, pounce and charge on 4 bodies, measured as the largest change in the 0.1 s; 15 % to 115 %), `play_test.gd` (lock blend 1.00, both fighters in the frustum 60 of 60 frames, camera never under the ground, marker visible, on the Star massif). The old `charge` impact-at-tau-W check of the actions test was stale since faceoff-2 (the contact is the C hit) and is skipped for dash moves.
+
+Numbers: sidestep (hip-height units): leg stretch <= 1.04 (forward 1.01), nearest feet >= 0.15 (forward 0.08-0.7), stance slide 0.00 mm everywhere (controller feet are planted by construction). L0 scorecard 7 bodies x 5 scenarios against the branch base: 74 metrics differ, all in steps, climb and turn at the 3rd-4th decimal; foot slip centipede steps mean 0.12 -> 0.13 cm (p95 0.68 -> 0.71), giant climb mean 0.39 -> 0.33.
+
+Gates (2026-11-27): `make test` passes except the known `routes_test` seed 7 shard-2 assertion (everything else, including pack, faceoff, world goldens, ran with `make -k`); `make faceoff-test` 218113 checks; `make pack-test`; godot-test 2724/0; godot-play-test 251/0; godot-devtools-test 1929/0; godot-actions-test 489/0; first-quest e2e seeds 1/7/42 end at ticks 1899/1705/1873 and replay to the same tick and hash; first-loop e2e seeds 1/7/42 20 checks each. Soak and the island fight sheet: see the end of this section.
+
+Evidence in `docs/evidence/faceoff/`: `ring_fight_sheet.jpg` (+ `.txt`: circle, wind-up, lunge, recovery, dodge, leave), `legs_footprints.jpg` (body-frame foot paths, rows = six plans, columns forward / sidestep / back), `island_fight_sheet.jpg`.
+
+Not done: the grey box island (FL1) is not in this branch, so the island fights ran on the Star massif only (one fight in the play-test, not three; the camera code is the same). The `windup`, `stalk_cue` and `flee_cue` poses were tuned by head height and the ground-clip test and judged on the ring sheet only: the owner's eyes on the RTX are the real check. A deliberate crossing look per body plan ("shuffle" for 4+ legs) is one cross-step rule for all plans for now.
+
+## Owner try (RTX)
+```
+cd /home/diego/Desarrollo/cpore-wt/faceoff && __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only setsid godot --path godot --rendering-method forward_plus --rendering-driver vulkan
+```
+Play, then walk to the Garfio (Rondo, Espinodo too) and press 1 on it to start the fight. The fight ring is F10 > World > fight ring (presets Garfio, Espinodo, Rondo; O toggles the overlays). Camera setting: menu > Camera > "Lock-on camera in fights".
+Look for:
+1. **Lock-on:** the camera swings behind you on the line to the foe within a quarter second, a little to one side, both always in frame; the mouse still orbits; it eases back to the free camera when the fight ends; a copper cone sits over the foe.
+2. **Strafe:** A/D circle the foe, both keep facing each other, legs cross-step without sliding; W closes in, S holds your ground (no running away).
+3. **Sprint turn:** S + Shift held half a second turns you round and you run; the fight ends once you are about 24 m away (S + Shift quickly tapped does nothing).
+4. **Dodge:** Q/E hop sideways, S + Q/E hops back, facing kept.
+5. **Wind-up:** every attack (yours and the foe's) visibly crouches and draws back before it lunges; recovery is a pause you can punish. A stalking wild creature has a low head and slow tail sway, a fleeing one head up and tail out.
+6. **Garfio challenge:** hp is now 100.56; alone you should win about half the fights, with one friend about three in four. Does it feel like a fight, neither a wall nor a pushover?

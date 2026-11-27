@@ -87,6 +87,7 @@ func _run() -> void:
 	for input in game.stage.log_inputs.slice(replay_from):
 		if input.has("run"):
 			replay.set_run(int(input.run) != 0)
+			replay.set_walk(int(input.get("walk", 0)) != 0)     # the Alt walk, as StageWorld does after set_run (CP_STAGE_VERSION 5)
 		if int(input.get("jump", 0)) != 0:
 			replay.jump()
 		replay.step(input)

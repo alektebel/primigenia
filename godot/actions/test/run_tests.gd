@@ -62,6 +62,7 @@ func _run() -> void:
 	await _t_eat()
 	await _t_impact()
 	await _t_context()
+	await _t_windup()
 	_t_readonly()
 	check(log.errors.is_empty(), "no engine errors (%d)" % log.errors.size())
 	for e in log.errors.slice(0, 5):
@@ -840,7 +841,9 @@ func _t_all_actions() -> void:
 			check(fastest < 25.0, "%s %s: max bone speed %.1f rad/s < 25" % [name, id, fastest])
 			if id in ["bite", "guard", "spit"]:
 				check(slide < 0.002, "%s %s: stance soles slide %.2f mm (< 2)" % [name, id, slide * 1000.0])
-			if h.impacts.size() > 0:
+			if id in ["charge", "peck", "pounce"]:
+				pass          # faceoff-2 (A164): a dash move's contact is the C hit (any active tick), no longer the fixed tau = W: checked with C events in godot-play-test
+			elif h.impacts.size() > 0:
 				check(absf(h.impacts[0] - state_t) <= 1.0 / 60.0 + 1e-6, "%s %s: impact within 1 frame of tau = W (%.1f ms)" % [name, id, absf(h.impacts[0] - state_t) * 1000.0])
 			if id == "bite" and tail_b >= 0:
 				check(tail_move > 0.02, "%s bite: the unkeyed tail reacts to the lunge (%.3f m)" % [name, tail_move])
@@ -1434,3 +1437,58 @@ func _t_readonly() -> void:
 			if txt.find(tok) >= 0:
 				bad.append("%s: %s" % [f, tok])
 	check(bad.is_empty(), "no action module writes the world, the input or the host pose (%s)" % [bad])
+
+# faceoff-4 (A164): the wind-up pose shows from the first wind-up tick of every attack, and a wild creature's mode reads from its body.
+func _head_y(h) -> float:
+	var b: int = h.map.head_chain[h.map.head_chain.size() - 1]
+	return (h.c.skeleton.global_transform * h.c.skeleton.get_bone_global_pose(b)).origin.y
+
+func _t_windup() -> void:
+	print("-- wind-up pose and mode cues")
+	for name in BODIES:
+		for mv in [[0, "bite"], [8, "pounce"], [1, "charge"]]:
+			var h = _build(name)
+			h.run(1.0)
+			var base := _head_y(h)
+			h.sf.begin(0, mv[0], 1)
+			var first := -1
+			var d_end := 0.0
+			for i in 12:
+				h.frame(0.05)
+				if first < 0 and int(h.sf.fighters[0].phase) == 1:
+					first = i
+				if first >= 0 and i <= first + 2:
+					d_end = maxf(d_end, absf(_head_y(h) - base) / h.morph.hip_height)          # the largest change within 0.1 s = the first wind-up tick, from the first frame in it
+			check(first >= 0 and d_end >= 0.10, "%s %s: head height changes %.0f %% of the hip height by the end of the first wind-up tick (>= 10 %%)" % [name, mv[1], d_end * 100.0])
+			h.free_all()
+	# the stance goes with the phase: on in the wind-up, off in the lunge; a wild creature in the circle band shows the stalk cue, a fleeing one the flee cue
+	var h2 = _build("Garfio")
+	h2.run(0.5)
+	h2.sf.begin(0, 0, 1)
+	var seen_w := false
+	var seen_after := false
+	for i in 14:
+		h2.frame(0.05)
+		var on := false
+		for o in h2.layer.inst:
+			if o.id == "windup" and not o.fading:
+				on = true
+		if int(h2.sf.fighters[0].phase) == 1 and on:
+			seen_w = true
+		if int(h2.sf.fighters[0].phase) >= 2 and not on:
+			seen_after = true
+	check(seen_w and seen_after, "windup stance: on in the wind-up phase, fading out in the lunge")
+	h2.free_all()
+	var h3 = _build("Garfio")
+	h3.layer.entity_id = 1
+	h3.run(0.2)
+	for mode in [[2, "stalk_cue"], [3, "flee_cue"]]:
+		h3.sf.fighters[0]["fo_on"] = true
+		h3.sf.fighters[0]["fo_mode"] = mode[0]
+		h3.run(0.4)
+		var on2 := false
+		for o in h3.layer.inst:
+			if o.id == mode[1] and not o.fading:
+				on2 = true
+		check(on2, "a wild fighter in fo_mode %d shows %s" % [mode[0], mode[1]])
+	h3.free_all()

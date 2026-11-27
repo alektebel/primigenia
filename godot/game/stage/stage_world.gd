@@ -6,6 +6,7 @@ const FrameProfile := preload("res://devtools/frame_profile.gd")
 # interpolation, grass) never flows back into C; only the player's intent does.
 
 const WorldLog := preload("res://game/stage/world_log.gd")
+const LocoGait := preload("res://locomotion/loco_gait.gd")
 
 signal ticked(state: Dictionary)
 signal combat_events(events: Array)
@@ -172,11 +173,13 @@ func step_once() -> void:
 		input = _order_queue.pop_front()
 	elif input_provider.is_valid():
 		input = input_provider.call()
-	if input.has("run"):
-		world.set_run(int(input.run) != 0)       # before the step, so it is part of that tick; the C log has no setter record
+	if input.has("run") or input.has("walk"):
+		world.set_run(int(input.get("run", 0)) != 0)       # before the step, so it is part of that tick; the C log has no setter record
+		world.set_walk(int(input.get("walk", 0)) != 0)     # after set_run: sprint wins over walk, a released sprint falls back to walk while Alt is down
 	if int(input.get("jump", 0)) != 0:
 		world.jump()                             # likewise (log v5: bit 1 of the run column); a refusal changes nothing
 	var h := world.step(input)
+	LocoGait.game_k = maxf(0.1, world.param(0))      # the animation reads the world's speed multiplier M (motion.jog_k) every tick: tuning moves it live
 	if h == "":
 		push_error("stage: the C world rejected an input: %s" % [input])
 		return

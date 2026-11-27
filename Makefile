@@ -69,7 +69,7 @@ $(BUILD)/combat_golden: tests/combat_golden.c apps/combat_bots.h $(BUILD)/apps/c
 
 # Correctness regressions. Balance acceptance is a separate measured gate:
 # run make tourney as well before claiming P2 acceptance.
-test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test senses-test pack-test
+test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test senses-test pack-test faceoff-test
 	./$(BUILD)/run_fall_test
 	nice -n 10 ./$(BUILD)/terrain_test
 	./$(BUILD)/world_test
@@ -925,6 +925,12 @@ godot-cell2-evidence:
 
 $(BUILD)/run_fall_test: tests/test_run_fall.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+$(BUILD)/speeds_test: tests/test_speeds.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+.PHONY: speeds-test
+speeds-test: $(BUILD)/speeds_test
+	./$(BUILD)/speeds_test
+test: speeds-test
 
 .PHONY: godot-eat-evidence
 godot-eat-evidence:
@@ -1032,3 +1038,10 @@ godot-first-loop-valley-check: godot
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 60 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --path godot --check-only --script res://game/tests/test_first_loop_valley.gd
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 180 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --path godot --script res://game/tests/run_m0_tests.gd -- only=test_first_loop
 	/usr/bin/python3 tools/island/label-greybox-maps.py
+
+# faceoff-2 (tracker test FO1): the face-off rules of the C fight, with the old-rules table next to the new one
+.PHONY: faceoff-test
+$(BUILD)/faceoff_test: tests/test_faceoff.c apps/combat_bots.h $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) -Iapps $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+faceoff-test: $(BUILD)/faceoff_test
+	nice -n 10 ./$(BUILD)/faceoff_test

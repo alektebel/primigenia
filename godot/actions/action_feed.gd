@@ -35,7 +35,7 @@ func read(prev: Dictionary, cur: Dictionary, alpha: float) -> Dictionary:
 		var ent: Dictionary = ents[id]
 		var s := {"move": -1, "phase": 0, "e": 0, "plen": 0, "tau": 0.0, "fighter": -1, "events": [], "dead": bool(ent.get("dead", false)),
 			"target_id": -1, "in_fight": false, "marks": [], "stagger": false, "stagger_len": 0, "w": 0, "a": 0, "r": 0, "alpha": alpha,
-			"ctx": 0, "hold": false, "over": 0, "fear": 0, "spd": 0.0, "projectiles": []}
+			"ctx": 0, "hold": false, "over": 0, "fear": 0, "spd": 0.0, "projectiles": [], "fo_mode": 0, "phase_tick": 0}
 		out[id] = s
 	for k in fighters.size():
 		var f: Dictionary = fighters[k]
@@ -57,8 +57,12 @@ func read(prev: Dictionary, cur: Dictionary, alpha: float) -> Dictionary:
 		s.over = int(f.get("over", 0))
 		s.fear = int(f.get("fear", 0))
 		s.spd = float(f.get("spd", 0.0))
+		s.fo_mode = int(f.get("fo_mode", 0)) if bool(f.get("fo_on", false)) else 0       # A164: 0 free, 1 hold, 2 circle (stalk), 3 flee
+		s.phase_tick = int(f.get("phase_tick", 0))
 		if s.move >= 0 and s.phase > 0:
-			var t: Array = Clock.ticks_for(s.move, s.ctx)
+			var t: Array = f.get("ticks", [])        # C says what this move runs with now (A164 face-off: other recovery, pounce gather); the table is the fallback
+			if t.size() != 3 or int(t[1]) <= 0 and int(t[0]) <= 0:
+				t = Clock.ticks_for(s.move, s.ctx)
 			s.w = t[0]; s.a = t[1]; s.r = t[2]
 			s.e = Clock.elapsed(s.move, s.phase, int(f.phase_tick), s.w, s.a)
 			s.tau = Clock.tau(s.e, alpha)

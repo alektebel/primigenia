@@ -29,7 +29,7 @@ const CpStageSpecies CP_STAGE_SPECIES[CP_STAGE_SPECIES_COUNT]={
     },
     {
         "Garfio",5.8f,28,24,28,CP_STAGE_AGGRESSIVE,{
-            3,0,0,1,0,80,100,5.8f,0,0
+            3,0,0,1,0,100.56f,100,5.8f,0,0     /* hp 80 x 1.257 (A188): the face-off Garfio stalks and hurts the starter ~16 % less per hp; 1.257 puts it back at about half (tests/test_pack.c, 200 seeds). Starting value. */
         },CP_ACT_DIURNAL
     },
     {
@@ -952,6 +952,12 @@ int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
     w->hash=cp_stage_hash(w);
     return 0;
 }
+/* faceoff-3: how long a species stalks before it attacks (ticks at 10 Hz; starting values, tests/test_faceoff.c): aggressive 10..19, territorial 10..25, timid 25..40 */
+static void bot_temper(CpBot *b,int temperament){
+    if(temperament==CP_STAGE_AGGRESSIVE){b->patience_lo=10;b->patience_n=CB_FO_BOT_PAT_AGGR_N;}
+    else if(temperament==CP_STAGE_TERRITORIAL){b->patience_lo=10;b->patience_n=16;}
+    else{b->patience_lo=25;b->patience_n=16;}
+}
 static void bot_store(CpStageBot *s,const CpBot *b){
     s->rng=b->rng;
     s->kind=b->kind;
@@ -960,6 +966,8 @@ static void bot_store(CpStageBot *s,const CpBot *b){
     s->reaction=b->reaction;
     s->ranged_commit=b->ranged_commit;
     s->timer=b->timer;
+    s->sidestep_first=b->sidestep_first;s->stalk_t=b->stalk_t;s->stalk_sw=b->stalk_sw;s->stalk_dir=b->stalk_dir;
+    s->fo_atk=b->fo_atk;s->side_st=b->side_st;s->side_t=b->side_t;s->patience_lo=b->patience_lo;s->patience_n=b->patience_n;
 }
 static CpBot bot_load(const CpStageBot *s){
     CpBot b={
@@ -973,6 +981,8 @@ static CpBot bot_load(const CpStageBot *s){
     b.reaction=s->reaction;
     b.ranged_commit=s->ranged_commit;
     b.timer=s->timer;
+    b.sidestep_first=s->sidestep_first;b.stalk_t=s->stalk_t;b.stalk_sw=s->stalk_sw;b.stalk_dir=s->stalk_dir;
+    b.fo_atk=s->fo_atk;b.side_st=s->side_st;b.side_t=s->side_t;b.patience_lo=s->patience_lo;b.patience_n=s->patience_n;
     return b;
 }
 /* ---- A108 pack in the fight ----
@@ -981,6 +991,8 @@ static CpBot bot_load(const CpStageBot *s){
  * index into a world id; every other place asks it. Companions join through cp_combat_add at their real position and leave through
  * cp_combat_remove; a world with no pack never reaches any of this (pack.used is 0). */
 static int creature_is_dead(const CpStageCreature *e);
+/* A164 face-off: every stage fighter fights under it unless a test turns it off (CP_STAGE_FLAG_NO_FACEOFF, the baseline of tests/test_faceoff.c). */
+static int faceoff_on(const CpStageWorld *w){return !(w->debug_flags&CP_STAGE_FLAG_NO_FACEOFF);}
 int cp_stage_fighter_id(const CpStageWorld *w,int ci){
     if(w->active<0||ci<0||ci>=w->combat.n)return -1;
     if(ci==0)return 0;
@@ -1001,6 +1013,7 @@ static int pack_join_delay(const CpStageWorld *w,int i){
 #define CP_PACK_PLAYER_BIAS 0.f
 #endif
 #define CP_PACK_THREAT_DECAY .99f  /* per tick: half after 7 s */
+static float gait_speed(const CpCombatProfile *p,float fr);
 static int pack_in_arena(const CpStageWorld *w,const CpStageCreature *e){
     const float r=cp_combat_body_radius(&e->profile),x=e->x-w->arena_x+20,y=e->z-w->arena_z+20;
     return x>=r+.5f&&x<=40-r-.5f&&y>=r+.5f&&y<=40-r-.5f;
@@ -1018,6 +1031,7 @@ static int pack_join(CpStageWorld *w,int k){
         sp.has_loadout=1;cp_combat_loadout_default(&sp.loadout,&sp.prof);
         sp.loadout.known|=1u<<CB_SPINE_VOLLEY;sp.loadout.sig_slot=3;sp.loadout.slot[3]=CB_SPINE_VOLLEY;
     }
+    sp.prof.speed=(e->species<6)?gait_speed(&e->profile,w->motion.sprint_k)*w->motion.jog_k:e->profile.speed*w->motion.jog_k;   /* A164: as in start() */
     sp.prof.hp=e->hp;
     sp.prof.stamina=e->stamina;
     sp.x=e->x-w->arena_x+20;
@@ -1027,6 +1041,7 @@ static int pack_join(CpStageWorld *w,int k){
     sp.team=0;
     const int ci=cp_combat_add(&w->combat,&sp);
     if(ci<0)return -1;
+    if(faceoff_on(w))cp_combat_fo_enable(&w->combat,ci,1);
     const int generation=cp_stage_cousin_generation(w,i+1);
     if(generation>0&&w->parts.tiers_on)cp_stage_genome_tiers(w->ancestry.forms[generation-1].form.body,w->combat.c[ci].tiers);
     w->combat.ally_pass=1;
@@ -1034,6 +1049,7 @@ static int pack_join(CpStageWorld *w,int k){
     int kind=w->setup.wild[i].bot;
     if(kind<0)kind=CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TERRITORIAL?BOT_GREEDY:BOT_COUNTER;
     bot_init(&b,kind,w->setup.seed+1+0x9E3779B1u*(uint32_t)(i+2));   /* its own stream: nothing the wild or the world draws changes */
+    bot_temper(&b,CP_STAGE_SPECIES[e->species].temperament);
     bot_store(&pk->bot[k],&b);
     pk->cidx[k]=ci;
     pk->mode[k]=CP_PACK_FIGHT;
@@ -1127,6 +1143,9 @@ static void start(CpStageWorld *w,int index){
             s.c[i].has_loadout=1;cp_combat_loadout_default(&s.c[i].loadout,&s.c[i].prof);
             s.c[i].loadout.known|=1u<<CB_SPINE_VOLLEY;s.c[i].loadout.sig_slot=3;s.c[i].loadout.slot[3]=CB_SPINE_VOLLEY;
         }
+        /* A164: a fight is run at the body's run gait (Fr 2.2 x M), for the player and the wild alike (the wild damping wild_k is a roaming matter);
+         * star, slug and radial keep their authored speed x M. Only the stage: the arena's profile speed is its own. */
+        s.c[i].prof.speed=(i==0||c[i]->species<6)?gait_speed(&c[i]->profile,w->motion.sprint_k)*w->motion.jog_k:c[i]->profile.speed*w->motion.jog_k;
         s.c[i].prof.hp=c[i]->hp;
         s.c[i].prof.stamina=c[i]->stamina;
         s.c[i].x=c[i]->x-w->arena_x+20;
@@ -1137,6 +1156,8 @@ static void start(CpStageWorld *w,int index){
     }
     cp_combat_reset(&w->combat,&s);
     cp_combat_ctx_enable(&w->combat,0,p->speed);   /* A72/A74: the player's pressed attacks pick a variant by distance and speed */
+    if(faceoff_on(w)){cp_combat_fo_enable(&w->combat,0,1);cp_combat_fo_enable(&w->combat,1,0);}   /* A164: both fighters lock on each other */
+    w->combat.c[0].ctx_on=CB_CTX_STAGE;
     w->combat.c[0].vx=p->fx*p->speed;w->combat.c[0].vy=p->fz*p->speed;
     memcpy(w->combat.c[0].cd,w->recipes.cd,sizeof w->recipes.cd);
     w->combat.c[0].calcium=w->recipes.calcium;w->combat.c[0].mineral=w->recipes.mineral;
@@ -1149,6 +1170,7 @@ static void start(CpStageWorld *w,int index){
     int kind=w->setup.wild[index].bot;
     if(kind<0)kind=CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TERRITORIAL?BOT_GREEDY:BOT_COUNTER;
     bot_init(&b,kind,w->setup.seed+1);
+    bot_temper(&b,CP_STAGE_SPECIES[e->species].temperament);
     bot_store(&w->bot,&b);
     if(w->ledger.enabled&&w->order.verb==CP_STAGE_ATTACK)cp_stage_lineage_award(w,CP_DEED_FIGHTS,1,index+1);
     w->active=index;
@@ -1199,15 +1221,23 @@ static float gait_speed(const CpCombatProfile *p,float fr){
     return sqrtf(fr*9.81f*CP_STAGE_HIP_PER_RADIUS*cp_combat_body_radius(p));
 }
 const CpStageMotion CP_STAGE_MOTION={
-    1.f,2.2f,.6f,7.f,7.f,.45f,.9f,.6f,4.5f,11.8f,.3f,1.2f,7.f,.4f,
+    CP_STAGE_GAME_K,2.2f,.6f,7.f*CP_STAGE_GAME_K,7.f*CP_STAGE_GAME_K,.45f,.9f,.6f,4.5f,11.8f*CP_STAGE_GAME_K,.3f,1.2f,7.f,.4f,
     1.4f,.35f,.03f,.25f,3.2f,1.5f,.8f,.55f,1.35f,1.4f,1.1f,8.f,.15f,
     CP_STAGE_FR_WALK
 };
 /* Run intent is latched until release or exhaustion. A held/repeated request cannot bypass the threshold. */
 void cp_stage_set_run(CpStageWorld *w,int on){
     if(!w)return;
-    if(!on)w->running=0;
-    else if(!w->running&&w->run_stamina>=150&&!w->respawn_ticks&&!w->parts.lost&&w->active<0&&!w->falling)w->running=1;
+    if(!on){if(w->running==CP_GAIT_SPRINT)w->running=CP_GAIT_RUN;}
+    else if(w->running!=CP_GAIT_SPRINT&&w->run_stamina>=150&&!w->respawn_ticks&&!w->parts.lost&&w->active<0&&!w->falling)w->running=CP_GAIT_SPRINT;
+    w->hash=cp_stage_hash(w);
+}
+/* Walk (Alt, held): the gait byte becomes WALK unless a sprint is on (sprint wins over walk). Called every tick after set_run, so a released
+ * sprint falls back to walk while Alt is still down. */
+void cp_stage_set_walk(CpStageWorld *w,int on){
+    if(!w)return;
+    if(!on){if(w->running==CP_GAIT_WALK)w->running=CP_GAIT_RUN;}
+    else if(w->running==CP_GAIT_RUN)w->running=CP_GAIT_WALK;
     w->hash=cp_stage_hash(w);
 }
 static int32_t ground_mm(const CpStageWorld *w,float x,float z);
@@ -1314,7 +1344,7 @@ static void fall_tick(CpStageWorld *w){
             if(w->jumping)w->jump_cd=CP_JUMP_COOLDOWN_TICKS;
             w->jumping=0;
             if(c->hp<=0){
-                w->running=0;w->outcome=CP_STAGE_DEATH;w->order=(CpStageInput){0};path_clear(w);
+                w->running=CP_GAIT_RUN;w->outcome=CP_STAGE_DEATH;w->order=(CpStageInput){0};path_clear(w);
                 cp_stage_parts_death(w);
                 ev_push(w,CP_STAGE_EV_DEATH,0,0,-1,0,c->x,c->z);
             }
@@ -1370,7 +1400,7 @@ static void walk(CpStageWorld *w,CpStageCreature *c,float dx,float dz,float spee
         float gx,gz;ground_grad(w,c->x,c->z,&gx,&gz,.25f);
         float limit=w->order.verb==CP_STAGE_HEADING?body.climb:body.slide;
         if(length(gx,gz)>limit+.0001f){
-            w->falling=1;w->running=0;w->fall_y_mm=w->fall_start_mm=ground_mm(w,ox,oz);
+            w->falling=1;w->running=CP_GAIT_RUN;w->fall_y_mm=w->fall_start_mm=ground_mm(w,ox,oz);
             w->fall_v_mm_s=0;w->fall_dx_mm=w->fall_dz_mm=0;
             fall_tick(w);return;
         }
@@ -1392,7 +1422,7 @@ static void walk(CpStageWorld *w,CpStageCreature *c,float dx,float dz,float spee
         float limit=body.climb;
         float h=cp_stage_ground(w,ox,oz),nh=cp_stage_ground(w,nx,nz);
         if(fall_clear(w,ox,oz,nx,nz,r)&&step>0&&nh<=h&&(length(gx,gz)>limit+.0001f||(h-nh>limit*step+.04f))){
-            w->falling=1;w->running=0;w->fall_y_mm=w->fall_start_mm=ground_mm(w,ox,oz);w->fall_v_mm_s=0;
+            w->falling=1;w->running=CP_GAIT_RUN;w->fall_y_mm=w->fall_start_mm=ground_mm(w,ox,oz);w->fall_v_mm_s=0;
             w->fall_dx_mm=(int32_t)lroundf(c->fx*step*1000);w->fall_dz_mm=(int32_t)lroundf(c->fz*step*1000);
             c->x=nx;c->z=nz;c->sliding=length(gx,gz)>limit+.0001f;c->speed=step*10;return;
         }
@@ -1547,7 +1577,10 @@ int cp_stage_order(CpStageWorld *w,const CpStageInput *a){
     else w->last_error=a->verb==CP_STAGE_FLEE&&w->active<0&&!has_threat(w)?-5:0;
     return rc;
 }
-static void finish(CpStageWorld *w,int outcome){
+static void finish_by(CpStageWorld *w,int outcome,int by);
+static void finish(CpStageWorld *w,int outcome){finish_by(w,outcome,0);}
+/* `by` is who left on a FLED end (0 the player, else the wild creature's id): the event's `by`. A wild creature that leaves is no flight of the player's. */
+static void finish_by(CpStageWorld *w,int outcome,int by){
     CpStageCreature *e=&w->wild[w->active];
     w->outcome=outcome;
     w->active=-1;
@@ -1575,7 +1608,7 @@ static void finish(CpStageWorld *w,int outcome){
             cp_stage_parts_death(w);
             ev_push(w,CP_STAGE_EV_DEATH,id,0,-1,0,w->player.x,w->player.z);
         }
-        else {if(w->ledger.enabled)cp_stage_lineage_award(w,CP_DEED_FLED,1,id);ev_push(w,CP_STAGE_EV_FLED,0,id,-1,0,w->player.x,w->player.z);}
+        else {if(w->ledger.enabled&&by==0)cp_stage_lineage_award(w,CP_DEED_FLED,1,id);ev_push(w,CP_STAGE_EV_FLED,by,id,-1,0,w->player.x,w->player.z);}
     }
     if(w->pack.used){
         /* A108: the fight is over for everyone. The player's death sends the companions home; otherwise they follow again. */
@@ -1632,7 +1665,8 @@ static void fight(CpStageWorld *w){
             a.dir=-1;
             a.heading_x=(int16_t)dx;
             a.heading_y=(int16_t)dz;
-            if(in->sprint&&dist(&w->player,&w->wild[w->active])<15.2f)a.verb=CB_V_FLEE;
+            if(faceoff_on(w))a.hold=in->sprint?1:0;   /* A164: the sprint rides with the heading; S + sprint held 0.5 s is the flee (combat.c) */
+            else if(in->sprint&&dist(&w->player,&w->wild[w->active])<15.2f)a.verb=CB_V_FLEE;
             break;
         }
         default:break;
@@ -1646,6 +1680,10 @@ static void fight(CpStageWorld *w){
         0
     };
     const int foe=w->pack.used?pack_foe(w):0;   /* A108: whom the wild goes for (always the player without companions) */
+    if(faceoff_on(w)){   /* A164: the player locks the active wild one, the wild one its foe, a companion the wild one */
+        cp_combat_fo_lock(&w->combat,0,1);cp_combat_fo_lock(&w->combat,1,foe);
+        for(int k=0;k<CP_PACK_MAX&&w->pack.used;k++)if(w->pack.mode[k]==CP_PACK_FIGHT&&w->pack.cidx[k]>=0)cp_combat_fo_lock(&w->combat,w->pack.cidx[k],1);
+    }
     if(CP_STAGE_SPECIES[w->wild[w->active].species].temperament==CP_STAGE_TIMID&&w->combat.c[1].hp<w->wild[w->active].profile.hp*.5f){
         enemy.verb=CB_V_FLEE;
         enemy.target=(int8_t)foe;
@@ -1783,6 +1821,27 @@ static void fight(CpStageWorld *w){
     }
     if(!w->combat.c[0].alive)finish(w,CP_STAGE_DEATH);
     else if(!w->combat.c[1].alive)finish(w,CP_STAGE_VICTORY);
+    else if(w->combat.c[0].fo_on){
+        /* A164: there is no edge to run to. The lock breaks when the surface gap stays beyond CB_FO_LOCK_RANGE for CB_FO_LOST_TICKS; the one that
+         * pulled away is recorded in the event. Meanwhile the frame follows the fight (whole metres, so the floats stay exact and replays agree). */
+        CpCombatCreature *p=&w->combat.c[0];
+        const CpCombatCreature *q=&w->combat.c[1];
+        float ux=q->x-p->x,uy=q->y-p->y;
+        const float centre=length(ux,uy),gap=centre-cp_combat_body_radius(&p->prof)-cp_combat_body_radius(&q->prof);
+        if(gap>CB_FO_LOCK_RANGE){if(p->lost_t<255)p->lost_t++;}else p->lost_t=0;
+        if(p->lost_t>=CB_FO_LOST_TICKS){
+            if(centre>1e-6f){ux/=centre;uy/=centre;}
+            const float away_p=-(p->vx*ux+p->vy*uy),away_q=q->vx*ux+q->vy*uy;   /* who was moving off faster in the last tick */
+            finish_by(w,CP_STAGE_FLED,away_p>=away_q?0:w->active+1);
+        }
+        else{
+            const float mx=(p->x+q->x)*.5f,my=(p->y+q->y)*.5f;
+            float sx=0,sy=0;
+            if(ab(mx-20)>5.f)sx=floorf(mx-20+.5f);
+            if(ab(my-20)>5.f)sy=floorf(my-20+.5f);
+            if(sx!=0||sy!=0){cp_combat_shift(&w->combat,sx,sy);w->arena_x+=sx;w->arena_z+=sy;}
+        }
+    }
     else{
         const CpCombatCreature *p=&w->combat.c[0];
         float edge=p->x;
@@ -1796,7 +1855,7 @@ static void fight(CpStageWorld *w){
  * and the charge are the fight's first moves. Other moves, and wild aggression, keep the 5.5 m of the old walk-in. */
 static float engage_range(const CpStageWorld *w){
     const int m=w->order.move;
-    return (m==CB_BITE||m==CB_POUNCE||m==CB_SPIT||m==CB_ROAR)?CB_BAND_MAX_GAP:5.5f;
+    return (m==CB_BITE||m==CB_POUNCE||m==CB_SPIT||m==CB_ROAR||m==CB_CHARGE)?CB_BAND_MAX_GAP:5.5f;   /* A174: the charge too (it sprints in from the far band) */
 }
 /* ---- A108 pack: a companion follows the player ----
  * Same body, steering (walk), walkability (walk_ok) and planner (plan_core on the player's nav grid) as any creature; its own grip and speed:
@@ -1806,7 +1865,7 @@ static void pack_gaits(const CpStageWorld *w,const CpStageCreature *e,float *jog
         *jog=gait_speed(&e->profile,w->motion.walk_fr)*w->motion.jog_k;
         *run=gait_speed(&e->profile,w->motion.sprint_k)*w->motion.jog_k;
     }
-    else{*jog=e->profile.speed;*run=e->profile.speed*1.5f;}   /* star, slug, radial: their authored speed */
+    else{*jog=e->profile.speed*w->motion.jog_k;*run=*jog*1.5f;}   /* star, slug, radial: their authored speed */
 }
 /* The spot slot k keeps behind the player: back left, back right, straight behind (cos/sin of 35 degrees as literals: no trig in the sim). */
 static void pack_spot(const CpStageWorld *w,int k,float *gx,float *gz){
@@ -1880,7 +1939,7 @@ static int pack_follow(CpStageWorld *w,int i,int k){
     float tx=e->x,tz=e->z,speed=0;
     if(d>CP_PACK_BAND_MAX||(moving&&d>CP_PACK_BAND_MAX-2.5f)){
         pack_spot(w,k,&tx,&tz);
-        speed=d>CP_PACK_CATCHUP?run:jog;
+        speed=d>CP_PACK_CATCHUP?run*CP_STAGE_SPRINT_K:run;   /* A164: the player's own gait is the run now: a companion keeps pace at it and sprints to catch up */
         const float stop=sqrtf(clamp(length(tx-e->x,tz-e->z)-.08f,0,10000)*12);
         if(stop<speed)speed=stop;
     }
@@ -2015,11 +2074,11 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         /* species >= 6 (star, slug, radial) keep their own authored speeds; the daytime and night bodies follow the Froude law */
         const int by_size=e->species<6;
         const float k=w->motion.wild_k*w->motion.jog_k;
-        float jog=by_size?gait_speed(&e->profile,w->motion.walk_fr)*k:e->profile.speed,espeed=jog;
+        float jog=by_size?gait_speed(&e->profile,w->motion.walk_fr)*k:e->profile.speed*w->motion.jog_k,espeed=jog;
         /* chasing or fleeing is a run; roaming, returning home and hunkering are walks */
         if(by_size&&!e->returning&&(hostile||cp_stage_social_leaving(w,i)||timid_flee))espeed=gait_speed(&e->profile,CP_STAGE_WILD_RUN_FR)*k;
         /* A star probes slowly on tube feet, and rows at full speed when driven off or provoked. */
-        if(e->species==6&&!hostile&&!e->returning&&!cp_stage_social_leaving(w,i))espeed=.3f;
+        if(e->species==6&&!hostile&&!e->returning&&!cp_stage_social_leaving(w,i))espeed=.3f*w->motion.jog_k;
         if(length(tx-e->x,tz-e->z)<.4f||(cp_stage_creature_hunkered(w,i)&&!hostile))espeed=0;   /* hunkered: curled up in the noon light */
         if(!walk_ok(w,e->x,e->z,tx,tz,cp_combat_body_radius(&e->profile),cp_stage_grip_grade(&e->profile,e->legs),cp_stage_grip_grade(&e->profile,e->legs)))espeed=0;
         walk(w,e,tx-e->x,tz-e->z,espeed,jog);
@@ -2040,7 +2099,7 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
     /* last_error is the result of the last command and stays until the next one (a step with no input keeps it) */
     if(input)cp_stage_order(w,input);
     int following=0;
-    if(w->active>=0){w->running=0;fight(w);}
+    if(w->active>=0){w->running=CP_GAIT_RUN;fight(w);}
     else if(w->respawn_ticks>0){
         if(--w->respawn_ticks==0){
             ev_push(w,CP_STAGE_EV_RESPAWN,0,0,-1,0,w->setup.nest_x,w->setup.nest_z);
@@ -2176,15 +2235,25 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
         /* A138: the walk-in to a charge is a run (the charge is a gallop at the target, not a stroll). It is paid like running, from the
          * run bar: it starts with the bar at the running threshold (150) and goes on, without a flag, while the body is still above
          * walking speed and the bar lasts; an empty bar walks. The latch is the speed itself, so the snapshot does not change. */
-        const int charge=a->verb==CP_STAGE_ATTACK&&a->move==CB_CHARGE&&!w->running&&length(dx,dz)>0&&
-            (w->run_stamina>=150||(w->run_stamina>0&&w->player.speed>jog*1.2f));
-        float speed=(w->running||sprint||charge)?gait_speed(&w->player.profile,w->motion.sprint_k)*slow:jog,stop=sqrtf(clamp(remaining-.08f,0,10000)*12);
+        const float run_v=gait_speed(&w->player.profile,w->motion.sprint_k)*slow;
+        const int charge=a->verb==CP_STAGE_ATTACK&&a->move==CB_CHARGE&&w->running!=CP_GAIT_SPRINT&&length(dx,dz)>0&&
+            (w->run_stamina>=150||(w->run_stamina>0&&w->player.speed>run_v*1.2f));   /* the latch is the speed itself: above the run gait means sprinting */
+        /* CP_STAGE_VERSION 5: run is the default gait, Shift (the sprint latch) is run x CP_STAGE_SPRINT_K, Alt is the walk (the old default).
+         * The order's sprint flag and a charge's walk-in are sprints too. */
+        float speed=(w->running==CP_GAIT_SPRINT||sprint||charge)?run_v*CP_STAGE_SPRINT_K:(w->running==CP_GAIT_WALK?jog:run_v),stop=sqrtf(clamp(remaining-.08f,0,10000)*12);
+        if(following){
+            /* a big fast body slows for the bends, ramps and the end of a planned path (cp_steer_path_speed); the stop uses its real brake */
+            CpSteerBody pb;cp_steer_creature(&w->motion,&w->player,&pb);
+            const float stop2=sqrtf(clamp(remaining-.08f,0,10000)*1.6f*pb.brk);
+            if(stop2<stop)stop=stop2;
+            speed=cp_steer_path_speed(&pb,(const float (*)[2])w->path,w->n_path,w->path_i,w->player.x,w->player.z,w->player.fx,w->player.fz,w->motion.look_min+w->motion.look_k*w->player.speed,speed,jog);
+        }
         if(stop<speed)speed=stop;
         walk(w,&w->player,dx,dz,speed,jog);
-        if((w->running||charge)&&length(dx,dz)>0&&w->player.speed>.01f){
+        if((w->running==CP_GAIT_SPRINT||charge)&&length(dx,dz)>0&&w->player.speed>.01f){
             run_moved=1;
             w->run_stamina-=10;
-            if(w->run_stamina<=0){w->run_stamina=0;w->running=0;}
+            if(w->run_stamina<=0){w->run_stamina=0;w->running=CP_GAIT_RUN;}
         }
 
         if(following&&w->falling){
@@ -2349,6 +2418,8 @@ uint64_t cp_stage_hash(const CpStageWorld *w){
     u32(&h,w->bot.reaction);
     u32(&h,w->bot.ranged_commit);
     u32(&h,w->bot.timer);
+    u32(&h,w->bot.sidestep_first);u32(&h,w->bot.stalk_t);u32(&h,w->bot.stalk_sw);u32(&h,w->bot.stalk_dir);
+    u32(&h,w->bot.fo_atk);u32(&h,w->bot.side_st);u32(&h,w->bot.side_t);u32(&h,w->bot.patience_lo);u32(&h,w->bot.patience_n);
     if(w->started){
         uint64_t combat=cp_combat_hash(&w->combat);
         u32(&h,(uint32_t)combat);
@@ -2570,7 +2641,7 @@ uint64_t cp_stage_replay_run(const CpStageSetup *setup,const uint8_t *snapshot,s
     for(uint32_t k=0;k<ticks;k++){
         const uint32_t tick=first+k;
         while(dcursor<dbg_count&&dbg[dcursor].tick==tick)cp_stage_debug(&replay,&dbg[dcursor++].d);
-        while(rcursor<run_count&&runs[rcursor].tick==tick){cp_stage_set_run(&replay,runs[rcursor].on&1);if(runs[rcursor].on&2)cp_stage_jump(&replay);rcursor++;}
+        while(rcursor<run_count&&runs[rcursor].tick==tick){cp_stage_set_run(&replay,runs[rcursor].on&1);cp_stage_set_walk(&replay,(runs[rcursor].on&4)!=0);if(runs[rcursor].on&2)cp_stage_jump(&replay);rcursor++;}
         while(cursor<count&&log[cursor].tick==tick)cp_stage_order(&replay,&log[cursor++].input);
         uint64_t hash=cp_stage_step(&replay,NULL);
         if(hashes)hashes[k]=hash;
@@ -2651,7 +2722,7 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
         ADD("\"lineage\":{\"format\":\"cpore.lineage/1\",\"enabled\":%s,\"generation\":%u,\"trait_mask\":%u,\"entries\":%u,\"deeds_aggregated\":%u,\"type_code\":\"%s\",\"scores\":[%d,%d,%d,%d]},",w->ledger.enabled?"true":"false",w->ledger.generation,w->ledger.traits,w->ledger.count,w->ledger.dropped,code,scores[0],scores[1],scores[2],scores[3]);}
 
     ADD("\"own\":{\"id\":0,\"x\":%.6f,\"z\":%.6f,\"hp\":%.6f,\"stamina\":%.6f,\"hp_max\":%.6f,\"stamina_max\":%.6f,\"speed\":%.6f,\"facing\":[%.6f,%.6f]},\"last_error\":\"%s\",",w->player.x,w->player.z,w->player.hp,w->player.stamina,w->player.profile.hp,w->player.profile.stamina,w->player.speed,w->player.fx,w->player.fz,cp_stage_order_error(w->last_error));
-    if(version==2)ADD("\"player\":{\"running\":%s,\"stamina\":%d,\"falling\":%s,\"y\":%.3f,\"vertical_velocity\":%.3f},",w->running?"true":"false",w->run_stamina,w->falling?"true":"false",w->falling?w->fall_y_mm*.001f:cp_stage_ground(w,w->player.x,w->player.z),w->fall_v_mm_s*.001f);
+    if(version==2)ADD("\"player\":{\"running\":%s,\"gait\":\"%s\",\"stamina\":%d,\"falling\":%s,\"y\":%.3f,\"vertical_velocity\":%.3f},",w->running==CP_GAIT_SPRINT?"true":"false",w->running==CP_GAIT_SPRINT?"sprint":(w->running==CP_GAIT_WALK?"walk":"run"),w->run_stamina,w->falling?"true":"false",w->falling?w->fall_y_mm*.001f:cp_stage_ground(w,w->player.x,w->player.z),w->fall_v_mm_s*.001f);
     if(version==2){
         if(w->blocked_reason)ADD("\"blocked\":{\"reason\":\"%s\",\"x\":%.6f,\"z\":%.6f},",block_name(w->blocked_reason),w->blocked_x,w->blocked_z);
         else ADD("\"blocked\":null,");
@@ -2672,7 +2743,7 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
                 case CP_STAGE_EV_ARRIVED:ADD("%s{\"tick\":%u,\"type\":\"arrived\",\"x\":%.3f,\"z\":%.3f}",sep,e->tick,e->x,e->z);break;
                 case CP_STAGE_EV_FRIEND_JOINED:ADD("%s{\"tick\":%u,\"type\":\"friend_joined\",\"by\":%d,\"target\":%d,\"slot\":%d}",sep,e->tick,e->by,e->target,e->move);break;
                 case CP_STAGE_EV_FRIEND_LEFT:ADD("%s{\"tick\":%u,\"type\":\"friend_left\",\"by\":%d,\"target\":%d,\"reason\":%d,\"hp\":%.3f}",sep,e->tick,e->by,e->target,e->move,e->value);break;
-                case CP_STAGE_EV_FLED:ADD("%s{\"tick\":%u,\"type\":\"fled\",\"target\":%d}",sep,e->tick,e->target);break;
+                case CP_STAGE_EV_FLED:ADD("%s{\"tick\":%u,\"type\":\"fled\",\"by\":%d,\"target\":%d}",sep,e->tick,e->by,e->target);break;
                 case CP_STAGE_EV_PATH_FAILED:ADD("%s{\"tick\":%u,\"type\":\"path_failed\",\"x\":%.3f,\"z\":%.3f,\"reason\":\"%s\"}",sep,e->tick,e->x,e->z,block_name((int)e->value));break;
                 default:{
                     char eb[640];
@@ -2681,6 +2752,18 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
                     break;
                 }
             }
+        }
+        ADD("],");
+    }
+    if(version==2&&w->active>=0&&w->combat.c[0].fo_on){
+        /* A164: the face-off of every fighter: whom it faces (a world id, -1 none), the spacing band (0 grapple, 1 strike, 2 circle, 3 run-in; -1 without a lock) and
+         * what the last tick's movement was (0 free, 1 hold, 2 circle, 3 flee) */
+        ADD("\"face_off\":[");
+        int n_fo=0;
+        for(int ci=0;ci<w->combat.n;ci++){
+            const CpCombatCreature *c=&w->combat.c[ci];
+            if(!c->alive||!c->fo_on)continue;
+            ADD("%s{\"id\":%d,\"lock\":%d,\"band\":%d,\"mode\":%d}",n_fo++?",":"",cp_stage_fighter_id(w,ci),c->lock>=0?cp_stage_fighter_id(w,c->lock):-1,cp_combat_fo_band(&w->combat,ci),(int)c->fo_mode);
         }
         ADD("],");
     }
@@ -2900,7 +2983,7 @@ int cp_stage_debug(CpStageWorld *w,const CpStageDebug *d){
             w->clock=(uint32_t)d->a;
             break;
         case CP_STAGE_DBG_FLAGS:
-            if(d->a<0||(d->a&~(CP_STAGE_FLAG_GOD|CP_STAGE_FLAG_AI_OFF|CP_STAGE_FLAG_INF_STAMINA|CP_STAGE_FLAG_JOIN_NOW)))return -1;
+            if(d->a<0||(d->a&~(CP_STAGE_FLAG_GOD|CP_STAGE_FLAG_AI_OFF|CP_STAGE_FLAG_INF_STAMINA|CP_STAGE_FLAG_JOIN_NOW|CP_STAGE_FLAG_NO_FACEOFF)))return -1;
             w->debug_flags=d->a;
             break;
         case CP_STAGE_DBG_PARAM:{
@@ -2981,6 +3064,7 @@ uint64_t cp_stage_layout(void){
     LAY(CpCombatLoadout,slot);LAY(CpCombatLoadout,sig_slot);LAY(CpCombatLoadout,pad);LAY(CpCombatLoadout,known);
     LAY(CpStageBot,rng);LAY(CpStageBot,kind);LAY(CpStageBot,spam_move);LAY(CpStageBot,delay);
     LAY(CpStageBot,reaction);LAY(CpStageBot,ranged_commit);LAY(CpStageBot,timer);
+    LAY(CpStageBot,sidestep_first);LAY(CpStageBot,stalk_t);LAY(CpStageBot,stalk_sw);LAY(CpStageBot,stalk_dir);LAY(CpStageBot,fo_atk);LAY(CpStageBot,side_st);LAY(CpStageBot,side_t);LAY(CpStageBot,patience_lo);LAY(CpStageBot,patience_n);
     LAY(CpStageMotion,jog_k);LAY(CpStageMotion,sprint_k);LAY(CpStageMotion,wild_k);LAY(CpStageMotion,accel);
     LAY(CpStageMotion,brake);LAY(CpStageMotion,ease);LAY(CpStageMotion,turn_k);LAY(CpStageMotion,turn_min);
     LAY(CpStageMotion,turn_max);LAY(CpStageMotion,grip);LAY(CpStageMotion,pivot_k);LAY(CpStageMotion,pivot_mul);

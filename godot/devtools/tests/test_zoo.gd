@@ -62,7 +62,7 @@ func run(t) -> void:
 	t.check(top[0] < Course.BASE_H + 2.5, "the 2 legged body stalls at the foot of the 40 degree ramp (%.1f m)" % top[0])
 	zr.queue_free()
 	t.check(Zoo.parse_args(PackedStringArray(["--zoo=mite,giant", "--course=uturn"])).morphs == ["mite", "giant"], "zoo arguments parse")
-	# run mode: sprint orders and a visual speed multiplier; the C hashes are the sprint run's, the shown speed is bigger
+	# run mode = the default run gait (walk mode sends the Alt walk gait); `runvis` is a separate presentation multiplier
 	var zw = _zoo(["trotter"], "figure8", host)
 	var zs = Zoo.new()
 	zs.with_visuals = false
@@ -74,12 +74,13 @@ func run(t) -> void:
 	zs.build()
 	var sw_walk = zw.runners[0].sw
 	var sw_run = zs.runners[0].sw
-	for tick in 50:      # a short straight start: the figure eight loops back at higher speeds
+	sw_run.set_vis_speed(2.0)   # the console `runvis` facility is still there; the zoo's run mode itself no longer sets it (the C world runs at the real speed since CP_STAGE_VERSION 5)
+	for tick in 25:      # a short straight start: the figure eight loops back at higher speeds (50 ticks before the run became 3x the walk)
 		zw.step_ticks(1)
 		zs.step_ticks(1)
 	var d_walk: float = Vector2(zw.stats(0).x - Course.lane_x(0, 1), zw.stats(0).z - Course.START_Z).length()
 	var d_c: float = Vector2(zs.stats(0).x - Course.lane_x(0, 1), zs.stats(0).z - Course.START_Z).length()
-	t.check(d_c > d_walk * 1.2, "run mode sends sprint orders: the C world covers more ground (%.1f vs %.1f m)" % [d_c, d_walk])
+	t.check(d_c > d_walk * 1.2, "run mode runs, walk mode walks: the C world covers more ground (%.1f vs %.1f m)" % [d_c, d_walk])
 	var seen: Vector3 = sw_run.sample(0, 1.0).pos
 	var c_pos := Vector3(sw_run.cur.entities[0].x, seen.y, sw_run.cur.entities[0].z)
 	t.check(seen.distance_to(c_pos) > 1.0, "the shown position runs ahead of the C one by the visual multiplier (%.1f m)" % seen.distance_to(c_pos))

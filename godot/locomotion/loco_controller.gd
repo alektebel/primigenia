@@ -23,11 +23,21 @@ const LAUNCH_K := 0.5           # A54: a quadruped leans into its first steps (n
 const GALLOP_LEAN := 0.10       # A54: extra forward lean (rad, nose down) of the bold gallop at Fr >= 2.4, on top of the lab's run lean
 const LEAN_ZETA := 0.55         # A54: the acceleration/braking lean is underdamped, so a stop dips and rocks back once instead of freezing
 const STRIDE_ATTACK := 0.04     # s: the stride length follows a rising target this fast (it used to lag 0.15 s, so the first steps shuffled at 2.6 Hz)
+## The world's speed multiplier M (A164, Gait.game_k) reaches the legs as: gait from the physical Froude number (v / M)^2 / (g h), stride length x M^GAME_STRIDE_EXP,
+## so cadence = v / stride grows by M^(1 - GAME_STRIDE_EXP). The plan (faceoff.md section 3) started at 0.5 (sqrt M each); the L0 scorecard (7 zoo bodies, walk and
+## gallop, docs/evidence/speeds/l0-scorecard.md) shows foot slip p95 rising with the exponent (giant gallop 2.3 cm at 0, 3.5 at 0.1, 5.0 at 0.5, against the gate of 3 cm),
+## because the legs' reach is physical and a longer stride overruns it. 0 keeps the feet planted; try 0.5 only with longer legs.
+const GAME_STRIDE_EXP := 0.0
 const SWING_VMAX_SPEED := 2.0   # A54: a swinging foot moves at most this many times the body speed...
 const SWING_VMAX_BASE := 3.5    # ...plus this many times sqrt(g h) (m/s); steady gallops peak near 9 m/s at 2.8 m/s, the start of a run was 24
 const BURST_ACC := 2.2          # A54: m/s2 of forward acceleration (smoothed) that makes a run burst
 const BURST_LEAN := 0.07        # rad of extra nose-down lean at full burst
 const BURST_CROUCH := 0.10      # share of hip height the body gathers down at full burst (the push-off crouch)
+# Face-off legs (A164, faceoff-4): the body moves sideways or backwards while it faces the foe. Starting values; the check is
+# locomotion/test/run_tests.gd test_sidestep (no foot crossing through another, legs never stretched, stance slide not above forward).
+const CROSS_Z := 0.26           # of hip height: a trailing-side foot lands this far in front of (hind legs: behind) its mirror foot, so a sidestep crosses instead of colliding
+const LAT_STRIDE := 0.8        # share of the stride a sidestep takes (the crossing foot lands beside the other one, so the leg reaches further than in a straight step)
+const BACK_STRIDE := 0.75       # share of the stride a backward walk takes (a retreat is a short step, not a stride)
 const GAIT_DWELL := 0.3         # s: shortest time between gait changes
 const FORCE_GAP := 0.0        # s: at most one forced lift-off per gap
 const STRAIGHT := 0.985         # longest a leg is allowed to get, as a share of its length
@@ -124,6 +134,8 @@ var _r_feet := 0.5               # mean horizontal distance of the leg homes fro
 var _gait_t := -1.0              # time of the last gait change (dwell)
 var _force_t := -1.0             # time of the last forced lift-off (at most one per 0.05 s)
 var intent_yaw = null            # world yaw the player is asking for (head and shoulders lead the body), or null
+var lat := 0.0                  # 0..1 how sideways the body moves in its own frame (smoothed); 1 = a pure sidestep
+var back := 0.0                 # 0..1 how backwards it moves (smoothed)
 var pivoting := false            # turning on the spot: stepping around, half the legs down
 
 func _init(morphology = null, ground_fn: Callable = Callable()) -> void:
@@ -200,6 +212,8 @@ func reset(pos: Vector3, yaw: float) -> void:
 	_yawrate = 0.0
 	_speed_f = 0.0
 	_moving = 0.0
+	lat = 0.0
+	back = 0.0
 	var basis := Basis(Vector3.UP, yaw)
 	for i in range(_legs.size()):
 		var m: Dictionary = morph.legs[i]
@@ -270,7 +284,8 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	_yaw = yaw
 	var speed := v.length()
 	_speed_f = lerpf(_speed_f, speed, _lp(0.12, h))
-	fr = Gait.froude(_speed_f, _ref_h)
+	var gk: float = Gait.game_k    # the C world's speed multiplier M: the gait follows the physical speed v / M (A164)
+	fr = Gait.froude(_speed_f / gk, _ref_h)
 	var v_eps := 0.03 * sqrt(G * _ref_h)
 	var moving := _speed_f > v_eps
 	# plant and pivot: a fast turn on the spot steps around on the lowest gait with half the legs down
@@ -278,7 +293,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	pivoting = not _legs.is_empty() and absf(_yawrate) > 1.2 and _speed_f < 0.25 * sqrt(G * _ref_h)
 	if pivoting:
 		moving = true
-	var fr_g := Gait.froude(maxf(_speed_f, v_rot), _ref_h) if pivoting else fr
+	var fr_g := Gait.froude(maxf(_speed_f, v_rot) / gk, _ref_h) if pivoting else fr
 	_moving = lerpf(_moving, 1.0 if moving else 0.0, _lp(0.15, h))
 	# --- 2. terrain under the body
 	var ell: float = max(0.35 * morph.body_length, 0.5 * _ref_h)
@@ -288,6 +303,12 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	_slope_f = lerpf(_slope_f, sf, kt)
 	_slope_l = lerpf(_slope_l, sl, kt)
 	var dir := v / speed if speed > 1e-4 else fwd
+	# body-frame velocity (faceoff-4): feet follow where the body goes, not where it faces
+	var vl_s := v.dot(left)
+	var lat_raw := smoothstep(0.35, 0.75, absf(vl_s) / maxf(speed, 1e-3)) if moving else 0.0
+	var back_raw := smoothstep(0.35, 0.75, -v.dot(fwd) / maxf(speed, 1e-3)) * (1.0 - lat_raw) if moving else 0.0
+	lat = lerpf(lat, lat_raw, 1.0 if settle else _lp(0.12, h))
+	back = lerpf(back, back_raw, 1.0 if settle else _lp(0.12, h))
 	var grade := _slope_f * dir.dot(fwd) + _slope_l * dir.dot(left)
 	# --- 3. gait and timing
 	var g := Gait.select(morph, gait, 0.0 if pivoting else fr)
@@ -299,7 +320,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 		var a_f := _acc.dot(fwd)
 		var burst_now: bool = cls == "quad" and a_f > BURST_ACC
 		_burst = lerpf(_burst, clampf((a_f - 1.0) / 3.0, 0.0, 1.0) if cls == "quad" else 0.0, _lp(0.12, h))
-		var fr_sel := maxf(fr, Gait.froude(speed + 0.4 * a_f, _ref_h)) if burst_now else fr
+		var fr_sel := maxf(fr, Gait.froude((speed + 0.4 * a_f) / gk, _ref_h)) if burst_now else fr
 		var sn := Gait.style_select(_style, fr_sel, names)
 		if sn != _style and (time - _gait_t >= GAIT_DWELL or _style == &"" or (burst_now and sn == &"gallop")):
 			_style = sn
@@ -328,10 +349,11 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	var legless: bool = _legs.is_empty()
 	var f_nat_c := 0.25 * sqrt(G / _ref_h)
 	var duty_t := Gait.duty(gait, fr_g, Gait.heavy(morph), morph.stations.size() >= 4)
-	var stride_t := Gait.stride_length(gait, fr_g, _ref_h) * _stride_mult
+	var stride_k := pow(gk, GAME_STRIDE_EXP)
+	var stride_t := Gait.stride_length(gait, fr_g, _ref_h) * _stride_mult * stride_k
 	if _style != &"":
 		duty_t = _sd.duty
-		stride_t = Gait.style_stride(_sd, fr_g, _ref_h) * _stride_mult
+		stride_t = Gait.style_stride(_sd, fr_g, _ref_h) * _stride_mult * stride_k
 	if Gait.froude_mode and not pivoting:
 		# turning on a long stance drags the feet sideways: shorten the stride with the path curvature (starting value)
 		stride_t /= 1.0 + 1.5 * minf(absf(_yawrate) / maxf(_speed_f, 0.5), 1.5) * morph.track_width
@@ -340,6 +362,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 		stride_t = minf(stride_t, 0.9 * _spacing / maxf(duty_t, 0.3))
 	# slopes: shorter strides uphill (more) and downhill (less)
 	stride_t *= 1.0 / (1.0 + 1.6 * grade) if grade > 0.0 else 1.0 / (1.0 - 0.6 * grade)
+	stride_t *= lerpf(1.0, BACK_STRIDE, back) * lerpf(1.0, LAT_STRIDE, lat)
 	var bounce_t := Gait.bounce(gait)
 	var style_drop := 0.0
 	if not sty.is_empty():
@@ -365,11 +388,16 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 		if Gait.froude_mode and duty_t < 0.5:
 			reach_k = REACH_K_FLIGHT      # a running leg swings through a wider arc: lengthen the stride, not the cadence (owner 2026-11-22)
 		var d_lim: float = sqrt(max(reach_k * reach_k * lr * lr - off_x * off_x, 0.0)) - off
+		if lat > 0.01:
+			# a sidestep spreads the leg outwards: the outer end of the step is what the leg can reach
+			var off_c: float = off + CROSS_Z * _ref_h      # the crossing foot also lands this far fore or aft
+			var d_lim_l: float = maxf(sqrt(max(reach_k * reach_k * lr * lr - off_c * off_c, 0.0)) - off_x, 0.05 * _ref_h)
+			d_lim = lerpf(d_lim, d_lim_l, lat)
 		var d_half: float = 0.5 * duty_t * stride_t / 0.92
 		if d_half > d_lim:
 			stride_t = max(2.0 * 0.92 * d_lim, 0.1 * _ref_h) / duty_t
 			d_half = 0.5 * duty_t * stride_t / 0.92
-		var d_req: float = sqrt(off_x * off_x + (off + d_half) * (off + d_half))
+		var d_req: float = sqrt((off_x + d_half * lat) * (off_x + d_half * lat) + (off + d_half * (1.0 - lat)) * (off + d_half * (1.0 - lat)))
 		var need: float = bounce_t * (1.0 - (sqrt(max(lr_e * lr_e - d_req * d_req, 0.0)) - _y_amp) / m.rest_h)
 		if need > crouch_max:
 			var hh: float = m.rest_h * (1.0 - crouch_max / max(bounce_t, 0.05)) + _y_amp
@@ -473,6 +501,9 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 			t_mid = min(t_mid, 2.0)
 			var yaw_p: float = yaw + clamp(_yawrate * t_mid, -1.2, 1.2)
 			var target: Vector3 = p + v * t_mid + Basis(Vector3.UP, yaw_p) * home_l
+			if lat > 0.01 and m.home.x * vl_s < 0.0:
+				# sidestep: the trailing-side foot crosses to the far side past its mirror foot, in front (hind legs: behind)
+				target += Basis(Vector3.UP, yaw_p).z * (CROSS_Z * _ref_h * lat * (-1.0 if m.home.z < -0.05 * _ref_h else 1.0))
 			# keep the touchdown inside the leg's reach from where the hip will be
 			var hip_td: Vector3 = hip_now + v * t_td
 			var lr: float = TOUCHDOWN_REACH * m.length

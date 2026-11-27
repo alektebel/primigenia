@@ -474,6 +474,28 @@ func _stage() -> void:
 	sui._fight_prev = false           # as if the fight had just started with nothing selected
 	await sim_ticks(2)
 	check(ui.selected.get("id", -1) == game.stage.cur.active + 1 and ui.mode == &"attack" and not ui.ring.visible and ui.defence.shown, "a fight starting with nothing selected selects the attacker in attack mode with no ring")
+	# faceoff-4 (A164): the lock-on camera on the real island: eased in, behind the player on the foe line, both fighters in the frame, the camera above the ground
+	var lk := 0
+	var lk_in := 0
+	var lk_clip := 0
+	var lk_blend := 0.0
+	for k in 60:
+		await frames(2)
+		if int(game.stage.cur.active) < 0:
+			break
+		lk += 1
+		var cam: Camera3D = island.camera
+		var p_pos: Vector3 = island.hosts[0].global_position
+		var f_pos: Vector3 = island.hosts[int(game.stage.cur.active) + 1].global_position
+		if cam.is_position_in_frustum(p_pos + Vector3.UP * 0.5) and cam.is_position_in_frustum(f_pos + Vector3.UP * 0.5):
+			lk_in += 1
+		if cam.global_position.y < float(island.chase.ground.call(cam.global_position.x, cam.global_position.z)) + 0.3:
+			lk_clip += 1
+		lk_blend = float(island.chase.lock_blend)
+	check(lk >= 40 and lk_blend > 0.95, "the lock-on camera is on in the fight (blend %.2f over %d frames)" % [lk_blend, lk])
+	check(lk_in >= lk * 0.9, "both fighters are in the lock-on frame (%d of %d frames)" % [lk_in, lk])
+	check(lk_clip == 0, "the lock-on camera never goes under the ground (%d frames)" % lk_clip)
+	check(island._lock_marker != null and island._lock_marker.visible, "the lock marker sits on the locked foe")
 	_key(KEY_2)
 	await sim_ticks(25)
 	_key(KEY_SPACE)
@@ -614,6 +636,7 @@ func _actions_end(island, st: Dictionary) -> void:
 				di += 1
 			if parsed.inputs[i].has("run"):
 				w2.set_run(int(parsed.inputs[i].run) != 0)       # as StageWorld does before each step (log v4 run column)
+				w2.set_walk(int(parsed.inputs[i].get("walk", 0)) != 0)   # and the Alt walk (log v5 bit 2)
 			if int(parsed.inputs[i].get("jump", 0)) != 0:
 				w2.jump()
 			if w2.step(parsed.inputs[i]) != hs[i]:

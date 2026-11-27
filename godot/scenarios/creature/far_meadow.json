@@ -1,12 +1,13 @@
 {
 	"camera": {},
-	"created": "2026-11-25T21:04:26",
+	"created": "2026-11-27T15:14:06",
 	"engine": {
 		"build": "unknown",
-		"layout": "6749da6312b1383a",
+		"layout": "bce2f32f244c8e2c",
 		"snapshot_version": 3,
-		"stage_version": 4
+		"stage_version": 6
 	},
+	"first_loop": false,
 	"format": "primigenia.scenario/1",
 	"genome": {
 		"name": "Merodeador",
@@ -138,7 +139,7 @@
 			"wet": 0.3
 		}
 	},
-	"hash": "4a6390cf5a87120e",
+	"hash": "be9b76a432ee6450",
 	"island": {
 		"seed": 1,
 		"terrain_hash": "21bdd31b1ce706a5",

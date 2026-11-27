@@ -1,0 +1,1 @@
+circle: D held, both face each other\nwind-up: the Garfio crouches and draws back\nlunge\nrecovery: the punish window\ndodge: a quick hop, facing kept\nleave: S + Shift turns the player round and it runs; the camera keeps both in frame (centre gap 10.3 m)\nthe fight ended FLED at a centre gap of about 31.1 m\nframes: 6\n

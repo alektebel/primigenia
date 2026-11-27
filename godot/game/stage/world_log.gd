@@ -47,14 +47,17 @@ static func write(setup: Dictionary, inputs: Array, opts: Dictionary = {}) -> St
 	var any_run := false
 	var any_jump := false
 	for i in inputs:
-		any_run = any_run or int(i.get("run", 0)) != 0
+		any_run = any_run or int(i.get("run", 0)) != 0 or int(i.get("walk", 0)) != 0
 		any_jump = any_jump or int(i.get("jump", 0)) != 0
 	any_run = any_run or any_jump
+	var any_walk := false
+	for i in inputs:
+		any_walk = any_walk or int(i.get("walk", 0)) != 0
 	var any_grip := int(setup.player.get("grip_traits", 0)) != 0 or int(setup.player.get("grip_legs", 0)) != 0
 	for w in setup.wild:
 		any_grip = any_grip or int(w.profile.get("grip_traits", 0)) != 0 or int(w.profile.get("grip_legs", 0)) != 0
 	var v3 := any_grip or any_run or not debug.is_empty() or snapshot != "" or not field.is_empty() or any_legs or any_secrets
-	lines.append("%s %d" % [MAGIC, 5 if any_jump else (4 if any_run else (3 if v3 else VERSION))])
+	lines.append("%s %d" % [MAGIC, 5 if (any_jump or any_walk) else (4 if any_run else (3 if v3 else VERSION))])
 	if any_grip:
 		var g := "grip %d" % setup.wild.size()
 		for p in [setup.player] + setup.wild.map(func(w): return w.profile):
@@ -90,7 +93,7 @@ static func write(setup: Dictionary, inputs: Array, opts: Dictionary = {}) -> St
 		var row := "%d %d %d %d %d %d %d %s %s" % [i.get("verb", 0), i.get("target", 0), i.get("move", 0),
 			i.get("dir", 0), int(i.get("sprint", 0)), i.get("hx", 0), i.get("hz", 0), num(i.get("x", 0.0)), num(i.get("z", 0.0))]
 		if any_run:
-			row += " %d" % ((1 if int(i.get("run", 0)) != 0 else 0) | (2 if int(i.get("jump", 0)) != 0 else 0))
+			row += " %d" % ((1 if int(i.get("run", 0)) != 0 else 0) | (2 if int(i.get("jump", 0)) != 0 else 0) | (4 if int(i.get("walk", 0)) != 0 else 0))
 		lines.append(row)
 	if v3:
 		lines.append(str(debug.size()))
@@ -227,11 +230,13 @@ static func parse(text: String) -> Dictionary:
 		a.z = take.call().to_float()
 		if version >= 4:
 			var r: int = take.call().to_int()
-			if r < 0 or r > (3 if version == 5 else 1):
+			if r < 0 or r > (7 if version == 5 else 1):
 				return fail.call("bad run column")
 			a.run = r & 1
 			if r & 2:
 				a.jump = 1           # v5: bit 1 of the column is the jump of that tick
+			if r & 4:
+				a.walk = 1           # v5: bit 2 is Alt held (the walk gait, CP_STAGE_VERSION 5)
 		inputs.append(a)
 	var debug := []
 	if version >= 3:

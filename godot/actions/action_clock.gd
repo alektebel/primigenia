@@ -12,6 +12,8 @@ const MOVE_NAMES := {0: "bite", 1: "charge", 2: "guard", 3: "spit", 4: "tail_str
 static var attack_set := "a"
 
 ## C contexts (CB_CTX_*) of a pressed attack: 1 stand, 2 walk, 3 gallop, 4 far.
+## Dash moves (charge, peck, pounce): C contact falls on any active tick, so their impact comes from the C hit, not from the clock.
+const DASH_MOVES := [1, 7, 8]
 const CTX_SUFFIX := {1: "", 2: "_walk", 3: "_gallop", 4: "_far"}
 
 ## Wind-up, active, recovery ticks for a move in a context: the pounce gathers 6 ticks walking and 3 at the gallop and after the run-in (combat.c begin_move).

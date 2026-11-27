@@ -47,6 +47,10 @@ static func base_gait(morph) -> StringName:
 static func heavy(morph) -> bool:
 	return morph.graviportal and not froude_mode
 
+## The game speed multiplier M of the C world (motion.jog_k, A164). The animation picks its gait from the physical Froude number
+## (speed / M)^2 / (g h) and scales stride length and cadence by sqrt(M) each. 1 = no multiplier (labs, zoo, scorecard). Set by StageWorld.
+static var game_k := 1.0
+
 static func froude(speed: float, hip_height: float) -> float:
 	return speed * speed / (G * max(hip_height, 1e-3))
 

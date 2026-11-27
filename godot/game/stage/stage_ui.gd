@@ -31,6 +31,7 @@ const V_DODGE := 9
 const V_LOADOUT := 10       # target = slot 1..4, move = move id or -1: instant, only at the nest (C: not_at_nest / in_fight)
 const DODGE_LEFT := 2       # web/stage: Q -> 2, E -> 6
 const DODGE_RIGHT := 6
+const DODGE_BACK := 4        # A164: S + Q/E in a fight; C reads it as the back dodge, facing kept
 const MOVE_IDS := ["bite", "charge", "guard", "spit", "tail_strike", "dodge", "claw_swipe", "peck", "pounce", "quill_volley", "roar", "stomp", "curl_up", "spine_volley", "flame"]
 const MOVE_NAMES := ["Bite", "Charge", "Guard", "Spit", "Tail strike", "Dodge", "Claw swipe", "Peck", "Pounce", "Quill volley", "Roar", "Stomp", "Curl up", "Bone-spine frenzy", "Flamethrower"]
 
@@ -103,8 +104,9 @@ func setup(island_node: Node3D, name_text: String) -> void:
 		if stage.cur.active >= 0:          # Space guards only in a fight; everywhere else it is the jump (island.gd)
 			_send({"verb": V_GUARD}, "guard"))
 	ui.dodge_pressed.connect(func(d: int) -> void:
-		island.dodge_hint = {"dir": d, "until": Time.get_ticks_msec() + 700}      # which way the dodge animation leans
-		_send({"verb": V_DODGE, "dir": DODGE_LEFT if d < 0 else DODGE_RIGHT}, "dodge"))
+		var back: bool = Input.is_action_pressed("move_back") and island.player_input.lock_frame_fn.is_valid() and island.player_input.lock_frame_fn.call() != null
+		island.dodge_hint = {"dir": 0 if back else d, "until": Time.get_ticks_msec() + 700}      # which way the dodge animation leans
+		_send({"verb": V_DODGE, "dir": DODGE_BACK if back else (DODGE_LEFT if d < 0 else DODGE_RIGHT)}, "dodge"))      # S + dodge in a fight: a hop back, still facing the foe (A164)
 	ui.selection_changed.connect(func(id) -> void:
 		selected_id = -1 if id == null else int(id)
 		island.selected_id = selected_id
@@ -494,9 +496,9 @@ func provide() -> Dictionary:
 			ps.sent = true
 			_pending_sent_tick = int(st.tick)
 			# befriending does not charge by default: it walks up unless a sprint / run key is held, which runs it (playtest 4f8fe4)
-			return {"verb": ps.verb, "target": ps.target, "move": ps.move, "run": _run_key(s)}
+			return _walk_unless_run({"verb": ps.verb, "target": ps.target, "move": ps.move, "run": _run_key(s)}, true)
 		elif int(st.order.verb) == ps.verb:
-			return {"verb": 0, "run": _run_key(s)}            # still running in C: keep it (WAIT would cancel it); Shift still latches / releases the run
+			return _walk_unless_run({"verb": 0, "run": _run_key(s)}, true)            # still running in C: keep it (WAIT would cancel it); Shift still latches / releases the run
 		else:
 			_pending_social = null        # finished or rejected
 	if _pending_attack != null:
@@ -543,11 +545,18 @@ func provide() -> Dictionary:
 				if pu.then == "observe":
 					social_order("observe", pid, 0)
 				return s
-			return {"verb": V_APPROACH, "target": pid, "run": _run_key(s)}
+			return _walk_unless_run({"verb": V_APPROACH, "target": pid, "run": _run_key(s)}, false)
 	return s
 
+func _walk_unless_run(o: Dictionary, slow_default: bool) -> Dictionary:
+	# CP_STAGE_VERSION 5: the default gait is a run. An approach to befriend walks (the slow-approach beat) unless Shift sprints it; any approach
+	# also walks while Alt is held. The attack approach always sprints (it sets run 1 itself).
+	if int(o.get("run", 0)) == 0 and (slow_default or player_input.walk_held()):
+		o["walk"] = 1
+	return o
+
 # The run latch an approach order carries: Shift (run, already in the sampled input) or the sprint key. Both are the same gait in C
-# (motion.sprint_k); the sprint FLAG is not used for approaches because it drains the fighter's own stamina into a fight.
+# (the C sprint latch); the sprint FLAG is not used for approaches because it drains the fighter's own stamina into a fight.
 func _run_key(sampled: Dictionary) -> int:
 	return 1 if (int(sampled.get("run", 0)) != 0 or player_input.sprint_held()) else 0
 

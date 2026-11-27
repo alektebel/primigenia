@@ -292,9 +292,13 @@ static CpStageInput heading_to(float x,float z,int sprint){
 static float law_speed(float fr,const CpCombatProfile *p){return sqrtf(fr*9.81f*.56f*cp_combat_body_radius(p));}
 static void motion_law(void) {
     const CpStageMotion *m=&CP_STAGE_MOTION;
-    for(int sprint=0;sprint<2;sprint++) {
+    /* CP_STAGE_VERSION 5: run is the default gait, Alt (set_walk) walks, the sprint flag / latch is run x CP_STAGE_SPRINT_K */
+    for(int mode=0;mode<3;mode++) {
+        const int sprint=mode==2;
         reset();setup.n=0;setup.player.radius_cm=340;assert(cp_stage_reset(&w,&setup)==0);
-        float jog=law_speed(.24f,&setup.player)*m->jog_k,top=sprint?law_speed(m->sprint_k,&setup.player)*m->jog_k:jog,old=0,last_dyaw_limit=.7f;
+        if(mode==0)cp_stage_set_walk(&w,1);
+        float jog=law_speed(.24f,&setup.player)*m->jog_k,run=law_speed(m->sprint_k,&setup.player)*m->jog_k;
+        float top=mode==0?jog:(mode==1?run:run*CP_STAGE_SPRINT_K),old=0,last_dyaw_limit=.7f;
         int t90=-1;
         CpStageInput a=heading_to(w.player.fx,w.player.fz,sprint);
         for(int i=1;i<=40;i++) {
@@ -304,7 +308,7 @@ static void motion_law(void) {
             old=w.player.speed;
         }
         assert(fabsf(w.player.speed-top)<.01f);
-        assert(t90>0&&t90<=(sprint?12:6));   /* A54: softer start, 90% of the speed in about half a second (accel 7, ease .45) */
+        assert(t90>0&&t90<=(mode==0?6:12));   /* A54: softer start, 90% of the speed in about half a second (accel x M, ease .45) */
         assert(!w.player.pivot&&last_dyaw_limit>0);
     }
     /* A reversal at full jog is a skid, not a turret spin: the pivot flag stays off while v > pivot_v. */
@@ -795,6 +799,7 @@ static void field_fight(void){
     setup.wild[0].x=setup.wild[0].home_x=40;setup.wild[0].z=setup.wild[0].home_z=24;
     assert(cp_stage_reset(&w,&setup)==0);
     w.tick=CP_STAGE_GRACE_TICKS; /* this test exercises an established fight at a cliff */
+    w.debug_flags|=CP_STAGE_FLAG_NO_FACEOFF;   /* under the face-off a heading away from the foe holds the ground (S), so this push needs the old rules to go through */
     float far=0;
     for(int i=0;i<80;i++){cp_stage_step(&w,&into);if(w.player.z>far)far=w.player.z;}
     assert(far>cc(40));

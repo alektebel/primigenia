@@ -63,6 +63,19 @@ var _last_wheel := -10.0
 var target = null            # Vector3, eased look-at point
 var boom = null              # float, eased boom length
 var fight_blend := 0.0
+# Lock-on (faceoff-4, A164): in a fight the view goes behind the player on the line to the foe, LOCK_SIDE to one side, and frames both.
+# Ease-out (first order, 95 % in about 0.25 s), back to the free camera when the fight ends. The mouse still orbits (`lock_off`).
+const LOCK_SIDE := 0.4363           # rad (25 deg) off the player-foe line
+const LOCK_TAU := 0.08              # s: the blend closes 1/e of its error in this time (95 % at 0.24 s: UI motion rule, at most 250 ms)
+const LOCK_LINE_TAU := 0.12         # s: the foe-line smoothing (a foe that snaps its position does not shake the view)
+const LOCK_PITCH := 0.2269          # rad (13 deg): the least elevation in a lock, so the foe is not hidden behind the player
+const LOCK_FIT := 0.8               # both fighters stay inside this share of the half frame width (the brief: the middle 80 %)
+var lock_on := true                 # setting camera/lock
+var lock_blend := 0.0               # 0 free camera .. 1 locked (eased)
+var lock_off := 0.0                 # the player's orbit around the locked view (rad)
+var lock_line := 0.0                # smoothed yaw of the camera-behind-player direction (atan2(player - foe))
+var _lock_side := 1.0
+var _lock_active := false
 # Occlusion (CameraOccluders: tree trunks, bushes, rocks as cheap proxies; null = terrain only)
 var occluders = null
 var legacy := false            # test switch: the terrain-only, instantly shortened boom of before T4 (the before numbers of the camera test)
@@ -176,8 +189,12 @@ static func icon_alpha_at(zz: float) -> float:
 
 # ---- input ---------------------------------------------------------------------------------------
 func orbit(dx: float, dy: float) -> void:
-	yaw -= dx * 0.006 * sensitivity
-	view_yaw -= dx * 0.006 * sensitivity
+	if _lock_active and lock_blend > 0.5:
+		lock_off -= dx * 0.006 * sensitivity          # a locked view orbits around the foe line; the free yaw stays for when the fight ends
+		view_yaw -= dx * 0.006 * sensitivity
+	else:
+		yaw -= dx * 0.006 * sensitivity
+		view_yaw -= dx * 0.006 * sensitivity
 	orbit_pitch = clampf(orbit_pitch + dy * 0.004 * sensitivity * (-1.0 if invert_y else 1.0), ORBIT_PITCH_MIN, ORBIT_PITCH_MAX)
 	manual = ORBIT_HOLD
 	_orbited = true
@@ -230,6 +247,21 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 		manual = maxf(0.0, manual - dt)       # the orbit holds while you stand still; it counts down while you move
 	elif orbit_active:
 		manual = ORBIT_HOLD
+	var mb := map_blend()
+	var lock_now: bool = lock_on and fighting and enemy != null and not air_on and mb < 0.5
+	if lock_now:
+		var line := atan2(float(player.x) - float(enemy.x), float(player.z) - float(enemy.z))
+		if not _lock_active:
+			lock_line = line
+			_lock_side = 1.0 if wrapf(yaw - line, -PI, PI) >= 0.0 else -1.0       # the side the free view is already on: no swing through the line
+			lock_off = 0.0
+		else:
+			lock_line = lock_line + wrapf(line - lock_line, -PI, PI) * (1.0 - exp(-dt / LOCK_LINE_TAU) if dt > 0.0 else 1.0)
+	_lock_active = lock_now
+	lock_blend = lerpf(lock_blend, 1.0 if lock_now else 0.0, 1.0 - exp(-dt / LOCK_TAU) if dt > 0.0 else 1.0)
+	if not lock_now and lock_blend < 0.002:
+		lock_blend = 0.0
+		lock_off = 0.0
 	_follow(player, dt)
 	# zoom: first-order with a rate cap
 	var zerr := z_target - z
@@ -251,7 +283,6 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 			orbit_pitch += clampf(-orbit_pitch * (1.0 - exp(-dt / 0.5)), -PITCH_RETURN * dt, PITCH_RETURN * dt)
 		else:
 			orbit_pitch = 0.0
-	var mb := map_blend()
 	var base_pitch := curve_pitch(z)
 	if keep_angle:
 		base_pitch = lerpf(curve_pitch(Z_CHASE), base_pitch, smoothstep(0.7, 1.0, z))      # the wheel moves the distance only, until the map
@@ -262,6 +293,11 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 		base_pitch += raise
 	look_pitch = clampf(base_pitch + orbit_pitch, LOOK_MIN, MAX_PITCH)
 	pitch = maxf(look_pitch, FLOOR_PITCH)
+	if lock_blend > 0.0:
+		var lp := lerpf(pitch, maxf(pitch, LOCK_PITCH), lock_blend)
+		if look_pitch >= pitch - 1e-4:
+			look_pitch = lp         # the aim stays on the creature (not when the player looks at the sky)
+		pitch = lp
 	var h := height
 	# the discrete first-order follow (player moved first, then eased) lags by dt (1-k)/k = about tau - dt/2: lead by exactly that
 	var kf := 1.0 - exp(-dt / POS_TAU) if dt > 0.0 else 1.0
@@ -277,7 +313,11 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 		tgt.z = lerpf(tgt.z, map_center.y, mb)
 		tgt.y = lerpf(tgt.y, ground.call(tgt.x, tgt.z), mb)
 	fight_blend = lerpf(fight_blend, 1.0 if fighting else 0.0, 1.0 - exp(-dt / 0.25) if dt > 0.0 else 1.0)
-	view_yaw = yaw + (0.0 if _stay else fight_blend * 0.85)       # a fight turns the view only in a returning mode
+	if lock_blend > 0.0:
+		var goal := lock_line + _lock_side * LOCK_SIDE + lock_off
+		view_yaw = yaw + wrapf(goal - yaw, -PI, PI) * lock_blend
+	else:
+		view_yaw = yaw + (0.0 if _stay else fight_blend * 0.85)       # a fight turns the view only in a returning mode
 	var desired := distance * (1.25 if aspect < 0.7 else 1.0)
 	var kick_goal := clampf((float(player.speed) - 0.8 * top_speed) / (0.2 * top_speed), 0.0, 1.0) if kick else 0.0
 	_kick_k = lerpf(_kick_k, kick_goal, 1.0 - exp(-dt / 0.3) if dt > 0.0 else 1.0)
@@ -289,13 +329,15 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 	if not _stay:
 		desired *= 1.0 + 0.6 * _air_k             # flight pulls the view back and widens it in a dive, only in a returning mode (the look-at still follows the flyer)
 		fov_add += 8.0 * _air_dive_k
-	if fighting and enemy != null and not _stay:
+	if fighting and enemy != null and (not _stay or lock_now):
 		tgt.x = (player.x + enemy.x) / 2.0
 		tgt.z = (player.z + enemy.z) / 2.0
 		tgt.y = (ground.call(player.x, player.z) + ground.call(enemy.x, enemy.z)) / 2.0 + h * 1.5
 		var sep := Vector2(player.x - enemy.x, player.z - enemy.z).length()
 		var half_fov := atan(tan(deg_to_rad(24.0)) * minf(1.0, aspect))
 		desired = maxf(desired + sep * 0.6, (sep / 2.0 + h * 1.5) / sin(half_fov * 0.85))
+		if lock_now:
+			desired = maxf(desired, lock_fit_boom(tgt, player, enemy, view_yaw, maxf(pitch, LOCK_PITCH), aspect))
 	var ease_t := 1.0 - exp(-dt / (POS_TAU + KICK_LAG * _kick_k + BURST_LAG * _burst_k)) if dt > 0.0 else 1.0      # the lead above uses the base tau, so the extra tau is a real lag
 	if target == null:
 		target = tgt
@@ -305,6 +347,8 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 	tv.y = maxf(tv.y, ground.call(tv.x, tv.z) + 0.8)
 	target = tv
 	var boom_tau := 0.3 if (fighting or fight_blend > 0.01) else 0.1
+	if lock_now and boom != null and desired > float(boom):
+		boom_tau = 0.1                  # two fighters who part must both stay in the frame
 	boom = desired if boom == null else lerpf(boom, desired, 1.0 - exp(-dt / boom_tau) if dt > 0.0 else 1.0)
 	# Occlusion (creature-loop T4): terrain, trunks, bushes and rocks between the creature and the camera shorten the boom; a blocked
 	# view first rises over the obstacle. Both are eased (no snap): shortening fast, lengthening slowly after a hold.
@@ -382,6 +426,26 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 				best = aim
 		aim = best
 	return {"fov_add": fov_add, "position": pos, "target": tv, "aim": aim, "look_pitch": look_pitch, "yaw": view_yaw, "pitch": pitch, "distance": boom, "actual_distance": length, "z": z, "roll": roll}
+
+# The shortest boom (from the look-at point `tgt`, along view_yaw / pitch) that keeps both fighters inside LOCK_FIT of the half frame.
+func lock_fit_boom(tgt: Vector3, player: Dictionary, enemy: Dictionary, vyaw: float, vpitch: float, aspect: float) -> float:
+	var d := Vector3(sin(vyaw) * cos(vpitch), sin(vpitch), cos(vyaw) * cos(vpitch))       # from the look-at point to the camera
+	var f := -d
+	var right := f.cross(Vector3.UP)
+	right = Vector3(1, 0, 0) if right.length() < 1e-4 else right.normalized()
+	var up := right.cross(f).normalized()
+	var half_v := deg_to_rad(fov_base + fov_add) * 0.5
+	var tv := tan(half_v)
+	var th := tv * maxf(aspect, 0.2)
+	var best := 0.0
+	for who: Dictionary in [player, enemy]:
+		var gy: float = ground.call(who.x, who.z)
+		for hh in [0.0, 0.5, 1.0]:
+			var r := Vector3(who.x, gy + height * hh, who.z) - tgt
+			var x := absf(r.dot(right)) + 0.4 * height              # the body is wider than its centre
+			var y := absf(r.dot(up))
+			best = maxf(best, r.dot(d) + maxf(x / (LOCK_FIT * th), y / (LOCK_FIT * tv)))
+	return best
 
 func _dist_k() -> float:
 	return lerpf(1.0, dist_mul, 1.0 - map_blend())

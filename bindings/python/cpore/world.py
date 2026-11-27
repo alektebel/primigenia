@@ -379,10 +379,16 @@ class StageWorld:
         return int(self._lib.cp_stage_apply(self._world, json.dumps(genome).encode()))
 
     def set_run(self, on: bool) -> None:
-        """Toggle running (1.8 times walk speed); requires at least 150/1000 stamina."""
+        """Toggle the sprint (run x 1.5; running is the default gait since CP_STAGE_VERSION 5); requires at least 150/1000 stamina."""
         self._lib.cp_stage_set_run.argtypes = [c_void_p, c_int32]
         self._lib.cp_stage_set_run.restype = None
         self._lib.cp_stage_set_run(self._world, int(bool(on)))
+
+    def set_walk(self, on: bool) -> None:
+        """Hold the walk gait (Alt). Call after set_run each tick: a sprint wins over walk."""
+        self._lib.cp_stage_set_walk.argtypes = [c_void_p, c_int32]
+        self._lib.cp_stage_set_walk.restype = None
+        self._lib.cp_stage_set_walk(self._world, int(bool(on)))
 
     def set_tiers(self, on: bool) -> None:
         """Tier forms are built but off by default (A25)."""

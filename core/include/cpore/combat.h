@@ -296,7 +296,44 @@ typedef struct {
     float    mspd;              /* speed (m/s) the moving attack carries: set at launch, decays per tick            */
     float    kbx, kby;          /* knockback velocity (m/s), decays per tick                                       */
     float    spd, vx, vy;       /* derived each tick from the displacement (m/s); not hashed                        */
+
+    /* A164 face-off (faceoff-2, docs/plans/faceoff.md). Everything here is inert (zero, unhashed) unless `fo_on` is set, so the arena
+     * duels, the tourney and the combat-* goldens keep their numbers; the stage turns it on for every fighter. */
+    uint8_t  fo_on;             /* opt-in: lock-on facing, strafe/hold movement, committed attacks (wind-up, lunge, recovery)      */
+    int8_t   lock;              /* the creature this one faces (-1 none); the stage sets it every tick                           */
+    uint8_t  fo_mode;           /* CB_FO_*: what the last tick's movement was (observation)                                       */
+    uint8_t  hurt_t;            /* ticks since the last hit it took (saturates at 250)                                           */
+    uint8_t  back_t;            /* ticks the back order and the sprint have been held together                                    */
+    uint8_t  ret_t;             /* ticks left of the hurt retreat step                                                             */
+    uint8_t  lost_t;            /* stage: ticks the surface gap to its foe has been beyond the lock range                          */
+    float    circle_gap;        /* the surface gap a strafe holds, latched when the strafe starts                                  */
+    float    lunge_x, lunge_y;  /* the lunge line: the facing at the last wind-up tick                                             */
+    float    lk_c, lk_s;        /* cos/sin of the lock turn per tick (derived at enable: not hashed)                              */
 } CpCombatCreature;
+
+/* ---- A164 face-off rules (starting values, checked by tests/test_faceoff.c) ---- */
+enum { CB_FO_FREE = 0, CB_FO_HOLD, CB_FO_CIRCLE, CB_FO_FLEE };
+enum { CB_FOB_GRAPPLE = 0, CB_FOB_STRIKE, CB_FOB_CIRCLE, CB_FOB_RUNIN };   /* spacing bands by surface gap (docs/plans/faceoff.md section 2) */
+#define CB_FO_TURN_RAD     0.4f   /* lock turn per tick for a 0.6 m body (4 rad/s); bigger bodies x sqrt(0.6 / r)               */
+#define CB_FO_WINDUP_COS   0.98877108f   /* cos/sin(0.15 rad): the turn per tick that is left in a wind-up (1.5 rad/s)         */
+#define CB_FO_WINDUP_SIN   0.14943813f
+#define CB_FO_CIRCLE_K     0.5f   /* a strafe moves at this x the run speed                                                      */
+#define CB_FO_DEAD         0.3f   /* heading components under this are not an order                                              */
+#define CB_FO_GAP_K        1.0f   /* radial correction of a strafe, m/s per metre off its gap                                    */
+#define CB_FO_GRAPPLE_GAP  0.5f
+#define CB_FO_STRIKE_K     1.1f   /* strike band = to this x the reach of the basic move                                         */
+#define CB_FO_CIRCLE_GAP   6.0f   /* circle band to here; beyond is the run-in (the A72/A74 far contexts)                         */
+#define CB_FO_HURT_TICKS   5      /* S within this many ticks of a hit is a hurt retreat                                          */
+#define CB_FO_RETREAT_M    1.0f   /* metres of a hurt retreat, over CB_FO_RETREAT_TICKS                                          */
+#define CB_FO_RETREAT_TICKS 4
+#define CB_FO_FLEE_BACK    5      /* S + sprint held this long turns into a flee                                                 */
+#define CB_FO_OVER         3      /* ticks of overshoot after a moving attack, decelerating                                      */
+#define CB_FO_LOCK_RANGE   24.0f  /* the lock breaks when the surface gap stays above this ...                                   */
+#define CB_FO_LOST_TICKS   10     /* ... for this many ticks                                                                      */
+
+/* Face-off override of a move: lunge metres (< 0: the move's own reach), recovery ticks (0: own), wind-up ticks (0: own). Used only under fo_on. */
+typedef struct { float lunge_m; uint8_t recovery, windup; } CpFaceoffMove;
+extern const CpFaceoffMove CP_FACEOFF_MOVES[];
 
 /* ---- A72/A74 context attacks (starting values, checked by combat_test) ---- */
 enum { CB_CTX_NONE = 0, CB_CTX_STAND, CB_CTX_WALK, CB_CTX_GALLOP, CB_CTX_FAR };
@@ -304,6 +341,9 @@ enum { CB_BAND_CLOSE = 0, CB_BAND_MID, CB_BAND_FAR };
 #define CB_BAND_MID_GAP    3.0f   /* surface gap (m): below = close                                  */
 #define CB_BAND_FAR_GAP    5.0f   /* from here to CB_BAND_MAX_GAP = far (run-in / lob)                  */
 #define CB_BAND_MAX_GAP    20.0f
+#define CB_CTX_STAGE       2      /* ctx_on value set by the stage (A164): prof.speed is the run gait, sprint = x CB_STAGE_SPRINT_K; arena duels keep ctx_on 0 or 1 */
+#define CB_STAGE_RUN_FR    2.2f   /* the Froude number prof.speed stands for under CB_CTX_STAGE (the stage's run gait, motion.sprint_k) */
+#define CB_STAGE_SPRINT_K  1.5f   /* the stage's sprint over its run (CP_STAGE_SPRINT_K) */
 #define CB_CANTER_FR       0.50f  /* the canter band of loco_gait.gd (CANTER_FR); gallop context = speed at or above it */
 #define CB_HIP_PER_RADIUS  0.56f  /* the stage's hip height per body radius (A39)                       */
 #define CB_MOVING_SPD      0.25f  /* m/s: slower than this counts as standing                        */
@@ -315,7 +355,7 @@ enum { CB_BAND_CLOSE = 0, CB_BAND_MID, CB_BAND_FAR };
 #define CB_MOM_DECAY       0.95f  /* a moving attack's carried speed x this per tick                 */
 #define CB_OVER_HIT        7      /* ticks of overshoot + wide turn after a moving hit (lab 0.7 s)    */
 #define CB_OVER_MISS       12     /* ... after a miss: the exposure (lab +0.5 s)                       */
-#define CB_LOB_REACH       11.0f  /* surface gap the far lob is thrown from                           */
+#define CB_LOB_REACH       16.0f  /* surface gap the far lob is thrown from (A174: spit reaches further; was 11 m; starting value, tests/test_faceoff.c) */
 #define CB_GLOB_K          1.8f   /* charged glob damage                                              */
 #define CB_JET_SPEED       26.0f  /* m/s of the jet (lab)                                             */
 #define CB_SPLASH          0.6f   /* a projectile lands if the aim point is within radius + this of the body */
@@ -453,6 +493,15 @@ typedef struct {
 int   cp_combat_pick_ctx(const CpCombatWorld *w, int id, int tgt);
 /* opt a creature into the context attacks (the stage does it for the player) and seed its speed */
 void  cp_combat_ctx_enable(CpCombatWorld *w, int id, float speed);
+/* A164: turn the face-off rules on for a fighter and lock it on `lock` (-1 none). Idempotent; call it after cp_combat_reset / cp_combat_add. */
+void  cp_combat_fo_enable(CpCombatWorld *w, int id, int lock);
+void  cp_combat_fo_lock(CpCombatWorld *w, int id, int lock);
+/* wind-up, active and recovery ticks the creature's move runs with now (its context and the face-off table): what an animation clock needs */
+void  cp_combat_move_ticks(const CpCombatCreature *c, int move, int out[3]);
+/* spacing band (CB_FOB_*) of `id` to its lock by surface gap; -1 without a lock */
+int   cp_combat_fo_band(const CpCombatWorld *w, int id);
+/* shift every combat coordinate by (-dx,-dy) metres (the stage re-centres the frame; whole metres keep the floats exact) */
+void  cp_combat_shift(CpCombatWorld *w, float dx, float dy);
 void  cp_combat_preview(const CpCombatWorld *w, int atk, int move, int tgt,
                         CpCombatPreview *out);
 

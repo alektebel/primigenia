@@ -368,7 +368,10 @@ func _handle_state(dt: float, sig: Dictionary, ctx: Dictionary) -> void:
 							_fade(o, 0.08)
 					cm = i
 		else:
-			cm.tau = maxf(cm.tau, sig.tau)
+			var tgt_tau: float = sig.tau
+			if cm.move in Clock.DASH_MOVES and int(sig.get("phase", 0)) == 2 and not cm.get("hit", false):
+				tgt_tau = minf(tgt_tau, _impact_tau(cm) - 0.001)   # the leap holds just before contact until C reports the hit (or the active phase ends)
+			cm.tau = maxf(cm.tau, tgt_tau)
 			cm.e_seen = sig.e
 	elif not cm.is_empty():
 		# state no longer shows the move (marks missed): finish it normally from where it is
@@ -417,7 +420,7 @@ func _on_event(ev: Dictionary, ctx: Dictionary) -> void:
 					cm.hit = true
 					cm.hit_tau = cm.tau
 					if melee:
-						cm.tau = maxf(cm.tau, cm.act.w)       # the contact pose is the one the pause holds
+						cm.tau = maxf(cm.tau, _impact_tau(cm) if cm.move in Clock.DASH_MOVES else cm.act.w)       # the contact pose is the one the pause holds
 				if int(ev.move) == 3:
 					# A69: the shot lands, the acid sizzles on the target (and a charged glob leaves a puddle)
 					var pt: Variant = _goal_point("target_surface", {"root": Transform3D(Basis.IDENTITY, _ctx.get("pos", Vector3.ZERO))}) if not tgt.is_empty() else null
@@ -568,12 +571,26 @@ func _handle_stances(sig: Dictionary, ctx: Dictionary) -> void:
 		want["attend"] = true
 	if sig.get("in_fight", false) and sig.get("phase", 0) == 0 and sig.get("move", -1) < 0 and not sig.get("stagger", false) and not sig.get("dead", false):
 		want["combat_ready"] = true
-	for id in ["observe", "attend", "combat_ready"]:
+	# A164 face-off (faceoff-4): the wind-up pose from the first wind-up tick of any attack (scaled by its length), and the mode cue of a wild
+	# creature (no UI: stalk is a low head and a slow tail sway, flee a raised head and the tail out; an attack is the wind-up pose)
+	var in_move: bool = sig.get("in_fight", false) and sig.get("move", -1) >= 0 and not sig.get("dead", false) and not sig.get("stagger", false)
+	if in_move and int(sig.get("phase", 0)) == 1:
+		want["windup"] = true
+	if entity_id > 0 and sig.get("in_fight", false) and not sig.get("dead", false) and not in_move and not sig.get("stagger", false):
+		var fm := int(sig.get("fo_mode", 0))
+		if fm == 2:
+			want["stalk_cue"] = true
+		elif fm == 3:
+			want["flee_cue"] = true
+	for id in ["observe", "attend", "combat_ready", "windup", "stalk_cue", "flee_cue"]:
 		var cur := _find_id(id)
 		if want.get(id, false) and actions.has(id):
 			if cur.is_empty():
 				var i := _new_inst(actions[id], "stance")
 				inst.append(i)
+				cur = i
+			if id == "windup":
+				cur.amp = clampf(0.5 + 0.75 * map.height, 0.75, 1.6)      # the pose is the same for every attack (a short gather needs all of it to read); a body near the ground crouches less, a tall one more (a joint must not go under the ground)
 		elif not cur.is_empty():
 			_fade(cur, _fade_len(cur, "out", 0.25))
 	# rooted cosmetic actions are cancelled by moving
@@ -847,10 +864,19 @@ func _follow_through(ch: Dictionary, dt: float, w_head: float, w_tail: float, he
 	_extra_prev = out
 	return out
 
+## tau of the action's impact event (the contact pose); the end of the wind-up when it has none
+func _impact_tau(i: Dictionary) -> float:
+	for ev in i.act.events:
+		if ev.emit == "impact":
+			return float(ev.tau)
+	return float(i.act.w)
+
 func _fire_events() -> void:
 	for i in inst:
 		for idx in i.act.events.size():
 			var ev: Dictionary = i.act.events[idx]
+			if ev.emit == "impact" and i.kind == "c_move" and i.get("move", -1) in Clock.DASH_MOVES:
+				continue          # a dash's contact is the C hit (_force_impact), whatever active tick it lands on
 			if not i.fired.has(idx) and i.tau >= ev.tau and not i.fading:
 				i.fired[idx] = true
 				action_event.emit(ev.emit, {"id": i.id, "entity": entity_id, "tau": i.tau})

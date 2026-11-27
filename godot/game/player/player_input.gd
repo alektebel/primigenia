@@ -19,6 +19,10 @@ var keys_override: Variant = null    # tests: {forward, back, left, right, sprin
 var strafe_latch := true
 var tank := false
 var frame_yaw = null         # latched view yaw (null: nothing held)
+# Face-off (faceoff-4, A164): in a fight the keys are relative to the line to the foe, live every tick (no latch): W closes in, A/D circle, S holds
+# ground, and S + Shift (held for 0.5 s) turns and runs (C reads the heading split along the lock line). The world gives it as a Callable
+# returning the bearing atan2(player - foe) or null (see `lock_bearing`); the input log keeps its format, only the headings differ.
+var lock_frame_fn: Callable = Callable()
 var facing_yaw := 0.0        # the creature's heading, set by the island (tank mode, intent)
 var position := Vector2.INF  # the creature's world x, z, set by the island (intent towards a destination)
 var _last_keys := 0
@@ -37,6 +41,32 @@ const K_BACK := 2
 const K_LEFT := 4
 const K_RIGHT := 8
 
+## The bearing from the locked foe to the player (atan2(dx, dz)) when the player is in a face-off lock, else null. `state` is the C stage state.
+## camera_relative(x, z, bearing) then makes W (0, -1) point at the foe, S away from it and A/D along the circle.
+static func lock_bearing(state: Dictionary) -> Variant:
+	var l = lock_target(state)
+	if l == null:
+		return null
+	var p: Dictionary = state.entities[0]
+	var e: Dictionary = state.entities[int(l)]
+	var dx: float = float(p.x) - float(e.x)
+	var dz: float = float(p.z) - float(e.z)
+	if dx * dx + dz * dz < 1e-6:
+		return null
+	return atan2(dx, dz)
+
+## The world id of the foe the player's fighter is locked on (C: lock, only with the face-off rules on), or null.
+static func lock_target(state: Dictionary) -> Variant:
+	if state.is_empty() or int(state.get("active", -1)) < 0 or state.entities.size() < 2:
+		return null
+	for f in state.get("combat", {}).get("fighters", []):
+		if int(f.world_id) == 0:
+			var l := int(f.get("lock", -1))
+			if bool(f.get("fo_on", false)) and l > 0 and l < state.entities.size():
+				return l
+			return null
+	return null
+
 # JS Math.round(v / s * 32767) with floor(+.5), so negative halves round like JavaScript.
 static func heading(v: Vector2) -> Vector2i:
 	var s := maxf(absf(v.x), absf(v.y))
@@ -53,7 +83,7 @@ func _read_keys() -> Dictionary:
 	return {
 		"forward": Input.is_action_pressed("move_forward"), "back": Input.is_action_pressed("move_back"),
 		"left": Input.is_action_pressed("move_left"), "right": Input.is_action_pressed("move_right"),
-		"sprint": Input.is_action_pressed("sprint"), "run": Input.is_action_pressed("run"),
+		"sprint": Input.is_action_pressed("sprint"), "run": Input.is_action_pressed("run"), "walk": Input.is_action_pressed("walk"),
 	}
 
 func request_jump() -> void:
@@ -94,11 +124,17 @@ func _axes(k: Dictionary, is_blocked: bool) -> Vector2:
 
 # The view yaw the current keys are relative to (pure: no latch update).
 func _effective_yaw(mask: int) -> float:
+	var lb = _lock_bearing()
+	if lb != null and not tank:
+		return float(lb)
 	if not strafe_latch or tank:
 		return view_yaw
 	if frame_yaw == null or mask != _last_keys:
 		return view_yaw
 	return frame_yaw
+
+func _lock_bearing() -> Variant:
+	return lock_frame_fn.call() if lock_frame_fn.is_valid() else null
 
 # The world yaw (radians, atan2(x, z) bearing) the player is asking for right now, or null. Pure.
 func intent_yaw() -> Variant:
@@ -120,12 +156,23 @@ func intent_yaw() -> Variant:
 			return atan2(d.x, d.y)
 	return null
 
-# Run intent for this tick: Shift held, not blocked, not locked out by exhaustion. The world latches it (C: cp_stage_set_run).
+# Sprint intent for this tick (CP_STAGE_VERSION 5: running is the default gait, Shift sprints; Ctrl, the old sprint key, is an alias):
+# held, not blocked, not locked out by exhaustion. The world latches it (C: cp_stage_set_run).
 func _run_want(k: Dictionary, is_blocked: bool) -> int:
-	var held := bool(k.get("run", false)) and not is_blocked
+	var held := (bool(k.get("run", false)) or bool(k.get("sprint", false))) and not is_blocked
 	if not held:
 		run_locked = false
 	return 1 if (held and not run_locked) else 0
+
+# Walk intent (Alt held, not blocked): the slow gait. Sprint wins over it in C.
+func _walk_want(k: Dictionary, is_blocked: bool) -> int:
+	return 1 if (bool(k.get("walk", false)) and not is_blocked) else 0
+
+func walk_held() -> bool:
+	if suspended:
+		return false
+	var is_blocked: bool = blocked.is_valid() and blocked.call()
+	return bool(_read_keys().get("walk", false)) and not is_blocked
 
 # The sprint key is held and movement is not blocked: approach orders (attack, befriend...) carry it, the C order keeps it.
 func sprint_held() -> bool:
@@ -140,9 +187,10 @@ func sample() -> Dictionary:
 	var k := _read_keys()
 	var is_blocked: bool = blocked.is_valid() and blocked.call()
 	var run := _run_want(k, is_blocked)
+	var walk := _walk_want(k, is_blocked)
 	var jump := _jump_want(k, is_blocked)
 	var a := _axes(k, is_blocked)
-	var sprint := 1 if (bool(k.sprint) and not is_blocked) else 0
+	var sprint := 0     # the order's sprint flag is retired (CP_STAGE_VERSION 5): Shift and Ctrl send the sprint latch in `run`
 	var mask := 0 if is_blocked else _mask(k)
 	if mask == 0:
 		frame_yaw = null
@@ -157,28 +205,38 @@ func sample() -> Dictionary:
 			var ty: float = _tank_yaw if a.y <= 0.0 else _tank_yaw + PI    # S reverses
 			dir = Vector2(sin(ty), cos(ty))
 		else:
-			if strafe_latch and (frame_yaw == null or mask != _last_keys):
-				frame_yaw = view_yaw
-			dir = camera_relative(a.x, a.y, frame_yaw if (strafe_latch and frame_yaw != null) else view_yaw)
+			var lb = _lock_bearing()
+			if lb != null:
+				frame_yaw = null          # the lock line is the frame, live; the latch starts again from the camera when the fight ends
+				dir = camera_relative(a.x, a.y, float(lb))
+				if bool(k.get("run", false)) or bool(k.get("sprint", false)):
+					sprint = 1            # a face-off heading carries the sprint with it (C: stage_world.c, a.hold = in->sprint): S + Shift held 0.5 s is the turn and run
+			else:
+				if strafe_latch and (frame_yaw == null or mask != _last_keys):
+					frame_yaw = view_yaw
+				dir = camera_relative(a.x, a.y, frame_yaw if (strafe_latch and frame_yaw != null) else view_yaw)
 		_last_keys = mask
 		var h := heading(dir)
-		return _with_jump({"verb": VERB_HEADING, "hx": h.x, "hz": h.y, "sprint": sprint, "run": run}, jump)
+		return _with_jump({"verb": VERB_HEADING, "hx": h.x, "hz": h.y, "sprint": sprint, "run": run}, jump, walk)
 	_last_keys = mask
 	if destination != null:
 		var d: Vector2 = destination
-		return _with_jump({"verb": VERB_GO, "x": d.x, "z": d.y, "sprint": int(bool(k.sprint)), "run": run}, jump)
-	return _with_jump({"verb": VERB_WAIT, "run": run}, jump)
+		return _with_jump({"verb": VERB_GO, "x": d.x, "z": d.y, "sprint": 0, "run": run}, jump, walk)
+	return _with_jump({"verb": VERB_WAIT, "run": run}, jump, walk)
 
 # The jump column exists only on the ticks that ask for one, so inputs (and the log) of a game without jumps are unchanged.
-static func _with_jump(o: Dictionary, jump: int) -> Dictionary:
+static func _with_jump(o: Dictionary, jump: int, walk := 0) -> Dictionary:
 	if jump != 0:
 		o["jump"] = 1
+	if walk != 0:
+		o["walk"] = 1          # likewise: Alt held (the walk gait); absent means released
 	return o
 
 # Web: the destination is cleared once the world's standing order is no longer GO.
 func after_tick(state: Dictionary) -> void:
-	var running := bool(state.get("player", {}).get("running", false))
-	if _was_running and not running and bool(_read_keys().get("run", false)) and int(state.get("player", {}).get("stamina", 1000)) < 150:
+	var running := bool(state.get("player", {}).get("running", false))     # true = sprinting
+	var k := _read_keys()
+	if _was_running and not running and (bool(k.get("run", false)) or bool(k.get("sprint", false))) and int(state.get("player", {}).get("stamina", 1000)) < 150:
 		run_locked = true         # ran out: no stuttering restart while Shift stays down
 	_was_running = running
 	if bool(state.get("player", {}).get("jumping", false)):

@@ -1,0 +1,57 @@
+{
+ "schema": "cpore.action/1",
+ "id": "stalk_cue",
+ "class": "reaction",
+ "driver": {
+  "kind": "c_state",
+  "state": "stalk_cue"
+ },
+ "ticks": {
+  "w": 0,
+  "a": 1,
+  "r": 0
+ },
+ "settle": 0.0,
+ "priority": 30,
+ "fade": {
+  "in": 0.25,
+  "out": 0.25,
+  "cancel": 0.08
+ },
+ "legs": "plant",
+ "side": 1,
+ "tracks": [
+  {
+   "ch": "head.pitch",
+   "keys": [
+    [
+     "hold",
+     0,
+     -0.3
+    ]
+   ]
+  },
+  {
+   "ch": "root.lift",
+   "keys": [
+    [
+     "hold",
+     0,
+     -0.06
+    ]
+   ]
+  },
+  {
+   "ch": "tail.yaw",
+   "osc": {
+    "clock": "time",
+    "hz": 0.5,
+    "amp": 0.35,
+    "shape": "sin"
+   },
+   "kin": 0
+  }
+ ],
+ "hold": true,
+ "note": "A164 mode cue of a wild creature in the circle band: a low head and a slow tail sway. No UI: the intent reads from the body."
+}

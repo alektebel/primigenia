@@ -29,6 +29,7 @@ void bot_init(CpBot *b, int kind, uint32_t seed)
     b->kind = kind;
     b->reaction = 2;
     b->filler = CB_MOVE_NONE;
+    b->stalk_t = -1;
     cp_rng_seed(&b->rng, seed * 2654435761u + (uint32_t)kind * 40503u + 17u);
 }
 
@@ -142,6 +143,135 @@ static int spaced_attack(CpBot *b, const CpCombatWorld *w, int self, int foe, in
     return act_attack(out, foe, m);
 }
 
+/* ---- A164 faceoff-3: the wild face-off layer ----
+ * The kind's decider says which move it wants; this layer says where the body is. A fighter under the face-off rules (fo_on) stalks (circles
+ * the foe at the stalk gap, facing it, direction switching every 1.5-3 s), attacks when its patience runs out (the attack's wind-up is the
+ * telegraph), and never turns its back: flee stays with the stage's timid rule and fear. Everything draws from the bot's own RNG. */
+static int fo_unit(const CpCombatWorld *w, int self, int foe, float *ux, float *uy, float *gap)
+{
+    const CpCombatCreature *me = &w->c[self], *f = &w->c[foe];
+    float dx = f->x - me->x, dy = f->y - me->y;
+    float d = sqrtf(dx * dx + dy * dy);
+    if (d < 1e-4f) { *ux = me->fx; *uy = me->fy; *gap = 0.0f; return 0; }
+    *ux = dx / d; *uy = dy / d;
+    *gap = d - cp_combat_body_radius(&me->prof) - cp_combat_body_radius(&f->prof);
+    return 1;
+}
+
+/* the surface gap a stalk circles at: a melee fighter's middle of the circle band, a ranged move's preferred reach */
+static float fo_stalk_gap(int m)
+{
+    if (m >= 0 && (CP_COMBAT_MOVES[m].flags & CB_F_RANGED)) {
+        float g = CP_COMBAT_MOVES[m].reach * 0.75f;
+        return g > 5.0f ? 5.0f : g;
+    }
+    return CB_FO_BOT_STALK_GAP;
+}
+
+static int fo_heading(CpCombatAction *out, int foe, float ux, float uy, float fwd, float side)
+{
+    const float tx = -uy, ty = ux;
+    float hx = ux * fwd + tx * side, hy = uy * fwd + ty * side;
+    float l = sqrtf(hx * hx + hy * hy);
+    if (l < 1e-6f) { hx = ux; hy = uy; l = 1.0f; }
+    memset(out, 0, sizeof(*out));
+    out->verb = CB_V_MOVE; out->target = (int8_t)foe; out->dir = -1;
+    out->heading_x = (int16_t)(hx / l * 32767.0f); out->heading_y = (int16_t)(hy / l * 32767.0f);
+    return 1;
+}
+
+/* one stalk tick: run in when outside the stalk band, circle inside it. The patience is drawn when the foe first enters the band. */
+static int fo_stalk(CpBot *b, const CpCombatWorld *w, int self, int foe, float stalk_gap, CpCombatAction *out)
+{
+    float ux, uy, gap;
+    if (!fo_unit(w, self, foe, &ux, &uy, &gap)) { memset(out, 0, sizeof(*out)); out->verb = CB_V_IDLE; return 1; }
+    float band = stalk_gap + CB_FO_BOT_STALK_SLACK;
+    if (band > CB_FO_CIRCLE_GAP) band = CB_FO_CIRCLE_GAP;
+    if (gap > band) return fo_heading(out, foe, ux, uy, 1.0f, 0.0f);          /* the run-in */
+    if (b->stalk_t < 0) {
+        int lo = b->patience_lo, n = b->patience_n;
+        if (n <= 0) {
+            lo = b->kind == BOT_GREEDY ? CB_FO_BOT_PATIENCE_LO : CB_FO_BOT_PATIENCE_MID;
+            n = (b->kind == BOT_GREEDY ? CB_FO_BOT_PATIENCE_MID : CB_FO_BOT_PATIENCE_HI) - lo + 1;
+        }
+        b->stalk_t = lo + cp_rng_int(&b->rng, n);
+    }
+    if (b->stalk_t > 0) b->stalk_t--;
+    if (b->stalk_dir == 0) b->stalk_dir = cp_rng_int(&b->rng, 2) ? 1 : -1;
+    if (b->stalk_sw <= 0) {
+        b->stalk_sw = CB_FO_BOT_SWITCH_LO + cp_rng_int(&b->rng, CB_FO_BOT_SWITCH_HI - CB_FO_BOT_SWITCH_LO + 1);
+    } else if (--b->stalk_sw == 0) {
+        b->stalk_dir = -b->stalk_dir;
+        b->stalk_sw = CB_FO_BOT_SWITCH_LO + cp_rng_int(&b->rng, CB_FO_BOT_SWITCH_HI - CB_FO_BOT_SWITCH_LO + 1);
+    }
+    /* too far for the circle: spiral in (forward + sideways); at or inside it the strafe holds its gap */
+    return fo_heading(out, foe, ux, uy, gap > stalk_gap + 0.7f ? 1.0f : 0.0f, (float)b->stalk_dir);
+}
+
+/* The engage step of a fo_on fighter that wants move m (-1: nothing it can do now). Stalk until the patience is out, then attack. */
+static int fo_engage(CpBot *b, const CpCombatWorld *w, int self, int foe, int m, CpCombatAction *out)
+{
+    const CpCombatCreature *me = &w->c[self];
+    if (b->timer > 0 && b->kind != BOT_RANDOM) b->timer--;
+    if (m < 0) {                       /* nothing it can do now: circle at the stalk gap, or stand its ground (facing) when the foe is already on top of it */
+        b->fo_atk = 0; b->side_st = 0;
+        const int fb = cp_combat_fo_band(w, self);
+        if (fb == CB_FOB_GRAPPLE || fb == CB_FOB_STRIKE) { memset(out, 0, sizeof(*out)); out->verb = CB_V_IDLE; out->target = (int8_t)foe; return 1; }
+        return fo_stalk(b, w, self, foe, CB_FO_BOT_STALK_GAP, out);
+    }
+    const CpCombatMove *mv = &CP_COMBAT_MOVES[m];
+    const float sg = fo_stalk_gap(m);
+    if (!b->fo_atk) {
+        /* not yet decided to attack: stalk while the patience lasts (it only counts inside the stalk band; a run-in is not a stalk) */
+        float ux, uy, gap;
+        fo_unit(w, self, foe, &ux, &uy, &gap);
+        float band = sg + CB_FO_BOT_STALK_SLACK; if (band > CB_FO_CIRCLE_GAP) band = CB_FO_CIRCLE_GAP;
+        const int fb = cp_combat_fo_band(w, self);
+        const int in_face = fb == CB_FOB_GRAPPLE || fb == CB_FOB_STRIKE;      /* a foe inside the strike band is answered at once: nothing to stalk */
+        if (!in_face && (gap > band || b->stalk_t != 0)) { b->side_st = 0; return fo_stalk(b, w, self, foe, sg, out); }
+    }
+    b->fo_atk++;
+    if (b->fo_atk > CB_FO_BOT_CLOSE_MAX) { b->fo_atk = 0; b->stalk_t = -1; b->side_st = 0; return fo_stalk(b, w, self, foe, sg, out); }
+    /* FL3's telegraph: a lateral dodge, then a short hold facing the foe, before any engage move */
+    if (b->sidestep_first && mv->role == CB_ROLE_ENGAGE) {
+        if (b->side_st == 0) {
+            if (me->stamina < cp_combat_move_stamina(&me->prof, CB_DODGE) + cp_combat_move_stamina(&me->prof, m)) {   /* the telegraph is not optional: it waits until it can pay for both */
+                b->fo_atk = 0;
+                return fo_stalk(b, w, self, foe, sg, out);
+            }
+            memset(out, 0, sizeof(*out));
+            out->verb = CB_V_DODGE; out->dir = (int8_t)dodge_dir(w, self); out->target = (int8_t)foe;
+            b->side_st = 1;
+            return 1;
+        }
+        if (b->side_st == 1) { b->side_st = 2; b->side_t = CB_FO_BOT_HOLD; }
+        if (b->side_st == 2) {
+            if (b->side_t > 0) {
+                b->side_t--;
+                memset(out, 0, sizeof(*out));
+                out->verb = CB_V_IDLE; out->target = (int8_t)foe;
+                return 1;
+            }
+            b->side_st = 0;
+        }
+    } else b->side_st = 0;
+    /* a ranged move wants room, and a foe on top of it gets a back dodge (facing kept) instead of the old turn-and-run */
+    if ((mv->flags & CB_F_RANGED) && me->phase == CB_PH_IDLE && !b->ranged_commit) {
+        float ux, uy, gap;
+        fo_unit(w, self, foe, &ux, &uy, &gap);
+        if (gap < mv->reach * 0.45f && b->timer == 0 &&
+            wall_room(me->x - me->fx * 2.5f, me->y - me->fy * 2.5f) > 1.0f &&
+            me->stamina >= cp_combat_move_stamina(&me->prof, CB_DODGE) + cp_combat_move_stamina(&me->prof, m)) {
+            memset(out, 0, sizeof(*out));
+            out->verb = CB_V_DODGE; out->dir = 4; out->target = (int8_t)foe;
+            b->timer = CB_FO_BOT_BACK_CD;
+            return 1;
+        }
+    }
+    b->ranged_commit = !!(mv->flags & CB_F_RANGED);
+    return act_attack(out, foe, m);
+}
+
 int bot_locked_ticks(const CpCombatCreature *c)
 {
     int lock = 0;
@@ -181,6 +311,7 @@ static int punish(const CpCombatWorld *w, int self, int foe, CpCombatAction *out
 static int greedy(CpBot *b, const CpCombatWorld *w, int self, int foe, CpCombatAction *out)
 {
     int m = best_attack(w, self, foe,b->kind==BOT_COUNTER_NAIVE);
+    if (w->c[self].fo_on) return fo_engage(b, w, self, foe, m, out);   /* A164: stalk, then attack; the face-off layer decides where the body is */
     if (m < 0) {                                  /* nothing affordable or useful: rest, closing in */
         out->verb = CB_V_APPROACH; out->target = (int8_t)foe; out->move = 0; out->dir = 0;
         const CpCombatCreature *me = &w->c[self];
@@ -322,7 +453,9 @@ static int random_bot(CpBot *b, const CpCombatWorld *w, int self, int foe, CpCom
     case 3: out->verb = CB_V_APPROACH; break;
     case 4: out->verb = CB_V_GUARD; if (!bot_available(me, CB_GUARD)) out->verb = CB_V_IDLE; break;
     case 5: out->verb = CB_V_DODGE; out->dir = (int8_t)cp_rng_int(&b->rng, 8); break;
-    case 6: out->verb = CB_V_FLEE; break;
+    case 6:
+        if (me->fo_on) return fo_stalk(b, w, self, foe, CB_FO_BOT_STALK_GAP, out);   /* A164: a stalk, never a turned back */
+        out->verb = CB_V_FLEE; break;
     default: out->verb = CB_V_IDLE; break;
     }
     return 1;
@@ -335,6 +468,7 @@ int bot_decide(CpBot *b, const CpCombatWorld *w, int self, int foe, CpCombatActi
     if (w->tick < b->delay) return 0;
     if (b->kind != BOT_RANDOM && me->phase != CB_PH_IDLE) {
         b->ranged_commit = 0;
+        if (me->fo_on && b->fo_atk && offensive(me->move)) { b->fo_atk = 0; b->stalk_t = -1; b->side_st = 0; }   /* the attack began: the next patience is drawn after it */
         return 0;
     }
     switch (b->kind) {
@@ -350,7 +484,7 @@ int bot_decide(CpBot *b, const CpCombatWorld *w, int self, int foe, CpCombatActi
         if(!bot_available(me,b->spam_move)){
             if(b->filler!=CB_MOVE_NONE){
                 if(bot_available(me,b->filler)&&me->stamina>=cp_combat_move_stamina(&me->prof,b->filler))
-                    return spaced_attack(b,w,self,foe,b->filler,out);
+                    return me->fo_on?fo_engage(b,w,self,foe,b->filler,out):spaced_attack(b,w,self,foe,b->filler,out);
                 out->verb=CB_V_APPROACH;out->target=(int8_t)foe;return 1;
             }
             out->verb=CB_V_IDLE;return 1;
@@ -383,6 +517,7 @@ int bot_decide(CpBot *b, const CpCombatWorld *w, int self, int foe, CpCombatActi
             }
             out->verb = CB_V_APPROACH; out->target = (int8_t)foe; return 1;
         }
+        if (me->fo_on) return fo_engage(b, w, self, foe, b->spam_move, out);
         return spaced_attack(b, w, self, foe, b->spam_move, out);
     }
     return 0;

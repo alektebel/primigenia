@@ -156,7 +156,7 @@ static int replay(const char *path){
     for(int i=0;i<ticks;i++){
         CpStageInput *a=&inputs[i];
         int hx,hz;
-        if(fscanf(f,"%d%d%d%d%d%d%d%f%f",&a->verb,&a->target,&a->move,&a->dir,&a->sprint,&hx,&hz,&a->x,&a->z)!=9||hx< -32768||hx>32767||hz< -32768||hz>32767||(version>=4&&(fscanf(f,"%d",&runs[i])!=1||(runs[i]&~(version==5?3:1))))){
+        if(fscanf(f,"%d%d%d%d%d%d%d%f%f",&a->verb,&a->target,&a->move,&a->dir,&a->sprint,&hx,&hz,&a->x,&a->z)!=9||hx< -32768||hx>32767||hz< -32768||hz>32767||(version>=4&&(fscanf(f,"%d",&runs[i])!=1||(runs[i]&~(version==5?7:1))))){
             free(inputs);free(runs);
             goto invalid;
         }
@@ -206,7 +206,7 @@ static int replay(const char *path){
             }
             cursor++;
         }
-        if(version>=4){cp_stage_set_run(&world,runs[i]&1);if(runs[i]&2)cp_stage_jump(&world);}
+        if(version>=4){cp_stage_set_run(&world,runs[i]&1);if(version==5)cp_stage_set_walk(&world,(runs[i]&4)!=0);if(runs[i]&2)cp_stage_jump(&world);}
         printf("%016"PRIx64"\n",cp_stage_step(&world,&inputs[i]));
     }
     free(inputs);free(runs);

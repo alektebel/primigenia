@@ -138,6 +138,55 @@ void cp_steer_carrot(const float (*path)[2],int n,int first,float px,float pz,fl
     *oz=az;
 }
 
+/* Path speed (CP_STAGE_VERSION 5, faceoff-1 follow-up): at game speed (M 2.16) a big body covers more ground per second than its turn radius
+ * (v^2 / a_lat) allows on a narrow ramp or past a corner, so the speed an order asks for on a planned path is capped by what the body can
+ * still steer. Starting values, tested by tests/test_routes.c and tests/test_steer.c.
+ *  1. Pure pursuit: the body is `err` off the carrot `look` metres ahead, and closing that takes curvature 2 sin(err)/look, so v <= sqrt(a_lat look / (2 sin err)).
+ *  1b. Misaligned (more than about 30 degrees off the carrot): at most the walking speed `jog`.
+ *  2. Corners: the waypoint ahead where the path bends by theta is taken at v_c = sqrt(a_lat R) with R = 1.5 r + 1.5 m (less for a sharper bend), and the
+ *     speed before it falls as sqrt(v_c^2 + 2 * 0.8 brk d) (brk is the body's real brake, so it is in time).
+ * The result is never below `floor` (a small body is not slowed below what it can already do). */
+float cp_steer_path_speed(const CpSteerBody *b,const float (*path)[2],int n,int first,float px,float pz,float fx,float fz,float look,float speed,float jog){
+    float cap=speed;
+    if(n<=0||first>=n)return cap;
+    const float lat=b->a_lat>.1f?b->a_lat:.1f;
+    /* 1: the carrot is `look` ahead along the path; its bearing against the heading sets the curvature */
+    {
+        float cx,cz;
+        cp_steer_carrot(path,n,first,px,pz,look,&cx,&cz);
+        float dx=cx-px,dz=cz-pz;const float dn=sqrtf(dx*dx+dz*dz);
+        if(dn>.5f){
+            dx/=dn;dz/=dn;
+            const float dot=fx*dx+fz*dz,cross=fx*dz-fz*dx;
+            const float sn=dot<0?1.f:abf_(cross);
+            if(sn>.02f){const float v=sqrtf(lat*look/(2*sn));if(v<cap)cap=v;}
+            /* a body that is not yet pointing along the path turns at its walking speed (the speed the route certification already walked it at):
+             * full speed returns as the heading closes to within about 30 degrees */
+            if(jog<cap){float t=(dot-.85f)/.15f;t=t<0?0:(t>1?1:t);const float v=jog+(cap-jog)*t;if(v<cap)cap=v;}
+        }
+    }
+    /* 2: corners ahead */
+    {
+        float ax=px,az=pz,d=0;
+        for(int i=first;i<n-1&&d<80;i++){
+            const float ux=path[i][0]-ax,uz=path[i][1]-az,ul=sqrtf(ux*ux+uz*uz);
+            const float vx=path[i+1][0]-path[i][0],vz=path[i+1][1]-path[i][1],vl=sqrtf(vx*vx+vz*vz);
+            d+=ul;
+            if(ul>.001f&&vl>.001f){
+                const float c=(ux*vx+uz*vz)/(ul*vl);   /* cos of the bend */
+                if(c<.97f){
+                    float k=.5f*(1+c);k=k<.1f?.1f:k;   /* 1 at a slight bend, 0.1 at a U-turn */
+                    const float vc=sqrtf(lat*(1.5f*b->r+1.5f)*k);
+                    const float v=sqrtf(vc*vc+2*.8f*b->brk*d);
+                    if(v<cap)cap=v;
+                }
+            }
+            ax=path[i][0];az=path[i][1];
+        }
+    }
+    return cap;
+}
+
 /* A59 starting values; validation and rationale: docs/evidence/sim/slope-grip.md.
  * Adhesion establishes a 75-degree floor; all bonuses are presence-only. */
 #ifndef CP_GRIP_BASE_DEG
