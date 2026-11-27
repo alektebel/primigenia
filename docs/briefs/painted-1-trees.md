@@ -58,8 +58,8 @@ Branch `look/painted-1`, worktree `/home/diego/Desarrollo/cpore-wt/painted-1`. T
 ```
 __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only setsid godot --path /home/diego/Desarrollo/cpore-wt/painted-1/godot --rendering-method forward_plus --rendering-driver vulkan
 ```
-That opens the alpha valley (the greybox island) with the painted forest ring. No extra flag is needed. To compare without trees, add `-- --grey`
-(the bare playability view; in this branch the same is `Game.settings.paint_trees = false`, or settings `look = grey` once I1-1 is merged).
+That opens the alpha valley (the greybox island) with the painted forest ring. No extra flag is needed. To compare without trees: the bare playability view is the `--grey` switch of `look/i1-1-tier` (not in this branch yet; the forest already honours
+settings `look = grey` / `grey = true`). In this branch alone, set `paint_trees = false` in the game settings.
 To check the Star massif trees instead, start the legacy Star island (settings `first_loop` off, `island = star`).
 
 What to look for:
