@@ -83,7 +83,7 @@ func _ready() -> void:
 func build(preset_id: String, genome := {}) -> String:
 	var t0 := Time.get_ticks_msec()
 	session = Session.new()
-	player_input.view_yaw = cam_yaw + PI
+	player_input.view_yaw = cam_yaw          # the chase camera's convention: the camera sits at +(sin yaw, cos yaw) of the look-at point, so W goes along -(sin yaw, cos yaw)
 	session.move_input = Callable(player_input, "sample")
 	player_input.lock_frame_fn = func() -> Variant: return PlayerInput.lock_bearing(session.stage.cur) if session != null and session.stage != null else null
 	var g: Dictionary = genome
@@ -322,7 +322,7 @@ func _spawn_kind(kind: String) -> void:
 func _process(delta: float) -> void:
 	if session == null or session.stage == null:
 		return
-	player_input.view_yaw = cam_yaw + PI
+	player_input.view_yaw = cam_yaw          # the chase camera's convention: the camera sits at +(sin yaw, cos yaw) of the look-at point, so W goes along -(sin yaw, cos yaw)
 	if with_visuals:
 		_update_actors(delta)
 		_update_camera(delta)
@@ -362,6 +362,7 @@ const LOCK_SIDE := 0.4363           # as ChaseCamera.LOCK_SIDE: behind the playe
 const LOCK_TAU := 0.08
 var _lock_k := 0.0
 var _lock_dist := 11.0
+var _lock_pitch := 0.62
 var _lock_off := 0.0                # the player's drag around the locked view
 var _lock_side := 1.0
 var lock_camera := true             # the ring follows the face-off lock like the game (faceoff-4); off: the free orbit camera of before
@@ -379,18 +380,21 @@ func _update_camera(dt: float) -> void:
 			_lock_side = 1.0 if wrapf(cam_yaw - line, -PI, PI) >= 0.0 else -1.0
 			_lock_off = 0.0
 		_lock_k = 1.0
+		_lock_pitch = lerpf(_lock_pitch, minf(cam_pitch, 0.4), 1.0 - exp(-dt / 0.15) if dt > 0.0 else 1.0)      # a lower view in a lock, so the foe is not hidden behind the player
 		var goal := line + _lock_side * LOCK_SIDE + _lock_off
 		cam_yaw += wrapf(goal - cam_yaw, -PI, PI) * (1.0 - exp(-dt / LOCK_TAU) if dt > 0.0 else 1.0)      # ease-out, 95 % in 0.24 s
 		# keep both fighters in the frame: the foe sits on the far side of the player, so the distance grows with the gap
 		var sep := Vector2(float(p.x) - float(e.x), float(p.z) - float(e.z)).length()
-		_lock_dist = lerpf(_lock_dist, maxf(cam_dist, sep * 0.75 + 7.0), 1.0 - exp(-dt / 0.1) if dt > 0.0 else 1.0)
+		_lock_dist = lerpf(_lock_dist, maxf(cam_dist * 0.5, sep * 0.8 + 4.5), 1.0 - exp(-dt / 0.1) if dt > 0.0 else 1.0)
 		var mid := Vector3((float(p.x) + float(e.x)) * 0.5, 0.8, (float(p.z) + float(e.z)) * 0.5)
 		_target = _target.lerp(mid - Vector3(0, 0.8, 0), 1.0 - exp(-dt * 8.0) if dt > 0.0 else 1.0)
 	else:
 		_lock_k = 0.0
 		_lock_dist = cam_dist
+		_lock_pitch = cam_pitch
 	var look := _target + Vector3(0, 0.8, 0)
-	var dir := Vector3(sin(cam_yaw) * cos(cam_pitch), sin(cam_pitch), cos(cam_yaw) * cos(cam_pitch))
+	var pit := _lock_pitch if _lock_k > 0.01 else cam_pitch
+	var dir := Vector3(sin(cam_yaw) * cos(pit), sin(pit), cos(cam_yaw) * cos(pit))
 	camera.look_at_from_position(look + dir * (_lock_dist if _lock_k > 0.01 else cam_dist), look)
 
 func hud_text() -> String:

@@ -170,6 +170,13 @@ func test_lock(t) -> void:
 	keys.back = true
 	o = pi.sample()
 	t.check(o.hx == 0 and o.hz == -32767, "lock: S heads away from the foe (C turns it into holding ground)")
+	keys.back = true
+	keys["sprint"] = true
+	o = pi.sample()
+	t.check(o.sprint == 1 and o.hz == -32767, "lock: S + Shift sends the sprint with the heading (C: held 0.5 s = turn and run)")
+	keys["sprint"] = false
+	o = pi.sample()
+	t.check(o.sprint == 0, "lock: no sprint without Shift")
 	keys.back = false
 	keys.right = true
 	o = pi.sample()
@@ -186,5 +193,6 @@ func test_lock(t) -> void:
 	keys.right = false
 	keys.forward = true
 	pi.view_yaw = PI
+	keys["sprint"] = true
 	o = pi.sample()
-	t.check(o.hx == 0 and o.hz == 32767, "without a lock W follows the camera as before")
+	t.check(o.hx == 0 and o.hz == 32767 and o.sprint == 0, "without a lock W follows the camera as before, and the order carries no sprint flag")

@@ -209,6 +209,8 @@ func sample() -> Dictionary:
 			if lb != null:
 				frame_yaw = null          # the lock line is the frame, live; the latch starts again from the camera when the fight ends
 				dir = camera_relative(a.x, a.y, float(lb))
+				if bool(k.get("run", false)) or bool(k.get("sprint", false)):
+					sprint = 1            # a face-off heading carries the sprint with it (C: stage_world.c, a.hold = in->sprint): S + Shift held 0.5 s is the turn and run
 			else:
 				if strafe_latch and (frame_yaw == null or mask != _last_keys):
 					frame_yaw = view_yaw
