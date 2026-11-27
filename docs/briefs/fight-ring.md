@@ -1,0 +1,6 @@
+# Brief: grey-box fight ring (owner 2026-11-25: test attack timing, movement, attacks failing because the target is leaving, Attack mode)
+Dev-only arena, Godot + existing C stage (no new core rules). F10 > tools > "fight ring": loads a flat 80 x 80 m grey plane (checker 1 m, distance rings every 5 m), the player's current body, and spawns opponents from a list (every wild species, plus "dummy" that never moves, "runner" that always flees, "kiter" that keeps 8-12 m, "charger"). Reset key; speed 0.25x/0.5x/1x; pause and frame step.
+On-screen counters, per attack: presses, started, landed, missed, cancelled with the reason (target left range, target fled, out of stamina, cooldown, path blocked, mode wrong), time from press to hit, range at press and at hit, damage, stamina used; per fight: time to kill, hits taken. Export a CSV of the session into user:// and a one-line summary.
+Overlays (toggle): attack reach circles, target's flee line, path, stamina and cooldown bars.
+Scenarios as presets: "bite a fleeing runner", "charge then bite", "kiter", "two foes", "friends join" (if A108 is merged; else greyed).
+Tests: arena loads under 5 s, counters equal the C events in a scripted fight, a dummy fight has 0 cancels, a runner fight logs "target left range" cancels, replay hash identical with overlays on/off; play-test, devtools, actions. Evidence: JPG sheets.

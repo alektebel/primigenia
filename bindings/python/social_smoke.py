@@ -23,7 +23,8 @@ def main() -> None:
     for _ in range(80):
         w.step(None)
     o = w.observe()
-    assert o["social"]["inventory"]["plant"] in (0, 1)
+    # the start inventory is 2 plant (stage_social.c); the gift consumes one only if the target is in reach, so 1 or 2 remain
+    assert o["social"]["inventory"]["plant"] in (1, 2)
     assert any(e["type"] in ("gift", "social_cancelled") for e in o["events"]) or o["social"]["action"] is None
     # observe a creature from afar, deterministically
     w.reset(7)

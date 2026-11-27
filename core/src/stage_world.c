@@ -2217,7 +2217,13 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
         }
         int sprint=(a->sprint||a->verb==CP_STAGE_FLEE)&&length(dx,dz)>0&&w->player.stamina>2;
         const float slow=w->motion.jog_k*(1.f-w->recipes.mineral*.003f);
-        float jog=gait_speed(&w->player.profile,w->motion.walk_fr)*slow,speed=(w->running||sprint)?gait_speed(&w->player.profile,w->motion.sprint_k)*slow:jog,stop=sqrtf(clamp(remaining-.08f,0,10000)*12);
+        float jog=gait_speed(&w->player.profile,w->motion.walk_fr)*slow;
+        /* A138: the walk-in to a charge is a run (the charge is a gallop at the target, not a stroll). It is paid like running, from the
+         * run bar: it starts with the bar at the running threshold (150) and goes on, without a flag, while the body is still above
+         * walking speed and the bar lasts; an empty bar walks. The latch is the speed itself, so the snapshot does not change. */
+        const int charge=a->verb==CP_STAGE_ATTACK&&a->move==CB_CHARGE&&!w->running&&length(dx,dz)>0&&
+            (w->run_stamina>=150||(w->run_stamina>0&&w->player.speed>jog*1.2f));
+        float speed=(w->running||sprint||charge)?gait_speed(&w->player.profile,w->motion.sprint_k)*slow:jog,stop=sqrtf(clamp(remaining-.08f,0,10000)*12);
         if(stop<speed)speed=stop;
         walk(w,&w->player,dx,dz,speed,jog);
         if(nest_bite>=0&&engage){
@@ -2227,7 +2233,7 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
                 if(def>=0&&!w->cooldown_ticks){start(w,def);if(w->active>=0)skip=w->active;}
             }
         }
-        if(w->running&&length(dx,dz)>0&&w->player.speed>.01f){
+        if((w->running||charge)&&length(dx,dz)>0&&w->player.speed>.01f){
             run_moved=1;
             w->run_stamina-=10;
             if(w->run_stamina<=0){w->run_stamina=0;w->running=0;}

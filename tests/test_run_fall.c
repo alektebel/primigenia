@@ -213,5 +213,67 @@ int main(void){
         if(on){assert(low==1000&&w.running&&lowst==w.player.profile.stamina);}
         else assert(low<150);
     }
+    /* A151: a jump while running keeps the run's horizontal velocity (>= 0.9 along the run) on flat ground and on slopes, uphill and down,
+     * for a run and a sprint; a standing jump stays put. (The in-game sweep is godot/game/tests/jump_carry_test.gd.) */
+    {
+        const float slopes[]={0,.1,.3,.5,-.1,-.3,-.5};
+        for(int k=0;k<7;k++)for(int mode=0;mode<2;mode++){
+            reset(0);
+            for(int j=0;j<256;j++)for(int i=0;i<256;i++)heights[j*256+i]=10+slopes[k]*(i*.5f-64);
+            w.player.x=0;w.player.z=0;
+            CpStageInput in=east;
+            if(mode)cp_stage_set_run(&w,1);else in.sprint=1;
+            for(int i=0;i<30;i++)cp_stage_step(&w,&in);
+            const float sp=w.player.speed,x0=w.player.x;assert(sp>1.5f);
+            assert(cp_stage_jump(&w)==0);
+            int n=0;
+            while(w.falling&&n<60){cp_stage_step(&w,&in);n++;}
+            assert(n>=2&&n<60&&!w.falling);
+            assert((w.player.x-x0)>=.9f*sp*.1f*n);              /* along the run: the jump does not stop dead */
+            assert(fabsf(w.player.z)<.01f);                       /* and it stays on the line of the run */
+        }
+        reset(0);for(int i=0;i<5;i++)cp_stage_step(&w,&wait);
+        const float sx=w.player.x,sz=w.player.z;assert(cp_stage_jump(&w)==0);
+        while(w.falling)cp_stage_step(&w,&wait);
+        assert(fabsf(w.player.x-sx)<.01f&&fabsf(w.player.z-sz)<.01f);   /* a standing jump stays in place */
+    }
+    /* A138: the walk-in to a charge is a run: >= 0.95 x the run speed for three bodies, paid from the run bar like running, the hit still lands;
+     * a plain bite approach keeps walking; an empty run bar walks. */
+    {
+        const int rads[3]={45,60,120};
+        for(int j=0;j<256;j++)for(int i=0;i<256;i++)heights[j*256+i]=0;   /* flat ground: the earlier sections left slopes in the field */
+        for(int k=0;k<3;k++){
+            CpStageSetup s;
+            #define CHARGE_WORLD(gap) do{cp_stage_setup_default(&s,1);s.n=1;s.nest_x=-30;s.nest_z=0;s.terrain=CP_STAGE_FIELD;s.start_clock=3000;s.player.radius_cm=rads[k]; \
+                s.wild[0].x=s.wild[0].home_x=(gap);s.wild[0].z=s.wild[0].home_z=0;memset(&w,0,sizeof w);assert(!cp_stage_attach_field(&w,&field));assert(!cp_stage_reset(&w,&s)); \
+                w.player.x=0;w.player.z=0;w.player.fx=1;w.player.fz=0;w.debug_flags=CP_STAGE_FLAG_AI_OFF;}while(0)
+            CHARGE_WORLD(40);cp_stage_set_run(&w,1);for(int i=0;i<40;i++)cp_stage_step(&w,&east);
+            const float run=w.player.speed;
+            CHARGE_WORLD(40);for(int i=0;i<40;i++)cp_stage_step(&w,&east);
+            const float walk_sp=w.player.speed;assert(run>walk_sp*2);
+            CpStageInput charge={.verb=CP_STAGE_ATTACK,.target=1,.move=CB_CHARGE};
+            CHARGE_WORLD(16);
+            float top=0;int ticks=0,run_bar=1000;
+            while(w.active<0&&ticks<400){cp_stage_step(&w,&charge);if(w.player.speed>top)top=w.player.speed;if(w.run_stamina<run_bar)run_bar=w.run_stamina;ticks++;}
+            assert(w.active==0&&ticks<400);                      /* the fight started at the 5.5 m engage range */
+            assert(top>=.95f*run&&top<=1.02f*run);
+            assert(run_bar<1000-10*(ticks-8));                   /* the run bar drained 10 a tick, like running */
+            int hits=0;
+            w.debug_flags|=CP_STAGE_FLAG_GOD;                    /* the wild bot may dodge a charge: the player keeps trying */
+            #define COUNT_HITS() for(uint32_t q=0;q<w.ev_total&&q<CP_STAGE_MAX_EVENTS;q++)hits+=w.events[q].type==CP_STAGE_EV_HIT&&w.events[q].by==0&&w.events[q].move==CB_CHARGE
+            COUNT_HITS();
+            for(int i=0;i<400&&!hits&&w.outcome==CP_STAGE_NONE&&w.active>=0;i++){cp_stage_step(&w,&charge);COUNT_HITS();}
+            #undef COUNT_HITS
+            assert(hits>0);
+            /* a bite walks in as before; an empty bar walks even for a charge */
+            CHARGE_WORLD(25);CpStageInput bite={.verb=CP_STAGE_ATTACK,.target=1,.move=CB_BITE};top=0;
+            for(ticks=0;w.active<0&&ticks<400;ticks++){cp_stage_step(&w,&bite);if(w.player.speed>top)top=w.player.speed;}
+            assert(top<=walk_sp*1.02f);
+            CHARGE_WORLD(16);w.run_stamina=100;top=0;   /* below the 150 threshold: walks until the bar has refilled (+5 a tick) */
+            for(ticks=0;w.active<0&&ticks<8;ticks++){cp_stage_step(&w,&charge);if(w.player.speed>top)top=w.player.speed;}
+            assert(top<=walk_sp*1.02f);
+            #undef CHARGE_WORLD
+        }
+    }
     puts("PASS run/fall");return 0;
 }

@@ -87,6 +87,7 @@ var _far := false
 var _sun_shadows_ok := true    # the sun draws a shadow map on this tier (WorldLight); low does not
 var first_loop_sites := {}
 var first_loop_markers: Node3D
+var valley_props: Node3D
 var _nest := Vector2.ZERO
 var family: Node3D                  # Family: the siblings at the nest (visual only, no C slots)
 var _den = null
@@ -127,6 +128,10 @@ func _place_props(setup: Dictionary, records_in = null) -> void:
 	_nest = setup.nest
 	grass.material.set_shader_parameter("nest_center", _nest)
 	props.nest_scale = _nest_scale()
+	if valley_props != null:
+		if records_in == null:
+			records_in = props.records_for(Game.data, setup, int(Game.terrain.seed), _props_tier(), Game.settings)
+		valley_props.add_home_forage(records_in, Game.data, setup.nest)
 	await props.build(Game.data, setup, int(Game.terrain.seed), _props_tier(), Game.settings, records_in, _slice)
 
 func data_for_shadows():
@@ -368,6 +373,11 @@ func _build_stage() -> void:
 		first_loop_markers.name = "NestMarkers"
 		add_child(first_loop_markers)
 		first_loop_markers.build(Game.data, first_loop_sites)
+		if Game.data.island_id == "greybox":
+			valley_props = preload("res://game/island/valley_props.gd").new()
+			valley_props.name = "ValleyProps"
+			add_child(valley_props)
+			valley_props.build(Game.data, bool(Game.settings.get("greybox/look", true)))
 	stage.edit_anywhere = bool(Game.settings.get("edit_anywhere", true))
 	stage.process_priority = -10     # the world ticks before the actors read it (action timing, G77)
 	add_child(stage)

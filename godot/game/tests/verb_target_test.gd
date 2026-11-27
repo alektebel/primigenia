@@ -107,6 +107,8 @@ func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	game = root.get_node("Game")
 	game.persist_settings = false
+	game.settings.first_loop = false          # these suites test the Star valley (FL1 made the grey-box island the default)
+	game.settings.island = "star"
 	game.settings.grass = 3000
 	game.settings["onboarding"] = 0x1ff
 	var entry := TerrainCache.load_entry(TerrainCache.game_params(1), "user://terrain-secrets")

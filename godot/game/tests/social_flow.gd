@@ -56,6 +56,8 @@ func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	var game = root.get_node("Game")
 	game.persist_settings = false
+	game.settings.first_loop = false          # the Star valley entry below (FL1 made grey-box the default)
+	game.settings.island = "star"
 	game.settings.grass = 3000
 	# own cache folder: the shared user://terrain can hold an island from before the route-certification terrain curation
 	var entry := TerrainCache.load_entry(TerrainCache.game_params(1), "user://terrain-secrets")
