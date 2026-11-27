@@ -20,6 +20,9 @@ uniform float gp_normal_strength = 1.0;
 // uv scale per layer = 1 / metres per repeat; 2048 px per repeat, so px/m = 2048 * scale (410 .. 512).
 const float GP_UV[8] = float[8](0.2, 0.2, 0.2, 0.2, 0.22, 0.25, 0.2, 0.2);
 const float GP_NDEPTH[8] = float[8](1.0, 1.2, 1.6, 1.2, 1.0, 1.4, 1.4, 1.2);   // normal depth per layer, fr_terrain.gd:6-17
+// The lab tinted its ground with a colour map (fr_data.gd color_image) the game does not have; the photo "grass" layer is khaki (mean 151, 132, 89), so each layer
+// gets a starting tint instead (grass towards a living green, moss a touch greener). Tuned by the owner on the RTX.
+const vec3 GP_TINT[8] = vec3[8](vec3(0.62, 1.0, 0.5), vec3(1.0), vec3(1.0), vec3(0.95, 1.1, 0.85), vec3(1.0), vec3(1.0), vec3(1.0), vec3(1.0));
 const int GP_MAX_LAYERS = 5;                   // per pixel: the two strongest groups x two layers each + rock
 
 vec2 gp_hash22(vec2 p) {
@@ -118,26 +121,30 @@ GpTap gp_sample(float layer, vec2 wxz, vec2 dwx, vec2 dwy, float dist) {
 		s = gp_fetch(layer, uv, dx, dy, mat2(vec2(1.0, 0.0), vec2(0.0, 1.0)));
 	}
 	s.t *= GP_NDEPTH[li] * gp_normal_strength;
+	s.alb *= GP_TINT[li];
 	if (dist > gp_dual_dist) {
 		// Dual scale: the same layer at a quarter of the frequency, offset so the two repeat patterns never line up.
 		vec4 a2 = textureGrad(gp_ah, vec3(uv * 0.25 + vec2(0.37, 0.61), layer), dx * 0.25, dy * 0.25);
 		float k = smoothstep(gp_dual_dist, gp_dual_dist * 2.5, dist) * 0.55;
-		s.alb = mix(s.alb, a2.rgb, k);
+		s.alb = mix(s.alb, a2.rgb * GP_TINT[li], k);
 	}
 	return s;
 }
 
-// Height blend (the lab's blend_sharpness): a layer survives where weight + height is within `depth` of the best one, so a pebble stays
+// Height blend (the lab's blend_sharpness): a layer survives where weight x height is within a fraction of the best one, so a pebble stays
 // proud of the mud between and moss fills the cracks of the rock instead of a plain cross-fade. In: weights (sum 1) and heights.
 void gp_blend(float w[GP_MAX_LAYERS], float h[GP_MAX_LAYERS], out float b[GP_MAX_LAYERS]) {
-	float depth = mix(0.5, 0.05, gp_blend_sharpness);
+	// effective strength = weight scaled by height (0.4 .. 1.6), so a low weight can never win just because its height map is bright
+	float keep = mix(0.8, 0.35, gp_blend_sharpness);   // a layer survives where it is within this fraction of the best
+	float eff[GP_MAX_LAYERS];
 	float ma = 0.0;
 	for (int k = 0; k < GP_MAX_LAYERS; k++) {
-		ma = max(ma, w[k] > 0.0 ? w[k] + h[k] : 0.0);
+		eff[k] = w[k] * (0.4 + 1.2 * h[k]);
+		ma = max(ma, eff[k]);
 	}
 	float sum = 0.0;
 	for (int k = 0; k < GP_MAX_LAYERS; k++) {
-		b[k] = w[k] > 0.0 ? max(w[k] + h[k] - (ma - depth), 0.0) : 0.0;
+		b[k] = max(eff[k] - ma * keep, 0.0);
 		sum += b[k];
 	}
 	for (int k = 0; k < GP_MAX_LAYERS; k++) {

@@ -1,0 +1,6 @@
+FACTS greybox seed=1 has_climate=true trunks=1 n=512 vn=2048 vcell=0.7812 size_m=1600 water_cells=43355 pond_cells=34 hash=a3cf584f632226f0 vhash=c1dda4bbb74df8ac ground_sha=fadf83fbcb25e475
+FACTS greybox seed=7 has_climate=true trunks=1 n=512 vn=2048 vcell=0.7812 size_m=1600 water_cells=42761 pond_cells=37 hash=cb2e7fd26e1b8404 vhash=c4947766f9cf871b ground_sha=588b370b449982b3
+FACTS greybox seed=42 has_climate=true trunks=1 n=512 vn=2048 vcell=0.7812 size_m=1600 water_cells=43550 pond_cells=35 hash=0dbccb25ef7809cc vhash=f4085a082eab5f10 ground_sha=d1455d2fbbe44359
+FACTS star seed=1 has_climate=true trunks=21396 n=1536 vn=3072 vcell=2.6042 size_m=8000 water_cells=478716 pond_cells=0 hash=21bdd31b1ce706a5 vhash=de6f50db3f5448a2 ground_sha=ca9a68639a793078
+FACTS star seed=7 has_climate=true trunks=19880 n=1536 vn=3072 vcell=2.6042 size_m=8000 water_cells=471144 pond_cells=0 hash=ffdf497434dc0435 vhash=accff36add48f18a ground_sha=2e4b9cb50605f4bc
+FACTS star seed=42 has_climate=true trunks=20916 n=1536 vn=3072 vcell=2.6042 size_m=8000 water_cells=487704 pond_cells=0 hash=779e5eb90f613394 vhash=3d73359969fd7a95 ground_sha=d8044b033d42c931
