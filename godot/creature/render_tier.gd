@@ -137,9 +137,9 @@ static func apply_world_environment(env: Environment) -> void:
 
 ## Ablation hooks for the AL-5 bench (`BENCH_ABLATE=1`, plans/i1-forward-plus.md section 3/4): `off=` keys that exist so far. Later briefs extend
 ## the list (ground_pbr, trees, clutter, props, decals, ssr, water) with the same set_feature(key, on) contract.
-const FEATURES := ["shadows", "ssao", "sdfgi", "vfog", "glow", "grass"]
+const FEATURES := ["shadows", "ssao", "sdfgi", "vfog", "glow", "grass", "ground_pbr"]
 ## GPU budgets of section 4 (ms, starting values): the bench prints them next to the measured cost.
-const FEATURE_BUDGET_MS := {"shadows": 1.5, "grass": 1.2, "ssao": 0.5, "sdfgi": 1.5, "vfog": 0.6, "glow": 0.5}
+const FEATURE_BUDGET_MS := {"shadows": 1.5, "grass": 1.2, "ssao": 0.5, "sdfgi": 1.5, "vfog": 0.6, "glow": 0.5, "ground_pbr": 1.5}
 
 ## Switch one feature on or off on the running island (node = the island scene). Returns false for an unknown key or a missing part.
 ## Environment features are no-ops where the renderer lacks them (Compatibility), the bench then reports ~0 ms.
@@ -172,6 +172,10 @@ static func set_feature(key: String, on: bool, island: Node) -> bool:
 			if island.get("grass") == null:
 				return false
 			island.grass.visible = on
+		"ground_pbr":
+			if island.get("terrain_chunks") == null or not island.terrain_chunks.ground_pbr_on:
+				return false
+			island.terrain_chunks.set_ground_pbr(on)
 		_:
 			return false
 	return true
@@ -195,6 +199,8 @@ static func get_feature(key: String, island: Node) -> bool:
 			return env != null and env.glow_enabled
 		"grass":
 			return island.get("grass") != null and island.grass.visible
+		"ground_pbr":
+			return island.get("terrain_chunks") != null and island.terrain_chunks.ground_pbr_on and island.terrain_chunks.materials[0][0].get_shader_parameter("ground_pbr") == true
 	return false
 
 

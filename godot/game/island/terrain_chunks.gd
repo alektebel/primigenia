@@ -13,6 +13,9 @@ const TIER_SHADERS := [
 	preload("res://game/shaders/terrain_high.gdshader"),
 ]
 const LIT_SHADER := preload("res://game/shaders/terrain_lit.gdshader")   # engine-lit (Forward+ high tier, I1); `RenderTier.lit()`
+const LookMap := preload("res://game/island/look_map.gd")
+const GROUND_AH_PATH := "res://game/textures/ground/ground_ah.webp"   # Texture2DArray atlases of the 8 ground layers (high tier only: never loaded by the light tier)
+const GROUND_NR_PATH := "res://game/textures/ground/ground_nr.webp"
 const PHOTO_ALBEDO := preload("res://game/textures/photo/rock_albedo.jpg")   # Texture2DArray, 8 CC0 materials (textures/CREDITS.md)
 const PHOTO_PACK := preload("res://game/textures/photo/rock_pack.jpg")
 
@@ -146,11 +149,26 @@ static func build_lod_mesh(step: int, cell: float, chunk_cells: int = CHUNK) -> 
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
-func build(terrain_data) -> void:
+var look_map: Dictionary = {}     # baked look (LookMap.bake): {} on the light tier and on islands without a look
+var ground_pbr_on := false        # the ground PBR layers are bound (lit tier with a look map)
+
+## `baked_look`: LookMap.bake(data), done on a worker by the island build; when empty and the tier is lit, it is baked here.
+func build(terrain_data, baked_look: Dictionary = {}) -> void:
 	data = terrain_data
 	var cps: int = data.chunks_per_side
 	tier = resolve_tier(_quality(), RenderingServer.get_video_adapter_name())
-	var shader: Shader = LIT_SHADER if WorldLight.engine_lit(tier) else TIER_SHADERS[tier - 1]
+	var lit := WorldLight.engine_lit(tier)
+	var shader: Shader = LIT_SHADER if lit else TIER_SHADERS[tier - 1]
+	var look_tex: ImageTexture = null
+	var ground_ah = null
+	var ground_nr = null
+	if lit:
+		look_map = baked_look if not baked_look.is_empty() else LookMap.bake(data)
+		if not look_map.is_empty():
+			ground_ah = load(GROUND_AH_PATH)
+			ground_nr = load(GROUND_NR_PATH)
+			look_tex = LookMap.make_texture(look_map)
+		ground_pbr_on = ground_ah != null and ground_nr != null and look_tex != null
 	if tier >= 2 and is_inside_tree():
 		get_viewport().anisotropic_filtering_level = Viewport.ANISOTROPY_2X if tier == 2 else Viewport.ANISOTROPY_8X   # the photographic materials are seen at grazing angles
 	_skirt_shader = Shader.new()
@@ -178,6 +196,8 @@ func build(terrain_data) -> void:
 			m.set_shader_parameter("lod_step", STEPS[lod])
 			m.set_shader_parameter("morph_range", THRESHOLDS[lod] if lod < THRESHOLDS.size() else 0.0)
 			m.set_shader_parameter("lod_debug", 0.0)
+			if lit:
+				_bind_look(m, look_tex, ground_ah, ground_nr)
 		var empty := []
 		for i in 12:
 			empty.append(Vector4(0, -999, 0, 0))
@@ -201,6 +221,33 @@ func build(terrain_data) -> void:
 			add_child(mi)
 			chunks.append({"node": mi, "lod": 0, "mn": mn, "mx": mx, "aabb": AABB(aabb.position + mi.position, aabb.size)})
 	update_lods(Vector3.ZERO, true)
+
+# Look uniforms of the engine-lit terrain: the layer arrays, the look map, the recipes (data/biome_looks.json) and the Star massif's vegetation maps.
+func _bind_look(m: ShaderMaterial, look_tex: Texture2D, ground_ah, ground_nr) -> void:
+	m.set_shader_parameter("ground_pbr", ground_pbr_on)
+	if not ground_pbr_on:
+		return
+	m.set_shader_parameter("gp_ah", ground_ah)
+	m.set_shader_parameter("gp_nr", ground_nr)
+	m.set_shader_parameter("look_tex", look_tex)
+	var f := LookMap.layer_vectors("forest")
+	var g := LookMap.layer_vectors("meadow")
+	var b := LookMap.layer_vectors("bank")
+	m.set_shader_parameter("lf0", f[0])
+	m.set_shader_parameter("lf1", f[1])
+	m.set_shader_parameter("lm0", g[0])
+	m.set_shader_parameter("lm1", g[1])
+	m.set_shader_parameter("lb0", b[0])
+	m.set_shader_parameter("lb1", b[1])
+	m.set_shader_parameter("look_warp", float(LookMap.recipes().get("look_map", {}).get("warp_m", 5.0)))
+	m.set_shader_parameter("look_rf", Vector4(LookMap.rule("forest", "rule_litter_canopy"), LookMap.rule("forest", "rule_moss_moisture"), LookMap.rule("forest", "rule_mud_wet"), LookMap.rule("forest", "rule_rock_slope")))
+	m.set_shader_parameter("look_rm", Vector4(LookMap.rule("meadow", "rule_dry_convex"), LookMap.rule("meadow", "rule_pebbles_flow"), LookMap.rule("meadow", "rule_rock_slope"), 0.0))
+	data.bind_climate(m)
+	m.set_shader_parameter("use_veg", 1.0 if data.island_id != "greybox" and data.has_climate() else 0.0)   # the grey box's climate maps are generic, not authored
+
+## Ablation hook (bench key `off=ground_pbr`): falls back to the I1-1 albedos without rebuilding anything.
+func set_ground_pbr(on: bool) -> void:
+	set_uniform("ground_pbr", on and ground_pbr_on)
 
 static func _lod_color(lod: int) -> Vector3:
 	return [Vector3(0.9, 0.2, 0.2), Vector3(0.95, 0.65, 0.15), Vector3(0.9, 0.9, 0.2), Vector3(0.2, 0.75, 0.3), Vector3(0.25, 0.45, 0.95), Vector3(0.6, 0.3, 0.9), Vector3(0.9, 0.9, 0.9)][lod]

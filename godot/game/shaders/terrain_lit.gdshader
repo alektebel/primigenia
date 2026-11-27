@@ -10,6 +10,119 @@ render_mode specular_schlick_ggx, cull_back;
 #define MAP_TRIPLANAR
 #include "res://game/shaders/terrain_common.gdshaderinc"
 
+#include "res://game/shaders/ground_pbr.gdshaderinc"
+#include "res://game/shaders/ground_detail.gdshaderinc"
+
+// ---- Ground PBR look (I1-2): the turf (material 0) is the forest round 2 ground instead of the toon meadow palette ----
+uniform bool ground_pbr = false;                       // off: the I1-1 albedos (bench key `off=ground_pbr`, seed islands without a look map)
+uniform sampler2D look_tex : filter_linear, repeat_disable;   // R forest, G meadow, B bank, A clearing (look_map.gd), covers the island
+uniform float look_warp = 5.0;                         // metres of noise warp on the lookup
+uniform vec4 lf0 = vec4(0.0);                          // recipe layer weights (data/biome_looks.json): forest layers 0-3, 4-7
+uniform vec4 lf1 = vec4(0.0);
+uniform vec4 lm0 = vec4(0.0);                          // meadow
+uniform vec4 lm1 = vec4(0.0);
+uniform vec4 lb0 = vec4(0.0);                          // bank
+uniform vec4 lb1 = vec4(0.0);
+uniform vec4 look_rf = vec4(0.6, 0.7, 0.5, 0.5);       // forest rules: litter under canopy, moss with moisture, mud when wet, rock on slopes
+uniform vec4 look_rm = vec4(0.45, 0.4, 0.35, 0.0);     // meadow rules: dry soil on convex ground, pebbles in flow, rock on slopes
+uniform sampler2D veg_tex : filter_linear, repeat_disable;   // Star massif: R canopy, G undergrowth, B grass density, A litter / moss wetness
+uniform float use_veg = 0.0;
+
+// The 8 layer weights of the turf at this pixel, and the share of the turf that takes the PBR ground (0 where the look map has neither forest nor meadow).
+// ---- Far canopy (I1-2 step 6): beyond ~600 m the forest weight of the look map shows crowns, not ground. From fr_farland.gdshader:15-54, albedo and normal only:
+// crown-sized blobs at two scales (14 m and 5 m), stand height classes (~80 m), hue jitter with the odd red or brown crown, clearings in meadow green.
+// No vertex change (the lab displaced vertices; the game never does: heights and feet stay exact). Simple on purpose: natural colours and clumped crown
+// masses, which is what the natural-painted trees (A189, style C) read as from far; the painted crown shapes themselves are tree brief painted-1.
+float fc_crowns(vec2 p) {
+	float stand = gp_vnoise(p * 0.012 + 3.0);
+	float big = gp_vnoise(p * 0.07) * 0.6 + gp_vnoise(p * 0.19) * 0.4;
+	return mix(0.35, 1.0, stand) * big;
+}
+
+// xyz = canopy albedo, w = clearing amount; tilt = crown relief for the normal (xz).
+vec4 far_canopy(vec2 p, float dist, out vec2 tilt) {
+	float cr = fc_crowns(p);
+	float r = gp_hash22(floor(p * 0.09)).x;
+	vec3 hue = vec3(0.85 + r * 0.3, 1.0, 0.8 + r * 0.2);
+	if (r < 0.06) {
+		hue = vec3(2.2, 0.9, 0.5);
+	} else if (r < 0.2) {
+		hue = vec3(1.35, 1.2, 0.6);
+	}
+	float clearing = smoothstep(0.64, 0.72, gp_vnoise(p * 0.018 + 7.0));
+	float k = 1.0 - smoothstep(1500.0, 3500.0, dist) * 0.8;   // the crown shading calms down with distance so it never moires
+	float shade = mix(1.0, 0.2 + 1.6 * cr, k);
+	vec3 forest = mix(vec3(0.09, 0.17, 0.05), vec3(0.16, 0.26, 0.07), gp_vnoise(p * 0.004)) * hue * shade;
+	vec3 meadow_c = vec3(0.24, 0.34, 0.11) * (0.8 + 0.4 * gp_vnoise(p * 0.05));
+	float e = 1.5;
+	vec2 g = vec2(fc_crowns(p + vec2(e, 0.0)) - cr, fc_crowns(p + vec2(0.0, e)) - cr);
+	tilt = -g * 3.0 * 0.8 * k;
+	return vec4(mix(forest, meadow_c, clearing), clearing);
+}
+
+vec4 look_at(vec2 xz) {
+	vec2 warp = (vec2(gp_vnoise(xz * 0.21), gp_vnoise(xz * 0.21 + 31.7)) - 0.5) * 2.0 * look_warp;
+	return texture(look_tex, (xz + warp + MAP_HALF) / (2.0 * MAP_HALF));
+}
+
+// Level of the standing water in the 3 x 3 cells around xz (-1e5 when there is none). level_tex holds a routing level on land too (a few cm over the ground),
+// so a cell only counts as water when the level is LIT_WATER_MIN_DEPTH over its own ground.
+const float LIT_WATER_MIN_DEPTH = 0.15;
+float water_level_near(vec2 xz) {
+	ivec2 c = ivec2(floor((xz + MAP_HALF) / MAP_CELL));
+	float best = -1.0e5;
+	for (int dj = -1; dj <= 1; dj++) {
+		for (int di = -1; di <= 1; di++) {
+			ivec2 q = clamp(c + ivec2(di, dj), ivec2(0), ivec2(MAP_N - 1));
+			float lv = texelFetch(level_tex, q, 0).r;
+			if (lv - map_h(q) > LIT_WATER_MIN_DEPTH) {
+				best = max(best, lv);
+			}
+		}
+	}
+	return best;
+}
+
+float ground_look_weights(vec2 xz, vec3 gn, float wet, vec4 em, vec4 lk, float wetband, out float lw[8]) {
+	vec4 vg = mix(vec4(0.0, 0.0, 1.0, 0.0), texture(veg_tex, (xz + MAP_HALF) / (MAP_CELL * float(MAP_N))), use_veg);
+	float forest = lk.r * (1.0 - lk.a * 0.85);
+	float meadow = max(lk.g, lk.r - forest);   // a cleared forest is a meadow
+	float tot = max(forest + meadow, 0.0001);
+	float fw = forest / tot;
+	float mw = 1.0 - fw;
+	float canopy = max(vg.r, lk.r);
+	float moist = max(wet, vg.a);
+	float patch = gp_vnoise(xz * 0.11 + 5.0);
+	float patch2 = gp_vnoise(xz * 0.37 + 11.0);
+	float steep_rock = smoothstep(0.93, 0.8, gn.y);
+	float convex = smoothstep(0.55, 0.8, em.a);
+	float flow = smoothstep(0.12, 0.5, em.r);
+	float dry = mix(0.0, 1.0 - vg.b, use_veg);
+	float lf[8] = float[8](lf0.x, lf0.y, lf0.z, lf0.w, lf1.x, lf1.y, lf1.z, lf1.w);
+	float lmm[8] = float[8](lm0.x, lm0.y, lm0.z, lm0.w, lm1.x, lm1.y, lm1.z, lm1.w);
+	float lbk[8] = float[8](lb0.x, lb0.y, lb0.z, lb0.w, lb1.x, lb1.y, lb1.z, lb1.w);
+	for (int i = 0; i < 8; i++) {
+		lw[i] = fw * lf[i] + mw * lmm[i];
+	}
+	// forest rules: litter thickest under canopy in patches, moss on moisture, mud on wet ground, rock on slopes
+	lw[6] *= (0.35 + 0.65 * smoothstep(0.25, 0.75, patch)) * mix(1.0, 0.4 + 0.6 * canopy, look_rf.x);
+	lw[1] *= 0.75 + 0.5 * patch2;
+	lw[3] += fw * look_rf.y * (smoothstep(0.2, 0.7, moist) * 0.5 + smoothstep(0.62, 0.8, patch2) * 0.25);
+	lw[4] += fw * look_rf.z * smoothstep(0.3, 0.7, wet) * 0.5;
+	lw[2] += fw * look_rf.w * steep_rock;
+	// meadow rules: grass in patches, dry soil on convex ground and where the grass map is thin, pebbles in flow lines, rock on slopes
+	lw[0] *= 0.8 + 0.4 * smoothstep(0.2, 0.8, patch);
+	lw[7] += mw * (look_rm.x * convex * (0.4 + 0.6 * patch2) + 0.35 * dry);
+	lw[5] += mw * look_rm.y * flow * 0.6;
+	lw[2] += mw * look_rm.z * steep_rock;
+	// bank: mud and pebbles take over, with the same height blend as everything else
+	float bank = max(lk.b * smoothstep(0.0, 0.5, lk.b), wetband);
+	for (int i = 0; i < 8; i++) {
+		lw[i] = mix(lw[i], lbk[i], bank * 0.85);
+	}
+	return clamp(max(lk.r, lk.g) * 1.0 + step(0.01, bank), 0.0, 1.0);
+}
+
 const float LIT_ROUGH_MEADOW = 0.85;
 const float LIT_ROUGH_ROCK = 0.75;
 const float LIT_ROUGH_SAND = 0.9;
@@ -49,6 +162,8 @@ vec3 rock_albedo(vec3 base, RockTex r, float steep, float cavity, vec3 wpos, flo
 
 void fragment() {
 	vec2 xz = wp.xz;
+	vec2 dxz = dFdx(xz);
+	vec2 dyz = dFdy(xz);
 	float dist0 = distance(wp, CAMERA_POSITION_WORLD);
 	vec3 gn = terrain_normal(xz, dist0);
 	if (rock_debug > 0) {
@@ -75,9 +190,35 @@ void fragment() {
 	ScreeTex st;
 	float fan = max(smoothstep(0.25, 0.75, rl.b), smoothstep(0.35, 0.85, em.g) * smoothstep(0.7, 0.9, gn.y));
 	bool have_rock = terrain_weights(gn, steep, wet_rock, sb.g, dist, mc, xz, true, em, fan, w, rt, st);
+	vec4 look_v = ground_pbr ? look_at(xz) : vec4(0.0);
+	float wetband = 0.0;       // wet bank band (fr_wet) around standing water, 1 under it
+	float bed_depth = 0.0;     // metres of water over this ground
+	if (ground_pbr && dist0 < 150.0) {
+		float lvl = water_level_near(xz);
+		if (lvl > -1.0e4) {
+			float tan_slope = sqrt(max(1.0 - gn.y * gn.y, 0.0)) / max(gn.y, 0.2);
+			wetband = fr_wet(wp.y - lvl, tan_slope, gp_vnoise(xz * 0.9), 0.15, 0.6);
+			bed_depth = max(lvl - wp.y, 0.0);
+		}
+	}
 	vec3 meadow = vec3(0.0);
+	vec2 pbr_tilt = vec2(0.0);
+	float pbr_rough = LIT_ROUGH_MEADOW;
+	float pbr_share = 0.0;
 	if (w[0] + sb.g > 0.001) {
 		meadow = meadow_albedo(xz);
+		if (ground_pbr) {
+			float lw[8];
+			pbr_share = ground_look_weights(xz, gn, wet, em, look_v, wetband, lw);
+			if (pbr_share > 0.001) {
+				vec3 g_alb;
+				float g_h;
+				gp_shade(xz, dxz, dyz, dist0, gn.y, lw, g_alb, pbr_tilt, pbr_rough, g_h);
+				meadow = mix(meadow, g_alb, pbr_share);
+				pbr_tilt *= pbr_share;
+				pbr_rough = mix(LIT_ROUGH_MEADOW, pbr_rough, pbr_share);
+			}
+		}
 	}
 	float turf_slope = smoothstep(0.74, 0.94, gn.y);
 	float w_meadow = w[0] * turf_slope;
@@ -115,7 +256,9 @@ void fragment() {
 	vec3 land = w_meadow * meadow + w_rock * rock_c + w_soil * soil_c + w[2] * scree_c + w[3] * volc_c + w[4] * sand_c + w[5] * snow_c;
 	float toe = fan * smoothstep(SCREE_TOE_SLOPE - 0.05, SCREE_TOE_SLOPE + 0.04, gn.y) * smoothstep(0.55, 0.7, landNoise(xz * 0.21)) * smoothstep(0.0, 0.25, w[0]) * w[2];
 	land = mix(land, meadow, max(sb.g, toe * 0.7));
-	float bank = smoothstep(0.22, 0.5, wet) * (1.0 - w[5]) * (1.0 - steep);
+	float meadow_share = clamp(w_meadow + (1.0 - w_meadow) * max(sb.g, toe * 0.7), 0.0, 1.0);
+	tilt += meadow_share * vec3(pbr_tilt.x, 0.0, pbr_tilt.y);
+	float bank = smoothstep(0.22, 0.5, wet) * (1.0 - w[5]) * (1.0 - steep) * (1.0 - 0.85 * pbr_share);   // the PBR mud and pebbles dominate the banks
 	if (bank > 0.01) {
 		PhMat bg = ph_material(PH_SCREE, PH_MEAN_SCREE, mc, PH_TILE_SCREE * 1.3, dist, vec2(0.47, 0.77), false);
 		PhMat bs = ph_material(PH_SEDIMENT, PH_MEAN_SEDIMENT, mc, PH_TILE_SEDIMENT, dist, vec2(0.23, 0.59), false);
@@ -129,16 +272,34 @@ void fragment() {
 	land = mix(vec3(dot(land, vec3(0.2126, 0.7152, 0.0722))), land, mix(1.0, 0.7, smoothstep(1.0, 14.0, dist0)));
 
 	float rock_share = clamp(w_rock + w[2] + w[3], 0.0, 1.0);
-	float rough = mix(LIT_ROUGH_MEADOW, LIT_ROUGH_ROCK, rock_share);
+	float rough = mix(mix(LIT_ROUGH_MEADOW, pbr_rough, meadow_share), LIT_ROUGH_ROCK, rock_share);
 	rough = mix(rough, LIT_ROUGH_SAND, w[4]);
 	rough = mix(rough, LIT_ROUGH_SNOW, w[5]);
 	rough -= LIT_WET_ROUGH * smoothstep(0.0, 0.4, wet);
+	if (ground_pbr && dist0 > 500.0) {
+		float fk = smoothstep(600.0, 900.0, dist0) * look_v.r * (1.0 - steep) * smoothstep(0.7, 0.9, gn.y);
+		if (fk > 0.001) {
+			vec2 c_tilt;
+			vec4 cc = far_canopy(xz, dist0, c_tilt);
+			land = mix(land, cc.rgb, fk * (1.0 - 0.7 * look_v.a));
+			tilt += fk * vec3(c_tilt.x, 0.0, c_tilt.y);
+			rough = mix(rough, 0.95, fk);
+		}
+	}
+	if (ground_pbr) {
+		land = fr_wet_albedo(land, wetband);
+		rough = fr_wet_roughness(rough, wetband);
+	}
 	vec3 n = normalize(gn + tilt);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ALBEDO = godot_albedo(land);   // identity outside Compatibility
 	ROUGHNESS = clamp(rough, 0.05, 1.0);
 	AO = 1.0 - 0.6 * cavity;
 	AO_LIGHT_AFFECT = 0.4;
+	if (ground_pbr && bed_depth > 0.02) {
+		// Caustics on the bed under shallow water: sun light only (night and a low sun fade them out)
+		EMISSION = land * fr_bed_caustics(xz, bed_depth, TIME, clamp(sun_dir.y * 2.0, 0.0, 1.0)) * 0.6;
+	}
 	if (lod_debug > 0.5) {
 		ALBEDO = godot_albedo(mix(land, lod_color, 0.7));
 	}

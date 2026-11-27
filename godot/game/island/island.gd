@@ -6,6 +6,7 @@ const FrameProfile := preload("res://devtools/frame_profile.gd")
 
 const Look := preload("res://game/island/look.gd")
 const WorldLight := preload("res://game/island/world_light.gd")
+const LookMap := preload("res://game/island/look_map.gd")
 const EnvironmentFactory := preload("res://game/island/environment.gd")
 const TerrainChunks := preload("res://game/island/terrain_chunks.gd")
 const Water := preload("res://game/island/water.gd")
@@ -244,7 +245,10 @@ func build() -> void:
 		terrain_chunks = TerrainChunks.new()
 		terrain_chunks.name = "Terrain"
 		add_child(terrain_chunks)
-		terrain_chunks.build(data)
+		var baked_look := {}
+		if RenderTier.lit():
+			baked_look = await _offload(func() -> Dictionary: return LookMap.bake(data))   # the engine-lit terrain's look map (pure data, worker)
+		terrain_chunks.build(data, baked_look)
 		var tier0: int = terrain_chunks.tier
 		_frame_phase = "terrain_meshes"
 		await _slice()

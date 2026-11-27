@@ -153,10 +153,9 @@ vec3 gp_macro(vec2 wxz, float ny) {
 }
 
 // The per-pixel material: the GP_MAX_LAYERS strongest of the 8 layer weights, sampled, height-blended, with macro variation.
-// lw: layer weights (need not sum to 1). Out: linear albedo, the world-space tilt to add to the macro normal (xz), roughness, blended height 0..1.
-void gp_shade(vec2 wxz, float dist, float ny, float lw[8], out vec3 albedo, out vec2 tilt, out float rough, out float height) {
-	vec2 dwx = dFdx(wxz);
-	vec2 dwy = dFdy(wxz);
+// lw: layer weights (need not sum to 1). dwx / dwy: dFdx / dFdy of wxz, taken by the caller in uniform control flow (the layer count differs per pixel).
+// Out: linear albedo, the world-space tilt to add to the macro normal (xz), roughness, blended height 0..1.
+void gp_shade(vec2 wxz, vec2 dwx, vec2 dwy, float dist, float ny, float lw[8], out vec3 albedo, out vec2 tilt, out float rough, out float height) {
 	int sel_i[GP_MAX_LAYERS];
 	float sel_w[GP_MAX_LAYERS];
 	float rest[8];
