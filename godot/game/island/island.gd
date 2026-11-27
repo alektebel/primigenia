@@ -208,6 +208,7 @@ func build() -> void:
 	Clouds.apply(Game.settings.get("weather", ""))
 	world_env = WorldEnvironment.new()
 	world_env.environment = EnvironmentFactory.make_environment()
+	RenderTier.apply_world_environment(world_env.environment)   # engine-lit tier only (CPORE_LIT, Forward+)
 	add_child(world_env)
 	sun = EnvironmentFactory.make_sun()
 	add_child(sun)

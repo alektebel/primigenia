@@ -17,6 +17,9 @@ const CREATURE_SUN_COLOR := Color(1.0, 0.812, 0.604)   # #ffcf9a, sRGB bytes of 
 const CREATURE_SUN_ENERGY := 4.4
 const CREATURE_AMBIENT_COLOR := Color(0.62, 0.75, 0.92)
 const CREATURE_AMBIENT_ENERGY := 1.5
+# Engine-lit (Forward+ high tier, I1) scale of the same lights: the lab's values (forest-real fr_env.gd). Starting values, retuned by the owner on the RTX.
+const HQ_SUN_ENERGY := 1.0
+const HQ_EXPOSURE := 0.85
 const GRASS := Vector3(1.03, 0.96, 0.86)
 const SH_K := 0.42                               # 1 - 0.58 * 1
 const AIR_DENSITY := 0.00052
