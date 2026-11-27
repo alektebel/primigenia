@@ -76,6 +76,7 @@ func _run() -> void:
 	var destination: Vector2 = island.first_loop_sites.raider.pos
 	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "run": true, "sprint": true}
 	await walk_to(destination, 2.0, 5000, func(): return int(state().active) >= 0)
+	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "run": false, "sprint": false}     # a player lets go of Shift: held, it keeps spending the fight's stamina
 	if int(state().active) >= 0:
 		loop_fight = tick()
 		sui.select_id(int(state().active) + 1)
@@ -106,9 +107,9 @@ func _loop_break_nest() -> void:
 	var mound_id := 3202
 	var dna0 := int(state().social.dna_balance)
 	var nest: Dictionary = {}
-	while tick() - started <= 6000:
+	while tick() - started <= 6000 and not game.stage.paused:     # paused here = the lineage ended (no eggs left): the run is over
 		if int(state().active) >= 0:
-			await _fight_out(tick())
+			await _fight_catching_breath()
 			continue
 		nest = _mound()
 		if nest.is_empty() or str(nest.state) == "broken":
@@ -141,6 +142,21 @@ func _loop_break_nest() -> void:
 	print("first_loop nest seed=%d break_tick=%d bites_ordered=%d dna_gain=%d" % [seed_n, loop_nest, loop_bites, int(state().social.dna_balance) - dna0])
 
 const V_ATTACK_ORDER := 5
+
+## Like first_quest_e2e's `_fight_out`, but a player out of breath stops pressing (any press spends or restarts the regen delay: two exhausted
+## fighters that keep pressing stand 17 m apart for 5000 ticks) and lets the stamina come back before the next bite.
+func _fight_catching_breath() -> void:
+	var f0 := tick()
+	while int(state().active) >= 0 and tick() - f0 < 900:
+		var id := int(state().active) + 1
+		if sui.selected_id != id:
+			sui.select_id(id)
+		ui.set_mode(&"attack")
+		if float(me().stamina) > 12.0:
+			ui._press(0)
+		if float(me().hp) < 25.0:
+			sui._send({"verb": 6}, "flee")
+		await frames(6)
 
 func _mound() -> Dictionary:
 	for n in state().get("nests", []):

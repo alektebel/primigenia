@@ -31,3 +31,6 @@ GDScript: `test_first_loop.gd` gets the nest in state JSON and the hp bar model;
 
 ## Gates
 `make test`, `godot-test`, `devtools`, `actions`, `play-test`, soak 5 min, e2e first quest (`first_loop=false`) and first loop 1/7/42 with the new row **nest broken** printed (band checked in FL5). Godot rules: software GL, `--audio-driver Dummy`, `timeout`, `nice -n 10`, kill by recorded pid only. Commit WIP before stopping.
+
+## Results (2026-11-27)
+See `docs/evidence/first-loop/fl2-results.md`. C and Godot suites pass; the first-loop e2e nest step fails on seeds 1/7/42 (lone bot dies to the five raiders; needs FL7 siblings or an owner decision).
