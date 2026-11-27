@@ -39,7 +39,7 @@ Draw calls are 2000-3800, over the 1500 (high tier) of the plan: it is round 1's
   | 5 stream bank | 0.198 | 0.176 |
   | 7 forest floor | 0.096 | 0.084 |
   Not worse on any preset.
-- **Popping** (`fr_pop.gd` dolly + `measure.py pop`, 480x270, 30 frames, centre luminance): POPRESULT
+- **Popping** (`fr_pop.gd` dolly + `measure.py pop`, 480x270, 30 frames, centre luminance): grass fade (40-57 m) max per-frame change **0.0107** (mean 0.0033); tree hi -> mid dither band (130-170 m) max **0.0152** (mean 0.0030); target < 0.06, met. The mid -> far band was not run.
 - **Water data**: pond (-10.8, 95.0), 30 x 18 m, 1.5 m deep, surface 8.54 m; 16,000 water triangles in 15 chunks; three 0.45 m cascade drops; rock foam from 109 boulders along the stream and round the pond.
   Same seed, deterministic generator (the round-1 data regenerates byte-identical with `cmp`): only 14,804 height cells (1.4 %) differ from round 1, all within about 12 m of the water band (max 4.2 m, the pond bowl); the island's shape is untouched.
 
