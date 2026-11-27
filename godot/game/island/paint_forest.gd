@@ -23,11 +23,13 @@ var chunks_total := 0
 var chunks_applied := 0
 var instances := {}            # archetype -> instance count
 var tier := 2
-var _jobs: Array = []          # WorkerThreadPool task ids
+var _jobs: Array = []          # chunks still to apply: [chunk, record]
+var _task := -1                # the WorkerThreadPool task id of the plan (always waited for: an unwaited task aborts the engine at exit)
 var _results: Array = []
 var _mutex := Mutex.new()
 var _pending := 0
 var _holders := {}
+var _kit := {}                 # meshes, materials and textures of PaintTree (owned here, freed with the node)
 
 # ------------------------------------------------------------------ keep-outs and the forest weight (pure functions)
 
@@ -191,17 +193,25 @@ func build(data, world_seed: int, nest: Vector2, tier_in: int, threaded: bool = 
 	for arch in PaintTree.ARCHETYPES:
 		for v in int(PaintTree.VARIANTS[arch]):
 			for lod in PaintTree.lods(arch):
-				PaintTree.mesh(arch, v, lod, tier)
+				PaintTree.mesh(arch, v, lod, tier, _kit)
 	var density := 1.0 if tier == 2 else (0.85 if tier == 1 else 0.6)    # light tier: fewer trees (plan 6)
 	if not threaded:
 		_accept(plan(data, world_seed, nest, density))
 		return
 	_pending = 1
-	WorkerThreadPool.add_task(func() -> void:
+	_task = WorkerThreadPool.add_task(func() -> void:
 		var res := plan(data, world_seed, nest, density)
 		_mutex.lock()
 		_results.append(res)
 		_mutex.unlock())
+
+func _collect() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+
+func _exit_tree() -> void:
+	_collect()
 
 func _accept(res: Dictionary) -> void:
 	for chunk in res:
@@ -218,6 +228,7 @@ func _process(_dt: float) -> void:
 		_mutex.unlock()
 		for res in got:
 			_pending -= 1
+			_collect()
 			_accept(res)
 	if not _jobs.is_empty():
 		var job: Array = _jobs.pop_back()
@@ -236,6 +247,7 @@ func settle() -> void:
 		_mutex.unlock()
 		for res in got:
 			_pending -= 1
+			_collect()
 			_accept(res)
 		OS.delay_msec(5)
 	while not _jobs.is_empty():
@@ -287,10 +299,10 @@ func apply_chunk(chunk: Vector2i, rec: Dictionary) -> void:
 				continue
 			var vin: Vector2 = rg[0]
 			var vout: Vector2 = rg[1]
-			holder.add_child(_mmi(PaintTree.mesh(arch, v, lod, tier), buf, aabb, true, maxf(vin.x - margin, 0.0) if lod != PaintTree.HI else 0.0, vout.y + margin))
+			holder.add_child(_mmi(PaintTree.mesh(arch, v, lod, tier, _kit), buf, aabb, true, maxf(vin.x - margin, 0.0) if lod != PaintTree.HI else 0.0, vout.y + margin))
 	var far_end: float = PaintTree.RANGES[tier].far
 	for arch in far_bufs:
 		var rg := PaintTree.lod_ranges(arch, PaintTree.FAR, tier)
-		holder.add_child(_mmi(PaintTree.mesh(arch, 0, PaintTree.FAR, tier), far_bufs[arch], aabb, false, maxf((rg[0] as Vector2).x - margin, 0.0), far_end + margin))
+		holder.add_child(_mmi(PaintTree.mesh(arch, 0, PaintTree.FAR, tier, _kit), far_bufs[arch], aabb, false, maxf((rg[0] as Vector2).x - margin, 0.0), far_end + margin))
 	chunks_applied += 1
 	_holders[chunk] = holder

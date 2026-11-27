@@ -1,7 +1,7 @@
 extends SceneTree
 ## PW-1 evidence: stills and counts of the painted forest ring in the real greybox valley, software GL only.
 ##   LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy --resolution 960x540 --path godot \
-##     --script res://game/tests/paint_trees_stills.gd -- <out dir> [seed=7] [trees=off] [shots=eye,m30,crest]
+##     --script res://game/tests/paint_trees_stills.gd -- <out dir> [seed=7] [trees=off] [quality=high] [shots=eye,m30,crest]
 ## Writes <name>.jpg per shot and metrics.json (draw calls, primitives, tree counts). trees=off is the baseline without the painted forest.
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
 
@@ -12,6 +12,7 @@ func _run() -> void:
 	var out_dir := "/tmp/paint-trees"
 	var seed_n := 7
 	var trees := true
+	var game_quality := "auto"
 	var want := ["eye", "m30", "crest"]
 	var user := OS.get_cmdline_user_args()
 	if user.size() > 0:
@@ -19,6 +20,8 @@ func _run() -> void:
 	for a in user:
 		if a.begins_with("seed="):
 			seed_n = int(a.substr(5))
+		if a.begins_with("quality="):
+			game_quality = a.substr(8)
 		if a == "trees=off":
 			trees = false
 		if a.begins_with("shots="):
@@ -32,6 +35,7 @@ func _run() -> void:
 	game.settings.seed = seed_n
 	game.settings.grass = 60000
 	game.settings.paint_trees = trees
+	game.settings.quality = game_quality   # auto resolves to the light tier on software GL; the RTX is `high`
 	var entry := TerrainCache.load_entry(TerrainCache.game_params(seed_n, "greybox"))
 	if entry.is_empty():
 		entry = TerrainCache.build(TerrainCache.game_params(seed_n, "greybox"), CporeTerrain.new())
@@ -102,7 +106,7 @@ func _run() -> void:
 	if island.paint_forest != null:
 		metrics["instances"] = island.paint_forest.instances
 		metrics["chunks"] = island.paint_forest.chunks_applied
-	metrics["tex_generated_bytes"] = PaintTree.generated_texture_bytes()
+	metrics["tex_generated_bytes"] = PaintTree.generated_texture_bytes(island.paint_forest._kit) if island.paint_forest != null else 0
 	metrics["renderer"] = RenderingServer.get_current_rendering_method()
 	var f := FileAccess.open(out_dir.path_join("metrics.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(metrics, "  "))

@@ -18,6 +18,7 @@ var setup_signature := []
 var counts := {}
 var records := []
 var lod_scale := 1.0
+var paint_kit := {}      # PaintTree meshes of the painted routes (owned here)
 
 func geometry(id: String, variant: int, close: bool) -> ArrayMesh:
 	var woody: bool = recipe.get(id, {}).get("form", "") in ["tree", "shrub"]
@@ -41,7 +42,7 @@ func geometry(id: String, variant: int, close: bool) -> ArrayMesh:
 		mesh.surface_set_material(0, material)
 	elif PAINTED.has(id) and not (Game.settings.get("paint_trees", true) == false):
 		var arch: String = PAINTED[id]
-		mesh = PaintTree.ranged_mesh(arch, variant % int(PaintTree.VARIANTS[arch]), not close, NEAR[tier] * lod_scale, FAR[tier] * lod_scale)
+		mesh = PaintTree.ranged_mesh(arch, variant % int(PaintTree.VARIANTS[arch]), not close, NEAR[tier] * lod_scale, FAR[tier] * lod_scale, paint_kit)
 	else:
 		var r: Dictionary = recipe[id].duplicate()
 		if variant == 0 and r.has("sheltered_colour"):

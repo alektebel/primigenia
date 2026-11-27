@@ -21,11 +21,12 @@ func _init() -> void:
 	floor_mi.mesh = plane
 	var fm := StandardMaterial3D.new(); fm.albedo_color = Color(0.18, 0.25, 0.08); floor_mi.material_override = fm
 	root.add_child(floor_mi)
+	var kit := {}
 	var x := -22.0
 	for arch in ["P1", "B1", "S1", "X1"]:
 		for lod in PaintTree.lods(arch):
 			var mi := MeshInstance3D.new()
-			mi.mesh = PaintTree.mesh(arch, 0, lod, 2)
+			mi.mesh = PaintTree.mesh(arch, 0, lod, 2, kit)
 			var h := 16.0 if arch == "P1" else (9.0 if arch == "B1" else 3.0)
 			mi.scale = Vector3(h, h, h)
 			mi.position = Vector3(x, 0, 0)

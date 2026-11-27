@@ -242,13 +242,14 @@ static func _snag(b: MB, rng: RandomNumberGenerator, detail: int) -> void:
 
 # ------------------------------------------------------------------ textures (generated at load, cached)
 
-static var _tex_cache := {}
+## Caches live in a `kit` Dictionary the caller owns (a node's member), not in static variables: static resources freed at engine exit
+## after the RenderingServer crashed the headless e2e at shutdown. A fresh `{}` just means no caching.
 
 ## Broadleaf tip card (three pointed leaves fanned from the base) or the pine needle star. Alpha only.
-static func leaf_texture(pine: bool) -> ImageTexture:
+static func leaf_texture(pine: bool, kit: Dictionary = {}) -> ImageTexture:
 	var key := "leaf_%s" % pine
-	if _tex_cache.has(key):
-		return _tex_cache[key]
+	if kit.has(key):
+		return kit[key]
 	var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
 	for y in 128:
 		for x in 128:
@@ -286,14 +287,14 @@ static func leaf_texture(pine: bool) -> ImageTexture:
 			img.set_pixel(x, y, Color(1, 1, 1, 1.0 if inside else 0.0))
 	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
-	_tex_cache[key] = tex
+	kit[key] = tex
 	return tex
 
 ## Far silhouette: stacked blobs (or tiers for pines) and a trunk. R = 0 on the trunk, so the shader paints it as bark.
-static func far_texture(pine: bool) -> ImageTexture:
+static func far_texture(pine: bool, kit: Dictionary = {}) -> ImageTexture:
 	var key := "far_%s" % pine
-	if _tex_cache.has(key):
-		return _tex_cache[key]
+	if kit.has(key):
+		return kit[key]
 	var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
 	for y in 128:
 		for x in 128:
@@ -312,20 +313,19 @@ static func far_texture(pine: bool) -> ImageTexture:
 			img.set_pixel(x, y, Color(0 if trunk and not inside else 1, 1, 1, 1 if inside or trunk else 0))
 	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
-	_tex_cache[key] = tex
+	kit[key] = tex
 	return tex
 
 ## Bytes of texture memory this class has generated (RGBA8 with mips = 4/3 of the base level), for the evidence counts.
-static func generated_texture_bytes() -> int:
+static func generated_texture_bytes(kit: Dictionary) -> int:
 	var total := 0
-	for key in _tex_cache:
-		var t: ImageTexture = _tex_cache[key]
-		total += int(t.get_width() * t.get_height() * 4 * 4.0 / 3.0)
+	for key in kit:
+		if kit[key] is ImageTexture:
+			var t: ImageTexture = kit[key]
+			total += int(t.get_width() * t.get_height() * 4 * 4.0 / 3.0)
 	return total
 
 # ------------------------------------------------------------------ meshes with materials (cached)
-
-static var _mesh_cache := {}
 
 static func lods(arch: String) -> Array:
 	return [HI, MID, FAR] if (arch == P1 or arch == B1) else [HI]   # bushes and snags are small: one mesh, gone at the bush range
@@ -341,12 +341,12 @@ static func lod_ranges(arch: String, lod: int, tier: int) -> Array:
 		return [r.hi, r.mid]
 	return [r.mid, Vector2(1e5, 1e5 + 1.0)]
 
-static func _make(arch: String, v: int, detail: int, rg_in: Vector2, rg_out: Vector2) -> ArrayMesh:
+static func _make(arch: String, v: int, detail: int, rg_in: Vector2, rg_out: Vector2, kit: Dictionary = {}) -> ArrayMesh:
 	var m := build(arch, v, detail)
 	var mat := ShaderMaterial.new()
 	var pine := arch == P1
 	mat.shader = SHADER
-	mat.set_shader_parameter("leaf_tex", far_texture(pine) if detail == 0 else leaf_texture(pine))
+	mat.set_shader_parameter("leaf_tex", far_texture(pine, kit) if detail == 0 else leaf_texture(pine, kit))
 	mat.set_shader_parameter("pine", pine)
 	mat.set_shader_parameter("bark_tex", BARK_PINE if pine else BARK_BROAD)
 	mat.set_shader_parameter("lod_in_start", rg_in.x)
@@ -357,30 +357,30 @@ static func _make(arch: String, v: int, detail: int, rg_in: Vector2, rg_out: Vec
 	return m
 
 ## One cached mesh (with its ShaderMaterial) per archetype, variant, LOD and tier. Far has one mesh per archetype (variant 0).
-static func mesh(arch: String, variant: int, lod: int, tier: int) -> ArrayMesh:
+static func mesh(arch: String, variant: int, lod: int, tier: int, kit: Dictionary = {}) -> ArrayMesh:
 	var v := 0 if lod == FAR else variant
 	var key := [arch, v, lod, tier]
-	if _mesh_cache.has(key):
-		return _mesh_cache[key]
+	if kit.has(key):
+		return kit[key]
 	var rg := lod_ranges(arch, lod, tier)
 	var detail := (1 if arch == S1 else 2) if lod == HI else (1 if lod == MID else 0)   # the lab's bush is its detail-1 mesh (200 triangles)
-	var m := _make(arch, v, detail, rg[0], rg[1])
-	_mesh_cache[key] = m
+	var m := _make(arch, v, detail, rg[0], rg[1], kit)
+	kit[key] = m
 	return m
 
 ## For the Star massif flora (island_props.gd), whose batches have their own distances: the close mesh (Hi) fades out over the last 15 %
 ## of `near`, the outer mesh (Mid) fades in there and out over the last 8 % of `far`.
-static func ranged_mesh(arch: String, variant: int, outer: bool, near: float, far: float) -> ArrayMesh:
+static func ranged_mesh(arch: String, variant: int, outer: bool, near: float, far: float, kit: Dictionary = {}) -> ArrayMesh:
 	var key := ["r", arch, variant, outer, near, far]
-	if _mesh_cache.has(key):
-		return _mesh_cache[key]
+	if kit.has(key):
+		return kit[key]
 	var fade_in := Vector2(near * 0.85, near)
 	var m: ArrayMesh
 	if outer:
-		m = _make(arch, variant, 1, fade_in, Vector2(far * 0.92, far))
+		m = _make(arch, variant, 1, fade_in, Vector2(far * 0.92, far), kit)
 	else:
-		m = _make(arch, variant, 1 if arch == S1 else 2, Vector2.ZERO, fade_in)
-	_mesh_cache[key] = m
+		m = _make(arch, variant, 1 if arch == S1 else 2, Vector2.ZERO, fade_in, kit)
+	kit[key] = m
 	return m
 
 static func triangles(m: Mesh) -> int:

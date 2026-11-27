@@ -32,10 +32,11 @@ func run(t) -> void:
 	for arch in ["P1", "B1"]:
 		t.eq(PaintTree.triangles(PaintTree.build(arch, 0, 0)), 6, "%s far is three crossed quads" % arch)
 	# texture sizes: one 128 px RGBA mip chain each (4 textures), well inside the 5 MB budget
+	var kit := {}
 	for pine in [true, false]:
-		PaintTree.leaf_texture(pine)
-		PaintTree.far_texture(pine)
-	t.check(PaintTree.generated_texture_bytes() < 1_000_000, "generated tree textures %d bytes" % PaintTree.generated_texture_bytes())
+		PaintTree.leaf_texture(pine, kit)
+		PaintTree.far_texture(pine, kit)
+	t.check(PaintTree.generated_texture_bytes(kit) < 1_000_000, "generated tree textures %d bytes" % PaintTree.generated_texture_bytes(kit))
 	# LOD cross-fades: the outgoing end of one LOD is the incoming end of the next
 	for tier in 3:
 		var hi_rg := PaintTree.lod_ranges("P1", PaintTree.HI, tier)
