@@ -1183,6 +1183,7 @@ func _click_ground(allow_pick: bool, mouse: Vector2, follow: bool = false) -> vo
 			player_input.set_destination(Vector2(hit.x, hit.z))
 			ground_marks.move_marker(hit)
 
+const NEST_BITE_FROM := 8.0    # the bite order walks in a straight line (no planner): from farther, a click on the mound walks there by the planner (GO) first
 const NEST_CLICK_R := 3.0   # FL2: a click this close to a standing raider mound bites it (the player walks there; C refuses a far one)
 
 ## FL2: a ground click on a living mound orders a bite on it (ATTACK on target 3200+k with the bite, move 0). Returns true when it did.
@@ -1191,6 +1192,8 @@ func _click_nest(hit: Vector3) -> bool:
 		if str(n.get("state", "")) != "alive" or float(n.get("hp_max", 0.0)) <= 0.0:
 			continue
 		if Vector2(hit.x - float(n.x), hit.z - float(n.z)).length() <= NEST_CLICK_R:
+			if Vector2(player_pos.x - float(n.x), player_pos.z - float(n.z)).length() > NEST_BITE_FROM:
+				return false     # too far for a straight walk into the hollow: the click walks there by the planner first
 			player_input.clear_destination()
 			stage_ui._send({"verb": 5, "target": int(n.id), "move": 0}, "bite nest")
 			return true
