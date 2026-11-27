@@ -1,84 +1,45 @@
 # Status
 
-Updated 2026-11-26. Session: FL1 implementation in `game/first-loop-1`; prior project handoff retained below. Rewritten at the end of every session; keep it to one page. **Resume rule:** the owner asked to stop at 93% of the weekly Claude quota and resume from this file.
+Updated 2026-11-27 (session wrap-up, owner shutting the PC down). Rewritten at the end of every session; keep it to one page. **Resume rule:** stop at 93 % of the weekly Claude quota and resume from this file. Older history: git log of this file.
 
-## FL1 handoff — implementation present, NOT owner-passed
+## Focus: the alpha (A177, A178), `docs/plans/alpha.md`
+Prologue on the dressed valley + first biome, 45-60 min, Windows and Linux, private itch.io page after the owner's fast-mode fun gate. Pillars: `docs/VISION.md` (new, draft for the owner to mark up; length targets: main path 6 h, everything 20 h, v1 3-5 h). Lanes and dates: alpha.md "Queue and timeline" (itch.io alpha about 2026-12-10..14).
 
-`game/first-loop-1`, brief `docs/briefs/first-loop-1.md`, tracker **FL1**. Steps 0–7 implemented tests first: greybox + loader/look, four-legged bite-only starter, jaws ownership, loop/save compatibility, geometric nest search, bounded roster, visual markers/icons, real-verb e2e with input replay. Detailed numbers/files/limits: `docs/evidence/first-loop/README.md`; maps + `fl1-metrics.json` alongside it. Both sites 75m on seeds 1/7/42, no fallback; friend/fight ticks 954/1885, 706/1344, 888/1797. Star finds no qualifying pair (report only; FL5).
+## Merged this session (main `claude/v0.1-restore`)
+fix/fl1-suites b7f02f69 (A173), game/first-loop-6a e57f2078 (closed valley, pass, ledge, sinkhole; A174; godot-test 2700/0 after merge). Docs: DESIGN A173-A178, VISION.md, plans/alpha.md, AGENTS.md points to VISION.
 
-Checks: full M0 2621/0, final focused FL1 147/0, play 247/0, devtools 1798/0, old first-quest e2e 31/0 on each seed, island-pack-check passed. First-loop make e2e 18/0 per seed with matching replay hashes. Native routes finished 294/294, 293/294, 294/294 on seeds 1/7/42; the documented seed-7 shard-2 return failure reproduces. Standard `make test` is blocked by sandbox rejection of its 32-bit senses executable; native senses/climate pass.
+## In flight (each agent was told to commit WIP; restart fresh agents from the brief if a report never arrived)
+| Branch / worktree | What | State |
+|---|---|---|
+| `game/first-loop-2` / first-loop-2 | FL2 breakable raider nest (snapshot 18, event 34) | WIP 61342fe6 committed by Claude at wrap-up (agent gone); needs final e2e rerun seeds 1/7/42, then owner tries it |
+| `sim/speeds` / speeds | faceoff-1: speeds 1.98/6.01/9.01 m/s, M 2.16, path speed cap (`cp_steer_path_speed`); routes 294/293/294 | done; 1 play-test fail (pounce impact 6 frames early) handed to faceoff-2; merges **together** with face-off |
+| `sim/faceoff` / faceoff (from sim/speeds) | faceoff-2: face-off rules in C (snapshot 19, CP_STAGE_VERSION 6, event 37 unused; flag CP_STAGE_FLAG_NO_FACEOFF = old rules), spit 16 m, charge from 20 m (A174), Garfio hp 1.088 + join base 24: alone 47.5 %, 1 friend 76.5 %, idle+friend 8.5 %; FO1 player facing-away 0 %, backward 0 %, edge exits 0; `make faceoff-test` in make test | **WIP 5eb39fa4** (libcpore builds). Open: expose `cp_combat_move_ticks` in cpore_world.cpp → action_feed.gd; pounce fix (hold impact tau for dash moves until the C hit, action_layer.gd); full gates; Golden change (world-* hashes, 9 scenarios); mirror balance (starter bite ~10 % weaker without momentum damage: owner decides); wild spitters still face away 14-57 % (faceoff-3) |
+| `lab/biome-look-1` / biome-look-1 | mesa/canyon lab (Codex), not alpha | committed bd23277b..9e0c00ba; shape within 0.03 mm, 409.6 px/m; no rendered stills (Xvfb failed in Codex); 20 commits behind main; owner: `godot --path godot/labs/forest_real --rendering-method forward_plus res://bl_play.tscn`, keys 1-6, F3 |
+| `dev/alpha-tools` / alpha-tools | AL-0 `--fast` (2x, beat timers, `fast hatch/befriend/raider/pass`), AL-5 `make bench` (old core bench is `make core-bench`) | committed 53ba9973; godot-test 2700/0, devtools 1876/0, alpha-tools-test 0 fails; counters real under a renderer; owner tries fast mode and runs the bench, then merge |
+| `look/i1-1-tier` / i1-1-tier (from dev/alpha-tools) | I1-1: engine-lit Forward+ tier, grey switch, bench GPU ms | worktree ready 49f89b47 (plan merged, .so copied); steps 0-7 not started: next agent starts here |
+| `plan/i1` / plan-i1 | I1 plan + briefs i1-1..4, frame budget 14.5 ms of 16.6 | committed 971ae7bd; 10 owner questions, defaults used |
+| `lab/forest-real-2` / forest-real-2 | forest round 2 (water, banks, grass, clutter, bark) b6965f9b | owner: "pretty good"; lab only, source for I1 |
 
-**Remaining:** (1) Xvfb cannot bind its display sockets here: spawn JPGs/actual visual verification and owner playtest remain; only CPU top maps exist. (2) C timid flight ignores walk/run, so “grazers flee only if running” is unmet under the explicit no-C scope; needs critical-C follow-up. (3) Step 0 commit `f82a0066` succeeded with Codex trailer; subsequent Git index writes report read-only. Steps 1–7 and placement refinements are uncommitted by the authorized fallback. Claude/Sonnet must commit WIP, merge current main (advanced beyond the branch base, including pack-defend), resolve conflicts and rerun gates before review. No push/stash/install; no C edit, id allocation, snapshot bump or re-recorded scenarios. Branch still uses snapshot 16, main 17; next ids below reflect main. No tracker Passed or merge approval inferred.
-
-
-## FL6a (grey-box island v1), `game/first-loop-6a`, finished, waits for the owner's tracker pass
-Closed 210 m cliff ring, one northern pass (12 m floor), ledge, goat path, marks, visual-only sinkhole/stand-in giant/boulders. No C, Star massif or id changes. Numbers, tuning and hashes: `docs/evidence/first-loop/FL6A.md`. Owner walks edge, pass, path, then marks FL6a Passed.
-
-## Focus now (owner, 2026-11-25): the Star massif playtest feedback
-**Start here:** `docs/feedback/2026-11-25-star-massif-playtest.md` (24 notes, grouped). Order: P1 rendering bugs (torn mountain sheets at night, ground vanishing when looking up) → P2 controls (selecting must not stop movement, run to attack, pack defends) → P3 debug switches (infinite stamina, ×2/×5 speed) → P4 creature look/anim → P5 grilling (befriend own species with 3 slots, camera freedom, trap burrowers).
-Island realism continues in parallel (`docs/plans/island-realism.md`): M3 in flight, then H2/H3, T1 (after the forest pick), G, R.
-
-## Main: `claude/v0.1-restore` (ac5801e6 + docs)
-Merged 2026-11-24/25:
-- **Island:** P0 path sheet, F0, F1 (terrain v5), F2 phone editor, F4 freeze (A101: Star massif as it is), **B1: the game island is Star massif** (nest on the dry lakeshore, star nav/routes/first-quest/secrets; layout-0 variants retired; scenarios re-recorded).
-- **Climate:** M0–M2 (Smith–Barstad, WASM, region gates), M4 (flora and grass follow biome/veg).
-- **Sky:** H0 spike, H1 Hillaire LUTs on CPU.
-- **Labs:** forest lab (L1, 4 structures), signature redo (mantis one-hit armour break, death roll v3), plus earlier labs.
-- **Lore:** autoloop-2 cleanup; council fixes on lore-exo.
-
-`godot/bin` rebuilt after B1 (rc 0); `make godot-play-test` on main 247/0. B1 gates: make test rc 0, godot-test 2285/0, devtools 1387/0, actions 473/0, soak 32/0, routes 294/294, e2e 31/0 on seeds 1/7/42.
-
-## HANDOFF 2026-11-25: stopped 19:40 at the 5-hour limit, resumed after 19:50 (the four mid-work branches below have agents again)
-Owner said 32 % of the weekly quota around 17:00 (later he lifted the 3-agent limit: "span more agents as needed"). Main = local `claude/v0.1-restore`, not pushed; last full test run on 868ef0da (all suites green, make test not re-run). Decisions: DESIGN A103-A119.
-**Closed 2026-11-27 (owner OK, studies kept as branches, never merged; worktrees removed):** `lab/forest-layers` d4b085a1 (superseded by lab/forest-real; fog too dense), `lab/forest-real` 85d11637 (round 1, contained in lab/forest-real-2), `lab/biome-gallery` 7788bb07 (style study; the realistic biome rounds replace it, A168/A175), `lab/artillery` 7a077147 (living-artillery study rounds 1-7; build plan on plan/artillery-build), `look/creator-compare` 8d082700 (Spore comparison; its findings feed creator/feel).
-
-**Finished, waiting for the owner's merge OK:** `ui/start-planet` efe0eb54 (start screen + planet round 6; texture memory 52 MB over the 40 MB budget; needs `godot --import`), `ui/stats-tile` 9243b537, `sky/h2` f745b904 (real sky as an F10 option, painted default), `plan/diet-energy` a06b8d9e (18 questions), `ui/planet-5` a5161822 (already inside ui/start-planet).
-**Stopped mid-work (WIP committed, untested; restart fresh agents from the brief on the branch):** `climate/m3-sim` (docs/briefs/m3-steering.md; its "steering result" commit is the last finished step, the report was never received), `anim/slope-leg` (slope-posture-2.md + items 7-9: more bodies, steep clips, slipping; the scorecard knee-guard workaround must be gone), `anim/hatch` (hatch-anim-3.md), `art/body-parts` (body-parts-3.md; round 2 fe2dfc32 is accepted for knees).
-**Open questions to the owner (recommended yes):** merge start screen; merge stats tile; thin Industry/Space roads and lower that grey-test light limit; energy design 18 defaults; night sky 12 defaults + look lab; real sky as an option; artillery picks (2B over-head or tongs, octopus rolling or salvo) and the build plan. After playing: leaf fade (70bc78), dig A/B/C (af08ef).
-**Then:** A108 friends as real fighters (design A in docs/briefs/pack-defend.md, branch sim/pack-defend, after M3); council restart with Codex (quota resets 23:13, owner said yes; not scheduled); underwater lab after the sky; labs list below. Owner pages: start screen LgKYGqVh9NdCtTpkab2PWz, planet rounds 4egMNjo4YmD1qw8vr6C9Tk, artillery 1KuRdmjsCouVM6LWB2t4nz, slope poses A54rkTYB3fiC5Jr96Kw4nv, sky A48os7PtqLQvCpqyqsLgSh (claude.ai/artifact/<id>).
+## Next (alpha.md order)
+Lane A: finish faceoff-2 (open list above) → faceoff-3 → faceoff-4, then merge speeds+faceoff. Lane B: FL4 → FL7 (+ AL-3: 3 allies on every evolution, portraits right) → FL3 → FL5 → FL6 giant. Lane C: I1-1..4 → creature notes (#85e0f1 textures, #12807c spine beads) → AL-7 Windows build → frame fixes → suites. Codex: prologue bot run, failing suites, export/butler scripts. Grey box kept as playability map (`--grey`).
 
 ## Waiting on the owner
-- Nest-valley lake: keep (recommended) or drain.
-- Council restart with Codex.
-- A100 torn in two: 6 questions (jaws only; 2+ grippers and HP < ⅓; instant death; documentary gore; pack can do it; warning cue).
-- Out-of-combat HP regen. Night sky's 12 questions. Lab stars on the phone page (https://claude.ai/artifact/XNaa8QYk3TqHHSwZdwk5XE): forest structure A–D, death roll v3, engulf, ice, oil, duel.
-- The game ran on the AMD iGPU (`failed to load driver: nvidia-drm`); `sudo systemctl enable --now nvidia-powerd`, then fps on the RTX.
+1. Run the bench on the RTX (once committed): `cd ~/Desarrollo/cpore-wt/alpha-tools && __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only make bench BENCH_GODOT_ARGS='--rendering-method forward_plus --rendering-driver vulkan --resolution 2560x1440'`. Gate for I1: bare valley was 45 fps / p95 32 ms.
+2. Install `mingw-w64-gcc` (owner said yes) and the Godot 4.7.2 export templates (AL-7). Optional: `vulkan-swrast`.
+3. Mark up `docs/VISION.md`; answer or accept the 10 I1 defaults (`docs/plans/i1-forward-plus.md` §7).
+4. Try and merge/close: dev/throw-test, game/fly-click, creator/feel, anim/physics-body, ui/start-planet (52 MB > 40 MB), ui/stats-tile, sky/h2, plan/diet-energy (18 questions).
+5. Later: create the free itch.io account (only after the fun gate).
 
 ## Known issues
-- See P1 of the playtest file (B1 suspected; causes are untested guesses, 4 of 24 screenshots opened).
-- Loop score on Star massif fails: species by 30 min (4–5 < 8), fights per kill seed 42 (3), Garfio win rate (unmeasured). For R.
-- B1 risks: far GO into the cave refused (7.8 m nav cells); 2-legged bodies can't use the three passes; uncached gen ~10.5 s (W13 limit); lake water-quad shows a pale rectangle; first cave ~370 m from the nest.
-- `make terrain-test` → `terrain-metrics` seed 31337 (Rb 6.0036 > 5.5), stale pin; recommend widening.
-
-## After M3 (owner 2026-11-25)
-Measure creature meshes crossing ground, rocks and trunks on Star massif: worst depth by body part (max, not p95), random bodies, slopes, turns, attacks; list the wanted overlaps (bites, grabs, digging, wading). Measurement only; the fix (a last correction after animation) is decided from it.
-
-## Labs queued after P4 (owner 2026-11-25, one at a time)
-1. Start page planet (`docs/briefs/start-page.md`; browser demo first). 2. **H2 real sky** (Rayleigh + Mie + ozone from the H1 LUTs into `sky.gdshader`), after M3, before the clouds (owner 2026-11-25). 2b. **Layered forest lab** (A121, after M3). 3. **Underwater lab** (owner 2026-11-25): one seabed at three depths (reef, kelp, trench), against Noniv/abyssal-garden (MIT); audit the `art-underwater` branch (71 uncommitted files) first; own plants and animals; then the real seabed, then swimming. 4. Cloud lab V0 from ZyFou/ProceduralTerrains (MIT): three looks, one after the Liam Tart shot. 5. Fire lab: flamethrower as today / CC0 flipbook / Blender bake. 6. Dune lab: 400 x 400 m, three sand amounts, own code from Kroy-Sauermann-Herrmann. Sources: `docs/RESOURCES.md`.
-
-## Design queue (one study at a time, A60)
-**start page: planet in six epochs, galaxy opening (`docs/briefs/start-page.md`, owner 2026-11-25; plan awaits confirmation)** · rolling (A90) → v1 giant (A88) → lasing crystal (A87) → three-worlds feel lab (A93) → torn-in-two study (A100) → trap burrowers (note 396323) → living artillery (A104, lab in flight) → commanded swarm (A105, grilling first) → end-of-stage recap with a 16-type creature personality (owner idea 2026-11-25, playtest file P5). DESIGN entries: up to A152.
-
-## Background jobs (die on shutdown)
-- Agent logs: `/home/diego/Desarrollo/cpore-wt/_agent/`. Owner's game log: `/tmp/claude-1000/owner-game.log`.
-
-## Session gotchas
-- Phone page: its local build dir (scratchpad `labpicks`) is GONE. Rebuild from the published artifact (Artifact read + files listing); lab copies carry an injected script writing localStorage `pick_<lab>`; forest `.bin/.glb` are served as base64 `.txt` via `window.__b64fetch`.
-- `agents.sh restart lore` restarts autoloop2, not lore-exo; don't use `--retry-failed` (it re-runs primigenia).
-- M3's WIP commit 6ac83bee was made after its agent was stopped: untested, no gate results exist. Agent brief: plan §4.3/§4.5 M3, gates as B1.
-- In-game notes live only in git-ignored `feedback/notes/` (text is copied into the playtest file).
-- ~26 older worktrees have uncommitted files; not audited. Don't remove any without looking.
-
-## A108 friends as fighters (`sim/pack-defend`, 2026-11-25, finished, waiting for the owner's merge OK)
-Pack of up to 3 bonded companions that follow and fight (docs/briefs/friends-fight.md, steps 1-7, one commit each). Snapshot 17, events 32 and 33, `core/src/stage_pack.c`, fight code in `stage_world.c`, `cp_combat_add/remove` in `combat.c`. Tests: `make pack-test` (in `make test`). Numbers and gates are in the agent's final report; the 9 creature scenarios were re-saved only because the layout fingerprint changed (none has a bonded creature). 2026-11-26: main merged in; join reaction delay (32 + hash 0..23 fight ticks, no rng, no snapshot field) tunes one equal friend 100 % -> 77.5 % (alone 47.5 %, idle player + friend 21 %, 200 seeds); all gates green incl. 5-min soak and e2e 1/7/42; debug flag JOIN_NOW=16 for tests. Merged 2026-11-26 (13b0281f).
+- `make test`: only routes seed 7 shard-2 (293/294) fails. Still failing after fl1-suites: render x2, heights timing, one lineage case, rock-stretch medium tier, wasm (needs emsdk).
+- Agents can't see Forward+ (no Vulkan ICD for CPU); every look value is retuned on the RTX.
+- Mesa forest lab is heavy: 2,000-3,800 draw calls, +130 MB textures.
 
 ## Next free ids
-- C events: next free **34** (32 FRIEND_JOINED, 33 FRIEND_LEFT on main since 13b0281f). Snapshot: **17** on main, next **18** (reserved for first-loop FL2, event 34 nest, 35 raid, 36 beat). Terrain version: 5. `CP_STAGE_VERSION`: 5 (faceoff-1, sim/speeds: gait byte 0 run / 1 sprint / 2 walk, motion defaults x M 2.16 (2/6/9 m/s for the real starters, r 0.64 m); next bump 6 with faceoff-2).
+C events: **34** used by FL2 (35 raid, 36 beat reserved FL2/FL3), **37** face-off, **38** giant (FL6). Snapshot: **17** on main; 18 FL2, 19 face-off, 20 FL6. `CP_STAGE_VERSION`: 4 main, 5 speeds, 6 face-off. Terrain version 5. DESIGN up to **A178**.
 
-## Session end 2026-11-25 ~00:00 (usage limit)
-- Main: M3, body parts, hatch merged. DESIGN up to A151.
-- Resumed 2026-11-26 (A153): throw-test (+aim arc), fly-click, pack-defend soak+tune (75%). Queued next as slots free: fight-ring, artillery round 7, ground-cards, slope-leg report, water fix (plan/water defaults approved).
-- Merged 2026-11-26 (827ff1ac): free camera, attack bar, launch maths, senses S0 via integ/play-1125. make test rc only from known routes seed 7 (293/294); e2e 1/7/42 pass and replay.
-- Done, needs owner OK: sim/pack-defend (A108; soak unfinished), plan/water (11 defaults), world/river-test, plan/senses merged to docs.
-- Queued: water fix, pond, charge sprint, 1.8 m/s walk, recruits, creator body move + joint wheel, jump direction (A151), new nest per evolution (A145/A146), voice lab picks (AU-VOICE).
-- Owner game: running from throw-test worktree (pid in cpore-wt/_agent/owner-game.pid).
+## Session gotchas
+- Owner launch: `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only setsid godot --path <proj> --rendering-method forward_plus --rendering-driver vulkan`; record the real godot pid (ps), not the bash wrapper, in `cpore-wt/_agent/owner-*.pid`.
+- Codex can't commit (read-only index): a Sonnet agent reviews and commits its work. Opus "Plan" agents are read-only: Claude writes their files.
+- In-game notes of the valley walk live in `cpore-wt/first-loop-6a/feedback/notes/` (git-ignored).
+- Ojal creature concept page: https://claude.ai/artifact/SCwZVtC3jQVEeMVc31UBks (A176).
