@@ -1,14 +1,18 @@
 shader_type spatial;
-render_mode specular_schlick_ggx, cull_back;
+render_mode specular_schlick_ggx, cull_back, ambient_light_disabled;   // ambient_light_disabled: painted look only (WorldLight.painted_variant drops it)
 // Terrain, engine-lit tier (I1-1, docs/plans/i1-forward-plus.md 2.2). The sun, the sky ambient, SSAO and the shadow map light this ground: the shader
 // only writes linear ALBEDO, the detail NORMAL, ROUGHNESS and AO. No scene_out(), no aerial() (the environment's depth fog does the haze),
 // no baked light ramps (rock_light, ph_ramp, landRamp, SH_K). Same vertex stage as the self-lit tiers (terrain_vertex via terrain_common):
 // geometry, heights and feet agree. The materials (weights, rock/scree/soil/sand/snow palettes, banks) are the existing ones.
 // Compile-time tier: rock tier 3 (high). The Compatibility renderer can also run it (CPORE_LIT=1) so agents can check layout; never the look.
 #define LIT_TIER
+#define PAINTED   // the painted look (painted-2): paint_meadow() albedo and paint_light() in light(); RenderTier.painted() false (CPORE_PAINT=0) drops it
 #define ROCK_TIER 3
 #define MAP_TRIPLANAR
 #include "res://game/shaders/terrain_common.gdshaderinc"
+#ifdef PAINTED
+#include "res://game/shaders/paint_ground.gdshaderinc"
+#endif
 
 const float LIT_ROUGH_MEADOW = 0.85;
 const float LIT_ROUGH_ROCK = 0.75;
@@ -22,6 +26,12 @@ vec3 meadow_albedo(vec2 xz) {
 	vec3 c = mix(G0, G1, smoothstep(0.22, 0.8, tone(xz))) * GRASS;
 	return c * (0.78 + 0.3 * landNoise(xz * 0.19) + 0.14 * landNoise(xz * 0.63)) * vec3(0.6, 0.68, 0.54);
 }
+
+#ifdef PAINTED
+uniform float flower_reach = 45.0;   // grass.gd FLOWER_R (25 on the light tier)
+// Softness of the paint_light bands for this fragment (ground 0.10, rock 0.03), written in fragment() and read in light().
+varying float v_soft;
+#endif
 
 // rock_shade() without its light terms (lit mask, ROCK_SHADE/LIT, ph_ramp, top light, ridge light, rim): the colour variation (bedding,
 // gullies, wet streaks) stays, the engine supplies the light.
@@ -77,7 +87,11 @@ void fragment() {
 	bool have_rock = terrain_weights(gn, steep, wet_rock, sb.g, dist, mc, xz, true, em, fan, w, rt, st);
 	vec3 meadow = vec3(0.0);
 	if (w[0] + sb.g > 0.001) {
+#ifdef PAINTED
+		meadow = paint_meadow_flowers(paint_meadow(xz, TIME), xz, smoothstep(flower_reach * 0.9, flower_reach * 1.2, dist0));   // flower drifts: cards to flower_reach, speckle beyond
+#else
 		meadow = meadow_albedo(xz);
+#endif
 	}
 	float turf_slope = smoothstep(0.74, 0.94, gn.y);
 	float w_meadow = w[0] * turf_slope;
@@ -126,9 +140,16 @@ void fragment() {
 	}
 	land *= mix(vec3(1.0), WET_TINT, smoothstep(0.0, 0.4, wet) * 0.6);
 	land = mix(land, CHANNEL, smoothstep(0.4, 0.6, wet) * 0.1);
+#ifndef PAINTED
 	land = mix(vec3(dot(land, vec3(0.2126, 0.7152, 0.0722))), land, mix(1.0, 0.7, smoothstep(1.0, 14.0, dist0)));
+#else
+	land *= 1.0 - 0.45 * cavity;   // contact darkening is painted in (no SSAO needed for it)
+#endif
 
 	float rock_share = clamp(w_rock + w[2] + w[3], 0.0, 1.0);
+#ifdef PAINTED
+	v_soft = mix(0.10, 0.03, rock_share);
+#endif
 	float rough = mix(LIT_ROUGH_MEADOW, LIT_ROUGH_ROCK, rock_share);
 	rough = mix(rough, LIT_ROUGH_SAND, w[4]);
 	rough = mix(rough, LIT_ROUGH_SNOW, w[5]);
@@ -151,3 +172,15 @@ void fragment() {
 	}
 	}
 }
+
+#ifdef PAINTED
+// The painted light (painted.gdshaderinc): bands and tints instead of the engine's Lambert. Ground row: wrap 0, softness 0.10 (rock 0.03 by rock share).
+void light() {
+	if (LIGHT_IS_DIRECTIONAL) {
+		float s = v_soft * mix(2.0, 1.0, sun_vis);   // bands soften at night
+		DIFFUSE_LIGHT += paint_light(NORMAL, LIGHT, VIEW, ATTENUATION, 0.0, s, 0.0) * LIGHT_COLOR / PI + ambient_color;
+	} else {
+		DIFFUSE_LIGHT += paint_other(NORMAL, LIGHT, ATTENUATION) * LIGHT_COLOR / PI;
+	}
+}
+#endif

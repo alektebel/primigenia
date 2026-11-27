@@ -102,7 +102,8 @@ func _profile__process(delta: float) -> void:
 func update_now() -> void:
 	if env == null or sun == null:
 		return
-	var warm: Color = Look.CREATURE_SUN_COLOR.lerp(DUSK, (1.0 - k) / 0.65) if k > 0.35 else DUSK.lerp(MOON, 1.0 - k / 0.35)
+	var day_colour: Color = Color.WHITE if RenderTier.painted() else Look.CREATURE_SUN_COLOR   # painted: the warmth is PAINT_SUN's (painted.gdshaderinc)
+	var warm: Color = day_colour.lerp(DUSK, (1.0 - k) / 0.65) if k > 0.35 else DUSK.lerp(MOON, 1.0 - k / 0.35)
 	var day := smoothstep(0.0, 0.8, k)
 	var pal := palette(force_hour if force_hour >= 0.0 else _hour)
 	for key in pal:
@@ -115,7 +116,7 @@ func update_now() -> void:
 		# at night and in the cave; the haze colour follows the palette.
 		sun.light_energy = Look.HQ_SUN_ENERGY * lerpf(0.12, 1.0, day) * (1.0 - inside)
 		env.ambient_light_energy = lerpf(0.65, 1.0, day) * lerpf(1.0, 0.3, inside)
-		env.tonemap_exposure = Look.HQ_EXPOSURE * lerpf(0.68, 1.0, day) * lerpf(1.0, 0.8, inside)
+		env.tonemap_exposure = RenderTier.base_exposure() * lerpf(0.68, 1.0, day) * lerpf(1.0, 0.8, inside)
 		var fc: Vector3 = pal.fog_color
 		env.fog_light_color = Color(fc.x, fc.y, fc.z)
 		return

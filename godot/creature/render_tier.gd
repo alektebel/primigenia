@@ -29,6 +29,24 @@ static func lit() -> bool:
 	return decide_lit(method(), OS.get_environment("CPORE_LIT"))
 
 
+## The painted look (painted-2, docs/plans/painted-world.md): on whenever the engine lights the world, unless CPORE_PAINT=0 (A/B against the I1-1 look).
+static func painted() -> bool:
+	return lit() and OS.get_environment("CPORE_PAINT") != "0"
+
+
+## Tonemapper name of the engine-lit tier: CPORE_HQ_TONEMAP=linear|agx|aces; default linear on the painted look (A182, exposure 1.0), agx otherwise.
+static func tonemap_name() -> String:
+	var t := OS.get_environment("CPORE_HQ_TONEMAP").to_lower()
+	if t in ["linear", "agx", "aces"]:
+		return t
+	return "linear" if painted() else "agx"
+
+
+## Exposure at midday for the tonemapper above (day_night.gd scales it with the day): linear 1.0 (the palette hexes land as written), AgX / ACES 0.85.
+static func base_exposure() -> float:
+	return 1.0 if tonemap_name() == "linear" else 0.85
+
+
 static func decide_lit(rendering_method: String, override: String) -> bool:
 	if override == "1":
 		return true
@@ -78,19 +96,23 @@ static func apply_environment(env: Environment) -> void:
 static func apply_world_environment(env: Environment) -> void:
 	if not lit():
 		return
-	if OS.get_environment("CPORE_HQ_TONEMAP").to_lower() == "aces":
-		env.tonemap_mode = Environment.TONE_MAPPER_ACES
-		env.tonemap_white = 15.4
-	else:
-		env.tonemap_mode = Environment.TONE_MAPPER_AGX
-		env.tonemap_white = 6.0
-	env.tonemap_exposure = 0.85
+	match tonemap_name():
+		"aces":
+			env.tonemap_mode = Environment.TONE_MAPPER_ACES
+			env.tonemap_white = 15.4
+		"linear":
+			env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+			env.tonemap_white = 1.0
+		_:
+			env.tonemap_mode = Environment.TONE_MAPPER_AGX
+			env.tonemap_white = 6.0
+	env.tonemap_exposure = base_exposure()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 0.85
 	env.ambient_light_energy = 1.0
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	# Aerial perspective: exponential depth fog replaces aerial() of the self-lit shaders (density ~ AIR_DENSITY over the first kilometre).
-	env.fog_enabled = true
+	env.fog_enabled = OS.get_environment("CPORE_PAINT_DEBUG") == ""   # the debug runs of the painted light read raw colours
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_density = 0.0004
 	env.fog_aerial_perspective = 0.6
@@ -111,9 +133,12 @@ static func apply_world_environment(env: Environment) -> void:
 	env.glow_bloom = 0.03
 	env.glow_hdr_threshold = 1.1
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	env.adjustment_enabled = true
+	# The painted look lands its palette on screen as written: no contrast or saturation grade, glow low (plan section 2).
+	env.adjustment_enabled = not painted()
 	env.adjustment_contrast = 1.06
 	env.adjustment_saturation = 1.12
+	if painted():
+		env.glow_intensity = 0.15
 	env.sdfgi_enabled = _flag_on("CPORE_HQ_SDFGI")
 	if env.sdfgi_enabled:
 		env.sdfgi_cascades = 4

@@ -150,7 +150,7 @@ func build(terrain_data) -> void:
 	data = terrain_data
 	var cps: int = data.chunks_per_side
 	tier = resolve_tier(_quality(), RenderingServer.get_video_adapter_name())
-	var shader: Shader = LIT_SHADER if WorldLight.engine_lit(tier) else TIER_SHADERS[tier - 1]
+	var shader: Shader = WorldLight.painted_variant(LIT_SHADER) if WorldLight.engine_lit(tier) else TIER_SHADERS[tier - 1]
 	if tier >= 2 and is_inside_tree():
 		get_viewport().anisotropic_filtering_level = Viewport.ANISOTROPY_2X if tier == 2 else Viewport.ANISOTROPY_8X   # the photographic materials are seen at grazing angles
 	_skirt_shader = Shader.new()

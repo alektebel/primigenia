@@ -23,6 +23,24 @@ static func lit_variant(base: Shader) -> Shader:
 	return s
 
 
+## The painted look (painted-2, docs/plans/painted-world.md): the engine-lit shaders carry `#define PAINTED` and `ambient_light_disabled`; with the painted look
+## off (CPORE_PAINT=0, the A/B of the engine-lit grey-green look) a copy without them is built.
+static func painted_variant(base: Shader) -> Shader:
+	var dbg := OS.get_environment("CPORE_PAINT_DEBUG")   # agents: 1 = albedo only, 2 = attenuation, 3 = N.L (the light() body is replaced)
+	if dbg != "" and RenderTier.painted():
+		var d := Shader.new()
+		if dbg == "5":   # white albedo, the real light: the screen shows the light multiplier alone
+			d.code = base.code.replace("ALBEDO = godot_albedo(land);", "ALBEDO = godot_albedo(vec3(1.0));")
+		else:
+			d.code = base.code.replace("DIFFUSE_LIGHT += paint_light(NORMAL, LIGHT, VIEW, ATTENUATION, 0.0, s, 0.0) * LIGHT_COLOR / PI + ambient_color;", "DIFFUSE_LIGHT += " + {"1": "vec3(1.0)", "2": "vec3(ATTENUATION)", "3": "vec3(max(dot(NORMAL, LIGHT), 0.0))", "4": "LIGHT_COLOR / PI"}.get(dbg, "vec3(1.0)") + ";")
+		return d
+	if RenderTier.painted():
+		return base
+	var s := Shader.new()
+	s.code = base.code.replace("#define PAINTED", "").replace(", ambient_light_disabled;", ";")
+	return s
+
+
 ## The shader for a tier: tiers >= 2 return `base` (written lit), tier 1 a copy with the lit parts replaced by `unshaded`.
 static func shader_for(base: Shader, tier: int) -> Shader:
 	if engine_lit(tier):
