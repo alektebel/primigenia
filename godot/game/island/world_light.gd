@@ -25,6 +25,14 @@ static func lit_variant(base: Shader) -> Shader:
 
 ## The painted look (painted-2, docs/plans/painted-world.md): the engine-lit shaders carry `#define PAINTED` and `ambient_light_disabled`; with the painted look
 ## off (CPORE_PAINT=0, the A/B of the engine-lit grey-green look) a copy without them is built.
+## CPORE_PAINT_FREEZE=<seconds> (agents): the painted shaders read that time instead of TIME, so stills of two runs show the same patches and wind phase.
+static func paint_freeze(code: String) -> String:
+	var f := OS.get_environment("CPORE_PAINT_FREEZE")
+	if f == "":
+		return code
+	return code.replace('#include "res://game/shaders/paint_ground.gdshaderinc"', "#define PM_TIME %s\n#include \"res://game/shaders/paint_ground.gdshaderinc\"" % f.to_float())
+
+
 static func painted_variant(base: Shader) -> Shader:
 	var dbg := OS.get_environment("CPORE_PAINT_DEBUG")   # agents: 1 = albedo only, 2 = attenuation, 3 = N.L (the light() body is replaced)
 	if dbg != "" and RenderTier.painted():
@@ -48,7 +56,11 @@ static func painted_variant(base: Shader) -> Shader:
 			d.code = base.code.replace("DIFFUSE_LIGHT += paint_light(NORMAL, LIGHT, VIEW, ATTENUATION, 0.0, s, 0.0) * LIGHT_COLOR / PI + ambient_color;", "DIFFUSE_LIGHT += " + {"1": "vec3(1.0)", "2": "vec3(ATTENUATION)", "3": "vec3(max(dot(NORMAL, LIGHT), 0.0))", "4": "LIGHT_COLOR / PI"}.get(dbg, "vec3(1.0)") + ";")
 		return d
 	if RenderTier.painted():
-		return base
+		if OS.get_environment("CPORE_PAINT_FREEZE") == "":
+			return base
+		var fz := Shader.new()
+		fz.code = paint_freeze(base.code)
+		return fz
 	var s := Shader.new()
 	s.code = base.code.replace("#define PAINTED", "").replace(", ambient_light_disabled;", ";")
 	return s

@@ -88,7 +88,7 @@ void fragment() {
 	vec3 meadow = vec3(0.0);
 	if (w[0] + sb.g > 0.001) {
 #ifdef PAINTED
-		meadow = paint_meadow_flowers(paint_meadow(xz, TIME), xz, smoothstep(flower_reach * 0.9, flower_reach * 1.2, dist0));   // flower drifts: cards to flower_reach, speckle beyond
+		meadow = paint_meadow_flowers(paint_meadow(xz, PM_TIME), xz, smoothstep(flower_reach * 0.9, flower_reach * 1.2, dist0));   // flower drifts: cards to flower_reach, speckle beyond
 #else
 		meadow = meadow_albedo(xz);
 #endif

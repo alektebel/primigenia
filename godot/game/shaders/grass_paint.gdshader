@@ -64,8 +64,8 @@ void vertex() {
 			}
 		}
 	}
-	float wave = meadowWave(base, TIME);
-	float gust = sin(base.x * 0.12 + base.y * 0.09 + TIME * 1.6);
+	float wave = meadowWave(base, PM_TIME);
+	float gust = sin(base.x * 0.12 + base.y * 0.09 + PM_TIME * 1.6);
 	vec3 p = VERTEX;
 	float hrel = p.y;                                        // 0 root .. 1 tip of the tallest blade
 	float bend = (0.05 + 0.03 * gust + 0.27 * wave) * hrel * hrel * hg;   // tip tangent about 35 degrees at the gust front
@@ -86,7 +86,7 @@ void vertex() {
 	v_h = UV2.x;
 	v_gn = gn;
 	float sun_patch;
-	vec3 root = paint_meadow_k(base, TIME, sun_patch);
+	vec3 root = paint_meadow_k(base, PM_TIME, sun_patch);
 	v_root_col = root;                       // real shadows come from the engine's shadow map; the old baked relief visibility is not used
 	// Tips: the sun-patch tone or the plain one; far tufts take the root colour so the ring's edge meets the ground without a seam.
 	float tip_k = 1.0 - 0.8 * smoothstep(near_r, far_r, d);
@@ -95,7 +95,7 @@ void vertex() {
 }
 
 void fragment() {
-	float h = v_h;
+	float h = clamp(v_h, 0.0, 1.0);   // the interpolated height can dip below 0 at the root: pow() of it is NaN (black dots)
 	vec3 c = mix(v_root_col, v_tip_col, pow(h, 1.5));
 	c *= mix(0.92, 1.0, smoothstep(0.0, 0.2, h));            // the lowest fifth is 8 % darker (contact)
 	ALBEDO = godot_albedo(c);

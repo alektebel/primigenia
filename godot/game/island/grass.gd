@@ -85,7 +85,7 @@ static func tuft_mesh() -> ArrayMesh:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
-# A flower: a stem (2 triangles, y 0..1 scaled to the stem height by the shader) and a head of four petals (8 triangles) of 5 cm, tilted up 25 degrees.
+# A flower: a stem (2 triangles, y 0..1 scaled to the stem height by the shader) and a head of four petals (8 triangles) of 6.5 cm, tilted up 25 degrees.
 # UV2.x = 0 on the stem, 1 on the petals.
 static func flower_mesh() -> ArrayMesh:
 	var verts := PackedVector3Array()
@@ -101,14 +101,14 @@ static func flower_mesh() -> ArrayMesh:
 		var side := Vector2(-out.y, out.x)
 		var k := verts.size()
 		var c := Vector2.ZERO
-		var mid_l := out * 0.025 - side * 0.016
-		var mid_r := out * 0.025 + side * 0.016
-		var tip := out * 0.05
+		var mid_l := out * 0.0325 - side * 0.021
+		var mid_r := out * 0.0325 + side * 0.021
+		var tip := out * 0.065
 		var rise := tan(deg_to_rad(25.0))
 		verts.append(Vector3(c.x, 1.0, c.y))
-		verts.append(Vector3(mid_l.x, 1.0 + 0.025 * rise, mid_l.y))
-		verts.append(Vector3(mid_r.x, 1.0 + 0.025 * rise, mid_r.y))
-		verts.append(Vector3(tip.x, 1.0 + 0.05 * rise, tip.y))
+		verts.append(Vector3(mid_l.x, 1.0 + 0.0325 * rise, mid_l.y))
+		verts.append(Vector3(mid_r.x, 1.0 + 0.0325 * rise, mid_r.y))
+		verts.append(Vector3(tip.x, 1.0 + 0.065 * rise, tip.y))
 		for i in 4:
 			uv2.append(Vector2(1, 0))
 		idx.append_array(PackedInt32Array([k, k + 1, k + 2, k + 2, k + 1, k + 3]))
@@ -219,7 +219,7 @@ static func light_tier_now() -> bool:
 	return not RenderTier.is_hq()
 
 func build(data, total: int) -> void:
-	painted = RenderTier.painted()
+	painted = RenderTier.painted() and OS.get_environment("CPORE_PAINT_GRASS") != "0"   # CPORE_PAINT_GRASS=0: the engine-lit blades under the painted ground (frame-ratio measurements)
 	light_tier = painted and light_tier_now()
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -264,12 +264,16 @@ func build(data, total: int) -> void:
 static func _painted_shader(base: Shader) -> Shader:
 	var dbg := OS.get_environment("CPORE_PAINT_DEBUG")
 	if dbg == "":
-		return base
+		if OS.get_environment("CPORE_PAINT_FREEZE") == "":
+			return base
+		var fz := Shader.new()
+		fz.code = WorldLight.paint_freeze(base.code)
+		return fz
 	var d := Shader.new()
 	var body: String = {"1": "vec3(1.0)", "2": "vec3(ATTENUATION)", "3": "vec3(max(dot(NORMAL, LIGHT), 0.0))", "4": "LIGHT_COLOR / PI"}.get(dbg, "vec3(1.0)")
 	var rx := RegEx.new()
 	rx.compile("DIFFUSE_LIGHT \\+= paint_light_bias[^\n]*")
-	d.code = rx.sub(base.code, "DIFFUSE_LIGHT += " + body + ";")
+	d.code = WorldLight.paint_freeze(rx.sub(base.code, "DIFFUSE_LIGHT += " + body + ";"))
 	return d
 
 func _build_flowers(data) -> void:
@@ -286,7 +290,9 @@ func _build_flowers(data) -> void:
 	flowers.name = "Flowers"
 	flowers.multimesh = fm
 	flower_material = ShaderMaterial.new()
-	flower_material.shader = FLOWER_SHADER
+	var fs := Shader.new()
+	fs.code = WorldLight.paint_freeze(FLOWER_SHADER.code)
+	flower_material.shader = fs if OS.get_environment("CPORE_PAINT_FREEZE") != "" else FLOWER_SHADER
 	flower_material.set_shader_parameter("height_tex", data.height_tex)
 	flower_material.set_shader_parameter("level_tex", data.level_tex)
 	flower_material.set_shader_parameter("surface_tex", data.surface_tex)
@@ -296,7 +302,7 @@ func _build_flowers(data) -> void:
 	flower_material.set_shader_parameter("MAP_CELL", data.cell)
 	flower_material.set_shader_parameter("MAP_HALF", data.half)
 	flower_material.set_shader_parameter("flower_r", reach)
-	flower_material.set_shader_parameter("force_all", 1.0 if OS.get_environment("CPORE_FLOWER_DEBUG") == "1" else 0.0)
+	flower_material.set_shader_parameter("force_all", OS.get_environment("CPORE_FLOWER_DEBUG").to_float())
 	flowers.material_override = flower_material
 	flowers.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	flowers.custom_aabb = AABB(Vector3(-2000, -100, -2000), Vector3(4000, 900, 4000))

@@ -11,7 +11,7 @@ uniform vec3 center = vec3(0.0);
 uniform float flower_r = 45.0;       // visible to this distance (25 on the light tier); the torus half side
 uniform sampler2D veg_tex : filter_linear, repeat_disable;
 uniform float use_veg = 0.0;
-uniform float force_all = 0.0;       // agents (CPORE_FLOWER_DEBUG=1): every instance is drawn, to check geometry and light apart from the drift mask
+uniform float force_all = 0.0;       // agents: CPORE_FLOWER_DEBUG=1 draws every instance, 2 draws the drifts only; both at five times the size, to see them in a still
 
 const vec3 FLOWER_WHITE = vec3(0.8077, 0.8458, 0.9461);    // #F4F1E4 / PAINT_SUN
 const vec3 FLOWER_YELLOW = vec3(0.8929, 0.6197, 0.0606);   // #FFD23F / PAINT_SUN
@@ -33,17 +33,17 @@ void vertex() {
 	float mask = sb.g * smoothstep(2.4, 3.2, length((base - nest_center) * vec2(1.0, 1.22)));
 	float vg = mix(1.0, texture(veg_tex, (base + MAP_HALF) / (MAP_CELL * float(MAP_N))).b, use_veg);
 	float turf = smoothstep(0.72, 0.9, gn.y);
-	float drift = max(step(0.5, pm_flower_mask(base)), force_all) * step(0.15, mask) * step(0.5, turf) * step(cu.z, vg);
+	float drift = max(step(0.5, pm_flower_mask(base)) * step(0.15, mask) * step(0.5, turf) * step(cu.z, vg), step(0.5, force_all) * step(force_all, 1.5) + step(2.5, force_all));
 	float hs = mix(0.34, 0.55, COLOR.r) * drift * fade;
 	hs *= step(0.01, hs);
-	float wave = meadowWave(base, TIME);
-	float gust = sin(base.x * 0.12 + base.y * 0.09 + TIME * 1.6);
+	float wave = meadowWave(base, PM_TIME);
+	float gust = sin(base.x * 0.12 + base.y * 0.09 + PM_TIME * 1.6);
 	vec3 p = VERTEX;                                      // stem 0..1 in y, head at y = 1, petals in metres around it
 	float bend = (0.05 + 0.03 * gust + 0.27 * wave) * p.y * p.y * hs;
 	float ang = cu.z * 97.0;
 	float cs = cos(ang);
 	float sn = sin(ang);
-	vec2 rp = vec2(p.x * cs - p.z * sn, p.x * sn + p.z * cs) * mix(0.4, 1.0, fade) * (0.85 + 0.3 * COLOR.r);
+	vec2 rp = vec2(p.x * cs - p.z * sn, p.x * sn + p.z * cs) * mix(0.4, 1.0, fade) * (0.85 + 0.3 * COLOR.r) * (1.0 + 4.0 * step(0.5, force_all));
 	vec3 w = vec3(base.x + rp.x + bend * 0.85, ground + p.y * hs, base.y + rp.y + bend * 0.5);
 	VERTEX = w;
 	NORMAL = gn;   // the engine's shadow normal bias follows the interpolated vertex normal: the ground's, so tufts are lifted off the terrain's own shadow (no acne)
@@ -51,6 +51,9 @@ void vertex() {
 	v_wave = wave;
 	vec3 petal = cu.w < 0.5 ? FLOWER_WHITE : (cu.w < 1.5 ? FLOWER_YELLOW : FLOWER_VIOLET);
 	v_col = mix(PM_TIP, petal, UV2.x);                    // UV2.x: 0 stem, 1 petal
+	if (force_all > 2.5) {
+		v_col = vec3(step(0.5, pm_flower_mask(base)), step(0.15, mask), step(0.5, turf));   // debug 3: which gates pass (red drift, green grass mask, blue flat)
+	}
 }
 
 void fragment() {

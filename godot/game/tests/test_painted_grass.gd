@@ -2,6 +2,7 @@ extends RefCounted
 # painted-2: the painted palette constants against their hex, the tuft mesh, the counts and the light tier, the tuft table.
 
 const Grass := preload("res://game/island/grass.gd")
+const PaintNoise := preload("res://game/island/paint_noise.gd")
 
 static func srgb_lin(h: String) -> Vector3:
 	var c := Color.html(h)
@@ -70,3 +71,34 @@ func run(t) -> void:
 	for i in 2000:
 		q[(1 if b[i * 20 + 16] > 0.0 else 0) + (2 if b[i * 20 + 17] > 0.0 else 0)] += 1
 	t.check(q.all(func(n): return n > 400), "near tufts fill all four quadrants (%s)" % [q])
+
+	# The integer-hash noise: the shader and paint_noise.gd carry the same constants; the CPU twin finds drifts and patches in the stated shares.
+	for c in ["1597334677u", "3812015801u", "2246822519u", "3266489917u"]:
+		t.check(ground.contains(c), "paint_ground.gdshaderinc uses the hash constant " + c)
+	var src := FileAccess.get_file_as_string("res://game/island/paint_noise.gd")
+	for c in ["1597334677", "3812015801", "2246822519", "3266489917"]:
+		t.check(src.contains(c), "paint_noise.gd uses the hash constant " + c)
+	t.eq(PaintNoise.pm_hash(0, 0), PaintNoise.pm_hash(0, 0), "the hash is deterministic")
+	t.check(PaintNoise.pm_hash(1, 2) != PaintNoise.pm_hash(2, 1), "the hash is not symmetric")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var drift := 0
+	var light := 0
+	var dark := 0
+	var n := 6000
+	for i in n:
+		var p := Vector2(rng.randf_range(-1500, 1500), rng.randf_range(-1500, 1500))
+		if PaintNoise.in_flower_drift(p):
+			drift += 1
+		var pn := PaintNoise.patch_noise(p, 0.0)
+		if pn > 0.6575:
+			light += 1
+		if pn < 0.3125:
+			dark += 1
+	t.check(absf(float(drift) / n - 0.11) < 0.04, "flower drifts cover about 12 %% of the meadow (%.3f)" % [float(drift) / n])
+	t.check(absf(float(light) / n - 0.15) < 0.05, "light patches cover about 15 %% (%.3f)" % [float(light) / n])
+	t.check(absf(float(dark) / n - 0.12) < 0.05, "dark patches cover about 12 %% (%.3f)" % [float(dark) / n])
+	t.eq(Grass.flower_count_for(Grass.FLOWER_R), 12150, "flower instances: 1.5 per m2 over the torus square, high tier")
+	t.eq(Grass.flower_count_for(Grass.FLOWER_R_LIGHT), 3750, "flower instances, light tier (25 m)")
+	var fm := Grass.flower_mesh()
+	t.eq(fm.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size() / 3, 10, "a flower is 10 triangles (stem 2, four petals 8)")
