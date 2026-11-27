@@ -55,7 +55,7 @@ static func tree(seed_: int, detail: int, pine: bool, bush: bool = false) -> Arr
 			b.quad(start,start+1,start+2,start+3)
 		return b.mesh()
 	if not bush:
-		limb(b, Vector3.ZERO, Vector3(0, 0.96 if pine else 0.65, 0), 0.019 if pine else 0.016, 6 if detail > 0 else 4)
+		limb(b, Vector3.ZERO, Vector3(0, 0.96 if pine else 0.62, 0), 0.019 if pine else 0.016, 6 if detail > 0 else 4)
 	if pine:
 		_pine(b, rng, detail)
 	else:
@@ -94,8 +94,8 @@ static func _broad(b: FRMeshes.MB, rng: RandomNumberGenerator, detail: int, bush
 	var clumps: Array = []
 	for k in count:
 		var angle := k * 2.39996 + rng.randf_range(-0.2, 0.2)
-		var c := Vector3(cos(angle) * 0.27, 0.58 + rng.randf() * 0.24, sin(angle) * 0.27)
-		var radius := Vector3(0.17, 0.15, 0.17)
+		var c := Vector3(cos(angle) * 0.22, 0.50 + rng.randf() * 0.26, sin(angle) * 0.22)
+		var radius := Vector3(0.19, 0.16, 0.19)
 		if k == count - 1 and not bush:
 			c = Vector3(0, 0.88, 0)
 			radius = Vector3(0.15, 0.13, 0.15)
@@ -103,8 +103,6 @@ static func _broad(b: FRMeshes.MB, rng: RandomNumberGenerator, detail: int, bush
 			c *= Vector3(1.5, 0.55, 1.5)
 			radius *= Vector3(1.2, 0.8, 1.2)
 		clumps.append([c, radius])
-		if k < 4 and not bush:
-			limb(b, Vector3(0, c.y * 0.58, 0), c, 0.014, 4)
 		_core(b, c, radius * 0.9, 1 if detail == 2 else 0, whole, 0.4)
 	var tips := (50 if detail == 2 else 14)
 	if bush: tips = 24 if detail == 2 else 10
@@ -159,7 +157,7 @@ static func texture(pine: bool) -> ImageTexture:
 					var across := absf(qv.dot(Vector2(-dir.y, dir.x)))
 					var len := 0.95 if k == 1 else 0.78
 					var t := along / len
-					if t > 0.0 and t < 1.0 and across < 0.19 * sin(PI * pow(t, 0.6)): inside = true
+					if t > 0.0 and t < 1.0 and across < (0.20 + 0.015 * cos(t * 22.0)) * pow(sin(PI * pow(t, 0.7)), 0.55): inside = true
 			img.set_pixel(x, y, Color(1, 1, 1, 1.0 if inside else 0.0))
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)

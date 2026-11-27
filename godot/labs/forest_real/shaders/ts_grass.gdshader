@@ -48,8 +48,8 @@ void vertex() {
 	VERTEX.xz += wind_dir * w * wind_strength * hh * hh * plant_height;
 	VERTEX.y -= abs(w) * wind_strength * 0.25 * hh * hh * plant_height;
 	v_near = 1.0 - smoothstep(1.5, 12.0, d);
-	VERTEX.y *= 1.0 + 0.5 * v_near;
-	VERTEX.xz *= 1.0 + 0.9 * v_near * hh;
+	VERTEX.y *= 1.0 + 0.25 * v_near;
+	VERTEX.xz *= 1.0 + 0.35 * v_near * hh;
 	VERTEX *= s;
 	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_h = hh;

@@ -28,7 +28,7 @@ tail = """	// Painted ground: texture id decides carpet / dirt / rock, bilinear 
 		else if (id == 7u) { c = ts_lin(vec3(0.88, 0.78, 0.55)); }
 		col += c * weights[k];
 	}
-	col *= ts_streak(v_vertex.xz, length(v_vertex - v_camera_pos));
+	col = ts_strokes(col, v_vertex.xz, length(v_vertex - v_camera_pos));
 	float steep = smoothstep(0.70, 0.52, w_normal.y);
 	col = mix(col, ts_lin(vec3(0.80, 0.76, 0.69)), steep);
 	c_lit = col;

@@ -68,6 +68,18 @@ func _set_ground(value: bool) -> void:
 	mat.shader_override = _ground_shader
 	mat.shader_override_enabled = value
 
+var _sky_saved := {}
+
+## B and C: bright blue sky, soft white clouds, pale blue haze (the reel). A keeps the stormy lab sky.
+func _set_sky(painted: bool) -> void:
+	if env_node == null or env_node.sky3d == null: return
+	var dome = env_node.sky3d.sky
+	var props := {"cumulus_coverage": 0.32, "cumulus_absorption": 0.35, "cumulus_mie_intensity": 0.6, "cirrus_visible": false, "atm_day_tint": Color(0.88, 0.96, 1.0), "atm_mie": 0.10, "atm_turbidity": 0.004, "atm_horizon_light_tint": Color(0.9, 0.95, 1.0), "sun_disk_color": Color(1.0, 0.97, 0.85), "fog_density": 0.0007}
+	for k in props:
+		if not _sky_saved.has(k): _sky_saved[k] = dome.get(k)
+		dome.set(k, props[k] if painted else _sky_saved[k])
+	if _far_painted: _far_painted.set_shader_parameter("sky_haze", Vector3(0.62, 0.79, 0.93) if painted else Vector3(0.30, 0.53, 0.62))
+
 func _resolve_reference_eye() -> void:
 	if veg == null: return
 	var center: Vector2 = PRESETS[7]["xz"]
@@ -109,6 +121,7 @@ func _resolve_reference_eye() -> void:
 func set_style(value: int) -> void:
 	tree_style = clampi(value,0,2)
 	if veg: veg.set_style(tree_style)
+	_set_sky(tree_style > 0)
 	if _far_painted:
 		_far_painted.set_shader_parameter("natural",tree_style == 2)
 		for ring in _far_original:

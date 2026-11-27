@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 uniform bool natural = false;
+uniform vec3 sky_haze = vec3(0.30,0.53,0.62);
 // Terrain beyond the 1 km square, seen from the air: vertex colour (forest / rock by slope and altitude) times a procedural canopy:
 // crown-sized blobs at two scales with hue jitter and the odd red/brown crown, stand-height variation (tall and young stands), clearings,
 // and a relief of crowns (vertex displacement + normal) that fades out with distance so it never moires. Round 2 (A171: the far land read as a flat mat).
@@ -48,7 +49,7 @@ void fragment() {
 	vec3 painted = mix(vec3(0.12,0.35,0.26), vec3(0.38,0.57,0.23),cr);
 	col = mix(col,painted, v_forest * (natural ? 0.25 : 0.85));
 	float haze = 1.0-exp(-d*0.00065);
-	ALBEDO = mix(col,vec3(0.30,0.53,0.62),haze*0.85);
+	ALBEDO = mix(col,sky_haze,haze*0.85);
 	EMISSION = ALBEDO * vec3(0.08,0.16,0.20);
 	ROUGHNESS = 0.95;
 	// crown relief in the normal, fading with distance
