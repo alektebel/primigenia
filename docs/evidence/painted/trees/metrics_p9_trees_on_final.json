@@ -1,0 +1,29 @@
+{
+  "chunks": 20,
+  "cluster": [
+    -130.404876708984,
+    -76.185546875,
+    22
+  ],
+  "instances": {
+    "B1": 2137,
+    "P1": 1682,
+    "S1": 1116,
+    "X1": 75
+  },
+  "renderer": "gl_compatibility",
+  "seed": 7,
+  "shots": {
+    "p9": {
+      "draw_calls": 3860,
+      "pos": [
+        -130.404876708984,
+        47.2205924987793,
+        -76.185546875
+      ],
+      "primitives": 8677138
+    }
+  },
+  "tex_generated_bytes": 349524,
+  "trees": true
+}
