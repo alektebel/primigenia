@@ -221,6 +221,7 @@ func enter_island_new(_host: Control = null) -> void:
 	enter_island("cell")
 
 func goto_menu() -> void:
+	explicit_creature = false
 	park_island()
 	get_tree().change_scene_to_file("res://game/menu/main_menu.tscn")
 
@@ -374,7 +375,7 @@ func player_genome() -> Dictionary:
 					newest_time = t
 	if newest != "":
 		var mine := _read_genome(newest)
-		if not mine.is_empty() and not oversize_start(mine):
+		if not mine.is_empty() and (explicit_creature or not oversize_start(mine)):
 			return mine
 		if not mine.is_empty():
 			push_warning("the newest creator creature is larger than a starting body (%d cm radius); a new game starts from the starter" % Profile.body_radius_cm(mine.get("nodes")))
@@ -384,6 +385,7 @@ func player_genome() -> Dictionary:
 ## wild species (Rondo 90 cm radius, Espinodo 95) plus a little. STARTING VALUE 120 cm: the starter is 64 cm, the creator allows up to 400 (a
 ## saved Merodeador is 300 cm, 3 m, and walked over everything). Checked by test_pack_everywhere; the owner confirms the feel in the tracker.
 const STARTER_MAX_RADIUS_CM := 120
+var explicit_creature := false    # set by the studio's "Jugar con esta criatura"; cleared when the menu opens again
 const Profile := preload("res://game/stage/profile.gd")
 static func oversize_start(genome: Dictionary) -> bool:
 	var cm := Profile.body_radius_cm(genome.get("nodes"))

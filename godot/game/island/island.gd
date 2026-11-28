@@ -431,6 +431,9 @@ func _build_stage() -> void:
 		var lrc: int = stage.apply_legacy(CellLegacy.diet_for(Game.applied_legacy), CellLegacy.part_for(Game.applied_legacy))
 		if lrc != 0:
 			push_error("the cell legacy was rejected by the C world (%d)" % lrc)
+	if setup.has("family") and not bool(Game.settings.get("first_loop", false)) and Game.pending_scenario.is_empty():
+		# The text session log has no family or nest lines, so a pack world replays from its starting snapshot (as a loaded save does), not from the setup.
+		stage.restore_from(stage.world.snapshot())
 	_frame_phase = "stage_reset"
 	await _slice()
 	_phase("stage_reset")
