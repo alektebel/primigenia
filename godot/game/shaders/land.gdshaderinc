@@ -63,7 +63,7 @@ vec3 meadowColor(float t_b, float t_a, float light, float wave, vec2 xz) {
 
 // 1 = lit, < 1 = under a creature (contact shadow from the occluder spheres, near centre only).
 // With the sun's shadow map on the ground (WORLD_LIT) creatures cast a real shadow, so this disc only keeps a soft contact darkening.
-#ifdef WORLD_LIT
+#if defined(WORLD_LIT) || defined(LIT_TIER)
 const float OCC_STRENGTH = 0.45;
 #else
 const float OCC_STRENGTH = 1.0;

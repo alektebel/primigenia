@@ -23,8 +23,27 @@ static func is_hq() -> bool:
 	return method() == "forward_plus"
 
 
+## I1: the engine lights the world (terrain, grass, water) instead of the shaders' own light. High tier (Forward+) by default;
+## CPORE_LIT=1 forces it on Compatibility (software GL layout checks, never the look), CPORE_LIT=0 forces the self-lit path in Forward+.
+static func lit() -> bool:
+	return decide_lit(method(), OS.get_environment("CPORE_LIT"))
+
+
+static func decide_lit(rendering_method: String, override: String) -> bool:
+	if override == "1":
+		return true
+	if override == "0":
+		return false
+	return rendering_method == "forward_plus"
+
+
 static func _flag(name: String) -> bool:
 	return OS.get_environment(name) == "1"
+
+
+## On unless the variable is "0".
+static func _flag_on(name: String) -> bool:
+	return OS.get_environment(name) != "0"
 
 
 ## Called by every Environment factory (game island, studio, previews).
@@ -51,6 +70,138 @@ static func apply_environment(env: Environment) -> void:
 		env.volumetric_fog_albedo = Color(0.95, 0.85, 0.72)
 		env.volumetric_fog_length = 80.0
 		env.volumetric_fog_detail_spread = 2.0
+
+
+## The island's world environment when the engine lights the world (`lit()`): the lab's Forward+ stack (forest-real fr_env.gd). Starting values; the
+## owner retunes them on the RTX. Properties Compatibility does not have are accepted and ignored there, so CPORE_LIT=1 layout runs work.
+## Switches: CPORE_HQ_TONEMAP=aces (A/B against the default AgX), CPORE_HQ_FOG=0 (no volumetric fog), CPORE_HQ_SDFGI=0 (no SDFGI), CPORE_HQ_SSIL=1.
+static func apply_world_environment(env: Environment) -> void:
+	if not lit():
+		return
+	if OS.get_environment("CPORE_HQ_TONEMAP").to_lower() == "aces":
+		env.tonemap_mode = Environment.TONE_MAPPER_ACES
+		env.tonemap_white = 15.4
+	else:
+		env.tonemap_mode = Environment.TONE_MAPPER_AGX
+		env.tonemap_white = 6.0
+	env.tonemap_exposure = 0.85
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 0.85
+	env.ambient_light_energy = 1.0
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	# Aerial perspective: exponential depth fog replaces aerial() of the self-lit shaders (density ~ AIR_DENSITY over the first kilometre).
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_density = 0.0004
+	env.fog_aerial_perspective = 0.6
+	env.fog_sky_affect = 0.0
+	env.fog_sun_scatter = 0.15
+	env.ssao_enabled = true
+	env.ssao_radius = 0.8
+	env.ssao_intensity = 2.0
+	env.ssao_power = 1.6
+	env.ssao_detail = 0.6
+	env.ssao_horizon = 0.06
+	env.ssao_light_affect = 0.25
+	env.ssao_ao_channel_affect = 0.6
+	env.ssil_enabled = _flag("CPORE_HQ_SSIL")
+	env.glow_enabled = true
+	env.glow_intensity = 0.3
+	env.glow_strength = 0.9
+	env.glow_bloom = 0.03
+	env.glow_hdr_threshold = 1.1
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 1.12
+	env.sdfgi_enabled = _flag_on("CPORE_HQ_SDFGI")
+	if env.sdfgi_enabled:
+		env.sdfgi_cascades = 4
+		env.sdfgi_min_cell_size = 0.5
+		env.sdfgi_use_occlusion = true
+		env.sdfgi_bounce_feedback = 0.4
+		env.sdfgi_read_sky_light = true
+		env.sdfgi_energy = 1.0
+	env.volumetric_fog_enabled = _flag_on("CPORE_HQ_FOG")
+	if env.volumetric_fog_enabled:
+		env.volumetric_fog_density = 0.0022
+		env.volumetric_fog_albedo = Color(0.9, 0.95, 1.0)
+		env.volumetric_fog_emission = Color(0, 0, 0)
+		env.volumetric_fog_gi_inject = 0.6
+		env.volumetric_fog_anisotropy = 0.55
+		env.volumetric_fog_length = 160.0
+		env.volumetric_fog_detail_spread = 2.0
+		env.volumetric_fog_ambient_inject = 0.15
+		env.volumetric_fog_sky_affect = 0.0
+
+
+## Ablation hooks for the AL-5 bench (`BENCH_ABLATE=1`, plans/i1-forward-plus.md section 3/4): `off=` keys that exist so far. Later briefs extend
+## the list (ground_pbr, trees, clutter, props, decals, ssr, water) with the same set_feature(key, on) contract.
+const FEATURES := ["shadows", "ssao", "sdfgi", "vfog", "glow", "grass", "ground_pbr"]
+## GPU budgets of section 4 (ms, starting values): the bench prints them next to the measured cost.
+const FEATURE_BUDGET_MS := {"shadows": 1.5, "grass": 1.2, "ssao": 0.5, "sdfgi": 1.5, "vfog": 0.6, "glow": 0.5, "ground_pbr": 1.5}
+
+## Switch one feature on or off on the running island (node = the island scene). Returns false for an unknown key or a missing part.
+## Environment features are no-ops where the renderer lacks them (Compatibility), the bench then reports ~0 ms.
+static func set_feature(key: String, on: bool, island: Node) -> bool:
+	if island == null:
+		return false
+	var env: Environment = island.world_env.environment if island.get("world_env") != null else null
+	match key:
+		"shadows":
+			if island.get("sun") == null:
+				return false
+			island.sun.shadow_enabled = on
+		"ssao":
+			if env == null:
+				return false
+			env.ssao_enabled = on
+		"sdfgi":
+			if env == null:
+				return false
+			env.sdfgi_enabled = on
+		"vfog":
+			if env == null:
+				return false
+			env.volumetric_fog_enabled = on
+		"glow":
+			if env == null:
+				return false
+			env.glow_enabled = on
+		"grass":
+			if island.get("grass") == null:
+				return false
+			island.grass.visible = on
+		"ground_pbr":
+			if island.get("terrain_chunks") == null or not island.terrain_chunks.ground_pbr_on:
+				return false
+			island.terrain_chunks.set_ground_pbr(on)
+		_:
+			return false
+	return true
+
+
+## Current state of a feature (false for an unknown key).
+static func get_feature(key: String, island: Node) -> bool:
+	if island == null:
+		return false
+	var env: Environment = island.world_env.environment if island.get("world_env") != null else null
+	match key:
+		"shadows":
+			return island.get("sun") != null and island.sun.shadow_enabled
+		"ssao":
+			return env != null and env.ssao_enabled
+		"sdfgi":
+			return env != null and env.sdfgi_enabled
+		"vfog":
+			return env != null and env.volumetric_fog_enabled
+		"glow":
+			return env != null and env.glow_enabled
+		"grass":
+			return island.get("grass") != null and island.grass.visible
+		"ground_pbr":
+			return island.get("terrain_chunks") != null and island.terrain_chunks.ground_pbr_on and island.terrain_chunks.materials[0][0].get_shader_parameter("ground_pbr") == true
+	return false
 
 
 static func apply_sun(sun: DirectionalLight3D) -> void:

@@ -87,3 +87,10 @@ Licences read from the GitHub API the same day. Nothing installed. "Use" still n
 | ConfettiFX/The-Forge | Apache-2.0 | skip | For building an engine; we use Godot |
 | zeux/meshoptimizer | MIT | **use (already partly)** | Godot uses it for LODs and its mesh import; run gltfpack/simplifier in the flora and rock pipeline (T0-T3) and for creature far LODs |
 | Auburn/FastNoise2 | MIT | reference | SIMD noise is not bit-identical across CPUs, so not in the terrain core; fine for baking textures offline |
+
+## Ground textures in the game (I1-2, 2026-11-27)
+The lab's CC0 ground sets, already recorded on `lab/forest-real-2` as F4 and F8, packed by `tools/bake_ground_textures.py` into two Texture2DArray atlases in `godot/game/textures/ground/` (credits in `godot/game/textures/CREDITS.md`). No new downloads.
+| Id | Resource | Licence | Use |
+|---|---|---|---|
+| F4 | Poly Haven textures (https://polyhaven.com/textures): `leafy_grass` (grass), `forest_leaves_04` (forest floor), `rock_wall_02` (rock), `rocky_terrain_02` (moss), `mud_forest` (mud), `river_small_rocks` (pebbles); 2K, packed albedo+height and normal(DirectX)+rough, WebP | CC0 | Terrain3D texture array, `godot/labs/forest_real/assets/pbr/ and, packed, `godot/game/textures/ground/` (terrain_lit, high tier only)` |
+| F8 | Poly Haven textures (round 2, 2K, WebP like F4): `forest_leaves_02` (twig / needle / moss litter ground layer `litter`), `dry_ground_01` (`dry_soil`), `pine_bark` (`bark_pine`, conifer trunks), `bark_brown_02` (`bark_broad`, broadleaf trunks). Fetched with `tools/forest_real/fetch_pbr.py` | CC0 | `godot/labs/forest_real/assets/pbr/ and, packed, `godot/game/textures/ground/` (terrain_lit, high tier only)`; ground layers 6, 7 of the Terrain3D array; bark in `shaders/fr_conifer.gdshader`, `fr_leafy.gdshader` |

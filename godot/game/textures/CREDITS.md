@@ -28,3 +28,20 @@ Before this set the terrain used `rock_detail.png` and `scree_detail.png`, baked
 ## Painted trees (PW-1)
 `paint/bark_pine.webp` (Poly Haven `pine_bark`) and `paint/bark_broad.webp` (Poly Haven `bark_brown_02`), CC0 1.0, albedo layer only, resized to 1024 px
 from the 2K files of the tree-style lab (`lab/tree-style-approved`). No attribution is required; given anyway.
+
+## Ground PBR layers (I1-2, engine-lit high tier only)
+
+From **Poly Haven** (https://polyhaven.com/textures), **CC0 1.0**, 2K, the sets of the forest round 2 lab (`lab/forest-real-2`, `docs/RESOURCES.md` F4 and F8; fetched there, not downloaded again).
+`tools/bake_ground_textures.py` packs them into `ground/ground_ah.webp` (albedo + height in A) and `ground/ground_nr.webp` (DirectX normal + roughness in A), 4 x 2 atlases of
+2048 px tiles imported as Texture2DArray (BC7, mipmaps). Layer = row * 4 + column. The light tier never loads them (about 90 MB of video memory with both arrays).
+
+| Layer | Name | Poly Haven asset | Note |
+|---|---|---|---|
+| 0 | grass | leafy_grass | height derived from albedo luminance (the lab file has no height) |
+| 1 | forest_floor | forest_leaves_04 | height derived from albedo luminance |
+| 2 | rock | rock_wall_02 | |
+| 3 | moss | rocky_terrain_02 | height derived from albedo luminance |
+| 4 | mud | mud_forest | |
+| 5 | pebbles | river_small_rocks | |
+| 6 | litter | forest_leaves_02 | twigs, needles, moss |
+| 7 | dry_soil | dry_ground_01 | |

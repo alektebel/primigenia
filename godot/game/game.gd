@@ -22,7 +22,7 @@ var settings: Dictionary = {"seed": 1, "grass": 252000, "flora_density": -1.0, "
 	"controls/strafe_latch": true, "controls/tank": false, "camera/kick": true,
 	"ui_scale": 1.0, "language": "", "names_always": false, "numbers": false, "strong_outlines": false, "reduced_motion": false,
 	"onboarding": 0, "minimap": true, "edit_anywhere": true, "hint_dig_seen": false,
-	"first_loop": true, "island": "auto", "greybox/look": true,
+	"first_loop": true, "island": "auto", "valley/look": "dressed",
 	"renderer": "auto", "camera/free_orbit": false}   # auto | forward_plus | compatibility, read at launch by RenderChoice (relaunches into Forward+ on discrete GPUs)
 var terrain: Dictionary = {}
 var data = null          # TerrainData
@@ -47,6 +47,22 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 
+## The alpha valley look (I1): "dressed" (the world's own materials, default) or "grey" (the flat grey box of the playability map).
+## `--grey` on the command line forces grey for this run without touching the saved setting.
+var grey_arg := "--grey" in OS.get_cmdline_user_args() or "--grey" in OS.get_cmdline_args()
+
+func look_grey() -> bool:
+	return grey_arg or str(settings.get("valley/look", "dressed")) == "grey"
+
+## Console `look grey|dressed` and tests: sets the setting and applies it live to the running island (terrain uniform, dressing roots).
+func set_valley_look(look: String) -> bool:
+	if look != "grey" and look != "dressed":
+		return false
+	settings["valley/look"] = look
+	grey_arg = false
+	(Engine.get_main_loop() as SceneTree).call_group("valley_look", "apply_look", look == "grey")
+	return true
+
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) != OK:
@@ -54,6 +70,8 @@ func load_settings() -> void:
 	for key in settings.keys():
 		if cfg.has_section_key("game", key):
 			settings[key] = cfg.get_value("game", key)
+	# Migration of the FL1 key `greybox/look` (bool, default true): it had no UI and every save wrote it, so a stored true is the old default, not a
+	# choice, and becomes the new default (dressed); nothing is forced to grey. A stored false (someone edited it) is dressed as well.
 
 ## Tests and evidence set this false so they never write the player's settings file.
 var persist_settings := true
@@ -137,7 +155,7 @@ var kit_hits := 0                    # how many islands were built from the kit 
 func kit_key() -> Array:
 	return [data.get_instance_id() if data != null else 0, int(settings.get("grass", 0)), str(settings.get("quality", "auto")),
 		bool(settings.get("sun_shadows", false)), float(settings.get("flora_density", -1.0)), float(settings.get("flora_lod_scale", 1.0)),
-		bool(settings.get("wild", true)), bool(settings.get("greybox/look", true))]
+		bool(settings.get("wild", true)), look_grey()]
 
 # Called before any scene change: if the running scene is an island, its kit nodes move out of it.
 func park_island() -> void:

@@ -6,6 +6,7 @@ const FrameProfile := preload("res://devtools/frame_profile.gd")
 
 const Look := preload("res://game/island/look.gd")
 const WorldLight := preload("res://game/island/world_light.gd")
+const LookMap := preload("res://game/island/look_map.gd")
 const EnvironmentFactory := preload("res://game/island/environment.gd")
 const TerrainChunks := preload("res://game/island/terrain_chunks.gd")
 const Water := preload("res://game/island/water.gd")
@@ -100,7 +101,16 @@ var selected_id := -1
 var action_signals: Dictionary = {}   # last frame's per-entity signals (tests read it)
 
 func _ready() -> void:
+	add_to_group("valley_look")
 	build()
+
+## Console `look grey|dressed` (Game.set_valley_look): live part of the switch. The terrain's grey uniform flips and everything in the group
+## "dressing" (scatter, props and trees of the dressed valley, later briefs) is hidden in grey. The stand-ins of ValleyProps keep their colour
+## until the next island load (they are gameplay markers, visible in both looks).
+func apply_look(grey: bool) -> void:
+	if terrain_chunks != null:
+		terrain_chunks.set_grey(grey)
+	get_tree().call_group("dressing", "set_visible", not grey)
 
 # PLAN-rock step 9 switch (Game.settings.sun_shadows, off by default): terrain, scree, meadow and grass go dark in terrain shadows.
 func set_sun_shadows(on: bool) -> void:
@@ -213,6 +223,7 @@ func build() -> void:
 	Clouds.apply(Game.settings.get("weather", ""))
 	world_env = WorldEnvironment.new()
 	world_env.environment = EnvironmentFactory.make_environment()
+	RenderTier.apply_world_environment(world_env.environment)   # engine-lit tier only (CPORE_LIT, Forward+)
 	add_child(world_env)
 	sun = EnvironmentFactory.make_sun()
 	add_child(sun)
@@ -239,7 +250,10 @@ func build() -> void:
 		terrain_chunks = TerrainChunks.new()
 		terrain_chunks.name = "Terrain"
 		add_child(terrain_chunks)
-		terrain_chunks.build(data)
+		var baked_look := {}
+		if RenderTier.lit():
+			baked_look = await _offload(func() -> Dictionary: return LookMap.bake(data))   # the engine-lit terrain's look map (pure data, worker)
+		terrain_chunks.build(data, baked_look)
 		var tier0: int = terrain_chunks.tier
 		_frame_phase = "terrain_meshes"
 		await _slice()
@@ -382,7 +396,7 @@ func _build_stage() -> void:
 			valley_props = preload("res://game/island/valley_props.gd").new()
 			valley_props.name = "ValleyProps"
 			add_child(valley_props)
-			valley_props.build(Game.data, bool(Game.settings.get("greybox/look", true)))
+			valley_props.build(Game.data, Game.look_grey())
 			if not _bare_view():
 				paint_forest = PaintForest.new()      # PW-1: the painted forest ring (visual only, built on a worker thread, one chunk per frame)
 				paint_forest.name = "PaintForest"
@@ -604,6 +618,8 @@ func load_game() -> String:
 
 # Applies a read() scenario to the running island. Returns "" or one readable sentence.
 func load_scenario(parsed: Dictionary) -> String:
+	if parsed.has("alpha_beat"):
+		return Dev.fast_playtest.load_beat(parsed.alpha_beat) if Dev.fast_playtest != null else "alpha scenarios require dev tools"
 	var res := Scenario.load_into(parsed, stage, scenario_ctx())
 	if not res.ok:
 		return res.error

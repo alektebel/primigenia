@@ -44,8 +44,10 @@ void fragment() {
 	float shallow = 1.0 - smoothstep(0.0, 0.5 + 0.5 * cls.x, bed);
 	vec3 c = mix(vec3(0.07, 0.30, 0.50), vec3(0.30, 0.64, 0.68), shallow * 0.8 + 0.2 * ripple);
 	float fr = pow(1.0 - max(dot(V, n), 0.0), 4.0);
+#ifndef LIT_TIER   // the engine's specular and sky reflection do the sheen and the sun glint
 	c = mix(c, vec3(0.78, 0.9, 0.97), fr * 0.5);
 	c += vec3(1.0, 0.95, 0.8) * pow(max(dot(n, normalize(V + sun_dir)), 0.0), 120.0) * 0.8 * sun_vis;
+#endif
 	float foam = max(rapid * smoothstep(0.45, 0.8, ripple), fall * 0.9);
 	foam = max(foam, smoothstep(0.78, 1.0, abs(st.y)) * 0.35);
 	c = mix(c, vec3(0.95, 0.98, 1.0), clamp(foam, 0.0, 1.0));
@@ -55,7 +57,14 @@ void fragment() {
 		discard;
 	}
 	alpha *= 1.0 - smoothstep(0.5 + 0.4 * cls.x, 1.1 + 0.4 * cls.x, bed);   // never a floating edge
+#ifdef LIT_TIER
+	ALBEDO = godot_albedo(c);   // engine-lit: linear colour, the environment's depth fog does the haze
+	ROUGHNESS = mix(0.08, 0.5, clamp(foam, 0.0, 1.0));
+	SPECULAR = 0.6;
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+#else
 	vec3 disp = aerial(srgb_encode(tm(c)), wp, CAMERA_POSITION_WORLD);
 	ALBEDO = display_out(disp);
+#endif
 	ALPHA = alpha;
 }
