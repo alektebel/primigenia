@@ -3,9 +3,10 @@ extends SceneTree
 ##   LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy --resolution 960x540 --path godot \
 ##     --script res://devtools/arena/tests/arena_trees_still.gd -- <out dir>
 ## Writes trees_fight.jpg, trees_song.jpg and prints the tree counts and the nearest tree to the floor.
-const Scene := preload("res://devtools/arena/arena_scene.gd")
+var Scene = null   # loaded after the autoloads exist (a preload fails to compile under --script)
 
 func _initialize() -> void:
+	Scene = load("res://devtools/arena/arena_scene.gd")
 	_run.call_deferred()
 
 func _run() -> void:
