@@ -33,6 +33,7 @@ CP_STAGE_OBSERVE = 13
 CP_STAGE_INTIMIDATE = 14
 CP_STAGE_EAT = 15
 CP_STAGE_RECRUIT = 22 # toggle a bonded companion within 15 m
+CP_STAGE_NOTE = 23    # loop lab: move = lane 0..8 and dir = ms inside the tick (0..99); move -1 song mode (dir 1/0), -2 song help (dir 0..2); instant
 CP_STAGE_ERR_PACK_FULL = -29
 CP_PACK_LEFT_DISBAND = 7
 
@@ -222,7 +223,7 @@ def input_from_mapping(action: dict) -> CpStageInput:
             "guard": CP_STAGE_GUARD,
             "dodge": CP_STAGE_DODGE,
             "loadout": CP_STAGE_LOADOUT,
-            "inspect": 16, "buy_part": 17, "buy_level": 18, "buy_tier": 19, "dig": 20, "quest": 21,
+            "inspect": 16, "buy_part": 17, "buy_level": 18, "buy_tier": 19, "dig": 20, "quest": 21, "recruit": CP_STAGE_RECRUIT, "note": CP_STAGE_NOTE,
             "befriend": CP_STAGE_BEFRIEND,
             "gift": CP_STAGE_GIFT,
             "observe": CP_STAGE_OBSERVE,

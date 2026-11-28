@@ -58,20 +58,19 @@ static int judge_case(int err,int lane_add,int help){
     assert(p>=0);
     while((int)w.tick<p/100)step(NULL);
     assert((int)w.tick==p/100);
-    CpStageInput in=note(lane,p%100);step(&in);
     last_j=0;j_count[1]=j_count[2]=j_count[3]=0;
-    pump(&w);
+    CpStageInput in=note(lane,p%100);step(&in);
     return j_count[J_P]?J_P:j_count[J_G]?J_G:j_count[J_M]?J_M:0;
 }
 static void lt3(void){
     const int errs[]={0,60,70,71,150,151};const int want[]={J_P,J_P,J_P,J_G,J_G,J_M};
-    for(int k=0;k<5;k++)assert(judge_case(errs[k],0,0)==want[k]);   /* 151 is in lt3b: the press is stray, the Miss comes from the closing window */
+    for(int k=0;k<5;k++){int r=judge_case(errs[k],0,0);if(r!=want[k])fprintf(stderr,"lt3 err=%d got %d want %d\n",errs[k],r,want[k]);assert(r==want[k]);}   /* 151 is in lt3b: the press is stray, the Miss comes from the closing window */
     PASS("LT3 judging: presses late by 0/60/70/71/150 ms give P/P/P/G/G");
 }
 static void lt3b(void){
     /* early presses are symmetric */
     const int errs[]={-0,-60,-70,-71,-150};const int want[]={J_P,J_P,J_P,J_G,J_G};
-    for(int k=0;k<5;k++)assert(judge_case(errs[k],0,0)==want[k]);
+    for(int k=0;k<5;k++){int r=judge_case(errs[k],0,0);if(r!=want[k])fprintf(stderr,"lt3 err=%d got %d want %d\n",errs[k],r,want[k]);assert(r==want[k]);}
     /* wrong lane inside the window is a Miss */
     assert(judge_case(0,1,0)==J_M);assert(judge_case(40,2,0)==J_M);
     /* 151 ms: no judgement from the press; the note is missed when its window closes */

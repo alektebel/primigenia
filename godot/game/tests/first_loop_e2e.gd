@@ -231,7 +231,7 @@ func _loop_befriend() -> void:
 	var leader := int(n.leader)
 	var beats := [-1, -1, -1]
 	# Walk only: a sprint within 15m deliberately scatters the herd.
-	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "run": false, "sprint": false}
+	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "run": false, "sprint": false, "walk": true}
 	await walk_to(Vector2(float(ent(leader).x), float(ent(leader).z)), 6.0, 3000)
 	var started := tick()
 	while tick() - started < 1200 and int(_grazer_nest().beat) < 1:

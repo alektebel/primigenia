@@ -176,7 +176,7 @@ int cp_stage_social_pacified(const CpStageWorld *w,int i){
     return c->bonded||w->social.resolution[species_of(w,i)]==CP_RES_ALLY||c->calm_ticks>0||c->leave_ticks>0;
 }
 int cp_stage_social_leaving(const CpStageWorld *w,int i){
-    return w->social.c[i].leave_ticks>0;
+    return w->social.c[i].leave_ticks>0||cp_stage_song_fleeing(w,i);
 }
 int cp_stage_social_shielded(const CpStageWorld *w,int i){
     return w->order.verb==CP_STAGE_GIFT&&w->order.target==i+1;
@@ -266,7 +266,7 @@ static void check_bond(CpStageWorld *w,int i,int nest_beat){
     c->bonded=1;
     s->latched[sp]++;
     push(w,CP_STAGE_EV_BOND_MADE,i+1,sp,(float)c->trust,0,0);
-    cp_stage_pack_add(w,i);   /* A108: the oldest three bonds are the pack */
+    if(!w->song.used)cp_stage_pack_add(w,i);   /* A108: the oldest three bonds are the pack; a bond made by song waits for the player's U (loop lab) */
     if(!c->ever_bonded){
         c->ever_bonded=1;
         award(w,8,CP_DNA_BOND,i+1);
@@ -303,6 +303,24 @@ static void contact(CpStageWorld *w,int i){
     }
 }
 
+/* Loop lab: one echo note judged. Perfect pays 70 % and Good 40 % of the species' liking for song (Rondo 12: +8 and +5), through the mood factor and the
+ * night bonus, then add_trust and check_bond: the bond DNA, the event and the journal stay on today's path. No habituation on echo notes. */
+void cp_stage_social_song_trust(CpStageWorld *w,int i,int judgement){
+    CpStageSocial *s=&w->social;
+    CpStageSocialCreature *c=&s->c[i];
+    const int sp=species_of(w,i),delta=PREF[sp].skill[CP_SOC_SING];
+    s->used=1;
+    contact(w,i);
+    s->tested|=1ULL<<(sp*8+CP_SOC_SING);
+    if(delta>0)s->liked|=1ULL<<(sp*8+CP_SOC_SING);else s->liked&=~(1ULL<<(sp*8+CP_SOC_SING));
+    if(delta<=0)return;
+    int gain=(delta*(judgement==1?70:40)+50)/100;
+    const int moodf=c->mood>=30?150:c->mood>=10?125:100;
+    gain=gain*moodf/100;
+    if(CP_STAGE_SPECIES[w->wild[i].species].activity==CP_ACT_NOCTURNAL&&cp_stage_daylight(w)<250)gain=gain*3/2;
+    if(gain<1)gain=1;
+    add_trust(w,i,gain);
+}
 /* --- orders --- */
 static int refuses(const CpStageWorld *w,int i){
     const CpStageSocialCreature *c=&w->social.c[i];

@@ -665,6 +665,22 @@ Dictionary CporeWorld::state() const {
         }
         d["pack"] = pack;
     }
+    if (w.song.used) {
+        // Loop lab: the song block of the observation. phase: idle sing countin answer rest; fleeing 0 / 2 walk-off / 3 scare; judge 0 pending, 1 Perfect, 2 Good, 3 Miss.
+        static const char *const PHASE[] = {"idle", "sing", "countin", "answer", "rest"};
+        const CpStageSong &s = w.song;
+        Dictionary sg;
+        sg["on"] = s.on != 0; sg["help"] = s.help; sg["voice_n"] = s.voice_n; sg["phase"] = String(PHASE[s.phase]);
+        sg["singer"] = s.singer >= 0 ? s.singer + 1 : 0; sg["phrase"] = s.phrase_n; sg["now_ms"] = int64_t(w.tick) * 100;
+        sg["start_ms"] = s.start_ms; sg["answer_ms"] = s.answer_ms; sg["n"] = s.n;
+        Array lanes, at, judge;
+        for (int k = 0; k < s.n && k < CP_SONG_MAXN; ++k) { lanes.append(s.lane[k]); at.append(s.at_ms[k]); judge.append(s.judge[k]); }
+        sg["lanes"] = lanes; sg["at_ms"] = at; sg["judge"] = judge;
+        sg["misses"] = s.misses; sg["perfects"] = s.perfects; sg["goods"] = s.goods; sg["fleeing"] = s.fleeing; sg["flee_t"] = s.flee_t;
+        sg["trust"] = s.singer >= 0 ? int(w.social.c[s.singer].trust) : 0;
+        sg["last_j"] = s.last_j; sg["last_lane"] = s.last_lane; sg["last_err"] = s.last_err;
+        d["song"] = sg;
+    }
     if (w.nests.used) {
         // FL2: the nests, {id, kind, x, z, hp, hp_max, state, members (world ids), leader (world id, 0 none), fleeing, gone (counts)}
         static const char *const KIND[] = {"home", "grazer", "raider"};

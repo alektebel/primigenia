@@ -43,7 +43,8 @@ enum { CP_STAGE_CONTINUE, CP_STAGE_WAIT, CP_STAGE_GO, CP_STAGE_HEADING,
        CP_STAGE_BEFRIEND, CP_STAGE_GIFT, CP_STAGE_OBSERVE, CP_STAGE_INTIMIDATE,
        CP_STAGE_EAT, CP_STAGE_INSPECT, CP_STAGE_BUY_PART, CP_STAGE_BUY_LEVEL, CP_STAGE_BUY_TIER,
        CP_STAGE_DIG,
-       CP_STAGE_QUEST, CP_STAGE_RECRUIT };   /* QUEST: target = task step, move = DNA; instant, once per step (stage_dig.c); a logged input so replays agree */   /* DIG: no target; digs where the player stands (anywhere dry; harder ground takes longer, A54), takes CP_DIG_TICKS standing still, costs stamina (first-quest, stage_dig.c) */   /* EAT: target = a carcass; bites every 10 ticks until it is gone, the player is full, or another order cancels it */
+       CP_STAGE_QUEST, CP_STAGE_RECRUIT,
+       CP_STAGE_NOTE };   /* NOTE (loop lab, A192): move 0..8 = a lane and dir = the millisecond inside the tick (0..99), move -1 = song mode (dir 1 on, 0 off), move -2 = song help (dir 0..2); instant, never replaces the current order (stage_song.c) */   /* QUEST: target = task step, move = DNA; instant, once per step (stage_dig.c); a logged input so replays agree */   /* DIG: no target; digs where the player stands (anywhere dry; harder ground takes longer, A54), takes CP_DIG_TICKS standing still, costs stamina (first-quest, stage_dig.c) */   /* EAT: target = a carcass; bites every 10 ticks until it is gone, the player is full, or another order cancels it */
 #define CP_STAGE_NEST_RADIUS 12.f   /* metres from the nest within which the loadout can be changed (tunable) */
 /* Stage order codes added by A21 (-1..-6 are older): the loadout and move errors share the combat numbers. */
 enum { CP_STAGE_ERR_ON_COOLDOWN=-8, CP_STAGE_ERR_NOT_EQUIPPED=-9, CP_STAGE_ERR_BAD_SLOT=-10,
@@ -242,7 +243,10 @@ enum { CP_STAGE_EV_HIT=1, CP_STAGE_EV_KILL, CP_STAGE_EV_DEATH, CP_STAGE_EV_RESPA
        CP_STAGE_EV_FRIEND_LEFT,    /* numeric id 33: by = companion, target = enemy, move = CP_PACK_LEFT_* (3 = it died), value = its hp, x/z = where */
        CP_STAGE_EV_NEST,           /* numeric id 34 (FL2): target = nest id 3200+k; move 0 = a bite (value = hp left), 1 = broken, 2 = a member gone for good (by = its world id); x/z = where */
        CP_STAGE_EV_RAID,           /* numeric id 35: reserved for FL3 (raid), nothing emits it yet */
-       CP_STAGE_EV_BEAT };         /* numeric id 36: FL4 beat (1..3 complete, 4 call, 5 scatter, 6 bond) */
+       CP_STAGE_EV_BEAT,          /* numeric id 36: FL4 beat (1..3 complete, 4 call, 5 scatter, 6 bond) */
+       CP_STAGE_EV_FACEOFF_RESERVED, /* numeric id 37: face-off, unused */
+       CP_STAGE_EV_GIANT_RESERVED,   /* numeric id 38: giant (FL6), unused */
+       CP_STAGE_EV_SONG };        /* numeric id 39 (loop lab): by = target = the singer's id; move 0 phrase start (value = lanes packed 4 bits each, x = beat ms, z = phrase number), 1 note judged (value = judgement*16 + lane, 1 Perfect 2 Good 3 Miss, x = error in ms or -1, z = trust), 2 walk-off, 3 scare (value = trust, x = trust lost), 4 song mode (value 1 on) */
 
 enum { CP_STAGE_BLOCK_NONE, CP_STAGE_BLOCK_CLIFF, CP_STAGE_BLOCK_WATER, CP_STAGE_BLOCK_EDGE,
        CP_STAGE_BLOCK_CREATURE, CP_STAGE_BLOCK_UNREACHABLE, CP_STAGE_BLOCK_OBSTACLE };
@@ -410,6 +414,28 @@ typedef struct {
     CpRng rng;                           /* seed ^ 0x4e455354 ("NEST") */
     CpStageNest nest[CP_NEST_MAX];
 } CpStageNests;
+/* Loop lab (A192, snapshot 21): befriending as song. Hashed and observed only once a NOTE input was accepted (`used`). */
+#define CP_SONG_MAXN 8
+#define CP_SONG_VOICE_N 3          /* the starter voice: lanes 0..2 = do, mi, sol (plan 4.1) */
+#define CP_SONG_BEAT_MS 600        /* Rondo's beat (100 bpm) */
+#define CP_SONG_PERFECT_MS 70      /* starting values, checked by tests/test_song.c (LT3) */
+#define CP_SONG_GOOD_MS 150
+#define CP_SONG_RANGE_M 10.f       /* it sings to you inside this */
+#define CP_SONG_SULK_TICKS 200     /* no phrase for this long after a walk-off or a scare */
+#define CP_SONG_WALK_CM 1500       /* walk-off: 15 m away */
+#define CP_SONG_SCARE_CM 2500      /* scare: 25 m away */
+enum { CP_SONG_IDLE, CP_SONG_SING, CP_SONG_COUNTIN, CP_SONG_ANSWER, CP_SONG_REST };
+enum { CP_SONG_J_NONE, CP_SONG_J_PERFECT, CP_SONG_J_GOOD, CP_SONG_J_MISS };
+enum { CP_SONG_WALKOFF=2, CP_SONG_SCARE=3 };   /* the event 39 move and the fleeing kind */
+typedef struct {
+    int32_t used,on,help,voice_n;      /* help 0 off, 1 wide (windows x2), 2 rhythm only (any lane is the right pitch) */
+    int32_t singer,phase,phrase_n;     /* wild index or -1; CP_SONG_*; phrases started */
+    int32_t n,start_ms,answer_ms;      /* notes in the phrase; sim ms of its start and of the first answer note */
+    int32_t lane[CP_SONG_MAXN],at_ms[CP_SONG_MAXN],judge[CP_SONG_MAXN];
+    int32_t misses,phrase_miss,perfects,goods;   /* misses since the last clean phrase; in this phrase; totals */
+    int32_t fleeing,flee_t,flee_cm;    /* 0 / 2 walk-off / 3 scare, ticks left, goal distance in cm */
+    int32_t last_j,last_lane,last_err;
+} CpStageSong;
 typedef struct {
     CpStageSetup setup;
     CpRng spawn_rng,roam_rng;
@@ -453,6 +479,7 @@ typedef struct {
     uint32_t grace_until,wake_until[CP_STAGE_MAX_WILD]; /* v8 AI clocks; zero keeps legacy hashes */
     CpStagePack pack;                /* A108 (snapshot 17) */
     CpStageNests nests;              /* FL2 (snapshot 18) */
+    CpStageSong song;                /* loop lab (snapshot 21) */
     const CpStageField *field;       /* not owned, not in the snapshot, set by cp_stage_attach_field */
 } CpStageWorld;
 /* Speed factor of the ground at (x,z) from the field's cover (1 off the field, without cover, or with both tunings 0). */
@@ -586,6 +613,17 @@ int cp_stage_nest_gone(const CpStageWorld *w,int index);       /* wild index: a 
 int cp_stage_nest_fleeing(const CpStageWorld *w,int index);
 int cp_stage_nest_of_target(const CpStageWorld *w,int target); /* nest index of an id 3200+k, or -1 */
 int cp_stage_nest_targetable(const CpStageWorld *w,int k);
+/* Loop lab song (stage_song.c). */
+void cp_stage_song_reset(CpStageWorld *w);
+void cp_stage_song_phrase(uint32_t seed,int id,int n,int voice_n,int fav,int count,int32_t *lanes);
+int cp_stage_song_input(CpStageWorld *w,const CpStageInput *a);
+void cp_stage_song_step(CpStageWorld *w);
+uint64_t cp_stage_song_hash(const CpStageWorld *w);
+int cp_stage_song_json(const CpStageWorld *w,char *out,size_t cap);
+int cp_stage_song_fleeing(const CpStageWorld *w,int i);
+int cp_stage_song_arrived(const CpStageWorld *w,int i);
+int cp_stage_song_holds(const CpStageWorld *w,int i);
+void cp_stage_social_song_trust(CpStageWorld *w,int i,int judgement);   /* 1 Perfect (70 % of the species' liking for song), 2 Good (40 %), through the mood factor and add_trust */
 int cp_stage_player_runs(const CpStageWorld *w);   /* the player is moving at a run or sprint (not a walk): what scares grazers and timid wild */
 float cp_stage_nest_reach(const CpStageWorld *w);              /* centre-to-centre distance at which the player bites */
 int cp_stage_nest_order(const CpStageWorld *w,const CpStageInput *a);   /* 0 or the error code of an ATTACK on a nest */
@@ -643,7 +681,8 @@ int cp_stage_social_legal(const CpStageWorld *w,int verb);               /* the 
 enum { CP_STAGE_DBG_TELEPORT=1, CP_STAGE_DBG_SPAWN, CP_STAGE_DBG_KILL, CP_STAGE_DBG_HEAL,
        CP_STAGE_DBG_CLOCK, CP_STAGE_DBG_FLAGS, CP_STAGE_DBG_PARAM, CP_STAGE_DBG_GRANT };
 enum { CP_STAGE_FLAG_GOD=1, CP_STAGE_FLAG_AI_OFF=2, CP_STAGE_FLAG_INF_STAMINA=4, CP_STAGE_FLAG_JOIN_NOW=16 /* tests: companions join with no reaction delay */,
-       CP_STAGE_FLAG_NO_FACEOFF=32 /* tests: a fight starts under the old rules (no lock-on, today's FLED edge rule); the face-off baseline of tests/test_faceoff.c */ };
+       CP_STAGE_FLAG_NO_FACEOFF=32 /* tests: a fight starts under the old rules (no lock-on, today's FLED edge rule); the face-off baseline of tests/test_faceoff.c */,
+       CP_STAGE_FLAG_SONG_CALM=64 /* the loop lab: a Rondo in sight stays and faces the player (walker or not) until it is scared; stage_song.c */ };
 /* TELEPORT id x z | SPAWN a=species x z | KILL id | HEAL id x=hp z=stamina (negative = max) | CLOCK a=tick |
  * FLAGS a=mask (INF_STAMINA: at tick end the player's stamina, in a fight too, returns to its max and run_stamina to 1000; hp is never touched) | PARAM a=index into CP_STAGE_PARAMS v=value (clamped) |
  * GRANT a=part id (catalogue index) or -1 for every part: discovered and owned at level >= 1 (dev builds: a creature made in the creator

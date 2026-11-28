@@ -943,6 +943,7 @@ int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
     cp_stage_social_reset(w);
     cp_stage_pack_reset(w);
     cp_stage_nest_reset(w);
+    cp_stage_song_reset(w);
     w->active=-1;
     cp_rng_seed(&w->spawn_rng,copy.seed^0x53504157u);
     cp_rng_seed(&w->roam_rng,copy.seed^0x524f414du);
@@ -1519,9 +1520,10 @@ static int has_threat(const CpStageWorld *w){
     return 0;
 }
 static int order_apply(CpStageWorld *w,const CpStageInput *a){
-    if(!w||!a||!isfinite(a->x)||!isfinite(a->z)||a->verb<0||a->verb>CP_STAGE_RECRUIT||a->sprint<0||a->sprint>1)return -1;
+    if(!w||!a||!isfinite(a->x)||!isfinite(a->z)||a->verb<0||a->verb>CP_STAGE_NOTE||a->sprint<0||a->sprint>1)return -1;
     if(w->parts.lost)return CP_STAGE_ERR_BUSY;
     if(a->verb==CP_STAGE_CONTINUE)return 0;
+    if(a->verb==CP_STAGE_NOTE)return cp_stage_song_input(w,a);   /* instant, like QUEST: it never replaces the order */
     if(w->falling&&a->verb!=CP_STAGE_HEADING&&a->verb!=CP_STAGE_WAIT)return CP_STAGE_ERR_BUSY;
     {int handled=0;int rc=cp_stage_grazer_order(w,a,&handled);if(handled)return rc;}
     if(a->verb==CP_STAGE_EAT&&a->target>=3000)return cp_stage_stone_eat(w,a->target);
@@ -2116,6 +2118,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
             continue;
         }
         if(cp_stage_creature_hidden(w,i))continue;   /* asleep by day (W8): it neither walks nor engages */
+        if(cp_stage_song_holds(w,i)){float jog,run;pack_gaits(w,e,&jog,&run);walk(w,e,w->player.x-e->x,w->player.z-e->z,0,jog);continue;}   /* loop lab: the calm Rondo stays and faces you */
         const CpStageSpecies *s=&CP_STAGE_SPECIES[e->species];
         float d=dist(e,&w->player),tx=e->goal_x,tz=e->goal_z;
         if(--e->roam_ticks<=0){
@@ -2166,6 +2169,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         if(by_size&&!e->returning&&(hostile||cp_stage_social_leaving(w,i)||timid_flee))espeed=gait_speed(&e->profile,CP_STAGE_WILD_RUN_FR)*k;
         /* A star probes slowly on tube feet, and rows at full speed when driven off or provoked. */
         if(e->species==6&&!hostile&&!e->returning&&!cp_stage_social_leaving(w,i))espeed=.3f*w->motion.jog_k;
+        if(cp_stage_song_arrived(w,i))espeed=0;   /* a walk-off or a scare ends at its distance and waits there */
         if(length(tx-e->x,tz-e->z)<.4f||(cp_stage_creature_hunkered(w,i)&&!hostile))espeed=0;   /* hunkered: curled up in the noon light */
         if(!walk_ok(w,e->x,e->z,tx,tz,cp_combat_body_radius(&e->profile),cp_stage_grip_grade(&e->profile,e->legs),cp_stage_grip_grade(&e->profile,e->legs)))espeed=0;
         walk(w,e,tx-e->x,tz-e->z,espeed,jog);
@@ -2399,6 +2403,7 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
     cp_stage_dig_step(w);
     cp_stage_secrets_step(w);
     if(w->nests.used)cp_stage_nest_step(w);
+    cp_stage_song_step(w);
     if(w->active>=0)engage=0;
     wild_tick(w,skip,engage);
     cp_stage_lineage_tick(w,lineage_x,lineage_z);
@@ -2582,6 +2587,7 @@ uint64_t cp_stage_hash(const CpStageWorld *w){
     for(int i=0;i<s->n;i++)if(w->wake_until[i]){u32(&h,0x57414b45u+(uint32_t)i);u32(&h,w->wake_until[i]);}
     if(w->pack.used){const uint64_t kh=cp_stage_pack_hash(w);u32(&h,(uint32_t)kh);u32(&h,(uint32_t)(kh>>32));}   /* A108: only once a bond entered the pack */
     if(w->nests.used){const uint64_t nh=cp_stage_nest_hash(w);u32(&h,(uint32_t)nh);u32(&h,(uint32_t)(nh>>32));}   /* FL2: only with nests in the setup */
+    if(w->song.used){const uint64_t sh=cp_stage_song_hash(w);u32(&h,(uint32_t)sh);u32(&h,(uint32_t)(sh>>32));}   /* loop lab: only once a NOTE input was accepted */
     return h;
 }
 uint16_t cp_stage_known_moves(const CpStageWorld *w){
@@ -2620,6 +2626,9 @@ static int parse_text(const char *text,CpStageInput *out){
         if(a.move<0){rc=-6;goto done;}
     }
     else if(sscanf(text,"recruit #%d %c",&a.target,&extra)==1){a.verb=CP_STAGE_RECRUIT;}
+    else if(sscanf(text,"note %d %d %c",&a.move,&a.dir,&extra)==2){a.verb=CP_STAGE_NOTE;}
+    else if(strcmp(text,"song on")==0||strcmp(text,"song off")==0){a.verb=CP_STAGE_NOTE;a.move=-1;a.dir=text[6]=='n'?1:0;}
+    else if(sscanf(text,"songhelp %d %c",&a.dir,&extra)==1){a.verb=CP_STAGE_NOTE;a.move=-2;}
     else if(sscanf(text,"loadout %d %31s %c",&a.target,move_name,&extra)==2){
         a.verb=CP_STAGE_LOADOUT;
         a.move=-2;
@@ -2829,6 +2838,7 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
     if(version==2){char sec[8192];if(cp_stage_secrets_json(w,sec,sizeof sec)<0)return -1;ADD("\"secrets\":%s,",sec);}
     if(version==2){char dg[2048];if(cp_stage_dig_observe(w,dg,sizeof dg)<0)return -1;ADD("\"dig\":%s,",dg);}
     if(version==2&&w->nests.used){char nj[2048];if(cp_stage_nest_json(w,nj,sizeof nj)<0)return -1;ADD("\"nests\":%s,",nj);}   /* FL2: absent without nests */
+    if(version==2&&w->song.used){char sj[1536];if(cp_stage_song_json(w,sj,sizeof sj)<0)return -1;ADD("\"song\":%s,",sj);}   /* loop lab: absent until a NOTE input was accepted */
     if(version==2&&w->pack.used){char pk[1024];if(cp_stage_pack_json(w,pk,sizeof pk)<0)return -1;ADD("\"pack\":%s,",pk);}   /* A108: absent until a bond entered the pack */
     if(version==2)ADD("\"world\":{\"bound\":%.6f,\"units\":\"metres; x and z are the ground plane; heading 0 = +z and 90 = +x (clockwise seen from above with +z up); bearing is relative to your facing, positive = clockwise (to your right), 0 = dead ahead, +-180 = behind\",\"nest\":{\"x\":%.6f,\"z\":%.6f},\"tick_hz\":10},",cp_stage_bound(w),w->setup.nest_x,w->setup.nest_z);
     if(version==2){int scores[4],prev=w->ancestry.count>1?w->ancestry.forms[w->ancestry.count-2].type:15;char code[8];int type=cp_type_score(w->ledger.current,prev,scores);cp_type_code(type,code);
@@ -3100,7 +3110,7 @@ int cp_stage_debug(CpStageWorld *w,const CpStageDebug *d){
             w->clock=(uint32_t)d->a;
             break;
         case CP_STAGE_DBG_FLAGS:
-            if(d->a<0||(d->a&~(CP_STAGE_FLAG_GOD|CP_STAGE_FLAG_AI_OFF|CP_STAGE_FLAG_INF_STAMINA|CP_STAGE_FLAG_JOIN_NOW|CP_STAGE_FLAG_NO_FACEOFF)))return -1;
+            if(d->a<0||(d->a&~(CP_STAGE_FLAG_GOD|CP_STAGE_FLAG_AI_OFF|CP_STAGE_FLAG_INF_STAMINA|CP_STAGE_FLAG_JOIN_NOW|CP_STAGE_FLAG_NO_FACEOFF|CP_STAGE_FLAG_SONG_CALM)))return -1;
             w->debug_flags=d->a;
             break;
         case CP_STAGE_DBG_PARAM:{
