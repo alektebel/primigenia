@@ -5,6 +5,11 @@ render_mode ambient_light_disabled, specular_disabled, blend_mix, depth_draw_opa
 #include "res://game/shaders/look.gdshaderinc"
 #include "res://game/shaders/terrain_maps.gdshaderinc"
 #include "res://game/shaders/world_light.gdshaderinc"
+#include "res://game/shaders/tree_ground.gdshaderinc"
+#ifdef LIT_TIER
+#define WL_DEEP_DEFAULT vec3(0.04, 0.20, 0.30)   // the water column of lakes and sea (the lab's pond is greener: 0.03, 0.10, 0.085)
+#include "res://game/shaders/water_look.gdshaderinc"
+#endif
 
 varying vec3 wp;
 varying float shore;   // lake quads: 1 inside, 0 on the outer corners of the dilation ring (sea: 1)
@@ -17,7 +22,7 @@ void vertex() {
 void fragment() {
 	vec2 q = wp.xz;
 	bool inside = abs(q.x) < MAP_HALF && abs(q.y) < MAP_HALF;
-	float depth = inside ? wp.y - ground_tri(q) : 60.0;
+	float depth = inside ? wp.y - tg_drawn(q, distance(wp, CAMERA_POSITION_WORLD), ground_tri(q)) : 60.0;   // over the terrain that is drawn (visual field)
 	vec3 c = mix(vec3(0.36, 0.8, 0.76), vec3(0.07, 0.32, 0.56), smoothstep(0.0, 7.0, depth));
 	vec3 V = normalize(CAMERA_POSITION_WORLD - wp);
 	float t = TIME;
@@ -48,10 +53,18 @@ void fragment() {
 	float far_t = smoothstep(5000.0, 11500.0, length(ray));
 #ifdef LIT_TIER
 	// Engine-lit: linear colour, the environment's depth fog does the haze; the far sea still fades into the horizon colour.
-	ALBEDO = godot_albedo(mix(c, srgb_decode(horizon_color(normalize(ray))), far_t));
-	ROUGHNESS = mix(0.06, 0.4, far_t);
-	SPECULAR = 0.6;
-	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	// look-1128 (I1-4): depth colour over the refracted bed, ripples, banks and a soft rim (water_look.gdshaderinc). The sea is deep, so it is the
+	// water column's own colour; a shallow lake or the rim of the sea shows the bed through it.
+	vec3 wn = wl_normal(q, vec2(1.0, 0.0), 0.0, t);
+	wn = normalize(mix(wn, vec3(0.0, 1.0, 0.0), smoothstep(120.0, 450.0, distance(wp, CAMERA_POSITION_WORLD))));
+	WLWater w = water_look(depth, wp, wn, V, SCREEN_UV, vec2(1.0, 0.0), 0.0, 0.0, t);
+	vec3 horizon = srgb_decode(horizon_color(normalize(ray)));
+	ALBEDO = mix(w.albedo, horizon, far_t);
+	EMISSION = w.emission * (1.0 - far_t);
+	ROUGHNESS = mix(w.roughness, 0.4, far_t);
+	SPECULAR = 0.5 * (1.0 - w.foam * 0.7);
+	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
+	alpha = mix(w.alpha, 1.0, far_t) * smoothstep(-0.06, 0.04, depth) * smoothstep(0.0, 0.6, shore);
 #else
 	vec3 disp = aerial(srgb_encode(tm(c)), wp, CAMERA_POSITION_WORLD);
 	disp = mix(disp, horizon_color(normalize(ray)), far_t);

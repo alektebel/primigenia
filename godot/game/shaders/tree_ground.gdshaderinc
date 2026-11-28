@@ -48,3 +48,12 @@ float tg_offset(mat4 model, vec3 cam) {
 	float sy = max(length(model[1].xyz), 1e-4);
 	return tg_shift(model[3].xz, length(model[3].xyz - cam)) / sy;
 }
+
+// The terrain surface that is DRAWN at xz for a viewer d metres away (the visual heightfield through the LOD lattice); callers fall back to the
+// simulation's ground_tri when the uniforms are not bound. Water uses it so it lies on what is seen, not on the coarser simulation cells.
+float tg_drawn(vec2 xz, float d, float fallback) {
+	if (tg_n == 0) {
+		return fallback;
+	}
+	return tg_lattice(xz, 1) + tg_shift(xz, d);
+}

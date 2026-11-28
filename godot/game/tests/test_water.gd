@@ -76,4 +76,16 @@ func run(t) -> void:
 	var rv = Rivers.new()
 	rv.build(d)
 	t.check(rv.vertex_count > 200 and rv.mesh_instance != null, "river ribbons built (%d vertices)" % rv.vertex_count)
+	# look-1128 (note cfdaf0): the ribbon is cut into cross-sections of about SUB_STEP metres with ACROSS vertices over its width (the shader drapes each
+	# on the terrain), so no span between two vertices is longer than SUB_STEP and the water cannot show as flat quads stepping down a stream.
+	t.eq(rv.vertex_count % Rivers.ACROSS, 0, "every ribbon cross-section has %d vertices" % Rivers.ACROSS)
+	var rarr: Array = rv.mesh_instance.mesh.surface_get_arrays(0)
+	var rverts: PackedVector3Array = rarr[Mesh.ARRAY_VERTEX]
+	var longest := 0.0
+	for i in range(0, rverts.size() - Rivers.ACROSS, Rivers.ACROSS):
+		var a := Vector2(rverts[i + 2].x, rverts[i + 2].z)
+		var b := Vector2(rverts[i + 2 + Rivers.ACROSS].x, rverts[i + 2 + Rivers.ACROSS].z)
+		if a.distance_to(b) < 60.0:   # skip the jump between two chains
+			longest = maxf(longest, a.distance_to(b))
+	t.check(longest <= Rivers.SUB_STEP * 1.01 + 0.01, "no ribbon span is longer than %.1f m (longest %.2f m)" % [Rivers.SUB_STEP, longest])
 	rv.free()

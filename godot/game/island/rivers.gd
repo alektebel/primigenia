@@ -9,6 +9,8 @@ const RIVER_SHADER := preload("res://game/shaders/river.gdshader")
 const DX := [1, 1, 0, -1, -1, -1, 0, 1]
 const DY := [0, 1, 1, 1, 0, -1, -1, -1]
 const LIFT := 0.12
+const SUB_STEP := 3.0     # metres between cross-sections of a ribbon
+const ACROSS := 5         # vertices across the ribbon
 
 var mesh_instance: MeshInstance3D
 var tier := 2                    # terrain tier (WorldLight)
@@ -93,34 +95,66 @@ func build(data, chains_in = null) -> void:
 			px = sx
 			pz = sz
 			py = sy
-		var base := verts.size()
+		# Per chain point: position, level, half width and the class / drop / drainage colour; then each segment is cut into steps of about
+		# SUB_STEP metres and the ribbon gets ACROSS vertices over its width, so the water can follow the ground it flows over (river.gdshader
+		# drapes every vertex on the terrain): the ribbon no longer shows as flat quads that step down the stream (look-1128, note cfdaf0).
+		var hw := PackedFloat32Array()
+		var cc := PackedColorArray()
+		var along_pt := PackedFloat32Array()
 		var along := 0.0
 		for q in m:
 			var k: int = chain[q]
 			var q0 := maxi(q - 1, 0)
 			var q1 := mini(q + 1, m - 1)
-			var tx: float = px[q1] - px[q0]
-			var tz: float = pz[q1] - pz[q0]
-			var tl := maxf(sqrt(tx * tx + tz * tz), 1e-4)
-			tx /= tl
-			tz /= tl
+			var tl := maxf(Vector2(px[q1] - px[q0], pz[q1] - pz[q0]).length(), 1e-4)
 			var area: float = data.flow[k] * nn * cell2
-			var half: float = width_for(area) * 0.5
+			hw.append(width_for(area) * 0.5)
 			var drop: float = (py[q0] - py[q1]) / maxf(tl, 1e-3)
 			if q > 0:
 				along += Vector2(px[q] - px[q - 1], pz[q] - pz[q - 1]).length()
+			along_pt.append(along)
 			var cls: float = float(data.river[k] & 3) / 3.0
 			var lg := clampf((log(maxf(area, 1.0)) / log(10.0) - 4.4) / 2.4, 0.0, 1.0)
-			var c := Color(cls, clampf(drop, 0.0, 1.0), lg, 1.0)
-			verts.append(Vector3(px[q] - tz * half, py[q] + LIFT, pz[q] + tx * half))
-			verts.append(Vector3(px[q] + tz * half, py[q] + LIFT, pz[q] - tx * half))
-			uvs.append(Vector2(along / 4.0, -1.0))
-			uvs.append(Vector2(along / 4.0, 1.0))
-			cols.append(c)
-			cols.append(c)
-		for q in m - 1:
-			var a := base + q * 2
-			idx.append_array([a, a + 1, a + 3, a, a + 3, a + 2])
+			cc.append(Color(cls, clampf(drop, 0.0, 1.0), lg, 1.0))
+		var dx := PackedFloat32Array()
+		var dz := PackedFloat32Array()
+		var dy := PackedFloat32Array()
+		var dh := PackedFloat32Array()
+		var dc := PackedColorArray()
+		var da := PackedFloat32Array()
+		for q in m:
+			var steps := 1
+			if q < m - 1:
+				steps = clampi(ceili(Vector2(px[q + 1] - px[q], pz[q + 1] - pz[q]).length() / SUB_STEP), 1, 8)
+			for sidx in (steps if q < m - 1 else 1):
+				var f := float(sidx) / float(steps)
+				var a1 := mini(q + 1, m - 1)
+				dx.append(lerpf(px[q], px[a1], f))
+				dz.append(lerpf(pz[q], pz[a1], f))
+				dy.append(lerpf(py[q], py[a1], f))
+				dh.append(lerpf(hw[q], hw[a1], f))
+				dc.append(cc[q].lerp(cc[a1], f))
+				da.append(lerpf(along_pt[q], along_pt[a1], f))
+		var base := verts.size()
+		var dn := dx.size()
+		for q in dn:
+			var q0 := maxi(q - 1, 0)
+			var q1 := mini(q + 1, dn - 1)
+			var tx: float = dx[q1] - dx[q0]
+			var tz: float = dz[q1] - dz[q0]
+			var tl := maxf(sqrt(tx * tx + tz * tz), 1e-4)
+			tx /= tl
+			tz /= tl
+			for a in ACROSS:
+				var u := lerpf(-1.0, 1.0, float(a) / float(ACROSS - 1))
+				verts.append(Vector3(dx[q] - tz * dh[q] * u, dy[q] + LIFT, dz[q] + tx * dh[q] * u))
+				uvs.append(Vector2(da[q] / 4.0, u))
+				cols.append(dc[q])
+		for q in dn - 1:
+			for a in ACROSS - 1:
+				var i0 := base + q * ACROSS + a
+				var i1 := i0 + ACROSS
+				idx.append_array([i0, i0 + 1, i1 + 1, i0, i1 + 1, i1])
 		chain_count += 1
 	if verts.is_empty():
 		return
@@ -139,6 +173,7 @@ func build(data, chains_in = null) -> void:
 	mat.set_shader_parameter("MAP_N", data.n)
 	mat.set_shader_parameter("MAP_CELL", data.cell)
 	mat.set_shader_parameter("MAP_HALF", data.half)
+	TreeGround.bind(mat, data)   # the ribbon follows the terrain mesh LOD like the trees (tree_ground.gdshaderinc)
 	mesh_instance = MeshInstance3D.new()
 	mesh_instance.name = "Rivers"
 	mesh_instance.mesh = mesh

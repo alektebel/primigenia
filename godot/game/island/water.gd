@@ -94,6 +94,7 @@ func build(data, lakes_in = null) -> void:
 	material.set_shader_parameter("MAP_N", data.n)
 	material.set_shader_parameter("MAP_CELL", data.cell)
 	material.set_shader_parameter("MAP_HALF", data.half)
+	TreeGround.bind(material, data)   # depth over the terrain that is drawn (tree_ground.gdshaderinc)
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(40000.0, 40000.0)
 	plane.subdivide_width = 1
