@@ -14,7 +14,8 @@
     "diet": "Beetles, young Odrero, trapped insects from Trampero pits, and carcass scraps; it licks salt after every spray.",
     "active": "Dusk, night and the foggy hours of dawn; it avoids the heat of midday.",
     "predators": [
-      "garfio"
+      "garfio",
+      "tragarenas"
     ],
     "prey": [
       "odrero",

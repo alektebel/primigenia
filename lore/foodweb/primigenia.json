@@ -338,7 +338,7 @@
         "caves": 20.491,
         "highlands": 20.483,
         "vents": 49.237,
-        "desert": 23.364,
+        "desert": 23.354,
         "canyon": 46.729,
         "cliffs": 46.73
       }
@@ -918,7 +918,7 @@
       "activity": "day",
       "spawn": {
         "highlands": 0.615,
-        "desert": 1.402,
+        "desert": 1.401,
         "canyon": 1.402,
         "tundra": 1.401,
         "cliffs": 0.701,
@@ -1164,7 +1164,7 @@
       "spawn": {
         "meadow": 19.677,
         "spring": 41.494,
-        "desert": 23.364
+        "desert": 23.354
       }
     },
     "gusano_ceniza": {
@@ -1556,7 +1556,7 @@
       ],
       "new": true,
       "spawn": {
-        "desert": 46.731
+        "desert": 46.707
       }
     },
     "trampero": {
@@ -1573,7 +1573,7 @@
       ],
       "new": true,
       "spawn": {
-        "desert": 2.336
+        "desert": 2.335
       }
     },
     "vinagron": {
@@ -1590,7 +1590,7 @@
       ],
       "new": true,
       "spawn": {
-        "desert": 2.336
+        "desert": 2.335
       }
     },
     "saltarroca": {
@@ -1744,6 +1744,24 @@
       "new": true,
       "spawn": {
         "shallows": 1.487
+      }
+    },
+    "tragarenas": {
+      "kind": "creature",
+      "level": "apex_predator",
+      "role": "apex_predator",
+      "habitats": [
+        "desert"
+      ],
+      "eats": [
+        "odrero",
+        "trampero",
+        "vinagron",
+        "carrion"
+      ],
+      "new": true,
+      "spawn": {
+        "desert": 0.047
       }
     }
   },

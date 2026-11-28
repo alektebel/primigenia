@@ -9,7 +9,7 @@
 - **Habitat:** Wind-sorted ash and tuff dunes of the desert badlands; it digs its pit in the lee of rock blocks and dyke walls where the wind does not refill it.
 - **Diet:** Insects, young Odrero and Rondo that fall in, and carrion; it feeds on carcass fluids after licking salt.
 - **Active:** Day and dusk; it hunts when the sun flattens shadows and prey moves in the open.
-- **Predators:** garfio
+- **Predators:** garfio, tragarenas
 - **Prey:** odrero, pelotero
 
 ## Body

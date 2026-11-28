@@ -14,7 +14,8 @@
     "diet": "Insects, young Odrero and Rondo that fall in, and carrion; it feeds on carcass fluids after licking salt.",
     "active": "Day and dusk; it hunts when the sun flattens shadows and prey moves in the open.",
     "predators": [
-      "garfio"
+      "garfio",
+      "tragarenas"
     ],
     "prey": [
       "odrero",

@@ -9,7 +9,7 @@
 - **Habitat:** Dry badlands and salt flats of the desert, reached from the spring by long routes; it stays out on the salt licks and dry ridges where Rondo and Zanco will not follow.
 - **Diet:** Tough succulents, dry grass, alkaloid-poor shrubs and salt crust; it carries drinking water instead of finding it.
 - **Active:** Dusk and dawn; it rests in shade through the heat.
-- **Predators:** garfio, trampero, vinagron
+- **Predators:** garfio, trampero, vinagron, tragarenas
 
 ## Body
 

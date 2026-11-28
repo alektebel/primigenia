@@ -247,6 +247,7 @@
 | [Sombra de la Marea](sombra_de_la_marea.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Sosa](sosa.md) | new | draft | 4 | 3 fixable, 1 plausible |
 | [Tizon](tizon.md) | native | draft | 4 | 4 fixable |
+| [Tragarenas](tragarenas.md) | native | draft | 4 | 4 fixable |
 | [Trampero](trampero.md) | native | draft | 4 | 4 fixable |
 | [Vinagron](vinagron.md) | native | draft | 4 | 2 fixable, 2 plausible |
 | [Zancarril](zancarril.md) | new | draft | 4 | 3 fixable, 1 plausible |

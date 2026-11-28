@@ -9,7 +9,7 @@
 - **Habitat:** Desert badlands of loose tuff, salt crust and sparse succulents on the dry side of the island (F18); it shelters in rock lees and the shade of tuff blocks.
 - **Diet:** Beetles, young Odrero, trapped insects from Trampero pits, and carcass scraps; it licks salt after every spray.
 - **Active:** Dusk, night and the foggy hours of dawn; it avoids the heat of midday.
-- **Predators:** garfio
+- **Predators:** garfio, tragarenas
 - **Prey:** odrero, pelotero
 
 ## Body
