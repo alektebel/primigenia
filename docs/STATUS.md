@@ -9,7 +9,7 @@ Holds everything through the big merge 5947d2d8:
 - C trees, I1-1 and I1-2 realistic ground, alpha-tools;
 - speeds and face-off;
 - plans: loop-lab, world-atlas, topography (rev 1), pack-roles;
-- DESIGN up to **A201**.
+- DESIGN up to **A202**.
 
 ## Finished branches waiting to merge (owner to try or approve)
 | Branch | What | State |
@@ -25,9 +25,10 @@ Holds everything through the big merge 5947d2d8:
 1. Relaunch the matrix build for the owner; owner OK → merge loop-lab-2 (and play-1128 with it), look/fix-1128, lore, plans.
 2. **Opus revises the atlas to species-first (A201):** field journal, species-motif Low Song, per-seed species variety and checker, giants as nature. Also update VISION (pillars and arc).
 3. Combat: after the 3 answers, CR-0 then CR-1; then FL3 raid, FL5, FL6.
-4. **Running as a gallop** with big leaps when fast (owner note 92a551): use the cpore-motion skill and reference clips.
-5. A198 valley hunt (alpha); A190 menu fly-in; I1-3 undergrowth under the C trees.
-6. TOPO-0 preview tool; after the alpha: atlas queue, TOPO-1..6, Tejedora webs, creature-stage content.
+4. **Creature info card, top left (A202):** name, diet (carnivore/herbivore...), friendship level, temperament; "?" for facts not yet learned (field journal, A201).
+5. **Running as a gallop** with big leaps when fast (owner note 92a551): use the cpore-motion skill and reference clips.
+6. A198 valley hunt (alpha); A190 menu fly-in; I1-3 undergrowth under the C trees.
+7. TOPO-0 preview tool; after the alpha: atlas queue, TOPO-1..6, Tejedora webs, creature-stage content.
 
 ## Older open owner notes (`python3 tools/feedback/notes.py list`)
 - Unstable walk; legs going uphill; texture feels wrong.
