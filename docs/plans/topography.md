@@ -1,20 +1,28 @@
-# Topography: the shape of Primigenia's island, built from the generator we have (Opus, 2026-11-28, revision 2)
+# Topography: the shape of Primigenia's island, built from the generator we have (Opus, 2026-11-28, revision 3)
 
-Status: **plan, revision 2 (2026-11-28). Nothing here is approved to build.** Opus planner, no code. Pillar **4** (exploration pulls you), with **5** (a world that looks real).
+Status: **plan, revision 3 (2026-11-28). Nothing here is approved to build.** Opus planner, no code. Pillar **4** (exploration pulls you), with **5** (a world that looks real).
 Owner, 2026-11-28: "I need opus to design as well the world topography to later design it with the current terrain generation and stuff. just modifying what we got already."
 Owner on revision 1 (A197 took its defaults): "where is the forest? I think the map is too small. Im not asking for something as big as the botw map, but almost?"
-**What revision 2 changes:**
-- **Size:** the island doubles across, from 5 km to about 9.6 km; land goes from 17 to **60 km²** (BotW's playable land is roughly 60-80 km²).
-- **The forest becomes the largest region:** 19 km², a third of the land.
-- **Travel and content density** get their own section (§3).
-- **Generator limits** at the new size are measured, and the changes needed are listed.
+Owner on revision 2: "why would you make it a big plain", and "remember that distances, taking into account the stoppings and stuff, should make the game take from 6-10 h as we talked".
+
+**What revision 3 changes:**
+- **Size is set by the length targets.** The main path with real travel and stops comes to **about 7.9 h** (6-10 h band), and 100 % to **about 20 h** (VISION). The largest island that keeps 100 % at about 20 h with VISION's piece budgets is about 52 km², so the island is now **8.3 × 8.5 km with 52 km² of land** [M]. That is about 70 % of BotW's playable land; revision 2's 60 km² gave 21.4 h. The arithmetic is in §3.
+- **The lowland is no longer a plain** (§2.6):
+  - five low ridge and hill chains that keep hiding the horizon;
+  - two river gorges;
+  - two buttes and two rock outcrops;
+  - eight woodland islands.
+  - A **featureless check** (open ground with under 25 m of relief across about 340 m, and no landmark) is drawn in red on the preview. It went from 7.0 km² (largest patch 4.7 km²) to 2.5 km² (largest 1.3 km²); TOPO-3 removes the rest.
+- **The forest stays the largest biome group:** 17.1 km², 33 % of the land.
+- **The desert surplus is fixed:** 7.7 km² of desert plus the dune field (target 8-10 km²).
+- **The 28-32 h estimate of revision 2 is withdrawn.** It scaled every biome's time with its area. Now small finds count as stops along the way, and only mid-tier places are hunted for 100 %.
 
 The valley, the crater, the wind and the 3.9 m cells of A197 stay.
 Reads with: `docs/plans/world-atlas.md` (A195), `docs/plans/island-realism.md`, `core/include/cpore/island.h`.
 **Alpha first:** nothing here touches the grey box, Star massif or the alpha (A177, A182).
 
-Draft data: `data/islands/primigenia.island.draft.json` (revision 2; it packs today with `tools/island/pack.mjs`, not wired in; revision 1 is in git).
-Evidence: `docs/evidence/topography/2026-11-28-draft2-10km.jpg` (relief and biomes, the real C generator at n 2048, seed 1). Revision 1's images stay beside it for comparison.
+Draft data: `data/islands/primigenia.island.draft.json` (revision 3; it packs today with `tools/island/pack.mjs`, not wired in; revisions 1 and 2 are in git).
+Evidence: `docs/evidence/topography/2026-11-28-draft3-9km.jpg` (relief with the featureless overlay in red, plus biomes; the real C generator at n 2048, seed 1). Earlier revisions' images stay beside it.
 Measured numbers are **[M]**; starting values are **[S]**, checked by the step named.
 Coordinates: world metres, the nest at (0, 0), x east, y **south** (north is −y).
 
@@ -43,10 +51,10 @@ Coordinates: world metres, the nest at (0, 0), x east, y **south** (north is −
 | Climate | `wind`, `climate` block, 16 `calib` slots, masks `climate_bias` (±50 % rain) and `canopy` | Whittaker biome on temperature and rain; cliff above 46°; badlands = desert steeper than 24°; snow needs > 400 mm |
 | Materials | hard-coded: rock above 275 m, snow above 365 m; volcanic rock only on the old ring island | wrong for an 800 m island (the planned G1 switch moves snow to the climate) |
 | Meta | `regions` (24, gate 0-2), `marks` (32), `trails` | labels; the sim does not read regions yet |
-| Limits | 96 features, 1,024 points, 4,096 evaluator entries, 4 masks of 128² (125 m texels on 16 km) | revision 2's draft uses 85 features, 77 points, 29 marks (of 32), 23 regions (of 24), 14 trails |
+| Limits | 96 features, 1,024 points, 4,096 evaluator entries, 4 masks of 128² (125 m texels on 16 km) | revision 3's draft uses **96 of 96 features**, 132 points, 30 marks (of 32), 23 regions (of 24), 14 trails: G2 is needed for TOPO-3 |
 | Hand authoring | `web/gaitlab/island_editor.html`: drag points, paint masks, the same C in WASM, phone layout | needs the WASM build (emsdk) |
 
-### 1.1 Limits at about 10 km (measured on the revision-2 draft; 4096 extrapolated)
+### 1.1 Limits on the 16 km square (measured on the revision-2 draft; revision 3 uses the same square and grid; 4096 extrapolated)
 | Item | n 2048 (7.8 m) [M] | n 4096 (3.9 m) | Verdict |
 |---|---|---|---|
 | Cells | 4.2 M | 16.8 M | 4096 keeps A197's 3.9 m cells and the valley's detail; 2048 is too coarse (the pass slot is 2 cells) |
@@ -63,59 +71,56 @@ Coordinates: world metres, the nest at (0, 0), x east, y **south** (north is −
 ## 2. The island's topography
 
 ### 2.1 Shape and size
-- **Footprint:** a round volcanic island **9.6 km west to east and 8.9 km north to south**, with **59.7 km² of land** [M]. It sits on a 16 km square, so the reef, the drop-off, the trench and the islet fit inside.
-- **Centre:** the closed valley is at the centre and **unchanged in size**: floor radius 175 m, walls 125 m, the pass east, and the crater rim as its SE wall.
-- **Highlands:** three frame the island, and each is about twice as far from the valley as in revision 1:
-  - the **volcano** (Tizón), 2.3 km WSW, summit about 800 m;
-  - the **spine**, running north from it to the **storm peak** (3 km NW);
-  - the **north uplands**: tundra NW, frost mesa NNE.
-- **West: the forest.** The westerlies put a **forest country** there:
-  - the **Ojal basin**, a 3 × 3 km lowland between the spine, the volcano and the sea, drained by the **forest river** that starts at the notch pass;
-  - the volcano's whole windward skirt;
-  - the **SW woodland** along the south river.
-- **East: the rain shadow.** It is dry, holding a central plain of meadow and dry woodland, then desert, badlands and the canyon, then the dune sea on the east coast.
+- **Footprint:** a round volcanic island **8.3 km west to east and 8.5 km north to south**, with **52.1 km² of land** [M], on a 16 km square (reef, drop-off, trench and islet inside). Revision 2's layout is scaled by 0.93 about the nest.
+- **Centre:** the closed valley is at the centre and **unchanged in size** (floor radius 175 m, walls 125 m, pass east, the crater rim as its SE wall).
+- **Highlands:** three frame the island:
+  - the **volcano** (Tizón), 2.1 km WSW, summit 791 m [M];
+  - the **spine** north from it to the **storm peak**;
+  - the **north uplands** (tundra NW, frost mesa NNE).
+- **West: forest country.** The **Ojal basin** (a lowland about 2.8 × 2.5 km between the spine, the volcano and the sea, drained by the forest river from the notch pass), the volcano's windward skirt and the **SW woodland**.
+- **Middle and east:** no longer a plain but **rolling country** (§2.6): low ridges, hill chains, gorges, buttes and woodland islands. Past it lie the desert, badlands and canyon, then the dune sea on the east coast.
 - **South:** the shore, reef, causeway and islet.
-- **Heights stay on the A99 scale** (canon divided by 2.5: volcano 790-860 m). On a wider island the slopes are gentler: steep ground falls from 34 % to **15 %** of land [M].
+- **Heights** stay on the A99 scale (canon divided by 2.5). Cliff (> 46°) is 16 % of land [M].
 
 ### 2.2 Map of the draft (preview n 2048, seed 1)
 Left: height in hundreds of metres. Right: biome. One character ≈ 150 m across × 295 m down; `|` marks every km of x.
 ```
      |      |     |      |      |     |      |      |     |      |      |
 -4850 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
--4560 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~::00000:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~:.sssd:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
--4260 ~~~~~~~~~~~~~~~~~~~:::0~~~00:00000000000:~~~~~~~~~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~#~~~..:mmmm..mmfff:~~~~~~~~~~~~~~~~~~~~~~~~~~~
--3970 ~~~~~~~~~~~~~~~~~45521000000000000010000000~~~~~~~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~#*t###m.mm.mfffff####FFFfm~~~~~~~~~~~~~~~~~~~~~~~~~
--3680 ~~~~~~~~~~~~~~~U555551000000000000234535663100000~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~tttttt#fbsmmffffff##a#t##**##s#bbd~~~~~~~~~~~~~~~~~~~
--3380 ~~~~~~~~~~~~:555555541100000000000245666666640000000~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~##ttttt###bbsmffffFF##at#*****t#ms#bdd.~~~~~~~~~~~~~~~~
--3090 ~~~~~~k~~~1255555433242100000000000116666M6661100000::~~~~~~~~~~~~~~   ~~~~~~~~~~##ttttt#FFF##b#smmffffFFF##*******tfmssbdd~:~~~~~~~~~~~~~~
--2790 ~~~~~~~~0H122232212124S2100000000011116664341111010000~~~~~~~~~~~~~~   ~~~~~~~~#FFFF######F#####smmffffffFFF#***#F#F#####b#bd~~~~~~~~~~~~~~
--2500 ~~~~~~~001100111111114100000000000001111111121122122100~~~~~~~~~~~~~   ~~~~~~~FFFFF##FF#F##Fa#fsssmmffffff#FF#F###F###mmss###b~~~~~~~~~~~~~
--2200 ~~~~~~:0000000000000120000000000000000010112221000000000~~~~~~~~~~~~   ~~~~~~~FFFFFFFF#F#FF##FFfmmmffffffffffFF#F#FF#####s####d~~~~~~~~~~~~
--1910 ~~~~~:0000000000000011000000000000000000012222O2201110000:~~~~~~~~~~   ~~~~~~fF.FFFFFFFFFFF##FFFfmmfffffffffffff#f####F#m####b#b:~~~~~~~~~~
--1610 ~~~~~:00000000000000K10000000000000000000112222222222211000~~~~~~~~~   ~~~~~~fFFFFFFFFFFFFFF#FFFFfsmmmmffffffffff##F#F##fss#b###dd:~~~~~~~~
--1320 ~~~~~0000000000000001100000000000000000000111322222222000000~~~~~~~~   ~~~~~f..FFFFFFFFFFFF#FFFFFfmmmffffffffffff##fFFFF######bbdd.~~~~~~~~
--1020 ~~~~:00000000000000011000000000000000000000112121211100000000~~~~~~~   ~~~~~fFFFFFFFFFFFFFFFFFFFFmffffffffffffffffffff######bddddddd~~~~~~~
- -730 ~~~~~000000G0001111121110000000000000000000000010100000000000:~~~~~~   ~~~~~.FFFFFFFFFFF#FF##FFFffffffffffffffffffmmmm###bbbdddddd.d:~~~~~~
- -440 ~~~~~000000001112234432111100000000000000000000000L00000000:000:~~~~   ~~~~~FFFFFFFF####F#aa####fffffffmmmmmmmmmmmmmmmssddddddbddd:d.d~~~~~
- -140 ~~~~~:000000022234445433221100001V1000N0000000000000000000000000~~~~   ~~~~~~FFFFF##FFFaatttaF#f##fffffmmmmmmmmmmmmmssssbdddddddbd.d.dd:~~~
-  150 ~~~~:000001122344566554433211000101000000000A00000000000000000:0:~~~   ~~~~~FFFFFFF#Fat##**tta###fffffmmmmmmmmmmmmmsssssddbddddddd.dd~.:~~~
-  450 ~~~~:00000113345667776654332100000C0000000000000000000000000000:~~~~   ~~~~~F.FFFF###ttt****##ta###ffmmmmmmmmmmmmmssssssbbdbdddddddddd:~~~~
-  740 ~~~~~:0000124456778T876554321110000000000000000000000000000000:~~~~~   ~~~~~~FFFFFFatt***#***#tta####mmmmmmmmmmmsssssssddddbddddddddd:~~~~~
- 1040 ~~~~~~:000023456677777665442211000000000000000000000000000W000:~~~~~   ~~~~~~~FF#F###t#******tttaaf##mmmmmmmmsssssssssdddddddddbddddd~~~~~~
- 1330 ~~~~~~~:00121244556666554332110000000000000000000000000000000:~~~~~~   ~~~~~~~~.F#FFF#t#tt#tt#aa####mmmmmmmmmssssssssbddddddddddddd.:~~~~~~
- 1620 ~~~~~~~~00011223344444432211000000000000000000000000000000:::::~~~~~   ~~~~~~~~.FFFF#F###aaa#aF#f##mmmmmmmmssssssssdddddbdddddddd:::::~~~~~
- 1920 ~~~~~~~~~:0001021222222210000000000000000000000000000000000:::::~~~~   ~~~~~~~~~~FFF##F#F#F####Ffffffmmmmssssssssddddbdbddddddd.dd:::::~~~~
- 2210 ~~~~~~~~~~~~000001010010000000000000000000000000000000000::::::~~~~~   ~~~~~~~~~~~~.FFFFFFF##FFFFffffmmmmssssssdbbdddddddddddddd::::::~~~~~
- 2510 ~~~~~~~~~~~~~0000000000000000000000000000000000000000000::::::~~~~~~   ~~~~~~~~~~~~~FFFFFFFFFFFFFfmmmmmmsssdddbddddddbdbddddddd::::::~~~~~~
- 2800 ~~~~~~~~~~~~~:00000000000000000000000000000000000000000::::::~~~~~~~   ~~~~~~~~~~~~~~.FFFFFFFFFFFFfmmmmssdddddddddddddddddddd.::::::~~~~~~~
- 3100 ~~~~~~~~~~~~~~:000000000000000000000000000000000000000:::::::~~~~~~~   ~~~~~~~~~~~~~~~FFFFFFFFFFFffmssssbdddddbdddddddddddddd::::::~~~~~~~~
- 3390 ~~~~~~~~~~~~~~~~0000000000000000000000000000000000000::::::~~~~~~~~~   ~~~~~~~~~~~~~~~~f.FFFFFFffffmsssddddddddddddddddddddd::::::~~~~~~~~~
- 3690 ~~~~~~~~~~~~~~~~~00000000000000000000000000000000::0::::::~~~~~~~~~~   ~~~~~~~~~~~~~~~~~..ffff.fffffmddddddddddddddddddd~:.::::::~~~~~~~~~~
- 3980 ~~~~~~~~~~~~~~~~~~~~~::::00000000000000:00000::000:::::::~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~fffmmsddd.dddd~ddddd::dd.:::::::~~~~~~~~~~~
- 4280 ~~~~~~~~~~~~~~~~~~~~~~~~:::::00000:000000:000000::::::~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..dd.:dddd..:dddd.d::::::~~~~~~~~~~~~~~
- 4570 ~~~~~~~~~~~~~~~~~~~~~~~~:::::::::::c~::::::::::::::~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
- 4860 ~~~~~~~~~~~~~~~~~~~~~~~~~~~:::::~~~~~~~~:::::::::~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
- 5160 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~0I00~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#mfm~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-4560 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-4260 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~:::000:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-3970 ~~~~~~~~~~~~~~~~~~~00::~~~:000000000000:~~~~~~~~~~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~FF:::~~:.smm.mmsssf.:~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-3680 ~~~~~~~~~~~~~~~~~45553000000000000010100000:~~~~~~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~##tt##Fmmmmmffffff#F#FFFfs:~~~~~~~~~~~~~~~~~~~~~~~~
+-3380 ~~~~~~~~~~~~~~~5U55555110000000000245566663110000~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~ttttttt#msmm.fffff####t##**#mssdbd~~~~~~~~~~~~~~~~~~~
+-3090 ~~~~~~~~~~~~~~4555555321000000000014566666661110000:~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~#ttttt###bssmfffffF##a#*******##sbdbd:~~~~~~~~~~~~~~~~
+-2790 ~~~~~~~~k~~01355554323211000000000001666M66601000000~~~~~~~~~~~~~~~~   ~~~~~~~~~~~###tttt#FF###smmfffff#F#FF*****t#Fm##bdd.~~~~~~~~~~~~~~~~
+-2500 ~~~~~~~~~~H11111212124S210000000000011464321111210100~~~~~~~~~~~~~~~   ~~~~~~~~~~F###FF##F#####msmmfffffffFFF#*#F#Ffmm#s##bb~~~~~~~~~~~~~~~
+-2200 ~~~~~~~~:000000100000310000000000000110111211100122220~~~~~~~~~~~~~~   ~~~~~~~~~FFFFFFF#FFFF##FFmmmmffffffffF#FFFFFF#m######d~~~~~~~~~~~~~~
+-1910 ~~~~~~~::0000000000002100000000000000001012211211000000:~~~~~~~~~~~~   ~~~~~~~~~FFFFFFFFFF#F##FFFffffffffffffff######f##msbbdb:~~~~~~~~~~~~
+-1610 ~~~~~~~:0000000000000110000000000000000011222O22211221000~~~~~~~~~~~   ~~~~~~~~..FFFFFFFFFFF##FFFFffffffffffffff####F#####b##bdd~~~~~~~~~~~
+-1320 ~~~~~~:00000000000000K100000001100010000012123222221210000~~~~~~~~~~   ~~~~~~~.f.FFFFFFFFFFF##FFFFfffffffffffffff#ffFFFf###bbbdbd~~~~~~~~~~
+-1020 ~~~~~~:000000000000001100000010000000100001111221221000000:~~~~~~~~~   ~~~~~~~f..FFFFFFFFFFF#FFFFFffffffffffffffff##fff#ss##bdddd:~~~~~~~~~
+ -730 ~~~~~~:00000G0000111121100010010001000000000001111000000000:~~~~~~~~   ~~~~~~~FF.FFFFFFF##F##FFFFffffffffffffffffffmmm#s##dbdddddd:~~~~~~~~
+ -440 ~~~~~~~:00000000212334211110000000000001000000000L000000000::~~~~~~~   ~~~~~~~~FFFFFFFF###Faa#F#F#fffffmmmmmmmmffmmmmmsssbbbbbbbdb:::~~~~~~
+ -140 ~~~~~~~:0000000233444443221000001V1000N00001000000000000000:00~~~~~~   ~~~~~~~~FF.FF###F#t#ta###ffffffmmmmmmmmmffmmmsssssdbbbbdddd:d.~~~~~~
+  150 ~~~~~~~:00010123345665544331000010100000000A00000000000000000:~~~~~~   ~~~~~~~~FFFF####att*tttaa#f#ffmmmmmmmmmmmmmmssssssdbbdddddd.d:~~~~~~
+  450 ~~~~~~~000002234566777665431010000C00000000000000000000000000:~~~~~~   ~~~~~~~.FFF####at******#ta###fmmmmmmmmmmmsssssmmssbbbdddddddd:~~~~~~
+  740 ~~~~~~~~:00113456677T8766542111000000000000000000000000000000~~~~~~~   ~~~~~~~~~F##F#att******#tt####mmmmmmmmmmsssssssssbbdbdddddddd~~~~~~~
+ 1040 ~~~~~~~~~00023445666776665431110000000100000000000000000W000:~~~~~~~   ~~~~~~~~~.FF###t#t****t#taa#f##mmmmmmmmmsssssssddddddddddb..:~~~~~~~
+ 1330 ~~~~~~~~~:0112233555565544321110000000000000000000000000000:~~~~~~~~   ~~~~~~~~~~F##F#Fatt##tt#a####m#mmmmmmmmsssssssbdddbdddddddd:~~~~~~~~
+ 1620 ~~~~~~~~~~:00012123243332210000010000000000000000000000000:::~~~~~~~   ~~~~~~~~~~~FFF#FF######F####ffmmmmmmssssssssdbdbbddbbdddd.:::~~~~~~~
+ 1920 ~~~~~~~~~~~~:0010110111111000000000110000000000000000000:0:::~~~~~~~   ~~~~~~~~~~~~~FFFF##F#F#F##fffffffmmsssssssbddbbdbdddbdbb~.:::~~~~~~~
+ 2210 ~~~~~~~~~~~~~~000000000000000000000000000000000000000000::::~~~~~~~~   ~~~~~~~~~~~~~~.FFFFF#FFFFFFffffffmmsssmmmsbbdddddbbddddb::::~~~~~~~~
+ 2510 ~~~~~~~~~~~~~~:0000000000000000000000000000000000000:00::::~~~~~~~~~   ~~~~~~~~~~~~~~~FFFFFFFFFFFFffmmmmssssddddbdsdddddbd.~dd::::~~~~~~~~~
+ 2800 ~~~~~~~~~~~~~~~:00000000000000000000000000000000000000:::::~~~~~~~~~   ~~~~~~~~~~~~~~~~FFFFFFFFFFFffmmmmsssdddddddbbbddbdddd.:::::~~~~~~~~~
+ 3100 ~~~~~~~~~~~~~~~~:000000000000000000000000000000000000:::::~~~~~~~~~~   ~~~~~~~~~~~~~~~~~FFFFFFFFFfffssmmsssdddddddddbdbdb.dd:::::~~~~~~~~~~
+ 3390 ~~~~~~~~~~~~~~~~~~:00000000000000000000000000000000::::::~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~fffFfffff.msssssdddddddddddd..d.::::::~~~~~~~~~~~
+ 3690 ~~~~~~~~~~~~~~~~~~~~~~:::000000000000000000000000:::::::~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~.ff.fmsssddddddddddddbbd:::::::~~~~~~~~~~~~
+ 3980 ~~~~~~~~~~~~~~~~~~~~~~~~:::::000000:000000000::::::::~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..ssd.~dbdddbbbd::::::::~~~~~~~~~~~~~~~
+ 4280 ~~~~~~~~~~~~~~~~~~~~~~~~~:::::::::~c~:::::::::::::~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 4570 ~~~~~~~~~~~~~~~~~~~~~~~~~~::::::~~~0~~~::::::::::~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#~~~~::::::::~~~~~~~~~~~~~~~~~~~~
+ 4860 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~0I0~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#mm~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 5160 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  5450 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ```
 **Height:** `~` deep sea, `:` shallows and reef, digits = hundreds of metres. **Letters:**
@@ -125,116 +130,154 @@ Left: height in hundreds of metres. Right: biome. One character ≈ 150 m across
 - **South:** c causeway, I islet.
 
 **Biome:** `:` reef, `.` beach, `m` meadow, `F` cloud forest (tall trees), `f` dry forest and woodland, `s` scrub, `d` desert, `b` badlands, `a` alpine, `t` tundra, `*` snow, `#` cliff (steeper than 46°).
+The low ridge and hill chains show as the `1` and `2` runs that snake through the middle and east.
 
 ### 2.3 Biome balance
 | Biome | km² [M] | Share | Target [S] | Where |
 |---|---|---|---|---|
-| **Cloud forest (tall trees)** | **10.9** | 18 % | 10-12 | Ojal basin, volcano's west skirt, notch valley; the giant tree at the spring (F21) |
-| **Dry forest and woodland** | **8.1** | 14 % | 7-9 | the belt between the wet west and the plain; the SW woodland; the south river and the canyon floor (riparian, by the `climate_bias` mask) |
-| *Forest, total* | *19.0* | *32 %* | *≥ 18* | **the largest biome group** |
-| Meadow | 6.9 | 12 % | 6-8 | the valley, the central plain, south shore |
-| Scrub | 4.3 | 7 % | 3-5 | the dry edge of the plain |
-| Desert (with the dune sea) | 11.7 | 20 % | 8-10 | east; the dune sea is about 3 km² of it once `dunes` exists |
-| Badlands | 2.4 | 4 % | 3-4 | NE tableland around the canyon |
-| Alpine and tundra | 2.8 | 5 % | 3-4 | volcano shoulders, NW tundra |
-| Snow | 1.6 | 3 % | 1-2 | volcano cone, storm peak, frost mesa cap |
-| Cliff (> 46°) | 9.1 | 15 % | ≤ 12 | ridges, canyon walls, mesa faces, coastal cliffs |
-| Beach | 2.0 | 3 % | 1-2 | south and east coasts |
-| **Land** | **59.7** | | 55-65 | |
-
-The east is still about 2 km² too dry; TOPO-3 moves the dry edge 500 m east.
+| **Cloud forest (tall trees)** | **9.3** | 18 % | 9-11 | Ojal basin, the volcano's west skirt, the notch valley; the giant tree at the spring (F21) |
+| **Dry forest and woodland** | **7.8** | 15 % | 7-9 | the belt between the wet west and the plain, the SW woodland, the river belts, and the woodland islands of §2.6 |
+| *Forest, total* | *17.1* | *33 %* | *≥ 16* | **the largest biome group** |
+| Meadow | 6.0 | 11 % | 5-7 | the valley, the rolling middle, south shore |
+| Scrub | 4.6 | 9 % | 3-5 | the dry edge of the middle |
+| Desert | 7.7 | 15 % | 7-9 | east; the dune field (about 2.7 km²) lies inside it once `dunes` exists |
+| Badlands | 3.1 | 6 % | 3-4 | NE tableland, the canyon rims |
+| Alpine and tundra | 2.6 | 5 % | 2-3 | the volcano's shoulders, NW tundra |
+| Snow | 1.3 | 3 % | 1-2 | the volcano's cone, the storm peak, the frost mesa cap |
+| Cliff (> 46°) | 8.3 | 16 % | ≤ 12 | ridges, canyon walls, mesa faces, coastal cliffs |
+| Beach | 1.5 | 3 % | 1-2 | south and east coasts |
+| **Land** | **52.1** | | 50-55 | |
 
 ### 2.4 The pieces, with numbers
 | Piece | Where (x, y) | Design | Draft [M] |
 |---|---|---|---|
-| **Closed valley** (ring 0) | (0, 0) | the grey-box valley as in revision 1 (A197): floor 78-82 m, walls to 128 m (inner face ≥ 55°), pass slot 16 m wide to the east, hanging about 10 m above the plain | floor 75-77, crest 93-95 at 7.8 m cells (the valley needs the 3.9 m grid, §1.1) |
-| **Meteor crater** | (180, 480), rim radius 300 m | unchanged (F22); floor 56 m, rim 90-105 m, SE breach | floor 55.5 |
-| **Volcano** | (−2100, 800), base radius 1.8 km | clean `cone`, caldera floor 790 m with a W breach, rim 820-860 m; the 400-year lava flow runs 1.2 km WSW through the forest (the burnt band) | summit 793 |
-| **Spine and notch** | (−2000, −300) → (−1950, −3500) | crest 450-650 m; the notch pass (−1850, −1500) at 250-290 m heads the forest river | notch 251 |
-| **Storm peak** | (−1700, −2700) | 720-760 m, snow | 535 at the mark (crest higher) |
-| **Ojal basin** | x −4300…−2300, y −2700…0 | a lowland 20-150 m: the forest river (a `channel` 80-220 m wide, wall 420 m) from the notch to the west coast; the giant tree in a spring hollow at (−3350, −850) | cloud forest ✓, giant tree at 29 m |
-| **SW woodland and south river** | (−3300…−900, 2000…3900) | the volcano's south skirt and a river valley from (−900, 2000) to the south coast | dry forest and cloud forest ✓ |
-| **Tundra** (NW) | (−2600, −3450) | a cone upland with two plateau tops at 570-590 m, the erratic ring and the hot spring; sea cliffs to the north | 514-590, tundra ✓ |
-| **Frost mesa** (NNE) | (1150, −3150) | top 690 m (white cap); strata on the SE face; a NW stepped ramp 470 → 600 → 690 m | 692, snow ✓ |
-| **Tableland, badlands, canyon** (NE) | tableland (2300, −1800), r 900 m; canyon (1300, −2650) → (4800, −2450) | tableland 240 m with buttes; the canyon cuts 100-200 m to the sea; the echo gorge and Oklo alcove branch south | Oklo 247 |
-| **Desert and dune sea** (E) | plain (800…3000, −1000…1500); dunes (3500, 850), r 1 km | plain 30-70 m; dunes 10-25 m, 170 m apart; the worm's 45-60 m mega-dune at (3700, 1050) | desert ✓; dunes need `dunes` |
-| **Cliffs and headland** (NW) | (−3650, −2700) | Atalaya's headland (`bar`, 160 → 110 m), the sea stack (`bar` + mesh) and the cliff waterfall | headland mark on land at 26 m; bar proposed |
-| **South shore, reef, islet** | shore y 3700-4300; islet (400, 5150) | reef shelf, drop-off, trench; causeway `bar` at −1.0 to −1.4 m; islet r 300 m, 120 m high | islet 112 ✓ |
+| **Closed valley** (ring 0) | (0, 0) | the grey-box valley as in A197: floor 78-82 m, walls to 128 m (inner face ≥ 55°), pass slot 16 m wide to the east, hanging above the plain | floor 75-77 at 7.8 m cells (needs the 3.9 m grid, §1.1) |
+| **Meteor crater** | (180, 480), rim radius 300 m | unchanged (F22): floor 56 m, rim 90-105 m, SE breach | floor 55.5 |
+| **Volcano** | (−1950, 745), base radius 1.7 km | `cone` + caldera (floor 790 m, W breach), rim 820-860 m; the 400-year lava flow through the forest | summit 791 |
+| **Spine and notch** | (−1860, −280) → (−1810, −3255) | crest 450-650 m; the notch (−1720, −1395) heads the forest river and the plain gorge | notch 228 |
+| **Storm peak** | (−1580, −2510) | 720-760 m, snow | 478 at the mark (crest higher) |
+| **Ojal basin** | x −4000…−2140, y −2510…0 | lowland 20-150 m along the forest river; the giant tree in a spring hollow (−3115, −790) | cloud forest ✓, giant tree at 21 m |
+| **SW woodland and south river** | (−3070…−840, 1860…3630) | the volcano's south skirt and the south river | dry and cloud forest ✓ |
+| **Tundra** (NW) | (−2420, −3210) | cone upland with two plateau tops at 570-590 m; the erratic ring and the hot spring | 582-591, tundra ✓ |
+| **Frost mesa** (NNE) | (1070, −2930) | top 690 m (white cap), strata on the SE face, a NW stepped ramp | 693, snow ✓ |
+| **Tableland, badlands, canyon** (NE) | tableland (2140, −1675), radius 840 m; canyon (1210, −2465) → (4465, −2280) | tableland 240 m with buttes; the canyon cut 100-200 m; the echo gorge and Oklo alcove | Oklo 212 |
+| **Desert and dune sea** (E) | dunes (3255, 790), radius 930 m | plain 30-70 m between the east ridge and the coast; dunes 10-25 m, 170 m apart; the worm's mega-dune at (3440, 975) | desert ✓; dunes need `dunes` |
+| **Cliffs and headland** (NW) | (−3395, −2510) | Atalaya's headland (`bar`), sea stack, cliff waterfall | headland ground 82 m |
+| **South shore, reef, islet** | islet (370, 4790) | reef shelf, drop-off, trench; causeway `bar`; islet radius 280 m | islet 108 ✓ |
 
-Walk and climb limits, the hollow rule, the soft-gate stressors and the sight-line rule are as in revision 1 (A66, A154). The two numbers to remember: a plain body grips to 51.6°, and every site hollow has an outlet unless it is meant to hold water.
+Walk and climb limits, the hollow rule, soft gates and sight lines are as in revision 1 (A66, A154).
 
 ### 2.5 Wind, rain, rivers
 - **Wind:** westerlies at 8 m/s (A197).
-- **Rain model:** the horizontal scale drops from 8 × to **5 ×** [S]: the island is now twice as wide, which A99 (4) asked for, so less stretching is needed.
-- **Calibration** (as A197, plus [S]): dry forest above 650 mm, cloud forest above 1,400 mm, canopy full at 1,500 mm.
+- **Rain model:** horizontal scale 5 × [S].
+- **Calibration:** dry forest above 650 mm, cloud forest above 1,400 mm, canopy full at 1,500 mm [S].
 - **`climate_bias` mask:**
-  - dries only east of x 2.1 km (down to −47 % at the coast);
-  - wets the south river, the notch valley and the canyon floor by up to +47 %. These are the riparian woodland belts.
+  - dries only east of x 2.5 km (down to −47 % at the coast): this is what fixed the desert surplus;
+  - wets the river belts and the eight woodland islands.
 - **Rivers:**
-  - the **forest river** (notch → west coast, 4 km);
-  - the **south river** (volcano skirt → south shore, 2.7 km);
-  - the **canyon river** (frost mesa → east coast, 3.5 km);
-  - radial streams off the volcano;
-  - the valley's spillway through the pass becomes a dry wash east.
+  - the **forest river** (notch → west coast);
+  - the **plain gorge** (notch east side → south river → south coast);
+  - the **pass gorge** (the valley's spillway → east coast);
+  - the **canyon river** (frost mesa → east coast);
+  - radial streams off the volcano.
 
-## 3. Travel at this size
-### 3.1 Crossing times
-Speeds from A164: walk 2, jog 6, sprint 9 m/s. Routes are 1.3 × the straight line; uphill climbs at about 0.6 m/s of height while jogging [S, TOPO-4 measures it].
+### 2.6 Breaking up the lowland (Central Hyrule, not a plain)
+- **Rule:** from anywhere in the open middle, the next thing is half hidden. Rises 30-80 m high every 600-1,200 m break the skyline at three scales (A154's triangle rule):
+  - landmark: the volcano, the mesa, the buttes;
+  - view-blocker: the ridges and downs;
+  - tempo: knolls, outcrops and woodland islands.
 
-| From the pass lip to | Route | Climb | Jog | Walk |
+| Feature | Kind (existing keys) | Course | Height over the ground [S] | What it does |
 |---|---|---|---|---|
-| desert edge | 1.4 km | 0 | 4 min | 12 min |
-| meteor crater | 0.9 km | 0 | 2 min | 7 min |
-| Oklo alcove (canyon) | 2.9 km | 120 m | 12 min | 30 min |
-| canyon (Hondero) | 3.4 km | 150 m | 14 min | 34 min |
-| dune sea | 4.2 km | 0 | 12 min | 35 min |
-| giant tree (Ojal basin) | 5.3 km | 0 | 15 min | 44 min |
-| SW woodland | 5.6 km | 0 | 15 min | 46 min |
-| south shore | 5.3 km | 0 | 15 min | 44 min |
-| islet (causeway) | 6.7 km | 40 m | 20 min | 57 min |
-| headland (Atalaya) | 6.6 km | 80 m | 21 min | 58 min |
-| frost mesa top | 4.2 km | 620 m | 29 min | 61 min |
-| storm peak | 4.7 km | 630 m | 30 min | 65 min |
-| volcano rim | 3.7 km | 730 m | 31 min | 61 min |
-| tundra hot spring | 5.9 km | 520 m | 31 min | 71 min |
+| **Herd ridge** | `range` spline, 7 points | an arc 1.1-1.4 km north of the valley, from the spine's foot east to the badlands | 50-80 m, 450-500 m wide | the skyline seen from the valley crest; Rondo and Zanco cross it at its saddles |
+| **South downs** | `range` spline, 13 points | from the SW woodland across the south of the plain, then back along the shore behind the beaches | 45-90 m | hides the sea and the islet until you top it |
+| **East ridge** | `range` spline, 8 points | from the canyon mouth south along the desert's edge to the SE coast | 50-90 m | the wall between the desert and the dune sea; the pass gorge cuts through it |
+| **Knoll chain** | `range` spline, 10 points | snakes from north of the valley through the SE middle to the south | 35-65 m | tempo: short climbs and a view every 600 m |
+| **Volcano foothills** | `range` spline, 5 points | south of the crater toward the SW woodland | 40-50 m | ties the volcano's skirt into the middle |
+| **Pass gorge** | `channel` spline, sea | the valley's spillway east, 3.4 km to the coast through the east ridge | 20-40 m deep, 30-80 m wide | a sheltered way east, with water at the bottom in the wet season |
+| **Plain gorge** | `channel` spline | from the notch's east side, west of the valley, to the south river | 20-60 m deep | the middle's river, with woodland along it |
+| **Butte** (Hondero lookout) | `plateau` | (1395, −605), radius 70 m, top 110 m | about 45 m of cliff | a minor landmark and a perch |
+| **Twin butte** | `plateau` | (1765, 1905), top 80 m | about 40 m | a minor landmark in the SE |
+| **Rock outcrops** | `cone` | (−280, 2465) and (2000, −140) | 40 m | tempo landmarks |
+| **Woodland islands** | `climate_bias` mask spots (+45-60 %) | 8 patches, 150-650 m across, in the middle and south | trees | view-blockers that also feed the forest share |
 
-- **Coast to coast west to east:** about 12.5 km of route, **35 min jogging** (27 min in a straight line, 18 min sprinting if stamina allowed).
-- **A typical leg** between two neighbouring sites is about 3 km: **9-10 min jogging**, against 4-5 min in revision 1.
+- **Featureless check:** see §6.
+  - The definition: on a 31 m grid, an open (non-forest) land cell below 450 m and outside the dune field, whose surrounding ~340 m window has under 25 m of relief and no mark.
+  - The 25 m threshold [S]: a 25 m rise hides the ground behind it from a creature's eye at 1-2 m within a few hundred metres.
+- **Measured [M]:** revision 2 had 6.95 km² of such ground, with a largest patch of 4.7 km² (the whole middle). Revision 3 has **2.47 km²**, largest patch **1.3 km²**:
+  - the south coastal basin behind the beaches;
+  - pockets on the NE and N coasts.
+- **TOPO-3 removes these** with one more hill chain and two woodland islands. That needs G2's larger feature limit, since the draft uses 96 of 96.
+- **Gate [S]:** no patch over 0.1 km² (about 300 × 300 m).
 
-### 3.2 Keeping travel fun without fast-travel menus
-Everything below is in the world, and nothing is a menu.
-1. **Nests are your bases (A145).** Each evolution settles a new nest 1.5-3 km from the last [S, it was 400-700 m on the small island]: the pack respawns there and you rest there. Over a full game you hold 4-6 nests spread over the island, so a trip starts from the nearest one, not from the valley. (A real "sleep here, wake at another nest" jump is not proposed; it would be a menu in disguise.)
-2. **Glide (glide membrane).** The thick air makes gliding cheap [F4]: a glide ratio of 4 : 1 at 11 m/s [S].
-   - From the volcano rim (790 m), you reach anywhere within 3 km in under 5 min.
-   - The volcano, the storm peak and the frost mesa become the island's "towers": climb for 30 min, then glide out.
-   - The westerly lifts on the spine's west face, and the evening convection [F8] lifts over the desert.
-3. **Globo's evening loop.** About 20 km on the 8 m/s evening wind, so one lap takes about 40 min. It passes over the volcano, storm peak, frost mesa, dune sea, south shore and SW woodland, dipping low at each. With the *Hail* phrase it carries you (A133), so the island can be crossed in 10-12 min by air.
-4. **River currents.** You float down the forest river, the south river or the canyon river at 1.5-2.5 m/s [S] without spending stamina, and see the banks change around you.
-5. **Slides.** On snow, scree and dune slip faces, a belly or sand slide reaches 10-14 m/s [S]: the volcano's snow skirt, the tundra's edges and the dune faces.
-6. **Ridge and game trails.** Carved trails (graded ≤ 17°) cost half the sprint stamina [S]: Rondo and Zanco trails link the plain, the notch, the south shore and the woodland (atlas: migrations).
-7. **Ridable befriended giant, later.** The Coloso herd (after the ending, or a late befriending) carries you and the pack at about 8 m/s with no stamina; a young Tragarenas carries you under the dune sea. This is a v1+ question (Q9).
+## 3. Travel, stops and length
+### 3.1 The model
+- **Speed:** jog 6 m/s (A164).
+- **Route factor 1.3** [S]: real ways against the straight line.
+- **Detour factor 1.5 on the main path** [S]: the triangle rule (A154) is built to pull you sideways toward half-seen things. Revision 2 had no detour factor.
+- **Stops along the way: 2 min per km of route** [S]. From A154's density (one point every 250 m, 4 per km), with half of them taken at about 1 min each: eating, a skirmish, a look, a befriending try.
+- **On-site times:** VISION's budgets (prologue 20, giant 15-30, legendary 15-40, biome 45-75 min).
+- **100 %:** the tour through about 25 targets (sites, giants, legendaries) follows the Beardwood-Halton-Hammersley estimate for a shortest tour through N scattered points in an area A: **0.7124 × √(N·A)** (Beardwood, Halton and Hammersley, 1959). It gets × 1.3 for routes and × 1.3 for backtracking to gated places once you have the organ. A biome's own time is its internal route network (area / 0.7 km of ways) walked with stops, plus 6 mid-tier places at 3 min.
+- **Checks:** the bot measures the route factor in TOPO-4. The detour and stop factors are checked by AL-0's beat timers in the owner's fast-mode playtests and by atlas playtests. Each one moves the totals as shown in the sensitivity row.
 
-### 3.3 Density and content count
-- **Rule (A154):** something interesting every **200-300 m** of travel. "Interesting" means something seen, heard or smelled that changes what you do; a plain sprite does not count.
-- **Size from that:** the walkable route network of a 60 km² island, with ways about 700 m apart, is about **85 km** long. One point every 250 m gives about **340 points of interest** (revision 1: about 25 km and 100 points).
+### 3.2 The arithmetic
+**Main path** (a typical order: desert, canyon with the v1 legendary, forest, south shore, then home to the crater):
 
-| Tier | Count | Examples | Who makes them |
+| Leg | Straight | Route (× 1.3 × 1.5) | Moving at 6 m/s | Stops (2 min/km) | On-site |
+|---|---|---|---|---|---|
+| prologue (valley) | | | | | 20 |
+| pass lip → desert edge | 0.95 km | 1.9 km | 5 | 4 | site 40 + giant 22 |
+| desert → canyon (Hondero, lasing crystal) | 2.33 km | 4.6 km | 13 | 9 | site 40 + giant 22 + legendary 30 |
+| canyon → Ojal basin | 5.05 km | 9.9 km | 27 | 20 | site 40 + giant 22 |
+| Ojal basin → south shore | 5.33 km | 10.4 km | 29 | 21 | site 40 + giant 22 |
+| south shore → crater | 3.27 km | 6.4 km | 18 | 13 | ending 15 |
+| **Total** | 16.9 km | 33.0 km | **92** | **66** | **313** |
+
+- **Main path: 92 + 66 + 313 = 471 min ≈ 7.9 h**, inside the 6-10 h band.
+- **Sensitivity:**
+  - a fast player (detour 1.2, stops 1 min/km, low budgets, some gliding) takes **5.3 h**;
+  - a slow one (detour 1.8, stops 3 min/km, high budgets) takes **10.7 h**.
+  - The band's middle holds at any island size from about 40 to 60 km². Travel is about a third of the main path.
+
+**100 %** (all 8 biomes, 11 giants, 10 legendaries):
+
+| Part | How | Minutes |
+|---|---|---|
+| Prologue and ending | VISION | 35 |
+| 8 biomes, explored | internal ways 52 / 8 / 0.7 = 9.3 km each: moving 26 + stops 19 + 6 mid-tier places × 3 = 62 min each | 499 |
+| 11 giants | 20 min each (VISION 15-30) | 220 |
+| 10 legendary organs | 25 min each (VISION 15-40) | 250 |
+| Travel between them | tour 0.7124 × √(25 × 52) × 1.3 = 33.4 km → moving 93 + stops 67, × 1.3 backtracking | 207 |
+| **Total** | | **1,211 min ≈ 20.2 h** |
+
+- **Size check:** the same sum gives **19.2 h at 45 km², 20.2 h at 52 km², 21.4 h at 60 km² (revision 2), 23.5 h at 75 km²**.
+- **52 km² is the largest island that keeps 100 % at about 20 h** with VISION's piece budgets. So the island is about 8.3-8.5 km across (owner: "if that means about 8 km, say so"): yes, about 8.5 km.
+
+### 3.3 Content count (sized from the same model)
+The way network is about 52 / 0.7 ≈ 74 km; at one point every 250 m that is about **300 points of interest**.
+
+| Tier | Count | In the time model as | Who makes them |
 |---|---|---|---|
-| Sites (biome hubs) | 11 + the crater | atlas §3 | authored (atlas pipeline) |
-| Giants on routes | about 11 | moving landmarks | authored |
-| Mid-tier places | about 70 | 12 lava-tube caves, 20 other species' nests (A158), 10 perches and viewpoints, 5 shards, 8 fossils (ring, lone singer), 10 legendary-organ sites, 8 springs, ponds and mineral licks (F23) | authored, placed with the TOPO-4 tools |
-| Small finds | about 130 | buried caches, burrows, carcass spots, rock fields with food, small puzzles, secrets | authored in batches; weak models may draft, audited |
-| Living moments | about 120 at any time | hunts, herds, scavenger circles, a nest raid (A198), weather on the peaks | systemic: the ecosystem near the player, spawn rules per biome |
+| Sites (biome hubs) | 9 + the crater | site / biome time | atlas pipeline |
+| Giants on routes | 11 | giant time | atlas pipeline |
+| Legendary-organ sites | 10 | legendary time | atlas pipeline |
+| Mid-tier places (caves, other species' nests, perches, shards, fossils, springs and licks) | **48** (6 per biome) | 3 min each inside the biome time | authored, placed with TOPO-4's tools |
+| Small finds (caches, burrows, carcass spots, food rocks, little puzzles) | about 130 | stops (half are taken) | authored in batches; weak models may draft, audited |
+| Living moments (hunts, herds, scavengers, raids; A198) | about 100 at any time | stops | systemic: the ecosystem near the player |
 
-- About 220 of the points are authored and about 120 systemic.
-- **Per site:** each site area doubles, so a site gets 2-3 mid-tier places and 10-15 small finds around its hub.
+This replaces revision 2's 340 points and 70 mid-tier places.
 
-### 3.4 Length targets (VISION: main path about 6 h, everything about 20 h)
-- **Main path: 6 h → 6.5-7 h.** It runs prologue, 4 sites, 4 giants, one legendary, ending. The bigger map adds 4-5 legs of about 10 min where there were 5 min, plus returns: about +40 min. Nests, glide and Globo win back about 15-20 min. Recommend the target **"about 6.5 h"** (Q6).
-- **Everything: 20 h → 28-32 h** at the same density. Biome budgets grow from 45-75 to 70-110 min, because areas double and mid-tier content scales with area.
-  - If 20 h must hold, the outer rings (3 and 4) stay sparse in v1, and the density rule applies to rings 0-2 only.
-- **Build cost:** the atlas's 126 agent-days grow to roughly **170-190**: the content pipeline scales with the count of mid-tier and small points; the systemic tier is mostly the A198 work already planned.
-- **v1 cut:** rings 0-2 dense; ring 3 has its landmarks and giants but few small finds.
+### 3.4 Keeping travel fun without menus
+As revision 2:
+- nests as bases 1.2-2.5 km apart [S] (A145);
+- glide from the volcano, storm peak and mesa (4 : 1 at 11 m/s);
+- Globo's evening loop (about 18 km, 40 min a lap);
+- river currents on the forest river, the plain gorge and the canyon (1.5-2.5 m/s);
+- snow, scree and sand slides (10-14 m/s);
+- carved trails at half sprint stamina;
+- later, a ridable befriended giant.
+
+None of these are counted in the 7.9 h. The fast-player row (5.3 h) shows how far they can cut it.
 
 ## 4. How to build it from what exists
 ### 4.1 Reachable with today's keys
@@ -256,7 +299,7 @@ The four small C items of revision 1 stay: the `exact` flag, the `topo` block (w
 | G2 | **Limits:** features 96 → 192, marks 32 → 64, regions 24 → 48, trails 32 → 64 with 1,024 points (the blob format is unchanged; counts are already integers) | `island.h`, `pack.mjs` | tiny; `sizeof(CpIslandDesc)` grows about 12 KB |
 | G3 | **Ship the island baked:** generating at n 4096 takes about 2.5-3 min, so the game ships the generated, hash-checked terrain cache (compressed) instead of generating it on first start | `terrain_cache.gd`, build scripts | 1 day |
 | G4 | **Godot streaming for 16 km:** at n 4096: the visual factor goes 2 on high and 1 on light; chunks grow from 64 to 128 sim cells; two more far LOD steps (128 and 256 cells) or one far mesh for the ground beyond 4 km; aerial haze as the far cut (thick air, F17) | `terrain_data.gd`, `terrain_chunks.gd` | 2-3 days, with the bench |
-| G5 | **Forest at scale:** about 4 × the trunks of Star massif (the forest is 19 km²); past 1 km the forest becomes a canopy layer on the terrain plus impostors | `flora_place.c` limits, flora LOD | part of the forest rounds; TOPO-5 checks the C trunk grid limits |
+| G5 | **Forest at scale:** about 4 × the trunks of Star massif (the forest is 17 km²); past 1 km the forest becomes a canopy layer on the terrain plus impostors | `flora_place.c` limits, flora LOD | part of the forest rounds; TOPO-5 checks the C trunk grid limits |
 
 **Tiles: no.** Erosion, drainage, rivers and the rain shadow are whole-island processes, so cutting the island into tiles would break the rivers at the seams. Streaming is tiled already (chunks); only the generation stays whole.
 
@@ -270,10 +313,11 @@ The new goldens come at the freeze: seeds 1, 7 and 42 at n 1024 (fast), plus see
 
 ## 6. Preview path
 `tools/island/topo_preview.py` (TOPO-0) is unchanged in design: it packs the JSON and runs `terrain_cli maps --desc … --climate --caves 0`. It writes:
-- the relief + biome sheet with marks, forest regions named in green, the wind arrow and a 1 km bar (the format of `2026-11-28-draft2-10km.jpg`);
+- the relief + biome sheet with marks, forest regions named in green, the wind arrow, a 1 km bar and the **featureless overlay in red** (§2.6), as in `2026-11-28-draft3-9km.jpg`;
+- the featureless area and its largest patch;
+- **the length tables of §3.2** from the trail legs and the area (route, detour and stop factors as flags);
 - the ASCII maps;
 - the **biome km² table of §2.3**;
-- the travel table of §3.1 from the trails;
 - sight lines, the valley flood and the pond report.
 
 It runs at n 2048 for shape (37 s, 7.8 m cells) and at n 4096 after G1 for the valley checks (about 3 min). Software only, no GL.
@@ -284,9 +328,9 @@ It runs at n 2048 for shape (37 s, 7.8 m cells) and at n 4096 after G1 for the v
   - Tracker test: all goldens unchanged; a 4096 island generates with the same hash three times; peak memory under 1 GB [S].
 - **TOPO-2 `bar` and `dunes`** (2 days, as revision 1).
 - **TOPO-3 Island pass 1** (data; 3 days, up from 2 for the size).
-  - Targets: the biome table of §2.3 within its ranges; forest ≥ 18 km² and the largest group; cliff ≤ 12 %; the valley checks at n 4096; sight lines.
+  - Targets: the biome table of §2.3 within its ranges; forest ≥ 16 km² and the largest group; cliff ≤ 12 %; **no featureless patch over 0.1 km²** (§2.6); the valley checks at n 4096; sight lines.
 - **TOPO-4 Routes, sites, gates, travel** (data; 3 days).
-  - Carved trails and giant routes; the hollows; the §3.1 times measured by a bot within 20 %; one point of interest per 250 m of route (counting authored and placeholder markers) [S].
+  - Carved trails and giant routes; the hollows; the route factor measured by a bot (1.3 ± 0.2); one point of interest per 250 m of route (counting authored and placeholder markers) [S]; the §3.2 main path at 6-10 h with the measured factors.
 - **TOPO-5 Freeze, bake and wire** (G3; 2 days): new goldens, the baked cache, `game_params("primigenia")` behind a setting.
 - **TOPO-6 Godot at 16 km** (G4; 3 days): streaming, far LOD and the bench.
   - Tracker test: ≥ 60 fps average and p95 ≤ 20 ms at 1440p on the RTX in the valley, in the Ojal basin and on the volcano rim looking across the island (AL-5 spots plus two) [A172].
@@ -295,13 +339,14 @@ It runs at n 2048 for shape (37 s, 7.8 m cells) and at n 4096 after G1 for the v
 About **17 agent-days** (revision 1: 10.5). G5 runs with the forest rounds.
 
 ## 8. Open questions for the owner (recommended default in bold)
-1. Size: **about 9.6 × 8.9 km, 60 km² of land (BotW "almost")**, or stop at about 7 km (35 km²) to keep content cost lower?
-2. Forest: **Ojal basin + the volcano's windward skirt + the SW woodland, about 19 km² (a third of the land, the largest biome group)**?
+1. Size: **about 8.3 × 8.5 km, 52 km² of land (the largest that keeps 100 % at about 20 h; about 70 % of BotW)**, or revision 2's 60 km² with 100 % at about 21.5 h?
+2. Forest: **Ojal basin + the volcano's windward skirt + the SW woodland + woodland islands, about 17 km² (a third of the land, the largest biome group)**?
 3. Grid: **n 4096 (keeps A197's 3.9 m cells), shipped baked**, or n 2048 (7.8 m, too coarse for the valley and the pass slot)?
 4. Godot: **visual detail factor 2 on the high tier and 1 on the light tier; far ground beyond 4 km as one far mesh under the haze**?
-5. Lore: the canon island is "3.6 km visible top" [F7] and A86 says "about 5 km". **Update F7 and A86 to a 10 km island (canon divided by 2.5 for heights stays)**?
-6. Length: **main path about 6.5 h (from 6), everything 28-32 h (from 20), the v1 cut dense in rings 0-2 only**, or hold 20 h by keeping the outer rings sparse?
-7. New nests: **1.5-3 km from the last on this island** (A145; it was 400-700 m)?
+5. Lore: the canon island is "3.6 km visible top" [F7] and A86 says "about 5 km". **Update F7 and A86 to an 8.5 km island (canon divided by 2.5 for heights stays)**?
+6. Length model: **jog 6 m/s, route × 1.3, main-path detours × 1.5, stops 2 min per km, VISION's piece budgets: main path about 7.9 h (6-10 h band), 100 % about 20 h**; all factors re-measured in playtests?
+7. New nests: **1.2-2.5 km from the last on this island** (A145; it was 400-700 m)?
 8. Travel: **no fast-travel menu; nests, glide, Globo, river currents, slides and trails do it**?
 9. Ridable giant: **the Coloso herd carries you after the ending (v1+)**, or earlier, as a late befriending reward?
 10. Revision 1's questions 5-11 (moving dune, causeway, caves, TOPO-0 before the alpha, cliff share, the caldera, the crater floor) stand with their defaults.
+11. The lowland: **five low ridge and hill chains, two gorges, buttes and outcrops, and woodland islands, with a featureless check (no open patch over 0.1 km² with under 25 m of relief)**?
