@@ -30,6 +30,7 @@ var pack_slots
 var note_log := SongVoice.NoteLog.new()
 var song_want := false               # song mode as the player asked for it (instant; C confirms with the next tick)
 var hint := ""
+var caption := ""                    # a line over the picture (evidence stills name their beat with it)
 var hint_until := 0
 var pops: Array = []                 # judgement pops: {t, j, lane}
 var lane_flash := [0, 0, 0]          # ms of the last press per lane
@@ -44,6 +45,8 @@ var _u_tick := -1
 var _noticed := {}
 var _fam_hosts := {}
 var _stage_hooked = null
+var _eat_tick := 0
+var _eating := false                 # F was pressed: the meal plays on the player's body while C runs its eat order
 var _gen_played := 0                 # samples pushed by play(), for the tests
 
 func _ready() -> void:
@@ -166,6 +169,13 @@ func _arena_move() -> Dictionary:
 			return {"verb": V_NOTE, "move": -1, "dir": 0}
 		return {"verb": 1, "walk": 1}                 # planted: WASD does nothing in song mode
 	var m: Dictionary = player_input.sample()
+	if _eating:
+		if int(m.get("verb", 1)) != 1:
+			_eating = false                           # a move key ends the meal
+		elif int(session.stage.cur.get("tick", 0)) - _eat_tick > 3 and int(session.stage.cur.get("order", {}).get("verb", 0)) != V_EAT:
+			_eating = false                           # C finished it
+		else:
+			return {"verb": 0}                        # CONTINUE: the standing eat order goes on (a WAIT would cancel it)
 	if not held:
 		m["walk"] = 1                                 # the arena walks unless Shift or Ctrl is down: a walker is ignored, a runner scares
 	return m
@@ -214,6 +224,8 @@ func eat() -> void:
 		say("nothing to eat yet: the carcass appears when the foe dies")
 		return
 	session.stage.queue_order({"verb": V_EAT, "target": id})
+	_eating = true
+	_eat_tick = int(session.stage.cur.get("tick", 0))
 	say("eating")
 
 func toggle_song() -> void:
@@ -387,6 +399,22 @@ func _process(delta: float) -> void:
 	_update_labels()
 	if hud != null:
 		hud.queue_redraw()
+
+## What the player's layer reads while C runs the eat action (the island's _eat_ctx): {mode: "act", t, target, pos (the food), kind}.
+func extra_ctx(id: int) -> Dictionary:
+	if id != 0 or session == null or session.stage == null or session.stage.cur.is_empty():
+		return {}
+	var act = session.stage.cur.get("social", {}).get("action", null)
+	if typeof(act) != TYPE_DICTIONARY or int(act.get("verb", 0)) != V_EAT:
+		return {}
+	var tid := int(act.get("target", -1))
+	if tid < 0 or tid >= session.stage.cur.entities.size() or not hosts.has(tid):
+		return {}
+	var food: Vector3 = session.stage.sample(tid).pos
+	var pp: Vector3 = session.stage.sample(0).pos
+	var toward := Vector3(pp.x - food.x, 0.0, pp.z - food.z).normalized()
+	var r := 0.35 * 0.6 * float(hosts[tid].get_meta("base_scale", 1.0))
+	return {"eat": {"mode": "act", "t": int(act.get("t", 0)), "target": tid, "kind": "carcass", "pos": food + toward * r + Vector3.UP * r * 0.8}}
 
 func _song_ctx() -> void:
 	var s: Dictionary = session.stage.cur.get("song", {})

@@ -331,6 +331,10 @@ func _process(delta: float) -> void:
 		if overlays_on:
 			_draw_overlays()
 
+## Extra action-layer context for entity `id` (the arenas add the eat context here); the ring adds none.
+func extra_ctx(_id: int) -> Dictionary:
+	return {}
+
 func _update_actors(dt: float) -> void:
 	var st = session.stage
 	if st.cur.is_empty():
@@ -349,6 +353,7 @@ func _update_actors(dt: float) -> void:
 			sm["intent"] = player_input.intent_yaw()
 		var sig: Dictionary = sigs.get(id, {})
 		var ctx := {"sig": sig, "tick": tick, "alpha": alpha, "beat_phase": (7 * id) % 12, "lod": 0, "mode": str(mode_ctx.get(id, "")), "attend": false}
+		ctx.merge(extra_ctx(id), true)
 		var tid: int = int(sig.get("target_id", -1))
 		if tid >= 0 and hosts.has(tid) and tid != id:
 			var ts: Dictionary = st.sample(tid)

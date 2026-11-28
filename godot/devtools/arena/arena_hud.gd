@@ -22,9 +22,11 @@ func hit_y() -> float:
 	return size.y - 150.0
 
 func lane_x(lane: int) -> float:
-	return size.x * 0.5 + (float(lane) - 1.0) * LANE_W
+	return size.x * 0.17 + (float(lane) - 1.0) * LANE_W      # the track sits at the left, so the Rondo and your body stay in view
 
 func _draw() -> void:
+	if scene != null and scene.caption != "":
+		_text(Vector2(size.x * 0.5, 40.0), scene.caption, 26, Color(1, 1, 0.7))
 	if scene == null or scene.session == null or scene.session.stage == null or scene.mode != "song":
 		return
 	var cur: Dictionary = scene.session.stage.cur
@@ -89,7 +91,7 @@ func _draw_track(s: Dictionary, cur: Dictionary) -> void:
 		_:
 			status = "walked off" if int(s.get("fleeing", 0)) == 2 else "scared" if int(s.get("fleeing", 0)) == 3 else "come closer (inside 10 m)" if scene.song_want else ""
 	if status != "":
-		_text(Vector2(size.x * 0.5, top - 12.0), status, 22, Color(1, 1, 0.8))
+		_text(Vector2(lane_x(1), top - 12.0), status, 22, Color(1, 1, 0.8))
 	# sung notes light their lane while the creature sings
 	if phase == "sing":
 		var start := float(s.get("start_ms", 0))
