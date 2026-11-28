@@ -77,6 +77,19 @@ func run(t) -> void:
 	var ms := Time.get_ticks_msec() - t0
 	t.check(ms < 5000, "the fight arena loads in %d ms" % ms)
 	t.eq(fight.mode, "fight", "lab_fight is the fight arena")
+	var forest = fight.get_node_or_null("PaintForest")
+	t.check(forest != null and int(forest.instances.get("P1", 0)) > 20 and int(forest.instances.get("B1", 0)) > 10, "the painted style C forest stands around the arena (pines and broadleaves)")
+	var inside := 0
+	var plan: Dictionary = preload("res://devtools/arena/arena_forest.gd").plan(7)
+	for chunk in plan:
+		for key in plan[chunk]:
+			if key == "ymin" or key == "ymax":
+				continue
+			var buf: PackedFloat32Array = plan[chunk][key]
+			for i in range(0, buf.size(), 16):
+				if maxf(absf(buf[i + 3]), absf(buf[i + 11])) <= 42.0:
+					inside += 1
+	t.eq(inside, 0, "no tree stands in the fight or song space (the 80 m floor)")
 	t.eq(fight.session.foes.size(), 1, "one foe")
 	t.eq(str(fight.session.foes[0].kind), "scout", "the Espinodo raider scout")
 	t.eq(float(fight.session.stage.cur.entities[1].hp_max), 45.0, "scout hp 45")
@@ -98,18 +111,39 @@ func run(t) -> void:
 	ms = Time.get_ticks_msec() - t0
 	t.check(ms < 5000, "the song arena loads in %d ms" % ms)
 	t.eq(song.mode, "song", "lab_song is the song arena")
-	t.eq(song.session.family_ids().size(), 3, "three siblings: the slots are full")
+	t.eq(song.session.family_ids().size(), 4, "three siblings fill the slots; a fourth of your species waits unbonded")
 	t.eq(int(song.session.stage.cur.entities[1].species), 0, "one Rondo")
-	t.check(song.hosts.size() == 5 and song.get_node_or_null("NestStone") != null, "player, Rondo, three siblings and the nest stone")
+	t.check(song.hosts.size() == 6 and song.get_node_or_null("NestStone") != null, "player, Rondo, three siblings, the kin and the nest stone")
 	song.handle_key(KEY_S)
-	t.eq(song.session.family_ids().size(), 3, "S does nothing outside song mode")
+	t.eq(song.session.family_ids().size(), 4, "S does nothing outside song mode")
+	var kin_id: int = int(song.session.family_ids()[3])
+	t.check(not song._in_pack(kin_id) and song.recruit_candidate() == kin_id, "U would pick the unbonded kin of your own species")
 	song.handle_key(KEY_TAB)
 	t.check(song.song_want, "Tab toggles song mode at once")
 	song.session.stage.step_ticks(2)
 	t.check(bool(song.session.stage.cur.song.on), "C confirms song mode")
 	song.handle_key(KEY_S)
-	t.eq(song.session.family_ids().size(), 2, "S in song mode switches to 2 siblings (one free slot)")
+	t.eq(song.session.family_ids().size(), 2, "S in song mode switches to 2 siblings (one free slot, no kin)")
 	song.free()
+	var own = _scene(t, "lab_song", true)
+	own.session.stage.step_ticks(3)
+	var ids: Array = own.session.family_ids()
+	own.handle_key(KEY_U)
+	own.session.stage.step_ticks(2)
+	t.check(not own._in_pack(int(ids[3])), "U with the slots full does not join the kin (send one home first)")
+	own._recruit(int(ids[0]))
+	own.session.stage.step_ticks(2)
+	t.check(not own._in_pack(int(ids[0])), "a sibling sent home leaves its slot")
+	own.handle_key(KEY_U)
+	own.session.stage.step_ticks(2)
+	t.check(own._in_pack(int(ids[3])), "U joins the unbonded kin of your own species, with no song")
+	own.session.stage.step_ticks(300)
+	own._recruit(int(ids[3]))
+	own.session.stage.step_ticks(2)
+	own.handle_key(KEY_U)
+	own.session.stage.step_ticks(2)
+	t.check(own._in_pack(int(ids[0])) or own._in_pack(int(ids[3])), "U recalls a sent-home sibling")
+	own.free()
 	# --- the sub-tick stamp: 0..99, in sim time
 	var sc = _scene(t, "lab_song")
 	var st = sc.session.stage

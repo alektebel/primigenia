@@ -10,6 +10,7 @@ extends "res://devtools/ring/ring_scene.gd"
 const SongVoice := preload("res://audio/song_voice.gd")
 const Checks := preload("res://devtools/arena/arena_checks.gd")
 const Hud := preload("res://devtools/arena/arena_hud.gd")
+const ArenaForest := preload("res://devtools/arena/arena_forest.gd")
 const PackSlots := preload("res://ui/pack_slots.gd")
 const V_WAIT_ := 1
 const V_EAT := 15
@@ -72,7 +73,25 @@ func build(preset_id: String, genome := {}) -> String:
 	session.move_input = Callable(self, "_arena_move")
 	if with_visuals:
 		_build_arena_ui()
+		_build_forest()
 	return ""
+
+## The approved painted trees (style C, A189) stand outside the arena floor, on a wide meadow, never in the fight or song space.
+func _build_forest() -> void:
+	if get_node_or_null("PaintForest") != null:
+		return
+	var meadow := MeshInstance3D.new()
+	meadow.name = "ArenaMeadow"
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(260.0, 260.0)
+	meadow.mesh = pm
+	var mm := StandardMaterial3D.new()
+	mm.albedo_color = Color(0.30, 0.38, 0.22)
+	mm.roughness = 1.0
+	meadow.material_override = mm
+	meadow.position.y = -0.03
+	add_child(meadow)
+	add_child(ArenaForest.make(int(session.genome.get("seed", 7)) if session != null else 7))
 
 # --- the scene --------------------------------------------------------------------------------------------------------
 
@@ -207,9 +226,8 @@ func handle_key(k: int) -> bool:
 				press_lane(k - KEY_1)
 				return true
 		KEY_U:
-			if mode == "song":
-				recruit_singer()
-				return true
+			recruit_singer()
+			return true
 		KEY_S:
 			if mode == "song" and song_want:
 				switch_family()
@@ -250,12 +268,49 @@ func press_lane(lane: int) -> void:
 func _singer_id() -> int:
 	return int(session.stage.cur.get("song", {}).get("singer", 0))
 
+## U (DESIGN A136/A174): the nearest recruitable creature that is not in the pack. Own species first (a sibling that was sent home, or kin waiting at the
+## nest: they join on U alone, no song), then the bonded singer. A full pack is C's refusal ("send one home first").
 func recruit_singer() -> void:
-	var id := _singer_id()
+	var id := recruit_candidate()
 	if id <= 0:
-		say("nobody to recruit: sing to the Rondo first")
+		say("nobody to recruit: sing to the Rondo first" if mode == "song" else "nobody to recruit")
 		return
+	if _pack_count() >= 3:
+		say("the pack is full: send one home first (the button on its card)")
 	_recruit(id)
+
+func _pack_count() -> int:
+	return (session.stage.cur.get("pack", []) as Array).size()
+
+func _in_pack(id: int) -> bool:
+	for m in session.stage.cur.get("pack", []):
+		if int(m.id) == id:
+			return true
+	return false
+
+func recruit_candidate() -> int:
+	var ents: Array = session.stage.cur.entities
+	var me: Dictionary = ents[0]
+	var nest: Vector2 = session.extra.get("nest", Vector2(-12.0, -10.0))
+	var p := Vector2(float(me.x), float(me.z))
+	var best := -1
+	var best_d := 1e9
+	for id in range(1, ents.size()):
+		var e: Dictionary = ents[id]
+		if bool(e.get("dead", false)) or _in_pack(id):
+			continue
+		var kin := bool(e.get("family", false))
+		if not kin and not (bool(e.get("bonded", false)) or id == _singer_id()):
+			continue
+		var q := Vector2(float(e.x), float(e.z))
+		var near := p.distance_to(q) <= 15.0 or (kin and p.distance_to(nest) <= 12.0 and q.distance_to(nest) <= 12.0)
+		if not near:
+			continue
+		var d := p.distance_to(q) - (100.0 if kin else 0.0)    # own species before the singer
+		if d < best_d:
+			best_d = d
+			best = id
+	return best
 
 func _recruit(id: int) -> void:
 	_u_tick = int(session.stage.cur.tick)
@@ -265,9 +320,10 @@ func switch_family() -> void:
 	var n := 2 if int(session.extra.get("family", 3)) == 3 else 3
 	var ex: Dictionary = session.extra.duplicate()
 	ex["family"] = n
+	ex["kin"] = 1 if n == 3 else 0      # the unbonded kin stands in the arena only while the slots are full
 	session.start(session.genome, session.foe_specs, 7, ex)
 	_attach()
-	say("%d siblings: %s" % [n, "slots full" if n == 3 else "one free slot"])
+	say("%d siblings%s: %s" % [n, " + 1 kin" if n == 3 else "", "slots full" if n == 3 else "one free slot"])
 
 func _restart() -> void:
 	session.start(session.genome, session.foe_specs, 7, session.extra)

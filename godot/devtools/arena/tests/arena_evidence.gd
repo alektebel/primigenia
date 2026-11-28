@@ -264,7 +264,19 @@ func _song() -> void:
 	sc.recruit_singer()
 	for i in 8:
 		_tick(sc)
-	recruit_shots.append(await _grab(sc, "recruit: the Rondo trots to your side"))
+	recruit_shots.append(await _grab(sc, "U: the unbonded kin of your species joins on U alone, no song"))
+	for i in 30:
+		_tick(sc, 1)
+		await process_frame
+	recruit_shots.append(await _grab(sc, "recruited: its portrait fills the slot"))
+	numbers["kin_in_pack"] = int(sc.session.family_ids()[3]) in sc.session.stage.cur.get("pack", []).map(func(m): return int(m.id))
+	sc._recruit(int(sc.session.family_ids()[1]))
+	for i in 220:
+		_tick(sc, 1)
+	sc._recruit(sc._singer_id())
+	for i in 8:
+		_tick(sc)
+	recruit_shots.append(await _grab(sc, "recruit: the bonded Rondo trots to your side"))
 	for i in 30:
 		_tick(sc, 1)
 		await process_frame

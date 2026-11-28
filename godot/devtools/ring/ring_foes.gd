@@ -100,11 +100,11 @@ static func build(player_profile: Dictionary, foes: Array, seed := 7, extra := {
 		d["z"] = float(f.z)
 		listed.append(d)
 		setup.wild.append({"x": d.x, "z": d.z, "home_x": d.x, "home_z": d.z, "species": d.species, "bot": d.bot, "profile": d.profile})
-	var n_family := int(extra.get("family", 0))
+	var n_family := int(extra.get("family", 0)) + (int(extra.get("kin", 0)) if int(extra.get("family", 0)) >= 3 else 0)   # kin: the 4th, unbonded (C: family index 3)
 	if n_family > 0:
 		var nest: Vector2 = extra.get("nest", Vector2(-12.0, -10.0))
 		setup.nest = nest
-		var spots_f := [nest + Vector2(3.0, 4.0), nest + Vector2(7.0, 2.0), nest + Vector2(0.0, 5.0)]     # inside the 11 m of the HOME nest (C rule)
+		var spots_f := [nest + Vector2(3.0, 4.0), nest + Vector2(7.0, 2.0), nest + Vector2(0.0, 5.0), nest + Vector2(-5.0, 4.0)]     # inside the 11 m of the HOME nest (C rule)
 		var fam: Array = []
 		for j in n_family:
 			fam.append(spots_f[j])

@@ -36,7 +36,7 @@ const PRESETS := [
 	{"id": "friends", "label": "friends join", "foes": [{"kind": "Garfio", "x": 0.0, "z": 14.0}], "how": "the pack defends the player", "needs": "pack-defend"},
 	# The loop lab (docs/plans/loop-lab.md): the same C world, two arenas. `family` = siblings of the player's body (FL7), `flags` = C debug flags.
 	{"id": "lab_fight", "label": "Loop lab: fight arena", "foes": [{"kind": "scout", "x": 0.0, "z": 14.0}], "how": "the raider scout; your two siblings join about 3 s after your first bite", "family": 2, "lab": "fight"},
-	{"id": "lab_song", "label": "Loop lab: song arena", "foes": [{"kind": "Rondo", "x": 0.0, "z": 12.0}], "how": "Tab, echo the phrase with 1-3, then U", "family": 3, "lab": "song", "flags": 64},
+	{"id": "lab_song", "label": "Loop lab: song arena", "foes": [{"kind": "Rondo", "x": 0.0, "z": 12.0}], "how": "Tab, echo the phrase with 1-3, then U", "family": 3, "kin": 1, "lab": "song", "flags": 64},
 	{"id": "dummy", "label": "dummy", "foes": [{"kind": "dummy", "x": 0.0, "z": 8.0}], "how": "a body that never moves: every attack should land"},
 ]
 
@@ -146,6 +146,8 @@ func load_preset(id: String) -> String:
 			var ex := {}
 			if p.has("family"):
 				ex["family"] = int(p.family)
+			if p.has("kin"):
+				ex["kin"] = int(p.kin)       # a 4th of your species, unbonded, waiting at the nest: U alone recruits it (A136)
 			if p.has("flags"):
 				ex["flags"] = int(p.flags)
 			var err := start(genome, p.foes, 7, ex)
@@ -222,7 +224,7 @@ func debug(op: Dictionary) -> int:
 ## The wild entity ids of the player's family (loop lab): they come after the foes.
 func family_ids() -> Array:
 	var out: Array = []
-	for j in int(extra.get("family", 0)):
+	for j in int(extra.get("family", 0)) + int(extra.get("kin", 0)):
 		out.append(foes.size() + 1 + j)
 	return out
 

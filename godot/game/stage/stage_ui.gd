@@ -202,7 +202,7 @@ func _valid_for(mode: StringName, id: int) -> bool:
 	if bool(e.get("hidden", false)):
 		return false
 	if mode == Modes.RECRUIT:
-		return bool(e.get("bonded", false)) and not bool(e.get("dead", false))
+		return (bool(e.get("bonded", false)) or bool(e.get("family", false))) and not bool(e.get("dead", false))
 	if mode == Modes.EAT:
 		return bool(e.get("dead", false)) and int(e.get("meat", 0)) > 0
 	return not bool(e.get("dead", false))

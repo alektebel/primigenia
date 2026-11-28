@@ -917,7 +917,7 @@ int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
         const CpStageObstacle *o=&s->obstacles[i];
         if(!isfinite(o->x)||!isfinite(o->z)||!isfinite(o->r)||o->r<0||o->r>1000)return -1;
     }
-    if(s->n_family<0||s->n_family>CP_PACK_MAX)return -1;
+    if(s->n_family<0||s->n_family>CP_STAGE_RESERVE_FAMILY)return -1;   /* 3 siblings fill the pack; a 4th is kin that waits at the nest for U (A136) */
     if(s->n_family){
         int home=-1;
         for(int k=0;k<s->n_nests;k++)if(s->nests[k].kind==CP_NEST_HOME){if(home>=0)return -1;home=k;}
@@ -1519,6 +1519,11 @@ static int has_threat(const CpStageWorld *w){
     for(int i=0;i<w->setup.n;i++)if(!w->wild[i].dead&&!cp_stage_creature_hidden(w,i)&&dist(&w->player,&w->wild[i])<30)return 1;
     return 0;
 }
+/* A sibling at the nest can be recalled by a player at the nest, however the two stand inside the nest circle (A136) */
+static int family_at_nest(const CpStageWorld *w,int i){
+    if(!cp_stage_family(w,i))return 0;
+    return length(w->player.x-w->setup.nest_x,w->player.z-w->setup.nest_z)<=CP_STAGE_NEST_RADIUS&&length(w->wild[i].x-w->setup.nest_x,w->wild[i].z-w->setup.nest_z)<=CP_STAGE_NEST_RADIUS;
+}
 static int order_apply(CpStageWorld *w,const CpStageInput *a){
     if(!w||!a||!isfinite(a->x)||!isfinite(a->z)||a->verb<0||a->verb>CP_STAGE_NOTE||a->sprint<0||a->sprint>1)return -1;
     if(w->parts.lost)return CP_STAGE_ERR_BUSY;
@@ -1530,9 +1535,15 @@ static int order_apply(CpStageWorld *w,const CpStageInput *a){
     if(a->verb==CP_STAGE_RECRUIT){
         if(w->active>=0||w->respawn_ticks>0)return CP_STAGE_ERR_IN_FIGHT;
         int i=a->target-1;
-        if(i<0||i>=w->setup.n||creature_is_dead(&w->wild[i])||cp_stage_creature_hidden(w,i)||dist(&w->player,&w->wild[i])>15.f)return -2;
-        if(!w->social.c[i].bonded)return CP_STAGE_ERR_REFUSES;
+        if(i<0||i>=w->setup.n||creature_is_dead(&w->wild[i])||cp_stage_creature_hidden(w,i)||(dist(&w->player,&w->wild[i])>15.f&&!family_at_nest(w,i)))return -2;
         int slot=cp_stage_pack_slot(w,i);
+        if(!w->social.c[i].bonded){
+            /* own species (A136/A174): kin of the nest family joins on U alone, no song and no befriend; the pack must have room first */
+            if(!cp_stage_family(w,i))return CP_STAGE_ERR_REFUSES;
+            if(cp_stage_pack_count(w)>=CP_PACK_MAX)return CP_STAGE_ERR_PACK_FULL;
+            w->social.c[i].bonded=w->social.c[i].ever_bonded=w->social.c[i].met=1;
+            w->social.c[i].trust=CP_SOC_BOND_TRUST;
+        }
         if(slot>=0){
             ev_push(w,CP_STAGE_EV_FRIEND_LEFT,i+1,-1,CP_PACK_LEFT_DISBAND,w->wild[i].hp,w->wild[i].x,w->wild[i].z);
             cp_stage_pack_remove(w,i);w->wild[i].returning=1;

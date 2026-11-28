@@ -122,15 +122,18 @@ void cp_stage_family_hatch(CpStageWorld *w){
         e->legs=w->setup.player_legs;e->roam_ticks=40;
         w->setup.wild[i]=(CpStageSpawn){.x=e->x,.z=e->z,.home_x=e->home_x,.home_z=e->home_z,.species=2,.bot=-1,.profile=e->profile,.legs=e->legs};
         memset(&w->social.c[i],0,sizeof w->social.c[i]);
-        w->social.c[i].bonded=w->social.c[i].ever_bonded=w->social.c[i].met=1;
-        w->social.c[i].trust=CP_SOC_BOND_TRUST;
+        w->social.c[i].met=1;
+        if(j<=CP_PACK_MAX){   /* the first three are the pack; a 4th is kin that waits unbonded at the nest until U (A136) */
+            w->social.c[i].bonded=w->social.c[i].ever_bonded=1;
+            w->social.c[i].trust=CP_SOC_BOND_TRUST;
+        }
         w->social.used=1;
         for(int k=0;k<w->nests.n;k++)if(w->nests.nest[k].kind==CP_NEST_HOME)w->nests.nest[k].members|=1u<<i;
     }
     /* Nearest first, ties by stable wild index. AL-3 occupies all three slots. */
     for(int k=0;k<CP_PACK_MAX;k++){
         int best=-1;float bd=0;
-        for(int i=0;i<w->setup.n;i++)if(cp_stage_family(w,i)&&cp_stage_pack_slot(w,i)<0){
+        for(int i=0;i<w->setup.n;i++)if(cp_stage_family(w,i)&&w->social.c[i].bonded&&cp_stage_pack_slot(w,i)<0){
             float x=w->wild[i].x-w->player.x,z=w->wild[i].z-w->player.z,d=x*x+z*z;
             if(best<0||d<bd){best=i;bd=d;}
         }

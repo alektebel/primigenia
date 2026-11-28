@@ -262,6 +262,42 @@ static void lt6(void){
     PASS("LT6 recruit: a bonded Rondo waits, U joins a free slot (32), is refused when full, send home (33/7, home in 600 ticks), then joins");
 }
 
+/* ---- LT6b: own species (A136/A174): kin joins on U alone, a sent-home sibling is recalled ---- */
+static void lt6b(void){
+    CpStageEvent ev;
+    /* four of your kind: the first three fill the pack at hatch, the fourth waits unbonded near the nest */
+    mk(4,7);steps(5);
+    assert(cp_stage_pack_count(&w)==3&&cp_stage_pack_slot(&w,4)<0&&!w.social.c[4].bonded&&cp_stage_family(&w,4));
+    CpStageInput kin={.verb=CP_STAGE_RECRUIT,.target=5};
+    /* full: refused, and the kin stays unbonded */
+    assert(cp_stage_order(&w,&kin)==CP_STAGE_ERR_PACK_FULL&&!w.social.c[4].bonded);
+    /* send a sibling home, then U on the kin joins it with no song */
+    CpStageInput sib={.verb=CP_STAGE_RECRUIT,.target=2};
+    assert(!cp_stage_order(&w,&sib));steps(2);
+    assert(cp_stage_pack_count(&w)==2);
+    assert(!cp_stage_order(&w,&kin));pump(&w);
+    assert(cp_stage_pack_slot(&w,4)>=0&&w.social.c[4].bonded&&cp_stage_pack_count(&w)==3&&!w.song.used);
+    assert(last_ev(CP_STAGE_EV_FRIEND_JOINED,&ev)&&ev.by==5);
+    /* the sibling that went home is recalled with U once the pack has room: send the kin home again, then U on the sibling */
+    assert(!cp_stage_order(&w,&kin));steps(2);assert(cp_stage_pack_count(&w)==2);
+    steps(300);
+    assert(!cp_stage_order(&w,&sib));pump(&w);
+    assert(cp_stage_pack_slot(&w,1)>=0&&cp_stage_pack_count(&w)==3);
+    /* a sibling at the nest but farther than 15 m from the player is recalled by a player standing at the nest */
+    mk(3,7);steps(5);
+    assert(!cp_stage_order(&w,&sib));steps(2);assert(cp_stage_pack_slot(&w,1)<0);
+    w.wild[1].x=w.setup.nest_x-9.f;w.wild[1].z=w.setup.nest_z;
+    w.player.x=w.setup.nest_x+9.f;w.player.z=w.setup.nest_z;
+    assert(hypotf(w.player.x-w.wild[1].x,w.player.z-w.wild[1].z)>15.f);
+    assert(!cp_stage_order(&w,&sib));pump(&w);
+    assert(cp_stage_pack_slot(&w,1)>=0);
+    /* but a stray sibling far from the nest is out of reach */
+    assert(!cp_stage_order(&w,&sib));steps(2);
+    w.wild[1].x=w.setup.nest_x-30.f;w.player.x=w.setup.nest_x+9.f;
+    assert(cp_stage_order(&w,&sib)==-2);
+    PASS("LT6b own species: kin waits unbonded at the nest, U joins it with no song, refused when full; a sent-home sibling is recalled, also across the nest");
+}
+
 /* ---- LT7: inert ---- */
 static void lt7(void){
     mk(0,7);
@@ -339,6 +375,7 @@ int main(void){
     lt4();
     lt5();
     lt6();
+    lt6b();
     lt7();
     lt8();
     printf("song: all passed\n");
