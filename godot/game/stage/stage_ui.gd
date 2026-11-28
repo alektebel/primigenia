@@ -650,7 +650,7 @@ var _slip_hint_shown := false
 
 func _on_tick(state: Dictionary) -> void:
 	if pack_slots != null:
-		pack_slots.visible = bool(Game.settings.get("first_loop", false))
+		pack_slots.visible = Game.pack_enabled() or bool(Game.settings.get("first_loop", false))
 		pack_slots.refresh(state, island._genome, int(Game.settings.seed))
 	if not _slip_hint_shown and bool(state.get("player", {}).get("sliding", false)):
 		_slip_hint_shown = true
@@ -1184,16 +1184,22 @@ func open_nest_editor() -> void:
 	editor.nest_world = stage.world
 	editor.nest_genome = island._genome
 	stage.paused = true
+	var camera_before: Dictionary = island.camera_state()   # the camera comes back exactly as it was (play-1128 note 3bcd24)
+	island.editor_open = true
 	var layer := CanvasLayer.new()
 	layer.layer = 30
 	island.add_child(layer)
 	layer.add_child(editor)
 	Game.loop_event.emit("editor_open", {"dna": int(stage.cur.get("social", {}).get("dna_balance", 0))})
-	layer.tree_exited.connect(func() -> void: Game.loop_event.emit("editor_close", {"dna": int(Game.stage.cur.get("social", {}).get("dna_balance", 0)) if Game.stage != null else -1}))
+	layer.tree_exited.connect(func() -> void:
+		island.editor_open = false
+		island.restore_camera(camera_before)
+		Game.loop_event.emit("editor_close", {"dna": int(Game.stage.cur.get("social", {}).get("dna_balance", 0)) if Game.stage != null else -1}))
 	var reload := func(genome: Dictionary) -> void:
 		stage.paused = false                 # the scenario records the time state: save it running
 		var built = preload("res://devtools/scenario.gd").build(stage, island.scenario_ctx(), "save", "nest edit", "", false)
 		built.json.genome = genome
+		built.json.camera = camera_before
 		layer.queue_free()
 		var changed: bool = JSON.stringify(genome) != JSON.stringify(island._genome)
 		island.load_scenario({"dict": built.json, "state": built.state, "recipe": ""})

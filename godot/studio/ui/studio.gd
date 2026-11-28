@@ -292,6 +292,8 @@ func play_with_creature() -> void:
 		return
 	var game := get_node_or_null("/root/Game")
 	if game != null and game.has_method("enter_island_now"):
+		if "explicit_creature" in game:
+			game.explicit_creature = true       # "Jugar con esta criatura" plays the body it shows, whatever its size
 		exit_requested.emit()
 		game.enter_island_now("studio")
 

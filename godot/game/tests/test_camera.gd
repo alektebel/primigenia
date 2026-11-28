@@ -7,6 +7,7 @@ const StrategicIcons := preload("res://game/island/strategic_icons.gd")
 const CameraSettings := preload("res://game/player/camera_settings.gd")
 
 func run(t) -> void:
+	_editor_return(t)
 	var flat = func(x: float, z: float) -> float: return 10.0
 	var h = 2.0
 	var cam = ChaseCamera.new(h, PI, flat)
@@ -794,3 +795,28 @@ func _lock(t) -> void:
 	for i in 60:
 		c4.update(pl, {"x": 0.0, "z": 8.0}, true, 1.0 / 60.0, 1.78)
 	t.check(c4.lock_blend == 0.0, "camera/lock off: no lock blend")
+
+func _editor_return(t) -> void:
+	var flat = func(x: float, z: float) -> float: return 10.0
+	var h := 2.0
+	var player = {"x": 0.0, "z": 0.0, "yaw": 0.0, "speed": 0.0}
+	# play-1128 note 3bcd24: the camera comes back exactly as it was after the nest editor (the wheel under the overlay zoomed it to the map, 6800 m).
+	var island = preload("res://game/island/island.gd").new()
+	island.chase = ChaseCamera.new(h, PI, flat)
+	island.chase.set_zoom(0.15, true)
+	island.chase.yaw = 1.0
+	var cam_before: Dictionary = island.camera_state()
+	for i in 40:
+		island.chase.zoom(1.0)                  # the wheel under the editor overlay
+	for i in 200:
+		island.chase.update(player, null, false, 0.05)
+	t.check(island.chase.z > 0.9, "the unguarded wheel pushed the camera to the map")
+	island.restore_camera(cam_before)
+	t.check(absf(island.chase.z - 0.15) < 1e-6 and absf(island.chase.z_target - 0.15) < 1e-6, "restore_camera puts the zoom back at once, with no glide from the map")
+	t.check(absf(island.chase.yaw - 1.0) < 1e-6, "restore_camera puts the yaw back")
+	island.editor_open = true
+	var z0: float = island.chase.z_target
+	var ev := InputEventMouseButton.new()
+	island._unhandled_input(ev)
+	t.check(is_equal_approx(island.chase.z_target, z0), "the island ignores input while the nest editor is open")
+	island.free()

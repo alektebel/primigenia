@@ -131,7 +131,7 @@ static func parse(text: String) -> Dictionary:
 			cur[0] += 11
 		elif tok[cur[0]] == "grip":
 			var cnt: int = tok[cur[0] + 1].to_int()
-			if cnt < 0 or cnt > 24 or cur[0] + 3 + 2 * cnt >= tok.size():
+			if cnt < 0 or cnt > 32 or cur[0] + 3 + 2 * cnt >= tok.size():   # CP_STAGE_MAX_WILD 32 (the roster of 23 plus the 3 siblings is 26)
 				return fail.call("bad grip line")
 			for k in cnt + 1:
 				grips.append([tok[cur[0] + 2 + 2*k].to_int(), tok[cur[0] + 3 + 2*k].to_int()])
