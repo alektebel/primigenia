@@ -306,7 +306,7 @@ func recruit_candidate() -> int:
 		var near := p.distance_to(q) <= 15.0 or (kin and p.distance_to(nest) <= 12.0 and q.distance_to(nest) <= 12.0)
 		if not near:
 			continue
-		var d := p.distance_to(q) - (100.0 if kin else 0.0)    # own species before the singer
+		var d := p.distance_to(q) - (100.0 if kin else 0.0) - (100.0 if kin and not bool(e.get("bonded", false)) else 0.0)    # own species before the singer; unbonded kin before a sibling sent home
 		if d < best_d:
 			best_d = d
 			best = id
