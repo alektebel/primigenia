@@ -80,5 +80,20 @@ func _run() -> void:
 		var img := root.get_texture().get_image()
 		img.convert(Image.FORMAT_RGB8)
 		img.save_jpg(out_dir.path_join("%s_%s.jpg" % [label, nm]), 0.85)
+		if OS.get_environment("STILL_PROBE") != "":
+			var xy := OS.get_environment("STILL_PROBE").split(",")
+			var pix := Vector2(float(xy[0]), float(xy[1])) * Vector2(root.size) / Vector2(1280, 720)
+			var o := cam.project_ray_origin(pix)
+			var dir := cam.project_ray_normal(pix)
+			var tt := 1.0
+			while tt < 3000.0 and (o + dir * tt).y > game.data.visual_ground((o + dir * tt).x, (o + dir * tt).z):
+				tt += 1.0
+			var hit := o + dir * tt
+			var near := []
+			for r in island.props.records:
+				var q: Vector3 = r.p
+				if Vector2(q.x - hit.x, q.z - hit.z).length() < 40.0:
+					near.append("%s h=%.1f v=%d at %.0f m" % [r.id, r.height, r.variant, q.distance_to(o)])
+			print("PROBE hit ", hit, " dist ", tt, " records within 40 m: ", near.slice(0, 12))
 		print("wrote ", label, "_", nm)
 	quit(0)
