@@ -1918,6 +1918,25 @@ static float engage_range(const CpStageWorld *w){
     const int m=w->order.move;
     return (m==CB_BITE||m==CB_POUNCE||m==CB_SPIT||m==CB_ROAR||m==CB_CHARGE)?CB_BAND_MAX_GAP:5.5f;   /* A174: the charge too (it sprints in from the far band) */
 }
+/* play-1128 (note 2b9ab0, "im walking over the creature"): the player's body does not enter a wild creature's body. Companions (the
+ * pack, the nest family) and the dead are passed through (A108); in a fight the combat world keeps the bodies apart. The player is moved
+ * back out, never the creature (a shove is what the attack note complained of), and only where the ground lets it stand. */
+static void player_keep_out(CpStageWorld *w){
+    if(w->active>=0||w->falling)return;
+    CpStageCreature *p=&w->player;
+    const float rp=cp_combat_body_radius(&p->profile);
+    for(int i=0;i<w->setup.n;i++){
+        const CpStageCreature *e=&w->wild[i];
+        if(e->dead||cp_stage_creature_hidden(w,i)||cp_stage_family(w,i)||cp_stage_pack_slot(w,i)>=0)continue;
+        const float min=.8f*(rp+cp_combat_body_radius(&e->profile));
+        float dx=p->x-e->x,dz=p->z-e->z;
+        const float d=length(dx,dz);
+        if(d>=min)continue;
+        if(d<.001f){dx=-p->fx;dz=-p->fz;if(length(dx,dz)<.001f)dx=1.f;}
+        const float l=length(dx,dz),tx=e->x+dx/l*min,tz=e->z+dz/l*min;
+        if(walk_ok(w,p->x,p->z,tx,tz,rp,player_climb(w),cp_stage_grip_grade(&p->profile,p->legs))){p->x=tx;p->z=tz;}
+    }
+}
 /* ---- A108 pack: a companion follows the player ----
  * Same body, steering (walk), walkability (walk_ok) and planner (plan_core on the player's nav grid) as any creature; its own grip and speed:
  * the gaits are the player's law (Froude number by body size, motion.jog_k) without the wild damping, so an equal body keeps pace. */
@@ -2364,6 +2383,7 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
         }
         if(stop<speed)speed=stop;
         walk(w,&w->player,dx,dz,speed,jog);
+        player_keep_out(w);
         if(nest_bite>=0&&engage){
             const int def=cp_stage_nest_bite(w,nest_bite);
             if(def!=-1){

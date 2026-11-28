@@ -373,8 +373,21 @@ func player_genome() -> Dictionary:
 					newest = studio_dir.path_join(f)
 					newest_time = t
 	if newest != "":
-		return _read_genome(newest)
+		var mine := _read_genome(newest)
+		if not mine.is_empty() and not oversize_start(mine):
+			return mine
+		if not mine.is_empty():
+			push_warning("the newest creator creature is larger than a starting body (%d cm radius); a new game starts from the starter" % Profile.body_radius_cm(mine.get("nodes")))
 	return _read_genome(STARTER_FILES[STARTER if bool(settings.get("first_loop", false)) else "b_runner"])
+
+## play-1128 note 2b9ab0 ("dont make an oversize creature to start"): a new game starts from a body no bigger than the largest starting
+## wild species (Rondo 90 cm radius, Espinodo 95) plus a little. STARTING VALUE 120 cm: the starter is 64 cm, the creator allows up to 400 (a
+## saved Merodeador is 300 cm, 3 m, and walked over everything). Checked by test_pack_everywhere; the owner confirms the feel in the tracker.
+const STARTER_MAX_RADIUS_CM := 120
+const Profile := preload("res://game/stage/profile.gd")
+static func oversize_start(genome: Dictionary) -> bool:
+	var cm := Profile.body_radius_cm(genome.get("nodes"))
+	return (60 if cm == 0 else cm) > STARTER_MAX_RADIUS_CM
 
 func _read_genome(path: String) -> Dictionary:
 	var text := FileAccess.get_file_as_string(path)

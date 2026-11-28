@@ -62,5 +62,23 @@ int main(void){
     printf("  after a fight: started %d, hp lost %.1f\n",started,lost);
     assert(started>=70&&lost>0.f);   /* it waits for the cooldown (80 ticks), then the fight starts and the bite lands */
     PASS("an ATTACK order during the post-fight cooldown still lands once the cooldown ends");
+    /* play-1128 note 2b9ab0 ("im walking over the creature"): the player's body does not enter a standing wild creature's body */
+    for(int sp=0;sp<2;sp++){
+        mk(sp,6.f,0);
+        CpStageDebug d={CP_STAGE_DBG_FLAGS,0,CP_STAGE_FLAG_JOIN_NOW|CP_STAGE_FLAG_AI_OFF,0,0,0};
+        assert(cp_stage_debug(&w,&d)==0);
+        const float rp=cp_combat_body_radius(&w.player.profile),rw=cp_combat_body_radius(&w.wild[0].profile);
+        float closest=1e9f;
+        CpStageInput go={.verb=CP_STAGE_GO,.x=14.f,.z=0.f};
+        cp_stage_order(&w,&go);
+        for(int t=0;t<400;t++){
+            cp_stage_step(&w,NULL);
+            const float dd=hypotf(w.player.x-w.wild[0].x,w.player.z-w.wild[0].z);
+            if(dd<closest)closest=dd;
+        }
+        printf("  species %d: closest centre distance %.2f m (radii %.2f + %.2f)\n",sp,closest,rp,rw);
+        assert(closest>=.75f*(rp+rw));
+    }
+    PASS("the player cannot walk through a standing wild creature");
     return 0;
 }

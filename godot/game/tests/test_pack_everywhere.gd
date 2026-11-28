@@ -49,3 +49,7 @@ func run(t) -> void:
 	send.append({"verb": 22, "target": id})
 	sw.step_once()
 	t.eq(sw.cur.pack.size(), 3, "U recalls it at the nest")
+	# play-1128 note 2b9ab0: a 3 m Merodeador from the creator is not a starting body; the starters are
+	t.check(Game.oversize_start(Profile.load_json("res://game/data/merodeador.json")), "a 300 cm creator creature is oversize for a new game")
+	for f in ["starters/e_first", "starters/b_runner", "rondo", "espinodo"]:
+		t.check(not Game.oversize_start(Profile.load_json("res://game/data/%s.json" % f)), "%s is a sensible starting size" % f)
