@@ -591,6 +591,17 @@ func camera_state() -> Dictionary:
 				out[k] = v
 	return out
 
+## Puts the chase camera back as camera_state() recorded it. The zoom is set with no glide (a restored z_target alone left the eased z where
+## it was, so the camera flew back from wherever it had been: play-1128 note 3bcd24, the map distance after the creator).
+func restore_camera(cam: Dictionary) -> void:
+	if chase == null or cam.is_empty():
+		return
+	for k in cam:
+		if k != "z_target" and chase.get(k) != null:
+			chase.set(k, cam[k])
+	if cam.has("z_target"):
+		chase.set_zoom(float(cam.z_target), true)
+
 func scenario_ctx() -> Dictionary:
 	var isl := {}
 	if stage.world.has_field():
@@ -664,9 +675,7 @@ func load_scenario(parsed: Dictionary) -> String:
 	if first_quest != null:
 		first_quest.from_dict(d.get("quest", {}))
 	if chase != null:
-		for k in d.get("camera", {}):
-			if chase.get(k) != null:
-				chase.set(k, d.camera[k])
+		restore_camera(d.get("camera", {}))
 	_update_actors(0.0)
 	_update_camera(0.0)
 	if res.get("note", "") != "" and stage_ui != null:
@@ -1080,8 +1089,9 @@ func _profile__process(delta: float) -> void:
 # Mouse (docs/godot/CAMERA-ZOOM.md section 1): wheel zooms along the one curve; the LEFT button never moves the camera (a
 # press that moves more than DRAG_PX is ignored, otherwise it is a click acted on at release or, held, steers the creature
 # towards the mouse); right and middle drag orbit; a middle click or Home puts the camera back behind the creature.
+var editor_open := false    # the nest editor overlay is up: the wheel and keys belong to it, the camera underneath stays where it was
 func _unhandled_input(event: InputEvent) -> void:
-	if stage == null or chase == null or _building:
+	if stage == null or chase == null or _building or editor_open:
 		return
 	if flight != null and flight.handle_input(event):
 		get_viewport().set_input_as_handled()
