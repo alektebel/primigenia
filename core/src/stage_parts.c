@@ -128,7 +128,7 @@ int cp_stage_legacy_apply(CpStageWorld *w,int diet,int part){
  return 0;
 }
 int cp_stage_part_find(CpStageWorld *w,int id,int source){
- if(!w||id<0||id>=CP_STAGE_PART_COUNT||source<0||source>CP_PART_OLD_CARCASS)return -1;
+ if(!w||id<0||id>=CP_STAGE_PART_COUNT||source<0||source>CP_PART_NEST)return -1;
  CpStageParts *p=&w->parts;p->used=1;
  int duplicate=(p->discovered&(1ULL<<id))!=0;
  if(duplicate)dna(w,CP_STAGE_PARTS[id].cost/4,CP_DNA_DUPLICATE);else p->discovered|=1ULL<<id;

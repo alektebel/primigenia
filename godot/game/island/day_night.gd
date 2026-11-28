@@ -110,6 +110,15 @@ func update_now() -> void:
 	sun.transform = Transform3D(Basis.looking_at(-(pal.sun_dir as Vector3), Vector3.UP), Vector3.ZERO)
 	RenderingServer.global_shader_parameter_set("moon_k", 1.0 - day)   # creature skins: moonlight fill and rim (skin v1)
 	sun.light_color = warm
+	if RenderTier.lit():
+		# Engine-lit (I1): the sun and the exposure follow the clock; the ambient comes from the sky (the environment's sky source), only dimmed
+		# at night and in the cave; the haze colour follows the palette.
+		sun.light_energy = Look.HQ_SUN_ENERGY * lerpf(0.12, 1.0, day) * (1.0 - inside)
+		env.ambient_light_energy = lerpf(0.65, 1.0, day) * lerpf(1.0, 0.3, inside)
+		env.tonemap_exposure = Look.HQ_EXPOSURE * lerpf(0.68, 1.0, day) * lerpf(1.0, 0.8, inside)
+		var fc: Vector3 = pal.fog_color
+		env.fog_light_color = Color(fc.x, fc.y, fc.z)
+		return
 	sun.light_energy = Look.CREATURE_SUN_ENERGY * lerpf(0.12, 1.0, day) * (1.0 - inside)
 	env.ambient_light_color = NIGHT_AMBIENT.lerp(Look.CREATURE_AMBIENT_COLOR, day)
 	env.ambient_light_energy = Look.CREATURE_AMBIENT_ENERGY * lerpf(0.65, 1.0, day) * lerpf(1.0, 0.3, inside)

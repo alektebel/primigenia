@@ -138,6 +138,7 @@ func _run() -> void:
 	root.size = Vector2i(int(size_arg.get_slice("x", 0)), int(size_arg.get_slice("x", 1)))
 	game = root.get_node("Game")
 	game.persist_settings = false
+	game.settings.first_loop = false # This legacy soak exercises Star massif, ordinary herds and secrets.
 	game.settings.grass = 3000
 	game.settings.first_loop = false     # FL1 made the grey-box valley the default: the soak walks the full island with its wild creatures
 	# own cache directory: the shared user://terrain can hold an island made before the route-certification terrain curation
@@ -146,10 +147,16 @@ func _run() -> void:
 		entry = TerrainCache.build(TerrainCache.game_params(1), CporeTerrain.new(), "user://terrain-secrets")
 	game.set_island(entry)
 	game.goto_island()
-	for i in 1800:
+	# Terrain/build work runs on workers: a fixed frame count can expire before
+	# real startup time has elapsed in a fast headless process.
+	var boot_deadline := Time.get_ticks_msec() + 180000
+	while Time.get_ticks_msec() < boot_deadline:
 		await process_frame
 		if game.stage != null and current_scene != null and current_scene.get("stage_ui") != null:
 			break
+	if not check(game.stage != null and current_scene != null and current_scene.get("stage_ui") != null, "legacy island boots"):
+		quit(1)
+		return
 	await settle(30)
 	island = current_scene
 	sui = island.stage_ui

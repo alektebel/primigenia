@@ -46,7 +46,7 @@ func run(t) -> void:
 	# verb bar
 	var bar = VerbBar.new()
 	bar.size = Vector2(1280, 720)
-	t.eq(VerbBar.SLOTS.map(func(s): return s.mode), [Modes.ATTACK, Modes.BEFRIEND, Modes.EAT, Modes.OBSERVE, Modes.INTIMIDATE], "bar: Attack, Befriend, Eat, Observe, Intimidate")
+	t.eq(VerbBar.SLOTS.map(func(s): return s.mode), [Modes.ATTACK, Modes.BEFRIEND, Modes.EAT, Modes.OBSERVE, Modes.INTIMIDATE, Modes.RECRUIT], "bar: Attack, Befriend, Eat, Observe, Intimidate, Recruit")
 	t.check(bar.slot_pos(0).x == bar.slot_pos(4).x and bar.slot_pos(0).x < 100.0 and bar.slot_pos(4).y > bar.slot_pos(0).y, "bar: a column on the left edge")
 	for i in 5:
 		t.eq(bar.slot_at(bar.slot_pos(i)), i, "bar: circle %d is hit at its centre" % i)
@@ -69,8 +69,13 @@ func run(t) -> void:
 	var green: Color = Marker.color_of(Modes.BEFRIEND)
 	t.check(red.r > 0.8 and red.r > red.g * 1.5 and red.r > red.b * 1.5, "marker: Attack arrows are red")
 	t.check(green.g > green.r and green.g > green.b * 0.9, "marker: Befriend arrows are green")
-	for ac in ["verb_attack", "verb_befriend", "verb_eat", "verb_observe", "verb_intimidate"]:
+	for ac in ["verb_attack", "verb_befriend", "verb_eat", "verb_observe", "verb_intimidate", "verb_recruit"]:
 		t.check(InputMap.has_action(ac), "input: %s exists" % ac)
+	t.eq(InputMap.action_get_events("verb_recruit")[0].physical_keycode, KEY_U, "recruit key U avoids camera C and gifts 5–8")
+	bar = VerbBar.new()
+	bar.arm(Modes.RECRUIT)
+	t.eq(bar._arm_a[5], 1.0, "keyboard recruit arms immediately without motion")
+	bar.free()
 
 func _project(w: Vector3) -> Variant:
 	return project(w)

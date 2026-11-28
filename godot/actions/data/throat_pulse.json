@@ -1,0 +1,159 @@
+{
+ "schema": "cpore.action/1",
+ "id": "throat_pulse",
+ "class": "social",
+ "driver": {
+  "kind": "cosmetic"
+ },
+ "ticks": {
+  "w": 1,
+  "a": 3,
+  "r": 2
+ },
+ "settle": 0.0,
+ "priority": 46,
+ "fade": {
+  "in": 0.03,
+  "out": 0.1,
+  "cancel": 0.05
+ },
+ "legs": "plant",
+ "side": 1,
+ "tracks": [
+  {
+   "ch": "head.pitch",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     1.0,
+     "out"
+    ],
+    [
+     "a",
+     0.6,
+     1.0
+    ],
+    [
+     "r",
+     1,
+     0,
+     "inout"
+    ]
+   ]
+  },
+  {
+   "ch": "jaw.open",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     0.6,
+     "out"
+    ],
+    [
+     "a",
+     0.7,
+     0.5
+    ],
+    [
+     "r",
+     1,
+     0,
+     "inout"
+    ]
+   ]
+  },
+  {
+   "ch": "sacs",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     1.0,
+     "out"
+    ],
+    [
+     "a",
+     0.7,
+     0.8
+    ],
+    [
+     "r",
+     1,
+     0,
+     "inout"
+    ]
+   ]
+  },
+  {
+   "ch": "body.inflate",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     0.05,
+     "out"
+    ],
+    [
+     "a",
+     1,
+     0.03
+    ],
+    [
+     "r",
+     1,
+     0
+    ]
+   ]
+  },
+  {
+   "ch": "root.lift",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     0.12,
+     "out"
+    ],
+    [
+     "a",
+     0.6,
+     0.12
+    ],
+    [
+     "r",
+     1,
+     0,
+     "inout"
+    ]
+   ]
+  }
+ ],
+ "note": "one throat swell and jaw open per note; amp (0.2 lowest lane .. 1.0 highest) rises with the lane, so a higher lane lifts the head higher (LT11)"
+}

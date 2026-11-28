@@ -51,3 +51,23 @@ no popping, the needle and the pass still visible from the nest. Then `make benc
 Software GL only (`LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a ... --rendering-driver opengl3`), `--audio-driver Dummy`, `timeout`, `nice -n 10`, `--check-only`
 first for new scripts. No GPU flags, no installs, no pushes. Kill only pids you recorded; never `pkill`/`killall`. Do not change `core/`,
 trunk records, island descs, event ids or snapshots. Nothing from `cpore-refs` into git. Commit WIP before stopping (Codex: leave it uncommitted and say so).
+
+## Owner try (RTX)
+Branch `look/painted-1`, worktree `/home/diego/Desarrollo/cpore-wt/painted-1`. Trees are style C, "natural painted" (A189), ported from `lab/tree-style-approved`.
+
+```
+__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only setsid godot --path /home/diego/Desarrollo/cpore-wt/painted-1/godot --rendering-method forward_plus --rendering-driver vulkan
+```
+That opens the alpha valley (the greybox island) with the painted forest ring. No extra flag is needed. To compare without trees: the bare playability view is the `--grey` switch of `look/i1-1-tier` (not in this branch yet; the forest already honours
+settings `look = grey` / `grey = true`). In this branch alone, set `paint_trees = false` in the game settings.
+To check the Star massif trees instead, start the legacy Star island (settings `first_loop` off, `island = star`).
+
+What to look for:
+1. Walk from the nest to the foot of the cliff wall (r 120-178 m) and into the pines at eye height: pine tiers in flat value masses, bark in natural colour, the crowns the same as the style C of the lab you approved ("natural painted", not saturated).
+2. From 30 m away and from the crest shelf (climb the goat path): a ring of forest around the valley, broadleaf clumps where it thins, bushes under it, a few bare snags. Clearings are on purpose.
+3. Walk in and out of the forest: no popping at 60-70 m and 240-260 m (the LOD changes by a dither, not a jump); the wind sways the trunks and bobs the clumps, stronger when the grass wave passes.
+4. The creature behind a trunk: the foliage between the camera and the creature dithers see-through, as before.
+5. The needle and the pass (north) and both hollows stay visible from the nest; no tree on the paths or marks.
+6. Dusk and night: crowns darken with the sun, with the night fill kept.
+7. The grass, ground and sky are unchanged (realistic): only trees changed.
+Frame time: `make bench BENCH_TIER=high BENCH_ABLATE=1` once the I1-1 bench is merged; the `trees` row should be at or under 1.3 ms.

@@ -69,7 +69,7 @@ $(BUILD)/combat_golden: tests/combat_golden.c apps/combat_bots.h $(BUILD)/apps/c
 
 # Correctness regressions. Balance acceptance is a separate measured gate:
 # run make tourney as well before claiming P2 acceptance.
-test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test senses-test pack-test faceoff-test
+test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test senses-test pack-test faceoff-test nest-test song-test
 	./$(BUILD)/run_fall_test
 	nice -n 10 ./$(BUILD)/terrain_test
 	./$(BUILD)/world_test
@@ -91,7 +91,7 @@ test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts
 	@failed=0; for seed in 1 7 42; do nice -n 10 ./$(BUILD)/routes_test --island star $$seed || failed=1; done; test $$failed -eq 0
 tourney: $(BUILD)/combat_tourney
 	./$(BUILD)/combat_tourney
-bench: $(BUILD)/cpore_bench
+core-bench: $(BUILD)/cpore_bench
 	./$(BUILD)/cpore_bench
 smoke: lib $(BUILD)/world_cli
 	python3 bindings/python/smoke_test.py
@@ -410,7 +410,7 @@ godot: $(BUILD)/libcpore.a
 	  target=$(GODOT_TARGET) build_profile=$(CURDIR)/godot/extension/build_profile.json
 	@mkdir -p godot/.godot
 	@test -s godot/.godot/extension_list.cfg || echo 'res://cpore.gdextension' > godot/.godot/extension_list.cfg
-	nice -n 10 timeout 600 $(GODOT) --headless --path godot --import
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --import
 .PHONY: godot-cave-mesh-test godot-flora-climate-test
 # Island-realism M4: flora and grass follow the climate maps of the frozen Star massif (counts per biome, no tree in desert cells, the spring tree).
 godot-flora-climate-test: godot
@@ -420,7 +420,7 @@ godot-cave-mesh-test: godot
 	nice -n 10 timeout 120 $(GODOT) --headless --path godot --script res://game/tests/test_cave_mesh.gd
 
 godot-test: godot $(BUILD)/terrain_cli $(BUILD)/world_cli $(ISLAND_F0)
-	nice -n 10 timeout 900 $(GODOT) --headless --path godot --script res://game/tests/run_m0_tests.gd
+	nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/run_m0_tests.gd
 godot-render-test: godot
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" \
 	  $(GODOT) --rendering-driver opengl3 --max-fps 15 --resolution 1280x720 --path godot \
@@ -955,6 +955,16 @@ pack-test: $(BUILD)/pack_test
 	nice -n 10 ./$(BUILD)/pack_test
 $(BUILD)/pack_test: tests/test_pack.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+.PHONY: nest-test
+nest-test: $(BUILD)/nest_test
+	nice -n 10 ./$(BUILD)/nest_test
+$(BUILD)/nest_test: tests/test_nest.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+.PHONY: song-test
+song-test: $(BUILD)/song_test
+	nice -n 10 ./$(BUILD)/song_test
+$(BUILD)/song_test: tests/test_song.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 .PHONY: first-quest-test
 first-quest-test: $(BUILD)/first_quest_test
 	nice -n 10 ./$(BUILD)/first_quest_test flat
@@ -1029,7 +1039,7 @@ comma := ,
 godot-first-loop-e2e: godot
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 60 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --path godot --check-only --script res://game/tests/first_loop_e2e.gd
 	@for seed in 1 7 42; do \
-	  LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_loop_e2e.gd -- seed=$$seed || exit 1; \
+	  LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 1500 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_loop_e2e.gd -- seed=$$seed || exit 1; \
 	done
 
 # FL6a: sim-grid closure (open and sealed slot), marks, sight and starter routes.
@@ -1045,3 +1055,25 @@ $(BUILD)/faceoff_test: tests/test_faceoff.c apps/combat_bots.h $(HDRS) $(BUILD)/
 	$(CC) $(CFLAGS) -Iapps $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 faceoff-test: $(BUILD)/faceoff_test
 	nice -n 10 ./$(BUILD)/faceoff_test
+
+# AL-5: owner RTX run (default 10 seconds per spot + 2 seconds settling).
+# Agent smoke: LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a make bench BENCH_SECONDS=0.5 BENCH_WARMUP=0.2 BENCH_GODOT_ARGS='--rendering-driver opengl3 --resolution 640x360'
+.PHONY: bench core-bench alpha-tools-test
+BENCH_SECONDS ?= 10
+BENCH_WARMUP ?= 2
+BENCH_TIMEOUT ?= 900
+BENCH_TIER ?=
+# BENCH_TIER=high adds Forward+ on Vulkan; BENCH_TIER=light forces Compatibility; empty keeps the project default.
+BENCH_TIER_ARGS := $(if $(filter high,$(BENCH_TIER)),--rendering-method forward_plus --rendering-driver vulkan,$(if $(filter light,$(BENCH_TIER)),--rendering-method gl_compatibility,))
+BENCH_GODOT_ARGS ?= --resolution 2560x1440
+BENCH_LOOK ?= dressed
+BENCH_ABLATE ?= 0
+ALPHA_BENCH_OUT ?= $(CURDIR)/docs/evidence/alpha
+bench: godot
+	nice -n 10 timeout 60 $(GODOT) --headless --audio-driver Dummy --path godot --check-only --script res://devtools/tools/alpha_bench.gd
+	nice -n 10 timeout $(BENCH_TIMEOUT) $(GODOT) --audio-driver Dummy --path godot $(BENCH_TIER_ARGS) $(BENCH_GODOT_ARGS) --script res://devtools/tools/alpha_bench.gd -- seconds=$(BENCH_SECONDS) warmup=$(BENCH_WARMUP) out=$(ALPHA_BENCH_OUT) look=$(BENCH_LOOK) ablate=$(BENCH_ABLATE)
+
+alpha-tools-test:
+	nice -n 10 timeout 60 $(GODOT) --headless --audio-driver Dummy --path godot --check-only --script res://devtools/tests/test_alpha_tools.gd
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://devtools/tests/test_alpha_tools.gd -- --fast
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://devtools/tests/test_alpha_tools.gd -- --fast --scenario creature/alpha_pass

@@ -1,0 +1,177 @@
+{
+ "note": "LL-1 numbers. C values are printed by tests/test_song.c (make song-test); Godot values by godot/devtools/arena/tests/arena_evidence.gd and test_arena.gd.",
+ "LT2_phrase": {
+  "cycle_ticks": 60,
+  "cycle_s": 6.0,
+  "notes": 3,
+  "beat_ms": 600,
+  "voice_n": 3,
+  "favourite_lane": 1
+ },
+ "LT3_windows": {
+  "perfect_ms": 70,
+  "good_ms": 150,
+  "checked_errors_ms": [
+   0,
+   60,
+   70,
+   71,
+   150,
+   151
+  ],
+  "dir_rebuild": "exact for dir 0..99"
+ },
+ "LT4_trust": {
+  "all_perfect": {
+   "phrases_to_bond": 3,
+   "notes": 8,
+   "trust": 64,
+   "per_note": 8
+  },
+  "good_only": {
+   "phrases_to_bond": 4,
+   "notes": 12,
+   "trust": 60,
+   "per_note": 5
+  }
+ },
+ "LT5_walkoff_scare": {
+  "walk_off": {
+   "misses": 3,
+   "tick": 44,
+   "distance_after_15s_m": 15.5,
+   "trust_loss": 5,
+   "no_phrase_ticks": 200
+  },
+  "scare": {
+   "distance_m": 25.6,
+   "trust_loss": 10
+  }
+ },
+ "LT10_render_pitch": [
+  {
+   "error_pct": 0.03,
+   "hz_wanted": 373.28,
+   "hz_zero_crossing": 373.38,
+   "lane": 0,
+   "mass_kg": 8.0
+  },
+  {
+   "error_pct": 0.03,
+   "hz_wanted": 466.6,
+   "hz_zero_crossing": 466.72,
+   "lane": 1,
+   "mass_kg": 8.0
+  },
+  {
+   "error_pct": 0.02,
+   "hz_wanted": 559.92,
+   "hz_zero_crossing": 560.04,
+   "lane": 2,
+   "mass_kg": 8.0
+  },
+  {
+   "error_pct": 0.02,
+   "hz_wanted": 220.0,
+   "hz_zero_crossing": 220.04,
+   "lane": 0,
+   "mass_kg": 30.0
+  },
+  {
+   "error_pct": 0.03,
+   "hz_wanted": 275.0,
+   "hz_zero_crossing": 275.07,
+   "lane": 1,
+   "mass_kg": 30.0
+  },
+  {
+   "error_pct": 0.03,
+   "hz_wanted": 330.0,
+   "hz_zero_crossing": 330.1,
+   "lane": 2,
+   "mass_kg": 30.0
+  },
+  {
+   "error_pct": 0.02,
+   "hz_wanted": 126.36,
+   "hz_zero_crossing": 126.39,
+   "lane": 0,
+   "mass_kg": 120.0
+  },
+  {
+   "error_pct": 0.02,
+   "hz_wanted": 157.95,
+   "hz_zero_crossing": 157.97,
+   "lane": 1,
+   "mass_kg": 120.0
+  },
+  {
+   "error_pct": 0.02,
+   "hz_wanted": 189.54,
+   "hz_zero_crossing": 189.58,
+   "lane": 2,
+   "mass_kg": 120.0
+  }
+ ],
+ "LT11_throat_pulse_lift": [
+  {
+   "body": "Merodeador",
+   "lane1_m": 0.331,
+   "lane5_m": 1.131,
+   "difference_pct_hip_height": 40.9
+  },
+  {
+   "body": "Zancuda",
+   "lane1_m": 0.353,
+   "lane5_m": 0.796,
+   "difference_pct_hip_height": 17.2
+  },
+  {
+   "body": "Babosa",
+   "lane1_m": 0.306,
+   "lane5_m": 1.006,
+   "difference_pct_hip_height": 96.2
+  },
+  {
+   "body": "Garfio",
+   "lane1_m": 0.091,
+   "lane5_m": 0.228,
+   "difference_pct_hip_height": 25.8
+  }
+ ],
+ "fight_arena": {
+  "fight_beats_missing": [],
+  "fight_beats_tick": {
+   "dodge": 26,
+   "eat": 69,
+   "flee_kill": 68,
+   "lockon": 16,
+   "lunge": 46,
+   "notice": 17,
+   "punish": 50,
+   "windup": 46
+  },
+  "fight_first_blow_tick": 46,
+  "fight_siblings_fighting_tick": 64,
+  "fight_siblings_join_delay_s": 1.8
+ },
+ "song_arena": {
+  "recruit_pack_after": 3,
+  "song_bonded_tick": 164,
+  "song_phrases_to_bond": 3,
+  "song_trust_log": [
+   {
+    "phrase": 1,
+    "trust_at_start": 0
+   },
+   {
+    "phrase": 2,
+    "trust_at_start": 16
+   },
+   {
+    "phrase": 3,
+    "trust_at_start": 40
+   }
+  ]
+ }
+}

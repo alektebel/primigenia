@@ -1,0 +1,161 @@
+{
+ "schema": "cpore.action/1",
+ "id": "send_home",
+ "class": "social",
+ "driver": {
+  "kind": "cosmetic"
+ },
+ "ticks": {
+  "w": 2,
+  "a": 14,
+  "r": 4
+ },
+ "settle": 0.1,
+ "priority": 34,
+ "fade": {
+  "in": 0.08,
+  "out": 0.2,
+  "cancel": 0.1
+ },
+ "legs": "free",
+ "side": 1,
+ "tracks": [
+  {
+   "ch": "head.pitch",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     -0.6,
+     "out"
+    ],
+    [
+     "a",
+     1,
+     -0.55
+    ],
+    [
+     "r",
+     1,
+     0
+    ]
+   ]
+  },
+  {
+   "ch": "head.yaw",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     0.5,
+     "out"
+    ],
+    [
+     "a",
+     0.3,
+     0.5
+    ],
+    [
+     "a",
+     1,
+     0.15
+    ],
+    [
+     "r",
+     1,
+     0
+    ]
+   ]
+  },
+  {
+   "ch": "tail.pitch",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     -0.5,
+     "out"
+    ],
+    [
+     "a",
+     1,
+     -0.5
+    ],
+    [
+     "r",
+     1,
+     0
+    ]
+   ],
+   "kin": 0
+  },
+  {
+   "ch": "tail.stiff",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     -1.0
+    ],
+    [
+     "a",
+     1,
+     -1.0
+    ],
+    [
+     "r",
+     1,
+     0
+    ]
+   ],
+   "kin": 0
+  },
+  {
+   "ch": "root.lift",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     -0.04,
+     "out"
+    ],
+    [
+     "a",
+     1,
+     -0.04
+    ],
+    [
+     "r",
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "note": "head low, it turns away and trots to the nest stone"
+}

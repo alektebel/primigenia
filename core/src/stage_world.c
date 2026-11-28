@@ -912,9 +912,20 @@ int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
         const CpStageSpawn *c=&s->wild[i];
         if(c->species<0||c->species>=CP_STAGE_SPECIES_DEFINED||c->bot< -1||c->bot>=BOT_KIND_COUNT||!profile_valid(&c->profile)||!isfinite(c->x)||!isfinite(c->z)||!isfinite(c->home_x)||!isfinite(c->home_z)||ab(c->x)>bound||ab(c->z)>bound||ab(c->home_x)>bound||ab(c->home_z)>bound)return -1;
     }
+    if(!cp_stage_nest_valid(s))return -1;
     for(int i=0;i<s->n_obstacles;i++){
         const CpStageObstacle *o=&s->obstacles[i];
         if(!isfinite(o->x)||!isfinite(o->z)||!isfinite(o->r)||o->r<0||o->r>1000)return -1;
+    }
+    if(s->n_family<0||s->n_family>CP_STAGE_RESERVE_FAMILY)return -1;   /* 3 siblings fill the pack; a 4th is kin that waits at the nest for U (A136) */
+    if(s->n_family){
+        int home=-1;
+        for(int k=0;k<s->n_nests;k++)if(s->nests[k].kind==CP_NEST_HOME){if(home>=0)return -1;home=k;}
+        if(home<0)return -1;
+        if(!s->nests[home].members&&s->n+s->n_family>CP_STAGE_MAX_WILD-CP_STAGE_RESERVE_COUSIN)return -1;
+        for(int j=0;j<s->n_family;j++)if(!isfinite(s->family[j].x)||!isfinite(s->family[j].z)||
+            hypotf(s->family[j].x-s->nest_x,s->family[j].z-s->nest_z)>11.f||ab(s->family[j].x)>bound||ab(s->family[j].z)>bound)return -1;
+        if(s->nests[home].members){int n=0;for(int i=0;i<s->n;i++)n+=(s->nests[home].members>>i)&1u;if(n!=s->n_family)return -1;}
     }
     /* Copy first so resetting from &world.setup is supported. */
     CpStageSetup copy=*s;
@@ -926,8 +937,13 @@ int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
     w->motion=CP_STAGE_MOTION;
     w->field_hash=field?field->hash:0;
     w->setup=copy;
+    if(copy.n_family)for(int k=0;k<copy.n_nests;k++)if(copy.nests[k].kind==CP_NEST_HOME&&!copy.nests[k].members){
+        for(int j=0;j<copy.n_family;j++)w->setup.nests[k].members|=1u<<w->setup.n++;
+    }
     cp_stage_social_reset(w);
     cp_stage_pack_reset(w);
+    cp_stage_nest_reset(w);
+    cp_stage_song_reset(w);
     w->active=-1;
     cp_rng_seed(&w->spawn_rng,copy.seed^0x53504157u);
     cp_rng_seed(&w->roam_rng,copy.seed^0x524f414du);
@@ -940,6 +956,7 @@ int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
     cp_stage_dig_reset(w);
     cp_combat_loadout_starter(&w->loadout,&copy.player);
     for(int i=0;i<copy.n;i++){
+        if(cp_stage_family(w,i))continue; /* authored family never consumes spawn RNG, including expanded setup resets */
         const CpStageSpawn *c=&copy.wild[i];
         creature(&w->wild[i],c->x,c->z,c->species,&c->profile);
         w->wild[i].home_x=c->home_x;
@@ -948,7 +965,9 @@ int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
         w->wild[i].legs=c->legs;
         w->wild[i].roam_ticks=10+(int)(cp_rng_u32(&w->spawn_rng)%40);
     }
+    cp_stage_family_hatch(w);
     cp_stage_recipes_reset(w);
+    cp_stage_grazer_reset(w);
     w->hash=cp_stage_hash(w);
     return 0;
 }
@@ -1026,12 +1045,13 @@ static int pack_join(CpStageWorld *w,int k){
     CpCombatSpawn sp={0};
     sp.prof=e->profile;
     sp.calcium=w->recipes.wild_calcium[i];
-    if(e->species==2){   /* the same Espinodo kit start() gives the wild one */
+    if(e->species==2&&!cp_stage_family(w,i)){   /* the same Espinodo kit start() gives the wild one */
         sp.prof.extra[7]=2;sp.prof.carnivore=1;sp.prof.mouth=2;
         sp.has_loadout=1;cp_combat_loadout_default(&sp.loadout,&sp.prof);
         sp.loadout.known|=1u<<CB_SPINE_VOLLEY;sp.loadout.sig_slot=3;sp.loadout.slot[3]=CB_SPINE_VOLLEY;
     }
     sp.prof.speed=(e->species<6)?gait_speed(&e->profile,w->motion.sprint_k)*w->motion.jog_k:e->profile.speed*w->motion.jog_k;   /* A164: as in start() */
+    if(cp_stage_family(w,i)){sp.has_loadout=1;sp.loadout=w->loadout;sp.loadout.known=cp_stage_known_moves(w);}
     sp.prof.hp=e->hp;
     sp.prof.stamina=e->stamina;
     sp.x=e->x-w->arena_x+20;
@@ -1081,9 +1101,9 @@ static void pack_recruit(CpStageWorld *w){
         if(i<0||i==w->active||pk->mode[k]!=CP_PACK_FOLLOW||(pk->left_mask>>k&1))continue;   /* one stay per fight: a slot is used once */
         CpStageCreature *e=&w->wild[i];
         if(creature_is_dead(e)||dist(e,&w->player)>CP_PACK_JOIN_R)continue;
-        if(pk->exempt_all||(pk->exempt_species>=0&&e->species==pk->exempt_species))continue;
+        if(pk->exempt_all||(pk->exempt_species>=0&&e->species==pk->exempt_species&&!cp_stage_family(w,i)))continue;
         if(e->hp<CP_PACK_HP_MIN*e->profile.hp)continue;
-        if(CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TIMID){pk->mode[k]=CP_PACK_RETREAT;pk->timer[k]=CP_PACK_RETREAT_TICKS;continue;}
+        if(CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TIMID&&!cp_stage_family(w,i)&&cp_stage_grazer_nest(w,i)<0){pk->mode[k]=CP_PACK_RETREAT;pk->timer[k]=CP_PACK_RETREAT_TICKS;continue;}
         if(w->combat.tick>=pack_join_delay(w,i)&&pack_in_arena(w,e)){if(pack_join(w,k)==0)continue;}   /* before the delay it runs in and waits at the edge */
         pk->mode[k]=CP_PACK_JOIN;
     }
@@ -1138,7 +1158,7 @@ static void start(CpStageWorld *w,int index){
         s.c[i].prof=c[i]->profile;
         s.c[i].calcium=i?w->recipes.wild_calcium[index]:w->recipes.calcium;
         s.c[i].mineral=i?0:w->recipes.mineral;
-        if(i && c[i]->species==2){
+        if(i && c[i]->species==2&&!cp_stage_family(w,index)){
             s.c[i].prof.extra[7]=2;s.c[i].prof.carnivore=1;s.c[i].prof.mouth=2;
             s.c[i].has_loadout=1;cp_combat_loadout_default(&s.c[i].loadout,&s.c[i].prof);
             s.c[i].loadout.known|=1u<<CB_SPINE_VOLLEY;s.c[i].loadout.sig_slot=3;s.c[i].loadout.slot[3]=CB_SPINE_VOLLEY;
@@ -1499,12 +1519,42 @@ static int has_threat(const CpStageWorld *w){
     for(int i=0;i<w->setup.n;i++)if(!w->wild[i].dead&&!cp_stage_creature_hidden(w,i)&&dist(&w->player,&w->wild[i])<30)return 1;
     return 0;
 }
+/* A sibling at the nest can be recalled by a player at the nest, however the two stand inside the nest circle (A136) */
+static int family_at_nest(const CpStageWorld *w,int i){
+    if(!cp_stage_family(w,i))return 0;
+    return length(w->player.x-w->setup.nest_x,w->player.z-w->setup.nest_z)<=CP_STAGE_NEST_RADIUS&&length(w->wild[i].x-w->setup.nest_x,w->wild[i].z-w->setup.nest_z)<=CP_STAGE_NEST_RADIUS;
+}
 static int order_apply(CpStageWorld *w,const CpStageInput *a){
-    if(!w||!a||!isfinite(a->x)||!isfinite(a->z)||a->verb<0||a->verb>CP_STAGE_QUEST||a->sprint<0||a->sprint>1)return -1;
+    if(!w||!a||!isfinite(a->x)||!isfinite(a->z)||a->verb<0||a->verb>CP_STAGE_NOTE||a->sprint<0||a->sprint>1)return -1;
     if(w->parts.lost)return CP_STAGE_ERR_BUSY;
     if(a->verb==CP_STAGE_CONTINUE)return 0;
+    if(a->verb==CP_STAGE_NOTE)return cp_stage_song_input(w,a);   /* instant, like QUEST: it never replaces the order */
     if(w->falling&&a->verb!=CP_STAGE_HEADING&&a->verb!=CP_STAGE_WAIT)return CP_STAGE_ERR_BUSY;
+    {int handled=0;int rc=cp_stage_grazer_order(w,a,&handled);if(handled)return rc;}
     if(a->verb==CP_STAGE_EAT&&a->target>=3000)return cp_stage_stone_eat(w,a->target);
+    if(a->verb==CP_STAGE_RECRUIT){
+        if(w->active>=0||w->respawn_ticks>0)return CP_STAGE_ERR_IN_FIGHT;
+        int i=a->target-1;
+        if(i<0||i>=w->setup.n||creature_is_dead(&w->wild[i])||cp_stage_creature_hidden(w,i)||(dist(&w->player,&w->wild[i])>15.f&&!family_at_nest(w,i)))return -2;
+        int slot=cp_stage_pack_slot(w,i);
+        if(!w->social.c[i].bonded){
+            /* own species (A136/A174): kin of the nest family joins on U alone, no song and no befriend; the pack must have room first */
+            if(!cp_stage_family(w,i))return CP_STAGE_ERR_REFUSES;
+            if(cp_stage_pack_count(w)>=CP_PACK_MAX)return CP_STAGE_ERR_PACK_FULL;
+            w->social.c[i].bonded=w->social.c[i].ever_bonded=w->social.c[i].met=1;
+            w->social.c[i].trust=CP_SOC_BOND_TRUST;
+        }
+        if(slot>=0){
+            ev_push(w,CP_STAGE_EV_FRIEND_LEFT,i+1,-1,CP_PACK_LEFT_DISBAND,w->wild[i].hp,w->wild[i].x,w->wild[i].z);
+            cp_stage_pack_remove(w,i);w->wild[i].returning=1;
+        }else{
+            slot=cp_stage_pack_add(w,i);
+            if(slot<0)return CP_STAGE_ERR_PACK_FULL;
+            w->wild[i].returning=0;
+            ev_push(w,CP_STAGE_EV_FRIEND_JOINED,i+1,-1,slot,0,w->wild[i].x,w->wild[i].z);
+        }
+        return 0;
+    }
     if(a->verb==CP_STAGE_QUEST)return cp_stage_quest_award(w,a->target,a->move);
     if(a->verb==CP_STAGE_DIG){w->parts.inspect_id=w->parts.inspect_ticks=0;return cp_stage_dig_order(w,a);}
     if(a->verb>=CP_STAGE_INSPECT){int src=0;if(cp_stage_secrets_order(w,a,&src))return src;return cp_stage_parts_order(w,a);}
@@ -1535,6 +1585,17 @@ static int order_apply(CpStageWorld *w,const CpStageInput *a){
         return 0;
     }
     if(a->verb==CP_STAGE_GO&&(!isfinite(a->x)||!isfinite(a->z)||ab(a->x)>cp_stage_bound(w)||ab(a->z)>cp_stage_bound(w)))return -1;
+    if(a->verb==CP_STAGE_ATTACK&&a->target>=CP_NEST_ID){   /* FL2: a bite on a nest (stage_nest.c): walks to it, bites when in reach */
+        int rc=cp_stage_nest_order(w,a);
+        if(rc)return rc;
+        if(!cp_combat_part_level(&w->player.profile,CP_COMBAT_MOVES[a->move].part))return -3;
+        if(cp_combat_loadout_slot_of(&w->loadout,a->move)<0)return CP_STAGE_ERR_NOT_EQUIPPED;
+        if(w->recipes.cd[a->move])return CP_STAGE_ERR_ON_COOLDOWN;
+        if(w->player.stamina<cp_combat_move_stamina(&w->player.profile,a->move))return CP_STAGE_ERR_NO_STAMINA;
+        path_clear(w);
+        w->order=*a;
+        return 0;
+    }
     if((a->verb==CP_STAGE_APPROACH||a->verb==CP_STAGE_ATTACK)&&(a->target<1||a->target>w->setup.n||creature_is_dead(&w->wild[a->target-1])||cp_stage_creature_hidden(w,a->target-1)))return -2;
     if(a->verb==CP_STAGE_ATTACK&&(a->move<0||a->move>=CB_MOVE_COUNT||(CP_COMBAT_MOVES[a->move].flags&CB_F_SELF)||!cp_combat_part_level(&w->player.profile,CP_COMBAT_MOVES[a->move].part)))return -3;
     if(a->verb==CP_STAGE_ATTACK&&CP_COMBAT_MOVES[a->move].meter_cost){
@@ -2002,6 +2063,26 @@ static int pack_tick(CpStageWorld *w,int i,int k){
         default:return pack_follow(w,i,k);
     }
 }
+/* FL2: a survivor of a broken nest runs directly away from the player (turning aside where the ground does not allow it) until
+ * cp_stage_nest_step marks it gone. Speed: the sprint Froude number at the body's size (the wild chase speed, 0.6 of it, would need 190 s to run 250 m). */
+static void nest_flee(CpStageWorld *w,CpStageCreature *e){
+    float dx=e->x-w->player.x,dz=e->z-w->player.z;
+    float n=length(dx,dz);
+    if(n<.01f){dx=1;dz=0;n=1;}
+    dx/=n;dz/=n;
+    const float r=cp_combat_body_radius(&e->profile),gg=cp_stage_grip_grade(&e->profile,e->legs);
+    static const float C[8]={1.f,.766f,.766f,.174f,.174f,-.5f,-.5f,-1.f},S[8]={0.f,.643f,-.643f,.985f,-.985f,.866f,-.866f,0.f};
+    float tx=e->x+dx*6,tz=e->z+dz*6;
+    for(int k=0;k<8;k++){
+        const float cx=e->x+(dx*C[k]-dz*S[k])*6,cz=e->z+(dx*S[k]+dz*C[k])*6;
+        if(walk_ok(w,e->x,e->z,cx,cz,r,gg,gg)){tx=cx;tz=cz;break;}
+    }
+    const int by_size=e->species<6;
+    const float k=w->motion.wild_k*w->motion.jog_k;
+    const float jog=by_size?gait_speed(&e->profile,w->motion.walk_fr)*k:e->profile.speed;
+    const float run=by_size?gait_speed(&e->profile,w->motion.sprint_k)*w->motion.jog_k:jog;   /* a sprint at the player's own scale, not the slow wild chase */
+    walk(w,e,tx-e->x,tz-e->z,run,jog);
+}
 static void wild_tick(CpStageWorld *w,int skip,int engage){
     /* Respawn is emitted before AI runs. Keep this clock here so player movement stays independent. */
     for(uint32_t n=0;n<w->ev_total&&n<CP_STAGE_MAX_EVENTS;n++){
@@ -2014,6 +2095,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         if(CP_STAGE_SPECIES[e->species].activity==CP_ACT_NOCTURNAL&&!e->dead&&
            (i==w->active||dist(e,&w->player)<=CP_STAGE_WAKE_RADIUS))
             w->wake_until[i]=w->tick+CP_STAGE_WAKE_TICKS;
+        if(e->dead&&cp_stage_family(w,i))for(int k=0;k<w->nests.n;k++)if(w->nests.nest[k].kind==CP_NEST_HOME)w->nests.nest[k].members&=~(1u<<i);
         if(e->dead||i==skip)continue;
         if(w->debug_flags&CP_STAGE_FLAG_AI_OFF){
             /* Debug AI_OFF: the wild neither walk, roam (no RNG draw) nor attack; the player can still start a fight. */
@@ -2028,7 +2110,26 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
                 continue;
             }
         }
+        if(w->nests.used&&cp_stage_nest_fleeing(w,i)){nest_flee(w,e);continue;}   /* FL2: a survivor of a broken nest runs for good */
+        {float tx,tz;if(cp_stage_grazer_motion(w,i,&tx,&tz)){
+            const float dx=tx-e->x,dz=tz-e->z,d=length(dx,dz);
+            float jog,run;pack_gaits(w,e,&jog,&run);
+            /* FL4 starting return walk 2 m/s: 35 m / 20 s plus turning;
+             * checked by test_nest's home-within-400-ticks test. */
+            const int scattering=w->nests.nest[cp_stage_grazer_nest(w,i)].scatter_t>0;
+            float speed=scattering?run:fmaxf(jog,2.f);
+            speed=d>.2f?fminf(speed,sqrtf(fmaxf(0,d-.1f)*12.f)):0;
+            walk(w,e,dx,dz,speed,jog); /* settle to idle at the goal, including a waiting leader */
+            continue;
+        }}
+        if(cp_stage_family(w,i)){
+            const float dx=e->home_x-e->x,dz=e->home_z-e->z,d=length(dx,dz);
+            float jog,run;pack_gaits(w,e,&jog,&run);
+            walk(w,e,dx,dz,d>.6f?fminf(fmaxf(jog,2.f),d/CP_STAGE_DT):0,jog);
+            continue;
+        }
         if(cp_stage_creature_hidden(w,i))continue;   /* asleep by day (W8): it neither walks nor engages */
+        if(cp_stage_song_holds(w,i)){float jog,run;pack_gaits(w,e,&jog,&run);walk(w,e,w->player.x-e->x,w->player.z-e->z,0,jog);continue;}   /* loop lab: the calm Rondo stays and faces you */
         const CpStageSpecies *s=&CP_STAGE_SPECIES[e->species];
         float d=dist(e,&w->player),tx=e->goal_x,tz=e->goal_z;
         if(--e->roam_ticks<=0){
@@ -2053,7 +2154,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         /* Loop tuning 1: a timid creature flees only while it is within CP_STAGE_FLEE_LEASH of its home. Without the leash a Zanco ran 394 m with
          * the player trailing at 9 m for 330 s (the sprint lasts 10 s, then the jog cannot close the gap): measured dead stretch 326 s; with it, 35-44 s.
          * Stateless (the home position is already in the snapshot), so no snapshot bump. Starting value, checked by `make godot-loop-score`. */
-        const int timid_flee=s->temperament==CP_STAGE_TIMID&&d<s->sight*.5f&&length(e->x-e->home_x,e->z-e->home_z)<CP_STAGE_FLEE_LEASH;
+        const int timid_flee=s->temperament==CP_STAGE_TIMID&&(cp_stage_grazer_nest(w,i)<0?d<s->sight*.5f:((cp_stage_player_runs(w)||w->order.sprint)&&d<10.f))&&length(e->x-e->home_x,e->z-e->home_z)<CP_STAGE_FLEE_LEASH;
         int hostile=cp_stage_social_hostile(w,i);   /* the temperament rule, minus what the social layer pacifies */
         if(e->returning){
             tx=e->home_x;
@@ -2079,6 +2180,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         if(by_size&&!e->returning&&(hostile||cp_stage_social_leaving(w,i)||timid_flee))espeed=gait_speed(&e->profile,CP_STAGE_WILD_RUN_FR)*k;
         /* A star probes slowly on tube feet, and rows at full speed when driven off or provoked. */
         if(e->species==6&&!hostile&&!e->returning&&!cp_stage_social_leaving(w,i))espeed=.3f*w->motion.jog_k;
+        if(cp_stage_song_arrived(w,i))espeed=0;   /* a walk-off or a scare ends at its distance and waits there */
         if(length(tx-e->x,tz-e->z)<.4f||(cp_stage_creature_hunkered(w,i)&&!hostile))espeed=0;   /* hunkered: curled up in the noon light */
         if(!walk_ok(w,e->x,e->z,tx,tz,cp_combat_body_radius(&e->profile),cp_stage_grip_grade(&e->profile,e->legs),cp_stage_grip_grade(&e->profile,e->legs)))espeed=0;
         walk(w,e,tx-e->x,tz-e->z,espeed,jog);
@@ -2098,7 +2200,8 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
     w->blocked_x=w->blocked_z=0;
     /* last_error is the result of the last command and stays until the next one (a step with no input keeps it) */
     if(input)cp_stage_order(w,input);
-    int following=0;
+    if(w->nests.used)cp_stage_grazer_danger(w);
+    int following=0,nest_bite=-1;
     if(w->active>=0){w->running=CP_GAIT_RUN;fight(w);}
     else if(w->respawn_ticks>0){
         if(--w->respawn_ticks==0){
@@ -2187,6 +2290,17 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
                 }
             }
         }
+        else if(a->verb==CP_STAGE_ATTACK&&a->target>=CP_NEST_ID){
+            const int nk=cp_stage_nest_of_target(w,a->target);
+            if(nk<0||!cp_stage_nest_targetable(w,nk))w->order=(CpStageInput){0};
+            else{
+                const CpStageNest *nn=&w->nests.nest[nk];
+                dx=nn->x-w->player.x;
+                dz=nn->z-w->player.z;
+                remaining=length(dx,dz)-cp_stage_nest_reach(w);
+                if(remaining<=.1f){dx=dz=0;remaining=0;nest_bite=nk;}
+            }
+        }
         else if(a->verb==CP_STAGE_ATTACK||a->verb==CP_STAGE_APPROACH){
             CpStageCreature *t=&w->wild[a->target-1];
             if(t->dead)w->order=(CpStageInput){
@@ -2250,6 +2364,13 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
         }
         if(stop<speed)speed=stop;
         walk(w,&w->player,dx,dz,speed,jog);
+        if(nest_bite>=0&&engage){
+            const int def=cp_stage_nest_bite(w,nest_bite);
+            if(def!=-1){
+                w->order=(CpStageInput){0};
+                if(def>=0&&!w->cooldown_ticks){start(w,def);if(w->active>=0)skip=w->active;}
+            }
+        }
         if((w->running==CP_GAIT_SPRINT||charge)&&length(dx,dz)>0&&w->player.speed>.01f){
             run_moved=1;
             w->run_stamina-=10;
@@ -2292,6 +2413,9 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
     cp_stage_recipes_step(w);
     cp_stage_dig_step(w);
     cp_stage_secrets_step(w);
+    if(w->nests.used)cp_stage_nest_step(w);
+    cp_stage_song_step(w);
+    if(w->active>=0)engage=0;
     wild_tick(w,skip,engage);
     cp_stage_lineage_tick(w,lineage_x,lineage_z);
     if(w->debug_flags&CP_STAGE_FLAG_INF_STAMINA){   /* debug: never tired (run bar, move stamina, the fight's creature); hp is not touched */
@@ -2364,6 +2488,7 @@ uint64_t cp_stage_hash(const CpStageWorld *w){
     u32(&h,s->terrain);
     u32(&h,s->n);
     u32(&h,s->n_obstacles);
+    if(s->n_family){u32(&h,0x46414d37);u32(&h,s->n_family);for(int j=0;j<s->n_family;j++){fl(&h,s->family[j].x);fl(&h,s->family[j].z);}}
     fl(&h,s->nest_x);
     fl(&h,s->nest_z);
     fl(&h,s->flat_height);
@@ -2472,6 +2597,8 @@ uint64_t cp_stage_hash(const CpStageWorld *w){
     if(w->grace_until){u32(&h,0x47524143u);u32(&h,w->grace_until);}
     for(int i=0;i<s->n;i++)if(w->wake_until[i]){u32(&h,0x57414b45u+(uint32_t)i);u32(&h,w->wake_until[i]);}
     if(w->pack.used){const uint64_t kh=cp_stage_pack_hash(w);u32(&h,(uint32_t)kh);u32(&h,(uint32_t)(kh>>32));}   /* A108: only once a bond entered the pack */
+    if(w->nests.used){const uint64_t nh=cp_stage_nest_hash(w);u32(&h,(uint32_t)nh);u32(&h,(uint32_t)(nh>>32));}   /* FL2: only with nests in the setup */
+    if(w->song.used){const uint64_t sh=cp_stage_song_hash(w);u32(&h,(uint32_t)sh);u32(&h,(uint32_t)(sh>>32));}   /* loop lab: only once a NOTE input was accepted */
     return h;
 }
 uint16_t cp_stage_known_moves(const CpStageWorld *w){
@@ -2509,6 +2636,10 @@ static int parse_text(const char *text,CpStageInput *out){
         }
         if(a.move<0){rc=-6;goto done;}
     }
+    else if(sscanf(text,"recruit #%d %c",&a.target,&extra)==1){a.verb=CP_STAGE_RECRUIT;}
+    else if(sscanf(text,"note %d %d %c",&a.move,&a.dir,&extra)==2){a.verb=CP_STAGE_NOTE;}
+    else if(strcmp(text,"song on")==0||strcmp(text,"song off")==0){a.verb=CP_STAGE_NOTE;a.move=-1;a.dir=text[6]=='n'?1:0;}
+    else if(sscanf(text,"songhelp %d %c",&a.dir,&extra)==1){a.verb=CP_STAGE_NOTE;a.move=-2;}
     else if(sscanf(text,"loadout %d %31s %c",&a.target,move_name,&extra)==2){
         a.verb=CP_STAGE_LOADOUT;
         a.move=-2;
@@ -2602,6 +2733,7 @@ const char *cp_stage_order_error(int code){
         case CP_STAGE_ERR_UNKNOWN_MOVE:return "unknown_move";
         case CP_STAGE_ERR_NOT_AT_NEST:return "not_at_nest";
         case CP_STAGE_ERR_IN_FIGHT:return "in_fight";
+        case CP_STAGE_ERR_PACK_FULL:return "pack full (disband a companion first)";
         case CP_STAGE_ERR_REFUSES:return "refuses (hostile, aggressive and not calmed, or in a bad mood)";
         case CP_STAGE_ERR_NO_ITEM:return "no_item";
         case CP_STAGE_ERR_BAD_SKILL:return "unknown_skill_or_item";
@@ -2716,6 +2848,8 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
     if(version==2){char parts[16384];if(cp_stage_parts_json(w,parts,sizeof parts)<0)return -1;ADD("\"parts\":%s,",parts);}
     if(version==2){char sec[8192];if(cp_stage_secrets_json(w,sec,sizeof sec)<0)return -1;ADD("\"secrets\":%s,",sec);}
     if(version==2){char dg[2048];if(cp_stage_dig_observe(w,dg,sizeof dg)<0)return -1;ADD("\"dig\":%s,",dg);}
+    if(version==2&&w->nests.used){char nj[2048];if(cp_stage_nest_json(w,nj,sizeof nj)<0)return -1;ADD("\"nests\":%s,",nj);}   /* FL2: absent without nests */
+    if(version==2&&w->song.used){char sj[1536];if(cp_stage_song_json(w,sj,sizeof sj)<0)return -1;ADD("\"song\":%s,",sj);}   /* loop lab: absent until a NOTE input was accepted */
     if(version==2&&w->pack.used){char pk[1024];if(cp_stage_pack_json(w,pk,sizeof pk)<0)return -1;ADD("\"pack\":%s,",pk);}   /* A108: absent until a bond entered the pack */
     if(version==2)ADD("\"world\":{\"bound\":%.6f,\"units\":\"metres; x and z are the ground plane; heading 0 = +z and 90 = +x (clockwise seen from above with +z up); bearing is relative to your facing, positive = clockwise (to your right), 0 = dead ahead, +-180 = behind\",\"nest\":{\"x\":%.6f,\"z\":%.6f},\"tick_hz\":10},",cp_stage_bound(w),w->setup.nest_x,w->setup.nest_z);
     if(version==2){int scores[4],prev=w->ancestry.count>1?w->ancestry.forms[w->ancestry.count-2].type:15;char code[8];int type=cp_type_score(w->ledger.current,prev,scores);cp_type_code(type,code);
@@ -2741,6 +2875,8 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
                 case CP_STAGE_EV_ORDER_REJECTED:ADD("%s{\"tick\":%u,\"type\":\"order_rejected\",\"error\":\"%s\"}",sep,e->tick,cp_stage_order_error((int)e->value));break;
                 case CP_STAGE_EV_PATH_FOUND:ADD("%s{\"tick\":%u,\"type\":\"path_found\",\"length\":%.1f,\"x\":%.3f,\"z\":%.3f}",sep,e->tick,e->value,e->x,e->z);break;
                 case CP_STAGE_EV_ARRIVED:ADD("%s{\"tick\":%u,\"type\":\"arrived\",\"x\":%.3f,\"z\":%.3f}",sep,e->tick,e->x,e->z);break;
+                case CP_STAGE_EV_BEAT:ADD("%s{\"tick\":%u,\"type\":\"beat\",\"by\":%d,\"target\":%d,\"move\":%d,\"value\":%.3f}",sep,e->tick,e->by,e->target,e->move,e->value);break;
+                case CP_STAGE_EV_NEST:ADD("%s{\"tick\":%u,\"type\":\"nest\",\"by\":%d,\"target\":%d,\"move\":%d,\"value\":%.3f}",sep,e->tick,e->by,e->target,e->move,e->value);break;
                 case CP_STAGE_EV_FRIEND_JOINED:ADD("%s{\"tick\":%u,\"type\":\"friend_joined\",\"by\":%d,\"target\":%d,\"slot\":%d}",sep,e->tick,e->by,e->target,e->move);break;
                 case CP_STAGE_EV_FRIEND_LEFT:ADD("%s{\"tick\":%u,\"type\":\"friend_left\",\"by\":%d,\"target\":%d,\"reason\":%d,\"hp\":%.3f}",sep,e->tick,e->by,e->target,e->move,e->value);break;
                 case CP_STAGE_EV_FLED:ADD("%s{\"tick\":%u,\"type\":\"fled\",\"by\":%d,\"target\":%d}",sep,e->tick,e->by,e->target);break;
@@ -2777,6 +2913,7 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
             ADD("%s{\"id\":%d,\"type\":\"%s\",\"species\":\"%s\",\"distance\":%.6f,\"bearing\":%.6f,\"hp\":%.6f,\"hp_max\":%.6f,\"state\":\"%s\",\"in_fight\":%s,\"attackable\":%s}",comma?",":"",i+1,creature_is_dead(e)?"carcass":"creature",CP_STAGE_SPECIES[e->species].name,d,bearing(&w->player,e->x,e->z),e->hp,e->profile.hp,state,(w->active==i||cp_stage_pack_fighting(w,i))?"true":"false",creature_attackable(w,i)?"true":"false");
             {
                 const int generation=cp_stage_cousin_generation(w,i+1);
+                if(cp_stage_family(w,i)){used--;ADD(",\"family\":true,\"lineage_species_id\":%d,\"counts_progress\":false}",4+(int)w->ancestry.count);}
                 if(generation){
                     used--;
                     ADD(",\"cousin_generation\":%d,\"lineage_species_id\":%d,\"counts_progress\":false}",generation,4+generation);
@@ -2957,6 +3094,7 @@ int cp_stage_debug(CpStageWorld *w,const CpStageDebug *d){
             if(w->active==d->id-1||cp_stage_pack_fighting(w,d->id-1))return -2;
             w->wild[d->id-1].dead=1;
             cp_stage_pack_remove(w,d->id-1);
+            if(cp_stage_family(w,d->id-1))for(int k=0;k<w->nests.n;k++)if(w->nests.nest[k].kind==CP_NEST_HOME)w->nests.nest[k].members&=~(1u<<(d->id-1));
             break;
         case CP_STAGE_DBG_HEAL:{
             if(d->id<0||d->id>w->setup.n||!isfinite(d->x)||!isfinite(d->z)||d->x==0)return -1;
@@ -2983,7 +3121,7 @@ int cp_stage_debug(CpStageWorld *w,const CpStageDebug *d){
             w->clock=(uint32_t)d->a;
             break;
         case CP_STAGE_DBG_FLAGS:
-            if(d->a<0||(d->a&~(CP_STAGE_FLAG_GOD|CP_STAGE_FLAG_AI_OFF|CP_STAGE_FLAG_INF_STAMINA|CP_STAGE_FLAG_JOIN_NOW|CP_STAGE_FLAG_NO_FACEOFF)))return -1;
+            if(d->a<0||(d->a&~(CP_STAGE_FLAG_GOD|CP_STAGE_FLAG_AI_OFF|CP_STAGE_FLAG_INF_STAMINA|CP_STAGE_FLAG_JOIN_NOW|CP_STAGE_FLAG_NO_FACEOFF|CP_STAGE_FLAG_SONG_CALM)))return -1;
             w->debug_flags=d->a;
             break;
         case CP_STAGE_DBG_PARAM:{
@@ -3035,11 +3173,11 @@ uint64_t cp_stage_layout(void){
     LAY(CpStageWorld,blocked_ticks);LAY(CpStageWorld,replans);LAY(CpStageWorld,path_goal_x);LAY(CpStageWorld,path_goal_z);
     LAY(CpStageWorld,blocked_reason);LAY(CpStageWorld,blocked_x);LAY(CpStageWorld,blocked_z);LAY(CpStageWorld,ev_total);
     LAY(CpStageWorld,running);LAY(CpStageWorld,run_stamina);LAY(CpStageWorld,falling);LAY(CpStageWorld,fall_y_mm);LAY(CpStageWorld,fall_v_mm_s);LAY(CpStageWorld,fall_start_mm);LAY(CpStageWorld,fall_dx_mm);LAY(CpStageWorld,fall_dz_mm);LAY(CpStageWorld,jumping);LAY(CpStageWorld,jump_cd);
-    LAY(CpStageWorld,ev_acked);LAY(CpStageWorld,events);LAY(CpStageWorld,loadout);LAY(CpStageWorld,social);LAY(CpStageWorld,ledger);LAY(CpStageWorld,ancestry);LAY(CpStageWorld,parts);LAY(CpStageWorld,recipes);LAY(CpStageWorld,secrets);LAY(CpStageWorld,dig);LAY(CpStageWorld,grace_until);LAY(CpStageWorld,wake_until);LAY(CpStageWorld,pack);LAY(CpStageWorld,field);lay(&h,sizeof(CpStagePack));lay(&h,sizeof(CpStageSecrets));lay(&h,sizeof(CpStageCave));lay(&h,sizeof(CpStageSocial));lay(&h,sizeof(CpStageSocialCreature));lay(&h,sizeof(CpStageEvent));
+    LAY(CpStageWorld,ev_acked);LAY(CpStageWorld,events);LAY(CpStageWorld,loadout);LAY(CpStageWorld,social);LAY(CpStageWorld,ledger);LAY(CpStageWorld,ancestry);LAY(CpStageWorld,parts);LAY(CpStageWorld,recipes);LAY(CpStageWorld,secrets);LAY(CpStageWorld,dig);LAY(CpStageWorld,grace_until);LAY(CpStageWorld,wake_until);LAY(CpStageWorld,pack);LAY(CpStageWorld,nests);lay(&h,sizeof(CpStageNest));lay(&h,sizeof(CpStageNestSpawn));LAY(CpStageWorld,field);lay(&h,sizeof(CpStagePack));lay(&h,sizeof(CpStageSecrets));lay(&h,sizeof(CpStageCave));lay(&h,sizeof(CpStageSocial));lay(&h,sizeof(CpStageSocialCreature));lay(&h,sizeof(CpStageEvent));
     LAY(CpStageSetup,seed);LAY(CpStageSetup,terrain_seed);LAY(CpStageSetup,terrain);LAY(CpStageSetup,n);
     LAY(CpStageSetup,n_obstacles);LAY(CpStageSetup,nest_x);LAY(CpStageSetup,nest_z);LAY(CpStageSetup,flat_height);
     LAY(CpStageSetup,water_x);LAY(CpStageSetup,water_z);LAY(CpStageSetup,water_radius);LAY(CpStageSetup,player);LAY(CpStageSetup,player_legs);
-    LAY(CpStageSetup,wild);LAY(CpStageSetup,obstacles);LAY(CpStageSetup,secrets);LAY(CpStageSetup,start_clock);LAY(CpStageSetup,cave);
+    LAY(CpStageSetup,wild);LAY(CpStageSetup,obstacles);LAY(CpStageSetup,secrets);LAY(CpStageSetup,start_clock);LAY(CpStageSetup,cave);LAY(CpStageSetup,n_nests);LAY(CpStageSetup,nests);LAY(CpStageSetup,n_family);LAY(CpStageSetup,family);
     LAY(CpStageCreature,x);LAY(CpStageCreature,z);LAY(CpStageCreature,fx);LAY(CpStageCreature,fz);
     LAY(CpStageCreature,hp);LAY(CpStageCreature,stamina);LAY(CpStageCreature,speed);LAY(CpStageCreature,acceleration);
     LAY(CpStageCreature,turn_rate);LAY(CpStageCreature,home_x);LAY(CpStageCreature,home_z);LAY(CpStageCreature,goal_x);

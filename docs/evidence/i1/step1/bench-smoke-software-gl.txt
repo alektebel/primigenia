@@ -1,0 +1,33 @@
+=== look=grey ablate=0
+BENCH nest avg=0.28 fps p95=3536.67ms p99=3536.67ms draws=1510 objects=2144 primitives=1983152 gpu=0.00ms cpu=0.00ms tex=48MB gl_compatibility/grey n=1
+BENCH valley-grass avg=0.58 fps p95=1710.52ms p99=1710.52ms draws=1467 objects=2071 primitives=1787216 gpu=0.00ms cpu=0.00ms tex=48MB gl_compatibility/grey n=1
+BENCH pass avg=0.63 fps p95=1596.03ms p99=1596.03ms draws=419 objects=1025 primitives=1525212 gpu=3084.61ms cpu=3086.35ms tex=48MB gl_compatibility/grey n=1
+BENCH ledge avg=0.59 fps p95=1686.90ms p99=1686.90ms draws=208 objects=898 primitives=1459380 gpu=2291.60ms cpu=2291.80ms tex=49MB gl_compatibility/grey n=1
+BENCH befriend-nest avg=0.74 fps p95=1343.50ms p99=1343.50ms draws=1214 objects=1904 primitives=1777050 gpu=1907.25ms cpu=1907.53ms tex=49MB gl_compatibility/grey n=1
+BENCH raider-nest avg=0.60 fps p95=1664.00ms p99=1664.00ms draws=2245 objects=2935 primitives=1893654 gpu=1456.31ms cpu=1456.55ms tex=49MB gl_compatibility/grey n=1
+BENCH reports: /tmp/claude-1000/benchout/bench-diego-nitroanv1462-2026-11-27T11-44-37.json/.md
+=== look=dressed ablate=1
+BENCH nest avg=0.27 fps p95=3724.65ms p99=3724.65ms draws=1510 objects=2144 primitives=1983152 gpu=0.00ms cpu=0.00ms tex=48MB gl_compatibility/dressed n=1
+BENCH valley-grass avg=0.39 fps p95=2557.12ms p99=2557.12ms draws=1467 objects=2071 primitives=1787216 gpu=0.00ms cpu=0.00ms tex=48MB gl_compatibility/dressed n=1
+BENCH pass avg=0.61 fps p95=1627.98ms p99=1627.98ms draws=419 objects=1025 primitives=1525212 gpu=3402.52ms cpu=3404.23ms tex=48MB gl_compatibility/dressed n=1
+BENCH ledge avg=0.58 fps p95=1711.21ms p99=1711.21ms draws=208 objects=898 primitives=1459380 gpu=3438.84ms cpu=3439.17ms tex=49MB gl_compatibility/dressed n=1
+BENCH befriend-nest avg=0.72 fps p95=1397.66ms p99=1397.66ms draws=1214 objects=1904 primitives=1777050 gpu=2706.95ms cpu=2707.38ms tex=49MB gl_compatibility/dressed n=1
+BENCH raider-nest avg=0.61 fps p95=1626.23ms p99=1626.23ms draws=2245 objects=2935 primitives=1893654 gpu=1484.96ms cpu=1485.28ms tex=49MB gl_compatibility/dressed n=1
+BENCH nest off=shadows avg=0.51 fps p95=1946.23ms p99=1946.23ms draws=579 objects=1299 primitives=1665568 gpu=1682.66ms cpu=1682.61ms tex=49MB gl_compatibility/dressed n=1
+BENCH valley-grass off=shadows avg=0.69 fps p95=1452.93ms p99=1452.93ms draws=519 objects=1213 primitives=1509908 gpu=1234.40ms cpu=1234.64ms tex=49MB gl_compatibility/dressed n=1
+BENCH pass off=shadows avg=0.61 fps p95=1637.06ms p99=1637.06ms draws=250 objects=728 primitives=1481120 gpu=12415.92ms cpu=12416.15ms tex=49MB gl_compatibility/dressed n=1
+BENCH ledge off=shadows avg=0.65 fps p95=1536.63ms p99=1536.63ms draws=182 objects=660 primitives=1458396 gpu=2036.83ms cpu=2037.00ms tex=49MB gl_compatibility/dressed n=1
+BENCH befriend-nest off=shadows avg=0.81 fps p95=1238.56ms p99=1238.56ms draws=456 objects=934 primitives=1498242 gpu=1755.73ms cpu=1756.03ms tex=49MB gl_compatibility/dressed n=1
+BENCH raider-nest off=shadows avg=0.65 fps p95=1533.58ms p99=1533.58ms draws=858 objects=1336 primitives=1479702 gpu=1560.63ms cpu=1560.73ms tex=49MB gl_compatibility/dressed n=1
+BENCH ablation skipped: ssao is already off in this run
+BENCH ablation skipped: sdfgi is already off in this run
+BENCH ablation skipped: vfog is already off in this run
+BENCH ablation skipped: glow is already off in this run
+BENCH nest off=grass avg=0.44 fps p95=2249.54ms p99=2249.54ms draws=1505 objects=2013 primitives=1226860 gpu=1513.50ms cpu=1513.44ms tex=49MB gl_compatibility/dressed n=1
+BENCH valley-grass off=grass avg=0.62 fps p95=1601.04ms p99=1601.04ms draws=1351 objects=1825 primitives=1001642 gpu=1121.71ms cpu=1121.92ms tex=49MB gl_compatibility/dressed n=1
+BENCH pass off=grass avg=0.77 fps p95=1299.22ms p99=1299.22ms draws=405 objects=879 primitives=768540 gpu=1581.40ms cpu=1581.65ms tex=49MB gl_compatibility/dressed n=1
+BENCH ledge off=grass avg=0.63 fps p95=1578.10ms p99=1578.10ms draws=195 objects=669 primitives=702768 gpu=2253.41ms cpu=2253.27ms tex=49MB gl_compatibility/dressed n=1
+BENCH befriend-nest off=grass avg=1.02 fps p95=983.97ms p99=983.97ms draws=1074 objects=1548 primitives=971032 gpu=1701.47ms cpu=1701.70ms tex=49MB gl_compatibility/dressed n=1
+BENCH raider-nest off=grass avg=0.46 fps p95=2169.14ms p99=2169.14ms draws=2216 objects=2606 primitives=1135974 gpu=1467.73ms cpu=1467.80ms tex=49MB gl_compatibility/dressed n=1
+BENCH reports: /tmp/claude-1000/benchout/bench-diego-nitroanv1462-2026-11-27T11-46-03.json/.md
+finished

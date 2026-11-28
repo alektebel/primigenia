@@ -1,0 +1,16 @@
+FACTS-BIOMES greybox seed=1 biome_histogram={ 0: 183538, 12: 4776, 1: 7883, 6: 35302, 2: 1041, 3: 29483, 7: 121 } veg_mean(canopy,under,grass,litter)=(0.0, 0.0, 0.073884, 0.012689)
+FACTS greybox seed=1 has_climate=true trunks=1 n=512 vn=2048 vcell=0.7812 size_m=1600 water_cells=43355 pond_cells=34 hash=a3cf584f632226f0 vhash=c1dda4bbb74df8ac ground_sha=fadf83fbcb25e475
+FACTS-BIOMES greybox seed=7 biome_histogram={ 0: 184737, 12: 5060, 1: 8550, 2: 1422, 6: 34282, 3: 28086, 7: 7 } veg_mean(canopy,under,grass,litter)=(0.0, 0.0, 0.070214, 0.012383)
+FACTS greybox seed=7 has_climate=true trunks=1 n=512 vn=2048 vcell=0.7812 size_m=1600 water_cells=42761 pond_cells=37 hash=cb2e7fd26e1b8404 vhash=c4947766f9cf871b ground_sha=588b370b449982b3
+FACTS-BIOMES greybox seed=42 biome_histogram={ 0: 182557, 12: 4946, 1: 9251, 2: 1485, 6: 34477, 3: 28484, 7: 944 } veg_mean(canopy,under,grass,litter)=(0.0, 0.0, 0.071955, 0.012489)
+FACTS greybox seed=42 has_climate=true trunks=1 n=512 vn=2048 vcell=0.7812 size_m=1600 water_cells=43550 pond_cells=35 hash=0dbccb25ef7809cc vhash=f4085a082eab5f10 ground_sha=d1455d2fbbe44359
+FACTS-BIOMES star seed=1 biome_histogram={ 0: 1704496, 5: 104943, 2: 14967, 3: 74395, 12: 97490, 1: 30898, 4: 129302, 6: 117512, 9: 9259, 7: 38968, 8: 36850, 10: 93, 11: 123 } veg_mean(canopy,under,grass,litter)=(0.080809, 0.065461, 0.043766, 0.06689)
+FACTS star seed=1 has_climate=true trunks=21396 n=1536 vn=3072 vcell=2.6042 size_m=8000 water_cells=478716 pond_cells=0 hash=21bdd31b1ce706a5 vhash=de6f50db3f5448a2 ground_sha=ca9a68639a793078
+FACTS-BIOMES star seed=7 biome_histogram={ 0: 1714208, 3: 82125, 5: 100562, 2: 15588, 12: 97739, 4: 123083, 1: 31247, 6: 107808, 9: 9108, 8: 37860, 7: 39884, 10: 38, 11: 46 } veg_mean(canopy,under,grass,litter)=(0.076236, 0.061844, 0.045358, 0.06469)
+FACTS star seed=7 has_climate=true trunks=19880 n=1536 vn=3072 vcell=2.6042 size_m=8000 water_cells=471144 pond_cells=0 hash=ffdf497434dc0435 vhash=accff36add48f18a ground_sha=2e4b9cb50605f4bc
+FACTS-BIOMES star seed=42 biome_histogram={ 0: 1686760, 2: 18836, 5: 113619, 12: 93652, 4: 116118, 3: 85296, 1: 37291, 6: 112587, 9: 7833, 8: 39794, 10: 126, 7: 47270, 11: 114 } veg_mean(canopy,under,grass,litter)=(0.078638, 0.063046, 0.04615, 0.063838)
+FACTS star seed=42 has_climate=true trunks=20916 n=1536 vn=3072 vcell=2.6042 size_m=8000 water_cells=487704 pond_cells=0 hash=779e5eb90f613394 vhash=3d73359969fd7a95 ground_sha=d8044b033d42c931
+# Reading (step 0): the grey box carries climate maps (has_climate true) but they are the generic ones: 1 trunk record, canopy 0 everywhere, biome 0 (sea) /
+# 3 (meadow) / 6 (scrub) with veg.R = 0. They cannot say "forest" for the valley, so the grey box takes its look weights from godot/game/data/looks/greybox.look.json
+# (zones). The Star massif has 20-21k trunks, canopy mean 0.08 and jungle/dry-forest/meadow/scrub biomes: it bakes from biome_tex + veg_tex.
+# Biome ids (core/include/cpore/climate.h): 0 sea, 1 reef, 2 beach, 3 meadow, 4 jungle, 5 dry forest, 6 scrub, 7 desert, 8 badlands, 9 alpine, 10 tundra, 11 snow, 12 cliff.

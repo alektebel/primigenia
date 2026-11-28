@@ -13,7 +13,7 @@ from .env import lib as _core_lib
 # Layout sizes from the native headers (64-bit LP64). CpStageWorld grows with the engine, so its size
 # is asked from the library (cp_stage_world_size) when the stage API is bound.
 _WORLD_BYTES = 0
-_SETUP_BYTES = 18560
+_SETUP_BYTES = 18920 # FL2 nests + FL7 family setup (unreleased snapshot 18)
 
 CP_STAGE_CONTINUE = 0
 CP_STAGE_WAIT = 1
@@ -32,6 +32,10 @@ CP_STAGE_GIFT = 12      # target + move = item (SOCIAL_ITEMS)
 CP_STAGE_OBSERVE = 13
 CP_STAGE_INTIMIDATE = 14
 CP_STAGE_EAT = 15
+CP_STAGE_RECRUIT = 22 # toggle a bonded companion within 15 m
+CP_STAGE_NOTE = 23    # loop lab: move = lane 0..8 and dir = ms inside the tick (0..99); move -1 song mode (dir 1/0), -2 song help (dir 0..2); instant
+CP_STAGE_ERR_PACK_FULL = -29
+CP_PACK_LEFT_DISBAND = 7
 
 SOCIAL_SKILLS = {"sing": 0, "dance": 1, "charm": 2, "pose": 3}
 SOCIAL_ITEMS = {"plant": 0, "fruit": 1, "meat": 2, "bone": 3}
@@ -99,6 +103,13 @@ class CpStageCave(ctypes.Structure):
     ]
 
 
+class CpStageNestSpawn(ctypes.Structure):
+    _fields_ = [
+        ("kind", c_int32), ("x", c_float), ("z", c_float), ("hp", c_float),
+        ("leader", c_int32), ("members", c_uint32),
+    ]
+
+
 class CpStageSetup(ctypes.Structure):
     _fields_ = [
         ("seed", c_uint32),
@@ -119,6 +130,10 @@ class CpStageSetup(ctypes.Structure):
         ("secrets", c_int32),       # bits: 1 shards from the island field, 2 the cave chamber (FIELD only)
         ("start_clock", c_int32),   # world clock at tick 0 (0 = midnight, 3000 = 06:00)
         ("cave", CpStageCave),
+        ("n_nests", c_int32),
+        ("nests", CpStageNestSpawn * 4),
+        ("n_family", c_int32),
+        ("family", CpStageSpawn * 4),
     ]
 
 
@@ -208,7 +223,7 @@ def input_from_mapping(action: dict) -> CpStageInput:
             "guard": CP_STAGE_GUARD,
             "dodge": CP_STAGE_DODGE,
             "loadout": CP_STAGE_LOADOUT,
-            "inspect": 16, "buy_part": 17, "buy_level": 18, "buy_tier": 19, "dig": 20, "quest": 21,
+            "inspect": 16, "buy_part": 17, "buy_level": 18, "buy_tier": 19, "dig": 20, "quest": 21, "recruit": CP_STAGE_RECRUIT, "note": CP_STAGE_NOTE,
             "befriend": CP_STAGE_BEFRIEND,
             "gift": CP_STAGE_GIFT,
             "observe": CP_STAGE_OBSERVE,

@@ -59,6 +59,7 @@ func run(t) -> void:
 			t.check(hash(Generator.new().plant(upright, 7, true).surface_get_arrays(0)) != hash(a.surface_get_arrays(0)),
 				"droop changes the baked limb geometry")
 			props.recipe[r.id] = r
+			Game.settings.paint_trees = false      # PW-1: this checks the original flora generator, which the painted route replaces for trees
 			var previous := 0
 			var far_mesh := props.geometry(r.id, 0, false)
 			for q in 3:
@@ -82,6 +83,7 @@ func run(t) -> void:
 					rounded_bark = rounded_bark or styles[first].x < 0.0
 					rounded_leaves = rounded_leaves or styles[first].x > 1.5
 			t.check(rounded_bark and rounded_leaves, "interpolated bark and crown normals")
+			Game.settings.erase("paint_trees")
 	var canon_files := DirAccess.get_files_at(ProjectSettings.globalize_path("res://").path_join("../lore/flora").simplify_path())
 	t.check(canon_files.size() >= rows.size(),"read lore directory")
 	for file in canon_files:

@@ -1,0 +1,86 @@
+{
+ "schema": "cpore.action/1",
+ "id": "sing_stance",
+ "class": "social",
+ "driver": {
+  "kind": "stance"
+ },
+ "ticks": {
+  "w": 0,
+  "a": 1,
+  "r": 0
+ },
+ "settle": 0.0,
+ "priority": 32,
+ "fade": {
+  "in": 0.15,
+  "out": 0.2,
+  "cancel": 0.1
+ },
+ "legs": "plant",
+ "side": 1,
+ "tracks": [
+  {
+   "ch": "head.pitch",
+   "keys": [
+    [
+     "hold",
+     0,
+     0.45
+    ]
+   ],
+   "kin": 0
+  },
+  {
+   "ch": "neck.coil",
+   "keys": [
+    [
+     "hold",
+     0,
+     -0.3
+    ]
+   ]
+  },
+  {
+   "ch": "jaw.open",
+   "keys": [
+    [
+     "hold",
+     0,
+     0.18
+    ]
+   ]
+  },
+  {
+   "ch": "body.inflate",
+   "keys": [
+    [
+     "hold",
+     0,
+     0.03
+    ]
+   ]
+  },
+  {
+   "ch": "tail.yaw",
+   "osc": {
+    "clock": "time",
+    "hz": 0.6,
+    "amp": 0.18,
+    "shape": "sin"
+   }
+  },
+  {
+   "ch": "root.lift",
+   "keys": [
+    [
+     "hold",
+     0,
+     0.02
+    ]
+   ]
+  }
+ ],
+ "hold": true,
+ "note": "song mode: head up, neck long, jaw a little open, legs planted (the sing stance of the loop lab)"
+}

@@ -64,6 +64,8 @@ static func register_all(r) -> void:
 		func(a): return _flag(r, a, FLAG_AI_OFF, true), {"changes_sim": true, "complete": func(i, p, t): return ["on", "off"] if i == 0 else []})
 	r.register("god", "[on|off]", "the player cannot die", func(a): return _flag(r, a, FLAG_GOD, false),
 		{"changes_sim": true, "complete": func(i, p, t): return ["on", "off"] if i == 0 else []})
+	r.register("look", "grey|dressed", "the valley look: the flat grey box of the playability map, or the dressed world (terrain materials; live, ValleyProps colours on the next load)",
+		func(a): return _look(a), {"complete": func(i, p, t): return ["grey", "dressed"] if i == 0 else []})
 	r.register("reveal", "", "show hidden sites in the site picker", func(a):
 		r.flags["reveal"] = true
 		return ok("hidden sites are now listed"))
@@ -244,6 +246,15 @@ static func _timescale(r, a: PackedStringArray) -> Dictionary:
 			return fail("usage: timescale <x> with x from 0.01 to 100")
 		st.timescale = a[0].to_float()
 		return ok("timescale x%s" % a[0]))
+
+static func _look(a: PackedStringArray) -> Dictionary:
+	if a.size() != 1 or not (a[0] == "grey" or a[0] == "dressed"):
+		return fail("usage: look grey|dressed")
+	var tree := Engine.get_main_loop() as SceneTree
+	var game = tree.root.get_node_or_null("Game") if tree != null else null
+	if game == null or not game.set_valley_look(a[0]):
+		return fail("no game running")
+	return ok("valley look: " + a[0])
 
 static func _pause(r, a: PackedStringArray) -> Dictionary:
 	return _with_stage(r, func(st):

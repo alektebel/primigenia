@@ -1,0 +1,42 @@
+# loop lab LL-1: one echo run. Left: the note log (godot/audio/song_voice.gd NoteLog, also user://song_log.csv). Below: the C event 39 lines of the same run.
+# kind: sung = the Rondo's phrase notes at their sim time, press = the player's key, judged = one line per event 39/1 (target lane, judgement)
+tick,ms,who,kind,lane,hz,judge
+2,200,1,sung,1,288.75,
+8,800,1,sung,0,231.00,
+14,1400,1,sung,1,288.75,
+32,3200,0,press,1,239.24,
+32,3200,0,judged,1,288.75,perfect
+39,3900,0,judged,0,231.00,miss
+44,4400,0,press,1,239.24,
+44,4400,0,judged,1,288.75,perfect
+62,6200,1,sung,0,231.00,
+68,6800,1,sung,2,346.50,
+74,7400,1,sung,1,288.75,
+92,9200,0,press,0,191.39,
+92,9200,0,judged,0,231.00,perfect
+98,9800,0,press,2,287.08,
+98,9800,0,judged,2,346.50,perfect
+104,10400,0,press,1,239.24,
+104,10400,0,judged,1,288.75,perfect
+122,12200,1,sung,2,346.50,
+128,12800,1,sung,2,346.50,
+134,13400,1,sung,1,288.75,
+152,15200,0,press,2,287.08,
+152,15200,0,judged,2,346.50,perfect
+158,15800,0,press,2,287.08,
+158,15800,0,judged,2,346.50,perfect
+164,16400,0,press,1,239.24,
+164,16400,0,judged,1,288.75,perfect
+
+# C events 39 (move 0 phrase start: value = lanes packed 4 bits each; 1 note judged: value = judgement*16 + lane, x = error ms or -1; 2 walk-off; 3 scare; 4 song mode)
+tick 32  event 39/1  value 17.0  x 0.0  z 8.0  by 1
+tick 39  event 39/1  value 48.0  x -1.0  z 8.0  by 1
+tick 44  event 39/1  value 17.0  x 0.0  z 16.0  by 1
+tick 61  event 39/0  value 288.0  x 600.0  z 2.0  by 1
+tick 92  event 39/1  value 16.0  x 0.0  z 24.0  by 1
+tick 98  event 39/1  value 18.0  x 0.0  z 32.0  by 1
+tick 104  event 39/1  value 17.0  x 0.0  z 40.0  by 1
+tick 121  event 39/0  value 290.0  x 600.0  z 3.0  by 1
+tick 152  event 39/1  value 18.0  x 0.0  z 48.0  by 1
+tick 158  event 39/1  value 18.0  x 0.0  z 56.0  by 1
+tick 164  event 39/1  value 17.0  x 0.0  z 64.0  by 1

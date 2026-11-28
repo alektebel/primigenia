@@ -53,6 +53,7 @@ var cam_yaw := PI                # the camera looks along +z: the foes start ahe
 var cam_pitch := 0.62
 var cam_dist := 11.0
 var hosts := {}                  # entity id -> ActorHost
+var mode_ctx := {}               # entity id -> action-layer mode ("sing" in the song arena); read-only presentation
 var player_input := PlayerInput.new()
 var action_feed := ActionFeed.new()
 var message := ""
@@ -330,6 +331,10 @@ func _process(delta: float) -> void:
 		if overlays_on:
 			_draw_overlays()
 
+## Extra action-layer context for entity `id` (the arenas add the eat context here); the ring adds none.
+func extra_ctx(_id: int) -> Dictionary:
+	return {}
+
 func _update_actors(dt: float) -> void:
 	var st = session.stage
 	if st.cur.is_empty():
@@ -347,7 +352,8 @@ func _update_actors(dt: float) -> void:
 			sm["jumping"] = false
 			sm["intent"] = player_input.intent_yaw()
 		var sig: Dictionary = sigs.get(id, {})
-		var ctx := {"sig": sig, "tick": tick, "alpha": alpha, "beat_phase": (7 * id) % 12, "lod": 0, "mode": "", "attend": false}
+		var ctx := {"sig": sig, "tick": tick, "alpha": alpha, "beat_phase": (7 * id) % 12, "lod": 0, "mode": str(mode_ctx.get(id, "")), "attend": false}
+		ctx.merge(extra_ctx(id), true)
 		var tid: int = int(sig.get("target_id", -1))
 		if tid >= 0 and hosts.has(tid) and tid != id:
 			var ts: Dictionary = st.sample(tid)
