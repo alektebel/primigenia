@@ -2100,7 +2100,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         if(w->debug_flags&CP_STAGE_FLAG_AI_OFF){
             /* Debug AI_OFF: the wild neither walk, roam (no RNG draw) nor attack; the player can still start a fight. */
             int targeted=(w->order.verb==CP_STAGE_ATTACK&&w->order.target==i+1);
-            if(engage&&w->active<0&&!e->returning&&!w->cooldown_ticks&&targeted&&dist(&w->player,e)<engage_range(w))start(w,i);
+            if(engage&&w->active<0&&!w->cooldown_ticks&&targeted&&dist(&w->player,e)<engage_range(w))start(w,i);   /* the player's own order engages a creature walking home too: it was shoved along instead (play-1128 eef720) */
             continue;
         }
         {
@@ -2186,7 +2186,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         walk(w,e,tx-e->x,tz-e->z,espeed,jog);
         if(e->returning&&length(e->x-e->home_x,e->z-e->home_z)<.6f)e->returning=0;
         int targeted=(w->order.verb==CP_STAGE_ATTACK&&w->order.target==i+1);
-        if(engage&&w->active<0&&!e->returning&&!w->cooldown_ticks&&((hostile&&!cp_stage_social_shielded(w,i))||targeted)&&dist(&w->player,e)<(targeted?engage_range(w):5.5f))start(w,i);
+        if(engage&&w->active<0&&!w->cooldown_ticks&&(((hostile&&!cp_stage_social_shielded(w,i)&&!e->returning))||targeted)&&dist(&w->player,e)<(targeted?engage_range(w):5.5f))start(w,i);   /* a returning creature does not start fights, but the player's order engages it (play-1128 eef720) */
     }
 }
 uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){

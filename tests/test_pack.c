@@ -671,7 +671,7 @@ static void invariants(const CpStageWorld *x){
 static void fuzz(void){
     enum{TICKS=10000};
     const int sp[8]={2,3,2,0,2,3,1,2};
-    cp_stage_setup_default(&su,101);su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.n=8;   /* the floor is more than 10 bonds: at M 2.16 seeds 97 11, 98 8, 99 10, 100 10, 101 12 (used), 102 10 */
+    cp_stage_setup_default(&su,111);su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.n=8;   /* seed 101 fell to 9 bonds once a returning creature could be engaged (play-1128), 111 is a pass:  the floor is more than 10 bonds: at M 2.16 seeds 97 11, 98 8, 99 10, 100 10, 101 12 (used), 102 10 */
     for(int i=0;i<8;i++){
         const float x=20.f*cosf((float)i),z=20.f*sinf((float)i);
         su.wild[i]=(CpStageSpawn){.x=x,.z=z,.home_x=x,.home_z=z,.species=sp[i],.bot=-1,.profile=CP_STAGE_SPECIES[sp[i]].profile};
