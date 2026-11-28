@@ -88,6 +88,7 @@ var _sun_shadows_ok := true    # the sun draws a shadow map on this tier (WorldL
 var first_loop_sites := {}
 var first_loop_markers: Node3D
 var valley_props: Node3D
+var paint_forest: PaintForest   # PW-1 painted trees of the alpha valley; absent in the bare grey view
 var _nest := Vector2.ZERO
 var family: Node3D                  # Family: the siblings at the nest (visual only, no C slots)
 var _den = null
@@ -117,6 +118,10 @@ func _nest_scale() -> float:
 func refit_nest() -> void:
 	if props != null and props.get_child_count() > 0 and _nest != Vector2.ZERO:
 		props.set_nest_scale(_nest_scale(), Game.data, _nest, int(Game.terrain.seed))
+
+## The bare playability view (`--grey`, setting look = grey): no painted trees. Set by the I1-1 tier work; read here as plain settings.
+func _bare_view() -> bool:
+	return (Game.has_method("look_grey") and bool(Game.call("look_grey"))) or str(Game.settings.get("look", "")) == "grey" or bool(Game.settings.get("grey", false)) or not bool(Game.settings.get("paint_trees", true))
 
 func _props_tier() -> int:
 	var tier: int = terrain_chunks.tier
@@ -378,6 +383,11 @@ func _build_stage() -> void:
 			valley_props.name = "ValleyProps"
 			add_child(valley_props)
 			valley_props.build(Game.data, bool(Game.settings.get("greybox/look", true)))
+			if not _bare_view():
+				paint_forest = PaintForest.new()      # PW-1: the painted forest ring (visual only, built on a worker thread, one chunk per frame)
+				paint_forest.name = "PaintForest"
+				add_child(paint_forest)
+				paint_forest.build(Game.data, int(Game.terrain.seed), setup.nest, clampi(_props_tier() - 1, 0, 2))
 	stage.edit_anywhere = bool(Game.settings.get("edit_anywhere", true))
 	stage.process_priority = -10     # the world ticks before the actors read it (action timing, G77)
 	add_child(stage)
