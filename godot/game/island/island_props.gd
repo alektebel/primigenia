@@ -20,6 +20,7 @@ var counts := {}
 var records := []
 var lod_scale := 1.0
 var paint_kit := {}      # PaintTree meshes of the painted routes (owned here)
+var terrain = null       # TerrainData of the build: tree and shrub materials follow the terrain mesh LOD (TreeGround.bind)
 
 func geometry(id: String, variant: int, close: bool) -> ArrayMesh:
 	var woody: bool = recipe.get(id, {}).get("form", "") in ["tree", "shrub"]
@@ -49,6 +50,8 @@ func geometry(id: String, variant: int, close: bool) -> ArrayMesh:
 		if variant == 0 and r.has("sheltered_colour"):
 			r.colour = r.sheltered_colour
 		mesh = gen.plant(r, shape_seed, close, tier)
+	if terrain != null and woody:
+		TreeGround.bind(mesh.surface_get_material(0) as ShaderMaterial, terrain)
 	meshes[key] = mesh
 	return mesh
 
@@ -99,6 +102,7 @@ func build(d, setup: Dictionary, world_seed: int, quality: int, settings: Dictio
 	if signature == setup_signature:
 		return
 	setup_signature = signature
+	terrain = d
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()

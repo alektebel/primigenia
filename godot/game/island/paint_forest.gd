@@ -194,7 +194,8 @@ func build(data, world_seed: int, nest: Vector2, tier_in: int, threaded: bool = 
 	for arch in PaintTree.ARCHETYPES:
 		for v in int(PaintTree.VARIANTS[arch]):
 			for lod in PaintTree.lods(arch):
-				PaintTree.mesh(arch, v, lod, tier, _kit)
+				var m := PaintTree.mesh(arch, v, lod, tier, _kit)
+				TreeGround.bind(m.surface_get_material(0) as ShaderMaterial, data)   # the trees follow the terrain mesh LOD (look-1128)
 	var density := 1.0 if tier == 2 else (0.85 if tier == 1 else 0.6)    # light tier: fewer trees (plan 6)
 	if not threaded:
 		_accept(plan(data, world_seed, nest, density))

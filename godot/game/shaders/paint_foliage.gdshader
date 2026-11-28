@@ -27,6 +27,7 @@ uniform float lod_out_end = 100001.0;
 uniform vec2 wind_dir = vec2(0.9, 0.35);
 uniform float wind_speed = 1.0;
 global uniform vec3 ambient_color;   // the world's night fill (day_night.gd), 0 by day
+#include "res://game/shaders/tree_ground.gdshaderinc"
 global uniform vec4 foliage_focus;   // xyz the player's chest, w 1 when a player is in the world (island.gd)
 // Midday sun energy: look.gd CREATURE_SUN_ENERGY (a test compares; LIGHT_COLOR / PI is colour times energy, measured on 4.7.2). The light level is that over this, so the
 // bands are the lab's at noon and darker by dusk and night, as the sun's energy falls (day_night.gd).
@@ -62,6 +63,7 @@ float paint_gust(vec2 p, float t) {
 
 void vertex() {
 	dist = length(MODEL_MATRIX[3].xyz - CAMERA_POSITION_WORLD);
+	VERTEX.y += tg_offset(MODEL_MATRIX, CAMERA_POSITION_WORLD);   // base on the drawn terrain LOD (tree_ground.gdshaderinc)
 	kind = UV2.y;
 	jitter = INSTANCE_CUSTOM.a;
 	float gust = paint_gust(MODEL_MATRIX[3].xz, TIME);

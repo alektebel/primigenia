@@ -3,6 +3,7 @@ render_mode cull_disabled, alpha_to_coverage;
 uniform vec4 leaf_margin : source_color = vec4(0.44, 0.24, 0.34, 1.0);
 // UV2.x selects scraped soil (-4), down (-3), hairy leaf (-2), bark (-1), solid tissue (0), a blade (1), or a compound spray.
 global uniform vec3 ambient_color;   // the world's night fill (day_night.gd), 0 by day
+#include "res://game/shaders/tree_ground.gdshaderinc"
 global uniform vec4 foliage_focus;   // xyz the player's chest, w 1 when a player is in the world (island.gd)
 // See-through foliage: a screen-door dither (interleaved gradient noise, no alpha sort, shadows untouched) on whatever lies between
 // the camera and the player, inside a soft cone around the line of sight. Leaves thin to LEAF_FLOOR of their coverage, wood to WOOD_FLOOR.
@@ -13,6 +14,7 @@ varying float pigment_shift;
 varying vec3 wood_tangent;
 
 void vertex() {
+	VERTEX.y += tg_offset(MODEL_MATRIX, CAMERA_POSITION_WORLD);   // base on the drawn terrain LOD (tree_ground.gdshaderinc)
 	float phase = dot(MODEL_MATRIX[3].xz, vec2(0.27, 0.19));
 	pigment_shift = sin(phase * 1.73);
 	wood_tangent = mat3(MODELVIEW_MATRIX) * cross(vec3(0.0, 1.0, 0.0), NORMAL);
