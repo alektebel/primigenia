@@ -136,7 +136,7 @@ bool setup_from_dict(const Dictionary &d, CpStageSetup &s) {
     int64_t n;
     if(d.has("family")){
         if(d["family"].get_type()!=Variant::ARRAY)return false;
-        const Array family=d["family"];if(family.size()>CP_PACK_MAX)return false;
+        const Array family=d["family"];if(family.size()>CP_STAGE_RESERVE_FAMILY)return false;
         s.n_family=family.size();
         for(int j=0;j<s.n_family;j++)if(!vec2_from(family[j],s.family[j].x,s.family[j].z))return false;
     }
