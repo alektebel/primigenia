@@ -193,7 +193,7 @@ func begin() -> bool:
 	last_error = ""
 	is_open = true
 	pinning = false
-	var st = Game.stage
+	var st = Meta.stage_of(get_tree().current_scene if is_inside_tree() else null)
 	_was_paused = st != null and bool(st.paused)
 	if st != null:
 		st.paused = true
@@ -237,7 +237,7 @@ func toggle_tag(i: int) -> void:
 func _release() -> void:
 	is_open = false
 	pinning = false
-	var st = Game.stage
+	var st = Meta.stage_of(get_tree().current_scene if is_inside_tree() else null)
 	if st != null:
 		st.paused = _was_paused
 	Game.options_open = (Dev.options_hud != null and Dev.options_hud.is_open) or (Dev.flag != null and Dev.flag.active)
@@ -283,8 +283,8 @@ func quick() -> String:
 
 ## The files. Uses `shot` and `meta` captured when N was pressed. Returns "" or an error sentence; the id is in last_saved.
 func write_note(text: String, ntags: Array, tg: Dictionary, origin: String) -> String:
-	var st = Game.stage
 	var scene := get_tree().current_scene if is_inside_tree() else null
+	var st = Meta.stage_of(scene)
 	var pos := Vector3.ZERO
 	var pl: Dictionary = meta.get("player", {})
 	if tg.has("pos"):
