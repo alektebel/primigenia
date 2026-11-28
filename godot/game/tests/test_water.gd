@@ -50,9 +50,13 @@ func run(t) -> void:
 	t.eq(wrong_level, 0, "lake level equals a neighbouring pond cell's level")
 	var missing := 0
 	for k in n * n:
-		if d.is_pond(k) and not d.is_river(k) and not covered.has(k):
+		if d.is_pond(k) and not d.is_river(k) and not covered.has(k) and not Water.near_river(d, k % n, k / n):
 			missing += 1
-	t.eq(missing, 0, "every lake (non-river) pond cell has a quad")
+	t.eq(missing, 0, "every lake (non-river) pond cell away from a channel has a quad (the ones beside a channel are the ribbon's water)")
+	for k in cells:
+		if Water.near_river(d, k % n, k / n):
+			stray += 1
+	t.eq(stray, 0, "no lake quad stands within a cell of a river channel")
 
 	# Rivers (v4): the C map gives channels, each chain follows the receivers downhill and ends at an outlet or a joined channel.
 	t.eq(d.river.size(), n * n, "river map present")

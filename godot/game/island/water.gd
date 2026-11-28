@@ -9,6 +9,18 @@ var tier := 2                    # terrain tier (WorldLight): 1 = unshaded, 2/3 
 var sea: MeshInstance3D
 var lakes: MeshInstance3D
 
+# Is a river cell within one cell of (i, j)? The ponds the routing leaves along a channel are the steps of a stream: the ribbon (rivers.gd, draped on the
+# drawn terrain) is the water there, and a flat quad at the pond's level beside it would hang over the channel as a slab with straight edges
+# (look-1128, note cfdaf0).
+static func near_river(data, i: int, j: int) -> bool:
+	for dj in range(-1, 2):
+		for di in range(-1, 2):
+			var ii := i + di
+			var jj := j + dj
+			if ii >= 0 and jj >= 0 and ii < data.n and jj < data.n and data.is_river(jj * data.n + ii):
+				return true
+	return false
+
 # Cell indices that get a lake quad: every pond cell plus a one-cell dilation, except river cells.
 static func lake_cells(data) -> PackedInt32Array:
 	var n: int = data.n
@@ -29,7 +41,7 @@ static func lake_cells(data) -> PackedInt32Array:
 						found = true
 			# River cells are the ribbons' water (rivers.gd, at the channel's own level): a lake quad there would lie over
 			# the channel as a flat slab with straight cell edges at the pond's level (a lighter chunk at a bend).
-			if found and not data.is_river(j * n + i):
+			if found and not data.is_river(j * n + i) and not near_river(data, i, j):
 				out.append(j * n + i)
 	return out
 

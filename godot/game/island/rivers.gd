@@ -11,6 +11,7 @@ const DY := [0, 1, 1, 1, 0, -1, -1, -1]
 const LIFT := 0.12
 const SUB_STEP := 3.0     # metres between cross-sections of a ribbon
 const ACROSS := 5         # vertices across the ribbon
+const HEAD_FADE := 10.0   # metres over which a channel's head fades in (COLOR.a)
 
 var mesh_instance: MeshInstance3D
 var tier := 2                    # terrain tier (WorldLight)
@@ -133,8 +134,13 @@ func build(data, chains_in = null) -> void:
 				dz.append(lerpf(pz[q], pz[a1], f))
 				dy.append(lerpf(py[q], py[a1], f))
 				dh.append(lerpf(hw[q], hw[a1], f))
-				dc.append(cc[q].lerp(cc[a1], f))
+				dc.append(cc[q].lerp(cc[a1], f))   # alpha is set below: the head of a channel fades in
 				da.append(lerpf(along_pt[q], along_pt[a1], f))
+		for q in da.size():
+			var c0 := dc[q]
+			# a channel starts and ends as a trickle, not as a cut edge (the tail of a tributary lies under the trunk it joins)
+			c0.a = smoothstep(0.0, 1.0, clampf((da[q] - da[0]) / HEAD_FADE, 0.0, 1.0)) * smoothstep(0.0, 1.0, clampf((da[da.size() - 1] - da[q]) / HEAD_FADE, 0.0, 1.0))
+			dc[q] = c0
 		var base := verts.size()
 		var dn := dx.size()
 		for q in dn:

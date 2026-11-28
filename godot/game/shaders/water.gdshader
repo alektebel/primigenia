@@ -46,7 +46,16 @@ void fragment() {
 	}
 	// The foam line fades out into the shore instead of ending in the straight edge of a lake quad: with the old -0.3 m
 	// margin a flat quad over a gently sloping bank showed as a pale slab with square edges (INTEGRATION-QA bug 5).
-	alpha *= smoothstep(-0.06, 0.04, depth) * smoothstep(0.0, 0.6, shore);
+	// A lake quad is a flat plane at its routing level; where the ground falls away steeply under it (a pond cell on a cascade) the plane hangs in
+	// the air as a slab with a straight edge. Water deeper than 1 m over ground steeper than about 24 degrees fades out (look-1128, note cfdaf0).
+	float slab = 1.0;
+	if (wp.y > 0.5 && depth > 1.0 && inside) {
+		float dd = distance(wp, CAMERA_POSITION_WORLD);
+		float gx = tg_drawn(q + vec2(2.0, 0.0), dd, 0.0) - tg_drawn(q - vec2(2.0, 0.0), dd, 0.0);
+		float gz = tg_drawn(q + vec2(0.0, 2.0), dd, 0.0) - tg_drawn(q - vec2(0.0, 2.0), dd, 0.0);
+		slab = 1.0 - smoothstep(0.35, 0.5, length(vec2(gx, gz)) * 0.25) * smoothstep(1.0, 2.0, depth);
+	}
+	alpha *= smoothstep(-0.06, 0.04, depth) * smoothstep(0.0, 0.6, shore) * slab;
 	// Far sea fades into the sky's horizon colour: the plane is cut at the camera far plane (12 km) and the
 	// sky below the horizon is that colour, so no hard line shows in the far view.
 	vec3 ray = wp - CAMERA_POSITION_WORLD;
@@ -64,7 +73,7 @@ void fragment() {
 	ROUGHNESS = mix(w.roughness, 0.4, far_t);
 	SPECULAR = 0.5 * (1.0 - w.foam * 0.7);
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
-	alpha = mix(w.alpha, 1.0, far_t) * smoothstep(-0.06, 0.04, depth) * smoothstep(0.0, 0.6, shore);
+	alpha = mix(w.alpha, 1.0, far_t) * smoothstep(-0.06, 0.04, depth) * smoothstep(0.0, 0.6, shore) * slab;
 #else
 	vec3 disp = aerial(srgb_encode(tm(c)), wp, CAMERA_POSITION_WORLD);
 	disp = mix(disp, horizon_color(normalize(ray)), far_t);

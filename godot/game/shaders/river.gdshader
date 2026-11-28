@@ -14,6 +14,7 @@ render_mode ambient_light_disabled, specular_disabled, blend_mix, depth_draw_opa
 varying vec3 wp;
 varying vec2 st;
 varying vec3 cls;
+varying float head;   // COLOR.a: 0 at the very head of a channel, 1 after HEAD_FADE metres (rivers.gd)
 
 float rnoise(vec2 p) {
 	vec2 i = floor(p);
@@ -37,6 +38,7 @@ void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	st = UV;
 	cls = COLOR.rgb;
+	head = COLOR.a;
 }
 
 void fragment() {
@@ -66,6 +68,7 @@ void fragment() {
 		discard;
 	}
 	alpha *= 1.0 - smoothstep(0.5 + 0.4 * cls.x, 1.1 + 0.4 * cls.x, bed);   // never a floating edge
+	alpha *= head;
 #ifdef LIT_TIER
 	// look-1128 (I1-4): depth colour over the refracted bed, banks, foam and ripples that run downstream (water_look.gdshaderinc, the lab's water).
 	// The channel is deepest in the middle and shoals to the banks, which carry the foam rim; the ribbon fades only in its last 12 %.
@@ -87,7 +90,7 @@ void fragment() {
 	ROUGHNESS = w.roughness;
 	SPECULAR = 0.5 * (1.0 - w.foam * 0.7);
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
-	alpha = w.alpha * (1.0 - smoothstep(0.88, 1.0, abs(st.y))) * (1.0 - smoothstep(0.5 + 0.4 * cls.x, 1.1 + 0.4 * cls.x, bed));
+	alpha = w.alpha * (1.0 - smoothstep(0.88, 1.0, abs(st.y))) * (1.0 - smoothstep(0.5 + 0.4 * cls.x, 1.1 + 0.4 * cls.x, bed)) * head;
 #else
 	vec3 disp = aerial(srgb_encode(tm(c)), wp, CAMERA_POSITION_WORLD);
 	ALBEDO = display_out(disp);
