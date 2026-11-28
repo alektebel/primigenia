@@ -1094,6 +1094,7 @@ fight-matrix-cover:
 	python3 tools/fightmatrix/cover.py
 fight-matrix: $(BUILD)/fight_matrix fight-matrix-cover
 	nice -n 10 ./$(BUILD)/fight_matrix
+	python3 tools/fightmatrix/before_after.py >/dev/null
 fight-matrix-test: $(BUILD)/fight_matrix
 	python3 tools/fightmatrix/test_cover.py
 	nice -n 10 ./$(BUILD)/fight_matrix --selftest

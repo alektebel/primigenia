@@ -177,23 +177,53 @@ func run(t) -> void:
 	# --- MT6: the card writes exactly one row, the A/B pick exactly one
 	sc1.matrix_load(0)
 	t.eq(MatrixData.read_labels().size(), 0, "no labels yet")
+	sc1.m_questions_dir = base.path_join("q")
 	sc1.handle_key(KEY_ENTER)
-	t.check(sc1.m_card_open, "Enter opens the result card")
-	sc1.handle_key(KEY_S)
-	t.eq(MatrixData.read_labels().size(), 0, "S with nothing rated writes nothing")
+	t.check(sc1.m_card_open, "Enter opens the questions")
+	t.check(sc1.card_text().contains("Did it look good?") and sc1.card_text().contains("R restart"), "question 1 is shown alone, with R restart")
+	t.eq(MatrixData.read_labels().size(), 0, "no row before an answer")
 	sc1.handle_key(KEY_3)
+	t.eq(int(sc1.m_card.q), 1, "an answer moves to the next question")
+	t.check(sc1.card_text().contains("Did it feel good?") and not sc1.card_text().contains("Did it look good?"), "one question at a time")
 	sc1.handle_key(KEY_2)
 	sc1.handle_key(KEY_4)
-	t.eq(int(sc1.m_card.looks), 3, "1-3 sets looks")
-	t.eq(int(sc1.m_card.felt), 4, "1-4 sets felt")
+	t.eq(int(sc1.m_card.felt), 4, "question 3: hopeless")
+	t.check(sc1.card_text().contains("What was off?") and sc1.card_text().contains("7  other"), "question 4 lists what was off")
+	sc1.handle_key(KEY_3)
+	t.eq(str(sc1.m_card.off), "hits", "question 4: hits")
+	t.check(sc1.m_typing, "question 5 is typed")
 	sc1.m_card["note"] = "scout is too slow"
-	sc1.handle_key(KEY_S)
+	var en := InputEventKey.new()
+	en.keycode = KEY_ENTER
+	en.pressed = true
+	sc1._unhandled_input(en)
 	var rows := MatrixData.read_labels()
-	t.eq(rows.size(), 1, "S writes exactly one row")
+	t.eq(rows.size(), 1, "Enter on the text sends: exactly one row")
 	var r: Dictionary = rows[0]
-	t.check(str(r.id) == ids[0] and int(r.looks) == 3 and int(r.feels) == 2 and int(r.felt) == 4 and str(r.note) == "scout is too slow" and str(r.mode) == "play" and int(r.seed) == 1, "the row: id, looks, feels, felt, note, mode, seed")
+	t.check(str(r.id) == ids[0] and int(r.looks) == 3 and int(r.feels) == 2 and int(r.felt) == 4 and str(r.off) == "hits" and str(r.note) == "scout is too slow" and str(r.mode) == "play" and int(r.seed) == 1, "the row: id, looks yes, feels so-so, felt, off, note, mode, seed")
 	t.check(r.has("tuning") and r.has("date") and r.has("build_sha") and r.has("ab") and r.has("tier"), "and tuning, date, build sha, ab and the intended tier")
-	t.check(not sc1.m_card_open, "saving closes the card")
+	t.check(not sc1.m_card_open, "sending closes the card")
+	var al := FileAccess.get_file_as_string(base.path_join("q").path_join("answers.jsonl")).strip_edges().split("\n")
+	t.eq(al.size(), 5, "five answers went to the questions system")
+	var a0: Dictionary = JSON.parse_string(al[0])
+	t.check(str(a0.id).begins_with("mx-%s-s1-" % ids[0]) and str(a0.note).contains("seed 1") and str(a0.note).contains("tier"), "each answer carries the scenario, tier and seed")
+	var pr := OS.execute("python3", PackedStringArray([ProjectSettings.globalize_path("res://").path_join("../tools/feedback/questions.py"), "--dir", base.path_join("q"), "pull-answers"]), [], true)
+	t.eq(pr, 0, "questions.py pull-answers reads them")
+	# Esc on the text question skips it; R restarts and still saves what was answered
+	sc1.handle_key(KEY_ENTER)
+	sc1.handle_key(KEY_1)
+	sc1.handle_key(KEY_1)
+	sc1.handle_key(KEY_1)
+	sc1.handle_key(KEY_1)
+	sc1.handle_key(KEY_ESCAPE)
+	t.eq(MatrixData.read_labels().size(), 2, "Esc skips the text and saves one row")
+	sc1.handle_key(KEY_ENTER)
+	sc1.handle_key(KEY_2)
+	sc1.session.stage.step_ticks(5)
+	sc1.handle_key(KEY_R)
+	t.check(not sc1.m_card_open and int(sc1.session.stage.cur.tick) == 0, "R restarts the scenario from the card")
+	rows = MatrixData.read_labels()
+	t.eq(rows.size(), 3, "and keeps what was answered, one row")
 	# the A/B flow through the tuning registry's swap: run 1 under A, run 2 under B, then the prompt
 	var reg = Dev.tuning
 	t.check(reg != null, "the tuning registry exists")
@@ -220,17 +250,17 @@ func run(t) -> void:
 	sc1.m_ab = "pick"
 	sc1.handle_key(KEY_B)
 	rows = MatrixData.read_labels()
-	t.eq(rows.size(), 2, "an A/B pick writes exactly one row")
-	t.eq(str(rows[1].ab), "B", "and it is the pick")
+	t.eq(rows.size(), 4, "an A/B pick writes exactly one row")
+	t.eq(str(rows[3].ab), "B", "and it is the pick")
 	sc1.m_card_kind = "ab"
 	sc1.m_card_open = true
 	sc1.handle_key(KEY_EQUAL)
-	t.eq(MatrixData.read_labels().size(), 3, "= (no difference) writes one row")
-	t.eq(str(MatrixData.read_labels()[2].ab), "=", "marked =")
+	t.eq(MatrixData.read_labels().size(), 5, "= (same) writes one row")
+	t.eq(str(MatrixData.read_labels()[4].ab), "=", "marked =")
 	sc1.queue_free()
 	await Engine.get_main_loop().process_frame
 	# the ratings survive a restart: a new scene reads the same file
-	t.eq(MatrixData.read_labels().size(), 3, "the ratings survive a restart")
+	t.eq(MatrixData.read_labels().size(), 5, "the ratings survive a restart")
 	# --- MT7: the intended vs felt table
 	var tiers := {}
 	for sc in MatrixData.all_scenarios(data):

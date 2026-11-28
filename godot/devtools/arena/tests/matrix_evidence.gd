@@ -74,8 +74,8 @@ func _run() -> void:
 		sc.session.stage.step_ticks(1)
 		sc._process(0.1)
 	sc.handle_key(KEY_ENTER)
+	sc.m_questions_dir = ProjectSettings.globalize_path("user://matrix-evidence-q")
 	sc.handle_key(KEY_3)
-	sc.handle_key(KEY_2)
 	(await _grab(sc, false)).save_jpg(out.path_join("card.jpg"), 0.88)
 	# the A/B prompt
 	sc.m_card_open = false

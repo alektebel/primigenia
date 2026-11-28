@@ -41,7 +41,7 @@ var m_result := {}                   # social: {act, result} as the events said
 var m_prev_active := false
 var m_card_open := false
 var m_card_kind := "rate"            # "rate" | "ab"
-var m_card := {"looks": 0, "feels": 0, "felt": 0, "note": "", "row": 0}
+var m_card := {"q": 0, "looks": 0, "feels": 0, "felt": 0, "off": "", "note": "", "answered": 0}
 var m_typing := false
 var m_card_msg := ""
 var m_card_msg_until := 0
@@ -879,7 +879,7 @@ func matrix_header() -> String:
 		for f in sc.foes:
 			labels.append("%s%s" % [str(f.label), " (stand-in)" if bool(f.get("standin", false)) else ""])
 		out.append("foe: %s   allies: %d%s" % [", ".join(labels), int(sc.allies.siblings), " (a friend stands in as a sibling)" if bool(sc.allies.get("friend_standin", false)) else ""])
-	out.append("%s   seed %d   tuning %s%s" % ["WATCH (decent bot)" if m_watch else "PLAY", m_seed, matrix_tuning(), "   A/B: %s" % m_ab if m_ab != "" else ""])
+	out.append("R restart   Tab next   Enter questions\n%s   seed %d   tuning %s%s" % ["WATCH (decent bot)" if m_watch else "PLAY", m_seed, matrix_tuning(), "   A/B: %s" % m_ab if m_ab != "" else ""])
 	if str(sc.kind) == "social":
 		var ex: Dictionary = sc.expect
 		out.append("pass if: %s%s   (now: %s)" % [str(ex.result), (": " + str(ex.reason)) if str(ex.reason) != "" else "", social_state()])
@@ -944,7 +944,7 @@ func _matrix_resolve(text: String) -> void:
 	else:
 		m_card_open = true
 		m_card_kind = "rate"
-		m_card = {"looks": 0, "feels": 0, "felt": 0, "note": "", "row": 0}
+		m_card = _new_card()
 
 # --- keys ----------------------------------------------------------------------------------------------------------------------------
 
@@ -958,7 +958,7 @@ func _matrix_key(k: int) -> bool:
 		KEY_ENTER, KEY_KP_ENTER:
 			m_card_open = true
 			m_card_kind = "rate"
-			m_card = {"looks": 0, "feels": 0, "felt": 0, "note": "", "row": 0}
+			m_card = _new_card()
 		KEY_W:
 			m_watch = not m_watch
 			matrix_load(m_i)
@@ -980,7 +980,44 @@ func _matrix_key(k: int) -> bool:
 			return false
 	return true
 
-## The card: Up/Down move between looks, feels, felt and the note; 1-3 (1-4 for felt) set a row; S saves; Enter types the note; Esc closes. The A/B prompt: A, B or =.
+func _new_card() -> Dictionary:
+	return {"q": 0, "looks": 0, "feels": 0, "felt": 0, "off": "", "note": "", "answered": 0}
+
+const OFF := ["nothing", "movement", "hits", "timing", "camera", "AI", "other"]
+const YES := ["no", "so-so", "yes"]
+
+## The questions of one scenario, one at a time (docs/godot/DEVTOOLS.md question cards): {key, text, options}. Social scenarios word the first two their own way.
+func matrix_questions() -> Array:
+	var social: bool = not m_list.is_empty() and str(m_list[m_i].kind) == "social"
+	return [
+		{"key": "looks", "text": "Did the befriending read clearly?" if social else "Did it look good?", "options": ["no", "so-so", "yes"]},
+		{"key": "feels", "text": "Did the recruit feel right?" if social else "Did it feel good?", "options": ["no", "so-so", "yes"]},
+		{"key": "felt", "text": "How hard did it feel?", "options": ["easy", "fair", "hard", "hopeless"]},
+		{"key": "off", "text": "What was off?", "options": OFF},
+		{"key": "note", "text": "Anything else? (Enter sends, Esc skips)", "options": []}]
+
+## One answer: stored in the card, and appended to the questions system's answers.jsonl so `questions.py pull-answers` sees it.
+func _card_answer(q: Dictionary, option: int, text: String) -> void:
+	var sc: Dictionary = m_list[m_i]
+	if str(q.key) == "looks" or str(q.key) == "feels":
+		m_card[q.key] = option                    # no 1, so-so 2, yes 3: the scale of labels.json
+	elif str(q.key) == "felt":
+		m_card["felt"] = option
+	elif str(q.key) == "off":
+		m_card["off"] = OFF[option - 1]
+	else:
+		m_card["note"] = text
+	m_card["answered"] = int(m_card.answered) + 1
+	var Q = preload("res://devtools/questions/question_store.gd")
+	var label: String = str(q.options[option - 1]) if option >= 1 and option <= q.options.size() else ""
+	var ans: Dictionary = {"id": "mx-%s-s%d-%s" % [str(sc.id), m_seed, str(q.key)], "option": option, "label": label, "text": text, "answered": Time.get_datetime_string_from_system(false),
+		"tick": int(session.stage.cur.get("tick", 0)), "options": {}, "screenshot": "",
+		"note": "%s | tier %s | seed %d | tuning %s | %s | Q: %s" % [str(sc.id), str(sc.get("tier", "-")), m_seed, matrix_tuning(), "watch" if m_watch else "play", str(q.text)]}
+	Q.append_answer(m_questions_dir if m_questions_dir != "" else Q.questions_dir(), ans)
+
+var m_questions_dir := ""            # tests
+
+## The card, one question at a time: number keys answer, the last one is typed (Enter sends, Esc skips). R restarts the scenario, Esc closes. The A/B prompt: A, B or =.
 func _card_key(k: int) -> bool:
 	if m_card_kind == "ab":
 		match k:
@@ -988,50 +1025,55 @@ func _card_key(k: int) -> bool:
 				matrix_save_ab("A")
 			KEY_B:
 				matrix_save_ab("B")
-			KEY_EQUAL, KEY_0:
+			KEY_EQUAL, KEY_0, KEY_S:
 				matrix_save_ab("=")
+			KEY_R:
+				m_card_open = false
+				m_ab = ""
+				matrix_load(m_i)
 			KEY_ESCAPE:
 				m_card_open = false
 				m_ab = ""
-			_:
-				return true
 		return true
-	match k:
-		KEY_ESCAPE:
-			m_card_open = false
-		KEY_UP:
-			m_card["row"] = posmod(int(m_card.row) - 1, 4)
-		KEY_DOWN:
-			m_card["row"] = posmod(int(m_card.row) + 1, 4)
-		KEY_1, KEY_2, KEY_3, KEY_4:
-			var v := k - KEY_0
-			var row := int(m_card.row)
-			if row < 2 and v <= 3:
-				m_card["looks" if row == 0 else "feels"] = v
-				m_card["row"] = row + 1
-			elif row == 2:
-				m_card["felt"] = v
-				m_card["row"] = 3
-		KEY_ENTER, KEY_KP_ENTER:
-			if int(m_card.row) == 3:
-				m_typing = not m_typing
-			else:
-				m_card["row"] = int(m_card.row) + 1
-		KEY_S:
+	if k == KEY_R:
+		if int(m_card.answered) > 0:
 			matrix_save_rating()
-		KEY_W:
+		m_card_open = false
+		m_typing = false
+		matrix_load(m_i)
+		return true
+	var qs := matrix_questions()
+	var qi := int(m_card.q)
+	if k == KEY_ESCAPE:
+		if qi < qs.size() - 1:
+			if int(m_card.answered) > 0:
+				matrix_save_rating()
 			m_card_open = false
-			m_watch = not m_watch
-			matrix_load(m_i)
-		_:
-			pass
+		else:
+			matrix_save_rating()               # Esc on the free-text question skips it
+		return true
+	if qi >= qs.size() - 1:
+		return true                                   # the free-text question: typing is handled in _unhandled_input
+	var v := k - KEY_0
+	if v >= 1 and v <= (qs[qi].options as Array).size():
+		_card_answer(qs[qi], v, "")
+		m_card["q"] = qi + 1
+		if int(m_card.q) == qs.size() - 1:
+			m_typing = true
 	return true
 
 func _unhandled_input(ev: InputEvent) -> void:
-	if matrix_on and m_typing and ev is InputEventKey and (ev as InputEventKey).pressed:
+	if matrix_on and m_typing and m_card_open and ev is InputEventKey and (ev as InputEventKey).pressed:
 		var e := ev as InputEventKey
-		if e.keycode == KEY_ENTER or e.keycode == KEY_KP_ENTER or e.keycode == KEY_ESCAPE:
+		if e.keycode == KEY_ENTER or e.keycode == KEY_KP_ENTER:
 			m_typing = false
+			var qs := matrix_questions()
+			if str(m_card.note) != "":
+				_card_answer(qs[qs.size() - 1], 0, str(m_card.note))
+			matrix_save_rating()
+		elif e.keycode == KEY_ESCAPE:
+			m_typing = false
+			matrix_save_rating()
 		elif e.keycode == KEY_BACKSPACE:
 			m_card["note"] = str(m_card.note).left(maxi(0, str(m_card.note).length() - 1))
 		elif e.unicode >= 32 and str(m_card.note).length() < 140:
@@ -1047,29 +1089,31 @@ func _row_base(sc: Dictionary) -> Dictionary:
 		"mode": "watch" if m_watch else "play", "looks": 0, "feels": 0, "felt": 0, "ab": "", "note": "", "result": m_resolved,
 		"date": Time.get_datetime_string_from_system(false), "build_sha": MatrixData.build_sha()}
 
-## One row for the rating on the card (looks, feels, felt, note). Returns "" or why it was not saved.
+## One row for the answers given so far (looks, feels, felt, what was off, note). Returns "" or why it was not saved.
 func matrix_save_rating() -> String:
-	if int(m_card.looks) < 1 or int(m_card.feels) < 1 or int(m_card.felt) < 1:
-		m_card_msg = "rate looks (1-3), feels (1-3) and felt (1-4) first"
-		m_card_msg_until = Time.get_ticks_msec() + 3000
-		return m_card_msg
+	if int(m_card.answered) == 0:
+		m_card_open = false
+		return "nothing answered"
 	var sc: Dictionary = m_list[m_i]
 	var row := _row_base(sc)
 	row["looks"] = int(m_card.looks)
 	row["feels"] = int(m_card.feels)
 	row["felt"] = int(m_card.felt)
+	row["off"] = str(m_card.off)
 	row["note"] = str(m_card.note)
 	var err := MatrixData.append_label(row)
+	m_card_open = false
+	m_typing = false
 	if err != "":
 		m_card_msg = err
 		return err
 	m_rows_written += 1
-	m_card_open = false
+	m_card = _new_card()
 	var intended := str(sc.get("tier", ""))
-	if intended != "":
-		say("intended %s, you felt %s" % [MatrixData.TIER_NAME.get(intended, intended), MatrixData.FELT[int(m_card.felt) - 1]])
+	if intended != "" and int(row.felt) > 0:
+		say("intended %s, you felt %s   (R restart, Tab next)" % [MatrixData.TIER_NAME.get(intended, intended), MatrixData.FELT[int(row.felt) - 1]])
 	else:
-		say("saved")
+		say("saved   (R restart, Tab next)")
 	return ""
 
 ## One row for an A/B pick: "A", "B" or "=" (no difference).
@@ -1083,6 +1127,7 @@ func matrix_save_ab(pick: String) -> String:
 	if err != "":
 		m_card_msg = err
 		return err
+	_card_answer({"key": "ab", "text": "A, B or same?", "options": ["A", "B", "same"]}, ["A", "B", "="].find(pick) + 1, "")
 	m_rows_written += 1
 	m_card_open = false
 	m_ab = ""
@@ -1108,19 +1153,24 @@ func card_text() -> String:
 		lines.append("A/B   %s   seed %d" % [str(sc.id), m_seed])
 		lines.append("A: %s" % str(m_ab_text.get("A", "-")))
 		lines.append("B: %s" % str(m_ab_text.get("B", "-")))
-		lines.append("press A or B for the better one, = for no difference, Esc to skip")
+		lines.append("Which was better?   A   B   = same        R restart   Esc skip")
 		return "\n".join(lines)
 	var mark := MatrixData.standin_text(sc)
 	lines.append("%s%s   %s" % [str(sc.id), ("   " + mark) if mark != "" else "", str(sc.title)])
 	if m_resolved != "":
 		lines.append("result: %s" % m_resolved)
-	var names := ["looks   1 bad   2 ok   3 good", "feels   1 bad   2 ok   3 good", "felt    1 easy   2 fair   3 hard   4 hopeless"]
-	var keys := ["looks", "feels", "felt"]
-	for i in 3:
-		var v := int(m_card[keys[i]])
-		lines.append("%s %s   [%s]" % [">" if int(m_card.row) == i else " ", names[i], str(v) if v > 0 else "-"])
-	lines.append("%s note: %s%s" % [">" if int(m_card.row) == 3 else " ", str(m_card.note), "_" if m_typing else ""])
-	lines.append("Up/Down row   1-4 set   Enter (note) types   S saves   W play/watch   Esc closes")
+	var qs := matrix_questions()
+	var qi := int(m_card.q)
+	lines.append("")
+	lines.append("Question %d of %d:  %s" % [qi + 1, qs.size(), str(qs[qi].text)])
+	if qi < qs.size() - 1:
+		var opts: Array = qs[qi].options
+		for i in opts.size():
+			lines.append("   %d  %s" % [i + 1, str(opts[i])])
+	else:
+		lines.append("   > %s_" % str(m_card.note))
+	lines.append("")
+	lines.append("R restart   Esc close")
 	if Time.get_ticks_msec() < m_card_msg_until:
 		lines.append("!! " + m_card_msg)
 	return "\n".join(lines)

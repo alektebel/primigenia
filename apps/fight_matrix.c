@@ -348,12 +348,12 @@ typedef struct {
     double gap_sum;int gap_n;float gap_min;
     int winds,wind_ticks,wind_faced,wind_visible;
     int stuck;
-    int ep_n,ep_flag,ep_push,ep_back,ep_over,ep_flee;   /* attack-order episodes; flagged (gap grew, no damage, foe not running away); by cause; ep_flee = the foe was fleeing (not the bug) */
+    int ep_n,ep_flag,ep_push,ep_back,ep_over,ep_flee,ep_fear,ep_dodge,ep_step;   /* attack-order episodes; flagged (gap grew, no damage, foe not running away); by cause; ep_flee = the foe was fleeing (not the bug) */
     int moves_started;
     uint64_t hash;
 } Run;
 typedef struct { float px,py,fx,fy;int n,hits,guard; } StuckWatch;
-typedef struct { int open,start_tick,started_move,moved_done,foe_fled;float gap0,foe_x0,foe_z0,pl_x0,pl_z0;float dmg;int foe_id; } Ep;
+typedef struct { int open,start_tick,started_move,moved_done,foe_fled,p_feared,foe_dodged,foe_stepped;float gap0,foe_x0,foe_z0,pl_x0,pl_z0;float dmg;int foe_id; } Ep;
 
 static void ep_close(Run *r,Ep *e,const CpStageWorld *w){
     if(!e->open)return;
@@ -362,13 +362,17 @@ static void ep_close(Run *r,Ep *e,const CpStageWorld *w){
     if(e->dmg>0.f||w->active<0)return;
     const float gap1=surf_gap(w),grow=gap1-e->gap0;
     if(grow<1.0f)return;
-    if(e->foe_fled){r->ep_flee++;return;}      /* the foe ran away on its own order: the gap grew because it fled */
+    if(e->foe_fled){r->ep_flee++;return;}
+    if(e->p_feared){r->ep_fear++;return;}      /* a roar made the player run (fear status): the control move working, not a push */
+    if(e->foe_dodged){r->ep_dodge++;return;}
+    if(e->foe_stepped){r->ep_step++;return;}   /* the foe was strafing or stepping back (the face-off spacing, the hurt retreat): it left, nothing pushed it */   /* the foe's dodge or lunge took it out of reach: a miss, not a push */      /* the foe ran away on its own order: the gap grew because it fled */
     r->ep_flag++;
     const CpCombatCreature *a=&w->combat.c[0],*c=&w->combat.c[1];
     /* the foe's displacement away from where the player was, and the player's own displacement away from the foe */
     float ux=e->foe_x0-e->pl_x0,uy=e->foe_z0-e->pl_z0;const float l=hypotf(ux,uy);if(l>1e-4f){ux/=l;uy/=l;}
     const float foe_away=(c->x-e->foe_x0)*ux+(c->y-e->foe_z0)*uy;
     const float pl_away=-((a->x-e->pl_x0)*ux+(a->y-e->pl_z0)*uy);
+    if(getenv("FM_WHY"))fprintf(stderr,"flag: grow %.2f foe_away %.2f pl_away %.2f foe move %d verb %d fo_mode %d kb %.2f,%.2f hurt %d | me move %d\n",grow,foe_away,pl_away,c->move,c->verb,c->fo_mode,c->kbx,c->kby,c->hurt_t,a->move);
     if(foe_away>=0.5f*grow)r->ep_push++;
     else if(pl_away>=0.5f*grow)r->ep_back++;
     else r->ep_over++;
@@ -422,6 +426,9 @@ static void run_fight(const Fight *f,int bot,uint32_t seed,Run *r,int trace){
             if(ep.open){
                 ep.dmg+=dealt;
                 if(c->verb==CB_V_FLEE||c->fo_mode==CB_FO_FLEE)ep.foe_fled=1;
+                if(a->fear_t>0)ep.p_feared=1;
+                if(c->verb==CB_V_MOVE)ep.foe_stepped=1;
+                if(c->move>=0&&(CP_COMBAT_MOVES[c->move].flags&CB_F_DASH))ep.foe_dodged=1;
                 if(a->move>=0&&prev_move!=a->move&&!(CP_COMBAT_MOVES[a->move].flags&CB_F_SELF)){ep.started_move=1;r->moves_started++;}
                 const int move_done=ep.started_move&&a->move<0&&a->phase==CB_PH_IDLE;
                 if(!p_attacking||move_done||t-ep.start_tick>=30||dealt>0.f)ep_close(r,&ep,&W);
@@ -483,7 +490,7 @@ typedef struct {
     long hits_given[B_COUNT],hits_taken[B_COUNT];double dmg_given[B_COUNT],dmg_taken[B_COUNT];
     double gap_sum[B_COUNT];long gap_n[B_COUNT];float gap_min[B_COUNT];
     long winds[B_COUNT],wind_ticks[B_COUNT],wind_faced[B_COUNT],wind_visible[B_COUNT];
-    long ep_n[B_COUNT],ep_flag[B_COUNT],ep_push[B_COUNT],ep_back[B_COUNT],ep_over[B_COUNT],ep_flee[B_COUNT];int runs_with_flag[B_COUNT];
+    long ep_n[B_COUNT],ep_flag[B_COUNT],ep_push[B_COUNT],ep_back[B_COUNT],ep_over[B_COUNT],ep_flee[B_COUNT],ep_fear[B_COUNT],ep_dodge[B_COUNT],ep_step[B_COUNT];int runs_with_flag[B_COUNT];
     uint64_t hash;
 } Stats;
 typedef struct {
@@ -508,7 +515,7 @@ static void stats_add(Stats *s,int bt,const Run *r){
     s->hits_given[bt]+=r->hits_given;s->hits_taken[bt]+=r->hits_taken;s->dmg_given[bt]+=r->dmg_given;s->dmg_taken[bt]+=r->dmg_taken;
     s->gap_sum[bt]+=r->gap_sum;s->gap_n[bt]+=r->gap_n;if(r->gap_min<s->gap_min[bt])s->gap_min[bt]=r->gap_min;
     s->winds[bt]+=r->winds;s->wind_ticks[bt]+=r->wind_ticks;s->wind_faced[bt]+=r->wind_faced;s->wind_visible[bt]+=r->wind_visible;
-    s->ep_n[bt]+=r->ep_n;s->ep_flag[bt]+=r->ep_flag;s->ep_push[bt]+=r->ep_push;s->ep_back[bt]+=r->ep_back;s->ep_over[bt]+=r->ep_over;s->ep_flee[bt]+=r->ep_flee;
+    s->ep_n[bt]+=r->ep_n;s->ep_flag[bt]+=r->ep_flag;s->ep_push[bt]+=r->ep_push;s->ep_back[bt]+=r->ep_back;s->ep_over[bt]+=r->ep_over;s->ep_flee[bt]+=r->ep_flee;s->ep_fear[bt]+=r->ep_fear;s->ep_dodge[bt]+=r->ep_dodge;s->ep_step[bt]+=r->ep_step;
     if(r->ep_flag)s->runs_with_flag[bt]++;
 }
 static int cmp_int(const void *a,const void *b){return *(const int *)a-*(const int *)b;}
@@ -737,12 +744,12 @@ static void emit_bot(FILE *o,const Stats *s,int b,const Verdict *v){
     fprintf(o,"\"%s\":{\"runs\":%d,\"win_pct\":%.1f,\"death_pct\":%.1f,\"escape_pct\":%.1f,\"median_fight_s\":%.1f,\"mean_fight_s\":%.1f,\"contact_pct\":%.1f,"
         "\"hits_given\":%.2f,\"hits_taken\":%.2f,\"dmg_given\":%.1f,\"dmg_taken\":%.1f,\"mean_gap_m\":%.2f,\"min_gap_m\":%.2f,"
         "\"windups\":%ld,\"windup_ticks_mean\":%.2f,\"windup_faced_pct\":%.1f,\"windup_visible_pct\":%.1f,"
-        "\"attack_orders\":%ld,\"push_orders_foe_fleeing\":%ld,\"push_orders\":%ld,\"push_foe\":%ld,\"push_player_back\":%ld,\"push_overshoot\":%ld,\"runs_with_push\":%d}",
+        "\"attack_orders\":%ld,\"push_orders_foe_fleeing\":%ld,\"push_explained_fear\":%ld,\"push_explained_foe_dodge\":%ld,\"push_explained_foe_step\":%ld,\"push_orders\":%ld,\"push_foe\":%ld,\"push_player_back\":%ld,\"push_overshoot\":%ld,\"runs_with_push\":%d}",
         BOT_NAME[b],n,v->win[b],pct(s->deaths[b],n),pct(s->escapes[b],n),s->dur_med[b]/10.0,s->dur_n[b]?s->dur_sum[b]/s->dur_n[b]/10.0:0.0,pct(s->contact[b],n),
         n?(double)s->hits_given[b]/n:0.0,n?(double)s->hits_taken[b]/n:0.0,n?s->dmg_given[b]/n:0.0,n?s->dmg_taken[b]/n:0.0,
         s->gap_n[b]?s->gap_sum[b]/(double)s->gap_n[b]:0.0,s->gap_min[b]>1e8f?0.0:(double)s->gap_min[b],
         s->winds[b],s->winds[b]?(double)s->wind_ticks[b]/(double)s->winds[b]:0.0,s->winds[b]?100.0*s->wind_faced[b]/(double)s->winds[b]:0.0,s->winds[b]?100.0*s->wind_visible[b]/(double)s->winds[b]:0.0,
-        s->ep_n[b],s->ep_flee[b],s->ep_flag[b],s->ep_push[b],s->ep_back[b],s->ep_over[b],s->runs_with_flag[b]);
+        s->ep_n[b],s->ep_flee[b],s->ep_fear[b],s->ep_dodge[b],s->ep_step[b],s->ep_flag[b],s->ep_push[b],s->ep_back[b],s->ep_over[b],s->runs_with_flag[b]);
 }
 static int push_scenario(const Stats *s){   /* the owner's bug shows in this scenario: attack orders that ended with the gap grown and no damage */
     long flag=0;int runs=0,n=0;
@@ -780,7 +787,7 @@ static void write_json(const char *path,FightRes *fr,int nf,SocialRes *sr,int ns
 static void write_md(const char *path,FightRes *fr,int nf,SocialRes *sr,int ns,int seeds,double secs){
     FILE *o=fopen(path,"w");if(!o){perror(path);exit(2);}
     int ran=0,drop=0,needs=0,tier_bad=0,push_sc=0,stand=0;long ep_flag_all=0,ep_all=0;int push_runs=0,runs_all=0;
-    int by_cause[3]={0,0,0};long flee_all=0;
+    int by_cause[3]={0,0,0};long flee_all=0,fear_all=0,dodge_all=0,step_all=0;
     for(int i=0;i<nf;i++){
         if(fr[i].f.standin)stand++;
         if(!fr[i].ran){needs++;continue;}
@@ -789,7 +796,7 @@ static void write_md(const char *path,FightRes *fr,int nf,SocialRes *sr,int ns,i
         char fl[240];flag_text(&fr[i].f,&fr[i].v,fl,sizeof fl);
         if(fl[0]&&!fr[i].v.drop[0])tier_bad++;
         if(push_scenario(&fr[i].s))push_sc++;
-        for(int b=0;b<B_ESCAPE;b++){flee_all+=fr[i].s.ep_flee[b];ep_flag_all+=fr[i].s.ep_flag[b];ep_all+=fr[i].s.ep_n[b];push_runs+=fr[i].s.runs_with_flag[b];runs_all+=fr[i].s.runs[b];
+        for(int b=0;b<B_ESCAPE;b++){flee_all+=fr[i].s.ep_flee[b];fear_all+=fr[i].s.ep_fear[b];dodge_all+=fr[i].s.ep_dodge[b];step_all+=fr[i].s.ep_step[b];ep_flag_all+=fr[i].s.ep_flag[b];ep_all+=fr[i].s.ep_n[b];push_runs+=fr[i].s.runs_with_flag[b];runs_all+=fr[i].s.runs[b];
             by_cause[0]+=(int)fr[i].s.ep_push[b];by_cause[1]+=(int)fr[i].s.ep_back[b];by_cause[2]+=(int)fr[i].s.ep_over[b];}
     }
     fprintf(o,"# Fight matrix pre-pass (LL-2)\n\n");
@@ -801,8 +808,8 @@ static void write_md(const char *path,FightRes *fr,int nf,SocialRes *sr,int ns,i
     fprintf(o,"- Tier mismatches among the %d kept: **%d**. A mismatch is reported, not tuned.\n",ran-drop,tier_bad);
     fprintf(o,"- **\"Attack pushes the foe away instead of hitting\"** (an attack order of the masher, decent or skilled bot that ends with the gap grown by 1 m or more and no damage dealt): "
         "**%d of %d** runnable fight scenarios show it in at least 10%% of the runs; %ld of %ld attack orders (%.1f%%) end that way, in %d of %d runs (%.1f%%). "
-        "Cause by displacement: the foe moved away %d, the player moved away %d, overshoot or other %d. A further %ld orders also ended with the gap grown and no damage, but the foe was fleeing on its own order (chase-downs): not counted.\n",
-        push_sc,ran,ep_flag_all,ep_all,ep_all?100.0*(double)ep_flag_all/(double)ep_all:0.0,push_runs,runs_all,runs_all?100.0*push_runs/runs_all:0.0,by_cause[0],by_cause[1],by_cause[2],flee_all);
+        "Cause by displacement: the foe moved away %d, the player moved away %d, overshoot or other %d. A further %ld orders also ended with the gap grown and no damage, but the foe was fleeing on its own order (chase-downs): not counted. Explained, not counted: %ld ended with the player feared by a roar (the control move working) %ld with the foe dodging or lunging out of reach (a miss) and %ld with the foe strafing or stepping back (face-off spacing, hurt retreat).\n",
+        push_sc,ran,ep_flag_all,ep_all,ep_all?100.0*(double)ep_flag_all/(double)ep_all:0.0,push_runs,runs_all,runs_all?100.0*push_runs/runs_all:0.0,by_cause[0],by_cause[1],by_cause[2],flee_all,fear_all,dodge_all,step_all);
     int s_ok=0,s_drop=0,s_mis=0;for(int i=0;i<ns;i++){if(sr[i].dropped)s_drop++;else if(sr[i].mismatch)s_mis++;else s_ok++;}
     fprintf(o,"- Social scenarios: **%d**; pass condition met in all seeds: %d; dropped: %d; result differs from the intended one: **%d**.\n\n",ns,s_ok,s_drop,s_mis);
     fprintf(o,"## Fight scenarios\n\n| id | title | intended | measured | decent | skilled | masher | gap | escape | median s | push %% runs | status | tier check |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
