@@ -1,56 +1,65 @@
 # Status
 
-Updated 2026-11-27, end of session 2 (the owner is shutting the PC down). This file is rewritten at the end of every session and kept to one page. **Resume rule:** stop at 93 % of the weekly Claude quota and resume from this file. Older history: git log of this file.
+Updated 2026-11-28, end of session 3 (resume tomorrow). Rewritten at the end of every session; keep it to one page. Older history: git log of this file. (The 93 % quota stop was dropped by the owner on 2026-11-28.)
 
-## Focus: the alpha (A177, A178), `docs/plans/alpha.md`
-Prologue on the dressed valley plus the first biome (the desert past the pass, A182), 45-60 min, a private itch.io build after the owner's fast-mode fun gate on Linux. The Windows/mingw build comes only after that gate (A181). Pillars: `docs/VISION.md` (draft for the owner to mark up).
+## First thing tomorrow: finish the big merge into main
+`lab/loop-lab-1` **4c2932a0** holds everything finished, and the owner approved merging all of it into main ("merge everything that could be needed to merge"). It contains:
+- FL2 nest, FL4 grazer beats and FL7 siblings, slots, recruit/disband and the right-side portrait panel (AL-3);
+- the loop lab, LL-1: fight arena, song arena (sing a 3-note echo, Tab, keys 1-3), recruit with U;
+- own-species recruiting (a sent-home sibling recalled with U; kin join on U without a song);
+- the C trees (`look/painted-1`, style C, A189) around the arenas and in the valley;
+- I1-2 realistic ground (which carries `dev/alpha-tools` --fast and `make bench`, `look/i1-1-tier`, and plan/i1);
+- plan/pack-roles.
 
-## Look decided this session (A179-A182, A189)
-- Trees use **style C, "natural painted"**: B's crown shapes with natural colours and bark. Reference build: `lab/tree-style-approved` 1837b0be (rounds 4+ on lab/tree-style 5fc88fba were not seen by the owner and are not adopted).
-- **Grass and ground stay realistic** (the forest round-2 look); painted grass is off.
-- Paused: painted-2 (`look/painted-2` be848bb4). Reusable parts: wind gust fronts, tonemap switch, drifts, flowers, tuft mesh, tools.
-- Plans on main: `docs/plans/painted-world.md` (Fable, PW-1..6).
+**Steps:**
+1. Rerun the gates on 4c2932a0: make test (accepted failure: routes seed 7 shard-2), make godot-test, devtools, actions, play-test, alpha-tools-test, first-loop e2e 1/7/42, test_arena.gd. Only song-test and part of make test ran before the stop.
+2. Take software-GL stills: the valley with C trees on realistic ground, plus each arena. The trees are not yet confirmed on screen after the merge.
+3. Merge `--no-ff` into `claude/v0.1-restore`, then open the build on the RTX for the owner.
 
-## Merged to main (`claude/v0.1-restore`, 17a90306)
-Docs only this session: DESIGN A179-A189, painted-world plan, Ojal lore (`lore/creatures/ojal.json`, A183: swarm boss of the tall-tree forest; demo https://claude.ai/artifact/SCwZVtC3jQVEeMVc31UBks).
+## Merged to main this session
+speeds + face-off 1-4 (89f4354b; owner happy, A191); plans: loop-lab (A191-A194), world-atlas (A195), topography (A197). DESIGN A190-A197.
 
-## In flight: every tree is clean and committed, and no agent processes are running
-| Branch / worktree | What | State |
-|---|---|---|
-| `game/first-loop-2` / first-loop-2 | FL2 breakable raider nest (snapshot 18, event 34); the e2e nest step only prints its result until FL7 (A187) | **done** df99b859, gates green; the owner tries it, then merge |
-| `sim/speeds` 34eafd45 + `sim/faceoff` / faceoff | speeds 2/6/9 m/s, face-off rules, stalk layer, faceoff-4: lock-on camera, keys relative to the foe in a lock, S+Shift sprint fix, sideways/back steps, wind-up and flee poses; Garfio hp 80→100.56 (A188): starter alone 49.5 %, one friend 73.5 %, idle 0 % | **WIP 71477b16**. Gates green (make test except the known routes fail; godot 2724, play 251, devtools 1929, actions 489, first-quest and first-loop e2e 1/7/42). Open: soak interrupted, with one failure at step 7 (far-click move marker), so rerun `make godot-soak MINUTES=1`; island checked on the Star massif only. Then the owner tries it on the RTX and **speeds and face-off merge together** |
-| `dev/alpha-tools` / alpha-tools | AL-0 `--fast`, AL-5 `make bench` | done 53ba9973; owner tries it, then merge |
-| `look/i1-1-tier` / i1-1-tier | I1-1 engine-lit Forward+ tier, grey switch, bench GPU ms, ablation | done 266800a3; owner runs the bench, then merge |
-| `look/i1-2-ground` / i1-2-ground (from i1-1-tier) | I1-2 realistic ground PBR (A189) | **WIP bdad13fb**. Steps 0-3 done and tested (godot-test 2757/0, tiling and popping within gates). Steps 4-6 are written in one commit but not checked visually: terrain_lit wiring, wet banks, caustics, far canopy. Left: stills (pond, forest edge, 150 m aerial), first-loop e2e, play and devtools suites, light-tier diff, the heights/hash recheck against `facts-before.txt`, the evidence README, then merging main into it |
-| `look/painted-1` / painted-1 | PW-1 painted trees in the game (Codex) | **no output:** the Codex process ended and the tree is clean at main. Restart it as a Sonnet or Codex task built directly on style C (copy from lab/tree-style-approved) |
-| `plan/pack-roles` bcd96257 | pack-roles plan (A185, A186: cap 3→5→6→8, automatic roles, Rally call) + briefs PK1-4 | committed, not merged; 13 questions for the owner |
-| `plan/i1` 971ae7bd | I1 plan and briefs i1-1..4 | committed; defaults in use |
+## Decisions this session (A190-A197)
+| Row | Decision |
+|---|---|
+| A190 | world loads behind the main menu, with a camera fly-in to start |
+| A191 | face-off tried and liked; an isolated loop lab next |
+| A192 | befriending is singing: pitched notes, Tab song mode, more notes from vocal organs |
+| A193 | separate fight and song arenas; a fight matrix with owner labels and A/B |
+| A194 | intended difficulty tiers (easy, fair, hard/techy, must-flee) and the encounter mix; late game = almost herd stage; Tab cycles scenarios, N notes |
+| A195 | world atlas: the Low Song, moving giants, one exposure meter, Awakening bar default |
+| A196 | giant entrances (discover far, name at contact, 2-4 s), themes from Low Song phrases, escape always allowed |
+| A197 | topography: westerlies, a new `primigenia` island with the valley in the centre, 2048 grid |
 
-## Next (in order)
-- **Lane A:** soak rerun → the owner tries speeds and face-off → merge them together.
-- **Lane B:** FL2 merge → FL4 grazers → FL7 siblings and slots, plus AL-3 (3 allies on every evolution, portraits on the right) → FL3 raid → FL5 → FL6 giant.
-- **Lane C:** finish I1-2 → PW-1 trees in style C → I1-3 scatter and I1-4 water (adapted to C) → creature notes → frame fixes → AL-6 suites. After the fun gate: AL-7 Windows build, then AL-8 itch.io.
-- **Tracker:** add rows PW-1..6 and PK1-4.
+## In flight / paused
+| Item | State |
+|---|---|
+| Lore council batch (AT-2), runs in `cpore-wt/_agent/lore-atlas-runs/got/species/`, script `_agent/lore-atlas.sh` | 12 of 14 done: Vinagrón, Odrero, Trampero, Saltarroca, Hondero, Aguijón, Atalaya, Aceitera, Lanudo, Cierzo, Tizón, Arponera. **To run:** Tragarenas (stopped mid-run), Globo, then Tejedora (the web-building trapper, `_agent/lore-atlas2.sh`). Then turn the runs into lore/creatures/*.json in worktree `lore-atlas` (branch lore/atlas-batch): validate, foodweb weights, render, make lore-check. The owner marks canon. Needs NAN_API_KEY (`bash -ic`). |
+| `look/painted-2` be848bb4 | paused (painted grass not chosen) |
+| `lab/tree-style-approved` 1837b0be | reference for style C |
+
+## Next after the merge
+- **Owner tries:** the song and fight arenas (with C trees and own-species recruit), the prologue FL2-FL7, the RTX bench (`make bench BENCH_TIER=high BENCH_ABLATE=1`).
+- **LL-2:** the fight matrix (docs/briefs/loop-lab-2-matrix.md).
+- **FL3** raid, then FL5, then FL6 giant.
+- **I1-3** scatter (undergrowth under the C trees) and **I1-4** water.
+- **A190** menu fly-in.
+- **TOPO-0** preview tool (may start before the alpha).
+- After the alpha: the atlas queue AT-0..7 (docs/briefs/atlas-queue.md), the rest of topography TOPO-1..6, and the Tejedora web mechanic.
+- The FL4 first-friend pacing bound is stale at A164 speeds: LL-1 moved it to 400-3600 ticks, and the owner retunes it after playing.
 
 ## Waiting on the owner
-1. Try FL2 (`cpore-wt/first-loop-2`) and OK the merge.
-2. On the RTX, run the bench in i1-1-tier: `make bench BENCH_TIER=high BENCH_LOOK=grey`, then `BENCH_TIER=light`, with the `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only` prefix.
-3. Try fast mode, then speeds and face-off together (after the soak rerun).
-4. Answer the 13 pack-roles questions and the Awakening-bar progression proposal (5 brain levels up to the hunter-gatherer stage).
-5. Mark up `docs/VISION.md`.
-6. Older branches to try or close: dev/throw-test, game/fly-click, creator/feel, anim/physics-body, ui/start-planet, ui/stats-tile, sky/h2, plan/diet-energy.
-7. After the fun gate: install mingw-w64-gcc and the Godot 4.7.2 export templates, then create the itch.io account.
-
-## Known issues
-- `make test`: only routes seed 7 shard-2 (293/294) fails, which is accepted.
-- Agents can't see Forward+ (no Vulkan for the CPU), so look values are retuned on the RTX. Software GL stills are slow: about 100 s per frame under load.
-- The I1-2 agent killed pid 560488 (a godot `i1_ground_stills.gd` run) believing it was its own. If a run is missing, that is why.
+1. Play the merged build (arenas, prologue); say what feels off in the singing and fights.
+2. Answer the loop-lab questions, now running on defaults: tap Tab = song mode, planted while singing, the prologue tiers.
+3. Mark canon on the new atlas creatures once the lore is written.
+4. Older branches, untried: dev/throw-test, game/fly-click, creator/feel, anim/physics-body, ui/start-planet, ui/stats-tile, sky/h2, plan/diet-energy.
+5. After the fun gate: mingw-w64-gcc and the Godot export templates, then itch.io.
 
 ## Next free ids
-C events: **34** FL2 (35-36 reserved FL2/FL3), **37** face-off, **38** giant. Snapshot: **17** on main; 18 FL2, 19 face-off, 20 FL6. `CP_STAGE_VERSION`: 4 main, 5 speeds, 6 face-off. Terrain version 5. DESIGN up to **A189**.
+C events: 34 nest, 35 raid (FL3 reserved), 36 beat (FL4), 37 face-off, 38 giant (FL6 reserved), **39 song (LL-1)**; next free **40**. Snapshots: 18 FL2/FL7 (extended), 19 face-off, 20 FL6 reserved, **21 song**; next free **22**. CP_STAGE_VERSION 6 (face-off). Terrain version 5. DESIGN up to **A197**.
 
 ## Session gotchas
-- Owner launch: `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only setsid godot --path <proj> --rendering-method forward_plus --rendering-driver vulkan`. Record the real godot pid (from ps) in `cpore-wt/_agent/owner-*.pid`.
-- Codex can't commit, so a Sonnet agent commits its work. Opus "Plan" agents are read-only, so Claude writes their files.
-- Lab stills: drive `veg._process()` by hand (it settles in about 2 s). The capture settle loop never settles.
-- Reference reel: `~/Desarrollo/cpore-refs/videos/painted-world-2026-11-27/` (never commit).
+- Owner launch: `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only setsid godot --path godot --rendering-method forward_plus --rendering-driver vulkan [-- --arena=song|fight]`. Record the real godot pid (from ps) in `cpore-wt/_agent/owner-*.pid`.
+- Codex can't commit and can't run X, so Claude or a Sonnet agent commits its work and takes its stills.
+- Lore council: run through `bash -ic` (the key is in .bashrc), with planet_canon.md and ctx/cmap json copied into the runs dir first.
+- Merge trap fixed in LL-1: main's `w->running` is the gait; use `cp_stage_player_runs()`.
