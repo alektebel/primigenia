@@ -1,0 +1,3169 @@
+{
+ "format": "primigenia.fight-matrix/1",
+ "seed": 20261128,
+ "axes": {
+  "fight": {
+   "teams": [
+    "1v1",
+    "pack_v_1",
+    "1_v_pack",
+    "pack_v_pack",
+    "pack_v_giant"
+   ],
+   "situation": [
+    "face-off",
+    "chase-down",
+    "escape",
+    "ambush"
+   ],
+   "size": [
+    "small_v_big",
+    "equal",
+    "big_v_small",
+    "giant"
+   ],
+   "role": [
+    "melee",
+    "spitter",
+    "thrower",
+    "support",
+    "defender",
+    "ojal"
+   ],
+   "attack": [
+    "starter",
+    "horn",
+    "spit",
+    "volley",
+    "roar",
+    "flame"
+   ]
+  },
+  "social": {
+   "species": [
+    "Rondo",
+    "Zanco",
+    "Espinodo",
+    "Garfio",
+    "Babosa",
+    "Corona"
+   ],
+   "approach": [
+    "walk",
+    "run",
+    "bite"
+   ],
+   "method": [
+    "echo",
+    "gift"
+   ],
+   "slots": [
+    "free",
+    "full"
+   ],
+   "recruit": [
+    "kin",
+    "bonded_nonkin",
+    "send_home"
+   ]
+  }
+ },
+ "fight": [
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_1",
+    "situation": "face-off",
+    "size": "equal",
+    "role": "melee",
+    "attack": "starter"
+   },
+   "tier": "easy",
+   "tier_by": "hand",
+   "standins": [],
+   "needs_c": "",
+   "player": {
+    "attack": "starter",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "raider scout (Espinodo, FL2)",
+     "role": "scout",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": false
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "Prologue: raider scout with your 2 siblings",
+   "owner_pick": true,
+   "notes": "A167 step 1: Easy, decent bot wins 85-95 %.",
+   "id": "fm_001"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1v1",
+    "situation": "face-off",
+    "size": "equal",
+    "role": "melee",
+    "attack": "starter"
+   },
+   "tier": "hard",
+   "tier_by": "hand",
+   "standins": [],
+   "needs_c": "",
+   "player": {
+    "attack": "starter",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "melee biter (Garfio)",
+     "role": "melee",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": false
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "Prologue: Garfio alone",
+   "owner_pick": true,
+   "notes": "A188: starter alone about 50 %; Hard / techy.",
+   "id": "fm_002"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_1",
+    "situation": "face-off",
+    "size": "equal",
+    "role": "melee",
+    "attack": "starter"
+   },
+   "tier": "fair",
+   "tier_by": "hand",
+   "standins": [
+    "friend"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "starter",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 1,
+    "friend_standin": true
+   },
+   "foes": [
+    {
+     "label": "melee biter (Garfio)",
+     "role": "melee",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": false
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "Prologue: Garfio with one friend",
+   "owner_pick": true,
+   "notes": "A188: about 75 %. The friend is a sibling in C (same pack rules): STAND-IN.",
+   "id": "si_003"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1v1",
+    "situation": "face-off",
+    "size": "giant",
+    "role": "melee",
+    "attack": "starter"
+   },
+   "tier": "must_flee",
+   "tier_by": "hand",
+   "standins": [
+    "giant"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "starter",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "giant (Garfio x3)",
+     "role": "giant",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "Prologue: the giant at the pass, straight fight",
+   "owner_pick": true,
+   "notes": "A167: too big to bite; the early escape succeeds at least 70 %.",
+   "id": "si_004"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1v1",
+    "situation": "chase-down",
+    "size": "big_v_small",
+    "role": "spitter",
+    "attack": "starter"
+   },
+   "tier": "easy",
+   "tier_by": "hand",
+   "standins": [],
+   "needs_c": "",
+   "player": {
+    "attack": "starter",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "runner (Zanco, timid)",
+     "role": "runner",
+     "species": 1,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": 0.0,
+     "z": 6.0,
+     "flees": true,
+     "ambush": false,
+     "standin": false
+    }
+   ],
+   "situation": "chase-down",
+   "seeds": 40,
+   "title": "Big v small chase-down",
+   "owner_pick": true,
+   "notes": "Owner A193: you are the big one, the small runner flees from 6 m.",
+   "id": "fm_005"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_giant",
+    "situation": "face-off",
+    "size": "giant",
+    "role": "melee",
+    "attack": "starter"
+   },
+   "tier": "hard",
+   "tier_by": "hand",
+   "standins": [
+    "giant"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "starter",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "giant (Garfio x3)",
+     "role": "giant",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "Pack v giant, straight (stands in for the pit)",
+   "owner_pick": true,
+   "notes": "A167: the giant in the pit or with rocks is Hard / techy; the pit itself needs terrain.",
+   "id": "si_006"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1_v_pack",
+    "situation": "ambush",
+    "size": "small_v_big",
+    "role": "ojal",
+    "attack": "roar"
+   },
+   "tier": "must_flee",
+   "tier_by": "rule",
+   "standins": [
+    "ojal"
+   ],
+   "needs_c": "needs C: four wild fighters at once: the C fight takes one wild fighter (stage_world.c fight())",
+   "player": {
+    "attack": "roar",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": -4.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 0.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 4.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 8.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    }
+   ],
+   "situation": "ambush",
+   "seeds": 40,
+   "title": "1 v pack, ambush, small v big, ojal, roar",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_007"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1_v_pack",
+    "situation": "face-off",
+    "size": "big_v_small",
+    "role": "defender",
+    "attack": "spit"
+   },
+   "tier": "hard",
+   "tier_by": "rule",
+   "standins": [
+    "defender"
+   ],
+   "needs_c": "needs C: 3 wild fighters at once (the C fight takes one wild fighter, stage_world.c fight())",
+   "player": {
+    "attack": "spit",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "defender (Espinodo, guard)",
+     "role": "defender",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": -4.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "defender (Espinodo, guard)",
+     "role": "defender",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "defender (Espinodo, guard)",
+     "role": "defender",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": 4.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "1 v pack, face-off, big v small, defender, spit",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_008"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_1",
+    "situation": "chase-down",
+    "size": "big_v_small",
+    "role": "support",
+    "attack": "volley"
+   },
+   "tier": "easy",
+   "tier_by": "rule",
+   "standins": [
+    "support"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "volley",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "support (Rondo, roar)",
+     "role": "support",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": 0.0,
+     "z": 6.0,
+     "flees": true,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "chase-down",
+   "seeds": 40,
+   "title": "pack v 1, chase-down, big v small, support, volley",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_009"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_pack",
+    "situation": "escape",
+    "size": "small_v_big",
+    "role": "thrower",
+    "attack": "volley"
+   },
+   "tier": "must_flee",
+   "tier_by": "rule",
+   "standins": [
+    "thrower"
+   ],
+   "needs_c": "needs C: 2 wild fighters at once (the C fight takes one wild fighter, stage_world.c fight())",
+   "player": {
+    "attack": "volley",
+    "hp_share": 0.4
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "thrower (Espinodo, far lob)",
+     "role": "thrower",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": -2.0,
+     "z": 8.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "thrower (Espinodo, far lob)",
+     "role": "thrower",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 2.0,
+     "z": 8.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "escape",
+   "seeds": 40,
+   "title": "pack v pack, escape, small v big, thrower, volley",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_010"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1_v_pack",
+    "situation": "chase-down",
+    "size": "equal",
+    "role": "spitter",
+    "attack": "horn"
+   },
+   "tier": "fair",
+   "tier_by": "rule",
+   "standins": [
+    "spitter"
+   ],
+   "needs_c": "needs C: 3 wild fighters at once (the C fight takes one wild fighter, stage_world.c fight())",
+   "player": {
+    "attack": "horn",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "spitter (Rondo)",
+     "role": "spitter",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": -4.0,
+     "z": 6.0,
+     "flees": true,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "spitter (Rondo)",
+     "role": "spitter",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 6.0,
+     "flees": true,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "spitter (Rondo)",
+     "role": "spitter",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 4.0,
+     "z": 6.0,
+     "flees": true,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "chase-down",
+   "seeds": 40,
+   "title": "1 v pack, chase-down, equal, spitter, horn",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_011"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_pack",
+    "situation": "ambush",
+    "size": "big_v_small",
+    "role": "melee",
+    "attack": "horn"
+   },
+   "tier": "fair",
+   "tier_by": "rule",
+   "standins": [],
+   "needs_c": "needs C: 2 wild fighters at once (the C fight takes one wild fighter, stage_world.c fight())",
+   "player": {
+    "attack": "horn",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "melee biter (Garfio)",
+     "role": "melee",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": -2.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": false
+    },
+    {
+     "label": "melee biter (Garfio)",
+     "role": "melee",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": 2.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": false
+    }
+   ],
+   "situation": "ambush",
+   "seeds": 40,
+   "title": "pack v pack, ambush, big v small, melee, horn",
+   "owner_pick": false,
+   "notes": "",
+   "id": "fm_012"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_1",
+    "situation": "escape",
+    "size": "equal",
+    "role": "defender",
+    "attack": "roar"
+   },
+   "tier": "hard",
+   "tier_by": "rule",
+   "standins": [
+    "defender"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "roar",
+    "hp_share": 0.4
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "defender (Espinodo, guard)",
+     "role": "defender",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 8.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "escape",
+   "seeds": 40,
+   "title": "pack v 1, escape, equal, defender, roar",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_013"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_pack",
+    "situation": "face-off",
+    "size": "small_v_big",
+    "role": "support",
+    "attack": "flame"
+   },
+   "tier": "fair",
+   "tier_by": "rule",
+   "standins": [
+    "support"
+   ],
+   "needs_c": "needs C: 2 wild fighters at once (the C fight takes one wild fighter, stage_world.c fight())",
+   "player": {
+    "attack": "flame",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "support (Rondo, roar)",
+     "role": "support",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": -2.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "support (Rondo, roar)",
+     "role": "support",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 2.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "pack v pack, face-off, small v big, support, flame",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_014"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1v1",
+    "situation": "chase-down",
+    "size": "small_v_big",
+    "role": "spitter",
+    "attack": "spit"
+   },
+   "tier": "easy",
+   "tier_by": "rule",
+   "standins": [
+    "spitter"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "spit",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "spitter (Rondo)",
+     "role": "spitter",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 0.0,
+     "z": 6.0,
+     "flees": true,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "chase-down",
+   "seeds": 40,
+   "title": "1v1, chase-down, small v big, spitter, spit",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_015"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_pack",
+    "situation": "ambush",
+    "size": "equal",
+    "role": "ojal",
+    "attack": "spit"
+   },
+   "tier": "hard",
+   "tier_by": "rule",
+   "standins": [
+    "ojal"
+   ],
+   "needs_c": "needs C: four wild fighters at once: the C fight takes one wild fighter (stage_world.c fight())",
+   "player": {
+    "attack": "spit",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": -2.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 2.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 6.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 10.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    }
+   ],
+   "situation": "ambush",
+   "seeds": 40,
+   "title": "pack v pack, ambush, equal, ojal, spit",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_016"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1v1",
+    "situation": "face-off",
+    "size": "big_v_small",
+    "role": "thrower",
+    "attack": "roar"
+   },
+   "tier": "fair",
+   "tier_by": "rule",
+   "standins": [
+    "thrower"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "roar",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "thrower (Espinodo, far lob)",
+     "role": "thrower",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "1v1, face-off, big v small, thrower, roar",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_017"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1_v_pack",
+    "situation": "escape",
+    "size": "small_v_big",
+    "role": "melee",
+    "attack": "flame"
+   },
+   "tier": "must_flee",
+   "tier_by": "rule",
+   "standins": [],
+   "needs_c": "needs C: 3 wild fighters at once (the C fight takes one wild fighter, stage_world.c fight())",
+   "player": {
+    "attack": "flame",
+    "hp_share": 0.4
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "melee biter (Garfio)",
+     "role": "melee",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": -4.0,
+     "z": 8.0,
+     "flees": false,
+     "ambush": false,
+     "standin": false
+    },
+    {
+     "label": "melee biter (Garfio)",
+     "role": "melee",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 0.0,
+     "z": 8.0,
+     "flees": false,
+     "ambush": false,
+     "standin": false
+    },
+    {
+     "label": "melee biter (Garfio)",
+     "role": "melee",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 4.0,
+     "z": 8.0,
+     "flees": false,
+     "ambush": false,
+     "standin": false
+    }
+   ],
+   "situation": "escape",
+   "seeds": 40,
+   "title": "1 v pack, escape, small v big, melee, flame",
+   "owner_pick": false,
+   "notes": "",
+   "id": "fm_018"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_pack",
+    "situation": "chase-down",
+    "size": "big_v_small",
+    "role": "spitter",
+    "attack": "starter"
+   },
+   "tier": "easy",
+   "tier_by": "rule",
+   "standins": [
+    "spitter"
+   ],
+   "needs_c": "needs C: 2 wild fighters at once (the C fight takes one wild fighter, stage_world.c fight())",
+   "player": {
+    "attack": "starter",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "spitter (Rondo)",
+     "role": "spitter",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": -2.0,
+     "z": 6.0,
+     "flees": true,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "spitter (Rondo)",
+     "role": "spitter",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": 2.0,
+     "z": 6.0,
+     "flees": true,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "chase-down",
+   "seeds": 40,
+   "title": "pack v pack, chase-down, big v small, spitter, starter",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_019"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1v1",
+    "situation": "escape",
+    "size": "small_v_big",
+    "role": "defender",
+    "attack": "horn"
+   },
+   "tier": "must_flee",
+   "tier_by": "rule",
+   "standins": [
+    "defender"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "horn",
+    "hp_share": 0.4
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "defender (Espinodo, guard)",
+     "role": "defender",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 0.0,
+     "z": 8.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "escape",
+   "seeds": 40,
+   "title": "1v1, escape, small v big, defender, horn",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_020"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1v1",
+    "situation": "ambush",
+    "size": "big_v_small",
+    "role": "ojal",
+    "attack": "flame"
+   },
+   "tier": "fair",
+   "tier_by": "rule",
+   "standins": [
+    "ojal"
+   ],
+   "needs_c": "needs C: four wild fighters at once: the C fight takes one wild fighter (stage_world.c fight())",
+   "player": {
+    "attack": "flame",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": 0.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": 4.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": 8.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": 12.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    }
+   ],
+   "situation": "ambush",
+   "seeds": 40,
+   "title": "1v1, ambush, big v small, ojal, flame",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_021"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_1",
+    "situation": "ambush",
+    "size": "small_v_big",
+    "role": "ojal",
+    "attack": "starter"
+   },
+   "tier": "fair",
+   "tier_by": "rule",
+   "standins": [
+    "ojal"
+   ],
+   "needs_c": "needs C: four wild fighters at once: the C fight takes one wild fighter (stage_world.c fight())",
+   "player": {
+    "attack": "starter",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 0.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 4.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 8.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 12.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    }
+   ],
+   "situation": "ambush",
+   "seeds": 40,
+   "title": "pack v 1, ambush, small v big, ojal, starter",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_022"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_giant",
+    "situation": "ambush",
+    "size": "giant",
+    "role": "melee",
+    "attack": "volley"
+   },
+   "tier": "fair",
+   "tier_by": "rule",
+   "standins": [
+    "giant"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "volley",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "giant (Garfio x3)",
+     "role": "giant",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    }
+   ],
+   "situation": "ambush",
+   "seeds": 40,
+   "title": "pack v giant, ambush, giant, giant, volley",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_023"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1_v_pack",
+    "situation": "escape",
+    "size": "equal",
+    "role": "thrower",
+    "attack": "starter"
+   },
+   "tier": "must_flee",
+   "tier_by": "rule",
+   "standins": [
+    "thrower"
+   ],
+   "needs_c": "needs C: 3 wild fighters at once (the C fight takes one wild fighter, stage_world.c fight())",
+   "player": {
+    "attack": "starter",
+    "hp_share": 0.4
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "thrower (Espinodo, far lob)",
+     "role": "thrower",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": -4.0,
+     "z": 8.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "thrower (Espinodo, far lob)",
+     "role": "thrower",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 8.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "thrower (Espinodo, far lob)",
+     "role": "thrower",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 4.0,
+     "z": 8.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "escape",
+   "seeds": 40,
+   "title": "1 v pack, escape, equal, thrower, starter",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_024"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_1",
+    "situation": "chase-down",
+    "size": "equal",
+    "role": "spitter",
+    "attack": "flame"
+   },
+   "tier": "easy",
+   "tier_by": "rule",
+   "standins": [
+    "spitter"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "flame",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "spitter (Rondo)",
+     "role": "spitter",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 6.0,
+     "flees": true,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "chase-down",
+   "seeds": 40,
+   "title": "pack v 1, chase-down, equal, spitter, flame",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_025"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1_v_pack",
+    "situation": "face-off",
+    "size": "equal",
+    "role": "support",
+    "attack": "volley"
+   },
+   "tier": "fair",
+   "tier_by": "rule",
+   "standins": [
+    "support"
+   ],
+   "needs_c": "needs C: 3 wild fighters at once (the C fight takes one wild fighter, stage_world.c fight())",
+   "player": {
+    "attack": "volley",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "support (Rondo, roar)",
+     "role": "support",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": -4.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "support (Rondo, roar)",
+     "role": "support",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "support (Rondo, roar)",
+     "role": "support",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 4.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "1 v pack, face-off, equal, support, volley",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_026"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_1",
+    "situation": "face-off",
+    "size": "small_v_big",
+    "role": "thrower",
+    "attack": "horn"
+   },
+   "tier": "fair",
+   "tier_by": "rule",
+   "standins": [
+    "thrower"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "horn",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "thrower (Espinodo, far lob)",
+     "role": "thrower",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "pack v 1, face-off, small v big, thrower, horn",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_027"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1v1",
+    "situation": "escape",
+    "size": "giant",
+    "role": "melee",
+    "attack": "spit"
+   },
+   "tier": "must_flee",
+   "tier_by": "rule",
+   "standins": [
+    "giant"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "spit",
+    "hp_share": 0.4
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "giant (Garfio x3)",
+     "role": "giant",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 8.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "escape",
+   "seeds": 40,
+   "title": "1v1, escape, giant, giant, spit",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_028"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_pack",
+    "situation": "chase-down",
+    "size": "big_v_small",
+    "role": "support",
+    "attack": "roar"
+   },
+   "tier": "easy",
+   "tier_by": "rule",
+   "standins": [
+    "support"
+   ],
+   "needs_c": "needs C: 2 wild fighters at once (the C fight takes one wild fighter, stage_world.c fight())",
+   "player": {
+    "attack": "roar",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "support (Rondo, roar)",
+     "role": "support",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": -2.0,
+     "z": 6.0,
+     "flees": true,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "support (Rondo, roar)",
+     "role": "support",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": 2.0,
+     "z": 6.0,
+     "flees": true,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "chase-down",
+   "seeds": 40,
+   "title": "pack v pack, chase-down, big v small, support, roar",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_029"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1v1",
+    "situation": "face-off",
+    "size": "equal",
+    "role": "spitter",
+    "attack": "volley"
+   },
+   "tier": "easy",
+   "tier_by": "rule",
+   "standins": [
+    "spitter"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "volley",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "spitter (Rondo)",
+     "role": "spitter",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "1v1, face-off, equal, spitter, volley",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_030"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_giant",
+    "situation": "face-off",
+    "size": "giant",
+    "role": "melee",
+    "attack": "roar"
+   },
+   "tier": "fair",
+   "tier_by": "rule",
+   "standins": [
+    "giant"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "roar",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "giant (Garfio x3)",
+     "role": "giant",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "pack v giant, face-off, giant, giant, roar",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_031"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_pack",
+    "situation": "escape",
+    "size": "equal",
+    "role": "defender",
+    "attack": "starter"
+   },
+   "tier": "must_flee",
+   "tier_by": "rule",
+   "standins": [
+    "defender"
+   ],
+   "needs_c": "needs C: 2 wild fighters at once (the C fight takes one wild fighter, stage_world.c fight())",
+   "player": {
+    "attack": "starter",
+    "hp_share": 0.4
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "defender (Espinodo, guard)",
+     "role": "defender",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": -2.0,
+     "z": 8.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "defender (Espinodo, guard)",
+     "role": "defender",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 2.0,
+     "z": 8.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "escape",
+   "seeds": 40,
+   "title": "pack v pack, escape, equal, defender, starter",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_032"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1v1",
+    "situation": "chase-down",
+    "size": "equal",
+    "role": "support",
+    "attack": "starter"
+   },
+   "tier": "easy",
+   "tier_by": "rule",
+   "standins": [
+    "support"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "starter",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "support (Rondo, roar)",
+     "role": "support",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 6.0,
+     "flees": true,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "chase-down",
+   "seeds": 40,
+   "title": "1v1, chase-down, equal, support, starter",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_033"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_1",
+    "situation": "face-off",
+    "size": "equal",
+    "role": "thrower",
+    "attack": "spit"
+   },
+   "tier": "easy",
+   "tier_by": "rule",
+   "standins": [
+    "thrower"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "spit",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "thrower (Espinodo, far lob)",
+     "role": "thrower",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "pack v 1, face-off, equal, thrower, spit",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_034"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_giant",
+    "situation": "face-off",
+    "size": "giant",
+    "role": "melee",
+    "attack": "flame"
+   },
+   "tier": "fair",
+   "tier_by": "rule",
+   "standins": [
+    "giant"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "flame",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "giant (Garfio x3)",
+     "role": "giant",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "pack v giant, face-off, giant, giant, flame",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_035"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_giant",
+    "situation": "ambush",
+    "size": "giant",
+    "role": "melee",
+    "attack": "horn"
+   },
+   "tier": "fair",
+   "tier_by": "rule",
+   "standins": [
+    "giant"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "horn",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "giant (Garfio x3)",
+     "role": "giant",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    }
+   ],
+   "situation": "ambush",
+   "seeds": 40,
+   "title": "pack v giant, ambush, giant, giant, horn",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_036"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1v1",
+    "situation": "face-off",
+    "size": "small_v_big",
+    "role": "defender",
+    "attack": "volley"
+   },
+   "tier": "hard",
+   "tier_by": "rule",
+   "standins": [
+    "defender"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "volley",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "defender (Espinodo, guard)",
+     "role": "defender",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "1v1, face-off, small v big, defender, volley",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_037"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_pack",
+    "situation": "face-off",
+    "size": "big_v_small",
+    "role": "support",
+    "attack": "spit"
+   },
+   "tier": "easy",
+   "tier_by": "rule",
+   "standins": [
+    "support"
+   ],
+   "needs_c": "needs C: 2 wild fighters at once (the C fight takes one wild fighter, stage_world.c fight())",
+   "player": {
+    "attack": "spit",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "support (Rondo, roar)",
+     "role": "support",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": -2.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "support (Rondo, roar)",
+     "role": "support",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": 2.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "pack v pack, face-off, big v small, support, spit",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_038"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_1",
+    "situation": "face-off",
+    "size": "big_v_small",
+    "role": "thrower",
+    "attack": "flame"
+   },
+   "tier": "easy",
+   "tier_by": "rule",
+   "standins": [
+    "thrower"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "flame",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "thrower (Espinodo, far lob)",
+     "role": "thrower",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "pack v 1, face-off, big v small, thrower, flame",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_039"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1_v_pack",
+    "situation": "chase-down",
+    "size": "small_v_big",
+    "role": "support",
+    "attack": "horn"
+   },
+   "tier": "fair",
+   "tier_by": "rule",
+   "standins": [
+    "support"
+   ],
+   "needs_c": "needs C: 3 wild fighters at once (the C fight takes one wild fighter, stage_world.c fight())",
+   "player": {
+    "attack": "horn",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "support (Rondo, roar)",
+     "role": "support",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": -4.0,
+     "z": 6.0,
+     "flees": true,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "support (Rondo, roar)",
+     "role": "support",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 0.0,
+     "z": 6.0,
+     "flees": true,
+     "ambush": false,
+     "standin": true
+    },
+    {
+     "label": "support (Rondo, roar)",
+     "role": "support",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 4.0,
+     "z": 6.0,
+     "flees": true,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "chase-down",
+   "seeds": 40,
+   "title": "1 v pack, chase-down, small v big, support, horn",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_040"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1v1",
+    "situation": "face-off",
+    "size": "big_v_small",
+    "role": "defender",
+    "attack": "flame"
+   },
+   "tier": "fair",
+   "tier_by": "rule",
+   "standins": [
+    "defender"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "flame",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "defender (Espinodo, guard)",
+     "role": "defender",
+     "species": 2,
+     "bot": -1,
+     "size_scale": 0.5,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "1v1, face-off, big v small, defender, flame",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_041"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1_v_pack",
+    "situation": "ambush",
+    "size": "equal",
+    "role": "ojal",
+    "attack": "horn"
+   },
+   "tier": "must_flee",
+   "tier_by": "rule",
+   "standins": [
+    "ojal"
+   ],
+   "needs_c": "needs C: four wild fighters at once: the C fight takes one wild fighter (stage_world.c fight())",
+   "player": {
+    "attack": "horn",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": -4.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 4.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 8.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    }
+   ],
+   "situation": "ambush",
+   "seeds": 40,
+   "title": "1 v pack, ambush, equal, ojal, horn",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_042"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_1",
+    "situation": "face-off",
+    "size": "small_v_big",
+    "role": "spitter",
+    "attack": "roar"
+   },
+   "tier": "easy",
+   "tier_by": "rule",
+   "standins": [
+    "spitter"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "roar",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "spitter (Rondo)",
+     "role": "spitter",
+     "species": 0,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 0.0,
+     "z": 14.0,
+     "flees": false,
+     "ambush": false,
+     "standin": true
+    }
+   ],
+   "situation": "face-off",
+   "seeds": 40,
+   "title": "pack v 1, face-off, small v big, spitter, roar",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_043"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "1v1",
+    "situation": "ambush",
+    "size": "small_v_big",
+    "role": "ojal",
+    "attack": "volley"
+   },
+   "tier": "hard",
+   "tier_by": "rule",
+   "standins": [
+    "ojal"
+   ],
+   "needs_c": "needs C: four wild fighters at once: the C fight takes one wild fighter (stage_world.c fight())",
+   "player": {
+    "attack": "volley",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 0,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 0.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 4.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 8.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    },
+    {
+     "label": "Ojal swarm (4 small Garfio)",
+     "role": "ojal",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 2.0,
+     "x": 12.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    }
+   ],
+   "situation": "ambush",
+   "seeds": 40,
+   "title": "1v1, ambush, small v big, ojal, volley",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_044"
+  },
+  {
+   "kind": "fight",
+   "axes": {
+    "teams": "pack_v_giant",
+    "situation": "ambush",
+    "size": "giant",
+    "role": "melee",
+    "attack": "spit"
+   },
+   "tier": "fair",
+   "tier_by": "rule",
+   "standins": [
+    "giant"
+   ],
+   "needs_c": "",
+   "player": {
+    "attack": "spit",
+    "hp_share": 1.0
+   },
+   "allies": {
+    "siblings": 2,
+    "friend_standin": false
+   },
+   "foes": [
+    {
+     "label": "giant (Garfio x3)",
+     "role": "giant",
+     "species": 3,
+     "bot": -1,
+     "size_scale": 1.0,
+     "x": 0.0,
+     "z": -5.0,
+     "flees": false,
+     "ambush": true,
+     "standin": true
+    }
+   ],
+   "situation": "ambush",
+   "seeds": 40,
+   "title": "pack v giant, ambush, giant, giant, spit",
+   "owner_pick": false,
+   "notes": "",
+   "id": "si_045"
+  }
+ ],
+ "social": [
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Rondo",
+    "approach": "walk",
+    "method": "echo",
+    "slots": "free",
+    "recruit": "bonded_nonkin"
+   },
+   "expect": {
+    "result": "joined",
+    "reason": "",
+    "act": {
+     "result": "bonded",
+     "reason": ""
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Rondo",
+    "species": 0,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "timid",
+    "gift_item": 1
+   },
+   "family": 2,
+   "kin": 0,
+   "title": "Rondo: walk, echo, slots free, recruit bonded nonkin",
+   "gift_hook": "",
+   "id": "sm_001"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Rondo",
+    "approach": "walk",
+    "method": "echo",
+    "slots": "full",
+    "recruit": "send_home"
+   },
+   "expect": {
+    "result": "joined",
+    "reason": "",
+    "act": {
+     "result": "bonded",
+     "reason": ""
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Rondo",
+    "species": 0,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "timid",
+    "gift_item": 1
+   },
+   "family": 3,
+   "kin": 0,
+   "title": "Rondo: walk, echo, slots full, recruit send home",
+   "gift_hook": "",
+   "id": "sm_002"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Rondo",
+    "approach": "walk",
+    "method": "echo",
+    "slots": "full",
+    "recruit": "kin"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "slots_full",
+    "act": {
+     "result": "bonded",
+     "reason": ""
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Rondo",
+    "species": 0,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "timid",
+    "gift_item": 1
+   },
+   "family": 3,
+   "kin": 1,
+   "title": "Rondo: walk, echo, slots full, recruit kin",
+   "gift_hook": "",
+   "id": "sm_003"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Zanco",
+    "approach": "walk",
+    "method": "gift",
+    "slots": "free",
+    "recruit": "bonded_nonkin"
+   },
+   "expect": {
+    "result": "joined",
+    "reason": "",
+    "act": {
+     "result": "bonded",
+     "reason": ""
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Zanco",
+    "species": 1,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "timid",
+    "gift_item": 1
+   },
+   "family": 2,
+   "kin": 0,
+   "title": "Zanco: walk, gift, slots free, recruit bonded nonkin",
+   "gift_hook": "gift has no key in the arena yet (C only): the Godot card shows it as watch-only",
+   "id": "sm_004"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Babosa",
+    "approach": "walk",
+    "method": "gift",
+    "slots": "free",
+    "recruit": "send_home"
+   },
+   "expect": {
+    "result": "joined",
+    "reason": "",
+    "act": {
+     "result": "bonded",
+     "reason": ""
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Babosa",
+    "species": 5,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "timid",
+    "gift_item": 0
+   },
+   "family": 2,
+   "kin": 0,
+   "title": "Babosa: walk, gift, slots free, recruit send home",
+   "gift_hook": "gift has no key in the arena yet (C only): the Godot card shows it as watch-only",
+   "id": "sm_005"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Espinodo",
+    "approach": "run",
+    "method": "gift",
+    "slots": "full",
+    "recruit": "kin"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "hostile",
+    "act": {
+     "result": "refused",
+     "reason": "hostile"
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Espinodo",
+    "species": 2,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "territorial",
+    "gift_item": 2
+   },
+   "family": 3,
+   "kin": 1,
+   "title": "Espinodo: run, gift, slots full, recruit kin",
+   "gift_hook": "gift has no key in the arena yet (C only): the Godot card shows it as watch-only",
+   "id": "sm_006"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Corona",
+    "approach": "bite",
+    "method": "echo",
+    "slots": "full",
+    "recruit": "bonded_nonkin"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "fight",
+    "act": {
+     "result": "refused",
+     "reason": "fight"
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Corona",
+    "species": 7,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "timid",
+    "gift_item": 2
+   },
+   "family": 3,
+   "kin": 0,
+   "title": "Corona: bite, echo, slots full, recruit bonded nonkin",
+   "gift_hook": "",
+   "id": "sm_007"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Garfio",
+    "approach": "bite",
+    "method": "gift",
+    "slots": "free",
+    "recruit": "send_home"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "fight",
+    "act": {
+     "result": "refused",
+     "reason": "fight"
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Garfio",
+    "species": 3,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "aggressive",
+    "gift_item": 2
+   },
+   "family": 2,
+   "kin": 0,
+   "title": "Garfio: bite, gift, slots free, recruit send home",
+   "gift_hook": "gift has no key in the arena yet (C only): the Godot card shows it as watch-only",
+   "id": "sm_008"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Babosa",
+    "approach": "run",
+    "method": "echo",
+    "slots": "full",
+    "recruit": "bonded_nonkin"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "no_voice",
+    "act": {
+     "result": "refused",
+     "reason": "no_voice"
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Babosa",
+    "species": 5,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "timid",
+    "gift_item": 0
+   },
+   "family": 3,
+   "kin": 0,
+   "title": "Babosa: run, echo, slots full, recruit bonded nonkin",
+   "gift_hook": "",
+   "id": "sm_009"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Corona",
+    "approach": "run",
+    "method": "gift",
+    "slots": "free",
+    "recruit": "send_home"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "scared",
+    "act": {
+     "result": "refused",
+     "reason": "scared"
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Corona",
+    "species": 7,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "timid",
+    "gift_item": 2
+   },
+   "family": 2,
+   "kin": 0,
+   "title": "Corona: run, gift, slots free, recruit send home",
+   "gift_hook": "gift has no key in the arena yet (C only): the Godot card shows it as watch-only",
+   "id": "sm_010"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Zanco",
+    "approach": "bite",
+    "method": "echo",
+    "slots": "full",
+    "recruit": "kin"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "fight",
+    "act": {
+     "result": "refused",
+     "reason": "fight"
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Zanco",
+    "species": 1,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "timid",
+    "gift_item": 1
+   },
+   "family": 3,
+   "kin": 1,
+   "title": "Zanco: bite, echo, slots full, recruit kin",
+   "gift_hook": "",
+   "id": "sm_011"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Garfio",
+    "approach": "run",
+    "method": "echo",
+    "slots": "full",
+    "recruit": "kin"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "hostile",
+    "act": {
+     "result": "refused",
+     "reason": "hostile"
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Garfio",
+    "species": 3,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "aggressive",
+    "gift_item": 2
+   },
+   "family": 3,
+   "kin": 1,
+   "title": "Garfio: run, echo, slots full, recruit kin",
+   "gift_hook": "",
+   "id": "sm_012"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Espinodo",
+    "approach": "bite",
+    "method": "echo",
+    "slots": "free",
+    "recruit": "send_home"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "fight",
+    "act": {
+     "result": "refused",
+     "reason": "fight"
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Espinodo",
+    "species": 2,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "territorial",
+    "gift_item": 2
+   },
+   "family": 2,
+   "kin": 0,
+   "title": "Espinodo: bite, echo, slots free, recruit send home",
+   "gift_hook": "",
+   "id": "sm_013"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Espinodo",
+    "approach": "walk",
+    "method": "gift",
+    "slots": "free",
+    "recruit": "bonded_nonkin"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "hostile",
+    "act": {
+     "result": "refused",
+     "reason": "hostile"
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Espinodo",
+    "species": 2,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "territorial",
+    "gift_item": 2
+   },
+   "family": 2,
+   "kin": 0,
+   "title": "Espinodo: walk, gift, slots free, recruit bonded nonkin",
+   "gift_hook": "gift has no key in the arena yet (C only): the Godot card shows it as watch-only",
+   "id": "sm_014"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Garfio",
+    "approach": "walk",
+    "method": "echo",
+    "slots": "free",
+    "recruit": "bonded_nonkin"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "hostile",
+    "act": {
+     "result": "refused",
+     "reason": "hostile"
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Garfio",
+    "species": 3,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "aggressive",
+    "gift_item": 2
+   },
+   "family": 2,
+   "kin": 0,
+   "title": "Garfio: walk, echo, slots free, recruit bonded nonkin",
+   "gift_hook": "",
+   "id": "sm_015"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Babosa",
+    "approach": "bite",
+    "method": "gift",
+    "slots": "full",
+    "recruit": "kin"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "fight",
+    "act": {
+     "result": "refused",
+     "reason": "fight"
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Babosa",
+    "species": 5,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "timid",
+    "gift_item": 0
+   },
+   "family": 3,
+   "kin": 1,
+   "title": "Babosa: bite, gift, slots full, recruit kin",
+   "gift_hook": "gift has no key in the arena yet (C only): the Godot card shows it as watch-only",
+   "id": "sm_016"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Zanco",
+    "approach": "run",
+    "method": "echo",
+    "slots": "full",
+    "recruit": "send_home"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "no_voice",
+    "act": {
+     "result": "refused",
+     "reason": "no_voice"
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Zanco",
+    "species": 1,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "timid",
+    "gift_item": 1
+   },
+   "family": 3,
+   "kin": 0,
+   "title": "Zanco: run, echo, slots full, recruit send home",
+   "gift_hook": "",
+   "id": "sm_017"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Rondo",
+    "approach": "run",
+    "method": "gift",
+    "slots": "full",
+    "recruit": "bonded_nonkin"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "slots_full",
+    "act": {
+     "result": "bonded",
+     "reason": ""
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Rondo",
+    "species": 0,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "timid",
+    "gift_item": 1
+   },
+   "family": 3,
+   "kin": 0,
+   "title": "Rondo: run, gift, slots full, recruit bonded nonkin",
+   "gift_hook": "gift has no key in the arena yet (C only): the Godot card shows it as watch-only",
+   "id": "sm_018"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Corona",
+    "approach": "walk",
+    "method": "echo",
+    "slots": "full",
+    "recruit": "kin"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "slots_full",
+    "act": {
+     "result": "refused",
+     "reason": "no_voice"
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Corona",
+    "species": 7,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "timid",
+    "gift_item": 2
+   },
+   "family": 3,
+   "kin": 1,
+   "title": "Corona: walk, echo, slots full, recruit kin",
+   "gift_hook": "",
+   "id": "sm_019"
+  },
+  {
+   "kind": "social",
+   "axes": {
+    "species": "Rondo",
+    "approach": "bite",
+    "method": "gift",
+    "slots": "full",
+    "recruit": "send_home"
+   },
+   "expect": {
+    "result": "refused",
+    "reason": "fight",
+    "act": {
+     "result": "refused",
+     "reason": "fight"
+    }
+   },
+   "standins": [],
+   "needs_c": "",
+   "seeds": 10,
+   "foe": {
+    "label": "Rondo",
+    "species": 0,
+    "x": 0.0,
+    "z": 12.0,
+    "temperament": "timid",
+    "gift_item": 1
+   },
+   "family": 3,
+   "kin": 0,
+   "title": "Rondo: bite, gift, slots full, recruit send home",
+   "gift_hook": "gift has no key in the arena yet (C only): the Godot card shows it as watch-only",
+   "id": "sm_020"
+  }
+ ]
+}

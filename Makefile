@@ -1077,3 +1077,18 @@ alpha-tools-test:
 	nice -n 10 timeout 60 $(GODOT) --headless --audio-driver Dummy --path godot --check-only --script res://devtools/tests/test_alpha_tools.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://devtools/tests/test_alpha_tools.gd -- --fast
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://devtools/tests/test_alpha_tools.gd -- --fast --scenario creature/alpha_pass
+
+# Loop lab LL-2 (tracker test LL2, docs/briefs/loop-lab-2-matrix.md): the fight matrix. cover.py builds data/fight-matrix/scenarios.json (pairwise);
+# the pre-pass runs every scenario on the C stage world (4 bots x 40 seeds; the social scenarios on the song arena), drops the broken ones and writes
+# docs/evidence/fight-matrix/prepass.json and prepass.md. `make fight-matrix-test` runs the cover test, the drop filters on built bad cases (MT3) and
+# the determinism of the pre-pass.
+.PHONY: fight-matrix fight-matrix-cover fight-matrix-test
+$(BUILD)/fight_matrix: apps/fight_matrix.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+fight-matrix-cover:
+	python3 tools/fightmatrix/cover.py
+fight-matrix: $(BUILD)/fight_matrix fight-matrix-cover
+	nice -n 10 ./$(BUILD)/fight_matrix
+fight-matrix-test: $(BUILD)/fight_matrix
+	python3 tools/fightmatrix/test_cover.py
+	nice -n 10 ./$(BUILD)/fight_matrix --selftest

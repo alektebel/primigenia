@@ -1,0 +1,195 @@
+{
+ "format": "primigenia.fight-matrix.standins/1",
+ "note": "Every stand-in uses existing C moves and profile numbers only (docs/plans/loop-lab.md 12.2). A scenario that holds one has an id that starts with si_ and shows STAND-IN everywhere. Part keys: mouth, charge, spit, tail, guard, fire, and extra by index (0 claw, 1 beak, 2 legs, 3 quills, 4 throat, 5 heavy legs, 6 rock, 7 back spines). All multipliers are starting values [S], checked by the pre-pass.",
+ "player_body": {
+  "mouth": 2,
+  "charge": 2,
+  "spit": 2,
+  "tail": 2,
+  "guard": 2,
+  "fire": 0,
+  "hp": 100.0,
+  "stamina": 100.0,
+  "speed": 4.0,
+  "radius_cm": 64,
+  "extra": {
+   "2": 2,
+   "4": 2
+  }
+ },
+ "attack_order": [
+  "starter",
+  "horn",
+  "spit",
+  "volley",
+  "roar",
+  "flame"
+ ],
+ "attack_sets": {
+  "starter": {
+   "label": "bite + pounce (starter)",
+   "add": {}
+  },
+  "horn": {
+   "label": "+ charge (horn)",
+   "add": {
+    "charge": 2
+   }
+  },
+  "spit": {
+   "label": "+ spit",
+   "add": {
+    "spit": 3
+   }
+  },
+  "volley": {
+   "label": "+ quill and spine volley",
+   "add": {
+    "extra": {
+     "3": 2,
+     "7": 2
+    }
+   }
+  },
+  "roar": {
+   "label": "+ roar and stomp",
+   "add": {
+    "extra": {
+     "4": 2,
+     "5": 2
+    }
+   }
+  },
+  "flame": {
+   "label": "+ flame",
+   "add": {
+    "fire": 1
+   }
+  }
+ },
+ "roles": {
+  "melee": {
+   "label": "melee biter (Garfio)",
+   "standin": false,
+   "species": 3,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 1.0,
+   "parts": {}
+  },
+  "scout": {
+   "label": "raider scout (Espinodo, FL2)",
+   "standin": false,
+   "species": 2,
+   "scale": 0.7,
+   "hp": 45.0,
+   "speed_mult": 1.0,
+   "parts": {}
+  },
+  "runner": {
+   "label": "runner (Zanco, timid)",
+   "standin": false,
+   "species": 1,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "flees": true
+  },
+  "spitter": {
+   "label": "spitter (Rondo)",
+   "standin": true,
+   "standin_for": "spitter archetype (A166), spit then run",
+   "species": 0,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "flees": true,
+   "note": "Rondo's spit. The kiter puppet that keeps 8-12 m is a Godot-side teleport and is not in the C pre-pass."
+  },
+  "thrower": {
+   "label": "thrower (Espinodo, far lob)",
+   "standin": true,
+   "standin_for": "thrower (A104), the artillery plan",
+   "species": 2,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 0.9,
+   "parts": {
+    "mouth": 0,
+    "charge": 0,
+    "tail": 0,
+    "guard": 0,
+    "spit": 3,
+    "extra": {
+     "3": 2,
+     "7": 2
+    }
+   },
+   "note": "Only the lob and the volleys. It does not keep 12-16 m on its own."
+  },
+  "support": {
+   "label": "support (Rondo, roar)",
+   "standin": true,
+   "standin_for": "support (pack-roles-1); there is no heal in C",
+   "species": 0,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 1.0,
+   "parts": {
+    "extra": {
+     "4": 2
+    }
+   },
+   "flees": true
+  },
+  "defender": {
+   "label": "defender (Espinodo, guard)",
+   "standin": true,
+   "standin_for": "defender (pack-roles-1)",
+   "species": 2,
+   "scale": 1.0,
+   "hp_mult": 1.5,
+   "speed_mult": 1.0,
+   "parts": {
+    "guard": 3,
+    "tail": 2,
+    "extra": {
+     "6": 2
+    }
+   }
+  },
+  "giant": {
+   "label": "giant (Garfio x3)",
+   "standin": true,
+   "standin_for": "giant (A88, A167), FL6",
+   "species": 3,
+   "scale": 3.0,
+   "hp_mult": 6.0,
+   "speed_mult": 1.0,
+   "parts": {
+    "extra": {
+     "4": 2,
+     "5": 2
+    }
+   }
+  },
+  "ojal": {
+   "label": "Ojal swarm (4 small Garfio)",
+   "standin": true,
+   "standin_for": "Ojal swarm ambusher (A183)",
+   "species": 3,
+   "scale": 0.4,
+   "hp_mult": 0.25,
+   "speed_mult": 1.0,
+   "parts": {},
+   "bodies": 4,
+   "needs_c": "four wild fighters at once: the C fight takes one wild fighter (stage_world.c fight())"
+  }
+ },
+ "radius_min_cm": 40,
+ "radius_max_cm": 400,
+ "size_hp_exponent": 1.5,
+ "player_body_note": "The body of the tests that set the tiers (A188: tests/test_pack.c and test_faceoff.c use the default parts at level 2, here with legs for the pounce and no horn). The arena builds the same numbers, so the pre-pass and the game agree."
+}
