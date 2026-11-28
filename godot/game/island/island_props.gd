@@ -8,6 +8,8 @@ const ROCKS := ["boulder","scree","outcrop"]
 const DENSITY := [0.34, 0.57, 0.87]
 const NEAR := [90.0, 135.0, 190.0]
 const FAR := [460.0, 720.0, 1050.0]
+## PW-1: the Star massif's tree and shrub forms take the painted generators (style C). The dry shrubs (salvisca, suspiro) keep their meshes until S2 exists.
+const PAINTED := {"caramillo": "B1", "nieblon": "B1", "madre_de_agua": "B1", "perlilla": "S1", "trenza_de_ribera": "S1"}
 
 var meshes := {}
 var recipe := {}
@@ -16,6 +18,7 @@ var setup_signature := []
 var counts := {}
 var records := []
 var lod_scale := 1.0
+var paint_kit := {}      # PaintTree meshes of the painted routes (owned here)
 
 func geometry(id: String, variant: int, close: bool) -> ArrayMesh:
 	var woody: bool = recipe.get(id, {}).get("form", "") in ["tree", "shrub"]
@@ -37,6 +40,9 @@ func geometry(id: String, variant: int, close: bool) -> ArrayMesh:
 		material.set_shader_parameter("atlas", Terrain.PHOTO_ALBEDO)
 		material.set_shader_parameter("layer", 4.0 if id == "scree" else (1.0 if id == "outcrop" else float(variant * 2)))
 		mesh.surface_set_material(0, material)
+	elif PAINTED.has(id) and not (Game.settings.get("paint_trees", true) == false):
+		var arch: String = PAINTED[id]
+		mesh = PaintTree.ranged_mesh(arch, variant % int(PaintTree.VARIANTS[arch]), not close, NEAR[tier] * lod_scale, FAR[tier] * lod_scale, paint_kit)
 	else:
 		var r: Dictionary = recipe[id].duplicate()
 		if variant == 0 and r.has("sheltered_colour"):
@@ -70,7 +76,7 @@ func batch(items: Array, close: bool, tall: bool) -> void:
 	var node := MultiMeshInstance3D.new()
 	node.position = origin
 	node.multimesh = mm
-	node.visibility_range_begin = NEAR[tier] * lod_scale if not close else 0.0
+	node.visibility_range_begin = NEAR[tier] * lod_scale * (0.8 if PAINTED.has(item.id) else 1.0) if not close else 0.0   # painted trees fade in from 85 % of NEAR (paint_foliage dither)
 	node.visibility_range_end = NEAR[tier] * lod_scale if close else FAR[tier] * lod_scale
 	if not tall:
 		node.visibility_range_end = NEAR[tier] * lod_scale

@@ -41,6 +41,7 @@ const FEEDBACK_USER_DIR := "user://feedback"
 ## 6. Island mode (FIELD terrain) stays out of the WASM and Python bindings in C0.
 ## 7. Caves stay unwalkable in C0 (no interior in the heightfield).
 
+var fast_playtest: CanvasLayer
 var enabled := false
 var legend: CanvasLayer
 var time_control: CanvasLayer
@@ -121,6 +122,9 @@ func _ready() -> void:
 		add_child(questions)
 		QuestionCommands.register(console.registry, questions)
 		LoopCommands.register(console.registry, loop)
+		fast_playtest = preload("res://devtools/fast_playtest.gd").new()
+		add_child(fast_playtest)
+		fast_playtest.register_commands(console.registry)
 		if "--agent" in OS.get_cmdline_user_args():
 			agent = AgentServer.new()
 			agent.name = "AgentServer"
@@ -147,6 +151,7 @@ func _on_island_ready() -> void:
 		isl.flight.register_console(console.registry)
 	OptionDefs.register(tuning, isl, console.registry)
 	_apply_opts_arg()
+	fast_playtest.island_ready(isl, sites)
 	picker.sites = sites
 	picker.registry = console.registry
 

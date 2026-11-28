@@ -95,6 +95,10 @@ vec3 horizon_color(vec3 dir) {
 // srgb_to_linear polynomial (as if it were an sRGB colour) before it tone-maps. Find the value
 // that this polynomial maps back to the linear colour we want the tone mapper to see.
 vec3 godot_albedo(vec3 lin) {
+#if CURRENT_RENDERER != RENDERER_COMPATIBILITY
+	// Forward+ / Mobile write ALBEDO as a linear colour: nothing to undo (I1-1 step 1).
+	return lin;
+#else
 	// Start from the unclamped sRGB curve (lin may exceed 1 for bright HDR values).
 	vec3 c = 1.055 * pow(max(lin, vec3(0.0)), vec3(0.41666666)) - 0.055;
 	c = max(c, vec3(0.0));
@@ -104,6 +108,7 @@ vec3 godot_albedo(vec3 lin) {
 		c = max(c - f / max(d, 0.01), vec3(0.0));
 	}
 	return c;
+#endif
 }
 
 // Linear scene colour -> value to write to ALBEDO so the screen shows the hero's display colour.

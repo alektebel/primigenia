@@ -1,0 +1,103 @@
+FL7 + AL-3 validation, 2026-11-27
+Branch: sim/first-loop-7; all changes uncommitted.
+Godot: LIBGL_ALWAYS_SOFTWARE=1, --headless --rendering-driver opengl3 --audio-driver Dummy, nice -n 10, timeout.
+All logs below are local /tmp files; no GPU, install or push.
+
+fl7-pack-verified.log
+PASS pack: FL7 family, AL-3 evolve, recruit/disband, death and snapshot replay
+fuzz: 10000 ticks, 13 bonds, 25 kills, 0 teleports, 20 fights, 85 restores, up to 4 fighters, 0 companions in the pack at the end
+pack: all passed
+
+fl7-core-final.log
+PASS pack: FL7 family, AL-3 evolve, recruit/disband, death and snapshot replay
+fuzz: 10000 ticks, 13 bonds, 25 kills, 0 teleports, 20 fights, 85 restores, up to 4 fighters, 0 companions in the pack at the end
+pack: all passed
+PASS nest: FL7 HOME membership, stable reset, opt-out hash and authored 11m bound
+PASS nest: no nests: the 10 000 tick fuzz hashes are the ones recorded on main (seeds 1, 7, 42)
+nest: all passed
+
+fl7-godot-verified.log
+M0 tests: 2824 checks, 0 failures
+
+fl7-devtools-verified.log
+devtools tests: 1885 checks, 0 failures
+
+fl7-actions.log
+actions tests: 478 checks, 0 failures
+
+fl7-play.log
+play test: 247 checks, 0 failures
+
+fl7-first-quest.log
+e2e final tick=4667 hash=0c0487e5ca922b1a tasks={ "hunt": 528, "friend": 1638, "dig": 1659, "wings": 4101, "fire": 4662 }
+first quest e2e: 31 checks, 0 failures
+
+fl7-soak-verified.log
+simulated 5.0 min in 109 s wall (8128 frames), final tick 3024
+soak: 33 checks, 0 failures
+
+fl7-python-world.log
+  ok    AL-3 fills all three slots through ctypes
+all world smoke checks passed
+
+fl7-python-social.log
+python social smoke: ok
+
+fl7-python-lineage.log
+Python lineage smoke: passed
+
+first-loop seed 1
+first_loop hatch seed=1 sibs=3 tick=0
+first_loop beats seed=1 beat1=784 beat2=1141 beat3=1152 friend=1152
+FAIL: first friend pacing 1800–3600 ticks
+first_loop second_recruit=1173 id=4
+first_loop nest seed=1 broken=yes break_tick=8110 bites_ordered=135 nest_hp=0.0 deaths=0 ticks=6310 pua=true dna_gain=90 lineage_ended=false gone=5/5
+  ok broken mound grants 25 DNA
+first_loop sibs_lost=0
+  ok replay produces the same final hash
+first_loop seed=1 island=greybox sight=0 giant_sight=0 fight=2712 friend=1152 nest=8110 bites=135 hash=9f8c86217e081d5f
+first loop e2e: 39 checks, 1 failures
+
+first-loop seed 7
+first_loop hatch seed=7 sibs=3 tick=0
+first_loop beats seed=7 beat1=752 beat2=1058 beat3=1069 friend=1069
+FAIL: first friend pacing 1800–3600 ticks
+first_loop second_recruit=1090 id=4
+first_loop nest seed=7 broken=yes break_tick=6226 bites_ordered=106 nest_hp=0.0 deaths=0 ticks=4531 pua=true dna_gain=93 lineage_ended=false gone=5/5
+  ok broken mound grants 25 DNA
+first_loop sibs_lost=0
+  ok replay produces the same final hash
+first_loop seed=7 island=greybox sight=0 giant_sight=0 fight=2605 friend=1069 nest=6226 bites=106 hash=328a5430df17561a
+first loop e2e: 39 checks, 1 failures
+
+first-loop seed 42
+first_loop hatch seed=42 sibs=3 tick=0
+first_loop beats seed=42 beat1=869 beat2=1272 beat3=1285 friend=1285
+FAIL: first friend pacing 1800–3600 ticks
+first_loop second_recruit=1306 id=4
+first_loop nest seed=42 broken=yes break_tick=8119 bites_ordered=108 nest_hp=0.0 deaths=0 ticks=6189 pua=true dna_gain=92 lineage_ended=false gone=5/5
+  ok broken mound grants 25 DNA
+first_loop sibs_lost=0
+  ok replay produces the same final hash
+first_loop seed=42 island=greybox sight=0 giant_sight=0 fight=2842 friend=1285 nest=8119 bites=108 hash=c6ddf81b4a60d712
+first loop e2e: 39 checks, 1 failures
+
+Snapshot 18 fixture hashes (unchanged; layout refreshed):
+cliff_crossing: e84d084de8aff1e6, layout 7c6784e6ac1a9952 -> dc54850bac781ba1
+crowd: b897902505561bdf, layout 7c6784e6ac1a9952 -> dc54850bac781ba1
+dusk_meadow: c8a9561c18dcfcaf, layout 7c6784e6ac1a9952 -> dc54850bac781ba1
+far_meadow: 4a6390cf5a87120e, layout 7c6784e6ac1a9952 -> dc54850bac781ba1
+flight_cliff: d2e5ce7c8da73d26, layout 7c6784e6ac1a9952 -> dc54850bac781ba1
+garfio_close: 1ee8ae9411c75f67, layout 7c6784e6ac1a9952 -> dc54850bac781ba1
+garfio_low_hp: f1936e3b55b6f432, layout 7c6784e6ac1a9952 -> dc54850bac781ba1
+nest_start: fdbc12860b1ef554, layout 7c6784e6ac1a9952 -> dc54850bac781ba1
+player_low_hp: 462580f1235b6672, layout 7c6784e6ac1a9952 -> dc54850bac781ba1
+water_edge: 09da95c3395d2fac, layout 7c6784e6ac1a9952 -> dc54850bac781ba1
+
+Native make test: initial invocation blocked by the sandbox on senses -m32.
+Completed make -o senses-test test: only the accepted seed-7 shard-2 failure; all other native suites pass.
+Routes seeds 1/7/42: 294/294, 293/294, 294/294. Every trajectory replayed identically.
+| 2/4.00 | shard-2 → nest | FAIL | 192 | 267.30 | 42.95 | 0.7090 | 0 | 0 | 0 | 0.333 | 0.625 |
+JPG capture: xvfb failed to create an X11 display; no screenshot was generated.
+
+Direct 32-bit senses confirmation: ./build/senses/t_gcc-m32 exits 159 (SIGSYS / Bad system call) under this sandbox.

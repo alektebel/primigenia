@@ -25,8 +25,10 @@ void fragment() {
 			cos(q.y * 0.5 + t * 1.1) * 0.07 + sin(q.x * 1.3 + t * 0.7) * 0.04));
 	n = normalize(mix(n, vec3(0.0, 1.0, 0.0), smoothstep(120.0, 450.0, distance(wp, CAMERA_POSITION_WORLD))));   // calm far water: no moire
 	float fr = pow(1.0 - max(dot(V, n), 0.0), 4.0);
+#ifndef LIT_TIER   // the engine's specular and sky reflection do the sheen and the sun glint
 	c = mix(c, vec3(0.8, 0.91, 0.97), fr * 0.5);
 	c += vec3(1.0, 0.95, 0.8) * pow(max(dot(n, normalize(V + sun_dir)), 0.0), 160.0) * 0.45 * sun_vis;
+#endif
 	float foam = 1.0 - smoothstep(0.0, 0.22, depth + sin(t * 1.4 + q.x * 0.8 + q.y * 0.6) * 0.06);
 	c = mix(c, vec3(1.0), foam * 0.6);
 	c = min(c, vec3(0.9));   // HDR clamp: no clipped white at the spring
@@ -44,8 +46,16 @@ void fragment() {
 	// sky below the horizon is that colour, so no hard line shows in the far view.
 	vec3 ray = wp - CAMERA_POSITION_WORLD;
 	float far_t = smoothstep(5000.0, 11500.0, length(ray));
+#ifdef LIT_TIER
+	// Engine-lit: linear colour, the environment's depth fog does the haze; the far sea still fades into the horizon colour.
+	ALBEDO = godot_albedo(mix(c, srgb_decode(horizon_color(normalize(ray))), far_t));
+	ROUGHNESS = mix(0.06, 0.4, far_t);
+	SPECULAR = 0.6;
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+#else
 	vec3 disp = aerial(srgb_encode(tm(c)), wp, CAMERA_POSITION_WORLD);
 	disp = mix(disp, horizon_color(normalize(ray)), far_t);
 	ALBEDO = display_out(disp);
+#endif
 	ALPHA = alpha;
 }

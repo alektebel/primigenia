@@ -124,7 +124,7 @@ func run(t) -> void:
 	# Hard-coded studio keys are listed as `fixed`; flag them so the studio migrates.
 	var fixed := Legend.fixed_entries()
 	print("  NOTE legend: %d studio key(s) are still hard-coded (fixed) until the studio migrates to the InputMap" % fixed.size())
-	t.check(fixed.all(func(f): return f.group == "Studio"), "only studio keys are fixed")
+	t.check(fixed.all(func(f): return f.group == "Studio" or f.group == "Loop lab"), "only studio keys and the loop lab's keys are fixed")
 	# Dev.compute_enabled: --dev / --no-dev override the debug-build default.
 	var Dev := load("res://devtools/dev.gd")
 	t.check(Dev.compute_enabled(PackedStringArray(), true) and not Dev.compute_enabled(PackedStringArray(), false), "dev tools follow the debug build")

@@ -6,6 +6,7 @@ const FrameProfile := preload("res://devtools/frame_profile.gd")
 
 const Look := preload("res://game/island/look.gd")
 const WorldLight := preload("res://game/island/world_light.gd")
+const LookMap := preload("res://game/island/look_map.gd")
 const EnvironmentFactory := preload("res://game/island/environment.gd")
 const TerrainChunks := preload("res://game/island/terrain_chunks.gd")
 const Water := preload("res://game/island/water.gd")
@@ -88,6 +89,7 @@ var _sun_shadows_ok := true    # the sun draws a shadow map on this tier (WorldL
 var first_loop_sites := {}
 var first_loop_markers: Node3D
 var valley_props: Node3D
+var paint_forest: PaintForest   # PW-1 painted trees of the alpha valley; absent in the bare grey view
 var _nest := Vector2.ZERO
 var family: Node3D                  # Family: the siblings at the nest (visual only, no C slots)
 var _den = null
@@ -99,7 +101,16 @@ var selected_id := -1
 var action_signals: Dictionary = {}   # last frame's per-entity signals (tests read it)
 
 func _ready() -> void:
+	add_to_group("valley_look")
 	build()
+
+## Console `look grey|dressed` (Game.set_valley_look): live part of the switch. The terrain's grey uniform flips and everything in the group
+## "dressing" (scatter, props and trees of the dressed valley, later briefs) is hidden in grey. The stand-ins of ValleyProps keep their colour
+## until the next island load (they are gameplay markers, visible in both looks).
+func apply_look(grey: bool) -> void:
+	if terrain_chunks != null:
+		terrain_chunks.set_grey(grey)
+	get_tree().call_group("dressing", "set_visible", not grey)
 
 # PLAN-rock step 9 switch (Game.settings.sun_shadows, off by default): terrain, scree, meadow and grass go dark in terrain shadows.
 func set_sun_shadows(on: bool) -> void:
@@ -117,6 +128,10 @@ func _nest_scale() -> float:
 func refit_nest() -> void:
 	if props != null and props.get_child_count() > 0 and _nest != Vector2.ZERO:
 		props.set_nest_scale(_nest_scale(), Game.data, _nest, int(Game.terrain.seed))
+
+## The bare playability view (`--grey`, setting look = grey): no painted trees. Set by the I1-1 tier work; read here as plain settings.
+func _bare_view() -> bool:
+	return (Game.has_method("look_grey") and bool(Game.call("look_grey"))) or str(Game.settings.get("look", "")) == "grey" or bool(Game.settings.get("grey", false)) or not bool(Game.settings.get("paint_trees", true))
 
 func _props_tier() -> int:
 	var tier: int = terrain_chunks.tier
@@ -208,6 +223,7 @@ func build() -> void:
 	Clouds.apply(Game.settings.get("weather", ""))
 	world_env = WorldEnvironment.new()
 	world_env.environment = EnvironmentFactory.make_environment()
+	RenderTier.apply_world_environment(world_env.environment)   # engine-lit tier only (CPORE_LIT, Forward+)
 	add_child(world_env)
 	sun = EnvironmentFactory.make_sun()
 	add_child(sun)
@@ -234,7 +250,10 @@ func build() -> void:
 		terrain_chunks = TerrainChunks.new()
 		terrain_chunks.name = "Terrain"
 		add_child(terrain_chunks)
-		terrain_chunks.build(data)
+		var baked_look := {}
+		if RenderTier.lit():
+			baked_look = await _offload(func() -> Dictionary: return LookMap.bake(data))   # the engine-lit terrain's look map (pure data, worker)
+		terrain_chunks.build(data, baked_look)
 		var tier0: int = terrain_chunks.tier
 		_frame_phase = "terrain_meshes"
 		await _slice()
@@ -377,7 +396,12 @@ func _build_stage() -> void:
 			valley_props = preload("res://game/island/valley_props.gd").new()
 			valley_props.name = "ValleyProps"
 			add_child(valley_props)
-			valley_props.build(Game.data, bool(Game.settings.get("greybox/look", true)))
+			valley_props.build(Game.data, Game.look_grey())
+			if not _bare_view():
+				paint_forest = PaintForest.new()      # PW-1: the painted forest ring (visual only, built on a worker thread, one chunk per frame)
+				paint_forest.name = "PaintForest"
+				add_child(paint_forest)
+				paint_forest.build(Game.data, int(Game.terrain.seed), setup.nest, clampi(_props_tier() - 1, 0, 2))
 	stage.edit_anywhere = bool(Game.settings.get("edit_anywhere", true))
 	stage.process_priority = -10     # the world ticks before the actors read it (action timing, G77)
 	add_child(stage)
@@ -444,7 +468,7 @@ func _build_stage() -> void:
 	family = preload("res://game/island/family.gd").new()
 	family.name = "Family"
 	add_child(family)
-	if not (bool(Game.settings.get("first_loop", false)) and Game.data.island_id == "greybox"):
+	if not bool(Game.settings.get("first_loop", false)):
 		family.setup(genome, int(Game.settings.seed), setup.nest, ground, func() -> Vector3: return player_pos,
 			func(p: Vector2) -> bool: return walk_blocked(Vector3(p.x, 0.0, p.y)))
 	await _slice()
@@ -594,6 +618,8 @@ func load_game() -> String:
 
 # Applies a read() scenario to the running island. Returns "" or one readable sentence.
 func load_scenario(parsed: Dictionary) -> String:
+	if parsed.has("alpha_beat"):
+		return Dev.fast_playtest.load_beat(parsed.alpha_beat) if Dev.fast_playtest != null else "alpha scenarios require dev tools"
 	var res := Scenario.load_into(parsed, stage, scenario_ctx())
 	if not res.ok:
 		return res.error
@@ -620,7 +646,9 @@ func load_scenario(parsed: Dictionary) -> String:
 		if not remove:
 			var e: Dictionary = stage.cur.entities[id]
 			var cousin: Dictionary = preload("res://game/stage/lineage_session.gd").cousin(stage.world, id) if int(e.get("cousin_generation", 0)) > 0 else {}
-			if cousin.is_empty():
+			if bool(e.get("family", false)):
+				remove = true
+			elif cousin.is_empty():
 				remove = hosts[id].has_meta("lineage_body")
 			else:
 				remove = str(hosts[id].get_meta("lineage_body", "")) != str(cousin.body_json)
@@ -674,8 +702,11 @@ func _sync_hosts() -> void:
 		add_child(h)
 		var body: Dictionary = _species_body(int(es[i].species)) if cousin.is_empty() else JSON.parse_string(cousin.body_json)
 		var profile: Dictionary = _garfio_profile if cousin.is_empty() else stage.world.get_setup().wild[i - 1].profile
+		if bool(es[i].get("family", false)):
+			body = _genome
+			profile = stage.world.get_setup().wild[i - 1].profile
 		h.setup(body, i, profile, Callable(Game, "visual_ground"), Game.creature_cache)
-		h.set_meta("base_scale", _species_scale(int(es[i].species)))
+		h.set_meta("base_scale", 1.0 if bool(es[i].get("family", false)) else _species_scale(int(es[i].species)))
 		if not cousin.is_empty():
 			h.set_meta("lineage_body", str(cousin.body_json))
 		hosts[i] = h
@@ -1025,6 +1056,8 @@ func _process(delta: float) -> void:
 
 func _profile__process(delta: float) -> void:
 	Clouds.set_time(Time.get_ticks_msec() * 0.001)
+	if first_loop_markers != null and stage != null and not stage.cur.is_empty():
+		first_loop_markers.apply_state(stage.cur.get("nests", []))   # FL2: the raider mound's bar and remains
 	if stage == null or _building:
 		return
 	_sync_controls()
@@ -1178,6 +1211,9 @@ func _click_ground(allow_pick: bool, mouse: Vector2, follow: bool = false) -> vo
 	if allow_pick and not verb_first and stage_ui != null and selected_id > 0:
 		stage_ui.ui.clear_selection()       # a click on empty ground deselects (and walks there); an armed verb keeps its lock
 	var hit = Pointer.ground_hit(camera, mouse, ground, maxf(900.0, chase.distance * 2.0))
+	if hit != null and allow_pick and stage_ui != null and (_click_reed(hit) or _click_nest(hit)):
+		last_click = mouse
+		return
 	if hit != null:
 		if walk_blocked(hit):
 			player_input.clear_destination()
@@ -1190,6 +1226,39 @@ func _click_ground(allow_pick: bool, mouse: Vector2, follow: bool = false) -> vo
 		else:
 			player_input.set_destination(Vector2(hit.x, hit.z))
 			ground_marks.move_marker(hit)
+
+# The first click walks to the reeds; a click in reach picks through C's EAT verb.
+func _click_reed(hit: Vector3) -> bool:
+	for n in stage.cur.get("nests", []):
+		if str(n.get("kind", "")) != "grazer" or int(n.get("food_left", 0)) <= 0:
+			continue
+		var p := Vector2(float(n.food_x), float(n.food_z))
+		if p.distance_to(Vector2(hit.x, hit.z)) > 2.5:
+			continue
+		if p.distance_to(Vector2(player_pos.x, player_pos.z)) > 2.0:
+			player_input.set_destination(p)
+			ground_marks.move_marker(Vector3(p.x, Game.visual_ground(p.x, p.y), p.y))
+		else:
+			player_input.clear_destination()
+			stage_ui._send({"verb": 15, "target": int(n.food_id)}, "pick sap reed")
+		return true
+	return false
+
+const NEST_BITE_FROM := 8.0    # the bite order walks in a straight line (no planner): from farther, a click on the mound walks there by the planner (GO) first
+const NEST_CLICK_R := 3.0   # FL2: a click this close to a standing raider mound bites it (the player walks there; C refuses a far one)
+
+## FL2: a ground click on a living mound orders a bite on it (ATTACK on target 3200+k with the bite, move 0). Returns true when it did.
+func _click_nest(hit: Vector3) -> bool:
+	for n in stage.cur.get("nests", []):
+		if str(n.get("state", "")) != "alive" or float(n.get("hp_max", 0.0)) <= 0.0:
+			continue
+		if Vector2(hit.x - float(n.x), hit.z - float(n.z)).length() <= NEST_CLICK_R:
+			if Vector2(player_pos.x - float(n.x), player_pos.z - float(n.z)).length() > NEST_BITE_FROM:
+				return false     # too far for a straight walk into the hollow: the click walks there by the planner first
+			player_input.clear_destination()
+			stage_ui._send({"verb": 5, "target": int(n.id), "move": 0}, "bite nest")
+			return true
+	return false
 
 # Deep water (sea, lake, deep river: the C world blocks on them) or ground steeper than the slope ceiling: a click there
 # orders nothing and shows the cut "cannot go there" ring.

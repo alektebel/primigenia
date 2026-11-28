@@ -20,6 +20,7 @@ const DBG_FLAGS := 6
 const DBG_GRANT := 8
 const FLAG_AI_OFF := 2
 const FLAG_INF_STAMINA := 4
+const FLAG_SONG_CALM := 64
 const SPEEDS := [0.25, 0.5, 1.0]
 
 ## Presets: id, label, the foes ({kind, x, z} relative to the player's start at the origin, +z ahead), and a one-line instruction. `needs` names
@@ -33,6 +34,9 @@ const PRESETS := [
 	{"id": "rondo", "label": "Rondo: bite it under half hp", "foes": [{"kind": "Rondo", "x": 0.0, "z": 14.0}], "how": "above half it stalks and spits; under half it flees, back turned"},
 	{"id": "two", "label": "two foes", "foes": [{"kind": "Garfio", "x": -6.0, "z": 14.0}, {"kind": "Rondo", "x": 7.0, "z": 12.0}], "how": "Tab picks the target"},
 	{"id": "friends", "label": "friends join", "foes": [{"kind": "Garfio", "x": 0.0, "z": 14.0}], "how": "the pack defends the player", "needs": "pack-defend"},
+	# The loop lab (docs/plans/loop-lab.md): the same C world, two arenas. `family` = siblings of the player's body (FL7), `flags` = C debug flags.
+	{"id": "lab_fight", "label": "Loop lab: fight arena", "foes": [{"kind": "scout", "x": 0.0, "z": 14.0}], "how": "the raider scout; your two siblings join about 3 s after your first bite", "family": 2, "lab": "fight"},
+	{"id": "lab_song", "label": "Loop lab: song arena", "foes": [{"kind": "Rondo", "x": 0.0, "z": 12.0}], "how": "Tab, echo the phrase with 1-3, then U", "family": 3, "kin": 1, "lab": "song", "flags": 64},
 	{"id": "dummy", "label": "dummy", "foes": [{"kind": "dummy", "x": 0.0, "z": 8.0}], "how": "a body that never moves: every attack should land"},
 ]
 
@@ -42,6 +46,8 @@ var genome: Dictionary = {}
 var player_profile: Dictionary = {}
 var foes: Array = []                   # describe() + x, z, id (entity id)
 var foe_specs: Array = []              # the [{kind, x, z}] the world was built from (reset repeats it)
+var extra: Dictionary = {}             # loop lab: {family, nest}, passed to Foes.build
+var extra_flags := 0                   # loop lab: C debug flags OR-ed into the session flags (SONG_CALM)
 var selected := -1                     # entity id of the target
 var pending = null                     # {target, move}: the attack re-sent every tick (like stage_ui)
 var speed_index := 2
@@ -62,8 +68,10 @@ func _init() -> void:
 # --- build -----------------------------------------------------------------------------------------------
 
 ## Builds the stage for `genome` and `specs` ([{kind, x, z}]). Returns "" or the error.
-func start(p_genome: Dictionary, specs: Array, seed := 7) -> String:
+func start(p_genome: Dictionary, specs: Array, seed := 7, p_extra := {}) -> String:
 	genome = p_genome
+	extra = p_extra.duplicate()
+	extra_flags = int(extra.get("flags", 0))
 	foe_specs = specs.duplicate(true)
 	var manifest := Profile.load_json("res://game/data/parts.json")
 	var pr := Profile.from_studio(genome, manifest)
@@ -76,7 +84,7 @@ func start(p_genome: Dictionary, specs: Array, seed := 7) -> String:
 	stage = StageWorld.new()
 	stage.name = "RingStage"
 	stage.edit_anywhere = true
-	var built: Dictionary = Foes.build(player_profile, foe_specs, seed)
+	var built: Dictionary = Foes.build(player_profile, foe_specs, seed, extra)
 	foes = built.foes
 	for i in foes.size():
 		foes[i]["id"] = i + 1
@@ -90,7 +98,7 @@ func start(p_genome: Dictionary, specs: Array, seed := 7) -> String:
 	for i in foes.size():
 		tracker.kinds[i + 1] = str(foes[i].kind)
 	_grant_parts()
-	var flags := 0
+	var flags := extra_flags
 	if Foes.all_dummies(foes):
 		flags |= FLAG_AI_OFF
 	if infinite_stamina:
@@ -116,7 +124,7 @@ func _grant_parts() -> void:
 
 ## Same foes, same body, new world. The tracker keeps its counters (a session is many rounds); `clear_counters()` empties it.
 func reset() -> String:
-	return load_preset(preset_id) if preset_id != "" else start(genome, foe_specs)
+	return load_preset(preset_id) if preset_id != "" else start(genome, foe_specs, 7, extra)
 
 func free_all() -> void:
 	if stage != null and is_instance_valid(stage):
@@ -135,7 +143,14 @@ func load_preset(id: String) -> String:
 			if p.has("needs") and not preset_available(id):
 				return "preset '%s' needs %s, which is not merged" % [id, p.needs]
 			preset_id = id
-			var err := start(genome, p.foes)
+			var ex := {}
+			if p.has("family"):
+				ex["family"] = int(p.family)
+			if p.has("kin"):
+				ex["kin"] = int(p.kin)       # a 4th of your species, unbonded, waiting at the nest: U alone recruits it (A136)
+			if p.has("flags"):
+				ex["flags"] = int(p.flags)
+			var err := start(genome, p.foes, 7, ex)
 			if err == "":
 				if p.has("loadout"):
 					var mv: Array = p.loadout
@@ -206,8 +221,15 @@ func debug(op: Dictionary) -> int:
 	stage.cur = stage.world.state()
 	return rc
 
+## The wild entity ids of the player's family (loop lab): they come after the foes.
+func family_ids() -> Array:
+	var out: Array = []
+	for j in int(extra.get("family", 0)) + int(extra.get("kin", 0)):
+		out.append(foes.size() + 1 + j)
+	return out
+
 func select_next() -> void:
-	var n: int = stage.cur.entities.size()
+	var n: int = foes.size() + 1
 	for k in range(1, n):
 		var id := (selected - 1 + k) % (n - 1) + 1
 		if not bool(stage.cur.entities[id].dead):
@@ -234,7 +256,7 @@ func frame_step() -> void:
 
 func set_infinite_stamina(on: bool) -> void:
 	infinite_stamina = on
-	var flags := (FLAG_AI_OFF if Foes.all_dummies(foes) else 0) | (FLAG_INF_STAMINA if on else 0)
+	var flags := extra_flags | (FLAG_AI_OFF if Foes.all_dummies(foes) else 0) | (FLAG_INF_STAMINA if on else 0)
 	stage.debug_now({"op": DBG_FLAGS, "a": flags})
 
 # --- per tick -------------------------------------------------------------------------------------------
