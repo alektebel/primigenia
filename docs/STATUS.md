@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-11-28, end of session 3 (resume tomorrow). Rewritten at the end of every session; keep it to one page. Older history: git log of this file. (The 93 % quota stop was dropped by the owner on 2026-11-28.)
+Updated 2026-11-28, end of session 3 (resume tomorrow). Rewritten at the end of every session; keep it to one page. Older history: git log of this file. **Resume rule:** stop at 95 % of the weekly Claude quota (owner 2026-11-28) and resume from this file.
 
 ## First thing tomorrow: finish the big merge into main
 `lab/loop-lab-1` **4c2932a0** holds everything finished, and the owner approved merging all of it into main ("merge everything that could be needed to merge"). It contains:
