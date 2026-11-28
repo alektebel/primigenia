@@ -8,8 +8,9 @@ const ROCKS := ["boulder","scree","outcrop"]
 const DENSITY := [0.34, 0.57, 0.87]
 const NEAR := [90.0, 135.0, 190.0]
 const FAR := [460.0, 720.0, 1050.0]
-## PW-1: the Star massif's tree and shrub forms take the painted generators (style C). The dry shrubs (salvisca, suspiro) keep their meshes until S2 exists.
-const PAINTED := {"caramillo": "B1", "nieblon": "B1", "madre_de_agua": "B1", "perlilla": "S1", "trenza_de_ribera": "S1"}
+## PW-1: the Star massif's tree forms take the painted generators (style C). The shrubs (perlilla, trenza_de_ribera, salvisca, suspiro) keep
+## their earlier flora_mesh.gd shapes: the owner rejected the painted S1 bush (look-1128, note 056786). The S1 generator stays in PaintTree.
+const PAINTED := {"caramillo": "B1", "nieblon": "B1", "madre_de_agua": "B1"}
 
 var meshes := {}
 var recipe := {}

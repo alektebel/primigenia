@@ -10,6 +10,7 @@ const CHUNK := 128.0
 const CELL_P1 := 5.2      # the lab scatter (fr_veg.gd) spacing: one candidate per 5.2 m cell, pine or broadleaf by a roll
 const CELL_B1 := 5.2
 const CELL_S1 := 7.75     # 1 per 60 m2
+const SHRUBS := false     # the painted S1 bush was rejected by the owner (look-1128, note 056786): no shrubs in the ring
 const SNAG_SHARE := 0.02  # X1: 2 % of the trees
 const MAX_SLOPE_DEG := 38.0
 ## Keep-outs (brief painted-1 step 5, I1 2.6), metres. Marks are the packed ISL1 marks of the greybox island.
@@ -102,7 +103,7 @@ static func plan(data, world_seed: int, nest: Vector2, density: float = 1.0) -> 
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	var out := {}
 	var limit := 275.0
-	for kind in [0, 1, 2]:
+	for kind in ([0, 1, 2] if SHRUBS else [0, 1]):
 		var cell: float = [CELL_P1, CELL_B1, CELL_S1][kind]
 		var n := int(ceil(2.0 * limit / cell))
 		for j in n:

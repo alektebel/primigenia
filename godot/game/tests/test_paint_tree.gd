@@ -67,12 +67,15 @@ func run(t) -> void:
 	var props = Props.new()
 	for r in load("res://game/island/flora_placement.gd").recipes():
 		props.recipe[r.id] = r
-	for id in ["caramillo", "nieblon", "madre_de_agua", "perlilla", "trenza_de_ribera"]:
+	for id in ["caramillo", "nieblon", "madre_de_agua"]:
 		var near: ArrayMesh = props.geometry(id, 1, true)
 		var far: ArrayMesh = props.geometry(id, 1, false)
 		var near_mat := near.surface_get_material(0) as ShaderMaterial
 		t.check(near_mat != null and near_mat.shader == PaintTree.SHADER, "%s (close) is painted" % id)
 		t.check((far.surface_get_material(0) as ShaderMaterial).shader == PaintTree.SHADER, "%s (far) is painted" % id)
+	for id in ["perlilla", "trenza_de_ribera"]:   # the owner's note 056786: shrubs keep the earlier flora_mesh look
+		var shrub: ArrayMesh = props.geometry(id, 1, true)
+		t.check((shrub.surface_get_material(0) as ShaderMaterial).shader != PaintTree.SHADER, "%s keeps its earlier shrub mesh" % id)
 	var dry: ArrayMesh = props.geometry("salvisca", 0, true)
 	t.check((dry.surface_get_material(0) as ShaderMaterial).shader != PaintTree.SHADER, "salvisca keeps its own mesh")
 	props.free()
