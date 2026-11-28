@@ -224,6 +224,7 @@
 | [Espinodo](espinodo.md) | native | draft | 5 | 5 plausible |
 | [Garfio](garfio.md) | native | draft | 4 | 4 plausible |
 | [Garra marea](garra_marea.md) | new | draft | 4 | 3 fixable, 1 plausible |
+| [Globo](globo.md) | native | draft | 4 | 4 fixable |
 | [Gusano Ceniza](gusano_ceniza.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Hilachuela](hilachuela.md) | new | draft | 4 | 4 fixable |
 | [Hondero](hondero.md) | native | draft | 4 | 4 fixable |
@@ -246,6 +247,7 @@
 | [Sifón](sifon.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Sombra de la Marea](sombra_de_la_marea.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Sosa](sosa.md) | new | draft | 4 | 3 fixable, 1 plausible |
+| [Tejedora](tejedora.md) | native | draft | 4 | 4 fixable |
 | [Tizon](tizon.md) | native | draft | 4 | 4 fixable |
 | [Tragarenas](tragarenas.md) | native | draft | 4 | 4 fixable |
 | [Trampero](trampero.md) | native | draft | 4 | 4 fixable |

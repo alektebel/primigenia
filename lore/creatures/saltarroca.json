@@ -15,7 +15,8 @@
     "active": "Day, with a rest at midday in shade.",
     "predators": [
       "espinodo",
-      "hondero"
+      "hondero",
+      "tejedora"
     ],
     "prey": [],
     "trophic": "primary_consumer",

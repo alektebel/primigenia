@@ -1,321 +1,330 @@
 {
-  "schema": "cpore.creature/1",
-  "id": "tragarenas",
-  "name": {
-    "en": "Tragarenas",
-    "es": "Tragarenas"
-  },
-  "world": "primigenia",
-  "kind": "native",
-  "status": "draft",
-  "stage": "creature",
-  "niche": {
-    "habitat": "The dune sea of the desert: wind-blown sand and salt-soaked tuff-sand behind the arches and bays, where damp coastal sand holds a burrow and dry crests carry the wind.",
-    "diet": "Soft-bodied dune fauna, Odrero and Trampero that cross its ground, and carrion; juveniles feed on the small fry of the sand.",
-    "active": "Dusk, night and foggy dawns; it avoids the dry heat and UV of midday.",
-    "predators": [],
-    "prey": [
-      "odrero",
-      "trampero",
-      "vinagron"
+ "schema": "cpore.creature/1",
+ "id": "tragarenas",
+ "name": {
+  "en": "Tragarenas",
+  "es": "Tragarenas"
+ },
+ "world": "primigenia",
+ "kind": "native",
+ "status": "draft",
+ "stage": "creature",
+ "niche": {
+  "habitat": "The dune sea of the desert: wind-blown sand and salt-soaked tuff-sand behind the arches and bays, where damp coastal sand holds a burrow and dry crests carry the wind.",
+  "diet": "Soft-bodied dune fauna, Odrero and Trampero that cross its ground, and carrion; juveniles feed on the small fry of the sand.",
+  "active": "Dusk, night and foggy dawns; it avoids the dry heat and UV of midday.",
+  "predators": [],
+  "prey": [
+   "odrero",
+   "trampero",
+   "vinagron"
+  ],
+  "trophic": "apex_predator",
+  "role": "apex_predator"
+ },
+ "body": "A vast, banded worm many body lengths long, with a dense, fluid-filled body, rings of sensory papillae and a pharynx that everts as a ring of spines. It lies under the sand with its tail anchored and only the pharynx and a ring of sensors at the surface. You are not meant to kill it: you cross its ground, run for the rock, and cross again. A young one can be befriended and rides in a burrow beside you. Relations: Odrero: the herd's water makes it a target. Garfio: raids its burrows for young. Trampero: the pit digger lives on the fringe, in the lee of rocks where the worm does not go.",
+ "body_plan": {
+  "symmetry": "bilateral",
+  "origin": "vermiform, slender relative of the Babosa line"
+ },
+ "chains": [
+  {
+   "id": "tragarenas.c1",
+   "trait": "An everting pharynx lined with spines",
+   "links": [
+    "A burrowing ambusher holds its tail anchored in the sand and its mouth must reach the prey, so the pharynx is thrown out on a hydraulic burst",
+    "Backward spines lock onto prey and the contraction of the pharynx drags it down, as in bobbit worms and eels",
+    "Prey is limited to what fits the gape: the giant is built to take juveniles and soft fauna, and bone is dealt with by a gizzard of grit (F23)"
+   ],
+   "roots": [
+    "F23",
+    "F26",
+    "F28",
+    "F5"
+   ],
+   "skill": {
+    "id": "tragarenas.spine_eversion",
+    "name": {
+     "en": "Spine eversion"
+    },
+    "role": "Engage",
+    "effect": "Anchors its tail, throws its pharynx out of the sand and grabs the target with spines, then drags it down; once held, only a heavy blow or a blast of pressure makes it let go.",
+    "numbers": {}
+   },
+   "weakness": "The mouth is wide open and cannot be retracted quickly if the prey fights back, and the rear must be anchored first, so a target off the anchor line is safe.",
+   "observe": [
+    "a ring of spines at the surface",
+    "a pit opening under the prey",
+    "a mouth wider than the body"
+   ],
+   "journal": {
+    "en": "It eats the world through its face."
+   },
+   "plausibility": {
+    "verdict": "fixable",
+    "judge": "astrobio/got-species-2026-11-28",
+    "date": "2026-11-28",
+    "summary": "Council kept this; astrobio asked for an anchored rear, prey limited to the gape, and bone dealt with by a gizzard. The swallow-whole scale is an owner-approved stretch (atlas 4.1).",
+    "fixes": [
+     "Council kept this; astrobio asked for an anchored rear, prey limited to the gape, and bone dealt with by a gizzard. The swallow-whole scale is an owner-approved stretch (atlas 4.1)."
     ],
-    "trophic": "apex_predator",
-    "role": "apex_predator"
-  },
-  "body": "A vast, banded worm many body lengths long, with a dense, fluid-filled body, rings of sensory papillae and a pharynx that everts as a ring of spines. It lies under the sand with its tail anchored and only the pharynx and a ring of sensors at the surface. You are not meant to kill it: you cross its ground, run for the rock, and cross again. A young one can be befriended and rides in a burrow beside you. Relations: Odrero: the herd's water makes it a target. Garfio: raids its burrows for young. Trampero: the pit digger lives on the fringe, in the lee of rocks where the worm does not go.",
-  "body_plan": {
-    "symmetry": "bilateral",
-    "origin": "vermiform, slender relative of the Babosa line"
-  },
-  "chains": [
-    {
-      "id": "tragarenas.c1",
-      "trait": "An everting pharynx lined with spines",
-      "links": [
-        "A burrowing ambusher holds its tail anchored in the sand and its mouth must reach the prey, so the pharynx is thrown out on a hydraulic burst",
-        "Backward spines lock onto prey and the contraction of the pharynx drags it down, as in bobbit worms and eels",
-        "Prey is limited to what fits the gape: the giant is built to take juveniles and soft fauna, and bone is dealt with by a gizzard of grit (F23)"
-      ],
-      "roots": [
-        "F5",
-        "F23",
-        "F26"
-      ],
-      "skill": {
-        "id": "tragarenas.spine_eversion",
-        "name": {
-          "en": "Spine eversion"
-        },
-        "role": "Engage",
-        "effect": "Anchors its tail, throws its pharynx out of the sand and grabs the target with spines, then drags it down; once held, only a heavy blow or a blast of pressure makes it let go.",
-        "numbers": {}
-      },
-      "weakness": "The mouth is wide open and cannot be retracted quickly if the prey fights back, and the rear must be anchored first, so a target off the anchor line is safe.",
-      "observe": [
-        "a ring of spines at the surface",
-        "a pit opening under the prey",
-        "a mouth wider than the body"
-      ],
-      "journal": {
-        "en": "It eats the world through its face."
-      },
-      "plausibility": {
-        "verdict": "fixable",
-        "judge": "astrobio/got-species-2026-11-28",
-        "date": "2026-11-28",
-        "summary": "Council kept this; astrobio asked for an anchored rear, prey limited to the gape, and bone dealt with by a gizzard. The swallow-whole scale is an owner-approved stretch (atlas 4.1).",
-        "fixes": [
-          "Council kept this; astrobio asked for an anchored rear, prey limited to the gape, and bone dealt with by a gizzard. The swallow-whole scale is an owner-approved stretch (atlas 4.1)."
-        ],
-        "analogues": [
-          {
-            "organism": "Bobbit worm (Eunice aphroditois)",
-            "mechanism": "ambushes with an everted, toothed pharynx and drags prey down"
-          },
-          {
-            "organism": "Moray eels",
-            "mechanism": "a second set of jaws in the throat pulls prey in"
-          }
-        ],
-        "scores": {
-          "council_review_draft": 4
-        }
-      },
-      "provenance": {
-        "council_run": "got-species-2026-11-28",
-        "by": [
-          "council",
-          "skeptic",
-          "astrobio"
-        ]
-      }
-    },
-    {
-      "id": "tragarenas.c2",
-      "trait": "Rings of papillae that listen to the sand",
-      "links": [
-        "A fog on the dune most mornings (F8) blinds eyes, and a still dawn lets scent last longer (F16)",
-        "Loose damp sand carries particle motion well, so rings of papillae read the tremor of footsteps and of struggling animals within a short distance",
-        "Ordinary low-frequency hearing (F4) covers the open dune"
-      ],
-      "roots": [
-        "F4",
-        "F8",
-        "F16"
-      ],
-      "skill": {
-        "id": "tragarenas.sand_listening",
-        "name": {
-          "en": "Sand listening"
-        },
-        "role": "Passive",
-        "effect": "Reads the footsteps of anything on the sand and knows how big it is and where it is, without seeing it; a quiet animal on firm rock is ignored.",
-        "numbers": {}
-      },
-      "weakness": "Wind noise and spray mask the rings, a silent crossing on firm ground is not noticed, and a low roar scrambles them.",
-      "observe": [
-        "the sensory rings quivering",
-        "the head turned toward a tremor",
-        "sand ripples around the head"
-      ],
-      "journal": {
-        "en": "It reads the ground like a drum."
-      },
-      "plausibility": {
-        "verdict": "fixable",
-        "judge": "astrobio/got-species-2026-11-28",
-        "date": "2026-11-28",
-        "summary": "Council cited seawater facts (F20) for a land sensor; moved to the fog (F8) and damp sand, and the range limited to short and medium, as in sand-dwelling scorpions and golden moles.",
-        "fixes": [
-          "Council cited seawater facts (F20) for a land sensor; moved to the fog (F8) and damp sand, and the range limited to short and medium, as in sand-dwelling scorpions and golden moles."
-        ],
-        "analogues": [
-          {
-            "organism": "Namib golden mole (Eremitalpa)",
-            "mechanism": "locates termites by sand vibration"
-          },
-          {
-            "organism": "Desert scorpion (Paruroctonus)",
-            "mechanism": "reads surface waves in the sand"
-          }
-        ],
-        "scores": {
-          "council_review_draft": 5
-        }
-      },
-      "provenance": {
-        "council_run": "got-species-2026-11-28",
-        "by": [
-          "council",
-          "skeptic",
-          "astrobio"
-        ]
-      }
-    },
-    {
-      "id": "tragarenas.c3",
-      "trait": "Slow pigment match and a sand-coloured resting phase",
-      "links": [
-        "Open sand gives no cover at all, so concealment must be carried on the body",
-        "Burying is the immediate cover; the skin shifts slowly (over minutes) with sand colour, and a pigment that screens the bright sand's UV is the second use",
-        "Mixed terrain, rain or ash fall (F7) leaves it conspicuous"
-      ],
-      "roots": [
-        "F6",
-        "F7",
-        "F14"
-      ],
-      "skill": {
-        "id": "tragarenas.sand_mask",
-        "name": {
-          "en": "Sand mask"
-        },
-        "role": "Defence",
-        "effect": "Buries itself and lets its skin match the sand, so only a hidden mouth is left; a still animal on a bright dune is invisible.",
-        "numbers": {}
-      },
-      "weakness": "The colour shift lags, so a quick change of background shows it; it fails on mixed or wet ground and after an ash fall.",
-      "observe": [
-        "skin shifting hue slowly",
-        "only the mouth in sight",
-        "sand piling up around the burrow"
-      ],
-      "journal": {
-        "en": "It wears the desert as a mask."
-      },
-      "plausibility": {
-        "verdict": "fixable",
-        "judge": "astrobio/got-species-2026-11-28",
-        "date": "2026-11-28",
-        "summary": "Council cited F25 (a plant fact) and F14 (UV and magnetic field, not pigment); rebuilt as slow physiological match with burial as the immediate cover.",
-        "fixes": [
-          "Council cited F25 (a plant fact) and F14 (UV and magnetic field, not pigment); rebuilt as slow physiological match with burial as the immediate cover."
-        ],
-        "analogues": [
-          {
-            "organism": "Cuttlefish (Sepia officinalis)",
-            "mechanism": "match backgrounds with chromatophores"
-          },
-          {
-            "organism": "Flatfish",
-            "mechanism": "adjust colour to the seabed"
-          }
-        ],
-        "scores": {
-          "council_review_draft": 4
-        }
-      },
-      "provenance": {
-        "council_run": "got-species-2026-11-28",
-        "by": [
-          "council",
-          "skeptic",
-          "astrobio"
-        ]
-      }
-    },
-    {
-      "id": "tragarenas.c4",
-      "trait": "A turgid body that surges by peristalsis",
-      "links": [
-        "Limbs are levers that sink and stall in loose sand at 1.05 g (F2), so a limbless body is the cheaper burrower",
-        "A fluid-filled body (a Babosa-like ancestry) held turgid by constant muscle tone, which the high oxygen budget pays for (F5), pushes forward by peristalsis with anisotropic friction",
-        "Hot, dry daytime sand dries it out, so it hunts at dusk and night (F14, F15)"
-      ],
-      "roots": [
-        "F2",
-        "F5",
-        "F15"
-      ],
-      "skill": {
-        "id": "tragarenas.sand_surge",
-        "name": {
-          "en": "Sand surge"
-        },
-        "role": "Basic",
-        "effect": "Surges through the sand on a wave of contraction, faster than a walking animal and straight at a tremor; a young one can be led by a calm friend.",
-        "numbers": {}
-      },
-      "weakness": "Pressure loss from a wound immobilises it, and it cannot cross hard rock; a rock or a firm shelf is a safe place.",
-      "observe": [
-        "the body tensing before a surge",
-        "sand ejected from the sides",
-        "a ridge moving under the surface"
-      ],
-      "journal": {
-        "en": "Water and pressure make it steel."
-      },
-      "plausibility": {
-        "verdict": "fixable",
-        "judge": "astrobio/got-species-2026-11-28",
-        "date": "2026-11-28",
-        "summary": "Council said the body was rigid and moved ballistically with air drag; replaced with an anchored peristaltic surge, as in earthworms and sandfish.",
-        "fixes": [
-          "Council said the body was rigid and moved ballistically with air drag; replaced with an anchored peristaltic surge, as in earthworms and sandfish."
-        ],
-        "analogues": [
-          {
-            "organism": "Earthworm (Lumbricus)",
-            "mechanism": "circular and longitudinal muscles with anchoring bristles"
-          },
-          {
-            "organism": "Sandfish skink",
-            "mechanism": "swims through sand"
-          }
-        ],
-        "scores": {
-          "council_review_draft": 5
-        }
-      },
-      "provenance": {
-        "council_run": "got-species-2026-11-28",
-        "by": [
-          "council",
-          "skeptic",
-          "astrobio"
-        ]
-      }
+    "analogues": [
+     {
+      "organism": "Bobbit worm (Eunice aphroditois)",
+      "mechanism": "ambushes with an everted, toothed pharynx and drags prey down"
+     },
+     {
+      "organism": "Moray eels",
+      "mechanism": "a second set of jaws in the throat pulls prey in"
+     }
+    ],
+    "scores": {
+     "council_review_draft": 4
     }
-  ],
-  "relations": [
-    {
-      "with": "garfio",
-      "kind": "prey",
-      "note": "A raider digs at its burrows for the young."
-    },
-    {
-      "with": "odrero",
-      "kind": "predation",
-      "note": "The herd's water brings it close to the worm's ground."
-    }
-  ],
-  "provenance": {
+   },
+   "provenance": {
     "council_run": "got-species-2026-11-28",
     "by": [
-      "council",
-      "skeptic",
-      "astrobio",
-      "claude_sonnet"
+     "council",
+     "skeptic",
+     "astrobio"
     ]
+   }
   },
-  "changelog": [
-    {
-      "date": "2026-11-28",
-      "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
-      "what": "atlas design kept (A126, A128, A130, atlas 4.1): the dune-sea giant worm hunting by vibration, you are not meant to kill it, a young one can be befriended; council's name 'Mordeduna' set aside; its sensor, colour and body chains fixed from review and astrobio"
+  {
+   "id": "tragarenas.c2",
+   "trait": "Rings of papillae that listen to the sand",
+   "links": [
+    "A fog on the dune most mornings (F8) blinds eyes, and a still dawn lets scent last longer (F16)",
+    "Loose damp sand carries particle motion well, so rings of papillae read the tremor of footsteps and of struggling animals within a short distance",
+    "Ordinary low-frequency hearing (F4) covers the open dune"
+   ],
+   "roots": [
+    "F16",
+    "F28",
+    "F4",
+    "F8"
+   ],
+   "skill": {
+    "id": "tragarenas.sand_listening",
+    "name": {
+     "en": "Sand listening"
+    },
+    "role": "Passive",
+    "effect": "Reads the footsteps of anything on the sand and knows how big it is and where it is, without seeing it; a quiet animal on firm rock is ignored.",
+    "numbers": {}
+   },
+   "weakness": "Wind noise and spray mask the rings, a silent crossing on firm ground is not noticed, and a low roar scrambles them.",
+   "observe": [
+    "the sensory rings quivering",
+    "the head turned toward a tremor",
+    "sand ripples around the head"
+   ],
+   "journal": {
+    "en": "It reads the ground like a drum."
+   },
+   "plausibility": {
+    "verdict": "fixable",
+    "judge": "astrobio/got-species-2026-11-28",
+    "date": "2026-11-28",
+    "summary": "Council cited seawater facts (F20) for a land sensor; moved to the fog (F8) and damp sand, and the range limited to short and medium, as in sand-dwelling scorpions and golden moles.",
+    "fixes": [
+     "Council cited seawater facts (F20) for a land sensor; moved to the fog (F8) and damp sand, and the range limited to short and medium, as in sand-dwelling scorpions and golden moles."
+    ],
+    "analogues": [
+     {
+      "organism": "Namib golden mole (Eremitalpa)",
+      "mechanism": "locates termites by sand vibration"
+     },
+     {
+      "organism": "Desert scorpion (Paruroctonus)",
+      "mechanism": "reads surface waves in the sand"
+     }
+    ],
+    "scores": {
+     "council_review_draft": 5
     }
-  ],
-  "aliases": [
-    "the sand worm",
-    "dune mouth"
-  ],
-  "temperament": "Territorial and shy; flees if its burrow is compromised; the young cluster and bond.",
-  "secrets": [
-    "A deep lava-tube burrow is lined with shed spines",
-    "A young one hatched in salt-rich sand can be befriended and grows with the player",
-    "A giant form lives where salt is thick"
-  ],
-  "moments": [
-    "The sand rises and falls around you, and the mouth shows only as it strikes."
+   },
+   "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+     "council",
+     "skeptic",
+     "astrobio"
+    ]
+   }
+  },
+  {
+   "id": "tragarenas.c3",
+   "trait": "Slow pigment match and a sand-coloured resting phase",
+   "links": [
+    "Open sand gives no cover at all, so concealment must be carried on the body",
+    "Burying is the immediate cover; the skin shifts slowly (over minutes) with sand colour, and a pigment that screens the bright sand's UV is the second use",
+    "Mixed terrain, rain or ash fall (F7) leaves it conspicuous"
+   ],
+   "roots": [
+    "F14",
+    "F28",
+    "F6",
+    "F7"
+   ],
+   "skill": {
+    "id": "tragarenas.sand_mask",
+    "name": {
+     "en": "Sand mask"
+    },
+    "role": "Defence",
+    "effect": "Buries itself and lets its skin match the sand, so only a hidden mouth is left; a still animal on a bright dune is invisible.",
+    "numbers": {}
+   },
+   "weakness": "The colour shift lags, so a quick change of background shows it; it fails on mixed or wet ground and after an ash fall.",
+   "observe": [
+    "skin shifting hue slowly",
+    "only the mouth in sight",
+    "sand piling up around the burrow"
+   ],
+   "journal": {
+    "en": "It wears the desert as a mask."
+   },
+   "plausibility": {
+    "verdict": "fixable",
+    "judge": "astrobio/got-species-2026-11-28",
+    "date": "2026-11-28",
+    "summary": "Council cited F25 (a plant fact) and F14 (UV and magnetic field, not pigment); rebuilt as slow physiological match with burial as the immediate cover.",
+    "fixes": [
+     "Council cited F25 (a plant fact) and F14 (UV and magnetic field, not pigment); rebuilt as slow physiological match with burial as the immediate cover."
+    ],
+    "analogues": [
+     {
+      "organism": "Cuttlefish (Sepia officinalis)",
+      "mechanism": "match backgrounds with chromatophores"
+     },
+     {
+      "organism": "Flatfish",
+      "mechanism": "adjust colour to the seabed"
+     }
+    ],
+    "scores": {
+     "council_review_draft": 4
+    }
+   },
+   "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+     "council",
+     "skeptic",
+     "astrobio"
+    ]
+   }
+  },
+  {
+   "id": "tragarenas.c4",
+   "trait": "A turgid body that surges by peristalsis",
+   "links": [
+    "Limbs are levers that sink and stall in loose sand at 1.05 g (F2), so a limbless body is the cheaper burrower",
+    "A fluid-filled body (a Babosa-like ancestry) held turgid by constant muscle tone, which the high oxygen budget pays for (F5), pushes forward by peristalsis with anisotropic friction",
+    "Hot, dry daytime sand dries it out, so it hunts at dusk and night (F14, F15)"
+   ],
+   "roots": [
+    "F15",
+    "F2",
+    "F28",
+    "F5"
+   ],
+   "skill": {
+    "id": "tragarenas.sand_surge",
+    "name": {
+     "en": "Sand surge"
+    },
+    "role": "Basic",
+    "effect": "Surges through the sand on a wave of contraction, faster than a walking animal and straight at a tremor; a young one can be led by a calm friend.",
+    "numbers": {}
+   },
+   "weakness": "Pressure loss from a wound immobilises it, and it cannot cross hard rock; a rock or a firm shelf is a safe place.",
+   "observe": [
+    "the body tensing before a surge",
+    "sand ejected from the sides",
+    "a ridge moving under the surface"
+   ],
+   "journal": {
+    "en": "Water and pressure make it steel."
+   },
+   "plausibility": {
+    "verdict": "fixable",
+    "judge": "astrobio/got-species-2026-11-28",
+    "date": "2026-11-28",
+    "summary": "Council said the body was rigid and moved ballistically with air drag; replaced with an anchored peristaltic surge, as in earthworms and sandfish.",
+    "fixes": [
+     "Council said the body was rigid and moved ballistically with air drag; replaced with an anchored peristaltic surge, as in earthworms and sandfish."
+    ],
+    "analogues": [
+     {
+      "organism": "Earthworm (Lumbricus)",
+      "mechanism": "circular and longitudinal muscles with anchoring bristles"
+     },
+     {
+      "organism": "Sandfish skink",
+      "mechanism": "swims through sand"
+     }
+    ],
+    "scores": {
+     "council_review_draft": 5
+    }
+   },
+   "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+     "council",
+     "skeptic",
+     "astrobio"
+    ]
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "garfio",
+   "kind": "prey",
+   "note": "A raider digs at its burrows for the young."
+  },
+  {
+   "with": "odrero",
+   "kind": "predation",
+   "note": "The herd's water brings it close to the worm's ground."
+  }
+ ],
+ "provenance": {
+  "council_run": "got-species-2026-11-28",
+  "by": [
+   "council",
+   "skeptic",
+   "astrobio",
+   "claude_sonnet"
   ]
+ },
+ "changelog": [
+  {
+   "date": "2026-11-28",
+   "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
+   "what": "atlas design kept (A126, A128, A130, atlas 4.1): the dune-sea giant worm hunting by vibration, you are not meant to kill it, a young one can be befriended; council's name 'Mordeduna' set aside; its sensor, colour and body chains fixed from review and astrobio"
+  },
+  {
+   "date": "2026-11-28",
+   "who": "Claude (Sonnet 5.5), DESIGN A199",
+   "what": "the dune sea is now planet canon (F28); every chain cites it"
+  }
+ ],
+ "aliases": [
+  "the sand worm",
+  "dune mouth"
+ ],
+ "temperament": "Territorial and shy; flees if its burrow is compromised; the young cluster and bond.",
+ "secrets": [
+  "A deep lava-tube burrow is lined with shed spines",
+  "A young one hatched in salt-rich sand can be befriended and grows with the player",
+  "A giant form lives where salt is thick"
+ ],
+ "moments": [
+  "The sand rises and falls around you, and the mouth shows only as it strikes."
+ ]
 }

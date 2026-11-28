@@ -15,7 +15,8 @@
     "predators": [
       "alula",
       "mantohoja",
-      "aguijon"
+      "aguijon",
+      "tejedora"
     ],
     "trophic": "primary_consumer",
     "role": "grazer"

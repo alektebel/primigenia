@@ -9,7 +9,7 @@
 - **Habitat:** The canyon: dry rock walls, ledges and scree fans of andesite, with cliff shrubs and crust lichen on the shelves; also the cliff margins at the edge of the valley.
 - **Diet:** Crust lichen, cliff-shrub leaves and tips, mineral crusts; it licks salt and clay at seeps and grinds grit in the gizzard.
 - **Active:** Day, with a rest at midday in shade.
-- **Predators:** espinodo, hondero
+- **Predators:** espinodo, hondero, tejedora
 
 ## Body
 

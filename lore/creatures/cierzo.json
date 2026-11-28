@@ -1,321 +1,326 @@
 {
-  "schema": "cpore.creature/1",
-  "id": "cierzo",
-  "name": {
-    "en": "Cierzo",
-    "es": "Cierzo"
-  },
-  "world": "primigenia",
-  "kind": "native",
-  "status": "draft",
-  "stage": "creature",
-  "niche": {
-    "habitat": "The frost mesa: wind-exposed basalt ridges and hardened lava flows above the snowline, with leeward gullies where it waits.",
-    "diet": "Lanudo and Zanco stragglers, carrion, bone and basalt grit from mineral licks.",
-    "active": "Dawn, dusk and the cold, clear nights; it hunts in the cold hours when its breath shows.",
-    "predators": [
-      "cegacima"
-    ],
-    "prey": [
-      "lanudo",
-      "zanco"
-    ],
-    "trophic": "tertiary_consumer",
-    "role": "mid_predator"
-  },
-  "body": "A tall, long-legged stalker with a heavy chest, broad furred feet, dense oily fur and a back ridged with pale crystalline spines. A gland at the throat produces a cold plume and a pale, sticky spit that sets. It prefers ambush and cold ground to long chases. Its glands are its part, and the old Cierzo Blanco is its giant form. Relations: Lanudo: its main prey, picked off at the edge of the herd. Zanco: intercepted where the ridge narrows. Espinodo: avoids its ground and eats softer prey.",
-  "body_plan": {
-    "symmetry": "bilateral",
-    "arms": 4,
-    "origin": "stilt-legged stalker of the Zancuda line"
-  },
-  "chains": [
-    {
-      "id": "cierzo.c1",
-      "trait": "A cold plume and a spray that chills wet fur",
-      "links": [
-        "The mesa is below freezing at dawn and dusk (F15 lapse), so droplets of a volatile, ice-nucleating spray freeze on contact in still, cold air",
-        "A gland produces the spray: a volatile that wets and chills fur and carries ice-nucleating particles, so small prey shivers and stiffens (frostbite on the face and paws) but does not freeze solid",
-        "It works only in still, subzero microclimates; the wind-scoured ridge at midday is a poor place for it, and the water cost is paid from snow and frost"
-      ],
-      "roots": [
-        "F3",
-        "F15",
-        "F19"
-      ],
-      "skill": {
-        "id": "cierzo.frost_breath",
-        "name": {
-          "en": "Frost breath"
-        },
-        "role": "Poke",
-        "effect": "Breathes a cold mist that chills and startles an animal in range and stiffens its feet; it also makes the stalker look taller and paler on a ridge, a display.",
-        "numbers": {}
-      },
-      "weakness": "It needs cold still air and water; in drought, dehydration, a midday sun or a gale it does nothing, and the animal takes frostbite on its own face if it overuses it.",
-      "observe": [
-        "a plume that crystallises in the air",
-        "frost patterns on rock in the spray direction",
-        "prey stiffening and shivering"
-      ],
-      "journal": {
-        "en": "Breath turns to frost, and frost turns to a trap."
-      },
-      "plausibility": {
-        "verdict": "fixable",
-        "judge": "astrobio/got-species-2026-11-28",
-        "date": "2026-11-28",
-        "summary": "Council said the spray freezes prey solid at any temperature (review: impossible); astrobio's version is ice nucleators on wet fur in subzero still air. The 'cryo gland' A85 is kept as a cold-shock and chill, not a freeze.",
-        "fixes": [
-          "Council said the spray freezes prey solid at any temperature (review: impossible); astrobio's version is ice nucleators on wet fur in subzero still air. The 'cryo gland' A85 is kept as a cold-shock and chill, not a freeze."
-        ],
-        "analogues": [
-          {
-            "organism": "Ice-nucleating bacteria (Pseudomonas syringae)",
-            "mechanism": "start frost on leaves at slightly below zero"
-          },
-          {
-            "organism": "Freeze-tolerant frogs",
-            "mechanism": "tolerate ice in the extremities"
-          }
-        ],
-        "scores": {
-          "council_review_draft": 2
-        }
-      },
-      "provenance": {
-        "council_run": "got-species-2026-11-28",
-        "by": [
-          "council",
-          "skeptic",
-          "astrobio"
-        ]
-      }
-    },
-    {
-      "id": "cierzo.c2",
-      "trait": "A tension line of cured spit across a gap",
-      "links": [
-        "The mesa is cut by fissures and lava cracks (F9), and a stalker must cross or block them to reach a straggler",
-        "Its spit carries fine basalt grit from its diet (F23) and cures in cold air into a line strong in tension, like spider silk",
-        "A line anchored across a narrow crack makes a tightrope, which a heavy animal can cross but a straggler cannot untangle"
-      ],
-      "roots": [
-        "F9",
-        "F15",
-        "F23"
-      ],
-      "skill": {
-        "id": "cierzo.ice_line",
-        "name": {
-          "en": "Ice line"
-        },
-        "role": "Control",
-        "effect": "Spits a line across a fissure that sets in the cold; the animal uses it as a bridge or as a snare to stop a straggler, and a player can cross the line while it holds.",
-        "numbers": {}
-      },
-      "weakness": "The spit is sticky: a miss traps its own feet, and the line is gone with the first thaw or a hard knock; it is short-lived in sun.",
-      "observe": [
-        "a thread of spit across a crack",
-        "grit-laden spit on the lips",
-        "a frost-white line at dawn"
-      ],
-      "journal": {
-        "en": "They build their own path across the broken stone."
-      },
-      "plausibility": {
-        "verdict": "fixable",
-        "judge": "astrobio/got-species-2026-11-28",
-        "date": "2026-11-28",
-        "summary": "Council's secretion made a slab bridge of 'ice' that polymerised in air; astrobio's version is an air-cured mineral spit line in tension, anchored on both lips of a narrow fissure (a tightrope, not a cantilever).",
-        "fixes": [
-          "Council's secretion made a slab bridge of 'ice' that polymerised in air; astrobio's version is an air-cured mineral spit line in tension, anchored on both lips of a narrow fissure (a tightrope, not a cantilever)."
-        ],
-        "analogues": [
-          {
-            "organism": "Spider silk draglines",
-            "mechanism": "air-cured tension lines"
-          },
-          {
-            "organism": "Termite salivary glues",
-            "mechanism": "set on contact"
-          }
-        ],
-        "scores": {
-          "council_review_draft": 2
-        }
-      },
-      "provenance": {
-        "council_run": "got-species-2026-11-28",
-        "by": [
-          "council",
-          "skeptic",
-          "astrobio"
-        ]
-      }
-    },
-    {
-      "id": "cierzo.c3",
-      "trait": "Mineral spines along the back and limbs",
-      "links": [
-        "Calcium and basalt grit come from fixed mineral licks (F23), where herds also come",
-        "Hair follicles build keratin and mineral spines whose grit gives a crystal glint",
-        "The ridge blunts a bite on the neck, and the same ridge vents waste mineral through its pores"
-      ],
-      "roots": [
-        "F19",
-        "F23"
-      ],
-      "skill": {
-        "id": "cierzo.scute_row",
-        "name": {
-          "en": "Scute row"
-        },
-        "role": "Defence",
-        "effect": "Presents its back ridge to a biter; the spines blunt a bite and cut the mouth of an attacker, and the glint warns a rival.",
-        "numbers": {}
-      },
-      "weakness": "A poor diet thins the spines, they are heavy on a gale ridge and thin after the spring moult, and it must keep visiting the licks.",
-      "observe": [
-        "rubbing the neck on mineral rock",
-        "glinting ridges at dawn",
-        "a bite that draws blood from the biter"
-      ],
-      "journal": {
-        "en": "Armour grows from the wind and the stone."
-      },
-      "plausibility": {
-        "verdict": "fixable",
-        "judge": "astrobio/got-species-2026-11-28",
-        "date": "2026-11-28",
-        "summary": "Council grew spines of ice from frost (brittle, melts at the summit); changed to keratin and mineral spines, with the glint from grit.",
-        "fixes": [
-          "Council grew spines of ice from frost (brittle, melts at the summit); changed to keratin and mineral spines, with the glint from grit."
-        ],
-        "analogues": [
-          {
-            "organism": "Porcupine and hedgehog",
-            "mechanism": "keratin spines"
-          },
-          {
-            "organism": "Thorny devil",
-            "mechanism": "mineral-rich dermal spines"
-          }
-        ],
-        "scores": {
-          "council_review_draft": 2
-        }
-      },
-      "provenance": {
-        "council_run": "got-species-2026-11-28",
-        "by": [
-          "council",
-          "skeptic",
-          "astrobio"
-        ]
-      }
-    },
-    {
-      "id": "cierzo.c4",
-      "trait": "Antifreeze proteins in the extremities",
-      "links": [
-        "Winter nights at 2,050 m fall below freezing (F15 lapse) and are long (F3)",
-        "Antifreeze glycoproteins protect the nose, ears, paws and gland from ice, while the core stays warm",
-        "Counter-current blood vessels in the legs and broad furred feet let it stand on snow and cold rock for long periods"
-      ],
-      "roots": [
-        "F3",
-        "F15"
-      ],
-      "skill": {
-        "id": "cierzo.cold_core",
-        "name": {
-          "en": "Cold core"
-        },
-        "role": "Passive",
-        "effect": "Hunts in deep cold and snow without freezing its extremities; it can stand still for a long time in a bitter wind.",
-        "numbers": {}
-      },
-      "weakness": "The antifreeze is costly and needs a protein-rich diet; a hungry or wounded animal is vulnerable, and it still dies in a long freeze.",
-      "observe": [
-        "frost on the fur but warm breath",
-        "broad furred feet on snow",
-        "feeding hard on bone and flesh"
-      ],
-      "journal": {
-        "en": "The blood stays liquid while the world turns to ice."
-      },
-      "plausibility": {
-        "verdict": "fixable",
-        "judge": "astrobio/got-species-2026-11-28",
-        "date": "2026-11-28",
-        "summary": "Council's immunity to cold was an absolute and the F6 root (the moon) irrelevant; limited to the extremities, rooted in F15 and F3, with counter-current legs as the real fix.",
-        "fixes": [
-          "Council's immunity to cold was an absolute and the F6 root (the moon) irrelevant; limited to the extremities, rooted in F15 and F3, with counter-current legs as the real fix."
-        ],
-        "analogues": [
-          {
-            "organism": "Antarctic notothenioid fish",
-            "mechanism": "antifreeze glycoproteins"
-          },
-          {
-            "organism": "Arctic foxes",
-            "mechanism": "counter-current exchange in the legs"
-          }
-        ],
-        "scores": {
-          "council_review_draft": 5
-        }
-      },
-      "provenance": {
-        "council_run": "got-species-2026-11-28",
-        "by": [
-          "council",
-          "skeptic",
-          "astrobio"
-        ]
-      }
-    }
+ "schema": "cpore.creature/1",
+ "id": "cierzo",
+ "name": {
+  "en": "Cierzo",
+  "es": "Cierzo"
+ },
+ "world": "primigenia",
+ "kind": "native",
+ "status": "draft",
+ "stage": "creature",
+ "niche": {
+  "habitat": "The frost mesa: wind-exposed basalt ridges and hardened lava flows above the snowline, with leeward gullies where it waits.",
+  "diet": "Lanudo and Zanco stragglers, carrion, bone and basalt grit from mineral licks.",
+  "active": "Dawn, dusk and the cold, clear nights; it hunts in the cold hours when its breath shows.",
+  "predators": [
+   "cegacima"
   ],
-  "relations": [
-    {
-      "with": "lanudo",
-      "kind": "predation",
-      "note": "Hunts stragglers at the edge of the herd."
-    },
-    {
-      "with": "zanco",
-      "kind": "predation",
-      "note": "Intercepts fast runners where the ridge is narrow."
-    }
+  "prey": [
+   "lanudo",
+   "zanco"
   ],
-  "provenance": {
+  "trophic": "tertiary_consumer",
+  "role": "mid_predator"
+ },
+ "body": "A tall, long-legged stalker with a heavy chest, broad furred feet, dense oily fur and a back ridged with pale crystalline spines. A gland at the throat produces a cold plume and a pale, sticky spit that sets. It prefers ambush and cold ground to long chases. Its glands are its part, and the old Cierzo Blanco is its giant form. Relations: Lanudo: its main prey, picked off at the edge of the herd. Zanco: intercepted where the ridge narrows. Espinodo: avoids its ground and eats softer prey.",
+ "body_plan": {
+  "symmetry": "bilateral",
+  "arms": 4,
+  "origin": "stilt-legged stalker of the Zancuda line"
+ },
+ "chains": [
+  {
+   "id": "cierzo.c1",
+   "trait": "Cryo gland: a breath that flash-freezes (legendary organ)",
+   "links": [
+    "The mesa is below freezing at dawn and dusk (F15 lapse), and its gland produces a volatile, ice-nucleating spray that freezes wet fur and skin on contact in still, cold air",
+    "In the real world this is only a chill: ice nuclei freeze droplets on fur at slightly below zero and cause frostbite, not a frozen body",
+    "Here the cryo gland is a LEGENDARY ORGAN (A199, A91 stretch): the freeze is allowed to go all the way, and the gland is the part that opens the ice breath and bridge to the player"
+   ],
+   "roots": [
+    "F3",
+    "F15",
+    "F19"
+   ],
+   "skill": {
+    "id": "cierzo.frost_breath",
+    "name": {
+     "en": "Frost breath"
+    },
+    "role": "Poke",
+    "effect": "Breathes a mist that freezes what it touches: small prey and the ground stiffen in place and a frozen target is held until it thaws or breaks free. The same breath makes the stalker look taller and paler on a ridge.",
+    "numbers": {}
+   },
+   "weakness": "It needs cold, still air and water; in drought, midday sun or a gale it does nothing, and a frozen target thaws and breaks. Overuse frosts its own face.",
+   "observe": [
+    "a plume that crystallises in the air",
+    "frost patterns on rock in the spray direction",
+    "prey stiffening and shivering"
+   ],
+   "journal": {
+    "en": "Breath turns to frost, and frost turns to a trap."
+   },
+   "plausibility": {
+    "verdict": "fixable",
+    "judge": "astrobio/got-species-2026-11-28",
+    "date": "2026-11-28",
+    "summary": "A199 (owner): the cryo gland is a legendary organ and keeps the freeze (A91 stretch). The real-biology basis is ice-nucleation frostbite (Pseudomonas syringae style) and freeze-tolerant extremities; the full freeze is a game stretch, not science.",
+    "fixes": [
+     "Owner decision A199: the freeze is restored as a legendary-organ stretch (A91); astrobio's chill version is the real-world basis."
+    ],
+    "analogues": [
+     {
+      "organism": "Ice-nucleating bacteria (Pseudomonas syringae)",
+      "mechanism": "start frost on leaves at slightly below zero"
+     },
+     {
+      "organism": "Freeze-tolerant frogs",
+      "mechanism": "tolerate ice in the extremities"
+     }
+    ],
+    "scores": {
+     "council_review_draft": 2
+    }
+   },
+   "provenance": {
     "council_run": "got-species-2026-11-28",
     "by": [
-      "council",
-      "skeptic",
-      "astrobio",
-      "claude_sonnet"
+     "council",
+     "skeptic",
+     "astrobio"
     ]
+   }
   },
-  "changelog": [
-    {
-      "date": "2026-11-28",
-      "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
-      "what": "atlas design kept (A85, atlas 4.1): frost-mesa predator with a cryo gland; council's freeze-solid and slab-bridge chains reduced to cold shock and a spit tension line, as the review and astrobio require"
+  {
+   "id": "cierzo.c2",
+   "trait": "Ice bridge from a cured cold spit (legendary organ)",
+   "links": [
+    "The mesa is cut by fissures and lava cracks (F9), and a stalker must cross or block them to reach a straggler",
+    "Its spit carries fine basalt grit from its diet (F23) and sets in cold air into a line, and with the cryo gland it freezes into a bridge",
+    "The ice bridge is part of the same legendary organ (A199): it is a shortcut only, as no legendary organ is a key (A195); the islet's keys stay the spring-low-tide causeway and swimming"
+   ],
+   "roots": [
+    "F9",
+    "F15",
+    "F23"
+   ],
+   "skill": {
+    "id": "cierzo.ice_bridge",
+    "name": {
+     "en": "Ice bridge"
+    },
+    "role": "Control",
+    "effect": "Spits and freezes a bridge across a fissure or a gap: it carries the animal, and a player who holds the organ can make one too. It is a shortcut, never the only way across, and it melts in sun.",
+    "numbers": {}
+   },
+   "weakness": "The spit is sticky: a miss traps its own feet, and the bridge is gone at the first thaw, in sun or after a hard knock.",
+   "observe": [
+    "a thread of spit across a crack",
+    "grit-laden spit on the lips",
+    "a frost-white line at dawn"
+   ],
+   "journal": {
+    "en": "They build their own path across the broken stone."
+   },
+   "plausibility": {
+    "verdict": "fixable",
+    "judge": "astrobio/got-species-2026-11-28",
+    "date": "2026-11-28",
+    "summary": "A199 (owner): the ice bridge returns as part of the legendary cryo gland (A91 stretch). The real-biology basis is air-cured spit lines in tension, as in spider silk; a freezing slab is a game stretch.",
+    "fixes": [
+     "Owner decision A199: the ice bridge is restored as a legendary-organ stretch; a shortcut only (A195)."
+    ],
+    "analogues": [
+     {
+      "organism": "Spider silk draglines",
+      "mechanism": "air-cured tension lines"
+     },
+     {
+      "organism": "Termite salivary glues",
+      "mechanism": "set on contact"
+     }
+    ],
+    "scores": {
+     "council_review_draft": 2
     }
-  ],
-  "aliases": [
-    "the cryo stalker",
-    "frost wind"
-  ],
-  "temperament": "Patient and territorial; ambushes and manipulates terrain rather than chase.",
-  "secrets": [
-    "A hidden cave behind a frozen waterfall is held by a colony that uses spit lines to reach a mineral lick",
-    "Cierzo Blanco, a giant old form, walks one fixed route over the mesa",
-    "A line left behind after a death becomes a natural arch the player can cross"
-  ],
-  "moments": [
-    "On a clear night it stands on a ridge, the throat gland venting slowly, and for a moment its outline dissolves into a column of frost that catches the starlight."
+   },
+   "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+     "council",
+     "skeptic",
+     "astrobio"
+    ]
+   }
+  },
+  {
+   "id": "cierzo.c3",
+   "trait": "Mineral spines along the back and limbs",
+   "links": [
+    "Calcium and basalt grit come from fixed mineral licks (F23), where herds also come",
+    "Hair follicles build keratin and mineral spines whose grit gives a crystal glint",
+    "The ridge blunts a bite on the neck, and the same ridge vents waste mineral through its pores"
+   ],
+   "roots": [
+    "F19",
+    "F23"
+   ],
+   "skill": {
+    "id": "cierzo.scute_row",
+    "name": {
+     "en": "Scute row"
+    },
+    "role": "Defence",
+    "effect": "Presents its back ridge to a biter; the spines blunt a bite and cut the mouth of an attacker, and the glint warns a rival.",
+    "numbers": {}
+   },
+   "weakness": "A poor diet thins the spines, they are heavy on a gale ridge and thin after the spring moult, and it must keep visiting the licks.",
+   "observe": [
+    "rubbing the neck on mineral rock",
+    "glinting ridges at dawn",
+    "a bite that draws blood from the biter"
+   ],
+   "journal": {
+    "en": "Armour grows from the wind and the stone."
+   },
+   "plausibility": {
+    "verdict": "fixable",
+    "judge": "astrobio/got-species-2026-11-28",
+    "date": "2026-11-28",
+    "summary": "Council grew spines of ice from frost (brittle, melts at the summit); changed to keratin and mineral spines, with the glint from grit.",
+    "fixes": [
+     "Council grew spines of ice from frost (brittle, melts at the summit); changed to keratin and mineral spines, with the glint from grit."
+    ],
+    "analogues": [
+     {
+      "organism": "Porcupine and hedgehog",
+      "mechanism": "keratin spines"
+     },
+     {
+      "organism": "Thorny devil",
+      "mechanism": "mineral-rich dermal spines"
+     }
+    ],
+    "scores": {
+     "council_review_draft": 2
+    }
+   },
+   "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+     "council",
+     "skeptic",
+     "astrobio"
+    ]
+   }
+  },
+  {
+   "id": "cierzo.c4",
+   "trait": "Antifreeze proteins in the extremities",
+   "links": [
+    "Winter nights at 2,050 m fall below freezing (F15 lapse) and are long (F3)",
+    "Antifreeze glycoproteins protect the nose, ears, paws and gland from ice, while the core stays warm",
+    "Counter-current blood vessels in the legs and broad furred feet let it stand on snow and cold rock for long periods"
+   ],
+   "roots": [
+    "F3",
+    "F15"
+   ],
+   "skill": {
+    "id": "cierzo.cold_core",
+    "name": {
+     "en": "Cold core"
+    },
+    "role": "Passive",
+    "effect": "Hunts in deep cold and snow without freezing its extremities; it can stand still for a long time in a bitter wind.",
+    "numbers": {}
+   },
+   "weakness": "The antifreeze is costly and needs a protein-rich diet; a hungry or wounded animal is vulnerable, and it still dies in a long freeze.",
+   "observe": [
+    "frost on the fur but warm breath",
+    "broad furred feet on snow",
+    "feeding hard on bone and flesh"
+   ],
+   "journal": {
+    "en": "The blood stays liquid while the world turns to ice."
+   },
+   "plausibility": {
+    "verdict": "fixable",
+    "judge": "astrobio/got-species-2026-11-28",
+    "date": "2026-11-28",
+    "summary": "Council's immunity to cold was an absolute and the F6 root (the moon) irrelevant; limited to the extremities, rooted in F15 and F3, with counter-current legs as the real fix.",
+    "fixes": [
+     "Council's immunity to cold was an absolute and the F6 root (the moon) irrelevant; limited to the extremities, rooted in F15 and F3, with counter-current legs as the real fix."
+    ],
+    "analogues": [
+     {
+      "organism": "Antarctic notothenioid fish",
+      "mechanism": "antifreeze glycoproteins"
+     },
+     {
+      "organism": "Arctic foxes",
+      "mechanism": "counter-current exchange in the legs"
+     }
+    ],
+    "scores": {
+     "council_review_draft": 5
+    }
+   },
+   "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+     "council",
+     "skeptic",
+     "astrobio"
+    ]
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "lanudo",
+   "kind": "predation",
+   "note": "Hunts stragglers at the edge of the herd."
+  },
+  {
+   "with": "zanco",
+   "kind": "predation",
+   "note": "Intercepts fast runners where the ridge is narrow."
+  }
+ ],
+ "provenance": {
+  "council_run": "got-species-2026-11-28",
+  "by": [
+   "council",
+   "skeptic",
+   "astrobio",
+   "claude_sonnet"
   ]
+ },
+ "changelog": [
+  {
+   "date": "2026-11-28",
+   "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
+   "what": "atlas design kept (A85, atlas 4.1): frost-mesa predator with a cryo gland; council's freeze-solid and slab-bridge chains reduced to cold shock and a spit tension line, as the review and astrobio require"
+  },
+  {
+   "date": "2026-11-28",
+   "who": "Claude (Sonnet 5.5), DESIGN A199",
+   "what": "cryo gland made a legendary organ: freeze and ice bridge restored in c1 and c2, marked as the A91 stretch; the bridge is a shortcut only, never a key (A195)"
+  }
+ ],
+ "aliases": [
+  "the cryo stalker",
+  "frost wind"
+ ],
+ "temperament": "Patient and territorial; ambushes and manipulates terrain rather than chase.",
+ "secrets": [
+  "A hidden cave behind a frozen waterfall is held by a colony that uses spit lines to reach a mineral lick",
+  "Cierzo Blanco, a giant old form, walks one fixed route over the mesa",
+  "A line left behind after a death becomes a natural arch the player can cross"
+ ],
+ "moments": [
+  "On a clear night it stands on a ridge, the throat gland venting slowly, and for a moment its outline dissolves into a column of frost that catches the starlight."
+ ]
 }

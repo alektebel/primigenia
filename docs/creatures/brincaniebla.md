@@ -9,7 +9,7 @@
 - **Habitat:** to be written
 - **Diet:** to be written
 - **Active:** to be written
-- **Predators:** alula
+- **Predators:** alula, tejedora
 
 ## Body
 

@@ -193,7 +193,7 @@
       ],
       "new": false,
       "spawn": {
-        "forest": 1.312,
+        "forest": 0.984,
         "caves": 2.049,
         "highlands": 4.097,
         "tundra": 4.671
@@ -217,7 +217,8 @@
         "ecolumbre",
         "ciegotela",
         "ojal",
-        "aguijon"
+        "aguijon",
+        "tejedora"
       ],
       "new": false,
       "spawn": {
@@ -279,7 +280,8 @@
         "acechalunas",
         "carrion",
         "saltarroca",
-        "hondero"
+        "hondero",
+        "tejedora"
       ],
       "new": false,
       "spawn": {
@@ -339,7 +341,7 @@
         "highlands": 20.483,
         "vents": 49.237,
         "desert": 23.354,
-        "canyon": 46.729,
+        "canyon": 46.73,
         "cliffs": 46.73
       }
     },
@@ -922,7 +924,7 @@
         "canyon": 1.402,
         "tundra": 1.401,
         "cliffs": 0.701,
-        "sky": 2.913
+        "sky": 2.653
       }
     },
     "cegacima": {
@@ -978,7 +980,8 @@
       "level": "secondary_consumer",
       "role": "insectivore",
       "habitats": [
-        "spring"
+        "spring",
+        "sky"
       ],
       "eats": [
         "alasucena"
@@ -989,7 +992,8 @@
       "plan": "legs4",
       "activity": "dawn_dusk",
       "spawn": {
-        "spring": 2.075
+        "spring": 2.075,
+        "sky": 8.842
       }
     },
     "alasucena": {
@@ -1015,7 +1019,7 @@
       "spawn": {
         "meadow": 7.871,
         "spring": 13.831,
-        "sky": 97.087
+        "sky": 88.417
       }
     },
     "cascarudo": {
@@ -1488,7 +1492,7 @@
       ],
       "new": true,
       "spawn": {
-        "forest": 1.312,
+        "forest": 0.984,
         "spring": 2.075
       }
     },
@@ -1622,7 +1626,7 @@
       ],
       "new": true,
       "spawn": {
-        "canyon": 4.673
+        "canyon": 2.336
       }
     },
     "atalaya": {
@@ -1708,7 +1712,7 @@
       ],
       "new": true,
       "spawn": {
-        "forest": 1.312
+        "forest": 0.984
       }
     },
     "tizon": {
@@ -1763,6 +1767,43 @@
       "spawn": {
         "desert": 0.047
       }
+    },
+    "globo": {
+      "kind": "creature",
+      "level": "apex_predator",
+      "role": "apex_predator",
+      "habitats": [
+        "sky"
+      ],
+      "eats": [
+        "alasucena",
+        "chispilla",
+        "carrion"
+      ],
+      "new": true,
+      "spawn": {
+        "sky": 0.088
+      }
+    },
+    "tejedora": {
+      "kind": "creature",
+      "level": "secondary_consumer",
+      "role": "mid_predator",
+      "habitats": [
+        "forest",
+        "canyon"
+      ],
+      "eats": [
+        "brincaniebla",
+        "alfombrilla",
+        "saltarroca",
+        "carrion"
+      ],
+      "new": true,
+      "spawn": {
+        "forest": 0.984,
+        "canyon": 2.336
+      }
     }
   },
   "date": "2026-11-21",
@@ -1792,7 +1833,8 @@
     "desert",
     "canyon",
     "tundra",
-    "cliffs"
+    "cliffs",
+    "sky"
   ],
   "resources": [
     "carrion",
