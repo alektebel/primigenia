@@ -45,7 +45,7 @@ func run(t) -> void:
 	_presets(t)
 
 func _foes(t) -> void:
-	t.eq(Foes.kinds().size(), 12, "four scripted kinds and eight species")
+	t.eq(Foes.kinds().size(), 13, "five scripted kinds and eight species")
 	t.eq(Foes.describe("dummy").profile.speed, 0.5, "the dummy has the C minimum speed and is pinned")
 	t.eq(Foes.describe("dummy").bot, 0, "the dummy fights with the idle bot")
 	t.eq(Foes.describe("runner").species, 1, "the runner is a Zanco")

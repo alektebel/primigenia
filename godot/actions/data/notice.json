@@ -1,0 +1,136 @@
+{
+ "schema": "cpore.action/1",
+ "id": "notice",
+ "class": "reaction",
+ "driver": {
+  "kind": "cosmetic"
+ },
+ "ticks": {
+  "w": 1,
+  "a": 3,
+  "r": 2
+ },
+ "settle": 0.0,
+ "priority": 38,
+ "fade": {
+  "in": 0.03,
+  "out": 0.15,
+  "cancel": 0.06
+ },
+ "legs": "plant",
+ "side": 1,
+ "tracks": [
+  {
+   "ch": "head.pitch",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     0.75,
+     "out"
+    ],
+    [
+     "a",
+     0.7,
+     0.75
+    ],
+    [
+     "a",
+     1,
+     0.5
+    ],
+    [
+     "r",
+     1,
+     0,
+     "inout"
+    ]
+   ]
+  },
+  {
+   "ch": "head.aim",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     0.9,
+     "out"
+    ],
+    [
+     "a",
+     1,
+     0.9
+    ],
+    [
+     "r",
+     1,
+     0
+    ]
+   ],
+   "goal": "target_head"
+  },
+  {
+   "ch": "body.inflate",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     0.05,
+     "out"
+    ],
+    [
+     "a",
+     1,
+     0.03
+    ],
+    [
+     "r",
+     1,
+     0
+    ]
+   ]
+  },
+  {
+   "ch": "root.lift",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     0.03,
+     "out"
+    ],
+    [
+     "a",
+     1,
+     0.02
+    ],
+    [
+     "r",
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "note": "the foe lifts its head and turns to you at sight range (0.4 s), then stalks"
+}

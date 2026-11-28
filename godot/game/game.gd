@@ -100,6 +100,8 @@ func legend_context() -> StringName:
 	var scene := get_tree().current_scene if is_inside_tree() else null
 	if scene != null and scene.scene_file_path.contains("/studio/"):
 		return &"studio"
+	if scene != null and scene.scene_file_path.contains("/arena/"):
+		return &"song_arena" if scene.scene_file_path.contains("song") else &"fight_arena"
 	return &"walk"
 
 var creature_cache := preload("res://creature/creature_cache.gd").new()
@@ -306,6 +308,13 @@ func goto_zoo(morphs: Array = [], course: String = "all", run: float = 1.0) -> v
 	zoo_args = {"morphs": morphs, "course": course} if not morphs.is_empty() else {"course": course}
 	zoo_args["run"] = run
 	get_tree().change_scene_to_file("res://devtools/zoo/zoo.tscn")
+
+var arena_args: Dictionary = {}         # {mode: "fight" | "song"} for the loop lab (devtools/arena), set by goto_arena (F10 > World > loop lab)
+
+func goto_arena(mode: String = "fight") -> void:
+	park_island()
+	arena_args = {"mode": mode}
+	get_tree().change_scene_to_file("res://devtools/arena/%s_arena.tscn" % mode)
 
 func goto_ring(preset: String = "dummy") -> void:
 	park_island()

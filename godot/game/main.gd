@@ -30,6 +30,11 @@ func _ready() -> void:
 	if "--cell" in OS.get_cmdline_user_args():
 		Game.goto_cell.call_deferred()
 		return
+	# `--arena=fight|song` after "--": the loop lab (devtools/arena), straight from the command line
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--arena="):
+			Game.goto_arena.call_deferred(a.substr(8))
+			return
 	var sc_name := _scenario_arg()
 	if sc_name != "":
 		var parsed := Scenario.read(sc_name)

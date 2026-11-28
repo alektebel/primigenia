@@ -24,6 +24,7 @@ static func register(reg, island, console_registry = null) -> void:
 	_world(reg)
 	_overlays(reg, console_registry)
 	_ring(reg)
+	_lab(reg)
 	_movement(reg)
 	_speed(reg)
 	_stamina(reg)
@@ -149,6 +150,16 @@ static func _ring(reg) -> void:
 		if str(v) != "off" and Game.has_method("goto_ring"):
 			Game.goto_ring(str(v)),
 		false, {"desc": "tools: a flat grey arena with checker, distance rings and attack counters (presses, landed, missed, cancelled with the reason). Right picks a preset and opens it; Esc inside returns to the island.", "disabled": dis})
+
+## The loop lab (docs/plans/loop-lab.md): two arenas on the real C world, one for the fight beats and one for befriending as song. Loop mode comes later.
+static func _lab(reg) -> void:
+	reg.add_choice("loop lab", "world", ["off", "fight arena", "song arena", "loop mode (later)"], "off", func(): return "off", func(v):
+		if str(v) == "fight arena" and Game.has_method("goto_arena"):
+			Game.goto_arena("fight")
+		elif str(v) == "song arena" and Game.has_method("goto_arena"):
+			Game.goto_arena("song"),
+		false, {"desc": "tools: the fight arena (the raider scout, your siblings join) and the song arena (echo the Rondo's 3-note phrase with 1-3, then U to recruit). Right picks one and opens it; Esc inside returns. Keys: R restart, T speed, P pause, N step, L labels, K checklist, F eat.",
+			"disabled": {"loop mode (later)": "loop mode is a later step (LL-3)"}})
 
 static func _overlays(reg, console_registry) -> void:
 	reg.add_choice("path", "overlays", ["off", "on"], "off",

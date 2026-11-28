@@ -1,7 +1,7 @@
 {
   "format": "primigenia.legend/1",
-  "contexts": ["walk", "fight", "radial", "paused", "journal", "console", "studio"],
-  "groups": ["Move", "Camera", "Fight", "Menus", "Time", "Dev tools", "Studio"],
+  "contexts": ["walk", "fight", "radial", "paused", "journal", "console", "studio", "fight_arena", "song_arena"],
+  "groups": ["Move", "Camera", "Fight", "Menus", "Time", "Dev tools", "Studio", "Loop lab"],
   "actions": {
     "move_forward": {"label": "Move (in a fight: W at the foe, A/D circle it, S holds your ground, S + Shift for 0.5 s turns and runs)", "also": ["move_left", "move_back", "move_right"], "group": "Move", "contexts": ["walk", "fight"], "corner": ["walk"]},
     "dig": {"label": "Dig (anywhere dry, standing still: 2 s soft soil, 3.5 s hard, 5 s rock)", "group": "Move", "contexts": ["walk"]},
@@ -91,7 +91,24 @@
     {"label": "Save", "keys": "Ctrl+S", "group": "Studio", "contexts": ["studio"]},
     {"label": "Open / import", "keys": "Ctrl+O", "group": "Studio", "contexts": ["studio"]},
     {"label": "Delete part", "keys": "Del / Backspace", "group": "Studio", "contexts": ["studio"]},
-    {"label": "Nudge part", "keys": "Arrows", "group": "Studio", "contexts": ["studio"]}
+    {"label": "Nudge part", "keys": "Arrows", "group": "Studio", "contexts": ["studio"]},
+    {"label": "Restart the arena", "keys": "R", "group": "Loop lab", "contexts": ["fight_arena"]},
+    {"label": "Slow motion 0.25 / 0.5 / 1", "keys": "T", "group": "Loop lab", "contexts": ["fight_arena"]},
+    {"label": "Pause / step one tick", "keys": "P / N", "group": "Loop lab", "contexts": ["fight_arena"]},
+    {"label": "Action names over each body", "keys": "L", "group": "Loop lab", "contexts": ["fight_arena"]},
+    {"label": "The did-it-read checklist (Y read, N did not read)", "keys": "K", "group": "Loop lab", "contexts": ["fight_arena"]},
+    {"label": "Back", "keys": "Esc", "group": "Loop lab", "contexts": ["fight_arena"]},
+    {"label": "Restart the arena", "keys": "R", "group": "Loop lab", "contexts": ["song_arena"]},
+    {"label": "Slow motion 0.25 / 0.5 / 1", "keys": "T", "group": "Loop lab", "contexts": ["song_arena"]},
+    {"label": "Pause / step one tick", "keys": "P / N", "group": "Loop lab", "contexts": ["song_arena"]},
+    {"label": "Action names over each body", "keys": "L", "group": "Loop lab", "contexts": ["song_arena"]},
+    {"label": "The did-it-read checklist (Y read, N did not read)", "keys": "K", "group": "Loop lab", "contexts": ["song_arena"]},
+    {"label": "Back", "keys": "Esc", "group": "Loop lab", "contexts": ["song_arena"]},
+    {"label": "Eat the carcass", "keys": "F", "group": "Loop lab", "contexts": ["fight_arena"]},
+    {"label": "Song mode (you stand planted); Shift or Ctrl leaves it and runs, which scares the Rondo", "keys": "Tab", "group": "Loop lab", "contexts": ["song_arena"]},
+    {"label": "Play the lane (do, mi, sol) on the beat", "keys": "1 2 3", "group": "Loop lab", "contexts": ["song_arena"]},
+    {"label": "Recruit the bonded Rondo (full slots: send one home first)", "keys": "U", "group": "Loop lab", "contexts": ["song_arena"]},
+    {"label": "In song mode: 3 or 2 siblings", "keys": "S", "group": "Loop lab", "contexts": ["song_arena"]}
   ],
   "reserved": {"F7": "free camera (DT1)"}
 }

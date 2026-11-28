@@ -25,6 +25,7 @@ const TESTS := [
 	"res://devtools/tests/test_loop.gd",
 	"res://devtools/tests/test_ring.gd",
 	"res://devtools/tests/test_ring_scene.gd",
+	"res://devtools/arena/tests/test_arena.gd",
 ]
 
 var checks := 0
