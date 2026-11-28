@@ -14,7 +14,8 @@
     "active": "nocturno",
     "predators": [
       "acechalunas",
-      "mantohoja"
+      "mantohoja",
+      "aguijon"
     ],
     "trophic": "decomposer",
     "role": "detritivore"

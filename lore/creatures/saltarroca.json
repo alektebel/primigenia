@@ -1,0 +1,305 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "saltarroca",
+  "name": {
+    "en": "Saltarroca",
+    "es": "Saltarroca"
+  },
+  "world": "primigenia",
+  "kind": "native",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "The canyon: dry rock walls, ledges and scree fans of andesite, with cliff shrubs and crust lichen on the shelves; also the cliff margins at the edge of the valley.",
+    "diet": "Crust lichen, cliff-shrub leaves and tips, mineral crusts; it licks salt and clay at seeps and grinds grit in the gizzard.",
+    "active": "Day, with a rest at midday in shade.",
+    "predators": [
+      "espinodo",
+      "hondero"
+    ],
+    "prey": [],
+    "trophic": "primary_consumer",
+    "role": "grazer"
+  },
+  "body": "A stocky, sure-footed quadruped with wide-set limbs, a low centre of mass and broad, padded feet with hard keratin rims, and a coat dusted the colour of weathered rock. It leaps from ledge to ledge on springy legs and freezes against the stone when frightened. Relations: Hondero: its main predator; the thrower drops rocks onto the shelves, and the herd scatters to cover. Espinodo: patrols the canyon floor; the herd stays above. Rondo: cannot follow it up the walls, so it has the shelves to itself.",
+  "body_plan": {
+    "symmetry": "bilateral",
+    "origin": "cliff-footed grazer"
+  },
+  "chains": [
+    {
+      "id": "saltarroca.c1",
+      "trait": "Broad padded feet with hard rims",
+      "links": [
+        "Weathered, jointed andesite (F9) is rough but unstable, with slick patches when wet",
+        "Gales push on a body on a ledge (F19), so the problem is not being dislodged, not landing safely",
+        "A soft compliant pad spreads the load and keratin rims catch the small ledges of the rock"
+      ],
+      "roots": [
+        "F9",
+        "F19"
+      ],
+      "skill": {
+        "id": "saltarroca.stone_grip",
+        "name": {
+          "en": "Stone grip"
+        },
+        "role": "Defence",
+        "effect": "Plants its feet firmly on a slope and resists a tug, a gust or a shove; a bound animal lands in the same spot every time.",
+        "numbers": {}
+      },
+      "weakness": "Wet andesite and glassy basalt are slick and the animal skids; a smooth surface it cannot grip breaks its confidence and it freezes.",
+      "observe": [
+        "feet pressed wide before each step",
+        "dust shaken off the pads after rain",
+        "pausing on a ledge before a leap"
+      ],
+      "journal": {
+        "en": "They treat gravity like a negotiation."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council's 'digitigrade hooves' was a contradiction; now unguligrade pads with keratin rims, and the root is dislodgement, not fatal falls (F2 is only 5% more than Earth).",
+        "fixes": [
+          "Council's 'digitigrade hooves' was a contradiction; now unguligrade pads with keratin rims, and the root is dislodgement, not fatal falls (F2 is only 5% more than Earth)."
+        ],
+        "analogues": [
+          {
+            "organism": "Alpine ibex",
+            "mechanism": "hard hoof wall around a soft pad grips steep rock"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 5
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "saltarroca.c2",
+      "trait": "Low rumbling calls that carry along the canyon",
+      "links": [
+        "Fog and still dawn air (F8) duct low sounds along the ground, while high sounds die within tens of metres (F4)",
+        "A rock wall reflects a low call along the canyon and the sound carries to the next ledge",
+        "A flock spread across the walls can keep contact only with a call that a predator also hears"
+      ],
+      "roots": [
+        "F4",
+        "F8"
+      ],
+      "skill": {
+        "id": "saltarroca.canyon_call",
+        "name": {
+          "en": "Canyon call"
+        },
+        "role": "Control",
+        "effect": "A resonant grunt that gathers flockmates on the next ledge and calms a panic; with a friend it can move a whole flock off a ledge at once.",
+        "numbers": {}
+      },
+      "weakness": "Every predator hears the call as far as the flock does, it cannot be used while feeding, and the fine pitch used to tell individuals apart is lost in fog and grass.",
+      "observe": [
+        "throat pouch swelling",
+        "head tilted toward the wind",
+        "flock lining up on the shelf"
+      ],
+      "journal": {
+        "en": "They speak in the frequencies the cliff remembers."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council said fog kills the call (backwards: fog helps low sounds) and that pressure shifts pitch (it does not); fixed to the fog channel and a weakness that predators hear it too.",
+        "fixes": [
+          "Council said fog kills the call (backwards: fog helps low sounds) and that pressure shifts pitch (it does not); fixed to the fog channel and a weakness that predators hear it too."
+        ],
+        "analogues": [
+          {
+            "organism": "African elephant",
+            "mechanism": "long-range low-frequency rumbles"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 3
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "saltarroca.c3",
+      "trait": "A gizzard that grinds lichen and grit",
+      "links": [
+        "Crust lichens carry acids and little else, and salt is scarce away from the coast (F23)",
+        "Licks and seeps supply sodium and calcium, and grit swallowed from scree fans (F23) goes into a gizzard-like chamber that grinds the lichen",
+        "A fermenting foregut then does the rest, and the droppings leave a mineral stain that other creatures lick"
+      ],
+      "roots": [
+        "F9",
+        "F23",
+        "F26"
+      ],
+      "skill": {
+        "id": "saltarroca.salt_grind",
+        "name": {
+          "en": "Salt grind"
+        },
+        "role": "Engage",
+        "effect": "Chews lichen with grit, ground to a paste; its droppings are a mineral lick other creatures visit, and a friend can eat from the same ledge.",
+        "numbers": {}
+      },
+      "weakness": "Feeding is slow and the head is down, so it is easy to ambush while grinding; raw sulfur and arsenic crusts poison it (F26).",
+      "observe": [
+        "jaw working in slow circles",
+        "licking a damp rock face",
+        "pale stains on stone below the shelves"
+      ],
+      "journal": {
+        "en": "They eat the mountain's sweat."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council used sulfur (a poison, F26) and 900 million years for the island's age (it is 1.2 million, F7); rebuilt on salt, calcium and clay licks, with a gizzard for grit.",
+        "fixes": [
+          "Council used sulfur (a poison, F26) and 900 million years for the island's age (it is 1.2 million, F7); rebuilt on salt, calcium and clay licks, with a gizzard for grit."
+        ],
+        "analogues": [
+          {
+            "organism": "Reindeer",
+            "mechanism": "rumen flora handle lichen acids"
+          },
+          {
+            "organism": "Ostrich and crocodile gastroliths",
+            "mechanism": "grit grinds food in a muscular stomach"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 4
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "saltarroca.c4",
+      "trait": "A dull mottled coat and freezing still",
+      "links": [
+        "Weathered andesite is grey-brown and dappled (F9), and canyon floors are in shadow",
+        "A dull coat and a frozen posture break the outline of a still animal",
+        "Dark pigment also shields skin from the stronger UV higher up the walls (F14)"
+      ],
+      "roots": [
+        "F9",
+        "F14"
+      ],
+      "skill": {
+        "id": "saltarroca.hush_stone",
+        "name": {
+          "en": "Hush stone"
+        },
+        "role": "Passive",
+        "effect": "Presses against the rock and holds still so a predator looks past it; the herd freezes in the same moment.",
+        "numbers": {}
+      },
+      "weakness": "Movement shows it, a dark coat heats in summer sun on bare rock, and it stands out against pale clay and snow.",
+      "observe": [
+        "a stone that blinks",
+        "coat the colour of the wall behind",
+        "a flock that goes still all at once"
+      ],
+      "journal": {
+        "en": "Stillness is their camouflage."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "UV pressure re-rooted to altitude UV (F14) not the axial tilt; kept the freeze but added the heat cost the review asked for.",
+        "fixes": [
+          "UV pressure re-rooted to altitude UV (F14) not the axial tilt; kept the freeze but added the heat cost the review asked for."
+        ],
+        "analogues": [
+          {
+            "organism": "Rock ptarmigan",
+            "mechanism": "plumage matches rock and seasonal ground"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 5
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "hondero",
+      "kind": "prey",
+      "note": "The thrower drops rocks onto the shelves and takes stragglers."
+    },
+    {
+      "with": "rondo",
+      "kind": "counter",
+      "note": "Takes the vertical margins where Rondo cannot follow."
+    }
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "council",
+      "skeptic",
+      "astrobio",
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
+      "what": "atlas design kept (atlas 4.1, 4.4): canyon rock-hopper grazer; council's wrong name 'Rocamuelle' set aside; UV, sound and mineral roots fixed from the review"
+    }
+  ],
+  "aliases": [
+    "the rock hopper",
+    "stone goat"
+  ],
+  "temperament": "Cautious, alert and family-bound; freezes rather than flees.",
+  "secrets": [
+    "Molted keratin rims wash down the canyon and make cheap grip parts",
+    "One herd licks a dark mineral vein on a cave rim",
+    "Their droppings attract a cliff insect that avoids wet grass"
+  ],
+  "moments": [
+    "At dawn a dozen stand motionless on a vertical face, then a low rumble runs across the valley and the whole wall seems to breathe."
+  ]
+}

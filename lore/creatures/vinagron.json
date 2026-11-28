@@ -1,0 +1,317 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "vinagron",
+  "name": {
+    "en": "Vinagron",
+    "es": "Vinagrón"
+  },
+  "world": "primigenia",
+  "kind": "native",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "Desert badlands of loose tuff, salt crust and sparse succulents on the dry side of the island (F18); it shelters in rock lees and the shade of tuff blocks.",
+    "diet": "Beetles, young Odrero, trapped insects from Trampero pits, and carcass scraps; it licks salt after every spray.",
+    "active": "Dusk, night and the foggy hours of dawn; it avoids the heat of midday.",
+    "predators": [
+      "garfio"
+    ],
+    "prey": [
+      "odrero",
+      "pelotero"
+    ],
+    "trophic": "secondary_consumer",
+    "role": "small_predator"
+  },
+  "body": "A low, flat, dark-ridged crawler the size of a large dog, with a long whip-thin pair of front legs held out like feelers and a thick muscular tail that ends in a nozzle gland. It does not chase: it waits in a lee, lunges, sprays and backs away, then turns and sprays again, so the fight is a rhythm of spray, run, brake and turn. Relations: Odrero: takes young or straggling animals at the salt licks; the herd's hum warns them. Trampero: robs its pits and sometimes falls into them. Garfio: a raider pack takes it off a carcass and drives it from the lick; its spray is the one thing that makes a raider back off.",
+  "body_plan": {
+    "symmetry": "bilateral",
+    "arms": 4,
+    "origin": "whip-scorpion style crawler with sensory front legs"
+  },
+  "chains": [
+    {
+      "id": "vinagron.c1",
+      "trait": "Tail gland that sprays vinegar at a face",
+      "links": [
+        "Rivals and carcass thieves charge head-on, so a deterrent that stings eyes and nose ends a fight before contact",
+        "Acetate is cheap to make; the gland stores it inert in a thick wall, acidifies it at the nozzle and a muscular bulb pressurises the jet",
+        "Spray costs carbon and ions, so it refills at salt licks (F23); 1.6 bar humid air (F4) scrubs and dilutes a mist fast, so it must be a jet, not a cloud"
+      ],
+      "roots": [
+        "F4",
+        "F23",
+        "F24"
+      ],
+      "skill": {
+        "id": "vinagron.acid_jet",
+        "name": {
+          "en": "Acid jet"
+        },
+        "role": "Poke",
+        "effect": "Whips the tail over its back and fires a sour jet at the face of whatever is closing. It stings eyes, nose and open wounds and makes the target flinch and turn away. It does not hurt armour.",
+        "numbers": {}
+      },
+      "weakness": "A spray is a finite store: after a few jets the gland is empty and the animal is slow, thirsty and salt-hungry. Armoured plates shrug it off, and a charge that closes the gap before the second jet wins.",
+      "observe": [
+        "tail nozzle swelling and trembling",
+        "a sour smell on the wind",
+        "salt-licking right after a fight"
+      ],
+      "journal": {
+        "en": "It does not bite. It makes you not want to."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Chemistry rebuilt from the review: inert acetate stored in a thick gland, acidified at the nozzle, pumped by a muscular bulb. Not corrosive, a face deterrent; lipid oxidation and a mist that lingers in humid air were dropped.",
+        "fixes": [
+          "Chemistry rebuilt from the review: inert acetate stored in a thick gland, acidified at the nozzle, pumped by a muscular bulb. Not corrosive, a face deterrent; lipid oxidation and a mist that lingers in humid air were dropped."
+        ],
+        "analogues": [
+          {
+            "organism": "Vinegaroon (Mastigoproctus giganteus)",
+            "mechanism": "sprays acetic acid from tail glands, aimed by turning the abdomen"
+          },
+          {
+            "organism": "Bombardier beetle (Brachinus)",
+            "mechanism": "pressurised, aimed jet from a reaction chamber with a nozzle"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 3
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "vinagron.c2",
+      "trait": "Braking turn between sprays",
+      "links": [
+        "Open desert gives no cover, and thick air (F4) makes a long sprint expensive, so the animal strikes in short explosive lunges from a lee",
+        "Loose tuff gives poor grip (F9), so a hard stop needs all four feet braced and the body low, with the flat back acting as an air brake",
+        "A spray aimed down the line of the tail needs the body turned, so each jet is a stop, a pivot and a fan across the flank"
+      ],
+      "roots": [
+        "F2",
+        "F4",
+        "F9"
+      ],
+      "skill": {
+        "id": "vinagron.braking_turn",
+        "name": {
+          "en": "Braking turn"
+        },
+        "role": "Engage",
+        "effect": "Lunges out of cover, skids to a stop on braced feet, pivots until the tail lines up and sprays across the target's flank, then breaks away and does it again from a new angle: the kiter's loop.",
+        "numbers": {}
+      },
+      "weakness": "Momentum is not cancelled by stopping: the skid is long and the pivot leaves the flank open, so a fast charge or a thrown stone catches it mid-turn. In loose scree it can slip and sit exposed.",
+      "observe": [
+        "dust thrown up by a skid",
+        "body dropping low before a pivot",
+        "tail swung to align before the jet"
+      ],
+      "journal": {
+        "en": "It runs, stops, turns, and the air tastes of vinegar."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "The council's instant stop invented a physical law (inertia removed by drag). Kept the behaviour the atlas wants (A165): a multi-stride skid with braced feet and the back as an air brake, then a deliberate pivot.",
+        "fixes": [
+          "The council's instant stop invented a physical law (inertia removed by drag). Kept the behaviour the atlas wants (A165): a multi-stride skid with braced feet and the back as an air brake, then a deliberate pivot."
+        ],
+        "analogues": [
+          {
+            "organism": "Ibex and bighorn sheep",
+            "mechanism": "brace all four legs on loose rock before pivoting"
+          },
+          {
+            "organism": "Bombardier beetle",
+            "mechanism": "aims its spray by swinging the abdomen tip"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 2
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "vinagron.c3",
+      "trait": "Whip-thin front legs that read the ground and the air",
+      "links": [
+        "The animal works at dusk and in dawn fog (F8), when eyes are poor",
+        "Scent diffuses slowly in dense air, so a trail lingers in still conditions (F16)",
+        "Front legs thinned into feelers carry chemical and touch receptors, so it tracks prey and turns by feel, as vinegaroons do"
+      ],
+      "roots": [
+        "F8",
+        "F16",
+        "F19"
+      ],
+      "skill": {
+        "id": "vinagron.feelers",
+        "name": {
+          "en": "Feelers"
+        },
+        "role": "Passive",
+        "effect": "Reads scent trails and ground tremors with its front feelers in the dark and in fog, finds the lee of a rock and the line of a fleeing animal without seeing it.",
+        "numbers": {}
+      },
+      "weakness": "A gale scatters scent and rattles the feelers with false signals, and a heavy dust storm blinds it. It will not hunt on windy nights.",
+      "observe": [
+        "front legs held out and tapping",
+        "head turned to a trail it cannot see",
+        "hiding in rock lees on windy days"
+      ],
+      "journal": {
+        "en": "It walks by feel, as if the dark were a wall."
+      },
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Antenniform first legs with chemo- and mechanoreceptors are real in whip scorpions; it replaces the council's glide chain, which rooted a ridge soarer the atlas does not want here.",
+        "fixes": [
+          "Antenniform first legs with chemo- and mechanoreceptors are real in whip scorpions; it replaces the council's glide chain, which rooted a ridge soarer the atlas does not want here."
+        ],
+        "analogues": [
+          {
+            "organism": "Whip scorpions and vinegaroons (Thelyphonida)",
+            "mechanism": "first legs are long, sensory feelers used in the dark"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 5
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "astrobio",
+          "claude_sonnet"
+        ]
+      }
+    },
+    {
+      "id": "vinagron.c4",
+      "trait": "Dark, ridged hide in the lee of the rock",
+      "links": [
+        "The badlands are dark tuff and andesite rubble (F9), with strong shadow",
+        "A dark, ridged, lichen-like hide breaks the outline of a crouching animal against the stone",
+        "A sprayed defence usually warns, so the animal hides while stalking and shows a pale inner gland and a sour smell only when challenged"
+      ],
+      "roots": [
+        "F9",
+        "F16"
+      ],
+      "skill": {
+        "id": "vinagron.still_hide",
+        "name": {
+          "en": "Still hide"
+        },
+        "role": "Passive",
+        "effect": "Freezes in a lee and looks like a rock until something comes close; when challenged it flashes the pale gland and tail nozzle as a warning before it sprays.",
+        "numbers": {}
+      },
+      "weakness": "Movement breaks the disguise, it shows pale against salt crust and bright sand, and its sour smell lingers in still fog (F16) and gives away its lee.",
+      "observe": [
+        "a rock that has a tail",
+        "pale gland flashing under the tail",
+        "sour smell in a fog hollow"
+      ],
+      "journal": {
+        "en": "It wears the rubble and smells of vinegar."
+      },
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Background matching on dark rock is sound. Animal pigment rooted in melanin and rock colour, not F25 (a plant pigment fact); two-mode cryptic then warning behaviour added from the review.",
+        "fixes": [
+          "Background matching on dark rock is sound. Animal pigment rooted in melanin and rock colour, not F25 (a plant pigment fact); two-mode cryptic then warning behaviour added from the review."
+        ],
+        "analogues": [
+          {
+            "organism": "Dark desert lizards on basalt",
+            "mechanism": "body colour matches the substrate"
+          },
+          {
+            "organism": "Skunk",
+            "mechanism": "hides until challenged, then shows a warning pattern"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 5
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "garfio",
+      "kind": "rivalry",
+      "note": "A raider pack takes it off a carcass; the spray is the one thing that makes a raider back off."
+    },
+    {
+      "with": "odrero",
+      "kind": "predation",
+      "note": "Takes young or straggling animals at the salt licks, and the herd's low hum warns the rest."
+    }
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "council",
+      "skeptic",
+      "astrobio",
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
+      "what": "atlas design kept (A165, atlas 4.1): desert kiter whose spray, stop, turn and spray again is the fight; council's ridge-apex glider 'Acetón' set aside (not a desert animal); chemistry, physics and roots fixed from the review and astrobio critiques"
+    }
+  ],
+  "aliases": [
+    "the kiter",
+    "vinegar tail"
+  ],
+  "temperament": "Patient and solitary; explosive when cornered, with a clear warning first.",
+  "secrets": [
+    "Pit robber: it steals from Trampero pits and sometimes gets caught itself",
+    "Albino young born in a lava-tube pocket stay pale and hide in caves",
+    "Salt-licking after a spray shows where the nearest seep is"
+  ],
+  "moments": [
+    "Dusk on the salt crust: a low shape lunges, skids to a stop in a puff of dust, swings its tail round and a thin jet of sour spray crosses the light."
+  ]
+}

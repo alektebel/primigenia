@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(
 from lorelib import ROOT, load, dump
 from foodweb_classify import H, LEVELS, RESOURCES
 
-MAIN = ["meadow", "forest", "shore", "shallows", "caves", "spring", "highlands"]
+MAIN = ["meadow", "forest", "shore", "shallows", "caves", "spring", "highlands", "desert", "canyon", "tundra", "cliffs"]  # sky joins when Globo (its predator) lands
 ROLES = ["photosynthetic", "chemosynthetic", "mixotroph", "grazer", "browser", "frugivore", "granivore", "nectarivore", "filter_feeder", "algae_scraper", "insectivore", "small_predator", "egg_thief", "mid_predator",
          "apex_predator", "scavenger", "detritivore", "fungal_decomposer", "parasite", "parasitoid", "omnivore", "cleaner", "seed_disperser", "pollinator"]
 MUTUALIST = {"cleaner", "seed_disperser", "pollinator"}

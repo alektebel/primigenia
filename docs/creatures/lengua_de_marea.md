@@ -9,7 +9,7 @@
 - **Habitat:** shore
 - **Diet:** cinta_de_marea, salvisca, pan_de_humus, salt, drifting carcass bits
 - **Active:** nocturnal
-- **Predators:** brujula
+- **Predators:** brujula, aceitera
 
 ## Body
 

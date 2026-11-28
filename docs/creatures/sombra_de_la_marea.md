@@ -10,7 +10,7 @@
 - **Diet:** Carnivore: drifting carcasses, brujula, cuarteta, and young grazers that wade.
 - **Active:** Feeds at low tide when water recedes, ambushing stranded prey and waders.
 - **Predators:** none
-- **Prey:** brujula, corona, cuarteta, sifon, morrudo, rastron, limosilla
+- **Prey:** brujula, corona, cuarteta, sifon, morrudo, rastron, limosilla, arponera
 
 ## Body
 

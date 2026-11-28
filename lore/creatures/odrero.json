@@ -1,0 +1,313 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "odrero",
+  "name": {
+    "en": "Odrero",
+    "es": "Odrero"
+  },
+  "world": "primigenia",
+  "kind": "native",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "Dry badlands and salt flats of the desert, reached from the spring by long routes; it stays out on the salt licks and dry ridges where Rondo and Zanco will not follow.",
+    "diet": "Tough succulents, dry grass, alkaloid-poor shrubs and salt crust; it carries drinking water instead of finding it.",
+    "active": "Dusk and dawn; it rests in shade through the heat.",
+    "predators": [
+      "garfio",
+      "trampero",
+      "vinagron"
+    ],
+    "prey": [],
+    "trophic": "primary_consumer",
+    "role": "grazer"
+  },
+  "body": "A low, broad quadruped with a heavy belly slung under a distensible bladder-like water store, folded skin over the flanks and short strong legs. It walks the dry path carrying the spring: the herd moves from lick to lick, and a full animal is slow and heavy. Relations: Rondo: shares the meadow edge in summer; Rondo flees and spits, Odrero stands and hums. Trampero: young Odrero fall into its pits. Vinagrón: takes stragglers at the salt licks.",
+  "body_plan": {
+    "symmetry": "bilateral",
+    "arms": 4,
+    "origin": "low-slung grazer of the Merodeador line"
+  },
+  "chains": [
+    {
+      "id": "odrero.c1",
+      "trait": "A belly store of fresh water",
+      "links": [
+        "The east valley dries out in summer (F18) and seeps are salty (F23), so a grazer that must travel between licks needs a private reserve",
+        "A thin-walled, vascularised bladder behind the flank folds holds water gathered from the spring, dew, fog and the taproots it scratches up, and the kidney concentrates the urine",
+        "The store lets it stay on the dry ridges and salt flats where Rondo and Zanco cannot, so it is an access trait, not a survival trait"
+      ],
+      "roots": [
+        "F8",
+        "F18",
+        "F23"
+      ],
+      "skill": {
+        "id": "odrero.water_store",
+        "name": {
+          "en": "Water store"
+        },
+        "role": "Basic",
+        "effect": "Drinks deeply at a seep and carries the water inside; a calm animal will let a friend drink from the flank in the dry season, and a fallen one leaves a little brackish water in the ground.",
+        "numbers": {}
+      },
+      "weakness": "A full store is heavy: the animal is slow, tires quickly and cannot run from a pit or a spray. An empty one shrivels, and the skin shows it.",
+      "observe": [
+        "a swollen, sloshing belly",
+        "long stops at seeps",
+        "shrunken flanks late in the dry season"
+      ],
+      "journal": {
+        "en": "The meadow is a sieve; the Odrero holds what falls through."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council said it drinks the water of a carcass, which is brackish and costly to desalt; rebuilt as a bladder reserve filled from spring, dew, fog and taproots, as in desert tortoises. The glow was dropped as unearned.",
+        "fixes": [
+          "Council said it drinks the water of a carcass, which is brackish and costly to desalt; rebuilt as a bladder reserve filled from spring, dew, fog and taproots, as in desert tortoises. The glow was dropped as unearned."
+        ],
+        "analogues": [
+          {
+            "organism": "Desert tortoise (Gopherus agassizii)",
+            "mechanism": "stores water in the bladder and reabsorbs it in drought"
+          },
+          {
+            "organism": "Kangaroo rat",
+            "mechanism": "concentrates urine and uses metabolic water from dry food"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 5
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "odrero.c2",
+      "trait": "Low, wide stance with short legs",
+      "links": [
+        "A full water store raises the centre of mass, and 1.05 g (F2) on loose tuff and scree punishes a tall animal",
+        "Gales sweep the open salt flats (F19), so a low, wide body with the face turned into the gust is hard to move",
+        "Short legs also fit grazing succulents and crust close to the ground"
+      ],
+      "roots": [
+        "F2",
+        "F19"
+      ],
+      "skill": {
+        "id": "odrero.wind_stance",
+        "name": {
+          "en": "Wind stance"
+        },
+        "role": "Defence",
+        "effect": "Plants its feet wide, drops its belly and turns into the gust or the charge, so it is very hard to knock over or push off a ledge.",
+        "numbers": {}
+      },
+      "weakness": "A low animal sees little: it is poor at spotting a Trampero cone and easy to ambush from higher ground, and it cannot climb.",
+      "observe": [
+        "legs spread wide",
+        "body turned into the gust",
+        "a low, flat silhouette on the crest"
+      ],
+      "journal": {
+        "en": "The wind can take the grass, but the Odrero holds the earth."
+      },
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Low stance for gusts and a loaded body is sound; the council had rooted it in a winter gale, but this is a summer resident, so F2 carries the loading and F19 only the bracing.",
+        "fixes": [
+          "Low stance for gusts and a loaded body is sound; the council had rooted it in a winter gale, but this is a summer resident, so F2 carries the loading and F19 only the bracing."
+        ],
+        "analogues": [
+          {
+            "organism": "Ibex and mountain goats",
+            "mechanism": "low, wide stance on steep rock"
+          },
+          {
+            "organism": "Intertidal limpets",
+            "mechanism": "hold a low profile against surge"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 6
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "odrero.c3",
+      "trait": "A low hum and a lookout on the lick",
+      "links": [
+        "Slow grazers in open ground with no cover need many senses (F27)",
+        "Low sounds carry far through still fog (F4, F8), while high calls die in the grass",
+        "A lookout listens and smells (F16) rather than looks, because most mornings are foggy"
+      ],
+      "roots": [
+        "F4",
+        "F8",
+        "F16"
+      ],
+      "skill": {
+        "id": "odrero.herd_hum",
+        "name": {
+          "en": "Herd hum"
+        },
+        "role": "Control",
+        "effect": "A low hum that gathers scattered animals into a ring and calms a panic; a friend can use it to bring the herd back from a stampede.",
+        "numbers": {}
+      },
+      "weakness": "A panicked, heavy herd crushes its own members, and the hum is heard by Garfio and Vinagrón as far as it is heard by the herd.",
+      "observe": [
+        "one animal standing apart with its head up",
+        "the herd closing into a circle",
+        "a hum felt in the ground"
+      ],
+      "journal": {
+        "en": "No Odrero walks alone; the herd is the shield."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council rooted herding in island crowding (F27); the review said crowding causes divergence, not herding, so F4, F8 and F16 carry the chain and the sentinel is an ear and a nose, not an eye.",
+        "fixes": [
+          "Council rooted herding in island crowding (F27); the review said crowding causes divergence, not herding, so F4, F8 and F16 carry the chain and the sentinel is an ear and a nose, not an eye."
+        ],
+        "analogues": [
+          {
+            "organism": "Meerkat (Suricata suricatta)",
+            "mechanism": "a sentinel gives alarm calls while the group forages"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 6
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "odrero.c4",
+      "trait": "Elastic flank folds over the store, and a salt crust on the skin",
+      "links": [
+        "The bladder is internal, so its water is lost through the skin and breath, not through the store",
+        "Thick folds shrink the wet skin surface, trap a humid boundary layer and stretch as the store fills",
+        "Salt from the licks is shed through the skin and crusts over it (F23), which is why it takes dust baths instead of wallowing"
+      ],
+      "roots": [
+        "F8",
+        "F15",
+        "F23"
+      ],
+      "skill": {
+        "id": "odrero.flank_fold",
+        "name": {
+          "en": "Flank fold"
+        },
+        "role": "Passive",
+        "effect": "Folds and crust keep the skin tight and dry and slow the loss of water; a sound animal shows no sweat even after a long walk.",
+        "numbers": {}
+      },
+      "weakness": "Dust and salt grit gather in the folds and itch and sore: it rubs on a pit or a tuff face to scrape them, which marks its route.",
+      "observe": [
+        "skin rippling and tightening in the sun",
+        "white crust on the flanks",
+        "rolling in dry dust"
+      ],
+      "journal": {
+        "en": "It wears its own dampness."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Folds cannot stop loss from an internal bladder; reframed as a low-permeability skin that limits loss and stretches as the store fills. Wallow dropped for a dry dust bath.",
+        "fixes": [
+          "Folds cannot stop loss from an internal bladder; reframed as a low-permeability skin that limits loss and stretches as the store fills. Wallow dropped for a dry dust bath."
+        ],
+        "analogues": [
+          {
+            "organism": "Desert reptiles and toads",
+            "mechanism": "low-permeability skin limits water loss"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 3
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "rondo",
+      "kind": "counter",
+      "note": "Rondo flees and spits; Odrero stands and hums. Both come to the same fruit, but Odrero prefers salt."
+    },
+    {
+      "with": "trampero",
+      "kind": "prey",
+      "note": "Young Odrero walk into its ash pits."
+    }
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "council",
+      "skeptic",
+      "astrobio",
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
+      "what": "atlas design kept: desert grazer whose water store is its part (atlas 4.1); council's 'drinks from a carcass' fixed, herd root fixed to F4/F8/F16"
+    }
+  ],
+  "aliases": [
+    "the water carrier",
+    "salt-licker"
+  ],
+  "temperament": "Timid and slow; stands its ground in a herd and flees alone.",
+  "secrets": [
+    "Albino young have translucent, pink flanks that show the water level",
+    "A fossil in a dry-lake crust shows ancestors that fed on wet shorelines",
+    "A salt-lick route that runs for many days is marked by its own scratched dust baths"
+  ],
+  "moments": [
+    "A lone Odrero stands motionless on a salt crust, flanks shrunken, drinking the fog before the sun lifts it."
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "hondero",
+  "name": {
+    "en": "Hondero",
+    "es": "Hondero"
+  },
+  "world": "primigenia",
+  "kind": "native",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "Canyon rims and cliff edges of dyke and andesite, with a view of the shelves below; it keeps anvil stones in the tuff cracks of its territory.",
+    "diet": "Hard-shelled invertebrates, Saltarroca stragglers, eggs, nuts and carrion scraps; it cracks shells on an anvil.",
+    "active": "Day, with a peak around low tide and the dry heat of midday.",
+    "predators": [
+      "espinodo"
+    ],
+    "prey": [
+      "saltarroca"
+    ],
+    "trophic": "secondary_consumer",
+    "role": "mid_predator"
+  },
+  "body": "A stocky, grey-brown climber with a low centre of gravity, short strong legs, and a pair of long, strong forelimbs with broad, hooked-fingered hands that can wedge into cracks and hold a heavy stone. It perches on a rim, lifts a rock, swings it back and slings or drops it on whatever is below; a hit cracks shell, bone and ledges. Relations: Saltarroca: its main prey. The thrower drops rocks on the shelf and the flock scatters. Garfio: a raider that avoids its perches for fear of stone. Espinodo: respects a throwing Hondero and does not attack it in its own display.",
+  "body_plan": {
+    "symmetry": "bilateral",
+    "arms": 2,
+    "origin": "low-slung climber with grasping hands"
+  },
+  "chains": [
+    {
+      "id": "hondero.c1",
+      "trait": "A strong gripping hand, a short body",
+      "links": [
+        "At 1.05 g (F2) a longer limb weighs more than it pulls, so a heavy world selects short, thick limbs and close grips",
+        "Andesite joints and tuff ledges (F9, F21) reward a low centre of mass, hooked digits that lock into cracks and a body held close to the rock",
+        "A precision grip is enough to carry a stone; real tool cognition is reserved for the crater (F22)"
+      ],
+      "roots": [
+        "F2",
+        "F9",
+        "F21"
+      ],
+      "skill": {
+        "id": "hondero.hand_hold",
+        "name": {
+          "en": "Hand hold"
+        },
+        "role": "Passive",
+        "effect": "Locks its hooked fingers into a crack and hangs or climbs with one arm while the other carries a stone; it can reach a rock on a ledge and lift it from a crevice.",
+        "numbers": {}
+      },
+      "weakness": "Its long arms make it slow on open ground and clumsy in tight spaces, and a stone in the hand means one arm less for climbing.",
+      "observe": [
+        "fingers wedged into a joint",
+        "body pressed to the rock face",
+        "a stone held in one hand while climbing"
+      ],
+      "journal": {
+        "en": "Hands like hooks over the drop."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council's elongated forelimbs run against 1.05 g; kept the strong grasping hand, set it on a short, low body, and moved the root from a vague gravity argument to cracked andesite and dyke rubble.",
+        "fixes": [
+          "Council's elongated forelimbs run against 1.05 g; kept the strong grasping hand, set it on a short, low body, and moved the root from a vague gravity argument to cracked andesite and dyke rubble."
+        ],
+        "analogues": [
+          {
+            "organism": "Grasping forelimbs of primates and bears",
+            "mechanism": "strong grips for climbing and carrying"
+          },
+          {
+            "organism": "Raccoon",
+            "mechanism": "precise hand manipulation"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 4
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "hondero.c2",
+      "trait": "A stone dropped or slung from the rim",
+      "links": [
+        "Hard-shelled and armoured prey needs a concentrated impact to open (F9, F21 supply stones)",
+        "Thick air (F4) slows a thrown stone quickly, so a heavy stone dropped or swung over a short distance works better than a long throw",
+        "The cliff rim gives the height: the stone falls onto prey on the shelf, and the arm swing adds speed for a close throw"
+      ],
+      "roots": [
+        "F4",
+        "F9",
+        "F21"
+      ],
+      "skill": {
+        "id": "hondero.stone_sling",
+        "name": {
+          "en": "Stone sling"
+        },
+        "role": "Engage",
+        "effect": "Picks a stone, swings it back and hurls it down or across at a target below or near, with a crack; it needs time to set up and wins at close to medium range from a perch.",
+        "numbers": {}
+      },
+      "weakness": "The wind-up exposes the flank, a long throw loses its force in thick air, and a target that moves fast or closes under the rim cannot be hit.",
+      "observe": [
+        "a stone weighed from hand to hand",
+        "a wide stance and a swing back",
+        "a crack and a split shell below"
+      ],
+      "journal": {
+        "en": "They do not bite; they deliver gravity."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Atlas design kept: the Hondero is the thrower (A104). Council and review argued for a dropper only because dense air cuts range; kept as a short-range, perch-based sling with the range cost as the weakness. See the atlas note for the owner.",
+        "fixes": [
+          "Atlas design kept: the Hondero is the thrower (A104). Council and review argued for a dropper only because dense air cuts range; kept as a short-range, perch-based sling with the range cost as the weakness. See the atlas note for the owner."
+        ],
+        "analogues": [
+          {
+            "organism": "Egyptian vulture",
+            "mechanism": "drops stones on eggs"
+          },
+          {
+            "organism": "Sea otter",
+            "mechanism": "hammer and anvil on shells"
+          },
+          {
+            "organism": "Chimpanzees",
+            "mechanism": "aimed throwing of stones"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 3
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "hondero.c3",
+      "trait": "An anvil in the tuff and a larder at the tide",
+      "links": [
+        "The tide is high on the shelf (F13) and the day is long (F3), so low tide drifts across daylight and shell beds are open only at spring low water",
+        "A single anvil wedged in a tuff crack is used for years, so the animal can wait at the anvil for the low tide to reveal prey",
+        "A territory with one fixed anvil beats carrying a toolkit"
+      ],
+      "roots": [
+        "F3",
+        "F9",
+        "F13"
+      ],
+      "skill": {
+        "id": "hondero.anvil_larder",
+        "name": {
+          "en": "Anvil larder"
+        },
+        "role": "Basic",
+        "effect": "Brings a shell or a nut to its anvil stone, hammers it with a hand stone and eats the contents; a friend can learn which shells open and follow it to the anvil.",
+        "numbers": {}
+      },
+      "weakness": "The anvil is fixed, so rivals can find it; it is poor at feeding anywhere that has no cracks, and the stone is a possession it will fight for.",
+      "observe": [
+        "a crack in the tuff full of shell chips",
+        "a hand stone stained with flesh",
+        "a trip to the same rock every low tide"
+      ],
+      "journal": {
+        "en": "Not every stone is a weapon; some are a table."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council's portable cache implied planning and a dense-basalt-in-dense-air myth; reduced to a fixed anvil and a larder set by the tide clock, as in sea otters.",
+        "fixes": [
+          "Council's portable cache implied planning and a dense-basalt-in-dense-air myth; reduced to a fixed anvil and a larder set by the tide clock, as in sea otters."
+        ],
+        "analogues": [
+          {
+            "organism": "Sea otter",
+            "mechanism": "carries a stone and an anvil to open shells"
+          },
+          {
+            "organism": "Capuchin monkeys",
+            "mechanism": "use hammerstones at fixed anvils"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 2
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "hondero.c4",
+      "trait": "A fixed dark saddle and a rub of red-veined leaves",
+      "links": [
+        "Skin on the back is exposed on a high rim, where UV is 1.4 times higher at 2,000 m (F14)",
+        "A fixed dark saddle of melanin and a winter moult shields it without a slow colour change",
+        "It also rubs red-veined alkaloid leaves into its coat to repel parasites (F25, F26), and the stain shows which plants its territory holds"
+      ],
+      "roots": [
+        "F14",
+        "F25",
+        "F26"
+      ],
+      "skill": {
+        "id": "hondero.dark_saddle",
+        "name": {
+          "en": "Dark saddle"
+        },
+        "role": "Passive",
+        "effect": "Carries a dark saddle and a leaf-stained coat that tell a watching animal how far up the cliffs it ranges and which plants it knows; a friend can read the stain and find the same leaves.",
+        "numbers": {}
+      },
+      "weakness": "A dark coat is hard to see in shade and heats in sun; alkaloid rub irritates its own skin if it overdoes it.",
+      "observe": [
+        "a dark patch on the shoulders",
+        "red stains in the fur",
+        "rubbing a leaf into the coat"
+      ],
+      "journal": {
+        "en": "The sun paints them; the leaf signs the picture."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council said colour change in minutes (UV tans do not work like that) and rooted it in F25 (a plant fact); rebuilt as fixed melanin plus a leaf rub that is canon-native.",
+        "fixes": [
+          "Council said colour change in minutes (UV tans do not work like that) and rooted it in F25 (a plant fact); rebuilt as fixed melanin plus a leaf rub that is canon-native."
+        ],
+        "analogues": [
+          {
+            "organism": "Anting in birds",
+            "mechanism": "rub chemicals into the plumage against parasites"
+          },
+          {
+            "organism": "Humans at altitude",
+            "mechanism": "melanin darkens skin against UV"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 2
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "saltarroca",
+      "kind": "predation",
+      "note": "The thrower drops rocks on the shelves and the flock scatters to cover."
+    },
+    {
+      "with": "garfio",
+      "kind": "rivalry",
+      "note": "Throws stones at a raider that approaches a cache or a mate."
+    }
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "council",
+      "skeptic",
+      "astrobio",
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
+      "what": "atlas design kept (A104, atlas 4.1): canyon thrower; council's slinging chain kept as a short-range sling, but its dropper reframe is noted for the owner; limb, UV and cache chains rebuilt from the review"
+    }
+  ],
+  "aliases": [
+    "the thrower",
+    "stone dropper"
+  ],
+  "temperament": "Cautious, observant and tool-minded; pair-bonded.",
+  "secrets": [
+    "Fossil of a hand bone with a grip no other species has",
+    "A bonded pair shares one anvil and stones are handed from one to the other",
+    "An old Hondero Mayor, many times the size, sits on the highest rim"
+  ],
+  "moments": [
+    "It stands on a wind-swept rim in the copper light, lifts a stone, waits for the gust to drop, and throws; below, a shell cracks and it turns and walks away."
+  ]
+}

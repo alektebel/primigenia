@@ -194,12 +194,16 @@
 | Creature | Kind | Status | Chains | Verdicts |
 |---|---|---|---|---|
 | [Acechalunas](acechalunas.md) | native | draft | 4 | 4 plausible |
+| [Aceitera](aceitera.md) | native | draft | 4 | 4 fixable |
+| [Aguijon](aguijon.md) | native | draft | 4 | 4 fixable |
 | [Aguijuela](aguijuela.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Alariz](alariz.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Alasucena](alasucena.md) | new | draft | 4 | 3 fixable, 1 plausible |
 | [Albinos](albinos.md) | native | draft | 5 | 1 fixable, 4 plausible |
 | [Alfombrilla](alfombrilla.md) | new | draft | 4 | 3 fixable, 1 plausible |
 | [Alula](alula.md) | new | draft | 4 | 2 fixable, 2 plausible |
+| [Arponera](arponera.md) | native | draft | 4 | 4 fixable |
+| [Atalaya](atalaya.md) | native | draft | 4 | 4 fixable |
 | [Babosa](babosa.md) | native | draft | 4 | 4 plausible |
 | [Bello-pico](bello_pico.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Brincaniebla](brincaniebla.md) | new | draft | 4 | 2 fixable, 2 plausible |
@@ -210,6 +214,7 @@
 | [Cenizuela](cenizuela.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Chispilla](chispilla.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Ciegotela](ciegotela.md) | new | draft | 4 | 2 fixable, 2 plausible |
+| [Cierzo](cierzo.md) | native | draft | 4 | 4 fixable |
 | [Coloso](coloso.md) | native | draft | 4 | 1 fixable, 3 plausible |
 | [Corona](corona.md) | new | draft | 4 | 3 fixable, 1 plausible |
 | [Cuarteta](cuarteta.md) | new | draft | 4 | 3 fixable, 1 plausible |
@@ -221,12 +226,15 @@
 | [Garra marea](garra_marea.md) | new | draft | 4 | 3 fixable, 1 plausible |
 | [Gusano Ceniza](gusano_ceniza.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Hilachuela](hilachuela.md) | new | draft | 4 | 4 fixable |
+| [Hondero](hondero.md) | native | draft | 4 | 4 fixable |
+| [Lanudo](lanudo.md) | native | draft | 4 | 4 fixable |
 | [Lengua de marea](lengua_de_marea.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Limosilla](limosilla.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Llorona](llorona.md) | new | draft | 4 | 3 fixable, 1 plausible |
 | [MantoHoja](mantohoja.md) | new | draft | 4 | 1 fixable, 3 plausible |
 | [Merodeador](merodeador.md) | native | draft | 4 | 4 plausible |
 | [Morrudo](morrudo.md) | new | draft | 4 | 2 fixable, 2 plausible |
+| [Odrero](odrero.md) | native | draft | 4 | 3 fixable, 1 plausible |
 | [Ojal](ojal.md) | native | draft | 6 | 1 fixable, 5 plausible |
 | [Pataosca](pataosca.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Pellizcador](pellizcador.md) | new | draft | 4 | 1 fixable, 3 plausible |
@@ -234,9 +242,13 @@
 | [The player's lineage and cousins](player_lineage.md) | native | draft | 4 | 3 fixable, 1 plausible |
 | [Rastrón](rastron.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Rondo](rondo.md) | native | draft | 4 | 4 plausible |
+| [Saltarroca](saltarroca.md) | native | draft | 4 | 4 fixable |
 | [Sifón](sifon.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Sombra de la Marea](sombra_de_la_marea.md) | new | draft | 4 | 2 fixable, 2 plausible |
 | [Sosa](sosa.md) | new | draft | 4 | 3 fixable, 1 plausible |
+| [Tizon](tizon.md) | native | draft | 4 | 4 fixable |
+| [Trampero](trampero.md) | native | draft | 4 | 4 fixable |
+| [Vinagron](vinagron.md) | native | draft | 4 | 2 fixable, 2 plausible |
 | [Zancarril](zancarril.md) | new | draft | 4 | 3 fixable, 1 plausible |
 | [Zanco](zanco.md) | native | draft | 4 | 4 plausible |
 | [Zancuda](zancuda.md) | native | draft | 4 | 4 plausible |

@@ -9,7 +9,7 @@
 - **Habitat:** meadow
 - **Diet:** grama_de_ceniza stems, rondo dung, meadow detritus
 - **Active:** day
-- **Predators:** zancuilla
+- **Predators:** zancuilla, trampero, vinagron
 - **Prey:** rondo
 
 ## Body

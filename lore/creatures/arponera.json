@@ -1,0 +1,314 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "arponera",
+  "name": {
+    "en": "Arponera",
+    "es": "Arponera"
+  },
+  "world": "primigenia",
+  "kind": "native",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "The turbid shallows, sandy mud and basalt reef with sea arches; it lies buried or pressed into rock in the murk.",
+    "diet": "Small fish, hilachuela and filter feeders it can hit, anything that moves near its burrow; scavenges carcass fluid.",
+    "active": "Dusk and night; its lure works in the dark.",
+    "predators": [
+      "morrudo",
+      "sombra_de_la_marea"
+    ],
+    "prey": [
+      "hilachuela",
+      "sifon",
+      "corona"
+    ],
+    "trophic": "secondary_consumer",
+    "role": "small_predator"
+  },
+  "body": "A sluggish, cone-shaped sea snail-like animal with a patterned, texture-matching mantle, a long, flexible proboscis and a hollow harpoon tooth loaded with venom, and a faint blue lure at its neck. It lies in wait and fires a barbed, tethered harpoon at whatever moves in the murk. It is hard to deal with without sonar. Relations: Sombra de la Marea: eats it. Morrudo: ambushes it in its burrow. Cuarteta and Brujula: the small hunters it competes with.",
+  "body_plan": {
+    "symmetry": "bilateral",
+    "origin": "cone-shelled sea snail relative"
+  },
+  "chains": [
+    {
+      "id": "arponera.c1",
+      "trait": "A hollow harpoon tooth fired from a proboscis",
+      "links": [
+        "The shelf is turbid (F20), so a strike is aimed at a disturbance and a pressure wake, not an image",
+        "The lateral line and the pressure sense (not electricity, which is shorted in 3.8% salt water within a hand's width) guide the strike; ampullary organs confirm at the last moment",
+        "A tethered, barbed tooth fires on a hydraulic burst, a pump in the proboscis; the tether lets it retrieve the harpoon, and a venom gland fed by the high oxygen budget (F5) loads the next one"
+      ],
+      "roots": [
+        "F5",
+        "F20"
+      ],
+      "skill": {
+        "id": "arponera.venom_harpoon",
+        "name": {
+          "en": "Venom harpoon"
+        },
+        "role": "Basic",
+        "effect": "Fires a barbed, venom-loaded harpoon at the nearest moving target from cover; the venom slows and weakens it, and the tether pulls it in.",
+        "numbers": {}
+      },
+      "weakness": "The neck is soft and exposed while it cocks the harpoon, a miss leaves it cocked and stuck, and each firing empties a venom gland that is slow to refill; without sonar the player cannot see it.",
+      "observe": [
+        "proboscis extending with a wet click",
+        "a faint disturbance in the water",
+        "a tether line glinting in a beam"
+      ],
+      "journal": {
+        "en": "It does not chase; it waits until the water tells it where to strike."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council led with electroreception (shorted in seawater) and lost the barb after one shot; re-rooted on turbid water and a pressure wake, tethered harpoon as in cone snails.",
+        "fixes": [
+          "Council led with electroreception (shorted in seawater) and lost the barb after one shot; re-rooted on turbid water and a pressure wake, tethered harpoon as in cone snails."
+        ],
+        "analogues": [
+          {
+            "organism": "Cone snail (Conus geographus)",
+            "mechanism": "a hollow radular tooth delivers a conotoxin cocktail on a tether"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 6
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "arponera.c2",
+      "trait": "A texture-matching mantle for the turbid shallows and low-tide pools",
+      "links": [
+        "Most shelf hunters are non-visual in the murk (F20), but the clear reef fringe and the exposed tide pools are lit",
+        "At spring low tide (F13) the pools bake and the animal is exposed to the stronger sun",
+        "Dermal papillae and chromatophores match basalt texture and a dark pigment overlay protects it from UV when the tide leaves"
+      ],
+      "roots": [
+        "F13",
+        "F14",
+        "F20"
+      ],
+      "skill": {
+        "id": "arponera.living_stone",
+        "name": {
+          "en": "Living stone"
+        },
+        "role": "Defence",
+        "effect": "Flattens against rock and matches its colour and texture so well that ripples pass over it; a threatened animal freezes and waits for the water.",
+        "numbers": {}
+      },
+      "weakness": "It fails in open water, where there is no background to match, and a spring low tide leaves it on show.",
+      "observe": [
+        "scales shifting from green to charcoal",
+        "a mantle pressed tight to the basalt",
+        "ripples passing over it unnoticed"
+      ],
+      "journal": {
+        "en": "A stone with a mouth."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council rooted the colour in altitude UV (F14), which a shallow animal never meets; replaced with the clear reef fringe and the spring low tide.",
+        "fixes": [
+          "Council rooted the colour in altitude UV (F14), which a shallow animal never meets; replaced with the clear reef fringe and the spring low tide."
+        ],
+        "analogues": [
+          {
+            "organism": "Octopus and cuttlefish",
+            "mechanism": "skin papillae and chromatophores"
+          },
+          {
+            "organism": "Scorpionfish",
+            "mechanism": "camouflage on a reef"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 4
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "arponera.c3",
+      "trait": "A burrow that follows the water table",
+      "links": [
+        "A 3.2 m tide on the shelf (F13) drops the water table in the sediment through the day",
+        "An animal that cannot outrun the fall stays below it by burrowing into mud where capillary water holds",
+        "The gills collapse and are protected while gas exchange shifts to moist skin and mouth, with a finite oxygen store and a slowed metabolism"
+      ],
+      "roots": [
+        "F13",
+        "F9"
+      ],
+      "skill": {
+        "id": "arponera.quick_burrow",
+        "name": {
+          "en": "Quick burrow"
+        },
+        "role": "Control",
+        "effect": "Digs into sand or mud when the tide falls, sealing itself in with only the lure and the proboscis tip out, and waits for the water; the player can follow the burrow marks.",
+        "numbers": {}
+      },
+      "weakness": "Buried, it is blind and immobile, and a long low tide cuts its oxygen; porous rock holds water only in flushed basalt pockets.",
+      "observe": [
+        "a mantle flaring to push sand",
+        "a smooth mound at the tide line",
+        "gills closing on a drying flat"
+      ],
+      "journal": {
+        "en": "It follows the water down and waits for it to come back."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council misassigned the roots (F15 is air, not gills or basalt); rebuilt on the 3.2 m tide and the water table, and restricted burrowing to flushed porous sediment.",
+        "fixes": [
+          "Council misassigned the roots (F15 is air, not gills or basalt); rebuilt on the 3.2 m tide and the water table, and restricted burrowing to flushed porous sediment."
+        ],
+        "analogues": [
+          {
+            "organism": "Lugworms and razor clams",
+            "mechanism": "burrow to follow the water table at low tide"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 5
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "arponera.c4",
+      "trait": "A blue lure at the neck",
+      "links": [
+        "The sea arches and deep pools are dark (F20), and scavengers follow chemical gradients",
+        "A luciferin-like organ or a symbiotic light bacterium makes a faint blue pulse, powered by the generous oxygen budget (F5); its accessory pigments descend from the seed capsule's photosystem (F24)",
+        "Curious prey moves toward the light and into the harpoon's range"
+      ],
+      "roots": [
+        "F5",
+        "F20",
+        "F24"
+      ],
+      "skill": {
+        "id": "arponera.blue_lure",
+        "name": {
+          "en": "Blue lure"
+        },
+        "role": "Engage",
+        "effect": "Pulses a faint blue glow at the neck to draw curious prey in, then holds still with the proboscis ready.",
+        "numbers": {}
+      },
+      "weakness": "The glow draws larger predators too, and it wastes energy when no prey comes.",
+      "observe": [
+        "a soft blue pulse at the neck",
+        "small fish drifting toward the light",
+        "a proboscis held perfectly still"
+      ],
+      "journal": {
+        "en": "It fishes with a lamp."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council said porphyrins emit light (they absorb it); changed to a luciferin-type organ or a symbiont, which F5 pays for, with a porphyrin-derived accessory pigment.",
+        "fixes": [
+          "Council said porphyrins emit light (they absorb it); changed to a luciferin-type organ or a symbiont, which F5 pays for, with a porphyrin-derived accessory pigment."
+        ],
+        "analogues": [
+          {
+            "organism": "Anglerfish",
+            "mechanism": "lure and bacterial symbionts"
+          },
+          {
+            "organism": "Firefly squid",
+            "mechanism": "photophores in the dark"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 4
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "sombra_de_la_marea",
+      "kind": "prey",
+      "note": "The apex of the shallows eats it."
+    },
+    {
+      "with": "morrudo",
+      "kind": "prey",
+      "note": "Ambushes it in its burrow."
+    }
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "council",
+      "skeptic",
+      "astrobio",
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
+      "what": "atlas design kept (atlas 4.1): the reef venom-harpoon predator; council's name 'Arpon Verde' set aside; senses, UV, tide and light-organ chains rebuilt from review and astrobio"
+    }
+  ],
+  "aliases": [
+    "the harpoon snail",
+    "reef spear"
+  ],
+  "temperament": "Patient, sullen, and quick; freezes before it fires.",
+  "secrets": [
+    "Its tethered harpoon is a prize part that gives the player a venom of its own",
+    "A pale form in a sea arch has a brighter lure",
+    "A harpoon fired at a Brujula leaves a barb in a shell"
+  ],
+  "moments": [
+    "A drifting fish enters the beam of a lamp and the water in front of a basalt slab seems to ripple; a tether glints and the fish is gone."
+  ]
+}
