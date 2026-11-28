@@ -385,7 +385,7 @@ func _build_stage() -> void:
 		return
 	stage.world.reset({"terrain": 2})     # a probe state so StageSetup can ask the C walk rule
 	var radial_plan := {}
-	var setup := StageSetup.build(Game.data, int(Game.settings.seed), pr.profile, garfio_profile, bool(Game.settings.wild), stage.world, bool(Game.settings.get("herds", true)), bool(Game.settings.get("secrets", true)), radial_plan, bool(Game.settings.get("first_loop", false)))
+	var setup := StageSetup.build(Game.data, int(Game.settings.seed), pr.profile, garfio_profile, bool(Game.settings.wild), stage.world, bool(Game.settings.get("herds", true)), bool(Game.settings.get("secrets", true)), radial_plan, bool(Game.settings.get("first_loop", false)), Game.pack_enabled())
 	first_loop_sites = radial_plan.get("first_loop", {})
 	if not first_loop_sites.is_empty():
 		first_loop_markers = preload("res://game/island/nest_markers.gd").new()
@@ -468,7 +468,7 @@ func _build_stage() -> void:
 	family = preload("res://game/island/family.gd").new()
 	family.name = "Family"
 	add_child(family)
-	if not bool(Game.settings.get("first_loop", false)):
+	if not Game.pack_enabled() and not bool(Game.settings.get("first_loop", false)):   # old saves only: a visual family; the C family replaces it
 		family.setup(genome, int(Game.settings.seed), setup.nest, ground, func() -> Vector3: return player_pos,
 			func(p: Vector2) -> bool: return walk_blocked(Vector3(p.x, 0.0, p.y)))
 	await _slice()
@@ -596,7 +596,7 @@ func scenario_ctx() -> Dictionary:
 	if stage.world.has_field():
 		var info: Dictionary = stage.world.field_info()
 		isl = {"id": Game.data.island_id, "seed": info.seed, "terrain_version": CporeTerrain.version(), "terrain_hash": info.hash}
-	var ctx := {"first_loop": bool(Game.settings.get("first_loop", false)), "genome": _genome, "legacy": Game.applied_legacy, "island": isl, "camera": camera_state(), "plants": gaze.to_list()}
+	var ctx := {"first_loop": bool(Game.settings.get("first_loop", false)), "pack": Game.pack_enabled(), "genome": _genome, "legacy": Game.applied_legacy, "island": isl, "camera": camera_state(), "plants": gaze.to_list()}
 	if first_quest != null:
 		ctx["quest"] = first_quest.to_dict()
 	var dev = get_tree().root.get_node_or_null("Dev")

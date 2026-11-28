@@ -650,7 +650,7 @@ var _slip_hint_shown := false
 
 func _on_tick(state: Dictionary) -> void:
 	if pack_slots != null:
-		pack_slots.visible = bool(Game.settings.get("first_loop", false))
+		pack_slots.visible = Game.pack_enabled() or bool(Game.settings.get("first_loop", false))
 		pack_slots.refresh(state, island._genome, int(Game.settings.seed))
 	if not _slip_hint_shown and bool(state.get("player", {}).get("sliding", false)):
 		_slip_hint_shown = true
