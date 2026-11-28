@@ -49,6 +49,12 @@ def main():
             outs.append(open(os.path.join(cover.DATA, "scenarios.json")).read())
         assert outs[0] == outs[1], "same seed, same file"
     assert json.loads(outs[0])["seed"] == cover.SEED
+    # MT7: the intended vs felt table prints from labels
+    import felt_table
+    tiers = {s["id"]: s["tier"] for s in fights}
+    easy = next(s["id"] for s in fights if s["tier"] == "easy")
+    tbl = felt_table.table([{"id": easy, "felt": 1}, {"id": easy, "felt": 3}], tiers)
+    assert "Easy" in tbl and "felt = intended: 1 of 2" in tbl, tbl
     print("PASS cover: %d fight and %d social scenarios, every pair covered, rules obeyed, owner picks present, stand-ins marked, same seed same file" % (len(fights), len(socials)))
 
 

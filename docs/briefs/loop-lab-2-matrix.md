@@ -74,4 +74,12 @@ cd /home/diego/Desarrollo/cpore-wt/loop-lab-2 && __NV_PRIME_RENDER_OFFLOAD=1 __G
 Labels save to `docs/evidence/fight-matrix/labels.json`. Claude copies the verdicts to the tracker and DESIGN.md.
 
 ## Result
-(builder fills in)
+Built on `lab/loop-lab-2` (from main 5947d2d8). Owner's note of 2026-11-28 added the **social axis**: the matrix covers befriending as well as fights.
+
+- **Scenarios** (`data/fight-matrix/scenarios.json`, made by `tools/fightmatrix/cover.py`, seed 20261128): 45 fight (6 owner picks + a pairwise set; 26 run on the C core, 19 `needs C` because the C fight takes one wild fighter; 40 carry a STAND-IN) and 20 social (species x approach walk/run/bite x echo/gift x slots free/full x recruit kin/bonded non-kin/send home; 5 hand picks; pass condition = bonded, joined, or refused with a reason). Stand-ins: `data/fight-matrix/standins.json`.
+- **Pre-pass** (`make fight-matrix`, `apps/fight_matrix.c`, on the C stage world, same orders as the arenas, ~1 min): report in `docs/evidence/fight-matrix/prepass.md` and `.json`. Drops: no contact, under 3 s, over 90 s, stuck; each fires on a built bad case (`build/fight_matrix --selftest`).
+- **The owner's bug** ("attack pushes the foe away instead of hitting"): an attack order that ends with the gap grown 1 m or more and no damage. The report counts it per scenario, split by cause, and leaves out orders where the foe was fleeing on its own order.
+- **Matrix mode**: F10 > World > Loop lab > Matrix, or `-- --arena=matrix`. Tab / Shift+Tab, Enter card (looks, feels, felt, note; S saves), W watch (decent bot), Y A/B through the tuning registry swap, `[ ]` seed, M song mode, `.` step, N note (meta carries scenario, tier, seed, tick, tuning). Labels append to `docs/evidence/fight-matrix/labels.json`. `tools/fightmatrix/felt_table.py` prints the intended vs felt table.
+- **Not done**: `promote.py` and the promoted-fixture band check (MT8), because no labels exist yet; the kiter/thrower keep-distance behaviour (Godot-side puppet, not in the C pre-pass); gift has no key in the arena (C only), so gift scenarios are in the pre-pass but not in the Tab cycle; a friend ally is a sibling in C (marked STAND-IN).
+- **Tiers**: bots are mine (masher, decent, skilled, escape) and mismatches are reported, not tuned: most rule-derived tiers do not match yet (see the report).
+- Tests: `make fight-matrix-test` (cover MT1, drop filters MT3, determinism MT2, felt table MT7), `godot/devtools/arena/tests/test_matrix.gd` (MT5, MT6 incl. N note, labels, A/B, restart).

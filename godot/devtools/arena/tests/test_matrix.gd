@@ -7,6 +7,8 @@ const Scene := preload("res://devtools/arena/arena_scene.gd")
 const MatrixData := preload("res://devtools/arena/matrix_data.gd")
 const Store := preload("res://devtools/notes/note_store.gd")
 const Meta := preload("res://devtools/notes/note_meta.gd")
+const Defs := preload("res://devtools/tuning/option_defs.gd")
+const Registry := preload("res://devtools/tuning/registry.gd")
 
 const DIR := "user://devtools-test/matrix"
 
@@ -77,6 +79,11 @@ func run(t) -> void:
 			si_n += 1
 			t.check(MatrixData.standin_text(sc).begins_with("STAND-IN"), "%s shows STAND-IN" % str(sc.id))
 	t.check(si_n >= 5, "stand-in scenarios exist (%d)" % si_n)
+	# --- the launch: F10 > World > Loop lab > Matrix, and the scene Game.goto_arena("matrix") loads
+	var reg0 := Registry.new()
+	Defs.register(reg0, null)
+	t.check(reg0.is_choice("loop lab") and reg0.choices["loop lab"].values.has("matrix"), "F10 > World > Loop lab has Matrix")
+	t.check(ResourceLoader.exists("res://devtools/arena/matrix_arena.tscn"), "Game.goto_arena(\"matrix\") has its scene")
 	# --- the scene
 	var sc1 = _matrix_scene(true)
 	Engine.get_main_loop().root.add_child(sc1)
@@ -187,6 +194,26 @@ func run(t) -> void:
 	t.check(str(r.id) == ids[0] and int(r.looks) == 3 and int(r.feels) == 2 and int(r.felt) == 4 and str(r.note) == "scout is too slow" and str(r.mode) == "play" and int(r.seed) == 1, "the row: id, looks, feels, felt, note, mode, seed")
 	t.check(r.has("tuning") and r.has("date") and r.has("build_sha") and r.has("ab") and r.has("tier"), "and tuning, date, build sha, ab and the intended tier")
 	t.check(not sc1.m_card_open, "saving closes the card")
+	# the A/B flow through the tuning registry's swap: run 1 under A, run 2 under B, then the prompt
+	var reg = Dev.tuning
+	t.check(reg != null, "the tuning registry exists")
+	if reg != null:
+		if str(reg.active) != "A":
+			reg.swap()
+		sc1.matrix_load(0)
+		sc1.matrix_ab_start()
+		t.eq(sc1.m_ab, "first", "Y starts an A/B pair")
+		t.eq(str(reg.active), "A", "run 1 is under tuning A")
+		sc1._matrix_resolve("the foe is down")
+		t.eq(sc1.m_ab, "second", "run 1 ended: run 2 starts")
+		t.eq(str(reg.active), "B", "run 2 is under tuning B (the registry's swap)")
+		t.eq(int(sc1.session.stage.cur.tick), 0, "and it is a fresh world on the same scenario")
+		sc1._matrix_resolve("you died")
+		t.check(sc1.m_ab == "pick" and sc1.m_card_open and sc1.m_card_kind == "ab", "run 2 ended: the A/B prompt opens")
+		t.eq(str(sc1.m_ab_text.get("A", "")), "the foe is down", "A's result is kept")
+		reg.swap()
+		sc1.m_card_open = false
+		sc1.m_ab = ""
 	sc1.m_ab_text = {"A": "the foe is down", "B": "you died"}
 	sc1.m_card_kind = "ab"
 	sc1.m_card_open = true

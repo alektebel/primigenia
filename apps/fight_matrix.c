@@ -279,7 +279,7 @@ static void bot_input(PBot *b,const CpStageWorld *w,int n_foes,CpStageInput *in,
     const int target=w->active>=0?w->active:nearest_foe(w,n_foes);
     if(target<0){memset(in,0,sizeof *in);in->verb=CP_STAGE_WAIT;return;}
     const int engage=w->loadout.slot[0]>=0?w->loadout.slot[0]:CB_BITE;
-    if(b->kind==B_GUARD){memset(in,0,sizeof *in);in->verb=CP_STAGE_GUARD;return;}
+    if(b->kind==B_GUARD){if(w->active<0){in_attack(in,target+1,engage);*run=1;}else{memset(in,0,sizeof *in);in->verb=CP_STAGE_GUARD;}return;}
     if(b->kind==B_IDLE){if(w->active<0)in_attack(in,target+1,engage);else{memset(in,0,sizeof *in);in->verb=CP_STAGE_WAIT;}return;}
     if(b->kind==B_ESCAPE){in_heading(in,w,target,-1,0,1);*run=1;return;}
     if(w->active<0){

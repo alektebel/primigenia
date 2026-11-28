@@ -788,6 +788,7 @@ func _update_hud() -> void:
 
 ## Opens the matrix: the data, the first scenario, the scene.
 func matrix_open() -> void:
+	matrix_on = true
 	matrix = MatrixData.load_all()
 	if not bool(matrix.ok):
 		message = str(matrix.error)
@@ -873,6 +874,11 @@ func matrix_header() -> String:
 	for k in axes:
 		parts.append(str(axes[k]).replace("_", " "))
 	out.append("%s: %s" % [str(sc.kind), ", ".join(parts)])
+	if str(sc.kind) == "fight":
+		var labels := PackedStringArray()
+		for f in sc.foes:
+			labels.append("%s%s" % [str(f.label), " (stand-in)" if bool(f.get("standin", false)) else ""])
+		out.append("foe: %s   allies: %d%s" % [", ".join(labels), int(sc.allies.siblings), " (a friend stands in as a sibling)" if bool(sc.allies.get("friend_standin", false)) else ""])
 	out.append("%s   seed %d   tuning %s%s" % ["WATCH (decent bot)" if m_watch else "PLAY", m_seed, matrix_tuning(), "   A/B: %s" % m_ab if m_ab != "" else ""])
 	if str(sc.kind) == "social":
 		var ex: Dictionary = sc.expect
@@ -1122,6 +1128,8 @@ func card_text() -> String:
 func _build_matrix_card() -> void:
 	m_card_panel = PanelContainer.new()
 	m_card_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	m_card_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	m_card_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	m_card_panel.custom_minimum_size = Vector2(560, 0)
 	var back := StyleBoxFlat.new()
 	back.bg_color = Color(0.04, 0.05, 0.05, 0.9)

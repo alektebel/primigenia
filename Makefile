@@ -69,7 +69,7 @@ $(BUILD)/combat_golden: tests/combat_golden.c apps/combat_bots.h $(BUILD)/apps/c
 
 # Correctness regressions. Balance acceptance is a separate measured gate:
 # run make tourney as well before claiming P2 acceptance.
-test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test senses-test pack-test faceoff-test nest-test song-test
+test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test senses-test pack-test faceoff-test nest-test song-test fight-matrix-test
 	./$(BUILD)/run_fall_test
 	nice -n 10 ./$(BUILD)/terrain_test
 	./$(BUILD)/world_test
@@ -1092,3 +1092,7 @@ fight-matrix: $(BUILD)/fight_matrix fight-matrix-cover
 fight-matrix-test: $(BUILD)/fight_matrix
 	python3 tools/fightmatrix/test_cover.py
 	nice -n 10 ./$(BUILD)/fight_matrix --selftest
+	@# MT2: the pre-pass is deterministic (two runs, identical JSON and report) and fast
+	FM_NO_TIME=1 nice -n 10 ./$(BUILD)/fight_matrix --seeds 12 --json $(BUILD)/fm_a.json --md $(BUILD)/fm_a.md >/dev/null 2>&1
+	FM_NO_TIME=1 nice -n 10 ./$(BUILD)/fight_matrix --seeds 12 --json $(BUILD)/fm_b.json --md $(BUILD)/fm_b.md >/dev/null 2>&1
+	cmp $(BUILD)/fm_a.json $(BUILD)/fm_b.json && cmp $(BUILD)/fm_a.md $(BUILD)/fm_b.md && echo "PASS fight matrix: two pre-pass runs give identical JSON and report"
