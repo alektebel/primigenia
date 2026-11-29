@@ -310,6 +310,36 @@
     }
   },
   {
+    "id": "jara_de_risco",
+    "form": "shrub",
+    "height": [
+      0.3,
+      1.0
+    ],
+    "altitude": [
+      100,
+      1400
+    ],
+    "habitat": "bare_lava",
+    "chance": 0.4,
+    "colour": "6f8a55",
+    "spread": 0.45,
+    "angle": 40,
+    "levels": 2,
+    "leaf_cm": 2,
+    "patch_count": 2,
+    "patch_radius": 4,
+    "name": {
+      "en": "Cliffcistus",
+      "es": "Jara de risco"
+    },
+    "droop": 0.1,
+    "lore": {
+      "en": "It roots in the cracks where a taller plant would be torn out. The grazers take the tips and taste pitch.",
+      "es": "Echa raíces en las grietas donde una planta alta saldría arrancada. Los herbívoros comen las puntas y saben a pez."
+    }
+  },
+  {
     "id": "lengua_de_lava",
     "form": "rosette",
     "height": [
@@ -336,6 +366,35 @@
     "lore": {
       "en": "Sticky tongues drink the seep and catch insects. Red veins warn against a mouthful.",
       "es": "Lenguas pegajosas beben del rezume y atrapan insectos. Las venas rojas advierten antes del bocado."
+    }
+  },
+  {
+    "id": "macolla_de_escarcha",
+    "form": "grass",
+    "height": [
+      0.2,
+      0.6
+    ],
+    "altitude": [
+      1500,
+      2000
+    ],
+    "habitat": "snowline",
+    "chance": 0.6,
+    "colour": "7d8f86",
+    "spread": 0.6,
+    "angle": 12,
+    "levels": 1,
+    "leaf_cm": 30,
+    "patch_count": 5,
+    "patch_radius": 5,
+    "name": {
+      "en": "Frost tussock",
+      "es": "Macolla de escarcha"
+    },
+    "lore": {
+      "en": "A cushion of dead leaves keeps its heart warm. Frost whitens the tips; the mesa herds live on it.",
+      "es": "Un cojín de hojas muertas guarda el corazón caliente. La escarcha blanquea las puntas; las manadas de la meseta viven de ella."
     }
   },
   {
@@ -822,6 +881,35 @@
     "lore": {
       "en": "The river bends it and buries it. Fruit stays where its roots keep the water.",
       "es": "El río la dobla y la entierra. El fruto queda donde las raíces conservan el agua."
+    }
+  },
+  {
+    "id": "tuna_de_sal",
+    "form": "rosette",
+    "height": [
+      0.3,
+      0.8
+    ],
+    "altitude": [
+      0,
+      400
+    ],
+    "habitat": "lava_crack",
+    "chance": 0.5,
+    "colour": "8d9a86",
+    "spread": 0.5,
+    "angle": 20,
+    "levels": 1,
+    "leaf_cm": 6,
+    "tips": "d8d6c8",
+    "veins": "6e7a66",
+    "name": {
+      "en": "Saltbarrel",
+      "es": "Tuna de sal"
+    },
+    "lore": {
+      "en": "A ribbed barrel that drinks the morning fog and sweats salt. The desert's grazers come for its water.",
+      "es": "Un barril acanalado que bebe la niebla de la mañana y suda sal. Los herbívoros del desierto vienen por su agua."
     }
   },
   {

@@ -51,10 +51,13 @@ func run(t) -> void:
 	m = Card.build(info({"diet": 3}), seen)
 	t.eq(m.diet, "Scavenger", "a scavenger reads Scavenger")
 	t.eq(Strings.t("ic_diet_3"), "Scavenger", "scavenger text")
-	m = Card.build(info({"weak_hint": "bright light"}), seen)
+	m = Card.build(info({"weak_hint": "weak_bright_light"}), seen)
 	t.eq(m.weak, "?", "weakness unknown: ?")
 	seen.weak_hit(RONDO)
-	m = Card.build(info({"weak_hint": "bright light"}), seen)
+	game_lang(game, "es")
+	t.eq(Card.build(info({"weak_hint": "weak_bright_light"}), seen).weak, "la luz intensa", "the weakness hint is translated")
+	game_lang(game, "en")
+	m = Card.build(info({"weak_hint": "weak_bright_light"}), seen)
 	t.check(m.weak == "bright light" and m.understood, "weakness hint shows once learned, and the card says understood")
 	m = Card.build(info({"bonded": true}), none)
 	t.check(m.friend_kind == "bonded" and m.friend == "Bonded" and m.name == "Rondo" and m.understood, "bonded: Bonded, everything known")
@@ -100,3 +103,7 @@ func run(t) -> void:
 	var r: Rect2 = card.card_rect()
 	t.check(r.position.x < 40.0 and r.end.x < 400.0 and r.position.y < 40.0, "the card sits top-left")
 	card.queue_free()
+
+static func game_lang(game, l: String) -> void:
+	if game != null:
+		game.settings["language"] = l

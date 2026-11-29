@@ -584,8 +584,9 @@ func _anchor(id: int) -> Dictionary:
 	var ent: Dictionary = stage.cur.entities[id] if id < stage.cur.entities.size() else {}
 	return {"pos": p, "height": h.height() * (0.45 if bool(ent.get("dead", false)) else 1.0), "radius": maxf(0.6, float(ent.get("radius_cm", 60)) * 0.01) * 1.25}
 
-# Giants read as "Old one" on the info card until the C old-one flag exists (AT-1). Starting value, checked by the AT-3 owner test.
-const OLD_ONE_RADIUS_CM := 250.0
+# Old ones on the info card: an explicit list of species names until the C old-one flag exists (AT-1). Never guessed from size.
+# TODO(AT-1): read the flag from the wild record.
+const OLD_ONE_SPECIES := ["Coloso"]
 
 # Seed of the known facts (AT-3 part 1; the C rules of part 2 replace it): the player sees and hears what the creatures near them do.
 func _learn_facts(state: Dictionary, dt: float) -> void:
@@ -628,7 +629,7 @@ func info_for(id: int) -> Dictionary:
 		"likes": e.get("likes", []), "dislikes": e.get("dislikes", []), "beat_in": int(e.get("beat_in", 0)),
 		"carcass_meat": int(e.get("meat", 0)) if carcass else -1,
 		"species_id": int(e.species), "family": bool(e.get("family", false)),
-		"old_one": bool(sp.get("old_one", false)) or float(e.get("radius_cm", 60)) >= OLD_ONE_RADIUS_CM,
+		"old_one": bool(sp.get("old_one", false)) or str(sp.get("name", "")) in OLD_ONE_SPECIES,
 		"hp": e.hp, "hp_max": e.hp_max, "world_pos": pos + Vector3(0, h * 1.25 if not carcass else 0.6, 0)}
 
 func _on_clicked(id: int, _pos: Vector3) -> void:

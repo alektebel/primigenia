@@ -60,7 +60,9 @@ static func build(info: Dictionary, facts) -> Dictionary:
 	var diet_known: bool = all or facts.has(sp, Facts.DIET)
 	var temper_known: bool = all or facts.has(sp, Facts.TEMPER)
 	var weak_known: bool = all or facts.has(sp, Facts.WEAK)
-	var weak_hint := String(info.get("weak_hint", ""))
+	var weak_hint := String(info.get("weak_hint", ""))        # a text-table key ("weak_*"), or plain text
+	if Strings.TABLE.has(weak_hint):
+		weak_hint = Strings.t(weak_hint)
 	var diet := int(info.get("diet", -1))
 	var temper := int(info.get("temperament", -1))
 	return {

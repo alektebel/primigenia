@@ -1,21 +1,29 @@
 extends SceneTree
 # Info card stills (software GL): LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --audio-driver Dummy --rendering-driver opengl3 \
-#   --resolution 1280x720 --path godot --script res://devtools/tests/info_card_evidence.gd -- <out dir>
+#   --resolution 1280x720 --path godot --script res://devtools/tests/info_card_evidence.gd -- <out dir> [lang=en|es]
 # One JPG per valley species, unknown and known, plus a sheet of the six.
 
 const Card := preload("res://ui/info_card.gd")
 const Facts := preload("res://ui/known_facts.gd")
 const SPECIES := [
-	{"id": 1, "name": "Garfio", "diet": 1, "temperament": 2, "trust": 0, "weak_hint": "soft belly"},
+	{"id": 1, "name": "Garfio", "diet": 1, "temperament": 2, "trust": 0, "weak_hint": "weak_soft_belly"},
 	{"id": 2, "name": "Rondo", "diet": 0, "temperament": 0, "trust": 55, "weak_hint": ""},
-	{"id": 3, "name": "Zancuda", "diet": 0, "temperament": 1, "trust": 20, "old_one": true, "weak_hint": "loud calls"},
+	{"id": 3, "name": "Zancuda", "diet": 0, "temperament": 1, "trust": 20, "weak_hint": "weak_loud_calls"},
+	{"id": 4, "name": "Coloso", "diet": 0, "temperament": 1, "trust": 0, "old_one": true, "weak_hint": "weak_bright_light"},
 ]
 
 func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	var out: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else "/tmp/info-card"
+	var lang := "en"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("lang="):
+			lang = a.substr(5)
+	var game = root.get_node_or_null("Game")
+	if game != null:
+		game.settings["language"] = lang
+	var out: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 and not OS.get_cmdline_user_args()[0].begins_with("lang=") else "/tmp/info-card"
 	DirAccess.make_dir_recursive_absolute(out)
 	root.size = Vector2i(1280, 720)
 	var bg := ColorRect.new()
@@ -40,8 +48,8 @@ func _run() -> void:
 			var tile := img.get_region(Rect2i(0, 0, 360, 220))
 			tile.save_jpg("%s/card_%s_%s.jpg" % [out, str(s.name).to_lower(), "known" if known else "unknown"], 0.9)
 			tiles.append(tile)
-	var sheet := Image.create(360 * 3, 220 * 2, false, Image.FORMAT_RGB8)
+	var sheet := Image.create(360 * 4, 220 * 2, false, Image.FORMAT_RGB8)
 	for i in tiles.size():
-		sheet.blit_rect(tiles[i], Rect2i(0, 0, 360, 220), Vector2i((i % 3) * 360, (i / 3) * 220))
+		sheet.blit_rect(tiles[i], Rect2i(0, 0, 360, 220), Vector2i((i % 4) * 360, (i / 4) * 220))
 	sheet.save_jpg(out + "/card_sheet.jpg", 0.9)
 	quit(0)
