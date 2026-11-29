@@ -129,7 +129,7 @@ void fragment() {
 	float haze = (1.0 - exp(-dist * 0.0008)) * 0.7;
 	// far haze follows the hour: halfway between the fog and the horizon colour, toned down so a dark far crown goes green-grey, not cyan
 	vec3 hz = mix(fog_color, sky_horizon, 0.5) * 0.6;
-	hz = mix(vec3(dot(hz, vec3(0.3, 0.59, 0.11))) * vec3(0.92, 1.0, 0.9), hz, 0.55);   // part grey, a touch green: far crowns read green-grey
+	hz = mix(vec3(dot(hz, vec3(0.3, 0.59, 0.11))) * vec3(0.88, 1.0, 0.88), hz, 0.3);   // part grey, a touch green: far crowns read green-grey
 	hz = mix(vec3(0.29, 0.54, 0.62), hz, smoothstep(150.0, 400.0, dist));   // style C's own haze colour up to 150 m: the hour's tint only takes over far away
 	float lum = dot(mid, vec3(0.3, 0.59, 0.11));
 	if (!bark) { mid = mix(vec3(lum), mid, ts_sat); lit = mix(vec3(dot(lit, vec3(0.3, 0.59, 0.11))), lit, ts_sat); shade = mix(vec3(dot(shade, vec3(0.3, 0.59, 0.11))), shade, ts_sat); }

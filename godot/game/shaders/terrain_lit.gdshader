@@ -68,19 +68,25 @@ vec4 look_at(vec2 xz) {
 // Level of the standing water in the 3 x 3 cells around xz (-1e5 when there is none). level_tex holds a routing level on land too (a few cm over the ground),
 // so a cell only counts as water when the level is LIT_WATER_MIN_DEPTH over its own ground.
 const float LIT_WATER_MIN_DEPTH = 0.15;
-float water_level_near(vec2 xz) {
+// Returns (level, distance in metres from xz to the nearest water cell's square). The distance lets the caller fade the wet band out, so a pond
+// does not leave a square of bank ground with straight edges where the 3 x 3 search ends (look-1128: the pale rectangles around isolated ponds).
+vec2 water_level_near(vec2 xz) {
 	ivec2 c = ivec2(floor((xz + MAP_HALF) / MAP_CELL));
 	float best = -1.0e5;
+	float dmin = 1.0e5;
 	for (int dj = -1; dj <= 1; dj++) {
 		for (int di = -1; di <= 1; di++) {
 			ivec2 q = clamp(c + ivec2(di, dj), ivec2(0), ivec2(MAP_N - 1));
 			float lv = texelFetch(level_tex, q, 0).r;
 			if (lv - map_h(q) > LIT_WATER_MIN_DEPTH) {
 				best = max(best, lv);
+				vec2 lo = vec2(q) * MAP_CELL - MAP_HALF;
+				vec2 d2 = max(max(lo - xz, xz - (lo + vec2(MAP_CELL))), vec2(0.0));
+				dmin = min(dmin, length(d2));
 			}
 		}
 	}
-	return best;
+	return vec2(best, dmin);
 }
 
 float ground_look_weights(vec2 xz, vec3 gn, float wet, vec4 em, vec4 lk, float wetband, out float lw[8]) {
@@ -194,10 +200,11 @@ void fragment() {
 	float wetband = 0.0;       // wet bank band (fr_wet) around standing water, 1 under it
 	float bed_depth = 0.0;     // metres of water over this ground
 	if (ground_pbr && dist0 < 150.0) {
-		float lvl = water_level_near(xz);
+		vec2 wn_near = water_level_near(xz);
+		float lvl = wn_near.x;
 		if (lvl > -1.0e4) {
 			float tan_slope = sqrt(max(1.0 - gn.y * gn.y, 0.0)) / max(gn.y, 0.2);
-			wetband = fr_wet(wp.y - lvl, tan_slope, gp_vnoise(xz * 0.9), 0.15, 0.6);
+			wetband = fr_wet(wp.y - lvl, tan_slope, gp_vnoise(xz * 0.9), 0.15, 0.6) * (1.0 - smoothstep(0.0, MAP_CELL, wn_near.y));
 			bed_depth = max(lvl - wp.y, 0.0);
 		}
 	}

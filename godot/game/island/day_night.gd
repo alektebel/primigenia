@@ -117,7 +117,9 @@ func update_now() -> void:
 		env.ambient_light_energy = lerpf(0.65, 1.0, day) * lerpf(1.0, 0.3, inside)
 		env.tonemap_exposure = Look.HQ_EXPOSURE * lerpf(0.68, 1.0, day) * lerpf(1.0, 0.8, inside)
 		var fc: Vector3 = pal.fog_color
-		env.fog_light_color = Color(fc.x, fc.y, fc.z)
+		var hc: Vector3 = pal.sky_horizon
+		var fh := fc.lerp(hc, 0.5)   # the depth fog is the horizon's colour, not the zenith blue: far dark crowns turned cyan under pure fog blue (look-1128)
+		env.fog_light_color = Color(fh.x, fh.y, fh.z)
 		return
 	sun.light_energy = Look.CREATURE_SUN_ENERGY * lerpf(0.12, 1.0, day) * (1.0 - inside)
 	env.ambient_light_color = NIGHT_AMBIENT.lerp(Look.CREATURE_AMBIENT_COLOR, day)

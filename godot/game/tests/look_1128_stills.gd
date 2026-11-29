@@ -65,7 +65,7 @@ func _run() -> void:
 		Clouds.apply({"tod": 0.5, "cover": 0.55, "fog": 0.0})
 		var dn: Node = island.day_night
 		dn.force_light = 1.0
-		dn.force_hour = s.hour
+		dn.force_hour = float(OS.get_environment("STILL_HOUR")) if OS.get_environment("STILL_HOUR") != "" else s.hour
 		dn.k = 1.0
 		dn.update_now()
 		var cam: Camera3D = island.camera

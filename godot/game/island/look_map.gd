@@ -231,13 +231,25 @@ static func _bake_climate(ch: Array, n: int, texel: float, data) -> void:
 			elif is_meadow[b] == 1:
 				g[o] = 1.0
 
-## Box blur by shrinking and growing the RGBA8 image (about `blur_m` metres at `texel`). Pure data.
+## Blur by shrinking and growing each channel on its own, twice (factors f and f + 1; about `blur_m` metres at `texel`, never less than 2 texels).
+## Two things hid the Star massif's cells as hard-edged rectangles of a different ground material (look-1128): its texel (7.8 m) is wider than half the
+## blur, so the old single pass with f = 1 did nothing there; and Image.resize weights RGBA8 by alpha (A = clearing), which skews R, G and B where A is 0.
+## Pure data.
 static func _blur(bytes: PackedByteArray, n: int, texel: float, blur_m: float) -> PackedByteArray:
-	var f := maxi(1, roundi(blur_m / texel / 2.0))
-	if f <= 1:
-		return bytes
-	var img := Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, bytes)
-	var small := maxi(2, n / f)
-	img.resize(small, small, Image.INTERPOLATE_TRILINEAR)
-	img.resize(n, n, Image.INTERPOLATE_BILINEAR)
-	return img.get_data()
+	var f := maxi(2, roundi(blur_m / texel / 2.0))
+	var out := PackedByteArray()
+	out.resize(n * n * 4)
+	for c in 4:
+		var ch := PackedByteArray()
+		ch.resize(n * n)
+		for k in n * n:
+			ch[k] = bytes[k * 4 + c]
+		var img := Image.create_from_data(n, n, false, Image.FORMAT_L8, ch)
+		for pass_f in [f, f + 1]:
+			var small := maxi(2, n / pass_f)
+			img.resize(small, small, Image.INTERPOLATE_TRILINEAR)
+			img.resize(n, n, Image.INTERPOLATE_BILINEAR)
+		var d := img.get_data()
+		for k in n * n:
+			out[k * 4 + c] = d[k]
+	return out
