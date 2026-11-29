@@ -1,0 +1,309 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "trampero",
+  "name": {
+    "en": "Trampero",
+    "es": "Trampero"
+  },
+  "world": "primigenia",
+  "kind": "native",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "Wind-sorted ash and tuff dunes of the desert badlands; it digs its pit in the lee of rock blocks and dyke walls where the wind does not refill it.",
+    "diet": "Insects, young Odrero and Rondo that fall in, and carrion; it feeds on carcass fluids after licking salt.",
+    "active": "Day and dusk; it hunts when the sun flattens shadows and prey moves in the open.",
+    "predators": [
+      "garfio",
+      "tragarenas"
+    ],
+    "prey": [
+      "odrero",
+      "pelotero"
+    ],
+    "trophic": "secondary_consumer",
+    "role": "mid_predator"
+  },
+  "body": "A heavy, flat-bodied digger covered with a mineralised plate, with strong back legs that fling grit and a pair of jaws that reach up out of the ash. It sits at the bottom of a steep cone it has dug itself, buried but for the eyes and jaws; prey that steps on the rim starts a slide, and a spray of thrown grit finishes the job. Relations: Odrero: young fall into the pits. Vinagrón: robs a pit now and then, and eats the digger when it can. Garfio: raids pits and tries to dig out the digger, which answers by burying it in ash.",
+  "body_plan": {
+    "symmetry": "bilateral",
+    "origin": "armoured digger, a flattened Babosa relative"
+  },
+  "chains": [
+    {
+      "id": "trampero.c1",
+      "trait": "A cone-shaped pit kept at the angle of repose",
+      "links": [
+        "Dry tuff weathers to loose ash with no cohesion (F9), and a heap of it settles at a fixed steepest angle that slides under any weight",
+        "The wind sorts it to uniform fine grain (F19), which funnels a falling animal down the slope",
+        "The pit works only in a wind shadow: a dyke or a tuff block blocks the wind (F21) and the ash holds"
+      ],
+      "roots": [
+        "F9",
+        "F19",
+        "F21"
+      ],
+      "skill": {
+        "id": "trampero.ash_pit",
+        "name": {
+          "en": "Ash pit"
+        },
+        "role": "Control",
+        "effect": "Digs a pit in a lee and sits at the bottom; anything that steps on the rim starts a slide toward the jaws, and the digger flicks grit to keep it sliding.",
+        "numbers": {}
+      },
+      "weakness": "A strong wind fills the pit, solid ground will not hold a cone, and a creature that digs at the rim or stops sliding can climb out; it cannot run.",
+      "observe": [
+        "a smooth ash cone with a clean rim",
+        "grit flicked from the centre",
+        "eyes and jaws at the bottom"
+      ],
+      "journal": {
+        "en": "The ground betrays the heavy."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "The council's 'high gravity' and F23 roots were dropped (1.05 g changes nothing about pit shape); the pit now stands on the angle of repose, wind-sorted grain and a wind shadow, the way antlion larvae build theirs.",
+        "fixes": [
+          "The council's 'high gravity' and F23 roots were dropped (1.05 g changes nothing about pit shape); the pit now stands on the angle of repose, wind-sorted grain and a wind shadow, the way antlion larvae build theirs."
+        ],
+        "analogues": [
+          {
+            "organism": "Antlion larva (Myrmeleontidae)",
+            "mechanism": "digs a conical pit near the angle of repose, waits buried, flicks sand at prey"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 5
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "trampero.c2",
+      "trait": "A body buried in ash with only eyes and jaws showing",
+      "links": [
+        "Dry, hot tuff dries soft skin fast and wind-blown grit scours it",
+        "A mineralised plate over the back, cemented from calcium and basalt grit (F23), answers both water loss and abrasion",
+        "Burying the body leaves only the eyes and jaws at the rim, so the ambush is silent and the trap watches its own edge"
+      ],
+      "roots": [
+        "F9",
+        "F23",
+        "F19"
+      ],
+      "skill": {
+        "id": "trampero.ash_burial",
+        "name": {
+          "en": "Ash burial"
+        },
+        "role": "Defence",
+        "effect": "Sinks into the ash until only its eyes remain, becomes a part of the cone, and holds still until prey moves.",
+        "numbers": {}
+      },
+      "weakness": "Once buried it cannot flee; a creature that digs out the cone or topples the rim drives it out into the open, soft and slow.",
+      "observe": [
+        "a cone with two dark eyes at the centre",
+        "a hard plate seen when it is dug out",
+        "tuff dust drifting from the pit"
+      ],
+      "journal": {
+        "en": "It wears the volcano's skin; only the eyes are awake."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council rooted burial in altitude UV, but the badlands are low and UV is lower there (F14); the cause is now desiccation and abrasion, answered by a mineralised plate.",
+        "fixes": [
+          "Council rooted burial in altitude UV, but the badlands are low and UV is lower there (F14); the cause is now desiccation and abrasion, answered by a mineralised plate."
+        ],
+        "analogues": [
+          {
+            "organism": "Sand-swimming skinks (Scincus)",
+            "mechanism": "bury in loose sand with eyes exposed"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 4
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "trampero.c3",
+      "trait": "The funnel as a sense",
+      "links": [
+        "Prey cannot go down loose ash without starting a slide, so no fine tracking is needed",
+        "A thin ash skin lies over a firm tuff floor, so the animal's body feels the slide",
+        "A pressure sense in the front plates tells size and direction within a body length, so it lunges only at what it can hold"
+      ],
+      "roots": [
+        "F9",
+        "F19"
+      ],
+      "skill": {
+        "id": "trampero.slide_sense",
+        "name": {
+          "en": "Slide sense"
+        },
+        "role": "Passive",
+        "effect": "Feels the slide of grit down the cone and knows how big the thing is and where it lands, so it only strikes at a target that fits its jaws.",
+        "numbers": {}
+      },
+      "weakness": "A prey that walks the rim silently or glides down on a surface does not start a slide and goes unnoticed; a low roar scrambles the sense.",
+      "observe": [
+        "a head that twitches before a strike",
+        "ignoring prey that does not slide",
+        "a strike the moment grit moves"
+      ],
+      "journal": {
+        "en": "It hears the world through the ash."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council had two category errors (F4/F16 are about air and smell) and three copies of a vibration sense; the funnel is now the sensor, as with antlions, and the sense is short-range and contact based.",
+        "fixes": [
+          "Council had two category errors (F4/F16 are about air and smell) and three copies of a vibration sense; the funnel is now the sensor, as with antlions, and the sense is short-range and contact based."
+        ],
+        "analogues": [
+          {
+            "organism": "Antlions",
+            "mechanism": "detect prey from substrate vibration and slides"
+          },
+          {
+            "organism": "Spider slit sensilla",
+            "mechanism": "size and locate prey by cuticle strain"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 3
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "trampero.c4",
+      "trait": "A pit beside the salt lick",
+      "links": [
+        "Sodium is rare on the dry side (F18), so salt seeps and clay licks are fixed meeting points",
+        "A lick draws ungulates on predictable routes, and prey that comes for salt is easy to catch (F23)",
+        "The digger needs calcium and grit for its plate, so it licks and feeds near the same place"
+      ],
+      "roots": [
+        "F18",
+        "F23"
+      ],
+      "skill": {
+        "id": "trampero.lick_ambush",
+        "name": {
+          "en": "Lick ambush"
+        },
+        "role": "Social",
+        "effect": "A friend that brings salt can calm the digger and be allowed to cross the pit rim safely; the digger will lick salt from the ground before it strikes.",
+        "numbers": {}
+      },
+      "weakness": "It is tied to one map point: if the seep dries, the pit is empty, and licking leaves it exposed and unable to retreat at once.",
+      "observe": [
+        "a cone beside a white seep",
+        "a tongue on salty ash",
+        "carcass scraps near the lick"
+      ],
+      "journal": {
+        "en": "Even the trap needs the salt of the earth."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council's salt-lick chain was the best one; the review said to put the pit and the lick in one place, and to move the seep to a real one (west flank or coast) instead of 'spray in the interior'.",
+        "fixes": [
+          "Council's salt-lick chain was the best one; the review said to put the pit and the lick in one place, and to move the seep to a real one (west flank or coast) instead of 'spray in the interior'."
+        ],
+        "analogues": [
+          {
+            "organism": "Elephants and macaws at licks",
+            "mechanism": "go to fixed salt and clay sources for sodium"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 6
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "garfio",
+      "kind": "rivalry",
+      "note": "Garfio interrupts hunts and digs at pits; the digger buries it in ash."
+    },
+    {
+      "with": "odrero",
+      "kind": "predation",
+      "note": "Young Odrero walk into the pit."
+    }
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "council",
+      "skeptic",
+      "astrobio",
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
+      "what": "atlas design kept (A137 trap-digger note, atlas 4.4): antlion-like pit digger; council's high-gravity and altitude UV roots replaced by the angle of repose, a wind shadow, plate for abrasion and a short-range sense"
+    }
+  ],
+  "aliases": [
+    "the ash pit",
+    "the cone"
+  ],
+  "temperament": "Patient and explosive; hates the wind that fills its pit.",
+  "secrets": [
+    "A fossil pit in layered tuff on the alpine slopes shows the lineage has dug for ages",
+    "A young digger carries a tiny cone on its back and learns to dig by copying",
+    "A pit built beside a seep stays dug for many seasons"
+  ],
+  "moments": [
+    "A Rondo calf steps onto a perfect ash cone and the slope takes it in one slide, leaving a ripple of dust."
+  ]
+}

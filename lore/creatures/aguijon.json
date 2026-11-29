@@ -1,0 +1,315 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "aguijon",
+  "name": {
+    "en": "Aguijon",
+    "es": "Aguijón"
+  },
+  "world": "primigenia",
+  "kind": "native",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "The west coast forest floor, in deep leaf litter near the dyke springs; wet, cluttered ground where outline matters more than colour (F18).",
+    "diet": "Insects, small vertebrates and hatchlings taken by a sting from cover; calcium from crushed shell.",
+    "active": "Day, with peaks at dawn and dusk.",
+    "predators": [
+      "merodeador"
+    ],
+    "prey": [
+      "alfombrilla",
+      "cenizuela"
+    ],
+    "trophic": "secondary_consumer",
+    "role": "small_predator"
+  },
+  "body": "A flat, leaf-coloured crawler like a living dead leaf, with a long, flexible tail that ends in a curved, hollow needle and a swollen venom bulb at its base. It lies pressed into the litter with its tail tip lifted, and one touch sets off the strike. Relations: Merodeador: eats it and leaves the stinger. Rondo: calves wander through the litter and are stung by accident. Alfombrilla: the grazer that crosses its patch.",
+  "body_plan": {
+    "symmetry": "bilateral",
+    "origin": "flat leaf-litter crawler, a Babosa relative"
+  },
+  "chains": [
+    {
+      "id": "aguijon.c1",
+      "trait": "A flat body with a leaf-litter pattern",
+      "links": [
+        "The western forest floor is wet, cluttered litter (F18), with a low-contrast background where a hunter's outline gives it away",
+        "A flat body removes the outline, and a mottled pattern follows the tones of rotting leaf; the pattern changes hue over hours, with the slow rot of the litter",
+        "A raised tail tip is the only part that cannot hide"
+      ],
+      "roots": [
+        "F8",
+        "F17",
+        "F18"
+      ],
+      "skill": {
+        "id": "aguijon.leaf_skin",
+        "name": {
+          "en": "Leaf skin"
+        },
+        "role": "Defence",
+        "effect": "Presses flat into the litter and matches it; a creature that walks past does not notice it, and a watching animal sees only a leaf that does not move.",
+        "numbers": {}
+      },
+      "weakness": "A raised tail tip or a pale belly breaks the disguise, and it changes colour slowly, so a sudden move to a new background shows it.",
+      "observe": [
+        "a leaf that does not flutter in a gust",
+        "a tail tip slightly raised",
+        "hue shifting slowly across hours"
+      ],
+      "journal": {
+        "en": "A rock that breathes? No: a tail drawn like a bow."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council rooted this in the star (F1) and fog count (F8); rebuilt on cluttered litter and outline-hiding (F18), with chromatophores under a thin cuticle giving hours-scale colour change.",
+        "fixes": [
+          "Council rooted this in the star (F1) and fog count (F8); rebuilt on cluttered litter and outline-hiding (F18), with chromatophores under a thin cuticle giving hours-scale colour change."
+        ],
+        "analogues": [
+          {
+            "organism": "Leaf insects (Phyllium)",
+            "mechanism": "flat body and vein pattern match a leaf"
+          },
+          {
+            "organism": "Dead-leaf butterfly (Kallima)",
+            "mechanism": "mimics a dead leaf at rest"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 5
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "aguijon.c2",
+      "trait": "A short whip tail with a needle spur",
+      "links": [
+        "Thick air (F4) cuts every sprint short, so a hunter that waits in cover and strikes once from a flat body beats a chase",
+        "A tapered collagen core and a hollow spur give a fast tip, and a short tail pays less drag",
+        "It sticks its foot to the ground before the strike, so lunging does not show the outline"
+      ],
+      "roots": [
+        "F2",
+        "F4"
+      ],
+      "skill": {
+        "id": "aguijon.tail_strike",
+        "name": {
+          "en": "Tail strike"
+        },
+        "role": "Basic",
+        "effect": "Flicks the tail in a short arc and jabs the target with the spur from cover, without moving its body.",
+        "numbers": {}
+      },
+      "weakness": "A strike can be blocked or the tail grabbed, and a missed jab shows the animal, which must then unwind and cover again.",
+      "observe": [
+        "tail snapping forward faster than the body",
+        "spur gleaming with a bead of fluid",
+        "body staying still"
+      ],
+      "journal": {
+        "en": "A whip of muscle and bone. One touch and the struggle ends."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council said movement is hydraulic and drag forces the ambush; fixed to a muscular, elastic tail with a short reach and the pressure on the prey, not on the hunter.",
+        "fixes": [
+          "Council said movement is hydraulic and drag forces the ambush; fixed to a muscular, elastic tail with a short reach and the pressure on the prey, not on the hunter."
+        ],
+        "analogues": [
+          {
+            "organism": "Scorpion metasoma",
+            "mechanism": "a muscular tail with a hollow telson"
+          },
+          {
+            "organism": "Mantis shrimp",
+            "mechanism": "spring-loaded latch"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 4
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "aguijon.c3",
+      "trait": "A pressurised venom bulb in the tail base",
+      "links": [
+        "A single contact with no chase must end the fight, so the dose must act (F4)",
+        "A hollow duct from a muscular bulb injects a mix of toxins; the cause is the ambush, and the oxygen budget (F5) pays for refilling the bulb",
+        "The venom takes some seconds to bite, so the prey is incapacitated rather than frozen"
+      ],
+      "roots": [
+        "F4",
+        "F5"
+      ],
+      "skill": {
+        "id": "aguijon.spur_sting",
+        "name": {
+          "en": "Spur sting"
+        },
+        "role": "Poke",
+        "effect": "Stings with the spur and injects venom: the target slows and weakens over a short delay, in doses that grow with each sting (I to III).",
+        "numbers": {}
+      },
+      "weakness": "An empty gland is slow to refill, and a creature that is stung and keeps running can leave the patch; an animal that has spent its venom is a weak one.",
+      "observe": [
+        "swelling at the tail base",
+        "fluid dripping from the spur",
+        "a target with stiff limbs"
+      ],
+      "journal": {
+        "en": "The poison is dear here; it spends it once."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council said oxygen selects for venom; fixed to the ambush reasoning, with F5 as the budget and a hollow duct as in cone snails and scorpions. Renamed from 'paralyzing bite' because it is a sting.",
+        "fixes": [
+          "Council said oxygen selects for venom; fixed to the ambush reasoning, with F5 as the budget and a hollow duct as in cone snails and scorpions. Renamed from 'paralyzing bite' because it is a sting."
+        ],
+        "analogues": [
+          {
+            "organism": "Scorpion telson",
+            "mechanism": "pressurised venom injection"
+          },
+          {
+            "organism": "Cone snail (Conus)",
+            "mechanism": "hollow tooth delivers a toxin mix"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 5
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "aguijon.c4",
+      "trait": "A scent sampler on the tail base",
+      "links": [
+        "Scent diffuses slowly in dense air (F16), so plumes are narrow and last longer in still conditions",
+        "A ground-hugging body samples the trail with a forked tongue or feelers and a vomeronasal organ",
+        "It sits at the base of the tail, not the tip, which takes the blows"
+      ],
+      "roots": [
+        "F8",
+        "F16"
+      ],
+      "skill": {
+        "id": "aguijon.scent_trace",
+        "name": {
+          "en": "Scent trace"
+        },
+        "role": "Engage",
+        "effect": "Follows a trail on the ground in still, damp air to find where its prey rests, and picks the patch with the freshest scent for its ambush.",
+        "numbers": {}
+      },
+      "weakness": "A gust scatters the plume and hides its prey; a dry breeze makes it blind.",
+      "observe": [
+        "head low and tongue flicking",
+        "moving against the wind",
+        "a patch chosen near a fresh track"
+      ],
+      "journal": {
+        "en": "A nose near the weapon."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council put sensors on the tail tip; moved to the base where blows do not land. F8 fog count (east valley) replaced by the west coast's own wet air.",
+        "fixes": [
+          "Council put sensors on the tail tip; moved to the base where blows do not land. F8 fog count (east valley) replaced by the west coast's own wet air."
+        ],
+        "analogues": [
+          {
+            "organism": "Snakes and monitor lizards",
+            "mechanism": "a forked tongue delivers scent to the vomeronasal organ"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 6
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "merodeador",
+      "kind": "prey",
+      "note": "Eats it; the spur is left behind."
+    },
+    {
+      "with": "alfombrilla",
+      "kind": "predation",
+      "note": "The grazer crosses its patch and is stung."
+    }
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "council",
+      "skeptic",
+      "astrobio",
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
+      "what": "atlas design kept (A124, atlas 4.1): forest-floor stinger delivering Venom I-III; council's name 'Alfiler' set aside; roots and anatomy fixed from the review"
+    }
+  ],
+  "aliases": [
+    "the leaf stinger",
+    "needle tail"
+  ],
+  "temperament": "Solitary and patient; strikes only on contact or scent.",
+  "secrets": [
+    "A fossil spur in a hidden cave shows an older, larger lineage",
+    "A night form found near the sunken cave has pale eyes and a faint glow",
+    "A hatchling hides in a husk of Ojal prey"
+  ],
+  "moments": [
+    "A leaf falls and does not flutter; seconds later a passing insect is jabbed, goes limp, and the leaf twitches."
+  ]
+}

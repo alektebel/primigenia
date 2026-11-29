@@ -9,7 +9,7 @@
 - **Habitat:** Shallows
 - **Diet:** cinta_de_marea, drifting carcass particles, plankton
 - **Active:** Dawn, dusk
-- **Predators:** cuarteta
+- **Predators:** cuarteta, arponera
 
 ## Body
 

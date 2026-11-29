@@ -1,0 +1,312 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "aceitera",
+  "name": {
+    "en": "Aceitera",
+    "es": "Aceitera"
+  },
+  "world": "primigenia",
+  "kind": "native",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "The sea-cliff ledges and dyke crevices of the coast, with feeding grounds on the shore and the turbid shelf; the colony nests where the hard dyke has survived erosion, not on crumbling andesite.",
+    "diet": "Shore crabs, surface plankton and micro-carrion skimmed from the shelf, fish eggs, carrion drifted ashore.",
+    "active": "Day, with peaks in dawn fog and clear midday.",
+    "predators": [
+      "garfio"
+    ],
+    "prey": [
+      "garra_marea",
+      "lengua_de_marea"
+    ],
+    "trophic": "secondary_consumer",
+    "role": "small_predator"
+  },
+  "body": "A heavy-boned, thick-necked seabird with oily plumage, a wide serrated bill with fine combs in the upper edge, and stiff, short wings. It flies like a stone tied to a thermal, glides along cliff faces, plunges into turbid water and lands heavily. When a raider comes near the nest it vomits a stream of foul oil. Relations: Garfio: its main enemy; it takes chicks. Coloso: the giant on the islet makes the islet worth holding. Zanco: shares the shallow carcass drift.",
+  "body_plan": {
+    "symmetry": "bilateral",
+    "arms": 2,
+    "origin": "heavy-boned seabird"
+  },
+  "chains": [
+    {
+      "id": "aceitera.c1",
+      "trait": "Dense bones and stiff, low wings",
+      "links": [
+        "Dense air and strong gusts on the exposed ledges (F4, F19) favour a high wing loading and a low profile",
+        "Dense marrow and tight plumage give it weight to cut through wind and dive in turbid water (F20), as guillemots do",
+        "A high oxygen budget (F5) pays for the heavy flight muscle"
+      ],
+      "roots": [
+        "F4",
+        "F5",
+        "F19",
+        "F20"
+      ],
+      "skill": {
+        "id": "aceitera.lead_glide",
+        "name": {
+          "en": "Lead glide"
+        },
+        "role": "Control",
+        "effect": "Drops in a tight spiral along the cliff face and locks onto the wind without wingbeats, then plunges onto prey or a carcass from height.",
+        "numbers": {}
+      },
+      "weakness": "Taking off from flat ground or in a dead calm is clumsy and slow, and a bird on the ground is easy to catch; it needs a ledge or a headwind.",
+      "observe": [
+        "a glide without a wingbeat",
+        "perched low on the dyke lips",
+        "a heavy landing"
+      ],
+      "journal": {
+        "en": "Gravity pulls them down, but the thick air holds them up."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council's buoyancy-is-a-liability link was backwards; fixed to high wing loading in thick air and wind, as in guillemots.",
+        "fixes": [
+          "Council's buoyancy-is-a-liability link was backwards; fixed to high wing loading in thick air and wind, as in guillemots."
+        ],
+        "analogues": [
+          {
+            "organism": "Common guillemot (Uria aalge)",
+            "mechanism": "among the most solid-boned flying birds; a ledge nester and plunge diver"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 5
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "aceitera.c2",
+      "trait": "A bill with combs and a sensitive tip",
+      "links": [
+        "The turbid shallows (F20) hide prey from the eye, so the bill becomes a sense organ",
+        "Combs in the bill sieve plankton and micro-carrion, and the serrated edge grips slippery eggs and carcass",
+        "Plankton blooms on the shelf from tide resonance (F13) and upwelling (F8), which the birds skim by touch"
+      ],
+      "roots": [
+        "F8",
+        "F13",
+        "F20"
+      ],
+      "skill": {
+        "id": "aceitera.comb_skim",
+        "name": {
+          "en": "Comb skim"
+        },
+        "role": "Engage",
+        "effect": "Skims the surface with the bill open, strains plankton and bits of carrion, and grips a slippery egg or a crab.",
+        "numbers": {}
+      },
+      "weakness": "A head-down posture leaves it blind to danger from above, and the combs clog in thick wrack.",
+      "observe": [
+        "skimming the surface",
+        "comb-like edges gripping fragments",
+        "wear patterns on the upper bill"
+      ],
+      "journal": {
+        "en": "They do not hunt; they harvest what the sea drifts."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council mixed a sieve and a clamp and put drag in air; chosen one main use (sieve, with the serrated edge for grip) and added the tactile tip and the shelf bloom.",
+        "fixes": [
+          "Council mixed a sieve and a clamp and put drag in air; chosen one main use (sieve, with the serrated edge for grip) and added the tactile tip and the shelf bloom."
+        ],
+        "analogues": [
+          {
+            "organism": "Flamingo and dabbling duck",
+            "mechanism": "lamellar sieving"
+          },
+          {
+            "organism": "Skimmer (Rynchops)",
+            "mechanism": "tactile bill tip"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 4
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "aceitera.c3",
+      "trait": "A stomach oil that it vomits at raiders",
+      "links": [
+        "The island's seas have patchy, seasonal prey (F18, F27), so lipid is the best way to store energy (A89)",
+        "A stomach pouch holds the oil, and the same oil is a defence: it fouls the plumage of a raider so that its waterproofing and insulation fail, and in humid, foggy air (F8) that is a serious cold",
+        "The stink lingers in still air (F16), so the raider carries it home and spoils its own scent marks"
+      ],
+      "roots": [
+        "F8",
+        "F16",
+        "F27"
+      ],
+      "skill": {
+        "id": "aceitera.oil_spray",
+        "name": {
+          "en": "Oil spray"
+        },
+        "role": "Defence",
+        "effect": "Vomits a thick, foul stream of oil at an intruder, fouling eyes, mouth and feathers; the attacker backs off to preen, and a fire-using player can learn from the oil.",
+        "numbers": {}
+      },
+      "weakness": "The reserves are limited, so repeated use starves the bird and sends it on a long feeding trip; the oil also fouls its own plumage.",
+      "observe": [
+        "neck muscles bulging before a spray",
+        "an attacker shaking its fur",
+        "yellow stains on the nest stones"
+      ],
+      "journal": {
+        "en": "Its stomach is a pharmacy and a weapon."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council said high oxygen allows lipid storage (false); rebuilt as the fulmar's solution, with energy storage as the cause and defence second, and a cost the review asked for (a fouled coat in cold, wet air).",
+        "fixes": [
+          "Council said high oxygen allows lipid storage (false); rebuilt as the fulmar's solution, with energy storage as the cause and defence second, and a cost the review asked for (a fouled coat in cold, wet air)."
+        ],
+        "analogues": [
+          {
+            "organism": "Northern fulmar (Fulmarus glacialis)",
+            "mechanism": "ejects foul stomach oil at predators and feeds it to chicks"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 6
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "aceitera.c4",
+      "trait": "A nest on the dyke, not the crumbling andesite",
+      "links": [
+        "Andesite cliffs erode and slide (F9), so a nest on them is a nest lost; the hard dyke stands (F21)",
+        "A narrow ledge with an overhang keeps ground predators off, and the islet causeway opens only at spring low tide (F13), which acts as a predator gate",
+        "A low growl and bill clatter resonate in the crevice and carry across the colony in fog, and are drowned by wind"
+      ],
+      "roots": [
+        "F9",
+        "F13",
+        "F21"
+      ],
+      "skill": {
+        "id": "aceitera.ledge_colony",
+        "name": {
+          "en": "Ledge colony"
+        },
+        "role": "Social",
+        "effect": "Nests in loose groups on dyke ledges and joins the others in a clattering call that drives off a single raider; a friend can sit on the ledge unharmed.",
+        "numbers": {}
+      },
+      "weakness": "A colony needs high ground and shelter, and the call fails in a gale; a spring tide opens the causeway to raiders.",
+      "observe": [
+        "nests tucked behind water-filled arches",
+        "a clattering chorus at dawn",
+        "birds dropping from a ledge instead of flapping up"
+      ],
+      "journal": {
+        "en": "The cliff is their fortress, and the dyke is the wall."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council praised andesite for instability and made the spring tide a gate for the colony; flipped both: nest on the dyke, and treat the tide as the predator's access.",
+        "fixes": [
+          "Council praised andesite for instability and made the spring tide a gate for the colony; flipped both: nest on the dyke, and treat the tide as the predator's access."
+        ],
+        "analogues": [
+          {
+            "organism": "Guillemots and kittiwakes",
+            "mechanism": "nest on narrow sea-cliff ledges"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 4
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "garfio",
+      "kind": "rivalry",
+      "note": "Takes chicks; the colony answers with oil and dives."
+    },
+    {
+      "with": "coloso",
+      "kind": "symbiosis",
+      "note": "The giant on the islet makes the islet worth holding; the colony nests near it."
+    }
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "council",
+      "skeptic",
+      "astrobio",
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
+      "what": "atlas design kept (A89, atlas 4.1): the oil-vomit cliff seabird; council's filter-feeder framing kept only as its feeding method; roots, nesting and body mechanics fixed from the review"
+    }
+  ],
+  "aliases": [
+    "the oil bird",
+    "fulmar of the cliffs"
+  ],
+  "temperament": "Vigilant and defensively aggressive; loosely colonial.",
+  "secrets": [
+    "The oil is stained yellow by red-veined leaves the birds have eaten",
+    "A fossil stomach gland in the hidden cave shows an old lipid pouch",
+    "A raider that is oiled by a whole colony does not return for a season"
+  ],
+  "moments": [
+    "On a spring tide the causeway opens and the cliffs erupt in a clattering hiss and an oily mist as a dozen birds turn their heads toward the raider."
+  ]
+}

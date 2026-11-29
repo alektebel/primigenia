@@ -1,0 +1,199 @@
+{
+  "schema": "cpore.plant/1",
+  "id": "tuna_de_sal",
+  "name": {
+    "en": "Saltbarrel",
+    "es": "Tuna de sal"
+  },
+  "world": "primigenia",
+  "status": "draft",
+  "growth_form": "rosette",
+  "habitats": [
+    "Desert badlands of loose tuff and salt crust",
+    "Wind-sheltered lees of rock blocks",
+    "Dry seep margins"
+  ],
+  "summary": "A water-storing succulent barrel, 0.3 to 0.8 m tall, with a ribbed, waxy body, fine grey spines and a deep tap root plus a wide shallow root mat. It stores rain and fog water in its flesh through the dry summer of the east side (F18) and sheds salt through crusting glands (F23). It is the desert's main grazer food.",
+  "chains": [
+    {
+      "id": "tuna_de_sal.c1",
+      "trait": "Ribbed, waxy barrel that stores water",
+      "links": [
+        "The dry side of the island has a long dry summer (F18) and fog most mornings (F8)",
+        "Fog drips down the spines into the root mat, and rain is held in a ribbed flesh that swells and shrinks",
+        "A waxy skin and few pores close in the heat, so water loss is slow"
+      ],
+      "roots": [
+        "F8",
+        "F18"
+      ],
+      "play": "Cut a barrel for a little water in the dry season; Odrero will nuzzle one, and a creature that knows the signs can find the wettest.",
+      "weakness": "A drought or a hard frost shrinks and kills it, and a cut barrel rots; the water is brackish and hard on the gut.",
+      "observe": [
+        "a ribbed barrel with a swollen flank after fog",
+        "spines wet with fog drip",
+        "shrunken barrels late in summer"
+      ],
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Fog harvesting and water storage in a ribbed barrel is the cactus and Welwitschia strategy; the salt tolerance keeps it on the salt flats.",
+        "fixes": [
+          "Fog harvesting and water storage in a ribbed barrel is the cactus and Welwitschia strategy; the salt tolerance keeps it on the salt flats."
+        ],
+        "analogues": [
+          {
+            "organism": "Saguaro and barrel cacti",
+            "mechanism": "ribbed stem that swells with stored water"
+          },
+          {
+            "organism": "Welwitschia mirabilis",
+            "mechanism": "fog-drip water capture in a fog desert"
+          }
+        ]
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "claude_sonnet"
+        ]
+      }
+    },
+    {
+      "id": "tuna_de_sal.c2",
+      "trait": "Salt-crusting glands and sharp spines",
+      "links": [
+        "Seeps and salt crust (F23) load the soil with salt",
+        "Glands put salt on the surface, where it crusts and is shed by the next wind",
+        "Spines shade the body and discourage browsers that cannot handle a salt load"
+      ],
+      "roots": [
+        "F19",
+        "F23"
+      ],
+      "play": "The crust is a salt lick for an animal that knows to take only the outer layer.",
+      "weakness": "Salt secretion costs water, and a crust that is not shed seals the pores.",
+      "observe": [
+        "white crust on the ribs",
+        "a lick mark on the spines",
+        "crusted spines after a dry spell"
+      ],
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Salt glands are standard in salt-flat plants; the crust is a by-product, as in salvisca.",
+        "fixes": [
+          "Salt glands are standard in salt-flat plants; the crust is a by-product, as in salvisca."
+        ],
+        "analogues": [
+          {
+            "organism": "Saltbush (Atriplex)",
+            "mechanism": "salt bladders and crust on the leaf"
+          }
+        ]
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "claude_sonnet"
+        ]
+      }
+    }
+  ],
+  "gameplay": {
+    "food_for": [
+      "odrero"
+    ],
+    "gift_item": "A water-rich slice for a thirsty creature",
+    "poison": {
+      "alkaloid": false,
+      "signal": "grey spines and a salt crust; the flesh is brackish and hard on the gut"
+    },
+    "healing": null,
+    "cover": "low cover in a lee",
+    "climbing": false,
+    "nest_material": "dry spines",
+    "mineral_lick": "outer salt crust",
+    "notes": "A slow-growing, long-lived producer of the desert; cutting too many leaves a bare salt flat."
+  },
+  "relations": [
+    {
+      "with": "odrero",
+      "kind": "eaten_by",
+      "note": "Odrero grazes the flesh and licks the crust."
+    },
+    {
+      "with": "trampero",
+      "kind": "shelters",
+      "note": "A pit is dug in the lee of a barrel cluster."
+    }
+  ],
+  "generator": {
+    "growth_form": "rosette",
+    "height_m": {
+      "min": 0.3,
+      "max": 0.8
+    },
+    "trunk": "A single ribbed barrel with deep and wide roots.",
+    "leaf": {
+      "type": "Reduced to spines",
+      "size_cm": 3,
+      "arrangement": "On rib crests"
+    },
+    "colour": {
+      "base": "Grey-green with white salt crust",
+      "overlay_rules": [
+        "Crust whitens after dry spells.",
+        "Fog darkens the ribs and drips from spines."
+      ]
+    },
+    "placement": {
+      "slope": "Flat to moderate tuff and salt-crust ground",
+      "altitude_m": [
+        0,
+        400
+      ],
+      "wetness": "Dry, fed by fog and rare rain",
+      "soil": "Loose tuff and salt crust",
+      "coast_distance_m": [
+        200,
+        3000
+      ],
+      "fog": "Needs morning fog",
+      "density": "Patchy colonies in the lee of rocks"
+    },
+    "seasonal": "Swells after fog and rain, shrinks in late summer.",
+    "wind_response": "Low and ribbed; spines break the wind."
+  },
+  "journal": [
+    {
+      "en": "The barrel holds the summer inside it."
+    }
+  ],
+  "observe": [
+    "a swollen barrel at dawn",
+    "a salt-crusted spine"
+  ],
+  "secrets": [
+    "A ring of old barrels marks an old seep that has dried."
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5), atlas AT-2",
+      "what": "producer for the new habitat from atlas 4.4; a draft for the lore council to review"
+    }
+  ],
+  "niche": {
+    "trophic": "producer",
+    "role": "photosynthetic"
+  }
+}

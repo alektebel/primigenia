@@ -37,7 +37,9 @@ Status: **REVIEWED** · kind: fictional · id: `primigenia`
 | F25 | biochemistry | Plants are green by ancestry (the seed's pigment), not because green is optimal |  | Under strong UV (high slopes) and in poisonous plants they paint red-purple pigments over the green: leaf colour is an honest, readable signal of altitude stress and of alkaloids. |  | active |
 | F26 | biochemistry | Food: sugars, starchy fruit, flesh, chitin, bone, salt |  | Poison: alkaloid plants (red-veined), H₂S pools, raw sulfur (poison to eat, fuel for the fire-breathing lineage). |  | active |
 | F27 | biochemistry | The island's life is an island radiation: the island rose 1.2 Myr ago (F7) and was colonised by a few founders that rafted, swam or flew from the mainland, then split into many species (like Hawaiian honeycreepers or Galápagos finches on Earth) |  | So cousins are recognisable, convergent solutions are everywhere, giants and dwarfs appear (island rules), and some niches are still empty (room for new species). |  | active |
+| F28 | geology | The dune sea: on the dry east side, wind-sorted tuff sand and salt crust form a dune field behind the arches and bays, damp where the tide-fed water table holds and dry on the crests; the desert and badlands around it hold the island's driest ground |  | The topography draft already has it; the council reviews of Tragarenas and the desert species said canon had no sand. Ash and tuff from the stratovolcano (F7) weather to loose sand that wind sorts (F19), and the rain shadow (F18) dries the east side; the tide (F13) keeps the sand behind the bays damp. Added by DESIGN A199. |  | active |
 
 ## Changelog
 
 - 2026-11-18 opus: approved planet canon F1-F27 (tools/lore/council/primigenia_canon.md) replaces the draft facts
+- 2026-11-28 Claude (Sonnet 5.5): F28 added: the dune sea joins the planet canon (DESIGN A199)

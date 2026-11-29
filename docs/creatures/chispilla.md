@@ -9,7 +9,7 @@
 - **Habitat:** spring
 - **Diet:** Carnivore: insect, larva, detritus.
 - **Active:** dawn, dusk
-- **Predators:** garfio
+- **Predators:** garfio, globo
 - **Prey:** alasucena
 
 ## Body

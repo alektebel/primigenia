@@ -1,7 +1,7 @@
 """Classification of Primigenia's EXISTING creatures (19) and flora (20), 2026-11-21 (brief docs/briefs/trophic-web.md step 1).
 Level, role and habitats are the chair's reading of niche.diet/habitat in lore/creatures/*.json and gameplay/habitats in lore/flora/*.json.
 This is the single source; foodweb.py writes it into lore/foodweb/primigenia.json and into the optional niche.trophic/niche.role fields."""
-H = ["meadow", "forest", "shore", "shallows", "caves", "spring", "highlands", "vents"]
+H = ["meadow", "forest", "shore", "shallows", "caves", "spring", "highlands", "vents", "desert", "canyon", "tundra", "cliffs", "sky"]  # desert..sky added by atlas 4.4 (AT-2)
 LEVELS = ["producer", "primary_consumer", "secondary_consumer", "tertiary_consumer", "apex_predator", "scavenger", "decomposer", "parasite", "omnivore"]
 # id: (level, role, habitats, defended)
 CREATURES = {

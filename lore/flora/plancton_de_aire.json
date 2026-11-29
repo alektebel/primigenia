@@ -1,0 +1,151 @@
+{
+  "schema": "cpore.plant/1",
+  "id": "plancton_de_aire",
+  "name": {
+    "en": "Aeroplankton",
+    "es": "Plancton de aire"
+  },
+  "world": "primigenia",
+  "status": "draft",
+  "growth_form": "algae",
+  "habitats": [
+    "Open sky above the island and shore",
+    "Warm updrafts over the volcano",
+    "Sea mist and fog banks"
+  ],
+  "summary": "A drifting mat of microscopic, spore-like cells that photosynthesise in the sunlit upper air and mist, held up by the dense air (F4) and carried on updrafts of the volcano (F7). The cells are sticky and cluster into threads that catch moisture. It is the base of the sky food web, eaten by small fliers that filter the air.",
+  "chains": [
+    {
+      "id": "plancton_de_aire.c1",
+      "trait": "Floating cells that stay aloft in dense air",
+      "links": [
+        "Air at 1.6 bar holds small particles aloft much longer (F4)",
+        "Small cells with oil droplets and spines drift with the updrafts of the volcano's warm flanks (F7)",
+        "Fog and mist supply water; a cell that falls to the ground dries and dies"
+      ],
+      "roots": [
+        "F4",
+        "F7",
+        "F8"
+      ],
+      "play": "A cloud of aeroplankton shows where the best thermals are, and a flier that eats it is full of energy.",
+      "weakness": "A calm or a cold air layer drops it to the ground, and a gale scatters it into the sea.",
+      "observe": [
+        "a faint green haze in sunlit fog",
+        "a sticky film on the fur after flying through a cloud",
+        "small fliers feeding in a rising column"
+      ],
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Airborne microbial communities exist but are sparse; the island's thick, humid air and persistent updrafts make a more productive layer, a convenient stretch noted for the council.",
+        "fixes": [
+          "Airborne microbial communities exist but are sparse; the island's thick, humid air and persistent updrafts make a more productive layer, a convenient stretch noted for the council."
+        ],
+        "analogues": [
+          {
+            "organism": "Airborne algae and bacterial communities",
+            "mechanism": "live in clouds and fog and photosynthesise in the air"
+          },
+          {
+            "organism": "Aerial plankton and ballooning spiders",
+            "mechanism": "drift on updrafts"
+          }
+        ]
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "claude_sonnet"
+        ]
+      }
+    }
+  ],
+  "gameplay": {
+    "food_for": [
+      "alasucena"
+    ],
+    "gift_item": "None",
+    "poison": {
+      "alkaloid": false,
+      "signal": "none"
+    },
+    "healing": null,
+    "cover": "none",
+    "climbing": false,
+    "nest_material": "none",
+    "notes": "The producer for the sky habitat; eaten by air-filtering fliers."
+  },
+  "relations": [
+    {
+      "with": "alasucena",
+      "kind": "eaten_by",
+      "note": "Filters it out of the air as it flies."
+    }
+  ],
+  "generator": {
+    "growth_form": "algae",
+    "height_m": {
+      "min": 0.0,
+      "max": 0.0
+    },
+    "trunk": "None",
+    "leaf": {
+      "type": "Single cells",
+      "size_cm": 0,
+      "arrangement": "Drifting threads"
+    },
+    "colour": {
+      "base": "Pale green haze",
+      "overlay_rules": [
+        "Haze thickens in sunlit fog."
+      ]
+    },
+    "placement": {
+      "slope": "Over any ground",
+      "altitude_m": [
+        0,
+        2000
+      ],
+      "wetness": "Humid air",
+      "soil": "None",
+      "coast_distance_m": [
+        0,
+        4000
+      ],
+      "fog": "Needs humid air",
+      "density": "Drifting patches"
+    },
+    "seasonal": "Blooms in warm seasons.",
+    "wind_response": "Carried."
+  },
+  "journal": [
+    {
+      "en": "The sky has a green haze, and the haze is alive."
+    }
+  ],
+  "observe": [
+    "a green haze in a sunlit cloud"
+  ],
+  "secrets": [
+    "The best thermal over the valley is the one that smells of plankton."
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5), atlas AT-2",
+      "what": "producer for the new habitat from atlas 4.4; a draft for the lore council to review"
+    }
+  ],
+  "niche": {
+    "trophic": "producer",
+    "role": "photosynthetic"
+  }
+}

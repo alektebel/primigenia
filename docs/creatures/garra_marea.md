@@ -9,7 +9,7 @@
 - **Habitat:** shore, shallows
 - **Diet:** Carrion, detritus, drifting carcass particles, salt spray, small benthic invertebrates
 - **Active:** Tidal cycle; feeds during low tide on exposed wrack and during high tide in shallow spray.
-- **Predators:** rastron
+- **Predators:** rastron, aceitera
 
 ## Body
 

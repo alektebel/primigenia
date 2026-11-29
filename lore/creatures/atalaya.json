@@ -1,0 +1,313 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "atalaya",
+  "name": {
+    "en": "Atalaya",
+    "es": "Atalaya"
+  },
+  "world": "primigenia",
+  "kind": "native",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "The cliff headland of the north-west: broad dyke and basalt shelves between the andesite faces, in sight of the sea arch and the islet causeway.",
+    "diet": "Salt grass, cliff lichen and shrub tips, salt crust; it licks salt seeps and shell beds opened by storms.",
+    "active": "Dusk; it stands motionless on its shelf and walks at twilight.",
+    "predators": [
+      "garfio"
+    ],
+    "prey": [],
+    "trophic": "primary_consumer",
+    "role": "browser"
+  },
+  "body": "A very large, pillar-legged grazer of the Zanco line, with a small head on a long, strong neck, thick grey dusty skin, a short tail and columnar limbs with tendons like springs. It stands motionless on a shelf like a broken pillar, and at dusk walks along it with a slow, heavy gait, stamping to open mineral seams. Relations: Zanco: a giant cousin and descendant. Garfio: tries and fails to take its young; an adult has no real enemy. Aceitera: nests on ledges near its feet and rides the salt dust it throws up.",
+  "body_plan": {
+    "symmetry": "bilateral",
+    "origin": "gigantic descendant of the Zanco line"
+  },
+  "chains": [
+    {
+      "id": "atalaya.c1",
+      "trait": "Gigantism on a predator-poor island",
+      "links": [
+        "The island is a radiation from a few founders (F27), with few predators and a lot of cliff forage that smaller grazers cannot reach",
+        "A large body defends against Garfio's bite (the first real enemy) and reaches ledges a smaller animal cannot",
+        "High oxygen (F5) and a 1.05 g world (F2) allow a giant on broad dyke shelves (F21, F9), but it lives alone or in pairs with a huge range: the island cannot carry a herd"
+      ],
+      "roots": [
+        "F2",
+        "F5",
+        "F27"
+      ],
+      "skill": {
+        "id": "atalaya.pillar_stride",
+        "name": {
+          "en": "Pillar stride"
+        },
+        "role": "Passive",
+        "effect": "Carries its weight on straight, tendon-sprung legs; it can step over rubble and across a ledge a lighter animal could not cross, and nothing in the valley can push it.",
+        "numbers": {}
+      },
+      "weakness": "Slow to turn and to start, it cannot climb a vertical face, and a bad foot on loose ground is serious; it cannot flee.",
+      "observe": [
+        "a pillar that moves one leg at a time",
+        "broad pads on the feet",
+        "a shadow that swallows the islet at dusk"
+      ],
+      "journal": {
+        "en": "It weighs down the wind."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council's chain was circular and put a herd of giants on a small island; rebuilt as island gigantism with column limbs on broad shelves (not vertical cliff), solitary or paired.",
+        "fixes": [
+          "Council's chain was circular and put a herd of giants on a small island; rebuilt as island gigantism with column limbs on broad shelves (not vertical cliff), solitary or paired."
+        ],
+        "analogues": [
+          {
+            "organism": "Elephants and giraffes",
+            "mechanism": "column-like limbs with elastic tendons carry mass cheaply"
+          },
+          {
+            "organism": "Island giant tortoises",
+            "mechanism": "gigantism on predator-poor islands"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 6
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "atalaya.c2",
+      "trait": "Long, tendon-sprung lower legs",
+      "links": [
+        "Thick air (F4) makes fast gaits expensive, so slow, long, pendulum strides are the economical gait",
+        "Long elastic tendons store energy and a broad padded foot spreads the load on broken ledges (F9)",
+        "A long neck, not stilts, does the reaching to ledges"
+      ],
+      "roots": [
+        "F4",
+        "F9"
+      ],
+      "skill": {
+        "id": "atalaya.reach_stride",
+        "name": {
+          "en": "Reach stride"
+        },
+        "role": "Engage",
+        "effect": "Leans out on its long legs and neck to reach a ledge, a crevice or a shrub high up, and steps over obstacles.",
+        "numbers": {}
+      },
+      "weakness": "Joint injuries on unstable slopes are a risk, and on a slip it cannot run to recover.",
+      "observe": [
+        "slow deliberate steps",
+        "feet broad and padded",
+        "a neck stretched to a ledge"
+      ],
+      "journal": {
+        "en": "Long legs turn the cliff face into a ladder."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council said dense air selects for long legs; fixed to slow economical strides with elastic tendons, and the reach is done by the neck, as in a giraffe.",
+        "fixes": [
+          "Council said dense air selects for long legs; fixed to slow economical strides with elastic tendons, and the reach is done by the neck, as in a giraffe."
+        ],
+        "analogues": [
+          {
+            "organism": "Ostrich",
+            "mechanism": "elastic distal tendons store energy"
+          },
+          {
+            "organism": "Giraffe",
+            "mechanism": "long neck for reaching"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 4
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "atalaya.c3",
+      "trait": "A low call at dusk",
+      "links": [
+        "Calm, foggy still air at dusk and moonless nights (F8, F6) carries low sound along the ground",
+        "Low frequencies carry farther in dense air with weak absorption (F4)",
+        "Dusk is also when it walks, so the call speaks to a partner that is hard to see"
+      ],
+      "roots": [
+        "F4",
+        "F6",
+        "F8"
+      ],
+      "skill": {
+        "id": "atalaya.dusk_howl",
+        "name": {
+          "en": "Dusk howl"
+        },
+        "role": "Control",
+        "effect": "A deep resonant call carries over a long distance after the evening winds drop; it calls a mate, gathers young or warns of danger, and a friend can tell the pair of a new place.",
+        "numbers": {}
+      },
+      "weakness": "A sudden whistle or sharp noise startles it, and a storm drowns the call.",
+      "observe": [
+        "a hum felt in the chest",
+        "a call after the evening wind drops",
+        "ears large and low"
+      ],
+      "journal": {
+        "en": "In the fog, the mountain speaks."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council's call was tied to fog while the animal sleeps through fog; moved to the calm dusk lull and the foggy still nights, with the weakness of a startle reflex.",
+        "fixes": [
+          "Council's call was tied to fog while the animal sleeps through fog; moved to the calm dusk lull and the foggy still nights, with the weakness of a startle reflex."
+        ],
+        "analogues": [
+          {
+            "organism": "Asian elephant",
+            "mechanism": "infrasound that carries kilometres"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 5
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "atalaya.c4",
+      "trait": "A stomp that opens existing seams",
+      "links": [
+        "Salt seeps, spray and shell beds are fixed on the sea cliffs (F23); a hollow in the joints of the andesite (F9) holds mineral crust and trapped debris",
+        "A heavy stamp, repeated, widens joints and brings down ledges that were already loose, which also puts rock and grit within reach",
+        "Kaolin clay seams are sought as a detox (F23)"
+      ],
+      "roots": [
+        "F9",
+        "F23"
+      ],
+      "skill": {
+        "id": "atalaya.earth_stomp",
+        "name": {
+          "en": "Earth stomp"
+        },
+        "role": "Signature",
+        "effect": "Stamps in rhythm on a chosen ledge, cracks it along its joints and opens a mineral seam, shaking down rock and trapped food and dust; a fall of stone can be used by a clever player.",
+        "numbers": {}
+      },
+      "weakness": "The noise carries and draws predators, and a bad stamp can start a rockslide that hits the animal too; it only works on prepared, stable shelves.",
+      "observe": [
+        "focusing on one rock seam",
+        "dust and stone falling",
+        "grazing on the open seam afterward"
+      ],
+      "journal": {
+        "en": "The dance is a harvest."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council used sulfur (a poison, F26) and sealed mineral licks; fixed to salt, calcium and clay seams and joints of the andesite. Earth stomp and ledge break were one act and are merged here as the Signature.",
+        "fixes": [
+          "Council used sulfur (a poison, F26) and sealed mineral licks; fixed to salt, calcium and clay seams and joints of the andesite. Earth stomp and ledge break were one act and are merged here as the Signature."
+        ],
+        "analogues": [
+          {
+            "organism": "Elephants",
+            "mechanism": "knock down trees and open ground to feed"
+          },
+          {
+            "organism": "Wild boar",
+            "mechanism": "root and restructure ground while feeding"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 4
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "zanco",
+      "kind": "cousin",
+      "note": "The giant descendant of the same line, with long legs and the same dance."
+    },
+    {
+      "with": "garfio",
+      "kind": "rivalry",
+      "note": "A raider tries for the young and learns to stay away."
+    }
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "council",
+      "skeptic",
+      "astrobio",
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
+      "what": "atlas design kept (atlas 4.1, 4.2): old giant of the Zanco line, living landmark at dusk; council's herd of giants set to solitary or paired, sulfur removed (a poison), limbs made column and tendon not stilts"
+    }
+  ],
+  "aliases": [
+    "the stilt giant",
+    "cliff pillar"
+  ],
+  "temperament": "Timid but immovable; answers a threat with a stamp display and low calls.",
+  "secrets": [
+    "A cache of gastroliths and bone under a ledge breaks open when it stamps",
+    "A night form, the Sombra, is woken by the stamp",
+    "A young Atalaya clings to its mother's forelegs for two seasons"
+  ],
+  "moments": [
+    "It stands frozen on the headland as the evening star rises, and with one earth-shaking stamp a cascade of stone falls toward the waves, showing a glint of salt and bone."
+  ]
+}
