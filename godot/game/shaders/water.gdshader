@@ -66,8 +66,19 @@ void fragment() {
 	// water column's own colour; a shallow lake or the rim of the sea shows the bed through it.
 	vec3 wn = wl_normal(q, vec2(1.0, 0.0), 0.0, t);
 	wn = normalize(mix(wn, vec3(0.0, 1.0, 0.0), smoothstep(120.0, 450.0, distance(wp, CAMERA_POSITION_WORLD))));
-	WLWater w = water_look(depth, wp, wn, V, SCREEN_UV, vec2(1.0, 0.0), 0.0, 0.0, t);
+	// A lake's bed lies at its water level (the true depth is 0 to a few cm over the whole pond): the column of the true depth is clear glass, so the lake
+	// read as the bare bed (and as a white foam film in the light tier). Inside the quad (shore 1) the column is taken as 1.2 m deep; the waterline
+	// still fades out with the true depth (the alpha below) and with the ring of the quad (shore).
+	float vdepth = max(depth, 1.2 * smoothstep(0.5, 1.0, shore));
+	WLWater w = water_look(vdepth, wp, wn, V, SCREEN_UV, vec2(1.0, 0.0), 0.0, 0.0, t);
 	vec3 horizon = srgb_decode(horizon_color(normalize(ray)));
+	// Body colour and soft banks (look-1128, note n1): a lake over 5 cm of water takes on the water column's colour (the bed alone read as a dark
+	// flat plate), and the waterline fades in over 30 cm instead of 5 cm, so a flat quad over gently sloping ground has no hard edge.
+	float body = smoothstep(0.05, 1.2, vdepth) * 0.75 * (1.0 - w.foam);
+	w.albedo = mix(w.albedo, wl_deep * 0.9, body);
+	w.emission *= 1.0 - body;
+	w.alpha = max(w.alpha * smoothstep(-0.06, 0.06, depth), w.foam * smoothstep(-0.06, 0.0, depth));
+	w.alpha = mix(w.alpha, 0.95, body * smoothstep(-0.03, 0.08, depth));
 	ALBEDO = mix(w.albedo, horizon, far_t);
 	EMISSION = w.emission * (1.0 - far_t);
 	ROUGHNESS = mix(w.roughness, 0.4, far_t);

@@ -26,6 +26,8 @@ uniform float lod_out_start = 100000.0;
 uniform float lod_out_end = 100001.0;
 uniform vec2 wind_dir = vec2(0.9, 0.35);
 uniform float wind_speed = 1.0;
+global uniform vec3 fog_color;   // the hour's haze colour (day_night.gd)
+global uniform vec3 sky_horizon;
 global uniform vec3 ambient_color;   // the world's night fill (day_night.gd), 0 by day
 #include "res://game/shaders/tree_ground.gdshaderinc"
 global uniform vec4 foliage_focus;   // xyz the player's chest, w 1 when a player is in the world (island.gd)
@@ -125,7 +127,10 @@ void fragment() {
 		mid *= 1.0 - rim; lit *= 1.0 - rim; shade *= 1.0 - rim * 0.7;
 	}
 	float haze = (1.0 - exp(-dist * 0.0008)) * 0.7;
-	vec3 hz = vec3(0.29, 0.54, 0.62);
+	// far haze follows the hour: halfway between the fog and the horizon colour, toned down so a dark far crown goes green-grey, not cyan
+	vec3 hz = mix(fog_color, sky_horizon, 0.5) * 0.6;
+	hz = mix(vec3(dot(hz, vec3(0.3, 0.59, 0.11))) * vec3(0.92, 1.0, 0.9), hz, 0.55);   // part grey, a touch green: far crowns read green-grey
+	hz = mix(vec3(0.29, 0.54, 0.62), hz, smoothstep(150.0, 400.0, dist));   // style C's own haze colour up to 150 m: the hour's tint only takes over far away
 	float lum = dot(mid, vec3(0.3, 0.59, 0.11));
 	if (!bark) { mid = mix(vec3(lum), mid, ts_sat); lit = mix(vec3(dot(lit, vec3(0.3, 0.59, 0.11))), lit, ts_sat); shade = mix(vec3(dot(shade, vec3(0.3, 0.59, 0.11))), shade, ts_sat); }
 	c_mid = mix(mid, hz, haze);
