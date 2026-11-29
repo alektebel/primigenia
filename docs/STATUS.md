@@ -1,65 +1,56 @@
 # Status
 
-Updated 2026-11-28, end of session 3 (resume tomorrow). Rewritten at the end of every session; keep it to one page. Older history: git log of this file. **Resume rule:** stop at 95 % of the weekly Claude quota (owner 2026-11-28) and resume from this file.
+Updated 2026-11-29, end of session 4 (resume tomorrow). Rewritten at the end of every session; keep it to one page. **Resume rule:** stop at 95 % of the weekly Claude quota (owner 2026-11-28) and resume from this file. Older history: git log of this file.
 
-## First thing tomorrow: finish the big merge into main
-`lab/loop-lab-1` **4c2932a0** holds everything finished, and the owner approved merging all of it into main ("merge everything that could be needed to merge"). It contains:
-- FL2 nest, FL4 grazer beats and FL7 siblings, slots, recruit/disband and the right-side portrait panel (AL-3);
-- the loop lab, LL-1: fight arena, song arena (sing a 3-note echo, Tab, keys 1-3), recruit with U;
-- own-species recruiting (a sent-home sibling recalled with U; kin join on U without a song);
-- the C trees (`look/painted-1`, style C, A189) around the arenas and in the valley;
-- I1-2 realistic ground (which carries `dev/alpha-tools` --fast and `make bench`, `look/i1-1-tier`, and plan/i1);
-- plan/pack-roles.
+## Main (`claude/v0.1-restore`)
+Holds everything through the big merge 5947d2d8:
+- FL2, FL4 and FL7 (siblings, slots, portraits);
+- loop lab fight and song arenas, own-species recruit (in the arena);
+- C trees, I1-1 and I1-2 realistic ground, alpha-tools;
+- speeds and face-off;
+- plans: loop-lab, world-atlas, topography (rev 1), pack-roles;
+- DESIGN up to **A202**.
 
-**Steps:**
-1. Rerun the gates on 4c2932a0: make test (accepted failure: routes seed 7 shard-2), make godot-test, devtools, actions, play-test, alpha-tools-test, first-loop e2e 1/7/42, test_arena.gd. Only song-test and part of make test ran before the stop.
-2. Take software-GL stills: the valley with C trees on realistic ground, plus each arena. The trees are not yet confirmed on screen after the merge.
-3. Merge `--no-ff` into `claude/v0.1-restore`, then open the build on the RTX for the owner.
+## Finished branches waiting to merge (owner to try or approve)
+| Branch | What | State |
+|---|---|---|
+| `lab/loop-lab-2` 2c28199f (contains `fix/play-1128`) | **Fight and social matrix** (`-- --arena=matrix`, F10 > World > Loop lab > Matrix), with the owner's play fixes merged in | 45 fight + 20 social scenarios. Tab cycles; Enter or scenario end opens one question at a time (looks, feels, felt, what was off, free text); A/B; R restarts. Push-instead-of-hit 1.1 %, all legitimate (roar fear, dodges). Gates green (pack-test timing passes alone). The owner's RTX copy predates the question cards: relaunch. |
+| `fix/play-1128` 0f6ba9da | Owner notes 11-28 | Pack and slots in **every** new game with U own-species recruit; attack on a returning creature engages (Garfio push fix); player keep-out from bodies and creator creatures over 120 cm not used as the start body; camera restore after the creator. Golden change world-1 and world-987654321. Gates green. |
+| `look/fix-1128` 371c772a (WIP) | Shrubs back to earlier look, trees grounded at every LOD (test), streams draped on the drawn terrain, high-tier water shader | **Open:** a high-tier still of the n1 lake (`look_1128_stills.gd` with `CPORE_LIT=1 only=n1`); check the lake edge after the near_river change. Cyan crowns are the approved C haze on very dark caramillo crowns at ~335 m, also in main; the owner should judge on the RTX. |
+| `lore/atlas-batch` aedee942 | Lore for all 15 atlas creatures; dune sea is canon F28; cryo gland is legendary (A199); sky habitat | Checks green. Owner: check the F28 wording; Globo is a tether ferry in lore versus lifting in the combat plan; mark canon (offer: one page of 15 cards). |
+| `plan/combat-roles` d45aef7d | Multi-fighter (4 foes + player + 3 friends), 8 roles, synergies, attack gallery, weaknesses, full attack × creature grid (`make combat-grid`, heat map) | **3 owner questions:** cap of 4 foes with 2 wind-ups at a time; weak ×1.5 / very weak ×2 / resist ×0.5 with a hint after the first hit; Globo lifts the player? Then CR-0 (gallery and grid, 2.5 d) and CR-1 (multi-fighter, 5 d, before the alpha, FL3 needs it). |
+| `plan/topography-2` 79d31661 | Island rev 3: 8.3 × 8.5 km, 52 km², forest 33 %, main path ~7.9 h, 100 % ~20 h, central plain broken up | Owner to OK. 2.5 km² still featureless, which needs the feature-limit raise. Preview `docs/evidence/topography/2026-11-28-draft3-9km.jpg` (worktree plan-topography-2). |
 
-## Merged to main this session
-speeds + face-off 1-4 (89f4354b; owner happy, A191); plans: loop-lab (A191-A194), world-atlas (A195), topography (A197). DESIGN A190-A197.
+## Next (in order)
+1. Relaunch the matrix build for the owner; owner OK → merge loop-lab-2 (and play-1128 with it), look/fix-1128, lore, plans.
+2. **Opus revises the atlas to species-first (A201):** field journal, species-motif Low Song, per-seed species variety and checker, giants as nature. Also update VISION (pillars and arc).
+3. Combat: after the 3 answers, CR-0 then CR-1; then FL3 raid, FL5, FL6.
+4. **Creature info card, top left (A202):** name, diet (carnivore/herbivore...), friendship level, temperament; "?" for facts not yet learned (field journal, A201).
+5. **Running as a gallop** with big leaps when fast (owner note 92a551): use the cpore-motion skill and reference clips.
+6. A198 valley hunt (alpha); A190 menu fly-in; I1-3 undergrowth under the C trees.
+7. TOPO-0 preview tool; after the alpha: atlas queue, TOPO-1..6, Tejedora webs, creature-stage content.
 
-## Decisions this session (A190-A197)
-| Row | Decision |
-|---|---|
-| A190 | world loads behind the main menu, with a camera fly-in to start |
-| A191 | face-off tried and liked; an isolated loop lab next |
-| A192 | befriending is singing: pitched notes, Tab song mode, more notes from vocal organs |
-| A193 | separate fight and song arenas; a fight matrix with owner labels and A/B |
-| A194 | intended difficulty tiers (easy, fair, hard/techy, must-flee) and the encounter mix; late game = almost herd stage; Tab cycles scenarios, N notes |
-| A195 | world atlas: the Low Song, moving giants, one exposure meter, Awakening bar default |
-| A196 | giant entrances (discover far, name at contact, 2-4 s), themes from Low Song phrases, escape always allowed |
-| A197 | topography: westerlies, a new `primigenia` island with the valley in the centre, 2048 grid |
+## Older open owner notes (`python3 tools/feedback/notes.py list`)
+- Unstable walk; legs going uphill; texture feels wrong.
+- Dig animation; egg-hatch animation.
+- Vertebrae and joints too big; shoulders detached.
+- Leaves see-through over the creature; a semi-permanent camera setting.
+- Mountain look.
 
-## In flight / paused
-| Item | State |
-|---|---|
-| Lore council batch (AT-2), runs in `cpore-wt/_agent/lore-atlas-runs/got/species/`, script `_agent/lore-atlas.sh` | 12 of 14 done: Vinagrón, Odrero, Trampero, Saltarroca, Hondero, Aguijón, Atalaya, Aceitera, Lanudo, Cierzo, Tizón, Arponera. **To run:** Tragarenas (stopped mid-run), Globo, then Tejedora (the web-building trapper, `_agent/lore-atlas2.sh`). Then turn the runs into lore/creatures/*.json in worktree `lore-atlas` (branch lore/atlas-batch): validate, foodweb weights, render, make lore-check. The owner marks canon. Needs NAN_API_KEY (`bash -ic`). |
-| `look/painted-2` be848bb4 | paused (painted grass not chosen) |
-| `lab/tree-style-approved` 1837b0be | reference for style C |
+Each becomes a task or tracker row when touched.
 
-## Next after the merge
-- **Owner tries:** the song and fight arenas (with C trees and own-species recruit), the prologue FL2-FL7, the RTX bench (`make bench BENCH_TIER=high BENCH_ABLATE=1`).
-- **LL-2:** the fight matrix (docs/briefs/loop-lab-2-matrix.md).
-- **FL3** raid, then FL5, then FL6 giant.
-- **I1-3** scatter (undergrowth under the C trees) and **I1-4** water.
-- **A190** menu fly-in.
-- **TOPO-0** preview tool (may start before the alpha).
-- After the alpha: the atlas queue AT-0..7 (docs/briefs/atlas-queue.md), the rest of topography TOPO-1..6, and the Tejedora web mechanic.
-- The FL4 first-friend pacing bound is stale at A164 speeds: LL-1 moved it to 400-3600 ticks, and the owner retunes it after playing.
-
-## Waiting on the owner
-1. Play the merged build (arenas, prologue); say what feels off in the singing and fights.
-2. Answer the loop-lab questions, now running on defaults: tap Tab = song mode, planted while singing, the prologue tiers.
-3. Mark canon on the new atlas creatures once the lore is written.
-4. Older branches, untried: dev/throw-test, game/fly-click, creator/feel, anim/physics-body, ui/start-planet, ui/stats-tile, sky/h2, plan/diet-energy.
-5. After the fun gate: mingw-w64-gcc and the Godot export templates, then itch.io.
+## Proposed, owner has not decided
+- New procedural islands after the ending (New Game+).
+- Creature sharing (export/import, later online).
+- A one-page creature canon picker.
+- A "Late game" section in the atlas, with its risks.
 
 ## Next free ids
-C events: 34 nest, 35 raid (FL3 reserved), 36 beat (FL4), 37 face-off, 38 giant (FL6 reserved), **39 song (LL-1)**; next free **40**. Snapshots: 18 FL2/FL7 (extended), 19 face-off, 20 FL6 reserved, **21 song**; next free **22**. CP_STAGE_VERSION 6 (face-off). Terrain version 5. DESIGN up to **A197**.
+C events: 34 nest, 35 raid (FL3), 36 beat, 37 face-off, 38 giant (FL6), 39 song; next free **40**. Snapshots: 18 FL2/FL7, 19 face-off, 20 FL6 reserved, 21 song; next free **22**. CP_STAGE_VERSION 6. Terrain version 5.
 
 ## Session gotchas
-- Owner launch: `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only setsid godot --path godot --rendering-method forward_plus --rendering-driver vulkan [-- --arena=song|fight]`. Record the real godot pid (from ps) in `cpore-wt/_agent/owner-*.pid`.
-- Codex can't commit and can't run X, so Claude or a Sonnet agent commits its work and takes its stills.
-- Lore council: run through `bash -ic` (the key is in .bashrc), with planet_canon.md and ctx/cmap json copied into the runs dir first.
-- Merge trap fixed in LL-1: main's `w->running` is the gait; use `cp_stage_player_runs()`.
+- Owner launch: `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only setsid godot --path godot --rendering-method forward_plus --rendering-driver vulkan [-- --arena=song|fight|matrix]`. Record the real pid in `cpore-wt/_agent/owner-*.pid`.
+- Owner notes land in the worktree they played from (`cpore-wt/<wt>/feedback/notes/`), not in main's feedback folder.
+- **Kill rule broken twice this session** by look agents (`ps | grep` kills). Repeat the rule in every brief: only pids you recorded.
+- The core fight takes one wild fighter at a time until CR-1.
+- Lore council: `bash -ic` for the key; copy planet_canon.md and the ctx/cmap json into the runs dir first.
