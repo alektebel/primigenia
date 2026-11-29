@@ -1340,7 +1340,7 @@ static void separate(CpCombatWorld *w)
             for (int j = i + 1; j < w->n; j++) {
                 if (!w->c[j].alive) continue;
                 CpCombatCreature *a = &w->c[i], *b = &w->c[j];
-                if (w->ally_pass && i == 0 && a->team == b->team) continue;   /* A108: the player passes through its own side */
+                /* play-1128 (note 542efd): the player no longer passes through its own side; no two bodies overlap (A108's pass-through is retired) */
                 float dx = b->x - a->x, dy = b->y - a->y;
                 float d2 = dx * dx + dy * dy;
                 float min = cp_combat_body_radius(&a->prof) + cp_combat_body_radius(&b->prof);

@@ -1918,23 +1918,58 @@ static float engage_range(const CpStageWorld *w){
     const int m=w->order.move;
     return (m==CB_BITE||m==CB_POUNCE||m==CB_SPIT||m==CB_ROAR||m==CB_CHARGE)?CB_BAND_MAX_GAP:5.5f;   /* A174: the charge too (it sprints in from the far band) */
 }
-/* play-1128 (note 2b9ab0, "im walking over the creature"): the player's body does not enter a wild creature's body. Companions (the
- * pack, the nest family) and the dead are passed through (A108); in a fight the combat world keeps the bodies apart. The player is moved
- * back out, never the creature (a shove is what the attack note complained of), and only where the ground lets it stand. */
-static void player_keep_out(CpStageWorld *w){
+/* play-1128 (note 2b9ab0, "im walking over the creature"; note 542efd, "no creatures step in the other creature"): no two living bodies
+ * overlap on the field. Each tick, in a fixed order (the player, then wild index 0..n-1, pairs i<j, two passes), a pair closer than
+ * CP_STAGE_BODY_K of the sum of the body radii is pushed apart along the line between the centres, and only where the ground lets a body
+ * stand. Who yields: the player yields to a wild creature (a shove is what the attack note complained of), a companion or a family
+ * member yields to the player, and two wild or two companion bodies share the push. The dead and the hidden are passed through (a carcass is
+ * eaten from beside it). In a fight the combat world keeps the bodies apart (combat.c separate(), full radius sum, the player included). */
+#define CP_STAGE_BODY_K .9f
+static int body_step(CpStageWorld *w,CpStageCreature *c,float tx,float tz){
+    CpSteerBody sb;cp_steer_creature(&w->motion,c,&sb);
+    if(!walk_ok(w,c->x,c->z,tx,tz,cp_combat_body_radius(&c->profile),sb.climb,cp_stage_grip_grade(&c->profile,c->legs)))return 0;
+    c->x=tx;c->z=tz;
+    return 1;
+}
+static void bodies_separate(CpStageWorld *w){
     if(w->active>=0||w->falling)return;
-    CpStageCreature *p=&w->player;
-    const float rp=cp_combat_body_radius(&p->profile);
+    CpStageCreature *b[CP_STAGE_MAX_WILD+1];
+    float r[CP_STAGE_MAX_WILD+1];
+    uint8_t friend_[CP_STAGE_MAX_WILD+1];
+    int n=0;
+    b[0]=&w->player;r[0]=cp_combat_body_radius(&w->player.profile);friend_[0]=0;n=1;
     for(int i=0;i<w->setup.n;i++){
         const CpStageCreature *e=&w->wild[i];
-        if(e->dead||cp_stage_creature_hidden(w,i)||cp_stage_family(w,i)||cp_stage_pack_slot(w,i)>=0)continue;
-        const float min=.8f*(rp+cp_combat_body_radius(&e->profile));
-        float dx=p->x-e->x,dz=p->z-e->z;
-        const float d=length(dx,dz);
-        if(d>=min)continue;
-        if(d<.001f){dx=-p->fx;dz=-p->fz;if(length(dx,dz)<.001f)dx=1.f;}
-        const float l=length(dx,dz),tx=e->x+dx/l*min,tz=e->z+dz/l*min;
-        if(walk_ok(w,p->x,p->z,tx,tz,rp,player_climb(w),cp_stage_grip_grade(&p->profile,p->legs))){p->x=tx;p->z=tz;}
+        if(e->dead||e->slip_air||cp_stage_creature_hidden(w,i))continue;
+        b[n]=&w->wild[i];r[n]=cp_combat_body_radius(&e->profile);
+        friend_[n]=(uint8_t)(cp_stage_family(w,i)||cp_stage_pack_slot(w,i)>=0);
+        n++;
+    }
+    for(int pass=0;pass<2;pass++)for(int i=0;i<n;i++)for(int j=i+1;j<n;j++){
+        CpStageCreature *a=b[i],*c=b[j];
+        const float min=CP_STAGE_BODY_K*(r[i]+r[j]);
+        float dx=c->x-a->x,dz=c->z-a->z;
+        if(ab(dx)>=min||ab(dz)>=min)continue;
+        const float d2=dx*dx+dz*dz;
+        if(d2>=min*min)continue;
+        float d=sqrtf(d2),ux,uz;
+        if(d<.001f){ux=a->fx;uz=a->fz;d=0;if(length(ux,uz)<.001f){ux=1.f;uz=0;}}   /* on the same spot: a leaves backwards along its own heading */
+        else{ux=dx/d;uz=dz/d;}
+        const float need=min-d;
+        /* share of the push taken by a (the first one of the pair): 1 the player yields to a wild creature, 0 a friend yields to the player */
+        float ka;
+        if(i==0)ka=friend_[j]?0.f:1.f;
+        else ka=.5f;
+        const float kc=1.f-ka;
+        const float ax=a->x-ux*need*ka,az=a->z-uz*need*ka,cx=c->x+ux*need*kc,cz=c->z+uz*need*kc;
+        int moved_a=ka>0?body_step(w,a,ax,az):0,moved_c=kc>0?body_step(w,c,cx,cz):0;
+        if(ka>0&&!moved_a&&kc==0){moved_c=body_step(w,c,c->x+ux*need,c->z+uz*need);}   /* the player is wedged: the other one gives way */
+        else if(kc>0&&!moved_c&&ka==0){moved_a=body_step(w,a,a->x-ux*need,a->z-uz*need);}
+        else if(ka>0&&kc>0){
+            if(!moved_a&&moved_c)body_step(w,c,c->x+ux*need*ka,c->z+uz*need*ka);   /* one is pinned: the free one takes the whole push */
+            else if(moved_a&&!moved_c)body_step(w,a,a->x-ux*need*kc,a->z-uz*need*kc);
+        }
+        (void)moved_a;(void)moved_c;
     }
 }
 /* ---- A108 pack: a companion follows the player ----
@@ -2383,7 +2418,6 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
         }
         if(stop<speed)speed=stop;
         walk(w,&w->player,dx,dz,speed,jog);
-        player_keep_out(w);
         if(nest_bite>=0&&engage){
             const int def=cp_stage_nest_bite(w,nest_bite);
             if(def!=-1){
@@ -2437,6 +2471,7 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
     cp_stage_song_step(w);
     if(w->active>=0)engage=0;
     wild_tick(w,skip,engage);
+    bodies_separate(w);
     cp_stage_lineage_tick(w,lineage_x,lineage_z);
     if(w->debug_flags&CP_STAGE_FLAG_INF_STAMINA){   /* debug: never tired (run bar, move stamina, the fight's creature); hp is not touched */
         w->player.stamina=w->player.profile.stamina;

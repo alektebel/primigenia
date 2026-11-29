@@ -339,7 +339,7 @@ static void fl4(void){
     w.debug_flags&=~CP_STAGE_FLAG_AI_OFF;
     for(int j=0;j<3;j++){w.wild[j].goal_x=w.wild[j].x;w.wild[j].goal_z=w.wild[j].z;w.wild[j].roam_ticks=1000;}
     float px=w.wild[0].x,pz=w.wild[0].z;steps(1);
-    assert(!n->scatter_t&&hypotf(w.wild[0].x-px,w.wild[0].z-pz)<.01f);
+    assert(!n->scatter_t&&hypotf(w.wild[0].x-px,w.wild[0].z-pz)<.5f);   /* it does not walk off; the 1 m test spacing is closer than two bodies, so the keep-apart pass may nudge it (play-1128 542efd) */
     w.player.x=-3;cp_stage_set_run(&w,1);steps(1);assert(n->scatter_t>0);
     grazer(7);n=&w.nests.nest[0];n->beat=1;
     w.debug_flags&=~CP_STAGE_FLAG_AI_OFF;w.wild[0].speed=1;
