@@ -9,7 +9,7 @@
 - **Habitat:** forest
 - **Diet:** pan_de_humus, pluma_de_sombra, detritus
 - **Active:** nocturno
-- **Predators:** acechalunas, mantohoja
+- **Predators:** acechalunas, mantohoja, aguijon
 
 ## Body
 

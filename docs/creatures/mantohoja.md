@@ -9,7 +9,7 @@
 - **Habitat:** forest
 - **Diet:** leaf_insect_nymphs
 - **Active:** day
-- **Predators:** acechalunas
+- **Predators:** acechalunas, ojal
 - **Prey:** alfombrilla, cenizuela
 
 ## Body

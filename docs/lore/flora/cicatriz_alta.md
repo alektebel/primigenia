@@ -45,7 +45,10 @@ Trait ← Cold upwelling fog and wind-blown volcanic aerosols deposit dissolved 
 ```json
 {
  "food_for": [
-  "gusano_ceniza"
+  "atalaya",
+  "gusano_ceniza",
+  "lanudo",
+  "saltarroca"
  ],
  "gift_item": "Black crust paste",
  "poison": "Melanoidin toxicity (nausea and photophobia if ingested raw)",

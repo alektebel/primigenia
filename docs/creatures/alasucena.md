@@ -9,7 +9,7 @@
 - **Habitat:** meadow, spring
 - **Diet:** Producer: velilla, caramillo, perlilla nectar; salt licks
 - **Active:** dawn, dusk
-- **Predators:** chispilla
+- **Predators:** chispilla, globo
 
 ## Body
 

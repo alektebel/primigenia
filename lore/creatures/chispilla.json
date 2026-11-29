@@ -13,7 +13,8 @@
     "diet": "Carnivore: insect, larva, detritus.",
     "active": "dawn, dusk",
     "predators": [
-      "garfio"
+      "garfio",
+      "globo"
     ],
     "trophic": "secondary_consumer",
     "role": "insectivore",

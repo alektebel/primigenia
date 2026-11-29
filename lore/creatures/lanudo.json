@@ -1,0 +1,313 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "lanudo",
+  "name": {
+    "en": "Lanudo",
+    "es": "Lanudo"
+  },
+  "world": "primigenia",
+  "kind": "native",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "The frost mesa: wind-scoured tundra of tussock and crust lichen above the snowline, with leeward hollows and gullies for shelter.",
+    "diet": "Frost tussock, crust lichen, winter-killed rosettes; salt and bone from gull spray and carcasses.",
+    "active": "Day; it grazes at the warm middle of the day and huddles at night.",
+    "predators": [
+      "cierzo"
+    ],
+    "prey": [],
+    "trophic": "primary_consumer",
+    "role": "grazer"
+  },
+  "body": "A low-slung, heavy quadruped with a thick seasonal coat of water-shedding guard hairs over dense hollow-fibred underfur, a layer of depot fat along the back and flanks, and short horns that sweep forward. It is the biomass of the cold mesa. Its wool and fat layer are its part. Relations: Cierzo: its main hunter, which picks off stragglers on the ridges. Garfio: hunts young and isolated animals. Rondo: shares grass but keeps to the steeper slopes. Zanco: shares the mesa and grazes the same tussock.",
+  "body_plan": {
+    "symmetry": "bilateral",
+    "arms": 4,
+    "origin": "heavy cold-climate grazer"
+  },
+  "chains": [
+    {
+      "id": "lanudo.c1",
+      "trait": "A two-layer coat that sheds water and traps air",
+      "links": [
+        "Cold nights and strong wind on the mesa (F15, F19) strip heat from a body",
+        "Hollow underfur traps air against the skin, and long guard hairs shed water, because in wet 1.6 bar air with frequent fog and rain (F8, F18) a soaked wool coat collapses and conducts heat",
+        "A seasonal moult drops the winter underfur in summer, and animals shelter in leeward hollows"
+      ],
+      "roots": [
+        "F8",
+        "F15",
+        "F19"
+      ],
+      "skill": {
+        "id": "lanudo.shake_coat",
+        "name": {
+          "en": "Shake coat"
+        },
+        "role": "Basic",
+        "effect": "Shakes snow and rain out of the coat and ruffles it to trap a fresh layer of air; a player who gathers shed wool can use it as insulation for a nest.",
+        "numbers": {}
+      },
+      "weakness": "A wet coat chills, and a dense winter coat overheats in summer sun, so it must stay in shade or lose the coat.",
+      "observe": [
+        "steam rising off a shaken coat",
+        "tufts of shed wool on tussock",
+        "animals turning their backs to the wind"
+      ],
+      "journal": {
+        "en": "The wool keeps in the warm; the guard hair keeps out the sea."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council's 'hollow wool' ignored water; rebuilt as water-shedding guard hair over underfur with a seasonal moult, after reindeer and musk ox.",
+        "fixes": [
+          "Council's 'hollow wool' ignored water; rebuilt as water-shedding guard hair over underfur with a seasonal moult, after reindeer and musk ox."
+        ],
+        "analogues": [
+          {
+            "organism": "Reindeer (Rangifer tarandus)",
+            "mechanism": "hollow guard hairs trap air"
+          },
+          {
+            "organism": "Musk ox (Ovibos moschatus)",
+            "mechanism": "qiviut underwool under long guard hair"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 6
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "lanudo.c2",
+      "trait": "Depot fat laid down in autumn and burned in winter",
+      "links": [
+        "Seasons (F11) bring snow cover that blocks food through winter (F15)",
+        "A depot of fat along the back and flanks is gained in autumn and spent in winter, a seasonal depot not a permanent blubber",
+        "The animal stays active and grazes in thin snow, and a fasting posture lets it wait out a storm"
+      ],
+      "roots": [
+        "F11",
+        "F15"
+      ],
+      "skill": {
+        "id": "lanudo.hunker_down",
+        "name": {
+          "en": "Hunker down"
+        },
+        "role": "Defence",
+        "effect": "Lowers the body, tucks the head and sits out a storm or a hunt on its fat and its coat; with a gift of meat it is calmed and may follow a friend.",
+        "numbers": {}
+      },
+      "weakness": "It is slow to rise, bogged in deep snow or mud, and the stored fat is spent by spring, so a spring animal is thin and weak.",
+      "observe": [
+        "fat deposits visible on the back",
+        "long still rests in a gully",
+        "a thin animal in spring"
+      ],
+      "journal": {
+        "en": "It carries its summer on its back."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council's blubber was a marine solution that duplicated the wool and could not graze under snow; changed to a seasonal depot and a rest posture.",
+        "fixes": [
+          "Council's blubber was a marine solution that duplicated the wool and could not graze under snow; changed to a seasonal depot and a rest posture."
+        ],
+        "analogues": [
+          {
+            "organism": "Musk ox and reindeer",
+            "mechanism": "lay down seasonal fat before winter"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 4
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "lanudo.c3",
+      "trait": "Forward-sweeping horns used as a snow rake",
+      "links": [
+        "Open slopes give no cover from Garfio and Espinodo (F9, F21)",
+        "Horns that sweep forward clear snow from tussock in winter (F15), and give a defence and display as a second job",
+        "A forward horn impedes grazing in the rest of the year, so it is shed or worn down as it ages"
+      ],
+      "roots": [
+        "F9",
+        "F15",
+        "F21"
+      ],
+      "skill": {
+        "id": "lanudo.butt_charge",
+        "name": {
+          "en": "Butt charge"
+        },
+        "role": "Engage",
+        "effect": "Turns and thrusts its head to knock back an attacker, or tosses sideways against a volley; it also scrapes snow off the grass, which a player can follow to the best feeding.",
+        "numbers": {}
+      },
+      "weakness": "Horns snag on rock and the animal is clumsy in tight spaces; a charge exposes its flank to a second attacker.",
+      "observe": [
+        "horns scraped bare on rock",
+        "snow cleared in a neat patch",
+        "head lowered before a charge"
+      ],
+      "journal": {
+        "en": "Horns for the snow first, for the enemy second."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council rooted horns in a volcano and a spire (not a predator fact); moved the job to snow raking, with defence as the second use.",
+        "fixes": [
+          "Council rooted horns in a volcano and a spire (not a predator fact); moved the job to snow raking, with defence as the second use."
+        ],
+        "analogues": [
+          {
+            "organism": "Musk ox",
+            "mechanism": "horns used in defence and display"
+          },
+          {
+            "organism": "Bison",
+            "mechanism": "use the head to clear snow"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 5
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "lanudo.c4",
+      "trait": "A herd that packs against the wind and rings against Garfio",
+      "links": [
+        "Wind on the ridges is strong (F19), so a tight pack with backs to the wind loses less heat",
+        "When Garfio circles, the pack turns horns outward in a ring, as musk ox do against wolves",
+        "Against Espinodo's volleys the pack scatters instead, because a ring is a good target"
+      ],
+      "roots": [
+        "F19"
+      ],
+      "skill": {
+        "id": "lanudo.huddle",
+        "name": {
+          "en": "Huddle"
+        },
+        "role": "Control",
+        "effect": "Moves the herd into a tight pack against the wind and, on a signal, into a ring of horns against a raider; it gives a player a safe place in the middle.",
+        "numbers": {}
+      },
+      "weakness": "A crowded herd cannot scatter fast, a ring is a target for a spine volley, and the pack takes time to form.",
+      "observe": [
+        "backs to the wind",
+        "horns pointing out",
+        "a gap in the ring on the lee side"
+      ],
+      "journal": {
+        "en": "The huddle holds against the storm and against the wolf."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council said the ring helps against Espinodo; the review said it is a target for a volley, so it is anti-Garfio and anti-wind only, and Espinodo makes the herd scatter.",
+        "fixes": [
+          "Council said the ring helps against Espinodo; the review said it is a target for a volley, so it is anti-Garfio and anti-wind only, and Espinodo makes the herd scatter."
+        ],
+        "analogues": [
+          {
+            "organism": "Musk ox",
+            "mechanism": "horn ring against wolves"
+          },
+          {
+            "organism": "Emperor penguin",
+            "mechanism": "huddle cuts heat loss"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 7
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "cierzo",
+      "kind": "prey",
+      "note": "Its hunter on the ridges; picks off stragglers."
+    },
+    {
+      "with": "zanco",
+      "kind": "counter",
+      "note": "Shares the tussock but keeps lower, steeper slopes."
+    }
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "council",
+      "skeptic",
+      "astrobio",
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
+      "what": "atlas design kept (atlas 4.1, 4.4): tundra grazer, part is the wool-fat layer; coat, fat and horn chains fixed from the review"
+    }
+  ],
+  "aliases": [
+    "the wool grazer",
+    "tussock sheep"
+  ],
+  "temperament": "Timid; stands in a herd, defensive when cornered.",
+  "secrets": [
+    "Wool shed in spring lines the nests of the mesa",
+    "A meat gift calms a lone animal and may bring it to follow",
+    "Winter-killed Lanudo feed Cierzo and the scavengers through the spring"
+  ],
+  "moments": [
+    "A storm rolls down the volcano's flank; the herd forms a tight circle, horns pointing out, wool matted by rain, while a lone Garfio circles and turns away."
+  ]
+}

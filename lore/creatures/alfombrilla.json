@@ -14,7 +14,9 @@
     "active": "dawn and dusk",
     "predators": [
       "alula",
-      "mantohoja"
+      "mantohoja",
+      "aguijon",
+      "tejedora"
     ],
     "trophic": "primary_consumer",
     "role": "grazer"

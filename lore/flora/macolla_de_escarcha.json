@@ -1,0 +1,196 @@
+{
+  "schema": "cpore.plant/1",
+  "id": "macolla_de_escarcha",
+  "name": {
+    "en": "Frost tussock",
+    "es": "Macolla de escarcha"
+  },
+  "world": "primigenia",
+  "status": "draft",
+  "growth_form": "grass",
+  "habitats": [
+    "Frost mesa above the snowline",
+    "Leeward hollows of the mesa",
+    "Edges of snow patches"
+  ],
+  "summary": "A dense tussock grass, 0.2 to 0.6 m tall, with stiff, narrow, grey-green leaves that hold a cushion of dead leaf and trapped air in the middle. On the mesa (F15) it is the base of the food web. Frost heave and wind (F19) keep it low; the dead cushion insulates the growing point and sheds snow.",
+  "chains": [
+    {
+      "id": "macolla_de_escarcha.c1",
+      "trait": "A cushion of dead leaves around the growing point",
+      "links": [
+        "Cold nights and snow on the mesa (F15)",
+        "The dead leaves in the middle of the tussock trap air and insulate the buds",
+        "The plant restarts from the buds when the snow clears"
+      ],
+      "roots": [
+        "F15",
+        "F19"
+      ],
+      "play": "Tussocks mark where the ground is firm under snow, and a gap in the snow is a place to graze or shelter.",
+      "weakness": "A late thaw followed by a hard frost kills the buds; a tussock grazed to the cushion does not recover.",
+      "observe": [
+        "dead leaf in the middle of the tussock",
+        "green shoots at the edge",
+        "snow melting early around a clump"
+      ],
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Tussock grasses in cold climates use dead-leaf insulation of the growing point.",
+        "fixes": [
+          "Tussock grasses in cold climates use dead-leaf insulation of the growing point."
+        ],
+        "analogues": [
+          {
+            "organism": "Alpine tussock grasses (Poa, Festuca)",
+            "mechanism": "dead leaf cushion and buds close to the ground"
+          }
+        ]
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "claude_sonnet"
+        ]
+      }
+    },
+    {
+      "id": "macolla_de_escarcha.c2",
+      "trait": "Narrow, stiff, blue-grey leaves",
+      "links": [
+        "UV is stronger at height (F14) and wind is strong (F19)",
+        "A narrow, waxy, blue-grey leaf loses less water and reflects UV",
+        "Stiff leaves stand through snow loads and gales"
+      ],
+      "roots": [
+        "F14",
+        "F19"
+      ],
+      "play": "The leaves can be woven into cord for a nest or a net.",
+      "weakness": "Wax makes the leaf tough and low in nutrients; a hard winter leaves little for a grazer.",
+      "observe": [
+        "blue-grey leaves",
+        "a grass that stays after the snow",
+        "frost on the leaf edges"
+      ],
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Waxy, narrow leaves are standard on alpine grasses.",
+        "fixes": [
+          "Waxy, narrow leaves are standard on alpine grasses."
+        ],
+        "analogues": [
+          {
+            "organism": "Snow tussock (Chionochloa)",
+            "mechanism": "narrow waxy leaves in alpine wind"
+          }
+        ]
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "claude_sonnet"
+        ]
+      }
+    }
+  ],
+  "gameplay": {
+    "food_for": [
+      "gusano_ceniza",
+      "lanudo",
+      "zanco"
+    ],
+    "gift_item": "A mouthful of tussock",
+    "poison": {
+      "alkaloid": false,
+      "signal": "none"
+    },
+    "healing": null,
+    "cover": "low cover in a hollow",
+    "climbing": false,
+    "nest_material": "dry leaf for a nest",
+    "notes": "The main producer of the frost mesa."
+  },
+  "relations": [
+    {
+      "with": "lanudo",
+      "kind": "eaten_by",
+      "note": "Grazes the leaf; its horns clear the snow."
+    },
+    {
+      "with": "zanco",
+      "kind": "eaten_by",
+      "note": "Grazes the same tussock on the mesa."
+    }
+  ],
+  "generator": {
+    "growth_form": "grass",
+    "height_m": {
+      "min": 0.2,
+      "max": 0.6
+    },
+    "trunk": "A dense clump with a dead-leaf cushion",
+    "leaf": {
+      "type": "Narrow, stiff, waxy",
+      "size_cm": 30,
+      "arrangement": "In tufts"
+    },
+    "colour": {
+      "base": "Blue-grey green",
+      "overlay_rules": [
+        "Frost whitens the tips.",
+        "Straw-yellow in late summer."
+      ]
+    },
+    "placement": {
+      "slope": "Flat and gentle ground on the mesa",
+      "altitude_m": [
+        1500,
+        2000
+      ],
+      "wetness": "Moist and cold",
+      "soil": "Thin volcanic soil",
+      "coast_distance_m": [
+        2000,
+        4000
+      ],
+      "fog": "Tolerated",
+      "density": "Dense patches"
+    },
+    "seasonal": "Growth in the short summer; dormant under snow.",
+    "wind_response": "Leaves lie low; the clump is not moved."
+  },
+  "journal": [
+    {
+      "en": "It keeps its warmth in the middle."
+    }
+  ],
+  "observe": [
+    "a clump with dead leaf in the middle",
+    "frost on the tips"
+  ],
+  "secrets": [
+    "A ring of tussock marks a spring under the snow."
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5), atlas AT-2",
+      "what": "producer for the new habitat from atlas 4.4; a draft for the lore council to review"
+    }
+  ],
+  "niche": {
+    "trophic": "producer",
+    "role": "photosynthetic"
+  }
+}

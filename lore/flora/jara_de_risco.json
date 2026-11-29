@@ -1,0 +1,189 @@
+{
+  "schema": "cpore.plant/1",
+  "id": "jara_de_risco",
+  "name": {
+    "en": "Cliffcistus",
+    "es": "Jara de risco"
+  },
+  "world": "primigenia",
+  "status": "draft",
+  "growth_form": "shrub",
+  "habitats": [
+    "Canyon shelves and rock joints",
+    "Cliff ledges with a seep above",
+    "Scree fans at the foot of the walls"
+  ],
+  "summary": "A low, tough shrub, 0.3 to 1 m tall, that roots into joints in the andesite and holds a gum of resin on its small, leathery leaves. It lives on ledges where gales (F19) would strip a taller plant, and the gum fights drying and grazing. The canyon's grazers take the tips and the resin leaves a taste of pitch.",
+  "chains": [
+    {
+      "id": "jara_de_risco.c1",
+      "trait": "Rock-joint roots and a low, stiff shape",
+      "links": [
+        "Andesite is jointed and unstable (F9), and winter gales are strong (F19)",
+        "A low, stiff shrub with roots in a joint keeps its hold, and loses only its tips in a gale",
+        "A low shape also keeps it out of the worst of the wind"
+      ],
+      "roots": [
+        "F9",
+        "F19"
+      ],
+      "play": "A good grip for a climber: the stems can be held when a ledge crumbles, and the shrub shows where a wall is firm.",
+      "weakness": "A rockfall or a long gale tears it out with its joint; it cannot hold on loose scree.",
+      "observe": [
+        "roots wedged in a crack",
+        "bent stems on the windward side",
+        "new tips after a wet spell"
+      ],
+      "plausibility": {
+        "verdict": "plausible",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Shrubs rooted in rock joints with a low, wind-trimmed form are common on exposed cliffs.",
+        "fixes": [
+          "Shrubs rooted in rock joints with a low, wind-trimmed form are common on exposed cliffs."
+        ],
+        "analogues": [
+          {
+            "organism": "Cliff-dwelling dwarf shrubs (Saxifraga, Cistus)",
+            "mechanism": "rock-joint roots and a low form"
+          }
+        ]
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "claude_sonnet"
+        ]
+      }
+    },
+    {
+      "id": "jara_de_risco.c2",
+      "trait": "Resin gum on the leaves",
+      "links": [
+        "High UV on the upper walls (F14) and drying wind",
+        "A resin film cuts water loss and shields the leaf from UV",
+        "The same resin tastes bitter to a grazer that eats too much of one plant (F26)"
+      ],
+      "roots": [
+        "F14",
+        "F26"
+      ],
+      "play": "The gum can be used as glue or a fire starter and tells a grazer not to over-eat.",
+      "weakness": "Resin attracts dust and burns, and a fire on the wall takes a whole shelf.",
+      "observe": [
+        "shiny leaves in the sun",
+        "a pitch smell after rain",
+        "tips nibbled but not stripped"
+      ],
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Resin on leaves for UV and water is real (Cistus); the bitterness limits browsing but does not stop it.",
+        "fixes": [
+          "Resin on leaves for UV and water is real (Cistus); the bitterness limits browsing but does not stop it."
+        ],
+        "analogues": [
+          {
+            "organism": "Rock-rose (Cistus ladanifer)",
+            "mechanism": "resin gum on the leaves"
+          }
+        ]
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "claude_sonnet"
+        ]
+      }
+    }
+  ],
+  "gameplay": {
+    "food_for": [
+      "saltarroca"
+    ],
+    "gift_item": "A sticky tip for a creature that likes resin",
+    "poison": {
+      "alkaloid": false,
+      "signal": "a pitch smell and a shiny, sticky leaf"
+    },
+    "healing": null,
+    "cover": "low cover on a ledge",
+    "climbing": true,
+    "nest_material": "dry resinous twigs",
+    "notes": "A producer for the canyon; a hand-hold for a climber."
+  },
+  "relations": [
+    {
+      "with": "saltarroca",
+      "kind": "eaten_by",
+      "note": "Grazes the tips but does not strip a shrub."
+    }
+  ],
+  "generator": {
+    "growth_form": "shrub",
+    "height_m": {
+      "min": 0.3,
+      "max": 1.0
+    },
+    "trunk": "Several short woody stems from a root in a joint.",
+    "leaf": {
+      "type": "Small, leathery, resin-coated",
+      "size_cm": 2,
+      "arrangement": "Opposite pairs"
+    },
+    "colour": {
+      "base": "Dull green with a shiny resin sheen",
+      "overlay_rules": [
+        "Resin shines in sun.",
+        "Dust coats the leaf in dry weather."
+      ]
+    },
+    "placement": {
+      "slope": "Steep rock shelves and joints",
+      "altitude_m": [
+        100,
+        1400
+      ],
+      "wetness": "Dry, fed by seeps and fog",
+      "soil": "Thin soil in cracks",
+      "coast_distance_m": [
+        0,
+        4000
+      ],
+      "fog": "Tolerated",
+      "density": "Sparse, one per ledge"
+    },
+    "seasonal": "Evergreen; new tips after rain.",
+    "wind_response": "Stems lean away from the wind; roots hold."
+  },
+  "journal": [
+    {
+      "en": "It holds the wall with its roots."
+    }
+  ],
+  "observe": [
+    "a shrub wedged in a crack",
+    "resin shining on a leaf"
+  ],
+  "secrets": [
+    "A ledge with a dead shrub is no longer firm."
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5), atlas AT-2",
+      "what": "producer for the new habitat from atlas 4.4; a draft for the lore council to review"
+    }
+  ],
+  "niche": {
+    "trophic": "producer",
+    "role": "photosynthetic"
+  }
+}

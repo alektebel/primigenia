@@ -10,7 +10,7 @@
 - **Diet:** Carnivore: flesh of Cuarteta, Brújula, drifting carcass fragments, and salt-rich detritus.
 - **Active:** Dawn and dusk
 - **Predators:** sombra_de_la_marea
-- **Prey:** brujula, cuarteta
+- **Prey:** brujula, cuarteta, arponera
 
 ## Body
 
