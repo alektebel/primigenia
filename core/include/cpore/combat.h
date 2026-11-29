@@ -355,6 +355,8 @@ enum { CB_BAND_CLOSE = 0, CB_BAND_MID, CB_BAND_FAR };
 #define CB_MOM_DECAY       0.95f  /* a moving attack's carried speed x this per tick                 */
 #define CB_OVER_HIT        7      /* ticks of overshoot + wide turn after a moving hit (lab 0.7 s)    */
 #define CB_OVER_MISS       12     /* ... after a miss: the exposure (lab +0.5 s)                       */
+#define CB_CHASE_REACH     3.0f   /* play-1128 00ee08: extra reach (m) of a committed bite or dash by the player's side on a fleeing foe (the foe opens the gap during the wind-up; starting value, tests/test_flee.c) */
+#define CB_FLEE_BURST_TICKS 60    /* a wild creature's flee sprint burns its whole stamina in this many ticks (6 s), then it walks (starting value, tests/test_flee.c) */
 #define CB_LOB_REACH       16.0f  /* surface gap the far lob is thrown from (A174: spit reaches further; was 11 m; starting value, tests/test_faceoff.c) */
 #define CB_GLOB_K          1.8f   /* charged glob damage                                              */
 #define CB_JET_SPEED       26.0f  /* m/s of the jet (lab)                                             */
