@@ -41,6 +41,7 @@ typedef struct {
 
 /* Face-off layer starting values (docs/briefs/faceoff-3.md); every one is checked by tests/test_faceoff.c. */
 #define CB_FO_BOT_STALK_GAP     4.0f   /* surface gap a melee stalk circles at: the middle of the circle band (strike band edge about 2 m, circle band to 6 m) */
+#define CB_FO_BOT_SPIT_GAP      11.0f  /* play-1128 bd4ec3: the gap a wild spitter holds on the stage (a little over half the spit range: it throws from range; starting value, tests/test_spit.c) */
 #define CB_FO_BOT_STALK_SLACK   1.5f   /* the stalk band is the stalk gap plus this: patience counts down inside it only                */
 #define CB_FO_BOT_PATIENCE_LO   10     /* ticks of stalking before an attack attempt: territorial/greedy draw 10..25, timid/counter 25..40  */
 #define CB_FO_BOT_PATIENCE_MID  25

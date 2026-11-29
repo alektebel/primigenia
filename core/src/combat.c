@@ -846,12 +846,16 @@ void cp_combat_shift(CpCombatWorld *w, float dx, float dy)
     w->hash = cp_combat_hash(w);
 }
 
-/* surface gap from which a move launches; the far spit is a lob */
-static float cb_reach(const CpCombatCreature *c, int mv)
+/* the stage (the player's creature carries ctx_on CB_CTX_STAGE) throws every spit as a lobbed glob that flies for a while; arena duels keep the old rules */
+static int stage_mode(const CpCombatWorld *w) { return w->c[0].ctx_on == CB_CTX_STAGE; }
+/* surface gap from which a move launches: a spit on the stage is a long throw in every band, for any thrower (play-1128 bd4ec3) */
+static float move_reach(const CpCombatWorld *w, const CpCombatCreature *c, int mv)
 {
+    if (mv == CB_SPIT && stage_mode(w)) return CB_SPIT_RANGE;
     if (mv == CB_SPIT && c->ctx_on && c->vctx == CB_CTX_FAR) return CB_LOB_REACH;
     return CP_COMBAT_MOVES[mv].reach;
 }
+static float cb_reach(const CpCombatWorld *w, const CpCombatCreature *c, int mv) { return move_reach(w, c, mv); }
 
 /* play-1128 (note 00ee08, "if the creature runs away, I cant deal damage nor land attacks"): a fleeing creature can be caught.
  * - the player's side chases at a sprint at any gap (it used to walk once inside 6 m, slower than the runner), free like the far-band run-in;
@@ -1190,7 +1194,7 @@ static void plan(CpCombatWorld *w, int i, Disp *d)
         const CpCombatMove *m = &CP_COMBAT_MOVES[mv];
         dist = dir_to(c, t, &ux, &uy);
         float gap = dist - cp_combat_body_radius(&t->prof);
-        if ((m->flags&CB_F_GUARD) || gap <= cb_reach(c, mv) * 0.92f + chase_extra(w, c, t, m)) {
+        if ((m->flags&CB_F_GUARD) || gap <= cb_reach(w, c, mv) * 0.92f + chase_extra(w, c, t, m)) {
             int aligned = (c->fx * ux + c->fy * uy) >= cb_cos(m->arc * 0.25f);
             if (!aligned) { turn_toward(c, ux, uy); return; }
             if (c->cd[mv]) { turn_toward(c, ux, uy); return; }   /* recharging: hold the standing order */
@@ -1207,6 +1211,7 @@ static void plan(CpCombatWorld *w, int i, Disp *d)
             }
             if (c->stamina >= move_cost(c, mv)) {
                 begin_move(c, mv);
+                if (mv == CB_SPIT && stage_mode(w)) c->mctx = CB_CTX_FAR;   /* every stage spit is a lob: the state says so (the viewer picks the lob wind-up and drops its own cosmetic blob) */
                 if (layered(c)) { walk(w, i, d, c->fx, c->fy, c->mspd); c->mspd *= CB_MOM_DECAY; }   /* no stop on the launch tick */
             }
             else { turn_toward(c, ux, uy); ev_add(w, CB_EV_NO_STAMINA, i, i, mv, 0.0f); }
@@ -1329,7 +1334,7 @@ void cp_combat_preview(const CpCombatWorld *w, int atk, int move, int tgt, CpCom
     float ux, uy;
     float dist = dir_to(a, d, &ux, &uy);
     out->gap = dist - cp_combat_body_radius(&d->prof);
-    out->in_reach = out->gap <= m->reach;
+    out->in_reach = out->gap <= move_reach(w, a, move);
     out->in_arc = in_cone(a, ux, uy, dist, m->arc);
     HitEval e = eval_hit(w, a, d, move, out->gap);
     out->flank = e.flank; out->height = e.height;
@@ -1459,9 +1464,11 @@ static void apply_status(CpCombatWorld *w, int atk, int def, const CpCombatMove 
  * by marking the target hit; the arrival below is the real hit and goes through the same counter rules (a dodge in time avoids it). */
 static void proj_spawn(CpCombatWorld *w)
 {
+    const int stage = stage_mode(w);
     for (int i = 0; i < w->n; i++) {
         CpCombatCreature *c = &w->c[i];
-        if (!c->alive || !c->ctx_on || !c->mctx || c->move != CB_SPIT || c->phase != CB_PH_ACTIVE || c->ptick != 0) continue;
+        if (!c->alive || c->move != CB_SPIT || c->phase != CB_PH_ACTIVE || c->ptick != 0) continue;
+        if (!stage && (!c->ctx_on || !c->mctx)) continue;
         if (c->verb_target < 0 || c->verb_target >= w->n || !w->c[(int)c->verb_target].alive) continue;
         const int tg = c->verb_target;
         const CpCombatCreature *t = &w->c[tg];
@@ -1469,14 +1476,19 @@ static void proj_spawn(CpCombatWorld *w)
         for (int k = 0; k < CB_MAX_PROJ; k++) if (!w->proj[k].alive) { slot = k; break; }
         if (slot < 0) continue;
         const int far = c->mctx == CB_CTX_FAR;
-        const int kind = c->mhold ? (far ? CB_PROJ_LOB_CHARGED : CB_PROJ_GLOB) : (far ? CB_PROJ_LOB : CB_PROJ_JET);
-        const int fixed = kind == CB_PROJ_JET ? 0 : (kind == CB_PROJ_GLOB ? 8 : (kind == CB_PROJ_LOB ? 11 : 13));   /* ticks of flight: lab 0.81 / 1.12 / 1.27 s */
+        /* on the stage every spit is a lob (a glob you can follow with the eye) that flies by distance, at least CB_SPIT_MIN_TICKS */
+        const int kind = stage ? (c->mhold ? CB_PROJ_LOB_CHARGED : CB_PROJ_LOB)
+                               : (c->mhold ? (far ? CB_PROJ_LOB_CHARGED : CB_PROJ_GLOB) : (far ? CB_PROJ_LOB : CB_PROJ_JET));
+        const int fixed = stage ? 0 : (kind == CB_PROJ_JET ? 0 : (kind == CB_PROJ_GLOB ? 8 : (kind == CB_PROJ_LOB ? 11 : 13)));   /* ticks of flight: lab 0.81 / 1.12 / 1.27 s */
+        const float speed = stage ? CB_SPIT_SPEED : CB_JET_SPEED;
         float ax = t->x, ay = t->y;
         int ticks = fixed ? fixed : 1;
-        for (int pass = 0; pass < 2; pass++) {
+        for (int pass = 0; pass < 4; pass++) {
             if (!fixed) {
                 float dx = ax - c->x, dy = ay - c->y;
-                ticks = (int)(sqrtf(dx * dx + dy * dy) / (CB_JET_SPEED * CB_DT)) + 1;
+                ticks = (int)(sqrtf(dx * dx + dy * dy) / (speed * CB_DT)) + 1;
+                if (stage && ticks < CB_SPIT_MIN_TICKS) ticks = CB_SPIT_MIN_TICKS;
+                if (stage && ticks > CB_SPIT_MAX_TICKS) ticks = CB_SPIT_MAX_TICKS;
                 if (ticks > 30) ticks = 30;
             }
             ax = t->x + t->vx * (float)ticks * CB_DT;
