@@ -21,7 +21,7 @@
     "trophic": "apex_predator",
     "role": "apex_predator"
   },
-  "body": "A giant, translucent, pear-shaped gas bladder with a thick tunic, a colony of fused zooids that hangs below it and a bunch of very long, sticky tentacles. The bladder holds a light gas made by symbiotic microbes and gives the lift; the tentacles are collagen tethers with adhesive tips, so they hold and drag but do not lift by muscle. It follows the same wind corridor each evening. It is hard to fight, easy to flee in a calm, and its tether can carry a light, balanced rider across one gap. Relations: Alasucena and Chispilla: filtered and snared from its tentacles. Rondo: it catches fruit that falls beyond Rondo's reach. Garfio: cannot reach it, but eats what it drops.",
+  "body": "A giant, translucent, pear-shaped gas bladder with a thick tunic, a colony of fused zooids that hangs below it and a bunch of very long, sticky tentacles. The bladder holds a light gas made by symbiotic microbes and gives the lift; the tentacles are collagen tethers with adhesive tips, so they hold and drag but do not lift by muscle. It follows the same wind corridor each evening. It is hard to fight and easy to flee in a calm. A Globo that trusts you lowers its tentacles, lifts you and carries you along its evening route: that lift is an allowed giant stretch (A91, A203), not real biology. Relations: Alasucena and Chispilla: filtered and snared from its tentacles. Rondo: it catches fruit that falls beyond Rondo's reach. Garfio: cannot reach it, but eats what it drops.",
   "body_plan": {
     "symmetry": "biradial",
     "origin": "colonial siphonophore-like animal; a bladder zooid, feeding zooids and a central chain"
@@ -108,7 +108,7 @@
           "en": "Tether snare"
         },
         "role": "Control",
-        "effect": "Lets a tentacle down and sticks to what it touches; a small load is lifted, a larger one only dragged, and it can lift a light, balanced rider off the ground for a short ferry.",
+        "effect": "Lets a tentacle down and sticks to what it touches; a small load is lifted, a larger one only dragged. The same tentacles hold the rider it carries (globo.c4).",
         "numbers": {}
       },
       "weakness": "A sudden jerk or too much weight makes it let go at once, and a snagged tentacle tears; in wind it pulls them in and leaves the load.",
@@ -215,11 +215,12 @@
     },
     {
       "id": "globo.c4",
-      "trait": "A tough tunic that tolerates a light, calm rider",
+      "trait": "A tough tunic and tentacle cradle that lifts and carries a calm rider (A91 stretch, A203)",
       "links": [
-        "The bladder lifts only a light, balanced load, so a rider of the player's size works only if the animal lowers a tether from a perch and ferries across one gap, or the rider hangs and glides (gliding is cheap in thick air, F4)",
-        "A tough outer tunic spreads a load over many attachment points, as in animals that carry young",
-        "It tolerates a light cousin that does not frighten it, and a noisy or aggressive rider breaks the hold"
+        "Dense air (F4) gives more lift per volume of gas than Earth air, so a large bladder lifts more than its size suggests, and gliding off it is cheap",
+        "A tough outer tunic and many tentacle attachments spread a load over the whole colony, as in animals that carry their young",
+        "It tolerates a calm cousin that does not frighten it, and a noisy or aggressive rider breaks the hold",
+        "In the real world no gas bag of this size lifts an animal the player's size. Here the lift is an ALLOWED GIANT STRETCH (A91, A203): a Globo lifts the player and carries it along its route; the real basis is the siphonophore float and the load-spreading tunic"
       ],
       "roots": [
         "F4",
@@ -227,30 +228,31 @@
         "F27"
       ],
       "skill": {
-        "id": "globo.mount_ferry",
+        "id": "globo.lift_carry",
         "name": {
-          "en": "Mount"
+          "en": "Lift and carry"
         },
         "role": "Social",
-        "effect": "Lowers a tether from a canopy perch and ferries a calm, light rider across a gap or up to a ledge, then sets it down; a rider hangs under the bladder and glides on release.",
+        "effect": "Lowers its tentacles over a calm, trusted rider, lifts it off the ground and carries it along its evening route; the rider can let go at any point and glide down.",
         "numbers": {}
       },
-      "weakness": "Loud noise or aggression breaks the hold and drops the rider; the load limit is hard, and it carries nobody in a gale.",
+      "weakness": "Loud noise or aggression breaks the hold and drops the rider; it carries nobody in a gale or in a storm, and a burn on the bladder brings it down with its rider.",
       "observe": [
-        "the animal lowering a tether",
+        "the animal lowering its tentacles over you",
         "a pulse that slows to match the rider's",
-        "tentacles wrapped about the ankles"
+        "tentacles wrapped about the body as the ground falls away"
       ],
       "journal": {
-        "en": "It offers its back, when the wind lets it."
+        "en": "It lifted me like a seed and carried me over the valley."
       },
       "plausibility": {
         "verdict": "fixable",
-        "judge": "astrobio/got-species-2026-11-28",
-        "date": "2026-11-28",
-        "summary": "Council had the animal lift a player on its bladder (the mass does not work out); rebuilt as a ferry on a tether with a light rider, as in the review. The giant scale is the A91 stretch (atlas 4.1).",
+        "judge": "owner/A203",
+        "date": "2026-11-29",
+        "summary": "A203 (owner): Globo lifts and carries the player along its route, which overrides the tether ferry. This is an allowed giant stretch (A91), marked as the exception. Real basis: dense air (F4) and a siphonophore float with a load-spreading tunic; carrying a player-sized animal is the game stretch, not science.",
         "fixes": [
-          "Council had the animal lift a player on its bladder (the mass does not work out); rebuilt as a ferry on a tether with a light rider, as in the review. The giant scale is the A91 stretch (atlas 4.1)."
+          "Council had the animal lift a player on its bladder (the mass does not work out); rebuilt as a ferry on a tether with a light rider, as in the review. The giant scale is the A91 stretch (atlas 4.1).",
+          "Owner decision A203: the tether ferry is replaced by a full lift and carry along the route, marked as an A91 stretch."
         ],
         "analogues": [
           {
@@ -298,6 +300,11 @@
       "date": "2026-11-28",
       "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
       "what": "atlas design kept (A131-A133, atlas 4.1): gas-bag giant on a wind loop, lifts what is under its weight limit, can carry you; council's name 'Redoma' set aside; gas, tether, corridor and mount fixed from the review and astrobio"
+    },
+    {
+      "date": "2026-11-29",
+      "who": "Claude (Opus 5.5), plan/atlas-species",
+      "what": "A203: the tether ferry (globo.mount_ferry) becomes Lift and carry (globo.lift_carry): Globo lifts the player and carries it along its route, marked as an allowed giant stretch (A91) in c4 and the body"
     }
   ],
   "aliases": [
@@ -311,6 +318,6 @@
     "A young one rests in a canopy perch before its first loop"
   ],
   "moments": [
-    "At sunset a bladder lowers a tether to a perch; you step on, the world shrinks beneath you, and the copper sun sets over the islet as the evening star rises."
+    "At sunset a Globo lowers its tentacles over you; the ground falls away, the valley shrinks beneath you, and the copper sun sets over the islet as it carries you along its route."
   ]
 }
