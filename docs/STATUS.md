@@ -23,7 +23,7 @@ DESIGN is up to **A204**. **Main fails 4 `test_flora` recipe checks** (new lore 
 ## In flight
 - `sim/cr1-multifight` (from loop-lab-2): CR-1 multi-fighter. Done so far: core, lock-on, the raider nest defending 3 at a time (CP_STAGE_VERSION 7, snapshot 22).
 - Left: e2e seeds 7 and 42, turning the 19 "needs C" matrix scenarios into runnable ones, the pre-pass rerun and the cost per tick.
-- See the latest commit on the branch for the exact state.
+- Stopped at shutdown: **WIP a09540f5**. To rerun: first-loop e2e seeds 7/42, first-quest e2e, make test, devtools; then turn the 19 needs-C scenarios runnable and rerun the pre-pass.
 
 ## Next (in order)
 1. Owner tries and approves; then merge: info-card (fixes main), loop-lab-2, cr0, cr1, gallop, look (after the RTX check).
