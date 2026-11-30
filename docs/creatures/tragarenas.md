@@ -2,7 +2,7 @@
 
 # Tragarenas
 
-**Status: DRAFT** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `tragarenas` · aliases: the sand worm, dune mouth
+**Status: CANON** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `tragarenas` · aliases: the sand worm, dune mouth
 
 ## Niche
 

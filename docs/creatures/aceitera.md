@@ -2,7 +2,7 @@
 
 # Aceitera
 
-**Status: DRAFT** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `aceitera` · aliases: the oil bird, fulmar of the cliffs
+**Status: CANON** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `aceitera` · aliases: the oil bird, fulmar of the cliffs
 
 ## Niche
 

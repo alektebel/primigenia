@@ -2,7 +2,7 @@
 
 # Odrero
 
-**Status: DRAFT** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `odrero` · aliases: the water carrier, salt-licker
+**Status: CANON** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `odrero` · aliases: the water carrier, salt-licker
 
 ## Niche
 

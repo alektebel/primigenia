@@ -2,7 +2,7 @@
 
 # Cierzo
 
-**Status: DRAFT** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `cierzo` · aliases: the cryo stalker, frost wind
+**Status: CANON** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `cierzo` · aliases: the cryo stalker, frost wind
 
 ## Niche
 

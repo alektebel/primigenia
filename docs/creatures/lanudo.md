@@ -2,7 +2,7 @@
 
 # Lanudo
 
-**Status: DRAFT** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `lanudo` · aliases: the wool grazer, tussock sheep
+**Status: CANON** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `lanudo` · aliases: the wool grazer, tussock sheep
 
 ## Niche
 
