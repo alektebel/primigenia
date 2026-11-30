@@ -8,6 +8,7 @@ const Clouds := preload("res://game/island/clouds.gd")
 const SHOTS := {
 	"n1": {"cam": Vector3(-33.65, 55.83, 120.01), "rot": [-9.8, 39.2], "hour": 7.0},
 	"n2": {"cam": Vector3(-132.17, 51.93, -101.5), "rot": [-7.4, -18.8], "hour": 18.5},
+	"n4": {"cam": Vector3(-28.59, 70.1, 105.43), "rot": [-31.4, -108.5], "hour": 0.95},   # note 61de48: dark square patterns on the valley floor
 	"n3": {"cam": Vector3(-141.65, 31.7, 159.68), "rot": [-7.7, 104.5], "hour": 18.5},
 }
 

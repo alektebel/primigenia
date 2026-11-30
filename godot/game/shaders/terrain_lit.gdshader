@@ -67,7 +67,7 @@ vec4 look_at(vec2 xz) {
 
 // Level of the standing water in the 3 x 3 cells around xz (-1e5 when there is none). level_tex holds a routing level on land too (a few cm over the ground),
 // so a cell only counts as water when the level is LIT_WATER_MIN_DEPTH over its own ground.
-const float LIT_WATER_MIN_DEPTH = 0.15;
+const float LIT_WATER_MIN_DEPTH = 0.5;   // = TerrainData.is_pond: the routing level over dry valley floor is 0.15 to 0.5 m in scattered cells, which drew a grid of dark wet squares (look-1128)
 // Returns (level, distance in metres from xz to the nearest water cell's square). The distance lets the caller fade the wet band out, so a pond
 // does not leave a square of bank ground with straight edges where the 3 x 3 search ends (look-1128: the pale rectangles around isolated ponds).
 vec2 water_level_near(vec2 xz) {

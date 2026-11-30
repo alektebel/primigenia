@@ -7,6 +7,7 @@ const Commands := preload("res://devtools/console/commands_creature.gd")
 
 func run(t) -> void:
 	_test_blur_steps(t)
+	_test_no_dry_grid(t)
 	var game = Engine.get_main_loop().root.get_node_or_null("Game")
 	if not t.check(game != null, "Game autoload"):
 		return
@@ -50,3 +51,32 @@ func _test_blur_steps(t) -> void:
 				var o := (j * n + i) * 4 + 1
 				worst = maxi(worst, maxi(absi(int(out[o]) - int(out[o + 4])), absi(int(out[o]) - int(out[o + n * 4]))))
 		t.check(worst <= 102, "look map blur at %.1f m texels: no hard rectangle edge (largest step %d of 255)" % [texel, worst])
+
+
+# look-1128 (owner note 61de48): a grid of dark rounded rectangles over the valley floor. The terrain shader treated every cell whose routing level lay
+# LIT_WATER_MIN_DEPTH over its ground as standing water and darkened it (wet band, bed). The routing level over dry floor reaches 0.5 m in scattered
+# cells, so with 0.15 they showed as squares. The threshold must be the pond depth of TerrainData.is_pond, and along a 300 m line of the real island
+# no cell may pass it unless it is a pond or a river cell.
+func _test_no_dry_grid(t) -> void:
+	var src := FileAccess.get_file_as_string("res://game/shaders/terrain_lit.gdshader")
+	var re := RegEx.create_from_string("LIT_WATER_MIN_DEPTH = ([0-9.]+)")
+	var m := re.search(src)
+	if not t.check(m != null, "terrain_lit.gdshader declares LIT_WATER_MIN_DEPTH"):
+		return
+	var min_depth := float(m.get_string(1))
+	t.check(min_depth >= 0.5, "LIT_WATER_MIN_DEPTH (%.2f) is at least the pond depth, so dry floor never darkens as wet" % min_depth)
+	var TerrainCache = load("res://game/island/terrain_cache.gd")
+	var entry: Dictionary = TerrainCache.load_entry(TerrainCache.game_params(1))
+	if entry.is_empty():
+		return   # no cached island here: the threshold check above still holds
+	var data = load("res://game/island/terrain_data.gd").new()   # a local copy: the Game autoload's island stays as the other tests left it
+	data.setup(entry)
+	var bad := 0
+	for line_z in [105.0, 60.0, -40.0]:
+		var x := -150.0
+		while x < 150.0:
+			var k: int = data.cell_index(x, line_z)
+			if data.water_level[k] - data.height[k] > min_depth and not data.is_pond(k) and not data.is_river(k):
+				bad += 1
+			x += data.cell
+	t.eq(bad, 0, "no dry cell on three 300 m lines passes the standing-water test")
