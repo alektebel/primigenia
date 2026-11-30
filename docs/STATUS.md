@@ -9,9 +9,14 @@ Contains everything through the big merge (5947d2d8) plus the merged plans:
 - the lore for 15 creatures;
 - the species-first atlas rev 2 and VISION (A201, A204).
 
-DESIGN is up to **A204**. **Main fails 4 `test_flora` recipe checks** (new lore plants, no recipes); the fix is on `ui/info-card`.
+DESIGN is up to **A205**. **Main fails 4 `test_flora` recipe checks** (new lore plants, no recipes); the fix is on `ui/info-card`.
 
-## Finished branches waiting for the owner (try on the RTX, then merge)
+## Update 2026-11-30 evening
+- Merged to main: loop-lab-2, cr0-gallery, info-card, gallop, plan/growth-loop (A205).
+- **Finished, waiting for the owner:** `sim/cr1-multifight` 6ab7bebb (CR-1 multi-fighter; all gates green; the 19 needs-C scenarios run; 2-8 fighters 2-7 µs a tick); `game/song-world` e2710ab8 (open-world song duel: the creature engages, faces you and holds an 8 m ring; note highway; sing, listen, dance, show-off, mirror and bond-hop animations. island_soak stage 1 still uses keys 1-4, fix it); `look/fix-1128` 8f8c0ed6 (dark-square grid fixed: the wet-band threshold was 0.15 m, now 0.5 m; owner to re-check on the RTX); `plan/action-anims` ad6fd6f5 (73 actions, 23 exist; in-Godot action lab with 4 variants and a clip page; 3 owner questions).
+- Next: owner tries the song duel and CR-1, then merge; GL-0 growth paper curve; the action lab (social first); 3D creator renders for the canon cards (https://claude.ai/artifact/Wv8jZ2Q7tqs8RN8wViBkAG); FL3 raid on CR-1.
+
+## Finished branches waiting for the owner (older list) (try on the RTX, then merge)
 | Branch | What | Notes |
 |---|---|---|
 | `ui/info-card` 8fa16ef5 | A202 info card, top left: name, diet, friendship ring, temperament, Old-one badge (explicit list), weakness hint, "?" for unlearned facts, ES/EN | **Also fixes main's 4 flora failures.** Facts learned on the GDScript side for now (AT-3 part 2 puts them in C). Stills in docs/evidence/info-card/{en,es}/ |
