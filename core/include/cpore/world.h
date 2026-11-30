@@ -416,7 +416,7 @@ typedef struct {
 #define CP_FOE_RING_MIN 12.f        /* the queue circles between these radii */
 #define CP_FOE_RING_MAX 18.f
 #define CP_FOE_ROUT_HP .6f          /* on a rout the foes above this share of hp keep fighting */
-#define CP_FOE_TERRITORIAL_HP .25f  /* a territorial foe in a group leaves under this share of hp [S] */
+#define CP_FOE_TERRITORIAL_HP 0.f  /* a territorial foe in a group leaves under this share of hp [S] */
 enum { CP_FOE_LEFT_DIED, CP_FOE_LEFT_HP, CP_FOE_LEFT_ROUT, CP_FOE_LEFT_FAR, CP_FOE_LEFT_WARD };
 enum { CP_FOE_FREE, CP_FOE_JOINING, CP_FOE_FIGHTING };
 typedef struct {

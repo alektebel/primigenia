@@ -539,8 +539,8 @@ func provide() -> Dictionary:
 			_pending_social = null        # finished or rejected
 	if _pending_attack != null and active and st.get("combat", {}).has("roster"):
 		var t0: int = _pending_attack.target
-		if t0 != int(st.active) + 1 and t0 < st.entities.size() and bool(st.entities[t0].dead):
-			_pending_attack.target = int(st.active) + 1       # CR-1: the locked foe fell; the held attack goes on with the next one
+		if t0 != int(st.active) + 1 and (t0 >= st.entities.size() or bool(st.entities[t0].dead) or not in_roster(st, t0)):
+			_pending_attack.target = int(st.active) + 1       # CR-1: the locked foe fell or left; the held attack goes on with the foe the lock passed to
 	if _pending_attack != null:
 		var tgt: int = _pending_attack.target
 		if tgt >= st.entities.size() or st.entities[tgt].dead or (active and st.active + 1 != tgt and not in_roster(st, tgt)):
