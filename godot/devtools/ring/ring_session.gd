@@ -37,6 +37,7 @@ const PRESETS := [
 	# The loop lab (docs/plans/loop-lab.md): the same C world, two arenas. `family` = siblings of the player's body (FL7), `flags` = C debug flags.
 	{"id": "lab_fight", "label": "Loop lab: fight arena", "foes": [{"kind": "scout", "x": 0.0, "z": 14.0}], "how": "the raider scout; your two siblings join about 3 s after your first bite", "family": 2, "lab": "fight"},
 	{"id": "lab_song", "label": "Loop lab: song arena", "foes": [{"kind": "Rondo", "x": 0.0, "z": 12.0}], "how": "Tab, echo the phrase with 1-3, then U", "family": 3, "kin": 1, "lab": "song", "flags": 64},
+	{"id": "lab_matrix", "label": "Loop lab: fight matrix", "foes": [{"kind": "scout", "x": 0.0, "z": 14.0}], "how": "Tab next scenario, Shift+Tab previous", "family": 2, "lab": "matrix"},
 	{"id": "dummy", "label": "dummy", "foes": [{"kind": "dummy", "x": 0.0, "z": 8.0}], "how": "a body that never moves: every attack should land"},
 ]
 
@@ -47,6 +48,7 @@ var player_profile: Dictionary = {}
 var foes: Array = []                   # describe() + x, z, id (entity id)
 var foe_specs: Array = []              # the [{kind, x, z}] the world was built from (reset repeats it)
 var extra: Dictionary = {}             # loop lab: {family, nest}, passed to Foes.build
+static var matrix_start: Dictionary = {}     # fight matrix: {foes, extra, seed} the next load_preset("lab_matrix") builds
 var extra_flags := 0                   # loop lab: C debug flags OR-ed into the session flags (SONG_CALM)
 var selected := -1                     # entity id of the target
 var pending = null                     # {target, move}: the attack re-sent every tick (like stage_ui)
@@ -79,6 +81,9 @@ func start(p_genome: Dictionary, specs: Array, seed := 7, p_extra := {}) -> Stri
 		error = "the body has no combat profile: %s" % pr.error
 		return error
 	player_profile = pr.profile
+	if extra.has("player_profile"):
+		player_profile = player_profile.duplicate(true)
+		player_profile.merge((extra.player_profile as Dictionary).duplicate(true), true)       # the fight matrix: the attack set of the scenario (matrix_data.gd)
 	if stage != null and is_instance_valid(stage):
 		stage.free()
 	stage = StageWorld.new()
@@ -105,6 +110,9 @@ func start(p_genome: Dictionary, specs: Array, seed := 7, p_extra := {}) -> Stri
 		flags |= FLAG_INF_STAMINA
 	if flags != 0:
 		stage.debug_now({"op": DBG_FLAGS, "a": flags})
+	if extra.has("hp_share") and float(extra.hp_share) < 1.0:
+		stage.debug_now({"op": DBG_HEAL, "id": 0, "x": float(player_profile.hp) * float(extra.hp_share), "z": -1.0})       # an escape scenario starts hurt
+		stage.cur = stage.world.state()
 	selected = 1 if foes.size() > 0 else -1
 	pending = null
 	_was_active = false
@@ -138,6 +146,9 @@ func clear_counters() -> void:
 	attack_log = []
 
 func load_preset(id: String) -> String:
+	if id == "lab_matrix" and not matrix_start.is_empty():
+		preset_id = id
+		return start(genome, matrix_start.foes, int(matrix_start.get("seed", 1)), matrix_start.extra)       # a scenario of the fight matrix (arena_scene.gd sets matrix_start)
 	for p in PRESETS:
 		if p.id == id:
 			if p.has("needs") and not preset_available(id):

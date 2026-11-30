@@ -5,6 +5,7 @@ extends SceneTree
 const TESTS := [
 	"res://game/tests/test_first_loop_valley.gd",
 	"res://game/tests/test_first_loop.gd",
+	"res://game/tests/test_pack_everywhere.gd",
 	"res://game/tests/test_terrain.gd",
 	"res://game/tests/test_world.gd",
 	"res://game/tests/test_field.gd",

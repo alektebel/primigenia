@@ -159,9 +159,10 @@ static int fo_unit(const CpCombatWorld *w, int self, int foe, float *ux, float *
 }
 
 /* the surface gap a stalk circles at: a melee fighter's middle of the circle band, a ranged move's preferred reach */
-static float fo_stalk_gap(int m)
+static float fo_stalk_gap(const CpCombatWorld *w, int m)
 {
     if (m >= 0 && (CP_COMBAT_MOVES[m].flags & CB_F_RANGED)) {
+        if (m == CB_SPIT && w->c[0].ctx_on == CB_CTX_STAGE) return CB_FO_BOT_SPIT_GAP;   /* play-1128 bd4ec3: on the stage a spitter throws from range, it does not run in to the circle band */
         float g = CP_COMBAT_MOVES[m].reach * 0.75f;
         return g > 5.0f ? 5.0f : g;
     }
@@ -186,7 +187,7 @@ static int fo_stalk(CpBot *b, const CpCombatWorld *w, int self, int foe, float s
     float ux, uy, gap;
     if (!fo_unit(w, self, foe, &ux, &uy, &gap)) { memset(out, 0, sizeof(*out)); out->verb = CB_V_IDLE; return 1; }
     float band = stalk_gap + CB_FO_BOT_STALK_SLACK;
-    if (band > CB_FO_CIRCLE_GAP) band = CB_FO_CIRCLE_GAP;
+    if (band > CB_FO_CIRCLE_GAP && stalk_gap <= CB_FO_CIRCLE_GAP) band = CB_FO_CIRCLE_GAP;
     if (gap > band) return fo_heading(out, foe, ux, uy, 1.0f, 0.0f);          /* the run-in */
     if (b->stalk_t < 0) {
         int lo = b->patience_lo, n = b->patience_n;
@@ -220,12 +221,12 @@ static int fo_engage(CpBot *b, const CpCombatWorld *w, int self, int foe, int m,
         return fo_stalk(b, w, self, foe, CB_FO_BOT_STALK_GAP, out);
     }
     const CpCombatMove *mv = &CP_COMBAT_MOVES[m];
-    const float sg = fo_stalk_gap(m);
+    const float sg = fo_stalk_gap(w, m);
     if (!b->fo_atk) {
         /* not yet decided to attack: stalk while the patience lasts (it only counts inside the stalk band; a run-in is not a stalk) */
         float ux, uy, gap;
         fo_unit(w, self, foe, &ux, &uy, &gap);
-        float band = sg + CB_FO_BOT_STALK_SLACK; if (band > CB_FO_CIRCLE_GAP) band = CB_FO_CIRCLE_GAP;
+        float band = sg + CB_FO_BOT_STALK_SLACK; if (band > CB_FO_CIRCLE_GAP && sg <= CB_FO_CIRCLE_GAP) band = CB_FO_CIRCLE_GAP;
         const int fb = cp_combat_fo_band(w, self);
         const int in_face = fb == CB_FOB_GRAPPLE || fb == CB_FOB_STRIKE;      /* a foe inside the strike band is answered at once: nothing to stalk */
         if (!in_face && (gap > band || b->stalk_t != 0)) { b->side_st = 0; return fo_stalk(b, w, self, foe, sg, out); }

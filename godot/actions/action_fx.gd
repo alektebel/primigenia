@@ -33,9 +33,11 @@ static func spit_blob(parent: Node, from: Vector3, to: Vector3, flight: float, s
 const KIND_ARC := [0.06, 0.22, 0.45, 0.5]       # apex height as a share of the distance
 const KIND_SIZE := [0.7, 1.5, 1.1, 1.7]
 static func shot(parent: Node, from: Vector3, to: Vector3, flight: float, size: float, kind: int) -> Node3D:
+	# play-1128 note bd4ec3 ("spit should be visible"): a glob the size of a fist, a green trail of drips behind it, and a splash where it lands,
+	# whether it hits or misses (the C sim decides the hit at that same moment: the flight time is the C `projectile` event's ticks).
 	var m := MeshInstance3D.new()
 	var s := SphereMesh.new()
-	s.radius = clampf(0.08 * size * KIND_SIZE[clampi(kind, 0, 3)], 0.04, 0.5)
+	s.radius = clampf(0.2 * size * KIND_SIZE[clampi(kind, 0, 3)], 0.11, 0.5)
 	s.height = s.radius * 2.0
 	s.radial_segments = 12
 	s.rings = 6
@@ -50,12 +52,35 @@ static func shot(parent: Node, from: Vector3, to: Vector3, flight: float, size: 
 	m.top_level = true
 	parent.add_child(m)
 	m.global_position = from
-	var arc: float = KIND_ARC[clampi(kind, 0, 3)] * from.distance_to(to)
+	var trail := CPUParticles3D.new()
+	var drop := SphereMesh.new()
+	drop.radius = s.radius * 0.35
+	drop.height = drop.radius * 2.0
+	drop.radial_segments = 6
+	drop.rings = 3
+	drop.material = mat
+	trail.mesh = drop
+	trail.amount = 18
+	trail.lifetime = 0.45
+	trail.local_coords = false
+	trail.direction = Vector3.DOWN
+	trail.spread = 25.0
+	trail.initial_velocity_min = 0.1
+	trail.initial_velocity_max = 0.5
+	trail.gravity = Vector3(0, -3.0, 0)
+	trail.scale_amount_min = 0.5
+	trail.scale_amount_max = 1.0
+	trail.emitting = true
+	m.add_child(trail)
+	var arc: float = clampf(maxf(KIND_ARC[clampi(kind, 0, 3)], 0.18) * from.distance_to(to), 0.4, 3.0)   # every spit is an arc you can follow (the jet included), never a rocket to the sky at 18 m
 	var tw := m.create_tween()
 	tw.tween_method(func(u: float) -> void:
 		if is_instance_valid(m):
 			m.global_position = from.lerp(to, u) + Vector3.UP * (4.0 * arc * u * (1.0 - u)), 0.0, 1.0, maxf(flight, 0.03))
-	tw.tween_callback(m.queue_free)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(m) and parent.is_inside_tree():
+			acid_sizzle(parent, to, maxf(size, 0.6), false)
+		m.queue_free())
 	return m
 
 ## Acid on a body: a green fizz of bubbles and a wisp of vapour rising from the hit point (cosmetic, frees itself).

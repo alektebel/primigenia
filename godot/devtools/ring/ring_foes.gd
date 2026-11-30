@@ -95,7 +95,7 @@ static func build(player_profile: Dictionary, foes: Array, seed := 7, extra := {
 	setup.wild = []
 	var listed: Array = []
 	for f in foes:
-		var d := describe(str(f.kind))
+		var d: Dictionary = (f as Dictionary).duplicate(true) if bool(f.get("matrix", false)) else describe(str(f.kind))     # the fight matrix hands a resolved foe (devtools/arena/matrix_data.gd)
 		d["x"] = float(f.x)
 		d["z"] = float(f.z)
 		listed.append(d)

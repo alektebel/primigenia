@@ -551,7 +551,7 @@ func _actions_begin(island) -> Dictionary:
 	var w = island.hosts[1]
 	check(p.driver.layer != null and w.driver.layer != null, "both creatures have an action layer (%s, %s)" % [p.driver.layer != null, w.driver.layer != null])
 	check(island.stage.process_priority < 0, "the world ticks before the actors read it (process_priority %d)" % island.stage.process_priority)
-	var st := {"impacts": {0: [], 1: []}, "hits": {0: [], 1: []}, "wind": {"n": 0, "bad": 0, "seen": 0}, "ids": {}}
+	var st := {"impacts": {0: [], 1: []}, "hits": {0: [], 1: []}, "wind": {"n": 0, "bad": 0, "seen": 0}, "ids": {}, "allies": 0}
 	p.driver.layer.action_event.connect(func(n: String, _d: Dictionary) -> void:
 		if n == "impact": st.impacts[0].append(Engine.get_process_frames()))
 	w.driver.layer.action_event.connect(func(n: String, _d: Dictionary) -> void:
@@ -559,7 +559,10 @@ func _actions_begin(island) -> Dictionary:
 	game.combat_events.connect(func(evs: Array) -> void:
 		for e in evs:
 			if int(e.type) == 1:
-				st.hits[int(e.a)].append(Engine.get_process_frames()))
+				if st.hits.has(int(e.a)):
+					st.hits[int(e.a)].append(Engine.get_process_frames())
+				else:
+					st["allies"] += 1)       # the pack's siblings fight beside the player too (fighter ids 2+)
 	var names := ["bite", "charge", "guard", "spit", "tail_strike", "dodge"]
 	st["cb"] = func() -> void:
 		for id in p.driver.layer.current_ids():
@@ -588,7 +591,7 @@ func _actions_end(island, st: Dictionary) -> void:
 	print("== actions (G77): checks")
 	var n_player: int = st.hits[0].size()
 	var n_enemy: int = st.hits[1].size()
-	check(n_player >= 2, "the player's attacks landed %d times, the enemy's %d" % [n_player, n_enemy])
+	check(n_player + int(st.allies) >= 2, "the player's side landed %d times (%d by its pack), the enemy's %d" % [n_player + int(st.allies), int(st.allies), n_enemy])
 	var worst := 0
 	var matched := 0
 	var last_frame := 0
@@ -640,9 +643,11 @@ func _actions_end(island, st: Dictionary) -> void:
 			if int(parsed.inputs[i].get("jump", 0)) != 0:
 				w2.jump()
 			if w2.step(parsed.inputs[i]) != hs[i]:
+				print("REPLAY MISMATCH at %d of %d (snapshot %d bytes, tick %d, debug ops %d, field %s)" % [i, hs.size(), game.stage.start_snapshot.size(), int(w2.state().tick), dbg.size(), not parsed.field.is_empty()])
 				replay_ok = false
 				break
 	else:
+		print("REPLAY PARSE FAILED: ", parsed.get("error", "?"))
 		replay_ok = false
 	check(replay_ok, "determinism: replaying the session log in a fresh C world gives the same hashes with the action layer on")
 	# a cosmetic action from the abilities goes nowhere near C
@@ -785,7 +790,9 @@ func _studio_and_back() -> void:
 	studio._on_exit()
 	check(await until(func(): return _scene_is("main_menu.gd"), 600), "the studio returns to the menu")
 	var g: Dictionary = game.player_genome()
-	check(g.get("name", "") == "Wire Test" and g.parts.size() == before_parts + 1, "Play will use the saved genome (%s, %d parts)" % [g.get("name", ""), g.parts.size()])
+	# play-1128 note 2b9ab0: the saved Merodeador body is 3 m, past the starting size, so Play starts from the starter instead (a smaller
+	# saved creature is used as is; "Jugar con esta criatura" in the studio still plays the creature it shows)
+	check(game.oversize_start(game._read_genome(path)) and not game.oversize_start(g), "Play starts from a starting-size body when the saved creature is oversize (%s, %d parts)" % [g.get("name", ""), g.parts.size()])
 	var dev_node = game.get_node_or_null("/root/Dev")
 	var dev_was: bool = dev_node != null and dev_node.enabled
 	if dev_node != null:
@@ -795,8 +802,11 @@ func _studio_and_back() -> void:
 	await frames(5)
 	var host = current_scene.hosts[0]
 	# A25: a new run starts from the saved creature's body but with the starter parts only (pico, pata, ojo)
-	var starter_only: bool = host.body.genome.parts.all(func(p): return p.type in ["pico", "pata", "ojo"])
-	check(host.body.genome.get("name", "") == "Wire Test" and starter_only, "the stage creature is the saved genome with starter parts (%d parts)" % host.body.genome.parts.size())
+	var own_types := ["pico", "pata", "ojo"]
+	for sp in game._read_genome(game.STARTER_FILES.b_runner).parts:    # the starting body keeps its own details (A25)
+		own_types.append(sp.type)
+	var starter_only: bool = host.body.genome.parts.all(func(p): return p.type in own_types)
+	check(host.body.genome.get("name", "") == g.get("name", "?") and starter_only, "the stage creature is the starting body with starter parts (%d parts)" % host.body.genome.parts.size())
 	check(host.driver.controller != null and host.driver.problems.is_empty(), "the edited creature is still driven by locomotion")
 	await sim_ticks(20)
 	# brief creature-fixes 5: the built island pieces are kept between scene changes; "Jugar con esta criatura" saves and enters with them

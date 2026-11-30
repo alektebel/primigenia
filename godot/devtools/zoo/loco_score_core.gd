@@ -19,6 +19,8 @@ const SOLE := 0.6                    # the rig's sole sits width * SOLE under th
 const SCEN := {
 	"walk":   {"course": "figure8", "run": 1.0, "want": [], "skip": 40, "ticks": 240},
 	"gallop": {"course": "figure8", "run": 1.8, "want": [], "skip": 40, "ticks": 240},
+	"jog":    {"course": "uturn", "run": 1.8, "want": [], "skip": 6, "ticks": 200},   # the default run on a straight lane (~6 m/s); like sprint, not in SCENARIOS
+	"sprint": {"course": "uturn", "run": 1.8, "sprint": true, "want": [], "skip": 6, "ticks": 200},   # Shift held (~9 m/s); not in SCENARIOS, ask for it by name
 	"turn":   {"course": "uturn",   "run": 1.0, "want": [], "skip": 0, "ticks": 420},
 	"climb":  {"course": "ramps",   "run": 1.0, "want": ["climb", "stalled (too steep)", "slide"], "skip": 0, "ticks": 240},
 	"steps":  {"course": "steps",   "run": 1.0, "want": [], "skip": 0, "ticks": 230},
@@ -109,6 +111,7 @@ static func run_case(parent: Node, body: String, scenario: String, ticks_overrid
 	z.morph_ids = [body]
 	z.course_name = cfg.course
 	z.run_speed = cfg.run
+	z.sprint = bool(cfg.get("sprint", false))
 	parent.add_child(z)
 	z.build()
 	z.set_process(false)             # we drive the ticks and the rig by hand
