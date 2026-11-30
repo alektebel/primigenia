@@ -9,7 +9,7 @@ python3 -B -m unittest discover -s tools/growth -v
 
 The default input is `docs/plans/growth-curve.json`. Outputs are
 `docs/evidence/growth/{curve.md,curve.svg,ledger.csv}`. The report is also printed.
-Exit status: **0** all rules pass; **1** modeled rules break (currently expected);
+Exit status: **0** all rules pass; **1** modeled rules break;
 **2** malformed/missing input. For experiments, use
 `--data /tmp/candidate.json --output-dir /tmp/candidate-evidence`.
 
@@ -34,7 +34,7 @@ Input schema v1:
   are flagged. The 62 secret/recipe-clue finds are provisional authored medium
   rewards, not verified map content. Facts/calls alone are small rewards.
 
-Thresholds are explicitly proposed [S], fitted to hunter income at the five
+Thresholds are explicitly proposed [S], fitted to common hunter/befriender income at the five
 nominal targets. Original plan guesses are retained in `plan_threshold`.
 The two paths use the same encounters, tiers, exploration and mixed prologue.
 No parity compensation is invented. DNA parity is difference / smaller total;
@@ -47,3 +47,8 @@ ceiling, not a simultaneous recruitment count. New verbs are possible choices,
 not a claim that the example combat body can wear every travel/voice organ.
 The tool assumes immediate nest access and reports earliest threshold unlocks.
 Paper results do not replace bot tests, performance gates or owner approval.
+
+A206 retunes kill/carcass to 12/6 and bond/recruit to 6/12 DNA [S].
+The optional `calibration.before` snapshot preserves pre-A206 source values,
+thresholds, unlocks, entry libraries and totals for report/SVG comparison tables;
+it does not affect rule evaluation. Default input now passes all 77 checks.

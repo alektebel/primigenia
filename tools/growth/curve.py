@@ -10,6 +10,7 @@ import json
 import math
 from pathlib import Path
 import sys
+import textwrap
 
 ROOT = Path(__file__).resolve().parents[2]
 PATHS = ('hunter', 'befriender')
@@ -202,24 +203,52 @@ def evaluate(data):
     return {'checks':checks,'paths':results,'gaps':gap_sets,'event_times':event_times}
 
 
+def calibration_tables(data, result):
+    """Historical evidence only; never used to evaluate the curve."""
+    if 'calibration' not in data:
+        return []
+    before=data['calibration']['before']
+    lines=['## Before / after — A206', '', data['calibration']['decision'], '',
+           f'Rule breaks: **{before["failures"]} → {sum(not c["passed"] for c in result["checks"])}**. Part arrivals, encounter counts, opening milestones and acceptance tolerances are unchanged.', '',
+           '| Stage | Target min | Threshold before → after | Unlock H / B before → after | Entry library H / B before → after | Library target |',
+           '|---|---:|---|---|---|---|']
+    for i,s in enumerate(data['stages']):
+        old_unlock=' / '.join(str(before['paths'][p]['unlocks'][i]) for p in PATHS)
+        new_unlock=' / '.join(str(result['paths'][p]['unlocks'][i]) for p in PATHS)
+        old_library=' / '.join(str(before['paths'][p]['entry_libraries'][i]) for p in PATHS)
+        new_library=' / '.join(str(next(r['parts_owned'] for r in result['paths'][p]['ledger'] if r['minute']==result['paths'][p]['unlocks'][i])) for p in PATHS)
+        lines.append(f'| {s["id"]} | {s["target_min"]} | {before["thresholds"][i]} → {s["lifetime_dna_threshold"]} | {old_unlock} → {new_unlock} | {old_library} → {new_library} | {s["parts_owned_target"][0]}–{s["parts_owned_target"][1]} |')
+    lines += ['', '| Path | Lifetime DNA before | Lifetime DNA after |', '|---|---:|---:|']
+    for p in PATHS:
+        lines.append(f'| {p} | {before["paths"][p]["total"]} | {result["paths"][p]["total"]} |')
+    lines += ['', '### Per-source DNA: starting values for the C table', '',
+              '| Source | Before | Final [S] | Scaling |', '|---|---:|---:|---|']
+    for source,value in data['dna_sources'].items():
+        scaling='× tier (1 / 2 / 3 / 5)' if source in data['source_rules']['tiered'] else 'flat'
+        lines.append(f'| {source} | {before["dna_sources"][source]} | {value} | {scaling} |')
+    lines += ['', 'A206 starting choice: kill + carcass rises from 9 to 18 × tier; bond + recruit falls from 28 to 18 × tier, near their 18.5 midpoint with integer rewards. Both individual hunting rewards rise and both social rewards fall. Total-DNA parity improves from 93.4% to 0%; S3–S6 stage-time parity improves from 56.1%/68.5%/86.0%/83.2% to 0%. Thresholds fit the new common income; later social entry now has time to accumulate the existing parts. No extra part grants are needed.', '']
+    return lines
+
+
 def report(data, result):
     failed=sum(not c['passed'] for c in result['checks'])
     lines=['# GL-0 paper growth curve','',f'**{failed} rule breaks; {len(result["checks"])-failed} checks pass. Owner tracker confirmation pending.**','',
            '474 min / 7.9 h main path is an authored hypothesis, not a measured playthrough. All unlabeled numbers below are starting values [S] for GL-B1/B2/B3 and owner validation.',
-           '', 'Inputs: [growth-curve.json](../../plans/growth-curve.json). Sources: [growth-loop §§1–5](../../plans/growth-loop.md), [DESIGN A194/A205](../../DESIGN.md).',
+           '', 'Inputs: [growth-curve.json](../../plans/growth-curve.json). Sources: [growth-loop §§1–5](../../plans/growth-loop.md), [DESIGN A194/A205/A206](../../DESIGN.md) (A206 read from main).',
            '', 'Run: `python3 tools/growth/curve.py` (0 pass, 1 rule breaks, 2 invalid input). No third-party dependencies.',
            '', '## Body curve','', '| Stage | Target min | Lifetime threshold [S] | Original plan threshold | Hunter unlock | Befriender unlock | Budget | Library target at entry | Pack capacity | DNA/min H / B [S] |',
            '|---|---:|---:|---:|---:|---:|---:|---|---:|---|']
     for i,s in enumerate(data['stages']):
         lines.append(f'| {s["id"]} {s["name"]} | {s["target_min"]} | {s["lifetime_dna_threshold"]} | {s["plan_threshold"]} | {result["paths"]["hunter"]["unlocks"][i]} | {result["paths"]["befriender"]["unlocks"][i]} | {s["parts_budget"]} | {s["parts_owned_target"][0]}–{s["parts_owned_target"][1]} | {s["pack_capacity"]} | {s["dna_per_min_assumption"]["hunter"]:.2f} / {s["dna_per_min_assumption"]["befriender"]:.2f} |')
-    lines += ['', 'Thresholds fit the hunter ledger at the five target marks; they replace, rather than silently retain, §2.2’s unmeasured threshold guesses. Unlock is the earliest threshold crossing, with an available nest assumed. DNA/min is derived over each nominal stage interval, not added again as income. Spending uses balance only; part swaps do not evolve or reset companions. Every stage-up resets actual companions to 3; capacity is a separate proposed ceiling.', '', '## Verbs, reach and difficulty','', '| Stage | New verbs | Cumulative reachable species (nominal route) | Intended easy/fair/hard/flee |','|---|---|---|---|']
+    lines += [''] + calibration_tables(data,result)
+    lines += ['', 'Thresholds fit the common hunter/befriender ledger at the five target marks; they replace, rather than silently retain, §2.2’s unmeasured threshold guesses. Unlock is the earliest threshold crossing, with an available nest assumed. DNA/min is derived over each nominal stage interval, not added again as income. Spending uses balance only; part swaps do not evolve or reset companions. Every stage-up resets actual companions to 3; capacity is a separate proposed ceiling.', '', '## Verbs, reach and difficulty','', '| Stage | New verbs | Cumulative reachable species (nominal route) | Intended easy/fair/hard/flee |','|---|---|---|---|']
     for s in data['stages']:
         lines.append(f'| {s["id"]} | {"; ".join(s["new_verbs"])} | {"; ".join(s["species_reachable"])} | {"/".join(str(s["difficulty_mix"][k]) for k in ("easy","fair","hard","must_flee"))} |')
     lines += ['',f'Late army relief begins at minute {data["late_army"]["minute"]} [S]: 60/25/10/5. These are intended scenario proportions, not measured win rates or the distribution of the 20 selected successful encounters. A194 needs the fight matrix; pack capacities above 5 need A186 performance/readability evidence.', '', '## DNA sources and parity','', '| Path | Lifetime DNA | Balance after purchases | Final parts owned | Source totals |','|---|---:|---:|---:|---|']
     for path in PATHS:
         r=result['paths'][path]
         lines.append(f'| {path} | {r["total"]} | {r["balance"]} | {r["parts_owned"]} | '+', '.join(f'{k}={v}' for k,v in sorted(r['sources'].items()))+' |')
-    lines += ['', 'Same encounters, same tier, same shared exploration and fixed prologue. Hunter chooses kill + carcass; befriender chooses bond + recruit. The fixed prologue includes both a kill and a bond on both paths. Sources are explicit counts × base reward × tier (only kill/carcass/bond/recruit scale). New facts and sightings are one-time shared rewards. Repeat calls after fact 150 grant no DNA.', '', 'Raw per-encounter DNA is 9×tier vs 28×tier. This paper curve intentionally exposes that mismatch: no hidden balancing grant or altered accepted reward is applied. Recruitment frequency and action duration need GL-B3 measurement before changing rewards. First-bond signatures are symbolic and species-specific; kill-table parts are symbolic separate allocations.', '', '## Reward schedule and gaps','', 'Gap histograms include time from start to first event and last event to finish. Simultaneous events count once. Medium-or-big defines “something new”; DNA-only pops cannot conceal a novelty drought. Small-progress cadence includes every reward size. Exclusive size histograms are shown separately.', '', '| Stream | Events (unique minutes) | Max gap min | Gap histogram min: count |','|---|---:|---:|---|']
+    lines += ['', 'Same encounters, same tier, same shared exploration and fixed prologue. Hunter chooses kill + carcass; befriender chooses bond + recruit. The fixed prologue includes both a kill and a bond on both paths. Sources are explicit counts × base reward × tier (only kill/carcass/bond/recruit scale). New facts and sightings are one-time shared rewards. Repeat calls after fact 150 grant no DNA.', '', 'A206 balances explicit source rewards at 18×tier for either encounter path; no hidden balancing grant is applied. Recruitment frequency and action duration still need GL-B3 measurement. First-bond signatures are symbolic and species-specific; kill-table parts are symbolic separate allocations.', '', '## Reward schedule and gaps','', 'Gap histograms include time from start to first event and last event to finish. Simultaneous events count once. Medium-or-big defines “something new”; DNA-only pops cannot conceal a novelty drought. Small-progress cadence includes every reward size. Exclusive size histograms are shown separately.', '', '| Stream | Events (unique minutes) | Max gap min | Gap histogram min: count |','|---|---:|---:|---|']
     for key,values in result['gaps'].items():
         hist={}
         for v in values:
@@ -236,12 +265,13 @@ def report(data, result):
 
 
 def svg(data, result):
-    width,height=1200,650; left,right,top,bottom=80,35,65,155
+    tables=[line for paragraph in calibration_tables(data,result) for line in (textwrap.wrap(paragraph.lstrip('# '),width=165) or [''])]
+    width,height=1200,650+len(tables)*22; left,right,top,bottom=80,35,65,155
     plot_w=width-left-right; plot_h=height-top-bottom
     ymax=max(1,max(r['total'] for r in result['paths'].values()))*1.1
     x=lambda t:left+t/data['duration_min']*plot_w
     y=lambda v:top+plot_h-v/ymax*plot_h
-    out=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">', '<title id="title">GL-0 lifetime DNA over 474 minutes</title>', '<desc id="desc">Hunter and befriender DNA, stage unlock markers and reward event strips. Unmeasured paper assumptions; parity failures listed in curve.md.</desc>', '<rect width="100%" height="100%" fill="#fff"/>', '<g font-family="sans-serif" font-size="13" fill="#202b33">', '<text x="80" y="27" font-size="20">GL-0 · lifetime DNA · paper assumptions [S]</text>']
+    out=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">', '<title id="title">GL-0 lifetime DNA over 474 minutes</title>', '<desc id="desc">Hunter and befriender DNA, stage unlock markers and reward event strips. Unmeasured paper assumptions; A206 before/after tables and starting DNA values below; full checks in curve.md.</desc>', '<rect width="100%" height="100%" fill="#fff"/>', '<g font-family="sans-serif" font-size="13" fill="#202b33">', '<text x="80" y="27" font-size="20">GL-0 · lifetime DNA · paper assumptions [S]</text>']
     for tick in range(0,481,60):
         if tick>data['duration_min']: continue
         out += [f'<path d="M{x(tick):.1f} {top}V{top+plot_h}" stroke="#e1e6e9"/>',f'<text x="{x(tick):.1f}" y="{top+plot_h+23}" text-anchor="middle">{tick}</text>']
@@ -265,6 +295,8 @@ def svg(data, result):
         out.append(f'<text x="{left-10}" y="{yy+4}" text-anchor="end">{size}</text>')
         for t in sorted(set(result['event_times'][size])):
             out.append(f'<path d="M{x(t):.1f} {yy-6}v12" stroke="{color}" stroke-width="2"><title>{size} reward: {t:g} min</title></path>')
+    for i,line in enumerate(tables):
+        out.append(f'<text x="30" y="{675+i*22}" font-family="monospace" font-size="11">{escape(line)}</text>')
     out += ['</g></svg>']
     return '\n'.join(out)+'\n'
 
@@ -284,7 +316,7 @@ def main(argv=None):
     (args.output_dir/'curve.svg').write_text(svg(data,result))
     with (args.output_dir/'ledger.csv').open('w',newline='') as stream:
         fields=['path']+list(result['paths']['hunter']['ledger'][0])
-        writer=csv.DictWriter(stream,fieldnames=fields); writer.writeheader()
+        writer=csv.DictWriter(stream,fieldnames=fields,lineterminator="\n"); writer.writeheader()
         for path in PATHS:
             for row in result['paths'][path]['ledger']: writer.writerow({'path':path,**row})
     print(content)

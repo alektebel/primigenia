@@ -2,7 +2,7 @@
   "schema_version": 1,
   "duration_min": 474,
   "provenance": {
-    "accepted": "docs/DESIGN.md A205 (lifetime DNA, free nest swaps, signature-only bonds, parity); A194 (intended difficulty)",
+    "accepted": "docs/DESIGN.md A206 (owner 2026-12-01; meet-in-the-middle DNA balance, read from main); A205 (lifetime DNA, free nest swaps, signature-only bonds, parity); A194 (intended difficulty)",
     "plan": "docs/plans/growth-loop.md §§1.2–2.4, 3.3–5.2",
     "assumptions": "All schedule rows, proposed thresholds, purchases, encounter tiers and content allocations are [S], for GL-B1/B2/B3 and owner validation; no bot measurements.",
     "limitations": [
@@ -28,10 +28,10 @@
     "main_path_max_min": 600
   },
   "dna_sources": {
-    "kill": 6,
-    "carcass": 3,
-    "bond": 8,
-    "recruit": 20,
+    "kill": 12,
+    "carcass": 6,
+    "bond": 6,
+    "recruit": 12,
     "seen": 3,
     "fact": 2,
     "escape": 10,
@@ -117,15 +117,15 @@
         "Coloso"
       ],
       "dna_per_min_assumption": {
-        "hunter": 9.181818,
-        "befriender": 9.181818
+        "hunter": 9.090909,
+        "befriender": 9.090909
       }
     },
     {
       "id": "S2",
       "name": "Juvenile",
       "target_min": 11,
-      "lifetime_dna_threshold": 101,
+      "lifetime_dna_threshold": 100,
       "plan_threshold": 100,
       "parts_budget": 6,
       "parts_owned_target": [
@@ -157,15 +157,15 @@
         "Acechalunas"
       ],
       "dna_per_min_assumption": {
-        "hunter": 2.703704,
-        "befriender": 3.759259
+        "hunter": 3.203704,
+        "befriender": 3.203704
       }
     },
     {
       "id": "S3",
       "name": "Wanderer",
       "target_min": 65,
-      "lifetime_dna_threshold": 247,
+      "lifetime_dna_threshold": 273,
       "plan_threshold": 400,
       "parts_budget": 8,
       "parts_owned_target": [
@@ -203,15 +203,15 @@
         "Mantohoja"
       ],
       "dna_per_min_assumption": {
-        "hunter": 2.035294,
-        "befriender": 3.823529
+        "hunter": 2.882353,
+        "befriender": 2.882353
       }
     },
     {
       "id": "S4",
       "name": "Ranger",
       "target_min": 150,
-      "lifetime_dna_threshold": 420,
+      "lifetime_dna_threshold": 518,
       "plan_threshold": 900,
       "parts_budget": 10,
       "parts_owned_target": [
@@ -254,15 +254,15 @@
         "Mantohoja regional form"
       ],
       "dna_per_min_assumption": {
-        "hunter": 1.966667,
-        "befriender": 3.655556
+        "hunter": 2.766667,
+        "befriender": 2.766667
       }
     },
     {
       "id": "S5",
       "name": "Climber",
       "target_min": 240,
-      "lifetime_dna_threshold": 597,
+      "lifetime_dna_threshold": 767,
       "plan_threshold": 1600,
       "parts_budget": 12,
       "parts_owned_target": [
@@ -311,15 +311,15 @@
         "Brumascara"
       ],
       "dna_per_min_assumption": {
-        "hunter": 1.742857,
-        "befriender": 3.914286
+        "hunter": 2.771429,
+        "befriender": 2.771429
       }
     },
     {
       "id": "S6",
       "name": "Elder",
       "target_min": 345,
-      "lifetime_dna_threshold": 780,
+      "lifetime_dna_threshold": 1058,
       "plan_threshold": 2500,
       "parts_budget": 14,
       "parts_owned_target": [
@@ -375,8 +375,8 @@
         "Cromabuceo"
       ],
       "dna_per_min_assumption": {
-        "hunter": 1.209302,
-        "befriender": 3.418605
+        "hunter": 2.255814,
+        "befriender": 2.255814
       }
     }
   ],
@@ -397,6 +397,72 @@
     "medium_every_min_later": 8,
     "novelty_definition": "medium or big reward; repeat DNA alone does not count",
     "discovery_content": "62 distinct fossil recipe clues / exploration secrets, separate from 150 facts; placement and novelty are unverified [S]."
+  },
+  "calibration": {
+    "decision": "A206, 2026-12-01; all retuned rewards and thresholds are starting values [S] for GL-B1/B2/B3 and owner validation, then the C DNA table. No acceptance rules or part arrivals changed.",
+    "before": {
+      "dna_sources": {
+        "kill": 6,
+        "carcass": 3,
+        "bond": 8,
+        "recruit": 20,
+        "seen": 3,
+        "fact": 2,
+        "escape": 10,
+        "raid": 25,
+        "pass": 50,
+        "quest": 10
+      },
+      "thresholds": [
+        0,
+        101,
+        247,
+        420,
+        597,
+        780
+      ],
+      "failures": 11,
+      "paths": {
+        "hunter": {
+          "total": 936,
+          "unlocks": [
+            0,
+            10,
+            64,
+            150,
+            240,
+            337
+          ],
+          "entry_libraries": [
+            4,
+            7,
+            10,
+            14,
+            18,
+            22
+          ]
+        },
+        "befriender": {
+          "total": 1810,
+          "unlocks": [
+            0,
+            10,
+            41,
+            89,
+            129,
+            184
+          ],
+          "entry_libraries": [
+            4,
+            7,
+            10,
+            12,
+            14,
+            16
+          ]
+        }
+      }
+    }
   },
   "rows": [
     {"minute": 0,"events": []},

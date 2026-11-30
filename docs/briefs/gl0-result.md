@@ -1,74 +1,105 @@
-# GL-0 result — paper curve, 2026-11-30
+# GL-0 result — A206 retune, 2026-12-01
 
 Tracker test: GL-0, growth-loop §5.1. **Built; owner confirmation pending.**
 Pillars: 1 (choice parity), 6 (body growth), 4 (exploration), 3 (pack).
-Scope: offline paper data/tool only; no game code, installs, pushes or GPU runs.
+Scope: offline paper data/tool only. No game code or C DNA table changed.
 
-## Deliverables
+Owner authority: DESIGN A206 on `claude/v0.1-restore`, read directly from git:
+lower bond and recruit, raise kill and carcass, and bring both paths within
+±15% of planned stage times. Every final reward/threshold is a starting value
+[S] for GL-B1/B2/B3 and owner validation; the per-source table below is the
+starting input for the game's future C DNA table.
 
-- [Data](../plans/growth-curve.json): S1–S6, 474 minutes (7.9 h), 478 time
-  buckets including opening half-minutes, explicit per-source DNA and paired
-  encounters, thresholds, budgets, library/gear, verbs, reach, pack, A194 mixes
-  and reward schedule. All unmeasured gameplay numbers are [S] for GL-B/owner.
-- [Validator](../../tools/growth/curve.py) and
-  [schema/usage](../../tools/growth/README.md).
-- [Report](../evidence/growth/curve.md), [SVG](../evidence/growth/curve.svg),
-  [full per-minute, per-path ledger](../evidence/growth/ledger.csv).
+## Before / after — A206
 
-## Findings
+A206, 2026-12-01; all retuned rewards and thresholds are starting values [S] for GL-B1/B2/B3 and owner validation, then the C DNA table. No acceptance rules or part arrivals changed.
 
-The curve flags **11 rule breaks**, rather than hiding the plan's DNA mismatch:
+Rule breaks: **11 → 0**. Part arrivals, encounter counts, opening milestones and acceptance tolerances are unchanged.
 
-- DNA totals: hunter **936**, befriender **1,810**; **93.4%** difference relative
-  to the smaller total, over A205's 15% limit. Kill + carcass is 9×tier;
-  bond + recruit is 28×tier. Recruitment duration/frequency needs GL-B3 before
-  choosing a fix. Neither source values nor acceptance tolerances were tuned.
-- Befriender S3/S4/S5/S6 unlock at **41/89/129/184 min**, outside their ±15%
-  target windows (four failures).
-- S3–S6 hunter/befriender stage-time parity exceeds 10% (four failures).
-- Befriender S5/S6 entry libraries have **14/16** parts instead of **16–19/20–24**
-  (two failures): DNA reaches the next stage before content does.
+| Stage | Target min | Threshold before → after | Unlock H / B before → after | Entry library H / B before → after | Library target |
+|---|---:|---|---|---|---|
+| S1 | 0 | 0 → 0 | 0 / 0 → 0 / 0 | 4 / 4 → 4 / 4 | 3–4 |
+| S2 | 11 | 101 → 100 | 10 / 10 → 10 / 10 | 7 / 7 → 7 / 7 | 5–7 |
+| S3 | 65 | 247 → 273 | 64 / 41 → 64 / 64 | 10 / 10 → 10 / 10 | 8–11 |
+| S4 | 150 | 420 → 518 | 150 / 89 → 150 / 150 | 14 / 12 → 14 / 14 | 12–15 |
+| S5 | 240 | 597 → 767 | 240 / 129 → 240 / 240 | 18 / 14 → 18 / 18 | 16–19 |
+| S6 | 345 | 780 → 1058 | 337 / 184 → 337 / 337 | 22 / 16 → 22 / 22 | 20–24 |
 
-Hunter unlocks are **10/64/150/240/337 min** for E1–E5, all within ±15% of
-11/65/150/240/345. Proposed lifetime thresholds are **101/247/420/597/780**,
-fitted to hunter income at the nominal marks; original **100/400/900/1600/2500**
-remain visible for comparison. Nest access is assumed immediate, so these
-are earliest unlock times, not measured evolution times.
+| Path | Lifetime DNA before | Lifetime DNA after |
+|---|---:|---:|
+| hunter | 936 | 1349 |
+| befriender | 1810 | 1349 |
 
-Opening: first part **2:30**, first wear **5:30**, bond **5:00**, E1 **10:00**,
-Low step **13:00**, pass reveal **20:00**. Maximum progress gap **2 min**,
-medium-or-big/new-content gap **8 min**, big gap **45 min**. Valley stimulus
-gap **1 min**, valley medium gap **4 min**. Gaps include opening and tail.
-Balance and lifetime DNA are separate; nest swaps do not evolve the creature.
-Bonds award only the species signature; all stage-ups reset companions to 3,
-with proposed pack capacity 3/3/4/5/6/8 and A186 gates beyond 5.
+### Per-source DNA: starting values for the C table
 
-The plan places Hail at 330 min in S6 but starts S6 at 345. This schedule moves
-Hail to **350 min [S]** and records the discrepancy. Reach includes provisional
-additional species allocations to support 30 understood species. The ending
-still requires 30 understood and five phrases; body stage is not a gate.
+| Source | Before | Final [S] | Scaling |
+|---|---:|---:|---|
+| kill | 6 | 12 | × tier (1 / 2 / 3 / 5) |
+| carcass | 3 | 6 | × tier (1 / 2 / 3 / 5) |
+| bond | 8 | 6 | × tier (1 / 2 / 3 / 5) |
+| recruit | 20 | 12 | × tier (1 / 2 / 3 / 5) |
+| seen | 3 | 3 | flat |
+| fact | 2 | 2 | flat |
+| escape | 10 | 10 | flat |
+| raid | 25 | 25 | flat |
+| pass | 50 | 50 | flat |
+| quest | 10 | 10 | flat |
 
-## Validation and limits
+A206 starting choice: kill + carcass rises from 9 to 18 × tier; bond + recruit falls from 28 to 18 × tier, near their 18.5 midpoint with integer rewards. Both individual hunting rewards rise and both social rewards fall. Total-DNA parity improves from 93.4% to 0%; S3–S6 stage-time parity improves from 56.1%/68.5%/86.0%/83.2% to 0%. Thresholds fit the new common income; later social entry now has time to accumulate the existing parts. No extra part grants are needed.
 
-`python3 -B -m unittest discover -s tools/growth -v`: **16 tests pass**,
-including mutation tests, boundary gaps, signature-only rewards, lifetime vs
-spending, a synthetic all-pass fixture, invalid-input exit 2, full CLI output,
-SVG XML parsing and deterministic regeneration. Standard-library `trace`
-reports 100% line coverage for curve.py (not a branch-coverage claim).
 
-`python3 tools/growth/curve.py`: **exit 1 expected**, 66 passed checks and the
-11 curve-rule failures above; writes all three evidence artifacts. A failing
-curve does not mean the tool failed. Exit 0 is covered by the hypothetical
-balanced fixture, which does not change the supplied curve.
+## Opening and library checks
 
-This is not playtest evidence. The 62 medium secret/recipe-clue allocations,
-150 facts, successful encounters, recruitment assumptions, symbolic gear,
-travel and immediate nest access need GL-B verification. The example loadouts
-are combat choices; new-verb lists are opportunities, not simultaneous gear.
-A194 win rates/skill gaps, A186 performance/readability, drop RNG and actual
-phrase/voice/organ dependencies are not certified by the paper ledger.
+| Milestone | Before | After | Required |
+|---|---|---|---|
+| First part | 2:30 | 2:30 | ≤2:30 |
+| First wear | 5:30 | 5:30 | ≤6:00 |
+| First bond | 5:00 | 5:00 | ≤6:00 |
+| E1, both paths | 10:00 | 10:00 | 10–13 min |
+| Low step | 13:00 | 13:00 | ≤15:00 |
+| Pass reveal | 20:00 | 20:00 | 17–23 min |
 
-Worktree `plan/gl0-curve` contained all of `claude/v0.1-restore` at start
-(zero commits behind). No merge, commit or push performed. **All deliverables
-are left uncommitted as explicitly requested**; Claude can review and commit.
-No tracker test has been marked Passed by this work.
+Thresholds 100/273/518/767/1058 replace the previous hunter-fitted thresholds.
+The original plan guesses remain visible in `plan_threshold`. Rewards meet near
+the old 18.5 DNA midpoint at 18 DNA per encounter tier. Using the same income
+on both paths allows existing part arrivals to satisfy every entry target;
+no extra grants, encounter changes or relaxed rules are needed.
+
+Both paths unlock S2–S6 at 10/64/150/240/337 min, within ±15% of
+11/65/150/240/345. Stage-time parity is 0%, within the unchanged 10% rule.
+Final balance is 1,214 DNA each after 135 DNA of purchases. Lifetime DNA remains
+separate from spendable balance; free swaps and signature-only bonds still pass.
+
+## Validation and evidence
+
+- `python3 tools/growth/curve.py`: **exit 0; 77 checks pass, 0 rule breaks**.
+- `python3 -B -m unittest discover -s tools/growth -v`: **16 tests pass**.
+  CLI tests now require the real A206 curve to pass. Restoring old rewards still
+  triggers DNA parity failure. Tests also cover SVG XML, deterministic regeneration,
+  opening delays, gaps, budgets, balance, signatures and invalid input.
+- Regenerated [report](../evidence/growth/curve.md),
+  [chart and comparison tables](../evidence/growth/curve.svg) and
+  [full per-minute ledger](../evidence/growth/ledger.csv).
+  The JSON preserves a pre-A206 snapshot for repeatable comparison tables;
+  historical values do not enter rule evaluation.
+
+Main path remains 474 minutes / 7.9 hours. Progress/new-content/big maximum gaps
+remain 2/8/45 minutes. Valley stimulus/medium gaps remain 1/4 minutes.
+No code acceptance logic, target times, tolerances, budgets, library targets,
+part arrivals or opening schedule changed. Hail remains at 350 min [S].
+
+## Limits and handoff
+
+This is authored paper evidence, not a measured playthrough. All bonds recruit
+in this ledger; duration, recruitment frequency, combat success, drop RNG,
+travel, immediate nest access, usable voice/organ dependencies, 62 secrets,
+150 facts and actual content placement still need GL-B testing. A194 combat
+rates and A186 performance/readability beyond five companions remain unverified.
+The ending still needs 30 understood species and five phrases, with no body-stage
+gate. No tracker test has been marked Passed.
+
+Branch `plan/gl0-curve` is four commits behind main at this session's check.
+A206 was read from main without merging; integrating main remains for Claude
+before review, since this session explicitly cannot commit. No commit, merge,
+push, install, game launch or process kill performed. All changes remain in the
+worktree, uncommitted as requested.

@@ -25,7 +25,7 @@ class CurveTests(unittest.TestCase):
         return '\n'.join(c['detail'] for c in self.result()['checks'] if not c['passed'])
 
     def test_tier_applies_only_to_action_sources(self):
-        self.assertEqual(curve.source_dna(self.data, {'kill':1,'carcass':1,'fact':1}, 'hard'),29)
+        self.assertEqual(curve.source_dna(self.data, {'kill':1,'carcass':1,'fact':1}, 'hard'),56)
 
     def test_parity_uses_smaller_total_as_denominator(self):
         self.assertAlmostEqual(curve.relative_gap(100,115), .15)
@@ -35,7 +35,8 @@ class CurveTests(unittest.TestCase):
         self.assertEqual(curve.gaps([2,4,4], 20), [2,2,16])
         self.assertEqual(curve.gaps([],20), [20])
 
-    def test_raw_rewards_flag_parity(self):
+    def test_pre_a206_rewards_flag_parity(self):
+        self.data['dna_sources'].update(kill=6,carcass=3,bond=8,recruit=20)
         self.assertIn('DNA parity',self.failures())
 
     def test_delayed_first_part_is_flagged(self):
@@ -94,15 +95,17 @@ class CurveTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             command=[sys.executable,str(Path(curve.__file__)), '--data',str(DATA),'--output-dir',tmp]
             first=subprocess.run(command,capture_output=True,text=True)
-            self.assertEqual(first.returncode,1,first.stderr)
+            self.assertEqual(first.returncode,0,first.stderr)
             report=Path(tmp,'curve.md').read_text()
-            self.assertIn('FAIL',report)
+            self.assertNotIn('**FAIL**',report)
+            self.assertIn('Before / after',report)
+            self.assertIn('recruit | 20 | 12',report)
             self.assertIn('DNA parity',first.stdout)
             self.assertIn('S6',report)
             ET.parse(Path(tmp,'curve.svg'))
             ledger=Path(tmp,'ledger.csv').read_bytes()
             second=subprocess.run(command,capture_output=True,text=True)
-            self.assertEqual(second.returncode,1)
+            self.assertEqual(second.returncode,0)
             self.assertEqual(report,Path(tmp,'curve.md').read_text())
             self.assertEqual(ledger,Path(tmp,'ledger.csv').read_bytes())
 
@@ -113,28 +116,18 @@ class CurveTests(unittest.TestCase):
             self.assertEqual(run.returncode,2)
             self.assertIn('Invalid curve',run.stderr)
 
-    def test_equalized_fixture_can_pass_all_rules(self):
-        # A hypothetical reward change is a test fixture, never the shipped curve.
-        self.data['dna_sources']['bond']=6
-        self.data['dna_sources']['recruit']=3
-        preliminary=self.result()
-        for i,stage in enumerate(self.data['stages']):
-            at_target=next(r for r in preliminary['paths']['hunter']['ledger'] if r['minute']==stage['target_min'])
-            stage['lifetime_dna_threshold']=at_target['dna_total']
-            stop=self.data['stages'][i+1]['target_min'] if i<5 else 474
-            for path in curve.PATHS:
-                gains=sum(r['dna_gained'] for r in preliminary['paths'][path]['ledger'] if stage['target_min']<r['minute']<=stop)
-                stage['dna_per_min_assumption'][path]=gains/(stop-stage['target_min'])
+    def test_a206_curve_passes_all_rules(self):
         self.assertEqual(self.failures(),'')
+        self.assertEqual(self.result()['paths']['hunter']['total'],1349)
+        self.assertEqual(self.result()['paths']['befriender']['total'],1349)
         with tempfile.TemporaryDirectory() as tmp:
-            p=Path(tmp,'pass.json'); p.write_text(json.dumps(self.data))
             with redirect_stdout(io.StringIO()):
-                self.assertEqual(curve.main(['--data',str(p),'--output-dir',tmp]),0)
+                self.assertEqual(curve.main(['--data',str(DATA),'--output-dir',tmp]),0)
 
     def test_direct_cli_and_input_errors(self):
         with tempfile.TemporaryDirectory() as tmp:
             with redirect_stdout(io.StringIO()):
-                self.assertEqual(curve.main(['--data',str(DATA),'--output-dir',tmp]),1)
+                self.assertEqual(curve.main(['--data',str(DATA),'--output-dir',tmp]),0)
             p=Path(tmp,'bad.json')
             for content in ['{}','not json']:
                 p.write_text(content)
