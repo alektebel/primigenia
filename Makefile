@@ -999,8 +999,8 @@ first-quest-test: $(BUILD)/first_quest_test
 .PHONY: godot-first-quest-e2e godot-first-quest-evidence
 # Runs the chain twice from the same seed and compares the final tick and world hash: the bot and the world are deterministic.
 godot-first-quest-e2e: godot
-	nice -n 10 timeout 1500 $(GODOT) --headless --fixed-fps 60 --path godot --script res://game/tests/first_quest_e2e.gd -- $(E2E_ARGS) | tee $(BUILD)/e2e_run1.txt
-	nice -n 10 timeout 1500 $(GODOT) --headless --fixed-fps 60 --path godot --script res://game/tests/first_quest_e2e.gd -- $(E2E_ARGS) > $(BUILD)/e2e_run2.txt
+	nice -n 10 timeout 1500 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_quest_e2e.gd -- $(E2E_ARGS) | tee $(BUILD)/e2e_run1.txt
+	nice -n 10 timeout 1500 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_quest_e2e.gd -- $(E2E_ARGS) > $(BUILD)/e2e_run2.txt
 	@grep "^e2e final" $(BUILD)/e2e_run1.txt > $(BUILD)/e2e_final1.txt; grep "^e2e final" $(BUILD)/e2e_run2.txt > $(BUILD)/e2e_final2.txt; \
 	  test -s $(BUILD)/e2e_final1.txt && diff $(BUILD)/e2e_final1.txt $(BUILD)/e2e_final2.txt && echo "replay: the second run ends at the same tick and world hash"
 godot-first-quest-evidence: godot
@@ -1063,9 +1063,9 @@ comma := ,
 .PHONY: godot-first-loop-e2e
 godot-first-loop-e2e: godot
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 60 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --path godot --check-only --script res://game/tests/first_loop_e2e.gd
-	@for seed in 1 7 42; do \
-	  LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 1500 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_loop_e2e.gd -- seed=$$seed || exit 1; \
-	done
+	@failed=0; for seed in 1 7 42; do for order in friend_first nest_first; do \
+	  LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 1500 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_loop_e2e.gd -- seed=$$seed order=$$order $(E2E_ARGS) || failed=1; \
+	done; done; test $$failed -eq 0
 
 # FL6a: sim-grid closure (open and sealed slot), marks, sight and starter routes.
 .PHONY: godot-first-loop-valley-check

@@ -15,7 +15,7 @@ func _species_state(kills: Array, bonded: Array) -> Dictionary:
 
 func run(t) -> void:
 	# --- the chain as data ---
-	var chain: Dictionary = Quest.load_chain()
+	var chain: Dictionary = Quest.load_chain("res://game/data/quests/second.json")
 	var steps: Array = chain.steps
 	t.eq(steps.size(), 5, "the chain has five tasks")
 	var ids := []
@@ -30,7 +30,7 @@ func run(t) -> void:
 		t.check(Strings.has(k) and Strings.t(k) != k, "string %s exists" % k)
 
 	# --- the model: conditions are live, steps advance in order, one per tick ---
-	var q := Quest.new()
+	var q := Quest.new("res://game/data/quests/second.json")
 	t.eq(q.step, 0, "starts at the first task")
 	var st := _species_state([], [])
 	t.eq(q.update(st), [], "nothing done at the start")
@@ -41,7 +41,7 @@ func run(t) -> void:
 	t.eq(int(q.flags.killed_species), 0, "the species killed is remembered")
 	t.eq(q.update(st), ["friend"], "the bond is already there: the next tick completes the friend task (live check)")
 	t.eq(q.step, 2, "now on the dig")
-	var q2 := Quest.new()
+	var q2 := Quest.new("res://game/data/quests/second.json")
 	q2.update(_species_state([1], []))
 	t.eq(q2.update(_species_state([1], [2])), [], "a bond with the killed species (0) does not count")
 	t.eq(q2.update(_species_state([1], [1, 0])), [], "bonds are per species: species 0 is the killed one")
@@ -50,7 +50,7 @@ func run(t) -> void:
 	# dig, wings, fire
 	var s3: Dictionary = _species_state([1], [0, 1])
 	s3.dig = {"dug": 1, "flames": 0, "beds": [{"id": 0, "kind": 0, "dug": false, "x": 30.0, "z": 10.0}]}
-	var q3 := Quest.new()
+	var q3 := Quest.new("res://game/data/quests/second.json")
 	for i in 2:
 		q3.update(s3)
 	t.eq(q3.update(s3), ["dig"], "a hole completes the dig task")
@@ -67,7 +67,7 @@ func run(t) -> void:
 	t.check(q3.finished() and q3.current().is_empty() and q3.update(s3) == [], "finished: nothing more to do")
 
 	# markers: a soft ping, never a route
-	var q4 := Quest.new()
+	var q4 := Quest.new("res://game/data/quests/second.json")
 	var ms := _species_state([], [])
 	ms.entities = [{"x": 0.0, "z": 0.0}, {"x": 80.0, "z": 0.0, "species": 0, "dead": false}, {"x": 20.0, "z": 5.0, "species": 3, "dead": false}, {"x": 40.0, "z": 0.0, "species": 1, "dead": false}]
 	t.eq(q4.marker(ms), Vector2(40.0, 0.0), "the hunt points at the nearest prey (Rondo or Zanco), not at Garfio")
@@ -80,11 +80,11 @@ func run(t) -> void:
 	t.eq(q4.marker(ms), Vector2.INF, "the dig task has no marker")
 
 	# saves, skip, reset, status
-	var q5 := Quest.new()
+	var q5 := Quest.new("res://game/data/quests/second.json")
 	q5.update(_species_state([1], []))
 	q5.collapsed = true
 	var d: Dictionary = JSON.parse_string(JSON.stringify(q5.to_dict()))
-	var q6 := Quest.new()
+	var q6 := Quest.new("res://game/data/quests/second.json")
 	q6.from_dict(d)
 	t.check(q6.step == 1 and q6.collapsed and int(q6.flags.killed_species) == 0 and q6.done_at.has("hunt"), "the quest survives JSON (a save)")
 	t.eq(q6.skip(), "friend", "skip completes the current task")

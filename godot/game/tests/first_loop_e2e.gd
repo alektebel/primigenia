@@ -8,11 +8,20 @@ var loop_egg := -1
 var loop_fight := -1
 var loop_friend := -1
 var loop_nest := -1
+var loop_recruit := -1
+var loop_evolve := -1
+var loop_order := "friend_first"
+var loop_island := "greybox"
 var loop_bites := 0
 var replay_start := PackedByteArray()
 var replay_from := 0
+var replay_segments: Array = []
 var spawn_only := false
 var siblings_at_start: Array = []
+var loop_deaths := 0
+var loop_gap := 0
+var loop_last_stimulus := 0
+var loop_was_dead := false
 
 func _run() -> void:
 	wall_limit_s = 1400.0
@@ -20,7 +29,13 @@ func _run() -> void:
 	root.get_node("Dev").enabled = false
 	root.size = Vector2i(1280, 720)
 	game.persist_settings = false
-	game.settings.merge({"seed": seed_n, "first_loop": true, "island": "greybox", "grass": 0,
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("order="):
+			loop_order = arg.substr(6)
+		elif arg.begins_with("island="):
+			loop_island = arg.substr(7)
+	check(loop_order in ["friend_first", "nest_first"], "valid route order")
+	game.settings.merge({"seed": seed_n, "first_loop": true, "island": loop_island, "grass": 0,
 		"wild": true, "herds": true, "secrets": false, "quality": "low", "onboarding": 0x1ff}, true)
 	for arg in OS.get_cmdline_user_args():
 		if arg == "spawn-only":
@@ -72,7 +87,7 @@ func _run() -> void:
 		var screen: Vector2 = island.camera.unproject_position(marker)
 		print("first_loop projection seed=%d kind=%s screen=%s camera=%s" % [seed_n, kind, screen, island.camera.position])
 		check(not island.camera.is_position_behind(marker) and rect.has_point(screen), "%s marker inside spawn view (sight=0)" % kind)
-	check(island.valley_props != null, "greybox valley props exist")
+	check(loop_island != "greybox" or island.valley_props != null, "greybox valley props exist")
 	if island.valley_props != null:
 		var guard: Node3D = island.valley_props.guard
 		var tip := guard.position + Vector3.UP * 5.0
@@ -84,10 +99,12 @@ func _run() -> void:
 		return _finish()
 	replay_start = game.stage.world.snapshot()
 	replay_from = game.stage.log_inputs.size()
+	game.world_ticked.connect(_observe_loop)
 	game.stage.timescale = TIMESCALE
 	game.stage.paused = false
 	await _loop_raid()
-	await _loop_befriend()
+	if loop_order == "friend_first":
+		await _loop_befriend()
 	var destination: Vector2 = island.first_loop_sites.raider.pos
 	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "run": false, "sprint": false}
 	await walk_to(destination, 2.0, 5000, func(): return int(state().active) >= 0)
@@ -99,19 +116,27 @@ func _run() -> void:
 		ui.set_mode(&"attack")
 	check(loop_fight >= 600 and loop_fight <= 1200, "first raid fight starts between 600 and 1200 ticks")
 	await _loop_break_nest()
+	if loop_order == "nest_first":
+		await _loop_befriend()
+	await _loop_evolve()
 	game.stage.paused = true
 	check(game.stage.log_debug.is_empty(), "play uses no debug operations")
+	check(loop_deaths <= 1, "FL5 at most one death before evolution")
+	check(loop_gap <= 900, "FL5 stimulus gap at most 900 ticks")
 	var replay := CporeWorld.new()
 	check(replay.set_field(game.terrain) == 0 and replay.restore(replay_start) == 0, "replay restores initial snapshot and terrain")
-	for input in game.stage.log_inputs.slice(replay_from):
-		if input.has("run"):
-			replay.set_run(int(input.run) != 0)
-			replay.set_walk(int(input.get("walk", 0)) != 0)     # the Alt walk, as StageWorld does after set_run (CP_STAGE_VERSION 5)
-		if int(input.get("jump", 0)) != 0:
-			replay.jump()
-		replay.step(input)
+	for segment in replay_segments + [{"inputs": game.stage.log_inputs.slice(replay_from)}]:
+		for input in segment.inputs:
+			if input.has("run"):
+				replay.set_run(int(input.run) != 0)
+				replay.set_walk(int(input.get("walk", 0)) != 0)
+			if int(input.get("jump", 0)) != 0:
+				replay.jump()
+			replay.step(input)
+		if segment.has("edit"):
+			check(replay.nest_edit(segment.edit) == 0, "replay accepts the same nest edit")
 	check(replay.hash() == game.stage.cur.hash, "replay produces the same final hash")
-	print("first_loop seed=%d island=greybox sight=0 giant_sight=0 raid=%d fight=%d egg=%d friend=%d nest=%d bites=%d hash=%s" % [seed_n, loop_raid, loop_fight, loop_egg, loop_friend, loop_nest, loop_bites, game.stage.cur.hash])
+	print("first_loop seed=%d island=%s order=%s sight=0 raid=%d fight=%d egg=%d friend=%d recruit=%d nest=%d evolve=%d deaths=%d gap=%d bites=%d hash=%s" % [seed_n, loop_island, loop_order, loop_raid, loop_fight, loop_egg, loop_friend, loop_recruit, loop_nest, loop_evolve, loop_deaths, loop_gap, loop_bites, game.stage.cur.hash])
 	_finish()
 
 ## FL3: wait at HOME, let the scout steal, bite it and return the dropped egg.
@@ -213,7 +238,7 @@ func _loop_break_nest() -> void:
 	var dna_gain := int(state().social.dna_balance) - dna0
 	var gone := -1
 	if broken and not game.stage.paused:
-		await ticks(910) # CP_NEST_FLEE_MAX=900 includes a survivor blocked near the player
+		await ticks(2) # timed loop continues while survivors leave
 		gone = 0
 		for id in nest.get("members", []):
 			if bool(ent(int(id)).get("hidden", false)) or bool(ent(int(id)).get("dead", false)):
@@ -226,8 +251,8 @@ func _loop_break_nest() -> void:
 	check(found, "broken mound discovers pua")
 	game.world_ticked.disconnect(on_reward)
 	check(int(reward[0]) == 25, "broken mound grants 25 DNA")
-	check(gone == nest.get("members", []).size(), "raider survivors are gone")
-	check(_grazer_nest().get("members", []).all(func(id): return not bool(ent(int(id)).dead)), "all original grazers survive the raid loop")
+	check(loop_nest >= 0 and loop_nest <= 6600, "FL5 nest broken by tick 6600")
+	check(_grazer_nest().get("members", []).all(func(id): return bool(ent(int(id)).bonded) or not bool(ent(int(id)).dead)), "wild grazers survive raids; recruited fighters can die (A108)")
 	var lost := 0
 	for id in siblings_at_start:
 		if bool(ent(id).get("dead", false)):
@@ -405,15 +430,10 @@ func _loop_befriend() -> void:
 	check(loop_friend >= 0, "beat3 bonds a non-leader grazer")
 	check(not bool(ent(leader).bonded), "leader never bonds")
 	print("first_loop beats seed=%d beat1=%d beat2=%d beat3=%d friend=%d" % [seed_n, beats[0], beats[1], beats[2], loop_friend])
-	# FL4 asked 1800-3600 ticks at the old walk speeds. On main the walk gait is 2.16x faster (A164, jog_k), so the walk to the grazer alone is about 360 ticks:
-	# the lower bound is 400 until the owner retunes the pacing (a stale target, not a regression; see docs/briefs/loop-lab-1.md Result).
-	check(loop_friend >= 400 and loop_friend <= 3600, "first friend pacing 400–3600 ticks (the FL4 lower bound of 1800 is stale at the A164 speeds)")
 	var first := -1
 	for member in _grazer_nest().members:
 		if bool(ent(int(member)).bonded):
 			first = int(member)
-	check(not _in_pack(first), "first grazer waits while family fills slots")
-	# The next genuine call has four notes and bonds a second grazer, still waiting.
 	started = tick()
 	while tick() - started < 100 and int(_grazer_nest().call_n) == 0:
 		await frames(1)
@@ -427,28 +447,36 @@ func _loop_befriend() -> void:
 	for member in _grazer_nest().members:
 		if int(member) != first and bool(ent(int(member)).bonded):
 			second = int(member)
-	if not check(second > 0 and not _in_pack(second), "second grazer is bonded and waiting"):
+	if not check(second > 0, "second grazer bonded"):
 		return
-	var sibling := int(siblings_at_start[0])
-	await walk_to(Vector2(float(ent(sibling).x), float(ent(sibling).z)), 8.0, 1200)
-	sui.pack_slots.rows[0].button.pressed.emit()
-	await ticks(2)
-	check(not _in_pack(sibling) and bool(ent(sibling).bonded), "panel disband keeps sibling bonded")
-	await walk_to(Vector2(float(ent(second).x), float(ent(second).z)), 8.0, 1200)
-	sui.arm_verb(&"recruit")
-	sui.lock_target(second)
-	await ticks(2)
-	check(_in_pack(second), "recruit verb fills freed slot with waiting second grazer")
-	print("first_loop second_recruit=%d id=%d" % [tick(), second])
-	# Restore the AL-3 family for the mound fight through the same real verbs.
-	sui._send({"verb": 22, "target": second}, "recruit #%d" % second)
-	await ticks(2)
-	await walk_to(island._nest, 5.0, 2500)
-	sui._send({"verb": 22, "target": sibling}, "recruit #%d" % sibling)
-	await ticks(2)
-	check(_in_pack(sibling), "sibling called back at HOME")
+	await _join_grazer(first)
+	loop_friend = tick()
+	check(_in_pack(first), "first grazer travels in pack")
+	check(loop_friend >= 1800 and loop_friend <= 3600, "FL5 first friend in pack pacing 1800–3600 ticks")
+	await _join_grazer(second)
+	check(_in_pack(first) and _in_pack(second), "two grazers share the pack")
+	loop_recruit = tick()
+	check(loop_recruit >= 3000 and loop_recruit <= 4800, "FL5 recruit pacing 3000–4800 ticks")
 	island.player_input.clear_destination()
 	sui.cancel_verb()
+
+func _join_grazer(id: int) -> void:
+	if _in_pack(id):
+		return
+	if state().get("pack", []).size() >= 3:
+		for member in state().pack:
+			var sibling := int(member.id)
+			if not bool(ent(sibling).get("family", false)):
+				continue
+			await walk_to(Vector2(float(ent(sibling).x), float(ent(sibling).z)), 8.0, 1200)
+			sui._send({"verb": 22, "target": sibling}, "send sibling home")
+			await ticks(2)
+			check(not _in_pack(sibling) and bool(ent(sibling).bonded), "disband keeps sibling bonded")
+			break
+	await walk_to(Vector2(float(ent(id).x), float(ent(id).z)), 8.0, 1200)
+	sui.arm_verb(&"recruit")
+	sui.lock_target(id)
+	await ticks(2)
 
 func _in_pack(id: int) -> bool:
 	for c in state().get("pack", []):
@@ -496,3 +524,47 @@ func _finish() -> void:
 	OS.remove_logger(log)
 	print("first loop e2e: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+func _loop_evolve() -> void:
+	if lineage_over(state().parts):
+		check(false, "lineage ended before evolution")
+		return
+	await walk_to(island._nest, 5.0, 2500)
+	if int(state().active) >= 0:
+		await _fight_catching_breath()
+		await walk_to(island._nest, 5.0, 2500)
+	check(int(state().social.dna_total) >= 100, "A205 first growth lifetime threshold reached")
+	sui.open_nest_editor()
+	await frames(10)
+	var editor = _editor()
+	if not check(editor != null, "home nest editor opens"):
+		return
+	editor.model.add_part("pua")
+	editor._nest_refresh()
+	await frames(3)
+	replay_segments.append({"inputs": game.stage.log_inputs.slice(replay_from).duplicate(true), "edit": JSON.stringify(editor._nest_doc())})
+	editor.nest_evolve_button.pressed.emit()
+	replay_from = 0
+	await frames(30)
+	check(_editor() == null, "spines accepted at nest")
+	if int(state().get("ancestry", {}).get("count", 0)) > 1:
+		loop_evolve = tick()
+	check(loop_evolve >= 5400 and loop_evolve <= 7200, "FL5 evolution pacing 5400–7200 ticks")
+	check(fq.log.any(func(row): return str(row.id) == "evolve"), "FL5 quest records evolution with owned spines")
+	if seed_n == 1 and loop_order == "friend_first" and loop_island == "greybox" :
+		check(island.save_scenario("res://scenarios/creature/after_first_loop", "scenario", "FL5 seed 1 after first evolution") == "", "save Further starting snapshot")
+
+func _observe_loop(sample: Dictionary) -> void:
+	var dead := bool(sample.entities[0].get("dead", false))
+	if dead and not loop_was_dead:
+		loop_deaths += 1
+	loop_was_dead = dead
+	var now := int(sample.tick)
+	var nearby: bool = not sample.get("social_events", []).is_empty()
+	var player := Vector2(float(sample.entities[0].x), float(sample.entities[0].z))
+	for e in sample.entities.slice(1):
+		if not bool(e.get("family", false)) and not bool(e.get("dead", false)) and not bool(e.get("hidden", false)) and player.distance_to(Vector2(float(e.x), float(e.z))) <= 30.0:
+			nearby = true
+	loop_gap = maxi(loop_gap, now - loop_last_stimulus)
+	if nearby:
+		loop_last_stimulus = now

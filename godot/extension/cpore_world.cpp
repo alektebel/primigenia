@@ -605,6 +605,7 @@ Dictionary CporeWorld::state() const {
         entities.append(e);
     }
     d["entities"] = entities;
+    { Dictionary ancestry; ancestry["count"] = int(w.ancestry.count); d["ancestry"] = ancestry; }
     d["social"] = social_to_dict(w);
     {char buf[4096];if(cp_stage_recipes_json(&w,buf,sizeof buf)>=0)d["recipes"]=JSON::parse_string(String::utf8(buf));}
     {char buf[16384];if(cp_stage_parts_json(&w,buf,sizeof buf)>=0)d["parts"]=JSON::parse_string(String::utf8(buf));}

@@ -1,0 +1,48 @@
+# fl5-verified-1-friend_first.log
+FAIL: FL5 first friend in pack pacing 1800–3600 ticks
+FAIL: FL5 recruit pacing 3000–4800 ticks
+FAIL: FL5 evolution pacing 5400–7200 ticks
+  ok replay produces the same final hash
+first_loop seed=1 island=greybox order=friend_first sight=0 raid=837 fight=997 egg=1064 friend=1600 recruit=1605 nest=3260 evolve=3465 deaths=0 gap=837 bites=97 hash=97900de13d5be8e5
+first loop e2e: 55 checks, 3 failures
+# fl5-verified-1-nest_first.log
+FAIL: FL5 first friend in pack pacing 1800–3600 ticks
+FAIL: FL5 evolution pacing 5400–7200 ticks
+  ok replay produces the same final hash
+first_loop seed=1 island=greybox order=nest_first sight=0 raid=837 fight=997 egg=1064 friend=4666 recruit=4671 nest=2554 evolve=5082 deaths=0 gap=837 bites=101 hash=259a81260d4f06f6
+first loop e2e: 54 checks, 2 failures
+# fl5-complete-7-friend_first.log
+FAIL: FL5 first friend in pack pacing 1800–3600 ticks
+FAIL: FL5 recruit pacing 3000–4800 ticks
+FAIL: raider mound breaks with siblings
+FAIL: broken mound discovers pua
+FAIL: broken mound grants 25 DNA
+FAIL: FL5 nest broken by tick 6600
+FAIL: lineage ended before evolution
+FAIL: FL5 stimulus gap at most 900 ticks
+  ok replay produces the same final hash
+first_loop seed=7 island=greybox order=friend_first sight=0 raid=949 fight=1077 egg=1126 friend=1712 recruit=1728 nest=-1 evolve=-1 deaths=0 gap=941 bites=2 hash=c6756bf3f891b519
+first loop e2e: 49 checks, 8 failures
+# fl5-complete-7-nest_first.log
+FAIL: FL5 first friend in pack pacing 1800–3600 ticks
+FAIL: FL5 evolution pacing 5400–7200 ticks
+FAIL: FL5 stimulus gap at most 900 ticks
+  ok replay produces the same final hash
+first_loop seed=7 island=greybox order=nest_first sight=0 raid=949 fight=1077 egg=1126 friend=3977 recruit=3977 nest=3081 evolve=4412 deaths=0 gap=941 bites=108 hash=96d884e34d4a62df
+first loop e2e: 52 checks, 3 failures
+# fl5-verified-42-friend_first.log
+FAIL: FL5 first friend in pack pacing 1800–3600 ticks
+FAIL: FL5 recruit pacing 3000–4800 ticks
+FAIL: FL5 evolution pacing 5400–7200 ticks
+FAIL: FL5 stimulus gap at most 900 ticks
+  ok replay produces the same final hash
+first_loop seed=42 island=greybox order=friend_first sight=0 raid=940 fight=1112 egg=1162 friend=1639 recruit=1645 nest=3556 evolve=3764 deaths=0 gap=940 bites=92 hash=7be663f8f0ae9e19
+first loop e2e: 54 checks, 4 failures
+# fl5-verified-42-nest_first.log
+FAIL: beat1 quiet approach
+FAIL: FL5 evolution pacing 5400–7200 ticks
+FAIL: FL5 quest records evolution with owned spines
+FAIL: FL5 stimulus gap at most 900 ticks
+  ok replay produces the same final hash
+first_loop seed=42 island=greybox order=nest_first sight=0 raid=940 fight=1112 egg=1162 friend=-1 recruit=-1 nest=2745 evolve=4905 deaths=0 gap=940 bites=107 hash=eccd18a9987169a6
+first loop e2e: 40 checks, 4 failures

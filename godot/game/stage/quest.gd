@@ -36,7 +36,21 @@ func finished() -> bool:
 	return step >= steps().size()
 
 func current() -> Dictionary:
-	return steps()[step] if not finished() else {}
+	return active_steps()[0] if not active_steps().is_empty() else {}
+
+func active_steps() -> Array:
+	if not bool(chain.get("parallel", false)):
+		return [steps()[step]] if not finished() else []
+	var out := []
+	for s in steps():
+		if done_at.has(String(s.id)):
+			continue
+		var ready := true
+		for id in s.get("requires", []):
+			ready = ready and done_at.has(String(id))
+		if ready:
+			out.append(s)
+	return out
 
 func text_of(v: Variant, lang: String) -> String:
 	if v is Dictionary:
@@ -56,6 +70,28 @@ func total_kills(state: Dictionary) -> int:
 
 func holds(cond: Dictionary, state: Dictionary) -> bool:
 	match String(cond.get("type", "")):
+		"egg_back":
+			return bool(flags.get("egg_back", false))
+		"pack_species":
+			var n := 0
+			var ents: Array = state.get("entities", [])
+			for member in state.get("pack", []):
+				var id := int(member.get("id", -1))
+				if id > 0 and id < ents.size() and int(ents[id].get("species", -1)) == int(cond.species) and not bool(ents[id].get("dead", false)) and not bool(ents[id].get("family", false)):
+					n += 1
+			return n >= int(cond.get("count", 1))
+		"nest_broken":
+			for n in state.get("nests", []):
+				if str(n.kind) == str(cond.get("kind", "raider")) and str(n.state) == "broken":
+					return true
+			return false
+		"evolved":
+			return int(state.get("ancestry", {}).get("count", 0)) > 1 and int(state.get("social", {}).get("dna_total", 0)) >= int(cond.get("dna", 100))
+		"part_owned":
+			for p in state.get("parts", {}).get("discovered", []):
+				if str(p.id) == str(cond.id) and bool(p.get("owned", false)):
+					return true
+			return false
 		"kill":
 			return total_kills(state) >= int(cond.get("count", 1))
 		"bond_other":
@@ -97,6 +133,16 @@ func parts_of(state: Dictionary) -> Array:
 	return out
 
 func _remember(state: Dictionary) -> void:
+	for ev in state.get("social_events", []):
+		if int(ev.type) == 35 and int(ev.move) == 3:
+			flags.egg_back = 1
+	# The scout is the raider referenced by the public mound state.
+	for n in state.get("nests", []):
+		if str(n.kind) == "raider":
+			var id := int(n.get("raiders", 0))
+			for i in state.get("entities", []).size():
+				if i > 0 and (id & (1 << (i - 1))) and bool(state.entities[i].get("dead", false)):
+					flags.egg_back = 1
 	if not flags.has("killed_species"):
 		var sp := _species(state)
 		for i in sp.size():
@@ -110,9 +156,9 @@ func update(state: Dictionary) -> Array:
 	_remember(state)
 	if finished():
 		return []
-	var s: Dictionary = current()
-	if holds(s.cond, state):
-		return [_complete(String(s.id), int(state.get("tick", 0)))]
+	for s in active_steps():
+		if holds(s.cond, state):
+			return [_complete(String(s.id), int(state.get("tick", 0)))]
 	return []
 
 func _complete(id: String, tick: int) -> String:
@@ -137,6 +183,11 @@ func marker(state: Dictionary) -> Vector2:
 	if finished():
 		return Vector2.INF
 	var kind := String(current().get("marker", ""))
+	if kind in ["grazer", "raider"]:
+		for n in state.get("nests", []):
+			if str(n.kind) == kind:
+				return Vector2(float(n.x), float(n.z))
+		return Vector2.INF
 	if kind == "":
 		return Vector2.INF
 	var ents: Array = state.get("entities", [])

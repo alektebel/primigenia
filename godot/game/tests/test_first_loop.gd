@@ -27,6 +27,7 @@ func run(t) -> void:
 	imminent.phase_tick = 9
 	observed.combat.fighters.append(imminent)
 	t.eq(raid_bot.charge_response(observed), 9, "FL3 an imminent off-lock lunge takes priority over another foe's hold")
+	_fl5(t)
 	_starter(t)
 	_settings(t)
 	_markers(t)
@@ -267,3 +268,58 @@ class BareTerrain extends RefCounted:
 func _no_climate(t) -> void:
 	var script = load("res://game/stage/stage_setup.gd")
 	t.check(not script.in_sight(BareTerrain.new(), Vector2.ZERO, Vector2(60, 0), 2.5), "bare island still ray-tests marker occlusion")
+
+func _fl5(t) -> void:
+	var q = preload("res://game/stage/quest.gd").new()
+	t.eq(q.steps().map(func(s): return s.id), ["egg_back", "friend", "recruit", "nest", "evolve"], "FL5 first-loop chain")
+	var st := {"tick": 100, "entities": [{}, {"species": 0}, {"species": 0}], "pack": [], "nests": [{"kind": "raider", "state": "alive"}], "social_events": [{"type": 35, "move": 3}], "social": {"dna_total": 100}, "ancestry": {"count": 1}, "parts": {"discovered": [{"id": "pua", "owned": true}]}}
+	t.eq(q.update(st), ["egg_back"], "FL5 returned egg completes first step")
+	st.social_events = []
+	st.nests[0].state = "broken"
+	t.eq(q.update(st), ["nest"], "FL5 nest can precede friends")
+	st.pack = [{"id": 1}]
+	t.eq(q.update(st), ["friend"], "FL5 grazer must join pack")
+	st.pack.append({"id": 2})
+	t.eq(q.update(st), ["recruit"], "FL5 two simultaneous grazers")
+	t.eq(q.update(st), [], "FL5 owned spines alone are no evolution")
+	st.ancestry.count = 2
+	t.eq(q.update(st), ["evolve"], "FL5 evolution requires lifetime DNA and new generation")
+	t.check(q.holds({"type": "evolved", "dna": 100}, st), "FL5 stage test reads lifetime DNA")
+	st.social.dna_balance = 0
+	t.check(q.holds({"type": "evolved", "dna": 100}, st), "FL5 spending never delays threshold")
+	st.parts.discovered[0].owned = false
+	t.check(not q.holds({"type": "part_owned", "id": "pua"}, st), "FL5 discovery alone is not ownership")
+	st.entities[1].dead = true
+	t.check(not q.holds({"type": "pack_species", "species": 0, "count": 2}, st), "FL5 dead packmate does not count")
+	st.entities[1].dead = false
+	st.entities[1].family = true
+	t.check(not q.holds({"type": "pack_species", "species": 0, "count": 2}, st), "FL5 own-species sibling is not a grazer")
+	var saved = q.to_dict()
+	var restored = preload("res://game/stage/quest.gd").new()
+	restored.from_dict(saved)
+	t.check(restored.finished(), "FL5 parallel completions survive save")
+	var early = preload("res://game/stage/quest.gd").new()
+	st.social_events = []
+	t.eq(early.update(st), [], "FL5 nest and friends wait for scout step")
+	early.skip()
+	t.eq(early.active_steps().map(func(s): return s.id), ["friend", "nest"], "FL5 card offers both paths")
+	early.update(st)
+	var partial = preload("res://game/stage/quest.gd").new()
+	partial.from_dict(early.to_dict())
+	t.eq(partial.done_at, early.done_at, "FL5 partial independent progress survives save")
+	var bar = preload("res://ui/petals.gd").new()
+	bar.view_size = Vector2(1280, 720)
+	bar.set_items([{"id": "sing"}, {"id": "dance"}, {"id": "charm"}, {"id": "pose"}], &"befriend")
+	bar.set_gift(0, 1)
+	t.check(bar.bar_mode() and bar.count() == 4, "FL5 social skills use bottom bar")
+	t.eq(bar.petal_pos(0), bar.bar_pos(0), "FL5 no social arc")
+	bar.set_cooldowns([0.75, 0, 0, 0])
+	t.eq(bar.cooldown_at(0), 0.0, "FL5 social skill has no inherited attack cooldown")
+	t.check(bar.gift_pos().y > bar.bar_pos(0).y, "FL5 gift second row")
+	bar.call_event({"type": 36, "move": 4, "value": 36}, {"call_n": 3, "call_i": 0})
+	t.eq(bar.call_notes, [0, 1, 2], "FL5 decode leader call")
+	bar.call_event({"type": 36, "move": 5}, {})
+	t.eq(bar.call_results[0], -1, "FL5 failed note red")
+	bar.set_items([{"id": "bite"}], &"attack")
+	t.eq(bar.bar_pos(0), Vector2(550, 580), "FL5 attack layout stays unchanged at 1280x720")
+	bar.free()

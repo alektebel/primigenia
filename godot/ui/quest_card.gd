@@ -116,7 +116,7 @@ func _draw() -> void:
 		var c := Vector2(mx + Style.u(16.0) * i + Style.u(8.0), y - Style.u(5.0))
 		if bool(marks[i]):
 			draw_circle(c, Style.u(5.0), Color(LICHEN_D, a))
-		elif i == int(model.get("index", 0)):
+		elif i in model.get("active", [int(model.get("index", 0))]):
 			draw_arc(c, Style.u(5.5), 0.0, TAU, 20, Color(COPPER_D, a), 2.0, true)
 		else:
 			draw_arc(c, Style.u(4.5), 0.0, TAU, 20, Color(INK_FAINT, 0.8 * a), 1.2, true)

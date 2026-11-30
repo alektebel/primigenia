@@ -136,6 +136,11 @@ func _run() -> void:
 	change_scene_to_file("res://game/main.tscn")
 	if not check(await until(func(): return _scene_is("main_menu.gd"), 3000), "main boots to the menu"):
 		return _finish()
+	if not duel_only:
+		var saved := preload("res://devtools/scenario.gd").read("creature/after_first_loop")
+		if not check(bool(saved.get("ok", false)), "FL5 Further snapshot exists: " + str(saved.get("error", ""))):
+			return _finish()
+		game.pending_scenario = saved
 	current_scene.play_button.pressed.emit()
 	if not check(await until_ms(func(): return _scene_is("island.gd")), "Play opens the stage"):
 		return _finish()
@@ -148,7 +153,7 @@ func _run() -> void:
 	game.stage.max_steps_per_frame = 60
 	hashes.append(game.stage.cur.hash)
 	var st: Dictionary = game.stage.cur
-	check(fq != null and fq.quest.step == 0 and fq.quest.steps().size() == 5, "a new game starts at the first of five tasks")
+	check(fq != null and (duel_only or (str(fq.quest.chain.id) == "second" and fq.quest.step == 2)), "Further starts at dig after first evolution")
 	check(ui.quest_card.visible or ui.quest_card._alpha > 0.0, "the task card is on screen")
 	print("   player %.1f,%.1f hp %.0f; %d creatures; seed %d; nest %s" % [st.entities[0].x, st.entities[0].z, st.entities[0].hp, st.entities.size() - 1, seed_n, str(island._nest)])
 	await _shot("start")
@@ -158,8 +163,7 @@ func _run() -> void:
 	if duel_only:
 		await _duel()
 		return
-	await _hunt()
-	await _friend()
+	fq.task_done.connect(_on_task)
 	await _dig()
 	await _explore()
 	await _wings()
@@ -167,7 +171,7 @@ func _run() -> void:
 		return _finish()
 	island.player_input.keys_override = null
 	await _fire()
-	check(fq.quest.finished(), "all five tasks are done")
+	check(fq.quest.finished(), "Further tasks are done")
 	check(tick() - t_start <= TOTAL, "the whole chain fits in %d ticks (%d used)" % [TOTAL, tick() - t_start])
 	await _shot("done")
 	print("   task completion ticks: ", task_ticks, "  world hash ", game.stage.world.hash())

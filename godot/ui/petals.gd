@@ -29,6 +29,34 @@ const BAR_LIFT := 140.0                # slot centre above the bottom edge (u): 
 const FILL_ALPHA := 0.5
 const FLASH_S := 0.22
 
+var call_notes: Array = []
+var call_results: Array = []
+var call_clock := 0.0
+
+func call_event(ev: Dictionary, nest: Dictionary) -> void:
+	if int(ev.get("type", 0)) != 36:
+		return
+	match int(ev.move):
+		4:
+			call_notes = []
+			call_results = []
+			call_clock = 0.0
+			for j in int(nest.get("call_n", 3)):
+				call_notes.append((int(ev.value) >> (2 * j)) & 3)
+				call_results.append(0)
+		3, 6:
+			call_results.fill(1)
+		5:
+			for j in call_results.size():
+				if call_results[j] == 0:
+					call_results[j] = -1
+					break
+	queue_redraw()
+
+func call_progress(nest: Dictionary) -> void:
+	for j in mini(int(nest.get("call_i", 0)), call_results.size()):
+		call_results[j] = 1
+
 var centre := Vector2.ZERO
 var body_half_height := 90.0
 var mode: StringName = Modes.NONE
@@ -103,9 +131,11 @@ func charge_at(i: int) -> float:
 	return 1.0 - cooldown_at(i) if bar_mode() and has_cooldown(i) else -1.0
 
 func bar_mode() -> bool:
-	return mode == Modes.ATTACK
+	return mode in [Modes.ATTACK, Modes.BEFRIEND]
 
 func cooldown_at(i: int) -> float:
+	if mode == Modes.BEFRIEND and not has_cooldown(i):
+		return 0.0
 	return clampf(float(cooldowns[i]), 0.0, 1.0) if i >= 0 and i < cooldowns.size() else 0.0
 
 func shape_at(i: int) -> StringName:
@@ -192,7 +222,7 @@ func petal_pos(i: int) -> Vector2:
 	return _clamp_margin(Style.on_circle(centre, petal_radius(), a))
 
 func gift_pos() -> Vector2:
-	return _clamp_margin(Style.on_circle(centre, petal_radius(), 74.0))
+	return Vector2(_view().x * 0.5, bar_pos(0).y + Style.u(70.0)) if bar_mode() else _clamp_margin(Style.on_circle(centre, petal_radius(), 74.0))
 
 func _clamp_margin(p: Vector2) -> Vector2:
 	var vp := _view()
@@ -238,6 +268,7 @@ func handle_input(e: InputEvent) -> bool:
 # --- drawing ---------------------------------------------------------------------------------------------------------
 
 func _process(dt: float) -> void:
+	call_clock += dt
 	_alpha = Style.approach(_alpha, 1.0 if shown else 0.0, dt, Style.IN if shown else Style.OUT)
 	if shown:
 		_rise_t += dt
@@ -263,6 +294,14 @@ func _draw() -> void:
 			_draw_petal(i, col)
 	if gift_visible():
 		_draw_gift(col)
+	if mode == Modes.BEFRIEND:
+		for j in call_notes.size():
+			var p := Vector2(_view().x * 0.5 + (j - (call_notes.size() - 1) * 0.5) * Style.u(36), bar_pos(0).y - Style.u(70))
+			var c := Palette.LICHEN if int(call_results[j]) > 0 else (Palette.DANGER if int(call_results[j]) < 0 else Palette.BONE)
+			var lit := call_clock >= j * 0.22
+			var ink := Color(c, _alpha * (1.0 if lit else 0.25))
+			Glyphs.draw(self, ["sing", "dance", "charm", "pose"][int(call_notes[j])], p - Vector2(0, Style.u(10)), 18.0, ink)
+			Style.key_cap(self, str(int(call_notes[j]) + 1), p + Vector2(0, Style.u(12)), Style.u(14), ink)
 
 func _rise_of(i: int) -> float:
 	return clampf((_rise_t - i * 0.04) / maxf(Style.dur(Style.IN), 0.001), 0.0, 1.0)
@@ -327,7 +366,7 @@ func _draw_slot(i: int, col: Color) -> void:
 	p.y += (1.0 - Style.ease_out(_rise_of(i))) * Style.u(8.0)
 	if _shake[i] > 0.0:
 		p.x += sin(_shake[i] / 0.2 * TAU * 2.0) * Style.u(3.0) * (_shake[i] / 0.2)
-	var r := Style.u(R_BAR)
+	var r := Style.u(R_BAR) * (0.97 if _pressed_t[i] > 0.0 else 1.0)
 	var shape := shape_at(i)
 	var signature := String(it.get("role", "")) == "signature"
 	var w := Style.u(1.6)
@@ -469,4 +508,4 @@ func _draw_gift(col: Color) -> void:
 	var ga := a * (0.4 if empty else 1.0) * (0.35 + 0.65 * _gift_glyph_t)
 	Glyphs.draw(self, Glyphs.for_item(gift_item), p, 18.0, Color(Palette.BONE, ga))
 	Style.text(self, Style.font_sans(true), p + Vector2(r * 0.55, -r * 0.45), str(gift_count), Style.u(11.5), Color(Palette.BONE, a * (0.5 if empty else 1.0)))
-	Style.key_cap(self, "G", p + Vector2(0, r + Style.u(13.0)), Style.u(13.5), Color(Palette.BONE, a * 0.8))
+	Style.key_cap(self, "5 · G", p + Vector2(0, r + Style.u(13.0)), Style.u(13.5), Color(Palette.BONE, a * 0.8))

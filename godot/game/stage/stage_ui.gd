@@ -720,7 +720,7 @@ func _on_tick(state: Dictionary) -> void:
 		_loadout_key = key
 		ui.set_loadout_abilities(_loadout_abilities(lo))
 	ui.set_cooldowns(_cooldown_fractions(state, ui.loadout_abilities))
-	ui.set_conditions(_slot_conditions(state, ui.loadout_abilities))
+	ui.set_conditions(_slot_conditions(state, ui.loadout_abilities) if ui.mode == Modes.ATTACK else [])
 	ui.set_loadout_available(bool(lo.can_edit))
 	ui.set_nest_edit_available(bool(state.get("parts", {}).get("can_edit", false)))
 	if ui.loadout_panel.visible_open:
@@ -1154,13 +1154,20 @@ func _social_event(ev: Dictionary, state: Dictionary) -> void:
 		return
 	if int(ev.type) == 35:
 		match int(ev.move):
-			0: ui.show_message("A raider scout is coming for an egg.", "warn")
+			0:
+				ui.show_message("A raider scout is coming for an egg.", "warn")
+				var at := _target_pos(state, int(ev.by))
+				ui.minimap.raid_ping = Vector2(at.x, at.z)
+				ui.minimap.raid_left = 8.0
 			1: ui.show_message("The scout took an egg. Hit it to make it drop the egg.", "warn")
 			2: ui.show_message("The egg is on the ground. Click it to return it.", "info")
 			3: ui.show_message("Egg returned to your nest.", "good")
 			4: ui.show_message("The raiders are chasing the grazers.", "warn")
 		return
 	if int(ev.type) == 36:
+		for n in state.get("nests", []):
+			if int(n.id) == int(ev.target):
+				ui.petals.call_event(ev, n)
 		match int(ev.move):
 			1:
 				ui.show_message("Beat 1 · They trust your quiet approach. Bring a sap reed to the leader (G).", "good")

@@ -35,6 +35,8 @@ func setup(isl: Node3D) -> void:
 	stage = isl.stage
 	ui = isl.stage_ui.ui
 	enabled = bool(Game.settings.get("first_quest", true))
+	if not bool(Game.settings.get("first_loop", false)):
+		quest = Quest.new("res://game/data/quests/second.json")
 	dig_site = DigSite.new()
 	dig_site.name = "DigSite"
 	island.add_child(dig_site)
@@ -79,6 +81,9 @@ func _on_tick(state: Dictionary) -> void:
 			EV_PART_FOUND:
 				if int(ev.target) == _part_index(state, "fire_gland"):
 					ui.show_message(Strings.t("fire_gland_found"), "info")
+	for n in state.get("nests", []):
+		if str(n.kind) == "grazer":
+			ui.petals.call_progress(n)
 	if enabled:
 		for id in quest.update(state):
 			_complete(id, state)
@@ -125,7 +130,7 @@ func _complete(id: String, state: Dictionary) -> void:
 	var step: Dictionary = quest.steps()[i]
 	var dna := quest.reward_of(id)
 	if dna > 0:
-		stage.queue_order({"verb": V_QUEST, "target": i, "move": dna})      # an input like any other: logged, so a replay pays it too
+		stage.queue_order({"verb": V_QUEST, "target": i + (5 if str(quest.chain.id) == "second" else 0), "move": dna})      # an input like any other: logged, so a replay pays it too
 	var lang := Strings.language()
 	log.append({"tick": int(state.tick), "id": id})
 	_pending.append(quest.text_of(step.get("done", ""), lang))
@@ -141,7 +146,7 @@ func task_rows() -> Array:
 	for i in quest.steps().size():
 		var s: Dictionary = quest.steps()[i]
 		out.append({"title": s.title, "hint": s.hint, "done": s.done, "reward": int(s.get("reward", {}).get("dna", 0)),
-			"status": "done" if i < quest.step else ("now" if i == quest.step else "later")})
+			"status": "done" if quest.done_at.has(String(s.id)) else ("now" if quest.active_steps().has(s) else "later")})
 	return out
 
 ## The card's model and the minimap ping, from the quest and the state.
@@ -149,18 +154,36 @@ func _refresh(state: Dictionary) -> void:
 	var lang := Strings.language()
 	var marks: Array = []
 	for i in quest.steps().size():
-		marks.append(i < quest.step)
+		marks.append(quest.done_at.has(String(quest.steps()[i].id)))
 	var m := {"title": quest.text_of(quest.chain.get("title", ""), lang), "index": quest.step, "total": quest.steps().size(),
 		"marks": marks, "finished": quest.finished(), "step_title": "", "hint": "", "parts": []}
 	if not quest.finished():
 		var s: Dictionary = quest.current()
 		m.step_title = quest.text_of(s.title, lang)
 		m.hint = quest.text_of(s.hint, lang)
+		if bool(quest.chain.get("parallel", false)):
+			var titles: PackedStringArray = []
+			for active in quest.active_steps():
+				titles.append(quest.text_of(active.title, lang))
+			if titles.size() > 1:
+				m.step_title = quest.text_of(quest.chain.title, lang)
 		var parts: Array = []
 		for p in quest.parts_of(state):
 			parts.append({"text": Strings.t("q_sub_" + String(p.type)), "done": bool(p.done)})
+		if quest.active_steps().size() > 1:
+			parts = []
+			for active in quest.active_steps():
+				parts.append({"text": quest.text_of(active.title, lang), "done": false})
 		m.parts = parts
+	m.active = []
+	for active in quest.active_steps():
+		m.active.append(quest.step_index(String(active.id)))
 	ui.quest_card.set_model(m)
+	if quest.finished() and str(quest.chain.id) == "first" and not stage.paused:
+		quest = Quest.new("res://game/data/quests/second.json")
+		# Hunt and friend were taught in the prologue; preserve Further's data.
+		quest.skip()
+		quest.skip()
 	ui.minimap.quest_ping = quest.marker(state) if enabled else Vector2.INF
 	# the dig ring: only the progress while digging; no button or prompt (A54)
 	var dig_state: Dictionary = state.get("dig", {})
@@ -197,6 +220,8 @@ func to_dict() -> Dictionary:
 	return quest.to_dict()
 
 func from_dict(d: Dictionary) -> void:
+	if str(d.get("id", "")) in ["first", "second"]:
+		quest = Quest.new("res://game/data/quests/%s.json" % str(d.id))
 	quest.from_dict(d)
 	ui.quest_card.set_collapsed(quest.collapsed)
 	_pending.clear()

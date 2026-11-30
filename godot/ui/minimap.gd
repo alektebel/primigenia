@@ -22,6 +22,8 @@ var heading := 0.0                 # radians, bearing from -z clockwise (north =
 var nest := Vector2.INF
 var target := Vector2.INF
 var target_hostile := false
+var raid_ping := Vector2.INF
+var raid_left := 0.0
 var quest_ping := Vector2.INF      # where the current task points (a quiet copper pulse, never an arrow); INF = none
 var _ping_t := 0.0
 var nest_sites: Array = []         # FL1: {pos, kind}, visual nest icons
@@ -93,6 +95,7 @@ func _process(dt: float) -> void:
 func _profile__process(dt: float) -> void:
 	_act += dt
 	_ping_t += dt
+	raid_left = maxf(0.0, raid_left - dt)
 	if _act > Style.REST:
 		_bright = move_toward(_bright, 0.0, dt / Style.REST_FADE)
 	queue_redraw()
@@ -133,6 +136,8 @@ func _profile__draw() -> void:
 		_mark_text(c, r, p, a, "?")
 	if target.x < 1e8:
 		_target(c, r, target, a)
+	if raid_left > 0.0:
+		_ping(c, r, raid_ping, a)
 	if quest_ping.x < 1e8:
 		_ping(c, r, quest_ping, a)
 	# you: a small arrow pointing along your heading

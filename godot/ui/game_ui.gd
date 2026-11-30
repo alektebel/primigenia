@@ -174,7 +174,7 @@ func _ready() -> void:
 	loadout_panel.assign.connect(func(slot: int, move: int) -> void: loadout_assign.emit(slot, move))
 	loadout_panel.opened.connect(func() -> void: veil.set_flat(0.42))
 	loadout_panel.closed.connect(func() -> void: veil.set_flat(0.62 if paused else 0.0))
-	petals.petal_pressed.connect(func(i: int) -> void: _press(i))
+	petals.petal_pressed.connect(func(i: int) -> void: _press(i, true))
 	petals.gift_pressed.connect(func() -> void: gift_pressed.emit())
 	defence.guard_pressed.connect(func() -> void: guard_pressed.emit())
 	defence.dodge_pressed.connect(func(d: int) -> void: dodge_pressed.emit(d))
@@ -570,10 +570,11 @@ func _track_player() -> void:
 
 # --- input -------------------------------------------------------------------------------------------------------
 
-func _press(i: int) -> void:
+func _press(i: int, animate := false) -> void:
 	if mode == Modes.NONE or i < 0 or i >= abilities.size() or not bool(abilities[i].get("enabled", true)):
 		return
-	petals.press(i)
+	if animate:
+		petals.press(i)
 	onboarding.notify("ability")
 	ui_click.emit()
 	ability_pressed.emit(i, abilities[i])
@@ -632,7 +633,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("family_tree"):
 		open_view("tree")
 		return
-	if e.is_action_pressed("gift"):
+	if e.is_action_pressed("gift") or (mode == Modes.BEFRIEND and e is InputEventKey and e.pressed and e.keycode == KEY_5):
 		gift_pressed.emit()
 		return
 	if e.is_action_pressed("gift_cycle"):
