@@ -3016,6 +3016,8 @@ static int parse_text(const char *text,CpStageInput *out){
     };
     char extra,move_name[32];
     if(sscanf(text,"inspect #%d %c",&a.target,&extra)==1){a.verb=CP_STAGE_INSPECT;*out=a;return 0;}
+    if(text&&strcmp(text,"lock")==0){a.verb=CP_STAGE_LOCK;*out=a;return 0;}   /* CR-1: the next foe of a multi-fighter fight */
+    if(sscanf(text,"lock #%d %c",&a.target,&extra)==1){a.verb=CP_STAGE_LOCK;*out=a;return 0;}
     if(text&&strcmp(text,"dig")==0){a.verb=CP_STAGE_DIG;*out=a;return 0;}
     const char *buy[]={"buy_part ","buy_level ","buy_tier "};
     for(int k=0;k<3;k++)if(!strncmp(text,buy[k],strlen(buy[k]))){
