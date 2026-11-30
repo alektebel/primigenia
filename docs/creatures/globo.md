@@ -2,7 +2,7 @@
 
 # Globo
 
-**Status: DRAFT** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `globo` · aliases: the gas bag, sky lantern
+**Status: CANON** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `globo` · aliases: the gas bag, sky lantern
 
 ## Niche
 

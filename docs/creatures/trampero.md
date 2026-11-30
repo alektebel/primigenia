@@ -2,7 +2,7 @@
 
 # Trampero
 
-**Status: DRAFT** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `trampero` · aliases: the ash pit, the cone
+**Status: CANON** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `trampero` · aliases: the ash pit, the cone
 
 ## Niche
 

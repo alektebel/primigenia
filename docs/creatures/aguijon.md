@@ -2,7 +2,7 @@
 
 # Aguijon (Aguijón)
 
-**Status: DRAFT** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `aguijon` · aliases: the leaf stinger, needle tail
+**Status: CANON** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `aguijon` · aliases: the leaf stinger, needle tail
 
 ## Niche
 

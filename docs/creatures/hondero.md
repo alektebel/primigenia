@@ -2,7 +2,7 @@
 
 # Hondero
 
-**Status: DRAFT** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `hondero` · aliases: the thrower, stone dropper
+**Status: CANON** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `hondero` · aliases: the thrower, stone dropper
 
 ## Niche
 

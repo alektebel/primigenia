@@ -2,7 +2,7 @@
 
 # Atalaya
 
-**Status: DRAFT** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `atalaya` · aliases: the stilt giant, cliff pillar
+**Status: CANON** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `atalaya` · aliases: the stilt giant, cliff pillar
 
 ## Niche
 

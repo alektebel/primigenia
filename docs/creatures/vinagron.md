@@ -2,7 +2,7 @@
 
 # Vinagron (Vinagrón)
 
-**Status: DRAFT** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `vinagron` · aliases: the kiter, vinegar tail
+**Status: CANON** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `vinagron` · aliases: the kiter, vinegar tail
 
 ## Niche
 

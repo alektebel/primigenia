@@ -2,7 +2,7 @@
 
 # Saltarroca
 
-**Status: DRAFT** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `saltarroca` · aliases: the rock hopper, stone goat
+**Status: CANON** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `saltarroca` · aliases: the rock hopper, stone goat
 
 ## Niche
 
