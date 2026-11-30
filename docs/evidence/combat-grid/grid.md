@@ -1,6 +1,6 @@
 # Combat grid (CR-0)
 
-Made by `make combat-grid` (tools/combatgrid/grid.py, apps/fight_matrix.c `--grid-column`). 25 attacks x 38 creatures = **950 cells**, 2 bots (decent, skilled) x 20 seeds, 39000 fights in 32 s on 14 parallel jobs. Numbers: `grid.json`; picture: `grid.jpg`.
+Made by `make combat-grid` (tools/combatgrid/grid.py, apps/fight_matrix.c `--grid-column`). 25 attacks x 38 creatures = **950 cells**, 2 bots (decent, skilled) x 20 seeds, 39000 fights in 33 s on 14 parallel jobs. Numbers: `grid.json`; picture: `grid.jpg`.
 
 ## Summary
 
