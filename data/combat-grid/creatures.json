@@ -1,0 +1,761 @@
+{
+ "format": "primigenia.combat-grid.creatures/1",
+ "note": "The 38 creatures of docs/plans/combat-roles.md 3.2 (weakness table), in the heat map's column order. real: a species row exists in C (species = its index); otherwise a STAND-IN with planned values [S: starting values, the CR briefs that build the species replace the row]. mods: damage type -> W (x1.5), VW (x2), R (x0.5), I (x0); resist_all: a multiplier for every type. cond: weaknesses that are not a damage type (read, not computed). parts, scale, hp_mult, speed_mult: the same resolver as data/fight-matrix/standins.json roles. Helpers (id starts with _) are not columns.",
+ "modifiers": {
+  "W": 1.5,
+  "VW": 2.0,
+  "R": 0.5,
+  "I": 0.0
+ },
+ "creatures": [
+  {
+   "id": "rondo",
+   "name": "Rondo",
+   "group": "sim",
+   "real": 1,
+   "species": 0,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "acid": "R"
+   },
+   "cond": [],
+   "why": "sour-spit throat [lore]",
+   "card": "spitter (timid)",
+   "species_name": "Rondo"
+  },
+  {
+   "id": "zanco",
+   "name": "Zanco",
+   "group": "sim",
+   "real": 1,
+   "species": 1,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {},
+   "cond": [
+    "knockdown x2 time (stilts on soft ground)"
+   ],
+   "why": "stilts on soft ground [lore]",
+   "card": "runner (timid)",
+   "species_name": "Zanco"
+  },
+  {
+   "id": "espinodo",
+   "name": "Espinodo, raiders",
+   "group": "sim",
+   "real": 1,
+   "species": 2,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "acid": "W",
+    "physical": "R"
+   },
+   "cond": [
+    "R physical from the front only",
+    "R bleed"
+   ],
+   "why": "bone plates; bone dissolves in acid [lore]",
+   "card": "defender, raider",
+   "species_name": "Espinodo"
+  },
+  {
+   "id": "garfio",
+   "name": "Garfio",
+   "group": "sim",
+   "real": 1,
+   "species": 3,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {},
+   "cond": [
+    "fear x2 time (mobbed by two)"
+   ],
+   "why": "mobbed by two, it flees [lore]",
+   "card": "melee biter (aggressive)",
+   "species_name": "Garfio"
+  },
+  {
+   "id": "acechalunas",
+   "name": "Acechalunas",
+   "group": "sim",
+   "real": 1,
+   "species": 4,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {},
+   "cond": [
+    "glare stun 5 s"
+   ],
+   "why": "night eyes [lore]",
+   "card": "ambusher (nocturnal)",
+   "species_name": "Acechalunas"
+  },
+  {
+   "id": "babosa",
+   "name": "Babosa",
+   "group": "sim",
+   "real": 1,
+   "species": 5,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "fire": "W",
+    "physical": "R"
+   },
+   "cond": [
+    "I bleed"
+   ],
+   "why": "mucus coat; fire burns the foot [lore]",
+   "card": "defender (timid)",
+   "species_name": "Babosa"
+  },
+  {
+   "id": "brujula",
+   "name": "Brujula",
+   "group": "sim",
+   "real": 1,
+   "species": 6,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "acid": "W",
+    "physical": "R"
+   },
+   "cond": [],
+   "why": "calcite ossicles dissolve in acid (echinoderm)",
+   "card": "defender",
+   "species_name": "Brujula"
+  },
+  {
+   "id": "corona",
+   "name": "Corona",
+   "group": "sim",
+   "real": 1,
+   "species": 7,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "pierce": "W"
+   },
+   "cond": [],
+   "why": "the net tangles on sharp bone [lore]",
+   "card": "trapper",
+   "species_name": "Corona"
+  },
+  {
+   "id": "ojal",
+   "name": "Ojal, swarm",
+   "group": "lore",
+   "real": 0,
+   "species": 3,
+   "scale": 0.4,
+   "hp_mult": 0.25,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "pierce": "W",
+    "physical": "R"
+   },
+   "cond": [],
+   "why": "shell with open pores [lore]",
+   "card": "ambusher"
+  },
+  {
+   "id": "merodeador",
+   "name": "Merodeador",
+   "group": "lore",
+   "real": 0,
+   "species": 3,
+   "scale": 1.0,
+   "hp_mult": 0.9,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {},
+   "cond": [],
+   "why": "the fair ambusher",
+   "card": "ambusher"
+  },
+  {
+   "id": "cazanoche",
+   "name": "Cazanoche",
+   "group": "lore",
+   "real": 0,
+   "species": 3,
+   "scale": 0.9,
+   "hp_mult": 0.8,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {},
+   "cond": [
+    "glare, dazzled by flashes"
+   ],
+   "why": "dazzled by flashes [lore]",
+   "card": "melee"
+  },
+  {
+   "id": "cegacima",
+   "name": "Cegacima",
+   "group": "atlas",
+   "real": 0,
+   "species": 3,
+   "scale": 0.8,
+   "hp_mult": 0.6,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {},
+   "cond": [
+    "W physical when grounded (the recover window)"
+   ],
+   "why": "hollow bones [lore]",
+   "card": "flier"
+  },
+  {
+   "id": "sombra_marea",
+   "name": "Sombra de la Marea",
+   "group": "atlas",
+   "real": 0,
+   "species": 3,
+   "scale": 2.5,
+   "hp_mult": 5.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "cold": "W"
+   },
+   "cond": [],
+   "why": "needs open water (assumed)",
+   "card": "giant"
+  },
+  {
+   "id": "resoplido",
+   "name": "El Resoplido",
+   "group": "atlas",
+   "real": 0,
+   "species": 2,
+   "scale": 1.6,
+   "hp_mult": 2.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "fire": "R"
+   },
+   "cond": [],
+   "why": "heat pads [atlas]",
+   "card": "melee"
+  },
+  {
+   "id": "sosa",
+   "name": "Sosa",
+   "group": "atlas",
+   "real": 0,
+   "species": 3,
+   "scale": 1.3,
+   "hp_mult": 1.6,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "venom": "I",
+    "fire": "R"
+   },
+   "cond": [],
+   "why": "immune to toxins, heat keratin [lore]",
+   "card": "melee"
+  },
+  {
+   "id": "alula",
+   "name": "Alula (ally)",
+   "group": "atlas",
+   "real": 0,
+   "species": 0,
+   "scale": 0.6,
+   "hp_mult": 0.5,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "physical": "W"
+   },
+   "cond": [],
+   "why": "pneumatic bones [lore]",
+   "card": "flier"
+  },
+  {
+   "id": "alariz",
+   "name": "Alariz (ally)",
+   "group": "atlas",
+   "real": 0,
+   "species": 0,
+   "scale": 0.6,
+   "hp_mult": 0.5,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "physical": "W"
+   },
+   "cond": [],
+   "why": "pneumatic bones [lore]",
+   "card": "flier"
+  },
+  {
+   "id": "vinagron",
+   "name": "Vinagron",
+   "group": "atlas",
+   "real": 0,
+   "species": 0,
+   "scale": 0.9,
+   "hp_mult": 0.9,
+   "speed_mult": 1.0,
+   "parts": {
+    "spit": 3
+   },
+   "mods": {
+    "cold": "W",
+    "acid": "I"
+   },
+   "cond": [],
+   "why": "arthropod ectotherm slows in cold; its own acid",
+   "card": "spitter"
+  },
+  {
+   "id": "hondero",
+   "name": "Hondero",
+   "group": "atlas",
+   "real": 0,
+   "species": 2,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 0.9,
+   "parts": {
+    "mouth": 0,
+    "charge": 0,
+    "tail": 0,
+    "guard": 0,
+    "spit": 3,
+    "extra": {
+     "3": 2,
+     "7": 2
+    }
+   },
+   "mods": {},
+   "cond": [
+    "W flank during the throw"
+   ],
+   "why": "the wind-up opens the flank [lore]",
+   "card": "thrower"
+  },
+  {
+   "id": "aguijon",
+   "name": "Aguijon",
+   "group": "atlas",
+   "real": 0,
+   "species": 3,
+   "scale": 0.7,
+   "hp_mult": 0.6,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "venom": "I"
+   },
+   "cond": [
+    "W pin (tail grab)"
+   ],
+   "why": "its own venom; a held tail cannot sting [lore]",
+   "card": "ambusher"
+  },
+  {
+   "id": "arponera",
+   "name": "Arponera",
+   "group": "atlas",
+   "real": 0,
+   "species": 3,
+   "scale": 1.0,
+   "hp_mult": 0.9,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "venom": "I"
+   },
+   "cond": [
+    "W pierce at the neck while cocking"
+   ],
+   "why": "soft neck when it cocks [lore]",
+   "card": "ambusher"
+  },
+  {
+   "id": "tejedora",
+   "name": "Tejedora",
+   "group": "atlas",
+   "real": 0,
+   "species": 7,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "fire": "W"
+   },
+   "cond": [],
+   "why": "silk burns, sun dries it [lore]",
+   "card": "trapper"
+  },
+  {
+   "id": "aceitera",
+   "name": "Aceitera",
+   "group": "atlas",
+   "real": 0,
+   "species": 0,
+   "scale": 1.0,
+   "hp_mult": 0.8,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "fire": "VW",
+    "cold": "R"
+   },
+   "cond": [
+    "I wet",
+    "always oiled"
+   ],
+   "why": "stomach oil on the plumage (fulmar, A89)",
+   "card": "flier"
+  },
+  {
+   "id": "tizon",
+   "name": "Tizon",
+   "group": "atlas",
+   "real": 0,
+   "species": 3,
+   "scale": 1.5,
+   "hp_mult": 2.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "cold": "VW",
+    "fire": "I"
+   },
+   "cond": [],
+   "why": "hot chemistry clogs and dries [lore]",
+   "card": "spitter"
+  },
+  {
+   "id": "cierzo",
+   "name": "Cierzo",
+   "group": "atlas",
+   "real": 0,
+   "species": 3,
+   "scale": 1.6,
+   "hp_mult": 2.2,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "fire": "VW",
+    "cold": "I"
+   },
+   "cond": [],
+   "why": "oily hydrophobic fur burns; the cryo gland [lore]",
+   "card": "spitter"
+  },
+  {
+   "id": "trampero",
+   "name": "Trampero",
+   "group": "atlas",
+   "real": 0,
+   "species": 5,
+   "scale": 1.2,
+   "hp_mult": 1.3,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {},
+   "cond": [
+    "W wet (the cone collapses)",
+    "R physical while buried"
+   ],
+   "why": "ash cone [lore]",
+   "card": "ambusher"
+  },
+  {
+   "id": "odrero",
+   "name": "Odrero",
+   "group": "atlas",
+   "real": 0,
+   "species": 5,
+   "scale": 1.4,
+   "hp_mult": 1.5,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "pierce": "W",
+    "fire": "R"
+   },
+   "cond": [],
+   "why": "a heavy water sac [lore]",
+   "card": "defender"
+  },
+  {
+   "id": "saltarroca",
+   "name": "Saltarroca",
+   "group": "atlas",
+   "real": 0,
+   "species": 1,
+   "scale": 1.0,
+   "hp_mult": 1.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {},
+   "cond": [
+    "slow on wet rock",
+    "R knockdown"
+   ],
+   "why": "plants on slopes [lore]",
+   "card": "runner"
+  },
+  {
+   "id": "lanudo",
+   "name": "Lanudo",
+   "group": "atlas",
+   "real": 0,
+   "species": 1,
+   "scale": 1.5,
+   "hp_mult": 1.8,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "fire": "W",
+    "cold": "R"
+   },
+   "cond": [
+    "I frozen"
+   ],
+   "why": "wool and fat [lore: heat intolerance]",
+   "card": "melee"
+  },
+  {
+   "id": "atalaya",
+   "name": "Atalaya",
+   "group": "giants",
+   "real": 0,
+   "species": 1,
+   "scale": 3.0,
+   "hp_mult": 6.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "physical": "R"
+   },
+   "cond": [
+    "knockdown x2 on slopes"
+   ],
+   "why": "joint injuries on slopes [lore]",
+   "card": "giant"
+  },
+  {
+   "id": "tragarenas",
+   "name": "Tragarenas",
+   "group": "giants",
+   "real": 0,
+   "species": 3,
+   "scale": 3.5,
+   "hp_mult": 8.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {},
+   "cond": [
+    "W pierce in the open mouth (an exception, A128)"
+   ],
+   "why": "the mouth is exposed in the strike [lore]",
+   "card": "giant",
+   "resist_all": 0.3
+  },
+  {
+   "id": "globo",
+   "name": "Globo",
+   "group": "giants",
+   "real": 0,
+   "species": 5,
+   "scale": 3.0,
+   "hp_mult": 6.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "pierce": "VW",
+    "fire": "W",
+    "physical": "R"
+   },
+   "cond": [],
+   "why": "punctures deflate it [lore]; burning gas",
+   "card": "giant flier"
+  },
+  {
+   "id": "coloso",
+   "name": "Coloso (pass)",
+   "group": "giants",
+   "real": 0,
+   "species": 3,
+   "scale": 3.0,
+   "hp_mult": 6.0,
+   "speed_mult": 1.0,
+   "parts": {
+    "extra": {
+     "4": 2,
+     "5": 2
+    }
+   },
+   "mods": {},
+   "cond": [
+    "the pit (pinned and down)",
+    "towering x0.1 to biters while standing"
+   ],
+   "why": "size (A167)",
+   "card": "giant"
+  },
+  {
+   "id": "hondero_mayor",
+   "name": "Hondero Mayor",
+   "group": "giants",
+   "real": 0,
+   "species": 2,
+   "scale": 2.0,
+   "hp_mult": 3.5,
+   "speed_mult": 1.0,
+   "parts": {
+    "mouth": 0,
+    "charge": 0,
+    "tail": 0,
+    "guard": 0,
+    "spit": 3,
+    "extra": {
+     "3": 2,
+     "7": 2
+    }
+   },
+   "mods": {
+    "fire": "W"
+   },
+   "cond": [],
+   "why": "the lit gorge [atlas]",
+   "card": "thrower boss"
+  },
+  {
+   "id": "cierzo_blanco",
+   "name": "Cierzo Blanco",
+   "group": "giants",
+   "real": 0,
+   "species": 3,
+   "scale": 2.6,
+   "hp_mult": 5.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "fire": "VW",
+    "cold": "I"
+   },
+   "cond": [],
+   "why": "as Cierzo",
+   "card": "boss"
+  },
+  {
+   "id": "cegacima_madre",
+   "name": "Cegacima Madre",
+   "group": "giants",
+   "real": 0,
+   "species": 3,
+   "scale": 2.0,
+   "hp_mult": 3.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "pierce": "W"
+   },
+   "cond": [],
+   "why": "as Cegacima",
+   "card": "boss flier"
+  },
+  {
+   "id": "tizon_viejo",
+   "name": "Tizon Viejo",
+   "group": "giants",
+   "real": 0,
+   "species": 3,
+   "scale": 2.6,
+   "hp_mult": 5.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "cold": "VW",
+    "fire": "I"
+   },
+   "cond": [],
+   "why": "as Tizon",
+   "card": "boss"
+  },
+  {
+   "id": "gran_sombra",
+   "name": "Gran Sombra",
+   "group": "giants",
+   "real": 0,
+   "species": 3,
+   "scale": 3.5,
+   "hp_mult": 10.0,
+   "speed_mult": 1.0,
+   "parts": {},
+   "mods": {
+    "cold": "W"
+   },
+   "cond": [],
+   "why": "freeze the surface [atlas]",
+   "card": "boss"
+  }
+ ],
+ "helpers": [
+  {
+   "id": "_dummy",
+   "name": "standing dummy",
+   "group": "helper",
+   "real": 0,
+   "species": 7,
+   "scale": 1.0,
+   "hp": 200.0,
+   "speed_mult": 0.1,
+   "parts": {},
+   "mods": {},
+   "cond": [],
+   "why": "a body that stands and takes it (gallery run a)",
+   "card": "dummy",
+   "bot": 0
+  },
+  {
+   "id": "_neutral",
+   "name": "neutral reference (a standing body)",
+   "group": "helper",
+   "real": 1,
+   "species": 3,
+   "scale": 1.0,
+   "speed_mult": 0.1,
+   "parts": {},
+   "mods": {},
+   "cond": [],
+   "why": "the body every cell's damage multiplier is read against: it stands and takes the hit, no dodge, no guard, no flight (Garfio's frame)",
+   "card": "reference",
+   "hp": 100.0,
+   "bot": 0,
+   "ref": 1
+  }
+ ]
+}
