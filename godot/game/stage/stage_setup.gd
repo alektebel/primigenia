@@ -370,6 +370,7 @@ static func add_first_loop(setup: Dictionary, data, nest: Vector2, seed: int, ga
 		{"kind": 1, "x": grazer.x, "z": grazer.y, "hp": 0.0, "leader": leader - 1, "members": members_of.call(leader - 1, 4)},
 		{"kind": 2, "x": raider.x, "z": raider.y, "hp": RAIDER_NEST_HP, "leader": raider_first - 1 + 4, "members": members_of.call(raider_first - 1, 5)},
 	]
+	setup["multi"] = 1     # CR-1: the raiders defend their mound together, up to 4 at a time (C: setup.multi; the raider nest world is the one golden that moves)
 	out["first_loop"] = {"grazer": {"pos": grazer, "leader": leader}, "raider": {"pos": raider, "first": raider_first}}
 	var fallback := int(nest.distance_to(grazer) < 59.99 or nest.distance_to(grazer) > 90.01 or nest.distance_to(raider) < 59.99 or nest.distance_to(raider) > 90.01)
 	print("first_loop sites island=%s seed=%d grazer=(%.2f,%.2f,%.2f,%.2f) raider=(%.2f,%.2f,%.2f,%.2f) fallback=%d" % [data.island_id, seed,

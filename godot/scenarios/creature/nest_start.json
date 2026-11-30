@@ -1,11 +1,11 @@
 {
 	"camera": {},
-	"created": "2026-11-28T01:00:10",
+	"created": "2026-11-30T01:35:38",
 	"engine": {
 		"build": "unknown",
-		"layout": "ca904bb4164f7c09",
+		"layout": "12fff7487a500f21",
 		"snapshot_version": 3,
-		"stage_version": 6
+		"stage_version": 7
 	},
 	"first_loop": false,
 	"format": "primigenia.scenario/1",
@@ -223,6 +223,7 @@
 	},
 	"name": "nest_start",
 	"note": "The start of a game: at the nest, Garfio at its home 60 m away.",
+	"pack": false,
 	"plants": [],
 	"quest": {},
 	"recipe": "nest_start.log",

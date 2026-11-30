@@ -100,6 +100,9 @@ static func build(player_profile: Dictionary, foes: Array, seed := 7, extra := {
 		d["z"] = float(f.z)
 		listed.append(d)
 		setup.wild.append({"x": d.x, "z": d.z, "home_x": d.x, "home_z": d.z, "species": d.species, "bot": d.bot, "profile": d.profile})
+		if bool(f.get("matrix", false)) and foes.size() > 1:
+			setup.wild[setup.wild.size() - 1]["group"] = 1       # CR-1: the foes of a matrix scenario are one group in one multi-fighter fight (C: setup.multi)
+			setup["multi"] = 1
 	var n_family := int(extra.get("family", 0)) + (int(extra.get("kin", 0)) if int(extra.get("family", 0)) >= 3 else 0)   # kin: the 4th, unbonded (C: family index 3)
 	if n_family > 0:
 		var nest: Vector2 = extra.get("nest", Vector2(-12.0, -10.0))

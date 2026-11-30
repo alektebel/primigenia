@@ -1,11 +1,11 @@
 {
 	"camera": {},
-	"created": "2026-11-28T01:01:46",
+	"created": "2026-11-30T01:37:52",
 	"engine": {
 		"build": "unknown",
-		"layout": "ca904bb4164f7c09",
+		"layout": "12fff7487a500f21",
 		"snapshot_version": 3,
-		"stage_version": 6
+		"stage_version": 7
 	},
 	"first_loop": false,
 	"format": "primigenia.scenario/1",
@@ -223,6 +223,7 @@
 	},
 	"name": "cliff_crossing",
 	"note": "Below a cliff with a GO target on the rim (~92 m detour, 4 waypoints): path overlay and A* routing.",
+	"pack": false,
 	"plants": [],
 	"quest": {},
 	"recipe": "cliff_crossing.log",
