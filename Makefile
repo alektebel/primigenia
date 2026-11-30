@@ -69,7 +69,7 @@ $(BUILD)/combat_golden: tests/combat_golden.c apps/combat_bots.h $(BUILD)/apps/c
 
 # Correctness regressions. Balance acceptance is a separate measured gate:
 # run make tourney as well before claiming P2 acceptance.
-test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test senses-test pack-test faceoff-test nest-test song-test
+test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test senses-test pack-test faceoff-test nest-test song-test attack-test bodies-test flee-test spit-test fight-matrix-test
 	./$(BUILD)/run_fall_test
 	nice -n 10 ./$(BUILD)/terrain_test
 	./$(BUILD)/world_test
@@ -960,6 +960,26 @@ nest-test: $(BUILD)/nest_test
 	nice -n 10 ./$(BUILD)/nest_test
 $(BUILD)/nest_test: tests/test_nest.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+.PHONY: bodies-test
+bodies-test: $(BUILD)/bodies_test
+	nice -n 10 ./$(BUILD)/bodies_test
+$(BUILD)/bodies_test: tests/test_bodies.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+.PHONY: flee-test
+flee-test: $(BUILD)/flee_test
+	nice -n 10 ./$(BUILD)/flee_test
+$(BUILD)/flee_test: tests/test_flee.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+.PHONY: spit-test
+spit-test: $(BUILD)/spit_test
+	nice -n 10 ./$(BUILD)/spit_test
+$(BUILD)/spit_test: tests/test_spit.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+.PHONY: attack-test
+attack-test: $(BUILD)/attack_test
+	nice -n 10 ./$(BUILD)/attack_test
+$(BUILD)/attack_test: tests/test_attack.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 .PHONY: song-test
 song-test: $(BUILD)/song_test
 	nice -n 10 ./$(BUILD)/song_test
@@ -1077,3 +1097,23 @@ alpha-tools-test:
 	nice -n 10 timeout 60 $(GODOT) --headless --audio-driver Dummy --path godot --check-only --script res://devtools/tests/test_alpha_tools.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://devtools/tests/test_alpha_tools.gd -- --fast
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://devtools/tests/test_alpha_tools.gd -- --fast --scenario creature/alpha_pass
+
+# Loop lab LL-2 (tracker test LL2, docs/briefs/loop-lab-2-matrix.md): the fight matrix. cover.py builds data/fight-matrix/scenarios.json (pairwise);
+# the pre-pass runs every scenario on the C stage world (4 bots x 40 seeds; the social scenarios on the song arena), drops the broken ones and writes
+# docs/evidence/fight-matrix/prepass.json and prepass.md. `make fight-matrix-test` runs the cover test, the drop filters on built bad cases (MT3) and
+# the determinism of the pre-pass.
+.PHONY: fight-matrix fight-matrix-cover fight-matrix-test
+$(BUILD)/fight_matrix: apps/fight_matrix.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+fight-matrix-cover:
+	python3 tools/fightmatrix/cover.py
+fight-matrix: $(BUILD)/fight_matrix fight-matrix-cover
+	nice -n 10 ./$(BUILD)/fight_matrix
+	python3 tools/fightmatrix/before_after.py >/dev/null
+fight-matrix-test: $(BUILD)/fight_matrix
+	python3 tools/fightmatrix/test_cover.py
+	nice -n 10 ./$(BUILD)/fight_matrix --selftest
+	@# MT2: the pre-pass is deterministic (two runs, identical JSON and report) and fast
+	FM_NO_TIME=1 nice -n 10 ./$(BUILD)/fight_matrix --seeds 12 --json $(BUILD)/fm_a.json --md $(BUILD)/fm_a.md >/dev/null 2>&1
+	FM_NO_TIME=1 nice -n 10 ./$(BUILD)/fight_matrix --seeds 12 --json $(BUILD)/fm_b.json --md $(BUILD)/fm_b.md >/dev/null 2>&1
+	cmp $(BUILD)/fm_a.json $(BUILD)/fm_b.json && cmp $(BUILD)/fm_a.md $(BUILD)/fm_b.md && echo "PASS fight matrix: two pre-pass runs give identical JSON and report"

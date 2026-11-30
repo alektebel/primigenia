@@ -12,7 +12,7 @@ const CLOCK_START := 4000          # world clock at tick 0: 08:00 (500 ticks an 
 
 # data: TerrainData. player_profile / garfio_profile: CporeWorld profile dictionaries.
 # probe: a CporeWorld with the field attached and reset into terrain 2, so Garfio's path is also checked with the C walk rule.
-static func build(data, seed: int, player_profile: Dictionary, garfio_profile: Dictionary, with_wild: bool = true, probe = null, herds: bool = false, secrets: bool = true, radial_plan_out: Dictionary = {}, first_loop: bool = false) -> Dictionary:
+static func build(data, seed: int, player_profile: Dictionary, garfio_profile: Dictionary, with_wild: bool = true, probe = null, herds: bool = false, secrets: bool = true, radial_plan_out: Dictionary = {}, first_loop: bool = false, pack: bool = false) -> Dictionary:
 	var setup: Dictionary = CporeWorld.default_setup(seed)
 	setup.terrain = 2
 	var nest := find_nest(data)
@@ -41,7 +41,17 @@ static func build(data, seed: int, player_profile: Dictionary, garfio_profile: D
 			add_herds(setup, data, nest, probe)
 			add_night_and_slug(setup, data, nest, probe)
 			radial_plan_out.merge(add_radial(setup, data, seed, nest), true)
+		if pack:
+			add_pack(setup, nest)
 	return setup
+
+# A174 / A136 / AL-3 in every new game, not only the first-loop mode: a HOME nest at the player's nest and 3 same-species
+# companions inside its 11 m circle (the C world owns them: slots, portraits, U recruit). Old saves (no "pack" marker) skip it.
+static func add_pack(setup: Dictionary, nest: Vector2) -> void:
+	setup["family"] = [nest + Vector2(-4, 2), nest + Vector2(4, 2), nest + Vector2(0, 7)]
+	var nests: Array = setup.get("nests", [])
+	nests.append({"kind": 0, "x": nest.x, "z": nest.y, "hp": 0.0, "leader": -1, "members": []})
+	setup["nests"] = nests
 
 # C2 (docs/P4.md 2.2): the valley holds more than Garfio so the Q43 loop has something to resolve. Rondo, Zanco and Espinodo
 # each get a small group at a dry, gentle, reachable spot at HERD_DISTANCE from the nest, in directions that differ per species.

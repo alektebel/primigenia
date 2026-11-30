@@ -145,18 +145,30 @@ static func _choice(dev, short: String) -> String:
 			return str(dev.tuning.choice_value(k))
 	return ""
 
+## The stage a note reads: the scene's own when it has one (the loop lab's arenas run their own C world, not Game.stage), else the island's.
+static func stage_of(scene):
+	if scene != null and scene.has_method("note_stage"):
+		var own = scene.note_stage()
+		if own != null:
+			return own
+	return Game.stage
+
 # --- the collector ---------------------------------------------------------------------------------------
 
 ## Everything at once. `tree` gives the scene and the Dev autoload; a null tree returns the parts that need none.
 static func collect(tree: SceneTree, with_git := true) -> Dictionary:
 	var scene: Node = tree.current_scene if tree != null else null
 	var dev = tree.root.get_node_or_null("Dev") if tree != null else null
-	var st = Game.stage
+	var st = stage_of(scene)
 	var out := {"schema": SCHEMA, "time": Time.get_datetime_string_from_system(false), "perf": perf(),
 		"render": {"renderer": RenderingServer.get_current_rendering_method(), "driver": RenderingServer.get_current_rendering_driver_name(),
 			"gpu": RenderingServer.get_video_adapter_name(), "vendor": RenderingServer.get_video_adapter_vendor()},
 		"window": [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y]}
 	out["build"] = git_info() if with_git else (_git if not _git.is_empty() else {"commit": "unknown", "dirty": false, "text": Scenario.build_text()})
+	if scene != null and scene.has_method("matrix_meta"):       # the fight matrix (devtools/arena): which scenario, tier, seed, tick and tuning this moment is
+		var mm: Dictionary = scene.matrix_meta()
+		if not mm.is_empty():
+			out["matrix"] = mm
 	var path := scene.scene_file_path if scene != null else ""
 	var fighting := false
 	var flying := false
@@ -239,6 +251,10 @@ static func lines(m: Dictionary) -> PackedStringArray:
 	var b: Dictionary = m.get("build", {})
 	out.append("%s  tick %s  seed %s  %s" % [str(m.get("mode", "?")), _i(m.get("tick", "-")), _i(m.get("seed", "-")),
 		("%s%s" % [b.get("commit", "?"), "+dirty" if bool(b.get("dirty", false)) else ""]) if not b.is_empty() else ""])
+	var mx: Dictionary = m.get("matrix", {})
+	if not mx.is_empty():
+		out.append("matrix %s  tier %s  seed %s  tick %s  tuning %s  %s%s" % [str(mx.get("scenario", "?")), str(mx.get("tier", "-")), _i(mx.get("seed", "-")), _i(mx.get("tick", "-")),
+			str(mx.get("tuning", "-")), str(mx.get("mode", "")), "  STAND-IN" if bool(mx.get("standin", false)) else ""])
 	var p: Dictionary = m.get("player", {})
 	if not p.is_empty():
 		var pos: Array = p.pos

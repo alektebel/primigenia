@@ -68,6 +68,7 @@ var _layer: CanvasLayer
 var _target := Vector3.ZERO
 var _drag := false
 var _built_ms := 0
+var key_shift := false           # Shift was down for the key handle_key is handling (Shift+Tab goes back in the fight matrix)
 
 func _ready() -> void:
 	if not auto_build:
@@ -590,6 +591,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	elif ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo:
 		if Game.options_open:
 			return
+		key_shift = (ev as InputEventKey).shift_pressed
 		if handle_key((ev as InputEventKey).keycode):
 			get_viewport().set_input_as_handled()
 

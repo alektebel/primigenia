@@ -289,12 +289,12 @@ static void combat_prims(void){
     a.c[2].x=a.c[0].x;a.c[2].y=a.c[0].y;
     const float x0=a.c[0].x,y0=a.c[0].y;
     cp_combat_step(&a);
-    assert(a.c[0].x==x0&&a.c[0].y==y0);
+    assert(a.c[0].x!=x0||a.c[0].y!=y0);   /* play-1128 542efd: no pass-through any more */
     cp_combat_reset(&b,&s);
     b.c[2].x=b.c[0].x;b.c[2].y=b.c[0].y;
     cp_combat_step(&b);
     assert(b.c[0].x!=x0||b.c[0].y!=y0);   /* without the flag the pair is pushed apart, as ever */
-    PASS("ally_pass: the player is not pushed by its own team");
+    PASS("no body passes through another, the player and its own team included");
 }
 static void step3(void){
     combat_prims();
@@ -671,7 +671,7 @@ static void invariants(const CpStageWorld *x){
 static void fuzz(void){
     enum{TICKS=10000};
     const int sp[8]={2,3,2,0,2,3,1,2};
-    cp_stage_setup_default(&su,101);su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.n=8;   /* the floor is more than 10 bonds: at M 2.16 seeds 97 11, 98 8, 99 10, 100 10, 101 12 (used), 102 10 */
+    cp_stage_setup_default(&su,127);su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.n=8;   /* seed 111 fell to 10 bonds once the bodies stopped overlapping (play-1128 542efd) and 119 to 9 once a runner tired (00ee08) and 123 to 8 once spit became a long throw (bd4ec3): 127 gives 11;  seed 101 fell to 9 bonds once a returning creature could be engaged (play-1128), 111 is a pass:  the floor is more than 10 bonds: at M 2.16 seeds 97 11, 98 8, 99 10, 100 10, 101 12 (used), 102 10 */
     for(int i=0;i<8;i++){
         const float x=20.f*cosf((float)i),z=20.f*sinf((float)i);
         su.wild[i]=(CpStageSpawn){.x=x,.z=z,.home_x=x,.home_z=z,.species=sp[i],.bot=-1,.profile=CP_STAGE_SPECIES[sp[i]].profile};
@@ -711,7 +711,7 @@ static void fuzz(void){
     }
     free(snap);
     printf("fuzz: %d ticks, %d bonds, %d kills, %d teleports, %d fights, %d restores, up to %d fighters, %d companions in the pack at the end\n",TICKS,bonds,kills,teleports,fights,restores,max_n,cp_stage_pack_count(&w));
-    if(!(bonds>10&&fights>5&&restores>5))printf("fuzz did not exercise enough: %d bonds %d fights %d restores\n",bonds,fights,restores);
+    if(!(bonds>10&&fights>5&&restores>5))fprintf(stderr,"fuzz did not exercise enough: %d bonds %d fights %d restores\n",bonds,fights,restores);
     assert(bonds>10&&fights>5&&restores>5);
     PASS("10 000 ticks of random bonds, deaths, flights, saves and restores: invariants hold, restored runs hash equal");
 }

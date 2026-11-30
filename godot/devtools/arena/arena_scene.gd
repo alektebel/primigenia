@@ -4,12 +4,17 @@ extends "res://devtools/ring/ring_scene.gd"
 ## maps keys; the rules are C.
 ##
 ## Reached from F10 > World > loop lab, or `-- --arena=fight|song`. Esc returns.
+## `-- --arena=matrix` is the fight matrix (docs/briefs/loop-lab-2-matrix.md): the same scene, one scenario at a time from data/fight-matrix/scenarios.json
+## (fights on the fight arena's set-up, befriending on the song arena's). Tab next, Shift+Tab previous, Enter the result card, W watch, Y A/B, [ ] seed,
+## M song mode (a social scenario), N a note (the in-game note card, with the scenario in its meta), . frame step. See matrix_* below.
 ## Both arenas: R restart, T speed, P pause, N step, L labels, K checklist, F eat, Esc back.
 ## Song arena: Tab song mode (you stand planted), 1-3 the lanes, Shift or Ctrl leaves song mode and runs (that scares the Rondo), U recruit, S (in song mode) 3 or 2 siblings.
 
 const SongVoice := preload("res://audio/song_voice.gd")
 const Checks := preload("res://devtools/arena/arena_checks.gd")
 const Hud := preload("res://devtools/arena/arena_hud.gd")
+const MatrixData := preload("res://devtools/arena/matrix_data.gd")
+const MatrixWatch := preload("res://devtools/arena/matrix_watch.gd")
 const ArenaForest := preload("res://devtools/arena/arena_forest.gd")
 const PackSlots := preload("res://ui/pack_slots.gd")
 const V_WAIT_ := 1
@@ -23,7 +28,29 @@ const EV_SONG := 39
 const ERR_PACK_FULL := -29
 const LANE_NAMES := ["do", "mi", "sol"]
 
-var mode := "fight"                  # "fight" | "song"
+var mode := "fight"                  # "fight" | "song" (in the matrix: the kind of the current scenario)
+var matrix_on := false               # `--arena=matrix`: the fight matrix
+var matrix: Dictionary = {}          # MatrixData.load_all()
+var m_list: Array = []               # the scenarios Tab cycles through
+var m_i := 0
+var m_seed := 1
+var m_watch := false                 # W: the decent bot plays the player's side
+var m_watcher := MatrixWatch.new()
+var m_resolved := ""                 # what the scenario came to ("" while it runs)
+var m_result := {}                   # social: {act, result} as the events said
+var m_prev_active := false
+var m_card_open := false
+var m_card_kind := "rate"            # "rate" | "ab"
+var m_card := {"q": 0, "looks": 0, "feels": 0, "felt": 0, "off": "", "note": "", "answered": 0}
+var m_typing := false
+var m_card_msg := ""
+var m_card_msg_until := 0
+var m_ab := ""                       # "" off, "first" the run under the active tuning, "second" under the other one, "pick" asking
+var m_ab_first := ""
+var m_ab_text := {}
+var m_rows_written := 0              # rows this session wrote (the tests count them)
+var m_card_panel: PanelContainer
+var m_card_label: Label
 var labels_on := false
 var checks := Checks.new()
 var hud: Control
@@ -60,12 +87,18 @@ func _ready() -> void:
 		if a.begins_with("--arena="):
 			m = a.substr(8)
 	mode = "song" if m == "song" else "fight"
+	matrix_on = m == "matrix"
+	if matrix_on:
+		matrix_open()
+		return
 	build("lab_song" if mode == "song" else "lab_fight")
 
 func build(preset_id: String, genome := {}) -> String:
 	for p in Session.PRESETS:
 		if p.id == preset_id:
 			mode = "song" if str(p.get("lab", "")) == "song" else "fight"
+	if matrix_on and not m_list.is_empty():
+		mode = "song" if str(m_list[m_i].kind) == "social" else "fight"
 	var err := super.build(preset_id, genome)
 	if err != "":
 		return err
@@ -120,6 +153,11 @@ func _attach() -> void:
 			if is_instance_valid(v):
 				v.queue_free()
 		bodies_voice.clear()
+		for nm in ["NestStone", "NestLabel"]:
+			var old := get_node_or_null(nm)
+			if old != null:
+				remove_child(old)
+				old.free()
 		if mode == "song":
 			_add_nest_stone()
 	if _stage_hooked != session.stage:
@@ -155,15 +193,23 @@ func _build_arena_ui() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(hud)
 	help_node.text = arena_help()
-	if mode == "song":
+	if mode == "song" or matrix_on:
 		pack_slots = PackSlots.new()
 		_layer.add_child(pack_slots)
 		pack_slots.recruit.connect(func(id: int): _recruit(id))
+		pack_slots.visible = false
+	if matrix_on:
+		_build_matrix_card()
 	checks_panel = _make_checks_panel()
 	checks_panel.visible = false
 	_layer.add_child(checks_panel)
 
 func arena_help() -> String:
+	if matrix_on:
+		return "\n".join(PackedStringArray([
+			"MATRIX   Tab next scenario   Shift+Tab previous   Enter result card   W play/watch   Y A/B   [ ] seed   R restart",
+			"fight: WASD move  1-4 attack  Q/E dodge  X stop   social: walk up (Shift runs: scares)  M song mode  1-3 lanes  U recruit",
+			"N note on this moment   P pause   . frame step   T speed   L labels   K checklist   Esc back"]))
 	if mode == "song":
 		return "\n".join(PackedStringArray([
 			"SONG ARENA   walk up to the Rondo (you walk; Shift runs and scares it)",
@@ -180,6 +226,12 @@ func _run_held() -> bool:
 	return Input.is_action_pressed("sprint") or Input.is_action_pressed("run")
 
 func _arena_move() -> Dictionary:
+	if matrix_on and (m_card_open or m_typing):
+		return {"verb": V_WAIT_}                  # the card has the keyboard
+	if matrix_on and m_watch:
+		var w: Dictionary = m_watcher.think(session)
+		w["walk"] = 1
+		return w
 	var held := _run_held()
 	if mode == "song" and song_want:
 		if held:                                      # Shift or Ctrl leaves song mode and runs: one tick of the note-off order
@@ -204,6 +256,10 @@ func _arena_move() -> Dictionary:
 func handle_key(k: int) -> bool:
 	if session == null or session.stage == null:
 		return false
+	if matrix_on:
+		var used := _matrix_key(k)
+		if used:
+			return true
 	if checks_open and _checks_key(k):
 		return true
 	match k:
@@ -218,7 +274,7 @@ func handle_key(k: int) -> bool:
 			eat()
 			return true
 		KEY_TAB:
-			if mode == "song":
+			if mode == "song" and not matrix_on:
 				toggle_song()
 				return true
 		KEY_1, KEY_2, KEY_3:
@@ -229,7 +285,7 @@ func handle_key(k: int) -> bool:
 			recruit_singer()
 			return true
 		KEY_S:
-			if mode == "song" and song_want:
+			if mode == "song" and song_want and not matrix_on:
 				switch_family()
 				return true
 		KEY_PAGEUP, KEY_PAGEDOWN:
@@ -326,12 +382,15 @@ func switch_family() -> void:
 	say("%d siblings%s: %s" % [n, " + 1 kin" if n == 3 else "", "slots full" if n == 3 else "one free slot"])
 
 func _restart() -> void:
+	if matrix_on:
+		matrix_load(m_i)
+		return
 	session.start(session.genome, session.foe_specs, 7, session.extra)
 	_attach()
 	say("restart")
 
 func _spawn_kind(kind: String) -> void:
-	if mode == "song":
+	if mode == "song" or matrix_on:
 		return
 	var err := session.start(session.genome, [{"kind": kind, "x": 0.0, "z": 14.0}], 7, session.extra)
 	if err != "":
@@ -362,14 +421,23 @@ func _on_tick(st: Dictionary) -> void:
 				_trigger(int(ev.by), "send_home", {})
 				checks.mark_seen("send_home")
 				say("sent home")
+	if matrix_on and _u_tick >= 0 and int(st.tick) > _u_tick and int(st.get("error", 0)) == -15:
+		_u_tick = -1
+		m_result["result"] = "refused: not_bonded"
+		_matrix_resolve("it is not bonded: U refused")
 	if int(st.get("error", 0)) == ERR_PACK_FULL and _u_tick >= 0 and int(st.tick) > _u_tick:
 		_u_tick = -1
+		if matrix_on:
+			m_result["result"] = "refused: slots_full"
+			_matrix_resolve("slots full: send one home first")
 		hint = "slots full: send one home first"
 		hint_until = Time.get_ticks_msec() + 4000
 		checks.mark_seen("recruit_refused")
 		if hud != null:
 			hud.pulse_slots()
 	_detect_fight_beats(st)
+	if matrix_on:
+		_matrix_tick(st)
 
 func _on_song_event(ev: Dictionary, st: Dictionary) -> void:
 	var singer := int(ev.by)
@@ -452,6 +520,8 @@ func _process(delta: float) -> void:
 			if vis:
 				pack_slots.refresh(session.stage.cur, session.genome, 7)
 		_check_approach()
+	elif pack_slots != null:
+		pack_slots.visible = false
 	_update_labels()
 	if hud != null:
 		hud.queue_redraw()
@@ -697,6 +767,12 @@ func _checks_key(k: int) -> bool:
 
 func _update_hud() -> void:
 	super._update_hud()
+	if matrix_on:
+		hud_text_node.text += "\n" + matrix_header()
+		if m_card_panel != null:
+			m_card_panel.visible = m_card_open
+			if m_card_open:
+				m_card_label.text = card_text()
 	var extra := "\nLOOP LAB %s ARENA   labels %s   checklist %s" % [mode.to_upper(), "on" if labels_on else "off", "open" if checks_open else "K"]
 	if mode == "song":
 		var s: Dictionary = session.stage.cur.get("song", {})
@@ -704,3 +780,413 @@ func _update_hud() -> void:
 	if Time.get_ticks_msec() < hint_until:
 		extra += "\n>> " + hint
 	hud_text_node.text += extra
+
+
+# --- the fight matrix (docs/briefs/loop-lab-2-matrix.md) -----------------------------------------------------------------------------------
+# The scenarios come from data/fight-matrix/scenarios.json; the C pre-pass (apps/fight_matrix.c) has already dropped the broken ones. Every rule is C: this
+# part loads a scenario into the same session the two arenas use, reads what happened, and keeps the owner's labels.
+
+## Opens the matrix: the data, the first scenario, the scene.
+func matrix_open() -> void:
+	matrix_on = true
+	matrix = MatrixData.load_all()
+	if not bool(matrix.ok):
+		message = str(matrix.error)
+		push_warning(message)
+		matrix_on = false
+		build("lab_fight")
+		return
+	m_list = MatrixData.cycle(matrix)
+	m_i = 0
+	var sc: Dictionary = m_list[0]
+	mode = "song" if str(sc.kind) == "social" else "fight"
+	Session.matrix_start = MatrixData.start_of(sc, matrix.standins, CporeWorld.species(), m_seed)
+	build("lab_matrix")
+	if not MatrixData.labels_in_repo():
+		say("labels go to user:// (not a source checkout): %s" % MatrixData.labels_path())
+
+func matrix_scenario() -> Dictionary:
+	return m_list[m_i] if not m_list.is_empty() else {}
+
+## Loads scenario `i` (wrapping) at the current seed: a fresh world, the same bodies, the card closed.
+func matrix_load(i: int) -> void:
+	m_i = posmod(i, m_list.size())
+	var sc: Dictionary = m_list[m_i]
+	mode = "song" if str(sc.kind) == "social" else "fight"
+	checks.mode = mode
+	var st: Dictionary = MatrixData.start_of(sc, matrix.standins, CporeWorld.species(), m_seed)
+	Session.matrix_start = st
+	session.preset_id = "lab_matrix"
+	var err: String = session.start(session.genome, st.foes, int(st.seed), st.extra)
+	if err != "":
+		say(err)
+		return
+	_attach()
+	m_resolved = ""
+	m_result = {}
+	m_prev_active = false
+	m_card_open = false
+	m_typing = false
+	song_want = false
+	if pack_slots != null:
+		pack_slots.visible = false
+
+## Tab (dir 1) and Shift+Tab (dir -1).
+func matrix_step(dir: int) -> void:
+	if m_list.is_empty():
+		return
+	m_ab = ""
+	matrix_load(m_i + dir)
+	say("%s  %s" % [str(m_list[m_i].id), str(m_list[m_i].title)])
+
+func matrix_tuning() -> String:
+	var t = Dev.tuning if Dev != null else null
+	if t == null:
+		return "none"
+	var nm: String = str(t.slot_names.get(t.active, ""))
+	return "%s%s" % [t.active, (":" + nm) if nm != "" else ""]
+
+## The note card's meta (note_meta.gd merges it): what a note on this moment needs to be turned into a task.
+func matrix_meta() -> Dictionary:
+	if not matrix_on or m_list.is_empty():
+		return {}
+	var sc: Dictionary = m_list[m_i]
+	return {"scenario": str(sc.id), "kind": str(sc.kind), "tier": str(sc.get("tier", "")), "expect": sc.get("expect", {}), "seed": m_seed, "tick": int(session.stage.cur.get("tick", 0)),
+		"tuning": matrix_tuning(), "mode": "watch" if m_watch else "play", "standin": MatrixData.is_standin(sc), "resolved": m_resolved}
+
+func note_stage():
+	return session.stage if session != null else null
+
+func scenario_ctx() -> Dictionary:
+	return {"genome": session.genome if session != null else {}, "camera": {}, "tuning": {}}
+
+## The header on screen: the id, the STAND-IN mark, the axes, how it is played. The intended tier stays hidden until the owner has rated it.
+func matrix_header() -> String:
+	if m_list.is_empty():
+		return ""
+	var sc: Dictionary = m_list[m_i]
+	var out := PackedStringArray()
+	var mark := MatrixData.standin_text(sc)
+	out.append("MATRIX %d/%d   %s%s" % [m_i + 1, m_list.size(), str(sc.id), ("   [%s]" % mark) if mark != "" else ""])
+	out.append(str(sc.title))
+	var axes: Dictionary = sc.axes
+	var parts := PackedStringArray()
+	for k in axes:
+		parts.append(str(axes[k]).replace("_", " "))
+	out.append("%s: %s" % [str(sc.kind), ", ".join(parts)])
+	if str(sc.kind) == "fight":
+		var labels := PackedStringArray()
+		for f in sc.foes:
+			labels.append("%s%s" % [str(f.label), " (stand-in)" if bool(f.get("standin", false)) else ""])
+		out.append("foe: %s   allies: %d%s" % [", ".join(labels), int(sc.allies.siblings), " (a friend stands in as a sibling)" if bool(sc.allies.get("friend_standin", false)) else ""])
+	out.append("R restart   Tab next   Enter questions\n%s   seed %d   tuning %s%s" % ["WATCH (decent bot)" if m_watch else "PLAY", m_seed, matrix_tuning(), "   A/B: %s" % m_ab if m_ab != "" else ""])
+	if str(sc.kind) == "social":
+		var ex: Dictionary = sc.expect
+		out.append("pass if: %s%s   (now: %s)" % [str(ex.result), (": " + str(ex.reason)) if str(ex.reason) != "" else "", social_state()])
+		out.append("do: %s up to it%s, then %s, then U on %s" % [str(axes.approach), " and bite" if str(axes.approach) == "bite" else "", "echo the song (M, then 1-3)" if str(axes.method) == "echo" else "gift (no key yet)", str(axes.recruit).replace("_", " ")])
+	if m_resolved != "":
+		out.append(">> %s   (Enter: rate)" % m_resolved)
+	return "\n".join(out)
+
+func social_state() -> String:
+	return "act %s, end %s" % [str(m_result.get("act", "-")), str(m_result.get("result", "-"))]
+
+# --- what happened ---------------------------------------------------------------------------------------------------------------------
+
+func _matrix_tick(st: Dictionary) -> void:
+	if m_list.is_empty() or m_resolved != "":
+		m_prev_active = int(st.active) >= 0
+		return
+	var sc: Dictionary = m_list[m_i]
+	var active := int(st.active) >= 0
+	if str(sc.kind) == "fight":
+		if m_prev_active and not active:
+			var down := true
+			for f in session.foes:
+				if not bool(st.entities[int(f.id)].dead):
+					down = false
+			var lost := float(st.entities[0].hp) <= 0.0 or int(st.get("outcome", 0)) == 2
+			_matrix_resolve("you died" if lost else ("the foe is down" if down else "the fight ended: someone ran off"))
+	else:
+		for ev in st.get("social_events", []):
+			match int(ev.type):
+				EV_BOND_MADE:
+					m_result["act"] = "bonded"
+				EV_FRIEND_JOINED:
+					m_result["result"] = "joined"
+					_matrix_resolve("it joins your pack")
+				EV_SONG:
+					if int(ev.move) == 3:
+						m_result["act"] = "refused: scared"
+					elif int(ev.move) == 2:
+						m_result["act"] = "refused: walked off"
+		if active and not m_prev_active and not m_result.has("act"):
+			m_result["act"] = "refused: fight"
+			_matrix_resolve("a fight started")
+	m_prev_active = active
+
+func _matrix_resolve(text: String) -> void:
+	if m_resolved != "":
+		return
+	m_resolved = text
+	if m_ab == "first":
+		m_ab_text[m_ab_first] = text
+		var t = Dev.tuning
+		t.swap()
+		m_ab = "second"
+		matrix_load(m_i)
+		say("tuning %s" % matrix_tuning())
+	elif m_ab == "second":
+		m_ab_text[str(Dev.tuning.active)] = text
+		m_ab = "pick"
+		m_card_open = true
+		m_card_kind = "ab"
+	else:
+		m_card_open = true
+		m_card_kind = "rate"
+		m_card = _new_card()
+
+# --- keys ----------------------------------------------------------------------------------------------------------------------------
+
+## The matrix's own keys. True when the key was used.
+func _matrix_key(k: int) -> bool:
+	if m_card_open:
+		return _card_key(k)
+	match k:
+		KEY_TAB:
+			matrix_step(-1 if key_shift else 1)
+		KEY_ENTER, KEY_KP_ENTER:
+			m_card_open = true
+			m_card_kind = "rate"
+			m_card = _new_card()
+		KEY_W:
+			m_watch = not m_watch
+			matrix_load(m_i)
+			say("watch: the decent bot plays" if m_watch else "play")
+		KEY_Y:
+			matrix_ab_start()
+		KEY_BRACKETRIGHT, KEY_BRACKETLEFT:
+			m_seed = clampi(m_seed + (1 if k == KEY_BRACKETRIGHT else -1), 1, int(m_list[m_i].get("seeds", 40)))
+			matrix_load(m_i)
+		KEY_PERIOD:
+			if session.stage.paused:
+				session.frame_step()
+		KEY_M:
+			if mode == "song":
+				toggle_song()
+		KEY_N:
+			return false                                   # the in-game note card owns N (devtools/notes/note_card.gd); the arena adds the scenario to its meta
+		_:
+			return false
+	return true
+
+func _new_card() -> Dictionary:
+	return {"q": 0, "looks": 0, "feels": 0, "felt": 0, "off": "", "note": "", "answered": 0}
+
+const OFF := ["nothing", "movement", "hits", "timing", "camera", "AI", "other"]
+const YES := ["no", "so-so", "yes"]
+
+## The questions of one scenario, one at a time (docs/godot/DEVTOOLS.md question cards): {key, text, options}. Social scenarios word the first two their own way.
+func matrix_questions() -> Array:
+	var social: bool = not m_list.is_empty() and str(m_list[m_i].kind) == "social"
+	return [
+		{"key": "looks", "text": "Did the befriending read clearly?" if social else "Did it look good?", "options": ["no", "so-so", "yes"]},
+		{"key": "feels", "text": "Did the recruit feel right?" if social else "Did it feel good?", "options": ["no", "so-so", "yes"]},
+		{"key": "felt", "text": "How hard did it feel?", "options": ["easy", "fair", "hard", "hopeless"]},
+		{"key": "off", "text": "What was off?", "options": OFF},
+		{"key": "note", "text": "Anything else? (Enter sends, Esc skips)", "options": []}]
+
+## One answer: stored in the card, and appended to the questions system's answers.jsonl so `questions.py pull-answers` sees it.
+func _card_answer(q: Dictionary, option: int, text: String) -> void:
+	var sc: Dictionary = m_list[m_i]
+	if str(q.key) == "looks" or str(q.key) == "feels":
+		m_card[q.key] = option                    # no 1, so-so 2, yes 3: the scale of labels.json
+	elif str(q.key) == "felt":
+		m_card["felt"] = option
+	elif str(q.key) == "off":
+		m_card["off"] = OFF[option - 1]
+	else:
+		m_card["note"] = text
+	m_card["answered"] = int(m_card.answered) + 1
+	var Q = preload("res://devtools/questions/question_store.gd")
+	var label: String = str(q.options[option - 1]) if option >= 1 and option <= q.options.size() else ""
+	var ans: Dictionary = {"id": "mx-%s-s%d-%s" % [str(sc.id), m_seed, str(q.key)], "option": option, "label": label, "text": text, "answered": Time.get_datetime_string_from_system(false),
+		"tick": int(session.stage.cur.get("tick", 0)), "options": {}, "screenshot": "",
+		"note": "%s | tier %s | seed %d | tuning %s | %s | Q: %s" % [str(sc.id), str(sc.get("tier", "-")), m_seed, matrix_tuning(), "watch" if m_watch else "play", str(q.text)]}
+	Q.append_answer(m_questions_dir if m_questions_dir != "" else Q.questions_dir(), ans)
+
+var m_questions_dir := ""            # tests
+
+## The card, one question at a time: number keys answer, the last one is typed (Enter sends, Esc skips). R restarts the scenario, Esc closes. The A/B prompt: A, B or =.
+func _card_key(k: int) -> bool:
+	if m_card_kind == "ab":
+		match k:
+			KEY_A:
+				matrix_save_ab("A")
+			KEY_B:
+				matrix_save_ab("B")
+			KEY_EQUAL, KEY_0, KEY_S:
+				matrix_save_ab("=")
+			KEY_R:
+				m_card_open = false
+				m_ab = ""
+				matrix_load(m_i)
+			KEY_ESCAPE:
+				m_card_open = false
+				m_ab = ""
+		return true
+	if k == KEY_R:
+		if int(m_card.answered) > 0:
+			matrix_save_rating()
+		m_card_open = false
+		m_typing = false
+		matrix_load(m_i)
+		return true
+	var qs := matrix_questions()
+	var qi := int(m_card.q)
+	if k == KEY_ESCAPE:
+		if qi < qs.size() - 1:
+			if int(m_card.answered) > 0:
+				matrix_save_rating()
+			m_card_open = false
+		else:
+			matrix_save_rating()               # Esc on the free-text question skips it
+		return true
+	if qi >= qs.size() - 1:
+		return true                                   # the free-text question: typing is handled in _unhandled_input
+	var v := k - KEY_0
+	if v >= 1 and v <= (qs[qi].options as Array).size():
+		_card_answer(qs[qi], v, "")
+		m_card["q"] = qi + 1
+		if int(m_card.q) == qs.size() - 1:
+			m_typing = true
+	return true
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if matrix_on and m_typing and m_card_open and ev is InputEventKey and (ev as InputEventKey).pressed:
+		var e := ev as InputEventKey
+		if e.keycode == KEY_ENTER or e.keycode == KEY_KP_ENTER:
+			m_typing = false
+			var qs := matrix_questions()
+			if str(m_card.note) != "":
+				_card_answer(qs[qs.size() - 1], 0, str(m_card.note))
+			matrix_save_rating()
+		elif e.keycode == KEY_ESCAPE:
+			m_typing = false
+			matrix_save_rating()
+		elif e.keycode == KEY_BACKSPACE:
+			m_card["note"] = str(m_card.note).left(maxi(0, str(m_card.note).length() - 1))
+		elif e.unicode >= 32 and str(m_card.note).length() < 140:
+			m_card["note"] = str(m_card.note) + String.chr(e.unicode)
+		get_viewport().set_input_as_handled()
+		return
+	super._unhandled_input(ev)
+
+# --- the labels ------------------------------------------------------------------------------------------------------------------------
+
+func _row_base(sc: Dictionary) -> Dictionary:
+	return {"id": str(sc.id), "kind": str(sc.kind), "tier": str(sc.get("tier", "")), "standin": MatrixData.is_standin(sc), "seed": m_seed, "tuning": matrix_tuning(),
+		"mode": "watch" if m_watch else "play", "looks": 0, "feels": 0, "felt": 0, "ab": "", "note": "", "result": m_resolved,
+		"date": Time.get_datetime_string_from_system(false), "build_sha": MatrixData.build_sha()}
+
+## One row for the answers given so far (looks, feels, felt, what was off, note). Returns "" or why it was not saved.
+func matrix_save_rating() -> String:
+	if int(m_card.answered) == 0:
+		m_card_open = false
+		return "nothing answered"
+	var sc: Dictionary = m_list[m_i]
+	var row := _row_base(sc)
+	row["looks"] = int(m_card.looks)
+	row["feels"] = int(m_card.feels)
+	row["felt"] = int(m_card.felt)
+	row["off"] = str(m_card.off)
+	row["note"] = str(m_card.note)
+	var err := MatrixData.append_label(row)
+	m_card_open = false
+	m_typing = false
+	if err != "":
+		m_card_msg = err
+		return err
+	m_rows_written += 1
+	m_card = _new_card()
+	var intended := str(sc.get("tier", ""))
+	if intended != "" and int(row.felt) > 0:
+		say("intended %s, you felt %s   (R restart, Tab next)" % [MatrixData.TIER_NAME.get(intended, intended), MatrixData.FELT[int(row.felt) - 1]])
+	else:
+		say("saved   (R restart, Tab next)")
+	return ""
+
+## One row for an A/B pick: "A", "B" or "=" (no difference).
+func matrix_save_ab(pick: String) -> String:
+	var sc: Dictionary = m_list[m_i]
+	var row := _row_base(sc)
+	row["ab"] = pick
+	row["tuning"] = "A:%s | B:%s" % [str(Dev.tuning.slot_names.get("A", "")), str(Dev.tuning.slot_names.get("B", ""))] if Dev.tuning != null else "none"
+	row["note"] = "A: %s; B: %s" % [str(m_ab_text.get("A", "")), str(m_ab_text.get("B", ""))]
+	var err := MatrixData.append_label(row)
+	if err != "":
+		m_card_msg = err
+		return err
+	_card_answer({"key": "ab", "text": "A, B or same?", "options": ["A", "B", "same"]}, ["A", "B", "="].find(pick) + 1, "")
+	m_rows_written += 1
+	m_card_open = false
+	m_ab = ""
+	say("A/B: %s" % pick)
+	return ""
+
+func matrix_ab_start() -> void:
+	if Dev.tuning == null:
+		say("no tuning registry: A/B needs F10 Save A / Save B")
+		return
+	m_ab = "first"
+	m_ab_first = str(Dev.tuning.active)
+	m_ab_text = {}
+	matrix_load(m_i)
+	say("A/B: run 1 under tuning %s, then the other one" % matrix_tuning())
+
+# --- the card on screen -----------------------------------------------------------------------------------------------------------------
+
+func card_text() -> String:
+	var sc: Dictionary = m_list[m_i]
+	var lines := PackedStringArray()
+	if m_card_kind == "ab":
+		lines.append("A/B   %s   seed %d" % [str(sc.id), m_seed])
+		lines.append("A: %s" % str(m_ab_text.get("A", "-")))
+		lines.append("B: %s" % str(m_ab_text.get("B", "-")))
+		lines.append("Which was better?   A   B   = same        R restart   Esc skip")
+		return "\n".join(lines)
+	var mark := MatrixData.standin_text(sc)
+	lines.append("%s%s   %s" % [str(sc.id), ("   " + mark) if mark != "" else "", str(sc.title)])
+	if m_resolved != "":
+		lines.append("result: %s" % m_resolved)
+	var qs := matrix_questions()
+	var qi := int(m_card.q)
+	lines.append("")
+	lines.append("Question %d of %d:  %s" % [qi + 1, qs.size(), str(qs[qi].text)])
+	if qi < qs.size() - 1:
+		var opts: Array = qs[qi].options
+		for i in opts.size():
+			lines.append("   %d  %s" % [i + 1, str(opts[i])])
+	else:
+		lines.append("   > %s_" % str(m_card.note))
+	lines.append("")
+	lines.append("R restart   Esc close")
+	if Time.get_ticks_msec() < m_card_msg_until:
+		lines.append("!! " + m_card_msg)
+	return "\n".join(lines)
+
+func _build_matrix_card() -> void:
+	m_card_panel = PanelContainer.new()
+	m_card_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	m_card_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	m_card_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	m_card_panel.custom_minimum_size = Vector2(560, 0)
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0.04, 0.05, 0.05, 0.9)
+	back.set_corner_radius_all(6)
+	back.set_content_margin_all(12)
+	m_card_panel.add_theme_stylebox_override("panel", back)
+	m_card_label = Label.new()
+	m_card_panel.add_child(m_card_label)
+	m_card_panel.visible = false
+	_layer.add_child(m_card_panel)

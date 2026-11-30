@@ -355,7 +355,14 @@ enum { CB_BAND_CLOSE = 0, CB_BAND_MID, CB_BAND_FAR };
 #define CB_MOM_DECAY       0.95f  /* a moving attack's carried speed x this per tick                 */
 #define CB_OVER_HIT        7      /* ticks of overshoot + wide turn after a moving hit (lab 0.7 s)    */
 #define CB_OVER_MISS       12     /* ... after a miss: the exposure (lab +0.5 s)                       */
-#define CB_LOB_REACH       16.0f  /* surface gap the far lob is thrown from (A174: spit reaches further; was 11 m; starting value, tests/test_faceoff.c) */
+#define CB_CHASE_REACH     3.0f   /* play-1128 00ee08: extra reach (m) of a committed bite or dash by the player's side on a fleeing foe (the foe opens the gap during the wind-up; starting value, tests/test_flee.c) */
+#define CB_FLEE_BURST_TICKS 60    /* a wild creature's flee sprint burns its whole stamina in this many ticks (6 s), then it walks (starting value, tests/test_flee.c) */
+#define CB_SPIT_RANGE      18.0f  /* play-1128 bd4ec3: surface gap a spit is thrown from on the stage, for the player and for wild spitters, in every band. Starting value: A174 set 16 m
+                                   * (owner 2026-11-26: "spit reaches further"); the owner's note of 2026-11-28 asks for the far spit for every spitter, 16-20 m; tests/test_spit.c */
+#define CB_LOB_REACH       CB_SPIT_RANGE
+#define CB_SPIT_SPEED      14.0f  /* m/s of the glob on the stage (the far lob of the lab flew 16 m in 1.12 s = 14 m/s); the flight is in the C sim so a dodge is real */
+#define CB_SPIT_MIN_TICKS  5      /* a glob flies at least 0.5 s: a near spit is still a thing you see and can sidestep */
+#define CB_SPIT_MAX_TICKS  14
 #define CB_GLOB_K          1.8f   /* charged glob damage                                              */
 #define CB_JET_SPEED       26.0f  /* m/s of the jet (lab)                                             */
 #define CB_SPLASH          0.6f   /* a projectile lands if the aim point is within radius + this of the body */

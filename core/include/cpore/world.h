@@ -374,7 +374,7 @@ typedef struct {
 #define CP_PACK_GIVE_UP 60.f     /* beyond this it gives up and roams home (R2) */
 #define CP_PACK_RESUME 30.f      /* a companion that gave up follows again once the player is this close */
 #ifndef CP_PACK_JOIN_BASE
-#define CP_PACK_JOIN_BASE 24     /* a companion enters a fight this many fight ticks after the first blow at the earliest (2.4 s; was 32 until the face-off rules: the committed fights are as long but the friend has to help in them: starting value, balance test in test_pack.c: 76.5 % with one equal friend) ... */
+#define CP_PACK_JOIN_BASE 20     /* a companion enters a fight this many fight ticks after the first blow at the earliest (2.0 s; was 24 until play-1128 542efd, when the player stopped passing through its friend and the friend's help fell from 73.5 to 67 %: 20 gives 76 %, test_pack balance; was 32 until the face-off rules: the committed fights are as long but the friend has to help in them: starting value, balance test in test_pack.c: 76.5 % with one equal friend) ... */
 #endif
 #ifndef CP_PACK_JOIN_SPREAD
 #define CP_PACK_JOIN_SPREAD 24   /* ... and up to this many later: its reaction time, a hash of seed, companion and fight start (no rng drawn) */
