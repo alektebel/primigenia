@@ -96,8 +96,8 @@ static void nest_cap(void){
         if(q>qmax)qmax=q;
     }
     printf("  nest: most foes at once %d, most waiting %d\n",most,qmax);
-    assert(most==CP_FOE_NEST_CAP&&qmax>=2);
-    PASS("a nest's members join as one group, 3 at a time, the other two wait in the ring");
+    assert(most==CP_FOE_NEST_CAP&&qmax>=5-CP_FOE_NEST_CAP);
+    PASS("a nest's members join as one group, up to the cap, the remaining defenders wait in the ring");
 }
 
 /* 2. tokens: at most 2 wind-ups aimed at the player at once, 0.4 s between two wind-up starts, on 99 % of ticks and always for the spacing */

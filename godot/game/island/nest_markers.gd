@@ -28,7 +28,7 @@ func remains_geometry(kind: String) -> ArrayMesh:
 
 func apply_state(nests: Array) -> void:
 	for n in nests:
-		if str(n.get("kind", "")) == "grazer" and terrain_data != null:
+		if str(n.get("kind", "")) in ["grazer", "raider"] and terrain_data != null:
 			var id := int(n.get("food_id", 0))
 			if not reeds.has(id):
 				var reed := MeshInstance3D.new()
@@ -40,16 +40,20 @@ func apply_state(nests: Array) -> void:
 					var tip := base + Vector3.UP * (1.6 + j * 0.2)
 					gen.rod(base, tip, 0.055, 0.025, Color("8b9d62").srgb_to_linear(), 5)
 					gen.lump(tip, Vector3(0.12, 0.22, 0.12), Color("deb66c").srgb_to_linear(), 6)
+				if str(n.kind) == "raider":
+					gen.begin(0)
+					gen.lump(Vector3.UP * 0.4, Vector3(0.32, 0.42, 0.32), Color("eadcb8").srgb_to_linear(), 12)
 				reed.mesh = gen.finish()
 				reed.position = Vector3(float(n.food_x), terrain_data.ground(float(n.food_x), float(n.food_z)), float(n.food_z))
 				add_child(reed)
 				var label := Label3D.new()
-				label.text = "Sap reeds · click to pick"
+				label.text = "Egg · click to return" if str(n.kind) == "raider" else "Sap reeds · click to pick"
 				label.position.y = 2.5
 				label.font_size = 32
 				label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 				reed.add_child(label)
 				reeds[id] = reed
+			reeds[id].position = Vector3(float(n.food_x), terrain_data.ground(float(n.food_x), float(n.food_z)), float(n.food_z))
 			reeds[id].visible = int(n.get("food_left", 0)) > 0
 		var kind := str(n.get("kind", ""))
 		if not markers.has(kind):

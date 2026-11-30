@@ -4,6 +4,29 @@ const Cache := preload("res://game/island/terrain_cache.gd")
 const Data := preload("res://game/island/terrain_data.gd")
 
 func run(t) -> void:
+	var raid_bot = load("res://game/tests/first_loop_e2e.gd")
+	t.check(not raid_bot.lineage_over({"eggs": 2, "lost": false}), "FL3 a respawn hatch pause is not the end of a lineage")
+	t.check(raid_bot.lineage_over({"eggs": 0, "lost": true}), "FL3 C lost flag ends the run")
+	t.eq(raid_bot.fight_verb({"hp": 19.5, "stamina": 0.7}, {"hp": 4.0}), 1, "FL3 exhausted bot explicitly waits, cancelling a standing flee")
+	t.eq(raid_bot.fight_verb({"hp": 19.5, "stamina": 13.0}, {"hp": 4.0}), 5, "FL3 bot finishes the last one-bite foe instead of fleeing forever")
+	t.eq(raid_bot.fight_verb({"hp": 19.5, "stamina": 80.0}, {"hp": 60.0}), 6, "FL3 bot still escapes a dangerous foe at low health")
+	var observed := {"entities": [{"x": 0.0, "z": 0.0, "radius_cm": 64}, {"x": 0.0, "z": 4.0, "radius_cm": 60}], "combat": {"fighters": [
+		{"world_id": 0, "phase": 0, "stamina": 100.0},
+		{"world_id": 1, "team": 1, "alive": true, "target": 0, "move": 1, "phase": 1, "phase_tick": 9, "phase_length": 10}]}}
+	t.eq(raid_bot.charge_response(observed), 9, "FL3 bot dodges a charge at its contact window")
+	observed.combat.fighters[1].phase_tick = 2
+	t.eq(raid_bot.charge_response(observed), 1, "FL3 bot reserves its action during the early lunge tell")
+	observed.combat.fighters[1].move = -1
+	t.eq(raid_bot.charge_response(observed), 0, "FL3 no lunge tell leaves the normal bite policy in charge")
+	observed.combat.fighters[1].raid_hold = true
+	var imminent: Dictionary = observed.combat.fighters[1].duplicate(true)
+	imminent.raid_hold = false
+	imminent.world_id = 2
+	observed.entities.append(observed.entities[1].duplicate(true))
+	imminent.move = 1
+	imminent.phase_tick = 9
+	observed.combat.fighters.append(imminent)
+	t.eq(raid_bot.charge_response(observed), 9, "FL3 an imminent off-lock lunge takes priority over another foe's hold")
 	_starter(t)
 	_settings(t)
 	_markers(t)
@@ -192,8 +215,9 @@ func _spawns(t, script, data, probe, seed_n: int) -> void:
 		if w.species == 2:
 			hp.append(int(w.profile.hp))
 			radii.append(int(w.profile.radius_cm))
+	t.check(configured.wild.filter(func(w): return w.species == 2).all(func(w): return int(w.profile.charge) == 5), "FL3 raider lunge profile")
 	t.eq(radii, [42, 42, 60, 60, 84], "raider radius scales 0.7/1/1.4")
-	t.eq(hp, [45, 45, 100, 100, 160], "scout, guard and big starting HP (FL3 tunes)")
+	t.eq(hp, [45, 45, 81, 81, 90], "FL3 scout, guard and big HP (200-seed C population table)")
 	t.eq(probe.reset(configured), 0, "C accepts FL1 roster")
 	# FL2: the nests are in the C setup and in the state JSON
 	t.eq(configured.nests.size(), 3, "FL2 three nests in the setup (home, grazers, raiders)")
@@ -203,6 +227,8 @@ func _spawns(t, script, data, probe, seed_n: int) -> void:
 	var st: Dictionary = probe.state()
 	t.check(st.has("nests") and st.nests.size() == 3, "FL2 state has the nests")
 	var grazers: Dictionary = st.nests[1]
+	t.eq(int(st.nests[2].food_id), 3300, "FL3 egg uses reserved slot zero")
+	t.check(int(st.nests[2].raid_t) >= 700 and int(st.nests[2].raid_t) <= 1000, "FL3 raid schedule is visible")
 	t.eq(int(grazers.get("food_id", -1)), 3301, "FL4 sap reed target reserved at 3300+k")
 	t.eq(int(grazers.get("food_left", -1)), 3, "FL4 three sap reeds")
 	t.eq(bool(grazers.get("carried_reed", true)), false, "FL4 starts without a carried reed")

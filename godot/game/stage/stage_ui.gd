@@ -1152,6 +1152,14 @@ func _social_event(ev: Dictionary, state: Dictionary) -> void:
 	if int(ev.type) == 26:       # the cave: the passage, then the chamber
 		ui.show_message(Strings.t("cave_chamber" if int(ev.move) == 2 else "cave_passage"), "info")
 		return
+	if int(ev.type) == 35:
+		match int(ev.move):
+			0: ui.show_message("A raider scout is coming for an egg.", "warn")
+			1: ui.show_message("The scout took an egg. Hit it to make it drop the egg.", "warn")
+			2: ui.show_message("The egg is on the ground. Click it to return it.", "info")
+			3: ui.show_message("Egg returned to your nest.", "good")
+			4: ui.show_message("The raiders are chasing the grazers.", "warn")
+		return
 	if int(ev.type) == 36:
 		match int(ev.move):
 			1:

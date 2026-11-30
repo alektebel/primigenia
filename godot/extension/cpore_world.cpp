@@ -442,6 +442,11 @@ Array CporeWorld::species() {
         d["speed"] = double(s.speed); d["sight"] = double(s.sight); d["roam"] = double(s.roam);
         d["hostile"] = double(s.hostile); d["temperament"] = int(s.temperament);
         d["profile"] = profile_to_dict(s.profile);
+        if(i==2){
+            Array profiles;
+            for(int role=0;role<CP_RAIDER_ROLES;role++)profiles.append(profile_to_dict(cp_stage_raider_profile(role)));
+            d["raid_profiles"] = profiles;
+        }
         a.append(d);
     }
     return a;
@@ -700,7 +705,8 @@ Dictionary CporeWorld::state() const {
             nd["beat"] = n.beat; nd["call_n"] = n.call_n; nd["call_i"] = n.call_i;
             Array notes; for (int j = 0; j < 4; ++j) notes.append(n.call[j]); nd["call"] = notes;
             nd["scatter_t"] = n.scatter_t;
-            nd["food_id"] = CP_REED_ID + k; nd["food_x"] = double(n.food_x); nd["food_z"] = double(n.food_z);
+            nd["raid_t"] = n.raid_t; nd["raid_kind"] = n.raid_kind; nd["eggs_held"] = n.eggs_held; nd["raiders"] = int64_t(uint32_t(n.raider));
+            nd["food_id"] = n.kind == CP_NEST_RAIDER ? CP_EGG_ID : CP_REED_ID + k; nd["food_x"] = double(n.food_x); nd["food_z"] = double(n.food_z);
             nd["food_left"] = n.food_left & 3; nd["carried_reed"] = (n.food_left & CP_REED_CARRIED) != 0;
             nests.append(nd);
         }
@@ -721,6 +727,9 @@ Dictionary CporeWorld::state() const {
             f["hp"] = double(c.hp); f["stamina"] = double(c.stamina);
             f["move"] = int(c.move); f["phase"] = int(c.phase);
             f["fear"] = int(c.fear_t); f["burn"] = int(c.burn_t); f["bleed"] = int(c.bleed_t); f["slow"] = int(c.slow_t); f["stun"] = int(c.stun_t);
+            const int fk = cp_stage_foe_slot(&w, f["world_id"]);
+            const CpStageBot *tell_bot = i == 1 ? &w.bot : (fk > 0 ? &w.fight.bot[fk] : nullptr);
+            f["raid_hold"] = tell_bot && tell_bot->sidestep_first && tell_bot->side_st == 2;
             f["phase_tick"] = int(c.ptick); f["phase_length"] = int(c.plen);
             f["ctx"] = int(c.mctx); f["hold"] = int(c.mhold); f["over"] = int(c.over_t); f["spd"] = double(c.spd); f["mspd"] = double(c.mspd);
             f["kbx"] = double(c.kbx); f["kbz"] = double(c.kby);

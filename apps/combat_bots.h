@@ -20,7 +20,7 @@ enum {
 typedef struct {
     int      kind;
     CpRng    rng;
-    int      spam_move;      /* BOT_SPAM                                            */
+    int      spam_move;      /* BOT_SPAM; GREEDY + sidestep_first: committed lunge */
     int      filler;         /* BOT_SPAM: move used while spam_move is unavailable;
                                 CB_MOVE_NONE = idle (default)                       */
     int      delay;          /* ticks to wait before the first order                */
@@ -34,7 +34,7 @@ typedef struct {
     int      stalk_sw;       /* ticks until the stalk circles the other way                                        */
     int      stalk_dir;      /* +1 left of the line to the foe, -1 right, 0 not drawn yet                          */
     int      fo_atk;         /* ticks an attack order has been closing in (0: none); past CB_FO_BOT_CLOSE_MAX the bot gives up and stalks */
-    int      side_st;        /* sidestep_first: 0 idle, 1 dodge ordered, 2 holding                                 */
+    int      side_st;        /* sidestep_first: 0 idle, 1 dodge ordered, 2 holding, 3 lunge armed                                 */
     int      side_t;         /* sidestep_first: hold ticks left                                                    */
     int      patience_lo, patience_n;   /* stalk patience is drawn from patience_lo .. patience_lo + patience_n - 1 ticks (0, 0: by kind: greedy 10..25, others 25..40) */
 } CpBot;

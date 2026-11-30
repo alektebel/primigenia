@@ -1,6 +1,7 @@
 /* FL2 nests you can break (docs/briefs/first-loop-2.md): the struct, the bite, the defenders, the break, the flight, save and restore.
  * One section per brief test. Run by `make test` (nest-test). */
 #include "cpore/world.h"
+#include "../apps/combat_bots.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -82,15 +83,15 @@ static void fuzz_world(uint32_t seed,uint64_t *final,uint64_t *acc){
     *final=f.hash;*acc=a;
 }
 static void t1(void){
-    /* hashes recorded on main (CP_STAGE_VERSION 4, snapshot 17) before this branch changed anything */
+    /* hashes recorded on this worktree baseline (stage 7, snapshot 22), before FL3 */
     static const struct {uint32_t seed;uint64_t final,acc;} MAIN[3]={
-        {1,0xb72a4978edc2dec7ULL,0x9646ed0d95f34aeaULL},{7,0xce8d958adf5792eeULL,0xecf5ff34f16860f4ULL},{42,0x10e1f573dbe32880ULL,0x71b87ae0d6a34490ULL}};
+        {1,0x008a20a6a2ea1a09ULL,0xd2e34deadd9f0e77ULL},{7,0xa571d9df0e54dcf9ULL,0xe6efa8d60192e172ULL},{42,0x7d4bd97b06ea5eafULL,0x485815fc34f78481ULL}};
     for(int i=0;i<3;i++){
         uint64_t f,a;
         fuzz_world(MAIN[i].seed,&f,&a);
-        if(CP_STAGE_VERSION==4)assert(f==MAIN[i].final&&a==MAIN[i].acc);
+        assert(f==MAIN[i].final&&a==MAIN[i].acc);
     }
-    PASS("no nests: the 10 000 tick fuzz hashes are the ones recorded on main (seeds 1, 7, 42)");
+    PASS("no nests: the 10 000 tick fuzz hashes are bit-identical to the stage-7 baseline (seeds 1, 7, 42)");
     float d[1]={9};
     mk(1,d,300,CP_NEST_RAIDER,0);
     assert(w.nests.used&&w.nests.n==1&&w.nests.nest[0].hp==300&&w.nests.nest[0].hp_max==300&&w.nests.nest[0].state==CP_NEST_ALIVE);
@@ -392,8 +393,179 @@ static void fl7_home(void){
     assert(cp_stage_reset(&w,&su)==-1);
     PASS("FL7 HOME membership, stable reset, opt-out hash and authored 11m bound");
 }
+/* FL3: scheduled raid state survives snapshots; egg custody is conserved. */
+static void raid_setup(uint32_t seed){
+    float d[]={70,73,76};mk(3,d,300,CP_NEST_RAIDER,0);
+    su.seed=seed;su.multi=1;su.n_nests=3;su.nests[0].x=70;
+    for(int i=0;i<2;i++){su.wild[i].profile.radius_cm=42;su.wild[i].profile.hp=45;}
+    su.nests[1]=(CpStageNestSpawn){.kind=CP_NEST_GRAZER,.x=40,.z=40,.leader=-1};
+    su.nests[2]=(CpStageNestSpawn){.kind=CP_NEST_HOME,.leader=-1};
+    assert(!cp_stage_reset(&w,&su));
+    w.debug_flags=CP_STAGE_FLAG_AI_OFF;
+}
+static void fl3(void){
+    for(uint32_t seed=1;seed<=50;seed++){
+        raid_setup(seed);int due=w.nests.nest[0].raid_t;
+        assert(due>=700&&due<=1000);
+        assert(!cp_stage_reset(&w2,&su));assert(w2.nests.nest[0].raid_t==due);
+        steps(due);assert(!ev_count(35,0));steps(1);assert(ev_count(35,0)==1);
+        assert(w.nests.nest[0].raider!=0);
+    }
+    raid_setup(7);CpStageNest *n=&w.nests.nest[0];steps(n->raid_t+1);
+    int i=0;while(!(n->raider&(1u<<i)))i++;
+    int eggs=w.parts.eggs;w.wild[i].x=w.wild[i].z=0;steps(1);
+    assert(w.parts.eggs==eggs-1&&n->eggs_held==1&&ev_count(35,1)==1);
+    cp_stage_raid_hit(&w,i);assert(!n->eggs_held&&n->food_left==1&&ev_count(35,2)==1);
+    w.player.x=n->food_x;w.player.z=n->food_z;
+    CpStageInput pick={.verb=CP_STAGE_EAT,.target=3300};
+    assert(!cp_stage_order(&w,&pick));assert(w.parts.eggs==eggs&&!n->food_left&&ev_count(35,3)==1);
+    assert(cp_stage_order(&w,&pick)<0);
+    raid_setup(7);n=&w.nests.nest[0];w.parts.eggs=1;steps(n->raid_t+1);
+    i=0;while(!(n->raider&(1u<<i)))i++;w.wild[i].x=w.wild[i].z=0;steps(1);
+    assert(w.parts.eggs==1&&!n->eggs_held);
+    raid_setup(7);n=&w.nests.nest[0];steps(n->raid_t+1);i=0;while(!(n->raider&(1u<<i)))i++;
+    w.wild[i].x=w.wild[i].z=0;steps(1);w.wild[i].x=n->x;w.wild[i].z=n->z;steps(1);
+    assert(n->eggs_held==1);cp_stage_raid_hit(&w,i);assert(n->eggs_held==1&&!n->food_left);
+    /* Broken mound returns the stolen egg; existing FL2 break tests cover reward and flight. */
+    w.player.x=n->x;w.player.z=n->z;w.debug_flags=CP_STAGE_FLAG_AI_OFF;
+    for(int j=0;j<3;j++)w.wild[j].dead=1;
+    assert(!bite_order(0));bite_until(2000,0);assert(n->state==CP_NEST_BROKEN&&!n->eggs_held);
+    raid_setup(42);n=&w.nests.nest[0];int first=n->raid_t;steps(first+2401);
+    assert(ev_count(35,4)==1);steps(2400);assert(ev_count(35,4)==2);
+    n->state=CP_NEST_BROKEN;steps(2400);assert(ev_count(35,4)==2);
+    /* Mid-raid save/restore and a real hit through CR-1's roster. */
+    raid_setup(7);n=&w.nests.nest[0];steps(n->raid_t+1);i=0;while(!(n->raider&(1u<<i)))i++;
+    w.wild[i].x=w.wild[i].z=0;steps(1);
+    uint8_t *snap=malloc(cp_stage_snapshot_size());assert(cp_stage_snapshot(&w,snap,cp_stage_snapshot_size())>0);
+    assert(!cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL));free(snap);
+    for(int t=0;t<20;t++){cp_stage_step(&w,NULL);cp_stage_step(&w2,NULL);assert(w.hash==w2.hash);}
+    for(int t=0;t<250&&!n->food_left;t++){
+        CpStageInput in={.verb=CP_STAGE_ATTACK,.target=i+1,.move=CB_BITE};cp_stage_step(&w,&in);
+    }
+    assert(n->food_left==1&&!n->eggs_held&&w.bot.sidestep_first);
+    /* Grazer raid damage floors at 70%, even after prolonged contact, and
+     * never heals a grazer that was already hurt by another source. */
+    raid_setup(42);n=&w.nests.nest[0];n->raid_kind=CP_RAID_GRAZER;n->raider=1;
+    w.nests.nest[1].leader=2;w.nests.nest[1].members=4;
+    w.wild[0].x=44;w.wild[0].z=40;w.wild[2].x=45;w.wild[2].z=40;
+    n->members&=~4u;float full=w.wild[2].profile.hp;steps(100);
+    assert(w.wild[2].hp>=full*.7f&&w.wild[2].hp<full&&!w.wild[2].dead&&w.nests.nest[1].scatter_t);
+    w.wild[2].hp=full*.5f;steps(1);assert(w.wild[2].hp==full*.5f);
+    /* A won raider fight near grazers advances exactly one current beat;
+     * deferred while scattering, with no repeat advancement. */
+    n->raid_kind=CP_RAID_DONE;n->raider=0;w.active=0;w.player.x=40;w.player.z=40;cp_stage_raid_win(&w);w.active=-1;
+    w.nests.nest[1].scatter_t=0;w.nests.nest[1].beat=1;cp_stage_set_walk(&w,1);steps(1);
+    assert(w.nests.nest[1].beat==2&&!w.nests.nest[1].raid_kind);steps(1);assert(w.nests.nest[1].beat==2);
+    w.active=0;w.player.x=-100;cp_stage_raid_win(&w);w.active=-1;assert(!w.nests.nest[1].raid_kind);
+    PASS("FL3 50 seed timing/replay, theft, last egg, drop/pick, home custody, break, grazer cadence");
+}
+static void fl3_party(void){
+    raid_setup(42);CpStageNest *n=&w.nests.nest[0];
+    n->members=3;n->raid_kind=CP_RAID_DONE;n->raid_t=1;
+    CpStageNest *g=&w.nests.nest[1];g->members=4;g->leader=2;
+    w.wild[2].species=0;w.wild[2].profile=CP_STAGE_SPECIES[0].profile;
+    w.wild[2].hp=w.wild[2].profile.hp;w.wild[2].home_x=w.wild[2].x=g->x;w.wild[2].home_z=w.wild[2].z=g->z;
+    w.player.x=-100;w.player.z=-100;w.debug_flags=0;int scatter_seen=0;
+    for(int t=0;t<600;t++){
+        steps(1);scatter_seen|=g->scatter_t>0;
+        assert(!w.wild[2].dead&&w.wild[2].hp>=w.wild[2].profile.hp*.7f);
+    }
+    assert(ev_count(35,4)==1&&scatter_seen);
+    raid_setup(42);n=&w.nests.nest[0];n->members=3;n->raider=3;n->raid_kind=CP_RAID_GRAZER;
+    w.wild[0].x=3;w.wild[0].z=0;w.wild[1].x=5;w.wild[1].z=2;
+    CpStageInput in={.verb=CP_STAGE_ATTACK,.target=1,.move=CB_BITE};
+    for(int t=0;t<10&&w.active<0;t++)cp_stage_step(&w,&in);
+    assert(w.active==0&&w.fight.used&&cp_stage_foe_fighting(&w,1));
+    assert(w.combat.tick<=1&&w.bot.sidestep_first&&w.fight.bot[1].sidestep_first);
+    /* Exercise finish_by's real victory hook, not just the help flag helper.
+     * Leader stays far enough from the player that quiet approach cannot
+     * advance this beat on its own; its nest is within the help radius. */
+    g=&w.nests.nest[1];g->members=4;g->leader=2;g->x=0;g->z=20;g->beat=0;
+    for(int ci=1;ci<w.combat.n;ci++)if(w.combat.c[ci].team==1)w.combat.c[ci].hp=1;
+    cp_stage_set_walk(&w,1);
+    for(int t=0;t<200&&w.active>=0;t++){
+        in.target=w.active+1;cp_stage_step(&w,&in);
+    }
+    assert(w.outcome==CP_STAGE_VICTORY&&g->raid_kind==1&&!n->raider); /* help waits for the scattered herd */
+    n->raid_kind=CP_RAID_DONE;n->raider=0;g->scatter_t=0;steps(1);
+    assert(g->beat==1&&!g->raid_kind);
+    PASS("FL3 moving grazer raid scatters without killing; CR-1 tick-zero party and real victory help hook");
+}
+/* FL3 population table uses the real stage roster, delayed family joins and face-off.
+ * Player policy: cover the pack for 20 ticks, then bite every five ticks and rest
+ * below cost. Dodge policy reads the visible tell, leaves the attack uncommitted,
+ * and uses the existing counter bot's contact-time dodge (no future RNG reads).
+ * FL3's requested two siblings are measured separately from A174's three at hatch. */
+static int fl3_charges,fl3_dodges;
+static CpCombatProfile fl3_player;
+static void fl3_starter(void){
+    char json[16384];FILE *f=fopen("godot/game/data/starters/e_first.json","rb");assert(f);
+    size_t n=fread(json,1,sizeof json-1,f);fclose(f);json[n]=0;
+    CpLineageForm form;assert(!cp_stage_genome_form(json,&form));fl3_player=form.profile;
+    printf("FL3 starter mouth=%d carnivore=%d radius=%d hp=%.0f\n",fl3_player.mouth,fl3_player.carnivore,fl3_player.radius_cm,fl3_player.hp);
+}
+static int raid_duel(uint32_t seed,int foes,int friends,int dodge,int scout,int *lost){
+    cp_stage_setup_default(&su,seed);su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.multi=1;
+    su.player=fl3_player;
+    su.n=foes+1;su.n_family=friends>0?2:0;
+    su.wild[foes]=(CpStageSpawn){.x=-150,.z=-150,.home_x=-150,.home_z=-150,.species=0,.bot=-1,.profile=CP_STAGE_SPECIES[0].profile}; /* stable family ids in paired +grazer runs */
+    for(int j=0;j<su.n_family;j++)su.family[j]=(CpStageSpawn){.x=-3,.z=(float)(j*4-2)};
+    su.n_nests=2;su.nests[1]=(CpStageNestSpawn){.kind=CP_NEST_HOME,.leader=-1};su.nests[0]=(CpStageNestSpawn){.kind=CP_NEST_RAIDER,.x=8,.hp=300,.leader=0,.members=(1u<<foes)-1};
+    for(int j=0;j<foes;j++){
+        int role=scout?CP_RAIDER_SCOUT:(foes==3&&j==2?CP_RAIDER_LEADER:CP_RAIDER_GUARD);
+        CpCombatProfile p=cp_stage_raider_profile(role);
+        su.wild[j]=(CpStageSpawn){.x=7+j,.z=(float)(j*3-3),.home_x=8,.species=2,.bot=-1,.profile=p};
+    }
+    if(friends==3){su.wild[foes]=(CpStageSpawn){.x=-2,.z=4,.species=0,.bot=-1,.profile=CP_STAGE_SPECIES[0].profile};
+        su.n_nests=3;su.nests[2]=(CpStageNestSpawn){.kind=CP_NEST_GRAZER,.leader=foes,.members=1u<<foes,.x=-2,.z=4};}
+    assert(!cp_stage_reset(&w,&su));w.grace_until=1;
+    if(friends==3){w.social.c[foes].bonded=1;assert(cp_stage_pack_add(&w,foes)>=0);}
+    CpBot reactor;bot_init(&reactor,BOT_SPAM,seed^1234);reactor.spam_move=CB_DODGE;
+    for(int t=0;t<1800;t++){
+        CpStageInput in={0};CpCombatAction defence={0};
+        int react=dodge&&w.active>=0&&bot_decide(&reactor,&w.combat,0,1,&defence)&&defence.verb==CB_V_DODGE;
+        if(react){in.verb=CP_STAGE_DODGE;in.target=w.active+1;in.dir=defence.dir;}
+        else if(w.active>=0&&w.combat.tick<20){in.verb=CP_STAGE_HEADING;in.hx=-32767;}
+        else if((t%5==0||!w.started)&&w.player.stamina>12&&(!dodge||w.active<0||(w.bot.side_st!=2&&w.combat.c[1].move!=CB_CHARGE))){in.verb=CP_STAGE_ATTACK;in.target=w.active>=0?w.active+1:1;in.move=CB_BITE;}
+        cp_stage_step(&w,&in);
+        if(w.active>=0&&w.combat.c[1].move==CB_CHARGE&&w.combat.c[1].phase==CB_PH_WINDUP&&w.combat.c[1].ptick==1)fl3_charges++;
+        if(in.verb==CP_STAGE_DODGE&&w.accepted[0])fl3_dodges++;
+        if(w.started&&w.active<0)break;
+    }
+    *lost=0;for(int i=0;i<w.setup.n;i++)if(cp_stage_family(&w,i)&&w.wild[i].dead)(*lost)++;
+    return w.outcome==CP_STAGE_VICTORY;
+}
+/* A chosen lunge must survive the target walking closer during the tell. */
+static void fl3_committed_tell(void){
+    CpCombatSetup s={0};s.flat=1;s.n=2;s.seed=42;
+    for(int i=0;i<2;i++){s.c[i].prof=CP_STAGE_SPECIES[2].profile;s.c[i].x=16+i*5;s.c[i].y=20;s.c[i].team=i;}
+    CpCombatWorld cw;cp_combat_reset(&cw,&s);cp_combat_fo_enable(&cw,1,0);
+    CpBot b;bot_init(&b,BOT_GREEDY,42);b.sidestep_first=1;
+    b.side_st=2;b.side_t=0;b.fo_atk=5;b.spam_move=CB_CHARGE;
+    /* The original charge was chosen at range; now bite is the greedy winner. */
+    cw.c[1].x=cw.c[0].x+1.5f;
+    CpCombatAction a;assert(bot_decide(&b,&cw,1,0,&a));
+    assert(a.verb==CB_V_ATTACK&&a.move==CB_CHARGE);
+    PASS("FL3 a telegraphed lunge stays committed when the target closes");
+}
+static void fl3_balance(void){
+    fl3_starter();
+    const int foes[]={1,1,3,3,1,1},friends[]={2,2,2,3,0,0};
+    int wins[6],losses[6];
+    for(int row=0;row<6;row++){
+        int win=0,lost=0;fl3_charges=fl3_dodges=0;
+        for(int seed=1;seed<=200;seed++){int l;win+=raid_duel(seed,foes[row],friends[row],row==5,row==0,&l);lost+=l;}
+        wins[row]=win;losses[row]=lost;
+        printf("FL3 balance row=%d foes=%d friends=%d dodge=%d wins=%.1f%% siblings_lost=%.3f\n",row,foes[row],friends[row],row==5,win*.5,lost/200.);printf("  charges=%d accepted_dodges=%d\n",fl3_charges,fl3_dodges);
+    }
+    assert(wins[0]>=196&&wins[1]>=170);
+    assert(wins[2]>=100&&wins[2]<=150&&wins[3]>=140);
+    assert(wins[4]>=80&&wins[4]<=120&&wins[5]-wins[4]>=20);
+    assert(losses[2]<=140&&losses[3]<=140);
+    PASS("FL3 all six 200-seed balance bands and mean sibling loss <=0.7");
+}
 int main(void){
-    fl7_home();t1();t2();t3();t4();t5();t6();t7();fl4();
+    fl3_committed_tell();fl3_balance();fl3();fl3_party();fl7_home();t1();t2();t3();t4();t5();t6();t7();fl4();
     printf("nest: all passed\n");
     return 0;
 }

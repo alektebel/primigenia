@@ -1,6 +1,10 @@
 extends "res://game/tests/first_quest_e2e.gd"
 # FL1 skeleton: real click-walk / B / skill presses / bite; no debug operations.
 # Later briefs add raid, nest HP, beats, evolution and both orders to this harness.
+var capture_long_fight := false
+var loop_dodges := 0
+var loop_raid := -1
+var loop_egg := -1
 var loop_fight := -1
 var loop_friend := -1
 var loop_nest := -1
@@ -21,6 +25,8 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "spawn-only":
 			spawn_only = true
+		elif arg == "capture-long-fight":
+			capture_long_fight = true
 	change_scene_to_file("res://game/main.tscn")
 	if not check(await until(func(): return _scene_is("main_menu.gd"), 3000), "menu boots"):
 		return _finish()
@@ -80,16 +86,18 @@ func _run() -> void:
 	replay_from = game.stage.log_inputs.size()
 	game.stage.timescale = TIMESCALE
 	game.stage.paused = false
+	await _loop_raid()
 	await _loop_befriend()
 	var destination: Vector2 = island.first_loop_sites.raider.pos
 	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "run": false, "sprint": false}
 	await walk_to(destination, 2.0, 5000, func(): return int(state().active) >= 0)
 	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "run": false, "sprint": false}     # a player lets go of Shift: held, it keeps spending the fight's stamina
 	if int(state().active) >= 0:
-		loop_fight = tick()
+		if loop_fight < 0:
+			loop_fight = tick()
 		sui.select_id(int(state().active) + 1)
 		ui.set_mode(&"attack")
-	check(loop_fight >= 0, "walking into raider territory starts a fight")
+	check(loop_fight >= 600 and loop_fight <= 1200, "first raid fight starts between 600 and 1200 ticks")
 	await _loop_break_nest()
 	game.stage.paused = true
 	check(game.stage.log_debug.is_empty(), "play uses no debug operations")
@@ -103,8 +111,48 @@ func _run() -> void:
 			replay.jump()
 		replay.step(input)
 	check(replay.hash() == game.stage.cur.hash, "replay produces the same final hash")
-	print("first_loop seed=%d island=greybox sight=0 giant_sight=0 fight=%d friend=%d nest=%d bites=%d hash=%s" % [seed_n, loop_fight, loop_friend, loop_nest, loop_bites, game.stage.cur.hash])
+	print("first_loop seed=%d island=greybox sight=0 giant_sight=0 raid=%d fight=%d egg=%d friend=%d nest=%d bites=%d hash=%s" % [seed_n, loop_raid, loop_fight, loop_egg, loop_friend, loop_nest, loop_bites, game.stage.cur.hash])
 	_finish()
+
+## FL3: wait at HOME, let the scout steal, bite it and return the dropped egg.
+func _loop_raid() -> void:
+	var eggs0 := int(state().parts.eggs)
+	var scout := [-1]
+	var on_raid := func(sample: Dictionary):
+		for ev in sample.get("social_events", []):
+			if int(ev.type) != 35:
+				continue
+			if int(ev.move) == 0:
+				loop_raid = int(ev.tick)
+			elif int(ev.move) == 1:
+				scout[0] = int(ev.by)
+			elif int(ev.move) == 3:
+				loop_egg = int(ev.tick)
+	game.world_ticked.connect(on_raid)
+	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "run": false, "sprint": false}
+	var started := tick()
+	while tick() - started < 1200 and scout[0] < 0:
+		await frames(1)
+	check(loop_raid >= 700 and loop_raid <= 1000, "scout raid starts in 700–1000 ticks")
+	if not check(scout[0] > 0 and int(state().parts.eggs) == eggs0 - 1, "scout steals one egg at HOME"):
+		game.world_ticked.disconnect(on_raid)
+		return
+	sui.select_id(scout[0])
+	ui.set_mode(&"attack")
+	ui._press(0)
+	await until(func(): return int(state().active) >= 0, 100)
+	if int(state().active) >= 0:
+		loop_fight = tick()
+		await _fight_catching_breath()
+	var n := _mound()
+	check(int(n.get("food_left", 0)) == 1, "hit drops an egg node")
+	if int(n.get("food_left", 0)) == 1:
+		await walk_to(Vector2(float(n.food_x), float(n.food_z)), 1.0, 600)
+		game.stage.queue_order({"verb": 15, "target": int(n.food_id)})
+		await ticks(2)
+	check(loop_egg >= 0 and int(state().parts.eggs) == eggs0, "eat returns the stolen egg")
+	print("first_loop raid seed=%d raid=%d fight=%d egg=%d" % [seed_n, loop_raid, loop_fight, loop_egg])
+	game.world_ticked.disconnect(on_raid)
 
 ## FL2: fight what comes, walk to the raider mound and bite it until it breaks (the bite order is the real verb: the click on the mound).
 ## FL7 restores the A187 gate. Population win-rate band is measured separately; FL5 checks pacing.
@@ -127,11 +175,17 @@ func _loop_break_nest() -> void:
 	var nest: Dictionary = {}
 	var deaths := 0
 	var was_dead := false
-	while tick() - started <= 6000 and not game.stage.paused:     # paused here = the lineage ended (no eggs left): the run is over
+	while tick() - started <= 6000 and not lineage_over(state().parts):
+		if game.stage.paused: # a respawn's headless hatch completes on the next deferred frame
+			await frames(1)
+			continue
 		var is_dead := bool(me().get("dead", false))
 		if is_dead and not was_dead:
 			deaths += 1
 		was_dead = is_dead
+		if is_dead:
+			await frames(1)
+			continue
 		if int(state().active) >= 0:
 			await _fight_catching_breath()
 			continue
@@ -164,22 +218,78 @@ func _loop_break_nest() -> void:
 		for id in nest.get("members", []):
 			if bool(ent(int(id)).get("hidden", false)) or bool(ent(int(id)).get("dead", false)):
 				gone += 1
-	if game.stage.paused:
+	if lineage_over(state().parts):
 		deaths = maxi(deaths, 1)     # the run stops paused when the lineage ends, before a dead flag may be seen
-	print("first_loop nest seed=%d broken=%s break_tick=%d bites_ordered=%d nest_hp=%s deaths=%d ticks=%d pua=%s dna_gain=%d lineage_ended=%s gone=%d/%d" % [seed_n, "yes" if broken else "no", loop_nest, loop_bites, str(nest.get("hp", "?")), deaths, tick() - started, str(found), dna_gain, str(game.stage.paused), gone, nest.get("members", []).size()])
+	print("first_loop nest seed=%d broken=%s break_tick=%d bites_ordered=%d nest_hp=%s deaths=%d ticks=%d pua=%s dna_gain=%d lineage_ended=%s gone=%d/%d" % [seed_n, "yes" if broken else "no", loop_nest, loop_bites, str(nest.get("hp", "?")), deaths, tick() - started, str(found), dna_gain, str(lineage_over(state().parts)), gone, nest.get("members", []).size()])
 
 	check(broken, "raider mound breaks with siblings")
 	check(found, "broken mound discovers pua")
 	game.world_ticked.disconnect(on_reward)
 	check(int(reward[0]) == 25, "broken mound grants 25 DNA")
 	check(gone == nest.get("members", []).size(), "raider survivors are gone")
+	check(_grazer_nest().get("members", []).all(func(id): return not bool(ent(int(id)).dead)), "all original grazers survive the raid loop")
 	var lost := 0
 	for id in siblings_at_start:
 		if bool(ent(id).get("dead", false)):
 			lost += 1
-	print("first_loop sibs_lost=%d" % lost)
+	print("first_loop sibs_lost=%d dodge_orders=%d" % [lost, loop_dodges])
 
 const V_ATTACK_ORDER := 5
+
+static func lineage_over(parts: Dictionary) -> bool:
+	return bool(parts.get("lost", false))
+
+## Read the visible sidestep/hold and charge, like combat_bots.c's dodge policy.
+## Contact estimate uses the public move table and observed body radii. It is
+## test-agent input selection only; C still owns attacks, motion and evasion.
+static func charge_response(sample: Dictionary) -> int:
+	var fighters: Array = sample.get("combat", {}).get("fighters", [])
+	var pc: Dictionary = {}
+	for f in fighters:
+		if int(f.world_id) == 0:
+			pc = f
+	if pc.is_empty():
+		return 0
+	var player: Dictionary = sample.entities[0]
+	var pr := maxf(0.6 if int(player.radius_cm) == 0 else float(player.radius_cm) * 0.01, 0.4)
+	var moves: Array = CporeWorld.moves()
+	var charge: Dictionary = moves[1]
+	var dodge: Dictionary = moves[5]
+	var waiting := false
+	for f in fighters:
+		if int(f.world_id) <= 0 or int(f.team) != 1 or not bool(f.alive):
+			continue
+		var target := int(f.get("target", -1))
+		if target < 0:
+			target = int(f.get("lock", -1))
+		if target != 0:
+			continue
+		if bool(f.get("raid_hold", false)):
+			waiting = true # leave the player's action free for the advertised lunge
+			continue
+		if int(f.move) != 1 or int(f.phase) not in [1, 2]:
+			continue
+		var foe: Dictionary = sample.entities[int(f.world_id)]
+		var er := 0.6 if int(foe.radius_cm) == 0 else float(foe.radius_cm) * 0.01
+		var distance := Vector2(float(foe.x) - float(player.x), float(foe.z) - float(player.z)).length()
+		var travel := int(maxf(0.0, distance - pr - er - 0.35) / (float(charge.reach) / float(charge.active)))
+		if travel >= int(charge.active) - (int(f.phase_tick) if int(f.phase) == 2 else 0):
+			continue
+		var remaining := (int(f.phase_length) - int(f.phase_tick) if int(f.phase) == 1 else 0) + travel
+		if int(pc.phase) == 0 and int(pc.get("stun", 0)) == 0 and float(pc.stamina) >= float(dodge.stamina) + 2.0 and remaining >= int(dodge.windup) and remaining <= int(dodge.windup) + int(dodge.active) - 1:
+			return 9
+		waiting = true
+	return 1 if waiting else 0
+
+## Explicit WAIT cancels a standing FLEE/ATTACK: CONTINUE keeps spending.
+## Finish only a foe below half the public level-one bite damage (a conservative
+## one-bite margin); otherwise retain the existing low-health escape policy.
+static func fight_verb(player: Dictionary, foe: Dictionary) -> int:
+	if float(player.stamina) <= 12.0:
+		return 1
+	if float(player.hp) < 25.0 and float(foe.hp) > float(CporeWorld.moves()[0].damage) * 0.5:
+		return 6
+	return 5
 
 ## Like first_quest_e2e's `_fight_out`, but a player out of breath stops pressing (any press spends or restarts the regen delay: two exhausted
 ## fighters that keep pressing stand 17 m apart for 5000 ticks) and lets the stamina come back before the next bite.
@@ -188,11 +298,34 @@ func _fight_catching_breath() -> void:
 	game.stage.timescale = 1.0
 	sui._pending_attack = null
 	while int(state().active) >= 0 and tick() - f0 < 900:
+		if capture_long_fight and tick() - f0 >= 300:
+			game.stage.paused = true
+			var snapshot := FileAccess.open("/tmp/fl3-stall.cpstate", FileAccess.WRITE)
+			snapshot.store_buffer(game.stage.world.snapshot())
+			snapshot.close()
+			var field := FileAccess.open("/tmp/fl3-stall.field", FileAccess.WRITE)
+			field.store_var(game.terrain)
+			field.close()
+			var observed := FileAccess.open("/tmp/fl3-stall.json", FileAccess.WRITE)
+			observed.store_string(JSON.stringify(state()))
+			observed.close()
+			print("first_loop captured long fight seed=%d tick=%d /tmp/fl3-stall.{cpstate,field,json}" % [seed_n, tick()])
+			quit(0)
+			return
 		var id := int(state().active) + 1
 		if sui.selected_id != id:
 			sui.select_id(id)
 		ui.set_mode(&"attack")
-		if tick() - f0 < 70:
+		var response := charge_response(state())
+		var verb := response if response else fight_verb(me(), ent(id))
+		if verb == 9:
+			sui._pending_attack = null
+			sui._send({"verb": 9, "dir": 0}, "dodge the charge")
+			loop_dodges += 1
+		elif verb == 1 or verb == 6:
+			sui._pending_attack = null
+			sui._send({"verb": verb}, "rest" if verb == 1 else "flee")
+		elif tick() - f0 < 70:
 			# Bring the enemy toward the pack while A108's reaction delay runs.
 			var centre := Vector2.ZERO
 			var count := 0
@@ -204,10 +337,8 @@ func _fight_catching_breath() -> void:
 				centre /= count
 				var heading := (centre - Vector2(float(me().x), float(me().z))).normalized()
 				sui._send({"verb": 3, "hx": roundi(heading.x * 32767), "hz": roundi(heading.y * 32767)}, "cover pack")
-		elif float(me().stamina) > 12.0:
+		else:
 			ui._press(0)
-		if float(me().hp) < 25.0:
-			sui._send({"verb": 6}, "flee")
 		await frames(1)
 
 	game.stage.timescale = TIMESCALE

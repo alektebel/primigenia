@@ -580,7 +580,7 @@ func _handle_stances(sig: Dictionary, ctx: Dictionary) -> void:
 		want["windup"] = true
 	if entity_id > 0 and sig.get("in_fight", false) and not sig.get("dead", false) and not in_move and not sig.get("stagger", false):
 		var fm := int(sig.get("fo_mode", 0))
-		if fm == 2:
+		if fm == 2 or bool(sig.get("raid_hold", false)):
 			want["stalk_cue"] = true
 		elif fm == 3:
 			want["flee_cue"] = true

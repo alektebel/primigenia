@@ -1244,7 +1244,7 @@ func _click_ground(allow_pick: bool, mouse: Vector2, follow: bool = false) -> vo
 # The first click walks to the reeds; a click in reach picks through C's EAT verb.
 func _click_reed(hit: Vector3) -> bool:
 	for n in stage.cur.get("nests", []):
-		if str(n.get("kind", "")) != "grazer" or int(n.get("food_left", 0)) <= 0:
+		if str(n.get("kind", "")) not in ["grazer", "raider"] or int(n.get("food_left", 0)) <= 0:
 			continue
 		var p := Vector2(float(n.food_x), float(n.food_z))
 		if p.distance_to(Vector2(hit.x, hit.z)) > 2.5:
@@ -1254,7 +1254,7 @@ func _click_reed(hit: Vector3) -> bool:
 			ground_marks.move_marker(Vector3(p.x, Game.visual_ground(p.x, p.y), p.y))
 		else:
 			player_input.clear_destination()
-			stage_ui._send({"verb": 15, "target": int(n.food_id)}, "pick sap reed")
+			stage_ui._send({"verb": 15, "target": int(n.food_id)}, "return egg" if str(n.kind) == "raider" else "pick sap reed")
 		return true
 	return false
 

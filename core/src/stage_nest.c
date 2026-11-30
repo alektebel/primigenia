@@ -39,6 +39,11 @@ void cp_stage_nest_reset(CpStageWorld *w){
         n->leader=sp->leader;n->members=sp->members;
         n->state=CP_NEST_ALIVE;
     }
+    /* FL3 only runs in an authored first-loop world with HOME and raiders.
+     * First deadline drawn once, after FL2 reset; FL4 uses this same nest stream. */
+    int home=0;for(int k=0;k<ns->n;k++)home|=ns->nest[k].kind==CP_NEST_HOME;
+    if(home)for(int k=0;k<ns->n;k++)if(ns->nest[k].kind==CP_NEST_RAIDER)
+        ns->nest[k].raid_t=700+(int)(cp_rng_u32(&ns->rng)%301);
 }
 int cp_stage_nest_gone(const CpStageWorld *w,int index){
     if(!w->nests.used||index<0||index>=32)return 0;
@@ -100,6 +105,7 @@ static void dna(CpStageWorld *w,int amount,int source){
 static void nest_break(CpStageWorld *w,int k){
     CpStageNest *n=&w->nests.nest[k];
     n->state=CP_NEST_BROKEN;n->hp=0;
+    if(n->kind==CP_NEST_RAIDER){n->raid_t=0;n->raider=0;n->raid_kind=CP_RAID_DONE;}
     event(w,CP_STAGE_EV_NEST,0,CP_NEST_ID+k,1,0,n->x,n->z);
     for(int i=0;i<w->setup.n&&i<32;i++){
         if(!(n->members&(1u<<i)))continue;
@@ -129,9 +135,11 @@ int cp_stage_nest_bite(CpStageWorld *w,int k){
     return defender(w,k)>=0?defender(w,k):-2;
 }
 static void grazer_step(CpStageWorld *w);
+static void raid_step(CpStageWorld *w);
 /* Per tick: survivors that reached CP_NEST_FLEE_DIST from the nest (or fled for CP_NEST_FLEE_MAX ticks) are gone for good. */
 void cp_stage_nest_step(CpStageWorld *w){
     CpStageNests *ns=&w->nests;
+    raid_step(w);
     grazer_step(w);
     if(ns->bite_cd>0)ns->bite_cd--;
     for(int k=0;k<ns->n;k++){
@@ -176,7 +184,7 @@ int cp_stage_nest_json(const CpStageWorld *w,char *out,size_t cap){
         PK("%s{\"id\":%d,\"kind\":\"%s\",\"x\":%.3f,\"z\":%.3f,\"hp\":%.3f,\"hp_max\":%.3f,\"state\":\"%s\",\"members\":[",k?",":"",CP_NEST_ID+k,KIND[nn->kind],nn->x,nn->z,nn->hp,nn->hp_max,nn->state==CP_NEST_BROKEN?"broken":"alive");
         int first=1;
         for(int i=0;i<32;i++)if(nn->members&(1u<<i)){PK("%s%d",first?"":",",i+1);first=0;}
-        PK("],\"leader\":%d,\"beat\":%d,\"call_n\":%d,\"call_i\":%d,\"call\":[%d,%d,%d,%d],\"scatter_t\":%d,\"food_id\":%d,\"food_x\":%.3f,\"food_z\":%.3f,\"food_left\":%d,\"carried_reed\":%s}",nn->leader+1,nn->beat,nn->call_n,nn->call_i,nn->call[0],nn->call[1],nn->call[2],nn->call[3],nn->scatter_t,CP_REED_ID+k,nn->food_x,nn->food_z,nn->food_left&3,nn->food_left&CP_REED_CARRIED?"true":"false");
+        PK("],\"leader\":%d,\"beat\":%d,\"call_n\":%d,\"call_i\":%d,\"call\":[%d,%d,%d,%d],\"scatter_t\":%d,\"food_id\":%d,\"food_x\":%.3f,\"food_z\":%.3f,\"food_left\":%d,\"carried_reed\":%s,\"raid_t\":%d,\"raid_kind\":%d,\"eggs_held\":%d,\"raiders\":%u}",nn->leader+1,nn->beat,nn->call_n,nn->call_i,nn->call[0],nn->call[1],nn->call[2],nn->call[3],nn->scatter_t,nn->kind==CP_NEST_RAIDER?CP_EGG_ID:CP_REED_ID+k,nn->food_x,nn->food_z,nn->food_left&3,nn->food_left&CP_REED_CARRIED?"true":"false",nn->raid_t,nn->raid_kind,nn->eggs_held,(uint32_t)nn->raider);
     }
     PK("]");
 #undef PK
@@ -232,9 +240,12 @@ void cp_stage_grazer_danger(CpStageWorld *w){
         for(int i=0;i<w->setup.n&&i<32;i++)if((n->members&(1u<<i))&&!w->wild[i].dead&&len2(w->player.x-w->wild[i].x,w->player.z-w->wild[i].z)<=15.f){scatter(w,k);break;}
     }
 }
-/* Named FL3 integration stub: FL3 has not landed. It will consume its help
- * flag here and announce the completed current beat with move 1..3. */
-static int fl3_consume_grazer_help(CpStageWorld *w,int k){(void)w;(void)k;return 0;}
+/* A won nearby raider fight completes one current beat, once. */
+static int fl3_consume_grazer_help(CpStageWorld *w,int k){
+    CpStageNest *n=&w->nests.nest[k];
+    if(!n->raid_kind)return 0;
+    n->raid_kind=0;n->call_n=n->call_i=n->beat_t=0;return 1;
+}
 static void grazer_step(CpStageWorld *w){
     for(int k=0;k<w->nests.n;k++){
         CpStageNest *n=&w->nests.nest[k];if(n->kind!=CP_NEST_GRAZER||n->leader<0||n->leader>=w->setup.n)continue;
@@ -259,7 +270,17 @@ int cp_stage_grazer_order(CpStageWorld *w,const CpStageInput *a,int *handled){
     *handled=0;
     if(a->verb==CP_STAGE_EAT&&a->target>=CP_REED_ID&&a->target<CP_REED_ID+CP_NEST_MAX){
         *handled=1;int k=a->target-CP_REED_ID;
-        if(k>=w->nests.n||w->nests.nest[k].kind!=CP_NEST_GRAZER)return -2;
+        if(a->target==CP_EGG_ID)for(int j=0;j<w->nests.n;j++)
+            if(w->nests.nest[j].kind==CP_NEST_RAIDER&&w->nests.nest[j].food_left){k=j;break;}
+        if(k>=w->nests.n)return -2;
+        if(w->nests.nest[k].kind==CP_NEST_RAIDER){
+            CpStageNest *n=&w->nests.nest[k];
+            if(w->active>=0)return CP_STAGE_ERR_IN_FIGHT;
+            if(a->target!=CP_EGG_ID||!n->food_left||len2(n->food_x-w->player.x,n->food_z-w->player.z)>cp_stage_nest_reach(w))return -2;
+            n->food_left=0;w->parts.eggs++;
+            event(w,CP_STAGE_EV_RAID,0,a->target,3,1,n->food_x,n->food_z);return 0;
+        }
+        if(w->nests.nest[k].kind!=CP_NEST_GRAZER)return -2;
         CpStageNest *n=&w->nests.nest[k];
         if(w->active>=0)return CP_STAGE_ERR_IN_FIGHT;
         if(!(n->food_left&3)||len2(n->food_x-w->player.x,n->food_z-w->player.z)>cp_stage_nest_reach(w))return -2;
@@ -318,4 +339,115 @@ int cp_stage_grazer_motion(CpStageWorld *w,int i,float *x,float *z){
     if(w->social.c[i].bonded&&cp_stage_pack_slot(w,i)<0){*x=n->x;*z=n->z;return 1;}
     if(len2(e->x-n->x,e->z-n->z)>12.f){*x=n->x;*z=n->z;return 1;}
     return 0;
+}
+
+/* FL3 raid, brief values: 3 m grab, 2400 ticks between grazer parties,
+ * 20 m scatter, grazer damage capped at 70% of full hp. */
+CpCombatProfile cp_stage_raider_profile(int role){
+    /* Starting values, FL3 population table in test_nest: all six bands pass.
+     * Size ratios stay FL1's .7 / 1 / 1.4. No combat constants change. */
+    static const float hp[CP_RAIDER_ROLES]={45,81,90};
+    static const uint16_t radius[CP_RAIDER_ROLES]={42,60,84};
+    CpCombatProfile p=CP_STAGE_SPECIES[2].profile;
+    if(role<0||role>=CP_RAIDER_ROLES)return p;
+    p.hp=hp[role];p.radius_cm=radius[role];p.charge=5;return p;
+}
+int cp_stage_raider_nest(const CpStageWorld *w,int i){
+    if(i<0||i>=32)return -1;
+    for(int k=0;k<w->nests.n;k++)if(w->nests.nest[k].kind==CP_NEST_RAIDER&&(w->nests.nest[k].members&(1u<<i)))return k;
+    return -1;
+}
+static int raid_available(const CpStageWorld *w,int i){
+    return !w->wild[i].dead&&w->wild[i].hp>0&&!w->wild[i].returning&&cp_stage_pack_slot(w,i)<0&&!w->social.c[i].bonded&&!cp_stage_nest_fleeing(w,i)&&!cp_stage_nest_gone(w,i);
+}
+/* Smallest living bodies first: FL1's two .7 scouts, then the guards. */
+static uint32_t raid_party(const CpStageWorld *w,const CpStageNest *n,int count){
+    uint32_t party=0;
+    for(int j=0;j<count;j++){
+        int best=-1;
+        for(int i=0;i<w->setup.n&&i<32;i++)if((n->members&(1u<<i))&&!(party&(1u<<i))&&raid_available(w,i)&&
+            (best<0||cp_combat_body_radius(&w->wild[i].profile)<cp_combat_body_radius(&w->wild[best].profile)))best=i;
+        if(best<0)break;
+        party|=1u<<best;
+    }
+    return party;
+}
+void cp_stage_raid_hit(CpStageWorld *w,int i){
+    int k=cp_stage_raider_nest(w,i);if(k<0)return;
+    CpStageNest *n=&w->nests.nest[k];
+    if(n->raid_kind!=CP_RAID_RETURN||!(n->raider&(1u<<i))||!n->eggs_held)return;
+    n->eggs_held--;n->food_left=1;n->food_x=w->wild[i].x;n->food_z=w->wild[i].z;
+    n->raid_kind=CP_RAID_DONE;n->raider=0;
+    event(w,CP_STAGE_EV_RAID,i+1,CP_EGG_ID,2,1,n->food_x,n->food_z);
+}
+void cp_stage_raid_win(CpStageWorld *w){
+    int raider=cp_stage_raider_nest(w,w->active)>=0;
+    if(w->fight.used)for(int i=0;i<w->setup.n&&i<32;i++)if((w->fight.gone&(1u<<i))&&cp_stage_raider_nest(w,i)>=0)raider=1;
+    if(!raider)return;
+    /* A defeated party abandons this sortie, including routed survivors.
+     * finish_by sends those bodies home; their raid goals must not override it. */
+    const int group=cp_stage_group(w,w->active);
+    for(int k=0;k<w->nests.n;k++)if(group==100+k&&w->nests.nest[k].kind==CP_NEST_RAIDER&&w->nests.nest[k].raid_kind==CP_RAID_GRAZER){
+        w->nests.nest[k].raider=0;w->nests.nest[k].raid_kind=CP_RAID_DONE;
+    }
+    for(int k=0;k<w->nests.n;k++){
+        CpStageNest *n=&w->nests.nest[k];
+        if(n->kind==CP_NEST_GRAZER&&len2(w->player.x-n->x,w->player.z-n->z)<=30.f)n->raid_kind=1;
+    }
+}
+int cp_stage_raid_motion(CpStageWorld *w,int i,float *x,float *z){
+    int k=cp_stage_raider_nest(w,i);if(k<0)return 0;
+    CpStageNest *n=&w->nests.nest[k];
+    if(n->state!=CP_NEST_ALIVE||!(n->raider&(1u<<i)))return 0;
+    if(n->raid_kind==CP_RAID_HOME){*x=w->setup.nest_x;*z=w->setup.nest_z;return 1;}
+    if(n->raid_kind==CP_RAID_RETURN){*x=n->x;*z=n->z;return 1;}
+    if(n->raid_kind==CP_RAID_GRAZER)for(int g=0;g<w->nests.n;g++)if(w->nests.nest[g].kind==CP_NEST_GRAZER){
+        const CpStageNest *gn=&w->nests.nest[g];int best=-1;float bd=0;
+        for(int j=0;j<w->setup.n&&j<32;j++)if((gn->members&(1u<<j))&&!w->wild[j].dead&&cp_stage_pack_slot(w,j)<0){
+            float d=len2(w->wild[i].x-w->wild[j].x,w->wild[i].z-w->wild[j].z);
+            if(best<0||d<bd){best=j;bd=d;}
+        }
+        *x=best<0?gn->x:w->wild[best].x;*z=best<0?gn->z:w->wild[best].z;return 1;}
+    return 0;
+}
+static void raid_step(CpStageWorld *w){
+    for(int k=0;k<w->nests.n;k++){
+        CpStageNest *n=&w->nests.nest[k];
+        if(n->kind!=CP_NEST_RAIDER||n->state!=CP_NEST_ALIVE||!n->raid_t)continue;
+        if(w->tick>=(uint32_t)n->raid_t){
+            int first=n->raid_kind==CP_RAID_WAIT;
+            n->raider=(int32_t)raid_party(w,n,first?1:2);
+            if(first)for(int i=0;i<w->setup.n&&i<32;i++)if(((uint32_t)n->raider&(1u<<i))&&w->wild[i].profile.radius_cm!=42)n->raider=0; /* FL1 scout radius .42 m */
+            n->raid_kind=first?CP_RAID_HOME:CP_RAID_GRAZER;
+            n->raid_t+=2400;n->beat_t=0;
+            for(int i=0;i<w->setup.n&&i<32;i++)if((uint32_t)n->raider&(1u<<i))w->wild[i].roam_ticks=0;
+            if(n->raider)event(w,CP_STAGE_EV_RAID,0,CP_NEST_ID+k,first?0:4,0,n->x,n->z);
+        }
+        /* A grazer sortie lasts at most 600 ticks [S, test_nest]. */
+        if(n->raid_kind==CP_RAID_GRAZER&&++n->beat_t>600){
+            for(int i=0;i<w->setup.n&&i<32;i++)if((uint32_t)n->raider&(1u<<i))w->wild[i].returning=1;
+            n->raider=0;n->raid_kind=CP_RAID_DONE;
+        }
+        for(int i=0;i<w->setup.n&&i<32;i++){
+            if(!((uint32_t)n->raider&(1u<<i)))continue;
+            CpStageCreature *e=&w->wild[i];
+            if(e->dead||e->hp<=0||w->social.c[i].bonded){n->raider&=~(1u<<i);continue;}
+            if(i==w->active||cp_stage_foe_fighting(w,i))continue;
+            if(n->raid_kind==CP_RAID_HOME&&len2(e->x-w->setup.nest_x,e->z-w->setup.nest_z)<=3.f){
+                if(w->parts.eggs>1){w->parts.eggs--;n->eggs_held++;event(w,CP_STAGE_EV_RAID,i+1,CP_NEST_ID+k,1,1,e->x,e->z);}
+                n->raid_kind=CP_RAID_RETURN;
+            }
+            else if(n->raid_kind==CP_RAID_RETURN&&len2(e->x-n->x,e->z-n->z)<=3.f){n->raid_kind=CP_RAID_DONE;n->raider=0;}
+            else if(n->raid_kind==CP_RAID_GRAZER)for(int g=0;g<w->nests.n;g++){
+                CpStageNest *gn=&w->nests.nest[g];if(gn->kind!=CP_NEST_GRAZER)continue;
+                if(len2(e->x-gn->x,e->z-gn->z)<=20.f&&gn->scatter_t==0)gn->scatter_t=200;
+                for(int j=0;j<w->setup.n&&j<32;j++)if((gn->members&(1u<<j))&&!w->wild[j].dead){
+                    CpStageCreature *v=&w->wild[j];float d=len2(e->x-v->x,e->z-v->z);
+                    if(d<=20.f&&gn->scatter_t==0)gn->scatter_t=200;
+                    if(d<=3.f&&v->hp>v->profile.hp*.7f)v->hp=fmaxf(v->profile.hp*.7f,v->hp-1.f); /* 1 hp/tick [S], bounded by FL3's floor, test_nest */
+                }
+
+            }
+        }
+    }
 }

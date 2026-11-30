@@ -1073,6 +1073,7 @@ static int pack_join(CpStageWorld *w,int k){
     if(kind<0)kind=CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TERRITORIAL?BOT_GREEDY:BOT_COUNTER;
     bot_init(&b,kind,w->setup.seed+1+0x9E3779B1u*(uint32_t)(i+2));   /* its own stream: nothing the wild or the world draws changes */
     bot_temper(&b,CP_STAGE_SPECIES[e->species].temperament);
+    if(cp_stage_raider_nest(w,(int)(e-w->wild))>=0)b.sidestep_first=1;
     bot_store(&pk->bot[k],&b);
     pk->cidx[k]=ci;
     w->fight.ftgt[k]=1;
@@ -1197,6 +1198,7 @@ static void foe_join(CpStageWorld *w,int k){
     if(kind<0)kind=CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TERRITORIAL?BOT_GREEDY:BOT_COUNTER;
     bot_init(&b,kind,w->setup.seed+1+0x7F4A7C15u*(uint32_t)(i+3));   /* its own stream, seeded by its wild index: nothing the wild or the world draws changes */
     bot_temper(&b,CP_STAGE_SPECIES[e->species].temperament);
+    if(cp_stage_raider_nest(w,(int)(e-w->wild))>=0)b.sidestep_first=1;
     bot_store(&f->bot[k],&b);
     f->fci[k]=ci;f->mode[k]=CP_FOE_FIGHTING;f->tgt[k]=0;
     memset(f->threat[k],0,sizeof f->threat[k]);
@@ -1235,7 +1237,11 @@ static void foe_recruit(CpStageWorld *w){
     for(int k=1;k<CP_FIGHT_FOES;k++){
         if(f->foe[k]<0||f->mode[k]!=CP_FOE_JOINING)continue;
         const int i=f->foe[k];
-        if(w->combat.tick>=pack_join_delay(w,i)&&pack_in_arena(w,&w->wild[i]))foe_join(w,k);
+        const int nk=cp_stage_raider_nest(w,i);
+        const int party=nk>=0&&w->nests.nest[nk].raid_kind==CP_RAID_GRAZER&&
+            ((uint32_t)w->nests.nest[nk].raider&(1u<<i))&&
+            ((uint32_t)w->nests.nest[nk].raider&(1u<<w->active));
+        if((party||w->combat.tick>=pack_join_delay(w,i))&&pack_in_arena(w,&w->wild[i]))foe_join(w,k);
     }
 }
 /* A foe that is not in the combat world yet: a joiner runs at the player; a queued one circles the fight at 12-18 m, facing it. */
@@ -1440,6 +1446,7 @@ static void start(CpStageWorld *w,int index){
     if(kind<0)kind=CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TERRITORIAL?BOT_GREEDY:BOT_COUNTER;
     bot_init(&b,kind,w->setup.seed+1);
     bot_temper(&b,CP_STAGE_SPECIES[e->species].temperament);
+    if(cp_stage_raider_nest(w,(int)(e-w->wild))>=0)b.sidestep_first=1;
     bot_store(&w->bot,&b);
     if(w->ledger.enabled&&w->order.verb==CP_STAGE_ATTACK)cp_stage_lineage_award(w,CP_DEED_FIGHTS,1,index+1);
     w->active=index;
@@ -1946,6 +1953,7 @@ static void finish(CpStageWorld *w,int outcome){finish_by(w,outcome,0);}
 /* `by` is who left on a FLED end (0 the player, else the wild creature's id): the event's `by`. A wild creature that leaves is no flight of the player's. */
 static void finish_by(CpStageWorld *w,int outcome,int by){
     CpStageCreature *e=&w->wild[w->active];
+    if(outcome==CP_STAGE_VICTORY)cp_stage_raid_win(w);
     w->outcome=outcome;
     w->active=-1;
     w->cooldown_ticks=80;
@@ -2128,6 +2136,14 @@ static void fight(CpStageWorld *w){
         if(ev->type==CB_EV_HIT){
             const int ia=cp_stage_fighter_id(w,ev->a),ib=cp_stage_fighter_id(w,ev->b);   /* a<2&&b<2 before A108: now every fighter has an id */
             if(ia>=0&&ib>=0)ev_push(w,CP_STAGE_EV_HIT,ia,ib,ev->move,ev->amount,0,0);
+            if(ib>0){ /* The drop uses the hit body's position, before stage sync. */
+                const int nk=cp_stage_raider_nest(w,ib-1);
+                if(nk>=0){
+                    CpStageCreature *e=&w->wild[ib-1];const float ox=e->x,oz=e->z;
+                    e->x=w->arena_x+w->combat.c[ev->b].x-20;e->z=w->arena_z+w->combat.c[ev->b].y-20;
+                    cp_stage_raid_hit(w,ib-1);e->x=ox;e->z=oz;
+                }
+            }
             if(ev->b==1&&ev->a>1&&w->pack.used)w->pack.threat[ev->a]+=ev->amount;
             if(ev->b==1&&ev->a==0&&w->pack.used)w->pack.threat[0]+=ev->amount;
             if(multi&&ev->b>1)for(int fk=1;fk<CP_FIGHT_FOES;fk++)if(w->fight.mode[fk]==CP_FOE_FIGHTING&&w->fight.fci[fk]==ev->b&&w->combat.c[ev->a].team!=1)w->fight.threat[fk][ev->a]+=ev->amount;
@@ -2513,6 +2529,27 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
             }
         }
         if(w->nests.used&&cp_stage_nest_fleeing(w,i)){nest_flee(w,e);continue;}   /* FL2: a survivor of a broken nest runs for good */
+        {float tx,tz;if(cp_stage_raid_motion(w,i,&tx,&tz)){
+            float jog,run;pack_gaits(w,e,&jog,&run);
+            /* Same planner as the pack, with a waypoint in the creature's existing
+             * roam goal. Replan only at a waypoint or every 20 ticks [S, raid e2e]. */
+            CpSteerBody body;cp_steer_creature(&w->motion,e,&body);
+            const float r=cp_combat_body_radius(&e->profile),grip=cp_stage_grip_grade(&e->profile,e->legs);
+            float gx=tx,gz=tz;
+            if(!walk_ok(w,e->x,e->z,tx,tz,r,body.climb,grip)){
+                if(--e->roam_ticks<=0||length(e->goal_x-e->x,e->goal_z-e->z)<1.f){
+                    float pp[CP_STAGE_MAX_PATH][2],len=0;int n=0;
+                    if(!plan_core(w,e->x,e->z,r,body.climb,grip,tx,tz,pp,&n,&len)&&n){e->goal_x=pp[0][0];e->goal_z=pp[0][1];}
+                    else{e->goal_x=e->x;e->goal_z=e->z;}
+                    e->roam_ticks=20;
+                }
+                gx=e->goal_x;gz=e->goal_z;
+            }
+            walk(w,e,gx-e->x,gz-e->z,run,jog);
+            int targeted=w->order.verb==CP_STAGE_ATTACK&&w->order.target==i+1;
+            if(targeted&&engage&&w->active<0&&!w->cooldown_ticks&&dist(&w->player,e)<engage_range(w))start(w,i);
+            continue;
+        }}
         {float tx,tz;if(cp_stage_grazer_motion(w,i,&tx,&tz)){
             const float dx=tx-e->x,dz=tz-e->z,d=length(dx,dz);
             float jog,run;pack_gaits(w,e,&jog,&run);
@@ -3276,6 +3313,7 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
             switch(e->type){
                 case CP_STAGE_EV_FELL:ADD("%s{\"tick\":%u,\"type\":\"fell\",\"drop_cm\":%d,\"damage\":%.3f}",sep,e->tick,e->move,e->value);break;
                 case CP_STAGE_EV_HIT:ADD("%s{\"tick\":%u,\"type\":\"hit\",\"by\":%d,\"target\":%d,\"move\":\"%s\",\"damage\":%.3f}",sep,e->tick,e->by,e->target,e->move>=0&&e->move<CB_MOVE_COUNT?cp_combat_move_name(e->move):"none",e->value);break;
+                case CP_STAGE_EV_RAID:ADD("%s{\"tick\":%u,\"type\":\"raid\",\"by\":%d,\"target\":%d,\"move\":%d}",sep,e->tick,e->by,e->target,e->move);break;
                 case CP_STAGE_EV_KILL:ADD("%s{\"tick\":%u,\"type\":\"kill\",\"target\":%d}",sep,e->tick,e->target);break;
                 case CP_STAGE_EV_DEATH:ADD("%s{\"tick\":%u,\"type\":\"death\",\"by\":%d}",sep,e->tick,e->by);break;
                 case CP_STAGE_EV_RESPAWN:ADD("%s{\"tick\":%u,\"type\":\"respawn\",\"x\":%.3f,\"z\":%.3f}",sep,e->tick,e->x,e->z);break;

@@ -213,6 +213,14 @@ static int fo_stalk(CpBot *b, const CpCombatWorld *w, int self, int foe, float s
 static int fo_engage(CpBot *b, const CpCombatWorld *w, int self, int foe, int m, CpCombatAction *out)
 {
     const CpCombatCreature *me = &w->c[self];
+    /* FL3: once a greedy raider shows a lunge, keep that choice through
+     * the sidestep/hold and approach. Closing range must not silently turn
+     * the advertised charge into a bite. spam_move is otherwise unused by
+     * GREEDY and already survives stage snapshots (no layout change). */
+    if(b->sidestep_first&&b->kind==BOT_GREEDY){
+        if(b->side_st&&b->spam_move>=0&&CP_COMBAT_MOVES[b->spam_move].role==CB_ROLE_ENGAGE)m=b->spam_move;
+        else if(!b->side_st)b->spam_move=m;
+    }
     if (b->timer > 0 && b->kind != BOT_RANDOM) b->timer--;
     if (m < 0) {                       /* nothing it can do now: circle at the stalk gap, or stand its ground (facing) when the foe is already on top of it */
         b->fo_atk = 0; b->side_st = 0;
@@ -253,7 +261,7 @@ static int fo_engage(CpBot *b, const CpCombatWorld *w, int self, int foe, int m,
                 out->verb = CB_V_IDLE; out->target = (int8_t)foe;
                 return 1;
             }
-            b->side_st = 0;
+            b->side_st = b->kind==BOT_GREEDY?3:0; /* armed until the advertised lunge starts */
         }
     } else b->side_st = 0;
     /* a ranged move wants room, and a foe on top of it gets a back dodge (facing kept) instead of the old turn-and-run */

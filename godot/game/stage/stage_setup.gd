@@ -356,7 +356,10 @@ static func add_first_loop(setup: Dictionary, data, nest: Vector2, seed: int, ga
 	_add_loop_group(setup, data, grazer, 0, [60, 60, 60, 60], [1.0, 1.0, 1.0, 1.0], species[0].profile)
 	var raider_first: int = setup.wild.size() + 1
 	# Starting HP/radius multipliers from the FL1 brief; FL3's duel tests tune them.
-	_add_loop_group(setup, data, raider, 2, [45, 45, 100, 100, 160], [0.7, 0.7, 1.0, 1.0, 1.4], species[2].profile)
+	var raid_profiles: Array = species[2].raid_profiles # FL3: C owns the tuned spawn profiles (test_nest's population table).
+	_add_loop_group(setup, data, raider, 2, [raid_profiles[0].hp, raid_profiles[0].hp, raid_profiles[1].hp, raid_profiles[1].hp, raid_profiles[2].hp], [0.7, 0.7, 1.0, 1.0, 1.4], species[2].profile)
+	for j in 5:
+		setup.wild[raider_first - 1 + j].profile = raid_profiles[0 if j < 2 else (1 if j < 4 else 2)].duplicate(true)
 	var members_of := func(first_index: int, n: int) -> Array:
 		var m := []
 		for i in n:
@@ -370,7 +373,7 @@ static func add_first_loop(setup: Dictionary, data, nest: Vector2, seed: int, ga
 		{"kind": 1, "x": grazer.x, "z": grazer.y, "hp": 0.0, "leader": leader - 1, "members": members_of.call(leader - 1, 4)},
 		{"kind": 2, "x": raider.x, "z": raider.y, "hp": RAIDER_NEST_HP, "leader": raider_first - 1 + 4, "members": members_of.call(raider_first - 1, 5)},
 	]
-	setup["multi"] = 1     # CR-1: the raiders defend their mound together, up to 4 at a time (C: setup.multi; the raider nest world is the one golden that moves)
+	setup["multi"] = 1     # CR-1: the raiders defend their mound together, up to 4 at a time (C: setup.multi; FL3 tunes only these spawn profiles)
 	out["first_loop"] = {"grazer": {"pos": grazer, "leader": leader}, "raider": {"pos": raider, "first": raider_first}}
 	var fallback := int(nest.distance_to(grazer) < 59.99 or nest.distance_to(grazer) > 90.01 or nest.distance_to(raider) < 59.99 or nest.distance_to(raider) > 90.01)
 	print("first_loop sites island=%s seed=%d grazer=(%.2f,%.2f,%.2f,%.2f) raider=(%.2f,%.2f,%.2f,%.2f) fallback=%d" % [data.island_id, seed,

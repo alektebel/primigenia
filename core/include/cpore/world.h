@@ -248,7 +248,7 @@ enum { CP_STAGE_EV_HIT=1, CP_STAGE_EV_KILL, CP_STAGE_EV_DEATH, CP_STAGE_EV_RESPA
        CP_STAGE_EV_FRIEND_JOINED,  /* numeric id 32 (A108): by = the companion's world id, target = the enemy's, move = pack slot 0..2 */
        CP_STAGE_EV_FRIEND_LEFT,    /* numeric id 33: by = companion, target = enemy, move = CP_PACK_LEFT_* (3 = it died), value = its hp, x/z = where */
        CP_STAGE_EV_NEST,           /* numeric id 34 (FL2): target = nest id 3200+k; move 0 = a bite (value = hp left), 1 = broken, 2 = a member gone for good (by = its world id); x/z = where */
-       CP_STAGE_EV_RAID,           /* numeric id 35: reserved for FL3 (raid), nothing emits it yet */
+       CP_STAGE_EV_RAID,           /* numeric id 35: FL3 raid, moves 0 start / 1 taken / 2 dropped / 3 returned / 4 grazer raid */
        CP_STAGE_EV_BEAT,          /* numeric id 36: FL4 beat (1..3 complete, 4 call, 5 scatter, 6 bond) */
        CP_STAGE_EV_FACEOFF_RESERVED, /* numeric id 37: face-off, unused */
        CP_STAGE_EV_GIANT_RESERVED,   /* numeric id 38: giant (FL6), unused */
@@ -411,12 +411,12 @@ typedef struct {
  * Hashed only while `used`. */
 #define CP_FIGHT_FOES 4
 #define CP_FOE_JOIN_R 25.f          /* a group member within this of the player joins (= CP_PACK_JOIN_R) */
-#define CP_FOE_NEST_CAP 3           /* a raider or grazer nest's defenders fight 3 at a time ("its 3 defenders", plan 6 MF1); the rest wait in the ring [S, first-loop e2e and test MF1-4] */
+#define CP_FOE_NEST_CAP 4           /* FL3 restores A203's four-foe cap; the rest wait in the ring [S, test_nest balance and first-loop e2e] */
 #define CP_FOE_OWN_R 8.f            /* an aggressive creature this close to the player joins on its own */
 #define CP_FOE_RING_MIN 12.f        /* the queue circles between these radii */
 #define CP_FOE_RING_MAX 18.f
 #define CP_FOE_ROUT_HP .6f          /* on a rout the foes above this share of hp keep fighting */
-#define CP_FOE_TERRITORIAL_HP 0.f  /* a territorial foe in a group leaves under this share of hp [S] */
+#define CP_FOE_TERRITORIAL_HP .25f  /* CR-1 plan 1.3: territorial foes leave below 25% while others remain [S, test_nest balance] */
 enum { CP_FOE_LEFT_DIED, CP_FOE_LEFT_HP, CP_FOE_LEFT_ROUT, CP_FOE_LEFT_FAR, CP_FOE_LEFT_WARD };
 enum { CP_FOE_FREE, CP_FOE_JOINING, CP_FOE_FIGHTING };
 typedef struct {
@@ -634,6 +634,20 @@ uint64_t cp_stage_replay(const CpStageSetup *setup,const CpStageLogEntry *log,
 /* FL4: brief values. food_left bits 0..1 = count, bit 2 = carried reed.
  * Preserves the reserved FL2 snapshot 18 layout. */
 #define CP_REED_ID 3300
+#define CP_EGG_ID 3300
+/* FL3: egg slot 0 = 3300, FL4 reed slot 1 = 3301 in the first-loop world.
+ * raid_kind: raiders use the states below; grazers use 1 as pending help.
+ * raider is the party bitmask; food_left/food_x/z hold the dropped egg.
+ * raid_t is the next absolute deadline (first departure, then +2400). */
+enum { CP_RAID_WAIT, CP_RAID_HOME, CP_RAID_RETURN, CP_RAID_DONE, CP_RAID_GRAZER };
+/* FL3 spawn profiles only: scout/guard/leader, measured by test_nest (200 seeds).
+ * Exported to Godot's species metadata so tests and the game share the values. */
+enum { CP_RAIDER_SCOUT, CP_RAIDER_GUARD, CP_RAIDER_LEADER, CP_RAIDER_ROLES };
+CpCombatProfile cp_stage_raider_profile(int role);
+int cp_stage_raider_nest(const CpStageWorld *w,int index);
+void cp_stage_raid_hit(CpStageWorld *w,int index);
+void cp_stage_raid_win(CpStageWorld *w);
+int cp_stage_raid_motion(CpStageWorld *w,int index,float *x,float *z);
 #define CP_REED_CARRIED 4
 int cp_stage_grazer_nest(const CpStageWorld *w,int index);
 int cp_stage_grazer_order(CpStageWorld *w,const CpStageInput *a,int *handled);
