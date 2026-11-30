@@ -373,6 +373,7 @@ uint64_t cp_combat_hash(const CpCombatWorld *w)
     fu32(&f, (uint32_t)w->tick);
     fu32(&f, (uint32_t)w->n);
     fu32(&f, (uint32_t)w->n_hills);
+    if (w->tok_on) { fu32(&f, 0x544f4b31); for (int i = 0; i < CB_MAX_CREATURES; i++) fu32(&f, (uint32_t)w->tok_last[i]); }
     if (w->ally_pass) fu32(&f, 0x41504153);   /* only a fight with companions sets it, so every other hash is as before */
     for (int k = 0; k < CB_RNG_COUNT; k++)
         for (int j = 0; j < 4; j++) fu32(&f, w->rng[k].s[j]);
@@ -570,6 +571,79 @@ void cp_combat_remove(CpCombatWorld *w, int id)
     c->fear_t = 0; c->stun_t = c->bleed_t = c->slow_t = c->burn_t = 0; c->bleed_src = c->burn_src = -1;
     c->kbx = c->kby = 0.0f;
     w->hash = cp_combat_hash(w);
+}
+
+int cp_combat_reuse(CpCombatWorld *w, int id, const CpCombatSpawn *sp)
+{
+    if (id < 2 || id >= w->n || w->c[id].alive || sp->x < 0.0f || sp->y < 0.0f) return -1;
+    for (int j = 0; j < w->n; j++) {
+        CpCombatCreature *o = &w->c[j];
+        if (o->lock == id) o->lock = -1;
+        if (o->verb_target == id) { o->verb_target = -1; if (o->verb == CB_V_ATTACK || o->verb == CB_V_APPROACH || o->verb == CB_V_FLEE) o->verb = CB_V_IDLE; }
+        if (o->bleed_src == id) o->bleed_src = -1;
+        if (o->burn_src == id) o->burn_src = -1;
+        o->hit_mask &= (uint8_t)~(1u << id);
+    }
+    for (int k = 0; k < CB_MAX_PROJ; k++) if (w->proj[k].alive && w->proj[k].owner == id) w->proj[k].alive = 0;
+    w->tok_last[id] = 0;
+    memset(&w->c[id], 0, sizeof w->c[id]);
+    spawn_one(w, id, sp);
+    w->hash = cp_combat_hash(w);
+    return id;
+}
+
+void cp_combat_swap(CpCombatWorld *w, int a, int b)
+{
+    if (a == b || a < 0 || b < 0 || a >= w->n || b >= w->n) return;
+    CpCombatCreature t = w->c[a]; w->c[a] = w->c[b]; w->c[b] = t;
+#define SW(v) ((v) == a ? b : (v) == b ? a : (v))
+    for (int j = 0; j < w->n; j++) {
+        CpCombatCreature *o = &w->c[j];
+        if (o->lock >= 0) o->lock = (int8_t)SW(o->lock);
+        if (o->verb_target >= 0) o->verb_target = (int8_t)SW(o->verb_target);
+        if (o->bleed_src >= 0) o->bleed_src = (int8_t)SW(o->bleed_src);
+        if (o->burn_src >= 0) o->burn_src = (int8_t)SW(o->burn_src);
+        if (o->fear_t) o->fear_src = (uint8_t)SW(o->fear_src);
+        const int ha = (o->hit_mask >> a) & 1, hb = (o->hit_mask >> b) & 1;
+        o->hit_mask = (uint8_t)((o->hit_mask & ~((1u << a) | (1u << b))) | (ha << b) | (hb << a));
+    }
+    for (int k = 0; k < CB_MAX_PROJ; k++) if (w->proj[k].alive) w->proj[k].owner = (uint8_t)SW(w->proj[k].owner);
+#undef SW
+    const int32_t tl = w->tok_last[a]; w->tok_last[a] = w->tok_last[b]; w->tok_last[b] = tl;
+    w->hash = cp_combat_hash(w);
+}
+
+static void tok_note(CpCombatWorld *w, int i)
+{
+    const CpCombatCreature *c = &w->c[i];
+    if (!w->tok_on || c->team == w->c[0].team || c->verb_target < 0 || c->verb_target >= w->n || c->move < 0) return;
+    if (CP_COMBAT_MOVES[c->move].flags & (CB_F_SELF | CB_F_GUARD)) return;
+    w->tok_last[(int)c->verb_target] = w->tick + 1;
+}
+/* CR-1 attack tokens: may creature i start offensive move mv on its verb target now? */
+static int tok_denied(const CpCombatWorld *w, int i, int mv)
+{
+    if (!w->tok_on) return 0;
+    const CpCombatCreature *c = &w->c[i];
+    if (c->team == w->c[0].team) return 0;
+    const CpCombatMove *m = &CP_COMBAT_MOVES[mv];
+    if (m->flags & (CB_F_SELF | CB_F_GUARD)) return 0;
+    const int t = c->verb_target;
+    if (t < 0 || t >= w->n) return 0;
+    if (w->tok_last[t] && w->tick + 1 - w->tok_last[t] < CB_TOK_SPACING) return 1;
+    const int ranged = (m->flags & CB_F_RANGED) != 0;
+    const int cap = ranged ? CB_TOK_RANGED : (t == 0 ? CB_TOK_MELEE_PLAYER : CB_TOK_MELEE_OTHER);
+    int held = 0;
+    for (int j = 0; j < w->n; j++) {
+        const CpCombatCreature *o = &w->c[j];
+        if (j == i || !o->alive || o->team != c->team || o->move == CB_MOVE_NONE) continue;
+        if (o->phase != CB_PH_WINDUP && o->phase != CB_PH_ACTIVE) continue;
+        const CpCombatMove *om = &CP_COMBAT_MOVES[o->move];
+        if (om->flags & (CB_F_SELF | CB_F_GUARD)) continue;
+        if (o->verb_target != t) continue;
+        if (((om->flags & CB_F_RANGED) != 0) == ranged) held++;
+    }
+    return held >= cap;
 }
 
 /* ------------------------------------------------------------------ *
@@ -1198,12 +1272,14 @@ static void plan(CpCombatWorld *w, int i, Disp *d)
             int aligned = (c->fx * ux + c->fy * uy) >= cb_cos(m->arc * 0.25f);
             if (!aligned) { turn_toward(c, ux, uy); return; }
             if (c->cd[mv]) { turn_toward(c, ux, uy); return; }   /* recharging: hold the standing order */
+            if (tok_denied(w, i, mv)) { turn_toward(c, ux, uy); return; }   /* CR-1: no token yet, the order stands and tries again next tick */
             if(c->calcium < CP_COMBAT_MOVES[mv].meter_cost){ev_add(w,CB_EV_NO_METER,i,i,mv,0);c->verb=CB_V_IDLE;return;}
             if (mv == CB_PECK && gap < CB_PECK_MIN_RUN) {      /* no run-up */
                 int jab = c->hit_mask && c->since_spend <= CB_CHAIN_TICKS;
                 if (!jab && cp_combat_move_available(c, CB_BITE) && cp_combat_move_equipped(c, CB_BITE) && !c->cd[CB_BITE]) mv = CB_BITE;
                 if (c->stamina >= move_cost(c, mv)) {
                     begin_move(c, mv);
+                    tok_note(w, i);
                     if (mv == CB_PECK) { c->dash_x = c->dash_y = 0.0f; c->cd[CB_PECK] = 0; }    /* the jab does not spend the opener's cooldown */
                 }
                 else { turn_toward(c, ux, uy); ev_add(w, CB_EV_NO_STAMINA, i, i, mv, 0.0f); }
@@ -1211,6 +1287,7 @@ static void plan(CpCombatWorld *w, int i, Disp *d)
             }
             if (c->stamina >= move_cost(c, mv)) {
                 begin_move(c, mv);
+                tok_note(w, i);
                 if (mv == CB_SPIT && stage_mode(w)) c->mctx = CB_CTX_FAR;   /* every stage spit is a lob: the state says so (the viewer picks the lob wind-up and drops its own cosmetic blob) */
                 if (layered(c)) { walk(w, i, d, c->fx, c->fy, c->mspd); c->mspd *= CB_MOM_DECAY; }   /* no stop on the launch tick */
             }

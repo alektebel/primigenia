@@ -367,6 +367,10 @@ enum { CB_BAND_CLOSE = 0, CB_BAND_MID, CB_BAND_FAR };
 #define CB_JET_SPEED       26.0f  /* m/s of the jet (lab)                                             */
 #define CB_SPLASH          0.6f   /* a projectile lands if the aim point is within radius + this of the body */
 #define CB_MAX_PROJ        6
+#define CB_TOK_MELEE_PLAYER 2   /* CR-1 tokens (starting values, tests/test_multifight.c) */
+#define CB_TOK_MELEE_OTHER  1
+#define CB_TOK_RANGED       1
+#define CB_TOK_SPACING      4   /* ticks (0.4 s) between two wind-ups aimed at one target */
 enum { CB_PROJ_JET = 0, CB_PROJ_GLOB, CB_PROJ_LOB, CB_PROJ_LOB_CHARGED };
 typedef struct {
     uint8_t alive, owner, kind, t_left;   /* flight ticks left; lands when it reaches 0                    */
@@ -413,6 +417,12 @@ typedef struct {
     CpCombatCreature c[CB_MAX_CREATURES];
     uint8_t ally_pass;                /* A108: creature 0 does not push, and is not pushed by, its own team (hashed only when set) */
     CpCombatProj proj[CB_MAX_PROJ];   /* spit projectiles in flight (A69: damage lands on arrival); hashed while any is alive */
+    /* CR-1 attack tokens (docs/plans/combat-roles.md 1.5). Only the stage turns `tok_on` on, for a fight with several wild foes; then a foe
+     * (a fighter of another team than creature 0) may start an offensive move on a target only when fewer than CB_TOK_MELEE (2 on creature 0,
+     * 1 on anyone else) melee or CB_TOK_RANGED (1) wind-ups or strikes are already aimed at it, and no wind-up on it began in the last
+     * CB_TOK_SPACING ticks. Hashed only when set. */
+    uint8_t tok_on;
+    int32_t tok_last[CB_MAX_CREATURES];   /* tick + 1 of the last wind-up begun on that target (0 never) */
 
     /* derived outputs of the last tick (not part of the hashed state) */
     CpCombatEvent ev[CB_MAX_EVENTS];
@@ -449,6 +459,10 @@ void     cp_combat_reset(CpCombatWorld *w, const CpCombatSetup *s);
 int      cp_combat_add(CpCombatWorld *w, const CpCombatSpawn *sp);
 /* A108: a fighter leaves (not a death: no kill, no event). Its index stays used, dead to every rule. */
 void     cp_combat_remove(CpCombatWorld *w, int id);
+/* CR-1: put a new fighter into the dead slot `id` (>= 2, not alive); every reference to the old occupant is cleared. Returns id, or -1. */
+int      cp_combat_reuse(CpCombatWorld *w, int id, const CpCombatSpawn *sp);
+/* CR-1: exchange two fighters' slots, remapping every reference (locks, targets, statuses, projectiles, tokens). */
+void     cp_combat_swap(CpCombatWorld *w, int a, int b);
 /* Set a standing order. Returns CB_OK or a CB_ERR_* code; a rejected order
  * changes nothing. Re-issuing the identical order is a no-op, so an agent may
  * repeat its verb every tick. */

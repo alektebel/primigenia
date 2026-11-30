@@ -4,7 +4,8 @@
 #include "cpore/combat.h"
 #include "cpore/ledger.h"
 #include "cpore/creature_types.h"
-#define CP_STAGE_VERSION 6   /* 6: faceoff-2 (face-off fight rules: lock-on facing, strafe/hold heading, committed attacks, 24 m lock range, re-centred frame; fo_on in every stage fighter); 5: faceoff-1 (one game speed multiplier jog_k 2.16, run is the default gait, Shift sprints, Alt walks); 4: island-realism M3 (static trunks are circle obstacles; the field may carry cover and trunks) */
+#define CP_STAGE_HASH_VERSION 6   /* the engine version the state hash and the field seal mix in: it moves only when old worlds replay differently (CR-1 keeps one-foe worlds byte-identical) */
+#define CP_STAGE_VERSION 7   /* 7: CR-1 multi-fighter fights (snapshot 22, setup.multi); 6: 6: faceoff-2 (face-off fight rules: lock-on facing, strafe/hold heading, committed attacks, 24 m lock range, re-centred frame; fo_on in every stage fighter); 5: faceoff-1 (one game speed multiplier jog_k 2.16, run is the default gait, Shift sprints, Alt walks); 4: island-realism M3 (static trunks are circle obstacles; the field may carry cover and trunks) */
 /* Roster v9 (T9, docs/plans/creature-loop.md): 32 wild slots. The island setup fills at most CP_STAGE_ROSTER_CAP of them; the rest are
  * reserved so evolving always finds a free slot for the cousin and the nest family uses C slots (FL7/AL-3).
  * It is a budget, not fixed indices (cp_stage_evolve and the debug spawn take the next free index, setup.n):
@@ -22,7 +23,7 @@
 #define CP_STAGE_GRACE_TICKS 600 /* 60 seconds at 10 Hz */
 #define CP_STAGE_WAKE_RADIUS 6.f
 #define CP_STAGE_WAKE_TICKS 150 /* 15 seconds since the last approach */
-#define CP_STAGE_SNAPSHOT_VERSION 21   /* 21: FL2 nests, FL7 family, loop-lab song; 19: face-off (CpStageBot sidestep_first, stalk_t, stalk_sw, stalk_dir, fo_atk, side_st, side_t from faceoff-3; CpCombatCreature fo_on, lock, fo_mode, hurt_t, back_t, ret_t, lost_t, circle_gap, lunge); 18: FL2/FL7 unreleased; 20: reserved FL6; 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
+#define CP_STAGE_SNAPSHOT_VERSION 22   /* 22: CR-1 fight roster (CpStageFight, setup.multi and group, combat tokens); 21: FL2 nests, FL7 family, loop-lab song; 19: face-off (CpStageBot sidestep_first, stalk_t, stalk_sw, stalk_dir, fo_atk, side_st, side_t from faceoff-3; CpCombatCreature fo_on, lock, fo_mode, hurt_t, back_t, ret_t, lost_t, circle_gap, lunge); 18: FL2/FL7 unreleased; 20: reserved FL6; 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
 /* A31 fall damage: 10 HP per metre beyond the safe drop, capped at 60 % of max HP unless the fall is free (air above 2x the safe drop). */
 #define CP_FALL_CAP_PERMILLE 600
 #define CP_FALL_FREE_X 2
@@ -44,7 +45,8 @@ enum { CP_STAGE_CONTINUE, CP_STAGE_WAIT, CP_STAGE_GO, CP_STAGE_HEADING,
        CP_STAGE_EAT, CP_STAGE_INSPECT, CP_STAGE_BUY_PART, CP_STAGE_BUY_LEVEL, CP_STAGE_BUY_TIER,
        CP_STAGE_DIG,
        CP_STAGE_QUEST, CP_STAGE_RECRUIT,
-       CP_STAGE_NOTE };   /* NOTE (loop lab, A192): move 0..8 = a lane and dir = the millisecond inside the tick (0..99), move -1 = song mode (dir 1 on, 0 off), move -2 = song help (dir 0..2); instant, never replaces the current order (stage_song.c) */   /* QUEST: target = task step, move = DNA; instant, once per step (stage_dig.c); a logged input so replays agree */   /* DIG: no target; digs where the player stands (anywhere dry; harder ground takes longer, A54), takes CP_DIG_TICKS standing still, costs stamina (first-quest, stage_dig.c) */   /* EAT: target = a carcass; bites every 10 ticks until it is gone, the player is full, or another order cancels it */
+       CP_STAGE_NOTE,
+       CP_STAGE_LOCK };   /* CR-1: target = a wild id in the roster of a multi-fighter fight, or 0 = the next foe; the player's lock moves there (instant, never replaces the order) */   /* NOTE (loop lab, A192): move 0..8 = a lane and dir = the millisecond inside the tick (0..99), move -1 = song mode (dir 1 on, 0 off), move -2 = song help (dir 0..2); instant, never replaces the current order (stage_song.c) */   /* QUEST: target = task step, move = DNA; instant, once per step (stage_dig.c); a logged input so replays agree */   /* DIG: no target; digs where the player stands (anywhere dry; harder ground takes longer, A54), takes CP_DIG_TICKS standing still, costs stamina (first-quest, stage_dig.c) */   /* EAT: target = a carcass; bites every 10 ticks until it is gone, the player is full, or another order cancels it */
 #define CP_STAGE_NEST_RADIUS 12.f   /* metres from the nest within which the loadout can be changed (tunable) */
 /* Stage order codes added by A21 (-1..-6 are older): the loadout and move errors share the combat numbers. */
 enum { CP_STAGE_ERR_ON_COOLDOWN=-8, CP_STAGE_ERR_NOT_EQUIPPED=-9, CP_STAGE_ERR_BAD_SLOT=-10,
@@ -172,6 +174,10 @@ typedef struct {
     /* FL7/AL-3, unreleased snapshot 18: authored positions, no C RNG draws. */
     int32_t n_family;
     CpStageSpawn family[CP_STAGE_RESERVE_FAMILY];
+    /* CR-1 (snapshot 22): 1 = a fight takes up to 4 wild foes at once (zero keeps the one-foe fight and every hash as before). `group` (0 = none) ties wild
+     * creatures that fight together; a member of a raider or grazer nest is in the group 100 + its nest when this is 0. */
+    int32_t multi;
+    uint8_t group[CP_STAGE_MAX_WILD];
 } CpStageSetup;
 typedef struct {
     int32_t verb,target,move,dir,sprint;
@@ -246,7 +252,10 @@ enum { CP_STAGE_EV_HIT=1, CP_STAGE_EV_KILL, CP_STAGE_EV_DEATH, CP_STAGE_EV_RESPA
        CP_STAGE_EV_BEAT,          /* numeric id 36: FL4 beat (1..3 complete, 4 call, 5 scatter, 6 bond) */
        CP_STAGE_EV_FACEOFF_RESERVED, /* numeric id 37: face-off, unused */
        CP_STAGE_EV_GIANT_RESERVED,   /* numeric id 38: giant (FL6), unused */
-       CP_STAGE_EV_SONG };        /* numeric id 39 (loop lab): by = target = the singer's id; move 0 phrase start (value = lanes packed 4 bits each, x = beat ms, z = phrase number), 1 note judged (value = judgement*16 + lane, 1 Perfect 2 Good 3 Miss, x = error in ms or -1, z = trust), 2 walk-off, 3 scare (value = trust, x = trust lost), 4 song mode (value 1 on) */
+       CP_STAGE_EV_SONG,
+       CP_STAGE_EV_FOE_JOINED,    /* numeric id 40 (CR-1): by = the foe's world id, target = the active foe's, move = its group, value 0 joined with its group / 1 on its own aggression, x/z = where */
+       CP_STAGE_EV_FOE_LEFT };    /* numeric id 41: by = the foe, target = the active foe, move = CP_FOE_LEFT_* (0 died, 1 hp, 2 rout, 3 far, 4 ward gone), value = its hp, x/z = where */
+/* former line of CP_STAGE_EV_SONG: */        /* numeric id 39 (loop lab): by = target = the singer's id; move 0 phrase start (value = lanes packed 4 bits each, x = beat ms, z = phrase number), 1 note judged (value = judgement*16 + lane, 1 Perfect 2 Good 3 Miss, x = error in ms or -1, z = trust), 2 walk-off, 3 scare (value = trust, x = trust lost), 4 song mode (value 1 on) */
 
 enum { CP_STAGE_BLOCK_NONE, CP_STAGE_BLOCK_CLIFF, CP_STAGE_BLOCK_WATER, CP_STAGE_BLOCK_EDGE,
        CP_STAGE_BLOCK_CREATURE, CP_STAGE_BLOCK_UNREACHABLE, CP_STAGE_BLOCK_OBSTACLE };
@@ -398,6 +407,30 @@ typedef struct {
     int32_t foe;                         /* combat index the wild goes for (0 = the player) */
     float threat[CB_MAX_CREATURES];      /* damage each fighter dealt to the wild, decaying */
 } CpStagePack;
+/* CR-1 multi-fighter fight (core/src/stage_fight.c, stage_world.c; docs/plans/combat-roles.md 1). Slot 0 of the roster is always `w->active`, in combat slot 1.
+ * Hashed only while `used`. */
+#define CP_FIGHT_FOES 4
+#define CP_FOE_JOIN_R 25.f          /* a group member within this of the player joins (= CP_PACK_JOIN_R) */
+#define CP_FOE_OWN_R 8.f            /* an aggressive creature this close to the player joins on its own */
+#define CP_FOE_RING_MIN 12.f        /* the queue circles between these radii */
+#define CP_FOE_RING_MAX 18.f
+#define CP_FOE_ROUT_HP .6f          /* on a rout the foes above this share of hp keep fighting */
+#define CP_FOE_TERRITORIAL_HP .25f  /* a territorial foe in a group leaves under this share of hp [S] */
+enum { CP_FOE_LEFT_DIED, CP_FOE_LEFT_HP, CP_FOE_LEFT_ROUT, CP_FOE_LEFT_FAR, CP_FOE_LEFT_WARD };
+enum { CP_FOE_FREE, CP_FOE_JOINING, CP_FOE_FIGHTING };
+typedef struct {
+    int32_t used;
+    int32_t foe[CP_FIGHT_FOES];          /* wild index, -1 empty; [0] is w->active */
+    int32_t mode[CP_FIGHT_FOES];         /* CP_FOE_* */
+    int32_t fci[CP_FIGHT_FOES];          /* combat index while fighting ([0] is 1), else -1 */
+    int32_t tgt[CP_FIGHT_FOES];          /* combat index each foe goes for ([0] lives in pack.foe) */
+    int32_t ftgt[CP_PACK_MAX];           /* combat index each companion goes for */
+    CpStageBot bot[CP_FIGHT_FOES];       /* [0] is w->bot */
+    float threat[CP_FIGHT_FOES][CB_MAX_CREATURES];   /* damage each fighter dealt to each foe ([0] lives in pack.threat) */
+    uint32_t queue,gone;                 /* wild indices waiting in the ring / that left this fight for good */
+    int32_t leader,group,group_n,lost;   /* first foe, its group, the group's size at the start, members killed or gone */
+    int32_t routed,no_kill,joined;       /* a rout happened; the fight ends with nobody killed (rout victory); foes that joined so far */
+} CpStageFight;
 /* FL2 nest state. The fields FL3 (raids, egg) and FL4 (beats, call, scatter) will use are present and zero now, so those briefs need no
  * snapshot bump. Hashed only once `used` (a setup with nests). */
 typedef struct {
@@ -480,6 +513,7 @@ typedef struct {
     CpStagePack pack;                /* A108 (snapshot 17) */
     CpStageNests nests;              /* FL2 (snapshot 18) */
     CpStageSong song;                /* loop lab (snapshot 21) */
+    CpStageFight fight;              /* CR-1 (snapshot 22) */
     const CpStageField *field;       /* not owned, not in the snapshot, set by cp_stage_attach_field */
 } CpStageWorld;
 /* Speed factor of the ground at (x,z) from the field's cover (1 off the field, without cover, or with both tunings 0). */
@@ -631,6 +665,13 @@ int cp_stage_nest_bite(CpStageWorld *w,int k);                 /* -1 not ready y
 void cp_stage_nest_step(CpStageWorld *w);
 uint64_t cp_stage_nest_hash(const CpStageWorld *w);
 int cp_stage_nest_json(const CpStageWorld *w,char *out,size_t cap);   /* "[{id,kind,x,z,hp,hp_max,state,members:[ids],leader}]" */
+/* --- CR-1 multi-fighter fight (core/src/stage_fight.c, stage_world.c) --- */
+void cp_stage_fight_reset(CpStageWorld *w);
+uint64_t cp_stage_fight_hash(const CpStageWorld *w);
+int cp_stage_foe_slot(const CpStageWorld *w,int wild);       /* roster slot 0..3 of a wild index in the running fight, or -1 */
+int cp_stage_foe_fighting(const CpStageWorld *w,int wild);   /* the wild index is a foe in the combat world now */
+int cp_stage_group(const CpStageWorld *w,int wild);          /* the group it fights with (0 none) */
+int cp_stage_fight_json(const CpStageWorld *w,char *out,size_t cap);
 /* --- A108 pack (core/src/stage_pack.c; follow and fight in stage_world.c) --- */
 void cp_stage_pack_reset(CpStageWorld *w);
 int cp_stage_family(const CpStageWorld *w,int index);
