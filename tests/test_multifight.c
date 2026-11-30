@@ -75,6 +75,31 @@ static void roster(void){
     PASS("the roster is cleared when the fight ends");
 }
 
+/* 1b. a raider nest's members are one group without any tag, and a nest defends with 3 at a time */
+static void nest_cap(void){
+    CpStageSetup su;cp_stage_setup_default(&su,42);
+    su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.n=5;su.multi=1;su.player.hp=100000;
+    for(int i=0;i<5;i++){
+        const float x=5.f+(float)i*.9f,z=(i%2)?2.f:-2.f;
+        su.wild[i]=(CpStageSpawn){.x=x,.z=z,.home_x=x,.home_z=z,.species=GARFIO,.bot=-1,.profile=CP_STAGE_SPECIES[GARFIO].profile};
+    }
+    su.n_nests=1;su.nests[0]=(CpStageNestSpawn){.kind=CP_NEST_RAIDER,.x=9,.z=0,.hp=300,.leader=4,.members=31u};
+    assert(cp_stage_reset(&w,&su)==0);w.grace_until=1;evseen=0;memset(evc,0,sizeof evc);
+    for(int i=0;i<5;i++){assert(cp_stage_group(&w,i)==100);w.wild[i].hp=w.wild[i].profile.hp=3000;}
+    attack(&w,1);
+    int most=0,qmax=0;
+    for(int t=0;t<400&&w.active>=0;t++){
+        attack(&w,w.active+1);
+        int n=0;for(int k=0;k<CP_FIGHT_FOES;k++)n+=w.fight.foe[k]>=0&&w.fight.mode[k]!=CP_FOE_FREE;
+        if(n>most)most=n;
+        int q=0;for(int i=0;i<32;i++)q+=w.fight.queue>>i&1u;
+        if(q>qmax)qmax=q;
+    }
+    printf("  nest: most foes at once %d, most waiting %d\n",most,qmax);
+    assert(most==CP_FOE_NEST_CAP&&qmax>=2);
+    PASS("a nest's members join as one group, 3 at a time, the other two wait in the ring");
+}
+
 /* 2. tokens: at most 2 wind-ups aimed at the player at once, 0.4 s between two wind-up starts, on 99 % of ticks and always for the spacing */
 static void tokens(void){
     FOE=GARFIO;
@@ -330,7 +355,7 @@ static void cost(void){
 
 int main(int argc,char **argv){
     setvbuf(stdout,NULL,_IONBF,0);
-    roster();tokens();lock();rout();one_foe();friends();snap();
+    roster();nest_cap();tokens();lock();rout();one_foe();friends();snap();
     if(argc<2||strcmp(argv[1],"--nocost"))cost();
     printf("test_multifight: all passed\n");
     return 0;

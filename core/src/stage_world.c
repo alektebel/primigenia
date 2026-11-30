@@ -1226,7 +1226,7 @@ static void foe_recruit(CpStageWorld *w){
         if(!ingroup&&!own)continue;
         if(!queued&&d>CP_FOE_JOIN_R)continue;
         const int k=foe_free_slot(w);
-        if(k<0){f->queue|=1u<<i;continue;}   /* the roster is full: wait in the ring */
+        if(k<0||(f->group>=100&&foe_count(w,-1)>=CP_FOE_NEST_CAP)){f->queue|=1u<<i;continue;}   /* the roster is full (a nest defends with 3 at a time): wait in the ring */
         f->queue&=~(1u<<i);
         f->foe[k]=i;f->mode[k]=CP_FOE_JOINING;f->fci[k]=-1;f->tgt[k]=0;
         memset(f->threat[k],0,sizeof f->threat[k]);

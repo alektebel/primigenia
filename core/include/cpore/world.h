@@ -411,6 +411,7 @@ typedef struct {
  * Hashed only while `used`. */
 #define CP_FIGHT_FOES 4
 #define CP_FOE_JOIN_R 25.f          /* a group member within this of the player joins (= CP_PACK_JOIN_R) */
+#define CP_FOE_NEST_CAP 3           /* a raider or grazer nest's defenders fight 3 at a time ("its 3 defenders", plan 6 MF1); the rest wait in the ring [S, first-loop e2e and test MF1-4] */
 #define CP_FOE_OWN_R 8.f            /* an aggressive creature this close to the player joins on its own */
 #define CP_FOE_RING_MIN 12.f        /* the queue circles between these radii */
 #define CP_FOE_RING_MAX 18.f
