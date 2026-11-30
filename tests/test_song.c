@@ -454,6 +454,15 @@ static void lt9(void){
     assert(gem_seen&&pose_gain==8);
     PASS("LT9d body lanes: the dance gem (lane 3) and the show-off gem (lane 4) are judged like a note and pay the species' liking for dance / show-off");
 
+    /* a grazer-nest member is not engaged: its bond is the nest's three beats (first-loop), so the song never takes it and the nest ritual keeps its 1-4 UI */
+    cp_stage_setup_default(&su,7);su.terrain=CP_STAGE_FLAT;su.n=3;
+    for(int k=0;k<3;k++)su.wild[k]=(CpStageSpawn){.x=6.f+(float)k,.z=(float)k,.home_x=6.f+(float)k,.home_z=(float)k,.species=0,.bot=-1,.profile=CP_STAGE_SPECIES[0].profile};
+    su.n_nests=2;su.nests[0]=(CpStageNestSpawn){.kind=CP_NEST_HOME,.leader=-1};su.nests[1]=(CpStageNestSpawn){.kind=CP_NEST_GRAZER,.x=8,.z=0,.leader=0,.members=7};
+    assert(!cp_stage_reset(&w,&su));seen=w.ev_total;clear_counts();
+    song_on();steps(120);
+    assert(w.song.singer==-1&&w.song.phrase_n==0);
+    PASS("LT9f nest members: a Rondo of a grazer nest is not engaged by song (the nest's beats bond it)");
+
     /* a bond in the open world waits for U (no auto-join), and a replay agrees: two worlds fed the same inputs, one restored from a snapshot mid-duel */
     mk_open(1,6.f,11);song_on();
     uint8_t *snap=malloc(cp_stage_snapshot_size());

@@ -172,7 +172,7 @@ int cp_stage_song_input(CpStageWorld *w,const CpStageInput *a){
 static int eligible(const CpStageWorld *w,int i,float range){
     const CpStageCreature *e=&w->wild[i];
     if(!has_voice(e->species)||e->dead||e->hp<=0||e->returning||cp_stage_creature_hidden(w,i))return 0;
-    if(w->social.c[i].bonded||cp_stage_pack_slot(w,i)>=0||cp_stage_family(w,i))return 0;
+    if(w->social.c[i].bonded||cp_stage_pack_slot(w,i)>=0||cp_stage_family(w,i)||cp_stage_grazer_nest(w,i)>=0)return 0;   /* a grazer nest bonds through its own three beats (the leader's call), never through trust alone */
     if(!(w->debug_flags&CP_STAGE_FLAG_SONG_CALM)&&cp_stage_social_hostile(w,i))return 0;   /* the open world: only a calm creature takes the duel */
     return dist2d(e,&w->player)<=range;
 }

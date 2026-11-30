@@ -1,0 +1,312 @@
+{
+ "schema": "cpore.action/1",
+ "class": "social",
+ "id": "dance_step",
+ "driver": {
+  "kind": "cosmetic"
+ },
+ "ticks": {
+  "w": 1,
+  "a": 3,
+  "r": 2
+ },
+ "settle": 0.2,
+ "priority": 44,
+ "fade": {
+  "in": 0.03,
+  "out": 0.1,
+  "cancel": 0.06
+ },
+ "legs": "plant",
+ "side": "alternate",
+ "rooted": true,
+ "tracks": [
+  {
+   "ch": "root.side",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     0.32,
+     "out"
+    ],
+    [
+     "a",
+     0.6,
+     0.32
+    ],
+    [
+     "r",
+     1,
+     0,
+     "inout"
+    ]
+   ],
+   "signed": true
+  },
+  {
+   "ch": "root.lift",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     -0.07,
+     "out"
+    ],
+    [
+     "a",
+     0.35,
+     0.09,
+     "out"
+    ],
+    [
+     "a",
+     1,
+     0,
+     "in"
+    ],
+    [
+     "r",
+     1,
+     0
+    ]
+   ]
+  },
+  {
+   "ch": "root.roll",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     0.12,
+     "out"
+    ],
+    [
+     "a",
+     0.6,
+     0.12
+    ],
+    [
+     "r",
+     1,
+     0,
+     "inout"
+    ]
+   ],
+   "signed": true
+  },
+  {
+   "ch": "root.yaw",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     0.12,
+     "out"
+    ],
+    [
+     "a",
+     0.6,
+     0.12
+    ],
+    [
+     "r",
+     1,
+     0,
+     "inout"
+    ]
+   ],
+   "signed": true
+  },
+  {
+   "ch": "head.pitch",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     -0.1,
+     "out"
+    ],
+    [
+     "a",
+     0.35,
+     0.3,
+     "out"
+    ],
+    [
+     "a",
+     1,
+     0.1
+    ],
+    [
+     "r",
+     1,
+     0
+    ]
+   ]
+  },
+  {
+   "ch": "tail.yaw",
+   "osc": {
+    "clock": "time",
+    "hz": 2.4,
+    "amp": 0.8,
+    "shape": "sin"
+   },
+   "env": [
+    [
+     "a",
+     0,
+     0
+    ],
+    [
+     "a",
+     0.15,
+     1
+    ],
+    [
+     "a",
+     1,
+     1
+    ],
+    [
+     "r",
+     0.5,
+     0
+    ]
+   ]
+  },
+  {
+   "ch": "arms",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "a",
+     0.3,
+     0.6,
+     "out"
+    ],
+    [
+     "r",
+     1,
+     0
+    ]
+   ],
+   "alternate": true
+  },
+  {
+   "ch": "display",
+   "keys": [
+    [
+     "a",
+     0,
+     0
+    ],
+    [
+     "a",
+     0.4,
+     0.4,
+     "out"
+    ],
+    [
+     "r",
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "when": {
+    "has": [
+     "legless"
+    ]
+   },
+   "set": [
+    {
+     "ch": "root.roll",
+     "osc": {
+      "clock": "time",
+      "hz": 2.2,
+      "amp": 0.3,
+      "shape": "sin"
+     },
+     "env": [
+      [
+       "w",
+       0,
+       0
+      ],
+      [
+       "w",
+       1,
+       1
+      ],
+      [
+       "a",
+       1,
+       1
+      ],
+      [
+       "r",
+       0.5,
+       0
+      ]
+     ]
+    },
+    {
+     "ch": "body.inflate",
+     "keys": [
+      [
+       "w",
+       0,
+       0
+      ],
+      [
+       "a",
+       0.3,
+       0.04,
+       "out"
+      ],
+      [
+       "r",
+       1,
+       0
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "note": "one beat of the dance lane: a side-step to alternating sides, a dip and a bob, the head nods, the tail sways. Legless bodies wave the whole length."
+}

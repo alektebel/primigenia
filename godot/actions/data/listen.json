@@ -1,0 +1,118 @@
+{
+ "schema": "cpore.action/1",
+ "class": "social",
+ "id": "listen",
+ "driver": {
+  "kind": "stance"
+ },
+ "ticks": {
+  "w": 0,
+  "a": 1,
+  "r": 0
+ },
+ "settle": 0.0,
+ "priority": 31,
+ "fade": {
+  "in": 0.2,
+  "out": 0.25,
+  "cancel": 0.12
+ },
+ "legs": "plant",
+ "side": 1,
+ "hold": true,
+ "tracks": [
+  {
+   "ch": "head.aim",
+   "keys": [
+    [
+     "hold",
+     0,
+     0.7
+    ]
+   ],
+   "goal": "target_head"
+  },
+  {
+   "ch": "head.roll",
+   "keys": [
+    [
+     "hold",
+     0,
+     0.3
+    ]
+   ],
+   "signed": true
+  },
+  {
+   "ch": "head.pitch",
+   "keys": [
+    [
+     "hold",
+     0,
+     -0.05
+    ]
+   ]
+  },
+  {
+   "ch": "neck.coil",
+   "keys": [
+    [
+     "hold",
+     0,
+     0.1
+    ]
+   ]
+  },
+  {
+   "ch": "lids",
+   "keys": [
+    [
+     "hold",
+     0,
+     0.25
+    ]
+   ]
+  },
+  {
+   "ch": "tail.yaw",
+   "osc": {
+    "clock": "time",
+    "hz": 0.5,
+    "amp": 0.12,
+    "shape": "sin"
+   }
+  },
+  {
+   "ch": "body.inflate",
+   "osc": {
+    "clock": "breath",
+    "hz": 0.5,
+    "amp": 0.01,
+    "shape": "sin"
+   }
+  }
+ ],
+ "variants": [
+  {
+   "when": {
+    "has": [
+     "legless"
+    ]
+   },
+   "set": [
+    {
+     "ch": "head.roll",
+     "keys": [
+      [
+       "hold",
+       0,
+       0.18
+      ]
+     ],
+     "signed": true
+    }
+   ]
+  }
+ ],
+ "note": "song mode, the listener: the head turns to the singer and tilts to one side, eyes a little narrowed, the tail still"
+}
