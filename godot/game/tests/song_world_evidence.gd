@@ -1,9 +1,8 @@
 extends SceneTree
 # Evidence for the open-world song duel (docs/briefs/song-world.md): JPG stills of a duel in progress and of each animation, and the frames of a short clip.
 #   LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 15 \
-#       --path godot --script res://game/tests/song_world_evidence.gd -- <out dir> [duel,poses,video] [species id]
+#       --path godot --script res://game/tests/song_world_evidence.gd -- <out dir> [duel,video] [species id]
 # duel: B near a calm creature, it stops and faces you, it sings, you echo (a bot presses the lanes with a human-sized error), trust fills. Prints the distance it kept.
-# poses: every animation of the duel on the player and on the creature, five frames each.
 # video: a flag, the duel also writes one JPG per rendered frame under <out>/frames (joined with ffmpeg).
 
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
@@ -232,55 +231,3 @@ func scene_duel(sp: int) -> void:
 		int(stage.cur.entities[id].get("trust", 0)), int(stage.cur.get("song", {}).get("perfects", 0)), int(stage.cur.get("song", {}).get("goods", 0)), duel.highway.best_combo])
 	duel.leave()
 	_capture_video = false
-
-# --- the animations -----------------------------------------------------------------------------------------------
-
-func crop_of(id: int, size: Vector2i) -> Image:
-	var h = island.hosts[id]
-	var c: Vector2 = island.camera.unproject_position(h.global_position + Vector3(0, h.height() * 0.5, 0))
-	var img := root.get_texture().get_image()
-	img.convert(Image.FORMAT_RGB8)
-	var r := Rect2i(Vector2i(c) - size / 2, size)
-	r.position.x = clampi(r.position.x, 0, img.get_width() - size.x)
-	r.position.y = clampi(r.position.y, 0, img.get_height() - size.y)
-	return img.get_region(r)
-
-## The five frames of one action on one body: trigger (or a stance), then a crop at 0, 0.15, 0.3, 0.5, 0.8 s.
-func action_strip(id: int, action: String, stance: String) -> Array:
-	var out := []
-	island.duel_modes.clear()
-	if stance != "":
-		island.duel_modes[id] = stance
-		await settle(18)
-	if action != "":
-		island.hosts[id].layer().trigger(action, {"amp": 1.0})
-	var t0 := Time.get_ticks_msec()
-	for at_ms in [0, 150, 300, 500, 800]:
-		while Time.get_ticks_msec() - t0 < at_ms:
-			await process_frame
-		await RenderingServer.frame_post_draw
-		out.append(crop_of(id, Vector2i(380, 300)))
-	island.duel_modes.clear()
-	await settle(10)
-	return out
-
-func scene_poses(sp: int) -> void:
-	var id := creature_ahead(sp, 6.0, 1.5)
-	if id < 0:
-		return
-	stage.debug_now({"op": 6, "a": 2})               # freeze the wild: the shots are about the bodies, not where they walk
-	await ticks(6)
-	island.chase.reset_behind()
-	await settle(20)
-	var rows := [
-		["sing", "throat_pulse", "sing"], ["listen", "", "listen"], ["dance", "dance_step", ""], ["show_off", "show_off", ""],
-		["mirror", "mirror", "listen"], ["bond_hop", "bond_hop", ""]]
-	for who in [[id, "creature"], [0, "player"]]:
-		for r in rows:
-			var strip: Array = await action_strip(int(who[0]), str(r[1]), str(r[2]))
-			var sheet := Image.create(380 * strip.size(), 300, false, Image.FORMAT_RGB8)
-			for k in strip.size():
-				sheet.blit_rect(strip[k], Rect2i(Vector2i.ZERO, Vector2i(380, 300)), Vector2i(380 * k, 0))
-			var name := "pose_%s_%s" % [who[1], r[0]]
-			sheet.save_jpg(out_dir.path_join(name + ".jpg"), 0.85)
-			print("wrote ", name)

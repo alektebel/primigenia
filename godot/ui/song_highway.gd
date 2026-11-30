@@ -54,10 +54,10 @@ static func ease_out(t: float) -> float:
 # --- geometry -----------------------------------------------------------------------------------------------------
 
 func _lane_w() -> float:
-	return minf(Style.u(76.0), size.x * 0.06)
+	return minf(Style.u(62.0), size.x * 0.05)
 
 func _centre_x() -> float:
-	return clampf(size.x * 0.66, _lane_w() * float(lanes_shown.size()) * 0.5 + Style.u(30.0), size.x - _lane_w() * float(lanes_shown.size()) * 0.5 - Style.u(30.0))
+	return clampf(size.x * 0.745, _lane_w() * float(lanes_shown.size()) * 0.5 + Style.u(30.0), size.x - _lane_w() * float(lanes_shown.size()) * 0.5 - Style.u(30.0))
 
 func _hit_y() -> float:
 	return size.y * 0.80
