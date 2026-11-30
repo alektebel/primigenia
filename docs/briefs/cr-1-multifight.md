@@ -15,3 +15,5 @@ Tracker test **MF1** (docs/plans/combat-roles.md section 6, owner decisions A203
 
 ## Numbers
 See the end of this file after the final run.
+
+Result (final): cost per stage tick, bots and glue included, mean / p95: 2 fighters 2.0 / 2.3 us, 4: 3.9 / 4.3, 6: 5.3 / 6.1, 8: 6.9 / 7.6. A nest defends with 3 at a time (CP_FOE_NEST_CAP) and territorial foes do not leave on hp (CP_FOE_TERRITORIAL_HP 0): both are starting values chosen so the first-loop e2e (seeds 1, 7, 42) still wins; FL3 tunes the band. Team setups of the combat grid: CR-0 left no hook, still open.

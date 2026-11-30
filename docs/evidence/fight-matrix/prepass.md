@@ -1,13 +1,13 @@
 # Fight matrix pre-pass (LL-2)
 
-Made by `make fight-matrix` (apps/fight_matrix.c) on the C stage world: 40 seeds per bot, 4 bots (masher, decent, skilled, escape), 20 s on the CPU. Same orders as the arenas (standing ATTACK, face-off headings, dodges), no Godot. Scenarios: `data/fight-matrix/scenarios.json`. Machine-readable: `prepass.json`.
+Made by `make fight-matrix` (apps/fight_matrix.c) on the C stage world: 40 seeds per bot, 4 bots (masher, decent, skilled, escape), 30 s on the CPU. Same orders as the arenas (standing ATTACK, face-off headings, dodges), no Godot. Scenarios: `data/fight-matrix/scenarios.json`. Machine-readable: `prepass.json`.
 
 ## Summary
 
 - Fight scenarios: **45** (45 run on the C core, **0 need C**, 40 carry a STAND-IN; up to 4 wild foes at once since CR-1).
 - Dropped by the filters (never reach the owner): **0** of 45.
 - Tier mismatches among the 45 kept: **33**. A mismatch is reported, not tuned.
-- **"Attack pushes the foe away instead of hitting"** (an attack order of the masher, decent or skilled bot that ends with the gap grown by 1 m or more and no damage dealt): **0 of 45** runnable fight scenarios show it in at least 10% of the runs; 51 of 62782 attack orders (0.1%) end that way, in 51 of 5400 runs (0.9%). Cause by displacement: the foe moved away 32, the player moved away 7, overshoot or other 12. A further 640 orders also ended with the gap grown and no damage, but the foe was fleeing on its own order (chase-downs): not counted. Explained, not counted: 1060 ended with the player feared by a roar (the control move working) 264 with the foe dodging or lunging out of reach (a miss) and 119 with the foe strafing or stepping back (face-off spacing, hurt retreat).
+- **"Attack pushes the foe away instead of hitting"** (an attack order of the masher, decent or skilled bot that ends with the gap grown by 1 m or more and no damage dealt): **0 of 45** runnable fight scenarios show it in at least 10% of the runs; 46 of 62656 attack orders (0.1%) end that way, in 46 of 5400 runs (0.9%). Cause by displacement: the foe moved away 32, the player moved away 6, overshoot or other 8. A further 640 orders also ended with the gap grown and no damage, but the foe was fleeing on its own order (chase-downs): not counted. Explained, not counted: 1060 ended with the player feared by a roar (the control move working) 259 with the foe dodging or lunging out of reach (a miss) and 119 with the foe strafing or stepping back (face-off spacing, hurt retreat).
 - **Chasing a fleeing foe** (play-1128 note 00ee08; masher, decent, skilled): 5409 attack orders were given while the foe fled; 492 of them (9.1%) landed damage; the player landed **1283 hits on fleeing foes** in 207385 fleeing ticks (16.2 s per hit).
 - Social scenarios: **20**; pass condition met in all seeds: 14; dropped: 2; result differs from the intended one: **4**.
 
@@ -22,9 +22,9 @@ Made by `make fight-matrix` (apps/fight_matrix.c) on the C stage world: 40 seeds
 | fm_005 | Big v small chase-down | easy | easy | 100% | 100% | 100% | 0 | 100% | 4.7 | 0% | ok | decent win 100% (easy 85-95) |
 | si_006 | **STAND-IN** Pack v giant, straight (stands in for the pit) | hard | none | 38% | 28% | 38% | -10 | 100% | 18.0 | 2% | ok | skilled win 28% (hard needs 75+); masher win 38% (hard needs 35 or less); skill gap -10 points (hard needs 40+) |
 | si_007 | **STAND-IN** 1 v pack, ambush, small v big, ojal, roar | must_flee | must_flee | 0% | 0% | 0% | 0 | 100% | 4.6 | 0% | ok | ok |
-| si_008 | **STAND-IN** 1 v pack, face-off, big v small, defender, spit | hard | none | 18% | 32% | 8% | 25 | 100% | 5.9 | 2% | ok | skilled win 32% (hard needs 75+); skill gap 25 points (hard needs 40+) |
+| si_008 | **STAND-IN** 1 v pack, face-off, big v small, defender, spit | hard | must_flee | 2% | 2% | 0% | 2 | 100% | 5.7 | 2% | ok | skilled win 2% (hard needs 75+); skill gap 2 points (hard needs 40+) |
 | si_009 | **STAND-IN** pack v 1, chase-down, big v small, support, volley | easy | easy | 90% | 98% | 100% | -2 | 100% | 53.3 | 0% | ok | median fight 53 s (easy up to 25 s) |
-| si_010 | **STAND-IN** pack v pack, escape, small v big, thrower, volley | must_flee | must_flee | 8% | 12% | 0% | 12 | 100% | 7.6 | 2% | ok | ok |
+| si_010 | **STAND-IN** pack v pack, escape, small v big, thrower, volley | must_flee | must_flee | 2% | 2% | 0% | 2 | 100% | 7.4 | 1% | ok | ok |
 | si_011 | **STAND-IN** 1 v pack, chase-down, equal, spitter, horn | fair | easy | 92% | 32% | 98% | -65 | 100% | 14.1 | 0% | ok | decent win 92% (fair 55-75) |
 | fm_012 | pack v pack, ambush, big v small, melee, horn | fair | easy | 98% | 92% | 98% | -5 | 100% | 4.7 | 2% | ok | decent win 98% (fair 55-75) |
 | si_013 | **STAND-IN** pack v 1, escape, equal, defender, roar | hard | hard | 78% | 88% | 0% | 88 | 100% | 5.8 | 1% | ok | ok |
@@ -46,7 +46,7 @@ Made by `make fight-matrix` (apps/fight_matrix.c) on the C stage world: 40 seeds
 | si_029 | **STAND-IN** pack v pack, chase-down, big v small, support, roar | easy | easy | 85% | 85% | 100% | -15 | 100% | 14.8 | 1% | ok | ok |
 | si_030 | **STAND-IN** 1v1, face-off, equal, spitter, volley | easy | easy | 100% | 100% | 100% | 0 | 100% | 9.9 | 0% | ok | decent win 100% (easy 85-95) |
 | si_031 | **STAND-IN** pack v giant, face-off, giant, giant, roar | fair | none | 38% | 28% | 40% | -12 | 100% | 18.0 | 2% | ok | decent win 38% (fair 55-75) |
-| si_032 | **STAND-IN** pack v pack, escape, equal, defender, starter | must_flee | none | 32% | 38% | 10% | 28 | 100% | 6.7 | 5% | ok | decent win 32% (must flee: 10 or less) |
+| si_032 | **STAND-IN** pack v pack, escape, equal, defender, starter | must_flee | none | 25% | 28% | 8% | 20 | 100% | 5.8 | 2% | ok | decent win 25% (must flee: 10 or less) |
 | si_033 | **STAND-IN** 1v1, chase-down, equal, support, starter | easy | fair | 72% | 35% | 100% | -65 | 100% | 51.5 | 0% | ok | decent win 72% (easy 85-95); median fight 52 s (easy up to 25 s) |
 | si_034 | **STAND-IN** pack v 1, face-off, equal, thrower, spit | easy | easy | 100% | 100% | 75% | 25 | 100% | 6.1 | 0% | ok | decent win 100% (easy 85-95) |
 | si_035 | **STAND-IN** pack v giant, face-off, giant, giant, flame | fair | none | 38% | 28% | 40% | -12 | 100% | 18.0 | 2% | ok | decent win 38% (fair 55-75) |
@@ -72,9 +72,9 @@ Made by `make fight-matrix` (apps/fight_matrix.c) on the C stage world: 40 seeds
 | fm_005 | 1.72 | 0.44 | 2.00 | 2.00 | 80 | 3.0 | 50 | 50 |
 | si_006 | 1.17 | -0.29 | 11.05 | 5.20 | 407 | 3.6 | 97 | 97 |
 | si_007 | 1.34 | -0.08 | 1.57 | 5.30 | 114 | 3.0 | 68 | 68 |
-| si_008 | 2.94 | -0.02 | 2.95 | 4.95 | 149 | 3.7 | 87 | 87 |
+| si_008 | 2.76 | -0.02 | 3.08 | 5.35 | 148 | 3.4 | 91 | 91 |
 | si_009 | 8.80 | -0.06 | 0.57 | 0.62 | 26 | 6.0 | 0 | 0 |
-| si_010 | 3.75 | -0.41 | 3.33 | 2.20 | 198 | 3.8 | 95 | 95 |
+| si_010 | 3.71 | -0.41 | 3.58 | 2.23 | 203 | 3.7 | 98 | 98 |
 | si_011 | 1.90 | -0.06 | 4.92 | 1.77 | 280 | 6.0 | 89 | 89 |
 | fm_012 | 2.41 | -0.03 | 1.35 | 2.25 | 105 | 3.0 | 54 | 54 |
 | si_013 | 3.57 | -0.11 | 2.75 | 0.97 | 148 | 3.2 | 90 | 90 |
@@ -96,7 +96,7 @@ Made by `make fight-matrix` (apps/fight_matrix.c) on the C stage world: 40 seeds
 | si_029 | 4.16 | -0.01 | 0.85 | 2.23 | 141 | 6.0 | 26 | 26 |
 | si_030 | 8.58 | -0.00 | 3.08 | 0.38 | 92 | 6.0 | 100 | 100 |
 | si_031 | 1.18 | -0.29 | 11.07 | 5.20 | 406 | 3.6 | 97 | 97 |
-| si_032 | 3.73 | -0.20 | 2.90 | 2.08 | 178 | 3.5 | 85 | 85 |
+| si_032 | 3.62 | -0.20 | 3.35 | 2.08 | 184 | 3.4 | 89 | 89 |
 | si_033 | 7.05 | -0.00 | 2.40 | 4.12 | 196 | 6.0 | 10 | 10 |
 | si_034 | 4.33 | -0.09 | 2.60 | 1.88 | 151 | 3.4 | 89 | 89 |
 | si_035 | 1.18 | -0.29 | 11.07 | 5.20 | 406 | 3.6 | 97 | 97 |
@@ -122,9 +122,9 @@ Made by `make fight-matrix` (apps/fight_matrix.c) on the C stage world: 40 seeds
 | fm_005 | 718 | 0 | 0 | 0 | 0 | 0 of 120 | 32 |
 | si_006 | 2429 | 2 | 2 | 0 | 0 | 2 of 120 | 0 |
 | si_007 | 789 | 0 | 0 | 0 | 0 | 0 of 120 | 0 |
-| si_008 | 1082 | 2 | 0 | 2 | 0 | 2 of 120 | 0 |
+| si_008 | 978 | 2 | 1 | 1 | 0 | 2 of 120 | 0 |
 | si_009 | 1324 | 0 | 0 | 0 | 0 | 0 of 120 | 46 |
-| si_010 | 1080 | 2 | 1 | 0 | 1 | 2 of 120 | 0 |
+| si_010 | 1067 | 1 | 1 | 0 | 0 | 1 of 120 | 0 |
 | si_011 | 1593 | 0 | 0 | 0 | 0 | 0 of 120 | 7 |
 | fm_012 | 809 | 3 | 0 | 1 | 2 | 3 of 120 | 0 |
 | si_013 | 815 | 1 | 1 | 0 | 0 | 1 of 120 | 0 |
@@ -146,7 +146,7 @@ Made by `make fight-matrix` (apps/fight_matrix.c) on the C stage world: 40 seeds
 | si_029 | 1530 | 1 | 0 | 1 | 0 | 1 of 120 | 1 |
 | si_030 | 1545 | 0 | 0 | 0 | 0 | 0 of 120 | 57 |
 | si_031 | 2420 | 2 | 2 | 0 | 0 | 2 of 120 | 0 |
-| si_032 | 1043 | 6 | 2 | 0 | 4 | 6 of 120 | 0 |
+| si_032 | 1034 | 2 | 1 | 0 | 1 | 2 of 120 | 0 |
 | si_033 | 2455 | 0 | 0 | 0 | 0 | 0 of 120 | 42 |
 | si_034 | 918 | 0 | 0 | 0 | 0 | 0 of 120 | 0 |
 | si_035 | 2420 | 2 | 2 | 0 | 0 | 2 of 120 | 0 |
@@ -185,8 +185,8 @@ One fight, up to 4 foes (the group of the scenario), the player and its siblings
 | id | foes | most foes at once | pile-on over 2 % of ticks | spacing breaks | joins | leaves | decent win | skilled win | masher win |
 |---|---|---|---|---|---|---|---|---|---|
 | si_007 | 4 | 4 | 0.00 | 0 | 2.85 | 0.00 | 0% | 0% | 0% |
-| si_008 | 3 | 3 | 0.00 | 0 | 1.85 | 0.85 | 18% | 32% | 8% |
-| si_010 | 2 | 2 | 0.00 | 0 | 1.00 | 0.33 | 8% | 12% | 0% |
+| si_008 | 3 | 3 | 0.00 | 0 | 1.98 | 0.53 | 2% | 2% | 0% |
+| si_010 | 2 | 2 | 0.00 | 0 | 1.00 | 0.20 | 2% | 2% | 0% |
 | si_011 | 3 | 3 | 0.00 | 0 | 1.68 | 1.60 | 92% | 32% | 98% |
 | fm_012 | 2 | 2 | 0.00 | 0 | 0.80 | 0.80 | 98% | 92% | 98% |
 | si_014 | 2 | 2 | 0.00 | 2 | 1.00 | 1.00 | 60% | 38% | 68% |
@@ -198,7 +198,7 @@ One fight, up to 4 foes (the group of the scenario), the player and its siblings
 | si_024 | 3 | 3 | 0.00 | 0 | 1.70 | 0.00 | 0% | 0% | 0% |
 | si_026 | 3 | 3 | 0.00 | 0 | 2.00 | 0.45 | 2% | 2% | 98% |
 | si_029 | 2 | 2 | 0.00 | 0 | 1.00 | 1.00 | 85% | 85% | 100% |
-| si_032 | 2 | 2 | 0.00 | 0 | 1.00 | 0.75 | 32% | 38% | 10% |
+| si_032 | 2 | 2 | 0.00 | 1 | 1.00 | 0.50 | 25% | 28% | 8% |
 | si_038 | 2 | 2 | 0.00 | 0 | 1.00 | 1.00 | 92% | 70% | 100% |
 | si_040 | 3 | 3 | 0.00 | 0 | 2.00 | 0.07 | 0% | 0% | 0% |
 | si_042 | 4 | 4 | 0.00 | 0 | 2.27 | 0.55 | 20% | 8% | 100% |
@@ -242,6 +242,6 @@ Pass condition: the chain ends as intended (bonded, joined, or refused with the 
 | | attack orders | ended with gap grown 1 m+, no damage, foe not fleeing |
 |---|---|---|
 | before the merge (9f35ed6b) | 44578 | 484 (1.1%) |
-| after the merge (same definition) | 62782 | 1494 (2.4%) |
+| after the merge (same definition) | 62656 | 1484 (2.4%) |
 
-The fix (attack on a returning creature engages, player keep-out from wild bodies, pack in every new game) does not change this count: those cases are not in the fights of the matrix. Of the 1494, the pre-pass now explains all but **51**: roar fear (the player runs), the foe dodging or lunging out of reach, the foe strafing or stepping back. The remaining 51 are a foe that moved away on its own attack order; none showed a pushed foe (no knockback, no damage).
+The fix (attack on a returning creature engages, player keep-out from wild bodies, pack in every new game) does not change this count: those cases are not in the fights of the matrix. Of the 1484, the pre-pass now explains all but **46**: roar fear (the player runs), the foe dodging or lunging out of reach, the foe strafing or stepping back. The remaining 46 are a foe that moved away on its own attack order; none showed a pushed foe (no knockback, no damage).
