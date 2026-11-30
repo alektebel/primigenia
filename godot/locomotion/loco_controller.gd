@@ -84,6 +84,7 @@ var bank_gain := 0.7            # scale of the per-plan bank_k (0.7 = the table 
 var stability_gain := 0.9
 var girdle_gain := 0.085         # girdle yaw per radian of leading-foot offset
 
+var _leap := 0.0                # 0..1: inside a long gallop leap (stride, flight, rise and spine extension grow)
 var _burst := 0.0               # 0..1: a run burst (hard forward acceleration into a gallop)
 var _legs: Array = []
 var _off := PackedFloat32Array()
@@ -350,10 +351,18 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	var f_nat_c := 0.25 * sqrt(G / _ref_h)
 	var duty_t := Gait.duty(gait, fr_g, Gait.heavy(morph), morph.stations.size() >= 4)
 	var stride_k := pow(gk, GAME_STRIDE_EXP)
+	var leap := 0.0
 	var stride_t := Gait.stride_length(gait, fr_g, _ref_h) * _stride_mult * stride_k
 	if _style != &"":
 		duty_t = _sd.duty
 		stride_t = Gait.style_stride(_sd, fr_g, _ref_h) * _stride_mult * stride_k
+		if Gait.is_bound(Gait.style_class(morph), _style) and not pivoting:
+			# gallop: fewer, longer strides (cadence near constant, Heglund and Taylor 1988) and an occasional long leap
+			stride_t = maxf(stride_t, Gait.bound_stride(_speed_f, fr_g, _ref_h, _style) * _stride_mult * stride_k)
+			if _style == &"gallop" and fr_g >= Gait.LEAP_FR:
+				leap = Gait.leap_bump(phase)
+				stride_t *= 1.0 + (Gait.LEAP_STRIDE - 1.0) * leap
+	_leap = lerpf(_leap, leap, _lp(0.05, h))
 	if Gait.froude_mode and not pivoting:
 		# turning on a long stance drags the feet sideways: shorten the stride with the path curvature (starting value)
 		stride_t /= 1.0 + 1.5 * minf(absf(_yawrate) / maxf(_speed_f, 0.5), 1.5) * morph.track_width
@@ -394,6 +403,10 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 			var d_lim_l: float = maxf(sqrt(max(reach_k * reach_k * lr * lr - off_c * off_c, 0.0)) - off_x, 0.05 * _ref_h)
 			d_lim = lerpf(d_lim, d_lim_l, lat)
 		var d_half: float = 0.5 * duty_t * stride_t / 0.92
+		if d_half > d_lim and duty_t > Gait.GALLOP_DUTY_FLOOR and Gait.is_bound(Gait.style_class(morph), _style):
+			# a bound gives the stance less of the stride rather than a shorter stride: the legs push for a shorter time and the flight grows
+			duty_t = maxf(Gait.GALLOP_DUTY_FLOOR, 2.0 * 0.92 * d_lim / stride_t)
+			d_half = 0.5 * duty_t * stride_t / 0.92
 		if d_half > d_lim:
 			stride_t = max(2.0 * 0.92 * d_lim, 0.1 * _ref_h) / duty_t
 			d_half = 0.5 * duty_t * stride_t / 0.92
@@ -706,7 +719,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 		var ba: Vector2 = Gait.bob_coeffs(gait)
 		var y_t: float = (ba.x + ba.y * wmax - 1.0) * _ref_h * _moving
 		if _style != &"":
-			y_t = float(_sd.bob) * (0.5 - wmax) * _ref_h * _moving
+			y_t = float(_sd.bob) * (0.5 - wmax) * (1.0 + 0.6 * _leap) * _ref_h * _moving
 		_y = _spring(_y, y_t, maxf(TAU * f_eff * 5.0, 8.0), 0.8, h)
 	else:
 		_y.y = (_y.y + h * (drive * G * (f_sum - _f_avg) - wc * wc * _y.x)) / den
@@ -794,7 +807,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	var flex_t: float = Gait.spine_flex(gait, phase, fr) * _moving
 	if _style != &"" and float(_sd.get("flex", 0.0)) > 0.0:
 		# the gallop look: a bold gallop or canter gathers and extends the spine (the canter's gait is a trot, so it asks for the gallop curve)
-		flex_t = Gait.spine_flex(&"gallop", phase, maxf(fr, 1.2), float(_sd.flex)) * _moving
+		flex_t = Gait.spine_flex(&"gallop", phase, maxf(fr, 1.2), float(_sd.flex) * (1.0 + 0.5 * _leap)) * _moving
 	_flex = _spring(_flex, flex_t, 45.0, 0.8, h)
 	for k in range(morph.stations.size()):
 		_st_x[k] = _spine_x(morph.stations[k].z)
