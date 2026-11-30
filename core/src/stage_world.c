@@ -2164,7 +2164,14 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
                 continue;
             }
         }
-        if(w->nests.used&&cp_stage_nest_fleeing(w,i)){nest_flee(w,e);continue;}   /* FL2: a survivor of a broken nest runs for good */
+        if(w->nests.used&&cp_stage_nest_fleeing(w,i)){nest_flee(w,e);continue;}
+        if(cp_stage_song_holds(w,i)){   /* a song duel (loop lab and the open world): the creature that is sung to stops, faces you and stays; one outside the ring walks in to it */
+            float jog,run;pack_gaits(w,e,&jog,&run);
+            const float px=w->player.x,pz=w->player.z;
+            const int pull=cp_stage_song_pull(w,i)&&walk_ok(w,e->x,e->z,px,pz,cp_combat_body_radius(&e->profile),cp_stage_grip_grade(&e->profile,e->legs),cp_stage_grip_grade(&e->profile,e->legs));
+            walk(w,e,px-e->x,pz-e->z,pull?jog:0,jog);
+            continue;
+        }   /* FL2: a survivor of a broken nest runs for good */
         {float tx,tz;if(cp_stage_grazer_motion(w,i,&tx,&tz)){
             const float dx=tx-e->x,dz=tz-e->z,d=length(dx,dz);
             float jog,run;pack_gaits(w,e,&jog,&run);
@@ -2183,7 +2190,6 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
             continue;
         }
         if(cp_stage_creature_hidden(w,i))continue;   /* asleep by day (W8): it neither walks nor engages */
-        if(cp_stage_song_holds(w,i)){float jog,run;pack_gaits(w,e,&jog,&run);walk(w,e,w->player.x-e->x,w->player.z-e->z,0,jog);continue;}   /* loop lab: the calm Rondo stays and faces you */
         const CpStageSpecies *s=&CP_STAGE_SPECIES[e->species];
         float d=dist(e,&w->player),tx=e->goal_x,tz=e->goal_z;
         if(--e->roam_ticks<=0){

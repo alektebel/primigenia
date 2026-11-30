@@ -305,14 +305,15 @@ static void contact(CpStageWorld *w,int i){
 
 /* Loop lab: one echo note judged. Perfect pays 70 % and Good 40 % of the species' liking for song (Rondo 12: +8 and +5), through the mood factor and the
  * night bonus, then add_trust and check_bond: the bond DNA, the event and the journal stay on today's path. No habituation on echo notes. */
-void cp_stage_social_song_trust(CpStageWorld *w,int i,int judgement){
+void cp_stage_social_song_trust(CpStageWorld *w,int i,int judgement){cp_stage_social_song_trust_skill(w,i,judgement,CP_SOC_SING);}
+void cp_stage_social_song_trust_skill(CpStageWorld *w,int i,int judgement,int skill){
     CpStageSocial *s=&w->social;
     CpStageSocialCreature *c=&s->c[i];
-    const int sp=species_of(w,i),delta=PREF[sp].skill[CP_SOC_SING];
+    const int sp=species_of(w,i),delta=PREF[sp].skill[skill];
     s->used=1;
     contact(w,i);
-    s->tested|=1ULL<<(sp*8+CP_SOC_SING);
-    if(delta>0)s->liked|=1ULL<<(sp*8+CP_SOC_SING);else s->liked&=~(1ULL<<(sp*8+CP_SOC_SING));
+    s->tested|=1ULL<<(sp*8+skill);
+    if(delta>0)s->liked|=1ULL<<(sp*8+skill);else s->liked&=~(1ULL<<(sp*8+skill));
     if(delta<=0)return;
     int gain=(delta*(judgement==1?70:40)+50)/100;
     const int moodf=c->mood>=30?150:c->mood>=10?125:100;
