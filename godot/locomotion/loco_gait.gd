@@ -255,7 +255,21 @@ static var style_mode := "a42"
 ## trot, and the gallop from GALLOP_FR (full chase or flee).
 const STALK_FR := 0.10
 const CANTER_FR := 0.50
-const GALLOP_FR := 1.20
+## Owner 2026-11-28 ("running should feel like galloping with great jumps if fast, not moving the legs very quickly"): the jog (Fr about 1.3
+## for the starter at M 2.16) stays a canter/trot and only the sprint (Fr about 3) gallops. Real animals change from trot to gallop at Fr 2-3
+## (Alexander 1989, Physiol Rev 69:1199; Alexander & Jayes 1983, J Zool 201:135); 1.8 is the low end with the hysteresis. Starting value, test GL-1.
+const GALLOP_FR := 1.80
+## Gallop stride frequency in units of f_nat = 0.25 sqrt(g / h), rising as (Fr / GALLOP_FR)^GALLOP_CAD_EXP. Heglund & Taylor 1988
+## (J Exp Biol 138:301): in a gallop the stride frequency hardly rises with speed (a dog about 2.4 -> 3 Hz over a 2x speed range), so the
+## stride length takes the speed. The earlier law capped the stride at 4 h and cadence grew with speed (2.5 -> 3.8 Hz). Starting values, test GL-1.
+const GALLOP_CAD := 2.1
+const CANTER_CAD := 2.2            # the canter (jog): same law, its own start (the old canter-as-gallop ran 2.5 Hz at the starter's jog)
+const CANTER_CAD_EXP := 0.3
+const GALLOP_CAD_EXP := 0.15
+const GALLOP_DUTY_FLOOR := 0.16      # the shortest stance share when the reach needs it (the stance travel is duty x stride)
+const LEAP_EVERY := 5                # about one stride in LEAP_EVERY is a long suspended leap (deterministic from the stride count)
+const LEAP_STRIDE := 1.28            # stride and flight of a leap, relative to the normal gallop stride
+const LEAP_FR := 2.4                 # leaps only at a hard sprint
 const REST_HEIGHT := 0.9        # the pickers' plain styles stand at 0.9 h
 const CAN_FLY := {"canter": true, "gallop": true}
 
@@ -428,3 +442,24 @@ static func style_offsets(d: Dictionary, morph) -> PackedFloat32Array:
 ## Stride of a style (round 1 law: 2.3 min(Fr, .65)^.3 h k; cadence = v / stride stays the caller's rule).
 static func style_stride(d: Dictionary, fr: float, hip_height: float) -> float:
 	return 2.3 * pow(clampf(fr, 1e-4, 0.65), 0.3) * hip_height * float(d.k)
+
+## True for a style that is a flying bound (quadruped or biped gallop): its stride follows the cadence law instead of the capped one.
+static func is_bound(cls: String, name: StringName) -> bool:
+	return (name == &"gallop" or name == &"canter") and (cls == "quad" or cls == "biped")
+
+## Gallop stride from the actual speed: cadence f = f_nat GALLOP_CAD (Fr / GALLOP_FR)^GALLOP_CAD_EXP, stride = v / f (never below the style stride).
+static func bound_stride(speed: float, fr: float, hip_height: float, name := &"gallop") -> float:
+	var f_nat := 0.25 * sqrt(G / maxf(hip_height, 1e-3))
+	var f := f_nat * GALLOP_CAD * pow(maxf(fr, GALLOP_FR) / GALLOP_FR, GALLOP_CAD_EXP)
+	if name == &"canter":
+		f = f_nat * CANTER_CAD * pow(clampf(fr, CANTER_FR, GALLOP_FR) / 1.0, CANTER_CAD_EXP)
+	return speed / f
+
+## 0..1 bump of a leap stride at stride phase `phase` (unbounded): a sine hump over every LEAP_EVERY-th (pseudo-random) stride.
+static func leap_bump(phase: float) -> float:
+	var idx := int(floor(phase))
+	var hsh := (idx * 73856093 + 19349663) & 0x7fffffff
+	if hsh % LEAP_EVERY != 0:
+		return 0.0
+	var s := sin(PI * (phase - floor(phase)))
+	return s * s
