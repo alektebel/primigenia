@@ -76,6 +76,7 @@ Dictionary setup_to_dict(const CpStageSetup &s) {
         w["species"] = int(c.species); w["bot"] = int(c.bot);
         w["profile"] = profile_to_dict(c.profile);
         w["legs"] = int(c.legs);
+        if (s.group[i]) w["group"] = int(s.group[i]);   // CR-1
         wild.append(w);
     }
     d["wild"] = wild;
@@ -89,6 +90,7 @@ Dictionary setup_to_dict(const CpStageSetup &s) {
     }
     d["obstacles"] = obstacles;
     d["secrets"] = int(s.secrets); d["start_clock"] = int(s.start_clock);
+    if (s.multi) d["multi"] = int(s.multi);   // CR-1: several wild foes in one fight
     if (s.n_nests > 0) {
         // FL2: [{kind 0 home / 1 grazer / 2 raider, x, z, hp, leader (wild index or -1), members (wild indices, 0-based as in "wild")}]
         Array nests;
@@ -123,7 +125,7 @@ bool vec2_from(const Variant &v, float &x, float &z) {
 bool setup_from_dict(const Dictionary &d, CpStageSetup &s) {
     static const char *const known[] = {"seed", "terrain_seed", "terrain", "nest", "flat_height",
                                         "water", "player", "player_legs", "wild", "obstacles",
-                                        "secrets", "start_clock", "cave", "nests", "family"};
+                                        "secrets", "start_clock", "cave", "nests", "family", "multi"};
     const Array keys = d.keys();
     for (int i = 0; i < keys.size(); ++i) {
         bool ok = false;
@@ -172,6 +174,7 @@ bool setup_from_dict(const Dictionary &d, CpStageSetup &s) {
             if (w.has("species")) { if (!cpore::to_int(w["species"], -2147483648LL, 2147483647LL, n)) return false; c.species = int(n); }
             if (w.has("legs")) { if (!cpore::to_int(w["legs"], 0, 8, n)) return false; c.legs = int(n); }
             if (w.has("bot")) { if (!cpore::to_int(w["bot"], -2147483648LL, 2147483647LL, n)) return false; c.bot = int(n); }
+            if (w.has("group")) { if (!cpore::to_int(w["group"], 0, 255, n)) return false; s.group[i] = uint8_t(n); }   // CR-1: wild creatures with the same group fight together
             if (c.species >= 0 && c.species < CP_STAGE_SPECIES_DEFINED) c.profile = CP_STAGE_SPECIES[c.species].profile;
             if (w.has("profile") && !profile_from_dict(w["profile"], c.profile)) return false;
             s.wild[i] = c;
@@ -194,6 +197,7 @@ bool setup_from_dict(const Dictionary &d, CpStageSetup &s) {
         }
     }
     if (d.has("secrets")) { if (!cpore::to_int(d["secrets"], 0, 3, n)) return false; s.secrets = int(n); }
+    if (d.has("multi")) { if (!cpore::to_int(d["multi"], 0, 1, n)) return false; s.multi = int(n); }
     if (d.has("start_clock")) { if (!cpore::to_int(d["start_clock"], 0, CP_STAGE_DAY_TICKS - 1, n)) return false; s.start_clock = int(n); }
     if (d.has("nests")) {
         if (d["nests"].get_type() != Variant::ARRAY) return false;
@@ -721,6 +725,7 @@ Dictionary CporeWorld::state() const {
             f["ctx"] = int(c.mctx); f["hold"] = int(c.mhold); f["over"] = int(c.over_t); f["spd"] = double(c.spd); f["mspd"] = double(c.mspd);
             f["kbx"] = double(c.kbx); f["kbz"] = double(c.kby);
             { int tk[3]; cp_combat_move_ticks(&c, c.move, tk); Array ta; for (int k = 0; k < 3; ++k) ta.append(tk[k]); f["ticks"] = ta; }   // wind-up, active, recovery the move runs with now (face-off table, context)
+            f["aim"] = (c.alive && (c.phase == CB_PH_WINDUP || c.phase == CB_PH_ACTIVE) && c.move >= 0 && !(CP_COMBAT_MOVES[c.move].flags & (CB_F_SELF | CB_F_GUARD)) && c.verb_target >= 0) ? cp_stage_fighter_id(&w, c.verb_target) : -1;   // CR-1: the world id its current wind-up or strike is aimed at (the off-lock tell)
             f["lock"] = c.lock >= 0 ? cp_stage_fighter_id(&w, c.lock) : -1;   // A164 face-off: whom it faces (a world id), the spacing band and what the last tick's movement was
             f["band"] = cp_combat_fo_band(&w.combat, i); f["fo_mode"] = int(c.fo_mode); f["fo_on"] = c.fo_on != 0;
             Array cd;
@@ -749,6 +754,20 @@ Dictionary CporeWorld::state() const {
         events.append(ev);
     }
     combat["events"] = events;
+    if (w.fight.used) {   // CR-1 roster: the foes of the fight (world ids), the one the player is locked on, the ring
+        Dictionary fd;
+        Array foes;
+        for (int k = 0; k < CP_FIGHT_FOES; ++k) {
+            if (w.fight.foe[k] < 0 || w.fight.mode[k] == CP_FOE_FREE) continue;
+            Dictionary o; o["id"] = w.fight.foe[k] + 1; o["fighting"] = w.fight.mode[k] == CP_FOE_FIGHTING; o["locked"] = k == 0;
+            foes.append(o);
+        }
+        fd["foes"] = foes;
+        Array queue; for (int i = 0; i < 32; ++i) if (w.fight.queue >> i & 1u) queue.append(i + 1);
+        fd["queue"] = queue;
+        fd["lock"] = w.active + 1;
+        combat["roster"] = fd;
+    }
     d["combat"] = combat;
     return d;
 }

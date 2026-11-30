@@ -1177,7 +1177,8 @@ func _on_button(e: InputEventMouseButton) -> void:
 			_orbit_btn &= ~bit
 			chase.orbit_active = _orbit_btn != 0
 			if e.button_index == MOUSE_BUTTON_MIDDLE and _mid_travel < Gesture.DRAG_PX:
-				chase.reset_behind()
+				if stage_ui == null or not stage_ui.lock_next():     # CR-1: in a fight with several foes the wheel click moves the lock; otherwise it recentres the camera
+					chase.reset_behind()
 			elif e.button_index == MOUSE_BUTTON_RIGHT and _mid_travel < Gesture.DRAG_PX and stage_ui != null and (stage_ui.verb_is_armed() or stage_ui.locked_id > 0):
 				stage_ui.cancel_verb()          # a right click that was not an orbit drag cancels the verb and the lock
 

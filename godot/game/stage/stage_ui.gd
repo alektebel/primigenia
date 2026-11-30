@@ -28,6 +28,7 @@ const V_APPROACH := 4
 const V_ATTACK := 5
 const V_GUARD := 8
 const V_DODGE := 9
+const V_LOCK := 24          # CR-1: target 0 = the next foe of a multi-foe fight, or a wild id; the lock moves there (instant)
 const V_LOADOUT := 10       # target = slot 1..4, move = move id or -1: instant, only at the nest (C: not_at_nest / in_fight)
 const DODGE_LEFT := 2       # web/stage: Q -> 2, E -> 6
 const DODGE_RIGHT := 6
@@ -82,6 +83,7 @@ var _whispers := {}                   # how many times a rule whisper was shown 
 var _bonded_species := {}
 var _recipe_state := "unknown"
 var _pearls := 0
+var aim_chevrons = null   # CR-1: ui/aim_chevrons.gd
 
 func setup(island_node: Node3D, name_text: String) -> void:
 	island = island_node
@@ -141,6 +143,28 @@ func setup(island_node: Node3D, name_text: String) -> void:
 	_on_tick(stage.cur)
 
 # --- orders ---------------------------------------------------------------------
+
+## CR-1: the lock goes to the next foe of the fight (the middle click). False when there is only one foe.
+func lock_next() -> bool:
+	var st: Dictionary = stage.cur
+	if int(st.active) < 0 or foe_count(st) < 2:
+		return false
+	_send({"verb": V_LOCK, "target": 0}, "lock next")
+	return true
+
+## How many foes of the C roster are in the combat now (0 without a multi-fighter fight).
+static func foe_count(st: Dictionary) -> int:
+	var n := 0
+	for f in st.get("combat", {}).get("roster", {}).get("foes", []):
+		if bool(f.fighting):
+			n += 1
+	return n
+
+static func in_roster(st: Dictionary, id: int) -> bool:
+	for f in st.get("combat", {}).get("roster", {}).get("foes", []):
+		if int(f.id) == id:
+			return true
+	return false
 
 func _send(input: Dictionary, label: String) -> void:
 	_oneshot = input
@@ -513,9 +537,13 @@ func provide() -> Dictionary:
 			return _walk_unless_run({"verb": 0, "run": _run_key(s)}, true)            # still running in C: keep it (WAIT would cancel it); Shift still latches / releases the run
 		else:
 			_pending_social = null        # finished or rejected
+	if _pending_attack != null and active and st.get("combat", {}).has("roster"):
+		var t0: int = _pending_attack.target
+		if t0 != int(st.active) + 1 and t0 < st.entities.size() and bool(st.entities[t0].dead):
+			_pending_attack.target = int(st.active) + 1       # CR-1: the locked foe fell; the held attack goes on with the next one
 	if _pending_attack != null:
 		var tgt: int = _pending_attack.target
-		if tgt >= st.entities.size() or st.entities[tgt].dead or (active and st.active + 1 != tgt):
+		if tgt >= st.entities.size() or st.entities[tgt].dead or (active and st.active + 1 != tgt and not in_roster(st, tgt)):
 			_pending_attack = null
 		else:
 			if _pending_attack.get("chain", false) and int(st.tick) - int(_pending_attack.get("tick", 0)) > CHAIN_TICKS + 4:
@@ -642,6 +670,12 @@ func _fight_selection(state: Dictionary) -> void:
 				ui.select(inf, false)
 			elif ui.mode != Modes.ATTACK:
 				ui.set_mode(Modes.ATTACK)
+	elif active and state.get("combat", {}).has("roster") and selected_id != int(state.active) + 1:
+		var nid := int(state.active) + 1        # CR-1: the lock moved to another foe (middle click, an attack on it, or the handover): the selection follows
+		if nid < state.entities.size():
+			var inf2 := info_for(nid)
+			inf2["fight"] = true
+			ui.select(inf2, false)
 	_fight_prev = active
 	ui.set_fight(active)
 
@@ -708,6 +742,7 @@ func _on_tick(state: Dictionary) -> void:
 			tell = clampf(float(f.phase_tick) / maxf(float(f.phase_length), 1.0), 0.0, 1.0)
 			label = MOVE_NAMES[f.move] if f.move >= 0 and f.move < MOVE_NAMES.size() else ""
 	ui.set_windup(tell, label)
+	_update_aim_marks(state)
 	_update_world_signs(state)
 	if state.outcome != last_outcome:
 		last_outcome = state.outcome
@@ -975,6 +1010,25 @@ func _update_world_signs(state: Dictionary) -> void:
 		if bool(e.get("hostile", false)) and not bool(e.dead) and Vector2(float(e.x) - float(p.x), float(e.z) - float(p.z)).length() < 40.0:
 			hunters.append(i)
 	island.ground_marks.set_threats(hunters)
+
+# CR-1 off-lock tells: a ring on every foe that winds up on the player without being the locked one, and a chevron on the screen edge when it is off screen.
+func _update_aim_marks(state: Dictionary) -> void:
+	if aim_chevrons == null:
+		aim_chevrons = preload("res://ui/aim_chevrons.gd").new()
+		aim_chevrons.name = "AimChevrons"
+		ui.root.add_child(aim_chevrons)
+		aim_chevrons.camera = Game.camera
+	var list: Array = []
+	if int(state.active) >= 0 and state.get("combat", {}).has("roster"):
+		for f in state.combat.fighters:
+			var id := int(f.world_id)
+			if id <= 0 or id == int(state.active) + 1 or not bool(f.alive) or int(f.get("aim", -1)) != 0:
+				continue
+			if int(f.phase) != 1:
+				continue
+			var e: Dictionary = state.entities[id]
+			list.append({"id": id, "world": Vector3(float(e.x), float(state.entities[0].get("y", 0.0)) + 1.0, float(e.z))})
+	aim_chevrons.set_marks(list)
 
 # Health lines (ui/creature_bars.gd): every creature that is hostile, in the fight or selected, with its distance to the player.
 func _update_bars(state: Dictionary) -> void:
