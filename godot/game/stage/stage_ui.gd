@@ -584,6 +584,27 @@ func _anchor(id: int) -> Dictionary:
 	var ent: Dictionary = stage.cur.entities[id] if id < stage.cur.entities.size() else {}
 	return {"pos": p, "height": h.height() * (0.45 if bool(ent.get("dead", false)) else 1.0), "radius": maxf(0.6, float(ent.get("radius_cm", 60)) * 0.01) * 1.25}
 
+# Old ones on the info card: an explicit list of species names until the C old-one flag exists (AT-1). Never guessed from size.
+# TODO(AT-1): read the flag from the wild record.
+const OLD_ONE_SPECIES := ["Coloso"]
+
+# Seed of the known facts (AT-3 part 1; the C rules of part 2 replace it): the player sees and hears what the creatures near them do.
+func _learn_facts(state: Dictionary, dt: float) -> void:
+	var p: Dictionary = state.entities[0]
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	for i in range(1, state.entities.size()):
+		var e: Dictionary = state.entities[i]
+		if bool(e.get("dead", false)) or int(e.get("species", -1)) < 0:
+			continue
+		var d := Vector2(float(e.x) - float(p.x), float(e.z) - float(p.z)).length()
+		if d > ui.facts.SEEN_M:
+			continue
+		if cam != null and cam.is_position_behind(Vector3(e.x, Game.ground(e.x, e.z), e.z)):
+			continue
+		ui.facts.see(int(e.species), d, dt)
+		if bool(e.get("bonded", false)) or bool(e.get("family", false)):
+			ui.facts.befriended(int(e.species))
+
 func info_for(id: int) -> Dictionary:
 	var st: Dictionary = stage.cur
 	var e: Dictionary = st.entities[id]
@@ -607,6 +628,8 @@ func info_for(id: int) -> Dictionary:
 		"trust": int(e.get("trust", 0)), "mood": int(e.get("mood", 0)), "bonded": bool(e.get("bonded", false)),
 		"likes": e.get("likes", []), "dislikes": e.get("dislikes", []), "beat_in": int(e.get("beat_in", 0)),
 		"carcass_meat": int(e.get("meat", 0)) if carcass else -1,
+		"species_id": int(e.species), "family": bool(e.get("family", false)),
+		"old_one": bool(sp.get("old_one", false)) or str(sp.get("name", "")) in OLD_ONE_SPECIES,
 		"hp": e.hp, "hp_max": e.hp_max, "world_pos": pos + Vector3(0, h * 1.25 if not carcass else 0.6, 0)}
 
 func _on_clicked(id: int, _pos: Vector3) -> void:
@@ -687,6 +710,7 @@ func _on_tick(state: Dictionary) -> void:
 	_fight_selection(state)
 	_update_bars(state)
 	_on_social(state)
+	_learn_facts(state, get_process_delta_time())
 	if selected_id > 0 and selected_id < state.entities.size():
 		var e: Dictionary = state.entities[selected_id]
 		if bool(e.dead) and int(ui.selected.get("carcass_meat", -1)) < 0:
@@ -1166,6 +1190,11 @@ func _social_event(ev: Dictionary, state: Dictionary) -> void:
 			elif r < 0 and r != -2:
 				_refuse(r)
 		EV_EAT:
+			var eater := int(ev.get("by", -1))
+			if eater > 0 and eater < state.entities.size():       # seen eating: the diet fact (TODO C event, AT-3 part 2)
+				var ee: Dictionary = state.entities[eater]
+				var pe: Dictionary = state.entities[0]
+				ui.facts.ate_near(int(ee.get("species", -1)), Vector2(float(ee.x) - float(pe.x), float(ee.z) - float(pe.z)).length())
 			# the meal animation follows the C eat action (island ctx.eat); the bite itself only adds the chunk, crumbs and sound
 			var l = island.hosts[0].layer() if island.hosts.has(0) else null
 			island.on_eat_bite(int(ev.target), int(ev.move))
