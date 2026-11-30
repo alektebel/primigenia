@@ -49,6 +49,11 @@ func think(s) -> Dictionary:
 	if me.is_empty() or fo.is_empty():
 		return {"verb": V_WAIT}
 	var gap: float = s.gap(s.selected)
+	# the gallery's standing dummy never opens up, so the decent bot's patience would wait for ever: the card is about the attack, so press it
+	if s.selected - 1 < s.foes.size() and str(s.foes[s.selected - 1].kind) == "dummy":
+		if s.pending == null or int(me.phase) == 0:
+			s.press_move(_best(s, st, gap))
+		return {"verb": V_WAIT}
 	# a visible wind-up (250 ms): a dodge 60 % of the time, once per wind-up
 	if int(fo.phase) == 1 and int(fo.phase_tick) >= 3 and not SELF.has(int(fo.move)) and int(me.phase) == 0:
 		var key := int(st.tick) - int(fo.phase_tick)

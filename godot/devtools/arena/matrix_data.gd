@@ -88,9 +88,13 @@ static func _apply_parts(p: Dictionary, parts: Dictionary) -> void:
 			ex[int(idx) & 7] = int(parts.extra[idx])
 		p["extra"] = ex
 
+const BODIES := ["rondo", "zanco", "espinodo", "garfio", "acechalunas", "babosa", "brujula", "corona"]
+const VISUAL_SCALE := [0.8, 0.75, 0.65, 1.0, 0.8, 0.85, 0.6, 0.55]
+
 ## One foe of a scenario: {kind, matrix, species, bot, body, scale, profile, puppet, x, z}. `species` is CporeWorld.species().
+## A foe names a stand-in role of standins.json (`role`), or carries its own row (`role_row`: the creatures of data/combat-grid/creatures.json).
 static func resolve_foe(foe: Dictionary, standins: Dictionary, species: Array) -> Dictionary:
-	var role: Dictionary = standins.roles[str(foe.role)]
+	var role: Dictionary = foe.role_row if foe.has("role_row") else standins.roles[str(foe.role)]
 	var sp := int(role.species)
 	var p: Dictionary = (species[sp].profile as Dictionary).duplicate(true)
 	_apply_parts(p, role.get("parts", {}))
@@ -105,10 +109,8 @@ static func resolve_foe(foe: Dictionary, standins: Dictionary, species: Array) -
 	var base := int(p.get("radius_cm", 0))
 	var r := int(floor(float(60 if base == 0 else base) * rs + 0.5))
 	p["radius_cm"] = clampi(r, int(standins.get("radius_min_cm", 40)), int(standins.get("radius_max_cm", 400)))
-	var bodies := ["rondo", "zanco", "espinodo", "garfio", "acechalunas", "babosa", "brujula", "corona"]
-	var vis := [0.8, 0.75, 0.65, 1.0, 0.8, 0.85, 0.6, 0.55]
-	return {"kind": str(foe.get("label", role.label)), "matrix": true, "role": str(foe.role), "species": sp, "bot": -1, "body": bodies[sp],
-		"scale": float(vis[sp]) * rs, "profile": p, "puppet": "", "x": float(foe.x), "z": float(foe.z), "standin": bool(foe.get("standin", false))}
+	return {"kind": str(foe.get("label", role.get("label", role.get("name", "")))), "matrix": true, "role": str(foe.get("role", role.get("id", ""))), "species": sp, "bot": int(role.get("bot", -1)), "body": BODIES[sp],
+		"scale": float(VISUAL_SCALE[sp]) * rs, "profile": p, "puppet": "", "x": float(foe.x), "z": float(foe.z), "standin": bool(foe.get("standin", false))}
 
 ## The player's body for an attack set: the standins player_body plus the sets up to it, as the profile keys the C world reads.
 static func player_profile(standins: Dictionary, attack: String) -> Dictionary:
@@ -123,12 +125,17 @@ static func player_profile(standins: Dictionary, attack: String) -> Dictionary:
 	return p
 
 ## {foes, extra, seed} for ring_session.matrix_start. Social scenarios use the song arena's set-up (the nest, the family, the calm flag).
-static func start_of(sc: Dictionary, standins: Dictionary, species: Array, seed: int) -> Dictionary:
+## A gallery card (CR-0) has two runs: `variant` 0 against the dummy, 1 against a real foe. A grid cell carries its attack row and its creature row.
+static func start_of(sc: Dictionary, standins: Dictionary, species: Array, seed: int, variant := 0) -> Dictionary:
+	if bool(sc.get("gallery", false)):
+		var v: Dictionary = sc.variants[clampi(variant, 0, sc.variants.size() - 1)]
+		var foe: Dictionary = {"label": str(v.name), "role_row": v.role_row, "x": 0.0, "z": 14.0, "standin": bool(v.get("standin", false))}
+		return {"foes": [resolve_foe(foe, standins, species)], "extra": {"family": 0, "player_profile": attack_profile(sc.atk, standins)}, "seed": seed}
 	if str(sc.kind) == "fight":
 		var foes: Array = []
 		for f in sc.foes:
 			foes.append(resolve_foe(f, standins, species))
-		var extra := {"family": int(sc.allies.siblings), "player_profile": player_profile(standins, str(sc.player.attack))}
+		var extra := {"family": int(sc.allies.siblings), "player_profile": attack_profile(sc.atk, standins) if sc.has("atk") else player_profile(standins, str(sc.player.attack))}
 		if float(sc.player.get("hp_share", 1.0)) < 1.0:
 			extra["hp_share"] = float(sc.player.hp_share)
 		return {"foes": foes, "extra": extra, "seed": seed}
@@ -200,3 +207,150 @@ static func felt_table(rows: Array, tiers: Dictionary) -> String:
 		out.append("%-17s %4d  %4d  %4d  %8d" % [TIER_NAME[t], c[0], c[1], c[2], c[3]])
 	out.append("felt = intended: %d of %d" % [same, total])
 	return "\n".join(out)
+
+# --- the attack gallery and the combat grid (CR-0, docs/briefs/cr0-gallery.md) ---------------------------------------------------------------
+# data/combat-grid/attacks.json (the rows of the plan's attack table) and creatures.json (the 38 creatures of the weakness table, plus two helper bodies) feed
+# both views. The C side (apps/fight_matrix.c --grid-column) builds the same bodies; docs/evidence/combat-grid/grid.json holds what the grid measured.
+
+static var grid_dir_override := ""
+
+static func grid_dir() -> String:
+	return grid_dir_override if grid_dir_override != "" else repo_dir().path_join("data/combat-grid")
+
+static func grid_results_path() -> String:
+	return repo_dir().path_join("docs/evidence/combat-grid/grid.json")
+
+## {ok, error, attacks, attack_by_id, creatures, creature_by_id, results: {"attack|creature": cell}}
+static func load_grid() -> Dictionary:
+	var a = _read_json(grid_dir().path_join("attacks.json"))
+	var c = _read_json(grid_dir().path_join("creatures.json"))
+	if typeof(a) != TYPE_DICTIONARY or typeof(c) != TYPE_DICTIONARY:
+		return {"ok": false, "error": "no data/combat-grid/attacks.json or creatures.json", "attacks": [], "creatures": [], "attack_by_id": {}, "creature_by_id": {}, "results": {}}
+	var by_a := {}
+	for r in a.attacks:
+		by_a[str(r.id)] = r
+	var by_c := {}
+	for r in c.creatures:
+		by_c[str(r.id)] = r
+	for r in c.get("helpers", []):
+		by_c[str(r.id)] = r
+	var res := {}
+	var g = _read_json(grid_results_path())
+	if typeof(g) == TYPE_DICTIONARY:
+		for cell in g.get("cells", []):
+			res["%s|%s" % [str(cell.attack), str(cell.creature)]] = cell
+	return {"ok": true, "error": "", "attacks": a.attacks, "attack_by_id": by_a, "creatures": c.creatures, "creature_by_id": by_c, "results": res}
+
+## The attacker body of an attack row: only that attack, plus dodge and guard (the same body as apps/fight_matrix.c grid_player). A row with no body (NOT BUILT) gets the starter's.
+static func attack_profile(atk: Dictionary, standins: Dictionary) -> Dictionary:
+	if atk.get("body", null) == null:
+		return player_profile(standins, "starter")
+	var p := {"mouth": 0, "charge": 0, "spit": 0, "tail": 0, "guard": 2, "fire": 0, "hp": 100.0, "stamina": 100.0, "speed": 4.0, "radius_cm": 64, "extra": [0, 0, 0, 0, 0, 0, 0, 0]}
+	_apply_parts(p, atk.body)
+	return p
+
+## BUILT: a move row exists in C. STAND-IN: the plan says "part" and the card runs today's move. NOT BUILT: the card shows the planned tell, status and counter as text.
+static func gallery_status(atk: Dictionary) -> String:
+	if bool(atk.built):
+		return "BUILT"
+	return "STAND-IN" if atk.get("gallery_standin", null) != null else "NOT BUILT"
+
+static func gallery_cycle(grid: Dictionary) -> Array:
+	var out: Array = []
+	for a in grid.attacks:
+		if bool(a.gallery):
+			out.append(gallery_scenario(a, grid))
+	return out
+
+## One card: run (a) the attack on a standing dummy, run (b) against the creature the card names (the weakness table's pick for the attack).
+static func gallery_scenario(a: Dictionary, grid: Dictionary) -> Dictionary:
+	var status := gallery_status(a)
+	var dummy: Dictionary = grid.creature_by_id["_dummy"]
+	var foe_b: Dictionary = grid.creature_by_id[str(a.foe_b)]
+	var atk := a.duplicate(true)
+	if status == "NOT BUILT":
+		atk["body"] = null
+	return {"id": "ag_%s" % str(a.id), "kind": "fight", "gallery": true, "attack": str(a.id), "atk": atk, "status": status,
+		"title": "%s: %s" % [str(a.label), status], "tier": "", "needs_c": "", "situation": "face-off", "seeds": 40,
+		"standins": [] if status == "BUILT" else ([str(a.gallery_standin)] if status == "STAND-IN" else ["NOT BUILT"]),
+		"axes": {"attack": str(a.label), "role": str(a.role)}, "allies": {"siblings": 0}, "player": {"attack": "gallery", "hp_share": 1.0},
+		"foes": [{"label": "standing dummy", "role": "_dummy", "standin": false}],
+		"variants": [{"label": "a: on a standing dummy", "name": "dummy", "role_row": dummy, "standin": false},
+			{"label": "b: against %s" % str(foe_b.name), "name": str(foe_b.name), "role_row": foe_b, "standin": not bool(foe_b.real)}]}
+
+static func is_gallery_card(sc: Dictionary) -> bool:
+	return bool(sc.get("gallery", false))
+
+## The text of a card: what it is, the tell, the counter, the status and type, who has it.
+static func gallery_lines(sc: Dictionary) -> PackedStringArray:
+	var a: Dictionary = sc.atk
+	var out := PackedStringArray()
+	out.append("from: %s   role: %s   type: %s%s   status: %s" % [str(a["from"]), str(a.role), str(a.type), " (pierce)" if bool(a.pierce) else "", str(a.status)])
+	out.append("tell: %s   counter: %s   brief: %s" % [str(a.tell), str(a.counter), str(a.brief)])
+	match str(sc.status):
+		"STAND-IN":
+			out.append("STAND-IN: runs today's %s (the plan marks this one 'part'); it switches to the real move when its brief merges" % str(a.gallery_standin))
+		"NOT BUILT":
+			out.append("NOT BUILT: no move yet, nothing to play. The scene shows only the dummy; the tell, counter and status above are the plan's")
+	if str(a.get("note", "")) != "":
+		out.append(str(a.note))
+	return out
+
+## All the cells of the grid, in the heat map's order (attack rows, creature columns). `id` is the id of grid.json (si_ for a stand-in).
+static func grid_cycle(grid: Dictionary) -> Array:
+	var out: Array = []
+	for a in grid.attacks:
+		if bool(a.grid):
+			for c in grid.creatures:
+				out.append(grid_cell_scenario(a, c, grid))
+	return out
+
+static func grid_cell_scenario(a: Dictionary, c: Dictionary, grid: Dictionary) -> Dictionary:
+	var si_a := not bool(a.built)
+	var si_c := not bool(c.real)
+	var standins: Array = []
+	if si_a:
+		standins.append("attack: %s on today's %s" % [str(a.label), str(a.grid_move)])
+	if si_c:
+		standins.append("creature: %s (planned values)" % str(c.name))
+	var cell: Dictionary = grid.results.get("%s|%s" % [str(a.id), str(c.id)], {})
+	return {"id": "%sgc_%s__%s" % ["si_" if (si_a or si_c) else "", str(a.id), str(c.id)], "kind": "fight", "grid_cell": true, "attack": str(a.id), "creature": str(c.id),
+		"atk": a, "cr": c, "cell": cell, "title": "%s vs %s" % [str(a.label), str(c.name)], "tier": "", "needs_c": "", "situation": "face-off", "seeds": 20,
+		"standins": standins, "axes": {"attack": str(a.label), "creature": str(c.name)}, "allies": {"siblings": 0}, "player": {"attack": "grid", "hp_share": 1.0},
+		"foes": [{"label": str(c.name), "role_row": c, "x": 0.0, "z": 14.0, "standin": si_c}]}
+
+## The numbers the grid measured for a cell, as lines for the header.
+static func grid_cell_lines(sc: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	var cell: Dictionary = sc.cell
+	var c: Dictionary = sc.cr
+	var mods := PackedStringArray()
+	for k in c.mods:
+		mods.append("%s %s" % [str(c.mods[k]), str(k)])
+	for k in c.cond:
+		mods.append(str(k))
+	out.append("creature: %s   the table: %s" % [str(c.name), "; ".join(mods) if not mods.is_empty() else "neutral"])
+	if cell.is_empty():
+		out.append("no grid.json yet: run make combat-grid")
+		return out
+	out.append("grid: kill %s s   win %.0f%%   hits %d   damage x%s (the table says x%s)   statuses %s" % [
+		(str(cell.ttk_kill_s) if cell.ttk_kill_s != null else ("~%s est." % str(cell.ttk_est_s) if cell.ttk_est_s != null else "-")),
+		float(cell.win_pct), int(cell.hits), str(cell.dmg_mult) if cell.dmg_mult != null else "-", str(cell.expected_mult), str(cell.statuses).replace("\"", "")])
+	if not (cell.flags as Array).is_empty():
+		out.append("FLAGS: %s   %s" % [", ".join(PackedStringArray(cell.flags)), str(cell.flag_detail).left(150)])
+	return out
+
+static func grid_flagged(list: Array) -> Array:
+	var out: Array = []
+	for i in list.size():
+		var cell: Dictionary = list[i].cell
+		if not cell.is_empty() and ((cell.flags as Array).has("contradiction") or (cell.flags as Array).has("dead") or (cell.flags as Array).has("one_hit")):
+			out.append(i)
+	return out
+
+## `grid:ATTACK:CREATURE` -> the index of that cell in the grid cycle, or -1.
+static func grid_index(list: Array, attack: String, creature: String) -> int:
+	for i in list.size():
+		if str(list[i].attack) == attack and str(list[i].creature) == creature:
+			return i
+	return -1
