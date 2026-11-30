@@ -13,7 +13,8 @@
     "diet": "cinta_de_marea, salvisca, pan_de_humus, salt, drifting carcass bits",
     "active": "nocturnal",
     "predators": [
-      "brujula"
+      "brujula",
+      "aceitera"
     ],
     "trophic": "primary_consumer",
     "role": "algae_scraper"

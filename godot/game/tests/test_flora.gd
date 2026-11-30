@@ -88,7 +88,7 @@ func run(t) -> void:
 	t.check(canon_files.size() >= rows.size(),"read lore directory")
 	for file in canon_files:
 		if file.ends_with(".json"):
-			t.check(ids.has(file.get_basename()),"recipe for "+file)
+			t.check(ids.has(file.get_basename()) or Placement.AIRBORNE.has(file.get_basename()),"recipe for "+file)
 	var d := Terrain.new()
 	d.setup(Cache.get_or_build({"seed":1}).entry, false)
 	var setup := {"nest": Vector2.ZERO,"wild":[{"x":64,"z":0}]}

@@ -7,6 +7,10 @@ extends "res://devtools/ring/ring_scene.gd"
 ## `-- --arena=matrix` is the fight matrix (docs/briefs/loop-lab-2-matrix.md): the same scene, one scenario at a time from data/fight-matrix/scenarios.json
 ## (fights on the fight arena's set-up, befriending on the song arena's). Tab next, Shift+Tab previous, Enter the result card, W watch, Y A/B, [ ] seed,
 ## M song mode (a social scenario), N a note (the in-game note card, with the scenario in its meta), . frame step. See matrix_* below.
+## `-- --arena=gallery` is the attack gallery (CR-0, docs/briefs/cr0-gallery.md): one card per attack of the plan's table (ag_<attack>), Tab and Shift+Tab walk them, V switches
+## run (a) on a standing dummy and run (b) against the creature the weakness table names, W watch, P play. A card marks BUILT, STAND-IN or NOT BUILT.
+## `-- --arena=grid` is the combat grid's cells (25 attacks x 38 creatures, Tab walks them, F jumps to the next flagged one); `-- --arena=grid:ATTACK:CREATURE` opens that cell.
+## G switches between the matrix, the gallery and the grid.
 ## Both arenas: R restart, T speed, P pause, N step, L labels, K checklist, F eat, Esc back.
 ## Song arena: Tab song mode (you stand planted), 1-3 the lanes, Shift or Ctrl leaves song mode and runs (that scares the Rondo), U recruit, S (in song mode) 3 or 2 siblings.
 
@@ -33,6 +37,11 @@ var matrix_on := false               # `--arena=matrix`: the fight matrix
 var matrix: Dictionary = {}          # MatrixData.load_all()
 var m_list: Array = []               # the scenarios Tab cycles through
 var m_i := 0
+var m_kind := "matrix"               # "matrix" | "gallery" | "grid": which list m_list is (G switches)
+var m_variant := 0                   # gallery: 0 run (a) on the dummy, 1 run (b) against a real foe (V)
+var m_lists := {}                    # kind -> its scenarios, built once
+var m_pos := {}                      # kind -> the index Tab left it at
+var grid_data := {}                  # MatrixData.load_grid()
 var m_seed := 1
 var m_watch := false                 # W: the decent bot plays the player's side
 var m_watcher := MatrixWatch.new()
@@ -86,10 +95,11 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--arena="):
 			m = a.substr(8)
+	var parts := m.split(":")
 	mode = "song" if m == "song" else "fight"
-	matrix_on = m == "matrix"
+	matrix_on = ["matrix", "gallery", "grid"].has(parts[0])
 	if matrix_on:
-		matrix_open()
+		matrix_open(parts[0], parts.slice(1))
 		return
 	build("lab_song" if mode == "song" else "lab_fight")
 
@@ -207,7 +217,8 @@ func _build_arena_ui() -> void:
 func arena_help() -> String:
 	if matrix_on:
 		return "\n".join(PackedStringArray([
-			"MATRIX   Tab next scenario   Shift+Tab previous   Enter result card   W play/watch   Y A/B   [ ] seed   R restart",
+			"MATRIX   Tab next scenario   Shift+Tab previous   Enter result card   W play/watch   Y A/B   [ ] seed   R restart   G gallery/grid",
+			"gallery: V other run   P play   grid: F next flagged cell   P play",
 			"fight: WASD move  1-4 attack  Q/E dodge  X stop   social: walk up (Shift runs: scares)  M song mode  1-3 lanes  U recruit",
 			"N note on this moment   P pause   . frame step   T speed   L labels   K checklist   Esc back"]))
 	if mode == "song":
@@ -786,8 +797,8 @@ func _update_hud() -> void:
 # The scenarios come from data/fight-matrix/scenarios.json; the C pre-pass (apps/fight_matrix.c) has already dropped the broken ones. Every rule is C: this
 # part loads a scenario into the same session the two arenas use, reads what happened, and keeps the owner's labels.
 
-## Opens the matrix: the data, the first scenario, the scene.
-func matrix_open() -> void:
+## Opens the matrix (kind "matrix"), the attack gallery ("gallery") or the grid's cells ("grid", `args` = [attack, creature] to start on one cell).
+func matrix_open(kind := "matrix", args := []) -> void:
 	matrix_on = true
 	matrix = MatrixData.load_all()
 	if not bool(matrix.ok):
@@ -796,14 +807,48 @@ func matrix_open() -> void:
 		matrix_on = false
 		build("lab_fight")
 		return
-	m_list = MatrixData.cycle(matrix)
+	grid_data = MatrixData.load_grid()
+	m_lists = {"matrix": MatrixData.cycle(matrix)}
+	if bool(grid_data.ok):
+		m_lists["gallery"] = MatrixData.gallery_cycle(grid_data)
+		m_lists["grid"] = MatrixData.grid_cycle(grid_data)
+	else:
+		push_warning(str(grid_data.error))
+	if not m_lists.has(kind):
+		kind = "matrix"
+	m_kind = kind
+	m_list = m_lists[kind]
 	m_i = 0
-	var sc: Dictionary = m_list[0]
+	if kind == "grid" and args.size() >= 2:
+		var at := MatrixData.grid_index(m_list, str(args[0]), str(args[1]))
+		if at >= 0:
+			m_i = at
+		else:
+			push_warning("no grid cell %s:%s" % [str(args[0]), str(args[1])])
+	var sc: Dictionary = m_list[m_i]
 	mode = "song" if str(sc.kind) == "social" else "fight"
-	Session.matrix_start = MatrixData.start_of(sc, matrix.standins, CporeWorld.species(), m_seed)
+	Session.matrix_start = MatrixData.start_of(sc, matrix.standins, CporeWorld.species(), m_seed, m_variant)
 	build("lab_matrix")
 	if not MatrixData.labels_in_repo():
 		say("labels go to user:// (not a source checkout): %s" % MatrixData.labels_path())
+
+## G: the next list (matrix, gallery, grid). Each list keeps the place Tab left it at.
+func matrix_switch_list(kind := "") -> void:
+	var order: Array = []
+	for k in ["matrix", "gallery", "grid"]:
+		if m_lists.has(k):
+			order.append(k)
+	if kind == "":
+		kind = str(order[(order.find(m_kind) + 1) % order.size()])
+	if not m_lists.has(kind) or kind == m_kind:
+		return
+	m_pos[m_kind] = m_i
+	m_kind = kind
+	m_list = m_lists[kind]
+	m_variant = 0
+	m_ab = ""
+	matrix_load(int(m_pos.get(kind, 0)))
+	say("%s: %d" % [kind, m_list.size()])
 
 func matrix_scenario() -> Dictionary:
 	return m_list[m_i] if not m_list.is_empty() else {}
@@ -814,7 +859,7 @@ func matrix_load(i: int) -> void:
 	var sc: Dictionary = m_list[m_i]
 	mode = "song" if str(sc.kind) == "social" else "fight"
 	checks.mode = mode
-	var st: Dictionary = MatrixData.start_of(sc, matrix.standins, CporeWorld.species(), m_seed)
+	var st: Dictionary = MatrixData.start_of(sc, matrix.standins, CporeWorld.species(), m_seed, m_variant)
 	Session.matrix_start = st
 	session.preset_id = "lab_matrix"
 	var err: String = session.start(session.genome, st.foes, int(st.seed), st.extra)
@@ -852,7 +897,7 @@ func matrix_meta() -> Dictionary:
 		return {}
 	var sc: Dictionary = m_list[m_i]
 	return {"scenario": str(sc.id), "kind": str(sc.kind), "tier": str(sc.get("tier", "")), "expect": sc.get("expect", {}), "seed": m_seed, "tick": int(session.stage.cur.get("tick", 0)),
-		"tuning": matrix_tuning(), "mode": "watch" if m_watch else "play", "standin": MatrixData.is_standin(sc), "resolved": m_resolved}
+		"tuning": matrix_tuning(), "mode": "watch" if m_watch else "play", "standin": MatrixData.is_standin(sc), "resolved": m_resolved, "view": m_kind, "variant": m_variant if m_kind == "gallery" else -1}
 
 func note_stage():
 	return session.stage if session != null else null
@@ -865,6 +910,10 @@ func matrix_header() -> String:
 	if m_list.is_empty():
 		return ""
 	var sc: Dictionary = m_list[m_i]
+	if m_kind == "gallery":
+		return _gallery_header(sc)
+	if m_kind == "grid":
+		return _grid_header(sc)
 	var out := PackedStringArray()
 	var mark := MatrixData.standin_text(sc)
 	out.append("MATRIX %d/%d   %s%s" % [m_i + 1, m_list.size(), str(sc.id), ("   [%s]" % mark) if mark != "" else ""])
@@ -879,11 +928,34 @@ func matrix_header() -> String:
 		for f in sc.foes:
 			labels.append("%s%s" % [str(f.label), " (stand-in)" if bool(f.get("standin", false)) else ""])
 		out.append("foe: %s   allies: %d%s" % [", ".join(labels), int(sc.allies.siblings), " (a friend stands in as a sibling)" if bool(sc.allies.get("friend_standin", false)) else ""])
-	out.append("R restart   Tab next   Enter questions\n%s   seed %d   tuning %s%s" % ["WATCH (decent bot)" if m_watch else "PLAY", m_seed, matrix_tuning(), "   A/B: %s" % m_ab if m_ab != "" else ""])
+	out.append("R restart   Tab next   Enter questions   G gallery and grid\n%s   seed %d   tuning %s%s" % ["WATCH (decent bot)" if m_watch else "PLAY", m_seed, matrix_tuning(), "   A/B: %s" % m_ab if m_ab != "" else ""])
 	if str(sc.kind) == "social":
 		var ex: Dictionary = sc.expect
 		out.append("pass if: %s%s   (now: %s)" % [str(ex.result), (": " + str(ex.reason)) if str(ex.reason) != "" else "", social_state()])
 		out.append("do: %s up to it%s, then %s, then U on %s" % [str(axes.approach), " and bite" if str(axes.approach) == "bite" else "", "echo the song (M, then 1-3)" if str(axes.method) == "echo" else "gift (no key yet)", str(axes.recruit).replace("_", " ")])
+	if m_resolved != "":
+		out.append(">> %s   (Enter: rate)" % m_resolved)
+	return "\n".join(out)
+
+func _gallery_header(sc: Dictionary) -> String:
+	var out := PackedStringArray()
+	var v: Dictionary = sc.variants[clampi(m_variant, 0, sc.variants.size() - 1)]
+	out.append("GALLERY %d/%d   %s   [%s]" % [m_i + 1, m_list.size(), str(sc.id), str(sc.status)])
+	out.append(str(sc.atk.label))
+	out.append_array(MatrixData.gallery_lines(sc))
+	out.append("run %s%s" % [str(v.label), "   (a stand-in creature)" if bool(v.get("standin", false)) else ""])
+	out.append("Tab next   V other run   W watch   P play   Enter questions   R restart   G grid\n%s   seed %d%s" % ["WATCH (decent bot)" if m_watch else "PLAY", m_seed, "   (spit glob: hold the attack key)" if str(sc.attack) == "spit" else ""])
+	if m_resolved != "":
+		out.append(">> %s   (Enter: rate)" % m_resolved)
+	return "\n".join(out)
+
+func _grid_header(sc: Dictionary) -> String:
+	var out := PackedStringArray()
+	var flagged := MatrixData.grid_flagged(m_list)
+	out.append("GRID %d/%d   %s%s" % [m_i + 1, m_list.size(), str(sc.id), "   [%s]" % MatrixData.standin_text(sc) if MatrixData.is_standin(sc) else "   [real attack, real creature]"])
+	out.append("%s   (%d cells flagged)" % [str(sc.title), flagged.size()])
+	out.append_array(MatrixData.grid_cell_lines(sc))
+	out.append("Tab next   F next flagged   W watch   P play   Enter questions   R restart   G matrix\n%s   seed %d%s" % ["WATCH (decent bot)" if m_watch else "PLAY", m_seed, "   (hold the attack key: the glob)" if bool(sc.atk.get("hold", false)) else ""])
 	if m_resolved != "":
 		out.append(">> %s   (Enter: rate)" % m_resolved)
 	return "\n".join(out)
@@ -963,6 +1035,34 @@ func _matrix_key(k: int) -> bool:
 			m_watch = not m_watch
 			matrix_load(m_i)
 			say("watch: the decent bot plays" if m_watch else "play")
+		KEY_G:
+			matrix_switch_list()
+		KEY_V:
+			if m_kind != "gallery":
+				return false
+			m_variant = 1 - m_variant
+			matrix_load(m_i)
+			say(str(m_list[m_i].variants[m_variant].label))
+		KEY_P:
+			if m_kind == "matrix":
+				return false                               # P is pause in the matrix
+			m_watch = false
+			matrix_load(m_i)
+			say("play")
+		KEY_F:
+			if m_kind != "grid":
+				return false                               # F is eat elsewhere
+			var flagged := MatrixData.grid_flagged(m_list)
+			var nxt := -1
+			for at in flagged:
+				if at > m_i:
+					nxt = at
+					break
+			if nxt < 0 and not flagged.is_empty():
+				nxt = flagged[0]
+			if nxt >= 0:
+				matrix_load(nxt)
+				say("%s  %s" % [str(m_list[m_i].id), str(m_list[m_i].title)])
 		KEY_Y:
 			matrix_ab_start()
 		KEY_BRACKETRIGHT, KEY_BRACKETLEFT:
@@ -1086,7 +1186,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 func _row_base(sc: Dictionary) -> Dictionary:
 	return {"id": str(sc.id), "kind": str(sc.kind), "tier": str(sc.get("tier", "")), "standin": MatrixData.is_standin(sc), "seed": m_seed, "tuning": matrix_tuning(),
-		"mode": "watch" if m_watch else "play", "looks": 0, "feels": 0, "felt": 0, "ab": "", "note": "", "result": m_resolved,
+		"mode": "watch" if m_watch else "play", "view": m_kind, "variant": m_variant if m_kind == "gallery" else -1, "looks": 0, "feels": 0, "felt": 0, "ab": "", "note": "", "result": m_resolved,
 		"date": Time.get_datetime_string_from_system(false), "build_sha": MatrixData.build_sha()}
 
 ## One row for the answers given so far (looks, feels, felt, what was off, note). Returns "" or why it was not saved.

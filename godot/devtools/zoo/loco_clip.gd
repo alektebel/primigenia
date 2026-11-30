@@ -26,6 +26,7 @@ func _run() -> void:
 	_zoo.course_name = cfg.course
 	_zoo.morph_ids = [body]
 	_zoo.run_speed = cfg.run
+	_zoo.sprint = bool(cfg.get("sprint", false))
 	root.add_child(_zoo)
 	await process_frame
 	_zoo.hud.get_parent().visible = false

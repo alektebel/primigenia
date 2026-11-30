@@ -1,0 +1,315 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "tejedora",
+  "name": {
+    "en": "Tejedora",
+    "es": "Tejedora"
+  },
+  "world": "primigenia",
+  "kind": "native",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "The forest edge and the canyon gaps near the start valley; webs are anchored between the dykes, tall trees and rock lips where animal and flier paths narrow, in lees out of the worst of the wind.",
+    "diet": "Insects and small browsers (Brincaniebla, Alfombrilla, young Saltarroca), caught in the web and wrapped; it re-eats the web to recover its protein.",
+    "active": "Dawn and night; it hunts by vibration in fog.",
+    "predators": [
+      "merodeador",
+      "espinodo"
+    ],
+    "prey": [
+      "brincaniebla",
+      "alfombrilla",
+      "saltarroca"
+    ],
+    "trophic": "secondary_consumer",
+    "role": "mid_predator"
+  },
+  "body": "A long-legged, stilt-walking weaver with a silk gland, sensory bristles, front legs that hold the line and middle legs that wrap. It strings webs across animal paths and gaps, waits off the web with its feet on a signal line and feels every tug. The old, giant form spans a whole gorge. Its silk gland is its part: a player who has it can build web traps and gap lines; fire burns webs. Relations: Garfio: raids webs and eats the silk and the weaver. Rondo: avoids forest edges where it lurks. Zanco: steps into gaps at dawn and is caught.",
+  "body_plan": {
+    "symmetry": "bilateral",
+    "arms": 8,
+    "origin": "stilt-walking weaver, a Zancuda relative"
+  },
+  "chains": [
+    {
+      "id": "tejedora.c1",
+      "trait": "A silk gland paid for with the prey's protein",
+      "links": [
+        "Silk is protein, and a web costs a lot of amino acids to renew",
+        "The oxygen budget (F5) pays for the gland but does not explain it: the cause is a sit-and-wait hunter whose prey pays the protein bill back",
+        "It eats the old web to recover the protein, so a web is a loan, not a loss"
+      ],
+      "roots": [
+        "F5",
+        "F26"
+      ],
+      "skill": {
+        "id": "tejedora.spin_silk",
+        "name": {
+          "en": "Spin silk"
+        },
+        "role": "Basic",
+        "effect": "Draws silk from its spinnerets, anchors it and strings a web frame between two points; a player with a silk gland can string lines and snares the same way.",
+        "numbers": {}
+      },
+      "weakness": "It runs short of silk after a night's spinning and is exposed and hungry while it builds; a web is a debt it must recover.",
+      "observe": [
+        "a silk gland swollen at the rear",
+        "anchor knots on rock and bark",
+        "a web eaten back at dawn"
+      ],
+      "journal": {
+        "en": "It draws silk from itself; the prey pays the protein bill."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council said high oxygen allows a silk economy, which contradicts its own exhaustion weakness; rebuilt on protein, re-ingestion and ambush, as in orb-weavers.",
+        "fixes": [
+          "Council said high oxygen allows a silk economy, which contradicts its own exhaustion weakness; rebuilt on protein, re-ingestion and ambush, as in orb-weavers."
+        ],
+        "analogues": [
+          {
+            "organism": "Orb-weavers (Argiope, Nephila)",
+            "mechanism": "spin silk and re-ingest the web to recover protein"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 4
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "tejedora.c2",
+      "trait": "A web across a path in a lee",
+      "links": [
+        "Fog hides silk (F8), canyon gaps and forest edges funnel the paths of fliers and walkers, and thick air damps an escape after impact (F4)",
+        "Winter gales (F19) tear a web across an open gap, so the web hangs in a lee, in a frame anchored to a dyke or a trunk (F21), and is rebuilt in calm weather",
+        "Tension lines to the weaver carry the signal of a catch, so it senses by line and not by eye"
+      ],
+      "roots": [
+        "F4",
+        "F8",
+        "F21"
+      ],
+      "skill": {
+        "id": "tejedora.web_trap",
+        "name": {
+          "en": "Web trap"
+        },
+        "role": "Control",
+        "effect": "Strings a web across a path or a gap and waits off it with its feet on a signal line; anything that hits the web is held and the weaver feels its size and place.",
+        "numbers": {}
+      },
+      "weakness": "A gale or a strong storm tears a web, fire burns it at once, and a heavy animal pulls through it; the weaver must rebuild after every storm.",
+      "observe": [
+        "a web stretched across a gap",
+        "the weaver waiting on a signal line",
+        "anchor knots on dyke and trunk"
+      ],
+      "journal": {
+        "en": "The web is a listening machine."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council rooted this in drag slowing fliers; the review said the wrong half, so the web hangs in a lee on the funnelled path and the sense is defined as tension-line sensing.",
+        "fixes": [
+          "Council rooted this in drag slowing fliers; the review said the wrong half, so the web hangs in a lee on the funnelled path and the sense is defined as tension-line sensing."
+        ],
+        "analogues": [
+          {
+            "organism": "Argiope and Nephila orb webs",
+            "mechanism": "intercept weak flyers; spiders feel prey through the lines"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 4
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "tejedora.c3",
+      "trait": "A web that shows in the dew",
+      "links": [
+        "Silk collects dew on cold clear nights (radiative cooling) and in fog (F8), so a web is visible at dawn",
+        "The glint is a cost the weaver manages, not an adaptation: it waits in the leaf litter and takes down or hides the web as the light grows, and a wet silk sags visibly",
+        "It hunts by vibration in fog, so it does not need to see; the glint also warns a rival"
+      ],
+      "roots": [
+        "F3",
+        "F8"
+      ],
+      "skill": {
+        "id": "tejedora.dew_warning",
+        "name": {
+          "en": "Dew warning"
+        },
+        "role": "Defence",
+        "effect": "Lets a dew-wet web glitter at dawn so that a watching player can read where it hangs; an alert animal avoids the glint, a careless one steps in.",
+        "numbers": {}
+      },
+      "weakness": "Sunlight dries the web quickly and cuts its stickiness; a glinting web warns the prey as well as the player.",
+      "observe": [
+        "a web that sparkles at sunrise",
+        "the weaver hiding in leaf litter",
+        "a web sagging under the dew"
+      ],
+      "journal": {
+        "en": "The dawn dew paints the trap."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council called the glint an adaptation (the review: a liability dressed as one) and rooted it in the day length; rebuilt as radiative cooling plus fog, a cost managed by the weaver, and a way for the player to see its work.",
+        "fixes": [
+          "Council called the glint an adaptation (the review: a liability dressed as one) and rooted it in the day length; rebuilt as radiative cooling plus fog, a cost managed by the weaver, and a way for the player to see its work."
+        ],
+        "analogues": [
+          {
+            "organism": "Dew-laden orb webs",
+            "mechanism": "collect dew at dawn"
+          },
+          {
+            "organism": "Fog-harvesting spider silk",
+            "mechanism": "condenses fog droplets"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 2
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "tejedora.c4",
+      "trait": "A low pluck on the line that carries through fog",
+      "links": [
+        "Fog muffles sound and sight, but a pluck on a taut line carries a low signal along the silk (F4, F8)",
+        "A big body with a large web signals ownership by size and a pluck, not by rearing, which would tear the web in the wind (F19)",
+        "A rival that plucks back is answered in kind, and one that does not is driven off"
+      ],
+      "roots": [
+        "F4",
+        "F8",
+        "F19"
+      ],
+      "skill": {
+        "id": "tejedora.line_pluck",
+        "name": {
+          "en": "Line pluck"
+        },
+        "role": "Social",
+        "effect": "Plucks its web line in a pattern to claim a site or call a mate, and a calm player can pluck back to be left alone; the giant form's pluck is felt across a gorge.",
+        "numbers": {}
+      },
+      "weakness": "Garfio interrupts the display and eats the weaver while it is busy with the web.",
+      "observe": [
+        "legs spread on the web edge",
+        "a slow, repeated pluck",
+        "a rival backing off"
+      ],
+      "journal": {
+        "en": "It states its claim in the fog."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council rooted a rear-up threat in the oxygen budget; replaced with a low web-pluck signal that suits the body and does not tear the web.",
+        "fixes": [
+          "Council rooted a rear-up threat in the oxygen budget; replaced with a low web-pluck signal that suits the body and does not tear the web."
+        ],
+        "analogues": [
+          {
+            "organism": "Wolf spiders",
+            "mechanism": "leg-raised and vibratory displays"
+          },
+          {
+            "organism": "Orb-weavers",
+            "mechanism": "pluck the web in courtship"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 3
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "garfio",
+      "kind": "rivalry",
+      "note": "Raids webs, interrupts courtship and web building, and eats the silk and the weaver."
+    },
+    {
+      "with": "zanco",
+      "kind": "predation",
+      "note": "Steps into a gap at dawn and is caught."
+    }
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "council",
+      "skeptic",
+      "astrobio",
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
+      "what": "atlas design kept (atlas 4.1; owner's trapper note): web-building trapper across animal paths; council's name 'Trama' set aside; silk, web, dew and display chains fixed from the review and astrobio"
+    }
+  ],
+  "aliases": [
+    "the web weaver",
+    "gorge spider"
+  ],
+  "temperament": "Patient and territorial over its web site; freezes on a vibration.",
+  "secrets": [
+    "The giant form, the Tejedora Mayor, spans a whole gorge with a web a player can use as a bridge",
+    "Silk from its gland lets the player build snares and gap lines",
+    "A web of old silk burns in a moment, and the fire shows the whole route"
+  ],
+  "moments": [
+    "The dawn dew catches the threads of the web just as a Zanco steps into the gap; the weaver strikes from the leaf litter before the herd can flee."
+  ]
+}

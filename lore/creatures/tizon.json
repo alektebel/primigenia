@@ -1,0 +1,309 @@
+{
+  "schema": "cpore.creature/1",
+  "id": "tizon",
+  "name": {
+    "en": "Tizon",
+    "es": "Tizón"
+  },
+  "world": "primigenia",
+  "kind": "native",
+  "status": "draft",
+  "stage": "creature",
+  "niche": {
+    "habitat": "The fumarole zone and hot springs of the volcano, on basalt ledges and sulfur crusts that stay dry and warm.",
+    "diet": "Vent crabs and sulfur-crust grazers, scavenged carcasses; its gut carries sulfur-tolerant bacteria.",
+    "active": "Dawn and dusk, to avoid the strongest heat.",
+    "predators": [],
+    "prey": [
+      "sosa",
+      "el_resoplido"
+    ],
+    "trophic": "apex_predator",
+    "role": "apex_predator"
+  },
+  "body": "A giant, slug-like crawler with a thick mottled mantle and a muscular, nozzle-tipped tail. A gland on the back sweats a lipid oil with a sulfur stink, and an internal chamber mixes it with a watery phase and a catalyst; the mix is fired from the tail as a short, hot jet. Its oil gland is its part, and shows the flamethrower recipe (A90). Relations: Rondo and Zanco: avoid the steam and the sulfur smell. Espinodo: rival for the same mineral licks. Tizón Viejo: the giant old form on the summit.",
+  "body_plan": {
+    "symmetry": "bilateral",
+    "origin": "creeping slug adapted to hot basalt"
+  },
+  "chains": [
+    {
+      "id": "tizon.c1",
+      "trait": "A back gland that weeps a lipid oil",
+      "links": [
+        "A giant slug on 1.05 g basalt (F2) loses water across its foot, and the ground near fumaroles is hot and dry",
+        "A lipid-rich mucus seals the skin, lubricates the foot on steep rock (F9), and stores energy",
+        "A sulfur-tolerant gut gives the oil a sulfide stink that deters rivals; the oil is a seal and a store, not a waste product"
+      ],
+      "roots": [
+        "F2",
+        "F7",
+        "F9",
+        "F23"
+      ],
+      "skill": {
+        "id": "tizon.oil_gland",
+        "name": {
+          "en": "Oil gland"
+        },
+        "role": "Basic",
+        "effect": "Oozes a slick yellow oil from the back that coats it and the ground; it smells of rotten eggs, irritates skin, and a player who gathers it learns the fire recipe.",
+        "numbers": {}
+      },
+      "weakness": "The stink carries on the wind and gives away the animal, and in a dry spell the oil thickens and the gland dries and sticks.",
+      "observe": [
+        "a shiny yellow film",
+        "a rotten-egg smell on the wind",
+        "a slick on the rock where it rested"
+      ],
+      "journal": {
+        "en": "It weeps oil and the mountain's poison."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council said sulfur metabolism makes oil as a by-product; rebuilt as a water-seal and energy store, with sulfur from diet adding the stink.",
+        "fixes": [
+          "Council said sulfur metabolism makes oil as a by-product; rebuilt as a water-seal and energy store, with sulfur from diet adding the stink."
+        ],
+        "analogues": [
+          {
+            "organism": "Skunk (Mephitis mephitis)",
+            "mechanism": "thiols give the rotten-egg smell"
+          },
+          {
+            "organism": "Hagfish and slugs",
+            "mechanism": "protective mucus coat"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 5
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "tizon.c2",
+      "trait": "A tail nozzle that fires a hot jet from two stores",
+      "links": [
+        "Two stable stores, a watery phase from the springs (F7) and the sulfur-rich oil (F23), are kept apart",
+        "Mixed in a chitin-reinforced nozzle with a catalyst, they react in a flash of heat and gas, as in the bombardier beetle (F5 pays for the oxygen)",
+        "Thick air (F4) shortens a jet and softens recoil, so it is a short, visible plume, not a long beam"
+      ],
+      "roots": [
+        "F4",
+        "F5",
+        "F7",
+        "F23"
+      ],
+      "skill": {
+        "id": "tizon.hot_spray",
+        "name": {
+          "en": "Hot spray"
+        },
+        "role": "Engage",
+        "effect": "Rears up and fires a short white plume of hot, stinking fluid that scalds and pushes the target back; it can be aimed backwards and walked into.",
+        "numbers": {}
+      },
+      "weakness": "The recoil staggers it and it must brace before the next shot, the jet is slow against fast targets, and the stores run out.",
+      "observe": [
+        "aiming low before a shot",
+        "steam from its sides",
+        "a sizzling mark on the rock"
+      ],
+      "journal": {
+        "en": "The nozzle hums, and a burst of mountain broth turns flesh to bone."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council rooted the jet in dense air and thrust; the review said dense air shortens a jet, so it is a short plume from a mixing nozzle as in the bombardier beetle, with F5, F7 and F23 supplying oxygen, water and sulfur.",
+        "fixes": [
+          "Council rooted the jet in dense air and thrust; the review said dense air shortens a jet, so it is a short plume from a mixing nozzle as in the bombardier beetle, with F5, F7 and F23 supplying oxygen, water and sulfur."
+        ],
+        "analogues": [
+          {
+            "organism": "Bombardier beetle (Brachinus)",
+            "mechanism": "separate reservoirs, catalytic mixing, hot pulsed jet"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 3
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "tizon.c3",
+      "trait": "A pale, sulfur-stained mantle",
+      "links": [
+        "Fumarole ground is pale with sulfur crust and rust-red basalt (F7, F23)",
+        "A pale mantle stained yellow and rust-red hides it against the crust and reflects heat",
+        "Red veins show where blood vessels run under a heating mantle and warn rivals when it is agitated"
+      ],
+      "roots": [
+        "F7",
+        "F23"
+      ],
+      "skill": {
+        "id": "tizon.crust_skin",
+        "name": {
+          "en": "Crust skin"
+        },
+        "role": "Defence",
+        "effect": "Presses against the crust and sits unseen in the steam, and its outline is blurred by heat; when threatened, its veins flush red as a warning.",
+        "numbers": {}
+      },
+      "weakness": "The red veins show it to a patient eye, and it is conspicuous on dark or fresh rock; it cannot hide in the open.",
+      "observe": [
+        "skin like cracked rock",
+        "red veins that pulse",
+        "basking in steam"
+      ],
+      "journal": {
+        "en": "It wears the vents' colours."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council cited F25 (a plant fact) and a UV shield; red porphyrin pigment is phototoxic, so the mantle is crust-coloured camouflage and the red veins are a flush of blood, not a UV filter.",
+        "fixes": [
+          "Council cited F25 (a plant fact) and a UV shield; red porphyrin pigment is phototoxic, so the mantle is crust-coloured camouflage and the red veins are a flush of blood, not a UV filter."
+        ],
+        "analogues": [
+          {
+            "organism": "Lava lizards and vent crabs",
+            "mechanism": "body colours match the vent crust"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 4
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    },
+    {
+      "id": "tizon.c4",
+      "trait": "A mixing chamber that fumes before it fires",
+      "links": [
+        "Two stores kept apart need a chamber that mixes them under control",
+        "The reaction is catalytic and heats the chamber to a flash; the heat is chemical, as a slug is ectothermic",
+        "A pore on the mantle and the tail siphon vent the steam, so a clogged chamber means a failed shot"
+      ],
+      "roots": [
+        "F5",
+        "F23",
+        "F26"
+      ],
+      "skill": {
+        "id": "tizon.fuming_warning",
+        "name": {
+          "en": "Fuming warning"
+        },
+        "role": "Social",
+        "effect": "Steam leaks from its sides and it bellows a low rattle when the chamber is primed; a watching player knows a shot is coming and can step aside.",
+        "numbers": {}
+      },
+      "weakness": "A clogged chamber cannot fire, and a creature lured into a tight crevice can cause it, with fused glands in an old dead animal; it warns itself before it fires.",
+      "observe": [
+        "steam from the sides",
+        "a low rattle in the throat",
+        "a dead one with calcified glands"
+      ],
+      "journal": {
+        "en": "The mix sings, and the chamber screams."
+      },
+      "plausibility": {
+        "verdict": "fixable",
+        "judge": "astrobio/got-species-2026-11-28",
+        "date": "2026-11-28",
+        "summary": "Council said oil and sulfur auto-ignite at body temperature; replaced by a catalytic exothermic reaction between stable stores, vented through a pore, as the review required.",
+        "fixes": [
+          "Council said oil and sulfur auto-ignite at body temperature; replaced by a catalytic exothermic reaction between stable stores, vented through a pore, as the review required."
+        ],
+        "analogues": [
+          {
+            "organism": "Bombardier beetle",
+            "mechanism": "reaction chamber with a valve and a vent"
+          }
+        ],
+        "scores": {
+          "council_review_draft": 5
+        }
+      },
+      "provenance": {
+        "council_run": "got-species-2026-11-28",
+        "by": [
+          "council",
+          "skeptic",
+          "astrobio"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "with": "espinodo",
+      "kind": "rivalry",
+      "note": "Both claim the same mineral licks; Tizon sprays to drive it off and Espinodo fires spines."
+    },
+    {
+      "with": "sosa",
+      "kind": "predation",
+      "note": "Grazes the sulfur-crust grazer on its crust."
+    }
+  ],
+  "provenance": {
+    "council_run": "got-species-2026-11-28",
+    "by": [
+      "council",
+      "skeptic",
+      "astrobio",
+      "claude_sonnet"
+    ]
+  },
+  "changelog": [
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5) from council run got-species-2026-11-28",
+      "what": "atlas design kept (A89, A90, atlas 4.1): volcano predator that sprays hot chemical jets; council's giant slug 'Tizonario' used as the body; oil, jet and chamber chains fixed to a bombardier-beetle mechanism"
+    }
+  ],
+  "aliases": [
+    "the vent giant",
+    "oil slug"
+  ],
+  "temperament": "Territorial and aggressive to rivals; slow to anger but devastating when sprayed.",
+  "secrets": [
+    "The gland is the key to the flamethrower recipe (A90); eating raw sulfur from the vents grafts it",
+    "A dead one is found with fused, calcified glands",
+    "A herd feeding at a carcass cooks the meat with a short jet"
+  ],
+  "moments": [
+    "At dusk several gather at a carcass; the leader rears up and a white jet lances across the rock, turning flesh to crisp bone, while the others hum low."
+  ]
+}

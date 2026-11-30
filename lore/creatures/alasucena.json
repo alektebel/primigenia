@@ -13,7 +13,8 @@
     "diet": "Producer: velilla, caramillo, perlilla nectar; salt licks",
     "active": "dawn, dusk",
     "predators": [
-      "chispilla"
+      "chispilla",
+      "globo"
     ],
     "trophic": "primary_consumer",
     "role": "nectarivore"

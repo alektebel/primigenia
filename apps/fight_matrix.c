@@ -11,6 +11,7 @@
  *   build/fight_matrix                      write docs/evidence/fight-matrix/prepass.json and prepass.md
  *   build/fight_matrix --selftest           the drop filters on built bad cases (MT3) and determinism
  *   build/fight_matrix --trace ID BOT SEED  one fight, tick by tick
+ *   build/fight_matrix --grid-column ID     one column of the combat grid (CR-0): every grid attack against creature ID; see tools/combatgrid/grid.py
  *   options: --scenarios P --standins P --json P --md P --seeds N --only ID
  * Not core: it reads the world through the public API and acts only through orders and debug ops, so a run replays bit for bit. */
 #include "cpore/world.h"
@@ -86,7 +87,7 @@ static J *jload(const char *path){
 typedef struct { CpCombatProfile prof; int species,bot,flees,ambush; float x,z; char role[16]; } FoeSpec;
 typedef struct {
     char id[24],title[200],tier[16],needs_c[200],situation[16],attack[16];
-    int standin,n_foes,siblings,seeds;
+    int standin,n_foes,siblings,seeds,clock;   /* clock: world clock at tick 0 (0 = 6000, noon, the matrix default) */
     float hp_share;
     FoeSpec foe[MAX_FOES];
     CpCombatProfile player;
@@ -202,7 +203,7 @@ static void add_family(CpStageSetup *s,int n,const CpCombatProfile *player){
 static int build_fight(CpStageWorld *w,const Fight *f,uint32_t seed){
     CpStageSetup su;
     cp_stage_setup_default(&su,seed);
-    su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.player=f->player;su.start_clock=6000;
+    su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.player=f->player;su.start_clock=f->clock?f->clock:6000;
     su.n=f->n_foes;
     for(int i=0;i<f->n_foes;i++){
         const FoeSpec *e=&f->foe[i];
@@ -240,7 +241,9 @@ static int nearest_foe(const CpStageWorld *w,int n_foes){
     }
     return best;
 }
-static void in_attack(CpStageInput *in,int target,int move){memset(in,0,sizeof *in);in->verb=CP_STAGE_ATTACK;in->target=target;in->move=move;}
+static int G_RECIPE=0;  /* combat grid: the bone-spines recipe is known and the calcium meter is full every tick (the spine volley is gated by it) */
+static int G_HOLD=0;    /* combat grid: the attack key is held for a spit (A74: a charged glob). Off for every matrix scenario. */
+static void in_attack(CpStageInput *in,int target,int move){memset(in,0,sizeof *in);in->verb=CP_STAGE_ATTACK;in->target=target;in->move=move;if(G_HOLD&&move==CB_SPIT)in->dir=1;}
 static void in_heading(CpStageInput *in,const CpStageWorld *w,int wi,float fwd,float left,int sprint){
     float ux=w->wild[wi].x-w->player.x,uz=w->wild[wi].z-w->player.z,l=hypotf(ux,uz);
     if(l<1e-4f){ux=1;uz=0;l=1;}
@@ -359,6 +362,8 @@ typedef struct {
     int ep_n,ep_flag,ep_push,ep_back,ep_over,ep_flee,ep_fear,ep_dodge,ep_step;   /* attack-order episodes; flagged (gap grew, no damage, foe not running away); by cause; ep_flee = the foe was fleeing (not the bug) */
     int moves_started;
     int mf_ticks,mf_over,mf_gaps,mf_max,mf_joined,mf_left;   /* CR-1 multi-fighter fights: fight ticks, ticks with more than 2 wind-ups on the player, wind-up starts closer than 0.4 s, most foes at once, joins, leaves */
+    float foe_loss;             /* combat grid: hp the foes lost over the run (hits, bleed and burn) */
+    int st_mask;                /* combat grid: statuses seen on the foe after the player's hits (1 stun, 2 bleed, 4 slow, 8 fear, 16 burn) */
     int hits_flee,fl_orders,fl_hit,flee_ticks;   /* play-1128 00ee08: hits the player landed on a fleeing foe; attack orders given while the foe fled, and how many of them hit; ticks the foe fled */
     uint64_t hash;
 } Run;
@@ -400,6 +405,12 @@ static void run_fight(const Fight *f,int bot,uint32_t seed,Run *r,int trace){
     int ended=0,away_ticks=0;
     for(int t=0;t<MAX_TICKS&&!ended;t++){
         CpStageInput in;int run=0;
+        if(G_RECIPE){
+            W.recipes.state=CP_RECIPE_KNOWN;W.recipes.calcium=100;
+            if(W.loadout.slot[3]>=0&&CP_COMBAT_MOVES[W.loadout.slot[3]].role!=CB_ROLE_SIGNATURE)W.loadout.slot[3]=CB_MOVE_NONE;
+            W.loadout.known|=1u<<CB_SPINE_VOLLEY;W.loadout.sig_slot=3;W.loadout.slot[3]=CB_SPINE_VOLLEY;
+            if(W.active>=0)W.combat.c[0].calcium=100;
+        }
         bot_input(&b,&W,f->n_foes,&in,&run);
         const int was_active=W.active>=0;
         const int ordered_attack=in.verb==CP_STAGE_ATTACK;
@@ -417,6 +428,14 @@ static void run_fight(const Fight *f,int bot,uint32_t seed,Run *r,int trace){
                 if(ev->by==0){r->hits_given++;r->dmg_given+=ev->value;dealt+=ev->value;if(foe_fleeing)r->hits_flee++;}
                 else if(ev->target==0){r->hits_taken++;r->dmg_taken+=ev->value;}
             }
+        }
+        if(dealt>0.f&&W.active>=0){
+            const CpCombatCreature *fc=&W.combat.c[1];
+            if(fc->stun_t)r->st_mask|=1;
+            if(fc->bleed_t)r->st_mask|=2;
+            if(fc->slow_t)r->st_mask|=4;
+            if(fc->fear_t)r->st_mask|=8;
+            if(fc->burn_t)r->st_mask|=16;
         }
         if(W.active>=0){
             if(r->contact_tick<0)r->contact_tick=t;
@@ -502,6 +521,7 @@ static void run_fight(const Fight *f,int bot,uint32_t seed,Run *r,int trace){
     if(!ended){r->end_tick=MAX_TICKS;r->outcome=0;}
     if(ep.open)ep_close(r,&ep,&W);
     r->dur=r->contact_tick>=0?r->end_tick-r->contact_tick:0;
+    for(int i=0;i<f->n_foes;i++){const float h=W.wild[i].dead?0.f:fmaxf(0.f,W.wild[i].hp);r->foe_loss+=f->foe[i].prof.hp-h;}
     r->hash=W.hash;
 }
 
@@ -907,6 +927,88 @@ static void write_md(const char *path,FightRes *fr,int nf,SocialRes *sr,int ns,i
     fclose(o);
 }
 
+
+/* ---------------------------------------------------------------------------------------------------------------------------------------- */
+/* the combat grid (CR-0, docs/briefs/cr0-gallery.md, docs/plans/combat-roles.md 5.3): one column = one creature against every grid attack.       */
+/* A cell: an attacker body with only that attack (plus dodge and guard) against the creature with its own card (its species AI), two bots     */
+/* (decent, skilled) x N seeds. It reads the same world as the matrix, so a cell replays in the arena (`-- --arena=grid:ATTACK:CREATURE`).     */
+/* ---------------------------------------------------------------------------------------------------------------------------------------- */
+static void grid_player(CpCombatProfile *p,const J *body){
+    cp_combat_profile_default(p);
+    p->mouth=p->charge=p->spit=p->tail=0;p->guard=2;p->fire=0;
+    memset(p->extra,0,sizeof p->extra);
+    p->hp=100.f;p->stamina=100.f;p->speed=4.f;p->radius_cm=64;
+    apply_parts(p,body);
+}
+typedef struct {
+    int runs,contact,kills,hits,wins[2],n[2],st[5];
+    double dmg,dmg_taken,loss;long ticks;
+    int *kdur,nk;uint64_t hash;
+} GCell;
+static int grid_attack_on(const J *a){return jbool(a,"grid");}
+static void grid_cell(const J *atk,const J *cr,int seeds,GCell *c,float *hp_out,int *rad_out){
+    static Fight f;
+    memset(&f,0,sizeof f);memset(c,0,sizeof *c);
+    snprintf(f.id,sizeof f.id,"gc");f.n_foes=1;f.hp_share=1.f;f.seeds=seeds;
+    snprintf(f.attack,sizeof f.attack,"grid");
+    grid_player(&f.player,jget(atk,"body"));
+    resolve_foe(&f.foe[0],cr,1.0f);
+    f.foe[0].bot=(int)jnum(cr,"bot",-1);f.foe[0].x=0;f.foe[0].z=14;
+    if(CP_STAGE_SPECIES[f.foe[0].species].activity!=CP_ACT_DIURNAL)f.clock=1;   /* a night creature is awake at midnight (clock 1 = 00:00:01; 0 means the default noon) */
+    *hp_out=f.foe[0].prof.hp;*rad_out=f.foe[0].prof.radius_cm;
+    G_HOLD=jbool(atk,"hold");G_RECIPE=jbool(atk,"recipe");
+    if(G_RECIPE)f.player.carnivore=1;
+    c->kdur=calloc((size_t)(2*seeds),sizeof(int));
+    /* the neutral reference stands still, so a decent bot never sees an opening: it is read with a masher (one attack at a time, whatever the gap) and a decent bot */
+    const int bots[2]={jbool(cr,"ref")?B_MASHER:B_DECENT,jbool(cr,"ref")?B_DECENT:B_SKILLED};
+    for(int bi=0;bi<2;bi++)for(int k=1;k<=seeds;k++){
+        Run r;run_fight(&f,bots[bi],(uint32_t)k,&r,0);
+        c->runs++;c->n[bi]++;
+        if(r.contact_tick>=0&&r.contact_tick<=200)c->contact++;
+        if(r.outcome==1){c->wins[bi]++;c->kills++;c->kdur[c->nk++]=r.dur;}
+        c->hits+=r.hits_given;c->dmg+=r.dmg_given;c->loss+=r.foe_loss;c->dmg_taken+=r.dmg_taken;c->ticks+=r.dur;
+        for(int s=0;s<5;s++)if(r.st_mask&(1<<s))c->st[s]++;
+        c->hash=c->hash*1099511628211ULL^r.hash;
+    }
+    G_HOLD=0;G_RECIPE=0;
+}
+static void grid_emit_cell(FILE *o,const J *atk,const GCell *c,float hp){
+    static const char *const SN[5]={"stun","bleed","slow","fear","burn"};
+    const double secs=c->ticks/10.0,dps=secs>0?c->loss/secs:0.0;
+    int *d=malloc((size_t)(c->nk?c->nk:1)*sizeof(int));memcpy(d,c->kdur,(size_t)c->nk*sizeof(int));
+    if(c->nk)qsort(d,(size_t)c->nk,sizeof(int),cmp_int);
+    fprintf(o,"{\"attack\":\"%s\",\"runs\":%d,\"contact_pct\":%.1f,\"win_pct\":%.1f,\"win_decent\":%.1f,\"win_skilled\":%.1f,\"kills\":%d,",
+        jstr(atk,"id",""),c->runs,pct(c->contact,c->runs),pct(c->kills,c->runs),pct(c->wins[0],c->n[0]),pct(c->wins[1],c->n[1]),c->kills);
+    if(c->nk)fprintf(o,"\"ttk_kill_s\":%.1f,",d[c->nk/2]/10.0);else fprintf(o,"\"ttk_kill_s\":null,");
+    if(dps>0)fprintf(o,"\"ttk_est_s\":%.2f,",(double)hp/dps);else fprintf(o,"\"ttk_est_s\":null,");
+    fprintf(o,"\"loss_per_s\":%.4f,\"hits\":%d,\"dmg_per_hit\":%.4f,\"dmg_taken\":%.2f,\"statuses\":{",dps,c->hits,c->hits?c->dmg/c->hits:0.0,c->runs?c->dmg_taken/c->runs:0.0);
+    for(int s=0;s<5;s++)fprintf(o,"%s\"%s\":%d",s?",":"",SN[s],c->st[s]);
+    fprintf(o,"},\"hash\":\"%016llx\"}",(unsigned long long)c->hash);
+    free(d);
+}
+/* One column to `out`: {"creature":ID,"hp":..,"radius_cm":..,"cells":[..]}, the grid attacks in file order. */
+static int grid_column(const char *attacks,const char *creatures,const char *id,int seeds,const char *out){
+    J *A=jload(attacks),*C=jload(creatures);
+    const J *al=jget(A,"attacks"),*cl=jget(C,"creatures"),*cr=NULL;
+    for(int i=0;i<cl->len;i++)if(!strcmp(jstr(cl->a[i],"id",""),id))cr=cl->a[i];
+    {const J *hl=jget(C,"helpers");if(hl)for(int i=0;i<hl->len;i++)if(!strcmp(jstr(hl->a[i],"id",""),id))cr=hl->a[i];}
+    if(!cr){fprintf(stderr,"no creature %s\n",id);return 1;}
+    FILE *o=out?fopen(out,"w"):stdout;if(!o){perror(out);return 2;}
+    fprintf(o,"{\"creature\":\"%s\",\"cells\":[",id);
+    float hp=0;int rad=0;int first=1;
+    GCell c;
+    for(int i=0;i<al->len;i++){
+        if(!grid_attack_on(al->a[i]))continue;
+        grid_cell(al->a[i],cr,seeds,&c,&hp,&rad);
+        fprintf(o,"%s\n ",first?"":",");first=0;
+        grid_emit_cell(o,al->a[i],&c,hp);
+        free(c.kdur);
+    }
+    fprintf(o,"\n],\"hp\":%.2f,\"radius_cm\":%d}\n",hp,rad);
+    if(out)fclose(o);
+    return 0;
+}
+
 /* ---------------------------------------------------------------------------------------------------------------------------------------- */
 /* self test (MT3) and main                                                                                                                  */
 /* ---------------------------------------------------------------------------------------------------------------------------------------- */
@@ -961,6 +1063,7 @@ static int selftest(void){
 int main(int argc,char **argv){
     const char *scen="data/fight-matrix/scenarios.json",*stand="data/fight-matrix/standins.json";
     const char *jout="docs/evidence/fight-matrix/prepass.json",*mdout="docs/evidence/fight-matrix/prepass.md",*only=NULL;
+    const char *gcol=NULL,*gattacks="data/combat-grid/attacks.json",*gcreatures="data/combat-grid/creatures.json",*gout=NULL;int gseeds=20;
     int seeds_cap=0,do_selftest=0,do_trace=0;const char *tr_id=NULL;int tr_bot=1,tr_seed=1;
     for(int i=1;i<argc;i++){
         if(!strcmp(argv[i],"--scenarios")&&i+1<argc)scen=argv[++i];
@@ -970,9 +1073,15 @@ int main(int argc,char **argv){
         else if(!strcmp(argv[i],"--seeds")&&i+1<argc)seeds_cap=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--only")&&i+1<argc)only=argv[++i];
         else if(!strcmp(argv[i],"--selftest"))do_selftest=1;
+        else if(!strcmp(argv[i],"--grid-column")&&i+1<argc)gcol=argv[++i];
+        else if(!strcmp(argv[i],"--grid-attacks")&&i+1<argc)gattacks=argv[++i];
+        else if(!strcmp(argv[i],"--grid-creatures")&&i+1<argc)gcreatures=argv[++i];
+        else if(!strcmp(argv[i],"--grid-seeds")&&i+1<argc)gseeds=atoi(argv[++i]);
+        else if(!strcmp(argv[i],"--grid-out")&&i+1<argc)gout=argv[++i];
         else if(!strcmp(argv[i],"--trace")&&i+3<argc){do_trace=1;tr_id=argv[++i];tr_bot=atoi(argv[++i]);tr_seed=atoi(argv[++i]);}
     }
     STAND=jload(stand);
+    if(gcol)return grid_column(gattacks,gcreatures,gcol,gseeds,gout);
     if(do_selftest)return selftest();
     J *root=jload(scen);
     const J *jf=jget(root,"fight"),*js=jget(root,"social");

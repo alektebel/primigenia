@@ -69,7 +69,7 @@ $(BUILD)/combat_golden: tests/combat_golden.c apps/combat_bots.h $(BUILD)/apps/c
 
 # Correctness regressions. Balance acceptance is a separate measured gate:
 # run make tourney as well before claiming P2 acceptance.
-test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test senses-test pack-test multifight-test faceoff-test nest-test song-test attack-test bodies-test flee-test spit-test fight-matrix-test
+test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test senses-test pack-test multifight-test faceoff-test nest-test song-test attack-test bodies-test flee-test spit-test fight-matrix-test combat-grid-test
 	./$(BUILD)/run_fall_test
 	nice -n 10 ./$(BUILD)/terrain_test
 	./$(BUILD)/world_test
@@ -1115,6 +1115,13 @@ fight-matrix-cover:
 fight-matrix: $(BUILD)/fight_matrix fight-matrix-cover
 	nice -n 10 ./$(BUILD)/fight_matrix
 	python3 tools/fightmatrix/before_after.py >/dev/null
+# Combat roles CR-0 (docs/briefs/cr0-gallery.md): the attack gallery (Godot, -- --arena=gallery) and the combat grid. `make combat-grid` runs every grid attack against
+# every creature of the weakness table (column per process, all cores but two, nice 10) and writes docs/evidence/combat-grid/grid.json, grid.jpg and grid.md.
+.PHONY: combat-grid combat-grid-test
+combat-grid: $(BUILD)/fight_matrix
+	python3 tools/combatgrid/grid.py
+combat-grid-test: $(BUILD)/fight_matrix
+	python3 tools/combatgrid/test_grid.py
 fight-matrix-test: $(BUILD)/fight_matrix
 	python3 tools/fightmatrix/test_cover.py
 	nice -n 10 ./$(BUILD)/fight_matrix --selftest

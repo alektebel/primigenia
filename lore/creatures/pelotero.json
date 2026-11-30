@@ -13,7 +13,9 @@
     "diet": "grama_de_ceniza stems, rondo dung, meadow detritus",
     "active": "day",
     "predators": [
-      "zancuilla"
+      "zancuilla",
+      "trampero",
+      "vinagron"
     ],
     "trophic": "decomposer",
     "role": "detritivore",

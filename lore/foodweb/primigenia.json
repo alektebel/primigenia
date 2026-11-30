@@ -29,15 +29,21 @@
       "level": "primary_consumer",
       "role": "grazer",
       "habitats": [
-        "highlands"
+        "highlands",
+        "tundra",
+        "cliffs"
       ],
       "eats": [
         "grama_de_ceniza",
-        "lengua_de_lava"
+        "lengua_de_lava",
+        "macolla_de_escarcha",
+        "salvisca"
       ],
       "new": false,
       "spawn": {
-        "highlands": 40.965
+        "highlands": 40.965,
+        "tundra": 23.354,
+        "cliffs": 23.364
       }
     },
     "coloso": {
@@ -91,7 +97,7 @@
       "new": false,
       "spawn": {
         "caves": 13.661,
-        "vents": 49.261
+        "vents": 49.237
       }
     },
     "corona": {
@@ -145,7 +151,7 @@
       ],
       "new": false,
       "spawn": {
-        "shallows": 2.231
+        "shallows": 1.487
       }
     },
     "brujula": {
@@ -163,8 +169,8 @@
       ],
       "new": false,
       "spawn": {
-        "shore": 1.366,
-        "shallows": 2.231
+        "shore": 1.024,
+        "shallows": 1.487
       }
     },
     "acechalunas": {
@@ -174,7 +180,8 @@
       "habitats": [
         "highlands",
         "forest",
-        "caves"
+        "caves",
+        "tundra"
       ],
       "eats": [
         "carrion",
@@ -186,9 +193,10 @@
       ],
       "new": false,
       "spawn": {
-        "forest": 1.968,
+        "forest": 0.984,
         "caves": 2.049,
-        "highlands": 4.097
+        "highlands": 4.097,
+        "tundra": 4.671
       }
     },
     "merodeador": {
@@ -208,7 +216,9 @@
         "carrion",
         "ecolumbre",
         "ciegotela",
-        "ojal"
+        "ojal",
+        "aguijon",
+        "tejedora"
       ],
       "new": false,
       "spawn": {
@@ -226,7 +236,9 @@
         "meadow",
         "spring",
         "shore",
-        "highlands"
+        "highlands",
+        "desert",
+        "cliffs"
       ],
       "eats": [
         "rondo",
@@ -234,14 +246,21 @@
         "zancuda",
         "babosa",
         "carrion",
-        "chispilla"
+        "chispilla",
+        "odrero",
+        "trampero",
+        "vinagron",
+        "aceitera",
+        "atalaya"
       ],
       "new": false,
       "spawn": {
         "meadow": 0.131,
         "shore": 0.41,
         "spring": 0.415,
-        "highlands": 0.137
+        "highlands": 0.137,
+        "desert": 0.467,
+        "cliffs": 0.467
       }
     },
     "espinodo": {
@@ -250,7 +269,8 @@
       "role": "mid_predator",
       "habitats": [
         "highlands",
-        "meadow"
+        "meadow",
+        "canyon"
       ],
       "eats": [
         "rondo",
@@ -258,12 +278,16 @@
         "zancuda",
         "babosa",
         "acechalunas",
-        "carrion"
+        "carrion",
+        "saltarroca",
+        "hondero",
+        "tejedora"
       ],
       "new": false,
       "spawn": {
         "meadow": 0.131,
-        "highlands": 0.137
+        "highlands": 0.137,
+        "canyon": 0.467
       }
     },
     "el_resoplido": {
@@ -283,7 +307,7 @@
       "spawn": {
         "caves": 0.615,
         "highlands": 0.615,
-        "vents": 1.478
+        "vents": 1.477
       }
     },
     "babosa": {
@@ -295,7 +319,10 @@
         "caves",
         "vents",
         "highlands",
-        "meadow"
+        "meadow",
+        "canyon",
+        "cliffs",
+        "desert"
       ],
       "eats": [
         "detritus",
@@ -312,7 +339,10 @@
         "forest": 19.679,
         "caves": 20.491,
         "highlands": 20.483,
-        "vents": 49.261
+        "vents": 49.237,
+        "desert": 23.354,
+        "canyon": 46.73,
+        "cliffs": 46.73
       }
     },
     "ecolumbre": {
@@ -609,12 +639,14 @@
       "level": "producer",
       "role": "photosynthetic",
       "habitats": [
-        "highlands"
+        "highlands",
+        "tundra"
       ],
       "eats": [],
       "new": false,
       "spawn": {
-        "highlands": 22.727
+        "highlands": 22.727,
+        "tundra": 33.334
       }
     },
     "salvisca": {
@@ -622,12 +654,14 @@
       "level": "producer",
       "role": "photosynthetic",
       "habitats": [
-        "shore"
+        "shore",
+        "cliffs"
       ],
       "eats": [],
       "new": false,
       "spawn": {
-        "shore": 50.0
+        "shore": 50.0,
+        "cliffs": 50.0
       }
     },
     "soga_de_dosel": {
@@ -762,7 +796,8 @@
       ],
       "eats": [
         "brujula",
-        "cuarteta"
+        "cuarteta",
+        "arponera"
       ],
       "new": true,
       "slot": "S11",
@@ -835,8 +870,8 @@
       "plan": "legs8plus",
       "activity": "night",
       "spawn": {
-        "shore": 40.964,
-        "shallows": 44.624
+        "shore": 40.966,
+        "shallows": 44.625
       }
     },
     "alfombrilla": {
@@ -867,7 +902,12 @@
       "level": "scavenger",
       "role": "scavenger",
       "habitats": [
-        "highlands"
+        "highlands",
+        "desert",
+        "canyon",
+        "tundra",
+        "cliffs",
+        "sky"
       ],
       "eats": [
         "carrion",
@@ -879,7 +919,12 @@
       "plan": "legs2",
       "activity": "day",
       "spawn": {
-        "highlands": 0.615
+        "highlands": 0.615,
+        "desert": 1.401,
+        "canyon": 1.402,
+        "tundra": 1.401,
+        "cliffs": 0.701,
+        "sky": 2.653
       }
     },
     "cegacima": {
@@ -887,14 +932,16 @@
       "level": "apex_predator",
       "role": "apex_predator",
       "habitats": [
-        "highlands"
+        "highlands",
+        "tundra"
       ],
       "eats": [
         "carrion",
         "zanco",
         "garfio",
         "alula",
-        "alariz"
+        "alariz",
+        "cierzo"
       ],
       "new": true,
       "slot": "S14",
@@ -902,7 +949,8 @@
       "plan": "legs2",
       "activity": "day",
       "spawn": {
-        "highlands": 0.041
+        "highlands": 0.041,
+        "tundra": 0.047
       }
     },
     "llorona": {
@@ -932,7 +980,8 @@
       "level": "secondary_consumer",
       "role": "insectivore",
       "habitats": [
-        "spring"
+        "spring",
+        "sky"
       ],
       "eats": [
         "alasucena"
@@ -943,7 +992,8 @@
       "plan": "legs4",
       "activity": "dawn_dusk",
       "spawn": {
-        "spring": 2.075
+        "spring": 2.075,
+        "sky": 8.842
       }
     },
     "alasucena": {
@@ -952,12 +1002,14 @@
       "role": "nectarivore",
       "habitats": [
         "meadow",
-        "spring"
+        "spring",
+        "sky"
       ],
       "eats": [
         "caramillo",
         "perlilla",
-        "velilla"
+        "velilla",
+        "plancton_de_aire"
       ],
       "new": true,
       "slot": "S03",
@@ -966,7 +1018,8 @@
       "activity": "dawn_dusk",
       "spawn": {
         "meadow": 7.871,
-        "spring": 13.831
+        "spring": 13.831,
+        "sky": 88.417
       }
     },
     "cascarudo": {
@@ -1075,7 +1128,8 @@
       "level": "scavenger",
       "role": "scavenger",
       "habitats": [
-        "shore"
+        "shore",
+        "cliffs"
       ],
       "eats": [
         "carrion",
@@ -1088,7 +1142,8 @@
       "plan": "legs8plus",
       "activity": "tidal",
       "spawn": {
-        "shore": 1.229
+        "shore": 1.229,
+        "cliffs": 0.701
       }
     },
     "pelotero": {
@@ -1097,7 +1152,8 @@
       "role": "detritivore",
       "habitats": [
         "meadow",
-        "spring"
+        "spring",
+        "desert"
       ],
       "eats": [
         "detritus",
@@ -1111,7 +1167,8 @@
       "activity": "day",
       "spawn": {
         "meadow": 19.677,
-        "spring": 41.494
+        "spring": 41.494,
+        "desert": 23.354
       }
     },
     "gusano_ceniza": {
@@ -1119,11 +1176,13 @@
       "level": "decomposer",
       "role": "detritivore",
       "habitats": [
-        "highlands"
+        "highlands",
+        "tundra"
       ],
       "eats": [
         "rodela_de_nieve",
-        "cicatriz_alta"
+        "cicatriz_alta",
+        "macolla_de_escarcha"
       ],
       "new": true,
       "slot": "S27",
@@ -1131,7 +1190,8 @@
       "plan": "legs0",
       "activity": "day",
       "spawn": {
-        "highlands": 20.483
+        "highlands": 20.483,
+        "tundra": 46.706
       }
     },
     "rastron": {
@@ -1151,7 +1211,7 @@
       "plan": "legs4",
       "activity": "night",
       "spawn": {
-        "shore": 1.366
+        "shore": 1.024
       }
     },
     "limosilla": {
@@ -1193,7 +1253,8 @@
         "sifon",
         "morrudo",
         "rastron",
-        "limosilla"
+        "limosilla",
+        "arponera"
       ],
       "new": true,
       "slot": "S13",
@@ -1244,7 +1305,7 @@
       "activity": "day",
       "spawn": {
         "meadow": 1.968,
-        "shore": 1.366
+        "shore": 1.024
       },
       "eats_chair": [
         "enterrador"
@@ -1331,13 +1392,19 @@
       "level": "producer",
       "role": "photosynthetic",
       "habitats": [
-        "highlands"
+        "highlands",
+        "canyon",
+        "cliffs",
+        "tundra"
       ],
       "eats": [],
       "new": true,
       "slot": "P05",
       "spawn": {
-        "highlands": 22.727
+        "highlands": 22.727,
+        "canyon": 50.0,
+        "tundra": 33.333,
+        "cliffs": 50.0
       }
     },
     "suspiro": {
@@ -1425,8 +1492,317 @@
       ],
       "new": true,
       "spawn": {
-        "forest": 1.968,
+        "forest": 0.984,
         "spring": 2.075
+      }
+    },
+    "tuna_de_sal": {
+      "kind": "plant",
+      "level": "producer",
+      "role": "photosynthetic",
+      "habitats": [
+        "desert"
+      ],
+      "eats": [],
+      "new": true,
+      "spawn": {
+        "desert": 100.0
+      }
+    },
+    "jara_de_risco": {
+      "kind": "plant",
+      "level": "producer",
+      "role": "photosynthetic",
+      "habitats": [
+        "canyon"
+      ],
+      "eats": [],
+      "new": true,
+      "spawn": {
+        "canyon": 50.0
+      }
+    },
+    "macolla_de_escarcha": {
+      "kind": "plant",
+      "level": "producer",
+      "role": "photosynthetic",
+      "habitats": [
+        "tundra"
+      ],
+      "eats": [],
+      "new": true,
+      "spawn": {
+        "tundra": 33.333
+      }
+    },
+    "plancton_de_aire": {
+      "kind": "plant",
+      "level": "producer",
+      "role": "photosynthetic",
+      "habitats": [
+        "sky"
+      ],
+      "eats": [],
+      "new": true,
+      "spawn": {
+        "sky": 100.0
+      }
+    },
+    "odrero": {
+      "kind": "creature",
+      "level": "primary_consumer",
+      "role": "grazer",
+      "habitats": [
+        "desert"
+      ],
+      "eats": [
+        "tuna_de_sal"
+      ],
+      "new": true,
+      "spawn": {
+        "desert": 46.707
+      }
+    },
+    "trampero": {
+      "kind": "creature",
+      "level": "secondary_consumer",
+      "role": "mid_predator",
+      "habitats": [
+        "desert"
+      ],
+      "eats": [
+        "odrero",
+        "pelotero",
+        "carrion"
+      ],
+      "new": true,
+      "spawn": {
+        "desert": 2.335
+      }
+    },
+    "vinagron": {
+      "kind": "creature",
+      "level": "secondary_consumer",
+      "role": "small_predator",
+      "habitats": [
+        "desert"
+      ],
+      "eats": [
+        "odrero",
+        "pelotero",
+        "carrion"
+      ],
+      "new": true,
+      "spawn": {
+        "desert": 2.335
+      }
+    },
+    "saltarroca": {
+      "kind": "creature",
+      "level": "primary_consumer",
+      "role": "grazer",
+      "habitats": [
+        "canyon"
+      ],
+      "eats": [
+        "jara_de_risco",
+        "cicatriz_alta"
+      ],
+      "new": true,
+      "spawn": {
+        "canyon": 46.729
+      }
+    },
+    "hondero": {
+      "kind": "creature",
+      "level": "secondary_consumer",
+      "role": "mid_predator",
+      "habitats": [
+        "canyon"
+      ],
+      "eats": [
+        "saltarroca",
+        "carrion"
+      ],
+      "new": true,
+      "spawn": {
+        "canyon": 2.336
+      }
+    },
+    "atalaya": {
+      "kind": "creature",
+      "level": "primary_consumer",
+      "role": "browser",
+      "habitats": [
+        "cliffs"
+      ],
+      "eats": [
+        "salvisca",
+        "cicatriz_alta"
+      ],
+      "new": true,
+      "spawn": {
+        "cliffs": 23.364
+      }
+    },
+    "aceitera": {
+      "kind": "creature",
+      "level": "secondary_consumer",
+      "role": "small_predator",
+      "habitats": [
+        "cliffs",
+        "shore"
+      ],
+      "eats": [
+        "garra_marea",
+        "lengua_de_marea",
+        "carrion"
+      ],
+      "new": true,
+      "spawn": {
+        "shore": 1.024,
+        "cliffs": 4.673
+      }
+    },
+    "lanudo": {
+      "kind": "creature",
+      "level": "primary_consumer",
+      "role": "grazer",
+      "habitats": [
+        "tundra"
+      ],
+      "eats": [
+        "macolla_de_escarcha",
+        "cicatriz_alta",
+        "rodela_de_nieve"
+      ],
+      "new": true,
+      "spawn": {
+        "tundra": 23.354
+      }
+    },
+    "cierzo": {
+      "kind": "creature",
+      "level": "tertiary_consumer",
+      "role": "mid_predator",
+      "habitats": [
+        "tundra"
+      ],
+      "eats": [
+        "lanudo",
+        "zanco",
+        "carrion"
+      ],
+      "new": true,
+      "spawn": {
+        "tundra": 0.467
+      }
+    },
+    "aguijon": {
+      "kind": "creature",
+      "level": "secondary_consumer",
+      "role": "small_predator",
+      "habitats": [
+        "forest"
+      ],
+      "eats": [
+        "alfombrilla",
+        "cenizuela",
+        "carrion"
+      ],
+      "new": true,
+      "spawn": {
+        "forest": 0.984
+      }
+    },
+    "tizon": {
+      "kind": "creature",
+      "level": "apex_predator",
+      "role": "apex_predator",
+      "habitats": [
+        "vents"
+      ],
+      "eats": [
+        "sosa",
+        "el_resoplido",
+        "carrion"
+      ],
+      "new": true,
+      "spawn": {
+        "vents": 0.049
+      }
+    },
+    "arponera": {
+      "kind": "creature",
+      "level": "secondary_consumer",
+      "role": "small_predator",
+      "habitats": [
+        "shallows"
+      ],
+      "eats": [
+        "hilachuela",
+        "sifon",
+        "corona",
+        "carrion"
+      ],
+      "new": true,
+      "spawn": {
+        "shallows": 1.487
+      }
+    },
+    "tragarenas": {
+      "kind": "creature",
+      "level": "apex_predator",
+      "role": "apex_predator",
+      "habitats": [
+        "desert"
+      ],
+      "eats": [
+        "odrero",
+        "trampero",
+        "vinagron",
+        "carrion"
+      ],
+      "new": true,
+      "spawn": {
+        "desert": 0.047
+      }
+    },
+    "globo": {
+      "kind": "creature",
+      "level": "apex_predator",
+      "role": "apex_predator",
+      "habitats": [
+        "sky"
+      ],
+      "eats": [
+        "alasucena",
+        "chispilla",
+        "carrion"
+      ],
+      "new": true,
+      "spawn": {
+        "sky": 0.088
+      }
+    },
+    "tejedora": {
+      "kind": "creature",
+      "level": "secondary_consumer",
+      "role": "mid_predator",
+      "habitats": [
+        "forest",
+        "canyon"
+      ],
+      "eats": [
+        "brincaniebla",
+        "alfombrilla",
+        "saltarroca",
+        "carrion"
+      ],
+      "new": true,
+      "spawn": {
+        "forest": 0.984,
+        "canyon": 2.336
       }
     }
   },
@@ -1439,7 +1815,12 @@
     "caves",
     "spring",
     "highlands",
-    "vents"
+    "vents",
+    "desert",
+    "canyon",
+    "tundra",
+    "cliffs",
+    "sky"
   ],
   "main_habitats": [
     "meadow",
@@ -1448,7 +1829,12 @@
     "shallows",
     "caves",
     "spring",
-    "highlands"
+    "highlands",
+    "desert",
+    "canyon",
+    "tundra",
+    "cliffs",
+    "sky"
   ],
   "resources": [
     "carrion",

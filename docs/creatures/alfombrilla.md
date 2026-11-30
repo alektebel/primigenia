@@ -9,7 +9,7 @@
 - **Habitat:** forest, meadow
 - **Diet:** Herbivore: soft leaf tissue of nieblon, paja_dulce, and musgo_faro.
 - **Active:** dawn and dusk
-- **Predators:** alula, mantohoja
+- **Predators:** alula, mantohoja, aguijon, tejedora
 
 ## Body
 

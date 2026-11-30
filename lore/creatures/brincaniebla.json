@@ -13,7 +13,8 @@
     "diet": "to be written",
     "active": "to be written",
     "predators": [
-      "alula"
+      "alula",
+      "tejedora"
     ],
     "trophic": "primary_consumer",
     "role": "browser"

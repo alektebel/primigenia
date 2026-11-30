@@ -25,6 +25,8 @@ const JournalView := preload("res://ui/journal_view.gd")
 const Onboarding := preload("res://ui/onboarding.gd")
 const LoadoutSheet := preload("res://ui/loadout_sheet.gd")
 const QuestCard := preload("res://ui/quest_card.gd")
+const InfoCard := preload("res://ui/info_card.gd")
+const KnownFacts := preload("res://ui/known_facts.gd")
 const DigChip := preload("res://ui/dig_chip.gd")
 const VerbBar := preload("res://ui/verb_bar.gd")
 const TargetMarker := preload("res://ui/target_marker.gd")
@@ -79,6 +81,8 @@ var marker                          # TargetMarker: red or green arrows on the l
 var nest_prompt                     # NestPrompt: "E: Edit creature" while inside the nest radius
 signal dig_pressed
 var quest_card                      # QuestCard: the task note, top-left (first-quest)
+var info_card                       # InfoCard: the targeted creature, top-left, in place of the task note
+var facts := KnownFacts.new()       # what the player knows per species (GDScript stand-in for the C journal facts)
 var loadout_abilities: Array = []   # the 4 hotbar entries of Attack mode once the stage knows the loadout
 var audio
 var camera: Camera3D
@@ -118,6 +122,8 @@ func _ready() -> void:
 	root.add_child(minimap)
 	quest_card = QuestCard.new()
 	root.add_child(quest_card)
+	info_card = InfoCard.new()
+	root.add_child(info_card)
 	dig_chip = DigChip.new()
 	root.add_child(dig_chip)
 	dig_chip.pressed.connect(func() -> void: dig_pressed.emit())
@@ -243,6 +249,7 @@ func select(info: Dictionary, open_menu: bool = true, menu_pos: Variant = null) 
 			g.loop_event.emit("select", {"id": int(info.get("id", -1)), "open_menu": open_menu})
 	selected = info
 	selections += 1
+	info_card.set_info(info, facts)
 	onboarding.notify("select")
 	note.set_info(info)
 	var carcass := int(info.get("carcass_meat", -1)) >= 0
@@ -266,10 +273,12 @@ func update_target(info: Dictionary) -> void:
 		return
 	selected.merge(info, true)
 	note.set_info(selected)
+	info_card.set_info(selected, facts)
 	ring.refuses = bool(selected.get("refuses", false))
 
 func clear_selection() -> void:
 	selected = {}
+	info_card.clear()
 	if ground_marks != null:
 		ground_marks.deselect()
 	ring.carcass = false
@@ -537,7 +546,9 @@ func _profile__process(dt: float) -> void:
 	nest_prompt.modulate.a = 1.0 if calm else 0.0
 	marker.visible = calm
 	stamina_ring.calm = calm
-	quest_card.hide_now = paused or journal.visible or stub.open or dying or loadout_panel.visible_open
+	var covered: bool = paused or journal.visible or stub.open or dying or loadout_panel.visible_open
+	info_card.hide_now = covered
+	quest_card.hide_now = covered or info_card.active()      # the creature card takes the Tasks card's place
 	if not selected.is_empty():
 		_track_ring()
 		petals.centre = ring.centre

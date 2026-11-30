@@ -10,7 +10,7 @@
 - **Diet:** Carnivore: Zanco, Rondo, carrion
 - **Active:** Day
 - **Predators:** none
-- **Prey:** zanco, garfio, alula, alariz
+- **Prey:** zanco, garfio, alula, alariz, cierzo
 
 ## Body
 

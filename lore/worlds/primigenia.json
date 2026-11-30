@@ -335,6 +335,17 @@
         "council": "planet drafts + peer reviews + astrobio referee; merged by opus",
         "canon_text": "tools/lore/council/primigenia_canon.md"
       }
+    },
+    {
+      "id": "F28",
+      "group": "geology",
+      "claim": "The dune sea: on the dry east side, wind-sorted tuff sand and salt crust form a dune field behind the arches and bays, damp where the tide-fed water table holds and dry on the crests; the desert and badlands around it hold the island's driest ground",
+      "justification": "The topography draft already has it; the council reviews of Tragarenas and the desert species said canon had no sand. Ash and tuff from the stratovolcano (F7) weather to loose sand that wind sorts (F19), and the rain shadow (F18) dries the east side; the tide (F13) keeps the sand behind the bays damp. Added by DESIGN A199.",
+      "status": "active",
+      "provenance": {
+        "council": "owner decision A199 (2026-11-28)",
+        "canon_text": "docs/DESIGN.md A199"
+      }
     }
   ],
   "changelog": [
@@ -342,6 +353,11 @@
       "date": "2026-11-18",
       "who": "opus",
       "what": "approved planet canon F1-F27 (tools/lore/council/primigenia_canon.md) replaces the draft facts"
+    },
+    {
+      "date": "2026-11-28",
+      "who": "Claude (Sonnet 5.5)",
+      "what": "F28 added: the dune sea joins the planet canon (DESIGN A199)"
     }
   ]
 }

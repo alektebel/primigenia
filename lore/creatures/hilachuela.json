@@ -13,7 +13,8 @@
     "diet": "cinta_de_marea, drifting carcass particles, plankton",
     "active": "Dawn, dusk",
     "predators": [
-      "cuarteta"
+      "cuarteta",
+      "arponera"
     ],
     "trophic": "primary_consumer",
     "role": "filter_feeder"

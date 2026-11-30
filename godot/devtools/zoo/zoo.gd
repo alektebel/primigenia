@@ -18,6 +18,7 @@ const Course := preload("res://devtools/zoo/zoo_course.gd")
 var morph_ids: Array = []
 var course_name := "all"
 var repeat := true
+var sprint := false              # true: Shift held (C run flag, ~9 m/s); false: the default run (~6 m/s)
 var run_speed := 1.0             # > 1: the default gait (a run, CP_STAGE_VERSION 5); 1 or less: the walk gait (Alt). The old visual speed-up (StageWorld.vis_speed) is gone: C runs at the real speed.
 var auto_build := true           # tests build by hand
 var with_visuals := true         # tests turn the meshes and the rigs off
@@ -100,7 +101,7 @@ func build() -> void:
 			"steps": Course.course(course_name, x0), "si": -1, "t": 0, "laps": 0, "host": null, "label": null, "ground": ground}
 		sw.after_tick = func(state: Dictionary) -> void: _on_tick(r, state)
 		# the C gait byte resets when the body falls or fights, and a course order is sent once: every other tick carries the gait again (CONTINUE keeps the order)
-		sw.input_provider = func() -> Dictionary: return {"verb": 0, "run": 0, "walk": 1} if run_speed <= 1.0 else {"verb": 0, "run": 0}
+		sw.input_provider = func() -> Dictionary: return {"verb": 0, "run": 0, "walk": 1} if run_speed <= 1.0 else {"verb": 0, "run": 1 if sprint else 0}
 		if with_visuals:
 			var host := ActorHost.new()
 			host.name = "Host_%s" % id

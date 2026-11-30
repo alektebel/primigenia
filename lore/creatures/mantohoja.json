@@ -13,7 +13,8 @@
     "diet": "leaf_insect_nymphs",
     "active": "day",
     "predators": [
-      "acechalunas"
+      "acechalunas",
+      "ojal"
     ],
     "trophic": "parasite",
     "role": "parasitoid",

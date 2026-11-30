@@ -48,6 +48,9 @@ const CLIMATE_SPACINGS := [8.0, 14.0, 20.0, 40.0]
 const TRUNK_STRIDE := 5
 const TRUNK_IDS := {1: "nieblon", 2: "madre_de_agua"}
 
+# Lore plants that are not placed on the ground and have no recipe: a drifting layer of the sky food web (zero height, no mesh).
+const AIRBORNE := ["plancton_de_aire"]
+
 static func recipes() -> Array:
 	return JSON.parse_string(FileAccess.get_file_as_string(RECIPES))
 

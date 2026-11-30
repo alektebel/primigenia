@@ -13,7 +13,8 @@
     "diet": "Carrion, detritus, drifting carcass particles, salt spray, small benthic invertebrates",
     "active": "Tidal cycle; feeds during low tide on exposed wrack and during high tide in shallow spray.",
     "predators": [
-      "rastron"
+      "rastron",
+      "aceitera"
     ],
     "trophic": "scavenger",
     "role": "scavenger"
