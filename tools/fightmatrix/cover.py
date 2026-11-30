@@ -148,8 +148,8 @@ def build_fight(c, hand=None):
     if friend:
         used_standins.append("friend")
     needs_c = ""
-    if n_foes > 1:
-        needs_c = "needs C: %d wild fighters at once (the C fight takes one wild fighter, stage_world.c fight())" % n_foes
+    if n_foes > 4:   # CR-1: the C fight takes up to 4 wild fighters at once (setup.multi, core/src/stage_fight.c)
+        needs_c = "needs C: %d wild fighters at once (the C fight takes 4 wild fighters, stage_world.c fight())" % n_foes
     if rdef.get("needs_c"):
         needs_c = "needs C: " + rdef["needs_c"].replace("needs C: ", "")
     tier = hand["tier"] if hand and "tier" in hand else tier_of({"size": z, "role": c["role"], "situation": s, "teams": t}, allies)

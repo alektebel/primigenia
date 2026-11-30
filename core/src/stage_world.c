@@ -1216,7 +1216,7 @@ static void foe_recruit(CpStageWorld *w){
         if(cp_stage_foe_slot(w,i)>=0||i==w->active||creature_is_dead(e)||(f->gone>>i&1u))continue;
         const int queued=(int)(f->queue>>i&1u);
         if(cp_stage_pack_slot(w,i)>=0||cp_stage_family(w,i)||e->hp<=0||e->returning||w->social.c[i].bonded||w->social.c[i].calm_ticks>0)continue;
-        if(CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TIMID||cp_stage_creature_hidden(w,i)||cp_stage_song_holds(w,i))continue;
+        if((CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TIMID&&!w->setup.group[i])||cp_stage_creature_hidden(w,i)||cp_stage_song_holds(w,i))continue;   /* a timid species flees the fight, unless the setup put it in the group on purpose */
         if(w->nests.used&&cp_stage_nest_fleeing(w,i))continue;
         const float d=dist(e,&w->player);
         int ingroup=0;

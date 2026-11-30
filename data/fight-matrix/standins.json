@@ -184,8 +184,7 @@
    "hp_mult": 0.25,
    "speed_mult": 1.0,
    "parts": {},
-   "bodies": 4,
-   "needs_c": "four wild fighters at once: the C fight takes one wild fighter (stage_world.c fight())"
+   "bodies": 4
   }
  },
  "radius_min_cm": 40,

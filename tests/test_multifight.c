@@ -291,14 +291,15 @@ static void cost(void){
         (void)nfr;
         /* fighters = 1 + foes + friends: 2 = 1v1, 4 = 1+2+1, 6 = 1+3+2, 8 = 1+4+3 */
         const int fr=c==0?0:c==1?1:c==2?2:3;
-        double total=0;long ticks=0;double worst=0;
+        double total=0;long ticks=0;double worst=0;static double dts[20000];
         for(uint32_t seed=1;seed<=12;seed++){
             CpStageSetup su;cp_stage_setup_default(&su,seed);
             su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.n=nfoe+fr;su.multi=1;su.player.hp=100000;
             for(int i=0;i<su.n;i++){
                 const int foe=i<nfoe;
                 const float a=.7f*(float)i,r=foe?6.f+.8f*(float)i:4.f+(float)(i-nfoe),px=(foe?1.f:-1.f)*r*cosf(a),pz=r*sinf(a);
-                su.wild[i]=(CpStageSpawn){.x=px,.z=pz,.home_x=px,.home_z=pz,.species=ESPINODO,.bot=-1,.profile=CP_STAGE_SPECIES[ESPINODO].profile};
+                {const int sp=foe?GARFIO:ESPINODO;   /* a friend of the foes' own species would not help (A108) */
+                su.wild[i]=(CpStageSpawn){.x=px,.z=pz,.home_x=px,.home_z=pz,.species=sp,.bot=-1,.profile=CP_STAGE_SPECIES[sp].profile};}
                 if(foe)su.group[i]=1;
             }
             assert(cp_stage_reset(&w,&su)==0);w.grace_until=1;
@@ -313,11 +314,15 @@ static void cost(void){
                 const double dt=now_s()-t0;
                 if(w.active<0)break;
                 if(w.combat.tick<60)continue;   /* the full roster is in */
+                if(w.combat.n<1+nfoe+fr)printf("  cost setup: n %d want %d foes %d friends %d tick %d\n",w.combat.n,1+nfoe+fr,fighting(&w),fr,w.combat.tick);
                 assert(w.combat.n>=1+nfoe+fr);
+                if(ticks<20000)dts[ticks]=dt;
                 total+=dt;ticks++;if(dt>worst)worst=dt;
             }
         }
-        printf("  COST fighters=%d: mean %.2f us per stage tick, worst %.1f us (%ld ticks)\n",1+nfoe+fr,ticks?total/(double)ticks*1e6:0.0,worst*1e6,ticks);
+        const long nn=ticks<20000?ticks:20000;
+        for(long a=1;a<nn;a++){const double v=dts[a];long b=a-1;while(b>=0&&dts[b]>v){dts[b+1]=dts[b];b--;}dts[b+1]=v;}
+        printf("  COST fighters=%d: mean %.2f us per stage tick, p95 %.1f us, worst %.1f us (%ld ticks)\n",1+nfoe+fr,ticks?total/(double)ticks*1e6:0.0,nn?dts[nn*95/100]*1e6:0.0,worst*1e6,ticks);
         if(c==3)assert(ticks>1000&&total/(double)ticks<50e-6);
     }
     PASS("the stage tick with 8 fighters stays under 50 us mean");

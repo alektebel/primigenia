@@ -208,6 +208,7 @@ static int build_fight(CpStageWorld *w,const Fight *f,uint32_t seed){
         const FoeSpec *e=&f->foe[i];
         su.wild[i]=(CpStageSpawn){.x=e->x,.z=e->z,.home_x=e->x,.home_z=e->z,.species=e->species,.bot=e->bot,.profile=e->prof};
     }
+    if(f->n_foes>1){su.multi=1;for(int i=0;i<f->n_foes;i++)su.group[i]=1;}   /* CR-1: a scenario with several foes is one group in one multi-fighter fight */
     add_wall(&su);
     add_family(&su,f->siblings,&f->player);
     if(cp_stage_reset(w,&su))return -1;
@@ -290,24 +291,31 @@ static void bot_input(PBot *b,const CpStageWorld *w,int n_foes,CpStageInput *in,
     if(b->kind==B_MASHER){in_attack(in,w->active+1,engage);return;}
     const CpCombatCreature *me=&w->combat.c[0],*foe=&w->combat.c[1];
     const float gap=surf_gap(w);
+    /* CR-1: with several foes the tell that matters is the one aimed at the player, whichever foe throws it */
+    const CpCombatCreature *wf=foe;
+    for(int ci=2;ci<w->combat.n&&!is_visible_windup(foe,b->kind==B_SKILLED?2:3);ci++){
+        const CpCombatCreature *o=&w->combat.c[ci];
+        if(o->alive&&o->team==foe->team&&o->verb_target==0&&is_visible_windup(o,3)){wf=o;break;}
+    }
+    const float wgap=wf==foe?gap:hypotf(wf->x-me->x,wf->y-me->y)-cp_combat_body_radius(&me->prof)-cp_combat_body_radius(&wf->prof);
     const int skilled=b->kind==B_SKILLED;
     const int react=skilled?2:3;
     /* a retreat for the skilled bot: under 30 % hp with the foe still above half */
     if(skilled&&me->hp<0.3f*me->prof.hp&&foe->hp>0.5f*foe->prof.hp){in_heading(in,w,w->active,-1,0,1);*run=1;return;}
     /* the skilled bot guards a short melee wind-up it can see (a bite is 3 ticks: only 150 ms of reaction is fast enough) */
-    if(skilled&&is_visible_windup(foe,react)&&(me->phase==CB_PH_IDLE||me->move==CB_MOVE_NONE)&&me->move!=CB_GUARD&&cp_combat_part_level(&me->prof,CB_PART_GUARD)>0){
-        const CpCombatMove *fm=&CP_COMBAT_MOVES[foe->move];
-        if(!(fm->flags&(CB_F_RANGED|CB_F_DASH))&&gap<=fm->reach+0.8f&&foe->move!=CB_ROAR&&foe->move!=CB_STOMP){
-            if(b->last_wind_tick!=w->combat.tick-foe->ptick){b->last_wind_tick=w->combat.tick-foe->ptick;b->dodge_roll_done=(int)(rnd(b)%100)<95;}
+    if(skilled&&is_visible_windup(wf,react)&&(me->phase==CB_PH_IDLE||me->move==CB_MOVE_NONE)&&me->move!=CB_GUARD&&cp_combat_part_level(&me->prof,CB_PART_GUARD)>0){
+        const CpCombatMove *fm=&CP_COMBAT_MOVES[wf->move];
+        if(!(fm->flags&(CB_F_RANGED|CB_F_DASH))&&wgap<=fm->reach+0.8f&&wf->move!=CB_ROAR&&wf->move!=CB_STOMP){
+            if(b->last_wind_tick!=w->combat.tick-wf->ptick){b->last_wind_tick=w->combat.tick-wf->ptick;b->dodge_roll_done=(int)(rnd(b)%100)<95;}
             if(b->dodge_roll_done){memset(in,0,sizeof *in);in->verb=CP_STAGE_GUARD;return;}
         }
     }
     /* dodge a visible wind-up (the decent bot 60 % of the time after 250 ms, the skilled one 95 % after 150 ms) */
-    if(is_visible_windup(foe,react)&&me->move!=CB_DODGE&&(me->phase==CB_PH_IDLE||me->move==CB_MOVE_NONE)){
-        const CpCombatMove *fm=&CP_COMBAT_MOVES[foe->move];
+    if(is_visible_windup(wf,react)&&me->move!=CB_DODGE&&(me->phase==CB_PH_IDLE||me->move==CB_MOVE_NONE)){
+        const CpCombatMove *fm=&CP_COMBAT_MOVES[wf->move];
         const float reach=(fm->flags&CB_F_RANGED)?20.f:fm->reach+1.5f;
-        if(gap<=reach){
-            if(b->last_wind_tick!=w->combat.tick-foe->ptick){b->last_wind_tick=w->combat.tick-foe->ptick;b->dodge_roll_done=(int)(rnd(b)%100)<(skilled?95:60);}
+        if(wgap<=reach){
+            if(b->last_wind_tick!=w->combat.tick-wf->ptick){b->last_wind_tick=w->combat.tick-wf->ptick;b->dodge_roll_done=(int)(rnd(b)%100)<(skilled?95:60);}
             if(b->dodge_roll_done){memset(in,0,sizeof *in);in->verb=CP_STAGE_DODGE;in->dir=(b->dodge_alt++&1)?2:6;return;}
         }
     }
@@ -350,6 +358,7 @@ typedef struct {
     int stuck;
     int ep_n,ep_flag,ep_push,ep_back,ep_over,ep_flee,ep_fear,ep_dodge,ep_step;   /* attack-order episodes; flagged (gap grew, no damage, foe not running away); by cause; ep_flee = the foe was fleeing (not the bug) */
     int moves_started;
+    int mf_ticks,mf_over,mf_gaps,mf_max,mf_joined,mf_left;   /* CR-1 multi-fighter fights: fight ticks, ticks with more than 2 wind-ups on the player, wind-up starts closer than 0.4 s, most foes at once, joins, leaves */
     int hits_flee,fl_orders,fl_hit,flee_ticks;   /* play-1128 00ee08: hits the player landed on a fleeing foe; attack orders given while the foe fled, and how many of them hit; ticks the foe fled */
     uint64_t hash;
 } Run;
@@ -387,7 +396,7 @@ static void run_fight(const Fight *f,int bot,uint32_t seed,Run *r,int trace){
     PBot b;memset(&b,0,sizeof b);b.kind=bot;b.rs=seed*2654435761u+(uint32_t)bot*977u+13u;b.last_wind_tick=-99;
     Ep ep;memset(&ep,0,sizeof ep);
     StuckWatch sw;memset(&sw,0,sizeof sw);
-    int prev_move=CB_MOVE_NONE,prev_foe_move=CB_MOVE_NONE,prev_foe_phase=0;
+    int prev_move=CB_MOVE_NONE,prev_foe_move=CB_MOVE_NONE,prev_foe_phase=0,prev_tok=0;
     int ended=0,away_ticks=0;
     for(int t=0;t<MAX_TICKS&&!ended;t++){
         CpStageInput in;int run=0;
@@ -402,6 +411,8 @@ static void run_fight(const Fight *f,int bot,uint32_t seed,Run *r,int trace){
         float dealt=0;
         for(uint32_t e=ev0;e<W.ev_total;e++){
             const CpStageEvent *ev=&W.events[e%CP_STAGE_MAX_EVENTS];
+            if(ev->type==CP_STAGE_EV_FOE_JOINED)r->mf_joined++;
+            if(ev->type==CP_STAGE_EV_FOE_LEFT)r->mf_left++;
             if(ev->type==CP_STAGE_EV_HIT){
                 if(ev->by==0){r->hits_given++;r->dmg_given+=ev->value;dealt+=ev->value;if(foe_fleeing)r->hits_flee++;}
                 else if(ev->target==0){r->hits_taken++;r->dmg_taken+=ev->value;}
@@ -421,6 +432,17 @@ static void run_fight(const Fight *f,int bot,uint32_t seed,Run *r,int trace){
                 if(faced&&c->plen>=3)r->wind_visible++;
             }
             prev_foe_move=c->move;prev_foe_phase=c->phase;
+            if(W.fight.used){   /* CR-1: the pile-on and the tell spacing, read from the combat world */
+                int on=0,foes=0;
+                for(int ci=1;ci<W.combat.n;ci++){
+                    const CpCombatCreature *o=&W.combat.c[ci];
+                    if(!o->alive||o->team!=1)continue;
+                    foes++;
+                    if(o->phase==CB_PH_WINDUP&&o->move>=0&&!(CP_COMBAT_MOVES[o->move].flags&(CB_F_SELF|CB_F_GUARD))&&o->verb_target==0)on++;
+                }
+                r->mf_ticks++;if(on>2)r->mf_over++;if(foes>r->mf_max)r->mf_max=foes;
+                if(W.combat.tok_last[0]&&W.combat.tok_last[0]!=prev_tok){if(prev_tok&&W.combat.tok_last[0]-prev_tok<CB_TOK_SPACING)r->mf_gaps++;prev_tok=W.combat.tok_last[0];}
+            }
             /* the owner's bug: an attack order (the standing ATTACK of the arena) that ends with the gap grown and no damage dealt */
             const int p_attacking=ordered_attack&&was_active;
             if(p_attacking&&!ep.open){
@@ -496,6 +518,7 @@ typedef struct {
     long winds[B_COUNT],wind_ticks[B_COUNT],wind_faced[B_COUNT],wind_visible[B_COUNT];
     long ep_n[B_COUNT],ep_flag[B_COUNT],ep_push[B_COUNT],ep_back[B_COUNT],ep_over[B_COUNT],ep_flee[B_COUNT],ep_fear[B_COUNT],ep_dodge[B_COUNT],ep_step[B_COUNT];int runs_with_flag[B_COUNT];
     long hits_flee[B_COUNT],fl_orders[B_COUNT],fl_hit[B_COUNT],flee_ticks[B_COUNT];
+    long mf_ticks[B_COUNT],mf_over[B_COUNT],mf_gaps[B_COUNT],mf_joined[B_COUNT],mf_left[B_COUNT];int mf_max[B_COUNT];
     uint64_t hash;
 } Stats;
 typedef struct {
@@ -522,6 +545,7 @@ static void stats_add(Stats *s,int bt,const Run *r){
     s->winds[bt]+=r->winds;s->wind_ticks[bt]+=r->wind_ticks;s->wind_faced[bt]+=r->wind_faced;s->wind_visible[bt]+=r->wind_visible;
     s->ep_n[bt]+=r->ep_n;s->ep_flag[bt]+=r->ep_flag;s->ep_push[bt]+=r->ep_push;s->ep_back[bt]+=r->ep_back;s->ep_over[bt]+=r->ep_over;s->ep_flee[bt]+=r->ep_flee;s->ep_fear[bt]+=r->ep_fear;s->ep_dodge[bt]+=r->ep_dodge;s->ep_step[bt]+=r->ep_step;
     s->hits_flee[bt]+=r->hits_flee;s->fl_orders[bt]+=r->fl_orders;s->fl_hit[bt]+=r->fl_hit;s->flee_ticks[bt]+=r->flee_ticks;
+    s->mf_ticks[bt]+=r->mf_ticks;s->mf_over[bt]+=r->mf_over;s->mf_gaps[bt]+=r->mf_gaps;s->mf_joined[bt]+=r->mf_joined;s->mf_left[bt]+=r->mf_left;if(r->mf_max>s->mf_max[bt])s->mf_max[bt]=r->mf_max;
     if(r->ep_flag)s->runs_with_flag[bt]++;
 }
 static int cmp_int(const void *a,const void *b){return *(const int *)a-*(const int *)b;}
@@ -750,12 +774,14 @@ static void emit_bot(FILE *o,const Stats *s,int b,const Verdict *v){
     fprintf(o,"\"%s\":{\"runs\":%d,\"win_pct\":%.1f,\"death_pct\":%.1f,\"escape_pct\":%.1f,\"median_fight_s\":%.1f,\"mean_fight_s\":%.1f,\"contact_pct\":%.1f,"
         "\"hits_given\":%.2f,\"hits_taken\":%.2f,\"dmg_given\":%.1f,\"dmg_taken\":%.1f,\"mean_gap_m\":%.2f,\"min_gap_m\":%.2f,"
         "\"windups\":%ld,\"windup_ticks_mean\":%.2f,\"windup_faced_pct\":%.1f,\"windup_visible_pct\":%.1f,"
-        "\"attack_orders\":%ld,\"push_orders_foe_fleeing\":%ld,\"push_explained_fear\":%ld,\"push_explained_foe_dodge\":%ld,\"push_explained_foe_step\":%ld,\"push_orders\":%ld,\"push_foe\":%ld,\"push_player_back\":%ld,\"push_overshoot\":%ld,\"runs_with_push\":%d,\"hits_on_fleeing\":%ld,\"orders_on_fleeing\":%ld,\"orders_on_fleeing_hit\":%ld,\"fleeing_ticks\":%ld}",
+        "\"attack_orders\":%ld,\"push_orders_foe_fleeing\":%ld,\"push_explained_fear\":%ld,\"push_explained_foe_dodge\":%ld,\"push_explained_foe_step\":%ld,\"push_orders\":%ld,\"push_foe\":%ld,\"push_player_back\":%ld,\"push_overshoot\":%ld,\"runs_with_push\":%d,\"hits_on_fleeing\":%ld,\"orders_on_fleeing\":%ld,\"orders_on_fleeing_hit\":%ld,\"fleeing_ticks\":%ld",
         BOT_NAME[b],n,v->win[b],pct(s->deaths[b],n),pct(s->escapes[b],n),s->dur_med[b]/10.0,s->dur_n[b]?s->dur_sum[b]/s->dur_n[b]/10.0:0.0,pct(s->contact[b],n),
         n?(double)s->hits_given[b]/n:0.0,n?(double)s->hits_taken[b]/n:0.0,n?s->dmg_given[b]/n:0.0,n?s->dmg_taken[b]/n:0.0,
         s->gap_n[b]?s->gap_sum[b]/(double)s->gap_n[b]:0.0,s->gap_min[b]>1e8f?0.0:(double)s->gap_min[b],
         s->winds[b],s->winds[b]?(double)s->wind_ticks[b]/(double)s->winds[b]:0.0,s->winds[b]?100.0*s->wind_faced[b]/(double)s->winds[b]:0.0,s->winds[b]?100.0*s->wind_visible[b]/(double)s->winds[b]:0.0,
         s->ep_n[b],s->ep_flee[b],s->ep_fear[b],s->ep_dodge[b],s->ep_step[b],s->ep_flag[b],s->ep_push[b],s->ep_back[b],s->ep_over[b],s->runs_with_flag[b],s->hits_flee[b],s->fl_orders[b],s->fl_hit[b],s->flee_ticks[b]);
+    if(s->mf_ticks[b])fprintf(o,",\"multi\":{\"fight_ticks\":%ld,\"pile_over_2_pct\":%.2f,\"spacing_breaks\":%ld,\"max_foes\":%d,\"joins_per_run\":%.2f,\"leaves_per_run\":%.2f}",s->mf_ticks[b],100.0*(double)s->mf_over[b]/(double)s->mf_ticks[b],s->mf_gaps[b],s->mf_max[b],(double)s->mf_joined[b]/n,(double)s->mf_left[b]/n);
+    fputc('}',o);
 }
 static int push_scenario(const Stats *s){   /* the owner's bug shows in this scenario: attack orders that ended with the gap grown and no damage */
     long flag=0;int runs=0,n=0;
@@ -809,7 +835,7 @@ static void write_md(const char *path,FightRes *fr,int nf,SocialRes *sr,int ns,i
     fprintf(o,"Made by `make fight-matrix` (apps/fight_matrix.c) on the C stage world: %d seeds per bot, 4 bots (masher, decent, skilled, escape), %.0f s on the CPU. "
         "Same orders as the arenas (standing ATTACK, face-off headings, dodges), no Godot. Scenarios: `data/fight-matrix/scenarios.json`. Machine-readable: `prepass.json`.\n\n",seeds,secs);
     fprintf(o,"## Summary\n\n");
-    fprintf(o,"- Fight scenarios: **%d** (%d run on the C core, **%d need C** and are skipped, %d carry a STAND-IN).\n",nf,ran,needs,stand);
+    fprintf(o,"- Fight scenarios: **%d** (%d run on the C core, **%d need C**, %d carry a STAND-IN; up to 4 wild foes at once since CR-1).\n",nf,ran,needs,stand);
     fprintf(o,"- Dropped by the filters (never reach the owner): **%d** of %d.\n",drop,ran);
     fprintf(o,"- Tier mismatches among the %d kept: **%d**. A mismatch is reported, not tuned.\n",ran-drop,tier_bad);
     fprintf(o,"- **\"Attack pushes the foe away instead of hitting\"** (an attack order of the masher, decent or skilled bot that ends with the gap grown by 1 m or more and no damage dealt): "
@@ -850,6 +876,20 @@ static void write_md(const char *path,FightRes *fr,int nf,SocialRes *sr,int ns,i
         for(int b=0;b<B_ESCAPE;b++){o1+=r->s.fl_orders[b];h1+=r->s.fl_hit[b];hf+=r->s.hits_flee[b];ft+=r->s.flee_ticks[b];}
         if(!ft)continue;
         fprintf(o,"| %s | %ld | %ld | %ld | %ld | %.1f |\n",r->f.id,o1,h1,hf,ft,r->v.med_s);
+    }
+    {
+        int any=0;
+        for(int i=0;i<nf;i++)if(fr[i].ran&&fr[i].s.mf_ticks[B_DECENT])any=1;
+        if(any){
+            fprintf(o,"\n## Several wild fighters at once (CR-1; decent bot unless marked)\n\nOne fight, up to 4 foes (the group of the scenario), the player and its siblings. Pile-on: ticks with more than 2 wind-ups aimed at the player at once (plan 5.2: at most 1 %% of ticks). Spacing breaks: wind-up starts on the player closer than 0.4 s (must be 0). Joins and leaves are per run.\n\n| id | foes | most foes at once | pile-on over 2 %% of ticks | spacing breaks | joins | leaves | decent win | skilled win | masher win |\n|---|---|---|---|---|---|---|---|---|---|\n");
+            for(int i=0;i<nf;i++){
+                const FightRes *r=&fr[i];if(!r->ran||!r->s.mf_ticks[B_DECENT])continue;
+                const Stats *s=&r->s;long ov=0,tk=0,gp=0;int mx=0;
+                for(int b=0;b<B_COUNT;b++){ov+=s->mf_over[b];tk+=s->mf_ticks[b];gp+=s->mf_gaps[b];if(s->mf_max[b]>mx)mx=s->mf_max[b];}
+                fprintf(o,"| %s | %d | %d | %.2f | %ld | %.2f | %.2f | %.0f%% | %.0f%% | %.0f%% |\n",r->f.id,r->f.n_foes,mx,tk?100.0*(double)ov/(double)tk:0.0,gp,
+                    s->runs[B_DECENT]?(double)s->mf_joined[B_DECENT]/s->runs[B_DECENT]:0.0,s->runs[B_DECENT]?(double)s->mf_left[B_DECENT]/s->runs[B_DECENT]:0.0,r->v.win[B_DECENT],r->v.win[B_SKILLED],r->v.win[B_MASHER]);
+            }
+        }
     }
     fprintf(o,"\n## Social scenarios (song arena)\n\nPass condition: the chain ends as intended (bonded, joined, or refused with the right reason). Sequence: approach (walk, run, bite), befriend (echo song or gift), then U (kin, bonded non-kin, send home and recruit again). "
         "Only Rondo sings (stage_song.c); a gift has no key in the Godot arena yet, so gift scenarios are watch-only there.\n\n| id | scenario | intended | got | pass %% | act intended | act got | mean s | status |\n|---|---|---|---|---|---|---|---|---|\n");
@@ -950,7 +990,7 @@ int main(int argc,char **argv){
     for(int i=0;i<nf;i++){
         FightRes *r=&fr[i];
         if(only&&strcmp(only,r->f.id))continue;
-        if(r->f.needs_c[0]){r->ran=0;continue;}
+        if(r->f.n_foes>CP_FIGHT_FOES){r->ran=0;continue;}   /* CR-1: up to 4 wild foes run; the 19 scenarios that needed C do now */
         int seeds=seeds_cap>0?seeds_cap:r->f.seeds;if(seeds>seeds_used)seeds_used=seeds;
         run_scenario(&r->f,seeds,&r->s);judge(&r->f,&r->s,&r->v);r->ran=1;
         fprintf(stderr,"%s %-9s decent %3.0f%% skilled %3.0f%% masher %3.0f%% escape %3.0f%% med %.1fs drop '%s' measured %s push-orders %ld/%ld\n",r->f.id,r->f.tier,r->v.win[B_DECENT],r->v.win[B_SKILLED],r->v.win[B_MASHER],
