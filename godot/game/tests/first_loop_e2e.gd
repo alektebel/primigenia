@@ -118,6 +118,8 @@ func _run() -> void:
 	await _loop_break_nest()
 	if loop_order == "nest_first":
 		await _loop_befriend()
+	await _loop_second_friend()
+	await _loop_meal()
 	await _loop_evolve()
 	game.stage.paused = true
 	check(game.stage.log_debug.is_empty(), "play uses no debug operations")
@@ -320,9 +322,9 @@ static func fight_verb(player: Dictionary, foe: Dictionary) -> int:
 ## fighters that keep pressing stand 17 m apart for 5000 ticks) and lets the stamina come back before the next bite.
 func _fight_catching_breath() -> void:
 	var f0 := tick()
-	game.stage.timescale = 1.0
+	game.stage.timescale = minf(TIMESCALE, 4.0)
 	sui._pending_attack = null
-	while int(state().active) >= 0 and tick() - f0 < 900:
+	while int(state().active) >= 0 and tick() - f0 < 900 and not lineage_over(state().parts):
 		if capture_long_fight and tick() - f0 >= 300:
 			game.stage.paused = true
 			var snapshot := FileAccess.open("/tmp/fl3-stall.cpstate", FileAccess.WRITE)
@@ -368,6 +370,9 @@ func _fight_catching_breath() -> void:
 
 	game.stage.timescale = TIMESCALE
 
+func _fight_out(_start: int) -> void:
+	await _fight_catching_breath()
+
 func _mound() -> Dictionary:
 	for n in state().get("nests", []):
 		if int(n.id) == 3202:
@@ -380,100 +385,117 @@ func _grazer_nest() -> Dictionary:
 			return n
 	return {}
 
-func _loop_befriend() -> void:
+# Both friends earn their own reed/call sequence. Re-approach the live leader
+# after a raid/scatter instead of waiting at an obsolete click destination.
+func _loop_befriend(second := false) -> void:
 	var n := _grazer_nest()
 	if not check(not n.is_empty(), "grazer nest exists"):
 		return
 	var leader := int(n.leader)
-	var beats := [-1, -1, -1]
-	# Walk only: a sprint within 15m deliberately scatters the herd.
+	var existing: Array = n.members.filter(func(id): return bool(ent(int(id)).bonded))
+	if second and existing.is_empty():
+		return
 	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "run": false, "sprint": false, "walk": true}
-	await walk_to(Vector2(float(ent(leader).x), float(ent(leader).z)), 6.0, 3000)
+	if second or loop_order == "nest_first":
+		# The HOME corridor is the dry route around the knoll between hollows.
+		# Cancel the last fight/recruit intent before giving new ground clicks.
+		sui.cancel_verb()
+		island.player_input.keys_override.walk = false
+		await walk_to(island._nest, 8.0, 900)
+		await walk_to(Vector2(float(ent(leader).x), float(ent(leader).z)), 18.0, 1800)
+		island.player_input.keys_override.walk = true
 	var started := tick()
-	while tick() - started < 1200 and int(_grazer_nest().beat) < 1:
+	while tick() - started < 1800:
+		n = _grazer_nest()
+		if int(n.beat) >= 1 and int(n.scatter_t) == 0:
+			break
+		await walk_to(Vector2(float(ent(leader).x), float(ent(leader).z)), 5.0, 60)
 		await frames(3)
-	if not check(int(_grazer_nest().beat) == 1, "beat1 quiet approach"):
-		return
-	beats[0] = tick()
 	n = _grazer_nest()
-	await walk_to(Vector2(float(n.food_x), float(n.food_z)), 1.5, 1800)
-	game.stage.queue_order({"verb": 15, "target": int(n.food_id)})
-	await ticks(2)
-	if not check(bool(_grazer_nest().carried_reed), "reed picked through eat"):
+	print("first_loop approach seed=%d second=%s tick=%d beat=%d scatter=%d" % [seed_n, second, tick(), int(n.beat), int(n.scatter_t)])
+	if not check(int(n.beat) >= 1 and int(n.scatter_t) == 0, "beat1 quiet approach (or nearby raid help)"):
 		return
-	await walk_to(Vector2(float(ent(leader).x), float(ent(leader).z)), 2.0, 1800)
-	sui.select_id(leader)
-	await ticks(1)
-	check(ui.petals.gift_item == 0 and ui.petals.gift_count == 1, "carried reed appears as one plant gift")
-	_key(KEY_G)
-	started = tick()
-	while tick() - started < 150 and int(_grazer_nest().beat) == 1:
-		await frames(1)
-	if not check(int(_grazer_nest().beat) == 2, "beat2 reed shared"):
+	while int(_grazer_nest().beat) == 1:
+		n = _grazer_nest()
+		print("first_loop reed tick=%d left=%d leader=(%.1f,%.1f) reed=(%.1f,%.1f)" % [tick(), int(n.food_left), float(ent(leader).x), float(ent(leader).z), float(n.food_x), float(n.food_z)])
+		await walk_to(Vector2(float(n.food_x), float(n.food_z)), 1.5, 1800)
+		game.stage.queue_order({"verb": 15, "target": int(n.food_id)})
+		await ticks(2)
+		if not check(bool(_grazer_nest().carried_reed), "reed picked through eat"):
+			return
+		await walk_to(Vector2(float(ent(leader).x), float(ent(leader).z)), 2.0, 1800)
+		sui.select_id(leader)
+		await ticks(1)
+		check(ui.petals.gift_item == 0 and ui.petals.gift_count == 1, "carried reed appears as one plant gift")
+		_key(KEY_G)
+		var given := tick()
+		while tick() - given < 150 and bool(_grazer_nest().carried_reed):
+			await frames(1)
+		if not check(not bool(_grazer_nest().carried_reed), "reed gift completes before another pickup"):
+			return
+	if not check(int(_grazer_nest().beat) >= 2, "beat2 reeds shared"):
 		return
-	beats[1] = tick()
-	_key(KEY_B)
+	ui.set_mode(&"befriend")
 	sui.lock_target(leader)
+	await walk_to(Vector2(float(ent(leader).x), float(ent(leader).z)), 2.0, 1800)
 	started = tick()
 	while tick() - started < 100 and int(_grazer_nest().call_n) == 0:
 		await frames(1)
 	n = _grazer_nest()
-	if not check(int(n.call_n) == 3, "leader calls three notes"):
+	var count := 4 if second else 3
+	if not check(int(n.call_n) == count, "leader calls %d notes" % count):
 		return
-	for note in n.call.slice(0, 3):
+	for note in n.call.slice(0, count):
 		ui._press(int(note))
 		await ticks(3)
+	var friend := -1
 	for member in n.members:
-		if bool(ent(int(member)).bonded):
-			loop_friend = tick()
-	beats[2] = loop_friend
-	check(loop_friend >= 0, "beat3 bonds a non-leader grazer")
+		if int(member) not in existing and bool(ent(int(member)).bonded):
+			friend = int(member)
+	if not check(friend > 0, "call bonds a new non-leader grazer"):
+		return
 	check(not bool(ent(leader).bonded), "leader never bonds")
-	print("first_loop beats seed=%d beat1=%d beat2=%d beat3=%d friend=%d" % [seed_n, beats[0], beats[1], beats[2], loop_friend])
-	var first := -1
-	for member in _grazer_nest().members:
-		if bool(ent(int(member)).bonded):
-			first = int(member)
-	started = tick()
-	while tick() - started < 100 and int(_grazer_nest().call_n) == 0:
-		await frames(1)
-	n = _grazer_nest()
-	if not check(int(n.call_n) == 4, "second grazer four-note call"):
-		return
-	for note in n.call.slice(0, 4):
-		ui._press(int(note))
-		await ticks(3)
-	var second := -1
-	for member in _grazer_nest().members:
-		if int(member) != first and bool(ent(int(member)).bonded):
-			second = int(member)
-	if not check(second > 0, "second grazer bonded"):
-		return
-	await _join_grazer(first)
-	loop_friend = tick()
-	check(_in_pack(first), "first grazer travels in pack")
-	check(loop_friend >= 1800 and loop_friend <= 3600, "FL5 first friend in pack pacing 1800–3600 ticks")
-	await _join_grazer(second)
-	check(_in_pack(first) and _in_pack(second), "two grazers share the pack")
-	loop_recruit = tick()
-	check(loop_recruit >= 3000 and loop_recruit <= 4800, "FL5 recruit pacing 3000–4800 ticks")
+	await _join_grazer(friend)
+	if second:
+		loop_recruit = tick()
+		check(_in_pack(friend) and existing.any(func(id): return _in_pack(int(id))), "two grazers share the pack")
+		check(loop_recruit >= 3000 and loop_recruit <= 4800, "FL5 recruit pacing 3000–4800 ticks")
+	else:
+		loop_friend = tick()
+		check(_in_pack(friend), "first grazer travels in pack")
+		check(loop_friend >= 1800 and loop_friend <= 3600, "FL5 first friend in pack pacing 1800–3600 ticks")
 	island.player_input.clear_destination()
 	sui.cancel_verb()
+
+func _loop_second_friend() -> void:
+	await _loop_befriend(true)
 
 func _join_grazer(id: int) -> void:
 	if _in_pack(id):
 		return
 	if state().get("pack", []).size() >= 3:
+		var sibling := -1
+		var weakest := INF
 		for member in state().pack:
-			var sibling := int(member.id)
-			if not bool(ent(sibling).get("family", false)):
+			var candidate := int(member.id)
+			var e := ent(candidate)
+			if not bool(e.get("family", false)) or bool(e.get("dead", false)):
 				continue
-			await walk_to(Vector2(float(ent(sibling).x), float(ent(sibling).z)), 8.0, 1200)
-			sui._send({"verb": 22, "target": sibling}, "send sibling home")
-			await ticks(2)
-			check(not _in_pack(sibling) and bool(ent(sibling).bonded), "disband keeps sibling bonded")
-			break
-	await walk_to(Vector2(float(ent(id).x), float(ent(id).z)), 8.0, 1200)
+			# Send the wounded/retreating sibling home; keep the two healthy
+			# siblings for the mound instead of dismissing the nearest one.
+			var health := float(e.hp) / maxf(float(e.get("hp_max", 100.0)), 1.0)
+			if str(member.get("mode", "")) in ["home", "retreat"]:
+				health -= 1.0
+			if health < weakest:
+				weakest = health
+				sibling = candidate
+		if not check(sibling > 0, "living sibling can free a slot"):
+			return
+		sui._send({"verb": 22, "target": sibling}, "send sibling home")
+		await ticks(2)
+		print("first_loop disband tick=%d sibling=%d in_pack=%s bonded=%s error=%s distance=%.1f" % [tick(), sibling, _in_pack(sibling), bool(ent(sibling).bonded), str(state().get("last_error", "")), Vector2(float(ent(sibling).x) - float(me().x), float(ent(sibling).z) - float(me().z)).length()])
+		check(not _in_pack(sibling) and bool(ent(sibling).bonded), "disband keeps sibling bonded")
+	await walk_to(Vector2(float(ent(id).x), float(ent(id).z)), 14.0, 900)
 	sui.arm_verb(&"recruit")
 	sui.lock_target(id)
 	await ticks(2)
@@ -525,6 +547,41 @@ func _finish() -> void:
 	print("first loop e2e: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
 
+# GL-0's opening ledger includes a carcass meal. Return to the defeated
+# raiders for provisions before taking the next generation back to HOME.
+func _loop_meal() -> void:
+	if lineage_over(state().parts):
+		return
+	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "walk": true, "run": false, "sprint": false}
+	var mound := _mound()
+	var eaten: Array = []
+	while int(state().social.food) < int(state().social.food_max):
+		var corpse := -1
+		var distance := INF
+		for id in mound.get("members", []):
+			var e := ent(int(id))
+			if int(id) in eaten or not bool(e.get("dead", false)) or int(e.get("meat", 0)) <= 0:
+				continue
+			var d := Vector2(float(e.x) - float(mound.x), float(e.z) - float(mound.z)).length()
+			if d < distance:
+				distance = d
+				corpse = int(id)
+		if corpse < 0:
+			break
+		eaten.append(corpse)
+		if not await walk_to(Vector2(float(ent(corpse).x), float(ent(corpse).z)), 2.0, 900):
+			continue
+		var food := int(state().social.food)
+		sui.social_order("eat", corpse, 0)
+		var started := tick()
+		while tick() - started < 100 and int(ent(corpse).get("meat", 0)) > 0 and int(state().social.food) < int(state().social.food_max):
+			await frames(1)
+		check(int(state().social.food) > food, "carcass meal restores provisions")
+		island.player_input.clear_destination()
+		sui.cancel_verb()
+	check(not eaten.is_empty(), "GL-0 carcass meal has provisions")
+	print("first_loop meal seed=%d tick=%d food=%d carcasses=%d" % [seed_n, tick(), int(state().social.food), eaten.size()])
+
 func _loop_evolve() -> void:
 	if lineage_over(state().parts):
 		check(false, "lineage ended before evolution")
@@ -544,11 +601,11 @@ func _loop_evolve() -> void:
 	await frames(3)
 	replay_segments.append({"inputs": game.stage.log_inputs.slice(replay_from).duplicate(true), "edit": JSON.stringify(editor._nest_doc())})
 	editor.nest_evolve_button.pressed.emit()
+	if int(state().get("ancestry", {}).get("count", 0)) > 1:
+		loop_evolve = tick()
 	replay_from = 0
 	await frames(30)
 	check(_editor() == null, "spines accepted at nest")
-	if int(state().get("ancestry", {}).get("count", 0)) > 1:
-		loop_evolve = tick()
 	check(loop_evolve >= 5400 and loop_evolve <= 7200, "FL5 evolution pacing 5400–7200 ticks")
 	check(fq.log.any(func(row): return str(row.id) == "evolve"), "FL5 quest records evolution with owned spines")
 	if seed_n == 1 and loop_order == "friend_first" and loop_island == "greybox" :

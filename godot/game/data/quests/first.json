@@ -37,8 +37,8 @@
 				"es": "Haz un amigo"
 			},
 			"hint": {
-				"en": "Walk quietly to the grazers, share a sap reed and echo their call. Send a sibling home to free a slot.",
-				"es": "Acércate despacio, comparte una caña y repite su llamada. Envía un hermano a casa para dejar sitio."
+				"en": "Resolve the scout raid, walk quietly to the grazers, share two sap reeds with the herd and echo their call. Send a sibling home to free a slot.",
+				"es": "Resuelve el asalto, acércate despacio, comparte dos cañas con la manada y repite su llamada. Envía un hermano a casa para dejar sitio."
 			},
 			"done": {
 				"en": "Make a friend ✓",
@@ -64,8 +64,8 @@
 				"es": "Un segundo herbívoro"
 			},
 			"hint": {
-				"en": "Echo the next call. Send another sibling home (right pack panel), then U to recruit: bring two grazers together.",
-				"es": "Repite la siguiente llamada. Envía otro hermano a casa y usa U para reclutar: reúne dos herbívoros."
+				"en": "Share the remaining sap reed and echo the four-note call. Send another sibling home, then U to recruit: bring two grazers together.",
+				"es": "Comparte la caña restante y repite la llamada de cuatro notas. Envía otro hermano a casa y usa U para reclutar: reúne dos herbívoros."
 			},
 			"done": {
 				"en": "A second grazer ✓",

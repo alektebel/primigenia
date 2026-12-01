@@ -268,7 +268,7 @@ typedef struct {
  * folded into the world hash only once a social verb was accepted (`used`), so a run that never uses one keeps its hash. */
 typedef struct {
     int16_t trust,mood;              /* trust 0..100, mood -50..50 */
-    uint8_t bonded,ever_bonded,met,combo; /* bonded = the latch (Q-4); ever_bonded pays the bond DNA once; combo 0..2 */
+    uint8_t bonded,ever_bonded,met,combo; /* bonded = the latch (Q-4); ever_bonded bit 0 pays bond DNA once, bit 1 opening recruitment DNA once; combo 0..2 */
     int32_t last_contact;            /* tick of the last social contact (decay clock), 0 = never */
     int32_t calm_ticks,leave_ticks,aggro_ticks; /* calmed by a liked gift; driven off by intimidate; hostile after its pack was attacked */
     int32_t last_skill,last_skill_tick;  /* combo: the previous skill started on this creature (-1 none) */
@@ -721,6 +721,7 @@ int cp_stage_social_order_check(CpStageWorld *w,const CpStageInput *a);
 void cp_stage_social_step(CpStageWorld *w);
 void cp_stage_social_on_fight(CpStageWorld *w,int index);
 void cp_stage_social_on_kill(CpStageWorld *w,int index);
+void cp_stage_social_recruit_reward(CpStageWorld *w,int index);
 int cp_stage_social_shielded(const CpStageWorld *w,int index);   /* the player is offering a gift: it does not engage */
 int cp_stage_social_pacified(const CpStageWorld *w,int index);   /* bonded, allied, calmed or driven off: not hostile */
 int cp_stage_social_leaving(const CpStageWorld *w,int index);

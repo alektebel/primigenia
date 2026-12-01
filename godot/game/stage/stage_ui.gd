@@ -1170,7 +1170,7 @@ func _social_event(ev: Dictionary, state: Dictionary) -> void:
 				ui.petals.call_event(ev, n)
 		match int(ev.move):
 			1:
-				ui.show_message("Beat 1 · They trust your quiet approach. Bring a sap reed to the leader (G).", "good")
+				ui.show_message("Beat 1 · Share sap reeds with the herd. Bring one to the leader (G).", "good")
 			2:
 				ui.show_message("Beat 2 · Favourite food shared. Answer the leader's call with 1–4.", "good")
 			3:

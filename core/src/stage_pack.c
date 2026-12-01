@@ -41,6 +41,7 @@ int cp_stage_pack_add(CpStageWorld *w,int index){
         p->goal[k][0]=p->goal[k][1]=0;
         memset(p->path[k],0,sizeof p->path[k]);
         memset(&p->bot[k],0,sizeof p->bot[k]);
+        cp_stage_social_recruit_reward(w,index);
         return k;
     }
     return -1;

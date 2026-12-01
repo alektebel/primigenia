@@ -6,7 +6,7 @@
 		"yaw": -0.147262116250601,
 		"z_target": 0.15
 	},
-	"created": "2026-12-01T00:27:20",
+	"created": "2026-12-01T01:14:32",
 	"engine": {
 		"build": "unknown",
 		"layout": "12fff7487a500f21",
@@ -133,7 +133,7 @@
 			"wet": 0.08
 		}
 	},
-	"hash": "97900de13d5be8e5",
+	"hash": "0340b5d85f6a33f6",
 	"island": {
 		"id": "greybox",
 		"seed": 1,
@@ -149,7 +149,7 @@
 			"building": 0.0,
 			"deep_dives": 0.0,
 			"digging": 0.0,
-			"distance_cm": 151.0,
+			"distance_cm": 33.0,
 			"fights_fled": 0.0,
 			"fights_started": 0.0,
 			"flight_ticks": 0.0,
@@ -162,7 +162,7 @@
 			"meat": 0.0,
 			"nest_ticks": 80.0,
 			"new_places": 0.0,
-			"night_ticks": 0.0,
+			"night_ticks": 5.0,
 			"observations": 0.0,
 			"plants": 0.0,
 			"stealth": 0.0,
@@ -175,8 +175,8 @@
 			"building": 0.0,
 			"deep_dives": 0.0,
 			"digging": 0.0,
-			"distance_cm": 59520.0,
-			"fights_fled": 1.0,
+			"distance_cm": 110784.0,
+			"fights_fled": 0.0,
 			"fights_started": 1.0,
 			"flight_ticks": 0.0,
 			"foraging": 0.0,
@@ -184,18 +184,18 @@
 			"hoarding": 0.0,
 			"hunts": 0.0,
 			"intimidations": 0.0,
-			"kills": 2.0,
-			"meat": 0.0,
-			"nest_ticks": 1212.0,
+			"kills": 5.0,
+			"meat": 8.0,
+			"nest_ticks": 1298.0,
 			"new_places": 0.0,
-			"night_ticks": 0.0,
+			"night_ticks": 630.0,
 			"observations": 0.0,
 			"plants": 0.0,
 			"stealth": 0.0,
 			"swimming_ticks": 0.0,
 			"void_ticks": 0.0
 		},
-		"deeds_aggregated": 2036.0,
+		"deeds_aggregated": 5032.0,
 		"enabled": true,
 		"entries": [
 			{
@@ -3655,10 +3655,28 @@
 				"z": 0.0
 			},
 			{
+				"cause": 7.0,
+				"id": 0.0,
+				"kind": "trait_earned",
+				"tick": 2748.0,
+				"value": 1.0,
+				"x": -5918.0,
+				"z": -5019.0
+			},
+			{
+				"cause": 0.0,
+				"id": 2.0,
+				"kind": "trait_earned",
+				"tick": 5629.0,
+				"value": 1.0,
+				"x": -776.0,
+				"z": -589.0
+			},
+			{
 				"cause": 1.0,
 				"id": 15.0,
 				"kind": "part_gained",
-				"tick": 3385.0,
+				"tick": 5655.0,
 				"value": 1.0,
 				"x": 0.0,
 				"z": 0.0
@@ -3667,16 +3685,16 @@
 				"cause": 0.0,
 				"id": 1.0,
 				"kind": "evolved",
-				"tick": 3385.0,
+				"tick": 5655.0,
 				"value": 2.0,
 				"x": 0.0,
 				"z": 0.0
 			},
 			{
 				"cause": 1.0,
-				"id": 64.0,
+				"id": 240.0,
 				"kind": "type",
-				"tick": 3385.0,
+				"tick": 5655.0,
 				"value": 1.0,
 				"x": 0.0,
 				"z": 0.0
@@ -3697,12 +3715,12 @@
 				],
 				"name": "Starter E: First loop gen 1",
 				"species_id": 5.0,
-				"temperament": 0.0,
-				"trait_mask": 0.0,
+				"temperament": 2.0,
+				"trait_mask": 5.0,
 				"trust_bonus": 20.0,
-				"type": 64.0,
-				"type_code": "?-?-R-?",
-				"type_name": "Undetermined"
+				"type": 240.0,
+				"type_code": "A-H-R-B",
+				"type_name": "Flint Stalker"
 			},
 			{
 				"body_json": "{\"name\":\"Starter E: First loop\",\"nodes\":[{\"r\":0.03,\"y\":0.58,\"z\":-0.7},{\"r\":0.046,\"y\":0.6,\"z\":-0.52},{\"r\":0.092,\"y\":0.63,\"z\":-0.32},{\"r\":0.12,\"y\":0.66,\"z\":-0.1},{\"r\":0.115,\"y\":0.68,\"z\":0.12},{\"r\":0.087,\"y\":0.72,\"z\":0.3},{\"r\":0.06,\"y\":0.88,\"z\":0.44},{\"r\":0.087,\"y\":0.98,\"z\":0.58}],\"parts\":[{\"ang\":0.0,\"level\":1,\"size\":0.2,\"t\":1.0,\"tier\":0,\"type\":\"fauces\"},{\"ang\":1.0,\"level\":1,\"size\":0.26,\"t\":0.9,\"tier\":0,\"type\":\"ojo\"},{\"ang\":2.1,\"f\":[0.07,-0.58,-0.02],\"k\":[0.05,-0.28,0.14],\"level\":1,\"t\":0.36,\"tier\":0,\"type\":\"pata\",\"w\":0.05},{\"ang\":2.1,\"f\":[0.07,-0.62,0.02],\"k\":[0.05,-0.3,-0.12],\"level\":1,\"t\":0.62,\"tier\":0,\"type\":\"pata\",\"w\":0.05},{\"ang\":0.0,\"len\":0.182298236086363,\"level\":1,\"size\":0.331451338338841,\"t\":0.62,\"tier\":0,\"type\":\"pua\"}],\"regions\":[],\"schema\":\"cpore.creature/5\",\"skin\":{\"cA\":\"#b98f5a\",\"cB\":\"#5a4026\",\"cC\":\"#eadfc4\",\"pat\":2.0,\"scale\":8.0,\"wet\":0.08}}",
@@ -3720,16 +3738,16 @@
 				"trait_mask": 0.0,
 				"trust_bonus": 0.0,
 				"type": -1.0,
-				"type_code": "?-?-R-?",
-				"type_name": "Undetermined"
+				"type_code": "A-H-R-B",
+				"type_name": "Flint Stalker"
 			}
 		],
 		"live_type": {
-			"code": "?-?-R-?",
-			"description": "Your deeds have not yet decided what this body becomes.",
-			"index": 64.0,
-			"name": "Undetermined",
-			"perk": -1.0,
+			"code": "A-H-R-B",
+			"description": "Ranges far and meets danger head on.",
+			"index": 240.0,
+			"name": "Flint Stalker",
+			"perk": 1.0,
 			"scores": [
 				0.0,
 				0.0,
@@ -3737,7 +3755,10 @@
 				0.0
 			]
 		},
-		"traits": []
+		"traits": [
+			"hunter",
+			"nocturnal"
+		]
 	},
 	"name": "after_first_loop",
 	"note": "FL5 seed 1 after first evolution",
@@ -3798,7 +3819,7 @@
 				"z": -28.7012577056885
 			},
 			{
-				"hp": 300.0,
+				"hp": 195.0,
 				"kind": 2,
 				"leader": 9,
 				"members": [
@@ -4477,7 +4498,7 @@
 					"stamina": 100.0,
 					"tail": 0
 				},
-				"species": 0,
+				"species": 3,
 				"x": 24.0,
 				"z": 0.0
 			}
@@ -4485,7 +4506,7 @@
 	},
 	"stage": "creature",
 	"state": "after_first_loop.cpstate",
-	"tick": 3465,
+	"tick": 5735,
 	"time": {
 		"paused": false,
 		"timescale": 16.0
@@ -4504,6 +4525,7 @@
 		"options": {}
 	},
 	"wild_bodies": {
-		"1": "res://game/data/garfio.json"
+		"1": "res://game/data/garfio.json",
+		"18": "res://game/data/garfio.json"
 	}
 }

@@ -9,6 +9,7 @@ const Morph := preload("res://locomotion/loco_morphology.gd")
 const Ctl := preload("res://locomotion/loco_controller.gd")
 const Adapter := preload("res://locomotion/loco_rig_adapter.gd")
 const Profile := preload("res://game/stage/profile.gd")
+const ActionClock := preload("res://actions/action_clock.gd")
 const WorldLog := preload("res://game/stage/world_log.gd")
 
 class ErrorLog extends Logger:
@@ -563,7 +564,6 @@ func _actions_begin(island) -> Dictionary:
 					st.hits[int(e.a)].append(Engine.get_process_frames())
 				else:
 					st["allies"] += 1)       # the pack's siblings fight beside the player too (fighter ids 2+)
-	var names := ["bite", "charge", "guard", "spit", "tail_strike", "dodge"]
 	st["cb"] = func() -> void:
 		for id in p.driver.layer.current_ids():
 			st.ids[id] = true
@@ -571,7 +571,7 @@ func _actions_begin(island) -> Dictionary:
 			st.ids[id] = true
 		var f1: Variant = null
 		for f in game.stage.cur.combat.fighters:
-			if int(f.world_id) != 0:
+			if int(f.world_id) == 1:
 				f1 = f
 		if f1 == null or int(f1.phase) != 1 or int(f1.move) < 0:
 			st.wind.n = 0
@@ -581,8 +581,10 @@ func _actions_begin(island) -> Dictionary:
 			return
 		st.wind.n += 1
 		st.wind.seen += 1
-		if st.wind.n > 4 and w.driver.layer.weight_of(names[int(f1.move)]) < 0.99:
+		var action: String = ActionClock.variant_id(int(f1.move), int(f1.get("ctx", 0)), bool(f1.get("hold", false)), w.driver.layer.actions, ActionClock.attack_set == "b")
+		if st.wind.n > 4 and w.driver.layer.weight_of(action) < 0.99:
 			st.wind.bad += 1
+
 	process_frame.connect(st.cb)
 	return st
 

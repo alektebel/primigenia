@@ -40,10 +40,12 @@ void cp_stage_nest_reset(CpStageWorld *w){
         n->state=CP_NEST_ALIVE;
     }
     /* FL3 only runs in an authored first-loop world with HOME and raiders.
-     * First deadline drawn once, after FL2 reset; FL4 uses this same nest stream. */
+     * First deadline drawn once, after FL2 reset; FL4 uses this same nest stream.
+     * FL5 [S] caps authored HOME-family openings at 90 s to respect the 900-tick
+     * stimulus band. Non-opening fixtures retain the original 700-1000 range. */
     int home=0;for(int k=0;k<ns->n;k++)home|=ns->nest[k].kind==CP_NEST_HOME;
     if(home)for(int k=0;k<ns->n;k++)if(ns->nest[k].kind==CP_NEST_RAIDER)
-        ns->nest[k].raid_t=700+(int)(cp_rng_u32(&ns->rng)%301);
+        ns->nest[k].raid_t=700+(int)(cp_rng_u32(&ns->rng)%(s->n_family?201:301));
 }
 int cp_stage_nest_gone(const CpStageWorld *w,int index){
     if(!w->nests.used||index<0||index>=32)return 0;
@@ -204,9 +206,12 @@ void cp_stage_grazer_reset(CpStageWorld *w){
         if(n->kind!=CP_NEST_GRAZER)continue;
         /* Bounded exhaustive polar search, random starting phase/radius. Reject
          * wet or disconnected candidates; no fallback on invalid ground. */
+        /* FL5 [S]: prefer 30 m reeds (inside the plan's 15-30 m band),
+         * checked against both route orders. Keep the two original RNG draws. */
         int start=(int)(cp_rng_u32(&w->nests.rng)%360),r0=(int)(cp_rng_u32(&w->nests.rng)%16);
         for(int j=0;j<5760;j++){
-            float a=(float)((start+j/16)%360)*.0174532925199433f,r=15.f+(float)((r0+j%16)%16);
+            float a=(float)((start+(w->setup.n_family?j%360:j/16))%360)*.0174532925199433f;
+            float r=w->setup.n_family?30.f-(float)(j/360):15.f+(float)((r0+j%16)%16);
             float x=n->x+cosf(a)*r,z=n->z+sinf(a)*r;
             if(cp_stage_water_depth(w,x,z)>.001f||!cp_stage_walkable_from_nest(w,x,z))continue;
             n->food_x=x;n->food_z=z;n->food_left=3;break;
@@ -230,6 +235,7 @@ static void scatter(CpStageWorld *w,int k){
     CpStageNest *n=&w->nests.nest[k];
     if(n->scatter_t)return;
     n->scatter_t=200;if(n->beat>0)n->beat--;n->beat_t=n->call_n=n->call_i=0;
+    if(w->setup.n_family&&n->beat==1&&!(n->food_left&3)&&!(n->food_left&CP_REED_CARRIED))n->food_left=1;
     beat_event(w,k,5,(float)n->beat);
 }
 void cp_stage_grazer_danger(CpStageWorld *w){
@@ -246,6 +252,17 @@ static int fl3_consume_grazer_help(CpStageWorld *w,int k){
     if(!n->raid_kind)return 0;
     n->raid_kind=0;n->call_n=n->call_i=n->beat_t=0;return 1;
 }
+/* FL5 [S], checked by test_nest/fl5_content and the six routes: the herd
+ * accepts an approach only after the scout sortie has resolved. No clock gate. */
+static int opening_raid_resolved(const CpStageWorld *w){
+    if(!w->setup.n_family)return 1;
+    for(int k=0;k<w->nests.n;k++){
+        const CpStageNest *r=&w->nests.nest[k];
+        if(r->kind==CP_NEST_RAIDER&&r->state!=CP_NEST_BROKEN&&
+           (r->raid_kind==CP_RAID_WAIT||r->raid_kind==CP_RAID_HOME||r->raid_kind==CP_RAID_RETURN||r->food_left))return 0;
+    }
+    return 1;
+}
 static void grazer_step(CpStageWorld *w){
     for(int k=0;k<w->nests.n;k++){
         CpStageNest *n=&w->nests.nest[k];if(n->kind!=CP_NEST_GRAZER||n->leader<0||n->leader>=w->setup.n)continue;
@@ -255,7 +272,7 @@ static void grazer_step(CpStageWorld *w){
         if(d<=15.f&&(cp_stage_player_runs(w)||w->order.sprint||(w->order.verb==CP_STAGE_ATTACK&&w->order.move==CB_BITE))){scatter(w,k);continue;}
         if(fl3_consume_grazer_help(w,k)){if(n->beat<3)n->beat++;beat_event(w,k,n->beat,0);}
         if(n->beat==0){
-            if(d<=12.f&&w->order.verb!=CP_STAGE_ATTACK){if(++n->beat_t>=50){n->beat=1;n->beat_t=0;beat_event(w,k,1,0);}}
+            if(d<=12.f&&w->order.verb!=CP_STAGE_ATTACK&&opening_raid_resolved(w)){if(++n->beat_t>=50){n->beat=1;n->beat_t=0;beat_event(w,k,1,0);}}
             else n->beat_t=0;
         }
         if(n->call_n){if(!watched(w,n)||++n->beat_t>40)scatter(w,k);continue;}
@@ -283,7 +300,7 @@ int cp_stage_grazer_order(CpStageWorld *w,const CpStageInput *a,int *handled){
         if(w->nests.nest[k].kind!=CP_NEST_GRAZER)return -2;
         CpStageNest *n=&w->nests.nest[k];
         if(w->active>=0)return CP_STAGE_ERR_IN_FIGHT;
-        if(!(n->food_left&3)||len2(n->food_x-w->player.x,n->food_z-w->player.z)>cp_stage_nest_reach(w))return -2;
+        if(!(n->food_left&3)||(w->setup.n_family&&(n->food_left&CP_REED_CARRIED))||len2(n->food_x-w->player.x,n->food_z-w->player.z)>cp_stage_nest_reach(w))return -2;
         n->food_left=((n->food_left&3)-1)|CP_REED_CARRIED;
         event(w,CP_STAGE_EV_EAT,0,a->target,0,1,n->food_x,n->food_z);return 0;
     }
@@ -297,10 +314,13 @@ int cp_stage_grazer_order(CpStageWorld *w,const CpStageInput *a,int *handled){
         if(len2(w->wild[n->leader].x-w->player.x,w->wild[n->leader].z-w->player.z)>cp_stage_social_reach(w,a)){
             w->order=*a;w->social.used=1;return 0;
         }
-        n->food_left&=3;n->beat=2;n->beat_t=0;w->order=(CpStageInput){0};
+        n->food_left&=3;
+        /* Three authored reeds: two share the first welcome across the herd;
+         * the remaining one is the second friend's own invitation. */
+        n->beat=w->setup.n_family&&!bonds(w,n)&&(n->food_left&3)>1?1:2;n->beat_t=0;w->order=(CpStageInput){0};
         for(int i=0;i<w->setup.n&&i<32;i++)if(n->members&(1u<<i)){cp_stage_social_nest_trust(w,i,25,0);w->social.c[i].calm_ticks=600;w->social.c[i].aggro_ticks=0;
             w->social.c[i].mood=(int16_t)(w->social.c[i].mood>40?50:w->social.c[i].mood+10);}
-        beat_event(w,k,2,0);return 0;
+        beat_event(w,k,n->beat,0);return 0;
     }
     if(a->verb==CP_STAGE_BEFRIEND){
         *handled=1;if(w->active>=0)return CP_STAGE_ERR_IN_FIGHT;
@@ -316,7 +336,7 @@ int cp_stage_grazer_order(CpStageWorld *w,const CpStageInput *a,int *handled){
         if(++n->call_i==n->call_n){
             int best=-1;
             for(int i=0;i<w->setup.n&&i<32;i++)if(i!=n->leader&&(n->members&(1u<<i))&&!w->wild[i].dead&&!w->social.c[i].ever_bonded&&(best<0||w->social.c[i].trust>w->social.c[best].trust))best=i;
-            if(best>=0){cp_stage_social_nest_trust(w,best,0,1);n->beat=3;beat_event(w,k,3,(float)(best+1));beat_event(w,k,6,(float)(best+1));}
+            if(best>=0){cp_stage_social_nest_trust(w,best,0,1);n->beat=w->setup.n_family&&bonds(w,n)==1?1:3;beat_event(w,k,3,(float)(best+1));beat_event(w,k,6,(float)(best+1));}
             n->call_n=n->call_i=n->beat_t=0;
         }
         return 0;
@@ -332,7 +352,19 @@ int cp_stage_grazer_motion(CpStageWorld *w,int i,float *x,float *z){
         *x=n->x+cosf(a)*r;*z=n->z+sinf(a)*r;return 1;
     }
     if(n->scatter_t<0){*x=n->x;*z=n->z;return 1;}
-    if(i==n->leader&&len2(e->x-w->player.x,e->z-w->player.z)<=15.f&&n->beat>=1){
+    /* The opening's leader receives the herd at the nest, rather than roaming
+     * toward its food and accidentally collapsing both foraging journeys. */
+    if(i==n->leader&&w->setup.n_family){
+        if(!n->call_n&&len2(w->player.x-e->x,w->player.z-e->z)>.01f){
+            float d=len2(w->player.x-e->x,w->player.z-e->z);e->fx=(w->player.x-e->x)/d;e->fz=(w->player.z-e->z)/d;
+        }
+        /* Holding the exact live position also preserves the facing picked
+         * above: walking the last centimetres home would overwrite it. */
+        if(len2(w->player.x-e->x,w->player.z-e->z)<=15.f){*x=e->x;*z=e->z;}
+        else{*x=n->x;*z=n->z;}
+        return 1;
+    }
+    if(i==n->leader&&len2(e->x-w->player.x,e->z-w->player.z)<=15.f&&!cp_stage_player_runs(w)){
         if(!n->call_n){float d=len2(w->player.x-e->x,w->player.z-e->z);if(d>.01f){e->fx=(w->player.x-e->x)/d;e->fz=(w->player.z-e->z)/d;}}
         *x=e->x;*z=e->z;return 1;
     }

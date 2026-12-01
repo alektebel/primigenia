@@ -1839,7 +1839,7 @@ static int order_apply(CpStageWorld *w,const CpStageInput *a){
     if(a->verb==CP_STAGE_RECRUIT){
         if(w->active>=0||w->respawn_ticks>0)return CP_STAGE_ERR_IN_FIGHT;
         int i=a->target-1;
-        if(i<0||i>=w->setup.n||creature_is_dead(&w->wild[i])||cp_stage_creature_hidden(w,i)||(dist(&w->player,&w->wild[i])>15.f&&!family_at_nest(w,i)))return -2;
+        if(i<0||i>=w->setup.n||creature_is_dead(&w->wild[i])||cp_stage_creature_hidden(w,i)||(cp_stage_pack_slot(w,i)<0&&dist(&w->player,&w->wild[i])>15.f&&!family_at_nest(w,i)))return -2;
         int slot=cp_stage_pack_slot(w,i);
         if(!w->social.c[i].bonded){
             /* own species (A136/A174): kin of the nest family joins on U alone, no song and no befriend; the pack must have room first */

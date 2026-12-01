@@ -286,6 +286,59 @@ static void answer(void){
         assert(!cp_stage_order(&w,&a));steps(1);
     }
 }
+/* A quiet approach is relative to the live leader, including before beat 1. */
+static void fl5_quiet(void){
+    grazer(42);cp_stage_set_walk(&w,1);
+    float x=0,z=0;
+    assert(cp_stage_grazer_motion(&w,0,&x,&z));
+    assert(x==w.wild[0].x&&z==w.wild[0].z);
+    PASS("FL5 leader holds position during the initial quiet approach");
+}
+/* FL5 [S] opening content: raid before trust, two reeds for the herd,
+ * then a fresh reed/call for its second friend. GL-0 S2 remains 100 lifetime DNA. */
+static void fl5_content(void){
+    grazer(42);
+    su.n_family=1;su.family[0]=(CpStageSpawn){.x=1,.z=0};
+    su.n_nests=3;
+    su.nests[1]=(CpStageNestSpawn){.kind=CP_NEST_HOME,.leader=-1};
+    su.nests[2]=(CpStageNestSpawn){.kind=CP_NEST_RAIDER,.x=75,.hp=300,.leader=-1};
+    assert(!cp_stage_reset(&w,&su));
+    CpStageDebug dbg={CP_STAGE_DBG_FLAGS,0,CP_STAGE_FLAG_AI_OFF|CP_STAGE_FLAG_JOIN_NOW,0,0,0};
+    assert(!cp_stage_debug(&w,&dbg));cp_stage_set_walk(&w,1);
+    CpStageNest *n=&w.nests.nest[0];
+    steps(60);assert(n->beat==0);
+    w.nests.nest[2].raid_kind=CP_RAID_DONE;w.nests.nest[2].raid_t=0;
+    steps(50);assert(n->beat==1);
+    float lx=0,lz=0;assert(cp_stage_grazer_motion(&w,0,&lx,&lz));
+    assert(lx==w.wild[0].x&&lz==w.wild[0].z);
+    for(int reed=0;reed<2;reed++){
+        w.player.x=n->food_x;w.player.z=n->food_z;
+        CpStageInput pick={.verb=CP_STAGE_EAT,.target=CP_REED_ID};assert(!cp_stage_order(&w,&pick));
+        int left=n->food_left;assert(cp_stage_order(&w,&pick)<0&&n->food_left==left);
+        w.player.x=w.wild[0].x;w.player.z=w.wild[0].z;
+        CpStageInput gift={.verb=CP_STAGE_GIFT,.target=1};assert(!cp_stage_order(&w,&gift));
+        assert(n->beat==(reed?2:1));
+    }
+    w.wild[0].fx=1;w.wild[0].fz=0;w.player.x=w.wild[0].x+1;
+    steps(1);answer();assert(n->beat==1);
+    assert(w.social.dna_by_source[CP_DNA_BOND]==6);
+    /* Family fills one slot, so the first grazer automatically recruits. */
+    assert(w.social.dna_by_source[CP_DNA_ALLY]==12);
+    int friend=cp_stage_pack_slot(&w,1)>=0?1:2;
+    cp_stage_pack_remove(&w,friend);assert(cp_stage_pack_add(&w,friend)>=0);
+    assert(w.social.dna_by_source[CP_DNA_ALLY]==12);
+    w.nests.nest[2].members=7;
+    int radii[3]={42,60,84};
+    for(int j=0;j<3;j++){w.wild[j].profile.radius_cm=radii[j];cp_stage_social_on_kill(&w,j);}
+    assert(w.social.dna_by_source[CP_DNA_KILL]==12+24+36);
+    /* Carcass pays the same tier as that creature's kill; one award per carcass. */
+    w.active=-1;w.wild[0].dead=1;w.wild[0].hp=0;
+    w.player.x=w.wild[0].x;w.player.z=w.wild[0].z;w.social.food=0;
+    CpStageInput eat={.verb=CP_STAGE_EAT,.target=1};assert(!cp_stage_order(&w,&eat));
+    steps(12);assert(w.social.dna_by_source[CP_DNA_CARCASS]==6);
+    steps(12);assert(w.social.dna_by_source[CP_DNA_CARCASS]==6);
+    PASS("FL5 raid-gated herd reeds, renewed second friend and nonfarmable GL-0 DNA");
+}
 static void fl4(void){
     grazer(7);
     CpStageInput invalid={.verb=CP_STAGE_BEFRIEND,.target=INT32_MIN,.move=0};
@@ -565,7 +618,7 @@ static void fl3_balance(void){
     PASS("FL3 all six 200-seed balance bands and mean sibling loss <=0.7");
 }
 int main(void){
-    fl3_committed_tell();fl3_balance();fl3();fl3_party();fl7_home();t1();t2();t3();t4();t5();t6();t7();fl4();
+    fl5_content();fl5_quiet();fl3_committed_tell();fl3_balance();fl3();fl3_party();fl7_home();t1();t2();t3();t4();t5();t6();t7();fl4();
     printf("nest: all passed\n");
     return 0;
 }

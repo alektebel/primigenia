@@ -249,12 +249,28 @@ static void award(CpStageWorld *w,int amount,int source,int target){
     s->dna_by_source[source]+=amount;
     push(w,CP_STAGE_EV_DNA,target,source,(float)amount,(float)s->dna_total,(float)s->dna_balance);
 }
+/* GL-0/A206 opening rewards. Authored roles are [S]: grazer/scout easy,
+ * guard fair, chief hard; GL-B3 must validate those encounter classifications.
+ * The non-prologue economy remains GL-2's migration, preserving old fixtures. */
+static int opening_tier(const CpStageWorld *w,int i){
+    if(cp_stage_raider_nest(w,i)<0)return 1;
+    int r=w->wild[i].profile.radius_cm;
+    return r==84?3:r==60?2:1;
+}
+static int encounter_reward(const CpStageWorld *w,int i,int legacy,int base){
+    return w->setup.n_family&&w->nests.n>=3?base*opening_tier(w,i):legacy;
+}
+void cp_stage_social_recruit_reward(CpStageWorld *w,int i){
+    if(!w->setup.n_family||w->nests.n<3||cp_stage_family(w,i)||!w->social.c[i].bonded||(w->social.c[i].ever_bonded&2))return;
+    w->social.c[i].ever_bonded|=2;
+    award(w,12*opening_tier(w,i),CP_DNA_ALLY,i+1);
+}
 static void resolve_species(CpStageWorld *w,int sp,int how,int target){
     CpStageSocial *s=&w->social;
     s->resolution[sp]=how;
     if(how==CP_RES_ALLY)cp_stage_parts_ally(w,sp);
     push(w,CP_STAGE_EV_SPECIES_RESOLVED,target,sp,(float)how,0,0);
-    award(w,20,how==CP_RES_ALLY?CP_DNA_ALLY:CP_DNA_DOMINATE,target);
+    if(!(w->setup.n_family&&w->nests.n>=3&&how==CP_RES_ALLY))award(w,20,how==CP_RES_ALLY?CP_DNA_ALLY:CP_DNA_DOMINATE,target);
 }
 static void check_bond(CpStageWorld *w,int i,int nest_beat){
     CpStageSocial *s=&w->social;
@@ -266,12 +282,13 @@ static void check_bond(CpStageWorld *w,int i,int nest_beat){
     c->bonded=1;
     s->latched[sp]++;
     push(w,CP_STAGE_EV_BOND_MADE,i+1,sp,(float)c->trust,0,0);
-    if(!w->song.used)cp_stage_pack_add(w,i);   /* A108: the oldest three bonds are the pack; a bond made by song waits for the player's U (loop lab) */
+    /* A108: the oldest three bonds are the pack; a bond made by song waits for the player's U (loop lab) */
     if(!c->ever_bonded){
         c->ever_bonded=1;
-        award(w,8,CP_DNA_BOND,i+1);
+        award(w,encounter_reward(w,i,8,6),CP_DNA_BOND,i+1);
         deed(w,CP_DEED_BEFRIENDS,i+1);
     }
+    if(!w->song.used)cp_stage_pack_add(w,i);
     if(s->resolution[sp]==CP_RES_OPEN&&s->latched[sp]>=ALLY_NEED)resolve_species(w,sp,CP_RES_ALLY,i+1);
 }
 static void add_trust(CpStageWorld *w,int i,int delta){
@@ -421,7 +438,7 @@ void cp_stage_social_on_kill(CpStageWorld *w,int index){
     if(cp_stage_family(w,index))return;
     const int sp=species_of(w,index);
     s->kills[sp]++;
-    award(w,6,CP_DNA_KILL,index+1);
+    award(w,encounter_reward(w,index,6,12),CP_DNA_KILL,index+1);
     s->items[CP_ITEM_MEAT]++;     /* a meat chunk from the carcass (gifts need a source until pick/eat exist) */
     if(s->resolution[sp]==CP_RES_OPEN&&s->kills[sp]>=HUNT_NEED)resolve_species(w,sp,CP_RES_HUNTED,index+1);
 }
@@ -638,7 +655,7 @@ void cp_stage_social_step(CpStageWorld *w){
                 s->food=s->food+bite>CP_SOC_FOOD_MAX?CP_SOC_FOOD_MAX:s->food+bite;
                 c->eaten++;
                 cp_stage_meter_add(w,0,CP_STAGE_METERS[0].refill);
-                if(!c->carcass_seen){c->carcass_seen=1;award(w,3,CP_DNA_CARCASS,i+1);}
+                if(!c->carcass_seen){c->carcass_seen=1;award(w,encounter_reward(w,i,3,6),CP_DNA_CARCASS,i+1);}
                 const int left=CP_SOC_CARCASS_BITES-c->eaten;
                 if(left<=0)s->items[CP_ITEM_BONE]++;
                 push(w,CP_STAGE_EV_EAT,i+1,left,(float)(s->food-before),(float)s->food,(float)s->items[CP_ITEM_BONE]);

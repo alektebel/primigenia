@@ -737,6 +737,12 @@ static void fl7(void){
     assert(cp_stage_order(&w,&a)==CP_STAGE_ERR_REFUSES);
     w.social.c[0].bonded=1;
     assert(cp_stage_order(&w,&a)==CP_STAGE_ERR_PACK_FULL);
+    /* The pack portrait can dismiss an existing companion from any distance.
+     * Calling it back still uses the normal 15 m / HOME rule. */
+    float oldx=w.wild[2].x;w.wild[2].x=100;
+    a.target=3;assert(!cp_stage_order(&w,&a)&&cp_stage_pack_slot(&w,2)<0);
+    assert(cp_stage_order(&w,&a)==-2);
+    w.wild[2].x=oldx;assert(!cp_stage_order(&w,&a)&&cp_stage_pack_slot(&w,2)>=0);
     a.target=3;assert(!cp_stage_order(&w,&a));
     CpStageEvent ev;assert(last_event(CP_STAGE_EV_FRIEND_LEFT,&ev)&&ev.move==CP_PACK_LEFT_DISBAND);
     assert(cp_stage_pack_count(&w)==2&&w.social.c[2].bonded);

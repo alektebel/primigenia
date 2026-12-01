@@ -224,7 +224,7 @@ func _spawns(t, script, data, probe, seed_n: int) -> void:
 	t.eq(configured.nests.size(), 3, "FL2 three nests in the setup (home, grazers, raiders)")
 	t.eq([configured.nests[0].kind, configured.nests[1].kind, configured.nests[2].kind], [0, 1, 2], "FL2 nest kinds")
 	t.eq(configured.nests[2].members.size(), 5, "FL2 raider mound has five members")
-	t.eq(float(configured.nests[2].hp), 300.0, "FL2 raider mound hp 300")
+	t.eq(float(configured.nests[2].hp), 195.0, "FL5 mound pacing starting hp 195")
 	var st: Dictionary = probe.state()
 	t.check(st.has("nests") and st.nests.size() == 3, "FL2 state has the nests")
 	var grazers: Dictionary = st.nests[1]
@@ -241,7 +241,7 @@ func _spawns(t, script, data, probe, seed_n: int) -> void:
 	t.eq(int(grazers.get("call_n", -1)), 0, "FL4 starts without a call")
 	t.eq(int(st.nests[2].id), 3202, "FL2 raider nest id 3200+k")
 	t.eq(float(st.nests[0].hp_max), 0.0, "FL2 the home has no hp (never a target)")
-	t.eq(float(st.nests[2].hp_max), 300.0, "FL2 raider mound hp_max in state")
+	t.eq(float(st.nests[2].hp_max), 195.0, "FL5 mound hp_max in state")
 	t.eq(int(st.nests[2].leader), configured.nests[2].leader + 1, "FL2 big raider leads")
 
 func _markers(t) -> void:
@@ -285,6 +285,9 @@ func _fl5(t) -> void:
 	st.ancestry.count = 2
 	t.eq(q.update(st), ["evolve"], "FL5 evolution requires lifetime DNA and new generation")
 	t.check(q.holds({"type": "evolved", "dna": 100}, st), "FL5 stage test reads lifetime DNA")
+	st.social.dna_total = 99
+	t.check(not q.holds({"type": "evolved", "dna": 100}, st), "GL-0 S2 needs all 100 lifetime DNA")
+	st.social.dna_total = 100
 	st.social.dna_balance = 0
 	t.check(q.holds({"type": "evolved", "dna": 100}, st), "FL5 spending never delays threshold")
 	st.parts.discovered[0].owned = false

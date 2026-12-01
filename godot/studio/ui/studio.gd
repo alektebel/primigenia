@@ -2433,7 +2433,11 @@ func _nest_labels() -> void:
 	var cost := nest_pending_cost()
 	nest_evolve_button.text = ("Evolucionar · %d ADN" if lang == "es" else "Evolve · %d DNA") % cost
 	nest_cost.text = ("Pendiente: %d ADN de %d" if lang == "es" else "Pending: %d DNA of %d") % [cost, int(nest_world.state().social.dna_balance)]
-	nest_evolve_button.disabled = cost > int(nest_world.state().social.dna_balance)
+	var growth: bool = not nest_world.get_setup().get("family", []).is_empty() and int(nest_world.state().get("ancestry", {}).get("count", 0)) == 1
+	var lifetime := int(nest_world.state().social.dna_total)
+	nest_evolve_button.disabled = cost > int(nest_world.state().social.dna_balance) or (growth and lifetime < 100)
+	if growth and lifetime < 100:
+		nest_evolve_button.text = ("Crecer · %d/100 ADN total" if lang == "es" else "Grow · %d/100 lifetime DNA") % lifetime
 	if nest_rows.is_empty():
 		return
 	var row: Dictionary = nest_rows[nest_choice.selected]
