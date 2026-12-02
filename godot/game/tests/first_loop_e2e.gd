@@ -387,6 +387,11 @@ func _grazer_nest() -> Dictionary:
 
 # Both friends earn their own reed/call sequence. Re-approach the live leader
 # after a raid/scatter instead of waiting at an obsolete click destination.
+static func reed_on_approach(home: Vector2, leader: Vector2, reed: Vector2) -> bool:
+	# Collect provisions on the way when they lie between HOME and the herd.
+	# A reed beyond the herd still belongs to the later foraging journey.
+	return home.distance_to(reed) + reed.distance_to(leader) <= home.distance_to(leader) * 1.1
+
 func _loop_befriend(second := false) -> void:
 	var n := _grazer_nest()
 	if not check(not n.is_empty(), "grazer nest exists"):
@@ -402,6 +407,12 @@ func _loop_befriend(second := false) -> void:
 		sui.cancel_verb()
 		island.player_input.keys_override.walk = false
 		await walk_to(island._nest, 8.0, 900)
+		var reed := Vector2(float(n.food_x), float(n.food_z))
+		if not second and reed_on_approach(island._nest, Vector2(float(ent(leader).x), float(ent(leader).z)), reed):
+			await walk_to(reed, 1.5, 1800)
+			game.stage.queue_order({"verb": 15, "target": int(n.food_id)})
+			await ticks(2)
+			check(bool(_grazer_nest().carried_reed), "collect the approach reed through eat")
 		await walk_to(Vector2(float(ent(leader).x), float(ent(leader).z)), 18.0, 1800)
 		island.player_input.keys_override.walk = true
 	var started := tick()
@@ -418,9 +429,10 @@ func _loop_befriend(second := false) -> void:
 	while int(_grazer_nest().beat) == 1:
 		n = _grazer_nest()
 		print("first_loop reed tick=%d left=%d leader=(%.1f,%.1f) reed=(%.1f,%.1f)" % [tick(), int(n.food_left), float(ent(leader).x), float(ent(leader).z), float(n.food_x), float(n.food_z)])
-		await walk_to(Vector2(float(n.food_x), float(n.food_z)), 1.5, 1800)
-		game.stage.queue_order({"verb": 15, "target": int(n.food_id)})
-		await ticks(2)
+		if not bool(n.carried_reed):
+			await walk_to(Vector2(float(n.food_x), float(n.food_z)), 1.5, 1800)
+			game.stage.queue_order({"verb": 15, "target": int(n.food_id)})
+			await ticks(2)
 		if not check(bool(_grazer_nest().carried_reed), "reed picked through eat"):
 			return
 		await walk_to(Vector2(float(ent(leader).x), float(ent(leader).z)), 2.0, 1800)

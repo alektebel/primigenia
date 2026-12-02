@@ -1,48 +1,208 @@
-# fl5-verified-1-friend_first.log
-FAIL: FL5 first friend in pack pacing 1800–3600 ticks
-FAIL: FL5 recruit pacing 3000–4800 ticks
-FAIL: FL5 evolution pacing 5400–7200 ticks
+FL5 final grey-box run, resumed 2026-12-02/03 from WIP 93fd1f25.
+Headless, LIBGL_ALWAYS_SOFTWARE=1, opengl3, Dummy audio, nice -n 10, timeout.
+Real input verbs, unchanged first-loop plan section 8 bands; no idle padding.
+
+first_loop sites island=greybox seed=1 grazer=(69.29,-28.70,75.00,6.96) raider=(-57.98,-47.58,75.00,4.80) fallback=0
+first_loop hatch seed=1 sibs=3 tick=0
+first_loop food seed=1 visual_sweet_straw_m=10.35
+first_loop projection seed=1 kind=grazer screen=(1147.671, 303.33) camera=(-1.670859, 43.53484, 11.26402)
+first_loop projection seed=1 kind=raider screen=(133.5678, 307.0468) camera=(-1.670859, 43.53484, 11.26402)
+first_loop giant projection seed=1 screen=(594.9875, 269.6784)
+first_loop raid seed=1 raid=880 fight=1048 egg=1096
+first_loop approach seed=1 second=false tick=1445 beat=1 scatter=0
+  ok beat1 quiet approach (or nearby raid help)
+first_loop reed tick=1445 left=3 leader=(69.2,-28.3) reed=(69.3,-58.7)
+first_loop reed tick=1757 left=2 leader=(69.3,-28.6) reed=(69.3,-58.7)
+first_loop disband tick=2072 sibling=15 in_pack=false bonded=true error= distance=6.2
+  ok FL5 first friend in pack pacing 1800–3600 ticks
+first_loop nest try=1 tick=2304 last_error= stamina=100.0 dist=0.9 hp=190.0 active=-1
+first_loop nest try=51 tick=3194 last_error= stamina=100.0 dist=2.2 hp=110.800018310547 active=-1
+first_loop nest seed=1 broken=yes break_tick=3546 bites_ordered=83 nest_hp=0.0 deaths=0 ticks=1244 pua=true dna_gain=161 lineage_ended=false gone=5/5
+  ok FL5 nest broken by tick 6600
+first_loop sibs_lost=0 dodge_orders=12
+first_loop approach seed=1 second=true tick=4175 beat=1 scatter=0
+  ok beat1 quiet approach (or nearby raid help)
+first_loop reed tick=4175 left=1 leader=(68.9,-28.0) reed=(69.3,-58.7)
+first_loop disband tick=4516 sibling=17 in_pack=false bonded=true error= distance=7.9
+  ok FL5 recruit pacing 3000–4800 ticks
+first_loop meal seed=1 tick=5282 food=100 carcasses=2
+  ok FL5 evolution pacing 5400–7200 ticks
+  ok FL5 quest records evolution with owned spines
+  ok play uses no debug operations
+  ok FL5 at most one death before evolution
+  ok FL5 stimulus gap at most 900 ticks
+  ok replay restores initial snapshot and terrain
+  ok replay accepts the same nest edit
   ok replay produces the same final hash
-first_loop seed=1 island=greybox order=friend_first sight=0 raid=837 fight=997 egg=1064 friend=1600 recruit=1605 nest=3260 evolve=3465 deaths=0 gap=837 bites=97 hash=97900de13d5be8e5
-first loop e2e: 55 checks, 3 failures
-# fl5-verified-1-nest_first.log
-FAIL: FL5 first friend in pack pacing 1800–3600 ticks
-FAIL: FL5 evolution pacing 5400–7200 ticks
+first_loop seed=1 island=greybox order=friend_first sight=0 raid=880 fight=1048 egg=1096 friend=2074 recruit=4519 nest=3546 evolve=5655 deaths=0 gap=880 bites=83 hash=04be7baa534446aa
+first loop e2e: 71 checks, 0 failures
+first_loop sites island=greybox seed=1 grazer=(69.29,-28.70,75.00,6.96) raider=(-57.98,-47.58,75.00,4.80) fallback=0
+first_loop hatch seed=1 sibs=3 tick=0
+first_loop food seed=1 visual_sweet_straw_m=10.35
+first_loop projection seed=1 kind=grazer screen=(1147.671, 303.33) camera=(-1.670859, 43.53484, 11.26402)
+first_loop projection seed=1 kind=raider screen=(133.5678, 307.0468) camera=(-1.670859, 43.53484, 11.26402)
+first_loop giant projection seed=1 screen=(594.9875, 269.6784)
+first_loop raid seed=1 raid=880 fight=1048 egg=1096
+first_loop nest try=1 tick=1221 last_error= stamina=100.0 dist=1.3 hp=190.0 active=-1
+first_loop nest try=51 tick=2246 last_error= stamina=100.0 dist=1.6 hp=5.20002365112305 active=-1
+first_loop nest seed=1 broken=yes break_tick=2289 bites_ordered=54 nest_hp=0.0 deaths=0 ticks=1071 pua=true dna_gain=64 lineage_ended=false gone=2/5
+  ok FL5 nest broken by tick 6600
+first_loop sibs_lost=1 dodge_orders=6
+first_loop approach seed=1 second=false tick=2961 beat=1 scatter=0
+  ok beat1 quiet approach (or nearby raid help)
+first_loop reed tick=2961 left=3 leader=(69.0,-27.7) reed=(69.3,-58.7)
+first_loop reed tick=3278 left=2 leader=(69.3,-28.6) reed=(69.3,-58.7)
+first_loop disband tick=3590 sibling=16 in_pack=false bonded=true error= distance=81.2
+  ok FL5 first friend in pack pacing 1800–3600 ticks
+first_loop approach seed=1 second=true tick=4044 beat=1 scatter=0
+  ok beat1 quiet approach (or nearby raid help)
+first_loop reed tick=4044 left=1 leader=(68.9,-28.1) reed=(69.3,-58.7)
+first_loop disband tick=4366 sibling=15 in_pack=false bonded=true error= distance=6.1
+  ok FL5 recruit pacing 3000–4800 ticks
+first_loop meal seed=1 tick=5492 food=89 carcasses=2
+  ok FL5 evolution pacing 5400–7200 ticks
+  ok FL5 quest records evolution with owned spines
+  ok play uses no debug operations
+  ok FL5 at most one death before evolution
+  ok FL5 stimulus gap at most 900 ticks
+  ok replay restores initial snapshot and terrain
+  ok replay accepts the same nest edit
   ok replay produces the same final hash
-first_loop seed=1 island=greybox order=nest_first sight=0 raid=837 fight=997 egg=1064 friend=4666 recruit=4671 nest=2554 evolve=5082 deaths=0 gap=837 bites=101 hash=259a81260d4f06f6
-first loop e2e: 54 checks, 2 failures
-# fl5-complete-7-friend_first.log
-FAIL: FL5 first friend in pack pacing 1800–3600 ticks
-FAIL: FL5 recruit pacing 3000–4800 ticks
-FAIL: raider mound breaks with siblings
-FAIL: broken mound discovers pua
-FAIL: broken mound grants 25 DNA
-FAIL: FL5 nest broken by tick 6600
-FAIL: lineage ended before evolution
-FAIL: FL5 stimulus gap at most 900 ticks
+first_loop seed=1 island=greybox order=nest_first sight=0 raid=880 fight=1048 egg=1096 friend=3593 recruit=4369 nest=2289 evolve=5492 deaths=0 gap=880 bites=54 hash=efa67c05f89d6372
+first loop e2e: 70 checks, 0 failures
+first_loop sites island=greybox seed=7 grazer=(69.29,-28.70,75.00,6.67) raider=(-55.57,-50.37,75.00,5.05) fallback=0
+first_loop hatch seed=7 sibs=3 tick=0
+first_loop food seed=7 visual_sweet_straw_m=20.00
+first_loop projection seed=7 kind=grazer screen=(1125.001, 302.8199) camera=(-1.946789, 43.61323, 11.21963)
+first_loop projection seed=7 kind=raider screen=(155.2662, 303.6576) camera=(-1.946789, 43.61323, 11.21963)
+first_loop giant projection seed=7 screen=(585.535, 268.941)
+first_loop raid seed=7 raid=883 fight=1053 egg=1101
+first_loop approach seed=7 second=false tick=1456 beat=1 scatter=0
+  ok beat1 quiet approach (or nearby raid help)
+first_loop reed tick=1456 left=3 leader=(69.3,-28.5) reed=(70.3,-58.7)
+first_loop reed tick=1765 left=2 leader=(69.5,-28.8) reed=(70.3,-58.7)
+first_loop disband tick=2072 sibling=15 in_pack=false bonded=true error= distance=5.9
+  ok FL5 first friend in pack pacing 1800–3600 ticks
+first_loop nest try=1 tick=2490 last_error= stamina=45.6 dist=3.8 hp=190.0 active=-1
+first_loop nest try=51 tick=3574 last_error= stamina=100.0 dist=2.0 hp=18.4000244140625 active=-1
+first_loop nest seed=7 broken=yes break_tick=3660 bites_ordered=58 nest_hp=0.0 deaths=0 ticks=1372 pua=true dna_gain=161 lineage_ended=false gone=5/5
+  ok FL5 nest broken by tick 6600
+first_loop sibs_lost=0 dodge_orders=18
+first_loop approach seed=7 second=true tick=4201 beat=1 scatter=0
+  ok beat1 quiet approach (or nearby raid help)
+first_loop reed tick=4201 left=1 leader=(69.8,-28.4) reed=(70.3,-58.7)
+first_loop disband tick=4542 sibling=17 in_pack=false bonded=true error= distance=7.9
+  ok FL5 recruit pacing 3000–4800 ticks
+first_loop meal seed=7 tick=5265 food=100 carcasses=2
+  ok FL5 evolution pacing 5400–7200 ticks
+  ok FL5 quest records evolution with owned spines
+  ok play uses no debug operations
+  ok FL5 at most one death before evolution
+  ok FL5 stimulus gap at most 900 ticks
+  ok replay restores initial snapshot and terrain
+  ok replay accepts the same nest edit
   ok replay produces the same final hash
-first_loop seed=7 island=greybox order=friend_first sight=0 raid=949 fight=1077 egg=1126 friend=1712 recruit=1728 nest=-1 evolve=-1 deaths=0 gap=941 bites=2 hash=c6756bf3f891b519
-first loop e2e: 49 checks, 8 failures
-# fl5-complete-7-nest_first.log
-FAIL: FL5 first friend in pack pacing 1800–3600 ticks
-FAIL: FL5 evolution pacing 5400–7200 ticks
-FAIL: FL5 stimulus gap at most 900 ticks
+first_loop seed=7 island=greybox order=friend_first sight=0 raid=883 fight=1053 egg=1101 friend=2074 recruit=4545 nest=3660 evolve=5625 deaths=0 gap=875 bites=58 hash=50a103b16564afcb
+first loop e2e: 70 checks, 0 failures
+first_loop sites island=greybox seed=7 grazer=(69.29,-28.70,75.00,6.67) raider=(-55.57,-50.37,75.00,5.05) fallback=0
+first_loop hatch seed=7 sibs=3 tick=0
+first_loop food seed=7 visual_sweet_straw_m=20.00
+first_loop projection seed=7 kind=grazer screen=(1125.001, 302.8199) camera=(-1.946789, 43.61323, 11.21963)
+first_loop projection seed=7 kind=raider screen=(155.2662, 303.6576) camera=(-1.946789, 43.61323, 11.21963)
+first_loop giant projection seed=7 screen=(585.535, 268.941)
+first_loop raid seed=7 raid=883 fight=1053 egg=1101
+first_loop nest try=1 tick=1229 last_error= stamina=100.0 dist=0.7 hp=190.0 active=-1
+first_loop nest try=51 tick=2513 last_error= stamina=100.0 dist=1.3 hp=44.8000259399414 active=-1
+first_loop nest seed=7 broken=yes break_tick=2652 bites_ordered=63 nest_hp=0.0 deaths=0 ticks=1425 pua=true dna_gain=129 lineage_ended=false gone=3/5
+  ok FL5 nest broken by tick 6600
+first_loop sibs_lost=0 dodge_orders=10
+first_loop approach seed=7 second=false tick=2945 beat=1 scatter=0
+  ok beat1 quiet approach (or nearby raid help)
+first_loop reed tick=2945 left=3 leader=(69.3,-28.7) reed=(70.3,-58.7)
+first_loop reed tick=3257 left=2 leader=(69.6,-28.9) reed=(70.3,-58.7)
+first_loop disband tick=3566 sibling=15 in_pack=false bonded=true error= distance=6.1
+  ok FL5 first friend in pack pacing 1800–3600 ticks
+first_loop approach seed=7 second=true tick=4025 beat=1 scatter=0
+  ok beat1 quiet approach (or nearby raid help)
+first_loop reed tick=4025 left=1 leader=(69.2,-27.8) reed=(70.3,-58.7)
+first_loop disband tick=4364 sibling=16 in_pack=false bonded=true error= distance=6.1
+  ok FL5 recruit pacing 3000–4800 ticks
+first_loop meal seed=7 tick=5481 food=100 carcasses=3
+  ok FL5 evolution pacing 5400–7200 ticks
+  ok FL5 quest records evolution with owned spines
+  ok play uses no debug operations
+  ok FL5 at most one death before evolution
+  ok FL5 stimulus gap at most 900 ticks
+  ok replay restores initial snapshot and terrain
+  ok replay accepts the same nest edit
   ok replay produces the same final hash
-first_loop seed=7 island=greybox order=nest_first sight=0 raid=949 fight=1077 egg=1126 friend=3977 recruit=3977 nest=3081 evolve=4412 deaths=0 gap=941 bites=108 hash=96d884e34d4a62df
-first loop e2e: 52 checks, 3 failures
-# fl5-verified-42-friend_first.log
-FAIL: FL5 first friend in pack pacing 1800–3600 ticks
-FAIL: FL5 recruit pacing 3000–4800 ticks
-FAIL: FL5 evolution pacing 5400–7200 ticks
-FAIL: FL5 stimulus gap at most 900 ticks
+first_loop seed=7 island=greybox order=nest_first sight=0 raid=883 fight=1053 egg=1101 friend=3569 recruit=4366 nest=2652 evolve=5481 deaths=0 gap=875 bites=63 hash=652760ced76ab4d0
+first loop e2e: 71 checks, 0 failures
+first_loop sites island=greybox seed=42 grazer=(69.29,-28.70,75.00,6.60) raider=(-57.98,-47.58,75.00,5.70) fallback=0
+first_loop hatch seed=42 sibs=3 tick=0
+first_loop food seed=42 visual_sweet_straw_m=14.15
+first_loop projection seed=42 kind=grazer screen=(1146.711, 306.2101) camera=(-1.670859, 43.66428, 11.26402)
+first_loop projection seed=42 kind=raider screen=(132.6907, 304.416) camera=(-1.670859, 43.66428, 11.26402)
+first_loop giant projection seed=42 screen=(594.96, 268.7239)
+first_loop raid seed=42 raid=759 fight=917 egg=1008
+first_loop approach seed=42 second=false tick=1357 beat=1 scatter=0
+  ok beat1 quiet approach (or nearby raid help)
+first_loop reed tick=1357 left=3 leader=(69.6,-28.7) reed=(43.6,-13.3)
+first_loop reed tick=1645 left=2 leader=(69.4,-28.6) reed=(43.6,-13.3)
+first_loop disband tick=1962 sibling=15 in_pack=false bonded=true error= distance=19.9
+  ok FL5 first friend in pack pacing 1800–3600 ticks
+first_loop nest try=1 tick=2306 last_error= stamina=47.5 dist=1.8 hp=190.0 active=-1
+first_loop nest try=51 tick=3015 last_error= stamina=100.0 dist=2.2 hp=71.2000274658203 active=-1
+first_loop nest seed=42 broken=yes break_tick=3260 bites_ordered=73 nest_hp=0.0 deaths=0 ticks=1074 pua=true dna_gain=163 lineage_ended=false gone=5/5
+  ok FL5 nest broken by tick 6600
+first_loop sibs_lost=0 dodge_orders=12
+first_loop approach seed=42 second=true tick=4460 beat=1 scatter=0
+  ok beat1 quiet approach (or nearby raid help)
+first_loop reed tick=4460 left=1 leader=(68.9,-28.0) reed=(43.6,-13.3)
+first_loop disband tick=4756 sibling=17 in_pack=false bonded=true error= distance=8.1
+  ok FL5 recruit pacing 3000–4800 ticks
+first_loop meal seed=42 tick=5495 food=100 carcasses=2
+  ok FL5 evolution pacing 5400–7200 ticks
+  ok FL5 quest records evolution with owned spines
+  ok play uses no debug operations
+  ok FL5 at most one death before evolution
+  ok FL5 stimulus gap at most 900 ticks
+  ok replay restores initial snapshot and terrain
+  ok replay accepts the same nest edit
   ok replay produces the same final hash
-first_loop seed=42 island=greybox order=friend_first sight=0 raid=940 fight=1112 egg=1162 friend=1639 recruit=1645 nest=3556 evolve=3764 deaths=0 gap=940 bites=92 hash=7be663f8f0ae9e19
-first loop e2e: 54 checks, 4 failures
-# fl5-verified-42-nest_first.log
-FAIL: beat1 quiet approach
-FAIL: FL5 evolution pacing 5400–7200 ticks
-FAIL: FL5 quest records evolution with owned spines
-FAIL: FL5 stimulus gap at most 900 ticks
+first_loop seed=42 island=greybox order=friend_first sight=0 raid=759 fight=917 egg=1008 friend=1965 recruit=4759 nest=3260 evolve=5860 deaths=0 gap=759 bites=73 hash=9625651b29c89788
+first loop e2e: 70 checks, 0 failures
+first_loop sites island=greybox seed=42 grazer=(69.29,-28.70,75.00,6.60) raider=(-57.98,-47.58,75.00,5.70) fallback=0
+first_loop hatch seed=42 sibs=3 tick=0
+first_loop food seed=42 visual_sweet_straw_m=14.15
+first_loop projection seed=42 kind=grazer screen=(1146.711, 306.2101) camera=(-1.670859, 43.66428, 11.26402)
+first_loop projection seed=42 kind=raider screen=(132.6907, 304.416) camera=(-1.670859, 43.66428, 11.26402)
+first_loop giant projection seed=42 screen=(594.96, 268.7239)
+first_loop raid seed=42 raid=759 fight=917 egg=1008
+first_loop nest try=1 tick=1491 last_error= stamina=100.0 dist=3.4 hp=190.0 active=-1
+first_loop nest try=51 tick=2318 last_error= stamina=100.0 dist=2.2 hp=58.0000267028809 active=-1
+first_loop nest seed=42 broken=yes break_tick=2532 bites_ordered=70 nest_hp=0.0 deaths=0 ticks=1409 pua=true dna_gain=114 lineage_ended=false gone=3/5
+  ok FL5 nest broken by tick 6600
+first_loop sibs_lost=0 dodge_orders=12
+first_loop approach seed=42 second=false tick=3217 beat=1 scatter=0
+  ok beat1 quiet approach (or nearby raid help)
+first_loop reed tick=3217 left=2 leader=(68.9,-27.3) reed=(43.6,-13.3)
+first_loop reed tick=3236 left=2 leader=(68.9,-27.3) reed=(43.6,-13.3)
+first_loop disband tick=3540 sibling=15 in_pack=false bonded=true error= distance=6.3
+  ok FL5 first friend in pack pacing 1800–3600 ticks
+first_loop approach seed=42 second=true tick=4001 beat=1 scatter=0
+  ok beat1 quiet approach (or nearby raid help)
+first_loop reed tick=4001 left=1 leader=(68.8,-27.9) reed=(43.6,-13.3)
+first_loop disband tick=4300 sibling=17 in_pack=false bonded=true error= distance=7.9
+  ok FL5 recruit pacing 3000–4800 ticks
+first_loop meal seed=42 tick=6332 food=80 carcasses=3
+  ok FL5 evolution pacing 5400–7200 ticks
+  ok FL5 quest records evolution with owned spines
+  ok play uses no debug operations
+  ok FL5 at most one death before evolution
+  ok FL5 stimulus gap at most 900 ticks
+  ok replay restores initial snapshot and terrain
+  ok replay accepts the same nest edit
   ok replay produces the same final hash
-first_loop seed=42 island=greybox order=nest_first sight=0 raid=940 fight=1112 egg=1162 friend=-1 recruit=-1 nest=2745 evolve=4905 deaths=0 gap=940 bites=107 hash=eccd18a9987169a6
-first loop e2e: 40 checks, 4 failures
+first_loop seed=42 island=greybox order=nest_first sight=0 raid=759 fight=917 egg=1008 friend=3542 recruit=4302 nest=2532 evolve=6332 deaths=0 gap=759 bites=70 hash=18060001ebd8dcaf
+first loop e2e: 71 checks, 0 failures

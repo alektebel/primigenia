@@ -303,8 +303,8 @@ static func add_radial(setup: Dictionary, data, seed: int, nest: Vector2) -> Dic
 static func apply_starter_parts(world) -> int:
 	return world.apply_legacy(-1, "fauces")
 
-# FL2 starting value: the raider mound's hp (A158; 28 starter bites, tests/test_nest.c; the first-loop e2e checks the time).
-const RAIDER_NEST_HP := 195.0 # FL5 [S]: both-order §8 timing, six seed routes; defenders unchanged
+# FL5 starting HP [S], validated by the six-route §8 timing checks.
+const RAIDER_NEST_HP := 190.0
 # FL1 starting values (A156/A158), verified by test_first_loop on seeds 1/7/42.
 static func hollow_depth(data, p: Vector2) -> float:
 	var mean := 0.0

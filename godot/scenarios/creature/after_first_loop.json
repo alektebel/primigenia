@@ -6,7 +6,7 @@
 		"yaw": -0.147262116250601,
 		"z_target": 0.15
 	},
-	"created": "2026-12-01T01:14:32",
+	"created": "2026-12-03T00:01:31",
 	"engine": {
 		"build": "unknown",
 		"layout": "12fff7487a500f21",
@@ -133,7 +133,7 @@
 			"wet": 0.08
 		}
 	},
-	"hash": "0340b5d85f6a33f6",
+	"hash": "04be7baa534446aa",
 	"island": {
 		"id": "greybox",
 		"seed": 1,
@@ -3819,7 +3819,7 @@
 				"z": -28.7012577056885
 			},
 			{
-				"hp": 195.0,
+				"hp": 190.0,
 				"kind": 2,
 				"leader": 9,
 				"members": [

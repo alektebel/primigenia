@@ -5,6 +5,8 @@ const Data := preload("res://game/island/terrain_data.gd")
 
 func run(t) -> void:
 	var raid_bot = load("res://game/tests/first_loop_e2e.gd")
+	t.check(raid_bot.reed_on_approach(Vector2.ZERO, Vector2(70, -28), Vector2(44, -13)), "FL5 collect a visible reed between HOME and the herd before walking past it")
+	t.check(not raid_bot.reed_on_approach(Vector2.ZERO, Vector2(70, -28), Vector2(70, -59)), "FL5 a reed beyond the herd waits for the quiet approach")
 	t.check(not raid_bot.lineage_over({"eggs": 2, "lost": false}), "FL3 a respawn hatch pause is not the end of a lineage")
 	t.check(raid_bot.lineage_over({"eggs": 0, "lost": true}), "FL3 C lost flag ends the run")
 	t.eq(raid_bot.fight_verb({"hp": 19.5, "stamina": 0.7}, {"hp": 4.0}), 1, "FL3 exhausted bot explicitly waits, cancelling a standing flee")
@@ -224,7 +226,7 @@ func _spawns(t, script, data, probe, seed_n: int) -> void:
 	t.eq(configured.nests.size(), 3, "FL2 three nests in the setup (home, grazers, raiders)")
 	t.eq([configured.nests[0].kind, configured.nests[1].kind, configured.nests[2].kind], [0, 1, 2], "FL2 nest kinds")
 	t.eq(configured.nests[2].members.size(), 5, "FL2 raider mound has five members")
-	t.eq(float(configured.nests[2].hp), 195.0, "FL5 mound pacing starting hp 195")
+	t.eq(float(configured.nests[2].hp), 190.0, "FL5 mound pacing starting hp 190")
 	var st: Dictionary = probe.state()
 	t.check(st.has("nests") and st.nests.size() == 3, "FL2 state has the nests")
 	var grazers: Dictionary = st.nests[1]
@@ -241,7 +243,7 @@ func _spawns(t, script, data, probe, seed_n: int) -> void:
 	t.eq(int(grazers.get("call_n", -1)), 0, "FL4 starts without a call")
 	t.eq(int(st.nests[2].id), 3202, "FL2 raider nest id 3200+k")
 	t.eq(float(st.nests[0].hp_max), 0.0, "FL2 the home has no hp (never a target)")
-	t.eq(float(st.nests[2].hp_max), 195.0, "FL5 mound hp_max in state")
+	t.eq(float(st.nests[2].hp_max), 190.0, "FL5 mound hp_max in state")
 	t.eq(int(st.nests[2].leader), configured.nests[2].leader + 1, "FL2 big raider leads")
 
 func _markers(t) -> void:

@@ -49,7 +49,7 @@ func run(t) -> void:
 		for k in 11:
 			yaws.append(sw.sample(0, k / 10.0).yaw)
 	t.check(worst_dv < 0.05, "velocity is continuous across ticks through a 90 degree turn at jog (worst jump %.3f m/s)" % worst_dv)
-	t.check(worst_dyaw < 1e-6, "yaw is continuous across ticks (%.2g rad)" % worst_dyaw)
+	t.check(worst_dyaw < 1e-6, "yaw is continuous across ticks (%.9f rad)" % worst_dyaw)
 	# the turn is one direction: the unwrapped yaw series never reverses
 	var dir := 0.0
 	for i in range(1, yaws.size()):
