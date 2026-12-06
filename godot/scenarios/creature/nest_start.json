@@ -1,9 +1,9 @@
 {
 	"camera": {},
-	"created": "2026-11-28T01:00:10",
+	"created": "2026-12-06T14:03:54",
 	"engine": {
 		"build": "unknown",
-		"layout": "ca904bb4164f7c09",
+		"layout": "5caa285387fb01c9",
 		"snapshot_version": 3,
 		"stage_version": 6
 	},
@@ -219,10 +219,85 @@
 				0.0
 			]
 		},
+		"species": [
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 0.0,
+				"name": "Rondo",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "rondo"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 1.0,
+				"name": "Zanco",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "zanco"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 2.0,
+				"name": "Espinodo",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "espinodo"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 3.0,
+				"name": "Garfio",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "garfio"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 4.0,
+				"name": "Acechalunas",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "acechalunas"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 5.0,
+				"name": "Babosa",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "babosa"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 6.0,
+				"name": "Brujula",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "brujula"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 7.0,
+				"name": "Corona",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "corona"
+			}
+		],
 		"traits": []
 	},
 	"name": "nest_start",
 	"note": "The start of a game: at the nest, Garfio at its home 60 m away.",
+	"pack": false,
 	"plants": [],
 	"quest": {},
 	"recipe": "nest_start.log",

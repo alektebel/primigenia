@@ -86,7 +86,7 @@ static void step1(void){
         snap[8]=19;assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==CP_STAGE_SNAP_ERR_FORMAT);
         snap[8]=20;assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==CP_STAGE_SNAP_ERR_FORMAT);
         snap[8]=old;
-        assert(cp_stage_hash(&w2)==before&&CP_STAGE_SNAPSHOT_VERSION==21);
+        assert(cp_stage_hash(&w2)==before&&CP_STAGE_SNAPSHOT_VERSION==23);
     }
     free(snap);
     PASS("snapshot 21 restores the pack and the run continues identically; 17-20 are refused");
