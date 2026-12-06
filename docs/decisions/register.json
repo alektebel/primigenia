@@ -5071,5 +5071,2515 @@
     }
    }
   ]
+ },
+ {
+  "id": "A81",
+  "date": "2026-11-24",
+  "title": "Mood card",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A81.1",
+    "text": "During the social duel a card at the top left shows the creature's portrait and its mood toward you as a dot on a 2D grid, replacing the text mood panel.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A81.2",
+    "text": "The mood grid's axes are x = avoid to approach and y = calm to aroused, with corners curious (approach, calm), aggressive (approach, aroused), fear (avoid, aroused) and indifferent (avoid, calm).",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A81.3",
+    "text": "The mood dot moves smoothly and leaves a short trail.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A81.4",
+    "text": "At brain 1 the dot is large and fuzzy; a bigger brain sharpens it and shows its drift arrow.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A82",
+  "date": "2026-11-24",
+  "title": "Befriend port plan accepted",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A82.1",
+    "text": "The brain part cerebro has levels 1-3 and the starter has level 1.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "cerebro_level_max": 3,
+     "starter_cerebro": 1
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A82.2",
+    "text": "Species social tiers: Rondo, Zanco, Babosa, Corona tier 1; Espinodo, Brujula, Garfio tier 2; Acechalunas tier 3.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "rondo": 1,
+     "zanco": 1,
+     "babosa": 1,
+     "corona": 1,
+     "espinodo": 2,
+     "brujula": 2,
+     "garfio": 2,
+     "acechalunas": 3
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A82.3",
+    "text": "Walking is a patient approach, sprinting scares, and standing builds trust slowly.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A82.4",
+    "text": "The first 3 observes of a species give duel notes; later ones give move clues.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "duel_note_observes": 3
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A82.5",
+    "text": "v1 easter-egg befriend conditions: night on Acechalunas, golden fruit for Babosa, a raid on the Zanco herd.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A82.6",
+    "text": "The old trust number is hidden.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A82.7",
+    "text": "Intimidating counts as the roar mistake in a social duel.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A82.8",
+    "text": "Tier-1 call chains have length 2.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "tier1_chain_length": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A83",
+  "date": "2026-11-24",
+  "title": "Bigger, deeper island",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A86"
+  ],
+  "rules": [
+   {
+    "id": "A83.1",
+    "text": "The nest valley is smaller and sheltered, with 3-4 natural exits into neighbouring regions; mountains are ranges you travel between.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "exits": "3-4"
+    },
+    "source": [
+     "core/src/terrain_layouts.inc"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A83.2",
+    "text": "First the whole current 3.2 km island becomes playable, growing to about 5 km only if it still feels small.",
+    "area": "world",
+    "kind": "number",
+    "status": "replaced",
+    "replaced_by": [
+     "A86.1"
+    ],
+    "values": {
+     "island_km": 3.2,
+     "grow_to_km": "~5"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A83.3",
+    "text": "The island has depth: plateaus and terraces, a dense forest belt, and a canyon or badlands.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A83.4",
+    "text": "Three regions open from the start valley and two are gated by parts (a cliff plateau for climbers, an islet for swimmers or gliders).",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "open_regions": 3,
+     "gated_regions": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A83.5",
+    "text": "Island layouts are chosen by the owner from 3-4 candidates as maps and flyover shots before the generator is built.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "tools/island/maps.py"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A84",
+  "date": "2026-11-24",
+  "title": "Engulfing mouth \"fauces\"",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A84.1",
+    "text": "The fauces mouth swallows prey of at most about 60 % of your size (80 % and 100 % with organ levels) that is dead, stunned or very weak; small creatures can be swallowed alive.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "prey_size_pct": "~60",
+     "level2_pct": 80,
+     "level3_pct": 100
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A84.2",
+    "text": "Swallowing takes 4-6 s with no attack or run, and a hit makes you spit the prey out; digesting takes 30-60 s with a belly bulge and slow movement.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "swallow_s": "4-6",
+     "digest_s": "30-60"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A84.3",
+    "text": "Swallowing gives all the prey's calories at once plus slow healing, about 2-3x normal eating of the same body.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "calorie_multiplier": "2-3"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A84.4",
+    "text": "Fauces takes the mouth slot, cannot combine with a beak, and its bite does less damage.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A85",
+  "date": "2026-11-24",
+  "title": "Cryo gland \"glandula gelida\"",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A199"
+  ],
+  "rules": [
+   {
+    "id": "A85.1",
+    "text": "The cryo gland is a normal organ found in the cold alpine summits.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A199.2"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A85.2",
+    "text": "Cryo moves: ice spike (slowing projectile), frost breath (slowing cone that freezes for about 1.5 s if the target stays in it), ice bridge (a water path lasting about 20 s), frost armour (level 2).",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "freeze_s": "~1.5",
+     "ice_bridge_s": "~20",
+     "frost_armour_level": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A85.3",
+    "text": "Cold-adapted and big creatures are only slowed, never frozen, by cold moves.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A85.4",
+    "text": "Fire and ice cancel: fire melts frozen creatures and ice bridges.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A85.5",
+    "text": "The ice charge refills by eating or standing in the cold.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A85.6",
+    "text": "The cryo gland passively removes energy loss in snow, gives normal grip on ice and lengthens time in cold water.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A85.7",
+    "text": "The ice bridge works on rivers, lakes and shallow sea, not deep or rough water, and is a third way to the islet.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A199.3"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A86",
+  "date": "2026-11-24",
+  "title": "Eight biomes on a ~5 km island",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A200"
+  ],
+  "rules": [
+   {
+    "id": "A86.1",
+    "text": "The island is about 5 km across.",
+    "area": "world",
+    "kind": "number",
+    "status": "replaced",
+    "replaced_by": [
+     "A200.3"
+    ],
+    "values": {
+     "island_km": "~5"
+    },
+    "source": [
+     "core/src/terrain_layouts.inc"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A86.2",
+    "text": "The island has eight biomes: meadow (start valley, nest), mountain range, jungle/forest, desert/badlands with canyon, tundra, cliffs, Caribbean sea, abyssal trench.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "biomes": 8
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A86.3",
+    "text": "A mountain spine splits the island into a wet windward side and a dry leeward side (rain shadow).",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A86.4",
+    "text": "The abyssal trench is reachable only after v1 and is gated by gills.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A86.5",
+    "text": "The volcano and an Oklo-style natural reactor site sit inside the biomes.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A87",
+  "date": "2026-11-24",
+  "title": "Legendary organs",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A87.1",
+    "text": "Only one legendary organ is carried at a time; it burns 50-100 % more calories constantly and has a big energy cost per use, a minimum size and brain level, and a long cooldown.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "calorie_burn_pct": "+50-100",
+     "carried_max": 1
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A87.2",
+    "text": "Each legendary organ has a home place and a secret unlock.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A87.3",
+    "text": "v1 builds one legendary organ as the end-of-island reward, by default the lasing crystal.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A87.4",
+    "text": "The radiotrophic organ and the crystal photophore are normal organs.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A88",
+  "date": "2026-11-24",
+  "title": "Giant rogue creatures",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A88.1",
+    "text": "Giant rogue creatures are 3-5x size versions of island species, old, scarred and alone, hostile to all, one per biome with a fixed territory.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "size_multiplier": "3-5"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A88.2",
+    "text": "A giant cannot be beaten alone; it is beaten with your pack, its enemies or the terrain.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A88.3",
+    "text": "Beating a giant gives a lot of DNA, a long-feeding carcass, a unique part, and for some a clue to a legendary organ.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A88.4",
+    "text": "Giants periodically raid your nest or a befriended herd, and a badly wounded giant flees and returns healed unless finished.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A88.5",
+    "text": "A beaten giant can later be befriended through the highest-tier social duel with a big brain.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A88.6",
+    "text": "v1 has one rogue giant, the guardian of the lasing crystal at the Oklo site.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "v1_giants": 1
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A89",
+  "date": "2026-11-24",
+  "title": "Oil vomit and the combo table",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A89.1",
+    "text": "The stomach oil gland spits a short close arc that slows the target and marks it soaked for about 8 s; a miss leaves an oil puddle.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "soaked_s": "~8"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A89.2",
+    "text": "Fire on a soaked target or a puddle ignites it for double damage plus burning; a lit puddle is a flame wall that blocks a path.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "ignite_damage_x": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A89.3",
+    "text": "C holds a general effect-interaction table: oil + fire ignite, water + electricity spreads, ice + fire cancel, frozen + heavy hit shatter bonus, oil + ice slippery ground.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A89.4",
+    "text": "Each oil spit costs calories and an empty stomach cannot vomit.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A89.5",
+    "text": "The oil gland is separate from the acid spit and a creature may carry both.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A90",
+  "date": "2026-11-24",
+  "title": "Flamethrower, siphon jet, rocket hop, rolling",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A90.1",
+    "text": "The flamethrower is not its own organ: it needs the fire gland plus the stomach oil gland, learned from a clue at the volcano, and costs oil and fire charge.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A90.2",
+    "text": "The siphon is a normal organ for fast dashes in water.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A90.3",
+    "text": "The rocket hop exists only as a legendary use of the magma gland.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A90.4",
+    "text": "Rolling is a locomotion mode for armoured or segmented bodies: very fast downhill and on dunes, slow or impossible uphill, protected while curled but with no attacks or sharp turns.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A90.5",
+    "text": "True wheels stay out of the creature stage.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A91",
+  "date": "2026-11-24",
+  "title": "Plausibility rule",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A91.1",
+    "text": "Normal organs and moves keep a real biological basis; only legendary organs, giant rogue creatures and their signature moments may stretch it, marked as the exception.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A92",
+  "date": "2026-11-24",
+  "title": "Toward a void-adapted lineage",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A92.1",
+    "text": "Tun cyst, radiotrophic organ, rock armour and cryo antifreeze feed the lineage's tolerance vector toward void-adapted (vacuum, radiation energy, shielding, cold).",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A92.2",
+    "text": "Carrying the tun cyst and the radiotrophic organ to the highest summit at night triggers a short star scene with a panspermia line.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A93",
+  "date": "2026-11-24",
+  "title": "Planet physics decides the flyers",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A93.1",
+    "text": "Globe soarers (albatross-like dynamic soarers) live over the sea and cliffs and land only on the cliffs to nest.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A93.2",
+    "text": "The player can unlock a soaring flight mode with long narrow wings that needs wind and is clumsy near the ground.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A93.3",
+    "text": "The squid launch is a siphon jump out of the water into a glide; there are no sustained air jets on an Earth-like world.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A93.4",
+    "text": "v1 ships one home planet; the starting-planet choice comes after v1.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A93.5",
+    "text": "Per-world physics numbers (gravity, air density, day length or tidal lock, star colour, solvent, radiation) are read by the sim and set movement costs, flight ease, colours and possible organs.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A94",
+  "date": "2026-11-24",
+  "title": "Signature attack picks",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A94.1",
+    "text": "Kept signature attacks: flamethrower, boiling spray, sonic snap, blinding spit, electric discharge, water jet, stink cloud, blood squirt, quill storm, ground pound, tail club.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A94.2",
+    "text": "The smash punch follows the real mantis-shrimp strike (raptorial club swung from under the head at 12-23 m/s, then a cavitation second hit), not a human punch.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "strike_m_s": "12-23"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A95",
+  "date": "2026-11-24",
+  "title": "Island layout pick: Star massif",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A95.1",
+    "text": "The island layout is Star massif: about 17 km2 of land, a central massif with Crown Horn, a wet NE forest vale, SW desert and canyon in the rain shadow, a tundra mesa, delta, west cliffs, islet, reef and trench.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "land_km2": "~17"
+    },
+    "source": [
+     "core/src/islands/star_massif.inc"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A95.2",
+    "text": "The forest must read as a dense belt, not scattered trees.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A96",
+  "date": "2026-11-24",
+  "title": "Mantis strike and chameleon tongue approved",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A96.1",
+    "text": "The smash punch's first strike shatters the armour of any animal in one hit and deals very high damage.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A97",
+  "date": "2026-11-24",
+  "title": "Island plan",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A97.1",
+    "text": "Star massif keeps its size (about 17 km2 of land) and gets denser, not bigger.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "land_km2": "~17"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A97.2",
+    "text": "Star massif's big shapes are frozen as authored data; erosion, rocks, plants and spawns stay seeded.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/islands/star_massif.inc"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A97.3",
+    "text": "The NE forest vale is a jungle belt: closed canopy, dim green light, slowing undergrowth, faster game trails, climbable big trees, clearings with fruit.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A98",
+  "date": "2026-11-24",
+  "title": "Realism ingredients for the first island",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A98.1",
+    "text": "The game stays on Godot and the C core stays the terrain truth; fine noise octaves (down to about 1 m) live in shaders only.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "shader_octave_m": "~1"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A98.2",
+    "text": "World lighting and materials are realistic with slightly stylised shapes, and creatures get the realism layer so they do not look pasted on.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A98.3",
+    "text": "Realism ingredients in order: physically based sky and aerial perspective, wind-blown moisture in C placing clouds, snow and plants, Blender-grown trees and rocks with impostors, ground materials with no visible tiling, volumetric clouds last.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "impostor_from_m": "~100",
+     "grass_to_m": "~250"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A98.4",
+    "text": "An orbit-to-nest opening shot is a v1 goal.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A98.5",
+    "text": "Gameplay weather is a deterministic C weather state, after the loop re-tune.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A99",
+  "date": "2026-11-24",
+  "title": "Island realism plan answers",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A99.1",
+    "text": "On the frozen island the seed varies only micro detail; seed 1 ships.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "ship_seed": 1
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A99.2",
+    "text": "The lore follows the map: NE trade winds and a wet NE.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A99.3",
+    "text": "Peaks stay at 824 m for play while climate scales heights x2.5 (canon snow at 1,750 m becomes about 700 m).",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "peak_m": 824,
+     "climate_height_scale": 2.5,
+     "snowline_game_m": "~700"
+    },
+    "source": [
+     "core/include/cpore/climate.h",
+     "core/src/climate_biomes.inc"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A99.4",
+    "text": "The rain model runs at about 8x horizontal scale.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "rain_scale": "~8"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A99.5",
+    "text": "The jungle is a cloud forest (laurisilva), not lowland rainforest.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A99.6",
+    "text": "Blocking climbable trunks and slowing undergrowth live in C; the undergrowth slowdown ships off until the loop re-tune.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A99.7",
+    "text": "The sky uses Rayleigh x1.6, Mie x1.5 and a planet radius of 6614 km.",
+    "area": "look",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "rayleigh": 1.6,
+     "mie": 1.5,
+     "planet_radius_km": 6614
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A99.8",
+    "text": "Volumetric clouds run on the medium tier only within 2.5 ms.",
+    "area": "look",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "cloud_budget_ms": 2.5
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A99.9",
+    "text": "The opening shot plays on the first new game and is skippable.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A100",
+  "date": "2026-11-24",
+  "title": "Torn in two (idea)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A100.1",
+    "text": "Gripping, rolling-mouth animals can tear your creature in two when two or more catch it at once.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "idea, details open"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A101",
+  "date": "2026-11-24",
+  "title": "Freeze Star massif as it is",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A101.1",
+    "text": "The committed star_massif.island.json is frozen as the shipped island, with no owner tuning.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/islands/star_massif.inc",
+     "godot/game/island/terrain_cache.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_island_star.c",
+     "note": "also tests/test_wasm_island.mjs"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A102",
+  "date": "2026-11-24",
+  "title": "Lore council fixes",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A102.1",
+    "text": "Lifeless worlds keep the planet and world file and skip creatures and species.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "tools/lore/validate.py"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A102.2",
+    "text": "The lore council does not write game numbers: creatures keep traits, weaknesses and observable behaviour; moves and numbers come from our labs.",
+    "area": "lore",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "tools/lore/council/got.py"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A103",
+  "date": "2026-11-25",
+  "title": "Light speed and drift in Space (idea)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A103.1",
+    "text": "Light travel and relativity block colonization until the player researches wormholes or finds another solution, and a long voyage can turn a species into a different one.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "idea, not designed"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A104",
+  "date": "2026-11-25",
+  "title": "Living artillery",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A104.1",
+    "text": "The thrower comes before the catapult.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A104.2",
+    "text": "Throws are aimed by holding to charge.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A104.3",
+    "text": "Thrown rocks stay in the world; trees can break later, terrain cannot.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A104.4",
+    "text": "Artillery loads can be oil-soaked and lit, and include detachable porcupine spines and biological bombs.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A105",
+  "date": "2026-11-25",
+  "title": "Commanded swarm (idea)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A105.1",
+    "text": "An organ lets the player command a swarm species.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "idea, not designed"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A106",
+  "date": "2026-11-25",
+  "title": "Answers 2026-11-25",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A106.1",
+    "text": "The start screen is one planet in six epochs with a copper accent, and the galaxy opening is kept.",
+    "area": "ui",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "epochs": 6
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker UI-START"
+    }
+   },
+   {
+    "id": "A106.2",
+    "text": "Dunes are for the next island only; Star massif stands.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A106.3",
+    "text": "Your pack defends you.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A107",
+  "date": "2026-11-25",
+  "title": "Artillery picks, round 1",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A113"
+  ],
+  "rules": [
+   {
+    "id": "A107.1",
+    "text": "Throwers are the ape overarm (1A) and two-hand heave (1D).",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A107.2",
+    "text": "Catapults are the snapjaw (2A), spring arm (2B) and tail lever (2C).",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A113.2",
+     "A113.3"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A107.3",
+    "text": "Spines as loads need something sticky first (oil or glue).",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A107.4",
+    "text": "Launch strength is physical: it depends on the object's speed, a baby arm cannot throw, and an overlong arm throws badly.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A107.5",
+    "text": "Combos depend on having the organs or a friend that has them.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A107.6",
+    "text": "Launchers are the hand, tail grabber, catapults and octopus tentacle.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A108",
+  "date": "2026-11-25",
+  "title": "Friends are real fighters",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A108.1",
+    "text": "Friends who defend you join the fight, can be hurt and can die; up to 3 friends.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "friends_max": 3
+    },
+    "source": [
+     "core/src/stage_pack.c",
+     "core/src/stage_world.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_pack.c",
+     "note": ""
+    }
+   },
+   {
+    "id": "A108.2",
+    "text": "Friends as fighters use event 32.",
+    "area": "tech",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "event": 32
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A109",
+  "date": "2026-11-25",
+  "title": "Start screen planet rotates",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A109.1",
+    "text": "The start-screen planet rotates slowly and should look realistic.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/game/planet/planet.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A110",
+  "date": "2026-11-25",
+  "title": "Start planet grey test loosened",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A110.1",
+    "text": "The start planet grey test applies at the launch view only.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/game/planet/planet.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/test_start_epochs.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A110.2",
+    "text": "About two thirds of the visible start planet is lit.",
+    "area": "ui",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "lit_fraction": "~2/3"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A111",
+  "date": "2026-11-25",
+  "title": "Planet approved; sky round 2; joints 40 %",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A112"
+  ],
+  "rules": [
+   {
+    "id": "A111.1",
+    "text": "Start planet round 4 is the approved look.",
+    "area": "ui",
+    "kind": "taste",
+    "status": "replaced",
+    "replaced_by": [
+     "A112.1"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A111.2",
+    "text": "If the real sky still loses to the painted one, the painted sky stays and physics is used for distant haze only.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/game/shaders/sky.gdshader"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A111.3",
+    "text": "Creator vertebra and joint handles are at 40 %.",
+    "area": "creator",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "joint_handle_pct": 40
+    },
+    "source": [
+     "godot/creature/creature_joints.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A111.4",
+    "text": "The limb-bulge test keeps its 1.6 limit.",
+    "area": "creator",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "bulge_limit": 1.6
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A112",
+  "date": "2026-11-25",
+  "title": "Planet: round 2's look",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A112.1",
+    "text": "The start planet uses round 2's look, with more realistic continents.",
+    "area": "ui",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/game/planet/planet.gdshader"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A112.2",
+    "text": "The start planet keeps rotating.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A113",
+  "date": "2026-11-25",
+  "title": "Artillery picks, round 3",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A113.1",
+    "text": "The octopus throws more often with its many arms.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A113.2",
+    "text": "The snapjaw is a bullet with a great deal of damage, not artillery.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A113.3",
+    "text": "The catapult is the tail lever (2C).",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A113.4",
+    "text": "The spring arm is kept as a special attack for very heavy objects.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A113.5",
+    "text": "Exploding mixes 6A, 6B and 6C are all kept.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A113.6",
+    "text": "A gland on the palms gives a throw speed bonus; coating may come from the mouth or a visible gland.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A113.7",
+    "text": "Chain combos with friends are valid only if the creatures have the glands.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A114",
+  "date": "2026-11-25",
+  "title": "Small armies with roles (idea)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A114.1",
+    "text": "You can build small armies of specialised creatures (artillery, close combat, reconnaissance).",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "not designed"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A115",
+  "date": "2026-11-25",
+  "title": "Live stats tile in the creator",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A115.1",
+    "text": "A creator button opens a live stats tile (speed, maximum speed, throw velocity, climbable slope, daily metabolic cost).",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/studio/ui/stats_tile.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/studio/tests/test_stats_tile.gd",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A116",
+  "date": "2026-11-25",
+  "title": "Planet round 5, goat posture, hatching round 3",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A116.1",
+    "text": "The approved start planet is round 5 (seed 1) with a less round home bay and smoother mountains.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "seed": 1
+    },
+    "source": [
+     "godot/game/planet/bake_planet.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A116.2",
+    "text": "On slopes creatures use the goat posture going up and down and a separate posture across.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A116.3",
+    "text": "Hatching is a peck from inside with the creature visible and a steady camera.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A117",
+  "date": "2026-11-25",
+  "title": "Slopes: visible side",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A117.1",
+    "text": "Creatures without the right adaptation visibly slip on steep slopes; the C grip rules of A66 stay.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A118",
+  "date": "2026-11-25",
+  "title": "Legs change speed by biomechanics (in principle)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A118.1",
+    "text": "Walk and gait change follow the Froude number with real leg length, and top speed follows leg length, muscle share and foot force.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "in principle, formulas not approved"
+    }
+   },
+   {
+    "id": "A118.2",
+    "text": "Resting cost scales as M^0.75 and movement cost follows Taylor et al. (1982), so a fast large animal consumes more than a small one.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "resting_cost_exponent": 0.75
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "in principle, formulas not approved"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A119",
+  "date": "2026-11-25",
+  "title": "Photosynthesis organ",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A119.1",
+    "text": "A photosynthesis organ has a long upgrade path from green skin to a legendary solar sail.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A120",
+  "date": "2026-11-25",
+  "title": "Yes to all (evening)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A120.1",
+    "text": "The real sky is an option and the painted sky is the default.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A120.2",
+    "text": "All 18 defaults of docs/plans/diet-energy.md and all 12 of docs/plans/night-sky.md are accepted.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A120.3",
+    "text": "The new hip is off on strongly two-coloured bodies.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/creature/creature_parts.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A120.4",
+    "text": "The hatching peck is an option with a closer camera.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
