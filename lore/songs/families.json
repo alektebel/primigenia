@@ -1,0 +1,2292 @@
+{
+ "schema": "cpore.songs/0-draft",
+ "world": "primigenia",
+ "status": "draft",
+ "date": "2026-12-06",
+ "source": "docs/plans/content-bible.md §1 (Fable 5.2 design draft; nothing here is built or approved)",
+ "schema_notes": [
+  "Design draft for AT-0 (lore/atlas/primigenia.json) and AT-4 (calls and motifs). AT-0 may import this file or fold it into the atlas file; tools/lore/validate.py does not read this folder yet.",
+  "Lanes are scale degrees of the major pentatonic (loop-lab §4.1): D R M S L = 1 2 3 5 6; D' R' M' = the same an octave up. A 3-note voice has D M S; a 5-note voice D R M S L; an 8-note voice all eight.",
+  "motif = head (2-3 notes, the species' own) + the family cadence (2 notes, the same for every member). Hearing two motifs of one family shows the player the shared tail.",
+  "phrase = first 2 notes of one learned head + first 2 notes of a second learned head of the same family + the family cadence: 6 notes. Any two learned members work, so a player's phrase is their own. Inside one family no two heads share their first 2 notes.",
+  "cadence.rhythm gives the two note lengths; '-' in cadence.notes is a rest of one beat. Beats are per species (beat_ms); the phrase is sung at the player's own beat.",
+  "head notes here are the base draft. Per seed, AT-4 redraws each head from hash(seed, species id) inside the family lanes, keeping the rules in content-bible §1.4 (checker rules S1-S8); the cadence never changes with the seed.",
+  "tonic_hz = clamp(220 Hz x (mass/30 kg)^-0.40, 25, 3000) x 2^resonator_octave (audio.md §4.1); a sac or bladder resonator sings one octave under the body's tonic (Rondo: 78 Hz against the lore's 90 Hz hum). mass_src 'starting value' means the lore file gives no mass yet.",
+  "carry: far = tonic under 150 Hz, heard 600 m or more on a still dawn; mid = 150-800 Hz, about 250 m; near = over 800 Hz, about 40 m (F4: high pitches die within tens of metres). Starting values, test AT-4.",
+  "learn: befriend (at bond), observe (within 15 m unnoticed for 3 calls, then one echo), out-sing (answer its challenge; a predator attacks on a fail, a non-predator flies off). Killing teaches no motif (A204).",
+  "presence: core (every seed), swing (2-4 slots per site), rare (2-4 per seed). Three core proposals beyond the atlas's bold list are marked in the bible §1.3: Saltarroca, Merodeador, Zancuilla.",
+  "All numbers are starting values [S] unless mass_src is 'lore'."
+ ],
+ "lanes": {
+  "D": "1 (do)",
+  "R": "2 (re)",
+  "M": "3 (mi)",
+  "S": "5 (sol)",
+  "L": "6 (la)",
+  "D'": "1' (do')",
+  "R'": "2' (re')",
+  "M'": "3' (mi')"
+ },
+ "voices": {
+  "3": [
+   "D",
+   "M",
+   "S"
+  ],
+  "5": [
+   "D",
+   "R",
+   "M",
+   "S",
+   "L"
+  ],
+  "8": [
+   "D",
+   "R",
+   "M",
+   "S",
+   "L",
+   "D'",
+   "R'",
+   "M'"
+  ],
+  "legendary": [
+   "infrasound lane under D",
+   "two-lane chords"
+  ]
+ },
+ "free_motifs_reserved": {
+  "calm": "3 falling notes, 500 ms or more apart",
+  "lure": "a repeated rising pair",
+  "rally": "3 rising notes, 300 ms or less apart"
+ },
+ "families": [
+  {
+   "id": "grazers",
+   "name": "Grazers",
+   "phrase": {
+    "id": "low_step",
+    "name": "Low step",
+    "effect": "grazers within 30 m follow you (the lure motif, LL-5); lures the old Coloso off the pass (A204)",
+    "notes_total": 6
+   },
+   "lanes": [
+    "D",
+    "M",
+    "S"
+   ],
+   "min_voice": 3,
+   "cadence": {
+    "notes": [
+     "S",
+     "D"
+    ],
+    "rhythm": "long long",
+    "feel": "a step down to the home note, like a hoof set down"
+   },
+   "beat_ms_range": [
+    250,
+    1200
+   ],
+   "timbre": "throat and gular sacs, big chests: a hum you feel in the feet; the lowest plain voices on land",
+   "first_learnable": {
+    "where": "valley meadow and spring (Rondo + Zancuda)",
+    "ring": 0,
+    "stage": "S1"
+   },
+   "first_useful_stage": "S2",
+   "on_main_path": true,
+   "tier": "easy",
+   "members": [
+    {
+     "species": "rondo",
+     "name": "Rondo",
+     "presence": "core",
+     "mass_kg": 70,
+     "mass_src": "lore",
+     "voice": "paired gular sac hum (lore: 90 Hz)",
+     "resonator_octave": -1,
+     "tonic_hz": 78,
+     "carry": "far",
+     "beat_ms": 600,
+     "favourite_lane": "M",
+     "head": [
+      "M",
+      "S",
+      "M"
+     ],
+     "motif": [
+      "M",
+      "S",
+      "M",
+      "S",
+      "D"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S1"
+    },
+    {
+     "species": "zancuda",
+     "name": "Zancuda",
+     "presence": "core",
+     "mass_kg": 25,
+     "mass_src": "starting value",
+     "voice": "neck pipe and beak clack",
+     "resonator_octave": 0,
+     "tonic_hz": 237,
+     "carry": "mid",
+     "beat_ms": 500,
+     "favourite_lane": "S",
+     "head": [
+      "S",
+      "M"
+     ],
+     "motif": [
+      "S",
+      "M",
+      "S",
+      "D"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S1"
+    },
+    {
+     "species": "alfombrilla",
+     "name": "Alfombrilla",
+     "presence": "swing",
+     "mass_kg": 0.0008,
+     "mass_src": "lore",
+     "voice": "swarm wing buzz",
+     "resonator_octave": 0,
+     "tonic_hz": 3000,
+     "carry": "near",
+     "beat_ms": 250,
+     "favourite_lane": "S",
+     "head": [
+      "S",
+      "S",
+      "M"
+     ],
+     "motif": [
+      "S",
+      "S",
+      "M",
+      "S",
+      "D"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S2"
+    },
+    {
+     "species": "zanco",
+     "name": "Zanco",
+     "presence": "core",
+     "mass_kg": 120,
+     "mass_src": "starting value",
+     "voice": "hoof drum on rock and a nasal call",
+     "resonator_octave": 0,
+     "tonic_hz": 126,
+     "carry": "far",
+     "beat_ms": 400,
+     "favourite_lane": "S",
+     "head": [
+      "D",
+      "S",
+      "S"
+     ],
+     "motif": [
+      "D",
+      "S",
+      "S",
+      "S",
+      "D"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S4*"
+    },
+    {
+     "species": "odrero",
+     "name": "Odrero",
+     "presence": "core",
+     "mass_kg": 250,
+     "mass_src": "starting value",
+     "voice": "belly-resonant herd hum",
+     "resonator_octave": -1,
+     "tonic_hz": 47,
+     "carry": "far",
+     "beat_ms": 700,
+     "favourite_lane": "D",
+     "head": [
+      "D",
+      "M"
+     ],
+     "motif": [
+      "D",
+      "M",
+      "S",
+      "D"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S3"
+    },
+    {
+     "species": "lanudo",
+     "name": "Lanudo",
+     "presence": "core",
+     "mass_kg": 300,
+     "mass_src": "starting value",
+     "voice": "chest grunt and huff",
+     "resonator_octave": 0,
+     "tonic_hz": 88,
+     "carry": "far",
+     "beat_ms": 650,
+     "favourite_lane": "D",
+     "head": [
+      "D",
+      "D",
+      "M"
+     ],
+     "motif": [
+      "D",
+      "D",
+      "M",
+      "S",
+      "D"
+     ],
+     "learn": [
+      "befriend",
+      "observe",
+      "out-sing"
+     ],
+     "first_stage": "S4*"
+    },
+    {
+     "species": "saltarroca",
+     "name": "Saltarroca",
+     "presence": "core",
+     "mass_kg": 60,
+     "mass_src": "starting value",
+     "voice": "low rumbling canyon call",
+     "resonator_octave": 0,
+     "tonic_hz": 167,
+     "carry": "mid",
+     "beat_ms": 550,
+     "favourite_lane": "M",
+     "head": [
+      "M",
+      "D",
+      "M"
+     ],
+     "motif": [
+      "M",
+      "D",
+      "M",
+      "S",
+      "D"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S4"
+    },
+    {
+     "species": "coloso",
+     "name": "Coloso",
+     "presence": "core",
+     "mass_kg": 6000,
+     "mass_src": "starting value",
+     "voice": "chest infrasound and stomp",
+     "resonator_octave": 0,
+     "tonic_hz": 26,
+     "carry": "far",
+     "beat_ms": 1200,
+     "favourite_lane": "D",
+     "head": [
+      "S",
+      "D",
+      "S"
+     ],
+     "motif": [
+      "S",
+      "D",
+      "S",
+      "S",
+      "D"
+     ],
+     "learn": [
+      "befriend",
+      "observe",
+      "out-sing"
+     ],
+     "first_stage": "S1 (the exile), S6 (the herd)"
+    }
+   ]
+  },
+  {
+   "id": "diggers",
+   "name": "Diggers",
+   "phrase": {
+    "id": "drum",
+    "name": "Drum",
+    "effect": "burrowers within 30 m come to your drumming; in the dune sea Tragarenas comes too (lure it onto your enemies, A88 (2))",
+    "notes_total": 6
+   },
+   "lanes": [
+    "D",
+    "M",
+    "S"
+   ],
+   "min_voice": 3,
+   "cadence": {
+    "notes": [
+     "D",
+     "D"
+    ],
+    "rhythm": "short short",
+    "feel": "the same low note struck twice, a knock on the ground"
+   },
+   "beat_ms_range": [
+    200,
+    400
+   ],
+   "timbre": "no throat at all: feet, plates and bodies struck or rubbed on the ground (stridulation, peristalsis, foot slap); heard through the soil as much as the air",
+   "first_learnable": {
+    "where": "valley floor (Babosa + Pelotero); desert (Trampero)",
+    "ring": 0,
+    "stage": "S1"
+   },
+   "first_useful_stage": "S3",
+   "on_main_path": true,
+   "tier": "easy to learn; the worm it calls is must-flee",
+   "members": [
+    {
+     "species": "tragarenas",
+     "name": "Tragarenas",
+     "presence": "core",
+     "mass_kg": 30000,
+     "mass_src": "starting value",
+     "voice": "peristaltic rumble through sand",
+     "resonator_octave": 0,
+     "tonic_hz": 25,
+     "carry": "far",
+     "beat_ms": 400,
+     "favourite_lane": "D",
+     "head": [
+      "D",
+      "M",
+      "D"
+     ],
+     "motif": [
+      "D",
+      "M",
+      "D",
+      "D",
+      "D"
+     ],
+     "learn": [
+      "observe",
+      "befriend(young)"
+     ],
+     "first_stage": "S3"
+    },
+    {
+     "species": "trampero",
+     "name": "Trampero",
+     "presence": "core",
+     "mass_kg": 40,
+     "mass_src": "starting value",
+     "voice": "jaw clack and flung grit",
+     "resonator_octave": 0,
+     "tonic_hz": 196,
+     "carry": "mid",
+     "beat_ms": 350,
+     "favourite_lane": "D",
+     "head": [
+      "M",
+      "D"
+     ],
+     "motif": [
+      "M",
+      "D",
+      "D",
+      "D"
+     ],
+     "learn": [
+      "observe",
+      "out-sing"
+     ],
+     "first_stage": "S3"
+    },
+    {
+     "species": "pelotero",
+     "name": "Pelotero",
+     "presence": "core",
+     "mass_kg": 0.0004,
+     "mass_src": "lore",
+     "voice": "stridulation",
+     "resonator_octave": 0,
+     "tonic_hz": 3000,
+     "carry": "near",
+     "beat_ms": 200,
+     "favourite_lane": "S",
+     "head": [
+      "S",
+      "D"
+     ],
+     "motif": [
+      "S",
+      "D",
+      "D",
+      "D"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S1"
+    },
+    {
+     "species": "gusano_ceniza",
+     "name": "Gusano Ceniza",
+     "presence": "swing",
+     "mass_kg": 0.002,
+     "mass_src": "lore",
+     "voice": "rasp on frozen litter",
+     "resonator_octave": 0,
+     "tonic_hz": 3000,
+     "carry": "near",
+     "beat_ms": 300,
+     "favourite_lane": "M",
+     "head": [
+      "M",
+      "M"
+     ],
+     "motif": [
+      "M",
+      "M",
+      "D",
+      "D"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S4*"
+    },
+    {
+     "species": "enterrador",
+     "name": "Enterrador",
+     "presence": "swing",
+     "mass_kg": 0.00015,
+     "mass_src": "lore",
+     "voice": "stridulation chirp at a carcass",
+     "resonator_octave": 0,
+     "tonic_hz": 3000,
+     "carry": "near",
+     "beat_ms": 220,
+     "favourite_lane": "S",
+     "head": [
+      "S",
+      "M"
+     ],
+     "motif": [
+      "S",
+      "M",
+      "D",
+      "D"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S2"
+    },
+    {
+     "species": "babosa",
+     "name": "Babosa",
+     "presence": "core",
+     "mass_kg": 8,
+     "mass_src": "starting value",
+     "voice": "foot slap and mucus pop",
+     "resonator_octave": 0,
+     "tonic_hz": 373,
+     "carry": "mid",
+     "beat_ms": 400,
+     "favourite_lane": "D",
+     "head": [
+      "D",
+      "S"
+     ],
+     "motif": [
+      "D",
+      "S",
+      "D",
+      "D"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S1"
+    },
+    {
+     "species": "cascarudo",
+     "name": "Cascarudo",
+     "presence": "swing",
+     "mass_kg": 0.0008,
+     "mass_src": "lore",
+     "voice": "wing-case click",
+     "resonator_octave": 0,
+     "tonic_hz": 3000,
+     "carry": "near",
+     "beat_ms": 240,
+     "favourite_lane": "M",
+     "head": [
+      "M",
+      "S"
+     ],
+     "motif": [
+      "M",
+      "S",
+      "D",
+      "D"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S4"
+    },
+    {
+     "species": "cenizuela",
+     "name": "Cenizuela",
+     "presence": "swing",
+     "mass_kg": 0.0008,
+     "mass_src": "lore",
+     "voice": "forewing rustle",
+     "resonator_octave": 0,
+     "tonic_hz": 3000,
+     "carry": "near",
+     "beat_ms": 260,
+     "favourite_lane": "S",
+     "head": [
+      "S",
+      "S"
+     ],
+     "motif": [
+      "S",
+      "S",
+      "D",
+      "D"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S5"
+    }
+   ]
+  },
+  {
+   "id": "stalkers",
+   "name": "Stalkers",
+   "phrase": {
+    "id": "hush",
+    "name": "Hush",
+    "effect": "the calm motif works on predators your own size or smaller for 10 s",
+    "notes_total": 6
+   },
+   "lanes": [
+    "D",
+    "M",
+    "S"
+   ],
+   "min_voice": 3,
+   "cadence": {
+    "notes": [
+     "M",
+     "D"
+    ],
+    "rhythm": "long held",
+    "feel": "a slow fall that is held, a breath let out"
+   },
+   "beat_ms_range": [
+    700,
+    1000
+   ],
+   "timbre": "breathy, low and sparse: long gaps between notes, growl and cough under the pitch; they sing rarely and never in chorus",
+   "first_learnable": {
+    "where": "valley rim (Garfio, out-sing) + desert (Vinagrón) or any night (Acechalunas)",
+    "ring": 0,
+    "stage": "S2"
+   },
+   "first_useful_stage": "S3",
+   "on_main_path": true,
+   "tier": "fair to hard",
+   "members": [
+    {
+     "species": "garfio",
+     "name": "Garfio",
+     "presence": "core",
+     "mass_kg": 45,
+     "mass_src": "starting value",
+     "voice": "ragged heckle and throat-sac boom",
+     "resonator_octave": -1,
+     "tonic_hz": 94,
+     "carry": "far",
+     "beat_ms": 700,
+     "favourite_lane": "D",
+     "head": [
+      "D",
+      "S",
+      "D"
+     ],
+     "motif": [
+      "D",
+      "S",
+      "D",
+      "M",
+      "D"
+     ],
+     "learn": [
+      "out-sing"
+     ],
+     "first_stage": "S1"
+    },
+    {
+     "species": "vinagron",
+     "name": "Vinagrón",
+     "presence": "core",
+     "mass_kg": 30,
+     "mass_src": "starting value",
+     "voice": "hiss and feeler taps",
+     "resonator_octave": 0,
+     "tonic_hz": 220,
+     "carry": "mid",
+     "beat_ms": 800,
+     "favourite_lane": "M",
+     "head": [
+      "S",
+      "M"
+     ],
+     "motif": [
+      "S",
+      "M",
+      "M",
+      "D"
+     ],
+     "learn": [
+      "out-sing",
+      "observe"
+     ],
+     "first_stage": "S3"
+    },
+    {
+     "species": "cierzo",
+     "name": "Cierzo",
+     "presence": "core",
+     "mass_kg": 150,
+     "mass_src": "starting value",
+     "voice": "heavy chest whoop on a cold breath",
+     "resonator_octave": 0,
+     "tonic_hz": 116,
+     "carry": "far",
+     "beat_ms": 1000,
+     "favourite_lane": "D",
+     "head": [
+      "D",
+      "D"
+     ],
+     "motif": [
+      "D",
+      "D",
+      "M",
+      "D"
+     ],
+     "learn": [
+      "observe",
+      "out-sing"
+     ],
+     "first_stage": "S4*"
+    },
+    {
+     "species": "merodeador",
+     "name": "Merodeador",
+     "presence": "core",
+     "mass_kg": 60,
+     "mass_src": "starting value",
+     "voice": "one cough, then silence",
+     "resonator_octave": 0,
+     "tonic_hz": 167,
+     "carry": "mid",
+     "beat_ms": 900,
+     "favourite_lane": "M",
+     "head": [
+      "M",
+      "M"
+     ],
+     "motif": [
+      "M",
+      "M",
+      "M",
+      "D"
+     ],
+     "learn": [
+      "observe",
+      "out-sing"
+     ],
+     "first_stage": "S4"
+    },
+    {
+     "species": "acechalunas",
+     "name": "Acechalunas",
+     "presence": "swing",
+     "mass_kg": 20,
+     "mass_src": "starting value",
+     "voice": "dark call, low and long",
+     "resonator_octave": 0,
+     "tonic_hz": 259,
+     "carry": "mid",
+     "beat_ms": 900,
+     "favourite_lane": "D",
+     "head": [
+      "D",
+      "M"
+     ],
+     "motif": [
+      "D",
+      "M",
+      "M",
+      "D"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S2"
+    },
+    {
+     "species": "cazanoche",
+     "name": "Cazanoche",
+     "presence": "rare",
+     "mass_kg": 185,
+     "mass_src": "lore",
+     "voice": "deep hum from a laryngeal sac",
+     "resonator_octave": -1,
+     "tonic_hz": 53,
+     "carry": "far",
+     "beat_ms": 1000,
+     "favourite_lane": "D",
+     "head": [
+      "M",
+      "S"
+     ],
+     "motif": [
+      "M",
+      "S",
+      "M",
+      "D"
+     ],
+     "learn": [
+      "out-sing"
+     ],
+     "first_stage": "S5"
+    }
+   ]
+  },
+  {
+   "id": "stone",
+   "name": "Stone",
+   "phrase": {
+    "id": "echo",
+    "name": "Echo",
+    "effect": "for 5 s, hollows, caves and caches within 60 m show (land, not contents, A154)",
+    "notes_total": 6
+   },
+   "lanes": [
+    "D",
+    "R",
+    "M",
+    "S",
+    "L"
+   ],
+   "min_voice": 5,
+   "cadence": {
+    "notes": [
+     "L",
+     "-",
+     "L"
+    ],
+    "rhythm": "short rest short (the second softer)",
+    "feel": "a high note and its own echo"
+   },
+   "beat_ms_range": [
+    250,
+    600
+   ],
+   "timbre": "dry and hard: socket creaks, clicks, stone on stone, drummed legs; voices made for rock walls, with a long tail of reverb",
+   "first_learnable": {
+    "where": "valley (Espinodo) + canyon or lava tubes (Hondero, Ecolumbre)",
+    "ring": 1,
+    "stage": "S4"
+   },
+   "first_useful_stage": "S4",
+   "on_main_path": true,
+   "tier": "fair to hard",
+   "members": [
+    {
+     "species": "hondero",
+     "name": "Hondero",
+     "presence": "core",
+     "mass_kg": 80,
+     "mass_src": "starting value",
+     "voice": "chest hoot and a stone knocked on its anvil",
+     "resonator_octave": 0,
+     "tonic_hz": 149,
+     "carry": "far",
+     "beat_ms": 500,
+     "favourite_lane": "S",
+     "head": [
+      "S",
+      "R",
+      "S"
+     ],
+     "motif": [
+      "S",
+      "R",
+      "S",
+      "L",
+      "L"
+     ],
+     "learn": [
+      "out-sing",
+      "observe"
+     ],
+     "first_stage": "S4"
+    },
+    {
+     "species": "espinodo",
+     "name": "Espinodo",
+     "presence": "core",
+     "mass_kg": 90,
+     "mass_src": "starting value",
+     "voice": "socket creak under a low note",
+     "resonator_octave": 0,
+     "tonic_hz": 142,
+     "carry": "far",
+     "beat_ms": 500,
+     "favourite_lane": "D",
+     "head": [
+      "D",
+      "R"
+     ],
+     "motif": [
+      "D",
+      "R",
+      "L",
+      "L"
+     ],
+     "learn": [
+      "out-sing",
+      "observe"
+     ],
+     "first_stage": "S1"
+    },
+    {
+     "species": "ecolumbre",
+     "name": "Ecolumbre",
+     "presence": "core",
+     "mass_kg": 0.5,
+     "mass_src": "starting value",
+     "voice": "click trains and a low flock hum",
+     "resonator_octave": 0,
+     "tonic_hz": 1132,
+     "carry": "near",
+     "beat_ms": 300,
+     "favourite_lane": "L",
+     "head": [
+      "L",
+      "S",
+      "L"
+     ],
+     "motif": [
+      "L",
+      "S",
+      "L",
+      "L",
+      "L"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S4"
+    },
+    {
+     "species": "albinos",
+     "name": "Albinos",
+     "presence": "swing",
+     "mass_kg": 50,
+     "mass_src": "starting value",
+     "voice": "a thin bleat",
+     "resonator_octave": 0,
+     "tonic_hz": 179,
+     "carry": "mid",
+     "beat_ms": 600,
+     "favourite_lane": "M",
+     "head": [
+      "M",
+      "R"
+     ],
+     "motif": [
+      "M",
+      "R",
+      "L",
+      "L"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S5"
+    },
+    {
+     "species": "ciegotela",
+     "name": "Ciegotela",
+     "presence": "rare",
+     "mass_kg": 0.18,
+     "mass_src": "lore",
+     "voice": "legs drummed on silk and rock",
+     "resonator_octave": 0,
+     "tonic_hz": 1703,
+     "carry": "near",
+     "beat_ms": 250,
+     "favourite_lane": "R",
+     "head": [
+      "R",
+      "M"
+     ],
+     "motif": [
+      "R",
+      "M",
+      "L",
+      "L"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S4"
+    },
+    {
+     "species": "zancarril",
+     "name": "Zancarril",
+     "presence": "swing",
+     "mass_kg": 0.45,
+     "mass_src": "lore",
+     "voice": "mandible crunch and claw scrape",
+     "resonator_octave": 0,
+     "tonic_hz": 1180,
+     "carry": "near",
+     "beat_ms": 350,
+     "favourite_lane": "S",
+     "head": [
+      "S",
+      "L"
+     ],
+     "motif": [
+      "S",
+      "L",
+      "L",
+      "L"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S6"
+    }
+   ]
+  },
+  {
+   "id": "canopy",
+   "name": "Canopy",
+   "phrase": {
+    "id": "rattle",
+    "name": "Rattle",
+    "effect": "every hidden Ojal and litter ambusher within 30 m shows itself for 4 s",
+    "notes_total": 6
+   },
+   "lanes": [
+    "D",
+    "R",
+    "M",
+    "S",
+    "L"
+   ],
+   "min_voice": 5,
+   "cadence": {
+    "notes": [
+     "R",
+     "R"
+    ],
+    "rhythm": "quick quick",
+    "feel": "two fast ticks on the second note, a shell knocked twice"
+   },
+   "beat_ms_range": [
+    200,
+    400
+   ],
+   "timbre": "percussive and wooden: shell rattle, arm slap on trunks, tail ticks, plucked silk, wing whirr; the trunk or the web is the sound box",
+   "first_learnable": {
+    "where": "Ojal basin (Ojal + Aguijón or Alula); Pellizcador on the valley's Rondos",
+    "ring": 2,
+    "stage": "S5"
+   },
+   "first_useful_stage": "S5",
+   "on_main_path": true,
+   "tier": "fair; the dusk swarm hard",
+   "members": [
+    {
+     "species": "ojal",
+     "name": "Ojal",
+     "presence": "core",
+     "mass_kg": 40,
+     "mass_src": "starting value",
+     "voice": "arm slap on trunks and the shell's rattle",
+     "resonator_octave": 0,
+     "tonic_hz": 196,
+     "carry": "mid",
+     "beat_ms": 300,
+     "favourite_lane": "R",
+     "head": [
+      "R",
+      "S",
+      "R"
+     ],
+     "motif": [
+      "R",
+      "S",
+      "R",
+      "R",
+      "R"
+     ],
+     "learn": [
+      "observe",
+      "out-sing"
+     ],
+     "first_stage": "S5"
+    },
+    {
+     "species": "alula",
+     "name": "Alula",
+     "presence": "core",
+     "mass_kg": 3,
+     "mass_src": "starting value",
+     "voice": "bright squawk",
+     "resonator_octave": 0,
+     "tonic_hz": 553,
+     "carry": "mid",
+     "beat_ms": 350,
+     "favourite_lane": "L",
+     "head": [
+      "L",
+      "S"
+     ],
+     "motif": [
+      "L",
+      "S",
+      "R",
+      "R"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S5"
+    },
+    {
+     "species": "aguijon",
+     "name": "Aguijón",
+     "presence": "core",
+     "mass_kg": 6,
+     "mass_src": "starting value",
+     "voice": "tail-tip tick",
+     "resonator_octave": 0,
+     "tonic_hz": 419,
+     "carry": "mid",
+     "beat_ms": 280,
+     "favourite_lane": "D",
+     "head": [
+      "D",
+      "R"
+     ],
+     "motif": [
+      "D",
+      "R",
+      "R",
+      "R"
+     ],
+     "learn": [
+      "observe",
+      "out-sing"
+     ],
+     "first_stage": "S5"
+    },
+    {
+     "species": "tejedora",
+     "name": "Tejedora",
+     "presence": "rare",
+     "mass_kg": 15,
+     "mass_src": "starting value",
+     "voice": "a low pluck on the signal line",
+     "resonator_octave": 0,
+     "tonic_hz": 290,
+     "carry": "mid",
+     "beat_ms": 400,
+     "favourite_lane": "M",
+     "head": [
+      "M",
+      "D"
+     ],
+     "motif": [
+      "M",
+      "D",
+      "R",
+      "R"
+     ],
+     "learn": [
+      "observe",
+      "befriend"
+     ],
+     "first_stage": "S5"
+    },
+    {
+     "species": "mantohoja",
+     "name": "MantoHoja",
+     "presence": "swing",
+     "mass_kg": 0.00012,
+     "mass_src": "lore",
+     "voice": "wing whirr",
+     "resonator_octave": 0,
+     "tonic_hz": 3000,
+     "carry": "near",
+     "beat_ms": 200,
+     "favourite_lane": "S",
+     "head": [
+      "S",
+      "S"
+     ],
+     "motif": [
+      "S",
+      "S",
+      "R",
+      "R"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S5"
+    },
+    {
+     "species": "brincaniebla",
+     "name": "Brincaniebla",
+     "presence": "swing",
+     "mass_kg": 12,
+     "mass_src": "starting value",
+     "voice": "a snort and a soft landing thump",
+     "resonator_octave": 0,
+     "tonic_hz": 317,
+     "carry": "mid",
+     "beat_ms": 350,
+     "favourite_lane": "M",
+     "head": [
+      "M",
+      "S"
+     ],
+     "motif": [
+      "M",
+      "S",
+      "R",
+      "R"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S5"
+    },
+    {
+     "species": "pellizcador",
+     "name": "Pellizcador",
+     "presence": "swing",
+     "mass_kg": 0.002,
+     "mass_src": "lore",
+     "voice": "taps on its host's hide",
+     "resonator_octave": 0,
+     "tonic_hz": 3000,
+     "carry": "near",
+     "beat_ms": 220,
+     "favourite_lane": "R",
+     "head": [
+      "R",
+      "M"
+     ],
+     "motif": [
+      "R",
+      "M",
+      "R",
+      "R"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S1"
+    }
+   ]
+  },
+  {
+   "id": "sentinels",
+   "name": "Sentinels",
+   "phrase": {
+    "id": "alarm",
+    "name": "Alarm",
+    "effect": "sentinel warning range +50 % for 60 s; wild herds near you warn you too",
+    "notes_total": 6
+   },
+   "lanes": [
+    "D",
+    "R",
+    "M",
+    "S",
+    "L"
+   ],
+   "min_voice": 5,
+   "cadence": {
+    "notes": [
+     "M",
+     "L"
+    ],
+    "rhythm": "short long",
+    "feel": "a rising leap that hangs, a head thrown up"
+   },
+   "beat_ms_range": [
+    300,
+    900
+   ],
+   "timbre": "piped and clear: small syrinx voices with a sharp attack; Atalaya sings the same figure four times slower from a 3 m neck",
+   "first_learnable": {
+    "where": "valley and middle meadows (Zancuilla + Bello-pico or Llorona)",
+    "ring": 0,
+    "stage": "S3"
+   },
+   "first_useful_stage": "S3",
+   "on_main_path": true,
+   "tier": "easy",
+   "members": [
+    {
+     "species": "atalaya",
+     "name": "Atalaya",
+     "presence": "core",
+     "mass_kg": 3000,
+     "mass_src": "starting value",
+     "voice": "dusk howl down a 3 m neck",
+     "resonator_octave": 0,
+     "tonic_hz": 35,
+     "carry": "far",
+     "beat_ms": 900,
+     "favourite_lane": "D",
+     "head": [
+      "D",
+      "S"
+     ],
+     "motif": [
+      "D",
+      "S",
+      "M",
+      "L"
+     ],
+     "learn": [
+      "observe",
+      "befriend"
+     ],
+     "first_stage": "S5*"
+    },
+    {
+     "species": "zancuilla",
+     "name": "Zancuilla",
+     "presence": "core",
+     "mass_kg": 0.28,
+     "mass_src": "lore",
+     "voice": "piping whistle",
+     "resonator_octave": 0,
+     "tonic_hz": 1427,
+     "carry": "near",
+     "beat_ms": 350,
+     "favourite_lane": "S",
+     "head": [
+      "S",
+      "L",
+      "S"
+     ],
+     "motif": [
+      "S",
+      "L",
+      "S",
+      "M",
+      "L"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S1"
+    },
+    {
+     "species": "llorona",
+     "name": "Llorona",
+     "presence": "swing",
+     "mass_kg": 0.38,
+     "mass_src": "lore",
+     "voice": "a wail from small vocal sacs",
+     "resonator_octave": -1,
+     "tonic_hz": 631,
+     "carry": "mid",
+     "beat_ms": 450,
+     "favourite_lane": "L",
+     "head": [
+      "L",
+      "M"
+     ],
+     "motif": [
+      "L",
+      "M",
+      "M",
+      "L"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S2"
+    },
+    {
+     "species": "bello_pico",
+     "name": "Bello-pico",
+     "presence": "swing",
+     "mass_kg": 0.15,
+     "mass_src": "lore",
+     "voice": "bright trill",
+     "resonator_octave": 0,
+     "tonic_hz": 1832,
+     "carry": "near",
+     "beat_ms": 300,
+     "favourite_lane": "R",
+     "head": [
+      "R",
+      "S"
+     ],
+     "motif": [
+      "R",
+      "S",
+      "M",
+      "L"
+     ],
+     "learn": [
+      "befriend",
+      "out-sing"
+     ],
+     "first_stage": "S2"
+    }
+   ]
+  },
+  {
+   "id": "fire",
+   "name": "Fire",
+   "phrase": {
+    "id": "ember",
+    "name": "Ember",
+    "effect": "creatures smaller than you back off 8 m (intimidate, A82)",
+    "notes_total": 6
+   },
+   "lanes": [
+    "D",
+    "R",
+    "M",
+    "S",
+    "L"
+   ],
+   "min_voice": 5,
+   "cadence": {
+    "notes": [
+     "L",
+     "S"
+    ],
+    "rhythm": "swung (long short)",
+    "feel": "a fall of one step with a limp, a sputter"
+   },
+   "beat_ms_range": [
+    400,
+    500
+   ],
+   "timbre": "hiss, puff and pop: gas bladders and fuming chambers; noise first, pitch second, never a clean note",
+   "first_learnable": {
+    "where": "the lava tubes under the valley and the volcano (Sosa + El Resoplido); the fumaroles (Tizón)",
+    "ring": 1,
+    "stage": "S4"
+   },
+   "first_useful_stage": "S4",
+   "on_main_path": false,
+   "tier": "easy members; Tizón hard",
+   "members": [
+    {
+     "species": "tizon",
+     "name": "Tizón",
+     "presence": "core",
+     "mass_kg": 200,
+     "mass_src": "starting value",
+     "voice": "fuming hiss, then a chamber pop",
+     "resonator_octave": 0,
+     "tonic_hz": 103,
+     "carry": "far",
+     "beat_ms": 500,
+     "favourite_lane": "D",
+     "head": [
+      "D",
+      "L"
+     ],
+     "motif": [
+      "D",
+      "L",
+      "L",
+      "S"
+     ],
+     "learn": [
+      "observe",
+      "out-sing"
+     ],
+     "first_stage": "S5*"
+    },
+    {
+     "species": "el_resoplido",
+     "name": "El Resoplido",
+     "presence": "core",
+     "mass_kg": 15,
+     "mass_src": "starting value",
+     "voice": "bladder puff and snort",
+     "resonator_octave": 0,
+     "tonic_hz": 290,
+     "carry": "mid",
+     "beat_ms": 450,
+     "favourite_lane": "M",
+     "head": [
+      "M",
+      "R",
+      "M"
+     ],
+     "motif": [
+      "M",
+      "R",
+      "M",
+      "L",
+      "S"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S4"
+    },
+    {
+     "species": "sosa",
+     "name": "Sosa",
+     "presence": "core",
+     "mass_kg": 5,
+     "mass_src": "starting value",
+     "voice": "vent hiss and a sulfur puff",
+     "resonator_octave": 0,
+     "tonic_hz": 450,
+     "carry": "mid",
+     "beat_ms": 400,
+     "favourite_lane": "R",
+     "head": [
+      "R",
+      "D"
+     ],
+     "motif": [
+      "R",
+      "D",
+      "L",
+      "S"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S4"
+    }
+   ]
+  },
+  {
+   "id": "drifters",
+   "name": "Drifters",
+   "phrase": {
+    "id": "hail",
+    "name": "Hail",
+    "effect": "a Globo comes down, lifts you and carries you along its route if you are calm (A203, the A91 stretch)",
+    "notes_total": 6
+   },
+   "lanes": [
+    "D",
+    "R",
+    "M",
+    "S",
+    "L",
+    "D'",
+    "R'",
+    "M'"
+   ],
+   "min_voice": 8,
+   "cadence": {
+    "notes": [
+     "D'",
+     "M'"
+    ],
+    "rhythm": "long long",
+    "feel": "a slow rise in the top lanes that never lands"
+   },
+   "beat_ms_range": [
+    300,
+    1200
+   ],
+   "timbre": "airy, with no hard attack: wing hum, a peep, a bladder's sigh; the notes swell and fade like breath",
+   "first_learnable": {
+    "where": "valley and giant-tree springs (Alasucena + Chispilla); Globo at dusk",
+    "ring": 0,
+    "stage": "S5"
+   },
+   "first_useful_stage": "S6",
+   "on_main_path": true,
+   "tier": "easy members; Globo must-flee early",
+   "members": [
+    {
+     "species": "globo",
+     "name": "Globo",
+     "presence": "core",
+     "mass_kg": 400,
+     "mass_src": "starting value",
+     "voice": "a bladder's sigh",
+     "resonator_octave": -1,
+     "tonic_hz": 39,
+     "carry": "far",
+     "beat_ms": 1200,
+     "favourite_lane": "D",
+     "head": [
+      "D",
+      "S",
+      "D'"
+     ],
+     "motif": [
+      "D",
+      "S",
+      "D'",
+      "D'",
+      "M'"
+     ],
+     "learn": [
+      "observe",
+      "befriend"
+     ],
+     "first_stage": "S6"
+    },
+    {
+     "species": "alasucena",
+     "name": "Alasucena",
+     "presence": "core",
+     "mass_kg": 0.18,
+     "mass_src": "lore",
+     "voice": "wing-flick hum",
+     "resonator_octave": 0,
+     "tonic_hz": 1703,
+     "carry": "near",
+     "beat_ms": 300,
+     "favourite_lane": "M'",
+     "head": [
+      "M'",
+      "D'"
+     ],
+     "motif": [
+      "M'",
+      "D'",
+      "D'",
+      "M'"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S1 (heard), S5 (sung)"
+    },
+    {
+     "species": "chispilla",
+     "name": "Chispilla",
+     "presence": "core",
+     "mass_kg": 0.15,
+     "mass_src": "lore",
+     "voice": "peep",
+     "resonator_octave": 0,
+     "tonic_hz": 1832,
+     "carry": "near",
+     "beat_ms": 350,
+     "favourite_lane": "R'",
+     "head": [
+      "R'",
+      "L"
+     ],
+     "motif": [
+      "R'",
+      "L",
+      "D'",
+      "M'"
+     ],
+     "learn": [
+      "befriend",
+      "observe",
+      "out-sing"
+     ],
+     "first_stage": "S1 (heard), S5 (sung)"
+    }
+   ]
+  },
+  {
+   "id": "fliers",
+   "name": "Fliers",
+   "phrase": {
+    "id": "wind_call",
+    "name": "Wind call",
+    "effect": "fliers circle you and show the land around for 8 s (perch view anywhere: land, not contents, A154)",
+    "notes_total": 6
+   },
+   "lanes": [
+    "D",
+    "R",
+    "M",
+    "S",
+    "L",
+    "D'",
+    "R'",
+    "M'"
+   ],
+   "min_voice": 8,
+   "cadence": {
+    "notes": [
+     "R'",
+     "L"
+    ],
+    "rhythm": "short long",
+    "feel": "a stoop from the top lane, a dive"
+   },
+   "beat_ms_range": [
+    350,
+    600
+   ],
+   "timbre": "reedy and bright: hollow bones and hollow beaks, a cry that bends downward as the bird drops",
+   "first_learnable": {
+    "where": "desert or canyon sky (Alariz) + south shore (Aceitera); the spine (Cegacima)",
+    "ring": 1,
+    "stage": "S5"
+   },
+   "first_useful_stage": "S6",
+   "on_main_path": true,
+   "tier": "easy to fair",
+   "members": [
+    {
+     "species": "cegacima",
+     "name": "Cegacima",
+     "presence": "core",
+     "mass_kg": 60,
+     "mass_src": "lore",
+     "voice": "whistle through a hollow beak",
+     "resonator_octave": 0,
+     "tonic_hz": 167,
+     "carry": "mid",
+     "beat_ms": 500,
+     "favourite_lane": "D'",
+     "head": [
+      "D'",
+      "S"
+     ],
+     "motif": [
+      "D'",
+      "S",
+      "R'",
+      "L"
+     ],
+     "learn": [
+      "out-sing",
+      "observe"
+     ],
+     "first_stage": "S4*"
+    },
+    {
+     "species": "alariz",
+     "name": "Alariz",
+     "presence": "core",
+     "mass_kg": 85,
+     "mass_src": "lore",
+     "voice": "grunt, hiss and wing rush",
+     "resonator_octave": 0,
+     "tonic_hz": 145,
+     "carry": "far",
+     "beat_ms": 600,
+     "favourite_lane": "S",
+     "head": [
+      "S",
+      "D'"
+     ],
+     "motif": [
+      "S",
+      "D'",
+      "R'",
+      "L"
+     ],
+     "learn": [
+      "observe",
+      "befriend"
+     ],
+     "first_stage": "S3"
+    },
+    {
+     "species": "aceitera",
+     "name": "Aceitera",
+     "presence": "core",
+     "mass_kg": 4,
+     "mass_src": "starting value",
+     "voice": "colony cackle",
+     "resonator_octave": 0,
+     "tonic_hz": 493,
+     "carry": "mid",
+     "beat_ms": 350,
+     "favourite_lane": "M'",
+     "head": [
+      "M'",
+      "R'"
+     ],
+     "motif": [
+      "M'",
+      "R'",
+      "R'",
+      "L"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S6"
+    }
+   ]
+  },
+  {
+   "id": "sea",
+   "name": "Sea",
+   "phrase": {
+    "id": "tide",
+    "name": "Tide",
+    "effect": "sea creatures within 20 m ignore you for 10 s",
+    "notes_total": 6
+   },
+   "lanes": [
+    "D",
+    "R",
+    "M",
+    "S",
+    "L",
+    "D'",
+    "R'",
+    "M'"
+   ],
+   "min_voice": 8,
+   "cadence": {
+    "notes": [
+     "D",
+     "D'"
+    ],
+    "rhythm": "very long, very long",
+    "feel": "the home note and the same note an octave up, a swell"
+   },
+   "beat_ms_range": [
+    250,
+    1000
+   ],
+   "timbre": "pulses, clicks and electric buzz, heard clearly only with your head under water; from the shore they are thumps in the wet sand",
+   "first_learnable": {
+    "where": "south shore and reef (any two of 14)",
+    "ring": 1,
+    "stage": "S5"
+   },
+   "first_useful_stage": "S6",
+   "on_main_path": true,
+   "tier": "easy to hard",
+   "members": [
+    {
+     "species": "sombra_de_la_marea",
+     "name": "Sombra de la Marea",
+     "presence": "core",
+     "mass_kg": 85,
+     "mass_src": "lore",
+     "voice": "pressure thump",
+     "resonator_octave": 0,
+     "tonic_hz": 145,
+     "carry": "far",
+     "beat_ms": 1000,
+     "favourite_lane": "D",
+     "head": [
+      "D",
+      "S"
+     ],
+     "motif": [
+      "D",
+      "S",
+      "D",
+      "D'"
+     ],
+     "learn": [
+      "out-sing",
+      "observe"
+     ],
+     "first_stage": "S6"
+    },
+    {
+     "species": "arponera",
+     "name": "Arponera",
+     "presence": "core",
+     "mass_kg": 3,
+     "mass_src": "starting value",
+     "voice": "lure pulse and a cocking click",
+     "resonator_octave": 0,
+     "tonic_hz": 553,
+     "carry": "mid",
+     "beat_ms": 800,
+     "favourite_lane": "R",
+     "head": [
+      "R",
+      "D"
+     ],
+     "motif": [
+      "R",
+      "D",
+      "D",
+      "D'"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S6"
+    },
+    {
+     "species": "sifon",
+     "name": "Sifón",
+     "presence": "core",
+     "mass_kg": 10,
+     "mass_src": "starting value",
+     "voice": "siphon whistle and glow pulse",
+     "resonator_octave": 0,
+     "tonic_hz": 341,
+     "carry": "mid",
+     "beat_ms": 700,
+     "favourite_lane": "L",
+     "head": [
+      "L",
+      "D'"
+     ],
+     "motif": [
+      "L",
+      "D'",
+      "D",
+      "D'"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S6"
+    },
+    {
+     "species": "corona",
+     "name": "Corona",
+     "presence": "swing",
+     "mass_kg": 5,
+     "mass_src": "starting value",
+     "voice": "frill rustle on the flood",
+     "resonator_octave": 0,
+     "tonic_hz": 450,
+     "carry": "mid",
+     "beat_ms": 900,
+     "favourite_lane": "M",
+     "head": [
+      "M",
+      "D"
+     ],
+     "motif": [
+      "M",
+      "D",
+      "D",
+      "D'"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S6"
+    },
+    {
+     "species": "cuarteta",
+     "name": "Cuarteta",
+     "presence": "swing",
+     "mass_kg": 8,
+     "mass_src": "starting value",
+     "voice": "four-beat bell pulse",
+     "resonator_octave": 0,
+     "tonic_hz": 373,
+     "carry": "mid",
+     "beat_ms": 600,
+     "favourite_lane": "S",
+     "head": [
+      "S",
+      "S"
+     ],
+     "motif": [
+      "S",
+      "S",
+      "D",
+      "D'"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S6"
+    },
+    {
+     "species": "morrudo",
+     "name": "Morrudo",
+     "presence": "rare",
+     "mass_kg": 11,
+     "mass_src": "lore",
+     "voice": "electric buzz and a grunt",
+     "resonator_octave": 0,
+     "tonic_hz": 329,
+     "carry": "mid",
+     "beat_ms": 800,
+     "favourite_lane": "D",
+     "head": [
+      "D",
+      "R"
+     ],
+     "motif": [
+      "D",
+      "R",
+      "D",
+      "D'"
+     ],
+     "learn": [
+      "out-sing"
+     ],
+     "first_stage": "S6"
+    },
+    {
+     "species": "brujula",
+     "name": "Brújula",
+     "presence": "swing",
+     "mass_kg": 4,
+     "mass_src": "starting value",
+     "voice": "tube-foot clicks in fives",
+     "resonator_octave": 0,
+     "tonic_hz": 493,
+     "carry": "mid",
+     "beat_ms": 500,
+     "favourite_lane": "M",
+     "head": [
+      "M",
+      "S"
+     ],
+     "motif": [
+      "M",
+      "S",
+      "D",
+      "D'"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S6"
+    },
+    {
+     "species": "garra_marea",
+     "name": "Garra marea",
+     "presence": "swing",
+     "mass_kg": 0.8,
+     "mass_src": "lore",
+     "voice": "tide hiss and claw click",
+     "resonator_octave": 0,
+     "tonic_hz": 938,
+     "carry": "near",
+     "beat_ms": 400,
+     "favourite_lane": "R",
+     "head": [
+      "R",
+      "M"
+     ],
+     "motif": [
+      "R",
+      "M",
+      "D",
+      "D'"
+     ],
+     "learn": [
+      "observe",
+      "out-sing"
+     ],
+     "first_stage": "S6"
+    },
+    {
+     "species": "lengua_de_marea",
+     "name": "Lengua de marea",
+     "presence": "swing",
+     "mass_kg": 0.35,
+     "mass_src": "lore",
+     "voice": "radula rasp on basalt",
+     "resonator_octave": 0,
+     "tonic_hz": 1305,
+     "carry": "near",
+     "beat_ms": 600,
+     "favourite_lane": "S",
+     "head": [
+      "S",
+      "R"
+     ],
+     "motif": [
+      "S",
+      "R",
+      "D",
+      "D'"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S6"
+    },
+    {
+     "species": "pataosca",
+     "name": "Pataosca",
+     "presence": "swing",
+     "mass_kg": 0.04,
+     "mass_src": "lore",
+     "voice": "leg taps on wet rock",
+     "resonator_octave": 0,
+     "tonic_hz": 3000,
+     "carry": "near",
+     "beat_ms": 300,
+     "favourite_lane": "L",
+     "head": [
+      "L",
+      "S"
+     ],
+     "motif": [
+      "L",
+      "S",
+      "D",
+      "D'"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S6"
+    },
+    {
+     "species": "hilachuela",
+     "name": "Hilachuela",
+     "presence": "swing",
+     "mass_kg": 0.0002,
+     "mass_src": "lore",
+     "voice": "swarm shimmer at dusk",
+     "resonator_octave": 0,
+     "tonic_hz": 3000,
+     "carry": "near",
+     "beat_ms": 250,
+     "favourite_lane": "M'",
+     "head": [
+      "M'",
+      "D'"
+     ],
+     "motif": [
+      "M'",
+      "D'",
+      "D",
+      "D'"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S6"
+    },
+    {
+     "species": "limosilla",
+     "name": "Limosilla",
+     "presence": "swing",
+     "mass_kg": 0.42,
+     "mass_src": "lore",
+     "voice": "electro-buzz",
+     "resonator_octave": 0,
+     "tonic_hz": 1213,
+     "carry": "near",
+     "beat_ms": 450,
+     "favourite_lane": "D'",
+     "head": [
+      "D'",
+      "L"
+     ],
+     "motif": [
+      "D'",
+      "L",
+      "D",
+      "D'"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S6"
+    },
+    {
+     "species": "aguijuela",
+     "name": "Aguijuela",
+     "presence": "swing",
+     "mass_kg": 0.0028,
+     "mass_src": "lore",
+     "voice": "tick under moonlight",
+     "resonator_octave": 0,
+     "tonic_hz": 3000,
+     "carry": "near",
+     "beat_ms": 300,
+     "favourite_lane": "R'",
+     "head": [
+      "R'",
+      "D'"
+     ],
+     "motif": [
+      "R'",
+      "D'",
+      "D",
+      "D'"
+     ],
+     "learn": [
+      "observe"
+     ],
+     "first_stage": "S6"
+    },
+    {
+     "species": "rastron",
+     "name": "Rastrón",
+     "presence": "swing",
+     "mass_kg": 0.7,
+     "mass_src": "lore",
+     "voice": "sniff and squeak",
+     "resonator_octave": 0,
+     "tonic_hz": 989,
+     "carry": "near",
+     "beat_ms": 400,
+     "favourite_lane": "L",
+     "head": [
+      "L",
+      "M"
+     ],
+     "motif": [
+      "L",
+      "M",
+      "D",
+      "D'"
+     ],
+     "learn": [
+      "befriend",
+      "observe"
+     ],
+     "first_stage": "S6"
+    }
+   ]
+  }
+ ],
+ "secret": {
+  "id": "harmony",
+  "phrase": "Harmony",
+  "effect": "your pack sings with you: two voices, chords",
+  "source": "the whale (rare, not in the food web); its own motif is enough"
+ },
+ "singer_motif": {
+  "notes": [
+   "M",
+   "S",
+   "L",
+   "R"
+  ],
+  "completion": [
+   "D"
+  ],
+  "bones": [
+   {
+    "n": 1,
+    "note": "M",
+    "place": "the first fossil bed past the pass",
+    "stage": "S2"
+   },
+   {
+    "n": 2,
+    "note": "S",
+    "place": "the canyon echo gorge",
+    "stage": "S4"
+   },
+   {
+    "n": 3,
+    "note": "L",
+    "place": "the giant tree's roots",
+    "stage": "S5"
+   },
+   {
+    "n": 4,
+    "note": "R",
+    "place": "the sill of the crater's south-east breach, facing in",
+    "stage": "S6"
+   }
+  ],
+  "note": "an unfinished line that stops on re; the player ends it on do at the crater. Needs a 5-note voice, as the ending already does (bible §1.5)."
+ },
+ "proposed_members": [
+  {
+   "species": "barrenube",
+   "family": "drifters",
+   "status": "council brief, bible §3.1",
+   "voice": "swarm wing hiss",
+   "head": [
+    "L",
+    "R'"
+   ]
+  },
+  {
+   "species": "tintilla",
+   "family": "canopy",
+   "status": "council brief, bible §3.2",
+   "voice": "leaf-rasp tick",
+   "head": [
+    "S",
+    "R"
+   ]
+  }
+ ]
+}
