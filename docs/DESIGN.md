@@ -1,5 +1,7 @@
 # cpore — design decisions
 
+> What still holds, rule by rule: [docs/decisions/](decisions/README.md) (`register.json`, open conflicts in `CONFLICTS.md`).
+
 A record of the design session of 2026-11-11 (Q1–Q57). Each line is a settled
 decision; later milestones may refine it but should not silently contradict it.
 "Spore" below refers to the 2008 Maxis game, as the reference for mechanics

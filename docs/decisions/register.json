@@ -2450,17 +2450,14 @@
    },
    {
     "id": "A38.2",
-    "text": "The dig verb works only on soft soil, takes 2 s standing still and costs 12 stamina.",
+    "text": "The dig verb works only on soft soil.",
     "area": "world",
-    "kind": "number",
+    "kind": "behaviour",
     "status": "replaced",
     "replaced_by": [
      "A54.6"
     ],
-    "values": {
-     "dig_s": 2,
-     "dig_stamina": 12
-    },
+    "values": {},
     "source": [],
     "check": {
      "type": "none",
@@ -2555,6 +2552,27 @@
     "check": {
      "type": "none",
      "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A38.8",
+    "text": "A dig on soft soil takes 2 s standing still and costs 12 stamina.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "dig_s": 2,
+     "dig_stamina": 12
+    },
+    "source": [
+     "core/include/cpore/world.h",
+     "core/src/stage_dig.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_first_quest.c",
      "note": ""
     }
    }
@@ -9628,6 +9646,3381 @@
     "status": "active",
     "replaced_by": [],
     "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A161",
+  "date": "2026-11-26",
+  "title": "Impressive landscape, close is enough",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A182"
+  ],
+  "rules": [
+   {
+    "id": "A161.1",
+    "text": "The landscape targets the A157 references at close range with a painterly realism that creatures share.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A161.2",
+    "text": "Free CC0 textures and models (Poly Haven, ambientCG) are allowed with source and licence recorded in docs/RESOURCES.md.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A161.3",
+    "text": "The RTX tier has full lighting (SDFGI, volumetric fog, SSAO, glow) and a lighter tier stays.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A161.4",
+    "text": "The RTX tier tone mapping is AgX.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A182.2"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A161.5",
+    "text": "Grass is dense MultiMesh with distance fade, trees use impostors and flowers come in noise patches.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A162",
+  "date": "2026-11-26",
+  "title": "Biome and style gallery",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A162.1",
+    "text": "One web gallery page shows every biome in 3 generation variants and 4 styles from the same camera presets, to pick a style.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A162.2",
+    "text": "The home continent is designed by hand and the procedural engine is kept for other planets.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A163",
+  "date": "2026-11-26",
+  "title": "Yes to all: Rain World lab, continent, software Vulkan",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A163.1",
+    "text": "A Rain World style movement lab puts a visual-only physics chain body over the sim's root motion, leaving the deterministic sim untouched.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A163.2",
+    "text": "The hand-designed home region is 2 x 2 km first, drawn in Terrain3D and exported into the C core as an authored heightmap terrain with procedural detail on top.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "home_region_km": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A163.3",
+    "text": "Agents capture the Forward+ renderer on CPU with software Vulkan (vulkan-swrast).",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A164",
+  "date": "2026-11-26",
+  "title": "Combat and speed",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A164.1",
+    "text": "The charge approach runs at run speed and drains the run bar.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/stage_world.c"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A164.2",
+    "text": "Face-off combat replaces drifting fight movement: lock-on, both face each other, WASD relative to the enemy, three spacing bands (circle, strike, grapple).",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/stage_world.c",
+     "core/src/combat.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_faceoff.c",
+     "note": "also godot/devtools/tests/test_ring.gd"
+    }
+   },
+   {
+    "id": "A164.3",
+    "text": "One game multiplier sets the speeds: run is the default (about 6 m/s), Shift sprints (about 9 m/s, stamina), Alt walks (about 2 m/s); other bodies scale by size with the same multiplier.",
+    "area": "motion",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "run_m_s": "~6",
+     "sprint_m_s": "~9",
+     "walk_m_s": "~2"
+    },
+    "source": [
+     "core/include/cpore/world.h"
+    ],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker AL-2; code: CP_STAGE_GAME_K 2.16"
+    }
+   },
+   {
+    "id": "A164.4",
+    "text": "In a face-off the fighter moves forward or sideways only; backing off happens only on a dodge or a hurt retreat.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/locomotion/loco_controller.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/locomotion/test/run_tests.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A164.5",
+    "text": "Attacks are committed (wind-up, lunge, recovery), dodge is a clear move, and leaving a fight means running out of lock range.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_faceoff.c",
+     "note": ""
+    }
+   },
+   {
+    "id": "A164.6",
+    "text": "Wild creatures follow the same face-off rules.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_pack.c",
+     "note": ""
+    }
+   },
+   {
+    "id": "A164.7",
+    "text": "Charges and fights run at sprint speed.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A164.8",
+    "text": "A jump carries 100 % of the run speed.",
+    "area": "motion",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "jump_carry_pct": 100
+    },
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/jump_carry_test.gd",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A165",
+  "date": "2026-11-26",
+  "title": "Strategy creatures",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A165.1",
+    "text": "Some species are hateable strategy creatures that need parts, terrain, allies or tools from elsewhere on the island to beat; many species stay easy to befriend or kill.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A165.2",
+    "text": "Strategy species add a deliberate, readable pattern on top of face-off (spit, turn, run, stop, turn, spit again).",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A166",
+  "date": "2026-11-26",
+  "title": "Archetypes, face-off defaults, first script",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A166.1",
+    "text": "Strategy archetypes are kiter, giant, armoured, swarm, ambusher, diver, night stalker and poisoner; spitter and giant come first after the first loop.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A166.2",
+    "text": "Face-off speeds are walk 2, run 6, sprint 9 m/s via jog_k 1.87.",
+    "area": "motion",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "walk_m_s": 2,
+     "run_m_s": 6,
+     "sprint_m_s": 9,
+     "jog_k": 1.87
+    },
+    "source": [
+     "core/include/cpore/world.h"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_speeds.c",
+     "note": "code uses CP_STAGE_GAME_K 2.16, not 1.87"
+    }
+   },
+   {
+    "id": "A166.3",
+    "text": "S holds ground facing the foe, and wild fighters move at full run speed.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A166.4",
+    "text": "The snapjaw is extra effective against divers and flyers.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A166.5",
+    "text": "The balloon creature Globo is a diver that snatches you or your friends into the sky to eat you.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A167",
+  "date": "2026-11-26",
+  "title": "Prologue shape",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A204"
+  ],
+  "rules": [
+   {
+    "id": "A167.1",
+    "text": "The prologue is a closed start valley: raiders attack and you fight them with your own siblings, then befriend the grazers in three beats, then recruit some into the 3 slots.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "tools/fightmatrix/cover.py"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A167.2",
+    "text": "To leave the valley the player must beat the giant guarding the only pass, by luring it into a pit and biting its sides with the team or dropping rocks from the ridge.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A204.1"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A167.3",
+    "text": "The prologue takes about 20 min: first loop 10-12 min plus giant 5-8 min.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "prologue_min": "~20",
+     "first_loop_min": "10-12",
+     "giant_min": "5-8"
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker AL-1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A168",
+  "date": "2026-11-26",
+  "title": "Realistic PBR for every biome",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A180"
+  ],
+  "rules": [
+   {
+    "id": "A168.1",
+    "text": "Every biome's ground uses realistic PBR: CC0 scanned textures blended by slope and height on eroded terrain.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A168.2",
+    "text": "Biome vegetation uses realistic CC0 models scattered densely with impostors.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A180.1"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A168.3",
+    "text": "Realism rounds run in Godot on the RTX, one biome per round, judged by the owner beside the reference; the browser page is a sketch tool.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A168.4",
+    "text": "Megascans are not allowed.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A169",
+  "date": "2026-11-26",
+  "title": "Forest realism round go",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A169.1",
+    "text": "ProtonScatter, Sky3D and Terrain3D are approved add-ons.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A169.2",
+    "text": "Erosion goes into both the core terrain (any planet) and the continent authoring tool.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A170",
+  "date": "2026-11-26",
+  "title": "Prologue answers",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A170.1",
+    "text": "Two siblings follow from the hatch and the third keeps the nest.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "siblings_following": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A170.2",
+    "text": "The pass giant gives its carcass and +50 DNA, and no part.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "giant_dna": 50
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A170.3",
+    "text": "The closed valley and giant ship on the grey box first, then on the hand-made continent; Star massif gets the first loop without the giant.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A171",
+  "date": "2026-11-26",
+  "title": "Forest round 1 verdict: water",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A171.1",
+    "text": "Water close up has depth colour and absorption, bed refraction, flow along the stream, foam, Fresnel reflections, wet banks, ripples and caustics.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A172",
+  "date": "2026-11-26",
+  "title": "Improve the procedural world, all biomes",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A172.1",
+    "text": "The generator and Star massif's shapes are kept while the forest techniques are ported biome by biome using the climate biome map.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A172.2",
+    "text": "One unified realistic PBR look spans all biomes.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A173",
+  "date": "2026-11-26",
+  "title": "Suite fixes, valley walk, world-look defaults",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A173.1",
+    "text": "The RTX high tier uses Forward+ with an engine-lit terrain path; Compatibility is the light tier.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A173.2",
+    "text": "Terrain3D is used only in labs and for drawing the continent; the game keeps its procedural terrain.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A173.3",
+    "text": "Biome look order: forest, I1, mesa/canyon, coast, mountains/snow, volcano, underwater, swamp, dunes.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A173.4",
+    "text": "Star massif gets stronger visual-only erosion while sim heights are unchanged.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A173.5",
+    "text": "Swamp and volcano are looks only, with no new mechanics.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A174",
+  "date": "2026-11-26",
+  "title": "Valley accepted, pack on evolve, longer spit and charge",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A174.1",
+    "text": "The grey box takes Star massif's ground and grass textures until the biome work dresses it.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A174.2",
+    "text": "Creator spine vertebrae are connected or have little space between them.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A174.3",
+    "text": "After each evolution the player hatches with 3 allied pack members of its own species, shown as portraits with health on the right of the screen.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "pack_on_evolve": 3
+    },
+    "source": [
+     "core/src/stage_pack.c",
+     "godot/ui/pack_slots.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/test_first_loop.gd",
+     "note": "family size 3, also test_pack_everywhere.gd and tracker AL-3"
+    }
+   },
+   {
+    "id": "A174.4",
+    "text": "The far spit lob reaches 11 m today, with a starting value of about 16 m.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "lob_reach_now_m": 11,
+     "lob_reach_target_m": "~16"
+    },
+    "source": [
+     "core/include/cpore/combat.h"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "code has CB_LOB_REACH = CB_SPIT_RANGE 18 m (play-1128), newer than DESIGN"
+    }
+   },
+   {
+    "id": "A174.5",
+    "text": "The charge sprint triggers from further away, tuned with the Garfio and spitter fights.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A174.6",
+    "text": "The grey box is plain geometry for testing playability.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A175",
+  "date": "2026-11-27",
+  "title": "Forest round 2 verdict; other biomes",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A175.1",
+    "text": "Each biome gets the forest treatment as a lab round in the A173 order.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker WL-F2"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A176",
+  "date": "2026-11-27",
+  "title": "New creature concept: Ojal",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A183"
+  ],
+  "rules": [
+   {
+    "id": "A176.1",
+    "text": "Ojal is a ball with a bone and armour shell and holes, one arm per hole, that brachiates between trunks.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A176.2",
+    "text": "Ojal eats by secreting acid on prey and slurping the contents with a pointed mouth.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A183.3"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A176.3",
+    "text": "Ojal is a canopy hunter that drops on you, anchored and slow while feeding, weak on open ground.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A177",
+  "date": "2026-11-27",
+  "title": "Alpha plan",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A178"
+  ],
+  "rules": [
+   {
+    "id": "A177.1",
+    "text": "The grey box stays as the playability test map.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A177.2",
+    "text": "The alpha is the prologue on the dressed valley plus the first biome, 45-60 min, for Windows and Linux.",
+    "area": "process",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "alpha_min": "45-60"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A177.3",
+    "text": "The alpha ships as a Steam Playtest.",
+    "area": "process",
+    "kind": "process",
+    "status": "replaced",
+    "replaced_by": [
+     "A178.1"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A177.4",
+    "text": "Nothing is distributed before the owner has played it two or three times in fast mode and says it is fun.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker AL-0"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A178",
+  "date": "2026-11-27",
+  "title": "itch.io for the alpha",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A178.1",
+    "text": "The alpha ships as a private itch.io page linked from the owner's website.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A178.2",
+    "text": "Steam's fee waits until a few months before the real release.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "steam_fee_usd": 100
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A178.3",
+    "text": "No distribution work happens until AL-0 to AL-7 are done and the fast-mode fun gate passes.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A179",
+  "date": "2026-11-27",
+  "title": "Painted tree reference",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A179.1",
+    "text": "Tree style is picked from a live A/B/C in the forest lab (realistic, painted, natural painted).",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A180",
+  "date": "2026-11-27",
+  "title": "Painted look over realistic trees",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A189"
+  ],
+  "rules": [
+   {
+    "id": "A180.1",
+    "text": "Trees are painted, superseding realistic PBR for vegetation.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A180.2",
+    "text": "Grass is painted.",
+    "area": "look",
+    "kind": "taste",
+    "status": "replaced",
+    "replaced_by": [
+     "A189.2"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A180.3",
+    "text": "Fable 5.2 designs the painted trees, grass and every biome's painted style on the existing procedural shapes, as a planner with no code.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A181",
+  "date": "2026-11-27",
+  "title": "Play before the Windows build",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A181.1",
+    "text": "The mingw Windows build (AL-7) starts only after the owner has played the alpha on Linux and passed the fun gate.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker AL-7"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A182",
+  "date": "2026-11-27",
+  "title": "Painted-world defaults",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A182.1",
+    "text": "The first biome past the pass is desert/badlands with mesa strata.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A182.2",
+    "text": "Tone mapping is Linear with exposure 1.0 (AgX as an A/B).",
+    "area": "look",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "exposure": 1.0
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A182.3",
+    "text": "SSAO is low if the bench allows.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A182.4",
+    "text": "There are no trees on the walkable valley floor in the alpha.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A182.5",
+    "text": "Creatures use the shared painted light (half-strength normals, gloss as accent).",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A182.6",
+    "text": "Flowers and accent crowns are 3-5 %.",
+    "area": "look",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "accent_pct": "3-5"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A182.7",
+    "text": "Anti-aliasing is MSAA 2x with FXAA fallback.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "msaa": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A182.8",
+    "text": "The old self-lit look and photo rock are removed after the alpha.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A182.9",
+    "text": "The abyssal trench gets a direction only until gills.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A183",
+  "date": "2026-11-27",
+  "title": "Ojal lore and swarm boss",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A183.1",
+    "text": "Ojal's shell is perfectly symmetrical with evenly spaced pores (4-12, most often 6).",
+    "area": "lore",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "pores_min": 4,
+     "pores_max": 12,
+     "pores_typical": 6
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A183.2",
+    "text": "Ojal moves by ricochet swing, drop and tuck, and a tripod hold with three arms gripping.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A183.3",
+    "text": "Ojal digests outside the body with enzymes, not acid.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A183.4",
+    "text": "At dusk an Ojal swarm gathers in the giant tree at the spring and hunts together as the tall-tree forest's swarm boss.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A184",
+  "date": "2026-11-27",
+  "title": "Mirror balance kept for now",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A184.1",
+    "text": "The starter's bite stays about 10 % weaker without momentum damage under face-off rules until the alpha playtest.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "bite_penalty_pct": "~10"
+    },
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_faceoff.c",
+     "note": "about -10 % per bite"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A185",
+  "date": "2026-11-27",
+  "title": "Pack: 5 on the field, automatic roles",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A185.1",
+    "text": "The pack's field cap is 5 plus the player, with swarm members in one slot and AI-only reinforcements from befriended nests for big fights.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "field_cap": 5
+    },
+    "source": [
+     "godot/game/tests/test_pack_everywhere.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "planned after the alpha"
+    }
+   },
+   {
+    "id": "A185.2",
+    "text": "Pack members act by predictable role rules (auto-battler style) with no per-slot commands as the main loop.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A185.3",
+    "text": "The player's strategy is recruiting for synergy (sets with bonuses, type edges, capacity points).",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A186",
+  "date": "2026-11-27",
+  "title": "Growing pack and the late-game army",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A186.1",
+    "text": "The field cap grows with pack capacity from about 5 mid game to about 8 late game, each step gated by frame time and readability.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "cap_mid": "~5",
+     "cap_late": "~8"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A186.2",
+    "text": "A well-built late-game army beats almost every creature, giants included, except a few deliberate ones (the worm, legendary guardians).",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A187",
+  "date": "2026-11-27",
+  "title": "FL2 nest e2e printed until siblings",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A187.1",
+    "text": "The first-loop e2e prints the raider-nest result instead of gating on it until FL7 adds siblings; the C nest test stays a gate.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/game/tests/first_loop_e2e.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A188",
+  "date": "2026-11-27",
+  "title": "Garfio stays a challenge",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A188.1",
+    "text": "Garfio's shipped health rises about 25 % (x about 1.257).",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "garfio_health_x": "~1.257"
+    },
+    "source": [
+     "core/src/stage_world.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_pack.c",
+     "note": ""
+    }
+   },
+   {
+    "id": "A188.2",
+    "text": "The starter alone beats Garfio about 45-50 % of the time and with one friend about 75 %.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "win_alone_pct": "45-50",
+     "win_one_friend_pct": "~75"
+    },
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_pack.c",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A189",
+  "date": "2026-11-27",
+  "title": "Tree style pick: natural painted",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A189.1",
+    "text": "Trees are \"natural painted\" (C): clumped crowns, flat value masses, leaf-tip silhouettes, needle-fan pines, natural colours and bark.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/game/island/paint_tree.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A189.2",
+    "text": "Grass and ground stay realistic (non-painted grass A).",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A190",
+  "date": "2026-11-28",
+  "title": "World behind the main menu",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A190.1",
+    "text": "The main menu shows the alpha valley behind the buttons (slow dawn drift, light tier, no creatures).",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A190.2",
+    "text": "New game flies the camera down to the nest in one 3-4 s move and the hatch starts on landing; Continue flies to the save point.",
+    "area": "ui",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "fly_in_s": "3-4"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A190.3",
+    "text": "The planet start screen is for later and the grey box keeps the plain menu.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A191",
+  "date": "2026-11-28",
+  "title": "Face-off build tried",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A191.1",
+    "text": "The attack, befriend and recruit loop gets its own isolated lab before more content.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A192",
+  "date": "2026-11-28",
+  "title": "Befriending is singing",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A192.1",
+    "text": "The creature has a voice of real pitched notes; Tab toggles song mode and keys play notes.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/stage_song.c"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A192.2",
+    "text": "Song mode echoes a creature's phrase on a Guitar-Hero-style track to befriend, or plays free melodies that creatures react to (calm, lure, rally).",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A192.3",
+    "text": "Vocal organs set how many notes the creature has; the starter has 3.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "starter_notes": 3
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A193",
+  "date": "2026-11-28",
+  "title": "Separate arenas and a fight matrix",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A193.1",
+    "text": "The loop lab has a fight arena and a song arena, with recruiting in the song arena.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A193.2",
+    "text": "The fight arena grows a scenario matrix: pairwise combinations, a headless pre-pass drops broken ones, the owner labels and picks between tunings, and good scenarios become regression scenarios.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "tools/fightmatrix/cover.py"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A194",
+  "date": "2026-11-28",
+  "title": "Intended difficulty per fight",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A194.1",
+    "text": "Every fight scenario has an intended tier: easy (about 85-95 % win), fair (about 55-75 %), hard/techy (skilled bot minus button-masher at least 40 points), must-flee (about 0-10 % win with an early escape succeeding at least 70 %).",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "easy_win_pct": "85-95",
+     "fair_win_pct": "55-75",
+     "hard_skill_gap_pts": 40,
+     "flee_win_pct": "0-10",
+     "flee_escape_pct": 70
+    },
+    "source": [
+     "tools/fightmatrix/cover.py",
+     "core/src/combat.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_flee.c",
+     "note": "test_flee checks the escape stays fair"
+    }
+   },
+   {
+    "id": "A194.2",
+    "text": "The early-game fight mix is about 45/35/15/5 (easy/fair/hard/must-flee), shifting harder, then easy again with the late-game army.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "mix_easy": 45,
+     "mix_fair": 35,
+     "mix_hard": 15,
+     "mix_flee": 5
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A194.3",
+    "text": "In the matrix Tab and Shift+Tab cycle scenarios and N writes a note on the game state.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A195",
+  "date": "2026-11-28",
+  "title": "World atlas accepted",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A201",
+   "A204"
+  ],
+  "rules": [
+   {
+    "id": "A195.1",
+    "text": "The Low Song is the backbone: giants call at dawn, are found by ear, and each teaches a phrase.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A201.4"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A195.2",
+    "text": "The creature stage ends at the meteor crater, where the befriended species gather as the first herd.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A195.3",
+    "text": "Giants keep routes and times as moving landmarks.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A195.4",
+    "text": "One exposure meter (heat, cold, thirst, UV, gale) runs every soft gate.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A195.5",
+    "text": "Every gate has at least 2 keys, one of them not an organ.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "keys_per_gate_min": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A195.6",
+    "text": "No legendary organ is ever a key.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A195.7",
+    "text": "The Awakening bar has 5 levels by understanding, and the ending needs Awakening 5 plus any 5 of 10 phrases.",
+    "area": "growth",
+    "kind": "number",
+    "status": "replaced",
+    "replaced_by": [
+     "A204.2"
+    ],
+    "values": {
+     "awakening_levels": 5,
+     "phrases_needed": 5,
+     "phrases_total": 10
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A195.8",
+    "text": "Volcano heat is look-only until the fire-and-cold phase.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A196",
+  "date": "2026-11-28",
+  "title": "Giant entrances: discover, then name at contact",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A196.1",
+    "text": "A giant's first sighting has no cutscene.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A196.2",
+    "text": "At first close contact a giant gets a 2-4 s in-engine entrance with a name card, control returns within 3 s, first time only, skippable.",
+    "area": "ui",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "entrance_s": "2-4",
+     "control_back_s": 3
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A196.3",
+    "text": "Each giant's theme starts at its entrance, layers up with the fight and fades to ambient when you leave.",
+    "area": "audio",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A196.4",
+    "text": "Escape from a giant is always allowed: no arena walls, leaving the fight range ends the fight and the giant returns to its route.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A197",
+  "date": "2026-11-28",
+  "title": "Island topography",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A200"
+  ],
+  "rules": [
+   {
+    "id": "A197.1",
+    "text": "The prevailing wind is westerly: wet west, dry east.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A197.2",
+    "text": "A new island file primigenia sits beside a frozen Star massif, with the grey-box valley copied into its centre.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A197.3",
+    "text": "The island grid is 2048 cells at 3.9 m per cell.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "grid_cells": 2048,
+     "cell_m": 3.9
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A197.4",
+    "text": "The island is round and about 5 km across.",
+    "area": "world",
+    "kind": "number",
+    "status": "replaced",
+    "replaced_by": [
+     "A200.3"
+    ],
+    "values": {
+     "island_km": "~5"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A197.5",
+    "text": "The volcano (about 800 m) stands west over the forest; spine to the storm peak, frost mesa and tundra north, cliffs and headland NW, canyon, badlands, desert and dune sea east, reef, causeway and islet south.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "volcano_m": "~800"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A197.6",
+    "text": "Old islands generate the same bytes after the topography features are added.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A198",
+  "date": "2026-11-28",
+  "title": "A living ecosystem near the player",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A198.1",
+    "text": "Within about 100 m of the player creatures act on the food web: stalk, chase, kill, eat, herds flee, small predators yield, scavengers come.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "sim_radius_m": "~100"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A198.2",
+    "text": "There is no island-wide population simulation: far areas keep steady numbers through spawn weights, and a budget caps simultaneous hunts near the player.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A198.3",
+    "text": "The alpha has one staged valley hunt: Garfio stalks and kills a Rondo in view and scavengers follow.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A199",
+  "date": "2026-11-28",
+  "title": "Atlas lore conflicts settled",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A199.1",
+    "text": "The dune sea is part of the planet canon and Tragarenas lives there.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A199.2",
+    "text": "Cierzo's cryo gland is a legendary organ that keeps the freeze and the ice bridge.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A199.3",
+    "text": "The ice bridge to the islet is a shortcut only; the islet's keys are the spring-low-tide causeway and swimming.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A199.4",
+    "text": "Vinagron is the desert acid kiter, Odrero's water sac fills from water, and Hondero is a thrower with a short range.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A200",
+  "date": "2026-11-28",
+  "title": "Island size from play time",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A200.1",
+    "text": "The main path, counting travel, stops and detours, takes 6-10 h.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "main_path_h": "6-10"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A200.2",
+    "text": "100 % completion takes about 20 h.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "completion_h": "~20"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A200.3",
+    "text": "The island is BotW-like in size, about 8-10 km.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "island_km": "8-10"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A200.4",
+    "text": "The forest is the largest biome group.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A200.5",
+    "text": "The central lowland is broken up, with no featureless stretch over about 300 m.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "max_featureless_m": "~300"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A200.6",
+    "text": "All terrain, biomes, vegetation and ambient life exist island-wide from the start; only hand-made sites are added ring by ring.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A201",
+  "date": "2026-11-29",
+  "title": "Species first, giants as nature",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A201.1",
+    "text": "The creature stage's spine is discovering species, not beating giants.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A201.2",
+    "text": "Each species is observed, then befriended, beaten or learned from, and gives a part, organ, song motif or packmate.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A201.3",
+    "text": "A field journal fills per species and Awakening rises from species understood.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A201.4",
+    "text": "Low Song motifs come from species: each has a call and motif learned by befriending, close observation or out-singing it.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A201.5",
+    "text": "The seed varies the species (where they live, regional variants, rare species) and a checker keeps every seed fair.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A201.6",
+    "text": "Giants are rare old individuals of a species and are never a progression gate.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A202",
+  "date": "2026-11-29",
+  "title": "Creature info card, top left",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A202.1",
+    "text": "Looking at or targeting a creature shows a top-left card with its species name, diet, friendship level, temperament and whether it is a giant.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/ui/info_card.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A202.2",
+    "text": "Facts not yet learned show as \"?\" until observed.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/ui/known_facts.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A203",
+  "date": "2026-11-29",
+  "title": "Combat plan answers",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A203.1",
+    "text": "A fight has up to 4 wild foes against the player and 3 friends, with at most 2 foes winding up on the player at once, at least 0.4 s apart.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "foes_max": 4,
+     "friends": 3,
+     "windups_max": 2,
+     "windup_gap_s": 0.4
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A203.2",
+    "text": "Damage multipliers: weakness x1.5, very weak x2, resistant x0.5, with a small hint after the first hit and no table on screen.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "weak_x": 1.5,
+     "very_weak_x": 2,
+     "resistant_x": 0.5
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A203.3",
+    "text": "Globo lifts and carries the player along its route, as an allowed giant stretch.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A203.4",
+    "text": "Island rev 3 is 8.3 x 8.5 km (52 km2), forest 33 %, main path about 7.9 h, 100 % about 20 h.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "island_x_km": 8.3,
+     "island_z_km": 8.5,
+     "area_km2": 52,
+     "forest_pct": 33,
+     "main_path_h": "~7.9",
+     "completion_h": "~20"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A204",
+  "date": "2026-11-29",
+  "title": "Species-first atlas answers",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A204.1",
+    "text": "The pass Coloso is the one scripted old giant of the prologue, with a no-fight way past (lure it off with the grazers' Low step).",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A204.2",
+    "text": "The ending opens at 30 species understood (all five journal facts) plus any 5 of the 10 family phrases.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "species_understood": 30,
+     "journal_facts": 5,
+     "phrases_needed": 5,
+     "phrases_total": 10
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A204.3",
+    "text": "Killing a species gives parts, organs, DNA and its diet and weakness facts but no song motif.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A204.4",
+    "text": "Per seed the terrain is fixed and life varies: about 35 core species, 2-4 spare slots per site, 2-4 rare species and 6-8 old ones, under a 10-rule seed checker.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "core_species": "~35",
+     "spare_slots": "2-4",
+     "rare_species": "2-4",
+     "old_ones": "6-8",
+     "checker_rules": 10
+    },
+    "source": [
+     "godot/ui/known_facts.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A205",
+  "date": "2026-11-30",
+  "title": "Growth loop answers",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A205.1",
+    "text": "There are six body stages from S1 Hatchling (legs, mouth, eyes, budget 4) to S6 Elder (budget 14).",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "body_stages": 6,
+     "s1_budget": 4,
+     "s6_budget": 14
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A205.2",
+    "text": "Worn parts swap freely at any nest.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A205.3",
+    "text": "Only a body stage-up is an evolution, and it happens when lifetime DNA passes a threshold, so spending DNA on parts never slows growth.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A205.4",
+    "text": "A stage-up gives a new nest and 3 new allies.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "allies": 3
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A205.5",
+    "text": "The first part comes by about 2:30 and the first evolution by about 11 min.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "first_part": "~2:30",
+     "first_evolution_min": "~11"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A205.6",
+    "text": "The kill path and the befriend path pay the same DNA within 15 %.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "tolerance_pct": 15
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A205.7",
+    "text": "Befriending gives only that species' signature part; its other parts come from kills, carcasses or fossils.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A206",
+  "date": "2026-12-01",
+  "title": "Owner choices: DNA balance, action lab",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A206.1",
+    "text": "Bond and recruit DNA are lowered and kill and carcass DNA raised so both paths land near the planned stage times within 15 %.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "tolerance_pct": 15
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A206.2",
+    "text": "Animations are chosen in an in-Godot action lab with 4 variants on the real bodies at C timing, exported as a clip page; social moves first.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "variants": 4
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A206.3",
+    "text": "Next agent work is FL5 (quest bar and timed loop), then FL6 (the giant at the pass with the Low step way).",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A207",
+  "date": "2026-12-01",
+  "title": "The 15 atlas creatures are canon",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A207.1",
+    "text": "The 15 atlas creatures (Vinagron, Odrero, Trampero, Saltarroca, Hondero, Aguijon, Atalaya, Aceitera, Lanudo, Cierzo, Tizon, Arponera, Tragarenas, Globo, Tejedora) are canon.",
+    "area": "lore",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "canon_creatures": 15
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A207.2",
+    "text": "DNA per act is kill 12, carcass 6, bond 6, recruit 12, times the species tier; both paths total 1,349 DNA.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "kill": 12,
+     "carcass": 6,
+     "bond": 6,
+     "recruit": 12,
+     "path_total": 1349
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A208",
+  "date": "2026-12-06",
+  "title": "Content bible, herd concept, ending",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A208.1",
+    "text": "The content bible has 10 song families over 62 species, 99 regional variants (11 rare), 30 story beats and a 13-step crater ending.",
+    "area": "lore",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "song_families": 10,
+     "species": 62,
+     "variants": 99,
+     "rare_variants": 11,
+     "story_beats": 30,
+     "ending_steps": 13
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A208.2",
+    "text": "Each player's family phrase is built from two species heads plus the family cadence.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A208.3",
+    "text": "The core species list has 35 species.",
+    "area": "lore",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "core_species": 35
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A208.4",
+    "text": "After the crater ending the island stays open and the herd stage starts when the player chooses.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A208.5",
+    "text": "The first herd is the player's kin plus up to 5 befriended species the player chooses.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "befriended_species_max": 5
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A208.6",
+    "text": "The lore slug is the lasting species id across stages and the per-species social tables grow with the roster, with a save and reload test.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A208.7",
+    "text": "Stage hand-over goes through a versioned crater JSON, never the snapshot.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A209",
+  "date": "2026-12-06",
+  "title": "Social organs and musical traits",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A209.1",
+    "text": "Every social move (sing, dance, show-off, charm, listen) has its own organs, and better organs widen that move's vocabulary.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A209.2",
+    "text": "In the duel each social move is a lane, species prefer lanes, organs set how many options a lane has, and late species ask for cross-lane combos.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A209.3",
+    "text": "Social organs compete with weapons in the complexity budget, and befriending signature parts are often social organs.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A209.4",
+    "text": "Complex species (from S3-S4) borrow musical traits from real traditions by habitat or behaviour, each adding a duel rule; grazers stay plain pentatonic.",
+    "area": "audio",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A209.5",
+    "text": "Creature song uses a procedural synth with no samples.",
+    "area": "audio",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A210",
+  "date": "2026-12-06",
+  "title": "Social organs accepted",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A210.1",
+    "text": "There are 42 social organs, 8 of them new (throat sac, deep larynx, syrinx, resonant chest, supple spine, colour patch, scent gland, cheek pouch).",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "social_organs": 42,
+     "new_organs": 8
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A210.2",
+    "text": "There are 10 proposed signature parts (Rondo keeps romo), 10 musical traits and 11 lane combos.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "signature_parts": 10,
+     "musical_traits": 10,
+     "lane_combos": 11
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A210.3",
+    "text": "When the player cannot answer a lane the creature simplifies: unanswerable gems show hollow and never count as a Miss, trust scales with the share of lanes answered (up to 2x the phrases), and under 50 % the creature walks off.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "max_phrase_x": 2,
+     "walk_off_pct": 50
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A210.4",
+    "text": "An unsingable motif gives a silent bond: packmate and signature part, no motif.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A210.5",
+    "text": "Fighters reach the ending by wearing a 5-note voice on some outings.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "voice_notes": 5
+    },
     "source": [],
     "check": {
      "type": "none",
