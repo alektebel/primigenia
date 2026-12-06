@@ -11,13 +11,14 @@ Method: for the 17 decisions with the most code warnings, the citing lines that 
 | A211.4: edit at a nest; `edit_anywhere` is a dev setting, off | `godot/game/game.gd:24` has `"edit_anywhere": true` | Behaviour, one default and its tests |
 | A211.2: `primigenia` is the creature-stage island; Star massif is a test island | "The shipped island (Star massif)" in `core/include/cpore/island.h:161`, `core/src/islands/star_massif.inc:2`, `tests/test_island_star.c:1`, `tests/test_wasm_island.mjs:76`, `tools/island/freeze.mjs:26` | Wording only, until `primigenia` is in the game |
 | A164.3: run is 6 m/s | `core/include/cpore/world.h:102` comment says "starter B runs about 3.2 m/s" | Comment only |
+| A211.10: a basic far lob chosen by distance; a bigger gland upgrades range and damage | On the stage every spit is a lob from up to 18 m in every band, with no jet and no choice by distance; the range is the single constant `CB_SPIT_RANGE`, so a gland cannot extend it (`core/src/combat.c:849`, `:1479`). Found by the rule-cards agent; an earlier line of this file wrongly called it consistent. | Behaviour |
+| A188.2: win rates of about 45-50 % alone and 75 % with a friend | The fight matrix pre-pass has 0 / 0 / 40 % alone and 60 / 95 / 95 % with one friend (rule-cards result note) | Balance numbers |
 | A26.3: the cell's legacy | `core/src/stage_parts.c` and `tests/test_parts_nest.c` cite A32 (an old number) | Wrong citation |
 
 ## Read and found consistent
 - A39 (walk 2 m/s by Froude number): 24 lines, all about the walk rule that still holds through A164.3.
 - A54: the run Froude number 2.2 and the wild run number 1.5 are still what the code does; only the 3.2 m/s comment above is stale.
 - A72 and A74 (context attacks): `core/src/combat.c:1666` adds closing speed to knockback for moving attacks, and `tests/test_pack.c:578` and `tests/test_faceoff.c:590` record that close bites lost momentum damage. This matches A211.9.
-- A69: the spit code picks the lob from far by distance (`godot/game/stage/stage_ui.gd:532`). This matches A211.10.
 - A174: `CB_SPIT_RANGE 18.0f` matches A211.14.
 - A86 and A99: the 5 km scale and the Star massif climate belong to the test island.
 
