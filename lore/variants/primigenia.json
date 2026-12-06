@@ -1,0 +1,2684 @@
+{
+ "schema": "cpore.variants/0-draft",
+ "world": "primigenia",
+ "status": "draft",
+ "date": "2026-12-06",
+ "source": "docs/plans/content-bible.md §2 (Fable 5.2 design draft; nothing here is built or approved)",
+ "schema_notes": [
+  "Design draft for AT-5 (the brief names lore/atlas/variants.json; AT-5 may move or import this file). tools/lore/validate.py does not read this folder yet.",
+  "A variant is an override record on a species, never a new creature: no new rig, move, animation or lore file (atlas §9.2).",
+  "places: ids from 'places' below; each place has one food-web habitat, and a variant may only live where its species' habitats allow. The valley is base-form only (rule V9).",
+  "palette: ids from 'palettes' below; the final palette files come from cpore-assets.",
+  "part_swaps: at most 2. Text in backticks is a creator catalogue id (godot/game/data/parts.json); 'short -> long' pairs are level or size changes of a part the species already wears. The build step (pipeline step 7) replaces the text with ids from the species' allowed list.",
+  "scale: x0.85-1.15 of the species' size. motif_tempo_pct = (1 - scale) x 100, clipped to +-15: a bigger form sings slower. Its tonic also drops with mass (scale^3), about 2 semitones at x1.10.",
+  "temperament: one step at most from the species' base (timid, neutral, aggressive).",
+  "weakness_change: at most one modifier, moved one step, only when a swapped part explains it, always with a readable cue; it never removes the species' only learnable weakness and never touches an immunity.",
+  "rare: a rare form appears in at most 25 % of seeds [S] and never counts for a gate, a phrase or the ending.",
+  "motif notes never change with a variant; only tempo and tonic do."
+ ],
+ "rules": "content-bible §2.3, rules V1-V12 (they extend atlas §9.5 R7)",
+ "palettes": {
+  "meadow_green": "meadow: grass green over straw; base for valley species",
+  "fog_grey": "fog and cliff: neutral grey with a pale underside (countershading in mist)",
+  "cloud_moss": "cloud forest: dark green with moss banding (darker in humid air, Gloger's rule)",
+  "dry_bark": "dry forest, woodland and summer grass: tawny brown",
+  "lava_black": "lava and burnt ground: melanic (rock pocket mice on lava flows)",
+  "ash_grey": "ash, tuff and fumarole ground: mid grey, dusted",
+  "sand_pale": "dunes: pale tan (beach mice, White Sands lizards)",
+  "salt_white": "salt crust and islet rock: chalk white",
+  "redrock": "badlands and canyon strata: orange and rust",
+  "frost_pale": "snow and frost: white to pale blue-grey",
+  "alpine_dark": "above 1,500 m: dark, UV-screening (F14; thermal melanism)",
+  "cave_pallid": "lava tubes: unpigmented pink-white (troglomorphy)",
+  "reef_mottle": "reef: broken mottle of rust, cream and green",
+  "tide_dark": "wet basalt and kelp: near-black above, pale below",
+  "sulfur_yellow": "vents: yellow-white sulfur stain",
+  "sky_pale": "sky and open water: translucent, pale blue-white",
+  "dusk_violet": "red-purple screen pigment (F25: UV stress and alkaloids)",
+  "warn_orange": "warning colour: orange bands on black (honest signal, F25)"
+ },
+ "places": {
+  "valley": {
+   "habitat": "meadow",
+   "site": "Valley",
+   "ring": 0,
+   "note": "the closed valley; forms here are the base in every seed (prologue rule V9)"
+  },
+  "valley_spring": {
+   "habitat": "spring",
+   "site": "Valley",
+   "ring": 0,
+   "note": "the spring in the closed valley (F18); base forms only (V9)"
+  },
+  "middle": {
+   "habitat": "meadow",
+   "site": "Rolling middle",
+   "ring": 1,
+   "note": "herd ridge, knoll chain, south downs: drier open grass"
+  },
+  "south_meadow": {
+   "habitat": "meadow",
+   "site": "South shore",
+   "ring": 1,
+   "note": "meadow behind the beaches"
+  },
+  "giant_tree_spring": {
+   "habitat": "spring",
+   "site": "Ojal basin",
+   "ring": 2,
+   "note": "the spring hollow under the giant tree"
+  },
+  "ojal_basin": {
+   "habitat": "forest",
+   "site": "Ojal basin",
+   "ring": 2,
+   "note": "cloud forest, tall trees"
+  },
+  "notch_valley": {
+   "habitat": "forest",
+   "site": "Ojal basin",
+   "ring": 2,
+   "note": "wet stream hollows below the notch"
+  },
+  "sw_woodland": {
+   "habitat": "forest",
+   "site": "SW woodland",
+   "ring": 1,
+   "note": "dry forest on the volcano's south skirt"
+  },
+  "burnt_band": {
+   "habitat": "forest",
+   "site": "Ojal basin",
+   "ring": 2,
+   "note": "the 400-year lava flow through the forest (F7)"
+  },
+  "desert": {
+   "habitat": "desert",
+   "site": "Desert and badlands",
+   "ring": 1,
+   "note": "salt licks and tuff flats"
+  },
+  "badlands": {
+   "habitat": "desert",
+   "site": "Desert and badlands",
+   "ring": 1,
+   "note": "red strata, dyke walls"
+  },
+  "salt_flats": {
+   "habitat": "desert",
+   "site": "Desert and badlands",
+   "ring": 1,
+   "note": "salt crust behind the east bays (F28)"
+  },
+  "dune_sea": {
+   "habitat": "desert",
+   "site": "Dune sea",
+   "ring": 2,
+   "note": "wind-sorted tuff sand"
+  },
+  "canyon": {
+   "habitat": "canyon",
+   "site": "Canyon",
+   "ring": 2,
+   "note": "rims, ledges and scree"
+  },
+  "echo_gorge": {
+   "habitat": "canyon",
+   "site": "Canyon",
+   "ring": 2,
+   "note": "the shaded gorge floor"
+  },
+  "tableland": {
+   "habitat": "canyon",
+   "site": "Canyon",
+   "ring": 2,
+   "note": "buttes and pale clay of the NE tableland"
+  },
+  "cliffs_headland": {
+   "habitat": "cliffs",
+   "site": "Cliffs",
+   "ring": 2,
+   "note": "the NW headland"
+  },
+  "sea_stack": {
+   "habitat": "cliffs",
+   "site": "Cliffs",
+   "ring": 2,
+   "note": "sea-stack shelves and the north cliffs"
+  },
+  "tundra_nw": {
+   "habitat": "tundra",
+   "site": "Frost mesa and tundra",
+   "ring": 3,
+   "note": "the erratic ring and the hot spring"
+  },
+  "frost_mesa": {
+   "habitat": "tundra",
+   "site": "Frost mesa and tundra",
+   "ring": 3,
+   "note": "the white cap"
+  },
+  "spine": {
+   "habitat": "highlands",
+   "site": "Spine and storm peak",
+   "ring": 3,
+   "note": "alpine slopes"
+  },
+  "storm_peak": {
+   "habitat": "highlands",
+   "site": "Spine and storm peak",
+   "ring": 3,
+   "note": "above the snow line, UV and gales"
+  },
+  "volcano": {
+   "habitat": "vents",
+   "site": "Volcano",
+   "ring": 3,
+   "note": "fumaroles and hot springs"
+  },
+  "old_flow": {
+   "habitat": "vents",
+   "site": "Volcano",
+   "ring": 3,
+   "note": "the dark 400-year flow, upper part"
+  },
+  "lava_tubes_valley": {
+   "habitat": "caves",
+   "site": "Lava-tube caves",
+   "ring": 1,
+   "note": "dry tubes under the valley"
+  },
+  "lava_tubes_volcano": {
+   "habitat": "caves",
+   "site": "Lava-tube caves",
+   "ring": 3,
+   "note": "warm tubes under the volcano"
+  },
+  "waterfall_cave": {
+   "habitat": "caves",
+   "site": "Lava-tube caves",
+   "ring": 1,
+   "note": "the overhang behind the waterfall (F9)"
+  },
+  "sunken_tube": {
+   "habitat": "caves",
+   "site": "Reef, south shore and islet",
+   "ring": 2,
+   "note": "the lava tube flooded by the sea (F9)"
+  },
+  "south_shore": {
+   "habitat": "shore",
+   "site": "Reef, south shore and islet",
+   "ring": 1,
+   "note": "tidal flats and wrack line"
+  },
+  "east_bays_shore": {
+   "habitat": "shore",
+   "site": "Dune sea",
+   "ring": 2,
+   "note": "the turbid east bays' beaches"
+  },
+  "islet": {
+   "habitat": "shore",
+   "site": "Reef, south shore and islet",
+   "ring": 3,
+   "note": "the islet past the causeway"
+  },
+  "causeway": {
+   "habitat": "shore",
+   "site": "Reef, south shore and islet",
+   "ring": 2,
+   "note": "sand and mud bared at spring low tide (F13)"
+  },
+  "reef": {
+   "habitat": "shallows",
+   "site": "Reef, south shore and islet",
+   "ring": 2,
+   "note": "turbid reef shelf (F20)"
+  },
+  "lagoon": {
+   "habitat": "shallows",
+   "site": "Reef, south shore and islet",
+   "ring": 2,
+   "note": "sheltered lagoon behind the arches"
+  },
+  "drowned_arch": {
+   "habitat": "shallows",
+   "site": "Reef, south shore and islet",
+   "ring": 2,
+   "note": "the drowned sea arch"
+  },
+  "drop_off": {
+   "habitat": "shallows",
+   "site": "Reef, south shore and islet",
+   "ring": 2,
+   "note": "the dark line where the shelf ends"
+  },
+  "east_bays": {
+   "habitat": "shallows",
+   "site": "Dune sea",
+   "ring": 2,
+   "note": "ash-turbid water of the east bays"
+  },
+  "sky_corridor": {
+   "habitat": "sky",
+   "site": "Sky",
+   "ring": 0,
+   "note": "the evening wind corridor"
+  },
+  "sky_plume": {
+   "habitat": "sky",
+   "site": "Sky",
+   "ring": 3,
+   "note": "the volcano's warm flank"
+  },
+  "sky_coast": {
+   "habitat": "sky",
+   "site": "Sky",
+   "ring": 1,
+   "note": "sea-fog banks off the west coast"
+  }
+ },
+ "species": {
+  "rondo": {
+   "family": "grazers",
+   "presence": "core",
+   "base": {
+    "place": "valley",
+    "palette": "meadow_green",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "rondo.ridge",
+     "form": "ridge form",
+     "places": [
+      "middle"
+     ],
+     "palette": "dry_bark",
+     "part_swaps": [
+      "short ears -> long ears (`oreja`)"
+     ],
+     "scale": 1.05,
+     "temperament": "timid",
+     "motif_tempo_pct": -5,
+     "weakness_change": null,
+     "pressure": "open, drier grass with long sight lines: hearing and size beat hiding",
+     "real_basis": "open-country hares and gazelles carry longer ears and paler coats than forest kin",
+     "rare": false
+    },
+    {
+     "id": "rondo.spring",
+     "form": "spring form",
+     "places": [
+      "giant_tree_spring"
+     ],
+     "palette": "cloud_moss",
+     "part_swaps": [
+      "`pezuna` -> `pata` (splayed toes)"
+     ],
+     "scale": 0.92,
+     "temperament": "timid",
+     "motif_tempo_pct": 8,
+     "weakness_change": null,
+     "pressure": "soft wet ground and dark, humid forest; Ojal hunts from above",
+     "real_basis": "forest buffalo and forest elephants are smaller and darker than savanna forms (Gloger's rule); sitatunga splay their hooves on mud",
+     "rare": false
+    }
+   ]
+  },
+  "zancuda": {
+   "family": "grazers",
+   "presence": "core",
+   "base": {
+    "place": "valley",
+    "palette": "fog_grey",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "zancuda.tide",
+     "form": "tide form",
+     "places": [
+      "south_shore"
+     ],
+     "palette": "tide_dark",
+     "part_swaps": [
+      "`pico` -> `mandible_shear` (shears kelp ribbon)"
+     ],
+     "scale": 1.08,
+     "temperament": "timid",
+     "motif_tempo_pct": -8,
+     "weakness_change": null,
+     "pressure": "deeper wading and a kelp diet instead of grass",
+     "real_basis": "Galápagos finch beaks track diet; longer legs in deeper-wading shorebirds",
+     "rare": false
+    },
+    {
+     "id": "zancuda.islet",
+     "form": "islet form",
+     "places": [
+      "islet"
+     ],
+     "palette": "salt_white",
+     "part_swaps": [],
+     "scale": 0.88,
+     "temperament": "neutral",
+     "motif_tempo_pct": 12,
+     "weakness_change": null,
+     "pressure": "a small islet with little food and no Garfio",
+     "real_basis": "island dwarfing of large grazers and island tameness (Galápagos)",
+     "rare": true
+    }
+   ]
+  },
+  "alfombrilla": {
+   "family": "grazers",
+   "presence": "swing",
+   "base": {
+    "place": "ojal_basin",
+    "palette": "cloud_moss",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "alfombrilla.straw",
+     "form": "straw form",
+     "places": [
+      "middle"
+     ],
+     "palette": "dry_bark",
+     "part_swaps": [],
+     "scale": 0.9,
+     "temperament": "timid",
+     "motif_tempo_pct": 10,
+     "weakness_change": null,
+     "pressure": "dry midday air drains small fliers fast",
+     "real_basis": "smaller bodies and paler colour in dry-grass insect races",
+     "rare": false
+    }
+   ]
+  },
+  "zanco": {
+   "family": "grazers",
+   "presence": "core",
+   "base": {
+    "place": "spine",
+    "palette": "ash_grey",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "zanco.frost",
+     "form": "frost form",
+     "places": [
+      "tundra_nw",
+      "frost_mesa"
+     ],
+     "palette": "frost_pale",
+     "part_swaps": [
+      "`zanca` -> `foot_hoof` (broad hoof)"
+     ],
+     "scale": 1.1,
+     "temperament": "timid",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "cold and snow crust",
+     "real_basis": "Bergmann's rule; caribou hooves spread on snow",
+     "rare": false
+    },
+    {
+     "id": "zanco.cliff",
+     "form": "cliff form",
+     "places": [
+      "cliffs_headland",
+      "sea_stack"
+     ],
+     "palette": "fog_grey",
+     "part_swaps": [
+      "`zanca` -> `pezuna` (cloven grip)"
+     ],
+     "scale": 0.92,
+     "temperament": "neutral",
+     "motif_tempo_pct": 8,
+     "weakness_change": null,
+     "pressure": "narrow ledges, gales (F19); the cliff is a refuge, so it stands its ground",
+     "real_basis": "mountain goats: compact, with soft-padded cloven hooves",
+     "rare": false
+    }
+   ]
+  },
+  "odrero": {
+   "family": "grazers",
+   "presence": "core",
+   "base": {
+    "place": "desert",
+    "palette": "redrock",
+    "temperament": "neutral"
+   },
+   "variants": [
+    {
+     "id": "odrero.dune",
+     "form": "dune-edge form",
+     "places": [
+      "dune_sea"
+     ],
+     "palette": "sand_pale",
+     "part_swaps": [
+      "`pata` -> `foot_hoof` (wide pad)"
+     ],
+     "scale": 0.95,
+     "temperament": "timid",
+     "motif_tempo_pct": 5,
+     "weakness_change": null,
+     "pressure": "loose sand, and the worm listens for heavy steps",
+     "real_basis": "camel foot pads; prey near an ambusher turn flighty",
+     "rare": false
+    },
+    {
+     "id": "odrero.redrock",
+     "form": "redrock form",
+     "places": [
+      "badlands"
+     ],
+     "palette": "redrock",
+     "part_swaps": [],
+     "scale": 1.08,
+     "temperament": "neutral",
+     "motif_tempo_pct": -8,
+     "weakness_change": null,
+     "pressure": "longer walks between seeps need a bigger water store",
+     "real_basis": "larger body, larger reserves in arid-zone ungulates",
+     "rare": false
+    }
+   ]
+  },
+  "lanudo": {
+   "family": "grazers",
+   "presence": "core",
+   "base": {
+    "place": "frost_mesa",
+    "palette": "frost_pale",
+    "temperament": "neutral"
+   },
+   "variants": [
+    {
+     "id": "lanudo.steam",
+     "form": "steam form",
+     "places": [
+      "tundra_nw"
+     ],
+     "palette": "ash_grey",
+     "part_swaps": [
+      "long horns -> short horns (`cuerno`)",
+      "thick coat -> thin coat (`placa` off)"
+     ],
+     "scale": 0.92,
+     "temperament": "neutral",
+     "motif_tempo_pct": 8,
+     "weakness_change": {
+      "type": "cold",
+      "from": "resist",
+      "to": "none",
+      "cue": "bare flanks steam beside the hot spring"
+     },
+     "pressure": "warm ground by the hot spring: a heavy coat overheats, and there is no snow to rake",
+     "real_basis": "hot-spring macaques; coat thins with warmth in musk ox kept in mild climates",
+     "rare": false
+    },
+    {
+     "id": "lanudo.white",
+     "form": "white form",
+     "places": [
+      "frost_mesa"
+     ],
+     "palette": "frost_pale",
+     "part_swaps": [],
+     "scale": 1.1,
+     "temperament": "neutral",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "permanent snow on the mesa cap",
+     "real_basis": "Bergmann's rule; white winter coats (Arctic hare, Peary caribou)",
+     "rare": false
+    }
+   ]
+  },
+  "saltarroca": {
+   "family": "grazers",
+   "presence": "core",
+   "base": {
+    "place": "canyon",
+    "palette": "redrock",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "saltarroca.gorge",
+     "form": "gorge form",
+     "places": [
+      "echo_gorge"
+     ],
+     "palette": "fog_grey",
+     "part_swaps": [
+      "short ears -> long ears (`oreja`)"
+     ],
+     "scale": 0.95,
+     "temperament": "timid",
+     "motif_tempo_pct": 5,
+     "weakness_change": null,
+     "pressure": "shade, damp rock and echoes that hide a predator's direction",
+     "real_basis": "darker coats in shade (Gloger); larger ears in cluttered sound fields",
+     "rare": false
+    },
+    {
+     "id": "saltarroca.clay",
+     "form": "clay form",
+     "places": [
+      "tableland"
+     ],
+     "palette": "sand_pale",
+     "part_swaps": [],
+     "scale": 1.05,
+     "temperament": "neutral",
+     "motif_tempo_pct": -5,
+     "weakness_change": null,
+     "pressure": "pale kaolin clay, where the base coat stands out (its lore flaw)",
+     "real_basis": "rock pocket mice match pale or dark rock within a few km",
+     "rare": false
+    }
+   ]
+  },
+  "coloso": {
+   "family": "grazers",
+   "presence": "core",
+   "base": {
+    "place": "islet",
+    "palette": "tide_dark",
+    "temperament": "neutral"
+   },
+   "variants": [
+    {
+     "id": "coloso.mossback",
+     "form": "mossback form",
+     "places": [
+      "giant_tree_spring"
+     ],
+     "palette": "cloud_moss",
+     "part_swaps": [],
+     "scale": 1.0,
+     "temperament": "neutral",
+     "motif_tempo_pct": 0,
+     "weakness_change": null,
+     "pressure": "the animals that summer under the giant tree grow moss on the back in the fog (F8)",
+     "real_basis": "sloths carry algae in the fur; old tortoises carry lichen",
+     "rare": false
+    }
+   ]
+  },
+  "tragarenas": {
+   "family": "diggers",
+   "presence": "core",
+   "base": {
+    "place": "dune_sea",
+    "palette": "sand_pale",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "tragarenas.salt",
+     "form": "salt-flat form",
+     "places": [
+      "salt_flats"
+     ],
+     "palette": "salt_white",
+     "part_swaps": [],
+     "scale": 0.85,
+     "temperament": "neutral",
+     "motif_tempo_pct": 15,
+     "weakness_change": null,
+     "pressure": "a thin damp layer under the crust only holds small, young worms",
+     "real_basis": "juvenile habitat partitioning in burrowing predators; pale on pale ground",
+     "rare": false
+    }
+   ]
+  },
+  "trampero": {
+   "family": "diggers",
+   "presence": "core",
+   "base": {
+    "place": "desert",
+    "palette": "ash_grey",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "trampero.lick",
+     "form": "salt-lick form",
+     "places": [
+      "salt_flats"
+     ],
+     "palette": "salt_white",
+     "part_swaps": [
+      "`placa` -> `shell_plate` (mineral crust)"
+     ],
+     "scale": 1.05,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -5,
+     "weakness_change": null,
+     "pressure": "mineral-rich seeps thicken the plate; prey comes to the lick",
+     "real_basis": "antlion pits cluster where prey is funnelled; shell thickness tracks calcium supply",
+     "rare": false
+    },
+    {
+     "id": "trampero.redrock",
+     "form": "redrock form",
+     "places": [
+      "badlands"
+     ],
+     "palette": "redrock",
+     "part_swaps": [],
+     "scale": 0.92,
+     "temperament": "aggressive",
+     "motif_tempo_pct": 8,
+     "weakness_change": null,
+     "pressure": "firmer ground holds only small cones",
+     "real_basis": "pit size tracks grain size in antlions",
+     "rare": false
+    }
+   ]
+  },
+  "pelotero": {
+   "family": "diggers",
+   "presence": "core",
+   "base": {
+    "place": "valley",
+    "palette": "lava_black",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "pelotero.dune",
+     "form": "dune form",
+     "places": [
+      "desert",
+      "dune_sea"
+     ],
+     "palette": "salt_white",
+     "part_swaps": [
+      "`pata` -> `zanca` (stilts)"
+     ],
+     "scale": 1.1,
+     "temperament": "timid",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "hot sand: the base form's dark shell overheats at midday (its lore flaw)",
+     "real_basis": "white Namib darkling beetles stay cooler and stilt above hot sand",
+     "rare": false
+    },
+    {
+     "id": "pelotero.spring",
+     "form": "spring form",
+     "places": [
+      "giant_tree_spring"
+     ],
+     "palette": "cloud_moss",
+     "part_swaps": [],
+     "scale": 0.9,
+     "temperament": "timid",
+     "motif_tempo_pct": 10,
+     "weakness_change": null,
+     "pressure": "wet, cool ground",
+     "real_basis": "darker in humid air (Gloger)",
+     "rare": false
+    }
+   ]
+  },
+  "gusano_ceniza": {
+   "family": "diggers",
+   "presence": "swing",
+   "base": {
+    "place": "spine",
+    "palette": "lava_black",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "gusano_ceniza.red",
+     "form": "red form",
+     "places": [
+      "tundra_nw",
+      "frost_mesa"
+     ],
+     "palette": "dusk_violet",
+     "part_swaps": [],
+     "scale": 1.1,
+     "temperament": "timid",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "UV on open snow (F14)",
+     "real_basis": "red carotenoid screens in alpine copepods and snow algae",
+     "rare": true
+    }
+   ]
+  },
+  "enterrador": {
+   "family": "diggers",
+   "presence": "swing",
+   "base": {
+    "place": "ojal_basin",
+    "palette": "lava_black",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "enterrador.banded",
+     "form": "banded form",
+     "places": [
+      "middle"
+     ],
+     "palette": "warn_orange",
+     "part_swaps": [],
+     "scale": 1.0,
+     "temperament": "timid",
+     "motif_tempo_pct": 0,
+     "weakness_change": null,
+     "pressure": "open meadow under day-flying Bello-pico: a warning beats hiding",
+     "real_basis": "orange-banded Nicrophorus burying beetles are chemically defended",
+     "rare": false
+    }
+   ]
+  },
+  "babosa": {
+   "family": "diggers",
+   "presence": "core",
+   "base": {
+    "place": "valley",
+    "palette": "cloud_moss",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "babosa.vent",
+     "form": "vent form",
+     "places": [
+      "volcano"
+     ],
+     "palette": "sulfur_yellow",
+     "part_swaps": [],
+     "scale": 0.9,
+     "temperament": "timid",
+     "motif_tempo_pct": 10,
+     "weakness_change": null,
+     "pressure": "hot, dry ground loses water fast",
+     "real_basis": "small body, thick mucus near geothermal soil",
+     "rare": false
+    },
+    {
+     "id": "babosa.crust",
+     "form": "crust form",
+     "places": [
+      "desert",
+      "badlands"
+     ],
+     "palette": "sand_pale",
+     "part_swaps": [
+      "`placa` -> `shell_plate` (dry crust cap)"
+     ],
+     "scale": 0.88,
+     "temperament": "timid",
+     "motif_tempo_pct": 12,
+     "weakness_change": null,
+     "pressure": "drought: it seals itself under a crust and waits for fog",
+     "real_basis": "desert snails aestivate behind an epiphragm for years",
+     "rare": false
+    },
+    {
+     "id": "babosa.blind",
+     "form": "blind form",
+     "places": [
+      "lava_tubes_valley",
+      "lava_tubes_volcano"
+     ],
+     "palette": "cave_pallid",
+     "part_swaps": [
+      "`ojo` -> `antena` (longer feelers)"
+     ],
+     "scale": 1.0,
+     "temperament": "timid",
+     "motif_tempo_pct": 0,
+     "weakness_change": null,
+     "pressure": "permanent dark",
+     "real_basis": "cave slugs and snails lose eyes and pigment",
+     "rare": false
+    }
+   ]
+  },
+  "cascarudo": {
+   "family": "diggers",
+   "presence": "swing",
+   "base": {
+    "place": "lava_tubes_valley",
+    "palette": "cave_pallid",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "cascarudo.vent-tube",
+     "form": "vent-tube form",
+     "places": [
+      "lava_tubes_volcano"
+     ],
+     "palette": "sulfur_yellow",
+     "part_swaps": [],
+     "scale": 1.1,
+     "temperament": "timid",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "warm tubes with more dung and Sosa litter",
+     "real_basis": "larger cave beetles where food is rich",
+     "rare": false
+    }
+   ]
+  },
+  "cenizuela": {
+   "family": "diggers",
+   "presence": "swing",
+   "base": {
+    "place": "ojal_basin",
+    "palette": "dry_bark",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "cenizuela.burnt",
+     "form": "burnt-band form",
+     "places": [
+      "burnt_band"
+     ],
+     "palette": "lava_black",
+     "part_swaps": [],
+     "scale": 1.0,
+     "temperament": "timid",
+     "motif_tempo_pct": 0,
+     "weakness_change": null,
+     "pressure": "black rock under thin new litter",
+     "real_basis": "melanic insects on burnt ground and lava",
+     "rare": false
+    }
+   ]
+  },
+  "garfio": {
+   "family": "stalkers",
+   "presence": "core",
+   "base": {
+    "place": "valley",
+    "palette": "dry_bark",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "garfio.dune",
+     "form": "dune form",
+     "places": [
+      "desert",
+      "badlands"
+     ],
+     "palette": "sand_pale",
+     "part_swaps": [
+      "short ears -> long ears (`oreja`)"
+     ],
+     "scale": 0.92,
+     "temperament": "aggressive",
+     "motif_tempo_pct": 8,
+     "weakness_change": null,
+     "pressure": "heat and pale ground: lean body, big ears to dump heat",
+     "real_basis": "fennec and kit foxes (Allen's rule); pale desert coats",
+     "rare": false
+    },
+    {
+     "id": "garfio.spring",
+     "form": "dark form",
+     "places": [
+      "giant_tree_spring"
+     ],
+     "palette": "cloud_moss",
+     "part_swaps": [],
+     "scale": 1.05,
+     "temperament": "neutral",
+     "motif_tempo_pct": -5,
+     "weakness_change": null,
+     "pressure": "humid dark forest where it is no longer top predator (Ojal, Cazanoche)",
+     "real_basis": "melanic forest leopards and jaguars; mesopredators turn wary under an apex",
+     "rare": false
+    },
+    {
+     "id": "garfio.cliff",
+     "form": "cliff form",
+     "places": [
+      "cliffs_headland",
+      "south_shore"
+     ],
+     "palette": "tide_dark",
+     "part_swaps": [
+      "`leg_sprinter` -> `foot_gecko` (grip)"
+     ],
+     "scale": 1.1,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "gales (F19) and carcass drift lines (F20): low, heavy, sure-footed",
+     "real_basis": "coastal wolves and brown hyenas that beachcomb are stockier",
+     "rare": false
+    }
+   ]
+  },
+  "vinagron": {
+   "family": "stalkers",
+   "presence": "core",
+   "base": {
+    "place": "badlands",
+    "palette": "lava_black",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "vinagron.salt",
+     "form": "salt form",
+     "places": [
+      "salt_flats"
+     ],
+     "palette": "salt_white",
+     "part_swaps": [],
+     "scale": 0.95,
+     "temperament": "aggressive",
+     "motif_tempo_pct": 5,
+     "weakness_change": null,
+     "pressure": "on salt crust the dark base form shows (its lore flaw)",
+     "real_basis": "White Sands lizards and beach mice: pale morphs on pale ground",
+     "rare": false
+    },
+    {
+     "id": "vinagron.dyke",
+     "form": "dyke form",
+     "places": [
+      "desert"
+     ],
+     "palette": "redrock",
+     "part_swaps": [
+      "short feelers -> long feelers (`antena`)"
+     ],
+     "scale": 1.08,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -8,
+     "weakness_change": null,
+     "pressure": "dark dyke gaps where touch replaces sight",
+     "real_basis": "whip-scorpion feelers lengthen in cave and crevice species",
+     "rare": false
+    }
+   ]
+  },
+  "cierzo": {
+   "family": "stalkers",
+   "presence": "core",
+   "base": {
+    "place": "frost_mesa",
+    "palette": "frost_pale",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "cierzo.spring",
+     "form": "hot-spring form",
+     "places": [
+      "tundra_nw"
+     ],
+     "palette": "ash_grey",
+     "part_swaps": [
+      "sparse spines -> dense spines (`espinas_dorsales`)"
+     ],
+     "scale": 1.05,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -5,
+     "weakness_change": null,
+     "pressure": "mineral licks at the hot spring feed the spine row (lore: it must keep visiting licks)",
+     "real_basis": "horn and antler mass tracks mineral supply",
+     "rare": false
+    }
+   ]
+  },
+  "merodeador": {
+   "family": "stalkers",
+   "presence": "core",
+   "base": {
+    "place": "ojal_basin",
+    "palette": "dry_bark",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "merodeador.cave",
+     "form": "cave form",
+     "places": [
+      "lava_tubes_valley",
+      "lava_tubes_volcano"
+     ],
+     "palette": "cave_pallid",
+     "part_swaps": [
+      "small eyes -> large eyes (`eye_triad`)"
+     ],
+     "scale": 0.92,
+     "temperament": "aggressive",
+     "motif_tempo_pct": 8,
+     "weakness_change": {
+      "type": "glare",
+      "from": "none",
+      "to": "weak",
+      "cue": "its eyes shine back in your light"
+     },
+     "pressure": "near-dark: wide eyes gather the little light from shafts",
+     "real_basis": "cave-mouth hunters and night cats carry larger eyes and a tapetum; dazzle follows",
+     "rare": false
+    },
+    {
+     "id": "merodeador.grass",
+     "form": "grass form",
+     "places": [
+      "middle"
+     ],
+     "palette": "meadow_green",
+     "part_swaps": [],
+     "scale": 1.0,
+     "temperament": "neutral",
+     "motif_tempo_pct": 0,
+     "weakness_change": null,
+     "pressure": "tall grass: vertical stripes break the outline",
+     "real_basis": "serval and tiger striping in grass",
+     "rare": false
+    },
+    {
+     "id": "merodeador.ridge",
+     "form": "ridge form",
+     "places": [
+      "spine"
+     ],
+     "palette": "alpine_dark",
+     "part_swaps": [],
+     "scale": 1.1,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "cold and UV at altitude",
+     "real_basis": "Bergmann's rule; dark alpine coats",
+     "rare": false
+    }
+   ]
+  },
+  "acechalunas": {
+   "family": "stalkers",
+   "presence": "swing",
+   "base": {
+    "place": "spine",
+    "palette": "alpine_dark",
+    "temperament": "neutral"
+   },
+   "variants": [
+    {
+     "id": "acechalunas.canopy",
+     "form": "canopy form",
+     "places": [
+      "ojal_basin"
+     ],
+     "palette": "cloud_moss",
+     "part_swaps": [
+      "`pata` -> `foot_gecko` (clinging pads)"
+     ],
+     "scale": 0.9,
+     "temperament": "neutral",
+     "motif_tempo_pct": 10,
+     "weakness_change": null,
+     "pressure": "hunting along branches needs a light body and grip",
+     "real_basis": "arboreal geckos and genets are lighter than ground kin",
+     "rare": false
+    },
+    {
+     "id": "acechalunas.cave",
+     "form": "cave form",
+     "places": [
+      "lava_tubes_valley"
+     ],
+     "palette": "cave_pallid",
+     "part_swaps": [
+      "dim photophores -> bright (`lure_lantern`)"
+     ],
+     "scale": 1.0,
+     "temperament": "neutral",
+     "motif_tempo_pct": 0,
+     "weakness_change": null,
+     "pressure": "total dark: the glow code is the only signal left",
+     "real_basis": "deep-cave and deep-sea signalling by light",
+     "rare": false
+    },
+    {
+     "id": "acechalunas.frost",
+     "form": "frost form",
+     "places": [
+      "tundra_nw",
+      "frost_mesa"
+     ],
+     "palette": "frost_pale",
+     "part_swaps": [],
+     "scale": 1.1,
+     "temperament": "neutral",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "moonlit snow: a dark hunter shows from far away",
+     "real_basis": "ermine and ptarmigan turn white on snow",
+     "rare": true
+    }
+   ]
+  },
+  "cazanoche": {
+   "family": "stalkers",
+   "presence": "rare",
+   "base": {
+    "place": "ojal_basin",
+    "palette": "cloud_moss",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "cazanoche.meadow",
+     "form": "meadow form",
+     "places": [
+      "middle"
+     ],
+     "palette": "dry_bark",
+     "part_swaps": [],
+     "scale": 1.05,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -5,
+     "weakness_change": null,
+     "pressure": "open ground under moonlight",
+     "real_basis": "open-country big cats are paler and larger than forest ones",
+     "rare": false
+    }
+   ]
+  },
+  "hondero": {
+   "family": "stone",
+   "presence": "core",
+   "base": {
+    "place": "canyon",
+    "palette": "redrock",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "hondero.gorge",
+     "form": "gorge form",
+     "places": [
+      "echo_gorge"
+     ],
+     "palette": "lava_black",
+     "part_swaps": [],
+     "scale": 0.95,
+     "temperament": "aggressive",
+     "motif_tempo_pct": 5,
+     "weakness_change": null,
+     "pressure": "short throws in a narrow gorge: it drops stones instead of slinging",
+     "real_basis": "tool use adapts to site in chimps and capuchins",
+     "rare": false
+    },
+    {
+     "id": "hondero.butte",
+     "form": "butte form",
+     "places": [
+      "tableland"
+     ],
+     "palette": "sand_pale",
+     "part_swaps": [],
+     "scale": 1.05,
+     "temperament": "neutral",
+     "motif_tempo_pct": -5,
+     "weakness_change": null,
+     "pressure": "alone on a butte far from the anvil larders: it watches more than it throws",
+     "real_basis": "lone-living primates at range edges are warier",
+     "rare": true
+    }
+   ]
+  },
+  "espinodo": {
+   "family": "stone",
+   "presence": "core",
+   "base": {
+    "place": "valley",
+    "palette": "ash_grey",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "espinodo.canyon",
+     "form": "canyon form",
+     "places": [
+      "canyon"
+     ],
+     "palette": "redrock",
+     "part_swaps": [
+      "`placa` -> `shell_plate` (thick plates)"
+     ],
+     "scale": 1.05,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -5,
+     "weakness_change": null,
+     "pressure": "canyon mineral licks build heavy armour (lore: it must seek licks for armour)",
+     "real_basis": "armour thickness tracks mineral supply (sticklebacks, tortoises)",
+     "rare": false
+    },
+    {
+     "id": "espinodo.ridge",
+     "form": "ridge form",
+     "places": [
+      "spine"
+     ],
+     "palette": "alpine_dark",
+     "part_swaps": [
+      "`pua` -> `espinas_dorsales` (long spine row)"
+     ],
+     "scale": 1.1,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "cold, open ridges: bigger body, longer display row",
+     "real_basis": "Bergmann's rule; longer display structures in open habitat",
+     "rare": false
+    },
+    {
+     "id": "espinodo.soft",
+     "form": "soft form",
+     "places": [
+      "middle"
+     ],
+     "palette": "dry_bark",
+     "part_swaps": [
+      "thick plates -> thin pale plates (`placa` thin)"
+     ],
+     "scale": 0.95,
+     "temperament": "neutral",
+     "motif_tempo_pct": 5,
+     "weakness_change": {
+      "type": "physical",
+      "from": "resist (front)",
+      "to": "none",
+      "cue": "thin pale plates with dark, empty seams"
+     },
+     "pressure": "no mineral lick within its range (lore: meat alone leaves it soft)",
+     "real_basis": "low-plated sticklebacks in mineral-poor lakes",
+     "rare": false
+    }
+   ]
+  },
+  "ecolumbre": {
+   "family": "stone",
+   "presence": "core",
+   "base": {
+    "place": "lava_tubes_valley",
+    "palette": "lava_black",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "ecolumbre.waterfall",
+     "form": "waterfall form",
+     "places": [
+      "waterfall_cave"
+     ],
+     "palette": "fog_grey",
+     "part_swaps": [
+      "short ears -> long ears (`oreja`)"
+     ],
+     "scale": 1.0,
+     "temperament": "timid",
+     "motif_tempo_pct": 0,
+     "weakness_change": null,
+     "pressure": "the roar of falling water masks clicks",
+     "real_basis": "bats shift call pitch and ear size near noisy water",
+     "rare": false
+    },
+    {
+     "id": "ecolumbre.deep",
+     "form": "deep form",
+     "places": [
+      "lava_tubes_volcano"
+     ],
+     "palette": "cave_pallid",
+     "part_swaps": [
+      "`ojo` -> `antena` (no eyes)"
+     ],
+     "scale": 0.9,
+     "temperament": "timid",
+     "motif_tempo_pct": 10,
+     "weakness_change": null,
+     "pressure": "permanent dark and little food",
+     "real_basis": "troglobites lose eyes and shrink",
+     "rare": false
+    }
+   ]
+  },
+  "albinos": {
+   "family": "stone",
+   "presence": "swing",
+   "base": {
+    "place": "ojal_basin",
+    "palette": "cave_pallid",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "albinos.cave",
+     "form": "cave form",
+     "places": [
+      "lava_tubes_valley"
+     ],
+     "palette": "cave_pallid",
+     "part_swaps": [],
+     "scale": 0.9,
+     "temperament": "timid",
+     "motif_tempo_pct": 10,
+     "weakness_change": null,
+     "pressure": "permanent shade: no sun to burn it, little to eat",
+     "real_basis": "cave populations are small-bodied",
+     "rare": false
+    }
+   ]
+  },
+  "ciegotela": {
+   "family": "stone",
+   "presence": "rare",
+   "base": {
+    "place": "lava_tubes_valley",
+    "palette": "lava_black",
+    "temperament": "neutral"
+   },
+   "variants": [
+    {
+     "id": "ciegotela.sunken",
+     "form": "sunken-tube form",
+     "places": [
+      "sunken_tube"
+     ],
+     "palette": "tide_dark",
+     "part_swaps": [],
+     "scale": 1.1,
+     "temperament": "neutral",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "wet tube walls and bigger prey (Corona)",
+     "real_basis": "larger spiders where prey is larger",
+     "rare": false
+    }
+   ]
+  },
+  "zancarril": {
+   "family": "stone",
+   "presence": "swing",
+   "base": {
+    "place": "sunken_tube",
+    "palette": "tide_dark",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "zancarril.reef",
+     "form": "reef form",
+     "places": [
+      "reef"
+     ],
+     "palette": "reef_mottle",
+     "part_swaps": [],
+     "scale": 1.1,
+     "temperament": "timid",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "open reef: more carrion, more predators, so a heavier shell",
+     "real_basis": "reef crabs outgrow cave kin",
+     "rare": false
+    }
+   ]
+  },
+  "ojal": {
+   "family": "canopy",
+   "presence": "core",
+   "base": {
+    "place": "ojal_basin",
+    "palette": "fog_grey",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "ojal.giant",
+     "form": "giant-tree form",
+     "places": [
+      "giant_tree_spring"
+     ],
+     "palette": "cloud_moss",
+     "part_swaps": [
+      "6 pores -> 8 pores (two more `arm_grasper`)"
+     ],
+     "scale": 1.1,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "the widest trunks on the island: more arms span them",
+     "real_basis": "limb number and reach track substrate size (brittle stars, octopus arm use)",
+     "rare": false
+    },
+    {
+     "id": "ojal.drywood",
+     "form": "dry-wood form",
+     "places": [
+      "sw_woodland"
+     ],
+     "palette": "dry_bark",
+     "part_swaps": [
+      "6 pores -> 4 pores",
+      "bone shell -> armour shell (`shell_plate`)"
+     ],
+     "scale": 0.88,
+     "temperament": "aggressive",
+     "motif_tempo_pct": 12,
+     "weakness_change": {
+      "type": "acid",
+      "from": "none",
+      "to": "weak",
+      "cue": "a plated shell, etched pale where sap has dripped"
+     },
+     "pressure": "thin, close trunks and more ground time under Garfio: fewer arms, a heavier shell (the A176 armour shell)",
+     "real_basis": "armour is thicker where predators are common; plate armour is weak to acid (combat-roles)",
+     "rare": false
+    },
+    {
+     "id": "ojal.burnt",
+     "form": "burnt-band form",
+     "places": [
+      "burnt_band"
+     ],
+     "palette": "lava_black",
+     "part_swaps": [],
+     "scale": 1.0,
+     "temperament": "aggressive",
+     "motif_tempo_pct": 0,
+     "weakness_change": null,
+     "pressure": "black snags of the 400-year flow",
+     "real_basis": "melanic morphs on lava",
+     "rare": true
+    }
+   ]
+  },
+  "alula": {
+   "family": "canopy",
+   "presence": "core",
+   "base": {
+    "place": "ojal_basin",
+    "palette": "frost_pale",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "alula.ridge",
+     "form": "ridge form",
+     "places": [
+      "spine"
+     ],
+     "palette": "frost_pale",
+     "part_swaps": [
+      "`wing_glider` -> `wing_vane` (long wings)"
+     ],
+     "scale": 1.08,
+     "temperament": "timid",
+     "motif_tempo_pct": -8,
+     "weakness_change": null,
+     "pressure": "ridge lift and UV (lore: UV-reflective plumage)",
+     "real_basis": "longer wings in open-country soarers",
+     "rare": false
+    },
+    {
+     "id": "alula.understory",
+     "form": "understory form",
+     "places": [
+      "notch_valley"
+     ],
+     "palette": "cloud_moss",
+     "part_swaps": [],
+     "scale": 0.92,
+     "temperament": "neutral",
+     "motif_tempo_pct": 8,
+     "weakness_change": null,
+     "pressure": "tight turns between trunks",
+     "real_basis": "short broad wings in forest raptors and gliders",
+     "rare": false
+    }
+   ]
+  },
+  "aguijon": {
+   "family": "canopy",
+   "presence": "core",
+   "base": {
+    "place": "ojal_basin",
+    "palette": "dry_bark",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "aguijon.moss",
+     "form": "moss form",
+     "places": [
+      "notch_valley"
+     ],
+     "palette": "cloud_moss",
+     "part_swaps": [],
+     "scale": 0.95,
+     "temperament": "aggressive",
+     "motif_tempo_pct": 5,
+     "weakness_change": null,
+     "pressure": "green moss mats instead of brown litter",
+     "real_basis": "leaf-litter mantids and frogs match the local litter",
+     "rare": false
+    },
+    {
+     "id": "aguijon.burnt",
+     "form": "burnt-band form",
+     "places": [
+      "burnt_band"
+     ],
+     "palette": "lava_black",
+     "part_swaps": [],
+     "scale": 1.05,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -5,
+     "weakness_change": null,
+     "pressure": "black rock under thin litter",
+     "real_basis": "melanic morphs on lava",
+     "rare": false
+    }
+   ]
+  },
+  "tejedora": {
+   "family": "canopy",
+   "presence": "rare",
+   "base": {
+    "place": "ojal_basin",
+    "palette": "fog_grey",
+    "temperament": "neutral"
+   },
+   "variants": [
+    {
+     "id": "tejedora.canyon",
+     "form": "canyon form",
+     "places": [
+      "canyon"
+     ],
+     "palette": "redrock",
+     "part_swaps": [],
+     "scale": 1.1,
+     "temperament": "neutral",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "wider gaps to span and heavier prey (Saltarroca)",
+     "real_basis": "larger orb-weavers spin across wider gaps",
+     "rare": false
+    }
+   ]
+  },
+  "mantohoja": {
+   "family": "canopy",
+   "presence": "swing",
+   "base": {
+    "place": "ojal_basin",
+    "palette": "cloud_moss",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "mantohoja.red",
+     "form": "red-leaf form",
+     "places": [
+      "ojal_basin"
+     ],
+     "palette": "dusk_violet",
+     "part_swaps": [],
+     "scale": 1.0,
+     "temperament": "timid",
+     "motif_tempo_pct": 0,
+     "weakness_change": null,
+     "pressure": "canopy heavy with red-veined Suspiro: it copies the poison signal (F25)",
+     "real_basis": "Batesian mimicry of toxic models",
+     "rare": false
+    }
+   ]
+  },
+  "brincaniebla": {
+   "family": "canopy",
+   "presence": "swing",
+   "base": {
+    "place": "ojal_basin",
+    "palette": "cloud_moss",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "brincaniebla.drywood",
+     "form": "dry-wood form",
+     "places": [
+      "sw_woodland"
+     ],
+     "palette": "dry_bark",
+     "part_swaps": [
+      "short ears -> long ears (`oreja`)"
+     ],
+     "scale": 0.92,
+     "temperament": "timid",
+     "motif_tempo_pct": 8,
+     "weakness_change": null,
+     "pressure": "drier, more open wood",
+     "real_basis": "paler and smaller in dry forest",
+     "rare": false
+    }
+   ]
+  },
+  "pellizcador": {
+   "family": "canopy",
+   "presence": "swing",
+   "base": {
+    "place": "valley",
+    "palette": "dry_bark",
+    "temperament": "neutral"
+   },
+   "variants": [
+    {
+     "id": "pellizcador.ridge",
+     "form": "ridge form",
+     "places": [
+      "middle"
+     ],
+     "palette": "dry_bark",
+     "part_swaps": [],
+     "scale": 1.1,
+     "temperament": "neutral",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "larger hosts on the open ridge",
+     "real_basis": "tick size tracks host size",
+     "rare": false
+    }
+   ]
+  },
+  "atalaya": {
+   "family": "sentinels",
+   "presence": "core",
+   "base": {
+    "place": "cliffs_headland",
+    "palette": "ash_grey",
+    "temperament": "neutral"
+   },
+   "variants": [
+    {
+     "id": "atalaya.stack",
+     "form": "stack form",
+     "places": [
+      "sea_stack"
+     ],
+     "palette": "tide_dark",
+     "part_swaps": [],
+     "scale": 0.92,
+     "temperament": "neutral",
+     "motif_tempo_pct": 8,
+     "weakness_change": null,
+     "pressure": "narrow shelves and less browse",
+     "real_basis": "island and cliff populations of large browsers dwarf",
+     "rare": false
+    }
+   ]
+  },
+  "zancuilla": {
+   "family": "sentinels",
+   "presence": "core",
+   "base": {
+    "place": "valley",
+    "palette": "meadow_green",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "zancuilla.straw",
+     "form": "straw form",
+     "places": [
+      "middle"
+     ],
+     "palette": "dry_bark",
+     "part_swaps": [],
+     "scale": 1.0,
+     "temperament": "timid",
+     "motif_tempo_pct": 0,
+     "weakness_change": null,
+     "pressure": "summer-dry grass, where green shows",
+     "real_basis": "larks match soil colour locally",
+     "rare": false
+    },
+    {
+     "id": "zancuilla.shore",
+     "form": "shore form",
+     "places": [
+      "south_meadow"
+     ],
+     "palette": "fog_grey",
+     "part_swaps": [],
+     "scale": 1.05,
+     "temperament": "timid",
+     "motif_tempo_pct": -5,
+     "weakness_change": null,
+     "pressure": "wind off the sea (F19) favours a heavier bird",
+     "real_basis": "coastal passerines run larger",
+     "rare": false
+    }
+   ]
+  },
+  "llorona": {
+   "family": "sentinels",
+   "presence": "swing",
+   "base": {
+    "place": "valley",
+    "palette": "dry_bark",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "llorona.ridge",
+     "form": "ridge form",
+     "places": [
+      "middle"
+     ],
+     "palette": "dry_bark",
+     "part_swaps": [
+      "short ears -> long ears (`oreja`)"
+     ],
+     "scale": 0.95,
+     "temperament": "timid",
+     "motif_tempo_pct": 5,
+     "weakness_change": null,
+     "pressure": "open ridge at night: hears Cazanoche farther",
+     "real_basis": "kangaroo rats: big ears, pale coat in open ground",
+     "rare": false
+    }
+   ]
+  },
+  "bello_pico": {
+   "family": "sentinels",
+   "presence": "swing",
+   "base": {
+    "place": "valley",
+    "palette": "meadow_green",
+    "temperament": "neutral"
+   },
+   "variants": [
+    {
+     "id": "bello_pico.shore",
+     "form": "shore form",
+     "places": [
+      "south_shore"
+     ],
+     "palette": "tide_dark",
+     "part_swaps": [
+      "short bill -> long probe (`pico`)"
+     ],
+     "scale": 1.1,
+     "temperament": "neutral",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "cleans Zancuda and Coloso on the flats: deeper skin folds to probe",
+     "real_basis": "oxpecker and finch bills track the host",
+     "rare": false
+    },
+    {
+     "id": "bello_pico.islet",
+     "form": "islet form",
+     "places": [
+      "islet"
+     ],
+     "palette": "fog_grey",
+     "part_swaps": [],
+     "scale": 1.05,
+     "temperament": "neutral",
+     "motif_tempo_pct": -5,
+     "weakness_change": null,
+     "pressure": "few rivals and few predators: display colour fades",
+     "real_basis": "island birds are duller and tamer than mainland kin",
+     "rare": true
+    }
+   ]
+  },
+  "globo": {
+   "family": "drifters",
+   "presence": "core",
+   "base": {
+    "place": "sky_corridor",
+    "palette": "sky_pale",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "globo.plume",
+     "form": "plume form",
+     "places": [
+      "sky_plume"
+     ],
+     "palette": "sulfur_yellow",
+     "part_swaps": [],
+     "scale": 1.1,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "warm thin air over the volcano needs a bigger bladder",
+     "real_basis": "lift scales with volume and air density",
+     "rare": true
+    },
+    {
+     "id": "globo.seafog",
+     "form": "sea-fog form",
+     "places": [
+      "sky_coast"
+     ],
+     "palette": "fog_grey",
+     "part_swaps": [
+      "dry tunic -> wet tunic (`placa` wet)"
+     ],
+     "scale": 1.0,
+     "temperament": "neutral",
+     "motif_tempo_pct": 0,
+     "weakness_change": {
+      "type": "fire",
+      "from": "weak",
+      "to": "none",
+      "cue": "its tunic drips"
+     },
+     "pressure": "it rests in sea fog (F8): a soaked tunic does not catch",
+     "real_basis": "wet tissue does not ignite; fog-basking beetles and siphonophores hold water films",
+     "rare": false
+    }
+   ]
+  },
+  "alasucena": {
+   "family": "drifters",
+   "presence": "core",
+   "base": {
+    "place": "valley",
+    "palette": "meadow_green",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "alasucena.spring",
+     "form": "spring form",
+     "places": [
+      "giant_tree_spring"
+     ],
+     "palette": "cloud_moss",
+     "part_swaps": [
+      "short proboscis -> long (`trompa`)"
+     ],
+     "scale": 0.95,
+     "temperament": "timid",
+     "motif_tempo_pct": 5,
+     "weakness_change": null,
+     "pressure": "deeper flowers under the giant tree",
+     "real_basis": "hummingbird bills match their flowers",
+     "rare": false
+    },
+    {
+     "id": "alasucena.high",
+     "form": "high form",
+     "places": [
+      "sky_corridor",
+      "sky_plume"
+     ],
+     "palette": "sky_pale",
+     "part_swaps": [
+      "`wing_flap` -> `wing_vane` (long wings)"
+     ],
+     "scale": 1.1,
+     "temperament": "timid",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "lives on air plankton and stays aloft for days",
+     "real_basis": "swifts: long wings, life on the wing",
+     "rare": true
+    }
+   ]
+  },
+  "chispilla": {
+   "family": "drifters",
+   "presence": "core",
+   "base": {
+    "place": "valley_spring",
+    "palette": "cloud_moss",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "chispilla.mist",
+     "form": "mist form",
+     "places": [
+      "giant_tree_spring"
+     ],
+     "palette": "fog_grey",
+     "part_swaps": [
+      "small pads -> large pads (`foot_gecko`)"
+     ],
+     "scale": 0.9,
+     "temperament": "timid",
+     "motif_tempo_pct": 10,
+     "weakness_change": null,
+     "pressure": "wet smooth bark and dripping moss",
+     "real_basis": "torrent frogs carry larger toe pads",
+     "rare": false
+    }
+   ]
+  },
+  "cegacima": {
+   "family": "fliers",
+   "presence": "core",
+   "base": {
+    "place": "spine",
+    "palette": "ash_grey",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "cegacima.frost",
+     "form": "frost form",
+     "places": [
+      "tundra_nw",
+      "frost_mesa"
+     ],
+     "palette": "frost_pale",
+     "part_swaps": [],
+     "scale": 1.1,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "snow below and cold air",
+     "real_basis": "white gyrfalcon morphs; Bergmann's rule",
+     "rare": false
+    },
+    {
+     "id": "cegacima.storm",
+     "form": "storm form",
+     "places": [
+      "storm_peak"
+     ],
+     "palette": "alpine_dark",
+     "part_swaps": [],
+     "scale": 1.0,
+     "temperament": "aggressive",
+     "motif_tempo_pct": 0,
+     "weakness_change": null,
+     "pressure": "UV above 1,500 m (F14) and dark storm cloud",
+     "real_basis": "dark-morph raptors in wet, cloudy ranges",
+     "rare": true
+    }
+   ]
+  },
+  "alariz": {
+   "family": "fliers",
+   "presence": "core",
+   "base": {
+    "place": "spine",
+    "palette": "dry_bark",
+    "temperament": "neutral"
+   },
+   "variants": [
+    {
+     "id": "alariz.desert",
+     "form": "desert form",
+     "places": [
+      "desert",
+      "canyon"
+     ],
+     "palette": "sand_pale",
+     "part_swaps": [
+      "feathered head -> bare head (`cresta` off)"
+     ],
+     "scale": 0.95,
+     "temperament": "neutral",
+     "motif_tempo_pct": 5,
+     "weakness_change": null,
+     "pressure": "heat, and feeding inside carcasses",
+     "real_basis": "bare-headed vultures shed heat through the skin",
+     "rare": false
+    },
+    {
+     "id": "alariz.cliff",
+     "form": "cliff form",
+     "places": [
+      "cliffs_headland"
+     ],
+     "palette": "tide_dark",
+     "part_swaps": [],
+     "scale": 1.08,
+     "temperament": "neutral",
+     "motif_tempo_pct": -8,
+     "weakness_change": null,
+     "pressure": "gales and sea carrion (F19, F20)",
+     "real_basis": "giant petrels: heavy, dark coastal scavengers",
+     "rare": false
+    },
+    {
+     "id": "alariz.frost",
+     "form": "frost form",
+     "places": [
+      "tundra_nw"
+     ],
+     "palette": "frost_pale",
+     "part_swaps": [],
+     "scale": 1.12,
+     "temperament": "neutral",
+     "motif_tempo_pct": -12,
+     "weakness_change": null,
+     "pressure": "cold",
+     "real_basis": "Bergmann's rule; feathered legs in cold-climate birds",
+     "rare": false
+    }
+   ]
+  },
+  "aceitera": {
+   "family": "fliers",
+   "presence": "core",
+   "base": {
+    "place": "cliffs_headland",
+    "palette": "fog_grey",
+    "temperament": "neutral"
+   },
+   "variants": [
+    {
+     "id": "aceitera.shore",
+     "form": "shore form",
+     "places": [
+      "south_shore"
+     ],
+     "palette": "sand_pale",
+     "part_swaps": [],
+     "scale": 0.95,
+     "temperament": "timid",
+     "motif_tempo_pct": 5,
+     "weakness_change": null,
+     "pressure": "flat ground with no ledge to launch from (its lore flaw): lighter, quicker to flee",
+     "real_basis": "smaller, flightier birds at ground colonies",
+     "rare": false
+    },
+    {
+     "id": "aceitera.dark",
+     "form": "dark form",
+     "places": [
+      "sea_stack"
+     ],
+     "palette": "tide_dark",
+     "part_swaps": [],
+     "scale": 1.05,
+     "temperament": "neutral",
+     "motif_tempo_pct": -5,
+     "weakness_change": null,
+     "pressure": "cold, wet stacks",
+     "real_basis": "northern fulmars have light and dark morphs by latitude",
+     "rare": true
+    }
+   ]
+  },
+  "tizon": {
+   "family": "fire",
+   "presence": "core",
+   "base": {
+    "place": "volcano",
+    "palette": "sulfur_yellow",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "tizon.flow",
+     "form": "flow form",
+     "places": [
+      "old_flow"
+     ],
+     "palette": "lava_black",
+     "part_swaps": [],
+     "scale": 1.05,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -5,
+     "weakness_change": null,
+     "pressure": "on dark rock the pale base mantle shows (its lore flaw)",
+     "real_basis": "melanic morphs on lava",
+     "rare": false
+    }
+   ]
+  },
+  "el_resoplido": {
+   "family": "fire",
+   "presence": "core",
+   "base": {
+    "place": "volcano",
+    "palette": "ash_grey",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "el_resoplido.ridge",
+     "form": "ridge form",
+     "places": [
+      "spine"
+     ],
+     "palette": "alpine_dark",
+     "part_swaps": [
+      "large bladder -> small bladder (`bulbo`)"
+     ],
+     "scale": 0.9,
+     "temperament": "timid",
+     "motif_tempo_pct": 10,
+     "weakness_change": null,
+     "pressure": "cold wind cools the bladder and drops it (lore), so it flies less and walks more",
+     "real_basis": "flight loss on windy islands (Darwin's wingless beetles)",
+     "rare": false
+    },
+    {
+     "id": "el_resoplido.tube",
+     "form": "tube form",
+     "places": [
+      "lava_tubes_volcano"
+     ],
+     "palette": "cave_pallid",
+     "part_swaps": [],
+     "scale": 1.0,
+     "temperament": "neutral",
+     "motif_tempo_pct": 0,
+     "weakness_change": null,
+     "pressure": "closed tubes give no escape by air, so it stands and puffs",
+     "real_basis": "flightless island birds become bolder",
+     "rare": false
+    }
+   ]
+  },
+  "sosa": {
+   "family": "fire",
+   "presence": "core",
+   "base": {
+    "place": "volcano",
+    "palette": "sulfur_yellow",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "sosa.tube",
+     "form": "tube form",
+     "places": [
+      "lava_tubes_volcano",
+      "lava_tubes_valley"
+     ],
+     "palette": "tide_dark",
+     "part_swaps": [
+      "thick keratin -> thin keratin (`placa` thin)"
+     ],
+     "scale": 0.9,
+     "temperament": "timid",
+     "motif_tempo_pct": 10,
+     "weakness_change": {
+      "type": "fire",
+      "from": "resist",
+      "to": "none",
+      "cue": "no steam rises from its back"
+     },
+     "pressure": "cool tubes away from the vents: the heat armour is not worth growing",
+     "real_basis": "costly defences are lost where the stress is absent",
+     "rare": false
+    }
+   ]
+  },
+  "sombra_de_la_marea": {
+   "family": "sea",
+   "presence": "core",
+   "base": {
+    "place": "reef",
+    "palette": "tide_dark",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "sombra_de_la_marea.flat",
+     "form": "sand-flat form",
+     "places": [
+      "causeway"
+     ],
+     "palette": "sand_pale",
+     "part_swaps": [],
+     "scale": 0.95,
+     "temperament": "aggressive",
+     "motif_tempo_pct": 5,
+     "weakness_change": null,
+     "pressure": "bare sand at low tide",
+     "real_basis": "flatfish and rays match sand",
+     "rare": false
+    },
+    {
+     "id": "sombra_de_la_marea.arch",
+     "form": "arch form",
+     "places": [
+      "drowned_arch"
+     ],
+     "palette": "tide_dark",
+     "part_swaps": [],
+     "scale": 1.12,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -12,
+     "weakness_change": null,
+     "pressure": "deep shade, large prey",
+     "real_basis": "morays in caves run larger and darker",
+     "rare": false
+    }
+   ]
+  },
+  "arponera": {
+   "family": "sea",
+   "presence": "core",
+   "base": {
+    "place": "reef",
+    "palette": "reef_mottle",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "arponera.mud",
+     "form": "mud form",
+     "places": [
+      "east_bays"
+     ],
+     "palette": "sand_pale",
+     "part_swaps": [],
+     "scale": 0.95,
+     "temperament": "aggressive",
+     "motif_tempo_pct": 5,
+     "weakness_change": null,
+     "pressure": "soft mud to bury in",
+     "real_basis": "cone snails on sand are paler and smoother",
+     "rare": false
+    },
+    {
+     "id": "arponera.arch",
+     "form": "arch form",
+     "places": [
+      "drowned_arch"
+     ],
+     "palette": "lava_black",
+     "part_swaps": [],
+     "scale": 1.1,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "black basalt; no light, so the lure matters more",
+     "real_basis": "deep and cave forms rely on lures",
+     "rare": false
+    }
+   ]
+  },
+  "sifon": {
+   "family": "sea",
+   "presence": "core",
+   "base": {
+    "place": "reef",
+    "palette": "reef_mottle",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "sifon.sunken",
+     "form": "sunken-tube form",
+     "places": [
+      "sunken_tube"
+     ],
+     "palette": "cave_pallid",
+     "part_swaps": [
+      "dim lure -> bright lure (`lure_lantern`)"
+     ],
+     "scale": 0.9,
+     "temperament": "timid",
+     "motif_tempo_pct": 10,
+     "weakness_change": null,
+     "pressure": "dark flooded tube",
+     "real_basis": "cave fish: pale, small, with stronger non-visual senses",
+     "rare": false
+    }
+   ]
+  },
+  "corona": {
+   "family": "sea",
+   "presence": "swing",
+   "base": {
+    "place": "sunken_tube",
+    "palette": "tide_dark",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "corona.reef",
+     "form": "reef form",
+     "places": [
+      "reef"
+     ],
+     "palette": "reef_mottle",
+     "part_swaps": [
+      "narrow frill -> wide frill (`frill_fan`)"
+     ],
+     "scale": 1.1,
+     "temperament": "timid",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "stronger tidal flow carries more food",
+     "real_basis": "filter feeders grow larger fans in flow",
+     "rare": false
+    }
+   ]
+  },
+  "cuarteta": {
+   "family": "sea",
+   "presence": "swing",
+   "base": {
+    "place": "reef",
+    "palette": "sky_pale",
+    "temperament": "neutral"
+   },
+   "variants": [
+    {
+     "id": "cuarteta.surge",
+     "form": "surge form",
+     "places": [
+      "drowned_arch"
+     ],
+     "palette": "tide_dark",
+     "part_swaps": [],
+     "scale": 0.9,
+     "temperament": "neutral",
+     "motif_tempo_pct": 10,
+     "weakness_change": null,
+     "pressure": "surge through the arch tears long arms",
+     "real_basis": "jellyfish in rough water are small and thick-belled",
+     "rare": false
+    }
+   ]
+  },
+  "morrudo": {
+   "family": "sea",
+   "presence": "rare",
+   "base": {
+    "place": "reef",
+    "palette": "tide_dark",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "morrudo.deep",
+     "form": "drop-off form",
+     "places": [
+      "drop_off"
+     ],
+     "palette": "tide_dark",
+     "part_swaps": [],
+     "scale": 1.15,
+     "temperament": "aggressive",
+     "motif_tempo_pct": -15,
+     "weakness_change": null,
+     "pressure": "colder, darker water at the shelf edge",
+     "real_basis": "deeper fish run larger (Bergmann-like depth clines)",
+     "rare": false
+    }
+   ]
+  },
+  "brujula": {
+   "family": "sea",
+   "presence": "swing",
+   "base": {
+    "place": "south_shore",
+    "palette": "reef_mottle",
+    "temperament": "neutral"
+   },
+   "variants": [
+    {
+     "id": "brujula.shelf",
+     "form": "shelf form",
+     "places": [
+      "south_shore"
+     ],
+     "palette": "tide_dark",
+     "part_swaps": [],
+     "scale": 0.92,
+     "temperament": "neutral",
+     "motif_tempo_pct": 8,
+     "weakness_change": null,
+     "pressure": "wave shock on open rock",
+     "real_basis": "small, flat sea stars on exposed shores",
+     "rare": false
+    },
+    {
+     "id": "brujula.six",
+     "form": "six-arm form",
+     "places": [
+      "lagoon"
+     ],
+     "palette": "reef_mottle",
+     "part_swaps": [
+      "five arms -> six arms"
+     ],
+     "scale": 1.05,
+     "temperament": "neutral",
+     "motif_tempo_pct": -5,
+     "weakness_change": null,
+     "pressure": "calm water lets odd bodies live",
+     "real_basis": "arm number varies in sea stars; six-armed morphs persist in sheltered bays",
+     "rare": true
+    }
+   ]
+  },
+  "garra_marea": {
+   "family": "sea",
+   "presence": "swing",
+   "base": {
+    "place": "south_shore",
+    "palette": "warn_orange",
+    "temperament": "neutral"
+   },
+   "variants": [
+    {
+     "id": "garra_marea.cliff",
+     "form": "cliff form",
+     "places": [
+      "cliffs_headland"
+     ],
+     "palette": "tide_dark",
+     "part_swaps": [
+      "small claws -> large claws (`pinzas`)"
+     ],
+     "scale": 1.1,
+     "temperament": "neutral",
+     "motif_tempo_pct": -10,
+     "weakness_change": null,
+     "pressure": "Aceitera hunts it here: heavier claws, duller shell",
+     "real_basis": "crab claw size tracks predation",
+     "rare": false
+    }
+   ]
+  },
+  "lengua_de_marea": {
+   "family": "sea",
+   "presence": "swing",
+   "base": {
+    "place": "south_shore",
+    "palette": "tide_dark",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "lengua_de_marea.islet",
+     "form": "islet form",
+     "places": [
+      "islet"
+     ],
+     "palette": "salt_white",
+     "part_swaps": [],
+     "scale": 0.9,
+     "temperament": "timid",
+     "motif_tempo_pct": 10,
+     "weakness_change": null,
+     "pressure": "bare pale rock, little algae",
+     "real_basis": "limpets match rock colour",
+     "rare": false
+    }
+   ]
+  },
+  "pataosca": {
+   "family": "sea",
+   "presence": "swing",
+   "base": {
+    "place": "south_shore",
+    "palette": "tide_dark",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "pataosca.wrack",
+     "form": "wrack form",
+     "places": [
+      "south_shore"
+     ],
+     "palette": "dry_bark",
+     "part_swaps": [],
+     "scale": 1.0,
+     "temperament": "timid",
+     "motif_tempo_pct": 0,
+     "weakness_change": null,
+     "pressure": "lives in the kelp wrack line",
+     "real_basis": "kelp-coloured isopods and amphipods",
+     "rare": false
+    }
+   ]
+  },
+  "hilachuela": {
+   "family": "sea",
+   "presence": "swing",
+   "base": {
+    "place": "reef",
+    "palette": "sky_pale",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "hilachuela.ash",
+     "form": "ash-water form",
+     "places": [
+      "east_bays"
+     ],
+     "palette": "ash_grey",
+     "part_swaps": [],
+     "scale": 1.0,
+     "temperament": "timid",
+     "motif_tempo_pct": 0,
+     "weakness_change": null,
+     "pressure": "water thick with volcanic sediment (F20)",
+     "real_basis": "turbid-water fish are pale and silvery-grey",
+     "rare": false
+    }
+   ]
+  },
+  "limosilla": {
+   "family": "sea",
+   "presence": "swing",
+   "base": {
+    "place": "reef",
+    "palette": "meadow_green",
+    "temperament": "neutral"
+   },
+   "variants": [
+    {
+     "id": "limosilla.murk",
+     "form": "murk form",
+     "places": [
+      "east_bays"
+     ],
+     "palette": "ash_grey",
+     "part_swaps": [],
+     "scale": 1.08,
+     "temperament": "neutral",
+     "motif_tempo_pct": -8,
+     "weakness_change": null,
+     "pressure": "too turbid for colour signals: clients find it by touch",
+     "real_basis": "cleaner fish lose their stripe signal in turbid water",
+     "rare": false
+    }
+   ]
+  },
+  "aguijuela": {
+   "family": "sea",
+   "presence": "swing",
+   "base": {
+    "place": "reef",
+    "palette": "sky_pale",
+    "temperament": "aggressive"
+   },
+   "variants": [
+    {
+     "id": "aguijuela.red",
+     "form": "red form",
+     "places": [
+      "reef"
+     ],
+     "palette": "reef_mottle",
+     "part_swaps": [],
+     "scale": 1.0,
+     "temperament": "aggressive",
+     "motif_tempo_pct": 0,
+     "weakness_change": null,
+     "pressure": "red is black under water at night",
+     "real_basis": "red deep-reef invertebrates",
+     "rare": false
+    }
+   ]
+  },
+  "rastron": {
+   "family": "sea",
+   "presence": "swing",
+   "base": {
+    "place": "south_shore",
+    "palette": "dry_bark",
+    "temperament": "timid"
+   },
+   "variants": [
+    {
+     "id": "rastron.bay",
+     "form": "east-bay form",
+     "places": [
+      "east_bays_shore"
+     ],
+     "palette": "sand_pale",
+     "part_swaps": [],
+     "scale": 0.95,
+     "temperament": "timid",
+     "motif_tempo_pct": 5,
+     "weakness_change": null,
+     "pressure": "pale tuff sand",
+     "real_basis": "beach mice",
+     "rare": false
+    }
+   ]
+  }
+ },
+ "counts": {
+  "species": 62,
+  "variants": 99,
+  "rare_variants": 11,
+  "weakness_changes": 6
+ }
+}
