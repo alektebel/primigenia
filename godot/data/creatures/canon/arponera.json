@@ -1,0 +1,95 @@
+{
+  "schema": "cpore.creature/5",
+  "name": "Arponera",
+  "nodes": [
+    {
+      "y": 0.18,
+      "z": -0.5,
+      "r": 0.05
+    },
+    {
+      "y": 0.28,
+      "z": -0.3,
+      "r": 0.26
+    },
+    {
+      "y": 0.48,
+      "z": -0.1,
+      "r": 0.4
+    },
+    {
+      "y": 0.3,
+      "z": 0.18,
+      "r": 0.3
+    },
+    {
+      "y": 0.21,
+      "z": 0.45,
+      "r": 0.14
+    }
+  ],
+  "parts": [
+    {
+      "type": "trompa",
+      "t": 1,
+      "ang": 0,
+      "size": 0.45,
+      "level": 1,
+      "tier": 0
+    },
+    {
+      "type": "ojo",
+      "t": 0.88,
+      "ang": 1.05,
+      "size": 0.22,
+      "level": 1,
+      "tier": 0
+    },
+    {
+      "type": "cuerno",
+      "t": 0.42,
+      "ang": 0,
+      "size": 0.75,
+      "level": 1,
+      "tier": 0,
+      "len": 0.65,
+      "curve": 0.1
+    },
+    {
+      "type": "placa",
+      "t": 0.44,
+      "ang": 0.55,
+      "size": 0.6,
+      "level": 1,
+      "tier": 0
+    },
+    {
+      "type": "pua",
+      "t": 1,
+      "ang": 0,
+      "size": 0.22,
+      "level": 1,
+      "tier": 0,
+      "len": 0.3,
+      "tilt": 1.3
+    },
+    {
+      "type": "lure_lantern",
+      "t": 0.85,
+      "ang": 0.4,
+      "size": 0.22,
+      "level": 1,
+      "tier": 0
+    }
+  ],
+  "skin": {
+    "pat": 2,
+    "cA": "#4d665e",
+    "cB": "#252e31",
+    "cC": "#a2bfc7",
+    "wet": 0.8,
+    "scale": 7,
+    "sk": "hydro"
+  },
+  "regions": []
+}
