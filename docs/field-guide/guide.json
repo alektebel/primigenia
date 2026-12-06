@@ -1,0 +1,3060 @@
+{
+ "world": "primigenia",
+ "world_name": "Primigenia (the island world)",
+ "biomes": [
+  {
+   "id": "meadow",
+   "site": "Valley",
+   "apex": "Garfio"
+  },
+  {
+   "id": "forest",
+   "site": "Ojal basin",
+   "apex": "Ojal ; the Ojal dusk swarm is a species event, not an old one"
+  },
+  {
+   "id": "shore",
+   "site": "Reef, south shore and islet",
+   "apex": "Sombra de la Marea; Arponera"
+  },
+  {
+   "id": "shallows",
+   "site": "Reef, south shore and islet",
+   "apex": "Sombra de la Marea; Arponera"
+  },
+  {
+   "id": "caves",
+   "site": "Lava-tube caves",
+   "apex": "Merodeador"
+  },
+  {
+   "id": "spring",
+   "site": "Valley",
+   "apex": "Garfio"
+  },
+  {
+   "id": "highlands",
+   "site": "Spine and storm peak",
+   "apex": "Cegacima"
+  },
+  {
+   "id": "vents",
+   "site": "Volcano",
+   "apex": "Tizón"
+  },
+  {
+   "id": "desert",
+   "site": "Desert and badlands",
+   "apex": "Vinagrón"
+  },
+  {
+   "id": "canyon",
+   "site": "Canyon",
+   "apex": "Hondero"
+  },
+  {
+   "id": "tundra",
+   "site": "Frost mesa and tundra",
+   "apex": "Cierzo"
+  },
+  {
+   "id": "cliffs",
+   "site": "Cliffs",
+   "apex": "Atalaya"
+  },
+  {
+   "id": "sky",
+   "site": "Sky",
+   "apex": "Globo"
+  }
+ ],
+ "species": [
+  {
+   "id": "acechalunas",
+   "name_es": "Acechalunas",
+   "name_en": "Acechalunas",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "tundra",
+   "habitats": [
+    "highlands",
+    "forest",
+    "caves",
+    "tundra"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "small_predator",
+   "eats": [
+    "sosa",
+    "el_resoplido",
+    "cenizuela",
+    "gusano_ceniza",
+    "mantohoja"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "espinodo"
+   ],
+   "temperament": "Stealthy and observant, using darkness and low-frequency sound to ambush or evade.",
+   "body": "Oversized pupils and a reflective tapetum capture photons in moonlit or starlit dark, while broad tympanic membranes isolate prey movements through dense fog and wind.",
+   "skills": [
+    "Night eyes",
+    "Dark call",
+    "Glow code",
+    "Shade step"
+   ],
+   "weakness": "A flare or bright sun blinds it for 5 s; fight at noon.",
+   "organ": []
+  },
+  {
+   "id": "aceitera",
+   "name_es": "Aceitera",
+   "name_en": "Aceitera",
+   "status": "canon",
+   "kind": "fauna",
+   "biome": "cliffs",
+   "habitats": [
+    "cliffs",
+    "shore"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "small_predator",
+   "eats": [
+    "garra_marea",
+    "lengua_de_marea"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "garfio"
+   ],
+   "temperament": "Vigilant and defensively aggressive; loosely colonial.",
+   "body": "A heavy-boned, thick-necked seabird with oily plumage, a wide serrated bill with fine combs in the upper edge, and stiff, short wings. It flies like a stone tied to a thermal, glides along cliff faces, plunges into turbid water and lands heavily.",
+   "skills": [
+    "Lead glide",
+    "Comb skim",
+    "Oil spray",
+    "Ledge colony"
+   ],
+   "weakness": "Taking off from flat ground or in a dead calm is clumsy and slow, and a bird on the ground is easy to catch; it needs a ledge or a headwind.",
+   "organ": []
+  },
+  {
+   "id": "aguijon",
+   "name_es": "Aguijón",
+   "name_en": "Aguijon",
+   "status": "canon",
+   "kind": "fauna",
+   "biome": "forest",
+   "habitats": [
+    "forest"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "small_predator",
+   "eats": [
+    "alfombrilla",
+    "cenizuela"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "merodeador"
+   ],
+   "temperament": "Solitary and patient; strikes only on contact or scent.",
+   "body": "A flat, leaf-coloured crawler like a living dead leaf, with a long, flexible tail that ends in a curved, hollow needle and a swollen venom bulb at its base. It lies pressed into the litter with its tail tip lifted, and one touch sets off the strike.",
+   "skills": [
+    "Leaf skin",
+    "Tail strike",
+    "Spur sting",
+    "Scent trace"
+   ],
+   "weakness": "A raised tail tip or a pale belly breaks the disguise, and it changes colour slowly, so a sudden move to a new background shows it.",
+   "organ": [
+    "venom sting"
+   ]
+  },
+  {
+   "id": "aguijuela",
+   "name_es": "Aguijuela",
+   "name_en": "Aguijuela",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "shallows",
+   "habitats": [
+    "shallows"
+   ],
+   "trophic": "parasite",
+   "role": "parasite",
+   "eats": [
+    "cuarteta"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "cuarteta",
+    "limosilla"
+   ],
+   "temperament": "Cautious, opportunistic",
+   "body": "Length 3.5 cm, mass 2.8 g",
+   "skills": [
+    "Moon-sting",
+    "Sense pulse",
+    "Lunge",
+    "Grip"
+   ],
+   "weakness": "Inactive at new moon; cannot hunt without moonlight.",
+   "organ": []
+  },
+  {
+   "id": "alariz",
+   "name_es": "Alariz",
+   "name_en": "Alariz",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "sky",
+   "habitats": [
+    "highlands",
+    "desert",
+    "canyon",
+    "tundra",
+    "cliffs",
+    "sky"
+   ],
+   "trophic": "scavenger",
+   "role": "scavenger",
+   "eats": [],
+   "eats_other": [
+    "carrion",
+    "detritus"
+   ],
+   "eaten_by": [
+    "cegacima"
+   ],
+   "temperament": "Opportunistic, patient, territorial over updrafts, avoids live predators",
+   "body": "2.4 m length, 85 kg",
+   "skills": [
+    "Thermal Soar",
+    "Carion Sight",
+    "Light Frame",
+    "Grit Mill"
+   ],
+   "weakness": "Ground-bound in thick fog or windless dawn when thermals fail",
+   "organ": [
+    "glide membrane"
+   ]
+  },
+  {
+   "id": "alasucena",
+   "name_es": "Alasucena",
+   "name_en": "Alasucena",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "sky",
+   "habitats": [
+    "meadow",
+    "spring",
+    "sky"
+   ],
+   "trophic": "primary_consumer",
+   "role": "nectarivore",
+   "eats": [
+    "caramillo",
+    "perlilla",
+    "velilla",
+    "plancton_de_aire"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "chispilla",
+    "globo"
+   ],
+   "temperament": "timid, flocking",
+   "body": "12 cm length, 0.18 kg mass",
+   "skills": [
+    "Slow hover",
+    "Nectar feed",
+    "Twilight focus",
+    "Wing flick"
+   ],
+   "weakness": "Clumsy on ground; slow acceleration makes takeoff predictable",
+   "organ": []
+  },
+  {
+   "id": "albinos",
+   "name_es": "Albinos",
+   "name_en": "Albinos",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "caves",
+   "habitats": [
+    "forest",
+    "caves"
+   ],
+   "trophic": "omnivore",
+   "role": "omnivore",
+   "eats": [
+    "nieblon",
+    "soga_de_dosel",
+    "cancro_madera"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "merodeador"
+   ],
+   "temperament": "Isolated and cautious, often shunned by herds but occasionally tolerated for unique sensory traits.",
+   "body": "Lacking cuticular detox enzymes and heavy melanin, translucent pink hide and pale fur offer no UV protection or chemical shielding, forcing reliance on shaded microclimates.",
+   "skills": [
+    "Shade Dash",
+    "Glint Sight",
+    "Toxin Vomit",
+    "Thermal Surge",
+    "Desperate Bleat"
+   ],
+   "weakness": "Sunlight deals damage over time; cannot fight in open.",
+   "organ": []
+  },
+  {
+   "id": "alfombrilla",
+   "name_es": "Alfombrilla",
+   "name_en": "Alfombrilla",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "forest",
+   "habitats": [
+    "forest",
+    "meadow"
+   ],
+   "trophic": "primary_consumer",
+   "role": "grazer",
+   "eats": [
+    "musgo_faro",
+    "nieblon",
+    "paja_dulce"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "aguijon",
+    "alula",
+    "mantohoja",
+    "tejedora"
+   ],
+   "temperament": "skittish, swarming, herd-like",
+   "body": "4.2 cm length, 0.8 g mass",
+   "skills": [
+    "Drift Glide",
+    "Fog Vision",
+    "Leaf Swarm",
+    "Silk Bind"
+   ],
+   "weakness": "Stamina drains fast in dry midday air.",
+   "organ": []
+  },
+  {
+   "id": "alula",
+   "name_es": "Alula",
+   "name_en": "Alula",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "highlands",
+   "habitats": [
+    "forest",
+    "highlands"
+   ],
+   "trophic": "omnivore",
+   "role": "seed_disperser",
+   "eats": [
+    "nieblon",
+    "soga_de_dosel",
+    "alfombrilla",
+    "brincaniebla"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "cegacima"
+   ],
+   "temperament": "Opportunistic, aggressive raider, mischievous",
+   "body": "Merodeador (winged adaptation: patagium, hooked talons)",
+   "skills": [
+    "Glide",
+    "UV Shield",
+    "Perch",
+    "Steal"
+   ],
+   "weakness": "Ground movement is slow; gales and turbulence can ground it or blow it off course.",
+   "organ": []
+  },
+  {
+   "id": "arponera",
+   "name_es": "Arponera",
+   "name_en": "Arponera",
+   "status": "canon",
+   "kind": "fauna",
+   "biome": "shallows",
+   "habitats": [
+    "shallows"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "small_predator",
+   "eats": [
+    "hilachuela",
+    "sifon",
+    "corona"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "morrudo",
+    "sombra_de_la_marea"
+   ],
+   "temperament": "Patient, sullen, and quick; freezes before it fires.",
+   "body": "A sluggish, cone-shaped sea snail-like animal with a patterned, texture-matching mantle, a long, flexible proboscis and a hollow harpoon tooth loaded with venom, and a faint blue lure at its neck. It lies in wait and fires a barbed, tethered harpoon at whatever moves in the murk.",
+   "skills": [
+    "Venom harpoon",
+    "Living stone",
+    "Quick burrow",
+    "Blue lure"
+   ],
+   "weakness": "The neck is soft and exposed while it cocks the harpoon, a miss leaves it cocked and stuck, and each firing empties a venom gland that is slow to refill…",
+   "organ": []
+  },
+  {
+   "id": "atalaya",
+   "name_es": "Atalaya",
+   "name_en": "Atalaya",
+   "status": "canon",
+   "kind": "fauna",
+   "biome": "cliffs",
+   "habitats": [
+    "cliffs"
+   ],
+   "trophic": "primary_consumer",
+   "role": "browser",
+   "eats": [
+    "salvisca",
+    "cicatriz_alta"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "garfio"
+   ],
+   "temperament": "Timid but immovable; answers a threat with a stamp display and low calls.",
+   "body": "A very large, pillar-legged grazer of the Zanco line, with a small head on a long, strong neck, thick grey dusty skin, a short tail and columnar limbs with tendons like springs.",
+   "skills": [
+    "Pillar stride",
+    "Reach stride",
+    "Dusk howl",
+    "Earth stomp"
+   ],
+   "weakness": "Slow to turn and to start, it cannot climb a vertical face, and a bad foot on loose ground is serious; it cannot flee.",
+   "organ": []
+  },
+  {
+   "id": "babosa",
+   "name_es": "Babosa",
+   "name_en": "Babosa",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "vents",
+   "habitats": [
+    "forest",
+    "caves",
+    "vents",
+    "highlands",
+    "meadow",
+    "canyon",
+    "cliffs",
+    "desert"
+   ],
+   "trophic": "decomposer",
+   "role": "detritivore",
+   "eats": [
+    "pan_de_humus",
+    "musgo_faro",
+    "pluma_de_sombra",
+    "grama_de_ceniza",
+    "vetirroja",
+    "ceniza_roja"
+   ],
+   "eats_other": [
+    "detritus"
+   ],
+   "eaten_by": [
+    "ciegotela",
+    "espinodo",
+    "garfio"
+   ],
+   "temperament": "Solitary and slow, but fiercely defensive when cornered or threatened.",
+   "body": "A broad ventral foot and thick mucus coat minimize friction on rough basalt and trap moisture in thin mountain air. Coiling into a bitter sphere seals in water and deters predators with the same alkaloids that color high-altitude leaves.",
+   "skills": [
+    "Mucus Coat",
+    "Scent Read",
+    "Hunker",
+    "Mucus Slide"
+   ],
+   "weakness": "Sea salt strips the coating; a salt line forces retreat.",
+   "organ": []
+  },
+  {
+   "id": "bello_pico",
+   "name_es": "Bello-pico",
+   "name_en": "Bello-pico",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "meadow",
+   "habitats": [
+    "meadow",
+    "shore"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "cleaner",
+   "eats": [
+    "pellizcador",
+    "enterrador"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "cazanoche"
+   ],
+   "temperament": "Timid solitary, bold near hosts",
+   "body": "25 cm length, 150 g mass",
+   "skills": [
+    "Hover",
+    "Cling",
+    "Probe",
+    "Shine"
+   ],
+   "weakness": "Cannot fly against wind gusts (D19).",
+   "organ": []
+  },
+  {
+   "id": "brincaniebla",
+   "name_es": "Brincaniebla",
+   "name_en": "Brincaniebla",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "forest",
+   "habitats": [
+    "forest"
+   ],
+   "trophic": "primary_consumer",
+   "role": "browser",
+   "eats": [
+    "pluma_de_sombra",
+    "nieblon",
+    "soga_de_dosel"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "alula",
+    "tejedora"
+   ],
+   "temperament": "",
+   "body": "to be written",
+   "skills": [
+    "Dusk Gaze",
+    "Soft Landing",
+    "Sustained Pace",
+    "Scent Trail"
+   ],
+   "weakness": "Dazzled by sudden bright flashes and direct moonlight on snow",
+   "organ": []
+  },
+  {
+   "id": "brujula",
+   "name_es": "Brújula",
+   "name_en": "Brújula",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "shallows",
+   "habitats": [
+    "shore",
+    "shallows"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "small_predator",
+   "eats": [
+    "zancarril",
+    "lengua_de_marea"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "morrudo",
+    "sombra_de_la_marea"
+   ],
+   "temperament": "Patient, territorial over prime pools, highly resilient to physical trauma",
+   "body": "Pentaradial disc with five long, hydrostatic arms; central mouth; suction-cupped tube feet; no head; extensive central nerve ring",
+   "skills": [
+    "Radial Stance",
+    "Adhesion",
+    "Autotomy",
+    "Chemical Sweep"
+   ],
+   "weakness": "Strike the soft underside between raised arms while the tube feet release their grip",
+   "organ": []
+  },
+  {
+   "id": "cascarudo",
+   "name_es": "Cascarudo",
+   "name_en": "Cascarudo",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "caves",
+   "habitats": [
+    "caves"
+   ],
+   "trophic": "decomposer",
+   "role": "detritivore",
+   "eats": [
+    "pan_de_humus"
+   ],
+   "eats_other": [
+    "detritus",
+    "dung"
+   ],
+   "eaten_by": [
+    "ciegotela"
+   ],
+   "temperament": "skittish, fast crawler, slow flyer, clusters around food",
+   "body": "4.2 cm length, 0.8 g mass",
+   "skills": [
+    "Short Glide",
+    "Scent Trail",
+    "Grip Crawl",
+    "Process Scavenge"
+   ],
+   "weakness": "Loud roars disrupt wing control",
+   "organ": []
+  },
+  {
+   "id": "cazanoche",
+   "name_es": "Cazanoche",
+   "name_en": "Cazanoche",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "meadow",
+   "habitats": [
+    "forest",
+    "meadow"
+   ],
+   "trophic": "apex_predator",
+   "role": "apex_predator",
+   "eats": [
+    "merodeador",
+    "rondo",
+    "espinodo",
+    "bello_pico",
+    "zancuilla"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [],
+   "temperament": "patient, territorial, solitary",
+   "body": "2.3 m body, 1.2 m tail; 185 kg",
+   "skills": [
+    "Moonlit Focus",
+    "Scent Path",
+    "Ground Crawl",
+    "Deep Hum"
+   ],
+   "weakness": "Dazzled by sudden bright flashes or auroral pulses (F10)",
+   "organ": []
+  },
+  {
+   "id": "cegacima",
+   "name_es": "Cegacima",
+   "name_en": "Cegacima",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "tundra",
+   "habitats": [
+    "highlands",
+    "tundra"
+   ],
+   "trophic": "apex_predator",
+   "role": "apex_predator",
+   "eats": [
+    "zanco",
+    "garfio",
+    "alula",
+    "alariz",
+    "cierzo"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [],
+   "temperament": "Patient hunter, ruthless in the air",
+   "body": "60 kg, 2.8 m",
+   "skills": [
+    "Thermal Soar",
+    "Sky Lock",
+    "Wind Cut",
+    "Clutch"
+   ],
+   "weakness": "Grounded in calm air, must wait for wind or thermals.",
+   "organ": []
+  },
+  {
+   "id": "cenizuela",
+   "name_es": "Cenizuela",
+   "name_en": "Cenizuela",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "forest",
+   "habitats": [
+    "forest"
+   ],
+   "trophic": "decomposer",
+   "role": "detritivore",
+   "eats": [
+    "pan_de_humus",
+    "pluma_de_sombra"
+   ],
+   "eats_other": [
+    "detritus"
+   ],
+   "eaten_by": [
+    "acechalunas",
+    "aguijon",
+    "mantohoja"
+   ],
+   "temperament": "docile, secretive",
+   "body": "4.2 cm length, 0.8 g mass",
+   "skills": [
+    "Low crawl",
+    "Silent glide",
+    "Acid digest",
+    "Scent track"
+   ],
+   "weakness": "Exposed on open ground; dense air makes running costly (F4, D16).",
+   "organ": []
+  },
+  {
+   "id": "chispilla",
+   "name_es": "Chispilla",
+   "name_en": "Chispilla",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "sky",
+   "habitats": [
+    "spring",
+    "sky"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "insectivore",
+   "eats": [
+    "alasucena"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "garfio",
+    "globo"
+   ],
+   "temperament": "energetic, skittish, fast",
+   "body": "8 cm length, 150 g mass",
+   "skills": [
+    "Adhere",
+    "Power Leap",
+    "Twilight Focus",
+    "Hearing"
+   ],
+   "weakness": "Pads lose suction on dry, dusty rock.",
+   "organ": []
+  },
+  {
+   "id": "ciegotela",
+   "name_es": "Ciegotela",
+   "name_en": "Ciegotela",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "caves",
+   "habitats": [
+    "caves"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "small_predator",
+   "eats": [
+    "babosa",
+    "corona",
+    "cascarudo"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "merodeador"
+   ],
+   "temperament": "patient, opportunistic",
+   "body": "5 cm carapace, 180 g",
+   "skills": [
+    "Grip & Tremor Sense",
+    "Silk Snare",
+    "Crepuscular Ambush",
+    "Desiccation Resistance"
+   ],
+   "weakness": "Disoriented by loud, sudden roars that mask tremors",
+   "organ": []
+  },
+  {
+   "id": "cierzo",
+   "name_es": "Cierzo",
+   "name_en": "Cierzo",
+   "status": "canon",
+   "kind": "fauna",
+   "biome": "tundra",
+   "habitats": [
+    "tundra"
+   ],
+   "trophic": "tertiary_consumer",
+   "role": "mid_predator",
+   "eats": [
+    "lanudo",
+    "zanco"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "cegacima"
+   ],
+   "temperament": "Patient and territorial; ambushes and manipulates terrain rather than chase.",
+   "body": "A tall, long-legged stalker with a heavy chest, broad furred feet, dense oily fur and a back ridged with pale crystalline spines. A gland at the throat produces a cold plume and a pale, sticky spit that sets. It prefers ambush and cold ground to long chases.",
+   "skills": [
+    "Frost breath",
+    "Ice bridge",
+    "Scute row",
+    "Cold core"
+   ],
+   "weakness": "It needs cold, still air and water; in drought, midday sun or a gale it does nothing, and a frozen target thaws and breaks. Overuse frosts its own face.",
+   "organ": []
+  },
+  {
+   "id": "coloso",
+   "name_es": "Coloso",
+   "name_en": "Coloso",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "spring",
+   "habitats": [
+    "shore",
+    "spring"
+   ],
+   "trophic": "primary_consumer",
+   "role": "browser",
+   "eats": [
+    "madre_de_agua",
+    "soga_de_dosel"
+   ],
+   "eats_other": [],
+   "eaten_by": [],
+   "temperament": "Slow, deliberate, and socially complex; it moves with the patience of a landscape feature.",
+   "body": "Colossal browser with a long neck that reaches the giant tree's canopy and a mass that anchors it against the island's 1.6× wind force. Its slow, duet-sway gait conserves energy in dense air, while its colossal stomping gait communicates across the islet and triggers tidal resonance awareness.",
+   "skills": [
+    "Tide stride",
+    "Canopy reach",
+    "Giant duet",
+    "Earth stomp"
+   ],
+   "weakness": "Deep water and high tide: lure it onto the flat as the tide turns and it is cut off for a full 14.9 d cycle, turning its back on you.",
+   "organ": []
+  },
+  {
+   "id": "corona",
+   "name_es": "Corona",
+   "name_en": "Corona",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "shallows",
+   "habitats": [
+    "caves",
+    "shallows"
+   ],
+   "trophic": "primary_consumer",
+   "role": "filter_feeder",
+   "eats": [
+    "pozo_de_agua",
+    "ceniza_ciega"
+   ],
+   "eats_other": [
+    "detritus"
+   ],
+   "eaten_by": [
+    "arponera",
+    "ciegotela",
+    "sombra_de_la_marea"
+   ],
+   "temperament": "Passive, reactive, highly sensitive to flow changes",
+   "body": "Low-slung radial disc with six frilled arms, ciliated sensory margins, thick protective mucus coat",
+   "skills": [
+    "Radial Sweep",
+    "Sticky Lash",
+    "Tidal Drift",
+    "Current Hush"
+   ],
+   "weakness": "Vulnerable to frontal strikes when reorienting arms.",
+   "organ": []
+  },
+  {
+   "id": "cuarteta",
+   "name_es": "Cuarteta",
+   "name_en": "Cuarteta",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "shallows",
+   "habitats": [
+    "shallows"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "small_predator",
+   "eats": [
+    "aguijuela",
+    "hilachuela"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "aguijuela",
+    "morrudo",
+    "sombra_de_la_marea"
+   ],
+   "temperament": "Solitary, cautious, reactive",
+   "body": "Translucent gelatinous bell, 0.8 m diameter, four thick oral arms trailing beneath",
+   "skills": [
+    "Drift Pulse",
+    "Sting Lash",
+    "Jet Burst",
+    "Sensory Ring"
+   ],
+   "weakness": "Wide turn radius makes its path predictable, easy to dodge",
+   "organ": []
+  },
+  {
+   "id": "ecolumbre",
+   "name_es": "Ecolumbre",
+   "name_en": "Ecolumbre",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "caves",
+   "habitats": [
+    "caves"
+   ],
+   "trophic": "omnivore",
+   "role": "omnivore",
+   "eats": [
+    "musgo_faro",
+    "pan_de_humus"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "merodeador"
+   ],
+   "temperament": "timid, flock-living, curious about light",
+   "body": "small and light, dark back, glowing belly patches (ventral photophores), large ear-like click resonators, short legs for tube floors",
+   "skills": [
+    "Echo sight",
+    "Flash code",
+    "Dark window",
+    "Code check",
+    "Salt-Crush",
+    "Chorus Flash",
+    "Tide Crawl",
+    "Sun Shed",
+    "Mist-scoop"
+   ],
+   "weakness": "a roar blinds it like a flashbang",
+   "organ": [
+    "photophore"
+   ]
+  },
+  {
+   "id": "el_resoplido",
+   "name_es": "El Resoplido",
+   "name_en": "El Resoplido",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "vents",
+   "habitats": [
+    "vents",
+    "highlands",
+    "caves"
+   ],
+   "trophic": "scavenger",
+   "role": "scavenger",
+   "eats": [
+    "costra_de_azufre"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "acechalunas",
+    "tizon"
+   ],
+   "temperament": "Timid, drifts away on updrafts, curled in sleep",
+   "body": "Babosa (slug-like crawler) with a vast, insulating dorsal gas-bladder and ventral heat-pads; lacks limbs for walking, moves by clinging and drifting",
+   "skills": [
+    "Thermal Lift",
+    "Sulfur Crunch",
+    "Gale Escape",
+    "Rock Warm"
+   ],
+   "weakness": "Wind and cold rapidly cool the bladder, causing immediate loss of lift and a dangerous drop; fire ruptures the bladder.",
+   "organ": []
+  },
+  {
+   "id": "enterrador",
+   "name_es": "Enterrador",
+   "name_en": "Enterrador",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "meadow",
+   "habitats": [
+    "forest",
+    "meadow"
+   ],
+   "trophic": "scavenger",
+   "role": "scavenger",
+   "eats": [
+    "pan_de_humus"
+   ],
+   "eats_other": [
+    "carrion",
+    "detritus"
+   ],
+   "eaten_by": [
+    "bello_pico"
+   ],
+   "temperament": "Skittish, opportunistic",
+   "body": "1.9 cm length, 0.15 g mass",
+   "skills": [
+    "Stable Crawl",
+    "Bury & Liquefy",
+    "Moon Lure",
+    "Glide Burst"
+   ],
+   "weakness": "Exposed leg joints snap under heavy impact; vulnerable to espinodo spine volleys.",
+   "organ": []
+  },
+  {
+   "id": "espinodo",
+   "name_es": "Espinodo",
+   "name_en": "Espinodo",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "canyon",
+   "habitats": [
+    "highlands",
+    "meadow",
+    "canyon"
+   ],
+   "trophic": "tertiary_consumer",
+   "role": "mid_predator",
+   "eats": [
+    "rondo",
+    "zanco",
+    "zancuda",
+    "babosa",
+    "acechalunas",
+    "saltarroca",
+    "hondero",
+    "tejedora"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "cazanoche"
+   ],
+   "temperament": "Territorial and patient, they rely on posture and spine displays to deter rivals before committing to a strike.",
+   "body": "Armoured predator with loosely socketed flank spines and keeled dermal plates that interlock like chainmail. They deliberately consume basalt grit and scavenged bone to grind tough prey and detoxify alkaloids, while their sit-wait ambush strategy exploits the dense fog that blinds visual predators.",
+   "skills": [
+    "Spine Volley",
+    "Spine Wall",
+    "Pose-off",
+    "Bone Feast",
+    "Fog Lurk"
+   ],
+   "weakness": "Sockets aim sideways/back; face head-on to dodge. Two volleys empty magazine; dark empty sockets mean defenceless until bone-fed. Sidestep on shimmer wind-up.",
+   "organ": []
+  },
+  {
+   "id": "garfio",
+   "name_es": "Garfio",
+   "name_en": "Garfio",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "desert",
+   "habitats": [
+    "meadow",
+    "spring",
+    "shore",
+    "highlands",
+    "desert",
+    "cliffs"
+   ],
+   "trophic": "tertiary_consumer",
+   "role": "mid_predator",
+   "eats": [
+    "rondo",
+    "zanco",
+    "zancuda",
+    "babosa",
+    "chispilla",
+    "odrero",
+    "trampero",
+    "vinagron",
+    "aceitera",
+    "atalaya"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "cegacima"
+   ],
+   "temperament": "Aggressive heckler that thrives on chaos and interrupts social displays to create raiding opportunities.",
+   "body": "Low-slung raider with a short, wide skull built for crushing bone and chitin, and powerful hip joints that power short, explosive bursts through dense air.",
+   "skills": [
+    "Crack Bite",
+    "Raid Dash",
+    "Heckle",
+    "Pose Shriek"
+   ],
+   "weakness": "The 0.4 s click and head drop telegraph the lunge; sidestep and strike the exposed flank for +25% damage.",
+   "organ": []
+  },
+  {
+   "id": "garra_marea",
+   "name_es": "Garra marea",
+   "name_en": "Garra marea",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "shore",
+   "habitats": [
+    "shore",
+    "cliffs"
+   ],
+   "trophic": "scavenger",
+   "role": "scavenger",
+   "eats": [
+    "cinta_de_marea"
+   ],
+   "eats_other": [
+    "carrion",
+    "detritus"
+   ],
+   "eaten_by": [
+    "aceitera",
+    "rastron"
+   ],
+   "temperament": "Voracious, skittish, communal when food is present.",
+   "body": "Length 15 cm, mass 0.8 kg.",
+   "skills": [
+    "Wrack Scuttle",
+    "Scent Trail",
+    "Tide Hiss",
+    "Aposematism"
+   ],
+   "weakness": "Slow on dry inland terrain due to high weight-to-surface-area ratio.",
+   "organ": []
+  },
+  {
+   "id": "globo",
+   "name_es": "Globo",
+   "name_en": "Globo",
+   "status": "canon",
+   "kind": "fauna",
+   "biome": "sky",
+   "habitats": [
+    "sky"
+   ],
+   "trophic": "apex_predator",
+   "role": "apex_predator",
+   "eats": [
+    "alasucena",
+    "chispilla"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [],
+   "temperament": "Docile, curious and slow, but a predator of the air; it drops what it cannot hold.",
+   "body": "A giant, translucent, pear-shaped gas bladder with a thick tunic, a colony of fused zooids that hangs below it and a bunch of very long, sticky tentacles.",
+   "skills": [
+    "Gas sigh",
+    "Tether snare",
+    "Ride the corridor",
+    "Lift and carry"
+   ],
+   "weakness": "A puncture or a burn on the bladder makes it sink, and a flame near the leaking gas is dangerous to the rider as well as the animal.",
+   "organ": []
+  },
+  {
+   "id": "gusano_ceniza",
+   "name_es": "Gusano Ceniza",
+   "name_en": "Gusano Ceniza",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "tundra",
+   "habitats": [
+    "highlands",
+    "tundra"
+   ],
+   "trophic": "decomposer",
+   "role": "detritivore",
+   "eats": [
+    "rodela_de_nieve",
+    "cicatriz_alta",
+    "macolla_de_escarcha"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "acechalunas"
+   ],
+   "temperament": "Cautious, secretive, thrashing when disturbed",
+   "body": "Length 3 cm, Mass 2 g",
+   "skills": [
+    "Deslizar",
+    "Raspar",
+    "Blindar",
+    "Probar"
+   ],
+   "weakness": "Exposed on open rock; vulnerable to beak strikes.",
+   "organ": []
+  },
+  {
+   "id": "hilachuela",
+   "name_es": "Hilachuela",
+   "name_en": "Hilachuela",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "shallows",
+   "habitats": [
+    "shallows"
+   ],
+   "trophic": "primary_consumer",
+   "role": "filter_feeder",
+   "eats": [
+    "cinta_de_marea",
+    "drifting_ash"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "arponera",
+    "cuarteta"
+   ],
+   "temperament": "Skittish, swarming",
+   "body": "4 cm length, 0.2 g mass",
+   "skills": [
+    "Undulate",
+    "Strain",
+    "Dusk Surge",
+    "Scent Trail"
+   ],
+   "weakness": "Exposed on open sand; slow to turn.",
+   "organ": []
+  },
+  {
+   "id": "hondero",
+   "name_es": "Hondero",
+   "name_en": "Hondero",
+   "status": "canon",
+   "kind": "fauna",
+   "biome": "canyon",
+   "habitats": [
+    "canyon"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "mid_predator",
+   "eats": [
+    "saltarroca"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "espinodo"
+   ],
+   "temperament": "Cautious, observant and tool-minded; pair-bonded.",
+   "body": "A stocky, grey-brown climber with a low centre of gravity, short strong legs, and a pair of long, strong forelimbs with broad, hooked-fingered hands that can wedge into cracks and hold a heavy stone.",
+   "skills": [
+    "Hand hold",
+    "Stone sling",
+    "Anvil larder",
+    "Dark saddle"
+   ],
+   "weakness": "Its long arms make it slow on open ground and clumsy in tight spaces, and a stone in the hand means one arm less for climbing.",
+   "organ": []
+  },
+  {
+   "id": "lanudo",
+   "name_es": "Lanudo",
+   "name_en": "Lanudo",
+   "status": "canon",
+   "kind": "fauna",
+   "biome": "tundra",
+   "habitats": [
+    "tundra"
+   ],
+   "trophic": "primary_consumer",
+   "role": "grazer",
+   "eats": [
+    "macolla_de_escarcha",
+    "cicatriz_alta",
+    "rodela_de_nieve"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "cierzo"
+   ],
+   "temperament": "Timid; stands in a herd, defensive when cornered.",
+   "body": "A low-slung, heavy quadruped with a thick seasonal coat of water-shedding guard hairs over dense hollow-fibred underfur, a layer of depot fat along the back and flanks, and short horns that sweep forward. It is the biomass of the cold mesa. Its wool and fat layer are its part.",
+   "skills": [
+    "Shake coat",
+    "Hunker down",
+    "Butt charge",
+    "Huddle"
+   ],
+   "weakness": "A wet coat chills, and a dense winter coat overheats in summer sun, so it must stay in shade or lose the coat.",
+   "organ": [
+    "wool-fat layer"
+   ]
+  },
+  {
+   "id": "lengua_de_marea",
+   "name_es": "Lengua de marea",
+   "name_en": "Lengua de marea",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "shore",
+   "habitats": [
+    "shore"
+   ],
+   "trophic": "primary_consumer",
+   "role": "algae_scraper",
+   "eats": [
+    "cinta_de_marea",
+    "salvisca"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "aceitera",
+    "brujula"
+   ],
+   "temperament": "Cautious, tide-dependent",
+   "body": "18 cm length, 350 g mass",
+   "skills": [
+    "Adhere",
+    "Glow-Track",
+    "Night Shift",
+    "Stone Tongue"
+   ],
+   "weakness": "Dries out and loses grip if exposed >4 hours without tide or fog",
+   "organ": []
+  },
+  {
+   "id": "limosilla",
+   "name_es": "Limosilla",
+   "name_en": "Limosilla",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "shallows",
+   "habitats": [
+    "shallows"
+   ],
+   "trophic": "tertiary_consumer",
+   "role": "cleaner",
+   "eats": [
+    "aguijuela",
+    "pataosca"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "sombra_de_la_marea"
+   ],
+   "temperament": "placid mutualist, easily startled by pressure spikes",
+   "body": "32 cm length, 420 g mass; laterally compressed eel with smooth, scaleless dermis and yellow-green filtered eyes",
+   "skills": [
+    "Electro-buzz",
+    "Gentle scrape",
+    "Silt glide",
+    "Tide dance"
+   ],
+   "weakness": "Sudden pressure spikes from lightning or boat wakes disrupt its electroreception.",
+   "organ": []
+  },
+  {
+   "id": "llorona",
+   "name_es": "Llorona",
+   "name_en": "Llorona",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "meadow",
+   "habitats": [
+    "meadow"
+   ],
+   "trophic": "primary_consumer",
+   "role": "granivore",
+   "eats": [
+    "grama_de_ceniza",
+    "paja_dulce",
+    "perlilla",
+    "velilla"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "zancuilla"
+   ],
+   "temperament": "Timid, cautious, territorial",
+   "body": "42 cm length, 380 g mass",
+   "skills": [
+    "Nocturnal Focus",
+    "Seedcrack",
+    "Cache",
+    "Scent Mark"
+   ],
+   "weakness": "Blinded by sudden bright flashes or lightning strikes",
+   "organ": []
+  },
+  {
+   "id": "mantohoja",
+   "name_es": "MantoHoja",
+   "name_en": "MantoHoja",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "forest",
+   "habitats": [
+    "forest"
+   ],
+   "trophic": "parasite",
+   "role": "parasitoid",
+   "eats": [
+    "alfombrilla",
+    "cenizuela"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "acechalunas",
+    "ojal"
+   ],
+   "temperament": "solitary",
+   "body": "4.8 cm, 0.12 g",
+   "skills": [
+    "Drift-Dash",
+    "Silent Strike",
+    "Foliage Blend",
+    "Scent Trail"
+   ],
+   "weakness": "Wing joints stiffen in cold damp, slowing takeoff",
+   "organ": []
+  },
+  {
+   "id": "merodeador",
+   "name_es": "Merodeador",
+   "name_en": "Merodeador",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "caves",
+   "habitats": [
+    "forest",
+    "highlands",
+    "caves",
+    "meadow"
+   ],
+   "trophic": "tertiary_consumer",
+   "role": "mid_predator",
+   "eats": [
+    "rondo",
+    "zanco",
+    "albinos",
+    "ecolumbre",
+    "ciegotela",
+    "ojal",
+    "aguijon",
+    "tejedora"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "cazanoche"
+   ],
+   "temperament": "Patient stalker that values silence and wind timing over speed, striking only when the odds are absolute.",
+   "body": "Belly-low prowler with silent, padded feet that dampen sound in the dense atmosphere and a flexible spine that allows it to freeze in lulls and move synchronously with the wind gusts. Its leeward ambush strategy exploits the 1.6× drag and fog to mask its approach.",
+   "skills": [
+    "Low stalk",
+    "Mute step",
+    "Lee pounce",
+    "Prowl"
+   ],
+   "weakness": "Flattened grass marks its bed; beat the bush and it bolts.",
+   "organ": []
+  },
+  {
+   "id": "morrudo",
+   "name_es": "Morrudo",
+   "name_en": "Morrudo",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "shallows",
+   "habitats": [
+    "shallows"
+   ],
+   "trophic": "tertiary_consumer",
+   "role": "mid_predator",
+   "eats": [
+    "brujula",
+    "cuarteta",
+    "arponera"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "sombra_de_la_marea"
+   ],
+   "temperament": "Ambush predator, highly reactive to vibrations, avoids open water",
+   "body": "1.9 m length, 11 kg mass",
+   "skills": [
+    "Silt Glide",
+    "Static Sense",
+    "Low Light Lunge",
+    "Cold Stiffness"
+   ],
+   "weakness": "Cannot stop quickly on hard rock; slides into spines and loses balance",
+   "organ": []
+  },
+  {
+   "id": "odrero",
+   "name_es": "Odrero",
+   "name_en": "Odrero",
+   "status": "canon",
+   "kind": "fauna",
+   "biome": "desert",
+   "habitats": [
+    "desert"
+   ],
+   "trophic": "primary_consumer",
+   "role": "grazer",
+   "eats": [
+    "tuna_de_sal"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "garfio",
+    "tragarenas",
+    "trampero",
+    "vinagron"
+   ],
+   "temperament": "Timid and slow; stands its ground in a herd and flees alone.",
+   "body": "A low, broad quadruped with a heavy belly slung under a distensible bladder-like water store, folded skin over the flanks and short strong legs. It walks the dry path carrying the spring: the herd moves from lick to lick, and a full animal is slow and heavy.",
+   "skills": [
+    "Water store",
+    "Wind stance",
+    "Herd hum",
+    "Flank fold"
+   ],
+   "weakness": "A full store is heavy: the animal is slow, tires quickly and cannot run from a pit or a spray. An empty one shrivels, and the skin shows it.",
+   "organ": [
+    "water sac"
+   ]
+  },
+  {
+   "id": "ojal",
+   "name_es": "Ojal",
+   "name_en": "Ojal",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "spring",
+   "habitats": [
+    "forest",
+    "spring"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "mid_predator",
+   "eats": [
+    "rondo",
+    "mantohoja"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "merodeador"
+   ],
+   "temperament": "Patient alone, frenzied in a swarm; territorial, startled by sudden impacts.",
+   "body": "A perfectly symmetrical shell, about 1.1 m across, pierced by evenly spaced pores (4 to 12, most often 6); one muscular arm lives in each pore, and the mouth is a pointed tube that can push out through any pore.",
+   "skills": [
+    "Even shell",
+    "Ricochet swing",
+    "Drop and tuck",
+    "Tripod hold",
+    "Dissolve drip",
+    "Bark listening"
+   ],
+   "weakness": "The pores are the only gaps: a spine, beak or bite aimed into an open pore goes through the armour.",
+   "organ": []
+  },
+  {
+   "id": "pataosca",
+   "name_es": "Pataosca",
+   "name_en": "Pataosca",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "shallows",
+   "habitats": [
+    "shore",
+    "shallows"
+   ],
+   "trophic": "decomposer",
+   "role": "detritivore",
+   "eats": [],
+   "eats_other": [
+    "detritus"
+   ],
+   "eaten_by": [
+    "limosilla"
+   ],
+   "temperament": "Cautious, solitary forager.",
+   "body": "40 g, 8 cm carapace width. Low, rounded cephalothorax; broad abdomen; eight short, gripping legs; two modified chelicerae for shredding.",
+   "skills": [
+    "Carapace brace",
+    "Tide-walk",
+    "Scent-track",
+    "Toxin filter"
+   ],
+   "weakness": "Vulnerable to crushing from above; shell limits flexibility.",
+   "organ": []
+  },
+  {
+   "id": "pellizcador",
+   "name_es": "Pellizcador",
+   "name_en": "Pellizcador",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "meadow",
+   "habitats": [
+    "meadow"
+   ],
+   "trophic": "parasite",
+   "role": "parasite",
+   "eats": [
+    "rondo"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "bello_pico"
+   ],
+   "temperament": "Skittish, clinging",
+   "body": "4 cm long, 2 g mass.",
+   "skills": [
+    "Anchor grip",
+    "Tap feed",
+    "Sun-bask",
+    "Scent track"
+   ],
+   "weakness": "Exposed to overhead pecking.",
+   "organ": []
+  },
+  {
+   "id": "pelotero",
+   "name_es": "Pelotero",
+   "name_en": "Pelotero",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "spring",
+   "habitats": [
+    "meadow",
+    "spring",
+    "desert"
+   ],
+   "trophic": "decomposer",
+   "role": "detritivore",
+   "eats": [
+    "grama_de_ceniza"
+   ],
+   "eats_other": [
+    "detritus",
+    "dung"
+   ],
+   "eaten_by": [
+    "trampero",
+    "vinagron",
+    "zancuilla"
+   ],
+   "temperament": "skittish, industrious",
+   "body": "3.2 cm length, 0.4 g mass",
+   "skills": [
+    "Wind-Anchor",
+    "Rapid Breakdown",
+    "O2-Burst",
+    "Sun-Plated"
+   ],
+   "weakness": "Stationary for 3 seconds, vulnerable to bite attacks",
+   "organ": []
+  },
+  {
+   "id": "player_lineage",
+   "name_es": "El linaje del jugador y sus primos",
+   "name_en": "The player's lineage and cousins",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "spring",
+   "habitats": [
+    "meadow",
+    "forest",
+    "highlands",
+    "shore",
+    "spring"
+   ],
+   "trophic": "omnivore",
+   "role": "omnivore",
+   "eats": [
+    "perlilla",
+    "nieblon",
+    "soga_de_dosel",
+    "velilla",
+    "paja_dulce",
+    "madre_de_agua",
+    "trenza_de_ribera"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [],
+   "temperament": "Curious and socially flexible, using mimicry, posing, and gifts to navigate complex food webs.",
+   "body": "A reinforced skeletal lattice and broad wing membranes exploit dense air for cheap gliding and controlled landings, while high aerobic capacity fuels sustained flight and manipulative forelimbs.",
+   "skills": [
+    "Adaptive Gut",
+    "Graft",
+    "Craft Tool",
+    "Aerodynamic Glide"
+   ],
+   "weakness": "Alkaloid-rich red-veined plants (F25) cause cramps and skin-tint warning; must read leaf pigments before consumption.",
+   "organ": []
+  },
+  {
+   "id": "rastron",
+   "name_es": "Rastrón",
+   "name_en": "Rastrón",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "shore",
+   "habitats": [
+    "shore"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "egg_thief",
+   "eats": [
+    "garra_marea"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "sombra_de_la_marea"
+   ],
+   "temperament": "cautious, opportunistic, stealthy",
+   "body": "15 cm length, 0.7 kg mass",
+   "skills": [
+    "Night Sniff",
+    "Shell Soften",
+    "Grip Climb",
+    "Tide Sense"
+   ],
+   "weakness": "Loud noises disrupt tracking; sensitive to strong chemical sprays.",
+   "organ": []
+  },
+  {
+   "id": "rondo",
+   "name_es": "Rondo",
+   "name_en": "Rondo",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "spring",
+   "habitats": [
+    "meadow",
+    "spring"
+   ],
+   "trophic": "primary_consumer",
+   "role": "grazer",
+   "eats": [
+    "paja_dulce",
+    "perlilla",
+    "madre_de_agua",
+    "soga_de_dosel",
+    "grama_de_ceniza",
+    "trenza_de_ribera"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "cazanoche",
+    "espinodo",
+    "garfio",
+    "merodeador",
+    "ojal",
+    "pellizcador"
+   ],
+   "temperament": "Timid herd animal that communicates through low, resonant songs and flees at sudden high-pitched noises.",
+   "body": "Low-slung herbivore with a paired gular sac for 90 Hz humming and a proventriculus that ferments fruit into a sour, defensive spit. They cache dried fruit in shallow depressions and huddle tightly during the dense morning fog.",
+   "skills": [
+    "Long hum",
+    "Fruit gift",
+    "Herd ring",
+    "Sour spit"
+   ],
+   "weakness": "Hearing tops out near 10 kHz: any high-pitched Whistle move (even wind through hollow reeds) reads as a calf in trouble, and the nearest adult turns and the…",
+   "organ": []
+  },
+  {
+   "id": "saltarroca",
+   "name_es": "Saltarroca",
+   "name_en": "Saltarroca",
+   "status": "canon",
+   "kind": "fauna",
+   "biome": "canyon",
+   "habitats": [
+    "canyon"
+   ],
+   "trophic": "primary_consumer",
+   "role": "grazer",
+   "eats": [
+    "jara_de_risco",
+    "cicatriz_alta"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "espinodo",
+    "hondero",
+    "tejedora"
+   ],
+   "temperament": "Cautious, alert and family-bound; freezes rather than flees.",
+   "body": "A stocky, sure-footed quadruped with wide-set limbs, a low centre of mass and broad, padded feet with hard keratin rims, and a coat dusted the colour of weathered rock. It leaps from ledge to ledge on springy legs and freezes against the stone when frightened.",
+   "skills": [
+    "Stone grip",
+    "Canyon call",
+    "Salt grind",
+    "Hush stone"
+   ],
+   "weakness": "Wet andesite and glassy basalt are slick and the animal skids; a smooth surface it cannot grip breaks its confidence and it freezes.",
+   "organ": []
+  },
+  {
+   "id": "sifon",
+   "name_es": "Sifón",
+   "name_en": "Sifón",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "shallows",
+   "habitats": [
+    "shallows",
+    "caves"
+   ],
+   "trophic": "primary_consumer",
+   "role": "filter_feeder",
+   "eats": [
+    "sangre_de_hierro"
+   ],
+   "eats_other": [
+    "detritus"
+   ],
+   "eaten_by": [
+    "arponera",
+    "sombra_de_la_marea"
+   ],
+   "temperament": "Docile, skittish, slow on land",
+   "body": "Babosa (aquatic adaptation: hydrostatic skin, siphon appendage)",
+   "skills": [
+    "Electric Sense",
+    "Glow",
+    "Float",
+    "Siphon"
+   ],
+   "weakness": "Loud electrical interference (lightning strikes nearby) disorients it; blind to visual traps.",
+   "organ": [
+    "sonar"
+   ]
+  },
+  {
+   "id": "sombra_de_la_marea",
+   "name_es": "Sombra de la Marea",
+   "name_en": "Sombra de la Marea",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "shallows",
+   "habitats": [
+    "shallows",
+    "shore"
+   ],
+   "trophic": "apex_predator",
+   "role": "apex_predator",
+   "eats": [
+    "brujula",
+    "corona",
+    "cuarteta",
+    "sifon",
+    "morrudo",
+    "rastron",
+    "limosilla",
+    "arponera"
+   ],
+   "eats_other": [],
+   "eaten_by": [],
+   "temperament": "Patient ambush predator, irritable when disturbed.",
+   "body": "3.2 m length, 85 kg",
+   "skills": [
+    "Undulatory Lunge",
+    "Current Sense",
+    "Mud Crawler",
+    "Aerobic Edge"
+   ],
+   "weakness": "Slower acceleration on open, flat sand.",
+   "organ": []
+  },
+  {
+   "id": "sosa",
+   "name_es": "Sosa",
+   "name_en": "Sosa",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "vents",
+   "habitats": [
+    "vents",
+    "caves"
+   ],
+   "trophic": "primary_consumer",
+   "role": "algae_scraper",
+   "eats": [
+    "costra_de_azufre",
+    "manto_negro"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "acechalunas",
+    "tizon"
+   ],
+   "temperament": "Solitary, hostile, venomous",
+   "body": "Babosa (crawling slug-like with thick keratin)",
+   "skills": [
+    "Sulfur Spray",
+    "Poison Immunity",
+    "Heat Resist",
+    "Gastroliths"
+   ],
+   "weakness": "Limited supply; must return to vents to recharge; smell reveals position.",
+   "organ": [
+    "kaolin gut"
+   ]
+  },
+  {
+   "id": "tejedora",
+   "name_es": "Tejedora",
+   "name_en": "Tejedora",
+   "status": "canon",
+   "kind": "fauna",
+   "biome": "canyon",
+   "habitats": [
+    "forest",
+    "canyon"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "mid_predator",
+   "eats": [
+    "brincaniebla",
+    "alfombrilla",
+    "saltarroca"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "espinodo",
+    "merodeador"
+   ],
+   "temperament": "Patient and territorial over its web site; freezes on a vibration.",
+   "body": "A long-legged, stilt-walking weaver with a silk gland, sensory bristles, front legs that hold the line and middle legs that wrap. It strings webs across animal paths and gaps, waits off the web with its feet on a signal line and feels every tug. The old, giant form spans a whole gorge.",
+   "skills": [
+    "Spin silk",
+    "Web trap",
+    "Dew warning",
+    "Line pluck"
+   ],
+   "weakness": "It runs short of silk after a night's spinning and is exposed and hungry while it builds; a web is a debt it must recover.",
+   "organ": []
+  },
+  {
+   "id": "tizon",
+   "name_es": "Tizón",
+   "name_en": "Tizon",
+   "status": "canon",
+   "kind": "fauna",
+   "biome": "vents",
+   "habitats": [
+    "vents"
+   ],
+   "trophic": "apex_predator",
+   "role": "apex_predator",
+   "eats": [
+    "sosa",
+    "el_resoplido"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [],
+   "temperament": "Territorial and aggressive to rivals; slow to anger but devastating when sprayed.",
+   "body": "A giant, slug-like crawler with a thick mottled mantle and a muscular, nozzle-tipped tail. A gland on the back sweats a lipid oil with a sulfur stink, and an internal chamber mixes it with a watery phase and a catalyst; the mix is fired from the tail as a short, hot jet.",
+   "skills": [
+    "Oil gland",
+    "Hot spray",
+    "Crust skin",
+    "Fuming warning"
+   ],
+   "weakness": "The stink carries on the wind and gives away the animal, and in a dry spell the oil thickens and the gland dries and sticks.",
+   "organ": []
+  },
+  {
+   "id": "tragarenas",
+   "name_es": "Tragarenas",
+   "name_en": "Tragarenas",
+   "status": "canon",
+   "kind": "fauna",
+   "biome": "desert",
+   "habitats": [
+    "desert"
+   ],
+   "trophic": "apex_predator",
+   "role": "apex_predator",
+   "eats": [
+    "odrero",
+    "trampero",
+    "vinagron"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [],
+   "temperament": "Territorial and shy; flees if its burrow is compromised; the young cluster and bond.",
+   "body": "A vast, banded worm many body lengths long, with a dense, fluid-filled body, rings of sensory papillae and a pharynx that everts as a ring of spines. It lies under the sand with its tail anchored and only the pharynx and a ring of sensors at the surface.",
+   "skills": [
+    "Spine eversion",
+    "Sand listening",
+    "Sand mask",
+    "Sand surge"
+   ],
+   "weakness": "The mouth is wide open and cannot be retracted quickly if the prey fights back, and the rear must be anchored first, so a target off the anchor line is safe.",
+   "organ": []
+  },
+  {
+   "id": "trampero",
+   "name_es": "Trampero",
+   "name_en": "Trampero",
+   "status": "canon",
+   "kind": "fauna",
+   "biome": "desert",
+   "habitats": [
+    "desert"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "mid_predator",
+   "eats": [
+    "odrero",
+    "pelotero"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "garfio",
+    "tragarenas"
+   ],
+   "temperament": "Patient and explosive; hates the wind that fills its pit.",
+   "body": "A heavy, flat-bodied digger covered with a mineralised plate, with strong back legs that fling grit and a pair of jaws that reach up out of the ash. It sits at the bottom of a steep cone it has dug itself, buried but for the eyes and jaws; prey that steps on the rim starts a slide, and a spray of…",
+   "skills": [
+    "Ash pit",
+    "Ash burial",
+    "Slide sense",
+    "Lick ambush"
+   ],
+   "weakness": "A strong wind fills the pit, solid ground will not hold a cone, and a creature that digs at the rim or stops sliding can climb out; it cannot run.",
+   "organ": []
+  },
+  {
+   "id": "vinagron",
+   "name_es": "Vinagrón",
+   "name_en": "Vinagron",
+   "status": "canon",
+   "kind": "fauna",
+   "biome": "desert",
+   "habitats": [
+    "desert"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "small_predator",
+   "eats": [
+    "odrero",
+    "pelotero"
+   ],
+   "eats_other": [
+    "carrion"
+   ],
+   "eaten_by": [
+    "garfio",
+    "tragarenas"
+   ],
+   "temperament": "Patient and solitary; explosive when cornered, with a clear warning first.",
+   "body": "A low, flat, dark-ridged crawler the size of a large dog, with a long whip-thin pair of front legs held out like feelers and a thick muscular tail that ends in a nozzle gland.",
+   "skills": [
+    "Acid jet",
+    "Braking turn",
+    "Feelers",
+    "Still hide"
+   ],
+   "weakness": "A spray is a finite store: after a few jets the gland is empty and the animal is slow, thirsty and salt-hungry.",
+   "organ": []
+  },
+  {
+   "id": "zancarril",
+   "name_es": "Zancarril",
+   "name_en": "Zancarril",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "shallows",
+   "habitats": [
+    "shallows",
+    "caves"
+   ],
+   "trophic": "scavenger",
+   "role": "scavenger",
+   "eats": [],
+   "eats_other": [
+    "carrion",
+    "detritus"
+   ],
+   "eaten_by": [
+    "brujula"
+   ],
+   "temperament": "timid",
+   "body": "Length: 12 cm; Mass: 450 g",
+   "skills": [
+    "Climb",
+    "Shred",
+    "Scavenge Sense",
+    "Armour"
+   ],
+   "weakness": "Slow movement speed on smooth sand.",
+   "organ": []
+  },
+  {
+   "id": "zanco",
+   "name_es": "Zanco",
+   "name_en": "Zanco",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "highlands",
+   "habitats": [
+    "highlands",
+    "tundra",
+    "cliffs"
+   ],
+   "trophic": "primary_consumer",
+   "role": "grazer",
+   "eats": [
+    "grama_de_ceniza",
+    "lengua_de_lava",
+    "macolla_de_escarcha",
+    "salvisca"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "cegacima",
+    "cierzo",
+    "espinodo",
+    "garfio",
+    "merodeador"
+   ],
+   "temperament": "Nervous but graceful, they communicate through percussive stomps and swaying postures rather than vocalizations.",
+   "body": "Tall stilt-walker with elongated metapodials that absorb shock and keep the body clear of ground fog and biting insects. Their neck-sway balance display counters the 1.6× wind force on exposed ridges, while their rhythmic stomp-dance doubles as a ground-drum alarm.",
+   "skills": [
+    "Stilt Sprint",
+    "Stomp Dance",
+    "Drum Warning",
+    "Imitate Dance"
+   ],
+   "weakness": "Wet meadow mud or fractured lava crust breaks metapodial traction and triggers the sprint penalty early; force them onto firm ground or use erratic turning…",
+   "organ": []
+  },
+  {
+   "id": "zancuda",
+   "name_es": "Zancuda",
+   "name_en": "Zancuda",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "shore",
+   "habitats": [
+    "shore",
+    "meadow"
+   ],
+   "trophic": "primary_consumer",
+   "role": "grazer",
+   "eats": [
+    "cinta_de_marea",
+    "paja_dulce"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "espinodo",
+    "garfio"
+   ],
+   "temperament": "Timid herd-dweller that uses height and early warning to avoid confrontation.",
+   "body": "Stilt-wading legs with splayed toes distribute weight across soft tidal mud, preventing sinkage in 1.6-bar dense air. A braced, flexible neck and spear-strike beak allow rapid, low-energy plucking without torso bending, conserving stamina for quick escapes.",
+   "skills": [
+    "Stilt Wade",
+    "Periscope",
+    "Spear",
+    "Neck Strike"
+   ],
+   "weakness": "Spring tides flood the flats; catch it at high water.",
+   "organ": []
+  },
+  {
+   "id": "zancuilla",
+   "name_es": "Zancuilla",
+   "name_en": "Zancuilla",
+   "status": "draft",
+   "kind": "fauna",
+   "biome": "meadow",
+   "habitats": [
+    "meadow"
+   ],
+   "trophic": "secondary_consumer",
+   "role": "insectivore",
+   "eats": [
+    "llorona",
+    "pelotero"
+   ],
+   "eats_other": [],
+   "eaten_by": [
+    "cazanoche"
+   ],
+   "temperament": "Timid, alert, curious.",
+   "body": "25 cm, 280 g",
+   "skills": [
+    "Glide",
+    "Listen",
+    "Clean",
+    "Camouflage"
+   ],
+   "weakness": "Vulnerable during wind-up and landing; slow to regain altitude.",
+   "organ": []
+  },
+  {
+   "id": "cancro_madera",
+   "name_es": "Cancro de Madera",
+   "name_en": "Cancro madera",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "forest",
+   "habitats": [
+    "forest"
+   ],
+   "trophic": "decomposer",
+   "role": "fungal_decomposer",
+   "eats": [],
+   "eats_other": [
+    "detritus"
+   ],
+   "eaten_by": [
+    "albinos"
+   ],
+   "temperament": "",
+   "body": "Un hongo polípero que disuelve madera muerta. El oxígeno alto (F5, D10) potencia enzimas oxidativas que licúan la lignina, permitiendo un crecimiento rápido en la biomasa forestal.",
+   "skills": [],
+   "weakness": "Fragil en borrascas secas; el viento (F19) sacude los sombreros pesados y los desprende si el micelio no está bien anclado.",
+   "organ": []
+  },
+  {
+   "id": "caramillo",
+   "name_es": "Caramillo",
+   "name_en": "Whistlewood",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "meadow",
+   "habitats": [
+    "meadow",
+    "spring"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "alasucena"
+   ],
+   "temperament": "",
+   "body": "A stout, seasonally thinning tree carries separated foliage tiers above spreading anchoring roots. Small separated stands follow moisture-bearing fissures outside the central spring basin.",
+   "skills": [],
+   "weakness": "Decay can weaken the trunk and branch attachments; calm air, unsuitable wind direction or blocked openings silence cavities, and storms mask their sound.",
+   "organ": []
+  },
+  {
+   "id": "ceniza_ciega",
+   "name_es": "Ceniza Ciega",
+   "name_en": "Ceniza Ciega",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "caves",
+   "habitats": [
+    "caves"
+   ],
+   "trophic": "decomposer",
+   "role": "fungal_decomposer",
+   "eats": [],
+   "eats_other": [
+    "detritus"
+   ],
+   "eaten_by": [
+    "corona"
+   ],
+   "temperament": "",
+   "body": "A fungal decomposer that thrives in lava-tube caves where carcasses and guano accumulate. Driven by the dense, oxygen-rich air that accelerates aerobic decay (F5, D28), it rapidly softens bone and chitin while processing the sulfur-rich byproducts of chemosynthetic vent crusts (D22).",
+   "skills": [],
+   "weakness": "Hyphae desiccate quickly if vent gases shift or sudden air flow dries the cave floor.",
+   "organ": []
+  },
+  {
+   "id": "ceniza_roja",
+   "name_es": "Ceniza roja",
+   "name_en": "Ember Crust",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "vents",
+   "habitats": [
+    "highlands",
+    "vents"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "babosa"
+   ],
+   "temperament": "",
+   "body": "A millimetre-scale crust consortium grows over stable cooled volcanic rock, combining a green photosynthetic layer, mineral-weathering partners and the ancestral nitrogen fixer.",
+   "skills": [],
+   "weakness": "Colonization requires suitable moisture and stable cooled rock. Nitrogen fixation stops during drying or failed oxygen protection; phosphorus shortage, local…",
+   "organ": []
+  },
+  {
+   "id": "cicatriz_alta",
+   "name_es": "Cicatriz_alta",
+   "name_en": "Cicatriz alta",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "canyon",
+   "habitats": [
+    "highlands",
+    "canyon",
+    "cliffs",
+    "tundra"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "atalaya",
+    "gusano_ceniza",
+    "lanudo",
+    "saltarroca"
+   ],
+   "temperament": "",
+   "body": "Above 1,750 m, intense UV radiation (F14, D23) filters out most visible light and threatens cellular DNA. This crustose lichen spreads across wind-scoured basalt, using melanoidin screens to shield its chlorobiont layer while capturing wind-blown volcanic aerosols (F7, F23).",
+   "skills": [],
+   "weakness": "Ingesting raw crust causes nausea and blocks low-light photosynthesis if applied to eyes",
+   "organ": []
+  },
+  {
+   "id": "cinta_de_marea",
+   "name_es": "Cinta de marea",
+   "name_en": "Tide Ribbon",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "shore",
+   "habitats": [
+    "shore",
+    "shallows",
+    "caves"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "garra_marea",
+    "hilachuela",
+    "lengua_de_marea",
+    "zancuda"
+   ],
+   "temperament": "",
+   "body": "Flexible green strap algae attach to illuminated coastal rock. Broad holdfasts resist surge and mucilage delays drying. For generation and play, exposed blades tolerate at most four consecutive standard hours of warm, clear, drying emersion before severe desiccation damage; shelter and retained…",
+   "skills": [],
+   "weakness": "Exceptional surge tears blades or exceeds attachment strength; weathered rock can break beneath an intact holdfast.",
+   "organ": []
+  },
+  {
+   "id": "costra_de_azufre",
+   "name_es": "Costra de azufre",
+   "name_en": "Sulfur Crust",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "vents",
+   "habitats": [
+    "vents"
+   ],
+   "trophic": "producer",
+   "role": "chemosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "el_resoplido",
+    "sosa"
+   ],
+   "temperament": "",
+   "body": "A thin microbial consortium whose growth-form label describes its appearance. Sulfur oxidizers occupy moist boundaries where reduced sulfur and oxygen overlap below this consortium's fictional approximately 70 °C ceiling; green partners require cooler, adequately illuminated and chemically…",
+   "skills": [],
+   "weakness": "The film fails without sulfur, moisture or oxygen and is excluded above approximately 70 °C.",
+   "organ": []
+  },
+  {
+   "id": "drifting_ash",
+   "name_es": "Ceniza_flotante",
+   "name_en": "Drifting Ash",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "shallows",
+   "habitats": [
+    "shallows"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "hilachuela"
+   ],
+   "temperament": "",
+   "body": "Dense colonies of microscopic cells drift in the turbid shallows (F20). Their red-brown accessory pigments harvest the yellow-green and red light window that suspended volcanic sediment scatters (D23, D24).",
+   "skills": [],
+   "weakness": "Bloom collapse if clear water returns, stripping the red-brown pigments' advantage.",
+   "organ": []
+  },
+  {
+   "id": "grama_de_ceniza",
+   "name_es": "Grama de ceniza",
+   "name_en": "Ash Tussock",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "highlands",
+   "habitats": [
+    "highlands",
+    "meadow"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "babosa",
+    "llorona",
+    "pelotero",
+    "rondo",
+    "zanco"
+   ],
+   "temperament": "",
+   "body": "A 0.2–0.6 m pioneer bunchgrass rooted in sediment-filled volcanic fissures. Inherited basal buds replace cropped leaves, rolled blades moderate water loss, and oxygen-protected root associates conditionally supply nitrogen.",
+   "skills": [],
+   "weakness": "Repeated premature grazing exhausts reserves; uprooting, prolonged drought or burial can kill the protected crown.",
+   "organ": []
+  },
+  {
+   "id": "hierroflor",
+   "name_es": "Hierroflor",
+   "name_en": "Meteor Violet",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "highlands",
+   "habitats": [
+    "highlands"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [],
+   "temperament": "",
+   "body": "A 0.1–0.4 m rosette with inherited nickel tolerance occupies discontinuous weathered patches around impact debris. It binds nickel and stores it away from sensitive cellular machinery; violet-red, alkaloid-defended foliage provides a separate poison signal.",
+   "skills": [],
+   "weakness": "Nickel tolerance neither identifies its geological source nor guarantees growth; excessive contamination, drought and unsuitable substrate leave gaps…",
+   "organ": []
+  },
+  {
+   "id": "jara_de_risco",
+   "name_es": "Jara de risco",
+   "name_en": "Cliffcistus",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "canyon",
+   "habitats": [
+    "canyon"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "saltarroca"
+   ],
+   "temperament": "",
+   "body": "A low, tough shrub, 0.3 to 1 m tall, that roots into joints in the andesite and holds a gum of resin on its small, leathery leaves. It lives on ledges where gales (F19) would strip a taller plant, and the gum fights drying and grazing.",
+   "skills": [],
+   "weakness": "A rockfall or a long gale tears it out with its joint; it cannot hold on loose scree.",
+   "organ": []
+  },
+  {
+   "id": "lengua_de_lava",
+   "name_es": "Lengua de lava",
+   "name_en": "Lava Tongue",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "highlands",
+   "habitats": [
+    "highlands"
+   ],
+   "trophic": "producer",
+   "role": "mixotroph",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "zanco"
+   ],
+   "temperament": "",
+   "body": "A 0.1–0.3 m photosynthetic rosette with sticky red-veined traps occupies well-lit, phosphorus-poor freshwater seeps on mapped cooled lava from the last eruption. Roots remain wet beside the seep while traps stand above flow and splash.",
+   "skills": [],
+   "weakness": "Traps pay only where nutrient gains offset their costs; shade, nutrient enrichment, prey theft, wind and washed adhesive can erase the benefit.",
+   "organ": []
+  },
+  {
+   "id": "macolla_de_escarcha",
+   "name_es": "Macolla de escarcha",
+   "name_en": "Frost tussock",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "tundra",
+   "habitats": [
+    "tundra"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "gusano_ceniza",
+    "lanudo",
+    "zanco"
+   ],
+   "temperament": "",
+   "body": "A dense tussock grass, 0.2 to 0.6 m tall, with stiff, narrow, grey-green leaves that hold a cushion of dead leaf and trapped air in the middle. On the mesa (F15) it is the base of the food web. Frost heave and wind (F19) keep it low; the dead cushion insulates the growing point and sheds snow.",
+   "skills": [],
+   "weakness": "A late thaw followed by a hard frost kills the buds; a tussock grazed to the cushion does not recover.",
+   "organ": []
+  },
+  {
+   "id": "madre_de_agua",
+   "name_es": "Madre de agua",
+   "name_en": "Springmother",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "spring",
+   "habitats": [
+    "spring"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "coloso",
+    "player_lineage",
+    "rondo"
+   ],
+   "temperament": "",
+   "body": "Exactly one landmark tree stands 28–32 m above the low eastern valley's dyke-dammed spring. Its 2–3 m diameter trunk, broad buttresses and flexible crown help resist wind and overturning without guaranteeing storm survival.",
+   "skills": [],
+   "weakness": "Water cannot prevent uprooting in failing soil; damaged roots and dead branches create dangerous routes.",
+   "organ": []
+  },
+  {
+   "id": "manto_negro",
+   "name_es": "Manto Negro",
+   "name_en": "Manto negro",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "vents",
+   "habitats": [
+    "vents"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "sosa"
+   ],
+   "temperament": "",
+   "body": "Thriving on the terraces where hot-spring runoff cools below 70 °C, this dense microbial mat couples photosynthesis with sulfur oxidation (D22). Its black base captures the dense air’s diffused light (F4), while red-purple surface pigments screen the high-altitude UV flux (F14, D23).",
+   "skills": [],
+   "weakness": "Vulnerable to sudden cooling: frost or heavy rain collapses the mat structure.",
+   "organ": []
+  },
+  {
+   "id": "musgo_faro",
+   "name_es": "Musgo faro",
+   "name_en": "Beacon Moss",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "caves",
+   "habitats": [
+    "caves",
+    "forest"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "alfombrilla",
+    "babosa",
+    "ecolumbre"
+   ],
+   "temperament": "",
+   "body": "A green moss cushion provides moist, detritus-rich substrate for a facultative luminous decomposer. The moss requires daylight; the decomposer can extend into adjacent dark crevices supplied with organic carbon.",
+   "skills": [],
+   "weakness": "Drying, poor aeration or detritus exhaustion dims the colony; unsuitable insect destinations yield no establishment, and a carried fragment can expose its…",
+   "organ": []
+  },
+  {
+   "id": "nieblon",
+   "name_es": "Nieblón",
+   "name_en": "Fogcomber",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "forest",
+   "habitats": [
+    "forest"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "albinos",
+    "alfombrilla",
+    "alula",
+    "brincaniebla",
+    "player_lineage",
+    "suspiro"
+   ],
+   "temperament": "",
+   "body": "A 12–22 m evergreen of the sheltered western fog belt. Its exposed canopy intercepts fog, while grooved leaves and drip tips drain persistent surface water. Throughfall can supplement a broad root mat where the upper soil dries between wettings; saturated pockets receive no water-shortage benefit.",
+   "skills": [],
+   "weakness": "Clear weather removes fog input, wind can carry drops beyond the root mat, and saturated or poorly aerated soil prevents the proposed water-shortage benefit.",
+   "organ": []
+  },
+  {
+   "id": "paja_dulce",
+   "name_es": "Paja dulce",
+   "name_en": "Sweet Straw",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "meadow",
+   "habitats": [
+    "meadow"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "alfombrilla",
+    "llorona",
+    "player_lineage",
+    "rondo",
+    "zancuda"
+   ],
+   "temperament": "",
+   "body": "A perennial tussock grass with sugary young leaf tissue above recessed growing points, silica-bearing mature blades and deep fibrous roots. Falling root-zone water triggers leaf rolling, growth arrest and foliage loss on drained eastern meadow patches; wetter spring margins can remain green.",
+   "skills": [],
+   "weakness": "Repeated grazing before reserves recover, crown damage or drought beyond the roots' remaining water access can kill a tussock; fog alone may not end the stress.",
+   "organ": []
+  },
+  {
+   "id": "pan_de_humus",
+   "name_es": "Pan de humus",
+   "name_en": "Humus Bread",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "caves",
+   "habitats": [
+    "forest",
+    "caves"
+   ],
+   "trophic": "decomposer",
+   "role": "fungal_decomposer",
+   "eats": [],
+   "eats_other": [
+    "detritus"
+   ],
+   "eaten_by": [
+    "babosa",
+    "cascarudo",
+    "cenizuela",
+    "ecolumbre",
+    "enterrador"
+   ],
+   "temperament": "",
+   "body": "A nonphotosynthetic decomposer fruits as pale cushions on damp, oxygenated organic deposits. Dark-tube colonies require imported carbon and remain confined to aerated substrate.",
+   "skills": [],
+   "weakness": "Colonies fail when carbon or moisture runs out, under prolonged seawater immersion or in permanently anaerobic H₂S pools.",
+   "organ": []
+  },
+  {
+   "id": "perlilla",
+   "name_es": "Perlilla",
+   "name_en": "Wellberry",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "meadow",
+   "habitats": [
+    "spring",
+    "meadow"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "alasucena",
+    "llorona",
+    "player_lineage",
+    "rondo"
+   ],
+   "temperament": "",
+   "body": "A multistemmed shrub bearing low clusters of soft, wax-white fruit containing sugar and starch. Root-accessible groundwater supports photosynthesis and fruit filling as the eastern meadow begins drying.",
+   "skills": [],
+   "weakness": "Falling groundwater, deep shade or depleted reserves reduce fruit filling; fog alone cannot sustain the crop.",
+   "organ": []
+  },
+  {
+   "id": "plancton_de_aire",
+   "name_es": "Plancton de aire",
+   "name_en": "Aeroplankton",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "sky",
+   "habitats": [
+    "sky"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "alasucena"
+   ],
+   "temperament": "",
+   "body": "A drifting mat of microscopic, spore-like cells that photosynthesise in the sunlit upper air and mist, held up by the dense air (F4) and carried on updrafts of the volcano (F7). The cells are sticky and cluster into threads that catch moisture.",
+   "skills": [],
+   "weakness": "A calm or a cold air layer drops it to the ground, and a gale scatters it into the sea.",
+   "organ": []
+  },
+  {
+   "id": "pluma_de_sombra",
+   "name_es": "Pluma de sombra",
+   "name_en": "Shade Feather",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "caves",
+   "habitats": [
+    "forest",
+    "caves"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "babosa",
+    "brincaniebla",
+    "cenizuela"
+   ],
+   "temperament": "",
+   "body": "A rhizomatous fern whose broad, divided fronds arch over damp sheltered ground. It supplies concealment and bedding, while decaying fronds feed babosa. Bruised foliage leaves a scent clue in still air; living green growth ends where cave light becomes insufficient (F8, F9, F16, F18).",
+   "skills": [],
+   "weakness": "Fronds wilt on exposed dry ground and tear in strong wind; reserves become depleted without sufficient light and cannot sustain indefinite growth in darkness.",
+   "organ": []
+  },
+  {
+   "id": "pozo_de_agua",
+   "name_es": "Pozo_de_agua",
+   "name_en": "Pozo de agua",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "shallows",
+   "habitats": [
+    "shallows"
+   ],
+   "trophic": "producer",
+   "role": "chemosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "corona"
+   ],
+   "temperament": "",
+   "body": "A dense, gelatinous mat of chemosynthetic microbes anchored to submerged basalt near vent seeps. It harvests energy from H2S and O2 to fix carbon (D22), thriving where sunlight is blocked by turbid water (F20, D24).",
+   "skills": [],
+   "weakness": "Dries out and becomes brittle if exposed to air for more than a few hours during extreme low tides.",
+   "organ": []
+  },
+  {
+   "id": "rodela_de_nieve",
+   "name_es": "Rodela de nieve",
+   "name_en": "Snowshield",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "tundra",
+   "habitats": [
+    "highlands",
+    "tundra"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "gusano_ceniza",
+    "lanudo"
+   ],
+   "temperament": "",
+   "body": "A 1.5–2.5 m giant rosette with ascending leaves above a 0.5–1 m caudex insulated by dead foliage. Hairy leaves close around the bud at night and red-purple margins screen radiation.",
+   "skills": [],
+   "weakness": "Prolonged snow burial, saturated roots and removal of insulating leaves damage the plant; insulation cannot prevent indefinite freezing or replace a growing…",
+   "organ": []
+  },
+  {
+   "id": "salvisca",
+   "name_es": "Salvisca",
+   "name_en": "Saltweeper",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "shore",
+   "habitats": [
+    "shore",
+    "cliffs"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "atalaya",
+    "lengua_de_marea",
+    "zanco"
+   ],
+   "temperament": "",
+   "body": "A sprawling evergreen succulent shrub, 0.3–1.2 m tall, with salt-secreting leaves and woody runners rooting at sediment-covered nodes. It occupies drained spray-zone ground above recurring spring-tide inundation and ordinary wave runup, offering limited low shade.",
+   "skills": [],
+   "weakness": "Salt secretion costs water and energy; humid weather limits dry yield, rain removes salt, and prolonged flooding or exceptional storm washover can kill patches.",
+   "organ": []
+  },
+  {
+   "id": "sangre_de_hierro",
+   "name_es": "Iron Blood",
+   "name_en": "Sangre de hierro",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "caves",
+   "habitats": [
+    "caves"
+   ],
+   "trophic": "producer",
+   "role": "chemosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "sifon"
+   ],
+   "temperament": "",
+   "body": "A metallic rust mat coating the basalt walls of flooded lava tubes and damp fissures (F9). It oxidises hydrogen sulfide from fumaroles using the abundant oxygen to fix carbon, forming a dense iron-sulfur crust (D22, F5).",
+   "skills": [],
+   "weakness": "Accumulates arsenic and mercury; causes poisoning if eaten raw.",
+   "organ": []
+  },
+  {
+   "id": "soga_de_dosel",
+   "name_es": "Soga de dosel",
+   "name_en": "Canopy Rope",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "forest",
+   "habitats": [
+    "forest",
+    "spring"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "albinos",
+    "alula",
+    "brincaniebla",
+    "coloso",
+    "player_lineage",
+    "rondo"
+   ],
+   "temperament": "",
+   "body": "A ground-rooted woody vine attaches to bark with adhesive root pads. Climbing requires mature stems at least 4 cm thick and a route qualified for the creature's mass, movement and current wind. Vertical reach never exceeds the actual host: at most 22 m on nieblon or 32 m on madre_de_agua.",
+   "skills": [],
+   "weakness": "Diameter alone cannot establish safety; unqualified segments, peeling pads, failing branches and wind above the route limit disable climbing.",
+   "organ": []
+  },
+  {
+   "id": "suspiro",
+   "name_es": "Suspiro",
+   "name_en": "Suspiro",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "forest",
+   "habitats": [
+    "forest"
+   ],
+   "trophic": "parasite",
+   "role": "parasite",
+   "eats": [
+    "nieblon"
+   ],
+   "eats_other": [],
+   "eaten_by": [],
+   "temperament": "",
+   "body": "A hemiparasitic shrub that grafts to host trees via modified roots (F24), stealing water and minerals while photosynthesising. The dense air (F4) and fog (F8) reduce transpiration costs, allowing it to thrive in the canopy where it uses red-purple screens (D23) against higher UV.",
+   "skills": [],
+   "weakness": "",
+   "organ": []
+  },
+  {
+   "id": "trenza_de_ribera",
+   "name_es": "Trenza de ribera",
+   "name_en": "Riverbraid",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "spring",
+   "habitats": [
+    "spring"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "player_lineage",
+    "rondo"
+   ],
+   "temperament": "",
+   "body": "A 2–6 m many-stemmed shrub with flexible flood-bent shoots and adventitious roots. It colonizes freshwater riverbanks and gravel bars, but dependable seasonal fruiting is restricted to mapped low spring-fed reaches whose roots retain year-round groundwater access.",
+   "skills": [],
+   "weakness": "Scour removes root mats; prolonged burial or submergence kills shoots, and disconnected bars can dry out.",
+   "organ": []
+  },
+  {
+   "id": "tuna_de_sal",
+   "name_es": "Tuna de sal",
+   "name_en": "Saltbarrel",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "desert",
+   "habitats": [
+    "desert"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "odrero"
+   ],
+   "temperament": "",
+   "body": "A water-storing succulent barrel, 0.3 to 0.8 m tall, with a ribbed, waxy body, fine grey spines and a deep tap root plus a wide shallow root mat. It stores rain and fog water in its flesh through the dry summer of the east side (F18) and sheds salt through crusting glands (F23).",
+   "skills": [],
+   "weakness": "A drought or a hard frost shrinks and kills it, and a cut barrel rots; the water is brackish and hard on the gut.",
+   "organ": []
+  },
+  {
+   "id": "velilla",
+   "name_es": "Velilla",
+   "name_en": "Dawnlamp",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "meadow",
+   "habitats": [
+    "meadow",
+    "spring"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "alasucena",
+    "llorona",
+    "player_lineage"
+   ],
+   "temperament": "",
+   "body": "A corm herb raises pale cups around dark central guides and nectaries after sustained soil wetting. Flowers open during sufficiently warm, calm dawns or later mornings, marking a temporary wet-season opportunity; summer dormancy leaves the meadow open.",
+   "skills": [],
+   "weakness": "Brief fog or surface dew cannot trigger a reliable bloom.",
+   "organ": []
+  },
+  {
+   "id": "vetirroja",
+   "name_es": "Vetirroja",
+   "name_en": "Redvein",
+   "status": "draft",
+   "kind": "flora",
+   "biome": "meadow",
+   "habitats": [
+    "meadow"
+   ],
+   "trophic": "producer",
+   "role": "photosynthetic",
+   "eats": [],
+   "eats_other": [],
+   "eaten_by": [
+    "babosa"
+   ],
+   "temperament": "",
+   "body": "A bitter herb displays red-purple veins on paired green leaves. Nutrient-rich disturbed patches near rondo resting grounds, dung deposits and garfio feeding remains teach the valley's defended-leaf warning through visible foliage, grazing avoidance and specialist feeding.",
+   "skills": [],
+   "weakness": "Specialists still consume defended tissue, and visible veins indicate a hazard rather than a quantitative toxin dose.",
+   "organ": []
+  }
+ ]
+}

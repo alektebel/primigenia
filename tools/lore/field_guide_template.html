@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primigenia field guide</title>
+<style>
+:root{--bg:#fff;--ink:#1d2620;--mut:#5b695f;--line:#d9dfda;--card:#f6f8f5;--acc:#3f6b36;--accbg:#e8f0e4;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#10150f;--ink:#e3e9de;--mut:#98a69a;--line:#2c352b;--card:#171e16;--acc:#93c37e;--accbg:#22301f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header,main{max-width:1180px;margin:0 auto;padding:0 14px}
+h1{font:600 1.5rem/1.2 Georgia,"Times New Roman",serif;margin:20px 0 4px}
+h2{font:600 1.1rem/1.3 Georgia,serif;margin:26px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.sub{color:var(--mut);margin:0 0 12px;font-size:.9rem}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+input,select{font:inherit;font-size:.9rem;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:0}
+input[type=search]{flex:1 1 180px}
+select{flex:0 1 auto}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.legend{font-size:.8rem;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 14px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--acc);vertical-align:middle;margin-right:4px}
+.legend i.d{border-top-style:dashed}
+.web{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--card);max-height:78vh}
+svg{display:block}
+svg text{font:10.5px system-ui,sans-serif;fill:var(--ink);pointer-events:none}
+svg .col{font:600 10.5px system-ui,sans-serif;fill:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.e{fill:none;stroke:var(--mut);stroke-width:.7;opacity:.1}
+.web.act .e{opacity:.03}
+.web .e.in,.web .e.out{opacity:1;stroke:var(--acc);stroke-width:1.8}
+.web .e.out{stroke-dasharray:4 3}
+.n{cursor:pointer}
+.n circle{stroke:var(--acc);stroke-width:1.6;fill:var(--acc)}
+.n.flora circle{fill:var(--bg)}
+.n.dim{opacity:.18}
+.n.sel text,.n.rel text{font-weight:700}
+.n.sel circle{stroke:var(--ink);stroke-width:2.4}
+.n.draft text{font-style:italic}
+.layout{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:860px){.layout{grid-template-columns:1fr 400px;align-items:start}.panel{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}}
+.panel{order:-1;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--card)}
+@media (min-width:860px){.panel{order:0}}
+.panel h3{font:600 1.25rem/1.2 Georgia,serif;margin:0}
+.panel .alt{color:var(--mut);font-size:.9rem;margin:2px 0 8px}
+.panel dl{margin:8px 0 0}
+.panel dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-top:10px}
+.panel dd{margin:1px 0 0}
+.tag{display:inline-block;font-size:.72rem;padding:1px 7px;border:1px solid var(--line);border-radius:10px;color:var(--mut);margin-right:4px;background:var(--bg)}
+.tag.canon{border-color:var(--acc);color:var(--acc)}
+.chips button,.row{font:inherit;cursor:pointer}
+.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:1px 9px;margin:2px 3px 2px 0;font-size:.85rem}
+.chips button:hover{border-color:var(--acc)}
+details{border-top:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:600;padding:6px 0;list-style-position:inside}
+summary small{font-weight:400;color:var(--mut)}
+.row{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:6px 6px;border-radius:6px;min-height:36px}
+.row:hover,.row.sel{background:var(--accbg)}
+.row .k{width:9px;height:9px;border-radius:50%;border:1.6px solid var(--acc);flex:none}
+.row .k.fauna{background:var(--acc)}
+.row .r{margin-left:auto;color:var(--mut);font-size:.78rem;text-align:right}
+.row.draft .nm{font-style:italic}
+.empty{color:var(--mut);padding:8px 0}
+footer{max-width:1180px;margin:30px auto;padding:0 14px;color:var(--mut);font-size:.8rem}
+</style>
+</head>
+<body>
+<header>
+<h1>Primigenia field guide</h1>
+<p class="sub" id="sub"></p>
+<div class="bar">
+<input type="search" id="q" placeholder="Search name, skill, diet..." aria-label="Search species">
+<select id="fk" aria-label="Fauna or flora"><option value="">Fauna and flora</option><option value="fauna">Fauna</option><option value="flora">Flora</option></select>
+<select id="fr" aria-label="Trophic role"><option value="">All trophic roles</option></select>
+<select id="fs" aria-label="Status"><option value="">Canon and draft</option><option value="canon">Canon</option><option value="draft">Draft</option></select>
+</div>
+</header>
+<main>
+<h2>Food web</h2>
+<p class="legend"><span><i></i>eats (prey to selected)</span><span><i class="d"></i>eaten by (selected to predator)</span><span>filled dot fauna, hollow dot flora, italic draft</span><span>columns are habitats; a species sits in the habitat where it spawns most</span></p>
+<div class="web" id="web" tabindex="0" aria-label="Food web diagram, scrollable"></div>
+<div class="layout">
+<section>
+<h2>Species by biome</h2>
+<div id="index"></div>
+</section>
+<aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+</main>
+<footer>Generated by tools/lore/field_guide.py from lore/creatures, lore/flora, lore/foodweb and the world atlas.</footer>
+<script id="data" type="application/json">__GUIDE_JSON__</script>
+<script>
+(function(){
+"use strict";
+var D=JSON.parse(document.getElementById("data").textContent);
+var S=D.species,BY={};S.forEach(function(s){BY[s.id]=s});
+var LV=["producer","decomposer","primary_consumer","omnivore","secondary_consumer","tertiary_consumer","scavenger","parasite","apex_predator"];
+function lvl(s){var i=LV.indexOf(s.trophic);return i<0?99:i}
+function label(t){return (t||"").replace(/_/g," ")}
+var st={sel:null,hov:null,q:"",kind:"",role:"",status:""};
+var NS="http://www.w3.org/2000/svg";
+function el(t,a,txt){var e=document.createElement(t);if(a)for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+function se(t,a,txt){var e=document.createElementNS(NS,t);if(a)for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+function biomeName(id){var b=D.biomes.filter(function(x){return x.id===id})[0];return b&&b.site?b.site:id}
+function match(s){
+ if(st.kind&&s.kind!==st.kind)return false;
+ if(st.role&&s.trophic!==st.role)return false;
+ if(st.status&&s.status!==st.status)return false;
+ if(st.q){var h=[s.id,s.name_es,s.name_en,s.role,s.body,s.skills.join(" "),s.eats.concat(s.eats_other).join(" ")].join(" ").toLowerCase();
+  if(h.indexOf(st.q)<0)return false}
+ return true}
+document.getElementById("sub").textContent=D.world_name+": "+S.filter(function(s){return s.kind==="fauna"}).length+" fauna, "+S.filter(function(s){return s.kind==="flora"}).length+" flora, "+S.filter(function(s){return s.status==="canon"}).length+" canon.";
+var roles={};S.forEach(function(s){if(s.trophic)roles[s.trophic]=1});
+var fr=document.getElementById("fr");
+LV.filter(function(r){return roles[r]}).forEach(function(r){fr.appendChild(el("option",{value:r},label(r)))});
+
+/* ---- diagram ---- */
+var CW=132,RH=19,TOP=34,PAD=10;
+var cols=D.biomes.filter(function(b){return S.some(function(s){return s.biome===b.id})});
+var colIdx={};cols.forEach(function(c,i){colIdx[c.id]=i});
+var pos={};
+cols.forEach(function(c,i){
+ S.filter(function(s){return s.biome===c.id}).sort(function(a,b){return lvl(a)-lvl(b)||a.name_en.localeCompare(b.name_en)})
+  .forEach(function(s,j){pos[s.id]={x:PAD+i*CW+8,y:TOP+j*RH}})});
+var maxY=0;for(var k in pos)maxY=Math.max(maxY,pos[k].y);
+var W=PAD*2+cols.length*CW,H=maxY+RH+10;
+var svg=se("svg",{width:W,height:H,viewBox:"0 0 "+W+" "+H,role:"img"});
+svg.appendChild(se("title",null,"Food web by habitat"));
+var gE=se("g"),gN=se("g");svg.appendChild(gE);svg.appendChild(gN);
+cols.forEach(function(c,i){svg.appendChild(se("text",{x:PAD+i*CW,y:16,"class":"col"},c.id));
+ if(i)svg.appendChild(se("line",{x1:PAD+i*CW-6,x2:PAD+i*CW-6,y1:22,y2:H-4,stroke:"currentColor","stroke-opacity":".12"}))});
+var edges=[];
+S.forEach(function(p){p.eats.forEach(function(prey){
+ var a=pos[prey],b=pos[p.id];if(!a||!b)return;
+ var d,dx=(b.x-a.x)/2;
+ if(Math.abs(b.x-a.x)<1){d="M"+a.x+" "+a.y+"C"+(a.x-46)+" "+a.y+","+(b.x-46)+" "+b.y+","+b.x+" "+b.y}
+ else d="M"+a.x+" "+a.y+"C"+(a.x+dx)+" "+a.y+","+(b.x-dx)+" "+b.y+","+b.x+" "+b.y;
+ var e=se("path",{d:d,"class":"e"});gE.appendChild(e);edges.push({e:e,prey:prey,pred:p.id})})});
+var nodes={};
+S.forEach(function(s){var p=pos[s.id];if(!p)return;
+ var g=se("g",{"class":"n "+s.kind+" "+s.status,transform:"translate("+p.x+","+p.y+")",tabindex:"0",role:"button","aria-label":s.name_en});
+ g.appendChild(se("title",null,s.name_es+" / "+s.name_en));
+ g.appendChild(se("circle",{r:4.2}));
+ g.appendChild(se("text",{x:9,y:3.6},s.name_es));
+ g.addEventListener("mouseenter",function(){st.hov=s.id;paint()});
+ g.addEventListener("mouseleave",function(){st.hov=null;paint()});
+ g.addEventListener("focus",function(){st.hov=s.id;paint()});
+ g.addEventListener("blur",function(){st.hov=null;paint()});
+ g.addEventListener("click",function(){select(s.id,false)});
+ g.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(s.id,false)}});
+ gN.appendChild(g);nodes[s.id]=g});
+var web=document.getElementById("web");web.appendChild(svg);
+
+function paint(){
+ var f=st.hov||st.sel,rel={};
+ if(f&&BY[f]){BY[f].eats.forEach(function(x){rel[x]=1});BY[f].eaten_by.forEach(function(x){rel[x]=1})}
+ web.classList.toggle("act",!!f);
+ edges.forEach(function(o){
+  var c="e";if(f){if(o.pred===f)c+=" in";else if(o.prey===f)c+=" out"}
+  o.e.setAttribute("class",c)});
+ S.forEach(function(s){var g=nodes[s.id];if(!g)return;
+  var c="n "+s.kind+" "+s.status;
+  if(!match(s))c+=" dim";
+  if(s.id===st.sel)c+=" sel";else if(rel[s.id])c+=" rel";
+  g.setAttribute("class",c)})}
+
+/* ---- index ---- */
+var idx=document.getElementById("index"),rows={};
+function buildIndex(){
+ idx.textContent="";rows={};
+ var any=false;
+ D.biomes.forEach(function(b){
+  var list=S.filter(function(s){return s.biome===b.id&&match(s)}).sort(function(a,b2){return lvl(a)-lvl(b2)||a.name_en.localeCompare(b2.name_en)});
+  if(!list.length)return;any=true;
+  var d=el("details");d.open=true;
+  var sm=el("summary",null,b.id+" ");
+  sm.appendChild(el("small",null,(b.site&&b.site.toLowerCase().indexOf(b.id)<0?b.site+", ":"")+list.length+" species"+(b.apex?", apex "+b.apex:"")));
+  d.appendChild(sm);
+  list.forEach(function(s){
+   var r=el("button",{type:"button","class":"row "+s.status});
+   r.appendChild(el("span",{"class":"k "+s.kind}));
+   r.appendChild(el("span",{"class":"nm"},s.name_es+(s.name_en!==s.name_es?" ("+s.name_en+")":"")));
+   r.appendChild(el("span",{"class":"r"},label(s.role||s.trophic)));
+   r.addEventListener("click",function(){select(s.id,true)});
+   r.addEventListener("mouseenter",function(){st.hov=s.id;paint()});
+   r.addEventListener("mouseleave",function(){st.hov=null;paint()});
+   if(s.id===st.sel)r.classList.add("sel");
+   d.appendChild(r);rows[s.id]=r});
+  idx.appendChild(d)});
+ if(!any)idx.appendChild(el("p",{"class":"empty"},"No species match."))}
+
+/* ---- detail ---- */
+var panel=document.getElementById("panel");
+function chips(ids,parent){
+ if(!ids.length){parent.appendChild(document.createTextNode("none recorded"));return}
+ var w=el("span",{"class":"chips"});
+ ids.forEach(function(id){var s=BY[id];var b=el("button",{type:"button"},s?s.name_es:id);b.addEventListener("click",function(){select(id,true)});w.appendChild(b)});
+ parent.appendChild(w)}
+function field(dl,t,fn){dl.appendChild(el("dt",null,t));var dd=el("dd");fn(dd);dl.appendChild(dd)}
+function renderPanel(){
+ panel.textContent="";
+ var s=BY[st.sel];
+ if(!s){panel.appendChild(el("p",{"class":"empty"},"Select a species in the diagram or the index."));return}
+ panel.appendChild(el("h3",null,s.name_es));
+ if(s.name_en!==s.name_es)panel.appendChild(el("div",{"class":"alt"},s.name_en));
+ var t=el("div");
+ t.appendChild(el("span",{"class":"tag"},s.kind));
+ t.appendChild(el("span",{"class":"tag "+(s.status==="canon"?"canon":"")},s.status));
+ if(s.trophic)t.appendChild(el("span",{"class":"tag"},label(s.trophic)));
+ panel.appendChild(t);
+ var dl=el("dl");
+ if(s.body)field(dl,"Description",function(d){d.textContent=s.body});
+ field(dl,"Habitat",function(d){d.textContent=(s.habitats.length?s.habitats:[s.biome]).map(biomeName).join(", ")+(s.role?"; role: "+label(s.role):"")});
+ if(s.temperament)field(dl,"Temperament",function(d){d.textContent=s.temperament});
+ field(dl,"Eats",function(d){chips(s.eats,d);if(s.eats_other.length)d.appendChild(document.createTextNode(" + "+s.eats_other.join(", ")))});
+ field(dl,"Eaten by",function(d){chips(s.eaten_by,d)});
+ if(s.skills.length)field(dl,"Skills",function(d){d.textContent=s.skills.join(", ")});
+ if(s.weakness)field(dl,"Weakness",function(d){d.textContent=s.weakness});
+ if(s.organ.length)field(dl,"Gives",function(d){d.textContent=s.organ.join(", ")});
+ panel.appendChild(dl)}
+
+function select(id,scroll){
+ st.sel=id;renderPanel();paint();
+ Object.keys(rows).forEach(function(k){rows[k].classList.toggle("sel",k===id)});
+ var p=pos[id];
+ if(p&&scroll!==false){web.scrollTo({left:Math.max(0,p.x-web.clientWidth/2+40),top:Math.max(0,p.y-web.clientHeight/2),behavior:"smooth"})}
+ if(scroll&&window.innerWidth<860)panel.scrollIntoView({block:"nearest",behavior:"smooth"})}
+
+function refilter(){buildIndex();paint()}
+document.getElementById("q").addEventListener("input",function(e){st.q=e.target.value.trim().toLowerCase();refilter()});
+document.getElementById("fk").addEventListener("change",function(e){st.kind=e.target.value;refilter()});
+document.getElementById("fr").addEventListener("change",function(e){st.role=e.target.value;refilter()});
+document.getElementById("fs").addEventListener("change",function(e){st.status=e.target.value;refilter()});
+buildIndex();renderPanel();paint();
+})();
+</script>
+</body>
+</html>
