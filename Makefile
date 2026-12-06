@@ -1124,3 +1124,10 @@ fight-matrix-test: $(BUILD)/fight_matrix
 	FM_NO_TIME=1 nice -n 10 ./$(BUILD)/fight_matrix --seeds 12 --json $(BUILD)/fm_a.json --md $(BUILD)/fm_a.md >/dev/null 2>&1
 	FM_NO_TIME=1 nice -n 10 ./$(BUILD)/fight_matrix --seeds 12 --json $(BUILD)/fm_b.json --md $(BUILD)/fm_b.md >/dev/null 2>&1
 	cmp $(BUILD)/fm_a.json $(BUILD)/fm_b.json && cmp $(BUILD)/fm_a.md $(BUILD)/fm_b.md && echo "PASS fight matrix: two pre-pass runs give identical JSON and report"
+
+# Decision register checker (docs/briefs/decision-register.md, DR-1). Not part of `make test` until the first stale citations are triaged.
+.PHONY: decisions-check decisions-check-test
+decisions-check:
+	python3 tools/decisions/check.py check
+decisions-check-test:
+	python3 tools/decisions/tests/test_check.py
