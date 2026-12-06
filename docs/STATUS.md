@@ -25,6 +25,10 @@ Updated 2026-12-01, end of session 6 (resume tomorrow). Rewritten at the end of 
   - devtools: 20 scenario hashes; play-test: 1 wind-up weight.
 - Round 2 was fixing these with the GL-0 thresholds. Gates were not rerun; read docs/briefs/first-loop-5-result.md, then resume Codex or a Sonnet.
 
+## Also finished 2026-12-06 (waiting for merge OK)
+- `sim/species-id` 782430c8: per-species tables sized to the roster with asserts (UBSan/ASan test), cousin ids as `cousin:<gen>` keys, lore slug as the lasting species key with round-trip test; snapshot 23. Note: main's first-loop e2e seed 42 fails the raider mound (pre-existing; FL3/CR-1 retune fixes it).
+- Content: field guide https://claude.ai/artifact/4obg5drLwcsbeR6sjPZmEo; canon cards with 3D renders (art/canon-creatures 53ff8917); content bible + herd concept merged (A208); social organs and musical traits (A209) being designed by Fable on plan/social-organs.
+
 ## Next (in order)
 1. Owner tries the 3 branches above and gives merge OKs (merge first-loop-3 before first-loop-5).
 2. Finish FL5, then **FL6 the giant at the pass** with the *Low step* no-fight way (A204).
@@ -39,7 +43,7 @@ Updated 2026-12-01, end of session 6 (resume tomorrow). Rewritten at the end of 
 - Older notes: walk and legs uphill, vertebrae, shoulders, hatch and dig animations, leaves see-through, camera setting, mountain look.
 
 ## Next free ids
-Events: next free **40** (35 raid used by FL3). Snapshots: 22 CR-1 roster (on first-loop-3 and cr1); next free **23**. CP_STAGE_VERSION 7 on cr1/fl3/fl5 (6 on main). Terrain version 5.
+Events: next free **40** (35 raid used by FL3). Snapshots: 22 CR-1 roster (on first-loop-3 and cr1), 23 species-id (sim/species-id); next free **24**. CP_STAGE_VERSION 7 on cr1/fl3/fl5 (6 on main). Terrain version 5.
 
 ## Session gotchas
 - Owner launch: `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only setsid godot --path godot --rendering-method forward_plus --rendering-driver vulkan [-- --arena=song|fight|matrix|gallery|grid:A:C]`. Record the pid in `cpore-wt/_agent/owner-*.pid`.
