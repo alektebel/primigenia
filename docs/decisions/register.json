@@ -1485,7 +1485,7 @@
   "id": "A27",
   "date": "2026-11-19",
   "title": "Pending C2 decisions accepted",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -1575,8 +1575,10 @@
     "text": "The creature can be edited anywhere (setting edit_anywhere, default on).",
     "area": "creator",
     "kind": "behaviour",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A211.4"
+    ],
     "values": {},
     "source": [
      "godot/ui/menu.gd"
@@ -2230,7 +2232,7 @@
   "id": "A35",
   "date": "2026-11-21",
   "title": "Look-dev lab in three.js, shipped in Godot",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -2238,8 +2240,10 @@
     "text": "Agents prototype shaders, materials, light, sky, fog and generated textures in a three.js lab page; approved results are ported to Godot and the lab version is archived, never kept in sync.",
     "area": "process",
     "kind": "process",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A211.12"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -4267,7 +4271,7 @@
   "id": "A69",
   "date": "2026-11-23",
   "title": "All four acid spits kept",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -4292,8 +4296,10 @@
     "text": "The llama lob is unlocked by a bigger spit gland and the spray burst by a wide-mouth or cheek-pouch part.",
     "area": "combat",
     "kind": "behaviour",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A211.10"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -4439,7 +4445,7 @@
   "id": "A72",
   "date": "2026-11-23",
   "title": "Context-adaptive attacks",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -4499,8 +4505,10 @@
     "text": "Speed adds damage and knockback, at the cost of overshoot, wider turns and exposure on a miss.",
     "area": "combat",
     "kind": "behaviour",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A211.9"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -5776,7 +5784,7 @@
   "id": "A88",
   "date": "2026-11-24",
   "title": "Giant rogue creatures",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -5861,8 +5869,10 @@
     "text": "v1 has one rogue giant, the guardian of the lasing crystal at the Oklo site.",
     "area": "combat",
     "kind": "number",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A211.8"
+    ],
     "values": {
      "v1_giants": 1
     },
@@ -6453,7 +6463,7 @@
   "id": "A99",
   "date": "2026-11-24",
   "title": "Island realism plan answers",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -6478,8 +6488,10 @@
     "text": "The lore follows the map: NE trade winds and a wet NE.",
     "area": "lore",
     "kind": "behaviour",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A211.2"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -6638,12 +6650,12 @@
   "id": "A101",
   "date": "2026-11-24",
   "title": "Freeze Star massif as it is",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
     "id": "A101.1",
-    "text": "The committed star_massif.island.json is frozen as the shipped island, with no owner tuning.",
+    "text": "The committed star_massif.island.json is frozen, with no owner tuning.",
     "area": "world",
     "kind": "behaviour",
     "status": "active",
@@ -6657,6 +6669,23 @@
      "type": "test",
      "ref": "tests/test_island_star.c",
      "note": "also tests/test_wasm_island.mjs"
+    }
+   },
+   {
+    "id": "A101.2",
+    "text": "Star massif is the shipped island.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A211.2"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
     }
    }
   ]
@@ -9747,7 +9776,7 @@
   "id": "A162",
   "date": "2026-11-26",
   "title": "Biome and style gallery",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -9770,8 +9799,10 @@
     "text": "The home continent is designed by hand and the procedural engine is kept for other planets.",
     "area": "world",
     "kind": "behaviour",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A211.2"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -9786,7 +9817,7 @@
   "id": "A163",
   "date": "2026-11-26",
   "title": "Yes to all: Rain World lab, continent, software Vulkan",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -9809,8 +9840,10 @@
     "text": "The hand-designed home region is 2 x 2 km first, drawn in Terrain3D and exported into the C core as an authored heightmap terrain with procedural detail on top.",
     "area": "world",
     "kind": "number",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A211.2"
+    ],
     "values": {
      "home_region_km": 2
     },
@@ -10025,7 +10058,7 @@
   "id": "A166",
   "date": "2026-11-26",
   "title": "Archetypes, face-off defaults, first script",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -10048,8 +10081,10 @@
     "text": "Face-off speeds are walk 2, run 6, sprint 9 m/s via jog_k 1.87.",
     "area": "motion",
     "kind": "number",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A211.13"
+    ],
     "values": {
      "walk_m_s": 2,
      "run_m_s": 6,
@@ -10100,8 +10135,10 @@
     "text": "The balloon creature Globo is a diver that snatches you or your friends into the sky to eat you.",
     "area": "combat",
     "kind": "behaviour",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A211.7"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -10292,7 +10329,7 @@
   "id": "A170",
   "date": "2026-11-26",
   "title": "Prologue answers",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -10300,8 +10337,10 @@
     "text": "Two siblings follow from the hatch and the third keeps the nest.",
     "area": "social",
     "kind": "number",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A211.6"
+    ],
     "values": {
      "siblings_following": 2
     },
@@ -10334,8 +10373,10 @@
     "text": "The closed valley and giant ship on the grey box first, then on the hand-made continent; Star massif gets the first loop without the giant.",
     "area": "world",
     "kind": "behaviour",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A211.2"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -10374,7 +10415,7 @@
   "id": "A172",
   "date": "2026-11-26",
   "title": "Improve the procedural world, all biomes",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -10397,8 +10438,10 @@
     "text": "One unified realistic PBR look spans all biomes.",
     "area": "look",
     "kind": "taste",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A211.11"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -10497,7 +10540,7 @@
   "id": "A174",
   "date": "2026-11-26",
   "title": "Valley accepted, pack on evolve, longer spit and charge",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -10555,8 +10598,10 @@
     "text": "The far spit lob reaches 11 m today, with a starting value of about 16 m.",
     "area": "combat",
     "kind": "number",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A211.14"
+    ],
     "values": {
      "lob_reach_now_m": 11,
      "lob_reach_target_m": "~16"
@@ -13020,6 +13065,247 @@
     "replaced_by": [],
     "values": {
      "voice_notes": 5
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A211",
+  "date": "2026-12-06",
+  "title": "Conflicts settled: owner accepted all 13 readings of the decision register",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A211.1",
+    "text": "The pack is up to 3 friends for the alpha; the 5-to-8 field cap of A185 and A186 applies only once the pack-roles plan ships after the alpha.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "friends_max_alpha": 3
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A211.2",
+    "text": "The creature-stage island is the procedural island primigenia (about 8.3 x 8.5 km, westerly wind, the closed valley in its centre); Star massif stays frozen as a test and reference island, the hand-drawn continent is dropped, and A83's open-valley layout applies only to Star massif.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "island": "primigenia",
+     "size_km": "8.3 x 8.5"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A211.3",
+    "text": "The flamethrower needs the fire gland plus the stomach oil gland (A90); the first quest keeps fire_gland alone until the oil gland exists in the game, then switches.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A211.4",
+    "text": "In normal play the body is edited at a nest; edit_anywhere is a dev setting, off by default.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "edit_anywhere_default": "off"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A211.5",
+    "text": "Every new game starts with bite only, not only the first-loop mode; starter B stays the body, trimmed to legs, mouth and eyes.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "starting_moves": 1
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A211.6",
+    "text": "Three siblings follow at every hatch, the first included.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "siblings_following": 3
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A211.7",
+    "text": "Globo carries the player along its route as a dangerous ride; it eats wild prey and the player's friends, not the player.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A211.8",
+    "text": "Giants are 6 to 8 old ones per seed (A204), never a progression gate; whether one guards the lasing crystal is open.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "old_ones_per_seed": "6-8"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A211.9",
+    "text": "Momentum damage applies only to charges and gallop strikes from the far band; close bites under face-off have none.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A211.10",
+    "text": "A basic far spit lob comes with the starting spit and is chosen by distance; a bigger spit gland upgrades its range and damage. The spray burst still needs a wide-mouth or cheek-pouch part.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A211.11",
+    "text": "The look is the A189 mix: painted trees, realistic ground and grass, creatures on the shared painted light; 'one look' does not mean realistic everywhere.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A211.12",
+    "text": "Look work runs in Godot on the RTX; the three.js labs stay for gait, attack and other picks.",
+    "area": "look",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A211.13",
+    "text": "Face-off speeds are walk 2, run 6, sprint 9 m/s with the stage speed multiplier 2.16 (CP_STAGE_GAME_K).",
+    "area": "motion",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "walk_m_s": 2,
+     "run_m_s": 6,
+     "sprint_m_s": 9,
+     "game_k": 2.16
+    },
+    "source": [
+     "core/include/cpore/world.h"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A211.14",
+    "text": "The far spit lob reaches 18 m.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "lob_reach_m": 18
     },
     "source": [],
     "check": {

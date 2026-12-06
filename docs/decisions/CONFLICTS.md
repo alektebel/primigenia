@@ -1,5 +1,7 @@
 # Decision conflicts to settle
 
+**Settled 2026-12-06 by A211:** the owner accepted every recommended reading below ("yes to all"), and the two code numbers. The register is updated. Kept as the record of what was asked.
+
 These pairs seem to disagree, and DESIGN.md does not say which wins. Each one has a recommended reading. Answer each with "yes" (take the recommendation) or your own reading. The register marks a rule `replaced` only after you answer.
 
 Rule ids look like `A174.3`: decision A174, rule 3 of `register.json`.
