@@ -117,11 +117,13 @@ func run(t) -> void:
 	sc1.m_watch = false
 	t.check(sc1.m_card_open, "the dummy going down opens the rating card")
 	sc1.m_card_open = false
-	# G: gallery -> grid -> matrix
+	# G: gallery -> grid -> rules -> matrix -> gallery (each list keeps its place)
 	sc1.handle_key(KEY_G)
 	t.check(sc1.m_kind == "grid" and sc1.m_list.size() == 950, "G goes to the grid's cells")
 	sc1.handle_key(KEY_G)
-	t.eq(sc1.m_kind, "matrix", "G goes to the matrix")
+	t.check(sc1.rules_on and not sc1.r_deck.is_empty(), "G goes on to the rule cards")
+	sc1.handle_key(KEY_G)
+	t.check(not sc1.rules_on and sc1.m_kind == "matrix", "G goes to the matrix")
 	sc1.handle_key(KEY_G)
 	t.eq(sc1.m_kind, "gallery", "and round to the gallery (it keeps its place)")
 	sc1.queue_free()

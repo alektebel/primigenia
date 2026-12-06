@@ -43,7 +43,7 @@ func run(t) -> void:
 		var card: Dictionary = sc.r_deck[sc.r_i]
 		seen[str(card.rule)] = true
 		t.check(sc.session.error == "", "%s loads (%s)" % [str(card.rule), str(card.stage)])
-		t.check(sc.matrix_header().contains(str(card.rule)) and sc.matrix_header().contains(str(card.text)), "%s: the header shows the rule and its text" % str(card.rule))
+		t.check(sc.matrix_header().contains(str(card.rule)) and sc.matrix_header().contains(RuleCards.wrap_text(str(card.text))), "%s: the header shows the rule and its text" % str(card.rule))
 		if str(card.state) != "live":
 			t.check(sc.matrix_header().contains("NOT BUILT" if str(card.state) == "not_built" else "DIFFERS"), "%s: the header says its state" % str(card.rule))
 		sc.handle_key(KEY_TAB)

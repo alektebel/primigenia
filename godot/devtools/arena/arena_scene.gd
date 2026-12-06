@@ -938,7 +938,9 @@ func scenario_ctx() -> Dictionary:
 func matrix_header() -> String:
 	var base := _stage_header()
 	if rules_on and not r_deck.is_empty():
-		return rules.header(r_deck[r_i], r_i, r_deck.size(), RuleCards.locate(r_deck[r_i], m_lists)) + "\n\n" + base
+		var loc := RuleCards.locate(r_deck[r_i], m_lists)
+		var head: String = rules.header(r_deck[r_i], r_i, r_deck.size(), loc)
+		return head + ("\n\n" + base if str(loc.kind) != "" else "")    # a card with no stage here does not show the last card's scene header
 	return base
 
 func _stage_header() -> String:

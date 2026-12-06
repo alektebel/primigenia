@@ -213,11 +213,24 @@ func probe_line(card: Dictionary) -> Array:
 		"spit_gap_m":
 			if v == null:
 				return ["no lob thrown yet   expected up to %s m" % str(expv), null]
-			return ["farthest lob so far: %s m (centre-to-centre less the foe's radius, approximate)   expected %s m" % [_f(float(v)), str(expv)], absf(float(v) - float(expv)) <= 1.5]
+			return ["farthest lob so far: %s m (approximate)   the rule: up to %s m (walk back to test the limit)" % [_f(float(v)), str(expv)], float(v) <= float(expv) + 1.5]
 		_:
 			if v == null:
 				return ["%s: waiting   expected %s" % [name, str(expv)], null]
 			return ["%s: %s   expected %s" % [name, str(v), str(expv)], str(v) == str(expv)]
+
+## Breaks a line at spaces so the panel stays on screen (the arena's font fits about 140 characters of a 1280 px window).
+static func wrap_text(text: String, width := 115, indent := "") -> String:
+	var lines := PackedStringArray()
+	var cur := ""
+	for w in text.split(" "):
+		if cur != "" and cur.length() + 1 + w.length() > width:
+			lines.append(cur)
+			cur = indent + w
+		else:
+			cur = w if cur == "" else cur + " " + w
+	lines.append(cur)
+	return "\n".join(lines)
 
 static func _f(x: float) -> String:
 	return "--" if x <= 0.0 else "%.1f" % x
@@ -229,20 +242,20 @@ func header(card: Dictionary, i: int, n: int, loc: Dictionary) -> String:
 	var tag: String = {"live": "LIVE", "not_built": "NOT BUILT", "differs": "DIFFERS"}.get(st, st.to_upper())
 	var m := mark_of(card)
 	out.append("RULES %d/%d   %s   [%s]%s" % [i + 1, n, str(card.rule), tag, ("   your mark: %s" % ("HOLDS" if m == "holds" else "DOES NOT HOLD")) if m != "" else ""])
-	out.append(str(card.text))
+	out.append(wrap_text(str(card.text)))
 	match st:
 		"not_built":
-			out.append("NOT BUILT: %s" % str(card.get("says", "the game does not have this yet")))
+			out.append(wrap_text("NOT BUILT: %s" % str(card.get("says", "the game does not have this yet")), 115, "    "))
 		"differs":
-			out.append("THE GAME TODAY: %s" % str(card.get("says", "something else")))
+			out.append(wrap_text("THE GAME TODAY: %s" % str(card.get("says", "something else")), 115, "    "))
 	if str(card.get("look_for", "")) != "":
-		out.append("look for: %s" % str(card.look_for))
+		out.append(wrap_text("look for: %s" % str(card.look_for), 115, "    "))
 	if str(loc.get("kind", "")) == "" and str(loc.get("command", "")) != "":
-		out.append("NOT IN THE ARENA. Open it with: %s   (the scene below is only the last card's)" % str(loc.command))
+		out.append(wrap_text("NOT IN THE ARENA. Open it with: %s   (the scene below is only the last card's)" % str(loc.command), 115, "    "))
 	elif str(loc.get("kind", "")) == "" and st == "live":
 		out.append("(no stage for this card)")
 	var pl := probe_line(card)
 	if str(pl[0]) != "":
-		out.append("probe %s%s" % [str(pl[0]), "" if pl[1] == null else ("   OK" if pl[1] else "   NOT MATCHING")])
+		out.append(wrap_text("probe %s%s" % [str(pl[0]), "" if pl[1] == null else ("   OK" if pl[1] else "   NOT MATCHING")], 115, "    "))
 	out.append("Tab next   Shift+Tab previous   Y holds%s   X does not hold   N note   G other lists   Esc back" % (" (not for this card)" if st != "live" else ""))
 	return "\n".join(out)
