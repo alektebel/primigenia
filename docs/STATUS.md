@@ -6,7 +6,7 @@ Updated 2026-12-06. Rewritten at the end of every session; keep it to one page. 
 - Code: loop lab and matrix (with the owner fixes: pack everywhere, Garfio push, bodies never overlap, catchable fleeing foes, visible 18 m spit), CR-0 gallery and combat grid, info card (A202), gallop.
 - Plans: topography rev 3, combat-roles, atlas rev 2 (species-first), growth-loop, action-anims.
 - Lore: 15 atlas creatures, all **canon** (A207).
-- DESIGN up to **A210**. **Decision register (DR-1, merged 5a852e48):** `docs/decisions/register.json` (210 decisions, 686 rules, each with a status), `docs/decisions/holds/<area>.md` (what holds now; planners read this), `COVERAGE.md` (62 of 558 number and behaviour rules have a test), `make decisions-check` (0 stale citations in code, 384 warnings to triage). A new decision that changes an old one names the rule it replaces; see `docs/decisions/README.md`.
+- DESIGN up to **A211**. **Decision register (DR-1, merged 5a852e48):** `docs/decisions/register.json` (210 decisions, 686 rules, each with a status), `docs/decisions/holds/<area>.md` (what holds now; planners read this), `COVERAGE.md` (62 of 558 number and behaviour rules have a test), `make decisions-check` (0 stale citations in code, 384 warnings to triage). A new decision that changes an old one names the rule it replaces; see `docs/decisions/README.md`.
 
 ## Finished, waiting for the owner to try on the RTX, then merge
 | Branch | What | How to try |
@@ -17,7 +17,7 @@ Updated 2026-12-06. Rewritten at the end of every session; keep it to one page. 
 | `plan/gl0-curve` 229f78f9 | GL-0 paper growth curve, retuned per A206: kill 12, carcass 6, bond 6, recruit 12 DNA × tier; both paths 1,349 DNA; stage-ups at 10/64/150/240/337 min; validator 77/77 | Docs only: merge on OK |
 
 ## In flight
-- Nothing is running.
+- `devtools/rule-cards` (Sonnet, DR-2a, brief docs/briefs/rule-cards.md): `--arena=rules`, one card per decision rule staged in the loop lab, owner marks Y/X, marks imported into the register.
 - `sim/first-loop-5` da033dda is **finished** (merge after first-loop-3): quest bar, call glyphs, raid ping, First loop quest in either order. Gates: godot-test 3121/0, devtools 3987/0, play-test 251/0, six grey-box routes 423/0; `make test` fails only the accepted seed-7 routes assertion. See docs/briefs/first-loop-5-result.md.
 
 ## Also finished 2026-12-06 (waiting for merge OK)
@@ -33,7 +33,8 @@ Updated 2026-12-06. Rewritten at the end of every session; keep it to one page. 
 6. 3D creator renders for the canon cards (https://claude.ai/artifact/Wv8jZ2Q7tqs8RN8wViBkAG; db collection `picks`).
 
 ## Waiting on the owner
-- **12 decision conflicts and 2 code-vs-DESIGN numbers:** tracker D-29 to D-41 (`docs/decisions/CONFLICTS.md`). Each answer becomes a new DESIGN entry and updates the register.
+- Conflicts settled: **A211** (owner "yes to all", tracker D-29 to D-41). The owner wants each confirmed live: tracker DR-2a.
+- **Game does not match A211 yet** (each needs a task): `edit_anywhere` still defaults on (A211.4), 4-move kit outside first-loop mode (A211.5), `primigenia` island not in the game (A211.2), oil gland, Globo's ride and old ones not built.
 - **Work-in-progress limit:** 7 finished branches wait to merge, so no new game task starts (FL6, GL-2) until some merge.
 - DR-2 (proving rules in the game): plan in `docs/plans/decision-proof.md`, not started.
 - Small fix for a Sonnet: `core/src/stage_parts.c` and `tests/test_parts_nest.c` cite A32 for the cell legacy; the rule is A26.3.
