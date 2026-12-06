@@ -13315,5 +13315,160 @@
     }
    }
   ]
+ },
+ {
+  "id": "A212",
+  "date": "2026-12-06",
+  "title": "Old tracker questions closed",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A212.1",
+    "text": "Digging stays cosmetic on top of the existing dig event: the body animation does not change what the dig finds.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A212.2",
+    "text": "Part levels are kept in dev builds only.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A212.3",
+    "text": "A fall counts as a real free fall, with fall damage no longer capped, above 2 times the safe drop.",
+    "area": "motion",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "free_fall_x_safe_drop": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A212.4",
+    "text": "A creature has one spine for the MVP.",
+    "area": "creator",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "spines": 1
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A212.5",
+    "text": "The family tree page follows the game language setting (ES/EN).",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A212.6",
+    "text": "Carrion becomes its own diet in the C core after the MVP; until then it maps to omnivore.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A212.7",
+    "text": "Low quality keeps a 40 m sun shadow if it costs under 2 ms.",
+    "area": "look",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "low_shadow_m": 40,
+     "max_cost_ms": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A212.8",
+    "text": "Look references until the owner adds images: Prehistoric Planet, Horizon Zero Dawn, Spore, and freely licensed photos of volcanic islands.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A212.9",
+    "text": "The oxygen level gates every flame: the creature flamethrower works at about 16 % O2 or more and out of water, wildfire needs about 18 % and dry fuel, and Primigenia stays at 21 %.",
+    "area": "lore",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "flame_min_o2_pct": "~16",
+     "wildfire_min_o2_pct": "~18",
+     "primigenia_o2_pct": 21
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
  }
 ]

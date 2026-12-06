@@ -5,6 +5,7 @@
  * in CpStageWorld.social, is tracked from tick 0, and is folded into the world hash only once a social verb has been
  * accepted, so runs that never use one keep their hashes (the golden logs). */
 #include "cpore/world.h"
+#include <assert.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdarg.h>
@@ -115,8 +116,13 @@ uint64_t cp_stage_social_hash(const CpStageWorld *w){
     hu(&h,(uint32_t)s->act_len);hu(&h,(uint32_t)s->act_rhythm);hu(&h,(uint32_t)s->act_mult);
     hu(&h,(uint32_t)s->food);hu(&h,(uint32_t)s->diet);hu(&h,(uint32_t)s->stagger);hu(&h,(uint32_t)s->intimidate_cd);hu(&h,(uint32_t)s->obs_target);hu(&h,(uint32_t)s->obs_ticks);
     if(s->obs_need)hu(&h,(uint32_t)s->obs_need);
-    hu(&h,s->learned);hu(&h,(uint32_t)s->tested);hu(&h,(uint32_t)s->liked);hu(&h,s->species_seen);
-    if((s->tested|s->liked)>>32){hu(&h,(uint32_t)(s->tested>>32));hu(&h,(uint32_t)(s->liked>>32));}   /* species 4 and 5 only: older worlds keep their hash */
+    {   /* The old 64-bit masks (bit sp*8+k) are rebuilt from the per-species bytes, so a world with species 0..7 only keeps its hash. */
+        uint64_t t=0,l=0;
+        for(int i=0;i<8;i++){t|=(uint64_t)s->tested[i]<<(i*8);l|=(uint64_t)s->liked[i]<<(i*8);}
+        hu(&h,s->learned);hu(&h,(uint32_t)t);hu(&h,(uint32_t)l);hu(&h,s->species_seen);
+        if((t|l)>>32){hu(&h,(uint32_t)(t>>32));hu(&h,(uint32_t)(l>>32));}   /* species 4 and 5 only: older worlds keep their hash */
+        for(int i=8;i<CP_SOC_SPECIES;i++)if(s->tested[i]|s->liked[i]){hu(&h,(uint32_t)i);hu(&h,s->tested[i]);hu(&h,s->liked[i]);}
+    }
     for(int i=0;i<CP_SOC_SPECIES;i++){
         if(i>=4&&!(s->obs_items[i]|s->kills[i]|s->latched[i]|s->resolution[i]|s->first_met[i]))continue;   /* the original four always count */
         hu(&h,(uint32_t)s->obs_items[i]);hu(&h,(uint32_t)s->kills[i]);hu(&h,(uint32_t)s->latched[i]);
@@ -151,7 +157,24 @@ void cp_stage_social_reset(CpStageWorld *w){
 }
 
 /* --- queries --- */
-static int species_of(const CpStageWorld *w,int i){return w->wild[i].species;}
+static int species_of(const CpStageWorld *w,int i){
+    const int sp=w->wild[i].species;
+    assert(sp>=0&&sp<CP_SOC_SPECIES);   /* every per-species table below has CP_SOC_SPECIES rows */
+    return sp;
+}
+/* Per-species preference memory (A208): one byte per species, so 12 species fit with no 64-bit shift. A species or key out of range is a bug
+ * (the old `1ULL<<(sp*8+k)` was undefined for species 8 and up): assert, and ignore the write in a release build. */
+static void pref_mark(CpStageSocial *s,int sp,int k,int liked){
+    assert(sp>=0&&sp<CP_SOC_SPECIES&&k>=0&&k<8);
+    if(sp<0||sp>=CP_SOC_SPECIES||k<0||k>=8)return;
+    s->tested[sp]=(uint8_t)(s->tested[sp]|(1u<<k));
+    if(liked)s->liked[sp]=(uint8_t)(s->liked[sp]|(1u<<k));else s->liked[sp]=(uint8_t)(s->liked[sp]&~(1u<<k));
+}
+int cp_stage_social_pref(const CpStageWorld *w,int species,int k){
+    if(!w||species<0||species>=CP_SOC_SPECIES||k<0||k>=8)return 0;
+    if(!(w->social.tested[species]>>k&1))return 0;
+    return (w->social.liked[species]>>k&1)?1:-1;
+}
 int cp_stage_social_relationship(const CpStageWorld *w,int i){
     const CpStageSocialCreature *c=&w->social.c[i];
     if(c->bonded)return CP_REL_ALLY;
@@ -311,8 +334,7 @@ void cp_stage_social_song_trust(CpStageWorld *w,int i,int judgement){
     const int sp=species_of(w,i),delta=PREF[sp].skill[CP_SOC_SING];
     s->used=1;
     contact(w,i);
-    s->tested|=1ULL<<(sp*8+CP_SOC_SING);
-    if(delta>0)s->liked|=1ULL<<(sp*8+CP_SOC_SING);else s->liked&=~(1ULL<<(sp*8+CP_SOC_SING));
+    pref_mark(s,sp,CP_SOC_SING,delta>0);
     if(delta<=0)return;
     int gain=(delta*(judgement==1?70:40)+50)/100;
     const int moodf=c->mood>=30?150:c->mood>=10?125:100;
@@ -437,7 +459,7 @@ static void apply_skill(CpStageWorld *w,int i,int sk){
     const int roll=next_u32(s)%1000;
     int heckler=0;
     for(int j=0;j<w->setup.n;j++)
-        if(j!=i&&HECKLER[w->wild[j].species]&&!is_dead(&w->wild[j])&&dist2(&w->wild[j],&w->wild[i])<HERALD_RANGE)heckler=1;
+        if(j!=i&&HECKLER[species_of(w,j)]&&!is_dead(&w->wild[j])&&dist2(&w->wild[j],&w->wild[i])<HERALD_RANGE)heckler=1;
     if(heckler&&roll<HECKLE_PERMILLE){
         add_mood(c,-5);
         s->stagger=STAGGER_TICKS;
@@ -446,8 +468,7 @@ static void apply_skill(CpStageWorld *w,int i,int sk){
         return;
     }
     const int delta=PREF[sp].skill[sk];
-    s->tested|=1ULL<<(sp*8+sk);
-    if(delta>0)s->liked|=1ULL<<(sp*8+sk);else s->liked&=~(1ULL<<(sp*8+sk));
+    pref_mark(s,sp,sk,delta>0);
     int gain,mult=100;
     if(delta<=0)gain=delta;
     else{
@@ -486,8 +507,7 @@ static void apply_gift(CpStageWorld *w,int i,int item){
     CpStageSocialCreature *c=&s->c[i];
     const int sp=species_of(w,i),delta=PREF[sp].gift[item];
     s->items[item]--;
-    s->tested|=1ULL<<(sp*8+4+item);
-    if(delta>0)s->liked|=1ULL<<(sp*8+4+item);else s->liked&=~(1ULL<<(sp*8+4+item));
+    pref_mark(s,sp,4+item,delta>0);
     contact(w,i);
     int calm=0;
     if(item==CP_ITEM_MEAT&&HERBIVORE[sp]){
@@ -829,12 +849,12 @@ int cp_stage_social_creature_json(const CpStageWorld *w,int i,char *out,size_t c
        mood_label(c->mood),c->mood,cp_stage_social_beat_in(w,i),cp_stage_social_hostile(w,i)?"true":"false",c->calm_ticks>0?"true":"false",c->leave_ticks>0?"true":"false",refuses(w,i)?"true":"false");
     bp(&b,",\"known_likes\":[");
     int n=0;
-    for(int k=0;k<8;k++)if((s->tested&(1ULL<<(sp*8+k)))&&(s->liked&(1ULL<<(sp*8+k)))){
+    for(int k=0;k<8;k++)if(cp_stage_social_pref(w,sp,k)>0){
         bp(&b,"%s\"%s\"",n++?",":"",k<4?CP_STAGE_SKILLS[k].name:CP_STAGE_ITEM_NAMES[k-4]);
     }
     bp(&b,"],\"known_dislikes\":[");
     n=0;
-    for(int k=0;k<8;k++)if((s->tested&(1ULL<<(sp*8+k)))&&!(s->liked&(1ULL<<(sp*8+k)))){
+    for(int k=0;k<8;k++)if(cp_stage_social_pref(w,sp,k)<0){
         bp(&b,"%s\"%s\"",n++?",":"",k<4?CP_STAGE_SKILLS[k].name:CP_STAGE_ITEM_NAMES[k-4]);
     }
     bp(&b,"]");

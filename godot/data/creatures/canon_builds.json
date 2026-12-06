@@ -1,0 +1,354 @@
+{
+  "schema": "cpore.canon-builds/1",
+  "radius_metric": "half the largest horizontal body-mesh AABB span, excluding appendages",
+  "scale_status": "starting values: lore has no numeric dimensions",
+  "creatures": [
+    {
+      "id": "vinagron",
+      "radius_cm": 65,
+      "size_basis": "starting interpretation of lore body; owner canon-card test pending",
+      "palette": [
+        "#302b28",
+        "#14171a",
+        "#c8b994"
+      ],
+      "habitat": "#80705b",
+      "approximations": [
+        "Sensory front legs use paired antennae; four walking legs retained.",
+        "Tail-cap trompa supplies the rear-facing nozzle; nearby sac_spitter suggests the gland (its body mount points forward). No vinegar-specific organ.",
+        "Round spine plus plates suggests a flattened ridged hide."
+      ],
+      "parts": [
+        "fauces",
+        "ojo",
+        "pata",
+        "antena",
+        "sac_spitter",
+        "placa",
+        "trompa"
+      ],
+      "lore": "lore/creatures/vinagron.json"
+    },
+    {
+      "id": "odrero",
+      "radius_cm": 100,
+      "size_basis": "starting interpretation of lore body; owner canon-card test pending",
+      "palette": [
+        "#9b896b",
+        "#665744",
+        "#e5ddc8"
+      ],
+      "habitat": "#80705b",
+      "approximations": [
+        "Swollen spine represents the water bladder; no functional water sac.",
+        "Mottled skin suggests salt crust; elastic folds are not modelled."
+      ],
+      "parts": [
+        "romo",
+        "ojo",
+        "pezuna",
+        "oreja"
+      ],
+      "lore": "lore/creatures/odrero.json"
+    },
+    {
+      "id": "trampero",
+      "radius_cm": 80,
+      "size_basis": "starting interpretation of lore body; owner canon-card test pending",
+      "palette": [
+        "#82786b",
+        "#494640",
+        "#c0b59b"
+      ],
+      "habitat": "#80705b",
+      "approximations": [
+        "Upturned pinzas approximate emergent pit jaws; no everting jaw.",
+        "Dorsal placa is the mineralised shield. Pit and burial are habitat behaviour, not genome geometry."
+      ],
+      "parts": [
+        "pinzas",
+        "ojo",
+        "pata",
+        "placa",
+        "excavadora"
+      ],
+      "lore": "lore/creatures/trampero.json"
+    },
+    {
+      "id": "saltarroca",
+      "radius_cm": 80,
+      "size_basis": "starting interpretation of lore body; owner canon-card test pending",
+      "palette": [
+        "#898579",
+        "#55564f",
+        "#c4bcaa"
+      ],
+      "habitat": "#776b5e",
+      "approximations": [
+        "Wide pezuna pairs suggest padded keratin-rimmed feet; no bespoke cliff pad.",
+        "Spring action and throat pouch are not encoded as new organs."
+      ],
+      "parts": [
+        "romo",
+        "ojo",
+        "pezuna",
+        "oreja"
+      ],
+      "lore": "lore/creatures/saltarroca.json"
+    },
+    {
+      "id": "hondero",
+      "radius_cm": 75,
+      "size_basis": "starting interpretation of lore body; owner canon-card test pending",
+      "palette": [
+        "#827567",
+        "#363431",
+        "#ad8a72"
+      ],
+      "habitat": "#776b5e",
+      "approximations": [
+        "Existing grasping arms provide the long forelimbs; no rock is fused into the body.",
+        "Mottling suggests the dark saddle and red leaf rub; no fixed regional stain."
+      ],
+      "parts": [
+        "romo",
+        "ojo",
+        "pata",
+        "arm_grasper",
+        "oreja"
+      ],
+      "lore": "lore/creatures/hondero.json"
+    },
+    {
+      "id": "aguijon",
+      "radius_cm": 55,
+      "size_basis": "starting interpretation of lore body; owner canon-card test pending",
+      "palette": [
+        "#646c3a",
+        "#343b24",
+        "#b5a16a"
+      ],
+      "habitat": "#384c34",
+      "approximations": [
+        "Thin tube with lateral fins suggests a flat dead leaf.",
+        "Aguijon supplies the needle; sac_spitter suggests its venom bulb, without venom mechanics."
+      ],
+      "parts": [
+        "aguijon",
+        "sac_spitter",
+        "fauces",
+        "ojo",
+        "aleta"
+      ],
+      "lore": "lore/creatures/aguijon.json"
+    },
+    {
+      "id": "atalaya",
+      "radius_cm": 230,
+      "size_basis": "starting interpretation of lore body; owner canon-card test pending",
+      "palette": [
+        "#92918c",
+        "#666b6b",
+        "#c4bfb1"
+      ],
+      "habitat": "#667577",
+      "approximations": [
+        "Thick pezuna columns approximate broad tendon-sprung pads; no new anchor-hoof part."
+      ],
+      "parts": [
+        "romo",
+        "ojo",
+        "pezuna",
+        "oreja"
+      ],
+      "lore": "lore/creatures/atalaya.json"
+    },
+    {
+      "id": "aceitera",
+      "radius_cm": 60,
+      "size_basis": "starting interpretation of lore body; owner canon-card test pending",
+      "palette": [
+        "#343b3c",
+        "#191e23",
+        "#b6ad91"
+      ],
+      "habitat": "#667577",
+      "approximations": [
+        "Pico approximates the broad serrated comb bill.",
+        "Folded wing_glider pair suggests stiff oily wings; no feather plumage.",
+        "Sac_spitter suggests neck oil stores; no vomited-oil mechanic."
+      ],
+      "parts": [
+        "pico",
+        "ojo",
+        "zanca",
+        "wing_glider",
+        "sac_spitter"
+      ],
+      "lore": "lore/creatures/aceitera.json"
+    },
+    {
+      "id": "lanudo",
+      "radius_cm": 100,
+      "size_basis": "starting interpretation of lore body; owner canon-card test pending",
+      "palette": [
+        "#bcb39e",
+        "#73695c",
+        "#e4dfcf"
+      ],
+      "habitat": "#7b8587",
+      "approximations": [
+        "Dense short tendril growth approximates wool; no hair shader or seasonal shedding.",
+        "Bulky spine suggests back fat. Forward-tilted cuerno pair supplies snow-rake horns."
+      ],
+      "parts": [
+        "romo",
+        "ojo",
+        "pezuna",
+        "cuerno",
+        "oreja"
+      ],
+      "lore": "lore/creatures/lanudo.json"
+    },
+    {
+      "id": "cierzo",
+      "radius_cm": 120,
+      "size_basis": "starting interpretation of lore body; owner canon-card test pending",
+      "palette": [
+        "#c8d3d5",
+        "#647783",
+        "#eef2e7"
+      ],
+      "habitat": "#7b8587",
+      "approximations": [
+        "Sac_spitter stands in for the legendary cryo gland; no frost VFX or ice bridge.",
+        "Pua ridge suggests pale crystals. Short tendrils suggest dense fur; zanca feet lack fur pads."
+      ],
+      "parts": [
+        "fauces",
+        "ojo",
+        "zanca",
+        "sac_spitter",
+        "pua"
+      ],
+      "lore": "lore/creatures/cierzo.json"
+    },
+    {
+      "id": "tizon",
+      "radius_cm": 300,
+      "size_basis": "starting interpretation of lore body; owner canon-card test pending",
+      "palette": [
+        "#d2c292",
+        "#a95e40",
+        "#ece0b2"
+      ],
+      "habitat": "#4e4b40",
+      "approximations": [
+        "Tail-cap trompa supplies the rear-facing nozzle; nearby fire_gland suggests the hot chamber (its body mount points forward).",
+        "Sac_spitter approximates the dorsal oil store; no sulfur film, mixing chamber or pulsing red veins.",
+        "Mottled tube is the slug mantle; plates suggest cracked crust."
+      ],
+      "parts": [
+        "romo",
+        "ojo",
+        "fire_gland",
+        "sac_spitter",
+        "placa",
+        "trompa"
+      ],
+      "lore": "lore/creatures/tizon.json"
+    },
+    {
+      "id": "arponera",
+      "radius_cm": 65,
+      "size_basis": "starting interpretation of lore body; owner canon-card test pending",
+      "palette": [
+        "#4d665e",
+        "#252e31",
+        "#a2bfc7"
+      ],
+      "habitat": "#345853",
+      "approximations": [
+        "Trompa plus tilted pua approximate proboscis and harpoon tooth; no firing tether.",
+        "Cuerno plus placa suggest a cone shell, not a spiral shell.",
+        "Lure_lantern is present, but its shared glow material is not a dedicated blue neck light."
+      ],
+      "parts": [
+        "trompa",
+        "ojo",
+        "cuerno",
+        "placa",
+        "pua",
+        "lure_lantern"
+      ],
+      "lore": "lore/creatures/arponera.json"
+    },
+    {
+      "id": "tragarenas",
+      "radius_cm": 1200,
+      "size_basis": "starting interpretation of lore body; owner canon-card test pending",
+      "palette": [
+        "#bba176",
+        "#70634e",
+        "#e3cea2"
+      ],
+      "habitat": "#a78c64",
+      "approximations": [
+        "Long 9-node tube approximates the giant worm; no segmentation or peristaltic gameplay.",
+        "Fauces with circumferential pua approximate the everting spine ring.",
+        "Paired antennae approximate papillae rings; body is shown exposed, not buried."
+      ],
+      "parts": [
+        "fauces",
+        "pua",
+        "antena"
+      ],
+      "lore": "lore/creatures/tragarenas.json"
+    },
+    {
+      "id": "globo",
+      "radius_cm": 250,
+      "size_basis": "starting interpretation of lore body; owner canon-card test pending",
+      "palette": [
+        "#bcd9cd",
+        "#789da6",
+        "#f0e2c6"
+      ],
+      "habitat": "#879ea7",
+      "approximations": [
+        "Vertical pear-shaped spine approximates the gas bladder; shared skin is opaque, not translucent.",
+        "Mirrored bilateral growth approximates biradial tentacles and fused zooids. Tendrils capped at 2.4 m by creator format.",
+        "No gas buoyancy or rider lifting is granted by this genome."
+      ],
+      "parts": [
+        "bulbo",
+        "trompa"
+      ],
+      "lore": "lore/creatures/globo.json"
+    },
+    {
+      "id": "tejedora",
+      "radius_cm": 90,
+      "size_basis": "starting interpretation of lore body; owner canon-card test pending",
+      "palette": [
+        "#62594b",
+        "#302f2b",
+        "#a89b77"
+      ],
+      "habitat": "#384c34",
+      "approximations": [
+        "Four mirrored zanca pairs supply eight stilt legs; no specialised spider tarsi or wrapping joints.",
+        "Rear sac_spitter stands in for the silk gland; no web is generated.",
+        "Antennae approximate sensory bristles."
+      ],
+      "parts": [
+        "pinzas",
+        "ojo",
+        "zanca",
+        "sac_spitter",
+        "antena"
+      ],
+      "lore": "lore/creatures/tejedora.json"
+    }
+  ]
+}
