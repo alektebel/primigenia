@@ -2682,5 +2682,2394 @@
     }
    }
   ]
+ },
+ {
+  "id": "A41",
+  "date": "2026-11-22",
+  "title": "w11-alpine closed; shallows seaweeds",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A41.1",
+    "text": "The w11-alpine branch is closed and kept for reference; alpine terrain returns later as its own task.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A41.2",
+    "text": "The shallows seaweeds drifting_ash and pozo_de_agua may grow on sea cells.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A42",
+  "date": "2026-11-22",
+  "title": "Starter B's move styles",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A42.1",
+    "text": "Starter B's calm walk is a diagonal walk / sprawl (low body, diagonal steps, spine wave).",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/locomotion/loco_gait.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/locomotion/test/run_tests.gd",
+     "note": "styles have their own test in the suite"
+    }
+   },
+   {
+    "id": "A42.2",
+    "text": "Starter B sneaks up on prey with a slinky stalk (low, smooth, long reach, quiet feet).",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A42.3",
+    "text": "Starter B uses a canter in the middle speed band and a rotary gallop at full speed.",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A42.4",
+    "text": "Other bodies keep the Froude gait defaults until the owner picks styles for them.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A43",
+  "date": "2026-11-22",
+  "title": "Move styles, round 2",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A43.1",
+    "text": "Starter B defaults to the A42 port style, with longer-lower available as an option.",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/devtools/tuning/option_defs.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A43.2",
+    "text": "Two-legged bodies use the bouncier style.",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/locomotion/loco_gait.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A43.3",
+    "text": "Asymmetric or impossible bodies, and other bodies until picked, use the A42 port style.",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A44",
+  "date": "2026-11-22",
+  "title": "Starter B walks at its physical speed",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A54",
+   "A137"
+  ],
+  "rules": [
+   {
+    "id": "A44.1",
+    "text": "Speed follows body size with no special case for the player.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A44.2",
+    "text": "Starter B (body r about 0.85 m) walks at about 1.1 m/s with calm legs at about 1.1-1.3 steps/s.",
+    "area": "motion",
+    "kind": "number",
+    "status": "replaced",
+    "replaced_by": [
+     "A137.5"
+    ],
+    "values": {
+     "starter_b_radius_m": "~0.85",
+     "walk_m_s": "~1.1",
+     "calm_steps_per_s": "1.1-1.3"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A44.3",
+    "text": "Starter B runs at about 2.9 m/s.",
+    "area": "motion",
+    "kind": "number",
+    "status": "replaced",
+    "replaced_by": [
+     "A54.9"
+    ],
+    "values": {
+     "run_m_s": "~2.9"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A44.4",
+    "text": "The 2 m/s walk of A39 applies to a hero-sized body (r 3 m).",
+    "area": "motion",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "hero_radius_m": 3
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A45",
+  "date": "2026-11-22",
+  "title": "Radial-body movement picks",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A45.1",
+    "text": "Five-arm radial bodies move with \"leading arm\" or \"rotating lead\".",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A46",
+  "date": "2026-11-22",
+  "title": "Trilateral movement pick",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A46.1",
+    "text": "Three-fold symmetric bodies use \"lead-leg switch\": the leg pointing toward travel leads and the lead passes to another leg instead of the body turning.",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A47",
+  "date": "2026-11-22",
+  "title": "Two-headed mirror body pick",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A47.1",
+    "text": "Bodies with a head at both ends move with the caterpillar wave and either end can lead without turning around.",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A48",
+  "date": "2026-11-22",
+  "title": "Chiral helix body pick",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A48.1",
+    "text": "Chiral helix bodies move with a retrograde metachronal wave front to rear; screw-roll is not used.",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A49",
+  "date": "2026-11-22",
+  "title": "Snake body moves",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A49.1",
+    "text": "Snake bodies use serpentine for normal travel, rectilinear for slow travel and stalking, and concertina for tight spaces and climbing.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A49.2",
+    "text": "Sidewinding is an optional move the player or species opts into, never the default.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A50",
+  "date": "2026-11-22",
+  "title": "Earthworm moves",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A50.1",
+    "text": "Earthworm peristalsis uses 1 wave slow, 2 normal, 3 fast.",
+    "area": "motion",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "waves_slow": 1,
+     "waves_normal": 2,
+     "waves_fast": 3
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A50.2",
+    "text": "Burrow-dive is the earthworm move for soft soil.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A51",
+  "date": "2026-11-22",
+  "title": "Inchworm moves",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A51.1",
+    "text": "Inchworms use loop-step for normal travel, fast looper when running, deep loop for climbing and steps, and the pole-vault flip as a burst or escape move.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A52",
+  "date": "2026-11-22",
+  "title": "Remaining round-3 bodies",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A52.1",
+    "text": "Slugs use direct pedal waves (normal) and loping (fast).",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A52.2",
+    "text": "Eels on land use the wide S (normal), narrow fast S (fast) and coil-and-jump as a burst.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A52.3",
+    "text": "Two-legged snakes use \"legs assist\": legs plant at the bend apexes.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A53",
+  "date": "2026-11-22",
+  "title": "Round-4 picks",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A53.1",
+    "text": "Radial bodies may also use \"lead hand-over\", joining \"leading arm\" and \"rotating lead\".",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A53.2",
+    "text": "The octopus belongs in the water and moves the way real octopuses do.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A54",
+  "date": "2026-11-22",
+  "title": "Creature-stage feedback after play",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A164"
+  ],
+  "rules": [
+   {
+    "id": "A54.1",
+    "text": "The default camera distance is the close band (Z_CHASE 0).",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "z_chase": 0
+    },
+    "source": [
+     "godot/game/player/chase_camera.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/test_camera.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A54.2",
+    "text": "Starter B's shoulders do not look detached: a dome closes the open limb root inside the torso.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/creature/creature_parts.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A54.3",
+    "text": "The knee bends about a rest hinge axis and never flips.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/creature/creature_leg_chain.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A54.4",
+    "text": "Feet lie on the ground and the controller's toe is the mesh's toe.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/play_test.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A54.5",
+    "text": "Start and stop use C accel 7, brake 7, ease 0.45 and pivot 3.7 rad/s, with a launch lean and an underdamped stop.",
+    "area": "motion",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "accel": 7,
+     "brake": 7,
+     "ease": 0.45,
+     "pivot_rad_s": 3.7
+    },
+    "source": [
+     "core/src/steer.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_world.c",
+     "note": "asserts the softer start (t90, ease .45)"
+    }
+   },
+   {
+    "id": "A54.6",
+    "text": "Digging works anywhere dry: 2 s on soft ground, 3.5 s hard, 5 s rock; only water refuses.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "dig_soft_s": 2,
+     "dig_hard_s": 3.5,
+     "dig_rock_s": 5
+    },
+    "source": [
+     "core/src/stage_dig.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_first_quest.c",
+     "note": "dig ticks 20/35/50"
+    }
+   },
+   {
+    "id": "A54.7",
+    "text": "There is no dig button on screen: X digs, a progress ring shows while digging, and an \"X: dig\" hint shows only the first time.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/ui/dig_chip.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/tests/ui_test.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A54.8",
+    "text": "The run Froude number (sprint_k) is 2.2.",
+    "area": "motion",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "run_froude": 2.2
+    },
+    "source": [
+     "core/include/cpore/world.h"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/feel_test.gd",
+     "note": "sprint top speed 6.02 m/s at Fr 2.2"
+    }
+   },
+   {
+    "id": "A54.9",
+    "text": "Starter B runs at about 3.2 m/s.",
+    "area": "motion",
+    "kind": "number",
+    "status": "replaced",
+    "replaced_by": [
+     "A164.3"
+    ],
+    "values": {
+     "starter_b_run_m_s": "~3.2"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A54.10",
+    "text": "Camera speed cues (follow lag, wider fov, longer boom) are on by default at a gallop.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/test_camera.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A54.11",
+    "text": "The wing and fossil beds still decide what digging finds.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A55",
+  "date": "2026-11-22",
+  "title": "Octopus movement set",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A55.1",
+    "text": "The octopus keeps the 23 documented movement modes plus lazy umbrella; the 11 partly documented and other 13 speculative modes are dropped.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "kept_documented": 23
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "modes listed in DESIGN A55"
+    }
+   },
+   {
+    "id": "A55.2",
+    "text": "The octopus is a water creature; its land moves are a clumsy out-of-water fallback.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A56",
+  "date": "2026-11-22",
+  "title": "Starter B flight picks",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A56.1",
+    "text": "Starter B cruises with flap-glide (flap bursts until fast, then glide until slow).",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/game/player/flight_mode.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/test_flight.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A56.2",
+    "text": "Starter B turns in flight with a wingover.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/test_flight.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A56.3",
+    "text": "Starter B lands with a flare and stall touchdown.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/game/player/flight_test.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A56.4",
+    "text": "Starter B cannot hover.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A57",
+  "date": "2026-11-22",
+  "title": "Hatchling flight picks",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A57.1",
+    "text": "The hatchling turns with a wingover and lands with a running landing.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/game/player/flight_mode.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/test_flight.gd",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A58",
+  "date": "2026-11-23",
+  "title": "Arms are used, not cosmetic",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A58.1",
+    "text": "A creature with arms attacks with them, grabs food with them and brings it to the mouth.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker C5"
+    }
+   },
+   {
+    "id": "A58.2",
+    "text": "The grab type follows the part: hand grip and pinch, tentacle wrap and sucker, pincer clamp, talon foot grab, raptorial strike-and-hold, trunk or prehensile tail coil.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A58.3",
+    "text": "Arms that reach the ground walk; other arms swing and strike.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A58.4",
+    "text": "Attack and befriend verbs get visible per-body animations.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A59",
+  "date": "2026-11-23",
+  "title": "Slope grip follows adaptations; flying wildlife",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A59.1",
+    "text": "Every creature, the player included, has a grip slope limit set by its parts and body plan; above it, it slides and falls with fall damage.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/steer.c",
+     "core/include/cpore/steer.h"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_run_fall.c",
+     "note": "also tests/test_steer.c"
+    }
+   },
+   {
+    "id": "A59.2",
+    "text": "Claws, sticky or suckered feet, many legs, a sprawling low body, ground-reaching arms, a prehensile tail and rock pads raise the grip limit.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/test_grip.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A59.3",
+    "text": "The grip limit is shown in the editor's abilities.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "godot/studio/tests/test_studio.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A59.4",
+    "text": "The world has flying creatures: first ambient fliers using the owner's flight picks, then real flying species in C.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/game/island/fliers/flier_flock.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/test_fliers.gd",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A60",
+  "date": "2026-11-23",
+  "title": "How action animations are designed",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A60.1",
+    "text": "Action animations are made in order: attack and grab-and-eat, then befriend, then intimidate and observe.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A60.2",
+    "text": "Action animations are real mechanics exaggerated for readability, so every hit and grab reads from the game camera.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A60.3",
+    "text": "With arms, the arms grab and hold while the mouth bites; club arms strike alone; armless creatures use mouth, head, feet and tail.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A60.4",
+    "text": "Action timing scales with size: small bodies strike in about 0.3 s, big ones wind up about 0.8-1 s, with hit-pause and target flinch.",
+    "area": "look",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "small_strike_s": "~0.3",
+     "big_windup_s": "~0.8-1"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A61",
+  "date": "2026-11-23",
+  "title": "Repertoire rule",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A156"
+  ],
+  "rules": [
+   {
+    "id": "A61.1",
+    "text": "The player starts with 4 attacks and 4 social actions.",
+    "area": "combat",
+    "kind": "number",
+    "status": "replaced",
+    "replaced_by": [
+     "A156.2"
+    ],
+    "values": {
+     "start_attacks": 4,
+     "start_social": 4
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A61.2",
+    "text": "Later the player picks 4 attacks and 4 social actions from everything their organs and skills unlock.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "picked_attacks": 4,
+     "picked_social": 4
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A62",
+  "date": "2026-11-23",
+  "title": "Repertoire answers",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A156"
+  ],
+  "rules": [
+   {
+    "id": "A62.1",
+    "text": "Dodge is a universal key that takes no slot.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A62.2",
+    "text": "The starting slots are peck/bite, pounce, acid spit and roar.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A156.2"
+    ],
+    "values": {},
+    "source": [
+     "core/include/cpore/combat.h"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/starter_b_kit.gd",
+     "note": "also click_peck_test.gd"
+    }
+   },
+   {
+    "id": "A62.3",
+    "text": "In v1 moves unlock through organs and recipes only (no skill unlocks).",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A62.4",
+    "text": "Each species has a favourite gesture and a befriend condition (such as night only, bring food, defend it, approach slowly, repeat its call).",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A62.5",
+    "text": "Signature attacks are inspired by real animals.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A63",
+  "date": "2026-11-23",
+  "title": "Starter B bite pick",
+  "status": "replaced",
+  "replaced_by": [
+   "A64"
+  ],
+  "rules": [
+   {
+    "id": "A63.1",
+    "text": "Starter B's bite is the lunge-bite (body drives from the hind legs, front legs brace).",
+    "area": "combat",
+    "kind": "taste",
+    "status": "replaced",
+    "replaced_by": [
+     "A64.1"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A64",
+  "date": "2026-11-23",
+  "title": "Starter B bite, final",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A64.1",
+    "text": "Starter B's bite is the lunge + peck hybrid (body lunge, neck cocked in a low S, head whips forward the last 15 cm).",
+    "area": "combat",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/actions/data/bite.json"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A64.2",
+    "text": "Pressing bite again within the window chains a quick peck on the knocked prey.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/actions/data/peck_chain.json"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/actions/test/run_tests.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A64.3",
+    "text": "Melee hits share impact effects scaled by body size: hit-pause, flinch, knockback, dust, camera shake.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/actions/impact_fx.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/actions/test/run_tests.gd",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A65",
+  "date": "2026-11-23",
+  "title": "Eat by clicking; peck is a galloping strike",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A65.1",
+    "text": "Clicking an edible body makes the creature go there and eat it; the R verb stays as an alternative.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/game/stage/stage_ui.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/click_peck_test.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A65.2",
+    "text": "The peck is a galloping strike that deals damage on contact as the creature runs into or through the target and needs space to build speed.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/combat.c",
+     "godot/actions/data/peck.json"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_combat.c",
+     "note": ""
+    }
+   },
+   {
+    "id": "A65.3",
+    "text": "The A64 lunge + peck bite stays the standing bite.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_combat.c",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A66",
+  "date": "2026-11-23",
+  "title": "Slope grip starting values",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A66.1",
+    "text": "A plain body grips up to 51.6 degrees.",
+    "area": "motion",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "plain_grip_deg": 51.6
+    },
+    "source": [
+     "core/src/steer.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_run_fall.c",
+     "note": "plain 51.6 slides on 55 degrees"
+    }
+   },
+   {
+    "id": "A66.2",
+    "text": "Claws add 10 degrees, many legs add 8, low sprawl adds 5; suckers and adhesion hold 75-80 degrees.",
+    "area": "motion",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "claws_deg": "+10",
+     "many_legs_deg": "+8",
+     "low_sprawl_deg": "+5",
+     "suckers_deg": "75-80"
+    },
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_run_fall.c",
+     "note": "claws 61.6 and suckers 75 asserted"
+    }
+   },
+   {
+    "id": "A66.3",
+    "text": "Heavy bodies (radius over 3 m) lose 5 degrees of grip.",
+    "area": "motion",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "heavy_radius_m": 3,
+     "heavy_deg": -5
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A66.4",
+    "text": "There is no hoof penalty until a substrate map exists.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A67",
+  "date": "2026-11-23",
+  "title": "Pounce picks",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A67.1",
+    "text": "The pounce move is the cat pounce (crouch-stalk freeze, arcing leap, pin).",
+    "area": "combat",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/actions/data/pounce.json"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A67.2",
+    "text": "The low dash-tackle is the look of the galloping peck charge.",
+    "area": "combat",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/actions/data/bite_far.json"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A68",
+  "date": "2026-11-23",
+  "title": "Roar picks",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A68.1",
+    "text": "The roar move is the rear-up roar: fear within 4 m, stops a charge.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "roar_fear_m": 4
+    },
+    "source": [
+     "godot/actions/data/roar_move.json"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A68.2",
+    "text": "The low threat bellow is the intimidate verb (I).",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A69",
+  "date": "2026-11-23",
+  "title": "All four acid spits kept",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A69.1",
+    "text": "The cobra jet is the starting acid spit; holding the key charges a glob.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/combat.c"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A69.2",
+    "text": "The llama lob is unlocked by a bigger spit gland and the spray burst by a wide-mouth or cheek-pouch part.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A69.3",
+    "text": "Spit damage lands when the projectile arrives, not at a fixed tick.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/combat.c",
+     "godot/actions/action_layer.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A70",
+  "date": "2026-11-23",
+  "title": "Hop-hop-pounce as a minor option",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A70.1",
+    "text": "Hop-hop-pounce is a later unlock or a far pounce variant (target more than 4 m away), not a starting move.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "far_m": 4
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A71",
+  "date": "2026-11-23",
+  "title": "Bite timing stays fast",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A71.1",
+    "text": "The in-game bite lands 0.3 s after the press (C bite 3/1/2 ticks); the 0.76 s lab version is not used.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "bite_land_s": 0.3,
+     "windup_ticks": 3,
+     "active_ticks": 1,
+     "recovery_ticks": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A71.2",
+    "text": "Melee hit-pause is 60-90 ms by size, from the shared impact effects.",
+    "area": "look",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "hit_pause_ms": "60-90"
+    },
+    "source": [
+     "godot/actions/impact_fx.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A71.3",
+    "text": "The galloping peck is 3/3/3 ticks, 4.5 m run, 14 damage, 6 s cooldown; inside 2.5 m it is the standing bite; a chain jab follows within 7 ticks.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "peck_ticks": "3/3/3",
+     "run_m": 4.5,
+     "damage": 14,
+     "cooldown_s": 6,
+     "standing_bite_m": 2.5,
+     "chain_ticks": 7
+    },
+    "source": [
+     "core/src/combat.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_combat.c",
+     "note": "test cites A65/A64 for the same peck"
+    }
+   },
+   {
+    "id": "A71.4",
+    "text": "Click-to-eat covers carcasses only (fruit and plants have no C eat order yet).",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A72",
+  "date": "2026-11-23",
+  "title": "Context-adaptive attacks",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A72.1",
+    "text": "Head, neck and throat attacks play as a layer over the current gait instead of stopping the creature.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/actions/action_layer.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A72.2",
+    "text": "One bite button chooses by distance: close lunge + peck, 3-5 m cat pounce, 5-20 m charge, already galloping bite on the run.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "pounce_band_m": "3-5",
+     "charge_band_m": "5-20"
+    },
+    "source": [
+     "core/src/combat.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_combat.c",
+     "note": "A72/A74 bands"
+    }
+   },
+   {
+    "id": "A72.3",
+    "text": "One spit button chooses by distance: close or mid cobra jet, far llama lob, galloping a parting shot.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_combat.c",
+     "note": ""
+    }
+   },
+   {
+    "id": "A72.4",
+    "text": "Speed adds damage and knockback, at the cost of overshoot, wider turns and exposure on a miss.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_combat.c",
+     "note": ""
+    }
+   },
+   {
+    "id": "A72.5",
+    "text": "Projectiles lead moving targets.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_combat.c",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A73",
+  "date": "2026-11-23",
+  "title": "Editor exit and hatching",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A73.1",
+    "text": "A new part's default size is (local spine radius / 0.4)^0.85 times a category factor (details 0.7, arms 0.9), clamped to the genome limits 0.1-2.2.",
+    "area": "creator",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "spine_radius_ref": 0.4,
+     "exponent": 0.85,
+     "details_factor": 0.7,
+     "arms_factor": 0.9,
+     "size_min": 0.1,
+     "size_max": 2.2
+    },
+    "source": [
+     "godot/studio/model.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/studio/tests/test_studio.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A73.2",
+    "text": "The wheel scaling floor is 0.1.",
+    "area": "creator",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "wheel_floor": 0.1
+    },
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "godot/studio/tests/test_interaction.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A73.3",
+    "text": "The editor has a primary Done (\"Hecho, volver al nido\") button and a Cancel button; Enter is Done and Esc is Cancel, with an in-game confirm panel when there are changes.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/studio/ui/studio.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/editor_exit_test.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A73.4",
+    "text": "Free changes (paint, layout) apply on Done; a change that needs Evolve asks for the DNA price first.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A73.5",
+    "text": "Leaving the editor with a changed body plays a hatch sequence of about 3.6 s while stage.paused keeps the sim still; any key or click skips it and headless runs skip it.",
+    "area": "look",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "hatch_s": "~3.6"
+    },
+    "source": [
+     "godot/game/stage/hatch_sequence.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/editor_exit_test.gd",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A74",
+  "date": "2026-11-23",
+  "title": "Context attack picks",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A74.1",
+    "text": "Bite: standing lunge + peck, walking bite on the move, galloping snap at the neck in passing, far charge (embestida).",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/actions/data/bite_gallop.json",
+     "godot/actions/data/bite_far.json"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_combat.c",
+     "note": ""
+    }
+   },
+   {
+    "id": "A74.2",
+    "text": "Pounce: standing cat pounce, walking gather then leap, galloping leap from the gallop, far run in and leap at 4 m.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "far_leap_m": 4
+    },
+    "source": [
+     "godot/actions/data/pounce_far.json"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A74.3",
+    "text": "Spit: standing cobra jet, walking jet on the move, galloping sideways parting shot, far llama lob.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/actions/data/spit_far.json"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A74.4",
+    "text": "Roar: standing rear-up, walking bellow on the move, galloping bellow on the run, far run in, plant and rear up.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/actions/data/roar_move_far.json"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A75",
+  "date": "2026-11-23",
+  "title": "Second set of context attack picks",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A75.1",
+    "text": "The A74 attack set is the default.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/combat.c"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A75.2",
+    "text": "The glob, charged glob and charged lob are the hold versions of spit.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/actions/data/spit_glob.json"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A75.3",
+    "text": "The other B options are variants unlocked by organs or skills or chosen per creature in the editor's move panel.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/actions/data/bite_walk_b.json"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A75.4",
+    "text": "An F10 option \"attack set A/B\" switches between the sets for testing.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/devtools/tuning/option_defs.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A76",
+  "date": "2026-11-23",
+  "title": "Next steps: befriend study, camera",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A76.1",
+    "text": "After the befriend animation study, the camera (T4: never hidden by terrain or props, no snaps) is the next single focus.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A77",
+  "date": "2026-11-23",
+  "title": "Befriend picks and the organ rule for pose",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A77.1",
+    "text": "Starter B's social actions are sing = bird trill, dance = bob-and-weave, charm = preen/show-off, pose = crest display.",
+    "area": "social",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A77.2",
+    "text": "Pose is available only with a display organ: crest, extensible crest, frill, sail, wing display or colour-change skin.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A77.3",
+    "text": "Befriend actions evolve with organs.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A78",
+  "date": "2026-11-23",
+  "title": "Social duel approved",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A78.1",
+    "text": "Befriending is a duel as deep as combat, with distance bands, a target mood, call-and-answer chains, social roles, patience and brain-gated social tactics.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A78.2",
+    "text": "Befriending rewards equal those of hunting.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A78.3",
+    "text": "Intelligent species get special charms (play, teaching, tool gifts, shared call language) and remember you.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A78.4",
+    "text": "Some species have easter-egg befriend conditions (only in the dark, a special fruit, defend it from a raid).",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A79",
+  "date": "2026-11-23",
+  "title": "Social duel answers",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A81"
+  ],
+  "rules": [
+   {
+    "id": "A79.1",
+    "text": "More powerful or intelligent species need more trust and punish more mistakes.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A79.2",
+    "text": "Bonding with a smart species needs at least a similar cognitive level (brain organ).",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A79.3",
+    "text": "Herd leaders unlock with brain growth.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A79.4",
+    "text": "A bigger brain unlocks a 2D emotion map with fear-trust on the x axis and calm-excited on the y axis; bonded is the trust-calm corner.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A81.2"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A79.5",
+    "text": "Smarter brains also show a predicted arrow of where each action will push the mood.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A79.6",
+    "text": "Easter-egg befriend conditions are hinted in the field note after observing.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A80",
+  "date": "2026-11-24",
+  "title": "Befriend animations approved; sing shows notes",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A80.1",
+    "text": "Every cell of the befriend labs (befriend.html, befriend_bodies.html) is the base for the port.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A80.2",
+    "text": "Singing shows our own music-note glyphs rising from the mouth, one per trill pulse, fading in about 1 s, tinted by the singer's species colour.",
+    "area": "ui",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "note_fade_s": "~1"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A80.3",
+    "text": "A wrong or out-of-mood song shows dull or broken notes.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
