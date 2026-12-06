@@ -1,0 +1,261 @@
+Command: XDG_DATA_HOME=/tmp/canon-builds-userdata XDG_CONFIG_HOME=/tmp/canon-builds-config LIBGL_ALWAYS_SOFTWARE=1 make godot-test GODOT_CPP=/tmp/canon-builds-godot-cpp
+Exit: 0
+Final nozzle data adjustment subsequently passed the focused canon test (1192 checks, 0 failures).
+
+GODOT_CPP=/tmp/canon-builds-godot-cpp nice -n 10 /home/diego/Desarrollo/cpore-wt/_agent/godot-venv/bin/scons -C godot/extension -j4 \
+  target=template_debug build_profile=/home/diego/Desarrollo/cpore-wt/canon-creatures/godot/extension/build_profile.json
+scons: Entering directory `/home/diego/Desarrollo/cpore-wt/canon-creatures/godot/extension'
+scons: Reading SConscript files ...
+Building for architecture x86_64 on platform linux
+scons: done reading SConscript files.
+scons: Building targets ...
+scons: `/tmp/canon-builds-godot-cpp/bin/libgodot-cpp.linux.template_debug.x86_64.a' is up to date.
+scons: `/home/diego/Desarrollo/cpore-wt/canon-creatures/godot/bin/libcpore.linux.template_debug.x86_64.so' is up to date.
+scons: done building targets.
+nice -n 10 timeout 600 godot --headless --audio-driver Dummy --path godot --import
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Condition "_sock == -1" is true. Returning: FAILED
+   at: _inet_open (drivers/unix/net_socket_unix.cpp:288)
+ERROR: Condition "err != OK" is true. Returning: ERR_CANT_CREATE
+   at: listen (core/io/tcp_server.cpp:56)
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Inicialización del proyecto (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Escaneando la estructura del archivo...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Cargando nombres de clases globales...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verificando GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creando scripts de carga automática...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Inicializando plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Iniciando escaneo de archivos...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Cargando editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Cargando diseño del editor...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Cargando docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+ERROR: Condition "_sock == -1" is true. Returning: FAILED
+   at: _inet_open (drivers/unix/net_socket_unix.cpp:288)
+ERROR: Condition "err != OK" is true. Returning: ERR_CANT_CREATE
+   at: listen (core/io/tcp_server.cpp:56)
+nice -n 10 timeout 900 godot --headless --audio-driver Dummy --path godot --script res://game/tests/run_m0_tests.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CANON vinagron body_radius_cm=68.48 target=65.0 body_height_cm=47.62
+CANON odrero body_radius_cm=99.37 target=100.0 body_height_cm=108.99
+CANON trampero body_radius_cm=77.42 target=80.0 body_height_cm=78.86
+CANON saltarroca body_radius_cm=74.96 target=80.0 body_height_cm=63.01
+CANON hondero body_radius_cm=71.38 target=75.0 body_height_cm=74.31
+CANON aguijon body_radius_cm=52.88 target=55.0 body_height_cm=56.86
+CANON atalaya body_radius_cm=208.69 target=230.0 body_height_cm=516.32
+CANON aceitera body_radius_cm=59.75 target=60.0 body_height_cm=73.61
+CANON lanudo body_radius_cm=98.52 target=100.0 body_height_cm=100.80
+CANON cierzo body_radius_cm=111.00 target=120.0 body_height_cm=119.94
+CANON tizon body_radius_cm=288.85 target=300.0 body_height_cm=181.83
+CANON arponera body_radius_cm=57.05 target=65.0 body_height_cm=85.56
+CANON tragarenas body_radius_cm=1194.86 target=1200.0 body_height_cm=245.60
+CANON globo body_radius_cm=247.59 target=250.0 body_height_cm=912.00
+CANON tejedora body_radius_cm=77.94 target=90.0 body_height_cm=75.95
+  test_canon_builds.gd done in 642 ms
+fl6a seed=1 face_min=77.60 ledge=19.12 goat_grade=0.234 needle_hidden=346/360 open_outside=3 sealed_outside=0 crossings=[(-3.125, -212.5), (0.0, -212.5), (3.125, -212.5)]
+fl6a seed=7 face_min=74.39 ledge=19.96 goat_grade=0.234 needle_hidden=313/360 open_outside=3 sealed_outside=0 crossings=[(-6.25, -212.5), (-3.125, -212.5), (0.0, -212.5)]
+fl6a seed=42 face_min=71.86 ledge=21.17 goat_grade=0.304 needle_hidden=299/360 open_outside=3 sealed_outside=0 crossings=[(-3.125, -212.5), (0.0, -212.5), (3.125, -212.5)]
+  test_first_loop_valley.gd done in 5825 ms
+first_loop site seed=1 kind=grazer nest=(0.0, 0.0) pos=(69.29096, -28.70126) d=75.00 depth=6.96
+first_loop site seed=1 kind=raider nest=(0.0, 0.0) pos=(-57.97578, -47.57949) d=75.00 depth=4.80
+first_loop sites island=greybox seed=1 grazer=(69.29,-28.70,75.00,6.96) raider=(-57.98,-47.58,75.00,4.80) fallback=0
+first_loop geometry seed=1 ms=956 heights=[38.71, 34.62, 35.01, 106.79] depths=[3.6, 6.55, 7.42] pond=35.93
+first_loop site seed=7 kind=grazer nest=(0.0, 0.0) pos=(69.29096, -28.70126) d=75.00 depth=6.67
+first_loop site seed=7 kind=raider nest=(0.0, 0.0) pos=(-55.57133, -50.36692) d=75.00 depth=5.05
+first_loop sites island=greybox seed=7 grazer=(69.29,-28.70,75.00,6.67) raider=(-55.57,-50.37,75.00,5.05) fallback=0
+first_loop geometry seed=7 ms=907 heights=[38.8, 34.87, 35.04, 103.21] depths=[3.94, 7.01, 7.5] pond=36.61
+first_loop site seed=42 kind=grazer nest=(0.0, 0.0) pos=(69.29096, -28.70126) d=75.00 depth=6.60
+first_loop site seed=42 kind=raider nest=(0.0, 0.0) pos=(-57.97578, -47.57949) d=75.00 depth=5.70
+first_loop sites island=greybox seed=42 grazer=(69.29,-28.70,75.00,6.60) raider=(-57.98,-47.58,75.00,5.70) fallback=0
+first_loop geometry seed=42 ms=939 heights=[38.84, 35.09, 34.83, 87.99] depths=[4.19, 7.39, 7.24] pond=37.73
+  test_first_loop.gd done in 4497 ms
+  test_pack_everywhere.gd done in 1185 ms
+  test_terrain.gd done in 13128 ms
+  test_world.gd done in 1400 ms
+  test_field.gd done in 10588 ms
+  test_project.gd done in 0 ms
+  smooth normal vs triangle normal (n=128): median 1.5 p90 6.9 deg
+  derived maps at N=1024: 1985 ms
+  textures at N=1024: 1 ms
+  test_ground.gd done in 2213 ms
+  test_look.gd done in 43 ms
+  test_lod.gd done in 12132 ms
+  test_water.gd done in 1054 ms
+  test_grass.gd done in 1 ms
+  nest triangles: 7768
+  flora low placement 5154 instances in 452.6 ms
+  flora seed 1 { "madre_de_agua": 1, "suspiro": 44, "paja_dulce": 2789, "salvisca": 91, "scree": 586, "pluma_de_sombra": 557, "trenza_de_ribera": 480, "nieblon": 185, "soga_de_dosel": 94, "perlilla": 48, "cancro_madera": 7, "outcrop": 22, "caramillo": 10, "pan_de_humus": 5, "boulder": 8, "velilla": 150, "rodela_de_nieve": 1, "cinta_de_marea": 2, "drifting_ash": 1, "vetirroja": 14, "ceniza_ciega": 1, "hierroflor": 58 }
+  test_flora.gd done in 9980 ms
+  test_paint_tree.gd done in 100 ms
+PAINT_FOREST seed=1 trees=5666 { "P1": 1878, "X1": 99, "B1": 2411, "S1": 1278 } plan_ms=121 chunks=20
+PAINT_FOREST seed=7 trees=5010 { "P1": 1682, "B1": 2137, "S1": 1116, "X1": 75 } plan_ms=115 chunks=20
+PAINT_FOREST seed=42 trees=5319 { "P1": 1752, "X1": 106, "B1": 2224, "S1": 1237 } plan_ms=113 chunks=20
+  test_paint_forest.gd done in 1194 ms
+  radial fauna seed 1: pool (-444.6262, 1221.6), 5 bells, corona cave -1, log ["radial fauna: corona on a tide-pool flat at (-724, -1432), 1457 m from the lowest tidal cave mouth (caves are slope notches)"]
+  radial fauna seed 7: pool (1252.675, 220.8805), 5 bells, corona cave -1, log ["radial fauna: corona on a tide-pool flat at (-1390, -970), 684 m from the lowest tidal cave mouth (caves are slope notches)"]
+  radial fauna seed 42: pool (890.9545, -885.9545), 5 bells, corona cave -1, log ["radial fauna: corona on a tide-pool flat at (-622, -1348), 494 m from the lowest tidal cave mouth (caves are slope notches)"]
+  test_radial_fauna.gd done in 33336 ms
+  test_fliers.gd done in 19529 ms
+  test_profile.gd done in 4 ms
+  setup nest (0.0, 0.0) water (0.0, 0.0, 0.0) wild 1
+  player after 300 ticks: 30.6041698455811 -12.0218906402588 err 0 order { "verb": 1, "target": 0, "move": 0, "dir": 0, "sprint": 0, "hx": 0, "hz": 0, "x": 0.0, "z": 0.0 }
+  test_session.gd done in 1169 ms
+  test_input.gd done in 1 ms
+  test_runfall.gd done in 1148 ms
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] run (res://game/tests/test_interp.gd:52)
+       [1] _initialize (res://game/tests/run_m0_tests.gd:91)
+  test_interp.gd done in 119 ms
+  test_camera.gd done in 27858 ms
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:649)
+   GDScript backtrace (most recent call first):
+       [0] occluders (res://game/actors/actor_host.gd:144)
+       [1] run (res://game/tests/test_actors.gd:31)
+       [2] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:649)
+   GDScript backtrace (most recent call first):
+       [0] occluders (res://game/actors/actor_host.gd:144)
+       [1] run (res://game/tests/test_actors.gd:31)
+       [2] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:649)
+   GDScript backtrace (most recent call first):
+       [0] occluders (res://game/actors/actor_host.gd:144)
+       [1] run (res://game/tests/test_actors.gd:31)
+       [2] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:649)
+   GDScript backtrace (most recent call first):
+       [0] occluders (res://game/actors/actor_host.gd:144)
+       [1] run (res://game/tests/test_actors.gd:31)
+       [2] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:649)
+   GDScript backtrace (most recent call first):
+       [0] occluders (res://game/actors/actor_host.gd:144)
+       [1] run (res://game/tests/test_actors.gd:31)
+       [2] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:649)
+   GDScript backtrace (most recent call first):
+       [0] occluders (res://game/actors/actor_host.gd:144)
+       [1] run (res://game/tests/test_actors.gd:31)
+       [2] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:649)
+   GDScript backtrace (most recent call first):
+       [0] occluders (res://game/actors/actor_host.gd:144)
+       [1] run (res://game/tests/test_actors.gd:31)
+       [2] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:649)
+   GDScript backtrace (most recent call first):
+       [0] occluders (res://game/actors/actor_host.gd:144)
+       [1] run (res://game/tests/test_actors.gd:31)
+       [2] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:649)
+   GDScript backtrace (most recent call first):
+       [0] occluders (res://game/actors/actor_host.gd:150)
+       [1] run (res://game/tests/test_actors.gd:31)
+       [2] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:649)
+   GDScript backtrace (most recent call first):
+       [0] occluders (res://game/actors/actor_host.gd:150)
+       [1] run (res://game/tests/test_actors.gd:31)
+       [2] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:649)
+   GDScript backtrace (most recent call first):
+       [0] occluders (res://game/actors/actor_host.gd:150)
+       [1] run (res://game/tests/test_actors.gd:31)
+       [2] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:649)
+   GDScript backtrace (most recent call first):
+       [0] occluders (res://game/actors/actor_host.gd:150)
+       [1] run (res://game/tests/test_actors.gd:31)
+       [2] _initialize (res://game/tests/run_m0_tests.gd:91)
+WARNING: creature module rejected the genome: bad
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _try_module (res://game/actors/actor_host.gd:99)
+         [1] setup (res://game/actors/actor_host.gd:67)
+         [2] run (res://game/tests/test_actors.gd:47)
+         [3] _initialize (res://game/tests/run_m0_tests.gd:91)
+  test_actors.gd done in 6 ms
+  cache miss 307 ms, hit 4 ms (n=128)
+ERROR: Condition "(header & 0xFF) >= Variant::VARIANT_MAX" is true. Returning: ERR_INVALID_DATA
+   at: decode_variant (core/io/marshalls.cpp:195)
+   GDScript backtrace (most recent call first):
+       [0] load_entry (res://game/island/terrain_cache.gd:176)
+       [1] run (res://game/tests/test_cache.gd:75)
+       [2] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Error when trying to decode Variant.
+   at: decode_variant (core/io/marshalls.cpp:851)
+   GDScript backtrace (most recent call first):
+       [0] load_entry (res://game/island/terrain_cache.gd:176)
+       [1] run (res://game/tests/test_cache.gd:75)
+       [2] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Error when trying to encode Variant.
+   at: get_var (core/io/file_access.cpp:372)
+   GDScript backtrace (most recent call first):
+       [0] load_entry (res://game/island/terrain_cache.gd:176)
+       [1] run (res://game/tests/test_cache.gd:75)
+       [2] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Condition "(header & 0xFF) >= Variant::VARIANT_MAX" is true. Returning: ERR_INVALID_DATA
+   at: decode_variant (core/io/marshalls.cpp:195)
+   GDScript backtrace (most recent call first):
+       [0] load_entry (res://game/island/terrain_cache.gd:176)
+       [1] get_or_build (res://game/island/terrain_cache.gd:212)
+       [2] run (res://game/tests/test_cache.gd:76)
+       [3] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Error when trying to decode Variant.
+   at: decode_variant (core/io/marshalls.cpp:851)
+   GDScript backtrace (most recent call first):
+       [0] load_entry (res://game/island/terrain_cache.gd:176)
+       [1] get_or_build (res://game/island/terrain_cache.gd:212)
+       [2] run (res://game/tests/test_cache.gd:76)
+       [3] _initialize (res://game/tests/run_m0_tests.gd:91)
+ERROR: Error when trying to encode Variant.
+   at: get_var (core/io/file_access.cpp:372)
+   GDScript backtrace (most recent call first):
+       [0] load_entry (res://game/island/terrain_cache.gd:176)
+       [1] get_or_build (res://game/island/terrain_cache.gd:212)
+       [2] run (res://game/tests/test_cache.gd:76)
+       [3] _initialize (res://game/tests/run_m0_tests.gd:91)
+  test_cache.gd done in 1948 ms
+  test_island_climate.gd done in 2381 ms
+  test_ground_marks.gd done in 253 ms
+  visual deviation on walkable ground: p50 0.102 p99 0.400 max 0.963 m (90035 samples); river/lake/coast max 0.064 m
+  test_visual.gd done in 7302 ms
+  test_photo.gd done in 341 ms
+  test_secrets.gd done in 11321 ms
+  test_hatchling.gd done in 42 ms
+  test_flight.gd done in 737 ms
+  test_plant_gaze.gd done in 1 ms
+  test_first_quest.gd done in 66 ms
+  test_verb_target.gd done in 1 ms
+  test_dig_look.gd done in 95 ms
+  test_render_tier.gd done in 1 ms
+  test_valley_look.gd done in 0 ms
+look bake greybox: 1004 ms, 800 squared, texel 2.00 m
+look bake star: 332 ms, 1024 squared, texel 7.81 m
+  test_look_map.gd done in 13354 ms
+M0 tests: 4265 checks, 0 failures
+renderer: gl_compatibility (blocked (headless, script, explicit method or already relaunched))
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 391 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 16 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
