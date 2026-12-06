@@ -333,7 +333,10 @@ var arena_args: Dictionary = {}         # {mode: "fight" | "song"} for the loop 
 func goto_arena(mode: String = "fight") -> void:
 	park_island()
 	arena_args = {"mode": mode}
-	get_tree().change_scene_to_file("res://devtools/arena/%s_arena.tscn" % mode)
+	var kind := mode.get_slice(":", 0)       # "grid:spit:babosa", "rules:A211" and "gallery" all run the matrix scene (the arena reads the rest from arena_args)
+	if kind in ["gallery", "grid", "rules"]:
+		kind = "matrix"
+	get_tree().change_scene_to_file("res://devtools/arena/%s_arena.tscn" % kind)
 
 func goto_ring(preset: String = "dummy") -> void:
 	park_island()

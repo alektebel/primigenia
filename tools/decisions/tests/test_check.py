@@ -228,5 +228,39 @@ class OutputTests(Case):
         self.assertNotIn("A3.2 [world, taste]", a)
 
 
+class OwnerMarksTests(Case):
+    def marks(self, d):
+        p = os.path.join(self.tmp, "rule_checks.json")
+        with open(p, "w") as fh:
+            json.dump(d, fh)
+        return p
+
+    def test_round_trip(self):
+        self.write_reg()
+        rid = next(r["id"] for d in self.reg for r in d["rules"] if r["status"] == "active")
+        other = next(r["id"] for d in self.reg for r in d["rules"] if r["status"] == "active" and r["id"] != rid)
+        m = self.marks({rid: {"mark": "holds", "date": "2026-12-06", "build": "abc1234"},
+                        other: {"mark": "no", "date": "2026-12-06", "build": "abc1234"}, "A999.1": {"mark": "holds"}})
+        before = open(self.regpath).read()
+        code, out, _ = self.run_check("owner-marks", m)
+        self.assertEqual(code, 0, out)
+        self.assertIn("DOES NOT HOLD (1", out)
+        self.assertIn("skipped", out)
+        after = json.load(open(self.regpath))
+        r = next(r for d in after for r in d["rules"] if r["id"] == rid)
+        self.assertEqual(r["check"], {"type": "owner", "ref": "", "note": "live 2026-12-06 abc1234"})
+        o = next(r for d in after for r in d["rules"] if r["id"] == other)
+        self.assertEqual(o["check"], next(r for d in self.reg for r in d["rules"] if r["id"] == other)["check"])
+        self.assertTrue(open(self.regpath).read().endswith("]\n"))
+        self.assertNotEqual(before, open(self.regpath).read())
+        # the register still passes the checker
+        code, out, _ = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_bad_file(self):
+        code, _, err = self.run_check("owner-marks", os.path.join(self.tmp, "none.json"))
+        self.assertEqual(code, 2)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

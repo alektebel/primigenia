@@ -10,7 +10,8 @@ extends "res://devtools/ring/ring_scene.gd"
 ## `-- --arena=gallery` is the attack gallery (CR-0, docs/briefs/cr0-gallery.md): one card per attack of the plan's table (ag_<attack>), Tab and Shift+Tab walk them, V switches
 ## run (a) on a standing dummy and run (b) against the creature the weakness table names, W watch, P play. A card marks BUILT, STAND-IN or NOT BUILT.
 ## `-- --arena=grid` is the combat grid's cells (25 attacks x 38 creatures, Tab walks them, F jumps to the next flagged one); `-- --arena=grid:ATTACK:CREATURE` opens that cell.
-## G switches between the matrix, the gallery and the grid.
+## `-- --arena=rules` is the rule-card deck (docs/briefs/rule-cards.md, rule_cards.gd): one card per decision rule, staged through the lists above; `rules:A211` or `rules:combat` filters.
+## G switches between the matrix, the gallery and the grid and the rule cards.
 ## Both arenas: R restart, T speed, P pause, N step, L labels, K checklist, F eat, Esc back.
 ## Song arena: Tab song mode (you stand planted), 1-3 the lanes, Shift or Ctrl leaves song mode and runs (that scares the Rondo), U recruit, S (in song mode) 3 or 2 siblings.
 
@@ -19,6 +20,7 @@ const Checks := preload("res://devtools/arena/arena_checks.gd")
 const Hud := preload("res://devtools/arena/arena_hud.gd")
 const MatrixData := preload("res://devtools/arena/matrix_data.gd")
 const MatrixWatch := preload("res://devtools/arena/matrix_watch.gd")
+const RuleCards := preload("res://devtools/arena/rule_cards.gd")
 const ArenaForest := preload("res://devtools/arena/arena_forest.gd")
 const PackSlots := preload("res://ui/pack_slots.gd")
 const V_WAIT_ := 1
@@ -39,6 +41,10 @@ var m_list: Array = []               # the scenarios Tab cycles through
 var m_i := 0
 var m_kind := "matrix"               # "matrix" | "gallery" | "grid": which list m_list is (G switches)
 var m_variant := 0                   # gallery: 0 run (a) on the dummy, 1 run (b) against a real foe (V)
+var rules_on := false                # `--arena=rules`: the rule-card deck (rule_cards.gd) walks the cards, each staged through one of the three lists
+var rules := RuleCards.new()
+var r_deck: Array = []
+var r_i := 0
 var m_lists := {}                    # kind -> its scenarios, built once
 var m_pos := {}                      # kind -> the index Tab left it at
 var grid_data := {}                  # MatrixData.load_grid()
@@ -97,7 +103,7 @@ func _ready() -> void:
 			m = a.substr(8)
 	var parts := m.split(":")
 	mode = "song" if m == "song" else "fight"
-	matrix_on = ["matrix", "gallery", "grid"].has(parts[0])
+	matrix_on = ["matrix", "gallery", "grid", "rules"].has(parts[0])
 	if matrix_on:
 		matrix_open(parts[0], parts.slice(1))
 		return
@@ -219,6 +225,7 @@ func arena_help() -> String:
 		return "\n".join(PackedStringArray([
 			"MATRIX   Tab next scenario   Shift+Tab previous   Enter result card   W play/watch   Y A/B   [ ] seed   R restart   G gallery/grid",
 			"gallery: V other run   P play   grid: F next flagged cell   P play",
+			"rules deck (G cycles to it, or --arena=rules[:A211|combat]): Tab next card   Y the rule holds   X it does not   N note   Esc back",
 			"fight: WASD move  1-4 attack  Q/E dodge  X stop   social: walk up (Shift runs: scares)  M song mode  1-3 lanes  U recruit",
 			"N note on this moment   P pause   . frame step   T speed   L labels   K checklist   Esc back"]))
 	if mode == "song":
@@ -449,6 +456,8 @@ func _on_tick(st: Dictionary) -> void:
 	_detect_fight_beats(st)
 	if matrix_on:
 		_matrix_tick(st)
+	if rules_on:
+		rules.observe(st)
 
 func _on_song_event(ev: Dictionary, st: Dictionary) -> void:
 	var singer := int(ev.by)
@@ -814,11 +823,16 @@ func matrix_open(kind := "matrix", args := []) -> void:
 		m_lists["grid"] = MatrixData.grid_cycle(grid_data)
 	else:
 		push_warning(str(grid_data.error))
-	if not m_lists.has(kind):
+	rules.load_marks()
+	r_deck = RuleCards.load_deck()
+	var want_rules := kind == "rules"
+	if want_rules or not m_lists.has(kind):
 		kind = "matrix"
 	m_kind = kind
 	m_list = m_lists[kind]
 	m_i = 0
+	if want_rules:
+		rules_begin(str(args[0]) if args.size() > 0 else "")
 	if kind == "grid" and args.size() >= 2:
 		var at := MatrixData.grid_index(m_list, str(args[0]), str(args[1]))
 		if at >= 0:
@@ -838,11 +852,23 @@ func matrix_switch_list(kind := "") -> void:
 	for k in ["matrix", "gallery", "grid"]:
 		if m_lists.has(k):
 			order.append(k)
+	if not r_deck.is_empty():
+		order.append("rules")
+	var was_rules := rules_on
 	if kind == "":
-		kind = str(order[(order.find(m_kind) + 1) % order.size()])
-	if not m_lists.has(kind) or kind == m_kind:
+		kind = str(order[(order.find("rules" if rules_on else m_kind) + 1) % order.size()])
+	if kind == "rules":
+		if not rules_on:
+			m_pos[m_kind] = m_i
+			rules_on = true
+			rules_go(r_i)
+			say("rules: %d cards" % r_deck.size())
 		return
-	m_pos[m_kind] = m_i
+	if not m_lists.has(kind) or (kind == m_kind and not was_rules):
+		return
+	rules_on = false
+	if not was_rules:
+		m_pos[m_kind] = m_i
 	m_kind = kind
 	m_list = m_lists[kind]
 	m_variant = 0
@@ -867,6 +893,8 @@ func matrix_load(i: int) -> void:
 		say(err)
 		return
 	_attach()
+	if rules_on and not r_deck.is_empty():
+		rules.reset_probe(r_deck[r_i])
 	m_resolved = ""
 	m_result = {}
 	m_prev_active = false
@@ -896,7 +924,8 @@ func matrix_meta() -> Dictionary:
 	if not matrix_on or m_list.is_empty():
 		return {}
 	var sc: Dictionary = m_list[m_i]
-	return {"scenario": str(sc.id), "kind": str(sc.kind), "tier": str(sc.get("tier", "")), "expect": sc.get("expect", {}), "seed": m_seed, "tick": int(session.stage.cur.get("tick", 0)),
+	var rule_id: String = str(r_deck[r_i].rule) if rules_on and not r_deck.is_empty() else ""
+	return {"rule": rule_id, "scenario": str(sc.id), "kind": str(sc.kind), "tier": str(sc.get("tier", "")), "expect": sc.get("expect", {}), "seed": m_seed, "tick": int(session.stage.cur.get("tick", 0)),
 		"tuning": matrix_tuning(), "mode": "watch" if m_watch else "play", "standin": MatrixData.is_standin(sc), "resolved": m_resolved, "view": m_kind, "variant": m_variant if m_kind == "gallery" else -1}
 
 func note_stage():
@@ -907,6 +936,12 @@ func scenario_ctx() -> Dictionary:
 
 ## The header on screen: the id, the STAND-IN mark, the axes, how it is played. The intended tier stays hidden until the owner has rated it.
 func matrix_header() -> String:
+	var base := _stage_header()
+	if rules_on and not r_deck.is_empty():
+		return rules.header(r_deck[r_i], r_i, r_deck.size(), RuleCards.locate(r_deck[r_i], m_lists)) + "\n\n" + base
+	return base
+
+func _stage_header() -> String:
 	if m_list.is_empty():
 		return ""
 	var sc: Dictionary = m_list[m_i]
@@ -960,6 +995,62 @@ func _grid_header(sc: Dictionary) -> String:
 		out.append(">> %s   (Enter: rate)" % m_resolved)
 	return "\n".join(out)
 
+# --- the rule cards (docs/briefs/rule-cards.md) ---------------------------------------------------------------------------------------------
+
+## `--arena=rules[:filter]`: loads the deck and its marks, and puts the lists on the first card's stage (before the scene is built).
+func rules_begin(filter := "") -> void:
+	rules.load_marks()
+	r_deck = RuleCards.load_deck(filter)
+	r_i = 0
+	if r_deck.is_empty():
+		push_warning("no rule cards for '%s'" % filter)
+		return
+	rules_on = true
+	rules.reset_probe(r_deck[0])
+	_rules_place(r_deck[0])
+
+## Points m_kind / m_list / m_i at the card's stage when the arena can show it. True when it did.
+func _rules_place(card: Dictionary) -> bool:
+	var loc := RuleCards.locate(card, m_lists)
+	if str(loc.kind) == "":
+		return false
+	m_kind = str(loc.kind)
+	m_list = m_lists[m_kind]
+	m_i = int(loc.index)
+	m_variant = 0
+	return true
+
+## Shows card `i` (wrapping): loads its stage with the matrix loader, or leaves the scene as it is when the card has none in the arena.
+func rules_go(i: int) -> void:
+	if r_deck.is_empty():
+		return
+	r_i = posmod(i, r_deck.size())
+	var card: Dictionary = r_deck[r_i]
+	m_ab = ""
+	if _rules_place(card):
+		matrix_load(m_i)
+	else:
+		rules.reset_probe(card)
+	say("%s  %s" % [str(card.rule), str(card.state).replace("_", " ")])
+
+func _rules_key(k: int) -> bool:
+	match k:
+		KEY_TAB:
+			rules_go(r_i + (-1 if key_shift else 1))
+		KEY_Y:
+			_rules_mark("holds")
+		KEY_X:
+			_rules_mark("no")
+		KEY_ENTER, KEY_KP_ENTER:
+			pass                                       # the rating card is the matrix's; a rule card is marked with Y / X
+		_:
+			return false
+	return true
+
+func _rules_mark(value: String) -> void:
+	var why := rules.mark(r_deck[r_i], value)
+	say(why if why != "" else "%s: %s" % [str(r_deck[r_i].rule), "holds" if value == "holds" else "does not hold"])
+
 func social_state() -> String:
 	return "act %s, end %s" % [str(m_result.get("act", "-")), str(m_result.get("result", "-"))]
 
@@ -1001,6 +1092,8 @@ func _matrix_resolve(text: String) -> void:
 	if m_resolved != "":
 		return
 	m_resolved = text
+	if rules_on:
+		return                                         # the rule card has the marks; no rating card
 	if m_ab == "first":
 		m_ab_text[m_ab_first] = text
 		var t = Dev.tuning
@@ -1024,6 +1117,8 @@ func _matrix_resolve(text: String) -> void:
 func _matrix_key(k: int) -> bool:
 	if m_card_open:
 		return _card_key(k)
+	if rules_on and _rules_key(k):
+		return true
 	match k:
 		KEY_TAB:
 			matrix_step(-1 if key_shift else 1)

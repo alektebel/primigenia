@@ -428,6 +428,46 @@ def cmd_coverage(args):
     return 0
 
 
+def cmd_owner_marks(args):
+    """Imports the owner's rule-card marks (user://rule_checks.json, written by the arena's `--arena=rules` deck).
+    "holds" sets the rule's check to {"type": "owner", "ref": "", "note": "live <date> <build>"}; "no" marks are only listed (they reopen the rule)."""
+    reg, path = load(args)
+    try:
+        with open(args.marks, encoding="utf-8") as fh:
+            marks = json.load(fh)
+    except (OSError, ValueError) as e:
+        print("check.py: cannot read marks %s: %s" % (args.marks, e), file=sys.stderr)
+        return 2
+    if not isinstance(marks, dict):
+        print("check.py: marks file must be a JSON object {rule: {mark, date, build}}", file=sys.stderr)
+        return 2
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    by_id = {r["id"]: r for d in data for r in d["rules"]}
+    done, no, skipped = [], [], []
+    for rid in sort_ids(list(marks)):
+        m = marks[rid]
+        r = by_id.get(rid)
+        if r is None or r.get("status") != "active" or not isinstance(m, dict):
+            skipped.append(rid)
+            continue
+        if m.get("mark") == "holds":
+            note = ("live %s %s" % (m.get("date", ""), m.get("build", ""))).strip()
+            r["check"] = {"type": "owner", "ref": "", "note": note}
+            done.append(rid)
+        elif m.get("mark") == "no":
+            no.append(rid)
+        else:
+            skipped.append(rid)
+    if done:
+        _write(path, json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+    print("owner-marks: %d rule(s) now checked by the owner: %s" % (len(done), ", ".join(done) or "-"))
+    print("DOES NOT HOLD (%d, these reopen the rule; the register is not edited): %s" % (len(no), ", ".join(no) or "-"))
+    if skipped:
+        print("skipped (unknown, not active or unreadable mark): %s" % ", ".join(skipped))
+    return 0
+
+
 def main(argv=None):
     here = os.path.dirname(os.path.abspath(__file__))
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -439,10 +479,12 @@ def main(argv=None):
     pi.add_argument("id")
     sub.add_parser("holds")
     sub.add_parser("coverage")
+    po = sub.add_parser("owner-marks")
+    po.add_argument("marks")
     args = p.parse_args(argv)
     args.root = os.path.abspath(args.root)
     fn = {None: cmd_check, "check": cmd_check, "impact": cmd_impact,
-          "holds": cmd_holds, "coverage": cmd_coverage}[args.cmd]
+          "holds": cmd_holds, "coverage": cmd_coverage, "owner-marks": cmd_owner_marks}[args.cmd]
     return fn(args)
 
 
