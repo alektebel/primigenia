@@ -15,7 +15,14 @@
   "carry: far = tonic under 150 Hz, heard 600 m or more on a still dawn; mid = 150-800 Hz, about 250 m; near = over 800 Hz, about 40 m (F4: high pitches die within tens of metres). Starting values, test AT-4.",
   "learn: befriend (at bond), observe (within 15 m unnoticed for 3 calls, then one echo), out-sing (answer its challenge; a predator attacks on a fail, a non-predator flies off). Killing teaches no motif (A204).",
   "presence: core (every seed), swing (2-4 slots per site), rare (2-4 per seed). Three core proposals beyond the atlas's bold list are marked in the bible §1.3: Saltarroca, Merodeador, Zancuilla.",
-  "All numbers are starting values [S] unless mass_src is 'lore'."
+  "All numbers are starting values [S] unless mass_src is 'lore'.",
+  "A209 additions (docs/plans/social-organs.md): each family has a duel block; the file has a social block. The five 'move lanes' (sing, dance, show_off, charm, listen) are not the note lanes D..M' above.",
+  "families[].duel.lane_weights: how often a phrase asks for each move lane, out of 100. A phrase's lanes are drawn from hash(seed, creature id, phrase number) with these weights, as loop-lab §4.3 draws notes. preferred_lanes = the top two. The trust a gem pays stays in the per-species table [code PREF]; for a species without a row, liking = round(weight x 0.3) kept between 2 and 12.",
+  "social.species_lane_overrides replaces the family weights for a species.",
+  "families[].duel.asks: the options the family asks for inside each lane (display classes, charm gestures, dance steps and figure); the sung options are the motif's note lanes and the trait's technique. social.missing_lane.answerable_share is computed from these.",
+  "social.traits[]: status 'A209' is decided, 'proposed' is this plan's addition and waits for the owner. scope family or habitat; a habitat trait's applies_to is computed from lore/variants/primigenia.json (every non-grazer form whose place has that habitat). levels[].from_stage is the player's body stage. windows_ms values are milliseconds unless the key ends in _pct.",
+  "social.combos[]: lanes are move lanes; families lists who asks for it; needs names an organ or technique beyond the two lanes themselves.",
+  "The synth is procedural (audio.md): every trait is a change of timing, envelope, pitch slide or filter. No samples, no instrument imitation, no named tradition in the game's text."
  ],
  "lanes": {
   "D": "1 (do)",
@@ -335,7 +342,35 @@
      ],
      "first_stage": "S1 (the exile), S6 (the herd)"
     }
-   ]
+   ],
+   "duel": {
+    "lane_weights": {
+     "sing": 50,
+     "dance": 20,
+     "show_off": 0,
+     "charm": 20,
+     "listen": 10
+    },
+    "preferred_lanes": [
+     "sing",
+     "dance"
+    ],
+    "trait": null,
+    "asks": {
+     "display_classes": [],
+     "charm_gestures": [
+      "groom"
+     ],
+     "dance_steps": 2,
+     "dance_figure": null
+    },
+    "combos": [
+     "step_song",
+     "drum_freeze",
+     "groom_hum",
+     "full_display"
+    ]
+   }
   },
   {
    "id": "diggers",
@@ -595,7 +630,35 @@
      ],
      "first_stage": "S5"
     }
-   ]
+   ],
+   "duel": {
+    "lane_weights": {
+     "sing": 20,
+     "dance": 40,
+     "show_off": 0,
+     "charm": 20,
+     "listen": 20
+    },
+    "preferred_lanes": [
+     "dance",
+     "sing"
+    ],
+    "trait": null,
+    "asks": {
+     "display_classes": [],
+     "charm_gestures": [
+      "feel"
+     ],
+     "dance_steps": 2,
+     "dance_figure": null
+    },
+    "combos": [
+     "step_song",
+     "drum_freeze",
+     "scent_stillness",
+     "full_display"
+    ]
+   }
   },
   {
    "id": "stalkers",
@@ -802,7 +865,38 @@
      ],
      "first_stage": "S5"
     }
-   ]
+   ],
+   "duel": {
+    "lane_weights": {
+     "sing": 25,
+     "dance": 5,
+     "show_off": 35,
+     "charm": 10,
+     "listen": 25
+    },
+    "preferred_lanes": [
+     "show_off",
+     "sing"
+    ],
+    "trait": "swing",
+    "asks": {
+     "display_classes": [
+      "shape"
+     ],
+     "charm_gestures": [
+      "present"
+     ],
+     "dance_steps": 2,
+     "dance_figure": null
+    },
+    "combos": [
+     "flare_cadence",
+     "hush_answer",
+     "gift_bow",
+     "scent_stillness",
+     "full_display"
+    ]
+   }
   },
   {
    "id": "stone",
@@ -1014,7 +1108,37 @@
      ],
      "first_stage": "S6"
     }
-   ]
+   ],
+   "duel": {
+    "lane_weights": {
+     "sing": 30,
+     "dance": 20,
+     "show_off": 30,
+     "charm": 0,
+     "listen": 20
+    },
+    "preferred_lanes": [
+     "sing",
+     "show_off"
+    ],
+    "trait": "canon",
+    "asks": {
+     "display_classes": [
+      "shape"
+     ],
+     "charm_gestures": [],
+     "dance_steps": 2,
+     "dance_figure": null,
+     "note": "Ecolumbre asks for light"
+    },
+    "combos": [
+     "flare_cadence",
+     "hush_answer",
+     "gift_bow",
+     "glow_song",
+     "full_display"
+    ]
+   }
   },
   {
    "id": "canopy",
@@ -1251,7 +1375,37 @@
      ],
      "first_stage": "S1"
     }
-   ]
+   ],
+   "duel": {
+    "lane_weights": {
+     "sing": 25,
+     "dance": 35,
+     "show_off": 15,
+     "charm": 20,
+     "listen": 5
+    },
+    "preferred_lanes": [
+     "dance",
+     "sing"
+    ],
+    "trait": "interlock",
+    "asks": {
+     "display_classes": [
+      "colour"
+     ],
+     "charm_gestures": [
+      "groom"
+     ],
+     "dance_steps": 4,
+     "dance_figure": null
+    },
+    "combos": [
+     "step_song",
+     "groom_hum",
+     "strut",
+     "full_display"
+    ]
+   }
   },
   {
    "id": "sentinels",
@@ -1405,7 +1559,34 @@
      ],
      "first_stage": "S2"
     }
-   ]
+   ],
+   "duel": {
+    "lane_weights": {
+     "sing": 40,
+     "dance": 10,
+     "show_off": 15,
+     "charm": 5,
+     "listen": 30
+    },
+    "preferred_lanes": [
+     "sing",
+     "listen"
+    ],
+    "trait": "call_response",
+    "asks": {
+     "display_classes": [
+      "colour"
+     ],
+     "charm_gestures": [],
+     "dance_steps": 2,
+     "dance_figure": null
+    },
+    "combos": [
+     "flare_cadence",
+     "hush_answer",
+     "full_display"
+    ]
+   }
   },
   {
    "id": "fire",
@@ -1532,7 +1713,35 @@
      ],
      "first_stage": "S4"
     }
-   ]
+   ],
+   "duel": {
+    "lane_weights": {
+     "sing": 25,
+     "dance": 25,
+     "show_off": 35,
+     "charm": 5,
+     "listen": 10
+    },
+    "preferred_lanes": [
+     "show_off",
+     "sing"
+    ],
+    "trait": "accent_stop",
+    "asks": {
+     "display_classes": [
+      "volume",
+      "light"
+     ],
+     "charm_gestures": [],
+     "dance_steps": 2,
+     "dance_figure": null
+    },
+    "combos": [
+     "step_song",
+     "strut",
+     "full_display"
+    ]
+   }
   },
   {
    "id": "drifters",
@@ -1663,7 +1872,34 @@
      ],
      "first_stage": "S1 (heard), S5 (sung)"
     }
-   ]
+   ],
+   "duel": {
+    "lane_weights": {
+     "sing": 35,
+     "dance": 20,
+     "show_off": 25,
+     "charm": 0,
+     "listen": 20
+    },
+    "preferred_lanes": [
+     "sing",
+     "show_off"
+    ],
+    "trait": "swell",
+    "asks": {
+     "display_classes": [
+      "light"
+     ],
+     "charm_gestures": [],
+     "dance_steps": 4,
+     "dance_figure": "aerial"
+    },
+    "combos": [
+     "glow_song",
+     "sky_trill",
+     "full_display"
+    ]
+   }
   },
   {
    "id": "fliers",
@@ -1791,7 +2027,36 @@
      ],
      "first_stage": "S6"
     }
-   ]
+   ],
+   "duel": {
+    "lane_weights": {
+     "sing": 30,
+     "dance": 35,
+     "show_off": 25,
+     "charm": 0,
+     "listen": 10
+    },
+    "preferred_lanes": [
+     "dance",
+     "sing"
+    ],
+    "trait": "trill",
+    "asks": {
+     "display_classes": [
+      "shape",
+      "colour"
+     ],
+     "charm_gestures": [],
+     "dance_steps": 4,
+     "dance_figure": "aerial"
+    },
+    "combos": [
+     "flare_cadence",
+     "strut",
+     "sky_trill",
+     "full_display"
+    ]
+   }
   },
   {
    "id": "sea",
@@ -2220,7 +2485,39 @@
      ],
      "first_stage": "S6"
     }
-   ]
+   ],
+   "duel": {
+    "lane_weights": {
+     "sing": 25,
+     "dance": 0,
+     "show_off": 30,
+     "charm": 20,
+     "listen": 25
+    },
+    "preferred_lanes": [
+     "show_off",
+     "sing"
+    ],
+    "trait": "glide",
+    "asks": {
+     "display_classes": [
+      "light",
+      "colour"
+     ],
+     "charm_gestures": [
+      "groom"
+     ],
+     "dance_steps": 2,
+     "dance_figure": null
+    },
+    "combos": [
+     "groom_hum",
+     "gift_bow",
+     "glow_song",
+     "scent_stillness",
+     "full_display"
+    ]
+   }
   }
  ],
  "secret": {
@@ -2288,5 +2585,869 @@
     "R"
    ]
   }
- ]
+ ],
+ "social": {
+  "schema": "cpore.songs.social/0-draft",
+  "source": "docs/plans/social-organs.md (DESIGN A209); organs in lore/social/organs.json",
+  "move_lanes": [
+   "sing",
+   "dance",
+   "show_off",
+   "charm",
+   "listen"
+  ],
+  "plain_families": {
+   "grazers": "plain pentatonic, no trait at any stage (A209)",
+   "diggers": "a plain pulse; a digger's desert form takes the desert trait"
+  },
+  "windows": {
+   "perfect_ms": 70,
+   "good_ms": 150,
+   "source": "loop-lab §4.3 [S, LT3]",
+   "crowding": "when your own gems are close, Perfect = min(70 ms, 12 % of the gap to your nearest other gem), Good = min(150 ms, 30 % of that gap); at Rondo's 600 ms beat this is the flat 70 / 150",
+   "together_ms": 60,
+   "note": "two keys meant for one beat (a chord, a combo) count as together within 60 ms"
+  },
+  "trait_level": {
+   "rule": "level = player body stage - the trait's first stage + 1, kept between 0 and 3",
+   "valley_base_forms": 0,
+   "hard_or_old": "hard members +1, old ones +2 (never over 3)",
+   "one_per_phrase": "a form with a family trait and a habitat trait uses one per phrase: the family trait first, the habitat trait from the second phrase; a plain-family form uses its habitat trait alone",
+   "first_meeting": "the first phrase of a first meeting is always plain"
+  },
+  "stage_caps": [
+   {
+    "stage": "S1",
+    "move_lanes": [
+     "sing"
+    ],
+    "lanes_per_phrase": 1,
+    "combo_gems_per_phrase": 0,
+    "trait_level_max": 0
+   },
+   {
+    "stage": "S2",
+    "move_lanes": [
+     "sing"
+    ],
+    "lanes_per_phrase": 1,
+    "combo_gems_per_phrase": 0,
+    "trait_level_max": 0,
+    "note": "charm gestures and gifts stay outside the track, as built"
+   },
+   {
+    "stage": "S3",
+    "move_lanes": [
+     "sing",
+     "dance",
+     "show_off",
+     "charm",
+     "listen"
+    ],
+    "lanes_per_phrase": 2,
+    "combo_gems_per_phrase": 1,
+    "trait_level_max": 1
+   },
+   {
+    "stage": "S4",
+    "move_lanes": [
+     "sing",
+     "dance",
+     "show_off",
+     "charm",
+     "listen"
+    ],
+    "lanes_per_phrase": 3,
+    "combo_gems_per_phrase": 2,
+    "trait_level_max": 2
+   },
+   {
+    "stage": "S5",
+    "move_lanes": [
+     "sing",
+     "dance",
+     "show_off",
+     "charm",
+     "listen"
+    ],
+    "lanes_per_phrase": 3,
+    "combo_gems_per_phrase": 2,
+    "trait_level_max": 3
+   },
+   {
+    "stage": "S6",
+    "move_lanes": [
+     "sing",
+     "dance",
+     "show_off",
+     "charm",
+     "listen"
+    ],
+    "lanes_per_phrase": 4,
+    "combo_gems_per_phrase": 3,
+    "trait_level_max": 3,
+    "note": "the triple opens here"
+   }
+  ],
+  "species_lane_overrides": {
+   "rondo": {
+    "sing": 60,
+    "dance": 20,
+    "show_off": 0,
+    "charm": 15,
+    "listen": 5
+   },
+   "zanco": {
+    "sing": 25,
+    "dance": 50,
+    "show_off": 5,
+    "charm": 15,
+    "listen": 5
+   },
+   "espinodo": {
+    "sing": 15,
+    "dance": 10,
+    "show_off": 50,
+    "charm": 10,
+    "listen": 15
+   },
+   "garfio": {
+    "sing": 0,
+    "dance": 5,
+    "show_off": 65,
+    "charm": 10,
+    "listen": 20
+   },
+   "acechalunas": {
+    "sing": 45,
+    "dance": 0,
+    "show_off": 30,
+    "charm": 10,
+    "listen": 15
+   },
+   "babosa": {
+    "sing": 10,
+    "dance": 10,
+    "show_off": 15,
+    "charm": 50,
+    "listen": 15
+   },
+   "brujula": {
+    "sing": 10,
+    "dance": 0,
+    "show_off": 45,
+    "charm": 30,
+    "listen": 15
+   },
+   "corona": {
+    "sing": 30,
+    "dance": 0,
+    "show_off": 10,
+    "charm": 45,
+    "listen": 15
+   },
+   "_note": "drawn from the trust table PREF [code core/src/stage_social.c]; Garfio dislikes song (-4), so it never asks for it"
+  },
+  "traits": [
+   {
+    "id": "swing",
+    "name": "Swing and the empty beat",
+    "status": "A209",
+    "scope": "family",
+    "applies_to": [
+     "stalkers"
+    ],
+    "features": {
+     "rhythm": "pairs of notes played long-short (2:1); the accent moved off the strong beat; one strong beat left silent",
+     "scale": "the family's three notes, unchanged",
+     "structure": "sparse, with long gaps",
+     "timbre": "breathy, a cough under the pitch"
+    },
+    "traditions": [
+     "swing eighths in jazz",
+     "the blues shuffle",
+     "the 'one drop' of reggae, where the first beat is left empty"
+    ],
+    "why_here": "an ambusher waits and moves late; real stalking predators time their steps to the gaps in a prey's attention",
+    "levels": [
+     {
+      "level": 1,
+      "from_stage": "S4",
+      "rule": "every pair of notes is swung: the second note falls at 2/3 of the beat, not 1/2",
+      "windows_ms": {
+       "perfect": 70,
+       "good": 150
+      }
+     },
+     {
+      "level": 2,
+      "from_stage": "S5",
+      "rule": "plus the drop: one strong beat per phrase is empty; any note pressed within 150 ms of it is a Miss",
+      "windows_ms": {
+       "drop_guard": 150
+      }
+     },
+     {
+      "level": 3,
+      "from_stage": "S6",
+      "rule": "plus the push: one note per phrase arrives 1/3 of a beat early; the cadence carries a flare (combo flare_cadence)"
+     }
+    ],
+    "answer_organ": "any voice the motif needs (3 notes); nothing new to press",
+    "read_organ": "ears: listen power 1 draws the swing grid and the drop, power 2 marks the pushed note",
+    "synth": "timing only, plus a noise layer under the pitch"
+   },
+   {
+    "id": "call_response",
+    "name": "Call and answer",
+    "status": "A209",
+    "scope": "family",
+    "applies_to": [
+     "sentinels"
+    ],
+    "features": {
+     "structure": "a leader's line and a fixed group answer, alternating; then the roles swap",
+     "rhythm": "the answer starts on the beat after the call ends",
+     "scale": "the family's five notes",
+     "timbre": "piped, sharp attack"
+    },
+    "traditions": [
+     "call and response in West African song and in African-American work songs, spirituals and gospel",
+     "sea shanties",
+     "antiphonal psalm singing"
+    ],
+    "why_here": "sentinel duty is already a call and an answer: one animal calls, the herd replies",
+    "levels": [
+     {
+      "level": 1,
+      "from_stage": "S3",
+      "rule": "it sings its head (the call) under a hush bar; you answer with the family cadence only (M L, short long); your first note must fall on the beat after the call ends",
+      "windows_ms": {
+       "perfect": 70,
+       "good": 150
+      }
+     },
+     {
+      "level": 2,
+      "from_stage": "S4",
+      "rule": "every second exchange the roles swap: you lead with any 2 or 3 notes of its lanes on the beat (timing judged, pitch free, not the same note three times), then hush while it answers"
+     },
+     {
+      "level": 3,
+      "from_stage": "S5",
+      "rule": "the answer overlaps: it starts on the call's last beat, with no gap; the last answer carries a flare (combo flare_cadence)"
+     }
+    ],
+    "answer_organ": "a 5-note voice (the cadence ends on la); the hush needs no organ",
+    "read_organ": "ears: listen power 1 draws the hush bars",
+    "synth": "two voices in turn; nothing new"
+   },
+   {
+    "id": "interlock",
+    "name": "Interlocking parts",
+    "status": "A209",
+    "scope": "family",
+    "applies_to": [
+     "canopy"
+    ],
+    "features": {
+     "rhythm": "two parts that fill each other's gaps (hocket); then three even hits against two",
+     "structure": "neither part is the tune alone; the tune is the sum",
+     "scale": "the family's five notes",
+     "timbre": "wooden, struck"
+    },
+    "traditions": [
+     "interlocking drum and bell parts of Ewe and other West and Central African ensembles",
+     "hocket singing of Central African forest peoples",
+     "Shona mbira parts",
+     "Balinese kotekan",
+     "medieval European hocket"
+    ],
+    "why_here": "many small percussionists share one trunk; frogs and katydids in a real chorus place their calls in each other's gaps",
+    "levels": [
+     {
+      "level": 1,
+      "from_stage": "S5",
+      "rule": "it plays its own hits on the beats; your notes fall on the half-beats between them; the duel is sung no faster than a 400 ms beat",
+      "windows_ms": {
+       "perfect": 48,
+       "good": 120,
+       "min_beat": 400
+      }
+     },
+     {
+      "level": 2,
+      "from_stage": "S6",
+      "rule": "three against two: three evenly spaced dance steps (at 0, 2/3 and 4/3 of a beat) across two of its hits",
+      "windows_ms": {
+       "perfect": 32,
+       "good": 80
+      }
+     },
+     {
+      "level": 3,
+      "from_stage": "S6, hard members and old ones",
+      "rule": "you keep the three with steps while singing the two (combo step_song)"
+     }
+    ],
+    "answer_organ": "a 5-note voice for level 1; dance power 1 (4 steps) for level 2",
+    "read_organ": "any sense organ: listen power 1 shows both parts on the track",
+    "synth": "short noise bursts at lane pitch for its part"
+   },
+   {
+    "id": "drone_ornament",
+    "name": "Drone and grace notes",
+    "status": "A209",
+    "scope": "habitat",
+    "habitat": "desert",
+    "applies_to": [
+     "tragarenas",
+     "tragarenas.salt",
+     "trampero",
+     "trampero.lick",
+     "trampero.redrock",
+     "pelotero.dune",
+     "babosa.crust",
+     "garfio.dune",
+     "vinagron",
+     "vinagron.salt",
+     "vinagron.dyke",
+     "alariz.desert"
+    ],
+    "features": {
+     "scale": "the same five notes, with the resting note moved from do to la (the minor-sounding mode of the pentatonic)",
+     "structure": "one held note under the whole line",
+     "rhythm": "slow, even",
+     "timbre": "a steady low hum with short leaning notes before the main ones"
+    },
+    "traditions": [
+     "the tanpura drone under a raga in Hindustani and Carnatic music",
+     "ornamented melody over a held note in the maqam traditions of Arab, Turkish and Persian music",
+     "bagpipe and hurdy-gurdy drones"
+    ],
+    "not_borrowed": "their tunings: the synth stays on five notes and claims no quarter tones",
+    "why_here": "over open flat ground a sustained low note carries furthest; the worm's rumble through the sand is a drone already",
+    "levels": [
+     {
+      "level": 1,
+      "from_stage": "S3",
+      "rule": "hold the la lane for the whole bar while the other notes play over it; held for 90 % of its length is Perfect, 75 % Good",
+      "windows_ms": {
+       "press_good": 150,
+       "hold_perfect_pct": 90,
+       "hold_good_pct": 75
+      }
+     },
+     {
+      "level": 2,
+      "from_stage": "S4",
+      "rule": "plus grace notes: tap the neighbour lane 60 to 180 ms before each marked note; without it the note is Good at best",
+      "windows_ms": {
+       "grace_min": 60,
+       "grace_max": 180
+      }
+     },
+     {
+      "level": 3,
+      "from_stage": "S5",
+      "rule": "the drone moves once in the phrase (la to mi); a glide between the two pays x1.5 if you have it"
+     }
+    ],
+    "answer_organ": "the drone: throat_sac or resonant_chest; the grace notes: deep_larynx",
+    "read_organ": "ears: listen power 2 names the technique before the phrase",
+    "synth": "one sustained oscillator; grace notes are 40 ms notes at lower level"
+   },
+   {
+    "id": "overtone",
+    "name": "Overtone chords",
+    "status": "A209",
+    "scope": "habitat",
+    "habitat": "tundra (frost mesa)",
+    "applies_to": [
+     "gusano_ceniza.red",
+     "cierzo",
+     "cierzo.spring",
+     "acechalunas.frost",
+     "cegacima.frost",
+     "alariz.frost"
+    ],
+    "features": {
+     "timbre": "one low held note with a whistle-like second pitch picked from its harmonics",
+     "scale": "only the notes that live inside the low one: do, mi, sol and their octaves",
+     "structure": "a drone and a slow melody above it from one singer",
+     "rhythm": "one breath per bar"
+    },
+    "traditions": [
+     "overtone (throat) singing of Tuva and Mongolia (khöömei)",
+     "Tibetan chant",
+     "the bass voice of Sardinian tenore singing"
+    ],
+    "why_here": "big chests in cold, dense, still air: harmonics stay audible; wapiti bugles carry two pitches at once (biphonation)",
+    "levels": [
+     {
+      "level": 1,
+      "from_stage": "S4",
+      "rule": "hold D; tap the marked overtone lane (M or S) over it; both keys down together for 200 ms or more",
+      "windows_ms": {
+       "perfect": 70,
+       "good": 150,
+       "overlap_min": 200
+      }
+     },
+     {
+      "level": 2,
+      "from_stage": "S5",
+      "rule": "an overtone melody of 3 or 4 taps (M, S, D', M') over one drone; R or L over the drone chokes it (a Miss)"
+     },
+     {
+      "level": 3,
+      "from_stage": "S6",
+      "rule": "two drones in one phrase (D, then S), each with its own overtones; a hush bar between the breaths"
+     }
+    ],
+    "answer_organ": "resonant_chest (drone and overtone); an 8-note voice for D' and M'",
+    "read_organ": "ears: listen power 2",
+    "synth": "a sawtooth drone through a moving narrow band-pass on harmonic 3, 4, 5 or 6"
+   },
+   {
+    "id": "accent_stop",
+    "name": "Heavy accents and stops",
+    "status": "A209",
+    "scope": "family",
+    "applies_to": [
+     "fire"
+    ],
+    "features": {
+     "rhythm": "hard accents in unison, then a sudden full silence",
+     "structure": "build, burst, stop",
+     "scale": "the family's five notes; do and sol together on the accents",
+     "timbre": "hiss and pop: noise first, pitch second"
+    },
+    "traditions": [
+     "accented unison riffs and full-band stops in hard rock and heavy metal",
+     "stop-time breaks in blues, jazz and tap",
+     "ensemble hits in taiko drumming"
+    ],
+    "why_here": "a vent builds pressure, bursts and falls silent",
+    "levels": [
+     {
+      "level": 1,
+      "from_stage": "S4",
+      "rule": "an accented note needs a stomp with it: the note key and S within 60 ms of each other, both inside the note's window",
+      "windows_ms": {
+       "perfect": 70,
+       "good": 150,
+       "together": 60
+      }
+     },
+     {
+      "level": 2,
+      "from_stage": "S5",
+      "rule": "plus the stop: after the run, one beat of silence; every key up by 100 ms after the stop line and nothing pressed until the bar ends",
+      "windows_ms": {
+       "release_by": 100
+      }
+     },
+     {
+      "level": 3,
+      "from_stage": "S6",
+      "rule": "accents are the D+S chord with the stomp; two stops in the phrase"
+     }
+    ],
+    "answer_organ": "any legs (the stomp); foot_hoof makes it loud (Good window 180 ms on the stomp); the chord at level 3: syrinx",
+    "read_organ": "ears: listen power 1 draws the stop",
+    "synth": "a noise burst and a level jump on accents; a hard gate for the stop"
+   },
+   {
+    "id": "glide",
+    "name": "Glides",
+    "status": "A209",
+    "scope": "family",
+    "applies_to": [
+     "sea"
+    ],
+    "features": {
+     "timbre": "notes joined by a continuous slide in pitch",
+     "rhythm": "long swells",
+     "scale": "the family's eight notes; the slide passes between them",
+     "structure": "the cadence is one octave swell"
+    },
+    "traditions": [
+     "slide playing on the Hawaiian steel guitar and in bottleneck blues",
+     "meend in Hindustani music",
+     "the slides of the guqin and the erhu"
+    ],
+    "why_here": "under water, swept calls carry and are easy to locate: whale song and dolphin whistles are glides",
+    "levels": [
+     {
+      "level": 1,
+      "from_stage": "S6",
+      "rule": "a ribbon joins two neighbour lanes: press the first in its window, keep it down, press the second in its window at the ribbon's end (both down for 50 ms or more), release the first within 150 ms",
+      "windows_ms": {
+       "perfect": 70,
+       "good": 150,
+       "overlap_min": 50,
+       "release_within": 150
+      }
+     },
+     {
+      "level": 2,
+      "from_stage": "S6, hard members",
+      "rule": "wider glides that skip a lane, rising and falling"
+     },
+     {
+      "level": 3,
+      "from_stage": "S6, old ones",
+      "rule": "the octave swell: the cadence D to D' as one ribbon, walked through every lane, each press inside its Good window"
+     }
+    ],
+    "answer_organ": "deep_larynx",
+    "read_organ": "sonar, or your head under water (bible §1.1); from dry shore the lead time is halved",
+    "synth": "portamento between lane pitches"
+   },
+   {
+    "id": "trill",
+    "name": "Trills",
+    "status": "A209",
+    "scope": "family",
+    "applies_to": [
+     "fliers"
+    ],
+    "features": {
+     "timbre": "fast alternation of two neighbour notes",
+     "rhythm": "the trill fills a beat; the line then falls",
+     "scale": "the family's eight notes",
+     "structure": "ornament on the long notes"
+    },
+    "traditions": [
+     "trills in Baroque music",
+     "rolls and cuts in Irish flute and pipe playing",
+     "ornament on the bansuri and the ney"
+    ],
+    "why_here": "thin beaks and fast voice boxes; high notes die within tens of metres (F4), so a flier says a lot quickly; birdsong is the first model",
+    "levels": [
+     {
+      "level": 1,
+      "from_stage": "S5",
+      "rule": "a zig-zag gem on two neighbour lanes for one beat: alternate the two keys 4 or more times a beat; 90 % of the expected presses is Perfect, 70 % Good; end on the marked lane inside its Good window",
+      "windows_ms": {
+       "count_perfect_pct": 90,
+       "count_good_pct": 70,
+       "good": 150
+      }
+     },
+     {
+      "level": 2,
+      "from_stage": "S6",
+      "rule": "two-beat trills, and a fall out of the trill to the next note (a glide if you have it, a plain step if not)"
+     },
+     {
+      "level": 3,
+      "from_stage": "S6, old ones",
+      "rule": "a trill sung during an aerial figure (combo sky_trill)"
+     }
+    ],
+    "answer_organ": "syrinx",
+    "read_organ": "ears: listen power 1",
+    "synth": "alternating notes at 8 to 12 per second"
+   },
+   {
+    "id": "canon",
+    "name": "Singing with the echo",
+    "status": "proposed (not in A209)",
+    "scope": "family",
+    "applies_to": [
+     "stone"
+    ],
+    "features": {
+     "structure": "the same line started again before the first has ended (a round)",
+     "rhythm": "you are one bar behind it",
+     "scale": "the family's five notes",
+     "timbre": "dry clicks with a long reverb tail"
+    },
+    "traditions": [
+     "rounds and canons in European music",
+     "echo songs and calls across valleys"
+    ],
+    "why_here": "the family sings for rock walls; the wall already answers one bar late",
+    "levels": [
+     {
+      "level": 1,
+      "from_stage": "S4",
+      "rule": "as its bar ends it sings the next at once; you echo bar 1 while it sings bar 2 (two bars)",
+      "windows_ms": {
+       "perfect": 70,
+       "good": 150
+      }
+     },
+     {
+      "level": 2,
+      "from_stage": "S5",
+      "rule": "three bars; the gap shrinks to half a bar"
+     },
+     {
+      "level": 3,
+      "from_stage": "S6",
+      "rule": "plus a flare on the last la (combo flare_cadence)"
+     }
+    ],
+    "answer_organ": "a 5-note voice",
+    "read_organ": "ears: listen power 2 shows both streams",
+    "synth": "the existing echo, with a reverb tail"
+   },
+   {
+    "id": "swell",
+    "name": "Free time",
+    "status": "proposed (not in A209)",
+    "scope": "family",
+    "applies_to": [
+     "drifters"
+    ],
+    "features": {
+     "rhythm": "no steady beat: each note is a breath, 1 to 3 beats long",
+     "structure": "long notes that swell and fade",
+     "scale": "the family's eight notes",
+     "timbre": "airy, no attack"
+    },
+    "traditions": [
+     "the Mongolian long song",
+     "the unmetered alap that opens a raga",
+     "shakuhachi solo pieces",
+     "plainchant"
+    ],
+    "why_here": "a floating animal has no footfall and no wingbeat to keep time; breath and wind set it",
+    "levels": [
+     {
+      "level": 1,
+      "from_stage": "S5",
+      "rule": "each note is held for its drawn length; press and release are both judged, with windows twice as wide",
+      "windows_ms": {
+       "perfect": 140,
+       "good": 300
+      }
+     },
+     {
+      "level": 2,
+      "from_stage": "S6",
+      "rule": "notes of unequal length in one phrase; a drone under the last two"
+     },
+     {
+      "level": 3,
+      "from_stage": "S6, old ones (Globo)",
+      "rule": "the whole cadence as one breath: D' held, M' added over it"
+     }
+    ],
+    "answer_organ": "the drone technique (throat_sac or resonant_chest) to hold a note past one beat; without it held notes are Good at best",
+    "read_organ": "ears: listen power 1",
+    "synth": "slow attack and release envelopes"
+   }
+  ],
+  "combos": [
+   {
+    "id": "step_song",
+    "name": "Step song",
+    "lanes": [
+     "sing",
+     "dance"
+    ],
+    "how": "a note and a step on the same beat",
+    "from_stage": "S3",
+    "families": [
+     "grazers",
+     "canopy",
+     "fire",
+     "diggers"
+    ],
+    "score": "x1.5 on both halves if both are Good or better"
+   },
+   {
+    "id": "flare_cadence",
+    "name": "Flare cadence",
+    "lanes": [
+     "sing",
+     "show_off"
+    ],
+    "how": "the display lands on the cadence's last note and is held to the bar's end",
+    "from_stage": "S3",
+    "families": [
+     "stone",
+     "sentinels",
+     "stalkers",
+     "fliers"
+    ],
+    "score": "x1.5 on both halves if both are Good or better"
+   },
+   {
+    "id": "hush_answer",
+    "name": "Hush and answer",
+    "lanes": [
+     "listen",
+     "sing"
+    ],
+    "how": "a clean hush bar, then the first answer note inside its window",
+    "from_stage": "S3",
+    "families": [
+     "sentinels",
+     "stalkers",
+     "stone"
+    ],
+    "score": "x1.5 on both halves if both are Good or better"
+   },
+   {
+    "id": "drum_freeze",
+    "name": "Drum and freeze",
+    "lanes": [
+     "dance",
+     "listen"
+    ],
+    "how": "two stomps, then a hush bar with the feet still",
+    "from_stage": "S3",
+    "families": [
+     "diggers",
+     "grazers"
+    ],
+    "score": "x1.5 on both halves if both are Good or better"
+   },
+   {
+    "id": "groom_hum",
+    "name": "Groom and hum",
+    "lanes": [
+     "charm",
+     "sing"
+    ],
+    "how": "hold a groom for 3 beats while a drone is held under it",
+    "from_stage": "S4",
+    "families": [
+     "grazers",
+     "canopy",
+     "sea"
+    ],
+    "needs": "a grooming organ and the drone technique",
+    "score": "x1.5 on both halves if both are Good or better"
+   },
+   {
+    "id": "gift_bow",
+    "name": "Gift and bow",
+    "lanes": [
+     "charm",
+     "show_off"
+    ],
+    "how": "present a gift, then a shape display on the next beat",
+    "from_stage": "S4",
+    "families": [
+     "stone",
+     "stalkers",
+     "sea"
+    ],
+    "needs": "a presenting organ and a shape display",
+    "score": "x1.5 on both halves if both are Good or better"
+   },
+   {
+    "id": "strut",
+    "name": "Strut",
+    "lanes": [
+     "dance",
+     "show_off"
+    ],
+    "how": "a display held across two steps",
+    "from_stage": "S4",
+    "families": [
+     "fire",
+     "fliers",
+     "canopy"
+    ],
+    "score": "x1.5 on both halves if both are Good or better"
+   },
+   {
+    "id": "glow_song",
+    "name": "Glow song",
+    "lanes": [
+     "sing",
+     "show_off"
+    ],
+    "how": "a light pulse on every sung note; only in the dark",
+    "from_stage": "S4",
+    "families": [
+     "stone",
+     "drifters",
+     "sea"
+    ],
+    "needs": "a light organ",
+    "score": "x1.5 on both halves if both are Good or better"
+   },
+   {
+    "id": "scent_stillness",
+    "name": "Scent and stillness",
+    "lanes": [
+     "charm",
+     "listen"
+    ],
+    "how": "release scent from upwind, then hold a hush bar while it comes to you",
+    "from_stage": "S5",
+    "families": [
+     "stalkers",
+     "diggers",
+     "sea"
+    ],
+    "needs": "scent_gland",
+    "score": "x1.5 on both halves if both are Good or better"
+   },
+   {
+    "id": "sky_trill",
+    "name": "Sky trill",
+    "lanes": [
+     "sing",
+     "dance"
+    ],
+    "how": "a trill sung during an aerial figure",
+    "from_stage": "S5",
+    "families": [
+     "fliers",
+     "drifters"
+    ],
+    "needs": "wings and the trill technique",
+    "score": "x1.5 on both halves if both are Good or better"
+   },
+   {
+    "id": "full_display",
+    "name": "Full display",
+    "lanes": [
+     "sing",
+     "dance",
+     "show_off"
+    ],
+    "how": "a note, a step and a display on one beat",
+    "from_stage": "S6",
+    "families": [
+     "every family's old ones",
+     "the crater ending"
+    ],
+    "score": "x2.0 if all three are Good or better"
+   }
+  ],
+  "combo_rules": {
+   "one_half": "one half hit pays that half at x1.0; the other is not a Miss",
+   "none": "both halves missed count as one Miss, not two",
+   "triple_two_of_three": "two of three pays as a pair (x1.5)"
+  },
+  "missing_lane": {
+   "default": "simplify, with a slower bond",
+   "answerable_share": "the sum over move lanes of weight x (1 if you have every option it asks for in that lane, 0.5 if some, 0 if none); the hush bar needs no organ, so listen always counts in full; a nuzzle counts as some charm",
+   "floor_share_pct": 50,
+   "rules": [
+    "the first phrase is the species' true phrase; gems you cannot answer are drawn hollow",
+    "a hollow gem is never a Miss and pays nothing",
+    "from the second phrase the creature draws only from move lanes and options you have, and keeps one hollow gem per phrase as a reminder",
+    "trust per phrase is multiplied by the answerable share, so a duel takes up to twice as many phrases",
+    "under a share of 50 % it loses interest after the first phrase and walks off, with no trust lost",
+    "a combo with a half you lack becomes a single gem of the half you have",
+    "a silent bond: if a note of its motif is hollow you can still bond through its other lanes (packmate, signature part, behaviour fact) but you do not learn the motif; come back with the voice and one echo teaches it",
+    "a species whose weight for a lane is 0 never asks for it; using a lane it dislikes still costs trust as today [code PREF]"
+   ],
+   "alternatives": [
+    "partial credit only: hollow gems, no redraw",
+    "strict: no duel without its top lane"
+   ]
+  }
+ }
 }
