@@ -1,0 +1,2686 @@
+[
+ {
+  "id": "A1",
+  "date": "2026-11-17",
+  "title": "Six stages from Cell to Space",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A1.1",
+    "text": "The game has six stages in this order: Cell, Creature, Band, Realm, Industry, Space.",
+    "area": "lore",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "stages": 6
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A1.2",
+    "text": "The industrial revolution and civilization are one stage (Industry), not two.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A2",
+  "date": "2026-11-17",
+  "title": "Shapes of the later stages",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A2.1",
+    "text": "Band is a dynamic RTS played from the chief's body in third (or first) person, mixing creature-stage moves with commanding the band.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A2.2",
+    "text": "Realm is an almost full RTS: crops, settlements, economy, conquest and diplomacy.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A2.3",
+    "text": "Industry is a full planet-scale RTS with factory production chains.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A2.4",
+    "text": "Space is a space RTS run mostly by delegating to ship minds (Seed / Shape / Steer); the proposal is confirmed in its own session.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A2.5",
+    "text": "Band, Realm and Industry share one C RTS core.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A3",
+  "date": "2026-11-17",
+  "title": "Earlier choices reach space",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A3.1",
+    "text": "A lineage trait ledger and an environment/tolerance vector decide habitability at every scale.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A3.2",
+    "text": "Aquatic species colonise ocean worlds without terraforming; void-adapted species fly unpressurised ships.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A3.3",
+    "text": "A world is settled by terraforming it, adapting to it or enclosing the colony.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A4",
+  "date": "2026-11-17",
+  "title": "Science-fiction homages as lore in Space",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A4.1",
+    "text": "Space contains homages as actual lore: a Foundation-style archive world, an Affront-style species, Culture-style ship minds and names, and an Excession-style outside-context object.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A4.2",
+    "text": "All proper nouns from those works live in one swappable lore file, decided at release with legal advice.",
+    "area": "lore",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A5",
+  "date": "2026-11-17",
+  "title": "Build order after the creature stage",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A5.1",
+    "text": "After the creature stage the build order is: shared trait ledger (L0) and RTS core, then Band, Realm, Industry, Space; Cell is built in parallel.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A6",
+  "date": "2026-11-17",
+  "title": "Knowledge system for every stage",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A6.1",
+    "text": "A tech is discovered when its prerequisites are known, resources are invested at a chosen rate, time passes, and enough people at or above its cognitive threshold are assigned.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A6.2",
+    "text": "Lineage traits unlock or discount tech branches.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A6.3",
+    "text": "The space tech ladder runs to fusion, space elevator, orbital ring, Bussard ramjet, Dyson swarm/sphere, stellar engines and the Penrose process.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A7",
+  "date": "2026-11-17",
+  "title": "Stage discoveries and eggs",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A7.1",
+    "text": "Later stages include Greek fire, new crops found while exploring, colonies founded whenever the player chooses, ancient siege warfare, and an Excession-style node in Space.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A8",
+  "date": "2026-11-17",
+  "title": "Ship minds and the agent swarm (proposal)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A8.1",
+    "text": "The deterministic C AI makes the ship minds' decisions; an optional small local language model (about 1B) handles only free-text orders, reports and personality.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "local_model_params": "≈1B"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "proposal, pending owner"
+    }
+   },
+   {
+    "id": "A8.2",
+    "text": "Language-model outputs are validated orders logged in the replay; external LLMs appear only in the benchmark.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "proposal, pending owner"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A9",
+  "date": "2026-11-17",
+  "title": "Mind refusals (proposal)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A9.1",
+    "text": "Mind refusals are rare, never in emergencies, visible from temperament, always come with a reason and an alternative, and can be overridden at a loyalty cost.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "proposal, pending owner"
+    }
+   },
+   {
+    "id": "A9.2",
+    "text": "Sandbox mode has obedient minds.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "proposal, pending owner"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A10",
+  "date": "2026-11-17",
+  "title": "Units run on fuel or charge",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A10.1",
+    "text": "Industry units run on fuel or charge, refuelled automatically inside a supply area of depots, trucks, chargers and tankers; out of supply they slow and stop.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A10.2",
+    "text": "Satellites include deadly orbital lasers.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A11",
+  "date": "2026-11-17",
+  "title": "Data centres build your AI",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A11.1",
+    "text": "Investing in data centres raises an AI tier (standing for 0.5B, 1B, 1.5B, 2B local models) that takes delegated prompts.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "ai_tiers": "0.5B / 1B / 1.5B / 2B"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A11.2",
+    "text": "The AI tier sets the gameplay scope in the C AI; the local model handles language only.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A12",
+  "date": "2026-11-17",
+  "title": "Secret shortcut to the stars",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A12.1",
+    "text": "A void-adapted lineage that artificially selects other species can go from Creature straight to Space with grown biotech, a pristine planet and a small start.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A12.2",
+    "text": "Stages skipped by the shortcut do not count as won.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A13",
+  "date": "2026-11-17",
+  "title": "Ancestors stay in the world",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A13.1",
+    "text": "Each evolution step leaves the previous form in the world as a wild cousin species.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/lineage_world.c",
+     "core/src/stage_social.c"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A13.2",
+    "text": "Cousin species start with a trust bonus toward the player.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "cousin_trust_bonus": "+20"
+    },
+    "source": [
+     "core/src/stage_social.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_lineage_social.c",
+     "note": "value +20 is from the test, not DESIGN"
+    }
+   },
+   {
+    "id": "A13.3",
+    "text": "The journal shows a family tree of the lineage.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/game/stage/family_tree.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A14",
+  "date": "2026-11-17",
+  "title": "Key legend and a minimal HUD",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A14.1",
+    "text": "A context-sensitive sheet of every key and button, generated from the input map, exists in every build and F1 shows it.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A14.2",
+    "text": "In play the HUD is minimal and diegetic (rings on the ground, quiet signs) with no permanent key legend.",
+    "area": "ui",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A15",
+  "date": "2026-11-17",
+  "title": "Rogue AIs (easter egg)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A15.1",
+    "text": "A data-centre AI or ship mind can go rogue when the AI tier is high, alignment research is neglected and loyalty was spent on overrides, with observable warning signs.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A15.2",
+    "text": "A rogue AI becomes a faction you fight, negotiate with or isolate; Space contains empires lost to their AIs and a machine world.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A16",
+  "date": "2026-11-17",
+  "title": "Cell stage idea: automation puzzle (proposal)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A16.1",
+    "text": "The cell stage is an automation puzzle inside the cell rather than eat-or-be-eaten, kept readable with simple shapes and few building blocks.",
+    "area": "cell",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "proposal, design of record is A26"
+    }
+   },
+   {
+    "id": "A16.2",
+    "text": "Tide-pool predators and conditions stay as pressure in the cell stage.",
+    "area": "cell",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A17",
+  "date": "2026-11-17",
+  "title": "One stage at a time",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A17.1",
+    "text": "The creature stage is finished completely (CREATURE-ROADMAP C0-C9) before later stages are built on top of it; only the lineage ledger (L0) is built early.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A18",
+  "date": "2026-11-17",
+  "title": "One camera from close-up to the whole island",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A147"
+  ],
+  "rules": [
+   {
+    "id": "A18.1",
+    "text": "Scroll zooms continuously from over-the-shoulder to a strategic island map with icons.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A18.2",
+    "text": "Left drag past a threshold, or right drag, orbits the camera around the creature; a left click still moves the creature.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A18.3",
+    "text": "The orbit holds while the creature is still and eases back behind it when it moves.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A147.1"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A18.4",
+    "text": "Spore's HUD ideas (goal cards, target card, hotbar 1-4, evolution bar, creator totals, family-tree timeline) are adapted in our own style.",
+    "area": "ui",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A19",
+  "date": "2026-11-17",
+  "title": "All Tomorrows species as lore",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A19.1",
+    "text": "All Tomorrows species (the Qu, Star People, Ruin Haunters/Gravitals, Bug Facers, Asteromorphs, Amphicephali and others) appear as species, with a billion-year-old human skull fossil in the creature stage.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "tools/lore/council/worlds_seed.json"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A19.2",
+    "text": "Their exact names live only in lore/alltomorrows.<lang>.json.",
+    "area": "lore",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A20",
+  "date": "2026-11-18",
+  "title": "Project Hail Mary easter eggs",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A20.1",
+    "text": "Astrophage, the Petrova line, and the Eridians (a friendly Space species whose chord language reuses the befriend mechanic) appear as easter eggs.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "tools/lore/council/worlds_seed.json"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A20.2",
+    "text": "Their names live only in lore/hailmary.<lang>.json.",
+    "area": "lore",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A21",
+  "date": "2026-11-18",
+  "title": "Moves by role and a loadout",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A21.1",
+    "text": "Every move has a role: Basic, Engage, Poke, Control, Defence or Signature.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/include/cpore/combat.h"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A21.2",
+    "text": "The creature stage has about 20 moves, each tied to a part or a deep secret.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "moves_in_creature_stage": "~20"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A21.3",
+    "text": "The loadout has 4 slots on keys 1-4 chosen at the nest, with guard and dodge always available.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "slots": 4
+    },
+    "source": [
+     "core/src/combat.c",
+     "godot/game/stage/stage_ui.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_combat.c",
+     "note": "test_combat A21 loadout and cooldowns, ui_test keys 1-4 fire slots; also godot/tests/ui_test.gd"
+    }
+   },
+   {
+    "id": "A21.4",
+    "text": "One Signature slot holds an ultimate with a long cooldown.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A21.5",
+    "text": "Part levels are ranks bought with DNA.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A21.6",
+    "text": "Observe mode teaches a species' move.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A21.7",
+    "text": "Moves and loadout live in C and appear in the observation.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/combat.c",
+     "core/src/stage_world.c"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A22",
+  "date": "2026-11-18",
+  "title": "Lore from first principles",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A22.1",
+    "text": "Every creature trait ends a causal chain star, planet, habitat, selection pressure, trait, and gives the player a usable skill or weakness.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "tools/lore/council/autoloop.py"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A22.2",
+    "text": "One planet canon feeds every creature.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A22.3",
+    "text": "Observe reveals a trait's causal chain link by link in the journal, and understanding the full chain is how the player learns its move.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/stage_social.c"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A23",
+  "date": "2026-11-18",
+  "title": "Humans are real, where they really are",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A23.1",
+    "text": "The Space galaxy contains the real Sun at its real position (Orion Arm, about 8.2 kpc from the centre) with Earth and humans, and nearby real stars at real distances.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "sun_galactic_radius_kpc": "~8.2",
+     "erid_distance_ly": "~16",
+     "tau_ceti_distance_ly": "~12"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A23.2",
+    "text": "Every creature belongs to a world file built from first principles.",
+    "area": "lore",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "tools/lore/council/autoloop.py"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A24",
+  "date": "2026-11-19",
+  "title": "Naturalistic creatures generated for any genome",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A24.1",
+    "text": "The game has one naturalistic art style, scaled by quality tier, with no cartoon/realistic switch.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A24.2",
+    "text": "The realism layer is generated in real time from the genome for every creature by one generator, and is live in the creator.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/creature/creature_bio.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A24.3",
+    "text": "The player's creator choices are authoritative: pattern, colours, scale and gloss are re-rendered more realistically and hue is never shifted.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A24.4",
+    "text": "Forward+ is used automatically on discrete Vulkan GPUs and GL Compatibility elsewhere, with a manual override in settings.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/game/render_choice.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/creature/tests/test_realism.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A24.5",
+    "text": "Each body has one skeleton type (endo, exo or hydrostatic) and each limb has its own actuation among those the skeleton allows.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/creature/creature_genome.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/creature/tests/test_realism.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A24.6",
+    "text": "Each extra actuation type on a body costs DNA or metabolism.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A24.7",
+    "text": "A mirrored part can be made single (per-part asymmetry).",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A24.8",
+    "text": "Radial symmetry is a lineage body plan chosen at the start and changeable mid-game only by a rare costly radialisation event.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/creature/creature_radial.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A24.9",
+    "text": "Player body plans are bilateral, radial 4/5/6/8 or bilateral asymmetric; biradial and asymmetric plans are for wild creatures only.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "radial_folds": "4/5/6/8"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A25",
+  "date": "2026-11-19",
+  "title": "Closing the creature loop",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A27",
+   "A205"
+  ],
+  "rules": [
+   {
+    "id": "A25.1",
+    "text": "The creator at the start offers only a few basic parts and a small budget; every other part is discovered by playing.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A25.2",
+    "text": "The body is edited only at the nest.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A27.6"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A25.3",
+    "text": "Evolve is an explicit button at the nest that spends DNA, starts a new generation and leaves the previous form as a cousin; trying, repainting and rearranging are free.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A205.3"
+    ],
+    "values": {},
+    "source": [
+     "godot/studio/ui/studio.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/parts_nest_test.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A25.4",
+    "text": "Eggs start at 3; death costs an egg and respawns a weak hatchling at the nest.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "eggs_start": 3
+    },
+    "source": [
+     "core/include/cpore/world.h"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_parts_nest.c",
+     "note": ""
+    }
+   },
+   {
+    "id": "A25.5",
+    "text": "Losing the last egg shows the end of the lineage and returns to the last save, not a wipe.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A25.6",
+    "text": "Part levels run 1-5; tiers/forms (T1/T2) stay in code but disabled.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "part_level_min": 1,
+     "part_level_max": 5
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A25.7",
+    "text": "Fossils and bones give recipe clues; 2 clues unlock a recipe.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "clues_per_recipe": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A26",
+  "date": "2026-11-19",
+  "title": "Cell stage is a small metabolic factory",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A26.1",
+    "text": "The owner's HTML prototypes (art/reference/cell/) are the cell stage's design of record: phases Energia, Residuos, Membrana, Crecer, Agregacion, plus Threats and Colony.",
+    "area": "cell",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "phases": 6
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker CE1"
+    }
+   },
+   {
+    "id": "A26.2",
+    "text": "There are no cell phases beyond the six.",
+    "area": "cell",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A26.3",
+    "text": "The cell's sheet carries into the creature: metabolism sets the starting diet, defence one starting part, size the starter size, recorded in the ledger.",
+    "area": "cell",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/stage_parts.c",
+     "godot/cell/cell_legacy.gd"
+    ],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker CE2; tests/test_parts_nest.c tests it but cites A32 (old number)"
+    }
+   },
+   {
+    "id": "A26.4",
+    "text": "The cell play view is 2D illustrated, with a short 3D pull-back at aggregation bridging to the hatchling.",
+    "area": "cell",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A26.5",
+    "text": "The menu is a stage picker (Celula, Criatura; later stages shown as coming soon).",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A27",
+  "date": "2026-11-19",
+  "title": "Pending C2 decisions accepted",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A27.1",
+    "text": "Brujula and Corona are real C species.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A27.2",
+    "text": "Radialising costs 150 DNA plus one generation at the nest and folds to 4, 5, 6 or 8.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "radialise_dna": 150
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A27.3",
+    "text": "Garfio does not hunt the player in the first minute.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A27.4",
+    "text": "Meteor shards give 5 DNA each and 10 more for the full set.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "shard_dna": 5,
+     "shard_set_bonus_dna": 10
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A27.5",
+    "text": "A day lasts 20 real minutes.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "day_minutes": 20
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A27.6",
+    "text": "The creature can be edited anywhere (setting edit_anywhere, default on).",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/ui/menu.gd"
+    ],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker C7"
+    }
+   },
+   {
+    "id": "A27.7",
+    "text": "Acechalunas wakes when approached by day.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A28",
+  "date": "2026-11-19",
+  "title": "The island looks natural",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A28.1",
+    "text": "Ground, grass and water share one lighting model (lit on medium/high tiers, unlit fallback on low).",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A28.2",
+    "text": "Only shallow and deep rivers and the spring's stream are drawn as water; other streams become dry gullies.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A28.3",
+    "text": "Caves are meshed from a distance field whose floor is the sim's walkable floor, and the cave chamber has a false wall opening into a side room.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A28.4",
+    "text": "Roaming predators include a Garfio pack, Acechador in tall grass and Glacior on the high pass.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A28.5",
+    "text": "ECOLOGY.md is the species list.",
+    "area": "lore",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A29",
+  "date": "2026-11-19",
+  "title": "Motion, size and flight",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A40"
+  ],
+  "rules": [
+   {
+    "id": "A29.1",
+    "text": "No RL for now: gaits come from offline optimisation (MuJoCo + CMA-ES) distilled into a predictor from body features to gait parameters.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A29.2",
+    "text": "The starter is a hatchling of about 1 m and about 30 kg.",
+    "area": "growth",
+    "kind": "number",
+    "status": "replaced",
+    "replaced_by": [
+     "A40.1"
+    ],
+    "values": {
+     "starter_length_m": "~1",
+     "starter_mass_kg": "~30"
+    },
+    "source": [
+     "godot/game/game.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/test_hatchling.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A29.3",
+    "text": "Merodeador is the adult form reached by size growth and is also a wild species.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A29.4",
+    "text": "Speed scales by Froude number with one global game multiplier.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A29.5",
+    "text": "Wings are procedural genome parts; forelimb-wings by default, an extra pair costs more DNA and mass.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A29.6",
+    "text": "Who can fly follows wing loading and power, with one global lift multiplier.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A29.7",
+    "text": "Fall damage comes from vertical impact speed.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A30",
+  "date": "2026-11-19",
+  "title": "Tech trees by stage",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A30.1",
+    "text": "In the creature stage the tech tree is discovering organs that give powers or capabilities.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A30.2",
+    "text": "The lore council designs the Band, Realm, Industry and Space tech trees, each inheriting from the previous stage.",
+    "area": "lore",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A31",
+  "date": "2026-11-19",
+  "title": "Tuning after the first play builds",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A188"
+  ],
+  "rules": [
+   {
+    "id": "A31.1",
+    "text": "The hatchling starter may lose to Garfio (about 12 %, \"grow before the boss\").",
+    "area": "combat",
+    "kind": "number",
+    "status": "replaced",
+    "replaced_by": [
+     "A188.2"
+    ],
+    "values": {
+     "garfio_vs_starter": "~12 %"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A31.2",
+    "text": "Garfio gives a grace minute and does not hunt the player until the player's first evolution.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/stage_world.c"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A31.3",
+    "text": "lift_mul is a dev-only knob; in normal play physics decides who flies.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/game/player/flight_mode.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/test_flight.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A31.4",
+    "text": "In dev builds \"Jugar con esta criatura\" keeps all the creature's parts.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/studio/ui/studio.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_parts_nest.c",
+     "note": ""
+    }
+   },
+   {
+    "id": "A31.5",
+    "text": "The actuator ring keeps the skeleton rule and explains dimmed choices.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "godot/studio/tests/test_interaction.gd",
+     "note": ""
+    }
+   },
+   {
+    "id": "A31.6",
+    "text": "Fall damage is 10 HP per metre of equivalent drop, capped at 60 % of max HP unless it is a real free fall.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "fall_hp_per_m": 10,
+     "fall_cap_pct_max_hp": 60
+    },
+    "source": [
+     "core/src/stage_world.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_run_fall.c",
+     "note": ""
+    }
+   },
+   {
+    "id": "A31.7",
+    "text": "The input log has a v4 with a run column.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "input_log_version": 4
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A31.8",
+    "text": "Legend strings exist in Spanish too.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A32",
+  "date": "2026-11-21",
+  "title": "Movement first, measured against references",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A32.1",
+    "text": "Creature motion should match the reference clips (Spore gorilla knuckle-walk, Spore captures) in its mechanics.",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker M0.1"
+    }
+   },
+   {
+    "id": "A32.2",
+    "text": "A motion change merges only when the L0 scorecard metrics improve and the owner does not vote it worse.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A32.3",
+    "text": "Motion work order: L0 scorecard, then posture and head, torso roll, arms, turning, gaits, terrain, eat/dig/idle.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A33",
+  "date": "2026-11-21",
+  "title": "Autonomy: depend on the owner as little as possible",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A33.1",
+    "text": "The owner's taste is written once per area as a canon in docs/canon/.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A33.2",
+    "text": "Taste becomes numbers wherever possible (scorecards, budgets, bots).",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A33.3",
+    "text": "AI judges from different model families replace the owner's vote in an area once they agree at least 80 % with it, with spot checks.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "judge_agreement_min_pct": 80
+    },
+    "source": [
+     "tools/creator/judge.py"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A33.4",
+    "text": "Reversible changes that fit the canon and improve the numbers merge without asking; taste or direction questions go in one weekly batch.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A33.5",
+    "text": "Gates, scope, irreversible changes and canon changes are always the owner's.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A33.6",
+    "text": "A weekly-batch recommendation left untouched for 48 h counts as accepted, never for gates, scope or irreversible changes.",
+    "area": "process",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "auto_accept_hours": 48
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A34",
+  "date": "2026-11-21",
+  "title": "Motion canon",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A34.1",
+    "text": "Motion is real mechanics slightly exaggerated (gorilla reference).",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A34.2",
+    "text": "Size sets the rhythm: heavy big bodies, nervous small ones (Froude scaling).",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A34.3",
+    "text": "Impossible bodies move clumsily but believably and are never blocked.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A34.4",
+    "text": "Failures to avoid: foot slide, reversed knees, floating body, robotic symmetry, spinning on the spot, legs through the ground.",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker M0.1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A35",
+  "date": "2026-11-21",
+  "title": "Look-dev lab in three.js, shipped in Godot",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A35.1",
+    "text": "Agents prototype shaders, materials, light, sky, fog and generated textures in a three.js lab page; approved results are ported to Godot and the lab version is archived, never kept in sync.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A35.2",
+    "text": "A shader ships only if it improves the visual scorecard numbers and holds low-tier performance.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A35.3",
+    "text": "Baked procedural textures get a RESOURCES.md record.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A36",
+  "date": "2026-11-21",
+  "title": "Look canon",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A36.1",
+    "text": "The look is naturalistic and slightly stylised: an Earth-like planet with alien accents.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A36.2",
+    "text": "Light follows the day cycle and is judged at dawn, midday, dusk and night.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker A1-LIGHT"
+    }
+   },
+   {
+    "id": "A36.3",
+    "text": "Skin is matte by default, wet by habitat, glossy only where the player chose, never plastic.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A36.4",
+    "text": "Readability aids are subtle (rim light, fog, value contrast) and there are no outlines.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A36.5",
+    "text": "The low tier keeps the same palette and composition with simpler shading.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A36.6",
+    "text": "Failures to avoid: plastic shine, oversaturation, noisy textures, visible tiling, flat light, excess bloom or blur, black outlines.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A37",
+  "date": "2026-11-21",
+  "title": "The road to a technosphere needs heat",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A37.1",
+    "text": "Progress past Band/Realm requires a sustained high-temperature process; the default path is open fire, gated by each world's oxygen.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A37.2",
+    "text": "Every world gets a technosphere fact; worlds without fire need a justified alternative path or the species stalls before metal.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A38",
+  "date": "2026-11-20",
+  "title": "The first quest",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A54"
+  ],
+  "rules": [
+   {
+    "id": "A38.1",
+    "text": "The first quest is a data-driven task chain hunt, friend, dig, wings, fire paying 10/10/5/20/25 DNA once per task, paid by C.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "dna_hunt": 10,
+     "dna_friend": 10,
+     "dna_dig": 5,
+     "dna_wings": 20,
+     "dna_fire": 25
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker Q1"
+    }
+   },
+   {
+    "id": "A38.2",
+    "text": "The dig verb works only on soft soil, takes 2 s standing still and costs 12 stamina.",
+    "area": "world",
+    "kind": "number",
+    "status": "replaced",
+    "replaced_by": [
+     "A54.6"
+    ],
+    "values": {
+     "dig_s": 2,
+     "dig_stamina": 12
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A38.3",
+    "text": "A wing fossil bed is guaranteed 22-48 m from the nest on a walkable line; bone beds lie further out.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "wing_bed_min_m": 22,
+     "wing_bed_max_m": 48
+    },
+    "source": [
+     "core/src/stage_dig.c"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A38.4",
+    "text": "The parts wing_vane and fire_gland are found in the wing bed.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/stage_dig.c",
+     "core/src/stage_parts.c"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A38.5",
+    "text": "The flamethrower is a cone that applies burn 0.5 hp/tick for 4 s, with a 60-tick cooldown, role Poke.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "burn_hp_per_tick": 0.5,
+     "burn_s": 4,
+     "cooldown_ticks": 60
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker Q2"
+    }
+   },
+   {
+    "id": "A38.6",
+    "text": "Grass does not burn until C5.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A38.7",
+    "text": "Event ids DUG = 30 and MOVE_USED = 31.",
+    "area": "tech",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "event_dug": 30,
+     "event_move_used": 31
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A39",
+  "date": "2026-11-22",
+  "title": "Speed by body size",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A164"
+  ],
+  "rules": [
+   {
+    "id": "A39.1",
+    "text": "The hero-sized body cruises at about 2 m/s in a calm walk.",
+    "area": "motion",
+    "kind": "number",
+    "status": "replaced",
+    "replaced_by": [
+     "A164.3"
+    ],
+    "values": {
+     "hero_walk_m_s": "~2"
+    },
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/feel_test.gd",
+     "note": "jog top speed 1.99 m/s"
+    }
+   },
+   {
+    "id": "A39.2",
+    "text": "Chasing or fleeing switches to a trot or run with a flight phase.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A39.3",
+    "text": "Every other body moves at the same Froude number, v = sqrt(Fr g h).",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/include/cpore/world.h",
+     "core/src/stage_world.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_speeds.c",
+     "note": "test_speeds: bodies follow sqrt(r) x M within 2 %; also tests/test_world.c"
+    }
+   },
+   {
+    "id": "A39.4",
+    "text": "The gait is chosen from the Froude number (gait lab rules).",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/locomotion/loco_gait.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A40",
+  "date": "2026-11-22",
+  "title": "Starter creature: B lean runner",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A156"
+  ],
+  "rules": [
+   {
+    "id": "A40.1",
+    "text": "Starter B, the lean runner, is the default starter creature, replacing the hatchling.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "tracker decision D-27"
+    }
+   },
+   {
+    "id": "A40.2",
+    "text": "Starter B's legs are zanca so C allows pounce, and its loadout is bite, pounce, spit, roar.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A156.2"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/starter_b_kit.gd",
+     "note": ""
+    }
+   }
+  ]
+ }
+]
