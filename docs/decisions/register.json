@@ -7581,5 +7581,2060 @@
     }
    }
   ]
+ },
+ {
+  "id": "A121",
+  "date": "2026-11-25",
+  "title": "Artillery plan defaults",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A121.1",
+    "text": "Artillery ranges are realistic, 20-45 m.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "range_m": "20-45"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A121.2",
+    "text": "The spring arm sits between braced arms (tongs).",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A121.3",
+    "text": "The octopus volley is rolling; the salvo comes later.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A121.4",
+    "text": "The snapjaw deals 40 damage to 10 m with a 6 s reload.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "snapjaw_damage": 40,
+     "snapjaw_range_m": 10,
+     "snapjaw_reload_s": 6
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A121.5",
+    "text": "Thrown rocks pass through friends, but blasts hurt them.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A121.6",
+    "text": "The layered forest lab is one 60 x 60 m patch near the nest with a fixed seed.",
+    "area": "look",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "patch_m": 60
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A122",
+  "date": "2026-11-25",
+  "title": "Octopus throws like a whip",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A122.1",
+    "text": "The octopus's tentacles throw like a whip.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A123",
+  "date": "2026-11-25",
+  "title": "Artillery feedback, round 4",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A123.1",
+    "text": "Artillery components are parametrised so they work on all throwers.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A123.2",
+    "text": "Picking up a loose rock takes a delay long enough that it does not look broken.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A123.3",
+    "text": "A coating comes out where its gland is, not from the chest or a fixed point.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A124",
+  "date": "2026-11-25",
+  "title": "Combos, venoms, armies",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A124.1",
+    "text": "In combos creatures behave as individuals contributing to the attack, not an assembly line.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A124.2",
+    "text": "Venom comes in levels I, II and III, each more fatal, as limited damage over time.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "venom_levels": 3
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A124.3",
+    "text": "The close fighter has a shield body part and formations against fast ambush raiders.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A125",
+  "date": "2026-11-25",
+  "title": "Yes to all: combos, roles, spring arm, sky, terrain",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A149"
+  ],
+  "rules": [
+   {
+    "id": "A125.1",
+    "text": "Combos include trip line, shield and spear, and flush and strike.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A125.2",
+    "text": "Pack roles stay as they are, plus the sentinel now and the medic when venom arrives.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A125.3",
+    "text": "The spring arm between braced arms is the main one; over the head stays as a second body option.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A125.4",
+    "text": "The night sky uses look A in normal play and B for stargazing.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A149.1"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A125.5",
+    "text": "Body parts keep the 1.6 bulge limit and the hip ridge is added to the test.",
+    "area": "creator",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "bulge_limit": 1.6
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A125.6",
+    "text": "A river test on Star massif requires every river to reach the sea, a lake or another river.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A125.7",
+    "text": "Ground colour is a step bolder than realistic while light and materials stay realistic.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A126",
+  "date": "2026-11-25",
+  "title": "Giant desert worms (idea)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A126.1",
+    "text": "A giant desert worm is an original creature (no copy of the Dune one).",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "extended by A128"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A127",
+  "date": "2026-11-25",
+  "title": "Octopus whip looks better",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A127.1",
+    "text": "The octopus whip motion is the accepted direction.",
+    "area": "motion",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A128",
+  "date": "2026-11-25",
+  "title": "Giant worm rules",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A128.1",
+    "text": "The giant worm hunts and can eat you; you are not supposed to kill it but you can.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A128.2",
+    "text": "The worm makes the desert a natural barrier crossed with wings, more strength or patience.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A128.3",
+    "text": "The worm can be lured, and a young one can be befriended.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A128.4",
+    "text": "The octopus whip crack is kept.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A129",
+  "date": "2026-11-25",
+  "title": "Sentinel and senses (idea)",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A134"
+  ],
+  "rules": [
+   {
+    "id": "A129.1",
+    "text": "The sentinel has enhanced hearing and sight.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A129.2",
+    "text": "Eyes that see more colours could show heat, at a cost such as poor sight under water.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "idea"
+    }
+   },
+   {
+    "id": "A129.3",
+    "text": "An organ may sense radio waves from other stars or species.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A134.1"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A130",
+  "date": "2026-11-25",
+  "title": "Worm and senses answers",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A134"
+  ],
+  "rules": [
+   {
+    "id": "A130.1",
+    "text": "If the worm swallows you there is no chance: you are eaten.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A130.2",
+    "text": "The senses plan is written now.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A130.3",
+    "text": "A herd array for radio exists if it makes sense.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A134.1"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A131",
+  "date": "2026-11-25",
+  "title": "Giant sea and balloon creatures (idea)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A131.1",
+    "text": "Original giant whale-like sea creatures and giant balloon creatures exist.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "not designed"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A132",
+  "date": "2026-11-25",
+  "title": "Balloons, living island, hostile sea",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A132.1",
+    "text": "Giant balloon creatures attack from above and pick up creatures with long tentacles.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A132.2",
+    "text": "Underwater is more hostile than land at first.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A133",
+  "date": "2026-11-25",
+  "title": "Senses plan and giants",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A134"
+  ],
+  "rules": [
+   {
+    "id": "A133.1",
+    "text": "The player has at most 3 extra senses; the sentinel comes first with existing parts and the Acechalunas is the first hidden hunter.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "extra_senses_max": 3
+    },
+    "source": [
+     "core/include/cpore/senses.h"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A133.2",
+    "text": "Icons hide what the creature has not sensed.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A133.3",
+    "text": "Underwater sensing is sonar, not underwater eyes.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A133.4",
+    "text": "Weight decides which creatures a balloon can lift.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A133.5",
+    "text": "The radio sense is an organ first and a crystal device later.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A134.1",
+     "A134.2"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A134",
+  "date": "2026-11-25",
+  "title": "Radio dropped from the creature stage",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A134.1",
+    "text": "There is no radio organ or herd array in the creature stage.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/include/cpore/senses.h"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A134.2",
+    "text": "The crystal radio device belongs to the civilisation stage as early technology and first contact.",
+    "area": "lore",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A135",
+  "date": "2026-11-25",
+  "title": "Player-set camera; faster, flying creature",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A135.1",
+    "text": "The player can change the camera to their liking and keep seeing the landscape.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A135.2",
+    "text": "The next game offers a faster creature that can also fly.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A136",
+  "date": "2026-11-25",
+  "title": "Recruit members of your own species",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A136.1",
+    "text": "The player can recruit members of their own species.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/stage_pack.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_song.c",
+     "note": "LT6b own species kin joins"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A137",
+  "date": "2026-11-25",
+  "title": "Recruits and pace",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A164"
+  ],
+  "rules": [
+   {
+    "id": "A137.1",
+    "text": "Two to four of your own kind wait near the nest and join when called.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "kin_near_nest": "2-4"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A137.2",
+    "text": "Recruits use 3 shared slots on the right, for own species and strangers alike.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "shared_slots": 3
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A137.3",
+    "text": "Recruited siblings are named and remember you, and a dead one is gone for good.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A137.4",
+    "text": "The player can disband recruits at will.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A137.5",
+    "text": "The default walk is about 1.8 m/s.",
+    "area": "motion",
+    "kind": "number",
+    "status": "replaced",
+    "replaced_by": [
+     "A164.3"
+    ],
+    "values": {
+     "walk_m_s": "~1.8"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A138",
+  "date": "2026-11-25",
+  "title": "Playtest notes: lake shore, charge sprint",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A138.1",
+    "text": "The nest lake has a natural shore, not a plain circle.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A138.2",
+    "text": "The run-in to a charge is a sprint, not a walk.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/stage_world.c"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A138.3",
+    "text": "Agent Godot runs use --audio-driver Dummy.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A139",
+  "date": "2026-11-25",
+  "title": "Audio and night sky",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A139.1",
+    "text": "The audio plan and a creature voice lab come first.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker AU-VOICE"
+    }
+   },
+   {
+    "id": "A139.2",
+    "text": "Music may be made by AI, with licence and Steam disclosure checked.",
+    "area": "audio",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A140",
+  "date": "2026-11-25",
+  "title": "Creator: move the whole body",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A140.1",
+    "text": "Dragging the body in the creator moves the whole trunk while the feet stay planted and the legs follow by IK within reach.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A141",
+  "date": "2026-11-25",
+  "title": "Creator: wheel over a joint",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A141.1",
+    "text": "Scrolling over a joint scales only that joint.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A142",
+  "date": "2026-11-25",
+  "title": "Cooldown on the attack icon",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A142.1",
+    "text": "An attack icon refills from bottom to top while the attack recharges.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/ui/petals.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/tests/ui_test.gd",
+     "note": "also godot/tests/attack_bar_test.gd"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A143",
+  "date": "2026-11-25",
+  "title": "Attacks at the bottom",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A143.1",
+    "text": "Attack icons show at the bottom of the screen, not around the creature.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "godot/ui/petals.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/tests/ui_test.gd",
+     "note": "also godot/tests/attack_bar_test.gd"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A144",
+  "date": "2026-11-25",
+  "title": "Audio plan defaults accepted",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A144.1",
+    "text": "All 16 defaults of docs/plans/audio.md are accepted; installs, GPU use or sign-ups still need the owner's OK at the time.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A145",
+  "date": "2026-11-25",
+  "title": "New nest with each evolution",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A145.1",
+    "text": "Each evolution lets the player make a new nest elsewhere, taking up to 3 companions of its own species, while the original species stays at the old nest.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "companions_max": 3
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A146",
+  "date": "2026-11-25",
+  "title": "New nest answers",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A146.1",
+    "text": "Companions taking part in a move to a new nest take the new form.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A146.2",
+    "text": "An attacked old nest can be lost for good.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "to confirm in design"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A147",
+  "date": "2026-11-25",
+  "title": "Camera default, flying by click, test tools",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A147.1",
+    "text": "The camera stays where the right mouse button puts it (default).",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A147.2",
+    "text": "In flight a left press on the ground picks where to fly, and Space flies.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A147.3",
+    "text": "Dev builds have infinite flying for debugging.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A148",
+  "date": "2026-11-25",
+  "title": "Take-off",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A148.1",
+    "text": "A creature starts flying by jumping and making a flap.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker F1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A149",
+  "date": "2026-11-25",
+  "title": "Night sky look D confirmed",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A149.1",
+    "text": "The night sky is look D, Cinematic core.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A150",
+  "date": "2026-11-25",
+  "title": "Merges and water",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A150.1",
+    "text": "Water is fixed so rivers end properly, ponds are natural and the sim knows the water.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A151",
+  "date": "2026-11-25",
+  "title": "Jump carries the run",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A151.1",
+    "text": "A jump while running carries on in the running direction; a standing jump stays in place.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [
+     "core/src/stage_world.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/jump_carry_test.gd",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A152",
+  "date": "2026-11-26",
+  "title": "Aim arc",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A152.1",
+    "text": "While charging a throw, a parabola from the same launch maths shows where the rock will land.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A153",
+  "date": "2026-11-26",
+  "title": "Yes to all: friends soak, water plan, thrower",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A153.1",
+    "text": "A fight with one friend is tuned from 100 % wins toward about 75 %.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "win_with_one_friend_pct": "~75"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A153.2",
+    "text": "The water plan's 11 defaults are accepted.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A153.3",
+    "text": "The thrower is the heavy 390 kg long-armed body.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "thrower_kg": 390
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A154",
+  "date": "2026-11-26",
+  "title": "Exploration from BotW",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A154.1",
+    "text": "Triangle rule: hills and rocks at three scales (landmark, view-blocker, tempo) so the next thing is half seen.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A154.2",
+    "text": "Gravity rule: important places sit in hollows, never on summits, and water leads to them.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A154.3",
+    "text": "Chain of interest: far landmarks, middle caves, shards and nests, near food, rocks, burrows and smells.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A154.4",
+    "text": "Flyer perches act as towers that show land, not contents.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A154.5",
+    "text": "Exploration has measurable checks: something unseen always in view, hollows lower than surroundings, bot paths covering the island.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A155",
+  "date": "2026-11-26",
+  "title": "Start that plays",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A155.1",
+    "text": "The game starts as a simple creature with only some legs and a mouth.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A155.2",
+    "text": "Only the bite attack is available at the start.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A155.3",
+    "text": "Two nests of creatures lie near the start: one to befriend and one to destroy.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A156",
+  "date": "2026-11-26",
+  "title": "First loop",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A156.1",
+    "text": "The start creature has 4 legs and a mouth.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "legs": 4
+    },
+    "source": [
+     "godot/game/stage/stage_setup.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A156.2",
+    "text": "The start creature knows only the bite.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A156.3",
+    "text": "Two nests are in view 60-90 m from home, in hollows.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "nest_min_m": 60,
+     "nest_max_m": 90
+    },
+    "source": [
+     "godot/game/stage/stage_setup.gd"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "godot/game/tests/test_first_loop.gd",
+     "note": "seeds 1/7/42"
+    }
+   },
+   {
+    "id": "A156.4",
+    "text": "Grazers are befriended in 3 beats: slow approach, their favourite food found nearby, mirroring their call while the leader watches.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "beats": 3
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A156.5",
+    "text": "A failed befriend scatters the grazers and they return.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A156.6",
+    "text": "The first friend fights for you.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A156.7",
+    "text": "A raider scout raids your eggs or food in the first minutes, with telegraphed attacks (sidestep then lunge).",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A156.8",
+    "text": "Breaking the raiders' nest makes them flee for good and gives their part, which is the second attack.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A156.9",
+    "text": "Raiders also hit the grazers, and the two nests can be done in either order.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A156.10",
+    "text": "Pace starting values: first fight 1-2 min, first friend about 5 min, nest broken and first evolution 10-12 min.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "first_fight_min": "1-2",
+     "first_friend_min": "~5",
+     "first_evolution_min": "10-12"
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A156.11",
+    "text": "Befriend gift petals show at the bottom of the screen.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A157",
+  "date": "2026-11-26",
+  "title": "Landscape and creator references",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A157.1",
+    "text": "Reference videos live in ~/Desarrollo/cpore-refs/ and are never committed.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A157.2",
+    "text": "The layered forest lab targets three looks: a flower meadow, the forest from the air, and a night ridge.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A158",
+  "date": "2026-11-26",
+  "title": "Exploration plan answers",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A158.1",
+    "text": "The grey-box island is built first, Star massif after, and the grey box stays as a permanent bot test island.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A158.2",
+    "text": "Mid and small hills may be added to Star massif without moving its ranges, massif, canyon or mesa.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A158.3",
+    "text": "A nest has hp; the bite damages it while its 2-3 defenders fight; when it falls the survivors scatter and it drops the species' part.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "defenders": "2-3"
+    },
+    "source": [
+     "godot/game/stage/stage_setup.gd"
+    ],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A158.4",
+    "text": "First nests stay 60-90 m from home.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "nest_min_m": 60,
+     "nest_max_m": 90
+    },
+    "source": [
+     "godot/game/stage/stage_setup.gd"
+    ],
+    "check": {
+     "type": "owner",
+     "ref": "",
+     "note": "tracker FL6A"
+    }
+   },
+   {
+    "id": "A158.5",
+    "text": "A new nest is founded 400-700 m out, with 2-3 hollows offered.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "new_nest_min_m": 400,
+     "new_nest_max_m": 700
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A158.6",
+    "text": "Perches reveal land and water, not icons, and trees do not block sight in v1.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A159",
+  "date": "2026-11-26",
+  "title": "First-loop defaults",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A159.1",
+    "text": "The second attack is spines, from the Espinodo raiders.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A159.2",
+    "text": "The stolen egg is held by the raiders until you hit the scout or break their nest, and is never destroyed.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A159.3",
+    "text": "Raids on grazers scatter them and can drop them to 70 % hp; none dies in the first loop.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "grazer_min_hp_pct": 70
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A160",
+  "date": "2026-11-26",
+  "title": "Creator feel batch",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A160.1",
+    "text": "The creature reacts to a held or placed part (lean, head tracking, squash on drop) and has a living idle on the pedestal.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A160.2",
+    "text": "The creator starts from the bare spine with the rail hidden until first hover.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A160.3",
+    "text": "After Done the creature turns and walks on the pedestal.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
