@@ -35,6 +35,11 @@ func _ready() -> void:
 		if a.begins_with("--arena="):
 			Game.goto_arena.call_deferred(a.substr(8))
 			return
+	# `--zoo-case=<body>:<course>` after "--": live replay of one movement-eval case (devtools/zoo/motion_replay.gd)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--zoo-case="):
+			get_tree().change_scene_to_file.call_deferred("res://devtools/zoo/motion_replay.tscn")
+			return
 	var sc_name := _scenario_arg()
 	if "--fast" in OS.get_cmdline_user_args() and sc_name == "":
 		Game.settings.first_loop = true

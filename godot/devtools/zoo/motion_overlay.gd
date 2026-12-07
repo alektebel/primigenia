@@ -135,5 +135,5 @@ func show_frame(ctx: Dictionary, fi: int, hits: Dictionary) -> void:
 	_mesh.surface_end()
 	var i := 0
 	for tx in texts:
-		_label(i, tx[1], (tx[0] as Vector3) + Vector3.UP * scale_m * 5.0 * (1.0 + float(i) * 0.6), scale_m * 0.06)
+		_label(i, tx[1], (tx[0] as Vector3) + Vector3.UP * scale_m * 5.0 * (1.0 + float(i) * 0.6), scale_m * 0.025)
 		i += 1
