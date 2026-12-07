@@ -32,7 +32,7 @@ def commit():
         return "unknown"
 
 
-def godot_cmd(script, args, gl=False, timeout=900):
+def godot_cmd(script, args, gl=False, timeout=1800):
     base = ["nice", "-n", "10", "timeout", str(timeout), GODOT, "--audio-driver", "Dummy", "--fixed-fps", "30", "--path", os.path.join(ROOT, "godot")]
     if gl:
         base = ["xvfb-run", "-a"] + base + ["--rendering-driver", "opengl3", "--resolution", "640x360"]

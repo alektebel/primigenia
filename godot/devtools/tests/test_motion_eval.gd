@@ -3,7 +3,7 @@ extends RefCounted
 # and EVERY broken check fires on a planted fault (a real recorded run with one thing broken by hand) and not less than on the clean run.
 
 const CHECKS := ["foot_under", "foot_float", "foot_slide", "knee_flip", "overstretch", "legs_cross", "leg_in_body", "body_in_terrain",
-	"accel_spike", "stalled", "far_from_core", "nan"]
+	"accel_spike", "stalled", "far_from_core", "nan", "hover", "dig_still", "dig_no_reach", "face_foe", "fight_slide", "windup_plant"]
 
 func _frames(res: Dictionary, chk: String) -> int:
 	return int(res.broken[chk].frames)
@@ -22,7 +22,7 @@ func run(t) -> void:
 	t.eq(bad, 0, "200 generated bodies pass the creator's validator and repeat from their seed")
 	t.eq(Bodies.bank_ids().size(), Bodies.BANK_COUNT, "the bank has its 60 bodies")
 	t.eq(Bodies.bank_ids(), Bodies.bank_ids(), "the bank is a fixed list")
-	t.eq(Bodies.fixed_ids().size(), 22, "fixed = 7 zoo bodies + 15 canon builds")
+	t.eq(Bodies.fixed_ids().size(), 24, "fixed = 2 starters + 7 zoo bodies + 15 canon builds")
 	var lens := {}
 	for s in Bodies.bank_seeds():
 		var g2: Dictionary = Bodies.make(int(s))
@@ -50,15 +50,17 @@ func run(t) -> void:
 	t.check(n > 100 and legs.size() >= 2, "the recorded case has frames and legs (%d, %d)" % [n, legs.size()])
 	var clean: Dictionary = Core.evaluate(rec.duplicate(true), legs, ground, res._sc, res._cfg, genome, l0.duplicate(true), "flat_walk")
 	# ---- planted faults: each one on a fresh copy of the clean run
-	var plant := func(chk: String, edit: Callable, m_edit: Callable = Callable()) -> void:
+	var plant := func(chk: String, edit: Callable, m_edit: Callable = Callable(), course := "flat_walk") -> void:
 		var r: Dictionary = rec.duplicate(true)
 		var m: Dictionary = l0.duplicate(true)
 		edit.call(r)
 		if m_edit.is_valid():
 			m_edit.call(m)
-		var out: Dictionary = Core.evaluate(r, legs, ground, res._sc, res._cfg, genome, m, "flat_walk")
+		var out: Dictionary = Core.evaluate(r, legs, ground, res._sc, res._cfg, genome, m, course)
 		t.check(out.broken[chk].broken, "planted fault is caught: %s (%d frames, clean %d)" % [chk, _frames(out, chk), _frames(clean, chk)])
-		t.check(_frames(out, chk) > _frames(clean, chk), "planted fault adds frames to %s" % chk)
+		t.check(_frames(out, chk) > _frames(clean, chk) or course != "flat_walk", "planted fault adds frames to %s" % chk)
+		if out.broken[chk].frames > 0:
+			t.check(int(out.broken[chk].first) >= 0 and str(out.broken[chk].leg) != "" and out.broken[chk].ranges.size() > 0, "the fault timeline of %s has first frame, leg and runs" % chk)
 	plant.call("foot_under", func(r):
 		for i in range(20, 40):
 			var a: PackedFloat32Array = r.pen[i]
@@ -119,6 +121,41 @@ func run(t) -> void:
 			r.core[i] = (r.core[i] as Vector3) + Vector3(20.0, 0, 0))
 	plant.call("nan", func(r):
 		r.root[50] = Vector3(NAN, 0, 0))
+	# new checks of the second pass
+	plant.call("hover", func(r):
+		for i in range(20, 70):
+			var c: PackedByteArray = r.contact[i]
+			c.fill(0)
+			r.contact[i] = c
+			r.falling[i] = false
+			r.jumping[i] = false)
+	var dig_edit := func(r):
+		for i in range(20, 120):
+			r.dig[i] = true
+			r.root[i] = r.root[20]
+			r.head_p[i] = Vector3((r.root[20] as Vector3).x, 7.5, (r.root[20] as Vector3).z)
+			r.foot[i] = r.foot[20]
+	plant.call("dig_still", dig_edit, Callable(), "dig")
+	plant.call("dig_no_reach", dig_edit, Callable(), "dig")
+	plant.call("face_foe", func(r):
+		for i in range(20, 50):
+			var rp: Vector3 = r.root[i]
+			r.foe[i] = rp - (r.root_basis[i] as Basis).z * 5.0, Callable(), "fight_bite")
+	plant.call("fight_slide", func(r):
+		for i in range(30, 60):
+			r.speed[i] = 0.0 if i < 45 else 5.0
+			var c: PackedByteArray = r.contact[i]
+			c.fill(1)
+			r.contact[i] = c
+			var f: PackedVector3Array = r.foot[i]
+			f[0] = f[0] + Vector3(0.1 * float(i - 30), 0, 0)
+			r.foot[i] = f, Callable(), "fight_bite")
+	plant.call("windup_plant", func(r):
+		for i in range(30, 50):
+			r.phase[i] = 1
+			var c: PackedByteArray = r.contact[i]
+			c[0] = 0
+			r.contact[i] = c, Callable(), "fight_bite")
 	# ---- the scores
 	t.check(Core._in_hull([Vector2(0, 0), Vector2(2, 0), Vector2(2, 2), Vector2(0, 2)], Vector2(1, 1), 0.0), "a point inside the hull is inside")
 	t.check(not Core._in_hull([Vector2(0, 0), Vector2(2, 0), Vector2(2, 2), Vector2(0, 2)], Vector2(3, 1), 0.0), "a point outside the hull is outside")

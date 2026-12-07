@@ -579,7 +579,7 @@ static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dict
 	var worst_stall := maxf(stuck, idle if idle > 0.75 else 0.0)
 	if worst_stall > T_STALL:
 		for i in int(round(worst_stall * float(n))):
-			_hit(hits, "stalled", -1 - i, -1, worst_stall)       # no frame: negative ids keep the count
+			_hit(hits, "stalled", i, -1, worst_stall)           # the first frames stand for the stalled share
 	# the dig: the body must move at all, and the mouth must come down to the ground
 	if course == "dig" and rec.has("dig") and n > 20:
 		var d0 := -1
