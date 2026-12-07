@@ -8,6 +8,7 @@ extends RefCounted
 
 const Zoo := preload("res://devtools/zoo/zoo.gd")
 const Genomes := preload("res://devtools/zoo/zoo_genomes.gd")
+const Course := preload("res://devtools/zoo/zoo_course.gd")
 
 const FPS := 30.0
 const SUB := 3                       # rendered frames per C tick (10 Hz)
@@ -24,6 +25,8 @@ const SCEN := {
 	"turn":   {"course": "uturn",   "run": 1.0, "want": [], "skip": 0, "ticks": 420},
 	"climb":  {"course": "ramps",   "run": 1.0, "want": ["climb", "stalled (too steep)", "slide"], "skip": 0, "ticks": 240},
 	"steps":  {"course": "steps",   "run": 1.0, "want": [], "skip": 0, "ticks": 230},
+	# B1 (docs/briefs/body-first-b1.md): run, stop, run, sprint, stop; not in SCENARIOS (ask for it by name); adds the transient metrics
+	"startstop": {"course": "startstop", "run": 1.8, "want": [], "skip": 0, "ticks": 245, "transient": true},
 }
 const SCENARIOS := ["walk", "gallop", "turn", "climb", "steps"]
 static var last_rec: Dictionary = {}   # raw samples of the last case (debugging)
@@ -124,7 +127,7 @@ static func run_case(parent: Node, body: String, scenario: String, ticks_overrid
 	var n_ticks: int = ticks_override if ticks_override > 0 else int(cfg.ticks)
 	var legs := _legs(host)
 	var rec := {"states": [], "speed": [], "omega": [], "grade": [], "contact": [], "foot": [], "hip": [], "root": [],
-		"root_basis": [], "head_v": [], "gait": [], "verb": [], "flip": [], "pen": []}
+		"root_basis": [], "head_v": [], "gait": [], "verb": [], "flip": [], "pen": [], "cpos": [], "cyaw": [], "com": []}
 	var dt := 1.0 / FPS
 	for t in WARMUP_TICKS + n_ticks:
 		z.step_ticks(1)
@@ -135,8 +138,15 @@ static func run_case(parent: Node, body: String, scenario: String, ticks_overrid
 			if t < WARMUP_TICKS:
 				continue
 			_sample(rec, r, host, legs, st)
+			rec.cpos.append(s.pos)
+			rec.cyaw.append(float(s.yaw))
+			rec.com.append(host.driver.controller.pose.com)
 	last_rec = rec
 	var out := analyse(rec, legs, r)
+	if bool(cfg.get("transient", false)) and not legs.is_empty():
+		var tm: Dictionary = transient(rec, legs, host.driver.controller)
+		for k in tm:
+			out.metrics[k] = tm[k]
 	out["body"] = body
 	out["scenario"] = scenario
 	out["ticks"] = n_ticks
@@ -669,3 +679,168 @@ static func analyse(rec: Dictionary, legs: Array, r: Dictionary) -> Dictionary:
 			seqs.append(samples)
 		m["footfall"] = {"labels": ff_labels, "dt": _r(dt, 5), "start_frame": f_start, "stride_frames": T, "contact": seqs}
 	return {"metrics": m, "reasons": why}
+
+
+# ---- B1 transient metrics (starts and stops) ----------------------------------------------------------
+## Stop = the C speed falls under half its peak since it passed 1.5 m/s (the brake begins); start = the C speed leaves MOVING_SPEED after >= 10 frames at rest.
+## brake_steps: touchdowns within 0.6 s after the stop event whose foot lands ahead of the front girdle (mean front hip, along the heading); per stop, min over stops.
+## lag_frac: max over frames of the horizontal distance between the visible centre of mass and the C root's (its position + the rest centre of mass), over the body length.
+## foot_slip_transient: slip (as foot_slip_cm) of the complete stances that touch down from 0.2 s before a stop or start to 0.6 s after it.
+## settle_s: from the frame the C root is at rest until the body pitch is within 0.3 deg and its height within 0.4 % of the body length of where it ends (up to 4 s of rest).
+## settle_loose_s: the same with 1 deg and 1 % (the tight one also counts the feet re-homing after the stop). rock_back_deg: the largest pitch excursion above where the body ends (the rock back).
+static func transient(rec: Dictionary, legs: Array, ctrl) -> Dictionary:
+	var m := {}
+	var n: int = rec.states.size()
+	var nl := legs.size()
+	var dt := 1.0 / FPS
+	var body_len: float = maxf(float(ctrl.morph.body_length), 0.1)
+	# events
+	var stops := []
+	var starts := []
+	var armed := false
+	var peak := 0.0
+	var rest := 0
+	var spent := false          # a stop was found: wait for the body to be at rest before looking for the next one
+	for i in n:
+		var sp: float = float(rec.speed[i])
+		if sp <= MOVING_SPEED:
+			spent = false
+		if not armed:
+			if sp > 1.5 and not spent:
+				armed = true
+				peak = sp
+		else:
+			peak = maxf(peak, sp)
+			if sp < 0.5 * peak:
+				stops.append(i)
+				armed = false
+				spent = true
+		if sp <= MOVING_SPEED:
+			rest += 1
+		else:
+			if rest >= 10:
+				starts.append(i)
+			rest = 0
+	# front girdle = the last pair of legs (a body with one pair: that pair)
+	var pairs := {}
+	for j in nl:
+		pairs[legs[j].pair] = true
+	var pids: Array = pairs.keys()
+	pids.sort()
+	var front := []
+	for j in nl:
+		if legs[j].pair == pids[-1]:
+			front.append(j)
+	var per_stop := []
+	for ev in stops:
+		var cnt := 0
+		for j in nl:
+			for f in range(maxi(ev, 1), mini(ev + 19, n)):
+				if rec.contact[f][j] == 1 and rec.contact[f - 1][j] == 0:
+					var hd: Vector3 = _hz((rec.root_basis[f] as Basis).z).normalized()
+					var sh := Vector3.ZERO
+					for k in front:
+						sh += rec.hip[f][k]
+					sh /= float(front.size())
+					if hd.dot(_hz((rec.foot[f][j] as Vector3) - sh)) > 0.0:
+						cnt += 1
+		per_stop.append(cnt)
+	if per_stop.is_empty():
+		m["brake_steps"] = null
+	else:
+		m["brake_steps"] = {"min": per_stop.min(), "per_stop": per_stop}
+	# lag
+	var lag := 0.0
+	var com_h: Vector3 = ctrl.morph.com
+	com_h.y = 0.0
+	for i in n:
+		var want: Vector3 = (rec.cpos[i] as Vector3) + Basis(Vector3.UP, float(rec.cyaw[i])) * com_h
+		lag = maxf(lag, _hz((rec.com[i] as Vector3) - want).length())
+	m["lag_frac"] = _r(lag / body_len)
+	m["lag_clamp"] = {"binding_substeps": int(ctrl.bf_clamped), "substeps_on": int(ctrl.bf_steps), "model_max_frac": _r(float(ctrl.bf_lag_max))}
+	# slip in the transient windows
+	var wins := []
+	for ev in stops:
+		wins.append([ev - 6, ev + 18])
+	for ev in starts:
+		wins.append([ev - 6, ev + 18])
+	var slips := []
+	for j in nl:
+		var i := 1
+		while i < n:
+			if rec.contact[i][j] == 1 and rec.contact[i - 1][j] == 0:
+				var e := i
+				while e < n and rec.contact[e][j] == 1:
+					e += 1
+				if e < n and e - i >= 2:
+					var inw := false
+					for w in wins:
+						if i >= w[0] and i <= w[1]:
+							inw = true
+					if inw:
+						var p0: Vector3 = rec.foot[(i + e) / 2][j]
+						var mx := 0.0
+						for q in range(i, e):
+							mx = maxf(mx, _hz((rec.foot[q][j] as Vector3) - p0).length())
+						if mx < 2.0:          # a teleport of the course (the tp step) is not slip
+							slips.append(mx * 100.0)
+				i = e
+			else:
+				i += 1
+	if slips.is_empty():
+		m["foot_slip_transient_cm"] = null
+	else:
+		m["foot_slip_transient_cm"] = {"mean": _r(_mean(slips), 2), "p95": _r(_pct(slips, 0.95), 2), "stances": slips.size()}
+	# settle times
+	var settles := []
+	var settles_loose := []
+	var rocks := []
+	var step_ends := []
+	for ev in stops:
+		var c0 := -1
+		for i in range(ev, n):
+			if float(rec.speed[i]) <= MOVING_SPEED:
+				c0 = i
+				break
+		if c0 < 0:
+			continue
+		var e := c0
+		while e < n and e - c0 < 120 and float(rec.speed[e]) <= MOVING_SPEED:
+			e += 1
+		if e - c0 < 30:
+			continue
+		var ps := []
+		var hs := []
+		for i in range(c0, e):
+			var b: Basis = rec.root_basis[i]
+			ps.append(rad_to_deg(asin(clampf(b.z.y, -1.0, 1.0))))
+			var rp: Vector3 = rec.root[i]
+			hs.append(rp.y - float(r_ground(rec, i)))
+		var pf := _mean(ps.slice(ps.size() - 8))
+		var hf := _mean(hs.slice(hs.size() - 8))
+		var last := -1
+		var last_loose := -1
+		var last_foot := -1
+		var rock := 0.0
+		for k in ps.size():
+			if absf(float(ps[k]) - pf) > 0.3 or absf(float(hs[k]) - hf) > 0.004 * body_len:
+				last = k
+			if absf(float(ps[k]) - pf) > 1.0 or absf(float(hs[k]) - hf) > 0.01 * body_len:
+				last_loose = k
+			rock = maxf(rock, float(ps[k]) - pf)       # nose-down is negative: the rock back is the excursion above where the body ends
+			for j in nl:
+				if rec.contact[c0 + k][j] == 0:
+					last_foot = k
+		settles.append(_r(float(last + 1) * dt, 3))
+		settles_loose.append(_r(float(last_loose + 1) * dt, 3))
+		rocks.append(_r(rock, 2))
+		step_ends.append(_r(float(last_foot + 1) * dt, 3))
+	m["settle_s"] = {"mean": _r(_mean(settles), 3), "per_stop": settles} if not settles.is_empty() else null
+	m["settle_loose_s"] = {"mean": _r(_mean(settles_loose), 3), "per_stop": settles_loose} if not settles_loose.is_empty() else null
+	m["rock_back_deg"] = {"mean": _r(_mean(rocks), 2), "per_stop": rocks} if not rocks.is_empty() else null
+	m["feet_settle_s"] = {"mean": _r(_mean(step_ends), 3), "per_stop": step_ends} if not step_ends.is_empty() else null
+	return m
+
+## Ground height under the root of frame i is not recorded for the settle test: the zoo's start/stop lane is flat (BASE_H), so the root height itself is used.
+static func r_ground(_rec: Dictionary, _i: int) -> float:
+	return Course.BASE_H

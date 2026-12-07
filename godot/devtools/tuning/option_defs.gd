@@ -199,6 +199,10 @@ static func _movement(reg) -> void:
 		func(): return "froude" if Gait.froude_mode else "today",
 		func(v): Gait.froude_mode = (v == "froude"), false,
 		{"desc": "gait rules: froude = the gait lab's 9 rules (gait from Fr, duty curves, stride law, footfalls, bob, blends); today = the pre-port rules. Creatures already built keep their gait state, the new rules apply to every step."})
+	reg.add_choice("body first", "movement", ["off", "soft", "medium", "firm"], "off",
+		func(): return Gait.body_first,
+		func(v): Gait.body_first = str(v), false,
+		{"desc": "starts and stops (B1, A215; tracker M7.1): off = today. soft / medium / firm (link stiffness c = 2 / 3 / 4): the body lags the C root a little, leans into a start, pitches forward and rocks back once on a stop, and the feet land at the body's capture point (ahead in a stop, behind in a start) while it accelerates or brakes. Steady walking and running are unchanged. Applies at once. Try it: Shift to run, release to stop, with the zoo course startstop (`--zoo=hero,giant,mite --course=startstop`)."})
 	reg.add_choice("gallop look", "movement", ["bold (default for now)", "natural", "subtle"], "bold (default for now)",
 		func(): return {"bold": "bold (default for now)", "natural": "natural", "subtle": "subtle"}[Gait.gallop_look],
 		func(v): Gait.gallop_look = str(v).split(" ")[0], false,

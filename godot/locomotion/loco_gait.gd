@@ -51,6 +51,12 @@ static func heavy(morph) -> bool:
 ## (speed / M)^2 / (g h) and scales stride length and cadence by sqrt(M) each. 1 = no multiplier (labs, zoo, scorecard). Set by StageWorld.
 static var game_k := 1.0
 
+## Body-first starts and stops (docs/briefs/body-first-b1.md, A215; tracker M7.1). "off" = today's motion (the default until the owner picks);
+## soft / medium / firm = link stiffness c 2 / 3 / 4 of the trunk spring omega_link = c sqrt(g_eff / h) (plan section 2.2, starting values).
+## Visual only. Read live every step, so the F10 option switches it at once.
+const BODY_C := {"soft": 2.0, "medium": 3.0, "firm": 4.0}
+static var body_first := "off"
+
 static func froude(speed: float, hip_height: float) -> float:
 	return speed * speed / (G * max(hip_height, 1e-3))
 

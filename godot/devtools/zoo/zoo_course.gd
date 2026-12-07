@@ -17,7 +17,7 @@ const RAMP_Z0 := 40.0
 const RAMP_SPACING := 4.8
 const RAMP_HALF := 2.0
 const START_Z := -100.0
-const NAMES := ["figure8", "zigzag", "steps", "uturn", "ramps", "all"]
+const NAMES := ["figure8", "zigzag", "steps", "uturn", "ramps", "startstop", "all"]
 
 static func lane_x(i: int, count: int) -> float:
 	return (float(i) - float(count - 1) * 0.5) * LANE_W
@@ -118,8 +118,19 @@ static func ramps(x0: float) -> Array:
 		s.append(wait(10))
 	return s
 
+## B1 (M7.1): run, stop, run, sprint, stop on a straight lane, then back to the start. "sprint" on a head step overrides the zoo's flag.
+## 2.5 s per run leg, 2 s of sprint; each stop waits 4 s so the body settles. The lane is flat from z -108 to z +28 (the world speed sets how far a leg goes).
+static func startstop(x0: float) -> Array:
+	var run1 := head(0, 32767, 25)
+	var run2 := head(0, 32767, 25)
+	var dash := head(0, 32767, 20)
+	dash["sprint"] = true
+	return [run1, wait(40), run2, dash, wait(40), {"k": "tp", "x": x0, "z": START_Z}, wait(15)]
+
 static func course(name: String, x0: float) -> Array:
 	match name:
+		"startstop":
+			return startstop(x0)
 		"figure8":
 			return figure8(x0)
 		"zigzag":

@@ -1,0 +1,323 @@
+{
+  "body": "hexapod",
+  "fps": 30.0,
+  "frames": 735,
+  "metrics": {
+    "airborne_frac": 0.0,
+    "back_slope_deg": -0.82,
+    "body_pitch_deg": -6.12,
+    "brake_steps": {
+      "min": 3,
+      "per_stop": [
+        3,
+        4,
+        3
+      ]
+    },
+    "cadence_hz": 3.044,
+    "duty_factor": {
+      "mean": 0.543,
+      "per_foot": [
+        0.5388,
+        0.5238,
+        0.5414,
+        0.5539,
+        0.5789,
+        0.5213
+      ]
+    },
+    "feet_settle_s": {
+      "mean": 0.522,
+      "per_stop": [
+        0.733,
+        0.567,
+        0.267
+      ]
+    },
+    "foot_penetration_cm": {
+      "max": 25.51,
+      "mean": 0.025,
+      "p95": 0.0
+    },
+    "foot_slip_cm": {
+      "mean": 109.95,
+      "p95": 16.14,
+      "stances": 400
+    },
+    "foot_slip_transient_cm": {
+      "mean": 3.0,
+      "p95": 13.78,
+      "stances": 84
+    },
+    "foot_spacing_ratio": 0.3195,
+    "footfall": {
+      "contact": [
+        [
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true
+        ]
+      ],
+      "dt": 0.03333,
+      "labels": [
+        "L0",
+        "R0",
+        "L1",
+        "R1",
+        "L2",
+        "R2"
+      ],
+      "start_frame": 6,
+      "stride_frames": 10
+    },
+    "gait_frac": {
+      "tripod": 1.0
+    },
+    "gait_symmetry": 1.037,
+    "ground_slope_deg": 0.0,
+    "head_pitch_deg": {
+      "mean": 0.71,
+      "p95": 19.23
+    },
+    "head_yaw_vs_body_deg": {
+      "mean": 2.44,
+      "p95": 9.12
+    },
+    "knee_flip_frac": 0.0,
+    "lag_clamp": {
+      "binding_substeps": 0,
+      "model_max_frac": 0.0,
+      "substeps_on": 0
+    },
+    "lag_frac": 0.0462,
+    "leg_extension": 0.692,
+    "limp": {
+      "drop_ratio": 1.2119,
+      "index": 1.8425,
+      "paired": 3,
+      "per_foot": [
+        {
+          "drop_cm": 17.042,
+          "pair": 0,
+          "roll_deg": 1.086,
+          "samples": 69,
+          "side": 1
+        },
+        {
+          "drop_cm": 20.027,
+          "pair": 0,
+          "roll_deg": 0.973,
+          "samples": 74,
+          "side": -1
+        },
+        {
+          "drop_cm": 15.998,
+          "pair": 1,
+          "roll_deg": 0.489,
+          "samples": 55,
+          "side": 1
+        },
+        {
+          "drop_cm": 17.763,
+          "pair": 1,
+          "roll_deg": 0.901,
+          "samples": 74,
+          "side": -1
+        },
+        {
+          "drop_cm": 17.375,
+          "pair": 2,
+          "roll_deg": 1.181,
+          "samples": 66,
+          "side": 1
+        },
+        {
+          "drop_cm": 21.057,
+          "pair": 2,
+          "roll_deg": 0.966,
+          "samples": 71,
+          "side": -1
+        }
+      ],
+      "roll_ratio": 1.8425
+    },
+    "limp_index": 1.8425,
+    "min_turn_radius_m": null,
+    "moving_frac": 0.5429,
+    "pitch_follow": null,
+    "pivot_frac": 0.0,
+    "pivot_frac_of_turns": null,
+    "rock_back_deg": {
+      "mean": 0.0,
+      "per_stop": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "roll_plant_lag": 0.404,
+    "settle_loose_s": {
+      "mean": 0.733,
+      "per_stop": [
+        0.733,
+        0.733,
+        0.733
+      ]
+    },
+    "settle_s": {
+      "mean": 0.967,
+      "per_stop": [
+        0.967,
+        0.967,
+        0.967
+      ]
+    },
+    "shoulder_hip_ratio": 0.9628,
+    "slide_frac": 0.0,
+    "speed_mean_mps": 7.9011,
+    "stall_frac": 0.0,
+    "stall_state_frac": 0.0,
+    "steep_slope_deg": null,
+    "stride_len_m": 2.335,
+    "stuck_frac": 0.0,
+    "torso_bob_cm": 14.59,
+    "torso_bob_frac": 0.2943,
+    "torso_roll_deg": 2.09
+  },
+  "reasons": {
+    "min_turn_radius_m": "no frames with speed > 1 m/s and yaw rate > 0.1 rad/s (no turn in this scenario)",
+    "pitch_follow": "fewer than 10 moving frames on a slope steeper than 0.1: nothing to follow",
+    "pivot_frac_of_turns": "fewer than 10 frames of turning in this window",
+    "steep_slope_deg": "fewer than 10 moving frames on a slope steeper than 0.1: nothing to follow"
+  },
+  "scenario": "startstop",
+  "start_tick": 0,
+  "ticks": 245
+}

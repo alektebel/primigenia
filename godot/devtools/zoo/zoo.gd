@@ -101,7 +101,9 @@ func build() -> void:
 			"steps": Course.course(course_name, x0), "si": -1, "t": 0, "laps": 0, "host": null, "label": null, "ground": ground}
 		sw.after_tick = func(state: Dictionary) -> void: _on_tick(r, state)
 		# the C gait byte resets when the body falls or fights, and a course order is sent once: every other tick carries the gait again (CONTINUE keeps the order)
-		sw.input_provider = func() -> Dictionary: return {"verb": 0, "run": 0, "walk": 1} if run_speed <= 1.0 else {"verb": 0, "run": 1 if sprint else 0}
+		sw.input_provider = func() -> Dictionary:
+			var sp: bool = bool((r.steps[r.si] as Dictionary).get("sprint", sprint)) if r.si >= 0 else sprint     # a course step may ask for the sprint itself (startstop)
+			return {"verb": 0, "run": 0, "walk": 1} if run_speed <= 1.0 else {"verb": 0, "run": 1 if sp else 0}
 		if with_visuals:
 			var host := ActorHost.new()
 			host.name = "Host_%s" % id
