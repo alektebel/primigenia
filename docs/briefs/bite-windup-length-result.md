@@ -47,6 +47,9 @@ Key **L** (Shift+L back) cycles 300 / 500 / 600 / 800 ms, rebuilds the world, an
 | `godot/devtools/arena/tests/test_beats.gd` | every wind-up measured | 300 ms, 3 ticks | 600 ms, 6 ticks | the rule; panel text expects `A222`, `combat.h:322`, `0.45 rad` (was `1.5 rad/s`); tell label `<look> @600` |
 | `tools/decisions/tests/test_rule_cards.py` | `expect.windup_ms` | 300 | 600 | new test ties 600 to `CB_FOE_BITE_WINDUP` x `CB_DT`; the player's 300 stays tied to the bite row |
 
+| `godot/game/tests/play_test.gd` | "during an enemy wind-up the action weight is >= 0.99 after the first 4 frames" | 54 frames seen, 46 bad (failing before this task) | 110 frames, 0 bad | see the play-test section: the test read the wrong fighter and the wrong action id |
+| `godot/game/tests/play_test.gd` | "a click on the ground sets a destination" | click at (640,560) | the same click, then 4 neighbouring points if it set none | where the fight ends moved with the changed fight |
+
 New tests: `test_foe_bite_windup` in `tests/test_faceoff.c` (who winds up how long, the dodge window for 4 choices x 9 press times x 10 tries, the 250 ms bot, tracking), `FOE_BITE_WINDUP` env hooks in `test_faceoff.c`, `test_pack.c`, `test_bodies.c` (tuning: 3 = the old rule), card tests for L and per-choice tell, event-log identity at two choices (12 of 12 looks, sha256 of the 600 ms log `38e5d2bfae4fc696`).
 
 ## Winnability bands, before (3 ticks) and after (6 ticks), not retuned
@@ -54,11 +57,20 @@ New tests: `test_foe_bite_windup` in `tests/test_faceoff.c` (who winds up how lo
 `tests/test_faceoff.c` scripted bite-spamming starter, shipped hp, 200 seeds (old-rules column unchanged): Rondo 100 -> 100; Zanco 100 -> 100; Espinodo 39.0 -> 100.0; Garfio 0.0 -> 93.5; mirror 27.0 -> 100.0. Hp at which the starter wins about half, x old: Espinodo 0.941 -> 1.430, Garfio 0.869 -> 1.029, mirror 0.896 -> 1.401.
 Reading: a 600 ms foe bite makes the scripted starter win nearly everything, the bite-spamming one that never dodges. The A188 targets (about 45-50 % alone, 75 % with a friend) are no longer met; foes need more health or damage. That is a balance task for the owner's next decision, not done here.
 
-## Goldens and hashes
-None regenerated: `make test` showed no golden or replay hash mismatch (the combat goldens run without the face-off).
+## Goldens and hashes (regenerated once)
+`world_test` failed on the replay goldens: the first foe bite changes every stage fight. Regenerated from their unchanged `.log` files with `world_cli --replay`: `tests/golden/world-1.hashes` (first changed tick line 35), `world-42.hashes` (35), `world-987654321.hashes` (34), `world-field-1.hashes` (93). `world-debug-42`: its fixed debug op "kill wild #2" at tick 1000 is now refused ("not during a fight", a fight is on), so `tests/golden/make_world_debug.py` kills at tick 900 and `world-debug-42.log` and `.hashes` were rebuilt. Combat goldens (`combat-*`) are unchanged (no face-off).
+
+## Play test (`make godot-play-test`), reported on request
+1. **Does the check fail without my wind-up change?** Yes. On the commit right after merging main (`505c9502`, a clean build of its core and extension, 3-tick foe wind-up): `play test: 251 checks, 1 failures`, "during an enemy wind-up the action weight is >= 0.99 after the first 4 frames (54 frames seen, 46 bad)". It is not caused by the longer wind-up.
+2. **Cause: the test, not the animation.** The check took the last fighter whose world id is not 0 as the enemy, but the run now has more fighters (the pack's siblings, ids 2+); the one it read was a creature that was spitting (move 3, a stage spit is always the far lob, layer id `spit_far`) while `weight_of("spit")` looked for the plain id (0.0), and the layer it compared with belonged to host 1 which was biting. So it compared fighter 2's move with host 1's layers and the weight of a name no instance has. Debug print showed `move=3 ids=["idle_base","combat_ready","bite","windup"]`.
+3. **Fix (test only):** read the fighter whose `world_id == 1` (the enemy whose layer is `w`), and take the heaviest instance of the move or of its context variants (`bite`, `spit_far`, ...). Now `110 frames seen, 0 bad`. No change to the animation was needed for this check.
+4. **A real visual bug that the 6-tick wind-up exposed, fixed in `godot/actions/action_layer.gd`:** the bite action file is authored for a 3-tick wind-up and the layer fed it the C tick time, so over 6 ticks it reached its contact pose and fired the impact 300 ms before the C hit ("every C HIT is matched by a layer impact within 1 frame (4 of 6, worst 18 frames)"). `_action_tau` now plays the file's wind-up over the observed wind-up (only for the bite, only when longer than the file's), the active and recovery ticks unshifted: the impact is on the C hit again. The player's own bite (3 ticks) is unchanged.
+5. A click-on-ground check also moved with the fight (the player ends the run in another spot); it now tries four neighbouring screen points when the first sets no destination.
+Last run: `play test: 251 checks, 0 failures`.
 
 ## Unverified
 - Nobody has played it: the 250 ms bot is a C-level bot with an exact reaction; a person's press timing, the 600 ms feel, and whether 500 or 800 reads better are the owner's call on the card.
 - The 20 % deeper coil, the camera and the practice-loop hitch were seen only in 1280x720 software stills.
 - The claw swipe, spit and other foe attacks keep their wind-ups; whether the foe's other basic attack needs the same is open.
-- `test_routes.c:79` was not hit in the runs; `test_rule_cards.py` `test_tied_to_the_register` fails on this branch because main's A220 replaced rule A192.3 (card `sm_001`): not from this change.
+- `make -o senses-test -k test`: the only failure is the known `tests/test_routes.c:79` (seed 7).
+- `test_routes.c:79` is the one known failure; `test_rule_cards.py` `test_tied_to_the_register` fails on this branch because main's A220 replaced rule A192.3 (card `sm_001`): not from this change.
