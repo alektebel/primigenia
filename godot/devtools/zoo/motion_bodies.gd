@@ -51,8 +51,13 @@ static func canon_names() -> Array:
 	out.sort()
 	return out
 
+## Set (a) of the owner's split: what the player actually meets = the starters (today's hatchling and starter B) + the 15 canon creatures.
+const STARTER_IDS := ["start0", "startB"]
+
 static func fixed_ids() -> Array:
 	var out := []
+	for st in STARTER_IDS:
+		out.append("zoo:" + st)
 	for z in ZOO_IDS:
 		out.append("zoo:" + z)
 	for c in canon_names():

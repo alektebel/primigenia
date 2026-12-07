@@ -20,7 +20,20 @@ const START_Z := -118.0
 const END_Z := 112.0                  # the eval stops recording when the body is past this z
 const NAMES := ["flat_walk", "flat_trot", "flat_run", "stopgo", "slope_up", "slope_down", "cross_slope", "rough", "drop", "jump",
 	"turn90_walk", "turn90_run", "turn90_sprint", "turn180_walk", "turn180_run", "turn180_sprint", "zigzag_walk", "zigzag_run", "zigzag_sprint",
-	"climb_up", "climb_down", "climb_side", "dig"]
+	"climb_up", "climb_down", "climb_side", "dig",
+	"fight_approach", "fight_bite", "fight_guard", "fight_dodge", "fight_retreat", "fight_flee", "befriend_approach"]
+## Fight and befriend courses: the foes ring_foes.gd kinds placed ahead of the start ({kind, dx, dz}); C runs them (docs/briefs/motion-eval-result.md)
+static func wild(name: String) -> Array:
+	match name:
+		"fight_approach":
+			return [{"kind": "dummy", "dz": 24.0}]
+		"fight_bite":
+			return [{"kind": "dummy", "dz": 9.0}]
+		"fight_guard", "fight_dodge", "fight_retreat", "fight_flee":
+			return [{"kind": "charger", "dz": 15.0}]
+		"befriend_approach":
+			return [{"kind": "Rondo", "dz": 24.0}]
+	return []
 const SLOPE_DEG := 15.0
 const SLOPE_RISE := 5.0
 const SLOPE_Z0 := -30.0
@@ -117,6 +130,21 @@ static func course(name: String, x0: float) -> Array:
 			return [{"k": "tp", "x": x0 - 6.0, "z": 0.0}, head_xz(1.0, 0.0, 120)]       # across the fall line, uphill to the right
 		"dig":
 			return [wait(1000000)]       # the body stands; the eval drives the dig action itself (devtools/zoo/dig_probe.gd does the same)
+		"fight_approach":
+			return [{"k": "approach", "ticks": 90}, {"k": "wait", "ticks": 15}]
+		"fight_bite":
+			return [{"k": "attack", "ticks": 140}]
+		"fight_guard":
+			return [{"k": "guard", "ticks": 110}]
+		"fight_dodge":
+			return [{"k": "attack", "ticks": 30}, {"k": "dodge", "dir": 2, "ticks": 14}, {"k": "attack", "ticks": 12}, {"k": "dodge", "dir": 6, "ticks": 14},
+				{"k": "dodge", "dir": 4, "ticks": 14}, {"k": "guard", "ticks": 30}]
+		"fight_retreat":
+			return [{"k": "attack", "ticks": 25}, {"k": "hurt", "share": 0.2, "hx": 0, "hz": -32767, "ticks": 80}]
+		"fight_flee":
+			return [{"k": "head", "hx": 0, "hz": -32767, "ticks": 100}]
+		"befriend_approach":
+			return [{"k": "social", "ticks": 160}]
 		"jump":
 			var j: Array = []
 			for q in 3:

@@ -47,11 +47,19 @@ const COURSES := {
 	"climb_up":      {"legacy": false, "course": "climb_up", "run": 1.0, "sprint": false, "skip": 0, "ticks": 150, "kind": "slope"},
 	"climb_down":    {"legacy": false, "course": "climb_down", "run": 1.0, "sprint": false, "skip": 0, "ticks": 150, "kind": "slope"},
 	"climb_side":    {"legacy": false, "course": "climb_side", "run": 1.0, "sprint": false, "skip": 8, "ticks": 120, "kind": "cross"},
+	"fight_approach": {"legacy": false, "course": "fight_approach", "run": 1.8, "sprint": false, "skip": 0, "ticks": 105, "kind": "fight"},
+	"fight_bite": {"legacy": false, "course": "fight_bite", "run": 1.8, "sprint": false, "skip": 0, "ticks": 140, "kind": "fight"},
+	"fight_guard": {"legacy": false, "course": "fight_guard", "run": 1.8, "sprint": false, "skip": 0, "ticks": 110, "kind": "fight"},
+	"fight_dodge": {"legacy": false, "course": "fight_dodge", "run": 1.8, "sprint": false, "skip": 0, "ticks": 120, "kind": "fight"},
+	"fight_retreat": {"legacy": false, "course": "fight_retreat", "run": 1.8, "sprint": false, "skip": 0, "ticks": 105, "kind": "fight"},
+	"fight_flee": {"legacy": false, "course": "fight_flee", "run": 1.8, "sprint": false, "skip": 0, "ticks": 100, "kind": "fight"},
+	"befriend_approach": {"legacy": false, "course": "befriend_approach", "run": 1.8, "sprint": false, "skip": 0, "ticks": 160, "kind": "fight"},
 	"dig":           {"legacy": false, "course": "dig", "run": 1.0, "sprint": false, "skip": 0, "ticks": 60, "kind": "dig"},
 }
 const COURSE_ORDER := ["walk", "gallop", "turn", "climb", "steps", "flat_walk", "flat_trot", "flat_run", "stopgo", "slope_up", "slope_down",
 	"cross_slope", "rough", "drop", "jump", "turn90_walk", "turn90_run", "turn90_sprint", "turn180_walk", "turn180_run", "turn180_sprint",
-	"zigzag_walk", "zigzag_run", "zigzag_sprint", "climb_up", "climb_down", "climb_side", "dig"]
+	"zigzag_walk", "zigzag_run", "zigzag_sprint", "climb_up", "climb_down", "climb_side", "dig",
+	"fight_approach", "fight_bite", "fight_guard", "fight_dodge", "fight_retreat", "fight_flee", "befriend_approach"]
 
 ## Staging limits: what the eval cannot do, and why (the summary prints this list; nothing here is faked).
 const NOT_COVERED := {
@@ -83,11 +91,15 @@ const T_HOVER_FLIGHT := 0.45        # a legged body with no foot down for 0.45 s
 const T_DIG_MOVE := 0.02            # a dig moves the head (relative to the body) or the body by at least 2 % of the hip height (at least 1.5 cm)
 const T_DIG_LIMB := 0.15            # ... or a foot that travels 15 % of the hip height while the body stands (forelimbs scratching)
 const T_DIG_REACH := 0.35           # the lowest head height in the dig is within 35 % of the hip height
-const MIN_FRAMES := {"hover": 3, "dig_still": 3, "dig_no_reach": 3, "foot_under": 3, "foot_float": 3, "foot_slide": 1, "knee_flip": 3, "overstretch": 3, "legs_cross": 3, "leg_in_body": 3,
+const MIN_FRAMES := {"face_foe": 9, "fight_slide": 2, "windup_plant": 3, "hover": 3, "dig_still": 3, "dig_no_reach": 3, "foot_under": 3, "foot_float": 3, "foot_slide": 1, "knee_flip": 3, "overstretch": 3, "legs_cross": 3, "leg_in_body": 3,
 	"body_in_terrain": 3, "accel_spike": 1, "stalled": 1, "far_from_core": 3, "nan": 1}
 ## Courses where standing still is part of the course (the body stops on purpose, or the ramps drop a body that cannot climb).
-const IDLE_OK := ["stopgo", "climb", "steps"]
-const BROKEN_CHECKS := ["foot_under", "foot_float", "foot_slide", "knee_flip", "overstretch", "legs_cross", "leg_in_body", "body_in_terrain",
+const IDLE_OK := ["stopgo", "climb", "steps", "fight_approach", "fight_bite", "fight_guard", "fight_dodge", "fight_retreat", "befriend_approach"]
+const FIGHT_FACE := ["fight_approach", "fight_bite", "fight_guard", "fight_dodge", "befriend_approach"]
+const T_FACE_DEG := 40.0            # the body faces the foe within 40 degrees while it is inside 12 m (starting value; the face-off turns the body 150 degrees per second or more)
+const T_FACE_GAP := 12.0
+const T_WINDUP_SETTLE := 3          # frames a foot may still be finishing its step when the wind-up starts (0.1 s)
+const BROKEN_CHECKS := ["face_foe", "fight_slide", "windup_plant", "foot_under", "foot_float", "foot_slide", "knee_flip", "overstretch", "legs_cross", "leg_in_body", "body_in_terrain",
 	"accel_spike", "stalled", "far_from_core", "nan", "hover", "dig_still", "dig_no_reach"]
 
 static func _r(v: float, nd: int = 4) -> float:
@@ -147,6 +159,7 @@ static func open(parent: Node, body_id: String, course: String, ticks_override: 
 		MC.drop_h = _drop_height(genome)
 		MC.grade_deg = climb_deg(genome)
 		z.course_mod = MC
+		z.wild_specs = MC.wild(str(cfg.course))
 		z.repeat = false                  # a course runs once (a repeat would teleport the body back to the start inside the recorded window)
 		z.course_name = str(cfg.course)
 	parent.add_child(z)
@@ -159,7 +172,7 @@ static func open(parent: Node, body_id: String, course: String, ticks_override: 
 	var rec := {"states": [], "speed": [], "omega": [], "grade": [], "contact": [], "foot": [], "hip": [], "root": [],
 		"root_basis": [], "head_v": [], "gait": [], "verb": [], "flip": [], "pen": [],
 		"core": [], "spine": [], "knee": [], "air": [], "jumping": [], "falling": [], "head_p": [], "dig": [],
-		"target": [], "home": [], "pcom": [], "yaw": []}
+		"target": [], "home": [], "pcom": [], "yaw": [], "foe": [], "phase": []}
 	z.step_ticks(maxi(0, start - WARMUP_TICKS))
 	var snap := []     # the legs without the rig (the rig is freed on close; evaluate() is a pure function of these)
 	for lg in legs:
@@ -271,6 +284,16 @@ static func _extra(rec: Dictionary, r: Dictionary, host, legs: Array, s: Diction
 	rec.knee.append(kn)
 	rec.core.append(s.pos)
 	rec.yaw.append(float(s.get("yaw", 0.0)))
+	var ents: Array = r.sw.cur.entities
+	if ents.size() > 1:
+		rec.foe.append(Vector3(float(ents[1].x), 0.0, float(ents[1].z)))
+	else:
+		rec.foe.append(Vector3.INF)
+	var ph := -1
+	for f in r.sw.cur.get("combat", {}).get("fighters", []):
+		if int(f.world_id) == 0:
+			ph = int(f.phase)
+	rec.phase.append(ph)
 	var ctl = host.driver.controller
 	var pose: Dictionary = ctl.pose
 	var tg := PackedVector3Array()
@@ -485,6 +508,34 @@ static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dict
 				i = e
 			else:
 				i += 1
+	# fight courses: the body faces the foe, feet do not slide while C changes the velocity, feet plant in the wind-up
+	if course.begins_with("fight") or course.begins_with("befriend"):
+		var step_lim := maxf(0.01, 0.03 * hip_h)
+		var wl := 0
+		for i in n:
+			var foe: Vector3 = rec.foe[i]
+			var rp: Vector3 = rec.root[i]
+			if course in FIGHT_FACE and foe.is_finite():
+				var to := Vector2(foe.x - rp.x, foe.z - rp.z)
+				if to.length() < T_FACE_GAP and to.length() > 0.5:
+					var fw: Vector3 = (rec.root_basis[i] as Basis).z
+					var ang := rad_to_deg(absf(angle_difference(atan2(fw.x, fw.z), atan2(to.x, to.y))))
+					if ang > T_FACE_DEG:
+						_hit(hits, "face_foe", i, -1, ang)
+			if i >= 1 and i + 3 < n and absf(float(rec.speed[i + 3]) - float(rec.speed[i])) > 1.0:
+				for j in nl:
+					if rec.contact[i][j] == 1 and rec.contact[i - 1][j] == 1:
+						var st_d := Core._hz((rec.foot[i][j] as Vector3) - (rec.foot[i - 1][j] as Vector3)).length()
+						if st_d > step_lim:
+							_hit(hits, "fight_slide", i, j, st_d * 100.0)
+			if int(rec.phase[i]) == 1:
+				wl += 1
+				if wl > T_WINDUP_SETTLE:
+					for j in nl:
+						if rec.contact[i][j] == 0:
+							_hit(hits, "windup_plant", i, j, 1.0)
+			else:
+				wl = 0
 	# a frame-to-frame jump: an isolated spike in the second difference of the visual root, or of a foot in its swing
 	var ab := []
 	var root_ok := []

@@ -41,7 +41,23 @@ def godot_cmd(script, args, gl=False, timeout=900):
     return base + ["--script", script, "--"] + args
 
 
+# The --quick subset (under 3 minutes): 5 fixed bodies and the first 8 of the bank, every course (BANK_SEED0 + 7919 k, godot/devtools/zoo/motion_bodies.gd).
+QUICK_BODIES = ["zoo:startB", "zoo:hero", "zoo:mite", "zoo:centipede", "canon:tragarenas"] + ["bank:%d" % (20261207 + 7919 * k) for k in range(8)]
+
+
 def run(a):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import eval_lock
+    eval_lock.acquire(a.label)
+    try:
+        _run(a)
+    finally:
+        eval_lock.release()
+
+
+def _run(a):
+    if a.quick and not a.bodies:
+        a.bodies = ",".join(QUICK_BODIES)
     out = os.path.join(EVAL, a.label)
     work = os.path.join(out, ".work")
     shutil.rmtree(work, ignore_errors=True)
@@ -93,7 +109,7 @@ def run(a):
         f.write(',\n"cases": [\n')
         f.write(",\n".join(json.dumps(c, sort_keys=True, separators=(",", ":")) for c in cases))
         f.write("\n]}\n")
-    json.dump({"commit": commit(), "wall_s": round(wall, 1), "shards": a.shards, "sets": a.sets, "fresh": a.fresh, "cases": len(cases)},
+    json.dump({"commit": commit(), "wall_s": round(wall, 1), "shards": a.shards, "sets": a.sets, "fresh": a.fresh, "quick": bool(a.quick), "cases": len(cases)},
               open(os.path.join(out, "run.json"), "w"), indent=1)
     shutil.rmtree(work, ignore_errors=True)
     subprocess.check_call([sys.executable, os.path.join(ROOT, "tools", "loco", "eval_summary.py"), out], stdout=subprocess.DEVNULL)
@@ -113,7 +129,7 @@ def sheets(a):
     for w in worst:
         specs.append("%s@%s@%d@%d@%s" % (w["body"], w["course"], w["centre"], w["frames"], w["sheet"]))
     env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1")
-    cmd = godot_cmd("res://devtools/zoo/motion_sheet.gd", ["out=" + sd, "specs=" + ";".join(specs)], gl=True, timeout=1200)
+    cmd = godot_cmd("res://devtools/zoo/motion_sheet.gd", ["out=" + sd, "specs=" + ";".join(specs), "overlay=1"], gl=True, timeout=1200)
     p = subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL, stdout=open(os.path.join(sd, "sheets.log"), "w"), stderr=subprocess.STDOUT)
     p.wait()
     print("sheets: %d written to %s (exit %d)" % (len([f for f in os.listdir(sd) if f.endswith(".jpg")]), sd, p.returncode))
@@ -131,6 +147,17 @@ def case(a):
     shutil.rmtree(work, ignore_errors=True)
 
 
+def report(a):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from eval_summary import load, case_report
+    d, data = load(a.label)
+    for c in data["cases"]:
+        if c["body"] == a.body and c["course"] == a.course:
+            sys.stdout.write(case_report(c, data["bodies"][c["body"]]))
+            return
+    sys.exit("no such case in %s" % d)
+
+
 def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -142,13 +169,18 @@ def main():
     r.add_argument("--courses", default="")
     r.add_argument("--bodies", default="")
     r.add_argument("--sheets", action="store_true")
+    r.add_argument("--quick", action="store_true", help="12 bodies x every course (under 3 minutes): for iterating on one fix")
     s = sp.add_parser("sheets")
     s.add_argument("label")
+    rp = sp.add_parser("report", help="the fault timeline of one case of a finished run")
+    rp.add_argument("label")
+    rp.add_argument("body")
+    rp.add_argument("course")
     c = sp.add_parser("case")
     c.add_argument("body")
     c.add_argument("course")
     a = ap.parse_args()
-    {"run": run, "sheets": sheets, "case": case}[a.cmd](a)
+    {"run": run, "sheets": sheets, "case": case, "report": report}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -13,6 +13,8 @@ const ActorHost := preload("res://game/actors/actor_host.gd")
 const Profile := preload("res://game/stage/profile.gd")
 const EnvFactory := preload("res://game/island/environment.gd")
 const Genomes := preload("res://devtools/zoo/zoo_genomes.gd")
+const Foes := preload("res://devtools/ring/ring_foes.gd")
+const LineageSession := preload("res://game/stage/lineage_session.gd")
 const Course := preload("res://devtools/zoo/zoo_course.gd")
 
 ## The course module (a script with the zoo_course.gd statics: field_entry, lane_x, course, height ...). The motion eval swaps
@@ -22,6 +24,7 @@ var course_mod = Course
 var morph_ids: Array = []
 var course_name := "all"
 var repeat := true
+var wild_specs: Array = []       # movement-eval fight and befriend courses: [{kind, dx, dz}] foes placed from the creature's start (ring_foes.gd kinds)
 var sprint := false              # true: Shift held (C run flag, ~9 m/s); false: the default run (~6 m/s)
 var run_speed := 1.0             # > 1: the default gait (a run, CP_STAGE_VERSION 5); 1 or less: the walk gait (Alt). The old visual speed-up (StageWorld.vis_speed) is gone: C runs at the real speed.
 var auto_build := true           # tests build by hand
@@ -92,6 +95,13 @@ func build() -> void:
 		setup.player = prof
 		setup.player_legs = Genomes.leg_count(genome)
 		setup.wild = []
+		var all_dummy := not wild_specs.is_empty()
+		for ws in wild_specs:
+			var d: Dictionary = Foes.describe(str(ws.kind))
+			var wx: float = x0 + float(ws.get("dx", 0.0))
+			var wz: float = float(course_mod.START_Z) + float(ws.dz)
+			setup.wild.append({"x": wx, "z": wz, "home_x": wx, "home_z": wz, "species": d.species, "bot": d.bot, "profile": d.profile})
+			all_dummy = all_dummy and str(ws.kind) == "dummy"
 		setup.obstacles = []
 		var world = sw.world
 		var ground := func(x: float, z: float) -> float: return world.ground(x, z)
@@ -101,7 +111,17 @@ func build() -> void:
 		if rc != 0:
 			push_error("zoo: the C world rejected the setup of %s (%d)" % [id, rc])
 			return
-		var r := {"id": id, "sw": sw, "genome": genome, "x0": x0, "legs": int(setup.player_legs), "radius_cm": int(prof.get("radius_cm", 0)),
+		if not wild_specs.is_empty():
+			var ids: Array = LineageSession.part_ids()
+			var done := {}
+			for pt in genome.get("parts", []):
+				var pi: int = ids.find(str(pt.type))
+				if pi >= 0 and not done.has(pi):
+					done[pi] = true
+					sw.debug_now({"op": 8, "id": 0, "a": pi})
+			if all_dummy:
+				sw.debug_now({"op": 6, "a": 2})         # AI_OFF: the dummy does not even turn
+		var r := {"id": id, "sw": sw, "genome": genome, "x0": x0, "hp_max": float(prof.get("hp", 40.0)), "legs": int(setup.player_legs), "radius_cm": int(prof.get("radius_cm", 0)),
 			"steps": course_mod.course(course_name, x0), "si": -1, "t": 0, "laps": 0, "host": null, "label": null, "ground": ground}
 		sw.after_tick = func(state: Dictionary) -> void: _on_tick(r, state)
 		# the C gait byte resets when the body falls or fights, and a course order is sent once: every other tick carries the gait again (CONTINUE keeps the order)
@@ -236,6 +256,12 @@ func _gait_order(o: Dictionary) -> Dictionary:
 		o["walk"] = 1
 	return o
 
+func _attack_order(r: Dictionary) -> Dictionary:
+	var lo: Dictionary = r.sw.cur.get("loadout", {})
+	var slots: Array = lo.get("slots", [])
+	var mv: int = int(slots[0]) if slots.size() > 0 and int(slots[0]) >= 0 else 0
+	return {"verb": 5, "target": 1, "move": mv, "run": 1 if int(r.sw.cur.active) < 0 else 0}
+
 func _on_tick(r: Dictionary, state: Dictionary) -> void:
 	r.t += 1
 	var st: Dictionary = r.steps[r.si]
@@ -244,7 +270,12 @@ func _on_tick(r: Dictionary, state: Dictionary) -> void:
 	match st.k:
 		"go":
 			done = Vector2(e.x - st.x, e.z - st.z).length() < float(st.r) or int(state.order.verb) != 2 or r.t > int(st.max)
-		"head", "wait":
+		"attack":
+			var tgt_e: Dictionary = state.entities[1] if state.entities.size() > 1 else {}
+			done = r.t >= int(st.ticks) or tgt_e.is_empty() or bool(tgt_e.dead)
+			if not done:
+				r.sw.queue_order(_attack_order(r))         # re-sent every tick, like stage_ui: the standing attack keeps the fight going
+		"head", "wait", "approach", "dodge", "hurt", "social", "guard":
 			done = r.t >= int(st.ticks)
 			# a heading may end on a z line (the ramps: at game speed a timed heading runs off the plateau)
 			if st.has("until_z") and not done:
@@ -273,6 +304,20 @@ func _advance(r: Dictionary) -> void:
 			sw.queue_order(_gait_order({"verb": 3, "hx": st.hx, "hz": st.hz}))
 		"wait":
 			sw.queue_order({"verb": 1})
+		"approach":
+			sw.queue_order(_gait_order({"verb": 4, "target": 1}))
+		"attack":
+			sw.queue_order(_attack_order(r))
+		"dodge":
+			sw.queue_order({"verb": 9, "dir": int(st.dir)})
+		"guard":
+			sw.queue_order({"verb": 8})
+		"social":
+			sw.queue_order(_gait_order({"verb": 11, "target": 1, "move": 0}))
+		"hurt":
+			sw.debug_now({"op": 4, "id": 0, "x": maxf(1.0, float(r.get("hp_max", 40.0)) * float(st.share)), "z": -1.0})
+			sw.cur = sw.world.state()
+			sw.queue_order(_gait_order({"verb": 3, "hx": int(st.hx), "hz": int(st.hz)}))
 		"jump":
 			sw.queue_order({"verb": 0, "jump": 1})     # the key press: a jump on this tick, the order in force carries on
 		"tp":
