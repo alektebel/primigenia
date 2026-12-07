@@ -29,8 +29,11 @@ def load(path):
 
 
 def badness(c):
+    """Severity: each broken check counts up to 1 (full weight once it shows in 5 % of the frames), plus (1 - plausibility)."""
     p = c.get("plausibility")
-    return c.get("n_broken", 0) + (1.0 - (p if p is not None else 0.5))
+    n = max(1, c.get("frames", 1))
+    sev = sum(min(1.0, v["frames"] / max(1.0, 0.05 * n)) for v in c.get("broken", {}).values() if v["broken"])
+    return sev + (1.0 - (p if p is not None else 0.5))
 
 
 def mean(a):
@@ -163,7 +166,7 @@ def main():
     ranked = sorted(cases, key=lambda c: (-badness(c), c["body"], c["course"]))
     worst = ranked[:10]
     w("\n## The 10 worst cases\n")
-    w("Ranked by broken checks + (1 - plausibility). Contact sheets are made by `make godot-motion-eval-full` (software GL) into `%s/`.\n" % sheets)
+    w("Ranked by severity (each broken check counts up to 1, full weight when it shows in 5 % of the frames) + (1 - plausibility). Contact sheets are made by `make godot-motion-eval-full` (software GL) into `%s/`.\n" % sheets)
     w("| # | body | course | broken | plausibility | sheet |")
     w("|---|---|---|---|---|---|")
     wj = []
@@ -174,6 +177,11 @@ def main():
         wj.append({"rank": i, "body": c["body"], "course": c["course"], "sheet": name, "centre": min(fr) if fr else -1, "frames": c["frames"]})
         w("| %d | %s | %s | %s | %s | %s/%s |" % (i, c["body"], c["course"], br, "-" if c["plausibility"] is None else "%.2f" % c["plausibility"], sheets, name))
     json.dump(wj, open(os.path.join(d, "worst.json"), "w"), indent=1)
+    w("\n### Worst case of each course (no sheet; replay with `tools/loco/motion_eval.py case <body> <course>`)\n")
+    for co in cs_used:
+        cc = sorted([x for x in cases if x["course"] == co], key=lambda c: (-badness(c), c["body"]))
+        if cc:
+            w("- %s: %s (severity %.1f, broken %d, plausibility %s)" % (co, cc[0]["body"], badness(cc[0]), cc[0]["n_broken"], "-" if cc[0]["plausibility"] is None else "%.2f" % cc[0]["plausibility"]))
     # body x course table
     w("\n## Body x course (broken checks / plausibility)\n")
     w("Cell: `n/p` = number of broken checks / plausibility 0-1 (`-` = no scored check applied, blank = not run).\n")

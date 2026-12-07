@@ -26,7 +26,9 @@ GODOT = os.environ.get("GODOT", "godot")
 
 def badness(c):
     p = c.get("plausibility")
-    return c.get("n_broken", 0) + (1.0 - (p if p is not None else 0.5))
+    n = max(1, c.get("frames", 1))
+    sev = sum(min(1.0, v["frames"] / max(1.0, 0.05 * n)) for v in c.get("broken", {}).values() if v["broken"])
+    return sev + (1.0 - (p if p is not None else 0.5))
 
 
 def render(project_root, specs, out):

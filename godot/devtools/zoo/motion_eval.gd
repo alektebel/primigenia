@@ -69,8 +69,8 @@ func _run() -> void:
 			continue
 		var t0 := Time.get_ticks_msec()
 		var res: Dictionary = Core.run_case(root, str(cases[idx][0]), str(cases[idx][1]))
-		for k in ["_rec", "_legs", "_l0", "_genome", "_cfg", "_sc"]:
-			res.erase(k)
+		for key in ["_rec", "_legs", "_l0", "_genome", "_cfg", "_sc"]:
+			res.erase(key)
 		f.store_line(JSON.stringify(res, "", true))
 		f.flush()
 		done += 1

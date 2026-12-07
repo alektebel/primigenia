@@ -51,7 +51,9 @@ func _sheet(Core, out_dir: String, body_id: String, course: String, centre: int,
 		z.course_name = str(sc.course)
 	else:
 		Core.MC.current = str(cfg.course)
+		Core.MC.drop_h = Core._drop_height(Core.Genomes.genome(zid))
 		z.course_mod = Core.MC
+		z.repeat = false
 		z.course_name = str(cfg.course)
 	root.add_child(z)
 	z.build()

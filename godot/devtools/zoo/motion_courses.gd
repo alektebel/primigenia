@@ -9,7 +9,7 @@ extends RefCounted
 ## slope_up / slope_down  one 15 degree ramp of 5 m rise
 ## cross_slope  the whole lane tilted 12 degrees across the heading
 ## rough       ground made of sine bumps, 14 cm amplitude, slopes up to about 10 degrees
-## drop        a ledge: plateau, then a 0.9 m drop (the C fall rules decide whether the body walks off, falls or refuses)
+## drop        a ledge, as high as the body's leg reach, walked off under a heading order (a go order refuses cliffs; C lets a steered body fall)
 ## jump        flat; a jump key press every 4 s while running
 
 const LANE_W := 24.0
@@ -28,6 +28,7 @@ const DROP_Z := -40.0
 const DROP_H := 0.9
 
 static var current := "flat_walk"
+static var drop_h := DROP_H          # the ledge height of the drop course; the eval sets it from the body's leg length (the C safe fall is 1.5 leg lengths)
 
 static func lane_x(i: int, count: int) -> float:
 	return (float(i) - float(count - 1) * 0.5) * LANE_W
@@ -44,7 +45,7 @@ static func height_of(name: String, x: float, z: float) -> float:
 		"rough":
 			return BASE_H + ROUGH_AMP * (0.55 * sin(1.7 * x + 0.6) * cos(1.3 * z + 0.2) + 0.30 * sin(0.9 * z + 1.1 * x + 2.0) + 0.15 * sin(3.1 * z - 2.3 * x))
 		"drop":
-			return BASE_H + DROP_H if z < DROP_Z else BASE_H
+			return BASE_H + drop_h if z < DROP_Z else BASE_H
 		_:
 			return BASE_H
 
@@ -87,7 +88,7 @@ static func course(name: String, x0: float) -> Array:
 		"cross_slope":
 			return [go(x0, 110.0, 3.0)]
 		"drop":
-			return [{"k": "tp", "x": x0, "z": DROP_Z - 14.0}, go(x0, DROP_Z + 30.0, 2.0)]
+			return [{"k": "tp", "x": x0, "z": DROP_Z - 9.0}, head_z(150)]       # steered by hand (a heading order): only then does C let a body walk off a ledge and fall
 		"jump":
 			var j: Array = []
 			for q in 3:

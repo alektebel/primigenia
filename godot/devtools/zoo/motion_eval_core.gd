@@ -51,20 +51,22 @@ const NOT_COVERED := {
 
 # ---- thresholds of the BROKEN checks (metres, frames at 30 fps). Starting values unless a source is given. ----
 const T_FOOT_UNDER := 0.02          # sole or knee more than 2 cm under the ground
-const T_FLOAT := 0.05               # a stance foot more than 5 cm over the ground
+const T_FLOAT := 0.04               # a stance foot more than 4 % of its leg length (at least 2 cm) over the ground
 const T_SLIDE_CM := 3.0             # brief: foot slide in stance over 3 cm (docs/canon/MOTION.md section 5 uses p95 < 3 cm)
 const T_STRETCH := 1.02             # hip to ankle over the leg's length (rest pose is 1.0 at most) ...
 const T_STRETCH_ABS := 0.04         # ... and more than 4 cm longer: loco_rig_adapter.gd REACH_MARGIN, the slack of the rig's own hip and IK geometry
 const T_CROSS := 0.08               # a foot more than 8 % of the leg length over the midline, on the wrong side
-const T_INSIDE := 0.7               # a foot or knee inside 70 % of the local body radius, from the spine
+const T_INSIDE := 0.6               # a foot or knee inside 60 % of the local body radius, from the spine (worst = the closest approach in radii)
 const T_BODY_SINK := 0.02           # a spine centre more than 2 cm under the ground
-const T_ACC_BODY := 30.0            # m/s^2 floor of a body spike (3 g): a smaller pop is not visible
-const T_ACC_FOOT := 200.0           # m/s^2 floor of a swing-foot spike (20 g)
+const T_ACC_BODY := 0.06            # a body spike moves the root more than 6 % of the hip height in one frame squared (floor 30 m/s^2 = 3 g)
+const T_ACC_FOOT := 0.12            # a swing-foot spike: 12 % of the hip height per frame squared (floor 100 m/s^2)
 const SPIKE_RATIO := 4.0            # a spike is at least this many times the median acceleration of the 25 frames around it
 const T_FAR := 0.25                 # A215.3: the visible body further than 0.25 body lengths from the core
 const T_STALL := 0.25               # fraction of frames stuck (an order is active, the body does not move, it is not pivoting)
 const MIN_FRAMES := {"foot_under": 3, "foot_float": 3, "foot_slide": 1, "knee_flip": 3, "overstretch": 3, "legs_cross": 3, "leg_in_body": 3,
 	"body_in_terrain": 3, "accel_spike": 1, "stalled": 1, "far_from_core": 3, "nan": 1}
+## Courses where standing still is part of the course (the body stops on purpose, or the ramps drop a body that cannot climb).
+const IDLE_OK := ["stopgo", "climb", "steps"]
 const BROKEN_CHECKS := ["foot_under", "foot_float", "foot_slide", "knee_flip", "overstretch", "legs_cross", "leg_in_body", "body_in_terrain",
 	"accel_spike", "stalled", "far_from_core", "nan"]
 
@@ -101,7 +103,9 @@ static func run_case(parent: Node, body_id: String, course: String, ticks_overri
 		z.course_name = str(sc.course)
 	else:
 		MC.current = str(cfg.course)
+		MC.drop_h = _drop_height(genome)
 		z.course_mod = MC
+		z.repeat = false                  # a course runs once (a repeat would teleport the body back to the start inside the recorded window)
 		z.course_name = str(cfg.course)
 	parent.add_child(z)
 	z.build()
@@ -154,6 +158,16 @@ static func run_case(parent: Node, body_id: String, course: String, ticks_overri
 	parent.remove_child(z)
 	z.free()
 	return res
+
+# The ledge of the drop course in metres: the rest foot reach of the legs (C's safe fall is 1.5 times the mean leg length), 0.3 m for a legless body.
+static func _drop_height(genome: Dictionary) -> float:
+	var sum := 0.0
+	var c := 0
+	for p in genome.get("parts", []):
+		if str(p.type) in ["pata", "zanca", "pezuna"]:
+			sum += Vector3(float(p.f[0]), float(p.f[1]), float(p.f[2])).length()
+			c += 1
+	return clampf(sum / float(c), 0.2, 2.0) if c > 0 else 0.3
 
 static func _extra(rec: Dictionary, r: Dictionary, host, legs: Array, s: Dictionary) -> void:
 	var body = host.body
@@ -214,6 +228,8 @@ static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dict
 	var w_stretch := 0.0
 	var w_sink := 0.0
 	var w_far := 0.0
+	var w_inside := INF
+	var fracs := _node_fracs(genome)
 	var flips := []
 	# the body's length from the genome spine (the span of the nodes along z, at least the diameter of its widest node)
 	var zmin := INF
@@ -224,6 +240,15 @@ static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dict
 		zmax = maxf(zmax, float(nd.z))
 		rmax = maxf(rmax, float(nd.r))
 	var body_len := maxf(zmax - zmin, 2.0 * rmax)
+	var hip_h := 0.0
+	var hip_c := 0
+	for i in n:
+		for j in nl:
+			var hp: Vector3 = rec.hip[i][j]
+			if hp.is_finite():
+				hip_h += hp.y - float(ground.call(hp.x, hp.z))
+				hip_c += 1
+	hip_h = hip_h / float(maxi(hip_c, 1)) if hip_c > 0 else 0.5
 	for i in n:
 		var bad_nan := false
 		var root: Vector3 = rec.root[i]
@@ -252,7 +277,7 @@ static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dict
 			var g_f: float = float(ground.call(f.x, f.z))
 			if rec.contact[i][j] == 1:
 				var up := f.y - g_f
-				if up > T_FLOAT:
+				if up > maxf(0.02, T_FLOAT * float(legs[j].full)):
 					hit_f = true
 					w_float = maxf(w_float, up)
 				if rec.flip[i][j] == 1:
@@ -271,9 +296,10 @@ static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dict
 			# legs through the body: the foot or knee inside the local body radius around the spine
 			if spine.size() >= 2:
 				for q in [f, kn]:
-					var d := _spine_dist(spine, q, genome)
+					var d := _spine_dist(spine, q, genome, fracs)
 					if d < T_INSIDE:
 						hit_i = true
+						w_inside = minf(w_inside, d)
 		# body in terrain: any spine centre under the ground
 		for p in spine:
 			var gg: float = float(ground.call(p.x, p.z))
@@ -306,7 +332,7 @@ static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dict
 	out["knee_flip"] = _count(flips, MIN_FRAMES.knee_flip, 1.0)
 	out["overstretch"] = _count(stretch, MIN_FRAMES.overstretch, w_stretch)
 	out["legs_cross"] = _count(cross, MIN_FRAMES.legs_cross)
-	out["leg_in_body"] = _count(inside, MIN_FRAMES.leg_in_body)
+	out["leg_in_body"] = _count(inside, MIN_FRAMES.leg_in_body, w_inside if not is_inf(w_inside) else 0.0)
 	out["body_in_terrain"] = _count(sink, MIN_FRAMES.body_in_terrain, w_sink)
 	out["far_from_core"] = _count(far, MIN_FRAMES.far_from_core, w_far)
 	out["nan"] = _count(nan, MIN_FRAMES.nan)
@@ -347,7 +373,7 @@ static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dict
 		var a: Vector3 = ((rec.root[i + 1] as Vector3) - 2.0 * (rec.root[i] as Vector3) + (rec.root[i - 1] as Vector3)) * (FPS * FPS)
 		ab[i] = a.length() if a.is_finite() else 0.0
 		root_ok[i] = true
-	for i in _spikes(ab, root_ok, T_ACC_BODY, SPIKE_RATIO):
+	for i in _spikes(ab, root_ok, maxf(30.0, T_ACC_BODY * hip_h * FPS * FPS), SPIKE_RATIO):
 		spikes.append(i)
 		worst_acc = maxf(worst_acc, float(ab[i]))
 	for j in nl:
@@ -360,7 +386,7 @@ static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dict
 			var fa: Vector3 = ((rec.foot[i + 1][j] as Vector3) - 2.0 * (rec.foot[i][j] as Vector3) + (rec.foot[i - 1][j] as Vector3)) * (FPS * FPS)
 			af[i] = fa.length() if fa.is_finite() else 0.0
 			swing_ok[i] = rec.contact[i - 1][j] == 0 and rec.contact[i][j] == 0 and rec.contact[i + 1][j] == 0
-		for i in _spikes(af, swing_ok, T_ACC_FOOT, SPIKE_RATIO):
+		for i in _spikes(af, swing_ok, maxf(100.0, T_ACC_FOOT * hip_h * FPS * FPS), SPIKE_RATIO):
 			spikes.append(i)
 			worst_acc = maxf(worst_acc, float(af[i]))
 	spikes.sort()
@@ -368,7 +394,13 @@ static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dict
 	# stalled: an order is active, the body does not move and is not pivoting (the L0 stuck_frac). The C state "stalled (too steep)" is the
 	# C rules refusing a slope that is steeper than the body can climb (the ramps course has 40 and 50 degree ramps on purpose): not counted.
 	var stuck := float(m.get("stuck_frac", 0.0))
-	out["stalled"] = {"frames": int(round(stuck * float(n))), "broken": stuck > T_STALL, "first": -1, "worst": _r(stuck, 3)}
+	var idle := 0.0
+	if course in IDLE_OK:
+		idle = 0.0
+	else:
+		idle = 1.0 - float(m.get("moving_frac", 1.0))            # a course whose goal is movement, and the body stays put (an order refused counts)
+	var worst_stall := maxf(stuck, idle if idle > 0.75 else 0.0)
+	out["stalled"] = {"frames": int(round(worst_stall * float(n))), "broken": worst_stall > T_STALL, "first": -1, "worst": _r(worst_stall, 3)}
 	return out
 
 # Indices of isolated spikes of `a` (valid frames only): above `floor_a` and above `ratio` times the median of the valid frames within 12 frames.
@@ -389,21 +421,41 @@ static func _spikes(a: Array, valid: Array, floor_a: float, ratio: float) -> Arr
 			out.append(i)
 	return out
 
-# Distance from a point to the spine, in units of the local body radius (the genome node radii interpolated along the spine bones).
-static func _spine_dist(spine: PackedVector3Array, p: Vector3, genome: Dictionary) -> float:
+# Arc-length positions (0..1) of the genome nodes along the (y, z) spine polyline.
+static func _node_fracs(genome: Dictionary) -> Array:
 	var nodes: Array = genome.get("nodes", [])
+	var cum := [0.0]
+	for i in range(1, nodes.size()):
+		cum.append(float(cum[i - 1]) + Vector2(float(nodes[i].y) - float(nodes[i - 1].y), float(nodes[i].z) - float(nodes[i - 1].z)).length())
+	var total: float = maxf(float(cum[-1]) if not cum.is_empty() else 0.0, 1e-6)
+	return cum.map(func(c): return float(c) / total)
+
+# Body radius at an arc-length fraction f of the spine (genome node radii interpolated by arc length, not by node index: nodes are not evenly spaced).
+static func _radius_at(genome: Dictionary, fracs: Array, f: float) -> float:
+	var nodes: Array = genome.get("nodes", [])
+	if nodes.is_empty():
+		return 0.3
+	for i in range(1, nodes.size()):
+		if f <= float(fracs[i]) or i == nodes.size() - 1:
+			var span: float = maxf(float(fracs[i]) - float(fracs[i - 1]), 1e-6)
+			return lerpf(float(nodes[i - 1].r), float(nodes[i].r), clampf((f - float(fracs[i - 1])) / span, 0.0, 1.0))
+	return float(nodes[0].r)
+
+# Distance from a point to the spine, in units of the local body radius.
+static func _spine_dist(spine: PackedVector3Array, p: Vector3, genome: Dictionary, fracs: Array) -> float:
 	var best := INF
+	var cum := [0.0]
+	for k in range(1, spine.size()):
+		cum.append(float(cum[k - 1]) + (spine[k] - spine[k - 1]).length())
+	var total: float = maxf(float(cum[-1]), 1e-6)
 	for k in range(spine.size() - 1):
 		var a: Vector3 = spine[k]
 		var b: Vector3 = spine[k + 1]
 		var ab := b - a
 		var tt := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
 		var d := (p - (a + ab * tt)).length()
-		var fi := (float(k) + tt) / float(spine.size() - 1) * float(maxi(nodes.size() - 1, 0))
-		var i0 := int(floor(fi))
-		var i1 := mini(i0 + 1, nodes.size() - 1)
-		var rr := lerpf(float(nodes[i0].r), float(nodes[i1].r), fi - float(i0)) if not nodes.is_empty() else 0.3
-		best = minf(best, d / maxf(rr, 0.03))
+		var f := (float(cum[k]) + tt * (float(cum[k + 1]) - float(cum[k]))) / total
+		best = minf(best, d / maxf(_radius_at(genome, fracs, f), 0.03))
 	return best
 
 # ---- PLAUSIBLE checks ------------------------------------------------------------------------------------
