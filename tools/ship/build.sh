@@ -3,7 +3,7 @@
 #   build/ship/primigenia-linux/    + primigenia-linux.zip
 #   build/ship/primigenia-windows/  + primigenia-windows.zip
 # Needs (outside the repo): godot 4.7.2 + its export templates, godot-cpp (4.7), scons, llvm-mingw (or any
-# x86_64-w64-mingw32 compiler), gcc, rsync, zip. Override with the env vars below.
+# x86_64-w64-mingw32 compiler), gcc, rsync, python3. Override with the env vars below.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
@@ -36,12 +36,13 @@ rsync -a --delete --exclude=bin --exclude='*.os' --exclude='.git' --exclude='.sc
 export GODOT_CPP=$WORK/godot-cpp
 PROFILE=$ROOT/godot/extension/build_profile.json
 mkdir -p godot/bin
-rm -f godot/bin/libcpore.linux.template_release.x86_64.so godot/bin/libcpore.windows.template_release.x86_64.dll
+rm -f godot/bin/libcpore.*template_release* godot/extension/*.os
 
+rm -rf build/ship/linux build/ship/win   # always a clean core build: make does not track the forced header
 echo "== 1/5 Linux: core + extension (release, glibc symbols pinned to 2.2.5)"
 nice -n 10 make -j"$JOBS" BUILD=build/ship/linux CC="gcc -include $ROOT/tools/ship/glibc_compat.h" build/ship/linux/libcpore.a
-CPORE_LIB=../../build/ship/linux/libcpore.a nice -n 10 "$SCONS" -C godot/extension -j"$JOBS" target=template_release \
-  build_profile="$PROFILE" ccflags="-include $ROOT/tools/ship/glibc_compat.h"
+CPORE_FORCE_INCLUDE=$ROOT/tools/ship/glibc_compat.h CPORE_LIB=../../build/ship/linux/libcpore.a nice -n 10 "$SCONS" \
+  -C godot/extension -j"$JOBS" target=template_release build_profile="$PROFILE"
 
 echo "== 2/5 Windows: core + extension (release, $WCC)"
 nice -n 10 make -j"$JOBS" BUILD=build/ship/win CC=$WCC AR=$WAR build/ship/win/libcpore.a
@@ -66,7 +67,7 @@ echo "== 5/5 zip"
 for p in linux windows; do
   printf 'Primigenia %s (%s)\nbuilt %s from %s\n' "$VERSION" "$p" "$(date -u +%F)" "$(git rev-parse --short HEAD 2>/dev/null || echo unknown)" > "$OUT/primigenia-$p/VERSION.txt"
   rm -f "$OUT/primigenia-$p.zip"
-  (cd "$OUT" && zip -qr -9 "primigenia-$p.zip" "primigenia-$p")
+  python3 -I "$ROOT/tools/ship/zipdir.py" "$OUT/primigenia-$p" "$OUT/primigenia-$p.zip"
 done
 ls -l "$OUT"/*.zip
 echo "ship: done"
