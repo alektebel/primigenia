@@ -2,6 +2,7 @@ extends SceneTree
 # Bite beat card evidence (BITE-1, software GL): the card in grey-box and in the full look, one strip of wind-up frames per look, and the measured numbers.
 #   LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --audio-driver Dummy --rendering-driver opengl3 --resolution 1280x720 --path godot \
 #     --script res://devtools/arena/tests/beats_evidence.gd -- <out dir>
+# A222: the strips and cards are at the default 600 ms foe wind-up; numbers.json also holds, for every choice (300 / 500 / 600 / 800 ms) and every look, the wind-up and the tell measured.
 # Writes card_greybox.jpg, card_fulllook.jpg, strip_<look>.jpg (both, crouch, draw_back, grey), numbers.json. The stage is stepped by hand (paused) and the scene's own _process is off, so
 # every frame is the state of a tick plus j+1 steps of 10 ms (as the engine: the stage advances first, then the scene draws): the same fight for every look (the C world does not see
 # the look), the tell measured at 10 ms.
@@ -11,7 +12,7 @@ const BeatCards := preload("res://devtools/arena/beat_cards.gd")
 var Scene = null
 const SUB := 10                                 # frames per tick: 10 ms of sim time each
 const LOOKS := ["both", "crouch", "draw_back", "grey"]
-const FRAMES := [-50, 30, 60, 100, 150, 200, 250, 310]    # ms into the wind-up of the frames of a strip (the bite lands at 300)
+const FRAMES := [-50, 30, 100, 200, 300, 400, 500, 610]    # ms into the wind-up of the frames of a strip (A222: the foe's bite lands at 600)
 
 var out := ""
 var numbers := {}
@@ -94,7 +95,7 @@ func _run() -> void:
 				var img: Image = await _image()
 				frames.append({"ms": ms, "img": img})
 		await _tick(sc, grab)                    # tick t0 - 1: the frame at -50 ms is taken here
-		for k in 4:
+		for k in 8:
 			await _tick(sc, grab)
 		var r: Dictionary = sc.beats.last
 		strips[look] = frames
@@ -103,6 +104,25 @@ func _run() -> void:
 		await process_frame
 		if look == "grey" or look == "both":
 			await _card(look, t0)
+	# 3. the tell at every foe wind-up choice, every look
+	numbers["choices"] = {}
+	for fi in BeatCards.FOE_WINDUPS.size():
+		var ms: int = int(BeatCards.FOE_WINDUPS[fi]) * 100
+		numbers["choices"][str(ms)] = {}
+		for look in LOOKS:
+			sc = await _open()
+			sc.beats.foe_i = fi
+			sc.beats_load()
+			sc.session.stage.paused = true
+			_set_look(sc, look)
+			for k in 120:
+				await _tick(sc)
+				if sc.beats.bites >= 1:
+					break
+			var r2: Dictionary = sc.beats.last
+			numbers["choices"][str(ms)][look] = {"windup_ms": int(r2.get("windup_ms", 0)), "result": str(r2.get("result", "")), "tell_first_ms": snappedf(float(r2.get("tell_first", -1.0)), 0.1), "tell_ms": snappedf(float(r2.get("tell_ms", 0.0)), 0.1), "dodge_room_ms": snappedf(float(r2.get("tell_ms", 0.0)) - float(BeatCards.DODGE_START_MS), 0.1)}
+			sc.queue_free()
+			await process_frame
 	for look in LOOKS:
 		_strip(strips[look], out.path_join("strip_%s.jpg" % look), look)
 	var f := FileAccess.open(out.path_join("numbers.json"), FileAccess.WRITE)
@@ -111,14 +131,15 @@ func _run() -> void:
 	print("NUMBERS ", JSON.stringify(numbers))
 	quit()
 
-## The whole screen at 150 ms into a wind-up (the card with its panel and the fighters above it).
+## The whole screen at about 350 ms into a 600 ms wind-up (the card with its panel and the fighters above it).
 func _card(look: String, t0: int) -> void:
 	# a fresh world to the same moment, with the layers warm
 	var sc2 = await _open()
 	_set_look(sc2, look)
 	while int(sc2.session.stage.cur.tick) < t0:
 		await _tick(sc2)
-	await _tick(sc2)
+	for k in 3:
+		await _tick(sc2)
 	sc2.session.stage.acc = 0.05
 	numbers["card_%s_tick" % look] = int(sc2.session.stage.cur.tick)
 	sc2._process(0.01)
@@ -127,7 +148,7 @@ func _card(look: String, t0: int) -> void:
 	sc2.queue_free()
 	await process_frame
 
-## The frames side by side, cropped to the fighters (the middle of the picture above the card). Left to right: -50, 30, 60, 100, 150, 200, 250, 310 ms into the wind-up.
+## The frames side by side, cropped to the fighters (the middle of the picture above the card). Left to right: -50, 30, 100, 200, 300, 400, 500, 610 ms into the wind-up.
 func _strip(frames: Array, path: String, look: String) -> void:
 	if frames.is_empty():
 		return

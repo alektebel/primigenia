@@ -82,7 +82,7 @@ func run(t) -> void:
 	t.eq(sc.session.foes.size(), 1, "one foe")
 	t.check(sc.beat_panel != null and sc.beat_panel.visible, "the card has its own panel")
 	var txt: String = sc.beats.panel_text()
-	t.check(txt.contains("A164.5") and txt.contains("A71.1") and txt.contains("combat.c:57") and txt.contains("1.5 rad/s"), "the panel states the rules and the numbers with their lines")
+	t.check(txt.contains("A164.5") and txt.contains("A71.1") and txt.contains("A222") and txt.contains("combat.c:57") and txt.contains("combat.h:322") and txt.contains("0.45 rad"), "the panel states the rules and the numbers with their lines")
 	t.check(txt.contains("locked until this one is picked") and txt.contains("Siblings join"), "and lists the locked beats")
 	t.check(sc.matrix_header() == "", "the matrix header stays off the picture")
 	# --- grey-box toggles
@@ -143,6 +143,8 @@ func run(t) -> void:
 	t.check(sc.beats.panel_text().contains("dodge room") and sc.beats.panel_text().contains("[600]"), "and the dodge room and the choice (L)")
 	# --- A222: L cycles the foe's wind-up 300 / 500 / 600 / 800; each is measured from the C state, with its tell (the table of docs/briefs/bite-windup-length-result.md)
 	var per_choice := {}
+	var keep_variant: int = sc.beats.variant_i
+	var keep_grey: bool = sc.beats.greybox
 	for step in 4:
 		sc.handle_key(KEY_L)
 		var want_ms: int = sc.beats.foe_ms()
@@ -163,6 +165,8 @@ func run(t) -> void:
 		t.check(not rr.is_empty() and int(rr.windup_ms) == want_ms, "L: the foe's wind-up of %d ms is what C ran (%s)" % [want_ms, str(rr.get("windup_ms", "none"))])
 		t.check(float(rr.get("tell_ms", 0.0)) >= float(BeatCards.TELL_MIN_MS) and float(rr.get("tell_first", -1.0)) >= 0.0, "and its tell is measured and at least 200 ms (%s)" % str(rr.get("tell_ms", "none")))
 		per_choice[want_ms] = [int(rr.windup_ms), float(rr.tell_ms)]
+	sc.beats.variant_i = keep_variant
+	sc.beats.greybox = keep_grey
 	t.eq(sc.beats.foe_ms(), 600, "four presses of L come back to 600 ms")
 	t.check(float(per_choice[300][1]) < float(per_choice[800][1]), "the tell grows with the wind-up (300 ms: %s, 800 ms: %s)" % [str(per_choice[300][1]), str(per_choice[800][1])])
 	print("BEAT_TELL ", JSON.stringify(per_choice))
