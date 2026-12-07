@@ -317,6 +317,9 @@ enum { CB_FOB_GRAPPLE = 0, CB_FOB_STRIKE, CB_FOB_CIRCLE, CB_FOB_RUNIN };   /* sp
 #define CB_FO_TURN_RAD     0.4f   /* lock turn per tick for a 0.6 m body (4 rad/s); bigger bodies x sqrt(0.6 / r)               */
 #define CB_FO_WINDUP_COS   0.98877108f   /* cos/sin(0.15 rad): the turn per tick that is left in a wind-up (1.5 rad/s)         */
 #define CB_FO_WINDUP_SIN   0.14943813f
+#define CB_FO_WINDUP_RAD   0.15f         /* the same turn per tick, in radians (A222 scales it for a longer bite wind-up)                 */
+#define CB_FO_BASE_WINDUP  3             /* the bite's own wind-up: the tracking budget CB_FO_WINDUP_RAD x this is kept at any length    */
+#define CB_FOE_BITE_WINDUP 6             /* A222: ticks a foe's bite winds up under the face-off (600 ms); starting value, tests/test_faceoff.c and the beat card */
 #define CB_FO_CIRCLE_K     0.5f   /* a strafe moves at this x the run speed                                                      */
 #define CB_FO_DEAD         0.3f   /* heading components under this are not an order                                              */
 #define CB_FO_GAP_K        1.0f   /* radial correction of a strafe, m/s per metre off its gap                                    */
@@ -334,6 +337,10 @@ enum { CB_FOB_GRAPPLE = 0, CB_FOB_STRIKE, CB_FOB_CIRCLE, CB_FOB_RUNIN };   /* sp
 /* Face-off override of a move: lunge metres (< 0: the move's own reach), recovery ticks (0: own), wind-up ticks (0: own). Used only under fo_on. */
 typedef struct { float lunge_m; uint8_t recovery, windup; } CpFaceoffMove;
 extern const CpFaceoffMove CP_FACEOFF_MOVES[];
+
+/* A222 dev knob (clamped 1..12, default CB_FOE_BITE_WINDUP): the wind-up of a bite thrown under the face-off by any fighter that is not the stage's player. Process-wide, not in the snapshot. */
+void cp_combat_set_foe_bite_windup(int ticks);
+int cp_combat_foe_bite_windup(void);
 
 /* ---- A72/A74 context attacks (starting values, checked by combat_test) ---- */
 enum { CB_CTX_NONE = 0, CB_CTX_STAND, CB_CTX_WALK, CB_CTX_GALLOP, CB_CTX_FAR };

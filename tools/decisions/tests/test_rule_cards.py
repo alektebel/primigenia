@@ -147,7 +147,7 @@ class Beats(unittest.TestCase):
         self.assertGreaterEqual(len(w["variants"]), 2)
         self.assertEqual(w["variants"][0]["id"], "both", "the default is today's look")
         self.assertEqual(w["variants"][0]["mask"], {}, "today's look is no mask")
-        self.assertEqual(w["expect"]["windup_ms"], 300)
+        self.assertEqual(w["expect"]["windup_ms"], 600)
 
     def test_numbers_cite_a_real_line(self):
         w = next(b for b in self.beats if b["id"] == "windup")
@@ -156,14 +156,23 @@ class Beats(unittest.TestCase):
         for cite in ("core/src/combat.c:61", "core/src/combat.c:86", "core/src/combat.c:91"):
             self.assertTrue(self.line_of(cite).strip())
 
+    def test_foe_windup_is_the_c_constant(self):
+        """The expected 600 ms is CB_FOE_BITE_WINDUP ticks at 0.1 s a tick (A222)."""
+        w = next(b for b in self.beats if b["id"] == "windup")
+        with open(os.path.join(ROOT, "core/include/cpore/combat.h"), encoding="utf-8") as fh:
+            txt = fh.read()
+        dt = float(re.search(r"#define CB_DT\s+([0-9.]+)f?", txt).group(1))
+        ticks = int(re.search(r"#define CB_FOE_BITE_WINDUP\s+(\d+)", txt).group(1))
+        self.assertEqual(round(ticks * dt * 1000), w["expect"]["windup_ms"])
+
     def test_windup_ms_is_the_c_table(self):
-        """The expected 300 ms is 3 ticks of the bite row of the move table at 0.1 s a tick."""
+        """The player's 300 ms is 3 ticks of the bite row of the move table at 0.1 s a tick."""
         w = next(b for b in self.beats if b["id"] == "windup")
         row = self.line_of("core/src/combat.c:57")
         ticks = int(re.search(r'"bite",\s+(\d+),', row).group(1))
         with open(os.path.join(ROOT, "core/include/cpore/combat.h"), encoding="utf-8") as fh:
             dt = float(re.search(r"#define CB_DT\s+([0-9.]+)f?", fh.read()).group(1))
-        self.assertEqual(round(ticks * dt * 1000), w["expect"]["windup_ms"])
+        self.assertEqual(round(ticks * dt * 1000), w["expect"]["player_windup_ms"])
 
     def test_variant_masks_name_real_channels(self):
         w = next(b for b in self.beats if b["id"] == "windup")

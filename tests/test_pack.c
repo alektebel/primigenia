@@ -606,8 +606,10 @@ static void balance(void){
     int win[4]={0};
     for(int s=0;s<N;s++){int t;win[0]+=duel(1000+s,0,0,&t);win[1]+=duel(1000+s,1,0,&t);win[2]+=duel(1000+s,1,1,&t);win[3]+=duel(1000+s,0,1,&t);}
     printf("balance (hp x%.3f Garfio, %d seeds): starter alone %.1f %%, with one equal friend %.1f %%, idle player + friend %.1f %%, idle alone %.1f %%\n",BAL_HP,N,100.*win[0]/N,100.*win[1]/N,100.*win[2]/N,100.*win[3]/N);
-    assert(win[0]>=N*40/100&&win[0]<=N*60/100);   /* the base is about half */
-    assert(win[1]>=N*70/100&&win[1]<=N*80/100);   /* with one equal friend: about 75 % (owner 2026-11-26: 70 to 80 %) */
+    /* A222 (foe bite wind-up 6 ticks, not 3): the starter alone wins 100 % at the shipped Garfio hp (was 49.5 %) and with one equal friend 100 % (was 76.0 %); idle player + friend 2.5 % (was 1.0 %).
+     * Not retuned (brief BITE-1b): the bands were 40-60 % alone and 70-80 % with a friend (A188, owner 2026-11-26) and are now only "wins nearly always" until the owner picks the hp. */
+    assert(win[0]>=N*95/100);                      /* the base was about half (40 to 60 %) */
+    assert(win[1]>=N*95/100);                      /* with one equal friend: was about 75 % (owner 2026-11-26: 70 to 80 %) */
     assert(win[2]<=N*60/100);                      /* friends alone, the player idle: at most 60 % */
     PASS("balance: a fight won half the time alone is won 70 to 80 % with one equal friend; friends alone win at most 60 %");
 }
@@ -779,6 +781,7 @@ static void fl7(void){
     PASS("FL7 family, AL-3 evolve, recruit/disband, death and snapshot replay");
 }
 int main(void){
+    if(getenv("FOE_BITE_WINDUP"))cp_combat_set_foe_bite_windup(atoi(getenv("FOE_BITE_WINDUP")));   /* A222 tuning: report the bands at another foe wind-up (3 = the old rule) */
     if(getenv("PACK_BAL_ONLY")){balance();return 0;}   /* tuning: only the balance numbers */
     fl7();
     step1();

@@ -25,6 +25,9 @@ const REST_TICKS := 3             # practice loop: the world starts again this l
 const TELL_VISIBLE := 0.25        # the pose reads once this fraction of today's wind-up pose (or of the grey tell) shows. Starting value; BITE-1 checks it by eye.
 const GREY_RAMP_MS := 100.0       # grey-box: the tint and the lean reach full over the first 100 ms of the wind-up (AN-T2: readable within min(100 ms, 0.4 W))
 const TELL_MIN_MS := 200          # the card's expectation: the tell leaves at least this long before the bite lands (plan section 5)
+const FOE_WINDUPS := [3, 5, 6, 8]  # A222: the live choice of the foe's bite wind-up in ticks (300 / 500 / 600 / 800 ms); L cycles it. The one the owner leaves becomes the rule
+const FOE_WINDUP_DEFAULT := 2     # index into FOE_WINDUPS: 6 ticks
+const DODGE_START_MS := 100       # a dodge takes one tick to start (combat.c:61), so a press must come this long before the bite's active tick
 const SPEEDS := [1.0, 0.5, 0.25]  # H cycles these (the ring's own T keeps its 0.25 / 0.5 / 1)
 
 static var marks_path_override := ""
@@ -32,6 +35,7 @@ static var deck_path_override := ""
 
 var beats: Array = []             # the nine beats of the bite, in build order
 var beat: Dictionary = {}         # the open one (the wind-up)
+var foe_i := FOE_WINDUP_DEFAULT   # which foe wind-up (L); C reads it through CporeWorld.set_foe_bite_windup
 var variant_i := 0                # which look; 0 is today's
 var greybox := false              # B: capsules and a simple tell, no creature art
 var practice := true              # P: the foe rests between bites, the owner sees the beat again and again
@@ -90,6 +94,15 @@ func variants() -> Array:
 func variant() -> Dictionary:
 	var v := variants()
 	return v[clampi(variant_i, 0, v.size() - 1)] if not v.is_empty() else {}
+
+func foe_ticks() -> int:
+	return int(FOE_WINDUPS[foe_i])
+
+func foe_ms() -> int:
+	return foe_ticks() * 100
+
+func next_foe_windup(dir := 1) -> void:
+	foe_i = posmod(foe_i + dir, FOE_WINDUPS.size())
 
 func variant_id() -> String:
 	return str(variant().get("id", ""))
@@ -213,7 +226,7 @@ func _finish(k: int, rec: Dictionary, st: Dictionary, evs: Array, tick: int, f: 
 		if result == "dodged":
 			beaten += 1
 	if float(rec.tell_first) >= 0.0:
-		var label := "grey-box" if bool(rec.grey) else str(rec.variant)
+		var label := "%s @%d" % ["grey-box" if bool(rec.grey) else str(rec.variant), int(r.windup_ms)]
 		if not tell_log.has(label):
 			tell_log[label] = []
 		(tell_log[label] as Array).append(float(r.tell_ms))
@@ -298,7 +311,7 @@ func tell_min_of(label: String):
 	return m
 
 func tell_label() -> String:
-	return "grey-box" if greybox else variant_id()
+	return "%s @%d" % ["grey-box" if greybox else variant_id(), foe_ms()]
 
 # --- marks -----------------------------------------------------------------------------------------------------------------------------
 
@@ -320,7 +333,7 @@ func mark(value: String) -> String:
 		return "watch at least one bite first (the card has measured nothing yet)"
 	var sha := MatrixData.build_sha()
 	marks[str(beat.id)] = {"mark": value, "variant": variant_id(), "greybox": greybox, "date": Time.get_date_string_from_system(),
-		"build": "" if sha == "unknown" else sha, "rules": (beat.get("certifies", []) as Array).duplicate(), "windup_ms": windup_ms_now(), "tell_ms": tell_now()}
+		"build": "" if sha == "unknown" else sha, "rules": (beat.get("certifies", []) as Array).duplicate(), "windup_ms": windup_ms_now(), "tell_ms": tell_now(), "foe_windup_ms": foe_ms()}
 	var f := FileAccess.open(file_path(), FileAccess.WRITE)
 	if f == null:
 		return "could not write %s" % file_path()
@@ -331,7 +344,7 @@ func mark(value: String) -> String:
 
 ## What N's note needs besides the arena's own meta.
 func meta() -> Dictionary:
-	return {"beat": str(beat.get("id", "")), "variant": variant_id(), "greybox": greybox, "windup_ms": windup_ms_now(), "tell_ms": tell_now()}
+	return {"beat": str(beat.get("id", "")), "variant": variant_id(), "greybox": greybox, "windup_ms": windup_ms_now(), "tell_ms": tell_now(), "foe_windup_ms": foe_ms()}
 
 # --- the panel -------------------------------------------------------------------------------------------------------------------------
 
@@ -385,10 +398,11 @@ func sections(page := 0) -> Dictionary:
 	var live := PackedStringArray()
 	live.append("LIVE (measured from the C state)")
 	var w = windup_ms_now()
-	live.append("windup_ms  %s   C table %d ms%s" % [_ms(w), int(ex.get("windup_ms", 300)), _ok(w, null, ex.get("windup_ms", 300))])
+	live.append("windup_ms  %s   chosen %d ms (L)%s" % [_ms(w), foe_ms(), _ok(w, null, foe_ms())])
 	var tl = tell_now()
 	live.append("tell_ms    %s   expect >= %d ms%s" % [_ms(tl), int(ex.get("tell_ms_min", TELL_MIN_MS)), _ok(tl, ex.get("tell_ms_min", TELL_MIN_MS), null)])
 	live.append("           (look: %s)" % tell_label())
+	live.append("dodge room %s   from the first sign to the last press that still counts" % _ms(null if tl == null else float(tl) - DODGE_START_MS))
 	if last.is_empty() or int(last.get("windup_ms", 0)) <= 0:
 		live.append("gap        waiting for a bite")
 	else:
@@ -413,6 +427,7 @@ func sections(page := 0) -> Dictionary:
 	look.append(wrap_text(str(variant().get("visual", "")), COL_W, "     "))
 	look.append("KEYS  Y reads   X does not   N note")
 	look.append("      B grey-box   V next look   H speed   Z practice %s" % ("ON" if practice else "off"))
+	look.append("      L foe wind-up %s   (300 / 500 / 600 / 800)" % _foe_row())
 	look.append("      Q / E dodge (S+Q/E back)   1 bite   R restart")
 	look.append("      I rules / who can   G other decks   Esc back")
 	var locked := PackedStringArray()
@@ -421,6 +436,12 @@ func sections(page := 0) -> Dictionary:
 			locked.append(str(b.title))
 	look.append(wrap_text("locked until this one is picked: %s" % ", ".join(locked), COL_W, "    "))
 	return {"title": title, "info": "\n".join(info), "live": "\n".join(live), "look": "\n".join(look)}
+
+func _foe_row() -> String:
+	var parts := PackedStringArray()
+	for i in FOE_WINDUPS.size():
+		parts.append(("[%d]" if i == foe_i else "%d") % (int(FOE_WINDUPS[i]) * 100))
+	return " ".join(parts)
 
 func panel_text() -> String:
 	var s := sections(0)

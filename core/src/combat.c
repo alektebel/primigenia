@@ -926,12 +926,20 @@ static float fo_lunge_m(const CpCombatCreature *c, const CpCombatMove *m, int mo
     return CP_FACEOFF_MOVES[move].lunge_m > 0.0f ? CP_FACEOFF_MOVES[move].lunge_m : ((m->flags & CB_F_DASH) ? m->reach : 0.0f);
 }
 
+/* A222 (BITE-1b): under the face-off a bite thrown by anyone but the player (the stage's creature 0 carries ctx_on CB_CTX_STAGE) winds up this many ticks,
+ * so a dodge pressed on the first sign still lands in time (the player's own bite keeps its 3: the press feels immediate, A71.1). Starting value 6 = 600 ms;
+ * a dev knob of the beat card (3 / 5 / 6 / 8), process-wide and outside the snapshot: it is only written by dev tools and defaults to the rule. */
+static int g_foe_bite_windup = CB_FOE_BITE_WINDUP;
+void cp_combat_set_foe_bite_windup(int ticks) { g_foe_bite_windup = (ticks < 1) ? 1 : (ticks > 12 ? 12 : ticks); }
+int cp_combat_foe_bite_windup(void) { return g_foe_bite_windup; }
+
 /* wind-up ticks of a move for this creature in its current context (tier, face-off table, the pounce's gather) */
 static int move_windup(const CpCombatCreature *c, int move)
 {
     const CpCombatMove *m = &CP_COMBAT_MOVES[move];
     int windup = m->windup + tier_mod(c, m->part)->windup;
     if (c->fo_on && CP_FACEOFF_MOVES[move].windup) windup = CP_FACEOFF_MOVES[move].windup + tier_mod(c, m->part)->windup;
+    if (c->fo_on && move == CB_BITE && c->ctx_on != CB_CTX_STAGE) windup = g_foe_bite_windup + tier_mod(c, m->part)->windup;
     if (c->mctx && move == CB_POUNCE) {        /* the gather shortens as the body already moves: a leap off the stride, from the gallop, out of the run-in */
         if (c->fo_on) { if (c->mctx == CB_CTX_FAR) windup = 6; }   /* face-off: an engage move never reads for less than 0.6 s; only the run-in leap is shorter than the standing gather */
         else if (c->mctx == CB_CTX_WALK) windup = 6;
@@ -1052,6 +1060,11 @@ static void fo_face(CpCombatWorld *w, int i)
         turn_by(c, ux, uy, c->lk_c, c->lk_s);
     } else if (c->phase == CB_PH_WINDUP) {
         dir_to(c, &w->c[(int)c->lock], &ux, &uy);
+        if (c->move == CB_BITE && c->plen > CB_FO_BASE_WINDUP) {    /* A222: a longer wind-up tracks at a lower rate, the same total angle (0.45 rad) as the 3-tick one */
+            const float ang = (CB_FO_WINDUP_RAD * (float)CB_FO_BASE_WINDUP) / (float)c->plen;
+            const float tc = cb_cos(ang);
+            turn_by(c, ux, uy, tc, sqrtf(1.0f - tc * tc));
+        } else
         turn_by(c, ux, uy, CB_FO_WINDUP_COS, CB_FO_WINDUP_SIN);
     } else if (c->phase == CB_PH_ACTIVE && c->move != CB_MOVE_NONE && (CP_COMBAT_MOVES[c->move].flags & CB_F_GUARD)) {
         dir_to(c, &w->c[(int)c->lock], &ux, &uy);

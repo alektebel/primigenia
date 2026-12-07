@@ -1147,6 +1147,7 @@ func beats_leave() -> void:
 	if not beat_on:
 		return
 	beat_on = false
+	CporeWorld.set_foe_bite_windup(BeatCards.FOE_WINDUPS[BeatCards.FOE_WINDUP_DEFAULT])
 	_beat_chrome(false)
 	if beat_box != null and is_instance_valid(beat_box):
 		beat_box.queue_free()
@@ -1169,6 +1170,7 @@ func _beat_chrome(on: bool) -> void:
 
 ## A new world for the card: same foe, same seed, the owner's counters stay.
 func beats_load() -> void:
+	CporeWorld.set_foe_bite_windup(beats.foe_ticks())   # A222 dev knob: process-wide, outside the snapshot; beats_leave puts the rule back
 	Session.matrix_start = beat_start()
 	session.preset_id = "lab_matrix"
 	var st: Dictionary = Session.matrix_start
@@ -1315,6 +1317,10 @@ func _beat_key(k: int) -> bool:
 			beats.set_speed_for(Session.SPEEDS[session.speed_index])
 			say("speed %sx" % str(Session.SPEEDS[session.speed_index]))
 			return true
+		KEY_L:
+			beats.next_foe_windup(-1 if key_shift else 1)
+			beats_load()                               # the foe's wind-up is read when its bite starts: a new world shows the new length from the first bite
+			say("foe wind-up %d ms (%d ticks); the player's own bite stays 300 ms" % [beats.foe_ms(), beats.foe_ticks()])
 		KEY_Z:
 			beats.practice = not beats.practice
 			say("practice loop %s" % ("on: a new approach after every bite" if beats.practice else "off: the foe fights on"))

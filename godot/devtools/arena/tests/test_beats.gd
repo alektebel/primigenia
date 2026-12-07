@@ -27,10 +27,15 @@ func _scene(visuals: bool):
 
 ## One scripted fight: the same world and the same inputs every time. Returns the C log as text: per tick the events, every fighter's move, phase and hp, and the world hash.
 ## With visuals the scene draws four frames per tick (the layers run, the grey-box runs); without, the stage alone.
-func _fight(visuals: bool, variant: int, grey: bool) -> String:
+func _fight(visuals: bool, variant: int, grey: bool, foe_i := BeatCards.FOE_WINDUP_DEFAULT) -> String:
 	var sc = _scene(visuals)
 	sc.beats.variant_i = variant
 	sc.beats.greybox = grey
+	if foe_i != BeatCards.FOE_WINDUP_DEFAULT:        # A222: the same fight at another foe wind-up (the log is only compared at the same choice)
+		sc.beats.foe_i = foe_i
+		sc.beats_load()
+		if visuals:
+			sc.session.stage.paused = true
 	var lines := PackedStringArray()
 	var stg = sc.session.stage
 	for k in SCRIPT_TICKS:
@@ -122,19 +127,45 @@ func run(t) -> void:
 			if sc.beats.bites >= before + 2:
 				break
 	t.check(sc.beats.bites >= 3, "the foe bit and the card saw it (%d)" % sc.beats.bites)
-	var all300 := true
+	var all600 := true
 	var by_event := true
 	for r in sc.beats.recs:
-		all300 = all300 and int(r.windup_ms) == 300 and int(r.plen) == 3
+		all600 = all600 and int(r.windup_ms) == 600 and int(r.plen) == 6        # A222 (was 300 ms / 3 ticks): the foe's bite winds up 6 ticks by default
 		by_event = by_event and (bool(r.by_event) or str(r.result) == "missed")
-	t.check(all300, "every wind-up measured 300 ms: 3 ticks, the bite row of the C table (combat.c:57)")
+	t.check(all600, "every wind-up measured 600 ms: 6 ticks, the foe's bite under A222 (combat.c CB_FOE_BITE_WINDUP)")
 	t.check(by_event, "and the C event of the landing tick (hit, blocked, dodged) agrees")
 	for look in ["grey-box", "both", "crouch"]:
-		var m = sc.beats.tell_min_of(look)
+		var m = sc.beats.tell_min_of(look + " @600")
 		t.check(m != null and float(m) >= float(BeatCards.TELL_MIN_MS), "tell_ms of %s is measured and at least 200 ms (%s)" % [look, str(m)])
 	var last: Dictionary = sc.beats.last
 	t.check(float(last.gap_start) > 0.0 and float(last.gap_active) > 0.0, "the gap at wind-up start and at the active tick is read (%.2f, %.2f m)" % [float(last.gap_start), float(last.gap_active)])
-	t.check(sc.beats.panel_text().contains("windup_ms  300 ms") and sc.beats.panel_text().contains("OK"), "the card shows windup_ms 300 ms OK")
+	t.check(sc.beats.panel_text().contains("windup_ms  600 ms") and sc.beats.panel_text().contains("OK"), "the card shows windup_ms 600 ms OK")
+	t.check(sc.beats.panel_text().contains("dodge room") and sc.beats.panel_text().contains("[600]"), "and the dodge room and the choice (L)")
+	# --- A222: L cycles the foe's wind-up 300 / 500 / 600 / 800; each is measured from the C state, with its tell (the table of docs/briefs/bite-windup-length-result.md)
+	var per_choice := {}
+	for step in 4:
+		sc.handle_key(KEY_L)
+		var want_ms: int = sc.beats.foe_ms()
+		stg = sc.session.stage
+		stg.paused = true
+		sc.beats.reset_run(true)
+		sc.beats.greybox = false
+		sc.beats.variant_i = 0
+		for k in 400:
+			stg.acc = 0.0
+			stg.step_ticks(1)
+			for j in 4:
+				stg.acc = float(j + 1) * 0.025
+				sc._process(0.025)
+			if sc.beats.bites >= 1:
+				break
+		var rr: Dictionary = sc.beats.last
+		t.check(not rr.is_empty() and int(rr.windup_ms) == want_ms, "L: the foe's wind-up of %d ms is what C ran (%s)" % [want_ms, str(rr.get("windup_ms", "none"))])
+		t.check(float(rr.get("tell_ms", 0.0)) >= float(BeatCards.TELL_MIN_MS) and float(rr.get("tell_first", -1.0)) >= 0.0, "and its tell is measured and at least 200 ms (%s)" % str(rr.get("tell_ms", "none")))
+		per_choice[want_ms] = [int(rr.windup_ms), float(rr.tell_ms)]
+	t.eq(sc.beats.foe_ms(), 600, "four presses of L come back to 600 ms")
+	t.check(float(per_choice[300][1]) < float(per_choice[800][1]), "the tell grows with the wind-up (300 ms: %s, 800 ms: %s)" % [str(per_choice[300][1]), str(per_choice[800][1])])
+	print("BEAT_TELL ", JSON.stringify(per_choice))
 	# the dodge counter: E at the first tick of a wind-up
 	sc.beats_load()                                   # a fresh world: the player of the loops above may be dead
 	stg = sc.session.stage
@@ -181,13 +212,16 @@ func run(t) -> void:
 	t.check(ref.contains("\"type\":1"), "and it has hits in it")
 	var same := 0
 	var cfgs := 0
-	for v in 3:
-		for g in [false, true]:
-			cfgs += 1
-			var log := _fight(true, v, g)
-			var ok: bool = log == ref
-			same += 1 if ok else 0
-			t.check(ok, "C event log with look %d grey-box %s equals the log with no look at all" % [v, str(g)])
-	print("BEAT_LOG identical %d / %d looks, %d ticks, sha256 %s" % [same, cfgs, SCRIPT_TICKS, ref.sha256_text().left(16)])
+	for fi in [BeatCards.FOE_WINDUP_DEFAULT, 0]:        # at the same wind-up choice: 600 ms (the rule) and 300 ms (the old one)
+		var ref_c: String = ref if fi == BeatCards.FOE_WINDUP_DEFAULT else _fight(false, 0, false, fi)
+		t.check(ref_c.length() > 1000 and (fi == BeatCards.FOE_WINDUP_DEFAULT or ref_c != ref), "the scripted fight at choice %d ms logged%s" % [int(BeatCards.FOE_WINDUPS[fi]) * 100, "" if fi == BeatCards.FOE_WINDUP_DEFAULT else " and differs from the 600 ms one"])
+		for v in 3:
+			for g in [false, true]:
+				cfgs += 1
+				var log := _fight(true, v, g, fi)
+				var ok: bool = log == ref_c
+				same += 1 if ok else 0
+				t.check(ok, "C event log at %d ms with look %d grey-box %s equals the log with no look at all" % [int(BeatCards.FOE_WINDUPS[fi]) * 100, v, str(g)])
+	print("BEAT_LOG identical %d / %d looks (at the same wind-up choice, 2 choices), %d ticks, sha256 of the 600 ms log %s" % [same, cfgs, SCRIPT_TICKS, ref.sha256_text().left(16)])
 	BeatCards.marks_path_override = ""
 	MatrixData.labels_path_override = ""
