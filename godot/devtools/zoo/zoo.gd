@@ -15,6 +15,10 @@ const EnvFactory := preload("res://game/island/environment.gd")
 const Genomes := preload("res://devtools/zoo/zoo_genomes.gd")
 const Course := preload("res://devtools/zoo/zoo_course.gd")
 
+## The course module (a script with the zoo_course.gd statics: field_entry, lane_x, course, height ...). The motion eval swaps
+## in devtools/zoo/motion_courses.gd for its terrain courses; the zoo itself always uses Course.
+var course_mod = Course
+
 var morph_ids: Array = []
 var course_name := "all"
 var repeat := true
@@ -67,14 +71,14 @@ func build() -> void:
 		morph_ids = Genomes.DEFAULT_SET.duplicate()
 	var count := morph_ids.size()
 	var manifest := Profile.load_json("res://game/data/parts.json")
-	var entry := Course.field_entry(count)
+	var entry = course_mod.field_entry(count)
 	if with_visuals:
 		_build_scene(count, entry)
 	for i in count:
 		var id: String = morph_ids[i]
 		var genome := Genomes.genome(id)
 		var prof := Genomes.profile(id, manifest)
-		var x0 := Course.lane_x(i, count)
+		var x0: float = course_mod.lane_x(i, count)
 		var sw := StageWorld.new()
 		sw.name = "World_%s" % id
 		sw.process_priority = -10
@@ -83,7 +87,7 @@ func build() -> void:
 			return
 		var setup: Dictionary = CporeWorld.default_setup(1 + i)
 		setup.terrain = 2
-		setup.nest = Vector2(x0, Course.START_Z)
+		setup.nest = Vector2(x0, course_mod.START_Z)
 		setup.water = Vector3.ZERO
 		setup.player = prof
 		setup.player_legs = Genomes.leg_count(genome)
@@ -98,7 +102,7 @@ func build() -> void:
 			push_error("zoo: the C world rejected the setup of %s (%d)" % [id, rc])
 			return
 		var r := {"id": id, "sw": sw, "genome": genome, "x0": x0, "legs": int(setup.player_legs), "radius_cm": int(prof.get("radius_cm", 0)),
-			"steps": Course.course(course_name, x0), "si": -1, "t": 0, "laps": 0, "host": null, "label": null, "ground": ground}
+			"steps": course_mod.course(course_name, x0), "si": -1, "t": 0, "laps": 0, "host": null, "label": null, "ground": ground}
 		sw.after_tick = func(state: Dictionary) -> void: _on_tick(r, state)
 		# the C gait byte resets when the body falls or fights, and a course order is sent once: every other tick carries the gait again (CONTINUE keeps the order)
 		sw.input_provider = func() -> Dictionary: return {"verb": 0, "run": 0, "walk": 1} if run_speed <= 1.0 else {"verb": 0, "run": 1 if sprint else 0}
@@ -135,7 +139,7 @@ func _build_scene(count: int, entry: Dictionary) -> void:
 	mat.roughness = 0.95
 	mi.material_override = mat
 	add_child(mi)
-	for i in count:
+	for i in (count if course_mod == Course else 0):     # ramp labels and gate posts belong to the zoo's own field
 		for k in Course.RAMP_DEG.size():
 			var lab := Label3D.new()
 			lab.text = "%d deg" % int(Course.RAMP_DEG[k])
@@ -269,6 +273,8 @@ func _advance(r: Dictionary) -> void:
 			sw.queue_order(_gait_order({"verb": 3, "hx": st.hx, "hz": st.hz}))
 		"wait":
 			sw.queue_order({"verb": 1})
+		"jump":
+			sw.queue_order({"verb": 0, "jump": 1})     # the key press: a jump on this tick, the order in force carries on
 		"tp":
 			sw.debug_now({"op": 1, "id": 0, "x": st.x, "z": st.z})
 			sw.queue_order({"verb": 1})

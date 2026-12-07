@@ -1,0 +1,716 @@
+extends RefCounted
+## Movement eval core (docs/briefs/motion-eval.md): one body x one course -> a case record with the L0 scorecard metrics, the
+## BROKEN checks (target 0, counted per case) and the PLAUSIBLE checks (scored 0..1 against a stated law or reference).
+## It extends loco_score_core.gd (same sampler, same metrics, the visual rig sampled at 30 fps) and measures only: no
+## behaviour of the game or of locomotion changes.
+##
+## Taste is not scored here. Where a thing cannot be staged the course list says so (COVERAGE).
+
+const Core := preload("res://devtools/zoo/loco_score_core.gd")
+const Zoo := preload("res://devtools/zoo/zoo.gd")
+const MC := preload("res://devtools/zoo/motion_courses.gd")
+const Bodies := preload("res://devtools/zoo/motion_bodies.gd")
+const Genomes := preload("res://devtools/zoo/zoo_genomes.gd")
+
+const FPS := 30.0
+const SUB := 3
+const WARMUP_TICKS := 8
+const G := 9.81
+
+## course -> {legacy: true (zoo_course.gd, the L0 scorecard's five) | false (motion_courses.gd), course, run (1 walk gait, 1.8 run gait),
+## sprint, skip (ticks run before recording), ticks (recorded), want (legacy: C states to start just before), kind (what the course tests)}
+const COURSES := {
+	"walk":       {"legacy": true, "kind": "walk"},
+	"gallop":     {"legacy": true, "kind": "run"},
+	"turn":       {"legacy": true, "kind": "turn"},
+	"climb":      {"legacy": true, "kind": "slope"},
+	"steps":      {"legacy": true, "kind": "steps"},
+	"flat_walk":  {"legacy": false, "course": "flat_walk", "run": 1.0, "sprint": false, "skip": 12, "ticks": 200, "kind": "walk"},
+	"flat_trot":  {"legacy": false, "course": "flat_trot", "run": 1.8, "sprint": false, "skip": 12, "ticks": 200, "kind": "run"},
+	"flat_run":   {"legacy": false, "course": "flat_run", "run": 1.8, "sprint": true, "skip": 12, "ticks": 200, "kind": "run"},
+	"stopgo":     {"legacy": false, "course": "stopgo", "run": 1.8, "sprint": false, "skip": 0, "ticks": 240, "kind": "stopgo"},
+	"slope_up":   {"legacy": false, "course": "slope_up", "run": 1.0, "sprint": false, "skip": 0, "ticks": 200, "kind": "slope"},
+	"slope_down": {"legacy": false, "course": "slope_down", "run": 1.0, "sprint": false, "skip": 0, "ticks": 200, "kind": "slope"},
+	"cross_slope": {"legacy": false, "course": "cross_slope", "run": 1.0, "sprint": false, "skip": 12, "ticks": 200, "kind": "cross"},
+	"rough":      {"legacy": false, "course": "rough", "run": 1.8, "sprint": false, "skip": 12, "ticks": 200, "kind": "run"},
+	"drop":       {"legacy": false, "course": "drop", "run": 1.0, "sprint": false, "skip": 0, "ticks": 170, "kind": "drop"},
+	"jump":       {"legacy": false, "course": "jump", "run": 1.8, "sprint": false, "skip": 8, "ticks": 200, "kind": "jump"},
+}
+const COURSE_ORDER := ["walk", "gallop", "turn", "climb", "steps", "flat_walk", "flat_trot", "flat_run", "stopgo", "slope_up", "slope_down",
+	"cross_slope", "rough", "drop", "jump"]
+
+## Staging limits: what the eval cannot do, and why (the summary prints this list; nothing here is faked).
+const NOT_COVERED := {
+	"swimming": "the C stage world has no swim state: water deeper than 0.7 m blocks a body and a jump is refused over water > 0.3 m (core/src/stage_world.c); the rig has no water behaviour to measure",
+	"shallow water wading": "no wading state in C or in the rig, so a shallow-water course would measure plain walking",
+	"shove": "the C world has no impulse operation (debug ops are teleport, spawn, kill, heal, clock, flags, param, grant); a teleport would test the teleport, not a shove",
+	"death ragdoll": "A213 is not built yet: the hook is the 'death' course name, reserved, and returns not covered",
+	"flight": "the stage world has no flying body; wings are generated as decoration on walkers only",
+	"crawl, climb on trunks, dig": "other systems (dig_probe, loco_close); not movement of the walker body",
+}
+
+# ---- thresholds of the BROKEN checks (metres, frames at 30 fps). Starting values unless a source is given. ----
+const T_FOOT_UNDER := 0.02          # sole or knee more than 2 cm under the ground
+const T_FLOAT := 0.05               # a stance foot more than 5 cm over the ground
+const T_SLIDE_CM := 3.0             # brief: foot slide in stance over 3 cm (docs/canon/MOTION.md section 5 uses p95 < 3 cm)
+const T_STRETCH := 1.02             # hip to ankle over the leg's length (rest pose is 1.0 at most) ...
+const T_STRETCH_ABS := 0.04         # ... and more than 4 cm longer: loco_rig_adapter.gd REACH_MARGIN, the slack of the rig's own hip and IK geometry
+const T_CROSS := 0.08               # a foot more than 8 % of the leg length over the midline, on the wrong side
+const T_INSIDE := 0.7               # a foot or knee inside 70 % of the local body radius, from the spine
+const T_BODY_SINK := 0.02           # a spine centre more than 2 cm under the ground
+const T_ACC_BODY := 30.0            # m/s^2 floor of a body spike (3 g): a smaller pop is not visible
+const T_ACC_FOOT := 200.0           # m/s^2 floor of a swing-foot spike (20 g)
+const SPIKE_RATIO := 4.0            # a spike is at least this many times the median acceleration of the 25 frames around it
+const T_FAR := 0.25                 # A215.3: the visible body further than 0.25 body lengths from the core
+const T_STALL := 0.25               # fraction of frames stuck (an order is active, the body does not move, it is not pivoting)
+const MIN_FRAMES := {"foot_under": 3, "foot_float": 3, "foot_slide": 1, "knee_flip": 3, "overstretch": 3, "legs_cross": 3, "leg_in_body": 3,
+	"body_in_terrain": 3, "accel_spike": 1, "stalled": 1, "far_from_core": 3, "nan": 1}
+const BROKEN_CHECKS := ["foot_under", "foot_float", "foot_slide", "knee_flip", "overstretch", "legs_cross", "leg_in_body", "body_in_terrain",
+	"accel_spike", "stalled", "far_from_core", "nan"]
+
+static func _r(v: float, nd: int = 4) -> float:
+	return snappedf(v, pow(10.0, -nd))
+
+static func has_course(name: String) -> bool:
+	return COURSES.has(name)
+
+static func ground_of(cfg: Dictionary) -> Callable:
+	return func(x: float, z: float) -> float: return 0.0
+
+# ---- one case ---------------------------------------------------------------------------------------
+static func run_case(parent: Node, body_id: String, course: String, ticks_override: int = 0, record_frames: Array = []) -> Dictionary:
+	var out := {"body": body_id, "course": course}
+	if course == "death":
+		out["not_covered"] = "A213 ragdoll does not exist yet"
+		return out
+	var cfg: Dictionary = COURSES[course]
+	var zid: String = Bodies.register(body_id)
+	if zid == "":
+		out["error"] = "unknown body"
+		return out
+	var genome: Dictionary = Genomes.genome(zid)
+	var legacy: bool = cfg.legacy
+	var sc: Dictionary = Core.SCEN[course] if legacy else cfg
+	var start: int = Core._find_start(parent, zid, sc) if legacy else int(cfg.skip)
+	var z = Zoo.new()
+	z.auto_build = false
+	z.morph_ids = [zid]
+	z.run_speed = float(sc.run)
+	z.sprint = bool(sc.get("sprint", false))
+	if legacy:
+		z.course_name = str(sc.course)
+	else:
+		MC.current = str(cfg.course)
+		z.course_mod = MC
+		z.course_name = str(cfg.course)
+	parent.add_child(z)
+	z.build()
+	z.set_process(false)
+	var r: Dictionary = z.runners[0]
+	r.sw.set_process(false)
+	var host = r.host
+	var n_ticks: int = ticks_override if ticks_override > 0 else int(sc.ticks)
+	var legs: Array = Core._legs(host)
+	var rec := {"states": [], "speed": [], "omega": [], "grade": [], "contact": [], "foot": [], "hip": [], "root": [],
+		"root_basis": [], "head_v": [], "gait": [], "verb": [], "flip": [], "pen": [],
+		"core": [], "spine": [], "knee": [], "air": [], "jumping": [], "falling": []}
+	var dt := 1.0 / FPS
+	z.step_ticks(maxi(0, start - WARMUP_TICKS))
+	for t in WARMUP_TICKS + n_ticks:
+		z.step_ticks(1)
+		var st: Dictionary = z.stats(0)
+		if float(st.z) > MC.END_Z and not legacy and t >= WARMUP_TICKS:     # the field ends: a fast body would run into its edge
+			break
+		for k in SUB:
+			var a := float(k + 1) / float(SUB)
+			var s: Dictionary = r.sw.sample(0, a)
+			# what island.gd adds to the player's sample before the actor sees it (the jump and the fall presentation read these)
+			var pl: Dictionary = r.sw.cur.get("player", {})
+			s["falling"] = bool(pl.get("falling", false))
+			s["jumping"] = bool(pl.get("jumping", false)) or (bool(r.sw.prev.get("player", {}).get("jumping", false)) and a < 1.0)
+			host.update(dt, s, {})
+			if t < WARMUP_TICKS:
+				continue
+			Core._sample(rec, r, host, legs, st)
+			_extra(rec, r, host, legs, s)
+	Core.last_rec = rec
+	var l0: Dictionary = Core.analyse(rec, legs, r)
+	var snap := []     # the legs without the rig (the rig is freed below; evaluate() is a pure function of these)
+	for lg in legs:
+		snap.append({"side": lg.side, "pair": lg.pair, "len": lg.len, "full": float(lg.leg.upper_length + lg.leg.lower_length), "width": float(lg.leg.width)})
+	var res := evaluate(rec, snap, r.ground, sc, cfg, genome, l0, course)
+	res["body"] = body_id
+	res["course"] = course
+	res["frames"] = rec.states.size()
+	res["ticks"] = n_ticks
+	res["legs"] = legs.size()
+	if not record_frames.is_empty():
+		res["_rec"] = rec
+		res["_legs"] = snap
+		res["_l0"] = l0
+		res["_genome"] = genome
+		res["_cfg"] = cfg
+		res["_sc"] = sc
+	parent.remove_child(z)
+	z.free()
+	return res
+
+static func _extra(rec: Dictionary, r: Dictionary, host, legs: Array, s: Dictionary) -> void:
+	var body = host.body
+	var sk: Skeleton3D = body.skeleton
+	var sp := PackedVector3Array()
+	for b in body.spine_bones:
+		sp.append(sk.global_transform * sk.get_bone_global_pose(b).origin)
+	rec.spine.append(sp)
+	var kn := PackedVector3Array()
+	for j in legs.size():
+		kn.append((legs[j].leg.lower as Node3D).global_position)
+	rec.knee.append(kn)
+	rec.core.append(s.pos)
+	var pl: Dictionary = r.sw.cur.get("player", {})
+	rec.falling.append(bool(pl.get("falling", false)))
+	rec.jumping.append(bool(pl.get("jumping", false)))
+	rec.air.append(float(pl.get("y", 0.0)) - float(r.ground.call(s.pos.x, s.pos.z)) if bool(pl.get("falling", false)) else 0.0)
+
+# ---- evaluation (pure function of the samples: the planted-fault tests call it on edited samples) --------
+static func evaluate(rec: Dictionary, legs: Array, ground: Callable, sc: Dictionary, cfg: Dictionary, genome: Dictionary, l0: Dictionary, course: String) -> Dictionary:
+	var m: Dictionary = l0.metrics
+	var broken := _broken(rec, legs, ground, genome, m, course)
+	var plaus := _plausible(rec, legs, ground, genome, m, course, str(cfg.get("kind", "walk")))
+	var vals := []
+	for k in plaus:
+		if plaus[k].score != null:
+			vals.append(float(plaus[k].score))
+	var nb := 0
+	var bsum := 0
+	for k in broken:
+		if bool(broken[k].broken):
+			nb += 1
+		bsum += int(broken[k].frames)
+	var slim: Dictionary = m.duplicate(true)
+	slim.erase("footfall")
+	if slim.get("limp") is Dictionary:
+		slim.limp.erase("per_foot")
+	return {"broken": broken, "n_broken": nb, "plausible": plaus,
+		"plausibility": _r(Core._mean(vals)) if not vals.is_empty() else null, "l0": slim, "reasons": l0.reasons}
+
+static func _count(arr: Array, min_frames: int, worst: float = 0.0) -> Dictionary:
+	return {"frames": arr.size(), "broken": arr.size() >= min_frames, "first": arr[0] if not arr.is_empty() else -1, "worst": _r(worst, 3)}
+
+static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dictionary, m: Dictionary, course: String) -> Dictionary:
+	var n: int = rec.states.size()
+	var nl := legs.size()
+	var out := {}
+	var under := []
+	var floating := []
+	var stretch := []
+	var cross := []
+	var inside := []
+	var sink := []
+	var far := []
+	var nan := []
+	var w_under := 0.0
+	var w_float := 0.0
+	var w_stretch := 0.0
+	var w_sink := 0.0
+	var w_far := 0.0
+	var flips := []
+	# the body's length from the genome spine (the span of the nodes along z, at least the diameter of its widest node)
+	var zmin := INF
+	var zmax := -INF
+	var rmax := 0.0
+	for nd in genome.get("nodes", []):
+		zmin = minf(zmin, float(nd.z))
+		zmax = maxf(zmax, float(nd.z))
+		rmax = maxf(rmax, float(nd.r))
+	var body_len := maxf(zmax - zmin, 2.0 * rmax)
+	for i in n:
+		var bad_nan := false
+		var root: Vector3 = rec.root[i]
+		var bas: Basis = rec.root_basis[i]
+		if not (root.is_finite() and bas.x.is_finite() and bas.y.is_finite() and bas.z.is_finite()):
+			bad_nan = true
+		var inv: Transform3D = Transform3D(bas, root).affine_inverse()
+		var spine: PackedVector3Array = rec.spine[i]
+		var hit_u := false
+		var hit_f := false
+		var hit_s := false
+		var hit_c := false
+		var hit_i := false
+		var hit_flip := false
+		for j in nl:
+			var f: Vector3 = rec.foot[i][j]
+			var h: Vector3 = rec.hip[i][j]
+			var kn: Vector3 = rec.knee[i][j]
+			if not (f.is_finite() and h.is_finite() and kn.is_finite()):
+				bad_nan = true
+				continue
+			var pen: float = float(rec.pen[i][j])
+			if pen > T_FOOT_UNDER:
+				hit_u = true
+				w_under = maxf(w_under, pen)
+			var g_f: float = float(ground.call(f.x, f.z))
+			if rec.contact[i][j] == 1:
+				var up := f.y - g_f
+				if up > T_FLOAT:
+					hit_f = true
+					w_float = maxf(w_float, up)
+				if rec.flip[i][j] == 1:
+					hit_flip = true
+			var full: float = float(legs[j].full)
+			var ankle: Vector3 = f + Vector3.UP * (float(legs[j].width) * Core.SOLE)
+			var ext := (h - ankle).length() / maxf(full, 1e-3)
+			if ext > T_STRETCH and (h - ankle).length() - full > T_STRETCH_ABS:
+				hit_s = true
+				w_stretch = maxf(w_stretch, ext)
+			# legs crossing: the foot (creature space) on the other side of the midline
+			var fl: Vector3 = inv * f
+			var side := float(legs[j].side)
+			if side != 0.0 and fl.x * side < -T_CROSS * full:
+				hit_c = true
+			# legs through the body: the foot or knee inside the local body radius around the spine
+			if spine.size() >= 2:
+				for q in [f, kn]:
+					var d := _spine_dist(spine, q, genome)
+					if d < T_INSIDE:
+						hit_i = true
+		# body in terrain: any spine centre under the ground
+		for p in spine:
+			var gg: float = float(ground.call(p.x, p.z))
+			if gg - p.y > T_BODY_SINK:
+				sink.append(i)
+				w_sink = maxf(w_sink, gg - p.y)
+				break
+		# the visible body against the core position (horizontal)
+		var c: Vector3 = rec.core[i]
+		var dx := Vector2(root.x - c.x, root.z - c.z).length()
+		if dx > T_FAR * body_len:
+			far.append(i)
+			w_far = maxf(w_far, dx / maxf(body_len, 1e-3))
+		if bad_nan:
+			nan.append(i)
+		if hit_u:
+			under.append(i)
+		if hit_f:
+			floating.append(i)
+		if hit_s:
+			stretch.append(i)
+		if hit_c:
+			cross.append(i)
+		if hit_i:
+			inside.append(i)
+		if hit_flip:
+			flips.append(i)
+	out["foot_under"] = _count(under, MIN_FRAMES.foot_under, w_under)
+	out["foot_float"] = _count(floating, MIN_FRAMES.foot_float, w_float)
+	out["knee_flip"] = _count(flips, MIN_FRAMES.knee_flip, 1.0)
+	out["overstretch"] = _count(stretch, MIN_FRAMES.overstretch, w_stretch)
+	out["legs_cross"] = _count(cross, MIN_FRAMES.legs_cross)
+	out["leg_in_body"] = _count(inside, MIN_FRAMES.leg_in_body)
+	out["body_in_terrain"] = _count(sink, MIN_FRAMES.body_in_terrain, w_sink)
+	out["far_from_core"] = _count(far, MIN_FRAMES.far_from_core, w_far)
+	out["nan"] = _count(nan, MIN_FRAMES.nan)
+	# foot slide in stance: complete stances whose foot wanders more than 3 cm from its mid-stance spot
+	var slides := []
+	var worst_slide := 0.0
+	for j in nl:
+		var i := 1
+		while i < n:
+			if rec.contact[i][j] == 1 and rec.contact[i - 1][j] == 0:
+				var e := i
+				while e < n and rec.contact[e][j] == 1:
+					e += 1
+				if e < n and e - i >= 2:
+					var p0: Vector3 = rec.foot[(i + e) / 2][j]
+					var mx := 0.0
+					for q in range(i, e):
+						mx = maxf(mx, Core._hz((rec.foot[q][j] as Vector3) - p0).length())
+					if mx * 100.0 > T_SLIDE_CM:
+						slides.append(i)
+						worst_slide = maxf(worst_slide, mx * 100.0)
+				i = e
+			else:
+				i += 1
+	out["foot_slide"] = _count(slides, MIN_FRAMES.foot_slide, worst_slide)     # frames = stances over 3 cm; worst = cm
+	# a frame-to-frame jump: an isolated spike in the second difference (acceleration) of the visual root, or of a foot in its swing.
+	# Absolute limits do not carry over between a 20 cm mite and a 3 m giant, so a spike must beat both a floor and SPIKE_RATIO times the
+	# median of its own neighbourhood (a steady stride never beats its own median by 4 times; a pop does).
+	var spikes := []
+	var worst_acc := 0.0
+	var ab := []
+	for i in n:
+		ab.append(0.0)
+	var root_ok := []
+	for i in n:
+		root_ok.append(false)
+	for i in range(1, n - 1):
+		var a: Vector3 = ((rec.root[i + 1] as Vector3) - 2.0 * (rec.root[i] as Vector3) + (rec.root[i - 1] as Vector3)) * (FPS * FPS)
+		ab[i] = a.length() if a.is_finite() else 0.0
+		root_ok[i] = true
+	for i in _spikes(ab, root_ok, T_ACC_BODY, SPIKE_RATIO):
+		spikes.append(i)
+		worst_acc = maxf(worst_acc, float(ab[i]))
+	for j in nl:
+		var af := []
+		var swing_ok := []
+		for i in n:
+			af.append(0.0)
+			swing_ok.append(false)
+		for i in range(1, n - 1):
+			var fa: Vector3 = ((rec.foot[i + 1][j] as Vector3) - 2.0 * (rec.foot[i][j] as Vector3) + (rec.foot[i - 1][j] as Vector3)) * (FPS * FPS)
+			af[i] = fa.length() if fa.is_finite() else 0.0
+			swing_ok[i] = rec.contact[i - 1][j] == 0 and rec.contact[i][j] == 0 and rec.contact[i + 1][j] == 0
+		for i in _spikes(af, swing_ok, T_ACC_FOOT, SPIKE_RATIO):
+			spikes.append(i)
+			worst_acc = maxf(worst_acc, float(af[i]))
+	spikes.sort()
+	out["accel_spike"] = _count(spikes, MIN_FRAMES.accel_spike, worst_acc)
+	# stalled: an order is active, the body does not move and is not pivoting (the L0 stuck_frac). The C state "stalled (too steep)" is the
+	# C rules refusing a slope that is steeper than the body can climb (the ramps course has 40 and 50 degree ramps on purpose): not counted.
+	var stuck := float(m.get("stuck_frac", 0.0))
+	out["stalled"] = {"frames": int(round(stuck * float(n))), "broken": stuck > T_STALL, "first": -1, "worst": _r(stuck, 3)}
+	return out
+
+# Indices of isolated spikes of `a` (valid frames only): above `floor_a` and above `ratio` times the median of the valid frames within 12 frames.
+static func _spikes(a: Array, valid: Array, floor_a: float, ratio: float) -> Array:
+	var out := []
+	var n := a.size()
+	for i in n:
+		if not valid[i] or float(a[i]) <= floor_a:
+			continue
+		var win := []
+		for q in range(maxi(0, i - 12), mini(n, i + 13)):
+			if valid[q] and q != i:
+				win.append(float(a[q]))
+		if win.size() < 5:
+			continue
+		win.sort()
+		if float(a[i]) > ratio * float(win[win.size() / 2]):
+			out.append(i)
+	return out
+
+# Distance from a point to the spine, in units of the local body radius (the genome node radii interpolated along the spine bones).
+static func _spine_dist(spine: PackedVector3Array, p: Vector3, genome: Dictionary) -> float:
+	var nodes: Array = genome.get("nodes", [])
+	var best := INF
+	for k in range(spine.size() - 1):
+		var a: Vector3 = spine[k]
+		var b: Vector3 = spine[k + 1]
+		var ab := b - a
+		var tt := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
+		var d := (p - (a + ab * tt)).length()
+		var fi := (float(k) + tt) / float(spine.size() - 1) * float(maxi(nodes.size() - 1, 0))
+		var i0 := int(floor(fi))
+		var i1 := mini(i0 + 1, nodes.size() - 1)
+		var rr := lerpf(float(nodes[i0].r), float(nodes[i1].r), fi - float(i0)) if not nodes.is_empty() else 0.3
+		best = minf(best, d / maxf(rr, 0.03))
+	return best
+
+# ---- PLAUSIBLE checks ------------------------------------------------------------------------------------
+static func _plaus(score, value, ref: String, source: String) -> Dictionary:
+	return {"score": _r(float(score)) if score != null else null, "value": value, "ref": ref, "source": source}
+
+static func _band(v: float, lo: float, hi: float) -> float:
+	if v < lo:
+		return clampf(v / lo, 0.0, 1.0)
+	if v > hi:
+		return clampf(1.0 - (v - hi) / hi, 0.0, 1.0)
+	return 1.0
+
+static func _plausible(rec: Dictionary, legs: Array, ground: Callable, genome: Dictionary, m: Dictionary, course: String, kind: String) -> Dictionary:
+	var out := {}
+	var n: int = rec.states.size()
+	var nl := legs.size()
+	var moving := []
+	for i in n:
+		if float(rec.speed[i]) > Core.MOVING_SPEED and rec.states[i] != "slide":
+			moving.append(i)
+	var nm := moving.size()
+	# hip height (leg length scale), speed, Froude number
+	var hh := 0.0
+	var v := 0.0
+	if nm >= 10 and nl > 0:
+		var c := 0
+		for i in moving:
+			for j in nl:
+				var p: Vector3 = rec.hip[i][j]
+				hh += p.y - float(ground.call(p.x, p.z))
+				c += 1
+		hh /= float(maxi(c, 1))
+		for i in moving:
+			v += float(rec.speed[i])
+		v /= float(nm)
+	var fr := v * v / (G * hh) if hh > 0.05 else 0.0
+	out["_scale"] = {"score": null, "value": {"hip_height_m": _r(hh, 3), "speed_mps": _r(v, 3), "froude": _r(fr, 3)}, "ref": "", "source": "Froude number v^2/(g h), h = mean hip height over the ground (Alexander 2003)"}
+	var steady := kind in ["walk", "run"] and nm >= 30 and nl > 0
+	# 1 gait against the Froude number: duty factor. Alexander: walk to run at Fr 0.5 where duty is 0.5; duty falls as Fr rises.
+	var duty_m = m.get("duty_factor")
+	if steady and duty_m is Dictionary:
+		var duty: float = float(duty_m.mean)
+		var want := clampf(0.50 - 0.12 * log(maxf(fr, 0.05) / 0.5) / log(2.0), 0.25, 0.7)
+		if nl >= 6:
+			want = maxf(want, 0.5)
+		out["gait_froude"] = _plaus(clampf(1.0 - absf(duty - want) / 0.2, 0.0, 1.0), {"duty": _r(duty, 3), "fr": _r(fr, 3)}, "duty %.2f" % want,
+			"Alexander 2003: walk-run transition at Fr 0.5 with duty 0.5, falling with speed; 6+ legs stay at 0.5 or more (starting values for the line)")
+	else:
+		out["gait_froude"] = _plaus(null, null, "", "not a steady-gait course or no stride")
+	# 2 stride length scales with leg length: lambda / h = 2.3 Fr^0.3 (Alexander and Jayes 1983, quadrupeds)
+	var stride = m.get("stride_len_m")
+	if steady and stride != null and hh > 0.05 and fr > 0.02:
+		var expect := 2.3 * hh * pow(fr, 0.3)
+		out["stride_scaling"] = _plaus(clampf(1.0 - absf(log(float(stride) / expect)) / log(2.0), 0.0, 1.0), {"stride_m": float(stride)}, "stride %.2f m" % expect,
+			"Alexander and Jayes 1983: relative stride length 2.3 Fr^0.3 (score 0 at a factor 2 off)")
+	else:
+		out["stride_scaling"] = _plaus(null, null, "", "no stride or not steady")
+	# 3 flight phase: gallop (Fr over 2.5, 2 to 4 legs) must have one (canon MOTION section 5: airborne over 0.05); a walk (Fr under 0.5) none
+	var air = m.get("airborne_frac")
+	if steady and air != null and nl >= 2 and nl <= 4 and fr >= 2.5:
+		out["flight_gallop"] = _plaus(clampf(float(air) / 0.05, 0.0, 1.0), {"airborne": float(air), "fr": _r(fr, 2)}, "airborne over 0.05",
+			"docs/canon/MOTION.md section 5; Alexander 2003: running gaits of 2 to 4 legs fly above Fr 2.5")
+	elif steady and air != null and fr < 0.5:
+		out["flight_gallop"] = _plaus(clampf(1.0 - float(air) / 0.05, 0.0, 1.0), {"airborne": float(air), "fr": _r(fr, 2)}, "airborne 0 in a walk", "docs/canon/MOTION.md section 5")
+	else:
+		out["flight_gallop"] = _plaus(null, null, "", "not a gallop (Fr under 2.5) or a walk (Fr over 0.5), or 5+ legs")
+	# 4 centre of mass over the support in a walk (static stability, McGhee and Frank 1968): the volume-weighted spine centre inside the
+	# stance polygon (4 legs and more, 3 or more feet down), with a margin of 5 % of the leg length
+	if kind == "walk" and nl >= 4 and nm >= 30:
+		var ok := 0
+		var tot := 0
+		for i in moving:
+			var pts := []
+			for j in nl:
+				if rec.contact[i][j] == 1:
+					pts.append(Vector2((rec.foot[i][j] as Vector3).x, (rec.foot[i][j] as Vector3).z))
+			if pts.size() < 3:
+				continue
+			var sp: PackedVector3Array = rec.spine[i]
+			var com := Vector2.ZERO
+			var wsum := 0.0
+			var nodes: Array = genome.get("nodes", [])
+			for k in sp.size():
+				var rr := float(nodes[mini(k, nodes.size() - 1)].r) if not nodes.is_empty() else 0.3
+				var wgt := rr * rr * rr
+				com += Vector2(sp[k].x, sp[k].z) * wgt
+				wsum += wgt
+			com /= maxf(wsum, 1e-9)
+			tot += 1
+			if _in_hull(pts, com, 0.05 * hh):
+				ok += 1
+		if tot >= 10:
+			out["com_support"] = _plaus(float(ok) / float(tot), {"frames": tot}, "inside the stance polygon", "McGhee and Frank 1968 static stability; margin 5 % of hip height (starting value)")
+		else:
+			out["com_support"] = _plaus(null, null, "", "fewer than 10 frames with 3 or more feet down")
+	else:
+		out["com_support"] = _plaus(null, null, "", "not a walk of 4+ legs")
+	# 5 bob, roll and pitch sizes while walking or running (bands are starting values; gorilla bob 4 % of shoulder height in loco-reference.json)
+	if steady:
+		var parts := []
+		var vals := {}
+		var bobf = m.get("torso_bob_frac")
+		if bobf != null:
+			vals["bob_frac"] = float(bobf)
+			parts.append(_band(float(bobf), 0.01, 0.08))
+		var rl = m.get("torso_roll_deg")
+		if rl != null:
+			vals["roll_deg"] = float(rl)
+			parts.append(_band(float(rl), 1.0, 9.0))
+		if not parts.is_empty():
+			out["bob_roll"] = _plaus(Core._mean(parts), vals, "bob 1 to 8 % of height, roll 1 to 9 deg", "starting bands around the gorilla reference (loco-reference.json: bob 0.04, roll 7 deg); real quadrupeds roll 2 to 5 deg")
+		else:
+			out["bob_roll"] = _plaus(null, null, "", "no stride cycle long enough")
+	else:
+		out["bob_roll"] = _plaus(null, null, "", "not a steady course")
+	# 6 lean in a turn against v w / g: tan(theta) = v w / g (a bend taken at speed). Yaw rate from the visual root, lean from its roll.
+	if kind == "turn" and nm >= 30:
+		var exp_l := []
+		var got_l := []
+		for i in range(2, n - 2):
+			var sp_: float = float(rec.speed[i])
+			if sp_ < 1.0:
+				continue
+			var y1 := _yaw(rec.root_basis[i + 2])
+			var y0 := _yaw(rec.root_basis[i - 2])
+			var w := wrapf(y1 - y0, -PI, PI) / (4.0 / FPS)
+			if absf(w) < 0.3:
+				continue
+			var b: Basis = rec.root_basis[i]
+			var roll := rad_to_deg(asin(clampf(b.x.y, -1.0, 1.0)))      # +X is the left side: left up = positive
+			exp_l.append(rad_to_deg(atan(sp_ * absf(w) / G)))
+			got_l.append(-roll * signf(w))                               # left turn (w > 0): the left side down = lean in
+		if exp_l.size() >= 10:
+			var ratio := Core._mean(got_l) / maxf(Core._mean(exp_l), 1e-3)
+			var sc := 1.0
+			if ratio < 0.5:
+				sc = clampf(ratio / 0.5, 0.0, 1.0)
+			elif ratio > 1.5:
+				sc = clampf(1.0 - (ratio - 1.5) / 1.5, 0.0, 1.0)
+			out["turn_lean"] = _plaus(sc, {"lean_deg": _r(Core._mean(got_l), 2), "expected_deg": _r(Core._mean(exp_l), 2), "ratio": _r(ratio, 3)}, "ratio 0.5 to 1.5 of atan(v w / g)",
+				"cornering physics tan(theta) = v w / g; the 0.5 to 1.5 window is a starting value (the game exaggerates lightly, MOTION.md section 1)")
+		else:
+			out["turn_lean"] = _plaus(null, null, "", "fewer than 10 turning frames")
+	else:
+		out["turn_lean"] = _plaus(null, null, "", "not a turn course")
+	# 7 slope: the body tilts with the slope (pitch_follow near 1; MOTION.md section 5 rows climb and descend)
+	var pf = m.get("pitch_follow")
+	if kind == "slope" and pf != null:
+		out["slope_tilt"] = _plaus(_band(float(pf), 0.5, 1.3), {"pitch_follow": float(pf)}, "0.5 to 1.3", "pitch_follow = body pitch / ground slope; 1 = the body tilts with the ground (L0 scorecard); band is a starting value")
+	elif kind == "slope":
+		out["slope_tilt"] = _plaus(null, null, "", "no frames on a slope steeper than 0.1")
+	else:
+		out["slope_tilt"] = _plaus(null, null, "", "not a slope course")
+	# 7b cross slope: the body rolls with the ground
+	if kind == "cross" and nm >= 30:
+		var rs := []
+		for i in moving:
+			rs.append(rad_to_deg(asin(clampf((rec.root_basis[i] as Basis).x.y, -1.0, 1.0))))
+		var mean_roll := Core._mean(rs)
+		var follow := mean_roll / MC.CROSS_DEG
+		out["cross_tilt"] = _plaus(_band(follow, 0.4, 1.3), {"roll_deg": _r(mean_roll, 2), "follow": _r(follow, 3)}, "roll 0.4 to 1.3 of the %.0f deg slope" % MC.CROSS_DEG,
+			"the left side is up the slope (+x): a body that tilts with the ground rolls left-up; band is a starting value")
+	else:
+		out["cross_tilt"] = _plaus(null, null, "", "not a cross-slope course")
+	# 8 jump: a crouch, an arc and an absorbed landing
+	if kind in ["jump", "drop"]:
+		out["jump_beats"] = _jump(rec, ground, kind, hh)
+	else:
+		out["jump_beats"] = _plaus(null, null, "", "not a jump or drop course")
+	# 9 start and stop times (value only here; the size scaling is a set-level check in tools/loco/eval_summary.py)
+	if kind == "stopgo":
+		out["start_stop"] = _start_stop(rec, hh)
+	else:
+		out["start_stop"] = _plaus(null, null, "", "not the start-stop course")
+	return out
+
+static func _yaw(b: Basis) -> float:
+	return atan2(b.z.x, b.z.z)
+
+# Convex hull inside test (Andrew's monotone chain); `margin` grows the polygon outwards (metres).
+static func _in_hull(pts: Array, p: Vector2, margin: float) -> bool:
+	var a: Array = pts.duplicate()
+	a.sort_custom(func(u, w): return u.x < w.x or (u.x == w.x and u.y < w.y))
+	var hull := []
+	for pass_i in 2:
+		var start := hull.size()
+		for q in a:
+			while hull.size() >= start + 2 and _cross(hull[hull.size() - 2], hull[hull.size() - 1], q) <= 0.0:
+				hull.pop_back()
+			hull.append(q)
+		hull.pop_back()
+		a.reverse()
+	if hull.size() < 3:
+		return false
+	for k in hull.size():
+		var u: Vector2 = hull[k]
+		var w: Vector2 = hull[(k + 1) % hull.size()]
+		var e := w - u
+		var d := e.x * (p.y - u.y) - e.y * (p.x - u.x)          # >= 0 on the inner side of a counter-clockwise hull
+		if d < -margin * e.length():
+			return false
+	return true
+
+static func _cross(o: Vector2, a: Vector2, b: Vector2) -> float:
+	return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
+
+static func _root_h(rec: Dictionary, ground: Callable, i: int) -> float:
+	var p: Vector3 = rec.root[i]
+	return p.y - float(ground.call(p.x, p.z))
+
+static func _jump(rec: Dictionary, ground: Callable, kind: String, hh: float) -> Dictionary:
+	var n: int = rec.states.size()
+	var segs := []
+	var i := 0
+	while i < n:
+		var flag: bool = bool(rec.jumping[i]) if kind == "jump" else (bool(rec.falling[i]) and not bool(rec.jumping[i]))
+		if flag:
+			var e := i
+			while e < n and (bool(rec.falling[e]) or bool(rec.jumping[e])):
+				e += 1
+			if e < n:
+				segs.append([i, e])
+			i = e
+		else:
+			i += 1
+	if segs.is_empty():
+		return _plaus(null, {"events": 0}, "", "no jump or fall happened in this window (the C rules refused it, or the body never left the ledge)")
+	if hh <= 0.05:
+		return _plaus(null, {"events": segs.size()}, "", "no hip height (the body was not moving before the event)")
+	var crouch_s := []
+	var arc_s := []
+	var land_s := []
+	for sg in segs:
+		var a: int = sg[0]
+		var e: int = sg[1]
+		var pre := []
+		for q in range(maxi(0, a - 30), maxi(1, a - 3)):
+			pre.append(_root_h(rec, ground, q))
+		if pre.size() < 8:
+			continue
+		var h0 := Core._pct(pre, 0.5)
+		var stride_dip := h0 - float(pre.min())              # how deep the stride itself dips the root
+		# the crouch: the root lags the height C commands in the first frames of the take-off (loco_jump.gd: the crouch is the first frames of the rise)
+		var lag := 0.0
+		for q in range(a, mini(n, a + 5)):
+			lag = maxf(lag, float(rec.air[q]) - (_root_h(rec, ground, q) - h0))
+		var peak_c := 0.0
+		var peak_v := 0.0
+		for q in range(a, e):
+			peak_c = maxf(peak_c, float(rec.air[q]))
+			peak_v = maxf(peak_v, _root_h(rec, ground, q) - h0)
+		var low := 0.0
+		for q in range(e, mini(n, e + 9)):
+			low = maxf(low, h0 - _root_h(rec, ground, q))
+		if kind == "jump":
+			crouch_s.append(clampf(lag / (0.15 * hh), 0.0, 1.0))
+			arc_s.append(clampf(1.0 - absf(peak_v - peak_c) / maxf(peak_c, 0.05), 0.0, 1.0))
+		land_s.append(clampf((low / maxf(stride_dip, 0.02 * hh) - 1.0) / 0.5, 0.0, 1.0))
+	if land_s.is_empty():
+		return _plaus(null, {"events": segs.size()}, "", "fewer than 8 frames before the take-off to measure against")
+	var parts := []
+	var vals := {"events": segs.size(), "landing": _r(Core._mean(land_s), 3)}
+	parts.append(Core._mean(land_s))
+	if kind == "jump":
+		parts.append(Core._mean(crouch_s))
+		parts.append(Core._mean(arc_s))
+		vals["crouch"] = _r(Core._mean(crouch_s), 3)
+		vals["arc"] = _r(Core._mean(arc_s), 3)
+	return _plaus(Core._mean(parts), vals, "crouch: root lags C by 15 % of hip height; arc within the C height; landing dip 1.5x the stride's own dip",
+		"loco_jump.gd presents CROUCH 0.30 and SQUASH 0.34 hip heights; these bars are starting values (the landing must read deeper than a footfall)")
+
+static func _start_stop(rec: Dictionary, hh: float) -> Dictionary:
+	var n: int = rec.states.size()
+	var starts := []
+	var stops := []
+	var i := 1
+	while i < n:
+		if int(rec.verb[i]) == 3 and int(rec.verb[i - 1]) != 3:
+			var e := i
+			while e < n and int(rec.verb[e]) == 3:
+				e += 1
+			var pk := 0.0
+			for q in range(i, mini(n, e + 4)):
+				pk = maxf(pk, float(rec.speed[q]))
+			var t90 := -1
+			for q in range(i, mini(n, e + 4)):
+				if float(rec.speed[q]) >= 0.9 * pk:
+					t90 = q - i
+					break
+			if pk > 1.0 and t90 >= 0:
+				starts.append(float(t90) / FPS)
+			# stop: the wait that follows
+			var w := e
+			while w < n and int(rec.verb[w]) == 1:
+				w += 1
+			var t0 := -1
+			for q in range(e, w):
+				if float(rec.speed[q]) <= 0.1:
+					t0 = q - e
+					break
+			if pk > 1.0 and t0 >= 0:
+				stops.append(float(t0) / FPS)
+			i = maxi(w, i + 1)
+		else:
+			i += 1
+	if starts.is_empty() or stops.is_empty():
+		return _plaus(null, {"starts": starts.size(), "stops": stops.size()}, "", "no complete start and stop in this window")
+	return _plaus(null, {"start_s": _r(Core._pct(starts, 0.5), 3), "stop_s": _r(Core._pct(stops, 0.5), 3), "hip_height_m": _r(hh, 3)}, "",
+		"value only: the check is set-level (start and stop times grow with size, slope near 0.5 against hip height by Froude scaling), see eval_summary.py")

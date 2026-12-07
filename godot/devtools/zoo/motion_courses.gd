@@ -1,0 +1,99 @@
+extends RefCounted
+## Terrain courses of the movement eval (docs/briefs/motion-eval.md). Same shape as zoo_course.gd (the zoo takes either as
+## `course_mod`) but every course owns the whole field: one lane, x 0, the creature starts at (0, START_Z) and runs along +z.
+## `current` names the course the next field_entry() builds; the eval sets it before building a Zoo. Everything here is a pure
+## function of (course, x, z): no random numbers, so a run is the same every time.
+##
+## flat_walk / flat_trot / flat_run  one long straight (the gait is the Zoo's run_speed / sprint, set by the eval)
+## stopgo      start, run 2.5 s, stop, wait, four times (own course; the branch anim/body-first-b1 has a `startstop`: unify at merge)
+## slope_up / slope_down  one 15 degree ramp of 5 m rise
+## cross_slope  the whole lane tilted 12 degrees across the heading
+## rough       ground made of sine bumps, 14 cm amplitude, slopes up to about 10 degrees
+## drop        a ledge: plateau, then a 0.9 m drop (the C fall rules decide whether the body walks off, falls or refuses)
+## jump        flat; a jump key press every 4 s while running
+
+const LANE_W := 24.0
+const N := 256
+const SIZE := 256.0
+const BASE_H := 5.0
+const START_Z := -118.0
+const END_Z := 112.0                  # the eval stops recording when the body is past this z
+const NAMES := ["flat_walk", "flat_trot", "flat_run", "stopgo", "slope_up", "slope_down", "cross_slope", "rough", "drop", "jump"]
+const SLOPE_DEG := 15.0
+const SLOPE_RISE := 5.0
+const SLOPE_Z0 := -30.0
+const CROSS_DEG := 12.0
+const ROUGH_AMP := 0.14
+const DROP_Z := -40.0
+const DROP_H := 0.9
+
+static var current := "flat_walk"
+
+static func lane_x(i: int, count: int) -> float:
+	return (float(i) - float(count - 1) * 0.5) * LANE_W
+
+static func slope_len() -> float:
+	return SLOPE_RISE / tan(deg_to_rad(SLOPE_DEG))
+
+static func height_of(name: String, x: float, z: float) -> float:
+	match name:
+		"slope_up", "slope_down":
+			return BASE_H + clampf((z - SLOPE_Z0) * tan(deg_to_rad(SLOPE_DEG)), 0.0, SLOPE_RISE)
+		"cross_slope":
+			return BASE_H + clampf(x, -12.0, 12.0) * tan(deg_to_rad(CROSS_DEG)) + 12.0 * tan(deg_to_rad(CROSS_DEG))
+		"rough":
+			return BASE_H + ROUGH_AMP * (0.55 * sin(1.7 * x + 0.6) * cos(1.3 * z + 0.2) + 0.30 * sin(0.9 * z + 1.1 * x + 2.0) + 0.15 * sin(3.1 * z - 2.3 * x))
+		"drop":
+			return BASE_H + DROP_H if z < DROP_Z else BASE_H
+		_:
+			return BASE_H
+
+# Ground height at a world point (the signature of zoo_course.gd: `count` is the number of lanes, always 1 here).
+static func height(x: float, z: float, _count: int = 1) -> float:
+	return height_of(current, x, z)
+
+static func field_entry(_count: int) -> Dictionary:
+	var cell := SIZE / float(N)
+	var arr := PackedFloat32Array()
+	arr.resize(N * N)
+	for j in N:
+		var z := (float(j) + 0.5) * cell - SIZE * 0.5
+		for i in N:
+			arr[j * N + i] = height_of(current, (float(i) + 0.5) * cell - SIZE * 0.5, z)
+	return {"n": N, "size_m": SIZE, "height": arr, "hash": "30%02x" % NAMES.find(current), "seed": 0}
+
+static func go(x: float, z: float, r: float = 2.5, mx: int = 1500) -> Dictionary:
+	return {"k": "go", "x": x, "z": z, "r": r, "max": mx}
+
+static func head_z(ticks: int) -> Dictionary:
+	return {"k": "head", "hx": 0, "hz": 32767, "ticks": ticks}
+
+static func wait(ticks: int) -> Dictionary:
+	return {"k": "wait", "ticks": ticks}
+
+static func course(name: String, x0: float) -> Array:
+	match name:
+		"stopgo":
+			var s: Array = []
+			for q in 4:
+				s.append(head_z(25))
+				s.append(wait(35))
+			return s
+		"slope_up":
+			return [{"k": "tp", "x": x0, "z": SLOPE_Z0 - 18.0}, go(x0, SLOPE_Z0 - 14.0, 1.5), go(x0, SLOPE_Z0 + slope_len() + 20.0, 2.0)]
+		"slope_down":
+			var top := SLOPE_Z0 + slope_len() + 12.0
+			return [{"k": "tp", "x": x0, "z": top}, wait(8), go(x0, SLOPE_Z0 - 20.0, 2.0)]
+		"cross_slope":
+			return [go(x0, 110.0, 3.0)]
+		"drop":
+			return [{"k": "tp", "x": x0, "z": DROP_Z - 14.0}, go(x0, DROP_Z + 30.0, 2.0)]
+		"jump":
+			var j: Array = []
+			for q in 3:
+				j.append(head_z(40))
+				j.append({"k": "jump"})
+			j.append(head_z(40))
+			return j
+		_:
+			return [go(x0, 115.0, 3.0)]
