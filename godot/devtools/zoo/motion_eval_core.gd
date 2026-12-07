@@ -63,12 +63,17 @@ const T_ACC_FOOT := 0.12            # a swing-foot spike: 12 % of the hip height
 const SPIKE_RATIO := 4.0            # a spike is at least this many times the median acceleration of the 25 frames around it
 const T_FAR := 0.25                 # A215.3: the visible body further than 0.25 body lengths from the core
 const T_STALL := 0.25               # fraction of frames stuck (an order is active, the body does not move, it is not pivoting)
-const MIN_FRAMES := {"foot_under": 3, "foot_float": 3, "foot_slide": 1, "knee_flip": 3, "overstretch": 3, "legs_cross": 3, "leg_in_body": 3,
+const T_HOVER_ABS := 0.08           # a legless body whose lowest point is more than 8 cm and 15 % of its own radius over the ground
+const T_HOVER_REL := 0.15
+const T_HOVER_FLIGHT := 0.45        # a legged body with no foot down for 0.45 s while C has it on the ground (a gallop flight lasts about 0.15 s)
+const T_DIG_MOVE := 0.02            # a dig moves the head (relative to the body) or the body by at least 2 % of the hip height (at least 1.5 cm)
+const T_DIG_REACH := 0.35           # the lowest head height in the dig is within 35 % of the hip height
+const MIN_FRAMES := {"hover": 3, "dig_still": 3, "dig_no_reach": 3, "foot_under": 3, "foot_float": 3, "foot_slide": 1, "knee_flip": 3, "overstretch": 3, "legs_cross": 3, "leg_in_body": 3,
 	"body_in_terrain": 3, "accel_spike": 1, "stalled": 1, "far_from_core": 3, "nan": 1}
 ## Courses where standing still is part of the course (the body stops on purpose, or the ramps drop a body that cannot climb).
 const IDLE_OK := ["stopgo", "climb", "steps"]
 const BROKEN_CHECKS := ["foot_under", "foot_float", "foot_slide", "knee_flip", "overstretch", "legs_cross", "leg_in_body", "body_in_terrain",
-	"accel_spike", "stalled", "far_from_core", "nan"]
+	"accel_spike", "stalled", "far_from_core", "nan", "hover", "dig_still", "dig_no_reach"]
 
 static func _r(v: float, nd: int = 4) -> float:
 	return snappedf(v, pow(10.0, -nd))
@@ -117,7 +122,7 @@ static func run_case(parent: Node, body_id: String, course: String, ticks_overri
 	var legs: Array = Core._legs(host)
 	var rec := {"states": [], "speed": [], "omega": [], "grade": [], "contact": [], "foot": [], "hip": [], "root": [],
 		"root_basis": [], "head_v": [], "gait": [], "verb": [], "flip": [], "pen": [],
-		"core": [], "spine": [], "knee": [], "air": [], "jumping": [], "falling": []}
+		"core": [], "spine": [], "knee": [], "air": [], "jumping": [], "falling": [], "head_p": [], "dig": []}
 	var dt := 1.0 / FPS
 	z.step_ticks(maxi(0, start - WARMUP_TICKS))
 	for t in WARMUP_TICKS + n_ticks:
@@ -181,6 +186,8 @@ static func _extra(rec: Dictionary, r: Dictionary, host, legs: Array, s: Diction
 		kn.append((legs[j].leg.lower as Node3D).global_position)
 	rec.knee.append(kn)
 	rec.core.append(s.pos)
+	rec.head_p.append(sk.global_transform * sk.get_bone_global_pose(int(body.get("head_bone"))).origin)
+	rec.dig.append(bool(s.get("dig_on", false)))
 	var pl: Dictionary = r.sw.cur.get("player", {})
 	rec.falling.append(bool(pl.get("falling", false)))
 	rec.jumping.append(bool(pl.get("jumping", false)))
@@ -208,30 +215,55 @@ static func evaluate(rec: Dictionary, legs: Array, ground: Callable, sc: Diction
 	return {"broken": broken, "n_broken": nb, "plausible": plaus,
 		"plausibility": _r(Core._mean(vals)) if not vals.is_empty() else null, "l0": slim, "reasons": l0.reasons}
 
-static func _count(arr: Array, min_frames: int, worst: float = 0.0) -> Dictionary:
-	return {"frames": arr.size(), "broken": arr.size() >= min_frames, "first": arr[0] if not arr.is_empty() else -1, "worst": _r(worst, 3)}
+# ---- the broken checks: every hit is [frame, leg (-1 = the body), value]; a check's record is summarised from its hits ----
+const LOWER_IS_WORSE := ["leg_in_body"]
 
-static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dictionary, m: Dictionary, course: String) -> Dictionary:
+static func _hit(hits: Dictionary, chk: String, i: int, j: int, v: float) -> void:
+	if not hits.has(chk):
+		hits[chk] = []
+	(hits[chk] as Array).append([i, j, v])
+
+static func _leg_label(legs: Array, j: int, genome: Dictionary) -> String:
+	if j < 0 or j >= legs.size():
+		return "body"
+	var side := int(legs[j].side)
+	return "%s%d" % ["L" if side > 0 else ("R" if side < 0 else "C"), int(legs[j].pair)]
+
+## {frames, broken, first, worst, at (frame of the worst), leg (label), ranges (runs of frames, at most 12), idx (all frames; stripped before saving)}
+static func _summ(arr: Array, chk: String, legs: Array, genome: Dictionary, with_idx: bool) -> Dictionary:
+	var frames := {}
+	var best = null
+	var at := -1
+	var bleg := -1
+	for h in arr:
+		frames[int(h[0])] = true
+		var v: float = float(h[2])
+		if best == null or (v < float(best) if chk in LOWER_IS_WORSE else v > float(best)):
+			best = v
+			at = int(h[0])
+			bleg = int(h[1])
+	var idx: Array = frames.keys()
+	idx.sort()
+	var ranges := []
+	for f in idx:
+		if f < 0:
+			continue
+		if not ranges.is_empty() and int(ranges[-1][1]) + 1 >= f:
+			ranges[-1][1] = f
+		elif ranges.size() < 12:
+			ranges.append([f, f])
+	var out := {"frames": idx.size(), "broken": idx.size() >= int(MIN_FRAMES[chk]), "first": (idx[idx.size() - 1] if false else (ranges[0][0] if not ranges.is_empty() else -1)),
+		"worst": _r(float(best), 3) if best != null else 0.0, "at": at, "leg": _leg_label(legs, bleg, genome), "ranges": ranges}
+	if with_idx:
+		out["idx"] = idx
+		out["hits"] = arr
+	return out
+
+static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dictionary, m: Dictionary, course: String, with_idx: bool = false) -> Dictionary:
 	var n: int = rec.states.size()
 	var nl := legs.size()
-	var out := {}
-	var under := []
-	var floating := []
-	var stretch := []
-	var cross := []
-	var inside := []
-	var sink := []
-	var far := []
-	var nan := []
-	var w_under := 0.0
-	var w_float := 0.0
-	var w_stretch := 0.0
-	var w_sink := 0.0
-	var w_far := 0.0
-	var w_inside := INF
+	var hits := {}
 	var fracs := _node_fracs(genome)
-	var flips := []
-	# the body's length from the genome spine (the span of the nodes along z, at least the diameter of its widest node)
 	var zmin := INF
 	var zmax := -INF
 	var rmax := 0.0
@@ -250,95 +282,93 @@ static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dict
 				hip_c += 1
 	hip_h = hip_h / float(maxi(hip_c, 1)) if hip_c > 0 else 0.5
 	for i in n:
-		var bad_nan := false
 		var root: Vector3 = rec.root[i]
 		var bas: Basis = rec.root_basis[i]
 		if not (root.is_finite() and bas.x.is_finite() and bas.y.is_finite() and bas.z.is_finite()):
-			bad_nan = true
+			_hit(hits, "nan", i, -1, 1.0)
 		var inv: Transform3D = Transform3D(bas, root).affine_inverse()
 		var spine: PackedVector3Array = rec.spine[i]
-		var hit_u := false
-		var hit_f := false
-		var hit_s := false
-		var hit_c := false
-		var hit_i := false
-		var hit_flip := false
 		for j in nl:
 			var f: Vector3 = rec.foot[i][j]
 			var h: Vector3 = rec.hip[i][j]
 			var kn: Vector3 = rec.knee[i][j]
 			if not (f.is_finite() and h.is_finite() and kn.is_finite()):
-				bad_nan = true
+				_hit(hits, "nan", i, j, 1.0)
 				continue
 			var pen: float = float(rec.pen[i][j])
 			if pen > T_FOOT_UNDER:
-				hit_u = true
-				w_under = maxf(w_under, pen)
+				_hit(hits, "foot_under", i, j, pen)
 			var g_f: float = float(ground.call(f.x, f.z))
+			var full: float = float(legs[j].full)
 			if rec.contact[i][j] == 1:
 				var up := f.y - g_f
-				if up > maxf(0.02, T_FLOAT * float(legs[j].full)):
-					hit_f = true
-					w_float = maxf(w_float, up)
+				if up > maxf(0.02, T_FLOAT * full):
+					_hit(hits, "foot_float", i, j, up)
 				if rec.flip[i][j] == 1:
-					hit_flip = true
-			var full: float = float(legs[j].full)
+					_hit(hits, "knee_flip", i, j, 1.0)
 			var ankle: Vector3 = f + Vector3.UP * (float(legs[j].width) * Core.SOLE)
 			var ext := (h - ankle).length() / maxf(full, 1e-3)
 			if ext > T_STRETCH and (h - ankle).length() - full > T_STRETCH_ABS:
-				hit_s = true
-				w_stretch = maxf(w_stretch, ext)
-			# legs crossing: the foot (creature space) on the other side of the midline
+				_hit(hits, "overstretch", i, j, ext)
 			var fl: Vector3 = inv * f
 			var side := float(legs[j].side)
 			if side != 0.0 and fl.x * side < -T_CROSS * full:
-				hit_c = true
-			# legs through the body: the foot or knee inside the local body radius around the spine
+				_hit(hits, "legs_cross", i, j, -fl.x * side / maxf(full, 1e-3))
 			if spine.size() >= 2:
+				var dmin := INF
 				for q in [f, kn]:
-					var d := _spine_dist(spine, q, genome, fracs)
-					if d < T_INSIDE:
-						hit_i = true
-						w_inside = minf(w_inside, d)
-		# body in terrain: any spine centre under the ground
-		for p in spine:
+					dmin = minf(dmin, _spine_dist(spine, q, genome, fracs))
+				if dmin < T_INSIDE:
+					_hit(hits, "leg_in_body", i, j, dmin)
+		# body in terrain, and the underside of the body over the ground (hover)
+		var cum := [0.0]
+		for k in range(1, spine.size()):
+			cum.append(float(cum[k - 1]) + (spine[k] - spine[k - 1]).length())
+		var tot: float = maxf(float(cum[-1]), 1e-6)
+		var sunk := false
+		for k in spine.size():
+			var p: Vector3 = spine[k]
 			var gg: float = float(ground.call(p.x, p.z))
-			if gg - p.y > T_BODY_SINK:
-				sink.append(i)
-				w_sink = maxf(w_sink, gg - p.y)
-				break
-		# the visible body against the core position (horizontal)
+			if gg - p.y > T_BODY_SINK and not sunk:
+				_hit(hits, "body_in_terrain", i, -1, gg - p.y)
+				sunk = true
+			var rr := _radius_at(genome, fracs, float(cum[k]) / tot)
+			var _unused := rr
+		if nl == 0 and not bool(rec.falling[i]):
+			# the underside of a legless body: the lowest point of the body over the ground, against its own thickness
+			var rr_low := 0.0
+			var lowest := INF
+			for k in spine.size():
+				var p2: Vector3 = spine[k]
+				var rk := _radius_at(genome, fracs, float(cum[k]) / tot)
+				var gp := p2.y - rk - float(ground.call(p2.x, p2.z))
+				if gp < lowest:
+					lowest = gp
+					rr_low = rk
+			if lowest > maxf(T_HOVER_ABS, T_HOVER_REL * rr_low):
+				_hit(hits, "hover", i, -1, lowest)
 		var c: Vector3 = rec.core[i]
 		var dx := Vector2(root.x - c.x, root.z - c.z).length()
 		if dx > T_FAR * body_len:
-			far.append(i)
-			w_far = maxf(w_far, dx / maxf(body_len, 1e-3))
-		if bad_nan:
-			nan.append(i)
-		if hit_u:
-			under.append(i)
-		if hit_f:
-			floating.append(i)
-		if hit_s:
-			stretch.append(i)
-		if hit_c:
-			cross.append(i)
-		if hit_i:
-			inside.append(i)
-		if hit_flip:
-			flips.append(i)
-	out["foot_under"] = _count(under, MIN_FRAMES.foot_under, w_under)
-	out["foot_float"] = _count(floating, MIN_FRAMES.foot_float, w_float)
-	out["knee_flip"] = _count(flips, MIN_FRAMES.knee_flip, 1.0)
-	out["overstretch"] = _count(stretch, MIN_FRAMES.overstretch, w_stretch)
-	out["legs_cross"] = _count(cross, MIN_FRAMES.legs_cross)
-	out["leg_in_body"] = _count(inside, MIN_FRAMES.leg_in_body, w_inside if not is_inf(w_inside) else 0.0)
-	out["body_in_terrain"] = _count(sink, MIN_FRAMES.body_in_terrain, w_sink)
-	out["far_from_core"] = _count(far, MIN_FRAMES.far_from_core, w_far)
-	out["nan"] = _count(nan, MIN_FRAMES.nan)
-	# foot slide in stance: complete stances whose foot wanders more than 3 cm from its mid-stance spot
-	var slides := []
-	var worst_slide := 0.0
+			_hit(hits, "far_from_core", i, -1, dx / maxf(body_len, 1e-3))
+	# a legged body with no foot in stance for longer than T_HOVER_FLIGHT seconds while C has it on the ground
+	if nl > 0:
+		var run_start := -1
+		for i in range(n + 1):
+			var air_now := i < n and not bool(rec.falling[i]) and not bool(rec.jumping[i])
+			if air_now:
+				for j in nl:
+					if rec.contact[i][j] == 1:
+						air_now = false
+						break
+			if air_now and run_start < 0:
+				run_start = i
+			elif not air_now and run_start >= 0:
+				if float(i - run_start) / FPS > T_HOVER_FLIGHT:
+					for q in range(run_start, i):
+						_hit(hits, "hover", q, -1, float(i - run_start) / FPS)
+				run_start = -1
+	# foot slide in stance: complete stances whose foot wanders more than 3 cm from its mid-stance spot (frame = touchdown, value = cm)
 	for j in nl:
 		var i := 1
 		while i < n:
@@ -352,30 +382,22 @@ static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dict
 					for q in range(i, e):
 						mx = maxf(mx, Core._hz((rec.foot[q][j] as Vector3) - p0).length())
 					if mx * 100.0 > T_SLIDE_CM:
-						slides.append(i)
-						worst_slide = maxf(worst_slide, mx * 100.0)
+						_hit(hits, "foot_slide", i, j, mx * 100.0)
 				i = e
 			else:
 				i += 1
-	out["foot_slide"] = _count(slides, MIN_FRAMES.foot_slide, worst_slide)     # frames = stances over 3 cm; worst = cm
-	# a frame-to-frame jump: an isolated spike in the second difference (acceleration) of the visual root, or of a foot in its swing.
-	# Absolute limits do not carry over between a 20 cm mite and a 3 m giant, so a spike must beat both a floor and SPIKE_RATIO times the
-	# median of its own neighbourhood (a steady stride never beats its own median by 4 times; a pop does).
-	var spikes := []
-	var worst_acc := 0.0
+	# a frame-to-frame jump: an isolated spike in the second difference of the visual root, or of a foot in its swing
 	var ab := []
-	for i in n:
-		ab.append(0.0)
 	var root_ok := []
 	for i in n:
+		ab.append(0.0)
 		root_ok.append(false)
 	for i in range(1, n - 1):
 		var a: Vector3 = ((rec.root[i + 1] as Vector3) - 2.0 * (rec.root[i] as Vector3) + (rec.root[i - 1] as Vector3)) * (FPS * FPS)
 		ab[i] = a.length() if a.is_finite() else 0.0
 		root_ok[i] = true
 	for i in _spikes(ab, root_ok, maxf(30.0, T_ACC_BODY * hip_h * FPS * FPS), SPIKE_RATIO):
-		spikes.append(i)
-		worst_acc = maxf(worst_acc, float(ab[i]))
+		_hit(hits, "accel_spike", i, -1, float(ab[i]))
 	for j in nl:
 		var af := []
 		var swing_ok := []
@@ -387,20 +409,40 @@ static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dict
 			af[i] = fa.length() if fa.is_finite() else 0.0
 			swing_ok[i] = rec.contact[i - 1][j] == 0 and rec.contact[i][j] == 0 and rec.contact[i + 1][j] == 0
 		for i in _spikes(af, swing_ok, maxf(100.0, T_ACC_FOOT * hip_h * FPS * FPS), SPIKE_RATIO):
-			spikes.append(i)
-			worst_acc = maxf(worst_acc, float(af[i]))
-	spikes.sort()
-	out["accel_spike"] = _count(spikes, MIN_FRAMES.accel_spike, worst_acc)
-	# stalled: an order is active, the body does not move and is not pivoting (the L0 stuck_frac). The C state "stalled (too steep)" is the
-	# C rules refusing a slope that is steeper than the body can climb (the ramps course has 40 and 50 degree ramps on purpose): not counted.
+			_hit(hits, "accel_spike", i, j, float(af[i]))
+	# stalled: an order is active and the body does not move (the L0 stuck fraction), or a movement course where the body stays put
 	var stuck := float(m.get("stuck_frac", 0.0))
-	var idle := 0.0
-	if course in IDLE_OK:
-		idle = 0.0
-	else:
-		idle = 1.0 - float(m.get("moving_frac", 1.0))            # a course whose goal is movement, and the body stays put (an order refused counts)
+	var idle := 0.0 if (course in IDLE_OK or course == "dig") else 1.0 - float(m.get("moving_frac", 1.0))
 	var worst_stall := maxf(stuck, idle if idle > 0.75 else 0.0)
-	out["stalled"] = {"frames": int(round(worst_stall * float(n))), "broken": worst_stall > T_STALL, "first": -1, "worst": _r(worst_stall, 3)}
+	if worst_stall > T_STALL:
+		for i in int(round(worst_stall * float(n))):
+			_hit(hits, "stalled", -1 - i, -1, worst_stall)       # no frame: negative ids keep the count
+	# the dig: the body must move at all, and the mouth must come down to the ground
+	if course == "dig" and rec.has("dig") and n > 20:
+		var d0 := -1
+		var d1 := -1
+		for i in n:
+			if bool(rec.dig[i]):
+				if d0 < 0:
+					d0 = i
+				d1 = i
+		if d0 >= 0:
+			var move := 0.0
+			var low := INF
+			for i in range(d0, d1 + 1):
+				move = maxf(move, ((rec.root[i] as Vector3) - (rec.root[d0] as Vector3)).length())
+				move = maxf(move, ((rec.head_p[i] as Vector3) - (rec.head_p[d0] as Vector3) - ((rec.root[i] as Vector3) - (rec.root[d0] as Vector3))).length())
+				var hp: Vector3 = rec.head_p[i]
+				low = minf(low, hp.y - float(ground.call(hp.x, hp.z)))
+			if move < maxf(0.015, T_DIG_MOVE * hip_h):
+				for i in range(d0, d1 + 1):
+					_hit(hits, "dig_still", i, -1, move)
+			if low > T_DIG_REACH * hip_h:
+				for i in range(d0, d1 + 1):
+					_hit(hits, "dig_no_reach", i, -1, low)
+	var out := {}
+	for chk in BROKEN_CHECKS:
+		out[chk] = _summ(hits.get(chk, []), chk, legs, genome, with_idx)
 	return out
 
 # Indices of isolated spikes of `a` (valid frames only): above `floor_a` and above `ratio` times the median of the valid frames within 12 frames.
