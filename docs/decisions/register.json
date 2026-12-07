@@ -13994,5 +13994,44 @@
     }
    }
   ]
+ },
+ {
+  "id": "A217",
+  "date": "2026-12-07",
+  "title": "Movement references: Muybridge and papers only",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A217.1",
+    "text": "Real-animal movement targets come from Muybridge's public-domain plates and from numbers published in papers, each cited; the plates are never committed.",
+    "area": "motion",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A217.2",
+    "text": "Non-commercial or unlicensed motion-capture sets (MANN, 3DDogs, RGBD-Dog, DogMo) are not used, not even for tuning.",
+    "area": "motion",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
