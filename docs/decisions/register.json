@@ -13470,5 +13470,311 @@
     }
    }
   ]
+ },
+ {
+  "id": "A213",
+  "date": "2026-12-07",
+  "title": "The feel layer: death ragdoll and juice",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A213.1",
+    "text": "The feel layer is visual and sound only: the deterministic core's rules, positions and replays never change.",
+    "area": "tech",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A213.2",
+    "text": "On death a creature's rig switches to physics, settles around the core's carcass position, then freezes; built from the anim/physics-body lab and checked on every body plan (starter, biped, hexapod, legless, canon builds).",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A213.3",
+    "text": "Active ragdoll (muscles following the animation) comes later, only for big hits, knockbacks, lifts and falls, with a strength slider judged in the arena.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A213.4",
+    "text": "Hits get hit-stop of 40-80 ms scaled by impact, trauma screen shake, victim flash and squash, and damage-type particles (acid, fire, frost).",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "hit_stop_ms_min": 40,
+     "hit_stop_ms_max": 80
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A213.5",
+    "text": "A kill gets a short slow-motion beat, a thud and the reward flying to the player; a well-timed dodge earns a whoosh and a short time-slow.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A213.6",
+    "text": "The song duel gets Perfect particles, a growing combo, lane glow and a bond swell; recruit, new part and evolution get reward beats.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A213.7",
+    "text": "Movement gets footstep dust, gallop thumps and splashes.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A213.8",
+    "text": "Juice is impact-scaled and never hides a wind-up tell; shake and flash have settings with reduced motion; UI follows the Emil rules.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A213.9",
+    "text": "A basic procedural or CC0 sound set covers hit, whoosh, thud and steps.",
+    "area": "audio",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A213.10",
+    "text": "Every feel value is a slider in the fight arena.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A213.11",
+    "text": "The feel layer is queued after the current work, ragdoll first.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A214",
+  "date": "2026-12-07",
+  "title": "Build limits: Germline + Lineage",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A214.1",
+    "text": "A found part (kill, carcass, befriend) must be grown with DNA before it can be worn: small 15, medium 25, large 40 (starting values).",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "grow_dna_small": 15,
+     "grow_dna_medium": 25,
+     "grow_dna_large": 40
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A214.2",
+    "text": "DNA also deepens owned parts: today's price times 2 to the power of the level.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "deepen_price_base": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A214.3",
+    "text": "The complexity budget caps what is worn per outing, from 4 points at stage 1 to 14 at stage 6.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "budget_s1": 4,
+     "budget_s6": 14
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A214.4",
+    "text": "At each evolution one organ actually used becomes a permanent inherited trait, through the lineage ledger and per-part use counters.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A214.5",
+    "text": "A fighter may fix a 5-note voice as a permanent trait at one budget point less for life; otherwise it swaps a voice in per outing.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "voice_notes": 5,
+     "fixed_voice_budget_discount": 1
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A214.6",
+    "text": "Known soft spot, not settled: the stage 6 body wears 18 points against a budget of 14.",
+    "area": "growth",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "s6_worn_points": 18,
+     "s6_budget": 14
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A214.7",
+    "text": "Build limits are built on top of GL-2.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
  }
 ]

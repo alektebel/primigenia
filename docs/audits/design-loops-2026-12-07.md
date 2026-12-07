@@ -28,10 +28,10 @@ Asked by the owner. "Main" is `claude/v0.1-restore`. "Branch" means built but no
 - `sim/first-loop-5`: the quest bar.
 
 **Missing:**
-- **Juice: no hit-stop, screen shake or impact sound** (A211 queued). Hits can still read as pushes.
-- **The reward step:** parts must be grown with DNA (A212), but GL-2 is not built; today evolve still treats every part change as an evolution.
+- **Juice: no hit-stop, screen shake or impact sound** (A213 queued). Hits can still read as pushes.
+- **The reward step:** parts must be grown with DNA (A214), but GL-2 is not built; today evolve still treats every part change as an evolution.
 - Most attack animations: 50 of 73 actions are missing (action-anims plan).
-- Death ragdoll (A211 queued).
+- Death ragdoll (A213 queued).
 
 **Evidence:** matrix pre-pass: 22 of 26 fights land outside their intended tier (untuned). Combat grid: 96 weakness contradictions, because damage types are not in the core.
 
@@ -40,13 +40,13 @@ Asked by the owner. "Main" is `claude/v0.1-restore`. "Branch" means built but no
 **Next:**
 1. The owner plays the prologue build and the song duel.
 2. Merge them.
-3. Juice pass plus death ragdoll (A211).
+3. Juice pass plus death ragdoll (A213).
 4. Social animations through the action lab.
 
 ## 2. Meta loop: growth S1-S6, parts, evolution, nests, pack, journal, ending
 **Designed:**
 - growth-loop: six stages, lifetime-DNA stage-up, free swaps (A205);
-- build limits: Germline + Lineage (A212);
+- build limits: Germline + Lineage (A214);
 - atlas rev 2, species-first (A201, A204): Awakening, 10 song families, the crater ending (A208);
 - content bible: variants, story beats; social organs (A210);
 - herd-stage hand-over (A208).
@@ -152,7 +152,7 @@ It is cheap to test in the arena and is the seed of both systemic play and emerg
 
 ## Recommended order (from this audit)
 1. **Validate the core loop:** the owner plays the prologue build and the song duel; merge.
-2. **Make it feel good:** the juice pass, the death ragdoll and the social animations (A211).
+2. **Make it feel good:** the juice pass, the death ragdoll and the social animations (A213).
 3. **Tune flow:** owner labels in the matrix, then a tuning pass to the tiers.
 4. **Give it a meta loop:** FL6, then GL-2 (Germline + Lineage), then the journal and calls.
 5. **Seed systems and emergence:**
