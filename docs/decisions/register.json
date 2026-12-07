@@ -14089,5 +14089,61 @@
     }
    }
   ]
+ },
+ {
+  "id": "A219",
+  "date": "2026-12-07",
+  "title": "Focus: bite-only fight loop, then two-note singing",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A219.1",
+    "text": "The fight core loop is finished first with the bite as the only attack, complete with animation, sound and feel; other attacks and moves stay frozen until it is done.",
+    "area": "combat",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A219.2",
+    "text": "Singing comes second and alone, starting with two notes.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "starting_notes": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A219.3",
+    "text": "Singing is a repeat-the-song game: the creature plays a song shown as falling notes, and the player repeats it; skill is timing.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
