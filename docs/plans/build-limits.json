@@ -1,0 +1,785 @@
+{
+ "schema": "cpore.build_limits/0-draft",
+ "date": "2026-12-07",
+ "status": "paper variants for docs/plans/build-limits.md; every number is a starting value [S]; nothing here is approved or in the game",
+ "base_curve": "growth-curve.json",
+ "notes": [
+  "Income, stage thresholds and unlock times come from growth-curve.json through tools/growth/curve.py; no variant changes a DNA source.",
+  "parts: points follow growth-loop 2.4; price is the catalogue dna_cost in godot/game/data/parts.json or lore/social/organs.json where the id exists (odre, heavy_hide, grip_arms, tremor_feet are [S]); region, mass (% of body mass) and upkeep (% of resting burn) are [S] authored for this test.",
+  "library: the order each path acquires parts; the count owned at any minute is the curve ledger's parts_owned. The allocation of real ids to the curve's symbolic parts is [S].",
+  "free_parts: the three starters, the second leg pair and the three prologue parts are owned without paying, so the first wear at 5:30 never waits on DNA.",
+  "V4: hunter_fixes_voice_at_stage is a stage index (2 = the evolution into S3): the fighter bot spends that generation's free trait on its voice organ.",
+  "wish: the order a paper bot tries to wear parts. a|b means the first of the two it owns. hunter.voice is the A210 outing (a 5-note voice).",
+  "relevant tags: a hunter levels parts tagged weapon; a befriender levels parts tagged social."
+ ],
+ "free_parts": [
+  "forelegs",
+  "hindlegs",
+  "pico",
+  "ojo",
+  "fauces",
+  "romo",
+  "pua"
+ ],
+ "relevant": {
+  "hunter": "weapon",
+  "befriender": "social"
+ },
+ "targets": {
+  "unspent_max_share": 0.15,
+  "final_level_min": 2.5,
+  "final_level_max": 4.5,
+  "spend_parity": 0.15,
+  "worn_share_min": 0.25,
+  "worn_share_max": 0.7,
+  "voice_weapon_share_min": 0.5,
+  "relevant_parity": 0.25,
+  "stage_tolerance": 0.15,
+  "stage_parity": 0.1
+ },
+ "parts": {
+  "forelegs": {
+   "points": 1,
+   "price": 25,
+   "region": "legs",
+   "mass": 0,
+   "upkeep": 0,
+   "tags": [
+    "leg"
+   ]
+  },
+  "hindlegs": {
+   "points": 1,
+   "price": 25,
+   "region": "legs",
+   "mass": 0,
+   "upkeep": 0,
+   "tags": [
+    "leg"
+   ]
+  },
+  "pico": {
+   "points": 1,
+   "price": 20,
+   "region": "mouth",
+   "mass": 1,
+   "upkeep": 0,
+   "tags": [
+    "mouth",
+    "weapon"
+   ]
+  },
+  "ojo": {
+   "points": 1,
+   "price": 5,
+   "region": "senses",
+   "mass": 0.3,
+   "upkeep": 0,
+   "tags": [
+    "sense"
+   ]
+  },
+  "fauces": {
+   "points": 1,
+   "price": 25,
+   "region": "mouth",
+   "mass": 2,
+   "upkeep": 6,
+   "tags": [
+    "mouth",
+    "weapon"
+   ]
+  },
+  "romo": {
+   "points": 1,
+   "price": 15,
+   "region": "mouth",
+   "mass": 1,
+   "upkeep": 4,
+   "tags": [
+    "mouth",
+    "social"
+   ]
+  },
+  "pua": {
+   "points": 2,
+   "price": 8,
+   "region": "back",
+   "mass": 3,
+   "upkeep": 6,
+   "tags": [
+    "weapon"
+   ]
+  },
+  "cuerno": {
+   "points": 2,
+   "price": 15,
+   "region": "crown",
+   "mass": 4,
+   "upkeep": 5,
+   "tags": [
+    "weapon"
+   ]
+  },
+  "horn_crown": {
+   "points": 2,
+   "price": 16,
+   "region": "crown",
+   "mass": 7,
+   "upkeep": 8,
+   "tags": [
+    "weapon"
+   ]
+  },
+  "cresta": {
+   "points": 2,
+   "price": 10,
+   "region": "crown",
+   "mass": 1,
+   "upkeep": 12,
+   "tags": [
+    "voice",
+    "social"
+   ]
+  },
+  "lure_lantern": {
+   "points": 2,
+   "price": 16,
+   "region": "crown",
+   "mass": 1,
+   "upkeep": 20,
+   "tags": [
+    "social"
+   ]
+  },
+  "sac_spitter": {
+   "points": 2,
+   "price": 16,
+   "region": "throat",
+   "mass": 2,
+   "upkeep": 18,
+   "tags": [
+    "weapon"
+   ]
+  },
+  "throat_sac": {
+   "points": 2,
+   "price": 16,
+   "region": "throat",
+   "mass": 1,
+   "upkeep": 12,
+   "tags": [
+    "voice",
+    "social"
+   ]
+  },
+  "syrinx": {
+   "points": 2,
+   "price": 16,
+   "region": "throat",
+   "mass": 0.3,
+   "upkeep": 14,
+   "tags": [
+    "voice",
+    "social"
+   ]
+  },
+  "deep_larynx": {
+   "points": 2,
+   "price": 16,
+   "region": "throat",
+   "mass": 0.5,
+   "upkeep": 14,
+   "tags": [
+    "voice",
+    "social"
+   ]
+  },
+  "frill_fan": {
+   "points": 2,
+   "price": 16,
+   "region": "throat",
+   "mass": 2,
+   "upkeep": 14,
+   "tags": [
+    "social"
+   ]
+  },
+  "odre": {
+   "points": 2,
+   "price": 16,
+   "region": "back",
+   "mass": 4,
+   "upkeep": 8,
+   "tags": [
+    "travel"
+   ]
+  },
+  "supple_spine": {
+   "points": 2,
+   "price": 16,
+   "region": "back",
+   "mass": 1,
+   "upkeep": 16,
+   "tags": [
+    "social"
+   ]
+  },
+  "resonant_chest": {
+   "points": 2,
+   "price": 16,
+   "region": "back",
+   "mass": 2,
+   "upkeep": 16,
+   "tags": [
+    "voice",
+    "social"
+   ]
+  },
+  "placa": {
+   "points": 1,
+   "price": 10,
+   "region": "hide",
+   "mass": 6,
+   "upkeep": 4,
+   "tags": [
+    "weapon"
+   ]
+  },
+  "heavy_hide": {
+   "points": 2,
+   "price": 20,
+   "region": "hide",
+   "mass": 12,
+   "upkeep": 10,
+   "tags": [
+    "weapon"
+   ]
+  },
+  "colour_patch": {
+   "points": 1,
+   "price": 10,
+   "region": "hide",
+   "mass": 0,
+   "upkeep": 5,
+   "tags": [
+    "social"
+   ]
+  },
+  "scent_gland": {
+   "points": 2,
+   "price": 16,
+   "region": "hide",
+   "mass": 0.3,
+   "upkeep": 16,
+   "tags": [
+    "social"
+   ]
+  },
+  "arm_grasper": {
+   "points": 3,
+   "price": 24,
+   "region": "arms",
+   "mass": 6,
+   "upkeep": 30,
+   "tags": [
+    "weapon",
+    "social"
+   ]
+  },
+  "grip_arms": {
+   "points": 3,
+   "price": 24,
+   "region": "arms",
+   "mass": 7,
+   "upkeep": 30,
+   "tags": [
+    "travel"
+   ]
+  },
+  "wing_glider": {
+   "points": 3,
+   "price": 24,
+   "region": "arms",
+   "mass": 5,
+   "upkeep": 22,
+   "tags": [
+    "travel"
+   ]
+  },
+  "tail_spike": {
+   "points": 2,
+   "price": 16,
+   "region": "tail",
+   "mass": 3,
+   "upkeep": 8,
+   "tags": [
+    "weapon"
+   ]
+  },
+  "aguijon": {
+   "points": 2,
+   "price": 18,
+   "region": "tail",
+   "mass": 2,
+   "upkeep": 18,
+   "tags": [
+    "weapon"
+   ]
+  },
+  "maza": {
+   "points": 2,
+   "price": 20,
+   "region": "tail",
+   "mass": 6,
+   "upkeep": 8,
+   "tags": [
+    "weapon"
+   ]
+  },
+  "aleta": {
+   "points": 3,
+   "price": 12,
+   "region": "tail",
+   "mass": 3,
+   "upkeep": 18,
+   "tags": [
+    "travel"
+   ]
+  },
+  "eye_stalk": {
+   "points": 2,
+   "price": 16,
+   "region": "senses",
+   "mass": 0.5,
+   "upkeep": 16,
+   "tags": [
+    "sense",
+    "social"
+   ]
+  },
+  "oreja": {
+   "points": 1,
+   "price": 5,
+   "region": "senses",
+   "mass": 0.2,
+   "upkeep": 6,
+   "tags": [
+    "sense",
+    "social"
+   ]
+  },
+  "tremor_feet": {
+   "points": 2,
+   "price": 16,
+   "region": "senses",
+   "mass": 0.5,
+   "upkeep": 14,
+   "tags": [
+    "sense",
+    "social"
+   ]
+  },
+  "cheek_pouch": {
+   "points": 1,
+   "price": 12,
+   "region": "senses",
+   "mass": 0.5,
+   "upkeep": 5,
+   "tags": [
+    "social"
+   ]
+  },
+  "zanca": {
+   "points": 1,
+   "price": 25,
+   "region": "legs",
+   "mass": 1,
+   "upkeep": 8,
+   "tags": [
+    "leg",
+    "social"
+   ]
+  },
+  "foot_spring": {
+   "points": 1,
+   "price": 16,
+   "region": "legs",
+   "mass": 1,
+   "upkeep": 8,
+   "tags": [
+    "leg",
+    "social"
+   ]
+  }
+ },
+ "library": {
+  "hunter": [
+   "forelegs",
+   "hindlegs",
+   "pico",
+   "ojo",
+   "fauces",
+   "romo",
+   "pua",
+   "cuerno",
+   "cresta",
+   "odre",
+   "sac_spitter",
+   "tremor_feet",
+   "placa",
+   "tail_spike",
+   "arm_grasper",
+   "horn_crown",
+   "eye_stalk",
+   "throat_sac",
+   "grip_arms",
+   "wing_glider",
+   "aguijon",
+   "oreja",
+   "aleta",
+   "heavy_hide",
+   "maza",
+   "frill_fan",
+   "zanca"
+  ],
+  "befriender": [
+   "forelegs",
+   "hindlegs",
+   "pico",
+   "ojo",
+   "fauces",
+   "romo",
+   "pua",
+   "zanca",
+   "cresta",
+   "lure_lantern",
+   "odre",
+   "throat_sac",
+   "tremor_feet",
+   "syrinx",
+   "deep_larynx",
+   "colour_patch",
+   "oreja",
+   "arm_grasper",
+   "grip_arms",
+   "wing_glider",
+   "cheek_pouch",
+   "foot_spring",
+   "aleta",
+   "frill_fan",
+   "supple_spine",
+   "resonant_chest",
+   "scent_gland"
+  ]
+ },
+ "wish": {
+  "hunter": {
+   "main": [
+    "forelegs",
+    "hindlegs",
+    "fauces|pico",
+    "ojo",
+    "pua",
+    "cuerno",
+    "sac_spitter",
+    "arm_grasper",
+    "horn_crown",
+    "tail_spike",
+    "aguijon",
+    "placa",
+    "heavy_hide",
+    "maza",
+    "eye_stalk",
+    "tremor_feet",
+    "grip_arms",
+    "wing_glider",
+    "aleta",
+    "oreja",
+    "odre"
+   ],
+   "voice": [
+    "forelegs",
+    "hindlegs",
+    "fauces|pico",
+    "ojo",
+    "cresta|throat_sac",
+    "pua",
+    "cuerno",
+    "sac_spitter",
+    "arm_grasper",
+    "horn_crown",
+    "tail_spike",
+    "aguijon",
+    "placa",
+    "heavy_hide",
+    "maza",
+    "eye_stalk",
+    "tremor_feet",
+    "grip_arms",
+    "wing_glider",
+    "aleta",
+    "oreja",
+    "odre"
+   ]
+  },
+  "befriender": {
+   "main": [
+    "zanca|forelegs",
+    "foot_spring|hindlegs",
+    "romo|pico",
+    "ojo",
+    "cresta",
+    "throat_sac",
+    "syrinx",
+    "deep_larynx",
+    "lure_lantern",
+    "oreja",
+    "colour_patch",
+    "cheek_pouch",
+    "arm_grasper",
+    "frill_fan",
+    "supple_spine",
+    "resonant_chest",
+    "scent_gland",
+    "tremor_feet",
+    "wing_glider",
+    "grip_arms",
+    "aleta",
+    "odre"
+   ]
+  }
+ },
+ "variants": [
+  {
+   "id": "V0",
+   "name": "As merged (A205): free library, budget only",
+   "cap": {
+    "type": "points"
+   },
+   "buy_parts": false,
+   "levels": null,
+   "note": "Reference. Spending is the 135 DNA the GL-0 curve authored; nothing else costs DNA.",
+   "fixed_spend": 135
+  },
+  {
+   "id": "V0b",
+   "name": "As coded today: catalogue prices and level prices, budget from A205",
+   "cap": {
+    "type": "points"
+   },
+   "buy_parts": true,
+   "levels": {
+    "formula": "pow2",
+    "scale": 1,
+    "cap_offset": 0
+   },
+   "note": "Reference. Not an approach: it shows what the existing C prices do once the bot buys levels."
+  },
+  {
+   "id": "V1",
+   "name": "Germline: DNA grows parts for good, the budget caps the outing",
+   "cap": {
+    "type": "points"
+   },
+   "buy_parts": true,
+   "price_by_points": {
+    "1": 15,
+    "2": 30,
+    "3": 50
+   },
+   "levels": {
+    "formula": "linear",
+    "scale": 1,
+    "cap_offset": 0
+   }
+  },
+  {
+   "id": "V2",
+   "name": "Appetite: every organ eats",
+   "cap": {
+    "type": "upkeep",
+    "stomach_base": 100,
+    "stomach_per_stage": 15,
+    "usable": 0.7,
+    "burn_per_min": 5,
+    "leash_min": 13.5,
+    "gut_saving": 0.06,
+    "gut_max": 5
+   },
+   "buy_parts": true,
+   "levels": {
+    "formula": "pow2",
+    "scale": 1,
+    "cap_offset": 0
+   },
+   "sink": {
+    "kind": "gut",
+    "base": 40,
+    "growth": "pow2"
+   },
+   "time": {
+    "kind": "forage",
+    "graze_points_per_min": 25,
+    "coverage": {
+     "hunter": [
+      0.85,
+      0.85,
+      0.85,
+      0.85,
+      0.85,
+      0.85
+     ],
+     "befriender": [
+      0.24,
+      0.24,
+      0.32,
+      0.4,
+      0.48,
+      0.64
+     ]
+    }
+   }
+  },
+  {
+   "id": "V3",
+   "name": "Body plan: seats on the body, not points",
+   "cap": {
+    "type": "slots",
+    "seats": [
+     {
+      "mouth": 1,
+      "senses": 1,
+      "legs": 2
+     },
+     {
+      "back": 1
+     },
+     {
+      "crown": 1
+     },
+     {
+      "throat": 1,
+      "senses": 1
+     },
+     {
+      "arms": 1,
+      "tail": 1
+     },
+     {
+      "hide": 1,
+      "back": 1
+     }
+    ],
+    "extra_max": 5
+   },
+   "buy_parts": true,
+   "levels": {
+    "formula": "pow2",
+    "scale": 1,
+    "cap_offset": 0
+   },
+   "sink": {
+    "kind": "seat",
+    "base": 60,
+    "growth": "pow2"
+   }
+  },
+  {
+   "id": "V4",
+   "name": "Lineage: each generation fixes a trait",
+   "cap": {
+    "type": "points"
+   },
+   "buy_parts": true,
+   "levels": {
+    "formula": "pow2",
+    "scale": 1,
+    "cap_offset": 0,
+    "ingrained_scale": 0.5,
+    "ingrained_cap_bonus": 1
+   },
+   "ingrain": {
+    "discount": 1,
+    "second_price_per_stage": 60,
+    "reroll_price_per_stage": 15
+   }
+  },
+  {
+   "id": "V4v",
+   "name": "Lineage, with the fighter fixing its voice at S3",
+   "cap": {
+    "type": "points"
+   },
+   "buy_parts": true,
+   "levels": {
+    "formula": "pow2",
+    "scale": 1,
+    "cap_offset": 0,
+    "ingrained_scale": 0.5,
+    "ingrained_cap_bonus": 1
+   },
+   "ingrain": {
+    "discount": 1,
+    "second_price_per_stage": 60,
+    "reroll_price_per_stage": 15,
+    "hunter_fixes_voice_at_stage": 2
+   },
+   "note": "Same rules as V4. The fighter bot spends the free trait of its second evolution on its voice organ, so it never needs a voice outing."
+  },
+  {
+   "id": "VR",
+   "name": "Recommended hybrid: Germline prices and ladder, plus one fixed trait per generation",
+   "cap": {
+    "type": "points"
+   },
+   "buy_parts": true,
+   "price_by_points": {
+    "1": 15,
+    "2": 25,
+    "3": 40
+   },
+   "levels": {
+    "formula": "linear",
+    "scale": 1,
+    "cap_offset": 0,
+    "ingrained_scale": 0.5,
+    "ingrained_cap_bonus": 1
+   },
+   "ingrain": {
+    "discount": 1,
+    "second_price_per_stage": 60,
+    "reroll_price_per_stage": 10
+   },
+   "note": "V1 and V4 together. Listed last in the plan; it sits here so the two parents are next to it."
+  },
+  {
+   "id": "V5",
+   "name": "Weight: the body is the budget",
+   "cap": {
+    "type": "load",
+    "free": 6,
+    "per_muscle": 3,
+    "comfort": 6,
+    "muscle_per_stage": 2
+   },
+   "buy_parts": true,
+   "levels": {
+    "formula": "pow2",
+    "scale": 1,
+    "cap_offset": 0
+   },
+   "sink": {
+    "kind": "muscle",
+    "base": 25,
+    "step": 15,
+    "growth": "linear"
+   },
+   "time": {
+    "kind": "load",
+    "travel_share": 0.195,
+    "pace_loss_per_point": 0.012
+   }
+  }
+ ]
+}
