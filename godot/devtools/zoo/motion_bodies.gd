@@ -201,6 +201,53 @@ static func validate(g: Dictionary) -> Dictionary:
 	var r: Dictionary = StudioGenome.parse(g.duplicate(true), types)
 	return {"ok": bool(r.ok), "error": str(r.get("error", ""))}
 
+## "Invalid on purpose" (owner decision pending whether these count): reasons a player could not build this body, or it cannot physically stand.
+##   cannot_stand   the centre of mass (nodes weighted by r^3) lies more than 10 % of the body length outside the span of the leg attachments
+##                  (McGhee and Frank 1968: the projected centre of mass has to fall over the support); a legless body is exempt
+##   legs_one_end   every leg on one half of the spine (the creator's own part rules ask for the legs spread; a lopsided body is the sample)
+## Returns an Array of reason strings, empty for a valid body.
+static func invalid_reasons(g: Dictionary) -> Array:
+	var nodes: Array = g.get("nodes", [])
+	if nodes.size() < 2:
+		return []
+	var cum := [0.0]
+	for i in range(1, nodes.size()):
+		var a := Vector3(float(nodes[i - 1].x), float(nodes[i - 1].y), float(nodes[i - 1].z))
+		var b := Vector3(float(nodes[i].x), float(nodes[i].y), float(nodes[i].z))
+		cum.append(float(cum[i - 1]) + (b - a).length())
+	var tot := maxf(float(cum[-1]), 1e-6)
+	var wsum := 0.0
+	var zc := 0.0
+	var zmin := INF
+	var zmax := -INF
+	for nd in nodes:
+		var w := pow(maxf(float(nd.r), 0.01), 3.0)
+		wsum += w
+		zc += w * float(nd.z)
+		zmin = minf(zmin, float(nd.z))
+		zmax = maxf(zmax, float(nd.z))
+	zc /= wsum
+	var L := maxf(zmax - zmin, 0.1)
+	var lz := []
+	var ts := []
+	for p in g.get("parts", []):
+		if str(p.type) in ["pata", "zanca", "pezuna"]:
+			var t := float(p.t) * tot
+			var k := 1
+			while k < nodes.size() - 1 and float(cum[k]) < t:
+				k += 1
+			var f := clampf((t - float(cum[k - 1])) / maxf(float(cum[k]) - float(cum[k - 1]), 1e-6), 0.0, 1.0)
+			lz.append(lerpf(float(nodes[k - 1].z), float(nodes[k].z), f))
+			ts.append(float(p.t))
+	var out := []
+	if lz.is_empty():
+		return out
+	if zc < float(lz.min()) - 0.1 * L or zc > float(lz.max()) + 0.1 * L:
+		out.append("cannot_stand")
+	if ts.min() > 0.5 or ts.max() < 0.5:
+		out.append("legs_one_end")
+	return out
+
 # One-line description of a body for the tables.
 static func describe(g: Dictionary, meta: Dictionary = {}) -> String:
 	var legs := 0

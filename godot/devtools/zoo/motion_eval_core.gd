@@ -105,11 +105,32 @@ static func run_case(parent: Node, body_id: String, course: String, ticks_overri
 	if course == "death":
 		out["not_covered"] = "A213 ragdoll does not exist yet"
 		return out
+	var ctx := open(parent, body_id, course, ticks_override)
+	if ctx.has("error"):
+		out["error"] = ctx.error
+		return out
+	while frame(ctx):
+		pass
+	var res := finish(ctx)
+	res["body"] = body_id
+	res["course"] = course
+	if not record_frames.is_empty():
+		res["_rec"] = ctx.rec
+		res["_legs"] = ctx.snap
+		res["_l0"] = ctx.l0
+		res["_genome"] = ctx.genome
+		res["_cfg"] = ctx.cfg
+		res["_sc"] = ctx.sc
+	close(ctx)
+	return res
+
+## A case as a session: open() builds the world, frame() produces the next recorded frame (30 fps; false when the case is over),
+## finish() scores what was recorded, close() frees the world. run_case, the contact sheets and the live replay all use these.
+static func open(parent: Node, body_id: String, course: String, ticks_override: int = 0) -> Dictionary:
 	var cfg: Dictionary = COURSES[course]
 	var zid: String = Bodies.register(body_id)
 	if zid == "":
-		out["error"] = "unknown body"
-		return out
+		return {"error": "unknown body"}
 	var genome: Dictionary = Genomes.genome(zid)
 	var legacy: bool = cfg.legacy
 	var sc: Dictionary = Core.SCEN[course] if legacy else cfg
@@ -134,59 +155,84 @@ static func run_case(parent: Node, body_id: String, course: String, ticks_overri
 	var r: Dictionary = z.runners[0]
 	r.sw.set_process(false)
 	var host = r.host
-	var n_ticks: int = ticks_override if ticks_override > 0 else int(sc.ticks)
 	var legs: Array = Core._legs(host)
 	var rec := {"states": [], "speed": [], "omega": [], "grade": [], "contact": [], "foot": [], "hip": [], "root": [],
 		"root_basis": [], "head_v": [], "gait": [], "verb": [], "flip": [], "pen": [],
-		"core": [], "spine": [], "knee": [], "air": [], "jumping": [], "falling": [], "head_p": [], "dig": []}
-	var dt := 1.0 / FPS
+		"core": [], "spine": [], "knee": [], "air": [], "jumping": [], "falling": [], "head_p": [], "dig": [],
+		"target": [], "home": [], "pcom": [], "yaw": []}
 	z.step_ticks(maxi(0, start - WARMUP_TICKS))
-	for t in WARMUP_TICKS + n_ticks:
-		z.step_ticks(1)
-		var st: Dictionary = z.stats(0)
-		if float(st.z) > MC.END_Z and not legacy and t >= WARMUP_TICKS:     # the field ends: a fast body would run into its edge
-			break
-		for k in SUB:
-			var a := float(k + 1) / float(SUB)
-			var s: Dictionary = r.sw.sample(0, a)
-			# what island.gd adds to the player's sample before the actor sees it (the jump and the fall presentation read these)
-			var pl: Dictionary = r.sw.cur.get("player", {})
-			s["falling"] = bool(pl.get("falling", false))
-			s["jumping"] = bool(pl.get("jumping", false)) or (bool(r.sw.prev.get("player", {}).get("jumping", false)) and a < 1.0)
-			var acts := {}
-			if course == "dig" and t >= WARMUP_TICKS:
-				var f := (t - WARMUP_TICKS) * SUB + k
-				s["dig_on"] = f >= 15 and f < 165
-				if bool(s["dig_on"]):
-					acts = {"dig": {"on": true, "t": f, "ticks": 24}}
-			host.update(dt, s, acts)
-			if t < WARMUP_TICKS:
-				continue
-			Core._sample(rec, r, host, legs, st)
-			_extra(rec, r, host, legs, s)
-	Core.last_rec = rec
-	var l0: Dictionary = Core.analyse(rec, legs, r)
-	var snap := []     # the legs without the rig (the rig is freed below; evaluate() is a pure function of these)
+	var snap := []     # the legs without the rig (the rig is freed on close; evaluate() is a pure function of these)
 	for lg in legs:
 		snap.append({"side": lg.side, "pair": lg.pair, "len": lg.len, "full": float(lg.leg.upper_length + lg.leg.lower_length), "width": float(lg.leg.width)})
-	var res := evaluate(rec, snap, r.ground, sc, cfg, genome, l0, course)
-	res["body"] = body_id
-	res["course"] = course
+	return {"z": z, "r": r, "host": host, "legs": legs, "snap": snap, "rec": rec, "cfg": cfg, "sc": sc, "genome": genome, "course": course,
+		"body": body_id, "legacy": legacy, "parent": parent, "t": 0, "k": 0, "n_ticks": ticks_override if ticks_override > 0 else int(sc.ticks),
+		"done": false, "st": {}, "mod": load("res://devtools/zoo/motion_eval_core.gd")}
+
+## The per-frame faults of a finished session: {frame: [{check, leg, value}]} (what the overlay marks).
+static func fault_frames(ctx: Dictionary) -> Dictionary:
+	var OV = load("res://devtools/zoo/motion_overlay.gd")
+	var br := _broken(ctx.rec, ctx.snap, ctx.r.ground, ctx.genome, ctx.l0.metrics, ctx.course, true)
+	return OV.hits_by_frame(br)
+
+## Advances to the next recorded frame. Returns false (and records nothing) when the case is over.
+static func frame(ctx: Dictionary) -> bool:
+	var z = ctx.z
+	var r: Dictionary = ctx.r
+	var host = r.host
+	var legacy: bool = ctx.legacy
+	var dt := 1.0 / FPS
+	while not ctx.done:
+		var t: int = ctx.t
+		var k: int = ctx.k
+		if t >= WARMUP_TICKS + int(ctx.n_ticks):
+			ctx.done = true
+			break
+		if k == 0:
+			z.step_ticks(1)
+			ctx.st = z.stats(0)
+			if float(ctx.st.z) > MC.END_Z and not legacy and t >= WARMUP_TICKS:     # the field ends: a fast body would run into its edge
+				ctx.done = true
+				break
+		var a := float(k + 1) / float(SUB)
+		var s: Dictionary = r.sw.sample(0, a)
+		# what island.gd adds to the player's sample before the actor sees it (the jump and the fall presentation read these)
+		var pl: Dictionary = r.sw.cur.get("player", {})
+		s["falling"] = bool(pl.get("falling", false))
+		s["jumping"] = bool(pl.get("jumping", false)) or (bool(r.sw.prev.get("player", {}).get("jumping", false)) and a < 1.0)
+		var acts := {}
+		if ctx.course == "dig" and t >= WARMUP_TICKS:
+			var f := (t - WARMUP_TICKS) * SUB + k
+			s["dig_on"] = f >= 15 and f < 165
+			if bool(s["dig_on"]):
+				acts = {"dig": {"on": true, "t": f, "ticks": 24}}
+		host.update(dt, s, acts)
+		ctx.k = k + 1
+		if ctx.k >= SUB:
+			ctx.k = 0
+			ctx.t = t + 1
+		if t < WARMUP_TICKS:
+			continue
+		Core._sample(ctx.rec, r, host, ctx.legs, ctx.st)
+		_extra(ctx.rec, r, host, ctx.legs, s)
+		return true
+	return false
+
+static func finish(ctx: Dictionary) -> Dictionary:
+	var rec: Dictionary = ctx.rec
+	Core.last_rec = rec
+	var l0: Dictionary = Core.analyse(rec, ctx.legs, ctx.r)
+	ctx["l0"] = l0
+	var res := evaluate(rec, ctx.snap, ctx.r.ground, ctx.sc, ctx.cfg, ctx.genome, l0, ctx.course)
 	res["frames"] = rec.states.size()
-	res["ticks"] = n_ticks
-	res["legs"] = legs.size()
-	if not record_frames.is_empty():
-		res["_rec"] = rec
-		res["_legs"] = snap
-		res["_l0"] = l0
-		res["_genome"] = genome
-		res["_cfg"] = cfg
-		res["_sc"] = sc
-	parent.remove_child(z)
-	z.free()
+	res["ticks"] = ctx.n_ticks
+	res["legs"] = ctx.legs.size()
 	return res
 
-# The ledge of the drop course in metres: the rest foot reach of the legs (C's safe fall is 1.5 times the mean leg length), 0.3 m for a legless body.
+static func close(ctx: Dictionary) -> void:
+	var z = ctx.z
+	ctx.parent.remove_child(z)
+	z.free()
+
 ## The ramp of the climb courses, in degrees: 85 % of C's own climb grade for this body (core/src/steer.c cp_steer_body: climb_base +
 ## climb_legs * (legs - 2) / 6, divided by 1 + 0.06 * (r - 0.6) for a big body; never past the grip limit 1.26 = 51.6 degrees plain).
 static func climb_deg(genome: Dictionary) -> float:
@@ -224,6 +270,21 @@ static func _extra(rec: Dictionary, r: Dictionary, host, legs: Array, s: Diction
 		kn.append((legs[j].leg.lower as Node3D).global_position)
 	rec.knee.append(kn)
 	rec.core.append(s.pos)
+	rec.yaw.append(float(s.get("yaw", 0.0)))
+	var ctl = host.driver.controller
+	var pose: Dictionary = ctl.pose
+	var tg := PackedVector3Array()
+	var hm := PackedVector3Array()
+	var rt: Transform3D = pose.root
+	for j in legs.size():
+		tg.append(pose.feet[j])
+		var home: Vector3 = ctl.morph.legs[j].home
+		var hw: Vector3 = rt.origin + rt.basis * Vector3(home.x, 0.0, home.z)
+		hw.y = float(r.ground.call(hw.x, hw.z))
+		hm.append(hw)
+	rec.target.append(tg)
+	rec.home.append(hm)
+	rec.pcom.append(pose.get("com", rt.origin))
 	rec.head_p.append(sk.global_transform * sk.get_bone_global_pose(int(body.get("head_bone"))).origin)
 	rec.dig.append(bool(s.get("dig_on", false)))
 	var pl: Dictionary = r.sw.cur.get("player", {})
@@ -719,6 +780,21 @@ static func _plausible(rec: Dictionary, legs: Array, ground: Callable, genome: D
 
 static func _yaw(b: Basis) -> float:
 	return atan2(b.z.x, b.z.z)
+
+## Convex hull of 2D points, counter-clockwise (Andrew's monotone chain); fewer than 3 points give an empty array.
+static func hull2(pts: Array) -> Array:
+	var a: Array = pts.duplicate()
+	a.sort_custom(func(u, w): return u.x < w.x or (u.x == w.x and u.y < w.y))
+	var hull := []
+	for pass_i in 2:
+		var start := hull.size()
+		for q in a:
+			while hull.size() >= start + 2 and _cross(hull[hull.size() - 2], hull[hull.size() - 1], q) <= 0.0:
+				hull.pop_back()
+			hull.append(q)
+		hull.pop_back()
+		a.reverse()
+	return hull if hull.size() >= 3 else []
 
 # Convex hull inside test (Andrew's monotone chain); `margin` grows the polygon outwards (metres).
 static func _in_hull(pts: Array, p: Vector2, margin: float) -> bool:

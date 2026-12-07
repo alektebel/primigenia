@@ -57,7 +57,7 @@ func _run() -> void:
 				full = Bodies.make_full(int(str(b).get_slice(":", 1)))
 			else:
 				full = {"genome": Bodies.genome_of(b), "meta": {}}
-			bodies[b] = {"genome": full.genome, "meta": full.meta, "desc": Bodies.describe(full.genome, full.meta)}
+			bodies[b] = {"genome": full.genome, "meta": full.meta, "desc": Bodies.describe(full.genome, full.meta), "invalid": Bodies.invalid_reasons(full.genome)}
 		var bf := FileAccess.open(out_dir.path_join("bodies.json"), FileAccess.WRITE)
 		bf.store_string(JSON.stringify(bodies, "", true))
 		bf.close()
