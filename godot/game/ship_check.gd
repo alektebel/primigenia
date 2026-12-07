@@ -1,7 +1,7 @@
-extends SceneTree
+extends RefCounted
 # Build self-check (SHIP-1): same seed + scripted inputs must give the same world hashes on every build.
-#   primigenia --headless --script res://game/ship_check.gd
-# Prints one SHIP_CHECK line: the hash of ticks 1, 100 and 300 and a SHA-256 over all 300 hashes. Exit 0 on success.
+#   primigenia --headless -- --ship-check      (main.gd calls run(); release exports ignore --script)
+# Prints one SHIP_CHECK line: the hash of ticks 1, 100 and 300 and a SHA-256 over all 300 hashes. Returns the exit code.
 # Same setup as game/tests/test_session.gd (terrain n=256 seed 1, stage seed 7, 300 ticks of scripted input).
 
 const StageWorld := preload("res://game/stage/stage_world.gd")
@@ -9,7 +9,7 @@ const StageSetup := preload("res://game/stage/stage_setup.gd")
 const Profile := preload("res://game/stage/profile.gd")
 const TerrainData := preload("res://game/island/terrain_data.gd")
 
-func _init() -> void:
+static func run() -> int:
 	var p: Dictionary = CporeTerrain.defaults()
 	p.n = 256
 	p.seed = 1
@@ -24,15 +24,13 @@ func _init() -> void:
 	var probe = CporeWorld.new()
 	if probe.set_field(entry) != 0:
 		printerr("SHIP_CHECK FAIL set_field")
-		quit(1)
-		return
+		return 1
 	probe.reset({"terrain": 2})
 	var setup: Dictionary = StageSetup.build(data, 7, player, garfio, true, probe)
 	var sw = StageWorld.new()
 	if sw.world.set_field(entry) != 0 or sw.reset(setup) != 0:
 		printerr("SHIP_CHECK FAIL reset")
-		quit(1)
-		return
+		return 1
 	sw.input_provider = func() -> Dictionary:
 		var k: int = sw.log_inputs.size()
 		if k < 60:
@@ -48,4 +46,4 @@ func _init() -> void:
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(",".join(sw.hashes).to_utf8_buffer())
 	print("SHIP_CHECK ticks=%d h1=%s h100=%s h300=%s sha256=%s" % [sw.hashes.size(), sw.hashes[0], sw.hashes[99], sw.hashes[299], ctx.finish().hex_encode()])
-	quit(0)
+	return 0
