@@ -219,6 +219,7 @@ static func frame(ctx: Dictionary) -> bool:
 			if bool(s["dig_on"]):
 				acts = {"dig": {"on": true, "t": f, "ticks": 24}}
 		host.update(dt, s, acts)
+		_plant(ctx)
 		ctx.k = k + 1
 		if ctx.k >= SUB:
 			ctx.k = 0
@@ -229,6 +230,18 @@ static func frame(ctx: Dictionary) -> bool:
 		_extra(ctx.rec, r, host, ctx.legs, s)
 		return true
 	return false
+
+## Test-only switch of the gate's tests (tools/loco/test_eval_gate.py): MOTION_EVAL_PLANT="foot_down|<metres>|<body id>" sinks the first foot of that
+## one body by <metres> after the rig has placed it, as a rig regression would. Unset in every real run.
+static func _plant(ctx: Dictionary) -> void:
+	var spec := OS.get_environment("MOTION_EVAL_PLANT")
+	if spec == "":
+		return
+	var p := spec.split("|")
+	if p.size() != 3 or p[0] != "foot_down" or p[2] != str(ctx.body) or ctx.legs.is_empty():
+		return
+	var foot: Node3D = ctx.legs[0].leg.foot
+	foot.global_position.y -= float(p[1])
 
 static func finish(ctx: Dictionary) -> Dictionary:
 	var rec: Dictionary = ctx.rec
