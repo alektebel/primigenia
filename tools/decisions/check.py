@@ -171,6 +171,45 @@ def _check_files(root, rid, r, err):
         err(rid, "check.ref file missing: %s" % ref)
 
 
+# ---------------------------------------------------------------- DESIGN.md
+# Decision ids that may exist in only one of DESIGN.md and the register (warning,
+# not error). Empty today: both hold A1..A214. Any id above A214 is always an error.
+LEGACY_UNPAIRED = set()
+DESIGN_ROW = re.compile(r"\|\s*(A\d+)\s*\|")
+
+
+def design_check(reg, root):
+    """Return (errors, warnings) comparing docs/DESIGN.md decision rows with the register."""
+    path = os.path.join(root, "docs", "DESIGN.md")
+    if not os.path.isfile(path):
+        return [], []
+    errs, warns = [], []
+    first = {}
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for ln, line in enumerate(fh, 1):
+            m = DESIGN_ROW.match(line)
+            if not m:
+                continue
+            did = m.group(1)
+            if did in first:
+                errs.append("docs/DESIGN.md:%d: duplicate decision id %s (first at line %d)" % (
+                    ln, did, first[did]))
+            else:
+                first[did] = ln
+
+    def report(did, msg):
+        if did in LEGACY_UNPAIRED:
+            warns.append("%s: warning: %s" % (did, msg))
+        else:
+            errs.append("%s: %s" % (did, msg))
+
+    for did in sort_ids(set(first) - set(reg.dec)):
+        report(did, "row in docs/DESIGN.md (line %d) has no entry in the register" % first[did])
+    for did in sort_ids(set(reg.dec) - set(first)):
+        report(did, "in the register but has no row in docs/DESIGN.md")
+    return errs, warns
+
+
 # ---------------------------------------------------------------- scan
 def _skipped(rel):
     if rel in SKIP_PATHS or any(rel.startswith(p + "/") for p in SKIP_PATHS):
@@ -298,12 +337,18 @@ def load(args):
 def cmd_check(args):
     reg, path = load(args)
     errs = schema_check(reg, args.root)
+    derrs, dwarns = design_check(reg, args.root)
     for e in errs:
         print("register: " + e)
-    if errs:
-        print("FAIL schema: %d error(s); citation scan skipped" % len(errs))
+    for e in derrs:
+        print("design: " + e)
+    if errs or derrs:
+        for w in dwarns:
+            print("design: " + w)
+        print("FAIL schema: %d error(s); citation scan skipped" % (len(errs) + len(derrs)))
         return 1
     errors, warnings = citation_check(reg, args.root)
+    warnings = ["design: " + w for w in dwarns] + warnings
     for w in warnings:
         print(w)
     for e in errors:
