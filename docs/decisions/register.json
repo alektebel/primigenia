@@ -13925,5 +13925,74 @@
     }
    }
   ]
+ },
+ {
+  "id": "A216",
+  "date": "2026-12-07",
+  "title": "Movement-eval and its gate",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A216.1",
+    "text": "The movement eval is named movement-eval: randomized creatures stress-tested on direction changes at trot, gallop, run and sprint, slopes, jumping, swimming, climbing, down-climbing, side-climbing and digging; courses the game cannot stage are listed as not covered, never faked.",
+    "area": "motion",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A216.2",
+    "text": "Every movement brief requires the agent to run the movement-eval gate and paste its verdict before reporting; Claude reruns it before any merge.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A216.3",
+    "text": "No git hook and no timer runs the movement-eval for now.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A216.4",
+    "text": "A passing gate never replaces the owner's OK; taste stays the owner's vote.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
