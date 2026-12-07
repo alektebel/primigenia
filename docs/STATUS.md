@@ -15,12 +15,11 @@ Updated 2026-12-07. Rewritten at the end of every session; keep it to one page. 
 | Branch | What | How to try |
 |---|---|---|
 | `sim/first-loop-3` 79edf3d5 (contains `sim/cr1-multifight` 6ab7bebb) | CR-1 multi-fighter (4 foes, 2 wind-ups, 2-8 fighters at 2-7 µs a tick; 19 needs-C matrix scenarios run) + FL3 raid (egg thief, grazer sorties, help hook into FL4; balance bands asserted) | Play the first loop: watch for the egg thief, bite the raider mound |
-| `game/song-world` e2710ab8 | Open-world song duel: the creature engages, faces you and holds an 8 m ring; note highway with hit flashes, combo and Perfect/Good/Miss; sing, listen, dance, show-off, mirror and bond-hop animations. Old 1-4 UI kept for voiceless species, nest grazers and kin | B near a Zanco, Rondo or Acechalunas; 1 2 3 (4 dance, 5 show-off); Tab or Esc to leave. **Fix:** island_soak stage 1 still befriends with keys 1-4 |
 | `look/fix-1128` 8f8c0ed6 | Earlier shrubs, grounded trees, draped streams, high-tier water, far haze by the hour, blurred look-map zones, **dark-square grid fixed** (wet-band threshold 0.15 → 0.5 m) | Walk the valley: no dark tiles; check the ground zones and teal crowns |
 
 ## In flight
 - Plan `docs/plans/body-first-motion.md` (A215): B1 → C1 → B2 → B3 → B4, D1; then the bite beat by beat.
-- **Parked until the bite loop is done (A220.11):** `sim/first-loop-3`, `sim/first-loop-5`. **`game/song-world`:** being brought up to date (Sonnet, brief docs/briefs/song-world-update.md) and then merged, owner approved (A220.9).
+- **Parked until the bite loop is done (A220.11):** `sim/first-loop-3`, `sim/first-loop-5`. **`game/song-world` merged 2026-12-07** (A220.9); the island test bonds through the song duel only with the clock slowed to 0.2 (software GL too slow for the bot), so nobody has bonded at real speed in the open world yet.
 - `ship/first-build` (Sonnet, brief docs/briefs/ship-first-build.md, tracker SHIP-1): first Windows and Linux export from main, wine smoke test, butler script.
 - `combat/bite-beat-1` de12ef4e finished: wind-up card (`--arena=beats:bite`), waits for the owner; next on it: wind-up length as a live choice (300/500/760 ms), then BITE-2.
 - **Owner steer (A218):** movement is good enough; the work is to unlock the fight and befriend loop. Bite beat by beat first.
@@ -41,6 +40,10 @@ Updated 2026-12-07. Rewritten at the end of every session; keep it to one page. 
 4. **Action lab** (plan/action-anims, A206): in-Godot lab, 4 variants, clip page; social moves first; pick the 5 old-lab attacks.
 5. CR-4 damage types and weaknesses, which turn the combat grid's 96 flags; AT-3 part 2 (facts in C) and the journal.
 6. 3D creator renders for the canon cards (https://claude.ai/artifact/Wv8jZ2Q7tqs8RN8wViBkAG; db collection `picks`).
+
+## Known failure on main
+- `make godot-play-test`: 251 checks, 1 failure on a fresh build of main (5122d87a, before song-world): "during an enemy wind-up the action weight is >= 0.99 after the first 4 frames" (46 of 54 frames bad). Cause not found; the wind-up agent (combat/bite-beat-1) is asked to find and fix it. The main checkout's compiled core was last built 30 Nov: run `make godot` there before playing.
+- `ship/first-build` 496e1dc8 finished: `make ship` makes Linux and Windows builds (141 / 151 MB zips), both reach the island (Windows under wine), same world hashes on all three builds. **Waits for the owner's merge OK**; unverified: real Windows, real GPU, sound, input.
 
 ## Waiting on the owner
 - Conflicts settled: **A211** (owner "yes to all", tracker D-29 to D-41). The owner wants each confirmed live: tracker DR-2a.
