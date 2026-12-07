@@ -1,6 +1,30 @@
-# Movement eval: result
+# movement-eval: result (second pass)
 
 Branch `tools/motion-eval` (worktree `/home/diego/Desarrollo/cpore-wt/motion-eval`), brief `docs/briefs/motion-eval.md`, tracker test **M9.1**. Devtools and tools only: nothing under `core/`, no change to game behaviour. **Not merged, not owner-Passed.**
+
+Owner name: **movement-eval** (the old `godot-motion-eval` targets stay as aliases; internal file names keep `motion_`). The owner's scope (2026-12-07): the last creature movement was already pretty good; the eval exists to unlock the core loop (attacking, befriending), so its first job is a **regression guard** for the creatures the player meets, and a guard for movement during fights and befriending. Every table leads with set (a): the starters + the 15 canon creatures. (b) is the 7 zoo bodies, (c) the random bank.
+
+Run it: `make movement-eval` (fixed + bank, headless, `MEVAL_SHARDS` 6), `make movement-eval-full` (adds fresh bodies and the sheets), `make movement-eval-quick` (13 bodies x every course, for iterating on one fix), `make movement-eval-gate` (the gate, below), `make movement-eval-gate-test` (its proof).
+
+@@NUMBERS@@
+
+## Courses
+
+| Family | Courses | Status |
+|---|---|---|
+| Walk, trot, sprint on flat | `flat_walk`, `flat_trot`, `flat_run` (Shift held: sprint), legacy `walk`, `gallop` | covered |
+| Start and stop | `stopgo` (own course; the unmerged `anim/body-first-b1` has a `startstop`: unify at merge) | covered |
+| Direction changes, each at walk, run and sprint | `turn90_*`, `turn180_*`, `zigzag_*` (heading orders: a right-angle left and right, two about-faces, five 45 degree zigzags) | covered (new) |
+| Slopes | `slope_up`, `slope_down` (15 degrees), `cross_slope` (12 degrees), `rough`, legacy `steps` | covered |
+| Climbing, down-climbing, side-climbing | `climb_up`, `climb_down`, `climb_side` at 85 % of the body's own climb grade (C's formula in `steer.c`: `climb_base + climb_legs (legs-2)/6`, over `1 + 0.06 (r-0.6)`, never past the grip limit 51.6 degrees) | covered (new); the grade is an estimate of C's per-body limit, which C does not expose |
+| Jump, drop | `jump` (jump key through the order queue), `drop` (ledge as high as the leg reach, taken under a heading order) | covered |
+| Dig | `dig` (the rig's dig action driven as `dig_probe.gd` does, body standing): the head or a limb must work the ground (`dig_no_reach`), something must move (`dig_still`) | covered (new); the terrain is not changed (no C dig effect in the zoo world) |
+| Fight and befriend | `fight_approach` (approach a dummy), `fight_bite` (standing attack on a dummy: wind-up, lunge, recovery), `fight_guard` (guard against a charging Garfio), `fight_dodge` (attack, dodge left, right, back), `fight_retreat` (hurt to 20 % hp, back away), `fight_flee`, `befriend_approach` (the befriend order on a Rondo: C walks up and holds the ring) | covered (new), see below |
+| Legless body hovering | check `hover` on every course | covered (new) |
+| **Swimming** | reserved name | **not covered**: C has no swim state (water deeper than 0.7 m blocks a body) |
+| Shallow wading, shove, death ragdoll, flight, one-sided legs, exact per-body steepest grade, real dig-in-terrain | see Step 0 below | **not covered** |
+
+**Fight and befriend**: the zoo now builds C worlds with a foe (`wild_specs`, kinds of `devtools/ring/ring_foes.gd`: dummy with AI off, charging Garfio, Rondo), grants the body's parts like `ring_session.gd` does, and drives the C verbs the UI sends (approach 4, attack 5 re-sent every tick, guard 8, dodge 9 with dir 2/6/4, befriend 11). The foe is C's own AI. Checks added: `face_foe` (body axis within 40 degrees of the foe while inside 12 m; starting value), `fight_slide` (a planted foot moves more than 3 % of the hip height in a frame within 0.1 s of a C speed change of 1 m/s), `windup_plant` (a foot in swing more than 0.1 s into the player's wind-up phase, read from the C fighter state). What is **not** covered: the foe's circling or strafing as authored behaviour (only what Garfio's own AI does is there; the player's strafe is the dodge), the bite's mouth and head beat (the rig has no bite animation call in this harness: the visual action animation of A60 is not driven, only the locomotion rig under C's orders), the face-off's 0.1 s velocity change as a scripted event (it is detected, not staged), and "holding the ring at about 8 m" is C's rule: `befriend_approach` records the body while C does it (the hero held 10 m, a gap the replay shows).
 
 ## Step 0: what can be staged (taken before building)
 

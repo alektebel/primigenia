@@ -825,8 +825,9 @@ static func _plausible(rec: Dictionary, legs: Array, ground: Callable, genome: D
 		for i in moving:
 			rs.append(rad_to_deg(asin(clampf((rec.root_basis[i] as Basis).x.y, -1.0, 1.0))))
 		var mean_roll := Core._mean(rs)
-		var follow := mean_roll / MC.CROSS_DEG
-		out["cross_tilt"] = _plaus(_band(follow, 0.4, 1.3), {"roll_deg": _r(mean_roll, 2), "follow": _r(follow, 3)}, "roll 0.4 to 1.3 of the %.0f deg slope" % MC.CROSS_DEG,
+		var cross_deg: float = MC.grade_deg if course == "climb_side" else MC.CROSS_DEG        # climb_side tilts the ground by the body's own climb grade
+		var follow := mean_roll / cross_deg
+		out["cross_tilt"] = _plaus(_band(follow, 0.4, 1.3), {"roll_deg": _r(mean_roll, 2), "follow": _r(follow, 3)}, "roll 0.4 to 1.3 of the %.0f deg slope" % cross_deg,
 			"the left side is up the slope (+x): a body that tilts with the ground rolls left-up; band is a starting value")
 	else:
 		out["cross_tilt"] = _plaus(null, null, "", "not a cross-slope course")

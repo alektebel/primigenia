@@ -93,7 +93,7 @@ def case_report(c, body):
 
 
 def body_set(b):
-    return b.split(":")[0]
+    return {"a": "a player-met", "b": "b zoo", "c": "c bank"}[group_of(b)]
 
 
 def set_level(cases):

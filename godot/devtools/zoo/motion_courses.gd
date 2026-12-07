@@ -129,7 +129,7 @@ static func course(name: String, x0: float) -> Array:
 		"climb_down":
 			return [{"k": "tp", "x": x0, "z": SLOPE_Z0 + CLIMB_RISE / tan(deg_to_rad(grade_deg)) + 6.0}, wait(8), head_xz(0.0, -1.0, 150)]
 		"climb_side":
-			return [{"k": "tp", "x": x0 - 6.0, "z": 0.0}, head_xz(1.0, 0.0, 120)]       # across the fall line, uphill to the right
+			return [{"k": "tp", "x": x0, "z": -40.0}, head_z(130)]       # along z, across the fall line (the ground rises toward +x): the left side is up the slope
 		"dig":
 			return [wait(1000000)]       # the body stands; the eval drives the dig action itself (devtools/zoo/dig_probe.gd does the same)
 		"fight_approach":
