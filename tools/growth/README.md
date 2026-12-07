@@ -52,3 +52,20 @@ A206 retunes kill/carcass to 12/6 and bond/recruit to 6/12 DNA [S].
 The optional `calibration.before` snapshot preserves pre-A206 source values,
 thresholds, unlocks, entry libraries and totals for report/SVG comparison tables;
 it does not affect rule evaluation. Default input now passes all 77 checks.
+
+## Build-limit variants
+
+```sh
+python3 tools/growth/limits.py
+```
+
+Reads `docs/plans/build-limits.json` (variants, a paper part table, each path's
+library order and wish order; every number [S]) on top of the curve above, and
+writes `docs/evidence/growth/build-limits.md`. Plan: `docs/plans/build-limits.md`.
+A fixed bot per path builds its body under each variant's limit at every stage
+entry, stage midpoint and the end, pays what the variant charges, then buys
+levels. Nine rules per variant: stage times, stage parity, unspent DNA, mean
+organ level, spend parity, no part waiting on DNA, the fighter's 5-note voice
+outing (A210), the share of the library worn, and weapon-vs-social points.
+Exit status: **0** ran (a variant that breaks a rule is a finding); **1** with
+`--strict` if any rule breaks; **2** bad data. It simulates no fight or duel.
