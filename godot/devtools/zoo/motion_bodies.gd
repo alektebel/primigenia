@@ -209,7 +209,9 @@ static func validate(g: Dictionary) -> Dictionary:
 ## "Invalid on purpose" (owner decision pending whether these count): reasons a player could not build this body, or it cannot physically stand.
 ##   cannot_stand   the centre of mass (nodes weighted by r^3) lies more than 10 % of the body length outside the span of the leg attachments
 ##                  (McGhee and Frank 1968: the projected centre of mass has to fall over the support); a legless body is exempt
-##   legs_one_end   every leg on one half of the spine (the creator's own part rules ask for the legs spread; a lopsided body is the sample)
+##   (the all-legs-on-one-half rule was dropped: two shipped canon creatures have legs on one half)
+## Only generated bodies (bank, fresh) are flagged: a shipped creature is valid by definition (two canon creatures, aceitera and hondero, trip the
+## centre-of-mass rule, so the rule is a heuristic and not a verdict).
 ## Returns an Array of reason strings, empty for a valid body.
 static func invalid_reasons(g: Dictionary) -> Array:
 	var nodes: Array = g.get("nodes", [])
@@ -217,8 +219,8 @@ static func invalid_reasons(g: Dictionary) -> Array:
 		return []
 	var cum := [0.0]
 	for i in range(1, nodes.size()):
-		var a := Vector3(float(nodes[i - 1].x), float(nodes[i - 1].y), float(nodes[i - 1].z))
-		var b := Vector3(float(nodes[i].x), float(nodes[i].y), float(nodes[i].z))
+		var a := Vector3(float(nodes[i - 1].get("x", 0.0)), float(nodes[i - 1].y), float(nodes[i - 1].z))
+		var b := Vector3(float(nodes[i].get("x", 0.0)), float(nodes[i].y), float(nodes[i].z))
 		cum.append(float(cum[i - 1]) + (b - a).length())
 	var tot := maxf(float(cum[-1]), 1e-6)
 	var wsum := 0.0
@@ -249,8 +251,6 @@ static func invalid_reasons(g: Dictionary) -> Array:
 		return out
 	if zc < float(lz.min()) - 0.1 * L or zc > float(lz.max()) + 0.1 * L:
 		out.append("cannot_stand")
-	if ts.min() > 0.5 or ts.max() < 0.5:
-		out.append("legs_one_end")
 	return out
 
 # One-line description of a body for the tables.
