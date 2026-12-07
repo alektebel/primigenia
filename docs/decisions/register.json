@@ -13781,7 +13781,7 @@
   "id": "A215",
   "date": "2026-12-07",
   "title": "Body-first movement, then the bite beat by beat",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -13789,8 +13789,10 @@
     "text": "Order of work on mechanics: movement first, then the bite, then befriending.",
     "area": "process",
     "kind": "process",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A218.1"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -14020,6 +14022,60 @@
    {
     "id": "A217.2",
     "text": "Non-commercial or unlicensed motion-capture sets (MANN, 3DDogs, RGBD-Dog, DogMo) are not used, not even for tuning.",
+    "area": "motion",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A218",
+  "date": "2026-12-07",
+  "title": "Movement is good enough; the goal is the fight and befriend loop",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A218.1",
+    "text": "Movement work is limited to what fights and befriending need; the bite is built now, beat by beat, then befriending.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A218.2",
+    "text": "Movement-eval is first a regression guard for the starter and the 15 canon creatures and for movement during fights and befriending; faults on random bodies are reported but do not block.",
+    "area": "motion",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A218.3",
+    "text": "Stage B1 is parked unmerged and C1 is not started; each waits until a fight or befriend beat needs it.",
     "area": "motion",
     "kind": "process",
     "status": "active",

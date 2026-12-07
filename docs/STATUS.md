@@ -6,7 +6,7 @@ Updated 2026-12-07. Rewritten at the end of every session; keep it to one page. 
 - Code: loop lab and matrix (with the owner fixes: pack everywhere, Garfio push, bodies never overlap, catchable fleeing foes, visible 18 m spit), CR-0 gallery and combat grid, info card (A202), gallop.
 - Plans: topography rev 3, combat-roles, atlas rev 2 (species-first), growth-loop, action-anims.
 - Lore: 15 atlas creatures, all **canon** (A207).
-- DESIGN up to **A215** (body-first movement, beat method) (A211 conflicts settled, A212 old tracker questions closed, A213 feel layer, A214 build limits; the last two were renumbered on 2026-12-07 after two sessions both used A211 and A212). Merged 2026-12-06: `plan/gl0-curve`, `art/canon-creatures`, `sim/species-id` (snapshot 23). Merged 2026-12-07: `plan/build-limits`. **Decision register (DR-1, merged 5a852e48):** `docs/decisions/register.json` (now 214 decisions, 728 rules, each with a status), `docs/decisions/holds/<area>.md` (what holds now; planners read this), `COVERAGE.md` (62 of 558 number and behaviour rules have a test), `make decisions-check` (0 stale citations in code, 384 warnings to triage). A new decision that changes an old one names the rule it replaces; see `docs/decisions/README.md`.
+- DESIGN up to **A218** (A215 body-first plan and beat method, A216 movement-eval gate, A217 references, A218 goal is the fight and befriend loop) (A211 conflicts settled, A212 old tracker questions closed, A213 feel layer, A214 build limits; the last two were renumbered on 2026-12-07 after two sessions both used A211 and A212). Merged 2026-12-06: `plan/gl0-curve`, `art/canon-creatures`, `sim/species-id` (snapshot 23). Merged 2026-12-07: `plan/build-limits`. **Decision register (DR-1, merged 5a852e48):** `docs/decisions/register.json` (now 214 decisions, 728 rules, each with a status), `docs/decisions/holds/<area>.md` (what holds now; planners read this), `COVERAGE.md` (62 of 558 number and behaviour rules have a test), `make decisions-check` (0 stale citations in code, 384 warnings to triage). A new decision that changes an old one names the rule it replaces; see `docs/decisions/README.md`.
 
 ## Finished, waiting for the owner to try on the RTX, then merge
 | Branch | What | How to try |
@@ -17,7 +17,11 @@ Updated 2026-12-07. Rewritten at the end of every session; keep it to one page. 
 
 ## In flight
 - Plan `docs/plans/body-first-motion.md` (A215): B1 → C1 → B2 → B3 → B4, D1; then the bite beat by beat.
-- `anim/body-first-b1` (Sonnet, brief docs/briefs/body-first-b1.md, tracker M7.1): stage B1, the body leads in starts and stops. Merged 2026-12-07: rule cards, checker duplicate-id guard, the motion plan.
+- **Owner steer (A218):** movement is good enough; the work is to unlock the fight and befriend loop. Bite beat by beat first.
+- `combat/bite-beat-1` (Sonnet, brief docs/briefs/bite-beat-1.md, tracker BITE-1): the wind-up as one beat card, grey-box mode, live probes, three look variants; `--arena=beats:bite`.
+- `tools/motion-eval` (Sonnet, second pass; tracker M9.1; A216): movement-eval with gate, replay, overlay, triage, fight and befriend courses. **Owner pre-approved the merge when it finishes** (check it and rerun its tests first). Baseline of pass 1: 1,230 cases, 79 % with a broken check (upper bound, false alarms not audited).
+- `anim/body-first-b1` d5290e23: **parked, unmerged** (A218.3). The stop is visible (off / subtle / clear / bold) but ends in a deep crouch; starts not better; trotter slides. Needs the owner's look only if a beat needs it.
+- Muybridge plates (52) in `~/Desarrollo/cpore-refs/muybridge/`; references are Muybridge and papers only (A217).
 - `sim/first-loop-5` da033dda is **finished** (merge after first-loop-3): quest bar, call glyphs, raid ping, First loop quest in either order. Gates: godot-test 3121/0, devtools 3987/0, play-test 251/0, six grey-box routes 423/0; `make test` fails only the accepted seed-7 routes assertion. See docs/briefs/first-loop-5-result.md.
 
 ## Also finished 2026-12-06 (waiting for merge OK)
