@@ -11,12 +11,14 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 EVAL = os.path.join(HERE, "..", "..", "docs", "evidence", "loco", "movement-eval")
 CHECKS = ["foot_under", "foot_float", "foot_slide", "knee_flip", "overstretch", "legs_cross", "leg_in_body", "body_in_terrain",
-          "accel_spike", "stalled", "far_from_core", "nan"]
+          "accel_spike", "stalled", "far_from_core", "nan", "hover", "dig_still", "dig_no_reach", "face_foe", "fight_slide", "windup_plant"]
 
 
 def load(label):
     d = label if os.path.isdir(label) else os.path.join(EVAL, label)
-    with open(os.path.join(d, "cases.json")) as f:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from eval_sets import open_cases
+    with open_cases(d) as f:
         data = json.load(f)
     return {(c["body"], c["course"]): c for c in data["cases"] if "broken" in c}
 

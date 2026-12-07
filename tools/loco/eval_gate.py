@@ -153,6 +153,23 @@ def run_eval(args, label, fresh=""):
     return subprocess.call(cmd, cwd=ROOT)
 
 
+def bootstrap(a):
+    """The very first baseline: there is nothing to compare with, so --accept needs --force "<reason>" and --no-run (the run is gate-current)."""
+    sha = sh("git", "rev-parse", "--short", "HEAD")
+    new = "baseline-" + sha
+    dst = os.path.join(EVAL, new)
+    os.makedirs(dst, exist_ok=True)
+    for fn in ("run.json", "summary.md", "worst.json", "triage.md"):
+        src = os.path.join(EVAL, CUR, fn)
+        if os.path.exists(src):
+            subprocess.check_call(["cp", src, dst])
+    subprocess.check_call("gzip -n -9 -c %s > %s" % (os.path.join(EVAL, CUR, "cases.json"), os.path.join(dst, "cases.json.gz")), shell=True)
+    with open(POINTER, "w") as f:
+        f.write("label: %s\n# first baseline, accepted %s at %s\n# force: %s\n" % (new, time.strftime("%Y-%m-%d"), sha, a.force.replace("\n", " ")))
+    print("BASELINE created: %s. Commit docs/evidence/loco/movement-eval/BASELINE and %s." % (new, new))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
@@ -166,6 +183,8 @@ def main():
     ap.add_argument("--sheets", type=int, default=5)
     a = ap.parse_args()
     label = read_pointer()
+    if label is None and a.accept and a.force and a.no_run:
+        return bootstrap(a)
     if label is None or not (os.path.exists(os.path.join(EVAL, label, "cases.json")) or os.path.exists(os.path.join(EVAL, label, "cases.json.gz"))):
         print("GATE ERROR: no baseline (docs/evidence/loco/movement-eval/BASELINE missing or its folder is gone)")
         return 1

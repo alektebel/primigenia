@@ -1,0 +1,122 @@
+{
+ "01": {
+  "verdict": "unclear",
+  "note": "a spike is an event in time; one frame cannot show it. The run also shows a stalled flag: the flee course ran into the edge of the field (course bug, fixed)"
+ },
+ "02": {
+  "verdict": "real",
+  "note": "feet markers 15-36 cm under the ground, body in the turf at the sprint start"
+ },
+ "03": {
+  "verdict": "real",
+  "note": "legless body floats about its own thickness over the ground, the head never comes down to dig"
+ },
+ "04": {
+  "verdict": "unclear",
+  "note": "the check measures the whole dig window; the first frame of it shows nothing yet"
+ },
+ "05": {
+  "verdict": "false",
+  "note": "40.2 degrees against a 40 degree limit: visibly facing the foe"
+ },
+ "06": {
+  "verdict": "unclear",
+  "note": "overlay cluttered, a lag of 0.25 body lengths is not readable from one frame"
+ },
+ "07": {
+  "verdict": "unclear",
+  "note": "slide is an event in time; the body stands"
+ },
+ "08": {
+  "verdict": "false",
+  "note": "4 cm float on a tall many-legged body, feet look planted"
+ },
+ "09": {
+  "verdict": "unclear",
+  "note": "slide is an event in time"
+ },
+ "10": {
+  "verdict": "real",
+  "note": "the body lies in the ground with its legs hidden inside it"
+ },
+ "11": {
+  "verdict": "real",
+  "note": "the body hangs over the ground, its shadow is far below it"
+ },
+ "12": {
+  "verdict": "real",
+  "note": "legs folded into the body at a stop, knee flip flagged on a crumpled pose"
+ },
+ "13": {
+  "verdict": "real",
+  "note": "legs buried in the body, feet 36 cm under the ground"
+ },
+ "14": {
+  "verdict": "unclear",
+  "note": "spider-like legs spread wide, the crossing is not visible from the side"
+ },
+ "15": {
+  "verdict": "unclear",
+  "note": "1.03 against a 1.02 limit: one long foreleg, marginal"
+ },
+ "16": {
+  "verdict": "unclear",
+  "note": "wind-up phase of C with the body mid-stride: cannot judge the feet from one frame"
+ },
+ "17": {
+  "verdict": "unclear",
+  "note": "spike is an event in time; the body is mid-jump"
+ },
+ "18": {
+  "verdict": "real",
+  "note": "belly lies in the ground, legs hidden"
+ },
+ "19": {
+  "verdict": "real",
+  "note": "floating legless body, head far from the ground during the dig"
+ },
+ "20": {
+  "verdict": "unclear",
+  "note": "first frame of the dig window, nothing has moved yet"
+ },
+ "21": {
+  "verdict": "false",
+  "note": "40.2 degrees against 40: visibly facing the foe"
+ },
+ "22": {
+  "verdict": "unclear",
+  "note": "lag from the C position is not readable from one frame"
+ },
+ "23": {
+  "verdict": "unclear",
+  "note": "10 cm float at the edge of the steps, the overlay hides the foot"
+ },
+ "24": {
+  "verdict": "unclear",
+  "note": "slide is an event in time"
+ },
+ "25": {
+  "verdict": "real",
+  "note": "feet 45 cm under the ground, body crumpled"
+ },
+ "26": {
+  "verdict": "real",
+  "note": "the body hangs over the ground, shadow far below"
+ },
+ "27": {
+  "verdict": "real",
+  "note": "legs extended far and folded, flagged on a clearly distorted pose"
+ },
+ "28": {
+  "verdict": "unclear",
+  "note": "legs hang below the body; which check this shows is unclear"
+ },
+ "29": {
+  "verdict": "false",
+  "note": "0.08 of the leg length over the midline is at the limit and not visible"
+ },
+ "30": {
+  "verdict": "unclear",
+  "note": "1.02 against 1.02: marginal"
+ }
+}
