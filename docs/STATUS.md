@@ -6,7 +6,7 @@ Updated 2026-12-07. Rewritten at the end of every session; keep it to one page. 
 - Code: loop lab and matrix (with the owner fixes: pack everywhere, Garfio push, bodies never overlap, catchable fleeing foes, visible 18 m spit), CR-0 gallery and combat grid, info card (A202), gallop.
 - Plans: topography rev 3, combat-roles, atlas rev 2 (species-first), growth-loop, action-anims.
 - Lore: 15 atlas creatures, all **canon** (A207).
-- DESIGN up to **A214** (A211 conflicts settled, A212 old tracker questions closed, A213 feel layer, A214 build limits; the last two were renumbered on 2026-12-07 after two sessions both used A211 and A212). Merged 2026-12-06: `plan/gl0-curve`, `art/canon-creatures`, `sim/species-id` (snapshot 23). Merged 2026-12-07: `plan/build-limits`. **Decision register (DR-1, merged 5a852e48):** `docs/decisions/register.json` (now 214 decisions, 728 rules, each with a status), `docs/decisions/holds/<area>.md` (what holds now; planners read this), `COVERAGE.md` (62 of 558 number and behaviour rules have a test), `make decisions-check` (0 stale citations in code, 384 warnings to triage). A new decision that changes an old one names the rule it replaces; see `docs/decisions/README.md`.
+- DESIGN up to **A215** (body-first movement, beat method) (A211 conflicts settled, A212 old tracker questions closed, A213 feel layer, A214 build limits; the last two were renumbered on 2026-12-07 after two sessions both used A211 and A212). Merged 2026-12-06: `plan/gl0-curve`, `art/canon-creatures`, `sim/species-id` (snapshot 23). Merged 2026-12-07: `plan/build-limits`. **Decision register (DR-1, merged 5a852e48):** `docs/decisions/register.json` (now 214 decisions, 728 rules, each with a status), `docs/decisions/holds/<area>.md` (what holds now; planners read this), `COVERAGE.md` (62 of 558 number and behaviour rules have a test), `make decisions-check` (0 stale citations in code, 384 warnings to triage). A new decision that changes an old one names the rule it replaces; see `docs/decisions/README.md`.
 
 ## Finished, waiting for the owner to try on the RTX, then merge
 | Branch | What | How to try |
@@ -14,11 +14,10 @@ Updated 2026-12-07. Rewritten at the end of every session; keep it to one page. 
 | `sim/first-loop-3` 79edf3d5 (contains `sim/cr1-multifight` 6ab7bebb) | CR-1 multi-fighter (4 foes, 2 wind-ups, 2-8 fighters at 2-7 µs a tick; 19 needs-C matrix scenarios run) + FL3 raid (egg thief, grazer sorties, help hook into FL4; balance bands asserted) | Play the first loop: watch for the egg thief, bite the raider mound |
 | `game/song-world` e2710ab8 | Open-world song duel: the creature engages, faces you and holds an 8 m ring; note highway with hit flashes, combo and Perfect/Good/Miss; sing, listen, dance, show-off, mirror and bond-hop animations. Old 1-4 UI kept for voiceless species, nest grazers and kin | B near a Zanco, Rondo or Acechalunas; 1 2 3 (4 dance, 5 show-off); Tab or Esc to leave. **Fix:** island_soak stage 1 still befriends with keys 1-4 |
 | `look/fix-1128` 8f8c0ed6 | Earlier shrubs, grounded trees, draped streams, high-tier water, far haze by the hour, blurred look-map zones, **dark-square grid fixed** (wet-band threshold 0.15 → 0.5 m) | Walk the valley: no dark tiles; check the ground zones and teal crowns |
-| `devtools/rule-cards` c35df9ea | Rule cards (DR-2a): 35 cards (18 live, 7 differs, 10 not built), marks Y/X/N saved and imported into the register; devtools suite 3982/0. Not checked: the 18 m limit itself (dummy stands at 14 m), the sprint key, the two island cards | `godot --path godot -- --arena=rules:A211`; Tab walks, Y holds, X does not, N note |
 
 ## In flight
-- `plan/body-first-motion` (Opus, brief docs/briefs/body-first-motion-plan.md): plan for body-first movement (body driven by a spring model, feet follow; root motion by size and speed in the core; real-animal data trial, owner said yes to the GPU), then the bite beat by beat. Owner order 2026-12-07: movement first, then bite, then befriending.
-- `tools/decisions-dup-ids` (Sonnet, brief docs/briefs/decisions-dup-ids.md): `make decisions-check` rejects duplicate ids in DESIGN.md and the register.
+- Plan `docs/plans/body-first-motion.md` (A215): B1 → C1 → B2 → B3 → B4, D1; then the bite beat by beat.
+- `anim/body-first-b1` (Sonnet, brief docs/briefs/body-first-b1.md, tracker M7.1): stage B1, the body leads in starts and stops. Merged 2026-12-07: rule cards, checker duplicate-id guard, the motion plan.
 - `sim/first-loop-5` da033dda is **finished** (merge after first-loop-3): quest bar, call glyphs, raid ping, First loop quest in either order. Gates: godot-test 3121/0, devtools 3987/0, play-test 251/0, six grey-box routes 423/0; `make test` fails only the accepted seed-7 routes assertion. See docs/briefs/first-loop-5-result.md.
 
 ## Also finished 2026-12-06 (waiting for merge OK)
@@ -38,7 +37,7 @@ Updated 2026-12-07. Rewritten at the end of every session; keep it to one page. 
 - **Game does not match A211 yet** (each needs a task): `edit_anywhere` still defaults on (A211.4), 4-move kit outside first-loop mode (A211.5), `primigenia` island not in the game (A211.2), oil gland, Globo's ride and old ones not built.
 - **Owner note 5b1ec7 (open):** "the trees next to the water are floating again" on `look/fix-1128`; that branch is not ready until fixed (no task yet).
 - Four open decisions: D-12 arms, D-04 head bob, D-03 Truebones, D-22 extra motion references.
-- **Work-in-progress limit:** 5 finished branches (first-loop-3, first-loop-5, song-world, look-1128, rule-cards); was 7 finished branches wait to merge, so no new game task starts (FL6, GL-2) until some merge.
+- **Work-in-progress limit:** 4 finished branches (first-loop-3, first-loop-5, song-world, look-1128); was 7 finished branches wait to merge, so no new game task starts (FL6, GL-2) until some merge.
 - DR-2 (proving rules in the game): plan in `docs/plans/decision-proof.md`, not started.
 - Small fix for a Sonnet: `core/src/stage_parts.c` and `tests/test_parts_nest.c` cite A32 for the cell legacy; the rule is A26.3.
 

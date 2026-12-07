@@ -13776,5 +13776,154 @@
     }
    }
   ]
+ },
+ {
+  "id": "A215",
+  "date": "2026-12-07",
+  "title": "Body-first movement, then the bite beat by beat",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A215.1",
+    "text": "Order of work on mechanics: movement first, then the bite, then befriending.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A215.2",
+    "text": "The visible body is driven first: each hip and shoulder follows the core's position through a spring model, and feet land where the body needs support.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A215.3",
+    "text": "The core stays the truth for gameplay; the visible body never lags it by more than 0.25 body length.",
+    "area": "motion",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "max_lag_body_lengths": 0.25
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A215.4",
+    "text": "The body model runs under about 4.7 g (9.81 times 2.16 squared) so the bob matches the steps; jumps and falls keep real g. Accepted for now.",
+    "area": "motion",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "body_model_g_factor": 4.67,
+     "game_k": 2.16
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A215.5",
+    "text": "Big creatures may start and stop slower and lose the pivot while moving (stage C1); judged live with variants before merge. A54.5 holds until then.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A215.6",
+    "text": "Face-off movement in the core keeps no inertia: fights stay crisp and only the visible body lags.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A215.7",
+    "text": "Real-animal references: Muybridge plates and side-view clips may be downloaded to cpore-refs and are never committed; the GPU tracking tools are installed only after B1 and after a new owner OK.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A215.8",
+    "text": "Mechanics are built one beat at a time, one card per beat: rules with grey models first, look second, 2-3 variants picked live by the owner, the picked beat locked in the register with a check, everything else frozen.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A215.9",
+    "text": "Bite beats are built in this order: windup, lunge, dodge, punish, lockon, notice, flee_kill, eat, siblings_join.",
+    "area": "combat",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
