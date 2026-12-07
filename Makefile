@@ -780,6 +780,18 @@ $(BUILD)/social_test: tests/test_social.c $(HDRS) $(BUILD)/libcpore.a
 godot-ground-marks-render-test: godot
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" \
 	  $(GODOT) --rendering-driver opengl3 --max-fps 15 --resolution 1280x720 --path godot --script res://game/tests/render_ground_marks.gd
+# The open-world song duel (docs/briefs/song-world.md): stills and a clip of a duel on the island (about 15 min in software GL), and the animation strips of the duel on three creator bodies
+# (side and front views) -> docs/evidence/song-world/ (software GL, silent)
+.PHONY: godot-song-world-evidence
+godot-song-world-evidence: godot
+	@mkdir -p docs/evidence/song-world
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 1800 xvfb-run -a -s "-screen 0 1280x720x24" \
+	  $(GODOT) --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 15 --path godot \
+	  --script res://game/tests/song_world_evidence.gd -- $(CURDIR)/docs/evidence/song-world duel,video 1
+	ffmpeg -v error -y -framerate 15 -i docs/evidence/song-world/frames/f%05d.jpg -c:v libx264 -crf 29 -pix_fmt yuv420p docs/evidence/song-world/duel.mp4
+	rm -rf docs/evidence/song-world/frames
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" \
+	  $(GODOT) --rendering-driver opengl3 --audio-driver Dummy --path godot --script res://actions/test/song_capture.gd -- out=$(CURDIR)/docs/evidence/song-world creatures=Merodeador,Zancuda,Babosa
 .PHONY: godot-ui-diegetic-evidence
 godot-ui-diegetic-evidence: godot
 	@mkdir -p docs/evidence/godot/ui-diegetic

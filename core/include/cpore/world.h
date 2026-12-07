@@ -428,6 +428,12 @@ typedef struct {
 #define CP_SONG_SULK_TICKS 200     /* no phrase for this long after a walk-off or a scare */
 #define CP_SONG_WALK_CM 1500       /* walk-off: 15 m away */
 #define CP_SONG_SCARE_CM 2500      /* scare: 25 m away */
+#define CP_SONG_ENGAGE_M 16.f      /* open world: song mode engages the nearest calm singer inside this: it stops, faces you and is drawn in (starting values, LT9) */
+#define CP_SONG_RING_M 8.f         /* ... to this ring (a creature already inside stands); it phrases from CP_SONG_RANGE_M */
+#define CP_SONG_LEAVE_M 6.f        /* you walk this far past the engage range and it is released */
+#define CP_SONG_LANES 5            /* lanes 0..2 voice notes, 3 the dance step, 4 the show-off (A192) */
+#define CP_SONG_LANE_DANCE 3
+#define CP_SONG_LANE_POSE 4
 enum { CP_SONG_IDLE, CP_SONG_SING, CP_SONG_COUNTIN, CP_SONG_ANSWER, CP_SONG_REST };
 enum { CP_SONG_J_NONE, CP_SONG_J_PERFECT, CP_SONG_J_GOOD, CP_SONG_J_MISS };
 enum { CP_SONG_WALKOFF=2, CP_SONG_SCARE=3 };   /* the event 39 move and the fleeing kind */
@@ -627,6 +633,10 @@ int cp_stage_song_json(const CpStageWorld *w,char *out,size_t cap);
 int cp_stage_song_fleeing(const CpStageWorld *w,int i);
 int cp_stage_song_arrived(const CpStageWorld *w,int i);
 int cp_stage_song_holds(const CpStageWorld *w,int i);
+int cp_stage_song_pull(const CpStageWorld *w,int i);   /* an engaged creature outside the ring walks in to it */
+int cp_stage_song_voice(int species,int *beat_ms,int *notes,int *fav,int *gem,int *all_gems);   /* 0: this species has no song (it keeps the old 1-4 beat UI) */
+int cp_stage_song_motif(uint32_t seed,int species,int voice_n,int32_t *lanes);   /* the species' motif on a seed: its notes (0 when no song) */
+void cp_stage_social_song_trust_skill(CpStageWorld *w,int i,int judgement,int skill);   /* as above for a dance step or a show-off: the liking of CP_SOC_SING / DANCE / POSE */
 void cp_stage_social_song_trust(CpStageWorld *w,int i,int judgement);   /* 1 Perfect (70 % of the species' liking for song), 2 Good (40 %), through the mood factor and add_trust */
 int cp_stage_player_runs(const CpStageWorld *w);   /* the player is moving at a run or sprint (not a walk): what scares grazers and timid wild */
 float cp_stage_nest_reach(const CpStageWorld *w);              /* centre-to-centre distance at which the player bites */

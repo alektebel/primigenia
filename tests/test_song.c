@@ -367,6 +367,120 @@ static void ids(void){
     PASS("ids: event 39, NOTE after RECRUIT, text commands, the observation song block");
 }
 
+/* ---- LT9: the open world (owner 2026-11-30): a song duel anywhere, species motifs, dance and show-off lanes ---- */
+/* species `sp` at `dist` m east of the player, no SONG_CALM flag (the open world), no fights; the home nest stays so U works */
+static void mk_open(int sp,float dist,uint32_t seed){
+    cp_stage_setup_default(&su,seed);su.terrain=CP_STAGE_FLAT;su.n=1;
+    su.wild[0]=(CpStageSpawn){.x=dist,.z=0,.home_x=dist,.home_z=0,.species=sp,.bot=-1,.profile=CP_STAGE_SPECIES[sp].profile};
+    su.n_nests=1;su.nests[0]=(CpStageNestSpawn){.kind=CP_NEST_HOME,.leader=-1};
+    assert(!cp_stage_reset(&w,&su));
+    CpStageDebug d={CP_STAGE_DBG_FLAGS,0,CP_STAGE_FLAG_NO_FACEOFF|CP_STAGE_FLAG_JOIN_NOW,0,0,0};
+    assert(!cp_stage_debug(&w,&d));
+    seen=w.ev_total;clear_counts();
+}
+static float gap(void){return hypotf(w.wild[0].x-w.player.x,w.wild[0].z-w.player.z);}
+static float facing(void){const float dx=w.player.x-w.wild[0].x,dz=w.player.z-w.wild[0].z,d=hypotf(dx,dz);return d>0?(w.wild[0].fx*dx+w.wild[0].fz*dz)/d:1;}
+/* answer every note of the phrase on its time: the perfect player (a dance or show-off lane is pressed on its own key) */
+static void perfect_tick(void){
+    CpStageInput in={0};int send=0;
+    for(int k=0;k<w.song.n;k++)if(!w.song.judge[k]&&(int)w.tick==w.song.at_ms[k]/100){in=note(w.song.lane[k],w.song.at_ms[k]%100);send=1;}
+    step(send?&in:NULL);
+}
+static void lt9(void){
+    /* the motifs: a pure function of (seed, species): species 0..4 sing, 5..7 have no song; the favourite lane, the gems, the lengths */
+    int32_t a[8],b[8];int differ_seed=0,differ_sp=0;
+    for(uint32_t seed=1;seed<=60;seed++){
+        for(int sp=0;sp<8;sp++){
+            const int n=cp_stage_song_motif(seed,sp,3,a);
+            int beat,notes,fav,gem,all;const int has=cp_stage_song_voice(sp,&beat,&notes,&fav,&gem,&all);
+            assert(has==(sp<=4)&&(n>0)==has);
+            if(!has)continue;
+            assert(n==notes&&n==cp_stage_song_motif(seed,sp,3,b)&&!memcmp(a,b,sizeof(int32_t)*(size_t)n));
+            int favs=0,gems=0;
+            for(int k=0;k<n;k++){assert(a[k]>=0&&a[k]<CP_SONG_LANES);if(a[k]==fav)favs++;if(a[k]>=3){gems++;assert(a[k]==gem);}else assert(!all);}
+            if(all)assert(gems==n);else{assert(favs>=1);assert(gems==(gem?1:0));}
+            cp_stage_song_motif(seed+1,sp,3,b);if(memcmp(a,b,sizeof(int32_t)*(size_t)n))differ_seed=1;
+            if(sp==0||sp==4){int32_t c[8];cp_stage_song_motif(seed,sp==0?4:0,3,c);if(sp==0&&memcmp(a,c,12))differ_sp=1;}
+        }
+    }
+    assert(differ_seed&&differ_sp);
+    {int beat,notes,fav,gem,all;assert(cp_stage_song_voice(0,&beat,&notes,&fav,&gem,&all)&&beat==600&&notes==3);assert(cp_stage_song_voice(1,&beat,&notes,&fav,&gem,&all)&&beat==400&&notes==4&&gem==CP_SONG_LANE_DANCE);assert(!cp_stage_song_voice(5,NULL,NULL,NULL,NULL,NULL));}
+    PASS("LT9a motifs: a hash of (seed, species), favourite lane kept, one dance gem (Zanco) or show-off gem (Espinodo), star gems only (Garfio), no song for species 5-7");
+
+    /* control: with no song a Zanco 10 m away runs from you (timid inside half its sight) */
+    mk_open(1,10.f,7);
+    steps(60);assert(gap()>11.f);
+    /* the duel: it stops, turns to you and does not drift away while you sing, 600 ticks, the phrase of its own beat */
+    mk_open(1,10.f,7);song_on();
+    float worst=0,facing_min=1;int started=0;
+    for(int t=0;t<600;t++){
+        perfect_tick();
+        if(gap()>worst)worst=gap();
+        if(t>5&&facing()<facing_min)facing_min=facing();
+        if(w.song.phase==CP_SONG_SING&&!started){started=1;assert(w.song.n==4&&w.song.at_ms[1]-w.song.at_ms[0]==400&&w.song.singer==0);}
+    }
+    assert(started&&worst<=10.2f&&facing_min>.9f&&w.song.perfects>=4);
+    assert(ev39[0]>=2&&j_count[J_P]>=4&&!w.social.c[0].bonded==!(w.social.c[0].trust>=60));
+    PASS("LT9b engaged: a Zanco that runs from a walker stops, faces you and stays within 10 m for 600 ticks of singing; its phrase is 4 notes at 400 ms");
+
+    /* drawn in: a Rondo 15 m away walks to the ring, then phrases */
+    mk_open(0,15.f,7);song_on();
+    steps(45);
+    assert(gap()<=CP_SONG_RING_M+.6f&&gap()>2.f&&facing()>.9f&&w.song.singer==0);
+    assert(w.song.phrase_n>0);
+    /* released: you go 30 m away and it is free again (the singer is cleared); a hostile or songless creature is never engaged */
+    w.player.x=-30.f;steps(5);assert(w.song.singer==-1);
+    mk_open(5,8.f,7);song_on();steps(100);assert(w.song.singer==-1&&w.song.phrase_n==0);
+    PASS("LT9c ring and release: a farther creature walks in to the ring, you leave and it is released, a species with no song is not engaged (old beat UI)");
+
+    /* the dance gem pays the species' liking for dance (Zanco 12: Perfect +8), the star gem the liking for show-off (Espinodo 12) */
+    mk_open(1,6.f,7);song_on();
+    int gem_seen=0,dance_gain=0;
+    for(int t=0;t<400&&!gem_seen;t++){
+        const int before=w.social.c[0].trust,tk=(int)w.tick;
+        int k_gem=-1;for(int k=0;k<w.song.n;k++)if(w.song.lane[k]==CP_SONG_LANE_DANCE&&!w.song.judge[k]&&tk==w.song.at_ms[k]/100)k_gem=k;
+        perfect_tick();
+        if(k_gem>=0){gem_seen=1;dance_gain=w.social.c[0].trust-before;assert(w.song.judge[k_gem]==CP_SONG_J_PERFECT);}
+    }
+    assert(gem_seen&&dance_gain==8);
+    mk_open(2,6.f,7);song_on();
+    gem_seen=0;int pose_gain=0;
+    for(int t=0;t<400&&!gem_seen;t++){
+        const int before=w.social.c[0].trust,tk=(int)w.tick;
+        int k_gem=-1;for(int k=0;k<w.song.n;k++)if(w.song.lane[k]==CP_SONG_LANE_POSE&&!w.song.judge[k]&&tk==w.song.at_ms[k]/100)k_gem=k;
+        perfect_tick();
+        if(k_gem>=0){gem_seen=1;pose_gain=w.social.c[0].trust-before;}
+    }
+    assert(gem_seen&&pose_gain==8);
+    PASS("LT9d body lanes: the dance gem (lane 3) and the show-off gem (lane 4) are judged like a note and pay the species' liking for dance / show-off");
+
+    /* a grazer-nest member is not engaged: its bond is the nest's three beats (first-loop), so the song never takes it and the nest ritual keeps its 1-4 UI */
+    cp_stage_setup_default(&su,7);su.terrain=CP_STAGE_FLAT;su.n=3;
+    for(int k=0;k<3;k++)su.wild[k]=(CpStageSpawn){.x=6.f+(float)k,.z=(float)k,.home_x=6.f+(float)k,.home_z=(float)k,.species=0,.bot=-1,.profile=CP_STAGE_SPECIES[0].profile};
+    su.n_nests=2;su.nests[0]=(CpStageNestSpawn){.kind=CP_NEST_HOME,.leader=-1};su.nests[1]=(CpStageNestSpawn){.kind=CP_NEST_GRAZER,.x=8,.z=0,.leader=0,.members=7};
+    assert(!cp_stage_reset(&w,&su));seen=w.ev_total;clear_counts();
+    song_on();steps(120);
+    assert(w.song.singer==-1&&w.song.phrase_n==0);
+    PASS("LT9f nest members: a Rondo of a grazer nest is not engaged by song (the nest's beats bond it)");
+
+    /* a bond in the open world waits for U (no auto-join), and a replay agrees: two worlds fed the same inputs, one restored from a snapshot mid-duel */
+    mk_open(1,6.f,11);song_on();
+    uint8_t *snap=malloc(cp_stage_snapshot_size());
+    for(int t=0;t<120;t++)perfect_tick();
+    assert(cp_stage_snapshot(&w,snap,cp_stage_snapshot_size())>0);
+    assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==0);
+    assert(cp_stage_hash(&w)==cp_stage_hash(&w2));
+    for(int t=0;t<400;t++){
+        CpStageInput in={0};int send=0;
+        for(int k=0;k<w.song.n;k++)if(!w.song.judge[k]&&(int)w.tick==w.song.at_ms[k]/100){in=note(w.song.lane[k],w.song.at_ms[k]%100);send=1;}
+        cp_stage_step(&w,send?&in:NULL);cp_stage_step(&w2,send?&in:NULL);
+        assert(w.hash==w2.hash);
+    }
+    assert(w.social.c[0].bonded&&cp_stage_pack_slot(&w,0)<0);
+    free(snap);
+    PASS("LT9e replay: a duel restored from a snapshot stays bit-identical; the bond waits for U");
+}
+
 int main(void){
     ids();
     lt2();
@@ -378,6 +492,7 @@ int main(void){
     lt6b();
     lt7();
     lt8();
+    lt9();
     printf("song: all passed\n");
     return 0;
 }

@@ -79,11 +79,12 @@ func _run() -> void:
 	for i in range(1, stage.cur.entities.size()):
 		species_seen[int(stage.cur.entities[i].species)] = true
 	check(species_seen.size() == 8, "all eight species are present (C2 secrets added Acechalunas and Babosa)")
-	# freeze the wild so the test is about the verbs, and bring a Rondo next to the player
+	# freeze the wild so the test is about the verbs, and bring a creature with no song next to the player: a Babosa keeps the old 1-4 beat UI
+	# (Rondo, Zanco, Espinodo, Garfio and Acechalunas sing: their Befriend is the song duel, tests/test_song.c and game/tests/song_world_evidence.gd)
 	stage.debug_now({"op": 6, "a": 2})
-	var rondo := -1
+	var rondo := -1                    # (the name stays: the id of the creature under test)
 	for i in range(1, stage.cur.entities.size()):
-		if int(stage.cur.entities[i].species) == 0:
+		if int(stage.cur.entities[i].species) == 5:
 			rondo = i
 			break
 	var p: Dictionary = stage.cur.entities[0]
@@ -92,7 +93,7 @@ func _run() -> void:
 		if stage.debug_now({"op": 1, "id": rondo, "x": float(p.x) + dx, "z": float(p.z)}) == 0:
 			placed = true
 			break
-	check(placed, "a Rondo was brought within reach")
+	check(placed, "a Babosa was brought within reach")
 	await ticks(game, 3)
 	# 1. select first: nothing is ordered
 	var orders_before: int = sui.attack_orders.size()

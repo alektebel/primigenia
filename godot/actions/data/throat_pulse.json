@@ -18,7 +18,7 @@
   "cancel": 0.05
  },
  "legs": "plant",
- "side": 1,
+ "side": "alternate",
  "tracks": [
   {
    "ch": "head.pitch",
@@ -153,7 +153,173 @@
      "inout"
     ]
    ]
+  },
+  {
+   "ch": "tail.yaw",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     0.5,
+     "out"
+    ],
+    [
+     "a",
+     0.6,
+     0.2
+    ],
+    [
+     "r",
+     1,
+     0,
+     "inout"
+    ]
+   ],
+   "signed": true
+  },
+  {
+   "ch": "tail.pitch",
+   "keys": [
+    [
+     "w",
+     0,
+     0
+    ],
+    [
+     "w",
+     1,
+     0.25,
+     "out"
+    ],
+    [
+     "a",
+     0.6,
+     0.1
+    ],
+    [
+     "r",
+     1,
+     0,
+     "inout"
+    ]
+   ],
+   "kin": 0
   }
  ],
- "note": "one throat swell and jaw open per note; amp (0.2 lowest lane .. 1.0 highest) rises with the lane, so a higher lane lifts the head higher (LT11)"
+ "note": "one throat swell, a jaw open and a tail flick per sung note (alternating sides); a higher lane lifts the head higher. No jaw: the head throws up further; no mouth: the whole body swells.",
+ "variants": [
+  {
+   "when": {
+    "lacks": [
+     "mouth"
+    ]
+   },
+   "drop": [
+    "jaw.open"
+   ],
+   "set": [
+    {
+     "ch": "body.inflate",
+     "keys": [
+      [
+       "w",
+       0,
+       0
+      ],
+      [
+       "w",
+       1,
+       0.09,
+       "out"
+      ],
+      [
+       "a",
+       1,
+       0.05
+      ],
+      [
+       "r",
+       1,
+       0
+      ]
+     ]
+    },
+    {
+     "ch": "head.pitch",
+     "keys": [
+      [
+       "w",
+       0,
+       0
+      ],
+      [
+       "w",
+       1,
+       0.6,
+       "out"
+      ],
+      [
+       "a",
+       0.6,
+       0.6
+      ],
+      [
+       "r",
+       1,
+       0,
+       "inout"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when": {
+    "lacks": [
+     "jaw",
+     "pinch"
+    ],
+    "has": [
+     "mouth"
+    ]
+   },
+   "drop": [
+    "jaw.open"
+   ],
+   "set": [
+    {
+     "ch": "head.pitch",
+     "keys": [
+      [
+       "w",
+       0,
+       0
+      ],
+      [
+       "w",
+       1,
+       1.3,
+       "out"
+      ],
+      [
+       "a",
+       0.6,
+       1.3
+      ],
+      [
+       "r",
+       1,
+       0,
+       "inout"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
 }
