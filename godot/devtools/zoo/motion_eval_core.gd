@@ -35,9 +35,23 @@ const COURSES := {
 	"rough":      {"legacy": false, "course": "rough", "run": 1.8, "sprint": false, "skip": 12, "ticks": 200, "kind": "run"},
 	"drop":       {"legacy": false, "course": "drop", "run": 1.0, "sprint": false, "skip": 0, "ticks": 170, "kind": "drop"},
 	"jump":       {"legacy": false, "course": "jump", "run": 1.8, "sprint": false, "skip": 8, "ticks": 200, "kind": "jump"},
+	"turn90_walk":   {"legacy": false, "course": "turn90_walk", "run": 1.0, "sprint": false, "skip": 0, "ticks": 170, "kind": "turn"},
+	"turn90_run":    {"legacy": false, "course": "turn90_run", "run": 1.8, "sprint": false, "skip": 0, "ticks": 170, "kind": "turn"},
+	"turn90_sprint": {"legacy": false, "course": "turn90_sprint", "run": 1.8, "sprint": true, "skip": 0, "ticks": 170, "kind": "turn"},
+	"turn180_walk":  {"legacy": false, "course": "turn180_walk", "run": 1.0, "sprint": false, "skip": 0, "ticks": 175, "kind": "turn"},
+	"turn180_run":   {"legacy": false, "course": "turn180_run", "run": 1.8, "sprint": false, "skip": 0, "ticks": 175, "kind": "turn"},
+	"turn180_sprint": {"legacy": false, "course": "turn180_sprint", "run": 1.8, "sprint": true, "skip": 0, "ticks": 175, "kind": "turn"},
+	"zigzag_walk":   {"legacy": false, "course": "zigzag_walk", "run": 1.0, "sprint": false, "skip": 0, "ticks": 140, "kind": "turn"},
+	"zigzag_run":    {"legacy": false, "course": "zigzag_run", "run": 1.8, "sprint": false, "skip": 0, "ticks": 140, "kind": "turn"},
+	"zigzag_sprint": {"legacy": false, "course": "zigzag_sprint", "run": 1.8, "sprint": true, "skip": 0, "ticks": 140, "kind": "turn"},
+	"climb_up":      {"legacy": false, "course": "climb_up", "run": 1.0, "sprint": false, "skip": 0, "ticks": 150, "kind": "slope"},
+	"climb_down":    {"legacy": false, "course": "climb_down", "run": 1.0, "sprint": false, "skip": 0, "ticks": 150, "kind": "slope"},
+	"climb_side":    {"legacy": false, "course": "climb_side", "run": 1.0, "sprint": false, "skip": 8, "ticks": 120, "kind": "cross"},
+	"dig":           {"legacy": false, "course": "dig", "run": 1.0, "sprint": false, "skip": 0, "ticks": 60, "kind": "dig"},
 }
 const COURSE_ORDER := ["walk", "gallop", "turn", "climb", "steps", "flat_walk", "flat_trot", "flat_run", "stopgo", "slope_up", "slope_down",
-	"cross_slope", "rough", "drop", "jump"]
+	"cross_slope", "rough", "drop", "jump", "turn90_walk", "turn90_run", "turn90_sprint", "turn180_walk", "turn180_run", "turn180_sprint",
+	"zigzag_walk", "zigzag_run", "zigzag_sprint", "climb_up", "climb_down", "climb_side", "dig"]
 
 ## Staging limits: what the eval cannot do, and why (the summary prints this list; nothing here is faked).
 const NOT_COVERED := {
@@ -67,6 +81,7 @@ const T_HOVER_ABS := 0.08           # a legless body whose lowest point is more 
 const T_HOVER_REL := 0.15
 const T_HOVER_FLIGHT := 0.45        # a legged body with no foot down for 0.45 s while C has it on the ground (a gallop flight lasts about 0.15 s)
 const T_DIG_MOVE := 0.02            # a dig moves the head (relative to the body) or the body by at least 2 % of the hip height (at least 1.5 cm)
+const T_DIG_LIMB := 0.15            # ... or a foot that travels 15 % of the hip height while the body stands (forelimbs scratching)
 const T_DIG_REACH := 0.35           # the lowest head height in the dig is within 35 % of the hip height
 const MIN_FRAMES := {"hover": 3, "dig_still": 3, "dig_no_reach": 3, "foot_under": 3, "foot_float": 3, "foot_slide": 1, "knee_flip": 3, "overstretch": 3, "legs_cross": 3, "leg_in_body": 3,
 	"body_in_terrain": 3, "accel_spike": 1, "stalled": 1, "far_from_core": 3, "nan": 1}
@@ -109,6 +124,7 @@ static func run_case(parent: Node, body_id: String, course: String, ticks_overri
 	else:
 		MC.current = str(cfg.course)
 		MC.drop_h = _drop_height(genome)
+		MC.grade_deg = climb_deg(genome)
 		z.course_mod = MC
 		z.repeat = false                  # a course runs once (a repeat would teleport the body back to the start inside the recorded window)
 		z.course_name = str(cfg.course)
@@ -137,7 +153,13 @@ static func run_case(parent: Node, body_id: String, course: String, ticks_overri
 			var pl: Dictionary = r.sw.cur.get("player", {})
 			s["falling"] = bool(pl.get("falling", false))
 			s["jumping"] = bool(pl.get("jumping", false)) or (bool(r.sw.prev.get("player", {}).get("jumping", false)) and a < 1.0)
-			host.update(dt, s, {})
+			var acts := {}
+			if course == "dig" and t >= WARMUP_TICKS:
+				var f := (t - WARMUP_TICKS) * SUB + k
+				s["dig_on"] = f >= 15 and f < 165
+				if bool(s["dig_on"]):
+					acts = {"dig": {"on": true, "t": f, "ticks": 24}}
+			host.update(dt, s, acts)
 			if t < WARMUP_TICKS:
 				continue
 			Core._sample(rec, r, host, legs, st)
@@ -165,6 +187,22 @@ static func run_case(parent: Node, body_id: String, course: String, ticks_overri
 	return res
 
 # The ledge of the drop course in metres: the rest foot reach of the legs (C's safe fall is 1.5 times the mean leg length), 0.3 m for a legless body.
+## The ramp of the climb courses, in degrees: 85 % of C's own climb grade for this body (core/src/steer.c cp_steer_body: climb_base +
+## climb_legs * (legs - 2) / 6, divided by 1 + 0.06 * (r - 0.6) for a big body; never past the grip limit 1.26 = 51.6 degrees plain).
+static func climb_deg(genome: Dictionary) -> float:
+	var legs := 0
+	var r := 0.0
+	for p in genome.get("parts", []):
+		if str(p.type) in ["pata", "zanca", "pezuna"]:
+			legs += 2
+	for nd in genome.get("nodes", []):
+		r = maxf(r, float(nd.r))
+	if legs < 1:
+		legs = 4
+	legs = mini(legs, 8)
+	var g := (0.55 + 1.35 * float(legs - 2) / 6.0) / (1.0 + 0.06 * maxf(r - 0.6, 0.0))
+	return rad_to_deg(atan(minf(g, 1.26) * 0.85))
+
 static func _drop_height(genome: Dictionary) -> float:
 	var sum := 0.0
 	var c := 0
@@ -437,7 +475,11 @@ static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dict
 			if move < maxf(0.015, T_DIG_MOVE * hip_h):
 				for i in range(d0, d1 + 1):
 					_hit(hits, "dig_still", i, -1, move)
-			if low > T_DIG_REACH * hip_h:
+			var foot_move := 0.0       # a limb that works the ground: a foot that travels while the body stands
+			for j in nl:
+				for i in range(d0, d1 + 1):
+					foot_move = maxf(foot_move, Core._hz((rec.foot[i][j] as Vector3) - (rec.foot[d0][j] as Vector3) - ((rec.root[i] as Vector3) - (rec.root[d0] as Vector3))).length())
+			if low > T_DIG_REACH * hip_h and foot_move < T_DIG_LIMB * hip_h:
 				for i in range(d0, d1 + 1):
 					_hit(hits, "dig_no_reach", i, -1, low)
 	var out := {}

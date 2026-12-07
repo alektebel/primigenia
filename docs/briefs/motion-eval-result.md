@@ -62,7 +62,7 @@ Make targets: `make godot-motion-eval` (fixed + bank, headless), `make godot-mot
 
 **Plausible (0 to 1, each with its source in `cases.json`).** `gait_froude` (duty factor against Fr; Alexander 2003: walk to run at Fr 0.5, duty 0.5), `stride_scaling` (stride / hip height = 2.3 Fr^0.3; Alexander and Jayes 1983), `flight_gallop` (airborne over 0.05 above Fr 2.5 for 2 to 4 legs, none in a walk; MOTION.md section 5), `com_support` (volume-weighted spine centre inside the stance polygon in a walk of 4 or more legs; McGhee and Frank 1968), `bob_roll` (bands around the gorilla reference of `loco-reference.json`; starting values), `turn_lean` (tan(theta) = v w / g; the sign convention is validated: no body leans outward), `slope_tilt` and `cross_tilt` (body follows the ground; starting bands), `jump_beats` (crouch, arc, landing deeper than the stride's own dip; starting bars, `loco_jump.gd` constants as the intent). **Set level** (in `summary.md`): start and stop time grow with hip height (rank correlation), no extra crouch on a slope (leg extension within 0.05 of flat). Taste is not scored.
 
-## Baseline (`docs/evidence/loco/eval/baseline-1b20465e/`)
+## Baseline (`docs/evidence/loco/movement-eval/baseline-1b20465e/`)
 
 82 bodies (22 fixed + 60 bank) x 15 courses = **1230 cases**, run on the code of commit `1b20465e` (devtools only: the game is main's).
 

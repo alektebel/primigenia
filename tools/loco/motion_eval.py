@@ -6,7 +6,7 @@
   tools/loco/motion_eval.py case <body> <course>    one case, printed (replay of a case from cases.json by its id)
 
 `run` starts SHARDS Godot processes (headless, niced, each with a timeout; their pids are kept and only those are waited on or killed),
-merges their JSON lines into docs/evidence/loco/eval/<label>/cases.json (cases in body order then course order: the file does not depend on the
+merges their JSON lines into docs/evidence/loco/movement-eval/<label>/cases.json (cases in body order then course order: the file does not depend on the
 number of shards), writes run.json (commit, wall time: these two are NOT part of the determinism claim), and runs eval_summary.py.
 Python 3 standard library only."""
 import argparse
@@ -18,10 +18,11 @@ import sys
 import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-EVAL = os.path.join(ROOT, "docs", "evidence", "loco", "eval")
+EVAL = os.path.join(ROOT, "docs", "evidence", "loco", "movement-eval")
 GODOT = os.environ.get("GODOT", "godot")
 COURSES = ["walk", "gallop", "turn", "climb", "steps", "flat_walk", "flat_trot", "flat_run", "stopgo", "slope_up", "slope_down",
-           "cross_slope", "rough", "drop", "jump"]
+           "cross_slope", "rough", "drop", "jump", "turn90_walk", "turn90_run", "turn90_sprint", "turn180_walk", "turn180_run", "turn180_sprint",
+           "zigzag_walk", "zigzag_run", "zigzag_sprint", "climb_up", "climb_down", "climb_side", "dig"]
 
 
 def commit():

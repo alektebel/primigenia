@@ -18,16 +18,20 @@ const SIZE := 256.0
 const BASE_H := 5.0
 const START_Z := -118.0
 const END_Z := 112.0                  # the eval stops recording when the body is past this z
-const NAMES := ["flat_walk", "flat_trot", "flat_run", "stopgo", "slope_up", "slope_down", "cross_slope", "rough", "drop", "jump"]
+const NAMES := ["flat_walk", "flat_trot", "flat_run", "stopgo", "slope_up", "slope_down", "cross_slope", "rough", "drop", "jump",
+	"turn90_walk", "turn90_run", "turn90_sprint", "turn180_walk", "turn180_run", "turn180_sprint", "zigzag_walk", "zigzag_run", "zigzag_sprint",
+	"climb_up", "climb_down", "climb_side", "dig"]
 const SLOPE_DEG := 15.0
 const SLOPE_RISE := 5.0
 const SLOPE_Z0 := -30.0
 const CROSS_DEG := 12.0
 const ROUGH_AMP := 0.14
+const CLIMB_RISE := 9.0
 const DROP_Z := -40.0
 const DROP_H := 0.9
 
 static var current := "flat_walk"
+static var grade_deg := 30.0         # the climb courses' ramp: the eval sets it per body from C's climb formula (core/src/steer.c cp_steer_body)
 static var drop_h := DROP_H          # the ledge height of the drop course; the eval sets it from the body's leg length (the C safe fall is 1.5 leg lengths)
 
 static func lane_x(i: int, count: int) -> float:
@@ -46,6 +50,10 @@ static func height_of(name: String, x: float, z: float) -> float:
 			return BASE_H + ROUGH_AMP * (0.55 * sin(1.7 * x + 0.6) * cos(1.3 * z + 0.2) + 0.30 * sin(0.9 * z + 1.1 * x + 2.0) + 0.15 * sin(3.1 * z - 2.3 * x))
 		"drop":
 			return BASE_H + drop_h if z < DROP_Z else BASE_H
+		"climb_up", "climb_down":
+			return BASE_H + clampf((z - SLOPE_Z0) * tan(deg_to_rad(grade_deg)), 0.0, CLIMB_RISE)
+		"climb_side":
+			return BASE_H + (clampf(x, -12.0, 12.0) + 12.0) * tan(deg_to_rad(grade_deg))
 		_:
 			return BASE_H
 
@@ -69,6 +77,9 @@ static func go(x: float, z: float, r: float = 2.5, mx: int = 1500) -> Dictionary
 static func head_z(ticks: int) -> Dictionary:
 	return {"k": "head", "hx": 0, "hz": 32767, "ticks": ticks}
 
+static func head_xz(x: float, z: float, ticks: int) -> Dictionary:
+	return {"k": "head", "hx": int(round(x * 32767.0)), "hz": int(round(z * 32767.0)), "ticks": ticks}
+
 static func wait(ticks: int) -> Dictionary:
 	return {"k": "wait", "ticks": ticks}
 
@@ -89,6 +100,23 @@ static func course(name: String, x0: float) -> Array:
 			return [go(x0, 110.0, 3.0)]
 		"drop":
 			return [{"k": "tp", "x": x0, "z": DROP_Z - 9.0}, head_z(150)]       # steered by hand (a heading order): only then does C let a body walk off a ledge and fall
+		"turn90_walk", "turn90_run", "turn90_sprint":
+			return [head_z(45), head_xz(1.0, 0.0, 60), head_xz(0.0, 1.0, 60)]          # straight, a right-angle left, a right-angle right
+		"turn180_walk", "turn180_run", "turn180_sprint":
+			return [head_z(45), head_xz(0.0, -1.0, 70), head_z(60)]                      # straight, about-face, about-face
+		"zigzag_walk", "zigzag_run", "zigzag_sprint":
+			var zz: Array = []
+			for q in 5:
+				zz.append(head_xz(0.7071 if q % 2 == 0 else -0.7071, 0.7071, 28))        # 45 degrees either side, every 2.8 s
+			return zz
+		"climb_up":
+			return [{"k": "tp", "x": x0, "z": SLOPE_Z0 - 14.0}, head_z(150)]
+		"climb_down":
+			return [{"k": "tp", "x": x0, "z": SLOPE_Z0 + CLIMB_RISE / tan(deg_to_rad(grade_deg)) + 6.0}, wait(8), head_xz(0.0, -1.0, 150)]
+		"climb_side":
+			return [{"k": "tp", "x": x0 - 6.0, "z": 0.0}, head_xz(1.0, 0.0, 120)]       # across the fall line, uphill to the right
+		"dig":
+			return [wait(1000000)]       # the body stands; the eval drives the dig action itself (devtools/zoo/dig_probe.gd does the same)
 		"jump":
 			var j: Array = []
 			for q in 3:

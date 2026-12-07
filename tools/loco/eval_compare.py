@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare two movement eval runs: tools/loco/eval_compare.py <labelA> <labelB> [--eps 0.05] [--top 15]
 Prints markdown: totals per broken check (A, B), the cases that got newly broken, the cases that got fixed, and the plausibility
-change per course and per case (B against A; only cases present in both runs). A label is a directory under docs/evidence/loco/eval or a path.
+change per course and per case (B against A; only cases present in both runs). A label is a directory under docs/evidence/loco/movement-eval or a path.
 Python 3 standard library only."""
 import argparse
 import json
@@ -9,7 +9,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EVAL = os.path.join(HERE, "..", "..", "docs", "evidence", "loco", "eval")
+EVAL = os.path.join(HERE, "..", "..", "docs", "evidence", "loco", "movement-eval")
 CHECKS = ["foot_under", "foot_float", "foot_slide", "knee_flip", "overstretch", "legs_cross", "leg_in_body", "body_in_terrain",
           "accel_spike", "stalled", "far_from_core", "nan"]
 
