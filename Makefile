@@ -1139,3 +1139,4 @@ decisions-check:
 	python3 tools/decisions/check.py check
 decisions-check-test:
 	python3 tools/decisions/tests/test_check.py
+	python3 tools/decisions/tests/test_rule_cards.py
