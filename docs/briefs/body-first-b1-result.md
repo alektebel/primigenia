@@ -1,69 +1,92 @@
-# B1 result: the body leads in starts and stops
+# B1 result (second pass): the body leads in starts and stops
 
-Branch `anim/body-first-b1`. Tracker test M7.1. Visual only (nothing under `core/` changed). Default stays **off**; with **off** all 35 scorecard JSON files are byte-identical to the unmodified code (`cmp`, run before the change was committed).
+Branch `anim/body-first-b1`. Tracker test M7.1. Visual only (nothing under `core/` changed). Default **off**; with "off" all 35 scorecard JSON files are byte-identical to the unmodified code (`cmp`, after every change, last run on the final code).
 
-## What changed
-- `godot/locomotion/loco_gait.gd`: `Gait.body_first` ("off" | "soft" | "medium" | "firm"), `BODY_C` = c 2 / 3 / 4.
-- `godot/locomotion/loco_controller.gd` (`_bf_step`, constants `BF_*`):
-  - Per girdle (station): lag behind the C root along the heading, critically damped in the root's moving frame, omega = c sqrt(g_eff / h), g_eff = 9.81 game_k^2 (read live). No lag at a steady speed (a / omega^2 under acceleration a). Clamp 0.25 body length, counted (`bf_clamped`). A brace dip of the girdle height (underdamped, zeta 0.5).
-  - The pitch spring (the existing acceleration lean) in a transient: omega = c sqrt(g_eff / h_mean), zeta 0.25 (BF_PITCH_ZETA, starting value), driven by a quicker acceleration filter (0.06 s instead of 0.18 s) so it is released when the root stops. g_eff replaces g in the lean law.
-  - Foot targets: in a transient the touchdown aims at the capture point of the foot's girdle, x_girdle + v / omega0, measured from where the visible girdle is (it lags the root: behind in a start, ahead in a stop); weight = smoothstep(0.12, 0.25 g_eff) of the fore-aft acceleration, held 0.25 s. Starting values (BF_A_LO, BF_A_HI, BF_HOLD); the checks are the numbers below. The reach clip stays.
-  - Small accelerations (steady gaits) are cut off by the same smoothstep, so steady motion is today's.
-- `godot/devtools/tuning/option_defs.gd`: F10 option "body first" (movement), applied at once.
-- `godot/devtools/zoo/`: course `startstop` (run, stop, run, sprint, stop, back to start; `zoo_course.gd`; a step may carry `sprint`, `zoo.gd`), scenario `startstop` in `loco_score_core.gd` (not in the default list, so `make godot-loco-score` is unchanged) with new metrics `brake_steps`, `lag_frac`, `lag_clamp`, `foot_slip_transient_cm`, `settle_s`, `settle_loose_s`, `feet_settle_s`, `rock_back_deg`; env `LOCO_BODY=soft|medium|firm` for `loco_score.gd`.
-- `docs/research/b1_stop_sheet.gd`: the contact-sheet maker.
-- Not applied (today's behaviour kept): legless bodies (plan 2.7); the bf state is also off while a body has no legs. Radial, wings, flight, pivot: not specially handled (the model runs for any body with stations; only the mite (biped), hero, giant, trotter (quadrupeds) and hexapod were measured).
-- The girdle states are tracked per station, but only their mean moves the (rigid) trunk, so the two girdles do not separate; they differ only through their own height h. Not built: an early lift-off from a support check (plan 2.3 "when"), push-off behind for the hind feet other than through the lag.
+## What changed in this pass
+- **Strengths replace stiffness** (`Gait.BODY_V`, `loco_gait.gd`): the link is underdamped, omega = 3 sqrt(g_eff / h) (g_eff = 9.81 game_k^2). Starting values, checked by the `startstop` scenario (table below): subtle zeta 0.6, lag gain 3, pitch gain 1; clear zeta 0.3, lag gain 6.5, pitch gain 2; bold zeta 0.18, lag gain 9, pitch gain 3. Aim at "clear": hero trunk lag 5-8 % of body length on a stop (measured 6.2 %), pitch overshoot 3-5 deg (3.0 deg); "bold" about double (9.6 %, 6.4 deg). The lag gain is large because at the game's g_eff the physical a / omega^2 is only about 1 % of a 6.8 m body.
+- **Per-girdle states for real** (`_bf_step`): each station has its own lag and height offset (its own omega from its height). The trunk takes the mean lag, the height at the centre of mass and a pitch computed from the first and last station's height difference over their distance. Each station keeps its residual offset from that rigid fit in `_hip_loc` (so hips and shoulders do separate by their different heights; with two stations of similar height the residual is small, I did not measure it). A one-girdle body (the mite, a biped) has a pitch spring of its own, since it has no height difference. The old acceleration lean is handed over to the link while the acceleration is hard (gate), and is today's otherwise.
+- **Early lift-off from the support check** (plan 2.3 "when"), built and **only for quadrupeds**, only in a transient: the rearmost grounded foot of a girdle lifts when the girdle's capture point is more than 0.15 h beyond the front edge of its support, subject to at least half the feet staying down, at most once per 0.2 s per leg. The target of every foot in a transient is the capture point (as in the first pass). Not applied to bipeds (it made the mite slip 5-7 cm) or to the hexapod/centipede (it made centipede_gallop flip a knee): there brake steps are still clock-driven, and the mite's and hexapod's are the same as with "off".
+- Limits added because the first version flipped knees (hero steps): the lag is clamped to the smaller of 0.25 body length and 0.05 x lag gain x girdle height (counted as clamp binds, also in the table); each girdle's height offset to 0.125 x pitch gain x its height; the model fades out on slopes steeper than 0.08-0.18 (stairs, ramps keep today's motion).
+- Measurements now read the trunk, not the feet: `trunk_settle_s` (time from the C root at rest until the link's pitch is within 0.5 deg and its fore-aft offset within 0.5 % of body length), `rock_back_deg` (pitch excursion to the other side of rest after the braking peak, from the link), `trunk_pitch_peak_deg`, `trunk_lag_peak_frac`; new for starts `start_lean_deg` (largest pitch change in the first 0.4 s) and `start_hind_foot_m` (most backward position of a hind foot against the hind hips in the first 0.4 s); the old visible settle metrics stay in the JSONs. The stop event is now where the brake begins (speed under 0.9 of its peak), not under 0.5: the first pass counted too late and so reported trotter brake steps 0.
+- Options: F10 "body first": off / subtle / clear / bold. `LOCO_BODY=subtle|clear|bold` for the scorecard; `LOCO_LEGACY=1` runs at game_k 1.
+- Contact sheets: `docs/evidence/loco/b1/sheets/hero_compare.jpg`, `giant_compare.jpg`: rows off / subtle / clear / bold, 8 columns at the same instants from 2 ticks before the brake begins, side view, camera fixed to the C root, a red post stands on the C root so the lag shows. I looked at the hero sheet: off keeps a level trunk over the post; clear and bold show the trunk drifting ahead of the post, the nose and shoulders dipping with bent forelegs, and the trunk rising again after; subtle is between. The difference between off and clear is visible.
 
-## Numbers, course `startstop` (3 stops per body; table also in `docs/evidence/loco/b1/startstop-table.md`)
-| body | variant | brake_steps per stop (min) | lag_frac visible | lag model max | clamp binds | slip transient p95 cm | settle tight s | settle loose s | feet settle s | knee flip |
-|---|---|---|---|---|---|---|---|---|---|---|
-| mite | off | [2, 1, 2] (1) | 0.0786 | 0.0 | 0 | 2.21 | 1.911 | 1.578 | 1.656 | 0.0 |
-| mite | soft | [2, 1, 2] (1) | 0.0789 | 0.0221 | 0 | 0.32 | 2.189 | 1.578 | 1.767 | 0.0 |
-| mite | medium | [2, 1, 2] (1) | 0.0788 | 0.011 | 0 | 0.4 | 2.189 | 1.578 | 1.767 | 0.0 |
-| mite | firm | [2, 1, 2] (1) | 0.0788 | 0.0072 | 0 | 0.42 | 2.189 | 1.578 | 1.767 | 0.0 |
-| hero | off | [3, 4, 2] (2) | 0.1336 | 0.0 | 0 | 0.0 | 2.522 | 2.2 | 2.489 | 0.0014 |
-| hero | soft | [2, 4, 2] (2) | 0.1353 | 0.0298 | 0 | 0.0 | 2.445 | 1.767 | 2.489 | 0.0 |
-| hero | medium | [3, 4, 2] (2) | 0.1335 | 0.0146 | 0 | 0.0 | 2.445 | 1.778 | 2.489 | 0.0 |
-| hero | firm | [3, 4, 2] (2) | 0.1331 | 0.0086 | 0 | 0.0 | 2.456 | 1.778 | 2.489 | 0.0 |
-| giant | off | [3, 3, 2] (2) | 0.1229 | 0.0 | 0 | 0.0 | 2.211 | 1.245 | 1.533 | 0.0 |
-| giant | soft | [3, 3, 2] (2) | 0.125 | 0.0294 | 0 | 0.0 | 2.067 | 0.722 | 2.056 | 0.0 |
-| giant | medium | [3, 3, 2] (2) | 0.1222 | 0.0142 | 0 | 0.0 | 2.078 | 1.233 | 2.056 | 0.0 |
-| giant | firm | [3, 3, 2] (2) | 0.1217 | 0.0083 | 0 | 0.0 | 2.067 | 1.211 | 2.056 | 0.0 |
-| trotter | off | [0, 2, 0] (0) | 0.161 | 0.0 | 0 | 0.42 | 2.267 | 1.533 | 1.144 | 0.0 |
-| trotter | soft | [0, 2, 0] (0) | 0.1635 | 0.03 | 0 | 0.1 | 2.278 | 1.533 | 1.144 | 0.0 |
-| trotter | medium | [0, 2, 0] (0) | 0.1683 | 0.0149 | 0 | 0.2 | 2.278 | 1.533 | 1.144 | 0.0 |
-| trotter | firm | [0, 2, 0] (0) | 0.17 | 0.0088 | 0 | 0.19 | 2.278 | 1.544 | 1.144 | 0.0 |
-| hexapod | off | [3, 4, 3] (3) | 0.0462 | 0.0 | 0 | 13.78 | 0.967 | 0.733 | 0.522 | 0.0 |
-| hexapod | soft | [3, 4, 3] (3) | 0.0642 | 0.0285 | 0 | 15.04 | 0.933 | 0.656 | 0.522 | 0.0 |
-| hexapod | medium | [3, 3, 3] (3) | 0.0562 | 0.0143 | 0 | 13.04 | 0.933 | 0.656 | 0.522 | 0.0027 |
-| hexapod | firm | [3, 4, 3] (3) | 0.0524 | 0.0089 | 0 | 15.19 | 0.933 | 0.656 | 0.522 | 0.0 |
+## game_k
+The zoo's own world sets `Gait.game_k` from the C motion parameter every tick, so the earlier tables (and the "game_k 1" claim in my first note) were already at **game_k 2.16**, the game's value; `game_k` is in every JSON. The second table is game_k 1 (LOCO_LEGACY=1).
 
+## Numbers (3 stops per body; slip is the p95 of stances from 0.2 s before to 0.6 s after a stop or start)
+### game_k 2.16 (the zoo default, the game value)
 
-Definitions: brake_steps = touchdowns within 0.6 s after the brake begins (speed under half its peak) that land ahead of the mean front hip; lag_frac = max distance of the visible centre of mass from the C root's, over body length (so it includes today's balance shift: that is the whole "off" value); "lag model max" is the link's own lag; settle = time from the C root at rest until pitch and height stay within 0.3 deg / 0.4 % (tight) or 1 deg / 1 % (loose) of where they end; feet settle = last swinging foot after the C stop; slip transient = foot slip of stances that touch down from 0.2 s before to 0.6 s after a stop or start. Link period 2 pi / omega at c = 3: mite 0.37 s, trotter 0.62 s, hexapod 0.55 s, hero 0.87 s, giant 1.00 s (soft x1.5, firm x0.75).
+| body | variant | brake_steps per stop | trunk lag peak | trunk pitch peak deg | rock back deg | trunk settle s | visible lag_frac | slip transient p95 cm | start lean deg | hind foot min m | early lifts | knee flip |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| mite | off | [2, 2, 2] | 0.000 | 0.0 | 0.0 | 0.00 | 0.079 | 1.97 | 12.83 | -0.354 | 0 | 0.0 |
+| mite | subtle | [2, 2, 2] | 0.027 | 10.2 | 0.1 | 0.00 | 0.079 | 0.3 | 15.34 | -0.323 | 0 | 0.0 |
+| mite | clear | [2, 2, 2] | 0.068 | 14.7 | 1.2 | 0.00 | 0.088 | 0.22 | 24.77 | -0.326 | 0 | 0.0 |
+| mite | bold | [1, 2, 2] | 0.100 | 16.3 | 2.3 | 0.07 | 0.112 | 4.34 | 27.67 | -0.373 | 0 | 0.0 |
+| hero | off | [4, 5, 4] | 0.000 | 0.0 | 0.0 | 0.00 | 0.134 | 0.0 | 23.49 | -1.582 | 0 | 0.0014 |
+| hero | subtle | [4, 5, 4] | 0.025 | 6.6 | 0.4 | 0.02 | 0.129 | 0.0 | 20.63 | -0.717 | 19 | 0.0 |
+| hero | clear | [4, 4, 4] | 0.062 | 15.1 | 3.0 | 0.39 | 0.142 | 0.0 | 26.44 | -0.547 | 19 | 0.0 |
+| hero | bold | [4, 5, 4] | 0.096 | 21.9 | 6.4 | 0.59 | 0.153 | 0.0 | 29.29 | -0.605 | 17 | 0.0027 |
+| giant | off | [3, 5, 3] | 0.000 | 0.0 | 0.0 | 0.00 | 0.123 | 0.0 | 17.67 | -2.146 | 0 | 0.0 |
+| giant | subtle | [3, 5, 3] | 0.024 | 6.5 | 0.4 | 0.04 | 0.125 | 0.0 | 11.02 | -1.343 | 16 | 0.0 |
+| giant | clear | [3, 4, 3] | 0.063 | 15.2 | 3.1 | 0.44 | 0.147 | 0.0 | 17.81 | -0.577 | 18 | 0.0 |
+| giant | bold | [3, 5, 4] | 0.093 | 21.6 | 6.7 | 0.89 | 0.167 | 0.0 | 22.28 | -0.538 | 20 | 0.0041 |
+| trotter | off | [2, 2, 2] | 0.000 | 0.0 | 0.0 | 0.00 | 0.161 | 0.71 | 25.35 | -0.854 | 0 | 0.0 |
+| trotter | subtle | [2, 2, 2] | 0.027 | 6.8 | 0.3 | 0.01 | 0.165 | 1.6 | 24.22 | -0.842 | 6 | 0.0 |
+| trotter | clear | [2, 2, 2] | 0.068 | 15.3 | 2.4 | 0.23 | 0.166 | 9.62 | 28.03 | -0.892 | 2 | 0.0017 |
+| trotter | bold | [2, 2, 2] | 0.095 | 21.1 | 5.4 | 0.40 | 0.167 | 8.86 | 31.22 | -0.889 | 2 | 0.0034 |
+| hexapod | off | [5, 7, 5] | 0.000 | 0.0 | 0.0 | 0.00 | 0.046 | 14.25 | 18.93 | -0.748 | 0 | 0.0 |
+| hexapod | subtle | [5, 7, 5] | 0.027 | 4.5 | 0.2 | 0.00 | 0.079 | 13.54 | 9.78 | -0.789 | 0 | 0.0054 |
+| hexapod | clear | [5, 7, 5] | 0.064 | 9.9 | 1.4 | 0.03 | 0.106 | 18.49 | 13.9 | -0.732 | 0 | 0.0054 |
+| hexapod | bold | [5, 5, 5] | 0.089 | 15.6 | 3.0 | 0.16 | 0.134 | 18.07 | 17.77 | -0.75 | 0 | 0.0014 |
+
+### game_k 1 (LOCO_LEGACY=1: jog_k 1, accel 7, brake 7, grip 11.8)
+
+| body | variant | brake_steps per stop | trunk lag peak | trunk pitch peak deg | rock back deg | trunk settle s | visible lag_frac | slip transient p95 cm | start lean deg | hind foot min m | early lifts | knee flip |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| mite | off | [2, 2, 2] | 0.000 | 0.0 | 0.0 | 0.00 | 0.074 | 0.58 | 12.12 | -0.295 | 0 | 0.0 |
+| mite | subtle | [2, 2, 2] | 0.033 | 11.6 | 0.4 | 0.20 | 0.077 | 0.2 | 16.94 | -0.31 | 0 | 0.0 |
+| mite | clear | [2, 2, 2] | 0.072 | 14.4 | 2.1 | 0.52 | 0.079 | 0.36 | 23.8 | -0.303 | 0 | 0.0 |
+| mite | bold | [1, 2, 2] | 0.100 | 16.6 | 3.0 | 0.70 | 0.105 | 0.85 | 28.6 | -0.312 | 0 | 0.0 |
+| hero | off | [2, 3, 2] | 0.000 | 0.0 | 0.0 | 0.00 | 0.095 | 0.0 | 16.03 | -1.232 | 0 | 0.0 |
+| hero | subtle | [2, 2, 2] | 0.034 | 7.5 | 0.6 | 1.77 | 0.176 | 0.0 | 6.58 | -0.815 | 42 | 0.0014 |
+| hero | clear | [2, 2, 2] | 0.074 | 17.6 | 4.5 | 2.15 | 0.190 | 0.0 | 19.01 | -0.524 | 40 | 0.0014 |
+| hero | bold | [2, 2, 2] | 0.102 | 24.8 | 8.9 | 2.71 | 0.210 | 0.0 | 25.29 | -0.343 | 41 | 0.0109 |
+| giant | off | [2, 2, 2] | 0.000 | 0.0 | 0.0 | 0.00 | 0.128 | 0.0 | 16.0 | -1.159 | 0 | 0.0 |
+| giant | subtle | [1, 3, 1] | 0.034 | 7.4 | 0.6 | 1.78 | 0.162 | 0.0 | 6.81 | -0.935 | 35 | 0.0 |
+| giant | clear | [1, 3, 1] | 0.074 | 17.6 | 4.7 | 2.25 | 0.186 | 0.0 | 17.68 | -0.608 | 35 | 0.0 |
+| giant | bold | [1, 3, 1] | 0.102 | 25.3 | 9.3 | 2.91 | 0.209 | 0.0 | 24.17 | -0.482 | 34 | 0.011 |
+| trotter | off | [0, 2, 2] | 0.000 | 0.0 | 0.0 | 0.00 | 0.187 | 0.07 | 18.7 | -0.929 | 0 | 0.0 |
+| trotter | subtle | [0, 0, 2] | 0.034 | 7.5 | 0.4 | 1.56 | 0.149 | 2.73 | 13.17 | -0.917 | 8 | 0.0016 |
+| trotter | clear | [0, 0, 2] | 0.074 | 17.5 | 3.8 | 1.93 | 0.178 | 1.75 | 22.75 | -0.898 | 7 | 0.0032 |
+| trotter | bold | [0, 0, 2] | 0.102 | 24.9 | 6.8 | 2.31 | 0.169 | 7.58 | 30.5 | -0.854 | 7 | 0.0065 |
+| hexapod | off | [2, 4, 2] | 0.000 | 0.0 | 0.0 | 0.00 | 0.043 | 1.29 | 12.47 | -0.658 | 0 | 0.0027 |
+| hexapod | subtle | [2, 4, 2] | 0.034 | 5.0 | 0.2 | 1.57 | 0.076 | 0.08 | 6.26 | -0.655 | 0 | 0.0027 |
+| hexapod | clear | [2, 4, 2] | 0.073 | 11.7 | 2.1 | 1.89 | 0.107 | 0.04 | 12.93 | -0.563 | 0 | 0.0027 |
+| hexapod | bold | [2, 4, 2] | 0.101 | 19.1 | 4.4 | 2.09 | 0.135 | 0.38 | 21.16 | -0.495 | 0 | 0.0068 |
 
 ## Against the criteria
-- lag_frac <= 0.25: met (max 0.17); the clamp never bound.
-- brake_steps >= 1 for quadrupeds: met for hero and giant (also with off: 2 and 2); **not met for the trotter: 0 in two of three stops, all variants including off** (cause not investigated). The metric does not separate the variants from off.
-- foot_slip_transient p95 < 3 cm: met for the mite, hero, giant, trotter; **not met for the hexapod (13-15 cm; 13.8 already with off)**.
-- knee flips 0: mostly 0; hexapod medium 0.0027 and hero off 0.0014 on this course; see the scorecard regression below.
-- Settle after a stop, giant > hero > mite: **not met**. Tight: mite 1.9-2.2, hero 2.4-2.5, giant 2.1-2.2 (giant under hero in every variant). Loose: mite 1.58, hero 1.77-1.78, giant 0.72-1.23. The link period does order them (0.37 / 0.87 / 1.00 s) but the measured settling is dominated by the feet re-homing after a stop and by the smaller pitch amplitude of the giant; I did not retune the metric or the constants to change that.
-- The visible effect is small at the plan's constants: the link lag is 1-3 % of the body length; the pitch released after the stop overshoots by about 0.5-1 deg for hero and giant (`rock_back_deg`; its value for the mite and trotter, 6-8 deg, is noise from feet re-homing, I do not trust that metric). "Rocks back once" is therefore weak; the contact sheets are in `docs/evidence/loco/b1/sheets/` (hero and giant, side view, 8 frames of 0.13 s from just before the brake, one sheet per variant). Judge by eye; the main difference between off and on is that the nose-down pitch (about -19 deg at 7 m/s in off, -13 deg on) is released as soon as the root stops instead of 0.2-0.3 s later.
+- Trunk settle order giant > hero > mite: **holds** for subtle, clear and bold at game_k 2.16 (clear 0.44 / 0.39 / 0.00 s, bold 0.89 / 0.59 / 0.07) and at game_k 1 (clear 2.2 / 2.2 / 0.5; hero and giant are within 0.1 s there: 2.155 against 2.245). The mite is 0 because its link is fast and its overshoot is under the band at rest.
+- lag_frac (visible, includes today's balance shift) <= 0.25: met everywhere (max 0.21, giant bold at game_k 1). The link's own lag peaks at 2.5-3 % subtle, 6-7.5 % clear, 9-10 % bold.
+- Rock back: clear 2.3-3.2 deg for the quadrupeds (hero 3.0; the mite 1.3, hexapod 1.4: under the 3-5 aim), bold 5-6.6.
+- brake_steps >= 1: met for every body and variant at game_k 2.16. The metric still does not separate the variants from off: with early lifts hero is 4 / 4 / 4 against off 4 / 5 / 4. **Brake steps are still largely clock-driven**: only 17-20 early lifts occur in the hero's whole course.
+- Trotter 0 brake steps (item 5), cause: in the first pass the window started when the speed fell under half its peak, after the feet had already landed; a trotter brakes in about 0.4 s. With the window from the brake start it has 2 per stop at game_k 2.16 (off included). At game_k 1 it is still 0 in the first stops, also for off: the front feet land just before the brake starts and stay planted for the whole stop (a trot has only two feet down, so the support check may not lift one either); the next front touchdown is 1.2 s later. That is the clock, not the metric. I changed the metric window; nothing in "off".
+- foot slip in the transient window < 3 cm: met except **trotter clear 9.6 and bold 8.9 cm (off 0.7)** at game_k 2.16 (the early lift is not the cause: without it 14 cm, without the capture-point target 5 cm; I think the lag shift against planted feet, not isolated); mite bold 4.3; giant/hero 0.0-0.7. **Known problem, pre-existing: hexapod 14 cm with off (13.5-18.5 with the strengths): not fixed here, kept from getting clearly worse except clear/bold 18 cm.**
+- Starts: the lean at the start is 20-29 deg for the hero (off 23), not clearly different; the hind foot's most backward position against the hips is 0.5-0.7 m for the hero against 1.6 m with off: the hind feet now land nearer the hips (less far behind), the opposite of "push off behind". The start is **not** convincingly improved; I did not work on it further.
 
-## Full scorecard (`docs/evidence/loco/score/b1-{off,soft,medium,firm}/`, 7 bodies x 5 scenarios)
-- `tools/loco/compare.py b1-off b1-<v>` (files `docs/evidence/loco/b1/compare-off-<v>.md`), improved/regressed of 618 metric comparisons: soft 125/84, medium 129/87, firm 129/88, the rest unchanged. Most changes are small and come from the starts, stops and turn ends inside these courses; I did not separate them from steady frames. Regressions are listed in those files; none is hidden or retuned.
-- Pass/fail verdicts of the canon checks (`docs/evidence/loco/b1/verdict-flips.md`): soft and medium flip none (86 failing checks, same as off). **firm: one regression, hero_steps knee_flip PASS -> FAIL (0.0014).**
+## Scorecard (7 bodies x 5 scenarios)
+- "off": byte-identical.
+- Canon pass/fail flips (`docs/evidence/loco/b1/verdict-flips.md`): subtle none, clear none (86 failing checks, same as off); **bold: hero_steps and centipede_climb knee_flip PASS -> FAIL**.
+- Metric comparisons (`compare-off-<v>.md`) improved/regressed: subtle 94/94, clear 81/97, bold 80/136; most are small changes at starts, stops and turn ends in those courses, not separated from steady frames.
 
 ## Suites
-- `make godot-loco-test`: `449 checks, 0 failures, 42.9 s`.
-- devtools suite (`run_devtools_tests.gd`): `devtools tests: 3982 checks, 0 failures` (after `make build/world_cli`; before it, 3 failures in test_feedback, exit 127, because the binary was missing).
-- `make test` not run (no C change).
+- `make godot-loco-test`: `449 checks, 0 failures, 44.5 s`.
+- devtools suite: `devtools tests: 3982 checks, 0 failures`.
 
 ## Not verified
-- Live F10 switching in the running game (the option is read every step and the options suite passes, but I did not drive F10 in a real session, and not at the game's game_k = 2.16; the zoo and scorecard run at game_k 1, where g_eff = g).
-- Hind feet pushing off behind at a start: there is no measurement of it; only the lag/capture-point mechanism is there.
-- Many-legged and radial bodies other than the hexapod; legless bodies are unchanged by design.
-- Hero and giant in the zoo look like the same body model at different sizes.
+- Live F10 switching in a real game session. The visible-effect judgement is from the contact sheets only (software GL), not from the game camera.
+- Bipeds, hexapod and radial bodies get the trunk link but not the early lift; flight, wings, legless untouched.
+- Whether pitch of 15-22 deg at a stop reads as too much; the owner picks.
 
 ## Try it
-`cd godot && godot --path . -- --zoo=hero,giant,mite,trotter --course=startstop`, then F10 > movement > "body first" (off / soft / medium / firm). Headless numbers: `LOCO_BODY=medium godot --headless --fixed-fps 30 --path godot --script res://devtools/zoo/loco_score.gd -- /tmp/out hero,giant startstop`.
+`cd godot && godot --path . -- --zoo=hero,giant,mite,trotter --course=startstop`, then F10 > movement > "body first" (off / subtle / clear / bold). Numbers: `LOCO_BODY=clear godot --headless --fixed-fps 30 --path godot --script res://devtools/zoo/loco_score.gd -- /tmp/out hero,giant startstop`.

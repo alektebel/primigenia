@@ -52,9 +52,16 @@ static func heavy(morph) -> bool:
 static var game_k := 1.0
 
 ## Body-first starts and stops (docs/briefs/body-first-b1.md, A215; tracker M7.1). "off" = today's motion (the default until the owner picks);
-## soft / medium / firm = link stiffness c 2 / 3 / 4 of the trunk spring omega_link = c sqrt(g_eff / h) (plan section 2.2, starting values).
-## Visual only. Read live every step, so the F10 option switches it at once.
-const BODY_C := {"soft": 2.0, "medium": 3.0, "firm": 4.0}
+## subtle / clear / bold = three strengths of the trunk link. Each has a damping ratio zeta of the link (underdamped, so the trunk overshoots and rocks
+## back) and a gain on the lag and on the pitch response. Starting values, checked by the `startstop` scorecard scenario (docs/evidence/loco/b1):
+## clear: the hero's trunk lags about 5-8 % of its length on a sprint stop and overshoots pitch by about 3-5 deg; bold about double; all inside the 0.25 clamp.
+## The link frequency is omega = BODY_OMEGA_C sqrt(g_eff / h) (plan section 2.2, c = 3). Visual only. Read live every step, so the F10 option switches it at once.
+const BODY_OMEGA_C := 3.0
+const BODY_V := {
+	"subtle": {"zeta": 0.6, "lag": 3.0, "pitch": 1.0},
+	"clear": {"zeta": 0.3, "lag": 6.5, "pitch": 2.0},
+	"bold": {"zeta": 0.18, "lag": 9.0, "pitch": 3.0},
+}
 static var body_first := "off"
 
 static func froude(speed: float, hip_height: float) -> float:

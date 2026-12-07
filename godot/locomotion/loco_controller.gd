@@ -62,9 +62,14 @@ const BF_LAG_MAX := 0.25        # A215.3: the visible body never lags the C root
 const BF_A_LO := 0.12           # fore-aft acceleration (share of g_eff) where the feet start to aim at the capture point...
 const BF_A_HI := 0.25           # ...and where they fully do. Steady gaits stay below it (acceleration noise and the walk-run change are about 0.05).
 const BF_HOLD := 0.25           # s: the capture-point aiming outlasts the acceleration, so the braking foot in the air keeps its target
-const BF_BRACE := 0.15          # share of girdle height the trunk dips under a hard fore-aft acceleration (brace); underdamped
-const BF_BRACE_ZETA := 0.5      # the brace rocks back once
-const BF_PITCH_ZETA := 0.25     # the pitch on the trunk link is underdamped (overshoot about 30 %), so a stop pitches forward and rocks back once; checked by the stop traces in docs/evidence/loco/b1
+const BF_BRACE := 0.15          # share of girdle height the trunk dips under a hard fore-aft acceleration (brace), times the variant's pitch gain
+const BF_PITCH_MAX := 0.45      # rad: largest nose-down target of the trunk link (today's lean clamps at 0.3; the bold strengths need the room)
+const BF_EARLY_MARGIN := 0.15   # plan 2.3: a foot lifts early when the girdle's capture point is this far (share of girdle height) beyond the front edge of its support
+const BF_DROP_MAX := 0.125      # starting value: a girdle dips or rises at most this share of its height per unit of the variant pitch gain (clear 0.25 h, bold 0.375 h) (hero steps knee flips with 0.45 rad); checked by knee_flip
+const BF_LAG_REACH := 0.05      # starting value: the lag also stays within this share of the girdle height per unit of the variant lag gain (clear 0.33 h); checked by the knee_flip verdicts of the scorecard
+const BF_SLOPE_LO := 0.08       # ground slope (rise per metre) where the trunk model starts to fade out...
+const BF_SLOPE_HI := 0.18       # ...and where it is off
+const BF_EARLY_GAP := 0.2       # s: a leg is asked to step early at most this often
 
 signal push_off(position: Vector3, strength: float)   # A54: a hind foot leaves the ground in a burst (dust)
 signal footfall(leg: int, position: Vector3)
@@ -150,7 +155,12 @@ var pivoting := false            # turning on the spot: stepping around, half th
 # --- body-first state (Gait.body_first != "off"): per girdle (station) lag behind the C root and height, one pitch
 var _bf_h := PackedFloat32Array()      # girdle height (mean rest height of the station's legs)
 var _bf_lag: Array = []                # Vector2 per station: lag behind the C root along the heading (m, + = behind), rate
-var _bf_dy: Array = []                 # Vector2 per station: height offset (m), rate
+var _bf_dy: Array = []                 # Vector2 per station: height offset (m), rate (the trunk pitch comes from the first and last station's)
+var _bf_pitch1 := Vector2.ZERO         # trunk pitch of a one-girdle body (a biped): it has no height difference to take it from
+var _bf_gate := 0.0                    # 0..1 instant: the acceleration is hard enough to move the trunk
+var _bf_slope := 0.0                   # trunk pitch from the link (rise per metre, + = nose up)
+var _bf_lagm := 0.0                    # mean fore-aft lag of the girdles (+ = behind the C root)
+var bf_early := 0                      # early lift-offs asked for by the support check
 var _bf_a := 0.0                       # fore-aft acceleration of the C root, light filter (m/s2)
 var _bf_trans := 0.0                   # 0..1 how much the feet aim at the capture point
 var _bf_on := false
@@ -266,6 +276,7 @@ func reset(pos: Vector3, yaw: float) -> void:
 	bf_lag_max = 0.0
 	bf_clamped = 0
 	bf_steps = 0
+	bf_early = 0
 	for k in range(_st_yaw.size()):
 		_st_yaw[k] = 0.0
 		_st_x[k] = 0.0
@@ -518,6 +529,32 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 				# else: keep the request, one forced lift per FORCE_GAP
 			else:
 				l.force = false
+			if _bf_on and _bf_trans > 0.3 and morph.plan == &"quadruped" and not in_window and not forced and speed > 0.4 and l.get("bf_t", -9.0) + BF_EARLY_GAP < time and frac > 0.3 * duty:
+				# B1, plan 2.3 "when": the girdle's capture point has left the front edge of its support: the rearmost grounded foot of that girdle steps now
+				var ks: int = m.station
+				var w0s: float = sqrt(G * gk * gk / maxf(_bf_h[ks], 1e-3))
+				var gps: Vector3 = p - Vector3(fwd.x, 0.0, fwd.z) * float((_bf_lag[ks] as Vector2).x)
+				var cps: Vector3 = gps + v / w0s
+				var d2 := Vector2(dir.x, dir.z)
+				var edge := -1e9
+				var rear := 1e9
+				for j in range(_legs.size()):
+					if morph.legs[j].station == ks and not _legs[j].swing:
+						var aj: float = Vector2(_legs[j].foot.x, _legs[j].foot.z).dot(d2)
+						edge = maxf(edge, aj)
+						rear = minf(rear, aj)
+				var ai: float = Vector2(l.foot.x, l.foot.z).dot(d2)
+				var down_e := 0
+				for j in range(_legs.size()):
+					if j != i and not _legs[j].swing:
+						down_e += 1
+				# the support check also keeps enough feet down (a trot has a flight phase, so the walking guard does not apply here)
+				if down_e >= need_stance and Vector2(cps.x, cps.z).dot(d2) - edge > BF_EARLY_MARGIN * _bf_h[ks] and ai <= rear + 1e-4:
+					in_window = true
+					want = true
+					l.theta = floor(l.theta) + duty
+					l.bf_t = time
+					l.bf_pend = true
 			if in_window and want and guard and not forced:
 				var down := 0
 				for j in range(_legs.size()):
@@ -535,6 +572,9 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 				l.phi = 0.0
 				l.lift = 0.0
 				l.u = 0.0
+				if l.get("bf_pend", false):
+					bf_early += 1
+					l.bf_pend = false
 				liftoff.emit(i, l.foot)
 				if _burst > 0.35 and morph.legs[i].station == 0:
 					push_off.emit(l.foot, _burst)
@@ -771,18 +811,18 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	_p.y = (_p.y + h * (drive * leg_axis_torque * morph.mass * G * (tq - _t_avg) / morph.inertia.x - wc * wc * _p.x)) / den
 	_p.x = clamp(_p.x + _p.y * h, -0.22, 0.22)
 	# --- 12. lean from acceleration, bank from turning
-	var a_fwd := lerpf(_acc.dot(fwd), _bf_a, _bf_trans) if _bf_on else _acc.dot(fwd)      # B1: in a transient the quicker filter, so the pitch is released when the root stops
+	var a_fwd := _acc.dot(fwd)
 	var lean_t := 0.0
 	match morph.plan:
-		&"upright_biped": lean_t = -0.8 * a_fwd / G
-		&"horizontal_biped": lean_t = -0.5 * a_fwd / G
+		&"upright_biped": lean_t = -0.8 * a_fwd / G * (1.0 - _bf_gate)      # B1: a hard acceleration is the trunk link's (the gate is 0 in steady gaits and with the model off)
+		&"horizontal_biped": lean_t = -0.5 * a_fwd / G * (1.0 - _bf_gate)
 		&"legless": lean_t = 0.0
 		_:
 			var wb: float = max(morph.body_length * 0.5, 0.1)
 			if morph.stations.size() >= 2:
 				wb = max(morph.stations[-1].z - morph.stations[0].z, 0.1)
 			# braking dips the nose (weight onto the front legs); launching leans into the stride (nose down too, less)
-			lean_t = -(LAUNCH_K if a_fwd > 0.0 else 0.6) * absf(a_fwd) * morph.com.y / (G * wb * (lerpf(1.0, gk * gk, _bf_trans) if _bf_on else 1.0))
+			lean_t = -(LAUNCH_K if a_fwd > 0.0 else 0.6) * absf(a_fwd) * morph.com.y / (G * wb) * (1.0 - _bf_gate)
 	lean_t -= Gait.run_lean(morph.plan, gait, fr) * _moving + BURST_LEAN * _burst
 	if _style != &"" and gait == &"gallop" and float(_sd.get("flex", 0.0)) > 0.0:
 		lean_t -= GALLOP_LEAN * smoothstep(0.8, 2.4, fr) * _moving      # A54: the bold gallop leans into the stride
@@ -790,17 +830,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	var bank_k: float = float(BANK_K.get(morph.plan, 0.35)) * bank_gain / 0.7
 	var bank_max: float = float(BANK_MAX.get(morph.plan, 0.2))
 	var bank_t: float = clamp(-atan(_speed_f * _yawrate / G) * bank_k, -bank_max, bank_max)
-	var w_lean: float = _omega * 0.4
-	if _bf_on:
-		# B1: the trunk rocks on its link: omega = c sqrt(g_eff / h) with the mean girdle height, so a big body sways longer
-		var hm := 0.0
-		for hk in _bf_h:
-			hm += hk
-		w_lean = lerpf(w_lean, float(Gait.BODY_C[Gait.body_first]) * sqrt(G * gk * gk / maxf(hm / maxf(float(_bf_h.size()), 1.0), 1e-3)), _bf_trans)
-	var z_lean: float = LEAN_ZETA if morph.plan == &"quadruped" else 1.0
-	if _bf_on:
-		z_lean = lerpf(z_lean, BF_PITCH_ZETA, _bf_trans)
-	_lean = _spring(_lean, lean_t, w_lean, z_lean, h)
+	_lean = _spring(_lean, lean_t, _omega * 0.4, LEAN_ZETA if morph.plan == &"quadruped" else 1.0, h)
 	_bank = _spring(_bank, bank_t, _omega * 0.4, 1.0, h)
 	# gait roll: each front foot, soon after touchdown (stance share 0..0.5), pulls the trunk toward its own side
 	var gr_t := 0.0
@@ -818,7 +848,7 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	var bmax: float = float(BANK_MAX.get(morph.plan, 0.2))
 	_gr = _spring(_gr, clampf(gr_t, -bmax - _bank.x, bmax - _bank.x), maxf(TAU * f_eff * 4.0, _omega), 0.9, h)
 	# --- 13. compose the body transform
-	var slope_b := b_o + _p.x + _lean.x
+	var slope_b := b_o + _p.x + _lean.x + (_bf_slope if _bf_on else 0.0)
 	if _style != &"":
 		var sd: Dictionary = _sd
 		slope_b += tan(float(sd.pitch) + float(sd.rock) * sin(TAU * phase)) * _moving
@@ -828,14 +858,26 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	var height: float = a_o + b_o * morph.com.z + _y.x - crouch * _ref_h
 	if legless:
 		height = _a.x
+	# B1: the trunk takes the girdles' mean lag and the height at the centre of mass; each girdle keeps its own offset from that in _hip_loc below
 	var bf_lag := 0.0
 	var bf_dy := 0.0
+	var bf_res_y := PackedFloat32Array()
+	var bf_res_l := PackedFloat32Array()
 	if _bf_on and not legless:
-		for k in range(_bf_lag.size()):
+		var nst := _bf_lag.size()
+		var zm := 0.0
+		for k in range(nst):
 			bf_lag += (_bf_lag[k] as Vector2).x
 			bf_dy += (_bf_dy[k] as Vector2).x
-		bf_lag /= float(_bf_lag.size())
-		bf_dy /= float(_bf_dy.size())
+			zm += float(morph.stations[k].z)
+		bf_lag /= float(nst)
+		bf_dy /= float(nst)
+		zm /= float(nst)
+		if nst >= 2:
+			bf_dy += _bf_slope * (morph.com.z - zm)
+		for k in range(nst):
+			bf_res_l.append((_bf_lag[k] as Vector2).x - bf_lag)
+			bf_res_y.append((_bf_dy[k] as Vector2).x - (bf_dy + (_bf_slope * (float(morph.stations[k].z) - morph.com.z) if nst >= 2 else 0.0)))
 	var origin: Vector3 = p + left * (_sx.x - morph.com.y * sin(_bank.x) * 0.5) + fwd * (_sz.x - bf_lag) + Vector3.UP * (height + bf_dy)
 	var rot := Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, roll)
 	var root := Transform3D(basis, origin) * Transform3D(Basis(), piv) * Transform3D(rot, Vector3.ZERO) * Transform3D(Basis(), -piv)
@@ -878,6 +920,8 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 		var zs: float = morph.stations[ms.station].z
 		var dloc: Vector3 = Basis(Vector3.UP, _st_yaw[ms.station]) * (ms.hip - Vector3(0.0, 0.0, zs))
 		_hip_loc[i] = Vector3(_st_x[ms.station], _flex_y(zs), zs) + dloc
+		if not bf_res_y.is_empty():
+			_hip_loc[i] = (_hip_loc[i] as Vector3) + Vector3(0.0, bf_res_y[ms.station], -bf_res_l[ms.station])
 	# --- 14. legs must reach: pull the body down, lift a foot that cannot
 	var drop := 0.0
 	for i in range(_legs.size()):
@@ -963,55 +1007,94 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 		"tail": {"pitch": _tail_p.x, "yaw": _tail_y.x},
 		"wave": {"amp": wave_amp, "phase": _wave_phase, "waves": 1.5},
 		"com": root * morph.com, "gait": gait, "froude": fr, "duty": duty,
-		"cadence": cadence, "stride": stride, "speed": _speed_f, "body_first": _bf_on, "bf_lag": bf_lag,
+		"cadence": cadence, "stride": stride, "speed": _speed_f, "body_first": _bf_on, "bf_lag": bf_lag, "bf_pitch": _bf_slope,
 		"pitch": pitch, "roll": roll, "bounce": _y.x,
 	}
 
 func _bf_zero() -> void:
 	_bf_on = false
 	_bf_a = 0.0
+	_bf_gate = 0.0
+	_bf_slope = 0.0
+	_bf_lagm = 0.0
+	_bf_pitch1 = Vector2.ZERO
 	_bf_trans = 0.0
 	bf_lag_frac = 0.0
 	for k in range(_bf_lag.size()):
 		_bf_lag[k] = Vector2.ZERO
 		_bf_dy[k] = Vector2.ZERO
 
-## Body-first trunk state (B1, A215): every girdle follows the C root through a critically damped link in the root's moving frame
-## (omega = c sqrt(g_eff / h_girdle); no lag at a steady speed, a / omega^2 under acceleration a), plus a brace dip of its height.
-## The lag is clamped to BF_LAG_MAX body lengths (the clamp is counted). `_bf_trans` says how far the feet should aim at the capture point.
+## Body-first trunk state (B1, A215): every girdle (station) follows the C root through an underdamped link in the root's moving frame
+## (omega = BODY_OMEGA_C sqrt(g_eff / h_girdle), damping ratio and gains from Gait.BODY_V): no lag at a steady speed, gain x a / omega^2 under
+## acceleration a, and an overshoot when it stops. Each girdle also has its own height offset: the lean law's target (nose down under hard
+## acceleration, brake or launch) times its distance from the centre of mass, so the trunk pitch is the height difference of the first and last
+## girdle over their distance. A one-girdle body (a biped) has a pitch spring of its own. The lag is clamped to BF_LAG_MAX body lengths (counted).
+## `_bf_trans` says how far the feet aim at the capture point (held 0.25 s); `_bf_gate` is the instant version that hands the lean to the link.
 func _bf_step(h: float, fwd: Vector3, a_raw: Vector3, settle: bool) -> void:
-	var c: float = float(Gait.BODY_C.get(Gait.body_first, 0.0))
-	if c <= 0.0 or _legs.is_empty() or settle:
+	var v_set: Dictionary = Gait.BODY_V.get(Gait.body_first, {})
+	if v_set.is_empty() or _legs.is_empty() or settle:
 		if _bf_on or _bf_trans > 0.0:
 			_bf_zero()
 		return
 	_bf_on = true
+	var zeta: float = float(v_set.zeta)
+	var g_lag: float = float(v_set.lag)
+	var g_pitch: float = float(v_set.pitch)
 	var gk: float = Gait.game_k
 	var g_eff: float = G * gk * gk
 	_bf_a = lerpf(_bf_a, a_raw.dot(fwd), _lp(0.06, h))
-	var lim: float = BF_LAG_MAX * maxf(morph.body_length, 0.1)
-	# only a hard acceleration moves the trunk on its link: the small accelerations of a steady gait (noise, the walk-run change) are cut off,
-	# so steady walking and running stay exactly today's
-	var a_g: float = _bf_a * smoothstep(BF_A_LO * g_eff, BF_A_HI * g_eff, absf(_bf_a))
+	var h_min := 1e9
+	for hk in _bf_h:
+		h_min = minf(h_min, hk)
+	var lim: float = minf(BF_LAG_MAX * maxf(morph.body_length, 0.1), BF_LAG_REACH * g_lag * h_min)      # and never more than the stance legs can follow (hero steps knee flips, first try)
+	# only a hard acceleration moves the trunk: the small accelerations of a steady gait (noise, the walk-run change) are cut off
+	_bf_gate = smoothstep(BF_A_LO * g_eff, BF_A_HI * g_eff, absf(_bf_a))
+	# level ground only: on a slope or stairs the legs are already at their reach and the trunk offsets made the knees flip (hero steps, first try), so the model fades out
+	_bf_gate *= 1.0 - smoothstep(BF_SLOPE_LO, BF_SLOPE_HI, Vector2(_slope_f, _slope_l).length())
+	var a_g: float = _bf_a * _bf_gate
+	# the nose-down target of the pitch (today's lean law with g_eff, times the gain)
+	var th_t := 0.0
+	match morph.plan:
+		&"upright_biped": th_t = -0.8 * a_g / g_eff
+		&"horizontal_biped": th_t = -0.5 * a_g / g_eff
+		_:
+			var wb: float = max(morph.body_length * 0.5, 0.1)
+			if morph.stations.size() >= 2:
+				wb = max(float(morph.stations[-1].z) - float(morph.stations[0].z), 0.1)
+			th_t = -(LAUNCH_K if a_g > 0.0 else 0.6) * absf(a_g) * morph.com.y / (g_eff * wb)
+	th_t = clampf(th_t * g_pitch, -BF_PITCH_MAX, 0.25)
+	var nst := _bf_lag.size()
 	var worst := 0.0
 	var bound := false
-	for k in range(_bf_lag.size()):
-		var w: float = c * sqrt(g_eff / maxf(_bf_h[k], 1e-3))
-		var s: Vector2 = _spring(_bf_lag[k], a_g / (w * w), w, 1.0, h)
+	var lag_sum := 0.0
+	for k in range(nst):
+		var w: float = Gait.BODY_OMEGA_C * sqrt(g_eff / maxf(_bf_h[k], 1e-3))
+		var s: Vector2 = _spring(_bf_lag[k], g_lag * a_g / (w * w), w, zeta, h)
 		if absf(s.x) > lim:
 			s = Vector2(clampf(s.x, -lim, lim), 0.0)
 			bound = true
 		_bf_lag[k] = s
 		worst = maxf(worst, absf(s.x))
-		var dip: float = -BF_BRACE * _bf_h[k] * minf(absf(a_g) / g_eff, 0.6)
-		_bf_dy[k] = _spring(_bf_dy[k], dip, w, BF_BRACE_ZETA, h)
+		lag_sum += s.x
+		var dz: float = float(morph.stations[k].z) - morph.com.z
+		var dip: float = -BF_BRACE * g_pitch * _bf_h[k] * minf(absf(a_g) / g_eff, 0.6)
+		var dy_t: float = clampf(th_t * dz, -BF_DROP_MAX * g_pitch * _bf_h[k], BF_DROP_MAX * g_pitch * _bf_h[k]) if nst >= 2 else 0.0      # a girdle never moves more than this share of its height
+		_bf_dy[k] = _spring(_bf_dy[k], clampf(dip + dy_t, -BF_DROP_MAX * g_pitch * _bf_h[k], BF_DROP_MAX * g_pitch * _bf_h[k]), w, zeta, h)
+	_bf_lagm = lag_sum / float(maxi(nst, 1))
+	if nst >= 2:
+		var z0: float = float(morph.stations[0].z)
+		var z1: float = float(morph.stations[nst - 1].z)
+		_bf_slope = ((_bf_dy[nst - 1] as Vector2).x - (_bf_dy[0] as Vector2).x) / maxf(z1 - z0, 0.1)
+	else:
+		var hm: float = _bf_h[0] if nst > 0 else _ref_h
+		_bf_pitch1 = _spring(_bf_pitch1, th_t, Gait.BODY_OMEGA_C * sqrt(g_eff / maxf(hm, 1e-3)), zeta, h)
+		_bf_slope = _bf_pitch1.x
 	bf_lag_frac = worst / maxf(morph.body_length, 0.1)
 	bf_lag_max = maxf(bf_lag_max, bf_lag_frac)
 	bf_steps += 1
 	if bound:
 		bf_clamped += 1
-	var tr: float = smoothstep(BF_A_LO * g_eff, BF_A_HI * g_eff, absf(_bf_a))
-	_bf_trans = maxf(tr, _bf_trans * exp(-h / BF_HOLD))
+	_bf_trans = maxf(_bf_gate, _bf_trans * exp(-h / BF_HOLD))
 	if _bf_trans < 0.01:
 		_bf_trans = 0.0
 

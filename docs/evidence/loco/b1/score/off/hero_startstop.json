@@ -7,11 +7,11 @@
     "back_slope_deg": -2.42,
     "body_pitch_deg": -9.8,
     "brake_steps": {
-      "min": 2,
+      "min": 4,
       "per_stop": [
-        3,
         4,
-        2
+        5,
+        4
       ]
     },
     "cadence_hz": 2.07,
@@ -45,7 +45,7 @@
     "foot_slip_transient_cm": {
       "mean": 0.0,
       "p95": 0.0,
-      "stances": 40
+      "stances": 53
     },
     "foot_spacing_ratio": 0.7844,
     "footfall": {
@@ -194,6 +194,7 @@
       "walk": 0.5075
     },
     "gait_symmetry": 1.596,
+    "game_k": 2.16,
     "ground_slope_deg": 0.0,
     "head_pitch_deg": {
       "mean": 1.54,
@@ -206,6 +207,7 @@
     "knee_flip_frac": 0.0014,
     "lag_clamp": {
       "binding_substeps": 0,
+      "early_lifts": 0,
       "model_max_frac": 0.0,
       "substeps_on": 0
     },
@@ -254,11 +256,11 @@
     "pivot_frac": 0.0,
     "pivot_frac_of_turns": null,
     "rock_back_deg": {
-      "mean": 0.88,
+      "mean": 0.0,
       "per_stop": [
-        1.29,
-        1.01,
-        0.35
+        0.0,
+        0.0,
+        0.0
       ]
     },
     "roll_plant_lag": 0.274,
@@ -283,12 +285,52 @@
     "speed_mean_mps": 11.6449,
     "stall_frac": 0.0,
     "stall_state_frac": 0.0,
+    "start_hind_foot_m": {
+      "min": -1.582,
+      "per_start": [
+        -1.582,
+        -1.327,
+        -1.533
+      ]
+    },
+    "start_lean_deg": {
+      "mean": 23.49,
+      "per_start": [
+        24.44,
+        19.97,
+        26.07
+      ]
+    },
     "steep_slope_deg": null,
     "stride_len_m": 5.525,
     "stuck_frac": 0.0,
     "torso_bob_cm": 25.89,
     "torso_bob_frac": 0.1806,
-    "torso_roll_deg": 2.62
+    "torso_roll_deg": 2.62,
+    "trunk_lag_peak_frac": {
+      "mean": 0.0,
+      "per_stop": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "trunk_pitch_peak_deg": {
+      "mean": 0.0,
+      "per_stop": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "trunk_settle_s": {
+      "mean": 0.0,
+      "per_stop": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
   },
   "reasons": {
     "min_turn_radius_m": "no frames with speed > 1 m/s and yaw rate > 0.1 rad/s (no turn in this scenario)",

@@ -18,7 +18,7 @@ func _run() -> void:
 		load("res://locomotion/loco_gait.gd").gallop_look = OS.get_environment("LOCO_GALLOP")
 	if OS.get_environment("LOCO_GAIT") == "today":     # A/B: the pre-port gait rules (F10 option gait: today)
 		load("res://locomotion/loco_gait.gd").froude_mode = false
-	if OS.get_environment("LOCO_BODY") in ["soft", "medium", "firm"]:     # B1: body-first starts and stops (F10 option body first); unset = off
+	if OS.get_environment("LOCO_BODY") in ["subtle", "clear", "bold"]:     # B1: body-first starts and stops (F10 option body first); unset = off
 		load("res://locomotion/loco_gait.gd").body_first = OS.get_environment("LOCO_BODY")
 	var args := OS.get_cmdline_user_args()
 	var out_dir: String = args[0] if args.size() > 0 else "/tmp/loco-score"

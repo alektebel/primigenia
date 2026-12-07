@@ -7,11 +7,11 @@
     "back_slope_deg": -0.82,
     "body_pitch_deg": -6.12,
     "brake_steps": {
-      "min": 3,
+      "min": 5,
       "per_stop": [
-        3,
-        4,
-        3
+        5,
+        7,
+        5
       ]
     },
     "cadence_hz": 3.044,
@@ -45,9 +45,9 @@
       "stances": 400
     },
     "foot_slip_transient_cm": {
-      "mean": 3.0,
-      "p95": 13.78,
-      "stances": 84
+      "mean": 3.23,
+      "p95": 14.25,
+      "stances": 105
     },
     "foot_spacing_ratio": 0.3195,
     "footfall": {
@@ -201,6 +201,7 @@
       "tripod": 1.0
     },
     "gait_symmetry": 1.037,
+    "game_k": 2.16,
     "ground_slope_deg": 0.0,
     "head_pitch_deg": {
       "mean": 0.71,
@@ -213,6 +214,7 @@
     "knee_flip_frac": 0.0,
     "lag_clamp": {
       "binding_substeps": 0,
+      "early_lifts": 0,
       "model_max_frac": 0.0,
       "substeps_on": 0
     },
@@ -304,12 +306,52 @@
     "speed_mean_mps": 7.9011,
     "stall_frac": 0.0,
     "stall_state_frac": 0.0,
+    "start_hind_foot_m": {
+      "min": -0.748,
+      "per_start": [
+        -0.748,
+        -0.602,
+        -0.64
+      ]
+    },
+    "start_lean_deg": {
+      "mean": 18.93,
+      "per_start": [
+        18.98,
+        20.08,
+        17.73
+      ]
+    },
     "steep_slope_deg": null,
     "stride_len_m": 2.335,
     "stuck_frac": 0.0,
     "torso_bob_cm": 14.59,
     "torso_bob_frac": 0.2943,
-    "torso_roll_deg": 2.09
+    "torso_roll_deg": 2.09,
+    "trunk_lag_peak_frac": {
+      "mean": 0.0,
+      "per_stop": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "trunk_pitch_peak_deg": {
+      "mean": 0.0,
+      "per_stop": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "trunk_settle_s": {
+      "mean": 0.0,
+      "per_stop": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
   },
   "reasons": {
     "min_turn_radius_m": "no frames with speed > 1 m/s and yaw rate > 0.1 rad/s (no turn in this scenario)",

@@ -127,7 +127,7 @@ static func run_case(parent: Node, body: String, scenario: String, ticks_overrid
 	var n_ticks: int = ticks_override if ticks_override > 0 else int(cfg.ticks)
 	var legs := _legs(host)
 	var rec := {"states": [], "speed": [], "omega": [], "grade": [], "contact": [], "foot": [], "hip": [], "root": [],
-		"root_basis": [], "head_v": [], "gait": [], "verb": [], "flip": [], "pen": [], "cpos": [], "cyaw": [], "com": []}
+		"root_basis": [], "head_v": [], "gait": [], "verb": [], "flip": [], "pen": [], "cpos": [], "cyaw": [], "com": [], "bfp": [], "bfl": [], "gk": []}
 	var dt := 1.0 / FPS
 	for t in WARMUP_TICKS + n_ticks:
 		z.step_ticks(1)
@@ -141,6 +141,9 @@ static func run_case(parent: Node, body: String, scenario: String, ticks_overrid
 			rec.cpos.append(s.pos)
 			rec.cyaw.append(float(s.yaw))
 			rec.com.append(host.driver.controller.pose.com)
+			rec.bfp.append(float(host.driver.controller.pose.get("bf_pitch", 0.0)))
+			rec.bfl.append(float(host.driver.controller.pose.get("bf_lag", 0.0)))
+			rec.gk.append(float(load("res://locomotion/loco_gait.gd").game_k))
 	last_rec = rec
 	var out := analyse(rec, legs, r)
 	if bool(cfg.get("transient", false)) and not legs.is_empty():
@@ -682,7 +685,7 @@ static func analyse(rec: Dictionary, legs: Array, r: Dictionary) -> Dictionary:
 
 
 # ---- B1 transient metrics (starts and stops) ----------------------------------------------------------
-## Stop = the C speed falls under half its peak since it passed 1.5 m/s (the brake begins); start = the C speed leaves MOVING_SPEED after >= 10 frames at rest.
+## Stop = the C speed falls under 0.9 of its peak since it passed 1.5 m/s (the brake begins; it was 0.5 in the first pass, which counted late); start = the C speed leaves MOVING_SPEED after >= 10 frames at rest.
 ## brake_steps: touchdowns within 0.6 s after the stop event whose foot lands ahead of the front girdle (mean front hip, along the heading); per stop, min over stops.
 ## lag_frac: max over frames of the horizontal distance between the visible centre of mass and the C root's (its position + the rest centre of mass), over the body length.
 ## foot_slip_transient: slip (as foot_slip_cm) of the complete stances that touch down from 0.2 s before a stop or start to 0.6 s after it.
@@ -711,7 +714,7 @@ static func transient(rec: Dictionary, legs: Array, ctrl) -> Dictionary:
 				peak = sp
 		else:
 			peak = maxf(peak, sp)
-			if sp < 0.5 * peak:
+			if sp < 0.9 * peak:
 				stops.append(i)
 				armed = false
 				spent = true
@@ -757,7 +760,8 @@ static func transient(rec: Dictionary, legs: Array, ctrl) -> Dictionary:
 		var want: Vector3 = (rec.cpos[i] as Vector3) + Basis(Vector3.UP, float(rec.cyaw[i])) * com_h
 		lag = maxf(lag, _hz((rec.com[i] as Vector3) - want).length())
 	m["lag_frac"] = _r(lag / body_len)
-	m["lag_clamp"] = {"binding_substeps": int(ctrl.bf_clamped), "substeps_on": int(ctrl.bf_steps), "model_max_frac": _r(float(ctrl.bf_lag_max))}
+	m["lag_clamp"] = {"binding_substeps": int(ctrl.bf_clamped), "substeps_on": int(ctrl.bf_steps), "model_max_frac": _r(float(ctrl.bf_lag_max)), "early_lifts": int(ctrl.bf_early)}
+	m["game_k"] = _r(float(rec.gk[n - 1]), 3) if n > 0 else null
 	# slip in the transient windows
 	var wins := []
 	for ev in stops:
@@ -835,9 +839,78 @@ static func transient(rec: Dictionary, legs: Array, ctrl) -> Dictionary:
 		settles_loose.append(_r(float(last_loose + 1) * dt, 3))
 		rocks.append(_r(rock, 2))
 		step_ends.append(_r(float(last_foot + 1) * dt, 3))
+	# the trunk's own state (the link: pitch and fore-aft offset), measured apart from the feet. Nose-up pitch is positive.
+	var tr_settle := []
+	var tr_rock := []
+	var tr_pitch_peak := []
+	var tr_lag_peak := []
+	for ev in stops:
+		var c1 := -1
+		for i in range(ev, n):
+			if float(rec.speed[i]) <= MOVING_SPEED:
+				c1 = i
+				break
+		if c1 < 0:
+			continue
+		var e1 := c1
+		while e1 < n and e1 - c1 < 120 and float(rec.speed[e1]) <= MOVING_SPEED:
+			e1 += 1
+		var lastt := -1
+		var rk := 0.0
+		var pk := 0.0
+		var lg := 0.0
+		var pk_i: int = ev
+		for i in range(ev, e1):
+			var pd0: float = rad_to_deg(atan(float(rec.bfp[i])))
+			if absf(pd0) > pk:
+				pk = absf(pd0)
+				pk_i = i
+		var sgn: float = signf(rad_to_deg(atan(float(rec.bfp[pk_i]))))      # the braking pitch has a sign (nose down for a quadruped, nose up for a biped)
+		for i in range(ev, e1):
+			var pd: float = rad_to_deg(atan(float(rec.bfp[i])))
+			var lf: float = absf(float(rec.bfl[i])) / body_len
+			lg = maxf(lg, lf)
+			if i > pk_i:
+				rk = maxf(rk, -sgn * pd)      # the rock back: the excursion to the other side of rest
+			if i >= c1 and (absf(pd) > 0.5 or lf > 0.005):
+				lastt = i - c1
+		tr_settle.append(_r(float(lastt + 1) * dt, 3))
+		tr_rock.append(_r(rk, 2))
+		tr_pitch_peak.append(_r(pk, 2))
+		tr_lag_peak.append(_r(lg, 4))
+	m["trunk_settle_s"] = {"mean": _r(_mean(tr_settle), 3), "per_stop": tr_settle} if not tr_settle.is_empty() else null
+	m["rock_back_deg"] = {"mean": _r(_mean(tr_rock), 2), "per_stop": tr_rock} if not tr_rock.is_empty() else null
+	m["trunk_pitch_peak_deg"] = {"mean": _r(_mean(tr_pitch_peak), 2), "per_stop": tr_pitch_peak} if not tr_pitch_peak.is_empty() else null
+	m["trunk_lag_peak_frac"] = {"mean": _r(_mean(tr_lag_peak), 4), "per_stop": tr_lag_peak} if not tr_lag_peak.is_empty() else null
+	# starts: the body's lean and the hind feet against the hind hips in the first 0.4 s (12 frames) after the C root leaves rest
+	var lean_st := []
+	var hind_st := []
+	var hind_ids := []
+	for j in nl:
+		if legs[j].pair == pids[0]:
+			hind_ids.append(j)
+	for ev in starts:
+		if ev + 12 >= n or ev < 2:
+			continue
+		var p0 := rad_to_deg(asin(clampf((rec.root_basis[ev - 1] as Basis).z.y, -1.0, 1.0)))
+		var mxl := 0.0
+		var mnh := 1e9
+		for i in range(ev, ev + 13):
+			var pi_ := rad_to_deg(asin(clampf((rec.root_basis[i] as Basis).z.y, -1.0, 1.0)))
+			mxl = maxf(mxl, p0 - pi_)      # nose down is positive here
+			var hd2: Vector3 = _hz((rec.root_basis[i] as Basis).z).normalized()
+			var hh := Vector3.ZERO
+			for k in hind_ids:
+				hh += rec.hip[i][k]
+			hh /= float(hind_ids.size())
+			for k in hind_ids:
+				mnh = minf(mnh, hd2.dot(_hz((rec.foot[i][k] as Vector3) - hh)))
+		lean_st.append(_r(mxl, 2))
+		hind_st.append(_r(mnh, 3))
+	m["start_lean_deg"] = {"mean": _r(_mean(lean_st), 2), "per_start": lean_st} if not lean_st.is_empty() else null
+	m["start_hind_foot_m"] = {"min": _r(hind_st.min(), 3), "per_start": hind_st} if not hind_st.is_empty() else null
 	m["settle_s"] = {"mean": _r(_mean(settles), 3), "per_stop": settles} if not settles.is_empty() else null
 	m["settle_loose_s"] = {"mean": _r(_mean(settles_loose), 3), "per_stop": settles_loose} if not settles_loose.is_empty() else null
-	m["rock_back_deg"] = {"mean": _r(_mean(rocks), 2), "per_stop": rocks} if not rocks.is_empty() else null
 	m["feet_settle_s"] = {"mean": _r(_mean(step_ends), 3), "per_stop": step_ends} if not step_ends.is_empty() else null
 	return m
 

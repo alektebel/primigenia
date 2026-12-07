@@ -1,18 +1,19 @@
 # Canon section 5 verdicts: variant against off (pass/fail flips of the scorecard checks, 35 cases)
 
-## soft: checks failing 86 (off 86)
+## subtle: checks failing 86 (off 86)
 
-| case | check | off | soft |
+| case | check | off | subtle |
 |---|---|---|---|
 
-## medium: checks failing 86 (off 86)
+## clear: checks failing 86 (off 86)
 
-| case | check | off | medium |
+| case | check | off | clear |
 |---|---|---|---|
 
-## firm: checks failing 87 (off 86)
+## bold: checks failing 88 (off 86)
 
-| case | check | off | firm |
+| case | check | off | bold |
 |---|---|---|---|
-| hero_steps | knee_flip | PASS 0.0 | FAIL 0.0014 |
+| centipede_climb | knee_flip | PASS 0.0 | FAIL 0.0014 |
+| hero_steps | knee_flip | PASS 0.0 | FAIL 0.0072 |
 
