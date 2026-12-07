@@ -399,6 +399,7 @@ func sections(page := 0) -> Dictionary:
 	live.append("LIVE (measured from the C state)")
 	var w = windup_ms_now()
 	live.append("windup_ms  %s   chosen %d ms (L)%s" % [_ms(w), foe_ms(), _ok(w, null, foe_ms())])
+	live.append("foe bite damage   x%.2f of your own bite (read from C, A223)" % float(CporeWorld.get_foe_bite_damage()))
 	var tl = tell_now()
 	live.append("tell_ms    %s   expect >= %d ms%s" % [_ms(tl), int(ex.get("tell_ms_min", TELL_MIN_MS)), _ok(tl, ex.get("tell_ms_min", TELL_MIN_MS), null)])
 	live.append("           (look: %s)" % tell_label())

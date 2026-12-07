@@ -99,7 +99,7 @@ static void fight_pack(void){
         const float o=cworst();
         if(o>worst_o)worst_o=o;
         if(!(o<=.12f))fprintf(stderr,"tick %d combat overlap %.3f m\n",t,o);
-        assert(o<=.12f);   /* A222: .12 m (was .1): with the foe's bite at 6 ticks one tick of the fight overlaps by 0.114 m (tick 140); 3 ticks: at most .1 */
+        assert(o<=.12f);   /* A222/A223: .12 m (was .1; 0.114 m at x1.55 as at x1): with the foe's bite at 6 ticks one tick of the fight overlaps by 0.114 m (tick 140); 3 ticks: at most .1 */
         if(t%25==0)cp_stage_command(&w,"attack #1 bite");
     }
     fprintf(stderr,"fought %d active %d n %d mode %d\n",fought,w.active,w.combat.n,w.pack.mode[0]);assert(fought>50);
@@ -107,6 +107,7 @@ static void fight_pack(void){
 }
 int main(void){
     if(getenv("FOE_BITE_WINDUP"))cp_combat_set_foe_bite_windup(atoi(getenv("FOE_BITE_WINDUP")));   /* A222 tuning: 3 = the old rule */
+    if(getenv("FOE_BITE_DAMAGE"))cp_combat_set_foe_bite_damage((float)atof(getenv("FOE_BITE_DAMAGE")));   /* A223 tuning: 1 = the 1b rule */
     wild_wild();
     player_all();
     fight_pack();

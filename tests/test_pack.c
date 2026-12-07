@@ -583,18 +583,45 @@ static void step6(void){
  * Version 6 + faceoff-3 (wild creatures stalk: they circle facing the player for 1-2.5 s before they attack, then strike from the strike band; Garfio's patience is 1.0-1.9 s, and no far charge): Garfio hurts the bite-spamming starter about 16 % less per hp
  * (the stalk and the missing run-in charge), so the factor that gives half is 1.257 (200 seeds: x1.25 alone 65 %, x1.255 54.5 %, x1.257 about 50 %, x1.26 46.5 %, x1.265 38 %, x1.27 33 %; one friend 77.5 / 75 / 73 / 70.5 / 70 %; idle player + friend 0 %, idle alone 0 %). */
 static float BAL_HP=1.0f;   /* A188: the 1.257 below is now in the shipped Garfio (hp 100.56); PACK_BAL_HP still overrides it (tuning only) */
+/* A223 (BITE-1c): the opponent of duel() (3 = Garfio, 2 = Espinodo) and the bot: 0 bites on every order and never dodges (the bot of A188.2); 1 is the skilled one: it dodges 250 ms after the first visible sign of the foe's bite
+ * (the 3rd observed wind-up state) and bites in the foe's recovery (the punish window) and nowhere else. */
+static int DUEL_SPECIES=3,DUEL_SKILL=0;
+static float DUEL_FOE_BITE_SHARE;   /* of the last duel: the largest single foe bite as a share of the player's full health */
+static int skill_bot(int *wu){
+    int foe=-1;
+    for(int i=1;i<w.combat.n;i++)if(w.combat.c[i].alive&&w.combat.c[i].team!=w.combat.c[0].team){foe=i;break;}
+    if(foe<0)return 0;
+    const CpCombatCreature *f=&w.combat.c[foe],*me=&w.combat.c[0];
+    if(me->move==CB_BITE&&w.order.verb==CP_STAGE_ATTACK){CpStageInput in;memset(&in,0,sizeof in);in.verb=CP_STAGE_WAIT;cp_stage_order(&w,&in);}   /* one press = one bite: the attack order stands until cancelled */
+    if(*wu==99){CpStageInput in;memset(&in,0,sizeof in);in.verb=CP_STAGE_WAIT;cp_stage_order(&w,&in);*wu=98;}   /* one press = one dodge: the stage keeps a dodge order standing and would repeat it */
+    if(f->move==CB_BITE&&f->phase==CB_PH_WINDUP){
+        if(*wu==98)return 1;
+        ++*wu;
+        if(*wu>=3&&*wu<=5&&me->phase==CB_PH_IDLE&&me->move==CB_MOVE_NONE){   /* the first tick it is free from the 3rd on: a bite of its own in progress delays the reaction */
+            CpStageInput in;memset(&in,0,sizeof in);in.verb=CP_STAGE_DODGE;in.dir=2;cp_stage_order(&w,&in);*wu=99;
+        }
+        return 1;
+    }
+    *wu=0;
+    if(f->phase==CB_PH_RECOVERY&&me->phase==CB_PH_IDLE&&me->stamina>=40.f&&!me->cd[CB_BITE])cp_stage_command(&w,"attack #1 bite");
+    return 1;
+}
 static int duel(uint32_t seed,int friends,int idle,int *ticks){
     cp_stage_setup_default(&su,seed);su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.n=1+friends;
-    su.wild[0]=(CpStageSpawn){.x=24,.z=0,.home_x=24,.home_z=0,.species=3,.bot=-1,.profile=CP_STAGE_SPECIES[3].profile};
-    su.wild[0].profile.hp*=BAL_HP;
+    su.wild[0]=(CpStageSpawn){.x=24,.z=0,.home_x=24,.home_z=0,.species=DUEL_SPECIES,.bot=-1,.profile=CP_STAGE_SPECIES[DUEL_SPECIES].profile};
+    if(DUEL_SPECIES==3)su.wild[0].profile.hp*=BAL_HP;
     for(int i=1;i<=friends;i++)su.wild[i]=(CpStageSpawn){.x=-5,.z=3.f*(i-1),.home_x=-5,.home_z=3.f*(i-1),.species=2,.bot=-1,.profile=su.player};
     assert(cp_stage_reset(&w,&su)==0);
     w.grace_until=1;
     for(int i=1;i<=friends;i++)befriend(i);
-    int t;
+    int t,wu=0;
+    DUEL_FOE_BITE_SHARE=0;
     for(t=0;t<1500;t++){
-        if(!idle&&w.active>=0&&(t%5==0||!w.order.verb))cp_stage_command(&w,"attack #1 bite");
+        if(DUEL_SKILL&&!idle&&w.active>=0)skill_bot(&wu);
+        else if(!idle&&w.active>=0&&(t%5==0||!w.order.verb))cp_stage_command(&w,"attack #1 bite");
         cp_stage_step(&w,NULL);
+        for(int e=0;e<w.combat.n_ev;e++)if(w.combat.ev[e].type==CB_EV_HIT&&w.combat.ev[e].move==CB_BITE&&w.combat.ev[e].b==0&&w.combat.c[(int)w.combat.ev[e].a].team!=w.combat.c[0].team){
+            const float sh=w.combat.ev[e].amount/w.combat.c[0].prof.hp;if(sh>DUEL_FOE_BITE_SHARE)DUEL_FOE_BITE_SHARE=sh;}
         if(w.started&&w.active<0)break;
     }
     *ticks=t;
@@ -606,11 +633,16 @@ static void balance(void){
     int win[4]={0};
     for(int s=0;s<N;s++){int t;win[0]+=duel(1000+s,0,0,&t);win[1]+=duel(1000+s,1,0,&t);win[2]+=duel(1000+s,1,1,&t);win[3]+=duel(1000+s,0,1,&t);}
     printf("balance (hp x%.3f Garfio, %d seeds): starter alone %.1f %%, with one equal friend %.1f %%, idle player + friend %.1f %%, idle alone %.1f %%\n",BAL_HP,N,100.*win[0]/N,100.*win[1]/N,100.*win[2]/N,100.*win[3]/N);
-    /* A222 (foe bite wind-up 6 ticks, not 3): the starter alone wins 100 % at the shipped Garfio hp (was 49.5 %) and with one equal friend 100 % (was 76.0 %); idle player + friend 2.5 % (was 1.0 %).
-     * Not retuned (brief BITE-1b): the bands were 40-60 % alone and 70-80 % with a friend (A188, owner 2026-11-26) and are now only "wins nearly always" until the owner picks the hp. */
-    assert(win[0]>=N*95/100);                      /* the base was about half (40 to 60 %) */
-    assert(win[1]>=N*95/100);                      /* with one equal friend: was about 75 % (owner 2026-11-26: 70 to 80 %) */
+    assert(win[0]>=N*40/100&&win[0]<=N*60/100);   /* the base is about half */
+    assert(win[1]>=N*70/100&&win[1]<=N*80/100);   /* with one equal friend: about 75 % (owner 2026-11-26: 70 to 80 %) */
     assert(win[2]<=N*60/100);                      /* friends alone, the player idle: at most 60 % */
+    /* A223: the same fights with the skilled bot (dodges 250 ms after the first sign, bites in the foe's recovery), alone against Garfio and Espinodo, next to the bot that never dodges; and the largest single foe bite as a share of the starter's health */
+    for(int sp=3;sp>=2;sp--){
+        int n0=0,n1=0;float worst=0,mean=0;DUEL_SPECIES=sp;
+        for(int s=0;s<N;s++){int t;DUEL_SKILL=0;n0+=duel(1000+s,0,0,&t);if(DUEL_FOE_BITE_SHARE>worst)worst=DUEL_FOE_BITE_SHARE;mean+=DUEL_FOE_BITE_SHARE;DUEL_SKILL=1;n1+=duel(1000+s,0,0,&t);}
+        printf("skill (%s, alone, %d seeds): bot that bites on every order and never dodges %.1f %%, bot that dodges 250 ms after the first sign and bites in the recovery %.1f %%; largest foe bite %.1f %% of the starter's health (mean of the per-fight largest %.1f %%)\n",sp==3?"Garfio":"Espinodo",N,100.*n0/N,100.*n1/N,100*worst,100*mean/N);
+    }
+    DUEL_SPECIES=3;DUEL_SKILL=0;
     PASS("balance: a fight won half the time alone is won 70 to 80 % with one equal friend; friends alone win at most 60 %");
 }
 static double now_s(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return t.tv_sec+t.tv_nsec*1e-9;}
@@ -783,6 +815,7 @@ static void fl7(void){
 }
 int main(void){
     if(getenv("FOE_BITE_WINDUP"))cp_combat_set_foe_bite_windup(atoi(getenv("FOE_BITE_WINDUP")));   /* A222 tuning: report the bands at another foe wind-up (3 = the old rule) */
+    if(getenv("FOE_BITE_DAMAGE"))cp_combat_set_foe_bite_damage((float)atof(getenv("FOE_BITE_DAMAGE")));   /* A223 tuning: 1 = the 1b rule */
     if(getenv("PACK_BAL_ONLY")){balance();return 0;}   /* tuning: only the balance numbers */
     fl7();
     step1();

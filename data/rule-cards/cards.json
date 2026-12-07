@@ -299,11 +299,12 @@
    ]
   },
   {
-   "rule": "A192.3",
-   "text": "Vocal organs set how many notes the creature has; the starter has 3.",
+   "rule": "A220.2",
+   "text": "Vocal organs set how many notes the creature has; the hatchling starts with 2 and the voice grows 2, 3, 5, 8.",
    "stage": "matrix:sm_001",
-   "look_for": "In song mode only three notes answer: keys 1, 2 and 3 (do, mi, sol).",
-   "state": "live",
+   "look_for": "In song mode only two notes should answer at the start; the game still answers keys 1, 2 and 3 (do, mi, sol).",
+   "state": "differs",
+   "says": "The rule (A220.2, which replaced A192.3) gives the hatchling 2 notes; the game still gives 3.",
    "evidence": [
     "godot/devtools/arena/arena_scene.gd:35"
    ]
@@ -425,7 +426,8 @@
    "rule_lines": [
     "A164.5  Attacks are committed (wind-up, lunge, recovery): once the wind-up starts, it runs to the bite.",
     "A71.1   The player's own bite lands 0.3 s after the press (C bite 3/1/2 ticks); the 0.76 s lab version is not used.",
-    "A222    A foe's bite winds up 6 ticks = 600 ms (starting value: the card's L key tries 300 / 500 / 600 / 800 ms). Its tracking in the wind-up adds up to the same 0.45 rad."
+    "A222    A foe's bite winds up 6 ticks = 600 ms (starting value: the card's L key tries 300 / 500 / 600 / 800 ms). Its tracking in the wind-up adds up to the same 0.45 rad.",
+    "A223    A slower foe bite hits harder: x1.55 of the same bite of the player (starting value; the bands of tests/test_pack.c decide it). Friends do not get it."
    ],
    "numbers": [
     {
@@ -435,6 +437,13 @@
      "expect_ms": 600,
      "cite": "core/include/cpore/combat.h:322",
      "has": "CB_FOE_BITE_WINDUP 6"
+    },
+    {
+     "key": "foe_bite_damage",
+     "label": "damage of the foe's bite, times your own",
+     "value": "x1.55",
+     "cite": "core/include/cpore/combat.h:323",
+     "has": "CB_FOE_BITE_DAMAGE 1.55f"
     },
     {
      "key": "player_windup_ms",
@@ -464,7 +473,7 @@
      "key": "windup_rule",
      "label": "wind-up ticks are read here",
      "value": "table + tier; a foe's bite (not the stage player) reads the foe value",
-     "cite": "core/src/combat.c:942",
+     "cite": "core/src/combat.c:954",
      "has": "g_foe_bite_windup",
      "show": false
     },
@@ -479,7 +488,7 @@
      "key": "turn_use",
      "label": "the wind-up turns at that rate, toward the lock",
      "value": "yes",
-     "cite": "core/src/combat.c:1064",
+     "cite": "core/src/combat.c:1076",
      "has": "CB_FO_WINDUP_RAD",
      "show": false
     },

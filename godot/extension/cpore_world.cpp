@@ -381,6 +381,8 @@ void CporeWorld::_bind_methods() {
     ClassDB::bind_method(D_METHOD("set_tiers", "on"), &CporeWorld::set_tiers);
     ClassDB::bind_static_method("CporeWorld", D_METHOD("set_foe_bite_windup", "ticks"), &CporeWorld::set_foe_bite_windup);   // A222 dev knob (process-wide, not in the snapshot)
     ClassDB::bind_static_method("CporeWorld", D_METHOD("get_foe_bite_windup"), &CporeWorld::get_foe_bite_windup);
+    ClassDB::bind_static_method("CporeWorld", D_METHOD("set_foe_bite_damage", "k"), &CporeWorld::set_foe_bite_damage);   // A223 dev knob (process-wide, not in the snapshot)
+    ClassDB::bind_static_method("CporeWorld", D_METHOD("get_foe_bite_damage"), &CporeWorld::get_foe_bite_damage);
     ClassDB::bind_method(D_METHOD("set_edit_anywhere", "on"), &CporeWorld::set_edit_anywhere);
     ClassDB::bind_method(D_METHOD("lineage"), &CporeWorld::lineage);
     ClassDB::bind_method(D_METHOD("lineage_form", "body", "profile", "parts", "name", "evolve"), &CporeWorld::lineage_form);
@@ -999,6 +1001,8 @@ int CporeWorld::nest_apply(const String &body){CharString text=body.utf8();retur
 void CporeWorld::set_tiers(bool on){cp_stage_set_tiers(world.get(),on?1:0);}
 void CporeWorld::set_foe_bite_windup(int ticks){cp_combat_set_foe_bite_windup(ticks);}
 int CporeWorld::get_foe_bite_windup(){return cp_combat_foe_bite_windup();}
+void CporeWorld::set_foe_bite_damage(double k){cp_combat_set_foe_bite_damage((float)k);}
+double CporeWorld::get_foe_bite_damage(){return (double)cp_combat_foe_bite_damage();}
 void CporeWorld::set_edit_anywhere(bool on){cp_stage_set_edit_anywhere(world.get(),on?1:0);}
 
 Dictionary CporeWorld::grip_profile(const String &genome){

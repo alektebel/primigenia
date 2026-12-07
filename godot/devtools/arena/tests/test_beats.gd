@@ -113,6 +113,8 @@ func run(t) -> void:
 	t.eq(sc.beats.variant_id(), "both", "V: and round to today's look")
 	sc._process(0.01)
 	t.eq(sc.hosts[0].layer().windup_mask.size(), 0, "which clears the mask")
+	# A223: a foe's bite hits x1.55 now; the probes need many bites, so the player cannot die in this test (god flag, bit 1, from the stage's debug ops)
+	t.eq(int(stg.debug_now({"op": 6, "a": int(stg.cur.get("flags", 0)) | 1})), 0, "god flag set for the probes")
 	# --- probes: the wind-up from the C state, the tell from the frames, the gaps and the dodge counter
 	for look in ["grey", "both", "crouch"]:
 		sc.beats.greybox = look == "grey"
