@@ -14449,5 +14449,47 @@
     }
    }
   ]
+ },
+ {
+  "id": "A222",
+  "date": "2026-12-07",
+  "title": "A longer wind-up for foes",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A222.1",
+    "text": "A foe's bite wind-up is 600 ms (6 ticks); the player's own bite wind-up stays 300 ms.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "foe_windup_ms": 600,
+     "player_windup_ms": 300
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "BITE-1",
+     "note": "starting value; the owner confirms on the wind-up card"
+    }
+   },
+   {
+    "id": "A222.2",
+    "text": "Lengthening the wind-up does not change recovery, reach, lunge or damage, and the attacker's total turn during the wind-up stays about the same.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "BITE-1",
+     "note": "starting value; the owner confirms on the wind-up card"
+    }
+   }
+  ]
  }
 ]

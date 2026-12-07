@@ -1,0 +1,82 @@
+[
+ {
+  "rank": 1,
+  "body": "bank:20554210",
+  "course": "climb",
+  "sheet": "01_bank-20554210_climb.jpg",
+  "centre": 58,
+  "frames": 720
+ },
+ {
+  "rank": 2,
+  "body": "bank:20387911",
+  "course": "climb",
+  "sheet": "02_bank-20387911_climb.jpg",
+  "centre": 310,
+  "frames": 720
+ },
+ {
+  "rank": 3,
+  "body": "bank:20372073",
+  "course": "climb",
+  "sheet": "03_bank-20372073_climb.jpg",
+  "centre": 364,
+  "frames": 720
+ },
+ {
+  "rank": 4,
+  "body": "bank:20728428",
+  "course": "flat_run",
+  "sheet": "04_bank-20728428_flat_run.jpg",
+  "centre": -1,
+  "frames": 423
+ },
+ {
+  "rank": 5,
+  "body": "bank:20316640",
+  "course": "stopgo",
+  "sheet": "05_bank-20316640_stopgo.jpg",
+  "centre": -1,
+  "frames": 720
+ },
+ {
+  "rank": 6,
+  "body": "bank:20554210",
+  "course": "flat_trot",
+  "sheet": "06_bank-20554210_flat_trot.jpg",
+  "centre": -1,
+  "frames": 441
+ },
+ {
+  "rank": 7,
+  "body": "bank:20506696",
+  "course": "flat_run",
+  "sheet": "07_bank-20506696_flat_run.jpg",
+  "centre": -1,
+  "frames": 306
+ },
+ {
+  "rank": 8,
+  "body": "bank:20316640",
+  "course": "jump",
+  "sheet": "08_bank-20316640_jump.jpg",
+  "centre": -1,
+  "frames": 600
+ },
+ {
+  "rank": 9,
+  "body": "bank:20554210",
+  "course": "rough",
+  "sheet": "09_bank-20554210_rough.jpg",
+  "centre": -1,
+  "frames": 435
+ },
+ {
+  "rank": 10,
+  "body": "bank:20554210",
+  "course": "flat_run",
+  "sheet": "10_bank-20554210_flat_run.jpg",
+  "centre": -1,
+  "frames": 306
+ }
+]

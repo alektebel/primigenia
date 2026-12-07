@@ -835,6 +835,8 @@ func _profile__update_actors(dt: float) -> void:
 		var d: float = (sm.pos as Vector3).distance_to(p0)
 		var sig: Dictionary = action_signals.get(id, {})
 		var ctx := {"sig": sig, "tick": tick, "alpha": alpha, "beat_phase": (7 * id) % 12, "lod": 0 if d < 40.0 else (1 if d < 80.0 else 2), "mode": "", "attend": false}
+		if duel_modes.has(id):
+			ctx["mode"] = str(duel_modes[id])     # the song duel (ui/song_duel.gd): "sing" or "listen" stance for the player and the singer
 		var tid: int = int(sig.get("target_id", -1))
 		if tid < 0 and id == 0 and selected_id > 0:
 			tid = selected_id
@@ -857,7 +859,7 @@ func _profile__update_actors(dt: float) -> void:
 				if hosts.has(int(eat.target)) and not ctx.has("target"):
 					var th2: Node3D = hosts[int(eat.target)]
 					ctx["target"] = {"id": int(eat.target), "pos": stage.sample(int(eat.target)).pos, "radius": 0.5, "height": th2.height(), "spheres": []}
-		elif ui_mode == &"befriend" and id == selected_id and not bool(sig.get("in_fight", false)) and d < 12.0:
+		elif ui_mode == &"befriend" and id == selected_id and not duel_modes.has(id) and not bool(sig.get("in_fight", false)) and d < 12.0:
 			ctx["attend"] = true
 		hosts[id].update_visual(dt, sm, ctx, hosts[id].visual_interval(camera, d), Engine.get_process_frames())
 		if id > 0:
@@ -895,6 +897,7 @@ func _profile__update_actors(dt: float) -> void:
 
 # A landing after a fall: a small, short camera shake (presentation only: a decaying sine, no random numbers).
 # `impact` 0..1 is the strength (the drop beyond the safe height, saturating); a soft landing is a faint thump.
+var duel_modes := {}               # entity id -> action-layer stance of the song duel, written by ui/song_duel.gd (presentation only)
 var _shake_amp := 0.0
 var _cave_k := 0.0                 # 0 = the chase camera, 1 = the cave camera (eased)
 const CAVE_BLEND_TAU := 0.25

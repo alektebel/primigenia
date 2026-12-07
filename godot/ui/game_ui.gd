@@ -104,6 +104,8 @@ var loadout_available := false
 var keys_pinned := false
 var last_dna_source := ""
 var selections := 0                 # how many selections were made: the first three show every mode name
+var song_duel                       # SongDuel (ui/song_duel.gd): Tab and the lane keys while a creature that sings is engaged
+var befriend_song := false          # the selected creature has a song: Befriend shows no 1-4 beat petals, the duel is its UI
 
 func _init() -> void:
 	layer = 10
@@ -306,9 +308,17 @@ func set_mode(m, emit: bool = true) -> void:
 	if mode == Modes.NONE:
 		set_abilities([])
 	else:
-		set_abilities(loadout_abilities if mode == Modes.ATTACK and not loadout_abilities.is_empty() else Modes.abilities_for(mode))
+		set_abilities([] if (mode == Modes.BEFRIEND and befriend_song) else (loadout_abilities if mode == Modes.ATTACK and not loadout_abilities.is_empty() else Modes.abilities_for(mode)))
 	if emit:
 		mode_changed.emit(mode)
+
+## Befriend on a creature that sings: the duel replaces the 1-4 beat petals (and the beat ring). Called by the stage UI when the selection changes.
+func set_befriend_song(on: bool) -> void:
+	if on == befriend_song:
+		return
+	befriend_song = on
+	if mode == Modes.BEFRIEND:
+		set_abilities([] if on else Modes.abilities_for(Modes.BEFRIEND))
 
 ## Replace the move bar content: Array of {id, name, stamina?, enabled?}, max 4.
 func set_abilities(list: Array) -> void:
@@ -412,7 +422,7 @@ func set_rings(beat: bool, beat_in: int, observe: float, trust: float, carcass: 
 			ground_marks.set_value(float(selected.get("hp", 1.0)) / maxf(float(selected.get("hp_max", 1.0)), 1.0))
 		Modes.EAT:
 			ground_marks.set_segments(4, maxi(int(selected.get("carcass_meat", 4)), 0))
-	ground_marks.set_beat(beat_in if beat and mode == Modes.BEFRIEND else -1, ground_marks.in_window(beat_in))
+	ground_marks.set_beat(beat_in if beat and mode == Modes.BEFRIEND and not befriend_song else -1, ground_marks.in_window(beat_in))
 
 ## A short number at a world position: only with Numbers: On (the marks say it otherwise).
 func show_float(pos, text: String, color: Color = Palette.LEAF, _size_px: int = 22) -> void:
@@ -606,6 +616,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if not (e is InputEventKey) or not e.pressed or e.echo:
+		return
+	if song_duel != null and song_duel.handle_key(e, marker.locked_id, int(selected.get("id", -1))):
+		get_viewport().set_input_as_handled()       # song mode: Tab, Esc and the lanes 1-5 are the duel's before anything else
 		return
 	if e.is_action_pressed("pause_menu"):
 		if verb_bar.armed != Modes.NONE or marker.locked_id >= 0:

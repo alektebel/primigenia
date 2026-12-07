@@ -548,6 +548,28 @@ godot-loco-score: godot
 	python3 tools/loco/summary.py docs/evidence/loco/score/$(LOCO_LABEL) > /dev/null
 	python3 tools/loco/footfall_svg.py docs/evidence/loco/score/$(LOCO_LABEL)
 
+# Movement-eval (owner name; docs/briefs/motion-eval.md, tracker M9.1): random bodies x terrain courses, broken checks + plausibility scores.
+# make movement-eval (alias godot-motion-eval): fixed (7 zoo + 15 canon) + bank (60 seeded) bodies x 15 courses, headless, no pictures, MEVAL_SHARDS Godot processes.
+# make movement-eval-full (alias godot-motion-eval-full): adds MEVAL_FRESH (first seed:count, default today's date) and the contact sheets of the 10 worst cases (software GL, xvfb).
+# Output docs/evidence/loco/movement-eval/<label>/ (summary.md, cases.json, sheets/). Compare: python3 tools/loco/eval_compare.py <a> <b>.
+# Owner blind sample: python3 tools/loco/eval_sample.py --label <label> --before <older build root>. Not part of `make test`.
+.PHONY: godot-motion-eval godot-motion-eval-full movement-eval movement-eval-full movement-eval-quick movement-eval-gate
+MEVAL_LABEL ?= $(shell git rev-parse --short HEAD)
+MEVAL_SHARDS ?= 6
+MEVAL_FRESH ?= $(shell date +%Y%m%d):20
+movement-eval: godot-motion-eval
+movement-eval-full: godot-motion-eval-full
+godot-motion-eval: godot
+	python3 tools/loco/motion_eval.py run --label $(MEVAL_LABEL) --sets fixed,bank --shards $(MEVAL_SHARDS)
+movement-eval-quick: godot
+	python3 tools/loco/motion_eval.py run --label quick-$(MEVAL_LABEL) --quick --shards $(MEVAL_SHARDS)
+movement-eval-gate: godot
+	python3 tools/loco/eval_gate.py --shards $(MEVAL_SHARDS) $(GATE_ARGS)
+movement-eval-gate-test: godot
+	python3 tools/loco/test_eval_gate.py
+godot-motion-eval-full: godot
+	python3 tools/loco/motion_eval.py run --label $(MEVAL_LABEL)-full --sets fixed,bank --fresh $(MEVAL_FRESH) --shards $(MEVAL_SHARDS) --sheets
+
 # The whole game, headless: main -> menu -> Play -> encounter, rig contract, studio -> save -> Play (godot/game/tests/play_test.gd).
 # Verb-first targeting through the real island (docs/briefs/verb-target.md); EVIDENCE=dir also writes the screenshots (software GL).
 .PHONY: godot-verb-target-test godot-verb-target-evidence
@@ -758,6 +780,18 @@ $(BUILD)/social_test: tests/test_social.c $(HDRS) $(BUILD)/libcpore.a
 godot-ground-marks-render-test: godot
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" \
 	  $(GODOT) --rendering-driver opengl3 --max-fps 15 --resolution 1280x720 --path godot --script res://game/tests/render_ground_marks.gd
+# The open-world song duel (docs/briefs/song-world.md): stills and a clip of a duel on the island (about 15 min in software GL), and the animation strips of the duel on three creator bodies
+# (side and front views) -> docs/evidence/song-world/ (software GL, silent)
+.PHONY: godot-song-world-evidence
+godot-song-world-evidence: godot
+	@mkdir -p docs/evidence/song-world
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 1800 xvfb-run -a -s "-screen 0 1280x720x24" \
+	  $(GODOT) --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 15 --path godot \
+	  --script res://game/tests/song_world_evidence.gd -- $(CURDIR)/docs/evidence/song-world duel,video 1
+	ffmpeg -v error -y -framerate 15 -i docs/evidence/song-world/frames/f%05d.jpg -c:v libx264 -crf 29 -pix_fmt yuv420p docs/evidence/song-world/duel.mp4
+	rm -rf docs/evidence/song-world/frames
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" \
+	  $(GODOT) --rendering-driver opengl3 --audio-driver Dummy --path godot --script res://actions/test/song_capture.gd -- out=$(CURDIR)/docs/evidence/song-world creatures=Merodeador,Zancuda,Babosa
 .PHONY: godot-ui-diegetic-evidence
 godot-ui-diegetic-evidence: godot
 	@mkdir -p docs/evidence/godot/ui-diegetic

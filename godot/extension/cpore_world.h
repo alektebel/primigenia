@@ -36,6 +36,8 @@ public:
     static godot::Dictionary default_profile();
     static godot::Array species();
     static godot::Array moves();
+    static godot::Array song_voices();   // the song of each species: {species, sings, beat_ms, notes, fav, gem, all_gems}
+    static godot::Array song_motif(int64_t seed, int species);   // the lanes of a species' motif on a seed
     static godot::Array chains();   // the A22 observe chain of each species: {id, trait, move, observe: [3 clues]}
     int reset(const godot::Dictionary &setup);
     godot::Dictionary get_setup() const;

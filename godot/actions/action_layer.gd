@@ -582,6 +582,8 @@ func _handle_stances(sig: Dictionary, ctx: Dictionary) -> void:
 		want["attend"] = true
 	if ctx.get("mode", "") == "sing":      # the loop lab's song mode (G77): head up, neck long, jaw a little open, legs planted
 		want["sing_stance"] = true
+	if ctx.get("mode", "") == "listen":    # the song duel: the one that is not singing turns to the singer and tilts its head
+		want["listen"] = true
 	if sig.get("in_fight", false) and sig.get("phase", 0) == 0 and sig.get("move", -1) < 0 and not sig.get("stagger", false) and not sig.get("dead", false):
 		want["combat_ready"] = true
 	# A164 face-off (faceoff-4): the wind-up pose from the first wind-up tick of any attack (scaled by its length), and the mode cue of a wild
@@ -595,7 +597,7 @@ func _handle_stances(sig: Dictionary, ctx: Dictionary) -> void:
 			want["stalk_cue"] = true
 		elif fm == 3:
 			want["flee_cue"] = true
-	for id in ["observe", "attend", "combat_ready", "windup", "stalk_cue", "flee_cue", "sing_stance"]:
+	for id in ["observe", "attend", "combat_ready", "windup", "stalk_cue", "flee_cue", "sing_stance", "listen"]:
 		var cur := _find_id(id)
 		if want.get(id, false) and actions.has(id):
 			if cur.is_empty():
