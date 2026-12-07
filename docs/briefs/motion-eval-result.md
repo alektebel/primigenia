@@ -1,0 +1,90 @@
+# Movement eval: result
+
+Branch `tools/motion-eval` (worktree `/home/diego/Desarrollo/cpore-wt/motion-eval`), brief `docs/briefs/motion-eval.md`, tracker test **M9.1**. Devtools and tools only: nothing under `core/`, no change to game behaviour. **Not merged, not owner-Passed.**
+
+## Step 0: what can be staged (taken before building)
+
+Read: `zoo.gd`, `zoo_course.gd`, `zoo_genomes.gd`, `loco_score*.gd`, `core/src/stage_world.c` (water, jump, fall, debug ops), `studio/genome.gd` and `model.gd` (creator rules), `loco_jump.gd`, the canon builds.
+
+| Thing | Verdict | Why |
+|---|---|---|
+| Walk, trot, run on flat; start-stop | covered | gait flags of the zoo's C world (walk = Alt gait, trot = default run, run = sprint); start-stop is an own course `stopgo` (the unmerged `anim/body-first-b1` branch has a `startstop`: **unify the two at merge**) |
+| Slope up, down | covered | a 15 degree ramp, 5 m rise (`slope_up`, `slope_down`); the legacy `climb` has the 10 to 50 degree ramps |
+| Cross slope | covered | the whole lane tilted 12 degrees across the heading |
+| Rough ground, steps | covered | sine-bump field of 14 cm; legacy `steps` (1.8 m stairs) |
+| Jump | covered | the jump key through the order queue (`{"verb":0,"jump":1}`), three jumps per run, the actor gets `falling`/`jumping` exactly as `island.gd` hands them over |
+| Fall | covered | a ledge as high as the body's leg reach, taken under a *heading* order (C lets only a hand-steered body fall; a `go` order refuses cliffs) |
+| Turns | covered | legacy `turn` (U-turn lane) and `walk`/`gallop` (figure 8) |
+| Random bodies | covered | `motion_bodies.gd`, validated by `studio/genome.gd`; canon builds load as they are |
+| **Swimming** | **not covered** | the C stage world has no swim state: water deeper than 0.7 m blocks a body, a jump over water above 0.3 m is refused; the rig has no water behaviour to measure |
+| **Shallow-water wading** | **not covered** | no wading state in C or in the rig: a course would measure plain walking |
+| **Shove** | **not covered** | no impulse operation in C (debug ops: teleport, spawn, kill, heal, clock, flags, param, grant); a teleport tests the teleport |
+| **Death ragdoll** | **not covered** | A213 does not exist yet; the course name `death` is reserved and returns `not_covered` (tested) |
+| **Flight** | **not covered** | no flying body in the stage world; wings are generated as decoration on walkers |
+| **One-sided legs** | **not covered** | the rig builds legs in mirrored pairs and ignores `single` on a leg; "lopsided" bodies are legs at one end, a heavy head on short legs, a mismatched front pair |
+
+Count: 6 things not covered. Per case, 63 of 82 `drop` cases scored no plausibility (the body descended instead of falling, because its leg reach is under the ledge gradient C allows), `steps` and `stopgo` score only at set level, `turn` is scored on 50 of 82 bodies (a legless or one-pair body has no U-turn lean to measure); nine bodies of the 82 are legless and have no leg checks.
+
+## What was built
+
+| File | What |
+|---|---|
+| `godot/devtools/zoo/motion_bodies.gd` | the three sets (`fixed` 7 zoo + 15 canon = 22, `bank` 60 from `BANK_SEED0 + 7919 k`, `fresh` from a seed), the seeded generator (leg pairs 0-4, leg length, body length, neck, tail, heavy head, arms, wings, lopsided), `validate()` = the creator's validator |
+| `godot/devtools/zoo/motion_courses.gd` | the terrain courses (flat, stopgo, slopes, cross slope, rough, drop, jump); pure functions of x, z |
+| `godot/devtools/zoo/motion_eval_core.gd` | one body x one course: the L0 metrics (same sampler as `loco_score_core.gd`) + 12 broken checks + the plausible checks; `evaluate()` is a pure function of the samples |
+| `godot/devtools/zoo/motion_eval.gd` | a shard runner (one JSON line per case) |
+| `godot/devtools/zoo/motion_sheet.gd` | contact sheets (software GL, same drive loop as the eval) |
+| `tools/loco/motion_eval.py` | driver: shards (pids recorded), merge, summary, sheets; `case <body> <course>` replays one case |
+| `tools/loco/eval_summary.py`, `eval_compare.py`, `eval_sample.py` | summary.md; compare two runs; owner blind sample |
+| `godot/devtools/tests/test_motion_eval.gd` | in the devtools suite: bodies, a real case, one planted fault per broken check |
+| `zoo.gd`, `zoo_genomes.gd` | small devtools edits: `course_mod` (swap the course module), a `jump` step, `INFO` as a static var so generated bodies can be registered |
+
+Make targets: `make godot-motion-eval` (fixed + bank, headless), `make godot-motion-eval-full` (adds `MEVAL_FRESH=<seed>:<n>` and the sheets). Not part of `make test`. The label defaults to the short hash; the baseline is `baseline-1b20465e`.
+
+## The checks
+
+**Broken (target 0; a case is broken for a check when it shows in at least `MIN_FRAMES` frames).** Thresholds are starting values unless a source is named; none was changed after seeing which bodies fail.
+
+| Check | Rule |
+|---|---|
+| `foot_under` | sole or knee more than 2 cm under the ground |
+| `foot_float` | stance foot more than 4 % of its leg length (at least 2 cm) over the ground |
+| `foot_slide` | a complete stance whose foot wanders more than 3 cm from its mid-stance spot (brief; MOTION.md section 5 has p95 < 3 cm) |
+| `knee_flip` | the L0 knee-bend test in stance |
+| `overstretch` | hip to ankle over 1.02 of the leg length and more than 4 cm longer (4 cm = `REACH_MARGIN` of `loco_rig_adapter.gd`, the slack of the rig's own geometry) |
+| `legs_cross` | a foot more than 8 % of the leg length across the midline |
+| `leg_in_body` | a foot or knee within 0.6 of the local body radius of the spine (radii by arc length) |
+| `body_in_terrain` | a spine centre more than 2 cm under the ground |
+| `accel_spike` | an isolated spike of the second difference of the visual root, or of a swing foot: over a floor scaled by hip height (body 6 % of hip height per frame squared, floor 3 g; foot 12 %, floor 100 m/s2) and over 4 times the median of the 25 frames around it |
+| `stalled` | the L0 stuck fraction over 25 %, or a movement course where the body moves in fewer than 25 % of the frames (an order C refuses counts); `stopgo`, `climb`, `steps` may idle |
+| `far_from_core` | the visual root more than 0.25 body lengths from the core position (A215.3) |
+| `nan` | any non-finite sample |
+
+**Plausible (0 to 1, each with its source in `cases.json`).** `gait_froude` (duty factor against Fr; Alexander 2003: walk to run at Fr 0.5, duty 0.5), `stride_scaling` (stride / hip height = 2.3 Fr^0.3; Alexander and Jayes 1983), `flight_gallop` (airborne over 0.05 above Fr 2.5 for 2 to 4 legs, none in a walk; MOTION.md section 5), `com_support` (volume-weighted spine centre inside the stance polygon in a walk of 4 or more legs; McGhee and Frank 1968), `bob_roll` (bands around the gorilla reference of `loco-reference.json`; starting values), `turn_lean` (tan(theta) = v w / g; the sign convention is validated: no body leans outward), `slope_tilt` and `cross_tilt` (body follows the ground; starting bands), `jump_beats` (crouch, arc, landing deeper than the stride's own dip; starting bars, `loco_jump.gd` constants as the intent). **Set level** (in `summary.md`): start and stop time grow with hip height (rank correlation), no extra crouch on a slope (leg extension within 0.05 of flat). Taste is not scored.
+
+## Baseline (`docs/evidence/loco/eval/baseline-1b20465e/`)
+
+82 bodies (22 fixed + 60 bank) x 15 courses = **1230 cases**, run on the code of commit `1b20465e` (devtools only: the game is main's).
+
+- Cases with at least one broken check: **968 of 1230 (79 %)**; 3737 broken-check instances.
+- By check (cases broken): foot_float 660, foot_slide 621, accel_spike 727, leg_in_body 529, legs_cross 345, foot_under 326, knee_flip 276, overstretch 96, far_from_core 81, body_in_terrain 76, stalled 0, nan 0.
+- Mean plausibility by course: walk 0.43, gallop 0.50, turn 0.28, climb 0.99, flat_walk 0.44, flat_trot 0.54, flat_run 0.53, slope_up 1.00, slope_down 0.98, cross_slope 0.95, rough 0.54, drop 0.07 (19 scored), jump 0.82; steps and stopgo score at set level only. Overall 0.666.
+- Weakest plausible checks: `stride_scaling` 0.25 (strides are about half of Alexander's at the speeds the C world gives), `turn_lean` 0.28 (the body leans 2 to 5 degrees where v w / g asks for 17 to 20), `gait_froude` 0.38 (duty factors do not move with Fr), `com_support` 0.62. Strongest: slope and cross-slope tilt, bob and roll.
+- Set level: stop and start time grow with hip height (rho +0.71); 199 of 219 (body, slope) pairs keep their leg extension on a slope.
+- Honest caveat on the 79 %: the detectors are quiet on a calm walk (`flat_walk`: 5 to 8 bodies of 82 per check) and loud on trot, run, jump, stop-go and slopes, as expected of a procedural rig; the legacy `climb` course includes ramps steeper than any body can climb, so its counts are inflated by design.
+
+## Proofs
+
+- **Determinism:** two runs of the same commit (3 shards and 2 shards) wrote byte-identical `cases.json` (md5 `28ca611bc030b383111eaf1c86b02ffe`); `eval_compare.py` between them reports 0 newly broken, 0 fixed, all deltas +0. Nothing was rounded or excluded; wall time and commit are in `run.json`, outside `cases.json`.
+- **Planted faults:** `test_motion_eval.gd` (devtools suite) breaks a real recorded run by hand, once per check, and asserts the check fires and adds frames over the clean run.
+- **Wall time:** `make godot-motion-eval` = 396 s with 3 shards (6.6 min, under the 10 min aim), 535 s with 2 shards; 1230 cases at about 0.8 s of one core each. `make godot-motion-eval-full` (adds 20 fresh bodies = 300 more cases and the 10 sheets): 1530 cases in 494 s plus the sheets, 8 min 39 s in all (3 shards, niced, while another agent was also running the zoo). Not run under `make test`.
+
+## Not verified
+
+- The broken detectors are proven to fire on planted faults, but false positives were checked only by looking at three sheets (they show real faults: a limb flying off a body, a neck curled round, legs pointing up). The two noisiest checks, `foot_float` and `foot_slide`, depend on the controller's contact flags; a foot flagged in stance but still arriving is counted.
+- Thresholds are starting values (the sources are in the table); `gait_froude`'s duty line (0.5 at Fr 0.5, falling 0.12 per doubling) is my fit through Alexander's anchors.
+- The `bank` set was designed by me; the generator does not reach every body the creator can make (no radial plans, no one-sided legs).
+- The owner sample (`eval_sample.py`) was run end to end with the same build on both sides (2 cases, 16 s: the frames came out identical, key.json written); it was not run against two different builds, which does not exist yet. To compare two builds the older one needs this branch's `motion_*.gd`, `zoo.gd` and `zoo_genomes.gd` copied in.
+- A first look at the fresh set (seed 77000, 20 bodies, a test run, not committed): 88 % of its cases are broken against 84 % for the bank and 60 to 70 % for the fixed bodies, mean plausibility 0.69 against 0.67: no sign that the bank was tuned to, as nothing has been tuned.
+- In the sheets, legless bodies hover over the ground by a hand's breadth (shadow gap); not a check yet (`BELLY_GAP` is 3 cm in the rig, the visible gap looks larger).
+- Software GL prints a shader error for the creature skin material (pre-existing, `creature_materials.gd`); the sheets render without that detail.

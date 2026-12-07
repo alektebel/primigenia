@@ -164,17 +164,27 @@ def main():
         w("- **%s**: %s%s" % (name, text, "" if score is None else " (score %.2f)" % score))
     # worst
     ranked = sorted(cases, key=lambda c: (-badness(c), c["body"], c["course"]))
-    worst = ranked[:10]
-    w("\n## The 10 worst cases\n")
-    w("Ranked by severity (each broken check counts up to 1, full weight when it shows in 5 % of the frames) + (1 - plausibility). Contact sheets are made by `make godot-motion-eval-full` (software GL) into `%s/`.\n" % sheets)
+    worst, per_course = [], {}
+    for c in ranked:          # the ten worst, at most 3 per course so the sheets show different situations (the legacy climb course alone would fill the list)
+        if per_course.get(c["course"], 0) < 3:
+            worst.append(c)
+            per_course[c["course"]] = per_course.get(c["course"], 0) + 1
+        if len(worst) == 10:
+            break
+    w("\n## The 10 worst cases (at most 3 per course)\n")
+    w("Ranked by severity (each broken check counts up to 1, full weight when it shows in 5 %% of the frames) + (1 - plausibility). Contact sheets are made by `make godot-motion-eval-full` (software GL) into `%s/`.\n" % sheets)
     w("| # | body | course | broken | plausibility | sheet |")
     w("|---|---|---|---|---|---|")
     wj = []
     for i, c in enumerate(worst, 1):
         br = ", ".join("%s (%d)" % (k, c["broken"][k]["frames"]) for k in BROKEN_ORDER if c["broken"][k]["broken"]) or "-"
         name = "%02d_%s_%s.jpg" % (i, c["body"].replace(":", "-"), c["course"])
-        fr = [c["broken"][k]["first"] for k in BROKEN_ORDER if c["broken"][k]["broken"] and c["broken"][k]["first"] >= 0]
-        wj.append({"rank": i, "body": c["body"], "course": c["course"], "sheet": name, "centre": min(fr) if fr else -1, "frames": c["frames"]})
+        # the sheet is centred on where the check that shows in most frames starts (but not in the first 15 frames, the start-up: then it spreads over the window)
+        top = sorted([k for k in BROKEN_ORDER if c["broken"][k]["broken"] and c["broken"][k]["first"] >= 0], key=lambda k: -c["broken"][k]["frames"])
+        centre = c["broken"][top[0]]["first"] if top else -1
+        if 0 <= centre < 15:
+            centre = -1
+        wj.append({"rank": i, "body": c["body"], "course": c["course"], "sheet": name, "centre": centre, "frames": c["frames"]})
         w("| %d | %s | %s | %s | %s | %s/%s |" % (i, c["body"], c["course"], br, "-" if c["plausibility"] is None else "%.2f" % c["plausibility"], sheets, name))
     json.dump(wj, open(os.path.join(d, "worst.json"), "w"), indent=1)
     w("\n### Worst case of each course (no sheet; replay with `tools/loco/motion_eval.py case <body> <course>`)\n")
