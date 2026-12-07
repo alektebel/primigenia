@@ -362,7 +362,7 @@ func _handle_state(dt: float, sig: Dictionary, ctx: Dictionary) -> void:
 				var i := _start(actions[name], "c_move")
 				if not i.is_empty():
 					i.move = mv
-					i.tau = sig.tau
+					i.tau = _action_tau(sig, mv, actions[name])
 					i.e_seen = sig.e
 					# a cosmetic action is cancelled by any C move (1.7)
 					for o in inst:
@@ -370,7 +370,7 @@ func _handle_state(dt: float, sig: Dictionary, ctx: Dictionary) -> void:
 							_fade(o, 0.08)
 					cm = i
 		else:
-			var tgt_tau: float = sig.tau
+			var tgt_tau: float = _action_tau(sig, mv, cm.act)
 			if cm.move in Clock.DASH_MOVES and int(sig.get("phase", 0)) == 2 and not cm.get("hit", false):
 				tgt_tau = minf(tgt_tau, _impact_tau(cm) - 0.001)   # the leap holds just before contact until C reports the hit (or the active phase ends)
 			cm.tau = maxf(cm.tau, tgt_tau)
@@ -394,6 +394,15 @@ func _handle_state(dt: float, sig: Dictionary, ctx: Dictionary) -> void:
 		var sg := _find_id("stagger")
 		if not sg.is_empty():
 			sg.ending = true
+
+## A222: a foe's bite winds up longer (6 ticks) than the 3 its action file is authored for: the wind-up of the file plays over the whole observed wind-up and
+## the active and recovery ticks follow unshifted, so contact (the file's impact) still falls on the C hit. Everything else (and the player's own bite) is the C time as is.
+func _action_tau(sig: Dictionary, mv: int, act: Dictionary) -> float:
+	var t: float = sig.tau
+	var w_obs := float(sig.get("w", 0))
+	if mv != 0 or w_obs <= float(act.w) or act.w <= 0 or int(sig.get("phase", 0)) == 0:
+		return t
+	return t * float(act.w) / w_obs if t < w_obs else t - w_obs + float(act.w)
 
 func _death_present() -> bool:
 	for i in inst:
