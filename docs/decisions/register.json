@@ -11512,7 +11512,7 @@
   "id": "A192",
   "date": "2026-11-28",
   "title": "Befriending is singing",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -11552,8 +11552,10 @@
     "text": "Vocal organs set how many notes the creature has; the starter has 3.",
     "area": "social",
     "kind": "number",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A220.2"
+    ],
     "values": {
      "starter_notes": 3
     },
@@ -13475,7 +13477,7 @@
   "id": "A213",
   "date": "2026-12-07",
   "title": "The feel layer: death ragdoll and juice",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -13636,8 +13638,10 @@
     "text": "The feel layer is queued after the current work, ragdoll first.",
     "area": "process",
     "kind": "process",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A220.10"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -13781,7 +13785,7 @@
   "id": "A215",
   "date": "2026-12-07",
   "title": "Body-first movement, then the bite beat by beat",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -13789,8 +13793,10 @@
     "text": "Order of work on mechanics: movement first, then the bite, then befriending.",
     "area": "process",
     "kind": "process",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A218.1"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -14021,6 +14027,416 @@
     "id": "A217.2",
     "text": "Non-commercial or unlicensed motion-capture sets (MANN, 3DDogs, RGBD-Dog, DogMo) are not used, not even for tuning.",
     "area": "motion",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A218",
+  "date": "2026-12-07",
+  "title": "Movement is good enough; the goal is the fight and befriend loop",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A218.1",
+    "text": "Movement work is limited to what fights and befriending need; the bite is built now, beat by beat, then befriending.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A218.2",
+    "text": "Movement-eval is first a regression guard for the starter and the 15 canon creatures and for movement during fights and befriending; faults on random bodies are reported but do not block.",
+    "area": "motion",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A218.3",
+    "text": "Stage B1 is parked unmerged and C1 is not started; each waits until a fight or befriend beat needs it.",
+    "area": "motion",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A219",
+  "date": "2026-12-07",
+  "title": "Focus: bite-only fight loop, then two-note singing",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A219.1",
+    "text": "The fight core loop is finished first with the bite as the only attack, complete with animation, sound and feel; other attacks and moves stay frozen until it is done.",
+    "area": "combat",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A219.2",
+    "text": "Singing comes second and alone, starting with two notes.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "starting_notes": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A219.3",
+    "text": "Singing is a repeat-the-song game: the creature plays a song shown as falling notes, and the player repeats it; skill is timing.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A220",
+  "date": "2026-12-07",
+  "title": "Singing as repeat-the-song, two notes",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A220.1",
+    "text": "A song round is the creature's call, a 2-beat count-in, the player's answer and a 2-beat rest; the call is shown as falling notes in two lanes, then the same notes fall for the player.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "count_in_beats": 2,
+     "rest_beats": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A220.2",
+    "text": "Vocal organs set how many notes the creature has; the hatchling starts with 2 and the voice grows 2, 3, 5, 8.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "starter_notes": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A220.3",
+    "text": "The guide in the player's turn follows a ladder: full notes the first time, fading outlines on repeats, beat lines only for harder species; all three exist as a switch until the owner picks.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A220.4",
+    "text": "The bond needs the whole song played with no Miss; trust 60 opens the whole song; a Miss in the whole song returns to teaching.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "whole_song_trust": 60
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A220.5",
+    "text": "After 10 rounds without a bond the creature leaves with no trust lost.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "bored_rounds": 10
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A220.6",
+    "text": "The two notes are do and mi, on keys 1 and 2 and the pad bumpers; a third note goes on top and keys do not move.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A220.7",
+    "text": "Timing windows are Perfect 70 ms and Good 150 ms; a wrong key is a Miss; input delay is corrected before the press reaches the core.",
+    "area": "social",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "perfect_ms": 70,
+     "good_ms": 150
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A220.8",
+    "text": "The song lane uses the game's own look, not a road-style track copied from another game.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A220.9",
+    "text": "game/song-world is merged first and the repeat-the-song game is built on it.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A220.10",
+    "text": "Hit-stop, shake, impact sound and victim reaction (A213) are built inside the bite loop, beat by beat, not as a later pass; the death ragdoll stays first of the remaining feel work.",
+    "area": "combat",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A220.11",
+    "text": "The prologue branches sim/first-loop-3 and sim/first-loop-5 are parked until the bite loop is done.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A221",
+  "date": "2026-12-07",
+  "title": "Alpha on itch.io by 2026-12-20",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A221.1",
+    "text": "The alpha goes live on itch.io on 2026-12-20 at the latest; feature freeze is 2026-12-15; private upload and smoke test on 2026-12-19.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A221.2",
+    "text": "The alpha ships one slice of about 20-30 minutes: hatch and the valley, bite-only fights with feel, two-note repeat-the-song befriending, the prologue (raiders, grazers, recruiting, three siblings, quest bar), Windows and Linux builds, tester notes.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A221.3",
+    "text": "The alpha ships on the island that exists today; the primigenia island (A211.2) is not part of this alpha.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A221.4",
+    "text": "Cut from the alpha: the pass giant and anything past the first valley, growth system, build limits, part upgrades, oil gland, Globo's ride, old ones, death ragdoll, body-first movement, swimming, final song lane look, voices beyond two notes, other attacks, extra species.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A221.5",
+    "text": "If the owner skips a day's short session during the alpha run, the agent's recommended variant ships.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A221.6",
+    "text": "Windows builds are cross-compiled and tested under wine; installs approved: Godot export templates, a Windows cross-compiler, butler.",
+    "area": "tech",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A221.7",
+    "text": "The itch.io page is uploaded private first; the owner publishes it.",
+    "area": "process",
     "kind": "process",
     "status": "active",
     "replaced_by": [],
