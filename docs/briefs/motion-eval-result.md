@@ -26,6 +26,43 @@ Run it: `make movement-eval` (fixed + bank, headless, `MEVAL_SHARDS` 6), `make m
 
 **Fight and befriend**: the zoo now builds C worlds with a foe (`wild_specs`, kinds of `devtools/ring/ring_foes.gd`: dummy with AI off, charging Garfio, Rondo), grants the body's parts like `ring_session.gd` does, and drives the C verbs the UI sends (approach 4, attack 5 re-sent every tick, guard 8, dodge 9 with dir 2/6/4, befriend 11). The foe is C's own AI. Checks added: `face_foe` (body axis within 40 degrees of the foe while inside 12 m; starting value), `fight_slide` (a planted foot moves more than 3 % of the hip height in a frame within 0.1 s of a C speed change of 1 m/s), `windup_plant` (a foot in swing more than 0.1 s into the player's wind-up phase, read from the C fighter state). What is **not** covered: the foe's circling or strafing as authored behaviour (only what Garfio's own AI does is there; the player's strafe is the dodge), the bite's mouth and head beat (the rig has no bite animation call in this harness: the visual action animation of A60 is not driven, only the locomotion rig under C's orders), the face-off's 0.1 s velocity change as a scripted event (it is detected, not staged), and "holding the ring at about 8 m" is C's rule: `befriend_approach` records the body while C does it (the hero held 10 m, a gap the replay shows).
 
+
+## Debugging tools
+
+**Live replay of one case from its id** (the id is printed in `summary.md`, `triage.md` and the gate output; a dash may stand for the colon of the body id):
+
+```
+godot --path godot -- --zoo-case=bank-20728428:flat_run               window, loops at normal speed
+godot --path godot -- --zoo-case=bank-20728428:flat_run --fault=foot_slide   starts paused on that check's first frame
+godot --headless --path godot -- --zoo-case=bank-20728428:flat_run   prints the fault timeline and quits (agents)
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --rendering-driver opengl3 --path godot -- --zoo-case=<id> --fault=<check> --shot=/tmp/f.jpg   one picture, then quits
+```
+
+Options after `--`: `--overlay=0`, `--speed=0.25`, `--frame=N` (start paused there), `--noloop`, `--report`. Keys: **Space** pause/play, **. or Right** one frame forward, **, or Left** one frame back (re-simulates from the start: the case is deterministic), **1 2 3 4** speed 1, 1/2, 1/4, 1/10, **N / PgDn** jump to the first frame of the next fault, **B / PgUp** the previous one, **O** overlay on/off, **L** loop on/off, **R** restart, mouse drag to orbit, wheel to zoom, **Esc / Q** quit. The replay runs the same simulation as the eval (`motion_eval_core.open / frame`), so its frame numbers are the eval's. `main.gd` got a 5-line `--zoo-case=` hook (it changes to `motion_replay.tscn`; no game behaviour).
+
+**Overlay** (`motion_overlay.gd`, also drawn on the contact sheets and the gate's sheets): foot cross green = planted, orange = swing; yellow cross = the controller's foot target (IK goal) with a stick from the foot; cyan cross = foot home (on the ground); white ring and arrow = the C root and heading; violet polygon = support polygon (hull of planted feet on the ground) and a dot for the centre of mass projected on the ground, green inside and red outside; a red ring and cross on the limb that tripped a check, with the check's name, the leg (L0.., body) and the value.
+
+**Fault timeline per case**: every check in `cases.json` has `frames`, `broken`, `first` (frame), `worst`, `at` (the frame of the worst), `leg` (L/R and pair, or `body`) and `ranges` (runs of frames, at most 12). `python3 tools/loco/motion_eval.py report <label> <body> <course>` prints it with the replay command; the worst 10 get a `reports/NN_*.md` file.
+
+**triage.md**: per broken check, the traits that predict it (spread of rates over leg count, leg position, leg length over body height, leg length, body length, mass proxy, neck, tail, lopsided, heavy head, invalid, gait), the checks that fire on the same frames, the smallest body that shows it, three replay commands, then the ranked root-cause hypotheses with the cases each would clear (also for set (a)). `python3 tools/loco/eval_triage.py <label>`.
+
+**False-alarm audit** (`tools/loco/eval_audit.py`, `audit-dev2-2026-12-07/`): 30 flagged (case, check) pairs picked at random (seed 20261207) across the checks, the frame of each first fault rendered with the overlay, a verdict per picture, the rate per check in `audit.md`.
+
+**Invalid on purpose** (`motion_bodies.invalid_reasons`): a generated body whose centre of mass (nodes weighted by r cubed) lies more than 10 % of its length outside the span of its leg attachments cannot stand (McGhee and Frank 1968). Only bank and fresh bodies are flagged; a shipped creature is valid by definition (two canon creatures trip the rule, so it is a heuristic). `bodies.json` carries the flag; the summary has a column and a share, and nothing is dropped.
+
+## The gate (`make movement-eval-gate`, `tools/loco/eval_gate.py`)
+
+Runs the eval on the working tree and compares it with the committed baseline named in `docs/evidence/loco/movement-eval/BASELINE`. Exit 0 = PASS or WARN, 1 = FAIL or an error. One verdict line, a table per set, the newly broken cases with their replay commands, and sheets (with the overlay) for at most 5 of them on a FAIL. Rules, printed in its first line: a regression on set (a) or (b) fails, on the random bank (c) only it warns (for now).
+
+- FAIL: a case of set (a) or (b) newly broken on a check it passed; the number of cases broken on any check goes up in (a) or (b); the mean plausibility of any course falls by more than **0.02** in (a) or (b) (starting value).
+- WARN: the same on the bank only; with `--with-fresh`, fresh bodies (the baseline's own seeds) worse while the bank is better (tuning to the bank).
+- FAIL **RULER CHANGED**: the diff against the base (`claude/v0.1-restore`, committed or not) touches a file in `tools/loco/eval_protected.txt` (the only list: the checks, thresholds, courses, seeds and body generator, the scorer, the gate itself) unless `--eval-change` says the branch changes the eval; then the comparison is information and the baseline must be re-taken.
+- Lock: `build/movement-eval.lock` holds the pid; a live pid refuses a second run (nothing killed), a dead pid is reported as stale and taken over.
+- `--quick` = 13 bodies x every course (about 455 cases), compared on the cases it has; never acceptable as a baseline.
+- The baseline is a ratchet: `eval_gate.py --accept` moves the pointer to the run it just made only when the gate passes; on FAIL it refuses unless `--force "<reason>"`, which is written into the pointer file. No hook, cron or timer: when it runs is the owner's decision.
+
+Proof: `make movement-eval-gate-test` (`tools/loco/test_eval_gate.py`): (a) an unchanged tree passes; (b) a planted rig regression (env `MOTION_EVAL_PLANT=foot_down|0.06|zoo:hero` sinks the first foot of one body after the rig placed it) fails and lists exactly that body with `foot_under` and its replay command; (c) touching a protected file fails with RULER CHANGED; (d) a live lock refuses and a stale lock is reported; (e) a failing gate refuses `--accept`.
+
 ## Step 0: what can be staged (taken before building)
 
 Read: `zoo.gd`, `zoo_course.gd`, `zoo_genomes.gd`, `loco_score*.gd`, `core/src/stage_world.c` (water, jump, fall, debug ops), `studio/genome.gd` and `model.gd` (creator rules), `loco_jump.gd`, the canon builds.
