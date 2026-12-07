@@ -7,7 +7,7 @@ const Profile := preload("res://game/stage/profile.gd")
 const BASE := "res://game/data/merodeador.json"
 
 # id -> {label, speed (profile.speed, m/s), note}
-const INFO := {
+static var INFO := {   # static var (not const): the motion eval registers generated bodies here (motion_bodies.gd)
 	"mite": {"label": "mite (small biped)", "speed": 4.6},
 	"trotter": {"label": "trotter (quadruped)", "speed": 4.4},
 	"hero": {"label": "hero (Merodeador, 4 legs)", "speed": 4.0},
@@ -73,6 +73,8 @@ static func _with_legs(g: Dictionary, pairs: int, t0: float, t1: float, leg_len:
 	return out
 
 static func genome(id: String) -> Dictionary:
+	if INFO.has(id) and INFO[id].has("genome"):     # registered by the motion eval: a ready genome (copied, so a run cannot change it)
+		return (INFO[id].genome as Dictionary).duplicate(true)
 	if INFO.has(id) and INFO[id].has("file"):
 		var gs: Dictionary = Profile.load_json(INFO[id].file)
 		gs.name = INFO[id].label

@@ -548,6 +548,28 @@ godot-loco-score: godot
 	python3 tools/loco/summary.py docs/evidence/loco/score/$(LOCO_LABEL) > /dev/null
 	python3 tools/loco/footfall_svg.py docs/evidence/loco/score/$(LOCO_LABEL)
 
+# Movement-eval (owner name; docs/briefs/motion-eval.md, tracker M9.1): random bodies x terrain courses, broken checks + plausibility scores.
+# make movement-eval (alias godot-motion-eval): fixed (7 zoo + 15 canon) + bank (60 seeded) bodies x 15 courses, headless, no pictures, MEVAL_SHARDS Godot processes.
+# make movement-eval-full (alias godot-motion-eval-full): adds MEVAL_FRESH (first seed:count, default today's date) and the contact sheets of the 10 worst cases (software GL, xvfb).
+# Output docs/evidence/loco/movement-eval/<label>/ (summary.md, cases.json, sheets/). Compare: python3 tools/loco/eval_compare.py <a> <b>.
+# Owner blind sample: python3 tools/loco/eval_sample.py --label <label> --before <older build root>. Not part of `make test`.
+.PHONY: godot-motion-eval godot-motion-eval-full movement-eval movement-eval-full movement-eval-quick movement-eval-gate
+MEVAL_LABEL ?= $(shell git rev-parse --short HEAD)
+MEVAL_SHARDS ?= 6
+MEVAL_FRESH ?= $(shell date +%Y%m%d):20
+movement-eval: godot-motion-eval
+movement-eval-full: godot-motion-eval-full
+godot-motion-eval: godot
+	python3 tools/loco/motion_eval.py run --label $(MEVAL_LABEL) --sets fixed,bank --shards $(MEVAL_SHARDS)
+movement-eval-quick: godot
+	python3 tools/loco/motion_eval.py run --label quick-$(MEVAL_LABEL) --quick --shards $(MEVAL_SHARDS)
+movement-eval-gate: godot
+	python3 tools/loco/eval_gate.py --shards $(MEVAL_SHARDS) $(GATE_ARGS)
+movement-eval-gate-test: godot
+	python3 tools/loco/test_eval_gate.py
+godot-motion-eval-full: godot
+	python3 tools/loco/motion_eval.py run --label $(MEVAL_LABEL)-full --sets fixed,bank --fresh $(MEVAL_FRESH) --shards $(MEVAL_SHARDS) --sheets
+
 # The whole game, headless: main -> menu -> Play -> encounter, rig contract, studio -> save -> Play (godot/game/tests/play_test.gd).
 # Verb-first targeting through the real island (docs/briefs/verb-target.md); EVIDENCE=dir also writes the screenshots (software GL).
 .PHONY: godot-verb-target-test godot-verb-target-evidence
