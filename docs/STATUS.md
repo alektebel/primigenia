@@ -2,6 +2,8 @@
 
 Updated 2026-12-07. Rewritten at the end of every session; keep it to one page. **Resume rule:** stop at 95 % of the weekly Claude quota (owner 2026-11-28) and resume from this file. **Codex (separate subscription) carries work when Claude quota is low** (owner: "harness as well the codex subs"); Codex can't commit or open X, so Claude commits its work and takes its stills.
 
+**Deadline: itch.io alpha live by 2026-12-20 (A221). The dated plan is the first section of `docs/plans/alpha.md`; feature freeze 15 Dec.**
+
 ## Main (`claude/v0.1-restore`)
 - Code: loop lab and matrix (with the owner fixes: pack everywhere, Garfio push, bodies never overlap, catchable fleeing foes, visible 18 m spit), CR-0 gallery and combat grid, info card (A202), gallop.
 - Plans: topography rev 3, combat-roles, atlas rev 2 (species-first), growth-loop, action-anims.
@@ -19,6 +21,8 @@ Updated 2026-12-07. Rewritten at the end of every session; keep it to one page. 
 ## In flight
 - Plan `docs/plans/body-first-motion.md` (A215): B1 → C1 → B2 → B3 → B4, D1; then the bite beat by beat.
 - **Parked until the bite loop is done (A220.11):** `sim/first-loop-3`, `sim/first-loop-5`. **`game/song-world`:** being brought up to date (Sonnet, brief docs/briefs/song-world-update.md) and then merged, owner approved (A220.9).
+- `ship/first-build` (Sonnet, brief docs/briefs/ship-first-build.md, tracker SHIP-1): first Windows and Linux export from main, wine smoke test, butler script.
+- `combat/bite-beat-1` de12ef4e finished: wind-up card (`--arena=beats:bite`), waits for the owner; next on it: wind-up length as a live choice (300/500/760 ms), then BITE-2.
 - **Owner steer (A218):** movement is good enough; the work is to unlock the fight and befriend loop. Bite beat by beat first.
 - `combat/bite-beat-1` (Sonnet, brief docs/briefs/bite-beat-1.md, tracker BITE-1): the wind-up as one beat card, grey-box mode, live probes, three look variants; `--arena=beats:bite`.
 - `tools/motion-eval` (Sonnet, second pass; tracker M9.1; A216): movement-eval with gate, replay, overlay, triage, fight and befriend courses. **Owner pre-approved the merge when it finishes** (check it and rerun its tests first). Baseline of pass 1: 1,230 cases, 79 % with a broken check (upper bound, false alarms not audited).

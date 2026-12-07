@@ -14335,5 +14335,119 @@
     }
    }
   ]
+ },
+ {
+  "id": "A221",
+  "date": "2026-12-07",
+  "title": "Alpha on itch.io by 2026-12-20",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A221.1",
+    "text": "The alpha goes live on itch.io on 2026-12-20 at the latest; feature freeze is 2026-12-15; private upload and smoke test on 2026-12-19.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A221.2",
+    "text": "The alpha ships one slice of about 20-30 minutes: hatch and the valley, bite-only fights with feel, two-note repeat-the-song befriending, the prologue (raiders, grazers, recruiting, three siblings, quest bar), Windows and Linux builds, tester notes.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A221.3",
+    "text": "The alpha ships on the island that exists today; the primigenia island (A211.2) is not part of this alpha.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A221.4",
+    "text": "Cut from the alpha: the pass giant and anything past the first valley, growth system, build limits, part upgrades, oil gland, Globo's ride, old ones, death ragdoll, body-first movement, swimming, final song lane look, voices beyond two notes, other attacks, extra species.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A221.5",
+    "text": "If the owner skips a day's short session during the alpha run, the agent's recommended variant ships.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A221.6",
+    "text": "Windows builds are cross-compiled and tested under wine; installs approved: Godot export templates, a Windows cross-compiler, butler.",
+    "area": "tech",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A221.7",
+    "text": "The itch.io page is uploaded private first; the owner publishes it.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
  }
 ]

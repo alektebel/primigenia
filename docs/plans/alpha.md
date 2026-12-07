@@ -1,4 +1,24 @@
-# Alpha plan (owner 2026-11-27, A177)
+# Alpha plan
+
+## Ship plan to 2026-12-20 (owner 2026-12-07, A221; this section wins over everything below)
+**Ships:** hatch and the valley (today's island), bite-only fights with feel, two-note repeat-the-song befriending, the prologue around them, Windows and Linux builds, tester notes. About 20-30 min.
+**Cut:** pass giant and beyond, growth system, build limits, part upgrades, oil gland, Globo's ride, old ones, death ragdoll, body-first movement, swimming, final song lane look, more notes, other attacks, extra species.
+
+| Dates | Work | Owner |
+|---|---|---|
+| 8-9 Dec | SHIP-1 first Windows and Linux build from main; merge song-world and movement-eval; settle the wind-up length (BITE-1) | 10 min on the wind-up card |
+| 10-12 Dec | BITE-2 lunge, BITE-3 dodge, BITE-4 punish, each with impact and sound; SONG2-1 call as falling notes, SONG2-2 delay correction; merge first-loop-3 and first-loop-5 | a short session per beat; the prologue once in fast mode |
+| 13-14 Dec | bite flee or kill, eat, siblings join; SONG2-5 bond by the whole song; both wired into the prologue | a short session per beat |
+| **15 Dec** | **Feature freeze**; full playthrough | play start to end; is it fun |
+| 16-17 Dec | fixes from the playthrough only; frame rate, save and load, ES/EN, start screen; Windows under wine | |
+| 18 Dec | release candidate; page text, screenshots, AI-use and licence notes | second playthrough; approve the page |
+| 19 Dec | private upload with butler; download and smoke test on both systems; buffer | upload go-ahead |
+| 20 Dec | live | publish |
+
+Rules: a skipped owner session means the agent's recommended variant ships (A221.5). Every merge runs the movement-eval gate when it touches movement (A216). Risks: the Windows build has never been made (first task); the owner's play time; frame rate (last number 45 fps bare valley, old); the weekly Claude quota (Codex carries coding at 95 %).
+
+---
+## Earlier plan (owner 2026-11-27, A177), kept for reference
 
 **Goal:** an alpha test as soon as possible: the prologue on the dressed valley, then the first biome past the pass, about 45-60 min, no blockers, 60 fps on the RTX, as a private itch.io build for Windows and Linux (A178; Steam later, a few months before the real release, for wishlists). Pillars: `docs/VISION.md`. The grey box stays as the playability test map (A177).
 
