@@ -31,6 +31,8 @@ var time := 0.0
 var debug := {}
 var enabled := true
 var light := false            # far actors: no CCD reach, no aim
+var windup_mask := {}        # bite beat card (devtools/arena/beat_cards.gd): channel -> factor on the wind-up stance, {} = as authored. Visual only.
+var windup_ratio := 0.0      # how much of today's wind-up pose the stance shows now (its weight x the mean factor); the card's tell_ms reads it
 var idle_on := true          # tests switch the idle layer (breathing, look-around, fidgets) off
 var rng := RandomNumberGenerator.new()
 var _pending: Array = []     # cosmetic triggers waiting for the next tick boundary
@@ -665,6 +667,8 @@ func _eval(pose: Dictionary) -> Dictionary:
 	var plant_w := 0.0
 	var m_head := 0.0
 	var m_tail := 0.0
+	var wu_sum := 0.0
+	var wu_n := 0
 	var order := inst.duplicate()
 	order.sort_custom(func(a, b): return (a.id == "idle_base") > (b.id == "idle_base"))
 	order.reverse()          # non-idle first: `still` is needed by the idle base
@@ -684,8 +688,14 @@ func _eval(pose: Dictionary) -> Dictionary:
 			if i.act.legs == "plant":
 				plant_w = maxf(plant_w, w)
 		var clocks := _clocks(i)
+		var is_wu: bool = i.id == "windup"
 		for t in i.act.tracks:
 			var v: float = Data.sample(t, i.tau, clocks) * float(i.amp)
+			if is_wu:
+				var mk := float(windup_mask.get(t.ch, 1.0))      # bite beat card: a look variant of the wind-up pose (visual only)
+				v *= mk
+				wu_sum += w * mk
+				wu_n += 1
 			if t.signed:
 				v *= i.side
 			if t.alternate and i.side < 0.0:
@@ -700,6 +710,7 @@ func _eval(pose: Dictionary) -> Dictionary:
 					m_tail = maxf(m_tail, w * mk)
 				elif t.ch.begins_with("head.") or t.ch.begins_with("neck."):
 					m_head = maxf(m_head, w * mk)
+	windup_ratio = wu_sum / float(wu_n) if wu_n > 0 else 0.0
 	# the grip of a bite on this creature (visual only): pulled toward the biter, shaken, then let go
 	if not _pull.is_empty():
 		var pt: float = _pull.t

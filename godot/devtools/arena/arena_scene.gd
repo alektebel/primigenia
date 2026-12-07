@@ -21,6 +21,8 @@ const Hud := preload("res://devtools/arena/arena_hud.gd")
 const MatrixData := preload("res://devtools/arena/matrix_data.gd")
 const MatrixWatch := preload("res://devtools/arena/matrix_watch.gd")
 const RuleCards := preload("res://devtools/arena/rule_cards.gd")
+const BeatCards := preload("res://devtools/arena/beat_cards.gd")
+const BeatGreybox := preload("res://devtools/arena/beat_greybox.gd")
 const ArenaForest := preload("res://devtools/arena/arena_forest.gd")
 const PackSlots := preload("res://ui/pack_slots.gd")
 const V_WAIT_ := 1
@@ -45,6 +47,13 @@ var rules_on := false                # `--arena=rules`: the rule-card deck (rule
 var rules := RuleCards.new()
 var r_deck: Array = []
 var r_i := 0
+var beat_on := false                 # `--arena=beats:bite`: a beat card (beat_cards.gd): the wind-up of the bite, grey-box and looks, a practice loop
+var beats = null                     # BeatCards, made when the deck opens
+var beat_box = null                  # the grey-box view (beat_greybox.gd)
+var beat_page := 0                   # I: which info page the card shows
+var beat_panel: PanelContainer
+var beat_labels := {}
+var _beat_text_at := 0
 var m_lists := {}                    # kind -> its scenarios, built once
 var m_pos := {}                      # kind -> the index Tab left it at
 var grid_data := {}                  # MatrixData.load_grid()
@@ -103,7 +112,7 @@ func _ready() -> void:
 			m = a.substr(8)
 	var parts := m.split(":")
 	mode = "song" if m == "song" else "fight"
-	matrix_on = ["matrix", "gallery", "grid", "rules"].has(parts[0])
+	matrix_on = ["matrix", "gallery", "grid", "rules", "beats"].has(parts[0])
 	if matrix_on:
 		matrix_open(parts[0], parts.slice(1))
 		return
@@ -179,6 +188,8 @@ func _attach() -> void:
 	if _stage_hooked != session.stage:
 		_stage_hooked = session.stage
 		session.stage.ticked.connect(_on_tick)
+	if beat_on:
+		_beat_attach()
 
 func _add_nest_stone() -> void:
 	var n: Vector2 = session.extra.get("nest", Vector2(-12.0, -10.0))
@@ -216,16 +227,20 @@ func _build_arena_ui() -> void:
 		pack_slots.visible = false
 	if matrix_on:
 		_build_matrix_card()
+		_build_beat_panel()
 	checks_panel = _make_checks_panel()
 	checks_panel.visible = false
 	_layer.add_child(checks_panel)
 
 func arena_help() -> String:
+	if beat_on:
+		return "BEAT CARD   the keys are on the card (bottom)"
 	if matrix_on:
 		return "\n".join(PackedStringArray([
 			"MATRIX   Tab next scenario   Shift+Tab previous   Enter result card   W play/watch   Y A/B   [ ] seed   R restart   G gallery/grid",
 			"gallery: V other run   P play   grid: F next flagged cell   P play",
 			"rules deck (G cycles to it, or --arena=rules[:A211|combat]): Tab next card   Y the rule holds   X it does not   N note   Esc back",
+			"beat card (G cycles to it, or --arena=beats:bite): the wind-up of the bite; B grey-box   V looks   Y reads   X does not",
 			"fight: WASD move  1-4 attack  Q/E dodge  X stop   social: walk up (Shift runs: scares)  M song mode  1-3 lanes  U recruit",
 			"N note on this moment   P pause   . frame step   T speed   L labels   K checklist   Esc back"]))
 	if mode == "song":
@@ -265,8 +280,8 @@ func _arena_move() -> Dictionary:
 			_eating = false                           # C finished it
 		else:
 			return {"verb": 0}                        # CONTINUE: the standing eat order goes on (a WAIT would cancel it)
-	if not held:
-		m["walk"] = 1                                 # the arena walks unless Shift or Ctrl is down: a walker is ignored, a runner scares
+	if not held and not beat_on:
+		m["walk"] = 1                                 # the arena walks unless Shift or Ctrl is down: a walker is ignored, a runner scares (a beat card wants the foe to hunt you)
 	return m
 
 # --- keys ---------------------------------------------------------------------------------------------------------------
@@ -454,10 +469,15 @@ func _on_tick(st: Dictionary) -> void:
 		if hud != null:
 			hud.pulse_slots()
 	_detect_fight_beats(st)
-	if matrix_on:
+	if matrix_on and not beat_on:
 		_matrix_tick(st)
 	if rules_on:
 		rules.observe(st)
+	if beat_on and beats != null:
+		beats.observe(st)
+		if beats.practice_step(session, st) == "restart":
+			call_deferred("beats_load")
+		_beat_dead(st)
 
 func _on_song_event(ev: Dictionary, st: Dictionary) -> void:
 	var singer := int(ev.by)
@@ -543,6 +563,8 @@ func _process(delta: float) -> void:
 	elif pack_slots != null:
 		pack_slots.visible = false
 	_update_labels()
+	if beat_on:
+		_beat_frame()
 	if hud != null:
 		hud.queue_redraw()
 
@@ -826,13 +848,16 @@ func matrix_open(kind := "matrix", args := []) -> void:
 	rules.load_marks()
 	r_deck = RuleCards.load_deck()
 	var want_rules := kind == "rules"
-	if want_rules or not m_lists.has(kind):
+	var want_beats := kind == "beats"
+	if want_rules or want_beats or not m_lists.has(kind):
 		kind = "matrix"
 	m_kind = kind
 	m_list = m_lists[kind]
 	m_i = 0
 	if want_rules:
 		rules_begin(str(args[0]) if args.size() > 0 else "")
+	if want_beats:
+		beats_begin()
 	if kind == "grid" and args.size() >= 2:
 		var at := MatrixData.grid_index(m_list, str(args[0]), str(args[1]))
 		if at >= 0:
@@ -842,6 +867,9 @@ func matrix_open(kind := "matrix", args := []) -> void:
 	var sc: Dictionary = m_list[m_i]
 	mode = "song" if str(sc.kind) == "social" else "fight"
 	Session.matrix_start = MatrixData.start_of(sc, matrix.standins, CporeWorld.species(), m_seed, m_variant)
+	if beat_on:
+		Session.matrix_start = beat_start()
+		mode = "fight"
 	build("lab_matrix")
 	if not MatrixData.labels_in_repo():
 		say("labels go to user:// (not a source checkout): %s" % MatrixData.labels_path())
@@ -854,20 +882,33 @@ func matrix_switch_list(kind := "") -> void:
 			order.append(k)
 	if not r_deck.is_empty():
 		order.append("rules")
+	if not BeatCards.load_beats().is_empty():
+		order.append("beats")
 	var was_rules := rules_on
+	var was_beats := beat_on
 	if kind == "":
-		kind = str(order[(order.find("rules" if rules_on else m_kind) + 1) % order.size()])
+		kind = str(order[(order.find("beats" if beat_on else ("rules" if rules_on else m_kind)) + 1) % order.size()])
+	if kind == "beats":
+		if not beat_on:
+			if not was_rules:
+				m_pos[m_kind] = m_i
+			rules_on = false
+			beats_enter()
+		return
 	if kind == "rules":
 		if not rules_on:
-			m_pos[m_kind] = m_i
+			if not was_beats:
+				m_pos[m_kind] = m_i
+			beats_leave()
 			rules_on = true
 			rules_go(r_i)
 			say("rules: %d cards" % r_deck.size())
 		return
-	if not m_lists.has(kind) or (kind == m_kind and not was_rules):
+	if not m_lists.has(kind) or (kind == m_kind and not was_rules and not was_beats):
 		return
+	beats_leave()
 	rules_on = false
-	if not was_rules:
+	if not was_rules and not was_beats:
 		m_pos[m_kind] = m_i
 	m_kind = kind
 	m_list = m_lists[kind]
@@ -881,6 +922,9 @@ func matrix_scenario() -> Dictionary:
 
 ## Loads scenario `i` (wrapping) at the current seed: a fresh world, the same bodies, the card closed.
 func matrix_load(i: int) -> void:
+	if beat_on:
+		beats_load()
+		return
 	m_i = posmod(i, m_list.size())
 	var sc: Dictionary = m_list[m_i]
 	mode = "song" if str(sc.kind) == "social" else "fight"
@@ -921,6 +965,13 @@ func matrix_tuning() -> String:
 
 ## The note card's meta (note_meta.gd merges it): what a note on this moment needs to be turned into a task.
 func matrix_meta() -> Dictionary:
+	if beat_on and beats != null:
+		var bm: Dictionary = beats.meta()
+		bm["view"] = "beats"
+		bm["tick"] = int(session.stage.cur.get("tick", 0))
+		bm["seed"] = BEAT_SEED
+		bm["tuning"] = matrix_tuning()
+		return bm
 	if not matrix_on or m_list.is_empty():
 		return {}
 	var sc: Dictionary = m_list[m_i]
@@ -936,6 +987,8 @@ func scenario_ctx() -> Dictionary:
 
 ## The header on screen: the id, the STAND-IN mark, the axes, how it is played. The intended tier stays hidden until the owner has rated it.
 func matrix_header() -> String:
+	if beat_on:
+		return ""                                     # the beat card has its own panel (beat_panel)
 	var base := _stage_header()
 	if rules_on and not r_deck.is_empty():
 		var loc := RuleCards.locate(r_deck[r_i], m_lists)
@@ -1053,6 +1106,235 @@ func _rules_mark(value: String) -> void:
 	var why := rules.mark(r_deck[r_i], value)
 	say(why if why != "" else "%s: %s" % [str(r_deck[r_i].rule), "holds" if value == "holds" else "does not hold"])
 
+# --- the beat cards (docs/briefs/bite-beat-1.md, beat_cards.gd) --------------------------------------------------------------------------------
+# `--arena=beats:bite`, or G from the rules deck: the fight arena with one beat open. The foe is a Garfio (the aggressive species of the ring: C starts the fight itself). The card
+# measures the wind-up from the C state, draws grey-box or the full look, and keeps the owner's mark. Nothing here reaches C except the dodge order (Q / E); the practice loop
+# builds the same world again.
+
+const BEAT_SEED := 7
+const BEAT_FOE_Z := 6.0
+const BEAT_GRACE := 601               # a Garfio patrols for CP_STAGE_GRACE_TICKS (core/include/cpore/world.h:22, stage_social.c:212) before it hunts: the card steps the world past it, silently, before it shows
+const BEAT_VIEW_LIFT := -1.5          # camera v_offset: the fighters sit above the card at the bottom
+const BEAT_PANEL_MS := 100
+
+func beat_start() -> Dictionary:
+	return {"foes": [{"kind": "charger", "x": 0.0, "z": BEAT_FOE_Z}], "extra": {"family": 0}, "seed": BEAT_SEED}
+
+## `--arena=beats[:bite]`: the card's data and marks, before the scene is built.
+func beats_begin() -> void:
+	beats = BeatCards.new()
+	if beats.beat.is_empty():
+		push_warning("no open beat in data/rule-cards/cards.json")
+		return
+	beat_on = true
+	rules_on = false
+	mode = "fight"
+
+func beats_enter() -> void:
+	beats_begin()
+	if not beat_on:
+		return
+	beats_load()
+	_beat_chrome(true)
+	say("beat card: %s" % str(beats.beat.title))
+
+func beats_leave() -> void:
+	if not beat_on:
+		return
+	beat_on = false
+	_beat_chrome(false)
+	if beat_box != null and is_instance_valid(beat_box):
+		beat_box.queue_free()
+	beat_box = null
+	for id in hosts:
+		if is_instance_valid(hosts[id]):
+			hosts[id].visible = true
+			var lay = hosts[id].layer()
+			if lay != null:
+				lay.windup_mask = {}
+
+func _beat_chrome(on: bool) -> void:
+	if help_node != null:
+		help_node.text = arena_help()
+		help_node.visible = not on
+	if beat_panel != null:
+		beat_panel.visible = on
+	if camera != null and not on:
+		camera.v_offset = 0.0
+
+## A new world for the card: same foe, same seed, the owner's counters stay.
+func beats_load() -> void:
+	Session.matrix_start = beat_start()
+	session.preset_id = "lab_matrix"
+	var st: Dictionary = Session.matrix_start
+	var err: String = session.start(session.genome, st.foes, int(st.seed), st.extra)
+	if err != "":
+		say(err)
+		return
+	mode = "fight"
+	_attach()
+	m_resolved = ""
+	m_card_open = false
+	m_typing = false
+	_beat_chrome(true)
+
+func _beat_attach() -> void:
+	if beats == null:
+		return
+	if int(session.stage.cur.get("tick", 0)) < 5:
+		session.stage.step_ticks(BEAT_GRACE)           # past the Garfio's patrol; the world has not been shown yet
+	beats.reset_run(false)
+	_beat_over_tick = -1
+	beats.set_speed_for(Session.SPEEDS[session.speed_index])
+	if beat_box != null and is_instance_valid(beat_box):
+		beat_box.queue_free()
+	beat_box = null
+	if with_visuals:
+		beat_box = BeatGreybox.new()
+		beat_box.name = "BeatGreybox"
+		add_child(beat_box)
+		var ids: Array = [0]
+		for f in session.foes:
+			ids.append(int(f.id))
+		beat_box.setup(session.stage, ids)
+		beat_box.visible = beats.greybox
+
+var _beat_over_tick := -1
+
+## A fight that ended (someone died, or ran out of the lock range) starts again after 1.5 s: the card never leaves the owner with an empty arena.
+func _beat_dead(st: Dictionary) -> void:
+	var tick := int(st.get("tick", 0))
+	if int(st.get("active", -1)) >= 0:
+		_beat_over_tick = -2                         # a fight is on
+		return
+	if _beat_over_tick == -2:
+		_beat_over_tick = tick
+	elif _beat_over_tick >= 0 and tick >= _beat_over_tick + 15:
+		_beat_over_tick = -1
+		call_deferred("beats_load")
+
+func _beat_frame() -> void:
+	if beats == null or session == null or session.stage == null or session.stage.cur.is_empty():
+		return
+	var stg = session.stage
+	var cur: Dictionary = stg.cur
+	var alpha: float = stg.alpha()
+	var mask: Dictionary = beats.mask()
+	for id in hosts:
+		var h = hosts[id]
+		if not is_instance_valid(h):
+			continue
+		h.visible = not beats.greybox
+		var lay = h.layer()
+		if lay != null and lay.windup_mask != mask:
+			lay.windup_mask = mask
+	if beat_box != null and is_instance_valid(beat_box):
+		beat_box.visible = beats.greybox
+		beat_box.update(stg)
+	var tint := 0.0
+	var ratio := 0.0
+	var w: Dictionary = beats.foe_windup()
+	if not w.is_empty():
+		tint = BeatCards.grey_tell(beats.elapsed_ms(cur, alpha))
+		var fh = hosts.get(int(session.foes[0].id)) if not session.foes.is_empty() else null
+		var fl = fh.layer() if fh != null and is_instance_valid(fh) else null
+		ratio = float(fl.windup_ratio) if fl != null else 0.0
+	beats.observe_frame(cur, alpha, tint, ratio)
+	if camera != null:
+		camera.v_offset = BEAT_VIEW_LIFT
+	_beat_panel_update()
+
+func _beat_panel_update() -> void:
+	if beat_panel == null or Time.get_ticks_msec() < _beat_text_at:
+		return
+	_beat_text_at = Time.get_ticks_msec() + BEAT_PANEL_MS
+	var sec: Dictionary = beats.sections(beat_page)
+	beat_labels.title.text = str(sec.title)
+	beat_labels.info.text = str(sec.info)
+	beat_labels.live.text = str(sec.live)
+	beat_labels.look.text = str(sec.look)
+	if Time.get_ticks_msec() < message_until:
+		beat_labels.title.text += "      >> " + message
+
+func _build_beat_panel() -> void:
+	beat_panel = PanelContainer.new()
+	beat_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	beat_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	beat_panel.offset_left = 8.0
+	beat_panel.offset_right = -8.0
+	beat_panel.offset_bottom = -8.0
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0.04, 0.05, 0.05, 0.88)
+	back.set_corner_radius_all(6)
+	back.set_content_margin_all(10)
+	beat_panel.add_theme_stylebox_override("panel", back)
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray(["monospace"])
+	var col := VBoxContainer.new()
+	beat_panel.add_child(col)
+	var title := Label.new()
+	title.add_theme_font_override("font", font)
+	title.add_theme_font_size_override("font_size", 14)
+	title.add_theme_color_override("font_color", Color(1.0, 0.92, 0.6))
+	col.add_child(title)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 22)
+	col.add_child(row)
+	beat_labels = {"title": title}
+	for nm in ["info", "live", "look"]:
+		var l := Label.new()
+		l.add_theme_font_override("font", font)
+		l.add_theme_font_size_override("font_size", 12)
+		l.custom_minimum_size.x = 400.0
+		row.add_child(l)
+		beat_labels[nm] = l
+	beat_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	beat_panel.visible = beat_on
+	_layer.add_child(beat_panel)
+
+## The card's keys. True when the key was used. Y reads, X does not, B grey-box, V next look, H speed, Z practice loop, I info page, Q / E dodge; Tab, Enter and W (the matrix's keys) do nothing here.
+func _beat_key(k: int) -> bool:
+	if beats == null:
+		return false
+	match k:
+		KEY_B:
+			beats.greybox = not beats.greybox
+			say("grey-box %s" % ("on: capsules, a tint and a lean" if beats.greybox else "off: the full look"))
+		KEY_V:
+			beats.next_variant(-1 if key_shift else 1)
+			say("look: %s" % str(beats.variant().label))
+		KEY_H:
+			var f: float = beats.next_speed()
+			session.set_speed_index(Session.SPEEDS.find(f))
+			say("speed %sx" % str(f))
+		KEY_T:
+			session.cycle_speed()
+			beats.set_speed_for(Session.SPEEDS[session.speed_index])
+			say("speed %sx" % str(Session.SPEEDS[session.speed_index]))
+			return true
+		KEY_Z:
+			beats.practice = not beats.practice
+			say("practice loop %s" % ("on: a new approach after every bite" if beats.practice else "off: the foe fights on"))
+		KEY_I:
+			beat_page = (beat_page + 1) % 2
+			_beat_text_at = 0
+		KEY_Y:
+			var why: String = beats.mark("holds")
+			say(why if why != "" else "BITE-1 %s: it reads (%s)" % [str(beats.beat.id), beats.variant_id()])
+		KEY_X:
+			var why2: String = beats.mark("no")
+			say(why2 if why2 != "" else "BITE-1 %s: it does not read (%s)" % [str(beats.beat.id), beats.variant_id()])
+		KEY_Q, KEY_E:
+			var back := Input.is_action_pressed("move_back") if InputMap.has_action("move_back") else Input.is_key_pressed(KEY_S)
+			session.stage.queue_order(BeatCards.dodge_order(-1 if k == KEY_Q else 1, back))
+			return true
+		KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_W:
+			return true                                # the matrix's keys do nothing here (W still walks: movement is polled, not read from this event)
+		_:
+			return false
+	_beat_text_at = 0
+	return true
+
 func social_state() -> String:
 	return "act %s, end %s" % [str(m_result.get("act", "-")), str(m_result.get("result", "-"))]
 
@@ -1119,6 +1401,8 @@ func _matrix_resolve(text: String) -> void:
 func _matrix_key(k: int) -> bool:
 	if m_card_open:
 		return _card_key(k)
+	if beat_on and _beat_key(k):
+		return true
 	if rules_on and _rules_key(k):
 		return true
 	match k:

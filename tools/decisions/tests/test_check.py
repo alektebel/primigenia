@@ -312,6 +312,24 @@ class OwnerMarksTests(Case):
         code, out, _ = self.run_check()
         self.assertEqual(code, 0, out)
 
+    def test_beat_marks(self):
+        """A beat card's mark (beat_checks.json) speaks for the rules it certifies: holds sets their check and names the beat and look; no is listed; an empty list is skipped."""
+        self.write_reg()
+        ids = [r["id"] for d in self.reg for r in d["rules"] if r["status"] == "active"]
+        m = self.marks({"windup": {"mark": "holds", "variant": "crouch", "date": "2026-12-07", "build": "abc1234", "rules": [ids[0]]},
+                        "lunge": {"mark": "no", "variant": "straight", "date": "2026-12-07", "build": "abc1234", "rules": [ids[1]]},
+                        "nothing": {"mark": "holds", "rules": []}})
+        code, out, _ = self.run_check("owner-marks", m)
+        self.assertEqual(code, 0, out)
+        self.assertIn("now checked by the owner: %s" % ids[0], out)
+        self.assertIn("DOES NOT HOLD (1", out)
+        self.assertIn("nothing", out)
+        after = json.load(open(self.regpath))
+        r = next(r for d in after for r in d["rules"] if r["id"] == ids[0])
+        self.assertEqual(r["check"], {"type": "owner", "ref": "", "note": "live 2026-12-07 abc1234 beat windup crouch"})
+        code, out, _ = self.run_check()
+        self.assertEqual(code, 0, out)
+
     def test_bad_file(self):
         code, _, err = self.run_check("owner-marks", os.path.join(self.tmp, "none.json"))
         self.assertEqual(code, 2)
