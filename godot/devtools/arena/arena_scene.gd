@@ -228,6 +228,8 @@ func _build_arena_ui() -> void:
 	if matrix_on:
 		_build_matrix_card()
 		_build_beat_panel()
+		if beat_on:
+			_beat_chrome(true)
 	checks_panel = _make_checks_panel()
 	checks_panel.visible = false
 	_layer.add_child(checks_panel)
@@ -809,6 +811,9 @@ func _checks_key(k: int) -> bool:
 
 func _update_hud() -> void:
 	super._update_hud()
+	if beat_on and beats != null:                         # the card has its own panel: the ring's counters stay off the picture
+		hud_text_node.text = "LOOP LAB BEAT CARD   tick %d   x%s%s%s" % [int(session.stage.cur.get("tick", 0)), str(Session.SPEEDS[session.speed_index]), "   PAUSED" if session.stage.paused else "", ("\n>> " + message) if Time.get_ticks_msec() < message_until else ""]
+		return
 	if matrix_on:
 		hud_text_node.text += "\n" + matrix_header()
 		if m_card_panel != null:
@@ -1253,8 +1258,6 @@ func _beat_panel_update() -> void:
 	beat_labels.info.text = str(sec.info)
 	beat_labels.live.text = str(sec.live)
 	beat_labels.look.text = str(sec.look)
-	if Time.get_ticks_msec() < message_until:
-		beat_labels.title.text += "      >> " + message
 
 func _build_beat_panel() -> void:
 	beat_panel = PanelContainer.new()
@@ -1278,14 +1281,14 @@ func _build_beat_panel() -> void:
 	title.add_theme_color_override("font_color", Color(1.0, 0.92, 0.6))
 	col.add_child(title)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 22)
+	row.add_theme_constant_override("separation", 16)
 	col.add_child(row)
 	beat_labels = {"title": title}
 	for nm in ["info", "live", "look"]:
 		var l := Label.new()
 		l.add_theme_font_override("font", font)
 		l.add_theme_font_size_override("font_size", 12)
-		l.custom_minimum_size.x = 400.0
+		l.custom_minimum_size.x = 420.0 if nm == "info" else 380.0
 		row.add_child(l)
 		beat_labels[nm] = l
 	beat_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE

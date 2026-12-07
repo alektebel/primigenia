@@ -1,0 +1,29 @@
+{
+	"both": {
+		"result": "hit",
+		"tell_first_ms": 20.0,
+		"tell_ms": 280.0,
+		"windup_ms": 300
+	},
+	"card_both_tick": 625,
+	"card_grey_tick": 625,
+	"crouch": {
+		"result": "hit",
+		"tell_first_ms": 30.0,
+		"tell_ms": 270.0,
+		"windup_ms": 300
+	},
+	"draw_back": {
+		"result": "hit",
+		"tell_first_ms": 20.0,
+		"tell_ms": 280.0,
+		"windup_ms": 300
+	},
+	"first_windup_start_tick": 624,
+	"grey": {
+		"result": "hit",
+		"tell_first_ms": 10.0,
+		"tell_ms": 290.0,
+		"windup_ms": 300
+	}
+}

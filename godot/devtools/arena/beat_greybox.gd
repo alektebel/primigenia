@@ -4,6 +4,7 @@ extends Node3D
 ## the recovery. The owner judges timing and distance alone. It reads the stage's state and nothing else; it never reaches C.
 
 const BeatCards := preload("res://devtools/arena/beat_cards.gd")
+const Tracker := preload("res://devtools/ring/ring_tracker.gd")
 const PH_WINDUP := 1
 const PH_ACTIVE := 2
 const PH_RECOVERY := 3
@@ -27,14 +28,14 @@ func setup(stage, ids: Array) -> void:
 
 func _make(stage, id: int) -> void:
 	var ent: Dictionary = stage.cur.entities[id]
-	var r := maxf(0.25, float(ent.get("radius_cm", 60)) * 0.01)
+	var r := maxf(0.25, Tracker.radius_of(ent)) * 0.7          # a creature body is long, not tall: the capsule is about as tall as its hips
 	var pivot := Node3D.new()
 	pivot.name = "Grey%d" % id
 	add_child(pivot)
 	var cap := MeshInstance3D.new()
 	var cm := CapsuleMesh.new()
 	cm.radius = r
-	cm.height = r * 3.6
+	cm.height = r * 2.8
 	cap.mesh = cm
 	cap.position.y = cm.height * 0.5
 	var mat := StandardMaterial3D.new()

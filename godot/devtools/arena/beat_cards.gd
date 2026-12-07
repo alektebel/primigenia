@@ -359,7 +359,7 @@ func _ok(v, expect_min, expect_eq) -> String:
 
 ## The card as text, in four blocks that the panel shows side by side (the tests read them): title, info (page 0 the rules and the numbers, page 1 who can do what and what is frozen),
 ## live (the probes) and look (the variants and the keys).
-const COL_W := 54
+const COL_W := 52
 
 func sections(page := 0) -> Dictionary:
 	var ex: Dictionary = beat.get("expect", {})
@@ -368,7 +368,7 @@ func sections(page := 0) -> Dictionary:
 		("      YOUR MARK: %s (%s)" % ["READS" if m == "holds" else "DOES NOT READ", str(marks[str(beat.id)].get("variant", ""))]) if m != "" else ""]
 	var info := PackedStringArray()
 	if page == 0:
-		info.append("THE RULES                                  [I: next page 1/2]")
+		info.append("THE RULES                          [I: page 1/2]")
 		for l in beat.get("rule_lines", []):
 			info.append(wrap_text(str(l), COL_W, "        "))
 		info.append("THE NUMBERS (read from the code)")
@@ -376,7 +376,7 @@ func sections(page := 0) -> Dictionary:
 			if bool(n.get("show", true)):
 				info.append(wrap_text("%s: %s   [%s]" % [str(n.label), str(n.value), str(n.cite).replace("core/src/", "").replace("core/include/cpore/", "")], COL_W, "    "))
 	else:
-		info.append("WHO CAN DO WHAT DURING IT                  [I: next page 2/2]")
+		info.append("WHO CAN DO WHAT DURING IT          [I: page 2/2]")
 		for l in beat.get("who_can", []):
 			info.append(wrap_text("- %s" % str(l), COL_W, "   "))
 		info.append("FROZEN WHILE THIS CARD IS OPEN")
