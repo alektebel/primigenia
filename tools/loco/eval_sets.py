@@ -17,3 +17,13 @@ def split(cases):
     for c in cases:
         out[group_of(c["body"])].append(c)
     return out
+
+
+def open_cases(d):
+    """cases.json of a run folder, or the gzip of it that a committed baseline keeps (cases.json.gz)."""
+    import gzip
+    import os
+    p = os.path.join(d, "cases.json")
+    if os.path.exists(p):
+        return open(p)
+    return gzip.open(p + ".gz", "rt")

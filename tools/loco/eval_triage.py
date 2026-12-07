@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from eval_summary import load, BROKEN_ORDER  # noqa: E402
+from eval_sets import GROUPS, group_of  # noqa: E402
 
 GAIT = {"walk": "walk", "flat_walk": "walk", "turn90_walk": "walk", "turn180_walk": "walk", "zigzag_walk": "walk",
         "gallop": "run", "flat_trot": "run", "turn90_run": "run", "turn180_run": "run", "zigzag_run": "run", "rough": "run", "jump": "run",
@@ -70,8 +71,9 @@ CAT = ["legs", "neck", "tail", "lopsided", "heavy_head", "invalid"]
 
 
 def main():
-    d, cases = load(sys.argv[1])
-    bodies = json.load(open(os.path.join(d, "bodies.json")))
+    d, data = load(sys.argv[1])
+    cases = data["cases"]
+    bodies = data["bodies"]
     tr = {k: traits(k, v) for k, v in bodies.items()}
     edges = {k: tercile_edges([t[k] for t in tr.values()]) for k in NUM}
     run = json.load(open(os.path.join(d, "run.json"))) if os.path.exists(os.path.join(d, "run.json")) else {}
@@ -85,6 +87,16 @@ def main():
     P("Rates are cases with the check broken over cases in the group. Traits come from the genome (`bodies.json`); `neck/tail/lopsided/heavy_head` exist only for generated bodies (bank/fresh). `mass_proxy` is the sum of node radii cubed (the real mass lives in C and is not exposed to the eval).\n")
     flagged = [c for c in cases if c["n_broken"] > 0]
     P("Cases with at least one broken check: **%d of %d (%.0f %%)**.\n" % (len(flagged), len(cases), 100.0 * len(flagged) / max(1, len(cases))))
+    P("### Split by body set (the owner's three ways; (a) is what the player meets)\n")
+    P("| set | cases | cases with a broken check | top checks (cases) |")
+    P("|---|---|---|---|")
+    for gk, gname in GROUPS:
+        gc = [c for c in cases if group_of(c["body"]) == gk]
+        if gc:
+            cnt = Counter(k for c in gc for k, v in c["broken"].items() if v["broken"])
+            P("| (%s) %s | %d | %d (%.0f %%) | %s |" % (gk, gname, len(gc), sum(1 for c in gc if c["n_broken"] > 0), 100.0 * sum(1 for c in gc if c["n_broken"] > 0) / len(gc),
+                                                     ", ".join("%s %d" % (k, n) for k, n in cnt.most_common(6))))
+    P("")
     # per check
     sets = {}                                                # check -> set of (body, course)
     for c in cases:
@@ -184,14 +196,16 @@ def main():
         match = [c for c in flagged if pred(c, tr[c["body"]], bodies[c["body"]])]
         imp = [c for c in match if any(c["broken"].get(k, {}).get("broken") for k in checks)]
         full = [c for c in imp if all((k in checks) for k, v in c["broken"].items() if v["broken"])]
-        rows.append((len(full), len(imp), name, why, checks))
+        fa = sum(1 for c in full if group_of(c["body"]) == "a")
+        ia = sum(1 for c in imp if group_of(c["body"]) == "a")
+        rows.append((len(full), len(imp), name, why, checks, fa, ia))
     rows.sort(key=lambda r: (-r[0], -r[1]))
-    P("| rank | candidate | cases fully cleared | cases improved | checks |")
-    P("|---|---|---|---|---|")
-    for i, (full, imp, name, why, checks) in enumerate(rows):
-        P("| %d | %s | %d | %d | %s |" % (i + 1, name, full, imp, ", ".join(checks)))
+    P("| rank | candidate | cases fully cleared | cases improved | of which set (a): cleared / improved | checks |")
+    P("|---|---|---|---|---|---|")
+    for i, (full, imp, name, why, checks, fa, ia) in enumerate(rows):
+        P("| %d | %s | %d | %d | %d / %d | %s |" % (i + 1, name, full, imp, fa, ia, ", ".join(checks)))
     P("")
-    for i, (full, imp, name, why, checks) in enumerate(rows):
+    for i, (full, imp, name, why, checks, fa, ia) in enumerate(rows):
         P("%d. **%s** (hypothesis): %s" % (i + 1, name, why))
     open(os.path.join(d, "triage.md"), "w").write("\n".join(out) + "\n")
     print("wrote", os.path.join(d, "triage.md"))
@@ -202,7 +216,44 @@ def hypotheses():
     return HYPS
 
 
-HYPS = []
+def _fam(c, *prefixes):
+    return c["course"].startswith(prefixes)
+
+
+def _has(c, chk, first_under=None):
+    v = c["broken"].get(chk, {})
+    return bool(v.get("broken")) and (first_under is None or v["first"] < first_under)
+
+
+HYPS = [
+    ("H1 many-legged stance logic (6 and 8 legs)",
+     "feet of 6- and 8-legged bodies are reported in stance while off the ground or moving: foot_float and foot_slide are 80-90 % on those bodies against 30-45 % on 4 legs, and they fire together. The suspect is how the controller schedules swing and stance for more than four legs, or how its contact flag is built for them.",
+     ["foot_float", "foot_slide", "legs_cross", "leg_in_body", "knee_flip", "overstretch"], lambda c, t, b: t["legs"] >= 6),
+    ("H2 turning: yaw change moves feet across the body",
+     "legs_cross, foot_slide and far_from_core pile up on the 90 and 180 degree turns, the zigzags and the dodge, at every speed: the root turns faster than the feet are re-placed.",
+     ["legs_cross", "foot_slide", "far_from_core", "foot_under"], lambda c, t, b: _fam(c, "turn", "zigzag", "fight_dodge", "fight_retreat")),
+    ("H3 slopes: the sole is not aligned with the ground",
+     "foot_under (2-4 cm, steady for the whole climb) on climb_up, climb_down, climb_side and the slope courses: the foot pitch or the sole offset does not follow the ground grade.",
+     ["foot_under", "body_in_terrain"], lambda c, t, b: _fam(c, "climb_", "slope_", "cross_slope")),
+    ("H4 start-up from rest",
+     "accel_spike with its first frame in the first second (the body starts or the order changes): the root jumps when the gait starts.",
+     ["accel_spike"], lambda c, t, b: _has(c, "accel_spike", 30)),
+    ("H5 legless bodies have no ground model",
+     "a body with no legs hovers over the ground (the new hover check) and its root spikes: the rig floats it instead of laying it on the ground.",
+     ["hover", "accel_spike", "body_in_terrain", "far_from_core"], lambda c, t, b: t["legs"] == 0),
+    ("H6 the visible body lags the C position in fast and climbing moves",
+     "far_from_core: the rig's smoothing keeps the body more than a quarter of its length from where C says it is, on sprints, climbs and retreats.",
+     ["far_from_core"], lambda c, t, b: _has(c, "far_from_core")),
+    ("H7 fight stance: not facing the foe, feet moving in the wind-up",
+     "face_foe, windup_plant and fight_slide on the fight and befriend courses: the rig's body does not turn to the foe fast enough and does not freeze its feet in the wind-up (the body-first work of A215 is what should change this).",
+     ["face_foe", "windup_plant", "fight_slide"], lambda c, t, b: _fam(c, "fight", "befriend")),
+    ("H8 leg geometry inside the body",
+     "leg_in_body: knees and feet inside the body radius on short, thick bodies and on bodies whose legs attach inside the hull.",
+     ["leg_in_body"], lambda c, t, b: _has(c, "leg_in_body")),
+    ("H9 knee flip at speed",
+     "knee_flip in stance on run and sprint courses on 4-legged bodies: the knee solver flips when the leg reaches full extension.",
+     ["knee_flip"], lambda c, t, b: t["legs"] in (2, 4) and GAIT.get(c["course"]) in ("run", "sprint")),
+]
 
 if __name__ == "__main__":
     main()

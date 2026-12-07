@@ -32,7 +32,8 @@ NOT_COVERED = [
 
 def load(path):
     d = path if os.path.isdir(path) else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "evidence", "loco", "movement-eval", path)
-    with open(os.path.join(d, "cases.json")) as f:
+    from eval_sets import open_cases
+    with open_cases(d) as f:
         return d, json.load(f)
 
 

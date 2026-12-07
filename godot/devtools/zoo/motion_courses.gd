@@ -29,8 +29,10 @@ static func wild(name: String) -> Array:
 			return [{"kind": "dummy", "dz": 24.0}]
 		"fight_bite":
 			return [{"kind": "dummy", "dz": 9.0}]
-		"fight_guard", "fight_dodge", "fight_retreat", "fight_flee":
+		"fight_guard", "fight_dodge":
 			return [{"kind": "charger", "dz": 15.0}]
+		"fight_retreat", "fight_flee":
+			return [{"kind": "charger", "dz": -START_Z + 15.0}]       # the body is teleported to the middle of the field first (the field has no room behind the start)
 		"befriend_approach":
 			return [{"kind": "Rondo", "dz": 24.0}]
 	return []
@@ -140,9 +142,9 @@ static func course(name: String, x0: float) -> Array:
 			return [{"k": "attack", "ticks": 30}, {"k": "dodge", "dir": 2, "ticks": 14}, {"k": "attack", "ticks": 12}, {"k": "dodge", "dir": 6, "ticks": 14},
 				{"k": "dodge", "dir": 4, "ticks": 14}, {"k": "guard", "ticks": 30}]
 		"fight_retreat":
-			return [{"k": "attack", "ticks": 25}, {"k": "hurt", "share": 0.2, "hx": 0, "hz": -32767, "ticks": 80}]
+			return [{"k": "tp", "x": x0, "z": 0.0}, {"k": "attack", "ticks": 25}, {"k": "hurt", "share": 0.2, "hx": 0, "hz": -32767, "ticks": 80}]
 		"fight_flee":
-			return [{"k": "head", "hx": 0, "hz": -32767, "ticks": 100}]
+			return [{"k": "tp", "x": x0, "z": 0.0}, {"k": "head", "hx": 0, "hz": -32767, "ticks": 100}]
 		"befriend_approach":
 			return [{"k": "social", "ticks": 160}]
 		"jump":

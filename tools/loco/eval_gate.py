@@ -27,7 +27,7 @@ PROTECTED = os.path.join(HERE, "eval_protected.txt")
 PLAUS_TOL = 0.02
 CUR = "gate-current"
 sys.path.insert(0, HERE)
-from eval_sets import GROUPS, group_of  # noqa: E402
+from eval_sets import GROUPS, group_of, open_cases  # noqa: E402
 
 
 def sh(*cmd):
@@ -76,7 +76,7 @@ def read_pointer():
 
 
 def load(label):
-    with open(os.path.join(EVAL, label, "cases.json")) as f:
+    with open_cases(os.path.join(EVAL, label)) as f:
         d = json.load(f)
     run = {}
     rp = os.path.join(EVAL, label, "run.json")
@@ -166,7 +166,7 @@ def main():
     ap.add_argument("--sheets", type=int, default=5)
     a = ap.parse_args()
     label = read_pointer()
-    if label is None or not os.path.exists(os.path.join(EVAL, label, "cases.json")):
+    if label is None or not (os.path.exists(os.path.join(EVAL, label, "cases.json")) or os.path.exists(os.path.join(EVAL, label, "cases.json.gz"))):
         print("GATE ERROR: no baseline (docs/evidence/loco/movement-eval/BASELINE missing or its folder is gone)")
         return 1
     # 1. the ruler
@@ -263,10 +263,11 @@ def main():
         new = "baseline-" + sha
         dst = os.path.join(EVAL, new)
         os.makedirs(dst, exist_ok=True)
-        for fn in ("cases.json", "run.json", "summary.md", "worst.json", "triage.md"):
+        for fn in ("run.json", "summary.md", "worst.json", "triage.md"):
             src = os.path.join(EVAL, CUR, fn)
             if os.path.exists(src):
                 subprocess.check_call(["cp", src, dst])
+        subprocess.check_call("gzip -n -9 -c %s > %s" % (os.path.join(EVAL, CUR, "cases.json"), os.path.join(dst, "cases.json.gz")), shell=True)
         with open(POINTER, "w") as f:
             f.write("label: %s\n# accepted %s at %s; gate verdict %s\n" % (new, time.strftime("%Y-%m-%d"), sha, verdict))
             if a.force:
