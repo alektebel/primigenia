@@ -6,6 +6,9 @@ env.Append(CPPPATH=["../../core/include"])
 # Glue only. The simulation is the prebuilt build/libcpore.a (C99, -fno-fast-math
 # -ffp-contract=off from the Makefile); these flags keep the glue honest too.
 env.Append(CCFLAGS=["-fno-fast-math", "-ffp-contract=off"])
+# CPORE_PREFIX_MAP: abs repo path; shipped binaries must not carry the builder's home path (__FILE__ in asserts).
+if os.environ.get("CPORE_PREFIX_MAP"):
+    env.Append(CCFLAGS=["-ffile-prefix-map=" + os.environ["CPORE_PREFIX_MAP"] + "=."])
 # CPORE_FORCE_INCLUDE: a header forced into the glue (tools/ship/glibc_compat.h pins glibc symbol versions for release).
 if os.environ.get("CPORE_FORCE_INCLUDE"):
     env.Append(CCFLAGS=["-include", os.environ["CPORE_FORCE_INCLUDE"]])

@@ -34,18 +34,20 @@ mkdir -p "$OUT" "$WORK"
 # godot-cpp builds in its own tree: work on a copy so the shared one stays untouched.
 rsync -a --delete --exclude=bin --exclude='*.os' --exclude='.git' --exclude='.sconsign*' "$GODOT_CPP/" "$WORK/godot-cpp/"
 export GODOT_CPP=$WORK/godot-cpp
+export CPORE_PREFIX_MAP=$ROOT   # no builder paths in the shipped binaries
+PM="-ffile-prefix-map=$ROOT=."
 PROFILE=$ROOT/godot/extension/build_profile.json
 mkdir -p godot/bin
 rm -f godot/bin/libcpore.*template_release* godot/extension/*.os
 
 rm -rf build/ship/linux build/ship/win   # always a clean core build: make does not track the forced header
 echo "== 1/5 Linux: core + extension (release, glibc symbols pinned to 2.2.5)"
-nice -n 10 make -j"$JOBS" BUILD=build/ship/linux CC="gcc -include $ROOT/tools/ship/glibc_compat.h" build/ship/linux/libcpore.a
+nice -n 10 make -j"$JOBS" BUILD=build/ship/linux CC="gcc $PM -include $ROOT/tools/ship/glibc_compat.h" build/ship/linux/libcpore.a
 CPORE_FORCE_INCLUDE=$ROOT/tools/ship/glibc_compat.h CPORE_LIB=../../build/ship/linux/libcpore.a nice -n 10 "$SCONS" \
   -C godot/extension -j"$JOBS" target=template_release build_profile="$PROFILE"
 
 echo "== 2/5 Windows: core + extension (release, $WCC)"
-nice -n 10 make -j"$JOBS" BUILD=build/ship/win CC=$WCC AR=$WAR build/ship/win/libcpore.a
+nice -n 10 make -j"$JOBS" BUILD=build/ship/win CC="$WCC $PM" AR=$WAR build/ship/win/libcpore.a
 CPORE_LIB=../../build/ship/win/libcpore.a nice -n 10 "$SCONS" -C godot/extension -j"$JOBS" platform=windows arch=x86_64 \
   use_mingw=yes use_llvm=$WINLLVM target=template_release build_profile="$PROFILE"
 
@@ -70,4 +72,5 @@ for p in linux windows; do
   python3 -I "$ROOT/tools/ship/zipdir.py" "$OUT/primigenia-$p" "$OUT/primigenia-$p.zip"
 done
 ls -l "$OUT"/*.zip
+if strings -a "$OUT"/primigenia-*/libcpore.* | grep -q "$HOME"; then echo "ship: WARNING: a shipped library still contains $HOME" >&2; fi
 echo "ship: done"
