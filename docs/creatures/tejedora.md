@@ -2,7 +2,7 @@
 
 # Tejedora
 
-**Status: DRAFT** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `tejedora` · aliases: the web weaver, gorge spider
+**Status: CANON** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `tejedora` · aliases: the web weaver, gorge spider
 
 ## Niche
 

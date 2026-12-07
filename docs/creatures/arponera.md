@@ -2,7 +2,7 @@
 
 # Arponera
 
-**Status: DRAFT** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `arponera` · aliases: the harpoon snail, reef spear
+**Status: CANON** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `arponera` · aliases: the harpoon snail, reef spear
 
 ## Niche
 

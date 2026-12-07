@@ -69,7 +69,7 @@ $(BUILD)/combat_golden: tests/combat_golden.c apps/combat_bots.h $(BUILD)/apps/c
 
 # Correctness regressions. Balance acceptance is a separate measured gate:
 # run make tourney as well before claiming P2 acceptance.
-test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test senses-test pack-test faceoff-test nest-test song-test attack-test bodies-test flee-test spit-test fight-matrix-test combat-grid-test
+test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test species-id-test secrets-test first-quest-test senses-test pack-test faceoff-test nest-test song-test attack-test bodies-test flee-test spit-test fight-matrix-test combat-grid-test
 	./$(BUILD)/run_fall_test
 	nice -n 10 ./$(BUILD)/terrain_test
 	./$(BUILD)/world_test
@@ -741,6 +741,14 @@ godot-lineage-evidence: godot
 	nice -n 10 timeout 60 $(GODOT) --headless --path godot --check-only --script res://game/tests/lineage_test.gd
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --rendering-driver opengl3 --max-fps 15 --resolution 1280x720 --path godot --script res://game/tests/lineage_test.gd -- --evidence
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --rendering-driver opengl3 --max-fps 15 --resolution 1280x720 --path godot --script res://game/tests/lineage_island_test.gd -- --evidence
+# A208 species-id: 12-species social tables, slug key, cousin export keys. Plain, then UBSan and ASan on the core sources.
+.PHONY: species-id-test
+species-id-test: $(BUILD)/species_id_test
+	./$(BUILD)/species_id_test
+	gcc -O1 -g -std=c99 -fsanitize=undefined,address -fno-sanitize-recover=all -Icore/include -D_POSIX_C_SOURCE=200809L -ffp-contract=off tests/test_species_id.c apps/combat_bots.c $(wildcard core/src/*.c) -o $(BUILD)/species_id_san -lm && nice -n 10 ./$(BUILD)/species_id_san
+$(BUILD)/species_id_test: tests/test_species_id.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+
 # C2 social layer (core/src/stage_social.c)
 $(BUILD)/social_test: tests/test_social.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
@@ -1136,3 +1144,11 @@ fight-matrix-test: $(BUILD)/fight_matrix
 	FM_NO_TIME=1 nice -n 10 ./$(BUILD)/fight_matrix --seeds 12 --json $(BUILD)/fm_a.json --md $(BUILD)/fm_a.md >/dev/null 2>&1
 	FM_NO_TIME=1 nice -n 10 ./$(BUILD)/fight_matrix --seeds 12 --json $(BUILD)/fm_b.json --md $(BUILD)/fm_b.md >/dev/null 2>&1
 	cmp $(BUILD)/fm_a.json $(BUILD)/fm_b.json && cmp $(BUILD)/fm_a.md $(BUILD)/fm_b.md && echo "PASS fight matrix: two pre-pass runs give identical JSON and report"
+
+# Decision register checker (docs/briefs/decision-register.md, DR-1). Not part of `make test` until the first stale citations are triaged.
+.PHONY: decisions-check decisions-check-test
+decisions-check:
+	python3 tools/decisions/check.py check
+decisions-check-test:
+	python3 tools/decisions/tests/test_check.py
+	python3 tools/decisions/tests/test_rule_cards.py

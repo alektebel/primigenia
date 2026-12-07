@@ -1,0 +1,104 @@
+{
+  "schema": "cpore.creature/5",
+  "name": "Tizón",
+  "nodes": [
+    {
+      "y": 0.85,
+      "z": -2.7,
+      "r": 0.18
+    },
+    {
+      "y": 0.65,
+      "z": -1.8,
+      "r": 0.58
+    },
+    {
+      "y": 0.6,
+      "z": -0.6,
+      "r": 0.85
+    },
+    {
+      "y": 0.68,
+      "z": 0.65,
+      "r": 0.9
+    },
+    {
+      "y": 0.82,
+      "z": 1.8,
+      "r": 0.66
+    },
+    {
+      "y": 1,
+      "z": 2.6,
+      "r": 0.3
+    }
+  ],
+  "parts": [
+    {
+      "type": "romo",
+      "t": 1,
+      "ang": 0,
+      "size": 1.1,
+      "level": 1,
+      "tier": 0
+    },
+    {
+      "type": "ojo",
+      "t": 0.92,
+      "ang": 1.05,
+      "size": 0.65,
+      "level": 1,
+      "tier": 0
+    },
+    {
+      "type": "fire_gland",
+      "t": 0.03,
+      "ang": 0,
+      "size": 1.4,
+      "level": 1,
+      "tier": 0
+    },
+    {
+      "type": "sac_spitter",
+      "t": 0.5,
+      "ang": 0,
+      "size": 1.3,
+      "level": 1,
+      "tier": 0
+    },
+    {
+      "type": "placa",
+      "t": 0.36,
+      "ang": 0,
+      "size": 0.8,
+      "level": 1,
+      "tier": 0
+    },
+    {
+      "type": "placa",
+      "t": 0.63,
+      "ang": 0,
+      "size": 0.9,
+      "level": 1,
+      "tier": 0
+    },
+    {
+      "type": "trompa",
+      "t": 0,
+      "ang": 0,
+      "size": 0.8,
+      "level": 1,
+      "tier": 0
+    }
+  ],
+  "skin": {
+    "pat": 3,
+    "cA": "#d2c292",
+    "cB": "#a95e40",
+    "cC": "#ece0b2",
+    "wet": 0.8,
+    "scale": 7,
+    "sk": "hydro"
+  },
+  "regions": []
+}

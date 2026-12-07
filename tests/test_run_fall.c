@@ -86,7 +86,7 @@ int main(void){
     /* Wildlife slides and takes the same capped A31 damage after leaving the slope. */
     reset(0);
     for(int j=0;j<256;j++)for(int i=0;i<256;i++)heights[j*256+i]=i<120?0:12+1.5f*(i*.5f-60);
-    w.setup.n=1;w.wild[0]=w.player;w.wild[0].x=0;w.wild[0].home_x=0;w.player.x=30;
+    w.setup.n=1;w.wild[0]=w.player;w.wild[0].species=3;w.wild[0].x=0;w.wild[0].home_x=0;w.player.x=30;
     float wild_hp=w.wild[0].hp;int wild_slide=0;
     for(int i=0;i<160&&w.wild[0].hp==wild_hp;i++){cp_stage_step(&w,&wait);wild_slide|=w.wild[0].sliding;}
     assert(wild_slide&&w.wild[0].hp<wild_hp);

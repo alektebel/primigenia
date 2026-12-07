@@ -1,0 +1,122 @@
+{
+  "engine": "Godot 4.7.2 stable",
+  "mode": "headless; Dummy audio; software GL environment; no renders",
+  "scale_status": "starting interpretations, not numerical canon lore",
+  "focused_checks": 1192,
+  "focused_failures": 0,
+  "max_radius_error_percent": 13.4,
+  "creatures": [
+    {
+      "id": "vinagron",
+      "body_radius_cm": 68.48,
+      "target_radius_cm": 65.0,
+      "body_height_cm": 47.62,
+      "error_percent": 5.35
+    },
+    {
+      "id": "odrero",
+      "body_radius_cm": 99.37,
+      "target_radius_cm": 100.0,
+      "body_height_cm": 108.99,
+      "error_percent": 0.63
+    },
+    {
+      "id": "trampero",
+      "body_radius_cm": 77.42,
+      "target_radius_cm": 80.0,
+      "body_height_cm": 78.86,
+      "error_percent": 3.22
+    },
+    {
+      "id": "saltarroca",
+      "body_radius_cm": 74.96,
+      "target_radius_cm": 80.0,
+      "body_height_cm": 63.01,
+      "error_percent": 6.3
+    },
+    {
+      "id": "hondero",
+      "body_radius_cm": 71.38,
+      "target_radius_cm": 75.0,
+      "body_height_cm": 74.31,
+      "error_percent": 4.83
+    },
+    {
+      "id": "aguijon",
+      "body_radius_cm": 52.88,
+      "target_radius_cm": 55.0,
+      "body_height_cm": 56.86,
+      "error_percent": 3.85
+    },
+    {
+      "id": "atalaya",
+      "body_radius_cm": 208.69,
+      "target_radius_cm": 230.0,
+      "body_height_cm": 516.32,
+      "error_percent": 9.27
+    },
+    {
+      "id": "aceitera",
+      "body_radius_cm": 59.75,
+      "target_radius_cm": 60.0,
+      "body_height_cm": 73.61,
+      "error_percent": 0.42
+    },
+    {
+      "id": "lanudo",
+      "body_radius_cm": 98.52,
+      "target_radius_cm": 100.0,
+      "body_height_cm": 100.8,
+      "error_percent": 1.48
+    },
+    {
+      "id": "cierzo",
+      "body_radius_cm": 111.0,
+      "target_radius_cm": 120.0,
+      "body_height_cm": 119.94,
+      "error_percent": 7.5
+    },
+    {
+      "id": "tizon",
+      "body_radius_cm": 288.85,
+      "target_radius_cm": 300.0,
+      "body_height_cm": 181.83,
+      "error_percent": 3.72
+    },
+    {
+      "id": "arponera",
+      "body_radius_cm": 57.05,
+      "target_radius_cm": 65.0,
+      "body_height_cm": 85.56,
+      "error_percent": 12.23
+    },
+    {
+      "id": "tragarenas",
+      "body_radius_cm": 1194.86,
+      "target_radius_cm": 1200.0,
+      "body_height_cm": 245.6,
+      "error_percent": 0.43
+    },
+    {
+      "id": "globo",
+      "body_radius_cm": 247.59,
+      "target_radius_cm": 250.0,
+      "body_height_cm": 912.0,
+      "error_percent": 0.96
+    },
+    {
+      "id": "tejedora",
+      "body_radius_cm": 77.94,
+      "target_radius_cm": 90.0,
+      "body_height_cm": 75.95,
+      "error_percent": 13.4
+    }
+  ],
+  "render_status": "script syntax check passed; not executed",
+  "shutdown_warnings": "same 1 CanvasItem RID, 14 ObjectDB instances, 8 resources in empty runner and canon test; devtools autoloads",
+  "notes": "Final focused run includes tail-cap trompa nozzles on Vinagron and Tizon.",
+  "full_suite_checks": 4265,
+  "full_suite_failures": 0,
+  "full_suite_exit_code": 0,
+  "full_suite_note": "Final nozzle-only data changes subsequently rechecked with focused 1192-check run. Existing engine diagnostics retained in headless-tests.txt."
+}

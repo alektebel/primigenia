@@ -1,0 +1,213 @@
+[
+ {
+  "id": "A1",
+  "date": "2026-01-01",
+  "title": "Pack size",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A1.1",
+    "text": "Each generation starts with 3 allies.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "allies": 3
+    },
+    "source": [
+     "core/pack.c"
+    ],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_pack.c",
+     "note": ""
+    }
+   },
+   {
+    "id": "A1.2",
+    "text": "The pack follows the leader.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A1.3",
+    "text": "Pack icons are warm.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "T7",
+     "note": ""
+    }
+   },
+   {
+    "id": "A1.4",
+    "text": "Agents commit before stopping.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A2",
+  "date": "2026-01-02",
+  "title": "Spit and charge",
+  "status": "partly_replaced",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A2.1",
+    "text": "Spit range is 4 m.",
+    "area": "combat",
+    "kind": "number",
+    "status": "replaced",
+    "replaced_by": [
+     "A3.1"
+    ],
+    "values": {
+     "spit_m": 4
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A2.2",
+    "text": "Charge costs 2 energy.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "charge": 2
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A3",
+  "date": "2026-01-03",
+  "title": "Longer spit",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A3.1",
+    "text": "Spit range is 6 m.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "spit_m": 6
+    },
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A3.2",
+    "text": "Water is blue.",
+    "area": "world",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A5",
+  "date": "2026-01-05",
+  "title": "Old idea",
+  "status": "replaced",
+  "replaced_by": [
+   "A3"
+  ],
+  "rules": [
+   {
+    "id": "A5.1",
+    "text": "Old rule.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A3.1"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A6",
+  "date": "2026-01-06",
+  "title": "Dropped idea",
+  "status": "retired",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A6.1",
+    "text": "Dropped rule.",
+    "area": "audio",
+    "kind": "taste",
+    "status": "retired",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ }
+]

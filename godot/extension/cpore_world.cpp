@@ -305,10 +305,10 @@ void add_social_entity(Dictionary &d, const CpStageWorld &w, int i) {
     d["temperament"] = int(CP_STAGE_SPECIES[sp].temperament);
     Array likes, dislikes;
     for (int k = 0; k < 8; ++k) {
-        const uint64_t bit = 1ULL << (sp * 8 + k);
-        if (!(w.social.tested & bit)) continue;
+        const int pref = cp_stage_social_pref(&w, sp, k);
+        if (!pref) continue;
         const String name = k < 4 ? String(CP_STAGE_SKILLS[k].name) : String(CP_STAGE_ITEM_NAMES[k - 4]);
-        if (w.social.liked & bit) likes.append(name); else dislikes.append(name);
+        if (pref > 0) likes.append(name); else dislikes.append(name);
     }
     d["likes"] = likes; d["dislikes"] = dislikes;
 }

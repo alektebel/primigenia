@@ -11,6 +11,14 @@
 #ifdef NAV_STATS
 #include <time.h>
 #endif
+/* Lasting species keys (A208): the lore slug, lore/creatures/<slug>.json `id`. One table, append-only; 8..11 have no row yet. */
+static const char *const SPECIES_SLUG[CP_STAGE_SPECIES_COUNT]={"rondo","zanco","espinodo","garfio","acechalunas","babosa","brujula","corona"};
+const char *cp_stage_species_slug(int species){return species>=0&&species<CP_STAGE_SPECIES_COUNT?SPECIES_SLUG[species]:NULL;}
+int cp_stage_species_by_slug(const char *slug){
+    if(!slug)return -1;
+    for(int i=0;i<CP_STAGE_SPECIES_COUNT;i++)if(SPECIES_SLUG[i]&&!strcmp(SPECIES_SLUG[i],slug))return i;
+    return -1;
+}
 const CpStageSpecies CP_STAGE_SPECIES[CP_STAGE_SPECIES_COUNT]={
     {
         "Rondo",4.4f,20,22,0,CP_STAGE_TIMID,{

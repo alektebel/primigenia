@@ -2,7 +2,7 @@
 
 # Tizon (Tizón)
 
-**Status: DRAFT** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `tizon` · aliases: the vent giant, oil slug
+**Status: CANON** · world: [primigenia](../lore/worlds/primigenia.md) · kind: native · stage: creature · id: `tizon` · aliases: the vent giant, oil slug
 
 ## Niche
 

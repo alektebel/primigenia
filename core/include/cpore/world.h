@@ -22,7 +22,7 @@
 #define CP_STAGE_GRACE_TICKS 600 /* 60 seconds at 10 Hz */
 #define CP_STAGE_WAKE_RADIUS 6.f
 #define CP_STAGE_WAKE_TICKS 150 /* 15 seconds since the last approach */
-#define CP_STAGE_SNAPSHOT_VERSION 21   /* 21: FL2 nests, FL7 family, loop-lab song; 19: face-off (CpStageBot sidestep_first, stalk_t, stalk_sw, stalk_dir, fo_atk, side_st, side_t from faceoff-3; CpCombatCreature fo_on, lock, fo_mode, hurt_t, back_t, ret_t, lost_t, circle_gap, lunge); 18: FL2/FL7 unreleased; 20: reserved FL6; 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
+#define CP_STAGE_SNAPSHOT_VERSION 23   /* 23: species-id (tested/liked are per-species bytes, 12 species, no 64-bit shift; 22 stays reserved for CR-1 roster); 21: FL2 nests, FL7 family, loop-lab song; 19: face-off (CpStageBot sidestep_first, stalk_t, stalk_sw, stalk_dir, fo_atk, side_st, side_t from faceoff-3; CpCombatCreature fo_on, lock, fo_mode, hurt_t, back_t, ret_t, lost_t, circle_gap, lunge); 18: FL2/FL7 unreleased; 20: reserved FL6; 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
 /* A31 fall damage: 10 HP per metre beyond the safe drop, capped at 60 % of max HP unless the fall is free (air above 2x the safe drop). */
 #define CP_FALL_CAP_PERMILLE 600
 #define CP_FALL_FREE_X 2
@@ -98,6 +98,10 @@ typedef struct {
     int32_t activity;   /* CP_ACT_*; 0 for the four daytime species */
 } CpStageSpecies;
 extern const CpStageSpecies CP_STAGE_SPECIES[CP_STAGE_SPECIES_COUNT];
+/* The lasting species key (A208) is the lore slug (lore/creatures/<slug>.json `id`). The C index is only a table position: it may be
+ * widened, never reordered (append-only, like parts in LINEAGE.md). NULL / -1 for an index with no row yet. */
+const char *cp_stage_species_slug(int species);
+int cp_stage_species_by_slug(const char *slug);
 /* Stage locomotion (PLAN-feel, version 2; speed by body size A39). jog = sqrt(Fr_walk g h)*jog_k, run/sprint = sqrt(sprint_k g h)*jog_k
  * (sprint_k is the run Froude number, 2.2 since A54: starter B runs about 3.2 m/s), wild = the same times wild_k; h = 0.56 * body radius. See stage_world.c. */
 /* The one game speed multiplier M (motion.jog_k, A164): every gait, wild and pack speed and the authored speeds of star/slug/radial pass through it.
@@ -279,8 +283,8 @@ typedef struct {
     int32_t obs_items[CP_SOC_SPECIES]; /* clues revealed per species chain, 0..3 */
     uint32_t learned;                /* moves learned by observing (bit = 1 << move id) */
     int32_t kills[CP_SOC_SPECIES],latched[CP_SOC_SPECIES],resolution[CP_SOC_SPECIES],first_met[CP_SOC_SPECIES];
-    uint64_t tested;                 /* preferences tried: bit s*8+k = species s skill k (k<4) or gift k-4, sign in `liked` */
-    uint64_t liked;
+    uint8_t tested[CP_SOC_SPECIES];  /* preferences tried, one byte per species (snapshot 23): bit k = skill k (k<4) or gift k-4, sign in `liked`. Use cp_stage_social_pref(). */
+    uint8_t liked[CP_SOC_SPECIES];
     int32_t dna_by_source[CP_DNA_SOURCES];
     int32_t n_explored,explored[CP_SOC_EXPLORE_MAX];
     uint32_t species_seen;
@@ -661,6 +665,8 @@ extern const char *const CP_STAGE_ITEM_NAMES[CP_ITEM_COUNT];  /* plant, fruit, m
 typedef struct { const char *id,*trait; int move; const char *observe[CP_SOC_CHAIN_ITEMS]; } CpStageChain;
 extern const CpStageChain CP_STAGE_CHAINS[CP_SOC_SPECIES];  /* one A22 chain per species; move = combat move id it teaches */
 int cp_stage_social_relationship(const CpStageWorld *w,int index);   /* CP_REL_* of wild creature index 0..n-1 */
+/* Preference memory: 0 = not tried, 1 = liked, -1 = disliked. k 0..3 a skill, 4..7 a gift. Refuses (0) a species or k out of range. */
+int cp_stage_social_pref(const CpStageWorld *w,int species,int k);
 int cp_stage_social_beat_in(const CpStageWorld *w,int index);        /* ticks until that creature's next beat */
 int cp_stage_social_hostile(const CpStageWorld *w,int index);        /* would it attack the player now */
 int cp_stage_social_species_present(const CpStageWorld *w);          /* distinct species in the world */
