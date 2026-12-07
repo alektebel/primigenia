@@ -111,6 +111,61 @@ class SchemaTests(Case):
         self.assertIn("kind 'vibes'", out)
 
 
+class DuplicateAndPairingTests(Case):
+    def design(self, *ids, extra=""):
+        rows = "".join("| %s | text |\n" % i for i in ids)
+        self.write("docs/DESIGN.md", "# Design\n\n| id | text |\n|---|---|\n" + rows + extra)
+
+    def test_design_in_sync_passes(self):
+        self.design("A1", "A2", "A3", "A5", "A6")
+        code, out, _ = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_design_duplicate_row(self):
+        self.design("A1", "A2", "A3", "A3", "A5", "A6")
+        code, out, _ = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("duplicate decision id A3 (first at line 7)", out)
+
+    def test_design_row_missing_from_register(self):
+        self.design("A1", "A2", "A3", "A5", "A6", "A7")
+        code, out, _ = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("A7: row in docs/DESIGN.md (line 10) has no entry in the register", out)
+
+    def test_register_entry_missing_from_design(self):
+        self.design("A1", "A2", "A3", "A5")
+        code, out, _ = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("A6: in the register but has no row in docs/DESIGN.md", out)
+
+    def test_legacy_unpaired_is_warning(self):
+        sys.path.insert(0, os.path.join(HERE, ".."))
+        import check
+        self.addCleanup(sys.path.remove, os.path.join(HERE, ".."))
+        reg = check.Register(self.reg)
+        self.design("A1", "A2", "A3", "A5", "A6", "A7")
+        check.LEGACY_UNPAIRED.add("A7")
+        try:
+            errs, warns = check.design_check(reg, self.root)
+        finally:
+            check.LEGACY_UNPAIRED.discard("A7")
+        self.assertEqual(errs, [])
+        self.assertEqual(len(warns), 1)
+        self.assertIn("A7: warning:", warns[0])
+
+    def test_no_design_file_skips(self):
+        code, out, _ = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_duplicate_rule_id(self):
+        rules = self.dec("A1")["rules"]
+        rules.append(copy.deepcopy(rules[0]))
+        code, out, _ = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("A1.1: duplicate rule id", out)
+
+
 class CitationTests(Case):
     def test_stale_in_code_exits_1(self):
         self.write("core/old.c", "int a; /* A5 */\n/* A2.1 is gone */\n")
