@@ -1,12 +1,12 @@
 {
 	"1": {
-		"lab_process_ms_max": 1.51,
-		"lab_process_ms_mean": 0.3,
-		"wall_ms_per_frame": 19.66
+		"lab_process_ms_max": 1.27,
+		"lab_process_ms_mean": 0.4,
+		"wall_ms_per_frame": 29.81
 	},
 	"4": {
-		"lab_process_ms_max": 1.21,
-		"lab_process_ms_mean": 0.37,
-		"wall_ms_per_frame": 26.87
+		"lab_process_ms_max": 1.66,
+		"lab_process_ms_mean": 0.43,
+		"wall_ms_per_frame": 37.96
 	}
 }

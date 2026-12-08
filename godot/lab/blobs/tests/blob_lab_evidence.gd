@@ -56,6 +56,7 @@ func _run() -> void:
 		out = a
 	DirAccess.make_dir_recursive_absolute(out)
 	await _style_stills()
+	await _four_foes()
 	await _move_sheet()
 	await _frame_time()
 	quit()
@@ -114,6 +115,24 @@ func _style_stills() -> void:
 	await _until(lab.sim.player, Blob.PH_ACTIVE)
 	await _frames(8, {"hold": true, "move": Vector2(1, 0)})
 	await _grab(out + "/still_softlock.jpg")
+
+func _four_foes() -> void:
+	# four skirmishing foes against a bot-driven player for a few seconds (the real brains), a still of the melee
+	await _make("melee:spitter")
+	lab.sim.config.n_foes = 4
+	lab.sim.config.foe_kit = "spitter"
+	lab.sim.config.foe_brain = "skirmisher"
+	lab.sim.reset_fight()
+	lab.sim.auto_reset = false
+	lab.chase.cut()
+	var brain = lab.registry.get_item("foes", "brawler")
+	for i in 150:
+		lab.sim.player_ctrl = brain.ctrl(lab.sim, lab.sim.player, 1.0 / 60.0)
+		lab.sim.step(1.0 / 60.0)
+		lab.sim.clear_events()
+		lab._process(1.0 / 60.0)
+		await process_frame
+	await _grab(out + "/still_four_foes.jpg")
 
 func _move_sheet() -> void:
 	await _make("melee:biter")
