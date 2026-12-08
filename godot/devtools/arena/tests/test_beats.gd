@@ -109,8 +109,13 @@ func run(t) -> void:
 	t.check(lay != null and lay.windup_mask.has("neck.coil") and float(lay.windup_mask["neck.coil"]) == 0.0, "its mask reaches the action layer (no neck coil)")
 	sc.handle_key(KEY_V)
 	t.eq(sc.beats.variant_id(), "draw_back", "V: draw-back only")
+	for gid in ["gape25", "gape40", "gape60"]:
+		sc.handle_key(KEY_V)
+		t.eq(sc.beats.variant_id(), gid, "V: the jaw look %s" % gid)
+		t.check(sc.beats.variant_gape() > 0.0 and sc.beats.mask().size() == 0, "%s sets a gape and keeps today's wind-up stance" % gid)
 	sc.handle_key(KEY_V)
 	t.eq(sc.beats.variant_id(), "both", "V: and round to today's look")
+	t.eq(sc.beats.variant_gape(), -1.0, "today's look leaves the gape as the action data has it")
 	sc._process(0.01)
 	t.eq(sc.hosts[0].layer().windup_mask.size(), 0, "which clears the mask")
 	# A223: a foe's bite hits x1.55 now; the probes need many bites, so the player cannot die in this test (god flag, bit 1, from the stage's debug ops)
@@ -167,6 +172,36 @@ func run(t) -> void:
 		t.check(not rr.is_empty() and int(rr.windup_ms) == want_ms, "L: the foe's wind-up of %d ms is what C ran (%s)" % [want_ms, str(rr.get("windup_ms", "none"))])
 		t.check(float(rr.get("tell_ms", 0.0)) >= float(BeatCards.TELL_MIN_MS) and float(rr.get("tell_first", -1.0)) >= 0.0, "and its tell is measured and at least 200 ms (%s)" % str(rr.get("tell_ms", "none")))
 		per_choice[want_ms] = [int(rr.windup_ms), float(rr.tell_ms)]
+		# bite-jaw: the card reports the foe's mouth for each bite length: gape, when it opens, shut on the hit
+		var jw: Dictionary = rr.get("jaw", {})
+		t.check(not jw.is_empty() and float(jw.max_gap_m) > 0.05, "%d ms bite: the card measured the foe's gape (%s m)" % [want_ms, str(snappedf(float(jw.get("max_gap_m", 0.0)), 0.001))])
+		t.check(not jw.is_empty() and bool(jw.shut_on_hit), "%d ms bite: the mouth is shut on the hit frame (%s m of %s)" % [want_ms, str(snappedf(float(jw.get("hit_gap_m", -1.0)), 0.001)), str(snappedf(float(jw.get("max_gap_m", 0.0)), 0.001))])
+		t.check(not jw.is_empty() and float(jw.t_first_ms) <= 100.0 and float(jw.t_full_ms) <= 0.6 * float(want_ms) + 20.0, "%d ms bite: starts opening within 100 ms (%d ms), full gape by 60 %% of the wind-up (%d ms)" % [want_ms, int(jw.get("t_first_ms", -1.0)), int(jw.get("t_full_ms", -1.0))])
+		t.check(not jw.is_empty() and float(jw.share) >= BeatCards.JAW_GAPE_MIN, "%d ms bite: gape is %d %% of the head length (>= 25 %%)" % [want_ms, int(round(float(jw.get("share", 0.0)) * 100.0))])
+		var ptxt: String = sc.beats.panel_text()
+		t.check(ptxt.contains("shut on the hit: YES") and ptxt.contains("mouth      gape"), "%d ms bite: the card's readout says the gape and 'shut on the hit: YES'" % want_ms)
+	# the jaw looks: the lips end up the chosen share of the head length apart (the same measure as the readout)
+	var shares := {}
+	for gid in ["gape25", "gape60"]:
+		sc.beats.reset_run(true)
+		for i in sc.beats.variants().size():
+			if str(sc.beats.variants()[i].id) == gid:
+				sc.beats.variant_i = i
+		stg = sc.session.stage
+		stg.paused = true
+		for k in 400:
+			stg.acc = 0.0
+			stg.step_ticks(1)
+			for j in 4:
+				stg.acc = float(j + 1) * 0.025
+				sc._process(0.025)
+			if sc.beats.bites >= 1:
+				break
+		var jg: Dictionary = sc.beats.last.get("jaw", {})
+		shares[gid] = float(jg.get("share", -1.0))
+	t.check(absf(float(shares["gape25"]) - 0.25) < 0.06, "look gape25: the lips are 25 %% of the head apart (%.0f %%)" % (float(shares["gape25"]) * 100.0))
+	t.check(absf(float(shares["gape60"]) - 0.60) < 0.08, "look gape60: the lips are 60 %% of the head apart (%.0f %%)" % (float(shares["gape60"]) * 100.0))
+	t.check(float(shares["gape60"]) > float(shares["gape25"]) + 0.2, "and gape60 opens clearly wider than gape25")
 	sc.beats.variant_i = keep_variant
 	sc.beats.greybox = keep_grey
 	t.eq(sc.beats.foe_ms(), 600, "four presses of L come back to 600 ms")

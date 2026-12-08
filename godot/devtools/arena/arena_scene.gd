@@ -1170,6 +1170,7 @@ func _beat_chrome(on: bool) -> void:
 
 ## A new world for the card: same foe, same seed, the owner's counters stay.
 func beats_load() -> void:
+	_jaw_scales.clear()
 	CporeWorld.set_foe_bite_windup(beats.foe_ticks())   # A222 dev knob: process-wide, outside the snapshot; beats_leave puts the rule back
 	Session.matrix_start = beat_start()
 	session.preset_id = "lab_matrix"
@@ -1220,6 +1221,19 @@ func _beat_dead(st: Dictionary) -> void:
 		_beat_over_tick = -1
 		call_deferred("beats_load")
 
+var _jaw_scales := {}                  # "<host id>:<gape look>" -> the layer's jaw_scale that opens the lips that share of the head length (measured once per body)
+
+## The jaw scale of a host under the current look: 1 (the action data as authored), or the one that gives the look's share of the head length.
+func _beat_jaw_scale(id: int, h) -> float:
+	var g: float = beats.variant_gape()
+	if g < 0.0 or h == null or h.layer() == null:
+		return 1.0
+	var key := "%d:%s" % [id, beats.variant_id()]
+	if not _jaw_scales.has(key):
+		var x: float = BeatCards.open_for_share(h, g)
+		_jaw_scales[key] = clampf(x / BeatCards.JAW_PEAK, 0.1, 2.5 / BeatCards.JAW_PEAK) if x > 0.0 else 1.0
+	return float(_jaw_scales[key])
+
 func _beat_frame() -> void:
 	if beats == null or session == null or session.stage == null or session.stage.cur.is_empty():
 		return
@@ -1235,6 +1249,8 @@ func _beat_frame() -> void:
 		var lay = h.layer()
 		if lay != null and lay.windup_mask != mask:
 			lay.windup_mask = mask
+		if lay != null:
+			lay.jaw_scale = _beat_jaw_scale(int(id), h)
 	if beat_box != null and is_instance_valid(beat_box):
 		beat_box.visible = beats.greybox
 		beat_box.update(stg)
@@ -1247,6 +1263,11 @@ func _beat_frame() -> void:
 		var fl = fh.layer() if fh != null and is_instance_valid(fh) else null
 		ratio = float(fl.windup_ratio) if fl != null else 0.0
 	beats.observe_frame(cur, alpha, tint, ratio)
+	if not w.is_empty() and not session.foes.is_empty():
+		var fh2 = hosts.get(int(session.foes[0].id))
+		var jp: Dictionary = BeatCards.jaw_part(fh2.body) if fh2 != null and is_instance_valid(fh2) else {}
+		if not jp.is_empty():
+			beats.observe_jaw(cur, alpha, BeatCards.lip_gap(jp.hooks.jaw), BeatCards.head_len(fh2.layer()))
 	if camera != null:
 		camera.v_offset = BEAT_VIEW_LIFT
 	_beat_panel_update()
