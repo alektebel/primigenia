@@ -23,6 +23,7 @@ const TESTS := [
 	"res://devtools/tests/test_dig_joints.gd",
 	"res://devtools/tests/test_loco_score.gd",
 	"res://devtools/tests/test_motion_eval.gd",
+	"res://devtools/tests/test_label.gd",
 	"res://devtools/tests/test_loop.gd",
 	"res://devtools/tests/test_ring.gd",
 	"res://devtools/tests/test_ring_scene.gd",
