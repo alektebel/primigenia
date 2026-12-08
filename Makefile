@@ -26,7 +26,7 @@ $(BUILD)/core/src/climate.o: core/src/climate_biomes.inc
 $(BUILD)/core/src/island_desc.o: core/src/islands/star_massif.inc
 
 $(BUILD)/libcpore.a: $(CORE_OBJ)
-	ar rcs $@ $^
+	$(AR) rcs $@ $^
 $(BUILD)/libcpore.so: $(CORE_OBJ)
 	$(CC) -shared -o $@ $^ $(LDLIBS)
 
@@ -1174,3 +1174,8 @@ decisions-check:
 decisions-check-test:
 	python3 tools/decisions/tests/test_check.py
 	python3 tools/decisions/tests/test_rule_cards.py
+
+# SHIP-1: the Windows and Linux builds (tools/ship/build.sh), zips in build/ship/.
+.PHONY: ship
+ship:
+	tools/ship/build.sh
