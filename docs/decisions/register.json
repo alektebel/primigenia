@@ -14340,16 +14340,20 @@
   "id": "A221",
   "date": "2026-12-07",
   "title": "Alpha on itch.io by 2026-12-20",
-  "status": "active",
-  "replaced_by": [],
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A227"
+  ],
   "rules": [
    {
     "id": "A221.1",
     "text": "The alpha goes live on itch.io on 2026-12-20 at the latest; feature freeze is 2026-12-15; private upload and smoke test on 2026-12-19.",
     "area": "process",
     "kind": "process",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A227.1"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -14363,8 +14367,10 @@
     "text": "The alpha ships one slice of about 20-30 minutes: hatch and the valley, bite-only fights with feel, two-note repeat-the-song befriending, the prologue (raiders, grazers, recruiting, three siblings, quest bar), Windows and Linux builds, tester notes.",
     "area": "process",
     "kind": "process",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A227.2"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -14488,6 +14494,308 @@
      "type": "owner",
      "ref": "BITE-1",
      "note": "starting value; the owner confirms on the wind-up card"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A223",
+  "date": "2026-12-08",
+  "title": "A foe's bite hits harder, as a starting value",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A223.1",
+    "text": "A foe's face-off bite does x1.55 damage; the player's and the player's team's bites are unchanged.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "foe_bite_damage": 1.55
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "BITE-1",
+     "note": "starting value; the owner confirms on the wind-up card"
+    }
+   },
+   {
+    "id": "A223.2",
+    "text": "The balance of fights is re-done through foe health and recovery time after the alpha; the damage factor is not tuned further before then.",
+    "area": "combat",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "BITE-1",
+     "note": "owner has not answered yet"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A224",
+  "date": "2026-12-08",
+  "title": "A label set of the owner's judgements of movement",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A224.1",
+    "text": "Past owner judgements of movement are collected into docs/evidence/loco/labels/seed.jsonl; only the owner's own words or picks are labels.",
+    "area": "motion",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "M10.1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A224.2",
+    "text": "A labelling mode replays one movement-eval case; the owner marks good, off or skip and where; each label is saved with case, frame range and commit.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "M10.2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A224.3",
+    "text": "Labelling starts with the fight courses on the 17 player-met creatures; other courses wait until after the alpha.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "cases": 119
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "M10.2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A224.4",
+    "text": "Labels are used to retune or drop checks that fire on clips marked good, add checks for complaints none sees, and form a protected set of good clips for the gate.",
+    "area": "motion",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "M10.2",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A225",
+  "date": "2026-12-09",
+  "title": "The bite opens the mouth, then closes it",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A225.1",
+    "text": "During a bite's wind-up the mouth opens and holds open; it is shut on the frame the damage lands and stays shut in recovery.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "BITE-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A225.2",
+    "text": "Starting value: the lip gap at full gape is at least 25 % of head length, reached by 60 % of the wind-up.",
+    "area": "motion",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "gape_share_of_head": 0.25,
+     "full_gape_by": 0.6
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "BITE-1",
+     "note": "starting value; the owner picks the gape on the card"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A226",
+  "date": "2026-12-09",
+  "title": "The blob lab decides the fighting and bonding style",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A226.1",
+    "text": "Fighting and bonding styles are tried as blobs in a lab before any is built in C or animated; the lab uses the game's camera, controls and speeds.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A226.2",
+    "text": "The lab holds four fight styles (duel, melee, target, softlock), all 15 moves of the C move table, movement modes (ground, flying, canopy, digging, swimming, climbing) and four bonding styles (song, mirror, gift, play-fight), each a plug-in file.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "fight_styles": 4,
+     "moves": 15,
+     "bond_styles": 4
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A226.3",
+    "text": "The owner's picks are saved as a table of timings and ranges; the C combat and the animations are made to that table.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A226.4",
+    "text": "The duel beats BITE-2, BITE-3 and BITE-4 stop until the owner has picked a fight style in the lab.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A226.5",
+    "text": "For the alpha only the bite and one bonding style are built in C from the pick; other attacks and movement modes are proven in blobs and built after the alpha.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-1",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A227",
+  "date": "2026-12-09",
+  "title": "The alpha moves to about 2026-12-23 and the core loop comes from the blob lab",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A227.1",
+    "text": "The alpha goes live about 2026-12-23 (two weeks from 2026-12-09; day to be confirmed by the owner); feature freeze 2026-12-19, release candidate 2026-12-21, private upload 2026-12-22.",
+    "area": "process",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "live": "2026-12-23",
+     "freeze": "2026-12-19"
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SHIP-3",
+     "note": "the owner said two weeks; the exact day is my reading"
+    }
+   },
+   {
+    "id": "A227.2",
+    "text": "The alpha's core loop is one fight style and one bonding style picked by the owner in the blob lab, built in C (bite only for the fight), inside the valley prologue; it must be minimally playable before anything else is polished.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A227.3",
+    "text": "The blob lab is on the alpha's path: fight style picked by 2026-12-12, bonding style by 2026-12-14; if a pick is missing on its day, the style the owner marked best so far is built.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "fight_pick": "2026-12-12",
+     "bond_pick": "2026-12-14"
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-1",
+     "note": "dates are Claude's proposal"
     }
    }
   ]

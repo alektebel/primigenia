@@ -6,7 +6,18 @@ env.Append(CPPPATH=["../../core/include"])
 # Glue only. The simulation is the prebuilt build/libcpore.a (C99, -fno-fast-math
 # -ffp-contract=off from the Makefile); these flags keep the glue honest too.
 env.Append(CCFLAGS=["-fno-fast-math", "-ffp-contract=off"])
-env.Append(LIBS=[env.File("../../build/libcpore.a"), "m"])
+# CPORE_PREFIX_MAP: abs repo path; shipped binaries must not carry the builder's home path (__FILE__ in asserts).
+if os.environ.get("CPORE_PREFIX_MAP"):
+    env.Append(CCFLAGS=["-ffile-prefix-map=" + os.environ["CPORE_PREFIX_MAP"] + "=."])
+# CPORE_FORCE_INCLUDE: a header forced into the glue (tools/ship/glibc_compat.h pins glibc symbol versions for release).
+if os.environ.get("CPORE_FORCE_INCLUDE"):
+    env.Append(CCFLAGS=["-include", os.environ["CPORE_FORCE_INCLUDE"]])
+# CPORE_LIB: the static core for this target (tools/ship/build.sh builds a separate one for Windows).
+core_lib = os.environ.get("CPORE_LIB", "../../build/libcpore.a")
+env.Append(LIBS=[env.File(core_lib)] + ([] if env["platform"] == "windows" else ["m"]))
+sources = Glob("*.cpp")
+if os.environ.get("CPORE_FORCE_INCLUDE"):
+    sources.append(env.SharedObject("glibc_shim", "../../tools/ship/glibc_shim.c"))
 library = env.SharedLibrary(
-    "../bin/libcpore{}{}".format(env["suffix"], env["SHLIBSUFFIX"]), Glob("*.cpp"))
+    "../bin/libcpore{}{}".format(env["suffix"], env["SHLIBSUFFIX"]), sources)
 Default(library)

@@ -1,6 +1,25 @@
 # Alpha plan
 
-## Ship plan to 2026-12-20 (owner 2026-12-07, A221; this section wins over everything below)
+## Ship plan to about 2026-12-23 (owner 2026-12-09, A227; this section wins over everything below)
+**Ships:** the valley prologue with a goal and an end card; one fight style and one bonding style picked in the blob lab (A226), built in C (bite only); Linux and Windows builds; tester notes.
+**Rule:** the core loop is minimally playable first. Polish, extra attacks, movement modes and looks come after.
+An Opus review (2026-12-09) found the old plan needed about 12 agent-days of game code in 6 days and that only song-world had reached main since 30 Nov; the dates below assume at most 2 game-code tasks land per day.
+
+| Dates | Work | Owner |
+|---|---|---|
+| 9-10 Dec | blob lab stage 1 (fight styles, 15 attacks); jaw fix; merge bite-beat-1 + eval fix; start bringing first-loop-5 up to main (26 conflicted files) | 20 min in the lab |
+| 11-12 Dec | lab stage 3 (bonding styles), stage 2 (movement modes) if an agent is free; first-loop-5 merged; old-save message, free editing off, dev keys off in release | 30 min a day in the lab; **pick the fight style by the 12th** |
+| 13-16 Dec | the picked fight style in C for the bite, with hit pause, pushback and sound; balance of the prologue fights redone | 15 min a day on the real fight; **pick the bonding style by the 14th** |
+| 15-18 Dec | the picked bonding style in the game; both wired into the prologue; end card | 15 min a day |
+| **19 Dec** | **Feature freeze**; full playthrough | play start to end; is the loop playable |
+| 20 Dec | fixes from the playthrough only; frame rate; first-run time | |
+| 21 Dec | release candidate; page text, screenshots, licence and AI-use notes; a real Windows PC if one can be found | second playthrough; itch account |
+| 22 Dec | private upload; download and test | upload go-ahead |
+| 23 Dec | live | publish |
+
+Fallbacks: no fight pick by the 12th -> the style marked best so far; if that needs a core rewrite that is not green by the 17th -> today's duel with the 600 ms wind-up and the mouth fix ships. No bonding pick by the 14th -> reeds plus the existing song duel.
+
+## Old ship plan to 2026-12-20 (replaced by A227)
 **Ships:** hatch and the valley (today's island), bite-only fights with feel, two-note repeat-the-song befriending, the prologue around them, Windows and Linux builds, tester notes. About 20-30 min.
 **Cut:** pass giant and beyond, growth system, build limits, part upgrades, oil gland, Globo's ride, old ones, death ragdoll, body-first movement, swimming, final song lane look, more notes, other attacks, extra species.
 

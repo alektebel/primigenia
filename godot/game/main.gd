@@ -5,6 +5,7 @@ extends Node
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
 const LoadingScene := preload("res://game/loading/loading_screen.tscn")
 const Scenario := preload("res://devtools/scenario.gd")
+const ShipCheck := preload("res://game/ship_check.gd")
 
 # `--scenario <name>` (or --scenario=<name>) after "--": a scenario under res://scenarios/, user://scenarios/, or a path.
 func _scenario_arg() -> String:
@@ -26,6 +27,10 @@ func _next() -> void:
 	Game.goto_island()
 
 func _ready() -> void:
+	# `--ship-check` after "--": the build determinism self-check (SHIP-1), prints one SHIP_CHECK line and quits.
+	if "--ship-check" in OS.get_cmdline_user_args():
+		get_tree().quit(ShipCheck.run())
+		return
 	# `--cell` after "--": straight into the cell stage, no terrain (tests and evidence).
 	if "--cell" in OS.get_cmdline_user_args():
 		Game.goto_cell.call_deferred()
