@@ -49,6 +49,9 @@ static var current := "flat_walk"
 static var grade_deg := 30.0         # the climb courses' ramp: the eval sets it per body from C's climb formula (core/src/steer.c cp_steer_body)
 static var drop_h := DROP_H          # the ledge height of the drop course; the eval sets it from the body's leg length (the C safe fall is 1.5 leg lengths)
 
+static func dodge_foe(dir: int) -> Dictionary:
+	return {"k": "dodge_foe", "dir": dir, "after": 2, "timeout": 60, "hold": 6}
+
 static func lane_x(i: int, count: int) -> float:
 	return (float(i) - float(count - 1) * 0.5) * LANE_W
 
@@ -139,10 +142,13 @@ static func course(name: String, x0: float) -> Array:
 		"fight_guard":
 			return [{"k": "guard", "ticks": 110}]
 		"fight_dodge":
-			return [{"k": "attack", "ticks": 30}, {"k": "dodge", "dir": 2, "ticks": 14}, {"k": "attack", "ticks": 12}, {"k": "dodge", "dir": 6, "ticks": 14},
-				{"k": "dodge", "dir": 4, "ticks": 14}, {"k": "guard", "ticks": 30}]
+			# One dodge press per foe wind-up (zoo.gd "dodge_foe": 2 ticks after the wind-up's first tick, 60-tick time-out, then it presses anyway and
+			# records it). The scripted player cannot die: the foe's bite is x1.55 and a KO reset is not a movement fault ("god" op, A223).
+			return [{"k": "god"}, {"k": "attack", "ticks": 30}, dodge_foe(2), {"k": "attack", "ticks": 12}, dodge_foe(6), dodge_foe(4), {"k": "guard", "ticks": 30}]
 		"fight_retreat":
-			return [{"k": "tp", "x": x0, "z": 0.0}, {"k": "attack", "ticks": 25}, {"k": "hurt", "share": 0.2, "hx": 0, "hz": -32767, "ticks": 80}]
+			# the hurt reaction fires on the foe's first hit on the player (time-out 60 ticks), not on a tick number. No god flag here: with it the player
+			# stays in the duel at 1 hp and every cased retreat is "stalled" by the foe's bites (docs/briefs/eval-fight-courses-result.md)
+			return [{"k": "tp", "x": x0, "z": 0.0}, {"k": "attack", "ticks": 25}, {"k": "hurt_hit", "share": 0.2, "hx": 0, "hz": -32767, "ticks": 80, "timeout": 60}]
 		"fight_flee":
 			return [{"k": "tp", "x": x0, "z": 0.0}, {"k": "head", "hx": 0, "hz": -32767, "ticks": 100}]
 		"befriend_approach":

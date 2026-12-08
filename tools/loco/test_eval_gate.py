@@ -33,6 +33,24 @@ def gate(*args, env=None):
     return p.returncode, p.stdout + p.stderr
 
 
+# (f) the newly-broken list prints and sorts (it crashed on n[5] with a FAIL verdict, 2026-12-07): no run needed
+import eval_gate  # noqa: E402
+import io  # noqa: E402
+import contextlib  # noqa: E402
+_v = lambda frames, first: {"frames": frames, "worst": 1.5, "first": first}  # noqa: E731
+_newly = [("b", "zoo:hero", "fight_dodge", "face_foe", _v(9, 90)), ("a", "zoo:mite", "flat_walk", "foot_slide", _v(4, 12)), ("b", "zoo:hero", "fight_dodge", "leg_in_body", _v(30, 201))]
+_buf = io.StringIO()
+try:
+    with contextlib.redirect_stdout(_buf):
+        eval_gate.print_newly(_newly)
+    _order = [(n[0], n[3]) for n in eval_gate.sorted_newly(_newly)]
+    check("Newly broken" in _buf.getvalue() and "zoo:hero fight_dodge face_foe: 9 frames" in _buf.getvalue() and "--zoo-case=" in _buf.getvalue()
+          and _order == [("a", "foot_slide"), ("b", "leg_in_body"), ("b", "face_foe")], "(f) a newly-broken list prints and sorts by set, then frames", _buf.getvalue() + str(_order))
+except Exception as e:  # noqa: BLE001
+    check(False, "(f) a newly-broken list prints and sorts by set, then frames", repr(e))
+if "--fast" in sys.argv:
+    print("%d failures" % fails)
+    sys.exit(1 if fails else 0)
 t0 = time.time()
 rc, out = gate("--eval-change")
 check(rc == 0 and "GATE PASS" in out.split("\n")[0] + out.split("\n")[1] if rc == 0 else False, "(a) unchanged tree: quick gate passes", out[-1500:])

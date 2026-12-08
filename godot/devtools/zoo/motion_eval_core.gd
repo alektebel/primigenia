@@ -98,6 +98,8 @@ const IDLE_OK := ["stopgo", "climb", "steps", "fight_approach", "fight_bite", "f
 const FIGHT_FACE := ["fight_approach", "fight_bite", "fight_guard", "fight_dodge", "befriend_approach"]
 const T_FACE_DEG := 40.0            # the body faces the foe within 40 degrees while it is inside 12 m (starting value; the face-off turns the body 150 degrees per second or more)
 const T_FACE_GAP := 12.0
+const DODGE_MOVE := 5                 # CB_DODGE (core/include/cpore/combat.h)
+const FACE_SKIP_AFTER := 9            # frames (3 ticks) after a dodge that face_foe does not count: a strafe faces forward by design (tests/test_faceoff.c excluded())
 const T_WINDUP_SETTLE := 3          # frames a foot may still be finishing its step when the wind-up starts (0.1 s)
 const BROKEN_CHECKS := ["face_foe", "fight_slide", "windup_plant", "foot_under", "foot_float", "foot_slide", "knee_flip", "overstretch", "legs_cross", "leg_in_body", "body_in_terrain",
 	"accel_spike", "stalled", "far_from_core", "nan", "hover", "dig_still", "dig_no_reach"]
@@ -172,7 +174,7 @@ static func open(parent: Node, body_id: String, course: String, ticks_override: 
 	var rec := {"states": [], "speed": [], "omega": [], "grade": [], "contact": [], "foot": [], "hip": [], "root": [],
 		"root_basis": [], "head_v": [], "gait": [], "verb": [], "flip": [], "pen": [],
 		"core": [], "spine": [], "knee": [], "air": [], "jumping": [], "falling": [], "head_p": [], "dig": [],
-		"target": [], "home": [], "pcom": [], "yaw": [], "foe": [], "phase": []}
+		"target": [], "home": [], "pcom": [], "yaw": [], "foe": [], "phase": [], "dodge": []}
 	z.step_ticks(maxi(0, start - WARMUP_TICKS))
 	var snap := []     # the legs without the rig (the rig is freed on close; evaluate() is a pure function of these)
 	for lg in legs:
@@ -303,10 +305,13 @@ static func _extra(rec: Dictionary, r: Dictionary, host, legs: Array, s: Diction
 	else:
 		rec.foe.append(Vector3.INF)
 	var ph := -1
+	var dg := false
 	for f in r.sw.cur.get("combat", {}).get("fighters", []):
 		if int(f.world_id) == 0:
 			ph = int(f.phase)
+			dg = int(f.move) == DODGE_MOVE        # the player is inside its dodge (CB_DODGE)
 	rec.phase.append(ph)
+	rec.dodge.append(dg)
 	var ctl = host.driver.controller
 	var pose: Dictionary = ctl.pose
 	var tg := PackedVector3Array()
@@ -525,10 +530,16 @@ static func _broken(rec: Dictionary, legs: Array, ground: Callable, genome: Dict
 	if course.begins_with("fight") or course.begins_with("befriend"):
 		var step_lim := maxf(0.01, 0.03 * hip_h)
 		var wl := 0
+		var dodge: Array = rec.get("dodge", [])
+		var since_dodge := 1000000      # frames since the player last was in a dodge
 		for i in n:
+			if i < dodge.size() and bool(dodge[i]):
+				since_dodge = 0
+			else:
+				since_dodge += 1
 			var foe: Vector3 = rec.foe[i]
 			var rp: Vector3 = rec.root[i]
-			if course in FIGHT_FACE and foe.is_finite():
+			if course in FIGHT_FACE and foe.is_finite() and since_dodge > FACE_SKIP_AFTER:
 				var to := Vector2(foe.x - rp.x, foe.z - rp.z)
 				if to.length() < T_FACE_GAP and to.length() > 0.5:
 					var fw: Vector3 = (rec.root_basis[i] as Basis).z
