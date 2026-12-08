@@ -9,7 +9,7 @@ Branch `tools/eval-fight-courses`. Eval change (A216): run with `--eval-change`;
 - Tests in `godot/devtools/tests/test_motion_eval.gd`: face_foe at 45 degrees (60 fault frames outside a dodge, 21 inside a dodge window, first counted frame 59), and the ops (no press without wind-up, press on tick 2, late wind-up waits, time-out press and record, hurt_hit on hit and on time-out).
 
 ## Decision to review: no god flag in `fight_retreat`
-The brief asked for god in both courses. With god in `fight_retreat` the player stays in the duel at 1 hp and the foe's bites keep it staggering: `stalled` became newly broken on 12 cases (hero, centipede, startB, 7 bank bodies; first gate run, 36 newly broken). Without god the fight ends at the first bite after the hurt (hp 20 against a 22 bite) and the retreat runs as the baseline course did. `fight_retreat` therefore has no god flag. If the owner wants god there, add `{"k": "god"}` as its first step and expect the `stalled` cases.
+The brief asked for god in both courses. With god in `fight_retreat` the player stays in the duel at 1 hp and the foe's bites keep it staggering: `stalled` became newly broken on 11 cases (canon:tragarenas, hero, centipede, startB, 7 bank bodies; 34 newly broken in that gate run). Without god the fight ends at the first bite after the hurt (hp 20 against a 22 bite) and the retreat runs as the baseline course did. `fight_retreat` therefore has no god flag. If the owner wants god there, add `{"k": "god"}` as its first step and expect the `stalled` cases.
 
 ## Quick gate (`python3 tools/loco/eval_gate.py --quick --eval-change`, 442 compared, prints without a crash)
 GATE FAIL (as before the change: the ruler differs, information only). (a) 1 newly broken, (b) 2, (c) 4 (warn).
