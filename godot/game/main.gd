@@ -40,6 +40,11 @@ func _ready() -> void:
 		if a.begins_with("--arena="):
 			Game.goto_arena.call_deferred(a.substr(8))
 			return
+	# `--blob-lab[=<style>[:<kit>[:<mode>]]]` after "--": the blob lab (lab/blobs), a grey-box fight-style lab (GDScript only)
+	for a in OS.get_cmdline_user_args():
+		if a == "--blob-lab" or a.begins_with("--blob-lab="):
+			get_tree().change_scene_to_file.call_deferred("res://lab/blobs/blob_lab.tscn")
+			return
 	# `--zoo-case=<body>:<course>` after "--": live replay of one movement-eval case (devtools/zoo/motion_replay.gd)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--zoo-case="):

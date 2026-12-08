@@ -1,0 +1,488 @@
+extends Node3D
+## The blob lab: red and blue capsules fight under switchable fight styles with all 15 moves of the game's table. Grey-box, GDScript only, no C core,
+## no creature rig. Launch:  godot --path godot -- --blob-lab[=<style>[:<kit>[:<mode>]]]      Keys: press ? in the lab (help page) or read the README.
+## Plug-ins: styles/ modes/ foes/ bonds/ (scripts), moves/ kits/ data/tunables/ (data). See README.md.
+
+const Factory := preload("res://lab/blobs/core/factory.gd")
+const Marks := preload("res://lab/blobs/core/marks.gd")
+const Arena := preload("res://lab/blobs/core/arena_def.gd")
+const View := preload("res://lab/blobs/view/view3d.gd")
+const Hud := preload("res://lab/blobs/view/hud.gd")
+const ChaseCamera := preload("res://game/player/chase_camera.gd")
+const CameraSettings := preload("res://game/player/camera_settings.gd")
+const PlayerInput := preload("res://game/player/player_input.gd")
+
+var sim
+var data
+var tuning
+var registry
+var marks
+var view
+var hud
+var cam: Camera3D
+var chase
+var pin
+var settings := {}
+var style = null
+var ui := "none"                 # none | help | picker | reasons | text
+var tune_i := 0
+var last_slot := 0
+var combo_t0 := 0.0
+var popups: Array = []
+var last_mark := ""
+var text_buf := ""
+var why_sel: Array = []
+var picker_i := 0
+var edges := {}                  # one-shot controls collected from key events, consumed by the next physics tick
+var fire_buf := -1
+var fire_buf_t := 0.0
+var frame_ms: Array = []
+var args := ""                   # the part after --blob-lab=
+var headless := false            # tests: no camera or HUD
+
+func _ready() -> void:
+	if args == "":
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--blob-lab="):
+				args = a.substr(11)
+	var parts := args.split(":")
+	var style_id: String = parts[0] if parts.size() > 0 and parts[0] != "" else "melee"
+	var kit_id: String = parts[1] if parts.size() > 1 and parts[1] != "" else "biter"
+	var mode_id: String = parts[2] if parts.size() > 2 and parts[2] != "" else "ground"
+	var made := Factory.make(style_id, kit_id, mode_id, int(Time.get_ticks_msec()) % 100000 + 1)
+	sim = made.sim
+	data = made.data
+	tuning = made.tuning
+	registry = made.registry
+	if sim.style == null:
+		sim.style = registry.get_item("styles", "melee")
+	if sim.mode == null:
+		sim.mode = registry.get_item("modes", "ground")
+	style = sim.style
+	marks = Marks.new()
+	marks.build = _build_id()
+	if headless:
+		return
+	process_priority = 10
+	view = View.new()
+	view.name = "View"
+	add_child(view)
+	view.build(sim)
+	cam = Camera3D.new()
+	cam.name = "Camera"
+	cam.current = true
+	cam.far = 400.0
+	add_child(cam)
+	settings = CameraSettings.defaults()
+	chase = ChaseCamera.new(1.6, PI, func(x, z): return Arena.ground_y(x, z))
+	chase.cut()
+	pin = PlayerInput.new()
+	pin.limit = 1000.0
+	pin.view_yaw = chase.view_yaw
+	pin.lock_frame_fn = func(): return style.frame_yaw(sim, sim.player)
+	var layer := CanvasLayer.new()
+	layer.name = "HudLayer"
+	add_child(layer)
+	hud = Hud.new()
+	hud.lab = self
+	layer.add_child(hud)
+	_camera_update(0.0)
+
+func _build_id() -> String:
+	var v := OS.get_environment("CPORE_BUILD")
+	return v if v != "" else "blob-lab-1"
+
+# ---- labels used by the HUD ------------------------------------------------------------------------------------------------
+
+func style_label() -> String:
+	return "%s - %s" % [style.id, style.title()]
+
+func mode_label() -> String:
+	return "%s" % sim.mode.title()
+
+func tune_keys() -> Array:
+	var mid := ""
+	var p = sim.player
+	if p != null and last_slot < p.kit.size():
+		mid = str(p.kit[last_slot])
+	return tuning.keys_for(style.id, mid)
+
+func tune_key() -> String:
+	var k := tune_keys()
+	if k.is_empty():
+		return ""
+	tune_i = clampi(tune_i, 0, k.size() - 1)
+	return k[tune_i]
+
+# ---- switching -----------------------------------------------------------------------------------------------------------------
+
+func set_style(id: String) -> void:
+	var s = registry.get_item("styles", id)
+	if s == null or s == style:
+		return
+	style = s
+	sim.style = s
+	for b in sim.blobs:
+		s.reset(sim, b)
+	_combo_changed()
+	last_mark = "style: %s" % id
+
+func cycle_style(dir: int) -> void:
+	var ids: Array = registry.ordered("styles", Factory.STYLE_ORDER)
+	var i := ids.find(style.id)
+	set_style(ids[posmod(i + dir, ids.size())])
+
+func cycle_kit(foe: bool, dir: int = 1) -> void:
+	var ids: Array = Factory.kit_ids(data)
+	var cur: String = sim.config.foe_kit if foe else sim.config.player_kit
+	var nxt: String = ids[posmod(ids.find(cur) + dir, ids.size())]
+	if foe:
+		sim.config.foe_kit = nxt
+		sim.apply_foe_config()
+	else:
+		sim.config.player_kit = nxt
+		sim.set_kit(sim.player, nxt)
+		for b in sim.blobs:
+			if b.team == "friend":
+				sim.set_kit(b, nxt)
+	_combo_changed()
+	sim.reset_fight()
+
+func cycle_brain() -> void:
+	var ids: Array = Factory.BRAIN_ORDER.duplicate()
+	for id in registry.ids("foes"):
+		if id not in ids and id != "friend":
+			ids.append(id)
+	var i := ids.find(sim.config.foe_brain)
+	sim.config.foe_brain = ids[posmod(i + 1, ids.size())]
+	sim.apply_foe_config()
+	_combo_changed()
+
+func cycle_mode() -> void:
+	var ids: Array = registry.ids("modes")
+	if ids.is_empty():
+		return
+	var i := ids.find(sim.mode.id)
+	sim.mode = registry.get_item("modes", ids[posmod(i + 1, ids.size())])
+	_combo_changed()
+
+func cycle_size() -> void:
+	var sizes := ["small", "medium", "large"]
+	sim.config.foe_size = sizes[(sizes.find(sim.config.foe_size) + 1) % 3]
+	_combo_changed()
+	sim.reset_fight()
+
+func _combo_changed() -> void:
+	combo_t0 = sim.time
+
+func combo_ctx() -> Dictionary:
+	return {"style": style.id, "kit": sim.config.player_kit, "foe_kit": sim.config.foe_kit, "foe_brain": sim.config.foe_brain, "mode": sim.mode.id,
+			"n_foes": int(sim.config.n_foes), "seconds_played": snappedf(sim.time - combo_t0, 0.1), "numbers_changed": tuning.over.duplicate(),
+			"outcome": sim.outcome(), "counters": sim.counters_on, "seed": sim.seed_value}
+
+func mark(verdict: String, why: Array = [], text: String = "") -> void:
+	var names: Array = []
+	for i in why:
+		names.append(marks.WHY[int(i) - 1])
+	if marks.write(combo_ctx(), verdict, names, text):
+		last_mark = "marked %s%s" % [verdict, (" (" + ", ".join(names) + ")") if not names.is_empty() else ""]
+	else:
+		last_mark = "could not write the marks file"
+
+func save_pick() -> String:
+	var path: String = tuning.save_pick(marks.picks_dir(), style.id, sim.config.player_kit, sim.player.kit)
+	last_mark = ("saved pick " + path.get_file()) if path != "" else "could not save the pick"
+	return path
+
+func load_newest_pick() -> void:
+	var d := DirAccess.open(marks.picks_dir())
+	if d == null:
+		last_mark = "no picks saved yet"
+		return
+	var files: Array = []
+	for f in d.get_files():
+		if f.ends_with(".json"):
+			files.append(f)
+	files.sort()
+	if files.is_empty():
+		last_mark = "no picks saved yet"
+		return
+	var pick: Dictionary = tuning.load_pick(marks.picks_dir() + "/" + files[-1])
+	if pick.is_empty():
+		last_mark = "could not read the pick"
+		return
+	if pick.has("style"):
+		set_style(str(pick.style))
+	last_mark = "loaded " + files[-1]
+
+# ---- per frame -----------------------------------------------------------------------------------------------------------------------
+
+func _physics_process(dt: float) -> void:
+	if sim == null or headless:
+		return
+	fire_buf_t -= dt
+	var ctrl := {}
+	if ui == "none" and sim.player.alive:
+		ctrl = _read_controls()
+	sim.player_ctrl = ctrl
+	var before: float = sim.time
+	sim.step(dt)
+	for e in sim.events:
+		if e.type == "hit":
+			var att = sim.blob_by_id(e.att)
+			var txt = "%d" % int(round(e.dmg)) if e.dmg > 0.0 else {"avoid": "dodged", "negate": "blocked", "reduce": "blocked"}.get(e.effect, "0")
+			if e.effect in ["interrupt", "break", "guard_break"]:
+				txt += " " + str(e.effect)
+			var col := Color(1, 0.55, 0.45) if att != null and att.team == "foe" else Color(0.6, 0.85, 1.0)
+			popups.append({"text": txt, "pos": e.pos, "age": 0.0, "color": col})
+	sim.clear_events()
+	if sim.fight.count != _seen_fight:
+		_seen_fight = sim.fight.count
+	for p in popups:
+		p.age += dt
+	popups = popups.filter(func(p): return p.age < 0.9)
+
+var _seen_fight := 0
+
+func _read_controls() -> Dictionary:
+	var s: Dictionary = pin.sample()
+	var ctrl := {"move": Vector2.ZERO, "gait": 1}
+	if int(s.get("verb", 0)) == PlayerInput.VERB_HEADING:
+		ctrl.move = Vector2(float(s.hx), float(s.hz)).normalized()
+		ctrl.gait = 2 if int(s.get("run", 0)) == 1 else (0 if int(s.get("walk", 0)) == 1 else 1)
+	elif int(s.get("walk", 0)) == 1:
+		ctrl.gait = 0
+	if fire_buf >= 0 and fire_buf_t > 0.0:
+		ctrl.fire = fire_buf
+		fire_buf = -1
+	for k in edges:
+		ctrl[k] = edges[k]
+	edges.clear()
+	ctrl.hold = Input.is_physical_key_pressed(KEY_F)
+	return ctrl
+
+func _process(dt: float) -> void:
+	if sim == null or headless:
+		return
+	var t0 := Time.get_ticks_usec()
+	_camera_update(dt)
+	view.sync()
+	frame_ms.append(float(Time.get_ticks_usec() - t0) / 1000.0)
+	if frame_ms.size() > 600:
+		frame_ms.pop_front()
+
+func _camera_update(dt: float) -> void:
+	var p = sim.player
+	var info: Dictionary = style.camera(sim, p)
+	var enemy = null
+	if bool(info.fighting) and info.enemy != null:
+		enemy = {"x": info.enemy.x, "z": info.enemy.y}
+	CameraSettings.apply(chase, settings)
+	chase.top_speed = tuning.get_f("global.run_mps") * p.size_k
+	var vp := get_viewport().get_visible_rect().size
+	var r: Dictionary = chase.update({"x": p.pos.x, "z": p.pos.y, "yaw": p.yaw, "speed": p.vel.length(), "vx": p.vel.x, "vz": p.vel.y}, enemy, bool(info.fighting) and enemy != null, dt, vp.x / maxf(vp.y, 1.0))
+	cam.fov = chase.fov_base + float(r.fov_add)
+	cam.position = r.position
+	cam.look_at(r.aim)
+	pin.view_yaw = chase.view_yaw
+
+# ---- input ---------------------------------------------------------------------------------------------------------------------------
+
+var _orbit_btn := 0
+
+func _input(ev: InputEvent) -> void:
+	if sim == null or headless:
+		return
+	if ev is InputEventMouseButton:
+		_mouse_button(ev as InputEventMouseButton)
+		return
+	if ev is InputEventMouseMotion:
+		if _orbit_btn != 0:
+			chase.orbit_active = true
+			chase.orbit((ev as InputEventMouseMotion).relative.x, (ev as InputEventMouseMotion).relative.y)
+			if pin.frame_yaw != null:
+				pin.frame_yaw = chase.view_yaw
+		return
+	if not (ev is InputEventKey) or not ev.pressed or ev.echo:
+		return
+	var k: InputEventKey = ev
+	if _ui_key(k):
+		get_viewport().set_input_as_handled()
+		return
+	if _lab_key(k):
+		get_viewport().set_input_as_handled()
+
+func _mouse_button(e: InputEventMouseButton) -> void:
+	if e.button_index == MOUSE_BUTTON_WHEEL_UP and e.pressed:
+		chase.zoom(-1.0)
+	elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed:
+		chase.zoom(1.0)
+	elif e.button_index == MOUSE_BUTTON_RIGHT or e.button_index == MOUSE_BUTTON_MIDDLE:
+		var bit := 1 if e.button_index == MOUSE_BUTTON_RIGHT else 2
+		if e.pressed:
+			_orbit_btn |= bit
+			chase.orbit_active = true
+		else:
+			_orbit_btn &= ~bit
+			chase.orbit_active = _orbit_btn != 0
+			if e.button_index == MOUSE_BUTTON_MIDDLE:
+				chase.reset_behind()
+	elif e.button_index == MOUSE_BUTTON_LEFT and e.pressed and ui == "none":
+		var o := cam.project_ray_origin(e.position)
+		var n := cam.project_ray_normal(e.position)
+		if absf(n.y) > 0.001:
+			var t := -o.y / n.y
+			if t > 0.0:
+				var hit := o + n * t
+				edges["pick_pos"] = Vector2(hit.x, hit.z)
+
+func _ui_key(k: InputEventKey) -> bool:
+	match ui:
+		"help":
+			if k.physical_keycode == KEY_ESCAPE or k.keycode == KEY_QUESTION or k.physical_keycode == KEY_H:
+				ui = "none"
+			return true
+		"picker":
+			_picker_key(k)
+			return true
+		"reasons":
+			var d := _digit(k)
+			if d >= 1 and d <= 6:
+				if d in why_sel:
+					why_sel.erase(d)
+				else:
+					why_sel.append(d)
+			elif k.physical_keycode == KEY_ENTER or k.physical_keycode == KEY_KP_ENTER:
+				mark("off", why_sel)
+				ui = "none"
+			elif k.physical_keycode == KEY_ESCAPE:
+				ui = "none"
+			return true
+		"text":
+			if k.physical_keycode == KEY_ENTER or k.physical_keycode == KEY_KP_ENTER:
+				if text_buf.strip_edges() != "":
+					mark("note", [], text_buf.strip_edges())
+				ui = "none"
+			elif k.physical_keycode == KEY_ESCAPE:
+				ui = "none"
+			elif k.physical_keycode == KEY_BACKSPACE:
+				text_buf = text_buf.left(maxi(0, text_buf.length() - 1))
+			elif k.unicode >= 32 and text_buf.length() < 120:
+				text_buf += char(k.unicode)
+			return true
+	return false
+
+func _digit(k: InputEventKey) -> int:
+	var c: int = k.physical_keycode
+	if c >= KEY_1 and c <= KEY_9:
+		return c - KEY_0
+	if c >= KEY_KP_1 and c <= KEY_KP_9:
+		return c - KEY_KP_0
+	return -1
+
+func _picker_key(k: InputEventKey) -> void:
+	var n: int = sim.data.move_order.size()
+	var c: int = k.physical_keycode
+	if c == KEY_UP or c == KEY_W:
+		picker_i = posmod(picker_i - 1, n)
+	elif c == KEY_DOWN or c == KEY_S:
+		picker_i = posmod(picker_i + 1, n)
+	elif c == KEY_U or c == KEY_ESCAPE or c == KEY_ENTER:
+		ui = "none"
+	elif c == KEY_BACKSPACE:
+		pass
+	else:
+		var d := _digit(k)
+		if d >= 1 and d <= 4:
+			sim.data.kits["custom"][d - 1] = sim.data.move_order[picker_i]
+			_custom_changed()
+	if c == KEY_BACKSPACE:
+		for i in range(3, -1, -1):
+			if sim.data.kits["custom"][i] != "":
+				sim.data.kits["custom"][i] = ""
+				break
+		_custom_changed()
+
+func _custom_changed() -> void:
+	if sim.config.player_kit == "custom":
+		sim.set_kit(sim.player, "custom")
+
+func _lab_key(k: InputEventKey) -> bool:
+	var c: int = k.physical_keycode
+	var shift := k.shift_pressed
+	if k.keycode == KEY_QUESTION or c == KEY_H:
+		ui = "help"
+		return true
+	match c:
+		KEY_F1: set_style(Factory.STYLE_ORDER[0]); return true
+		KEY_F2: set_style(Factory.STYLE_ORDER[1]); return true
+		KEY_F3: set_style(Factory.STYLE_ORDER[2]); return true
+		KEY_F4: set_style(Factory.STYLE_ORDER[3]); return true
+		KEY_TAB: cycle_style(-1 if shift else 1); return true
+		KEY_K: cycle_kit(shift); return true
+		KEY_U: ui = "picker"; return true
+		KEY_O: cycle_brain(); return true
+		KEY_P:
+			if shift:
+				sim.remove_foe()
+			else:
+				sim.add_foe()
+			_combo_changed()
+			return true
+		KEY_I: sim.add_friend(); return true
+		KEY_Z: cycle_size(); return true
+		KEY_M: cycle_mode(); return true
+		KEY_C: sim.counters_on = not sim.counters_on; _combo_changed(); last_mark = "counters %s" % ("on" if sim.counters_on else "off"); return true
+		KEY_R: sim.reset_fight(); return true
+		KEY_F5: save_pick(); return true
+		KEY_F9: load_newest_pick(); return true
+		KEY_G: mark("good"); return true
+		KEY_V: mark("unsure"); return true
+		KEY_B: why_sel = []; ui = "reasons"; return true
+		KEY_Y: text_buf = ""; ui = "text"; return true
+		KEY_ESCAPE: get_tree().quit(); return true
+		KEY_HOME: chase.reset_behind(); return true
+		KEY_T: edges["cycle_target"] = true; return true
+		KEY_SPACE: edges["dash"] = true; return true
+		KEY_Q: edges["dodge"] = -1; return true
+		KEY_E: edges["dodge"] = 1; return true
+		KEY_0: _tune_reset(); return true
+		KEY_PAGEUP: _tune_pick(-1); return true
+		KEY_PAGEDOWN: _tune_pick(1); return true
+		KEY_KP_SUBTRACT: _tune_change(-1); return true
+		KEY_KP_ADD: _tune_change(1); return true
+	if k.keycode == KEY_BRACKETLEFT or c == KEY_BRACKETLEFT:
+		_tune_pick(-1)
+		return true
+	if k.keycode == KEY_BRACKETRIGHT or c == KEY_BRACKETRIGHT:
+		_tune_pick(1)
+		return true
+	if k.keycode == KEY_MINUS or c == KEY_MINUS:
+		_tune_change(-1)
+		return true
+	if k.keycode == KEY_EQUAL or k.keycode == KEY_PLUS or c == KEY_EQUAL:
+		_tune_change(1)
+		return true
+	var d := _digit(k)
+	if d >= 1 and d <= 4:
+		last_slot = d - 1
+		fire_buf = d - 1
+		fire_buf_t = 0.2
+		return true
+	return false
+
+func _tune_pick(dir: int) -> void:
+	var keys := tune_keys()
+	if keys.is_empty():
+		return
+	tune_i = posmod(tune_i + dir, keys.size())
+
+func _tune_change(dir: int) -> void:
+	var key := tune_key()
+	if key != "":
+		tuning.nudge(key, dir)
+
+func _tune_reset() -> void:
+	var key := tune_key()
+	if key != "":
+		tuning.set_value(key, tuning.default_of(key))

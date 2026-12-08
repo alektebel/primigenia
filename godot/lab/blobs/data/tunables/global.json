@@ -1,0 +1,23 @@
+{
+ "_about": "Numbers shared by every style. Each: v (current default), min, max, step, note (source or 'starting value'). A plug-in adds its own file next to this one (data/tunables/<id>.json); keys are '<id>.<name>'.",
+ "global.walk_mps":      {"v": 2.0, "min": 0.5, "max": 5.0, "step": 0.25, "note": "A164/A166: Alt walk ~2 m/s (medium body)"},
+ "global.run_mps":       {"v": 6.0, "min": 2.0, "max": 12.0, "step": 0.5, "note": "A164/A166: run is the default gait ~6 m/s"},
+ "global.sprint_mps":    {"v": 9.0, "min": 3.0, "max": 16.0, "step": 0.5, "note": "A164/A166: Shift/Ctrl sprint ~9 m/s (run x CP_STAGE_SPRINT_K 1.5)"},
+ "global.accel":         {"v": 7.0, "min": 2.0, "max": 20.0, "step": 1.0, "note": "A54: C accel 7 m/s2"},
+ "global.brake":         {"v": 7.0, "min": 2.0, "max": 20.0, "step": 1.0, "note": "A54: C brake 7 m/s2"},
+ "global.pivot_rad_s":   {"v": 3.7, "min": 1.0, "max": 10.0, "step": 0.5, "note": "A54: pivot 3.7 rad/s (free turning)"},
+ "global.hit_pause_ms":  {"v": 80, "min": 0, "max": 250, "step": 10, "note": "starting value (brief: a few frames); checked by the owner's hands"},
+ "global.pushback_m":    {"v": 0.6, "min": 0.0, "max": 3.0, "step": 0.1, "note": "starting value; the game's context knockback is CB_KB_BASE 2.5 m/s decaying x0.4/tick (about 0.4 m)"},
+ "global.hp_medium":     {"v": 100, "min": 20, "max": 400, "step": 10, "note": "starting value (the C combat's hp is a profile number; 100 puts a bite at about 9 hits)"},
+ "global.stamina_on":    {"v": 1, "min": 0, "max": 1, "step": 1, "note": "moves cost their table stamina; regen CB_REGEN 1.6/tick after CB_REGEN_DELAY 4 ticks"},
+ "global.flank_on":      {"v": 1, "min": 0, "max": 1, "step": 1, "note": "CB_FLANK_SIDE 1.25, CB_FLANK_BACK 1.5"},
+ "global.lateral_slack": {"v": 0.42, "min": 0.0, "max": 1.0, "step": 0.05, "note": "CB_LATERAL_SLACK 0.42 m added to every cone"},
+ "global.contact_gap":   {"v": 0.35, "min": 0.0, "max": 1.0, "step": 0.05, "note": "CB_CONTACT_GAP 0.35 m: a dash ends on contact"},
+ "global.foe_reaction_s": {"v": 0.25, "min": 0.0, "max": 1.0, "step": 0.05, "note": "starting value; a foe brain decides this often and sees a wind-up this late"},
+ "global.foe_aggression": {"v": 1.0, "min": 0.0, "max": 3.0, "step": 0.25, "note": "starting value: multiplies how often a foe attacks (0 = never, 1 = as the brain wants)"},
+ "global.auto_reset_s":  {"v": 3.0, "min": 0.0, "max": 30.0, "step": 1.0, "note": "seconds after a fight ends before it restarts (0 = only R)"},
+ "global.size_small_r":  {"v": 0.4, "min": 0.3, "max": 2.0, "step": 0.05, "note": "CB_RADIUS_CM_MIN 40 cm"},
+ "global.size_medium_r": {"v": 0.6, "min": 0.3, "max": 2.0, "step": 0.05, "note": "CB_RADIUS 0.6 m (the default body)"},
+ "global.size_large_r":  {"v": 1.0, "min": 0.3, "max": 3.0, "step": 0.05, "note": "starting value; speed scales by sqrt(r / medium r) (A39 Froude)"},
+ "global.proj_radius":   {"v": 0.3, "min": 0.1, "max": 1.0, "step": 0.05, "note": "starting value: the projectile's own radius"}
+}
