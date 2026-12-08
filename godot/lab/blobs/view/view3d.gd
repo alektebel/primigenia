@@ -201,8 +201,8 @@ func sync() -> void:
 
 func _sync_blob(b, n: Dictionary) -> void:
 	var root: Node3D = n.root
-	root.position = Vector3(b.pos.x, b.ground_y, b.pos.y)
-	root.rotation.y = b.yaw
+	root.position = Vector3(b.draw_pos.x, Arena.ground_y(b.draw_pos.x, b.draw_pos.y), b.draw_pos.y)
+	root.rotation.y = b.draw_yaw
 	var body: MeshInstance3D = n.body
 	var mat: StandardMaterial3D = n.mat
 	var col: Color = b.color()

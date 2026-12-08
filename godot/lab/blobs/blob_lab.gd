@@ -6,6 +6,7 @@ extends Node3D
 const Factory := preload("res://lab/blobs/core/factory.gd")
 const Marks := preload("res://lab/blobs/core/marks.gd")
 const Arena := preload("res://lab/blobs/core/arena_def.gd")
+const Shapes := preload("res://lab/blobs/core/shapes.gd")
 const View := preload("res://lab/blobs/view/view3d.gd")
 const Hud := preload("res://lab/blobs/view/hud.gd")
 const ChaseCamera := preload("res://game/player/chase_camera.gd")
@@ -172,9 +173,10 @@ func cycle_mode() -> void:
 	sim.mode = registry.get_item("modes", ids[posmod(i + 1, ids.size())])
 	_combo_changed()
 
-func cycle_size() -> void:
+func cycle_size(player := false) -> void:
 	var sizes := ["small", "medium", "large"]
-	sim.config.foe_size = sizes[(sizes.find(sim.config.foe_size) + 1) % 3]
+	var key := "player_size" if player else "foe_size"
+	sim.config[key] = sizes[(sizes.find(sim.config[key]) + 1) % 3]
 	_combo_changed()
 	sim.reset_fight()
 
@@ -227,6 +229,9 @@ func _physics_process(dt: float) -> void:
 	if sim == null or headless:
 		return
 	fire_buf_t -= dt
+	if sim.freeze > 0.0:                          # hit pause: keep the pressed keys for the next tick
+		sim.step(dt)
+		return
 	var ctrl := {}
 	if ui == "none" and sim.player.alive:
 		ctrl = _read_controls()
@@ -271,6 +276,7 @@ func _process(dt: float) -> void:
 	if sim == null or headless:
 		return
 	var t0 := Time.get_ticks_usec()
+	_interpolate()
 	_camera_update(dt)
 	view.sync()
 	frame_ms.append(float(Time.get_ticks_usec() - t0) / 1000.0)
@@ -281,6 +287,13 @@ func _reset_cam() -> void:
 	chase.reset_behind()
 	chase.set_zoom(START_ZOOM)
 
+## Blobs are stepped at 60 Hz; what is drawn (and what the camera follows) is interpolated by the physics fraction, so a 144 Hz screen is smooth.
+func _interpolate() -> void:
+	var f := clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)
+	for b in sim.blobs:
+		b.draw_pos = b.prev_pos.lerp(b.pos, f)
+		b.draw_yaw = b.prev_yaw + Shapes.angle_diff(b.prev_yaw, b.yaw) * f
+
 func _camera_update(dt: float) -> void:
 	var p = sim.player
 	var info: Dictionary = style.camera(sim, p)
@@ -288,9 +301,10 @@ func _camera_update(dt: float) -> void:
 	if bool(info.fighting) and info.enemy != null:
 		enemy = {"x": info.enemy.x, "z": info.enemy.y}
 	CameraSettings.apply(chase, settings)
+	var dp: Vector2 = p.draw_pos
 	chase.top_speed = tuning.get_f("global.run_mps") * p.size_k
 	var vp := get_viewport().get_visible_rect().size
-	var r: Dictionary = chase.update({"x": p.pos.x, "z": p.pos.y, "yaw": p.yaw, "speed": p.vel.length(), "vx": p.vel.x, "vz": p.vel.y}, enemy, bool(info.fighting) and enemy != null, dt, vp.x / maxf(vp.y, 1.0))
+	var r: Dictionary = chase.update({"x": dp.x, "z": dp.y, "yaw": p.draw_yaw, "speed": p.vel.length(), "vx": p.vel.x, "vz": p.vel.y}, enemy, bool(info.fighting) and enemy != null, dt, vp.x / maxf(vp.y, 1.0))
 	cam.fov = chase.fov_base + float(r.fov_add)
 	cam.position = r.position
 	cam.look_at(r.aim)
@@ -440,7 +454,7 @@ func _lab_key(k: InputEventKey) -> bool:
 			_combo_changed()
 			return true
 		KEY_I: sim.add_friend(); return true
-		KEY_Z: cycle_size(); return true
+		KEY_Z: cycle_size(shift); return true
 		KEY_M: cycle_mode(); return true
 		KEY_C: sim.counters_on = not sim.counters_on; _combo_changed(); last_mark = "counters %s" % ("on" if sim.counters_on else "off"); return true
 		KEY_R: sim.reset_fight(); return true

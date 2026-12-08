@@ -63,6 +63,9 @@ func run(t) -> void:
 	_bots(t)
 	_marks_and_tuning(t)
 	_marks_tool(t)
+	_plug_in_files(t)
+	_water(t)
+	_lab_scene(t)
 
 # ---------------------------------------------------------------------------------------------------------------------------
 
@@ -541,3 +544,211 @@ func _marks_tool(t) -> void:
 	t.check(ok_melee, "stats: melee x biter is 1 good, 1 off")
 	t.check(ok_duel, "stats: duel x charger is 1 good, 1 cannot tell (the note is not a verdict)")
 	t.check(s.contains("too slow") and s.contains("saved picks: 1") and s.contains("the charge reads well"), "stats shows reasons, picks and notes")
+
+func _water(t) -> void:
+	var pr := probe_sim("melee", "charger")
+	pr.sim.player.pos = Vector2(-10, 6)                       # the pond's centre
+	t.check(pr.sim.can_start(pr.sim.player, "charge").contains("water"), "a no-water move (charge) cannot start in the pond")
+	t.eq(pr.sim.can_start(pr.sim.player, "stomp"), "", "a stomp can")
+	pr.sim.player.pos = Vector2(0, 0)
+	t.eq(pr.sim.can_start(pr.sim.player, "charge"), "", "the charge starts on dry ground")
+
+## One file adds one item: write a file of each kind, reload, and find it registered / merged without touching any other file.
+func _plug_in_files(t) -> void:
+	var base := repo_path("godot/lab/blobs") + "/"
+	var files := {
+		"styles/zz_test_style.gd": "extends \"res://lab/blobs/core/style_base.gd\"\nfunc title() -> String:\n\treturn \"zz\"\n",
+		"modes/zz_test_mode.gd": "extends RefCounted\nvar id := \"\"\nfunc title() -> String:\n\treturn \"zz\"\nfunc can_start(_s, _b, _m) -> String:\n\treturn \"\"\nfunc move(_s, _b, _i, _d) -> void:\n\tpass\n",
+		"foes/zz_test_brain.gd": "extends RefCounted\nvar id := \"\"\nfunc ctrl(_s, _b, _d) -> Dictionary:\n\treturn {}\n",
+		"bonds/zz_test_bond.gd": "extends RefCounted\nvar id := \"\"\n",
+		"moves/zz_test_move.json": "{\"windup\": 2, \"active\": 1, \"recovery\": 2, \"reach\": 1.5, \"arc\": 1.0, \"stamina\": 1, \"damage\": 3, \"status\": \"none\", \"status_ticks\": 0, \"flags\": [], \"cooldown\": 0, \"role\": \"basic\", \"lab\": {\"kind\": \"cone\"}}",
+		"kits/zz_test_kit.json": "[\"zz_test_move\", \"bite\", \"\", \"\"]",
+		"data/tunables/zz_test_style.json": "{\"zz_test_style.x\": {\"v\": 2, \"min\": 0, \"max\": 5, \"step\": 1, \"note\": \"test\"}}",
+	}
+	var written: Array = []
+	for rel in files:
+		var f := FileAccess.open(base + rel, FileAccess.WRITE)
+		if f == null:
+			t.check(false, "cannot write %s (read-only checkout?)" % rel)
+			continue
+		f.store_string(files[rel])
+		f.close()
+		written.append(base + rel)
+	var made := Factory.make("zz_test_style", "zz_test_kit", "zz_test_mode", 1, "bite_only", "zz_test_brain", 1)
+	var reg = made.registry
+	t.check(reg.get_item("styles", "zz_test_style") != null, "a new style file is registered")
+	t.check(reg.get_item("modes", "zz_test_mode") != null, "a new mode file is registered")
+	t.check(reg.get_item("foes", "zz_test_brain") != null, "a new foe brain file is registered")
+	t.check(reg.get_item("bonds", "zz_test_bond") != null, "a new bond file is registered")
+	t.check(made.data.moves.has("zz_test_move"), "a new move file is in the table")
+	t.eq(made.data.kits.get("zz_test_kit", []), ["zz_test_move", "bite", "", ""], "a new kit file is a kit")
+	t.eq(made.tuning.get_f("zz_test_style.x"), 2.0, "a new tunables file is merged")
+	made.sim.start_move(made.sim.player, "zz_test_move")
+	for i in 60:
+		made.sim.step(1.0 / 60.0)
+	t.eq(made.sim.player.move, "", "the new move runs and ends")
+	for p in written:
+		DirAccess.remove_absolute(p)
+		if FileAccess.file_exists(p + ".uid"):
+			DirAccess.remove_absolute(p + ".uid")
+	var again := Factory.make()
+	t.check(again.registry.get_item("styles", "zz_test_style") == null and not again.data.moves.has("zz_test_move"), "removing the files removes the items")
+
+func _key(lab, code: int, shift := false, unicode := 0) -> void:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = code
+	ev.keycode = code
+	ev.pressed = true
+	ev.shift_pressed = shift
+	ev.unicode = unicode
+	lab._input(ev)
+
+func _ticks(lab, n: int) -> void:
+	for i in n:
+		lab._physics_process(1.0 / 60.0)
+		lab._process(1.0 / 60.0)
+
+## The whole lab scene (camera, HUD, view) under the dummy renderer, driven by key events and the game's input actions.
+func _lab_scene(t) -> void:
+	var lab = LabScript.new()
+	lab.args = "duel:biter"
+	Engine.get_main_loop().root.add_child(lab)
+	lab.marks.dir = "user://blob_lab_test2"
+	DirAccess.remove_absolute(lab.marks.marks_path())
+	t.eq(lab.style.id, "duel", "--blob-lab=duel:biter starts in duel")
+	t.eq(lab.sim.config.player_kit, "biter", "...with the biter kit")
+	t.check(lab.get_node_or_null("View/Anchors/Canopy") != null and lab.view.anchors.size() == 4, "the four empty anchors exist (Canopy, DigGround, Cliff, Air)")
+	_ticks(lab, 5)
+	_key(lab, KEY_F2)
+	t.eq(lab.style.id, "melee", "F2 melee")
+	_key(lab, KEY_F3)
+	t.eq(lab.style.id, "target", "F3 target")
+	_key(lab, KEY_F4)
+	t.eq(lab.style.id, "softlock", "F4 softlock")
+	_key(lab, KEY_TAB)
+	t.eq(lab.style.id, "duel", "Tab cycles on to duel")
+	_key(lab, KEY_F1)
+	t.eq(lab.style.id, "duel", "F1 duel")
+	_key(lab, KEY_K)
+	t.eq(lab.sim.config.player_kit, "charger", "K next kit")
+	t.eq(lab.sim.player.kit, ["charge", "pounce", "stomp", "bite"], "...and the blob has its four moves")
+	_key(lab, KEY_K, true)
+	t.eq(lab.sim.config.foe_kit, "biter", "Shift+K foe kit")
+	_key(lab, KEY_O)
+	t.eq(lab.sim.config.foe_brain, "skirmisher", "O next foe brain")
+	_key(lab, KEY_P)
+	t.eq(int(lab.sim.config.n_foes), 2, "P adds a foe")
+	_key(lab, KEY_P, true)
+	t.eq(int(lab.sim.config.n_foes), 1, "Shift+P removes it")
+	var n0: int = lab.sim.blobs.size()
+	_key(lab, KEY_I)
+	t.eq(lab.sim.blobs.size(), n0 + 1, "I adds a friend")
+	_key(lab, KEY_C)
+	t.check(not lab.sim.counters_on, "C turns the counters off")
+	_key(lab, KEY_C)
+	var fc: int = lab.sim.fight.count
+	_key(lab, KEY_R)
+	t.eq(lab.sim.fight.count, fc + 1, "R restarts the fight")
+	_key(lab, KEY_Z)
+	t.eq(lab.sim.config.foe_size, "large", "Z foe size")
+	_key(lab, KEY_Z)
+	_key(lab, KEY_Z)
+	t.eq(lab.sim.config.foe_size, "medium", "Z cycles back")
+	# the numbers: ] picks, = raises, F5 saves
+	var k0: String = lab.tune_key()
+	_key(lab, KEY_BRACKETRIGHT)
+	t.check(lab.tune_key() != k0, "] picks the next number")
+	var key: String = lab.tune_key()
+	var before: float = lab.tuning.get_f(key)
+	_key(lab, KEY_EQUAL)
+	t.check(lab.tuning.get_f(key) > before, "= raises it (%s %s -> %s)" % [key, str(before), str(lab.tuning.get_f(key))])
+	_key(lab, KEY_MINUS)
+	t.eq(lab.tuning.get_f(key), before, "- lowers it")
+	_key(lab, KEY_0)
+	t.eq(lab.tuning.get_f(key), lab.tuning.default_of(key), "0 puts it back")
+	_key(lab, KEY_EQUAL)
+	_key(lab, KEY_F5)
+	t.check(lab.last_mark.begins_with("saved pick"), "F5 saves a pick (%s)" % lab.last_mark)
+	_key(lab, KEY_0)
+	# attacking: 1 fires slot 1
+	_key(lab, KEY_F2)
+	lab.sim.config.foe_brain = "dummy"
+	lab.sim.apply_foe_config()
+	lab.sim.reset_fight()
+	lab.sim.player.cd.clear()
+	_key(lab, KEY_1)
+	_ticks(lab, 3)
+	t.eq(lab.sim.player.move, "charge", "key 1 starts the first move of the kit")
+	# marks
+	_key(lab, KEY_G)
+	_key(lab, KEY_V)
+	_key(lab, KEY_B)
+	t.eq(lab.ui, "reasons", "B opens the reasons row")
+	_key(lab, KEY_1)
+	_key(lab, KEY_3)
+	_key(lab, KEY_ENTER)
+	t.eq(lab.ui, "none", "Enter closes it")
+	_key(lab, KEY_Y)
+	t.eq(lab.ui, "text", "Y opens the words box")
+	for ch in "ok fun":
+		_key(lab, KEY_A, false, ch.unicode_at(0))
+	_key(lab, KEY_ENTER)
+	var rows: Array = lab.marks.read_all()
+	t.eq(rows.size(), 4, "G, V, B and Y wrote four lines")
+	if rows.size() == 4:
+		t.eq([rows[0].verdict, rows[1].verdict, rows[2].verdict, rows[3].verdict], ["good", "unsure", "off", "note"], "the verdicts")
+		t.eq(rows[2].why, ["too slow", "unfair"], "the reasons of B")
+		t.eq(rows[3].text, "ok fun", "the words")
+		t.eq(rows[2].style, "melee", "a mark names the style on screen")
+	# help and the picker
+	_key(lab, KEY_QUESTION)
+	t.eq(lab.ui, "help", "? opens the help page")
+	_key(lab, KEY_ESCAPE)
+	t.eq(lab.ui, "none", "Esc closes it")
+	_key(lab, KEY_U)
+	t.eq(lab.ui, "picker", "U opens the kit picker")
+	lab.picker_i = lab.sim.data.move_order.find("flame")
+	_key(lab, KEY_2)
+	t.eq(lab.sim.data.kits["custom"][1], "flame", "the picker puts flame in slot 2")
+	_key(lab, KEY_U)
+	# the game's controls: run 6, sprint 9, walk 2 m/s
+	lab.sim.config.n_foes = 0
+	lab.sim.reset_fight()
+	_ticks(lab, 3)
+	var speeds := {}
+	for mode in ["run", "sprint", "walk"]:
+		lab.sim.player.pos = Vector2(-16, -19)
+		lab.sim.player.vel = Vector2.ZERO
+		Input.action_press("move_forward")
+		if mode == "sprint":
+			Input.action_press("run")
+		elif mode == "walk":
+			Input.action_press("walk")
+		_ticks(lab, 100)
+		speeds[mode] = lab.sim.player.vel.length()
+		Input.action_release("move_forward")
+		Input.action_release("run")
+		Input.action_release("walk")
+		_ticks(lab, 70)
+	t.check(absf(speeds.run - 6.0) < 0.3, "W runs at the game's 6 m/s (%.2f)" % speeds.run)
+	t.check(absf(speeds.sprint - 9.0) < 0.3, "Shift sprints at 9 m/s (%.2f)" % speeds.sprint)
+	t.check(absf(speeds.walk - 2.0) < 0.3, "Alt walks at 2 m/s (%.2f)" % speeds.walk)
+	# W goes away from the camera (+z with the camera behind a player that faces +z)
+	lab.sim.player.pos = Vector2(-12, -15)
+	lab.sim.player.vel = Vector2.ZERO
+	Input.action_press("move_forward")
+	_ticks(lab, 60)
+	Input.action_release("move_forward")
+	t.check(lab.sim.player.pos.y > -13.0 and absf(lab.sim.player.pos.x + 12.0) < 0.3, "W moves away from the camera (%s)" % str(lab.sim.player.pos))
+	# the frame: a hit pause does not eat a key press
+	lab.sim.config.n_foes = 1
+	lab.sim.config.foe_brain = "dummy"
+	lab.sim.reset_fight()
+	lab.sim.blobs[1].pos = Vector2(0, -5.4)
+	lab.sim.blobs[1].hp = 1e5
+	lab.sim.player.cd.clear()
+	lab.sim.set_kit(lab.sim.player, "bite_only")
+	_key(lab, KEY_1)
+	_ticks(lab, 30)
+	t.check(lab.sim.blobs[1].hits_taken > 0 or lab.sim.freeze > 0.0 or lab.sim.player.move == "bite", "a press in melee range bites")
+	lab.queue_free()

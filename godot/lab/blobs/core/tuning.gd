@@ -84,6 +84,8 @@ func move(id: String) -> Dictionary:
 		if over.has(k):
 			row[f] = over[k]
 	if over.has("move:%s.proj_speed" % id):
+		if not row.has("lab"):
+			row["lab"] = {}
 		row.lab["proj_speed"] = over["move:%s.proj_speed" % id]
 	_cache[id] = row
 	return row

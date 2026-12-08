@@ -52,7 +52,7 @@ func _status_block() -> void:
 	var lines: Array = []
 	lines.append(["style  %s   (F1 duel  F2 melee  F3 target  F4 softlock, Tab cycles)" % lab.style_label(), WHITE])
 	lines.append(["mode   %s" % lab.mode_label(), DIM])
-	lines.append(["foe    brain %s   kit %s   x%d   size %s%s   friends %d" % [sim.config.foe_brain, sim.config.foe_kit, int(sim.config.n_foes), sim.config.foe_size, "" if int(sim.config.n_foes) > 0 else " (none)", int(sim.config.n_friends)], DIM])
+	lines.append(["foe    brain %s   kit %s   x%d   size %s (you %s)%s   friends %d" % [sim.config.foe_brain, sim.config.foe_kit, int(sim.config.n_foes), sim.config.foe_size, sim.config.player_size, "" if int(sim.config.n_foes) > 0 else " (none)", int(sim.config.n_friends)], DIM])
 	lines.append(["counters %s (C)   hit pause %d ms   pushback %.1f m" % ["ON" if sim.counters_on else "off", sim.tuning.get_i("global.hit_pause_ms"), sim.tuning.get_f("global.pushback_m")], DIM])
 	var w := 640.0
 	var h := 22.0 * (lines.size() + 1) + 70.0
@@ -97,7 +97,7 @@ func _num(v: float) -> String:
 
 func _keys_line() -> void:
 	var lines: Array = lab.style.help()
-	var base := "K kit  Shift+K foe kit  O foe brain  P/Shift+P foes  I friend  Z foe size  M mode  C counters  R restart  F5 save pick  G good  B off  V cannot tell  Y words  ? help"
+	var base := "K kit  Shift+K foe kit  O foe brain  P/Shift+P foes  I friend  Z foe size (Shift+Z yours)  M mode  C counters  R restart  F5 save pick  G good  B off  V cannot tell  Y words  ? help"
 	var h := 20.0 * (lines.size() + 1) + 10.0
 	var vs := size
 	_panel(Rect2(8, vs.y - h - 6, vs.x - 16, h))
@@ -125,7 +125,7 @@ func _screen(p: Vector3) -> Variant:
 func _blob_labels() -> void:
 	var sim = lab.sim
 	for b in sim.blobs:
-		var top := Vector3(b.pos.x, b.ground_y + 1.9 * b.r / 0.6 + 0.45, b.pos.y)
+		var top := Vector3(b.draw_pos.x, b.ground_y + 1.9 * b.r / 0.6 + 0.45, b.draw_pos.y)
 		var sp = _screen(top)
 		if sp == null:
 			continue

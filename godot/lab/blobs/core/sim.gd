@@ -70,7 +70,11 @@ func spawn(team: String, kit_id: String, size: String, brain_id: String, at: Vec
 	b.hp = b.hp_max
 	b.stamina = 100.0
 	b.pos = at
+	b.prev_pos = at
+	b.draw_pos = at
 	b.yaw = yaw
+	b.prev_yaw = yaw
+	b.draw_yaw = yaw
 	b.born = time
 	b.name = {"player": "you", "foe": "foe", "friend": "friend"}[team]
 	set_kit(b, kit_id)
@@ -212,6 +216,9 @@ func step(step_dt: float) -> void:
 	self.dt = dt
 	if freeze > 0.0:
 		freeze -= dt                 # hit pause: both stop; the view keeps drawing
+		for b in blobs:
+			b.prev_pos = b.pos
+			b.prev_yaw = b.yaw
 		return
 	time += dt
 	if fight.state == "on":
@@ -226,6 +233,8 @@ func step(step_dt: float) -> void:
 	_check_fight(dt)
 
 func _step_blob(b, dt: float, ctrl_player: Dictionary) -> void:
+	b.prev_pos = b.pos
+	b.prev_yaw = b.yaw
 	_timers(b, dt)
 	var ctrl: Dictionary
 	if b == player and b.brain == null:
