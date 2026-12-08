@@ -28,6 +28,10 @@ const TELL_MIN_MS := 200          # the card's expectation: the tell leaves at l
 const FOE_WINDUPS := [3, 5, 6, 8]  # A222: the live choice of the foe's bite wind-up in ticks (300 / 500 / 600 / 800 ms); L cycles it. The one the owner leaves becomes the rule
 const FOE_WINDUP_DEFAULT := 2     # index into FOE_WINDUPS: 6 ticks
 const DODGE_START_MS := 100       # a dodge takes one tick to start (combat.c:61), so a press must come this long before the bite's active tick
+const JAW_PEAK := 1.3             # jaw.open at full gape in godot/actions/data/bite*.json (the card's gape looks scale it: a test ties this to the data)
+const JAW_REST := 0.06            # the jaw node's shut rotation.x (action_rig.gd)
+const JAW_GAPE_MIN := 0.25        # the card's expectation: at full gape the lips are at least this share of the head length apart (brief bite-jaw.md; a starting value the owner confirms on the card)
+const JAW_SHUT_ABS := 0.01        # shut on the hit = the lip gap is at most 10 % of the widest gape plus this many metres
 const SPEEDS := [1.0, 0.5, 0.25]  # H cycles these (the ring's own T keeps its 0.25 / 0.5 / 1)
 
 static var marks_path_override := ""
@@ -88,6 +92,77 @@ func _init() -> void:
 
 # --- the open beat -----------------------------------------------------------------------------------------------------
 
+# --- the mouth: measuring it (visual only; reads the jaw node the action rig turned) ----------------------------------------------
+
+## The first part of a creature (an ActorHost's `body`) that has a jaw hook, or {}.
+static func jaw_part(body) -> Dictionary:
+	if body == null or not ("parts" in body):
+		return {}
+	for e in body.parts:
+		if (e.hooks as Dictionary).has("jaw") and e.hooks.jaw is Node3D:
+			return e
+	return {}
+
+## The tip of the lower jaw in the jaw's own frame: the middle of its meshes' bounds at their front end.
+static func jaw_tip(jaw: Node3D) -> Vector3:
+	var inv := jaw.global_transform.affine_inverse()
+	var lo := Vector3(1e9, 1e9, 1e9)
+	var hi := Vector3(-1e9, -1e9, -1e9)
+	var stack := [jaw]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c in n.get_children():
+			stack.append(c)
+		if n is MeshInstance3D and n.mesh != null:
+			var a: AABB = (inv * (n as MeshInstance3D).global_transform) * (n as MeshInstance3D).get_aabb()
+			lo = lo.min(a.position)
+			hi = hi.max(a.end)
+	if lo.x > 1e8:
+		return Vector3.ZERO
+	return Vector3((lo.x + hi.x) * 0.5, lo.y + (hi.y - lo.y) * 0.5, hi.z)
+
+## The lip gap in metres: how far the lower jaw's tip is from where it is with the jaw shut (rotation JAW_REST), world scale.
+static func lip_gap(jaw: Node3D) -> float:
+	var tip := jaw_tip(jaw)
+	var now: Vector3 = jaw.global_transform * tip
+	var rot := jaw.rotation.x
+	jaw.rotation.x = JAW_REST
+	var shut: Vector3 = jaw.global_transform * tip
+	jaw.rotation.x = rot
+	return now.distance_to(shut)
+
+## The lip gap the jaw would have at `jaw.open` = x (the rig turns the node to JAW_REST + 0.75 x gape); the node is put back.
+static func gap_at_open(jaw: Node3D, gape: float, x: float) -> float:
+	var rot := jaw.rotation.x
+	jaw.rotation.x = JAW_REST + 0.75 * x * gape
+	var g := lip_gap(jaw)
+	jaw.rotation.x = rot
+	return g
+
+## The head length the card compares the gape with: the action layer's head chain (the head and its neck links), at least 0.3 m.
+static func head_len(layer) -> float:
+	if layer == null or layer.map == null or layer.map.head_chain.size() == 0:
+		return 0.3
+	return maxf(0.3, float(layer.map._chain_len([layer.map.head_chain[0]] + layer.map.head_chain)))
+
+## jaw.open that opens the lips `share` of the head length (bisection; 0 when the body has no jaw). Capped at 2.5, which is the most the layer lets through.
+static func open_for_share(host, share: float) -> float:
+	var jp := jaw_part(host.body)
+	if jp.is_empty() or host.layer() == null:
+		return 0.0
+	var jaw: Node3D = jp.hooks.jaw
+	var gape: float = float(preload("res://actions/action_rig.gd").GAPE.get(str(jp.type), 1.0))
+	var want := share * head_len(host.layer())
+	var lo := 0.0
+	var hi := 2.5
+	for i in 24:
+		var mid := 0.5 * (lo + hi)
+		if gap_at_open(jaw, gape, mid) < want:
+			lo = mid
+		else:
+			hi = mid
+	return hi
+
 func variants() -> Array:
 	return beat.get("variants", [])
 
@@ -103,6 +178,10 @@ func foe_ms() -> int:
 
 func next_foe_windup(dir := 1) -> void:
 	foe_i = posmod(foe_i + dir, FOE_WINDUPS.size())
+
+## The gape of the current look as a share of the head length, or -1 (the action data as authored).
+func variant_gape() -> float:
+	return float(variant().get("gape", -1.0))
 
 func variant_id() -> String:
 	return str(variant().get("id", ""))
@@ -188,7 +267,7 @@ func observe(st: Dictionary) -> void:
 			if ph == PH_WINDUP and mv >= 0 and not open_rec.has(k):
 				var ticks: Array = f.get("ticks", [])
 				open_rec[k] = {"fighter": k, "move": mv, "start": tick, "active": -1, "plen": int(ticks[0]) if ticks.size() == 3 else int(f.phase_length),
-					"gap_start": gap_m(st, f, me) if not me.is_empty() else -1.0, "gap_active": -1.0, "dodge": false, "tell_first": -1.0, "grey": greybox, "variant": variant_id()}
+					"gap_start": gap_m(st, f, me) if not me.is_empty() else -1.0, "gap_active": -1.0, "dodge": false, "tell_first": -1.0, "grey": greybox, "variant": variant_id(), "jaw": [], "head_len": 0.0}
 			continue
 		if ph == PH_ACTIVE and int(rec.active) < 0:
 			rec.active = tick
@@ -215,7 +294,7 @@ func _finish(k: int, rec: Dictionary, st: Dictionary, evs: Array, tick: int, f: 
 		return
 	var result := by_event if by_event != "" else "missed"
 	var r := {"windup_ms": ms, "result": result, "start": int(rec.start), "end": tick, "gap_start": float(rec.gap_start), "gap_active": float(rec.gap_active),
-		"dodge": bool(rec.dodge), "tell_first": float(rec.tell_first), "tell_ms": 0.0, "by_event": by_event != "", "grey": bool(rec.grey), "variant": str(rec.variant), "plen": int(rec.plen)}
+		"dodge": bool(rec.dodge), "tell_first": float(rec.tell_first), "tell_ms": 0.0, "by_event": by_event != "", "grey": bool(rec.grey), "variant": str(rec.variant), "plen": int(rec.plen), "jaw": jaw_result(rec.jaw, float(rec.head_len))}
 	if float(rec.tell_first) >= 0.0:
 		r.tell_ms = maxf(0.0, float(ms) - float(rec.tell_first))
 	recs.append(r)
@@ -253,6 +332,34 @@ func foe_windup() -> Dictionary:
 		if int(open_rec[k].move) == bite_id:
 			return open_rec[k]
 	return {}
+
+## Once per rendered frame while the foe's bite is open: the lip gap of its jaw (m) and its head length. The last sample before the closing state is the frame the bite lands.
+func observe_jaw(st: Dictionary, alpha: float, gap: float, head: float) -> void:
+	var rec := foe_windup()
+	if rec.is_empty():
+		return
+	(rec.jaw as Array).append([elapsed_ms(st, alpha), gap])
+	rec.head_len = head
+
+## What the samples of one bite say: widest gape (m, share of head), ms to full gape (95 %), ms to the first opening (10 %), the gap on the last frame before the hit, shut on the hit.
+## {} when the body has no jaw (no samples).
+static func jaw_result(samples: Array, head: float) -> Dictionary:
+	if samples.is_empty():
+		return {}
+	var mx := 0.0
+	for p in samples:
+		mx = maxf(mx, float(p[1]))
+	if mx <= 0.001:
+		return {}
+	var t_first := -1.0
+	var t_full := -1.0
+	for p in samples:
+		if t_first < 0.0 and float(p[1]) >= 0.1 * mx:
+			t_first = float(p[0])
+		if t_full < 0.0 and float(p[1]) >= 0.95 * mx:
+			t_full = float(p[0])
+	var last_gap := float(samples[samples.size() - 1][1])
+	return {"max_gap_m": mx, "share": mx / maxf(head, 0.01), "t_first_ms": t_first, "t_full_ms": t_full, "hit_gap_m": last_gap, "shut_on_hit": last_gap <= 0.1 * mx + JAW_SHUT_ABS, "head_len": head}
 
 ## Wind-up progress of the open bite in sim ms (for the grey tell), -1 when there is none.
 func elapsed_ms(st: Dictionary, alpha: float) -> float:
@@ -386,7 +493,7 @@ func sections(page := 0) -> Dictionary:
 			info.append(wrap_text(str(l), COL_W, "        "))
 		info.append("THE NUMBERS (read from the code)")
 		for n in beat.get("numbers", []):
-			if bool(n.get("show", true)):
+			if bool(n.get("show", true)) and int(n.get("page", 0)) == 0:
 				info.append(wrap_text("%s: %s   [%s]" % [str(n.label), str(n.value), str(n.cite).replace("core/src/", "").replace("core/include/cpore/", "")], COL_W, "    "))
 	else:
 		info.append("WHO CAN DO WHAT DURING IT          [I: page 2/2]")
@@ -395,6 +502,10 @@ func sections(page := 0) -> Dictionary:
 		info.append("FROZEN WHILE THIS CARD IS OPEN")
 		for l in beat.get("frozen", []):
 			info.append(wrap_text("- %s" % str(l), COL_W, "   "))
+		info.append("MORE NUMBERS (read from the code)")          # kept off page 1/2 so the panel stays short and the fighters above it stay in view
+		for n in beat.get("numbers", []):
+			if bool(n.get("show", true)) and int(n.get("page", 0)) == 1:
+				info.append(wrap_text("%s: %s   [%s]" % [str(n.label), str(n.value), str(n.cite).replace("core/src/", "").replace("core/include/cpore/", "")], COL_W, "    "))
 	var live := PackedStringArray()
 	live.append("LIVE (measured from the C state)")
 	var w = windup_ms_now()
@@ -409,6 +520,7 @@ func sections(page := 0) -> Dictionary:
 	else:
 		live.append("gap        %.1f m at start, %.1f m at the active tick" % [float(last.gap_start), float(last.gap_active)])
 		live.append("           last bite: %s (reach 1.8 m, lunge 0.8 m)" % str(last.result))
+	live.append_array(_mouth_lines())
 	live.append("dodge      beat the bite %d / %d tries   (bites %d)" % [beaten, tries, bites])
 	if not others.is_empty():
 		var parts := PackedStringArray()
@@ -437,6 +549,24 @@ func sections(page := 0) -> Dictionary:
 			locked.append(str(b.title))
 	look.append(wrap_text("locked until this one is picked: %s" % ", ".join(locked), COL_W, "    "))
 	return {"title": title, "info": "\n".join(info), "live": "\n".join(live), "look": "\n".join(look)}
+
+## The foe's mouth in the last bite: the gape, when it is open, and whether it is shut on the hit.
+func _mouth_lines() -> PackedStringArray:
+	var out := PackedStringArray()
+	var gp := variant_gape()
+	var lookn := "as authored" if gp < 0.0 else "set to %d %% of head (look %s)" % [int(round(gp * 100.0)), variant_id()]
+	if last.is_empty() or int(last.get("windup_ms", 0)) <= 0:
+		out.append("mouth      waiting for a bite   (gape %s)" % lookn)
+		return out
+	var j: Dictionary = last.get("jaw", {})
+	if j.is_empty():
+		out.append("mouth      no jaw seen on this foe's bite")
+		return out
+	var ok_share: bool = float(j.share) >= JAW_GAPE_MIN - 0.005
+	out.append("mouth      gape %.2f m = %d %% of head   expect >= %d %%%s" % [float(j.max_gap_m), int(round(float(j.share) * 100.0)), int(JAW_GAPE_MIN * 100.0), "   OK" if ok_share else "   LOW"])
+	out.append("           opens at %s ms, full at %s ms of %d" % [_ms(float(j.t_first_ms)).replace(" ms", ""), _ms(float(j.t_full_ms)).replace(" ms", ""), int(last.windup_ms)])
+	out.append("           shut on the hit: %s (%.2f m)   [gape %s]" % ["YES" if bool(j.shut_on_hit) else "NO", float(j.hit_gap_m), lookn])
+	return out
 
 func _foe_row() -> String:
 	var parts := PackedStringArray()

@@ -32,6 +32,7 @@ var debug := {}
 var enabled := true
 var light := false            # far actors: no CCD reach, no aim
 var windup_mask := {}        # bite beat card (devtools/arena/beat_cards.gd): channel -> factor on the wind-up stance, {} = as authored. Visual only.
+var jaw_scale := 1.0         # bite beat card: a gape look (devtools/arena/beat_cards.gd) scales the jaw the rig gets, 1 = as authored. Visual only.
 var windup_ratio := 0.0      # how much of today's wind-up pose the stance shows now (its weight x the mean factor); the card's tell_ms reads it
 var idle_on := true          # tests switch the idle layer (breathing, look-around, fidgets) off
 var rng := RandomNumberGenerator.new()
@@ -859,7 +860,7 @@ func apply(pose: Dictionary, dt: float) -> void:
 	var solved: Dictionary = solver.apply(pose, out, goals, dt_a, e.moving * e.plant_w, 1.0)
 	if solver.debug.has("mouth"):
 		_mouth_world = (pose.root as Transform3D) * ((solver.debug.mouth as Vector3) + Vector3(0.0, solver.go, 0.0))
-	var parts := {"jaw": clampf(out["jaw.open"], -0.3, 1.3), "tremble": out["jaw.tremble"], "lids": out["lids"], "sacs": out["sacs"],
+	var parts := {"jaw": clampf(out["jaw.open"] * jaw_scale, -0.3, 1.3 * maxf(1.0, jaw_scale)), "tremble": out["jaw.tremble"], "lids": out["lids"], "sacs": out["sacs"],
 		"display": out["display"], "arms": out["arms"], "inflate": clampf(out["body.inflate"], -0.1, 0.1), "time": time, "still": clampf(out["still"], 0.0, 1.0)}
 	last_act = {"bone_dy": solved.bone_dy, "bone_dp": solved.bone_dp, "bone_dr": solved.bone_dr, "parts": parts, "com": map.com}
 	pose["act"] = last_act

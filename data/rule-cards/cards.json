@@ -197,7 +197,10 @@
    "variants": [
     "both",
     "crouch",
-    "draw_back"
+    "draw_back",
+    "gape25",
+    "gape40",
+    "gape60"
    ]
   },
   {
@@ -443,7 +446,8 @@
      "label": "damage of the foe's bite, times your own",
      "value": "x1.55",
      "cite": "core/include/cpore/combat.h:323",
-     "has": "CB_FOE_BITE_DAMAGE 1.55f"
+     "has": "CB_FOE_BITE_DAMAGE 1.55f",
+     "page": 1
     },
     {
      "key": "player_windup_ms",
@@ -482,7 +486,8 @@
      "label": "turn during the wind-up",
      "value": "0.45 rad in all (0.15 rad per tick at 3 ticks, 0.075 at 6)",
      "cite": "core/include/cpore/combat.h:318",
-     "has": "CB_FO_WINDUP_COS"
+     "has": "CB_FO_WINDUP_COS",
+     "page": 1
     },
     {
      "key": "turn_use",
@@ -497,7 +502,8 @@
      "label": "bite reach",
      "value": "1.8 m, lunge 0.8 m in the active tick",
      "cite": "core/src/combat.c:57",
-     "has": "1.8f"
+     "has": "1.8f",
+     "page": 1
     },
     {
      "key": "recovery",
@@ -553,6 +559,27 @@
       "root.lunge": 1.5,
       "tail.pitch": 1.0
      }
+    },
+    {
+     "id": "gape25",
+     "label": "mouth gape 25 % of head length",
+     "visual": "the wind-up stance as today (crouch + draw-back); the mouth opens until the lips are 25 % of the head length apart, then snaps shut on the hit",
+     "mask": {},
+     "gape": 0.25
+    },
+    {
+     "id": "gape40",
+     "label": "mouth gape 40 % of head length",
+     "visual": "the wind-up stance as today (crouch + draw-back); the mouth opens until the lips are 40 % of the head length apart, then snaps shut on the hit",
+     "mask": {},
+     "gape": 0.4
+    },
+    {
+     "id": "gape60",
+     "label": "mouth gape 60 % of head length",
+     "visual": "the wind-up stance as today (crouch + draw-back); the mouth opens until the lips are 60 % of the head length apart, then snaps shut on the hit",
+     "mask": {},
+     "gape": 0.6
     }
    ],
    "probes": [
@@ -565,7 +592,8 @@
    "expect": {
     "windup_ms": 600,
     "player_windup_ms": 300,
-    "tell_ms_min": 200
+    "tell_ms_min": 200,
+    "jaw_gape_share_min": 0.25
    },
    "variant_note": "mask = factor on each channel of godot/actions/data/windup.json (1 = as authored). Visual only: the layer reads it, C never does. Starting values; the owner picks."
   },
