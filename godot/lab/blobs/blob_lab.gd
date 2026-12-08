@@ -39,6 +39,9 @@ var fire_buf_t := 0.0
 var frame_ms: Array = []
 var args := ""                   # the part after --blob-lab=
 var headless := false            # tests: no camera or HUD
+const START_HEIGHT_DEG := 14.0  # camera/height setting (degrees more elevation than the close band): you look down at the shapes on the ground. Starting value
+const START_DISTANCE := 1.3     # camera/distance setting (x the zoom curve). Starting value
+const START_ZOOM := 0.2         # ChaseCamera z: 0 close band, 0.15 the old chase band (A54), 0.4 wide. Starting value; the owner decides
 
 func _ready() -> void:
 	if args == "":
@@ -74,7 +77,10 @@ func _ready() -> void:
 	cam.far = 400.0
 	add_child(cam)
 	settings = CameraSettings.defaults()
+	settings["camera/height"] = START_HEIGHT_DEG
+	settings["camera/distance"] = START_DISTANCE
 	chase = ChaseCamera.new(1.6, PI, func(x, z): return Arena.ground_y(x, z))
+	chase.set_zoom(START_ZOOM, true)          # the game's chase camera, one notch out of the close band so the foe and the shapes are in view (wheel zooms)
 	chase.cut()
 	pin = PlayerInput.new()
 	pin.limit = 1000.0
@@ -271,6 +277,10 @@ func _process(dt: float) -> void:
 	if frame_ms.size() > 600:
 		frame_ms.pop_front()
 
+func _reset_cam() -> void:
+	chase.reset_behind()
+	chase.set_zoom(START_ZOOM)
+
 func _camera_update(dt: float) -> void:
 	var p = sim.player
 	var info: Dictionary = style.camera(sim, p)
@@ -326,7 +336,7 @@ func _mouse_button(e: InputEventMouseButton) -> void:
 			_orbit_btn &= ~bit
 			chase.orbit_active = _orbit_btn != 0
 			if e.button_index == MOUSE_BUTTON_MIDDLE:
-				chase.reset_behind()
+				_reset_cam()
 	elif e.button_index == MOUSE_BUTTON_LEFT and e.pressed and ui == "none":
 		var o := cam.project_ray_origin(e.position)
 		var n := cam.project_ray_normal(e.position)
@@ -441,7 +451,7 @@ func _lab_key(k: InputEventKey) -> bool:
 		KEY_B: why_sel = []; ui = "reasons"; return true
 		KEY_Y: text_buf = ""; ui = "text"; return true
 		KEY_ESCAPE: get_tree().quit(); return true
-		KEY_HOME: chase.reset_behind(); return true
+		KEY_HOME: _reset_cam(); return true
 		KEY_T: edges["cycle_target"] = true; return true
 		KEY_SPACE: edges["dash"] = true; return true
 		KEY_Q: edges["dodge"] = -1; return true

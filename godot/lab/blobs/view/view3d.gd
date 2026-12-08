@@ -38,7 +38,8 @@ func build(s) -> void:
 	m.vertex_color_use_as_albedo = true
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.no_depth_test = false
+	m.no_depth_test = true            # the shapes show through the blobs and rocks: the low chase camera would hide the ground in front of you
+	m.render_priority = 5
 	shapes_mi.material_override = m
 	shapes_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(shapes_mi)
@@ -72,7 +73,7 @@ func _ground() -> void:
 			var p10 := Vector3(x0 + 1, Arena.ground_y(x0 + 1, z0), z0)
 			var p01 := Vector3(x0, Arena.ground_y(x0, z0 + 1), z0 + 1)
 			var p11 := Vector3(x0 + 1, Arena.ground_y(x0 + 1, z0 + 1), z0 + 1)
-			for tri in [[p00, p01, p10], [p10, p01, p11]]:
+			for tri in [[p00, p10, p01], [p10, p11, p01]]:
 				for p in tri:
 					st.set_color(col)
 					st.add_vertex(p)
@@ -227,7 +228,7 @@ func _sync_blob(b, n: Dictionary) -> void:
 					if m.kind in ["guard"]:
 						scale = 1.0 - 0.1 * p
 				Blob.PH_ACTIVE:
-					emit = Color(0.8, 0.8, 0.75)
+					emit = Color(0.4, 0.4, 0.36)
 					scale = 1.12
 				Blob.PH_RECOVERY:
 					col = col.lerp(Color(0.55, 0.55, 0.55), 0.7)
