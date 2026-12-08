@@ -1,0 +1,9 @@
+motion eval gate-current: 455 cases in 92 s, summary docs/evidence/loco/movement-eval/gate-current/summary.md
+GATE PASS: quick (442 cases compared); baseline baseline-74f4c3c6; 93 s. Rule: a regression on set (a) or (b) fails, on the random bank (c) only it warns.
+
+| set | cases | broken cases (baseline, now) | mean plausibility (baseline, now) | newly broken | fixed |
+|---|---|---|---|---|---|
+| (a) player-met | 68 | 58, 58 | 0.461, 0.461 | 0 | 0 |
+| (b) zoo | 102 | 82, 82 | 0.579, 0.579 | 0 | 0 |
+| (c) random | 272 | 235, 235 | 0.528, 0.528 | 0 | 0 |
+rc=0

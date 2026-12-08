@@ -1,0 +1,7 @@
+f48 ang 2 gap 1.5 me mv 0 ph 3 hp 64.6805877685547 | foe mv 0 ph 3
+f51 ang 1 gap 1.6 me mv 0 ph 3 hp 64.0805892944336 | foe mv 0 ph 3
+f54 ang 2 gap 1.6 me mv -1 ph 0 hp 63.4805908203125 | foe mv -1 ph 0
+f57 ang 2 gap 1.7 me mv 0 ph 1 hp 62.8805923461914 | foe mv 0 ph 1
+f60 ang 2 gap 1.7 me mv 0 ph 1 hp 62.2805938720703 | foe mv 0 ph 1
+f63 ang 2 gap 1.7 me mv 0 ph 2 hp 61.6805953979492 | foe mv 0 ph 2
+f66 ang 3 gap 1.6 me mv 0 ph 3 hp 46.9728736877441 | foe mv 0 ph 3

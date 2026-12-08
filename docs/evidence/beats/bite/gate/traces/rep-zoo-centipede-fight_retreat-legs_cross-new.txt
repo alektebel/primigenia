@@ -1,0 +1,8 @@
+case zoo:centipede : fight_retreat  315 frames (10.5 s)  plausibility <null>  broken: 7
+  foot_float       first frame    0   41 frames  worst 0.275 (leg R3, frame 3)
+  fight_slide      first frame    1    4 frames  worst 14.668 (leg R3, frame 3)
+  foot_slide       first frame    1    5 frames  worst 6.059 (leg R0, frame 29)
+  leg_in_body      first frame    4    3 frames  worst 0.226 (leg L2, frame 5)
+  windup_plant     first frame    9    6 frames  worst 1.000 (leg L0, frame 9)
+  accel_spike      first frame   26    7 frames  worst 39507.563 (leg body, frame 122)
+  legs_cross       first frame   54   12 frames  worst 0.433 (leg L0, frame 60)

@@ -128,3 +128,53 @@ The numbers block lists "damage of the foe's bite, times your own: x1.55" (cite 
 
 ## Unverified
 Nobody played the new numbers. The 1.55 is on a cliff. The face-off table is not back near 39/27 %. The sidestep non-engagement at x1.5 or more is unexplained.
+
+# Movement-eval gate: the failure settled (follow-up of BITE-1c)
+Evidence: `docs/evidence/beats/bite/gate/` (gate logs, before/after stills `*-old.jpg` / `*-new.jpg`, per-tick traces in `traces/`).
+
+## 1. Cause: the longer wind-up (done by editing the two defaults in this tree)
+The eval harness has no knob, so I set `CB_FOE_BITE_WINDUP` / `CB_FOE_BITE_DAMAGE` in `core/include/cpore/combat.h` to the wanted pair, rebuilt the extension (`make godot`), ran `python3 tools/loco/eval_gate.py --quick`, and restored the header (git checkout) and the build afterwards.
+| wind-up / damage | gate (quick, 442 cases) |
+|---|---|
+| 3 ticks / x1.0 (the old rule) | **GATE PASS**, 0 newly broken in (a), (b), (c) |
+| 6 ticks / x1.0 (1b) | **GATE FAIL**: (a) 2 newly broken, (b) 3, (c) 4 (warn) |
+| 6 ticks / x1.55 (head) | **GATE FAIL**: (a) 1, (b) 4, (c) 4 (warn) |
+So the wind-up alone breaks the gate; the damage factor swaps two cases for others (the hero KO below).
+
+## 2. Per case (replayed with `--zoo-case=<id>:<course> --frame=<first frame> --shot`; the old runs have no fault, so the same frame is shown)
+Time base: 3 frames = 1 tick. In every case the player's own moves and the check's inputs are the same; what changed is where the foe is in its own sequence when the scripted press fires.
+| case | check | what the trace shows | judgement |
+|---|---|---|---|
+| startB fight_dodge | fight_slide (6.2 cm, 2 frames, f59) | the foe now dodges (mv 5) instead of biting, so at f48-57 the idle player faces 50-61 degrees off it until its lock turn finishes (committed recovery, by design), then a 6 cm shuffle as the turn starts | not the wind-up pose; fight sequence moved, marginal (6.2 cm against a small limit) |
+| centipede fight_dodge | face_foe (f83-112, up to 52 degrees) | the scripted 14-tick dodge repeats 3 side steps while the foe holds its 6-tick wind-up without hitting: 40-48 degrees at 3-4.5 m, back to 2 degrees 0.3 s after the dodge ends (f114) | course timing: a strafe is faced forward on purpose; old peak was 43 degrees too, just under the 9-frame run |
+| hero fight_dodge | face_foe (f90-105, up to 48 degrees) | same pattern, old peak 43 degrees at gap 6 m | course timing (same as above) |
+| hero fight_dodge | leg_in_body (f201, 5 frames) | only with x1.55: the player (hp 20 at f111) is KO'd, the stage resets it (gap 3 m to 36 m in 3 frames, accel_spike on the body); the legs overlap in the reset pose | course timing: the scripted player cannot take the stronger bites; not a wind-up pose |
+| centipede fight_retreat | legs_cross (0.17 to 0.43, f54-65) | the player is hit at f51 while idle after its bite (the foe's 6-tick wind-up lands later than the player's recovery) and stands in the hit reaction; in the old run it traded bites there | course timing (who hits when); small leg crossing in the hit stagger, present in other cases already |
+No newly broken case is a foot sliding while a foe holds its wind-up or a body failing to face the foe in the slower turn: `windup_plant` and the wind-up `foot_slide` were broken, with the same numbers, in the old run too (not new).
+
+## 3. Fix
+None in the visual layer: the body's facing and the dodge come from C (the face lock, the committed turn), the wind-up pose is not involved. The eval files are protected, so nothing was edited there. Eval-side changes needed (separate branch):
+- `fight_dodge` (`godot/devtools/zoo/motion_courses.gd`): `{"k":"dodge","ticks":14}` presses side steps for 14 ticks in a row, which strafes 2 to 3 m against a foe that now holds 6 ticks before it bites. Make it one press per foe wind-up (read the foe's phase, press 2 to 3 ticks after the first wind-up tick), or shorten the dodges to 5 ticks each. Same for the second and third dodge.
+- `face_foe` (`motion_eval_core.gd`, `FIGHT_FACE`): skip the ticks of a dodge and the 3 ticks after it, the way `tests/test_faceoff.c` `excluded()` does; a strafe faces forward by design.
+- `fight_dodge` and `fight_retreat` need the scripted player to survive: the foe's bite is 6 ticks and x1.55 now; give the course the god flag (as `test_beats.gd` does) or stop `attack` when hp is under 30 %, otherwise the KO reset appears as `leg_in_body` and `accel_spike`.
+- `fight_retreat`: `attack` for 25 ticks then `hurt` assumes the foe bites inside the player's recovery; align the `hurt` op to the first foe hit instead of a tick number.
+- The baseline (`baseline-74f4c3c6`) was recorded with the 3-tick foe; after the course change it should be re-recorded once (owner's call, A216.2).
+
+## 4. The `eval_gate.py:260` IndexError
+Command (from the worktree root, after a run with newly broken cases):
+`python3 tools/loco/eval_gate.py --quick`
+Output ends with:
+```
+Traceback (most recent call last):
+  File "/home/diego/Desarrollo/cpore-wt/bite-beat-1/tools/loco/eval_gate.py", line 300, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/diego/Desarrollo/cpore-wt/bite-beat-1/tools/loco/eval_gate.py", line 260, in main
+    for gk, body, course, chk, v in sorted(newly, key=lambda n: (n[0], -n[5]["frames"])):
+                                    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/diego/Desarrollo/cpore-wt/bite-beat-1/tools/loco/eval_gate.py", line 260, in <lambda>
+    for gk, body, course, chk, v in sorted(newly, key=lambda n: (n[0], -n[5]["frames"])):
+                                                                        ~^^^
+IndexError: tuple index out of range
+```
+(The tuple has 5 items `(gk, body, course, chk, v)`, so `n[5]` does not exist; the frames count is `n[4]["frames"]`.) It only fires when the list is printed after a FAIL; the verdict and exit code 1 are already decided. Not fixed here (protected file).
