@@ -14491,5 +14491,117 @@
     }
    }
   ]
+ },
+ {
+  "id": "A223",
+  "date": "2026-12-08",
+  "title": "A foe's bite hits harder, as a starting value",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A223.1",
+    "text": "A foe's face-off bite does x1.55 damage; the player's and the player's team's bites are unchanged.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "foe_bite_damage": 1.55
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "BITE-1",
+     "note": "starting value; the owner confirms on the wind-up card"
+    }
+   },
+   {
+    "id": "A223.2",
+    "text": "The balance of fights is re-done through foe health and recovery time after the alpha; the damage factor is not tuned further before then.",
+    "area": "combat",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "BITE-1",
+     "note": "owner has not answered yet"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A224",
+  "date": "2026-12-08",
+  "title": "A label set of the owner's judgements of movement",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A224.1",
+    "text": "Past owner judgements of movement are collected into docs/evidence/loco/labels/seed.jsonl; only the owner's own words or picks are labels.",
+    "area": "motion",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "M10.1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A224.2",
+    "text": "A labelling mode replays one movement-eval case; the owner marks good, off or skip and where; each label is saved with case, frame range and commit.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "M10.2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A224.3",
+    "text": "Labelling starts with the fight courses on the 17 player-met creatures; other courses wait until after the alpha.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "cases": 119
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "M10.2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A224.4",
+    "text": "Labels are used to retune or drop checks that fire on clips marked good, add checks for complaints none sees, and form a protected set of good clips for the gate.",
+    "area": "motion",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "M10.2",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
