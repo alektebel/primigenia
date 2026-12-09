@@ -3,6 +3,7 @@ extends RefCounted
 ## (one line per mark). `python3 tools/lab/blob_marks.py stats` prints the style x kit table.
 
 const WHY := ["too slow", "too fast", "unfair", "cannot read the foe", "clumsy controls", "boring"]
+const WHY_BOND := ["too hard", "too easy", "cannot read what it wants", "too slow", "boring", "controls"]     # B while a bonding style is on screen
 
 var dir := "user://blob_lab"
 var build := "dev"

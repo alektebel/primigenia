@@ -2,6 +2,8 @@ extends Control
 ## The lab's 2D layer: status block (top left), blob labels and bars (projected from the 3D view), key lines (bottom), help page, kit picker, mark
 ## prompts, damage popups. Plain text; nothing animates on a key press (AGENTS.md UI motion). It only reads the lab.
 
+const BondHud := preload("res://lab/blobs/view/bond_hud.gd")
+
 var lab                        # blob_lab.gd
 var font: Font
 
@@ -39,6 +41,7 @@ func _draw() -> void:
 	_status_block()
 	_keys_line()
 	_banner()
+	BondHud.draw(self, lab)
 	match lab.ui:
 		"help": _help_page()
 		"picker": _picker()
@@ -220,7 +223,7 @@ func _reasons() -> void:
 	var y := r.position.y + 26.0
 	_text(Vector2(x, y), "OFF - why?  press the numbers, then Enter  (Esc cancels)", WHITE)
 	y += 30.0
-	var why: Array = lab.marks.WHY
+	var why: Array = lab.why_list()
 	var line := ""
 	for i in why.size():
 		var on: bool = (i + 1) in lab.why_sel

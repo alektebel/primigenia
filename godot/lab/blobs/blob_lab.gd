@@ -12,6 +12,8 @@ const Hud := preload("res://lab/blobs/view/hud.gd")
 const ChaseCamera := preload("res://game/player/chase_camera.gd")
 const CameraSettings := preload("res://game/player/camera_settings.gd")
 const PlayerInput := preload("res://game/player/player_input.gd")
+const BondView := preload("res://lab/blobs/view/bond_view.gd")
+const BondAudio := preload("res://lab/blobs/view/bond_audio.gd")
 
 var sim
 var data
@@ -20,6 +22,8 @@ var registry
 var marks
 var view
 var hud
+var bond_view
+var bond_audio
 var cam: Camera3D
 var chase
 var pin
@@ -53,7 +57,8 @@ func _ready() -> void:
 	var style_id: String = parts[0] if parts.size() > 0 and parts[0] != "" else "melee"
 	var kit_id: String = parts[1] if parts.size() > 1 and parts[1] != "" else "biter"
 	var mode_id: String = parts[2] if parts.size() > 2 and parts[2] != "" else "ground"
-	var made := Factory.make(style_id, kit_id, mode_id, int(Time.get_ticks_msec()) % 100000 + 1)
+	var bond_id: String = parts[3] if parts.size() > 3 else ""                      # 4th part: a bonding style (song mirror gift playfight), with a wild blob
+	var made := Factory.make(style_id, kit_id, mode_id, int(Time.get_ticks_msec()) % 100000 + 1, "bite_only", "wild" if bond_id != "" else "brawler")
 	sim = made.sim
 	data = made.data
 	tuning = made.tuning
@@ -63,6 +68,8 @@ func _ready() -> void:
 	if sim.mode == null:
 		sim.mode = registry.get_item("modes", "ground")
 	style = sim.style
+	if bond_id != "":
+		sim.bonding.set_style(bond_id)
 	marks = Marks.new()
 	marks.build = _build_id()
 	if headless:
@@ -72,6 +79,13 @@ func _ready() -> void:
 	view.name = "View"
 	add_child(view)
 	view.build(sim)
+	bond_view = BondView.new()
+	bond_view.name = "BondView"
+	add_child(bond_view)
+	bond_view.build(self)
+	bond_audio = BondAudio.new()
+	bond_audio.name = "BondAudio"
+	add_child(bond_audio)
 	cam = Camera3D.new()
 	cam.name = "Camera"
 	cam.current = true
@@ -112,7 +126,15 @@ func tune_keys() -> Array:
 	var p = sim.player
 	if p != null and last_slot < p.kit.size():
 		mid = str(p.kit[last_slot])
-	return tuning.keys_for(style.id, mid)
+	var keys: Array = tuning.keys_for(style.id, mid)
+	if sim.bonding.style_id != "":                       # the bonding style's numbers come first, then the shared bond.* ones
+		var extra: Array = []
+		for pre in [sim.bonding.style_id + ".", "bond."]:
+			for k in data.tunable_order:
+				if k.begins_with(pre):
+					extra.append(k)
+		keys = extra + keys
+	return keys
 
 func tune_key() -> String:
 	var k := tune_keys()
@@ -186,12 +208,18 @@ func _combo_changed() -> void:
 func combo_ctx() -> Dictionary:
 	return {"style": style.id, "kit": sim.config.player_kit, "foe_kit": sim.config.foe_kit, "foe_brain": sim.config.foe_brain, "mode": sim.mode.id,
 			"n_foes": int(sim.config.n_foes), "seconds_played": snappedf(sim.time - combo_t0, 0.1), "numbers_changed": tuning.over.duplicate(),
-			"outcome": sim.outcome(), "counters": sim.counters_on, "seed": sim.seed_value}
+			"outcome": sim.outcome(), "counters": sim.counters_on, "seed": sim.seed_value,
+			"bond": sim.bonding.style_id, "bond_outcome": sim.bonding.last.duplicate()}
+
+## The reasons of B: the bond ones while a bonding style is on screen.
+func why_list() -> Array:
+	return marks.WHY_BOND if sim.bonding.style_id != "" else marks.WHY
 
 func mark(verdict: String, why: Array = [], text: String = "") -> void:
 	var names: Array = []
+	var list := why_list()
 	for i in why:
-		names.append(marks.WHY[int(i) - 1])
+		names.append(list[int(i) - 1])
 	if marks.write(combo_ctx(), verdict, names, text):
 		last_mark = "marked %s%s" % [verdict, (" (" + ", ".join(names) + ")") if not names.is_empty() else ""]
 	else:
@@ -246,6 +274,9 @@ func _physics_process(dt: float) -> void:
 				txt += " " + str(e.effect)
 			var col := Color(1, 0.55, 0.45) if att != null and att.team == "foe" else Color(0.6, 0.85, 1.0)
 			popups.append({"text": txt, "pos": e.pos, "age": 0.0, "color": col})
+	for e in sim.events:
+		if e.type == "sound" and bond_audio != null:
+			bond_audio.play(e)
 	sim.clear_events()
 	if sim.fight.count != _seen_fight:
 		_seen_fight = sim.fight.count
@@ -279,6 +310,7 @@ func _process(dt: float) -> void:
 	_interpolate()
 	_camera_update(dt)
 	view.sync()
+	bond_view.sync()
 	frame_ms.append(float(Time.get_ticks_usec() - t0) / 1000.0)
 	if frame_ms.size() > 600:
 		frame_ms.pop_front()
@@ -437,7 +469,12 @@ func _lab_key(k: InputEventKey) -> bool:
 	if k.keycode == KEY_QUESTION or c == KEY_H:
 		ui = "help"
 		return true
+	var bk := _bond_key_name(k)
+	if bk != "" and sim.bonding.on_key(bk, sim.bonding.now(Engine.get_physics_interpolation_fraction())):
+		return true                                  # a key the bonding style is using right now (1 2 Q E L ...): it does not reach the fight
 	match c:
+		KEY_N: cycle_bond(-1 if shift else 1); return true
+		KEY_J: toggle_bond(); return true
 		KEY_F1: set_style(Factory.STYLE_ORDER[0]); return true
 		KEY_F2: set_style(Factory.STYLE_ORDER[1]); return true
 		KEY_F3: set_style(Factory.STYLE_ORDER[2]); return true
@@ -494,6 +531,34 @@ func _lab_key(k: InputEventKey) -> bool:
 		fire_buf_t = 0.2
 		return true
 	return false
+
+func _bond_key_name(k: InputEventKey) -> String:
+	var d := _digit(k)
+	if d >= 1:
+		return str(d)
+	match k.physical_keycode:
+		KEY_Q: return "q"
+		KEY_E: return "e"
+		KEY_L: return "l"
+	return ""
+
+## N: off, then each bonding style. The first press also puts wild blobs in the arena (foe brain wild) and restarts the fight.
+func cycle_bond(dir: int) -> void:
+	var was: String = sim.bonding.style_id
+	var id: String = sim.bonding.cycle(dir)
+	if id != "" and sim.config.foe_brain != "wild" and (was == "" or sim.bonding.wild_blobs().is_empty()):
+		sim.config.foe_brain = "wild"
+		sim.apply_foe_config()
+		sim.reset_fight()
+	_combo_changed()
+	last_mark = "bond: %s" % (id if id != "" else "off")
+
+## J: start a bonding attempt with the nearest wild blob, or stop the one that runs.
+func toggle_bond() -> void:
+	if not sim.bonding.att.is_empty():
+		sim.bonding.stop()
+	else:
+		sim.bonding.start()
 
 func _tune_pick(dir: int) -> void:
 	var keys := tune_keys()

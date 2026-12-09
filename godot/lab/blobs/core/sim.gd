@@ -7,6 +7,7 @@ extends RefCounted
 const Blob := preload("res://lab/blobs/core/blob.gd")
 const Shapes := preload("res://lab/blobs/core/shapes.gd")
 const Arena := preload("res://lab/blobs/core/arena_def.gd")
+const Bonding := preload("res://lab/blobs/core/bonding.gd")
 
 const TICK := 0.1                   # CB_DT: one table tick is 100 ms
 const GUARD_BREAK_S := 0.6          # CB_GUARD_BREAK_STUN 6 ticks
@@ -43,11 +44,14 @@ var config := {"player_kit": "biter", "player_size": "medium", "foe_kit": "bite_
 var totals := {"hits_given": 0, "hits_taken": 0}
 var auto_reset := true
 var dt := 1.0 / 60.0                # the step length of the last step() (plug-ins read it)
+var bonding                         # core/bonding.gd: the bonding layer (stage 3)
 
 func _init(d, t, reg) -> void:
 	data = d
 	tuning = t
 	registry = reg
+	bonding = Bonding.new()
+	bonding.sim = self
 
 func seed_it(s: int) -> void:
 	seed_value = s
@@ -90,6 +94,9 @@ func set_brain(b, brain_id: String) -> void:
 	b.brain_id = brain_id
 	b.brain_mem = {}
 	b.brain = null
+	b.wild = brain_id == "wild"                  # a wild blob is grey-green, wanders, can be bonded (foes/wild.gd)
+	b.passive = b.wild
+	b.yielding = false
 	if brain_id != "" and registry != null:
 		b.brain = registry.get_item("foes", brain_id)
 
@@ -112,6 +119,7 @@ func reset_fight() -> void:
 	if style != null:
 		for b in blobs:
 			style.reset(self, b)
+	bonding.reset()
 
 func add_foe() -> void:
 	if int(config.n_foes) < 4:
@@ -159,7 +167,7 @@ func blob_by_id(id: int):
 func enemies_of(b) -> Array:
 	var out: Array = []
 	for o in blobs:
-		if o.alive and o.is_enemy_of(b):
+		if o.alive and o.is_enemy_of(b) and not (o.passive and b.team == "friend"):     # a friend leaves a calm wild blob or a yielding foe alone
 			out.append(o)
 	return out
 
@@ -199,6 +207,7 @@ func is_self_move(id: String) -> bool:
 
 func clear_events() -> void:
 	events.clear()
+	bonding._ev_i = 0
 
 func fight_state() -> String:
 	return str(fight.state)
@@ -230,6 +239,7 @@ func step(step_dt: float) -> void:
 			_step_blob(b, dt, ctrl_player)
 	_step_projectiles(dt)
 	_collide(dt)
+	bonding.step(dt)
 	_check_fight(dt)
 
 func _step_blob(b, dt: float, ctrl_player: Dictionary) -> void:
