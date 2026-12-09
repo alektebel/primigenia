@@ -129,7 +129,7 @@ func _ready() -> void:
 	settings["camera/height"] = START_HEIGHT_DEG
 	settings["camera/distance"] = START_DISTANCE
 	chase = ChaseCamera.new(1.6, PI, func(x, z): return Arena.ground_y(x, z))
-	chase.set_zoom(START_ZOOM, true)          # the game's chase camera, one notch out of the close band so the foe and the shapes are in view (wheel zooms)
+	chase.set_zoom(_start_zoom(), true)          # the game's chase camera, one notch out of the close band so the foe and the shapes are in view (wheel zooms)
 	chase.cut()
 	pin = PlayerInput.new()
 	pin.limit = 1000.0
@@ -183,12 +183,12 @@ func hint_lines() -> Array:
 		if bs != null and sim.bonding.style_id == "song":
 			out.append("L: song guide.  1 and 2 are the notes once a bond runs (J); until then they attack")
 	if sim.exp_id != "":
-		out.append("Experience %s: F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws  F12 pointer (Shift+F: its rules and numbers only)  Shift+Tab cycles  Enter result card  F5 saves it" % sim.exp_id)
+		out.append("Experience %s: F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws  Shift+Tab cycles  Enter result card  F5 saves it   ` scenario list  F12 / Shift+F12 next / previous scenario" % sim.exp_id)
 		for r in sim.rules_on():
 			for l in r.help():
 				out.append(str(l))
 	else:
-		out.append("Experiences (whole fights): F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws  F12 pointer  (Shift+Tab cycles, Enter result card)")
+		out.append("Experiences (whole fights): F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws  (Shift+Tab cycles, Enter result card)   ` scenario list  F12 / Shift+F12 next / previous scenario")
 	out.append("K kit  Shift+K foe kit  O foe brain  P/Shift+P foes  I friend  Shift+I foe in next mode  Z foe size (Shift+Z yours)  M mode  Shift+M foes' mode  C counters  R restart")
 	out.append("N bond style  J bond  F5 save pick  G good  B off  V cannot tell  Y words  ? help   . impact on / off (hit-stop, knockback, shake, sounds, foes that move)")
 	return out
@@ -345,7 +345,7 @@ func combo_ctx() -> Dictionary:
 			"n_foes": int(sim.config.n_foes), "seconds_played": snappedf(sim.time - combo_t0, 0.1), "numbers_changed": tuning.over.duplicate(),
 			"outcome": sim.outcome(), "counters": sim.counters_on, "seed": sim.seed_value,
 			"bond": sim.bonding.style_id, "bond_outcome": sim.bonding.last.duplicate(),
-			"experience": sim.exp_id, "impact": sim.impact.on_i(), "card": sim.last_card.duplicate(true)}.merged(style.card_extra(sim))
+			"experience": sim.exp_id, "scenario": sim.scenario_id, "impact": sim.impact.on_i(), "card": sim.last_card.duplicate(true)}.merged(style.card_extra(sim))
 
 ## The reasons of B: the bond ones while a bonding style is on screen.
 func why_list() -> Array:
@@ -377,6 +377,23 @@ func apply_experience(id: String, rules_only: bool) -> void:
 	last_mark = "experience: %s%s" % [id, " (rules and numbers only)" if rules_only else ""]
 	if view != null:
 		_reset_cam()
+
+## The scenario picker (` list, F12 next, Shift+F12 previous): scenario `i` of data.scenario_order starts, the list closes.
+func start_scenario(i: int) -> void:
+	ui = "none"
+	var order: Array = data.scenario_order
+	if i < 0 or i >= order.size():
+		return
+	apply_experience(str(order[i]), false)
+	if view == null:
+		return
+
+func step_scenario(dir: int) -> void:
+	var order: Array = data.scenario_order
+	if order.is_empty():
+		return
+	var i: int = order.find(sim.scenario_id)
+	start_scenario(0 if i < 0 else posmod(i + dir, order.size()))
 
 ## F5: the fight on screen as a new experience file in user://blob_lab/experiences/ (it joins the Shift+Tab cycle).
 func save_experience() -> String:
@@ -494,7 +511,7 @@ static func card_lines(c: Dictionary) -> Array:
 	if c.is_empty():
 		return ["no fight finished yet"]
 	var out: Array = []
-	out.append("%s  %s  %.1f s  (seed %s)" % [c.get("experience", "?"), "WON" if c.get("won", false) else "LOST", float(c.get("seconds", 0.0)), str(c.get("seed", "?"))])
+	out.append("%s  %s  %.1f s  (seed %s)" % [str(c.get("scenario", "")) if str(c.get("scenario", "")) != "" else c.get("experience", "?"), "WON" if c.get("won", false) else "LOST", float(c.get("seconds", 0.0)), str(c.get("seed", "?"))])
 	out.append("hits given %d / taken %d    damage given %.0f / taken %.0f" % [int(c.hits_given), int(c.hits_taken), float(c.dmg_given), float(c.dmg_taken)])
 	out.append("foe attacks %d   avoidable %d   avoided %d" % [int(c.foe_attacks), int(c.avoidable), int(c.avoided)])
 	out.append("no attack of yours in progress %.1f s   sprinting %.1f s   moved %.0f m   longest dry spell %.1f s" % [float(c.idle_s), float(c.sprint_s), float(c.distance), float(c.longest_dry_s)])
@@ -557,7 +574,11 @@ func _process(dt: float) -> void:
 
 func _reset_cam() -> void:
 	chase.reset_behind()
-	chase.set_zoom(START_ZOOM)
+	chase.set_zoom(_start_zoom())
+
+## The camera's start zoom: the lab's, or the scenario's own (the titans zoom out: `cam_zoom` in the preset).
+func _start_zoom() -> float:
+	return float(sim.scenario.get("cam_zoom", START_ZOOM)) if sim != null else START_ZOOM
 
 ## Blobs are stepped at 60 Hz; what is drawn (and what the camera follows) is interpolated by the physics fraction, so a 144 Hz screen is smooth.
 func _interpolate() -> void:
@@ -622,6 +643,14 @@ func _input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _mouse_button(e: InputEventMouseButton) -> void:
+	if ui == "scenarios":                                                      # the list takes the clicks while it is open
+		if e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud != null:
+			hud.layout_scenarios()
+			for i in hud.scenario_rows.size():
+				if (hud.scenario_rows[i] as Rect2).has_point(e.position):
+					start_scenario(i)
+					break
+		return
 	if e.button_index == MOUSE_BUTTON_WHEEL_UP and e.pressed:
 		chase.zoom(-1.0)
 	elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed:
@@ -696,6 +725,23 @@ static func ray_pick(sim, o: Vector3, n: Vector3) -> int:
 
 func _ui_key(k: InputEventKey) -> bool:
 	match ui:
+		"scenarios":
+			var n: int = data.scenario_order.size()
+			var c: int = k.physical_keycode
+			var d := _digit(k)
+			if c == KEY_0 or c == KEY_KP_0:
+				d = 10
+			if c == KEY_ESCAPE or c == KEY_QUOTELEFT:
+				ui = "none"
+			elif c == KEY_UP or c == KEY_W:
+				picker_i = posmod(picker_i - 1, maxi(n, 1))
+			elif c == KEY_DOWN or c == KEY_S:
+				picker_i = posmod(picker_i + 1, maxi(n, 1))
+			elif c == KEY_ENTER or c == KEY_KP_ENTER:
+				start_scenario(picker_i)
+			elif d >= 1 and d <= n:
+				start_scenario(d - 1)
+			return true
 		"help":
 			if k.physical_keycode == KEY_ESCAPE or k.keycode == KEY_QUESTION or k.physical_keycode == KEY_H:
 				ui = "none"
@@ -792,7 +838,11 @@ func _lab_key(k: InputEventKey) -> bool:
 		KEY_F8: apply_experience(_exp_at(2), shift); return true
 		KEY_F10: apply_experience(_exp_at(3), shift); return true
 		KEY_F11: apply_experience(_exp_at(4), shift); return true
-		KEY_F12: apply_experience(_exp_at(5), shift); return true
+		KEY_F12: step_scenario(-1 if shift else 1); return true                  # next / previous scenario (the picker order)
+		KEY_QUOTELEFT:                                                            # the key left of 1 (the `): the scenario list
+			ui = "scenarios"
+			picker_i = maxi(0, data.scenario_order.find(sim.scenario_id))
+			return true
 		KEY_ENTER, KEY_KP_ENTER: card_shown = not card_shown; return true
 		KEY_PERIOD: toggle_impact(); return true
 		KEY_K: cycle_kit(shift); return true

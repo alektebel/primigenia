@@ -1,0 +1,45 @@
+{
+ "title": "duel",
+ "scenario": "duel",
+ "goal": "One tough biter that bites and charges: read its wind-up, step out, hit it while it is open.",
+ "note": "Every number below is a starting value (docs/briefs/blob-lab-scenarios.md, LAB-4) unless a source is named; the owner's hands decide.",
+ "style": "pointer",
+ "kit": "biter",
+ "player_size": "medium",
+ "lines": [
+  "Left click a foe: attack it.  Click the ground: lunge.  Right click: move.  F: lunge / spit / leap.",
+  "One biter with four times the health. Its bite is a wedge, its charge a long lane. Nothing else is in the way.",
+  "Leave a wedge by any means and the foe is OPEN for 1.2 s: your next hit is a free heavy one."
+ ],
+ "foes": [
+  {
+   "brain": "bruiser",
+   "kit": "bite_charge",
+   "size": "medium",
+   "at": [
+    0,
+    7
+   ],
+   "name": "biter"
+  }
+ ],
+ "friends": 0,
+ "rules": [
+  "telegraph"
+ ],
+ "numbers": {
+  "telegraph.windup_s": 0.6,
+  "global.hit_pause_ms": 80,
+  "global.pushback_m": 0.6,
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 2.25,
+  "global.foe_hp_k": 4.0,
+  "bruiser.pause_s": 0.6,
+  "bruiser.stagger_s": 0.9,
+  "impact.on": 1,
+  "move:charge.windup": 3,
+  "move:charge.damage": 16,
+  "move:charge.status_ticks": 2,
+  "move:charge.reach": 8.0
+ }
+}

@@ -63,6 +63,13 @@ func adjust_intent(sim, b, ctrl: Dictionary, _it: Dictionary) -> void:
 			sim.events.append({"type": "call", "mode": "back", "pos": b.pos, "t": sim.time})
 
 func step(sim, _dt: float) -> void:
+	var pl = sim.player
+	if sim.tuning.get_i("call.follow_target") == 1 and pl != null and pl.alive:       # the pointer's click on a foe is the call: the friends focus the foe you target (scenario pack)
+		var tg = sim.blob_by_id(pl.target) if pl.target >= 0 else null
+		if tg != null and tg.alive and tg.is_enemy_of(pl) and not tg.passive and (sim.call_state.mode != "focus" or int(sim.call_state.target) != tg.id) and sim.call_state.mode != "back":
+			sim.call_state = {"mode": "focus", "target": tg.id, "until": 0.0}
+			focus_calls += 1
+			sim.events.append({"type": "call", "mode": "focus", "pos": tg.pos, "t": sim.time})
 	var c: Dictionary = sim.call_state
 	if c.mode == "focus":
 		var t = sim.blob_by_id(int(c.target))

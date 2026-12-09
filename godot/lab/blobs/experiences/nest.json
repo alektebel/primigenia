@@ -1,0 +1,86 @@
+{
+ "title": "nest",
+ "scenario": "nest",
+ "goal": "Three raiders come in waves for your three eggs: hit a raider that carries one and it drops it. Keep at least one egg.",
+ "note": "Every number below is a starting value (docs/briefs/blob-lab-scenarios.md, LAB-4) unless a source is named; the owner's hands decide.",
+ "style": "pointer",
+ "kit": "biter",
+ "player_size": "medium",
+ "lines": [
+  "Left click a foe: attack it.  Click the ground: lunge.  Right click: move.  F: lunge / spit / leap.",
+  "A raider that reaches an egg runs off with it (slower). Hit it and it drops the egg; stand on a dropped egg to put it back.",
+  "Waves at 0.5, 3 and 6 s from three sides. Lose: no egg left, or you fall."
+ ],
+ "foes": [],
+ "friends": 0,
+ "rules": [
+  "telegraph",
+  "waves",
+  "nest"
+ ],
+ "numbers": {
+  "telegraph.windup_s": 0.6,
+  "global.hit_pause_ms": 80,
+  "global.pushback_m": 0.6,
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 2.25,
+  "global.foe_hp_k": 1.0,
+  "bruiser.pause_s": 0.6,
+  "bruiser.stagger_s": 0.9,
+  "impact.on": 1,
+  "nest.carry_k": 1.0
+ },
+ "player_at": [
+  0,
+  -3
+ ],
+ "nest": {
+  "pos": [
+   0,
+   0
+  ],
+  "r": 3.5,
+  "eggs": 3
+ },
+ "waves": [
+  {
+   "t": 0.5,
+   "foe": {
+    "brain": "raider",
+    "kit": "bite_only",
+    "size": "medium",
+    "at": [
+     -17,
+     8
+    ],
+    "name": "raider1"
+   }
+  },
+  {
+   "t": 3,
+   "foe": {
+    "brain": "raider",
+    "kit": "bite_only",
+    "size": "medium",
+    "at": [
+     17,
+     8
+    ],
+    "name": "raider2"
+   }
+  },
+  {
+   "t": 6,
+   "foe": {
+    "brain": "raider",
+    "kit": "bite_only",
+    "size": "medium",
+    "at": [
+     0,
+     -18
+    ],
+    "name": "raider3"
+   }
+  }
+ ]
+}

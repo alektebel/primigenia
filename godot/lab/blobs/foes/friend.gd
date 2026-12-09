@@ -10,6 +10,21 @@ func title() -> String:
 func ctrl(sim, b, _dt: float) -> Dictionary:
 	var p = sim.player
 	var call: Dictionary = sim.call_state
+	var weak: float = sim.tuning.get_f("friend.back_off_hp")
+	if weak > 0.0 and b.hp < b.hp_max * weak and p != null and p.alive:          # a hurt friend backs off to you and stops fighting (scenario pack: losing all friends is no loss)
+		var gp: float = sim.gap(b, p)
+		var foe0 = sim.nearest_enemy(b, 6.0)
+		var away: Vector2 = U.to(b, p)
+		if foe0 != null:
+			away = (away - U.to(b, foe0) * 0.8).normalized()
+		if gp > 2.5 or foe0 != null:
+			return {"move": U.steer_around_rocks(b.pos, away), "gait": 2, "face": atan2(away.x, away.y), "fire": -1}
+		return {"gait": 0}
+	for r in sim.rules_on():                                                       # a rule may name the foe the friends fight (the titan's legs)
+		var ft = r.friend_target(sim, b)
+		if ft != null:
+			var reach1 := U.basic_reach(sim, b)
+			return U.engage(sim, b, {"gap_min": 0.0, "gap_max": reach1 * 0.75, "attack": 0.8, "guard": 0.1, "target": ft.id})
 	if call.mode == "back" and p != null and p.alive:
 		var g: float = sim.gap(b, p)
 		if g > 1.8:

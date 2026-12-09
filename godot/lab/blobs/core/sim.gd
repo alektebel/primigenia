@@ -205,6 +205,9 @@ func reset_fight() -> void:
 			fyaw = atan2(p0.x - at.x, p0.y - at.y)
 		var f = spawn("foe", str(fe.get("kit", config.foe_kit)), str(fe.get("size", config.foe_size)), str(fe.get("brain", config.foe_brain)), at, fyaw)
 		f.name = str(fe.get("name", "foe%d" % (i + 1)))
+		if fe.has("hp"):                                                    # a scenario's own health for this foe (prey, a raider ...), not scaled by foe_hp_k
+			f.hp_max = float(fe.hp)
+			f.hp = f.hp_max
 		var mix: Array = config.foe_mix
 		if i < mix.size():                                  # foes of mixed modes (Shift+I): each has its own mode, kit and brain
 			_give_mode(f, str(mix[i]))
@@ -1227,6 +1230,9 @@ func spawn_foe(fe: Dictionary):
 	var yaw := atan2(player.pos.x - at.x, player.pos.y - at.y) if player != null else PI
 	var f = spawn("foe", str(fe.get("kit", config.foe_kit)), str(fe.get("size", config.foe_size)), str(fe.get("brain", config.foe_brain)), at, yaw)
 	f.name = str(fe.get("name", "foe"))
+	if fe.has("hp"):
+		f.hp_max = float(fe.hp)
+		f.hp = f.hp_max
 	if style != null:
 		style.reset(self, f)
 	var n := 0

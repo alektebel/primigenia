@@ -64,6 +64,10 @@ func goal_line(_sim) -> String:
 func bot_pick(_sim, _p, _foes: Array, _kind: String):
 	return null
 
+## True for a foe the careful bot must go for at once, whatever else it does (a raider with an egg).
+func bot_urgent(_sim, _foe) -> bool:
+	return false
+
 func bot_goal(_sim, _p, _kind: String):
 	return null
 

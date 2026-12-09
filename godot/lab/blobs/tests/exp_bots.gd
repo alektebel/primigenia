@@ -297,10 +297,32 @@ static func _pointer(sim, p, foes: Array, kind: String, mem: Dictionary) -> Dict
 			near = e
 	var c := {"move": Vector2.ZERO, "gait": 1}
 	var cur = sim.blob_by_id(p.target)
-	if cur == null or not cur.alive:
-		c["pick"] = near.id                                  # click the nearest foe (once: the blob keeps its target)
+	var want = near
+	if kind != "mash":                                       # a scenario's rule may name the foe to click (the carrier, the prey, a leg) and the place to walk to
+		for r in sim.rules_on():
+			var bp = r.bot_pick(sim, p, foes, kind)
+			if bp != null:
+				want = bp
+				break
+	if cur == null or not cur.alive or (want != near and cur != want):
+		c["pick"] = want.id                                  # click the nearest foe (once: the blob keeps its target)
 	if kind != "careful" and kind != "opening":
 		return c
+	var goal = null
+	var danger := Vector2.ZERO
+	for r in sim.rules_on():
+		if goal == null:
+			goal = r.bot_goal(sim, p, kind)
+		if danger == Vector2.ZERO:
+			danger = r.danger_dir(sim, p)
+	if danger != Vector2.ZERO:                               # a telegraphed shape covers me: leave it first (the titan)
+		c["move"] = danger
+		c["gait"] = 2
+		return c
+	if goal != null:
+		c.erase("pick")
+		c["move"] = U.steer_around_rocks(p.pos, ((goal as Vector2) - p.pos).normalized())
+		c["gait"] = 2
 	var st: Dictionary = p.rs.get("pt", {})
 	var lunge_ready: bool = float(st.get("cd", 0.0)) <= 0.0 and p.controllable() and st.get("act", null) == null
 	var len: float = sim.tuning.get_f("pointer.lunge_len")
@@ -309,12 +331,21 @@ static func _pointer(sim, p, foes: Array, kind: String, mem: Dictionary) -> Dict
 			if sim.impact.opening_left(e) > 0.0 and p.target != e.id:
 				c["pick"] = e.id
 	var th = _threat(sim, p, foes)
+	for r in sim.rules_on():
+		if kind != "mash" and r.bot_urgent(sim, want):                  # a raider runs off with an egg: no time to dodge, chase it, lunge at it when it is in reach
+			th = null
+			if lunge_ready and sim.tuning.get_i("pointer.ground_move") == 0 and p.pos.distance_to(want.pos) < len + want.r + 0.5:
+				c["click"] = {"pos": p.pos + (want.pos + want.vel * 0.15 - p.pos).normalized() * len, "pick": -2}
+				c["pick"] = want.id
+				return c
 	if kind == "opening" and th != null and str(th.mv.kind) == "projectile":
 		th = null                                              # a lunge does not beat a volley: it only answers what bites
 	if th != null and not is_same(mem.get("handled", null), th.mv):
 		if lunge_ready and sim.tuning.get_i("pointer.ground_move") == 0:
 			mem["handled"] = th.mv
 			var dir: Vector2 = (th.pos - p.pos).normalized()          # through the attacker: its bite whiffs, the lunge hurts it and I end up behind it
+			if goal != null:
+				dir = ((goal as Vector2) - p.pos).normalized()          # running for an exit: lunge towards it
 			if kind == "opening":                                     # the opening bot goes sideways, clear of the wedge, on the side with room (the foe cannot turn on it in time)
 				var side := Vector2(dir.y, -dir.x)
 				if _clamp_arena(p.pos + side * len).distance_to(p.pos + side * len) > 0.1:
@@ -325,12 +356,13 @@ static func _pointer(sim, p, foes: Array, kind: String, mem: Dictionary) -> Dict
 		if kind == "opening" and sim.tuning.get_i("pointer.ground_move") != 0:
 			mem["handled"] = th.mv
 			return c
-		var f2: Vector2 = th.fwd()
-		var perp2 := Vector2(f2.y, -f2.x)
-		if perp2.dot(p.pos - th.pos) < 0.0:
-			perp2 = -perp2
-		c["move"] = perp2
-		c["gait"] = 2
+		if goal == null:
+			var f2: Vector2 = th.fwd()
+			var perp2 := Vector2(f2.y, -f2.x)
+			if perp2.dot(p.pos - th.pos) < 0.0:
+				perp2 = -perp2
+			c["move"] = perp2
+			c["gait"] = 2
 		return c
 	if kind == "careful" and lunge_ready and foes.size() >= 2 and sim.tuning.get_i("pointer.ground_move") == 0 and th == null:
 		var first = null                                      # two foes on one line from me, both inside the lunge length
@@ -350,4 +382,5 @@ static func _pointer(sim, p, foes: Array, kind: String, mem: Dictionary) -> Dict
 
 static func _clamp_arena(v: Vector2) -> Vector2:
 	var h := Arena.HALF - 1.5
-	return Vector2(clampf(v.x, -h, h), clampf(v.y, -h, h))
+	var hz := Arena.layout_half_z - 1.5
+	return Vector2(clampf(v.x, -h, h), clampf(v.y, -hz, hz))

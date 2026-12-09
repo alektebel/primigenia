@@ -1,0 +1,9 @@
+{
+ "friend.back_off_hp": {
+  "v": 0.0,
+  "min": 0,
+  "max": 1,
+  "step": 0.05,
+  "note": "starting value (scenarios brief): a friend under this share of its health backs off to you and stops fighting (0 = never; the pack scenario sets 0.3)"
+ }
+}

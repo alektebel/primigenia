@@ -1,0 +1,71 @@
+{
+ "title": "ambush",
+ "scenario": "ambush",
+ "goal": "You start hurt (60 % health) and surrounded by three: reach the green exit, or kill them all.",
+ "note": "Every number below is a starting value (docs/briefs/blob-lab-scenarios.md, LAB-4) unless a source is named; the owner's hands decide.",
+ "style": "pointer",
+ "kit": "biter",
+ "player_size": "medium",
+ "lines": [
+  "Left click a foe: attack it.  Click the ground: lunge.  Right click: move.  F: lunge / spit / leap.",
+  "Three biters close in. The green circle in the far corner is the exit: walk or lunge into it and you are out.",
+  "Escape is a win. Lunges and leaps go through bodies."
+ ],
+ "foes": [
+  {
+   "brain": "bruiser",
+   "kit": "bite_only",
+   "size": "medium",
+   "at": [
+    -6.2,
+    -6.2
+   ]
+  },
+  {
+   "brain": "bruiser",
+   "kit": "bite_only",
+   "size": "medium",
+   "at": [
+    -8.0,
+    -12.9
+   ]
+  },
+  {
+   "brain": "bruiser",
+   "kit": "bite_only",
+   "size": "medium",
+   "at": [
+    -12.9,
+    -8.0
+   ]
+  }
+ ],
+ "friends": 0,
+ "rules": [
+  "telegraph",
+  "ambush"
+ ],
+ "numbers": {
+  "telegraph.windup_s": 0.6,
+  "global.hit_pause_ms": 80,
+  "global.pushback_m": 0.6,
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 2.25,
+  "global.foe_hp_k": 1.0,
+  "bruiser.pause_s": 0.6,
+  "bruiser.stagger_s": 0.9,
+  "impact.on": 1
+ },
+ "player_at": [
+  -9,
+  -9
+ ],
+ "player_hp": 0.6,
+ "exit": {
+  "pos": [
+   14,
+   14
+  ],
+  "r": 1.6
+ }
+}

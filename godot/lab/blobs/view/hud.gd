@@ -7,6 +7,7 @@ const BondHud := preload("res://lab/blobs/view/bond_hud.gd")
 var lab                        # blob_lab.gd
 const Arena := preload("res://lab/blobs/core/arena_def.gd")
 var font: Font
+var scenario_rows: Array = []     # the rects of the scenario list rows (the lab hit-tests clicks against them)
 
 const FS := 15
 const FS_SMALL := 13
@@ -49,6 +50,7 @@ func _draw() -> void:
 	_open_cursor()
 	_status_block()
 	_experience_panel()
+	_scenario_banner()
 	_mode_line()
 	_keys_line()
 	_banner()
@@ -56,6 +58,7 @@ func _draw() -> void:
 	match lab.ui:
 		"help": _help_page()
 		"picker": _picker()
+		"scenarios": _scenario_picker()
 		"reasons": _reasons()
 		"text": _text_entry()
 
@@ -147,7 +150,13 @@ func _experience_panel() -> void:
 		return
 	var e: Dictionary = lab.data.experiences.get(sim.exp_id, {})
 	var rows: Array = []                                         # [text, colour, size]
-	rows.append(["EXPERIENCE  %s" % str(e.get("title", sim.exp_id)).to_upper(), WHITE, FS + 3])
+	if sim.scenario_id != "":
+		var order: Array = lab.data.scenario_order
+		rows.append(["SCENARIO %d / %d   %s" % [order.find(sim.scenario_id) + 1, order.size(), sim.scenario_id.to_upper()], WHITE, FS + 3])
+		for w in _wrap("Goal: " + str(sim.scenario.get("goal", "")), 66):
+			rows.append([w, GOOD, FS_SMALL + 1])
+	else:
+		rows.append(["EXPERIENCE  %s" % str(e.get("title", sim.exp_id)).to_upper(), WHITE, FS + 3])
 	for l in e.get("lines", []):
 		for w in _wrap(str(l), 66):
 			rows.append([w, DIM, FS_SMALL + 1])
@@ -181,6 +190,53 @@ func _experience_panel() -> void:
 			for ww in _wrap(str(l), 70):
 				_text(Vector2(x, yy), ww, WHITE, FS_SMALL)
 				yy += 18.0
+
+## The scenario's one-line goal, large in the middle of the screen for the first 7 s of a fight (the name and the goal stay in the experience panel).
+func _scenario_banner() -> void:
+	var sim = lab.sim
+	if sim.scenario_id == "" or sim.fight.t >= 7.0 or sim.fight.state != "on":
+		return
+	var order: Array = lab.data.scenario_order
+	var title := "%d / %d   %s" % [order.find(sim.scenario_id) + 1, order.size(), sim.scenario_id.to_upper()]
+	var goal: String = str(sim.scenario.get("goal", ""))
+	var a := clampf((7.0 - sim.fight.t) / 1.0, 0.0, 1.0)
+	var vs := _sz()
+	var w: float = minf(maxf(_text_w(goal, 21), _text_w(title, 26)) + 40.0, vs.x - 40.0)
+	var r := Rect2(vs.x * 0.5 - w * 0.5, vs.y * 0.46, w, 78)
+	draw_rect(r, Color(0, 0, 0, 0.6 * a))
+	_text(Vector2(r.position.x + 20, r.position.y + 30), title, Color(GOOD, a), 26)
+	_text(Vector2(r.position.x + 20, r.position.y + 62), goal, Color(1, 1, 1, a), 21)
+
+## ` : the list of scenarios (a click or the number starts one; Enter starts the marked row; Esc closes).
+## The rows of the list (also what a click is tested against): the panel, then one rect per scenario.
+func layout_scenarios() -> Rect2:
+	var order: Array = lab.data.scenario_order
+	var vs := _sz()
+	var w := minf(vs.x - 80.0, 1100.0)
+	var rh := 30.0
+	var h := rh * order.size() + 70.0
+	var x := vs.x * 0.5 - w * 0.5
+	var y := maxf(vs.y * 0.5 - h * 0.5, 40.0)
+	scenario_rows = []
+	for i in order.size():
+		scenario_rows.append(Rect2(x + 8, y + 40 + rh * i, w - 16, rh - 2))
+	return Rect2(x, y, w, h)
+
+func _scenario_picker() -> void:
+	var order: Array = lab.data.scenario_order
+	var vs := _sz()
+	var panel := layout_scenarios()
+	draw_rect(Rect2(0, 0, vs.x, vs.y), Color(0, 0, 0, 0.45))
+	_panel(panel)
+	_text(Vector2(panel.position.x + 16, panel.position.y + 26), "SCENARIOS   click or press the number   Up / Down + Enter   Esc closes   (F12 next, Shift+F12 previous)", GOOD, FS + 1)
+	for i in order.size():
+		var id: String = str(order[i])
+		var e: Dictionary = lab.data.experiences.get(lab.data.exp_for(id), {})
+		var r: Rect2 = scenario_rows[i]
+		var here: bool = id == lab.sim.scenario_id
+		draw_rect(r, Color(0.25, 0.4, 0.3, 0.85) if i == lab.picker_i else (Color(0.15, 0.2, 0.3, 0.8) if here else Color(0.1, 0.1, 0.13, 0.7)))
+		_text(Vector2(r.position.x + 8, r.position.y + 20), "%s  %s%s" % ["0" if i == 9 else str(i + 1), id, "  (now)" if here else ""], WHITE, FS)
+		_text(Vector2(r.position.x + 220, r.position.y + 20), str(e.get("goal", "")).left(110), DIM, FS_SMALL)
 
 func _wrap(s: String, n: int) -> Array:
 	var out: Array = []

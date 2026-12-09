@@ -23,13 +23,14 @@ var shapes_mi: MeshInstance3D
 var shapes_mesh := ImmediateMesh.new()
 var anchors := {}
 var fx = null                    # view/impact_fx.gd (the impact pass), set by the lab; null in the tests
+var layout_root: Node3D          # the ground and the rocks: rebuilt when a scenario changes the layout (Arena.rev)
+var layout_rev := -1
 
 func build(s) -> void:
 	sim = s
 	_environment()
-	_ground()
+	_build_layout()
 	_pond()
-	_rocks()
 	_anchors()
 	shapes_mi = MeshInstance3D.new()
 	shapes_mi.name = "Shapes"
@@ -44,6 +45,16 @@ func build(s) -> void:
 	shapes_mi.material_override = m
 	shapes_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(shapes_mi)
+
+func _build_layout() -> void:
+	if layout_root != null:
+		layout_root.queue_free()
+	layout_root = Node3D.new()
+	layout_root.name = "Layout"
+	add_child(layout_root)
+	layout_rev = Arena.rev
+	_ground()
+	_rocks()
 
 func _environment() -> void:
 	var env := Environment.new()
@@ -65,10 +76,11 @@ func _ground() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := int(Arena.HALF * 2.0)
+	var nz := int(Arena.layout_half_z * 2.0)
 	for i in n:
-		for j in n:
+		for j in nz:
 			var x0 := -Arena.HALF + float(i)
-			var z0 := -Arena.HALF + float(j)
+			var z0 := -Arena.layout_half_z + float(j)
 			var col := _ground_color(x0 + 0.5, z0 + 0.5, i, j)
 			var p00 := Vector3(x0, Arena.ground_y(x0, z0), z0)
 			var p10 := Vector3(x0 + 1, Arena.ground_y(x0 + 1, z0), z0)
@@ -86,7 +98,7 @@ func _ground() -> void:
 	m.vertex_color_use_as_albedo = true
 	m.roughness = 1.0
 	mi.material_override = m
-	add_child(mi)
+	layout_root.add_child(mi)
 
 func _ground_color(x: float, z: float, i: int, j: int) -> Color:
 	var odd := ((i / 2) + (j / 2)) % 2 == 1
@@ -113,7 +125,7 @@ func _pond() -> void:
 	add_child(mi)
 
 func _rocks() -> void:
-	for r in Arena.ROCKS:
+	for r in Arena.rock_rows():
 		var cyl := CylinderMesh.new()
 		cyl.top_radius = float(r[2]) * 0.75
 		cyl.bottom_radius = float(r[2])
@@ -127,7 +139,7 @@ func _rocks() -> void:
 		m.roughness = 1.0
 		mi.material_override = m
 		mi.position = Vector3(float(r[0]), 1.2, float(r[1]))
-		add_child(mi)
+		layout_root.add_child(mi)
 
 func _anchors() -> void:
 	var root := Node3D.new()
@@ -306,6 +318,8 @@ func _make_blob(b) -> Dictionary:
 	return {"root": root, "body": body, "nose": nose, "mat": mat, "h": cap.height, "shadow": shadow, "smat": smat, "line": hline, "mound": mound}
 
 func sync() -> void:
+	if layout_rev != Arena.rev:
+		_build_layout()
 	var live := {}
 	for b in sim.blobs:
 		live[b.id] = true
@@ -339,6 +353,7 @@ func _sync_blob(b, n: Dictionary) -> void:
 		ln.scale = Vector3(1.0, b.z, 1.0)
 	# underground / under water: the body is hidden; a foe shows a mound (if dig.foe_mound), you a dashed outline (drawn with the shapes)
 	var mound: MeshInstance3D = n.mound
+	root.visible = not bool(b.rs.get("gone", false))                 # a raider that left with an egg
 	var hide_body: bool = b.under and b.alive
 	mound.visible = false
 	if hide_body and not Arena.in_water(b.draw_pos) and (b.team == "foe" and sim.tuning.get_i("dig.foe_mound") == 1 or b.move == "ambush"):
