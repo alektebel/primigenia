@@ -1,0 +1,2101 @@
+{
+ "schema": "cpore.social_organs/0-draft",
+ "world": "primigenia",
+ "status": "draft",
+ "date": "2026-12-06",
+ "source": "docs/plans/social-organs.md (Fable 5.2 design draft for DESIGN A209; nothing here is built or approved)",
+ "schema_notes": [
+  "Design draft. tools/lore/validate.py does not read this folder yet. All numbers are starting values [S] unless marked [code].",
+  "moves: the five social moves of A209. In the duel each is a 'move lane'. The pitch columns inside the sing lane keep the name 'note lanes' (lore/songs/families.json).",
+  "organs[].status: existing = an id in godot/game/data/parts.json today (it has no social effect in the stage yet); new = proposed by this plan; planned = named by another accepted plan but not in parts.json; legendary = A87 organ, 4 points plus its own slot.",
+  "organs[].points: cost in the complexity budget of A205 (growth-loop §2.4: leg pair, mouth, eye pair, ear, antenna, detail 1; weapon or sense organ 2; travel organ or arms 3; legendary 4). dna_cost is the catalogue price [code] or a proposed one for new ids.",
+  "organs[].lanes[]: move = sing | dance | show_off | charm | listen. role primary = the organ exists for this move; secondary = it does something else first (a weapon, a travel organ, another lane) and gives this lane power 1 at most, whatever its level. power = what it adds to the lane's power. gives = the options or techniques it brings.",
+  "Lane power = the sum of power over worn organs of that lane, +1 if any primary organ of the lane is at part level 3 or more. Sing and dance read vocabulary.<move>.by_power; show_off and charm count distinct classes or gestures; listen reads by_power.",
+  "organs[].sources[]: how = signature (first bond, A205) | kill | carcass | fossil | landmark. 'proposed' marks a signature this plan assigns; '[code]' one that core/src/stage_parts.c already has. 'table slot to assign (AT-0)' means the organ exists in the catalogue but no victim table drops it yet.",
+  "Rule SO-R1 for the seed checker: every new organ has at least one source without a kill (signature or fossil) and at least one from a kill or carcass, present in every seed.",
+  "also: what else the part is (mouth slot, leg pair, weapon, travel organ). A creature has one mouth; a singing mouth without a bite is the first social-or-fight choice.",
+  "Timing windows live in lore/songs/families.json under social.traits and social.windows."
+ ],
+ "moves": [
+  "sing",
+  "dance",
+  "show_off",
+  "charm",
+  "listen"
+ ],
+ "base": [
+  {
+   "id": "any_mouth",
+   "move": "sing",
+   "gives": [
+    "3 notes D M S"
+   ],
+   "points": "the mouth's own 1",
+   "note": "loop-lab §4.1 [code: LL-1]"
+  },
+  {
+   "id": "any_mouth_charm",
+   "move": "charm",
+   "gives": [
+    "nuzzle",
+    "drop a gift (exists [code])"
+   ],
+   "points": 0
+  },
+  {
+   "id": "any_legs",
+   "move": "dance",
+   "gives": [
+    "2 steps: bob, stomp"
+   ],
+   "points": "the legs' own",
+   "note": "legless bodies weave: 2 sways"
+  },
+  {
+   "id": "starter_eyes",
+   "move": "listen",
+   "gives": [
+    "lead 1.2 s; the phrase shown as it is sung"
+   ],
+   "points": "the eyes' own 1"
+  },
+  {
+   "id": "no_display",
+   "move": "show_off",
+   "gives": [],
+   "points": 0,
+   "note": "no display organ means no show-off (A77)"
+  }
+ ],
+ "vocabulary": {
+  "sing": {
+   "by_power": [
+    {
+     "power": 0,
+     "options": 3,
+     "notes": [
+      "D",
+      "M",
+      "S"
+     ],
+     "needs": "any mouth"
+    },
+    {
+     "power": 1,
+     "options": 5,
+     "notes": [
+      "D",
+      "R",
+      "M",
+      "S",
+      "L"
+     ],
+     "needs": "one voice organ and Awakening 2 (atlas §7.1)"
+    },
+    {
+     "power": 2,
+     "options": 8,
+     "notes": [
+      "D",
+      "R",
+      "M",
+      "S",
+      "L",
+      "D'",
+      "R'",
+      "M'"
+     ],
+     "needs": "two voice organs, or one at part level 3; proposed extra gate: Awakening 3"
+    }
+   ],
+   "techniques": [
+    {
+     "id": "drone",
+     "input": "hold one note lane for a bar while other notes play",
+     "from": [
+      "throat_sac",
+      "resonant_chest"
+     ]
+    },
+    {
+     "id": "overtone",
+     "input": "over a held D, tap M, S, D' or M'",
+     "from": [
+      "resonant_chest"
+     ]
+    },
+    {
+     "id": "glide",
+     "input": "press the first lane, keep it down, press the second at the ribbon's end",
+     "from": [
+      "deep_larynx"
+     ]
+    },
+    {
+     "id": "ornament",
+     "input": "tap the neighbour lane 60-180 ms before the main note",
+     "from": [
+      "deep_larynx"
+     ]
+    },
+    {
+     "id": "chord",
+     "input": "two note lanes within 60 ms",
+     "from": [
+      "syrinx"
+     ]
+    },
+    {
+     "id": "trill",
+     "input": "alternate two neighbour lanes, 4 or more presses a beat",
+     "from": [
+      "syrinx"
+     ]
+    },
+    {
+     "id": "deep_lane",
+     "input": "a lane under D",
+     "from": [
+      "infrasound_song"
+     ]
+    }
+   ]
+  },
+  "dance": {
+   "by_power": [
+    {
+     "power": 0,
+     "options": 2,
+     "steps": [
+      "bob (W)",
+      "stomp (S)"
+     ],
+     "needs": "any legs"
+    },
+    {
+     "power": 1,
+     "options": 4,
+     "steps": [
+      "bob",
+      "stomp",
+      "side step left (A)",
+      "side step right (D)"
+     ],
+     "needs": "one dance organ"
+    },
+    {
+     "power": 2,
+     "options": 6,
+     "steps": [
+      "bob",
+      "stomp",
+      "side left",
+      "side right",
+      "high step (Q)",
+      "back slide (E)"
+     ],
+     "needs": "two dance organs, or one primary at part level 3"
+    }
+   ],
+   "figures": [
+    {
+     "id": "hop",
+     "input": "W+S together",
+     "from": [
+      "foot_spring"
+     ]
+    },
+    {
+     "id": "spin",
+     "input": "A+D together",
+     "from": [
+      "supple_spine"
+     ]
+    },
+    {
+     "id": "tail_sweep",
+     "input": "Q+E together",
+     "from": [
+      "tail_paddle",
+      "tail_spike",
+      "tail_hammer"
+     ]
+    },
+    {
+     "id": "aerial",
+     "input": "hold W one beat, release on the gem",
+     "from": [
+      "wing_glider",
+      "wing_vane",
+      "wing_insect",
+      "wing_flap"
+     ]
+    }
+   ]
+  },
+  "show_off": {
+   "key": "Space on a star gem; the gem's colour names the class it asks for",
+   "classes": [
+    {
+     "id": "shape",
+     "forms": [
+      "flare (tap)",
+      "hold (keep Space down for the gem's length; part level 2)"
+     ],
+     "from": [
+      "cresta",
+      "frill_fan",
+      "cuerno",
+      "horn_crown",
+      "asta",
+      "tails",
+      "wings"
+     ]
+    },
+    {
+     "id": "volume",
+     "forms": [
+      "swell (hold to inflate, release on the gem)"
+     ],
+     "from": [
+      "throat_sac"
+     ]
+    },
+    {
+     "id": "colour",
+     "forms": [
+      "flash (tap)",
+      "wave (three taps on three beats; part level 3)"
+     ],
+     "from": [
+      "colour_patch",
+      "mimic_skin",
+      "hypnotic_display"
+     ]
+    },
+    {
+     "id": "light",
+     "forms": [
+      "pulse (tap on each marked beat)",
+      "coded flashes (two rhythms; photophore)"
+     ],
+     "from": [
+      "bulbo",
+      "lure_lantern",
+      "photophore",
+      "hypnotic_display"
+     ]
+    }
+   ],
+   "by_classes_worn": {
+    "0": "no show-off (A77)",
+    "1": "1 display",
+    "2": "2 displays",
+    "3": "3 displays",
+    "4": "4 displays"
+   },
+   "light_rule": "at night or underground a light display pays x1 and the other classes x0.5; by day light pays x0.5 and the others x1"
+  },
+  "charm": {
+   "key": "F on a hand gem",
+   "gestures": [
+    {
+     "id": "nuzzle",
+     "range_m": 2.5,
+     "from": [
+      "any mouth"
+     ]
+    },
+    {
+     "id": "groom",
+     "range_m": 2.5,
+     "input": "hold F for 3 beats",
+     "from": [
+      "jaw_nipper",
+      "pinzas",
+      "trompa",
+      "arm_grasper"
+     ]
+    },
+    {
+     "id": "feel",
+     "range_m": "1 body length",
+     "input": "two light taps",
+     "from": [
+      "antena"
+     ]
+    },
+    {
+     "id": "scent",
+     "range_m": 12,
+     "input": "F while standing upwind of the creature",
+     "from": [
+      "scent_gland"
+     ]
+    },
+    {
+     "id": "present",
+     "range_m": 2.5,
+     "input": "F with a carried gift: offered held, taken back if refused",
+     "from": [
+      "arm_grasper",
+      "trompa",
+      "cheek_pouch"
+     ],
+     "effect": "a liked gift pays x1.5; a disliked one costs half"
+    }
+   ]
+  },
+  "listen": {
+   "by_power": [
+    {
+     "power": 0,
+     "lead_s": 1.2,
+     "tells": [
+      "the phrase is shown as it is sung"
+     ]
+    },
+    {
+     "power": 1,
+     "lead_s": 1.8,
+     "tells": [
+      "favourite note lane tinted",
+      "rests and hush bars drawn",
+      "the swing grid drawn"
+     ]
+    },
+    {
+     "power": 2,
+     "lead_s": 2.4,
+     "tells": [
+      "the trait's icon before the phrase",
+      "the next phrase's move lanes shown during the rest",
+      "pushed notes marked"
+     ]
+    },
+    {
+     "power": 3,
+     "lead_s": 3.0,
+     "tells": [
+      "trust shown as a number",
+      "the move lane that pays double next"
+     ]
+    }
+   ],
+   "hush": "a shaded bar across the track: keep every key up; any press is a Miss"
+  }
+ },
+ "proposed_signatures": [
+  {
+   "species": "zancuilla",
+   "organ": "syrinx",
+   "why": "piping whistle (bible §1.3)"
+  },
+  {
+   "species": "bello_pico",
+   "organ": "colour_patch",
+   "why": "iridescent wing patches and red throat (lore)"
+  },
+  {
+   "species": "saltarroca",
+   "organ": "deep_larynx",
+   "why": "low rumbling calls that carry along the canyon (lore)"
+  },
+  {
+   "species": "coloso",
+   "organ": "resonant_chest",
+   "why": "chest infrasound (bible §1.3); the herd at S6"
+  },
+  {
+   "species": "alula",
+   "organ": "cheek_pouch",
+   "why": "snatches and carries fruit (lore)"
+  },
+  {
+   "species": "albinos",
+   "organ": "scent_gland",
+   "why": "weak eyes, an outcast that is found again by smell; a starting guess"
+  },
+  {
+   "species": "limosilla",
+   "organ": "supple_spine",
+   "why": "laterally compressed eel body (lore)"
+  },
+  {
+   "species": "chispilla",
+   "organ": "foot_spring",
+   "why": "spring-loaded hind limbs (lore)"
+  },
+  {
+   "species": "alasucena",
+   "organ": "wing_insect",
+   "why": "membranous wings and synchronised wing-flick displays (lore)"
+  },
+  {
+   "species": "globo",
+   "organ": "throat_sac",
+   "why": "a bladder's sigh (bible §1.3)"
+  }
+ ],
+ "organs": [
+  {
+   "id": "cresta",
+   "name": {
+    "en": "Crest",
+    "es": "Cresta"
+   },
+   "status": "existing",
+   "points": 2,
+   "dna_cost": 10,
+   "lanes": [
+    {
+     "move": "sing",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "voice organ"
+     ]
+    },
+    {
+     "move": "show_off",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "class shape: crest bob"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "Rondo, Zancuda (victim tables)",
+     "stage": "S1"
+    },
+    {
+     "how": "fossil",
+     "from": "home nest nodes (valley)",
+     "stage": "S1"
+    }
+   ],
+   "real_refs": [
+    "hollow crest as a resonator (Parasaurolophus, a hypothesis)",
+    "cockatoo crest raise"
+   ],
+   "note": "the cheapest two-lane organ; watch it in GL-B4 (no part worn by over 70 % of best runs)"
+  },
+  {
+   "id": "snout_trumpet",
+   "name": {
+    "en": "Trumpet snout",
+    "es": "Hocico trompeta"
+   },
+   "status": "existing",
+   "points": 1,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "sing",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "voice organ"
+     ]
+    },
+    {
+     "move": "charm",
+     "role": "secondary",
+     "power": 0,
+     "gives": [
+      "nuzzle reaches 1 body length"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "fossil",
+     "from": "ring-1 nest nodes",
+     "stage": "S3"
+    },
+    {
+     "how": "kill",
+     "from": "table slot to assign (AT-0)",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "elephant trumpet",
+    "proboscis monkey and saiga noses as resonators",
+    "elephant seal proboscis"
+   ],
+   "also": "mouth slot: no bite"
+  },
+  {
+   "id": "trompa",
+   "name": {
+    "en": "Trunk",
+    "es": "Trompa"
+   },
+   "status": "existing",
+   "points": 1,
+   "dna_cost": 15,
+   "lanes": [
+    {
+     "move": "sing",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "voice organ"
+     ]
+    },
+    {
+     "move": "charm",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "groom",
+      "present a gift"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "fossil",
+     "from": "ring-1 nest nodes",
+     "stage": "S3"
+    },
+    {
+     "how": "kill",
+     "from": "table slot to assign (AT-0)",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "elephant trunk: greeting touches, rumbles through the trunk"
+   ],
+   "also": "mouth slot: no bite"
+  },
+  {
+   "id": "beak_crusher",
+   "name": {
+    "en": "Crushing beak",
+    "es": "Pico triturador"
+   },
+   "status": "existing",
+   "points": 1,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "sing",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "voice organ"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "table slot to assign (AT-0)",
+     "stage": "S3"
+    },
+    {
+     "how": "fossil",
+     "from": "ring-1 nest nodes",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "parrots: a strong bill and a rich voice",
+    "palm cockatoo drumming with a stick"
+   ],
+   "also": "mouth slot: bites"
+  },
+  {
+   "id": "throat_sac",
+   "name": {
+    "en": "Throat sac",
+    "es": "Saco gular"
+   },
+   "status": "new",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "sing",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "voice organ",
+      "drone"
+     ]
+    },
+    {
+     "move": "show_off",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "class volume: swell"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "fossil",
+     "from": "home nest nodes (valley), one guaranteed",
+     "stage": "S1"
+    },
+    {
+     "how": "kill",
+     "from": "Rondo (replaces `placa` in its table), Garfio, Llorona",
+     "stage": "S1-S2"
+    },
+    {
+     "how": "carcass",
+     "from": "Rondo left by a hunt you witnessed",
+     "stage": "S1"
+    },
+    {
+     "how": "signature",
+     "from": "Globo (proposed)",
+     "stage": "S6"
+    }
+   ],
+   "real_refs": [
+    "siamang gular sac",
+    "tungara frog vocal sac",
+    "frigatebird pouch (the display side)"
+   ],
+   "note": "already planned as a detail part in audio.md §4.1; a sac singer sounds one octave under its body tonic"
+  },
+  {
+   "id": "deep_larynx",
+   "name": {
+    "en": "Deep larynx",
+    "es": "Laringe honda"
+   },
+   "status": "new",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "sing",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "voice organ",
+      "glide",
+      "ornament"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Saltarroca (proposed)",
+     "stage": "S4"
+    },
+    {
+     "how": "kill",
+     "from": "Atalaya, Cazanoche",
+     "stage": "S5"
+    },
+    {
+     "how": "carcass",
+     "from": "Atalaya",
+     "stage": "S5"
+    },
+    {
+     "how": "fossil",
+     "from": "canyon echo gorge",
+     "stage": "S4"
+    }
+   ],
+   "real_refs": [
+    "howler monkey hyoid",
+    "koala descended larynx",
+    "gibbon great call (rising glides)",
+    "coiled trachea of cranes and swans"
+   ]
+  },
+  {
+   "id": "syrinx",
+   "name": {
+    "en": "Double voice box",
+    "es": "Siringe doble"
+   },
+   "status": "new",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "sing",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "voice organ",
+      "chord",
+      "trill"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Zancuilla (proposed)",
+     "stage": "S3"
+    },
+    {
+     "how": "kill",
+     "from": "Bello-pico, Alula",
+     "stage": "S2-S5"
+    },
+    {
+     "how": "fossil",
+     "from": "middle meadows",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "the songbird syrinx has two sound sources that can sing two notes at once (thrushes, cardinals)",
+    "canary trills"
+   ]
+  },
+  {
+   "id": "resonant_chest",
+   "name": {
+    "en": "Resonant chest",
+    "es": "Pecho resonante"
+   },
+   "status": "new",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "sing",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "voice organ",
+      "drone",
+      "overtone"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "Odrero, Cierzo",
+     "stage": "S3-S4"
+    },
+    {
+     "how": "carcass",
+     "from": "Coloso, Odrero",
+     "stage": "S2-S3"
+    },
+    {
+     "how": "signature",
+     "from": "Coloso (the herd; proposed)",
+     "stage": "S6"
+    },
+    {
+     "how": "fossil",
+     "from": "desert rock arch",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "elephant rumbles",
+    "cassowary boom",
+    "wapiti bugle: two pitches at once (biphonation)",
+    "sage-grouse chest sacs"
+   ]
+  },
+  {
+   "id": "zanca",
+   "name": {
+    "en": "Stilt leg",
+    "es": "Zanca"
+   },
+   "status": "existing",
+   "points": 1,
+   "dna_cost": 25,
+   "lanes": [
+    {
+     "move": "dance",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "dance organ",
+      "high-step counts double on a step gem it likes"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Zancuda [code]",
+     "stage": "S1"
+    },
+    {
+     "how": "kill",
+     "from": "Zancuda",
+     "stage": "S1"
+    }
+   ],
+   "real_refs": [
+    "crane dances",
+    "flamingo group marches",
+    "blue-footed booby high-step"
+   ],
+   "also": "leg pair"
+  },
+  {
+   "id": "foot_spring",
+   "name": {
+    "en": "Spring leg",
+    "es": "Pata saltadora"
+   },
+   "status": "existing",
+   "points": 1,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "dance",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "dance organ",
+      "figure: hop"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Chispilla (proposed)",
+     "stage": "S5"
+    },
+    {
+     "how": "kill",
+     "from": "Saltarroca",
+     "stage": "S4"
+    },
+    {
+     "how": "fossil",
+     "from": "ring-1 nest nodes",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "springbok pronking",
+    "sifaka ground hops",
+    "kangaroo rat foot drumming"
+   ],
+   "also": "leg pair"
+  },
+  {
+   "id": "foot_hoof",
+   "name": {
+    "en": "Cloven hoof",
+    "es": "Pezuña hendida"
+   },
+   "status": "existing",
+   "points": 1,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "dance",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "dance organ",
+      "loud stomp: counts as a drum note for diggers and as the accent for fire"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "Zanco, Lanudo",
+     "stage": "S4"
+    },
+    {
+     "how": "fossil",
+     "from": "ring-1 nest nodes",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "sharp-tailed grouse foot stamping",
+    "Zanco's own stomp-dance (lore)"
+   ],
+   "also": "leg pair"
+  },
+  {
+   "id": "supple_spine",
+   "name": {
+    "en": "Supple spine",
+    "es": "Espinazo flexible"
+   },
+   "status": "new",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "dance",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "dance organ",
+      "figure: spin",
+      "legless weave"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "Merodeador, Cazanoche",
+     "stage": "S4-S5"
+    },
+    {
+     "how": "signature",
+     "from": "Limosilla (proposed)",
+     "stage": "S6"
+    },
+    {
+     "how": "fossil",
+     "from": "badlands",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "stoat 'war dance'",
+    "cobra sway",
+    "seahorse pair dance"
+   ]
+  },
+  {
+   "id": "tail_paddle",
+   "name": {
+    "en": "Paddle tail",
+    "es": "Cola remo"
+   },
+   "status": "existing",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "dance",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "dance organ",
+      "figure: tail sweep"
+     ]
+    },
+    {
+     "move": "show_off",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "class shape: tail flag"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "existing victim tables [code]",
+     "stage": "S1-S2"
+    }
+   ],
+   "real_refs": [
+    "beaver tail slap",
+    "peacock train rattle"
+   ],
+   "also": "fin"
+  },
+  {
+   "id": "tail_spike",
+   "name": {
+    "en": "Barbed tail",
+    "es": "Cola espinosa"
+   },
+   "status": "existing",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "dance",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "dance organ",
+      "figure: tail sweep"
+     ]
+    },
+    {
+     "move": "show_off",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "class shape: tail flag"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "existing victim tables [code]",
+     "stage": "S1-S2"
+    }
+   ],
+   "real_refs": [
+    "tail-raised threat and courtship sweeps in lizards",
+    "peacock train rattle"
+   ],
+   "also": "weapon"
+  },
+  {
+   "id": "tail_hammer",
+   "name": {
+    "en": "Hammer tail",
+    "es": "Cola martillo"
+   },
+   "status": "existing",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "dance",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "dance organ",
+      "figure: tail sweep"
+     ]
+    },
+    {
+     "move": "show_off",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "class shape: tail flag"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "existing victim tables [code]",
+     "stage": "S1-S2"
+    }
+   ],
+   "real_refs": [
+    "ground thump as a signal (rabbits thump with feet; a tail club here)",
+    "peacock train rattle"
+   ],
+   "also": "weapon"
+  },
+  {
+   "id": "wing_glider",
+   "name": {
+    "en": "Gliding wing",
+    "es": "Ala planeadora"
+   },
+   "status": "existing",
+   "points": 3,
+   "dna_cost": 24,
+   "lanes": [
+    {
+     "move": "dance",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "dance organ",
+      "figure: aerial (flutter-leap)"
+     ]
+    },
+    {
+     "move": "show_off",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "class shape: wing spread"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Alariz (glide membrane, atlas §5.1)",
+     "stage": "S3-S5"
+    }
+   ],
+   "real_refs": [
+    "red-crowned crane leaps",
+    "Jackson's widowbird jump display",
+    "manakin wing snaps"
+   ],
+   "also": "travel organ"
+  },
+  {
+   "id": "wing_vane",
+   "name": {
+    "en": "Vane wing",
+    "es": "Ala de plumas"
+   },
+   "status": "existing",
+   "points": 3,
+   "dna_cost": 24,
+   "lanes": [
+    {
+     "move": "dance",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "dance organ",
+      "figure: aerial (flutter-leap)"
+     ]
+    },
+    {
+     "move": "show_off",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "class shape: wing spread"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Alariz (glide membrane, atlas §5.1)",
+     "stage": "S3-S5"
+    }
+   ],
+   "real_refs": [
+    "red-crowned crane leaps",
+    "Jackson's widowbird jump display",
+    "manakin wing snaps"
+   ],
+   "also": "travel organ"
+  },
+  {
+   "id": "wing_insect",
+   "name": {
+    "en": "Insect wing",
+    "es": "Ala de insecto"
+   },
+   "status": "existing",
+   "points": 3,
+   "dna_cost": 24,
+   "lanes": [
+    {
+     "move": "dance",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "dance organ",
+      "figure: aerial (flutter-leap)"
+     ]
+    },
+    {
+     "move": "show_off",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "class shape: wing spread"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Alasucena (proposed)",
+     "stage": "S5"
+    }
+   ],
+   "real_refs": [
+    "red-crowned crane leaps",
+    "Jackson's widowbird jump display",
+    "manakin wing snaps"
+   ],
+   "also": "travel organ"
+  },
+  {
+   "id": "wing_flap",
+   "name": {
+    "en": "Patagium flap",
+    "es": "Patagio"
+   },
+   "status": "existing",
+   "points": 3,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "dance",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "dance organ",
+      "figure: aerial (flutter-leap)"
+     ]
+    },
+    {
+     "move": "show_off",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "class shape: wing spread"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Alariz (glide membrane, atlas §5.1)",
+     "stage": "S3-S5"
+    }
+   ],
+   "real_refs": [
+    "red-crowned crane leaps",
+    "Jackson's widowbird jump display",
+    "manakin wing snaps"
+   ],
+   "also": "travel organ"
+  },
+  {
+   "id": "frill_fan",
+   "name": {
+    "en": "Neck frill",
+    "es": "Abanico cervical"
+   },
+   "status": "existing",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "show_off",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "class shape: fan flare, hold"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Corona [code]",
+     "stage": "S6"
+    },
+    {
+     "how": "kill",
+     "from": "Corona",
+     "stage": "S6"
+    },
+    {
+     "how": "fossil",
+     "from": "south shore",
+     "stage": "S5"
+    }
+   ],
+   "real_refs": [
+    "frilled lizard (Shine 1990)"
+   ]
+  },
+  {
+   "id": "cuerno",
+   "name": {
+    "en": "Horn",
+    "es": "Cuerno"
+   },
+   "status": "existing",
+   "points": 2,
+   "dna_cost": 15,
+   "lanes": [
+    {
+     "move": "show_off",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "class shape: horn toss"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "Espinodo, Garfio [code]",
+     "stage": "S1"
+    }
+   ],
+   "real_refs": [
+    "ibex and antelope horn presentation"
+   ],
+   "also": "weapon (charge)"
+  },
+  {
+   "id": "horn_crown",
+   "name": {
+    "en": "Horn crown",
+    "es": "Corona ósea"
+   },
+   "status": "existing",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "show_off",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "class shape: horn toss"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "table slot to assign (AT-0)",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "horned lizards and chameleons"
+   ],
+   "also": "weapon (charge)"
+  },
+  {
+   "id": "asta",
+   "name": {
+    "en": "Antler",
+    "es": "Asta"
+   },
+   "status": "existing",
+   "points": 2,
+   "dna_cost": 18,
+   "lanes": [
+    {
+     "move": "show_off",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "class shape: antler sweep, hold"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "table slot to assign (AT-0)",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "red deer parallel walk: antlers judged before any fight"
+   ],
+   "also": "weapon"
+  },
+  {
+   "id": "colour_patch",
+   "name": {
+    "en": "Colour patch",
+    "es": "Mancha de color"
+   },
+   "status": "new",
+   "points": 1,
+   "dna_cost": 10,
+   "lanes": [
+    {
+     "move": "show_off",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "class colour: flash; wave at part level 3"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Bello-pico (proposed)",
+     "stage": "S2"
+    },
+    {
+     "how": "kill",
+     "from": "Alula",
+     "stage": "S5"
+    },
+    {
+     "how": "fossil",
+     "from": "middle meadows",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "anole dewlap",
+    "mandrill face",
+    "peacock spider flap",
+    "bird-of-paradise cape"
+   ]
+  },
+  {
+   "id": "bulbo",
+   "name": {
+    "en": "Light bulb",
+    "es": "Bulbo luminoso"
+   },
+   "status": "existing",
+   "points": 1,
+   "dna_cost": 12,
+   "lanes": [
+    {
+     "move": "show_off",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "class light: pulse"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "Babosa, Brujula, Corona [code]",
+     "stage": "S1"
+    }
+   ],
+   "real_refs": [
+    "firefly flash codes"
+   ]
+  },
+  {
+   "id": "lure_lantern",
+   "name": {
+    "en": "Lantern lure",
+    "es": "Señuelo linterna"
+   },
+   "status": "existing",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "show_off",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "class light: pulse, night display"
+     ]
+    },
+    {
+     "move": "charm",
+     "role": "secondary",
+     "power": 0,
+     "gives": [
+      "beckon: a liked creature closes to 6 m"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Acechalunas [code]",
+     "stage": "S2"
+    },
+    {
+     "how": "kill",
+     "from": "Acechalunas",
+     "stage": "S2"
+    }
+   ],
+   "real_refs": [
+    "Acechalunas' ventral photophores (lore)",
+    "anglerfish lure"
+   ]
+  },
+  {
+   "id": "photophore",
+   "name": {
+    "en": "Photophore",
+    "es": "Fotóforo"
+   },
+   "status": "planned",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "show_off",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "class light: pulse, coded flashes (two rhythms)"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Ecolumbre (atlas §5.1)",
+     "stage": "S4"
+    }
+   ],
+   "real_refs": [
+    "firefly squid",
+    "Photinus fireflies, and Photuris faking their code (Ecolumbre's lore has the same cheat)"
+   ],
+   "note": "normal organ in the atlas (A87); not in parts.json yet"
+  },
+  {
+   "id": "antena",
+   "name": {
+    "en": "Antenna",
+    "es": "Antena"
+   },
+   "status": "existing",
+   "points": 1,
+   "dna_cost": 10,
+   "lanes": [
+    {
+     "move": "charm",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "feel: touch from 1 body length"
+     ]
+    },
+    {
+     "move": "listen",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "sense organ"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "Babosa, Corona [code]",
+     "stage": "S1"
+    },
+    {
+     "how": "fossil",
+     "from": "home nest nodes",
+     "stage": "S1"
+    }
+   ],
+   "real_refs": [
+    "ant antennation",
+    "whip-spider courtship with its whips (Vinagrón's own feeler taps)"
+   ]
+  },
+  {
+   "id": "jaw_nipper",
+   "name": {
+    "en": "Nipping jaw",
+    "es": "Mandíbula pinzadora"
+   },
+   "status": "existing",
+   "points": 1,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "charm",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "groom"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "Garfio, Acechalunas [code]",
+     "stage": "S1"
+    }
+   ],
+   "real_refs": [
+    "horses nibble-grooming each other's withers"
+   ],
+   "also": "mouth slot: bites"
+  },
+  {
+   "id": "pinzas",
+   "name": {
+    "en": "Pincers",
+    "es": "Pinzas"
+   },
+   "status": "existing",
+   "points": 1,
+   "dna_cost": 25,
+   "lanes": [
+    {
+     "move": "charm",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "groom"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "table slot to assign (AT-0)",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "cleaner shrimp",
+    "earwig and crab courtship touches"
+   ],
+   "also": "mouth slot: bites"
+  },
+  {
+   "id": "arm_grasper",
+   "name": {
+    "en": "Grasping arm",
+    "es": "Brazo prensil"
+   },
+   "status": "existing",
+   "points": 3,
+   "dna_cost": 24,
+   "lanes": [
+    {
+     "move": "charm",
+     "role": "secondary",
+     "power": 1,
+     "gives": [
+      "groom",
+      "present a gift"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Ojal (grip arms, atlas §5.1)",
+     "stage": "S5"
+    },
+    {
+     "how": "kill",
+     "from": "Hondero (sling arm presents too)",
+     "stage": "S4"
+    }
+   ],
+   "real_refs": [
+    "primate allogrooming",
+    "chimpanzee and bonobo food sharing"
+   ],
+   "also": "travel organ (grip-climb)"
+  },
+  {
+   "id": "scent_gland",
+   "name": {
+    "en": "Scent gland",
+    "es": "Glándula de olor"
+   },
+   "status": "new",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "charm",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "scent: charm from up to 12 m, downwind only"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Albinos (proposed)",
+     "stage": "S5"
+    },
+    {
+     "how": "kill",
+     "from": "Llorona, Lanudo",
+     "stage": "S2-S4"
+    },
+    {
+     "how": "fossil",
+     "from": "middle meadows",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "ring-tailed lemur scent marking",
+    "musk deer",
+    "moth pheromone plumes followed upwind"
+   ]
+  },
+  {
+   "id": "cheek_pouch",
+   "name": {
+    "en": "Cheek pouch",
+    "es": "Abazón"
+   },
+   "status": "new",
+   "points": 1,
+   "dna_cost": 12,
+   "lanes": [
+    {
+     "move": "charm",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "present a gift",
+      "carry 2 gifts"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Alula (proposed)",
+     "stage": "S5"
+    },
+    {
+     "how": "kill",
+     "from": "Llorona (lore: expandable cheek pouches)",
+     "stage": "S2"
+    },
+    {
+     "how": "fossil",
+     "from": "valley spring",
+     "stage": "S2"
+    }
+   ],
+   "real_refs": [
+    "hamster cheek pouches",
+    "courtship feeding in terns and kingfishers",
+    "nuptial gifts of Pisaura spiders"
+   ]
+  },
+  {
+   "id": "oreja",
+   "name": {
+    "en": "Ear",
+    "es": "Oreja"
+   },
+   "status": "existing",
+   "points": 1,
+   "dna_cost": 5,
+   "lanes": [
+    {
+     "move": "listen",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "sense organ",
+      "sung rests and swing grid drawn"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "Acechalunas [code]",
+     "stage": "S2"
+    },
+    {
+     "how": "fossil",
+     "from": "home nest nodes",
+     "stage": "S1"
+    }
+   ],
+   "real_refs": [
+    "barn owl sound localisation",
+    "fennec and serval ears"
+   ]
+  },
+  {
+   "id": "tallo",
+   "name": {
+    "en": "Stalk eye",
+    "es": "Ojo en tallo"
+   },
+   "status": "existing",
+   "points": 1,
+   "dna_cost": 10,
+   "lanes": [
+    {
+     "move": "listen",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "sense organ",
+      "body-column gems read earlier"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "fossil",
+     "from": "home nest nodes",
+     "stage": "S1"
+    }
+   ],
+   "real_refs": [
+    "jumping spiders watching a rival's dance"
+   ]
+  },
+  {
+   "id": "eye_stalk",
+   "name": {
+    "en": "Raised eye",
+    "es": "Ojo pedunculado"
+   },
+   "status": "existing",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "listen",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "sense organ",
+      "body-column gems read earlier"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "Babosa [code]",
+     "stage": "S1"
+    }
+   ],
+   "real_refs": [
+    "fiddler crab stalk eyes tracking claw waves"
+   ]
+  },
+  {
+   "id": "eye_triad",
+   "name": {
+    "en": "Eye triad",
+    "es": "Tríada ocular"
+   },
+   "status": "existing",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "listen",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "sense organ",
+      "body-column gems read earlier"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "kill",
+     "from": "table slot to assign (AT-0)",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "jumping spider eye rows"
+   ]
+  },
+  {
+   "id": "tremor_feet",
+   "name": {
+    "en": "Tremor feet",
+    "es": "Pies de temblor"
+   },
+   "status": "planned",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "listen",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "sense organ",
+      "felt beat: a tick on the hit line for ground voices (diggers, Coloso, Zanco)"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Tragarenas young (atlas §5.1)",
+     "stage": "S3"
+    },
+    {
+     "how": "kill",
+     "from": "Trampero",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "elephants hear rumbles through the feet (O'Connell-Rodwell)",
+    "sand scorpions",
+    "golden moles"
+   ],
+   "note": "atlas organ; needs still feet (senses plan), so it reads only while you are planted, which song mode already is"
+  },
+  {
+   "id": "sonar",
+   "name": {
+    "en": "Sonar",
+    "es": "Sónar"
+   },
+   "status": "planned",
+   "points": 2,
+   "dna_cost": 16,
+   "lanes": [
+    {
+     "move": "listen",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "sense organ",
+      "water voices heard clearly from the shore"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "signature",
+     "from": "Sifón line (atlas §5.1, A133)",
+     "stage": "S6"
+    }
+   ],
+   "real_refs": [
+    "dolphin hearing through the jaw"
+   ],
+   "note": "without it a sea phrase is clear only with the head under water (bible §1.1)"
+  },
+  {
+   "id": "infrasound_song",
+   "name": {
+    "en": "Infrasound song",
+    "es": "Canto infrasónico"
+   },
+   "status": "legendary",
+   "points": 4,
+   "dna_cost": 30,
+   "lanes": [
+    {
+     "move": "sing",
+     "role": "primary",
+     "power": 1,
+     "gives": [
+      "voice organ",
+      "deep lane under D",
+      "pack chords"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "landmark",
+     "from": "canyon echo gorge (A87)",
+     "stage": "S4"
+    }
+   ],
+   "real_refs": [
+    "elephant and whale infrasound"
+   ],
+   "note": "loop-lab §4.1; one legendary at a time, its own slot"
+  },
+  {
+   "id": "hypnotic_display",
+   "name": {
+    "en": "Hypnotic display",
+    "es": "Exhibición hipnótica"
+   },
+   "status": "legendary",
+   "points": 4,
+   "dna_cost": 30,
+   "lanes": [
+    {
+     "move": "show_off",
+     "role": "primary",
+     "power": 2,
+     "gives": [
+      "class colour and class light at once",
+      "hold never breaks at night"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "landmark",
+     "from": "canyon at night (A87)",
+     "stage": "S4"
+    }
+   ],
+   "real_refs": [
+    "cuttlefish 'passing cloud' display"
+   ]
+  },
+  {
+   "id": "mimic_skin",
+   "name": {
+    "en": "Mimic skin",
+    "es": "Piel mímica"
+   },
+   "status": "legendary",
+   "points": 4,
+   "dna_cost": 30,
+   "lanes": [
+    {
+     "move": "show_off",
+     "role": "primary",
+     "power": 2,
+     "gives": [
+      "class colour: wave from level 1",
+      "answers any colour gem with the creature's own pattern"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "how": "landmark",
+     "from": "befriend 5 species (A87)",
+     "stage": "S3"
+    }
+   ],
+   "real_refs": [
+    "mimic octopus",
+    "cuttlefish chromatophores"
+   ]
+  }
+ ],
+ "counts": {
+  "organs": 42,
+  "existing": 28,
+  "new": 8,
+  "planned": 3,
+  "legendary": 3,
+  "by_primary_move": {
+   "sing": 9,
+   "dance": 4,
+   "show_off": 7,
+   "charm": 3,
+   "listen": 6
+  },
+  "by_any_move": {
+   "sing": 9,
+   "dance": 11,
+   "show_off": 19,
+   "charm": 9,
+   "listen": 7
+  }
+ }
+}

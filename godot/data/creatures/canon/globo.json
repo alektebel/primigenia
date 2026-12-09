@@ -1,0 +1,103 @@
+{
+  "schema": "cpore.creature/5",
+  "name": "Globo",
+  "nodes": [
+    {
+      "y": 0.3,
+      "z": 0,
+      "r": 0.07
+    },
+    {
+      "y": 1.5,
+      "z": 0,
+      "r": 0.12
+    },
+    {
+      "y": 3,
+      "z": 0,
+      "r": 0.2
+    },
+    {
+      "y": 4.5,
+      "z": 0,
+      "r": 0.7
+    },
+    {
+      "y": 5.5,
+      "z": 0,
+      "r": 1.8
+    },
+    {
+      "y": 6.5,
+      "z": 0,
+      "r": 2.5
+    },
+    {
+      "y": 7.6,
+      "z": 0,
+      "r": 2.0
+    },
+    {
+      "y": 8.6,
+      "z": 0,
+      "r": 1.2
+    },
+    {
+      "y": 9.2,
+      "z": 0,
+      "r": 0.15
+    }
+  ],
+  "parts": [
+    {
+      "type": "bulbo",
+      "t": 0.34,
+      "ang": 0.9,
+      "size": 0.7,
+      "level": 1,
+      "tier": 0
+    },
+    {
+      "type": "bulbo",
+      "t": 0.42,
+      "ang": 1.4,
+      "size": 0.6,
+      "level": 1,
+      "tier": 0
+    },
+    {
+      "type": "trompa",
+      "t": 0.05,
+      "ang": 3.14159,
+      "size": 0.5,
+      "level": 1,
+      "tier": 0
+    }
+  ],
+  "skin": {
+    "pat": 3,
+    "cA": "#bcd9cd",
+    "cB": "#789da6",
+    "cC": "#f0e2c6",
+    "wet": 0.65,
+    "scale": 7,
+    "sk": "hydro"
+  },
+  "regions": [
+    {
+      "id": "tethers",
+      "schema": "cpore.growth/1",
+      "family": "tendrils",
+      "seed": 207,
+      "count": 8,
+      "length": 2.4,
+      "curve": 0.5,
+      "branches": 0,
+      "surface": "torso",
+      "position": 0,
+      "coverage": 0.15,
+      "angle": 2.8,
+      "mirror": true
+    }
+  ]
+}

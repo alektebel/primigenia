@@ -22,6 +22,7 @@ const Glyphs := preload("res://ui/glyphs.gd")
 const Style := preload("res://ui/style.gd")
 const Pointer := preload("res://game/player/pointer.gd")
 const Profile := preload("res://game/stage/profile.gd")
+const SongDuel := preload("res://ui/song_duel.gd")
 const JournalModel := preload("res://ui/journal_model.gd")
 const V_WAIT := 1
 const V_APPROACH := 4
@@ -37,6 +38,7 @@ const MOVE_IDS := ["bite", "charge", "guard", "spit", "tail_strike", "dodge", "c
 const MOVE_NAMES := ["Bite", "Charge", "Guard", "Spit", "Tail strike", "Dodge", "Claw swipe", "Peck", "Pounce", "Quill volley", "Roar", "Stomp", "Curl up", "Bone-spine frenzy", "Flamethrower"]
 
 var pack_slots: Control
+var duel                              # SongDuel: befriending a creature that sings is a song duel (owner 2026-11-30)
 var ui: CanvasLayer
 var island: Node3D
 var stage: Node
@@ -96,6 +98,11 @@ func setup(island_node: Node3D, name_text: String) -> void:
 	ui = GameUI.new()
 	ui.name = "GameUI"
 	island.add_child(ui)
+	duel = SongDuel.new()
+	duel.name = "SongDuel"
+	add_child(duel)
+	duel.setup(stage, island, ui)
+	ui.song_duel = duel
 	pack_slots = preload("res://ui/pack_slots.gd").new()
 	ui.root.add_child(pack_slots)
 	pack_slots.recruit.connect(func(id: int): _send({"verb": 22, "target": id}, "recruit #%d" % id))
@@ -177,6 +184,9 @@ func _send(input: Dictionary, label: String) -> void:
 func arm_verb(mode: StringName) -> void:
 	if not Modes.is_mode(mode) or mode == Modes.NONE:
 		return
+	if mode == Modes.BEFRIEND and duel.want:
+		duel.leave()                      # B again leaves song mode
+		return
 	verb = mode
 	ui.verb_bar.arm(mode)
 	if locked_id > 0 and _valid_for(mode, locked_id):
@@ -186,9 +196,15 @@ func arm_verb(mode: StringName) -> void:
 	elif locked_id > 0:
 		_drop_lock()
 		ui.clear_selection()
+	if mode == Modes.BEFRIEND and locked_id <= 0:
+		# B near a calm singer: it is the creature (the nearest one within 16 m, or the selected one); no click needed
+		var near: int = duel.candidate(selected_id)
+		if near > 0:
+			lock_target(near)
 
 # Esc or a right click: the verb, the lock, the pursuit and the selection all go; the creature stops where it is.
 func cancel_verb() -> void:
+	duel.leave()
 	var had := verb != Modes.NONE or locked_id > 0
 	verb = Modes.NONE
 	ui.verb_bar.arm(Modes.NONE)
@@ -308,7 +324,10 @@ func _engage() -> void:
 		Modes.OBSERVE:
 			_pursuit = {"id": locked_id, "stop": 7.0, "then": "observe"}
 		Modes.BEFRIEND:
-			_pursuit = {"id": locked_id, "stop": 4.5, "then": ""}
+			if duel.has_song(locked_id):
+				_pursuit = {"id": locked_id, "stop": 13.0, "then": "song"}      # walk up to the engage range; the song duel takes over (the creature is drawn in to its ring)
+			else:
+				_pursuit = {"id": locked_id, "stop": 4.5, "then": ""}           # no song for this species: the old 1-4 beat UI
 		Modes.INTIMIDATE:
 			_pursuit = {"id": locked_id, "stop": 9.0, "then": ""}
 
@@ -328,7 +347,7 @@ func relation_of(id: int) -> String:
 func _hint_of(mode: StringName) -> String:
 	match mode:
 		Modes.BEFRIEND:
-			return Strings.t("hint_beat")
+			return Strings.t("hint_song" if duel.has_song(locked_id) else "hint_beat")
 		Modes.OBSERVE:
 			return Strings.t("hint_observe")
 		Modes.INTIMIDATE:
@@ -379,6 +398,9 @@ func _on_ability(index: int, ability: Dictionary) -> void:
 		return
 	var verb: String = Modes.VERBS[ui.mode]
 	var move := 0
+	if verb == "befriend" and duel.has_song(selected_id):
+		duel.begin(selected_id)            # a creature that sings: the song duel, not the 1-4 beat
+		return
 	if verb == "befriend":
 		move = index                       # sing, dance, charm, pose = CP_SOC_*
 	elif verb == "intimidate":
@@ -510,6 +532,14 @@ func _cooldown_fractions(state: Dictionary, abilities: Array) -> Array:
 # click-to-walk replace it, the target dies or the fight ends; guard and dodge are one tick each.
 func provide() -> Dictionary:
 	var s: Dictionary = player_input.sample()
+	if duel.want:
+		# song mode: you stand planted (WASD does nothing, so you never stumble into the creature); Shift or Ctrl leaves it and runs, which scares it
+		_pursuit = null
+		_pending_social = null
+		_pending_attack = null
+		if _run_key(s) != 0 or Input.is_key_pressed(KEY_CTRL):
+			duel.leave()
+		return {"verb": V_WAIT, "walk": 1}
 	if s.verb == 3 or s.verb == 2:
 		_pending_attack = null
 	var st: Dictionary = stage.cur
@@ -584,6 +614,8 @@ func provide() -> Dictionary:
 				_pursuit = null
 				if pu.then == "observe":
 					social_order("observe", pid, 0)
+				elif pu.then == "song":
+					duel.begin(pid)
 				return s
 			return _walk_unless_run({"verb": V_APPROACH, "target": pid, "run": _run_key(s)}, false)
 	return s
@@ -928,6 +960,7 @@ func _on_social(state: Dictionary) -> void:
 		_pending_sent_tick = -1
 		if int(state.error) < 0:
 			_refuse(int(state.error))
+	ui.set_befriend_song(duel.has_song(selected_id))
 	# rings around the selected creature
 	var observe := -1.0
 	var beat := false
@@ -936,9 +969,9 @@ func _on_social(state: Dictionary) -> void:
 	if selected_id > 0 and selected_id < state.entities.size():
 		var e: Dictionary = state.entities[selected_id]
 		if not bool(e.dead):
-			beat = ui.mode == Modes.BEFRIEND
+			beat = ui.mode == Modes.BEFRIEND and not duel.has_song(selected_id)     # a creature with a song has no 1-4 beat ring
 			beat_in = int(e.get("beat_in", 0))
-			trust = float(e.get("trust", 0)) / 100.0 if beat else -1.0
+			trust = float(e.get("trust", 0)) / 100.0 if ui.mode == Modes.BEFRIEND else -1.0
 			if int(soc.observe_target) == selected_id:
 				observe = float(soc.observe_ticks) / maxf(float(soc.observe_ticks_max), 1.0)
 		ui.set_rings(beat, beat_in, observe, trust, bool(e.dead))
@@ -1127,6 +1160,9 @@ func _landed(drop_m: float, damage: float, state: Dictionary) -> void:
 		ui.flash("hit")
 
 func _social_event(ev: Dictionary, state: Dictionary) -> void:
+	duel.on_event(ev)
+	if int(ev.type) == 39:      # CP_STAGE_EV_SONG: the duel's own
+		return
 	if int(ev.type) == 29:   # CP_STAGE_EV_VOLLEY
 		_darts(_target_pos(state, int(ev.target)), Vector3(ev.x, Game.ground(ev.x, ev.z) + 1.0, ev.z))
 		return

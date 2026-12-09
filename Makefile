@@ -26,7 +26,7 @@ $(BUILD)/core/src/climate.o: core/src/climate_biomes.inc
 $(BUILD)/core/src/island_desc.o: core/src/islands/star_massif.inc
 
 $(BUILD)/libcpore.a: $(CORE_OBJ)
-	ar rcs $@ $^
+	$(AR) rcs $@ $^
 $(BUILD)/libcpore.so: $(CORE_OBJ)
 	$(CC) -shared -o $@ $^ $(LDLIBS)
 
@@ -69,7 +69,7 @@ $(BUILD)/combat_golden: tests/combat_golden.c apps/combat_bots.h $(BUILD)/apps/c
 
 # Correctness regressions. Balance acceptance is a separate measured gate:
 # run make tourney as well before claiming P2 acceptance.
-test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test secrets-test first-quest-test senses-test pack-test multifight-test faceoff-test nest-test song-test attack-test bodies-test flee-test spit-test fight-matrix-test combat-grid-test
+test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test species-id-test secrets-test first-quest-test senses-test pack-test multifight-test faceoff-test nest-test song-test attack-test bodies-test flee-test spit-test fight-matrix-test combat-grid-test
 	./$(BUILD)/run_fall_test
 	nice -n 10 ./$(BUILD)/terrain_test
 	./$(BUILD)/world_test
@@ -548,6 +548,28 @@ godot-loco-score: godot
 	python3 tools/loco/summary.py docs/evidence/loco/score/$(LOCO_LABEL) > /dev/null
 	python3 tools/loco/footfall_svg.py docs/evidence/loco/score/$(LOCO_LABEL)
 
+# Movement-eval (owner name; docs/briefs/motion-eval.md, tracker M9.1): random bodies x terrain courses, broken checks + plausibility scores.
+# make movement-eval (alias godot-motion-eval): fixed (7 zoo + 15 canon) + bank (60 seeded) bodies x 15 courses, headless, no pictures, MEVAL_SHARDS Godot processes.
+# make movement-eval-full (alias godot-motion-eval-full): adds MEVAL_FRESH (first seed:count, default today's date) and the contact sheets of the 10 worst cases (software GL, xvfb).
+# Output docs/evidence/loco/movement-eval/<label>/ (summary.md, cases.json, sheets/). Compare: python3 tools/loco/eval_compare.py <a> <b>.
+# Owner blind sample: python3 tools/loco/eval_sample.py --label <label> --before <older build root>. Not part of `make test`.
+.PHONY: godot-motion-eval godot-motion-eval-full movement-eval movement-eval-full movement-eval-quick movement-eval-gate
+MEVAL_LABEL ?= $(shell git rev-parse --short HEAD)
+MEVAL_SHARDS ?= 6
+MEVAL_FRESH ?= $(shell date +%Y%m%d):20
+movement-eval: godot-motion-eval
+movement-eval-full: godot-motion-eval-full
+godot-motion-eval: godot
+	python3 tools/loco/motion_eval.py run --label $(MEVAL_LABEL) --sets fixed,bank --shards $(MEVAL_SHARDS)
+movement-eval-quick: godot
+	python3 tools/loco/motion_eval.py run --label quick-$(MEVAL_LABEL) --quick --shards $(MEVAL_SHARDS)
+movement-eval-gate: godot
+	python3 tools/loco/eval_gate.py --shards $(MEVAL_SHARDS) $(GATE_ARGS)
+movement-eval-gate-test: godot
+	python3 tools/loco/test_eval_gate.py
+godot-motion-eval-full: godot
+	python3 tools/loco/motion_eval.py run --label $(MEVAL_LABEL)-full --sets fixed,bank --fresh $(MEVAL_FRESH) --shards $(MEVAL_SHARDS) --sheets
+
 # The whole game, headless: main -> menu -> Play -> encounter, rig contract, studio -> save -> Play (godot/game/tests/play_test.gd).
 # Verb-first targeting through the real island (docs/briefs/verb-target.md); EVIDENCE=dir also writes the screenshots (software GL).
 .PHONY: godot-verb-target-test godot-verb-target-evidence
@@ -741,6 +763,14 @@ godot-lineage-evidence: godot
 	nice -n 10 timeout 60 $(GODOT) --headless --path godot --check-only --script res://game/tests/lineage_test.gd
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --rendering-driver opengl3 --max-fps 15 --resolution 1280x720 --path godot --script res://game/tests/lineage_test.gd -- --evidence
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --rendering-driver opengl3 --max-fps 15 --resolution 1280x720 --path godot --script res://game/tests/lineage_island_test.gd -- --evidence
+# A208 species-id: 12-species social tables, slug key, cousin export keys. Plain, then UBSan and ASan on the core sources.
+.PHONY: species-id-test
+species-id-test: $(BUILD)/species_id_test
+	./$(BUILD)/species_id_test
+	gcc -O1 -g -std=c99 -fsanitize=undefined,address -fno-sanitize-recover=all -Icore/include -D_POSIX_C_SOURCE=200809L -ffp-contract=off tests/test_species_id.c apps/combat_bots.c $(wildcard core/src/*.c) -o $(BUILD)/species_id_san -lm && nice -n 10 ./$(BUILD)/species_id_san
+$(BUILD)/species_id_test: tests/test_species_id.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+
 # C2 social layer (core/src/stage_social.c)
 $(BUILD)/social_test: tests/test_social.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
@@ -750,6 +780,18 @@ $(BUILD)/social_test: tests/test_social.c $(HDRS) $(BUILD)/libcpore.a
 godot-ground-marks-render-test: godot
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" \
 	  $(GODOT) --rendering-driver opengl3 --max-fps 15 --resolution 1280x720 --path godot --script res://game/tests/render_ground_marks.gd
+# The open-world song duel (docs/briefs/song-world.md): stills and a clip of a duel on the island (about 15 min in software GL), and the animation strips of the duel on three creator bodies
+# (side and front views) -> docs/evidence/song-world/ (software GL, silent)
+.PHONY: godot-song-world-evidence
+godot-song-world-evidence: godot
+	@mkdir -p docs/evidence/song-world
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 1800 xvfb-run -a -s "-screen 0 1280x720x24" \
+	  $(GODOT) --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 15 --path godot \
+	  --script res://game/tests/song_world_evidence.gd -- $(CURDIR)/docs/evidence/song-world duel,video 1
+	ffmpeg -v error -y -framerate 15 -i docs/evidence/song-world/frames/f%05d.jpg -c:v libx264 -crf 29 -pix_fmt yuv420p docs/evidence/song-world/duel.mp4
+	rm -rf docs/evidence/song-world/frames
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" \
+	  $(GODOT) --rendering-driver opengl3 --audio-driver Dummy --path godot --script res://actions/test/song_capture.gd -- out=$(CURDIR)/docs/evidence/song-world creatures=Merodeador,Zancuda,Babosa
 .PHONY: godot-ui-diegetic-evidence
 godot-ui-diegetic-evidence: godot
 	@mkdir -p docs/evidence/godot/ui-diegetic
@@ -1129,3 +1171,16 @@ fight-matrix-test: $(BUILD)/fight_matrix
 	FM_NO_TIME=1 nice -n 10 ./$(BUILD)/fight_matrix --seeds 12 --json $(BUILD)/fm_a.json --md $(BUILD)/fm_a.md >/dev/null 2>&1
 	FM_NO_TIME=1 nice -n 10 ./$(BUILD)/fight_matrix --seeds 12 --json $(BUILD)/fm_b.json --md $(BUILD)/fm_b.md >/dev/null 2>&1
 	cmp $(BUILD)/fm_a.json $(BUILD)/fm_b.json && cmp $(BUILD)/fm_a.md $(BUILD)/fm_b.md && echo "PASS fight matrix: two pre-pass runs give identical JSON and report"
+
+# Decision register checker (docs/briefs/decision-register.md, DR-1). Not part of `make test` until the first stale citations are triaged.
+.PHONY: decisions-check decisions-check-test
+decisions-check:
+	python3 tools/decisions/check.py check
+decisions-check-test:
+	python3 tools/decisions/tests/test_check.py
+	python3 tools/decisions/tests/test_rule_cards.py
+
+# SHIP-1: the Windows and Linux builds (tools/ship/build.sh), zips in build/ship/.
+.PHONY: ship
+ship:
+	tools/ship/build.sh

@@ -6,12 +6,12 @@
 		"yaw": -0.147262116250601,
 		"z_target": 0.15
 	},
-	"created": "2026-12-03T00:01:31",
+	"created": "2026-12-09T16:02:23",
 	"engine": {
 		"build": "unknown",
-		"layout": "12fff7487a500f21",
+		"layout": "cf554d0249f8eed9",
 		"snapshot_version": 3,
-		"stage_version": 7
+		"stage_version": 8
 	},
 	"first_loop": true,
 	"format": "primigenia.scenario/1",
@@ -3714,7 +3714,7 @@
 					0.0
 				],
 				"name": "Starter E: First loop gen 1",
-				"species_id": 5.0,
+				"species_key": "cousin:1",
 				"temperament": 2.0,
 				"trait_mask": 5.0,
 				"trust_bonus": 20.0,
@@ -3733,7 +3733,7 @@
 					0.0
 				],
 				"name": "Starter E: First loop gen 2",
-				"species_id": 6.0,
+				"species_key": "cousin:2",
 				"temperament": 0.0,
 				"trait_mask": 0.0,
 				"trust_bonus": 0.0,
@@ -3755,6 +3755,80 @@
 				0.0
 			]
 		},
+		"species": [
+			{
+				"befriended": false,
+				"first_met": 1308.0,
+				"index": 0.0,
+				"name": "Rondo",
+				"resolution": 0.0,
+				"seen": true,
+				"slug": "rondo"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 1.0,
+				"name": "Zanco",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "zanco"
+			},
+			{
+				"befriended": false,
+				"first_met": 987.0,
+				"index": 2.0,
+				"name": "Espinodo",
+				"resolution": 2.0,
+				"seen": true,
+				"slug": "espinodo"
+			},
+			{
+				"befriended": false,
+				"first_met": 5656.0,
+				"index": 3.0,
+				"name": "Garfio",
+				"resolution": 0.0,
+				"seen": true,
+				"slug": "garfio"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 4.0,
+				"name": "Acechalunas",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "acechalunas"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 5.0,
+				"name": "Babosa",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "babosa"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 6.0,
+				"name": "Brujula",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "brujula"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 7.0,
+				"name": "Corona",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "corona"
+			}
+		],
 		"traits": [
 			"hunter",
 			"nocturnal"

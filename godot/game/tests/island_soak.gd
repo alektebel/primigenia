@@ -180,34 +180,46 @@ func _run() -> void:
 		game.creature_clicked.emit(rondo, Vector3.ZERO)
 		await settle(3)
 		check(ui.selected.get("id", -1) == rondo, "click selects the Rondo")
-		ui.ring.choose_mode(&"befriend")
-		await settle(2)
+		# A Rondo sings: its befriend is the song duel (Tab or B, then the lane keys on its phrase; docs/briefs/song-world.md). A bot echoes the phrase.
+		await tap(KEY_TAB)
+		await settle(3)
+		check(sui.duel.want, "Tab near the selected Rondo starts the song duel")
 		var rhythm_hits := 0
 		var attempts := 0
 		var bonded := false
-		while attempts < 70 and not bonded:
+		var pressed := {}
+		Engine.time_scale = 0.2    # software frames are ~170 ms of sim time; the Good window is +-150 ms: slow the clock so a frame is a few ms
+		while attempts < 12000 and not bonded:
 			attempts += 1
-			# press at a changing offset from the creature's beat, so some skills land in the window
-			var beat_in: int = int(stage.cur.entities[rondo].get("beat_in", 0))
-			var want: int = (attempts * 3) % 12
-			var guard := 0
-			while int(stage.cur.entities[rondo].get("beat_in", 0)) != want and guard < 40:
-				await process_frame
-				guard += 1
-			await tap([KEY_1, KEY_2, KEY_3, KEY_4][attempts % 4])
-			await ticks(18)
+			await process_frame
+			_frame_check()                                 # this loop is frames too: a stall is counted where it happens
+			if not sui.duel.want:                          # it walked off after misses (slow software frames): sing again
+				if not bool(stage.cur.entities[rondo].get("bonded", false)):
+					await tap(KEY_TAB)
+				continue
+			var sg: Dictionary = stage.cur.get("song", {})
+			if not sg.is_empty() and str(sg.get("phase", "idle")) in ["countin", "answer"]:
+				var now_ms: float = float(sg.now_ms) + float(stage.alpha()) * 100.0
+				for k in sg.lanes.size():
+					var pk := "%d:%d" % [int(sg.phrase), k]
+					if not pressed.has(pk) and now_ms >= float(sg.at_ms[k]) - 40.0:
+						pressed[pk] = true
+						key([KEY_1, KEY_2, KEY_3][int(sg.lanes[k])], true)    # no awaits between press and release: the frame lag is the only error
+						key([KEY_1, KEY_2, KEY_3][int(sg.lanes[k])], false)
 			bonded = int(stage.cur.entities[rondo].trust) >= 60 or bool(stage.cur.entities[rondo].get("bonded", false))
-			if attempts % 6 == 0:
-				await tap(KEY_G)
-				await ticks(10)
-			if attempts == 5:
+			if attempts % 500 == 0:
+				print("  duel frame %d: trust %d, phase %s, tick %d, singer %s, misses %s, on %s, active %s, speed %s, dist %.1f" % [attempts, int(stage.cur.entities[rondo].trust), str(sg.get("phase", "-")), int(stage.cur.tick), str(sg.get("singer", "-")), str(sg.get("misses", "-")), str(sg.get("on", "-")), str(stage.cur.active), str(stage.cur.entities[0].get("speed", "?")), Vector2(float(stage.cur.entities[rondo].x) - float(stage.cur.entities[0].x), float(stage.cur.entities[rondo].z) - float(stage.cur.entities[0].z)).length()])
+			if attempts == 600:
 				await shot("befriend_trust_ring")
+		Engine.time_scale = 1.0
+		if sui.duel.want:
+			await tap(KEY_TAB)   # leave song mode
 		for ev in events_seen:
-			if int(ev.get("type", 0)) == 10 and int(ev.value) > 0 and (int(ev.move) & 256) != 0:    # EV_SKILL, in-rhythm bit
+			if int(ev.get("type", 0)) == 39 and int(ev.move) == 1 and int(ev.value) / 16 in [1, 2]:    # EV_SONG note judged Perfect or Good
 				rhythm_hits += 1
 		var bond_events := events_seen.filter(func(ev): return int(ev.get("type", 0)) == 12)    # EV_BOND_MADE
 		check(bonded, "the Rondo reached trust 60 (%d, %d attempts)" % [int(stage.cur.entities[rondo].trust), attempts])
-		check(rhythm_hits >= 1, "at least one skill landed in the rhythm window (%d)" % rhythm_hits)
+		check(rhythm_hits >= 1, "at least one song note judged Perfect or Good (%d)" % rhythm_hits)
 		check(bond_events.size() >= 1, "a bond_made event arrived (%d)" % bond_events.size())
 		await shot("bond_made")
 

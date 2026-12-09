@@ -309,10 +309,10 @@ void add_social_entity(Dictionary &d, const CpStageWorld &w, int i) {
     d["temperament"] = int(CP_STAGE_SPECIES[sp].temperament);
     Array likes, dislikes;
     for (int k = 0; k < 8; ++k) {
-        const uint64_t bit = 1ULL << (sp * 8 + k);
-        if (!(w.social.tested & bit)) continue;
+        const int pref = cp_stage_social_pref(&w, sp, k);
+        if (!pref) continue;
         const String name = k < 4 ? String(CP_STAGE_SKILLS[k].name) : String(CP_STAGE_ITEM_NAMES[k - 4]);
-        if (w.social.liked & bit) likes.append(name); else dislikes.append(name);
+        if (pref > 0) likes.append(name); else dislikes.append(name);
     }
     d["likes"] = likes; d["dislikes"] = dislikes;
 }
@@ -363,6 +363,8 @@ void CporeWorld::_bind_methods() {
     ClassDB::bind_static_method("CporeWorld", D_METHOD("species"), &CporeWorld::species);
     ClassDB::bind_static_method("CporeWorld", D_METHOD("moves"), &CporeWorld::moves);
     ClassDB::bind_static_method("CporeWorld", D_METHOD("chains"), &CporeWorld::chains);
+    ClassDB::bind_static_method("CporeWorld", D_METHOD("song_voices"), &CporeWorld::song_voices);
+    ClassDB::bind_static_method("CporeWorld", D_METHOD("song_motif", "seed", "species"), &CporeWorld::song_motif);
     ClassDB::bind_static_method("CporeWorld", D_METHOD("order_error", "code"), &CporeWorld::order_error);
     ClassDB::bind_method(D_METHOD("reset", "setup"), &CporeWorld::reset);
     ClassDB::bind_method(D_METHOD("get_setup"), &CporeWorld::get_setup);
@@ -449,6 +451,27 @@ Array CporeWorld::species() {
         }
         a.append(d);
     }
+    return a;
+}
+
+// The song of each species (stage_song.c): {species, sings, beat_ms, notes, fav, gem (0 none, 3 dance, 4 show-off), all_gems}. sings false: no song, the old 1-4 beat UI stays.
+Array CporeWorld::song_voices() {
+    Array a;
+    for (int i = 0; i < CP_STAGE_SPECIES_DEFINED; ++i) {
+        int beat = 0, notes = 0, fav = 0, gem = 0, all = 0;
+        const int has = cp_stage_song_voice(i, &beat, &notes, &fav, &gem, &all);
+        Dictionary d;
+        d["species"] = i; d["sings"] = has != 0; d["beat_ms"] = beat; d["notes"] = notes; d["fav"] = fav; d["gem"] = gem; d["all_gems"] = all != 0;
+        a.append(d);
+    }
+    return a;
+}
+// The motif of a species on a seed (the lanes of its phrase), empty when it has no song.
+Array CporeWorld::song_motif(int64_t seed, int species) {
+    Array a;
+    int32_t lanes[8];
+    const int n = cp_stage_song_motif(uint32_t(seed), species, CP_SONG_VOICE_N, lanes);
+    for (int k = 0; k < n; ++k) a.append(lanes[k]);
     return a;
 }
 
@@ -683,6 +706,11 @@ Dictionary CporeWorld::state() const {
         sg["on"] = s.on != 0; sg["help"] = s.help; sg["voice_n"] = s.voice_n; sg["phase"] = String(PHASE[s.phase]);
         sg["singer"] = s.singer >= 0 ? s.singer + 1 : 0; sg["phrase"] = s.phrase_n; sg["now_ms"] = int64_t(w.tick) * 100;
         sg["start_ms"] = s.start_ms; sg["answer_ms"] = s.answer_ms; sg["n"] = s.n;
+        {   // the singer's beat (a species table, no state): the sung notes and the highway scroll at it
+            int beat = CP_SONG_BEAT_MS;
+            if (s.singer >= 0) { int b = 0; if (cp_stage_song_voice(w.wild[s.singer].species, &b, nullptr, nullptr, nullptr, nullptr)) beat = b; }
+            sg["beat_ms"] = beat;
+        }
         Array lanes, at, judge;
         for (int k = 0; k < s.n && k < CP_SONG_MAXN; ++k) { lanes.append(s.lane[k]); at.append(s.at_ms[k]); judge.append(s.judge[k]); }
         sg["lanes"] = lanes; sg["at_ms"] = at; sg["judge"] = judge;

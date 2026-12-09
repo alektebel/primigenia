@@ -18,7 +18,7 @@ static void social(int sp){
  reset(sp,20);w.debug_flags=CP_STAGE_FLAG_AI_OFF;a=(CpStageInput){.verb=CP_STAGE_OBSERVE,.target=1};assert(!cp_stage_order(&w,&a));step(160);assert(w.social.obs_items[sp]==3);assert(CP_STAGE_CHAINS[sp].observe[2][0]);
  reset(sp,2);w.wild[0].dead=1;w.wild[0].hp=0;a=(CpStageInput){.verb=CP_STAGE_EAT,.target=1};assert(!cp_stage_order(&w,&a));step(12);assert(w.social.c[0].eaten>0);
  /* Last species/gift bit is bit 63: exercise it without a signed or narrow shift. */
- reset(sp,2);w.debug_flags=CP_STAGE_FLAG_AI_OFF;w.social.items[CP_ITEM_BONE]=1;a=(CpStageInput){.verb=CP_STAGE_GIFT,.target=1,.move=CP_ITEM_BONE};assert(!cp_stage_order(&w,&a));step(100);assert(w.social.tested&(1ULL<<(sp*8+7)));
+ reset(sp,2);w.debug_flags=CP_STAGE_FLAG_AI_OFF;w.social.items[CP_ITEM_BONE]=1;a=(CpStageInput){.verb=CP_STAGE_GIFT,.target=1,.move=CP_ITEM_BONE};assert(!cp_stage_order(&w,&a));step(100);assert(cp_stage_social_pref(&w,sp,7)!=0);
 }
 int main(void){
  assert(CP_STAGE_SPECIES_DEFINED==8&&CP_STAGE_SPECIES_COUNT>=CP_STAGE_SPECIES_DEFINED+2&&CP_SOC_SPECIES==CP_STAGE_SPECIES_COUNT&&CP_STAGE_MAX_WILD==32);

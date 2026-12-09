@@ -1,0 +1,82 @@
+[
+ {
+  "rank": 1,
+  "body": "bank:20269126",
+  "course": "fight_dodge",
+  "sheet": "01_bank-20269126_fight_dodge.jpg",
+  "centre": -1,
+  "frames": 360
+ },
+ {
+  "rank": 2,
+  "body": "bank:20657157",
+  "course": "fight_flee",
+  "sheet": "02_bank-20657157_fight_flee.jpg",
+  "centre": -1,
+  "frames": 300
+ },
+ {
+  "rank": 3,
+  "body": "bank:20467101",
+  "course": "fight_dodge",
+  "sheet": "03_bank-20467101_fight_dodge.jpg",
+  "centre": -1,
+  "frames": 360
+ },
+ {
+  "rank": 4,
+  "body": "bank:20696752",
+  "course": "fight_dodge",
+  "sheet": "04_bank-20696752_fight_dodge.jpg",
+  "centre": -1,
+  "frames": 360
+ },
+ {
+  "rank": 5,
+  "body": "bank:20554210",
+  "course": "fight_flee",
+  "sheet": "05_bank-20554210_fight_flee.jpg",
+  "centre": -1,
+  "frames": 300
+ },
+ {
+  "rank": 6,
+  "body": "bank:20372073",
+  "course": "fight_flee",
+  "sheet": "06_bank-20372073_fight_flee.jpg",
+  "centre": -1,
+  "frames": 300
+ },
+ {
+  "rank": 7,
+  "body": "bank:20728428",
+  "course": "turn180_sprint",
+  "sheet": "07_bank-20728428_turn180_sprint.jpg",
+  "centre": -1,
+  "frames": 525
+ },
+ {
+  "rank": 8,
+  "body": "bank:20554210",
+  "course": "zigzag_sprint",
+  "sheet": "08_bank-20554210_zigzag_sprint.jpg",
+  "centre": -1,
+  "frames": 420
+ },
+ {
+  "rank": 9,
+  "body": "bank:20554210",
+  "course": "turn90_sprint",
+  "sheet": "09_bank-20554210_turn90_sprint.jpg",
+  "centre": -1,
+  "frames": 510
+ },
+ {
+  "rank": 10,
+  "body": "bank:20554210",
+  "course": "turn180_sprint",
+  "sheet": "10_bank-20554210_turn180_sprint.jpg",
+  "centre": -1,
+  "frames": 525
+ }
+]

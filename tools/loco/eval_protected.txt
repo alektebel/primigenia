@@ -1,0 +1,17 @@
+# movement-eval: the ruler. A fix branch must not change any of these (tools/loco/eval_gate.py fails with "RULER CHANGED");
+# a branch that changes the eval itself says so with --eval-change and re-takes the baseline (eval_gate.py --accept --force "<reason>").
+# One path or directory prefix (ending in /) per line. This is the only place the list lives.
+godot/devtools/zoo/motion_eval_core.gd
+godot/devtools/zoo/motion_eval.gd
+godot/devtools/zoo/motion_courses.gd
+godot/devtools/zoo/motion_bodies.gd
+godot/devtools/zoo/motion_overlay.gd
+godot/devtools/zoo/zoo_genomes.gd
+godot/devtools/zoo/zoo_course.gd
+godot/devtools/zoo/loco_score_core.gd
+godot/devtools/tests/test_motion_eval.gd
+tools/loco/motion_eval.py
+tools/loco/eval_gate.py
+tools/loco/eval_protected.txt
+tools/loco/eval_sets.py
+tools/loco/eval_summary.py

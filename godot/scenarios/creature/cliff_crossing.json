@@ -1,11 +1,11 @@
 {
 	"camera": {},
-	"created": "2026-11-30T01:37:52",
+	"created": "2026-12-09T16:01:32",
 	"engine": {
 		"build": "unknown",
-		"layout": "12fff7487a500f21",
+		"layout": "cf554d0249f8eed9",
 		"snapshot_version": 3,
-		"stage_version": 7
+		"stage_version": 8
 	},
 	"first_loop": false,
 	"format": "primigenia.scenario/1",
@@ -141,9 +141,9 @@
 	},
 	"hash": "21d96998bb6dbc24",
 	"island": {
-		"seed": 1,
+		"seed": 1.0,
 		"terrain_hash": "21bdd31b1ce706a5",
-		"terrain_version": 5
+		"terrain_version": 5.0
 	},
 	"kind": "scenario",
 	"legacy": {},
@@ -219,6 +219,80 @@
 				0.0
 			]
 		},
+		"species": [
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 0.0,
+				"name": "Rondo",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "rondo"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 1.0,
+				"name": "Zanco",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "zanco"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 2.0,
+				"name": "Espinodo",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "espinodo"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 3.0,
+				"name": "Garfio",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "garfio"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 4.0,
+				"name": "Acechalunas",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "acechalunas"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 5.0,
+				"name": "Babosa",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "babosa"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 6.0,
+				"name": "Brujula",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "brujula"
+			},
+			{
+				"befriended": false,
+				"first_met": 0.0,
+				"index": 7.0,
+				"name": "Corona",
+				"resolution": 0.0,
+				"seen": false,
+				"slug": "corona"
+			}
+		],
 		"traits": []
 	},
 	"name": "cliff_crossing",

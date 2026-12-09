@@ -56,8 +56,9 @@ respawn, full island, full ledger, or after generation 16. No oldest-generation
 replacement occurs. Type finalization is recorded alongside each evolution.
 
 Each old generation spawns one cousin (population cap 15 across a lineage).
-Its logical species id is `4 + generation`; the existing base-species field is
-only an AI template. `cp_stage_cousin_generation` and
+Its export key is `species_key: "cousin:<generation>"` (A208; the old numeric `4 + generation` clashed with species 4..7). The export also
+carries an append-only `species` manifest (C index to lore slug, with resolution and first-met), and the lore slug is the lasting species key. The
+existing base-species field is only an AI template. `cp_stage_cousin_generation` and
 `cp_stage_species_counts_progress` are the social merge boundary. **Cousins do
 not count toward Q43**: neither P4 nor A13 explicitly grants them progress credit.
 An initial +20 trust bonus is exported for the social system to consume once,

@@ -267,7 +267,7 @@ static void t7(void){
     assert(cp_stage_observe_v(&w,ob,1<<17,2)>0&&strstr(ob,"\"nests\":[{\"id\":3200,\"kind\":\"raider\"")&&strstr(ob,"\"state\":\"broken\""));
     free(ob);
     PASS("the nests are in the state JSON");
-    assert(CP_STAGE_SNAPSHOT_VERSION==22);
+    assert(CP_STAGE_SNAPSHOT_VERSION==24);
 }
 /* FL4 fixtures keep AI still to isolate the beats from wandering. */
 static void grazer(uint32_t seed){

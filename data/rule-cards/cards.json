@@ -1,0 +1,403 @@
+{
+ "format": "primigenia.rule-cards/1",
+ "note": "One card per decision rule (docs/briefs/rule-cards.md). text is copied from docs/decisions/register.json; a test keeps them equal. state: live (the stage shows the rule), differs (the game does something else: says), not_built (says).",
+ "cards": [
+  {
+   "rule": "A211.1",
+   "text": "The pack is up to 3 friends for the alpha; the 5-to-8 field cap of A185 and A186 applies only once the pack-roles plan ships after the alpha.",
+   "stage": "matrix:sm_002",
+   "look_for": "Three siblings follow you. Walk up to the Rondo, echo its song (M, then 1-3), bond it and press U: the slots are full, so a fourth friend only joins after you send one home. The pack never shows more than 3.",
+   "state": "live",
+   "probe": "pack_size",
+   "expect": 3,
+   "evidence": [
+    "core/include/cpore/world.h:369"
+   ]
+  },
+  {
+   "rule": "A211.2",
+   "text": "The creature-stage island is the procedural island primigenia (about 8.3 x 8.5 km, westerly wind, the closed valley in its centre); Star massif stays frozen as a test and reference island, the hand-drawn continent is dropped, and A83's open-valley layout applies only to Star massif.",
+   "stage": "none",
+   "look_for": "The game has no island called primigenia to open.",
+   "state": "not_built",
+   "says": "Game.island_choice() offers only greybox and star; the primigenia island exists only as data/islands/primigenia.island.draft.json (a draft).",
+   "evidence": [
+    "godot/game/game.gd",
+    "data/islands/primigenia.island.draft.json"
+   ]
+  },
+  {
+   "rule": "A211.3",
+   "text": "The flamethrower needs the fire gland plus the stomach oil gland (A90); the first quest keeps fire_gland alone until the oil gland exists in the game, then switches.",
+   "stage": "gallery:flamethrower",
+   "look_for": "The gallery card says NOT BUILT: no oil gland and no flamethrower move to try.",
+   "state": "not_built",
+   "says": "No stomach oil gland exists in core/ or godot/; it appears only as a planned row (oil_vomit, flamethrower A90) in data/combat-grid/attacks.json, both built=false.",
+   "evidence": [
+    "data/combat-grid/attacks.json"
+   ]
+  },
+  {
+   "rule": "A211.4",
+   "text": "In normal play the body is edited at a nest; edit_anywhere is a dev setting, off by default.",
+   "stage": "none",
+   "look_for": "Start a normal game and open the body editor away from any nest: it opens.",
+   "state": "differs",
+   "says": "edit_anywhere defaults to ON (settings table in godot/game/game.gd, the settings menu default in godot/ui/menu.gd, and godot/tests/ui_test.gd asserts it); the ring session forces it too. The rule wants it off by default, editing at a nest only.",
+   "evidence": [
+    "godot/game/game.gd",
+    "godot/ui/menu.gd",
+    "godot/tests/ui_test.gd"
+   ]
+  },
+  {
+   "rule": "A211.5",
+   "text": "Every new game starts with bite only, not only the first-loop mode; starter B stays the body, trimmed to legs, mouth and eyes.",
+   "stage": "none",
+   "look_for": "Start a new game outside first-loop mode and open the move slots: the full starter B kit is there, not bite only.",
+   "state": "differs",
+   "says": "The start body is picked by first-loop mode (Game.start_genome: e_first when settings.first_loop, b_runner otherwise). Nothing trims starter B to legs, mouth and eyes with bite only for every new game.",
+   "evidence": [
+    "godot/game/game.gd:385"
+   ]
+  },
+  {
+   "rule": "A211.6",
+   "text": "Three siblings follow at every hatch, the first included.",
+   "stage": "island:fast",
+   "look_for": "On the island, at the first hatch, three siblings stand with you and follow; their portraits show on the right. Start a second life (evolve): three again.",
+   "state": "live",
+   "evidence": [
+    "core/src/stage_world.c:968",
+    "core/src/stage_pack.c:110"
+   ]
+  },
+  {
+   "rule": "A211.7",
+   "text": "Globo carries the player along its route as a dangerous ride; it eats wild prey and the player's friends, not the player.",
+   "stage": "none",
+   "look_for": "There is no Globo to meet or ride.",
+   "state": "not_built",
+   "says": "No Globo creature or ride exists in core/ or godot/ (grep); it is only a planned creature row in data/combat-grid/creatures.json.",
+   "evidence": [
+    "data/combat-grid/creatures.json"
+   ]
+  },
+  {
+   "rule": "A211.8",
+   "text": "Giants are 6 to 8 old ones per seed (A204), never a progression gate; whether one guards the lasing crystal is open.",
+   "stage": "none",
+   "look_for": "There are no old ones to find on the island.",
+   "state": "not_built",
+   "says": "No old ones exist: core/ has only an unused reserved giant event (CP_STAGE_EV_GIANT_RESERVED, world.h) and the arena giant is a scaled stand-in (data/fight-matrix/standins.json).",
+   "evidence": [
+    "core/include/cpore/world.h:248",
+    "data/fight-matrix/standins.json"
+   ]
+  },
+  {
+   "rule": "A211.9",
+   "text": "Momentum damage applies only to charges and gallop strikes from the far band; close bites under face-off have none.",
+   "stage": "gallery:charge",
+   "look_for": "Card a: the dummy stands 14 m away. Press the attack from there: the charge runs in and hits harder (up to x1.35). Step in close and bite or charge from under 6 m: the hit has no momentum bonus.",
+   "state": "live",
+   "evidence": [
+    "core/src/combat.c:1530",
+    "core/src/combat.c:786",
+    "core/include/cpore/combat.h:350"
+   ]
+  },
+  {
+   "rule": "A211.10",
+   "text": "A basic far spit lob comes with the starting spit and is chosen by distance; a bigger spit gland upgrades its range and damage. The spray burst still needs a wide-mouth or cheek-pouch part.",
+   "stage": "gallery:spit",
+   "look_for": "Press the spit at 4 m and at 15 m: both throw the same kind of lob; there is no close jet.",
+   "state": "differs",
+   "says": "On the stage every spit is a lob thrown from up to 18 m in every band (combat.c move_reach, stage_mode and proj_spawn); the cobra jet only exists in arena duels. Flight time follows the distance (5 to 14 ticks). Range does not change with the spit gland (CB_SPIT_RANGE is one constant), so 'chosen by distance' and 'a bigger gland upgrades range' are not what the game does.",
+   "evidence": [
+    "core/src/combat.c:849",
+    "core/src/combat.c:1479",
+    "tests/test_spit.c"
+   ]
+  },
+  {
+   "rule": "A211.11",
+   "text": "The look is the A189 mix: painted trees, realistic ground and grass, creatures on the shared painted light; 'one look' does not mean realistic everywhere.",
+   "stage": "island:fast",
+   "look_for": "The painted trees, the realistic ground and grass, and the creatures lit by the same painted light. Judge it on the RTX only: software GL stills are not the look.",
+   "state": "live",
+   "evidence": [
+    "godot/game/game.gd:25"
+   ]
+  },
+  {
+   "rule": "A211.13",
+   "text": "Face-off speeds are walk 2, run 6, sprint 9 m/s with the stage speed multiplier 2.16 (CP_STAGE_GAME_K).",
+   "stage": "matrix:sm_001",
+   "look_for": "Walk (the arena's default), hold Shift to run, and watch the speeds: about 2 m/s walking, 6 running, 9 sprinting. The probe records the best speed C reports per gait.",
+   "state": "live",
+   "probe": "gait_speeds",
+   "expect": [
+    2,
+    6,
+    9
+   ],
+   "evidence": [
+    "tests/test_speeds.c",
+    "core/include/cpore/world.h:105"
+   ]
+  },
+  {
+   "rule": "A211.14",
+   "text": "The far spit lob reaches 18 m.",
+   "stage": "gallery:spit",
+   "look_for": "The dummy stands 14 m away. Spit from there: the lob lands. Walk back to about 18 m (surface to surface) and spit again: the probe shows the farthest lob thrown; beyond 18 m no lob is thrown.",
+   "state": "live",
+   "probe": "spit_gap_m",
+   "expect": 18,
+   "evidence": [
+    "core/include/cpore/combat.h:360",
+    "tests/test_spit.c"
+   ]
+  },
+  {
+   "rule": "A108.1",
+   "text": "Friends who defend you join the fight, can be hurt and can die; up to 3 friends.",
+   "stage": "matrix:fm_001",
+   "look_for": "Your two siblings join the fight against the scout, can be hurt and can fall. The pack never exceeds 3.",
+   "state": "live",
+   "evidence": [
+    "core/src/stage_pack.c",
+    "core/include/cpore/world.h:369"
+   ]
+  },
+  {
+   "rule": "A164.2",
+   "text": "Face-off combat replaces drifting fight movement: lock-on, both face each other, WASD relative to the enemy, three spacing bands (circle, strike, grapple).",
+   "stage": "matrix:fm_002",
+   "look_for": "Garfio and you lock on and face each other; WASD is relative to the foe; the spacing changes between far run-in, circle and strike. The probe says whether C runs the face-off rules.",
+   "state": "live",
+   "probe": "fo_on",
+   "expect": "yes",
+   "evidence": [
+    "core/src/combat.c:786",
+    "core/src/stage_world.c"
+   ]
+  },
+  {
+   "rule": "A164.5",
+   "text": "Attacks are committed (wind-up, lunge, recovery), dodge is a clear move, and leaving a fight means running out of lock range.",
+   "stage": "matrix:fm_002",
+   "look_for": "Attacks are committed: a visible wind-up, the lunge, then recovery. Q or E is a clear dodge hop. To leave the fight run away until the foe is out of lock range (24 m).",
+   "state": "live",
+   "evidence": [
+    "core/include/cpore/combat.h:331"
+   ]
+  },
+  {
+   "rule": "A62.1",
+   "text": "Dodge is a universal key that takes no slot.",
+   "stage": "matrix:fm_002",
+   "look_for": "Q and E dodge at any time with the four attack keys 1-4 filled: the dodge never takes a slot.",
+   "state": "live",
+   "evidence": [
+    "godot/devtools/arena/arena_scene.gd",
+    "core/include/cpore/combat.h:182"
+   ]
+  },
+  {
+   "rule": "A21.3",
+   "text": "The loadout has 4 slots on keys 1-4 chosen at the nest, with guard and dodge always available.",
+   "stage": "matrix:fm_002",
+   "look_for": "Keys 1-4 are the four slots; guard and dodge are always there. Choosing the slots at a nest is not in the arena; this checks the four slots and the always-on dodge only.",
+   "state": "live",
+   "probe": "loadout_slots",
+   "expect": 4,
+   "evidence": [
+    "core/include/cpore/combat.h:182"
+   ]
+  },
+  {
+   "rule": "A69.3",
+   "text": "Spit damage lands when the projectile arrives, not at a fixed tick.",
+   "stage": "gallery:spit",
+   "look_for": "Press the spit and watch the glob fly: the foe's health drops when it lands, not when you press.",
+   "state": "live",
+   "evidence": [
+    "core/src/combat.c:1462"
+   ]
+  },
+  {
+   "rule": "A72.5",
+   "text": "Projectiles lead moving targets.",
+   "stage": "gallery:spit",
+   "look_for": "Press V for run b (against a creature that moves): the lob lands where the foe is going, not where it was.",
+   "state": "live",
+   "evidence": [
+    "core/src/combat.c:1479"
+   ]
+  },
+  {
+   "rule": "A69.1",
+   "text": "The cobra jet is the starting acid spit; holding the key charges a glob.",
+   "stage": "gallery:spit",
+   "look_for": "Press the spit near and far: both throw a lob. Hold the key: a charged lob. No jet comes out.",
+   "state": "differs",
+   "says": "On the stage there is no cobra jet: every spit is a lob and the held key makes a charged lob (combat.c proj_spawn, stage_mode); the jet only exists in arena duels.",
+   "evidence": [
+    "core/src/combat.c:1479"
+   ]
+  },
+  {
+   "rule": "A72.3",
+   "text": "One spit button chooses by distance: close or mid cobra jet, far llama lob, galloping a parting shot.",
+   "stage": "gallery:spit",
+   "look_for": "Press the spit near and far: the same lob comes out at any distance.",
+   "state": "differs",
+   "says": "The spit button does not choose by distance on the stage: close, mid and far are all the lob (combat.c move_reach and proj_spawn under stage_mode).",
+   "evidence": [
+    "core/src/combat.c:849",
+    "core/src/combat.c:1479"
+   ]
+  },
+  {
+   "rule": "A203.1",
+   "text": "A fight has up to 4 wild foes against the player and 3 friends, with at most 2 foes winding up on the player at once, at least 0.4 s apart.",
+   "stage": "none",
+   "look_for": "There is no fight to open: more than one wild foe cannot be staged.",
+   "state": "differs",
+   "says": "A fight takes one wild fighter (stage_world.c fight()); every scenario with 2 to 4 wild foes is marked needs_c in data/fight-matrix/scenarios.json and is not played.",
+   "evidence": [
+    "data/fight-matrix/scenarios.json"
+   ]
+  },
+  {
+   "rule": "A188.2",
+   "text": "The starter alone beats Garfio about 45-50 % of the time and with one friend about 75 %.",
+   "stage": "matrix:fm_002",
+   "look_for": "Fight Garfio alone, then with one friend (matrix si_003, a stand-in friend), a few times each and count.",
+   "state": "differs",
+   "says": "The pre-pass measures alone vs Garfio at 0 % (masher), 0 % (decent), 40 % (skilled) and with one friend 60 / 95 / 95 % (docs/evidence/fight-matrix/prepass.json); the rule wants about 45-50 % alone and 75 % with one friend.",
+   "evidence": [
+    "docs/evidence/fight-matrix/prepass.json"
+   ]
+  },
+  {
+   "rule": "A192.1",
+   "text": "The creature has a voice of real pitched notes; Tab toggles song mode and keys play notes.",
+   "stage": "matrix:sm_001",
+   "look_for": "The Rondo is ahead. Press M for song mode (in this deck Tab walks the cards; in the game Tab is song mode), then 1, 2, 3 play do, mi, sol.",
+   "state": "live",
+   "evidence": [
+    "core/src/stage_song.c"
+   ]
+  },
+  {
+   "rule": "A192.3",
+   "text": "Vocal organs set how many notes the creature has; the starter has 3.",
+   "stage": "matrix:sm_001",
+   "look_for": "In song mode only three notes answer: keys 1, 2 and 3 (do, mi, sol).",
+   "state": "live",
+   "evidence": [
+    "godot/devtools/arena/arena_scene.gd:35"
+   ]
+  },
+  {
+   "rule": "A82.3",
+   "text": "Walking is a patient approach, sprinting scares, and standing builds trust slowly.",
+   "stage": "matrix:sm_001",
+   "look_for": "Walk up to the Rondo: it stays and trust builds slowly (watch the bar). Hold Shift and run at it: it is scared and refuses (the header says refused: scared).",
+   "state": "live",
+   "evidence": [
+    "godot/devtools/arena/arena_scene.gd"
+   ]
+  },
+  {
+   "rule": "A137.2",
+   "text": "Recruits use 3 shared slots on the right, for own species and strangers alike.",
+   "stage": "matrix:sm_002",
+   "look_for": "The right side shows 3 shared slots for the pack, filled by siblings and a recruited stranger alike.",
+   "state": "live",
+   "evidence": [
+    "godot/ui/pack_slots.gd",
+    "core/include/cpore/world.h:369"
+   ]
+  },
+  {
+   "rule": "A137.4",
+   "text": "The player can disband recruits at will.",
+   "stage": "matrix:sm_002",
+   "look_for": "With the slots full, send one sibling home: it trots to the nest stone and the slot frees.",
+   "state": "live",
+   "evidence": [
+    "godot/devtools/arena/arena_scene.gd"
+   ]
+  },
+  {
+   "rule": "A85.2",
+   "text": "Cryo moves: ice spike (slowing projectile), frost breath (slowing cone that freezes for about 1.5 s if the target stays in it), ice bridge (a water path lasting about 20 s), frost armour (level 2).",
+   "stage": "gallery:frost_breath",
+   "look_for": "The gallery card says NOT BUILT: nothing to try.",
+   "state": "not_built",
+   "says": "No move exists for cryo moves (ice spike, frost breath, ice bridge): the gallery row frost_breath has built=false and no stand-in (data/combat-grid/attacks.json).",
+   "evidence": [
+    "data/combat-grid/attacks.json"
+   ]
+  },
+  {
+   "rule": "A89.1",
+   "text": "The stomach oil gland spits a short close arc that slows the target and marks it soaked for about 8 s; a miss leaves an oil puddle.",
+   "stage": "gallery:oil_vomit",
+   "look_for": "The gallery card says NOT BUILT: nothing to try.",
+   "state": "not_built",
+   "says": "No move exists for the stomach oil gland spit: the gallery row oil_vomit has built=false and no stand-in (data/combat-grid/attacks.json).",
+   "evidence": [
+    "data/combat-grid/attacks.json"
+   ]
+  },
+  {
+   "rule": "A90.1",
+   "text": "The flamethrower is not its own organ: it needs the fire gland plus the stomach oil gland, learned from a clue at the volcano, and costs oil and fire charge.",
+   "stage": "gallery:flamethrower",
+   "look_for": "The gallery card says NOT BUILT: nothing to try.",
+   "state": "not_built",
+   "says": "No move exists for the flamethrower with its fire and oil glands: the gallery row flamethrower has built=false and no stand-in (data/combat-grid/attacks.json).",
+   "evidence": [
+    "data/combat-grid/attacks.json"
+   ]
+  },
+  {
+   "rule": "A124.2",
+   "text": "Venom comes in levels I, II and III, each more fatal, as limited damage over time.",
+   "stage": "gallery:venom_sting",
+   "look_for": "The gallery card says NOT BUILT: nothing to try.",
+   "state": "not_built",
+   "says": "No move exists for venom levels I to III: the gallery row venom_sting has built=false and no stand-in (data/combat-grid/attacks.json).",
+   "evidence": [
+    "data/combat-grid/attacks.json"
+   ]
+  },
+  {
+   "rule": "A128.1",
+   "text": "The giant worm hunts and can eat you; you are not supposed to kill it but you can.",
+   "stage": "gallery:swallow",
+   "look_for": "The gallery card says NOT BUILT: nothing to try.",
+   "state": "not_built",
+   "says": "No move exists for the giant worm that swallows you: the gallery row swallow has built=false and no stand-in (data/combat-grid/attacks.json).",
+   "evidence": [
+    "data/combat-grid/attacks.json"
+   ]
+  },
+  {
+   "rule": "A132.1",
+   "text": "Giant balloon creatures attack from above and pick up creatures with long tentacles.",
+   "stage": "gallery:tentacle_lift",
+   "look_for": "The gallery card says NOT BUILT: nothing to try.",
+   "state": "not_built",
+   "says": "No move exists for the giant balloon creature with its lifting tentacles: the gallery row tentacle_lift has built=false and no stand-in (data/combat-grid/attacks.json).",
+   "evidence": [
+    "data/combat-grid/attacks.json"
+   ]
+  }
+ ]
+}

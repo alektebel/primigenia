@@ -5,6 +5,7 @@ extends Node
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
 const LoadingScene := preload("res://game/loading/loading_screen.tscn")
 const Scenario := preload("res://devtools/scenario.gd")
+const ShipCheck := preload("res://game/ship_check.gd")
 
 # `--scenario <name>` (or --scenario=<name>) after "--": a scenario under res://scenarios/, user://scenarios/, or a path.
 func _scenario_arg() -> String:
@@ -26,6 +27,10 @@ func _next() -> void:
 	Game.goto_island()
 
 func _ready() -> void:
+	# `--ship-check` after "--": the build determinism self-check (SHIP-1), prints one SHIP_CHECK line and quits.
+	if "--ship-check" in OS.get_cmdline_user_args():
+		get_tree().quit(ShipCheck.run())
+		return
 	# `--cell` after "--": straight into the cell stage, no terrain (tests and evidence).
 	if "--cell" in OS.get_cmdline_user_args():
 		Game.goto_cell.call_deferred()
@@ -34,6 +39,11 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--arena="):
 			Game.goto_arena.call_deferred(a.substr(8))
+			return
+	# `--zoo-case=<body>:<course>` after "--": live replay of one movement-eval case (devtools/zoo/motion_replay.gd)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--zoo-case="):
+			get_tree().change_scene_to_file.call_deferred("res://devtools/zoo/motion_replay.tscn")
 			return
 	var sc_name := _scenario_arg()
 	if "--fast" in OS.get_cmdline_user_args() and sc_name == "":
