@@ -21,6 +21,9 @@ const PECK_JAB_REACH := 1.8         # CB_PECK_JAB_REACH
 const PECK_JAB_K := 0.5             # CB_PECK_JAB_K
 const KB_TIME := 0.15               # starting value: the pushback is spread over this time
 const SIZE_HP := {"small": 0.6, "medium": 1.0, "large": 1.8}   # starting values
+const UNDER_HITS := ["stomp"]       # starting value: the moves that reach a blob that is underground / under water (a circle that shakes the ground)
+const SAFE_DROP := 2.0              # flight_test.gd SAFE_DROP: metres of fall that cost nothing
+const DAMAGE_PER_M := 6.0           # flight_test.gd DAMAGE_PER_M: hp per metre of fall above SAFE_DROP (placeholder there too)
 
 var data
 var tuning
@@ -39,7 +42,7 @@ var player = null
 var player_ctrl := {}               # the player's controls this tick (keys, or a bot), consumed by step()
 var events: Array = []              # {type, ...}: read by the view and the HUD, cleared by clear_events()
 var fight := {"state": "on", "t": 0.0, "since_end": 0.0, "count": 0, "ttk": -1.0}
-var config := {"player_kit": "biter", "player_size": "medium", "foe_kit": "bite_only", "foe_brain": "brawler", "foe_size": "medium", "n_foes": 1, "n_friends": 0}
+var config := {"player_kit": "biter", "player_size": "medium", "foe_kit": "bite_only", "foe_brain": "brawler", "foe_size": "medium", "n_foes": 1, "n_friends": 0, "foe_mode": "ground"}
 var totals := {"hits_given": 0, "hits_taken": 0}
 var auto_reset := true
 var dt := 1.0 / 60.0                # the step length of the last step() (plug-ins read it)
@@ -79,8 +82,71 @@ func spawn(team: String, kit_id: String, size: String, brain_id: String, at: Vec
 	b.name = {"player": "you", "foe": "foe", "friend": "friend"}[team]
 	set_kit(b, kit_id)
 	set_brain(b, brain_id)
+	if team == "foe" and registry != null:
+		b.mode = registry.get_item("modes", str(config.foe_mode))
 	blobs.append(b)
 	return b
+
+# ---- movement modes (one per blob: yours is `mode`, a foe's is its own) ---------------------------------------------------
+
+func mode_of(b):
+	return b.mode if b.mode != null else mode
+
+## Calls an optional function of a mode (a plug-in written for stage 1 has only title, can_start and move).
+func mcall(md, fn: String, args: Array = [], dflt = null):
+	return md.callv(fn, args) if md != null and md.has_method(fn) else dflt
+
+## Puts `b` in the mode `id` (leaves the old one, enters the new: a mode may move the blob to its place in the arena).
+func set_mode(b, id: String) -> void:
+	var m = registry.get_item("modes", id) if registry != null else null
+	if m == null:
+		return
+	var old = mode_of(b)
+	if old != null:
+		mcall(old, "exit", [self, b])
+	if b.team == "foe":
+		b.mode = m
+	elif b == player:
+		mode = m
+	else:
+		b.mode = m
+	b.z = 0.0
+	b.vz = 0.0
+	b.under = false
+	b.bank = 0.0
+	b.ms = {}
+	mcall(m, "enter", [self, b])
+
+## Sets the mode of your blob (and your friends) or of the foes; the foes' mode is kept in config for the next restart.
+func set_player_mode(id: String) -> void:
+	var m = registry.get_item("modes", id)
+	if m == null:
+		return
+	for b in blobs:
+		if b.team != "foe":
+			set_mode(b, id)
+	mode = m
+
+func set_foe_mode(id: String) -> void:
+	if registry.get_item("modes", id) == null:
+		return
+	config.foe_mode = id
+	var i := 0
+	for b in blobs:
+		if b.team == "foe":
+			set_mode(b, id)
+			var slot: int = i
+			i += 1
+			b.ms["slot"] = slot
+
+func enter_all_modes() -> void:
+	var i := 0
+	for b in blobs:
+		b.ms = {}
+		if b.team == "foe":
+			b.ms["slot"] = i
+			i += 1
+		mcall(mode_of(b), "enter", [self, b])
 
 func set_kit(b, kit_id: String) -> void:
 	b.kit_id = kit_id
@@ -112,6 +178,7 @@ func reset_fight() -> void:
 	if style != null:
 		for b in blobs:
 			style.reset(self, b)
+	enter_all_modes()
 
 func add_foe() -> void:
 	if int(config.n_foes) < 4:
@@ -141,6 +208,9 @@ func _add_one(team: String) -> void:
 		g.name = "friend"
 	if style != null:
 		style.reset(self, blobs[blobs.size() - 1])
+	var nb = blobs[blobs.size() - 1]
+	nb.ms = {"slot": int(config.n_foes) - 1} if team == "foe" else {}
+	mcall(mode_of(nb), "enter", [self, nb])
 
 func apply_foe_config() -> void:
 	for b in blobs:
@@ -170,10 +240,16 @@ func gap(a, b) -> float:
 func cs(a, b) -> float:
 	return a.pos.distance_to(b.pos) - b.r
 
+## A blob that is underground or under water is not seen by foes (unless dig.foe_sees = 1).
+func hidden(o) -> bool:
+	return o.under and tuning.get_i("dig.foe_sees") == 0
+
 func nearest_enemy(b, max_gap: float = 1e9):
 	var best = null
 	var bd := max_gap
 	for o in enemies_of(b):
+		if hidden(o):
+			continue
 		var g := gap(b, o)
 		if g < bd:
 			bd = g
@@ -244,6 +320,13 @@ func _step_blob(b, dt: float, ctrl_player: Dictionary) -> void:
 	else:
 		ctrl = {}
 	var it: Dictionary = style.intent(self, b, ctrl) if style != null else {}
+	var md = mode_of(b)
+	it["ctrl"] = ctrl
+	mcall(md, "adjust_intent", [self, b, ctrl, it])
+	if b.carried_by >= 0:
+		_carried(b)
+		b.ground_y = Arena.ground_y(b.pos.x, b.pos.y)
+		return
 	if b.controllable():
 		_requests(b, it)
 	_pending(b, dt)
@@ -251,6 +334,17 @@ func _step_blob(b, dt: float, ctrl_player: Dictionary) -> void:
 	_turn(b, it, dt)
 	_combat(b, dt)
 	b.ground_y = Arena.ground_y(b.pos.x, b.pos.y)
+
+## A small foe dragged by a flyer's swoop_grab: it follows the flyer until the move ends.
+func _carried(b) -> void:
+	var c = blob_by_id(b.carried_by)
+	if c == null or not c.alive or c.move != "swoop_grab" or c.phase != Blob.PH_ACTIVE:
+		b.carried_by = -1
+		b.z = 0.0
+		b.down = maxf(b.down, 0.5)
+		return
+	b.vel = Vector2.ZERO
+	cancel_move(b)
 
 func _timers(b, dt: float) -> void:
 	for k in b.cd.keys():
@@ -292,6 +386,10 @@ func _die(b, killer_id: int) -> void:
 	b.phase = Blob.PH_IDLE
 	b.vel = Vector2.ZERO
 	b.dash_t = 0.0
+	b.z = 0.0
+	b.vz = 0.0
+	b.under = false
+	b.carried_by = -1
 	events.append({"type": "death", "id": b.id, "killer": killer_id, "t": time})
 
 # ---- requests (fire, dodge, dash) -----------------------------------------------------------------------------------
@@ -344,12 +442,42 @@ func can_start(b, id: String) -> String:
 		return "cooldown %.1f s" % float(b.cd[id])
 	if style != null and not style.allows(id):
 		return "%s has no %s" % [style.id, id]
-	if mode != null:
-		var w: String = mode.can_start(self, b, m)
+	var why_lab := _lab_needs(b, m)
+	if why_lab != "":
+		return why_lab
+	var md = mode_of(b)
+	if md != null:
+		var w: String = md.can_start(self, b, m)
 		if w != "":
 			return w
 	if tuning.get_i("global.stamina_on") == 1 and b.stamina < float(m.stamina):
 		return "no stamina"
+	return ""
+
+## The generic needs a move row may name in its `lab` block: `min_z` (metres of height), `mode` (a mode id or a list), `state` ("under", "wall", "water").
+func _lab_needs(b, m: Dictionary) -> String:
+	var lab: Dictionary = m.get("lab", {})
+	if lab.is_empty():
+		return ""
+	if lab.has("mode"):
+		var want = lab.mode
+		var ids: Array = want if want is Array else [want]
+		if mode_of(b).id not in ids:
+			return "needs %s mode (M)" % " or ".join(ids)
+	if lab.has("min_z") and b.z < float(lab.min_z):
+		return "needs height (%d m)" % int(lab.min_z)
+	match str(lab.get("state", "")):
+		"under":
+			if not b.under:
+				return "dig in first (X)"
+		"wall":
+			if not bool(b.ms.get("wall", false)):
+				return "needs a wall (walk into it, Space)"
+		"water":
+			if not Arena.in_water(b.pos):
+				return "needs water"
+			if Arena.POND[2] - b.pos.distance_to(Vector2(Arena.POND[0], Arena.POND[1])) > tuning.get_f("swim.edge_m"):
+				return "go to the water's edge"
 	return ""
 
 func start_move(b, id: String, opts: Dictionary = {}) -> bool:
@@ -366,6 +494,7 @@ func start_move(b, id: String, opts: Dictionary = {}) -> bool:
 			snap.arc = maxf(snap.arc, 1.0)
 			snap.flags = []
 			snap.jab = true
+	snap.z0 = b.z
 	b.move = id
 	b.mv = snap
 	b.phase = Blob.PH_WINDUP
@@ -383,6 +512,7 @@ func start_move(b, id: String, opts: Dictionary = {}) -> bool:
 		b.since_spend = 0.0
 	if style != null:
 		style.on_start(self, b, id)
+	mcall(mode_of(b), "on_start", [self, b, id, snap])
 	return true
 
 func _snapshot(m: Dictionary) -> Dictionary:
@@ -391,10 +521,10 @@ func _snapshot(m: Dictionary) -> Dictionary:
 			"active_s": maxf(float(m.active), 0.5) * TICK, "rec_s": float(m.recovery) * TICK, "reach": float(m.reach), "arc": float(m.arc),
 			"damage": float(m.damage), "status": str(m.status), "status_ticks": int(m.status_ticks), "lunge": 0.0,
 			"proj_speed": float(lab.get("proj_speed", 12.0)), "proj_count": int(lab.get("proj_count", 1)), "proj_spread": float(lab.get("proj_spread", 0.0)),
-			"jab": false}
+			"jab": false, "lab": lab.duplicate(), "z0": 0.0, "zA": 0.0}
 
 func start_dash(b, dirv: Vector2) -> bool:
-	if b.dash_t > 0.0 or b.dash_cd > 0.0 or not b.controllable() or b.move != "":
+	if b.dash_t > 0.0 or b.dash_cd > 0.0 or not b.controllable() or b.move != "" or not mcall(mode_of(b), "dash_ok", [self, b], true):
 		return false
 	b.dash_dir = dirv.normalized()
 	b.dash_t = tuning.get_f("melee.dash_s")
@@ -404,6 +534,7 @@ func start_dash(b, dirv: Vector2) -> bool:
 	return true
 
 func cancel_move(b) -> void:
+	b.ms.erase("carry")
 	b.move = ""
 	b.phase = Blob.PH_IDLE
 	b.t = 0.0
@@ -423,7 +554,7 @@ func _move(b, it: Dictionary, dt: float) -> void:
 		b.vel = b.retreat_dir * (tuning.get_f("duel.retreat_m") / 0.4)
 		_advance(b, b.vel * dt)
 		return
-	var dashing: bool = b.move != "" and b.phase == Blob.PH_ACTIVE and b.mv.kind in ["dash", "dodge"]
+	var dashing: bool = b.move != "" and b.phase == Blob.PH_ACTIVE and b.mv.kind in ["dash", "dodge", "drop"]
 	if dashing:
 		return                              # _combat moves the body
 	var w := it
@@ -433,8 +564,9 @@ func _move(b, it: Dictionary, dt: float) -> void:
 			w = {"move": (b.pos - src.pos).normalized(), "gait": 1, "move_k": 1.0}
 	elif not b.controllable():
 		w = {"move": Vector2.ZERO, "gait": 0, "move_k": 0.0}
-	if mode != null:
-		mode.move(self, b, w, dt)
+	var md = mode_of(b)
+	if md != null:
+		md.move(self, b, w, dt)
 	if b.kb != Vector2.ZERO:
 		_advance(b, b.kb * dt)
 
@@ -442,9 +574,11 @@ func _advance(b, delta: Vector2) -> void:
 	b.pos += delta
 
 func _turn(b, it: Dictionary, dt: float) -> void:
-	if b.move != "" and b.phase == Blob.PH_ACTIVE and b.mv.kind in ["dash", "dodge"]:
+	if b.move != "" and b.phase == Blob.PH_ACTIVE and b.mv.kind in ["dash", "dodge", "drop"]:
 		return
 	if b.dash_t > 0.0 or not b.controllable():
+		return
+	if mcall(mode_of(b), "turn", [self, b, it, dt], false):
 		return
 	var want = it.get("face", null)
 	if want == null:
@@ -486,10 +620,24 @@ func _combat(b, dt: float) -> void:
 
 func _enter_active(b) -> void:
 	var m: Dictionary = b.mv
+	m.zA = b.z
+	if m.lab.get("surface", false):                    # ambush: the mound opens, the blob is above ground for the hit
+		b.under = false
+		b.ms["under_t"] = 0.0
 	if m.kind == "projectile":
 		_spawn_projectiles(b)
 	elif m.kind == "dash":
-		b.dir = b.fwd()
+		if not bool(m.lab.get("keep_dir", false)):
+			b.dir = b.fwd()
+	elif m.kind == "drop":
+		b.vz = 0.0
+
+## Can `att` reach `e` with the move row `m` right now? Height gate (cones, circles and dashes reach only within global.reach_h of the attacker's
+## height) and the underground rule (only UNDER_HITS reach a blob that is dug in).
+func can_hit(att, e, m: Dictionary) -> bool:
+	if e.under and str(m.id) not in UNDER_HITS:
+		return false
+	return absf(att.z - e.z) <= tuning.get_f("global.reach_h")
 
 func _active_step(b, dt: float) -> void:
 	var m: Dictionary = b.mv
@@ -502,6 +650,46 @@ func _active_step(b, dt: float) -> void:
 			_dash_step(b, dt, true)
 		"dodge":
 			_dash_step(b, dt, false)
+		"drop":
+			_drop_step(b, dt)
+
+func _drop_step(b, dt: float) -> void:
+	var m: Dictionary = b.mv
+	var g: float = tuning.get_f("global.gravity")
+	b.vz -= g * dt
+	b.z += b.vz * dt
+	var floor_z := maxf(Arena.branch_top(b.pos, minf(b.z + 0.05, float(m.zA) - 0.3), 0.0), 0.0)     # not the branch it started on
+	if b.z <= floor_z:
+		var lost: float = m.zA - floor_z
+		b.z = floor_z
+		b.vz = 0.0
+		var mm := m.duplicate()
+		mm.damage = float(m.damage) + float(m.lab.get("dmg_per_m", 0.0)) * maxf(lost, 0.0)
+		mm.height_lost = lost
+		for e in enemies_of(b):
+			if e.under or absf(e.z - floor_z) > tuning.get_f("global.reach_h"):
+				continue
+			if Shapes.in_cone(b.pos, b.yaw, m.reach, TAU, e.pos, e.r, tuning.get_f("global.lateral_slack")):
+				resolve_hit(b, e, mm, 1.0, false)
+		if lost > SAFE_DROP:
+			land_hurt(b, lost, false)
+		b.phase = Blob.PH_RECOVERY
+		b.t = 0.0
+		events.append({"type": "land", "id": b.id, "pos": b.pos, "t": time})
+
+## A fall: hp lost above SAFE_DROP at DAMAGE_PER_M (flight_test.gd, placeholders there too), `slip` adds a short knockdown.
+func land_hurt(b, height: float, slip: bool) -> void:
+	var over: float = maxf(0.0, height - SAFE_DROP) * tuning.get_f("global.fall_dmg_per_m")
+	if over > 0.0:
+		b.hp -= over
+		b.flash = 0.12
+		b.hits_taken += 1
+		events.append({"type": "hit", "att": b.id, "def": b.id, "dmg": over, "effect": "fall", "move": "fall", "pos": b.pos, "t": time})
+		if b.hp <= 0.0 and b.alive:
+			_die(b, -1)
+	if slip or over > 0.0:
+		b.down = maxf(b.down, 0.5)
+		cancel_move(b)
 
 func _melee_hits(b) -> void:
 	var m: Dictionary = b.mv
@@ -511,7 +699,7 @@ func _melee_hits(b) -> void:
 	for e in enemies_of(b):
 		if b.hit_set.has(e.id):
 			continue
-		if Shapes.in_cone(b.pos, b.yaw, m.reach, m.arc, e.pos, e.r, slack, m.kind == "back_cone"):
+		if can_hit(b, e, m) and Shapes.in_cone(b.pos, b.yaw, m.reach, m.arc, e.pos, e.r, slack, m.kind == "back_cone"):
 			cands.append(e)
 	if cands.is_empty():
 		return
@@ -532,37 +720,104 @@ func _dash_step(b, dt: float, hits: bool) -> void:
 		return
 	var dv: Vector2 = b.dir
 	var np: Vector2 = b.pos + dv * step_len
-	for r in Arena.rocks():
-		if np.distance_to(r.pos) < r.r + b.r:
-			b.travelled = m.reach                       # a rock stops the run
-			return
+	if b.z < 2.6:
+		for r in Arena.rocks():
+			if np.distance_to(r.pos) < r.r + b.r:
+				b.travelled = m.reach                       # a rock stops the run
+				return
 	b.pos = np
 	b.vel = dv * speed
 	b.travelled += step_len
+	var lab: Dictionary = m.lab
+	var slope := float(lab.get("slope", 0.0))
+	if slope > 0.0:                                         # a stoop or a leap: height is lost along the line
+		b.z = maxf(0.0, float(m.zA) - b.travelled * slope)
+	if lab.get("swoop", false):
+		b.z = move_toward(b.z, tuning.get_f("fly.swoop_z"), 12.0 * dt)
+	if b.carried_by < 0 and b.ms.has("carry"):
+		_swoop_carry(b)
 	if hits:
 		var cg = tuning.get_f("global.contact_gap")
 		var best = null
 		var bg := 1e9
 		for e in enemies_of(b):
 			var g := gap(b, e)
-			if g <= cg and g < bg and not b.hit_set.has(e.id):
+			if g <= cg and g < bg and not b.hit_set.has(e.id) and can_hit(b, e, m):
 				best = e
 				bg = g
 		if best != null:
 			b.hit_set[best.id] = true
-			resolve_hit(b, best, m, 1.0, false)
+			var mm: Dictionary = m
+			if float(lab.get("dmg_per_m", 0.0)) > 0.0:
+				mm = m.duplicate()
+				mm.height_lost = maxf(0.0, float(m.zA) - b.z)
+				mm.damage = float(m.damage) + float(lab.dmg_per_m) * mm.height_lost
+			resolve_hit(b, best, mm, 1.0, false)
+			if lab.get("swoop", false) and best.size == "small" and best.alive:
+				best.carried_by = b.id                       # a small foe is dragged along until the pass ends
+				best.z = b.z
+				b.ms["carry"] = best.id
+				cancel_move(best)
+				return
 			b.phase = Blob.PH_RECOVERY                  # a dash ends on contact
 			b.t = 0.0
 			b.vel = Vector2.ZERO
+	if slope > 0.0 and b.z <= 0.0 and b.phase == Blob.PH_ACTIVE:
+		b.ms["fly"] = false                              # on the ground again: the rest is recovery, exposed
+		b.ms["wall"] = false
+		b.phase = Blob.PH_RECOVERY
+		b.t = 0.0
+		b.vel = Vector2.ZERO
+
+func _swoop_carry(b) -> void:
+	var e = blob_by_id(int(b.ms.carry))
+	if e == null or not e.alive or e.carried_by != b.id:
+		b.ms.erase("carry")
+		return
+	e.pos = b.pos + b.dir * (b.r + e.r + 0.05)
+	e.z = b.z
+
+## The foe nearest to the line of fire (within about 30 degrees and the move's reach + 2 m) that is not hidden: what a shot is aimed at in height.
+func _aim_target(b, m: Dictionary):
+	var best = null
+	var bd := 1e9
+	for e in enemies_of(b):
+		if hidden(e):
+			continue
+		var d: Vector2 = e.pos - b.pos
+		var l := d.length()
+		if l > float(m.reach) + b.r + 2.0:
+			continue
+		if absf(Shapes.angle_diff(b.yaw, atan2(d.x, d.y))) > 0.5:
+			continue
+		if l < bd:
+			bd = l
+			best = e
+	return best
 
 func _spawn_projectiles(b) -> void:
 	var m: Dictionary = b.mv
 	var n := int(m.proj_count)
+	var y0: float = b.z + b.height() * 0.45
+	var yaw: float = b.yaw
+	var vy := 0.0                                   # metres of height per metre travelled
+	var tgt = _aim_target(b, m)
+	if tgt != null and (tgt.z > 0.5 or b.z > 0.5):
+		var aim: Vector2 = tgt.pos
+		if tgt.z > 0.5 and tuning.get_i("global.proj_lead") == 1:     # lead a flyer: where it will be when the ball arrives (two passes)
+			for i in 2:
+				var tt: float = aim.distance_to(b.pos) / maxf(float(m.proj_speed), 1.0)
+				aim = tgt.pos + tgt.vel * tt
+		var dd: Vector2 = aim - b.pos
+		yaw = atan2(dd.x, dd.y)
+		vy = (tgt.z + tgt.height() * 0.5 - y0) / maxf(dd.length(), 0.5)
+	elif b.z > 0.5:
+		vy = -y0 / (float(m.reach) * 0.7)           # fired from the air at nothing: it comes down to the ground at 70 % of its range
 	for i in n:
-		var a: float = b.yaw + float(m.proj_spread) * (float(i) - float(n - 1) * 0.5)
+		var a: float = yaw + float(m.proj_spread) * (float(i) - float(n - 1) * 0.5)
 		var d := Shapes.dir_of(a)
 		projs.append({"pos": b.pos + d * (b.r + 0.1), "dir": d, "speed": m.proj_speed, "left": m.reach + b.r, "owner": b.id, "mv": m, "dmg_k": 1.0 / float(n),
-				"y": 0.0, "age": 0.0})
+				"y": y0, "vy": vy, "age": 0.0})
 
 func _step_projectiles(dt: float) -> void:
 	var keep: Array = []
@@ -571,16 +826,22 @@ func _step_projectiles(dt: float) -> void:
 		var owner = blob_by_id(p.owner)
 		var step_len: float = minf(p.speed * dt, p.left)
 		var np: Vector2 = p.pos + p.dir * step_len
+		var ny: float = p.y + p.vy * step_len
 		var dead = p.left <= 0.0
-		if Arena.line_blocked(p.pos, np):
+		if Arena.line_blocked(p.pos, np) and p.y < 2.5:
 			dead = true
+		if ny <= 0.0:
+			dead = true                                 # it hit the ground
 		if not dead and owner != null:
 			for e in enemies_of(owner):
+				if e.under or ny < e.z - pr or ny > e.z + e.height() + pr:
+					continue
 				if Shapes.seg_dist(e.pos, p.pos, np) < e.r + pr:
 					resolve_hit(owner, e, p.mv, p.dmg_k, true)
 					dead = true
 					break
 		p.pos = np
+		p.y = ny
 		p.left -= step_len
 		p.age += dt
 		if not dead and p.left > 0.0:
@@ -699,6 +960,7 @@ func resolve_hit(att, d, m: Dictionary, dmg_k: float, proj: bool) -> Dictionary:
 		if d.team != "foe" and att.team == "foe":
 			totals.hits_taken += 1
 		_pushback(att, d)
+		mcall(mode_of(d), "on_hit", [self, d, att, dmg])
 		var hp_ms = tuning.get_f("global.hit_pause_ms")
 		if hp_ms > 0.0:
 			freeze = maxf(freeze, hp_ms / 1000.0)
@@ -756,7 +1018,9 @@ func _collide(dt: float) -> void:
 				continue
 			for j in range(i + 1, blobs.size()):
 				var c = blobs[j]
-				if not c.alive:
+				if not c.alive or a.under or c.under or c.carried_by == a.id or a.carried_by == c.id:
+					continue
+				if absf(a.z - c.z) > 1.6:                # a flyer over your head, a blob on a branch above you: no contact
 					continue
 				var d: Vector2 = c.pos - a.pos
 				var l := d.length()
@@ -767,15 +1031,23 @@ func _collide(dt: float) -> void:
 					c.pos += push
 				elif l <= 0.0001:
 					c.pos += Vector2(0.01, 0)
-			for rk in rocks:
-				var dr: Vector2 = a.pos - rk.pos
-				var lr := dr.length()
-				var mr: float = a.r + rk.r
-				if lr < mr:
-					a.pos = rk.pos + (dr / maxf(lr, 0.0001)) * mr
+			if a.z < 2.5 and not a.under:
+				for rk in rocks:
+					var dr: Vector2 = a.pos - rk.pos
+					var lr := dr.length()
+					var mr: float = a.r + rk.r
+					if lr < mr:
+						a.pos = rk.pos + (dr / maxf(lr, 0.0001)) * mr
+			if a.z < Arena.TREE_H and not a.under:             # the trunk of the canopy tree
+				var dt2: Vector2 = a.pos - Arena.TREE_POS
+				var lt := dt2.length()
+				if lt < Arena.TREE_R + a.r:
+					a.pos = Arena.TREE_POS + (dt2 / maxf(lt, 0.0001)) * (Arena.TREE_R + a.r)
 			var lim = Arena.HALF - a.r
 			a.pos.x = clampf(a.pos.x, -lim, lim)
 			a.pos.y = clampf(a.pos.y, -lim, lim)
+			if bool(a.ms.get("wall", false)):
+				a.pos.y = Arena.WALL_Z - a.r - 0.05
 
 func _check_fight(dt: float) -> void:
 	if fight.state == "on":

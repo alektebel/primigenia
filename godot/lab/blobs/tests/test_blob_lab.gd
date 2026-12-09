@@ -81,7 +81,7 @@ func _registry(t) -> void:
 	t.check(reg.get_item("bonds", "example") != null, "the empty bond example is registered")
 	var d = made.data
 	t.eq(d.errors.size(), 0, "the data files parse: %s" % str(d.errors))
-	t.eq(d.moves.size(), 15, "moves.json holds the 15 moves of the game table")
+	t.eq(d.moves.values().filter(func(r): return r.has("source_line")).size(), 15, "moves.json holds the 15 moves of the game table (stage 2 adds its own rows in moves/, without a source line)")
 	for m in ALL_MOVES:
 		t.check(d.moves.has(m), "move %s is in the table" % m)
 	for k in SHIPPED_KITS + ["custom"]:

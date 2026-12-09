@@ -8,6 +8,7 @@ const Sim := preload("res://lab/blobs/core/sim.gd")
 
 const STYLE_ORDER := ["duel", "melee", "target", "softlock"]      # F1..F4
 const BRAIN_ORDER := ["dummy", "brawler", "skirmisher", "ranged", "coward"]
+const MODE_ORDER := ["ground", "fly", "canopy", "dig", "swim", "climb"]      # M cycles in this order, then any other mode file
 const KIT_ORDER := ["bite_only", "biter", "charger", "spitter", "tail", "fire", "custom"]
 
 static func make(style_id := "melee", player_kit := "biter", mode_id := "ground", seed_value := 1, foe_kit := "bite_only", foe_brain := "brawler", n_foes := 1) -> Dictionary:

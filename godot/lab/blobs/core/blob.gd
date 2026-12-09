@@ -27,6 +27,13 @@ var kb := Vector2.ZERO       # pushback velocity (decays over kb_t)
 var kb_t := 0.0
 var yaw := 0.0               # atan2(x, z): facing = (sin, cos)
 var ground_y := 0.0
+var z := 0.0                 # height above the ground (m): flying, on a branch, on a wall. 0 = on the ground
+var vz := 0.0                # vertical speed (m/s, up positive)
+var mode = null              # this blob's own movement mode (a foe's), or null: the sim's mode (yours)
+var ms := {}                 # the mode's memory (balance, flying, wall...)
+var under := false           # underground (dig) or under water (swim): hidden from foes, cone and dash moves miss
+var bank := 0.0              # roll in radians (view only)
+var carried_by := -1         # blob id of a flyer that drags this one (swoop_grab)
 var alive := true
 var kit: Array = ["", "", "", ""]
 var kit_id := ""
@@ -76,6 +83,10 @@ var hits_given := 0
 var hits_taken := 0
 var born := 0.0
 var died_at := -1.0
+
+## Body height in metres (the capsule).
+func height() -> float:
+	return maxf(1.9 * r / 0.6, r * 2.2)
 
 func fwd() -> Vector2:
 	return Vector2(sin(yaw), cos(yaw))

@@ -1,0 +1,10 @@
+{
+ "_about": "Tunables of the ground mode. Walk, run, sprint, accel, brake and pivot are the shared global.* numbers (A54, A164, A166).",
+ "ground.turn_speed_k": {
+  "v": 0.0,
+  "min": 0.0,
+  "max": 2.0,
+  "step": 0.1,
+  "note": "starting value: 0 = the game's free pivot 3.7 rad/s at any speed (A54). Above 0 the turn rate falls as 1/(1 + k * speed / run), so the turn radius grows with speed"
+ }
+}

@@ -62,6 +62,12 @@ func _ready() -> void:
 		sim.style = registry.get_item("styles", "melee")
 	if sim.mode == null:
 		sim.mode = registry.get_item("modes", "ground")
+	var mkit: String = sim.mcall(sim.mode, "kit_id", [], "")
+	if parts.size() > 2 and parts[1] == "" and mkit != "":
+		sim.set_kit(sim.player, mkit)
+		sim.config.player_kit = mkit
+	if parts.size() > 3 and parts[3] != "" and registry.get_item("modes", parts[3]) != null:      # --blob-lab=style:kit:mode:foemode
+		_apply_foe_mode(parts[3])
 	style = sim.style
 	marks = Marks.new()
 	marks.build = _build_id()
@@ -165,13 +171,44 @@ func cycle_brain() -> void:
 	sim.apply_foe_config()
 	_combo_changed()
 
-func cycle_mode() -> void:
-	var ids: Array = registry.ids("modes")
+func _mode_ids() -> Array:
+	return registry.ordered("modes", Factory.MODE_ORDER)
+
+## M: your next movement mode (your kit follows it when the mode has one: fly -> flyer ...). Shift+M: the foes' next mode (their kit and brain follow).
+func cycle_mode(foe := false) -> void:
+	var ids: Array = _mode_ids()
 	if ids.is_empty():
 		return
-	var i := ids.find(sim.mode.id)
-	sim.mode = registry.get_item("modes", ids[posmod(i + 1, ids.size())])
+	if foe:
+		_apply_foe_mode(ids[posmod(ids.find(sim.config.foe_mode) + 1, ids.size())])
+	else:
+		set_my_mode(ids[posmod(ids.find(sim.mode.id) + 1, ids.size())])
 	_combo_changed()
+
+func set_my_mode(id: String) -> void:
+	sim.set_player_mode(id)
+	var kit: String = sim.mcall(sim.mode, "kit_id", [], "")
+	if kit != "":
+		sim.config.player_kit = kit
+		sim.set_kit(sim.player, kit)
+		for b in sim.blobs:
+			if b.team == "friend":
+				sim.set_kit(b, kit)
+	last_mark = "mode: %s" % id
+
+func _apply_foe_mode(id: String) -> void:
+	var m = registry.get_item("modes", id)
+	if m == null:
+		return
+	sim.config.foe_mode = id
+	var mk: String = sim.mcall(m, "kit_id", [], "")
+	var mb: String = sim.mcall(m, "foe_brain", [], "")
+	if mk != "":
+		sim.config.foe_kit = mk
+	sim.config.foe_brain = mb if mb != "" else ("brawler" if sim.config.foe_brain in ["flyer", "burrower", "percher"] else sim.config.foe_brain)
+	sim.apply_foe_config()
+	sim.reset_fight()
+	last_mark = "foe mode: %s" % id
 
 func cycle_size(player := false) -> void:
 	var sizes := ["small", "medium", "large"]
@@ -184,7 +221,7 @@ func _combo_changed() -> void:
 	combo_t0 = sim.time
 
 func combo_ctx() -> Dictionary:
-	return {"style": style.id, "kit": sim.config.player_kit, "foe_kit": sim.config.foe_kit, "foe_brain": sim.config.foe_brain, "mode": sim.mode.id,
+	return {"style": style.id, "kit": sim.config.player_kit, "foe_kit": sim.config.foe_kit, "foe_brain": sim.config.foe_brain, "mode": sim.mode.id, "foe_mode": str(sim.config.foe_mode),
 			"n_foes": int(sim.config.n_foes), "seconds_played": snappedf(sim.time - combo_t0, 0.1), "numbers_changed": tuning.over.duplicate(),
 			"outcome": sim.outcome(), "counters": sim.counters_on, "seed": sim.seed_value}
 
@@ -270,6 +307,9 @@ func _read_controls() -> Dictionary:
 		ctrl[k] = edges[k]
 	edges.clear()
 	ctrl.hold = Input.is_physical_key_pressed(KEY_F)
+	ctrl.up = Input.is_physical_key_pressed(KEY_SPACE)                 # mode keys: Space up / jump, X down / dig / dive, Q E lean
+	ctrl.down = Input.is_physical_key_pressed(KEY_X)
+	ctrl.lean = (1.0 if Input.is_physical_key_pressed(KEY_E) else 0.0) - (1.0 if Input.is_physical_key_pressed(KEY_Q) else 0.0)
 	return ctrl
 
 func _process(dt: float) -> void:
@@ -455,7 +495,7 @@ func _lab_key(k: InputEventKey) -> bool:
 			return true
 		KEY_I: sim.add_friend(); return true
 		KEY_Z: cycle_size(shift); return true
-		KEY_M: cycle_mode(); return true
+		KEY_M: cycle_mode(shift); return true
 		KEY_C: sim.counters_on = not sim.counters_on; _combo_changed(); last_mark = "counters %s" % ("on" if sim.counters_on else "off"); return true
 		KEY_R: sim.reset_fight(); return true
 		KEY_F5: save_pick(); return true
@@ -467,9 +507,16 @@ func _lab_key(k: InputEventKey) -> bool:
 		KEY_ESCAPE: get_tree().quit(); return true
 		KEY_HOME: _reset_cam(); return true
 		KEY_T: edges["cycle_target"] = true; return true
-		KEY_SPACE: edges["dash"] = true; return true
-		KEY_Q: edges["dodge"] = -1; return true
-		KEY_E: edges["dodge"] = 1; return true
+		KEY_SPACE: edges["dash"] = true; edges["jump"] = true; return true
+		KEY_X: edges["act"] = true; return true
+		KEY_Q:
+			if not sim.mcall(sim.mode_of(sim.player), "lean_keys", [], false):
+				edges["dodge"] = -1
+			return true
+		KEY_E:
+			if not sim.mcall(sim.mode_of(sim.player), "lean_keys", [], false):
+				edges["dodge"] = 1
+			return true
 		KEY_0: _tune_reset(); return true
 		KEY_PAGEUP: _tune_pick(-1); return true
 		KEY_PAGEDOWN: _tune_pick(1); return true

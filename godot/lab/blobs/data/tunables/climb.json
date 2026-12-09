@@ -1,0 +1,17 @@
+{
+ "_about": "Tunables of the climb mode: the wall at the Cliff anchor.",
+ "climb.speed_mps": {
+  "v": 2.0,
+  "min": 0.5,
+  "max": 6.0,
+  "step": 0.5,
+  "note": "starting value: speed on the wall (the walk gait)"
+ },
+ "climb.reach_m": {
+  "v": 1.2,
+  "min": 0.5,
+  "max": 3.0,
+  "step": 0.1,
+  "note": "starting value: how close to the wall Space sticks to it"
+ }
+}

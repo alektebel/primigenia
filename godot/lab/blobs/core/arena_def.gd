@@ -14,6 +14,53 @@ const ANCHORS := {                                   # empty named nodes for sta
 	"Canopy": Vector3(-14.0, 0.0, -14.0), "DigGround": Vector3(14.0, 0.0, -14.0), "Cliff": Vector3(-14.0, 0.0, 15.0), "Air": Vector3(0.0, 8.0, 0.0),
 }
 
+# ---- stage 2 pieces (all starting values: lab dimensions, not the game's) ----------------------------------------------------------------
+const TREE_POS := Vector2(-14.0, -14.0)               # the Canopy anchor: a trunk and five branches 4 to 7.5 m up
+const TREE_R := 0.9
+const TREE_H := 8.5                                    # the trunk is a column this high (collision)
+const BRANCHES := [                                    # a, b: ends (x, z); h: top height (m); w: width (m). Wide = forgiving, narrow = balance
+	{"a": Vector2(-13.1, -14.0), "b": Vector2(-6.0, -14.0), "h": 4.0, "w": 1.8},       # 0 low and wide, east
+	{"a": Vector2(-13.35, -13.35), "b": Vector2(-9.5, -9.5), "h": 5.0, "w": 1.1},      # 1 a step up, north-east
+	{"a": Vector2(-14.0, -13.1), "b": Vector2(-14.0, -7.0), "h": 6.2, "w": 0.6},       # 2 narrow, north
+	{"a": Vector2(-14.9, -14.0), "b": Vector2(-18.6, -14.0), "h": 7.0, "w": 0.55},     # 3 narrow and high, west
+	{"a": Vector2(-3.8, -14.0), "b": Vector2(-0.8, -14.0), "h": 4.6, "w": 0.9},        # 4 across a 2.2 m gap from the end of branch 0
+	{"a": Vector2(-7.5, -8.0), "b": Vector2(-3.0, -5.0), "h": 5.4, "w": 0.5},          # 5 across a 2.5 m gap from the end of branch 1
+]
+const SOFT := [14.0, -14.0, 8.0]                      # the DigGround anchor: soft ground [x, z, radius]; dig-in only here
+const WALL_Z := 18.0                                   # the Cliff anchor: a wall along x at this z, from WALL_X0 to WALL_X1, WALL_H high
+const WALL_X0 := -19.0
+const WALL_X1 := -9.0
+const WALL_H := 8.0
+
+static func in_soft(p: Vector2) -> bool:
+	return p.distance_to(Vector2(SOFT[0], SOFT[1])) < float(SOFT[2])
+
+## Height of the top of the highest branch under p that is at most `from_z + tol` (m above the ground), or -1 if none.
+static func branch_top(p: Vector2, from_z: float, tol := 0.3) -> float:
+	var best := -1.0
+	for br in BRANCHES:
+		var h := float(br.h)
+		if h <= from_z + tol and h > best and seg_d(p, br.a, br.b) <= float(br.w) * 0.5:
+			best = h
+	return best
+
+## Index of the branch whose top is `h` (+-0.05) under p, or -1.
+static func branch_index(p: Vector2, h: float) -> int:
+	for i in BRANCHES.size():
+		var br: Dictionary = BRANCHES[i]
+		if absf(float(br.h) - h) < 0.05 and seg_d(p, br.a, br.b) <= float(br.w) * 0.5:
+			return i
+	return -1
+
+static func seg_d(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var l2 := ab.length_squared()
+	var t := clampf((p - a).dot(ab) / maxf(l2, 1e-9), 0.0, 1.0)
+	return p.distance_to(a + ab * t)
+
+static func on_wall_zone(p: Vector2) -> bool:
+	return p.x >= WALL_X0 and p.x <= WALL_X1
+
 static func ground_y(x: float, z: float) -> float:
 	if x <= SLOPE_X0:
 		return 0.0
