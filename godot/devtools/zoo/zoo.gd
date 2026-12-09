@@ -122,7 +122,7 @@ func build() -> void:
 			if all_dummy:
 				sw.debug_now({"op": 6, "a": 2})         # AI_OFF: the dummy does not even turn
 		var r := {"id": id, "sw": sw, "genome": genome, "x0": x0, "hp_max": float(prof.get("hp", 40.0)), "legs": int(setup.player_legs), "radius_cm": int(prof.get("radius_cm", 0)),
-			"steps": course_mod.course(course_name, x0), "si": -1, "t": 0, "laps": 0, "host": null, "label": null, "ground": ground}
+			"steps": course_mod.course(course_name, x0), "si": -1, "t": 0, "press_t": -1, "hit_seen": false, "timeouts": [], "laps": 0, "host": null, "label": null, "ground": ground}
 		sw.after_tick = func(state: Dictionary) -> void: _on_tick(r, state)
 		# the C gait byte resets when the body falls or fights, and a course order is sent once: every other tick carries the gait again (CONTINUE keeps the order)
 		sw.input_provider = func() -> Dictionary: return {"verb": 0, "run": 0, "walk": 1} if run_speed <= 1.0 else {"verb": 0, "run": 1 if sprint else 0}
@@ -267,6 +267,7 @@ func _on_tick(r: Dictionary, state: Dictionary) -> void:
 	var st: Dictionary = r.steps[r.si]
 	var e: Dictionary = state.entities[0]
 	var done := false
+	_note_hit(r, state)
 	match st.k:
 		"go":
 			done = Vector2(e.x - st.x, e.z - st.z).length() < float(st.r) or int(state.order.verb) != 2 or r.t > int(st.max)
@@ -275,6 +276,26 @@ func _on_tick(r: Dictionary, state: Dictionary) -> void:
 			done = r.t >= int(st.ticks) or tgt_e.is_empty() or bool(tgt_e.dead)
 			if not done:
 				r.sw.queue_order(_attack_order(r))         # re-sent every tick, like stage_ui: the standing attack keeps the fight going
+		"dodge_foe":
+			# eval fight courses follow the foe: one dodge press per foe wind-up, 2 to 3 ticks after the wind-up's first tick; a foe that never
+			# winds up cannot hang the course: after `timeout` ticks one press goes out anyway and the miss is recorded in r.timeouts
+			if int(r.press_t) < 0:
+				var fp := _foe_phase(state)
+				var on_time: bool = int(fp.phase) == 1 and int(fp.tick) >= int(st.after) and int(fp.tick) <= int(st.after) + 1     # a wind-up already past its 3rd tick waits for the next one
+				if on_time or r.t >= int(st.timeout):
+					if not on_time:
+						r.timeouts.append({"step": r.si, "k": "dodge_foe", "tick": r.t})
+					r.sw.queue_order({"verb": 9, "dir": int(st.dir)})
+					r.press_t = r.t
+			done = int(r.press_t) >= 0 and r.t - int(r.press_t) >= int(st.hold)
+		"hurt_hit":
+			# fight_retreat: the hurt reaction fires on the foe's first hit on the player (not on a tick number); time-out: fires anyway, recorded
+			if int(r.press_t) < 0 and (bool(r.hit_seen) or r.t >= int(st.timeout)):
+				if not bool(r.hit_seen):
+					r.timeouts.append({"step": r.si, "k": "hurt_hit", "tick": r.t})
+				_do_hurt(r, st)
+				r.press_t = r.t
+			done = int(r.press_t) >= 0 and r.t - int(r.press_t) >= int(st.ticks)
 		"head", "wait", "approach", "dodge", "hurt", "social", "guard":
 			done = r.t >= int(st.ticks)
 			# a heading may end on a z line (the ramps: at game speed a timed heading runs off the plateau)
@@ -284,6 +305,27 @@ func _on_tick(r: Dictionary, state: Dictionary) -> void:
 			done = true
 	if done:
 		_advance(r)
+
+# The foe's (the fighter that is not the player) wind-up state from the C state of the tick: {phase, tick}; phase -1 when there is none.
+func _foe_phase(state: Dictionary) -> Dictionary:
+	for f in state.get("combat", {}).get("fighters", []):
+		if int(f.world_id) != 0 and bool(f.alive):
+			return {"phase": int(f.phase), "tick": int(f.phase_tick)}
+	return {"phase": -1, "tick": 0}
+
+# Remembers the foe's first hit on the player (combat event CB_EV_HIT = 1, b = the player's fighter 0).
+func _note_hit(r: Dictionary, state: Dictionary) -> void:
+	if bool(r.hit_seen):
+		return
+	for ev in state.get("combat", {}).get("events", []):
+		if int(ev.type) == 1 and int(ev.b) == 0:
+			r.hit_seen = true
+
+func _do_hurt(r: Dictionary, st: Dictionary) -> void:
+	var sw = r.sw
+	sw.debug_now({"op": 4, "id": 0, "x": maxf(1.0, float(r.get("hp_max", 40.0)) * float(st.share)), "z": -1.0})
+	sw.cur = sw.world.state()
+	sw.queue_order(_gait_order({"verb": 3, "hx": int(st.hx), "hz": int(st.hz)}))
 
 func _advance(r: Dictionary) -> void:
 	r.si += 1
@@ -315,9 +357,11 @@ func _advance(r: Dictionary) -> void:
 		"social":
 			sw.queue_order(_gait_order({"verb": 11, "target": 1, "move": 0}))
 		"hurt":
-			sw.debug_now({"op": 4, "id": 0, "x": maxf(1.0, float(r.get("hp_max", 40.0)) * float(st.share)), "z": -1.0})
-			sw.cur = sw.world.state()
-			sw.queue_order(_gait_order({"verb": 3, "hx": int(st.hx), "hz": int(st.hz)}))
+			_do_hurt(r, st)
+		"dodge_foe", "hurt_hit":
+			r.press_t = -1
+		"god":
+			sw.debug_now({"op": 6, "a": int(sw.cur.get("flags", 0)) | 1})       # the scripted player cannot die (godot/devtools/arena/tests/test_beats.gd does the same)
 		"jump":
 			sw.queue_order({"verb": 0, "jump": 1})     # the key press: a jump on this tick, the order in force carries on
 		"tp":

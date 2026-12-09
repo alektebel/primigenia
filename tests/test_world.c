@@ -1146,6 +1146,8 @@ static void loadout_contract(void){
 /* agentplay seed 3: both fighters reach 0 hp in the same tick. The wild creature used to be left with hp 0 but
  * dead=0, listed as a live "creature" with state "dead", attackable, and the attack command accepted it. */
 static void double_ko_is_consistent(void) {
+    /* A223: the scenario needs both fighters to fall in the same tick; with the foe's bite at x1.55 the player falls first, so it runs at the 1b damage (x1) */
+    const float dmg0=cp_combat_foe_bite_damage();cp_combat_set_foe_bite_damage(1.f);
     cp_stage_setup_default(&setup,3);
     assert(cp_stage_reset(&w,&setup)==0);
     static char obs[65536];
@@ -1177,6 +1179,7 @@ static void double_ko_is_consistent(void) {
         }
     }
     assert(saw_ko);
+    cp_combat_set_foe_bite_damage(dmg0);
 }
 static void approach_in_fight(void){
     /* during a fight, approach on another creature is in_fight (-14), like befriend/observe/gift */

@@ -14799,5 +14799,104 @@
     }
    }
   ]
+ },
+ {
+  "id": "A228",
+  "date": "2026-12-09",
+  "title": "Five combat experiences in the blob lab",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A228.1",
+    "text": "The blob lab has five combat experience presets one key apart: Duelist, Brawler, Hunter, Pack leader, Jaws.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "presets": 5
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   },
+   {
+    "id": "A228.2",
+    "text": "Every experience prints the same fight numbers (time to kill, hits given and taken, avoidable foe attacks and avoided, time not attacking) and is played by a bot before the owner.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   },
+   {
+    "id": "A228.3",
+    "text": "Starting values: Brawler bite wind-up 150 ms; Duelist foe wind-up 600 ms; Pack leader flank or distracted bonus x2.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "brawler_windup_ms": 150,
+     "duelist_foe_windup_ms": 600,
+     "flank_bonus": 2
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": "starting values; the owner tunes them live"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A229",
+  "date": "2026-12-09",
+  "title": "Function first, naive animation",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A229.1",
+    "text": "For the alpha, attacks and bonding moves must work and be readable; their animation may be naive (a reused clip, a simple lunge, swell or squash).",
+    "area": "motion",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   },
+   {
+    "id": "A229.2",
+    "text": "No new polished clip, pose pass or per-creature animation is made before the core loop is playable.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SHIP-3",
+     "note": ""
+    }
+   }
+  ]
  }
 ]

@@ -1,0 +1,7 @@
+f48 ang 50 gap 2.0 me mv 0 ph 3 hp 100.0 | foe mv 5 ph 2
+f51 ang 61 gap 2.6 me mv 0 ph 3 hp 100.0 | foe mv 5 ph 3
+f54 ang 61 gap 2.6 me mv -1 ph 0 hp 100.0 | foe mv 5 ph 3
+f57 ang 56 gap 2.5 me mv -1 ph 0 hp 100.0 | foe mv -1 ph 0
+f60 ang 28 gap 2.1 me mv -1 ph 0 hp 100.0 | foe mv -1 ph 0
+f63 ang 9 gap 2.2 me mv -1 ph 0 hp 100.0 | foe mv -1 ph 0
+f66 ang 1 gap 2.0 me mv 5 ph 2 hp 100.0 | foe mv 0 ph 1

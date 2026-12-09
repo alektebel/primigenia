@@ -33,6 +33,7 @@ const TESTS := [
 	"res://devtools/arena/tests/test_matrix.gd",
 	"res://devtools/arena/tests/test_gallery.gd",
 	"res://devtools/arena/tests/test_rules.gd",
+	"res://devtools/arena/tests/test_beats.gd",
 ]
 
 var checks := 0

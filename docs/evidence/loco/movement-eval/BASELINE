@@ -1,3 +1,3 @@
-label: baseline-74f4c3c6
-# first baseline, accepted 2026-12-07 at 74f4c3c6
-# force: first movement-eval baseline: nothing to compare with
+label: baseline-f05a9d86
+# accepted 2026-12-09 at f05a9d86; gate verdict FAIL
+# force: foe wind-up 600 ms (A222), foe bite x1.55 (A223), fight courses follow the foe; owner approved 2026-12-09

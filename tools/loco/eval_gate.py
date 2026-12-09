@@ -170,6 +170,21 @@ def bootstrap(a):
     return 0
 
 
+def sorted_newly(newly):
+    """The newly-broken tuples (set, body, course, check, verdict) by set, then most frames first."""
+    return sorted(newly, key=lambda n: (n[0], -n[4]["frames"]))
+
+
+def print_newly(newly):
+    if not newly:
+        return
+    print("\nNewly broken (set, body, course, check, frames, worst):")
+    for gk, body, course, chk, v in newly[:40]:
+        print("  (%s) %s %s %s: %d frames, worst %s, first frame %d\n      %s" % (gk, body, course, chk, v["frames"], v["worst"], v["first"], replay(body, course)))
+    if len(newly) > 40:
+        print("  ... and %d more" % (len(newly) - 40))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
@@ -247,17 +262,12 @@ def main():
             print("| (%s) %s | %d | %d, %d | %s, %s | %d | %d |" % (gk, gname.split(":")[0], r["n"], r["broken_b"], r["broken_c"],
                   "-" if r["plaus_b"] is None else "%.3f" % r["plaus_b"], "-" if r["plaus_c"] is None else "%.3f" % r["plaus_c"], len(r["newly"]), len(r["fixed"])))
     newly = [(gk,) + n for gk, _ in GROUPS for n in res[gk]["newly"]]
-    if newly:
-        print("\nNewly broken (set, body, course, check, frames, worst):")
-        for gk, body, course, chk, v in newly[:40]:
-            print("  (%s) %s %s %s: %d frames, worst %s, first frame %d\n      %s" % (gk, body, course, chk, v["frames"], v["worst"], v["first"], replay(body, course)))
-        if len(newly) > 40:
-            print("  ... and %d more" % (len(newly) - 40))
+    print_newly(newly)
     if verdict == "FAIL" and newly and a.sheets > 0:
         sd = os.path.join(EVAL, CUR, "sheets")
         os.makedirs(sd, exist_ok=True)
         seen, specs = set(), []
-        for gk, body, course, chk, v in sorted(newly, key=lambda n: (n[0], -n[5]["frames"])):
+        for gk, body, course, chk, v in sorted_newly(newly):
             if (body, course) in seen:
                 continue
             seen.add((body, course))

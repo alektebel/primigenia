@@ -1,0 +1,11 @@
+case zoo:startB : fight_dodge  360 frames (12.0 s)  plausibility <null>  broken: 10
+  foot_float       first frame    0    6 frames  worst 0.130 (leg L0, frame 116)
+  windup_plant     first frame   12   12 frames  worst 1.000 (leg L1, frame 12)
+  face_foe         first frame   29   44 frames  worst 174.316 (leg body, frame 339)
+  accel_spike      first frame   29   58 frames  worst 5894.115 (leg R0, frame 341)
+  legs_cross       first frame   34   82 frames  worst 0.842 (leg R0, frame 149)
+  foot_under       first frame   83   12 frames  worst 0.204 (leg L0, frame 221)
+  knee_flip        first frame   83    4 frames  worst 1.000 (leg L0, frame 83)
+  foot_slide       first frame  113    2 frames  worst 6.043 (leg L0, frame 113)
+  far_from_core    first frame  186   13 frames  worst 0.374 (leg body, frame 189)
+  leg_in_body      first frame  339    5 frames  worst 0.292 (leg R0, frame 342)

@@ -1,0 +1,5 @@
+case zoo:hero : fight_dodge  360 frames (12.0 s)  plausibility <null>  broken: 4
+  accel_spike      first frame   65   11 frames  worst 11190.794 (leg body, frame 203)
+  legs_cross       first frame   73   19 frames  worst 0.636 (leg L1, frame 205)
+  face_foe         first frame   90   15 frames  worst 48.315 (leg body, frame 105)
+  leg_in_body      first frame  201    5 frames  worst 0.401 (leg R0, frame 201)

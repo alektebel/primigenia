@@ -1,0 +1,9 @@
+case zoo:centipede : fight_dodge  360 frames (12.0 s)  plausibility <null>  broken: 8
+  foot_float       first frame    1  115 frames  worst 0.279 (leg L1, frame 21)
+  fight_slide      first frame    2    9 frames  worst 17.362 (leg L3, frame 2)
+  leg_in_body      first frame    3   14 frames  worst 0.175 (leg L1, frame 75)
+  windup_plant     first frame    6   15 frames  worst 1.000 (leg R0, frame 6)
+  foot_slide       first frame    9   26 frames  worst 517.361 (leg L0, frame 175)
+  accel_spike      first frame   28   33 frames  worst 5276.008 (leg body, frame 224)
+  legs_cross       first frame   33   44 frames  worst 0.847 (leg L0, frame 85)
+  knee_flip        first frame   74    5 frames  worst 1.000 (leg L2, frame 74)
