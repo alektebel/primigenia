@@ -606,6 +606,24 @@ func _scene(t) -> void:
 	_key(lab, KEY_G)
 	var rows: Array = lab.marks.read_all()
 	t.check(rows.size() == 1 and rows[0].has("foe_mode") and rows[0].mode == "canopy", "a mark records mode and foe_mode (%s)" % str(rows[0].get("mode", "?")) + "/" + str(rows[0].get("foe_mode", "?")))
+	# up to four foes of mixed modes: Shift+I adds a foe in the next mode, with that mode's kit and brain; they all fight for 10 s without error
+	_key(lab, KEY_R)
+	lab.sim.config.n_foes = 1
+	_key(lab, KEY_M, true)
+	_key(lab, KEY_I, true)
+	_key(lab, KEY_I, true)
+	_key(lab, KEY_I, true)
+	_key(lab, KEY_I, true)
+	var fm: Array = []
+	for b in lab.sim.blobs:
+		if b.team == "foe":
+			fm.append([b.mode.id, b.brain_id])
+	t.eq(lab.sim.config.n_foes, 4, "Shift+I stops at four foes")
+	t.check(fm.size() == 4 and fm[0][0] != fm[1][0] and fm[1][0] != fm[2][0] and fm[2][0] != fm[3][0], "four foes of mixed modes, each in its own mode with the mode's brain: %s" % str(fm))
+	_ticks(lab, 600)
+	t.check(sane(lab.sim), "four foes of mixed modes fought you for 10 s without leaving the arena or going NaN")
+	_key(lab, KEY_M, true)
+	t.check(str(lab.sim.config.foe_mix) == "[]" or (lab.sim.config.foe_mix as Array).is_empty(), "Shift+M puts the foes back in one mode")
 	# the HUD line exists for every mode and every mode has its one line of text
 	for id in ["ground", "fly", "canopy", "dig", "swim", "climb"]:
 		var md = lab.registry.get_item("modes", id)

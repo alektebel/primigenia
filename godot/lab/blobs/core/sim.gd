@@ -42,7 +42,7 @@ var player = null
 var player_ctrl := {}               # the player's controls this tick (keys, or a bot), consumed by step()
 var events: Array = []              # {type, ...}: read by the view and the HUD, cleared by clear_events()
 var fight := {"state": "on", "t": 0.0, "since_end": 0.0, "count": 0, "ttk": -1.0}
-var config := {"player_kit": "biter", "player_size": "medium", "foe_kit": "bite_only", "foe_brain": "brawler", "foe_size": "medium", "n_foes": 1, "n_friends": 0, "foe_mode": "ground"}
+var config := {"player_kit": "biter", "player_size": "medium", "foe_kit": "bite_only", "foe_brain": "brawler", "foe_size": "medium", "n_foes": 1, "n_friends": 0, "foe_mode": "ground", "foe_mix": []}
 var totals := {"hits_given": 0, "hits_taken": 0}
 var auto_reset := true
 var dt := 1.0 / 60.0                # the step length of the last step() (plug-ins read it)
@@ -131,6 +131,7 @@ func set_foe_mode(id: String) -> void:
 	if registry.get_item("modes", id) == null:
 		return
 	config.foe_mode = id
+	config.foe_mix = []
 	var i := 0
 	for b in blobs:
 		if b.team == "foe":
@@ -172,6 +173,9 @@ func reset_fight() -> void:
 		var a := (float(i) - float(int(config.n_foes) - 1) * 0.5) * 0.9
 		var f = spawn("foe", config.foe_kit, config.foe_size, config.foe_brain, Vector2(sin(a), cos(a)) * 7.0 + Vector2(0, 0), PI)
 		f.name = "foe%d" % (i + 1)
+		var mix: Array = config.foe_mix
+		if i < mix.size():                                  # foes of mixed modes (Shift+I): each has its own mode, kit and brain
+			_give_mode(f, str(mix[i]))
 	for i in int(config.n_friends):
 		var g = spawn("friend", config.player_kit, "medium", "friend", Vector2(-2.5 - 1.5 * i, -8.0), 0.0)
 		g.name = "friend%d" % (i + 1)
@@ -180,10 +184,36 @@ func reset_fight() -> void:
 			style.reset(self, b)
 	enter_all_modes()
 
+## Puts a foe in mode `id` with that mode's kit and brain (when it has them).
+func _give_mode(f, id: String) -> void:
+	var m = registry.get_item("modes", id)
+	if m == null:
+		return
+	f.mode = m
+	var k: String = mcall(m, "kit_id", [], "")
+	var br: String = mcall(m, "foe_brain", [], "")
+	if k != "":
+		set_kit(f, k)
+	if br != "":
+		set_brain(f, br)
+
 func add_foe() -> void:
 	if int(config.n_foes) < 4:
 		config.n_foes = int(config.n_foes) + 1
+		if not (config.foe_mix as Array).is_empty():
+			config.foe_mix.append(config.foe_mode)
 		_add_one("foe")
+
+## Adds a foe in the mode `id` (up to 4 foes): the foes then have mixed modes until Shift+M sets them all alike again.
+func add_foe_in(id: String) -> void:
+	if int(config.n_foes) >= 4:
+		return
+	if (config.foe_mix as Array).is_empty():
+		for i in int(config.n_foes):
+			config.foe_mix.append(config.foe_mode)
+	config.n_foes = int(config.n_foes) + 1
+	config.foe_mix.append(id)
+	reset_fight()
 
 func remove_foe() -> void:
 	if int(config.n_foes) > 0:

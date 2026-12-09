@@ -96,3 +96,11 @@ reaction, aim help and dash are tunables; the owner's hands decide them.
 
 `G` good, `B` off (then `1`..`6` reasons, Enter), `V` cannot tell, `Y` a few words. Append-only `user://blob_lab/marks.jsonl`. `F5` saves the current numbers
 to `user://blob_lab/picks/<style>_<kit>_<time>.json`. `python3 tools/lab/blob_marks.py stats` prints the style x kit table.
+
+## Movement modes (stage 2)
+
+Each blob has its own mode. `M` cycles yours (ground, fly, canopy, dig, swim, climb) and puts the mode's kit in your hands; `Shift+M` sets the foes' mode (kit and brain follow);
+`Shift+I` adds a foe in the next mode (up to four, mixed). `Space` = up / jump / take off / stick to a wall, `X` = down / dig / dive / let go, `Q`/`E` = lean (canopy balance).
+Start with `--blob-lab=style:kit:mode:foemode`. A mode is `modes/<id>.gd` extending `modes/ground.gd`; its numbers are `data/tunables/<id>.json` and show in the `[ ]` list.
+Moves get height and ground rules from a `lab` block in their json (`min_z`, `mode`, `state`, `slope`, `surface`, `swoop`). `python3 tools/lab/blob_marks.py stats` also prints a mode x foe mode x style table.
+Brief: `docs/briefs/blob-lab-modes.md`, result: `docs/briefs/blob-lab-modes-result.md`.

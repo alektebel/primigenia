@@ -185,6 +185,15 @@ func cycle_mode(foe := false) -> void:
 		set_my_mode(ids[posmod(ids.find(sim.mode.id) + 1, ids.size())])
 	_combo_changed()
 
+## Shift+I: one more foe, in the mode after the last foe's (so up to four foes of mixed modes), with that mode's kit and brain.
+func _add_foe_next_mode() -> void:
+	var ids: Array = _mode_ids()
+	var mix: Array = sim.config.foe_mix
+	var last: String = str(mix[-1]) if not mix.is_empty() else str(sim.config.foe_mode)
+	sim.add_foe_in(ids[posmod(ids.find(last) + 1, ids.size())])
+	_combo_changed()
+	last_mark = "foes: " + ", ".join(sim.config.foe_mix)
+
 func set_my_mode(id: String) -> void:
 	sim.set_player_mode(id)
 	var kit: String = sim.mcall(sim.mode, "kit_id", [], "")
@@ -201,6 +210,7 @@ func _apply_foe_mode(id: String) -> void:
 	if m == null:
 		return
 	sim.config.foe_mode = id
+	sim.config.foe_mix = []
 	var mk: String = sim.mcall(m, "kit_id", [], "")
 	var mb: String = sim.mcall(m, "foe_brain", [], "")
 	if mk != "":
@@ -221,7 +231,7 @@ func _combo_changed() -> void:
 	combo_t0 = sim.time
 
 func combo_ctx() -> Dictionary:
-	return {"style": style.id, "kit": sim.config.player_kit, "foe_kit": sim.config.foe_kit, "foe_brain": sim.config.foe_brain, "mode": sim.mode.id, "foe_mode": str(sim.config.foe_mode),
+	return {"style": style.id, "kit": sim.config.player_kit, "foe_kit": sim.config.foe_kit, "foe_brain": sim.config.foe_brain, "mode": sim.mode.id, "foe_mode": str(sim.config.foe_mode) if (sim.config.foe_mix as Array).is_empty() else "+".join(sim.config.foe_mix),
 			"n_foes": int(sim.config.n_foes), "seconds_played": snappedf(sim.time - combo_t0, 0.1), "numbers_changed": tuning.over.duplicate(),
 			"outcome": sim.outcome(), "counters": sim.counters_on, "seed": sim.seed_value}
 
@@ -493,7 +503,12 @@ func _lab_key(k: InputEventKey) -> bool:
 				sim.add_foe()
 			_combo_changed()
 			return true
-		KEY_I: sim.add_friend(); return true
+		KEY_I:
+			if shift:
+				_add_foe_next_mode()
+			else:
+				sim.add_friend()
+			return true
 		KEY_Z: cycle_size(shift); return true
 		KEY_M: cycle_mode(shift); return true
 		KEY_C: sim.counters_on = not sim.counters_on; _combo_changed(); last_mark = "counters %s" % ("on" if sim.counters_on else "off"); return true
