@@ -342,6 +342,11 @@ extern const CpFaceoffMove CP_FACEOFF_MOVES[];
 /* A222 dev knob (clamped 1..12, default CB_FOE_BITE_WINDUP): the wind-up of a bite thrown under the face-off by any fighter that is not the stage's player. Process-wide, not in the snapshot. */
 void cp_combat_set_foe_bite_windup(int ticks);
 int cp_combat_foe_bite_windup(void);
+/* A223 amendment (docs/briefs/first-loop-5-bite-lever-result.md): raiders (the nest raiders of FL3) are exempt from the A223 factor: their bite does x1.0, the other foes keep it.
+ * There is no per-fighter raider flag (a new CpCombatCreature field would change the snapshot layout), so the stage marks the raider profile with this charge level
+ * (cp_stage_raider_profile) and cp_combat_is_raider_profile() reads it. No wild species has charge above 1. */
+#define CB_RAIDER_CHARGE 5
+int cp_combat_is_raider_profile(const CpCombatProfile *p);
 /* A223 dev knob (clamped 0.1..5, default CB_FOE_BITE_DAMAGE): the damage factor of the same bite. Process-wide, not in the snapshot. */
 void cp_combat_set_foe_bite_damage(float k);
 float cp_combat_foe_bite_damage(void);

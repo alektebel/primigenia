@@ -382,7 +382,7 @@ CpCombatProfile cp_stage_raider_profile(int role){
     static const uint16_t radius[CP_RAIDER_ROLES]={42,60,84};
     CpCombatProfile p=CP_STAGE_SPECIES[2].profile;
     if(role<0||role>=CP_RAIDER_ROLES)return p;
-    p.hp=hp[role];p.radius_cm=radius[role];p.charge=5;return p;
+    p.hp=hp[role];p.radius_cm=radius[role];p.charge=CB_RAIDER_CHARGE;return p;
 }
 int cp_stage_raider_nest(const CpStageWorld *w,int i){
     if(i<0||i>=32)return -1;

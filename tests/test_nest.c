@@ -636,6 +636,24 @@ static void fl3_committed_tell(void){
     assert(a.verb==CB_V_ATTACK&&a.move==CB_CHARGE);
     PASS("FL3 a telegraphed lunge stays committed when the target closes");
 }
+/* A223 amendment: a raider's face-off bite does x1.0, the same bite by another foe (same body, same target, same distance) does the A223 factor. */
+static void fl3_raider_bite_factor(void){
+    const float k=cp_combat_foe_bite_damage();
+    assert(k>1.01f);   /* the factor is on: the test is about who is exempt */
+    CpCombatProfile raider=cp_stage_raider_profile(CP_RAIDER_GUARD),plain=raider;
+    assert(cp_combat_is_raider_profile(&raider));
+    plain.charge=1;assert(!cp_combat_is_raider_profile(&plain));   /* the wild Espinodo has charge 1 */
+    float dmg[2];
+    for(int v=0;v<2;v++){
+        CpCombatSetup s={0};s.flat=1;s.n=2;s.seed=42;
+        for(int i=0;i<2;i++){s.c[i].prof=v==1&&i==1?plain:raider;s.c[i].x=16+i*1.0f;s.c[i].y=20;s.c[i].team=i;}
+        CpCombatWorld cw;cp_combat_reset(&cw,&s);cp_combat_fo_enable(&cw,1,0);
+        CpCombatPreview p;cp_combat_preview(&cw,1,CB_BITE,0,&p);
+        assert(p.damage>0);dmg[v]=p.damage;
+    }
+    assert(fabsf(dmg[1]/dmg[0]-k)<1e-3f);
+    PASS("FL3 a raider's bite does x1.0, another foe's bite the A223 factor");
+}
 static void fl3_balance(void){
     fl3_starter();
     const int foes[]={1,1,3,3,1,1},friends[]={2,2,2,3,0,0};
@@ -653,7 +671,7 @@ static void fl3_balance(void){
     PASS("FL3 all six 200-seed balance bands and mean sibling loss <=0.7");
 }
 int main(void){
-    fl5_content();fl5_quiet();fl3_committed_tell();fl3_balance();fl3();fl3_song_over_raid();fl3_party();fl7_home();t1();t2();t3();t4();t5();t6();t7();fl4();
+    fl5_content();fl5_quiet();fl3_committed_tell();fl3_raider_bite_factor();fl3_balance();fl3();fl3_song_over_raid();fl3_party();fl7_home();t1();t2();t3();t4();t5();t6();t7();fl4();
     printf("nest: all passed\n");
     return 0;
 }

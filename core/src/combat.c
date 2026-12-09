@@ -985,8 +985,10 @@ void cp_combat_set_foe_bite_damage(float k) { g_foe_bite_damage = (k < 0.1f) ? 0
 float cp_combat_foe_bite_damage(void) { return g_foe_bite_damage; }
 /* the factor is for the player's enemies only: a companion's bite (the player's team) keeps its damage, so a friend's help is not doubled by a rule meant to make a missed dodge hurt (tests/test_pack.c: with the
  * factor on friends too, the same fights give 85 % with one friend against the 70-80 % of A188.2) */
+int cp_combat_is_raider_profile(const CpCombatProfile *p) { return p->charge >= CB_RAIDER_CHARGE; }
+/* A223 amendment: a raider's bite keeps x1.0 (it charges as before; with the factor its bot bit instead of charging and killed the route bot at the mound, FL3 row 4 went to 90 %) */
 static float foe_bite_k(const CpCombatWorld *w, const CpCombatCreature *c, int move) {
-    if (!(c->fo_on && move == CB_BITE && c->ctx_on != CB_CTX_STAGE) || c->team == w->c[0].team) return 1.0f;
+    if (!(c->fo_on && move == CB_BITE && c->ctx_on != CB_CTX_STAGE) || c->team == w->c[0].team || cp_combat_is_raider_profile(&c->prof)) return 1.0f;
     return g_foe_bite_damage;
 }
 
