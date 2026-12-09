@@ -1192,8 +1192,7 @@ func _social_event(ev: Dictionary, state: Dictionary) -> void:
 		match int(ev.move):
 			0:
 				ui.show_message("A raider scout is coming for an egg.", "warn")
-				var at := _target_pos(state, int(ev.by))
-				ui.minimap.raid_ping = Vector2(at.x, at.z)
+				ui.minimap.raid_ping = Vector2(float(ev.x), float(ev.z))      # the event carries the raider mound (its source); `by` is 0 here, which used to fall back to the player
 				ui.minimap.raid_left = 8.0
 			1: ui.show_message("The scout took an egg. Hit it to make it drop the egg.", "warn")
 			2: ui.show_message("The egg is on the ground. Click it to return it.", "info")

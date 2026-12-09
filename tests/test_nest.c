@@ -512,6 +512,39 @@ static void fl3(void){
     w.active=0;w.player.x=-100;cp_stage_raid_win(&w);w.active=-1;assert(!w.nests.nest[1].raid_kind);
     PASS("FL3 50 seed timing/replay, theft, last egg, drop/pick, home custody, break, grazer cadence");
 }
+/* A song duel outranks the raid walk (stage_world.c: nest flee, song hold, raid motion, grazer motion): a raider on its sortie that is being sung to stops
+ * heading for the egg while the duel holds, and with the duel over without a bond the raid rule takes it again (it keeps walking HOME). */
+static void fl3_song_over_raid(void){
+    raid_setup(7);w.debug_flags=CP_STAGE_FLAG_NO_FACEOFF;
+    CpStageNest *n=&w.nests.nest[0];steps(n->raid_t+1);
+    int i=0;while(!(n->raider&(1u<<i)))i++;
+    assert(n->raid_kind==CP_RAID_HOME);
+    const float hx=(float)w.setup.nest_x,hz=(float)w.setup.nest_z;
+#define HOME_D(j) (sqrtf((w.wild[j].x-hx)*(w.wild[j].x-hx)+(w.wild[j].z-hz)*(w.wild[j].z-hz)))
+    for(int t=0;t<400&&w.wild[i].x>52.f;t++)steps(1);
+    assert(w.wild[i].x<=52.f&&w.wild[i].x>20.f);                 /* on its way, not yet home */
+    w.player.x=w.wild[i].x;w.player.z=w.wild[i].z+12.f;          /* beside its path, away from its own home: it is not hostile, and the pull to the ring does not carry it towards the egg */
+    CpStageInput on={.verb=CP_STAGE_NOTE,.move=-1,.dir=1};cp_stage_step(&w,&on);
+    steps(2);
+    assert(w.song.singer==i&&cp_stage_song_holds(&w,i));
+    const float d0=HOME_D(i);float dmin=d0;
+    for(int t=0;t<60;t++){
+        w.player.x=w.wild[i].x;w.player.z=w.wild[i].z+12.f;      /* the player keeps its place beside the raider */
+        steps(1);
+        const float d=HOME_D(i);if(d<dmin)dmin=d;
+        assert(w.song.singer==i&&n->raid_kind==CP_RAID_HOME&&!n->eggs_held);
+    }
+    /* it did not walk on towards the egg: free, 60 ticks would be 12 m or more at its jog */
+    assert(dmin>d0-1.5f);
+    assert(!w.social.c[i].bonded&&n->raider&(1u<<i));
+    CpStageInput off={.verb=CP_STAGE_NOTE,.move=-1,.dir=0};cp_stage_step(&w,&off);
+    steps(2);
+    assert(!cp_stage_song_holds(&w,i));
+    const float d1=HOME_D(i);
+    steps(60);
+    assert(HOME_D(i)<d1-6.f&&n->raid_kind==CP_RAID_HOME&&(n->raider&(1u<<i)));   /* the raid walk took it again */
+    PASS("FL3 a raider that is sung to holds while the duel does and resumes its walk home when it ends");
+}
 static void fl3_party(void){
     raid_setup(42);CpStageNest *n=&w.nests.nest[0];
     n->members=3;n->raid_kind=CP_RAID_DONE;n->raid_t=1;
@@ -618,7 +651,7 @@ static void fl3_balance(void){
     PASS("FL3 all six 200-seed balance bands and mean sibling loss <=0.7");
 }
 int main(void){
-    fl5_content();fl5_quiet();fl3_committed_tell();fl3_balance();fl3();fl3_party();fl7_home();t1();t2();t3();t4();t5();t6();t7();fl4();
+    fl5_content();fl5_quiet();fl3_committed_tell();fl3_balance();fl3();fl3_song_over_raid();fl3_party();fl7_home();t1();t2();t3();t4();t5();t6();t7();fl4();
     printf("nest: all passed\n");
     return 0;
 }
