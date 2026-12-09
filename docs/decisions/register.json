@@ -14898,5 +14898,46 @@
     }
    }
   ]
+ },
+ {
+  "id": "A230",
+  "date": "2026-12-09",
+  "title": "Raiders bite at normal strength (starting value)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A230.1",
+    "text": "A fighter with the raider profile bites at x1.0; every other foe keeps the A223 factor.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "raider_bite_factor": 1.0
+    },
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_nest.c",
+     "note": "fl3_raider_bite_factor, on sim/first-loop-5 until it merges"
+    }
+   },
+   {
+    "id": "A230.2",
+    "text": "The three route pacing checks that fail under the 600 ms wind-up are not re-banded until the fight style is picked.",
+    "area": "combat",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "M10.1",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
