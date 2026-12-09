@@ -14939,5 +14939,59 @@
     }
    }
   ]
+ },
+ {
+  "id": "A231",
+  "date": "2026-12-09",
+  "title": "Pointer fight with impact is the leading fight style",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A231.1",
+    "text": "The fight is mouse-led: left click on a foe targets it and the creature bites on its own; left click on the ground is a second aimed attack; hold charges; right click moves.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   },
+   {
+    "id": "A231.2",
+    "text": "Every hit is felt (freeze on contact, knockback, flash, numbers, shake, sound) and the fight moves (foes reposition, a ground wedge shows where a bite lands, leaving it opens the foe).",
+    "area": "combat",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   },
+   {
+    "id": "A231.3",
+    "text": "The fight style is not final until the owner has played it across scenarios and against titans in the blob lab.",
+    "area": "combat",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
