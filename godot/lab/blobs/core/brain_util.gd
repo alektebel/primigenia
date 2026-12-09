@@ -156,3 +156,42 @@ static func engage(sim, b, p: Dictionary) -> Dictionary:
 	if fire >= 0 and sim.kind_of(b.kit[fire]) == "dodge":
 		out.move = Vector2(u.y, -u.x) * float(mem.get("strafe", 1.0))
 	return out
+
+# ---- the impact pass (brief B9): foes move between attacks ------------------------------------------------------------------------
+
+## True while a foe is still stepping back / circling after its last attack (or waiting for that attack to end): it must not start another one.
+static func repo_busy(sim, b) -> bool:
+	if sim.tuning.get_i("impact.on") == 0:
+		return false
+	var mem: Dictionary = b.brain_mem
+	return bool(mem.get("repo_pend", false)) or sim.time < float(mem.get("repo_until", 0.0))
+
+## The brain just started an attack: once it is over the foe steps back or circles for impact.repo_min_s .. repo_max_s.
+static func repo_note_attack(sim, b) -> void:
+	if sim.tuning.get_i("impact.on") == 1:
+		b.brain_mem["repo_pend"] = true
+
+## The controls of a foe that repositions after an attack, or {} when it should play its normal brain. Backs off along the line away from you with a sideways drift
+## (or circles you at a close range), always facing you. Uses the sim's rng, so a seed still replays.
+static func repo_ctrl(sim, b) -> Dictionary:
+	if sim.tuning.get_i("impact.on") == 0:
+		return {}
+	var mem: Dictionary = b.brain_mem
+	var tgt = sim.nearest_enemy(b)
+	if tgt == null:
+		return {}
+	if bool(mem.get("repo_pend", false)):
+		if b.move != "" or not b.controllable():
+			return {}
+		mem["repo_pend"] = false
+		if sim.cs(b, tgt) > 4.0:                       # you ran: no time to step back, it keeps after you
+			return {}
+		mem["repo_until"] = sim.time + sim.rng.randf_range(sim.tuning.get_f("impact.repo_min_s"), sim.tuning.get_f("impact.repo_max_s"))
+		mem["repo_circle"] = sim.rng.randf() < 0.5
+		mem["repo_side"] = 1.0 if sim.rng.randf() < 0.5 else -1.0
+	if sim.time >= float(mem.get("repo_until", 0.0)) or b.move != "":
+		return {}
+	var u := to(b, tgt)
+	var tang := Vector2(u.y, -u.x) * float(mem.get("repo_side", 1.0))
+	var want: Vector2 = (tang - u * 0.15) if bool(mem.get("repo_circle", false)) else (-u * 0.55 + tang * 0.85)
+	return {"move": steer_around_rocks(b.pos, want.normalized()), "gait": 1, "face": atan2(u.x, u.y), "fire": -1, "pick": tgt.id, "hold": true, "dodge": 0}

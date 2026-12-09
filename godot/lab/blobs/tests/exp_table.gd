@@ -71,7 +71,8 @@ func _run() -> void:
 		if not only.is_empty() and e not in only:
 			continue
 		var res := {}
-		for k in KINDS:
+		var kinds: Array = KINDS + (["opening"] if e == "pointer" else [])          # pointer: the bot that lunges out of wedges and bites the opening (impact pass)
+		for k in kinds:
 			var rows: Array = []
 			for s in seeds:
 				rows.append(Bots.run(e, k, 1000 + s))

@@ -102,4 +102,9 @@ func finish(sim) -> Dictionary:
 			"foe_attacks": foe_attacks, "avoidable": avoidable, "avoided": avoided, "idle_s": snappedf(idle_s, 0.1), "sprint_s": snappedf(sprint_s, 0.1),
 			"distance": snappedf(distance, 0.1), "longest_dry_s": snappedf(longest_dry, 0.1), "rules": sim.rule_counters(), "seed": sim.seed_value}
 	card.merge(extra)
+	card["impact"] = sim.impact.on_i()                         # the impact pass was on for this fight (brief LAB-4 impact)
+	if sim.impact.on():
+		card["best_combo"] = sim.impact.best_combo
+		card["openings"] = sim.impact.n_openings
+		card["opening_hits"] = sim.impact.n_opening_hits
 	return card

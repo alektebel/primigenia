@@ -9,6 +9,7 @@ const Shapes := preload("res://lab/blobs/core/shapes.gd")
 const Arena := preload("res://lab/blobs/core/arena_def.gd")
 const Bonding := preload("res://lab/blobs/core/bonding.gd")
 const FightStats := preload("res://lab/blobs/core/fight_stats.gd")
+const Impact := preload("res://lab/blobs/core/impact.gd")
 
 const TICK := 0.1                   # CB_DT: one table tick is 100 ms
 const GUARD_BREAK_S := 0.6          # CB_GUARD_BREAK_STUN 6 ticks
@@ -49,6 +50,7 @@ var totals := {"hits_given": 0, "hits_taken": 0}
 var auto_reset := true
 var dt := 1.0 / 60.0                # the step length of the last step() (plug-ins read it)
 var bonding                         # core/bonding.gd: the bonding layer (stage 3)
+var impact                          # core/impact.gd: hit-stop, knockback, interrupts, the opening (the impact pass; off unless impact.on = 1)
 var rules: Array = []               # the experience rules switched on (rules/<id>.gd instances, in the order of the preset)
 var exp_id := ""                    # the experience on screen ("" none)
 var stats = FightStats.new()        # the numbers of this fight (result card)
@@ -63,6 +65,7 @@ func _init(d, t, reg) -> void:
 	registry = reg
 	bonding = Bonding.new()
 	bonding.sim = self
+	impact = Impact.new(self)
 
 func seed_it(s: int) -> void:
 	seed_value = s
@@ -204,6 +207,7 @@ func reset_fight() -> void:
 		for b in blobs:
 			style.reset(self, b)
 	bonding.reset()
+	impact.reset()
 	enter_all_modes()
 	call_state = {"mode": "free", "target": -1, "until": 0.0}
 	stats.start()
@@ -387,6 +391,8 @@ func step(step_dt: float) -> void:
 			_step_blob(b, dt, ctrl_player)
 	_step_projectiles(dt)
 	_collide(dt)
+	if impact.on():
+		impact.step(dt)
 	for r in rules_on():
 		r.step(self, dt)
 	bonding.step(dt)
@@ -418,6 +424,8 @@ func _step_blob(b, dt: float, ctrl_player: Dictionary) -> void:
 		_requests(b, it)
 	_pending(b, dt)
 	_move(b, it, dt)
+	if b.rs.has("ikb"):
+		impact.step_kb(b, dt)
 	_turn(b, it, dt)
 	_combat(b, dt)
 	b.ground_y = Arena.ground_y(b.pos.x, b.pos.y)
@@ -590,6 +598,8 @@ func start_move(b, id: String, opts: Dictionary = {}) -> bool:
 	for r in rules_on():
 		r.adjust_move(self, snap, b)
 	stats.on_move_start(self, b, snap)
+	if impact.on():
+		impact.on_start(b, snap)
 	b.move = id
 	b.mv = snap
 	b.phase = Blob.PH_WINDUP
@@ -1041,6 +1051,9 @@ func resolve_hit(att, d, m: Dictionary, dmg_k: float, proj: bool) -> Dictionary:
 	var rule_k := 1.0
 	for r in rules_on():
 		rule_k *= r.damage_k(self, att, d, m)
+	var imp: bool = impact.on()
+	if imp:
+		rule_k *= impact.damage_k(att, d, m)
 	var base: float = m.damage * dmg_k * rng.randf_range(0.9, 1.1) * _flank(att, d) * rule_k
 	var dmg := base
 	var status_on := true
@@ -1090,13 +1103,17 @@ func resolve_hit(att, d, m: Dictionary, dmg_k: float, proj: bool) -> Dictionary:
 			totals.hits_given += 1
 		if d.team != "foe" and att.team == "foe":
 			totals.hits_taken += 1
-		_pushback(att, d)
+		if not imp:
+			_pushback(att, d)
 		mcall(mode_of(d), "on_hit", [self, d, att, dmg])
 		for r in rules_on():
 			r.on_hit(self, att, d, dmg, m)
-		var hp_ms = tuning.get_f("global.hit_pause_ms")
-		if hp_ms > 0.0:
-			freeze = maxf(freeze, hp_ms / 1000.0)
+		if imp:
+			impact.on_hit(att, d, m, dmg)            # hit-stop, knockback, interrupt, flash (replace the two global numbers below)
+		else:
+			var hp_ms = tuning.get_f("global.hit_pause_ms")
+			if hp_ms > 0.0:
+				freeze = maxf(freeze, hp_ms / 1000.0)
 		if status_on:
 			_status(att, d, m)
 	var hit_ev := {"type": "hit", "att": att.id, "def": d.id, "dmg": dmg, "effect": effect, "move": m.id, "pos": d.pos, "t": time, "tags": hit_tags.duplicate()}

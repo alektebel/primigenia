@@ -22,6 +22,7 @@ var proj_nodes: Array = []
 var shapes_mi: MeshInstance3D
 var shapes_mesh := ImmediateMesh.new()
 var anchors := {}
+var fx = null                    # view/impact_fx.gd (the impact pass), set by the lab; null in the tests
 
 func build(s) -> void:
 	sim = s
@@ -398,6 +399,8 @@ func _sync_blob(b, n: Dictionary) -> void:
 	mat.albedo_color = col
 	mat.emission = emit
 	body.scale = Vector3(scale, scale, scale)
+	if fx != null:
+		fx.apply_body(b, body, n)                                   # impact pass: squash, stretch, the wind-up pull-back
 	n.nose.visible = b.alive and b.down <= 0.0 and not hide_body
 	body.visible = not hide_body
 	sh.visible = not hide_body
@@ -484,11 +487,14 @@ func _sync_shapes() -> void:
 	if sim.style != null:
 		sim.style.draw(self, sim)
 		any = true
+	if fx != null:
+		fx.draw(self)
 	var p = sim.player
 	if p != null and p.alive:
 		var tg = sim.blob_by_id(p.target)
 		if tg != null and tg.alive:
-			_ring(tg.pos, tg.r + 0.35, Color(1, 0.95, 0.3, 0.9), 0.1)
+			var pr: float = 0.0 if fx == null or not fx.on() else fx.target_pulse
+			_ring(tg.pos, tg.r + 0.35 + 0.3 * pr, Color(1, 0.95, 0.3, 0.9), 0.1 + 0.1 * pr)           # impact on: the ring pulses on each bite
 			any = true
 	# a surface needs at least one triangle (a rule may draw nothing): always add an invisible one
 	_tri(Vector2(0, 0), Vector2(0, 0.001), Vector2(0.001, 0), Color(0, 0, 0, 0))
@@ -508,6 +514,12 @@ func _draw_under(b) -> void:
 		var seg := PackedVector2Array([b.pos + Vector2(sin(a0), cos(a0)) * r, b.pos + Vector2(sin(a1), cos(a1)) * r])
 		_ribbon(seg, col, 0.09, false)
 
+## The colours of a wind-up wedge: the lab's yellow, or (impact on, a foe's) the growing orange wedge that turns bright in its last 100 ms.
+func _wedge(b, prog: float) -> Dictionary:
+	if fx != null and fx.on() and b.team == "foe":
+		return fx.wedge(b, prog)
+	return {"fill": Color(WINDUP_COLOR, 0.28), "edge": WINDUP_COLOR, "w": 0.09}
+
 func _draw_move(b) -> void:
 	var m: Dictionary = b.mv
 	var own: bool = b.team != "foe"
@@ -520,8 +532,9 @@ func _draw_move(b) -> void:
 		"cone", "back_cone", "circle":
 			var full := Shapes.outline(kind, b.pos, b.yaw, m.reach, m.arc, TARGET_R)
 			if b.phase == Blob.PH_WINDUP:
-				_fill(Shapes.outline(kind, b.pos, b.yaw, m.reach, m.arc, TARGET_R, maxf(prog, 0.05)), Color(WINDUP_COLOR, 0.28))
-				_ribbon(full, WINDUP_COLOR, 0.09)
+				var wc := _wedge(b, prog)
+				_fill(Shapes.outline(kind, b.pos, b.yaw, m.reach, m.arc, TARGET_R, maxf(prog, 0.05)), wc.fill)
+				_ribbon(full, wc.edge, wc.w)
 			elif b.phase == Blob.PH_ACTIVE:
 				_fill(full, fill)
 				_ribbon(full, Color(1, 1, 1, 0.95), 0.1)
@@ -535,8 +548,9 @@ func _draw_move(b) -> void:
 			var lane := Shapes.outline("dash", b.pos, b.yaw if b.phase == Blob.PH_WINDUP else Shapes.yaw_of(b.dir), lane_reach, 0.0, b.r)
 			if b.phase == Blob.PH_WINDUP:
 				var part := Shapes.outline("dash", b.pos, b.yaw, lane_reach, 0.0, b.r, maxf(prog, 0.05))
-				_fill(part, Color(WINDUP_COLOR, 0.28))
-				_ribbon(lane, WINDUP_COLOR, 0.09)
+				var wc2 := _wedge(b, prog)
+				_fill(part, wc2.fill)
+				_ribbon(lane, wc2.edge, wc2.w)
 			elif b.phase == Blob.PH_ACTIVE:
 				_fill(lane, fill)
 				_ribbon(lane, Color(1, 1, 1, 0.95), 0.1)

@@ -33,6 +33,7 @@
   "global.player_hp_k": 2.25,
   "global.foe_hp_k": 1.0,
   "bruiser.pause_s": 0.6,
-  "bruiser.stagger_s": 0.9
+  "bruiser.stagger_s": 0.9,
+  "impact.on": 1
  }
 }

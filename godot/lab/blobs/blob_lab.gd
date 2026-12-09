@@ -15,6 +15,7 @@ const CameraSettings := preload("res://game/player/camera_settings.gd")
 const PlayerInput := preload("res://game/player/player_input.gd")
 const BondView := preload("res://lab/blobs/view/bond_view.gd")
 const BondAudio := preload("res://lab/blobs/view/bond_audio.gd")
+const ImpactFx := preload("res://lab/blobs/view/impact_fx.gd")
 
 var sim
 var data
@@ -25,6 +26,7 @@ var view
 var hud
 var bond_view
 var bond_audio
+var fx                           # view/impact_fx.gd: the impact pass you see and hear (squash, burst, numbers, camera, sound)
 var cam: Camera3D
 var chase
 var pin
@@ -113,6 +115,11 @@ func _ready() -> void:
 	bond_audio = BondAudio.new()
 	bond_audio.name = "BondAudio"
 	add_child(bond_audio)
+	fx = ImpactFx.new()
+	fx.name = "ImpactFx"
+	add_child(fx)
+	fx.build(self)
+	view.fx = fx
 	cam = Camera3D.new()
 	cam.name = "Camera"
 	cam.current = true
@@ -135,6 +142,9 @@ func _ready() -> void:
 	hud.lab = self
 	layer.add_child(hud)
 	_camera_update(0.0)
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 func _build_id() -> String:
 	var v := OS.get_environment("CPORE_BUILD")
@@ -180,7 +190,7 @@ func hint_lines() -> Array:
 	else:
 		out.append("Experiences (whole fights): F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws  F12 pointer  (Shift+Tab cycles, Enter result card)")
 	out.append("K kit  Shift+K foe kit  O foe brain  P/Shift+P foes  I friend  Shift+I foe in next mode  Z foe size (Shift+Z yours)  M mode  Shift+M foes' mode  C counters  R restart")
-	out.append("N bond style  J bond  F5 save pick  G good  B off  V cannot tell  Y words  ? help")
+	out.append("N bond style  J bond  F5 save pick  G good  B off  V cannot tell  Y words  ? help   . impact on / off (hit-stop, knockback, shake, sounds, foes that move)")
 	return out
 
 func mode_label() -> String:
@@ -194,7 +204,7 @@ func tune_keys() -> Array:
 	var prefixes: Array = []
 	for r in sim.rules:
 		prefixes.append(r.id)
-	prefixes.append_array([sim.mode.id, str(sim.config.foe_mode), str(sim.config.foe_brain)])
+	prefixes.append_array([sim.mode.id, str(sim.config.foe_mode), str(sim.config.foe_brain), "impact"])
 	var keys: Array = tuning.keys_for(style.id, mid, prefixes)
 	if sim.bonding.style_id != "":                       # the bonding style's numbers come first, then the shared bond.* ones
 		var extra: Array = []
@@ -335,7 +345,7 @@ func combo_ctx() -> Dictionary:
 			"n_foes": int(sim.config.n_foes), "seconds_played": snappedf(sim.time - combo_t0, 0.1), "numbers_changed": tuning.over.duplicate(),
 			"outcome": sim.outcome(), "counters": sim.counters_on, "seed": sim.seed_value,
 			"bond": sim.bonding.style_id, "bond_outcome": sim.bonding.last.duplicate(),
-			"experience": sim.exp_id, "card": sim.last_card.duplicate(true)}.merged(style.card_extra(sim))
+			"experience": sim.exp_id, "impact": sim.impact.on_i(), "card": sim.last_card.duplicate(true)}.merged(style.card_extra(sim))
 
 ## The reasons of B: the bond ones while a bonding style is on screen.
 func why_list() -> Array:
@@ -378,6 +388,13 @@ func save_experience() -> String:
 	data.load_experiences(marks.experiences_dir())
 	last_mark += "  + experience " + id
 	return id
+
+## . : the impact pass on / off (hit-stop, knockback, squash, shake, numbers, sounds, foes that move, the opening, the reacting HUD). One key, so the owner can A/B it.
+func toggle_impact() -> void:
+	tuning.set_value("impact.on", 1.0 - float(tuning.get_i("impact.on")))
+	last_mark = "impact %s" % ("ON" if sim.impact.on() else "off")
+	if not sim.impact.on():
+		Engine.time_scale = 1.0
 
 func save_pick() -> String:
 	var path: String = tuning.save_pick(marks.picks_dir(), style.id, sim.config.player_kit, sim.player.kit)
@@ -423,13 +440,17 @@ func _physics_process(dt: float) -> void:
 	for e in sim.events:
 		if e.type == "hit":
 			var att = sim.blob_by_id(e.att)
+			if e.dmg > 0.0 and sim.impact.on() and fx != null:
+				continue                                       # impact on: the number pops at the contact point (view/impact_fx.gd)
 			var txt = "%d" % int(round(e.dmg)) if e.dmg > 0.0 else {"avoid": "dodged", "negate": "blocked", "reduce": "blocked"}.get(e.effect, "0")
 			if e.effect in ["interrupt", "break", "guard_break"]:
 				txt += " " + str(e.effect)
 			if not (e.get("tags", []) as Array).is_empty():
 				txt += "  " + ", ".join(e.tags)
 			var col := Color(1, 0.55, 0.45) if att != null and att.team == "foe" else Color(0.6, 0.85, 1.0)
-			popups.append({"text": txt, "pos": e.pos, "age": 0.0, "color": col})
+			popups.append({"text": txt, "pos": e.pos, "age": 0.0, "color": col, "size": 18, "life": 0.9, "h": 2.2})
+	if fx != null:
+		fx.on_events(sim.events)
 	for e in sim.events:
 		if e.type == "sound" and bond_audio != null:
 			bond_audio.play(e)
@@ -439,7 +460,7 @@ func _physics_process(dt: float) -> void:
 		_seen_fight = sim.fight.count
 	for p in popups:
 		p.age += dt
-	popups = popups.filter(func(p): return p.age < 0.9)
+	popups = popups.filter(func(p): return p.age < float(p.get("life", 0.9)))
 
 var _seen_fight := 0
 
@@ -483,6 +504,10 @@ static func card_lines(c: Dictionary) -> Array:
 		parts.append("%s %s" % [k, str(rc[k])])
 	if not parts.is_empty():
 		out.append(", ".join(parts))
+	if int(c.get("impact", 0)) == 1:
+		out.append("impact ON   best hit counter x%d   openings %d (used %d)" % [int(c.get("best_combo", 0)), int(c.get("openings", 0)), int(c.get("opening_hits", 0))])
+	elif c.has("impact"):
+		out.append("impact off")
 	return out
 
 static func card_text(c: Dictionary) -> String:
@@ -521,6 +546,8 @@ func _process(dt: float) -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	_interpolate()
+	if fx != null:
+		fx.frame(dt)
 	_camera_update(dt)
 	view.sync()
 	bond_view.sync()
@@ -553,6 +580,11 @@ func _camera_update(dt: float) -> void:
 	cam.fov = chase.fov_base + float(r.fov_add)
 	cam.position = r.position
 	cam.look_at(r.aim)
+	if fx != null and fx.on():                                          # impact on: trauma shake (offset and roll) and the zoom punch on top of the chase camera
+		var sh: Dictionary = fx.camera()
+		cam.position += cam.global_transform.basis * (sh.offset as Vector3)
+		cam.rotate_object_local(Vector3(0, 0, 1), float(sh.roll))
+		cam.fov += float(sh.fov_add)
 	pin.view_yaw = chase.view_yaw
 
 # ---- input ---------------------------------------------------------------------------------------------------------------------------
@@ -762,6 +794,7 @@ func _lab_key(k: InputEventKey) -> bool:
 		KEY_F11: apply_experience(_exp_at(4), shift); return true
 		KEY_F12: apply_experience(_exp_at(5), shift); return true
 		KEY_ENTER, KEY_KP_ENTER: card_shown = not card_shown; return true
+		KEY_PERIOD: toggle_impact(); return true
 		KEY_K: cycle_kit(shift); return true
 		KEY_U: ui = "picker"; return true
 		KEY_O: cycle_brain(); return true

@@ -288,7 +288,8 @@ static func _jaws(sim, p, tgt, u: Vector2, g: float, c: Dictionary, latched: boo
 
 ## The pointer style's bots (the mouse only). `mash` (pointer_mash) clicks the nearest foe and nothing else. `careful` (pointer_careful) targets the nearest foe, lunges out of a
 ## wind-up that would hit it (through the attacker, a perpendicular step when the lunge is on cooldown), and lunges through two foes that stand in a line.
-## Neither uses charge or swipe (the careful one could charge a foe in recovery; it does not).
+## Neither uses charge or swipe (the careful one could charge a foe in recovery; it does not). `opening` (pointer_opening, the impact pass): lunges out of a wedge only with
+## the lunge, then bites whichever foe the lunge left open (a free heavy hit); it never steps aside by hand.
 static func _pointer(sim, p, foes: Array, kind: String, mem: Dictionary) -> Dictionary:
 	var near = foes[0]
 	for e in foes:
@@ -298,17 +299,31 @@ static func _pointer(sim, p, foes: Array, kind: String, mem: Dictionary) -> Dict
 	var cur = sim.blob_by_id(p.target)
 	if cur == null or not cur.alive:
 		c["pick"] = near.id                                  # click the nearest foe (once: the blob keeps its target)
-	if kind != "careful":
+	if kind != "careful" and kind != "opening":
 		return c
 	var st: Dictionary = p.rs.get("pt", {})
 	var lunge_ready: bool = float(st.get("cd", 0.0)) <= 0.0 and p.controllable() and st.get("act", null) == null
 	var len: float = sim.tuning.get_f("pointer.lunge_len")
+	if kind == "opening":                                       # pointer_opening: bites whichever foe is open (the impact pass), otherwise the nearest
+		for e in foes:
+			if sim.impact.opening_left(e) > 0.0 and p.target != e.id:
+				c["pick"] = e.id
 	var th = _threat(sim, p, foes)
+	if kind == "opening" and th != null and str(th.mv.kind) == "projectile":
+		th = null                                              # a lunge does not beat a volley: it only answers what bites
 	if th != null and not is_same(mem.get("handled", null), th.mv):
 		if lunge_ready and sim.tuning.get_i("pointer.ground_move") == 0:
 			mem["handled"] = th.mv
 			var dir: Vector2 = (th.pos - p.pos).normalized()          # through the attacker: its bite whiffs, the lunge hurts it and I end up behind it
+			if kind == "opening":                                     # the opening bot goes sideways, clear of the wedge, on the side with room (the foe cannot turn on it in time)
+				var side := Vector2(dir.y, -dir.x)
+				if _clamp_arena(p.pos + side * len).distance_to(p.pos + side * len) > 0.1:
+					side = -side
+				dir = side
 			c["click"] = {"pos": _clamp_arena(p.pos + dir * len), "pick": -2}
+			return c
+		if kind == "opening":                                   # it only ever leaves a wedge with the lunge: no stepping aside, no second lunge
+			mem["handled"] = th.mv
 			return c
 		var f2: Vector2 = th.fwd()
 		var perp2 := Vector2(f2.y, -f2.x)
@@ -317,7 +332,7 @@ static func _pointer(sim, p, foes: Array, kind: String, mem: Dictionary) -> Dict
 		c["move"] = perp2
 		c["gait"] = 2
 		return c
-	if lunge_ready and foes.size() >= 2 and sim.tuning.get_i("pointer.ground_move") == 0 and th == null:
+	if kind == "careful" and lunge_ready and foes.size() >= 2 and sim.tuning.get_i("pointer.ground_move") == 0 and th == null:
 		var first = null                                      # two foes on one line from me, both inside the lunge length
 		var second = null
 		for e in foes:

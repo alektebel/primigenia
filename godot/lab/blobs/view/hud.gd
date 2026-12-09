@@ -42,7 +42,9 @@ func _process(_dt: float) -> void:
 func _draw() -> void:
 	if lab == null or lab.sim == null:
 		return
+	_vignette()
 	_blob_labels()
+	_player_bar()
 	_popups()
 	_status_block()
 	_experience_panel()
@@ -67,7 +69,7 @@ func _status_block() -> void:
 	var sl: String = sim.style.status(sim) if sim.style != null else ""
 	if sl != "":
 		lines.append([sl, WARN])
-	lines.append(["counters %s (C)   hit pause %d ms   pushback %.1f m" % ["ON" if sim.counters_on else "off", sim.tuning.get_i("global.hit_pause_ms"), sim.tuning.get_f("global.pushback_m")], DIM])
+	lines.append(["counters %s (C)   hit pause %d ms   pushback %.1f m   impact %s (.)" % ["ON" if sim.counters_on else "off", sim.tuning.get_i("global.hit_pause_ms"), sim.tuning.get_f("global.pushback_m"), "ON" if sim.impact.on() else "off"], DIM])
 	var w := 640.0
 	var h := 22.0 * (lines.size() + 1) + 88.0               # covers the kit slots, the tune lines and the last mark line
 	_panel(Rect2(x - 6, 4, w, h))
@@ -251,9 +253,12 @@ func _blob_labels() -> void:
 		placed.append(Rect2(sp.x - 90.0, sp.y - 54.0, 180.0, 58.0))
 		var w := 70.0
 		var bar := Rect2(sp.x - w * 0.5, sp.y - 12, w, 7)
-		draw_rect(bar, Color(0, 0, 0, 0.7))
-		var f := clampf(b.hp / b.hp_max, 0.0, 1.0)
-		draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2((w - 2) * f, 5)), b.color().lightened(0.25) if b.alive else Color(0.3, 0.3, 0.3))
+		if _fx_on():
+			_hp_bar(bar, b, 1.0)
+		else:
+			draw_rect(bar, Color(0, 0, 0, 0.7))
+			var f := clampf(b.hp / b.hp_max, 0.0, 1.0)
+			draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2((w - 2) * f, 5)), b.color().lightened(0.25) if b.alive else Color(0.3, 0.3, 0.3))
 		if b == sim.player and sim.tuning.get_i("global.stamina_on") == 1:
 			draw_rect(Rect2(sp.x - w * 0.5, sp.y - 4, w * clampf(b.stamina / 100.0, 0.0, 1.0), 3), Color(0.95, 0.85, 0.3))
 		var tag = b.name
@@ -305,12 +310,75 @@ func _blob_labels() -> void:
 
 func _popups() -> void:
 	for p in lab.popups:
-		var sp = _screen(Vector3(p.pos.x, 2.2 + p.age * 1.2, p.pos.y))
+		var life: float = float(p.get("life", 0.9))
+		var k: float = clampf(float(p.age) / life, 0.0, 1.0)
+		var rise: float = 1.6 * (1.0 - pow(1.0 - k, 2.0)) if life < 0.89 else float(p.age) * 1.2        # impact numbers rise with an ease-out and fade over the last 40 %
+		var sp = _screen(Vector3(p.pos.x, float(p.get("h", 2.2)) + rise, p.pos.y))
 		if sp == null:
 			continue
 		var col: Color = p.color
-		col.a = clampf(1.0 - p.age / 0.9, 0.0, 1.0)
-		_text(sp + Vector2(-10, -30), p.text, col, 18)
+		col.a = clampf(1.0 - p.age / life, 0.0, 1.0) if life >= 0.89 else clampf((1.0 - k) / 0.4, 0.0, 1.0)
+		var size := int(p.get("size", 18))
+		_text(sp + Vector2(-_text_w(str(p.text), size) * 0.5, -10), p.text, col, size)
+
+# ---- the reacting HUD (impact pass, brief C13 and C14) ------------------------------------------------------------------------------
+
+func _fx_on() -> bool:
+	return lab.fx != null and lab.fx.on()
+
+## A health bar that reacts: the lost chunk stays white then drains, the bar shakes on a heavy hit, a low bar pulses.
+func _hp_bar(bar: Rect2, b, k: float) -> void:
+	var st: Dictionary = lab.fx.bar_state(b)
+	var r := Rect2(bar.position + Vector2(float(st.shake) * k, 0), bar.size)
+	draw_rect(r, Color(0, 0, 0, 0.7))
+	var inner := Rect2(r.position + Vector2(1, 1), r.size - Vector2(2, 2))
+	if float(st.trail) > float(st.frac):
+		draw_rect(Rect2(inner.position + Vector2(inner.size.x * float(st.frac), 0), Vector2(inner.size.x * (float(st.trail) - float(st.frac)), inner.size.y)), Color(1, 1, 1, 0.95))
+	var col: Color = b.color().lightened(0.25) if b.alive else Color(0.3, 0.3, 0.3)
+	if bool(st.low):
+		col = col.lerp(Color(1, 0.2, 0.2), float(st.pulse))
+		draw_rect(r.grow(2.0), Color(1, 0.3, 0.3, 0.35 + 0.5 * float(st.pulse)), false, 2.0)
+	draw_rect(Rect2(inner.position, Vector2(inner.size.x * float(st.frac), inner.size.y)), col)
+
+## Your own bar: large, bottom centre, above the key lines, with the hit counter.
+func _player_bar() -> void:
+	if not _fx_on():
+		return
+	var p = lab.sim.player
+	if p == null:
+		return
+	var vs := _sz()
+	var kh: float = 20.0 * float(lab.hint_lines().size()) + 14.0
+	var mode_h := 0.0
+	var mt: String = lab.sim.mcall(lab.sim.mode_of(p), "line", [lab.sim, p], "")
+	if mt != "":
+		mode_h = 56.0
+	var w := 460.0
+	var bar := Rect2(vs.x * 0.5 - w * 0.5, vs.y - kh - mode_h - 52.0, w, 20.0)
+	_hp_bar(bar, p, 1.6)
+	var hp_txt := "%d / %d" % [int(ceil(maxf(p.hp, 0.0))), int(p.hp_max)]
+	_text(Vector2(bar.position.x + 8, bar.position.y + 15), hp_txt, WHITE, FS_SMALL)
+	var combo: int = lab.sim.impact.combo
+	if combo >= 2:
+		var pop: float = clampf(1.0 - lab.fx.combo_pop / 0.15, 0.0, 1.0)
+		var size := int(24.0 + 8.0 * pop)
+		_text(Vector2(bar.end.x + 14, bar.position.y + 20), "x%d" % combo, Color(1.0, 0.9, 0.3), size)
+
+## Low health (under impact.vignette_hp): the screen edge reddens.
+func _vignette() -> void:
+	if not _fx_on():
+		return
+	var a: float = lab.fx.vignette()
+	if a <= 0.0:
+		return
+	var s := _sz()
+	var d := 140.0
+	var c0 := Color(0.85, 0.05, 0.05, a)
+	var c1 := Color(0.85, 0.05, 0.05, 0.0)
+	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(s.x, 0), Vector2(s.x, d), Vector2(0, d)]), PackedColorArray([c0, c0, c1, c1]))
+	draw_polygon(PackedVector2Array([Vector2(0, s.y - d), Vector2(s.x, s.y - d), Vector2(s.x, s.y), Vector2(0, s.y)]), PackedColorArray([c1, c1, c0, c0]))
+	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(d, 0), Vector2(d, s.y), Vector2(0, s.y)]), PackedColorArray([c0, c1, c1, c0]))
+	draw_polygon(PackedVector2Array([Vector2(s.x - d, 0), Vector2(s.x, 0), Vector2(s.x, s.y), Vector2(s.x - d, s.y)]), PackedColorArray([c1, c0, c0, c1]))
 
 func _help_page() -> void:
 	draw_rect(Rect2(Vector2.ZERO, _sz()), Color(0, 0, 0, 0.72))          # the screen behind is dimmed so its text does not show through the page
@@ -332,6 +400,7 @@ func _help_page() -> void:
 		"Experiences (whole fights): F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws  F12 pointer; Shift+F = only its rules and numbers; Shift+Tab next; F5 saves the fight as a new one.",
 		"  Enter shows / hides the result card of the last fight (also in user://blob_lab/fights.jsonl).  Pack leader: 5 all on my target, 6 back to me.  Jaws: hold 1 to latch, let go before the throw, X shakes a small foe.",
 		"Pointer (F12): click a foe = attack it, click the ground = lunge there (F: lunge / spit / leap), right click = move, middle drag = camera.  7 cursor aims, 8 hold to charge, 9 swipe.",
+		"  . (period) = impact pass on / off: hit-stop, knockback, squash, flash, damage numbers, shake, sounds, foes that step back, the wedge, the opening after you lunge out of it, the reacting health bars.",
 		"Marks: G good  B off (then 1..6, Enter; the reasons are the bond's while a bond style is on)  V cannot tell  Y a few words.  Esc closes this page, or quits.",
 		"", "Right now:"]
 	for l in lab.hint_lines():

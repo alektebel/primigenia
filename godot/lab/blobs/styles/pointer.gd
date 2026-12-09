@@ -15,7 +15,7 @@ func title() -> String:
 func help() -> Array:
 	return ["Click a foe: attack it. Click the ground: lunge there.",
 			"Right click: move there.  Middle drag: camera.  WASD still moves by hand.  F: ground click = lunge / spit / leap",
-			"7 cursor aims the blob  8 hold to charge, release to strike  9 drag across foes = swipe  (live toggles)"]
+			"7 cursor aims the blob  8 hold to charge, release to strike  9 drag across foes = swipe  (live toggles)   . impact on / off"]
 
 func allows(move_id: String) -> bool:
 	return move_id != "dodge"
@@ -95,6 +95,48 @@ func _mv(sim, id: String, dmg: float) -> Dictionary:
 	m["status_ticks"] = 0
 	m["flags"] = []
 	return m
+
+## Impact pass: a ground click starts (the view hears the whoosh); a lunge or leap remembers the foes whose wedge it leaves (the opening reward).
+func _impact_start(sim, b, id: String, out := true) -> void:
+	if not sim.impact.on():
+		return
+	sim.events.append({"type": "swing", "id": b.id, "move": id, "foe": false, "windup_s": 0.0, "t": sim.time})
+	if out:
+		sim.impact.on_lunge_out(b)
+
+## Impact pass (brief B8): the auto-bite is a small lunge. The body hops `impact.hop_m` toward the target while the bite winds up (it arrives as the bite lands), stays
+## through the active frames and eases back out to where it stood (reach distance) during recovery. The offset is applied as a delta, so the foe moving does not break it.
+func _hop(sim, b, st: Dictionary, tg) -> void:
+	var h = st.get("hop", null)
+	if b.move != "bite" or not b.alive:
+		if h != null:
+			st.erase("hop")
+			b.lift = 0.0
+		return
+	var m: Dictionary = b.mv
+	if h == null:
+		if b.phase != 1 or tg == null:                    # only at the start of a bite
+			return
+		var dv: Vector2 = tg.pos - b.pos
+		var dist := clampf(minf(sim.impact.f("hop_m"), sim.gap(b, tg) - 0.15), 0.0, 3.0)
+		h = {"dir": dv.normalized() if dv.length() > 0.01 else b.fwd(), "dist": dist, "off": 0.0}
+		st.hop = h
+	var want := 0.0
+	var prog := 0.0
+	match b.phase:
+		1:
+			prog = clampf(b.t / maxf(float(m.windup_s), 0.01), 0.0, 1.0)
+			want = float(h.dist) * (1.0 - pow(1.0 - prog, 2.0))
+			b.lift = 0.22 * sin(PI * 0.5 * prog)
+		2:
+			want = float(h.dist)
+			b.lift = 0.22
+		_:
+			prog = clampf(b.t / maxf(float(m.rec_s), 0.01), 0.0, 1.0)
+			want = float(h.dist) * pow(1.0 - prog, 2.0)
+			b.lift = 0.22 * (1.0 - prog)
+	b.pos += (h.dir as Vector2) * (want - float(h.off))
+	h.off = want
 
 func _fx(sim, st: Dictionary, kind: String, a: Vector2, c: Vector2, r := 0.0, pts: PackedVector2Array = PackedVector2Array()) -> void:
 	st.fx.append({"kind": kind, "a": a, "b": c, "r": r, "pts": pts, "t": sim.time})
@@ -196,9 +238,10 @@ func _ground(sim, b, st: Dictionary, pos: Vector2, frac: float) -> void:
 		"lunge":
 			var len: float = sim.tuning.get_f("pointer.lunge_len") * k[0]
 			st.act = {"kind": "lunge", "dir": u, "left": len, "speed": sim.tuning.get_f("pointer.lunge_speed"), "hit": {}, "mv": _mv(sim, "lunge", sim.tuning.get_f("pointer.lunge_dmg") * k[1])}
-			st.cd = sim.tuning.get_f("pointer.lunge_cd")
+			st.cd = sim.impact.f("lunge_cd") if sim.impact.on() else sim.tuning.get_f("pointer.lunge_cd")          # impact on: 1.6 s (brief B12)
 			b.rs["ghost"] = true
 			_fx(sim, st, "lunge", b.pos, b.pos + u * minf(len, 99.0), 0.4)
+			_impact_start(sim, b, "lunge")
 		"spit":
 			var rng := minf(sim.tuning.get_f("pointer.spit_range") * k[0], maxf(dist, 1.0))
 			var mv := _mv(sim, "spit", sim.tuning.get_f("pointer.spit_dmg") * k[1])
@@ -207,6 +250,7 @@ func _ground(sim, b, st: Dictionary, pos: Vector2, frac: float) -> void:
 			st.act = {"kind": "spit", "left": sim.tuning.get_f("pointer.spit_busy_s")}
 			st.cd = sim.tuning.get_f("pointer.spit_cd")
 			_fx(sim, st, "spit", b.pos, b.pos + u * rng, 0.3)
+			_impact_start(sim, b, "spit", false)
 		_:
 			var to: Vector2 = b.pos + u * minf(dist, sim.tuning.get_f("pointer.leap_range") * k[0])
 			var dur := maxf(sim.tuning.get_f("pointer.leap_s"), 0.05)
@@ -214,6 +258,7 @@ func _ground(sim, b, st: Dictionary, pos: Vector2, frac: float) -> void:
 			st.cd = sim.tuning.get_f("pointer.leap_cd")
 			b.rs["ghost"] = true
 			_fx(sim, st, "leap", b.pos, to, sim.tuning.get_f("pointer.leap_radius"))
+			_impact_start(sim, b, "leap")
 	st.cd_max = maxf(float(st.cd), 0.01)
 
 # ---- the actions (the blob is moved here, the sim's own movement is told to stand) ------------------------------------------------
@@ -270,7 +315,10 @@ func intent(sim, b, ctrl: Dictionary) -> Dictionary:
 		return free_intent(sim, b, ctrl)
 	var st := _st(b)
 	var dt: float = sim.dt
+	var was_cd: float = st.cd
 	st.cd = maxf(float(st.cd) - dt, 0.0)
+	if was_cd > 0.0 and float(st.cd) <= 0.0:
+		st["ready_at"] = sim.time                        # the cooldown ring flashes once (impact on)
 	st.swipe_cd = maxf(float(st.swipe_cd) - dt, 0.0)
 	st.fx = (st.fx as Array).filter(func(f): return sim.time - float(f.t) < sim.tuning.get_f("pointer.fx_s"))
 	var cur = ctrl.get("cursor", null)
@@ -315,6 +363,10 @@ func intent(sim, b, ctrl: Dictionary) -> Dictionary:
 	var tg = _valid_foe(sim, b, b.target)
 	if tg == null:
 		b.target = -1
+	if sim.impact.on():
+		_hop(sim, b, st, tg)
+	elif st.has("hop"):
+		st.erase("hop")
 	var charging: bool = st.press != null and sim.tuning.get_i("pointer.charge_on") == 1 and sim.time - float(st.press.t0) >= sim.tuning.get_f("pointer.charge_tap_s")
 	it.move_k = phase_k(sim, b, 0.5, 0.0, 0.4)
 	if charging:
@@ -374,7 +426,12 @@ func draw(view, sim) -> void:
 	var st := _st(b)
 	var cd_frac := 1.0 - clampf(float(st.cd) / maxf(float(st.cd_max), 0.01), 0.0, 1.0)
 	var col := Color(0.4, 1.0, 0.5, 0.9) if float(st.cd) <= 0.0 else Color(0.9, 0.5, 0.3, 0.9)
-	_arc(view, b.pos, b.r + 0.75, cd_frac, col, 0.07)                         # the cooldown ring of the ground click, by the blob
+	var imp: bool = sim.impact.on()
+	_arc(view, b.pos, b.r + 0.75, cd_frac, col, 0.14 if imp else 0.07)       # the cooldown ring of the ground click, by the blob (impact on: thicker, and it flashes when it is full)
+	if imp and st.has("ready_at"):
+		var ra: float = (sim.time - float(st.ready_at)) / 0.3
+		if ra >= 0.0 and ra < 1.0:
+			view._ring(b.pos, b.r + 0.75 + 0.5 * (1.0 - pow(1.0 - ra, 2.0)), Color(0.5, 1.0, 0.6, 1.0 - ra), 0.12)
 	var frac := 0.0
 	var press = st.press
 	if press != null and sim.tuning.get_i("pointer.charge_on") == 1:

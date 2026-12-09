@@ -196,3 +196,17 @@ right click = move there (drops the target); camera drag is the middle button; W
 A lunge and a leap go through bodies (`b.rs["ghost"]`, honoured by `sim._collide`). Style hooks added for it: `right_click_moves()`, `status(sim)`, `card_extra(sim)`, `draw(view, sim)` (base `core/style_base.gd`).
 Bots (`tests/exp_bots.gd`): `pointer_mash` clicks the nearest foe only; `pointer_careful` lunges through a foe that winds up a hit (or steps aside while the lunge cools down) and lunges through two foes in a line; `idle` never clicks.
 **No-input fights are not saved:** a fight in which you gave no key and no click does not go to `fights.jsonl`; the lab restarts once by itself after it, then waits (any key or R). R, F-keys that restart a fight are not input.
+
+
+## Impact pass (LAB-4: make the pointer fight feel dynamic)
+
+One master switch: **`.` (period)** turns the whole pass on or off in any style or experience (tunable `impact.on`; the pointer experience starts with it on, the others off). Numbers in
+`data/tunables/impact.json` (all starting values; `[ ]` and `- =` edit them live, F5 saves). Marks and fight cards record `impact: 0|1` (and, when on, the best hit counter and the openings).
+Sim side (deterministic, `core/impact.gd`, hooked from `core/sim.gd`): hit-stop 60 / 110 / 140 ms (light / heavy or lunge / kill) instead of `global.hit_pause_ms`; knockback 1.2 / 2.5 / 4 m eased out over
+0.18 s instead of `global.pushback_m`; a heavy bite or a lunge cancels a foe's wind-up (stagger 0.5 s), a foe thrown into another staggers it; the **opening**: lunge (or leap) out of a foe's wedge so its
+attack misses and that foe is open for 0.8 s, the next hit on it is a free x2 heavy hit; the white flash 80 ms; foes' damage x`impact.foe_dmg_k` (2.0, set by the bot table); lunge cooldown `impact.lunge_cd` 1.6 s
+(`pointer.lunge_cd` 2.5 s stays for impact off); the pointer auto-bite hops `impact.hop_m` 0.8 m in and eases back; bruiser and brawler step back or circle 0.6 to 1.2 s after each attack
+(`foes/*.gd` call `core/brain_util.gd` repo_*; no new attack until it ends). View side (`view/impact_fx.gd`, `view/hud.gd`, `view/view3d.gd`, `blob_lab.gd`): squash and stretch springs, a burst of balls, an arc or a streak,
+damage numbers at the contact point (yellow = charged, red = damage to you), camera trauma shake (`impact.shake` 0 = off), zoom punch, 0.25 s slow motion at time scale 0.35 on a kill, the wind-up wedge that turns bright in
+its last 100 ms with the body pulling back, the opening ring, the cooldown ring (thicker, flashes when ready), health bars (lost chunk white then drains over 0.4 s, shake on a heavy hit, pulse and a red vignette under 25 %),
+your own large bar at the bottom centre, the hit counter x3. Sounds: the project's hit, hurt, death, dodge, spit and click are reused; whoosh, thump and ping are generated in code. Brief `docs/briefs/blob-lab-impact.md`, result `docs/briefs/blob-lab-impact-result.md`.
