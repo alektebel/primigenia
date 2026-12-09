@@ -108,14 +108,14 @@
 	},
 	"jaws": {
 		"careful": {
-			"dmg_given": 158.11,
-			"dmg_taken": 192.27,
+			"dmg_given": 156.13,
+			"dmg_taken": 193.625,
 			"median_survive": 13.8,
 			"n": 20,
 			"over120": 0,
-			"secs": 13.835,
+			"secs": 13.855,
 			"timeouts": 0,
-			"win": 0.35
+			"win": 0.3
 		},
 		"flags": [],
 		"idle": {
@@ -129,14 +129,14 @@
 			"win": 0.0
 		},
 		"mash": {
-			"dmg_given": 170.585,
-			"dmg_taken": 204.785,
+			"dmg_given": 171.15,
+			"dmg_taken": 204.23,
 			"median_survive": 14.5,
 			"n": 20,
 			"over120": 0,
-			"secs": 14.67,
+			"secs": 14.735,
 			"timeouts": 0,
-			"win": 0.05
+			"win": 0.1
 		}
 	},
 	"pack_leader": {

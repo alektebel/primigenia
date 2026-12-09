@@ -61,8 +61,8 @@ func _status_block() -> void:
 	var x := 12.0
 	var y := 22.0
 	var lines: Array = []
-	lines.append(["style  %s   (F1 duel  F2 melee  F3 target  F4 softlock, Tab cycles)" % lab.style_label(), WHITE])
-	lines.append(["mode   you: %s   foe: %s   (M cycles yours, Shift+M the foes', Shift+I adds a foe in the next mode)" % [lab.mode_label(), str(sim.config.foe_mode) if (sim.config.foe_mix as Array).is_empty() else ", ".join(sim.config.foe_mix)], DIM])
+	lines.append(["style  %s   (F1-F4, Tab)" % lab.style_label(), WHITE])
+	lines.append(["mode   you: %s   foe: %s   (M, Shift+M)" % [lab.mode_label(), str(sim.config.foe_mode) if (sim.config.foe_mix as Array).is_empty() else ", ".join(sim.config.foe_mix)], DIM])
 	lines.append(["foe    brain %s   kit %s   x%d   size %s (you %s)%s   friends %d" % [sim.config.foe_brain, sim.config.foe_kit, int(sim.config.n_foes), sim.config.foe_size, sim.config.player_size, "" if int(sim.config.n_foes) > 0 else " (none)", int(sim.config.n_friends)], DIM])
 	lines.append(["counters %s (C)   hit pause %d ms   pushback %.1f m" % ["ON" if sim.counters_on else "off", sim.tuning.get_i("global.hit_pause_ms"), sim.tuning.get_f("global.pushback_m")], DIM])
 	var w := 640.0

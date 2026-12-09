@@ -11,8 +11,8 @@ hunter       idle         0   124.0       271         0      15    130.0
 pack_leader  mash        35     8.6        98       123       0      8.6
 pack_leader  careful     90    13.4        49        75       0     12.2
 pack_leader  idle         0    57.4       100         0       2     52.2
-jaws         mash         5    14.7       205       171       0     14.5
-jaws         careful     35    13.8       192       158       0     13.8
+jaws         mash        10    14.7       204       171       0     14.5
+jaws         careful     30    13.9       194       156       0     13.8
 jaws         idle         0    42.7       205         0       0     44.1
 
 duelist flags: none

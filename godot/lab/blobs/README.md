@@ -17,6 +17,7 @@ yellow while it winds up (an inner fill grows to the outline); the active frames
 
     styles/<id>.gd    a fight style            modes/<id>.gd   a movement mode          foes/<id>.gd   a foe brain (also: friend)
     bonds/<id>.gd     a bonding style (song mirror gift playfight, base core/bond_base.gd)
+    rules/<id>.gd     a fight rule (base core/rule_base.gd; live switch <id>.on)   experiences/<id>.json  a whole-fight preset
     moves/<id>.json   one extra move           kits/<id>.json  one extra kit (4 move ids)
     data/moves.json counters.json kits.json    the game's table (starting values, source line of each row)
     data/tunables/<id>.json                    live-tunable numbers: {"<id>.<name>": {v, min, max, step, note}}
@@ -157,7 +158,12 @@ the fight style uses only the rest. Nothing in stage 1 was moved; no key was cha
 | J | start / stop a bond with the nearest wild blob or a foe that yielded | refused with a one-line reason while you are in the air, dug in, under water, or on a wall or branch (z above 0) |
 | L | song guide: full, auto, ghost, beat lines | song style on |
 | [ ] or PageUp/PageDown, - = or keypad, 0 | pick, change, reset a number | the bond style's numbers first, then `bond.*`, then the modes' and the style's |
-| F5, F9 | save, load the newest pick | always |
+| F6 F7 F8 F10 F11 | experience: duelist, brawler, hunter, pack leader, jaws (Shift+F: its rules and numbers only, keep kit and foes) | always |
+| Shift+Tab, Enter | next experience; show / hide the result card | always |
+| 5, 6 | call the friends: all on my target, back to me | pack leader (call rule on) |
+| hold 1 | latch on with the bite; let go before the throw | jaws (latch rule on) |
+| X (latched) | shake a latched small foe loose for a finisher (mash) | jaws |
+| F5, F9 | save, load the newest pick (F5 also saves the experience as a user file) | always |
 | G, V, Y | mark good, cannot tell, a few words | always |
 | B (then 1..6, Enter) | mark off with reasons | the six bond reasons while a bond style is on, otherwise the fight reasons |
 | ? or H, Esc | help; close it, or quit | always |
@@ -176,3 +182,8 @@ the bottom key lines are built from the current context (`hint_lines()` in `blob
 - **The screen.** The status block ends at 204 px; under it one left column (at most 620 px) holds the bond's one line, its status and its note, so the middle of the screen is free for the blobs. The mode line sits above the key lines.
   (The stage 2 "mode line does not show in stills" bug: the HUD is an anchored full-screen control and a scene run by a script has had no layout pass, so its `size` was 0 and everything placed from the bottom was drawn off screen.
   `hud.gd` now lays out against `_sz()`, the viewport size when `size` is 0. The game itself was not affected.)
+
+## Experiences (LAB-4)
+Launch: `godot --path godot -- --blob-lab=x:<id>` (`x:duelist`, `x:brawler`, `x:hunter`, `x:pack_leader`, `x:jaws`).
+Each fight ends with a result card (also printed, appended to `user://blob_lab/fights.jsonl`); marks carry `experience` and the card.
+`python3 tools/lab/blob_marks.py fights` joins fights and marks. Bots: `tests/exp_table.gd` (mash, careful, idle over N seeds); numbers are starting values.
