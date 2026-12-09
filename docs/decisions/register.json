@@ -14859,5 +14859,44 @@
     }
    }
   ]
+ },
+ {
+  "id": "A229",
+  "date": "2026-12-09",
+  "title": "Function first, naive animation",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A229.1",
+    "text": "For the alpha, attacks and bonding moves must work and be readable; their animation may be naive (a reused clip, a simple lunge, swell or squash).",
+    "area": "motion",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   },
+   {
+    "id": "A229.2",
+    "text": "No new polished clip, pose pass or per-creature animation is made before the core loop is playable.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SHIP-3",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
