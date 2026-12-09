@@ -7,6 +7,7 @@ const Bot := preload("res://lab/blobs/core/bot.gd")
 const Blob := preload("res://lab/blobs/core/blob.gd")
 const Shapes := preload("res://lab/blobs/core/shapes.gd")
 const Arena := preload("res://lab/blobs/core/arena_def.gd")
+const LabScript := preload("res://lab/blobs/blob_lab.gd")
 
 ## A quiet sim: no stamina, no hit pause, no pushback, no flank bonus, no aim help; your blob in `mode`, the foe (dummy, huge hp) in `foe_mode`.
 static func probe(mode := "ground", foe_mode := "ground", kit := "biter", foe_kit := "bite_only", brain := "dummy", style := "melee", n_foes := 1) -> Dictionary:
@@ -44,6 +45,9 @@ func run(t) -> void:
 	_swim(t)
 	_climb(t)
 	_bots(t)
+	_scene(t)
+	_marks(t)
+	_plugins(t)
 
 # ---- fly ---------------------------------------------------------------------------------------------------------------------------------
 
@@ -559,3 +563,91 @@ func _bots(t) -> void:
 			t.check(r.sane and r.taken + r.dealt == 0, "bot fight fly vs dig: no error; nobody is hurt (%d, %d): a flyer cannot touch a dug-in foe and an ambush cannot reach the air" % [r.taken, r.dealt])
 			continue
 		t.check(r.sane and (r.taken + r.dealt) > 0, "bot fight %s vs %s: no error, and somebody takes damage (you hit %d times, foe %d)" % [pa[0], pa[1], r.taken, r.dealt])
+
+# ---- the lab scene: keys, HUD line, marks --------------------------------------------------------------------------------------------------
+
+func _key(lab, code: int, shift := false) -> void:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = code
+	ev.keycode = code
+	ev.pressed = true
+	ev.shift_pressed = shift
+	lab._input(ev)
+
+func _ticks(lab, n: int) -> void:
+	for i in n:
+		lab._physics_process(1.0 / 60.0)
+		lab._process(1.0 / 60.0)
+
+func _scene(t) -> void:
+	var lab = LabScript.new()
+	lab.args = "melee::fly:dig"
+	Engine.get_main_loop().root.add_child(lab)
+	lab.marks.dir = "user://blob_lab_test_modes"
+	DirAccess.remove_absolute(lab.marks.marks_path())
+	t.eq(lab.sim.mode.id, "fly", "--blob-lab=melee::fly:dig starts you in fly mode")
+	t.eq(lab.sim.config.player_kit, "flyer", "...with the flyer kit")
+	t.eq(str(lab.sim.config.foe_mode), "dig", "...and the foe in dig mode")
+	t.eq(lab.sim.config.foe_brain, "burrower", "...with the burrower brain")
+	t.check(lab.get_node_or_null("View/Anchors/Canopy/Trunk") != null and lab.get_node_or_null("View/Anchors/Canopy/Branch5") != null, "the Canopy anchor has a trunk and six branches")
+	t.check(lab.get_node_or_null("View/Anchors/DigGround/SoftGround") != null and lab.get_node_or_null("View/Anchors/Cliff/Wall") != null, "the DigGround and Cliff anchors have their soft ground and wall")
+	_ticks(lab, 10)
+	var seen := []
+	for i in 6:
+		_key(lab, KEY_M)
+		seen.append(lab.sim.mode.id)
+	t.eq(seen, ["canopy", "dig", "swim", "climb", "ground", "fly"], "M cycles ground fly canopy dig swim climb (from fly: %s)" % str(seen))
+	_key(lab, KEY_M)
+	t.eq(lab.sim.config.player_kit, "percher", "M puts the mode's kit in your hands")
+	var f0: String = str(lab.sim.config.foe_mode)
+	_key(lab, KEY_M, true)
+	t.check(str(lab.sim.config.foe_mode) != f0, "Shift+M changes the foes' mode (%s -> %s)" % [f0, str(lab.sim.config.foe_mode)])
+	t.check(lab.sim.blobs[1].mode != null and lab.sim.blobs[1].mode.id == str(lab.sim.config.foe_mode), "...and the foe blob is in it")
+	_key(lab, KEY_G)
+	var rows: Array = lab.marks.read_all()
+	t.check(rows.size() == 1 and rows[0].has("foe_mode") and rows[0].mode == "canopy", "a mark records mode and foe_mode (%s)" % str(rows[0].get("mode", "?")) + "/" + str(rows[0].get("foe_mode", "?")))
+	# the HUD line exists for every mode and every mode has its one line of text
+	for id in ["ground", "fly", "canopy", "dig", "swim", "climb"]:
+		var md = lab.registry.get_item("modes", id)
+		var tx: String = md.line(lab.sim, lab.sim.player)
+		t.check(tx != "" and tx.length() < 260, "mode %s has its one line of on-screen text (%d characters)" % [id, tx.length()])
+	# the numbers of the mode you are in can be picked with [ ]
+	_key(lab, KEY_M)                                        # percher -> dig? (cycle) ; whatever it is, its tunables are listed
+	var keys: Array = lab.tune_keys()
+	t.check(keys.any(func(k): return str(k).begins_with(lab.sim.mode.id + ".")) or lab.sim.mode.id == "ground", "the numbers of the current mode are in the [ ] list")
+	lab.queue_free()
+
+func _marks(t) -> void:
+	var dir := "user://blob_lab_test_modes"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var path: String = ProjectSettings.globalize_path(dir) + "/fixture_marks.jsonl"
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	for row in [{"verdict": "good", "style": "melee", "kit": "flyer", "mode": "fly", "foe_mode": "ground"}, {"verdict": "off", "style": "melee", "kit": "flyer", "mode": "fly", "foe_mode": "ground", "why": ["too fast"]},
+			{"verdict": "good", "style": "duel", "kit": "digger", "mode": "dig", "foe_mode": "fly"}, {"verdict": "good", "style": "melee", "kit": "biter"}]:
+		f.store_line(JSON.stringify(row))
+	f.close()
+	var out: Dictionary = {}
+	var res := OS.execute("python3", [ProjectSettings.globalize_path("res://").path_join("../tools/lab/blob_marks.py").simplify_path(), "stats", "--marks", path, "--picks", dir + "/none"], [], true)
+	var o: Array = []
+	OS.execute("python3", [ProjectSettings.globalize_path("res://").path_join("../tools/lab/blob_marks.py").simplify_path(), "stats", "--marks", path, "--picks", dir + "/none"], o, true)
+	var txt: String = str(o[0]) if not o.is_empty() else ""
+	var rows := []
+	for ln in txt.split("\n"):
+		rows.append(Array(ln.split(" ", false)))
+	t.check(res == 0 and ["fly", "ground", "melee", "1", "1", "0"] in rows and ["dig", "fly", "duel", "1", "0", "0"] in rows and ["ground", "ground", "melee", "1", "0", "0"] in rows,
+			"blob_marks.py stats prints the mode x foe mode x style table (an old mark counts as ground vs ground)")
+	DirAccess.remove_absolute(path)
+
+## A mode, a brain, a move and a kit added as files appear in the lab and are removed again (the stage-1 promise: adding an item = adding a file).
+func _plugins(t) -> void:
+	var root := ProjectSettings.globalize_path("res://lab/blobs")
+	var files := {"modes/zz_mode2.gd": "extends \"res://lab/blobs/modes/ground.gd\"\nfunc title() -> String:\n\treturn \"zz\"\n", "foes/zz_brain2.gd": "extends RefCounted\nvar id := \"\"\nfunc title() -> String:\n\treturn \"zz\"\nfunc ctrl(_sim, _b, _dt: float) -> Dictionary:\n\treturn {}\n"}
+	for rel in files:
+		var f := FileAccess.open(root + "/" + rel, FileAccess.WRITE)
+		f.store_string(files[rel])
+		f.close()
+	var made := Factory.make("melee", "biter", "zz_mode2")
+	t.check(made.registry.get_item("modes", "zz_mode2") != null and made.sim.mode.id == "zz_mode2" and made.registry.get_item("foes", "zz_brain2") != null, "a mode file (extending ground) and a brain file added to the folders are loaded by the registry")
+	made.sim.step(1.0 / 60.0)
+	for rel in files:
+		DirAccess.remove_absolute(root + "/" + rel)

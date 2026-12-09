@@ -138,6 +138,105 @@ func _anchors() -> void:
 		n.position = Arena.ANCHORS[k]
 		root.add_child(n)
 		anchors[k] = n
+	_tree(anchors["Canopy"])
+	_soft_patch(anchors["DigGround"])
+	_cliff(anchors["Cliff"])
+	_air_marker(anchors["Air"])
+
+func _mat(col: Color, rough := 0.9) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = rough
+	return m
+
+func _box(parent: Node3D, name: String, size: Vector3, pos: Vector3, col: Color, yaw := 0.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = name
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = _mat(col)
+	mi.position = pos
+	mi.rotation.y = yaw
+	parent.add_child(mi)
+	return mi
+
+## The Canopy anchor: a trunk and the branches of Arena.BRANCHES (a branch's colour shows its width: wide = pale, narrow = dark red)
+func _tree(anchor: Node3D) -> void:
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = Arena.TREE_R * 0.8
+	cyl.bottom_radius = Arena.TREE_R
+	cyl.height = Arena.TREE_H
+	cyl.radial_segments = 14
+	var trunk := MeshInstance3D.new()
+	trunk.name = "Trunk"
+	trunk.mesh = cyl
+	trunk.material_override = _mat(Color(0.38, 0.26, 0.16))
+	trunk.position = Vector3(0, Arena.TREE_H * 0.5, 0)
+	anchor.add_child(trunk)
+	var i := 0
+	for br in Arena.BRANCHES:
+		var a: Vector2 = br.a
+		var b: Vector2 = br.b
+		var mid := (a + b) * 0.5 - Arena.TREE_POS
+		var d := b - a
+		var w := float(br.w)
+		var narrow := clampf((1.8 - w) / 1.3, 0.0, 1.0)
+		var col := Color(0.62, 0.50, 0.34).lerp(Color(0.55, 0.22, 0.14), narrow)
+		_box(anchor, "Branch%d" % i, Vector3(w, 0.22, d.length()), Vector3(mid.x, float(br.h) - 0.11, mid.y), col, atan2(d.x, d.y))
+		i += 1
+
+## The DigGround anchor: a brown disc of soft ground that follows the slope.
+func _soft_patch(anchor: Node3D) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var c := Vector2(float(Arena.SOFT[0]), float(Arena.SOFT[1]))
+	var r := float(Arena.SOFT[2])
+	var n := 36
+	var rings := 8
+	for ri in rings:
+		for k in n:
+			var a0 := TAU * float(k) / float(n)
+			var a1 := TAU * float(k + 1) / float(n)
+			var r0 := r * float(ri) / float(rings)
+			var r1 := r * float(ri + 1) / float(rings)
+			var quad: Array = []
+			for pr in [[r0, a0], [r1, a0], [r1, a1], [r0, a1]]:
+				var p := c + Vector2(sin(pr[1]), cos(pr[1])) * float(pr[0])
+				quad.append(Vector3(p.x - c.x, Arena.ground_y(p.x, p.y) + 0.035, p.y - c.y))
+			for tri in [[0, 1, 2], [0, 2, 3]]:
+				for q in tri:
+					st.set_color(Color(0.45, 0.30, 0.18) if (ri + k) % 2 == 0 else Color(0.50, 0.34, 0.21))
+					st.add_vertex(quad[q])
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.name = "SoftGround"
+	mi.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 1.0
+	mi.material_override = m
+	anchor.add_child(mi)
+
+## The Cliff anchor: a wall along x at Arena.WALL_Z.
+func _cliff(anchor: Node3D) -> void:
+	var cx := (Arena.WALL_X0 + Arena.WALL_X1) * 0.5
+	var wall := _box(anchor, "Wall", Vector3(Arena.WALL_X1 - Arena.WALL_X0, Arena.WALL_H, 0.5), Vector3(cx - anchor.position.x, Arena.WALL_H * 0.5, Arena.WALL_Z + 0.25 - anchor.position.z), Color(0.50, 0.47, 0.44))
+	wall.name = "Wall"
+	for k in 7:                                                  # a stripe every metre of height... every 1.2 m, to read height on the wall
+		_box(anchor, "WallMark%d" % k, Vector3(Arena.WALL_X1 - Arena.WALL_X0, 0.06, 0.04), Vector3(cx - anchor.position.x, 1.2 * float(k + 1), Arena.WALL_Z - 0.01 - anchor.position.z), Color(0.30, 0.28, 0.27))
+
+func _air_marker(anchor: Node3D) -> void:
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.05
+	cyl.bottom_radius = 0.05
+	cyl.height = anchor.position.y
+	var mi := MeshInstance3D.new()
+	mi.name = "AirPole"
+	mi.mesh = cyl
+	mi.material_override = _mat(Color(0.9, 0.9, 0.95, 1.0))
+	mi.position = Vector3(0, -anchor.position.y * 0.5, 0)
+	anchor.add_child(mi)
 
 # ---- per frame -----------------------------------------------------------------------------------------------------
 
@@ -183,7 +282,27 @@ func _make_blob(b) -> Dictionary:
 	shadow.material_override = smat
 	shadow.position.y = 0.05
 	root.add_child(shadow)
-	return {"root": root, "body": body, "nose": nose, "mat": mat, "h": cap.height}
+	var hline := MeshInstance3D.new()                          # a thin line from the blob down to its shadow
+	var lc := CylinderMesh.new()
+	lc.top_radius = 0.025
+	lc.bottom_radius = 0.025
+	lc.height = 1.0
+	hline.mesh = lc
+	var lmat := StandardMaterial3D.new()
+	lmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lmat.albedo_color = Color(0.1, 0.1, 0.1, 0.9)
+	hline.material_override = lmat
+	hline.visible = false
+	root.add_child(hline)
+	var mound := MeshInstance3D.new()                          # what a dug-in blob looks like from above ground
+	var sph := SphereMesh.new()
+	sph.radius = b.r
+	sph.height = b.r * 2.0
+	mound.mesh = sph
+	mound.material_override = _mat(Color(0.35, 0.24, 0.14))
+	mound.visible = false
+	root.add_child(mound)
+	return {"root": root, "body": body, "nose": nose, "mat": mat, "h": cap.height, "shadow": shadow, "smat": smat, "line": hline, "mound": mound}
 
 func sync() -> void:
 	var live := {}
@@ -201,8 +320,34 @@ func sync() -> void:
 
 func _sync_blob(b, n: Dictionary) -> void:
 	var root: Node3D = n.root
-	root.position = Vector3(b.draw_pos.x, Arena.ground_y(b.draw_pos.x, b.draw_pos.y), b.draw_pos.y)
-	root.rotation.y = b.draw_yaw
+	var gy := Arena.ground_y(b.draw_pos.x, b.draw_pos.y)
+	root.position = Vector3(b.draw_pos.x, gy + b.z, b.draw_pos.y)
+	root.rotation = Vector3(0.0, b.draw_yaw, -b.bank if b.alive else 0.0)
+	# the shadow stays on the ground (smaller and fainter the higher the blob is) and a thin line joins it to the blob
+	var sh: MeshInstance3D = n.shadow
+	sh.global_position = Vector3(b.draw_pos.x, gy + 0.05, b.draw_pos.y)
+	sh.global_rotation = Vector3.ZERO
+	var hk := clampf(1.0 - b.z * 0.07, 0.4, 1.0)
+	sh.scale = Vector3(hk, 1.0, hk)
+	(n.smat as StandardMaterial3D).albedo_color = Color(0, 0, 0, 0.35 * hk)
+	var ln: MeshInstance3D = n.line
+	ln.visible = b.alive and b.z > 0.3
+	if ln.visible:
+		ln.global_position = Vector3(b.draw_pos.x, gy + b.z * 0.5, b.draw_pos.y)
+		ln.global_rotation = Vector3.ZERO
+		ln.scale = Vector3(1.0, b.z, 1.0)
+	# underground / under water: the body is hidden; a foe shows a mound (if dig.foe_mound), you a dashed outline (drawn with the shapes)
+	var mound: MeshInstance3D = n.mound
+	var hide_body: bool = b.under and b.alive
+	mound.visible = false
+	if hide_body and not Arena.in_water(b.draw_pos) and (b.team == "foe" and sim.tuning.get_i("dig.foe_mound") == 1 or b.move == "ambush"):
+		mound.visible = true
+		var grow := 1.0
+		if b.move == "ambush" and b.phase == Blob.PH_WINDUP:
+			grow = 0.5 + 1.1 * clampf(b.t / maxf(b.mv.windup_s, 0.01), 0.0, 1.0)
+		mound.global_position = Vector3(b.draw_pos.x, gy - b.r * 0.35 * (2.0 - grow), b.draw_pos.y)
+		mound.global_rotation = Vector3.ZERO
+		mound.scale = Vector3(1.3 * grow, 0.45 * grow, 1.3 * grow)
 	var body: MeshInstance3D = n.body
 	var mat: StandardMaterial3D = n.mat
 	var col: Color = b.color()
@@ -244,7 +389,9 @@ func _sync_blob(b, n: Dictionary) -> void:
 	mat.albedo_color = col
 	mat.emission = emit
 	body.scale = Vector3(scale, scale, scale)
-	n.nose.visible = b.alive and b.down <= 0.0
+	n.nose.visible = b.alive and b.down <= 0.0 and not hide_body
+	body.visible = not hide_body
+	sh.visible = not hide_body
 
 func _sync_projectiles() -> void:
 	while proj_nodes.size() < sim.projs.size():
@@ -264,7 +411,7 @@ func _sync_projectiles() -> void:
 			var p: Dictionary = sim.projs[i]
 			var owner = sim.blob_by_id(p.owner)
 			mi.visible = true
-			mi.position = Vector3(p.pos.x, Arena.ground_y(p.pos.x, p.pos.y) + 0.8, p.pos.y)
+			mi.position = Vector3(p.pos.x, Arena.ground_y(p.pos.x, p.pos.y) + float(p.get("y", 0.8)), p.pos.y)
 			(mi.material_override as StandardMaterial3D).albedo_color = FOE_FILL.lightened(0.4) if owner != null and owner.team == "foe" else OWN_FILL.lightened(0.3)
 		else:
 			mi.visible = false
@@ -319,6 +466,9 @@ func _sync_shapes() -> void:
 		if b.move != "":
 			any = true
 			_draw_move(b)
+		if b.under:
+			any = true
+			_draw_under(b)
 	var p = sim.player
 	if p != null and p.alive:
 		var tg = sim.blob_by_id(p.target)
@@ -330,12 +480,28 @@ func _sync_shapes() -> void:
 		_tri(Vector2(0, 0), Vector2(0, 0.001), Vector2(0.001, 0), Color(0, 0, 0, 0))
 	shapes_mesh.surface_end()
 
+## A dug-in or submerged blob: yours is a dashed outline on the ground, a foe's (when it is not shown as a mound) a ripple ring; under water both are cyan rings.
+func _draw_under(b) -> void:
+	var water: bool = Arena.in_water(b.pos)
+	var col := Color(0.55, 0.9, 1.0, 0.95) if water else (Color(1.0, 1.0, 1.0, 0.95) if b.team != "foe" else Color(0.8, 0.55, 0.3, 0.9))
+	var r: float = b.r + 0.25
+	if water or b.team == "foe":
+		_ring(b.pos, r, col, 0.07)
+		return
+	for i in 14:                                                 # dashes
+		var a0 := TAU * float(i) / 14.0
+		var a1 := a0 + TAU / 14.0 * 0.55
+		var seg := PackedVector2Array([b.pos + Vector2(sin(a0), cos(a0)) * r, b.pos + Vector2(sin(a1), cos(a1)) * r])
+		_ribbon(seg, col, 0.09, false)
+
 func _draw_move(b) -> void:
 	var m: Dictionary = b.mv
 	var own: bool = b.team != "foe"
 	var fill := OWN_FILL if own else FOE_FILL
 	var kind: String = m.kind
 	var prog := clampf(b.t / maxf(m.windup_s, 0.01), 0.0, 1.0)
+	if kind == "drop":
+		kind = "circle"                                          # a drop attack's shape is the circle on the ground below the blob
 	match kind:
 		"cone", "back_cone", "circle":
 			var full := Shapes.outline(kind, b.pos, b.yaw, m.reach, m.arc, TARGET_R)
@@ -348,9 +514,13 @@ func _draw_move(b) -> void:
 			else:
 				_ribbon(full, RECOVERY_COLOR, 0.06)
 		"dash":
-			var lane := Shapes.outline("dash", b.pos, b.yaw if b.phase == Blob.PH_WINDUP else Shapes.yaw_of(b.dir), m.reach, 0.0, b.r)
+			var lane_reach: float = m.reach
+			var slope := float(m.lab.get("slope", 0.0))
+			if slope > 0.0:                                      # a stoop or a leap ends where it reaches the ground: the lane stops there
+				lane_reach = minf(lane_reach, (float(m.zA) if b.phase != Blob.PH_WINDUP else b.z) / slope)
+			var lane := Shapes.outline("dash", b.pos, b.yaw if b.phase == Blob.PH_WINDUP else Shapes.yaw_of(b.dir), lane_reach, 0.0, b.r)
 			if b.phase == Blob.PH_WINDUP:
-				var part := Shapes.outline("dash", b.pos, b.yaw, m.reach, 0.0, b.r, maxf(prog, 0.05))
+				var part := Shapes.outline("dash", b.pos, b.yaw, lane_reach, 0.0, b.r, maxf(prog, 0.05))
 				_fill(part, Color(WINDUP_COLOR, 0.28))
 				_ribbon(lane, WINDUP_COLOR, 0.09)
 			elif b.phase == Blob.PH_ACTIVE:

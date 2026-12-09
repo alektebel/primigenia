@@ -118,7 +118,7 @@ func tune_keys() -> Array:
 	var p = sim.player
 	if p != null and last_slot < p.kit.size():
 		mid = str(p.kit[last_slot])
-	return tuning.keys_for(style.id, mid)
+	return tuning.keys_for(style.id, mid, [sim.mode.id, str(sim.config.foe_mode), str(sim.config.foe_brain)])
 
 func tune_key() -> String:
 	var k := tune_keys()

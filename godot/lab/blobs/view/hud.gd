@@ -3,6 +3,7 @@ extends Control
 ## prompts, damage popups. Plain text; nothing animates on a key press (AGENTS.md UI motion). It only reads the lab.
 
 var lab                        # blob_lab.gd
+const Arena := preload("res://lab/blobs/core/arena_def.gd")
 var font: Font
 
 const FS := 15
@@ -37,6 +38,7 @@ func _draw() -> void:
 	_blob_labels()
 	_popups()
 	_status_block()
+	_mode_line()
 	_keys_line()
 	_banner()
 	match lab.ui:
@@ -51,7 +53,7 @@ func _status_block() -> void:
 	var y := 22.0
 	var lines: Array = []
 	lines.append(["style  %s   (F1 duel  F2 melee  F3 target  F4 softlock, Tab cycles)" % lab.style_label(), WHITE])
-	lines.append(["mode   %s" % lab.mode_label(), DIM])
+	lines.append(["mode   you: %s   foe: %s   (M cycles yours, Shift+M the foes')" % [lab.mode_label(), str(sim.config.foe_mode)], DIM])
 	lines.append(["foe    brain %s   kit %s   x%d   size %s (you %s)%s   friends %d" % [sim.config.foe_brain, sim.config.foe_kit, int(sim.config.n_foes), sim.config.foe_size, sim.config.player_size, "" if int(sim.config.n_foes) > 0 else " (none)", int(sim.config.n_friends)], DIM])
 	lines.append(["counters %s (C)   hit pause %d ms   pushback %.1f m" % ["ON" if sim.counters_on else "off", sim.tuning.get_i("global.hit_pause_ms"), sim.tuning.get_f("global.pushback_m")], DIM])
 	var w := 640.0
@@ -80,6 +82,10 @@ func _status_block() -> void:
 		_text(r.position + Vector2(6, 19), label, WHITE if id != "" else DIM, FS_SMALL + 1)
 		if id != "" and not lab.sim.style.allows(id):
 			_text(r.position + Vector2(6, 38), "not here", WARN, FS_SMALL - 1)
+		elif id != "":
+			var why: String = sim.can_start(p, id)
+			if why != "" and why != "busy" and not why.begins_with("cooldown") and why != "no stamina":
+				_text(r.position + Vector2(6, 38), why.left(24), WARN, FS_SMALL - 1)
 	y += 36.0
 	# numbers
 	var key: String = lab.tune_key()
@@ -92,12 +98,40 @@ func _status_block() -> void:
 	if lab.last_mark != "":
 		_text(Vector2(x, y + 50), lab.last_mark, GOOD, FS_SMALL + 1)
 
+## The ONE line (two when it is long) that says how to use the mode you are in right now: keys and state. Bottom of the screen, above the style's keys.
+func _mode_line() -> void:
+	var sim = lab.sim
+	var p = sim.player
+	if p == null:
+		return
+	var text: String = sim.mcall(sim.mode_of(p), "line", [sim, p], "")
+	if text == "":
+		return
+	var parts: Array = []
+	var words := text.split(" ")
+	var cur := ""
+	for w in words:
+		if _text_w(cur + " " + w, FS_SMALL + 2) > size.x - 60.0 and cur != "":
+			parts.append(cur)
+			cur = w
+		else:
+			cur = (cur + " " + w) if cur != "" else w
+	parts.append(cur)
+	var klines: int = lab.style.help().size() + 1
+	var kh := 20.0 * (klines + 1) + 10.0
+	var h := 22.0 * parts.size() + 8.0
+	var y0 := size.y - kh - 6.0 - h - 6.0
+	_panel(Rect2(8, y0, size.x - 16, h))
+	var col := WARN if p.under or p.z > 0.1 else WHITE
+	for i in parts.size():
+		_text(Vector2(16, y0 + 19.0 + 22.0 * float(i)), parts[i], col, FS_SMALL + 2)
+
 func _num(v: float) -> String:
 	return str(int(v)) if is_equal_approx(v, round(v)) else "%.2f" % v
 
 func _keys_line() -> void:
 	var lines: Array = lab.style.help()
-	var base := "K kit  Shift+K foe kit  O foe brain  P/Shift+P foes  I friend  Z foe size (Shift+Z yours)  M mode  C counters  R restart  F5 save pick  G good  B off  V cannot tell  Y words  ? help"
+	var base := "K kit  Shift+K foe kit  O foe brain  P/Shift+P foes  I friend  Z size  M mode (Shift+M foe's)  Space up/jump  X down/dig/dive  Q E lean  C counters  R restart  F5 save  G good  B off  V ?  Y words  H help"
 	var h := 20.0 * (lines.size() + 1) + 10.0
 	var vs := size
 	_panel(Rect2(8, vs.y - h - 6, vs.x - 16, h))
@@ -125,7 +159,9 @@ func _screen(p: Vector3) -> Variant:
 func _blob_labels() -> void:
 	var sim = lab.sim
 	for b in sim.blobs:
-		var top := Vector3(b.draw_pos.x, b.ground_y + 1.9 * b.r / 0.6 + 0.45, b.draw_pos.y)
+		if b.under and b.team == "foe" and b.alive and sim.tuning.get_i("dig.foe_mound") == 0:
+			continue                                                # a hidden foe: nothing to see
+		var top := Vector3(b.draw_pos.x, b.ground_y + b.z + 1.9 * b.r / 0.6 + 0.45, b.draw_pos.y)
 		var sp = _screen(top)
 		if sp == null:
 			continue
@@ -157,6 +193,23 @@ func _blob_labels() -> void:
 			tag += "  slowed"
 		var tw := _text_w(tag, FS_SMALL)
 		_text(Vector2(sp.x - tw * 0.5, sp.y - 18), tag, WHITE, FS_SMALL)
+		if b.alive:
+			var st: String = sim.mcall(sim.mode_of(b), "status", [sim, b], "")
+			if st != "":
+				var sw := _text_w(st, FS_SMALL)
+				_text(Vector2(sp.x - sw * 0.5, sp.y + 2), st, Color(0.7, 0.95, 1.0) if b.under else WARN, FS_SMALL)
+			if b.z > 0.3 and st == "":
+				var hs := "%.1f m up" % b.z
+				_text(Vector2(sp.x - _text_w(hs, FS_SMALL) * 0.5, sp.y + 2), hs, WARN, FS_SMALL)
+			var onbr: int = int(b.ms.get("on", -1))
+			if b.ms.has("bal") and onbr >= 0 and not bool(b.ms.get("air", false)):    # the balance bar of a blob on a branch: a marker between the limits
+				var bw := 70.0
+				var by: float = sp.y + 22.0
+				draw_rect(Rect2(sp.x - bw * 0.5, by, bw, 6), Color(0, 0, 0, 0.7))
+				var wide: bool = float(Arena.BRANCHES[onbr].w) >= sim.tuning.get_f("canopy.wide_m")
+				var bal := clampf(float(b.ms.bal), -1.0, 1.0)
+				draw_rect(Rect2(sp.x - 1, by - 1, 2, 8), Color(1, 1, 1, 0.5))
+				draw_rect(Rect2(sp.x + bal * (bw * 0.5) - 3, by - 1, 6, 8), GOOD if absf(bal) < 0.5 else (WARN if absf(bal) < 0.8 else Color(1, 0.4, 0.4)) if not wide else Color(0.6, 0.6, 0.7))
 		if b.msg_t > 0.0 and b.msg != "":
 			var mw := _text_w(b.msg, FS_SMALL + 1)
 			_text(Vector2(sp.x - mw * 0.5, sp.y - 34), b.msg, WARN, FS_SMALL + 1)
@@ -180,7 +233,10 @@ func _help_page() -> void:
 		"Move: WASD (camera relative)  Shift/Ctrl sprint  Alt walk   Mouse: right-drag orbit, wheel zoom, middle or Home camera behind",
 		"Style: F1 duel  F2 melee  F3 target  F4 softlock  Tab next    Kit: K next, Shift+K foe kit, U custom picker",
 		"Attacks: 1 2 3 4 (the four slots)   Q / E dodge in duel   Space dash (melee, softlock)   T target (cycle)   F hold lock (softlock)",
-		"Foes: O brain  P add  Shift+P remove  I add friend  Z foe size  M mode  C counters on/off  R restart the fight",
+		"Foes: O brain  P add  Shift+P remove  I add friend  Z foe size  C counters on/off  R restart the fight",
+		"Modes: M your movement mode (ground fly canopy dig swim climb), Shift+M the foes' mode (their kit and brain follow). The line above the keys says how to use it.",
+		"  Space = up / jump / take off / stick to a wall     X = down / dig in and surface / dive under water / let go / step off     Q E = lean (canopy balance)",
+		"  fly: run then Space; WASD steers, the blob banks.  canopy: hold Space at the trunk; Q E keep the balance.  dig: X on the brown disc.  swim: X in the pond.  climb: hold Space at the wall.",
 		"Numbers: [ ] (or PageUp/PageDown) pick one,  - = (or keypad - +) change,  0 reset it,  F5 save a pick,  F9 load the newest pick",
 		"Marks: G good  B off (then 1..6 reasons, Enter)  V cannot tell  Y a few words (Enter)",
 		"Other: ? or H this page   Esc closes it (or quits the lab)", "",

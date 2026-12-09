@@ -52,6 +52,18 @@ def stats(marks, picks):
         lines.append("%-10s %-12s %5d %5d %5d  %s" % (key[0], key[1], c["good"], c["off"], c["unsure"], w))
     if not cell:
         lines.append("(no marks yet)")
+    # stage 2: your movement mode x the foe's mode x style (a mark without them was made before stage 2: mode ground, foe ground)
+    mcell = collections.defaultdict(lambda: collections.Counter())
+    for m in marks:
+        v = m.get("verdict")
+        if v not in ("good", "off", "unsure"):
+            continue
+        mcell[(m.get("mode", "ground"), m.get("foe_mode", "ground"), m.get("style", "?"))][v] += 1
+    lines.append("")
+    lines.append("%-8s %-8s %-10s %5s %5s %5s" % ("mode", "foe mode", "style", "good", "off", "?"))
+    for key in sorted(mcell):
+        c = mcell[key]
+        lines.append("%-8s %-8s %-10s %5d %5d %5d" % (key[0], key[1], key[2], c["good"], c["off"], c["unsure"]))
     lines.append("")
     lines.append("saved picks: %d" % len(picks))
     for p in picks:

@@ -91,11 +91,15 @@ func move(id: String) -> Dictionary:
 	return row
 
 ## Keys the owner can pick with [ and ]: the current style's, the shared ones, and the numbers of one move.
-func keys_for(style_id: String, move_id: String) -> Array:
+func keys_for(style_id: String, move_id: String, extra: Array = []) -> Array:
 	var out: Array = []
 	for k in data.tunable_order:
 		if k.begins_with(style_id + "."):
 			out.append(k)
+	for pre in extra:                                  # the numbers of the movement modes in use and of the foe brain (stage 2)
+		for k in data.tunable_order:
+			if k.begins_with(str(pre) + ".") and k not in out:
+				out.append(k)
 	for k in data.tunable_order:
 		if k.begins_with("global."):
 			out.append(k)
