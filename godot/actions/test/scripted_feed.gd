@@ -94,7 +94,11 @@ func _state() -> Dictionary:
 	if in_fight:
 		for k in 2:
 			var f: Dictionary = fighters[k]
-			fl.append({"world_id": k, "move": f.move, "phase": f.phase, "phase_tick": f.ptick, "phase_length": f.plen, "hp": 100.0, "stamina": 10.0,
+			var row := {"world_id": k, "move": f.move, "phase": f.phase, "phase_tick": f.ptick, "phase_length": f.plen, "hp": 100.0, "stamina": 10.0,
 				"ctx": f.get("ctx", 0), "hold": f.get("hold", 0), "over": 0, "fear": f.get("fear", 0), "spd": 0.0,
-				"fo_on": f.get("fo_on", false), "fo_mode": f.get("fo_mode", 0)})
+				"fo_on": f.get("fo_on", false), "fo_mode": f.get("fo_mode", 0)}
+			if f.has("wticks"):          # a foe's bite winds up longer than the table (A222): C reports the ticks the move runs with
+				var t: Array = Clock.ticks_for(int(f.move), int(f.get("ctx", 0))) if int(f.move) >= 0 else [0, 0, 0]
+				row["ticks"] = [int(f.wticks), t[1], t[2]]
+			fl.append(row)
 	return {"tick": tick, "entities": ents, "active": 0 if in_fight else -1, "combat": {"tick": tick, "fighters": fl, "events": [], "projectiles": projectiles}}

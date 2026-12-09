@@ -106,5 +106,90 @@ class Deck(unittest.TestCase):
                 self.assertNotEqual(kind, "none", "%s: a live card needs a stage" % c["rule"])
 
 
+class Beats(unittest.TestCase):
+    """The beat cards (data/rule-cards/cards.json `beats`, brief docs/briefs/bite-beat-1.md): nine beats in build order, one open, numbers that cite a real line."""
+
+    @classmethod
+    def setUpClass(cls):
+        d = load("data/rule-cards/cards.json")
+        cls.cards = d["cards"]
+        cls.beats = d["beats"]
+        cls.rules = {r["id"]: r for dd in load("docs/decisions/register.json") for r in dd["rules"]}
+        with open(os.path.join(ROOT, "godot/devtools/arena/arena_checks.gd"), encoding="utf-8") as fh:
+            src = fh.read()
+        cls.fight = re.findall(r'\["(\w+)", "', src.split("const FIGHT")[1].split("const SONG")[0])
+
+    def line_of(self, cite):
+        path, _, n = cite.partition(":")
+        with open(os.path.join(ROOT, path), encoding="utf-8", errors="replace") as fh:
+            return fh.read().splitlines()[int(n) - 1]
+
+    def test_nine_beats_in_order(self):
+        self.assertEqual(sorted(b["id"] for b in self.beats), sorted(self.fight), "the beats are the FIGHT beats of arena_checks.gd")
+        self.assertEqual([b["n"] for b in self.beats], list(range(1, 10)))
+        self.assertEqual([b["id"] for b in self.beats][:4], ["windup", "lunge", "dodge", "punish"], "plan section 5 build order")
+
+    def test_one_open_the_rest_locked(self):
+        opened = [b["id"] for b in self.beats if b["status"] == "open"]
+        self.assertEqual(opened, ["windup"])
+        for b in self.beats:
+            self.assertIn(b["status"], ("open", "locked"))
+            if b["status"] == "locked":
+                self.assertIn(b["after"], {x["id"] for x in self.beats}, b["id"])
+
+    def test_windup_card(self):
+        w = next(b for b in self.beats if b["id"] == "windup")
+        for r in w["rules"] + w["certifies"]:
+            self.assertEqual(self.rules[r]["status"], "active", r)
+        self.assertTrue(set(w["certifies"]) <= set(w["rules"]))
+        for key in ("rule_lines", "numbers", "who_can", "frozen", "variants", "tests"):
+            self.assertTrue(w[key], key)
+        self.assertGreaterEqual(len(w["variants"]), 2)
+        self.assertEqual(w["variants"][0]["id"], "both", "the default is today's look")
+        self.assertEqual(w["variants"][0]["mask"], {}, "today's look is no mask")
+        self.assertEqual(w["expect"]["windup_ms"], 600)
+
+    def test_numbers_cite_a_real_line(self):
+        w = next(b for b in self.beats if b["id"] == "windup")
+        for n in w["numbers"]:
+            self.assertIn(n["has"], self.line_of(n["cite"]), "%s: %s does not hold %r" % (n["key"], n["cite"], n["has"]))
+        for cite in ("core/src/combat.c:61", "core/src/combat.c:86", "core/src/combat.c:91"):
+            self.assertTrue(self.line_of(cite).strip())
+
+    def test_foe_windup_is_the_c_constant(self):
+        """The expected 600 ms is CB_FOE_BITE_WINDUP ticks at 0.1 s a tick (A222)."""
+        w = next(b for b in self.beats if b["id"] == "windup")
+        with open(os.path.join(ROOT, "core/include/cpore/combat.h"), encoding="utf-8") as fh:
+            txt = fh.read()
+        dt = float(re.search(r"#define CB_DT\s+([0-9.]+)f?", txt).group(1))
+        ticks = int(re.search(r"#define CB_FOE_BITE_WINDUP\s+(\d+)", txt).group(1))
+        self.assertEqual(round(ticks * dt * 1000), w["expect"]["windup_ms"])
+
+    def test_windup_ms_is_the_c_table(self):
+        """The player's 300 ms is 3 ticks of the bite row of the move table at 0.1 s a tick."""
+        w = next(b for b in self.beats if b["id"] == "windup")
+        row = self.line_of("core/src/combat.c:57")
+        ticks = int(re.search(r'"bite",\s+(\d+),', row).group(1))
+        with open(os.path.join(ROOT, "core/include/cpore/combat.h"), encoding="utf-8") as fh:
+            dt = float(re.search(r"#define CB_DT\s+([0-9.]+)f?", fh.read()).group(1))
+        self.assertEqual(round(ticks * dt * 1000), w["expect"]["player_windup_ms"])
+
+    def test_variant_masks_name_real_channels(self):
+        w = next(b for b in self.beats if b["id"] == "windup")
+        stance = load("godot/actions/data/windup.json")
+        chans = {t["ch"] for t in stance["tracks"]}
+        for v in w["variants"]:
+            self.assertTrue(set(v["mask"]) <= chans, "%s names a channel windup.json does not animate" % v["id"])
+
+    def test_rule_card_carries_the_beat(self):
+        """The A164.5 rule card has the two new fields: `beat` (an arena_checks id) and `variants` (the ids of the beat's looks)."""
+        card = next(c for c in self.cards if c["rule"] == "A164.5")
+        self.assertEqual(card["beat"], "windup")
+        self.assertIn(card["beat"], self.fight)
+        w = next(b for b in self.beats if b["id"] == card["beat"])
+        self.assertEqual(card["variants"], [v["id"] for v in w["variants"]])
+        self.assertIn(card["rule"], w["rules"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

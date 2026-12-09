@@ -188,10 +188,19 @@
    "rule": "A164.5",
    "text": "Attacks are committed (wind-up, lunge, recovery), dodge is a clear move, and leaving a fight means running out of lock range.",
    "stage": "matrix:fm_002",
-   "look_for": "Attacks are committed: a visible wind-up, the lunge, then recovery. Q or E is a clear dodge hop. To leave the fight run away until the foe is out of lock range (24 m).",
+   "look_for": "Attacks are committed: a visible wind-up, the lunge, then recovery. Q or E is a clear dodge hop. To leave the fight run away until the foe is out of lock range (24 m). The wind-up is also the beat card of BITE-1: open it with godot --path godot -- --arena=beats:bite.",
    "state": "live",
    "evidence": [
     "core/include/cpore/combat.h:331"
+   ],
+   "beat": "windup",
+   "variants": [
+    "both",
+    "crouch",
+    "draw_back",
+    "gape25",
+    "gape40",
+    "gape60"
    ]
   },
   {
@@ -293,11 +302,12 @@
    ]
   },
   {
-   "rule": "A192.3",
-   "text": "Vocal organs set how many notes the creature has; the starter has 3.",
+   "rule": "A220.2",
+   "text": "Vocal organs set how many notes the creature has; the hatchling starts with 2 and the voice grows 2, 3, 5, 8.",
    "stage": "matrix:sm_001",
-   "look_for": "In song mode only three notes answer: keys 1, 2 and 3 (do, mi, sol).",
-   "state": "live",
+   "look_for": "In song mode only two notes should answer at the start; the game still answers keys 1, 2 and 3 (do, mi, sol).",
+   "state": "differs",
+   "says": "The rule (A220.2, which replaced A192.3) gives the hatchling 2 notes; the game still gives 3.",
    "evidence": [
     "godot/devtools/arena/arena_scene.gd:35"
    ]
@@ -398,6 +408,250 @@
    "evidence": [
     "data/combat-grid/attacks.json"
    ]
+  }
+ ],
+ "beats_note": "The nine FIGHT beats of arena_checks.gd, in the build order of docs/plans/body-first-motion.md section 5 (A215.8, A215.9). One is open at a time; the others stay locked until the one before is marked and picked. Numbers cite file:line; a test checks that the cited line holds the cited token.",
+ "beats": [
+  {
+   "id": "windup",
+   "n": 1,
+   "title": "The wind-up",
+   "status": "open",
+   "tracker": "BITE-1",
+   "pillar": "a face-off you can read (docs/VISION.md, pillar 2)",
+   "rules": [
+    "A164.5",
+    "A71.1"
+   ],
+   "certifies": [
+    "A71.1"
+   ],
+   "rule_lines": [
+    "A164.5  Attacks are committed (wind-up, lunge, recovery): once the wind-up starts, it runs to the bite.",
+    "A71.1   The player's own bite lands 0.3 s after the press (C bite 3/1/2 ticks); the 0.76 s lab version is not used.",
+    "A222    A foe's bite winds up 6 ticks = 600 ms (starting value: the card's L key tries 300 / 500 / 600 / 800 ms). Its tracking in the wind-up adds up to the same 0.45 rad.",
+    "A223    A slower foe bite hits harder: x1.55 of the same bite of the player (starting value; the bands of tests/test_pack.c decide it). Friends do not get it."
+   ],
+   "numbers": [
+    {
+     "key": "windup_ms",
+     "label": "wind-up of the foe's bite (L: 300 / 500 / 600 / 800)",
+     "value": "6 ticks = 600 ms",
+     "expect_ms": 600,
+     "cite": "core/include/cpore/combat.h:322",
+     "has": "CB_FOE_BITE_WINDUP 6"
+    },
+    {
+     "key": "foe_bite_damage",
+     "label": "damage of the foe's bite, times your own",
+     "value": "x1.55",
+     "cite": "core/include/cpore/combat.h:323",
+     "has": "CB_FOE_BITE_DAMAGE 1.55f",
+     "page": 1
+    },
+    {
+     "key": "player_windup_ms",
+     "label": "wind-up of your own bite",
+     "value": "3 ticks = 300 ms",
+     "expect_ms": 300,
+     "cite": "core/src/combat.c:57",
+     "has": "\"bite\",        3, 1, 2"
+    },
+    {
+     "key": "tick_ms",
+     "label": "one tick",
+     "value": "0.1 s",
+     "cite": "core/include/cpore/combat.h:32",
+     "has": "CB_DT",
+     "show": false
+    },
+    {
+     "key": "faceoff_windup",
+     "label": "face-off table keeps the bite's own wind-up",
+     "value": "0 = own (3)",
+     "cite": "core/src/combat.c:118",
+     "has": "[CB_BITE]",
+     "show": false
+    },
+    {
+     "key": "windup_rule",
+     "label": "wind-up ticks are read here",
+     "value": "table + tier; a foe's bite (not the stage player) reads the foe value",
+     "cite": "core/src/combat.c:954",
+     "has": "g_foe_bite_windup",
+     "show": false
+    },
+    {
+     "key": "turn",
+     "label": "turn during the wind-up",
+     "value": "0.45 rad in all (0.15 rad per tick at 3 ticks, 0.075 at 6)",
+     "cite": "core/include/cpore/combat.h:318",
+     "has": "CB_FO_WINDUP_COS",
+     "page": 1
+    },
+    {
+     "key": "turn_use",
+     "label": "the wind-up turns at that rate, toward the lock",
+     "value": "yes",
+     "cite": "core/src/combat.c:1076",
+     "has": "CB_FO_WINDUP_RAD",
+     "show": false
+    },
+    {
+     "key": "reach",
+     "label": "bite reach",
+     "value": "1.8 m, lunge 0.8 m in the active tick",
+     "cite": "core/src/combat.c:57",
+     "has": "1.8f",
+     "page": 1
+    },
+    {
+     "key": "recovery",
+     "label": "recovery in a face-off",
+     "value": "3 ticks = 300 ms",
+     "cite": "core/src/combat.c:118",
+     "has": "0.8f, 3, 0"
+    }
+   ],
+   "who_can": [
+    "Foe: turns toward you for 0.45 rad in all over its wind-up (halved rate at 6 ticks); reach, lunge and recovery do not change.",
+    "You: walk, circle, attack, or dodge with Q or E (S+Q/E back); A62.1, no slot. The arena sends the dodge only on this card.",
+    "A dodge (1/3/2 ticks, combat.c:61) avoids a hit while it is active (combat.c:86): press it so it is active on the foe's active tick.",
+    "A spit, spine or quill volley or flame that hits a bite in its wind-up interrupts it (combat.c:91)."
+   ],
+   "frozen": [
+    "Every number on page 1 except the foe wind-up, which L changes live (a dev knob, not in the snapshot).",
+    "The bite's reach, lunge and recovery (beat 2, the lunge, is locked).",
+    "Dodge and punish (beats 3 and 4, locked)."
+   ],
+   "tests": [
+    "tests/test_faceoff.c (wind-up and turn)",
+    "tests/test_combat.c (bite 3/1/2)",
+    "tests/test_faceoff.c (foe wind-up, dodge window, tracking: A222)"
+   ],
+   "variants": [
+    {
+     "id": "both",
+     "label": "crouch + draw-back (today)",
+     "visual": "the stance of godot/actions/data/windup.json as it is: body drops, head and neck coil back, weight goes back",
+     "mask": {}
+    },
+    {
+     "id": "crouch",
+     "label": "crouch only",
+     "visual": "the body drops and tips forward; the head dips; no draw back of neck and shoulders",
+     "mask": {
+      "root.lift": 1.5,
+      "root.pitch": 1.5,
+      "neck.coil": 0.0,
+      "root.lunge": 0.0,
+      "tail.pitch": 0.0
+     }
+    },
+    {
+     "id": "draw_back",
+     "label": "draw-back only",
+     "visual": "the neck coils and the body pulls back; no drop of the body",
+     "mask": {
+      "root.lift": 0.0,
+      "root.pitch": 0.0,
+      "neck.coil": 1.0,
+      "root.lunge": 1.5,
+      "tail.pitch": 1.0
+     }
+    },
+    {
+     "id": "gape25",
+     "label": "mouth gape 25 % of head length",
+     "visual": "the wind-up stance as today (crouch + draw-back); the mouth opens until the lips are 25 % of the head length apart, then snaps shut on the hit",
+     "mask": {},
+     "gape": 0.25
+    },
+    {
+     "id": "gape40",
+     "label": "mouth gape 40 % of head length",
+     "visual": "the wind-up stance as today (crouch + draw-back); the mouth opens until the lips are 40 % of the head length apart, then snaps shut on the hit",
+     "mask": {},
+     "gape": 0.4
+    },
+    {
+     "id": "gape60",
+     "label": "mouth gape 60 % of head length",
+     "visual": "the wind-up stance as today (crouch + draw-back); the mouth opens until the lips are 60 % of the head length apart, then snaps shut on the hit",
+     "mask": {},
+     "gape": 0.6
+    }
+   ],
+   "probes": [
+    "windup_ms",
+    "tell_ms",
+    "gap_start_m",
+    "gap_active_m",
+    "dodge"
+   ],
+   "expect": {
+    "windup_ms": 600,
+    "player_windup_ms": 300,
+    "tell_ms_min": 200,
+    "jaw_gape_share_min": 0.25
+   },
+   "variant_note": "mask = factor on each channel of godot/actions/data/windup.json (1 = as authored). Visual only: the layer reads it, C never does. Starting values; the owner picks."
+  },
+  {
+   "id": "lunge",
+   "n": 2,
+   "title": "Lunge",
+   "status": "locked",
+   "after": "windup"
+  },
+  {
+   "id": "dodge",
+   "n": 3,
+   "title": "Dodge",
+   "status": "locked",
+   "after": "lunge"
+  },
+  {
+   "id": "punish",
+   "n": 4,
+   "title": "Punish",
+   "status": "locked",
+   "after": "dodge"
+  },
+  {
+   "id": "lockon",
+   "n": 5,
+   "title": "Lock-on",
+   "status": "locked",
+   "after": "punish"
+  },
+  {
+   "id": "notice",
+   "n": 6,
+   "title": "Notice",
+   "status": "locked",
+   "after": "lockon"
+  },
+  {
+   "id": "flee_kill",
+   "n": 7,
+   "title": "Flee or kill",
+   "status": "locked",
+   "after": "notice"
+  },
+  {
+   "id": "eat",
+   "n": 8,
+   "title": "Eat",
+   "status": "locked",
+   "after": "flee_kill"
+  },
+  {
+   "id": "siblings_join",
+   "n": 9,
+   "title": "Siblings join",
+   "status": "locked",
+   "after": "eat"
   }
  ]
 }

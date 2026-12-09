@@ -8,6 +8,35 @@ const CHECKS := ["foot_under", "foot_float", "foot_slide", "knee_flip", "overstr
 func _frames(res: Dictionary, chk: String) -> int:
 	return int(res.broken[chk].frames)
 
+# A stand-in for the zoo's StageWorld: only what the course ops call.
+class FakeSw:
+	extends RefCounted
+	var orders: Array = []
+	var cur: Dictionary = {}
+	var world := FakeWorld.new()
+	func queue_order(o: Dictionary) -> void:
+		orders.append(o)
+	func debug_now(_d: Dictionary) -> int:
+		orders.append({"debug": true})
+		return 0
+
+class FakeWorld:
+	extends RefCounted
+	func state() -> Dictionary:
+		return {}
+
+static func _state(foe_phase: int, foe_tick: int, hit := false) -> Dictionary:
+	return {"entities": [{"x": 0.0, "z": 0.0}], "combat": {
+		"fighters": [{"world_id": 0, "alive": true, "phase": 0, "phase_tick": 0}, {"world_id": 1, "alive": true, "phase": foe_phase, "phase_tick": foe_tick}],
+		"events": [{"type": 1, "a": 1, "b": 0}] if hit else []}}
+
+static func _presses(sw: FakeSw, verb: int) -> int:
+	var n := 0
+	for o in sw.orders:
+		if int(o.get("verb", -1)) == verb:
+			n += 1
+	return n
+
 func run(t) -> void:
 	var Bodies = load("res://devtools/zoo/motion_bodies.gd")
 	var Core = load("res://devtools/zoo/motion_eval_core.gd")
@@ -156,6 +185,77 @@ func run(t) -> void:
 			var c: PackedByteArray = r.contact[i]
 			c[0] = 0
 			r.contact[i] = c, Callable(), "fight_bite")
+	# face_foe skips a dodge and the 3 ticks after it (tests/test_faceoff.c excluded()): a body 45 degrees off the foe is a fault outside a dodge only
+	var off45 := func(r: Dictionary) -> void:
+		for i in range(20, 80):
+			var rp: Vector3 = r.root[i]
+			var dir: Vector3 = Basis(Vector3.UP, deg_to_rad(45.0)) * (r.root_basis[i] as Basis).z
+			r.foe[i] = rp + dir * 5.0
+	var rd: Dictionary = rec.duplicate(true)
+	off45.call(rd)
+	var plain: Dictionary = Core.evaluate(rd, legs, ground, res._sc, res._cfg, genome, l0.duplicate(true), "fight_bite")
+	t.eq(_frames(plain, "face_foe"), 60, "face_foe: 45 degrees off the foe for 60 frames outside a dodge is 60 fault frames")
+	var rd2: Dictionary = rec.duplicate(true)
+	off45.call(rd2)
+	rd2["dodge"] = rd2.root.map(func(_x): return false)
+	for i in range(20, 50):
+		rd2.dodge[i] = true
+	var dodged: Dictionary = Core.evaluate(rd2, legs, ground, res._sc, res._cfg, genome, l0.duplicate(true), "fight_bite")
+	t.eq(_frames(dodged, "face_foe"), 21, "face_foe: the same 45 degrees is not counted in a dodge (frames 20-49) nor the 9 frames after it (21 of 60 left, from frame 59)")
+	t.eq(int(dodged.broken.face_foe.first), 59, "face_foe: the first counted frame is the one after the 3 ticks")
+	# the fight course ops wait on the foe and time out (zoo.gd "dodge_foe", "hurt_hit")
+	var Zoo = load("res://devtools/zoo/zoo.gd")
+	var Courses = load("res://devtools/zoo/motion_courses.gd")
+	var zoo = Zoo.new()
+	var mk := func(step: Dictionary) -> Dictionary:
+		return {"sw": FakeSw.new(), "steps": [step, {"k": "wait", "ticks": 1000}], "si": -1, "t": 0, "press_t": -1, "hit_seen": false, "timeouts": [], "laps": 0}
+	var d1: Dictionary = mk.call(Courses.dodge_foe(2))
+	zoo._advance(d1)
+	for k in 10:
+		zoo._on_tick(d1, _state(0, 0))
+	t.eq(_presses(d1.sw, 9), 0, "dodge_foe: no press while the foe does not wind up (10 ticks)")
+	zoo._on_tick(d1, _state(1, 0))
+	zoo._on_tick(d1, _state(1, 1))
+	t.eq(_presses(d1.sw, 9), 0, "dodge_foe: no press on the wind-up's first 2 ticks")
+	zoo._on_tick(d1, _state(1, 2))
+	t.eq(_presses(d1.sw, 9), 1, "dodge_foe: one press 2 ticks after the wind-up's first tick")
+	for k in 12:
+		zoo._on_tick(d1, _state(1, 3 + k))
+	t.eq([_presses(d1.sw, 9), int(d1.si), d1.timeouts.size()], [1, 1, 0], "dodge_foe: one press only, then the course moves on, no time-out recorded")
+	var d3: Dictionary = mk.call(Courses.dodge_foe(2))
+	zoo._advance(d3)
+	zoo._on_tick(d3, _state(1, 5))
+	t.eq(_presses(d3.sw, 9), 0, "dodge_foe: a wind-up already past its 3rd tick is not pressed late, it waits for the next one")
+	zoo._on_tick(d3, _state(1, 3))
+	t.eq(_presses(d3.sw, 9), 1, "dodge_foe: 3 ticks after the first is still on time")
+	var d2: Dictionary = mk.call(Courses.dodge_foe(6))
+	zoo._advance(d2)
+	for k in 59:
+		zoo._on_tick(d2, _state(0, 0))
+	t.eq(_presses(d2.sw, 9), 0, "dodge_foe: a foe that never winds up: no press before the time-out")
+	zoo._on_tick(d2, _state(0, 0))
+	t.eq([_presses(d2.sw, 9), d2.timeouts.size()], [1, 1], "dodge_foe: at the time-out one press goes out and the miss is recorded")
+	for k in 10:
+		zoo._on_tick(d2, _state(0, 0))
+	t.eq(int(d2.si), 1, "dodge_foe: the course does not hang on a foe that never winds up")
+	var h1: Dictionary = mk.call({"k": "hurt_hit", "share": 0.2, "hx": 0, "hz": -32767, "ticks": 5, "timeout": 60})
+	zoo._advance(h1)
+	for k in 20:
+		zoo._on_tick(h1, _state(1, 1))
+	t.eq(h1.sw.orders.size(), 0, "hurt_hit: nothing fires while the foe has not hit")
+	zoo._on_tick(h1, _state(2, 1, true))
+	t.eq([h1.sw.orders.size() > 0, h1.timeouts.size()], [true, 0], "hurt_hit: fires on the foe's first hit, no time-out")
+	var h2: Dictionary = mk.call({"k": "hurt_hit", "share": 0.2, "hx": 0, "hz": -32767, "ticks": 5, "timeout": 60})
+	zoo._advance(h2)
+	for k in 59:
+		zoo._on_tick(h2, _state(0, 0))
+	t.eq(h2.sw.orders.size(), 0, "hurt_hit: no hit, no fire before the time-out")
+	zoo._on_tick(h2, _state(0, 0))
+	t.eq([h2.sw.orders.size() > 0, h2.timeouts.size()], [true, 1], "hurt_hit: a foe that never hits: fires at the time-out and records it")
+	t.check(Courses.course("fight_dodge", 0.0)[0].k == "god", "fight_dodge starts with the god flag (the scripted player survives the x1.55 bites)")
+	var steps_r: Array = Courses.course("fight_retreat", 0.0)
+	t.check(steps_r.any(func(st): return st.k == "hurt_hit") and not steps_r.any(func(st): return st.k == "hurt"), "fight_retreat fires its hurt on the foe's hit, not on a tick")
+	zoo.free()
 	# ---- the scores
 	t.check(Core._in_hull([Vector2(0, 0), Vector2(2, 0), Vector2(2, 2), Vector2(0, 2)], Vector2(1, 1), 0.0), "a point inside the hull is inside")
 	t.check(not Core._in_hull([Vector2(0, 0), Vector2(2, 0), Vector2(2, 2), Vector2(0, 2)], Vector2(3, 1), 0.0), "a point outside the hull is outside")

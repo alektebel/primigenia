@@ -1,0 +1,6 @@
+f192 ang 14 gap 3.1 me mv <null> ph <null> hp <null> | foe mv <null> ph <null>
+f195 ang 17 gap 2.9 me mv <null> ph <null> hp <null> | foe mv <null> ph <null>
+f198 ang 21 gap 2.8 me mv <null> ph <null> hp <null> | foe mv <null> ph <null>
+f201 ang 50 gap 12.2 me mv <null> ph <null> hp <null> | foe mv <null> ph <null>
+f204 ang 60 gap 36.7 me mv <null> ph <null> hp <null> | foe mv <null> ph <null>
+f207 ang 60 gap 36.8 me mv <null> ph <null> hp <null> | foe mv <null> ph <null>

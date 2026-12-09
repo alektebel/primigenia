@@ -31,6 +31,9 @@ var time := 0.0
 var debug := {}
 var enabled := true
 var light := false            # far actors: no CCD reach, no aim
+var windup_mask := {}        # bite beat card (devtools/arena/beat_cards.gd): channel -> factor on the wind-up stance, {} = as authored. Visual only.
+var jaw_scale := 1.0         # bite beat card: a gape look (devtools/arena/beat_cards.gd) scales the jaw the rig gets, 1 = as authored. Visual only.
+var windup_ratio := 0.0      # how much of today's wind-up pose the stance shows now (its weight x the mean factor); the card's tell_ms reads it
 var idle_on := true          # tests switch the idle layer (breathing, look-around, fidgets) off
 var rng := RandomNumberGenerator.new()
 var _pending: Array = []     # cosmetic triggers waiting for the next tick boundary
@@ -360,7 +363,7 @@ func _handle_state(dt: float, sig: Dictionary, ctx: Dictionary) -> void:
 				var i := _start(actions[name], "c_move")
 				if not i.is_empty():
 					i.move = mv
-					i.tau = sig.tau
+					i.tau = _action_tau(sig, mv, actions[name])
 					i.e_seen = sig.e
 					# a cosmetic action is cancelled by any C move (1.7)
 					for o in inst:
@@ -368,7 +371,7 @@ func _handle_state(dt: float, sig: Dictionary, ctx: Dictionary) -> void:
 							_fade(o, 0.08)
 					cm = i
 		else:
-			var tgt_tau: float = sig.tau
+			var tgt_tau: float = _action_tau(sig, mv, cm.act)
 			if cm.move in Clock.DASH_MOVES and int(sig.get("phase", 0)) == 2 and not cm.get("hit", false):
 				tgt_tau = minf(tgt_tau, _impact_tau(cm) - 0.001)   # the leap holds just before contact until C reports the hit (or the active phase ends)
 			cm.tau = maxf(cm.tau, tgt_tau)
@@ -392,6 +395,15 @@ func _handle_state(dt: float, sig: Dictionary, ctx: Dictionary) -> void:
 		var sg := _find_id("stagger")
 		if not sg.is_empty():
 			sg.ending = true
+
+## A222: a foe's bite winds up longer (6 ticks) than the 3 its action file is authored for: the wind-up of the file plays over the whole observed wind-up and
+## the active and recovery ticks follow unshifted, so contact (the file's impact) still falls on the C hit. Everything else (and the player's own bite) is the C time as is.
+func _action_tau(sig: Dictionary, mv: int, act: Dictionary) -> float:
+	var t: float = sig.tau
+	var w_obs := float(sig.get("w", 0))
+	if mv != 0 or w_obs <= float(act.w) or act.w <= 0 or int(sig.get("phase", 0)) == 0:
+		return t
+	return t * float(act.w) / w_obs if t < w_obs else t - w_obs + float(act.w)
 
 func _death_present() -> bool:
 	for i in inst:
@@ -595,6 +607,8 @@ func _handle_stances(sig: Dictionary, ctx: Dictionary) -> void:
 				cur = i
 			if id == "windup":
 				cur.amp = clampf(0.5 + 0.75 * map.height, 0.75, 1.6)      # the pose is the same for every attack (a short gather needs all of it to read); a body near the ground crouches less, a tall one more (a joint must not go under the ground)
+				if int(sig.get("plen", 0)) > 3:      # A222: a longer wind-up (a foe's bite, 6 ticks) keeps coiling slowly toward the bite instead of freezing: up to 20 % deeper at its last tick. Visual only; the first change is as early as for 3 ticks
+					cur.amp *= 1.0 + 0.2 * clampf(float(sig.get("tau", 0.0)) / float(sig.plen), 0.0, 1.0)
 		elif not cur.is_empty():
 			_fade(cur, _fade_len(cur, "out", 0.25))
 	# rooted cosmetic actions are cancelled by moving
@@ -667,6 +681,8 @@ func _eval(pose: Dictionary) -> Dictionary:
 	var plant_w := 0.0
 	var m_head := 0.0
 	var m_tail := 0.0
+	var wu_sum := 0.0
+	var wu_n := 0
 	var order := inst.duplicate()
 	order.sort_custom(func(a, b): return (a.id == "idle_base") > (b.id == "idle_base"))
 	order.reverse()          # non-idle first: `still` is needed by the idle base
@@ -686,8 +702,14 @@ func _eval(pose: Dictionary) -> Dictionary:
 			if i.act.legs == "plant":
 				plant_w = maxf(plant_w, w)
 		var clocks := _clocks(i)
+		var is_wu: bool = i.id == "windup"
 		for t in i.act.tracks:
 			var v: float = Data.sample(t, i.tau, clocks) * float(i.amp)
+			if is_wu:
+				var mk := float(windup_mask.get(t.ch, 1.0))      # bite beat card: a look variant of the wind-up pose (visual only)
+				v *= mk
+				wu_sum += w * mk
+				wu_n += 1
 			if t.signed:
 				v *= i.side
 			if t.alternate and i.side < 0.0:
@@ -702,6 +724,7 @@ func _eval(pose: Dictionary) -> Dictionary:
 					m_tail = maxf(m_tail, w * mk)
 				elif t.ch.begins_with("head.") or t.ch.begins_with("neck."):
 					m_head = maxf(m_head, w * mk)
+	windup_ratio = wu_sum / float(wu_n) if wu_n > 0 else 0.0
 	# the grip of a bite on this creature (visual only): pulled toward the biter, shaken, then let go
 	if not _pull.is_empty():
 		var pt: float = _pull.t
@@ -837,7 +860,7 @@ func apply(pose: Dictionary, dt: float) -> void:
 	var solved: Dictionary = solver.apply(pose, out, goals, dt_a, e.moving * e.plant_w, 1.0)
 	if solver.debug.has("mouth"):
 		_mouth_world = (pose.root as Transform3D) * ((solver.debug.mouth as Vector3) + Vector3(0.0, solver.go, 0.0))
-	var parts := {"jaw": clampf(out["jaw.open"], -0.3, 1.3), "tremble": out["jaw.tremble"], "lids": out["lids"], "sacs": out["sacs"],
+	var parts := {"jaw": clampf(out["jaw.open"] * jaw_scale, -0.3, 1.3 * maxf(1.0, jaw_scale)), "tremble": out["jaw.tremble"], "lids": out["lids"], "sacs": out["sacs"],
 		"display": out["display"], "arms": out["arms"], "inflate": clampf(out["body.inflate"], -0.1, 0.1), "time": time, "still": clampf(out["still"], 0.0, 1.0)}
 	last_act = {"bone_dy": solved.bone_dy, "bone_dp": solved.bone_dp, "bone_dr": solved.bone_dr, "parts": parts, "com": map.com}
 	pose["act"] = last_act

@@ -82,7 +82,9 @@ func run(t) -> void:
 	t.check(not sc.m_card_open, "no rating card opens in the deck")
 	# --- G leaves the deck and comes back
 	sc.handle_key(KEY_G)
-	t.check(not sc.rules_on, "G leaves the deck for the matrix")
+	t.check(not sc.rules_on and sc.beat_on, "G leaves the deck for the beat card")
+	sc.handle_key(KEY_G)
+	t.check(not sc.beat_on and sc.m_kind == "matrix", "and on to the matrix")
 	sc.handle_key(KEY_G)
 	sc.handle_key(KEY_G)
 	sc.handle_key(KEY_G)

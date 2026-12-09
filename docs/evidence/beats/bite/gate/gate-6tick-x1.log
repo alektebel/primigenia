@@ -1,0 +1,43 @@
+motion eval gate-current: 455 cases in 86 s, summary docs/evidence/loco/movement-eval/gate-current/summary.md
+GATE FAIL: quick (442 cases compared); baseline baseline-74f4c3c6; 87 s. Rule: a regression on set (a) or (b) fails, on the random bank (c) only it warns.
+  FAIL (a) player-met: 2 case(s) newly broken; more cases broken on far_from_core (16 to 17), fight_slide (0 to 1)
+  FAIL (b) zoo: 3 case(s) newly broken; more cases broken on face_foe (4 to 6), legs_cross (24 to 25)
+  WARN (c) random: 4 case(s) newly broken; more cases broken on foot_float (168 to 169), foot_slide (168 to 169)
+
+| set | cases | broken cases (baseline, now) | mean plausibility (baseline, now) | newly broken | fixed |
+|---|---|---|---|---|---|
+| (a) player-met | 68 | 58, 58 | 0.461, 0.461 | 2 | 0 |
+| (b) zoo | 102 | 82, 82 | 0.579, 0.579 | 3 | 2 |
+| (c) random | 272 | 235, 235 | 0.528, 0.528 | 4 | 3 |
+
+Newly broken (set, body, course, check, frames, worst):
+  (a) zoo:startB fight_dodge fight_slide: 2 frames, worst 6.214, first frame 59
+      godot --path godot -- --zoo-case=zoo-startB:fight_dodge
+  (a) zoo:startB fight_retreat far_from_core: 7 frames, worst 0.276, first frame 174
+      godot --path godot -- --zoo-case=zoo-startB:fight_retreat
+  (b) zoo:centipede fight_dodge face_foe: 28 frames, worst 51.774, first frame 83
+      godot --path godot -- --zoo-case=zoo-centipede:fight_dodge
+  (b) zoo:centipede fight_retreat legs_cross: 10 frames, worst 0.433, first frame 54
+      godot --path godot -- --zoo-case=zoo-centipede:fight_retreat
+  (b) zoo:hero fight_dodge face_foe: 28 frames, worst 49.878, first frame 90
+      godot --path godot -- --zoo-case=zoo-hero:fight_dodge
+  (c) bank:20261207 fight_dodge fight_slide: 4 frames, worst 12.982, first frame 74
+      godot --path godot -- --zoo-case=bank-20261207:fight_dodge
+  (c) bank:20300802 fight_dodge foot_float: 7 frames, worst 0.193, first frame 73
+      godot --path godot -- --zoo-case=bank-20300802:fight_dodge
+  (c) bank:20300802 fight_dodge foot_slide: 5 frames, worst 33.734, first frame 66
+      godot --path godot -- --zoo-case=bank-20300802:fight_dodge
+  (c) bank:20308721 fight_retreat leg_in_body: 9 frames, worst 0.149, first frame 4
+      godot --path godot -- --zoo-case=bank-20308721:fight_retreat
+Traceback (most recent call last):
+  File "tools/loco/eval_gate.py", line 300, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "tools/loco/eval_gate.py", line 260, in main
+    for gk, body, course, chk, v in sorted(newly, key=lambda n: (n[0], -n[5]["frames"])):
+                                    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/loco/eval_gate.py", line 260, in <lambda>
+    for gk, body, course, chk, v in sorted(newly, key=lambda n: (n[0], -n[5]["frames"])):
+                                                                        ~^^^
+IndexError: tuple index out of range
+rc=1

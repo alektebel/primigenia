@@ -1,0 +1,10 @@
+f42 ang 19 gap 2.1 me mv -1 ph 3 hp 73.1012191772461 | foe mv 0 ph 1
+f45 ang 16 gap 2.0 me mv -1 ph 3 hp 73.1012191772461 | foe mv 0 ph 1
+f48 ang 16 gap 2.0 me mv -1 ph 0 hp 73.1012191772461 | foe mv 0 ph 1
+f51 ang 14 gap 2.1 me mv -1 ph 0 hp 20.0 | foe mv 0 ph 1
+f54 ang 5 gap 2.2 me mv -1 ph 0 hp 20.0 | foe mv 0 ph 1
+f57 ang 7 gap 2.3 me mv -1 ph 0 hp 20.0 | foe mv 0 ph 2
+f60 ang 7 gap 2.4 me mv <null> ph <null> hp <null> | foe mv <null> ph <null>
+f63 ang 7 gap 2.3 me mv <null> ph <null> hp <null> | foe mv <null> ph <null>
+f66 ang 6 gap 2.2 me mv <null> ph <null> hp <null> | foe mv <null> ph <null>
+f69 ang 5 gap 2.0 me mv <null> ph <null> hp <null> | foe mv <null> ph <null>

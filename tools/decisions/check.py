@@ -474,8 +474,9 @@ def cmd_coverage(args):
 
 
 def cmd_owner_marks(args):
-    """Imports the owner's rule-card marks (user://rule_checks.json, written by the arena's `--arena=rules` deck).
-    "holds" sets the rule's check to {"type": "owner", "ref": "", "note": "live <date> <build>"}; "no" marks are only listed (they reopen the rule)."""
+    """Imports the owner's live marks: user://rule_checks.json (the `--arena=rules` deck, {rule: {mark, date, build}}) or user://beat_checks.json (the
+    `--arena=beats:bite` cards, {beat: {mark, variant, date, build, rules: [rule ids the beat certifies]}}).
+    "holds" sets the rule's check to {"type": "owner", "ref": "", "note": "live <date> <build>"} (a beat adds " beat <id> <variant>"); "no" marks are only listed (they reopen the rule)."""
     reg, path = load(args)
     try:
         with open(args.marks, encoding="utf-8") as fh:
@@ -490,20 +491,30 @@ def cmd_owner_marks(args):
         data = json.load(fh)
     by_id = {r["id"]: r for d in data for r in d["rules"]}
     done, no, skipped = [], [], []
-    for rid in sort_ids(list(marks)):
-        m = marks[rid]
-        r = by_id.get(rid)
-        if r is None or r.get("status") != "active" or not isinstance(m, dict):
-            skipped.append(rid)
+    for key in sorted(marks, key=lambda k: (0, nat_key(k)) if k in by_id else (1, (k,))):
+        m = marks[key]
+        if not isinstance(m, dict):
+            skipped.append(key)
             continue
-        if m.get("mark") == "holds":
-            note = ("live %s %s" % (m.get("date", ""), m.get("build", ""))).strip()
-            r["check"] = {"type": "owner", "ref": "", "note": note}
-            done.append(rid)
-        elif m.get("mark") == "no":
-            no.append(rid)
-        else:
-            skipped.append(rid)
+        targets, tag = [key], ""
+        if key not in by_id and isinstance(m.get("rules"), list):      # a beat card: the mark speaks for the rules it certifies
+            targets = [str(x) for x in m["rules"]]
+            tag = " beat %s%s" % (key, (" " + str(m["variant"])) if m.get("variant") else "")
+            if not targets:
+                skipped.append(key)
+        for rid in sort_ids(targets):
+            r = by_id.get(rid)
+            if r is None or r.get("status") != "active":
+                skipped.append(rid)
+                continue
+            if m.get("mark") == "holds":
+                note = ("live %s %s%s" % (m.get("date", ""), m.get("build", ""), tag)).strip()
+                r["check"] = {"type": "owner", "ref": "", "note": note}
+                done.append(rid)
+            elif m.get("mark") == "no":
+                no.append(rid)
+            else:
+                skipped.append(rid)
     if done:
         _write(path, json.dumps(data, indent=1, ensure_ascii=False) + "\n")
     print("owner-marks: %d rule(s) now checked by the owner: %s" % (len(done), ", ".join(done) or "-"))

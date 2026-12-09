@@ -897,7 +897,26 @@ static const TierMod *tier_mod(const CpCombatCreature *c,int part){
  int t=c->tiers[part];return &TIERS[part][t>2?2:t];
 }
 static float move_cost(const CpCombatCreature *c,int move){return cp_combat_move_stamina(&c->prof,move)+tier_mod(c,CP_COMBAT_MOVES[move].part)->stamina;}
-static float move_damage(const CpCombatCreature *c,int move){return cp_combat_move_damage(&c->prof,move)+tier_mod(c,CP_COMBAT_MOVES[move].part)->damage;}
+/* A222 (BITE-1b): under the face-off a bite thrown by anyone but the player (the stage's creature 0 carries ctx_on CB_CTX_STAGE) winds up this many ticks,
+ * so a dodge pressed on the first sign still lands in time (the player's own bite keeps its 3: the press feels immediate, A71.1). Starting value 6 = 600 ms;
+ * a dev knob of the beat card (3 / 5 / 6 / 8), process-wide and outside the snapshot: it is only written by dev tools and defaults to the rule. */
+static int g_foe_bite_windup = CB_FOE_BITE_WINDUP;
+void cp_combat_set_foe_bite_windup(int ticks) { g_foe_bite_windup = (ticks < 1) ? 1 : (ticks > 12 ? 12 : ticks); }
+int cp_combat_foe_bite_windup(void) { return g_foe_bite_windup; }
+
+/* A223 (BITE-1c): a slower foe bite hits harder: its damage is multiplied by this under the face-off, for the fighters that are not on the stage player's team (the long wind-up applies to every fighter but the player).
+ * Starting value CB_FOE_BITE_DAMAGE, found by tests/test_pack.c and tests/test_faceoff.c (the bands of A188.2). Dev knob like the wind-up: process-wide, outside the snapshot. */
+static float g_foe_bite_damage = CB_FOE_BITE_DAMAGE;
+void cp_combat_set_foe_bite_damage(float k) { g_foe_bite_damage = (k < 0.1f) ? 0.1f : (k > 5.0f ? 5.0f : k); }
+float cp_combat_foe_bite_damage(void) { return g_foe_bite_damage; }
+/* the factor is for the player's enemies only: a companion's bite (the player's team) keeps its damage, so a friend's help is not doubled by a rule meant to make a missed dodge hurt (tests/test_pack.c: with the
+ * factor on friends too, the same fights give 85 % with one friend against the 70-80 % of A188.2) */
+static float foe_bite_k(const CpCombatWorld *w, const CpCombatCreature *c, int move) {
+    if (!(c->fo_on && move == CB_BITE && c->ctx_on != CB_CTX_STAGE) || c->team == w->c[0].team) return 1.0f;
+    return g_foe_bite_damage;
+}
+
+static float move_damage(const CpCombatWorld *w,const CpCombatCreature *c,int move){return (cp_combat_move_damage(&c->prof,move)+tier_mod(c,CP_COMBAT_MOVES[move].part)->damage)*foe_bite_k(w,c,move);}
 static float walk_speed(const CpCombatCreature *c)
 {
     float s = c->prof.speed-tier_mod(c,CB_PART_GUARD)->speed;
@@ -932,6 +951,7 @@ static int move_windup(const CpCombatCreature *c, int move)
     const CpCombatMove *m = &CP_COMBAT_MOVES[move];
     int windup = m->windup + tier_mod(c, m->part)->windup;
     if (c->fo_on && CP_FACEOFF_MOVES[move].windup) windup = CP_FACEOFF_MOVES[move].windup + tier_mod(c, m->part)->windup;
+    if (c->fo_on && move == CB_BITE && c->ctx_on != CB_CTX_STAGE) windup = g_foe_bite_windup + tier_mod(c, m->part)->windup;
     if (c->mctx && move == CB_POUNCE) {        /* the gather shortens as the body already moves: a leap off the stride, from the gallop, out of the run-in */
         if (c->fo_on) { if (c->mctx == CB_CTX_FAR) windup = 6; }   /* face-off: an engage move never reads for less than 0.6 s; only the run-in leap is shorter than the standing gather */
         else if (c->mctx == CB_CTX_WALK) windup = 6;
@@ -1052,6 +1072,11 @@ static void fo_face(CpCombatWorld *w, int i)
         turn_by(c, ux, uy, c->lk_c, c->lk_s);
     } else if (c->phase == CB_PH_WINDUP) {
         dir_to(c, &w->c[(int)c->lock], &ux, &uy);
+        if (c->move == CB_BITE && c->plen > CB_FO_BASE_WINDUP) {    /* A222: a longer wind-up tracks at a lower rate, the same total angle (0.45 rad) as the 3-tick one */
+            const float ang = (CB_FO_WINDUP_RAD * (float)CB_FO_BASE_WINDUP) / (float)c->plen;
+            const float tc = cb_cos(ang);
+            turn_by(c, ux, uy, tc, sqrtf(1.0f - tc * tc));
+        } else
         turn_by(c, ux, uy, CB_FO_WINDUP_COS, CB_FO_WINDUP_SIN);
     } else if (c->phase == CB_PH_ACTIVE && c->move != CB_MOVE_NONE && (CP_COMBAT_MOVES[c->move].flags & CB_F_GUARD)) {
         dir_to(c, &w->c[(int)c->lock], &ux, &uy);
@@ -1342,7 +1367,7 @@ void cp_combat_preview(const CpCombatWorld *w, int atk, int move, int tgt, CpCom
         out->effect = e.rule->effect;
         out->counter = (e.rule->effect == CB_EFF_AVOID) ? 0.0f : e.rule->mult;
     }
-    out->damage = move_damage(a, move) * e.flank * e.height * out->counter;
+    out->damage = move_damage(w, a, move) * e.flank * e.height * out->counter;
 }
 
 /* ------------------------------------------------------------------ *
@@ -1568,7 +1593,7 @@ static void resolve_hits(CpCombatWorld *w)
 #ifdef CP_COMBAT_TEST
         if (test_fixed_variance) var = 1.0f;
 #endif
-        float base = move_damage(a, h->move) * (h->move == CB_PECK && standing_peck(a) ? CB_PECK_JAB_K : 1.0f) * h->ev.flank * h->ev.height * var * momentum(a, h) * h->k;
+        float base = move_damage(w, a, h->move) * (h->move == CB_PECK && standing_peck(a) ? CB_PECK_JAB_K : 1.0f) * h->ev.flank * h->ev.height * var * momentum(a, h) * h->k;
         h->damage = base;
         float *pool = &stamina[h->def];
         const CpCombatCounter *r = h->ev.rule;

@@ -59,6 +59,10 @@ public:
     double jump_height() const;       // the player's apex in metres
     int quest_award(int step, int dna);
     void set_tiers(bool on);
+    static void set_foe_bite_windup(int ticks);
+    static int get_foe_bite_windup();
+    static void set_foe_bite_damage(double k);
+    static double get_foe_bite_damage();
     void set_edit_anywhere(bool on);
     godot::String lineage() const;
     int lineage_begin();

@@ -523,6 +523,12 @@ func _stage() -> void:
 	var walk_to := Vector2(640, 560)
 	_click(walk_to)
 	await frames(3)
+	for alt in [Vector2(640, 500), Vector2(560, 560), Vector2(720, 560), Vector2(640, 620)]:      # where the fight ends depends on the fight (A222: the foe's bite is slower): if this point is off the island, try its neighbours
+		if island.player_input.destination != null:
+			break
+		walk_to = alt
+		_click(walk_to)
+		await frames(3)
 	check(island.player_input.destination != null and gmk.move_visible() and not gmk.follow_visible(), "a click on the ground sets a destination and shows the white circle")
 	check(Vector2(gmk.destination().x, gmk.destination().z).distance_to(island.player_input.destination) < 0.01, "the circle is at the destination")
 	await frames(10)
@@ -571,7 +577,7 @@ func _actions_begin(island) -> Dictionary:
 			st.ids[id] = true
 		var f1: Variant = null
 		for f in game.stage.cur.combat.fighters:
-			if int(f.world_id) != 0:
+			if int(f.world_id) == 1:      # the enemy whose layer `w` is (the pack's siblings, ids 2+, have their own hosts)
 				f1 = f
 		if f1 == null or int(f1.phase) != 1 or int(f1.move) < 0:
 			st.wind.n = 0
@@ -581,7 +587,12 @@ func _actions_begin(island) -> Dictionary:
 			return
 		st.wind.n += 1
 		st.wind.seen += 1
-		if st.wind.n > 4 and w.driver.layer.weight_of(names[int(f1.move)]) < 0.99:
+		# the layer plays the context variant of the move (a stage spit is always a lob: "spit_far"; ctx_suffix of action_clock.gd), so read the heaviest instance of the move or of its variants
+		var wt := 0.0
+		for id in w.driver.layer.current_ids():
+			if id == names[int(f1.move)] or str(id).begins_with(names[int(f1.move)] + "_"):
+				wt = maxf(wt, w.driver.layer.weight_of(id))
+		if st.wind.n > 4 and wt < 0.99:
 			st.wind.bad += 1
 	process_frame.connect(st.cb)
 	return st

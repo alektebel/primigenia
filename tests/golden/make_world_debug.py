@@ -17,7 +17,7 @@ OPS = [
     (300, 4, 0, 0, -1, -1, 0),         # heal to max
     (400, 6, 0, 1, 0, 0, 0),           # god
     (800, 6, 0, 3, 0, 0, 0),           # god + ai off
-    (1000, 3, 2, 0, 0, 0, 0),          # kill wild #2
+    (900, 3, 2, 0, 0, 0, 0),           # kill wild #2 (A222: was tick 1000; the longer foe wind-up changes the fight, and at 1000 a fight is on, which refuses a kill)
     (1200, 6, 0, 0, 0, 0, 0),          # flags off
     (1300, 7, 0, 13, 0, 0, 0.2),       # turn_slow 0.2
 ]
