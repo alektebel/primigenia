@@ -137,6 +137,8 @@ static func _mash(sim, p, tgt, u: Vector2, g: float, c: Dictionary) -> void:
 static func _threat(sim, p, foes: Array, late := true):
 	for e in foes:
 		if e.move != "" and e.phase == Blob.PH_WINDUP and (e.t >= REACT_S or not late) and float(e.mv.damage) > 0.0 and str(e.mv.kind) not in ["guard", "dodge"]:
+			if str(e.mv.kind) == "projectile" and sim.rule("run_up") != null:      # a hunter runs through small volleys; it dodges only what bites
+				continue
 			if Stats.would_hit(sim, e, p, e.mv):
 				return e
 	return null
@@ -148,22 +150,28 @@ static func _can_dodge(sim, p) -> bool:
 static func _careful(sim, p, foes: Array, tgt, u: Vector2, g: float, c: Dictionary, mem: Dictionary) -> void:
 	var latched: bool = sim.rule("latch") != null and sim.rule("latch").is_latched(p)
 	# 1. step out of an attack that would hit
-	var th = _threat(sim, p, foes)
+	var th = _threat(sim, p, foes) if sim.rule("run_up") == null else null       # the hunter does not stop for what bites: it is all speed
 	if th != null and not latched and not is_same(mem.get("handled", null), th.mv):
-		mem["handled"] = th.mv
 		var f: Vector2 = th.fwd()
 		var perp := Vector2(f.y, -f.x)
 		if perp.dot(p.pos - th.pos) < 0.0:
 			perp = -perp
 		var ds := _slot_of(p, "dodge")
-		mem["evade_until"] = sim.time + 0.5
+		var use_dodge: bool = _can_dodge(sim, p) and (sim.style.id == "duel" or (ds >= 0 and sim.kind_of("dodge") == "dodge"))
+		if use_dodge and th.t < float(th.mv.windup_s) - 0.2:          # time the dodge: its untouchable moment must be where the hit lands
+			c.face = atan2(u.x, u.y)
+			c.fire = -1
+			return
+		mem["handled"] = th.mv
+		mem["evade_until"] = sim.time + (0.45 if use_dodge else 0.6)
 		mem["evade_dir"] = perp
 		mem["dodge_slot"] = -1
-		if sim.style.id == "duel" and _can_dodge(sim, p):
+		mem["dodge_dir"] = 0
+		if use_dodge and sim.style.id == "duel":
 			var to: Vector2 = th.pos - p.pos
 			var tn := Vector2(to.y, -to.x).normalized()                 # the duel's dodge side: tangent of the line to the foe it is locked on
 			mem["dodge_dir"] = 1 if perp.dot(tn) >= 0.0 else -1
-		elif ds >= 0 and _can_dodge(sim, p) and sim.kind_of("dodge") == "dodge":
+		elif use_dodge:
 			mem["dodge_slot"] = ds
 	if sim.time < float(mem.get("evade_until", 0.0)) and not latched:
 		if int(mem.get("dodge_slot", -1)) >= 0:
@@ -177,7 +185,7 @@ static func _careful(sim, p, foes: Array, tgt, u: Vector2, g: float, c: Dictiona
 			mem["dodge_dir"] = 0
 		return
 	mem["dodge_dir"] = 0
-	var early = _threat(sim, p, foes, false)
+	var early = _threat(sim, p, foes, false) if sim.rule("run_up") == null else null
 	if early != null and not latched and sim.rule("latch") == null:      # a hit is coming: do not start an attack that cannot be cancelled
 		c.move = Vector2.ZERO
 		c.face = atan2(u.x, u.y)
@@ -196,6 +204,11 @@ static func _careful(sim, p, foes: Array, tgt, u: Vector2, g: float, c: Dictiona
 		_hunt(sim, p, tgt, u, g, c)
 		return
 	var slot := best_slot(sim, p, g)
+	if slot >= 0 and sim.style.id == "duel":                  # a person learns the foe's beat: no attack of mine overlaps its next wind-up
+		for e in foes:
+			var nxt := float(e.brain_mem.get("next_at", -1.0))
+			if nxt >= 0.0 and e.move == "" and nxt - sim.time < 0.4:
+				slot = -1
 	if slot >= 0:
 		c.fire = slot
 		c.move = Vector2.ZERO
@@ -211,7 +224,7 @@ static func _hunt(sim, p, tgt, u: Vector2, g: float, c: Dictionary) -> void:
 	var bar := float(p.rs.get("sprint", 100.0))
 	var empty: bool = bool(p.rs.get("empty", false))
 	var fleeing: bool = sim.rule("flee") != null and sim.rule("flee").is_fleeing(sim, tgt)
-	var slot := best_slot(sim, p, g)
+	var slot := best_slot(sim, p, g, ["charge"] if fleeing or g < 3.0 else [])            # a charge winds up for a second: not at a runner, not point blank
 	c.move = U.steer_around_rocks(p.pos, u)
 	if fleeing:
 		c.move = U.steer_around_rocks(p.pos, (tgt.pos + tgt.vel * 0.35 - p.pos).normalized())

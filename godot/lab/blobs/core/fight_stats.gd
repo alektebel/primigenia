@@ -70,6 +70,13 @@ func on_hit(sim, att, d, dmg: float, _effect: String) -> void:
 		longest_dry = maxf(longest_dry, t - last_hit_t)
 		last_hit_t = t
 
+## Bleed and burn: the damage over time counts as damage taken (yours) and given (what you made bleed).
+func on_dot(sim, b, amount: float) -> void:
+	if b == sim.player:
+		dmg_taken += amount
+	elif b.status_src == sim.player.id and b.team == "foe":
+		dmg_given += amount
+
 ## Would `snap` (a move of `att` that is starting) hit `e` as things stand now? The same shapes the sim hits with.
 static func would_hit(sim, att, e, snap: Dictionary) -> bool:
 	var kind: String = snap.kind

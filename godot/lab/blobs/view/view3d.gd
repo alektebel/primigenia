@@ -487,9 +487,8 @@ func _sync_shapes() -> void:
 		if tg != null and tg.alive:
 			_ring(tg.pos, tg.r + 0.35, Color(1, 0.95, 0.3, 0.9), 0.1)
 			any = true
-	if not any:
-		# a surface needs at least one triangle
-		_tri(Vector2(0, 0), Vector2(0, 0.001), Vector2(0.001, 0), Color(0, 0, 0, 0))
+	# a surface needs at least one triangle (a rule may draw nothing): always add an invisible one
+	_tri(Vector2(0, 0), Vector2(0, 0.001), Vector2(0.001, 0), Color(0, 0, 0, 0))
 	shapes_mesh.surface_end()
 
 ## A dug-in or submerged blob: yours is a dashed outline on the ground, a foe's (when it is not shown as a mound) a ripple ring; under water both are cyan rings.

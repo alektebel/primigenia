@@ -28,7 +28,7 @@ func step(sim, _dt: float) -> void:
 		if is_same(b.rs.get("opened_for", null), b.mv):
 			continue
 		b.rs["opened_for"] = b.mv
-		if b.hit_set.is_empty() and float(b.mv.damage) > 0.0 and str(b.mv.kind) not in ["guard", "dodge"]:
+		if not is_same(b.rs.get("landed", null), b.mv) and float(b.mv.damage) > 0.0 and str(b.mv.kind) not in ["guard", "dodge"]:
 			b.rs["open_until"] = sim.time + maxf(b.mv.rec_s - b.t, 0.0) + sim.tuning.get_f("punish.extra_s")
 			windows += 1
 
@@ -39,6 +39,8 @@ func damage_k(sim, att, d, _m: Dictionary) -> float:
 	return 1.0
 
 func on_hit(sim, att, d, dmg: float, _m: Dictionary) -> void:
+	if dmg > 0.0 and att.team == "foe":
+		att.rs["landed"] = att.mv                                   # this use of the move found its mark: the foe is not open after it
 	if dmg > 0.0 and ours(att) and is_open(sim, d):
 		punished += 1
 

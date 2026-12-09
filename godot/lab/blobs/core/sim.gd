@@ -81,7 +81,7 @@ func spawn(team: String, kit_id: String, size: String, brain_id: String, at: Vec
 	b.size = size
 	b.r = radius_of(size)
 	b.size_k = sqrt(b.r / radius_of("medium"))
-	b.hp_max = tuning.get_f("global.hp_medium") * float(SIZE_HP.get(size, 1.0)) * (tuning.get_f("global.foe_hp_k") if team == "foe" and brain_id != "wild" else 1.0)
+	b.hp_max = tuning.get_f("global.hp_medium") * float(SIZE_HP.get(size, 1.0)) * (tuning.get_f("global.foe_hp_k") if team == "foe" and brain_id != "wild" else (tuning.get_f("global.player_hp_k") if team == "player" else 1.0))
 	b.hp = b.hp_max
 	b.stamina = 100.0
 	b.pos = at
@@ -461,6 +461,7 @@ func _timers(b, dt: float) -> void:
 		_dot(b, BURN_DPS * dt)
 
 func _dot(b, amount: float) -> void:
+	stats.on_dot(self, b, amount)
 	b.hp -= amount
 	if b.hp <= 0.0 and b.alive:
 		_die(b, b.status_src)
@@ -1154,6 +1155,8 @@ func _collide(dt: float) -> void:
 			for j in range(i + 1, blobs.size()):
 				var c = blobs[j]
 				if not c.alive or a.under or c.under or c.carried_by == a.id or a.carried_by == c.id:
+					continue
+				if int(a.rs.get("latch", -1)) == c.id or int(c.rs.get("latch", -1)) == a.id:       # a biter hangs on its foe (latch rule)
 					continue
 				if absf(a.z - c.z) > 1.6:                # a flyer over your head, a blob on a branch above you: no contact
 					continue

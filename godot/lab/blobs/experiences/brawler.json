@@ -35,6 +35,8 @@
   "global.hit_pause_ms": 80,
   "global.pushback_m": 0.6,
   "chain.push_m": 1.8,
-  "global.auto_reset_s": 6
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 2.0,
+  "global.foe_sprint_gap": 4
  }
 }

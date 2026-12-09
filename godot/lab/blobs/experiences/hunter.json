@@ -34,6 +34,8 @@
   "flee.hp_k": 0.4,
   "global.hit_pause_ms": 40,
   "global.pushback_m": 0.5,
-  "global.auto_reset_s": 6
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 3.0,
+  "global.foe_sprint_gap": 4
  }
 }

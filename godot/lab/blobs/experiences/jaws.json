@@ -28,6 +28,7 @@
   "latch.stun_s": 1.0,
   "global.hit_pause_ms": 60,
   "global.pushback_m": 0.3,
-  "global.auto_reset_s": 6
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 2.0
  }
 }

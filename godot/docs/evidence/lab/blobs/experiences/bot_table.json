@@ -1,0 +1,177 @@
+{
+	"brawler": {
+		"careful": {
+			"dmg_given": 107.645,
+			"dmg_taken": 204.98,
+			"median_survive": 18.3,
+			"n": 20,
+			"over120": 0,
+			"secs": 18.475,
+			"timeouts": 0,
+			"win": 0.0
+		},
+		"flags": [
+			"careful wins 0% (under 20)",
+			"idle survives 121 s (median, over 60)",
+			"idle: 11 fights over 120 s",
+			"careful is not clearly better than mash (win 0% vs 50%, damage taken 205 vs 196)"
+		],
+		"idle": {
+			"dmg_given": 0.0,
+			"dmg_taken": 187.505,
+			"median_survive": 120.6,
+			"n": 20,
+			"over120": 11,
+			"secs": 116.285,
+			"timeouts": 6,
+			"win": 0.0
+		},
+		"mash": {
+			"dmg_given": 194.865,
+			"dmg_taken": 195.99,
+			"median_survive": 9.1,
+			"n": 20,
+			"over120": 0,
+			"secs": 8.875,
+			"timeouts": 0,
+			"win": 0.5
+		}
+	},
+	"duelist": {
+		"careful": {
+			"dmg_given": 302.6,
+			"dmg_taken": 53.605,
+			"median_survive": 28.1,
+			"n": 20,
+			"over120": 0,
+			"secs": 28.175,
+			"timeouts": 0,
+			"win": 1.0
+		},
+		"flags": [],
+		"idle": {
+			"dmg_given": 0.0,
+			"dmg_taken": 105.465,
+			"median_survive": 22.9,
+			"n": 20,
+			"over120": 0,
+			"secs": 22.885,
+			"timeouts": 0,
+			"win": 0.0
+		},
+		"mash": {
+			"dmg_given": 275.535,
+			"dmg_taken": 105.675,
+			"median_survive": 14.9,
+			"n": 20,
+			"over120": 0,
+			"secs": 14.83,
+			"timeouts": 0,
+			"win": 0.0
+		}
+	},
+	"hunter": {
+		"careful": {
+			"dmg_given": 171.21,
+			"dmg_taken": 254.0,
+			"median_survive": 14.6,
+			"n": 20,
+			"over120": 0,
+			"secs": 16.51,
+			"timeouts": 0,
+			"win": 0.6
+		},
+		"flags": [
+			"idle survives 130 s (median, over 60)",
+			"idle: 15 fights over 120 s"
+		],
+		"idle": {
+			"dmg_given": 0.0,
+			"dmg_taken": 271.09,
+			"median_survive": 130.0,
+			"n": 20,
+			"over120": 15,
+			"secs": 124.035,
+			"timeouts": 14,
+			"win": 0.0
+		},
+		"mash": {
+			"dmg_given": 164.885,
+			"dmg_taken": 284.77,
+			"median_survive": 24.5,
+			"n": 20,
+			"over120": 0,
+			"secs": 24.86,
+			"timeouts": 0,
+			"win": 0.4
+		}
+	},
+	"jaws": {
+		"careful": {
+			"dmg_given": 158.11,
+			"dmg_taken": 192.27,
+			"median_survive": 13.8,
+			"n": 20,
+			"over120": 0,
+			"secs": 13.835,
+			"timeouts": 0,
+			"win": 0.35
+		},
+		"flags": [],
+		"idle": {
+			"dmg_given": 0.0,
+			"dmg_taken": 204.785,
+			"median_survive": 44.1,
+			"n": 20,
+			"over120": 0,
+			"secs": 42.715,
+			"timeouts": 0,
+			"win": 0.0
+		},
+		"mash": {
+			"dmg_given": 170.585,
+			"dmg_taken": 204.785,
+			"median_survive": 14.5,
+			"n": 20,
+			"over120": 0,
+			"secs": 14.67,
+			"timeouts": 0,
+			"win": 0.05
+		}
+	},
+	"pack_leader": {
+		"careful": {
+			"dmg_given": 74.96,
+			"dmg_taken": 48.605,
+			"median_survive": 12.2,
+			"n": 20,
+			"over120": 0,
+			"secs": 13.395,
+			"timeouts": 0,
+			"win": 0.9
+		},
+		"flags": [
+			"idle: 2 fights over 120 s"
+		],
+		"idle": {
+			"dmg_given": 0.0,
+			"dmg_taken": 100.315,
+			"median_survive": 52.2,
+			"n": 20,
+			"over120": 2,
+			"secs": 57.395,
+			"timeouts": 2,
+			"win": 0.0
+		},
+		"mash": {
+			"dmg_given": 123.195,
+			"dmg_taken": 98.025,
+			"median_survive": 8.6,
+			"n": 20,
+			"over120": 0,
+			"secs": 8.565,
+			"timeouts": 0,
+			"win": 0.35
+		}
+	}
+}
