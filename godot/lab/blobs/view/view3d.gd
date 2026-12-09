@@ -416,6 +416,14 @@ func _sync_blob(b, n: Dictionary) -> void:
 	body.scale = Vector3(scale, scale, scale)
 	if fx != null:
 		fx.apply_body(b, body, n)                                   # impact pass: squash, stretch, the wind-up pull-back
+	if b.rs.has("tv") and b.alive:                                  # a part of a big foe (the titan): a flat, raised or hidden grey-box
+		var tv: Dictionary = b.rs.tv
+		mat.albedo_color = Color(tv.col.r, tv.col.g, tv.col.b, 0.55 if b.rs.has("titan") else 0.9)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		body.scale.y = float(tv.h)
+		body.position.y = float(tv.raise) + float(n.h) * 0.5 * float(tv.h)
+		hide_body = hide_body or bool(tv.hide)
+		n.nose.position.y = float(tv.raise) + float(n.h) * 0.62 * float(tv.h)
 	n.nose.visible = b.alive and b.down <= 0.0 and not hide_body
 	body.visible = not hide_body
 	sh.visible = not hide_body

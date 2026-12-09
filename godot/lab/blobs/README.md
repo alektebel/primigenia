@@ -198,6 +198,13 @@ Bots (`tests/exp_bots.gd`): `pointer_mash` clicks the nearest foe only; `pointer
 **No-input fights are not saved:** a fight in which you gave no key and no click does not go to `fights.jsonl`; the lab restarts once by itself after it, then waits (any key or R). R, F-keys that restart a fight are not input.
 
 
+## Scenarios (LAB-4: ten goals on the pointer fight)
+Brief `docs/briefs/blob-lab-scenarios.md`, result `-result.md`. Pick one with the **` key** (the one left of 1: a list; click, press the number, or Up/Down + Enter; Esc closes), **F12 / Shift+F12** next / previous, or launch `--blob-lab=x:<id>`.
+Order and ids: 1 duel, 2 pair, 3 swarm, 4 pack, 5 nest, 6 hunt, 7 ambush, 8 titan, 9 titan_pack, 0 titan_flee. Each preset (`experiences/<id>.json`) adds to the older fields: `scenario`, `goal` (one line, shown large for 7 s), `arena` (`half_z`, `rocks`),
+`player_at`, `player_hp` (fraction), `friends_at`, per-foe `at` / `hp` / `name`, `waves`, `nest`, `exit`, `cam_zoom`, `goal_z`. Rules that end or hold a fight: `waves`, `nest`, `hunt`, `ambush`, `titan` (hook `verdict`; also `bot_pick`, `bot_goal`, `danger_dir`, `friend_target`).
+Marks and result cards carry `scenario`. Bot tables: `godot --headless --path godot --script res://lab/blobs/tests/exp_table.gd -- <outdir> 20 duel pair ...`; the last run is `docs/evidence/lab/blobs/scenarios/bot_table.txt`; stills with `tests/scenarios_evidence.gd`.
+The titan (`rules/titan.gd`, `data/tunables/titan.json`, all `titan.*` starting values): parts body x0.2, legs x1, head x2.5; both legs broken = it topples 4 s; attacks stomp (+ shockwave), sweep, bite_down, charge (a rock stuns it 2 s).
+
 ## Impact pass (LAB-4: make the pointer fight feel dynamic)
 
 One master switch: **`.` (period)** turns the whole pass on or off in any style or experience (tunable `impact.on`; the pointer experience starts with it on, the others off). Numbers in

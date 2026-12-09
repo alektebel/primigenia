@@ -1,0 +1,52 @@
+{
+ "title": "titan_flee",
+ "scenario": "titan_flee",
+ "goal": "Reach the far side (green line) without dying: the titan cannot be hurt.",
+ "note": "Every number below is a starting value (docs/briefs/blob-lab-scenarios.md, LAB-4) unless a source is named; the owner's hands decide.",
+ "style": "pointer",
+ "kit": "biter",
+ "player_size": "medium",
+ "lines": [
+  "Right click: move.  Click the ground: lunge or leap.  F: lunge / spit / leap.",
+  "The titan cannot be hurt. Reach the far side of the 60 m arena: leave every telegraphed shape, leap the shockwave ring.",
+  "Its charge lane is the longest shape; step out of its side."
+ ],
+ "foes": [
+  {
+   "brain": "titan",
+   "kit": "bite_only",
+   "size": "medium",
+   "at": [
+    0,
+    -2
+   ],
+   "name": "titan"
+  }
+ ],
+ "friends": 0,
+ "rules": [
+  "telegraph",
+  "titan"
+ ],
+ "numbers": {
+  "telegraph.windup_s": 0.6,
+  "global.hit_pause_ms": 80,
+  "global.pushback_m": 0.6,
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 2.25,
+  "global.foe_hp_k": 1.0,
+  "bruiser.pause_s": 0.6,
+  "bruiser.stagger_s": 0.9,
+  "impact.on": 1,
+  "titan.invuln": 1
+ },
+ "player_at": [
+  0,
+  -26
+ ],
+ "cam_zoom": 0.5,
+ "arena": {
+  "half_z": 30
+ },
+ "goal_z": 26
+}

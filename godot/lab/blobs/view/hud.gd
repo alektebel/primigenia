@@ -471,9 +471,9 @@ func _help_page() -> void:
 		"Bonding: N bond style (off song mirror gift playfight), J start / stop a bond with the nearest wild blob (grey-green) or a foe that yielded.",
 		"  While a bond runs its keys win: song 1 2 (L guide), mirror 1 2 3 Q E, gift E near the food, playfight none.  Before it runs, and for other keys, they do not.",
 		"  You can bond only on the ground: in the air, dug in, under water or on a wall the screen says why.  Fly mode landed is fine.",
-		"Experiences (whole fights): F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws  F12 pointer; Shift+F = only its rules and numbers; Shift+Tab next; F5 saves the fight as a new one.",
+		"Experiences (whole fights): F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws; Shift+Tab next; F5 saves the fight as a new one.  ` = the scenario list (10 scenarios), F12 / Shift+F12 = next / previous scenario.",
 		"  Enter shows / hides the result card of the last fight (also in user://blob_lab/fights.jsonl).  Pack leader: 5 all on my target, 6 back to me.  Jaws: hold 1 to latch, let go before the throw, X shakes a small foe.",
-		"Pointer (F12): click a foe = attack it, click the ground = lunge there (F: lunge / spit / leap), right click = move, middle drag = camera.  7 cursor aims, 8 hold to charge, 9 swipe.",
+		"Pointer (the scenarios): click a foe = attack it, click the ground = lunge there (F: lunge / spit / leap), right click = move, middle drag = camera.  7 cursor aims, 8 hold to charge, 9 swipe.",
 		"  . (period) = impact pass on / off: hit-stop, knockback, squash, flash, damage numbers, shake, sounds, foes that step back, the wedge, the opening after you lunge out of it, the reacting health bars.",
 		"Marks: G good  B off (then 1..6, Enter; the reasons are the bond's while a bond style is on)  V cannot tell  Y a few words.  Esc closes this page, or quits.",
 		"", "Right now:"]

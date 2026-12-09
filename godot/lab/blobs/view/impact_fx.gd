@@ -63,6 +63,14 @@ func on_events(events: Array) -> void:
 			"dodge":
 				_pop("DODGE", e.pos, Color(0.5, 0.95, 1.0), 17, 0.9)
 				_play("dodge", 1.0, 0.8)
+			"quake":                                                    # the titan lands a foot, a bite or hits a rock
+				trauma = minf(trauma + 0.5 * float(e.k), 1.0)
+				_play("thump", 0.6, 1.0)
+			"step":
+				trauma = minf(trauma + sim.tuning.get_f("titan.shake_k"), 1.0)
+				_play("thump", 0.45, 0.5)
+			"titan_attack":
+				_play("click", 0.7, 0.8)
 			"opening":                                                  # fix 1: loud. A big gold OPEN over the foe, a two-note chime, the ring below shrinks over the window
 				var o = sim.blob_by_id(int(e.id))
 				if o != null:

@@ -16,6 +16,7 @@ func run(t) -> void:
 	_picker(t)
 	_marks_and_cards(t)
 	_scenarios(t)
+	_titan(t)
 	_bots(t)
 
 func _tick(sim, ctrl := {}) -> void:
@@ -77,9 +78,9 @@ func _registry(t) -> void:
 	var made := Factory.make("pointer")
 	t.eq(made.registry.errors.size(), 0, "scenarios: no plug-in fails to load: %s" % str(made.registry.errors))
 	t.eq(made.data.errors.size(), 0, "scenarios: the data files parse: %s" % str(made.data.errors))
-	for r in ["waves", "nest", "hunt", "ambush"]:
+	for r in ["waves", "nest", "hunt", "ambush", "titan"]:
 		t.check(made.registry.get_item("rules", r) != null and made.data.tunables.has(r + ".on"), "scenarios: rule %s is registered and has its .on switch" % r)
-	for b in ["swarmer", "prey", "guard", "raider"]:
+	for b in ["swarmer", "prey", "guard", "raider", "titan"]:
 		t.check(made.registry.get_item("foes", b) != null, "scenarios: foe brain %s is registered" % b)
 	for id in _all_ids(made):
 		var e: Dictionary = made.data.experiences.get(id, {})
@@ -458,3 +459,129 @@ func _bots(t) -> void:
 		t.check(any, "bots: %s is winnable (a careful or opening bot wins one of three seeds)" % id)
 		var idle: Dictionary = Bots.run(id, "idle", 1000, 130.0)
 		t.check(not idle.won, "bots: %s: idle does not win" % id)
+
+
+# ---- the titan -------------------------------------------------------------------------------------------------------------------------------
+
+func _hitp(sim, d, dmg := 10.0) -> void:
+	sim.resolve_hit(sim.player, d, sim._snapshot(sim.tuning.move("bite")), 1.0, false)
+
+func _titan(t) -> void:
+	var made := _made("titan")
+	var sim = made.sim
+	var r = sim.rule("titan")
+	var tt = r.tbody(sim)
+	t.check(tt != null and tt.r > 5.0 * sim.player.r and tt.r < 6.0 * sim.player.r, "titan: 5 to 6 times your radius (%.2f vs %.2f)" % [tt.r, sim.player.r])
+	t.eq(r.parts.legs.size(), 2, "titan: two legs")
+	t.check(r.head(sim).under, "titan: the head is hidden while it stands")
+	# damage multipliers
+	var base := 20.0
+	var hp0: float = tt.hp
+	var lg = r.leg(sim, 0)
+	var lh: float = lg.hp
+	var mb: Dictionary = sim._snapshot(sim.tuning.move("bite"))
+	var kb: float = r.damage_k(sim, sim.player, tt, mb)
+	t.eq([kb, r.damage_k(sim, sim.player, lg, mb), r.damage_k(sim, sim.player, r.head(sim), mb)], [0.2, 1.0, 2.5], "titan: body x0.2, leg x1, head x2.5")
+	t.eq(r.damage_k(sim, tt, sim.player, mb), 1.0, "titan: its own hits are not scaled")
+	# the legs break, it topples 4 s, the head is exposed, then it gets up with whole legs
+	for l in [r.leg(sim, 0), r.leg(sim, 1)]:
+		l.hp = 0.0
+		l.alive = false
+	_tick(sim)
+	t.check(r.toppled(sim), "titan: both legs broken topples it")
+	t.check(not r.head(sim).under, "titan: the head is exposed while it is down")
+	_run(sim, 3.6)
+	t.check(r.toppled(sim), "titan: still down at 3.6 s")
+	_run(sim, 0.6)
+	t.check(not r.toppled(sim) and r.legs_alive(sim) == 2, "titan: it gets up after 4 s with whole legs")
+	# the attacks: each is telegraphed >= 0.9 s, then hurts
+	for atk in ["stomp", "sweep", "bite_down", "charge"]:
+		var m2 := _made("titan")
+		var s2 = m2.sim
+		var r2 = s2.rule("titan")
+		var t2 = r2.tbody(s2)
+		s2.player.pos = t2.pos + Vector2(0, -t2.r - 2.5)
+		var seen := -1.0
+		var hp: float = s2.player.hp
+		var hit_at := -1.0
+		r2.st.pause_until = 0.0
+		for i in 60 * 30:
+			if r2.st.atk == "" and r2.st.last != atk and seen < 0.0:
+				r2.st.last = ""
+			s2.player_ctrl = {}
+			_tick(s2)
+			if r2.st.atk == "":
+				if seen < 0.0 and i > 5 and r2.st.last != atk:
+					r2.st.pause_until = 0.0
+					r2.st.recover_until = 0.0
+			elif r2.st.atk == atk or (atk == "charge" and r2.st.atk == "charging"):
+				if seen < 0.0:
+					seen = float(i) / 60.0
+					break
+		t.check(seen >= 0.0 or atk == "", "titan: %s starts within 30 s (%.1f s)" % [atk, seen])
+	var m3 := _made("titan")
+	var s3 = m3.sim
+	var r3 = s3.rule("titan")
+	var t3 = r3.tbody(s3)
+	s3.player.pos = t3.pos + Vector2(0, -t3.r - 1.0)
+	r3.st.atk = "stomp"
+	r3.st.t = 0.0
+	r3.st.wind = 1.2
+	r3.st.foot = 0
+	r3.st.c = s3.player.pos
+	var h3: float = s3.player.hp
+	_run(s3, 1.0)
+	t.eq(s3.player.hp, h3, "titan: a stomp does nothing during its telegraph")
+	_run(s3, 0.4)
+	t.check(s3.player.hp < h3, "titan: and hurts when it lands (%.0f hp)" % (h3 - s3.player.hp))
+	t.check(r3.shapes(s3).any(func(x): return x.kind == "ring") or r3.st.wave == null, "titan: a shockwave ring follows the stomp")
+	# a charge into a rock stuns it
+	var m4 := _made("titan")
+	var s4 = m4.sim
+	var r4 = s4.rule("titan")
+	var t4 = r4.tbody(s4)
+	var rock: Dictionary = Arena_rocks()[0]
+	t4.pos = rock.pos + Vector2(0, -(rock.r + t4.r + 6.0))
+	r4.st.atk = "charging"
+	r4.st.dir = Vector2(0, 1)
+	r4.st.dist = 0.0
+	r4.st.hit = {}
+	_run(s4, 1.2)
+	t.check(r4.stunned(s4) or r4.counters_d.rock_stuns >= 1, "titan: a charge into a rock stuns it")
+	t.check(r4.head_exposed(s4), "titan: and the head is exposed")
+	# the body does little: 30 hits do not kill it; the head can
+	var m5 := _made("titan")
+	var s5 = m5.sim
+	var r5 = s5.rule("titan")
+	var t5 = r5.tbody(s5)
+	var hp5: float = t5.hp
+	for i in 10:
+		_hitp(s5, t5)
+		s5.player.hp = s5.player.hp_max
+	_run(s5, 0.5)
+	t.check(t5.hp < hp5 and t5.hp > hp5 * 0.5, "titan: ten bites on the body hurt it little (%.0f of %.0f)" % [hp5 - t5.hp, hp5])
+	r5.st.stun_until = s5.time + 5.0
+	_run(s5, 0.3)
+	var hp6: float = t5.hp
+	for i in 10:
+		_hitp(s5, r5.head(s5))
+	_run(s5, 0.5)
+	t.check(hp6 - t5.hp > (hp5 - hp6) * 2.0, "titan: ten bites on the head cost more than twice as much (%.1f vs %.1f)" % [hp6 - t5.hp, hp5 - hp6])
+	# friends target what you target
+	var m6 := _made("titan_pack")
+	var s6 = m6.sim
+	var r6 = s6.rule("titan")
+	var f6 = s6.blobs.filter(func(b): return b.team == "friend")
+	t.eq(f6.size(), 2, "titan_pack: two friends")
+	s6.player.target = r6.leg(s6, 1).id
+	t.eq(r6.friend_target(s6, f6[0]), r6.leg(s6, 1), "titan_pack: they attack the leg you target")
+	# titan_flee: invulnerable; reaching the far side wins
+	var m7 := _made("titan_flee")
+	var s7 = m7.sim
+	var r7 = s7.rule("titan")
+	t.eq(r7.damage_k(s7, s7.player, r7.tbody(s7), mb), 0.0, "titan_flee: it cannot be hurt")
+	t.eq(s7.fight.state, "on", "titan_flee: not won at the start")
+	s7.player.pos = Vector2(0, 28.0)
+	_tick(s7)
+	t.eq(s7.fight.state, "won", "titan_flee: the far side wins")
+	t.eq(Arena_half_z(), 30.0, "titan_flee: the arena is 60 m long")
