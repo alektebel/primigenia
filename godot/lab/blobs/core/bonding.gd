@@ -9,7 +9,7 @@ const U := preload("res://lab/blobs/core/brain_util.gd")
 const Arena := preload("res://lab/blobs/core/arena_def.gd")
 
 const FIRST := ["song", "mirror", "gift", "playfight"]
-const FOOD_SPOTS := [Vector2(8, -6), Vector2(-7, -6), Vector2(0, -13), Vector2(-3, 3), Vector2(7, 4)]
+const FOOD_SPOTS := [Vector2(5, -8), Vector2(-5, -8), Vector2(0, -12), Vector2(8, -4), Vector2(-8, -4)]
 
 var sim
 var style_id := ""                 # "" = no bonding style on
@@ -20,7 +20,6 @@ var food_n := 0
 var note := ""                     # one short line for the HUD ("no wild blob near")
 var note_t := 0.0
 var attempts := 0
-var _ev_i := 0
 var _yield_brain := YieldBrain.new()
 
 func reset() -> void:
@@ -28,7 +27,6 @@ func reset() -> void:
 	last = {}
 	food = null
 	note = ""
-	_ev_i = 0
 
 func style():
 	if style_id == "" or sim.registry == null:
@@ -268,19 +266,10 @@ func food_near_player(max_d: float = 1.8) -> bool:
 
 func step(dt: float) -> void:
 	note_t = maxf(0.0, note_t - dt)
-	if sim.events.size() < _ev_i:
-		_ev_i = 0
-	var hits: Array = []
-	while _ev_i < sim.events.size():
-		var e: Dictionary = sim.events[_ev_i]
-		_ev_i += 1
-		if e.type == "hit":
-			hits.append(e)
 	for b in sim.blobs:
 		b.squash = move_toward(b.squash, 1.0, dt * 2.5)
 		b.lift = move_toward(b.lift, 0.0, dt * 4.0)
 	_yields()
-	_hits(hits)
 	_food_step(dt)
 	var s = style()
 	if s == null:
@@ -299,25 +288,25 @@ func step(dt: float) -> void:
 	if not att.is_empty() and float(att.trust) >= 100.0:
 		finish("bonded", "trust 100")
 
-func _hits(hits: Array) -> void:
-	for e in hits:
-		if not att.is_empty() and style() != null:
-			style().on_any_hit(self, att, e)
-		var d = sim.blob_by_id(int(e.def))
-		var a = sim.blob_by_id(int(e.att))
-		if d == null or a == null or not d.wild or d.team != "foe":
-			continue
-		if a.team == "foe":
-			continue
-		var at = attempt_for(d)
-		var s = style()
-		if at != null and s != null and s.on_hit(self, at, d, e):
-			continue
-		if at != null:
-			finish("hostile", "you hit it")
-		else:
-			_become_hostile(d)
-			sim.events.append({"type": "turned_hostile", "id": d.id})
+## Called by sim.resolve_hit for every hit (before a death is decided).
+func on_hit(e: Dictionary) -> void:
+	var s = style()
+	if s == null:
+		return
+	if not att.is_empty():
+		s.on_any_hit(self, att, e)
+	var d = sim.blob_by_id(int(e.def))
+	var a = sim.blob_by_id(int(e.att))
+	if d == null or a == null or not d.wild or d.team != "foe" or a.team == "foe":
+		return
+	var at = attempt_for(d)
+	if at != null and s.on_hit(self, at, d, e):
+		return
+	if at != null:
+		finish("hostile", "you hit it")
+	else:
+		_become_hostile(d)
+		sim.events.append({"type": "turned_hostile", "id": d.id})
 
 ## A key the style claims (see bond_base.claims). `stamp` = the press time in the attempt clock (use now(frac) from the lab).
 func on_key(key: String, stamp: float) -> bool:

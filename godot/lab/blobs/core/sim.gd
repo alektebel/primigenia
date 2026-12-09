@@ -207,7 +207,6 @@ func is_self_move(id: String) -> bool:
 
 func clear_events() -> void:
 	events.clear()
-	bonding._ev_i = 0
 
 func fight_state() -> String:
 	return str(fight.state)
@@ -714,7 +713,9 @@ func resolve_hit(att, d, m: Dictionary, dmg_k: float, proj: bool) -> Dictionary:
 			freeze = maxf(freeze, hp_ms / 1000.0)
 		if status_on:
 			_status(att, d, m)
-	events.append({"type": "hit", "att": att.id, "def": d.id, "dmg": dmg, "effect": effect, "move": m.id, "pos": d.pos, "t": time})
+	var hit_ev := {"type": "hit", "att": att.id, "def": d.id, "dmg": dmg, "effect": effect, "move": m.id, "pos": d.pos, "t": time}
+	events.append(hit_ev)
+	bonding.on_hit(hit_ev)                       # a bonding style may take the damage back (play-fight) or the wild blob turns hostile
 	if d.hp <= 0.0 and d.alive:
 		_die(d, att.id)
 	return {"hit": true, "dmg": dmg, "effect": effect}

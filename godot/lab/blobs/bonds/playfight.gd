@@ -30,6 +30,10 @@ func begin(bc, att: Dictionary, _w) -> void:
 	att["trades"] = 0
 	att["wmove"] = ""
 	att["said"] = ""
+	att["played"] = false            # you took part in this round (you hit it while it attacked): only then do backing off and chasing count
+
+func hostile_on_give_up(_bc) -> bool:
+	return false                                         # its own rule above (hard hits), not a give-up
 
 func status(_bc, att: Dictionary, _w) -> String:
 	return {"engage": "it attacks: answer lightly", "back": "it backs off: keep away", "run": "it runs: chase"}[str(att.ph)]
@@ -43,6 +47,8 @@ func on_any_hit(bc, att: Dictionary, e: Dictionary) -> void:
 	var pair: bool = int(att.wild) in [int(e.att), int(e.def)] and (d.team != "foe" or a.team != "foe")
 	if pair and float(e.dmg) > 0.0:
 		d.hp = minf(d.hp_max, d.hp + float(e.dmg) * (1.0 - k))
+		d.bleed = 0.0                                    # bleed and burn would keep taking health after the play: they are not part of it
+		d.burn = 0.0
 
 func on_hit(bc, att: Dictionary, w, e: Dictionary) -> bool:
 	var tn = bc.sim.tuning
@@ -62,6 +68,7 @@ func on_hit(bc, att: Dictionary, w, e: Dictionary) -> bool:
 	elif now - float(att.last_attack) <= tn.get_f("playfight.match_s"):
 		bc.add_trust(att, tn.get_f("playfight.trade_trust"))
 		att.trades += 1
+		att.played = true
 		att.last_good = now
 		_say(bc, att, "trade")
 	else:
@@ -86,25 +93,26 @@ func update(bc, att: Dictionary, w, dt: float) -> void:
 		ph = str(att.ph)
 		if ph == "engage":
 			att.next_attack = att.t + 0.4
+			att.played = false
 	if w.move != "" and str(att.wmove) == "":
 		att.last_attack = att.t
 	att.wmove = w.move
 	var p = sim.player
 	var g: float = sim.gap(p, w)
 	var to_w: Vector2 = (w.pos - p.pos).normalized()
-	if ph == "back" and g >= 3.5 and p.move == "":
+	if ph == "back" and att.played and g >= 3.5 and p.move == "":
 		bc.add_trust(att, tn.get_f("playfight.backoff_s") * dt)
 		att.last_good = att.t
-	elif ph == "run" and g < 7.0 and p.vel.dot(to_w) > 1.0:
+	elif ph == "run" and att.played and g < 7.0 and p.vel.dot(to_w) > 1.0:
 		bc.add_trust(att, tn.get_f("playfight.chase_s") * dt)
 		att.last_good = att.t
 	if att.t - float(att.last_good) > IGNORE_AFTER_S:
 		bc.add_trust(att, -tn.get_f("playfight.ignore_s") * dt)
-	if float(att.trust) <= 0.0 and att.t > 4.0:
-		if int(att.hard) > 0 and tn.get_i("playfight.hostile") == 1:
-			bc.finish("hostile", "you hit too hard")
-		else:
-			bc.finish("gave_up", "lost interest")
+	if float(att.trust) <= 0.0 and int(att.hard) > 0:
+		bc.finish("hostile" if tn.get_i("playfight.hostile") == 1 else "gave_up", "you hit too hard")
+		return
+	if float(att.trust) <= 0.0 and att.t - float(att.last_good) > IGNORE_AFTER_S + 7.0:
+		bc.finish("gave_up", "you ignored it")
 		return
 	if g > tn.get_f("bond.range") + 6.0:
 		bc.finish("gave_up", "you walked away")

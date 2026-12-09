@@ -74,16 +74,18 @@ static func mirror(sim, mode := "perfect", max_s := 120.0) -> Dictionary:
 # ---- gift -----------------------------------------------------------------------------------------------------------------
 
 ## A small walker: moves the player to `target` (gait 0 inside 14 m of the wild, run outside) and says when it is there.
-static func walk_to(sim, w, target: Vector2, force_gait := -1) -> bool:
+static func walk_to(sim, w, target: Vector2, force_gait := -1, face = null) -> bool:
 	var p = sim.player
 	var d: Vector2 = target - p.pos
 	if d.length() < 0.35:
-		sim.player_ctrl = {}
+		sim.player_ctrl = {"face": face} if face != null else {}
 		return true
 	var gait := 1 if p.pos.distance_to(w.pos) > 14.0 else 0
 	if force_gait >= 0:
 		gait = force_gait
 	sim.player_ctrl = {"move": d.normalized(), "gait": gait}
+	if face != null:
+		sim.player_ctrl["face"] = face
 	return false
 
 static func gift(sim, mode := "perfect", max_s := 160.0) -> Dictionary:
@@ -99,7 +101,9 @@ static func gift(sim, mode := "perfect", max_s := 160.0) -> Dictionary:
 		if mode == "idle":
 			return
 		if mode == "sprint":                                  # build a little trust standing still, then sprint at it
-			if float(att.trust) < 8.0:
+			if float(att.trust) >= 8.0:
+				st["rush"] = true
+			if not st.has("rush"):
 				var side: Vector2 = w.pos + Vector2(8.5, 0)
 				if walk_to(sim, w, side):
 					sim.player.yaw = 0.0
@@ -108,6 +112,8 @@ static func gift(sim, mode := "perfect", max_s := 160.0) -> Dictionary:
 			return
 		var f = bc.food
 		var cf: float = bc.style().comfort(bc, att)
+		if OS.get_environment("BOND_TRACE") != "" and int(_n) % 60 == 0:
+			print("t=%.0f st=%s trust=%.1f cf=%.1f player=%s w=%s posture=%s food=%s mood=%s" % [att.t, st.s, att.trust, cf, sim.player.pos.snappedf(0.1), w.pos.snappedf(0.1), att.posture, str(f.state) if f != null else "-", w.mood])
 		match st.s:
 			"food":
 				if f == null:
@@ -123,7 +129,7 @@ static func gift(sim, mode := "perfect", max_s := 160.0) -> Dictionary:
 			"side":
 				var sign := 1.0 if sim.player.pos.x >= w.pos.x else -1.0
 				var spot: Vector2 = w.pos + Vector2(sign * (cf + 0.5), 0.0)
-				if walk_to(sim, w, spot):
+				if walk_to(sim, w, spot, -1, 0.0 if sign > 0.0 else PI):
 					st.wait += DT
 					var cap: float = bc.sim.tuning.get_f("gift.wait_cap") if int(att.gifts) == 0 else 100.0
 					if float(att.trust) >= minf(cap, 100.0) - 0.5 or st.wait > 12.0 or (int(att.gifts) > 0 and st.wait > 1.0):
@@ -134,10 +140,11 @@ static func gift(sim, mode := "perfect", max_s := 160.0) -> Dictionary:
 				var q: Vector2 = w.pos + Vector2(sign2 * cos(0.96), -sin(0.96)) * (cf - 0.2)
 				if walk_to(sim, w, q, 0):
 					bc.on_key("e", 0.0)
+					var away0: Vector2 = (sim.player.pos - w.pos).normalized()
+					st["retreat"] = sim.player.pos + away0 * 6.0
 					st.s = "back"
 			"back":
-				var away: Vector2 = (sim.player.pos - w.pos).normalized()
-				walk_to(sim, w, sim.player.pos + away * 3.0, 0)
+				walk_to(sim, w, st.retreat, 0)
 				if f != null and str(f.state) == "eaten" or att.eating:
 					st.s = "wait_eat"
 			"wait_eat":
