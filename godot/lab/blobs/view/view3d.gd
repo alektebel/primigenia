@@ -481,6 +481,9 @@ func _sync_shapes() -> void:
 	for r in sim.rules_on():                                        # what the experience rules are doing (rules/<id>.gd draw)
 		r.draw(self, sim)
 		any = true
+	if sim.style != null:
+		sim.style.draw(self, sim)
+		any = true
 	var p = sim.player
 	if p != null and p.alive:
 		var tg = sim.blob_by_id(p.target)

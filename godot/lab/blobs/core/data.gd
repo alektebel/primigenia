@@ -70,7 +70,7 @@ func _add_kit(id: String, arr: Array) -> void:
 		kit_order.append(id)
 	kits[id] = slots
 
-const EXP_ORDER := ["duelist", "brawler", "hunter", "pack_leader", "jaws"]      # F6 F7 F8 F10 F11, then any other file, then the user's saved ones
+const EXP_ORDER := ["duelist", "brawler", "hunter", "pack_leader", "jaws", "pointer"]      # F6 F7 F8 F10 F11 F12, then any other file, then the user's saved ones
 
 ## Reads experiences/<id>.json (shipped) and, when `user_dir` is given, the owner's saved ones there. A file starting with "_" is skipped.
 func load_experiences(user_dir := "") -> void:

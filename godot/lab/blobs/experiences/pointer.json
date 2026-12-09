@@ -1,0 +1,38 @@
+{
+ "title": "pointer",
+ "note": "Every number below is a starting value (docs/briefs/blob-lab-pointer.md, LAB-4) unless a source is named; the owner's hands decide.",
+ "style": "pointer",
+ "kit": "biter",
+ "player_size": "medium",
+ "lines": [
+  "Click a foe: attack it. Click the ground: lunge there. Right click: move. F: lunge / spit / leap.",
+  "Two foes: a biter that sprints in, and a skirmisher that spits from range. Foes telegraph 600 ms.",
+  "7 cursor aims   8 hold to charge, release to strike   9 drag across foes = swipe (off)."
+ ],
+ "foes": [
+  {
+   "brain": "bruiser",
+   "kit": "bite_only",
+   "size": "medium"
+  },
+  {
+   "brain": "skirmisher",
+   "kit": "spitter",
+   "size": "medium"
+  }
+ ],
+ "friends": 0,
+ "rules": [
+  "telegraph"
+ ],
+ "numbers": {
+  "telegraph.windup_s": 0.6,
+  "global.hit_pause_ms": 80,
+  "global.pushback_m": 0.6,
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 2.25,
+  "global.foe_hp_k": 1.0,
+  "bruiser.pause_s": 0.6,
+  "bruiser.stagger_s": 0.9
+ }
+}

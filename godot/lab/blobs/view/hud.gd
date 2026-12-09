@@ -64,6 +64,9 @@ func _status_block() -> void:
 	lines.append(["style  %s   (F1-F4, Tab)" % lab.style_label(), WHITE])
 	lines.append(["mode   you: %s   foe: %s   (M, Shift+M)" % [lab.mode_label(), str(sim.config.foe_mode) if (sim.config.foe_mix as Array).is_empty() else ", ".join(sim.config.foe_mix)], DIM])
 	lines.append(["foe    brain %s   kit %s   x%d   size %s (you %s)%s   friends %d" % [sim.config.foe_brain, sim.config.foe_kit, int(sim.config.n_foes), sim.config.foe_size, sim.config.player_size, "" if int(sim.config.n_foes) > 0 else " (none)", int(sim.config.n_friends)], DIM])
+	var sl: String = sim.style.status(sim) if sim.style != null else ""
+	if sl != "":
+		lines.append([sl, WARN])
 	lines.append(["counters %s (C)   hit pause %d ms   pushback %.1f m" % ["ON" if sim.counters_on else "off", sim.tuning.get_i("global.hit_pause_ms"), sim.tuning.get_f("global.pushback_m")], DIM])
 	var w := 640.0
 	var h := 22.0 * (lines.size() + 1) + 88.0               # covers the kit slots, the tune lines and the last mark line
@@ -326,8 +329,9 @@ func _help_page() -> void:
 		"Bonding: N bond style (off song mirror gift playfight), J start / stop a bond with the nearest wild blob (grey-green) or a foe that yielded.",
 		"  While a bond runs its keys win: song 1 2 (L guide), mirror 1 2 3 Q E, gift E near the food, playfight none.  Before it runs, and for other keys, they do not.",
 		"  You can bond only on the ground: in the air, dug in, under water or on a wall the screen says why.  Fly mode landed is fine.",
-		"Experiences (whole fights): F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws; Shift+F = only its rules and numbers; Shift+Tab next; F5 saves the fight as a new one.",
+		"Experiences (whole fights): F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws  F12 pointer; Shift+F = only its rules and numbers; Shift+Tab next; F5 saves the fight as a new one.",
 		"  Enter shows / hides the result card of the last fight (also in user://blob_lab/fights.jsonl).  Pack leader: 5 all on my target, 6 back to me.  Jaws: hold 1 to latch, let go before the throw, X shakes a small foe.",
+		"Pointer (F12): click a foe = attack it, click the ground = lunge there (F: lunge / spit / leap), right click = move, middle drag = camera.  7 cursor aims, 8 hold to charge, 9 swipe.",
 		"Marks: G good  B off (then 1..6, Enter; the reasons are the bond's while a bond style is on)  V cannot tell  Y a few words.  Esc closes this page, or quits.",
 		"", "Right now:"]
 	for l in lab.hint_lines():

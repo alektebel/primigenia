@@ -1156,6 +1156,8 @@ func _collide(dt: float) -> void:
 				var c = blobs[j]
 				if not c.alive or a.under or c.under or c.carried_by == a.id or a.carried_by == c.id:
 					continue
+				if bool(a.rs.get("ghost", false)) or bool(c.rs.get("ghost", false)):          # a lunge or a leap goes through bodies (pointer style)
+					continue
 				if int(a.rs.get("latch", -1)) == c.id or int(c.rs.get("latch", -1)) == a.id:       # a biter hangs on its foe (latch rule)
 					continue
 				if absf(a.z - c.z) > 1.6:                # a flyer over your head, a blob on a branch above you: no contact

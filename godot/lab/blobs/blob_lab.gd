@@ -47,6 +47,9 @@ var args := ""                   # the part after --blob-lab=
 var card_shown := false          # the result card panel (Enter toggles it; it opens by itself when a fight ends)
 var _card_seen := 0
 var headless := false            # tests: no camera or HUD
+var input_fight := -1            # the fight (sim.fight.count) in which the player gave any input: a key, a click, a held move key
+var idle_cards := 0              # fights in a row that ended with no input at all (their card is not saved; the lab restarts by itself once, then waits)
+var _orbit_moved := false
 const START_HEIGHT_DEG := 14.0  # camera/height setting (degrees more elevation than the close band): you look down at the shapes on the ground. Starting value
 const START_DISTANCE := 1.3     # camera/distance setting (x the zoom curve). Starting value
 const START_ZOOM := 0.2         # ChaseCamera z: 0 close band, 0.15 the old chase band (A54), 0.4 wide. Starting value; the owner decides
@@ -170,12 +173,12 @@ func hint_lines() -> Array:
 		if bs != null and sim.bonding.style_id == "song":
 			out.append("L: song guide.  1 and 2 are the notes once a bond runs (J); until then they attack")
 	if sim.exp_id != "":
-		out.append("Experience %s: F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws (Shift+F: its rules and numbers only)  Shift+Tab cycles  Enter result card  F5 saves it" % sim.exp_id)
+		out.append("Experience %s: F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws  F12 pointer (Shift+F: its rules and numbers only)  Shift+Tab cycles  Enter result card  F5 saves it" % sim.exp_id)
 		for r in sim.rules_on():
 			for l in r.help():
 				out.append(str(l))
 	else:
-		out.append("Experiences (whole fights): F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws  (Shift+Tab cycles, Enter result card)")
+		out.append("Experiences (whole fights): F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws  F12 pointer  (Shift+Tab cycles, Enter result card)")
 	out.append("K kit  Shift+K foe kit  O foe brain  P/Shift+P foes  I friend  Shift+I foe in next mode  Z foe size (Shift+Z yours)  M mode  Shift+M foes' mode  C counters  R restart")
 	out.append("N bond style  J bond  F5 save pick  G good  B off  V cannot tell  Y words  ? help")
 	return out
@@ -223,7 +226,7 @@ func set_style(id: String) -> void:
 	last_mark = "style: %s" % id
 
 func cycle_style(dir: int) -> void:
-	var ids: Array = registry.ordered("styles", Factory.STYLE_ORDER)
+	var ids: Array = Factory.STYLE_ORDER.duplicate()                   # Tab cycles the four of F1..F4; pointer comes with its experience (F12)
 	var i := ids.find(style.id)
 	set_style(ids[posmod(i + dir, ids.size())])
 
@@ -332,7 +335,7 @@ func combo_ctx() -> Dictionary:
 			"n_foes": int(sim.config.n_foes), "seconds_played": snappedf(sim.time - combo_t0, 0.1), "numbers_changed": tuning.over.duplicate(),
 			"outcome": sim.outcome(), "counters": sim.counters_on, "seed": sim.seed_value,
 			"bond": sim.bonding.style_id, "bond_outcome": sim.bonding.last.duplicate(),
-			"experience": sim.exp_id, "card": sim.last_card.duplicate(true)}
+			"experience": sim.exp_id, "card": sim.last_card.duplicate(true)}.merged(style.card_extra(sim))
 
 ## The reasons of B: the bond ones while a bonding style is on screen.
 func why_list() -> Array:
@@ -448,8 +451,22 @@ func _check_card() -> void:
 	card_shown = true
 	var c: Dictionary = sim.last_card
 	print(card_text(c))
-	if not marks.write_fight(c):
-		last_mark = "could not write fights.jsonl"
+	var had: bool = input_fight == int(sim.fight.count)
+	if had:
+		idle_cards = 0
+		sim.auto_reset = true
+		if not marks.write_fight(c):
+			last_mark = "could not write fights.jsonl"
+	else:                                      # nobody played this fight (the owner's Duelist and Brawler sessions saved 100+ of these): no record, and no endless restarts
+		idle_cards += 1
+		sim.auto_reset = idle_cards <= 1
+		last_mark = "no input in this fight: its card is not saved%s" % ("" if sim.auto_reset else " (waiting: press any key or R)")
+
+## Any key or click of the player (not a restart) counts as input in the fight on screen.
+func note_input() -> void:
+	input_fight = int(sim.fight.count)
+	idle_cards = 0
+	sim.auto_reset = true
 
 ## The result card as plain lines (printed, and drawn by the HUD).
 static func card_lines(c: Dictionary) -> Array:
@@ -474,8 +491,13 @@ static func card_text(c: Dictionary) -> String:
 func _read_controls() -> Dictionary:
 	var s: Dictionary = pin.sample()
 	var ctrl := {"move": Vector2.ZERO, "gait": 1}
+	if style.id == "pointer":
+		var cg = _cursor_ground()
+		if cg != null:
+			ctrl["cursor"] = cg
 	if int(s.get("verb", 0)) == PlayerInput.VERB_HEADING:
 		ctrl.move = Vector2(float(s.hx), float(s.hz)).normalized()
+		note_input()
 		ctrl.gait = 2 if int(s.get("run", 0)) == 1 else (0 if int(s.get("walk", 0)) == 1 else 1)
 	elif int(s.get("walk", 0)) == 1:
 		ctrl.gait = 0
@@ -541,10 +563,14 @@ func _input(ev: InputEvent) -> void:
 	if sim == null or headless:
 		return
 	if ev is InputEventMouseButton:
-		_mouse_button(ev as InputEventMouseButton)
+		var mb := ev as InputEventMouseButton
+		if mb.pressed and mb.button_index != MOUSE_BUTTON_WHEEL_UP and mb.button_index != MOUSE_BUTTON_WHEEL_DOWN and ui == "none":
+			note_input()
+		_mouse_button(mb)
 		return
 	if ev is InputEventMouseMotion:
 		if _orbit_btn != 0:
+			_orbit_moved = true
 			chase.orbit_active = true
 			chase.orbit((ev as InputEventMouseMotion).relative.x, (ev as InputEventMouseMotion).relative.y)
 			if pin.frame_yaw != null:
@@ -553,7 +579,11 @@ func _input(ev: InputEvent) -> void:
 	if not (ev is InputEventKey) or not ev.pressed or ev.echo:
 		return
 	var k: InputEventKey = ev
-	if _ui_key(k):
+	var fight_before: int = int(sim.fight.count)
+	var handled := _ui_key(k)
+	if sim.fight.count == fight_before and k.physical_keycode != KEY_ESCAPE:
+		note_input()                                                  # any key (not one that restarted the fight) is input
+	if handled:
 		get_viewport().set_input_as_handled()
 		return
 	if _lab_key(k):
@@ -564,6 +594,11 @@ func _mouse_button(e: InputEventMouseButton) -> void:
 		chase.zoom(-1.0)
 	elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed:
 		chase.zoom(1.0)
+	elif style.right_click_moves() and e.button_index == MOUSE_BUTTON_RIGHT:           # pointer: right click = move there; the camera drag is the middle button
+		if e.pressed and ui == "none":
+			var g = _ground_at(e.position)
+			if g != null:
+				edges["move_to"] = g
 	elif e.button_index == MOUSE_BUTTON_RIGHT or e.button_index == MOUSE_BUTTON_MIDDLE:
 		var bit := 1 if e.button_index == MOUSE_BUTTON_RIGHT else 2
 		if e.pressed:
@@ -572,16 +607,60 @@ func _mouse_button(e: InputEventMouseButton) -> void:
 		else:
 			_orbit_btn &= ~bit
 			chase.orbit_active = _orbit_btn != 0
-			if e.button_index == MOUSE_BUTTON_MIDDLE:
+			if e.button_index == MOUSE_BUTTON_MIDDLE and not (style.right_click_moves() and _orbit_moved):
 				_reset_cam()
-	elif e.button_index == MOUSE_BUTTON_LEFT and e.pressed and ui == "none":
-		var o := cam.project_ray_origin(e.position)
-		var n := cam.project_ray_normal(e.position)
-		if absf(n.y) > 0.001:
-			var t := -o.y / n.y
-			if t > 0.0:
-				var hit := o + n * t
-				edges["pick_pos"] = Vector2(hit.x, hit.z)
+		if e.pressed:
+			_orbit_moved = false
+	elif e.button_index == MOUSE_BUTTON_LEFT and ui == "none":
+		if style.id == "pointer":
+			var g = _ground_at(e.position)
+			if g != null:
+				var ev := {"pos": g, "pick": ray_pick(sim, cam.project_ray_origin(e.position), cam.project_ray_normal(e.position))}
+				edges["lmb_down" if e.pressed else "lmb_up"] = ev
+		elif e.pressed:
+			var g2 = _ground_at(e.position)
+			if g2 != null:
+				edges["pick_pos"] = g2
+
+## The ground point under a screen position (null when the ray does not reach it).
+func _ground_at(p: Vector2) -> Variant:
+	var o := cam.project_ray_origin(p)
+	var n := cam.project_ray_normal(p)
+	if absf(n.y) > 0.001:
+		var t := -o.y / n.y
+		if t > 0.0:
+			var hit := o + n * t
+			return Vector2(hit.x, hit.z)
+	return null
+
+func _cursor_ground() -> Variant:
+	if cam == null or headless:
+		return null
+	return _ground_at(get_viewport().get_mouse_position())
+
+## The foe (blob id, -1 none) whose body the mouse ray goes through: the nearest to the camera whose axis (a vertical line over its feet) is within its radius + 0.25 m of the ray.
+static func ray_pick(sim, o: Vector3, n: Vector3) -> int:
+	var best := -1
+	var best_t := 1e9
+	for e in sim.blobs:
+		if e.team != "foe" or not e.alive or e.passive or sim.hidden(e):
+			continue
+		var a := Vector3(e.pos.x, e.ground_y + e.z, e.pos.y)
+		var h: float = e.height()
+		var w := a - o
+		# the closest point of the segment (a + up s, s in 0..h) to the ray o + n t
+		var c := n.y                                    # n . up
+		var den := 1.0 - c * c
+		var sv := 0.0
+		if den > 1e-6:
+			sv = clampf((c * n.dot(w) - w.y) / den, 0.0, h)
+		var q := a + Vector3.UP * sv
+		var t := maxf((q - o).dot(n), 0.0)
+		var dist := (o + n * t).distance_to(q)
+		if dist < e.r + 0.25 and t < best_t:
+			best_t = t
+			best = e.id
+	return best
 
 func _ui_key(k: InputEventKey) -> bool:
 	match ui:
@@ -681,6 +760,7 @@ func _lab_key(k: InputEventKey) -> bool:
 		KEY_F8: apply_experience(_exp_at(2), shift); return true
 		KEY_F10: apply_experience(_exp_at(3), shift); return true
 		KEY_F11: apply_experience(_exp_at(4), shift); return true
+		KEY_F12: apply_experience(_exp_at(5), shift); return true
 		KEY_ENTER, KEY_KP_ENTER: card_shown = not card_shown; return true
 		KEY_K: cycle_kit(shift); return true
 		KEY_U: ui = "picker"; return true
@@ -717,6 +797,11 @@ func _lab_key(k: InputEventKey) -> bool:
 			edges["jump"] = true
 			return true
 		KEY_X: edges["act"] = true; return true
+		KEY_F:
+			if style.id == "pointer":
+				tuning.set_value("pointer.ground_move", float((tuning.get_i("pointer.ground_move") + 1) % 3))
+				last_mark = "ground click: " + style.variant(sim)
+				return true
 		KEY_Q:
 			if not mode_names("Q"):
 				edges["dodge"] = -1
@@ -743,6 +828,11 @@ func _lab_key(k: InputEventKey) -> bool:
 		_tune_change(1)
 		return true
 	var d := _digit(k)
+	if style.id == "pointer" and d >= 7 and d <= 9:            # live toggles of the pointer style: 7 cursor aims, 8 charge, 9 swipe
+		var key: String = "pointer." + ["aim_cursor", "charge_on", "swipe_on"][d - 7]
+		tuning.set_value(key, 1.0 - float(tuning.get_i(key)))
+		last_mark = "%s %s" % [key.get_slice(".", 1), "ON" if tuning.get_i(key) == 1 else "off"]
+		return true
 	if d == 5 or d == 6:                              # call rule: 5 all on my target, 6 back to me
 		edges["call"] = "focus" if d == 5 else "back"
 		return true

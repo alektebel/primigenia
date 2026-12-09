@@ -39,6 +39,22 @@ func reset(_sim, b) -> void:
 func frame_yaw(_sim, _b) -> Variant:
 	return null
 
+## True when the right mouse button means "move there" (pointer): the camera drag moves to the middle button.
+func right_click_moves() -> bool:
+	return false
+
+## Extra words for the status block, "" none (pointer: the ground click variant and the live switches).
+func status(_sim) -> String:
+	return ""
+
+## Extra fields for the marks and the fight card ({} none).
+func card_extra(_sim) -> Dictionary:
+	return {}
+
+## Shapes on the ground (view3d calls it with the view, which has _ring / _ribbon / _fill).
+func draw(_view, _sim) -> void:
+	pass
+
 ## What the camera should do: {fighting: bool, enemy: Vector2|null}.
 func camera(_sim, _b) -> Dictionary:
 	return {"fighting": false, "enemy": null}

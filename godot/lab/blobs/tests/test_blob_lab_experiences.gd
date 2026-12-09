@@ -579,6 +579,7 @@ func _card(t) -> void:
 	_clean()
 	var lab = _lab("x:duelist")
 	lab.sim.auto_reset = false
+	lab.note_input()                      # a fight with no input at all is not written (test_blob_lab_pointer.gd); this one is played
 	t.eq(lab.sim.exp_id, "duelist", "x:duelist launches the experience")
 	for b in lab.sim.blobs:
 		if b.team == "foe":

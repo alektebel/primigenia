@@ -187,3 +187,12 @@ the bottom key lines are built from the current context (`hint_lines()` in `blob
 Launch: `godot --path godot -- --blob-lab=x:<id>` (`x:duelist`, `x:brawler`, `x:hunter`, `x:pack_leader`, `x:jaws`).
 Each fight ends with a result card (also printed, appended to `user://blob_lab/fights.jsonl`); marks carry `experience` and the card.
 `python3 tools/lab/blob_marks.py fights` joins fights and marks. Bots: `tests/exp_table.gd` (mash, careful, idle over N seeds); numbers are starting values.
+
+## Pointer (LAB-4: the mouse fights)
+Launch: `godot --path godot -- --blob-lab=x:pointer` (F12 inside the lab; `--blob-lab=pointer` starts the style alone, Tab does not cycle to it). Brief `docs/briefs/blob-lab-pointer.md`, result `-result.md`.
+Left click a foe = target it (ring) and auto-bite (`pointer.bite_s`); left click the ground = the second attack at that point (F: lunge / spit / leap, `pointer.ground_move`, saved in marks and cards as `ground_move`);
+right click = move there (drops the target); camera drag is the middle button; WASD cancels the run to a point and the run to the target while held. Live switches: 7 cursor aims the blob (line to the cursor cut at the lunge length, bite arc),
+8 hold a click to charge and release to strike (heavy bite / longer lunge, slower while charging), 9 drag across foes = claw swipe (off by default). All numbers are `pointer.*` (starting values; `[ ]` and `- =`).
+A lunge and a leap go through bodies (`b.rs["ghost"]`, honoured by `sim._collide`). Style hooks added for it: `right_click_moves()`, `status(sim)`, `card_extra(sim)`, `draw(view, sim)` (base `core/style_base.gd`).
+Bots (`tests/exp_bots.gd`): `pointer_mash` clicks the nearest foe only; `pointer_careful` lunges through a foe that winds up a hit (or steps aside while the lunge cools down) and lunges through two foes in a line; `idle` never clicks.
+**No-input fights are not saved:** a fight in which you gave no key and no click does not go to `fights.jsonl`; the lab restarts once by itself after it, then waits (any key or R). R, F-keys that restart a fight are not input.

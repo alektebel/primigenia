@@ -54,6 +54,8 @@ static func ctrl(sim, kind: String, mem: Dictionary) -> Dictionary:
 			foes.append(e)
 	if foes.is_empty():
 		return {}
+	if sim.style != null and sim.style.id == "pointer" and kind != "idle":
+		return _pointer(sim, p, foes, kind, mem)
 	var tgt = _target(sim, p, foes, kind, mem)
 	var d: Vector2 = tgt.pos - p.pos
 	var u: Vector2 = d.normalized() if d.length() > 0.001 else p.fwd()
@@ -63,6 +65,8 @@ static func ctrl(sim, kind: String, mem: Dictionary) -> Dictionary:
 		"idle":
 			c.move = _away(sim, p, foes)
 			c.face = null
+			if sim.style.id == "pointer":
+				c.erase("pick")                                 # idle never clicks
 		"mash":
 			_mash(sim, p, tgt, u, g, c)
 		_:
@@ -281,3 +285,54 @@ static func _jaws(sim, p, tgt, u: Vector2, g: float, c: Dictionary, latched: boo
 			c.slot_held[bs] = true
 	if p.move == "bite":
 		c.slot_held[bs] = true
+
+## The pointer style's bots (the mouse only). `mash` (pointer_mash) clicks the nearest foe and nothing else. `careful` (pointer_careful) targets the nearest foe, lunges out of a
+## wind-up that would hit it (through the attacker, a perpendicular step when the lunge is on cooldown), and lunges through two foes that stand in a line.
+## Neither uses charge or swipe (the careful one could charge a foe in recovery; it does not).
+static func _pointer(sim, p, foes: Array, kind: String, mem: Dictionary) -> Dictionary:
+	var near = foes[0]
+	for e in foes:
+		if p.pos.distance_to(e.pos) < p.pos.distance_to(near.pos):
+			near = e
+	var c := {"move": Vector2.ZERO, "gait": 1}
+	var cur = sim.blob_by_id(p.target)
+	if cur == null or not cur.alive:
+		c["pick"] = near.id                                  # click the nearest foe (once: the blob keeps its target)
+	if kind != "careful":
+		return c
+	var st: Dictionary = p.rs.get("pt", {})
+	var lunge_ready: bool = float(st.get("cd", 0.0)) <= 0.0 and p.controllable() and st.get("act", null) == null
+	var len: float = sim.tuning.get_f("pointer.lunge_len")
+	var th = _threat(sim, p, foes)
+	if th != null and not is_same(mem.get("handled", null), th.mv):
+		if lunge_ready and sim.tuning.get_i("pointer.ground_move") == 0:
+			mem["handled"] = th.mv
+			var dir: Vector2 = (th.pos - p.pos).normalized()          # through the attacker: its bite whiffs, the lunge hurts it and I end up behind it
+			c["click"] = {"pos": _clamp_arena(p.pos + dir * len), "pick": -2}
+			return c
+		var f2: Vector2 = th.fwd()
+		var perp2 := Vector2(f2.y, -f2.x)
+		if perp2.dot(p.pos - th.pos) < 0.0:
+			perp2 = -perp2
+		c["move"] = perp2
+		c["gait"] = 2
+		return c
+	if lunge_ready and foes.size() >= 2 and sim.tuning.get_i("pointer.ground_move") == 0 and th == null:
+		var first = null                                      # two foes on one line from me, both inside the lunge length
+		var second = null
+		for e in foes:
+			if p.pos.distance_to(e.pos) <= len + e.r:
+				if first == null or p.pos.distance_to(e.pos) < p.pos.distance_to(first.pos):
+					first = e
+		if first != null:
+			for e in foes:
+				if e != first and p.pos.distance_to(e.pos) <= len + e.r and Shapes.seg_dist(e.pos, p.pos, p.pos + (first.pos - p.pos).normalized() * len) < e.r + p.r + 0.2:
+					second = e
+		if first != null and second != null:
+			c["click"] = {"pos": p.pos + (first.pos - p.pos).normalized() * len, "pick": -2}
+			c["pick"] = near.id
+	return c
+
+static func _clamp_arena(v: Vector2) -> Vector2:
+	var h := Arena.HALF - 1.5
+	return Vector2(clampf(v.x, -h, h), clampf(v.y, -h, h))

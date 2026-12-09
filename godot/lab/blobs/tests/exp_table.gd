@@ -4,7 +4,7 @@ extends SceneTree
 ## Flags (brief LAB-4): mash wins over 90 %; careful wins under 20 %; idle survives over 60 s (median); any fight over 120 s; careful not clearly better
 ## than mash (win rate +15 points, or equal wins and 25 % less damage taken).
 const Bots := preload("res://lab/blobs/tests/exp_bots.gd")
-const EXPS := ["duelist", "brawler", "hunter", "pack_leader", "jaws"]
+const EXPS := ["duelist", "brawler", "hunter", "pack_leader", "jaws", "pointer"]
 const KINDS := ["mash", "careful", "idle"]
 
 func _initialize() -> void:
@@ -66,7 +66,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	var table := {}
 	var lines: Array = []
-	lines.append("%-12s %-8s %5s %7s %9s %9s %7s %8s" % ["experience", "bot", "win%", "secs", "dmg taken", "dmg given", ">120s", "med surv"])
+	lines.append("%-12s %-15s %5s %7s %9s %9s %7s %8s" % ["experience", "bot", "win%", "secs", "dmg taken", "dmg given", ">120s", "med surv"])
 	for e in EXPS:
 		if not only.is_empty() and e not in only:
 			continue
@@ -77,7 +77,7 @@ func _run() -> void:
 				rows.append(Bots.run(e, k, 1000 + s))
 			res[k] = summarize(rows)
 			var r: Dictionary = res[k]
-			lines.append("%-12s %-8s %5d %7.1f %9.0f %9.0f %7d %8.1f" % [e, k, int(r.win * 100.0), r.secs, r.dmg_taken, r.dmg_given, r.over120, r.median_survive])
+			lines.append("%-12s %-15s %5d %7.1f %9.0f %9.0f %7d %8.1f" % [e, ("pointer_" + k) if (e == "pointer" and k != "idle") else k, int(r.win * 100.0), r.secs, r.dmg_taken, r.dmg_given, r.over120, r.median_survive])
 			print(lines[-1])
 		res["flags"] = flags(res)
 		table[e] = res

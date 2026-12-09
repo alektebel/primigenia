@@ -96,7 +96,10 @@ func finish(sim) -> Dictionary:
 	done = true
 	var p = sim.player
 	longest_dry = maxf(longest_dry, t - last_hit_t)
-	return {"experience": sim.exp_id if sim.exp_id != "" else "none", "style": sim.style.id if sim.style != null else "", "seconds": snappedf(sim.fight.t, 0.1), "won": sim.fight.state == "won",
+	var extra: Dictionary = sim.style.card_extra(sim) if sim.style != null else {}
+	var card := {"experience": sim.exp_id if sim.exp_id != "" else "none", "style": sim.style.id if sim.style != null else "", "seconds": snappedf(sim.fight.t, 0.1), "won": sim.fight.state == "won",
 			"hits_given": p.hits_given, "hits_taken": p.hits_taken, "dmg_given": snappedf(dmg_given, 0.1), "dmg_taken": snappedf(dmg_taken, 0.1),
 			"foe_attacks": foe_attacks, "avoidable": avoidable, "avoided": avoided, "idle_s": snappedf(idle_s, 0.1), "sprint_s": snappedf(sprint_s, 0.1),
 			"distance": snappedf(distance, 0.1), "longest_dry_s": snappedf(longest_dry, 0.1), "rules": sim.rule_counters(), "seed": sim.seed_value}
+	card.merge(extra)
+	return card
