@@ -16,7 +16,7 @@ func _loop_raid() -> void:
 	var started := tick()
 	while tick() - started < 1200 and island.stage_ui.ui.minimap.raid_left <= 0.0:
 		await frames(1)
-	print("raid ping at tick %d raid_left=%.1f ping=%s" % [tick(), island.stage_ui.ui.minimap.raid_left, island.stage_ui.ui.minimap.raid_ping])
+	print("raid ping at tick %d raid_left=%.1f ping=%s mound=%s player=%s" % [tick(), island.stage_ui.ui.minimap.raid_left, island.stage_ui.ui.minimap.raid_ping, island.first_loop_sites.raider.pos, island.player_pos])
 	game.stage.paused = true
 	await frames(20)
 	_save("raid-ping.jpg")

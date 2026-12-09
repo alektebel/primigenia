@@ -83,9 +83,11 @@ static void fuzz_world(uint32_t seed,uint64_t *final,uint64_t *acc){
     *final=f.hash;*acc=a;
 }
 static void t1(void){
-    /* hashes recorded on this worktree baseline (stage 7, snapshot 22), before FL3 */
+    /* hashes of a world with no nests. Re-recorded 2026-12-09 at stage 8 / snapshot 24 after the merge of main's bite work (foe wind-up 6 ticks, foe bite x1.55,
+     * core/include/cpore/combat.h): with the knobs at their old values (cp_combat_set_foe_bite_windup(3), cp_combat_set_foe_bite_damage(1.0)) the previous
+     * values (seed 1 final 0x008a20a6a2ea1a09, seed 7 0xa571d9df0e54dcf9, seed 42 0x7d4bd97b06ea5eaf) are reproduced exactly, so the FL3/CR-1 code does not touch a nest-less world. */
     static const struct {uint32_t seed;uint64_t final,acc;} MAIN[3]={
-        {1,0x008a20a6a2ea1a09ULL,0xd2e34deadd9f0e77ULL},{7,0xa571d9df0e54dcf9ULL,0xe6efa8d60192e172ULL},{42,0x7d4bd97b06ea5eafULL,0x485815fc34f78481ULL}};
+        {1,0xb167a58bd35698b6ULL,0x4c447aeb1ebde1c6ULL},{7,0xe0855f49c1ef7c2dULL,0xc0d95ad42f88f1d7ULL},{42,0xbdca3a0bc7d62088ULL,0xa5c0d4b336f56e42ULL}};
     for(int i=0;i<3;i++){
         uint64_t f,a;
         fuzz_world(MAIN[i].seed,&f,&a);
