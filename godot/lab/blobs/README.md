@@ -11,7 +11,7 @@ yellow while it winds up (an inner fill grows to the outline); the active frames
 ## Layout (one folder per kind, one file per item, the file name is the id)
 
     styles/<id>.gd    a fight style            modes/<id>.gd   a movement mode          foes/<id>.gd   a foe brain (also: friend)
-    bonds/<id>.gd     a bonding style (stage 3, one empty example)
+    bonds/<id>.gd     a bonding style (song mirror gift playfight, base core/bond_base.gd)
     moves/<id>.json   one extra move           kits/<id>.json  one extra kit (4 move ids)
     data/moves.json counters.json kits.json    the game's table (starting values, source line of each row)
     data/tunables/<id>.json                    live-tunable numbers: {"<id>.<name>": {v, min, max, step, note}}
@@ -80,11 +80,33 @@ circle dash projectile (`proj_speed proj_count proj_spread`) guard dodge. Reach 
 
 ### A bonding style (`bonds/<id>.gd`, stage 3)
 
+A bond is tried on a wild blob (grey-green, brain `foes/wild.gd`: wanders, looks at you, mood calm / wary / scared / angry) or on a foe that yielded. Trust 0..100 is shown
+over the blob; at 100 it becomes a friend (the `friend` brain). The style decides how trust moves and when the blob gives up. `core/bonding.gd` (`sim.bonding`) owns the attempt,
+yields, the friend, the food prop and the outcome; the style file is the rules. Keys: `N` cycles off / song / mirror / gift / playfight (the first press also puts a wild blob in the arena),
+`J` starts or stops an attempt with the nearest wild blob, the keys a style claims (`1 2 3 Q E L`) go to it only while it needs them, `E` is a dodge unless food is near.
+Launch straight into one: `--blob-lab=melee:biter:ground:song`.
+
 ```gdscript
-extends RefCounted
-var id := ""
-func title() -> String: return "sing back (empty)"     # stage 3 defines the calls; the registry already loads and lists the file
+extends "res://lab/blobs/core/bond_base.gd"
+# "stand": trust rises while you stand near it.  Numbers in data/tunables/stand.json as "stand.<name>".
+func title() -> String: return "stand: stay near it"
+func line() -> String: return "STAND: stay near the wild blob and trust rises."          # the ONE line on screen, under 170 characters
+func claims(bc, att, key) -> bool: return false          # keys it takes ("1".."9", "q", "e", "l"); att is {} when no attempt runs
+func key(bc, att, w, key, stamp) -> void: pass           # stamp = press time in the attempt clock (bc.now(frac) from the lab)
+func begin(bc, att, w) -> void: pass                     # J pressed: fill att (att.trust, att.t, att.misses exist)
+func update(bc, att, w, dt) -> void:                     # every tick: bc.add_trust(att, +/-n); bc.finish("gave_up", "why") or ("scared" / "hostile" / "bonded")
+    if bc.sim.gap(bc.sim.player, w) < 4.0: bc.add_trust(att, 4.0 * dt)
+func wild_ctrl(bc, att, w, dt): return null             # the wild blob's controls during the attempt (null = its own brain)
+func auto_start(bc, w) -> bool: return false             # start by itself (gift does, near a wild blob)
+func on_hit(bc, att, w, hit) -> bool: return false       # a hit on the wild blob: true = the style takes it, false = it turns hostile
+func on_any_hit(bc, att, hit) -> void: pass              # every hit during the attempt (play-fight takes the damage back here)
+func draw(h, bc, att, w) -> void: pass                   # the panel: h._text(pos, str, col, size), h.draw_rect, h.bar(rect, 0..1, col, mark)
 ```
+`<id>.hostile` (0 / 1, a tunable) decides whether a blob that gives up walks away or turns hostile (`hostile_on_give_up`). Shared numbers: `data/tunables/bond.json` (range, yield switch and
+threshold `bond.yield_on` / `bond.yield_hp`, head start, friend health). Yield: a foe under `bond.yield_hp` of its health, with a bonding style on, stops fighting (ring white, "yield"); `J` bonds it
+at the head start, hitting it finishes it, and after `bond.yield_s` it fights again. The outcome of every attempt is `bc.last = {bond, bonded, seconds, misses, gave_up, turned_hostile, reason, trust}`
+and goes into the marks (`bond`, `bond_outcome`); with a bond style on screen `B` gives the six bond reasons.
+Test bots for the four styles (perfect, idle, wrong) are in `tests/bond_bots.gd`; `tests/bond_probe.gd` prints their times.
 
 ## Numbers
 

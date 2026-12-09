@@ -16,7 +16,7 @@ var size := Vector2.ZERO
 func _text(p: Vector2, s: String, col := WHITE, fs := 15) -> void:
 	hud._text(p, s, col, fs)
 
-func draw_rect(r: Rect2, col: Color, filled := true, width := 1.0) -> void:
+func draw_rect(r: Rect2, col: Color, filled := true, width := -1.0) -> void:
 	hud.draw_rect(r, col, filled, width)
 
 func draw_line(a: Vector2, b: Vector2, col: Color, width := 1.0) -> void:

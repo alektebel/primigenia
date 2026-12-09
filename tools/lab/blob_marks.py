@@ -52,6 +52,34 @@ def stats(marks, picks):
         lines.append("%-10s %-12s %5d %5d %5d  %s" % (key[0], key[1], c["good"], c["off"], c["unsure"], w))
     if not cell:
         lines.append("(no marks yet)")
+    bonds = collections.defaultdict(collections.Counter)
+    bwhy = collections.defaultdict(collections.Counter)
+    times = collections.defaultdict(list)
+    for m in marks:
+        b = m.get("bond")
+        v = m.get("verdict")
+        if not b or v not in ("good", "off", "unsure"):
+            continue
+        bonds[b][v] += 1
+        for w in m.get("why", []):
+            bwhy[b][w] += 1
+        o = m.get("bond_outcome") or {}
+        if o.get("bonded"):
+            bonds[b]["bonded"] += 1
+            if isinstance(o.get("seconds"), (int, float)):
+                times[b].append(float(o["seconds"]))
+        elif o.get("turned_hostile"):
+            bonds[b]["hostile"] += 1
+        elif o.get("gave_up"):
+            bonds[b]["gave_up"] += 1
+    if bonds:
+        lines.append("")
+        lines.append("%-10s %5s %5s %5s  %6s %6s %6s  %s  %s" % ("bond", "good", "off", "?", "bonded", "gaveup", "hostile", "mean s to bond", "why (off)"))
+        for b in sorted(bonds):
+            c = bonds[b]
+            mean = ("%.1f" % (sum(times[b]) / len(times[b]))) if times[b] else "-"
+            w = ", ".join("%s x%d" % kv for kv in bwhy[b].most_common())
+            lines.append("%-10s %5d %5d %5d  %6d %6d %7d  %14s  %s" % (b, c["good"], c["off"], c["unsure"], c["bonded"], c["gave_up"], c["hostile"], mean, w))
     lines.append("")
     lines.append("saved picks: %d" % len(picks))
     for p in picks:

@@ -35,7 +35,8 @@ static func run_until_done(sim, step_fn: Callable, max_s: float) -> Dictionary:
 # ---- song -----------------------------------------------------------------------------------------------------------------
 
 ## err: seconds added to every press (0 = exact). mode: "perfect" | "idle" | "wrong_lane".
-static func song(sim, mode := "perfect", err := 0.0, max_s := 120.0) -> Dictionary:
+## fit: keep each press inside the Good window of its own note (a crowded note has a narrower one).
+static func song(sim, mode := "perfect", err := 0.0, max_s := 120.0, fit := false) -> Dictionary:
 	var bc = sim.bonding
 	bc.start()
 	return run_until_done(sim, func(_n):
@@ -43,7 +44,7 @@ static func song(sim, mode := "perfect", err := 0.0, max_s := 120.0) -> Dictiona
 		if att.is_empty() or mode == "idle":
 			return
 		for n in att.round.ans:
-			var tp: float = float(n.t) + err
+			var tp: float = float(n.t) + (minf(err, 0.9 * float(n.gw)) if fit else err)
 			if not n.has("pressed") and n.res == "" and tp >= float(att.t) and tp < float(att.t) + DT:
 				n["pressed"] = true
 				var lane: int = int(n.lane) if mode != "wrong_lane" else 1 - int(n.lane)
