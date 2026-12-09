@@ -5,18 +5,18 @@
  "kit": "biter",
  "player_size": "medium",
  "lines": [
-  "Two foes, fast bites (150 ms wind-up), aim help 25 degrees. Foes telegraph 500 ms.",
+  "Two foes sprint at you and bite (150 ms wind-up for you), one after the other. Foes telegraph 600 ms.",
   "Every hit stops the game 80 ms and pushes 0.6 m. Bite three times in a row: the third one throws the foe back.",
   "Space dashes (no invulnerability, 1.5 s cooldown). Keep moving."
  ],
  "foes": [
   {
-   "brain": "brawler",
+   "brain": "bruiser",
    "kit": "bite_only",
    "size": "medium"
   },
   {
-   "brain": "brawler",
+   "brain": "bruiser",
    "kit": "bite_only",
    "size": "medium"
   }
@@ -28,7 +28,7 @@
  ],
  "numbers": {
   "move:bite.windup": 1.5,
-  "telegraph.windup_s": 0.5,
+  "telegraph.windup_s": 0.6,
   "melee.aim_turn_deg": 25,
   "melee.dash_invuln": 0,
   "melee.dash_cd_s": 1.5,
@@ -36,7 +36,9 @@
   "global.pushback_m": 0.6,
   "chain.push_m": 1.8,
   "global.auto_reset_s": 6,
-  "global.player_hp_k": 2.0,
-  "global.foe_sprint_gap": 4
+  "global.player_hp_k": 2.25,
+  "bruiser.pause_s": 0.6,
+  "bruiser.stagger_s": 0.9,
+  "global.foe_hp_k": 1.6
  }
 }

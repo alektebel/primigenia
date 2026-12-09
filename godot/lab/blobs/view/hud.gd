@@ -93,8 +93,8 @@ func _status_block() -> void:
 			_text(r.position + Vector2(6, 38), "not here", WARN, FS_SMALL - 1)
 		elif id != "":
 			var why: String = sim.can_start(p, id)
-			if why != "" and why != "busy" and not why.begins_with("cooldown") and why != "no stamina":
-				_text(r.position + Vector2(6, 38), why.left(24), WARN, FS_SMALL - 1)
+			if why != "" and why != "busy" and not why.begins_with("cooldown") and why != "no stamina" and why != "latched on":
+				_text(r.position + Vector2(6, 38), why.left(15), WARN, FS_SMALL - 1)
 	y += 36.0
 	# numbers
 	var key: String = lab.tune_key()

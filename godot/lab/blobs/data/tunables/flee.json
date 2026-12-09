@@ -14,7 +14,7 @@
   "note": "brief: under 40 % health a foe flees"
  },
  "flee.s": {
-  "v": 6.0,
+  "v": 4.0,
   "min": 1.0,
   "max": 20.0,
   "step": 1.0,
@@ -26,5 +26,12 @@
   "max": 4.0,
   "step": 0.1,
   "note": "brief: a hit from behind on a fleeing foe is a knockdown. Starting value"
+ },
+ "flee.regain_k": {
+  "v": 0.25,
+  "min": 0.0,
+  "max": 0.6,
+  "step": 0.05,
+  "note": "starting value: a fleeing foe recovers this share of its health when it stops running and comes back"
  }
 }

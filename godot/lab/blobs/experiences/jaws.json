@@ -21,10 +21,10 @@
   "latch"
  ],
  "numbers": {
-  "latch.dps": 12,
+  "latch.dps": 18,
   "latch.thrash_s": 0.2,
   "latch.telegraph_s": 0.4,
-  "latch.fling_dmg": 15,
+  "latch.fling_dmg": 40,
   "latch.stun_s": 1.0,
   "global.hit_pause_ms": 60,
   "global.pushback_m": 0.3,

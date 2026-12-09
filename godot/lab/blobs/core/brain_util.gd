@@ -147,7 +147,7 @@ static func engage(sim, b, p: Dictionary) -> Dictionary:
 		want = steer_around_rocks(b.pos, -u + Vector2(u.y, -u.x) * 0.5 * float(mem.get("strafe", 1.0)))
 	elif g > gmax:
 		want = steer_around_rocks(b.pos, u)
-		gait = 2 if g > sim.tuning.get_f("global.foe_sprint_gap") else 1
+		gait = 2 if g > float(p.get("sprint_gap", sim.tuning.get_f("global.foe_sprint_gap"))) else 1
 	elif bool(p.get("strafe", false)):
 		want = Vector2(u.y, -u.x) * float(mem.get("strafe", 1.0)) * 0.7
 	if Arena.line_blocked(b.pos, tgt.pos) and g > 1.5 and want == Vector2.ZERO:

@@ -1,0 +1,5 @@
+{
+ "bruiser.sprint_gap": {"v": 0.5, "min": 0.0, "max": 10.0, "step": 0.5, "note": "starting value: a bruiser sprints (9 m/s) when the gap is bigger than this, so a player running at 6 m/s is caught"},
+ "bruiser.pause_s": {"v": 0.6, "min": 0.0, "max": 3.0, "step": 0.1, "note": "starting value: its pause after an attack before the next one (the re-engage pause)"},
+ "bruiser.stagger_s": {"v": 0.9, "min": 0.0, "max": 3.0, "step": 0.1, "note": "starting value: two bruisers never start an attack within this many seconds of each other"}
+}

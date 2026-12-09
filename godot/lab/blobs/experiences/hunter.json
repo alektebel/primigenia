@@ -7,7 +7,7 @@
  "lines": [
   "Run up to your prey: an attack from speed does more damage and lunges further. Pounce and charge need a run.",
   "Sprint (Shift) drains a bar; stand or walk (Alt) to refill. Empty: no sprint and slow attacks.",
-  "A foe under 40 % health flees. Catch it and hit it from behind: knockdown."
+  "A foe under 40 % health runs for 4 s, then comes back with a little health. Catch it and hit it from behind: knockdown."
  ],
  "foes": [
   {
@@ -16,7 +16,7 @@
    "size": "medium"
   },
   {
-   "brain": "coward",
+   "brain": "bruiser",
    "kit": "bite_only",
    "size": "medium"
   }
@@ -36,6 +36,10 @@
   "global.pushback_m": 0.5,
   "global.auto_reset_s": 6,
   "global.player_hp_k": 3.0,
-  "global.foe_sprint_gap": 4
+  "global.foe_sprint_gap": 4,
+  "skirmisher.commit_s": 1.5,
+  "skirmisher.poke_s": 2.0,
+  "flee.regain_k": 0.25,
+  "flee.s": 4.0
  }
 }

@@ -20,6 +20,7 @@ func run(t) -> void:
 	_registry(t)
 	_presets(t)
 	_telegraph_punish_chain(t)
+	_bruiser(t)
 	_run_up(t)
 	_stamina(t)
 	_flank(t)
@@ -125,7 +126,7 @@ func _telegraph_punish_chain(t) -> void:
 	var b := _new("brawler")
 	var f2 = b.sim.blobs[1]
 	b.sim.start_move(f2, "bite")
-	t.check(absf(f2.mv.windup_s - 0.5) < 0.001, "telegraph: the brawler's foe bite winds up 500 ms (got %.3f)" % f2.mv.windup_s)
+	t.check(absf(f2.mv.windup_s - 0.6) < 0.001, "telegraph: the brawler's foe bite winds up 600 ms (got %.3f)" % f2.mv.windup_s)
 	b.sim.start_move(b.sim.player, "bite")
 	t.check(absf(b.sim.player.mv.windup_s - 0.15) < 0.001, "the brawler's own bite winds up 150 ms (got %.3f)" % b.sim.player.mv.windup_s)
 	# punish: a foe attack that hits nobody leaves the foe open for its recovery + extra; a hit then does x1.5
@@ -197,6 +198,26 @@ func _telegraph_punish_chain(t) -> void:
 		tgt.kb = Vector2.ZERO
 	t.check(pushes[2] > pushes[0] * 2.0, "chain: the third bite pushes far more than the first (%.1f m vs %.1f m)" % [pushes[2], pushes[0]])
 	t.eq(ch.chains, 1, "chain: one chain counted")
+
+func _bruiser(t) -> void:
+	var made := _new("brawler", 5)
+	var sim = made.sim
+	sim.player.pos = Vector2(0, -7)
+	var starts: Array = []
+	var seen := {}
+	for i in 60 * 12:
+		sim.player_ctrl = {"move": Vector2.ZERO}
+		sim.step(DT)
+		sim.clear_events()
+		for f in sim.blobs:
+			if f.team == "foe" and f.move != "" and not is_same(seen.get(f.id, null), f.mv):
+				seen[f.id] = f.mv
+				starts.append(sim.time)
+	t.check(starts.size() >= 4, "bruiser: both foes keep attacking a player who stands still (%d attacks in 12 s)" % starts.size())
+	var gap := 9.0
+	for i in range(1, starts.size()):
+		gap = minf(gap, starts[i] - starts[i - 1])
+	t.check(gap >= 0.85, "bruiser: no two attacks start within the stagger time (closest %.2f s)" % gap)
 
 func _run_up(t) -> void:
 	var h := _new("hunter")
@@ -321,6 +342,12 @@ func _flee(t) -> void:
 	sim.resolve_hit(sim.player, foe, snap, 1.0, false)
 	t.check(foe.down < 0.01, "flee: a hit from the front does not")
 	t.eq(fl.counters().flee_knockdowns, 1, "flee: one knockdown counted")
+	# it recovers and comes back
+	foe.rs["flee_until"] = sim.time - 0.1
+	var hp_low: float = foe.hp
+	_step(sim, 2)
+	t.check(foe.hp > hp_low + foe.hp_max * 0.2 and not fl.is_fleeing(sim, foe), "flee: after flee.s it stops running and regains health (%.0f -> %.0f)" % [hp_low, foe.hp])
+	t.eq(fl.counters().flee_returns, 1, "flee: one return counted")
 
 func _call(t) -> void:
 	var made := Factory.make("target", "biter", "ground", 5, "bite_only", "dummy", 1)
@@ -593,7 +620,7 @@ func _keys(t) -> void:
 	t.eq(ids, ["run_up", "stamina", "flee"], "keys: Shift+F8 turns on its rules")
 	t.eq(lab.sim.player.kit, kit_before, "keys: Shift+F8 keeps your kit")
 	t.eq(int(lab.sim.config.n_foes), foes_before, "keys: Shift+F8 keeps the foes")
-	t.eq(lab.sim.blobs.filter(func(b): return b.team == "foe")[0].brain_id, "brawler", "keys: Shift+F8 keeps the foes' brains")
+	t.eq(lab.sim.blobs.filter(func(b): return b.team == "foe")[0].brain_id, "bruiser", "keys: Shift+F8 keeps the foes' brains")
 	t.eq(lab.sim.tuning.get_f("global.player_hp_k"), 3.0, "keys: Shift+F8 sets its numbers")
 	# Shift+Tab cycles experiences; Tab still cycles styles
 	_key(lab, KEY_F6)

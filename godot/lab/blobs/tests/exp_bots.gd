@@ -21,6 +21,10 @@ static func make(exp_id: String, seed_value: int) -> Dictionary:
 	sim.seed_it(seed_value)
 	sim.auto_reset = false
 	Experience.apply(sim, exp_id)
+	for kv in OS.get_environment("EXP_TUNE").split(";", false):        # a sweep: EXP_TUNE="latch.telegraph_s=0.8;latch.dps=14"
+		var parts := kv.split("=")
+		if parts.size() == 2:
+			sim.tuning.set_value(parts[0], float(parts[1]))
 	return made
 
 ## One fight: returns the result card plus {timeout, survived_s}. `max_s` caps the fight.
@@ -134,14 +138,21 @@ static func _mash(sim, p, tgt, u: Vector2, g: float, c: Dictionary) -> void:
 		c.slot_held = [true, true, true, true]                  # holds the bite for ever: never lets go
 
 ## The foe that is winding up an attack that would hit `p` as things stand (`late` = it has been winding up at least REACT_S, so a person has seen it).
-static func _threat(sim, p, foes: Array, late := true):
+static func _threats(sim, p, foes: Array, late := true) -> Array:
+	var out: Array = []
 	for e in foes:
 		if e.move != "" and e.phase == Blob.PH_WINDUP and (e.t >= REACT_S or not late) and float(e.mv.damage) > 0.0 and str(e.mv.kind) not in ["guard", "dodge"]:
 			if str(e.mv.kind) == "projectile" and sim.rule("run_up") != null:      # a hunter runs through small volleys; it dodges only what bites
 				continue
 			if Stats.would_hit(sim, e, p, e.mv):
-				return e
-	return null
+				out.append(e)
+	out.sort_custom(func(a, b): return a.pos.distance_to(p.pos) < b.pos.distance_to(p.pos))
+	return out
+
+## The nearest foe that is winding up an attack that would hit `p` as things stand (`late` = it has been winding up at least REACT_S, so a person has seen it).
+static func _threat(sim, p, foes: Array, late := true):
+	var l := _threats(sim, p, foes, late)
+	return l[0] if not l.is_empty() else null
 
 static func _can_dodge(sim, p) -> bool:
 	var why: String = sim.can_start(p, "dodge")
@@ -151,6 +162,15 @@ static func _careful(sim, p, foes: Array, tgt, u: Vector2, g: float, c: Dictiona
 	var latched: bool = sim.rule("latch") != null and sim.rule("latch").is_latched(p)
 	# 1. step out of an attack that would hit
 	var th = _threat(sim, p, foes) if sim.rule("run_up") == null else null       # the hunter does not stop for what bites: it is all speed
+	var ths: Array = _threats(sim, p, foes) if sim.rule("run_up") == null else []
+	if ths.size() >= 2 and not latched and p.dash_cd <= 0.0 and p.dash_t <= 0.0 and p.move == "" and sim.style.id == "melee":
+		var away := Vector2.ZERO                                  # two shapes overlap me: dash out, away from both
+		for e in ths:
+			away += (p.pos - e.pos).normalized()
+		c.dash = true
+		c.move = U.steer_around_rocks(p.pos, away.normalized() if away.length() > 0.1 else (p.pos - ths[0].pos).normalized())
+		c.face = atan2(u.x, u.y)
+		return
 	if th != null and not latched and not is_same(mem.get("handled", null), th.mv):
 		var f: Vector2 = th.fwd()
 		var perp := Vector2(f.y, -f.x)
@@ -163,7 +183,7 @@ static func _careful(sim, p, foes: Array, tgt, u: Vector2, g: float, c: Dictiona
 			c.fire = -1
 			return
 		mem["handled"] = th.mv
-		mem["evade_until"] = sim.time + (0.45 if use_dodge else 0.6)
+		mem["evade_until"] = sim.time + (0.45 if use_dodge else (0.35 if foes.size() >= 2 else 0.6))
 		mem["evade_dir"] = perp
 		mem["dodge_slot"] = -1
 		mem["dodge_dir"] = 0

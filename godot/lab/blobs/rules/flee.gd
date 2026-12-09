@@ -4,6 +4,7 @@ extends "res://lab/blobs/core/rule_base.gd"
 
 var fled := 0
 var knockdowns := 0
+var returned := 0
 
 func title() -> String:
 	return "flee: a hurt foe runs; catching it from behind knocks it down"
@@ -11,9 +12,10 @@ func title() -> String:
 func reset(_sim) -> void:
 	fled = 0
 	knockdowns = 0
+	returned = 0
 
 func counters() -> Dictionary:
-	return {"foes_fled": fled, "flee_knockdowns": knockdowns}
+	return {"foes_fled": fled, "flee_knockdowns": knockdowns, "flee_returns": returned}
 
 func is_fleeing(sim, b) -> bool:
 	return b.team == "foe" and b.alive and sim.time < float(b.rs.get("flee_until", 0.0))
@@ -27,6 +29,10 @@ func hud_lines(sim) -> Array:
 
 func step(sim, _dt: float) -> void:
 	for b in sim.blobs:
+		if b.team == "foe" and b.alive and bool(b.rs.get("flee_done", false)) and not bool(b.rs.get("regained", false)) and sim.time >= float(b.rs.get("flee_until", 0.0)):
+			b.rs["regained"] = true                    # it stops running, recovers a little and comes back to the fight
+			b.hp = minf(b.hp_max, b.hp + b.hp_max * sim.tuning.get_f("flee.regain_k"))
+			returned += 1
 		if b.team == "foe" and b.alive and not b.wild and not bool(b.rs.get("flee_done", false)) and b.hp < b.hp_max * sim.tuning.get_f("flee.hp_k"):
 			b.rs["flee_done"] = true
 			b.rs["flee_until"] = sim.time + sim.tuning.get_f("flee.s")

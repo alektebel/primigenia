@@ -93,7 +93,7 @@ func adjust_intent(sim, b, ctrl: Dictionary, it: Dictionary) -> void:
 				it.move = Vector2.ZERO
 
 func can_start(_sim, b, _move_id: String) -> String:
-	return "latched: let go of the bite key first" if ours(b) and is_latched(b) else ""
+	return "latched on" if ours(b) and is_latched(b) else ""
 
 func damage_k(sim, att, d, _m: Dictionary) -> float:
 	if att.team == "foe" and int(d.rs.get("latch", -1)) == att.id:

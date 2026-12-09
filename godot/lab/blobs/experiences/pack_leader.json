@@ -40,6 +40,7 @@
   "global.hit_pause_ms": 40,
   "global.pushback_m": 0.4,
   "global.auto_reset_s": 6,
-  "global.foe_sprint_gap": 4
+  "global.foe_sprint_gap": 4,
+  "skirmisher.commit_s": 1.5
  }
 }
