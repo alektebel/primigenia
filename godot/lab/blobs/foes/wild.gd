@@ -51,7 +51,9 @@ func ctrl(sim, b, dt: float) -> Dictionary:
 		mem["wait"] = float(mem.wait) - dt
 		return {}
 	var goal: Vector2 = mem.goal
-	if b.pos.distance_to(goal) < 0.4:
+	mem["walk_t"] = float(mem.get("walk_t", 0.0)) + dt
+	if b.pos.distance_to(goal) < 0.4 or float(mem.walk_t) > 8.0:          # arrived, or stuck behind a rock for 8 s: another goal
+		mem["walk_t"] = 0.0
 		var home: Vector2 = mem.home
 		mem["goal"] = home + Vector2(sim.rng.randf_range(-4, 4), sim.rng.randf_range(-4, 4))
 		mem["wait"] = sim.rng.randf_range(1.0, 3.0)

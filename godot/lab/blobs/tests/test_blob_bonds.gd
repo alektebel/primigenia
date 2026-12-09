@@ -639,6 +639,7 @@ func _yield(t) -> void:
 	var h := _yield_arena()
 	_step(h.sim, 2)
 	var r := Bots.song(h.sim, "perfect")
+	times["song from a yield"] = r.seconds
 	t.check(r.bonded and r.seconds < float(times.get("song", 99.0)) - 5.0, "yield: a song bond from a yield is shorter (%.1f s instead of %.1f s)" % [r.seconds, float(times.get("song", 0.0))])
 	# the yield runs out and the fight goes on
 	var i := _yield_arena()

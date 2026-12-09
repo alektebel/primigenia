@@ -20,6 +20,7 @@ func _make(args: String):
 	lab.sim.auto_reset = false
 	lab.marks.dir = "user://blob_lab_evidence"
 	await process_frame
+	lab.hud.size = Vector2(root.size)                    # the script window has no layout pass: give the HUD the screen
 	return lab
 
 ## Steps the sim n ticks and draws every 2nd frame; `fn` (optional) runs before each tick.
@@ -76,7 +77,7 @@ func _song() -> void:
 		for n in att.round.ans:
 			if n.res == "" and float(n.t) >= float(att.t) and float(n.t) < float(att.t) + DT and float(n.t) < float(att.round.t_ans) + 1.0:
 				bc.on_key(str(int(n.lane) + 1), float(n.t) + 0.02)
-	while float(att.t) < float(att.round.t_ans) + 1.15:
+	while float(att.t) < float(att.round.t_ans) + 0.32:
 		await _frames(1, fn)
 	await _grab(out + "/still_song.jpg")
 
@@ -111,7 +112,7 @@ func _gift() -> void:
 	await _frames(20)
 	bc.start()
 	bc.att.trust = 45.0
-	bc.food.pos = Vector2(5.0, -2.0)
+	bc.food.pos = Vector2(3.2, 3.2)
 	bc.food.state = "ground"
 	lab.sim.player.pos = Vector2(4.6, 6.2)
 	lab.sim.player.yaw = 0.0

@@ -76,10 +76,10 @@ func _wild_labels(lab, bc) -> void:
 		var col: Color = MOODS.get(b.mood, WHITE)
 		var word: String = b.mood if b.mood != "" else "wild"
 		var tw: float = hud.font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-		_text(Vector2(sp.x - tw * 0.5, sp.y - 66), word, col, 14)
+		_text(Vector2(sp.x - tw * 0.5, sp.y - 80), word, col, 14)
 		var at = bc.attempt_for(b)
 		if at != null:
 			var r := Rect2(sp.x - 45, sp.y - 58, 90, 9)
 			bar(r, float(at.trust) / 100.0, Color(0.4, 0.9, 0.45) if float(at.trust) >= 99.0 else Color(0.95, 0.8, 0.3))
 			var tt := "trust %d" % int(at.trust)
-			_text(Vector2(sp.x - hud.font.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x * 0.5, sp.y - 76), tt, WHITE, 12)
+			_text(Vector2(sp.x - hud.font.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x * 0.5, sp.y - 63), tt, WHITE, 12)

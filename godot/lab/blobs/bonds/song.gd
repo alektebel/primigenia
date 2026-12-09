@@ -231,7 +231,7 @@ func draw(h, bc, att: Dictionary, _w) -> void:
 	var lane_w := 108.0
 	for i in 2:
 		h.draw_rect(Rect2(lane_x[i], top, lane_w, fall + 26.0), Color(0.12, 0.14, 0.2, 0.9))
-		h._text(Vector2(lane_x[i] + 10, line_y + 52), "%d  %s" % [i + 1, ["do", "mi"][i]], Color(1, 1, 1), 20)
+		h._text(Vector2(lane_x[i] + 10, line_y + 62), "%d  %s" % [i + 1, ["do", "mi"][i]], Color(1, 1, 1), 20)
 	var guide := guide_level(bc, att)
 	var b := beat(bc)
 	var wild_col := Color(0.62, 0.74, 0.55)
@@ -259,10 +259,10 @@ func draw(h, bc, att: Dictionary, _w) -> void:
 	if not j.is_empty() and c - float(j.at) < 0.8:
 		var col: Color = {"perfect": Color(1.0, 0.9, 0.3), "good": Color(0.6, 1.0, 0.6), "miss": Color(1.0, 0.4, 0.4)}[j.res]
 		col.a = clampf(1.0 - (c - float(j.at)) / 0.8, 0.0, 1.0)
-		h._text(Vector2(R.position.x + 40, line_y + 30), "%s  %+d ms" % [str(j.res).to_upper(), int(j.err_ms)] if j.res != "miss" else "MISS", col, 18)
+		h._text(Vector2(R.position.x + 40, line_y + 26), "%s  %+d ms" % [str(j.res).to_upper(), int(j.err_ms)] if j.res != "miss" else "MISS", col, 18)
 	var y2 := R.end.y - 40.0
 	h.bar(Rect2(R.position.x + 14, y2, R.size.x - 28, 14), float(att.trust) / 100.0, Color(0.5, 0.85, 0.5), 0.6)
-	h._text(Vector2(R.position.x + 14, y2 + 32), "trust %d / 100   (whole song from 60)   misses %d" % [int(att.trust), int(att.misses)], h.WHITE, h.FS_SMALL)
+	h._text(Vector2(R.position.x + 14, y2 + 32), "trust %d  (whole song at the mark)   miss %d" % [int(att.trust), int(att.misses)], h.WHITE, h.FS_SMALL)
 
 ## A falling note: dt = seconds until it reaches the line (negative: just crossed). `outline` = the ghost look (fades in the last 40 % of the fall).
 func _note(h, x: float, w: float, line_y: float, fall: float, dt: float, la: float, col: Color, outline: bool, alpha: float) -> void:

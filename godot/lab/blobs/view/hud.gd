@@ -100,7 +100,7 @@ func _num(v: float) -> String:
 
 func _keys_line() -> void:
 	var lines: Array = lab.style.help()
-	var base := "K kit  Shift+K foe kit  O foe brain  P/Shift+P foes  I friend  Z foe size (Shift+Z yours)  M mode  C counters  R restart  F5 save pick  G good  B off  V cannot tell  Y words  ? help"
+	var base := "K kit  Shift+K foe kit  O foe brain  P/Shift+P foes  I friend  Z foe size (Shift+Z yours)  M mode  C counters  R restart  N bond style  J bond  F5 save pick  G good  B off  V cannot tell  Y words  ? help"
 	var h := 20.0 * (lines.size() + 1) + 10.0
 	var vs := size
 	_panel(Rect2(8, vs.y - h - 6, vs.x - 16, h))
@@ -185,6 +185,7 @@ func _help_page() -> void:
 		"Attacks: 1 2 3 4 (the four slots)   Q / E dodge in duel   Space dash (melee, softlock)   T target (cycle)   F hold lock (softlock)",
 		"Foes: O brain  P add  Shift+P remove  I add friend  Z foe size  M mode  C counters on/off  R restart the fight",
 		"Numbers: [ ] (or PageUp/PageDown) pick one,  - = (or keypad - +) change,  0 reset it,  F5 save a pick,  F9 load the newest pick",
+		"Bonding: N cycles the bond style (off, song, mirror, gift, playfight)  J starts / stops a bond with the nearest wild blob  1 2 3 Q E L are the style's keys while it runs",
 		"Marks: G good  B off (then 1..6 reasons, Enter)  V cannot tell  Y a few words (Enter)",
 		"Other: ? or H this page   Esc closes it (or quits the lab)", "",
 		"What you see: a blob swells and the shape of its attack is drawn on the ground in yellow while it winds up, fills when it can hit,",
