@@ -9,7 +9,6 @@ const Morph := preload("res://locomotion/loco_morphology.gd")
 const Ctl := preload("res://locomotion/loco_controller.gd")
 const Adapter := preload("res://locomotion/loco_rig_adapter.gd")
 const Profile := preload("res://game/stage/profile.gd")
-const ActionClock := preload("res://actions/action_clock.gd")
 const WorldLog := preload("res://game/stage/world_log.gd")
 
 class ErrorLog extends Logger:
@@ -570,6 +569,7 @@ func _actions_begin(island) -> Dictionary:
 					st.hits[int(e.a)].append(Engine.get_process_frames())
 				else:
 					st["allies"] += 1)       # the pack's siblings fight beside the player too (fighter ids 2+)
+	var names := ["bite", "charge", "guard", "spit", "tail_strike", "dodge"]
 	st["cb"] = func() -> void:
 		for id in p.driver.layer.current_ids():
 			st.ids[id] = true
@@ -594,7 +594,6 @@ func _actions_begin(island) -> Dictionary:
 				wt = maxf(wt, w.driver.layer.weight_of(id))
 		if st.wind.n > 4 and wt < 0.99:
 			st.wind.bad += 1
-
 	process_frame.connect(st.cb)
 	return st
 
