@@ -52,6 +52,28 @@ func on_hit(_sim, _att, _d, _dmg: float, _m: Dictionary) -> void:
 func step(_sim, _dt: float) -> void:
 	pass
 
+## Scenario rules (the scenarios brief): "won" / "lost" end the fight now, "hold" keeps the default win (all foes dead) from firing (more are coming), "" leaves the default.
+func verdict(_sim) -> String:
+	return ""
+
+## The one-line goal of the scenario's rule for the HUD ("" none) and what the bots need to play it (see tests/exp_bots.gd).
+func goal_line(_sim) -> String:
+	return ""
+
+## The foe the bots should click ("" for the nearest), a place the careful bot walks to (null none), and the danger shapes it must leave (a list of {kind, ...}, see rules/titan.gd).
+func bot_pick(_sim, _p, _foes: Array, _kind: String):
+	return null
+
+func bot_goal(_sim, _p, _kind: String):
+	return null
+
+func danger_dir(_sim, _p) -> Vector2:
+	return Vector2.ZERO
+
+## The foe a friend should fight now (null: the friend brain decides).
+func friend_target(_sim, _b):
+	return null
+
 func draw(_view, _sim) -> void:
 	pass
 

@@ -210,11 +210,11 @@
   "note": "starting value (brief B10): the wedge of a wind-up turns bright for its last this many ms"
  },
  "impact.opening_s": {
-  "v": 0.8,
+  "v": 1.2,
   "min": 0,
   "max": 3,
   "step": 0.1,
-  "note": "starting value (brief B11): window after you lunge out of a wedge in which the next hit on that foe is heavy for free"
+  "note": "starting value (scenarios brief fix 1, was 0.8): the window in which the next hit on an open foe is the free heavy one"
  },
  "impact.opening_dmg_k": {
   "v": 2.0,
@@ -245,10 +245,24 @@
   "note": "starting value (brief C13): below this share of health the screen edge reddens and the bar pulses"
  },
  "impact.foe_dmg_k": {
-  "v": 2.0,
+  "v": 1.5,
   "min": 0.5,
   "max": 4,
   "step": 0.25,
-  "note": "starting value (brief: raise foe bite damage if mash still wins 90 %): foes' damage x while impact is on, because they now step back after each attack and bite less often; set by the pointer bot table (1.5: mash 95 %, idle lives 65 s; 2.0: mash 85 %, idle dies at 53 s)"
+  "note": "starting value (scenarios brief fix 2, was 2.0): foes' damage x while impact is on; the pressure comes from a third foe, not from raw damage"
+ },
+ "impact.open_hang_s": {
+  "v": 0.5,
+  "min": 0,
+  "max": 2,
+  "step": 0.1,
+  "note": "starting value (scenarios brief fix 1): an open foe stumbles and hangs this long (a short stagger) so the free hit is reachable"
+ },
+ "impact.open_stumble_m": {
+  "v": 0.6,
+  "min": 0,
+  "max": 3,
+  "step": 0.1,
+  "note": "starting value (scenarios brief fix 1): metres an open foe stumbles forward"
  }
 }

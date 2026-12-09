@@ -10,6 +10,7 @@ const Registry := preload("res://lab/blobs/core/registry.gd")
 ## Applies preset `id`. `lab` (optional) is the lab node: it changes the style and remembers the combination for the marks. Returns false if there is no such preset.
 static func apply(sim, id: String, rules_only := false, lab = null) -> bool:
 	var data = sim.data
+	id = data.exp_for(id)
 	var e: Dictionary = data.experiences.get(id, {})
 	if e.is_empty():
 		return false
@@ -46,9 +47,15 @@ static func apply(sim, id: String, rules_only := false, lab = null) -> bool:
 		sim.config.foe_mode = "ground"
 		sim.config.foe_mix = []
 		sim.config.n_wild = 0
+		sim.config.arena = e.get("arena", {})                                  # a scenario's layout, spawn spots and starting health (the scenarios brief)
+		sim.config.player_at = e.get("player_at", null)
+		sim.config.player_hp = float(e.get("player_hp", 1.0))
+		sim.config.friends_at = e.get("friends_at", [])
 		sim.bonding.set_style("")
 		sim.mode = sim.registry.get_item("modes", "ground")
 	sim.exp_id = id
+	sim.scenario = e if e.has("scenario") else {}
+	sim.scenario_id = str(e.get("scenario", ""))
 	sim.reset_fight()
 	if not rules_only:
 		sim.set_kit(sim.player, sim.config.player_kit)

@@ -6,6 +6,7 @@ extends SceneTree
 const Bots := preload("res://lab/blobs/tests/exp_bots.gd")
 const EXPS := ["duelist", "brawler", "hunter", "pack_leader", "jaws", "pointer"]
 const KINDS := ["mash", "careful", "idle"]
+const POINTER_IDS := ["pointer", "duel", "pair", "swarm", "pack", "nest", "hunt", "ambush", "titan", "titan_pack", "titan_flee"]      # the experiences that play with the pointer (they also get the opening bot)
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -67,18 +68,16 @@ func _run() -> void:
 	var table := {}
 	var lines: Array = []
 	lines.append("%-12s %-15s %5s %7s %9s %9s %7s %8s" % ["experience", "bot", "win%", "secs", "dmg taken", "dmg given", ">120s", "med surv"])
-	for e in EXPS:
-		if not only.is_empty() and e not in only:
-			continue
+	for e in (EXPS if only.is_empty() else only):
 		var res := {}
-		var kinds: Array = KINDS + (["opening"] if e == "pointer" else [])          # pointer: the bot that lunges out of wedges and bites the opening (impact pass)
+		var kinds: Array = KINDS + (["opening"] if e in POINTER_IDS else [])          # pointer: the bot that lunges out of wedges and bites the opening (impact pass)
 		for k in kinds:
 			var rows: Array = []
 			for s in seeds:
 				rows.append(Bots.run(e, k, 1000 + s))
 			res[k] = summarize(rows)
 			var r: Dictionary = res[k]
-			lines.append("%-12s %-15s %5d %7.1f %9.0f %9.0f %7d %8.1f" % [e, ("pointer_" + k) if (e == "pointer" and k != "idle") else k, int(r.win * 100.0), r.secs, r.dmg_taken, r.dmg_given, r.over120, r.median_survive])
+			lines.append("%-12s %-15s %5d %7.1f %9.0f %9.0f %7d %8.1f" % [e, ("pointer_" + k) if (e in POINTER_IDS and k != "idle") else k, int(r.win * 100.0), r.secs, r.dmg_taken, r.dmg_given, r.over120, r.median_survive])
 			print(lines[-1])
 		res["flags"] = flags(res)
 		table[e] = res

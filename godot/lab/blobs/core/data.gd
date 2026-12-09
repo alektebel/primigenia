@@ -15,10 +15,12 @@ var tunables := {}   # key -> {v, min, max, step, note}
 var tunable_order: Array = []
 var experiences := {}   # id -> preset (experiences/<id>.json and the user's saved ones)
 var experience_order: Array = []
+var scenario_order: Array = []   # the scenario ids (the picker and the next / previous keys): a preset with a "scenario" field, in the order of SCENARIOS
+var scenario_exp := {}           # scenario id -> experience id (the default pointer fight is the scenario "pair", its preset is "pair" too; "pointer" is the older one)
 var errors: Array = []
 
 func load_all() -> void:
-	moves.clear(); move_order.clear(); counters.clear(); kits.clear(); kit_order.clear(); tunables.clear(); tunable_order.clear(); experiences.clear(); experience_order.clear(); errors.clear()
+	moves.clear(); move_order.clear(); counters.clear(); kits.clear(); kit_order.clear(); tunables.clear(); tunable_order.clear(); experiences.clear(); experience_order.clear(); scenario_order.clear(); scenario_exp.clear(); errors.clear()
 	var m = Registry.read_json(ROOT + "data/moves.json")
 	if m == null:
 		errors.append("data/moves.json does not parse")
@@ -70,6 +72,7 @@ func _add_kit(id: String, arr: Array) -> void:
 		kit_order.append(id)
 	kits[id] = slots
 
+const SCENARIOS := ["duel", "pair", "swarm", "pack", "nest", "hunt", "ambush", "titan", "titan_pack", "titan_flee"]      # the scenario picker order
 const EXP_ORDER := ["duelist", "brawler", "hunter", "pack_leader", "jaws", "pointer"]      # F6 F7 F8 F10 F11 F12, then any other file, then the user's saved ones
 
 ## Reads experiences/<id>.json (shipped) and, when `user_dir` is given, the owner's saved ones there. A file starting with "_" is skipped.
@@ -89,6 +92,21 @@ func load_experiences(user_dir := "") -> void:
 	if user_dir != "":
 		for id in Registry.file_ids(user_dir, "json"):
 			_add_exp(id, Registry.read_json("%s/%s.json" % [user_dir, id]), "user %s.json" % id)
+	scenario_order.clear()
+	scenario_exp.clear()
+	for id in experience_order:
+		var sc := str(experiences[id].get("scenario", ""))
+		if sc != "":
+			scenario_exp[sc] = id
+	for sc in SCENARIOS:
+		if scenario_exp.has(sc):
+			scenario_order.append(sc)
+
+## The experience id behind `id` (an experience id as it is, or a scenario id).
+func exp_for(id: String) -> String:
+	if experiences.has(id):
+		return id
+	return str(scenario_exp.get(id, id))
 
 func _add_exp(id: String, e, where: String) -> void:
 	if not e is Dictionary or not e.has("style"):

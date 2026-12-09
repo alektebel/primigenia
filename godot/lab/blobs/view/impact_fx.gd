@@ -12,6 +12,7 @@ const Blob := preload("res://lab/blobs/core/blob.gd")
 const SPRING_K := 900.0          # omega 30 rad/s: a bounce every 0.21 s
 const SPRING_C := 21.0           # damping ratio 0.35: two visible bounces, then still
 const POOL := 64
+const GOLD := Color(1.0, 0.82, 0.15)
 const RATE := 22050
 
 var lab
@@ -62,11 +63,12 @@ func on_events(events: Array) -> void:
 			"dodge":
 				_pop("DODGE", e.pos, Color(0.5, 0.95, 1.0), 17, 0.9)
 				_play("dodge", 1.0, 0.8)
-			"opening":
+			"opening":                                                  # fix 1: loud. A big gold OPEN over the foe, a two-note chime, the ring below shrinks over the window
 				var o = sim.blob_by_id(int(e.id))
 				if o != null:
-					_pop("OPENING", o.pos, Color(0.4, 1.0, 0.9), 17, 0.9)
-				_play("ping", 1.0, 0.7)
+					_pop("OPEN", o.pos, GOLD, 36, 1.0, o.height() + 0.4)
+				_play("open", 1.0, 1.0)
+				trauma = minf(trauma + 0.12, 1.0)
 
 func _impact(e: Dictionary) -> void:
 	var att = sim.blob_by_id(int(e.att))
@@ -231,6 +233,11 @@ func apply_body(b, body: MeshInstance3D, n: Dictionary) -> void:
 	var z := (1.0 + sv * 0.5) * (1.0 + sf)
 	body.scale = Vector3(sc.x * clampf(x, 0.5, 1.6), sc.y * clampf(y, 0.5, 1.6), sc.z * clampf(z, 0.5, 1.6))
 	body.position.y = float(n.h) * 0.5 * body.scale.y                   # the feet stay on the ground while it squashes
+	if sim.impact.opening_left(b) > 0.0:                                 # an open foe leans forward and hangs
+		var left: float = sim.impact.opening_left(b)
+		var el: float = f("opening_s") - left
+		body.rotation_degrees.x = 24.0 * clampf(el / 0.15, 0.0, 1.0) * clampf(left / 0.2, 0.0, 1.0)
+		body.position.z += 0.25 * b.r / 0.6
 	if b.move != "" and b.phase == Blob.PH_WINDUP and float(b.mv.windup_s) > 0.0:       # the body pulls back before the strike
 		var p := clampf(b.t / float(b.mv.windup_s), 0.0, 1.0)
 		body.position.z -= (1.0 - pow(1.0 - p, 2.0)) * 0.35 * b.r / 0.6
@@ -359,10 +366,11 @@ func draw(view) -> void:
 				pts.append(c + Vector2(sin(ang), cos(ang)) * float(t.r))
 			view._ribbon(pts, Color(1, 1, 1, 0.85 * a), 0.16 * a + 0.04, false, 0.06)
 	for b in sim.blobs:
-		if b.alive and sim.impact.opening_left(b) > 0.0:         # the opening: its ring pulses
+		if b.alive and sim.impact.opening_left(b) > 0.0:         # the opening: a gold ring that shrinks onto the foe over the window (when it closes the chance is gone)
+			var k: float = clampf(sim.impact.opening_left(b) / maxf(f("opening_s"), 0.05), 0.0, 1.0)
 			var pul := 0.5 + 0.5 * sin(t_now * 14.0)
-			view._ring(b.pos, b.r + 0.55 + 0.15 * pul, Color(0.3, 1.0, 0.9, 0.6 + 0.4 * pul), 0.14)
-			view._ring(b.pos, b.r + 0.3, Color(0.3, 1.0, 0.9, 0.5), 0.06)
+			view._ring(b.pos, b.r + 0.25 + 1.6 * k, Color(GOLD, 0.95), 0.2 + 0.08 * pul)
+			view._ring(b.pos, b.r + 0.25, Color(GOLD, 0.5 + 0.3 * pul), 0.08)
 
 ## The wedge of a foe wind-up (brief B10): its fill grows over the wind-up, goes orange as it fills and bright in the last impact.wedge_flash_ms. Returns {fill, edge, w}.
 func wedge(b, prog: float) -> Dictionary:
@@ -389,6 +397,7 @@ func _make_sounds() -> void:
 	streams["whoosh"] = _noise_sweep(0.22)
 	streams["thump"] = _thump(0.16)
 	streams["ping"] = _ping(0.25)
+	streams["open"] = _chime(0.5)
 
 func _wav(data: PackedByteArray) -> AudioStreamWAV:
 	var w := AudioStreamWAV.new()
@@ -432,6 +441,21 @@ func _ping(secs: float) -> AudioStreamWAV:
 	for i in n:
 		var t := float(i) / float(RATE)
 		var v := (sin(TAU * 880.0 * t) + 0.5 * sin(TAU * 1320.0 * t)) * exp(-t * 14.0) * minf(1.0, t / 0.004) * 0.5
+		data.encode_s16(i * 2, int(clampf(v, -1.0, 1.0) * 30000.0))
+	return _wav(data)
+
+## The opening: a rising two-note chime (a fifth apart), distinct from the ping.
+func _chime(secs: float) -> AudioStreamWAV:
+	var n := int(RATE * secs)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	for i in n:
+		var t := float(i) / float(RATE)
+		var v := 0.0
+		for note in [[660.0, 0.0], [990.0, 0.12]]:
+			var tt: float = t - float(note[1])
+			if tt > 0.0:
+				v += (sin(TAU * float(note[0]) * tt) + 0.4 * sin(TAU * float(note[0]) * 2.0 * tt)) * exp(-tt * 7.0) * minf(1.0, tt / 0.004) * 0.45
 		data.encode_s16(i * 2, int(clampf(v, -1.0, 1.0) * 30000.0))
 	return _wav(data)
 

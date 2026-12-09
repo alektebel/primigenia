@@ -45,7 +45,10 @@ var player = null
 var player_ctrl := {}               # the player's controls this tick (keys, or a bot), consumed by step()
 var events: Array = []              # {type, ...}: read by the view and the HUD, cleared by clear_events()
 var fight := {"state": "on", "t": 0.0, "since_end": 0.0, "count": 0, "ttk": -1.0}
-var config := {"player_kit": "biter", "player_size": "medium", "foe_kit": "bite_only", "foe_brain": "brawler", "foe_size": "medium", "n_foes": 1, "n_friends": 0, "foe_mode": "ground", "foe_mix": [], "n_wild": 0, "foe_list": []}
+var config := {"player_kit": "biter", "player_size": "medium", "foe_kit": "bite_only", "foe_brain": "brawler", "foe_size": "medium", "n_foes": 1, "n_friends": 0, "foe_mode": "ground", "foe_mix": [], "n_wild": 0, "foe_list": [],
+		"arena": {}, "player_at": null, "player_hp": 1.0, "friends_at": []}      # arena / player_at / player_hp / friends_at: a scenario's layout (experience.gd)
+var scenario := {}                  # the scenario preset on screen ({} none): its rules read their own settings from it (waves, nest, exit, titan ...)
+var scenario_id := ""               # its id (marks and cards record it)
 var totals := {"hits_given": 0, "hits_taken": 0}
 var auto_reset := true
 var dt := 1.0 / 60.0                # the step length of the last step() (plug-ins read it)
@@ -186,13 +189,22 @@ func reset_fight() -> void:
 	freeze = 0.0
 	next_id = 1
 	fight = {"state": "on", "t": 0.0, "since_end": 0.0, "count": int(fight.get("count", 0)) + 1, "ttk": -1.0}
-	player = spawn("player", config.player_kit, config.player_size, "", Vector2(0, -7), 0.0)
+	Arena.set_layout(config.get("arena", {}))
+	var pat = config.get("player_at", null)
+	var p0: Vector2 = Vector2(float(pat[0]), float(pat[1])) if pat is Array else Vector2(0, -7)
+	player = spawn("player", config.player_kit, config.player_size, "", p0, 0.0)
+	player.hp = player.hp_max * clampf(float(config.get("player_hp", 1.0)), 0.05, 1.0)
 	for i in int(config.n_foes):
 		var a := (float(i) - float(int(config.n_foes) - 1) * 0.5) * 0.9
 		var fl: Array = config.get("foe_list", [])
-		var fe: Dictionary = fl[i] if i < fl.size() else {}                 # a preset's own foe: brain, kit, size
-		var f = spawn("foe", str(fe.get("kit", config.foe_kit)), str(fe.get("size", config.foe_size)), str(fe.get("brain", config.foe_brain)), Vector2(sin(a), cos(a)) * 7.0 + Vector2(0, 0), PI)
-		f.name = "foe%d" % (i + 1)
+		var fe: Dictionary = fl[i] if i < fl.size() else {}                 # a preset's own foe: brain, kit, size (and `at`: [x, z])
+		var at: Vector2 = Vector2(sin(a), cos(a)) * 7.0 + Vector2(0, 0)
+		var fyaw := PI
+		if fe.get("at", null) is Array:
+			at = Vector2(float(fe.at[0]), float(fe.at[1]))
+			fyaw = atan2(p0.x - at.x, p0.y - at.y)
+		var f = spawn("foe", str(fe.get("kit", config.foe_kit)), str(fe.get("size", config.foe_size)), str(fe.get("brain", config.foe_brain)), at, fyaw)
+		f.name = str(fe.get("name", "foe%d" % (i + 1)))
 		var mix: Array = config.foe_mix
 		if i < mix.size():                                  # foes of mixed modes (Shift+I): each has its own mode, kit and brain
 			_give_mode(f, str(mix[i]))
@@ -201,7 +213,8 @@ func reset_fight() -> void:
 		wb.name = "wild"
 		wb.set_meta("extra_wild", true)
 	for i in int(config.n_friends):
-		var g = spawn("friend", config.player_kit, "medium", "friend", Vector2(-2.5 - 1.5 * i, -8.0), 0.0)
+		var fa: Array = config.get("friends_at", [])
+		var g = spawn("friend", config.player_kit, "medium", "friend", Vector2(float(fa[i][0]), float(fa[i][1])) if i < fa.size() else Vector2(-2.5 - 1.5 * i, -8.0), 0.0)
 		g.name = "friend%d" % (i + 1)
 	if style != null:
 		for b in blobs:
@@ -1202,11 +1215,27 @@ func _collide(dt: float) -> void:
 					a.pos = Arena.TREE_POS + (dt2 / maxf(lt, 0.0001)) * (Arena.TREE_R + a.r)
 			var lim = Arena.HALF - a.r
 			a.pos.x = clampf(a.pos.x, -lim, lim)
-			a.pos.y = clampf(a.pos.y, -lim, lim)
+			a.pos.y = clampf(a.pos.y, -(Arena.layout_half_z - a.r), Arena.layout_half_z - a.r)
 			if bool(a.ms.get("wall", false)):
 				a.pos.y = Arena.WALL_Z - a.r - 0.05
 			elif a.z < Arena.WALL_H and Arena.on_wall_zone(a.pos) and a.pos.y > Arena.WALL_Z - a.r:
 				a.pos.y = Arena.WALL_Z - a.r                 # the cliff is solid
+
+## A foe that arrives during the fight (the waves rule, a raider): it is given the mode and the style reset a first-tick foe gets. `fe`: {brain, kit, size, at: [x, z], name}.
+func spawn_foe(fe: Dictionary):
+	var at := Vector2(float(fe.at[0]), float(fe.at[1])) if fe.get("at", null) is Array else Vector2(0, 14)
+	var yaw := atan2(player.pos.x - at.x, player.pos.y - at.y) if player != null else PI
+	var f = spawn("foe", str(fe.get("kit", config.foe_kit)), str(fe.get("size", config.foe_size)), str(fe.get("brain", config.foe_brain)), at, yaw)
+	f.name = str(fe.get("name", "foe"))
+	if style != null:
+		style.reset(self, f)
+	var n := 0
+	for b in blobs:
+		if b.team == "foe":
+			n += 1
+	f.ms = {"slot": n - 1}
+	mcall(mode_of(f), "enter", [self, f])
+	return f
 
 func _check_fight(dt: float) -> void:
 	if fight.state == "on":
@@ -1217,9 +1246,19 @@ func _check_fight(dt: float) -> void:
 				any_foe = true
 				if b.alive:
 					foes_alive += 1
+		var verdict := ""                                       # a rule may decide the fight ("won", "lost") or hold the default off ("hold": more foes are coming)
+		if player != null and player.alive:
+			for r in rules_on():
+				var v: String = r.verdict(self)
+				if v != "" and (verdict == "" or v != "hold"):
+					verdict = v
 		if player != null and not player.alive:
 			fight.state = "lost"
-		elif any_foe and foes_alive == 0:
+		elif verdict == "won" or verdict == "lost":
+			fight.state = verdict
+			if verdict == "won":
+				fight.ttk = fight.t
+		elif verdict == "" and any_foe and foes_alive == 0:
 			fight.state = "won"
 			fight.ttk = fight.t
 		if fight.state != "on":

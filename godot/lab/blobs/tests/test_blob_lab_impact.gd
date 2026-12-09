@@ -18,6 +18,7 @@ func run(t) -> void:
 	_interrupt(t)
 	_bump(t)
 	_opening(t)
+	_opening_any_means(t)
 	_hop_and_cooldown(t)
 	_foes_move(t)
 	_combo(t)
@@ -109,7 +110,7 @@ func _registry(t) -> void:
 	t.eq(made.data.errors.size(), 0, "impact: the data files parse: %s" % str(made.data.errors))
 	for k in ["on", "hitstop_light_ms", "hitstop_heavy_ms", "hitstop_kill_ms", "kb_light_m", "kb_heavy_m", "kb_lunge_m", "kb_s", "bump_stagger_s", "interrupt_s", "squash", "flash_ms",
 			"burst_n", "numbers", "shake", "trauma_light", "trauma_heavy", "trauma_hurt", "trauma_decay", "zoom_punch", "slowmo_s", "slowmo_scale", "volume", "hop_m", "repo_min_s",
-			"repo_max_s", "wedge_flash_ms", "opening_s", "opening_dmg_k", "lunge_cd", "hp_drain_s", "vignette_hp", "foe_dmg_k"]:
+			"repo_max_s", "wedge_flash_ms", "opening_s", "opening_dmg_k", "lunge_cd", "hp_drain_s", "vignette_hp", "foe_dmg_k", "open_hang_s", "open_stumble_m"]:
 		t.check(made.data.tunables.has("impact." + k), "impact: tunable %s exists" % k)
 		t.check(str(made.data.tunables.get("impact." + k, {}).get("note", "")).contains("starting value") or k == "on", "impact: %s is marked a starting value" % k)
 	var v := {}
@@ -117,7 +118,7 @@ func _registry(t) -> void:
 			"slowmo_s", "slowmo_scale", "hop_m", "opening_s", "lunge_cd", "hp_drain_s", "flash_ms", "wedge_flash_ms"]:
 		v[k] = made.tuning.get_f("impact." + k)
 	t.eq(v, {"hitstop_light_ms": 60.0, "hitstop_heavy_ms": 110.0, "hitstop_kill_ms": 140.0, "kb_light_m": 1.2, "kb_heavy_m": 2.5, "kb_lunge_m": 4.0, "kb_s": 0.18, "trauma_light": 0.2,
-			"trauma_heavy": 0.45, "trauma_hurt": 0.35, "trauma_decay": 1.5, "slowmo_s": 0.25, "slowmo_scale": 0.35, "hop_m": 0.8, "opening_s": 0.8, "lunge_cd": 1.6, "hp_drain_s": 0.4,
+			"trauma_heavy": 0.45, "trauma_hurt": 0.35, "trauma_decay": 1.5, "slowmo_s": 0.25, "slowmo_scale": 0.35, "hop_m": 0.8, "opening_s": 1.2, "lunge_cd": 1.6, "hp_drain_s": 0.4,
 			"flash_ms": 80.0, "wedge_flash_ms": 100.0}, "impact: the starting values are the brief's")
 	t.eq(made.tuning.get_i("impact.on"), 0, "impact: off by default (other styles and experiences)")
 	t.check("impact.on" in made.tuning.keys_for("pointer", "", ["impact"]), "impact: its numbers are in the [ ] list")
@@ -282,7 +283,7 @@ func _opening(t) -> void:
 	t.check(sim.impact.n_openings == 1, "opening: counted (%d)" % sim.impact.n_openings)
 	# the window: opening_s after the attack's active frames
 	var lm: float = sim.impact.opening_left(f)
-	t.check(lm > 0.0 and lm <= 0.8, "opening: the window is at most 0.8 s (%.2f left)" % lm)
+	t.check(lm > 0.0 and lm <= 1.2, "opening: the window is at most 1.2 s (%.2f left)" % lm)
 	var ev2: Array = []
 	var before: float = _foes(sim)[0].hp
 	var mv := _snap(sim, "bite", 11.0)
@@ -339,6 +340,91 @@ func _opening(t) -> void:
 	_tick(s5, {"click": {"pos": Vector2(6, -6), "pick": -2}})
 	_run(s5, 1.0)
 	t.eq(s5.impact.n_openings, 0, "opening: impact off gives no opening")
+
+## Fix 1 (scenarios brief): the opening is earned when you were inside the wedge during the wind-up and are outside when the bite lands, by ANY means.
+func _foe_winds_up(sim, f, p) -> void:
+	p.pos = Vector2(0, -6.0)
+	f.yaw = Shapes.yaw_of(p.pos - f.pos)
+	f.kit = ["bite", "", "", ""]
+	sim.tuning.set_value("move:bite.windup", 8)                            # a long wind-up (0.8 s): walking out of the wedge is possible
+	sim.start_move(f, "bite")
+
+func _opening_any_means(t) -> void:
+	# walking out with the movement keys (no lunge): the old rule gave nothing, the new one does
+	var a := _arena([Vector2(0, -4.3)])
+	var sim = a.sim
+	var p = sim.player
+	var f = _foes(sim)[0]
+	_foe_winds_up(sim, f, p)
+	var ev: Array = []
+	_run(sim, 0.05, {}, ev)
+	_run(sim, 0.6, {"move": Vector2(1, 0), "gait": 2}, ev)
+	_run(sim, 1.0, {}, ev)
+	t.eq(p.hits_taken, 0, "any means: walking out of the wedge, the bite missed")
+	t.eq(sim.impact.n_openings, 1, "any means: walking out of a wedge with WASD earns an opening")
+	t.eq(_of(ev, "opening").size(), 1, "any means: and the view hears one opening event")
+	t.check(_of(ev, "opening")[0].why == "dodge", "any means: the event says why")
+	t.check(f.rs.has("ikb") or f.stagger > 0.0 or sim.impact.opening_left(f) > 0.0, "any means: the foe stumbles and hangs (the open window runs)")
+	# the same by a right click move, and by a leap
+	var b := _arena([Vector2(0, -4.3)])
+	var s2 = b.sim
+	var f2 = _foes(s2)[0]
+	_foe_winds_up(s2, f2, s2.player)
+	_run(s2, 0.05)
+	_tick(s2, {"move_to": Vector2(6, -6)})
+	_run(s2, 1.6)
+	t.eq([s2.player.hits_taken, s2.impact.n_openings], [0, 1], "any means: a right click move out of the wedge earns it")
+	var c := _arena([Vector2(0, -4.3)])
+	var s3 = c.sim
+	s3.tuning.set_value("pointer.ground_move", 2)
+	var f3 = _foes(s3)[0]
+	_foe_winds_up(s3, f3, s3.player)
+	_run(s3, 0.05)
+	_tick(s3, {"click": {"pos": Vector2(6, -6), "pick": -2}})
+	_run(s3, 1.4)
+	t.eq([s3.player.hits_taken, s3.impact.n_openings], [0, 1], "any means: a leap out of the wedge earns it")
+	# never inside the wedge: no opening; inside and hit: no opening
+	var d := _arena([Vector2(0, -4.3)])
+	var s4 = d.sim
+	var f4 = _foes(s4)[0]
+	_foe_winds_up(s4, f4, s4.player)
+	s4.player.pos = Vector2(6, -6)                                         # never in the wedge
+	_run(s4, 1.4)
+	t.eq(s4.impact.n_openings, 0, "any means: a foe whose wedge never covered you is not open")
+	var e := _arena([Vector2(0, -4.3)])
+	var s5 = e.sim
+	var f5 = _foes(s5)[0]
+	_foe_winds_up(s5, f5, s5.player)
+	_run(s5, 1.4)
+	t.check(s5.player.hits_taken >= 1 and s5.impact.n_openings == 0, "any means: standing in it and being hit gives nothing")
+	# a heavy hit that interrupts a wind-up opens the foe too (the free hit is then x2)
+	var g := _arena([Vector2(0, -4.3)])
+	var s6 = g.sim
+	var f6 = _foes(s6)[0]
+	_foe_winds_up(s6, f6, s6.player)
+	_run(s6, 0.1)
+	s6.resolve_hit(s6.player, f6, _snap(s6, "lunge", 12.0), 1.0, false)      # a lunge hit is class "lunge": it interrupts
+	t.check(f6.move == "" and s6.impact.n_openings == 1 and s6.impact.opening_left(f6) > 0.0, "any means: a lunge that interrupts a wind-up opens the foe (%d)" % s6.impact.n_openings)
+	var hp0: float = f6.hp
+	s6.freeze = 0.0
+	s6.resolve_hit(s6.player, f6, _snap(s6, "bite", 11.0), 1.0, false)
+	t.check(hp0 - f6.hp > 11.0 * 1.9 * 0.9 - 0.1, "any means: the next hit on it is the free heavy one (%.1f)" % (hp0 - f6.hp))
+	# a light bite does not interrupt, so it opens nothing
+	var h := _arena([Vector2(0, -4.3)])
+	var s7 = h.sim
+	var f7 = _foes(s7)[0]
+	_foe_winds_up(s7, f7, s7.player)
+	_run(s7, 0.1)
+	s7.resolve_hit(s7.player, f7, _snap(s7, "bite", 11.0), 1.0, false)
+	t.eq(s7.impact.n_openings, 0, "any means: a light bite on a wind-up opens nothing")
+	# impact off: nothing
+	var i := _arena([Vector2(0, -4.3)], false)
+	var s8 = i.sim
+	_foe_winds_up(s8, _foes(s8)[0], s8.player)
+	_run(s8, 0.05)
+	_run(s8, 0.6, {"move": Vector2(1, 0), "gait": 2})
+	_run(s8, 1.0)
+	t.eq(s8.impact.n_openings, 0, "any means: impact off earns nothing")
 
 func _hop_and_cooldown(t) -> void:
 	# the auto-bite hops about 0.8 m into the target and back out to reach distance
@@ -461,7 +547,7 @@ func _foe_damage(t) -> void:
 		var h0: float = sim.player.hp
 		sim.resolve_hit(f, sim.player, _snap(sim, "bite", 11.0), 1.0, false)
 		taken[imp] = h0 - sim.player.hp
-	t.check(absf(taken[true] / taken[false] - 2.0) < 0.001, "foe damage: impact on, foes bite x2 (%.1f vs %.1f)" % [taken[true], taken[false]])
+	t.check(absf(taken[true] / taken[false] - 1.5) < 0.001, "foe damage: impact on, foes bite x1.5 (%.1f vs %.1f)" % [taken[true], taken[false]])
 
 func _fx(t) -> void:
 	_clean()
@@ -554,7 +640,7 @@ func _fx(t) -> void:
 	# sounds: the project's own reused, three generated
 	for n in ["hit", "hurt", "death", "dodge", "spit", "click"]:
 		t.check(lab.fx.streams.has(n), "sound: the project's %s.ogg is reused" % n)
-	for n in ["whoosh", "thump", "ping"]:
+	for n in ["whoosh", "thump", "ping", "open"]:
 		t.check(lab.fx.streams.has(n) and lab.fx.streams[n] is AudioStreamWAV and (lab.fx.streams[n] as AudioStreamWAV).data.size() > 2000, "sound: %s is generated in code" % n)
 	# impact off: nothing is drawn or shaken, the old popup is back
 	_key(lab, KEY_PERIOD)
@@ -579,6 +665,7 @@ func _hud(t) -> void:
 	var p = sim.player
 	p.hp_max = 100.0
 	p.hp = 100.0
+	lab.fx.bars.clear()
 	lab._process(DT)
 	lab.fx.frame(DT)
 	var s0: Dictionary = lab.fx.bar_state(p)

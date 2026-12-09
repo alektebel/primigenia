@@ -91,6 +91,8 @@ func on_hit(att, d, m: Dictionary, dmg: float) -> void:
 		sim.cancel_move(d)
 		d.stagger = maxf(d.stagger, f("interrupt_s"))
 		d.say("interrupted")
+		if att.team != "foe" and d.team == "foe" and d.alive:                          # fix 1: breaking a wind-up also opens the foe for the next hit
+			open_foe(d, "interrupt", false)
 	if att == sim.player:
 		combo += 1
 		best_combo = maxi(best_combo, combo)
@@ -124,6 +126,31 @@ func step_kb(b, dt: float) -> void:
 
 # ---- the opening --------------------------------------------------------------------------------------------------------------
 
+## The foe `e` is open for impact.opening_s: its next hit from you is the free heavy one. `hang`: it stumbles forward and hangs (a short stagger) so the window is usable.
+## The event reaches the view (gold shrinking ring, OPEN, a sound). Deterministic: no random numbers.
+func open_foe(e, why: String, hang := true) -> void:
+	openings[e.id] = sim.time + f("opening_s")
+	n_openings += 1
+	if hang:
+		sim.cancel_move(e)
+		e.stagger = maxf(e.stagger, f("open_hang_s"))
+		e.rs["ikb"] = {"dir": e.fwd(), "dist": f("open_stumble_m"), "t": 0.0, "dur": maxf(f("kb_s"), 0.02), "att": -1, "bumped": {}}
+	sim.events.append({"type": "opening", "id": e.id, "until": openings[e.id], "pos": e.pos, "why": why, "t": sim.time})
+
+## Fix 1: the player was inside the wedge of a foe attack during its wind-up, by any means (walking, running, a lunge, a leap): if the attack then ends without hitting
+## him, the foe is open. Remembered every tick the wedge covers him; the same bookkeeping as the lunge (`dodgers`).
+func _watch_wedges() -> void:
+	var p = sim.player
+	if p == null or not p.alive:
+		return
+	for e in sim.enemies_of(p):
+		if e.move == "" or e.phase != Blob.PH_WINDUP or float(e.mv.damage) <= 0.0 or str(e.mv.kind) not in ["cone", "back_cone", "circle", "dash"]:
+			continue
+		if dodgers.has(e.id) and is_same(dodgers[e.id].mv, e.mv):
+			continue
+		if FightStats.would_hit(sim, e, p, e.mv):
+			dodgers[e.id] = {"mv": e.mv, "active": false, "who": p.id}
+
 ## Your lunge (or leap) just started: every foe whose wedge you stand in while it winds up is remembered. If its attack then misses, it is open.
 func on_lunge_out(b) -> void:
 	for e in sim.enemies_of(b):
@@ -134,6 +161,7 @@ func on_lunge_out(b) -> void:
 
 ## Every tick: a foe you dodged that finished its active frames without hitting you becomes open for impact.opening_s.
 func step(_dt: float) -> void:
+	_watch_wedges()
 	for id in dodgers.keys():
 		var e = sim.blob_by_id(id)
 		var rec: Dictionary = dodgers[id]
@@ -153,10 +181,8 @@ func step(_dt: float) -> void:
 		if e.move == "" or e.phase == Blob.PH_RECOVERY:
 			dodgers.erase(id)
 			if not e.hit_set.has(who.id):
-				openings[e.id] = sim.time + f("opening_s")
-				n_openings += 1
 				sim.events.append({"type": "dodge", "id": who.id, "foe": e.id, "pos": who.pos, "t": sim.time})
-				sim.events.append({"type": "opening", "id": e.id, "until": openings[e.id], "pos": e.pos, "t": sim.time})
+				open_foe(e, "dodge")
 	for id in openings.keys():
 		if float(openings[id]) <= sim.time:
 			openings.erase(id)

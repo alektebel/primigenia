@@ -322,7 +322,7 @@ static func _pointer(sim, p, foes: Array, kind: String, mem: Dictionary) -> Dict
 				dir = side
 			c["click"] = {"pos": _clamp_arena(p.pos + dir * len), "pick": -2}
 			return c
-		if kind == "opening":                                   # it only ever leaves a wedge with the lunge: no stepping aside, no second lunge
+		if kind == "opening" and sim.tuning.get_i("pointer.ground_move") != 0:
 			mem["handled"] = th.mv
 			return c
 		var f2: Vector2 = th.fwd()

@@ -46,6 +46,7 @@ func _draw() -> void:
 	_blob_labels()
 	_player_bar()
 	_popups()
+	_open_cursor()
 	_status_block()
 	_experience_panel()
 	_mode_line()
@@ -276,6 +277,8 @@ func _blob_labels() -> void:
 			tag += "  afraid"
 		for r in sim.rules_on():
 			tag += r.tag(sim, b)
+		if b.alive and sim.impact.on() and sim.impact.opening_left(b) > 0.0:
+			tag += "  OPEN %.1f" % sim.impact.opening_left(b)
 		if b.burn > 0.0:
 			tag += "  burning"
 		if b.bleed > 0.0:
@@ -307,6 +310,21 @@ func _blob_labels() -> void:
 		if b.msg_t > 0.0 and b.msg != "":
 			var mw := _text_w(b.msg, FS_SMALL + 1)
 			_text(Vector2(sp.x - mw * 0.5, sp.y - 34), b.msg, WARN, FS_SMALL + 1)
+
+## Fix 1: the cursor over an open foe says so (a gold word and a ring at the mouse), so the free hit is not missed.
+func _open_cursor() -> void:
+	if not _fx_on() or lab.cam == null:
+		return
+	var sim = lab.sim
+	var cur = lab._cursor_ground()
+	if cur == null:
+		return
+	for e in sim.enemies_of(sim.player):
+		if e.alive and sim.impact.opening_left(e) > 0.0 and (e.pos - (cur as Vector2)).length() <= e.r + sim.tuning.get_f("pointer.pick_m") + 0.6:
+			var mp := get_viewport().get_mouse_position()
+			draw_arc(mp, 20.0, 0.0, TAU, 28, Color(1.0, 0.82, 0.15), 3.0)
+			_text(mp + Vector2(26, 6), "OPEN: free heavy hit", Color(1.0, 0.82, 0.15), FS + 1)
+			return
 
 func _popups() -> void:
 	for p in lab.popups:

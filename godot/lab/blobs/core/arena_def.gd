@@ -70,15 +70,32 @@ static func ground_y(x: float, z: float) -> float:
 static func in_water(p: Vector2) -> bool:
 	return p.distance_to(Vector2(POND[0], POND[1])) < float(POND[2])
 
+## A scenario (experiences/<id>.json "arena") may replace the rocks and make the ground longer north-south: `set_layout({"rocks": [[x, z, r]...], "half_z": 40})`.
+## sim.reset_fight() sets it from the preset every time, so a fight without a scenario always has the default layout. `rev` bumps when it changes (the view rebuilds).
+static var layout_rocks: Array = ROCKS
+static var layout_half_z := HALF
+static var rev := 0
+
+static func set_layout(d: Dictionary) -> void:
+	var rk: Array = d.get("rocks", ROCKS)
+	var hz := float(d.get("half_z", HALF))
+	if str(rk) != str(layout_rocks) or hz != layout_half_z:
+		layout_rocks = rk.duplicate(true)
+		layout_half_z = hz
+		rev += 1
+
+static func rock_rows() -> Array:
+	return layout_rocks
+
 static func rocks() -> Array:
 	var out: Array = []
-	for r in ROCKS:
+	for r in rock_rows():
 		out.append({"pos": Vector2(r[0], r[1]), "r": float(r[2])})
 	return out
 
 ## Is the straight line a-b blocked by a rock?
 static func line_blocked(a: Vector2, b: Vector2) -> bool:
-	for r in ROCKS:
+	for r in rock_rows():
 		var c := Vector2(r[0], r[1])
 		var ab := b - a
 		var l2 := ab.length_squared()
