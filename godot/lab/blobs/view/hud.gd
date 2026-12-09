@@ -208,8 +208,9 @@ func _banner() -> void:
 		var s := "WON in %.1f s" % sim.fight.t if sim.fight.state == "won" else "LOST"
 		s += "   (R restarts, G / B marks this)"
 		var w := _text_w(s, 22)
-		_panel(Rect2(_sz().x * 0.5 - w * 0.5 - 12, 60, w + 24, 36))
-		_text(Vector2(_sz().x * 0.5 - w * 0.5, 86), s, GOOD if sim.fight.state == "won" else Color(1, 0.5, 0.5), 22)
+		var by := _sz().y * 0.66                                    # below the scene's centre: clear of the top panels and the key lines
+		_panel(Rect2(_sz().x * 0.5 - w * 0.5 - 12, by, w + 24, 36))
+		_text(Vector2(_sz().x * 0.5 - w * 0.5, by + 26), s, GOOD if sim.fight.state == "won" else Color(1, 0.5, 0.5), 22)
 
 func _screen(p: Vector3) -> Variant:
 	var cam: Camera3D = lab.cam
@@ -219,13 +220,32 @@ func _screen(p: Vector3) -> Variant:
 
 func _blob_labels() -> void:
 	var sim = lab.sim
-	for b in sim.blobs:
+	var order: Array = sim.blobs.filter(func(x): return x.alive) + sim.blobs.filter(func(x): return not x.alive)       # the living are placed first
+	var placed: Array = []                                         # label boxes already drawn this frame: a later one moves down so none overlap (and none runs into the panels above)
+	for b in order:
 		if b.under and b.team == "foe" and b.alive and sim.tuning.get_i("dig.foe_mound") == 0:
 			continue                                                # a hidden foe: nothing to see
 		var top := Vector3(b.draw_pos.x, b.ground_y + b.z + 1.9 * b.r / 0.6 + 0.45, b.draw_pos.y)
 		var sp = _screen(top)
 		if sp == null:
 			continue
+		var base := Vector2(sp)
+		var found := false
+		for dx in [0.0, -150.0, 150.0]:                                          # the nearest free spot, kept between the top panels and the key lines
+			for dy in [0.0, -28.0, 28.0, -56.0, 56.0, -84.0, 84.0]:
+				var box := Rect2(base.x + dx - 90.0, base.y + dy - 54.0, 180.0, 58.0)
+				var hit := box.position.y < 205.0 or box.end.y > _sz().y - 260.0
+				for q in placed:
+					if box.intersects(q):
+						hit = true
+				if not hit and not found:
+					sp = base + Vector2(dx, dy)
+					found = true
+		if not found:
+			if not b.alive:
+				continue                                              # a fallen blob's label is dropped rather than printed over another
+			sp = base
+		placed.append(Rect2(sp.x - 90.0, sp.y - 54.0, 180.0, 58.0))
 		var w := 70.0
 		var bar := Rect2(sp.x - w * 0.5, sp.y - 12, w, 7)
 		draw_rect(bar, Color(0, 0, 0, 0.7))

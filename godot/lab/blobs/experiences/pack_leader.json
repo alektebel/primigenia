@@ -41,6 +41,7 @@
   "global.pushback_m": 0.4,
   "global.auto_reset_s": 6,
   "global.foe_sprint_gap": 4,
-  "skirmisher.commit_s": 1.5
+  "skirmisher.commit_s": 3.0,
+  "skirmisher.poke_s": 1.0
  }
 }

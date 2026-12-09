@@ -2,21 +2,21 @@ experience   bot       win%    secs dmg taken dmg given   >120s med surv
 duelist      mash         0    14.8       106       276       0     14.9
 duelist      careful    100    28.2        54       303       0     28.1
 duelist      idle         0    22.9       105         0       0     22.9
-brawler      mash        50     8.9       196       195       0      9.1
-brawler      careful      0    18.5       205       108       0     18.3
-brawler      idle         0   116.3       188         0      11    120.6
-hunter       mash        40    24.9       285       165       0     24.5
-hunter       careful     60    16.5       254       171       0     14.6
-hunter       idle         0   124.0       271         0      15    130.0
-pack_leader  mash        35     8.6        98       123       0      8.6
-pack_leader  careful     90    13.4        49        75       0     12.2
-pack_leader  idle         0    57.4       100         0       2     52.2
-jaws         mash        10    14.7       204       171       0     14.5
-jaws         careful     30    13.9       194       156       0     13.8
+brawler      mash        20    15.6       226       308       0     15.8
+brawler      careful      0    20.7       230       246       0     20.4
+brawler      idle         0    39.8       229         0       0     39.0
+hunter       mash        70    19.6       245       231       0     19.0
+hunter       careful     70    14.0       237       200       0     13.3
+hunter       idle         0    38.4       305         0       0     37.7
+pack_leader  mash        35     6.7        99       103       0      6.7
+pack_leader  careful    100     9.8        42        94       0      9.6
+pack_leader  idle         0    35.5       103         0       0     37.7
+jaws         mash        30    11.2       199       170       0     11.6
+jaws         careful     50    13.1       178       164       0     13.0
 jaws         idle         0    42.7       205         0       0     44.1
 
 duelist flags: none
-brawler flags: careful wins 0% (under 20); idle survives 121 s (median, over 60); idle: 11 fights over 120 s; careful is not clearly better than mash (win 0% vs 50%, damage taken 205 vs 196)
-hunter flags: idle survives 130 s (median, over 60); idle: 15 fights over 120 s
-pack_leader flags: idle: 2 fights over 120 s
+brawler flags: careful wins 0% (under 20); careful is not clearly better than mash (win 0% vs 20%, damage taken 230 vs 226)
+hunter flags: careful is not clearly better than mash (win 70% vs 70%, damage taken 237 vs 245)
+pack_leader flags: none
 jaws flags: none

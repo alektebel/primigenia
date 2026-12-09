@@ -74,4 +74,4 @@ func draw(view, sim) -> void:
 func blob_hud(h, sim, b, sp: Vector2) -> void:
 	if b == sim.player and b.alive:
 		var k := k_of(sim, b)
-		h._text(sp + Vector2(40, -12), "x%.2f" % k, h.GOOD if k > 1.0 else h.DIM, h.FS_SMALL + 1)
+		h._text(sp + Vector2(40, 0), "x%.2f" % k, h.GOOD if k > 1.0 else h.DIM, h.FS_SMALL + 1)

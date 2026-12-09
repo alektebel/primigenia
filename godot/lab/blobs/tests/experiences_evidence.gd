@@ -6,6 +6,7 @@ const Bots := preload("res://lab/blobs/tests/exp_bots.gd")
 const DT := 1.0 / 60.0
 var out := ""
 var lab = null
+var need_spread := true
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -48,7 +49,7 @@ func _play(kind: String, until: Callable, max_s: float, seed_value := 1000) -> b
 		if n % 2 == 0:
 			lab._process(DT)
 			await process_frame
-		if until.call():
+		if until.call() and _clear():
 			ok = true
 			break
 	for i in 4:
@@ -58,6 +59,21 @@ func _play(kind: String, until: Callable, max_s: float, seed_value := 1000) -> b
 		lab._process(DT)
 		await process_frame
 	return ok
+
+## No blob label sits under the experience panel (top right), so the still shows the whole fight.
+func _clear() -> bool:
+	var live: Array = lab.sim.blobs.filter(func(b): return b.alive) if need_spread else []
+	for i in live.size():
+		for j in range(i + 1, live.size()):
+			if live[i].pos.distance_to(live[j].pos) < 1.3:              # blobs apart, so their name labels do not stack
+				return false
+	for b in lab.sim.blobs:
+		var sp = lab.cam.unproject_position(Vector3(b.draw_pos.x, 2.0, b.draw_pos.y))
+		if sp.x > 660.0 and sp.y < 380.0:
+			return false
+		if sp.x < 660.0 and sp.y < 215.0:
+			return false
+	return true
 
 func _foes() -> Array:
 	return lab.sim.blobs.filter(func(b): return b.team == "foe" and b.alive)
@@ -95,6 +111,7 @@ func _run() -> void:
 		print("pack_leader rule on screen: ", ok4)
 		await _grab(out + "/still_pack_leader.jpg")
 	if only.is_empty() or "jaws" in only:
+		need_spread = false                                                 # a latched biter is on the foe by definition
 		await _make("x:jaws")
 		var lr = lab.sim.rule("latch")
 		var ok5: bool = await _play("careful", func(): return lr.is_latched(lab.sim.player) and float(_foes()[0].rs.get("thrash", 0.0)) > 0.45, 60.0)
@@ -103,13 +120,13 @@ func _run() -> void:
 	if only.is_empty() or "card" in only:
 		await _make("x:duelist")
 		lab.card_shown = true
-		var f = _foes()[0]
-		f.hp = 0.0
-		f.alive = false
-		await _play("mash", func(): return false, 0.5)
-		lab.sim.step(DT)
+		await _play("careful", func(): return false, 120.0)             # a whole fight, then its card
 		lab._check_card()
-		lab._process(DT)
+		lab.chase.yaw += 0.9                                              # turn the camera so the fallen foe's label is clear of the card
+		lab.chase.view_yaw += 0.9
+		lab.chase.cut()
+		for i in 3:
+			lab._process(DT)
 		await process_frame
 		await _grab(out + "/still_card.jpg")
 	quit()
