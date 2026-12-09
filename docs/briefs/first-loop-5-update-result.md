@@ -50,7 +50,7 @@ None intended beyond the union: main's song duel, species-id, rule cards, ship, 
 
 # SECOND MERGE (main b534bf06) and the follow-ups the coordinator asked for
 
-Commits on the branch: raid ping + song test (a6d... see git log), the merge, `play_test.gd` taken as main's file, nest-test fuzz golden re-recorded, stills.
+Commits on the branch: raid ping + song test (97f65aa2), the merge, `play_test.gd` taken as main's file, nest-test fuzz golden re-recorded, stills.
 
 ## Follow-ups
 1. Sim order kept: nest flee, song hold, raid motion, grazer motion. New C test `fl3_song_over_raid` in `tests/test_nest.c`: raid_setup seed 7, AI on, the first sortie raider is walked to x <= 52, the player stands 12 m beside it (outside its home territory so it is not hostile), song on. Asserted: it is the singer and `cp_stage_song_holds`; over 60 ticks its distance to HOME shrinks by less than 1.5 m (free it would be 12 m or more), the raid stays in `CP_RAID_HOME`, no egg taken, no bond; song off: it is no longer held and in the next 60 ticks it closes at least 6 m on HOME with the raid still HOME (the raid rule takes it again; it does not leave). Passes before and after the second merge (checked with the balance function skipped, see below).
@@ -95,7 +95,7 @@ Multifight: all assertions pass (the 8-fighter tick under 50 us, wind-up rules, 
 
 ### The failing band, left failing, and the lever
 Measured with the process-wide dev knobs in a scratch copy of the balance function (nothing committed), rows 4 / 5 win %: wind-up 3 + bite x1.0 (the old values) 50.5 / 68.5 (reproduces the old table); 6 + x1.0 50.5 / 69.5 (all six FL3 asserts hold: rows 2 and 3 at 50.0 / 70.0); 6 + x1.15 58.0 / 99.5; 6 + x1.3 44.5 / 92.5; 6 + x1.5 95.0 / 100.0; 6 + x1.55 (main) 90.5 / 98.5; 3 + x1.55 0.5 / 23.5. So the wind-up of 6 does no harm to FL3; the bite factor does, and not monotonically (a cliff near 1.57 on main too).
-Smallest lever: `CB_FOE_BITE_DAMAGE` (1.55). At x1.0 all six FL3 rows pass; at x1.3 and x1.15 the rows 0-5 asserts also pass (row 4 44.5 % and 58.0 %), but row 5 minus row 4 is then 48 and 41.5 wins, fine. I did not measure main's pack and faceoff bands at those values, which main tuned at x1.55.
+Smallest lever: `CB_FOE_BITE_DAMAGE` (1.55). At x1.0 all six FL3 rows pass; at x1.3 all six FL3 asserts also pass (row 4 44.5 %, row 5 92.5 %, row 3 76.5 %), but x1.15 misses row 3 by one win (69.5 % = 139, needs 140). I did not measure main's pack and faceoff bands at those values, which main tuned at x1.55.
 The first-loop bot confirms it. Seed 1 and 7 friend_first with wind-up 6 and bite x1.0: seed 1 passes all 69 checks, 0 failures (evolve 5662, hash 911f2b28627467a8); seed 7 breaks the mound and passes except recruit pacing (recruit 5121, band 3000-4800), evolve 6268. With bite x1.3 the player still dies at the seed 7 mound and seed 1 is only at evolve 5060 (below 5400). So the e2e deaths come from the x1.55 bite on the raider guards; x1.0 is the value that restores them, x1.3 does not.
 Expected from this branch to move further: the nest-fight length (CR-1) and mound survival depend on the same knob.
 
