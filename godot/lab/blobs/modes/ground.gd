@@ -26,6 +26,10 @@ var id := ""
 func title() -> String:
 	return "ground (walk 2 / run 6 / sprint 9 m/s)"
 
+## Keys the mode takes from the fight style (see fly.gd). Ground takes none.
+func keys() -> Array:
+	return []
+
 func line(sim, _b) -> String:
 	var v: float = sim.tuning.get_f("global.run_mps")
 	return "GROUND: WASD move, Shift sprint, Alt walk. Run %.0f m/s stops in %.1f m, turn %.1f rad/s (numbers: global.*, ground.turn_speed_k)" % [v, v * v / (2.0 * sim.tuning.get_f("global.brake")), sim.tuning.get_f("global.pivot_rad_s")]

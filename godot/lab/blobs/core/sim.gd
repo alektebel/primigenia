@@ -7,6 +7,7 @@ extends RefCounted
 const Blob := preload("res://lab/blobs/core/blob.gd")
 const Shapes := preload("res://lab/blobs/core/shapes.gd")
 const Arena := preload("res://lab/blobs/core/arena_def.gd")
+const Bonding := preload("res://lab/blobs/core/bonding.gd")
 
 const TICK := 0.1                   # CB_DT: one table tick is 100 ms
 const GUARD_BREAK_S := 0.6          # CB_GUARD_BREAK_STUN 6 ticks
@@ -42,15 +43,18 @@ var player = null
 var player_ctrl := {}               # the player's controls this tick (keys, or a bot), consumed by step()
 var events: Array = []              # {type, ...}: read by the view and the HUD, cleared by clear_events()
 var fight := {"state": "on", "t": 0.0, "since_end": 0.0, "count": 0, "ttk": -1.0}
-var config := {"player_kit": "biter", "player_size": "medium", "foe_kit": "bite_only", "foe_brain": "brawler", "foe_size": "medium", "n_foes": 1, "n_friends": 0, "foe_mode": "ground", "foe_mix": []}
+var config := {"player_kit": "biter", "player_size": "medium", "foe_kit": "bite_only", "foe_brain": "brawler", "foe_size": "medium", "n_foes": 1, "n_friends": 0, "foe_mode": "ground", "foe_mix": [], "n_wild": 0}
 var totals := {"hits_given": 0, "hits_taken": 0}
 var auto_reset := true
 var dt := 1.0 / 60.0                # the step length of the last step() (plug-ins read it)
+var bonding                         # core/bonding.gd: the bonding layer (stage 3)
 
 func _init(d, t, reg) -> void:
 	data = d
 	tuning = t
 	registry = reg
+	bonding = Bonding.new()
+	bonding.sim = self
 
 func seed_it(s: int) -> void:
 	seed_value = s
@@ -83,7 +87,7 @@ func spawn(team: String, kit_id: String, size: String, brain_id: String, at: Vec
 	set_kit(b, kit_id)
 	set_brain(b, brain_id)
 	if team == "foe" and registry != null:
-		b.mode = registry.get_item("modes", str(config.foe_mode))
+		b.mode = registry.get_item("modes", "ground" if b.wild else str(config.foe_mode))   # a wild blob (bonding) always walks
 	blobs.append(b)
 	return b
 
@@ -123,7 +127,7 @@ func set_player_mode(id: String) -> void:
 	if m == null:
 		return
 	for b in blobs:
-		if b.team != "foe":
+		if b.team != "foe" and not b.has_meta("bonded"):      # a friend made by a bond stays on the ground
 			set_mode(b, id)
 	mode = m
 
@@ -134,7 +138,7 @@ func set_foe_mode(id: String) -> void:
 	config.foe_mix = []
 	var i := 0
 	for b in blobs:
-		if b.team == "foe":
+		if b.team == "foe" and not b.has_meta("extra_wild"):
 			set_mode(b, id)
 			var slot: int = i
 			i += 1
@@ -157,6 +161,9 @@ func set_brain(b, brain_id: String) -> void:
 	b.brain_id = brain_id
 	b.brain_mem = {}
 	b.brain = null
+	b.wild = brain_id == "wild"                  # a wild blob is grey-green, wanders, can be bonded (foes/wild.gd)
+	b.passive = b.wild
+	b.yielding = false
 	if brain_id != "" and registry != null:
 		b.brain = registry.get_item("foes", brain_id)
 
@@ -176,12 +183,17 @@ func reset_fight() -> void:
 		var mix: Array = config.foe_mix
 		if i < mix.size():                                  # foes of mixed modes (Shift+I): each has its own mode, kit and brain
 			_give_mode(f, str(mix[i]))
+	for i in int(config.get("n_wild", 0)):                 # extra wild blobs (bonding) next to foes that are in another movement mode
+		var wb = spawn("foe", config.foe_kit, "medium", "wild", Vector2(-9.0 + 4.0 * i, 3.0), PI)
+		wb.name = "wild"
+		wb.set_meta("extra_wild", true)
 	for i in int(config.n_friends):
 		var g = spawn("friend", config.player_kit, "medium", "friend", Vector2(-2.5 - 1.5 * i, -8.0), 0.0)
 		g.name = "friend%d" % (i + 1)
 	if style != null:
 		for b in blobs:
 			style.reset(self, b)
+	bonding.reset()
 	enter_all_modes()
 
 ## Puts a foe in mode `id` with that mode's kit and brain (when it has them).
@@ -194,7 +206,7 @@ func _give_mode(f, id: String) -> void:
 	var br: String = mcall(m, "foe_brain", [], "")
 	if k != "":
 		set_kit(f, k)
-	if br != "":
+	if br != "" and not f.wild:
 		set_brain(f, br)
 
 func add_foe() -> void:
@@ -244,7 +256,7 @@ func _add_one(team: String) -> void:
 
 func apply_foe_config() -> void:
 	for b in blobs:
-		if b.team == "foe":
+		if b.team == "foe" and not b.has_meta("extra_wild"):
 			set_kit(b, config.foe_kit)
 			set_brain(b, config.foe_brain)
 
@@ -259,7 +271,7 @@ func blob_by_id(id: int):
 func enemies_of(b) -> Array:
 	var out: Array = []
 	for o in blobs:
-		if o.alive and o.is_enemy_of(b):
+		if o.alive and o.is_enemy_of(b) and not (o.passive and b.team == "friend"):     # a friend leaves a calm wild blob or a yielding foe alone
 			out.append(o)
 	return out
 
@@ -336,6 +348,7 @@ func step(step_dt: float) -> void:
 			_step_blob(b, dt, ctrl_player)
 	_step_projectiles(dt)
 	_collide(dt)
+	bonding.step(dt)
 	_check_fight(dt)
 
 func _step_blob(b, dt: float, ctrl_player: Dictionary) -> void:
@@ -1024,7 +1037,9 @@ func resolve_hit(att, d, m: Dictionary, dmg_k: float, proj: bool) -> Dictionary:
 			freeze = maxf(freeze, hp_ms / 1000.0)
 		if status_on:
 			_status(att, d, m)
-	events.append({"type": "hit", "att": att.id, "def": d.id, "dmg": dmg, "effect": effect, "move": m.id, "pos": d.pos, "t": time})
+	var hit_ev := {"type": "hit", "att": att.id, "def": d.id, "dmg": dmg, "effect": effect, "move": m.id, "pos": d.pos, "t": time}
+	events.append(hit_ev)
+	bonding.on_hit(hit_ev)                       # a bonding style may take the damage back (play-fight) or the wild blob turns hostile
 	if d.hp <= 0.0 and d.alive:
 		_die(d, att.id)
 	return {"hit": true, "dmg": dmg, "effect": effect}
@@ -1112,13 +1127,12 @@ func _collide(dt: float) -> void:
 func _check_fight(dt: float) -> void:
 	if fight.state == "on":
 		var foes_alive := 0
-		for b in blobs:
-			if b.team == "foe" and b.alive:
-				foes_alive += 1
 		var any_foe := false
 		for b in blobs:
-			if b.team == "foe":
+			if b.team == "foe" and not b.wild:                  # a calm wild blob is not an enemy: the fight is about the others
 				any_foe = true
+				if b.alive:
+					foes_alive += 1
 		if player != null and not player.alive:
 			fight.state = "lost"
 		elif any_foe and foes_alive == 0:

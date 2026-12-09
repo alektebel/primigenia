@@ -1,9 +1,14 @@
-# Blob lab (stage 1)
+# Blob lab (stages 1, 2 and 3 merged: fight styles, movement modes, bonding)
 
 A grey-box lab: red and blue capsules fight under four switchable fight styles with all 15 moves of the game's move table. GDScript only (no C core, no
 `Game` stage, no rig). The owner plays it, marks what feels good, and the picks become a table of timings and ranges. Nothing here is the shipped game.
 
-    godot --path godot -- --blob-lab[=<style>[:<kit>[:<mode>]]]        e.g.  -- --blob-lab=duel:charger
+    godot --path godot -- --blob-lab[=<style>[:<kit>[:<mode>[:<foe_mode>[:<bond>]]]]]        every part optional (an empty part keeps the default)
+    -- --blob-lab=duel:charger                          stage 1: a fight style and a kit
+    -- --blob-lab=melee:biter:fly:ground                stage 2: you fly, the foes stand on the ground
+    -- --blob-lab=melee:biter:ground:dig:song           both: foes dug in, one extra wild blob, the song style on
+    -- --blob-lab=melee:biter:fly::gift                 stage 3: you in fly mode (landed it can bond), foes and the wild blob on the ground, gift style
+    -- --blob-lab=melee:biter:ground:song               the old stage 3 form (a bond style in the 4th place) still works
 
 Press `?` (or `H`) in the lab for the key list. Red = foe, blue = you, green = friend. A blob swells and its attack shape is drawn on the ground in
 yellow while it winds up (an inner fill grows to the outline); the active frames fill the shape; recovery greys the blob. Projectiles are balls.
@@ -11,7 +16,7 @@ yellow while it winds up (an inner fill grows to the outline); the active frames
 ## Layout (one folder per kind, one file per item, the file name is the id)
 
     styles/<id>.gd    a fight style            modes/<id>.gd   a movement mode          foes/<id>.gd   a foe brain (also: friend)
-    bonds/<id>.gd     a bonding style (stage 3, one empty example)
+    bonds/<id>.gd     a bonding style (song mirror gift playfight, base core/bond_base.gd)
     moves/<id>.json   one extra move           kits/<id>.json  one extra kit (4 move ids)
     data/moves.json counters.json kits.json    the game's table (starting values, source line of each row)
     data/tunables/<id>.json                    live-tunable numbers: {"<id>.<name>": {v, min, max, step, note}}
@@ -80,11 +85,33 @@ circle dash projectile (`proj_speed proj_count proj_spread`) guard dodge. Reach 
 
 ### A bonding style (`bonds/<id>.gd`, stage 3)
 
+A bond is tried on a wild blob (grey-green, brain `foes/wild.gd`: wanders, looks at you, mood calm / wary / scared / angry) or on a foe that yielded. Trust 0..100 is shown
+over the blob; at 100 it becomes a friend (the `friend` brain). The style decides how trust moves and when the blob gives up. `core/bonding.gd` (`sim.bonding`) owns the attempt,
+yields, the friend, the food prop and the outcome; the style file is the rules. Keys: `N` cycles off / song / mirror / gift / playfight (the first press also puts a wild blob in the arena),
+`J` starts or stops an attempt with the nearest wild blob, the keys a style claims (`1 2 3 Q E L`) go to it only while it needs them, `E` is a dodge unless food is near. With a bond style on, foes that stand on the ground are wild blobs; foes in another mode (or mixed modes) stay what they are and one extra wild blob walks the ground (a wild blob is always a ground blob).
+Launch straight into one: `--blob-lab=melee:biter:ground::song` (5th part; the old 4th-part form still works).
+
 ```gdscript
-extends RefCounted
-var id := ""
-func title() -> String: return "sing back (empty)"     # stage 3 defines the calls; the registry already loads and lists the file
+extends "res://lab/blobs/core/bond_base.gd"
+# "stand": trust rises while you stand near it.  Numbers in data/tunables/stand.json as "stand.<name>".
+func title() -> String: return "stand: stay near it"
+func line() -> String: return "STAND: stay near the wild blob and trust rises."          # the ONE line on screen, under 170 characters
+func claims(bc, att, key) -> bool: return false          # keys it takes ("1".."9", "q", "e", "l"); att is {} when no attempt runs
+func key(bc, att, w, key, stamp) -> void: pass           # stamp = press time in the attempt clock (bc.now(frac) from the lab)
+func begin(bc, att, w) -> void: pass                     # J pressed: fill att (att.trust, att.t, att.misses exist)
+func update(bc, att, w, dt) -> void:                     # every tick: bc.add_trust(att, +/-n); bc.finish("gave_up", "why") or ("scared" / "hostile" / "bonded")
+    if bc.sim.gap(bc.sim.player, w) < 4.0: bc.add_trust(att, 4.0 * dt)
+func wild_ctrl(bc, att, w, dt): return null             # the wild blob's controls during the attempt (null = its own brain)
+func auto_start(bc, w) -> bool: return false             # start by itself (gift does, near a wild blob)
+func on_hit(bc, att, w, hit) -> bool: return false       # a hit on the wild blob: true = the style takes it, false = it turns hostile
+func on_any_hit(bc, att, hit) -> void: pass              # every hit during the attempt (play-fight takes the damage back here)
+func draw(h, bc, att, w) -> void: pass                   # the panel: h._text(pos, str, col, size), h.draw_rect, h.bar(rect, 0..1, col, mark)
 ```
+`<id>.hostile` (0 / 1, a tunable) decides whether a blob that gives up walks away or turns hostile (`hostile_on_give_up`). Shared numbers: `data/tunables/bond.json` (range, yield switch and
+threshold `bond.yield_on` / `bond.yield_hp`, head start, friend health). Yield: a foe under `bond.yield_hp` of its health, with a bonding style on, stops fighting (ring white, "yield"); `J` bonds it
+at the head start, hitting it finishes it, and after `bond.yield_s` it fights again. The outcome of every attempt is `bc.last = {bond, bonded, seconds, misses, gave_up, turned_hostile, reason, trust}`
+and goes into the marks (`bond`, `bond_outcome`); with a bond style on screen `B` gives the six bond reasons.
+Test bots for the four styles (perfect, idle, wrong) are in `tests/bond_bots.gd`; `tests/bond_probe.gd` prints their times.
 
 ## Numbers
 
@@ -104,3 +131,48 @@ Each blob has its own mode. `M` cycles yours (ground, fly, canopy, dig, swim, cl
 Start with `--blob-lab=style:kit:mode:foemode`. A mode is `modes/<id>.gd` extending `modes/ground.gd`; its numbers are `data/tunables/<id>.json` and show in the `[ ]` list.
 Moves get height and ground rules from a `lab` block in their json (`min_z`, `mode`, `state`, `slope`, `surface`, `swoop`). `python3 tools/lab/blob_marks.py stats` also prints a mode x foe mode x style table.
 Brief: `docs/briefs/blob-lab-modes.md`, result: `docs/briefs/blob-lab-modes-result.md`.
+
+## Merged: the keys by context (the one table; the help page `?` shows the part that is true right now)
+
+Priority: while a bond attempt runs, the keys the bond style claims win. Otherwise a movement mode owns the keys its `keys()` lists (those are the keys its panel line names in some state);
+the fight style uses only the rest. Nothing in stage 1 was moved; no key was changed, the clashes are settled by context.
+
+| Key | What it does | Context rule |
+|---|---|---|
+| WASD, Shift / Ctrl, Alt, mouse, Home | move, sprint, walk, camera | always |
+| F1 F2 F3 F4, Tab | fight style | always |
+| 1 2 3 4 | attack slots | song running: 1 = low note, 2 = high note (3, 4 still attack); mirror running: 1 hop, 2 bow, 3 spin (4 attacks) |
+| Q / E | duel: dodge left / right | canopy: lean (the mode owns Q E, no dodge); mirror running: step left / right (bond wins over both); gift with food at hand: E picks up / drops (Q still leans or dodges) |
+| Space | melee, softlock: dash; jump / take off / climb / stick | fly, canopy, climb own Space (no dash there); ground, dig, swim keep the dash |
+| X | down / dig in and surface / dive and come up / let go / step off | modes only (fly, canopy, dig, swim, climb); no meaning in ground |
+| T, F | target pick, softlock hold | their styles |
+| K, Shift+K, U | your kit, foe kit, custom picker | always |
+| O | foe brain | always (bond: puts `brawler` back for a foe that can yield) |
+| P, Shift+P | add, remove a foe | always |
+| I, Shift+I | add a friend; add a foe in the next mode | always |
+| Z, Shift+Z | foe size, your size | always |
+| M, Shift+M | your mode, the foes' mode | always (with a bond style on, a ground foe mode makes wild blobs; another foe mode adds one wild blob) |
+| C, R | counters on / off, restart | always |
+| N, Shift+N | bond style: off, song, mirror, gift, playfight | always |
+| J | start / stop a bond with the nearest wild blob or a foe that yielded | refused with a one-line reason while you are in the air, dug in, under water, or on a wall or branch (z above 0) |
+| L | song guide: full, auto, ghost, beat lines | song style on |
+| [ ] or PageUp/PageDown, - = or keypad, 0 | pick, change, reset a number | the bond style's numbers first, then `bond.*`, then the modes' and the style's |
+| F5, F9 | save, load the newest pick | always |
+| G, V, Y | mark good, cannot tell, a few words | always |
+| B (then 1..6, Enter) | mark off with reasons | the six bond reasons while a bond style is on, otherwise the fight reasons |
+| ? or H, Esc | help; close it, or quit | always |
+
+What changed in how keys act (not in which key): Space no longer also dashes in fly, canopy and climb (before the merge it did both); a running bond no longer lets a held Q / E lean in canopy;
+the bottom key lines are built from the current context (`hint_lines()` in `blob_lab.gd`): the bond's own lines while it runs, `Space dash` and `Q / E dodge` replaced by what the mode makes them,
+`E` for the gift food when it is at hand.
+
+### Interactions
+
+- **Bonding in a mode.** Landed in fly mode (or on the ground in any mode) a bond starts and runs. In the air, dug in (also digging in or out), under water, on a wall or a branch it does not start and the
+  screen says why in one line (`cannot bond in the air (6 m up): land first`). Taking off, digging in or diving while a bond runs stops it with that reason. The gift style's own start (within 12 m) obeys the same rule.
+- **A foe in another mode can yield.** It comes down to the ground when it yields (a flyer lands, a digger surfaces, a swimmer climbs out, a percher drops off its branch; its mode becomes ground) and then `J` bonds it at the head start.
+- **A friend made by a bond** starts on the ground and stays in ground mode when you change yours (the friend brain does not fly, dig or climb); it follows and fights.
+- **Marks** carry `style`, `kit`, `mode`, `foe_mode`, `bond`, `bond_outcome` and the fight outcome together. `blob_marks.py stats` prints four tables: style x kit, mode x foe mode x style, bond (with bonded / gave up / hostile and mean seconds to bond), and bond x mode x foe mode.
+- **The screen.** The status block ends at 204 px; under it one left column (at most 620 px) holds the bond's one line, its status and its note, so the middle of the screen is free for the blobs. The mode line sits above the key lines.
+  (The stage 2 "mode line does not show in stills" bug: the HUD is an anchored full-screen control and a scene run by a script has had no layout pass, so its `size` was 0 and everything placed from the bottom was drawn off screen.
+  `hud.gd` now lays out against `_sz()`, the viewport size when `size` is 0. The game itself was not affected.)

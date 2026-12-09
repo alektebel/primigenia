@@ -2,6 +2,8 @@ extends Control
 ## The lab's 2D layer: status block (top left), blob labels and bars (projected from the 3D view), key lines (bottom), help page, kit picker, mark
 ## prompts, damage popups. Plain text; nothing animates on a key press (AGENTS.md UI motion). It only reads the lab.
 
+const BondHud := preload("res://lab/blobs/view/bond_hud.gd")
+
 var lab                        # blob_lab.gd
 const Arena := preload("res://lab/blobs/core/arena_def.gd")
 var font: Font
@@ -18,6 +20,11 @@ func _ready() -> void:
 	font = ThemeDB.fallback_font
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+
+## The screen size to lay out against. A scene run by a script (the evidence stills, the tests) has had no layout pass, so `size` is 0 and everything placed
+## from the bottom (the mode line, the key lines) was drawn above the screen: that was the stage 2 "mode line does not show" bug.
+func _sz() -> Vector2:
+	return size if size.x >= 2.0 and size.y >= 2.0 else get_viewport_rect().size
 
 func _text(p: Vector2, s: String, col := WHITE, size := FS) -> void:
 	draw_string(font, p + Vector2(1, 1), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0, 0, 0, 0.8))
@@ -41,6 +48,7 @@ func _draw() -> void:
 	_mode_line()
 	_keys_line()
 	_banner()
+	BondHud.draw(self, lab)
 	match lab.ui:
 		"help": _help_page()
 		"picker": _picker()
@@ -57,7 +65,7 @@ func _status_block() -> void:
 	lines.append(["foe    brain %s   kit %s   x%d   size %s (you %s)%s   friends %d" % [sim.config.foe_brain, sim.config.foe_kit, int(sim.config.n_foes), sim.config.foe_size, sim.config.player_size, "" if int(sim.config.n_foes) > 0 else " (none)", int(sim.config.n_friends)], DIM])
 	lines.append(["counters %s (C)   hit pause %d ms   pushback %.1f m" % ["ON" if sim.counters_on else "off", sim.tuning.get_i("global.hit_pause_ms"), sim.tuning.get_f("global.pushback_m")], DIM])
 	var w := 640.0
-	var h := 22.0 * (lines.size() + 1) + 70.0
+	var h := 22.0 * (lines.size() + 1) + 88.0               # covers the kit slots, the tune lines and the last mark line
 	_panel(Rect2(x - 6, 4, w, h))
 	for l in lines:
 		_text(Vector2(x, y), l[0], l[1])
@@ -111,17 +119,16 @@ func _mode_line() -> void:
 	var words := text.split(" ")
 	var cur := ""
 	for w in words:
-		if _text_w(cur + " " + w, FS_SMALL + 2) > size.x - 60.0 and cur != "":
+		if _text_w(cur + " " + w, FS_SMALL + 2) > _sz().x - 60.0 and cur != "":
 			parts.append(cur)
 			cur = w
 		else:
 			cur = (cur + " " + w) if cur != "" else w
 	parts.append(cur)
-	var klines: int = lab.style.help().size() + 1
-	var kh := 20.0 * (klines + 1) + 10.0
+	var kh: float = 20.0 * float(lab.hint_lines().size()) + 14.0
 	var h := 22.0 * parts.size() + 8.0
-	var y0 := size.y - kh - 6.0 - h - 6.0
-	_panel(Rect2(8, y0, size.x - 16, h))
+	var y0 := _sz().y - kh - 6.0 - h - 6.0
+	_panel(Rect2(8, y0, _sz().x - 16, h))
 	var col := WARN if p.under or p.z > 0.1 else WHITE
 	for i in parts.size():
 		_text(Vector2(16, y0 + 19.0 + 22.0 * float(i)), parts[i], col, FS_SMALL + 2)
@@ -130,16 +137,14 @@ func _num(v: float) -> String:
 	return str(int(v)) if is_equal_approx(v, round(v)) else "%.2f" % v
 
 func _keys_line() -> void:
-	var lines: Array = lab.style.help()
-	var base := "K kit  Shift+K foe kit  O foe brain  P/Shift+P foes  I friend  Z size  M mode (Shift+M foe's)  Space up/jump  X down/dig/dive  Q E lean  C counters  R restart  F5 save  G good  B off  V ?  Y words  H help"
-	var h := 20.0 * (lines.size() + 1) + 10.0
-	var vs := size
+	var lines: Array = lab.hint_lines()
+	var h := 20.0 * lines.size() + 14.0
+	var vs := _sz()
 	_panel(Rect2(8, vs.y - h - 6, vs.x - 16, h))
 	var y := vs.y - h + 14.0
-	for l in lines:
-		_text(Vector2(16, y), str(l), WHITE, FS_SMALL + 1)
+	for i in lines.size():
+		_text(Vector2(16, y), str(lines[i]), WHITE if i < lines.size() - 2 else DIM, FS_SMALL + 1 if i < lines.size() - 2 else FS_SMALL)
 		y += 20.0
-	_text(Vector2(16, y), base, DIM, FS_SMALL)
 
 func _banner() -> void:
 	var sim = lab.sim
@@ -147,8 +152,8 @@ func _banner() -> void:
 		var s := "WON in %.1f s" % sim.fight.t if sim.fight.state == "won" else "LOST"
 		s += "   (R restarts, G / B marks this)"
 		var w := _text_w(s, 22)
-		_panel(Rect2(size.x * 0.5 - w * 0.5 - 12, 60, w + 24, 36))
-		_text(Vector2(size.x * 0.5 - w * 0.5, 86), s, GOOD if sim.fight.state == "won" else Color(1, 0.5, 0.5), 22)
+		_panel(Rect2(_sz().x * 0.5 - w * 0.5 - 12, 60, w + 24, 36))
+		_text(Vector2(_sz().x * 0.5 - w * 0.5, 86), s, GOOD if sim.fight.state == "won" else Color(1, 0.5, 0.5), 22)
 
 func _screen(p: Vector3) -> Variant:
 	var cam: Camera3D = lab.cam
@@ -197,14 +202,14 @@ func _blob_labels() -> void:
 			var st: String = sim.mcall(sim.mode_of(b), "status", [sim, b], "")
 			if st != "":
 				var sw := _text_w(st, FS_SMALL)
-				_text(Vector2(sp.x - sw * 0.5, sp.y + 2), st, Color(0.7, 0.95, 1.0) if b.under else WARN, FS_SMALL)
+				_text(Vector2(sp.x - sw * 0.5, sp.y + 15), st, Color(0.7, 0.95, 1.0) if b.under else WARN, FS_SMALL)
 			if b.z > 0.3 and st == "":
 				var hs := "%.1f m up" % b.z
-				_text(Vector2(sp.x - _text_w(hs, FS_SMALL) * 0.5, sp.y + 2), hs, WARN, FS_SMALL)
+				_text(Vector2(sp.x - _text_w(hs, FS_SMALL) * 0.5, sp.y + 15), hs, WARN, FS_SMALL)
 			var onbr: int = int(b.ms.get("on", -1))
 			if b.ms.has("bal") and onbr >= 0 and not bool(b.ms.get("air", false)):    # the balance bar of a blob on a branch: a marker between the limits
 				var bw := 70.0
-				var by: float = sp.y + 22.0
+				var by: float = sp.y + 26.0
 				draw_rect(Rect2(sp.x - bw * 0.5, by, bw, 6), Color(0, 0, 0, 0.7))
 				var wide: bool = float(Arena.BRANCHES[onbr].w) >= sim.tuning.get_f("canopy.wide_m")
 				var bal := clampf(float(b.ms.bal), -1.0, 1.0)
@@ -224,32 +229,35 @@ func _popups() -> void:
 		_text(sp + Vector2(-10, -30), p.text, col, 18)
 
 func _help_page() -> void:
-	var r := Rect2(size.x * 0.5 - 430, 70, 860, size.y - 160)
-	_panel(Rect2(r.position, r.size))
-	draw_rect(r, Color(0.05, 0.06, 0.1, 0.9))
-	var y := r.position.y + 28.0
-	var x := r.position.x + 18.0
-	var lines: Array = ["BLOB LAB - keys", "",
-		"Move: WASD (camera relative)  Shift/Ctrl sprint  Alt walk   Mouse: right-drag orbit, wheel zoom, middle or Home camera behind",
-		"Style: F1 duel  F2 melee  F3 target  F4 softlock  Tab next    Kit: K next, Shift+K foe kit, U custom picker",
-		"Attacks: 1 2 3 4 (the four slots)   Q / E dodge in duel   Space dash (melee, softlock)   T target (cycle)   F hold lock (softlock)",
-		"Foes: O brain  P add  Shift+P remove  I add friend  Z foe size  C counters on/off  R restart the fight",
-		"Modes: M your movement mode (ground fly canopy dig swim climb), Shift+M the foes' mode (their kit and brain follow). The line above the keys says how to use it.",
-		"  Space = up / jump / take off / stick to a wall     X = down / dig in and surface / dive under water / let go / step off     Q E = lean (canopy balance)",
-		"  fly: run then Space; WASD steers, the blob banks.  canopy: hold Space at the trunk; Q E keep the balance.  dig: X on the brown disc.  swim: X in the pond.  climb: hold Space at the wall.",
-		"Numbers: [ ] (or PageUp/PageDown) pick one,  - = (or keypad - +) change,  0 reset it,  F5 save a pick,  F9 load the newest pick",
-		"Marks: G good  B off (then 1..6 reasons, Enter)  V cannot tell  Y a few words (Enter)",
-		"Other: ? or H this page   Esc closes it (or quits the lab)", "",
-		"What you see: a blob swells and the shape of its attack is drawn on the ground in yellow while it winds up, fills when it can hit,",
-		"greys when it recovers. Projectiles are balls that can be sidestepped. Red = foe, blue = you, green = friend.", "",
-		"The numbers are the game's move table (core/src/combat.c) as starting values; styles add their own (data/tunables/*.json).",
-		"Marks go to user://blob_lab/marks.jsonl, picks to user://blob_lab/picks/. python3 tools/lab/blob_marks.py stats prints the table."]
+	draw_rect(Rect2(Vector2.ZERO, _sz()), Color(0, 0, 0, 0.72))          # the screen behind is dimmed so its text does not show through the page
+	var r := Rect2(_sz().x * 0.5 - 620, 8, 1240, _sz().y - 16)
+	draw_rect(r, Color(0.05, 0.06, 0.1, 1.0))
+	var y := r.position.y + 24.0
+	var x := r.position.x + 16.0
+	var lines: Array = ["BLOB LAB - keys (the same table is in godot/lab/blobs/README.md)",
+		"Move: WASD (camera relative)  Shift/Ctrl sprint  Alt walk.  Camera: right-drag orbit, wheel zoom, middle click or Home behind you",
+		"Style: F1 duel  F2 melee  F3 target  F4 softlock  Tab next.   Kit: K, Shift+K foe kit, U custom picker.   Foes: O brain  P add  Shift+P remove",
+		"  I friend  Shift+I foe in the next mode  Z foe size  Shift+Z your size  C counters  R restart  T target  F hold lock (softlock)",
+		"Attacks: 1 2 3 4 (the kit's slots).  Duel: Q / E dodge.  Melee, softlock: Space dash.   [ ] pick a number, - = change, 0 reset, F5 save, F9 load",
+		"Modes: M yours (ground fly canopy dig swim climb), Shift+M the foes'.  The line above the keys says how to use the mode you are in.",
+		"  A mode that names a key owns it: Space = take off / climb / jump / stick (fly, canopy, climb): then Space is not a dash.  X = down / dig / dive / let go / step off.",
+		"  Q / E = lean in canopy: then they are not the duel dodge.   fly: run, then Space.  canopy: hold Space at the trunk.  dig: X on the brown disc.  swim: X in the pond.",
+		"Bonding: N bond style (off song mirror gift playfight), J start / stop a bond with the nearest wild blob (grey-green) or a foe that yielded.",
+		"  While a bond runs its keys win: song 1 2 (L guide), mirror 1 2 3 Q E, gift E near the food, playfight none.  Before it runs, and for other keys, they do not.",
+		"  You can bond only on the ground: in the air, dug in, under water or on a wall the screen says why.  Fly mode landed is fine.",
+		"Marks: G good  B off (then 1..6, Enter; the reasons are the bond's while a bond style is on)  V cannot tell  Y a few words.  Esc closes this page, or quits.",
+		"", "Right now:"]
+	for l in lab.hint_lines():
+		lines.append("  " + str(l))
+	lines.append("")
+	lines.append("A blob swells and the shape of its attack is drawn on the ground in yellow while it winds up. Red = foe, blue = you, green = friend, grey-green = wild.")
+	lines.append("Marks go to user://blob_lab/marks.jsonl. python3 tools/lab/blob_marks.py stats prints the tables.")
 	for i in lines.size():
-		_text(Vector2(x, y), str(lines[i]), WHITE if i == 0 else DIM, FS + 2 if i == 0 else FS_SMALL + 1)
-		y += 21.0
+		_text(Vector2(x, y), str(lines[i]), WHITE if i == 0 else (GOOD if str(lines[i]) == "Right now:" else DIM), FS + 2 if i == 0 else FS_SMALL)
+		y += 19.0
 
 func _picker() -> void:
-	var r := Rect2(size.x * 0.5 - 300, 90, 600, 470)
+	var r := Rect2(_sz().x * 0.5 - 300, 90, 600, 470)
 	draw_rect(r, Color(0.05, 0.06, 0.1, 0.92))
 	var x := r.position.x + 16.0
 	var y := r.position.y + 26.0
@@ -270,13 +278,13 @@ func _picker() -> void:
 		y += 19.0
 
 func _reasons() -> void:
-	var r := Rect2(size.x * 0.5 - 330, size.y * 0.5 - 70, 660, 130)
+	var r := Rect2(_sz().x * 0.5 - 330, _sz().y * 0.5 - 70, 660, 130)
 	draw_rect(r, Color(0.05, 0.06, 0.1, 0.92))
 	var x := r.position.x + 14.0
 	var y := r.position.y + 26.0
 	_text(Vector2(x, y), "OFF - why?  press the numbers, then Enter  (Esc cancels)", WHITE)
 	y += 30.0
-	var why: Array = lab.marks.WHY
+	var why: Array = lab.why_list()
 	var line := ""
 	for i in why.size():
 		var on: bool = (i + 1) in lab.why_sel
@@ -288,7 +296,7 @@ func _reasons() -> void:
 	_text(Vector2(x, y), line, WHITE, FS_SMALL + 1)
 
 func _text_entry() -> void:
-	var r := Rect2(size.x * 0.5 - 330, size.y * 0.5 - 50, 660, 90)
+	var r := Rect2(_sz().x * 0.5 - 330, _sz().y * 0.5 - 50, 660, 90)
 	draw_rect(r, Color(0.05, 0.06, 0.1, 0.92))
 	_text(r.position + Vector2(14, 26), "A FEW WORDS (Enter saves, Esc cancels):", WHITE)
 	_text(r.position + Vector2(14, 58), lab.text_buf + "_", WARN, FS + 2)

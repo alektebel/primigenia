@@ -20,6 +20,10 @@ func state_of(b) -> String:
 func dash_ok(_sim, b) -> bool:
 	return not b.under
 
+## The keys this mode's panel line names in some state: they are the mode's, not the fight style's (Space dash, Q / E dodge), in every state of the mode.
+func keys() -> Array:
+	return ["X"]
+
 func line(sim, b) -> String:
 	match state_of(b):
 		"in":

@@ -1,0 +1,16 @@
+{
+ "playfight.damage_k": {"v": 0.0, "min": 0.0, "max": 0.3, "step": 0.05, "note": "brief: real damage off (0) or tiny (0.05..0.3 of the move's damage); both sides"},
+ "playfight.period_s": {"v": 1.5, "min": 0.8, "max": 3.0, "step": 0.1, "note": "starting value: its rhythm, one light attack this often while it engages"},
+ "playfight.match_s":  {"v": 0.7, "min": 0.2, "max": 1.5, "step": 0.1, "note": "starting value: your hit counts as a trade within this long after its attack starts"},
+ "playfight.trade_trust": {"v": 10, "min": 1, "max": 40, "step": 1, "note": "starting value: trust per matched trade"},
+ "playfight.hard_dmg": {"v": 16.0, "min": 5.0, "max": 40.0, "step": 1.0, "note": "starting value: a move with at least this damage is too hard (bite and claw are 11, tail 17, charge 30)"},
+ "playfight.hard_trust": {"v": 15, "min": 0, "max": 50, "step": 1, "note": "starting value: trust lost per too-hard hit"},
+ "playfight.often_n":  {"v": 4, "min": 2, "max": 10, "step": 1, "note": "starting value: this many hits inside often_s is too often"},
+ "playfight.often_s":  {"v": 2.5, "min": 1.0, "max": 8.0, "step": 0.5, "note": "starting value: the window of too-often"},
+ "playfight.often_trust": {"v": 10, "min": 0, "max": 50, "step": 1, "note": "starting value: trust lost per hit beyond often_n"},
+ "playfight.backoff_s": {"v": 4.0, "min": 0.0, "max": 15.0, "step": 0.5, "note": "starting value: trust per second while you keep your distance (over 4 m) as it backs off"},
+ "playfight.chase_s":  {"v": 5.0, "min": 0.0, "max": 15.0, "step": 0.5, "note": "starting value: trust per second while you chase it (closing in, near) as it runs"},
+ "playfight.push_trust": {"v": 8, "min": 0, "max": 40, "step": 1, "note": "starting value: trust lost for hitting it while it backs off or runs"},
+ "playfight.ignore_s": {"v": 3.0, "min": 0.0, "max": 15.0, "step": 0.5, "note": "starting value: trust lost per second after you ignored it for 8 s"},
+ "playfight.hostile":  {"v": 1, "min": 0, "max": 1, "step": 1, "note": "1 = a blob that gives up (trust 0 from hard hits) turns hostile instead of walking away"}
+}

@@ -30,6 +30,8 @@ const TESTS := [
 	"res://devtools/tests/test_song_world.gd",
 	"res://lab/blobs/tests/test_blob_lab.gd",
 	"res://lab/blobs/tests/test_blob_lab_modes.gd",
+	"res://lab/blobs/tests/test_blob_bonds.gd",
+	"res://lab/blobs/tests/test_blob_lab_merged.gd",
 	"res://devtools/arena/tests/test_arena.gd",
 	"res://devtools/arena/tests/test_matrix.gd",
 	"res://devtools/arena/tests/test_gallery.gd",

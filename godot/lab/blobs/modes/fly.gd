@@ -18,6 +18,10 @@ func foe_brain() -> String:
 func aloft(b) -> bool:
 	return bool(b.ms.get("fly", false))
 
+## The keys this mode's panel line names in some state: they are the mode's, not the fight style's (Space dash, Q / E dodge), in every state of the mode.
+func keys() -> Array:
+	return ["Space","X"]
+
 func line(sim, b) -> String:
 	if aloft(b):
 		return "FLY  %.1f m up, %.0f m/s, bank %d deg.  WASD steer (bigger turns when fast), Space climb, X descend, Shift fast, Alt slow.  Dive from 2 m+ (kit flyer: 1 dive, 2 swoop_grab)" % [b.z, float(b.ms.get("speed", 0.0)), int(round(rad_to_deg(b.bank)))]

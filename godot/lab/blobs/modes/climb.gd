@@ -18,6 +18,10 @@ func on_wall(b) -> bool:
 func dash_ok(_sim, b) -> bool:
 	return not on_wall(b)
 
+## The keys this mode's panel line names in some state: they are the mode's, not the fight style's (Space dash, Q / E dodge), in every state of the mode.
+func keys() -> Array:
+	return ["Space","X"]
+
 func line(sim, b) -> String:
 	if on_wall(b):
 		return "CLIMB  on the wall, %.1f m up: W up, S down, A / D along, X lets go. 1 leap_off pounces away from the wall (more damage from higher)" % b.z

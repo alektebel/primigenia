@@ -16,6 +16,10 @@ func foe_brain() -> String:
 func dash_ok(_sim, b) -> bool:
 	return not Arena.in_water(b.pos)
 
+## The keys this mode's panel line names in some state: they are the mode's, not the fight style's (Space dash, Q / E dodge), in every state of the mode.
+func keys() -> Array:
+	return ["X"]
+
 func line(sim, b) -> String:
 	if b.under:
 		return "SWIM  UNDER WATER %.1f s: unseen, only a stomp hits you. X comes up. 1 lunge_from_water (from near the shore)" % float(b.ms.get("dive_t", 0.0))

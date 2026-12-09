@@ -27,6 +27,10 @@ func branch_of(b) -> int:
 func is_air(b) -> bool:
 	return bool(b.ms.get("air", false))
 
+## The keys this mode's panel line names in some state: they are the mode's, not the fight style's (Space dash, Q / E dodge), in every state of the mode.
+func keys() -> Array:
+	return ["Space","X","Q","E"]
+
 func line(sim, b) -> String:
 	var on := branch_of(b)
 	if is_air(b):

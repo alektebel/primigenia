@@ -77,6 +77,14 @@ var flash := 0.0             # white flash on a hit
 var msg := ""                # short reason shown over the blob ("no stamina", "out of range")
 var msg_t := 0.0
 
+# bonding (stage 3): a wild blob is a "foe" blob that does not fight until it turns hostile
+var wild := false            # grey-green, wanders, can be bonded
+var passive := false         # not an enemy of friends, not attacked by their brains: wild and calm, or yielding
+var yielding := false        # a foe that stopped fighting under the yield health threshold
+var mood := ""               # wild blobs: calm | wary | scared | angry (shown as a ring and one word)
+var lift := 0.0              # visual only: metres the body is raised (a hop)
+var squash := 1.0            # visual only: height factor of the body (a bow, a throat pulse)
+
 # stats of the current fight
 var dmg_dealt := 0.0
 var hits_given := 0
@@ -105,6 +113,8 @@ func is_enemy_of(o) -> bool:
 	return (team == "foe") != (o.team == "foe")
 
 func color() -> Color:
+	if wild and team == "foe":
+		return Color(0.55, 0.64, 0.5)
 	match team:
 		"player": return Color(0.25, 0.45, 0.95)
 		"friend": return Color(0.3, 0.8, 0.4)

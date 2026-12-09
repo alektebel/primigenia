@@ -12,6 +12,8 @@ const Hud := preload("res://lab/blobs/view/hud.gd")
 const ChaseCamera := preload("res://game/player/chase_camera.gd")
 const CameraSettings := preload("res://game/player/camera_settings.gd")
 const PlayerInput := preload("res://game/player/player_input.gd")
+const BondView := preload("res://lab/blobs/view/bond_view.gd")
+const BondAudio := preload("res://lab/blobs/view/bond_audio.gd")
 
 var sim
 var data
@@ -20,6 +22,8 @@ var registry
 var marks
 var view
 var hud
+var bond_view
+var bond_audio
 var cam: Camera3D
 var chase
 var pin
@@ -53,7 +57,12 @@ func _ready() -> void:
 	var style_id: String = parts[0] if parts.size() > 0 and parts[0] != "" else "melee"
 	var kit_id: String = parts[1] if parts.size() > 1 and parts[1] != "" else "biter"
 	var mode_id: String = parts[2] if parts.size() > 2 and parts[2] != "" else "ground"
-	var made := Factory.make(style_id, kit_id, mode_id, int(Time.get_ticks_msec()) % 100000 + 1)
+	var foe_mode_id: String = parts[3] if parts.size() > 3 else ""                  # 4th part: the foes' mode (stage 2)
+	var bond_id: String = parts[4] if parts.size() > 4 else ""                      # 5th part: a bonding style (song mirror gift playfight), with a wild blob
+	if bond_id == "" and foe_mode_id in ["song", "mirror", "gift", "playfight"]:     # --blob-lab=melee:biter:ground:song (the stage 3 form) still works
+		bond_id = foe_mode_id
+		foe_mode_id = ""
+	var made := Factory.make(style_id, kit_id, mode_id, int(Time.get_ticks_msec()) % 100000 + 1, "bite_only", "wild" if bond_id != "" else "brawler")
 	sim = made.sim
 	data = made.data
 	tuning = made.tuning
@@ -66,9 +75,13 @@ func _ready() -> void:
 	if parts.size() > 2 and parts[1] == "" and mkit != "":
 		sim.set_kit(sim.player, mkit)
 		sim.config.player_kit = mkit
-	if parts.size() > 3 and parts[3] != "" and registry.get_item("modes", parts[3]) != null:      # --blob-lab=style:kit:mode:foemode
-		_apply_foe_mode(parts[3])
 	style = sim.style
+	if bond_id != "":
+		sim.bonding.set_style(bond_id)
+	if foe_mode_id != "" and registry.get_item("modes", foe_mode_id) != null:        # --blob-lab=style:kit:mode:foemode:bond
+		_apply_foe_mode(foe_mode_id)
+	elif bond_id != "":
+		_sync_wild()
 	marks = Marks.new()
 	marks.build = _build_id()
 	if headless:
@@ -78,6 +91,13 @@ func _ready() -> void:
 	view.name = "View"
 	add_child(view)
 	view.build(sim)
+	bond_view = BondView.new()
+	bond_view.name = "BondView"
+	add_child(bond_view)
+	bond_view.build(self)
+	bond_audio = BondAudio.new()
+	bond_audio.name = "BondAudio"
+	add_child(bond_audio)
 	cam = Camera3D.new()
 	cam.name = "Camera"
 	cam.current = true
@@ -110,6 +130,37 @@ func _build_id() -> String:
 func style_label() -> String:
 	return "%s - %s" % [style.id, style.title()]
 
+## True when the movement mode of your blob owns `key` ("Space", "X", "Q", "E"): its panel line names it, so the fight style does not use it.
+func mode_names(key: String) -> bool:
+	return key in sim.mcall(sim.mode_of(sim.player), "keys", [], [])
+
+## The key lines at the bottom of the screen: only keys that are true right now. While a bond attempt runs its own keys come first (they win over the
+## attack keys, Q / E and the gift E); a mode that owns Space or Q / E (mode_names) takes the dash and the dodge off the style's lines.
+func hint_lines() -> Array:
+	var out: Array = []
+	var bs = sim.bonding.style()
+	var running: bool = bs != null and not sim.bonding.att.is_empty()
+	var lines: Array = style.help()
+	if running:
+		out.append_array(bs.help())
+		if not lines.is_empty():
+			out.append("Not named above: " + str(lines[0]))
+	else:
+		for l in lines:
+			var t := str(l)
+			if mode_names("Space"):
+				t = t.replace("Space dash (cooldown, no invulnerability unless tuned)", "Space is the mode's key here (no dash)").replace("Space dash", "Space (the mode's key, no dash)")
+			if mode_names("Q"):
+				t = t.replace("Q / E dodge left / right of the foe line", "Q / E lean (the mode's keys, no dodge)")
+			out.append(t)
+		if bs != null and sim.bonding.claims_key("e"):
+			out.append("E: pick up / drop the gift food (the bond's key, not a dodge or lean)")
+		if bs != null and sim.bonding.style_id == "song":
+			out.append("L: song guide.  1 and 2 are the notes once a bond runs (J); until then they attack")
+	out.append("K kit  Shift+K foe kit  O foe brain  P/Shift+P foes  I friend  Shift+I foe in next mode  Z foe size (Shift+Z yours)  M mode  Shift+M foes' mode  C counters  R restart")
+	out.append("N bond style  J bond  F5 save pick  G good  B off  V cannot tell  Y words  ? help")
+	return out
+
 func mode_label() -> String:
 	return "%s" % sim.mode.title()
 
@@ -118,7 +169,15 @@ func tune_keys() -> Array:
 	var p = sim.player
 	if p != null and last_slot < p.kit.size():
 		mid = str(p.kit[last_slot])
-	return tuning.keys_for(style.id, mid, [sim.mode.id, str(sim.config.foe_mode), str(sim.config.foe_brain)])
+	var keys: Array = tuning.keys_for(style.id, mid, [sim.mode.id, str(sim.config.foe_mode), str(sim.config.foe_brain)])
+	if sim.bonding.style_id != "":                       # the bonding style's numbers come first, then the shared bond.* ones
+		var extra: Array = []
+		for pre in [sim.bonding.style_id + ".", "bond."]:
+			for k in data.tunable_order:
+				if k.begins_with(pre):
+					extra.append(k)
+		keys = extra + keys
+	return keys
 
 func tune_key() -> String:
 	var k := tune_keys()
@@ -190,6 +249,7 @@ func _add_foe_next_mode() -> void:
 	var ids: Array = _mode_ids()
 	var mix: Array = sim.config.foe_mix
 	var last: String = str(mix[-1]) if not mix.is_empty() else str(sim.config.foe_mode)
+	sim.config.n_wild = 1 if sim.bonding.style_id != "" else 0
 	sim.add_foe_in(ids[posmod(ids.find(last) + 1, ids.size())])
 	_combo_changed()
 	last_mark = "foes: " + ", ".join(sim.config.foe_mix)
@@ -217,8 +277,22 @@ func _apply_foe_mode(id: String) -> void:
 		sim.config.foe_kit = mk
 	sim.config.foe_brain = mb if mb != "" else ("brawler" if sim.config.foe_brain in ["flyer", "burrower", "percher"] else sim.config.foe_brain)
 	sim.apply_foe_config()
-	sim.reset_fight()
+	_sync_wild()
 	last_mark = "foe mode: %s" % id
+
+## With a bonding style on: foes that stand on the ground are wild blobs (stage 3); foes in another mode (or mixed modes) stay what they are and one extra
+## wild blob walks the ground beside them. Always restarts the fight.
+func _sync_wild() -> void:
+	var on: bool = sim.bonding.style_id != ""
+	var ground: bool = str(sim.config.foe_mode) == "ground" and (sim.config.foe_mix as Array).is_empty()
+	sim.config.n_wild = 1 if (on and not ground) else 0
+	if on and ground:
+		sim.config.foe_brain = "wild"
+		sim.apply_foe_config()
+	elif sim.config.foe_brain == "wild":
+		sim.config.foe_brain = "brawler"
+		sim.apply_foe_config()
+	sim.reset_fight()
 
 func cycle_size(player := false) -> void:
 	var sizes := ["small", "medium", "large"]
@@ -233,12 +307,18 @@ func _combo_changed() -> void:
 func combo_ctx() -> Dictionary:
 	return {"style": style.id, "kit": sim.config.player_kit, "foe_kit": sim.config.foe_kit, "foe_brain": sim.config.foe_brain, "mode": sim.mode.id, "foe_mode": str(sim.config.foe_mode) if (sim.config.foe_mix as Array).is_empty() else "+".join(sim.config.foe_mix),
 			"n_foes": int(sim.config.n_foes), "seconds_played": snappedf(sim.time - combo_t0, 0.1), "numbers_changed": tuning.over.duplicate(),
-			"outcome": sim.outcome(), "counters": sim.counters_on, "seed": sim.seed_value}
+			"outcome": sim.outcome(), "counters": sim.counters_on, "seed": sim.seed_value,
+			"bond": sim.bonding.style_id, "bond_outcome": sim.bonding.last.duplicate()}
+
+## The reasons of B: the bond ones while a bonding style is on screen.
+func why_list() -> Array:
+	return marks.WHY_BOND if sim.bonding.style_id != "" else marks.WHY
 
 func mark(verdict: String, why: Array = [], text: String = "") -> void:
 	var names: Array = []
+	var list := why_list()
 	for i in why:
-		names.append(marks.WHY[int(i) - 1])
+		names.append(list[int(i) - 1])
 	if marks.write(combo_ctx(), verdict, names, text):
 		last_mark = "marked %s%s" % [verdict, (" (" + ", ".join(names) + ")") if not names.is_empty() else ""]
 	else:
@@ -293,6 +373,9 @@ func _physics_process(dt: float) -> void:
 				txt += " " + str(e.effect)
 			var col := Color(1, 0.55, 0.45) if att != null and att.team == "foe" else Color(0.6, 0.85, 1.0)
 			popups.append({"text": txt, "pos": e.pos, "age": 0.0, "color": col})
+	for e in sim.events:
+		if e.type == "sound" and bond_audio != null:
+			bond_audio.play(e)
 	sim.clear_events()
 	if sim.fight.count != _seen_fight:
 		_seen_fight = sim.fight.count
@@ -319,7 +402,9 @@ func _read_controls() -> Dictionary:
 	ctrl.hold = Input.is_physical_key_pressed(KEY_F)
 	ctrl.up = Input.is_physical_key_pressed(KEY_SPACE)                 # mode keys: Space up / jump, X down / dig / dive, Q E lean
 	ctrl.down = Input.is_physical_key_pressed(KEY_X)
-	ctrl.lean = (1.0 if Input.is_physical_key_pressed(KEY_E) else 0.0) - (1.0 if Input.is_physical_key_pressed(KEY_Q) else 0.0)
+	var lean_e: bool = Input.is_physical_key_pressed(KEY_E) and not sim.bonding.claims_key("e")      # a key the bond is using is not also a lean
+	var lean_q: bool = Input.is_physical_key_pressed(KEY_Q) and not sim.bonding.claims_key("q")
+	ctrl.lean = (1.0 if lean_e else 0.0) - (1.0 if lean_q else 0.0)
 	return ctrl
 
 func _process(dt: float) -> void:
@@ -329,6 +414,7 @@ func _process(dt: float) -> void:
 	_interpolate()
 	_camera_update(dt)
 	view.sync()
+	bond_view.sync()
 	frame_ms.append(float(Time.get_ticks_usec() - t0) / 1000.0)
 	if frame_ms.size() > 600:
 		frame_ms.pop_front()
@@ -487,7 +573,12 @@ func _lab_key(k: InputEventKey) -> bool:
 	if k.keycode == KEY_QUESTION or c == KEY_H:
 		ui = "help"
 		return true
+	var bk := _bond_key_name(k)
+	if bk != "" and sim.bonding.on_key(bk, sim.bonding.now(Engine.get_physics_interpolation_fraction())):
+		return true                                  # a key the bonding style is using right now (1 2 Q E L ...): it does not reach the fight
 	match c:
+		KEY_N: cycle_bond(-1 if shift else 1); return true
+		KEY_J: toggle_bond(); return true
 		KEY_F1: set_style(Factory.STYLE_ORDER[0]); return true
 		KEY_F2: set_style(Factory.STYLE_ORDER[1]); return true
 		KEY_F3: set_style(Factory.STYLE_ORDER[2]); return true
@@ -522,14 +613,18 @@ func _lab_key(k: InputEventKey) -> bool:
 		KEY_ESCAPE: get_tree().quit(); return true
 		KEY_HOME: _reset_cam(); return true
 		KEY_T: edges["cycle_target"] = true; return true
-		KEY_SPACE: edges["dash"] = true; edges["jump"] = true; return true
+		KEY_SPACE:
+			if not mode_names("Space"):                      # a mode that uses Space (take off, climb, jump, stick) takes it from the style's dash
+				edges["dash"] = true
+			edges["jump"] = true
+			return true
 		KEY_X: edges["act"] = true; return true
 		KEY_Q:
-			if not sim.mcall(sim.mode_of(sim.player), "lean_keys", [], false):
+			if not mode_names("Q"):
 				edges["dodge"] = -1
 			return true
 		KEY_E:
-			if not sim.mcall(sim.mode_of(sim.player), "lean_keys", [], false):
+			if not mode_names("E"):
 				edges["dodge"] = 1
 			return true
 		KEY_0: _tune_reset(); return true
@@ -556,6 +651,34 @@ func _lab_key(k: InputEventKey) -> bool:
 		fire_buf_t = 0.2
 		return true
 	return false
+
+func _bond_key_name(k: InputEventKey) -> String:
+	var d := _digit(k)
+	if d >= 1:
+		return str(d)
+	match k.physical_keycode:
+		KEY_Q: return "q"
+		KEY_E: return "e"
+		KEY_L: return "l"
+	return ""
+
+## N: off, then each bonding style. The first press also puts wild blobs in the arena (foe brain wild) and restarts the fight.
+func cycle_bond(dir: int) -> void:
+	var was: String = sim.bonding.style_id
+	var id: String = sim.bonding.cycle(dir)
+	if id != "" and (was == "" or sim.bonding.wild_blobs().is_empty()):
+		_sync_wild()
+	elif id == "":
+		sim.config.n_wild = 0
+	_combo_changed()
+	last_mark = "bond: %s" % (id if id != "" else "off")
+
+## J: start a bonding attempt with the nearest wild blob, or stop the one that runs.
+func toggle_bond() -> void:
+	if not sim.bonding.att.is_empty():
+		sim.bonding.stop()
+	else:
+		sim.bonding.start()
 
 func _tune_pick(dir: int) -> void:
 	var keys := tune_keys()

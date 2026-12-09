@@ -1,0 +1,15 @@
+{
+ "gift.comfort_far":  {"v": 8.0, "min": 3.0, "max": 14.0, "step": 0.5, "note": "starting value: the distance it keeps from you at trust 0 (centre to centre)"},
+ "gift.comfort_near": {"v": 2.5, "min": 1.0, "max": 6.0, "step": 0.5, "note": "starting value: the distance it keeps at trust 100"},
+ "gift.calm_mps":     {"v": 2.5, "min": 0.5, "max": 6.0, "step": 0.25, "note": "starting value: walking in faster than this near it scares it (walk is 2 m/s, run 6)"},
+ "gift.zone_k":       {"v": 1.5, "min": 1.0, "max": 3.0, "step": 0.1, "note": "starting value: rules (fast, head-on, sprint) apply inside comfort x this"},
+ "gift.scare_s":      {"v": 12.0, "min": 0.0, "max": 40.0, "step": 1.0, "note": "starting value: trust lost per second while you rush or face it head-on inside the zone"},
+ "gift.sprint_trust": {"v": 20, "min": 0, "max": 60, "step": 5, "note": "starting value: trust lost each time you sprint inside the zone (once per 1.5 s)"},
+ "gift.calm_s":       {"v": 8.0, "min": 0.5, "max": 20.0, "step": 0.5, "note": "starting value: trust gained per second while you stand side-on near the comfort distance"},
+ "gift.wait_cap":     {"v": 40, "min": 0, "max": 90, "step": 5, "note": "starting value: waiting alone never takes trust above this; gifts do the rest"},
+ "gift.gift_trust":   {"v": 35, "min": 5, "max": 60, "step": 5, "note": "brief: two or three gifts bond (40 waiting + 35 + 35 = 110; with no waiting it takes 3 gifts: 105)"},
+ "gift.back_off_m":   {"v": 4.0, "min": 1.0, "max": 8.0, "step": 0.5, "note": "starting value: it takes the food only when you are this far from it"},
+ "gift.near_m":       {"v": 6.0, "min": 2.0, "max": 12.0, "step": 0.5, "note": "starting value: a dropped food counts as a gift when it lands this close to the blob"},
+ "gift.idle_s":       {"v": 30.0, "min": 5.0, "max": 120.0, "step": 5.0, "note": "starting value: it gives up when nothing has raised its trust for this long"},
+ "gift.hostile":      {"v": 0, "min": 0, "max": 1, "step": 1, "note": "1 = a blob that gives up turns hostile instead of walking away"}
+}
