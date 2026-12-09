@@ -8,6 +8,7 @@ const Blob := preload("res://lab/blobs/core/blob.gd")
 const Shapes := preload("res://lab/blobs/core/shapes.gd")
 const Arena := preload("res://lab/blobs/core/arena_def.gd")
 const Bonding := preload("res://lab/blobs/core/bonding.gd")
+const FightStats := preload("res://lab/blobs/core/fight_stats.gd")
 
 const TICK := 0.1                   # CB_DT: one table tick is 100 ms
 const GUARD_BREAK_S := 0.6          # CB_GUARD_BREAK_STUN 6 ticks
@@ -43,11 +44,18 @@ var player = null
 var player_ctrl := {}               # the player's controls this tick (keys, or a bot), consumed by step()
 var events: Array = []              # {type, ...}: read by the view and the HUD, cleared by clear_events()
 var fight := {"state": "on", "t": 0.0, "since_end": 0.0, "count": 0, "ttk": -1.0}
-var config := {"player_kit": "biter", "player_size": "medium", "foe_kit": "bite_only", "foe_brain": "brawler", "foe_size": "medium", "n_foes": 1, "n_friends": 0, "foe_mode": "ground", "foe_mix": [], "n_wild": 0}
+var config := {"player_kit": "biter", "player_size": "medium", "foe_kit": "bite_only", "foe_brain": "brawler", "foe_size": "medium", "n_foes": 1, "n_friends": 0, "foe_mode": "ground", "foe_mix": [], "n_wild": 0, "foe_list": []}
 var totals := {"hits_given": 0, "hits_taken": 0}
 var auto_reset := true
 var dt := 1.0 / 60.0                # the step length of the last step() (plug-ins read it)
 var bonding                         # core/bonding.gd: the bonding layer (stage 3)
+var rules: Array = []               # the experience rules switched on (rules/<id>.gd instances, in the order of the preset)
+var exp_id := ""                    # the experience on screen ("" none)
+var stats = FightStats.new()        # the numbers of this fight (result card)
+var last_card := {}                 # the card of the last finished fight
+var card_seq := 0                   # bumps when a card is made
+var hit_tags: Array = []            # words the rules put on the damage number of the hit being resolved
+var call_state := {"mode": "free", "target": -1, "until": 0.0}      # the call rule: friends obey it (foes/friend.gd)
 
 func _init(d, t, reg) -> void:
 	data = d
@@ -73,7 +81,7 @@ func spawn(team: String, kit_id: String, size: String, brain_id: String, at: Vec
 	b.size = size
 	b.r = radius_of(size)
 	b.size_k = sqrt(b.r / radius_of("medium"))
-	b.hp_max = tuning.get_f("global.hp_medium") * float(SIZE_HP.get(size, 1.0))
+	b.hp_max = tuning.get_f("global.hp_medium") * float(SIZE_HP.get(size, 1.0)) * (tuning.get_f("global.foe_hp_k") if team == "foe" and brain_id != "wild" else 1.0)
 	b.hp = b.hp_max
 	b.stamina = 100.0
 	b.pos = at
@@ -178,7 +186,9 @@ func reset_fight() -> void:
 	player = spawn("player", config.player_kit, config.player_size, "", Vector2(0, -7), 0.0)
 	for i in int(config.n_foes):
 		var a := (float(i) - float(int(config.n_foes) - 1) * 0.5) * 0.9
-		var f = spawn("foe", config.foe_kit, config.foe_size, config.foe_brain, Vector2(sin(a), cos(a)) * 7.0 + Vector2(0, 0), PI)
+		var fl: Array = config.get("foe_list", [])
+		var fe: Dictionary = fl[i] if i < fl.size() else {}                 # a preset's own foe: brain, kit, size
+		var f = spawn("foe", str(fe.get("kit", config.foe_kit)), str(fe.get("size", config.foe_size)), str(fe.get("brain", config.foe_brain)), Vector2(sin(a), cos(a)) * 7.0 + Vector2(0, 0), PI)
 		f.name = "foe%d" % (i + 1)
 		var mix: Array = config.foe_mix
 		if i < mix.size():                                  # foes of mixed modes (Shift+I): each has its own mode, kit and brain
@@ -195,6 +205,10 @@ func reset_fight() -> void:
 			style.reset(self, b)
 	bonding.reset()
 	enter_all_modes()
+	call_state = {"mode": "free", "target": -1, "until": 0.0}
+	stats.start()
+	for r in rules:
+		r.reset(self)
 
 ## Puts a foe in mode `id` with that mode's kit and brain (when it has them).
 func _give_mode(f, id: String) -> void:
@@ -255,6 +269,7 @@ func _add_one(team: String) -> void:
 	mcall(mode_of(nb), "enter", [self, nb])
 
 func apply_foe_config() -> void:
+	config.foe_list = []                                  # K / O / Z by hand: every foe is alike again
 	for b in blobs:
 		if b.team == "foe" and not b.has_meta("extra_wild"):
 			set_kit(b, config.foe_kit)
@@ -318,6 +333,30 @@ func is_self_move(id: String) -> bool:
 func clear_events() -> void:
 	events.clear()
 
+# ---- experience rules ---------------------------------------------------------------------------------------------
+
+## The rules that are switched on (in the preset and `<id>.on` = 1).
+func rules_on() -> Array:
+	var out: Array = []
+	for r in rules:
+		if tuning.get_i(r.id + ".on") == 1:
+			out.append(r)
+	return out
+
+func rule(id: String):
+	for r in rules:
+		if r.id == id:
+			return r
+	return null
+
+func rule_counters() -> Dictionary:
+	var out := {}
+	for r in rules_on():
+		var c: Dictionary = r.counters()
+		for k in c:
+			out[k] = c[k]
+	return out
+
 func fight_state() -> String:
 	return str(fight.state)
 
@@ -348,7 +387,10 @@ func step(step_dt: float) -> void:
 			_step_blob(b, dt, ctrl_player)
 	_step_projectiles(dt)
 	_collide(dt)
+	for r in rules_on():
+		r.step(self, dt)
 	bonding.step(dt)
+	stats.step(self, dt)
 	_check_fight(dt)
 
 func _step_blob(b, dt: float, ctrl_player: Dictionary) -> void:
@@ -365,6 +407,8 @@ func _step_blob(b, dt: float, ctrl_player: Dictionary) -> void:
 	var it: Dictionary = style.intent(self, b, ctrl) if style != null else {}
 	var md = mode_of(b)
 	it["ctrl"] = ctrl
+	for r in rules_on():
+		r.adjust_intent(self, b, ctrl, it)
 	mcall(md, "adjust_intent", [self, b, ctrl, it])
 	if b.carried_by >= 0:
 		_carried(b)
@@ -488,6 +532,10 @@ func can_start(b, id: String) -> String:
 	var why_lab := _lab_needs(b, m)
 	if why_lab != "":
 		return why_lab
+	for r in rules_on():
+		var w: String = r.can_start(self, b, id)
+		if w != "":
+			return w
 	var md = mode_of(b)
 	if md != null:
 		var w: String = md.can_start(self, b, m)
@@ -538,6 +586,9 @@ func start_move(b, id: String, opts: Dictionary = {}) -> bool:
 			snap.flags = []
 			snap.jab = true
 	snap.z0 = b.z
+	for r in rules_on():
+		r.adjust_move(self, snap, b)
+	stats.on_move_start(self, b, snap)
 	b.move = id
 	b.mv = snap
 	b.phase = Blob.PH_WINDUP
@@ -556,6 +607,8 @@ func start_move(b, id: String, opts: Dictionary = {}) -> bool:
 	if style != null:
 		style.on_start(self, b, id)
 	mcall(mode_of(b), "on_start", [self, b, id, snap])
+	for r in rules_on():
+		r.on_start(self, b, id, snap)
 	return true
 
 func _snapshot(m: Dictionary) -> Dictionary:
@@ -577,6 +630,8 @@ func start_dash(b, dirv: Vector2) -> bool:
 	return true
 
 func cancel_move(b) -> void:
+	if b.move != "":
+		stats.on_move_end(b)
 	b.ms.erase("carry")
 	b.move = ""
 	b.phase = Blob.PH_IDLE
@@ -981,7 +1036,11 @@ func resolve_hit(att, d, m: Dictionary, dmg_k: float, proj: bool) -> Dictionary:
 	if not d.alive or d.invuln > 0.0:
 		return {"hit": false, "dmg": 0.0, "effect": "invulnerable"}
 	var g := gap(att, d)
-	var base: float = m.damage * dmg_k * rng.randf_range(0.9, 1.1) * _flank(att, d)
+	hit_tags = []
+	var rule_k := 1.0
+	for r in rules_on():
+		rule_k *= r.damage_k(self, att, d, m)
+	var base: float = m.damage * dmg_k * rng.randf_range(0.9, 1.1) * _flank(att, d) * rule_k
 	var dmg := base
 	var status_on := true
 	var effect := ""
@@ -1023,7 +1082,7 @@ func resolve_hit(att, d, m: Dictionary, dmg_k: float, proj: bool) -> Dictionary:
 		d.hp -= dmg
 		d.hits_taken += 1
 		d.last_hit_age = 0.0
-		d.flash = 0.12
+		d.flash = tuning.get_f("global.flash_s")
 		att.hits_given += 1
 		att.dmg_dealt += dmg
 		if att.team != "foe" and d.team == "foe":
@@ -1032,12 +1091,15 @@ func resolve_hit(att, d, m: Dictionary, dmg_k: float, proj: bool) -> Dictionary:
 			totals.hits_taken += 1
 		_pushback(att, d)
 		mcall(mode_of(d), "on_hit", [self, d, att, dmg])
+		for r in rules_on():
+			r.on_hit(self, att, d, dmg, m)
 		var hp_ms = tuning.get_f("global.hit_pause_ms")
 		if hp_ms > 0.0:
 			freeze = maxf(freeze, hp_ms / 1000.0)
 		if status_on:
 			_status(att, d, m)
-	var hit_ev := {"type": "hit", "att": att.id, "def": d.id, "dmg": dmg, "effect": effect, "move": m.id, "pos": d.pos, "t": time}
+	var hit_ev := {"type": "hit", "att": att.id, "def": d.id, "dmg": dmg, "effect": effect, "move": m.id, "pos": d.pos, "t": time, "tags": hit_tags.duplicate()}
+	stats.on_hit(self, att, d, dmg, effect)
 	events.append(hit_ev)
 	bonding.on_hit(hit_ev)                       # a bonding style may take the damage back (play-fight) or the wild blob turns hostile
 	if d.hp <= 0.0 and d.alive:
@@ -1138,6 +1200,10 @@ func _check_fight(dt: float) -> void:
 		elif any_foe and foes_alive == 0:
 			fight.state = "won"
 			fight.ttk = fight.t
+		if fight.state != "on":
+			last_card = stats.finish(self)
+			card_seq += 1
+			events.append({"type": "card", "t": time})
 	else:
 		fight.since_end += dt
 		var ar = tuning.get_f("global.auto_reset_s")

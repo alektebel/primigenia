@@ -1,11 +1,11 @@
 extends RefCounted
 ## The plug-in registry of the blob lab. One folder per kind, one file per item, the file name is the id:
-##   styles/<id>.gd   modes/<id>.gd   foes/<id>.gd   bonds/<id>.gd      (scripts, instantiated with .new())
-##   moves/<id>.json  kits/<id>.json  data/tunables/<id>.json            (data, merged into the tables)
+##   styles/<id>.gd   modes/<id>.gd   foes/<id>.gd   bonds/<id>.gd   rules/<id>.gd      (scripts, instantiated with .new())
+##   moves/<id>.json  kits/<id>.json  data/tunables/<id>.json  experiences/<id>.json   (data, merged into the tables)
 ## A file whose name starts with "_" is skipped. Adding an item = adding a file; nothing here (or in any other item) is edited.
 
 const ROOT := "res://lab/blobs/"
-const KINDS := ["styles", "modes", "foes", "bonds"]
+const KINDS := ["styles", "modes", "foes", "bonds", "rules"]
 
 var items := {}          # kind -> {id: instance}
 var errors: Array = []   # load problems, shown by the tests and the help page

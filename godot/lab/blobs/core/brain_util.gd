@@ -105,8 +105,13 @@ static func steer_around_rocks(pos: Vector2, want: Vector2) -> Vector2:
 static func engage(sim, b, p: Dictionary) -> Dictionary:
 	var mem: Dictionary = b.brain_mem
 	var tgt = sim.nearest_enemy(b)
+	if p.has("target"):                            # a call (rules/call.gd): fight this one, not the nearest
+		var ct = sim.blob_by_id(int(p.target))
+		if ct != null and ct.alive and not sim.hidden(ct):
+			tgt = ct
 	if tgt == null:
 		return {}
+	mem["tgt"] = tgt.id                            # who this blob is fighting (the flank rule reads it)
 	var dt: float = sim.dt
 	mem["t_dec"] = float(mem.get("t_dec", 0.0)) - dt
 	var g: float = sim.cs(b, tgt)          # centre to surface: the unit of a move's reach

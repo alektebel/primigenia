@@ -1,0 +1,40 @@
+{
+ "title": "brawler",
+ "note": "Every number below is a starting value (docs/briefs/blob-lab-experiences.md, LAB-4) unless a source is named; the owner's hands decide.",
+ "style": "melee",
+ "kit": "biter",
+ "player_size": "medium",
+ "lines": [
+  "Two foes, fast bites (150 ms wind-up), aim help 25 degrees. Foes telegraph 500 ms.",
+  "Every hit stops the game 80 ms and pushes 0.6 m. Bite three times in a row: the third one throws the foe back.",
+  "Space dashes (no invulnerability, 1.5 s cooldown). Keep moving."
+ ],
+ "foes": [
+  {
+   "brain": "brawler",
+   "kit": "bite_only",
+   "size": "medium"
+  },
+  {
+   "brain": "brawler",
+   "kit": "bite_only",
+   "size": "medium"
+  }
+ ],
+ "friends": 0,
+ "rules": [
+  "telegraph",
+  "chain"
+ ],
+ "numbers": {
+  "move:bite.windup": 1.5,
+  "telegraph.windup_s": 0.5,
+  "melee.aim_turn_deg": 25,
+  "melee.dash_invuln": 0,
+  "melee.dash_cd_s": 1.5,
+  "global.hit_pause_ms": 80,
+  "global.pushback_m": 0.6,
+  "chain.push_m": 1.8,
+  "global.auto_reset_s": 6
+ }
+}

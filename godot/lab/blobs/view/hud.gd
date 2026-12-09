@@ -45,6 +45,7 @@ func _draw() -> void:
 	_blob_labels()
 	_popups()
 	_status_block()
+	_experience_panel()
 	_mode_line()
 	_keys_line()
 	_banner()
@@ -133,6 +134,61 @@ func _mode_line() -> void:
 	for i in parts.size():
 		_text(Vector2(16, y0 + 19.0 + 22.0 * float(i)), parts[i], col, FS_SMALL + 2)
 
+## The experience on screen: its name, its three lines, what each rule is doing right now (top right), and the last result card (Enter hides it).
+func _experience_panel() -> void:
+	var sim = lab.sim
+	if sim.exp_id == "":
+		return
+	var e: Dictionary = lab.data.experiences.get(sim.exp_id, {})
+	var rows: Array = []                                         # [text, colour, size]
+	rows.append(["EXPERIENCE  %s" % str(e.get("title", sim.exp_id)).to_upper(), WHITE, FS + 3])
+	for l in e.get("lines", []):
+		for w in _wrap(str(l), 66):
+			rows.append([w, DIM, FS_SMALL + 1])
+	var rl: Array = []
+	for r in sim.rules_on():
+		rl.append_array(r.hud_lines(sim))
+	if not rl.is_empty():
+		rows.append(["", DIM, FS_SMALL])
+		for l in rl:
+			for w in _wrap(str(l), 66):
+				rows.append([w, WARN, FS_SMALL + 1])
+	var w := 560.0
+	var h := 8.0
+	for r in rows:
+		h += 20.0 if int(r[2]) <= FS_SMALL + 1 else 26.0
+	var x := _sz().x - w - 10.0
+	_panel(Rect2(x - 6, 4, w, h))
+	var y := 24.0
+	for r in rows:
+		_text(Vector2(x, y), str(r[0]), r[1], int(r[2]))
+		y += 20.0 if int(r[2]) <= FS_SMALL + 1 else 26.0
+	if lab.card_shown:
+		var cl: Array = lab.card_lines(sim.last_card)
+		var cw := 560.0
+		var ch := 30.0 + 20.0 * cl.size() * 1.0
+		var cy := h + 12.0
+		_panel(Rect2(x - 6, cy, cw, ch + 22.0))
+		_text(Vector2(x, cy + 20.0), "LAST FIGHT  (Enter hides)", GOOD, FS_SMALL + 1)
+		var yy := cy + 42.0
+		for l in cl:
+			for ww in _wrap(str(l), 70):
+				_text(Vector2(x, yy), ww, WHITE, FS_SMALL)
+				yy += 18.0
+
+func _wrap(s: String, n: int) -> Array:
+	var out: Array = []
+	var cur := ""
+	for word in s.split(" "):
+		if cur != "" and cur.length() + 1 + word.length() > n:
+			out.append(cur)
+			cur = word
+		else:
+			cur = (cur + " " + word) if cur != "" else word
+	if cur != "":
+		out.append(cur)
+	return out
+
 func _num(v: float) -> String:
 	return str(int(v)) if is_equal_approx(v, round(v)) else "%.2f" % v
 
@@ -190,6 +246,8 @@ func _blob_labels() -> void:
 			tag += "  knocked down"
 		elif b.fear > 0.0:
 			tag += "  afraid"
+		for r in sim.rules_on():
+			tag += r.tag(sim, b)
 		if b.burn > 0.0:
 			tag += "  burning"
 		if b.bleed > 0.0:
@@ -215,6 +273,9 @@ func _blob_labels() -> void:
 				var bal := clampf(float(b.ms.bal), -1.0, 1.0)
 				draw_rect(Rect2(sp.x - 1, by - 1, 2, 8), Color(1, 1, 1, 0.5))
 				draw_rect(Rect2(sp.x + bal * (bw * 0.5) - 3, by - 1, 6, 8), GOOD if absf(bal) < 0.5 else (WARN if absf(bal) < 0.8 else Color(1, 0.4, 0.4)) if not wide else Color(0.6, 0.6, 0.7))
+		if b.alive:
+			for r in sim.rules_on():
+				r.blob_hud(self, sim, b, sp)
 		if b.msg_t > 0.0 and b.msg != "":
 			var mw := _text_w(b.msg, FS_SMALL + 1)
 			_text(Vector2(sp.x - mw * 0.5, sp.y - 34), b.msg, WARN, FS_SMALL + 1)
@@ -245,6 +306,8 @@ func _help_page() -> void:
 		"Bonding: N bond style (off song mirror gift playfight), J start / stop a bond with the nearest wild blob (grey-green) or a foe that yielded.",
 		"  While a bond runs its keys win: song 1 2 (L guide), mirror 1 2 3 Q E, gift E near the food, playfight none.  Before it runs, and for other keys, they do not.",
 		"  You can bond only on the ground: in the air, dug in, under water or on a wall the screen says why.  Fly mode landed is fine.",
+		"Experiences (whole fights): F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws; Shift+F = only its rules and numbers; Shift+Tab next; F5 saves the fight as a new one.",
+		"  Enter shows / hides the result card of the last fight (also in user://blob_lab/fights.jsonl).  Pack leader: 5 all on my target, 6 back to me.  Jaws: hold 1 to latch, let go before the throw, X shakes a small foe.",
 		"Marks: G good  B off (then 1..6, Enter; the reasons are the bond's while a bond style is on)  V cannot tell  Y a few words.  Esc closes this page, or quits.",
 		"", "Right now:"]
 	for l in lab.hint_lines():

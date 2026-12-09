@@ -1,0 +1,30 @@
+{
+ "flee.on": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "1: the rule is on"
+ },
+ "flee.hp_k": {
+  "v": 0.4,
+  "min": 0.1,
+  "max": 0.9,
+  "step": 0.05,
+  "note": "brief: under 40 % health a foe flees"
+ },
+ "flee.s": {
+  "v": 6.0,
+  "min": 1.0,
+  "max": 20.0,
+  "step": 1.0,
+  "note": "starting value: seconds a foe runs (once), then it fights again"
+ },
+ "flee.knockdown_s": {
+  "v": 1.5,
+  "min": 0.2,
+  "max": 4.0,
+  "step": 0.1,
+  "note": "brief: a hit from behind on a fleeing foe is a knockdown. Starting value"
+ }
+}

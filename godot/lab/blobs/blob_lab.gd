@@ -5,6 +5,7 @@ extends Node3D
 
 const Factory := preload("res://lab/blobs/core/factory.gd")
 const Marks := preload("res://lab/blobs/core/marks.gd")
+const Experience := preload("res://lab/blobs/core/experience.gd")
 const Arena := preload("res://lab/blobs/core/arena_def.gd")
 const Shapes := preload("res://lab/blobs/core/shapes.gd")
 const View := preload("res://lab/blobs/view/view3d.gd")
@@ -43,6 +44,8 @@ var fire_buf := -1
 var fire_buf_t := 0.0
 var frame_ms: Array = []
 var args := ""                   # the part after --blob-lab=
+var card_shown := false          # the result card panel (Enter toggles it; it opens by itself when a fight ends)
+var _card_seen := 0
 var headless := false            # tests: no camera or HUD
 const START_HEIGHT_DEG := 14.0  # camera/height setting (degrees more elevation than the close band): you look down at the shapes on the ground. Starting value
 const START_DISTANCE := 1.3     # camera/distance setting (x the zoom curve). Starting value
@@ -54,6 +57,10 @@ func _ready() -> void:
 			if a.begins_with("--blob-lab="):
 				args = a.substr(11)
 	var parts := args.split(":")
+	var exp_id := ""
+	if parts.size() > 0 and parts[0] == "x":                                         # --blob-lab=x:<experience id>
+		exp_id = parts[1] if parts.size() > 1 and parts[1] != "" else "duelist"
+		parts = PackedStringArray([])
 	var style_id: String = parts[0] if parts.size() > 0 and parts[0] != "" else "melee"
 	var kit_id: String = parts[1] if parts.size() > 1 and parts[1] != "" else "biter"
 	var mode_id: String = parts[2] if parts.size() > 2 and parts[2] != "" else "ground"
@@ -76,14 +83,19 @@ func _ready() -> void:
 		sim.set_kit(sim.player, mkit)
 		sim.config.player_kit = mkit
 	style = sim.style
+	marks = Marks.new()
+	marks.build = _build_id()
+	data.load_experiences(marks.experiences_dir())
+	if exp_id != "":
+		if not Experience.apply(sim, exp_id, false, self):
+			last_mark = "no experience called '%s' (F6..F11 and Shift+Tab pick one)" % exp_id
+		style = sim.style
 	if bond_id != "":
 		sim.bonding.set_style(bond_id)
 	if foe_mode_id != "" and registry.get_item("modes", foe_mode_id) != null:        # --blob-lab=style:kit:mode:foemode:bond
 		_apply_foe_mode(foe_mode_id)
 	elif bond_id != "":
 		_sync_wild()
-	marks = Marks.new()
-	marks.build = _build_id()
 	if headless:
 		return
 	process_priority = 10
@@ -157,6 +169,13 @@ func hint_lines() -> Array:
 			out.append("E: pick up / drop the gift food (the bond's key, not a dodge or lean)")
 		if bs != null and sim.bonding.style_id == "song":
 			out.append("L: song guide.  1 and 2 are the notes once a bond runs (J); until then they attack")
+	if sim.exp_id != "":
+		out.append("Experience %s: F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws (Shift+F: its rules and numbers only)  Shift+Tab cycles  Enter result card  F5 saves it" % sim.exp_id)
+		for r in sim.rules_on():
+			for l in r.help():
+				out.append(str(l))
+	else:
+		out.append("Experiences (whole fights): F6 duelist  F7 brawler  F8 hunter  F10 pack leader  F11 jaws  (Shift+Tab cycles, Enter result card)")
 	out.append("K kit  Shift+K foe kit  O foe brain  P/Shift+P foes  I friend  Shift+I foe in next mode  Z foe size (Shift+Z yours)  M mode  Shift+M foes' mode  C counters  R restart")
 	out.append("N bond style  J bond  F5 save pick  G good  B off  V cannot tell  Y words  ? help")
 	return out
@@ -169,7 +188,11 @@ func tune_keys() -> Array:
 	var p = sim.player
 	if p != null and last_slot < p.kit.size():
 		mid = str(p.kit[last_slot])
-	var keys: Array = tuning.keys_for(style.id, mid, [sim.mode.id, str(sim.config.foe_mode), str(sim.config.foe_brain)])
+	var prefixes: Array = []
+	for r in sim.rules:
+		prefixes.append(r.id)
+	prefixes.append_array([sim.mode.id, str(sim.config.foe_mode), str(sim.config.foe_brain)])
+	var keys: Array = tuning.keys_for(style.id, mid, prefixes)
 	if sim.bonding.style_id != "":                       # the bonding style's numbers come first, then the shared bond.* ones
 		var extra: Array = []
 		for pre in [sim.bonding.style_id + ".", "bond."]:
@@ -308,7 +331,8 @@ func combo_ctx() -> Dictionary:
 	return {"style": style.id, "kit": sim.config.player_kit, "foe_kit": sim.config.foe_kit, "foe_brain": sim.config.foe_brain, "mode": sim.mode.id, "foe_mode": str(sim.config.foe_mode) if (sim.config.foe_mix as Array).is_empty() else "+".join(sim.config.foe_mix),
 			"n_foes": int(sim.config.n_foes), "seconds_played": snappedf(sim.time - combo_t0, 0.1), "numbers_changed": tuning.over.duplicate(),
 			"outcome": sim.outcome(), "counters": sim.counters_on, "seed": sim.seed_value,
-			"bond": sim.bonding.style_id, "bond_outcome": sim.bonding.last.duplicate()}
+			"bond": sim.bonding.style_id, "bond_outcome": sim.bonding.last.duplicate(),
+			"experience": sim.exp_id, "card": sim.last_card.duplicate(true)}
 
 ## The reasons of B: the bond ones while a bonding style is on screen.
 func why_list() -> Array:
@@ -323,6 +347,34 @@ func mark(verdict: String, why: Array = [], text: String = "") -> void:
 		last_mark = "marked %s%s" % [verdict, (" (" + ", ".join(names) + ")") if not names.is_empty() else ""]
 	else:
 		last_mark = "could not write the marks file"
+
+## The experience on key slot `i` (F6 F7 F8 F10 F11 = 0..4): the shipped five come first in data.experience_order.
+func _exp_at(i: int) -> String:
+	var o: Array = data.experience_order
+	return str(o[i]) if i < o.size() else ""
+
+## F6.. / Shift+F6..: the whole preset, or only its rules, style and numbers (the kit, foes and friends stay).
+func apply_experience(id: String, rules_only: bool) -> void:
+	if id == "" or not Experience.apply(sim, id, rules_only, self):
+		last_mark = "no such experience"
+		return
+	style = sim.style
+	tune_i = 0
+	card_shown = false
+	last_mark = "experience: %s%s" % [id, " (rules and numbers only)" if rules_only else ""]
+	if view != null:
+		_reset_cam()
+
+## F5: the fight on screen as a new experience file in user://blob_lab/experiences/ (it joins the Shift+Tab cycle).
+func save_experience() -> String:
+	var e := Experience.capture(sim, "saved " + Time.get_datetime_string_from_system())
+	var id := Experience.save(marks.experiences_dir(), e)
+	if id == "":
+		last_mark += "  (could not save the experience)"
+		return ""
+	data.load_experiences(marks.experiences_dir())
+	last_mark += "  + experience " + id
+	return id
 
 func save_pick() -> String:
 	var path: String = tuning.save_pick(marks.picks_dir(), style.id, sim.config.player_kit, sim.player.kit)
@@ -371,12 +423,15 @@ func _physics_process(dt: float) -> void:
 			var txt = "%d" % int(round(e.dmg)) if e.dmg > 0.0 else {"avoid": "dodged", "negate": "blocked", "reduce": "blocked"}.get(e.effect, "0")
 			if e.effect in ["interrupt", "break", "guard_break"]:
 				txt += " " + str(e.effect)
+			if not (e.get("tags", []) as Array).is_empty():
+				txt += "  " + ", ".join(e.tags)
 			var col := Color(1, 0.55, 0.45) if att != null and att.team == "foe" else Color(0.6, 0.85, 1.0)
 			popups.append({"text": txt, "pos": e.pos, "age": 0.0, "color": col})
 	for e in sim.events:
 		if e.type == "sound" and bond_audio != null:
 			bond_audio.play(e)
 	sim.clear_events()
+	_check_card()
 	if sim.fight.count != _seen_fight:
 		_seen_fight = sim.fight.count
 	for p in popups:
@@ -384,6 +439,37 @@ func _physics_process(dt: float) -> void:
 	popups = popups.filter(func(p): return p.age < 0.9)
 
 var _seen_fight := 0
+
+## A fight just ended: print the result card, append it to fights.jsonl, show the panel.
+func _check_card() -> void:
+	if sim.card_seq == _card_seen:
+		return
+	_card_seen = sim.card_seq
+	card_shown = true
+	var c: Dictionary = sim.last_card
+	print(card_text(c))
+	if not marks.write_fight(c):
+		last_mark = "could not write fights.jsonl"
+
+## The result card as plain lines (printed, and drawn by the HUD).
+static func card_lines(c: Dictionary) -> Array:
+	if c.is_empty():
+		return ["no fight finished yet"]
+	var out: Array = []
+	out.append("%s  %s  %.1f s  (seed %s)" % [c.get("experience", "?"), "WON" if c.get("won", false) else "LOST", float(c.get("seconds", 0.0)), str(c.get("seed", "?"))])
+	out.append("hits given %d / taken %d    damage given %.0f / taken %.0f" % [int(c.hits_given), int(c.hits_taken), float(c.dmg_given), float(c.dmg_taken)])
+	out.append("foe attacks %d   avoidable %d   avoided %d" % [int(c.foe_attacks), int(c.avoidable), int(c.avoided)])
+	out.append("no attack of yours in progress %.1f s   sprinting %.1f s   moved %.0f m   longest dry spell %.1f s" % [float(c.idle_s), float(c.sprint_s), float(c.distance), float(c.longest_dry_s)])
+	var parts: Array = []
+	var rc: Dictionary = c.get("rules", {})
+	for k in rc:
+		parts.append("%s %s" % [k, str(rc[k])])
+	if not parts.is_empty():
+		out.append(", ".join(parts))
+	return out
+
+static func card_text(c: Dictionary) -> String:
+	return "FIGHT CARD: " + " | ".join(card_lines(c))
 
 func _read_controls() -> Dictionary:
 	var s: Dictionary = pin.sample()
@@ -400,6 +486,7 @@ func _read_controls() -> Dictionary:
 		ctrl[k] = edges[k]
 	edges.clear()
 	ctrl.hold = Input.is_physical_key_pressed(KEY_F)
+	ctrl.slot_held = [Input.is_physical_key_pressed(KEY_1), Input.is_physical_key_pressed(KEY_2), Input.is_physical_key_pressed(KEY_3), Input.is_physical_key_pressed(KEY_4)]
 	ctrl.up = Input.is_physical_key_pressed(KEY_SPACE)                 # mode keys: Space up / jump, X down / dig / dive, Q E lean
 	ctrl.down = Input.is_physical_key_pressed(KEY_X)
 	var lean_e: bool = Input.is_physical_key_pressed(KEY_E) and not sim.bonding.claims_key("e")      # a key the bond is using is not also a lean
@@ -583,7 +670,18 @@ func _lab_key(k: InputEventKey) -> bool:
 		KEY_F2: set_style(Factory.STYLE_ORDER[1]); return true
 		KEY_F3: set_style(Factory.STYLE_ORDER[2]); return true
 		KEY_F4: set_style(Factory.STYLE_ORDER[3]); return true
-		KEY_TAB: cycle_style(-1 if shift else 1); return true
+		KEY_TAB:
+			if shift:
+				apply_experience(Experience.next_id(data, sim.exp_id, 1), false)
+			else:
+				cycle_style(1)
+			return true
+		KEY_F6: apply_experience(_exp_at(0), shift); return true
+		KEY_F7: apply_experience(_exp_at(1), shift); return true
+		KEY_F8: apply_experience(_exp_at(2), shift); return true
+		KEY_F10: apply_experience(_exp_at(3), shift); return true
+		KEY_F11: apply_experience(_exp_at(4), shift); return true
+		KEY_ENTER, KEY_KP_ENTER: card_shown = not card_shown; return true
 		KEY_K: cycle_kit(shift); return true
 		KEY_U: ui = "picker"; return true
 		KEY_O: cycle_brain(); return true
@@ -604,7 +702,7 @@ func _lab_key(k: InputEventKey) -> bool:
 		KEY_M: cycle_mode(shift); return true
 		KEY_C: sim.counters_on = not sim.counters_on; _combo_changed(); last_mark = "counters %s" % ("on" if sim.counters_on else "off"); return true
 		KEY_R: sim.reset_fight(); return true
-		KEY_F5: save_pick(); return true
+		KEY_F5: save_pick(); save_experience(); return true
 		KEY_F9: load_newest_pick(); return true
 		KEY_G: mark("good"); return true
 		KEY_V: mark("unsure"); return true
@@ -645,6 +743,9 @@ func _lab_key(k: InputEventKey) -> bool:
 		_tune_change(1)
 		return true
 	var d := _digit(k)
+	if d == 5 or d == 6:                              # call rule: 5 all on my target, 6 back to me
+		edges["call"] = "focus" if d == 5 else "back"
+		return true
 	if d >= 1 and d <= 4:
 		last_slot = d - 1
 		fire_buf = d - 1

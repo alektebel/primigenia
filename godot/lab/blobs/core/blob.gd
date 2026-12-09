@@ -76,6 +76,7 @@ var pending_t := 0.0
 var flash := 0.0             # white flash on a hit
 var msg := ""                # short reason shown over the blob ("no stamina", "out of range")
 var msg_t := 0.0
+var rs := {}                 # memory of the experience rules (rules/<id>.gd): sprint stamina, latch, flee ... (reset with the fight)
 
 # bonding (stage 3): a wild blob is a "foe" blob that does not fight until it turns hostile
 var wild := false            # grey-green, wanders, can be bonded

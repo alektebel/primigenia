@@ -1,0 +1,35 @@
+{
+ "title": "duelist",
+ "note": "Every number below is a starting value (docs/briefs/blob-lab-experiences.md, LAB-4) unless a source is named; the owner's hands decide.",
+ "style": "duel",
+ "kit": "duelist",
+ "player_size": "medium",
+ "lines": [
+  "One foe at a time. It attacks, then pauses: read the beat (600 ms telegraph, A222).",
+  "Sidestep (Q / E) is untouchable for a moment. A foe that misses is OPEN (green ring): hit it for x1.5.",
+  "Slow, committed, every hit is yours to earn."
+ ],
+ "foes": [
+  {
+   "brain": "rhythm",
+   "kit": "bite_only",
+   "size": "medium"
+  }
+ ],
+ "friends": 0,
+ "rules": [
+  "telegraph",
+  "punish",
+  "sidestep"
+ ],
+ "numbers": {
+  "telegraph.windup_s": 0.6,
+  "punish.k": 1.5,
+  "sidestep.invuln_s": 0.25,
+  "rhythm.pause_s": 1.4,
+  "global.hit_pause_ms": 100,
+  "global.pushback_m": 0.3,
+  "global.flash_s": 0.14,
+  "global.auto_reset_s": 6
+ }
+}

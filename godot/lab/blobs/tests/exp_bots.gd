@@ -1,0 +1,250 @@
+extends RefCounted
+## Three bots that play every experience headless: `mash` (attacks whenever it can, never defends), `careful` (steps out of what is avoidable, then attacks,
+## and plays the experience's rule: run-up, latch and release, flank and call), `idle` (only moves away). They drive the player's blob through the
+## same controls the keys make, so every style and rule rule applies. Used by exp_table.gd (the bot table) and the tests.
+
+const Factory := preload("res://lab/blobs/core/factory.gd")
+const Experience := preload("res://lab/blobs/core/experience.gd")
+const U := preload("res://lab/blobs/core/brain_util.gd")
+const Shapes := preload("res://lab/blobs/core/shapes.gd")
+const Arena := preload("res://lab/blobs/core/arena_def.gd")
+const Stats := preload("res://lab/blobs/core/fight_stats.gd")
+const Blob := preload("res://lab/blobs/core/blob.gd")
+
+const DT := 1.0 / 60.0
+const MAX_S := 130.0
+const REACT_S := 0.15                  # careful sees a wind-up this late
+
+static func make(exp_id: String, seed_value: int) -> Dictionary:
+	var made := Factory.make("melee", "biter", "ground", seed_value, "bite_only", "brawler", 1)
+	var sim = made.sim
+	sim.seed_it(seed_value)
+	sim.auto_reset = false
+	Experience.apply(sim, exp_id)
+	return made
+
+## One fight: returns the result card plus {timeout, survived_s}. `max_s` caps the fight.
+static func run(exp_id: String, kind: String, seed_value: int, max_s := MAX_S) -> Dictionary:
+	var made := make(exp_id, seed_value)
+	var sim = made.sim
+	var mem := {}
+	while sim.fight.state == "on" and sim.fight.t < max_s:
+		sim.player_ctrl = ctrl(sim, kind, mem)
+		sim.step(DT)
+		sim.clear_events()
+	var timeout: bool = sim.fight.state == "on"
+	var card: Dictionary = sim.last_card if not timeout else sim.stats.finish(sim)
+	card = card.duplicate(true)
+	card["timeout"] = timeout
+	card["survived_s"] = card.seconds if not timeout or sim.player.alive else float(sim.fight.t)
+	card["hp_left"] = snappedf(sim.player.hp, 0.1)
+	return card
+
+static func ctrl(sim, kind: String, mem: Dictionary) -> Dictionary:
+	var p = sim.player
+	if not p.alive:
+		return {}
+	var foes: Array = []
+	for e in sim.enemies_of(p):
+		if not e.passive and not sim.hidden(e):
+			foes.append(e)
+	if foes.is_empty():
+		return {}
+	var tgt = _target(sim, p, foes, kind, mem)
+	var d: Vector2 = tgt.pos - p.pos
+	var u: Vector2 = d.normalized() if d.length() > 0.001 else p.fwd()
+	var g: float = sim.cs(p, tgt)
+	var c := {"move": Vector2.ZERO, "gait": 1, "face": atan2(u.x, u.y), "fire": -1, "dodge": 0, "slot_held": [false, false, false, false], "pick": tgt.id}
+	match kind:
+		"idle":
+			c.move = _away(sim, p, foes)
+			c.face = null
+		"mash":
+			_mash(sim, p, tgt, u, g, c)
+		_:
+			_careful(sim, p, foes, tgt, u, g, c, mem)
+	return c
+
+static func _target(sim, p, foes: Array, kind: String, mem: Dictionary):
+	if kind == "careful":
+		var fl = sim.rule("flee")
+		if fl != null:                                          # the hunter chases the one that runs (if it is close enough to matter)
+			for e in foes:
+				if fl.is_fleeing(sim, e) and p.pos.distance_to(e.pos) < 14.0:
+					return e
+		var t = sim.blob_by_id(int(mem.get("tgt", -1)))
+		if t != null and t.alive and t in foes:
+			return t
+	var best = foes[0]
+	for e in foes:
+		if p.pos.distance_to(e.pos) < p.pos.distance_to(best.pos):
+			best = e
+	mem["tgt"] = best.id
+	return best
+
+## Away from the foes, curving along the walls so it is not cornered at once.
+static func _away(sim, p, foes: Array) -> Vector2:
+	var v := Vector2.ZERO
+	for e in foes:
+		var dd: Vector2 = p.pos - e.pos
+		v += dd.normalized() / maxf(dd.length(), 1.0)
+	v = v.normalized() if v.length() > 0.001 else p.fwd()
+	var edge := maxf(absf(p.pos.x), absf(p.pos.y))
+	var wall := clampf((edge - (Arena.HALF - 7.0)) / 6.0, 0.0, 1.0)
+	var inward: Vector2 = -p.pos.normalized() if p.pos.length() > 0.5 else Vector2.ZERO
+	var side := Vector2(v.y, -v.x)
+	if side.dot(inward) < 0.0:
+		side = -side
+	return U.steer_around_rocks(p.pos, (v * (1.0 - 0.7 * wall) + inward * wall + side * wall * 0.9).normalized())
+
+## The kit slot with the most damage that can start now and reaches `g` (centre to surface); -1 none. `skip` lists move ids to leave out.
+static func best_slot(sim, p, g: float, skip: Array = []) -> int:
+	var best := -1
+	var bd := -1.0
+	for i in p.kit.size():
+		var id: String = p.kit[i]
+		if id == "" or id in skip or sim.is_self_move(id) or sim.kind_of(id) == "dodge":
+			continue
+		if sim.can_start(p, id) != "":
+			continue
+		var m: Dictionary = sim.tuning.move(id)
+		var reach := float(m.reach)
+		var kind: String = sim.kind_of(id)
+		if kind == "dash":
+			if g > reach * 0.95 or g < 1.0:
+				continue
+		elif g > reach + 0.25:
+			continue
+		if float(m.damage) > bd:
+			bd = float(m.damage)
+			best = i
+	return best
+
+static func _slot_of(p, id: String) -> int:
+	return p.kit.find(id)
+
+static func _mash(sim, p, tgt, u: Vector2, g: float, c: Dictionary) -> void:
+	c.move = U.steer_around_rocks(p.pos, u)
+	if sim.rule("stamina") != null or sim.rule("run_up") != null:
+		c.gait = 2 if g > 2.5 else 1
+	else:
+		c.gait = 2 if g > 9.0 else 1
+	c.fire = best_slot(sim, p, g)
+	if sim.rule("latch") != null:
+		c.slot_held = [true, true, true, true]                  # holds the bite for ever: never lets go
+
+## The foe that is winding up an attack that would hit `p` as things stand (`late` = it has been winding up at least REACT_S, so a person has seen it).
+static func _threat(sim, p, foes: Array, late := true):
+	for e in foes:
+		if e.move != "" and e.phase == Blob.PH_WINDUP and (e.t >= REACT_S or not late) and float(e.mv.damage) > 0.0 and str(e.mv.kind) not in ["guard", "dodge"]:
+			if Stats.would_hit(sim, e, p, e.mv):
+				return e
+	return null
+
+static func _can_dodge(sim, p) -> bool:
+	var why: String = sim.can_start(p, "dodge")
+	return (why == "" or why == "busy") and sim.style.allows("dodge") and p.dash_t <= 0.0
+
+static func _careful(sim, p, foes: Array, tgt, u: Vector2, g: float, c: Dictionary, mem: Dictionary) -> void:
+	var latched: bool = sim.rule("latch") != null and sim.rule("latch").is_latched(p)
+	# 1. step out of an attack that would hit
+	var th = _threat(sim, p, foes)
+	if th != null and not latched and not is_same(mem.get("handled", null), th.mv):
+		mem["handled"] = th.mv
+		var f: Vector2 = th.fwd()
+		var perp := Vector2(f.y, -f.x)
+		if perp.dot(p.pos - th.pos) < 0.0:
+			perp = -perp
+		var ds := _slot_of(p, "dodge")
+		mem["evade_until"] = sim.time + 0.5
+		mem["evade_dir"] = perp
+		mem["dodge_slot"] = -1
+		if sim.style.id == "duel" and _can_dodge(sim, p):
+			var to: Vector2 = th.pos - p.pos
+			var tn := Vector2(to.y, -to.x).normalized()                 # the duel's dodge side: tangent of the line to the foe it is locked on
+			mem["dodge_dir"] = 1 if perp.dot(tn) >= 0.0 else -1
+		elif ds >= 0 and _can_dodge(sim, p) and sim.kind_of("dodge") == "dodge":
+			mem["dodge_slot"] = ds
+	if sim.time < float(mem.get("evade_until", 0.0)) and not latched:
+		if int(mem.get("dodge_slot", -1)) >= 0:
+			c.fire = int(mem.dodge_slot)
+		if int(mem.get("dodge_dir", 0)) != 0:
+			c.dodge = int(mem.dodge_dir)
+		c.move = mem.evade_dir
+		c.gait = 2
+		c.face = atan2(u.x, u.y)
+		if sim.time >= float(mem.get("evade_until", 0.0)) - 0.02:
+			mem["dodge_dir"] = 0
+		return
+	mem["dodge_dir"] = 0
+	var early = _threat(sim, p, foes, false)
+	if early != null and not latched and sim.rule("latch") == null:      # a hit is coming: do not start an attack that cannot be cancelled
+		c.move = Vector2.ZERO
+		c.face = atan2(u.x, u.y)
+		return
+	# 2. the experience's own play
+	if sim.rule("latch") != null:
+		_jaws(sim, p, tgt, u, g, c, latched)
+		return
+	var behind := false
+	if sim.rule("call") != null:
+		var cs: Dictionary = sim.call_state
+		if cs.mode != "focus" or int(cs.target) != tgt.id:
+			c.call = "focus"
+		behind = true
+	if sim.rule("run_up") != null:
+		_hunt(sim, p, tgt, u, g, c)
+		return
+	var slot := best_slot(sim, p, g)
+	if slot >= 0:
+		c.fire = slot
+		c.move = Vector2.ZERO
+	else:
+		c.move = U.steer_around_rocks(p.pos, u)
+		if behind:
+			var spot: Vector2 = tgt.pos - tgt.fwd() * (tgt.r + p.r + 1.0)
+			if p.pos.distance_to(tgt.pos) < 7.0 and p.pos.distance_to(spot) > 0.8:
+				c.move = U.steer_around_rocks(p.pos, (spot - p.pos).normalized())
+		c.gait = 2 if g > 9.0 else 1
+
+static func _hunt(sim, p, tgt, u: Vector2, g: float, c: Dictionary) -> void:
+	var bar := float(p.rs.get("sprint", 100.0))
+	var empty: bool = bool(p.rs.get("empty", false))
+	var fleeing: bool = sim.rule("flee") != null and sim.rule("flee").is_fleeing(sim, tgt)
+	var slot := best_slot(sim, p, g)
+	c.move = U.steer_around_rocks(p.pos, u)
+	if fleeing:
+		c.move = U.steer_around_rocks(p.pos, (tgt.pos + tgt.vel * 0.35 - p.pos).normalized())
+	if slot >= 0 and (p.vel.length() > 5.0 or float(sim.tuning.move(p.kit[slot]).reach) < 2.5):
+		c.fire = slot
+	if g > 2.0:
+		c.gait = 2 if (bar > 8.0 and not empty and g > 3.0) else 1
+	elif slot >= 0 and p.vel.length() < 3.0 and not fleeing:
+		pass
+	if empty and g > 4.0 and not fleeing:                                   # out of breath: stand and refill (walk away a little)
+		c.gait = 0
+		c.move = Vector2.ZERO if g > 8.0 else c.move
+
+static func _jaws(sim, p, tgt, u: Vector2, g: float, c: Dictionary, latched: bool) -> void:
+	var bs := _slot_of(p, "bite")
+	var foe = sim.blob_by_id(int(p.rs.get("latch", -1))) if latched else tgt
+	var th: float = float(foe.rs.get("thrash", 0.0)) if foe != null else 0.0
+	var tt: float = float(foe.rs.get("throw_t", -1.0)) if foe != null else -1.0
+	if latched:
+		var release: bool = th >= 0.7 or tt >= 0.0 or p.hp < 20.0
+		c.slot_held[bs] = not release
+		c.face = atan2(u.x, u.y)
+		if foe != null and foe.size == "small":
+			c.act = (int(sim.time * 12.0) % 2 == 0)
+		return
+	c.move = U.steer_around_rocks(p.pos, u)
+	c.gait = 2 if g > 8.0 else 1
+	var skip: Array = ["bite"] if th > 0.35 else []
+	var slot := best_slot(sim, p, g, skip)
+	if slot >= 0:
+		c.fire = slot
+		c.move = Vector2.ZERO
+		if slot == bs:
+			c.slot_held[bs] = true
+	if p.move == "bite":
+		c.slot_held[bs] = true

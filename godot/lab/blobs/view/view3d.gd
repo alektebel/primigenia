@@ -386,6 +386,15 @@ func _sync_blob(b, n: Dictionary) -> void:
 			emit = emit + Color(0.5, 0.2, 0.0)
 		if b.invuln > 0.0:
 			col = col.lerp(Color(1, 1, 1), 0.5)
+	if b.alive:
+		for r in sim.rules_on():                                    # a rule may swell, shake or glow a blob (the throw-off telegraph, an open foe ...)
+			var o: Dictionary = r.body(sim, b)
+			scale *= float(o.get("scale", 1.0))
+			if o.has("emit"):
+				emit = emit + (o.emit as Color)
+			if o.has("shake"):
+				body.position.x += sin(sim.time * 70.0) * float(o.shake)
+				body.position.z += cos(sim.time * 53.0) * float(o.shake) * 0.6
 	mat.albedo_color = col
 	mat.emission = emit
 	body.scale = Vector3(scale, scale, scale)
@@ -469,6 +478,9 @@ func _sync_shapes() -> void:
 		if b.under:
 			any = true
 			_draw_under(b)
+	for r in sim.rules_on():                                        # what the experience rules are doing (rules/<id>.gd draw)
+		r.draw(self, sim)
+		any = true
 	var p = sim.player
 	if p != null and p.alive:
 		var tg = sim.blob_by_id(p.target)

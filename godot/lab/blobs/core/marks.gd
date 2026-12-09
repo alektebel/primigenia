@@ -14,6 +14,26 @@ func marks_path() -> String:
 func picks_dir() -> String:
 	return dir + "/picks"
 
+func experiences_dir() -> String:
+	return dir + "/experiences"
+
+func fights_path() -> String:
+	return dir + "/fights.jsonl"
+
+## Appends the result card of a finished fight (one line) to fights.jsonl.
+func write_fight(card: Dictionary) -> bool:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var rec := card.duplicate()
+	rec["time"] = Time.get_datetime_string_from_system()
+	rec["build"] = build
+	var path := fights_path()
+	var f := FileAccess.open(path, FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
+	if f == null:
+		return false
+	f.seek_end()
+	f.store_line(JSON.stringify(rec))
+	return true
+
 ## `ctx` is the lab's description of the combination (style, kit, foe_kit, foe_brain, mode, n_foes, seconds_played, numbers_changed, outcome).
 func write(ctx: Dictionary, verdict: String, why: Array, text: String) -> bool:
 	DirAccess.make_dir_recursive_absolute(dir)
