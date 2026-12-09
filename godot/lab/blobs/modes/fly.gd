@@ -12,6 +12,9 @@ func title() -> String:
 func kit_id() -> String:
 	return "flyer"
 
+func foe_brain() -> String:
+	return "flyer"
+
 func aloft(b) -> bool:
 	return bool(b.ms.get("fly", false))
 

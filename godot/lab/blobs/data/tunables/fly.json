@@ -104,5 +104,12 @@
   "max": 1,
   "step": 1,
   "note": "1: the blob starts a fight already in the air (a foe flyer always does)"
+ },
+ "fly.dive_aim_deg": {
+  "v": 100.0,
+  "min": 0.0,
+  "max": 120.0,
+  "step": 5.0,
+  "note": "starting value: like the melee aim help, the dive line turns up to this far (half-cone, degrees) toward the nearest foe ahead; 0 = it goes straight along the heading"
  }
 }

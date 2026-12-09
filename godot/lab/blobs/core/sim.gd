@@ -621,23 +621,47 @@ func _combat(b, dt: float) -> void:
 func _enter_active(b) -> void:
 	var m: Dictionary = b.mv
 	m.zA = b.z
-	if m.lab.get("surface", false):                    # ambush: the mound opens, the blob is above ground for the hit
+	if m.lab.get("surface", false):                    # ambush, lunge from water: the blob comes up for the hit
 		b.under = false
-		b.ms["under_t"] = 0.0
+	if str(m.lab.get("state", "")) == "wall":          # a leap off the wall: it lets go
+		b.ms["wall"] = false
 	if m.kind == "projectile":
 		_spawn_projectiles(b)
 	elif m.kind == "dash":
 		if not bool(m.lab.get("keep_dir", false)):
 			b.dir = b.fwd()
+		if float(m.lab.get("slope", 0.0)) > 0.0 and not bool(m.lab.get("keep_dir", false)):
+			_dive_aim(b)
 	elif m.kind == "drop":
 		b.vz = 0.0
+
+## Aim help of a stoop (fly.dive_aim_deg, like the melee aim help): the dive line turns toward the nearest foe inside that half-cone of the heading.
+func _dive_aim(b) -> void:
+	var cone := deg_to_rad(tuning.get_f("fly.dive_aim_deg"))
+	if cone <= 0.0:
+		return
+	var best = null
+	var bd := 1e9
+	for e in enemies_of(b):
+		if hidden(e):
+			continue
+		var d: Vector2 = e.pos - b.pos
+		if absf(Shapes.angle_diff(b.yaw, atan2(d.x, d.y))) <= cone and d.length() < bd:
+			bd = d.length()
+			best = e
+	if best != null:
+		b.dir = (best.pos - b.pos).normalized()
+		b.yaw = Shapes.yaw_of(b.dir)
 
 ## Can `att` reach `e` with the move row `m` right now? Height gate (cones, circles and dashes reach only within global.reach_h of the attacker's
 ## height) and the underground rule (only UNDER_HITS reach a blob that is dug in).
 func can_hit(att, e, m: Dictionary) -> bool:
 	if e.under and str(m.id) not in UNDER_HITS:
 		return false
-	return absf(att.z - e.z) <= tuning.get_f("global.reach_h")
+	var gate: float = tuning.get_f("global.reach_h")
+	if float(m.get("lab", {}).get("slope", 0.0)) > 0.0:       # a stoop or a leap lands on the body: the gate is the body's height
+		gate = maxf(gate, e.height() + 0.3)
+	return absf(att.z - e.z) <= gate
 
 func _active_step(b, dt: float) -> void:
 	var m: Dictionary = b.mv
@@ -762,6 +786,10 @@ func _dash_step(b, dt: float, hits: bool) -> void:
 			b.phase = Blob.PH_RECOVERY                  # a dash ends on contact
 			b.t = 0.0
 			b.vel = Vector2.ZERO
+			if slope > 0.0:                             # a stoop or a leap that lands on its target: the diver is on the ground now
+				b.z = best.z
+				b.ms["fly"] = false
+				b.ms["wall"] = false
 	if slope > 0.0 and b.z <= 0.0 and b.phase == Blob.PH_ACTIVE:
 		b.ms["fly"] = false                              # on the ground again: the rest is recovery, exposed
 		b.ms["wall"] = false
@@ -1048,6 +1076,8 @@ func _collide(dt: float) -> void:
 			a.pos.y = clampf(a.pos.y, -lim, lim)
 			if bool(a.ms.get("wall", false)):
 				a.pos.y = Arena.WALL_Z - a.r - 0.05
+			elif a.z < Arena.WALL_H and Arena.on_wall_zone(a.pos) and a.pos.y > Arena.WALL_Z - a.r:
+				a.pos.y = Arena.WALL_Z - a.r                 # the cliff is solid
 
 func _check_fight(dt: float) -> void:
 	if fight.state == "on":

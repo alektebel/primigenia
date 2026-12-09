@@ -18,7 +18,8 @@
  "lab": {
   "kind": "dash",
   "mode": "swim",
-  "state": "water"
+  "state": "water",
+  "surface": true
  },
  "source": "starting value (stage 2): the C table has no such move"
 }
