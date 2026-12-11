@@ -364,6 +364,10 @@ func show_damage(pos, amount: float, on_player: bool = false) -> void:
 	if Style.numbers():
 		words.number(pos, str(int(round(amount))), Palette.EMBER_HOT if on_player else Palette.BONE)
 
+## Pointer fight: a damage number or a word that pops (bigger, any colour); shown whatever the Numbers setting says, because in this mode a hit has to be felt.
+func show_pop(pos, text: String, color: Color, scale: float = 1.0) -> void:
+	words.pop(pos, text, color, scale)
+
 ## A whisper line (one at a time, 3.5 s); `kind` only chooses the sound.
 func show_message(text: String, kind: String = "info") -> void:
 	words.whisper(text)

@@ -24,6 +24,7 @@ const Pointer := preload("res://game/player/pointer.gd")
 const Profile := preload("res://game/stage/profile.gd")
 const SongDuel := preload("res://ui/song_duel.gd")
 const PointerFight := preload("res://game/player/pointer_fight.gd")
+const PointerFeel := preload("res://game/player/pointer_feel.gd")
 const JournalModel := preload("res://ui/journal_model.gd")
 const V_WAIT := 1
 const V_APPROACH := 4
@@ -201,6 +202,184 @@ func _setup_pointer() -> void:
 	pf.player_xz = func() -> Vector2: return Vector2(float(stage.cur.entities[0].x), float(stage.cur.entities[0].z))
 	pf.kept_target = kept_target
 	pf.send = pointer_orders
+	if pf.enabled and ui != null and ui.bars != null:
+		ui.bars.lost_drain = 0.4          # pointer-5 item 11: the lost chunk of a health bar stays pale, then drains over 0.4 s
+
+# --- pointer-5 (T5): hits are felt, the fight reads ------------------------------------------------------------------------
+
+const EV_OPENED := 42                # CP_STAGE_EV_OPENED: by = the foe's world id, x z = where it stands, value = 12 ticks
+const EV_GAVE_UP := 43               # CP_STAGE_EV_GAVE_UP
+var _open_prev := {}                 # foe world id -> open_ticks at the previous tick (a hit this tick on a foe that was open is an opening hit)
+var _open_now := {}
+var _winding := {}                   # foe world id -> true while its wind-up runs (the tick sound plays when it starts)
+var _pointer_heavy_sound := false    # set by _pointer_hit: the heavy hit cue replaces the stock hit sounds for this event
+var _card := {}                      # the lost-fight card: foes {id: hp_max}, friends_start, hit_best, taken, dashes (reset when a fight starts)
+var _card_on := false
+var _card_dash_prev := false
+
+func _fighter_world(idx: int, fighters: Array) -> int:
+	return int(fighters[idx].world_id) if idx >= 0 and idx < fighters.size() else idx
+
+func _player_fighter(state: Dictionary) -> Dictionary:
+	for f in state.get("combat", {}).get("fighters", []):
+		if int(f.world_id) == 0:
+			return f
+	return {}
+
+## Per tick, pointer mode: the open clocks, the wind-up tick sound, the lost-fight card.
+func _pointer_tick(state: Dictionary) -> void:
+	var fighters: Array = state.get("combat", {}).get("fighters", [])
+	var fight := int(state.active) >= 0
+	_open_prev = _open_now
+	_open_now = {}
+	var audio = get_tree().root.get_node_or_null("Audio")
+	var winding := {}
+	for f in fighters:
+		var wid := int(f.world_id)
+		if int(f.get("team", 0)) != 1 or wid <= 0 or wid >= state.entities.size():
+			continue
+		_open_now[wid] = int(f.get("open_ticks", 0))
+		if int(f.get("phase", 0)) == 1 and int(f.get("move", -1)) >= 0:
+			winding[wid] = true
+			if not _winding.has(wid) and audio != null and bool(f.get("alive", true)):
+				var e: Dictionary = state.entities[wid]
+				audio.pointer_cue("windup_tick", Vector3(e.x, Game.ground(e.x, e.z), e.z))
+	_winding = winding
+	# the card of this fight
+	if fight and not _card_on:
+		_card_on = true
+		_card = {"foes": {}, "friends_start": (state.get("pack", []) as Array).size(), "hit_best": 0.0, "taken": 0.0, "dashes": 0}
+		_card_dash_prev = false
+	elif not fight and _card_on and int(state.outcome) == 0:
+		_card_on = false
+	if _card_on:
+		for f in fighters:
+			var wid := int(f.world_id)
+			if int(f.get("team", 0)) == 1 and wid > 0 and wid < state.entities.size() and not _card.foes.has(wid):
+				_card.foes[wid] = float(state.entities[wid].get("hp_max", 100.0))
+		var pf0 := _player_fighter(state)
+		var dashing := bool(pf0.get("dashing", false))
+		if dashing and not _card_dash_prev:
+			_card.dashes += 1
+		_card_dash_prev = dashing
+
+## The player's bite damage: the move table's bite scaled by the mouth level of the player's profile (pointer_feel.gd LEVEL_DAMAGE).
+func _player_bite() -> float:
+	var prof: Dictionary = stage.world.get_setup().get("player", {})
+	var lv := maxi(int(prof.get("mouth", 1)), 1)
+	return float(_moves[0].damage) * (1.0 + PointerFeel.LEVEL_DAMAGE * float(lv - 1)) if not _moves.is_empty() else 11.0
+
+## A hit event in pointer mode: numbers, the felt effects on the island, the sounds. Sets _pointer_heavy_sound when it played its own hit cue.
+func _pointer_hit(ev: Dictionary, state: Dictionary, audio) -> void:
+	var fighters: Array = state.get("combat", {}).get("fighters", [])
+	var aid := _fighter_world(int(ev.a), fighters)
+	var vid := _fighter_world(int(ev.b), fighters)
+	if vid < 0 or vid >= state.entities.size():
+		return
+	var victim: Dictionary = state.entities[vid]
+	var to_player := vid == 0
+	var kill := bool(victim.get("dead", false)) or float(victim.get("hp", 1.0)) <= 0.0
+	var level := 0
+	var opened := false
+	if aid == 0:
+		level = int(_player_fighter(state).get("heavy", 0)) & 7
+		opened = int(_open_prev.get(vid, 0)) > 0
+	var cls := PointerFeel.hit_class(int(ev.move), float(ev.amount), level, opened)
+	if to_player and _card_on:
+		_card.taken += float(ev.amount)
+		_card.hit_best = maxf(float(_card.hit_best), float(ev.amount))
+	var vpos := Vector3(victim.x, Game.ground(victim.x, victim.z), victim.z)
+	var apos := vpos
+	if aid >= 0 and aid < state.entities.size():
+		apos = Vector3(state.entities[aid].x, 0.0, state.entities[aid].z)
+	var dir := vpos - apos
+	dir.y = 0.0
+	dir = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
+	var vh = island.hosts.get(vid)
+	var vheight: float = float(vh.height()) if vh != null else 1.0
+	var contact := vpos - dir * (float(victim.get("radius_cm", 60)) * 0.005) + Vector3(0, vheight * 0.5, 0)
+	island.pointer_hit({"victim": vid, "attacker": aid, "cls": cls, "kill": kill, "to_player": to_player, "amount": float(ev.amount),
+		"pos": contact, "dir": dir, "burst": int(ev.move) == -1})
+	# the number: bigger and yellow for a heavy hit, red on the player
+	var heavy := cls == PointerFeel.CLASS_HEAVY
+	var col: Color = Palette.EMBER_HOT if to_player else (PointerFeel.YELLOW if heavy else Palette.BONE)
+	ui.show_pop(vpos + Vector3(0, vheight * 1.1 + 0.4, 0), str(int(round(float(ev.amount)))), col, 1.6 if heavy else 1.0)
+	# the sound: a heavy hit is the hit pitched down, the player's own hurt is louder; a light hit on a foe is the stock hit + hurt
+	if audio != null:
+		var radius := float(victim.get("radius_cm", 60))
+		if to_player:
+			audio.pointer_cue("hurt_player", vpos)
+			audio.hit(vpos, radius)
+			_pointer_heavy_sound = true
+		elif heavy:
+			audio.pointer_cue("hit_heavy", vpos, clampf(audio.size_rate(radius) / audio.size_rate(60.0), 0.6, 1.5))
+			audio.cry("hurt", vpos, radius, 0.35)
+			_pointer_heavy_sound = true
+
+## Events 42 (a foe opened) and 43 (a foe gave up the chase): a pop over the foe and a sound. The gold ring itself is pointer_fx.gd, from open_ticks.
+func _pointer_social(ev: Dictionary) -> void:
+	var at := Vector3(float(ev.x), Game.ground(float(ev.x), float(ev.z)), float(ev.z))
+	var h = island.hosts.get(int(ev.by))
+	var top := (float(h.height()) if h != null else 1.2) * 1.15 + 0.5
+	var audio = get_tree().root.get_node_or_null("Audio")
+	if int(ev.type) == EV_OPENED:
+		ui.show_pop(at + Vector3(0, top, 0), Strings.t("pointer_open"), PointerFeel.OPEN_GOLD, 1.5)
+		if audio != null:
+			audio.pointer_cue("open", at)
+	else:
+		ui.show_pop(at + Vector3(0, top, 0), Strings.t("pointer_gave_up"), Palette.FOG, 1.2)
+		if audio != null:
+			audio.pointer_cue("gave_up", at)
+
+## The card of the lost fight in the form pointer_feel.gd's defeat_reason reads.
+func defeat_reason(state: Dictionary) -> Dictionary:
+	var hp := 0.0
+	var hp_max := 0.0
+	for id in _card.get("foes", {}):
+		hp_max += float(_card.foes[id])
+		if int(id) < state.entities.size():
+			hp += maxf(float(state.entities[int(id)].get("hp", 0.0)), 0.0)
+	var card := {"foes_start": (_card.get("foes", {}) as Dictionary).size(), "friends_start": int(_card.get("friends_start", 0)),
+		"foe_left_frac": hp / maxf(hp_max, 1.0), "hit_k": float(_card.get("hit_best", 0.0)) / maxf(_player_bite(), 1.0),
+		"dash_used": int(_card.get("dashes", 0)), "dmg_taken": float(_card.get("taken", 0.0)), "player_hp_max": float(state.entities[0].get("hp_max", 100.0))}
+	return PointerFeel.defeat_reason(card)
+
+## The strength word of a hostile creature before the fight: pointer_feel.gd strength_ratio of (its health, its damage per second, the other hostile creatures within
+## CROWD_RANGE_M of it) against your side (you and your pack: health and damage per second). Returns "even" | "tough" | "deadly", or "" when it is not a foe.
+const CROWD_RANGE_M := 12.0          # STARTING VALUE: foes this close to it join its fight (the core recruits aggressive foes nearby)
+func strength_of(id: int) -> String:
+	var st: Dictionary = stage.cur
+	if not is_foe(id) or species.is_empty():
+		return ""
+	var e: Dictionary = st.entities[id]
+	var sp: Dictionary = species[int(e.species)] if int(e.species) >= 0 and int(e.species) < species.size() else {}
+	var foe_dps := PointerFeel.profile_dps(sp.get("profile", {}), _moves)
+	var others := 0
+	for j in range(1, st.entities.size()):
+		var o: Dictionary = st.entities[j]
+		if j != id and bool(o.get("hostile", false)) and not bool(o.get("dead", false)) and not bool(o.get("bonded", false)) \
+				and Vector2(float(o.x) - float(e.x), float(o.z) - float(e.z)).length() <= CROWD_RANGE_M:
+			others += 1
+	var prof: Dictionary = stage.world.get_setup().get("player", {})
+	var side_hp := float(st.entities[0].hp)
+	var side_dps := PointerFeel.profile_dps(prof, _moves, PointerFeel.PLAYER_BITE_S)
+	for c in st.get("pack", []):
+		var cid := int(c.id)
+		if cid > 0 and cid < st.entities.size() and not bool(st.entities[cid].get("dead", false)):
+			var ce: Dictionary = st.entities[cid]
+			var csp: Dictionary = species[int(ce.species)] if int(ce.species) >= 0 and int(ce.species) < species.size() else {}
+			side_hp += float(ce.hp)
+			side_dps += PointerFeel.profile_dps(csp.get("profile", {}), _moves, PointerFeel.PLAYER_BITE_S)
+	return PointerFeel.strength_word(PointerFeel.strength_ratio(float(e.hp), foe_dps, others, side_hp, side_dps))
+
+## The label the cursor shows over a foe: its name and the strength word before a fight, or OPEN while it is open.
+func foe_hover_label(id: int) -> String:
+	var nm := str(info_for(id).name)
+	if int(_open_now.get(id, 0)) > 0:
+		return "%s · %s" % [nm, Strings.t("pointer_open")]
+	if in_fight():
+		return nm
+	return "%s · %s" % [nm, Strings.t("pointer_strength_" + strength_of(id))]
 
 ## The creature a left press goes to: a living, hostile (or already fighting) one under the mouse. Anything else (a calm creature, a plant, the ground) is -1:
 ## the island's own click then selects it or walks, so befriending still works.
@@ -445,6 +624,13 @@ func _verb_hover() -> void:
 		return
 	var want := -1
 	var hover_verb: StringName = verb
+	if pf.enabled and verb == Modes.NONE and not Game.movement_blocked() and not ui.paused:
+		var foe := pointer_pick_foe(get_viewport().get_mouse_position())
+		if foe > 0:
+			hover_id = foe
+			ui.marker.set_hover(foe, Modes.ATTACK, foe_hover_label(foe))      # pointer-5: the strength word, or OPEN
+			Input.set_default_cursor_shape(Input.CURSOR_CROSS)
+			return
 	if verb != Modes.NONE and not Game.movement_blocked() and not ui.paused:
 		want = pick_for_verb(get_viewport().get_mouse_position())
 	elif verb == Modes.NONE and not Game.movement_blocked() and not ui.paused:
@@ -863,6 +1049,8 @@ func _on_tick(state: Dictionary) -> void:
 	_fight_selection(state)
 	_update_bars(state)
 	_on_social(state)
+	if pf.enabled:
+		_pointer_tick(state)
 	_learn_facts(state, get_process_delta_time())
 	if selected_id > 0 and selected_id < state.entities.size():
 		var e: Dictionary = state.entities[selected_id]
@@ -894,7 +1082,7 @@ func _on_tick(state: Dictionary) -> void:
 				ui.show_moment(Strings.t("trace_of_life"), "journal")
 			2:
 				if pf.enabled:
-					ui.show_moment(Strings.t("pointer_defeat"))           # A233.1: losing tells you why (pointer mode only)
+					ui.show_moment(PointerFeel.defeat_text(defeat_reason(state)))       # A233.1: losing tells you why, one reason from the fight (pointer mode only)
 				ui.begin_death()
 				_death_clock = 0.0
 				_dying = true
@@ -927,7 +1115,10 @@ func _on_events(events: Array) -> void:
 				_pending_attack.chain = false
 		match int(ev.type):
 			1:
-				ui.show_damage(at + Vector3(0, 2.2, 0), ev.amount, ev.b == 0)
+				if pf.enabled:
+					_pointer_hit(ev, state, audio)
+				else:
+					ui.show_damage(at + Vector3(0, 2.2, 0), ev.amount, ev.b == 0)
 				if ev.b == 0:
 					ui.flash("hit")
 					island.ground_marks.windup_hit()
@@ -939,8 +1130,9 @@ func _on_events(events: Array) -> void:
 			4:
 				if ev.b == 0:
 					ui.flash("dodge")
-		if audio != null:
-			audio.combat_event(int(ev.type), at, radius)
+		if audio != null and not (pf.enabled and int(ev.type) == 1 and _pointer_heavy_sound):
+			audio.combat_event(int(ev.type), at, radius)      # pointer mode: a heavy hit played its own cue instead (see _pointer_hit)
+		_pointer_heavy_sound = false
 
 # err "" = success: show `ok_text`; otherwise the error sentence as a warning.
 func _toast(err: String, ok_text: String) -> void:
@@ -975,6 +1167,7 @@ func _on_journal_toggled(open: bool) -> void:
 func _on_pause(paused: bool) -> void:
 	if paused and pf.enabled:
 		pf.cancel()                       # a held bite charge is released, never left holding the core's auto-bite
+		island.pointer_restore()          # and the kill slow motion never outlives the pause
 	stage.process_mode = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
 
 # --- per frame ------------------------------------------------------------------
@@ -1093,6 +1286,9 @@ func _on_social(state: Dictionary) -> void:
 				break
 		if dashing and not _was_dashing:
 			island.pointer_lunge(_dash_level)         # the lunge plays while the core says the player is dashing
+			var au = get_tree().root.get_node_or_null("Audio")
+			if au != null:
+				au.pointer_cue("dash", island.player_pos)
 		_was_dashing = dashing
 	for ev in state.get("route_events", []):
 		if ev.type == "arrived":
@@ -1198,6 +1394,8 @@ func _update_aim_marks(state: Dictionary) -> void:
 # Health lines (ui/creature_bars.gd): every creature that is hostile, in the fight or selected, with its distance to the player.
 func _update_bars(state: Dictionary) -> void:
 	var p: Dictionary = state.entities[0]
+	if pf.enabled:
+		ui.veil.pointer_hp = float(p.hp) / maxf(float(p.hp_max), 1.0)      # the red edge under 25 % health (veil.gd), eased
 	var fighting := {}
 	for f in state.combat.fighters:
 		fighting[int(f.world_id)] = true
@@ -1268,6 +1466,9 @@ func _landed(drop_m: float, damage: float, state: Dictionary) -> void:
 		ui.flash("hit")
 
 func _social_event(ev: Dictionary, state: Dictionary) -> void:
+	if pf.enabled and (int(ev.type) == EV_OPENED or int(ev.type) == EV_GAVE_UP):
+		_pointer_social(ev)
+		return
 	duel.on_event(ev)
 	if int(ev.type) == 39:      # CP_STAGE_EV_SONG: the duel's own
 		return

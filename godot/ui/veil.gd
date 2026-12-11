@@ -10,6 +10,10 @@ var flat_amount := 0.0              # target tint amount of the flat veil (0.62 
 var low_health := 0.0               # 0..1, how low the health is (drives the ember vignette)
 var hit := 0.0                      # 0..1, decays in 0.25 s
 var death := 0.0                    # 0..1 fog closing in
+var pointer_hp := -1.0              # pointer fight: the player's health share (0..1); -1 = off (everything below is today's)
+const POINTER_LOW := 0.25           # under this share of health the edges redden (lab impact.vignette_hp)
+const POINTER_EASE := 0.2           # s: the vignette fades in and out in this long (<= 250 ms)
+var _pl := 0.0
 var _flat_rect: ColorRect
 var _edge_rect: ColorRect
 var _fog_rect: ColorRect
@@ -49,7 +53,9 @@ func flat_now() -> float:
 ## Strength of the ember vignette right now (low health breathing + a hit), 0..1.
 func edge_now() -> float:
 	var base := 0.0
-	if low_health > 0.0:
+	if pointer_hp >= 0.0:
+		base = _pl / 0.95                    # the pointer vignette replaces the 30 % ember one (same 0.95 scale below)
+	elif low_health > 0.0:
 		var p := 1.0 if Style.reduced_motion() else 0.8 + 0.2 * sin(TAU * _clock / _pulse_period)
 		base = low_health * p
 	return clampf(maxf(base * 0.95, hit * 0.25), 0.0, 1.0)
@@ -58,6 +64,10 @@ func _process(dt: float) -> void:
 	_clock += dt
 	_flat = Style.approach(_flat, flat_amount, dt, Style.OUT)
 	hit = maxf(hit - dt / 0.25, 0.0)
+	if pointer_hp >= 0.0:
+		var want := 0.0 if pointer_hp >= POINTER_LOW or pointer_hp <= 0.0 else clampf(0.55 + 0.45 * (POINTER_LOW - pointer_hp) / POINTER_LOW, 0.0, 1.0) * (1.0 if Style.reduced_motion() else 0.9 + 0.1 * sin(TAU * _clock / Style.PULSE))
+		_pl = Style.approach(_pl, want, dt, POINTER_EASE)
+		(_edge_rect.material as ShaderMaterial).set_shader_parameter("edge", Color("6A0E0A"))
 	_pulse_period = 0.8 if low_health > 0.99 else Style.PULSE
 	var e := edge_now()
 	_flat_rect.visible = _flat > 0.003

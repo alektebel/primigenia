@@ -63,6 +63,33 @@ var _last_wheel := -10.0
 var target = null            # Vector3, eased look-at point
 var boom = null              # float, eased boom length
 var fight_blend := 0.0
+
+# pointer-5 (A231.2): the lab's trauma model. Hits add trauma (0..1, capped); the shake is trauma squared, so a small hit is a tick and a big one lands; trauma falls TRAUMA_DECAY a second.
+# Only pointer mode adds any, so without it these stay 0 and the camera is untouched. `shake_on` false (the setting camera/shake) turns it off: the offset and roll are zero.
+const TRAUMA_DECAY := 1.5       # per second (lab impact.trauma_decay)
+const SHAKE_M := 0.35           # m of camera offset at trauma 1 (lab impact.shake_m, a starting value)
+const SHAKE_DEG := 2.5          # degrees of roll at trauma 1 (lab impact.shake_deg)
+var trauma := 0.0
+var shake_on := true
+
+func add_trauma(amount: float) -> void:
+	if shake_on:
+		trauma = minf(trauma + amount, 1.0)
+
+func step_trauma(dt: float) -> void:
+	trauma = maxf(trauma - TRAUMA_DECAY * dt, 0.0)
+
+## trauma squared, 0 with the shake off.
+func shake_amount() -> float:
+	return trauma * trauma if shake_on else 0.0
+
+## Camera-local offset (x right, y up) in metres: two summed sines per axis, deterministic (no random numbers).
+func shake_offset(clock: float) -> Vector3:
+	var k := shake_amount() * SHAKE_M
+	return Vector3((sin(clock * 47.0 + 1.3) * 0.6 + sin(clock * 29.0) * 0.4) * k, (sin(clock * 53.0 + 0.4) * 0.6 + sin(clock * 37.0 + 2.1) * 0.4) * k, 0.0)
+
+func shake_roll(clock: float) -> float:
+	return deg_to_rad(SHAKE_DEG) * shake_amount() * (sin(clock * 41.0 + 0.9) * 0.6 + sin(clock * 23.0 + 1.7) * 0.4)
 # Lock-on (faceoff-4, A164): in a fight the view goes behind the player on the line to the foe, LOCK_SIDE to one side, and frames both.
 # Ease-out (first order, 95 % in about 0.25 s), back to the free camera when the fight ends. The mouse still orbits (`lock_off`).
 const LOCK_SIDE := 0.4363           # rad (25 deg) off the player-foe line

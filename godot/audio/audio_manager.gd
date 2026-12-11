@@ -214,6 +214,50 @@ func set_paused(on: bool) -> void:
 		if p:
 			p.stream_paused = on
 
+# --- pointer fight cues (pointer-5): the existing sounds, pitched; one volume setting (Game.settings "pointer/volume", 0..1.5, default 1) -------------------------
+const POINTER_CUES := {
+	"hit_heavy": ["hit", 0.75, 0.7],       # cue: [file, volume, pitch]; a light hit is the stock combat_event (hurt 0.35 + the size-pitched hit)
+	"hurt_player": ["hurt", 0.55, 1.0],
+	"dash": ["dodge", 0.55, 0.85],
+	"windup_tick": ["click", 0.3, 1.5],
+	"open": ["open", 0.6, 1.0],            # generated: two sine notes, see make_chime
+	"gave_up": ["click", 0.25, 0.6],
+}
+
+static func pointer_volume() -> float:
+	var tree = Engine.get_main_loop()
+	if tree is SceneTree and (tree as SceneTree).root.has_node("Game"):
+		return clampf(float((tree as SceneTree).root.get_node("Game").settings.get("pointer/volume", 1.0)), 0.0, 1.5)
+	return 1.0
+
+## Play one of POINTER_CUES at `pos`. `rate_mul` lets a body's size lower or raise the pitch.
+func pointer_cue(cue: String, pos: Vector3, rate_mul: float = 1.0) -> AudioStreamPlayer3D:
+	if not POINTER_CUES.has(cue):
+		return null
+	var c: Array = POINTER_CUES[cue]
+	if c[0] == "open" and not streams.has("open"):
+		streams["open"] = make_chime()
+	return play_at(c[0], pos, float(c[1]) * pointer_volume(), float(c[2]) * rate_mul)
+
+## A tiny generated "open" chime: A5 then E6, 0.09 s each, a fast decay, 22.05 kHz mono 16 bit.
+static func make_chime() -> AudioStreamWAV:
+	var rate := 22050
+	var notes := [880.0, 1318.5]
+	var data := PackedByteArray()
+	for n in notes:
+		var n_samples := int(rate * 0.09)
+		for i in n_samples:
+			var env := pow(1.0 - float(i) / float(n_samples), 2.0) * minf(float(i) / 60.0, 1.0)
+			var v := int(clampf(sin(TAU * n * float(i) / float(rate)) * env * 0.6, -1.0, 1.0) * 32767.0)
+			data.append(v & 0xFF)
+			data.append((v >> 8) & 0xFF)
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = rate
+	w.stereo = false
+	w.data = data
+	return w
+
 ## Connect a stage-side event: type 1 hit, 2/3 block, 4 dodge, 7 death (web event ids).
 func combat_event(type: int, pos: Vector3, radius_cm: float = 60.0) -> void:
 	match type:

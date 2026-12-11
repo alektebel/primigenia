@@ -58,6 +58,7 @@ var _mouth_world := Vector3.ZERO
 var _extra_prev := {}         # last follow-through (held through a hit-pause)
 var _out := {}               # last channel result
 var last_act: Dictionary = {}
+var flash_life := 0.16      # s the flash takes to fade (Impact.FLASH_LIFE; pointer mode shortens it to 80 ms)
 var flash := 0.0              # 0..1: the pale flash of a creature that was just hit (the driver writes it on the meshes)
 var _pause_left := 0.0        # seconds of hit-pause left: the layer's own clock stands still (C ticks go on)
 var lunge_t := 0.0            # A232 pointer dash: seconds left of the lunge stretch (visual only; the C dash owns the motion)
@@ -291,7 +292,7 @@ func update(dt: float, ctx: Dictionary) -> void:
 	else:
 		for fi in inst:
 			fi.erase("ftau")
-		flash = maxf(0.0, flash - dt / Impact.FLASH_LIFE)
+		flash = maxf(0.0, flash - dt / flash_life)
 	if tick_changed and not _pending.is_empty():
 		for p in _pending:
 			_start_cosmetic(p[0], p[1], tick, ctx)

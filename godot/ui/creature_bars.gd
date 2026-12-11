@@ -22,6 +22,9 @@ class BarState extends RefCounted:
 	var _t := 1.0                   # 0..1 progress of the current tick-down
 	var _hold := 0.0
 	var alpha := 0.0
+	var drain := TICK               # s the lost segment takes to close once it starts (pointer mode: 0.4, linear over exactly that long)
+	var linear := false             # pointer mode: the segment closes at a constant speed (its length when it starts / drain) instead of the proportional ease-out
+	var _gap0 := 0.0
 
 	func set_value(frac: float) -> void:
 		frac = clampf(frac, 0.0, 1.0)
@@ -29,6 +32,7 @@ class BarState extends RefCounted:
 			return
 		if frac < target:
 			lost = maxf(lost, shown)                  # the part that just went stays as the lighter segment
+			_gap0 = 0.0
 			_hold = LOST_HOLD
 			_from = shown
 			_t = 0.0
@@ -51,13 +55,19 @@ class BarState extends RefCounted:
 		if lost > shown:
 			if _hold > 0.0:
 				_hold -= dt
+			elif linear:
+				if _gap0 <= 0.0:
+					_gap0 = lost - shown
+				lost = move_toward(lost, shown, dt / drain * _gap0)
 			else:
-				lost = move_toward(lost, shown, dt / TICK * maxf(lost - shown, 0.05))
+				lost = move_toward(lost, shown, dt / drain * maxf(lost - shown, 0.05))
 		else:
 			lost = shown
+			_gap0 = 0.0
 
 var camera: Camera3D
 var anchor_fn := Callable()         # (id) -> {pos: Vector3 feet, height: float}
+var lost_drain := TICK              # pointer fight: 0.4 (the lost chunk stays pale, then drains over this long)
 var _bars := {}                     # id -> {state: BarState, hostile: bool, focus: bool, dist: float, name: String}
 
 func _ready() -> void:
@@ -94,12 +104,16 @@ func set_creatures(rows: Array) -> void:
 			b.target = f
 			b.shown = f
 			b.lost = f
+			b.drain = lost_drain
+			b.linear = lost_drain != TICK
 			_bars[id] = {"state": b}
 		var e: Dictionary = _bars[id]
 		e.hostile = bool(r.hostile)
 		e.focus = bool(r.focus)
 		e.dist = float(r.dist)
 		e.want = true
+		(e.state as BarState).drain = lost_drain
+		(e.state as BarState).linear = lost_drain != TICK
 		(e.state as BarState).set_value(float(r.hp) / float(r.hp_max))
 	for id in _bars:
 		if not keep.has(id):

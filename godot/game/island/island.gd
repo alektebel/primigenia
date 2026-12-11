@@ -993,6 +993,8 @@ func _profile__update_camera(dt: float) -> void:
 		view = {"position": (r.position as Vector3).lerp(cave.position, _cave_k), "aim": (r.aim as Vector3).lerp(cave.aim, _cave_k)}
 	camera.position = view.position + _landing_shake(dt)
 	camera.look_at(view.aim)
+	if chase.trauma > 0.0 or _trauma_roll != 0.0:
+		_apply_trauma_shake()           # pointer-5: the trauma shake (zero unless pointer mode added some)
 	if absf(float(r.get("roll", 0.0))) > 1e-4:
 		camera.rotate_object_local(Vector3.BACK, float(r.roll))       # the horizon tilts with part of the bank
 	player_input.view_yaw = chase.view_yaw
@@ -1087,6 +1089,7 @@ func _profile__process(delta: float) -> void:
 	if stage_ui != null and stage_ui.pf.enabled:
 		stage_ui.pf.tick(delta)
 		_update_pointer_fx(delta)
+		_update_pointer_feel(delta)
 	_update_move_marker()
 	_update_hover(delta)
 	_update_plants(delta)
@@ -1235,6 +1238,74 @@ func _update_pointer_fx(dt: float) -> void:
 	if layer != null and (layer.lunge_t > 0.0 or _lunge_on):
 		h.scale = layer.lunge_scale()
 		_lunge_on = layer.lunge_t > 0.0
+
+# --- pointer-5 (T5): hits are felt ---------------------------------------------------------------------------------------
+const PointerFeel := preload("res://game/player/pointer_feel.gd")
+var _slowmo := PointerFeel.SlowMo.new()
+var _squash: Dictionary = {}          # world id -> {t, k}: the victim's squash, eased out
+var _trauma_roll := 0.0
+var _trauma_clock := 0.0
+
+func _apply_trauma_shake() -> void:
+	var off: Vector3 = chase.shake_offset(_trauma_clock)
+	camera.translate_object_local(off)
+	_trauma_roll = chase.shake_roll(_trauma_clock)
+	if absf(_trauma_roll) > 1e-5:
+		camera.rotate_object_local(Vector3.BACK, _trauma_roll)
+	if chase.trauma <= 0.0:
+		_trauma_roll = 0.0
+
+## Per frame in pointer mode: the trauma decays, the kill slow motion counts real seconds, the squashes ease out.
+func _update_pointer_feel(delta: float) -> void:
+	chase.shake_on = Game.settings.get("camera/shake", true) != false
+	if not chase.shake_on:
+		chase.trauma = 0.0
+	_trauma_clock += delta
+	chase.step_trauma(delta)
+	_slowmo.step(delta / maxf(Engine.time_scale, 0.01))
+	for id in _squash.keys():
+		var q: Dictionary = _squash[id]
+		q.t = maxf(float(q.t) - delta, 0.0)
+		var h = hosts.get(id)
+		if h != null:
+			var sc: Vector3 = PointerFeel.squash_scale(float(q.t), float(q.k))
+			if id == 0:
+				sc *= (h.layer().lunge_scale() if h.layer() != null else Vector3.ONE)
+			h.scale = sc
+		if float(q.t) <= 0.0:
+			_squash.erase(id)
+			if h != null and not (id == 0 and _lunge_on):
+				h.scale = Vector3.ONE
+
+## Put Engine.time_scale back (leaving the island, pausing): the kill slow motion never outlives the scene.
+func pointer_restore() -> void:
+	_slowmo.restore()
+
+func _exit_tree() -> void:
+	_slowmo.restore()
+
+## One hit of the fight, felt (stage_ui.gd decides what it was): both bodies hold for the hit-stop tier, the victim flashes 80 ms and squashes, the camera takes trauma,
+## a kill is slow motion, and a hit that no layer made a burst for (a dash hit) gets the contact dust. Everything visual: the core is never paused.
+## `d`: victim, attacker (world ids), cls, kill, to_player, amount, pos (contact point), dir (attacker to victim), burst (bool).
+func pointer_hit(d: Dictionary) -> void:
+	var stop: float = PointerFeel.hit_stop(str(d.cls), bool(d.kill))
+	for id in [int(d.victim), int(d.attacker)]:
+		var h = hosts.get(id)
+		var layer = h.layer() if h != null else null
+		if layer != null:
+			layer.hit_pause(stop)
+			if id == int(d.victim):
+				layer.flash_life = PointerFeel.FLASH_S
+				layer.flash = maxf(layer.flash, ImpactFx.flash_strength(float(d.amount)))
+	_squash[int(d.victim)] = {"t": PointerFeel.SQUASH_S, "k": 1.0 if str(d.cls) == PointerFeel.CLASS_HEAVY else 0.6}
+	if chase != null:
+		chase.add_trauma(PointerFeel.trauma_for(str(d.cls), bool(d.to_player)))
+	if bool(d.kill) and Game.settings.get("pointer/slowmo", true) != false and not _slowmo.active():
+		_slowmo.start()
+	if bool(d.get("burst", false)):
+		var hv = hosts.get(int(d.attacker))
+		var size: float = float(hv.height()) if hv != null else 1.0
+		ImpactFx.contact(self, {"pos": d.pos, "dir": d.dir, "size": size, "amount": float(d.amount)})
 
 ## The player dashed (the order just went to the world): the strike clip and the stretch. `level` 0..6.
 func pointer_lunge(level: int) -> void:

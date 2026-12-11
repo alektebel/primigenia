@@ -12,6 +12,9 @@ const StageSetup := preload("res://game/stage/stage_setup.gd")
 const Strings := preload("res://ui/strings.gd")
 const StageUI := preload("res://game/stage/stage_ui.gd")
 const Pointer := preload("res://game/player/pointer.gd")
+const PointerFeel := preload("res://game/player/pointer_feel.gd")
+const CreatureBars := preload("res://ui/creature_bars.gd")
+const Veil := preload("res://ui/veil.gd")
 
 # The slice of stage_ui.gd the island's button handler touches.
 class FakeUI extends RefCounted:
@@ -249,6 +252,12 @@ func run(t) -> void:
 	_click_picking(t)
 	_heavy_hold(t)
 	_arena_foes(t)
+	_hit_feel(t)
+	_slow_motion(t)
+	_wedge_and_opening(t)
+	_defeat_and_strength(t)
+	_knockback_follows(t)
+	_pointer_off_feel(t)
 
 # --- helpers for the real C world (flat ground, pointer flag on, a foe with a lot of HP east of the player)
 func _world(foes: int = 1, hp: float = 100000.0) -> StageWorld:
@@ -483,3 +492,319 @@ class FakeData extends RefCounted:
 		return false
 	func normal(_x: float, _z: float) -> Vector3:
 		return Vector3.UP
+
+
+# --- pointer-5 B: hits are felt ---------------------------------------------------------------------------------------------
+func _hit_feel(t) -> void:
+	# the class of a hit and the hit-stop tier
+	t.eq(PointerFeel.hit_class(0, 11.0, 0, false), "light", "a plain bite (11 damage, level 0) is light")
+	t.eq(PointerFeel.hit_class(0, 11.0, 3, false), "heavy", "a bite of level 3 is heavy (the core's CB_PT_HEAVY_FROM)")
+	t.eq(PointerFeel.hit_class(0, 22.0, 0, false), "heavy", "a 22 damage bite is heavy")
+	t.eq(PointerFeel.hit_class(-1, 6.0, 0, false), "heavy", "a dash hit (move -1) is heavy")
+	t.eq(PointerFeel.hit_class(0, 11.0, 0, true), "heavy", "a hit on an open foe is heavy")
+	t.check(absf(PointerFeel.hit_stop("light", false) - 0.06) < 1e-9, "hit-stop: light 60 ms")
+	t.check(absf(PointerFeel.hit_stop("heavy", false) - 0.11) < 1e-9, "hit-stop: heavy / dash / opening 110 ms")
+	t.check(absf(PointerFeel.hit_stop("light", true) - 0.14) < 1e-9 and absf(PointerFeel.hit_stop("heavy", true) - 0.14) < 1e-9, "hit-stop: a kill 140 ms, whatever the class")
+	# the island applies the tier to both action layers (a stub layer stands in for the real ones)
+	var ui := FakeUI.new()
+	ui.setup(true)
+	var isl = island_with(ui)
+	var layers := {}
+	for id in [0, 1]:
+		var h := FakeHost.new()
+		h.layer_obj = FakeLayer.new()
+		layers[id] = h.layer_obj
+		isl.hosts[id] = h
+	isl.pointer_hit({"victim": 1, "attacker": 0, "cls": "heavy", "kill": false, "to_player": false, "amount": 22.0, "pos": Vector3.ZERO, "dir": Vector3.FORWARD, "burst": false})
+	t.check(absf(layers[0].stop - 0.11) < 1e-9 and absf(layers[1].stop - 0.11) < 1e-9, "a heavy hit holds both bodies' layers 110 ms")
+	t.check(absf(layers[1].flash_life - 0.08) < 1e-9 and layers[1].flash > 0.0 and layers[0].flash == 0.0, "the victim flashes for 80 ms, the attacker does not")
+	t.check(isl._squash.has(1) and not isl._squash.has(0), "the victim squashes")
+	t.check(absf(isl.chase.trauma - 0.45) < 1e-9, "a heavy hit adds 0.45 trauma")
+	isl.pointer_hit({"victim": 1, "attacker": 0, "cls": "light", "kill": false, "to_player": false, "amount": 11.0, "pos": Vector3.ZERO, "dir": Vector3.FORWARD, "burst": false})
+	t.check(absf(layers[1].stop - 0.11) < 1e-9, "the layer keeps the longer of two holds")
+	t.check(absf(isl.chase.trauma - 0.65) < 1e-9, "a light hit adds 0.2 more trauma")
+	isl.chase.trauma = 0.0
+	isl.pointer_hit({"victim": 0, "attacker": 1, "cls": "light", "kill": false, "to_player": true, "amount": 11.0, "pos": Vector3.ZERO, "dir": Vector3.FORWARD, "burst": false})
+	t.check(absf(isl.chase.trauma - 0.35) < 1e-9, "the player being hit adds 0.35 trauma")
+	# trauma: squared shake, decays 1.5 a second, capped at 1, none with the shake off
+	var cam := ChaseCamera.new(1.0, 0.0, func(_x: float, _z: float) -> float: return 0.0)
+	cam.add_trauma(0.45)
+	t.check(absf(cam.shake_amount() - 0.2025) < 1e-9, "shake is trauma squared (0.45 -> 0.2025)")
+	cam.step_trauma(0.2)
+	t.check(absf(cam.trauma - 0.15) < 1e-9, "trauma decays 1.5 a second (0.45 -> 0.15 in 0.2 s)")
+	cam.step_trauma(1.0)
+	t.eq(cam.trauma, 0.0, "and never goes below 0")
+	cam.add_trauma(0.7)
+	cam.add_trauma(0.7)
+	t.eq(cam.trauma, 1.0, "trauma is capped at 1")
+	t.check(cam.shake_offset(0.37).length() > 0.0 and absf(cam.shake_roll(0.37)) > 0.0, "a trauma of 1 moves and rolls the camera")
+	cam.shake_on = false
+	t.check(cam.shake_amount() == 0.0 and cam.shake_offset(0.37) == Vector3.ZERO and cam.shake_roll(0.37) == 0.0, "with the shake off the offset and roll are zero")
+	cam.trauma = 0.0
+	cam.add_trauma(0.45)
+	t.eq(cam.trauma, 0.0, "and no trauma is added")
+	# the squash: ease-out, starts at its full depth (never from nothing), back to 1
+	var sq0 := PointerFeel.squash_scale(PointerFeel.SQUASH_S, 1.0)
+	var sq1 := PointerFeel.squash_scale(PointerFeel.SQUASH_S * 0.5, 1.0)
+	t.check(sq0.z < 0.9 and sq0.x > 1.0 and sq1.z > sq0.z and PointerFeel.squash_scale(0.0, 1.0) == Vector3.ONE, "the squash starts deep and eases back to 1")
+	# the pop number: starts larger and eases to its size
+	isl.free()
+	cam = null
+	# the health bar's lost chunk: pale for the hold, then drains in 0.4 s in pointer mode
+	var b := CreatureBars.BarState.new()
+	b.drain = 0.4
+	b.set_value(0.5)
+	for i in 120:
+		b.tick(1.0 / 60.0)
+	t.check(b.lost <= b.shown + 0.001, "the lost chunk has closed 2 s after the hit")
+	var b2 := CreatureBars.BarState.new()
+	b2.drain = 0.4
+	b2.linear = true
+	b2.set_value(0.5)
+	var held := true
+	for i in 20:                    # 0.33 s: inside LOST_HOLD (0.35 s), it must not have moved
+		b2.tick(1.0 / 60.0)
+		held = held and b2.lost >= 0.999
+	t.check(held, "the lost chunk stays pale for the hold before it drains")
+	var drain_t := 0.0
+	while b2.lost > b2.shown + 0.001 and drain_t < 3.0:
+		b2.tick(1.0 / 60.0)
+		drain_t += 1.0 / 60.0
+	t.check(drain_t > 0.35 and drain_t < 0.45, "it then drains in about 0.4 s (%.2f s after the hold, with the ease-out)" % drain_t)
+	# the red vignette: off above 25 %, on below, and it eases (not a cut) within 250 ms
+	var v := Veil.new()
+	v.pointer_hp = 0.6
+	v._edge_rect = ColorRect.new()
+	v._edge_rect.material = ShaderMaterial.new()
+	v._flat_rect = ColorRect.new()
+	v._flat_rect.material = ShaderMaterial.new()
+	v._fog_rect = ColorRect.new()
+	v._fog_rect.material = ShaderMaterial.new()
+	for i in 20:
+		v._process(1.0 / 60.0)
+	t.check(v.edge_now() < 0.01, "no vignette at 60 % health")
+	v.pointer_hp = 0.2
+	v._process(1.0 / 60.0)
+	var first := v.edge_now()
+	for i in 14:
+		v._process(1.0 / 60.0)
+	t.check(first > 0.0 and first < 0.3 and v.edge_now() > 0.5, "at 20 %% health it eases in (first frame %.2f, after 250 ms %.2f)" % [first, v.edge_now()])
+	v.pointer_hp = 0.6
+	for i in 20:
+		v._process(1.0 / 60.0)
+	t.check(v.edge_now() < 0.01, "and it eases out again above 25 %")
+	v._edge_rect.free()
+	v._flat_rect.free()
+	v._fog_rect.free()
+	v.free()
+
+class FakeLayer extends RefCounted:
+	var stop := 0.0
+	var flash := 0.0
+	var flash_life := 0.16
+	var lunge_t := 0.0
+	func hit_pause(s: float) -> void:
+		stop = maxf(stop, s)
+	func lunge_scale() -> Vector3:
+		return Vector3.ONE
+
+class FakeHost extends Node3D:
+	var layer_obj
+	func layer():
+		return layer_obj
+	func height() -> float:
+		return 1.0
+
+func _slow_motion(t) -> void:
+	var ui := FakeUI.new()
+	ui.setup(true)
+	var isl = island_with(ui)
+	var h := FakeHost.new()
+	h.layer_obj = FakeLayer.new()
+	isl.hosts[1] = h
+	Engine.time_scale = 1.0
+	isl.pointer_hit({"victim": 1, "attacker": 0, "cls": "heavy", "kill": true, "to_player": false, "amount": 22.0, "pos": Vector3.ZERO, "dir": Vector3.FORWARD, "burst": false})
+	t.check(absf(Engine.time_scale - 0.35) < 1e-9, "a kill sets time_scale 0.35")
+	t.check(absf(h.layer_obj.stop - 0.14) < 1e-9, "and holds the layers 140 ms")
+	# 0.2 s of real time = 0.07 s of scaled frame time: still slow; 0.3 s of real time: back
+	isl._update_pointer_feel(0.2 * 0.35)
+	t.check(absf(Engine.time_scale - 0.35) < 1e-9, "after 0.2 s of real time it is still slow")
+	isl._update_pointer_feel(0.1 * 0.35)
+	t.eq(Engine.time_scale, 1.0, "after 0.3 s of real time time_scale is back to 1")
+	# a second kill during the slow motion does not stack, and leaving the scene restores it
+	isl.pointer_hit({"victim": 1, "attacker": 0, "cls": "heavy", "kill": true, "to_player": false, "amount": 22.0, "pos": Vector3.ZERO, "dir": Vector3.FORWARD, "burst": false})
+	t.check(absf(Engine.time_scale - 0.35) < 1e-9, "slow again on the next kill")
+	isl._exit_tree()
+	t.eq(Engine.time_scale, 1.0, "leaving the scene puts time_scale back to 1")
+	isl.pointer_hit({"victim": 1, "attacker": 0, "cls": "heavy", "kill": true, "to_player": false, "amount": 22.0, "pos": Vector3.ZERO, "dir": Vector3.FORWARD, "burst": false})
+	isl.pointer_restore()
+	t.eq(Engine.time_scale, 1.0, "pausing (pointer_restore) puts time_scale back to 1")
+	Game.settings["pointer/slowmo"] = false
+	isl.pointer_hit({"victim": 1, "attacker": 0, "cls": "heavy", "kill": true, "to_player": false, "amount": 22.0, "pos": Vector3.ZERO, "dir": Vector3.FORWARD, "burst": false})
+	t.eq(Engine.time_scale, 1.0, "with pointer/slowmo off a kill is not slowed")
+	Game.settings.erase("pointer/slowmo")
+	Engine.time_scale = 1.0
+	h.free()
+	isl.free()
+
+func _wedge_and_opening(t) -> void:
+	var moves: Array = CporeWorld.moves()
+	var foe := {"team": 1, "alive": true, "phase": 1, "move": 0, "phase_tick": 1, "phase_length": 3, "x": 2.0, "z": -1.0, "fx": 0.0, "fz": 1.0, "in_wedge": false}
+	var w := PointerFeel.wedge_of(foe, moves, 0.4)
+	t.check(not w.is_empty(), "a foe in a bite wind-up has a wedge")
+	t.check(absf(float(w.reach) - (1.8 + 0.4)) < 1e-4 and absf(float(w.arc) - 1.0) < 1e-4, "reach is the move's 1.8 m plus the target's radius, arc 1.0 rad")
+	t.check(absf(float(w.progress) - 2.0 / 3.0) < 1e-6 and not bool(w.bright), "it fills over the wind-up (tick 1 of 3: 2/3), not bright yet")
+	foe.phase_tick = 2
+	w = PointerFeel.wedge_of(foe, moves, 0.4)
+	t.check(bool(w.bright) and absf(float(w.progress) - 1.0) < 1e-6, "the last tick of the wind-up (the last 100 ms) is bright and full")
+	foe.in_wedge = true
+	t.check(bool(PointerFeel.wedge_of(foe, moves, 0.4).inside), "in_wedge tints the wedge (the player is inside)")
+	var pts := PointerFeel.wedge_points(Vector2(w.origin), Vector2(w.face), float(w.reach), float(w.arc), 8)
+	t.eq(pts.size(), 10, "the wedge outline is the origin plus 9 arc points")
+	t.check(pts[0] == Vector2(2.0, -1.0), "its first vertex is the foe")
+	var mid: Vector2 = pts[5] - pts[0]
+	var edge_a: float = (pts[1] - pts[0]).angle_to(pts[9] - pts[0])
+	t.check(absf(mid.length() - 2.2) < 1e-4 and mid.normalized().distance_to(Vector2(0, 1)) < 0.2 and absf(absf(edge_a) - 1.0) < 1e-3, "the arc is 2.2 m out, centred on the facing, 1.0 rad wide")
+	var all_in := true
+	for i in range(1, pts.size()):
+		all_in = all_in and absf((pts[i] - pts[0]).length() - 2.2) < 1e-4
+	t.check(all_in, "every arc vertex is at the reach")
+	var full := PointerFeel.wedge_points(Vector2.ZERO, Vector2(0, 1), 3.0, TAU, 12)
+	t.eq(full.size(), 13, "a full circle (a roar) has no origin vertex")
+	foe.phase = 0
+	t.check(PointerFeel.wedge_of(foe, moves, 0.4).is_empty(), "no wind-up, no wedge")
+	foe.phase = 1
+	foe.move = 2
+	t.check(PointerFeel.wedge_of(foe, moves, 0.4).is_empty(), "a move that does no damage (guard) draws none")
+	foe.move = 0
+	foe.team = 0
+	t.check(PointerFeel.wedge_of(foe, moves, 0.4).is_empty(), "only foes draw wedges")
+	# the open ring's life is the opening's life
+	t.check(absf(PointerFeel.open_life(12) - 1.2) < 1e-9 and PointerFeel.open_life(0) == 0.0 and absf(PointerFeel.open_life(5) - 0.5) < 1e-9, "the open ring lives open_ticks x 0.1 s (12 -> 1.2 s)")
+	t.check(absf(PointerFeel.open_shrink(1.2) - 1.0) < 1e-9 and absf(PointerFeel.open_shrink(0.6) - 0.75) < 1e-9 and absf(PointerFeel.open_shrink(0.0) - 0.5) < 1e-9, "it shrinks from 1 to half its size and never to nothing")
+	# against the real core: a foe's wind-up shows a wedge from the bridge's own numbers
+	var sw := _world(1, 100000.0)
+	t.check(_engage(sw), "wedge world: the fight starts")
+	var seen := false
+	var open_seen := 0
+	for i in 160:
+		sw.step_once()
+		for f in sw.cur.combat.fighters:
+			if int(f.world_id) == 1:
+				var ww := PointerFeel.wedge_of(f, moves, 0.4)
+				if not ww.is_empty():
+					seen = true
+					t.check(float(ww.reach) > 0.4 and float(ww.progress) > 0.0 and float(ww.progress) <= 1.0 and (ww.origin as Vector2).distance_to(Vector2(float(f.x), float(f.z))) < 1e-6, "a real wind-up gives a sane wedge")
+				open_seen = maxi(open_seen, int(f.open_ticks))
+	t.check(seen, "a real foe winds up inside 16 s and the bridge's fields make a wedge")
+	t.check(open_seen >= 0 and open_seen <= 12, "open_ticks stays within 0..12")
+	sw.free()
+
+func _defeat_and_strength(t) -> void:
+	var base := {"foes_start": 1, "friends_start": 0, "foe_left_frac": 0.7, "hit_k": 0.8, "dash_used": 1, "dmg_taken": 100.0, "player_hp_max": 100.0}
+	var close := base.duplicate()
+	close.foe_left_frac = 0.12
+	var r := PointerFeel.defeat_reason(close)
+	t.eq(r.kind, "close", "a foe with 12 % health left: the close reason")
+	var alone := base.duplicate()
+	alone.foes_start = 3
+	r = PointerFeel.defeat_reason(alone)
+	t.eq(r.kind, "alone", "three foes and no friends: the alone reason")
+	var strong := base.duplicate()
+	strong.hit_k = 3.0
+	r = PointerFeel.defeat_reason(strong)
+	t.eq(r.kind, "hit", "a foe that hits 3 times your bite: the hit reason")
+	var nodash := base.duplicate()
+	nodash.dash_used = 0
+	r = PointerFeel.defeat_reason(nodash)
+	t.eq(r.kind, "dash", "you never dashed and took half your health: the dash reason")
+	r = PointerFeel.defeat_reason(base)
+	t.eq(r.kind, "power", "none of them: the general line")
+	var friends := alone.duplicate()
+	friends.friends_start = 1
+	t.check(PointerFeel.defeat_reason(friends).kind != "alone", "three foes against you and a friend is not the alone reason")
+	var both := alone.duplicate()
+	both.foe_left_frac = 0.1
+	t.eq(PointerFeel.defeat_reason(both).kind, "close", "close wins over the others (the first that fits)")
+	# the words, both languages
+	var lang_was = Game.settings.get("language", "")
+	Game.settings["language"] = "en"
+	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(alone)), "They were three against you: befriend allies first", "English alone line")
+	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(strong)), "It hits for much more than your bite: grow first", "English hit line")
+	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(nodash)), "You never dashed out: right click to escape", "English dash line")
+	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(close)), "Close: it had 12 % health left", "English close line")
+	Game.settings["language"] = "es"
+	for c in [close, alone, strong, nodash, base]:
+		var txt := PointerFeel.defeat_text(PointerFeel.defeat_reason(c))
+		t.check(txt != "" and not txt.contains("{") and txt != str(PointerFeel.defeat_reason(c).key), "Spanish line for %s: %s" % [PointerFeel.defeat_reason(c).kind, txt])
+	Game.settings["language"] = lang_was
+	# the strength word: the lab's formula. Espinodo (100 hp) against the starter (100 hp)
+	var moves: Array = CporeWorld.moves()
+	var species: Array = CporeWorld.species()
+	var foe_dps := PointerFeel.profile_dps(species[2].profile, moves)
+	var my_dps := PointerFeel.profile_dps(CporeWorld.default_setup(7).player, moves, PointerFeel.PLAYER_BITE_S)
+	t.check(foe_dps > 5.0 and foe_dps < 25.0 and my_dps > 8.0 and my_dps < 20.0, "damage per second: Espinodo %.1f, the starter %.1f" % [foe_dps, my_dps])
+	# three fixtures on the numbers: (foe hp, foe dps, others, side hp, side dps)
+	t.eq(PointerFeel.strength_word(PointerFeel.strength_ratio(30.0, 8.0, 0, 100.0, 12.0)), "even", "a weak foe (r = 0.2) reads even")
+	t.eq(PointerFeel.strength_word(PointerFeel.strength_ratio(100.0, 12.0, 0, 100.0, 12.0)), "tough", "an equal foe (r = 1.0) reads tough")
+	t.eq(PointerFeel.strength_word(PointerFeel.strength_ratio(100.0, 12.0, 2, 100.0, 12.0)), "deadly", "the same foe with two more beside it (r = 1.8) reads deadly")
+	t.eq(PointerFeel.strength_word(PointerFeel.strength_ratio(100.0, 12.0, 0, 200.0, 12.0)), "even", "with a friend's health beside you (r = 0.5) it reads even")
+	t.eq(PointerFeel.strength_word(0.8), "even", "r = 0.8 is the top of even")
+	t.eq(PointerFeel.strength_word(1.6), "tough", "r = 1.6 is the top of tough")
+	t.eq(PointerFeel.strength_word(3.0), "deadly", "r = 3 (the skull) is deadly")
+	t.check(absf(PointerFeel.strength_ratio(100.0, 10.0, 1, 50.0, 10.0) - 2.8) < 1e-9, "the crowd counts 1 + 0.4 per other foe (100 x 10 x 1.4 / 500 = 2.8)")
+	for k in ["even", "tough", "deadly"]:
+		var row: Array = Strings.TABLE.get("pointer_strength_" + k, [])
+		t.check(row.size() == 2 and str(row[0]) != "" and str(row[1]) != "", "strength word '%s' exists in both languages" % k)
+	for k in ["pointer_open", "pointer_gave_up", "pointer_defeat_close", "pointer_defeat_alone", "pointer_defeat_hit", "pointer_defeat_dash"]:
+		var row2: Array = Strings.TABLE.get(k, [])
+		t.check(row2.size() == 2 and str(row2[0]) != "" and str(row2[1]) != "", "string %s exists in both languages" % k)
+	t.eq(Strings.TABLE.pointer_open[1], "ABIERTO", "OPEN is ABIERTO in Spanish")
+
+# the core moves the bodies on a hit; the visual samples of the bridge states never jump (no snap)
+func _knockback_follows(t) -> void:
+	var sw := _world(1, 100000.0)
+	t.check(_engage(sw), "knockback world: the fight starts")
+	for i in 20:
+		sw.step_once()
+	var worst_step := 0.0
+	var worst_tick := 0.0
+	var hits := 0
+	var last := Vector2.INF
+	var dx := float(sw.cur.entities[1].x) - float(sw.cur.entities[0].x)
+	var dz := float(sw.cur.entities[1].z) - float(sw.cur.entities[0].z)
+	var dm := maxf(absf(dx), absf(dz))
+	sw.queue_order({"verb": 25, "hx": int(dx / dm * 32767.0), "hz": int(dz / dm * 32767.0), "dir": 6})      # a level 6 dash through the foe: a dash knockback (the biggest)
+	for i in 30:
+		sw.step_once()
+		for ev in sw.cur.combat.events:
+			if int(ev.get("type", 0)) == 1 and int(ev.get("move", 0)) == -1:
+				hits += 1
+		for id in [1]:                                                      # the foe: the player's own dash is a straight chord by design (pointer-3b)
+			var a: Vector3 = sw.sample(id, 0.0).pos
+			var prev_p := a
+			for k in range(1, 11):
+				var b: Vector3 = sw.sample(id, float(k) / 10.0).pos
+				worst_step = maxf(worst_step, Vector2(b.x - prev_p.x, b.z - prev_p.z).length())
+				prev_p = b
+			worst_tick = maxf(worst_tick, Vector2(float(sw.cur.entities[id].x) - float(sw.prev.entities[id].x), float(sw.cur.entities[id].z) - float(sw.prev.entities[id].z)).length())
+	t.check(hits >= 1, "the dash hit the foe (move -1 event seen)")
+	t.check(worst_tick < sw.JUMP, "no tick moves the foe more than the %.1f m teleport threshold (worst %.2f m)" % [sw.JUMP, worst_tick])
+	t.check(worst_step < 0.45 * maxf(worst_tick, 0.5) + 0.05, "the visual steps between frames stay smooth (largest 1/10 tick step %.2f m, largest tick %.2f m)" % [worst_step, worst_tick])
+	sw.free()
+
+# pointer off: the felt pieces are inert (nothing adds trauma, nothing slows time, the veil and the bars are today's)
+func _pointer_off_feel(t) -> void:
+	var ui := FakeUI.new()
+	ui.setup(false)
+	var isl = island_with(ui)
+	t.check(isl.chase.trauma == 0.0 and Engine.time_scale == 1.0 and isl._squash.is_empty(), "pointer off: no trauma, no slow motion, no squash")
+	var v := Veil.new()
+	t.check(v.pointer_hp < 0.0 and v.edge_now() == 0.0, "pointer off: the veil is today's (pointer_hp = -1, no edge)")
+	v.free()
+	var bars := CreatureBars.new()
+	t.check(is_equal_approx(bars.lost_drain, CreatureBars.TICK), "pointer off: the bars drain as today")
+	bars.free()
+	var cam := ChaseCamera.new(1.0, 0.0, func(_x: float, _z: float) -> float: return 0.0)
+	t.check(cam.trauma == 0.0 and cam.shake_offset(1.0) == Vector3.ZERO and cam.shake_roll(1.0) == 0.0, "pointer off: the camera never shakes by trauma")
+	isl.free()

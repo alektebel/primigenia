@@ -49,6 +49,11 @@ func set_hint(text: String, keys: String = "") -> void:
 func number(pos, text: String, color: Color) -> void:
 	_floats.append({"text": text, "pos": pos, "color": color, "age": 0.0})
 
+## A bigger number that lands with a pop (pointer fight): `scale` x the size, starting 25 % larger and easing to it in POP_S (ease-out; never from nothing).
+const POP_S := 0.15
+func pop(pos, text: String, color: Color, scale: float = 1.0) -> void:
+	_floats.append({"text": text, "pos": pos, "color": color, "age": 0.0, "pop": scale})
+
 func _process(dt: float) -> void:
 	_w_t = maxf(_w_t - dt, 0.0)
 	_w_alpha = Style.approach(_w_alpha, 1.0 if _w_t > 0.0 else 0.0, dt, Style.IN if _w_t > 0.0 else Style.OUT)
@@ -105,4 +110,8 @@ func _draw() -> void:
 		elif n.pos is Vector3 and camera != null and not camera.is_position_behind(n.pos):
 			p = camera.unproject_position(n.pos)
 		p.y -= n.age * Style.u(40.0)
-		Style.text(self, Style.font_sans(true), p, n.text, Style.u(18.0), Color(n.color, clampf(1.5 - n.age * 1.5, 0.0, 1.0)))
+		var px := 18.0
+		if n.has("pop"):
+			var k := 1.0 - clampf(float(n.age) / POP_S, 0.0, 1.0)
+			px = 18.0 * float(n.pop) * (1.0 + 0.25 * k * k)
+		Style.text(self, Style.font_sans(true), p, n.text, Style.u(px), Color(n.color, clampf(1.5 - n.age * 1.5, 0.0, 1.0)))
