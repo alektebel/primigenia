@@ -942,6 +942,44 @@ static void clocks_replay(void){
     assert(cases>=3);
     PASS("pointer-4: a snapshot taken while the give-up, opening, reposition or chase clocks run restores and replays to the same hashes");
 }
+
+/* ---- pointer-4 addition: charging (dir bit 4) pauses the auto-bite -------------------------------------------------------------------------------------------------------------------- */
+static void charging(void){
+    for(int pt=0;pt<2;pt++){
+        mk(&w,1,ESPINODO,3.2f,pt,0,5);engage(&w,1,8);
+        for(int t=0;t<12;t++)stepw(&w,NULL);
+        n_starts=0;bcur=w.ev_total;
+        { CpStageInput in=bite(w.active+1,8|16);stepw(&w,&in);note_starts(); }
+        assert(pt?(w.pt.heavy&CP_PT_CHARGING)!=0:w.pt.heavy==0);
+        for(int t=0;t<20;t++){stepw(&w,NULL);note_starts();}
+        const int during=n_starts;
+        if(!pt){assert(during>=1);continue;}   /* pointer off: bit 4 is ignored, the old rules keep biting (a plain attack order) */
+        assert(w.pt.repeat&&w.pt.target==w.active+1&&(w.pt.heavy&CP_PT_CHARGING));
+        CpCombatPreview pv;cp_combat_preview(&w.combat,0,CB_BITE,1,&pv);
+        printf("  charging: %d bites in 20 ticks while holding (in reach %d)\n",during,pv.in_reach);
+        assert(during<=1&&pv.in_reach);   /* at most the bite that was already winding up when the hold began */
+        for(int t=0;t<10;t++){stepw(&w,NULL);note_starts();}
+        assert(n_starts==during);
+        /* release: a level 6 bite starts on the next tick and hits x2 */
+        const float hp0=w.combat.c[1].hp;
+        CpStageInput rel=bite(w.active+1,8|6);stepw(&w,&rel);note_starts();
+        assert(!(w.pt.heavy&CP_PT_CHARGING)&&n_starts==during+1&&w.combat.c[0].move==CB_BITE&&w.combat.c[0].pt_mlvl==6);
+        const int rel_t=(int)w.tick;
+        for(int t=0;t<60;t++){stepw(&w,NULL);note_starts();}
+        printf("  release: heavy bite began at tick %d, %d bites in the next 60 ticks, foe hp %.1f -> %.1f\n",rel_t,n_starts-during-1,hp0,w.combat.c[1].hp);
+        assert(n_starts-during-1>=5&&w.combat.c[1].hp<hp0);
+        for(int i=during+1;i<n_starts-1&&i+1<256;i++)assert(starts[i+1]-starts[i]>=CP_PT_BITE_TICKS);
+        /* a move order clears the flag; so does a dash */
+        { CpStageInput in=bite(w.active+1,8|16);stepw(&w,&in);assert(w.pt.heavy&CP_PT_CHARGING);
+          in=heading(-32767,0,0);stepw(&w,&in);assert(!(w.pt.heavy&CP_PT_CHARGING)&&w.pt.repeat);
+          in=bite(w.active+1,8|16);stepw(&w,&in);assert(w.pt.heavy&CP_PT_CHARGING);
+          in=dashin(-32767,0,0);stepw(&w,&in);assert(!(w.pt.heavy&CP_PT_CHARGING));
+          in=bite(w.active+1,8|16);stepw(&w,&in);assert(w.pt.heavy&CP_PT_CHARGING);
+          in=wait_();stepw(&w,&in);assert(w.pt.heavy&CP_PT_CHARGING);   /* a wait keeps it */
+          CpStageInput fl={0};fl.verb=CP_STAGE_FLEE;cp_stage_order(&w,&fl);assert(!(w.pt.heavy&CP_PT_CHARGING)); }
+    }
+    PASS("charging: dir bit 4 pauses the auto-bite (kept target and repeat stay); the release bites heavy at once and the cadence resumes; a move order, a dash and a flee clear it; pointer off ignores it");
+}
 int main(void){setvbuf(stdout,NULL,_IONBF,0);
     free_move();
     escape();
@@ -969,6 +1007,7 @@ int main(void){setvbuf(stdout,NULL,_IONBF,0);
     bump();
     runner_survival();
     clocks_replay();
+    charging();
     printf("test_pointer: all passed\n");
     return 0;
 }

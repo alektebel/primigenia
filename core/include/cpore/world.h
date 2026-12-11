@@ -513,6 +513,7 @@ typedef struct {
 #define CP_PT_REPO_LO 6         /* a foe steps back or circles this many ticks (6..12, from its bot's stream) after an attack before the next one */
 #define CP_PT_REPO_N 7
 #define CP_PT_REPO_FAR 4.f      /* ... unless the player is farther than this (surface gap, m): then it closes in */
+#define CP_PT_CHARGING 16       /* pointer-4: bit 4 of a bite order's dir = charging (hold for a heavy bite); kept in bit 4 of CpStagePointer.heavy (the level is bits 0..2): no layout change */
 #define CP_PT_BITE_TICKS 8   /* pointer mode: a bite begins every this many ticks while the target is in reach (starting value, tests/test_pointer.c) */
 typedef struct {
     CpStageSetup setup;

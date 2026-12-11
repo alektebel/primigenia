@@ -1843,10 +1843,13 @@ static void pointer_order(CpStageWorld *w,const CpStageInput *a){
     if(a->verb==CP_STAGE_ATTACK&&a->move==CB_BITE){
         p->repeat=(a->dir&8)!=0;
         p->target=p->repeat?a->target:0;
-        p->heavy=a->dir&7;
-        if(p->heavy>CB_PT_HEAVY_MAX)p->heavy=CB_PT_HEAVY_MAX;
+        const int was_charging=(p->heavy&CP_PT_CHARGING)!=0,charging=(a->dir&CP_PT_CHARGING)!=0;   /* pointer-4: dir bit 4 = the player holds for a heavy bite; the auto-bite pauses until the release order (bit 4 clear) */
+        int lvl=a->dir&7;
+        if(lvl>CB_PT_HEAVY_MAX)lvl=CB_PT_HEAVY_MAX;
+        p->heavy=lvl|(charging?CP_PT_CHARGING:0);
+        if(was_charging&&!charging)p->bite_cd=0;   /* the release bites at once if the target is in reach */
     }
-    else if(w->active>=0&&(a->verb==CP_STAGE_GO||a->verb==CP_STAGE_GO_NEST||a->verb==CP_STAGE_HEADING||a->verb==CP_STAGE_WAIT))return;
+    else if(w->active>=0&&(a->verb==CP_STAGE_GO||a->verb==CP_STAGE_GO_NEST||a->verb==CP_STAGE_HEADING||a->verb==CP_STAGE_WAIT)){if(a->verb!=CP_STAGE_WAIT)p->heavy&=7;return;}   /* a move order clears the charging flag */
     else if(a->verb==CP_STAGE_FLEE||w->active<0){p->repeat=p->target=p->heavy=p->moving=p->bite_cd=0;}
 }
 /* A232 verb 25, the dash of the pointer fight: (hx,hz) = the world heading as CP_STAGE_HEADING, dir = the charge level 0..CB_PT_HEAVY_MAX. Instant, like LOCK: the dash starts in the combat world now and
@@ -1865,6 +1868,7 @@ static int dash_order(CpStageWorld *w,const CpStageInput *a){
     if(rc==CB_PT_DASH_HELPLESS)return CP_STAGE_ERR_STAGGERED;
     if(rc==CB_PT_DASH_BUSY)return CP_STAGE_ERR_BUSY;
     if(rc)return rc==CB_PT_DASH_OFF?CP_STAGE_ERR_DASH_RESERVED:-1;
+    p->heavy&=7;   /* a dash clears the charging flag */
     if(p->dash_charges==CP_PT_DASH_CHARGES)p->dash_refill=CP_PT_DASH_REFILL;   /* the refill clock runs from the first spent charge; a second dash does not restart it */
     p->dash_charges--;
     p->dash_invuln=CB_PT_DASH_INVULN;
@@ -2218,6 +2222,7 @@ static void fight(CpStageWorld *w){
             if(p->dash_refill>0)p->dash_refill--;
             if(p->dash_refill<=0){p->dash_charges++;p->dash_refill=p->dash_charges<CP_PT_DASH_CHARGES?CP_PT_DASH_REFILL:0;}
         }
+        if((p->heavy&CP_PT_CHARGING)&&!w->combat.c[1].alive)p->heavy&=7;   /* the target died: the charge is over */
         const int bite_order=in->verb==CP_STAGE_ATTACK&&in->move==CB_BITE;
         p->moving=in->verb==CP_STAGE_GO||in->verb==CP_STAGE_GO_NEST||in->verb==CP_STAGE_HEADING;
         p->target=p->repeat?w->active+1:0;   /* a lock switch moves the kept target with the lock */
@@ -2225,7 +2230,11 @@ static void fight(CpStageWorld *w){
             pt_bite=1;
             a=(CpCombatAction){0};
             a.target=1;
-            if(p->bite_cd==0){a.verb=CB_V_ATTACK;a.move=CB_BITE;a.hold=(uint8_t)p->heavy;}
+            if(p->heavy&CP_PT_CHARGING){   /* holding for a heavy bite: no bite starts, the player still closes in on the kept target */
+                CpCombatPreview pv;cp_combat_preview(&w->combat,0,CB_BITE,1,&pv);
+                if(!pv.in_reach)a.verb=CB_V_APPROACH;
+            }
+            else if(p->bite_cd==0){a.verb=CB_V_ATTACK;a.move=CB_BITE;a.hold=(uint8_t)(p->heavy&7);}
         }
         if(in->verb==CP_STAGE_ATTACK&&in->move!=CB_BITE)a.hold=(uint8_t)((in->dir&7)==1?1:0);   /* a spit or roar keeps its held-key flag under the pointer encoding */
     }

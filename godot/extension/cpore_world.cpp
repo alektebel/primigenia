@@ -785,7 +785,7 @@ Dictionary CporeWorld::state() const {
             { const bool wf = pt && wid >= 1 && wid <= CP_STAGE_MAX_WILD;
               f["giveup_ticks"] = wf ? int(w.pt.giveup_t[wid - 1]) : 0; f["reposition_ticks"] = wf ? int(w.pt.repo_t[wid - 1]) : 0;
               f["chase_ticks"] = wf ? int(w.pt.chase_t[wid - 1]) : 0; f["in_wedge"] = wf && w.pt.wedge[wid - 1] != 0; }
-            f["repeat"] = pt && mine && w.pt.repeat != 0; f["kept_target"] = pt && mine ? w.pt.target : 0;
+            f["charging"] = pt && mine && (w.pt.heavy & CP_PT_CHARGING) != 0; f["repeat"] = pt && mine && w.pt.repeat != 0; f["kept_target"] = pt && mine ? w.pt.target : 0;
             f["bite_cd"] = pt && mine ? w.pt.bite_cd : 0; f["heavy"] = c.move == CB_BITE ? int(c.pt_mlvl) : 0; f["pointer"] = c.pt_on != 0;   // heavy: the bite that runs (pt_mlvl also carries a dash's level while it runs)
             // pointer-2 (dash): `dashing` = the player's last tick moved along a dash (also the dash's final tick); the tick's path runs from dash_from to dash_to in world metres (the end is where the body
             // stands after the tick; the start is the end minus the metres moved along dash_dir, so a tick cut short by the ground or the arena edge draws its real length); zeros when not dashing.
