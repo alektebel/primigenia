@@ -973,6 +973,8 @@ func _on_journal_toggled(open: bool) -> void:
 	stage.process_mode = Node.PROCESS_MODE_DISABLED if open or ui.paused else Node.PROCESS_MODE_INHERIT
 
 func _on_pause(paused: bool) -> void:
+	if paused and pf.enabled:
+		pf.cancel()                       # a held bite charge is released, never left holding the core's auto-bite
 	stage.process_mode = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
 
 # --- per frame ------------------------------------------------------------------

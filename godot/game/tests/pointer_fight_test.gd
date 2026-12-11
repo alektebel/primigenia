@@ -106,7 +106,9 @@ func run(t) -> void:
 	ui.sent.clear()
 	isl._on_button(btn(MOUSE_BUTTON_LEFT, true, Vector2(410, 300)))
 	isl._on_button(btn(MOUSE_BUTTON_LEFT, false, Vector2(410, 300)))
-	t.eq(ui.sent[0].orders.size() if ui.sent.size() > 0 else -1, 1, "the foe already on: ATTACK alone")
+	t.eq(ui.sent.size(), 2, "the foe already on: the press sends the charging order, the release the bite")
+	t.eq(ui.sent[1].orders.size() if ui.sent.size() > 1 else -1, 1, "the foe already on: the release is ATTACK alone (no LOCK)")
+	t.eq(ui.sent[0].orders[0].dir if ui.sent.size() > 0 else -1, 8 | 16, "the press over the kept target is bite with repeat + charging (dir 24)")
 	# hold 0.6 s: heavy level 6
 	ui.sent.clear()
 	isl._on_button(btn(MOUSE_BUTTON_LEFT, true, Vector2(400, 300)))
@@ -404,13 +406,60 @@ func _heavy_hold(t) -> void:
 	ui.foe_at = {400: 5}
 	var isl = island_with(ui)
 	isl._on_button(btn(MOUSE_BUTTON_LEFT, true, Vector2(400, 300)))
+	t.eq(ui.sent.size(), 1, "the press over the kept target sends the charging order at once")
+	t.eq(int(ui.sent[0].orders[0].dir) if ui.sent.size() > 0 else -1, 8 | 16, "dir = repeat | charging (24)")
 	hold(isl, 0.6)
-	t.check(ui.sent.is_empty(), "holding a heavy bite sends no order before the release")
+	t.eq(ui.sent.size(), 1, "holding sends nothing more")
 	isl._on_button(btn(MOUSE_BUTTON_LEFT, false, Vector2(400, 300)))
-	t.eq(ui.sent.size(), 1, "the release sends the bite once")
-	if ui.sent.size() == 1:
-		t.eq(int(ui.sent[0].orders[0].dir), 8 | 6, "with the repeat bit and heavy level 6")
+	t.eq(ui.sent.size(), 2, "the release sends the bite once")
+	if ui.sent.size() == 2:
+		t.eq(int(ui.sent[1].orders[0].dir), 8 | 6, "with the repeat bit and heavy level 6 (the charging bit is gone)")
+		t.eq(ui.sent[1].orders.size(), 1, "and no LOCK")
+	# a press on a foe that is not the kept one: nothing until the release (LOCK + bite as before)
+	ui.sent.clear()
+	ui.foe_at = {400: 5, 420: 9}
+	isl._on_button(btn(MOUSE_BUTTON_LEFT, true, Vector2(420, 300)))
+	t.check(ui.sent.is_empty(), "a press on another foe sends nothing before the release")
+	ui.pf.cancel()
+	t.check(ui.sent.is_empty(), "and cancelling it sends nothing (no charge to release)")
+	# a cancel while a charge is held releases it as a plain repeating bite
+	isl._on_button(btn(MOUSE_BUTTON_LEFT, true, Vector2(400, 300)))
+	ui.sent.clear()
+	ui.pf.cancel()
+	t.eq(int(ui.sent[0].orders[0].dir) if ui.sent.size() > 0 else -1, 8, "cancel during a charge releases it: bite with the repeat bit, no charging")
 	isl.free()
+	_heavy_hold_core(t)
+
+# the real core: while charging no bite lands, the release lands one heavy bite, the flag clears
+func _heavy_hold_core(t) -> void:
+	var sw := _world(1, 100000.0)
+	t.check(_engage(sw), "charge world: the fight starts")
+	for i in 20:
+		sw.step_once()
+	sw.queue_order({"verb": 5, "target": 1, "move": 0, "dir": PointerFight.REPEAT_BIT | PointerFight.CHARGING_BIT})
+	var bites := 0
+	var charging_seen := false
+	for i in 40:
+		sw.step_once()
+		charging_seen = charging_seen or bool(_fighter(sw).get("charging", false))
+		for ev in sw.cur.combat.events:
+			if int(ev.get("type", 0)) == 1 and int(ev.get("a", -1)) == 0:
+				bites += 1
+	t.check(charging_seen and bool(_fighter(sw).get("charging", false)), "the bridge reports charging while the hold lasts")
+	t.eq(bites, 0, "no bite lands while the button is held (4 s)")
+	sw.queue_order({"verb": 5, "target": 1, "move": 0, "dir": PointerFight.REPEAT_BIT | 6})
+	var first_tick := -1
+	var landed := 0
+	for i in 7:
+		sw.step_once()
+		for ev in sw.cur.combat.events:
+			if int(ev.get("type", 0)) == 1 and int(ev.get("a", -1)) == 0:
+				landed += 1
+				if first_tick < 0:
+					first_tick = i
+	t.check(not bool(_fighter(sw).get("charging", true)), "the release clears the charging flag")
+	t.eq(landed, 1, "one heavy bite on release (first at tick %d)" % first_tick)
+	sw.free()
 
 func _arena_foes(t) -> void:
 	for n in [1, 2, 3]:

@@ -18,6 +18,7 @@ const V_LOCK := 24
 const V_DASH := 25
 const MOVE_BITE := 0
 const REPEAT_BIT := 8
+const CHARGING_BIT := 16          # pointer-4: a bite order with this bit keeps the target and the repeat but starts no bite (the core's "charging"); the release clears it
 const HOLD_TAP := 0.15
 const HOLD_MAX := 0.6
 const MAX_LEVEL := 6
@@ -37,6 +38,7 @@ var send: Callable = Callable()           # (orders: Array of Dictionary, label:
 var foe_id := -1                  # >0 while a press on a foe is down
 var left_held := 0.0
 var left_pos := Vector2.ZERO
+var charge_sent := false          # the press sent the charging order (the foe was the kept target in a fight): the release needs no LOCK
 # right button in a fight
 var right_down := false
 var right_held := 0.0
@@ -71,6 +73,11 @@ func left_press(pos: Vector2) -> bool:
 	foe_id = id
 	left_held = 0.0
 	left_pos = pos
+	charge_sent = false
+	if _fight() and kept_target.is_valid() and int(kept_target.call()) == id:
+		# heavy bite hold (pointer-5 A1): the foe is the one the fight is on, so the press itself tells the core to hold the auto-bite; the release bites
+		charge_sent = true
+		_emit([{"verb": V_ATTACK, "target": id, "move": MOVE_BITE, "dir": REPEAT_BIT | CHARGING_BIT}], "pointer charge #%d" % id)
 	return true
 
 func left_pending() -> bool:
@@ -86,7 +93,9 @@ func left_release() -> Array:
 	left_held = 0.0
 	var orders: Array = []
 	var fight := _fight()
-	if fight and (not kept_target.is_valid() or int(kept_target.call()) != id):
+	var charged := charge_sent
+	charge_sent = false
+	if fight and not charged and (not kept_target.is_valid() or int(kept_target.call()) != id):
 		orders.append({"verb": V_LOCK, "target": id})
 	orders.append({"verb": V_ATTACK, "target": id, "move": MOVE_BITE, "dir": REPEAT_BIT | level})
 	_emit(orders, "pointer bite #%d heavy %d" % [id, level])
@@ -139,7 +148,11 @@ func motion(rel: Vector2) -> void:
 	if right_down:
 		right_travel += rel.length()
 
+## Anything that drops the press (pause, scene exit): a charge the core is holding is released as a plain repeating bite so the auto-bite is not left switched off.
 func cancel() -> void:
+	if charge_sent and foe_id > 0 and _fight():
+		_emit([{"verb": V_ATTACK, "target": foe_id, "move": MOVE_BITE, "dir": REPEAT_BIT}], "pointer charge cancelled #%d" % foe_id)
+	charge_sent = false
 	foe_id = -1
 	left_held = 0.0
 	right_down = false

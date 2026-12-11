@@ -2,7 +2,7 @@ extends Node3D
 # A232 pointer fight feedback (pointer-3 / T3, naive A229: function first). Visual only, reads the C state and the pointer gesture:
 #   - a ring under the kept target (fighters[0].kept_target; the locked foe when the core gives none),
 #   - a charge ring that grows on the foe while the left button is held (heavy bite), brighter at level 6,
-#   - two dash pips near the player's head that fill with `charges`, the next one growing with `refill` (ticks to the next charge),
+#   - two dash pips as two arcs on the ground ring around the player (they read at the low camera) that fill with `charges`, the next one growing with `refill` (ticks to the next charge),
 #   - a faint line from the player toward the cursor's ground point while the right button is down, cut at the dash length of the current level.
 # Everything fades with ease-out in 0.15 s and never starts from scale 0 (UI motion rules); nothing animates on a keyboard action.
 
@@ -15,7 +15,10 @@ const HOT := Color(1.0, 0.86, 0.45)
 const EMPTY := Color(0.30, 0.26, 0.24)
 const RING_SEGS := 40
 const STREAK_FADE_S := 0.25         # the dash streak fades out ease-out in this long once the dash ends
-const SHAKE_AMP := 0.07             # m, the pips' sideways shake at its start
+const SHAKE_AMP := 0.12             # rad, the pips' sideways shake (along the ring) at its start
+const PIP_GAP := 0.85               # m between the body and the pips' ring (starting value; PF-2 checks it at the low camera)
+const PIP_SPAN := 1.15              # rad (66 deg) of one full pip arc
+const PIP_SIDE := 1.05              # rad (60 deg): each arc is centred this far to either side of the direction toward the camera
 
 var _target_ring: MeshInstance3D
 var _charge_ring: MeshInstance3D
@@ -39,17 +42,7 @@ func _ready() -> void:
 	_line = _make_mesh(COPPER)
 	_streak = _make_mesh(HOT)
 	for i in 2:
-		var m := MeshInstance3D.new()
-		var sp := SphereMesh.new()
-		sp.radius = 0.075
-		sp.height = 0.15
-		sp.radial_segments = 12
-		sp.rings = 6
-		m.mesh = sp
-		m.material_override = _material(EMPTY)
-		m.visible = false
-		add_child(m)
-		_pips.append(m)
+		_pips.append(_make_mesh(EMPTY))
 
 func _material(c: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -151,8 +144,12 @@ func update(dt: float, island: Node3D, ui) -> void:
 		_strip(_target_ring, _ring(kp, _radius(st, kept) + 0.55), 0.09)
 	_set_alpha(_target_ring, _target_a, COPPER)
 	# charge ring on the foe under the held left button: from half the target ring's size up to a little past it
+	# the ring is on while the core says it is holding the bite (`charging`, pointer-4), else while the held press is past a tap (a press on a foe that was not the kept one)
 	var cf: int = pf.foe_id
-	var charging: bool = cf > 0 and pf.left_held >= PointerFight.HOLD_TAP
+	var core_charging: bool = fight and bool(fighter.get("charging", false)) and kept > 0
+	var charging: bool = core_charging or (cf > 0 and pf.left_held >= PointerFight.HOLD_TAP)
+	if cf <= 0 and core_charging:
+		cf = kept                                  # the button went up this frame but the core has not released yet: the ring stays one more tick
 	_charge_a = approach(_charge_a, 0.95 if charging else 0.0, dt)
 	if cf > 0:
 		var fp = _foe_pos(island, st, cf)
@@ -202,21 +199,31 @@ func update(dt: float, island: Node3D, ui) -> void:
 		_shake = ui.refusal_shake
 		ui.refusal_shake = 0.0
 	_shake = maxf(_shake - dt, 0.0)
-	# dash pips: above the head, on the camera's right axis
+	# dash pips: two arcs on the ground ring around the player, either side of the direction toward the camera
 	var charges: int = int(fighter.get("charges", 0))
 	var refill: int = int(fighter.get("refill", 0))
 	_pips_a = approach(_pips_a, 1.0 if fight else 0.0, dt)
 	var cam: Camera3D = Game.camera
-	var right := cam.global_transform.basis.x if cam != null else Vector3.RIGHT
-	var head: Vector3 = island.player_pos + Vector3(0, float(island.hosts[0].height()) + 0.55, 0) if island.hosts.has(0) else island.player_pos
+	var back := cam.global_transform.basis.z if cam != null else Vector3.BACK
+	var base_a := atan2(back.x, back.z)
+	var me3: Vector3 = island.player_pos
+	var ring_r := maxf(_radius(st, 0), 0.5) + PIP_GAP
 	for i in 2:
 		var pip: MeshInstance3D = _pips[i]
-		pip.visible = _pips_a > 0.01
-		pip.top_level = true
-		var wob: float = sin(_shake / ui.REFUSAL_SHAKE_S * TAU * 2.0) * SHAKE_AMP * (_shake / ui.REFUSAL_SHAKE_S) if _shake > 0.0 else 0.0     # a short damped side-to-side, ease-out, <= 150 ms
-		pip.global_position = head + right * ((-0.14 if i == 0 else 0.14) + wob)
 		var full := charges > i
 		var growing := charges == i and charges < 2
-		var k2 := 1.0 if full else (0.55 + 0.45 * clampf(1.0 - float(refill) / REFILL_TICKS, 0.0, 1.0) if growing else 0.55)
-		pip.scale = Vector3.ONE * k2
-		(pip.material_override as StandardMaterial3D).albedo_color = (COPPER if full else (Color(COPPER.r, COPPER.g, COPPER.b, 0.6) if growing else EMPTY)) * Color(1, 1, 1, _pips_a)
+		var prog := 1.0 if full else (0.3 + 0.7 * clampf(1.0 - float(refill) / REFILL_TICKS, 0.0, 1.0) if growing else 0.3)
+		var wob: float = sin(_shake / ui.REFUSAL_SHAKE_S * TAU * 2.0) * SHAKE_AMP * (_shake / ui.REFUSAL_SHAKE_S) if _shake > 0.0 else 0.0     # a short damped side-to-side, ease-out, <= 150 ms
+		var c_a := base_a + (PIP_SIDE if i == 1 else -PIP_SIDE) + wob
+		var half := PIP_SPAN * 0.5 * (prog if (full or growing) else 0.4)
+		_strip(pip, arc_points(me3, ring_r, c_a, half, 14), 0.16 if full else (0.12 if growing else 0.05), 0.1)
+		var col := COPPER if full else (Color(COPPER.r, COPPER.g, COPPER.b, 0.7) if growing else EMPTY)
+		_set_alpha(pip, col.a * _pips_a, col)
+
+## Points of an arc of the ground ring around `centre` (x, z): radius `r`, from `mid - half` to `mid + half` (ring angle: x = sin, z = cos).
+static func arc_points(centre: Vector3, r: float, mid: float, half: float, n: int) -> Array:
+	var pts: Array = []
+	for k in n + 1:
+		var a := mid - half + 2.0 * half * float(k) / float(n)
+		pts.append(Vector3(centre.x + sin(a) * r, 0.0, centre.z + cos(a) * r))
+	return pts
