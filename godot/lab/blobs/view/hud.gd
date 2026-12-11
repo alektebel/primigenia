@@ -363,6 +363,9 @@ func _blob_labels() -> void:
 		if b.alive:
 			for r in sim.rules_on():
 				r.blob_hud(self, sim, b, sp)
+		if b.alive and b.team == "friend" and bool(b.brain_mem.get("resting", false)):         # a friend in trouble: a pulsing red "!" over it
+			var pz := 26 + int(6.0 * (0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.012)))
+			_text(Vector2(sp.x - _text_w("!", pz) * 0.5, sp.y - 52), "!", Color(1.0, 0.25, 0.2), pz)
 		if b.msg_t > 0.0 and b.msg != "":
 			var mw := _text_w(b.msg, FS_SMALL + 1)
 			_text(Vector2(sp.x - mw * 0.5, sp.y - 34), b.msg, WARN, FS_SMALL + 1)

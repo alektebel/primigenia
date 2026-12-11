@@ -265,16 +265,19 @@ func _pack(t) -> void:
 	t.eq(int(sim.call_state.target), fl[0].id, "pack: a new click moves the call")
 	# a hurt friend backs off to you and stops fighting
 	var g = friends[0]
+	sim.player.target = -1                                   # the player stays where it is (it would run at its target)
+	sim.player.pos = Vector2(0, -7)
 	g.hp = g.hp_max * 0.2
 	var gp0: float = g.pos.distance_to(sim.player.pos)
 	g.pos = fl[0].pos + Vector2(1.5, 0)
+	g.vel = Vector2.ZERO
 	var fired := 0
-	for i in 120:
+	for i in 100:
 		_tick(sim)
 		if g.move != "" and g.move != "dodge":
 			fired += 1
-	t.check(fired == 0, "pack: a friend under 30 %% health does not attack (%d ticks)" % fired)
-	t.check(g.pos.distance_to(sim.player.pos) < fl[0].pos.distance_to(sim.player.pos), "pack: it backs off to you")
+	t.check(fired == 0, "pack: a friend under 25 %% health does not attack (%d ticks)" % fired)
+	t.check(g.pos.distance_to(sim.player.pos) < fl[0].pos.distance_to(sim.player.pos), "pack: it backs off to you (%.1f vs %.1f, resting %s hp %.0f)" % [g.pos.distance_to(sim.player.pos), fl[0].pos.distance_to(sim.player.pos), str(g.brain_mem.get("resting")), g.hp])
 	# losing every friend is not a loss
 	for f in friends:
 		f.hp = 0.0

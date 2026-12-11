@@ -599,6 +599,13 @@ func draw(view, sim) -> void:
 				view._ribbon(PackedVector2Array([b.pos, cut]), Color(1, 1, 1, 0.5 if not l1 else 0.2), 0.05, false, 0.02)
 				if d.length() > l:
 					view._ring(cut, 0.25, Color(1, 1, 1, 0.5 if not l1 else 0.2), 0.05)
+	for fr in sim.blobs:                                       # friends: a thin line in their colour to the foe each one fights (part 3)
+		if fr.team != "friend" or not fr.alive:
+			continue
+		var ft = sim.blob_by_id(int(fr.brain_mem.get("tgt", -1)))
+		if ft != null and ft.alive and not bool(fr.brain_mem.get("resting", false)):
+			view._ribbon(PackedVector2Array([fr.pos, ft.pos]), Color(fr.color(), 1.0), 0.11, false, 0.025)
+			view._ring(ft.pos, ft.r + 0.25, Color(fr.color(), 0.7), 0.05)
 	var life: float = sim.tuning.get_f("pointer.fx_s")
 	for f in st.fx:
 		var a := clampf(1.0 - (sim.time - float(f.t)) / life, 0.0, 1.0)

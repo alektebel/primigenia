@@ -327,6 +327,10 @@ func hidden(o) -> bool:
 	return o.under and tuning.get_i("dig.foe_sees") == 0
 
 func nearest_enemy(b, max_gap: float = 1e9):
+	if b.team == "foe" and not b.wild and not b.passive and tuning.get_i("friend.tie_reach_m") >= 0:       # a friend that ties this foe up draws its attacks (foes/friend.gd, friend.fight_on)
+		for f in blobs:
+			if f.team == "friend" and f.alive and int(f.rs.get("tie", -1)) == b.id and gap(b, f) <= tuning.get_f("friend.tie_reach_m"):
+				return f
 	var best = null
 	var bd := max_gap
 	for o in enemies_of(b):
@@ -1124,6 +1128,8 @@ func resolve_hit(att, d, m: Dictionary, dmg_k: float, proj: bool) -> Dictionary:
 		d.flash = tuning.get_f("global.flash_s")
 		att.hits_given += 1
 		att.dmg_dealt += dmg
+		if att.team == "friend" and d.team == "foe":
+			events.append({"type": "friend_hit", "id": att.id, "pos": d.pos, "dmg": dmg, "t": time})
 		if att.team != "foe" and d.team == "foe":
 			totals.hits_given += 1
 		if d.team != "foe" and att.team == "foe":

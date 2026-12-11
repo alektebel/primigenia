@@ -5,5 +5,40 @@
   "max": 1,
   "step": 0.05,
   "note": "starting value (scenarios brief): a friend under this share of its health backs off to you and stops fighting (0 = never; the pack scenario sets 0.3)"
+ },
+ "friend.fight_on": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "starting value (move-dash brief, LAB-4): 1: friends fight as the brief says (steady bites, ties up a foe, breaks off weak, rests); 0: the older friend brain"
+ },
+ "friend.bite_k": {
+  "v": 1.1,
+  "min": 0.5,
+  "max": 3.0,
+  "step": 0.1,
+  "note": "starting value (move-dash brief, LAB-4): a friend bites every pointer.bite_s x this"
+ },
+ "friend.return_hp": {
+  "v": 0.5,
+  "min": 0.1,
+  "max": 1.0,
+  "step": 0.05,
+  "note": "starting value (move-dash brief, LAB-4): a friend that broke off comes back to the fight at this share of its health"
+ },
+ "friend.rest_hps": {
+  "v": 15.0,
+  "min": 0.0,
+  "max": 30.0,
+  "step": 1.0,
+  "note": "starting value (move-dash brief, LAB-4): hit points per second a resting (broken off) friend heals"
+ },
+ "friend.tie_reach_m": {
+  "v": 2.5,
+  "min": 0.5,
+  "max": 6.0,
+  "step": 0.5,
+  "note": "starting value (move-dash brief, LAB-4): a foe attacks the friend that ties it up (not you) while that friend is within this many metres of its surface"
  }
 }

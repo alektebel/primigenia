@@ -63,6 +63,10 @@ func on_events(events: Array) -> void:
 			"dodge":
 				_pop("DODGE", e.pos, Color(0.5, 0.95, 1.0), 17, 0.9)
 				_play("dodge", 1.0, 0.8)
+			"friend_hit":                                               # a small green pop where a friend bit
+				_pop("bite", e.pos, Color(0.4, 1.0, 0.5), 15, 0.5, 1.6)
+			"friend_weak":                                              # a friend under 25 %: a sound (the "!" is drawn by the HUD)
+				_play("hurt", 1.6, 0.9)
 			"quake":                                                    # the titan lands a foot, a bite or hits a rock
 				trauma = minf(trauma + 0.5 * float(e.k), 1.0)
 				_play("thump", 0.6, 1.0)

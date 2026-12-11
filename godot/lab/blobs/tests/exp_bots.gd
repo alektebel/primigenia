@@ -53,7 +53,7 @@ static func run(exp_id: String, kind: String, seed_value: int, max_s := MAX_S) -
 	card["hp_left"] = snappedf(sim.player.hp, 0.1)
 	if kind == "runner":
 		card["runner_t0"] = float(mem.get("run_t0", -1.0))          # when it began to run (under RUN_HP of its health); -1: it won before
-		card["runner_ok"] = runner_done or (card.runner_t0 < 0.0 and bool(card.won))
+		card["runner_ok"] = runner_done or bool(card.won)                # alive 15 s after it began to run, or the fight was won (by it or its friends) first
 		card["runner_ran"] = card.runner_t0 >= 0.0
 		if runner_done:
 			card["timeout"] = false

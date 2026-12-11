@@ -18,12 +18,15 @@ var avoided := 0
 var last_hit_t := 0.0
 var longest_dry := 0.0
 var _cur := {}          # foe id -> {avoidable, hit}
+var friend_hits := 0
+var friend_dmg := 0.0
 var done := false
 
 func start() -> void:
 	t = 0.0; idle_s = 0.0; sprint_s = 0.0; distance = 0.0; dmg_given = 0.0; dmg_taken = 0.0
 	foe_attacks = 0; avoidable = 0; avoided = 0; last_hit_t = 0.0; longest_dry = 0.0
 	_cur = {}
+	friend_hits = 0; friend_dmg = 0.0
 	done = false
 
 func step(sim, dt: float) -> void:
@@ -65,6 +68,9 @@ func on_hit(sim, att, d, dmg: float, _effect: String) -> void:
 		_cur[att.id].hit = true
 	if d == sim.player:
 		dmg_taken += dmg
+	if att.team == "friend" and d.team == "foe":
+		friend_hits += 1
+		friend_dmg += dmg
 	if att == sim.player:
 		dmg_given += dmg
 		longest_dry = maxf(longest_dry, t - last_hit_t)
@@ -101,6 +107,9 @@ func finish(sim) -> Dictionary:
 			"hits_given": p.hits_given, "hits_taken": p.hits_taken, "dmg_given": snappedf(dmg_given, 0.1), "dmg_taken": snappedf(dmg_taken, 0.1),
 			"foe_attacks": foe_attacks, "avoidable": avoidable, "avoided": avoided, "idle_s": snappedf(idle_s, 0.1), "sprint_s": snappedf(sprint_s, 0.1),
 			"distance": snappedf(distance, 0.1), "longest_dry_s": snappedf(longest_dry, 0.1), "rules": sim.rule_counters(), "seed": sim.seed_value}
+	card["friend_hits"] = friend_hits                          # what the friends did (the move-dash brief)
+	card["friend_dmg"] = snappedf(friend_dmg, 0.1)
+	card["friends_lost"] = sim.blobs.filter(func(x): return x.team == "friend" and not x.alive).size()
 	card.merge(extra)
 	card["impact"] = sim.impact.on_i()                         # the impact pass was on for this fight (brief LAB-4 impact)
 	if sim.impact.on():

@@ -71,6 +71,8 @@ func _run() -> void:
 	for e in (EXPS if only.is_empty() else only):
 		var res := {}
 		var kinds: Array = KINDS + (["opening", "runner"] if e in POINTER_IDS else [])          # pointer: the bot that lunges out of wedges and bites the opening (impact pass)
+		if OS.get_environment("TABLE_KINDS") != "":                    # TABLE_KINDS="runner": only these bots (a rerun of one column)
+			kinds = Array(OS.get_environment("TABLE_KINDS").split(","))
 		for k in kinds:
 			var rows: Array = []
 			for s in seeds:
@@ -93,7 +95,7 @@ func _run() -> void:
 			if k == "runner":
 				lines.append("%-12s %-15s runner ran %d of %d fights, survived the 15 s in %d (%.0f %%); counting the fights it won first as survived: %.0f %%" % [e, "", r.runner_ran, seeds, r.runner_survived, 100.0 * r.runner_survived / maxf(r.runner_ran, 1), 100.0 * r.runner_ok_all / seeds])
 				print(lines[-1])
-		res["flags"] = flags(res)
+		res["flags"] = flags(res) if res.has("mash") and res.has("careful") and res.has("idle") else []
 		table[e] = res
 		print("  FLAGS %s: %s" % [e, "; ".join(res.flags) if not res.flags.is_empty() else "none"])
 	var f := FileAccess.open(out.path_join("bot_table.json"), FileAccess.WRITE)

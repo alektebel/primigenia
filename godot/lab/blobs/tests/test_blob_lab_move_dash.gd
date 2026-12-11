@@ -29,6 +29,10 @@ func run(t) -> void:
 	_escapes_card(t)
 	_runner(t)
 	_layout0_replays(t)
+	_friend_focus(t)
+	_friend_tie(t)
+	_friend_weak(t)
+	_friend_card(t)
 
 ## A lab-free fight, layout 1: your blob at (0, -7), foes of the dummy brain (they stand still, 1000 hp) at the given spots.
 func _arena(foes: Array, brain := "dummy", seed_value := 5) -> Dictionary:
@@ -440,3 +444,130 @@ func _layout0_replays(t) -> void:
 		t.eq(got.layout, 0, "layout 0: %s ran on the old layout" % key)
 	OS.set_environment("EXP_TUNE", "")
 	t.eq(same, want.size(), "layout 0: replays all %d fixture fight cards of the pointer brief exactly" % want.size())
+
+# ---- part 3: friends that fight -------------------------------------------------------------------------------------------
+
+func _friends_arena(foes: Array, brain := "dummy") -> Dictionary:
+	var a := _arena(foes, brain)
+	a.sim.config.n_friends = 2
+	Experience.apply(a.sim, "pack")
+	a.sim.tuning.set_value("global.pushback_m", 0)
+	a.sim.tuning.set_value("global.hit_pause_ms", 0)
+	a.sim.tuning.set_value("impact.on", 0)
+	return a
+
+func _friend_focus(t) -> void:
+	var made := Factory.make("pointer", "biter", "ground", 7, "bite_only", "dummy", 1)
+	var sim = made.sim
+	sim.auto_reset = false
+	sim.config.n_friends = 2
+	Experience.apply(sim, "pack")
+	for f in _foes(sim):
+		sim.remove_foe() if false else null
+	var foes := _foes(sim)
+	for i in foes.size():
+		foes[i].brain = null
+		foes[i].hp = 5000.0
+		foes[i].hp_max = 5000.0
+		foes[i].pos = Vector2(-6 + 4 * i, 9)
+	var tgt = foes[0]
+	var friends: Array = sim.blobs.filter(func(b): return b.team == "friend")
+	var hits := 0
+	var times: Array = []
+	sim.player.pos = Vector2(0, -7)
+	sim.call_state = {"mode": "focus", "target": tgt.id, "until": 0.0}
+	for i in 600:
+		sim.player_ctrl = {}
+		sim.call_state = {"mode": "focus", "target": tgt.id, "until": 0.0}
+		sim.step(DT)
+		for e in sim.events:
+			if e.type == "hit" and sim.blob_by_id(int(e.att)) != null and sim.blob_by_id(int(e.att)).team == "friend" and int(e.def) == tgt.id:
+				hits += 1
+				times.append([e.att, sim.time])
+		sim.clear_events()
+	t.check(hits >= 10, "friends: two friends ordered onto a foe land at least 10 hits in 10 s (%d; before: 6 focus calls gave 4 hits)" % hits)
+	var gaps_ok := true
+	for i in range(1, times.size()):
+		for j in range(i - 1, -1, -1):
+			if times[j][0] == times[i][0]:
+				if float(times[i][1]) - float(times[j][1]) < 0.85:
+					gaps_ok = false
+				break
+	t.check(gaps_ok, "friends: each bites on a steady rhythm (never faster than player bite_s x 1.1 = 0.88 s)")
+	t.check(friends[0].brain_mem.get("tgt", -1) == tgt.id, "friends: the ordered friend's target is the called foe")
+
+func _friend_tie(t) -> void:
+	var made := Factory.make("pointer", "biter", "ground", 7, "bite_only", "bruiser", 2)
+	var sim = made.sim
+	sim.auto_reset = false
+	sim.config.n_friends = 2
+	Experience.apply(sim, "pack")
+	sim.tuning.set_value("pointer.giveup_chase_s", 0)
+	var foes := _foes(sim)
+	foes.resize(2)
+	for b in _foes(sim).slice(2):
+		b.alive = false
+	foes[0].pos = Vector2(-5, 2)
+	foes[1].pos = Vector2(5, 2)
+	sim.call_state = {"mode": "free", "target": -1, "until": 0.0}
+	sim.player.pos = Vector2(0, -12)
+	var friends: Array = sim.blobs.filter(func(b): return b.team == "friend")
+	for b in friends:
+		b.hp_max = 10000.0
+		b.hp = 10000.0
+	for i in 240:
+		sim.player_ctrl = {}
+		sim.step(DT)
+		sim.clear_events()
+	var t0 = friends[0].brain_mem.get("tie", -1)
+	var t1 = friends[1].brain_mem.get("tie", -1)
+	t.check(t0 != -1 and t1 != -1 and t0 != t1, "tie: with no order each friend picks a different foe (%s, %s)" % [str(t0), str(t1)])
+	var tied_ok := 0
+	for f in friends:
+		var foe = sim.blob_by_id(int(f.brain_mem.tie))
+		if foe != null and sim.gap(foe, f) <= 2.5:
+			t.eq(sim.nearest_enemy(foe), f, "tie: the foe it ties up attacks it, not the player")
+			tied_ok += 1
+	t.check(tied_ok >= 1, "tie: at least one friend was within reach of its foe")
+	# out of reach the foe goes for the nearest enemy as before
+	friends[0].pos = Vector2(-18, -18)
+	t.check(sim.nearest_enemy(sim.blob_by_id(int(friends[0].brain_mem.tie))) != friends[0] or sim.gap(sim.blob_by_id(int(friends[0].brain_mem.tie)), friends[0]) <= 2.5, "tie: a friend out of reach does not draw the foe")
+
+func _friend_weak(t) -> void:
+	var made := Factory.make("pointer", "biter", "ground", 7, "bite_only", "dummy", 1)
+	var sim = made.sim
+	sim.auto_reset = false
+	sim.config.n_friends = 1
+	Experience.apply(sim, "pack")
+	for b in _foes(sim):
+		b.brain = null
+		b.hp = 9000.0
+		b.hp_max = 9000.0
+	var f = sim.blobs.filter(func(b): return b.team == "friend")[0]
+	f.hp = f.hp_max * 0.26
+	var weak_events := 0
+	_tick(sim)
+	f.hp = f.hp_max * 0.24
+	for i in 30:
+		sim.player_ctrl = {}
+		sim.step(DT)
+		for e in sim.events:
+			if e.type == "friend_weak":
+				weak_events += 1
+		sim.clear_events()
+	t.check(bool(f.brain_mem.get("resting", false)), "weak: a friend under 25 % breaks off")
+	t.eq(weak_events, 1, "weak: one friend_weak event (the HUD shows a pulsing ! and the lab plays a sound)")
+	var hp0: float = f.hp
+	_run(sim, 1.0)
+	t.check(f.hp > hp0 + 10.0, "weak: it rests and heals (friend.rest_hps)")
+	t.check(f.move == "", "weak: and does not fight while it rests")
+	_run(sim, 6.0)
+	t.check(not bool(f.brain_mem.get("resting", false)) and f.hp >= f.hp_max * 0.5, "weak: it comes back at 50 %% health (%.0f of %.0f)" % [f.hp, f.hp_max])
+
+func _friend_card(t) -> void:
+	var a := Bots.run("pack", "careful", 1000)
+	t.check(a.has("friend_hits") and a.has("friend_dmg") and a.has("friends_lost"), "card: friend_hits, friend_dmg and friends_lost are on the card")
+	t.check(int(a.friend_hits) >= 8, "card: the friends land hits in a pack fight (%d)" % int(a.friend_hits))
+	t.check(float(a.friend_dmg) > 50.0, "card: and damage (%.0f)" % float(a.friend_dmg))
+	var d := Bots.run("duel", "careful", 1000)
+	t.eq(d.friend_hits, 0, "card: no friends, no friend hits")
