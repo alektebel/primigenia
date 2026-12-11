@@ -1080,6 +1080,8 @@ func _on_social(state: Dictionary) -> void:
 	for ev in state.get("route_events", []):
 		if ev.type == "arrived":
 			ui.show_message("Arrived", "good")
+		elif pf.enabled and (str(ev.reason).begins_with("dash") or (_dash_tick >= 0 and int(state.tick) - _dash_tick <= 2)):
+			pass          # a refused dash (no charge, or the core without T2): quiet, the pips show the charges
 		else:
 			ui.show_message("Blocked: %s" % ev.reason, "bad")
 	for ev in state.get("social_events", []):
