@@ -6,12 +6,12 @@
 		"yaw": -0.147262116250601,
 		"z_target": 0.15
 	},
-	"created": "2026-12-09T18:12:42",
+	"created": "2026-12-11T18:03:36",
 	"engine": {
 		"build": "unknown",
-		"layout": "cf554d0249f8eed9",
+		"layout": "b17482e22e7b1122",
 		"snapshot_version": 3,
-		"stage_version": 8
+		"stage_version": 9
 	},
 	"first_loop": true,
 	"format": "primigenia.scenario/1",

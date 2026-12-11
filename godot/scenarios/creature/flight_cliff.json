@@ -1,11 +1,11 @@
 {
 	"camera": {},
-	"created": "2026-12-09T16:01:37",
+	"created": "2026-12-11T17:58:05",
 	"engine": {
 		"build": "unknown",
-		"layout": "cf554d0249f8eed9",
+		"layout": "b17482e22e7b1122",
 		"snapshot_version": 3,
-		"stage_version": 8
+		"stage_version": 9
 	},
 	"first_loop": false,
 	"format": "primigenia.scenario/1",
