@@ -1,0 +1,1833 @@
+{
+	"schema": "primigenia.quest/1",
+	"id": "island",
+	"title": {
+		"en": "The island",
+		"es": "La isla"
+	},
+	"parallel": true,
+	"runs": "from hatch, evaluated beside first.json (the prologue may end after the pass: evolve is not needed to leave)",
+	"bar": false,
+	"award_base": null,
+	"status": "draft: plan/main-path (docs/plans/main-path.md); not loaded by the game; conds with status planned are not built",
+	"end": "crater",
+	"steps": [
+		{
+			"id": "pass_open",
+			"kind": "pass",
+			"ring": 0,
+			"required": true,
+			"title": {
+				"en": "The way past the old Coloso",
+				"es": "El paso del viejo Coloso"
+			},
+			"done": {
+				"en": "The pass is open",
+				"es": "El paso está abierto"
+			},
+			"cond": {
+				"type": "any",
+				"status": "planned",
+				"of": [
+					{
+						"type": "giant_down",
+						"status": "planned"
+					},
+					{
+						"type": "giant_trapped",
+						"status": "planned"
+					},
+					{
+						"type": "giant_lured",
+						"status": "planned"
+					}
+				]
+			},
+			"requires": [],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "the old Coloso blocks the 16 m slot (A167, A204)",
+				"keys": [
+					{
+						"key": "pit",
+						"kind": "skill"
+					},
+					{
+						"key": "rocks",
+						"kind": "skill"
+					},
+					{
+						"key": "low_step",
+						"kind": "phrase"
+					}
+				]
+			},
+			"progress": "quest bar step 6 of the prologue (first-loop.md section 7)",
+			"bot": {
+				"from": "egg_back",
+				"band_ticks": [
+					9000,
+					11400
+				],
+				"s": false,
+				"src": "first-loop.md section 8 'giant down'"
+			}
+		},
+		{
+			"id": "pass_crossed",
+			"kind": "pass",
+			"ring": 0,
+			"required": true,
+			"title": {
+				"en": "Through the pass",
+				"es": "Cruza el paso"
+			},
+			"done": {
+				"en": "The island opens",
+				"es": "La isla se abre"
+			},
+			"cond": {
+				"type": "reached",
+				"site": "pass_lip",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_open"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "quest bar step 7, then the bar retires; the pass reveal clip (AT-9)",
+			"bot": {
+				"from": "hatch",
+				"band_ticks": [
+					9300,
+					12000
+				],
+				"s": false,
+				"src": "first-loop.md section 8 'pass crossed'"
+			}
+		},
+		{
+			"id": "desert_reached",
+			"kind": "site",
+			"ring": 1,
+			"required": false,
+			"title": {
+				"en": "Desert edge and badlands",
+				"es": "Borde del desierto y tierras baldías"
+			},
+			"done": {
+				"en": "Desert edge and badlands: reached",
+				"es": "Borde del desierto y tierras baldías: alcanzado"
+			},
+			"cond": {
+				"type": "reached",
+				"site": "desert",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "heat and thirst by day",
+				"keys": [
+					{
+						"key": "water_sac",
+						"kind": "organ"
+					},
+					{
+						"key": "dusk_or_dawn_travel",
+						"kind": "timing"
+					},
+					{
+						"key": "arch_shade",
+						"kind": "route"
+					}
+				]
+			},
+			"budget_min": 40,
+			"progress": "path page line; landmark already in view (A154)",
+			"bot": {
+				"from": "the previous site in the run's order",
+				"band_rule": "0.75 to 1.5 x (straight m x 1.3 / 6 m/s) x 10 ticks, + 600",
+				"s": true
+			}
+		},
+		{
+			"id": "desert_apex",
+			"kind": "apex",
+			"ring": 1,
+			"required": false,
+			"title": {
+				"en": "Vinagrón",
+				"es": "Vinagrón"
+			},
+			"done": {
+				"en": "Vinagrón understood",
+				"es": "Vinagrón comprendido"
+			},
+			"cond": {
+				"type": "understood",
+				"species": "vinagron",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "info card facts 0-5 and the ink border; journal entry",
+			"budget_min": 22,
+			"budget_src": "atlas section 3 row 1",
+			"bot": {
+				"from": "desert_reached",
+				"band_ticks": [
+					1800,
+					13200
+				],
+				"s": true
+			}
+		},
+		{
+			"id": "shore_reached",
+			"kind": "site",
+			"ring": 1,
+			"required": false,
+			"title": {
+				"en": "South shore",
+				"es": "Costa sur"
+			},
+			"done": {
+				"en": "South shore: reached",
+				"es": "Costa sur: alcanzado"
+			},
+			"cond": {
+				"type": "reached",
+				"site": "south_shore",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "none on the beach; breath and murk past it",
+				"keys": [
+					{
+						"key": "walk",
+						"kind": "none"
+					}
+				]
+			},
+			"budget_min": 40,
+			"progress": "path page line; landmark already in view (A154)",
+			"bot": {
+				"from": "the previous site in the run's order",
+				"band_rule": "0.75 to 1.5 x (straight m x 1.3 / 6 m/s) x 10 ticks, + 600",
+				"s": true
+			}
+		},
+		{
+			"id": "forest_edge_reached",
+			"kind": "site",
+			"ring": 1,
+			"required": false,
+			"title": {
+				"en": "Forest edge",
+				"es": "Linde del bosque"
+			},
+			"done": {
+				"en": "Forest edge: reached",
+				"es": "Linde del bosque: alcanzado"
+			},
+			"cond": {
+				"type": "reached",
+				"site": "forest_edge",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "none",
+				"keys": [
+					{
+						"key": "walk",
+						"kind": "none"
+					}
+				]
+			},
+			"budget_min": 0,
+			"progress": "path page line; landmark already in view (A154)",
+			"bot": {
+				"from": "the previous site in the run's order",
+				"band_rule": "0.75 to 1.5 x (straight m x 1.3 / 6 m/s) x 10 ticks, + 600",
+				"s": true
+			}
+		},
+		{
+			"id": "sw_woodland_reached",
+			"kind": "site",
+			"ring": 1,
+			"required": false,
+			"title": {
+				"en": "South-west woodland",
+				"es": "Bosque del suroeste"
+			},
+			"done": {
+				"en": "South-west woodland: reached",
+				"es": "Bosque del suroeste: alcanzado"
+			},
+			"cond": {
+				"type": "reached",
+				"site": "sw_woodland",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "none",
+				"keys": [
+					{
+						"key": "walk",
+						"kind": "none"
+					}
+				]
+			},
+			"budget_min": 0,
+			"progress": "path page line; landmark already in view (A154)",
+			"bot": {
+				"from": "the previous site in the run's order",
+				"band_rule": "0.75 to 1.5 x (straight m x 1.3 / 6 m/s) x 10 ticks, + 600",
+				"s": true
+			}
+		},
+		{
+			"id": "dune_reached",
+			"kind": "site",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Dune sea",
+				"es": "Mar de dunas"
+			},
+			"done": {
+				"en": "Dune sea: reached",
+				"es": "Mar de dunas: alcanzado"
+			},
+			"cond": {
+				"type": "reached",
+				"site": "dune_sea",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "the worm hunts by vibration",
+				"keys": [
+					{
+						"key": "tremor_feet",
+						"kind": "organ"
+					},
+					{
+						"key": "glide",
+						"kind": "organ"
+					},
+					{
+						"key": "stop_go_crossing",
+						"kind": "skill"
+					}
+				]
+			},
+			"budget_min": 40,
+			"progress": "path page line; landmark already in view (A154)",
+			"bot": {
+				"from": "the previous site in the run's order",
+				"band_rule": "0.75 to 1.5 x (straight m x 1.3 / 6 m/s) x 10 ticks, + 600",
+				"s": true
+			}
+		},
+		{
+			"id": "dune_apex",
+			"kind": "apex",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Tragarenas",
+				"es": "Tragarenas"
+			},
+			"done": {
+				"en": "Tragarenas understood",
+				"es": "Tragarenas comprendido"
+			},
+			"cond": {
+				"type": "understood",
+				"species": "tragarenas",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "info card facts 0-5 and the ink border; journal entry",
+			"budget_min": 22,
+			"budget_src": "atlas section 3 row 2a (must-flee: understood by observation)",
+			"bot": {
+				"from": "dune_reached",
+				"band_ticks": [
+					1800,
+					13200
+				],
+				"s": true
+			}
+		},
+		{
+			"id": "canyon_reached",
+			"kind": "site",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Canyon and the echo gorge",
+				"es": "Cañón y garganta del eco"
+			},
+			"done": {
+				"en": "Canyon and the echo gorge: reached",
+				"es": "Cañón y garganta del eco: alcanzado"
+			},
+			"cond": {
+				"type": "reached",
+				"site": "canyon",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "an open floor under thrown stones",
+				"keys": [
+					{
+						"key": "cover",
+						"kind": "skill"
+					},
+					{
+						"key": "night",
+						"kind": "timing"
+					},
+					{
+						"key": "glide_to_rim",
+						"kind": "organ"
+					}
+				]
+			},
+			"budget_min": 40,
+			"progress": "path page line; landmark already in view (A154)",
+			"bot": {
+				"from": "the previous site in the run's order",
+				"band_rule": "0.75 to 1.5 x (straight m x 1.3 / 6 m/s) x 10 ticks, + 600",
+				"s": true
+			}
+		},
+		{
+			"id": "canyon_apex",
+			"kind": "apex",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Hondero",
+				"es": "Hondero"
+			},
+			"done": {
+				"en": "Hondero understood",
+				"es": "Hondero comprendido"
+			},
+			"cond": {
+				"type": "understood",
+				"species": "hondero",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "info card facts 0-5 and the ink border; journal entry",
+			"budget_min": 22,
+			"budget_src": "atlas section 3 row 2b",
+			"bot": {
+				"from": "canyon_reached",
+				"band_ticks": [
+					1800,
+					13200
+				],
+				"s": true
+			}
+		},
+		{
+			"id": "ojal_reached",
+			"kind": "site",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Ojal basin",
+				"es": "Cuenca de Ojal"
+			},
+			"done": {
+				"en": "Ojal basin: reached",
+				"es": "Cuenca de Ojal: alcanzado"
+			},
+			"cond": {
+				"type": "reached",
+				"site": "ojal_basin",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "dark, slow floor under canopy drops",
+				"keys": [
+					{
+						"key": "grip_arms",
+						"kind": "organ"
+					},
+					{
+						"key": "sentinel_ally",
+						"kind": "ally"
+					},
+					{
+						"key": "daytime",
+						"kind": "timing"
+					}
+				]
+			},
+			"budget_min": 40,
+			"progress": "path page line; landmark already in view (A154)",
+			"bot": {
+				"from": "the previous site in the run's order",
+				"band_rule": "0.75 to 1.5 x (straight m x 1.3 / 6 m/s) x 10 ticks, + 600",
+				"s": true
+			}
+		},
+		{
+			"id": "ojal_apex",
+			"kind": "apex",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Ojal",
+				"es": "Ojal"
+			},
+			"done": {
+				"en": "Ojal understood",
+				"es": "Ojal comprendido"
+			},
+			"cond": {
+				"type": "understood",
+				"species": "ojal",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "info card facts 0-5 and the ink border; journal entry",
+			"budget_min": 22,
+			"budget_src": "atlas section 3 row 3",
+			"bot": {
+				"from": "ojal_reached",
+				"band_ticks": [
+					1800,
+					13200
+				],
+				"s": true
+			}
+		},
+		{
+			"id": "cliffs_reached",
+			"kind": "site",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Cliffs and the headland",
+				"es": "Acantilados y cabo"
+			},
+			"done": {
+				"en": "Cliffs and the headland: reached",
+				"es": "Acantilados y cabo: alcanzado"
+			},
+			"cond": {
+				"type": "reached",
+				"site": "cliffs",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "gales push light bodies off ledges",
+				"keys": [
+					{
+						"key": "body_weight",
+						"kind": "body"
+					},
+					{
+						"key": "anchor_hooves",
+						"kind": "organ"
+					},
+					{
+						"key": "glide",
+						"kind": "organ"
+					}
+				]
+			},
+			"budget_min": 40,
+			"progress": "path page line; landmark already in view (A154)",
+			"bot": {
+				"from": "the previous site in the run's order",
+				"band_rule": "0.75 to 1.5 x (straight m x 1.3 / 6 m/s) x 10 ticks, + 600",
+				"s": true
+			}
+		},
+		{
+			"id": "cliffs_apex",
+			"kind": "apex",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Atalaya",
+				"es": "Atalaya"
+			},
+			"done": {
+				"en": "Atalaya understood",
+				"es": "Atalaya comprendido"
+			},
+			"cond": {
+				"type": "understood",
+				"species": "atalaya",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "info card facts 0-5 and the ink border; journal entry",
+			"budget_min": 22,
+			"budget_src": "atlas section 3 row 4",
+			"bot": {
+				"from": "cliffs_reached",
+				"band_ticks": [
+					1800,
+					13200
+				],
+				"s": true
+			}
+		},
+		{
+			"id": "reef_reached",
+			"kind": "site",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Reef",
+				"es": "Arrecife"
+			},
+			"done": {
+				"en": "Reef: reached",
+				"es": "Arrecife: alcanzado"
+			},
+			"cond": {
+				"type": "reached",
+				"site": "reef",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "breath, and murk under 10 m of visibility [F20]",
+				"keys": [
+					{
+						"key": "fins",
+						"kind": "organ"
+					},
+					{
+						"key": "sonar",
+						"kind": "organ"
+					},
+					{
+						"key": "causeway_low_tide",
+						"kind": "timing"
+					}
+				]
+			},
+			"budget_min": 40,
+			"progress": "path page line; landmark already in view (A154)",
+			"bot": {
+				"from": "the previous site in the run's order",
+				"band_rule": "0.75 to 1.5 x (straight m x 1.3 / 6 m/s) x 10 ticks, + 600",
+				"s": true
+			}
+		},
+		{
+			"id": "reef_apex",
+			"kind": "apex",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Sombra de la Marea",
+				"es": "Sombra de la Marea"
+			},
+			"done": {
+				"en": "Sombra de la Marea understood",
+				"es": "Sombra de la Marea comprendido"
+			},
+			"cond": {
+				"type": "understood",
+				"species": "sombra_marea",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "info card facts 0-5 and the ink border; journal entry",
+			"budget_min": 22,
+			"budget_src": "atlas section 3 row 8",
+			"bot": {
+				"from": "reef_reached",
+				"band_ticks": [
+					1800,
+					13200
+				],
+				"s": true
+			}
+		},
+		{
+			"id": "mesa_reached",
+			"kind": "site",
+			"ring": 3,
+			"required": false,
+			"title": {
+				"en": "Frost mesa and tundra",
+				"es": "Meseta helada y tundra"
+			},
+			"done": {
+				"en": "Frost mesa and tundra: reached",
+				"es": "Meseta helada y tundra: alcanzado"
+			},
+			"cond": {
+				"type": "reached",
+				"site": "frost_mesa",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "cold burns energy, at night it bites health",
+				"keys": [
+					{
+						"key": "wool_fat",
+						"kind": "organ"
+					},
+					{
+						"key": "hot_spring_stops",
+						"kind": "route"
+					},
+					{
+						"key": "midday_travel",
+						"kind": "timing"
+					}
+				]
+			},
+			"budget_min": 40,
+			"progress": "path page line; landmark already in view (A154)",
+			"bot": {
+				"from": "the previous site in the run's order",
+				"band_rule": "0.75 to 1.5 x (straight m x 1.3 / 6 m/s) x 10 ticks, + 600",
+				"s": true
+			}
+		},
+		{
+			"id": "mesa_apex",
+			"kind": "apex",
+			"ring": 3,
+			"required": false,
+			"title": {
+				"en": "Cierzo",
+				"es": "Cierzo"
+			},
+			"done": {
+				"en": "Cierzo understood",
+				"es": "Cierzo comprendido"
+			},
+			"cond": {
+				"type": "understood",
+				"species": "cierzo",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "info card facts 0-5 and the ink border; journal entry",
+			"budget_min": 22,
+			"budget_src": "atlas section 3 row 5",
+			"bot": {
+				"from": "mesa_reached",
+				"band_ticks": [
+					1800,
+					13200
+				],
+				"s": true
+			}
+		},
+		{
+			"id": "peak_reached",
+			"kind": "site",
+			"ring": 3,
+			"required": false,
+			"title": {
+				"en": "Spine and storm peak",
+				"es": "Espinazo y pico de tormentas"
+			},
+			"done": {
+				"en": "Spine and storm peak: reached",
+				"es": "Espinazo y pico de tormentas: alcanzado"
+			},
+			"cond": {
+				"type": "reached",
+				"site": "storm_peak",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "UV above about 1,500 m and gales",
+				"keys": [
+					{
+						"key": "dark_hide",
+						"kind": "organ"
+					},
+					{
+						"key": "travel_under_cloud",
+						"kind": "timing"
+					},
+					{
+						"key": "overhang_shelters",
+						"kind": "route"
+					}
+				]
+			},
+			"budget_min": 40,
+			"progress": "path page line; landmark already in view (A154)",
+			"bot": {
+				"from": "the previous site in the run's order",
+				"band_rule": "0.75 to 1.5 x (straight m x 1.3 / 6 m/s) x 10 ticks, + 600",
+				"s": true
+			}
+		},
+		{
+			"id": "peak_apex",
+			"kind": "apex",
+			"ring": 3,
+			"required": false,
+			"title": {
+				"en": "Cegacima",
+				"es": "Cegacima"
+			},
+			"done": {
+				"en": "Cegacima understood",
+				"es": "Cegacima comprendido"
+			},
+			"cond": {
+				"type": "understood",
+				"species": "cegacima",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "info card facts 0-5 and the ink border; journal entry",
+			"budget_min": 22,
+			"budget_src": "atlas section 3 row 6",
+			"bot": {
+				"from": "peak_reached",
+				"band_ticks": [
+					1800,
+					13200
+				],
+				"s": true
+			}
+		},
+		{
+			"id": "volcano_reached",
+			"kind": "site",
+			"ring": 3,
+			"required": false,
+			"title": {
+				"en": "Volcano",
+				"es": "Volcán"
+			},
+			"done": {
+				"en": "Volcano: reached",
+				"es": "Volcán: alcanzado"
+			},
+			"cond": {
+				"type": "reached",
+				"site": "volcano",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "heat and vent gas (off until A173 is lifted)",
+				"keys": [
+					{
+						"key": "heat_pads",
+						"kind": "organ"
+					},
+					{
+						"key": "kaolin_gut",
+						"kind": "organ"
+					},
+					{
+						"key": "cool_night_flank",
+						"kind": "timing"
+					}
+				]
+			},
+			"budget_min": 40,
+			"progress": "path page line; landmark already in view (A154)",
+			"bot": {
+				"from": "the previous site in the run's order",
+				"band_rule": "0.75 to 1.5 x (straight m x 1.3 / 6 m/s) x 10 ticks, + 600",
+				"s": true
+			},
+			"blocked_by": "A173: no volcano mechanics until the owner lifts it"
+		},
+		{
+			"id": "volcano_apex",
+			"kind": "apex",
+			"ring": 3,
+			"required": false,
+			"title": {
+				"en": "Tizón",
+				"es": "Tizón"
+			},
+			"done": {
+				"en": "Tizón understood",
+				"es": "Tizón comprendido"
+			},
+			"cond": {
+				"type": "understood",
+				"species": "tizon",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "info card facts 0-5 and the ink border; journal entry",
+			"budget_min": 22,
+			"budget_src": "atlas section 3 row 7",
+			"bot": {
+				"from": "volcano_reached",
+				"band_ticks": [
+					1800,
+					13200
+				],
+				"s": true
+			},
+			"blocked_by": "A173"
+		},
+		{
+			"id": "islet_reached",
+			"kind": "site",
+			"ring": 3,
+			"required": false,
+			"title": {
+				"en": "The islet and the Coloso herd",
+				"es": "El islote y la manada de Colosos"
+			},
+			"done": {
+				"en": "The islet and the Coloso herd: reached",
+				"es": "El islote y la manada de Colosos: alcanzado"
+			},
+			"cond": {
+				"type": "reached",
+				"site": "islet",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "the sea; the causeway only at spring low tide [F13]",
+				"keys": [
+					{
+						"key": "causeway_low_tide",
+						"kind": "timing"
+					},
+					{
+						"key": "fins",
+						"kind": "organ"
+					},
+					{
+						"key": "hail_ride",
+						"kind": "phrase"
+					}
+				]
+			},
+			"budget_min": 0,
+			"progress": "path page line; landmark already in view (A154)",
+			"bot": {
+				"from": "the previous site in the run's order",
+				"band_rule": "0.75 to 1.5 x (straight m x 1.3 / 6 m/s) x 10 ticks, + 600",
+				"s": true
+			}
+		},
+		{
+			"id": "caves_reached",
+			"kind": "site",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Lava-tube caves",
+				"es": "Tubos de lava"
+			},
+			"done": {
+				"en": "Lava-tube caves: reached",
+				"es": "Tubos de lava: alcanzado"
+			},
+			"cond": {
+				"type": "reached",
+				"site": "caves",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "dark",
+				"keys": [
+					{
+						"key": "photophore",
+						"kind": "organ"
+					},
+					{
+						"key": "ecolumbre_allies",
+						"kind": "ally"
+					},
+					{
+						"key": "daylight_shafts",
+						"kind": "route"
+					}
+				]
+			},
+			"budget_min": 0,
+			"progress": "path page line; landmark already in view (A154)",
+			"bot": {
+				"from": "the previous site in the run's order",
+				"band_rule": "0.75 to 1.5 x (straight m x 1.3 / 6 m/s) x 10 ticks, + 600",
+				"s": true
+			}
+		},
+		{
+			"id": "caves_apex",
+			"kind": "apex",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Merodeador",
+				"es": "Merodeador"
+			},
+			"done": {
+				"en": "Merodeador understood",
+				"es": "Merodeador comprendido"
+			},
+			"cond": {
+				"type": "understood",
+				"species": "merodeador",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "info card facts 0-5 and the ink border; journal entry",
+			"budget_min": 22,
+			"budget_src": "atlas section 3 row C",
+			"bot": {
+				"from": "caves_reached",
+				"band_ticks": [
+					1800,
+					13200
+				],
+				"s": true
+			}
+		},
+		{
+			"id": "sky_apex",
+			"kind": "apex",
+			"ring": 0,
+			"required": false,
+			"title": {
+				"en": "Globo",
+				"es": "Globo"
+			},
+			"done": {
+				"en": "Globo understood",
+				"es": "Globo comprendido"
+			},
+			"cond": {
+				"type": "understood",
+				"species": "globo",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "info card facts 0-5 and the ink border; journal entry",
+			"budget_min": 22,
+			"budget_src": "atlas section 3 row S (evening corridor, any ring)",
+			"bot": {
+				"from": "pass_crossed",
+				"band_ticks": [
+					6000,
+					60000
+				],
+				"s": true
+			}
+		},
+		{
+			"id": "aw2",
+			"kind": "awakening",
+			"ring": null,
+			"required": false,
+			"title": {
+				"en": "Awakening 2",
+				"es": "Despertar 2"
+			},
+			"done": {
+				"en": "Awakening 2 (5 species understood)",
+				"es": "Despertar 2 (5 especies comprendidas)"
+			},
+			"cond": {
+				"type": "awakening",
+				"level": 2,
+				"status": "planned"
+			},
+			"requires": [],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"threshold_understood": 5,
+			"threshold_src": "atlas section 7.1 [S, AT-3]",
+			"progress": "journal header 'Awakening N  12 / 20'",
+			"bot": {
+				"ordinal_band": "before the 2nd site's apex is understood",
+				"s": true
+			}
+		},
+		{
+			"id": "aw3",
+			"kind": "awakening",
+			"ring": null,
+			"required": false,
+			"title": {
+				"en": "Awakening 3",
+				"es": "Despertar 3"
+			},
+			"done": {
+				"en": "Awakening 3 (12 species understood)",
+				"es": "Despertar 3 (12 especies comprendidas)"
+			},
+			"cond": {
+				"type": "awakening",
+				"level": 3,
+				"status": "planned"
+			},
+			"requires": [
+				"aw2"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"threshold_understood": 12,
+			"threshold_src": "atlas section 7.1 [S, AT-3]",
+			"progress": "journal header 'Awakening N  12 / 20'",
+			"bot": {
+				"ordinal_band": "before the 3rd site's apex is understood",
+				"s": true
+			}
+		},
+		{
+			"id": "aw4",
+			"kind": "awakening",
+			"ring": null,
+			"required": false,
+			"title": {
+				"en": "Awakening 4",
+				"es": "Despertar 4"
+			},
+			"done": {
+				"en": "Awakening 4 (20 species understood)",
+				"es": "Despertar 4 (20 especies comprendidas)"
+			},
+			"cond": {
+				"type": "awakening",
+				"level": 4,
+				"status": "planned"
+			},
+			"requires": [
+				"aw3"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"threshold_understood": 20,
+			"threshold_src": "atlas section 7.1 [S, AT-3]",
+			"progress": "journal header 'Awakening N  12 / 20'",
+			"bot": {
+				"ordinal_band": "before the 4th site's apex is understood",
+				"s": true
+			}
+		},
+		{
+			"id": "aw5",
+			"kind": "awakening",
+			"ring": null,
+			"required": true,
+			"title": {
+				"en": "Awakening 5: ready for the herd",
+				"es": "Despertar 5: listo para la manada"
+			},
+			"done": {
+				"en": "Awakening 5: ready for the herd (30 species understood)",
+				"es": "Despertar 5: listo para la manada (30 especies comprendidas)"
+			},
+			"cond": {
+				"type": "awakening",
+				"level": 5,
+				"status": "planned"
+			},
+			"requires": [
+				"aw4"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"threshold_understood": 30,
+			"threshold_src": "atlas section 7.1 [S, AT-3]",
+			"progress": "journal header 'Awakening N  12 / 20'",
+			"bot": {
+				"ordinal_band": "before the crater",
+				"s": true
+			}
+		},
+		{
+			"id": "phrase_grazers",
+			"kind": "phrase",
+			"ring": 0,
+			"required": false,
+			"title": {
+				"en": "Low step",
+				"es": "Paso grave"
+			},
+			"done": {
+				"en": "You can sing Low step",
+				"es": "Sabes cantar Paso grave"
+			},
+			"cond": {
+				"type": "phrase_known",
+				"family": "grazers",
+				"status": "planned"
+			},
+			"requires": [],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"rule": "any 2 motifs of the family [S, atlas section 6.2, AT-4]",
+			"progress": "song book tab 'Diggers: 1 of 2 motifs'; journal header 'Phrases 3 / 5'",
+			"bot": {
+				"ordinal_band": "learned in the order's site that holds the family",
+				"s": true
+			}
+		},
+		{
+			"id": "phrase_diggers",
+			"kind": "phrase",
+			"ring": 1,
+			"required": false,
+			"title": {
+				"en": "Drum",
+				"es": "Tambor"
+			},
+			"done": {
+				"en": "You can sing Drum",
+				"es": "Sabes cantar Tambor"
+			},
+			"cond": {
+				"type": "phrase_known",
+				"family": "diggers",
+				"status": "planned"
+			},
+			"requires": [],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"rule": "any 2 motifs of the family [S, atlas section 6.2, AT-4]",
+			"progress": "song book tab 'Diggers: 1 of 2 motifs'; journal header 'Phrases 3 / 5'",
+			"bot": {
+				"ordinal_band": "learned in the order's site that holds the family",
+				"s": true
+			}
+		},
+		{
+			"id": "phrase_canopy",
+			"kind": "phrase",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Rattle",
+				"es": "Matraca"
+			},
+			"done": {
+				"en": "You can sing Rattle",
+				"es": "Sabes cantar Matraca"
+			},
+			"cond": {
+				"type": "phrase_known",
+				"family": "canopy",
+				"status": "planned"
+			},
+			"requires": [],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"rule": "any 2 motifs of the family [S, atlas section 6.2, AT-4]",
+			"progress": "song book tab 'Diggers: 1 of 2 motifs'; journal header 'Phrases 3 / 5'",
+			"bot": {
+				"ordinal_band": "learned in the order's site that holds the family",
+				"s": true
+			}
+		},
+		{
+			"id": "phrase_sentinels",
+			"kind": "phrase",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Alarm",
+				"es": "Alarma"
+			},
+			"done": {
+				"en": "You can sing Alarm",
+				"es": "Sabes cantar Alarma"
+			},
+			"cond": {
+				"type": "phrase_known",
+				"family": "sentinels",
+				"status": "planned"
+			},
+			"requires": [],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"rule": "any 2 motifs of the family [S, atlas section 6.2, AT-4]",
+			"progress": "song book tab 'Diggers: 1 of 2 motifs'; journal header 'Phrases 3 / 5'",
+			"bot": {
+				"ordinal_band": "learned in the order's site that holds the family",
+				"s": true
+			}
+		},
+		{
+			"id": "phrase_drifters",
+			"kind": "phrase",
+			"ring": 0,
+			"required": false,
+			"title": {
+				"en": "Hail",
+				"es": "Llamada al Globo"
+			},
+			"done": {
+				"en": "You can sing Hail",
+				"es": "Sabes cantar Llamada al Globo"
+			},
+			"cond": {
+				"type": "phrase_known",
+				"family": "drifters",
+				"status": "planned"
+			},
+			"requires": [],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"rule": "any 2 motifs of the family [S, atlas section 6.2, AT-4]",
+			"progress": "song book tab 'Diggers: 1 of 2 motifs'; journal header 'Phrases 3 / 5'",
+			"bot": {
+				"ordinal_band": "learned in the order's site that holds the family",
+				"s": true
+			}
+		},
+		{
+			"id": "phrase_stone",
+			"kind": "phrase",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Echo",
+				"es": "Eco"
+			},
+			"done": {
+				"en": "You can sing Echo",
+				"es": "Sabes cantar Eco"
+			},
+			"cond": {
+				"type": "phrase_known",
+				"family": "stone",
+				"status": "planned"
+			},
+			"requires": [],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"rule": "any 2 motifs of the family [S, atlas section 6.2, AT-4]",
+			"progress": "song book tab 'Diggers: 1 of 2 motifs'; journal header 'Phrases 3 / 5'",
+			"bot": {
+				"ordinal_band": "learned in the order's site that holds the family",
+				"s": true
+			}
+		},
+		{
+			"id": "phrase_stalkers",
+			"kind": "phrase",
+			"ring": 0,
+			"required": false,
+			"title": {
+				"en": "Hush",
+				"es": "Silencio"
+			},
+			"done": {
+				"en": "You can sing Hush",
+				"es": "Sabes cantar Silencio"
+			},
+			"cond": {
+				"type": "phrase_known",
+				"family": "stalkers",
+				"status": "planned"
+			},
+			"requires": [],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"rule": "any 2 motifs of the family [S, atlas section 6.2, AT-4]",
+			"progress": "song book tab 'Diggers: 1 of 2 motifs'; journal header 'Phrases 3 / 5'",
+			"bot": {
+				"ordinal_band": "learned in the order's site that holds the family",
+				"s": true
+			}
+		},
+		{
+			"id": "phrase_fliers",
+			"kind": "phrase",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Wind call",
+				"es": "Llamada del viento"
+			},
+			"done": {
+				"en": "You can sing Wind call",
+				"es": "Sabes cantar Llamada del viento"
+			},
+			"cond": {
+				"type": "phrase_known",
+				"family": "fliers",
+				"status": "planned"
+			},
+			"requires": [],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"rule": "any 2 motifs of the family [S, atlas section 6.2, AT-4]",
+			"progress": "song book tab 'Diggers: 1 of 2 motifs'; journal header 'Phrases 3 / 5'",
+			"bot": {
+				"ordinal_band": "learned in the order's site that holds the family",
+				"s": true
+			}
+		},
+		{
+			"id": "phrase_fire",
+			"kind": "phrase",
+			"ring": 3,
+			"required": false,
+			"title": {
+				"en": "Ember",
+				"es": "Ascua"
+			},
+			"done": {
+				"en": "You can sing Ember",
+				"es": "Sabes cantar Ascua"
+			},
+			"cond": {
+				"type": "phrase_known",
+				"family": "fire",
+				"status": "planned"
+			},
+			"requires": [],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"rule": "any 2 motifs of the family [S, atlas section 6.2, AT-4]",
+			"progress": "song book tab 'Diggers: 1 of 2 motifs'; journal header 'Phrases 3 / 5'",
+			"bot": {
+				"ordinal_band": "learned in the order's site that holds the family",
+				"s": true
+			}
+		},
+		{
+			"id": "phrase_sea",
+			"kind": "phrase",
+			"ring": 2,
+			"required": false,
+			"title": {
+				"en": "Tide",
+				"es": "Marea"
+			},
+			"done": {
+				"en": "You can sing Tide",
+				"es": "Sabes cantar Marea"
+			},
+			"cond": {
+				"type": "phrase_known",
+				"family": "sea",
+				"status": "planned"
+			},
+			"requires": [],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"rule": "any 2 motifs of the family [S, atlas section 6.2, AT-4]",
+			"progress": "song book tab 'Diggers: 1 of 2 motifs'; journal header 'Phrases 3 / 5'",
+			"bot": {
+				"ordinal_band": "learned in the order's site that holds the family",
+				"s": true
+			}
+		},
+		{
+			"id": "phrases5",
+			"kind": "phrase",
+			"ring": null,
+			"required": true,
+			"title": {
+				"en": "Five phrases",
+				"es": "Cinco frases"
+			},
+			"done": {
+				"en": "Five phrases of the Low Song",
+				"es": "Cinco frases del Canto Grave"
+			},
+			"cond": {
+				"type": "phrases",
+				"count": 5,
+				"status": "planned"
+			},
+			"requires": [],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "journal header 'Phrases 3 / 5'",
+			"bot": {
+				"ordinal_band": ">= 3 after the 2nd site, >= 5 before the crater",
+				"s": true
+			}
+		},
+		{
+			"id": "stage3",
+			"kind": "stage",
+			"ring": null,
+			"required": false,
+			"title": {
+				"en": "Body stage 3",
+				"es": "Etapa corporal 3"
+			},
+			"done": {
+				"en": "Grown to stage 3",
+				"es": "Creciste a la etapa 3"
+			},
+			"cond": {
+				"type": "stage",
+				"n": 3
+			},
+			"requires": [],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "path page line; nest screen",
+			"src": "growth-loop.md section 2.2 (not an ending gate, growth-loop section 7 Q11)",
+			"bot": {
+				"ordinal_band": "growth-loop section 2.2 evolve times, +-25 % [S, GL-B]",
+				"s": true
+			}
+		},
+		{
+			"id": "stage4",
+			"kind": "stage",
+			"ring": null,
+			"required": false,
+			"title": {
+				"en": "Body stage 4",
+				"es": "Etapa corporal 4"
+			},
+			"done": {
+				"en": "Grown to stage 4",
+				"es": "Creciste a la etapa 4"
+			},
+			"cond": {
+				"type": "stage",
+				"n": 4
+			},
+			"requires": [
+				"stage3"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "path page line; nest screen",
+			"src": "growth-loop.md section 2.2 (not an ending gate, growth-loop section 7 Q11)",
+			"bot": {
+				"ordinal_band": "growth-loop section 2.2 evolve times, +-25 % [S, GL-B]",
+				"s": true
+			}
+		},
+		{
+			"id": "stage5",
+			"kind": "stage",
+			"ring": null,
+			"required": false,
+			"title": {
+				"en": "Body stage 5",
+				"es": "Etapa corporal 5"
+			},
+			"done": {
+				"en": "Grown to stage 5",
+				"es": "Creciste a la etapa 5"
+			},
+			"cond": {
+				"type": "stage",
+				"n": 5
+			},
+			"requires": [
+				"stage4"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "path page line; nest screen",
+			"src": "growth-loop.md section 2.2 (not an ending gate, growth-loop section 7 Q11)",
+			"bot": {
+				"ordinal_band": "growth-loop section 2.2 evolve times, +-25 % [S, GL-B]",
+				"s": true
+			}
+		},
+		{
+			"id": "stage6",
+			"kind": "stage",
+			"ring": null,
+			"required": false,
+			"title": {
+				"en": "Body stage 6",
+				"es": "Etapa corporal 6"
+			},
+			"done": {
+				"en": "Grown to stage 6",
+				"es": "Creciste a la etapa 6"
+			},
+			"cond": {
+				"type": "stage",
+				"n": 6
+			},
+			"requires": [
+				"stage5"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"progress": "path page line; nest screen",
+			"src": "growth-loop.md section 2.2 (not an ending gate, growth-loop section 7 Q11)",
+			"bot": {
+				"ordinal_band": "growth-loop section 2.2 evolve times, +-25 % [S, GL-B]",
+				"s": true
+			}
+		},
+		{
+			"id": "crater",
+			"kind": "ending",
+			"ring": 0,
+			"required": true,
+			"title": {
+				"en": "Sing at the crater",
+				"es": "Canta en el cráter"
+			},
+			"done": {
+				"en": "The herd gathers",
+				"es": "La manada se reúne"
+			},
+			"cond": {
+				"type": "crater_sung",
+				"status": "planned"
+			},
+			"requires": [
+				"pass_crossed",
+				"aw5",
+				"phrases5"
+			],
+			"marker": "",
+			"reward": {
+				"dna": 0
+			},
+			"gate": {
+				"stressor": "the ending gate (A204)",
+				"keys": [
+					{
+						"key": "awakening_5",
+						"kind": "progress"
+					},
+					{
+						"key": "five_phrases",
+						"kind": "progress"
+					}
+				]
+			},
+			"budget_min": 15,
+			"budget_src": "atlas section 3 row E",
+			"progress": "journal header shows both counts; at the rim before you are ready: 'The rim is silent.'",
+			"bot": {
+				"from": "crater entered with aw5 and phrases5",
+				"band_ticks": [
+					600,
+					3000
+				],
+				"s": true
+			}
+		}
+	]
+}
