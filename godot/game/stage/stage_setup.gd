@@ -298,6 +298,37 @@ static func add_radial(setup: Dictionary, data, seed: int, nest: Vector2) -> Dic
 
 	return placement
 
+# A232 pointer mode (T3): the C setup flag. With `arena` the valley holds one Espinodo on the flattest dry spot ARENA_DISTANCE m from the nest and nothing
+# else (no nests, no family, no herds), so the first thing in view is the fight. Returns the Espinodo's position or null.
+const ARENA_DISTANCE := 14.0     # starting value: far enough to see it come, close enough to be in the fight in a few seconds
+static func apply_pointer(setup: Dictionary, data, arena: bool, probe = null) -> Variant:
+	setup["pointer"] = 1
+	if not arena:
+		return null
+	var nest: Vector2 = setup.nest
+	var best = null
+	var best_n := -1.0
+	for k in 24:
+		var a := k * TAU / 24.0
+		var p := nest + Vector2(sin(a), cos(a)) * ARENA_DISTANCE
+		if not dry(data, p.x, p.y):
+			continue
+		var n: float = data.normal(p.x, p.y).y
+		if n > best_n and (probe == null or probe.can_walk(nest.x, nest.y, p.x, p.y, 0.6)):
+			best_n = n
+			best = p
+	if best == null:
+		push_error("pointer arena: no dry spot near the nest")
+		return null
+	var species: Array = CporeWorld.species()
+	var profile: Dictionary = species[2].profile.duplicate(true)
+	profile.radius_cm = 60
+	setup.wild = [{"x": best.x, "z": best.y, "home_x": best.x, "home_z": best.y, "species": 2, "bot": -1, "profile": profile}]
+	setup.erase("nests")
+	setup.erase("family")
+	setup.erase("multi")
+	return best
+
 # FL1: ownership of the equipped starter mouth, through the existing C legacy API.
 # Called only after a fresh first-loop reset, never on a restored profile/scenario.
 static func apply_starter_parts(world) -> int:

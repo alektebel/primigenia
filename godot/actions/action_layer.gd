@@ -60,6 +60,8 @@ var _out := {}               # last channel result
 var last_act: Dictionary = {}
 var flash := 0.0              # 0..1: the pale flash of a creature that was just hit (the driver writes it on the meshes)
 var _pause_left := 0.0        # seconds of hit-pause left: the layer's own clock stands still (C ticks go on)
+var lunge_t := 0.0            # A232 pointer dash: seconds left of the lunge stretch (visual only; the C dash owns the motion)
+var _lunge_k := 0.0           # its strength 0..1 (the charge level)
 var _bite_hit_tick := -1000   # C tick of this creature's last bite that connected (the chain window opens here)
 
 func setup(body_map, raw: Dictionary, c, id: int) -> void:
@@ -248,9 +250,29 @@ func _side_for(act: Dictionary, args: Dictionary) -> float:
 # update
 # ---------------------------------------------------------------------------------------------
 
+const LUNGE_SECONDS := 0.3     # starting values (A229 naive animation): the stretch eases out over this long
+const LUNGE_STRETCH := 0.35    # along the body at full strength
+const LUNGE_SQUASH := 0.14     # across it
+
+## A232 pointer dash: the existing strike clip plus a body stretch (lunge_scale). `strength` 0..1. No new clip; visual only.
+func lunge(strength: float = 0.0) -> void:
+	lunge_t = LUNGE_SECONDS
+	_lunge_k = clampf(0.45 + 0.55 * strength, 0.0, 1.0)
+	if actions.has("strike"):
+		_start_oneshot("strike", 0.6 + 0.4 * strength)
+
+## The body-frame scale of the lunge (z forward): ease-out from the stretch back to 1, never from 0. Vector3.ONE when idle.
+func lunge_scale() -> Vector3:
+	if lunge_t <= 0.0:
+		return Vector3.ONE
+	var k := lunge_t / LUNGE_SECONDS
+	var e := k * k                                          # ease-out: the stretch is there at once and settles slowly
+	return Vector3(1.0 - LUNGE_SQUASH * _lunge_k * e, 1.0 - LUNGE_SQUASH * _lunge_k * e, 1.0 + LUNGE_STRETCH * _lunge_k * e)
+
 func update(dt: float, ctx: Dictionary) -> void:
 	if not enabled:
 		return
+	lunge_t = maxf(0.0, lunge_t - dt)
 	_ctx = ctx
 	_dt_hint = dt
 	time += dt

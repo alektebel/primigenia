@@ -193,6 +193,7 @@ const TABLE := {
 	# whispers and moments
 	"learned": ["Learned: {0}", "Aprendido: {0}"],
 	"back_at_nest": ["Back at the nest", "De vuelta en el nido"],
+	"pointer_defeat": ["You need to get stronger: befriend allies or grow before this fight.", "Necesitas ser más fuerte: haz aliados o crece antes de esta pelea."],
 	"cannot_digest": ["Your body cannot digest meat", "Tu cuerpo no digiere carne"],
 	"wont_listen": ["It will not listen until it is calm", "No te escuchará hasta que se calme"],
 	"only_nest": ["Only at the nest", "Solo en el nido"],

@@ -1,0 +1,177 @@
+extends Node3D
+# A232 pointer fight feedback (pointer-3 / T3, naive A229: function first). Visual only, reads the C state and the pointer gesture:
+#   - a ring under the kept target (fighters[0].kept_target; the locked foe when the core gives none),
+#   - a charge ring that grows on the foe while the left button is held (heavy bite), brighter at level 6,
+#   - two dash pips near the player's head that fill with `charges`, the next one growing with `refill` (ticks to the next charge),
+#   - a faint line from the player toward the cursor's ground point while the right button is down, cut at the dash length of the current level.
+# Everything fades with ease-out in 0.15 s and never starts from scale 0 (UI motion rules); nothing animates on a keyboard action.
+
+const PointerFight := preload("res://game/player/pointer_fight.gd")
+
+const REFILL_TICKS := 16.0           # one dash charge returns every 16 ticks (pointer-2 starting value)
+const FADE_S := 0.15
+const COPPER := Color(0.93, 0.62, 0.30)
+const HOT := Color(1.0, 0.86, 0.45)
+const EMPTY := Color(0.30, 0.26, 0.24)
+const RING_SEGS := 40
+
+var override: Dictionary = {}        # tests / evidence: {charges, refill, kept_target} replaces what the state says
+var _target_ring: MeshInstance3D
+var _charge_ring: MeshInstance3D
+var _line: MeshInstance3D
+var _pips: Array = []
+var _target_a := 0.0
+var _charge_a := 0.0
+var _line_a := 0.0
+var _pips_a := 0.0
+var _ground := Callable(Game, "visual_ground")
+
+func _ready() -> void:
+	_target_ring = _make_mesh(COPPER)
+	_charge_ring = _make_mesh(HOT)
+	_line = _make_mesh(COPPER)
+	for i in 2:
+		var m := MeshInstance3D.new()
+		var sp := SphereMesh.new()
+		sp.radius = 0.075
+		sp.height = 0.15
+		sp.radial_segments = 12
+		sp.rings = 6
+		m.mesh = sp
+		m.material_override = _material(EMPTY)
+		m.visible = false
+		add_child(m)
+		_pips.append(m)
+
+func _material(c: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.no_depth_test = true
+	mat.albedo_color = c
+	return mat
+
+func _make_mesh(c: Color) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = ImmediateMesh.new()
+	m.material_override = _material(c)
+	m.visible = false
+	m.top_level = true
+	add_child(m)
+	return m
+
+static func approach(cur: float, want: float, dt: float) -> float:
+	# ease-out fade: reaches the goal in about FADE_S
+	return move_toward(cur, want, dt / FADE_S)
+
+## Ring / ribbon geometry draped on the terrain (`ground` Callable (x, z) -> y), one triangle strip of width `w`.
+func _strip(mesh: MeshInstance3D, pts: Array, w: float, lift: float = 0.1) -> void:
+	var im: ImmediateMesh = mesh.mesh
+	im.clear_surfaces()
+	if pts.size() < 2:
+		return
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in pts.size():
+		var p: Vector3 = pts[i]
+		var a: Vector3 = pts[maxi(i - 1, 0)]
+		var b: Vector3 = pts[mini(i + 1, pts.size() - 1)]
+		var t := (b - a)
+		t.y = 0.0
+		var side := Vector3(-t.z, 0.0, t.x).normalized() * (w * 0.5) if t.length() > 1e-6 else Vector3(w * 0.5, 0, 0)
+		im.surface_add_vertex(Vector3(p.x, float(_ground.call(p.x, p.z)) + lift, p.z) + side)
+		im.surface_add_vertex(Vector3(p.x, float(_ground.call(p.x, p.z)) + lift, p.z) - side)
+	im.surface_end()
+
+func _ring(centre: Vector3, r: float) -> Array:
+	var pts: Array = []
+	for i in RING_SEGS + 1:
+		var a := float(i) / RING_SEGS * TAU
+		pts.append(Vector3(centre.x + sin(a) * r, 0.0, centre.z + cos(a) * r))
+	return pts
+
+func _set_alpha(m: MeshInstance3D, a: float, base: Color) -> void:
+	m.visible = a > 0.01
+	(m.material_override as StandardMaterial3D).albedo_color = Color(base.r, base.g, base.b, a)
+
+func _foe_pos(island: Node3D, st: Dictionary, id: int) -> Variant:
+	if id <= 0 or id >= st.entities.size():
+		return null
+	if island.hosts.has(id):
+		return (island.hosts[id] as Node3D).position
+	var e: Dictionary = st.entities[id]
+	return Vector3(e.x, 0.0, e.z)
+
+func _radius(st: Dictionary, id: int) -> float:
+	return float(st.entities[id].get("radius_cm", 60)) * 0.01
+
+## Per frame: `island` gives hosts / player_pos / camera, `ui` the pointer gesture (ui.pf).
+func update(dt: float, island: Node3D, ui) -> void:
+	var st: Dictionary = island.stage.cur
+	if st.is_empty() or _target_ring == null:
+		return
+	var pf = ui.pf
+	var fight: bool = int(st.active) >= 0
+	var fighter: Dictionary = {}
+	for f in st.get("combat", {}).get("fighters", []):
+		if int(f.world_id) == 0:
+			fighter = f
+			break
+	var kept: int = int(override.get("kept_target", fighter.get("kept_target", 0))) if fight else 0
+	if kept <= 0 and fight:
+		kept = int(st.active) + 1
+	# target ring
+	var kp = _foe_pos(island, st, kept) if fight else null
+	_target_a = approach(_target_a, 0.85 if kp != null else 0.0, dt)
+	if kp != null:
+		_strip(_target_ring, _ring(kp, _radius(st, kept) + 0.55), 0.09)
+	_set_alpha(_target_ring, _target_a, COPPER)
+	# charge ring on the foe under the held left button: from half the target ring's size up to a little past it
+	var cf: int = pf.foe_id
+	var charging: bool = cf > 0 and pf.left_held >= PointerFight.HOLD_TAP
+	_charge_a = approach(_charge_a, 0.95 if charging else 0.0, dt)
+	if cf > 0:
+		var fp = _foe_pos(island, st, cf)
+		if fp != null:
+			var k := clampf(pf.left_held / PointerFight.HOLD_MAX, 0.0, 1.0)
+			_strip(_charge_ring, _ring(fp, (_radius(st, cf) + 0.55) * (0.5 + 0.75 * k)), 0.12)
+			_set_alpha(_charge_ring, _charge_a, HOT if PointerFight.level_of(pf.left_held) >= PointerFight.MAX_LEVEL else COPPER)
+	elif _charge_a <= 0.01:
+		_charge_ring.visible = false
+	# dash line
+	var down: bool = pf.right_down
+	_line_a = approach(_line_a, 0.5 if down else 0.0, dt)
+	if down:
+		var g = pf.ground_at.call(ui.get_viewport().get_mouse_position())
+		if g != null:
+			var me := Vector2(island.player_pos.x, island.player_pos.z)
+			var d: Vector2 = (g as Vector2) - me
+			var level := PointerFight.level_of(pf.right_held)
+			var reach := minf(d.length(), PointerFight.dash_length(level))
+			if d.length() > 0.05:
+				var dir := d.normalized()
+				var pts: Array = []
+				for i in 13:
+					var q := me + dir * reach * float(i) / 12.0
+					pts.append(Vector3(q.x, 0.0, q.y))
+				_strip(_line, pts, 0.07 + 0.01 * level)
+				_set_alpha(_line, _line_a, HOT if level >= PointerFight.MAX_LEVEL else COPPER)
+	elif _line_a <= 0.01:
+		_line.visible = false
+	# dash pips: above the head, on the camera's right axis
+	var charges: int = int(override.get("charges", fighter.get("charges", 0)))
+	var refill: int = int(override.get("refill", fighter.get("refill", 0)))
+	_pips_a = approach(_pips_a, 1.0 if fight else 0.0, dt)
+	var cam: Camera3D = Game.camera
+	var right := cam.global_transform.basis.x if cam != null else Vector3.RIGHT
+	var head: Vector3 = island.player_pos + Vector3(0, float(island.hosts[0].height()) + 0.55, 0) if island.hosts.has(0) else island.player_pos
+	for i in 2:
+		var pip: MeshInstance3D = _pips[i]
+		pip.visible = _pips_a > 0.01
+		pip.top_level = true
+		pip.global_position = head + right * (-0.14 if i == 0 else 0.14)
+		var full := charges > i
+		var growing := charges == i and charges < 2
+		var k2 := 1.0 if full else (0.55 + 0.45 * clampf(1.0 - float(refill) / REFILL_TICKS, 0.0, 1.0) if growing else 0.55)
+		pip.scale = Vector3.ONE * k2
+		(pip.material_override as StandardMaterial3D).albedo_color = (COPPER if full else (Color(COPPER.r, COPPER.g, COPPER.b, 0.6) if growing else EMPTY)) * Color(1, 1, 1, _pips_a)

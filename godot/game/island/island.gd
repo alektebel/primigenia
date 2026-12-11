@@ -387,6 +387,10 @@ func _build_stage() -> void:
 	var radial_plan := {}
 	var setup := StageSetup.build(Game.data, int(Game.settings.seed), pr.profile, garfio_profile, bool(Game.settings.wild), stage.world, bool(Game.settings.get("herds", true)), bool(Game.settings.get("secrets", true)), radial_plan, bool(Game.settings.get("first_loop", false)), Game.pack_enabled())
 	first_loop_sites = radial_plan.get("first_loop", {})
+	if Game.pointer_mode:
+		StageSetup.apply_pointer(setup, Game.data, Game.pointer_arena, stage.world)       # A232: the C flag (and the arena's lone Espinodo)
+		if Game.pointer_arena:
+			first_loop_sites = {}
 	if not first_loop_sites.is_empty():
 		first_loop_markers = preload("res://game/island/nest_markers.gd").new()
 		first_loop_markers.name = "NestMarkers"
@@ -1080,6 +1084,9 @@ func _profile__process(delta: float) -> void:
 	_update_camera(delta)
 	_update_lock_marker(delta)
 	gesture.tick(delta)
+	if stage_ui != null and stage_ui.pf.enabled:
+		stage_ui.pf.tick(delta)
+		_update_pointer_fx(delta)
 	_update_move_marker()
 	_update_hover(delta)
 	_update_plants(delta)
@@ -1159,6 +1166,19 @@ func camera_menu_action(id: String) -> void:
 	Game.save_settings()
 
 func _on_button(e: InputEventMouseButton) -> void:
+	var pf = stage_ui.pf if stage_ui != null and stage_ui.pf.enabled else null     # A232 pointer fight: null with pointer mode off, and every branch below is today's
+	if pf != null and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed and pf.left_press(e.position):
+			return                                     # on a foe: the hold is measured, the bite goes out at release (pointer_fight.gd)
+		if not e.pressed and pf.left_pending():
+			pf.left_release()
+			return
+	if pf != null and e.button_index == MOUSE_BUTTON_RIGHT:
+		if e.pressed and pf.right_press(e.position):
+			return                                     # in a fight the right button charges a dash and never turns the camera
+		if not e.pressed and pf.right_pending():
+			pf.right_release(e.position)
+			return
 	if e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
 			gesture.press(e.position, e.double_click)
@@ -1186,6 +1206,8 @@ func _on_button(e: InputEventMouseButton) -> void:
 				stage_ui.cancel_verb()          # a right click that was not an orbit drag cancels the verb and the lock
 
 func _on_motion(e: InputEventMouseMotion) -> void:
+	if stage_ui != null and stage_ui.pf.enabled:
+		stage_ui.pf.motion(e.relative)
 	gesture.motion(e.position)           # a left drag is classified (and then ignored): the left button never moves the camera
 	var orbiting := _orbit_btn != 0
 	if _orbit_btn != 0:
@@ -1195,6 +1217,31 @@ func _on_motion(e: InputEventMouseMotion) -> void:
 		chase.orbit(e.relative.x, e.relative.y)
 		if player_input.frame_yaw != null:
 			player_input.frame_yaw = chase.view_yaw     # steering with the mouse while keys are held
+
+# --- A232 pointer fight feedback (T3) ---------------------------------------------------------------------------------
+const PointerFx := preload("res://game/island/pointer_fx.gd")
+var pointer_fx: Node3D
+var _lunge_on := false
+
+func _update_pointer_fx(dt: float) -> void:
+	if pointer_fx == null:
+		pointer_fx = PointerFx.new()
+		pointer_fx.name = "PointerFx"
+		add_child(pointer_fx)
+	pointer_fx.update(dt, self, stage_ui)
+	# the dash lunge: the layer's stretch on the player body (visual only)
+	var h = hosts.get(0)
+	var layer = h.layer() if h != null else null
+	if layer != null and (layer.lunge_t > 0.0 or _lunge_on):
+		h.scale = layer.lunge_scale()
+		_lunge_on = layer.lunge_t > 0.0
+
+## The player dashed (the order just went to the world): the strike clip and the stretch. `level` 0..6.
+func pointer_lunge(level: int) -> void:
+	var h = hosts.get(0)
+	var layer = h.layer() if h != null else null
+	if layer != null:
+		layer.lunge(float(level) / 6.0)
 
 # A click: a strategic icon (select; double-click zooms back down), a creature, or the ground (walk there).
 func _click(pos: Vector2, _double: bool) -> void:
@@ -1225,7 +1272,7 @@ func _click_ground(allow_pick: bool, mouse: Vector2, follow: bool = false) -> vo
 			last_click = mouse
 			Game.creature_clicked.emit(picked.id, picked.pos)
 			return
-	if allow_pick and not verb_first and stage_ui != null and selected_id > 0:
+	if allow_pick and not verb_first and stage_ui != null and selected_id > 0 and not (stage_ui.pf.enabled and stage_ui.in_fight()):
 		stage_ui.ui.clear_selection()       # a click on empty ground deselects (and walks there); an armed verb keeps its lock
 	var hit = Pointer.ground_hit(camera, mouse, ground, maxf(900.0, chase.distance * 2.0))
 	if hit != null and allow_pick and stage_ui != null and (_click_reed(hit) or _click_nest(hit)):

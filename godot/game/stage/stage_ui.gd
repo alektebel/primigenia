@@ -23,6 +23,7 @@ const Style := preload("res://ui/style.gd")
 const Pointer := preload("res://game/player/pointer.gd")
 const Profile := preload("res://game/stage/profile.gd")
 const SongDuel := preload("res://ui/song_duel.gd")
+const PointerFight := preload("res://game/player/pointer_fight.gd")
 const JournalModel := preload("res://ui/journal_model.gd")
 const V_WAIT := 1
 const V_APPROACH := 4
@@ -86,6 +87,9 @@ var _bonded_species := {}
 var _recipe_state := "unknown"
 var _pearls := 0
 var aim_chevrons = null   # CR-1: ui/aim_chevrons.gd
+var pf := PointerFight.new()         # A232 pointer fight (T3): click a foe = lock + repeating bite, right click = dash. Inert unless Game.pointer_mode
+var _queue: Array = []               # orders of one pointer click (LOCK, then ATTACK): one per tick, ahead of everything else
+var _dash_tick := -1                 # tick the last dash order was handed to the world (a refusal is quiet: the pips show it)
 
 func setup(island_node: Node3D, name_text: String) -> void:
 	island = island_node
@@ -143,6 +147,7 @@ func setup(island_node: Node3D, name_text: String) -> void:
 	ui.journal.closed.connect(_on_journal_toggled.bind(false))
 	ui.save_requested.connect(func() -> void: _toast(island.save_game(), Strings.t("saved")))
 	ui.load_requested.connect(func() -> void: _toast(island.load_game(), Strings.t("loaded")))
+	_setup_pointer()
 	Game.creature_clicked.connect(_on_clicked)
 	Game.world_ticked.connect(_on_tick)
 	Game.combat_events.connect(_on_events)
@@ -172,6 +177,76 @@ static func in_roster(st: Dictionary, id: int) -> bool:
 		if int(f.id) == id:
 			return true
 	return false
+
+# --- pointer mode (A232, T3) ------------------------------------------------------------------
+
+func pointer_on() -> bool:
+	return pf.enabled
+
+func in_fight() -> bool:
+	return not stage.cur.is_empty() and int(stage.cur.active) >= 0
+
+func _setup_pointer() -> void:
+	pf.enabled = Game.pointer_mode
+	pf.in_fight = in_fight
+	pf.pick_foe = pointer_pick_foe
+	pf.ground_at = pointer_ground
+	pf.player_xz = func() -> Vector2: return Vector2(float(stage.cur.entities[0].x), float(stage.cur.entities[0].z))
+	pf.kept_target = kept_target
+	pf.send = pointer_orders
+
+## The creature a left press goes to: a living, hostile (or already fighting) one under the mouse. Anything else (a calm creature, a plant, the ground) is -1:
+## the island's own click then selects it or walks, so befriending still works.
+func pointer_pick_foe(mouse: Vector2) -> int:
+	if Game.camera == null or stage.cur.is_empty():
+		return -1
+	var cam: Camera3D = Game.camera
+	var picked := Pointer.pick_entity(cam.project_ray_origin(mouse), cam.project_ray_normal(mouse), stage.cur.entities, Callable(Game, "visual_ground"))
+	var id := int(picked.get("id", -1)) if not picked.is_empty() else -1
+	if id <= 0:
+		id = pick_for_verb(mouse, Modes.ATTACK)           # the generous screen-space pick, for a small or half-hidden foe
+	return id if is_foe(id) else -1
+
+## A foe: alive, not hidden, and hostile or one of the fight's own (the locked wild one or a roster foe).
+func is_foe(id: int) -> bool:
+	var ents: Array = stage.cur.entities
+	if id <= 0 or id >= ents.size():
+		return false
+	var e: Dictionary = ents[id]
+	if bool(e.get("dead", false)) or bool(e.get("hidden", false)):
+		return false
+	if bool(e.get("bonded", false)) or bool(e.get("family", false)):
+		return false
+	return bool(e.get("hostile", false)) or (int(stage.cur.active) >= 0 and (id == int(stage.cur.active) + 1 or in_roster(stage.cur, id)))
+
+func pointer_ground(mouse: Vector2) -> Variant:
+	if Game.camera == null:
+		return null
+	var hit = Pointer.ground_hit(Game.camera, mouse, Callable(Game, "visual_ground"), maxf(900.0, island.chase.distance * 2.0))
+	return null if hit == null else Vector2(hit.x, hit.z)
+
+## The world id the fight is on: C's kept target, else the locked foe; 0 outside a fight.
+func kept_target() -> int:
+	var st: Dictionary = stage.cur
+	if st.is_empty() or int(st.active) < 0:
+		return 0
+	for f in st.get("combat", {}).get("fighters", []):
+		if int(f.world_id) == 0 and int(f.get("kept_target", 0)) > 0:
+			return int(f.kept_target)
+	return int(st.active) + 1
+
+## One pointer click's orders, one per tick (LOCK first). An attack outside a fight runs in, as every approach does; the click also ends a walk.
+func pointer_orders(orders: Array, label: String) -> void:
+	for o in orders:
+		var d: Dictionary = o.duplicate()
+		if int(d.verb) == PointerFight.V_ATTACK:
+			if not in_fight():
+				d["run"] = 1
+			player_input.clear_destination()
+			_pending_attack = null
+			_pursuit = null
+		_queue.append(d)
+	attack_orders.append({"tick": stage.cur.tick, "order": label})
 
 func _send(input: Dictionary, label: String) -> void:
 	_oneshot = input
@@ -549,6 +624,12 @@ func provide() -> Dictionary:
 	if _was_active and not active:
 		_pending_attack = null
 	_was_active = active
+	if not _queue.is_empty():
+		var q: Dictionary = _queue.pop_front()
+		if int(q.verb) == PointerFight.V_DASH:
+			_dash_tick = int(st.tick)
+			island.pointer_lunge(int(q.get("dir", 0)))
+		return q
 	if _oneshot != null:
 		var o: Dictionary = _oneshot
 		_oneshot = null
@@ -806,6 +887,8 @@ func _on_tick(state: Dictionary) -> void:
 			1:
 				ui.show_moment(Strings.t("trace_of_life"), "journal")
 			2:
+				if pf.enabled:
+					ui.show_moment(Strings.t("pointer_defeat"))           # A233.1: losing tells you why (pointer mode only)
 				ui.begin_death()
 				_death_clock = 0.0
 				_dying = true
@@ -1029,7 +1112,7 @@ func _refuse(code: int) -> void:
 			_whisper_once("only_nest")
 		-18:                               # staggered by a rival
 			island.ground_marks.flash_ember()
-		-14:
+		-14, -30:                          # -30: the dash is refused (the core without T2, or no charge left): quiet, the pips show the charges
 			pass
 		_:
 			if code < 0:

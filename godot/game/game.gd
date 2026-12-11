@@ -328,6 +328,11 @@ func goto_zoo(morphs: Array = [], course: String = "all", run: float = 1.0) -> v
 	zoo_args["run"] = run
 	get_tree().change_scene_to_file("res://devtools/zoo/zoo.tscn")
 
+## A232 pointer mode (T3): `-- --pointer` turns it on for the new game (the default stays off, T7 flips it); `-- --arena=pointer` is the starter against one
+## Espinodo with pointer mode on. Read once by island.gd when it builds the C setup (StageSetup.apply_pointer).
+var pointer_mode := false
+var pointer_arena := false
+
 var arena_args: Dictionary = {}         # {mode: "fight" | "song"} for the loop lab (devtools/arena), set by goto_arena (F10 > World > loop lab)
 
 func goto_arena(mode: String = "fight") -> void:
