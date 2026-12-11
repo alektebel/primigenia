@@ -57,6 +57,7 @@ func _arena(mode: String, style := "song", foe_mode := "ground", foes := 0) -> D
 	if foe_mode != "ground":
 		sim.config.foe_kit = sim.mcall(fm, "kit_id", [], "bite_only")
 		sim.config.foe_brain = sim.mcall(fm, "foe_brain", [], "brawler")
+	sim.tuning.set_value("gift.classic", 1)                      # these tests play the earlier gift rules (the food prop, E)
 	sim.bonding.set_style(style)
 	sim.config.n_wild = 1
 	sim.reset_fight()
@@ -299,6 +300,9 @@ func _keys(t) -> void:
 	f.queue_free()
 	# gift: E near the food in canopy picks it up, and does not lean
 	var g = _lab("duel:biter:canopy::gift")
+	g.tuning.set_value("gift.classic", 1)
+	g._physics_process(1.0 / 60.0)
+	g._physics_process(1.0 / 60.0)
 	g.sim.player.z = 0.0
 	g.sim.player.pos = g.sim.bonding.food.pos + Vector2(0.4, 0)
 	_key(g, KEY_E)
@@ -345,6 +349,9 @@ func _hints(t) -> void:
 	t.check(s.contains("1-4 attack") and not s.contains("1 hop"), "hints: after J stops it, the fight's lines are back")
 	d.queue_free()
 	var e = _lab("melee:biter:ground::gift")
+	e.tuning.set_value("gift.classic", 1)
+	e._physics_process(1.0 / 60.0)
+	e._physics_process(1.0 / 60.0)
 	e.sim.player.pos = e.sim.bonding.food.pos + Vector2(0.4, 0)
 	s = " | ".join(e.hint_lines())
 	t.check(s.contains("E: pick up"), "hints: gift, food at hand: E is named")
