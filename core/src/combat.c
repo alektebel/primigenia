@@ -1588,6 +1588,10 @@ static void separate(CpCombatWorld *w)
                 else { d = sqrtf(d2); nx = dx / d; ny = dy / d; }
                 float pa = 0.5f, pb = 0.5f;   /* the share of the overlap each body gives way */
                 if (w->c[0].pt_on && a->team != b->team && (i == 0 || j == 0)) { if (i == 0) { pa = CB_PT_SOFT_PLAYER; pb = 1.0f - CB_PT_SOFT_PLAYER; } else { pb = CB_PT_SOFT_PLAYER; pa = 1.0f - CB_PT_SOFT_PLAYER; } }   /* A232 pointer-4 item 5: the player takes 0.1 of the overlap with a foe, the foe 0.9 (friends 0.5), so a ring of foes cannot pin it */
+                if (pass == 0 && w->c[0].pt_on) {   /* A232 pointer-4 item 7: a body knocked into another staggers it (not the player) */
+                    if (a->kbx * a->kbx + a->kby * a->kby >= CB_PT_BUMP_SPEED * CB_PT_BUMP_SPEED && a->kbx * nx + a->kby * ny > 0.0f && !b->pt_on && !(b->phase == CB_PH_RECOVERY && b->move == CB_MOVE_NONE)) stagger(b, CB_PT_BUMP_TICKS);
+                    if (b->kbx * b->kbx + b->kby * b->kby >= CB_PT_BUMP_SPEED * CB_PT_BUMP_SPEED && b->kbx * nx + b->kby * ny < 0.0f && !a->pt_on && !(a->phase == CB_PH_RECOVERY && a->move == CB_MOVE_NONE)) stagger(a, CB_PT_BUMP_TICKS);
+                }
                 const float over = min - d;
                 a->x -= nx * over * pa; a->y -= ny * over * pa;
                 b->x += nx * over * pb; b->y += ny * over * pb;
@@ -1969,6 +1973,32 @@ static void dash_pass(CpCombatWorld *w, uint32_t open)
     }
 }
 
+/* A232 pointer-4: the knockback step (dx,dy) of body i stops where it touches the first living body in its path (dashing bodies are passed through); a body hit at CB_PT_BUMP_SPEED or more is staggered
+ * CB_PT_BUMP_TICKS (not the player). Straight-line geometry, + - * / and sqrtf only. */
+static void pt_kb_clip(CpCombatWorld *w, int i, float *dx, float *dy)
+{
+    CpCombatCreature *c = &w->c[i];
+    const float len = sqrtf(*dx * *dx + *dy * *dy);
+    if (len < 1e-6f || cp_combat_pt_dashing(c)) return;
+    const float ux = *dx / len, uy = *dy / len, ri = cp_combat_body_radius(&c->prof);
+    float best = len; int hit = -1;
+    for (int j = 0; j < w->n; j++) {
+        const CpCombatCreature *o = &w->c[j];
+        if (j == i || !o->alive || cp_combat_pt_dashing(o)) continue;
+        const float tx = o->x - c->x, ty = o->y - c->y, along = tx * ux + ty * uy;
+        if (along <= 0.0f) continue;
+        const float rr = ri + cp_combat_body_radius(&o->prof), perp2 = tx * tx + ty * ty - along * along;
+        if (perp2 >= rr * rr) continue;
+        float s = along - sqrtf(rr * rr - perp2);
+        if (s < 0.0f) s = 0.0f;
+        if (s < best) { best = s; hit = j; }
+    }
+    if (hit < 0) return;
+    *dx = ux * best; *dy = uy * best;
+    CpCombatCreature *o = &w->c[hit];
+    if (c->kbx * c->kbx + c->kby * c->kby >= CB_PT_BUMP_SPEED * CB_PT_BUMP_SPEED && !o->pt_on && !(o->phase == CB_PH_RECOVERY && o->move == CB_MOVE_NONE)) stagger(o, CB_PT_BUMP_TICKS);
+}
+
 uint64_t cp_combat_step(CpCombatWorld *w) { return cp_combat_step_pt(w, 0); }
 
 uint64_t cp_combat_step_pt(CpCombatWorld *w, uint32_t open)
@@ -2042,6 +2072,7 @@ uint64_t cp_combat_step_pt(CpCombatWorld *w, uint32_t open)
         float rad = cp_combat_body_radius(&c->prof);
         if (c->kbx != 0.0f || c->kby != 0.0f) {            /* knockback slides the body, decaying */
             kdx[i] = c->kbx * CB_DT; kdy[i] = c->kby * CB_DT;
+            if (w->c[0].pt_on) pt_kb_clip(w, i, &kdx[i], &kdy[i]);   /* A232 pointer-4: a heavy knock covers more than a body width in a tick: it stops at the first body in its way (and bumps it) instead of passing through */
             disp[i].dx += kdx[i]; disp[i].dy += kdy[i];
             c->kbx *= CB_KB_DECAY; c->kby *= CB_KB_DECAY;
             if (c->kbx * c->kbx + c->kby * c->kby < 0.0025f) c->kbx = c->kby = 0.0f;

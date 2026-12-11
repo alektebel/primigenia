@@ -2156,6 +2156,9 @@ static void pt_post(CpStageWorld *w,const PtFoe *f,int n){
             }
         }
         else if(!post_attack)p->wedge[wid]=0;
+        /* item 6: an attack that ended on its own (not cancelled into a stagger) leaves the foe moving between attacks for CP_PT_REPO_LO..+CP_PT_REPO_N-1 ticks, drawn from its bot's stream */
+        if(pre_attack&&f[i].pre_phase!=CB_PH_IDLE&&c->move==CB_MOVE_NONE&&c->phase==CB_PH_IDLE&&p->giveup_t[wid]<=0)
+            p->repo_t[wid]=(int16_t)(CP_PT_REPO_LO+cp_rng_int(&f[i].bot->rng,CP_PT_REPO_N));
     }
     for(int i=0;i<CP_STAGE_MAX_WILD;i++)if(!(seen>>i&1u)){p->chase_t[i]=p->giveup_t[i]=p->open_t[i]=p->repo_t[i]=0;p->wedge[i]=0;}   /* a foe that is not fighting keeps no clock */
 }

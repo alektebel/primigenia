@@ -668,10 +668,10 @@ static void heavy_interrupt(void){
 }
 /* knockback distances on flat ground: a foe that stands idle after the hit slides CB_PT_KB speed / 0.6 x 0.1 m: 1.2 / 2.5 / 4.0 within 10 %; the player knocked by a foe hit too */
 static float slide(int how){
-    static const float pos[8]={10,20,1,0, 11.7f,20,-1,0}, side[8]={10,20,1,0, 11.7f,21.0f,-1,0};   /* the dash passes the foe 1 m beside its path, so the knocked foe does not end inside the player */
-    cmk(2,how==20?side:pos);
+    static const float pos[8]={10,20,1,0, 11.7f,20,-1,0};
+    cmk(2,pos);
     CpCombatCreature *f=&cw.c[1];
-    if(how==20){assert(cp_combat_pt_dash(&cw,0,32767,0,0)==CB_PT_DASH_OK);}
+    if(how==20){assert(cp_combat_pt_dash(&cw,0,32767,0,6)==CB_PT_DASH_OK);}   /* level 6: 8 m, it ends 2.3 m beyond where the foe is knocked to, so nothing stops the slide */
     else{CpCombatAction a={0};a.verb=CB_V_ATTACK;a.move=CB_BITE;a.target=1;a.hold=(uint8_t)how;assert(cp_combat_order(&cw,0,&a)==CB_OK);}
     float x_at_hit=-1;int hit_tick=-1;
     for(int t=0;t<60;t++){
@@ -817,6 +817,55 @@ static void soft_push(void){
     }
     PASS("soft push: the player takes 0.1 of an overlap with a foe (the foe 0.9, friends 0.5 each); a player in a ring of six foes walks out within 3 s");
 }
+
+/* ---- pointer-4 item 6: foes move between attacks -------------------------------------------------------------------------------------------------------------------------------------- */
+static void reposition(void){
+    int seen[16]={0},n_end=0,min_wait=999,short_wait=0;
+    for(uint32_t seed=1;seed<=12;seed++){
+        mk(&w,1,ESPINODO,3.2f,1,0,seed);engage(&w,1,0);
+        int was=0,end_t=-1,r=0;
+        for(int t=0;t<400&&w.active>=0;t++){
+            CpStageInput in=wait_();stepw(&w,&in);
+            const int now=foe_attacking(&w,1)||w.combat.c[1].phase!=CB_PH_IDLE;   /* the move or its stagger runs */
+            if(was&&!now&&w.combat.c[1].move==CB_MOVE_NONE){   /* the attack ended on its own */
+                end_t=t;r=w.pt.repo_t[0];
+                if(r>=CP_PT_REPO_LO&&r<CP_PT_REPO_LO+CP_PT_REPO_N){seen[r]++;n_end++;}
+                else if(r!=0)assert(!"repo_t outside 6..12");
+            }
+            if(!was&&now&&end_t>=0&&r>0){const int wait=t-end_t;if(wait<min_wait)min_wait=wait;if(wait<r)short_wait++;end_t=-1;}
+            was=now;
+        }
+    }
+    printf("  reposition: %d attack ends drew a clock; values 6..12 seen:",n_end);
+    int distinct=0;for(int v=CP_PT_REPO_LO;v<CP_PT_REPO_LO+CP_PT_REPO_N;v++){printf(" %d:x%d",v,seen[v]);if(seen[v])distinct++;}
+    printf("; shortest wait to the next attack %d ticks, waits shorter than their clock %d\n",min_wait,short_wait);
+    assert(n_end>=20&&distinct>=4&&short_wait==0&&min_wait>=CP_PT_REPO_LO);
+    PASS("reposition: after an attack a foe waits 6..12 ticks (drawn from its bot's stream) before the next one while the player is within 4 m");
+}
+
+/* ---- pointer-4 item 7: bump stagger ------------------------------------------------------------------------------------------------------------------------------------------------------- */
+static void bump(void){
+    int staggered[2]={0,0};
+    for(int light=0;light<2;light++){
+        static const float pos[12]={10,20,1,0, 11.7f,20,-1,0, 13.0f,20,-1,0};
+        cmk(3,pos);
+        CpCombatCreature *g=&cw.c[2];
+        g->move=CB_BITE;g->phase=CB_PH_WINDUP;g->ptick=0;g->plen=40;g->verb=CB_V_IDLE;   /* the foe behind, mid wind-up */
+        CpCombatAction a={0};a.verb=CB_V_ATTACK;a.move=CB_BITE;a.target=1;a.hold=(uint8_t)(light?0:6);assert(cp_combat_order(&cw,0,&a)==CB_OK);
+        int hit_t=-1;
+        for(int t=0;t<20;t++){
+            cp_combat_step(&cw);
+            for(int k=0;k<cw.n_ev;k++)if(cw.ev[k].type==CB_EV_HIT&&cw.ev[k].a==0&&cw.ev[k].b==1&&hit_t<0)hit_t=t;
+            if(hit_t>=0&&t>=hit_t+2)break;
+        }
+        assert(hit_t>=0);
+        /* did the foe behind get staggered (its wind-up cancelled, a recovery of 3)? look at the ticks after the hit */
+        staggered[light]=cw.c[2].move==CB_MOVE_NONE&&cw.c[2].phase==CB_PH_RECOVERY&&cw.c[2].plen==CB_PT_BUMP_TICKS;
+        printf("  %s bite on the foe in front: the foe behind %s (move %d phase %d plen %d); the player staggered %d\n",light?"light":"level 6",staggered[light]?"was staggered":"was not staggered",cw.c[2].move,cw.c[2].phase,cw.c[2].plen,cw.c[0].move==CB_MOVE_NONE&&cw.c[0].phase==CB_PH_RECOVERY);
+    }
+    assert(staggered[0]==1&&staggered[1]==1);   /* both knocks start above 3 m/s (7.2 and 15) */
+    PASS("bump: a body knocked (>= 3 m/s) into another staggers it 3 ticks");
+}
 int main(void){setvbuf(stdout,NULL,_IONBF,0);
     free_move();
     escape();
@@ -840,6 +889,8 @@ int main(void){setvbuf(stdout,NULL,_IONBF,0);
     knockback_sea();
     giveup();
     soft_push();
+    reposition();
+    bump();
     printf("test_pointer: all passed\n");
     return 0;
 }

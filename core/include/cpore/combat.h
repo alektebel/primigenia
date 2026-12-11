@@ -386,6 +386,8 @@ int   cp_combat_pt_invuln(const CpCombatCreature *c);          /* ticks of the u
 #define CB_PT_KB_HEAVY     15.0f
 #define CB_PT_KB_DASH      24.0f
 #define CB_PT_SOFT_PLAYER  0.1f      /* separation: the pointer player gives way this share of an overlap with a foe, the foe the rest (starting value, tests/test_pointer.c) */
+#define CB_PT_BUMP_SPEED   3.0f      /* a body knocked faster than this (m/s) into another staggers it CB_PT_BUMP_TICKS ticks (starting values, tests/test_pointer.c) */
+#define CB_PT_BUMP_TICKS   3
 #define CB_PT_INT_STAGGER  5         /* ticks a heavy hit staggers a foe it cancels */
 /* the chase speed of a fighter in m/s (what a foe closes at): its run gait x slow, x the stage sprint when it runs in under the stage context */
 float cp_combat_chase_speed(const CpCombatCreature *c);
