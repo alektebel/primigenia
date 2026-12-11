@@ -15156,5 +15156,74 @@
     }
    }
   ]
+ },
+ {
+  "id": "A234",
+  "date": "2026-12-11",
+  "title": "Sound organs: string, wind, percussion; players program songs for creatures",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A234.1",
+    "text": "A creature's sound organ belongs to one of three families (string, wind, percussion); the family sets the timbre.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A234.2",
+    "text": "Upgrading a sound organ adds notes the creature can play, and possibly speed, and changes the sound.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A234.3",
+    "text": "Players can perform songs in the world with creatures by programming the notes each one plays.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A234.4",
+    "text": "Sound organs and programmed songs are after the alpha and feed the owner's own song design.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   }
+  ]
  }
 ]
