@@ -10,12 +10,19 @@ const U := preload("res://lab/blobs/core/brain_util.gd")
 const VARIANTS := ["lunge", "spit", "leap"]
 
 func title() -> String:
-	return "pointer: click a foe to attack it, click the ground for the second attack"
+	return "pointer: left click moves or attacks the foe you click, right click dashes"
 
 func help() -> Array:
-	return ["Click a foe: attack it. Click the ground: lunge there.",
-			"Right click: move there.  Middle drag: camera.  WASD still moves by hand.  F: ground click = lunge / spit / leap",
-			"7 cursor aims the blob  8 hold to charge, release to strike  9 drag across foes = swipe  (live toggles)   . impact on / off"]
+	return ["Left click: move, or attack the foe you click. Right click: dash (hold right to charge it).",
+			"Hold left over a foe: heavy bite. Hold left on the ground: follow the cursor. Middle drag: camera. WASD still moves by hand. F: right click = dash / spit / leap",
+			"L: old layout (left click a foe = attack, left click the ground = lunge, right click = move)   7 cursor aims  8 charge  9 swipe (live toggles)   . impact on / off"]
+
+## 1 = the new layout (left click moves or attacks, right click dashes; the escape rules of the move-dash brief are on), 0 = the old one (exactly as before the brief).
+func layout(sim) -> int:
+	return sim.tuning.get_i("pointer.layout")
+
+func _l1(sim) -> bool:
+	return sim.tuning.get_i("pointer.layout") == 1
 
 func allows(move_id: String) -> bool:
 	return move_id != "dodge"
@@ -29,7 +36,12 @@ func reset(_sim, b) -> void:
 
 ## What the marks and the fight card record about this style's live switches.
 func card_extra(sim) -> Dictionary:
-	return {"ground_move": variant(sim), "aim_cursor": sim.tuning.get_i("pointer.aim_cursor"), "charge": sim.tuning.get_i("pointer.charge_on"), "swipe": sim.tuning.get_i("pointer.swipe_on")}
+	var out := {"ground_move": variant(sim), "aim_cursor": sim.tuning.get_i("pointer.aim_cursor"), "charge": sim.tuning.get_i("pointer.charge_on"), "swipe": sim.tuning.get_i("pointer.swipe_on"), "layout": layout(sim)}
+	if _l1(sim):
+		var st := _st(sim.player)
+		out["escapes"] = int(st.esc.n)
+		out["dash_used"] = int(st.dash_used)
+	return out
 
 func variant(sim) -> String:
 	return VARIANTS[clampi(sim.tuning.get_i("pointer.ground_move"), 0, 2)]
@@ -38,14 +50,17 @@ func status(sim) -> String:
 	var p = sim.player
 	var st := _st(p)
 	var cd := maxf(float(st.cd), 0.0)
-	return "ground click: %s (%s)   cursor aim %s  charge %s  swipe %s" % [variant(sim), "ready" if cd <= 0.0 else "%.1f s" % cd, _onoff(sim, "aim_cursor"), _onoff(sim, "charge_on"), _onoff(sim, "swipe_on")]
+	if _l1(sim):
+		return "layout 1 (L)   left click: move / attack   right click: %s   dash charges %d / %d   cursor aim %s  charge %s  swipe %s" % [variant(sim), int(st.charges), sim.tuning.get_i("pointer.dash_charges"), _onoff(sim, "aim_cursor"), _onoff(sim, "charge_on"), _onoff(sim, "swipe_on")]
+	return "layout 0 (L)   ground click: %s (%s)   cursor aim %s  charge %s  swipe %s" % [variant(sim), "ready" if cd <= 0.0 else "%.1f s" % cd, _onoff(sim, "aim_cursor"), _onoff(sim, "charge_on"), _onoff(sim, "swipe_on")]
 
 func _onoff(sim, k: String) -> String:
 	return "ON" if sim.tuning.get_i("pointer." + k) == 1 else "off"
 
 func _st(b) -> Dictionary:
 	if not b.rs.has("pt"):
-		b.rs["pt"] = {"act": null, "cd": 0.0, "cd_max": 1.0, "last_bite": -9.0, "dest": null, "press": null, "heavy": 0.0, "fx": [], "cursor": null, "swipe_cd": 0.0}
+		b.rs["pt"] = {"act": null, "cd": 0.0, "cd_max": 1.0, "last_bite": -9.0, "dest": null, "press": null, "heavy": 0.0, "fx": [], "cursor": null, "swipe_cd": 0.0,
+				"run": false, "hold": false, "rpress": null, "charges": 2, "refill": 0.0, "dash_used": 0, "esc": {"in": false, "out_t": 0.0, "n": 0}, "charges_init": false}
 	return b.rs["pt"]
 
 func camera(sim, b) -> Dictionary:
@@ -149,7 +164,16 @@ func _down(sim, b, st: Dictionary, pos: Vector2, pick: int) -> void:
 	if foe != null:
 		b.target = foe.id
 		st.dest = null
+		st.hold = false
+		st.run = true                                      # layout 1: clicking the foe (again) sends the blob at it
 		st.press = {"t0": sim.time, "foe": foe.id, "pos": pos, "path": path}
+		return
+	if _l1(sim):                                           # layout 1: the ground click is a move (the target stays, the run to it stops); holding follows the cursor
+		st.dest = pos
+		st.hold = true
+		st.run = false
+		st.press = null
+		_fx(sim, st, "dest", b.pos, pos, 0.4)
 		return
 	if sim.tuning.get_i("pointer.charge_on") == 0 and sim.tuning.get_i("pointer.swipe_on") == 0:
 		_ground(sim, b, st, pos, 0.0)                      # nothing to wait for: the click acts at once
@@ -163,6 +187,7 @@ func _charge_frac(sim, held: float) -> float:
 	return clampf(held / maxf(sim.tuning.get_f("pointer.charge_max_s"), 0.05), 0.0, 1.0)
 
 func _up(sim, b, st: Dictionary, pos: Vector2) -> void:
+	st.hold = false
 	var p = st.press
 	if p == null:
 		return
@@ -179,6 +204,21 @@ func _up(sim, b, st: Dictionary, pos: Vector2) -> void:
 		if _swipe(sim, b, st, p.path):
 			return
 	_ground(sim, b, st, pos, frac)
+
+## Layout 1, right button down: with charge on the press waits for the release (the ring grows), without it the dash goes at once.
+func _rdown(sim, b, st: Dictionary, pos: Vector2) -> void:
+	if sim.tuning.get_i("pointer.charge_on") == 0:
+		_ground(sim, b, st, pos, 0.0)
+		st.rpress = null
+		return
+	st.rpress = {"t0": sim.time, "pos": pos}
+
+func _rup(sim, b, st: Dictionary, pos: Vector2) -> void:
+	var p = st.rpress
+	if p == null:
+		return
+	st.rpress = null
+	_ground(sim, b, st, pos, _charge_frac(sim, sim.time - float(p.t0)))
 
 ## A stroke over the ground that crosses foes inside the blob's reach: a wide claw swipe, hits every foe it crosses. False: no foe crossed, a ground click.
 func _swipe(sim, b, st: Dictionary, path: Array) -> bool:
@@ -222,7 +262,12 @@ func _ground(sim, b, st: Dictionary, pos: Vector2, frac: float) -> void:
 		return
 	if st.act != null:
 		return
-	if float(st.cd) > 0.0:
+	var l1 := _l1(sim)
+	if l1:
+		if int(st.charges) <= 0:
+			b.say("dash: %.1f s" % float(st.refill))
+			return
+	elif float(st.cd) > 0.0:
 		b.say("%s: %.1f s" % [variant(sim), st.cd])
 		return
 	var k := _ground_k(sim, frac)
@@ -260,6 +305,13 @@ func _ground(sim, b, st: Dictionary, pos: Vector2, frac: float) -> void:
 			_fx(sim, st, "leap", b.pos, to, sim.tuning.get_f("pointer.leap_radius"))
 			_impact_start(sim, b, "leap")
 	st.cd_max = maxf(float(st.cd), 0.01)
+	if l1:                                                 # layout 1: one of the dash charges pays for it (they refill one at a time), the start cannot be hit
+		st.cd = 0.0
+		st.charges = int(st.charges) - 1
+		if float(st.refill) <= 0.0:
+			st.refill = sim.tuning.get_f("pointer.dash_refill_s")
+		st.dash_used = int(st.dash_used) + 1
+		b.invuln = maxf(b.invuln, sim.tuning.get_f("pointer.dash_invuln_s"))
 
 # ---- the actions (the blob is moved here, the sim's own movement is told to stand) ------------------------------------------------
 
@@ -315,10 +367,13 @@ func intent(sim, b, ctrl: Dictionary) -> Dictionary:
 		return free_intent(sim, b, ctrl)
 	var st := _st(b)
 	var dt: float = sim.dt
+	var l1 := _l1(sim)
 	var was_cd: float = st.cd
 	st.cd = maxf(float(st.cd) - dt, 0.0)
 	if was_cd > 0.0 and float(st.cd) <= 0.0:
 		st["ready_at"] = sim.time                        # the cooldown ring flashes once (impact on)
+	if l1:
+		_charges(sim, st, dt)
 	st.swipe_cd = maxf(float(st.swipe_cd) - dt, 0.0)
 	st.fx = (st.fx as Array).filter(func(f): return sim.time - float(f.t) < sim.tuning.get_f("pointer.fx_s"))
 	var cur = ctrl.get("cursor", null)
@@ -334,6 +389,7 @@ func intent(sim, b, ctrl: Dictionary) -> Dictionary:
 	if pk > 0 and _valid_foe(sim, b, pk) != null and b.target != pk:
 		b.target = pk
 		st.dest = null
+		st.run = true
 	var mt = ctrl.get("move_to", null)
 	if mt != null:
 		st.dest = mt
@@ -354,6 +410,21 @@ func intent(sim, b, ctrl: Dictionary) -> Dictionary:
 		_down(sim, b, st, dn.pos, int(dn.get("pick", -1)))
 	if up != null:
 		_up(sim, b, st, up.pos)
+	if l1:
+		var rd = ctrl.get("rmb_down", null)
+		var ru = ctrl.get("rmb_up", null)
+		var rc = ctrl.get("rclick", null)
+		if rc != null:
+			rd = rc
+			ru = rc
+		if rd != null:
+			_rdown(sim, b, st, rd.pos)
+		if ru != null:
+			_rup(sim, b, st, ru.pos if ru.get("pos", null) != null else (cur if cur != null else b.pos + b.fwd()))
+		if bool(st.hold) and cur != null:
+			st.dest = cur                                    # holding the left button: the blob follows the cursor
+	if l1:
+		_track_escape(sim, b, st, dt)
 	# ---- an action in progress owns the body
 	if st.act != null:
 		it.move = Vector2.ZERO
@@ -367,33 +438,18 @@ func intent(sim, b, ctrl: Dictionary) -> Dictionary:
 		_hop(sim, b, st, tg)
 	elif st.has("hop"):
 		st.erase("hop")
-	var charging: bool = st.press != null and sim.tuning.get_i("pointer.charge_on") == 1 and sim.time - float(st.press.t0) >= sim.tuning.get_f("pointer.charge_tap_s")
+	var press_charge: bool = st.press != null and sim.tuning.get_i("pointer.charge_on") == 1 and sim.time - float(st.press.t0) >= sim.tuning.get_f("pointer.charge_tap_s")
+	var rpress_charge: bool = l1 and st.rpress != null and sim.time - float(st.rpress.t0) >= sim.tuning.get_f("pointer.charge_tap_s")
+	var charging: bool = press_charge or rpress_charge
 	it.move_k = phase_k(sim, b, 0.5, 0.0, 0.4)
 	if charging:
 		it.move_k *= sim.tuning.get_f("pointer.charge_move_k")
 	var aim_on: bool = sim.tuning.get_i("pointer.aim_cursor") == 1 and cur != null
 	if manual:
 		st.dest = null
-	if tg != null:
-		var d: Vector2 = tg.pos - b.pos
-		var u: Vector2 = d.normalized() if d.length() > 0.001 else b.fwd()
-		it.face = atan2(u.x, u.y)
-		it.turn_rate = 6.0
-		var reach: float = sim.reach_of("bite")
-		var g: float = sim.cs(b, tg)
-		if not manual:
-			if g > reach * sim.tuning.get_f("pointer.close_k"):
-				it.move = U.steer_around_rocks(b.pos, u)
-				it.gait = 1
-			else:
-				it.move = Vector2.ZERO
-		var holding_foe: bool = st.press != null and int(st.press.foe) >= 0 and sim.tuning.get_i("pointer.charge_on") == 1
-		var heavy: bool = float(st.heavy) > 0.0
-		var due: bool = heavy or sim.time - float(st.last_bite) >= sim.tuning.get_f("pointer.bite_s")
-		if not holding_foe and due and b.move == "" and g <= reach and absf(Shapes.angle_diff(b.yaw, it.face)) < 0.35 and sim.can_start(b, "bite") == "":
-			it.fire_move = "bite"
-			st.last_bite = sim.time
-	elif st.dest != null and not manual:
+		st.hold = false
+	var use_dest: bool = st.dest != null and not manual and (l1 or tg == null)         # layout 1: moving by click beats the run to the target (the target stays)
+	if use_dest:
 		var d2: Vector2 = (st.dest as Vector2) - b.pos
 		var spd: float = b.vel.length()
 		var stop_d: float = spd * spd / (2.0 * maxf(sim.tuning.get_f("global.brake"), 1.0))      # brake early: the blob would slide past the point
@@ -404,8 +460,31 @@ func intent(sim, b, ctrl: Dictionary) -> Dictionary:
 				st.dest = null
 		else:
 			it.move = U.steer_around_rocks(b.pos, d2.normalized())
-			it.gait = 1
+			it.gait = 2 if l1 else 1
 			it.face = null
+			if l1 and not charging:
+				it.move_k *= _escape_k(sim, b)
+	elif tg != null:
+		var d: Vector2 = tg.pos - b.pos
+		var u: Vector2 = d.normalized() if d.length() > 0.001 else b.fwd()
+		it.face = atan2(u.x, u.y)
+		it.turn_rate = 6.0
+		var reach: float = sim.reach_of("bite")
+		var g: float = sim.cs(b, tg)
+		var may_run: bool = (not l1) or bool(st.run)
+		if not manual and may_run:
+			if g > reach * sim.tuning.get_f("pointer.close_k"):
+				it.move = U.steer_around_rocks(b.pos, u)
+				it.gait = 1
+			else:
+				it.move = Vector2.ZERO
+		var holding_foe: bool = st.press != null and int(st.press.foe) >= 0 and sim.tuning.get_i("pointer.charge_on") == 1
+		var heavy: bool = float(st.heavy) > 0.0
+		var due: bool = heavy or sim.time - float(st.last_bite) >= sim.tuning.get_f("pointer.bite_s")
+		var may_bite: bool = (not l1) or bool(st.run) or sim.tuning.get_i("pointer.resume_bite") == 1      # layout 1: after a move the bites resume when it is in reach (resume_bite 1) or when the foe is clicked again
+		if may_bite and not holding_foe and due and b.move == "" and g <= reach and absf(Shapes.angle_diff(b.yaw, it.face)) < 0.35 and sim.can_start(b, "bite") == "":
+			it.fire_move = "bite"
+			st.last_bite = sim.time
 	elif aim_on:
 		var dc: Vector2 = cur - b.pos
 		if dc.length() > 0.3:
@@ -417,6 +496,57 @@ func intent(sim, b, ctrl: Dictionary) -> Dictionary:
 			it.face = atan2(dc2.x, dc2.y)
 	return it
 
+## Layout 1: the dash charges refill one at a time.
+func _charges(sim, st: Dictionary, dt: float) -> void:
+	var mx: int = sim.tuning.get_i("pointer.dash_charges")
+	if not bool(st.charges_init):
+		st.charges_init = true
+		st.charges = mx
+		st.refill = 0.0
+	if int(st.charges) > mx:
+		st.charges = mx
+	if int(st.charges) < mx:
+		st.refill = float(st.refill) - dt
+		if float(st.refill) <= 0.0:
+			st.charges = int(st.charges) + 1
+			st["ready_at"] = sim.time
+			st.refill = sim.tuning.get_f("pointer.dash_refill_s") if int(st.charges) < mx else 0.0
+	else:
+		st.refill = 0.0
+
+## The move multiplier of a click-move: out of every foe's combat reach the blob is a bit faster than the foes' chase (pointer.escape_k x the sprint, the foes' top speed).
+func _escape_k(sim, b) -> float:
+	var k: float = sim.tuning.get_f("pointer.escape_k")
+	if k == 1.0:
+		return 1.0
+	var lim: float = sim.tuning.get_f("pointer.escape_reach_m")
+	for e in sim.enemies_of(b):
+		if e.passive or sim.hidden(e):
+			continue
+		if sim.cs(e, b) <= lim:
+			return 1.0
+	return k
+
+## `escapes` on the card: the blob was inside some foe's reach and then outside all of them for pointer.escape_s.
+func _track_escape(sim, b, st: Dictionary, dt: float) -> void:
+	var inside := false
+	for e in sim.enemies_of(b):
+		if e.passive or sim.hidden(e) or not b.alive:
+			continue
+		if sim.cs(e, b) <= U.basic_reach(sim, e) + 0.4:
+			inside = true
+			break
+	var es: Dictionary = st.esc
+	if inside:
+		es["in"] = true
+		es.out_t = 0.0
+	elif bool(es["in"]):
+		es.out_t = float(es.out_t) + dt
+		if float(es.out_t) >= sim.tuning.get_f("pointer.escape_s"):
+			es.n = int(es.n) + 1
+			es["in"] = false
+			es.out_t = 0.0
+
 # ---- what is drawn (view3d calls this inside its ground shapes) ------------------------------------------------------------
 
 func draw(view, sim) -> void:
@@ -424,26 +554,34 @@ func draw(view, sim) -> void:
 	if b == null or not b.alive:
 		return
 	var st := _st(b)
-	var cd_frac := 1.0 - clampf(float(st.cd) / maxf(float(st.cd_max), 0.01), 0.0, 1.0)
-	var col := Color(0.4, 1.0, 0.5, 0.9) if float(st.cd) <= 0.0 else Color(0.9, 0.5, 0.3, 0.9)
+	var l1 := _l1(sim)
 	var imp: bool = sim.impact.on()
-	_arc(view, b.pos, b.r + 0.75, cd_frac, col, 0.14 if imp else 0.07)       # the cooldown ring of the ground click, by the blob (impact on: thicker, and it flashes when it is full)
+	if l1:
+		_pips(view, sim, b, st)
+	else:
+		var cd_frac := 1.0 - clampf(float(st.cd) / maxf(float(st.cd_max), 0.01), 0.0, 1.0)
+		var col := Color(0.4, 1.0, 0.5, 0.9) if float(st.cd) <= 0.0 else Color(0.9, 0.5, 0.3, 0.9)
+		_arc(view, b.pos, b.r + 0.75, cd_frac, col, 0.14 if imp else 0.07)       # the cooldown ring of the ground click, by the blob (impact on: thicker, and it flashes when it is full)
 	if imp and st.has("ready_at"):
 		var ra: float = (sim.time - float(st.ready_at)) / 0.3
 		if ra >= 0.0 and ra < 1.0:
 			view._ring(b.pos, b.r + 0.75 + 0.5 * (1.0 - pow(1.0 - ra, 2.0)), Color(0.5, 1.0, 0.6, 1.0 - ra), 0.12)
 	var frac := 0.0
-	var press = st.press
+	var press = st.rpress if (l1 and st.rpress != null) else st.press
 	if press != null and sim.tuning.get_i("pointer.charge_on") == 1:
 		frac = _charge_frac(sim, sim.time - float(press.t0))
 		var held: float = sim.time - float(press.t0)
 		if held >= sim.tuning.get_f("pointer.charge_tap_s"):
 			view._ring(b.pos, b.r + 0.2 + 0.7 * frac, Color(1.0, 0.6, 0.15, 0.95), 0.1)             # the charge ring grows
+	if l1 and b.invuln > 0.0:
+		view._ring(b.pos, b.r + 0.12, Color(1, 1, 1, 0.9), 0.07)                                   # the start of a dash cannot be hit
 	var cur = st.cursor
-	if sim.tuning.get_i("pointer.aim_cursor") == 1 and cur != null and st.act == null:
+	var rdown: bool = l1 and st.rpress != null
+	if cur != null and st.act == null and (sim.tuning.get_i("pointer.aim_cursor") == 1 or l1):
 		var reach: float = sim.reach_of("bite")
 		var bm: Dictionary = sim.tuning.move("bite")
-		view._ribbon(Shapes.outline("cone", b.pos, b.yaw, reach, float(bm.arc), 0.6), Color(1, 1, 1, 0.22), 0.04)      # the bite arc follows the cursor
+		if sim.tuning.get_i("pointer.aim_cursor") == 1:
+			view._ribbon(Shapes.outline("cone", b.pos, b.yaw, reach, float(bm.arc), 0.6), Color(1, 1, 1, 0.22), 0.04)      # the bite arc follows the cursor
 		var k := _ground_k(sim, frac)
 		var v := variant(sim)
 		var l: float = sim.tuning.get_f("pointer.lunge_len") * k[0]
@@ -454,9 +592,13 @@ func draw(view, sim) -> void:
 		var d: Vector2 = cur - b.pos
 		if d.length() > 0.05:
 			var cut: Vector2 = b.pos + d.normalized() * minf(d.length(), l)
-			view._ribbon(PackedVector2Array([b.pos, cut]), Color(1, 1, 1, 0.5), 0.05, false, 0.02)
-			if d.length() > l:
-				view._ring(cut, 0.25, Color(1, 1, 1, 0.5), 0.05)
+			if rdown:                                                                              # the dash preview: bright while the right button is down, faint otherwise
+				view._ribbon(PackedVector2Array([b.pos, cut]), Color(1.0, 0.7, 0.2, 0.95), 0.12, false, 0.03)
+				view._ring(cut, 0.3, Color(1.0, 0.7, 0.2, 0.95), 0.08)
+			elif sim.tuning.get_i("pointer.aim_cursor") == 1 or l1:
+				view._ribbon(PackedVector2Array([b.pos, cut]), Color(1, 1, 1, 0.5 if not l1 else 0.2), 0.05, false, 0.02)
+				if d.length() > l:
+					view._ring(cut, 0.25, Color(1, 1, 1, 0.5 if not l1 else 0.2), 0.05)
 	var life: float = sim.tuning.get_f("pointer.fx_s")
 	for f in st.fx:
 		var a := clampf(1.0 - (sim.time - float(f.t)) / life, 0.0, 1.0)
@@ -475,6 +617,19 @@ func draw(view, sim) -> void:
 			"swipe":
 				if (f.pts as PackedVector2Array).size() > 1:
 					view._ribbon(f.pts, Color(1.0, 0.5, 0.9, a), 0.18, false, 0.03)
+
+## Layout 1: the dash charges as pips by the blob (a full one is a thick ring, an empty one a thin ring that fills while it refills).
+func _pips(view, sim, b, st: Dictionary) -> void:
+	var mx: int = sim.tuning.get_i("pointer.dash_charges")
+	var refill: float = maxf(sim.tuning.get_f("pointer.dash_refill_s"), 0.05)
+	for i in mx:
+		var c: Vector2 = b.pos + Vector2((float(i) - float(mx - 1) * 0.5) * 0.55, -(b.r + 0.55))
+		if i < int(st.charges):
+			view._ring(c, 0.11, Color(0.4, 1.0, 0.5, 0.95), 0.2)
+		else:
+			view._ring(c, 0.15, Color(0.9, 0.5, 0.3, 0.8), 0.04)
+			if i == int(st.charges):
+				_arc(view, c, 0.15, 1.0 - clampf(float(st.refill) / refill, 0.0, 1.0), Color(0.9, 0.5, 0.3, 0.95), 0.09)
 
 static func _arc(view, c: Vector2, r: float, frac: float, col: Color, w: float) -> void:
 	var pts := PackedVector2Array()

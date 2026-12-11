@@ -655,10 +655,13 @@ func _mouse_button(e: InputEventMouseButton) -> void:
 		chase.zoom(-1.0)
 	elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed:
 		chase.zoom(1.0)
-	elif style.right_click_moves() and e.button_index == MOUSE_BUTTON_RIGHT:           # pointer: right click = move there; the camera drag is the middle button
-		if e.pressed and ui == "none":
+	elif style.right_click_moves() and e.button_index == MOUSE_BUTTON_RIGHT:           # pointer: right click = move there (layout 0) or dash (layout 1); the camera drag is the middle button
+		if ui == "none":
 			var g = _ground_at(e.position)
-			if g != null:
+			if style.layout(sim) == 1:
+				if g != null:
+					edges["rmb_down" if e.pressed else "rmb_up"] = {"pos": g}
+			elif e.pressed and g != null:
 				edges["move_to"] = g
 	elif e.button_index == MOUSE_BUTTON_RIGHT or e.button_index == MOUSE_BUTTON_MIDDLE:
 		var bit := 1 if e.button_index == MOUSE_BUTTON_RIGHT else 2
@@ -884,6 +887,11 @@ func _lab_key(k: InputEventKey) -> bool:
 			if style.id == "pointer":
 				tuning.set_value("pointer.ground_move", float((tuning.get_i("pointer.ground_move") + 1) % 3))
 				last_mark = "ground click: " + style.variant(sim)
+				return true
+		KEY_L:
+			if style.id == "pointer":                                  # the pointer's mouse layout: 1 left moves / attacks and right dashes, 0 the old one (a bond style's L is answered before this)
+				tuning.set_value("pointer.layout", 1.0 - float(tuning.get_i("pointer.layout")))
+				last_mark = "mouse layout %d: %s" % [tuning.get_i("pointer.layout"), "left click moves or attacks, right click dashes" if tuning.get_i("pointer.layout") == 1 else "left click attacks or lunges, right click moves"]
 				return true
 		KEY_Q:
 			if not mode_names("Q"):

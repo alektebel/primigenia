@@ -37,6 +37,7 @@ func _arena(foes: Array, impact := true, seed_value := 5) -> Dictionary:
 	sim.auto_reset = false
 	sim.tuning.set_value("global.stamina_on", 0)
 	sim.tuning.set_value("global.flank_on", 0)
+	sim.tuning.set_value("pointer.layout", 0)                  # the impact pass was made on the old layout (the move-dash brief adds the new one)
 	sim.tuning.set_value("pointer.aim_cursor", 0)
 	sim.tuning.set_value("pointer.charge_on", 0)
 	sim.tuning.set_value("pointer.swipe_on", 0)
@@ -736,7 +737,7 @@ func _off_matches_before(t) -> void:
 	var f := FileAccess.open("res://lab/blobs/tests/fixture/impact_off_cards.json", FileAccess.READ)
 	var want = JSON.parse_string(f.get_as_text())
 	f.close()
-	OS.set_environment("EXP_TUNE", "impact.on=0")
+	OS.set_environment("EXP_TUNE", "impact.on=0;pointer.layout=0")
 	var same := 0
 	for key in want:
 		var kind: String = key.get_slice("_", 0)

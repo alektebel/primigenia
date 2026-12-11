@@ -11,6 +11,7 @@ const Arena := preload("res://lab/blobs/core/arena_def.gd")
 const Stats := preload("res://lab/blobs/core/fight_stats.gd")
 const Blob := preload("res://lab/blobs/core/blob.gd")
 
+static var tune := {}                  # numbers a caller sets on every fight made here (the layout 0 tests set {"pointer.layout": 0})
 const DT := 1.0 / 60.0
 const MAX_S := 130.0
 const REACT_S := 0.15                  # careful sees a wind-up this late
@@ -21,6 +22,8 @@ static func make(exp_id: String, seed_value: int) -> Dictionary:
 	sim.seed_it(seed_value)
 	sim.auto_reset = false
 	Experience.apply(sim, exp_id)
+	for k in tune:
+		sim.tuning.set_value(k, float(tune[k]))
 	for kv in OS.get_environment("EXP_TUNE").split(";", false):        # a sweep: EXP_TUNE="latch.telegraph_s=0.8;latch.dps=14"
 		var parts := kv.split("=")
 		if parts.size() == 2:
@@ -324,7 +327,7 @@ static func _pointer(sim, p, foes: Array, kind: String, mem: Dictionary) -> Dict
 		c["move"] = U.steer_around_rocks(p.pos, ((goal as Vector2) - p.pos).normalized())
 		c["gait"] = 2
 	var st: Dictionary = p.rs.get("pt", {})
-	var lunge_ready: bool = float(st.get("cd", 0.0)) <= 0.0 and p.controllable() and st.get("act", null) == null
+	var lunge_ready: bool = _dash_ready(sim, p)
 	var len: float = sim.tuning.get_f("pointer.lunge_len")
 	if kind == "opening":                                       # pointer_opening: bites whichever foe is open (the impact pass), otherwise the nearest
 		for e in foes:
@@ -335,7 +338,7 @@ static func _pointer(sim, p, foes: Array, kind: String, mem: Dictionary) -> Dict
 		if kind != "mash" and r.bot_urgent(sim, want):                  # a raider runs off with an egg: no time to dodge, chase it, lunge at it when it is in reach
 			th = null
 			if lunge_ready and sim.tuning.get_i("pointer.ground_move") == 0 and p.pos.distance_to(want.pos) < len + want.r + 0.5:
-				c["click"] = {"pos": p.pos + (want.pos + want.vel * 0.15 - p.pos).normalized() * len, "pick": -2}
+				c.merge(_dash_click(sim, p.pos + (want.pos + want.vel * 0.15 - p.pos).normalized() * len))
 				c["pick"] = want.id
 				return c
 	if kind == "opening" and th != null and str(th.mv.kind) == "projectile":
@@ -351,7 +354,7 @@ static func _pointer(sim, p, foes: Array, kind: String, mem: Dictionary) -> Dict
 				if _clamp_arena(p.pos + side * len).distance_to(p.pos + side * len) > 0.1:
 					side = -side
 				dir = side
-			c["click"] = {"pos": _clamp_arena(p.pos + dir * len), "pick": -2}
+			c.merge(_dash_click(sim, _clamp_arena(p.pos + dir * len)))
 			return c
 		if kind == "opening" and sim.tuning.get_i("pointer.ground_move") != 0:
 			mem["handled"] = th.mv
@@ -376,9 +379,23 @@ static func _pointer(sim, p, foes: Array, kind: String, mem: Dictionary) -> Dict
 				if e != first and p.pos.distance_to(e.pos) <= len + e.r and Shapes.seg_dist(e.pos, p.pos, p.pos + (first.pos - p.pos).normalized() * len) < e.r + p.r + 0.2:
 					second = e
 		if first != null and second != null:
-			c["click"] = {"pos": p.pos + (first.pos - p.pos).normalized() * len, "pick": -2}
+			c.merge(_dash_click(sim, p.pos + (first.pos - p.pos).normalized() * len))
 			c["pick"] = near.id
 	return c
+
+## A ground click that lunges (layout 0) or a right click that dashes (layout 1; the move-dash brief): `pos` is the point to dash at.
+static func _dash_click(sim, pos: Vector2) -> Dictionary:
+	if sim.tuning.get_i("pointer.layout") == 1:
+		return {"rclick": {"pos": pos}}
+	return {"click": {"pos": pos, "pick": -2}}
+
+## Can the pointer's dash start now? Layout 0: the lunge cooldown is over. Layout 1: a dash charge is left.
+static func _dash_ready(sim, p) -> bool:
+	var st: Dictionary = p.rs.get("pt", {})
+	var free: bool = p.controllable() and st.get("act", null) == null
+	if sim.tuning.get_i("pointer.layout") == 1:
+		return free and int(st.get("charges", sim.tuning.get_i("pointer.dash_charges"))) > 0
+	return free and float(st.get("cd", 0.0)) <= 0.0
 
 static func _clamp_arena(v: Vector2) -> Vector2:
 	var h := Arena.HALF - 1.5

@@ -236,5 +236,96 @@
   "max": 2.0,
   "step": 0.1,
   "note": "starting value (LAB-4 pointer brief): seconds the click line and landing mark stay on screen"
+ },
+ "pointer.layout": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "starting value (move-dash brief, LAB-4): 1: left click moves (or attacks the foe clicked), right click dashes, hold right charges, and the escape rules below are on; 0: the old layout, exactly as before (key L)"
+ },
+ "pointer.resume_bite": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "starting value (move-dash brief, LAB-4): layout 1: 1 = after a move the blob bites its target again when it is in reach and not moving; 0 = only after the foe is clicked again"
+ },
+ "pointer.dash_charges": {
+  "v": 2,
+  "min": 1,
+  "max": 4,
+  "step": 1,
+  "note": "starting value (move-dash brief, LAB-4): layout 1: dash charges (they refill one at a time)"
+ },
+ "pointer.dash_refill_s": {
+  "v": 1.6,
+  "min": 0.2,
+  "max": 6.0,
+  "step": 0.2,
+  "note": "starting value (move-dash brief, LAB-4): layout 1: seconds to refill one dash charge (the impact pass's lunge cooldown)"
+ },
+ "pointer.dash_invuln_s": {
+  "v": 0.15,
+  "min": 0.0,
+  "max": 0.5,
+  "step": 0.05,
+  "note": "starting value (move-dash brief, LAB-4): layout 1: the first seconds of a dash cannot be hit (0 = off)"
+ },
+ "pointer.escape_k": {
+  "v": 1.1,
+  "min": 1.0,
+  "max": 1.5,
+  "step": 0.05,
+  "note": "starting value (move-dash brief, LAB-4): layout 1: a click-move out of every foe's combat reach is this x the sprint speed (the foes' top chase speed), so a runner pulls away"
+ },
+ "pointer.escape_reach_m": {
+  "v": 2.5,
+  "min": 0.5,
+  "max": 6.0,
+  "step": 0.5,
+  "note": "starting value (move-dash brief, LAB-4): layout 1: 'out of combat reach' = every foe's surface farther than this from you (m)"
+ },
+ "pointer.escape_s": {
+  "v": 1.5,
+  "min": 0.5,
+  "max": 5.0,
+  "step": 0.5,
+  "note": "starting value (move-dash brief, LAB-4): layout 1: card `escapes`: seconds outside every foe's reach after being inside"
+ },
+ "pointer.giveup_chase_s": {
+  "v": 4.0,
+  "min": 0.0,
+  "max": 15.0,
+  "step": 0.5,
+  "note": "starting value (move-dash brief, LAB-4): layout 1: a foe that has chased you this long without landing a hit gives up and circles (0 = off)"
+ },
+ "pointer.giveup_s": {
+  "v": 2.0,
+  "min": 0.5,
+  "max": 8.0,
+  "step": 0.5,
+  "note": "starting value (move-dash brief, LAB-4): layout 1: seconds a foe that gave up circles before it chases again"
+ },
+ "pointer.giveup_ring_m": {
+  "v": 6.0,
+  "min": 2.0,
+  "max": 12.0,
+  "step": 0.5,
+  "note": "starting value (move-dash brief, LAB-4): layout 1: the distance (surface gap) a foe that gave up circles at"
+ },
+ "pointer.soft_push": {
+  "v": 0.1,
+  "min": 0.0,
+  "max": 1.0,
+  "step": 0.05,
+  "note": "starting value (move-dash brief, LAB-4): layout 1: your share of the overlap with a foe's body while you move (1 = the old hard push; 0.1: you shove through, no body trap)"
+ },
+ "pointer.hit_slow": {
+  "v": 0,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "starting value (move-dash brief, LAB-4): layout 1: 1 = a slow status from a hit still slows you; 0 = being hit never slows you (no move-impairing effect exists in the lab's moves except the titan's tail)"
  }
 }

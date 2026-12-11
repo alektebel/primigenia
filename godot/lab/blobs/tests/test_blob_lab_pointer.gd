@@ -35,6 +35,7 @@ func _arena(foes: Array, brain := "dummy", seed_value := 5) -> Dictionary:
 	sim.tuning.set_value("global.hit_pause_ms", 0)
 	sim.tuning.set_value("global.pushback_m", 0)
 	sim.tuning.set_value("global.stamina_on", 0)
+	sim.tuning.set_value("pointer.layout", 0)                  # these tests are about the old layout (the new one is test_blob_lab_move_dash.gd)
 	sim.tuning.set_value("pointer.aim_cursor", 0)
 	sim.tuning.set_value("pointer.charge_on", 0)
 	sim.tuning.set_value("pointer.swipe_on", 0)
@@ -74,6 +75,7 @@ func _lab(args: String):
 	for i in 3:
 		lab._physics_process(DT)
 		lab._process(DT)
+	lab.tuning.set_value("pointer.layout", 0)                  # the old layout (these tests predate the move-dash brief)
 	return lab
 
 func _clean() -> void:
@@ -101,7 +103,7 @@ func _registry(t) -> void:
 	t.eq(m2.sim.style.id, "pointer", "pointer: the experience sets the style")
 	var fl := _foes(m2.sim)
 	t.eq(fl.map(func(b): return b.brain_id), ["bruiser", "skirmisher"], "pointer: two foes, a bruiser and a skirmisher")
-	t.eq(m2.sim.style.help()[0], "Click a foe: attack it. Click the ground: lunge there.", "pointer: the first help line")
+	t.eq(m2.sim.style.help()[0].substr(0, 60), "Left click: move, or attack the foe you click. Right click: ", "pointer: the first help line")
 	t.check("pointer.ground_move" in made.tuning.keys_for("pointer", "", []), "pointer: its numbers are in the [ ] list")
 
 func _foe_click(t) -> void:
@@ -403,6 +405,7 @@ func _marks_and_card(t) -> void:
 	lab.free()
 
 func _bots(t) -> void:
+	Bots.tune = {"pointer.layout": 0}
 	var mash_taken := 0.0
 	var careful_taken := 0.0
 	var wins_m := 0
@@ -424,6 +427,7 @@ func _bots(t) -> void:
 	t.check(wins_c >= 3, "bots: pointer_careful wins most fights (%d of 4)" % wins_c)
 	t.check(careful_taken < mash_taken, "bots: pointer_careful takes less damage than pointer_mash (%.0f vs %.0f over 4 seeds)" % [careful_taken, mash_taken])
 	t.eq(idle_won, 0, "bots: idle never wins")
+	Bots.tune = {}
 
 func _idle_guard(t) -> void:
 	_clean()
