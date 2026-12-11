@@ -388,7 +388,7 @@ func _build_stage() -> void:
 	var setup := StageSetup.build(Game.data, int(Game.settings.seed), pr.profile, garfio_profile, bool(Game.settings.wild), stage.world, bool(Game.settings.get("herds", true)), bool(Game.settings.get("secrets", true)), radial_plan, bool(Game.settings.get("first_loop", false)), Game.pack_enabled())
 	first_loop_sites = radial_plan.get("first_loop", {})
 	if Game.pointer_mode:
-		StageSetup.apply_pointer(setup, Game.data, Game.pointer_arena, stage.world)       # A232: the C flag (and the arena's lone Espinodo)
+		StageSetup.apply_pointer(setup, Game.data, Game.pointer_arena, stage.world, Game.pointer_arena_foes)       # A232: the C flag (and the arena's lone Espinodo)
 		if Game.pointer_arena:
 			first_loop_sites = {}
 	if not first_loop_sites.is_empty():

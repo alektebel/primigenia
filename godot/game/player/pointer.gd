@@ -29,7 +29,7 @@ static func ground_hit(camera: Camera3D, screen_pos: Vector2, ground: Callable, 
 
 # Nearest living entity whose body sphere the ray crosses before it reaches the ground.
 # entities: Array of {id, x, z, dead, radius_cm}; returns {id, pos} or {} (id -1).
-static func pick_entity(origin: Vector3, dir: Vector3, entities: Array, ground: Callable) -> Dictionary:
+static func pick_entity(origin: Vector3, dir: Vector3, entities: Array, ground: Callable, margin: float = 0.0) -> Dictionary:
 	var ground_hit_pos = march(origin, dir, ground)
 	var ground_t := 1e9
 	if ground_hit_pos != null:
@@ -41,6 +41,7 @@ static func pick_entity(origin: Vector3, dir: Vector3, entities: Array, ground: 
 			continue      # the dead are only pickable while their carcass has meat (Eat, Observe)
 		var r: float = maxf(0.6, e.get("radius_cm", 60) / 100.0)
 		var centre := Vector3(e.x, ground.call(e.x, e.z) + r * 0.8, e.z)
+		r += margin           # pointer mode: the drawn body plus a small margin (the default 0 keeps today's picks)
 		var oc := centre - origin
 		var tca := oc.dot(dir)
 		if tca < 0.0:

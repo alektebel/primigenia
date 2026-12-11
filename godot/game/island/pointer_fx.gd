@@ -14,11 +14,18 @@ const COPPER := Color(0.93, 0.62, 0.30)
 const HOT := Color(1.0, 0.86, 0.45)
 const EMPTY := Color(0.30, 0.26, 0.24)
 const RING_SEGS := 40
+const STREAK_FADE_S := 0.25         # the dash streak fades out ease-out in this long once the dash ends
+const SHAKE_AMP := 0.07             # m, the pips' sideways shake at its start
 
-var override: Dictionary = {}        # tests / evidence: {charges, refill, kept_target} replaces what the state says
 var _target_ring: MeshInstance3D
 var _charge_ring: MeshInstance3D
 var _line: MeshInstance3D
+var _streak: MeshInstance3D
+var _streak_from := Vector2.ZERO     # the dash's path so far (world x, z), from the core's dash_from / dash_to of every tick that moved it
+var _streak_to := Vector2.ZERO
+var _streak_a := 0.0
+var _streak_live := false
+var _shake := 0.0                    # seconds left of the pips' shake (refused dash)
 var _pips: Array = []
 var _target_a := 0.0
 var _charge_a := 0.0
@@ -30,6 +37,7 @@ func _ready() -> void:
 	_target_ring = _make_mesh(COPPER)
 	_charge_ring = _make_mesh(HOT)
 	_line = _make_mesh(COPPER)
+	_streak = _make_mesh(HOT)
 	for i in 2:
 		var m := MeshInstance3D.new()
 		var sp := SphereMesh.new()
@@ -117,7 +125,7 @@ func update(dt: float, island: Node3D, ui) -> void:
 		if int(f.world_id) == 0:
 			fighter = f
 			break
-	var kept: int = int(override.get("kept_target", fighter.get("kept_target", 0))) if fight else 0
+	var kept: int = int(fighter.get("kept_target", 0)) if fight else 0
 	if kept <= 0 and fight:
 		kept = int(st.active) + 1
 	# target ring
@@ -158,9 +166,33 @@ func update(dt: float, island: Node3D, ui) -> void:
 				_set_alpha(_line, _line_a, HOT if level >= PointerFight.MAX_LEVEL else COPPER)
 	elif _line_a <= 0.01:
 		_line.visible = false
+	# dash streak: from the first tick of the dash to where it is now (the core's dash_from / dash_to), then it fades
+	if fight and bool(fighter.get("dashing", false)):
+		var to := Vector2(float(fighter.dash_to_x), float(fighter.dash_to_z))
+		if not _streak_live:
+			_streak_from = Vector2(float(fighter.dash_from_x), float(fighter.dash_from_z))
+			_streak_live = true
+		_streak_to = to
+		_streak_a = 0.9
+	else:
+		_streak_live = false
+		_streak_a = approach(_streak_a, 0.0, dt * (FADE_S / STREAK_FADE_S))
+	if _streak_a > 0.01 and _streak_from.distance_to(_streak_to) > 0.05:
+		var spts: Array = []
+		for i in 9:
+			var q := _streak_from.lerp(_streak_to, float(i) / 8.0)
+			spts.append(Vector3(q.x, 0.0, q.y))
+		_strip(_streak, spts, 0.5 * (0.35 + 0.65 * _streak_a), 0.45)      # body height, wider than the dash line: it has to read through the grass
+		_set_alpha(_streak, _streak_a, HOT)
+	else:
+		_streak.visible = false
+	if ui.refusal_shake > 0.0:
+		_shake = ui.refusal_shake
+		ui.refusal_shake = 0.0
+	_shake = maxf(_shake - dt, 0.0)
 	# dash pips: above the head, on the camera's right axis
-	var charges: int = int(override.get("charges", fighter.get("charges", 0)))
-	var refill: int = int(override.get("refill", fighter.get("refill", 0)))
+	var charges: int = int(fighter.get("charges", 0))
+	var refill: int = int(fighter.get("refill", 0))
 	_pips_a = approach(_pips_a, 1.0 if fight else 0.0, dt)
 	var cam: Camera3D = Game.camera
 	var right := cam.global_transform.basis.x if cam != null else Vector3.RIGHT
@@ -169,7 +201,8 @@ func update(dt: float, island: Node3D, ui) -> void:
 		var pip: MeshInstance3D = _pips[i]
 		pip.visible = _pips_a > 0.01
 		pip.top_level = true
-		pip.global_position = head + right * (-0.14 if i == 0 else 0.14)
+		var wob: float = sin(_shake / ui.REFUSAL_SHAKE_S * TAU * 2.0) * SHAKE_AMP * (_shake / ui.REFUSAL_SHAKE_S) if _shake > 0.0 else 0.0     # a short damped side-to-side, ease-out, <= 150 ms
+		pip.global_position = head + right * ((-0.14 if i == 0 else 0.14) + wob)
 		var full := charges > i
 		var growing := charges == i and charges < 2
 		var k2 := 1.0 if full else (0.55 + 0.45 * clampf(1.0 - float(refill) / REFILL_TICKS, 0.0, 1.0) if growing else 0.55)

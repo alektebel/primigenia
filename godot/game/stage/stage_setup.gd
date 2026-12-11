@@ -300,8 +300,9 @@ static func add_radial(setup: Dictionary, data, seed: int, nest: Vector2) -> Dic
 
 # A232 pointer mode (T3): the C setup flag. With `arena` the valley holds one Espinodo on the flattest dry spot ARENA_DISTANCE m from the nest and nothing
 # else (no nests, no family, no herds), so the first thing in view is the fight. Returns the Espinodo's position or null.
+const ARENA_SPREAD := 3.5       # starting value: foes this far apart across the view, so each is its own click target
 const ARENA_DISTANCE := 14.0     # starting value: far enough to see it come, close enough to be in the fight in a few seconds
-static func apply_pointer(setup: Dictionary, data, arena: bool, probe = null) -> Variant:
+static func apply_pointer(setup: Dictionary, data, arena: bool, probe = null, foes: int = 1) -> Variant:
 	setup["pointer"] = 1
 	if not arena:
 		return null
@@ -321,9 +322,23 @@ static func apply_pointer(setup: Dictionary, data, arena: bool, probe = null) ->
 		push_error("pointer arena: no dry spot near the nest")
 		return null
 	var species: Array = CporeWorld.species()
-	var profile: Dictionary = species[2].profile.duplicate(true)
-	profile.radius_cm = 60
-	setup.wild = [{"x": best.x, "z": best.y, "home_x": best.x, "home_z": best.y, "species": 2, "bot": -1, "profile": profile}]
+	var garfio: Dictionary = setup.wild[0].profile if not setup.wild.is_empty() else species[3].profile
+	var wild: Array = []
+	# 1..3 foes (A232 target switching): an Espinodo, then a Garfio, then a second Espinodo, ARENA_SPREAD m apart on a line across the view from the nest
+	var perp := Vector2(best.y - nest.y, -(best.x - nest.x)).normalized()
+	var offs := [0.0, ARENA_SPREAD, -ARENA_SPREAD]
+	for k in clampi(foes, 1, 3):
+		var at: Vector2 = best + perp * float(offs[k])
+		if k > 0 and not dry(data, at.x, at.y):
+			at = best - perp * float(offs[k])
+			if not dry(data, at.x, at.y):
+				at = best
+		var sp := 3 if k == 1 else 2
+		var profile: Dictionary = (garfio if sp == 3 else species[2].profile).duplicate(true)
+		if sp == 2:
+			profile.radius_cm = 60
+		wild.append({"x": at.x, "z": at.y, "home_x": at.x, "home_z": at.y, "species": sp, "bot": -1, "profile": profile})
+	setup.wild = wild
 	setup.erase("nests")
 	setup.erase("family")
 	setup.erase("multi")

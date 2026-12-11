@@ -2,7 +2,7 @@ extends SceneTree
 # A232 pointer arena, scripted (pointer-3 / T3): the real island with pointer mode on and one Espinodo, driven by simulated mouse events for ~30 s.
 #   LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --audio-driver Dummy --rendering-driver opengl3 --resolution 1280x720 --path godot --script res://game/tests/pointer_arena_run.gd -- shots=<dir>
 # Prints POINTER_RUN lines; exit 0 when the foe lost HP to the auto-bite and no script error was printed (the caller greps stderr).
-# `shots=<dir>` saves JPG stills there: target ring, dash line + pips (the pips are forced to 2 charges: the core's dash is T2), defeat line.
+# `shots=<dir>` saves JPG stills there: target ring, the real dash (pointer-2): mid-dash streak with one pip empty, defeat line.
 
 var game
 var isl
@@ -51,6 +51,9 @@ func foe_screen() -> Vector2:
 func ground_screen(dx: float, dz: float) -> Vector2:
 	var p: Vector3 = isl.player_pos
 	return screen_of(Vector3(p.x + dx, game.visual_ground(p.x + dx, p.z + dz), p.z + dz))
+
+func _charges() -> int:
+	return int(isl.stage.cur.combat.fighters[0].charges) if not isl.stage.cur.combat.fighters.is_empty() else -1
 
 func foe_hp() -> float:
 	return float(isl.stage.cur.entities[1].hp)
@@ -112,17 +115,37 @@ func _run() -> void:
 	await shot("charge-ring")
 	ev_btn(MOUSE_BUTTON_LEFT, false, foe_screen())
 	await secs(1.0)
-	var fx = isl.pointer_fx
-	if fx != null:
-		fx.override = {"charges": 2, "refill": 0}
+	# the real dash (T2): right tap toward a ground point beside the foe; the stage is paused on the first tick the core says `dashing` (stable still: streak, one pip empty)
 	var to := ground_screen(-4.0, 3.0)
+	var ch0 := _charges()
 	ev_btn(MOUSE_BUTTON_RIGHT, true, to)
 	await secs(0.45)
-	await shot("2-dash-line-and-pips")
+	await shot("2-dash-line-and-pips")        # real charges now (2 full pips), the line cut at the level's length
 	ev_btn(MOUSE_BUTTON_RIGHT, false, to)
-	await secs(0.5)
-	if fx != null:
-		fx.override = {}
+	var td0 := Time.get_ticks_msec()
+	var saw_dash := false
+	while Time.get_ticks_msec() - td0 < 6000:
+		await process_frame
+		var f0: Dictionary = isl.stage.cur.combat.fighters[0]
+		if bool(f0.dashing):
+			saw_dash = true
+			await frames(2)           # the streak and the lunge pick the state up
+			if bool(isl.stage.cur.combat.fighters[0].dashing):
+				break
+	isl.stage.paused = true
+	say("dash seen %s; charges %d -> %d; refill %d" % [str(saw_dash), ch0, _charges(), int(isl.stage.cur.combat.fighters[0].refill)])
+	await shot("4-mid-dash-streak-pips")
+	isl.stage.paused = false
+	await secs(0.6)
+	# a second and a third dash at once: the third has no charge (quiet, the pips shake)
+	for k in 2:
+		ev_btn(MOUSE_BUTTON_RIGHT, true, ground_screen(3.0, 4.0))
+		await frames(2)
+		ev_btn(MOUSE_BUTTON_RIGHT, false, ground_screen(3.0, 4.0))
+		await secs(0.5)
+	say("after 3 dash taps: charges %d" % _charges())
+	await secs(1.2)
+	say("charges after refill: %d" % _charges())
 	# 4. a ground click inside the fight, a hold (follow), then back onto the foe; the middle drag turns the camera
 	ev_btn(MOUSE_BUTTON_LEFT, true, ground_screen(0.0, -5.0))
 	await secs(0.4)

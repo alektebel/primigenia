@@ -89,6 +89,11 @@ var _pearls := 0
 var aim_chevrons = null   # CR-1: ui/aim_chevrons.gd
 var pf := PointerFight.new()         # A232 pointer fight (T3): click a foe = lock + repeating bite, right click = dash. Inert unless Game.pointer_mode
 var _queue: Array = []               # orders of one pointer click (LOCK, then ATTACK): one per tick, ahead of everything else
+var _dash_level := 0                 # the charge level of the last dash order (the lunge reads it when the core says `dashing`)
+var _was_dashing := false
+var refusal_shake := 0.0             # seconds left of the pips' shake after a refused dash (pointer_fx.gd reads it and counts it down)
+const REFUSAL_SHAKE_S := 0.15        # <= 150 ms (brief pointer-3b item 3)
+const QUIET_REFUSALS := ["dash_reserved", "on_cooldown", "staggered", "busy"]   # pointer-2's refusals of verb 25: no toast, the pips shake instead
 var _dash_tick := -1                 # tick the last dash order was handed to the world (a refusal is quiet: the pips show it)
 
 func setup(island_node: Node3D, name_text: String) -> void:
@@ -180,6 +185,8 @@ static func in_roster(st: Dictionary, id: int) -> bool:
 
 # --- pointer mode (A232, T3) ------------------------------------------------------------------
 
+const POINTER_PICK_MARGIN := 0.2     # STARTING VALUE (m added to the foe's drawn radius for a click to count as on it; PF-1 checks it by hand)
+
 func pointer_on() -> bool:
 	return pf.enabled
 
@@ -201,10 +208,9 @@ func pointer_pick_foe(mouse: Vector2) -> int:
 	if Game.camera == null or stage.cur.is_empty():
 		return -1
 	var cam: Camera3D = Game.camera
-	var picked := Pointer.pick_entity(cam.project_ray_origin(mouse), cam.project_ray_normal(mouse), stage.cur.entities, Callable(Game, "visual_ground"))
+	# only the cursor over the foe's body (its drawn radius plus POINTER_PICK_MARGIN m) attacks; anything else is a ground click (no generous screen-space radius)
+	var picked := Pointer.pick_entity(cam.project_ray_origin(mouse), cam.project_ray_normal(mouse), stage.cur.entities, Callable(Game, "visual_ground"), POINTER_PICK_MARGIN)
 	var id := int(picked.get("id", -1)) if not picked.is_empty() else -1
-	if id <= 0:
-		id = pick_for_verb(mouse, Modes.ATTACK)           # the generous screen-space pick, for a small or half-hidden foe
 	return id if is_foe(id) else -1
 
 ## A foe: alive, not hidden, and hostile or one of the fight's own (the locked wild one or a roster foe).
@@ -628,7 +634,7 @@ func provide() -> Dictionary:
 		var q: Dictionary = _queue.pop_front()
 		if int(q.verb) == PointerFight.V_DASH:
 			_dash_tick = int(st.tick)
-			island.pointer_lunge(int(q.get("dir", 0)))
+			_dash_level = int(q.get("dir", 0))
 		return q
 	if _oneshot != null:
 		var o: Dictionary = _oneshot
@@ -1077,15 +1083,30 @@ func _on_social(state: Dictionary) -> void:
 			if id != "":
 				layer.trigger(id)
 	_prev_action = verb
+	if pf.enabled:
+		var dashing := false
+		for f in state.get("combat", {}).get("fighters", []):
+			if int(f.world_id) == 0:
+				dashing = bool(f.get("dashing", false))
+				break
+		if dashing and not _was_dashing:
+			island.pointer_lunge(_dash_level)         # the lunge plays while the core says the player is dashing
+		_was_dashing = dashing
 	for ev in state.get("route_events", []):
 		if ev.type == "arrived":
 			ui.show_message("Arrived", "good")
-		elif pf.enabled and (str(ev.reason).begins_with("dash") or (_dash_tick >= 0 and int(state.tick) - _dash_tick <= 2)):
-			pass          # a refused dash (no charge, or the core without T2): quiet, the pips show the charges
+		elif pf.enabled and dash_refusal(str(ev.reason), int(state.tick)):
+			refusal_shake = REFUSAL_SHAKE_S          # quiet: the pips shake, no toast
 		else:
 			ui.show_message("Blocked: %s" % ev.reason, "bad")
 	for ev in state.get("social_events", []):
 		_social_event(ev, state)
+
+## Pointer mode: a "blocked" route event that is the core refusing a dash (no charge, stunned, busy, or the dash flag off). Nothing else is quieted.
+func dash_refusal(reason: String, tick: int) -> bool:
+	if reason.begins_with("dash"):
+		return true
+	return _dash_tick >= 0 and tick - _dash_tick <= 2 and reason in QUIET_REFUSALS
 
 func _error_text(code: int) -> String:
 	return String(CporeWorld.order_error(code)).capitalize()

@@ -38,13 +38,16 @@ func _ready() -> void:
 	# `--pointer` after "--": pointer mode (A232) in the new game; `--arena=pointer`: the starter against one Espinodo, pointer mode on (the real island, no menu)
 	if "--pointer" in OS.get_cmdline_user_args():
 		Game.pointer_mode = true
-	if "--arena=pointer" in OS.get_cmdline_user_args():
-		Game.pointer_mode = true
-		Game.pointer_arena = true
-		Game.settings.first_loop = true
-		Game.settings.island = "greybox"
-		Game.enter_island()
-		return
+	for a in OS.get_cmdline_user_args():
+		if a == "--arena=pointer" or a.begins_with("--arena=pointer:"):
+			Game.pointer_mode = true
+			Game.pointer_arena = true
+			Game.pointer_arena_foes = clampi(int(a.substr(16)) if a.length() > 16 else 1, 1, 3)
+			Game.pending_scenario = {}        # the arena is always a fresh world: no loaded scenario or save decides its flag or its foes
+			Game.settings.first_loop = true
+			Game.settings.island = "greybox"
+			Game.enter_island()
+			return
 	# `--arena=fight|song` after "--": the loop lab (devtools/arena), straight from the command line
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--arena="):

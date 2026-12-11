@@ -10,6 +10,8 @@ const Gesture := preload("res://game/player/pointer_gesture.gd")
 const StageWorld := preload("res://game/stage/stage_world.gd")
 const StageSetup := preload("res://game/stage/stage_setup.gd")
 const Strings := preload("res://ui/strings.gd")
+const StageUI := preload("res://game/stage/stage_ui.gd")
+const Pointer := preload("res://game/player/pointer.gd")
 
 # The slice of stage_ui.gd the island's button handler touches.
 class FakeUI extends RefCounted:
@@ -239,3 +241,196 @@ func run(t) -> void:
 	# --- the defeat line, both languages
 	var row: Array = Strings.TABLE.get("pointer_defeat", [])
 	t.check(row.size() == 2 and str(row[0]).contains("You need to get stronger: befriend allies or grow before this fight.") and str(row[1]) != "", "the defeat line has an English and a Spanish string")
+
+
+	_dash_in_the_core(t)
+	_click_picking(t)
+	_heavy_hold(t)
+	_arena_foes(t)
+
+# --- helpers for the real C world (flat ground, pointer flag on, a foe with a lot of HP east of the player)
+func _world(foes: int = 1, hp: float = 100000.0) -> StageWorld:
+	var sw := StageWorld.new()
+	var setup: Dictionary = CporeWorld.default_setup(7)
+	setup.terrain = 1
+	setup.flat_height = 0.0
+	setup.pointer = 1
+	setup.obstacles = []
+	setup.wild = []
+	var species: Array = CporeWorld.species()
+	for k in foes:
+		var prof: Dictionary = species[2].profile.duplicate(true)
+		prof.hp = hp
+		setup.wild.append({"x": 5.0 + 1.6 * k, "z": 1.4 * k, "home_x": 5.0, "home_z": 0.0, "species": 2, "bot": -1, "profile": prof})
+	sw.reset(setup)
+	sw.ground_fn = func(_x: float, _z: float) -> float: return 0.0
+	return sw
+
+func _fighter(sw: StageWorld) -> Dictionary:
+	for f in sw.cur.combat.fighters:
+		if int(f.world_id) == 0:
+			return f
+	return {}
+
+func _engage(sw: StageWorld) -> bool:
+	sw.step_once()
+	var first := true
+	for i in 120:
+		if int(sw.cur.active) >= 0:
+			return true
+		sw.queue_order({"verb": 5, "target": 1, "move": 0, "dir": 0} if first else {"verb": 0})
+		first = false
+		sw.step_once()
+	return int(sw.cur.active) >= 0
+
+func _dash_in_the_core(t) -> void:
+	var sw := _world()
+	t.check(_engage(sw), "dash world: the fight starts")
+	for i in 3:
+		sw.step_once()
+	var f := _fighter(sw)
+	t.eq(int(f.get("charges", -1)), 2, "a fight starts with 2 dash charges")
+	# right tap -> verb 25 through pointer_fight.gd's own encoding: heading +z (the player is not locked in a corner), level 0
+	var pf := PointerFight.new()
+	pf.enabled = true
+	pf.in_fight = func() -> bool: return int(sw.cur.active) >= 0
+	pf.ground_at = func(m: Vector2) -> Variant: return Vector2(m.x * 0.01, m.y * 0.01)
+	pf.player_xz = func() -> Vector2: return Vector2(float(sw.cur.entities[0].x), float(sw.cur.entities[0].z))
+	var got: Array = []
+	pf.send = func(orders: Array, _l: String) -> void: got.append_array(orders)
+	var p0 := Vector2(float(sw.cur.entities[0].x), float(sw.cur.entities[0].z))
+	pf.right_press(Vector2((p0.x - 20.0) * 100.0, p0.y * 100.0))
+	pf.tick(0.05)
+	pf.right_release(Vector2((p0.x - 20.0) * 100.0, p0.y * 100.0))      # a cursor 20 m west of the player: the dash goes away from the foe
+	t.eq(got.size(), 1, "right tap: one dash order")
+	sw.queue_order(got[0])
+	sw.step_once()
+	t.eq(int(_fighter(sw).charges), 1, "the dash spends a charge at once")
+	var seen_dashing := 0
+	var from_to_ok := true
+	for i in 3:
+		var fd := _fighter(sw)
+		if bool(fd.get("dashing", false)):
+			seen_dashing += 1
+			from_to_ok = from_to_ok and float(fd.dash_to_x) < float(fd.dash_from_x) and absf(float(fd.dash_to_z) - float(fd.dash_from_z)) < 1e-3
+		if i < 2:
+			sw.step_once()
+	t.check(seen_dashing >= 1 and from_to_ok, "the bridge reports dashing with dash_from / dash_to along -x")
+	for i in 3:
+		sw.step_once()
+	var p1 := Vector2(float(sw.cur.entities[0].x), float(sw.cur.entities[0].z))
+	var moved := p0.distance_to(p1)
+	t.check(absf(moved - 5.0) < 0.6, "a level 0 dash moves the player about 5 m (moved %.2f)" % moved)
+	# the second dash, then a third with no charge: refused, and the refusal is quiet
+	var ui := StageUI.new()
+	ui.pf.enabled = true
+	sw.queue_order({"verb": 25, "hx": 32767, "hz": 0, "dir": 0})
+	sw.step_once()
+	ui._dash_tick = int(sw.cur.tick)
+	t.eq(int(_fighter(sw).charges), 0, "a second dash empties the pips")
+	for i in 4:
+		sw.step_once()
+	sw.queue_order({"verb": 25, "hx": 0, "hz": 32767, "dir": 0})
+	ui._dash_tick = int(sw.cur.tick) + 1
+	sw.step_once()
+	var rej := 0
+	var quiet := true
+	for ev in sw.cur.get("route_events", []):
+		if ev.type == "blocked":
+			rej += 1
+			quiet = quiet and ui.dash_refusal(str(ev.reason), int(sw.cur.tick))
+	t.check(rej == 1 and quiet, "a third dash with no charge is refused (%d refusals) and none would show a Blocked toast" % rej)
+	t.check(StageUI.new().dash_refusal("on_cooldown", 10) == false, "an on_cooldown refusal far from a dash is not hidden")
+	# the pips refill from the real charges / refill: one charge back 16 ticks after the first spend
+	var refill_seen := false
+	var t_first := -1
+	for i in 40:
+		sw.step_once()
+		var fr := _fighter(sw)
+		if int(fr.refill) > 0 and int(fr.refill) <= 16:
+			refill_seen = true
+		if int(fr.charges) >= 1 and t_first < 0:
+			t_first = i
+	t.check(refill_seen and int(_fighter(sw).charges) == 2, "the pips refill from refill (<= 16 ticks) back to 2 charges")
+	sw.free()
+
+	# a dash through the foe damages it once
+	var s2 := _world(1, 1000.0)
+	t.check(_engage(s2), "second world: the fight starts")
+	for i in 3:
+		s2.step_once()
+	var fx := float(s2.cur.entities[1].x)
+	var py := float(s2.cur.entities[0].x)
+	var hp0 := float(s2.cur.entities[1].hp)
+	var dz := float(s2.cur.entities[1].z) - float(s2.cur.entities[0].z)
+	var dx := fx - py
+	s2.queue_order({"verb": 25, "hx": int(dx / maxf(absf(dx), absf(dz)) * 32767.0), "hz": int(dz / maxf(absf(dx), absf(dz)) * 32767.0), "dir": 6})
+	var hits := 0
+	for i in 8:
+		s2.step_once()
+		for ev in s2.cur.combat.events:
+			if int(ev.get("type", 0)) == 1 and int(ev.get("a", -1)) == 0:
+				hits += 1
+	var hp1 := float(s2.cur.entities[1].hp)
+	t.check(absf((hp0 - hp1) - 18.0) < 2.0, "a level 6 dash through the foe hurts it once, 18 damage (hp %.1f -> %.1f; player %.1f, foe %.1f)" % [hp0, hp1, py, fx])
+	s2.free()
+	ui.free()
+
+# a ground click 1 m beside a foe is a move; a click on its body is an attack (the ray pick with the margin)
+func _click_picking(t) -> void:
+	var cam := Camera3D.new()
+	cam.position = Vector3(0, 8, 12)
+	cam.look_at_from_position(cam.position, Vector3(0, 0, 0), Vector3.UP)
+	var ents: Array = [{"id": 0, "x": 20.0, "z": 20.0, "dead": false}, {"id": 1, "x": 0.0, "z": 0.0, "dead": false, "radius_cm": 60}]
+	var ground := func(_x: float, _z: float) -> float: return 0.0
+	var aim := func(w: Vector3) -> Dictionary:
+		# a camera ray from `cam` through the world point `w` (no viewport needed: the ray is built by hand)
+		var d: Vector3 = (w - cam.position).normalized()
+		return Pointer.pick_entity(cam.position, d, ents, ground, StageUI.POINTER_PICK_MARGIN)
+	var body: Dictionary = aim.call(Vector3(0.1, 0.4, 0.0))
+	t.eq(int(body.get("id", -1)), 1, "a ray through the foe's body picks it")
+	var beside: Dictionary = aim.call(Vector3(1.0, 0.0, 0.0))
+	t.check(beside.is_empty(), "a ground point 1 m beside the foe picks nothing: the click is a move")
+	var near: Dictionary = aim.call(Vector3(0.7, 0.2, 0.0))
+	t.eq(int(near.get("id", -1)), 1, "just inside the body plus margin still picks the foe")
+	cam.free()
+
+# the heavy hold sends nothing before the release; the bite goes out once, at the release
+func _heavy_hold(t) -> void:
+	var ui := FakeUI.new()
+	ui.setup(true)
+	ui.fight = true
+	ui.target = 5
+	ui.foe_at = {400: 5}
+	var isl = island_with(ui)
+	isl._on_button(btn(MOUSE_BUTTON_LEFT, true, Vector2(400, 300)))
+	hold(isl, 0.6)
+	t.check(ui.sent.is_empty(), "holding a heavy bite sends no order before the release")
+	isl._on_button(btn(MOUSE_BUTTON_LEFT, false, Vector2(400, 300)))
+	t.eq(ui.sent.size(), 1, "the release sends the bite once")
+	if ui.sent.size() == 1:
+		t.eq(int(ui.sent[0].orders[0].dir), 8 | 6, "with the repeat bit and heavy level 6")
+	isl.free()
+
+func _arena_foes(t) -> void:
+	for n in [1, 2, 3]:
+		var setup := {"nest": Vector2.ZERO, "wild": [{"profile": CporeWorld.species()[3].profile}], "nests": [1], "family": [1], "multi": 1}
+		var data := FakeData.new()
+		var at = StageSetup.apply_pointer(setup, data, true, null, n)
+		t.check(at != null and setup.wild.size() == n, "--arena=pointer:%d places %d foes" % [n, n])
+		var sp: Array = []
+		for w in setup.wild:
+			sp.append(int(w.species))
+		t.eq(sp, [2, 3, 2].slice(0, n), "foes in order: Espinodo, Garfio, Espinodo (%d)" % n)
+	var s9 := {"nest": Vector2.ZERO, "wild": [{"profile": CporeWorld.species()[3].profile}]}
+	StageSetup.apply_pointer(s9, FakeData.new(), true, null, 9)
+	t.eq(s9.wild.size(), 3, "more than 3 foes is capped at 3")
+
+class FakeData extends RefCounted:
+	var trunks: Array = []
+	func ground(_x: float, _z: float) -> float:
+		return 5.0
+	func is_pond_at(_x: float, _z: float) -> bool:
+		return false
+	func normal(_x: float, _z: float) -> Vector3:
+		return Vector3.UP
