@@ -14944,16 +14944,20 @@
   "id": "A231",
   "date": "2026-12-09",
   "title": "Pointer fight with impact is the leading fight style",
-  "status": "active",
-  "replaced_by": [],
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A232"
+  ],
   "rules": [
    {
     "id": "A231.1",
     "text": "The fight is mouse-led: left click on a foe targets it and the creature bites on its own; left click on the ground is a second aimed attack; hold charges; right click moves.",
     "area": "combat",
     "kind": "behaviour",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A232.1"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -14980,6 +14984,81 @@
    {
     "id": "A231.3",
     "text": "The fight style is not final until the owner has played it across scenarios and against titans in the blob lab.",
+    "area": "combat",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A232",
+  "date": "2026-12-11",
+  "title": "The fight is the pointer fight: left click moves or attacks, right click dashes",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A232.1",
+    "text": "Left click on the ground moves; left click on a foe targets it and the creature bites on its own rhythm; right click dashes toward the cursor and damages what it crosses; holding charges.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   },
+   {
+    "id": "A232.2",
+    "text": "Escaping is easy: two dash charges, a short unhittable start, the player slightly outruns a chase, a foe gives up a chase without a hit, bodies do not pin the player.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "dash_charges": 2,
+     "dash_refill_s": 1.6,
+     "dash_invuln_s": 0.15,
+     "escape_k": 1.1,
+     "giveup_chase_s": 4
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   },
+   {
+    "id": "A232.3",
+    "text": "Friends attack the foe the player clicks and each ties up a different foe otherwise; a hurt friend backs off, recovers and returns.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   },
+   {
+    "id": "A232.4",
+    "text": "The alpha builds this style in the game for bite first, with naive animation; lab numbers are starting values re-measured in the game.",
     "area": "combat",
     "kind": "process",
     "status": "active",
