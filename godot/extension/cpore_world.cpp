@@ -785,6 +785,12 @@ Dictionary CporeWorld::state() const {
             { const bool wf = pt && wid >= 1 && wid <= CP_STAGE_MAX_WILD;
               f["giveup_ticks"] = wf ? int(w.pt.giveup_t[wid - 1]) : 0; f["reposition_ticks"] = wf ? int(w.pt.repo_t[wid - 1]) : 0;
               f["chase_ticks"] = wf ? int(w.pt.chase_t[wid - 1]) : 0; f["in_wedge"] = wf && w.pt.wedge[wid - 1] != 0; }
+            // pointer-6 (friends): per friend that fights: `friend_target` = the world id of the foe it is ordered onto (-1: not a fighting friend, resting, or pointer off), `resting` = it broke off the melee and heals
+            { int fk2 = -1;
+              if (pt && i >= 2 && w.pack.used) for (int k = 0; k < CP_PACK_MAX; ++k) if (w.pack.slot[k] >= 0 && w.pack.mode[k] == CP_PACK_FIGHT && w.pack.cidx[k] == i) fk2 = k;
+              const bool rest = fk2 >= 0 && (w.pt.friend_rest[fk2] & CP_PT_FRIEND_REST) != 0;
+              f["resting"] = rest;
+              f["friend_target"] = (fk2 >= 0 && !rest) ? cp_stage_fighter_id(&w, w.fight.used ? w.fight.ftgt[fk2] : 1) : -1; }
             f["charging"] = pt && mine && (w.pt.heavy & CP_PT_CHARGING) != 0; f["repeat"] = pt && mine && w.pt.repeat != 0; f["kept_target"] = pt && mine ? w.pt.target : 0;
             f["bite_cd"] = pt && mine ? w.pt.bite_cd : 0; f["heavy"] = c.move == CB_BITE ? int(c.pt_mlvl) : 0; f["pointer"] = c.pt_on != 0;   // heavy: the bite that runs (pt_mlvl also carries a dash's level while it runs)
             // pointer-2 (dash): `dashing` = the player's last tick moved along a dash (also the dash's final tick); the tick's path runs from dash_from to dash_to in world metres (the end is where the body

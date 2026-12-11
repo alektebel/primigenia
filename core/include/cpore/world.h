@@ -501,7 +501,7 @@ typedef struct {
     int16_t open_t[CP_STAGE_MAX_WILD];   /* reserved: ticks each foe stays open to the free heavy hit */
     int16_t repo_t[CP_STAGE_MAX_WILD];   /* reserved: ticks each foe repositions after an attack */
     uint8_t wedge[CP_STAGE_MAX_WILD];    /* reserved: 1 = the target was in the foe's wedge when its wind-up began */
-    int32_t friend_rest[CP_PACK_MAX];    /* reserved: per pack slot, ticks a resting (broken off) friend has left, 0 fighting */
+    int32_t friend_rest[CP_PACK_MAX];    /* pointer-6: per pack slot: bit 24 CP_PT_FRIEND_REST = resting (broken off), bits 0..15 ticks it has rested, bits 16..23 ticks to its next bite; 0 = fighting, ready */
 } CpStagePointer;
 #define CP_PT_DASH_CHARGES 2    /* pointer mode: dash charges (starting value, tests/test_pointer.c; the lab's pointer.dash_charges) */
 #define CP_PT_DASH_REFILL 16    /* ticks to one charge back, from the first spent (1.6 s; the lab's pointer.dash_refill_s, impact pass) */
@@ -514,6 +514,17 @@ typedef struct {
 #define CP_PT_REPO_N 7
 #define CP_PT_REPO_FAR 4.f      /* ... unless the player is farther than this (surface gap, m): then it closes in */
 #define CP_PT_CHARGING 16       /* pointer-4: bit 4 of a bite order's dir = charging (hold for a heavy bite); kept in bit 4 of CpStagePointer.heavy (the level is bits 0..2): no layout change */
+/* pointer-6 (A232.3): friends in the pointer fight. Lab starting values (friend.json) in 10 Hz ticks; tests/test_pointer.c checks each. */
+#define CP_PT_FRIEND_REST 0x1000000   /* friend_rest bit: the friend broke off the melee */
+#define CP_PT_FRIEND_BITE_TICKS 9     /* a friend in reach of its target bites every this many ticks (lab: pointer.bite_s x friend.bite_k 1.1 = 0.88 s) */
+#define CP_PT_FRIEND_BACK_OFF .25f    /* below this share of max hp a friend leaves the melee (lab friend.back_off_hp in the pack preset) */
+#define CP_PT_FRIEND_RETURN .5f       /* ... and rejoins at this share (friend.return_hp) */
+#define CP_PT_FRIEND_HEAL 1.5f        /* hp per tick a resting friend heals while no foe is within CP_PT_FRIEND_CALM_R (friend.rest_hps 15 per second) */
+#define CP_PT_FRIEND_CALM_R 6.f       /* m, surface gap: a resting friend farther than this from every foe is not chosen as a target and heals */
+#ifndef CP_PT_FRIEND_COMMIT_M
+#define CP_PT_FRIEND_COMMIT_M 0.62f   /* m, surface gap: a friend starts a bite only when its target is this close (about where its approach ends, CB_APPROACH_GAP 0.6: the 5-tick wind-up misses a foe at the edge of the reach; 0.4-0.6 gave 13 hits in 10 s, 1.0 gave 10, 1.5 and above 9: starting value, tests/test_pointer.c friends_follow); farther it closes in */
+#endif
+#define CP_PT_TIE_REACH 2.5f          /* m, surface gap: a foe goes for the friend that ties it up (friend.tie_reach_m) */
 #define CP_PT_BITE_TICKS 8   /* pointer mode: a bite begins every this many ticks while the target is in reach (starting value, tests/test_pointer.c) */
 typedef struct {
     CpStageSetup setup;

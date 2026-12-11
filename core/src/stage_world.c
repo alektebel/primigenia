@@ -1085,6 +1085,7 @@ static int pack_join(CpStageWorld *w,int k){
     bot_store(&pk->bot[k],&b);
     pk->cidx[k]=ci;
     w->fight.ftgt[k]=1;
+    w->pt.friend_rest[k]=0;   /* A232.3: a new fighter starts ready (all zero with pointer off) */
     pk->mode[k]=CP_PACK_FIGHT;
     pk->path_n[k]=pk->path_i[k]=0;
     ev_push(w,CP_STAGE_EV_FRIEND_JOINED,i+1,w->active+1,k,0,e->x,e->z);
@@ -1098,6 +1099,7 @@ static void pack_leave(CpStageWorld *w,int k,int reason,int mode,int enemy_id){
     if(pk->cidx[k]>=0)cp_combat_remove(&w->combat,pk->cidx[k]);
     ev_push(w,CP_STAGE_EV_FRIEND_LEFT,i+1,enemy_id,reason,e->hp,e->x,e->z);
     pk->left_mask|=1<<k;
+    w->pt.friend_rest[k]=0;
     pk->cidx[k]=-1;
     pk->mode[k]=mode;
     pk->timer[k]=mode==CP_PACK_RETREAT?CP_PACK_RETREAT_TICKS:0;
@@ -1127,6 +1129,51 @@ static void pack_arrive(CpStageWorld *w){
     for(int k=0;k<CP_PACK_MAX;k++)
         if(pk->slot[k]>=0&&pk->mode[k]==CP_PACK_JOIN&&w->combat.tick>=pack_join_delay(w,pk->slot[k])&&pack_in_arena(w,&w->wild[pk->slot[k]]))pack_join(w,k);
 }
+/* --- A232.3 pointer-6: friends in the pointer fight (setup.pointer only; every number a lab starting value in world.h, tests/test_pointer.c) ---------------------------------------------
+ * Friends follow the player's kept target (the lock) and otherwise spread over the foes; they bite on a steady clock; a foe goes for the friend that ties it up; a friend under 25 % health
+ * breaks off (stays in the combat world as a runner), heals while no foe is near, and returns at 50 %. State: CpStagePointer.friend_rest[pack slot] (bits in world.h). */
+static int pt_friend_slot(const CpStageWorld *w,int ci){
+    if(!w->pack.used)return -1;
+    for(int k=0;k<CP_PACK_MAX;k++)if(w->pack.slot[k]>=0&&w->pack.mode[k]==CP_PACK_FIGHT&&w->pack.cidx[k]==ci)return k;
+    return -1;
+}
+/* surface gap from combat body `ci` to the nearest living foe (the other team); *near gets its combat index (-1 none) */
+static float pt_foe_gap(const CpStageWorld *w,int ci,int *near){
+    const CpCombatCreature *me=&w->combat.c[ci];
+    float best=1e9f;int bi=-1;
+    for(int j=0;j<w->combat.n;j++){
+        const CpCombatCreature *c=&w->combat.c[j];
+        if(j==ci||!c->alive||c->team==me->team)continue;
+        float g=length(c->x-me->x,c->y-me->y)-cp_combat_body_radius(&c->prof)-cp_combat_body_radius(&me->prof);
+        if(g<0)g=0;
+        if(g<best){best=g;bi=j;}
+    }
+    if(near)*near=bi;
+    return best;
+}
+/* a resting friend farther than CP_PT_FRIEND_CALM_R from every foe: no foe chooses it */
+static int pt_friend_hidden(const CpStageWorld *w,int ci){
+    if(!w->setup.pointer||ci<2)return 0;
+    const int k=pt_friend_slot(w,ci);
+    return k>=0&&(w->pt.friend_rest[k]&CP_PT_FRIEND_REST)&&pt_foe_gap(w,ci,NULL)>CP_PT_FRIEND_CALM_R;
+}
+/* Item 2, tie up: a foe that would go for the player goes for the friend that is on it within CP_PT_TIE_REACH instead, unless the player is attacking it (it is the kept target). The stored pick
+ * (the 25 % hysteresis) is not touched. */
+static int pt_tie(const CpStageWorld *w,int foe_ci,int bi){
+    if(!w->setup.pointer||bi!=0)return bi;
+    if(w->pt.repeat&&foe_ci==1)return bi;
+    float best=1e9f;int pick=bi;
+    for(int k=0;k<CP_PACK_MAX;k++){
+        if(w->pack.slot[k]<0||w->pack.mode[k]!=CP_PACK_FIGHT||(w->pt.friend_rest[k]&CP_PT_FRIEND_REST))continue;
+        const int ci=w->pack.cidx[k];
+        if(ci<2||!w->combat.c[ci].alive||(w->fight.used?w->fight.ftgt[k]:1)!=foe_ci)continue;
+        const CpCombatCreature *f=&w->combat.c[ci],*e=&w->combat.c[foe_ci];
+        float g=length(f->x-e->x,f->y-e->y)-cp_combat_body_radius(&f->prof)-cp_combat_body_radius(&e->prof);
+        if(g<0)g=0;
+        if(g<=CP_PT_TIE_REACH&&g<best){best=g;pick=ci;}
+    }
+    return pick;
+}
 /* The wild goes for the fighter with the highest threat (damage dealt to it, decaying) plus nearness; a change of target needs a 25 % better score. */
 static int pack_foe(CpStageWorld *w){
     CpStagePack *pk=&w->pack;
@@ -1134,7 +1181,7 @@ static int pack_foe(CpStageWorld *w){
     float best=-1,cur=-1;
     int bi=0;
     for(int ci=0;ci<w->combat.n;ci++){
-        if(ci==1||!w->combat.c[ci].alive||w->combat.c[ci].team==en->team||(ci>1&&cp_stage_fighter_id(w,ci)<0))continue;
+        if(ci==1||!w->combat.c[ci].alive||w->combat.c[ci].team==en->team||(ci>1&&cp_stage_fighter_id(w,ci)<0)||pt_friend_hidden(w,ci))continue;
         const CpCombatCreature *c=&w->combat.c[ci];
         float gap=length(c->x-en->x,c->y-en->y)-cp_combat_body_radius(&c->prof);
         if(gap<0)gap=0;
@@ -1144,7 +1191,7 @@ static int pack_foe(CpStageWorld *w){
     }
     if(cur>=0&&best<cur*1.25f+2.f)bi=pk->foe;
     pk->foe=bi;
-    return bi;
+    return pt_tie(w,1,bi);   /* A232.3: a friend that ties it up draws it off the player */
 }
 /* ---- CR-1 multi-fighter fight (docs/plans/combat-roles.md 1) ----
  * Roster slot 0 is always `w->active` in combat slot 1, so every old path (observation, rewards, the player's lock, the matrix bots) keeps working;
@@ -1276,7 +1323,7 @@ static int foe_pick(CpStageWorld *w,int k){
     int bi=0;
     for(int cj=0;cj<w->combat.n;cj++){
         const CpCombatCreature *c=&w->combat.c[cj];
-        if(cj==ci||!c->alive||c->team==en->team||(cj>1&&cp_stage_fighter_id(w,cj)<0))continue;
+        if(cj==ci||!c->alive||c->team==en->team||(cj>1&&cp_stage_fighter_id(w,cj)<0)||pt_friend_hidden(w,cj))continue;
         float gap=length(c->x-en->x,c->y-en->y)-cp_combat_body_radius(&c->prof);
         if(gap<0)gap=0;
         float score=(cj==0?CP_PACK_PLAYER_BIAS:0.f)+thr[cj]+(CP_PACK_FOE_RANGE>gap?(CP_PACK_FOE_RANGE-gap)*CP_PACK_FOE_NEAR:0);
@@ -1286,10 +1333,34 @@ static int foe_pick(CpStageWorld *w,int k){
     }
     if(cur>=0&&best<cur*1.25f+2.f)bi=cur_t;
     if(k==0)w->pack.foe=bi;else f->tgt[k]=bi;
-    return bi;
+    return pt_tie(w,ci,bi);
 }
 /* a companion's target foe (a combat index): the threat it dealt + nearness, halved per other companion on the same foe, 25 % hysteresis */
+/* A232.3 item 1: the kept target (the lock, combat slot 1) while the player keeps one; otherwise each friend takes the foe nearest to it that the fewest other friends are on (a foe already
+ * taken costs 100 m, so a spread wins unless there are more friends than foes); it keeps its foe unless another is 3 m better. */
+static int friend_pick_pt(CpStageWorld *w,int pk){
+    CpStageFight *f=&w->fight;
+    const int ci=w->pack.cidx[pk];
+    if(w->pt.target&&w->combat.c[1].alive){f->ftgt[pk]=1;return 1;}
+    const CpCombatCreature *me=&w->combat.c[ci];
+    float best=1e9f,cur=1e9f;
+    int bi=1;
+    for(int m=0;m<CP_FIGHT_FOES;m++){
+        if(f->foe[m]<0||f->mode[m]!=CP_FOE_FIGHTING)continue;
+        const int cj=f->fci[m];
+        const CpCombatCreature *c=&w->combat.c[cj];
+        if(!c->alive)continue;
+        float score=length(c->x-me->x,c->y-me->y)-cp_combat_body_radius(&c->prof);
+        for(int o=0;o<CP_PACK_MAX;o++)if(o!=pk&&w->pack.mode[o]==CP_PACK_FIGHT&&w->pack.cidx[o]>=0&&f->ftgt[o]==cj&&!(w->pt.friend_rest[o]&CP_PT_FRIEND_REST))score+=100.f;
+        if(cj==f->ftgt[pk])cur=score;
+        if(score<best){best=score;bi=cj;}
+    }
+    if(cur<1e8f&&cur<=best+3.f)bi=f->ftgt[pk];
+    f->ftgt[pk]=bi;
+    return bi;
+}
 static int friend_pick(CpStageWorld *w,int pk){
+    if(w->setup.pointer)return friend_pick_pt(w,pk);
     CpStageFight *f=&w->fight;
     const int ci=w->pack.cidx[pk];
     const CpCombatCreature *me=&w->combat.c[ci];
@@ -2166,6 +2237,52 @@ static void pt_post(CpStageWorld *w,const PtFoe *f,int n){
     }
     for(int i=0;i<CP_STAGE_MAX_WILD;i++)if(!(seen>>i&1u)){p->chase_t[i]=p->giveup_t[i]=p->open_t[i]=p->repo_t[i]=0;p->wedge[i]=0;}   /* a foe that is not fighting keeps no clock */
 }
+/* A232.3 items 3, 4: a friend's order under pointer mode, every tick. It closes in on its target (its run gait is the sprint gait: pack_join) and bites when its CP_PT_FRIEND_BITE_TICKS clock
+ * (bits 16..23 of friend_rest) is out; between bites it holds when in reach and closes in otherwise. A resting friend runs from the nearest foe while one is within CP_PT_FRIEND_CALM_R and stands
+ * otherwise. */
+static void pt_friend_act(CpStageWorld *w,int k,int multi){
+    const int ci=w->pack.cidx[k];
+    int32_t *fr=&w->pt.friend_rest[k];
+    int cd=(*fr>>16)&0xff;
+    if(cd>0){cd--;*fr=(int32_t)((*fr&~(0xff<<16))|(cd<<16));}
+    CpCombatAction fa={0};
+    if(*fr&CP_PT_FRIEND_REST){
+        int near=-1;
+        const float gap=pt_foe_gap(w,ci,&near);
+        fa.target=(int8_t)(near<0?1:near);
+        fa.verb=(near>=0&&gap<=CP_PT_FRIEND_CALM_R)?CB_V_FLEE:CB_V_IDLE;
+    }
+    else{
+        const int tc=multi?w->fight.ftgt[k]:1;
+        fa.target=(int8_t)tc;
+        CpCombatPreview pv;
+        cp_combat_preview(&w->combat,ci,CB_BITE,tc,&pv);
+        const float sg=pv.gap-cp_combat_body_radius(&w->combat.c[ci].prof);   /* surface gap: the wind-up is 5 ticks, a foe at the edge of the reach is gone by then (it slides 1.2 m from every player bite), so a bite is committed only when the foe is this close */
+        if(cd==0&&pv.in_reach&&sg<=CP_PT_FRIEND_COMMIT_M){fa.verb=CB_V_ATTACK;fa.move=CB_BITE;}
+        else fa.verb=(pv.in_reach&&cd>0)?CB_V_IDLE:CB_V_APPROACH;
+    }
+    cp_combat_order(&w->combat,ci,&fa);
+}
+/* After the combat step, before the entities are synced: the bite clock starts when a bite began (`pre_*` = the friend's move and phase before the step); a friend under CP_PT_FRIEND_BACK_OFF of its
+ * max hp starts to rest; a resting one heals CP_PT_FRIEND_HEAL a tick while no foe is within CP_PT_FRIEND_CALM_R and returns at CP_PT_FRIEND_RETURN. */
+static void pt_friends_post(CpStageWorld *w,const int *pre_move,const int *pre_phase){
+    for(int k=0;k<CP_PACK_MAX;k++){
+        if(w->pack.slot[k]<0||w->pack.mode[k]!=CP_PACK_FIGHT||w->pack.cidx[k]<0)continue;
+        const int ci=w->pack.cidx[k];
+        CpCombatCreature *c=&w->combat.c[ci];
+        if(!c->alive)continue;
+        int32_t fr=w->pt.friend_rest[k];
+        const float max=w->wild[w->pack.slot[k]].profile.hp;
+        if(c->move==CB_BITE&&(pre_move[k]!=CB_BITE||pre_phase[k]==CB_PH_IDLE))fr=(int32_t)((fr&~(0xff<<16))|(CP_PT_FRIEND_BITE_TICKS<<16));
+        if(fr&CP_PT_FRIEND_REST){
+            if((fr&0xffff)<0xffff)fr++;
+            if(pt_foe_gap(w,ci,NULL)>CP_PT_FRIEND_CALM_R){c->hp+=CP_PT_FRIEND_HEAL;if(c->hp>max)c->hp=max;}
+            if(c->hp>=CP_PT_FRIEND_RETURN*max)fr&=~(CP_PT_FRIEND_REST|0xffff);
+        }
+        else if(c->hp<CP_PT_FRIEND_BACK_OFF*max)fr=(int32_t)((fr&~0xffff)|CP_PT_FRIEND_REST);
+        w->pt.friend_rest[k]=fr;
+    }
+}
 static void fight(CpStageWorld *w){
     CpStageInput *in=&w->order;
     if(w->pack.used){pack_recruit(w);pack_arrive(w);}   /* A108: companions that came into range or into the arena join now */
@@ -2284,6 +2401,7 @@ static void fight(CpStageWorld *w){
     /* A108: each companion's own bot decides against the wild creature, from its own RNG stream */
     for(int k=0;k<CP_PACK_MAX&&w->pack.used;k++){
         if(w->pack.mode[k]!=CP_PACK_FIGHT||!w->combat.c[w->pack.cidx[k]].alive)continue;
+        if(w->setup.pointer){pt_friend_act(w,k,multi);continue;}   /* A232.3: the pointer friend's brain: a steady bite, no bot */
         if((w->combat.tick+k)&1)continue;   /* a companion decides every other tick (its slot sets the phase): the cost of a 3-companion fight stays under twice a 1v1 tick */
         CpBot fb=bot_load(&w->pack.bot[k]);
         CpCombatAction fa={0};
@@ -2303,8 +2421,11 @@ static void fight(CpStageWorld *w){
         for(int i=0;i<ptn;i++){ptf[i].pre_move=w->combat.c[ptf[i].ci].move;ptf[i].pre_phase=w->combat.c[ptf[i].ci].phase;}
         ptopen=pt_open_mask(w,ptf,ptn);
     }
+    int fpre_move[CP_PACK_MAX]={0},fpre_phase[CP_PACK_MAX]={0};
+    if(w->setup.pointer&&w->pack.used)for(int k=0;k<CP_PACK_MAX;k++)if(w->pack.mode[k]==CP_PACK_FIGHT&&w->pack.cidx[k]>=0){fpre_move[k]=w->combat.c[w->pack.cidx[k]].move;fpre_phase[k]=w->combat.c[w->pack.cidx[k]].phase;}
     cp_combat_step_pt(&w->combat,ptopen);
     if(w->setup.pointer)pt_post(w,ptf,ptn);
+    if(w->setup.pointer&&w->pack.used)pt_friends_post(w,fpre_move,fpre_phase);   /* A232.3: bite clocks, rest, heal */
     if(w->setup.pointer){w->pt.dash_state=dash_tick;w->pt.dash_invuln=cp_combat_pt_invuln(&w->combat.c[0]);}
     if(w->setup.pointer){const CpCombatCreature *pc=&w->combat.c[0];if(pc->move==CB_BITE&&(move_before!=CB_BITE||phase_before==CB_PH_IDLE)){w->pt.bite_cd=CP_PT_BITE_TICKS;if(pt_bite&&!w->pt.repeat)w->order=(CpStageInput){0};}}   /* a bite began: the next one may begin CP_PT_BITE_TICKS later; a bite order without the repeat flag is spent */
     for(int mv=0;mv<CB_MOVE_COUNT;mv++)w->recipes.cd[mv]=w->combat.c[0].cd[mv]?w->combat.c[0].cd[mv]+1:0;
@@ -2431,7 +2552,7 @@ static void fight(CpStageWorld *w){
                 pk->cidx[k]=-1;
                 cp_stage_pack_remove(w,i);
             }
-            else if(e->hp<CP_PACK_HP_MIN*e->profile.hp)pack_leave(w,k,CP_PACK_LEFT_HP,CP_PACK_RETREAT,en_id);
+            else if(!w->setup.pointer&&e->hp<CP_PACK_HP_MIN*e->profile.hp)pack_leave(w,k,CP_PACK_LEFT_HP,CP_PACK_RETREAT,en_id);
             else if(dist(e,&w->player)>CP_PACK_GIVE_UP)pack_leave(w,k,CP_PACK_LEFT_FAR,CP_PACK_HOME,en_id);
             else if(CP_STAGE_SPECIES[w->wild[w->active].species].temperament==CP_STAGE_TIMID&&w->combat.c[1].hp<w->wild[w->active].profile.hp*.5f)pack_leave(w,k,CP_PACK_LEFT_FLED,CP_PACK_FOLLOW,en_id);
         }
