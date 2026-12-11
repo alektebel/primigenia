@@ -15279,5 +15279,74 @@
     }
    }
   ]
+ },
+ {
+  "id": "A236",
+  "date": "2026-12-11",
+  "title": "What a pack performance is for, and the string family",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A236.1",
+    "text": "Nothing of sound organs, programmed melodies or pack performances is built for the alpha.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A236.2",
+    "text": "A pack performance can win the trust of a whole group of creatures at once.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A236.3",
+    "text": "Complex species can ask for a given piece before they accept the player, which opens the next stage.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A236.4",
+    "text": "Grasshopper legs are the first organ of the string family.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   }
+  ]
  }
 ]
