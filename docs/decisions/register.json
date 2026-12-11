@@ -15072,5 +15072,89 @@
     }
    }
   ]
+ },
+ {
+  "id": "A233",
+  "date": "2026-12-11",
+  "title": "Befriending: copy first, gift made clear, song waits for the owner's design; a lost fight tells you to get stronger",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A233.1",
+    "text": "A lost fight tells the player plainly that they need to get stronger and how; a foe's strength is readable before the fight.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": ""
+    }
+   },
+   {
+    "id": "A233.2",
+    "text": "The alpha's bonding style is copy: the creature shows a short sequence of moves and the player repeats it from memory; the sequence grows.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": ""
+    }
+   },
+   {
+    "id": "A233.3",
+    "text": "Gift (approach calmly, leave food, back off) must explain itself on screen; it is built after copy if time allows.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": ""
+    }
+   },
+   {
+    "id": "A233.4",
+    "text": "Song is not built further until the owner delivers their own design for it.",
+    "area": "social",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": ""
+    }
+   },
+   {
+    "id": "A233.5",
+    "text": "Copy and gift use the mouse layout of the pointer fight.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
