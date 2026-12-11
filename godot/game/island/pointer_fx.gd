@@ -91,6 +91,22 @@ func _strip(mesh: MeshInstance3D, pts: Array, w: float, lift: float = 0.1) -> vo
 		im.surface_add_vertex(Vector3(p.x, float(_ground.call(p.x, p.z)) + lift, p.z) - side)
 	im.surface_end()
 
+## A ribbon from `a` to `b` (world x, z) at `lift` m over the ground, its width turned toward the camera: tapering to a point at the start (the streak behind the body).
+func _ribbon(mesh: MeshInstance3D, a: Vector2, b: Vector2, w: float, lift: float) -> void:
+	var im: ImmediateMesh = mesh.mesh
+	im.clear_surfaces()
+	var cam: Camera3D = Game.camera
+	var pa := Vector3(a.x, float(_ground.call(a.x, a.y)) + lift, a.y)
+	var pb := Vector3(b.x, float(_ground.call(b.x, b.y)) + lift, b.y)
+	var t := pb - pa
+	var view := (cam.global_position - (pa + pb) * 0.5) if cam != null else Vector3.UP
+	var side := t.cross(view).normalized() * (w * 0.5) if t.length() > 1e-4 and view.length() > 1e-4 else Vector3(0, w * 0.5, 0)
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	im.surface_add_vertex(pa)
+	im.surface_add_vertex(pb + side)
+	im.surface_add_vertex(pb - side)
+	im.surface_end()
+
 func _ring(centre: Vector3, r: float) -> Array:
 	var pts: Array = []
 	for i in RING_SEGS + 1:
@@ -178,11 +194,7 @@ func update(dt: float, island: Node3D, ui) -> void:
 		_streak_live = false
 		_streak_a = approach(_streak_a, 0.0, dt * (FADE_S / STREAK_FADE_S))
 	if _streak_a > 0.01 and _streak_from.distance_to(_streak_to) > 0.05:
-		var spts: Array = []
-		for i in 9:
-			var q := _streak_from.lerp(_streak_to, float(i) / 8.0)
-			spts.append(Vector3(q.x, 0.0, q.y))
-		_strip(_streak, spts, 0.5 * (0.35 + 0.65 * _streak_a), 0.45)      # body height, wider than the dash line: it has to read through the grass
+		_ribbon(_streak, _streak_from, _streak_to, 0.55 * (0.35 + 0.65 * _streak_a), 0.5)      # body height; faces the camera so it reads from any view angle
 		_set_alpha(_streak, _streak_a, HOT)
 	else:
 		_streak.visible = false
