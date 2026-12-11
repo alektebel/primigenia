@@ -125,3 +125,40 @@ func _gift() -> void:
 	sim.player_ctrl = {"click": {"pos": Vector2(0, 3.0), "pick": -2}}
 	await _frames(30)
 	await _grab(out + "/still_gift_3_back_off.jpg")
+
+func _close_in() -> void:
+	var sim = lab.sim
+	var foes: Array = sim.blobs.filter(func(b): return b.team == "foe")
+	for i in foes.size():
+		foes[i].pos = Vector2(-6.0 + 4.0 * float(i), 3.0 + float(i % 2) * 1.5)
+		foes[i].brain_mem["next_at"] = sim.time + 99.0
+	lab.sim.player.pos = Vector2(0, -6)
+	lab.chase.cut()
+
+func _strength() -> void:
+	await _make("x:pack")
+	var sim = lab.sim
+	sim.config.n_friends = 0
+	sim.reset_fight()
+	_close_in()
+	await _frames(4)
+	await _grab(out + "/still_strength_alone.jpg")
+	sim.config.n_friends = 2
+	sim.reset_fight()
+	_close_in()
+	await _frames(4)
+	await _grab(out + "/still_strength_friends.jpg")
+
+func _loss() -> void:
+	await _make("x:pack")
+	var sim = lab.sim
+	sim.config.n_friends = 0
+	sim.reset_fight()
+	_close_in()
+	await _frames(20)
+	sim.player.hp = 0.0
+	sim.player.alive = false
+	await _frames(30)
+	lab.card_shown = true
+	await _frames(4)
+	await _grab(out + "/still_loss_card.jpg")

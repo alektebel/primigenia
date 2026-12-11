@@ -3,6 +3,7 @@ extends Control
 ## prompts, damage popups. Plain text; nothing animates on a key press (AGENTS.md UI motion). It only reads the lab.
 
 const BondHud := preload("res://lab/blobs/view/bond_hud.gd")
+const Standing := preload("res://lab/blobs/core/standing.gd")
 
 var lab                        # blob_lab.gd
 const Arena := preload("res://lab/blobs/core/arena_def.gd")
@@ -45,6 +46,7 @@ func _draw() -> void:
 		return
 	_vignette()
 	_blob_labels()
+	_standing()
 	_player_bar()
 	_popups()
 	_open_cursor()
@@ -264,15 +266,88 @@ func _keys_line() -> void:
 		_text(Vector2(16, y), str(lines[i]), WHITE if i < lines.size() - 2 else DIM, FS_SMALL + 1 if i < lines.size() - 2 else FS_SMALL)
 		y += 20.0
 
+## The result panel when a fight ends: the plain line, the one reason (core/standing.gd words), the numbers' source, and the buttons.
+## `layout_card()` returns what the lab hit-tests a click against: [{id, rect, text}].
+func layout_card() -> Array:
+	var sim = lab.sim
+	var out: Array = []
+	if sim.fight.state != "won" and sim.fight.state != "lost":
+		return out
+	var vs := _sz()
+	var w := 560.0
+	var x := 12.0
+	var y := 262.0
+	var ids: Array = [["retry", "Retry  (R)"], ["stronger", "Get stronger"]] if sim.fight.state == "lost" else [["retry", "Again  (R)"]]
+	for i in ids.size():
+		var bw := 250.0 if ids.size() == 2 else 200.0
+		out.append({"id": ids[i][0], "text": ids[i][1], "rect": Rect2(x + 20.0 + float(i) * (bw + 20.0), y + 128.0, bw, 40.0)})
+	return out
+
 func _banner() -> void:
 	var sim = lab.sim
-	if sim.fight.state == "won" or sim.fight.state == "lost":
-		var s := "WON in %.1f s" % sim.fight.t if sim.fight.state == "won" else "LOST"
-		s += "   (R restarts, G / B marks this)"
-		var w := _text_w(s, 22)
-		var by := _sz().y * 0.66                                    # below the scene's centre: clear of the top panels and the key lines
-		_panel(Rect2(_sz().x * 0.5 - w * 0.5 - 12, by, w + 24, 36))
-		_text(Vector2(_sz().x * 0.5 - w * 0.5, by + 26), s, GOOD if sim.fight.state == "won" else Color(1, 0.5, 0.5), 22)
+	if sim.fight.state != "won" and sim.fight.state != "lost":
+		return
+	var won: bool = sim.fight.state == "won"
+	var c: Dictionary = sim.last_card
+	var vs := _sz()
+	var w := 560.0
+	var x := 12.0
+	var y := 262.0                                              # left, under the status block: clear of the right-hand panels, the player and the key lines
+	_panel(Rect2(x, y, w, 182))
+	var lead := str(c.get("lead", "You won" if won else "You need to get stronger"))
+	_text(Vector2(x + 20, y + 40), lead, GOOD if won else Color(1.0, 0.6, 0.45), 30)
+	var rs: Array = _wrap(str(c.get("reason", "")), 56)
+	for i in rs.size():
+		_text(Vector2(x + 20, y + 72.0 + float(i) * 24.0), str(rs[i]), WHITE, 20)
+	_text(Vector2(x + w - 150, y + 24), "%s %.1f s" % ["WON" if won else "LOST", float(sim.fight.t)], DIM, FS_SMALL)
+	_text(Vector2(x + 20, y + 118), "R restarts   G / B marks this fight", DIM, FS_SMALL)
+	for b in layout_card():
+		var r: Rect2 = b.rect
+		var hot: bool = r.has_point(get_local_mouse_position())
+		draw_rect(r, Color(0.25, 0.45, 0.3, 0.95) if hot else Color(0.16, 0.22, 0.28, 0.95))
+		draw_rect(r, Color(0.7, 0.8, 0.75, 0.6), false, 1.0)
+		var tw := _text_w(str(b.text), 18)
+		_text(Vector2(r.position.x + (r.size.x - tw) * 0.5, r.position.y + 27), str(b.text), WHITE, 18)
+
+## A strength mark over every foe (1-5 pips or a skull) and, for the foe under the mouse, its word (easy, even, tough, deadly).
+func _standing() -> void:
+	var sim = lab.sim
+	if sim.fight.state != "on":
+		return
+	var marks: Array = Standing.marks(sim)
+	for m in marks:
+		var b = sim.blob_by_id(int(m.id))
+		if b == null or (b.under and sim.tuning.get_i("dig.foe_mound") == 0):
+			continue
+		var sp = _screen(Vector3(b.draw_pos.x, b.ground_y + b.z + 1.9 * b.r / 0.6 + 0.7, b.draw_pos.y))
+		if sp == null:
+			continue
+		var col := _pip_col(int(m.pips), bool(m.skull))
+		sp = Vector2(sp.x, maxf(sp.y, 292.0))                                            # a foe far up the screen keeps its mark below the top panels
+		if bool(m.skull):
+			var c := Vector2(sp.x, sp.y - 62)
+			draw_circle(c, 10.0, Color(0.95, 0.95, 0.95))
+			draw_rect(Rect2(c.x - 5, c.y + 6, 10, 7), Color(0.95, 0.95, 0.95))
+			draw_circle(c + Vector2(-4, -1), 2.6, Color(0.15, 0.05, 0.05))
+			draw_circle(c + Vector2(4, -1), 2.6, Color(0.15, 0.05, 0.05))
+			draw_line(c + Vector2(-2, 9), c + Vector2(-2, 13), Color(0.15, 0.05, 0.05), 1.5)
+			draw_line(c + Vector2(2, 9), c + Vector2(2, 13), Color(0.15, 0.05, 0.05), 1.5)
+		else:
+			for i in 5:
+				var r := Rect2(sp.x - 33.0 + float(i) * 14.0, sp.y - 66, 11, 11)
+				draw_rect(r, col if i < int(m.pips) else Color(0.12, 0.12, 0.15, 0.8))
+				draw_rect(r, Color(0, 0, 0, 0.8), false, 1.0)
+		if int(m.id) == int(lab.hover_foe):
+			var mp := get_local_mouse_position()
+			var word: String = str(m.word)
+			var ww := _text_w(word, 20)
+			draw_rect(Rect2(mp.x + 14, mp.y - 30, ww + 14, 28), Color(0, 0, 0, 0.7))
+			_text(Vector2(mp.x + 21, mp.y - 9), word, col, 20)
+
+static func _pip_col(pips: int, skull: bool) -> Color:
+	if skull or pips >= 5:
+		return Color(1.0, 0.3, 0.25)
+	return [Color(0.5, 0.9, 0.5), Color(0.75, 0.9, 0.4), Color(1.0, 0.8, 0.3), Color(1.0, 0.55, 0.25)][clampi(pips - 1, 0, 3)]
 
 func _screen(p: Vector3) -> Variant:
 	var cam: Camera3D = lab.cam

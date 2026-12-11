@@ -1,0 +1,8 @@
+{
+ "standing.pause_s":    {"v": 0.6, "min": 0.0, "max": 2.0, "step": 0.1, "note": "starting value (= bruiser.pause_s): the breather a foe takes between attacks, added to its move cycle in the strength formula"},
+ "standing.pip_r":      {"v": 0.4, "min": 0.1, "max": 1.0, "step": 0.05, "note": "starting value (befriend brief): one strength pip per this much of foe power / your side's power (r 0.4 = 1 pip, 0.8 = 2 ... 1.6+ = 5)"},
+ "standing.skull_r":    {"v": 3.0, "min": 1.0, "max": 10.0, "step": 0.5, "note": "starting value: a skull ('far above you') when the foe's power is this many times your side's"},
+ "standing.close_frac": {"v": 0.2, "min": 0.0, "max": 0.5, "step": 0.05, "note": "starting value: a lost fight is 'close' when the foes had at most this share of their health left"},
+ "standing.alone_foes": {"v": 3, "min": 2, "max": 8, "step": 1, "note": "starting value: 'you fought alone against N' needs at least this many foes and no friends at the start"},
+ "standing.hit_k":      {"v": 2.0, "min": 1.0, "max": 8.0, "step": 0.5, "note": "starting value: 'they hit for Nx your bite' when a foe's hardest hit is at least this many times your bite"}
+}

@@ -4,6 +4,7 @@ extends RefCounted
 ## wind-up lasted at least `AVOIDABLE_MIN_S`; "avoided" = no damaging hit from it landed (it missed, was blocked, dodged or cancelled).
 
 const Shapes := preload("res://lab/blobs/core/shapes.gd")
+const Standing := preload("res://lab/blobs/core/standing.gd")
 const AVOIDABLE_MIN_S := 0.25
 
 var t := 0.0
@@ -21,6 +22,7 @@ var _cur := {}          # foe id -> {avoidable, hit}
 var friend_hits := 0
 var friend_dmg := 0.0
 var done := false
+var info := {}          # from Standing.start_info at the start of the fight: foes_start, friends_start, foe_hp_start, bite, hit_k
 
 func start() -> void:
 	t = 0.0; idle_s = 0.0; sprint_s = 0.0; distance = 0.0; dmg_given = 0.0; dmg_taken = 0.0
@@ -28,6 +30,10 @@ func start() -> void:
 	_cur = {}
 	friend_hits = 0; friend_dmg = 0.0
 	done = false
+
+## The start of a fight (sim.reset_fight, after the blobs are there): what the result card needs to say where you stood.
+func begin(sim) -> void:
+	info = Standing.start_info(sim)
 
 func step(sim, dt: float) -> void:
 	if done or sim.fight.state != "on" or sim.player == null or not sim.player.alive:
@@ -111,6 +117,19 @@ func finish(sim) -> Dictionary:
 	card["friend_dmg"] = snappedf(friend_dmg, 0.1)
 	card["friends_lost"] = sim.blobs.filter(func(x): return x.team == "friend" and not x.alive).size()
 	card.merge(extra)
+	var foe_hp := 0.0
+	for b in sim.blobs:
+		if b.team == "foe" and not b.wild and b.alive:
+			foe_hp += b.hp
+	card["foes_start"] = int(info.get("foes_start", 0))
+	card["friends_start"] = int(info.get("friends_start", 0))
+	card["foe_left_frac"] = snappedf(foe_hp / maxf(float(info.get("foe_hp_start", 0.0)), 1.0), 0.01) if float(info.get("foe_hp_start", 0.0)) > 0.0 else 0.0
+	card["hit_k"] = snappedf(float(info.get("hit_k", 0.0)), 0.1)
+	card["player_hp_max"] = snappedf(p.hp_max, 0.1)
+	var w: Dictionary = Standing.words(sim, card)
+	card["lead"] = w.lead
+	card["reason"] = w.reason
+	card["reason_kind"] = w.kind
 	card["impact"] = sim.impact.on_i()                         # the impact pass was on for this fight (brief LAB-4 impact)
 	if sim.impact.on():
 		card["best_combo"] = sim.impact.best_combo

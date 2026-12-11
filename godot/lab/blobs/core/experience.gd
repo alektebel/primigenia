@@ -47,6 +47,7 @@ static func apply(sim, id: String, rules_only := false, lab = null) -> bool:
 		sim.config.foe_mode = "ground"
 		sim.config.foe_mix = []
 		sim.config.n_wild = 0
+		sim.config["carry"] = false
 		sim.config.arena = e.get("arena", {})                                  # a scenario's layout, spawn spots and starting health (the scenarios brief)
 		sim.config.player_at = e.get("player_at", null)
 		sim.config.player_hp = float(e.get("player_hp", 1.0))

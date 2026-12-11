@@ -52,6 +52,7 @@ var headless := false            # tests: no camera or HUD
 var input_fight := -1            # the fight (sim.fight.count) in which the player gave any input: a key, a click, a held move key
 var idle_cards := 0              # fights in a row that ended with no input at all (their card is not saved; the lab restarts by itself once, then waits)
 var _orbit_moved := false
+var hover_foe := -1             # the foe under the mouse (pointer style): the HUD says how strong it is next to the cursor
 const START_HEIGHT_DEG := 14.0  # camera/height setting (degrees more elevation than the close band): you look down at the shapes on the ground. Starting value
 const START_DISTANCE := 1.3     # camera/distance setting (x the zoom curve). Starting value
 const START_ZOOM := 0.2         # ChaseCamera z: 0 close band, 0.15 the old chase band (A54), 0.4 wide. Starting value; the owner decides
@@ -378,6 +379,25 @@ func apply_experience(id: String, rules_only: bool) -> void:
 	if view != null:
 		_reset_cam()
 
+## A button of the result panel: "retry" restarts the fight, "stronger" sends you to get stronger.
+func card_button(id: String) -> void:
+	note_input()
+	if id == "stronger":
+		get_stronger()
+	else:
+		sim.reset_fight()
+
+## "Get stronger" after a loss: the loop scenario restarts with the friends you have made; anywhere else a calm creature walks in (the copy bond is switched on if no bond is) and
+## what you befriend stays with you through the retries.
+func get_stronger() -> void:
+	if sim.scenario_id != "loop":
+		if sim.bonding.style_id == "":
+			sim.bonding.set_style("copy")
+		sim.config.n_wild = maxi(int(sim.config.n_wild), 1)
+		sim.config["carry"] = true
+	sim.reset_fight()
+	last_mark = "get stronger: click a calm creature to befriend it (copy: repeat its moves, gift: fruit); friends stay for the next try"
+
 ## The scenario picker (` list, F12 next, Shift+F12 previous): scenario `i` of data.scenario_order starts, the list closes.
 func start_scenario(i: int) -> void:
 	ui = "none"
@@ -512,6 +532,8 @@ static func card_lines(c: Dictionary) -> Array:
 		return ["no fight finished yet"]
 	var out: Array = []
 	out.append("%s  %s  %.1f s  (seed %s)" % [str(c.get("scenario", "")) if str(c.get("scenario", "")) != "" else c.get("experience", "?"), "WON" if c.get("won", false) else "LOST", float(c.get("seconds", 0.0)), str(c.get("seed", "?"))])
+	if c.has("lead"):
+		out.append("%s.  %s" % [str(c.lead), str(c.reason)])
 	out.append("hits given %d / taken %d    damage given %.0f / taken %.0f" % [int(c.hits_given), int(c.hits_taken), float(c.dmg_given), float(c.dmg_taken)])
 	out.append("foe attacks %d   avoidable %d   avoided %d" % [int(c.foe_attacks), int(c.avoidable), int(c.avoided)])
 	out.append("no attack of yours in progress %.1f s   sprinting %.1f s   moved %.0f m   longest dry spell %.1f s" % [float(c.idle_s), float(c.sprint_s), float(c.distance), float(c.longest_dry_s)])
@@ -563,6 +585,10 @@ func _process(dt: float) -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	_interpolate()
+	hover_foe = -1
+	if style.id == "pointer" and cam != null and ui == "none":
+		var mp := get_viewport().get_mouse_position()
+		hover_foe = ray_pick(sim, cam.project_ray_origin(mp), cam.project_ray_normal(mp))
 	if fx != null:
 		fx.frame(dt)
 	_camera_update(dt)
@@ -643,6 +669,11 @@ func _input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _mouse_button(e: InputEventMouseButton) -> void:
+	if e.pressed and e.button_index == MOUSE_BUTTON_LEFT and ui == "none" and hud != null and (sim.fight.state == "won" or sim.fight.state == "lost"):
+		for b in hud.layout_card():                                           # the result panel's buttons take the click
+			if (b.rect as Rect2).has_point(e.position):
+				card_button(str(b.id))
+				return
 	if ui == "scenarios":                                                      # the list takes the clicks while it is open
 		if e.pressed and e.button_index == MOUSE_BUTTON_LEFT and hud != null:
 			hud.layout_scenarios()

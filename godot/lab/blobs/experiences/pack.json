@@ -66,7 +66,7 @@
   "impact.on": 1,
   "call.follow_target": 1,
   "friend.back_off_hp": 0.25,
-  "impact.foe_dmg_k": 2.75
+  "impact.foe_dmg_k": 2.0
  },
  "friends_at": [
   [

@@ -228,6 +228,7 @@ func reset_fight() -> void:
 	enter_all_modes()
 	call_state = {"mode": "free", "target": -1, "until": 0.0}
 	stats.start()
+	stats.begin(self)
 	for r in rules:
 		r.reset(self)
 

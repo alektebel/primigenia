@@ -8,6 +8,7 @@ const Experience := preload("res://lab/blobs/core/experience.gd")
 const Bots := preload("res://lab/blobs/tests/befriend_bots.gd")
 const CopyBond := preload("res://lab/blobs/bonds/copy.gd")
 const LabScript := preload("res://lab/blobs/blob_lab.gd")
+const Standing := preload("res://lab/blobs/core/standing.gd")
 const DT := 1.0 / 60.0
 const TEST_DIR := "user://blob_lab_test_befriend"
 
@@ -26,6 +27,11 @@ func run(t) -> void:
 	_gift_offer(t)
 	_gift_coach(t)
 	_gift_bots(t)
+	_standing_formula(t)
+	_standing_words(t)
+	_standing_card(t)
+	_standing_pack(t)
+	_standing_lab(t)
 	print("BEFRIEND tables: ", table)
 
 func _tick(sim, ctrl := {}, n := 1) -> void:
@@ -716,6 +722,184 @@ func _gift_bots(t) -> void:
 	var r2 := Bots.gift(a2.sim, "calm", 240.0)
 	t.check(r2.bonded and int(a2.sim.bonding.last.get("misses", 0)) == 0 and str(r2.outcome.bond) == "gift", "gift: the three steps with simulated clicks bond (bond: gift)")
 	t.eq(a2.sim.bonding.fruits.filter(func(f): return str(f.state) == "eaten" or float(f.t) > 0.0).size() >= 1, true, "gift: it ate the fruit that were put down")
+
+# ---- fights that tell you where you stand ---------------------------------------------------------------------------------------
+
+func _fight(exp_id := "pack", seed_value := 1000, friends := -1) -> Dictionary:
+	var made := Factory.make("pointer", "biter", "ground", seed_value, "bite_only", "brawler", 1)
+	var sim = made.sim
+	sim.auto_reset = false
+	Experience.apply(sim, exp_id)
+	if friends >= 0:
+		sim.config.n_friends = friends
+		sim.reset_fight()
+	return made
+
+func _standing_formula(t) -> void:
+	var made := _fight("duel", 1000, 0)
+	var sim = made.sim
+	var foe = sim.blobs.filter(func(b): return b.team == "foe")[0]
+	var p = sim.player
+	# the formula as written: power = health x damage per second; ratio = foe power / (your health x your dps)
+	var bite: float = float(sim.tuning.move("bite").damage)
+	var my_dps: float = bite / sim.tuning.get_f("pointer.bite_s")
+	var side: Dictionary = Standing.side(sim)
+	t.check(absf(float(side.dps) - my_dps) < 0.001 and absf(float(side.hp) - p.hp) < 0.001, "formula: your side is your health and your bite per pointer.bite_s (%.1f dps, %.0f hp)" % [side.dps, side.hp])
+	var fdps: float = Standing.dps_of(sim, foe)
+	var ch: Dictionary = sim.tuning.move("charge")
+	var bm: Dictionary = sim.tuning.move("bite")
+	var cyc_bite: float = (float(bm.windup) + maxf(float(bm.active), 0.5) + float(bm.recovery)) * sim.TICK + sim.tuning.get_f("standing.pause_s")
+	var want_bite: float = float(bm.damage) * sim.impact.f("foe_dmg_k") / cyc_bite
+	t.check(fdps >= want_bite - 0.001, "formula: a foe's dps is at least its bite x foe_dmg_k over its cycle (%.1f >= %.1f)" % [fdps, want_bite])
+	var r: float = Standing.ratio(sim, foe)
+	t.check(absf(r - Standing.power_of(sim, foe) / (float(side.hp) * float(side.dps))) < 1e-6, "formula: ratio = foe power / your side's power (%.2f)" % r)
+	# more health or damage on the foe, more ratio; friends and your own health lower it
+	var r0 := r
+	foe.hp *= 0.5
+	t.check(Standing.ratio(sim, foe) < r0, "formula: a hurt foe is weaker")
+	foe.hp *= 2.0
+	var f1 = sim.spawn("friend", "biter", "medium", "friend", Vector2(-2, -8), 0.0)
+	t.check(Standing.ratio(sim, foe) < r0 * 0.6, "formula: a friend lowers a foe's ratio (%.2f to %.2f)" % [r0, Standing.ratio(sim, foe)])
+	f1.alive = false
+	t.check(absf(Standing.ratio(sim, foe) - r0) < 1e-6, "formula: a dead friend does not count")
+	# pips and words from the ratio
+	var cases := {0.1: [1, "easy"], 0.4: [1, "easy"], 0.5: [2, "even"], 0.8: [2, "even"], 1.0: [3, "tough"], 1.5: [4, "tough"], 1.9: [5, "deadly"], 2.9: [5, "deadly"], 3.0: [5, "deadly"]}
+	for k in cases:
+		t.check(Standing.pips_of(sim, float(k)) == cases[k][0] and Standing.word_of(sim, float(k)) == cases[k][1], "pips: r %.1f is %d pip(s), '%s'" % [float(k), Standing.pips_of(sim, float(k)), Standing.word_of(sim, float(k))])
+	t.check(Standing.is_skull(sim, 3.0) and not Standing.is_skull(sim, 2.9), "pips: a skull from r 3.0 (far above you)")
+	var mk: Array = Standing.marks(sim)
+	t.check(mk.size() == 1 and int(mk[0].id) == foe.id and mk[0].pips >= 1, "marks: one mark for the one foe that is a fight")
+	foe.wild = true
+	foe.passive = true
+	t.eq(Standing.marks(sim).size(), 0, "marks: a calm wild blob has none")
+	# the loop's guard and the pack are on the scale
+	var packm := _fight("pack", 1000, 0)
+	var ms: Array = Standing.marks(packm.sim)
+	t.eq(ms.size(), 4, "marks: four foes, four marks (pack)")
+	var packf := _fight("pack", 1000, 2)
+	var ms2: Array = Standing.marks(packf.sim)
+	t.check(ms2[0].ratio < ms[0].ratio, "marks: pack with two friends is easier than alone (%.2f vs %.2f)" % [ms2[0].ratio, ms[0].ratio])
+
+func _standing_words(t) -> void:
+	var made := Factory.make()
+	var sim = made.sim
+	# four fixture fights, one reason each
+	var close := {"won": false, "scenario": "pack", "foes_start": 4, "friends_start": 2, "foe_left_frac": 0.12, "hit_k": 3.0, "dash_used": 0, "dmg_taken": 225.0, "player_hp_max": 225.0}
+	var w1: Dictionary = Standing.words(sim, close)
+	t.check(w1.lead == "You need to get stronger" and w1.reason == "Close: 12 % of their health left" and w1.kind == "close", "words: close fight: '%s'" % w1.reason)
+	var alone := {"won": false, "scenario": "pack", "foes_start": 4, "friends_start": 0, "foe_left_frac": 0.8, "hit_k": 1.5, "dash_used": 3, "dmg_taken": 225.0, "player_hp_max": 225.0}
+	var w2: Dictionary = Standing.words(sim, alone)
+	t.eq(w2.reason, "You fought alone against four: bring friends", "words: alone against four")
+	alone["scenario"] = "loop"
+	t.eq(Standing.words(sim, alone).reason, "You fought alone against four: befriend first", "words: in the loop it says befriend first")
+	var hit := {"won": false, "scenario": "duel", "foes_start": 1, "friends_start": 0, "foe_left_frac": 0.7, "hit_k": 3.1, "dash_used": 2, "dmg_taken": 225.0, "player_hp_max": 225.0}
+	t.eq(Standing.words(sim, hit).reason, "They hit for 3× your bite: bring friends", "words: they hit for 3x your bite")
+	var nodash := {"won": false, "scenario": "duel", "foes_start": 1, "friends_start": 0, "foe_left_frac": 0.7, "hit_k": 1.2, "dash_used": 0, "dmg_taken": 225.0, "player_hp_max": 225.0}
+	t.eq(Standing.words(sim, nodash).reason, "You never dashed out: right click to escape", "words: never dashed")
+	var plain := nodash.duplicate()
+	plain["dash_used"] = 4
+	t.check(Standing.words(sim, plain).kind == "power" and Standing.words(sim, plain).lead == "You need to get stronger", "words: none of those: they out-powered you")
+	var old := nodash.duplicate()
+	old.erase("dash_used")
+	t.check(Standing.words(sim, old).kind == "power", "words: the old layout has no dash count, so it never says 'never dashed'")
+	var one := close.duplicate()
+	one["foes_start"] = 1
+	t.eq(Standing.words(sim, one).reason, "Close: 12 % of its health left", "words: one foe is 'its'")
+	# wins get one line too
+	var win := {"won": true, "scenario": "pack", "friends_start": 2, "friend_dmg": 160.0, "dmg_given": 240.0}
+	t.eq(Standing.words(sim, win).reason, "Your friends did 40 % of the damage.", "words: win with friends: your friends did 40 %")
+	var win2 := {"won": true, "scenario": "duel", "friends_start": 0, "friend_dmg": 0.0, "dmg_given": 400.0}
+	t.eq(Standing.words(sim, win2).reason, "You won on your own.", "words: win alone")
+	var win3 := {"won": true, "scenario": "loop", "friends_start": 2, "friend_dmg": 100.0, "dmg_given": 100.0}
+	t.eq(Standing.words(sim, win3).reason, "With friends you beat what you could not alone.", "words: the loop win line")
+
+func _standing_card(t) -> void:
+	# a real lost fight carries the words and the numbers they came from
+	var made := _fight("duel", 1000, 0)
+	var sim = made.sim
+	sim.player.hp = 3.0
+	var foe = sim.blobs.filter(func(b): return b.team == "foe")[0]
+	foe.pos = sim.player.pos + Vector2(0, 1.5)
+	var n := 0
+	while sim.fight.state == "on" and n < 60 * 20:
+		sim.player_ctrl = {}
+		sim.step(DT)
+		sim.clear_events()
+		n += 1
+	var c: Dictionary = sim.last_card
+	t.eq(sim.fight.state, "lost", "card: the fight was lost")
+	t.check(c.has("lead") and c.lead == "You need to get stronger" and str(c.reason) != "", "card: it leads with the plain line and a reason ('%s')" % str(c.get("reason", "")))
+	t.check(c.has("foes_start") and c.has("friends_start") and c.has("foe_left_frac") and c.has("hit_k"), "card: it records the numbers behind it")
+	t.check(float(c.foe_left_frac) > 0.9 and int(c.friends_start) == 0 and int(c.foes_start) == 1, "card: a foe barely hurt, no friends, one foe (%s)" % str(c.foe_left_frac))
+	t.check(LabScript.card_lines(c)[1].begins_with("You need to get stronger"), "card: the panel's first lines carry it")
+	# and a win
+	var made2 := _fight("duel", 1000, 0)
+	var sim2 = made2.sim
+	for b in sim2.blobs:
+		if b.team == "foe":
+			b.hp = 0.5
+	sim2.player_ctrl = {}
+	var foe2 = sim2.blobs.filter(func(b): return b.team == "foe")[0]
+	sim2.resolve_hit(sim2.player, foe2, sim2._snapshot(sim2.tuning.move("bite")), 1.0, false)
+	_tick(sim2, {}, 20)
+	t.check(sim2.fight.state == "won" and str(sim2.last_card.lead) == "You won", "card: a win leads with 'You won' and one line ('%s')" % str(sim2.last_card.get("reason", "")))
+
+## The pack's foe damage: a player who takes 8 hits in 30 s survives (the owner lost twice at 7-8 hits).
+func _standing_pack(t) -> void:
+	t.check(absf(float(_fight("pack").sim.tuning.get_f("impact.foe_dmg_k")) - 2.0) < 0.001, "pack: impact.foe_dmg_k is 2.0 (was 2.75)")
+	var alive := 0
+	var lows := []
+	for sd in 6:
+		var made := _fight("pack", 1000 + sd, 0)
+		var sim = made.sim
+		var foes: Array = sim.blobs.filter(func(b): return b.team == "foe" and b.brain_id == "bruiser")
+		for f0 in sim.blobs.filter(func(b): return b.team == "foe"):
+			sim.set_brain(f0, "dummy")                                   # the hits come from the script below, not from the foes' own play
+		var mv: Dictionary = sim._snapshot(sim.tuning.move("bite"))
+		for i in 8:
+			for k in int(3.75 * 60.0):
+				sim.player_ctrl = {}
+				sim.step(DT)
+				sim.clear_events()
+			var f = foes[i % foes.size()]
+			sim.player.invuln = 0.0
+			f.pos = sim.player.pos + Vector2(0, 1.2)
+			sim.resolve_hit(f, sim.player, mv, 1.0, false)
+		if sim.player.alive:
+			alive += 1
+			lows.append(int(sim.player.hp))
+	t.eq(alive, 6, "pack: a player hit 8 times in 30 s lives, in 6 of 6 seeds (hp left %s)" % str(lows))
+
+func _standing_lab(t) -> void:
+	DirAccess.make_dir_recursive_absolute(TEST_DIR)
+	var lab = _lab("x:duel")
+	var sim = lab.sim
+	t.eq(lab.hud.layout_card().size(), 0, "buttons: none while the fight is on")
+	sim.player.hp = 0.0
+	sim.player.alive = false
+	_lab_ticks(lab, 3)
+	t.eq(sim.fight.state, "lost", "buttons: lost")
+	var bs: Array = lab.hud.layout_card()
+	t.eq(bs.size(), 2, "buttons: a lost fight has two buttons")
+	t.check(str(bs[0].id) == "retry" and str(bs[1].id) == "stronger", "buttons: retry and get stronger")
+	var count: int = int(sim.fight.count)
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	ev.position = (bs[0].rect as Rect2).get_center()
+	lab._input(ev)
+	t.eq(int(sim.fight.count), count + 1, "buttons: a click on Retry restarts the fight")
+	_lab_ticks(lab, 1)
+	sim.player.hp = 0.0
+	sim.player.alive = false
+	_lab_ticks(lab, 3)
+	bs = lab.hud.layout_card()
+	ev.position = (bs[1].rect as Rect2).get_center()
+	lab._input(ev)
+	t.check(sim.bonding.style_id == "copy" and int(sim.config.n_wild) >= 1 and sim.blobs.any(func(b): return b.wild), "buttons: Get stronger turns on copy and a calm creature walks in")
+	t.check(bool(sim.config.get("carry", false)), "buttons: ... and what you befriend stays for the retries")
+	lab.free()
+	_clear_dir()
 
 class FakeHud:
 	extends RefCounted
