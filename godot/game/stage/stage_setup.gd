@@ -302,7 +302,26 @@ static func add_radial(setup: Dictionary, data, seed: int, nest: Vector2) -> Dic
 # else (no nests, no family, no herds), so the first thing in view is the fight. Returns the Espinodo's position or null.
 const ARENA_SPREAD := 3.5       # starting value: foes this far apart across the view, so each is its own click target
 const ARENA_DISTANCE := 14.0     # starting value: far enough to see it come, close enough to be in the fight in a few seconds
-static func apply_pointer(setup: Dictionary, data, arena: bool, probe = null, foes: int = 1) -> Variant:
+const ARENA_RAID_FRIENDS := 2     # `--arena=pointer:raid` brings two friends unless the line says otherwise (`pointer:raid:0`)
+
+## `--arena=pointer[:F[:N]]` and `--arena=pointer:raid[:N]` -> {foes 1..3, friends 0..2, raid}. The raid is the raider trio of pointer-6's table (two scouts and a raider).
+static func parse_arena(arg: String) -> Dictionary:
+	var parts := arg.trim_prefix("--arena=").split(":")
+	var out := {"foes": 1, "friends": 0, "raid": false}
+	if parts.size() > 1 and parts[1] == "raid":
+		out.raid = true
+		out.foes = 3
+		out.friends = ARENA_RAID_FRIENDS
+		if parts.size() > 2:
+			out.friends = clampi(int(parts[2]), 0, 2)
+	else:
+		if parts.size() > 1:
+			out.foes = clampi(int(parts[1]), 1, 3)
+		if parts.size() > 2:
+			out.friends = clampi(int(parts[2]), 0, 2)
+	return out
+
+static func apply_pointer(setup: Dictionary, data, arena: bool, probe = null, foes: int = 1, friends: int = 0, raid: bool = false) -> Variant:
 	setup["pointer"] = 1
 	if not arena:
 		return null
@@ -324,24 +343,50 @@ static func apply_pointer(setup: Dictionary, data, arena: bool, probe = null, fo
 	var species: Array = CporeWorld.species()
 	var garfio: Dictionary = setup.wild[0].profile if not setup.wild.is_empty() else species[3].profile
 	var wild: Array = []
+	var multi := false
 	# 1..3 foes (A232 target switching): an Espinodo, then a Garfio, then a second Espinodo, ARENA_SPREAD m apart on a line across the view from the nest
 	var perp := Vector2(best.y - nest.y, -(best.x - nest.x)).normalized()
 	var offs := [0.0, ARENA_SPREAD, -ARENA_SPREAD]
-	for k in clampi(foes, 1, 3):
+	for k in (3 if raid else clampi(foes, 1, 3)):
 		var at: Vector2 = best + perp * float(offs[k])
 		if k > 0 and not dry(data, at.x, at.y):
 			at = best - perp * float(offs[k])
 			if not dry(data, at.x, at.y):
 				at = best
-		var sp := 3 if k == 1 else 2
+		var sp := 2 if raid else (3 if k == 1 else 2)
 		var profile: Dictionary = (garfio if sp == 3 else species[2].profile).duplicate(true)
-		if sp == 2:
+		if raid:
+			# pointer-6's raid: two scouts (role 0, 0.7 x body) and a raider (role 1), the C raid profiles, fighting as one group (setup.multi)
+			var role := 1 if k == 2 else 0
+			profile = (species[2].raid_profiles[role] as Dictionary).duplicate(true)
+			profile.radius_cm = 42 if role == 0 else 60
+		elif sp == 2:
 			profile.radius_cm = 60
-		wild.append({"x": at.x, "z": at.y, "home_x": at.x, "home_z": at.y, "species": sp, "bot": -1, "profile": profile})
+		var spawn := {"x": at.x, "z": at.y, "home_x": at.x, "home_z": at.y, "species": sp, "bot": -1, "profile": profile}
+		if raid or friends > 0:
+			spawn["group"] = 1        # with friends the foes fight as one group (setup.multi, up to 4 at a time) as the first loop's raiders do; without friends the arena is as before
+			multi = true
+		wild.append(spawn)
 	setup.wild = wild
 	setup.erase("nests")
 	setup.erase("family")
 	setup.erase("multi")
+	if multi:
+		setup["multi"] = 1
+	# friends (pointer-6b): the game's own pack members, the starter's kind: the A174 nest family. A HOME nest with the family positions behind the player (within 11 m of the nest);
+	# the core hatches them bonded and in the pack at reset, as in the first loop.
+	var nf := clampi(friends, 0, 2)
+	if nf > 0:
+		var back: Vector2 = (nest - (best as Vector2)).normalized()
+		var side: Vector2 = Vector2(-back.y, back.x)
+		var fam: Array = []
+		for j in nf:
+			var q: Vector2 = nest + back * 2.5 + side * (1.8 if j % 2 == 0 else -1.8)
+			if not dry(data, q.x, q.y):
+				q = nest
+			fam.append(q)
+		setup["family"] = fam
+		setup["nests"] = [{"kind": 0, "x": nest.x, "z": nest.y, "hp": 0.0, "leader": -1, "members": []}]
 	return best
 
 # FL1: ownership of the equipped starter mouth, through the existing C legacy API.

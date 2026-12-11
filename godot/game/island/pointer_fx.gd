@@ -152,6 +152,7 @@ func update(dt: float, island: Node3D, ui) -> void:
 		_strip(_target_ring, _ring(kp, _radius(st, kept) + 0.55), 0.09)
 	_set_alpha(_target_ring, _target_a, COPPER)
 	_update_foes(dt, island, st, fighter, fight)
+	_update_friends(dt, island, st, fight)
 	# charge ring on the foe under the held left button: from half the target ring's size up to a little past it
 	# the ring is on while the core says it is holding the bite (`charging`, pointer-4), else while the held press is past a tap (a press on a foe that was not the kept one)
 	var cf: int = pf.foe_id
@@ -324,6 +325,103 @@ func _update_foes(dt: float, island: Node3D, st: Dictionary, _player_fighter: Di
 			if slot2.a <= 0.01 and slot2.ring_a <= 0.01:
 				for k in ["fill", "edge", "ring"]:
 					(slot2[k] as MeshInstance3D).visible = false
+
+# --- pointer-6b: friends (the pack that fights with you). Bridge keys per fighter: `friend_target` (world id of the foe it is ordered onto, -1 when it is not on one) and `resting`.
+const FRIEND := Color("86D9B0")                  # Palette.LICHEN, the social colour: lines, rest mark
+const WARN := Color(1.0, 0.78, 0.30)
+const FRIEND_LINE_W := 0.07                      # m, thin on purpose: the foe's wedge and the target ring must stay the loudest things on the ground
+const FRIEND_SWING := 20.0                       # 1/s: the line's far end eases onto a new target (exp(-20 t): 95 % in 0.15 s, ease-out)
+const FRIEND_WARN_HP := 0.25                     # the core's rest threshold (world.h CP_PT_FRIEND_BACK_OFF): the "!" shows under it
+const WARN_HOLD_S := 1.2                         # the "!" stays this long so it can be read before the friend has left the melee (starting value, PF-3)
+var _friends: Dictionary = {}                    # friend world id -> {line, line_a, end (Vector2), mark (Label3D), mark_a, warn_t, shown_target}
+
+func _friend_slot(id: int) -> Dictionary:
+	if not _friends.has(id):
+		var mark := Label3D.new()
+		mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		mark.no_depth_test = true
+		mark.fixed_size = false
+		mark.pixel_size = 0.006
+		mark.font_size = 64
+		mark.outline_size = 14
+		mark.outline_modulate = Color(0, 0, 0, 0.7)
+		mark.modulate = Color(1, 1, 1, 0)
+		mark.visible = false
+		mark.top_level = true
+		add_child(mark)
+		_friends[id] = {"line": _make_mesh(FRIEND), "line_a": 0.0, "end": Vector2.ZERO, "mark": mark, "mark_a": 0.0, "warn_t": 0.0, "target": -1}
+	return _friends[id]
+
+## What a friend should show now: the line target (a foe id or -1), the mark text ("!" low health, "z z" resting, "" none). Pure, tested.
+static func friend_view(f: Dictionary, hp_frac: float, warn_t: float) -> Dictionary:
+	var resting := bool(f.get("resting", false))
+	var target := int(f.get("friend_target", -1)) if not resting else -1
+	var mark := ""
+	if warn_t > 0.0:
+		mark = "!"
+	elif resting:
+		mark = "z z"
+	return {"target": target, "mark": mark, "low": hp_frac < FRIEND_WARN_HP and bool(f.get("alive", true))}
+
+func _update_friends(dt: float, island: Node3D, st: Dictionary, fight: bool) -> void:
+	var seen := {}
+	if fight and island.stage_ui.pf.enabled:
+		for f in st.get("combat", {}).get("fighters", []):
+			var id := int(f.world_id)
+			if int(f.get("team", 0)) == 1 or id <= 0 or id >= st.entities.size() or not bool(f.get("alive", true)):
+				continue
+			var e: Dictionary = st.entities[id]
+			var frac := float(e.hp) / maxf(float(e.hp_max), 1.0)
+			var slot := _friend_slot(id)
+			seen[id] = true
+			if frac < FRIEND_WARN_HP and float(slot.warn_t) <= 0.0 and not bool(slot.get("low", false)):
+				slot.warn_t = WARN_HOLD_S                  # the first time under the line: show the "!" for a readable moment
+			slot.low = frac < FRIEND_WARN_HP
+			slot.warn_t = maxf(float(slot.warn_t) - dt, 0.0)
+			var view := friend_view(f, frac, float(slot.warn_t))
+			var fp = _foe_pos(island, st, id)
+			var tp = _foe_pos(island, st, int(view.target)) if int(view.target) > 0 else null
+			# the line: from the friend to its foe, in the friend's colour; the far end swings to a new foe
+			if tp != null and fp != null:
+				var tv := Vector2((tp as Vector3).x, (tp as Vector3).z)
+				if int(slot.target) != int(view.target):
+					if int(slot.target) <= 0 or float(slot.line_a) <= 0.05:
+						slot.end = tv                       # a fresh line starts on its foe (it fades in); a switch swings
+					slot.target = int(view.target)
+				slot.end = (slot.end as Vector2).lerp(tv, 1.0 - exp(-FRIEND_SWING * dt))
+				var a := Vector2((fp as Vector3).x, (fp as Vector3).z)
+				var pts: Array = []
+				for k in 9:
+					var q := a.lerp(slot.end as Vector2, float(k) / 8.0)
+					pts.append(Vector3(q.x, 0.0, q.y))
+				_strip(slot.line, pts, FRIEND_LINE_W, 0.12)
+			slot.line_a = approach(float(slot.line_a), 0.7 if tp != null else 0.0, dt)
+			_set_alpha(slot.line, float(slot.line_a), FRIEND)
+			if tp == null and float(slot.line_a) <= 0.01:
+				slot.target = -1
+			# the mark over its head
+			var mark: Label3D = slot.mark
+			if view.mark != "":
+				mark.text = String(view.mark)
+				mark.modulate = Color(WARN.r, WARN.g, WARN.b, mark.modulate.a) if view.mark == "!" else Color(FRIEND.r, FRIEND.g, FRIEND.b, mark.modulate.a)
+				mark.font_size = 96 if view.mark == "!" else 64
+			slot.mark_a = approach(float(slot.mark_a), 1.0 if view.mark != "" else 0.0, dt * (FADE_S / 0.25))
+			if fp != null:
+				var h = island.hosts.get(id)
+				mark.position = (fp as Vector3) + Vector3(0, (float(h.height()) if h != null else 1.0) * 1.15 + 0.55, 0)
+			mark.modulate.a = float(slot.mark_a)
+			mark.visible = float(slot.mark_a) > 0.01
+	for id in _friends.keys():
+		if not seen.has(id):
+			var s2: Dictionary = _friends[id]
+			s2.line_a = approach(float(s2.line_a), 0.0, dt)
+			s2.mark_a = approach(float(s2.mark_a), 0.0, dt)
+			s2.target = -1
+			s2.warn_t = 0.0
+			s2.low = false
+			_set_alpha(s2.line, float(s2.line_a), FRIEND)
+			(s2.mark as Label3D).modulate.a = float(s2.mark_a)
+			(s2.mark as Label3D).visible = float(s2.mark_a) > 0.01
 
 ## The outline of a wedge as a strip's points (Vector3, y filled in by _strip): closed back to the first vertex.
 func _closed(pts: PackedVector2Array, full: bool) -> Array:

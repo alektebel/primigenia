@@ -6,6 +6,7 @@ const TerrainCache := preload("res://game/island/terrain_cache.gd")
 const LoadingScene := preload("res://game/loading/loading_screen.tscn")
 const Scenario := preload("res://devtools/scenario.gd")
 const ShipCheck := preload("res://game/ship_check.gd")
+const StageSetup := preload("res://game/stage/stage_setup.gd")
 
 # `--scenario <name>` (or --scenario=<name>) after "--": a scenario under res://scenarios/, user://scenarios/, or a path.
 func _scenario_arg() -> String:
@@ -42,7 +43,10 @@ func _ready() -> void:
 		if a == "--arena=pointer" or a.begins_with("--arena=pointer:"):
 			Game.pointer_mode = true
 			Game.pointer_arena = true
-			Game.pointer_arena_foes = clampi(int(a.substr(16)) if a.length() > 16 else 1, 1, 3)
+			var arena := StageSetup.parse_arena(a)
+			Game.pointer_arena_foes = int(arena.foes)
+			Game.pointer_arena_friends = int(arena.friends)
+			Game.pointer_arena_raid = bool(arena.raid)
 			Game.pending_scenario = {}        # the arena is always a fresh world: no loaded scenario or save decides its flag or its foes
 			Game.settings.first_loop = true
 			Game.settings.island = "greybox"

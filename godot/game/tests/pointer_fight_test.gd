@@ -15,6 +15,7 @@ const Pointer := preload("res://game/player/pointer.gd")
 const PointerFeel := preload("res://game/player/pointer_feel.gd")
 const CreatureBars := preload("res://ui/creature_bars.gd")
 const Veil := preload("res://ui/veil.gd")
+const PointerFx := preload("res://game/island/pointer_fx.gd")
 
 # The slice of stage_ui.gd the island's button handler touches.
 class FakeUI extends RefCounted:
@@ -252,6 +253,7 @@ func run(t) -> void:
 	_click_picking(t)
 	_heavy_hold(t)
 	_arena_foes(t)
+	_friends(t)
 	_hit_feel(t)
 	_slow_motion(t)
 	_wedge_and_opening(t)
@@ -808,3 +810,147 @@ func _pointer_off_feel(t) -> void:
 	var cam := ChaseCamera.new(1.0, 0.0, func(_x: float, _z: float) -> float: return 0.0)
 	t.check(cam.trauma == 0.0 and cam.shake_offset(1.0) == Vector3.ZERO and cam.shake_roll(1.0) == 0.0, "pointer off: the camera never shakes by trauma")
 	isl.free()
+
+
+# --- pointer-6b: friends in the arena and their feedback ------------------------------------------------------------------------
+## The arena the game builds (`--arena=pointer:F:N` / `:raid`) on flat ground, as a real C world: `arg` is the command line argument.
+func _arena_world(arg: String, seed_: int = 7, god: bool = false, foe_hp: float = 0.0) -> StageWorld:
+	var a := StageSetup.parse_arena(arg)
+	var setup: Dictionary = CporeWorld.default_setup(seed_)
+	setup.terrain = 1
+	setup.flat_height = 0.0
+	setup.obstacles = []
+	setup.nest = Vector2.ZERO
+	setup.wild = []
+	StageSetup.apply_pointer(setup, FakeData.new(), true, null, int(a.foes), int(a.friends), bool(a.raid))
+	if god:
+		setup.player.hp = 100000.0
+	if foe_hp > 0.0:
+		for w in setup.wild:
+			w.profile.hp = foe_hp
+	var sw := StageWorld.new()
+	if sw.reset(setup) != 0:
+		push_error("arena world rejected: %s" % arg)
+	sw.ground_fn = func(_x: float, _z: float) -> float: return 0.0
+	return sw
+
+class FakeIsland extends Node3D:
+	var hosts := {}
+	var stage_ui
+
+func _friends(t) -> void:
+	# the command line
+	t.eq(StageSetup.parse_arena("--arena=pointer"), {"foes": 1, "friends": 0, "raid": false}, "--arena=pointer: one foe, no friends")
+	t.eq(StageSetup.parse_arena("--arena=pointer:3"), {"foes": 3, "friends": 0, "raid": false}, "--arena=pointer:3 keeps meaning no friends")
+	t.eq(StageSetup.parse_arena("--arena=pointer:2:2"), {"foes": 2, "friends": 2, "raid": false}, "--arena=pointer:2:2: two foes, two friends")
+	t.eq(StageSetup.parse_arena("--arena=pointer:9:9"), {"foes": 3, "friends": 2, "raid": false}, "foes cap at 3, friends at 2")
+	t.eq(StageSetup.parse_arena("--arena=pointer:raid"), {"foes": 3, "friends": 2, "raid": true}, "--arena=pointer:raid: the trio with two friends")
+	t.eq(StageSetup.parse_arena("--arena=pointer:raid:0"), {"foes": 3, "friends": 0, "raid": true}, "--arena=pointer:raid:0: the trio with no friends")
+	# the world: 2 foes and 2 friends already in the pack, pointer mode on
+	var sw := _arena_world("--arena=pointer:2:2")
+	sw.step_once()
+	t.check(int(sw.cur.get("pack", []).size()) == 2, "--arena=pointer:2:2: two friends in the pack at the start (%d)" % sw.cur.get("pack", []).size())
+	var friends_ok := true
+	for c in sw.cur.get("pack", []):
+		friends_ok = friends_ok and bool(sw.cur.entities[int(c.id)].get("family", false))
+	t.check(friends_ok, "the friends are the starter's own kind (the nest family)")
+	var foes := 0
+	for i in range(1, sw.cur.entities.size()):
+		foes += 0 if bool(sw.cur.entities[i].get("family", false)) else 1
+	t.eq(foes, 2, "two foes")
+	t.check(_engage(sw) and bool(_fighter_flag(sw)), "the fight starts and pointer mode is on in the core (the player fighter reports `pointer`)")
+	sw.free()
+	var s0 := _arena_world("--arena=pointer:2")
+	s0.step_once()
+	t.eq(int(s0.cur.get("pack", []).size()), 0, "--arena=pointer:2 has no friends")
+	s0.free()
+	var sr := _arena_world("--arena=pointer:raid")
+	sr.step_once()
+	t.eq(int(sr.cur.get("pack", []).size()), 2, "--arena=pointer:raid: two friends")
+	var kinds: Array = []
+	for i in range(1, sr.cur.entities.size()):
+		var e: Dictionary = sr.cur.entities[i]
+		if not bool(e.get("family", false)):
+			kinds.append(int(round(float(e.hp_max))))
+	var raid: Array = CporeWorld.species()[2].raid_profiles
+	t.eq(kinds, [int(round(float(raid[0].hp))), int(round(float(raid[0].hp))), int(round(float(raid[1].hp)))], "the raid is two scouts and a raider (the C raid profiles' hp)")
+	sr.free()
+
+	# friend lines follow friend_target, the rest mark follows `resting` (the bridge against the real core, then the view)
+	var sf := _arena_world("--arena=pointer:2:2", 7, true, 20000.0)
+	t.check(_engage(sf), "friends world: the fight starts")
+	var picked := 0
+	var swung := 0
+	for want in [1, 2]:
+		sf.queue_order({"verb": PointerFight.V_LOCK, "target": want})
+		sf.step_once()
+		sf.queue_order({"verb": PointerFight.V_ATTACK, "target": want, "move": 0, "dir": PointerFight.REPEAT_BIT})
+		sf.step_once()
+		for i in 70:
+			sf.queue_order({"verb": 0})
+			sf.step_once()
+		var fighting := 0
+		var on_it := 0
+		for f in sf.cur.combat.fighters:
+			if int(f.get("team", 1)) == 0 and int(f.world_id) > 0 and int(f.get("friend_target", -1)) > 0:
+				fighting += 1
+				on_it += 1 if int(f.friend_target) == want else 0
+		picked += fighting
+		swung += on_it
+		t.check(fighting >= 1 and on_it == fighting, "the click on foe %d: %d of %d fighting friends report it as friend_target" % [want, on_it, fighting])
+	t.check(picked >= 2, "friends fight in the arena run (%d reports)" % picked)
+	sf.free()
+
+	# the view: the line target and the mark come from the bridge keys
+	var v := PointerFx.friend_view({"friend_target": 3, "resting": false, "alive": true}, 0.8, 0.0)
+	t.check(int(v.target) == 3 and v.mark == "", "a fighting friend: a line to friend_target, no mark")
+	v = PointerFx.friend_view({"friend_target": -1, "resting": true, "alive": true}, 0.6, 0.0)
+	t.check(int(v.target) == -1 and v.mark == "z z", "a resting friend: no line, the rest mark")
+	v = PointerFx.friend_view({"friend_target": 3, "resting": false, "alive": true}, 0.2, 0.5)
+	t.check(v.mark == "!" and bool(v.low), "under 25 % health (just now): the \"!\"")
+	v = PointerFx.friend_view({"friend_target": -1, "resting": true, "alive": true}, 0.2, 0.5)
+	t.check(v.mark == "!", "the \"!\" comes before the rest mark")
+	v = PointerFx.friend_view({"friend_target": 3, "resting": true, "alive": true}, 0.2, 0.0)
+	t.eq(int(v.target), -1, "a resting friend never draws a line even if the key were stale")
+
+	# the fx node: the line's far end swings to a new foe in about 0.15 s, fades, and the mark shows
+	var fx := PointerFx.new()
+	fx._ground = func(_x: float, _z: float) -> float: return 0.0
+	var isl := FakeIsland.new()
+	var ui := FakeUI.new()
+	ui.setup(true)
+	isl.stage_ui = ui
+	var st := {"entities": [{"x": 0.0, "z": 0.0, "hp": 100.0, "hp_max": 100.0}, {"x": 6.0, "z": 0.0, "hp": 50.0, "hp_max": 50.0}, {"x": 6.0, "z": 6.0, "hp": 50.0, "hp_max": 50.0}, {"x": -2.0, "z": 0.0, "hp": 90.0, "hp_max": 100.0}],
+		"combat": {"fighters": [{"world_id": 3, "team": 0, "alive": true, "friend_target": 1, "resting": false}]}}
+	for i in 12:
+		fx._update_friends(1.0 / 60.0, isl, st, true)
+	var slot: Dictionary = fx._friends[3]
+	t.check((slot.end as Vector2).distance_to(Vector2(6, 0)) < 0.01 and float(slot.line_a) > 0.5, "a friend's line sits on its foe and fades in")
+	t.check(slot.line.visible, "and it is drawn")
+	st.combat.fighters[0].friend_target = 2
+	fx._update_friends(1.0 / 60.0, isl, st, true)
+	var one: float = (slot.end as Vector2).distance_to(Vector2(6, 6))
+	t.check(one < 6.0 and one > 0.5, "a new target: the line has started to swing after one frame (%.2f m to go of 6)" % one)
+	for i in 8:
+		fx._update_friends(1.0 / 60.0, isl, st, true)
+	t.check((slot.end as Vector2).distance_to(Vector2(6, 6)) < 0.4, "and is on the new foe in 150 ms (%.2f m left)" % (slot.end as Vector2).distance_to(Vector2(6, 6)))
+	st.combat.fighters[0].friend_target = -1
+	st.combat.fighters[0].resting = true
+	st.entities[3].hp = 20.0
+	for i in 30:
+		fx._update_friends(1.0 / 60.0, isl, st, true)
+	t.check((slot.mark as Label3D).visible and (slot.mark as Label3D).text == "!", "under 25 %: the \"!\" shows over the friend")
+	for i in 90:
+		fx._update_friends(1.0 / 60.0, isl, st, true)
+	t.check((slot.mark as Label3D).text == "z z" and (slot.mark as Label3D).visible, "after the hold the rest mark stays while it rests")
+	t.check(float(slot.line_a) <= 0.01 and not (slot.line as MeshInstance3D).visible, "no line while it rests")
+	st.combat.fighters[0].resting = false
+	st.entities[3].hp = 80.0
+	for i in 30:
+		fx._update_friends(1.0 / 60.0, isl, st, true)
+	t.check(not (slot.mark as Label3D).visible, "recovered: the mark is gone")
+	fx.free()
+	isl.free()
+
+func _fighter_flag(sw: StageWorld) -> bool:
+	return bool(_fighter(sw).get("pointer", false))

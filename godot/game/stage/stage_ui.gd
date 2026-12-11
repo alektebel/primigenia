@@ -25,6 +25,7 @@ const Profile := preload("res://game/stage/profile.gd")
 const SongDuel := preload("res://ui/song_duel.gd")
 const PointerFight := preload("res://game/player/pointer_fight.gd")
 const PointerFeel := preload("res://game/player/pointer_feel.gd")
+const PointerFx := preload("res://game/island/pointer_fx.gd")
 const JournalModel := preload("res://ui/journal_model.gd")
 const V_WAIT := 1
 const V_APPROACH := 4
@@ -284,7 +285,8 @@ func _pointer_hit(ev: Dictionary, state: Dictionary, audio) -> void:
 	if aid == 0:
 		level = int(_player_fighter(state).get("heavy", 0)) & 7
 		opened = int(_open_prev.get(vid, 0)) > 0
-	var cls := PointerFeel.hit_class(int(ev.move), float(ev.amount), level, opened)
+	var friend_hit := aid > 0 and _is_friend(state, aid)       # pointer-6b: a pack friend's bite is a small event, never the player's heavy / shake / hit-stop
+	var cls := PointerFeel.hit_class(int(ev.move), float(ev.amount), level, opened) if not friend_hit else PointerFeel.CLASS_LIGHT
 	if to_player and _card_on:
 		_card.taken += float(ev.amount)
 		_card.hit_best = maxf(float(_card.hit_best), float(ev.amount))
@@ -299,7 +301,11 @@ func _pointer_hit(ev: Dictionary, state: Dictionary, audio) -> void:
 	var vheight: float = float(vh.height()) if vh != null else 1.0
 	var contact := vpos - dir * (float(victim.get("radius_cm", 60)) * 0.005) + Vector3(0, vheight * 0.5, 0)
 	island.pointer_hit({"victim": vid, "attacker": aid, "cls": cls, "kill": kill, "to_player": to_player, "amount": float(ev.amount),
-		"pos": contact, "dir": dir, "burst": int(ev.move) == -1})
+		"pos": contact, "dir": dir, "burst": int(ev.move) == -1, "friend": friend_hit})
+	if friend_hit:
+		# a friend's hit: a small number in the friend's colour, off to the side of the foe's own numbers (the player's style is for the player's hits)
+		ui.show_pop(vpos + Vector3(0.35, vheight * 0.9 + 0.2, 0), str(int(round(float(ev.amount)))), PointerFx.FRIEND, FRIEND_POP_SCALE)
+		return
 	# the number: bigger and yellow for a heavy hit, red on the player
 	var heavy := cls == PointerFeel.CLASS_HEAVY
 	var col: Color = Palette.EMBER_HOT if to_player else (PointerFeel.YELLOW if heavy else Palette.BONE)
@@ -315,6 +321,15 @@ func _pointer_hit(ev: Dictionary, state: Dictionary, audio) -> void:
 			audio.pointer_cue("hit_heavy", vpos, clampf(audio.size_rate(radius) / audio.size_rate(60.0), 0.6, 1.5))
 			audio.cry("hurt", vpos, radius, 0.35)
 			_pointer_heavy_sound = true
+
+const FRIEND_POP_SCALE := 0.6        # a friend's hit number against 1.0 (the player's light hit) and 1.6 (heavy): small on purpose (pointer-6b, starting value)
+
+## True when `id` (a world id) is in the player's pack.
+func _is_friend(state: Dictionary, id: int) -> bool:
+	for c in state.get("pack", []):
+		if int(c.id) == id:
+			return true
+	return false
 
 ## Events 42 (a foe opened) and 43 (a foe gave up the chase): a pop over the foe and a sound. The gold ring itself is pointer_fx.gd, from open_ticks.
 func _pointer_social(ev: Dictionary) -> void:

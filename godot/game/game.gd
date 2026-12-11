@@ -332,7 +332,9 @@ func goto_zoo(morphs: Array = [], course: String = "all", run: float = 1.0) -> v
 ## Espinodo with pointer mode on. Read once by island.gd when it builds the C setup (StageSetup.apply_pointer).
 var pointer_mode := false
 var pointer_arena := false
-var pointer_arena_foes := 1           # `--arena=pointer:N`, 1..3 (Espinodo, a Garfio, a second Espinodo)
+var pointer_arena_foes := 1           # `--arena=pointer:F:N`, F 1..3 foes (Espinodo, a Garfio, a second Espinodo)
+var pointer_arena_friends := 0        # N 0..2 friends, the starter's own kind, already in the pack (pointer-6b)
+var pointer_arena_raid := false       # `--arena=pointer:raid`: two scouts and a raider instead (friends default 2)
 
 var arena_args: Dictionary = {}         # {mode: "fight" | "song"} for the loop lab (devtools/arena), set by goto_arena (F10 > World > loop lab)
 

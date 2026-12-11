@@ -388,7 +388,7 @@ func _build_stage() -> void:
 	var setup := StageSetup.build(Game.data, int(Game.settings.seed), pr.profile, garfio_profile, bool(Game.settings.wild), stage.world, bool(Game.settings.get("herds", true)), bool(Game.settings.get("secrets", true)), radial_plan, bool(Game.settings.get("first_loop", false)), Game.pack_enabled())
 	first_loop_sites = radial_plan.get("first_loop", {})
 	if Game.pointer_mode:
-		StageSetup.apply_pointer(setup, Game.data, Game.pointer_arena, stage.world, Game.pointer_arena_foes)       # A232: the C flag (and the arena's lone Espinodo)
+		StageSetup.apply_pointer(setup, Game.data, Game.pointer_arena, stage.world, Game.pointer_arena_foes, Game.pointer_arena_friends, Game.pointer_arena_raid)       # A232: the C flag (and the arena's lone Espinodo)
 		if Game.pointer_arena:
 			first_loop_sites = {}
 	if not first_loop_sites.is_empty():
@@ -1288,6 +1288,15 @@ func _exit_tree() -> void:
 ## a kill is slow motion, and a hit that no layer made a burst for (a dash hit) gets the contact dust. Everything visual: the core is never paused.
 ## `d`: victim, attacker (world ids), cls, kill, to_player, amount, pos (contact point), dir (attacker to victim), burst (bool).
 func pointer_hit(d: Dictionary) -> void:
+	if bool(d.get("friend", false)):
+		# a friend's bite: the victim's flash and a light squash, nothing of the player's own feel (no hit-stop, trauma or kill slow motion)
+		var fh = hosts.get(int(d.victim))
+		var fl = fh.layer() if fh != null else null
+		if fl != null:
+			fl.flash_life = PointerFeel.FLASH_S
+			fl.flash = maxf(fl.flash, ImpactFx.flash_strength(float(d.amount)))
+		_squash[int(d.victim)] = {"t": PointerFeel.SQUASH_S, "k": 0.5}
+		return
 	var stop: float = PointerFeel.hit_stop(str(d.cls), bool(d.kill))
 	for id in [int(d.victim), int(d.attacker)]:
 		var h = hosts.get(id)
