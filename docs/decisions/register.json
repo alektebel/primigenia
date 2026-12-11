@@ -15225,5 +15225,59 @@
     }
    }
   ]
+ },
+ {
+  "id": "A235",
+  "date": "2026-12-11",
+  "title": "One note per organ level, teach an ally a melody, a social call makes the pack play",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A235.1",
+    "text": "Each level of a sound organ adds one note, until the creature has the whole scale.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A235.2",
+    "text": "At a certain organ level the player can click an ally to make it remember a melody.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A235.3",
+    "text": "A social call used as an ability makes every ally play its remembered part at the same time.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   }
+  ]
  }
 ]
