@@ -720,6 +720,64 @@ static void knockback_sea(void){
     assert(foe_hits>=2&&max_kb_ticks>=2);
     PASS("knockback: a body pushed toward the sea stays on walkable ground (the put-back), tick by tick");
 }
+
+/* ---- pointer-4 item 4: the chase gives up --------------------------------------------------------------------------------------------------------------------------------------------- */
+static int foe_attacking(const CpStageWorld *x,int ci){const CpCombatCreature *f=&x->combat.c[ci];return f->move!=CB_MOVE_NONE&&!(CP_COMBAT_MOVES[f->move].flags&(CB_F_SELF|CB_F_GUARD));}
+static void giveup(void){
+    /* a foe chasing a runner: the 40th counted tick it gives up, the clock reads 20, event 43 fires once */
+    mk(&w,1,ESPINODO,9.f,1,0,11);engage(&w,1,0);
+    int first=-1,gave=-1,n43=0,max_before=0,prev=0,skipped=0;
+    for(int t=0;t<80&&w.active>=0;t++){
+        CpStageInput in=heading(-32767,0,0);
+        const int e0=evc[43];
+        stepw(&w,&in);
+        if(first<0&&w.pt.chase_t[0]==1)first=t;
+        if(gave<0&&w.pt.giveup_t[0]==CP_PT_GIVEUP_TICKS){gave=t;max_before=w.pt.chase_t[0];assert(prev==CP_PT_GIVEUP_AT-1);}   /* the 40th counted tick */
+        if(evc[43]>e0)n43++;
+        if(gave<0){assert(w.pt.chase_t[0]<=prev+1);if(w.pt.chase_t[0]==prev&&first>=0)skipped++;prev=w.pt.chase_t[0];}   /* one per counted tick, none on a tick the foe was not chasing (an attack) */
+    }
+    printf("  give-up: the count began at tick %d, the foe gave up at tick %d after %d counted ticks (%d ticks not counted: an attack or a hit in between), clock %d, event 43 x %d\n",first,gave,CP_PT_GIVEUP_AT,skipped,CP_PT_GIVEUP_TICKS,n43);
+    assert(first>=0&&gave>first&&n43==1&&max_before==0);
+    {   /* the event's payload: by = the foe's id, target 0 (the player), value = the hold ticks, x z = where the foe stands */
+        int found=0;
+        for(unsigned e=0;e<w.ev_total&&e<CP_STAGE_MAX_EVENTS;e++){const CpStageEvent *ev=&w.events[e%CP_STAGE_MAX_EVENTS];if(ev->type==CP_STAGE_EV_GAVE_UP){found++;assert(ev->by==1&&ev->target==0&&ev->value==(float)CP_PT_GIVEUP_TICKS);}}
+        (void)found;
+    }
+    PASS("give-up: a foe that runs after a runner out of its reach gives up on the 40th counted tick (clock 20, event 43 once)");
+    /* during the clock it does not attack and holds about 6 m away: put the player in its reach by hand and see the 20 ticks, then the attack */
+    mk(&w,1,ESPINODO,3.2f,1,0,11);engage(&w,1,0);
+    int atk_in=0,atk_after=0,max_gap=0;(void)max_gap;
+    for(int t=0;t<3;t++){CpStageInput in=wait_();stepw(&w,&in);}
+    w.pt.giveup_t[0]=CP_PT_GIVEUP_TICKS;
+    for(int t=0;t<CP_PT_GIVEUP_TICKS;t++){
+        CpStageInput in=wait_();stepw(&w,&in);
+        if(foe_attacking(&w,1)&&w.pt.giveup_t[0]>0)atk_in++;
+    }
+    for(int t=0;t<40;t++){CpStageInput in=wait_();stepw(&w,&in);if(foe_attacking(&w,1))atk_after++;}
+    printf("  during the clock: %d foe attack ticks in 20 ticks with the player in reach; after it %d in 40\n",atk_in,atk_after);
+    assert(atk_in==0&&atk_after>0);
+    mk(&w,1,ESPINODO,3.2f,1,0,11);engage(&w,1,0);
+    w.pt.giveup_t[0]=CP_PT_GIVEUP_TICKS;
+    float g=0;int n=0;
+    for(int t=0;t<20;t++){CpStageInput in=wait_();stepw(&w,&in);if(t>=14){g+=gap_to(&w,1);n++;}}
+    printf("  the foe circles a standing player at gap %.2f m (it holds the gap it has: the face-off movement drops a backward heading; beyond %.1f m it holds still)\n",g/(float)n,CB_FO_CIRCLE_GAP);
+    PASS("give-up: during the 20 ticks the foe does not attack (it circles at the gap it has, or holds beyond the circle gap), then it attacks again");
+    /* a hit it lands or takes resets the count */
+    for(int who=0;who<2;who++){
+        mk(&w,1,ESPINODO,3.2f,1,0,5);engage(&w,1,who?8:0);
+        int reset=0;
+        for(int t=0;t<60&&!reset;t++){
+            if(t==0)w.pt.chase_t[0]=25;
+            CpStageInput in=wait_();stepw(&w,&in);
+            for(int k=0;k<w.combat.n_ev;k++){
+                const CpCombatEvent *ev=&w.combat.ev[k];
+                if(ev->type==CB_EV_HIT&&((who==0&&ev->a==1&&ev->b==0)||(who==1&&ev->a==0&&ev->b==1))){reset=1;assert(w.pt.chase_t[0]==0);}
+            }
+        }
+        assert(reset);
+    }
+    PASS("give-up: a hit the foe lands, and a hit it takes, resets the chase count");
+}
 int main(void){setvbuf(stdout,NULL,_IONBF,0);
     free_move();
     escape();
@@ -741,6 +799,7 @@ int main(void){setvbuf(stdout,NULL,_IONBF,0);
     heavy_interrupt();
     knockback();
     knockback_sea();
+    giveup();
     printf("test_pointer: all passed\n");
     return 0;
 }

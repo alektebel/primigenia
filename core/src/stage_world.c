@@ -2071,7 +2071,7 @@ static void pt_heading(CpCombatAction *o,int tgt,float ux,float uy,float fwd,flo
 }
 /* The filter of one foe's order. `have` says whether `act` holds an order this tick; returns whether the (possibly replaced) order is to be given. It counts the chase (out of its reach,
  * moving toward the player, idle) and gives up at CP_PT_GIVEUP_AT; while it holds off (give-up, or the reposition after an attack with the player within CP_PT_REPO_FAR) an idle foe holds
- * or circles instead of attacking or closing in. */
+ * or circles (a strafe at the gap it has: the face-off movement has no backward step) instead of attacking or closing in. */
 static int pt_foe_order(CpStageWorld *w,int wid,int ci,int tgt,CpCombatAction *act,int have){
     CpStagePointer *p=&w->pt;
     const CpCombatCreature *c=&w->combat.c[ci],*pl=&w->combat.c[0];
@@ -2090,21 +2090,18 @@ static int pt_foe_order(CpStageWorld *w,int wid,int ci,int tgt,CpCombatAction *a
         if(toward){
             CpCombatPreview pv;
             cp_combat_preview(&w->combat,ci,iv==CB_V_ATTACK&&have?act->move:CB_BITE,0,&pv);
-            if(!pv.in_reach&&++p->chase_t[wid]>=CP_PT_GIVEUP_AT){
-                p->chase_t[wid]=0;p->giveup_t[wid]=CP_PT_GIVEUP_TICKS;
-                ev_push(w,CP_STAGE_EV_GAVE_UP,wid+1,0,-1,(float)CP_PT_GIVEUP_TICKS,w->arena_x+c->x-20,w->arena_z+c->y-20);
-            }
+            if(!pv.in_reach&&p->chase_t[wid]<CP_PT_GIVEUP_AT)p->chase_t[wid]++;   /* the give-up itself is decided after the step (pt_post), so a hit of this tick still resets the count first */
         }
     }
     if(!idle)return have;
     const float side=(wid&1)?1.f:-1.f;
     if(p->giveup_t[wid]>0){
         if(gap>CB_FO_CIRCLE_GAP+0.7f){memset(act,0,sizeof *act);act->verb=CB_V_IDLE;act->target=(int8_t)tgt;}
-        else pt_heading(act,tgt,ux,uy,gap<CB_FO_CIRCLE_GAP-0.7f?-1.f:0.f,side);
+        else pt_heading(act,tgt,ux,uy,0.f,side);   /* the face-off movement drops a backward heading (hold ground) and holds the gap a strafe starts at: it circles where it is */
         return 1;
     }
     if(p->repo_t[wid]>0&&gap<=CP_PT_REPO_FAR){
-        pt_heading(act,tgt,ux,uy,gap<2.5f?-0.7f:0.f,side);
+        pt_heading(act,tgt,ux,uy,0.f,side);   /* it circles instead of closing in (a backward step is not a face-off move) */
         return 1;
     }
     return have;
@@ -2135,6 +2132,10 @@ static void pt_post(CpStageWorld *w,const PtFoe *f,int n){
         if(p->open_t[wid]>0){if(got_hit)p->open_t[wid]=0;else p->open_t[wid]--;}   /* the next player hit spends the opening; it also runs out */
         if(p->giveup_t[wid]>0)p->giveup_t[wid]--;
         if(p->repo_t[wid]>0)p->repo_t[wid]--;
+        if(p->chase_t[wid]>=CP_PT_GIVEUP_AT&&p->giveup_t[wid]<=0&&c->alive){   /* the 40th counted tick: it gives up; the clock reads CP_PT_GIVEUP_TICKS after this tick and the hold starts with the next order */
+            p->chase_t[wid]=0;p->giveup_t[wid]=CP_PT_GIVEUP_TICKS;
+            ev_push(w,CP_STAGE_EV_GAVE_UP,wid+1,0,-1,(float)CP_PT_GIVEUP_TICKS,w->arena_x+c->x-20,w->arena_z+c->y-20);
+        }
         if(landed)p->wedge[wid]=0;
         const int pre_attack=f[i].pre_move!=CB_MOVE_NONE&&!(CP_COMBAT_MOVES[f[i].pre_move].flags&(CB_F_SELF|CB_F_GUARD));
         const int post_attack=c->move!=CB_MOVE_NONE&&!(CP_COMBAT_MOVES[c->move].flags&(CB_F_SELF|CB_F_GUARD));
