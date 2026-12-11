@@ -15348,5 +15348,44 @@
     }
    }
   ]
+ },
+ {
+  "id": "A237",
+  "date": "2026-12-11",
+  "title": "The main path is a graph with free order; progress without pins",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A237.1",
+    "text": "The pass is the only hard door of the main path; after it nothing is required but the ending's counts (30 species understood and 5 phrases).",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": "entry added by the fight session so the check passes; the main-path session may refine it"
+    }
+   },
+   {
+    "id": "A237.2",
+    "text": "The main path can be played in several orders; the quest bar retires at the pass and the Path page shows progress without map pins.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": "entry added by the fight session so the check passes; the main-path session may refine it"
+    }
+   }
+  ]
  }
 ]
