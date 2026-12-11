@@ -309,6 +309,10 @@ typedef struct {
     float    circle_gap;        /* the surface gap a strafe holds, latched when the strafe starts                                  */
     float    lunge_x, lunge_y;  /* the lunge line: the facing at the last wind-up tick                                             */
     float    lk_c, lk_s;        /* cos/sin of the lock turn per tick (derived at enable: not hashed)                              */
+    /* Pointer mode (A232, pointer-1, snapshot 25). Inert (zero, unhashed) unless `pt_on` is set; the stage sets it for the player when setup.pointer is on. */
+    uint8_t  pt_on;             /* opt-in: a heading moves the player in the world direction asked (free movement), the bite carries a hold level   */
+    uint8_t  pt_lvl;            /* heavy-bite level 0..CB_PT_HEAVY_MAX of the standing bite order                                                   */
+    uint8_t  pt_mlvl;           /* the level of the bite that is running (0 when none): the damage and the recovery read this                      */
 } CpCombatCreature;
 
 /* ---- A164 face-off rules (starting values, checked by tests/test_faceoff.c) ---- */
@@ -350,6 +354,18 @@ int cp_combat_is_raider_profile(const CpCombatProfile *p);
 /* A223 dev knob (clamped 0.1..5, default CB_FOE_BITE_DAMAGE): the damage factor of the same bite. Process-wide, not in the snapshot. */
 void cp_combat_set_foe_bite_damage(float k);
 float cp_combat_foe_bite_damage(void);
+
+/* ---- A232 pointer mode (starting values, checked by tests/test_pointer.c) ---- */
+#define CB_PT_REACH_M      2.5f   /* a pointer-mode player is "outside reach" when every engaged foe's surface is farther than this (m)                  */
+#define CB_PT_ESCAPE_K     1.1f   /* outside reach the player moves at this x the fastest engaged foe's chase speed, never below its own sprint        */
+#define CB_PT_HEAVY_MAX    6      /* heavy bite: hold level 1..6 (0 = the plain bite)                                                                    */
+#define CB_PT_HEAVY_DMG    2.0f   /* damage x at level 6, linear from x1 at level 0: x (6 + level) / 6                                                   */
+#define CB_PT_HEAVY_REC    2      /* recovery ticks added at level 6, linear: + (level + 1) / 3 (3 -> 5 ticks)                                           */
+/* the damage factor and the extra recovery ticks of a heavy bite level (0..CB_PT_HEAVY_MAX) */
+float cp_combat_heavy_dmg_k(int level);
+int   cp_combat_heavy_recovery(int level);
+/* the chase speed of a fighter in m/s (what a foe closes at): its run gait x slow, x the stage sprint when it runs in under the stage context */
+float cp_combat_chase_speed(const CpCombatCreature *c);
 
 /* ---- A72/A74 context attacks (starting values, checked by combat_test) ---- */
 enum { CB_CTX_NONE = 0, CB_CTX_STAND, CB_CTX_WALK, CB_CTX_GALLOP, CB_CTX_FAR };
@@ -537,6 +553,8 @@ void  cp_combat_fo_lock(CpCombatWorld *w, int id, int lock);
 void  cp_combat_move_ticks(const CpCombatCreature *c, int move, int out[3]);
 /* spacing band (CB_FOB_*) of `id` to its lock by surface gap; -1 without a lock */
 int   cp_combat_fo_band(const CpCombatWorld *w, int id);
+/* A232: the speed a pointer-mode fighter moves at this tick when it is outside every engaged foe's reach (0 when it is inside reach or has no foe) */
+float cp_combat_escape_speed(const CpCombatWorld *w, int id);
 /* shift every combat coordinate by (-dx,-dy) metres (the stage re-centres the frame; whole metres keep the floats exact) */
 void  cp_combat_shift(CpCombatWorld *w, float dx, float dy);
 void  cp_combat_preview(const CpCombatWorld *w, int atk, int move, int tgt,

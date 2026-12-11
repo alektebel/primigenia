@@ -1441,6 +1441,7 @@ static void start(CpStageWorld *w,int index){
     cp_combat_ctx_enable(&w->combat,0,p->speed);   /* A72/A74: the player's pressed attacks pick a variant by distance and speed */
     if(faceoff_on(w)){cp_combat_fo_enable(&w->combat,0,1);cp_combat_fo_enable(&w->combat,1,0);}   /* A164: both fighters lock on each other */
     w->combat.c[0].ctx_on=CB_CTX_STAGE;
+    if(w->setup.pointer)w->combat.c[0].pt_on=1;   /* A232: pointer mode: free movement and the heavy bite for the player */
     w->combat.c[0].vx=p->fx*p->speed;w->combat.c[0].vy=p->fz*p->speed;
     memcpy(w->combat.c[0].cd,w->recipes.cd,sizeof w->recipes.cd);
     w->combat.c[0].calcium=w->recipes.calcium;w->combat.c[0].mineral=w->recipes.mineral;
@@ -1835,8 +1836,22 @@ static void soft_retarget(CpStageWorld *w,int hx,int hz){
     }
     if(pick>0)foe_promote(w,pick);
 }
+/* A232 pointer mode: what an accepted order does to the kept target. A bite order sets it (the repeat flag is bit 3 of `dir`, the heavy hold level bits 0..2); a move or a wait keeps it
+ * (the biting is suspended while a move order stands, see fight()); a flee, or any other order outside a fight, drops it. */
+static void pointer_order(CpStageWorld *w,const CpStageInput *a){
+    CpStagePointer *p=&w->pt;
+    if(a->verb==CP_STAGE_ATTACK&&a->move==CB_BITE){
+        p->repeat=(a->dir&8)!=0;
+        p->target=p->repeat?a->target:0;
+        p->heavy=a->dir&7;
+        if(p->heavy>CB_PT_HEAVY_MAX)p->heavy=CB_PT_HEAVY_MAX;
+    }
+    else if(w->active>=0&&(a->verb==CP_STAGE_GO||a->verb==CP_STAGE_GO_NEST||a->verb==CP_STAGE_HEADING||a->verb==CP_STAGE_WAIT))return;
+    else if(a->verb==CP_STAGE_FLEE||w->active<0){p->repeat=p->target=p->heavy=p->moving=p->bite_cd=0;}
+}
 static int order_apply(CpStageWorld *w,const CpStageInput *a){
-    if(!w||!a||!isfinite(a->x)||!isfinite(a->z)||a->verb<0||a->verb>CP_STAGE_LOCK||a->sprint<0||a->sprint>1)return -1;
+    if(!w||!a||!isfinite(a->x)||!isfinite(a->z)||a->verb<0||a->verb>CP_STAGE_DASH||a->sprint<0||a->sprint>1)return -1;
+    if(a->verb==CP_STAGE_DASH)return CP_STAGE_ERR_DASH_RESERVED;   /* A232: reserved, the dash is a later task */
     if(w->parts.lost)return CP_STAGE_ERR_BUSY;
     if(a->verb==CP_STAGE_CONTINUE)return 0;
     if(a->verb==CP_STAGE_NOTE)return cp_stage_song_input(w,a);   /* instant, like QUEST: it never replaces the order */
@@ -1934,6 +1949,7 @@ static int order_apply(CpStageWorld *w,const CpStageInput *a){
         w->replans=0;
     }
     else path_clear(w);
+    if(w->setup.pointer)pointer_order(w,a);
     w->order=*a;
     return 0;
 }
@@ -1964,6 +1980,7 @@ static void finish_by(CpStageWorld *w,int outcome,int by){
     if(outcome==CP_STAGE_VICTORY)cp_stage_raid_win(w);
     w->outcome=outcome;
     w->active=-1;
+    memset(&w->pt,0,sizeof w->pt);   /* A232: the kept target and every pointer clock end with the fight (all zero unless setup.pointer) */
     w->cooldown_ticks=80;
     w->order=(CpStageInput){
         0
@@ -2058,6 +2075,21 @@ static void fight(CpStageWorld *w){
         }
         default:break;
     }
+    int pt_bite=0;
+    if(w->setup.pointer){   /* A232 pointer mode: the kept target and the auto-bite. The bite order is sent only when the 8-tick clock allows it, so the player closes in and bites by itself while it is in reach */
+        CpStagePointer *p=&w->pt;
+        if(p->bite_cd>0)p->bite_cd--;
+        const int bite_order=in->verb==CP_STAGE_ATTACK&&in->move==CB_BITE;
+        p->moving=in->verb==CP_STAGE_GO||in->verb==CP_STAGE_GO_NEST||in->verb==CP_STAGE_HEADING;
+        p->target=p->repeat?w->active+1:0;   /* a lock switch moves the kept target with the lock */
+        if(bite_order||(p->repeat&&(in->verb==CP_STAGE_CONTINUE||in->verb==CP_STAGE_WAIT))){
+            pt_bite=1;
+            a=(CpCombatAction){0};
+            a.target=1;
+            if(p->bite_cd==0){a.verb=CB_V_ATTACK;a.move=CB_BITE;a.hold=(uint8_t)p->heavy;}
+        }
+        if(in->verb==CP_STAGE_ATTACK&&in->move!=CB_BITE)a.hold=(uint8_t)((in->dir&7)==1?1:0);   /* a spit or roar keeps its held-key flag under the pointer encoding */
+    }
     const int combat_rc=cp_combat_order(&w->combat,0,&a);
     if(combat_rc)w->last_error=combat_rc;
     w->accepted[0]=combat_rc==0;
@@ -2112,6 +2144,7 @@ static void fight(CpStageWorld *w){
     if(god)w->combat.c[0].hp=real_hp+1000;
     const int move_before=w->combat.c[0].move,phase_before=w->combat.c[0].phase;
     cp_combat_step(&w->combat);
+    if(w->setup.pointer){const CpCombatCreature *pc=&w->combat.c[0];if(pc->move==CB_BITE&&(move_before!=CB_BITE||phase_before==CB_PH_IDLE)){w->pt.bite_cd=CP_PT_BITE_TICKS;if(pt_bite&&!w->pt.repeat)w->order=(CpStageInput){0};}}   /* a bite began: the next one may begin CP_PT_BITE_TICKS later; a bite order without the repeat flag is spent */
     for(int mv=0;mv<CB_MOVE_COUNT;mv++)w->recipes.cd[mv]=w->combat.c[0].cd[mv]?w->combat.c[0].cd[mv]+1:0;
     if(w->recipes.calcium!=w->combat.c[0].calcium){w->recipes.used=1;w->recipes.calcium=w->combat.c[0].calcium;}
     if(w->recipes.wild_calcium[w->active]!=w->combat.c[1].calcium)w->recipes.used=1;
@@ -3055,6 +3088,7 @@ uint64_t cp_stage_hash(const CpStageWorld *w){
     if(w->nests.used){const uint64_t nh=cp_stage_nest_hash(w);u32(&h,(uint32_t)nh);u32(&h,(uint32_t)(nh>>32));}   /* FL2: only with nests in the setup */
     if(w->song.used){const uint64_t sh=cp_stage_song_hash(w);u32(&h,(uint32_t)sh);u32(&h,(uint32_t)(sh>>32));}   /* loop lab: only once a NOTE input was accepted */
     if(w->fight.used){const uint64_t fh=cp_stage_fight_hash(w);u32(&h,(uint32_t)fh);u32(&h,(uint32_t)(fh>>32));}   /* CR-1: only while a multi-fighter fight runs */
+    if(w->setup.pointer){const uint64_t ph=cp_stage_pointer_hash(w);u32(&h,0x504f494eu);u32(&h,(uint32_t)ph);u32(&h,(uint32_t)(ph>>32));}   /* A232: only with the pointer fight on in the setup */
     return h;
 }
 uint16_t cp_stage_known_moves(const CpStageWorld *w){
@@ -3202,6 +3236,7 @@ const char *cp_stage_order_error(int code){
         case CP_STAGE_ERR_FULL:return "full";
         case CP_STAGE_ERR_HARD_GROUND:return "hard_ground (only soft soil can be dug)";
         case CP_STAGE_ERR_ALREADY_DUG:return "already_dug";
+        case CP_STAGE_ERR_DASH_RESERVED:return "dash_reserved (verb 25 is not built yet)";
         default:return "invalid command or value";
     }
 }
@@ -3639,7 +3674,7 @@ uint64_t cp_stage_layout(void){
     LAY(CpStageSetup,seed);LAY(CpStageSetup,terrain_seed);LAY(CpStageSetup,terrain);LAY(CpStageSetup,n);
     LAY(CpStageSetup,n_obstacles);LAY(CpStageSetup,nest_x);LAY(CpStageSetup,nest_z);LAY(CpStageSetup,flat_height);
     LAY(CpStageSetup,water_x);LAY(CpStageSetup,water_z);LAY(CpStageSetup,water_radius);LAY(CpStageSetup,player);LAY(CpStageSetup,player_legs);
-    LAY(CpStageSetup,wild);LAY(CpStageSetup,obstacles);LAY(CpStageSetup,secrets);LAY(CpStageSetup,start_clock);LAY(CpStageSetup,cave);LAY(CpStageSetup,n_nests);LAY(CpStageSetup,nests);LAY(CpStageSetup,n_family);LAY(CpStageSetup,family);LAY(CpStageSetup,multi);LAY(CpStageSetup,group);LAY(CpStageWorld,fight);lay(&h,sizeof(CpStageFight));
+    LAY(CpStageSetup,wild);LAY(CpStageSetup,obstacles);LAY(CpStageSetup,secrets);LAY(CpStageSetup,start_clock);LAY(CpStageSetup,cave);LAY(CpStageSetup,n_nests);LAY(CpStageSetup,nests);LAY(CpStageSetup,n_family);LAY(CpStageSetup,family);LAY(CpStageSetup,multi);LAY(CpStageSetup,group);LAY(CpStageSetup,pointer);LAY(CpStageWorld,fight);LAY(CpStageWorld,pt);lay(&h,sizeof(CpStagePointer));LAY(CpStagePointer,repeat);LAY(CpStagePointer,bite_cd);LAY(CpStagePointer,dash_charges);LAY(CpStagePointer,chase_t);LAY(CpStagePointer,wedge);LAY(CpStagePointer,friend_rest);LAY(CpCombatCreature,pt_on);LAY(CpCombatCreature,pt_lvl);LAY(CpCombatCreature,pt_mlvl);LAY(CpStageSetup,group);LAY(CpStageWorld,fight);lay(&h,sizeof(CpStageFight));
     LAY(CpStageCreature,x);LAY(CpStageCreature,z);LAY(CpStageCreature,fx);LAY(CpStageCreature,fz);
     LAY(CpStageCreature,hp);LAY(CpStageCreature,stamina);LAY(CpStageCreature,speed);LAY(CpStageCreature,acceleration);
     LAY(CpStageCreature,turn_rate);LAY(CpStageCreature,home_x);LAY(CpStageCreature,home_z);LAY(CpStageCreature,goal_x);

@@ -175,6 +175,7 @@ static float cb_cos(float x)   /* x in [0, pi]; Taylor to x^16, +,-,*,/ only */
 }
 static float cb_clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
 static float cb_maxf(float a, float b) { return a > b ? a : b; }
+static int pt_level(int level) { return level < 0 ? 0 : (level > CB_PT_HEAVY_MAX ? CB_PT_HEAVY_MAX : level); }   /* A232 heavy-bite level, clamped */
 
 /* ------------------------------------------------------------------ *
  * Profile.
@@ -417,6 +418,7 @@ uint64_t cp_combat_hash(const CpCombatWorld *w)
             fu8(&f, (uint8_t)c->lock); fu8(&f, c->fo_mode); fu8(&f, c->hurt_t); fu8(&f, c->back_t); fu8(&f, c->ret_t); fu8(&f, c->lost_t); fu8(&f, c->vhold);
             ff(&f, c->circle_gap); ff(&f, c->lunge_x); ff(&f, c->lunge_y);
         }
+        if (c->pt_on) { fu32(&f, 0x50544f4e); fu8(&f, c->pt_on); fu8(&f, c->pt_lvl); fu8(&f, c->pt_mlvl); }   /* A232: only the pointer-mode player writes this */
         ff(&f, c->hp); ff(&f, c->stamina);
         fu8(&f, (uint8_t)c->move); fu8(&f, c->phase); fu8(&f, c->ptick); fu8(&f, c->plen);
         fu8(&f, c->hit_mask); ff(&f, c->dash_x); ff(&f, c->dash_y);
@@ -656,7 +658,7 @@ int cp_combat_order(CpCombatWorld *w, int id, const CpCombatAction *a)
     if (!c->alive) return CB_ERR_DEAD;
     if (a->verb >= CB_V_COUNT) return CB_ERR_BAD_VERB;
 
-    int target = -1, move = 0, dir = 0, vctx = 0, vhold = 0;
+    int target = -1, move = 0, dir = 0, vctx = 0, vhold = 0, plvl = 0;
     int16_t hx = 0, hy = 0;
     switch (a->verb) {
     case CB_V_IDLE: break;
@@ -675,6 +677,7 @@ int cp_combat_order(CpCombatWorld *w, int id, const CpCombatAction *a)
             if (c->cd[a->move]) return CB_ERR_ON_COOLDOWN;
             move = a->move;
             if (c->ctx_on) { vctx = cp_combat_pick_ctx(w, id, target); vhold = a->hold && (move == CB_SPIT || move == CB_ROAR); }   /* A72: the press picks the variant */
+            if (c->pt_on && move == CB_BITE) plvl = pt_level(a->hold);   /* A232: the hold level of a heavy bite (the player's pointer mode only) */
         }
         break;
     case CB_V_GUARD:
@@ -697,9 +700,9 @@ int cp_combat_order(CpCombatWorld *w, int id, const CpCombatAction *a)
 
     /* identical standing order: nothing to do (lets agents repeat it per tick) */
     if (c->verb == a->verb && c->verb_target == target && c->verb_move == (uint8_t)move &&
-        c->verb_dir == dir && c->heading_x == hx && c->heading_y == hy && c->vhold == vhold && a->verb != CB_V_IDLE)
+        c->verb_dir == dir && c->heading_x == hx && c->heading_y == hy && c->vhold == vhold && c->pt_lvl == (uint8_t)plvl && a->verb != CB_V_IDLE)
         return CB_OK;
-    c->vctx = (uint8_t)vctx; c->vhold = (uint8_t)vhold;
+    c->vctx = (uint8_t)vctx; c->vhold = (uint8_t)vhold; c->pt_lvl = (uint8_t)plvl;
 
     c->verb = a->verb;
     c->verb_target = (int8_t)target;
@@ -772,6 +775,7 @@ static void cancel_move(CpCombatCreature *c)
     c->move = CB_MOVE_NONE; c->phase = CB_PH_IDLE; c->ptick = c->plen = 0;
     c->verb_started = 0;
     c->mctx = c->mhold = 0; c->mspd = 0.0f;
+    c->pt_mlvl = 0;
 }
 static void stagger(CpCombatCreature *c, int ticks)
 {
@@ -992,14 +996,28 @@ static float foe_bite_k(const CpCombatWorld *w, const CpCombatCreature *c, int m
     return g_foe_bite_damage;
 }
 
-static float move_damage(const CpCombatWorld *w,const CpCombatCreature *c,int move){return (cp_combat_move_damage(&c->prof,move)+tier_mod(c,CP_COMBAT_MOVES[move].part)->damage)*foe_bite_k(w,c,move);}
-static float walk_speed(const CpCombatCreature *c)
+/* A232 heavy bite (pointer mode): hold level 0..CB_PT_HEAVY_MAX. Damage x (6 + level) / 6 (x2 at level 6), recovery + (level + 1) / 3 ticks (3 -> 5). Starting values, tests/test_pointer.c. */
+float cp_combat_heavy_dmg_k(int level) { return (float)(CB_PT_HEAVY_MAX + pt_level(level)) / (float)CB_PT_HEAVY_MAX; }
+int cp_combat_heavy_recovery(int level) { return level <= 0 ? 0 : (pt_level(level) + 1) / 3; }
+static float heavy_k(const CpCombatCreature *c, int move) { return (c->pt_mlvl && move == CB_BITE) ? cp_combat_heavy_dmg_k(c->pt_mlvl) : 1.0f; }
+static float move_damage(const CpCombatWorld *w,const CpCombatCreature *c,int move){return (cp_combat_move_damage(&c->prof,move)+tier_mod(c,CP_COMBAT_MOVES[move].part)->damage)*foe_bite_k(w,c,move)*heavy_k(c,move);}
+/* run gait before any slow status */
+static float base_speed(const CpCombatCreature *c)
 {
     float s = c->prof.speed-tier_mod(c,CB_PART_GUARD)->speed;
     if (c->mineral) s *= 1.f-(float)c->mineral*.003f;
     if (c->medium == CB_WATER) s *= CB_WATER_SPEED;
+    return s;
+}
+static float walk_speed(const CpCombatCreature *c)
+{
+    float s = base_speed(c);
     if (c->slow_t > 0) s *= CB_SLOW_SPEED;
     return s;
+}
+float cp_combat_chase_speed(const CpCombatCreature *c)
+{
+    return walk_speed(c) * (c->ctx_on == CB_CTX_STAGE ? CB_STAGE_SPRINT_K : 1.0f);
 }
 
 /* the peck as a standing jab: no dash vector */
@@ -1012,7 +1030,8 @@ static int fo_lock_ok(const CpCombatWorld *w, const CpCombatCreature *c, int sel
 }
 static int fo_recovery(const CpCombatCreature *c, const CpCombatMove *m, int move)
 {
-    return (c->fo_on && CP_FACEOFF_MOVES[move].recovery) ? CP_FACEOFF_MOVES[move].recovery : m->recovery;
+    const int rec = (c->fo_on && CP_FACEOFF_MOVES[move].recovery) ? CP_FACEOFF_MOVES[move].recovery : m->recovery;
+    return (c->pt_mlvl && move == CB_BITE) ? rec + cp_combat_heavy_recovery(c->pt_mlvl) : rec;   /* A232: a heavy bite recovers longer */
 }
 /* metres a lunge covers over the active ticks: a dash its table value (or its reach), a bite or claw its 0.8 m, anything else none */
 static float fo_lunge_m(const CpCombatCreature *c, const CpCombatMove *m, int move)
@@ -1053,6 +1072,7 @@ static void begin_move(CpCombatCreature *c, int move)
     c->since_spend = 0;
     if (move_cooldown(move)) c->cd[move] = (uint16_t)move_cooldown(move);
     c->move = (int8_t)move;
+    c->pt_mlvl = (uint8_t)((c->pt_on && move == CB_BITE && c->verb == CB_V_ATTACK && c->verb_move == (uint8_t)move) ? c->pt_lvl : 0);   /* A232: the order's hold level travels with the bite */
     c->hit_mask = 0;
     c->ptick = 0;
     /* A74: the context the order picked travels with the move; moving attacks carry the speed they were launched at */
@@ -1088,6 +1108,7 @@ static void finish_move(CpCombatCreature *c)
         c->over_t = (uint8_t)(c->fo_on ? CB_FO_OVER : ((body && !c->hit_mask) ? CB_OVER_MISS : CB_OVER_HIT));   /* face-off: 3 ticks, decelerating, then the lock turn brings the body back */
     } else c->mspd = 0.0f;
     c->mctx = c->mhold = 0;
+    c->pt_mlvl = 0;
     c->move = CB_MOVE_NONE; c->phase = CB_PH_IDLE; c->ptick = c->plen = 0;
     c->verb_started = 0;
     if (was_verb && (c->verb == CB_V_ATTACK || c->verb == CB_V_GUARD || c->verb == CB_V_DODGE))
@@ -1231,6 +1252,53 @@ static int fo_move(CpCombatWorld *w, int i, Disp *d, float hx, float hy, int pre
     return 0;
 }
 
+/* A232 pointer mode. The speed a fighter moves at when it is outside the reach of every engaged foe (a living fighter of another team under the face-off rules): CB_PT_ESCAPE_K x the
+ * fastest of their chase speeds, never below its own sprint (run x CB_STAGE_SPRINT_K), so a runner pulls away from any chaser. 0 when some foe is within CB_PT_REACH_M (surface gap) or there
+ * is none. Starting values, tests/test_pointer.c. */
+float cp_combat_escape_speed(const CpCombatWorld *w, int id)
+{
+    const CpCombatCreature *c = &w->c[id];
+    float fastest = 0.0f;
+    for (int j = 0; j < w->n; j++) {
+        const CpCombatCreature *o = &w->c[j];
+        if (j == id || !o->alive || o->team == c->team || !o->fo_on) continue;
+        const float dx = o->x - c->x, dy = o->y - c->y;
+        const float gap = sqrtf(dx * dx + dy * dy) - cp_combat_body_radius(&c->prof) - cp_combat_body_radius(&o->prof);
+        if (gap <= CB_PT_REACH_M) return 0.0f;
+        const float ch = cp_combat_chase_speed(o);
+        if (ch > fastest) fastest = ch;
+    }
+    if (fastest <= 0.0f) return 0.0f;
+    const float run = base_speed(c) * CB_STAGE_SPRINT_K;
+    const float esc = fastest * CB_PT_ESCAPE_K;
+    return esc > run ? esc : run;
+}
+
+/* A232: the heading order of a pointer-mode fighter with a lock. The heading is a world direction: it is followed as asked, at run speed (the sprint order x 1.5 while the stamina lasts),
+ * forward, sideways or back, at full speed (no split along the line to the foe, no stand-still, no flee turn). A slow status does not slow it. Outside every foe's reach it is the
+ * escape speed above. The body keeps facing the lock. */
+static void pt_move(CpCombatWorld *w, int i, Disp *d, float hx, float hy)
+{
+    CpCombatCreature *c = &w->c[i];
+    const CpCombatCreature *t = &w->c[(int)c->lock];
+    float speed = base_speed(c);
+    const float esc = cp_combat_escape_speed(w, i);
+    if (esc > 0.0f) speed = esc;
+    else if (c->vhold != 0 && c->stamina >= CB_SPRINT_COST) {
+        speed *= CB_STAGE_SPRINT_K;
+        c->stamina -= CB_SPRINT_COST; c->stamina_spent += CB_SPRINT_COST; c->since_spend = 0;
+        d->sprinted = 1;
+    }
+    c->back_t = 0; c->ret_t = 0;
+    c->fo_mode = CB_FO_FREE;
+    walk(w, i, d, hx, hy, speed);
+    const float px = c->x + hx * speed * CB_DT, py = c->y + hy * speed * CB_DT;
+    float ux, uy;
+    dir_to(c, t, &ux, &uy);
+    float lx = t->x - px, ly = t->y - py;                  /* face where the target will be seen from the end of this step */
+    if (lx * lx + ly * ly > 1e-8f) { norm_or(&lx, &ly, ux, uy); turn_by(c, lx, ly, c->lk_c, c->lk_s); }
+}
+
 static void plan(CpCombatWorld *w, int i, Disp *d)
 {
     CpCombatCreature *c = &w->c[i];
@@ -1268,6 +1336,7 @@ static void plan(CpCombatWorld *w, int i, Disp *d)
             float length = sqrtf(ux * ux + uy * uy);
             ux /= length; uy /= length;
         } else { ux = dirs[(int)c->verb_dir][0]; uy = dirs[(int)c->verb_dir][1]; }
+        if (c->pt_on && fo_lock_ok(w, c, i)) { pt_move(w, i, d, ux, uy); return; }   /* A232: pointer mode: the heading is a world direction */
         if (fo_lock_ok(w, c, i)) {                       /* A164: the heading is relative to the foe */
             if (fo_move(w, i, d, ux, uy, prev_mode) != 2) return;
             plan(w, i, d);                               /* the order became a flee: do it now */

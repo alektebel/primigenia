@@ -77,3 +77,16 @@ int cp_stage_fight_json(const CpStageWorld *w,char *out,size_t cap){
 #undef PK
     return (int)n;
 }
+/* A232 pointer mode state (snapshot 25): hashed only while setup.pointer is set (the caller checks), so every other world hashes as before. */
+uint64_t cp_stage_pointer_hash(const CpStageWorld *w){
+    const CpStagePointer *p=&w->pt;
+    uint64_t h=14695981039346656037ULL;
+    hu(&h,0x50545231u);
+    hu(&h,(uint32_t)p->repeat);hu(&h,(uint32_t)p->target);hu(&h,(uint32_t)p->bite_cd);hu(&h,(uint32_t)p->heavy);hu(&h,(uint32_t)p->moving);
+    hu(&h,(uint32_t)p->dash_charges);hu(&h,(uint32_t)p->dash_refill);hu(&h,(uint32_t)p->dash_invuln);hu(&h,(uint32_t)p->dash_state);
+    for(int i=0;i<CP_STAGE_MAX_WILD;i++){
+        hu(&h,(uint32_t)(uint16_t)p->chase_t[i]);hu(&h,(uint32_t)(uint16_t)p->giveup_t[i]);hu(&h,(uint32_t)(uint16_t)p->open_t[i]);hu(&h,(uint32_t)(uint16_t)p->repo_t[i]);hu(&h,p->wedge[i]);
+    }
+    for(int k=0;k<CP_PACK_MAX;k++)hu(&h,(uint32_t)p->friend_rest[k]);
+    return h;
+}
