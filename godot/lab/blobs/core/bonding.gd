@@ -24,6 +24,10 @@ var _yield_brain := YieldBrain.new()
 var ctrl := {}                     # the player's controls of this tick (set by pre_step before the blobs move): the mouse styles read their clicks here
 var greet := -1                    # id of a wild blob the player left-clicked: the blob walks to it and the attempt starts at the style's greet distance
 var greet_t := 0.0                 # seconds since the last walk order of a greeting
+var fruits: Array = []             # gift (default rules): [{pos, home, state: "ground" | "carried" | "dropped" | "eaten", t}] lying in the arena
+var carried := -1                  # index of the fruit the player carries, -1 none
+var fetch := -1                    # index of the fruit the player clicked: the blob is walking to it
+var last_end_t := -99.0            # sim time the last attempt ended
 var pops: Array = []               # [{id, text, t}]: a word over a creature that says why trust dropped ("too fast", "too close")
 
 func reset() -> void:
@@ -33,6 +37,9 @@ func reset() -> void:
 	note = ""
 	greet = -1
 	pops = []
+	fruits = []
+	carried = -1
+	fetch = -1
 
 func style():
 	if style_id == "" or sim.registry == null:
@@ -54,6 +61,9 @@ func set_style(id: String) -> void:
 		finish("stopped", "style changed")
 	style_id = id if id == "" or sim.registry.get_item("bonds", id) != null else ""
 	food = null
+	fruits = []
+	carried = -1
+	fetch = -1
 
 ## Off, then each style, then off again. (dir -1 goes back.)
 func cycle(dir: int = 1) -> String:
@@ -101,7 +111,10 @@ func pre_step(c: Dictionary) -> void:
 				match s.greet(self, w):
 					"walk":
 						greet = w.id
-						greet_t = 99.0                     # the first order goes out at once
+						greet_t = 0.0
+						c.erase("click")                   # the click is the greeting, not a walk to the creature's own spot
+						c.erase("lmb_down")
+						c["move_to"] = _greet_point(s, w)
 					"start":
 						start(w, true)
 		elif moved or c.has("rclick") or c.has("rmb_down"):
@@ -114,11 +127,17 @@ func pre_step(c: Dictionary) -> void:
 				greet_t += sim.dt
 				if greet_t >= 0.4:                         # re-aim the walk: a creature moves
 					greet_t = 0.0
-					var from: Vector2 = sim.player.pos - gw.pos
-					var gp: Vector2 = gw.pos + (from.normalized() if from.length() > 0.01 else Vector2(0, -1)) * (s.greet_m(self) * 0.8 + gw.r)
-					c["move_to"] = gp
+					c["move_to"] = _greet_point(s, gw)
 	elif not att.is_empty():
 		greet = -1
+	if dn != null and s.clicks(self, c, dn):
+		c.erase("click")                                   # the style took this click (a fruit put down): the blob does not also walk there
+		c.erase("lmb_down")
+
+## Where the player walks to greet `w`: on the line from it, a little inside the style's greet distance.
+func _greet_point(s, w) -> Vector2:
+	var from: Vector2 = sim.player.pos - w.pos
+	return w.pos + (from.normalized() if from.length() > 0.01 else Vector2(0, -1)) * (s.greet_m(self) * 0.8 + w.r)
 
 ## The gait (0 walk, 1 run, 2 sprint) the bonding style wants for a click-move with `remaining` metres to go; -1 = the pointer's own.
 func click_gait(b, remaining: float) -> int:
@@ -239,6 +258,7 @@ func finish(kind: String, why: String = "") -> void:
 	if att.is_empty():
 		return
 	var w = sim.blob_by_id(int(att.wild))
+	last_end_t = sim.time
 	var out := {"bond": str(att.style), "bonded": kind == "bonded", "seconds": snappedf(float(att.t), 0.1), "misses": int(att.misses),
 			"gave_up": kind in ["gave_up", "scared"], "turned_hostile": kind == "hostile", "reason": why, "trust": snappedf(float(att.trust), 0.1), "from_yield": bool(att.from_yield)}
 	var s = sim.registry.get_item("bonds", str(att.style))
@@ -363,8 +383,8 @@ func _yield(b) -> void:
 # ---- the friend made by a bond: the food prop -------------------------------------------------------------------------------
 
 func _food_step(dt: float) -> void:
-	if style_id != "gift":
-		food = null
+	if style_id != "gift" or sim.tuning.get_i("gift.classic") == 0:
+		food = null                                         # the default gift rules keep their fruit in `fruits` (bonds/gift.gd tick)
 		return
 	if food == null:
 		food = {"pos": FOOD_SPOTS[food_n % FOOD_SPOTS.size()], "state": "ground", "t": 0.0}
@@ -393,6 +413,7 @@ func step(dt: float) -> void:
 	var s = style()
 	if s == null:
 		return
+	s.tick(self, dt)
 	if greet >= 0 and att.is_empty():
 		var gw = sim.blob_by_id(greet)
 		if gw != null and sim.gap(sim.player, gw) <= s.greet_m(self):

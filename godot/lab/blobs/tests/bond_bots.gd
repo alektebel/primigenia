@@ -12,6 +12,7 @@ static func arena(style: String, seed_value := 5, kit := "biter", n_foes := 1, f
 	var made := Factory.make("melee", kit, "ground", seed_value, "bite_only", foe_brain, n_foes)
 	var sim = made.sim
 	sim.auto_reset = false
+	sim.tuning.set_value("gift.classic", 1)                      # the stage 3 tests play the earlier gift rules; the three-step gift is tested in test_blob_lab_befriend.gd
 	sim.bonding.set_style(style)
 	return {"made": made, "sim": sim, "bc": sim.bonding}
 

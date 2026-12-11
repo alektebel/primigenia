@@ -861,6 +861,7 @@ func _lab_scene(t) -> void:
 	_key(lab, KEY_N)
 	_key(lab, KEY_N)
 	t.eq(lab.sim.bonding.style_id, "gift", "N: gift")
+	lab.tuning.set_value("gift.classic", 1)                    # E picks up the food: the earlier rules (the new gift is in test_blob_lab_befriend.gd)
 	lab.sim.player.pos = Vector2(-15, -15)
 	_ticks(lab, 3)
 	_key(lab, KEY_E)

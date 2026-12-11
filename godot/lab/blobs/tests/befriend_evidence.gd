@@ -54,6 +54,7 @@ func _place(player_pos: Vector2, wild_pos: Vector2) -> void:
 	w.yaw = atan2(player_pos.x - wild_pos.x, player_pos.y - wild_pos.y)
 	w.brain_mem["home"] = wild_pos
 	w.brain_mem["goal"] = wild_pos
+	w.brain_mem["wait"] = 5.0
 	lab.chase.cut()
 	lab.chase.yaw = PI
 	lab.chase.view_yaw = PI
@@ -97,3 +98,30 @@ func _copy() -> void:
 	lab.sim.player_ctrl = {"click": {"pos": p.pos + Vector2(1, 0) * 2.5, "pick": -2}}      # step left (the player's left is +x facing north)
 	await _frames(40)
 	await _grab(out + "/still_copy_turn.jpg")
+
+func _gift() -> void:
+	await _make("x:pointer", "gift")
+	var bc = lab.sim.bonding
+	var sim = lab.sim
+	_place(Vector2(0, -7), Vector2(0, 5))
+	await _frames(20)
+	await _grab(out + "/still_gift_1_fetch.jpg")
+	# step 2: a fruit in hand, walking up; the rings, the walk band, the meter and a word over the creature
+	bc.fruits[0].state = "carried"
+	bc.carried = 0
+	_place(Vector2(0, -1.5), Vector2(0, 5))
+	bc.start(sim.blobs[1])
+	bc.add_trust(bc.att, 20.0)
+	bc.att.fear = 0.55
+	bc.pop(sim.blobs[1], "too fast")
+	await _frames(6, func(): sim.player_ctrl = {"cursor": sim.player.pos + Vector2(1.2, 1.0)})
+	await _grab(out + "/still_gift_2_approach.jpg")
+	# step 3: close and calm: the green ring says where the fruit can go; then it is down and the orange ring shows where to back off to
+	bc.add_trust(bc.att, 30.0)
+	bc.att.fear = 0.0
+	_place(Vector2(0, 0.5), Vector2(0, 5.5))
+	await _frames(40)
+	await _grab(out + "/still_gift_3_offer.jpg")
+	sim.player_ctrl = {"click": {"pos": Vector2(0, 3.0), "pick": -2}}
+	await _frames(30)
+	await _grab(out + "/still_gift_3_back_off.jpg")

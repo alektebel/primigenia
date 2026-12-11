@@ -79,3 +79,15 @@ func click_gait(_bc, _att: Dictionary, _remaining: float) -> int:
 ## Rings and lines on the ground for the 3D view (`view._ring(c, r, col, w)`, `view._ribbon(pts, col, w, closed, dy)`). `w` is the creature of the attempt or the nearest wild one.
 func ground(_view, _bc, _att: Dictionary, _w) -> void:
 	pass
+
+## Every tick while the style is on, attempt or not (the gift keeps its fruit here).
+func tick(_bc, _dt: float) -> void:
+	pass
+
+## The player's left click `dn` ({pos, pick}) of this tick, before the pointer sees it. true = the style used it (the blob does not also walk there).
+func clicks(_bc, _c: Dictionary, _dn) -> bool:
+	return false
+
+## A 0..1 fear meter shown over the creature during an attempt (0 calm, 1 scared); -1 = no meter.
+func meter(_bc, _att: Dictionary, _w) -> float:
+	return -1.0

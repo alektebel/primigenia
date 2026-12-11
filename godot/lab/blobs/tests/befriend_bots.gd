@@ -114,3 +114,86 @@ static func copy(sim, mode := "perfect", max_s := 160.0, wrong_p := 0.2, spin_ho
 		elif g == "spin" and spin_how != "mmb":
 			mem.busy = "spin"
 		sim.player_ctrl = c, max_s)
+
+# ---- gift ---------------------------------------------------------------------------------------------------------------------
+
+static func _step_click(p, dir: Vector2, k := 2.0) -> Dictionary:
+	return {"click": {"pos": p.pos + dir.normalized() * k, "pick": -2}}
+
+## A gift bot. mode: "calm" (plays the three steps: fetch, slow approach, put down, back off), "rusher" (runs at the creature, dashes inside its zone) | "idle" (J, then nothing).
+static func gift(sim, mode := "calm", max_s := 240.0) -> Dictionary:
+	var bc = sim.bonding
+	var w = sim.blobs[1]
+	var mem := {"s": "fetch", "last": -9.0, "fi": 0}
+	if mode == "idle":
+		bc.start()
+	return run_until_done(sim, func(_n):
+		if mode == "idle":
+			return
+		var att: Dictionary = bc.att
+		var p = sim.player
+		var tn = sim.tuning
+		if sim.time - float(mem.last) < 0.4:
+			return
+		var s = bc.style()
+		var d: float = p.pos.distance_to(w.pos)
+		var toward: Vector2 = (w.pos - p.pos)
+		match str(mem.s):
+			"fetch":
+				if bc.carried >= 0:
+					mem.s = "approach"
+					return
+				var fi := -1
+				for i in bc.fruits.size():
+					if str(bc.fruits[i].state) == "ground":
+						fi = i
+						break
+				if fi >= 0 and sim.time - float(mem.last) > 0.9:
+					mem.last = sim.time
+					sim.player_ctrl = {"click": {"pos": bc.fruits[fi].pos, "pick": -2}}
+			"approach":
+				if att.is_empty():
+					mem.last = sim.time
+					if mode == "rusher":
+						sim.player_ctrl = {"click": {"pos": w.pos, "pick": -2}}
+					else:
+						sim.player_ctrl = {"click": {"pos": w.pos - toward.normalized() * 13.0, "pick": -2}}
+					return
+				var zone: float = s.zone_of(bc, att)
+				mem.last = sim.time
+				if mode == "rusher":
+					if d < zone * 0.7:
+						sim.player_ctrl = {"rclick": {"pos": w.pos}}
+					else:
+						sim.player_ctrl = {"click": {"pos": w.pos, "pick": -2}}
+					if d < tn.get_f("gift.place_m") + 1.0:
+						mem.s = "place"
+					return
+				if d > zone - 0.4:
+					sim.player_ctrl = _step_click(p, toward, 2.0)
+				elif float(att.trust) >= tn.get_f("gift.eat_trust"):
+					mem.s = "place"
+			"place":
+				var q: Vector2 = w.pos - toward.normalized() * 3.5
+				mem.last = sim.time
+				if p.pos.distance_to(q) > tn.get_f("gift.reach_m") - 0.5 and mode != "rusher":
+					sim.player_ctrl = _step_click(p, toward, 2.0)
+				else:
+					sim.player_ctrl = {"click": {"pos": q, "pick": -2}}
+					mem.s = "back"
+			"back":
+				mem.last = sim.time
+				var f: Dictionary = {}
+				for ff in bc.fruits:
+					if str(ff.state) == "dropped":
+						f = ff
+				if f.is_empty():
+					if not att.is_empty() and int(att.gifts) >= int(mem.fi) + 1:
+						mem.fi = int(mem.fi) + 1
+						mem.s = "fetch"
+					elif bc.carried >= 0 or bc.fruits.any(func(x): return str(x.state) == "carried"):
+						mem.s = "approach"
+					return
+				if p.pos.distance_to(f.pos) < tn.get_f("gift.back_off_m") + 0.8:
+					sim.player_ctrl = _step_click(p, p.pos - f.pos, 2.0) if mode != "rusher" else {}
+		, max_s)

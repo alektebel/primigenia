@@ -460,7 +460,8 @@ func intent(sim, b, ctrl: Dictionary) -> Dictionary:
 				st.dest = null
 		else:
 			it.move = U.steer_around_rocks(b.pos, d2.normalized())
-			it.gait = 2 if l1 else 1
+			var cg: int = sim.bonding.click_gait(b, d2.length())            # the gift bond: a walk inside the creature's zone for a short click, a run for a long one
+			it.gait = cg if cg >= 0 else (2 if l1 else 1)
 			it.face = null
 			if l1 and not charging:
 				it.move_k *= _escape_k(sim, b)

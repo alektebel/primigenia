@@ -55,6 +55,7 @@ func _all(lab) -> void:
 	if s == null:
 		return
 	_wild_labels(lab, bc)
+	_pops(bc)
 	var a: Dictionary = bc.att
 	var w = sim.blob_by_id(int(a.wild)) if not a.is_empty() else null
 	# the one line, the status and the note: a column of at most 620 px under the status block (the middle of the screen stays free for the blobs)
@@ -102,5 +103,28 @@ func _wild_labels(lab, bc) -> void:
 		if at != null:
 			var r := Rect2(sp.x - 45, sp.y - 80, 90, 9)
 			bar(r, float(at.trust) / 100.0, Color(0.4, 0.9, 0.45) if float(at.trust) >= 99.0 else Color(0.95, 0.8, 0.3))
+			var mt: float = bc.style().meter(bc, at, b)
+			if mt >= 0.0:                                                                  # the calm <-> scared meter
+				var mr := Rect2(sp.x - 45, sp.y - 66, 90, 8)
+				hud.draw_rect(mr, Color(0, 0, 0, 0.75))
+				hud.draw_rect(Rect2(mr.position + Vector2(1, 1), Vector2((mr.size.x - 2.0) * 0.5, mr.size.y - 2.0)), Color(0.3, 0.75, 0.4))
+				hud.draw_rect(Rect2(mr.position + Vector2(mr.size.x * 0.5, 1), Vector2((mr.size.x - 2.0) * 0.5, mr.size.y - 2.0)), Color(0.8, 0.3, 0.25))
+				hud.draw_rect(Rect2(mr.position.x + (mr.size.x - 4.0) * mt, mr.position.y - 3, 4, mr.size.y + 6), WHITE)
+				_text(Vector2(mr.position.x - 34, mr.position.y + 9), "calm", Color(0.55, 1.0, 0.6), 11)
+				_text(Vector2(mr.end.x + 4, mr.position.y + 9), "scared", Color(1.0, 0.55, 0.5), 11)
 			var tt := "trust %d" % int(at.trust)
 			_text(Vector2(sp.x - hud.font.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x * 0.5, sp.y - 84), tt, WHITE, 12)
+
+## A word over a creature that says why trust dropped.
+func _pops(bc) -> void:
+	for q in bc.pops:
+		var b = bc.sim.blob_by_id(int(q.id))
+		if b == null:
+			continue
+		var sp = hud._screen(Vector3(b.draw_pos.x, b.ground_y + 1.9 * b.r / 0.6 + 0.45, b.draw_pos.y))
+		if sp == null:
+			continue
+		var a: float = clampf(float(q.t) / 0.4, 0.0, 1.0)
+		var tw: float = hud.font.get_string_size(str(q.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		draw_rect(Rect2(sp.x - tw * 0.5 - 6, sp.y - 134, tw + 12, 26), Color(0.35, 0.08, 0.05, 0.85 * a))
+		_text(Vector2(sp.x - tw * 0.5, sp.y - 115), str(q.text), Color(1.0, 0.85, 0.5, a), 18)

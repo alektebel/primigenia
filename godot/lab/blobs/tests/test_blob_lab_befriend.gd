@@ -20,6 +20,12 @@ func run(t) -> void:
 	_copy_greet(t)
 	_copy_bots(t)
 	_copy_lab(t)
+	_gift_basics(t)
+	_gift_fetch_start(t)
+	_gift_zone(t)
+	_gift_offer(t)
+	_gift_coach(t)
+	_gift_bots(t)
 	print("BEFRIEND tables: ", table)
 
 func _tick(sim, ctrl := {}, n := 1) -> void:
@@ -421,6 +427,296 @@ func _copy_lab(t) -> void:
 	lab.free()
 	_clear_dir()
 
+# ---- gift ---------------------------------------------------------------------------------------------------------------------
+
+## A gift arena after one tick (the three fruit lie there); the creature at (0, 7), you at (0, -7) or `at`; `carry` puts the first fruit in your hands; an attempt runs when `start`.
+func _gift(at := Vector2(0, -7), carry := false, start := false, seed_value := 5) -> Dictionary:
+	var a := Bots.arena("gift", seed_value)
+	var sim = a.sim
+	_tick(sim)
+	sim.player.pos = at
+	sim.player.prev_pos = at
+	var bc = sim.bonding
+	if carry:
+		bc.fruits[0].state = "carried"
+		bc.carried = 0
+	if start:
+		bc.start(sim.blobs[1])
+	a["w"] = sim.blobs[1]
+	return a
+
+func _gift_basics(t) -> void:
+	var made := Factory.make()
+	t.eq(made.tuning.get_i("gift.classic"), 0, "gift: the three-step rules are the default (classic 0)")
+	var s = made.registry.get_item("bonds", "gift")
+	t.check(s.line().length() > 40 and s.line().length() <= 170, "gift: one line of text (%d characters)" % s.line().length())
+	t.check(not s.claims(made.sim.bonding, {}, "e"), "gift: E is not taken by the bond in the default rules (it stays the dodge)")
+	var a := _gift()
+	t.eq(a.sim.bonding.fruits.size(), 3, "gift: three fruit lie in the arena")
+	t.check(a.sim.bonding.fruits.all(func(f): return str(f.state) == "ground"), "...on the ground")
+	t.check(a.sim.bonding.food == null, "gift: the old food prop is not there")
+
+func _gift_fetch_start(t) -> void:
+	# 1 Fetch: a left click on a fruit and the blob walks there and carries it
+	var a := _gift()
+	var sim = a.sim
+	var bc = sim.bonding
+	var f: Dictionary = bc.fruits[0]
+	_tick(sim, {"click": {"pos": f.pos, "pick": -2}})
+	t.eq(bc.fetch, 0, "fetch: a click on a fruit sets the errand")
+	var n := 0
+	while bc.carried < 0 and n < 60 * 10:
+		_tick(sim)
+		n += 1
+	t.check(bc.carried == 0 and str(f.state) == "carried", "fetch: the blob walked there and picked it up (%.1f s)" % (float(n) / 60.0))
+	_tick(sim, {}, 30)
+	t.check((f.pos as Vector2).distance_to(sim.player.pos) < 1.2, "fetch: the carried fruit is by your blob")
+	# a click elsewhere is no pick-up
+	a = _gift()
+	sim = a.sim
+	bc = sim.bonding
+	_tick(sim, {"click": {"pos": Vector2(-10, -10), "pick": -2}})
+	_tick(sim, {}, 120)
+	t.check(bc.carried < 0 and bc.fetch < 0, "fetch: walking near nothing picks nothing up")
+	# the second fruit while carrying one: a click on it does nothing
+	a = _gift(Vector2(0, -7), true)
+	sim = a.sim
+	bc = sim.bonding
+	_tick(sim, {"click": {"pos": bc.fruits[1].pos, "pick": -2}})
+	t.check(bc.fetch < 0, "fetch: with a fruit in hand another one is not an errand")
+	# a click on the creature without a fruit: it says to fetch one; with a fruit it starts the attempt at once
+	a = _gift()
+	sim = a.sim
+	bc = sim.bonding
+	_tick(sim, {"click": {"pos": a.w.pos, "pick": -2}}, 3)
+	t.check(bc.att.is_empty() and bc.note.contains("fruit"), "start: clicking the creature with empty hands starts nothing and says to pick up a fruit")
+	a = _gift(Vector2(0, -7), true)
+	sim = a.sim
+	bc = sim.bonding
+	_tick(sim, {"click": {"pos": a.w.pos, "pick": -2}}, 2)
+	t.check(not bc.att.is_empty() and str(bc.att.style) == "gift", "start: clicking the creature with a fruit in hand starts it at once (bond: gift)")
+	# no auto start at 12 m unless you carry food
+	a = _gift(Vector2(0, -1))
+	_tick(a.sim, {}, 30)
+	t.check(a.sim.bonding.att.is_empty(), "start: no auto start within 12 m when your hands are empty")
+	a = _gift(Vector2(0, -1), true)
+	_tick(a.sim, {}, 30)
+	t.check(not a.sim.bonding.att.is_empty(), "start: it starts by itself within 12 m when you carry a fruit")
+	# J still works
+	a = _gift(Vector2(0, -1))
+	t.check(a.sim.bonding.start(), "start: J still starts it")
+
+func _speed_over(sim, ctrl: Dictionary, ticks: int) -> float:
+	var mx := 0.0
+	_tick(sim, ctrl)
+	for i in ticks:
+		_tick(sim)
+		mx = maxf(mx, sim.player.vel.length())
+	return mx
+
+func _gift_zone(t) -> void:
+	# 2 Approach: inside the zone a short click walks (and does not scare), a long one runs (and does)
+	var a := _gift(Vector2(0, -2.5), true, true)
+	var sim = a.sim
+	var bc = sim.bonding
+	var att: Dictionary = bc.att
+	t.check(sim.player.pos.distance_to(a.w.pos) < bc.style().zone_of(bc, att), "zone: you are inside the creature's outer zone")
+	var tr0: float = att.trust
+	var v := _speed_over(sim, {"click": {"pos": sim.player.pos + Vector2(0, 2.0), "pick": -2}}, 60)
+	t.check(v > 1.0 and v <= sim.tuning.get_f("gift.calm_mps"), "zone: a click 2 m ahead walks at %.2f m/s (not over %.1f)" % [v, sim.tuning.get_f("gift.calm_mps")])
+	t.check(float(att.trust) >= tr0 and float(att.fear) < 0.3, "zone: walking does not scare it (trust %d, fear %.2f)" % [int(att.trust), float(att.fear)])
+	a = _gift(Vector2(0, -3.5), true, true)
+	sim = a.sim
+	bc = sim.bonding
+	att = bc.att
+	tr0 = att.trust
+	v = _speed_over(sim, {"click": {"pos": sim.player.pos + Vector2(6.0, 0), "pick": -2}}, 50)
+	t.check(v > sim.tuning.get_f("gift.calm_mps"), "zone: a click 6 m ahead runs at %.2f m/s" % v)
+	t.check(float(att.trust) < tr0 or float(att.fear) > 0.2, "zone: running scares it (trust %d to %d, fear %.2f)" % [int(tr0), int(att.trust), float(att.fear)])
+	t.check(bc.pops.any(func(q): return str(q.text) == "too fast"), "zone: a word over it says why: too fast")
+	# a short click gait applies only inside the zone: far away the blob still sprints
+	a = _gift(Vector2(0, -13.5), true, true)
+	sim = a.sim
+	v = _speed_over(sim, {"click": {"pos": sim.player.pos + Vector2(0, 2.0), "pick": -2}}, 50)
+	var v2 := _speed_over(_gift(Vector2(0, -16), false, false).sim, {"click": {"pos": Vector2(0, -3), "pick": -2}}, 90)
+	t.check(v2 > 4.5, "zone: outside the zone a long click is the normal sprint (%.1f m/s)" % v2)
+	# holding the left button near the blob walks too (the held cursor 1.5 m ahead)
+	a = _gift(Vector2(0, -3.5), true, true)
+	sim = a.sim
+	var vh := 0.0
+	sim.player_ctrl = {"lmb_down": {"pos": sim.player.pos + Vector2(0, 1.5), "pick": -2}, "cursor": sim.player.pos + Vector2(0, 1.5)}
+	sim.step(DT)
+	for i in 80:
+		sim.player_ctrl = {"cursor": sim.player.pos + Vector2(0, 1.5)}
+		sim.step(DT)
+		vh = maxf(vh, sim.player.vel.length())
+	t.check(vh <= sim.tuning.get_f("gift.calm_mps") and vh > 1.0, "zone: holding the button with the cursor near the blob walks (%.2f m/s)" % vh)
+	# a right click (dash) inside the zone always scares it
+	a = _gift(Vector2(0, 0.0), true, true)
+	sim = a.sim
+	bc = sim.bonding
+	att = bc.att
+	bc.add_trust(att, 40.0)
+	tr0 = att.trust
+	_tick(sim, {"rclick": {"pos": sim.player.pos + Vector2(3, 0)}})
+	t.check(float(att.trust) <= tr0 - sim.tuning.get_f("gift.sprint_trust") + 0.5, "zone: a right click inside the zone costs trust (%d to %d)" % [int(tr0), int(att.trust)])
+	_tick(sim, {}, 3)
+	t.eq(a.w.mood, "scared", "zone: ... and it is scared")
+	t.check(bc.pops.any(func(q): return str(q.text) == "a dash scares it"), "zone: ... and says so")
+	t.check(bc.style().meter(bc, att, a.w) > 0.8, "zone: the calm / scared meter is at scared")
+	# a dash outside the zone does not
+	a = _gift(Vector2(0, -16), true, true)
+	sim = a.sim
+	bc = sim.bonding
+	bc.add_trust(bc.att, 20.0)
+	tr0 = bc.att.trust
+	_tick(sim, {"rclick": {"pos": sim.player.pos + Vector2(3, 0)}})
+	t.check(float(bc.att.trust) >= tr0, "zone: a dash far away costs nothing")
+	# too close: standing inside 0.8 x the comfort ring
+	a = _gift(Vector2(0, 4.0), true, true)
+	sim = a.sim
+	bc = sim.bonding
+	bc.add_trust(bc.att, 30.0)
+	tr0 = bc.att.trust
+	a.w.pos = Vector2(0, 7)
+	_tick(sim, {}, 20)
+	t.check(bc.pops.any(func(q): return str(q.text) == "too close"), "zone: a word says too close")
+	# calm in the zone raises trust up to the cap, and no further
+	a = _gift(Vector2(0, -2.5), true, true)
+	sim = a.sim
+	bc = sim.bonding
+	_tick(sim, {}, 60 * 12)
+	t.check(float(bc.att.get("trust", bc.last.get("trust", 0.0))) >= sim.tuning.get_f("gift.eat_trust") and float(bc.att.get("trust", 0.0)) <= sim.tuning.get_f("gift.calm_cap") + 0.1, "zone: standing calm in the zone raises trust to the cap (%d)" % int(bc.att.get("trust", 0.0)))
+
+func _gift_offer(t) -> void:
+	# 3 Offer: a fruit in hand, a click inside the green ring puts it down; the blob does not walk there
+	var a := _gift(Vector2(0, 2.0), true, true)
+	var sim = a.sim
+	var bc = sim.bonding
+	var att: Dictionary = bc.att
+	bc.add_trust(att, 40.0)
+	var w = a.w
+	w.pos = Vector2(0, 7.0)
+	var q := Vector2(0, 4.5)
+	t.check(q.distance_to(w.pos) <= sim.tuning.get_f("gift.place_m") and q.distance_to(sim.player.pos) <= sim.tuning.get_f("gift.reach_m"), "offer: the test spot is in the valid area")
+	var p0: Vector2 = sim.player.pos
+	_tick(sim, {"click": {"pos": q, "pick": -2}})
+	t.check(str(bc.fruits[0].state) == "dropped" and (bc.fruits[0].pos as Vector2).distance_to(q) < 0.01 and bc.carried < 0, "offer: the fruit is put down where you clicked")
+	_tick(sim, {}, 30)
+	t.check(sim.player.pos.distance_to(p0) < 0.3, "offer: the click was used up: your blob did not walk there")
+	# invalid: too far from the creature
+	a = _gift(Vector2(0, 2.0), true, true)
+	sim = a.sim
+	bc = sim.bonding
+	bc.add_trust(bc.att, 40.0)
+	_tick(sim, {"click": {"pos": Vector2(0, -2.0), "pick": -2}})
+	t.eq(str(bc.fruits[0].state), "carried", "offer: a click outside the green ring is just a walk (the fruit stays in your hands)")
+	# invalid: you are too far from the spot
+	a = _gift(Vector2(0, -8.0), true, true)
+	sim = a.sim
+	bc = sim.bonding
+	_tick(sim, {"click": {"pos": Vector2(0, 3.0), "pick": -2}})
+	t.check(str(bc.fruits[0].state) == "carried" and bc.note.contains("closer"), "offer: too far from the spot says to come closer")
+	# no fruit in hand: a click near it is a walk
+	a = _gift(Vector2(0, 2.0), false, true)
+	sim = a.sim
+	_tick(sim, {"click": {"pos": Vector2(0, 4.5), "pick": -2}})
+	t.check(sim.bonding.fruits.all(func(f): return str(f.state) == "ground"), "offer: with empty hands nothing is put down")
+	# back off: while you stand inside the orange ring it does not come; outside it, it eats and trust jumps
+	a = _gift(Vector2(0, 2.0), true, true)
+	sim = a.sim
+	bc = sim.bonding
+	att = bc.att
+	bc.add_trust(att, 40.0)
+	a.w.pos = Vector2(0, 7.0)
+	_tick(sim, {"click": {"pos": Vector2(0, 4.5), "pick": -2}})
+	_tick(sim, {}, 90)
+	t.check(not bool(att.eating) and int(att.gifts) == 0, "back off: standing inside the second ring it does not come")
+	var tr1: float = att.trust
+	n_walk(sim, Vector2(0, -1), 60 * 12)
+	t.check(int(att.gifts) == 1, "back off: once you are out of the ring it comes and eats")
+	t.check(float(att.trust) >= tr1 + sim.tuning.get_f("gift.offer_trust") - 8.0 or bc.att.is_empty(), "back off: trust jumps by the gift (%d to %d)" % [int(tr1), int(att.trust)])
+	# not trusting enough: it will not eat, and a word says so
+	a = _gift(Vector2(0, 2.0), true, true)
+	sim = a.sim
+	bc = sim.bonding
+	att = bc.att
+	a.w.pos = Vector2(0, 7.0)
+	_tick(sim, {"click": {"pos": Vector2(0, 4.5), "pick": -2}})
+	t.check(bc.pops.any(func(q): return str(q.text).begins_with("not yet")), "offer: with too little trust a word says: not yet")
+	n_walk(sim, Vector2(0, -1), 60 * 4)
+	t.eq(int(att.gifts), 0, "offer: ...and it does not eat before it trusts you")
+	# a fruit that was eaten lies in its place again later
+	a = _gift(Vector2(0, -8), false, false)
+	sim = a.sim
+	sim.bonding.fruits[1].state = "eaten"
+	sim.bonding.fruits[1].t = 0.0
+	_tick(sim, {}, int((sim.tuning.get_f("gift.respawn_s") + 1.0) * 60.0))
+	t.eq(str(sim.bonding.fruits[1].state), "ground", "fruit: an eaten one lies in its place again after gift.respawn_s")
+
+func n_run(sim, first: Dictionary, ticks: int) -> void:
+	_tick(sim, first)
+	for i in ticks:
+		_tick(sim)
+
+## Walks slowly in direction `dir` for `ticks`: a short click (2 m) every 25 ticks, the way a calm player moves inside the zone.
+func n_walk(sim, dir: Vector2, ticks: int) -> void:
+	for i in ticks:
+		if i % 25 == 0:
+			_tick(sim, {"click": {"pos": sim.player.pos + dir.normalized() * 2.0, "pick": -2}})
+		else:
+			_tick(sim)
+
+func _gift_coach(t) -> void:
+	var a := _gift()
+	var sim = a.sim
+	var bc = sim.bonding
+	var s = bc.style()
+	t.eq(int(s.coach(bc, {}, a.w).step), 1, "coach: empty hands: step 1")
+	t.check(str(s.coach(bc, {}, a.w).line).begins_with("1"), "coach: the line says 1 and to pick up a fruit")
+	a = _gift(Vector2(0, -7), true)
+	bc = a.sim.bonding
+	s = bc.style()
+	t.eq(int(s.coach(bc, {}, a.w).step), 2, "coach: a fruit in hand, no attempt: step 2")
+	a = _gift(Vector2(0, -3.0), true, true)
+	bc = a.sim.bonding
+	s = bc.style()
+	t.eq(int(s.coach(bc, bc.att, a.w).step), 2, "coach: approaching, trust too low: still step 2")
+	bc.add_trust(bc.att, 35.0)
+	a.sim.player.pos = Vector2(0, 2.0)
+	t.eq(int(s.coach(bc, bc.att, a.w).step), 3, "coach: close enough and calm enough: step 3, put it down")
+	bc.fruits[0].state = "dropped"
+	bc.fruits[0].pos = Vector2(0, 4.5)
+	bc.carried = -1
+	t.check(int(s.coach(bc, bc.att, a.w).step) == 3 and str(s.coach(bc, bc.att, a.w).line).contains("Step back"), "coach: the fruit is down: step 3, step back")
+	# the HUD draws the three step boxes
+	var fake := FakeHud.new()
+	s.draw(fake, bc, bc.att, a.w)
+	t.check(fake.rects >= 4 and fake.texts >= 4, "coach: the panel draws the 1-2-3 boxes and the lines (%d rects, %d texts)" % [fake.rects, fake.texts])
+
+func _gift_bots(t) -> void:
+	var rows := {}
+	for mode in ["calm", "rusher", "idle"]:
+		var wins := 0
+		var secs := 0.0
+		var gifts := 0
+		var n := 6
+		for s in n:
+			var a := Bots.arena("gift", 200 + s)
+			var r := Bots.gift(a.sim, mode, 240.0)
+			if r.bonded:
+				wins += 1
+			secs += float(r.seconds)
+		rows[mode] = {"bonded_pct": int(100.0 * float(wins) / float(n)), "seconds": snappedf(secs / float(n), 0.1), "n": n}
+	table["gift"] = rows
+	t.check(rows.calm.bonded_pct == 100 and rows.calm.seconds >= 25.0 and rows.calm.seconds <= 60.0, "gift bots: the calm bot bonds every time in 25-60 s (%s)" % str(rows.calm))
+	t.eq(rows.rusher.bonded_pct, 0, "gift bots: the rusher never bonds")
+	t.eq(rows.idle.bonded_pct, 0, "gift bots: the idle bot never bonds")
+	var a2 := Bots.arena("gift", 211)
+	var r2 := Bots.gift(a2.sim, "calm", 240.0)
+	t.check(r2.bonded and int(a2.sim.bonding.last.get("misses", 0)) == 0 and str(r2.outcome.bond) == "gift", "gift: the three steps with simulated clicks bond (bond: gift)")
+	t.eq(a2.sim.bonding.fruits.filter(func(f): return str(f.state) == "eaten" or float(f.t) > 0.0).size() >= 1, true, "gift: it ate the fruit that were put down")
+
 class FakeHud:
 	extends RefCounted
 	const WHITE := Color(1, 1, 1)
@@ -428,11 +724,15 @@ class FakeHud:
 	var size := Vector2(1280, 720)
 	var lines := 0
 	var icons := 0
+	var rects := 0
+	var texts := 0
 	func draw_rect(_r, _c, _f = true, _w = -1.0) -> void:
-		pass
+		rects += 1
+	func _wrap(text: String, _fs: int, _w: float) -> Array:
+		return [text]
 	func draw_line(_a, _b, _c, _w = 1.0) -> void:
 		lines += 1
 	func _text(_p, _s, _c = WHITE, _fs = 15) -> void:
-		pass
+		texts += 1
 	func bar(_r, _f, _c, _m = -1.0) -> void:
 		pass

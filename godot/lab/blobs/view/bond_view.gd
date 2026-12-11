@@ -10,6 +10,7 @@ var lab
 var rings := {}                  # blob id -> MeshInstance3D
 var comfort: MeshInstance3D
 var food: MeshInstance3D
+var fruit_nodes: Array = []      # the gift fruit (default rules): a glowing sphere each
 
 func build(l) -> void:
 	lab = l
@@ -62,7 +63,7 @@ func sync() -> void:
 			rings[id].queue_free()
 			rings.erase(id)
 	comfort.visible = false
-	if bc.style_id == "gift" and not bc.att.is_empty():
+	if bc.style_id == "gift" and not bc.att.is_empty() and sim.tuning.get_i("gift.classic") == 1:
 		var w = sim.blob_by_id(int(bc.att.wild))
 		var s = bc.style()
 		if w != null and s != null:
@@ -70,6 +71,29 @@ func sync() -> void:
 			comfort.visible = true
 			comfort.scale = Vector3(cf, 1.0, cf)
 			comfort.position = Vector3(w.draw_pos.x, Arena.ground_y(w.draw_pos.x, w.draw_pos.y) + 0.12, w.draw_pos.y)
+	for i in bc.fruits.size() if bc.style_id == "gift" else 0:
+		while fruit_nodes.size() <= i:
+			var fm := MeshInstance3D.new()
+			var fs := SphereMesh.new()
+			fs.radius = 0.3
+			fs.height = 0.6
+			fm.mesh = fs
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(1.0, 0.55, 0.15)
+			mat.emission_enabled = true
+			mat.emission = Color(0.9, 0.4, 0.05)
+			mat.emission_energy_multiplier = 1.4
+			fm.material_override = mat
+			add_child(fm)
+			fruit_nodes.append(fm)
+		var fr: Dictionary = bc.fruits[i]
+		var fn: MeshInstance3D = fruit_nodes[i]
+		fn.visible = str(fr.state) != "eaten"
+		var fpos: Vector2 = fr.pos
+		fn.position = Vector3(fpos.x, Arena.ground_y(fpos.x, fpos.y) + (1.3 if str(fr.state) == "carried" else 0.34), fpos.y)
+	for i in fruit_nodes.size():
+		if bc.style_id != "gift" or i >= bc.fruits.size():
+			fruit_nodes[i].visible = false
 	food.visible = false
 	if bc.food != null and str(bc.food.state) != "eaten":
 		food.visible = true
