@@ -7,7 +7,7 @@ Planned 2026-12-11 by an Opus agent from reading main bdd005b7, `sim/first-loop-
 - **Click-to-move does not work inside a fight today:** under face-off rules (`fo_move()` in `core/src/combat.c`) backing away stands still. Biggest gap.
 
 ## Base
-Built on the `sim/first-loop-5` line (multi-foe fights, `CP_STAGE_LOCK` 24, `friend_pick`, quest bar, raid, A230). Pointer mode is **opt-in** (a setup flag): with it off every existing golden, band and eval course is unchanged, and the fallback (ship the face-off duel) is one flag away. T1 takes **snapshot 25, `CP_STAGE_VERSION` 9, verb 25 DASH, events 40 OPENED and 41 GAVE_UP**, and reserves every later field once. Old saves will not load (clear message is on the must-fix list).
+Built on the `sim/first-loop-5` line (multi-foe fights, `CP_STAGE_LOCK` 24, `friend_pick`, quest bar, raid, A230). Pointer mode is **opt-in** (a setup flag): with it off every existing golden, band and eval course is unchanged, and the fallback (ship the face-off duel) is one flag away. T1 takes **snapshot 25, `CP_STAGE_VERSION` 9, verb 25 DASH, events 42 OPENED and 43 GAVE_UP** (40 and 41 were already CR-1's), and reserves every later field once. Old saves will not load (clear message is on the must-fix list).
 
 ## Tasks
 C lane is serial (T1 → T2 → T4 → T6 → T7; all touch `combat.c`, `stage_world.c`); Godot lane (T3 → T5) runs beside it.

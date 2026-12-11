@@ -43,7 +43,7 @@ Older, parked: `sim/first-loop-3` (contained in first-loop-5's line), `look/fix-
 - Four creatures have no jaw (arponera, globo, tejedora, trampero); mid wind-up pose rears the head up (not polished, A229).
 
 ## Next free ids
-Events: 40 OPENED and 41 GAVE_UP taken by pointer-1; next free **42**. Stage verb 25 DASH taken. Snapshots: main 23; first-loop-5 **24**; pointer-1 **25**; next free **26**. CP_STAGE_VERSION 6 on main, 8 on first-loop-5, 9 on pointer-1. Terrain version 5.
+Events: 40 FOE_JOINED and 41 FOE_LEFT are CR-1's (on first-loop-5); pointer-1 takes 42 OPENED and 43 GAVE_UP; next free **44**. Stage verb 25 DASH taken. Snapshots: main 23; first-loop-5 **24**; pointer-1 **25**; next free **26**. CP_STAGE_VERSION 6 on main, 8 on first-loop-5, 9 on pointer-1. Terrain version 5.
 
 ## Session gotchas
 - Owner launch (from the branch's worktree): `DISPLAY=:0 __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only godot --path godot --rendering-method forward_plus --rendering-driver vulkan -- <args>`. User dir is `~/.local/share/primigenia/`.
