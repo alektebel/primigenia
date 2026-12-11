@@ -80,6 +80,7 @@ static void escape(void){
         assert(f->ctx_on==0);   /* a wild fighter is not under the stage context: it does not sprint in (CB_CTX_FAR needs ctx_on) */
         const float gap0=gap_to(&w,1);
         float worst=1e9f,foe_top=0;
+        float gap_last=gap0;
         for(int t=0;t<50;t++){
             const float xb=w.player.x,zb=w.player.z,pre=gap_to(&w,1),fx=w.wild[w.active].x,fz=w.wild[w.active].z;
             CpStageInput in=heading(-32767,0,0);stepw(&w,&in);
@@ -87,9 +88,10 @@ static void escape(void){
             const float fv=sqrtf((w.wild[w.active].x-fx)*(w.wild[w.active].x-fx)+(w.wild[w.active].z-fz)*(w.wild[w.active].z-fz))/CB_DT;
             if(w.combat.c[1].move==CB_MOVE_NONE&&fv>foe_top)foe_top=fv;
             if(pre>CB_PT_REACH_M){const float r=v/fmaxf(cp_combat_chase_speed(&w.combat.c[1]),1e-3f);if(r<worst)worst=r;assert(v>=CB_PT_ESCAPE_K*cp_combat_chase_speed(&w.combat.c[1])*.999f);}
-            assert(w.active>=0);
+            if(w.active<0){assert(w.outcome==CP_STAGE_FLED);break;}   /* pointer-4: the foe gives up after 4 s and the runner's gap passes the lock range: the fight ends as a flight, the escape worked */
+            gap_last=gap_to(&w,1);
         }
-        const float gap1=gap_to(&w,1);
+        const float gap1=gap_last;
         printf("    5 s of heading away: gap %.2f -> %.2f m, slowest player/chase ratio outside reach %.3f, foe's top speed outside an attack %.2f m/s\n",gap0,gap1,worst,foe_top);
         assert(gap1>gap0+5.f&&worst>=CB_PT_ESCAPE_K*.999f);
     }
@@ -202,11 +204,11 @@ static void reserved(void){
         if(!pt)assert(rc==CP_STAGE_ERR_DASH_RESERVED&&w.order.verb==CP_STAGE_ATTACK&&!w.combat.c[0].pt_on);   /* flag off: refused in a fight, the fight's standing order is untouched */
         else assert(rc==0&&w.order.verb==CP_STAGE_ATTACK);                                                     /* flag on: accepted, and still the standing order is untouched */
         for(int t=0;t<400&&w.active>=0;t++){CpStageInput in=t%90<50?bite(w.active+1,pt?8:0):heading(-32767,0,0);stepw(&w,&in);}
-        assert(evc[42]==0&&evc[43]==0&&evc[40]>=1);   /* the CR-1 joins (40) do fire; 42 and 43 never */
+        assert(evc[40]>=1&&(pt||(evc[42]==0&&evc[43]==0)));   /* the CR-1 joins (40) do fire; 42 and 43 only with the flag on (pointer-4 emits them), never with it off */
     }
     mk(&w,1,ESPINODO,40.f,1,0,9);   /* pointer on, a foe far away: still no fight */
     {CpStageInput d={0};d.verb=CP_STAGE_DASH;d.hx=1;assert(w.active<0&&cp_stage_order(&w,&d)==CP_STAGE_ERR_DASH_RESERVED);}
-    PASS("verb 25 is refused with dash_reserved without the pointer flag or outside a fight (kept name: the code now means 'the dash needs pointer mode and a fight'); events 42 and 43 never fire");
+    PASS("verb 25 is refused with dash_reserved without the pointer flag or outside a fight (kept name: the code now means 'the dash needs pointer mode and a fight'); events 42 and 43 never fire with the flag off");
 }
 
 /* 6. replay and snapshot with the flag on; the flag off leaves every pointer field zero */
@@ -544,6 +546,85 @@ static void dash_replay(void){
     }
     PASS("dash: a snapshot taken in the middle of a dash restores and replays to the same hashes (no snapshot change)");
 }
+
+/* ---- pointer-4 item 1: the opening --------------------------------------------------------------------------------------------------------------------------------------------------- */
+/* A foe (species `sp`, hp high) a few metres away; the player waits in its reach until a bite wind-up starts with the player in the wedge (w.pt.wedge), then does `how`: 0 runs away, 1 dashes
+ * away, 2 stays. Returns the ticks run; fills the tick the event 42 fired (-1 none), the foe's open_t right after it, its phase and plen right after, and the wedge seen. */
+typedef struct { int wedge_tick,ev_tick,open_after,phase_after,plen_after,move_after,n42,hp_taken; } OpenRun;
+static OpenRun opening_run(int sp,uint32_t seed,int how,int ticks){
+    OpenRun r={-1,-1,0,0,0,0,0,0};
+    mk(&w,1,sp,3.2f,1,0,seed);engage(&w,1,0);
+    for(int t=0;t<ticks&&w.active>=0;t++){
+        CpStageInput in=wait_();
+        if(r.wedge_tick>=0&&how==0)in=heading(-32767,0,0);
+        if(r.wedge_tick>=0&&how==1)in=dashin(-32767,0,3);
+        const int before=evc[42];
+        stepw(&w,&in);
+        if(r.wedge_tick<0&&w.pt.wedge[0]==1){r.wedge_tick=t;}
+        if(evc[42]>before&&r.ev_tick<0){r.ev_tick=t;r.open_after=w.pt.open_t[0];r.phase_after=w.combat.c[1].phase;r.plen_after=w.combat.c[1].plen;r.move_after=w.combat.c[1].move;}
+        if(r.wedge_tick>=0&&how==2&&t>r.wedge_tick+20)break;
+    }
+    r.n42=evc[42];
+    return r;
+}
+static void opening(void){
+    int found=0;
+    for(uint32_t seed=1;seed<40&&found<3;seed++){
+        const OpenRun a=opening_run(ESPINODO,seed,0,80);
+        if(a.wedge_tick<0)continue;
+        found++;
+        printf("  seed %u: wedge at tick %d, event 42 at %d (%d times), open %d, foe phase %d move %d plen %d after it\n",seed,a.wedge_tick,a.ev_tick,a.n42,a.open_after,a.phase_after,a.move_after,a.plen_after);
+        assert(a.ev_tick>a.wedge_tick&&a.n42==1&&a.open_after==CP_PT_OPEN_TICKS&&a.move_after==CB_MOVE_NONE&&a.phase_after==CB_PH_RECOVERY&&a.plen_after==CP_PT_OPEN_STAGGER);
+        {   /* the same, by a dash out of the wedge */
+            const OpenRun d=opening_run(ESPINODO,seed,1,80);
+            assert(d.wedge_tick==a.wedge_tick&&d.n42==1&&d.open_after==CP_PT_OPEN_TICKS);
+        }
+        {   /* it stayed: the bite lands (or not), no opening */
+            const OpenRun s2=opening_run(ESPINODO,seed,2,80);
+            assert(s2.wedge_tick==a.wedge_tick&&s2.n42==0);
+        }
+    }
+    assert(found>=3);
+    PASS("opening: the player inside the wedge at wind-up start who walks out (or dashes out) opens the foe 12 ticks and staggers it 5 once; one who stays gets none");
+    /* never inside: a runner that keeps running is never in a wedge, so no foe opens and the wedge flag never sets */
+    for(uint32_t seed=1;seed<6;seed++){
+        mk(&w,1,ESPINODO,9.f,1,0,seed);engage(&w,1,0);
+        for(int t=0;t<120&&w.active>=0;t++){CpStageInput in=heading(-32767,0,0);stepw(&w,&in);assert(w.pt.wedge[0]==0&&w.pt.open_t[0]==0);}
+        assert(evc[42]==0);
+    }
+    PASS("opening: a player who was never inside a wedge opens nobody");
+}
+/* the hit on an open foe: x2 and it clears; it runs out at 12 untouched. Two identical worlds, in one the foe is held open by hand (the same hit variance draw, so the ratio is exact). */
+static CpStageWorld w3;
+static void opening_hit(void){
+    float taken[2],after_hp[2];
+    int T=-1;   /* the step of the first hit in the plain world */
+    for(int ob=0;ob<2;ob++){
+        CpStageWorld *x=ob?&w3:&w2;
+        mk(x,1,ESPINODO,3.2f,1,0,5);engage(x,1,8);                            /* repeat flag: the auto-bite */
+        const float hp0=x->combat.c[1].hp;
+        int t=0;
+        for(;t<80&&x->combat.c[1].hp>=hp0;t++){
+            if(ob&&t==T-3)x->pt.open_t[0]=CP_PT_OPEN_TICKS;                   /* held open three ticks before the plain world's first hit */
+            cp_stage_step(x,NULL);
+        }
+        if(!ob)T=t-1;
+        taken[ob]=hp0-x->combat.c[1].hp;after_hp[ob]=(float)x->pt.open_t[0];
+        printf("  open %d: first hit took %.3f hp at step %d, open_t now %.0f\n",ob,taken[ob],t-1,after_hp[ob]);
+    }
+    assert(taken[0]>0&&fabsf(taken[1]/taken[0]-CB_PT_OPEN_K)<1e-3f&&after_hp[1]==0);
+    PASS("opening: the next player hit on an open foe does x2 and clears the opening");
+    /* it expires untouched at 12: the player keeps away (no hit), then bites: plain damage */
+    mk(&w2,1,ESPINODO,9.f,1,0,5);engage(&w2,1,8);
+    w2.pt.open_t[0]=CP_PT_OPEN_TICKS;
+    int left=CP_PT_OPEN_TICKS;
+    for(int t=0;t<CP_PT_OPEN_TICKS;t++){
+        assert(w2.pt.open_t[0]==left);
+        CpStageInput in=heading(-32767,0,0);cp_stage_step(&w2,&in);left--;
+    }
+    assert(w2.pt.open_t[0]==0);
+    PASS("opening: untouched, the opening runs out after exactly 12 ticks");
+}
 int main(void){setvbuf(stdout,NULL,_IONBF,0);
     free_move();
     escape();
@@ -560,6 +641,8 @@ int main(void){setvbuf(stdout,NULL,_IONBF,0);
     dash_order_interplay();
     dash_sea();
     dash_replay();
+    opening();
+    opening_hit();
     printf("test_pointer: all passed\n");
     return 0;
 }

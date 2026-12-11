@@ -379,6 +379,8 @@ float cp_combat_dash_damage(int level);
 int   cp_combat_dash_ticks(int level);
 int   cp_combat_pt_dashing(const CpCombatCreature *c);         /* 1 while the dash has ticks left */
 int   cp_combat_pt_invuln(const CpCombatCreature *c);          /* ticks of the unhittable start left (0 outside a dash) */
+/* A232 pointer-4 (escape and hit weight): every number is a lab starting value in 10 Hz ticks, tests/test_pointer.c checks it. The opening hit does x CB_PT_OPEN_K. */
+#define CB_PT_OPEN_K       2.0f
 /* the chase speed of a fighter in m/s (what a foe closes at): its run gait x slow, x the stage sprint when it runs in under the stage context */
 float cp_combat_chase_speed(const CpCombatCreature *c);
 
@@ -524,6 +526,9 @@ int      cp_combat_flee(CpCombatWorld *w, int id, int target);
 int      cp_combat_idle(CpCombatWorld *w, int id);
 /* Advance one tick; returns the state hash after it. */
 uint64_t cp_combat_step(CpCombatWorld *w);
+uint64_t cp_combat_step_pt(CpCombatWorld *w, uint32_t open);   /* cp_combat_step with the foes held open (one bit per combat index): the pointer player's hit on one does x CB_PT_OPEN_K and counts as heavy (item 2) */
+void cp_combat_pt_stagger(CpCombatWorld *w, int id, int ticks); /* cancel `id`'s move and stagger it `ticks` (the stage's opening) */
+
 /* FNV-1a 64 over the canonical serialisation of the state. */
 uint64_t cp_combat_hash(const CpCombatWorld *w);
 

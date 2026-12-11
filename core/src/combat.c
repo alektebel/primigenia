@@ -997,6 +997,11 @@ static float foe_bite_k(const CpCombatWorld *w, const CpCombatCreature *c, int m
 }
 
 /* A232 heavy bite (pointer mode): hold level 0..CB_PT_HEAVY_MAX. Damage x (6 + level) / 6 (x2 at level 6), recovery + (level + 1) / 3 ticks (3 -> 5). Starting values, tests/test_pointer.c. */
+void cp_combat_pt_stagger(CpCombatWorld *w, int id, int ticks)   /* A232 pointer-4: the stage staggers a foe (an opening, a heavy hit); cancels its move */
+{
+    if (id < 0 || id >= w->n || !w->c[id].alive) return;
+    stagger(&w->c[id], ticks);
+}
 float cp_combat_heavy_dmg_k(int level) { return (float)(CB_PT_HEAVY_MAX + pt_level(level)) / (float)CB_PT_HEAVY_MAX; }
 int cp_combat_heavy_recovery(int level) { return level <= 0 ? 0 : (pt_level(level) + 1) / 3; }
 static float heavy_k(const CpCombatCreature *c, int move) { return (c->pt_mlvl && move == CB_BITE) ? cp_combat_heavy_dmg_k(c->pt_mlvl) : 1.0f; }
@@ -1740,7 +1745,10 @@ static float momentum(const CpCombatCreature *a, const Hit *h)
     return 1.0f + CB_MOM_DMG * cb_clampf(m, 0.0f, 1.0f);
 }
 
-static void resolve_hits(CpCombatWorld *w)
+/* A232 pointer-4: the damage factor of an opening hit. `open` has one bit per combat index of a foe the stage holds open; only the pointer-mode player's hits count. */
+static float pt_open_k(const CpCombatCreature *a, int def, uint32_t open) { return (a->pt_on && ((open >> def) & 1u)) ? CB_PT_OPEN_K : 1.0f; }
+
+static void resolve_hits(CpCombatWorld *w, uint32_t open)
 {
     Hit hits[CB_MAX_CREATURES * CB_MAX_CREATURES];
     proj_spawn(w);
@@ -1775,7 +1783,7 @@ static void resolve_hits(CpCombatWorld *w)
         if (test_fixed_variance) var = 1.0f;
 #endif
         if (cp_combat_pt_invuln(d)) { h->status = 0; continue; }   /* A232: the unhittable start of a dash: no damage, no counter rule, no payment; the attacker's move is spent and recovers as usual */
-        float base = move_damage(w, a, h->move) * (h->move == CB_PECK && standing_peck(a) ? CB_PECK_JAB_K : 1.0f) * h->ev.flank * h->ev.height * var * momentum(a, h) * h->k;
+        float base = move_damage(w, a, h->move) * (h->move == CB_PECK && standing_peck(a) ? CB_PECK_JAB_K : 1.0f) * h->ev.flank * h->ev.height * var * momentum(a, h) * h->k * pt_open_k(a, h->def, open);
         h->damage = base;
         float *pool = &stamina[h->def];
         const CpCombatCounter *r = h->ev.rule;
@@ -1888,7 +1896,7 @@ static void resolve_hits(CpCombatWorld *w)
 
 /* A232: one tick of every dashing body (pointer mode). It moves along its direction by len/ticks, hits each living foe its path segment crosses once (the segment against the foe's
  * circle of both radii, the foe where this tick's walking left it), and on its last tick is pushed out of any body it ends inside along the dash direction. */
-static void dash_pass(CpCombatWorld *w)
+static void dash_pass(CpCombatWorld *w, uint32_t open)
 {
     for (int i = 0; i < w->n; i++) {
         CpCombatCreature *c = &w->c[i];
@@ -1907,7 +1915,7 @@ static void dash_pass(CpCombatWorld *w)
             const float qx = ax + sx * t - o->x, qy = ay + sy * t - o->y;
             if (qx * qx + qy * qy > rr * rr) continue;
             c->hit_mask |= (uint8_t)(1u << j);
-            const float dmg = cp_combat_dash_damage(level) * (1.0f - (float)o->mineral * 0.0025f);
+            const float dmg = cp_combat_dash_damage(level) * (1.0f - (float)o->mineral * 0.0025f) * pt_open_k(c, j, open);
             o->hp -= dmg;
             if (o->fo_on) o->hurt_t = 0;
             o->dmg_taken += dmg; o->hits_taken++;
@@ -1940,7 +1948,9 @@ static void dash_pass(CpCombatWorld *w)
     }
 }
 
-uint64_t cp_combat_step(CpCombatWorld *w)
+uint64_t cp_combat_step(CpCombatWorld *w) { return cp_combat_step_pt(w, 0); }
+
+uint64_t cp_combat_step_pt(CpCombatWorld *w, uint32_t open)
 {
     Disp disp[CB_MAX_CREATURES];
     memset(disp, 0, sizeof(disp));
@@ -2018,7 +2028,7 @@ uint64_t cp_combat_step(CpCombatWorld *w)
         c->x = cb_clampf(c->x + disp[i].dx, rad, CB_ARENA_W - rad);
         c->y = cb_clampf(c->y + disp[i].dy, rad, CB_ARENA_H - rad);
     }
-    dash_pass(w);
+    dash_pass(w, open);
     separate(w);
     for (int i = 0; i < w->n; i++) {                       /* derived velocity (not hashed): what the next press and the projectile lead read */
         CpCombatCreature *c = &w->c[i];
@@ -2028,7 +2038,7 @@ uint64_t cp_combat_step(CpCombatWorld *w)
     }
 
     /* 4. hits of this tick, simultaneously */
-    resolve_hits(w);
+    resolve_hits(w, open);
 
     /* 5. end of tick: phases, timers, stamina */
     for (int i = 0; i < w->n; i++) {
