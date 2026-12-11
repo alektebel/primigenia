@@ -349,7 +349,7 @@ static void lt8(void){
     assert(cp_stage_snapshot(&w,snap,cp_stage_snapshot_size())>0);
     const uint64_t before=cp_stage_hash(&w2);uint8_t old=snap[8];
     for(int v=17;v<=20;v++){snap[8]=(uint8_t)v;assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==CP_STAGE_SNAP_ERR_FORMAT);}
-    snap[8]=old;assert(cp_stage_hash(&w2)==before&&CP_STAGE_SNAPSHOT_VERSION==24);
+    snap[8]=old;assert(cp_stage_hash(&w2)==before&&CP_STAGE_SNAPSHOT_VERSION==25);
     free(snap);
     PASS("LT8 save/restore every 50th tick through walk-off, bond, refused recruit, send home and recruit: hashes equal; snapshots 17-20 refused");
 }

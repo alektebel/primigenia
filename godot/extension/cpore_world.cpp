@@ -91,6 +91,7 @@ Dictionary setup_to_dict(const CpStageSetup &s) {
     d["obstacles"] = obstacles;
     d["secrets"] = int(s.secrets); d["start_clock"] = int(s.start_clock);
     if (s.multi) d["multi"] = int(s.multi);   // CR-1: several wild foes in one fight
+    if (s.pointer) d["pointer"] = int(s.pointer);   // A232: the pointer fight (free movement, kept target, auto-bite, heavy bite)
     if (s.n_nests > 0) {
         // FL2: [{kind 0 home / 1 grazer / 2 raider, x, z, hp, leader (wild index or -1), members (wild indices, 0-based as in "wild")}]
         Array nests;
@@ -125,7 +126,7 @@ bool vec2_from(const Variant &v, float &x, float &z) {
 bool setup_from_dict(const Dictionary &d, CpStageSetup &s) {
     static const char *const known[] = {"seed", "terrain_seed", "terrain", "nest", "flat_height",
                                         "water", "player", "player_legs", "wild", "obstacles",
-                                        "secrets", "start_clock", "cave", "nests", "family", "multi"};
+                                        "secrets", "start_clock", "cave", "nests", "family", "multi", "pointer"};
     const Array keys = d.keys();
     for (int i = 0; i < keys.size(); ++i) {
         bool ok = false;
@@ -198,6 +199,7 @@ bool setup_from_dict(const Dictionary &d, CpStageSetup &s) {
     }
     if (d.has("secrets")) { if (!cpore::to_int(d["secrets"], 0, 3, n)) return false; s.secrets = int(n); }
     if (d.has("multi")) { if (!cpore::to_int(d["multi"], 0, 1, n)) return false; s.multi = int(n); }
+    if (d.has("pointer")) { if (!cpore::to_int(d["pointer"], 0, 1, n)) return false; s.pointer = int(n); }
     if (d.has("start_clock")) { if (!cpore::to_int(d["start_clock"], 0, CP_STAGE_DAY_TICKS - 1, n)) return false; s.start_clock = int(n); }
     if (d.has("nests")) {
         if (d["nests"].get_type() != Variant::ARRAY) return false;
@@ -773,6 +775,14 @@ Dictionary CporeWorld::state() const {
             Array cd;
             for (int k = 0; k < CB_MOVE_COUNT; ++k) cd.append(int(c.cd[k]));
             f["cooldowns"] = cd;
+            // A232 pointer mode (zero and false with the flag off): the player's dash charges, ticks to the next charge and ticks it cannot be hit, the kept target and the repeat flag,
+            // the ticks to the next auto-bite and the heavy hold level of the bite that runs; a foe's open ticks (the free heavy hit). Per-fighter keys, the same on every fighter.
+            const bool pt = w.setup.pointer != 0, mine = i == 0;
+            const int wid = f["world_id"];
+            f["charges"] = pt && mine ? w.pt.dash_charges : 0; f["refill"] = pt && mine ? w.pt.dash_refill : 0; f["invulnerable"] = pt && mine ? w.pt.dash_invuln : 0;
+            f["open_ticks"] = pt && wid >= 1 && wid <= CP_STAGE_MAX_WILD ? int(w.pt.open_t[wid - 1]) : 0;
+            f["repeat"] = pt && mine && w.pt.repeat != 0; f["kept_target"] = pt && mine ? w.pt.target : 0;
+            f["bite_cd"] = pt && mine ? w.pt.bite_cd : 0; f["heavy"] = int(c.pt_mlvl); f["pointer"] = c.pt_on != 0;
             fighters.append(f);
         }
     }
