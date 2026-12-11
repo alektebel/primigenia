@@ -866,6 +866,82 @@ static void bump(void){
     assert(staggered[0]==1&&staggered[1]==1);   /* both knocks start above 3 m/s (7.2 and 15) */
     PASS("bump: a body knocked (>= 3 m/s) into another staggers it 3 ticks");
 }
+
+/* ---- pointer-4 runner: a scripted player fights 6 s, then runs ------------------------------------------------------------------------------------------------------------------------- */
+/* the foes of `kind`: 0 Garfio, 1 Espinodo, 2 a raider trio (scout, raider, guard; one group). The player has its real hp and is not a god; the foes outlast the test. Returns 1 if the player is alive
+ * after 6 s of fighting (repeat bite) and 15 s more of running straight away, 0 if it died. */
+#ifndef RUNNER_TRIO_HP
+#define RUNNER_TRIO_HP 400
+#endif
+static int runner(int kind,uint32_t seed,int *outcome){
+    CpStageSetup su;
+    cp_stage_setup_default(&su,seed);
+    su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.pointer=1;
+    if(kind==2)su.player.hp=RUNNER_TRIO_HP;   /* three raiders kill the default 100 hp player in about 3 s, before the 6 s of fighting are over: the trio is tested with a player that lives to run */
+    const int n=kind==2?3:1;su.n=n;su.multi=kind==2;
+    for(int i=0;i<n;i++){su.wild[i]=spawn(kind==0?GARFIO:kind==1?ESPINODO:RAIDER+i,4.5f+1.6f*(float)i,(float)i*1.4f);su.group[i]=(uint8_t)(kind==2);}
+    assert(cp_stage_reset(&w,&su)==0);
+    w.grace_until=1;evseen=0;memset(evc,0,sizeof evc);
+    CpStageInput in=bite(1,8);
+    int t=0;
+    for(;t<80&&w.active<0;t++)stepw(&w,t?NULL:&in);
+    if(w.active<0)return 1;   /* no fight began: nothing to survive */
+    const uint32_t fight_t0=w.tick;
+    int alive=1;
+    for(;w.tick<fight_t0+60+150;){
+        CpStageInput x=w.tick<fight_t0+60?bite(w.active+1,8):heading(-32767,0,0);
+        if(w.tick>=fight_t0+60&&w.active<0)break;   /* the fight ended: fled (or dead) */
+        if(w.tick<fight_t0+60&&w.active<0)break;
+        stepw(&w,&x);
+        if(w.player.hp<=0||w.outcome==CP_STAGE_DEATH){alive=0;break;}
+    }
+    *outcome=w.outcome;
+    return alive&&w.outcome!=CP_STAGE_DEATH;
+}
+static void runner_survival(void){
+    static const char *const name[3]={"Garfio","Espinodo","raider trio"};
+    for(int k=0;k<3;k++){
+        int ok=0,fled=0,died=0;
+        for(uint32_t seed=1;seed<=20;seed++){
+            int oc=0;const int r=runner(k,seed,&oc);
+            ok+=r;if(oc==CP_STAGE_FLED)fled++;if(!r)died++;
+        }
+        printf("  runner vs %s: survived %d of 20 seeds (%d fights ended as a flight, %d deaths)\n",name[k],ok,fled,died);
+        assert(ok>=16);
+    }
+    PASS("runner: a scripted player that fights 6 s then runs survives the next 15 s against Garfio, Espinodo and a raider trio in at least 80 % of 20 seeds each");
+}
+
+/* ---- pointer-4 replay: a snapshot taken while the new clocks run restores and replays to the same hashes ---------------------------------------------------------------------------------- */
+static CpStageInput script_in(uint32_t t){return t<70?(t==0?bite(1,8):wait_()):(t<200?heading(-32767,0,0):(t<260?wait_():bite(1,8)));}
+static void clocks_replay(void){
+    static uint64_t h[500];static uint8_t snap[1<<20];
+    int cases=0;
+    for(uint32_t seed=1;seed<=6;seed++){
+        mk(&w,3,ESPINODO,5.f,1,1,seed);w.debug_flags=0;w.setup.player.hp=100000;
+        for(int i=0;i<3;i++)w.wild[i].profile.hp=100000;
+        const CpStageSetup su=w.setup;
+        uint32_t snap_t=0;size_t snap_len=0;int which=0;
+        for(uint32_t t=0;t<500;t++){
+            CpStageInput in=script_in(t);
+            h[t]=cp_stage_step(&w,&in);
+            if(!snap_len&&w.active>=0){
+                int clock=0;
+                for(int k=0;k<CP_STAGE_MAX_WILD;k++)clock|=(w.pt.giveup_t[k]>0?1:0)|(w.pt.open_t[k]>0?2:0)|(w.pt.repo_t[k]>0?4:0)|(w.pt.chase_t[k]>0?8:0);
+                if(clock&(1|2)){const int r=cp_stage_snapshot(&w,snap,sizeof snap);assert(r>0);snap_len=(size_t)r;snap_t=t;which=clock;}
+            }
+        }
+        if(!snap_len)continue;
+        CpStageWorld *y=&w2;memset(y,0,sizeof *y);
+        assert(cp_stage_restore(y,snap,snap_len,NULL)==CP_STAGE_SNAP_OK&&y->hash==h[snap_t]);
+        for(uint32_t t=snap_t+1;t<500;t++){CpStageInput in=script_in(t);assert(cp_stage_step(y,&in)==h[t]);}
+        cases++;
+        printf("  seed %u: snapshot at tick %u with clocks (give-up/open/reposition/chase bits %d), replay identical to tick 500\n",seed,snap_t,which);
+        (void)su;
+    }
+    assert(cases>=3);
+    PASS("pointer-4: a snapshot taken while the give-up, opening, reposition or chase clocks run restores and replays to the same hashes");
+}
 int main(void){setvbuf(stdout,NULL,_IONBF,0);
     free_move();
     escape();
@@ -891,6 +967,8 @@ int main(void){setvbuf(stdout,NULL,_IONBF,0);
     soft_push();
     reposition();
     bump();
+    runner_survival();
+    clocks_replay();
     printf("test_pointer: all passed\n");
     return 0;
 }

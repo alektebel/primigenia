@@ -264,8 +264,8 @@ enum { CP_STAGE_EV_HIT=1, CP_STAGE_EV_KILL, CP_STAGE_EV_DEATH, CP_STAGE_EV_RESPA
        CP_STAGE_EV_SONG,
        CP_STAGE_EV_FOE_JOINED,    /* numeric id 40 (CR-1): by = the foe's world id, target = the active foe's, move = its group, value 0 joined with its group / 1 on its own aggression, x/z = where */
        CP_STAGE_EV_FOE_LEFT,      /* numeric id 41: by = the foe, target = the active foe, move = CP_FOE_LEFT_* (0 died, 1 hp, 2 rout, 3 far, 4 ward gone), value = its hp, x/z = where */
-       CP_STAGE_EV_OPENED,        /* numeric id 42, RESERVED (pointer-1): a foe was opened by a hit (the brief asked for 40, which CR-1 already uses for FOE_JOINED); never emitted yet */
-       CP_STAGE_EV_GAVE_UP };     /* numeric id 43, RESERVED (pointer-1): a foe gave up the chase (the brief asked for 41); never emitted yet */
+       CP_STAGE_EV_OPENED,        /* numeric id 42 (pointer-4, pointer mode only): a foe's strike found nobody although the player was in its wedge when it began: by = the foe's world id, target 0, value = CP_PT_OPEN_TICKS, x z = where the foe stands (world m); it is staggered and open to the x2 heavy hit */
+       CP_STAGE_EV_GAVE_UP };     /* numeric id 43 (pointer-4, pointer mode only): a foe gave up the chase after CP_PT_GIVEUP_AT counted ticks: by = the foe's world id, target 0, value = CP_PT_GIVEUP_TICKS, x z = where the foe stands */
 /* former line of CP_STAGE_EV_SONG: */        /* numeric id 39 (loop lab): by = target = the singer's id; move 0 phrase start (value = lanes packed 4 bits each, x = beat ms, z = phrase number), 1 note judged (value = judgement*16 + lane, 1 Perfect 2 Good 3 Miss, x = error in ms or -1, z = trust), 2 walk-off, 3 scare (value = trust, x = trust lost), 4 song mode (value 1 on) */
 
 enum { CP_STAGE_BLOCK_NONE, CP_STAGE_BLOCK_CLIFF, CP_STAGE_BLOCK_WATER, CP_STAGE_BLOCK_EDGE,

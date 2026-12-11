@@ -3541,6 +3541,8 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
                 case CP_STAGE_EV_FRIEND_JOINED:ADD("%s{\"tick\":%u,\"type\":\"friend_joined\",\"by\":%d,\"target\":%d,\"slot\":%d}",sep,e->tick,e->by,e->target,e->move);break;
                 case CP_STAGE_EV_FRIEND_LEFT:ADD("%s{\"tick\":%u,\"type\":\"friend_left\",\"by\":%d,\"target\":%d,\"reason\":%d,\"hp\":%.3f}",sep,e->tick,e->by,e->target,e->move,e->value);break;
                 case CP_STAGE_EV_FLED:ADD("%s{\"tick\":%u,\"type\":\"fled\",\"by\":%d,\"target\":%d}",sep,e->tick,e->by,e->target);break;
+                case CP_STAGE_EV_OPENED:ADD("%s{\"tick\":%u,\"type\":\"opened\",\"by\":%d,\"target\":%d,\"ticks\":%d,\"x\":%.3f,\"z\":%.3f}",sep,e->tick,e->by,e->target,(int)e->value,e->x,e->z);break;
+                case CP_STAGE_EV_GAVE_UP:ADD("%s{\"tick\":%u,\"type\":\"gave_up\",\"by\":%d,\"target\":%d,\"ticks\":%d,\"x\":%.3f,\"z\":%.3f}",sep,e->tick,e->by,e->target,(int)e->value,e->x,e->z);break;
                 case CP_STAGE_EV_PATH_FAILED:ADD("%s{\"tick\":%u,\"type\":\"path_failed\",\"x\":%.3f,\"z\":%.3f,\"reason\":\"%s\"}",sep,e->tick,e->x,e->z,block_name((int)e->value));break;
                 default:{
                     char eb[640];
