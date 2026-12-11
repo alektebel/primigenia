@@ -4,9 +4,12 @@ extends Node3D
 #   - a charge ring that grows on the foe while the left button is held (heavy bite), brighter at level 6,
 #   - two dash pips as two arcs on the ground ring around the player (they read at the low camera) that fill with `charges`, the next one growing with `refill` (ticks to the next charge),
 #   - a faint line from the player toward the cursor's ground point while the right button is down, cut at the dash length of the current level.
+# pointer-5 (the fight reads): a wedge on the ground for every foe in a bite wind-up (reach and arc from the move table, filling over the wind-up, bright for the last tick, red
+# when the player is the one inside it) and a gold ring that shrinks over the 12 ticks of an opening.
 # Everything fades with ease-out in 0.15 s and never starts from scale 0 (UI motion rules); nothing animates on a keyboard action.
 
 const PointerFight := preload("res://game/player/pointer_fight.gd")
+const PointerFeel := preload("res://game/player/pointer_feel.gd")
 
 const REFILL_TICKS := 16.0           # one dash charge returns every 16 ticks (pointer-2 starting value)
 const FADE_S := 0.15
@@ -35,6 +38,11 @@ var _charge_a := 0.0
 var _line_a := 0.0
 var _pips_a := 0.0
 var _ground := Callable(Game, "visual_ground")
+var _moves: Array = []
+var _wedges: Dictionary = {}          # foe world id -> {fill: MeshInstance3D, edge: MeshInstance3D, a: float, ring: MeshInstance3D, ring_a: float, life: float, open: int}
+const WEDGE_SEGS := 14
+const DANGER := Color(0.94, 0.50, 0.30)
+const INSIDE := Color(1.0, 0.22, 0.16)
 
 func _ready() -> void:
 	_target_ring = _make_mesh(COPPER)
@@ -143,6 +151,7 @@ func update(dt: float, island: Node3D, ui) -> void:
 	if kp != null:
 		_strip(_target_ring, _ring(kp, _radius(st, kept) + 0.55), 0.09)
 	_set_alpha(_target_ring, _target_a, COPPER)
+	_update_foes(dt, island, st, fighter, fight)
 	# charge ring on the foe under the held left button: from half the target ring's size up to a little past it
 	# the ring is on while the core says it is holding the bite (`charging`, pointer-4), else while the held press is past a tap (a press on a foe that was not the kept one)
 	var cf: int = pf.foe_id
@@ -227,3 +236,100 @@ static func arc_points(centre: Vector3, r: float, mid: float, half: float, n: in
 		var a := mid - half + 2.0 * half * float(k) / float(n)
 		pts.append(Vector3(centre.x + sin(a) * r, 0.0, centre.z + cos(a) * r))
 	return pts
+
+
+## A triangle fan on the ground: the wedge's filled part (origin + the arc points, `lift` m over the terrain).
+func _fan(mesh: MeshInstance3D, pts: PackedVector2Array, lift: float, full: bool) -> void:
+	var im: ImmediateMesh = mesh.mesh
+	im.clear_surfaces()
+	if pts.size() < 3:
+		return
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var c := pts[0] if not full else Vector2.ZERO
+	if full:
+		for q in pts:
+			c += q
+		c /= float(pts.size())
+	var first := 0 if full else 1
+	for i in range(first, pts.size() - 1):
+		for v in [c, pts[i], pts[i + 1]]:
+			im.surface_add_vertex(Vector3(v.x, float(_ground.call(v.x, v.y)) + lift, v.y))
+	im.surface_end()
+
+func _foe_slot(id: int) -> Dictionary:
+	if not _wedges.has(id):
+		_wedges[id] = {"fill": _make_mesh(DANGER), "edge": _make_mesh(DANGER), "ring": _make_mesh(PointerFeel.OPEN_GOLD), "a": 0.0, "ring_a": 0.0, "life": 0.0, "open": 0}
+	return _wedges[id]
+
+## Per foe: the wind-up wedge and the opening ring. All numbers come from the bridge's fighter dictionary (phase, phase_tick, phase_length, move, in_wedge, open_ticks).
+func _update_foes(dt: float, island: Node3D, st: Dictionary, _player_fighter: Dictionary, fight: bool) -> void:
+	if _moves.is_empty():
+		_moves = CporeWorld.moves()
+	var target_r := maxf(_radius(st, 0), 0.5)           # the core measures reach to the target's surface; the bridge gives radius_cm 0 for a default body, so 0.5 m (starting value)
+	var seen := {}
+	if fight:
+		for f in st.get("combat", {}).get("fighters", []):
+			var id := int(f.world_id)
+			if int(f.get("team", 0)) != 1 or id <= 0 or id >= st.entities.size():
+				continue
+			seen[id] = true
+			var slot := _foe_slot(id)
+			# wedge
+			var w := PointerFeel.wedge_of(f, _moves, target_r)
+			var edge: MeshInstance3D = slot.edge
+			var fill: MeshInstance3D = slot.fill
+			slot.a = approach(float(slot.a), 1.0 if not w.is_empty() else 0.0, dt)
+			if not w.is_empty():
+				var o: Vector2 = w.origin
+				var hp = _foe_pos(island, st, id)
+				if hp != null:
+					o = Vector2((hp as Vector3).x, (hp as Vector3).z)
+				var inside: bool = w.inside
+				var bright: bool = w.bright
+				var base: Color = INSIDE if inside else DANGER
+				var full: bool = float(w.arc) >= TAU - 0.01
+				_strip(edge, _closed(PointerFeel.wedge_points(o, w.face, float(w.reach), float(w.arc), WEDGE_SEGS), full), 0.08, 0.08)
+				_fan(fill, PointerFeel.wedge_points(o, w.face, float(w.reach) * float(w.progress), float(w.arc), WEDGE_SEGS), 0.07, full)
+				_set_alpha(edge, 0.85 * float(slot.a), base)
+				_set_alpha(fill, (0.62 if bright else 0.30) * float(slot.a), base.lerp(Color.WHITE, 0.35) if bright else base)
+			else:
+				if slot.a <= 0.01:
+					edge.visible = false
+					fill.visible = false
+				else:
+					_set_alpha(edge, 0.85 * float(slot.a), DANGER)
+					_set_alpha(fill, 0.30 * float(slot.a), DANGER)
+			# opening ring: life counts down from open_ticks x 0.1 s, never above it and never below the previous tick's value
+			var open_ticks := int(f.get("open_ticks", 0))
+			if open_ticks > int(slot.open):
+				slot.life = PointerFeel.open_life(open_ticks)
+			slot.open = open_ticks
+			slot.life = clampf(float(slot.life) - dt, PointerFeel.open_life(open_ticks - 1), PointerFeel.open_life(open_ticks)) if open_ticks > 0 else 0.0
+			var ring: MeshInstance3D = slot.ring
+			slot.ring_a = approach(float(slot.ring_a), 1.0 if open_ticks > 0 else 0.0, dt)
+			if open_ticks > 0 or slot.ring_a > 0.01:
+				var hp2 = _foe_pos(island, st, id)
+				if hp2 != null:
+					_strip(ring, _ring(hp2, (maxf(_radius(st, id), 0.6) + 0.95) * PointerFeel.open_shrink(float(slot.life))), 0.16, 0.14)
+				_set_alpha(ring, 0.95 * float(slot.ring_a), PointerFeel.OPEN_GOLD)
+			else:
+				ring.visible = false
+	for id in _wedges.keys():
+		if not seen.has(id):
+			var slot2: Dictionary = _wedges[id]
+			slot2.a = approach(float(slot2.a), 0.0, dt)
+			slot2.ring_a = approach(float(slot2.ring_a), 0.0, dt)
+			slot2.open = 0
+			slot2.life = 0.0
+			if slot2.a <= 0.01 and slot2.ring_a <= 0.01:
+				for k in ["fill", "edge", "ring"]:
+					(slot2[k] as MeshInstance3D).visible = false
+
+## The outline of a wedge as a strip's points (Vector3, y filled in by _strip): closed back to the first vertex.
+func _closed(pts: PackedVector2Array, full: bool) -> Array:
+	var out: Array = []
+	for q in pts:
+		out.append(Vector3(q.x, 0.0, q.y))
+	if pts.size() > 0:
+		out.append(Vector3(pts[0].x, 0.0, pts[0].y))
+	return out
