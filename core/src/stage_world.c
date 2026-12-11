@@ -1843,10 +1843,13 @@ static void pointer_order(CpStageWorld *w,const CpStageInput *a){
     if(a->verb==CP_STAGE_ATTACK&&a->move==CB_BITE){
         p->repeat=(a->dir&8)!=0;
         p->target=p->repeat?a->target:0;
-        p->heavy=a->dir&7;
-        if(p->heavy>CB_PT_HEAVY_MAX)p->heavy=CB_PT_HEAVY_MAX;
+        const int was_charging=(p->heavy&CP_PT_CHARGING)!=0,charging=(a->dir&CP_PT_CHARGING)!=0;   /* pointer-4: dir bit 4 = the player holds for a heavy bite; the auto-bite pauses until the release order (bit 4 clear) */
+        int lvl=a->dir&7;
+        if(lvl>CB_PT_HEAVY_MAX)lvl=CB_PT_HEAVY_MAX;
+        p->heavy=lvl|(charging?CP_PT_CHARGING:0);
+        if(was_charging&&!charging)p->bite_cd=0;   /* the release bites at once if the target is in reach */
     }
-    else if(w->active>=0&&(a->verb==CP_STAGE_GO||a->verb==CP_STAGE_GO_NEST||a->verb==CP_STAGE_HEADING||a->verb==CP_STAGE_WAIT))return;
+    else if(w->active>=0&&(a->verb==CP_STAGE_GO||a->verb==CP_STAGE_GO_NEST||a->verb==CP_STAGE_HEADING||a->verb==CP_STAGE_WAIT)){if(a->verb!=CP_STAGE_WAIT)p->heavy&=7;return;}   /* a move order clears the charging flag */
     else if(a->verb==CP_STAGE_FLEE||w->active<0){p->repeat=p->target=p->heavy=p->moving=p->bite_cd=0;}
 }
 /* A232 verb 25, the dash of the pointer fight: (hx,hz) = the world heading as CP_STAGE_HEADING, dir = the charge level 0..CB_PT_HEAVY_MAX. Instant, like LOCK: the dash starts in the combat world now and
@@ -1865,6 +1868,7 @@ static int dash_order(CpStageWorld *w,const CpStageInput *a){
     if(rc==CB_PT_DASH_HELPLESS)return CP_STAGE_ERR_STAGGERED;
     if(rc==CB_PT_DASH_BUSY)return CP_STAGE_ERR_BUSY;
     if(rc)return rc==CB_PT_DASH_OFF?CP_STAGE_ERR_DASH_RESERVED:-1;
+    p->heavy&=7;   /* a dash clears the charging flag */
     if(p->dash_charges==CP_PT_DASH_CHARGES)p->dash_refill=CP_PT_DASH_REFILL;   /* the refill clock runs from the first spent charge; a second dash does not restart it */
     p->dash_charges--;
     p->dash_invuln=CB_PT_DASH_INVULN;
@@ -2049,6 +2053,119 @@ static void finish_by(CpStageWorld *w,int outcome,int by){
         memset(pk->threat,0,sizeof pk->threat);
     }
 }
+
+/* --- A232 pointer-4: escape and hit weight (pointer mode only; every number a lab starting value, tests/test_pointer.c) -------------------------------------------------------------
+ * The foe-side clocks live in w->pt (per wild id). Before the combat step the foes' orders are filtered (give-up, reposition) and the open foes are masked for the combat step (their next
+ * hit from the player does x2 and is heavy); after it the events and the foes' phases are read (opening, chase counts, reposition draws). */
+typedef struct { int wid,ci,pre_move,pre_phase; CpStageBot *bot; } PtFoe;
+static int pt_foes(CpStageWorld *w,PtFoe *o){
+    int n=0;
+    if(w->combat.c[1].alive)o[n++]=(PtFoe){w->active,1,0,0,&w->bot};
+    for(int k=1;k<CP_FIGHT_FOES&&w->fight.used;k++){
+        if(w->fight.foe[k]<0||w->fight.mode[k]!=CP_FOE_FIGHTING||w->fight.fci[k]<0||!w->combat.c[w->fight.fci[k]].alive)continue;
+        o[n++]=(PtFoe){w->fight.foe[k],w->fight.fci[k],0,0,&w->fight.bot[k]};
+    }
+    return n;
+}
+static void pt_heading(CpCombatAction *o,int tgt,float ux,float uy,float fwd,float side){
+    const float hx=ux*fwd-uy*side,hy=uy*fwd+ux*side,l=sqrtf(hx*hx+hy*hy);
+    memset(o,0,sizeof *o);o->target=(int8_t)tgt;
+    if(l<1e-6f){o->verb=CB_V_IDLE;return;}
+    o->verb=CB_V_MOVE;o->dir=-1;o->heading_x=(int16_t)(hx/l*32767.f);o->heading_y=(int16_t)(hy/l*32767.f);
+}
+/* The filter of one foe's order. `have` says whether `act` holds an order this tick; returns whether the (possibly replaced) order is to be given. It counts the chase (out of its reach,
+ * moving toward the player, idle) and gives up at CP_PT_GIVEUP_AT; while it holds off (give-up, or the reposition after an attack with the player within CP_PT_REPO_FAR) an idle foe holds
+ * or circles (a strafe at the gap it has: the face-off movement has no backward step) instead of attacking or closing in. */
+static int pt_foe_order(CpStageWorld *w,int wid,int ci,int tgt,CpCombatAction *act,int have){
+    CpStagePointer *p=&w->pt;
+    const CpCombatCreature *c=&w->combat.c[ci],*pl=&w->combat.c[0];
+    if(tgt!=0||!c->alive||!pl->alive)return have;
+    const float dx=pl->x-c->x,dy=pl->y-c->y,d=sqrtf(dx*dx+dy*dy);
+    if(d<1e-4f)return have;
+    const float ux=dx/d,uy=dy/d,gap=d-cp_combat_body_radius(&c->prof)-cp_combat_body_radius(&pl->prof);
+    const int idle=c->phase==CB_PH_IDLE&&!c->stun_t&&!c->fear_t;
+    if(idle&&p->giveup_t[wid]<=0){
+        const int iv=have?act->verb:c->verb;
+        int toward=iv==CB_V_APPROACH||iv==CB_V_ATTACK;
+        if(iv==CB_V_MOVE){
+            const float hx=(float)(have?act->heading_x:c->heading_x)/32767.f,hy=(float)(have?act->heading_y:c->heading_y)/32767.f;
+            toward=(hx*ux+hy*uy)>0.3f;
+        }
+        if(toward){
+            CpCombatPreview pv;
+            cp_combat_preview(&w->combat,ci,iv==CB_V_ATTACK&&have?act->move:CB_BITE,0,&pv);
+            if(!pv.in_reach&&p->chase_t[wid]<CP_PT_GIVEUP_AT)p->chase_t[wid]++;   /* the give-up itself is decided after the step (pt_post), so a hit of this tick still resets the count first */
+        }
+    }
+    if(!idle)return have;
+    const float side=(wid&1)?1.f:-1.f;
+    if(p->giveup_t[wid]>0){
+        if(gap>CB_FO_CIRCLE_GAP+0.7f){memset(act,0,sizeof *act);act->verb=CB_V_IDLE;act->target=(int8_t)tgt;}
+        else pt_heading(act,tgt,ux,uy,0.f,side);   /* the face-off movement drops a backward heading (hold ground) and holds the gap a strafe starts at: it circles where it is */
+        return 1;
+    }
+    if(p->repo_t[wid]>0&&gap<=CP_PT_REPO_FAR){
+        pt_heading(act,tgt,ux,uy,0.f,side);   /* it circles instead of closing in (a backward step is not a face-off move) */
+        return 1;
+    }
+    return have;
+}
+/* the combat-index mask of the foes held open this tick */
+static uint32_t pt_open_mask(const CpStageWorld *w,const PtFoe *f,int n){
+    uint32_t m=0;
+    for(int i=0;i<n;i++)if(w->pt.open_t[f[i].wid]>0)m|=1u<<f[i].ci;
+    return m;
+}
+/* After the combat step: the wedge of a new bite wind-up, the bite that found nobody (the opening), the clocks. `f[i].pre_*` are the foe's move and phase before the step. */
+static void pt_post(CpStageWorld *w,const PtFoe *f,int n){
+    CpStagePointer *p=&w->pt;
+    const CpCombatCreature *pl=&w->combat.c[0];
+    uint32_t seen=0;
+    for(int i=0;i<n;i++){
+        const int wid=f[i].wid,ci=f[i].ci;
+        const CpCombatCreature *c=&w->combat.c[ci];
+        seen|=1u<<wid;
+        int landed=0,got_hit=0;
+        for(int k=0;k<w->combat.n_ev;k++){
+            const CpCombatEvent *ev=&w->combat.ev[k];
+            if(ev->type!=CB_EV_HIT)continue;
+            if(ev->a==ci&&ev->b==0)landed=1;
+            if(ev->a==ci||ev->b==ci)p->chase_t[wid]=0;   /* a hit it lands or takes restarts the chase count */
+            if(ev->a==0&&ev->b==ci)got_hit=1;
+        }
+        if(p->open_t[wid]>0){if(got_hit)p->open_t[wid]=0;else p->open_t[wid]--;}   /* the next player hit spends the opening; it also runs out */
+        if(p->giveup_t[wid]>0)p->giveup_t[wid]--;
+        if(p->repo_t[wid]>0)p->repo_t[wid]--;
+        if(p->chase_t[wid]>=CP_PT_GIVEUP_AT&&p->giveup_t[wid]<=0&&c->alive){   /* the 40th counted tick: it gives up; the clock reads CP_PT_GIVEUP_TICKS after this tick and the hold starts with the next order */
+            p->chase_t[wid]=0;p->giveup_t[wid]=CP_PT_GIVEUP_TICKS;
+            ev_push(w,CP_STAGE_EV_GAVE_UP,wid+1,0,-1,(float)CP_PT_GIVEUP_TICKS,w->arena_x+c->x-20,w->arena_z+c->y-20);
+        }
+        if(landed)p->wedge[wid]=0;
+        const int pre_attack=f[i].pre_move!=CB_MOVE_NONE&&!(CP_COMBAT_MOVES[f[i].pre_move].flags&(CB_F_SELF|CB_F_GUARD));
+        const int post_attack=c->move!=CB_MOVE_NONE&&!(CP_COMBAT_MOVES[c->move].flags&(CB_F_SELF|CB_F_GUARD));
+        if(!c->alive){p->wedge[wid]=0;continue;}
+        /* the wedge: the player is in this melee move's reach and arc when its wind-up begins */
+        if(post_attack&&f[i].pre_phase==CB_PH_IDLE&&c->phase!=CB_PH_IDLE&&c->verb_target==0){
+            CpCombatPreview pv;
+            cp_combat_preview(&w->combat,ci,c->move,0,&pv);
+            p->wedge[wid]=(uint8_t)(!(CP_COMBAT_MOVES[c->move].flags&CB_F_RANGED)&&pv.in_reach&&pv.in_arc);
+        }
+        /* the opening: its strike ended and found nobody although the player was in the wedge when it began */
+        if(p->wedge[wid]&&pre_attack&&f[i].pre_phase==CB_PH_ACTIVE&&(c->move!=f[i].pre_move||c->phase!=CB_PH_ACTIVE)){
+            p->wedge[wid]=0;
+            if(pl->alive&&!got_hit){
+                p->open_t[wid]=CP_PT_OPEN_TICKS;
+                cp_combat_pt_stagger(&w->combat,ci,CP_PT_OPEN_STAGGER);
+                ev_push(w,CP_STAGE_EV_OPENED,wid+1,0,-1,(float)CP_PT_OPEN_TICKS,w->arena_x+c->x-20,w->arena_z+c->y-20);
+            }
+        }
+        else if(!post_attack)p->wedge[wid]=0;
+        /* item 6: an attack that ended on its own (not cancelled into a stagger) leaves the foe moving between attacks for CP_PT_REPO_LO..+CP_PT_REPO_N-1 ticks, drawn from its bot's stream */
+        if(pre_attack&&f[i].pre_phase!=CB_PH_IDLE&&c->move==CB_MOVE_NONE&&c->phase==CB_PH_IDLE&&p->giveup_t[wid]<=0)
+            p->repo_t[wid]=(int16_t)(CP_PT_REPO_LO+cp_rng_int(&f[i].bot->rng,CP_PT_REPO_N));
+    }
+    for(int i=0;i<CP_STAGE_MAX_WILD;i++)if(!(seen>>i&1u)){p->chase_t[i]=p->giveup_t[i]=p->open_t[i]=p->repo_t[i]=0;p->wedge[i]=0;}   /* a foe that is not fighting keeps no clock */
+}
 static void fight(CpStageWorld *w){
     CpStageInput *in=&w->order;
     if(w->pack.used){pack_recruit(w);pack_arrive(w);}   /* A108: companions that came into range or into the arena join now */
@@ -2105,6 +2222,7 @@ static void fight(CpStageWorld *w){
             if(p->dash_refill>0)p->dash_refill--;
             if(p->dash_refill<=0){p->dash_charges++;p->dash_refill=p->dash_charges<CP_PT_DASH_CHARGES?CP_PT_DASH_REFILL:0;}
         }
+        if((p->heavy&CP_PT_CHARGING)&&!w->combat.c[1].alive)p->heavy&=7;   /* the target died: the charge is over */
         const int bite_order=in->verb==CP_STAGE_ATTACK&&in->move==CB_BITE;
         p->moving=in->verb==CP_STAGE_GO||in->verb==CP_STAGE_GO_NEST||in->verb==CP_STAGE_HEADING;
         p->target=p->repeat?w->active+1:0;   /* a lock switch moves the kept target with the lock */
@@ -2112,7 +2230,11 @@ static void fight(CpStageWorld *w){
             pt_bite=1;
             a=(CpCombatAction){0};
             a.target=1;
-            if(p->bite_cd==0){a.verb=CB_V_ATTACK;a.move=CB_BITE;a.hold=(uint8_t)p->heavy;}
+            if(p->heavy&CP_PT_CHARGING){   /* holding for a heavy bite: no bite starts, the player still closes in on the kept target */
+                CpCombatPreview pv;cp_combat_preview(&w->combat,0,CB_BITE,1,&pv);
+                if(!pv.in_reach)a.verb=CB_V_APPROACH;
+            }
+            else if(p->bite_cd==0){a.verb=CB_V_ATTACK;a.move=CB_BITE;a.hold=(uint8_t)(p->heavy&7);}
         }
         if(in->verb==CP_STAGE_ATTACK&&in->move!=CB_BITE)a.hold=(uint8_t)((in->dir&7)==1?1:0);   /* a spit or roar keeps its held-key flag under the pointer encoding */
     }
@@ -2136,7 +2258,10 @@ static void fight(CpStageWorld *w){
         enemy.target=(int8_t)foe;
         w->accepted[1]=1;
     }
-    else w->accepted[1]=bot_decide(&b,&w->combat,1,foe,&enemy);
+    else{
+        w->accepted[1]=bot_decide(&b,&w->combat,1,foe,&enemy);
+        if(w->setup.pointer)w->accepted[1]=pt_foe_order(w,w->active,1,foe,&enemy,w->accepted[1]);   /* A232 pointer-4: give-up and reposition */
+    }
     bot_store(&w->bot,&b);
     if(w->accepted[1]){
         w->accepted[1]=cp_combat_order(&w->combat,1,&enemy)==0;
@@ -2151,7 +2276,9 @@ static void fight(CpStageWorld *w){
         if(faceoff_on(w))cp_combat_fo_lock(&w->combat,fci,tg);
         CpBot fb=bot_load(&w->fight.bot[fk]);
         CpCombatAction fa={0};
-        if(bot_decide(&fb,&w->combat,fci,tg,&fa))cp_combat_order(&w->combat,fci,&fa);
+        int hv=bot_decide(&fb,&w->combat,fci,tg,&fa);
+        if(w->setup.pointer)hv=pt_foe_order(w,w->fight.foe[fk],fci,tg,&fa,hv);
+        if(hv)cp_combat_order(&w->combat,fci,&fa);
         bot_store(&w->fight.bot[fk],&fb);
     }
     /* A108: each companion's own bot decides against the wild creature, from its own RNG stream */
@@ -2170,7 +2297,14 @@ static void fight(CpStageWorld *w){
     if(god)w->combat.c[0].hp=real_hp+1000;
     const int move_before=w->combat.c[0].move,phase_before=w->combat.c[0].phase;
     const int dash_tick=w->setup.pointer&&cp_combat_pt_dashing(&w->combat.c[0]);   /* A232: this tick moves the player along its dash */
-    cp_combat_step(&w->combat);
+    PtFoe ptf[CP_FIGHT_FOES];int ptn=0;uint32_t ptopen=0;
+    if(w->setup.pointer){   /* A232 pointer-4: which foes are open, and what each foe was doing before the step */
+        ptn=pt_foes(w,ptf);
+        for(int i=0;i<ptn;i++){ptf[i].pre_move=w->combat.c[ptf[i].ci].move;ptf[i].pre_phase=w->combat.c[ptf[i].ci].phase;}
+        ptopen=pt_open_mask(w,ptf,ptn);
+    }
+    cp_combat_step_pt(&w->combat,ptopen);
+    if(w->setup.pointer)pt_post(w,ptf,ptn);
     if(w->setup.pointer){w->pt.dash_state=dash_tick;w->pt.dash_invuln=cp_combat_pt_invuln(&w->combat.c[0]);}
     if(w->setup.pointer){const CpCombatCreature *pc=&w->combat.c[0];if(pc->move==CB_BITE&&(move_before!=CB_BITE||phase_before==CB_PH_IDLE)){w->pt.bite_cd=CP_PT_BITE_TICKS;if(pt_bite&&!w->pt.repeat)w->order=(CpStageInput){0};}}   /* a bite began: the next one may begin CP_PT_BITE_TICKS later; a bite order without the repeat flag is spent */
     for(int mv=0;mv<CB_MOVE_COUNT;mv++)w->recipes.cd[mv]=w->combat.c[0].cd[mv]?w->combat.c[0].cd[mv]+1:0;
@@ -2336,8 +2470,9 @@ static void fight(CpStageWorld *w){
         else{
             const float mx=(p->x+qx)*.5f,my=(p->y+qy)*.5f;
             float sx=0,sy=0;
-            if(ab(mx-20)>5.f)sx=floorf(mx-20+.5f);
-            if(ab(my-20)>5.f)sy=floorf(my-20+.5f);
+            const float follow=w->setup.pointer?2.f:5.f;   /* A232 pointer-4: a foe that holds (gave up) lets the runner open a gap fast; the frame keeps the middle close so the runner never meets the arena wall before the lock breaks */
+            if(ab(mx-20)>follow)sx=floorf(mx-20+.5f);
+            if(ab(my-20)>follow)sy=floorf(my-20+.5f);
             if(sx!=0||sy!=0){cp_combat_shift(&w->combat,sx,sy);w->arena_x+=sx;w->arena_z+=sy;}
         }
     }
@@ -3415,6 +3550,8 @@ int cp_stage_observe_v(const CpStageWorld *w,char *out,size_t cap,int version){
                 case CP_STAGE_EV_FRIEND_JOINED:ADD("%s{\"tick\":%u,\"type\":\"friend_joined\",\"by\":%d,\"target\":%d,\"slot\":%d}",sep,e->tick,e->by,e->target,e->move);break;
                 case CP_STAGE_EV_FRIEND_LEFT:ADD("%s{\"tick\":%u,\"type\":\"friend_left\",\"by\":%d,\"target\":%d,\"reason\":%d,\"hp\":%.3f}",sep,e->tick,e->by,e->target,e->move,e->value);break;
                 case CP_STAGE_EV_FLED:ADD("%s{\"tick\":%u,\"type\":\"fled\",\"by\":%d,\"target\":%d}",sep,e->tick,e->by,e->target);break;
+                case CP_STAGE_EV_OPENED:ADD("%s{\"tick\":%u,\"type\":\"opened\",\"by\":%d,\"target\":%d,\"ticks\":%d,\"x\":%.3f,\"z\":%.3f}",sep,e->tick,e->by,e->target,(int)e->value,e->x,e->z);break;
+                case CP_STAGE_EV_GAVE_UP:ADD("%s{\"tick\":%u,\"type\":\"gave_up\",\"by\":%d,\"target\":%d,\"ticks\":%d,\"x\":%.3f,\"z\":%.3f}",sep,e->tick,e->by,e->target,(int)e->value,e->x,e->z);break;
                 case CP_STAGE_EV_PATH_FAILED:ADD("%s{\"tick\":%u,\"type\":\"path_failed\",\"x\":%.3f,\"z\":%.3f,\"reason\":\"%s\"}",sep,e->tick,e->x,e->z,block_name((int)e->value));break;
                 default:{
                     char eb[640];

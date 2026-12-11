@@ -776,12 +776,16 @@ Dictionary CporeWorld::state() const {
             for (int k = 0; k < CB_MOVE_COUNT; ++k) cd.append(int(c.cd[k]));
             f["cooldowns"] = cd;
             // A232 pointer mode (zero and false with the flag off): the player's dash charges, ticks to the next charge and ticks it cannot be hit, the kept target and the repeat flag,
-            // the ticks to the next auto-bite and the heavy hold level of the bite that runs; a foe's open ticks (the free heavy hit). Per-fighter keys, the same on every fighter.
+            // the ticks to the next auto-bite and the heavy hold level of the bite that runs; a foe's open ticks (the free heavy hit), give-up, reposition and chase ticks, in_wedge. Per-fighter keys, the same on every fighter.
             const bool pt = w.setup.pointer != 0, mine = i == 0;
             const int wid = f["world_id"];
             f["charges"] = pt && mine ? w.pt.dash_charges : 0; f["refill"] = pt && mine ? w.pt.dash_refill : 0; f["invulnerable"] = pt && mine ? w.pt.dash_invuln : 0;
             f["open_ticks"] = pt && wid >= 1 && wid <= CP_STAGE_MAX_WILD ? int(w.pt.open_t[wid - 1]) : 0;
-            f["repeat"] = pt && mine && w.pt.repeat != 0; f["kept_target"] = pt && mine ? w.pt.target : 0;
+            // pointer-4: per foe (world id): ticks left of the give-up hold and of the reposition after an attack, ticks counted toward the give-up (0..40), and whether its running bite began with the player inside its wedge
+            { const bool wf = pt && wid >= 1 && wid <= CP_STAGE_MAX_WILD;
+              f["giveup_ticks"] = wf ? int(w.pt.giveup_t[wid - 1]) : 0; f["reposition_ticks"] = wf ? int(w.pt.repo_t[wid - 1]) : 0;
+              f["chase_ticks"] = wf ? int(w.pt.chase_t[wid - 1]) : 0; f["in_wedge"] = wf && w.pt.wedge[wid - 1] != 0; }
+            f["charging"] = pt && mine && (w.pt.heavy & CP_PT_CHARGING) != 0; f["repeat"] = pt && mine && w.pt.repeat != 0; f["kept_target"] = pt && mine ? w.pt.target : 0;
             f["bite_cd"] = pt && mine ? w.pt.bite_cd : 0; f["heavy"] = c.move == CB_BITE ? int(c.pt_mlvl) : 0; f["pointer"] = c.pt_on != 0;   // heavy: the bite that runs (pt_mlvl also carries a dash's level while it runs)
             // pointer-2 (dash): `dashing` = the player's last tick moved along a dash (also the dash's final tick); the tick's path runs from dash_from to dash_to in world metres (the end is where the body
             // stands after the tick; the start is the end minus the metres moved along dash_dir, so a tick cut short by the ground or the arena edge draws its real length); zeros when not dashing.

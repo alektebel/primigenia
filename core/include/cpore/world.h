@@ -264,8 +264,8 @@ enum { CP_STAGE_EV_HIT=1, CP_STAGE_EV_KILL, CP_STAGE_EV_DEATH, CP_STAGE_EV_RESPA
        CP_STAGE_EV_SONG,
        CP_STAGE_EV_FOE_JOINED,    /* numeric id 40 (CR-1): by = the foe's world id, target = the active foe's, move = its group, value 0 joined with its group / 1 on its own aggression, x/z = where */
        CP_STAGE_EV_FOE_LEFT,      /* numeric id 41: by = the foe, target = the active foe, move = CP_FOE_LEFT_* (0 died, 1 hp, 2 rout, 3 far, 4 ward gone), value = its hp, x/z = where */
-       CP_STAGE_EV_OPENED,        /* numeric id 42, RESERVED (pointer-1): a foe was opened by a hit (the brief asked for 40, which CR-1 already uses for FOE_JOINED); never emitted yet */
-       CP_STAGE_EV_GAVE_UP };     /* numeric id 43, RESERVED (pointer-1): a foe gave up the chase (the brief asked for 41); never emitted yet */
+       CP_STAGE_EV_OPENED,        /* numeric id 42 (pointer-4, pointer mode only): a foe's strike found nobody although the player was in its wedge when it began: by = the foe's world id, target 0, value = CP_PT_OPEN_TICKS, x z = where the foe stands (world m); it is staggered and open to the x2 heavy hit */
+       CP_STAGE_EV_GAVE_UP };     /* numeric id 43 (pointer-4, pointer mode only): a foe gave up the chase after CP_PT_GIVEUP_AT counted ticks: by = the foe's world id, target 0, value = CP_PT_GIVEUP_TICKS, x z = where the foe stands */
 /* former line of CP_STAGE_EV_SONG: */        /* numeric id 39 (loop lab): by = target = the singer's id; move 0 phrase start (value = lanes packed 4 bits each, x = beat ms, z = phrase number), 1 note judged (value = judgement*16 + lane, 1 Perfect 2 Good 3 Miss, x = error in ms or -1, z = trust), 2 walk-off, 3 scare (value = trust, x = trust lost), 4 song mode (value 1 on) */
 
 enum { CP_STAGE_BLOCK_NONE, CP_STAGE_BLOCK_CLIFF, CP_STAGE_BLOCK_WATER, CP_STAGE_BLOCK_EDGE,
@@ -505,6 +505,15 @@ typedef struct {
 } CpStagePointer;
 #define CP_PT_DASH_CHARGES 2    /* pointer mode: dash charges (starting value, tests/test_pointer.c; the lab's pointer.dash_charges) */
 #define CP_PT_DASH_REFILL 16    /* ticks to one charge back, from the first spent (1.6 s; the lab's pointer.dash_refill_s, impact pass) */
+/* pointer-4 (A231.2, A232.2): escape and hit weight. Lab starting values in 10 Hz ticks; tests/test_pointer.c checks each. */
+#define CP_PT_OPEN_TICKS 12     /* a foe whose bite found nobody (the player left its wedge) stays open to the free heavy hit this long */
+#define CP_PT_OPEN_STAGGER 5    /* ... and is staggered this long when it opens */
+#define CP_PT_GIVEUP_AT 40      /* ticks a foe chases (out of its reach, moving toward the player) since its last landed or taken hit before it gives up */
+#define CP_PT_GIVEUP_TICKS 20   /* ticks it then holds or circles at CB_FO_CIRCLE_GAP without attacking */
+#define CP_PT_REPO_LO 6         /* a foe steps back or circles this many ticks (6..12, from its bot's stream) after an attack before the next one */
+#define CP_PT_REPO_N 7
+#define CP_PT_REPO_FAR 4.f      /* ... unless the player is farther than this (surface gap, m): then it closes in */
+#define CP_PT_CHARGING 16       /* pointer-4: bit 4 of a bite order's dir = charging (hold for a heavy bite); kept in bit 4 of CpStagePointer.heavy (the level is bits 0..2): no layout change */
 #define CP_PT_BITE_TICKS 8   /* pointer mode: a bite begins every this many ticks while the target is in reach (starting value, tests/test_pointer.c) */
 typedef struct {
     CpStageSetup setup;
