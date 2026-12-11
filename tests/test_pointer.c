@@ -980,6 +980,241 @@ static void charging(void){
     }
     PASS("charging: dir bit 4 pauses the auto-bite (kept target and repeat stay); the release bites heavy at once and the cadence resumes; a move order, a dash and a flee clear it; pointer off ignores it");
 }
+
+/* ---- pointer-6 (A232.3): friends in the pointer fight. Tracker test PF-3 is the owner's; this is the part the core can prove. Every number a lab starting value (world.h), the table of item 7 is a measurement. ---------- */
+static CpStageSpawn friend_spawn(float x,float z){
+    CpStageSpawn s={.x=x,.z=z,.home_x=x,.home_z=z,.species=GARFIO,.bot=-1,.profile=CP_STAGE_SPECIES[GARFIO].profile};
+    return s;
+}
+/* three foes east of the player: kind 0 raider trio (scout, raider, guard), 1 first-loop raid (two scouts and a raider), 2 three Espinodo that outlast the test; `nfr` bonded Garfio friends west of it.
+ * god: the player cannot die; join_now: the friends enter the fight at once (no reaction delay) */
+static float friend_hp;   /* 0: the species' own hp (Garfio, 101); else the friends' hp (the tests that are not about their health use a very high one) */
+static void fmk(CpStageWorld *x,int kind,int nfr,uint32_t seed,int god,int join_now,int pointer){
+    static const int roles[2][3]={{0,1,2},{0,0,1}};
+    CpStageSetup su;
+    cp_stage_setup_default(&su,seed);
+    su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.pointer=pointer;su.multi=1;su.n=3+nfr;
+    for(int i=0;i<3;i++){
+        if(kind==2)su.wild[i]=spawn(ESPINODO,5.f+1.6f*(float)i,1.4f*(float)i);
+        else{su.wild[i]=spawn(RAIDER+roles[kind][i],5.f+1.6f*(float)i,1.4f*(float)i);su.wild[i].profile=cp_stage_raider_profile(roles[kind][i]);}
+        su.group[i]=1;
+    }
+    for(int j=0;j<nfr;j++){su.wild[3+j]=friend_spawn(-2.5f,(j&1?1.8f:-1.8f));if(friend_hp>0)su.wild[3+j].profile.hp=friend_hp;}
+    if(god)su.player.hp=100000;
+    assert(cp_stage_reset(x,&su)==0);
+    x->grace_until=1;
+    if(god)x->debug_flags|=CP_STAGE_FLAG_GOD;
+    if(join_now)x->debug_flags|=CP_STAGE_FLAG_JOIN_NOW;
+    for(int j=0;j<nfr;j++){x->social.c[3+j].bonded=1;x->social.c[3+j].trust=60;assert(cp_stage_pack_add(x,3+j)>=0);}
+    if(x==&w){evseen=0;memset(evc,0,sizeof evc);}
+}
+static float d_pl,d_fr;static int fh_on[CP_STAGE_MAX_WILD+1];   /* damage by the player and by the friends; friend hits per target world id */
+static void tally_reset(void){d_pl=d_fr=0;memset(fh_on,0,sizeof fh_on);}
+static void tally(const CpStageWorld *x){
+    for(int k=0;k<x->combat.n_ev;k++){
+        const CpCombatEvent *ev=&x->combat.ev[k];
+        if(ev->type!=CB_EV_HIT||x->combat.c[ev->b].team!=1)continue;
+        if(ev->a==0)d_pl+=ev->amount;
+        else if(x->combat.c[ev->a].team==0){d_fr+=ev->amount;const int id=cp_stage_fighter_id(x,ev->b);if(id>=0&&id<=CP_STAGE_MAX_WILD)fh_on[id]++;}
+    }
+}
+static int fstep(CpStageWorld *x,const CpStageInput *in){cp_stage_step(x,in);tally(x);return x->active>=0;}
+static int friends_fighting(const CpStageWorld *x){int n=0;for(int k=0;k<CP_PACK_MAX;k++)n+=x->pack.slot[k]>=0&&x->pack.mode[k]==CP_PACK_FIGHT&&x->pack.cidx[k]>=0&&x->combat.c[x->pack.cidx[k]].alive;return n;}
+static int friend_target_id(const CpStageWorld *x,int k){return cp_stage_fighter_id(x,x->fight.ftgt[k]);}
+static int foe_target_ci(const CpStageWorld *x,int ci){
+    for(int k=0;k<CP_FIGHT_FOES;k++)if(x->fight.foe[k]>=0&&x->fight.mode[k]==CP_FOE_FIGHTING&&x->fight.fci[k]==ci)return k==0?x->pack.foe:x->fight.tgt[k];
+    return -1;
+}
+static void fstart(CpStageWorld *x,int dir){   /* click foe 1 (dir 8 = the repeat flag: a kept target; 0 = one bite, no kept target) and run until all friends are in the fight */
+    CpStageInput in=bite(1,dir);
+    for(int t=0;t<80&&x->active<0;t++)fstep(x,t?NULL:&in);
+    assert(x->active>=0);
+    for(int t=0;t<120&&friends_fighting(x)<(int)(x->pack.used?cp_stage_pack_count(x):0);t++)fstep(x,NULL);
+}
+/* 1. follow the click */
+static void friends_follow(void){
+    friend_hp=100000;
+    int sum=0,ok=0,mn=999;
+    for(uint32_t seed=1;seed<=8;seed++){
+        fmk(&w,2,2,seed,1,1,1);fstart(&w,8);
+        assert(w.pt.target==w.active+1&&friends_fighting(&w)==2);
+        const int first=w.active+1;
+        for(int t=0;t<5;t++)fstep(&w,NULL);
+        for(int k=0;k<CP_PACK_MAX;k++)if(w.pack.mode[k]==CP_PACK_FIGHT)assert(friend_target_id(&w,k)==first);
+        tally_reset();
+        for(int t=0;t<100;t++)fstep(&w,NULL);
+        printf("  follow the click, seed %u: friends landed %d hits on the clicked foe %d in 10 s\n",seed,fh_on[first],first);
+        sum+=fh_on[first];ok+=fh_on[first]>=10;if(fh_on[first]<mn)mn=fh_on[first];
+    }
+    printf("  follow the click: mean %.1f hits in 10 s over 8 seeds, %d of 8 seeds reached 10, fewest %d\n",(double)sum/8.,ok,mn);
+    assert(mn>=10);   /* every seed lands >= 10 hits on the clicked foe in 10 s */
+    fmk(&w,2,2,3,1,1,1);fstart(&w,8);
+    const int first=w.active+1;
+    /* switch the kept target */
+    CpStageInput lk={0};lk.verb=CP_STAGE_LOCK;lk.target=first==1?2:1;
+    tally_reset();fstep(&w,&lk);
+    assert(w.pt.target==lk.target);
+    int retarget=-1,first_hit=-1;
+    for(int t=0;t<40;t++){
+        int all=1;for(int k=0;k<CP_PACK_MAX;k++)if(w.pack.mode[k]==CP_PACK_FIGHT&&friend_target_id(&w,k)!=lk.target)all=0;
+        if(all&&retarget<0)retarget=t;
+        if(fh_on[lk.target]>0&&first_hit<0)first_hit=t;
+        fstep(&w,NULL);
+    }
+    printf("  switch: both friends ordered onto foe %d after %d ticks, first friend hit on it after %d ticks (limit 20)\n",lk.target,retarget,first_hit);
+    assert(retarget>=0&&retarget<=2&&first_hit>=0&&first_hit<=20);
+    PASS("friends land >= 10 hits on the clicked foe in 10 s; a new kept target moves them within 2 s");
+}
+/* 2. no kept target: spread, and the foes they tie up go for them */
+static void friends_spread(void){
+    friend_hp=100000;
+    int diff=0,ticks=0,tie_n=0,tie_ok=0;
+    for(uint32_t seed=1;seed<=5;seed++){
+        fmk(&w,2,2,seed,1,1,1);fstart(&w,0);   /* one bite, no repeat: no kept target */
+        assert(w.pt.target==0);
+        for(int t=0;t<100;t++){
+            fstep(&w,NULL);
+            if(w.active<0)break;
+            int ids[CP_PACK_MAX],n=0;
+            for(int k=0;k<CP_PACK_MAX;k++)if(w.pack.mode[k]==CP_PACK_FIGHT&&w.pack.cidx[k]>=0&&w.combat.c[w.pack.cidx[k]].alive)ids[n++]=k;
+            if(n<2)continue;
+            ticks++;diff+=w.fight.ftgt[ids[0]]!=w.fight.ftgt[ids[1]];
+            for(int a=0;a<n;a++){
+                const int fc=w.pack.cidx[ids[a]],tc=w.fight.ftgt[ids[a]];
+                const CpCombatCreature *f=&w.combat.c[fc],*e=&w.combat.c[tc];
+                const float g=sqrtf((f->x-e->x)*(f->x-e->x)+(f->y-e->y)*(f->y-e->y))-cp_combat_body_radius(&f->prof)-cp_combat_body_radius(&e->prof);
+                if(g<=CP_PT_TIE_REACH){tie_n++;tie_ok+=foe_target_ci(&w,tc)==fc;}
+            }
+        }
+    }
+    printf("  spread: two friends on two different foes %d of %d ticks (%.0f %%); a foe a friend is on within %.1f m goes for that friend %d of %d friend-ticks (%.0f %%)\n",diff,ticks,100.f*(float)diff/(float)(ticks?ticks:1),CP_PT_TIE_REACH,tie_ok,tie_n,100.f*(float)tie_ok/(float)(tie_n?tie_n:1));
+    assert(ticks>=100&&diff*10>=ticks*7&&tie_n>=20&&tie_ok*10>=tie_n*7);
+    PASS("with no kept target two friends are on two different foes >= 70 % of ticks, and the foes they are on within reach go for them (>= 70 %)");
+}
+/* 3. rest at 25 %, heal, return at 50 % */
+static void friends_rest(void){
+    friend_hp=300;   /* a friend with room to heal in a few seconds: its hp is set by hand */
+    fmk(&w,2,1,4,1,1,1);fstart(&w,8);
+    int fk=-1;for(int k=0;k<CP_PACK_MAX;k++)if(w.pack.mode[k]==CP_PACK_FIGHT)fk=k;
+    assert(fk>=0);
+    const int ci=w.pack.cidx[fk],slot=w.pack.slot[fk];
+    const float max=w.wild[slot].profile.hp;
+    assert(!(w.pt.friend_rest[fk]&CP_PT_FRIEND_REST));
+    /* just above the line: no rest; just below: rest from the next tick */
+    w.combat.c[ci].hp=max*.26f;fstep(&w,NULL);assert(!(w.pt.friend_rest[fk]&CP_PT_FRIEND_REST)||w.combat.c[ci].hp<max*.25f);
+    if(!(w.pt.friend_rest[fk]&CP_PT_FRIEND_REST)){w.combat.c[ci].hp=max*.24f;fstep(&w,NULL);}
+    assert(w.pt.friend_rest[fk]&CP_PT_FRIEND_REST&&w.pack.mode[fk]==CP_PACK_FIGHT&&!(w.pack.left_mask>>fk&1));
+    int calm_ticks=0,attacked_far=0,far_ticks=0,heal_ok=0,back_at=-1;float hp_prev=w.combat.c[ci].hp;int calm_t0=-1;
+    uint32_t hits_on_friend=0;
+    for(int t=0;t<400;t++){
+        const int resting=(w.pt.friend_rest[fk]&CP_PT_FRIEND_REST)!=0;
+        const CpCombatCreature *f=&w.combat.c[ci];
+        float gap=1e9f;for(int j=1;j<w.combat.n;j++){const CpCombatCreature *c=&w.combat.c[j];if(j==ci||!c->alive||c->team==f->team)continue;float g=sqrtf((f->x-c->x)*(f->x-c->x)+(f->y-c->y)*(f->y-c->y))-cp_combat_body_radius(&c->prof)-cp_combat_body_radius(&f->prof);if(g<gap)gap=g;}
+        const int far=resting&&gap>CP_PT_FRIEND_CALM_R;
+        if(far){far_ticks++;if(calm_t0<0)calm_t0=t;}
+        fstep(&w,NULL);
+        if(w.active<0)break;
+        if(far){   /* it was far when the orders were given: no foe was ordered onto it, no foe hit it */
+            for(int j=1;j<w.combat.n;j++){const CpCombatCreature *c=&w.combat.c[j];if(j==ci||!c->alive||c->team==w.combat.c[ci].team)continue;if(c->verb_target==ci&&(c->verb==CB_V_ATTACK||c->verb==CB_V_APPROACH))attacked_far++;}
+            for(int k=0;k<w.combat.n_ev;k++)if(w.combat.ev[k].type==CB_EV_HIT&&w.combat.ev[k].b==ci)hits_on_friend++;
+        }
+        const float hp=w.combat.c[ci].hp;
+        if(far&&resting&&hp>hp_prev){calm_ticks++;if(fabsf((hp-hp_prev)-CP_PT_FRIEND_HEAL)<0.01f||hp>=max-0.01f)heal_ok++;}
+        hp_prev=hp;
+        if(resting&&!(w.pt.friend_rest[fk]&CP_PT_FRIEND_REST)&&back_at<0){back_at=t;assert(hp>=max*CP_PT_FRIEND_RETURN-0.01f);}
+        if(back_at>=0)break;
+    }
+    printf("  rest: friend at %.0f of %.0f hp rested, %d ticks farther than %.0f m from every foe (healed %.1f hp a tick on %d of %d, foes aimed at it on %d, hits on it %u), back in the fight at tick %d with %.1f hp\n",max*.24f,max,far_ticks,CP_PT_FRIEND_CALM_R,CP_PT_FRIEND_HEAL,heal_ok,calm_ticks,attacked_far,hits_on_friend,back_at,w.combat.c[ci].hp);
+    assert(far_ticks>=10&&calm_ticks>=10&&heal_ok==calm_ticks&&attacked_far==0&&hits_on_friend==0&&back_at>=0);
+    /* it fights again */
+    tally_reset();
+    for(int t=0;t<60;t++)fstep(&w,NULL);
+    assert(w.active>=0&&fh_on[1]+fh_on[2]+fh_on[3]>=2);
+    PASS("a friend under 25 % rests (not the permanent leave), heals 1.5 hp a tick while far from every foe, is not attacked while far, and bites again from 50 %");
+}
+/* 4. pointer off: the friends' state stays zero and the old leave rule stands */
+static void friends_off(void){
+    friend_hp=0;
+    fmk(&w,2,2,5,1,1,0);fstart(&w,0);
+    for(int t=0;t<200;t++){fstep(&w,NULL);for(int k=0;k<CP_PACK_MAX;k++)assert(w.pt.friend_rest[k]==0);}
+    PASS("pointer off: friend_rest stays zero with friends fighting");
+}
+/* the scripted player of item 7: the kept target and the auto-bite, and a dash across a foe's wedge (a foe whose wind-up began with the player in its reach and arc) while a charge is left */
+static int script_dash=1;   /* 0: the player only keeps the target and bites (pointer-4's measure: it stands in the wedge) */
+static CpStageInput pscript(CpStageWorld *x){
+    if(x->active<0)return wait_();
+    const CpCombatCreature *p=&x->combat.c[0];
+    if(script_dash&&x->pt.dash_charges>0&&p->alive&&!cp_combat_pt_dashing(p)){
+        for(int ci=1;ci<x->combat.n;ci++){
+            const CpCombatCreature *c=&x->combat.c[ci];
+            if(!c->alive||c->team!=1||c->phase!=CB_PH_WINDUP)continue;
+            const int wid=cp_stage_fighter_id(x,ci);
+            if(wid<1||!x->pt.wedge[wid-1])continue;
+            const float dx=p->x-c->x,dy=p->y-c->y,l=sqrtf(dx*dx+dy*dy);
+            if(l<1e-3f)continue;
+            float hx=-dy/l,hy=dx/l;if(wid&1){hx=-hx;hy=-hy;}
+            return dashin((int)(hx*32767.f),(int)(hy*32767.f),0);
+        }
+    }
+    return x->pt.repeat?wait_():bite(x->active+1,8);
+}
+typedef struct { int win,died,ticks,friend_dead; float d_pl,d_fr; } FRun;
+static FRun frun(int kind,int nfr,uint32_t seed){
+    FRun r={0};friend_hp=0;
+    fmk(&w,kind,nfr,seed,0,0,1);tally_reset();
+    CpStageInput in=bite(1,8);
+    int t=0;
+    for(;t<80&&w.active<0;t++)fstep(&w,t?NULL:&in);
+    uint32_t t0=w.tick;
+    for(;w.active>=0&&w.tick<t0+900;){CpStageInput x=pscript(&w);fstep(&w,&x);}
+    r.ticks=(int)(w.tick-t0);
+    r.win=w.active<0&&w.outcome==CP_STAGE_VICTORY;r.died=w.outcome==CP_STAGE_DEATH;
+    r.d_pl=d_pl;r.d_fr=d_fr;
+    for(int j=0;j<nfr;j++)r.friend_dead+=w.wild[3+j].dead;
+    return r;
+}
+static void friends_table(void){
+    static const char *const kname[2]={"raider trio (scout, raider, guard)","first-loop raid (2 scouts, raider)"};
+    for(int dash=1;dash>=0;dash--)for(int kind=0;kind<2;kind++)for(int nfr=0;nfr<3;nfr++){
+        script_dash=dash;
+        int wins=0,deaths=0,fd=0;double secs_w=0,secs_all=0,secs_d=0,dpl=0,dfr=0;
+        for(uint32_t seed=1;seed<=20;seed++){
+            const FRun r=frun(kind,nfr,seed);
+            wins+=r.win;deaths+=r.died;fd+=r.friend_dead;secs_all+=r.ticks*.1;if(r.win)secs_w+=r.ticks*.1;if(r.died)secs_d+=r.ticks*.1;dpl+=r.d_pl;dfr+=r.d_fr;
+        }
+        const double share=dpl+dfr>0?100.*dfr/(dpl+dfr):0;
+        printf("  TABLE %s %-36s friends %d: win %3d %%, fight %.1f s mean over wins (%.1f s over all), player died %2d of 20 (%.1f s mean), friend damage share %.0f %%, friends dead %d\n",dash?"dashes":"no dash",kname[kind],nfr,wins*5,wins?secs_w/wins:0.,secs_all/20,deaths,deaths?secs_d/deaths:0.,share,fd);
+    }
+    script_dash=1;
+    PASS("item 7 table printed (a measurement; the share of the trio with two friends is the brief's 30-50 % check, reported not tuned)");
+}
+/* 5. replay and snapshot with the friends' clocks running */
+static CpStageInput fscript(uint32_t t){(void)t;return pscript(&w);}
+static void friends_replay(void){
+    friend_hp=0;
+    static uint64_t h[700];static uint8_t snap[1<<20];
+    int cases=0;
+    for(uint32_t seed=1;seed<=6;seed++){
+        fmk(&w,0,2,seed,0,0,1);
+        size_t snap_len=0;uint32_t snap_t=0;int rested=0;
+        CpStageInput in=bite(1,8);
+        for(uint32_t t=0;t<700;t++){
+            CpStageInput x=t==0?in:(w.active>=0?pscript(&w):wait_());
+            h[t]=cp_stage_step(&w,&x);
+            for(int k=0;k<CP_PACK_MAX;k++)if(w.pt.friend_rest[k]&CP_PT_FRIEND_REST)rested=1;
+            if(!snap_len&&w.active>=0&&rested){const int r=cp_stage_snapshot(&w,snap,sizeof snap);assert(r>0);snap_len=(size_t)r;snap_t=t;}
+        }
+        if(!snap_len)continue;
+        CpStageWorld *y=&w2;memset(y,0,sizeof *y);
+        assert(cp_stage_restore(y,snap,snap_len,NULL)==CP_STAGE_SNAP_OK&&y->hash==h[snap_t]);
+        for(uint32_t t=snap_t+1;t<700;t++){CpStageInput x=y->active>=0?pscript(y):wait_();assert(cp_stage_step(y,&x)==h[t]);}
+        cases++;
+        printf("  seed %u: snapshot at tick %u with a friend resting, replay identical to tick 700\n",seed,snap_t);
+    }
+    assert(cases>=1);
+    (void)fscript;
+    PASS("pointer-6: a snapshot taken while a friend rests restores and replays to the same hashes");
+}
 int main(void){setvbuf(stdout,NULL,_IONBF,0);
     free_move();
     escape();
@@ -1008,6 +1243,12 @@ int main(void){setvbuf(stdout,NULL,_IONBF,0);
     runner_survival();
     clocks_replay();
     charging();
+    friends_follow();
+    friends_spread();
+    friends_rest();
+    friends_off();
+    friends_replay();
+    friends_table();
     printf("test_pointer: all passed\n");
     return 0;
 }
