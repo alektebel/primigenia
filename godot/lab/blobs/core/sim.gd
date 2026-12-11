@@ -232,6 +232,22 @@ func reset_fight() -> void:
 	for r in rules:
 		r.reset(self)
 
+## A wild blob became your friend (core/bonding.gd). When the scenario carries friends over (loop, or "get stronger"), the fight now starts with it: one more friend
+## and one wild blob fewer, so every restart builds the same fight.
+func on_bonded(w) -> void:
+	if not bool(config.get("carry", false)):
+		return
+	config.n_friends = int(config.n_friends) + 1
+	if w.has_meta("extra_wild"):
+		config.n_wild = maxi(int(config.get("n_wild", 0)) - 1, 0)
+		return
+	var fl: Array = config.get("foe_list", [])
+	for i in fl.size():
+		if str(fl[i].get("name", "")) == w.name and str(fl[i].get("brain", "")) == "wild":
+			fl.remove_at(i)
+			config.n_foes = int(config.n_foes) - 1
+			return
+
 ## Puts a foe in mode `id` with that mode's kit and brain (when it has them).
 func _give_mode(f, id: String) -> void:
 	var m = registry.get_item("modes", id)
@@ -312,7 +328,7 @@ func escape_on() -> bool:
 func enemies_of(b) -> Array:
 	var out: Array = []
 	for o in blobs:
-		if o.alive and o.is_enemy_of(b) and not (o.passive and b.team == "friend"):     # a friend leaves a calm wild blob or a yielding foe alone
+		if o.alive and o.is_enemy_of(b) and not ((o.passive or (o.brain_id == "sentry" and not bool(o.brain_mem.get("angry", false)))) and b.team == "friend"):     # a friend leaves a calm wild blob, a yielding foe and a sentry that sleeps alone
 			out.append(o)
 	return out
 

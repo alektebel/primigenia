@@ -212,6 +212,13 @@ Order and ids: 1 duel, 2 pair, 3 swarm, 4 pack, 5 nest, 6 hunt, 7 ambush, 8 tita
 Marks and result cards carry `scenario`. Bot tables: `godot --headless --path godot --script res://lab/blobs/tests/exp_table.gd -- <outdir> 20 duel pair ...`; the last run is `docs/evidence/lab/blobs/scenarios/bot_table.txt`; stills with `tests/scenarios_evidence.gd`.
 The titan (`rules/titan.gd`, `data/tunables/titan.json`, all `titan.*` starting values): parts body x0.2, legs x1, head x2.5; both legs broken = it topples 4 s; attacks stomp (+ shockwave), sweep, bite_down, charge (a rock stuns it 2 s).
 
+## Befriend (LAB-3: copy, the gift in three steps, where you stand, the loop)
+Brief `docs/briefs/blob-lab-befriend.md`, result `-result.md`. Launch: `godot --path godot -- --blob-lab=x:loop` (the first scenario; also `` ` `` and F12), copy or gift directly: `--blob-lab=pointer:biter:ground:copy` (or `:gift`; the pointer style with a wild blob), or `--blob-lab=x:pointer` then `N` (off, song, mirror, gift, playfight, copy).
+- **Copy** (`bonds/copy.gd`, `data/tunables/copy.json`): click a calm blob (it walks you to 4.5 m, then it greets), it shows a sequence of 2 to 4 moves, you repeat them. Step: click 1.5 to 8 m to its side of you (left or right). Dash: right click. Bow: hold left on yourself 0.4 s. Spin: circle the cursor round yourself (0.75 turn; middle click also counts). Click the creature once to see the sequence again. 3 misses give up (not hostile); wrong or late is a miss; a hint after 2 misses.
+- **Gift** (`bonds/gift.gd`, `data/tunables/gift.json`; `gift.classic` 1 is the earlier E-key rules): 1 fetch a fruit (click it), 2 walk in calmly (a fear meter; sprinting in scares it; a walk band is drawn), 3 put it down inside the green ring by clicking, back off to let it eat. An on-screen coach shows the step.
+- **Where you stand** (`core/standing.gd`, `data/tunables/standing.json`): 1 to 5 pips or a skull over every foe, a word (easy, even, tough, deadly) next to the cursor, one formula (see the file's header). The result panel leads with "You need to get stronger" and one reason; buttons Retry (R) and Get stronger (a copy bond and a calm creature, friends stay).
+- **Loop** (`experiences/loop.json`, brain `foes/sentry.gd`): four sleeping guards north (wake at `sentry.engage_m`), two calm blobs south; `N` switches copy and gift; friends carry across retries (`sim.on_bonded`, preset flag `carry`); attempts are appended to `user://blob_lab/bonds.jsonl`.
+
 ## Impact pass (LAB-4: make the pointer fight feel dynamic)
 
 One master switch: **`.` (period)** turns the whole pass on or off in any style or experience (tunable `impact.on`; the pointer experience starts with it on, the others off). Numbers in

@@ -47,12 +47,12 @@ static func apply(sim, id: String, rules_only := false, lab = null) -> bool:
 		sim.config.foe_mode = "ground"
 		sim.config.foe_mix = []
 		sim.config.n_wild = 0
-		sim.config["carry"] = false
+		sim.config["carry"] = bool(e.get("carry", false))                      # a bond made here stays through the retries (sim.on_bonded)
 		sim.config.arena = e.get("arena", {})                                  # a scenario's layout, spawn spots and starting health (the scenarios brief)
 		sim.config.player_at = e.get("player_at", null)
 		sim.config.player_hp = float(e.get("player_hp", 1.0))
 		sim.config.friends_at = e.get("friends_at", [])
-		sim.bonding.set_style("")
+		sim.bonding.set_style(str(e.get("bond", "")))                           # a scenario may start with a bonding style on (loop: copy)
 		sim.mode = sim.registry.get_item("modes", "ground")
 	sim.exp_id = id
 	sim.scenario = e if e.has("scenario") else {}

@@ -72,7 +72,7 @@ func _ready() -> void:
 	var mode_id: String = parts[2] if parts.size() > 2 and parts[2] != "" else "ground"
 	var foe_mode_id: String = parts[3] if parts.size() > 3 else ""                  # 4th part: the foes' mode (stage 2)
 	var bond_id: String = parts[4] if parts.size() > 4 else ""                      # 5th part: a bonding style (song mirror gift playfight), with a wild blob
-	if bond_id == "" and foe_mode_id in ["song", "mirror", "gift", "playfight"]:     # --blob-lab=melee:biter:ground:song (the stage 3 form) still works
+	if bond_id == "" and foe_mode_id in ["song", "mirror", "gift", "playfight", "copy"]:     # --blob-lab=melee:biter:ground:song (the stage 3 form) still works
 		bond_id = foe_mode_id
 		foe_mode_id = ""
 	var made := Factory.make(style_id, kit_id, mode_id, int(Time.get_ticks_msec()) % 100000 + 1, "bite_only", "wild" if bond_id != "" else "brawler")
@@ -488,6 +488,9 @@ func _physics_process(dt: float) -> void:
 			popups.append({"text": txt, "pos": e.pos, "age": 0.0, "color": col, "size": 18, "life": 0.9, "h": 2.2})
 	if fx != null:
 		fx.on_events(sim.events)
+	for e in sim.events:
+		if e.type == "bond_end":
+			marks.write_bond(e.outcome, sim.scenario_id, int(sim.config.n_friends))
 	for e in sim.events:
 		if e.type == "sound" and bond_audio != null:
 			bond_audio.play(e)
@@ -984,7 +987,15 @@ func _bond_key_name(k: InputEventKey) -> String:
 ## N: off, then each bonding style. The first press also puts wild blobs in the arena (foe brain wild) and restarts the fight.
 func cycle_bond(dir: int) -> void:
 	var was: String = sim.bonding.style_id
-	var id: String = sim.bonding.cycle(dir)
+	var only: Array = sim.scenario.get("bond_cycle", [])                       # the loop scenario: N switches between copy and gift only
+	var id: String
+	if not only.is_empty():
+		id = str(only[posmod(only.find(was) + dir, only.size())])
+		sim.bonding.set_style(id)
+		_combo_changed()
+		last_mark = "bond: %s" % id
+		return
+	id = sim.bonding.cycle(dir)
 	if id != "" and (was == "" or sim.bonding.wild_blobs().is_empty()):
 		_sync_wild()
 	elif id == "":

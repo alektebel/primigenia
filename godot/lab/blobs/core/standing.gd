@@ -5,7 +5,8 @@ extends RefCounted
 ## dps(b)    = damage of the blob's best move / its cycle     a foe's move cycle = wind-up + active + recovery + standing.pause_s (the brain's breather);
 ##             a foe's damage x impact.foe_dmg_k when the impact pass is on; yours and your friends' = the bite / (pointer.bite_s x friend.bite_k).
 ## side      = (your health + your living friends' health) x (your dps + your friends' dps)
-## ratio r   = power(foe) / side                              r < 1: you win a straight fight against this foe alone; the other foes come on top of it.
+## ratio r   = power(foe) x (1 + standing.crowd_k x (other foes - 0)) / side     the foe counted with the others that fight beside it (they cannot all reach you at once, so crowd_k < 1);
+##             r < 1: you win a straight fight against this foe and its crowd.
 ## pips      = clamp(ceil(r / standing.pip_r), 1, 5), a skull when r >= standing.skull_r.   1 "easy", 2 "even", 3-4 "tough", 5 and skull "deadly".
 ##
 ## The loss card's one plain line is "You need to get stronger" and one reason, the first that fits (all numbers from the fight, `reason_of`):
@@ -57,10 +58,18 @@ static func side(sim) -> Dictionary:
 static func power_of(sim, f) -> float:
 	return maxf(f.hp, 0.0) * dps_of(sim, f)
 
-## foe power / your side's power (a foe's strength against you and your friends).
+## foe power (with the crowd beside it) / your side's power (a foe's strength against you and your friends).
 static func ratio(sim, f) -> float:
 	var s: Dictionary = side(sim)
-	return power_of(sim, f) / maxf(float(s.power), 1.0)
+	return power_of(sim, f) * crowd(sim, f) / maxf(float(s.power), 1.0)
+
+## 1 + crowd_k per other foe that fights (alive, not calm).
+static func crowd(sim, f) -> float:
+	var n := 0
+	for b in sim.blobs:
+		if b != f and b.alive and b.team == "foe" and not b.wild and not b.yielding and not b.passive:
+			n += 1
+	return 1.0 + _tn(sim, "crowd_k") * float(n)
 
 static func pips_of(sim, r: float) -> int:
 	return clampi(int(ceil(r / maxf(_tn(sim, "pip_r"), 0.05))), 1, 5)
@@ -82,7 +91,7 @@ static func marks(sim) -> Array:
 	var s: Dictionary = side(sim)
 	for b in sim.blobs:
 		if b.alive and b.team == "foe" and not b.wild and not b.yielding and not b.passive:
-			var r: float = power_of(sim, b) / maxf(float(s.power), 1.0)
+			var r: float = power_of(sim, b) * crowd(sim, b) / maxf(float(s.power), 1.0)
 			out.append({"id": b.id, "ratio": r, "pips": pips_of(sim, r), "skull": is_skull(sim, r), "word": word_of(sim, r)})
 	return out
 

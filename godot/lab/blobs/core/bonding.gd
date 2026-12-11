@@ -284,6 +284,7 @@ func finish(kind: String, why: String = "") -> void:
 	say({"bonded": "BONDED: it follows you now", "gave_up": "it gave up: %s" % why, "hostile": "it turned hostile", "scared": "you scared it", "stopped": "stopped"}[kind])
 
 func _make_friend(w) -> void:
+	sim.on_bonded(w)
 	w.team = "friend"
 	w.wild = false
 	w.passive = false

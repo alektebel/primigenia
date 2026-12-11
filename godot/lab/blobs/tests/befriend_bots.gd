@@ -4,6 +4,7 @@ extends RefCounted
 ## Each bond run returns {bonded, seconds (the attempt clock), outcome, ticks, misses}.
 
 const Factory := preload("res://lab/blobs/core/factory.gd")
+const ExpBots := preload("res://lab/blobs/tests/exp_bots.gd")
 const U := preload("res://lab/blobs/core/brain_util.gd")
 const CopyBond := preload("res://lab/blobs/bonds/copy.gd")
 const DT := 1.0 / 60.0
@@ -66,9 +67,9 @@ static func copy_gesture(sim, w, g: String, mem: Dictionary, how := "") -> Dicti
 	return {}
 
 ## A copy bot. mode: "perfect" | "forgetful" (a wrong gesture 20 % of the time) | "idle" (does nothing after the greeting click).
-static func copy(sim, mode := "perfect", max_s := 160.0, wrong_p := 0.2, spin_how := "") -> Dictionary:
+static func copy(sim, mode := "perfect", max_s := 160.0, wrong_p := 0.2, spin_how := "", target = null) -> Dictionary:
 	var bc = sim.bonding
-	var w = sim.blobs[1]
+	var w = target if target != null else sim.blobs[1]
 	var mem := {"clicked": false, "last": -9.0, "i_done": -1, "busy": ""}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
@@ -197,3 +198,50 @@ static func gift(sim, mode := "calm", max_s := 240.0) -> Dictionary:
 				if p.pos.distance_to(f.pos) < tn.get_f("gift.back_off_m") + 0.8:
 					sim.player_ctrl = _step_click(p, p.pos - f.pos, 2.0) if mode != "rusher" else {}
 		, max_s)
+
+# ---- the loop ------------------------------------------------------------------------------------------------------------------
+
+## The loop scenario with `friends` friends from the start (the friends you would have made), played by the careful pointer bot until the fight ends (or `max_s`).
+static func loop_fight(seed_value: int, friends: int, kind := "careful", max_s := 90.0) -> Dictionary:
+	var made := ExpBots.make("loop", seed_value)
+	var sim = made.sim
+	if friends != int(sim.config.n_friends):
+		sim.config.n_friends = friends
+		sim.reset_fight()
+	return _fight_out(sim, kind, max_s)
+
+static func _fight_out(sim, kind: String, max_s: float) -> Dictionary:
+	var mem := {}
+	while sim.fight.state == "on" and sim.fight.t < max_s:
+		sim.player_ctrl = ExpBots.ctrl(sim, kind, mem)
+		sim.step(DT)
+		sim.clear_events()
+	return {"sim": sim, "won": sim.fight.state == "won", "seconds": sim.fight.t, "hp_left": maxf(sim.player.hp, 0.0), "state": sim.fight.state}
+
+## The whole loop: the perfect copy bot befriends both calm blobs, then the careful bot fights with them. Returns {won, friends, bond_seconds, ...}.
+static func loop_full(seed_value: int, max_s := 90.0) -> Dictionary:
+	var made := ExpBots.make("loop", seed_value)
+	var sim = made.sim
+	var secs: Array = []
+	var reasons: Array = []
+	for nm in ["calm1", "calm2"]:
+		var w = null
+		for b in sim.blobs:
+			if b.name == nm:
+				w = b
+		if w == null or sim.bonding.style_id != "copy":
+			break
+		var r: Dictionary = copy(sim, "perfect", 80.0, 0.2, "", w)
+		secs.append(float(r.seconds))
+		reasons.append(str(r.outcome.get("reason", "")) + ("" if r.bonded else " [MISS]"))
+	var out := _fight_out(sim, "careful", max_s)
+	out["bond_seconds"] = secs
+	out["reasons"] = reasons
+	out["friends"] = sim.blobs.filter(func(b): return b.team == "friend").size()
+	out["retry_won"] = false
+	out["friends_retry"] = -1
+	if not out.won:                                        # the retry: the friends carried over, so the fight starts with them at full health
+		sim.reset_fight()
+		out["friends_retry"] = sim.blobs.filter(func(b): return b.team == "friend").size()
+		out["retry_won"] = bool(_fight_out(sim, "careful", max_s).won)
+	return out

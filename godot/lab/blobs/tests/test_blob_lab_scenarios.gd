@@ -98,7 +98,7 @@ func _registry(t) -> void:
 		var sim = made.sim
 		t.check(Experience.apply(sim, id), "scenario %s: it applies" % id)
 		t.eq([sim.scenario_id, sim.exp_id], [id, id], "scenario %s: the sim knows it" % id)
-	t.eq(made.data.scenario_order.slice(0, 7), GROUP2, "scenarios: the picker lists the first seven in the brief's order")
+	t.eq(made.data.scenario_order.slice(1, 8), GROUP2, "scenarios: the picker lists the seven after the loop in the brief's order (the loop is first, befriend brief)")
 	t.check(not made.data.scenario_order.has("pointer"), "scenarios: the older pointer preset is not in the list (x:pointer still works)")
 	var m2 := Factory.make("melee")
 	t.check(Experience.apply(m2.sim, "pointer") and m2.sim.scenario_id == "", "scenarios: a preset without a scenario field has no scenario id")
@@ -148,8 +148,8 @@ func _picker(t) -> void:
 	t.eq(lab.sim.player.hp, lab.sim.player.hp_max, "picker: the duel starts at full health")
 	_key(lab, KEY_QUOTELEFT)
 	t.eq(lab.ui, "scenarios", "picker: the ` key opens the list")
-	_key(lab, KEY_3)
-	t.eq([lab.ui, lab.sim.scenario_id], ["none", "swarm"], "picker: pressing 3 starts the third scenario (swarm) and closes the list")
+	_key(lab, KEY_4)
+	t.eq([lab.ui, lab.sim.scenario_id], ["none", "swarm"], "picker: pressing 4 starts the fourth scenario (swarm; the loop is the first) and closes the list")
 	t.eq(_foes(lab.sim).size(), 6, "picker: and the swarm has six foes")
 	_key(lab, KEY_F12)
 	t.eq(lab.sim.scenario_id, "pack", "picker: F12 is the next scenario")
@@ -168,13 +168,13 @@ func _picker(t) -> void:
 	var ev := InputEventMouseButton.new()
 	ev.button_index = MOUSE_BUTTON_LEFT
 	ev.pressed = true
-	ev.position = (lab.hud.scenario_rows[4] as Rect2).get_center()
+	ev.position = (lab.hud.scenario_rows[5] as Rect2).get_center()
 	lab._mouse_button(ev)
-	t.eq([lab.ui, lab.sim.scenario_id], ["none", "nest"], "picker: a click on the fifth row starts the nest")
+	t.eq([lab.ui, lab.sim.scenario_id], ["none", "nest"], "picker: a click on the sixth row starts the nest")
 	_key(lab, KEY_QUOTELEFT)
 	_key(lab, KEY_0)
 	if lab.data.scenario_order.size() >= 10:
-		t.eq([lab.ui, lab.sim.scenario_id], ["none", "titan_flee"], "picker: 0 starts the tenth scenario")
+		t.eq([lab.ui, lab.sim.scenario_id], ["none", "titan_pack"], "picker: 0 starts the tenth scenario (titan_pack; titan_flee is the eleventh, F12 only)")
 	else:
 		t.eq([lab.ui, lab.sim.scenario_id], ["scenarios", "nest"], "picker: a number past the list does nothing")
 	lab.free()

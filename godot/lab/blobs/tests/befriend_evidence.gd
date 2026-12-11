@@ -162,3 +162,17 @@ func _loss() -> void:
 	lab.card_shown = true
 	await _frames(4)
 	await _grab(out + "/still_loss_card.jpg")
+
+func _loop() -> void:
+	await _make("x:loop")
+	var sim = lab.sim
+	lab.chase.cut()
+	await _frames(20)
+	await _grab(out + "/still_loop_start.jpg")
+	sim.config.n_friends = 2
+	sim.config.n_foes = 4
+	sim.config.foe_list = (sim.config.foe_list as Array).filter(func(f): return f.brain != "wild")
+	sim.reset_fight()
+	lab.chase.cut()
+	await _frames(20)
+	await _grab(out + "/still_loop_friends.jpg")

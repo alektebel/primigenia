@@ -32,6 +32,11 @@ func run(t) -> void:
 	_standing_card(t)
 	_standing_pack(t)
 	_standing_lab(t)
+	_loop_setup(t)
+	_loop_sentry(t)
+	_loop_carry(t)
+	_loop_lab(t)
+	_loop_bots(t)
 	print("BEFRIEND tables: ", table)
 
 func _tick(sim, ctrl := {}, n := 1) -> void:
@@ -900,6 +905,166 @@ func _standing_lab(t) -> void:
 	t.check(bool(sim.config.get("carry", false)), "buttons: ... and what you befriend stays for the retries")
 	lab.free()
 	_clear_dir()
+
+# ---- the loop scenario ------------------------------------------------------------------------------------------------------------
+
+func _wilds(sim) -> Array:
+	return sim.blobs.filter(func(b): return b.team == "foe" and b.wild)
+
+func _loop_setup(t) -> void:
+	var made := Factory.make("pointer", "biter", "ground", 9, "bite_only", "brawler", 1)
+	var sim = made.sim
+	sim.auto_reset = false
+	t.eq(sim.data.scenario_order[0], "loop", "loop: the first scenario in the picker")
+	t.check(Experience.apply(sim, "loop"), "loop: the preset loads")
+	t.eq(sim.scenario_id, "loop", "loop: scenario id")
+	t.eq(sim.bonding.style_id, "copy", "loop: copy is the default bond")
+	t.check(bool(sim.config.carry), "loop: friends carry over")
+	var guards: Array = sim.blobs.filter(func(b): return b.team == "foe" and not b.wild)
+	t.eq(guards.size(), 4, "loop: four guards hold the way")
+	t.check(guards.all(func(b): return b.brain_id == "sentry" and b.pos.y > 9.0), "loop: sentries at their posts north")
+	var wl: Array = _wilds(sim)
+	t.eq(wl.size(), 2, "loop: two calm wild blobs")
+	t.check(wl.all(func(b): return b.pos.y < -3.0), "loop: calm blobs are south, away from the guards")
+	var marks: Array = Standing.marks(sim)
+	t.check(marks.size() == 4 and marks.all(func(m): return m.skull or m.word == "deadly"), "loop: alone every guard is deadly (%s)" % str(marks[0].word))
+	sim.config.n_friends = 2
+	sim.reset_fight()
+	var m2: Array = Standing.marks(sim)
+	t.check(m2.all(func(m): return m.word == "tough" or m.word == "even"), "loop: with two friends the guards are 'tough' or less (%s %.2f)" % [m2[0].word, m2[0].ratio])
+	t.eq(sim.rules.size(), 2, "loop: telegraph and call")
+
+func _loop_sentry(t) -> void:
+	var made := Factory.make("pointer", "biter", "ground", 9, "bite_only", "brawler", 1)
+	var sim = made.sim
+	sim.auto_reset = false
+	Experience.apply(sim, "loop")
+	var g = sim.blobs.filter(func(b): return b.brain_id == "sentry")[0]
+	var post: Vector2 = g.pos
+	_tick(sim, {}, 120)
+	t.check(g.pos.distance_to(post) < 0.05 and not bool(g.brain_mem.get("angry", false)), "sentry: far away it stays at its post and sleeps")
+	sim.player.pos = Vector2(g.pos.x, g.pos.y - 12.0)
+	_tick(sim, {}, 60)
+	t.check(not bool(g.brain_mem.get("angry", false)), "sentry: 12 m is still asleep (engage_m %.0f)" % sim.tuning.get_f("sentry.engage_m"))
+	sim.player.pos = Vector2(g.pos.x, g.pos.y - 7.0)
+	sim.player.vel = Vector2.ZERO
+	_tick(sim, {}, 90)
+	t.check(bool(g.brain_mem.get("angry", false)) and g.pos.distance_to(post) > 1.0, "sentry: 7 m wakes it and it comes at you")
+	# a friend leaves a sleeping sentry alone, and fights it once it is awake
+	var made2 := Factory.make("pointer", "biter", "ground", 9, "bite_only", "brawler", 1)
+	var s2 = made2.sim
+	s2.auto_reset = false
+	Experience.apply(s2, "loop")
+	s2.config.n_friends = 1
+	s2.reset_fight()
+	var sentry = s2.blobs.filter(func(b): return b.brain_id == "sentry")[0]
+	_tick(s2, {}, 240)
+	t.check(not bool(sentry.brain_mem.get("angry", false)) and sentry.hp >= sentry.hp_max - 0.01, "sentry: the friend left the sleeping guards alone for 4 s")
+
+func _loop_carry(t) -> void:
+	var made := Factory.make("pointer", "biter", "ground", 9, "bite_only", "brawler", 1)
+	var sim = made.sim
+	sim.auto_reset = false
+	Experience.apply(sim, "loop")
+	var w = _wilds(sim)[0]
+	var nm: String = w.name
+	var n_foes: int = int(sim.config.n_foes)
+	sim.bonding.start(w)
+	sim.bonding.finish("bonded", "test")
+	t.eq(w.team, "friend", "carry: the blob is a friend")
+	t.eq(int(sim.config.n_friends), 1, "carry: the fight config has one friend now")
+	t.eq(int(sim.config.n_foes), n_foes - 1, "carry: and one foe fewer")
+	t.check(sim.config.foe_list.all(func(f): return str(f.get("name", "")) != nm), "carry: its entry left the foe list")
+	sim.reset_fight()
+	t.eq(sim.blobs.filter(func(b): return b.team == "friend").size(), 1, "carry: after a restart the friend is there")
+	t.eq(_wilds(sim).size(), 1, "carry: and only one calm blob is left")
+	t.check(sim.blobs.filter(func(b): return b.team == "friend")[0].hp >= 99.0, "carry: at full health")
+	Experience.apply(sim, "loop")
+	t.eq(int(sim.config.n_friends), 0, "carry: starting the scenario again from the picker begins with no friends")
+	# a scenario without carry loses its friends on restart
+	Experience.apply(sim, "pair")
+	sim.config.n_wild = 1
+	sim.bonding.set_style("copy")
+	sim.reset_fight()
+	var w2 = _wilds(sim)[0]
+	sim.bonding.start(w2)
+	sim.bonding.finish("bonded", "test")
+	t.eq(int(sim.config.n_friends), 0, "carry: the pair scenario does not carry (no carry flag)")
+
+func _loop_lab(t) -> void:
+	DirAccess.make_dir_recursive_absolute(TEST_DIR)
+	_clear_dir()
+	DirAccess.make_dir_recursive_absolute(TEST_DIR)
+	var lab = _lab("x:loop")
+	var sim = lab.sim
+	t.eq(sim.scenario_id, "loop", "lab: x:loop starts the loop scenario")
+	t.eq(sim.bonding.style_id, "copy", "lab: copy by default")
+	lab.cycle_bond(1)
+	t.eq(sim.bonding.style_id, "gift", "lab: N goes to gift")
+	lab.cycle_bond(1)
+	t.eq(sim.bonding.style_id, "copy", "lab: N goes back to copy (never off, never the other styles)")
+	# a finished attempt writes a row to bonds.jsonl
+	var w = _wilds(sim)[0]
+	sim.bonding.start(w)
+	_lab_ticks(lab, 30)
+	sim.bonding.finish("gave_up", "you walked away")
+	_lab_ticks(lab, 2)
+	var f := FileAccess.open(TEST_DIR + "/bonds.jsonl", FileAccess.READ)
+	t.check(f != null, "bonds.jsonl: the file exists after an attempt")
+	if f != null:
+		var rec = JSON.parse_string(f.get_line())
+		t.check(rec is Dictionary and rec.bond == "copy" and rec.bonded == false and rec.reason == "you walked away" and rec.has("seconds") and rec.has("misses") and rec.scenario == "loop", "bonds.jsonl: bond, bonded, seconds, misses, reason and the scenario")
+		t.check(rec is Dictionary and rec.has("friends"), "bonds.jsonl: the number of friends at the time")
+	# the fight card records the scenario and the friends at the start
+	sim.config.n_friends = 2
+	sim.reset_fight()
+	sim.player.hp = 0.0
+	sim.player.alive = false
+	_lab_ticks(lab, 4)
+	var c: Dictionary = sim.last_card
+	t.check(str(c.scenario) == "loop" and int(c.friends_start) == 2, "loop card: scenario loop and friends_start 2")
+	t.check(str(c.reason_kind) != "", "loop card: a reason kind (%s)" % str(c.reason_kind))
+	lab.free()
+	_clear_dir()
+
+func _loop_bots(t) -> void:
+	var rows := {}
+	for friends in [0, 2]:
+		var won := 0
+		var n := 10
+		var secs := 0.0
+		for sd in n:
+			var r: Dictionary = Bots.loop_fight(3000 + sd, friends)
+			if r.won:
+				won += 1
+			secs += float(r.seconds)
+		rows["careful, %d friends" % friends] = {"won": won, "n": n, "avg_s": snappedf(secs / n, 0.1)}
+	var alone: Dictionary = rows["careful, 0 friends"]
+	var with2: Dictionary = rows["careful, 2 friends"]
+	t.check(int(alone.won) <= 2, "loop bots: the careful bot alone loses at least 80 %% (won %d of %d)" % [alone.won, alone.n])
+	t.check(int(with2.won) >= 7, "loop bots: with two friends it wins at least 70 %% (won %d of %d)" % [with2.won, with2.n])
+	var full_won := 0
+	var retry_won := 0
+	var retry_n := 0
+	var n_full := 4
+	var bond_s := 0.0
+	var bonds_ok := 0
+	for sd in n_full:
+		var r: Dictionary = Bots.loop_full(4000 + sd, 150.0)
+		bonds_ok += int(r.friends)
+		for x in r.bond_seconds:
+			bond_s += float(x)
+		if r.won:
+			full_won += 1
+		elif r.friends_retry >= 0:
+			retry_n += 1
+			if r.retry_won:
+				retry_won += 1
+	t.eq(bonds_ok, n_full * 2, "loop bots: the perfect copy bot befriends both calm blobs in every run")
+	t.check(bond_s / float(n_full * 2) >= 20.0 and bond_s / float(n_full * 2) <= 60.0, "loop bots: a bond takes %.1f s on average (25-60 s)" % (bond_s / float(n_full * 2)))
+	t.check(full_won + retry_won >= n_full - 1, "loop bots: befriend, fight and (when lost) retry wins: first try %d of %d, retries %d of %d" % [full_won, n_full, retry_won, retry_n])
+	rows["befriend then fight"] = {"first_try_won": full_won, "retry_won": retry_won, "retries": retry_n, "n": n_full, "avg_bond_s": snappedf(bond_s / float(n_full * 2), 0.1)}
+	table["loop"] = rows
 
 class FakeHud:
 	extends RefCounted

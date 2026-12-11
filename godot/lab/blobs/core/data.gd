@@ -72,7 +72,7 @@ func _add_kit(id: String, arr: Array) -> void:
 		kit_order.append(id)
 	kits[id] = slots
 
-const SCENARIOS := ["duel", "pair", "swarm", "pack", "nest", "hunt", "ambush", "titan", "titan_pack", "titan_flee"]      # the scenario picker order
+const SCENARIOS := ["loop", "duel", "pair", "swarm", "pack", "nest", "hunt", "ambush", "titan", "titan_pack", "titan_flee"]      # the scenario picker order
 const EXP_ORDER := ["duelist", "brawler", "hunter", "pack_leader", "jaws", "pointer"]      # F6 F7 F8 F10 F11 F12, then any other file, then the user's saved ones
 
 ## Reads experiences/<id>.json (shipped) and, when `user_dir` is given, the owner's saved ones there. A file starting with "_" is skipped.

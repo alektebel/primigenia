@@ -34,6 +34,25 @@ func write_fight(card: Dictionary) -> bool:
 	f.store_line(JSON.stringify(rec))
 	return true
 
+func bonds_path() -> String:
+	return dir + "/bonds.jsonl"
+
+## Appends one bonding attempt (the outcome the controller built: bond, bonded, seconds, misses, reason ...) to bonds.jsonl.
+func write_bond(outcome: Dictionary, scenario: String, friends: int) -> bool:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var rec := outcome.duplicate()
+	rec["time"] = Time.get_datetime_string_from_system()
+	rec["build"] = build
+	rec["scenario"] = scenario
+	rec["friends"] = friends
+	var path := bonds_path()
+	var f := FileAccess.open(path, FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
+	if f == null:
+		return false
+	f.seek_end()
+	f.store_line(JSON.stringify(rec))
+	return true
+
 ## `ctx` is the lab's description of the combination (style, kit, foe_kit, foe_brain, mode, n_foes, seconds_played, numbers_changed, outcome).
 func write(ctx: Dictionary, verdict: String, why: Array, text: String) -> bool:
 	DirAccess.make_dir_recursive_absolute(dir)
