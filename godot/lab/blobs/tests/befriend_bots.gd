@@ -1,0 +1,116 @@
+extends RefCounted
+## Player stand-ins for the befriend brief: copy bots (perfect, forgetful, idle), gift bots (calm, rusher, idle) and the loop bots (with and without friends).
+## They send what the mouse sends (sim.player_ctrl: click, lmb_down / lmb_up, rclick, cursor, mmb) so the pointer style and the bonding styles run exactly as in the lab.
+## Each bond run returns {bonded, seconds (the attempt clock), outcome, ticks, misses}.
+
+const Factory := preload("res://lab/blobs/core/factory.gd")
+const U := preload("res://lab/blobs/core/brain_util.gd")
+const CopyBond := preload("res://lab/blobs/bonds/copy.gd")
+const DT := 1.0 / 60.0
+
+## The pointer style, layout 1, impact off (the bots test the bonds), one wild blob 14 m north of you; no auto restart.
+static func arena(style: String, seed_value := 5, n_wild := 1) -> Dictionary:
+	var made := Factory.make("pointer", "biter", "ground", seed_value, "bite_only", "wild", n_wild)
+	var sim = made.sim
+	sim.auto_reset = false
+	sim.tuning.set_value("global.hit_pause_ms", 0)
+	sim.tuning.set_value("global.pushback_m", 0)
+	sim.bonding.set_style(style)
+	return {"made": made, "sim": sim, "bc": sim.bonding}
+
+static func result(sim, ticks: int) -> Dictionary:
+	var o: Dictionary = sim.bonding.last
+	return {"bonded": bool(o.get("bonded", false)), "seconds": float(o.get("seconds", -1.0)), "outcome": o, "ticks": ticks, "misses": int(o.get("misses", 0)), "running": not sim.bonding.att.is_empty()}
+
+## Runs `fn(n)` before every tick until the attempt that started ends (or max_s). `fn` sets sim.player_ctrl.
+static func run_until_done(sim, fn: Callable, max_s: float) -> Dictionary:
+	var bc = sim.bonding
+	var n := 0
+	var started := false
+	while n < int(max_s * 60.0):
+		if not bc.att.is_empty():
+			started = true
+		elif started:
+			break
+		sim.player_ctrl = {}
+		fn.call(n)
+		sim.step(DT)
+		sim.clear_events()
+		n += 1
+	return result(sim, n)
+
+# ---- copy ---------------------------------------------------------------------------------------------------------------------
+
+## The controls that perform gesture `g` for a bot at tick-phase `k` (0 = the first tick of the gesture). Returns {} once it is done; sets mem.busy while it goes on.
+static func copy_gesture(sim, w, g: String, mem: Dictionary, how := "") -> Dictionary:
+	var p = sim.player
+	var to_w: Vector2 = (w.pos - p.pos).normalized()
+	var left := Vector2(to_w.y, -to_w.x)
+	match g:
+		"left":
+			return {"click": {"pos": p.pos + left * 2.5, "pick": -2}}
+		"right":
+			return {"click": {"pos": p.pos - left * 2.5, "pick": -2}}
+		"dash":
+			mem["dash_n"] = int(mem.get("dash_n", 0)) + 1
+			return {"rclick": {"pos": p.pos + left * (3.0 if int(mem.dash_n) % 2 == 0 else -3.0)}}      # alternating sideways: it does not drift away
+		"bow":
+			mem["bow_t"] = 0.0
+			return {"lmb_down": {"pos": p.pos, "pick": -2}}
+		"spin":
+			if how == "mmb":
+				return {"mmb": true}
+			mem["spin_a"] = atan2(0.0, 1.0)
+			mem["spin_n"] = 0
+			return {"cursor": p.pos + Vector2(3.0, 0.0)}
+	return {}
+
+## A copy bot. mode: "perfect" | "forgetful" (a wrong gesture 20 % of the time) | "idle" (does nothing after the greeting click).
+static func copy(sim, mode := "perfect", max_s := 160.0, wrong_p := 0.2, spin_how := "") -> Dictionary:
+	var bc = sim.bonding
+	var w = sim.blobs[1]
+	var mem := {"clicked": false, "last": -9.0, "i_done": -1, "busy": ""}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	return run_until_done(sim, func(_n):
+		var att: Dictionary = bc.att
+		if att.is_empty():
+			if not bool(mem.clicked):
+				mem.clicked = true
+				sim.player_ctrl = {"click": {"pos": w.pos, "pick": -2}}
+			return
+		if mode == "idle":
+			return
+		var p = sim.player
+		if str(mem.busy) == "bow":
+			mem.bow_t = float(mem.bow_t) + DT
+			if float(mem.bow_t) >= 0.5:
+				sim.player_ctrl = {"lmb_up": {"pos": p.pos}}
+				mem.busy = ""
+			return
+		if str(mem.busy) == "spin":
+			var a: float = float(mem.spin_a) + 0.12
+			mem.spin_a = a
+			mem.spin_n = int(mem.spin_n) + 1
+			sim.player_ctrl = {"cursor": p.pos + Vector2(cos(a), sin(a)) * 3.0}
+			if a > 0.12 * 50.0:
+				mem.busy = ""
+			return
+		if str(att.ph) != "copy":
+			mem.last = -9.0
+			mem.i_done = -1
+			return
+		if float(att.ph_t) - float(mem.last) < 0.45:
+			return
+		var want: String = att.seq[int(att.i)]
+		var g := want
+		if mode == "forgetful" and rng.randf() < wrong_p:
+			g = CopyBond.GESTURES[(CopyBond.GESTURES.find(want) + 1 + rng.randi() % 4) % 5]
+		mem.last = att.ph_t
+		mem.i_done = int(att.i)
+		var c := copy_gesture(sim, w, g, mem, spin_how)
+		if g == "bow":
+			mem.busy = "bow"
+		elif g == "spin" and spin_how != "mmb":
+			mem.busy = "spin"
+		sim.player_ctrl = c, max_s)

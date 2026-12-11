@@ -1,0 +1,438 @@
+extends RefCounted
+## Blob lab, the befriend brief (A233, LAB-3): copy with the mouse, the gift in three visible steps with a coach, fights that tell you where you stand,
+## and the loop scenario (befriend, then fight; friends carry across retries; bonds.jsonl).
+##   godot --headless --path godot --script res://devtools/tests/run_devtools_tests.gd -- only=test_blob_lab_befriend
+
+const Factory := preload("res://lab/blobs/core/factory.gd")
+const Experience := preload("res://lab/blobs/core/experience.gd")
+const Bots := preload("res://lab/blobs/tests/befriend_bots.gd")
+const CopyBond := preload("res://lab/blobs/bonds/copy.gd")
+const LabScript := preload("res://lab/blobs/blob_lab.gd")
+const DT := 1.0 / 60.0
+const TEST_DIR := "user://blob_lab_test_befriend"
+
+var table := {}                                 # printed at the end: bot results
+
+func run(t) -> void:
+	_copy_registry(t)
+	_copy_gestures(t)
+	_copy_rules(t)
+	_copy_greet(t)
+	_copy_bots(t)
+	_copy_lab(t)
+	print("BEFRIEND tables: ", table)
+
+func _tick(sim, ctrl := {}, n := 1) -> void:
+	for i in n:
+		sim.player_ctrl = ctrl.duplicate() if i == 0 else {}
+		sim.step(DT)
+		sim.clear_events()
+
+## An attempt of the copy style with the sequence `seq` already shown: it is YOUR TURN.
+func _turn(seq: Array, seed_value := 5) -> Dictionary:
+	var a := Bots.arena("copy", seed_value)
+	var sim = a.sim
+	var bc = sim.bonding
+	var w = sim.blobs[1]
+	w.pos = Vector2(0, -2.5)                            # 4.5 m north of the player at (0, -7)... (0, -7) to (0, -2.5)
+	w.brain_mem["home"] = w.pos
+	w.brain_mem["goal"] = w.pos
+	bc.start()
+	bc.att.seq = seq
+	bc.att.ph = "copy"
+	bc.att.ph_t = 0.0
+	bc.att.i = 0
+	bc.att.done = []
+	bc.att.deadline = sim.tuning.get_f("copy.window_s")
+	a["w"] = w
+	return a
+
+func _left(sim, w) -> Vector2:
+	var to_w: Vector2 = (w.pos - sim.player.pos).normalized()
+	return Vector2(to_w.y, -to_w.x)
+
+# ---------------------------------------------------------------------------------------------------------------------------
+
+func _copy_registry(t) -> void:
+	var made := Factory.make()
+	var bc = made.sim.bonding
+	t.check(made.registry.get_item("bonds", "copy") != null, "copy is registered as a bond")
+	t.check("copy" in bc.style_ids(), "the N cycle lists copy")
+	var s = made.registry.get_item("bonds", "copy")
+	t.check(s.line().length() > 40 and s.line().length() <= 190, "copy has one line of text (%d characters)" % s.line().length())
+	for key in made.data.tunables:
+		if key.begins_with("copy."):
+			if str(made.data.tunables[key].get("note", "")) == "":
+				t.check(false, "%s has a note (source or starting value)" % key)
+	t.eq(made.tuning.get_i("copy.len_start"), 2, "sequences start at 2 gestures")
+	t.eq(made.tuning.get_i("copy.max_len"), 4, "and end at 4")
+	t.eq(made.tuning.get_f("copy.window_s"), 2.5, "each gesture has a 2.5 s window")
+	t.eq(made.tuning.get_f("copy.tell_s"), 0.5, "each gesture has a 0.5 s tell")
+
+func _copy_gestures(t) -> void:
+	# every gesture is recognised from simulated mouse input, and no other
+	var inputs := {
+		"left": func(sim, w): return {"click": {"pos": sim.player.pos + _left(sim, w) * 2.5, "pick": -2}},
+		"right": func(sim, w): return {"click": {"pos": sim.player.pos - _left(sim, w) * 2.5, "pick": -2}},
+		"dash": func(sim, w): return {"rclick": {"pos": sim.player.pos + Vector2(3, 0)}},
+	}
+	for g in ["left", "right", "dash"]:
+		for other in CopyBond.GESTURES:
+			var a := _turn([other, "left"])
+			var sim = a.sim
+			var att: Dictionary = sim.bonding.att
+			_tick(sim, inputs[g].call(sim, a.w))
+			if other == g:
+				t.eq(int(att.i), 1, "%s is recognised when %s is wanted" % [g, other])
+				t.eq(int(att.misses), 0, "...and is no miss")
+			else:
+				t.eq(int(att.misses), 1, "%s is a miss when %s is wanted (it is not mistaken for it)" % [g, other])
+	# the bow: a hold on your own blob of 0.4 s, then release
+	var a := _turn(["bow", "left"])
+	var sim = a.sim
+	var att: Dictionary = sim.bonding.att
+	_tick(sim, {"lmb_down": {"pos": sim.player.pos, "pick": -2}})
+	t.eq(int(att.i), 0, "pressing on your own blob is not yet a bow")
+	a = _turn(["bow", "left"])
+	sim = a.sim
+	att = sim.bonding.att
+	_tick(sim, {"lmb_down": {"pos": sim.player.pos, "pick": -2}})
+	_tick(sim, {}, 28)                                                   # 0.47 s
+	_tick(sim, {"lmb_up": {"pos": sim.player.pos}})
+	t.eq(int(att.i), 1, "hold on your own blob 0.4 s and release: a bow")
+	a = _turn(["bow", "left"])
+	sim = a.sim
+	att = sim.bonding.att
+	_tick(sim, {"lmb_down": {"pos": sim.player.pos, "pick": -2}})
+	_tick(sim, {}, 10)
+	_tick(sim, {"lmb_up": {"pos": sim.player.pos}})
+	t.check(int(att.i) == 0 and int(att.misses) == 0, "a quick tap on yourself (0.17 s) is nothing: no bow and no miss")
+	a = _turn(["dash", "left"])
+	sim = a.sim
+	att = sim.bonding.att
+	_tick(sim, {"lmb_down": {"pos": sim.player.pos, "pick": -2}})
+	_tick(sim, {}, 28)
+	_tick(sim, {"lmb_up": {"pos": sim.player.pos}})
+	t.eq(int(att.misses), 1, "a bow when dash is wanted is a miss")
+	# the spin: the cursor goes round your blob; 3/4 of a turn is enough, either way; middle click is the fallback
+	for dirn in [1.0, -1.0]:
+		a = _turn(["spin", "left"])
+		sim = a.sim
+		att = sim.bonding.att
+		var ang := 0.0
+		var n := 0
+		while int(att.i) == 0 and n < 200:
+			ang += 0.1 * dirn
+			_tick(sim, {"cursor": sim.player.pos + Vector2(cos(ang), sin(ang)) * 3.0})
+			n += 1
+		t.check(int(att.i) == 1 and absf(ang) >= TAU * 0.74 and absf(ang) < TAU * 0.74 + 0.4, "the cursor circling %s is a spin after about 3/4 of a turn (%.2f turns)" % ["anticlockwise" if dirn > 0.0 else "clockwise", absf(ang) / TAU])
+	a = _turn(["spin", "left"])
+	sim = a.sim
+	att = sim.bonding.att
+	var ang2 := 0.0
+	for i in 20:                                                        # only half a turn
+		ang2 += 0.16
+		_tick(sim, {"cursor": sim.player.pos + Vector2(cos(ang2), sin(ang2)) * 3.0})
+	t.eq(int(att.i), 0, "half a turn of the cursor is not a spin")
+	a = _turn(["spin", "left"])
+	sim = a.sim
+	att = sim.bonding.att
+	_tick(sim, {"mmb": true})
+	t.eq(int(att.i), 1, "a middle click is a spin (the fallback)")
+	a = _turn(["spin", "left"])
+	sim = a.sim
+	att = sim.bonding.att
+	for i in 60:                                                        # a cursor that sits still or wanders in a line is no spin
+		_tick(sim, {"cursor": sim.player.pos + Vector2(3.0, 0.0) + Vector2(0.02 * float(i), 0.0)})
+	t.eq(int(att.i), 0, "a cursor moving in a straight line is not a spin")
+	# other kinds of click are not gestures
+	a = _turn(["left", "left"])
+	sim = a.sim
+	att = sim.bonding.att
+	_tick(sim, {"click": {"pos": sim.player.pos + Vector2(0, 5), "pick": -2}})
+	_tick(sim, {"click": {"pos": sim.player.pos + Vector2(0.5, 5), "pick": -2}})
+	t.check(int(att.i) == 0 and int(att.misses) == 0, "a click ahead of you (a walk) is no gesture and no miss")
+	var lside: Vector2 = _left(sim, a.w)
+	a = _turn(["left", "right"])
+	sim = a.sim
+	att = sim.bonding.att
+	_tick(sim, {"click": {"pos": sim.player.pos + _left(sim, a.w) * 1.0, "pick": -2}})
+	t.eq(int(att.i), 0, "a click 1 m beside you is too close to be a step (it is the bow's zone)")
+	t.check(lside.length() > 0.9, "left is a unit vector")
+	# a dash that ends near the creature: a click on both of you is yours
+	a = _turn(["bow", "left"])
+	sim = a.sim
+	att = sim.bonding.att
+	sim.player.pos = a.w.pos + Vector2(0, -1.0)
+	_tick(sim, {"lmb_down": {"pos": sim.player.pos, "pick": -2}})
+	t.check(att.get("bow", null) != null, "standing next to the creature, pressing on yourself still starts a bow")
+
+func _copy_rules(t) -> void:
+	# wrong order counts a miss and shows the same sequence again
+	var a := _turn(["left", "dash", "bow"])
+	var sim = a.sim
+	var att: Dictionary = sim.bonding.att
+	var seq0: Array = att.seq.duplicate()
+	_tick(sim, {"rclick": {"pos": sim.player.pos + Vector2(3, 0)}})
+	t.eq(int(att.misses), 1, "dash before step left: a miss")
+	t.eq(str(att.ph), "shake", "it shakes its head")
+	_tick(sim, {}, 60)
+	t.eq(str(att.ph), "pause", "...then shows the sequence again")
+	t.eq(att.seq, seq0, "the same sequence")
+	# in order it works, and the sequence ends in a pip
+	a = _turn(["left", "dash"])
+	sim = a.sim
+	att = sim.bonding.att
+	_tick(sim, {"click": {"pos": sim.player.pos + _left(sim, a.w) * 2.5, "pick": -2}})
+	_tick(sim, {"rclick": {"pos": sim.player.pos + Vector2(3, 0)}})
+	t.check(absf(float(att.trust) - 100.0 / 3.0) < 0.1, "a whole sequence fills one pip of trust (a third)")
+	t.eq(str(att.ph), "approve", "it celebrates")
+	_tick(sim, {}, 70)
+	t.check(int(att.stage) == 2 and att.seq.size() == 3, "then the next sequence is 3 long")
+	# late = a miss
+	a = _turn(["left", "dash"])
+	sim = a.sim
+	att = sim.bonding.att
+	_tick(sim, {}, int(2.6 * 60.0))
+	t.check(int(att.misses) >= 1, "no gesture inside 2.5 s is a miss (too late)")
+	# three misses in one sequence and it walks off, not hostile
+	a = _turn(["left", "dash"])
+	sim = a.sim
+	att = sim.bonding.att
+	var bc = sim.bonding
+	var w = a.w
+	for i in 3:
+		if att.is_empty():
+			break
+		att.ph = "copy"
+		att.ph_t = 0.0
+		att.i = 0
+		_tick(sim, {"rclick": {"pos": sim.player.pos + Vector2(3, 0)}})
+	t.check(bc.att.is_empty() and not bool(bc.last.bonded) and bool(bc.last.gave_up), "three misses in one sequence and it gives up")
+	t.check(not bool(bc.last.turned_hostile) and w.team == "foe" and w.wild, "...it walks off, it does not turn hostile")
+	t.eq(int(bc.last.misses), 3, "the log has the three misses")
+	# a hint after two misses; none before
+	a = _turn(["left", "dash"])
+	sim = a.sim
+	att = sim.bonding.att
+	t.eq(int(att.seq_misses), 0, "no misses, no hint")
+	var cp = sim.registry.get_item("bonds", "copy")
+	var hud_calls := []
+	var fake := FakeHud.new()
+	cp.draw(fake, sim.bonding, att, a.w)
+	t.eq(fake.lines, 0, "during your turn nothing hints the next gesture before two misses")
+	att.seq_misses = 2
+	fake = FakeHud.new()
+	cp.draw(fake, sim.bonding, att, a.w)
+	t.check(fake.lines >= 4, "after two misses the first gesture is hinted (its icon is drawn)")
+	# show again: free once per sequence, then it costs a miss
+	a = _turn(["left", "dash"])
+	sim = a.sim
+	att = sim.bonding.att
+	_tick(sim, {"click": {"pos": a.w.pos, "pick": -2}})
+	t.check(int(att.misses) == 0 and str(att.ph) == "pause", "a click on the creature shows the sequence again at no cost")
+	att.ph = "copy"
+	att.ph_t = 0.0
+	_tick(sim, {"click": {"pos": a.w.pos, "pick": -2}})
+	t.eq(int(att.misses), 1, "the second time in one sequence it costs a miss")
+	# its gestures: it moves, hops, sinks, turns
+	a = _turn(["left"])
+	sim = a.sim
+	att = sim.bonding.att
+	att.ph = "pause"
+	att.ph_t = 0.0
+	var w2 = a.w
+	var yaw0: float = w2.yaw
+	var lo := 0.0
+	var minsq := 1.0
+	var maxd := 0.0
+	var p0: Vector2 = w2.pos
+	for g in ["left", "dash", "bow", "spin"]:
+		a = _turn([g, "left"])
+		sim = a.sim
+		att = sim.bonding.att
+		att.ph = "pause"
+		att.ph_t = 0.0
+		att.i = 0
+		att["sub"] = "tell"
+		var w3 = sim.blobs[1]
+		var pos0: Vector2 = w3.pos
+		var turned := 0.0
+		var sq := 1.0
+		var far := 0.0
+		var snd := false
+		for i in 240:
+			sim.player_ctrl = {}
+			var yaw_b: float = w3.yaw
+			sim.step(DT)
+			turned += absf(wrapf(w3.yaw - yaw_b, -PI, PI))
+			sq = minf(sq, w3.squash)
+			far = maxf(far, w3.pos.distance_to(pos0))
+			for e in sim.events:
+				if e.type == "sound" and e.lane == CopyBond.SOUND[g] and e.who == "wild":
+					snd = true
+			sim.clear_events()
+			if str(att.ph) == "copy":
+				break
+		match g:
+			"left": t.check(far > 0.9, "the creature's step moves it %.1f m aside" % far)
+			"dash": t.check(far > 1.1, "the creature's dash darts %.1f m" % far)
+			"bow": t.check(sq < 0.7, "the creature's bow sinks it to %.2f" % sq)
+			"spin": t.check(turned > 5.0, "the creature's spin turns it %.1f rad" % turned)
+		t.check(snd, "gesture %s has a sound of its own (lane %d)" % [g, CopyBond.SOUND[g]])
+	var lanes := []
+	for g in CopyBond.GESTURES:
+		if CopyBond.SOUND[g] not in lanes:
+			lanes.append(CopyBond.SOUND[g])
+	t.eq(lanes.size(), 4, "step (both sides), dash, bow and spin each have their own sound")
+
+func _copy_greet(t) -> void:
+	# a left click on a calm wild blob walks you up and starts the attempt (no J)
+	var a := Bots.arena("copy", 7)
+	var sim = a.sim
+	var bc = sim.bonding
+	var w = sim.blobs[1]
+	t.check(bc.att.is_empty(), "no attempt before the click")
+	_tick(sim, {"click": {"pos": w.pos, "pick": -2}})
+	var n := 0
+	while bc.att.is_empty() and n < 60 * 20:
+		_tick(sim)
+		n += 1
+	t.check(not bc.att.is_empty(), "left click on a calm creature: you walk up and the attempt starts (%.1f s)" % (float(n) / 60.0))
+	t.check(sim.gap(sim.player, w) <= sim.tuning.get_f("copy.greet_m") + 0.3, "...at about copy.greet_m (%.1f m)" % sim.gap(sim.player, w))
+	# a click elsewhere cancels the greeting
+	a = Bots.arena("copy", 7)
+	sim = a.sim
+	w = sim.blobs[1]
+	_tick(sim, {"click": {"pos": w.pos, "pick": -2}})
+	_tick(sim, {"click": {"pos": Vector2(-10, -12), "pick": -2}}, 1)
+	_tick(sim, {}, 60 * 12)
+	t.check(sim.bonding.att.is_empty(), "a click elsewhere cancels the greeting")
+	# J still works
+	a = Bots.arena("copy", 7)
+	sim = a.sim
+	sim.player.pos = sim.blobs[1].pos + Vector2(0, -5)
+	t.check(sim.bonding.start(), "J still starts it")
+	# a yielded foe: the click greets it, with a head start
+	a = Bots.arena("copy", 8)
+	sim = a.sim
+	bc = sim.bonding
+	var foe = sim.blobs[1]
+	foe.hp = foe.hp_max * 0.2
+	sim.set_brain(foe, "brawler")
+	foe.wild = false
+	foe.passive = false
+	_tick(sim, {}, 5)
+	t.check(foe.yielding, "a foe under 30 % health yields")
+	sim.player.pos = foe.pos + Vector2(0, -4)
+	_tick(sim, {"click": {"pos": foe.pos, "pick": -2}})
+	t.check(not bc.att.is_empty() and int(bc.att.stage) == 2 and float(bc.att.trust) >= 33.0, "clicking a yielded foe starts copy with a head start (the first sequence is done)")
+	# marks record the bond
+	t.eq(str(bc.att.style), "copy", "the attempt is recorded as bond: copy")
+
+func _copy_bots(t) -> void:
+	var rows := {}
+	for mode in ["perfect", "forgetful", "idle"]:
+		var wins := 0
+		var secs := 0.0
+		var miss := 0
+		var n := 8 if mode != "perfect" else 4
+		for s in n:
+			var a := Bots.arena("copy", 100 + s)
+			var r := Bots.copy(a.sim, mode, 150.0)
+			if r.bonded:
+				wins += 1
+			secs += float(r.seconds)
+			miss += int(r.misses)
+		rows[mode] = {"bonded_pct": int(100.0 * float(wins) / float(n)), "seconds": snappedf(secs / float(n), 0.1), "misses": snappedf(float(miss) / float(n), 0.1), "n": n}
+	table["copy"] = rows
+	t.check(rows.perfect.bonded_pct == 100 and rows.perfect.seconds >= 25.0 and rows.perfect.seconds <= 60.0, "the perfect copy bot bonds every time in 25-60 s (%s)" % str(rows.perfect))
+	t.check(rows.forgetful.bonded_pct >= 60, "the forgetful bot (20 percent wrong) bonds at least 60 percent (%s)" % str(rows.forgetful))
+	t.eq(rows.idle.bonded_pct, 0, "the idle bot never bonds")
+	# the spin by middle click, by a bot
+	var a2 := Bots.arena("copy", 31)
+	var r2 := Bots.copy(a2.sim, "perfect", 150.0, 0.2, "mmb")
+	t.check(r2.bonded, "a perfect bot that spins with the middle button bonds too")
+
+func _lab(args: String):
+	var lab = LabScript.new()
+	lab.args = args
+	Engine.get_main_loop().root.add_child(lab)
+	lab.marks.dir = TEST_DIR
+	for i in 3:
+		lab._physics_process(DT)
+		lab._process(DT)
+	return lab
+
+func _lab_ticks(lab, n: int) -> void:
+	for i in n:
+		lab._physics_process(DT)
+		lab._process(DT)
+
+func _clear_dir() -> void:
+	var d := DirAccess.open(TEST_DIR)
+	if d != null:
+		for f in d.get_files():
+			DirAccess.remove_absolute("%s/%s" % [TEST_DIR, f])
+	DirAccess.remove_absolute(TEST_DIR)
+
+## The real mouse path of the lab: a middle click while a copy attempt runs is the spin fallback (it does not reset the camera), the right click and the left press become the edges the style reads.
+func _copy_lab(t) -> void:
+	DirAccess.make_dir_recursive_absolute(TEST_DIR)
+	var lab = _lab("x:pointer")
+	lab.sim.bonding.set_style("copy")
+	lab._sync_wild()
+	_lab_ticks(lab, 3)
+	var bc = lab.sim.bonding
+	t.check(not bc.wild_blobs().is_empty(), "lab: a wild blob is there with copy on")
+	var vp: Vector2 = lab.get_viewport().get_visible_rect().size
+	var mid := InputEventMouseButton.new()
+	mid.position = vp * 0.5
+	mid.button_index = MOUSE_BUTTON_MIDDLE
+	mid.pressed = true
+	lab._input(mid)
+	t.check(not lab.edges.has("mmb"), "lab: a middle click with no attempt is the camera (no mmb edge)")
+	mid.pressed = false
+	lab._input(mid)
+	var w = bc.wild_blobs()[0]
+	lab.sim.player.pos = w.pos + Vector2(0, -4.5)
+	bc.start()
+	bc.att.seq = ["spin", "left"]
+	bc.att.ph = "copy"
+	bc.att.ph_t = 0.0
+	bc.att.i = 0
+	bc.att.deadline = 5.0
+	mid.pressed = true
+	lab._input(mid)
+	t.check(lab.edges.has("mmb"), "lab: a middle click during a copy attempt becomes the mmb edge")
+	_lab_ticks(lab, 1)
+	t.eq(int(bc.att.i), 1, "lab: ... and counts as the spin")
+	mid.pressed = false
+	lab._input(mid)
+	var r := InputEventMouseButton.new()
+	r.position = vp * 0.5
+	r.button_index = MOUSE_BUTTON_RIGHT
+	r.pressed = true
+	bc.att.seq = ["dash", "left"]
+	bc.att.i = 0
+	lab._input(r)
+	_lab_ticks(lab, 1)
+	t.eq(int(bc.att.i), 1, "lab: a right click is the dash gesture")
+	lab.free()
+	_clear_dir()
+
+class FakeHud:
+	extends RefCounted
+	const WHITE := Color(1, 1, 1)
+	const DIM := Color(0.8, 0.82, 0.85)
+	var size := Vector2(1280, 720)
+	var lines := 0
+	var icons := 0
+	func draw_rect(_r, _c, _f = true, _w = -1.0) -> void:
+		pass
+	func draw_line(_a, _b, _c, _w = 1.0) -> void:
+		lines += 1
+	func _text(_p, _s, _c = WHITE, _fs = 15) -> void:
+		pass
+	func bar(_r, _f, _c, _m = -1.0) -> void:
+		pass

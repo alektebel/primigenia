@@ -666,12 +666,14 @@ func _mouse_button(e: InputEventMouseButton) -> void:
 	elif e.button_index == MOUSE_BUTTON_RIGHT or e.button_index == MOUSE_BUTTON_MIDDLE:
 		var bit := 1 if e.button_index == MOUSE_BUTTON_RIGHT else 2
 		if e.pressed:
+			if e.button_index == MOUSE_BUTTON_MIDDLE and _copying():
+				edges["mmb"] = true                                        # the copy bond's fallback for a spin (the camera drag still works)
 			_orbit_btn |= bit
 			chase.orbit_active = true
 		else:
 			_orbit_btn &= ~bit
 			chase.orbit_active = _orbit_btn != 0
-			if e.button_index == MOUSE_BUTTON_MIDDLE and not (style.right_click_moves() and _orbit_moved):
+			if e.button_index == MOUSE_BUTTON_MIDDLE and not _copying() and not (style.right_click_moves() and _orbit_moved):
 				_reset_cam()
 		if e.pressed:
 			_orbit_moved = false
@@ -685,6 +687,10 @@ func _mouse_button(e: InputEventMouseButton) -> void:
 			var g2 = _ground_at(e.position)
 			if g2 != null:
 				edges["pick_pos"] = g2
+
+## A copy attempt runs on the pointer style: the middle button is a gesture (the spin) as well as the camera.
+func _copying() -> bool:
+	return style.id == "pointer" and sim.bonding.style_id == "copy" and not sim.bonding.att.is_empty()
 
 ## The ground point under a screen position (null when the ray does not reach it).
 func _ground_at(p: Vector2) -> Variant:

@@ -8,7 +8,7 @@ const YieldBrain := preload("res://lab/blobs/core/yield_brain.gd")
 const U := preload("res://lab/blobs/core/brain_util.gd")
 const Arena := preload("res://lab/blobs/core/arena_def.gd")
 
-const FIRST := ["song", "mirror", "gift", "playfight"]
+const FIRST := ["song", "mirror", "gift", "playfight", "copy"]
 const FOOD_SPOTS := [Vector2(5, -8), Vector2(-5, -8), Vector2(0, -12), Vector2(8, -4), Vector2(-8, -4)]
 
 var sim
@@ -21,12 +21,18 @@ var note := ""                     # one short line for the HUD ("no wild blob n
 var note_t := 0.0
 var attempts := 0
 var _yield_brain := YieldBrain.new()
+var ctrl := {}                     # the player's controls of this tick (set by pre_step before the blobs move): the mouse styles read their clicks here
+var greet := -1                    # id of a wild blob the player left-clicked: the blob walks to it and the attempt starts at the style's greet distance
+var greet_t := 0.0                 # seconds since the last walk order of a greeting
+var pops: Array = []               # [{id, text, t}]: a word over a creature that says why trust dropped ("too fast", "too close")
 
 func reset() -> void:
 	att = {}
 	last = {}
 	food = null
 	note = ""
+	greet = -1
+	pops = []
 
 func style():
 	if style_id == "" or sim.registry == null:
@@ -60,6 +66,88 @@ func cycle(dir: int = 1) -> String:
 func say(text: String) -> void:
 	note = text
 	note_t = 3.0
+
+# ---- the mouse: greeting by click, gait, pops, ground marks -------------------------------------------------------------------
+
+## The wild blob (or yielded foe) whose body is at ground point `pos` (within its radius + 0.8 m), null when none.
+func wild_at(pos: Vector2):
+	var best = null
+	var bd := 1e9
+	for b in wild_blobs():
+		var d: float = b.pos.distance_to(pos)
+		if d <= b.r + 0.8 and d < bd:
+			bd = d
+			best = b
+	return best
+
+## Called by sim.step before the blobs move, with the player's controls of this tick.
+func pre_step(c: Dictionary) -> void:
+	ctrl = c
+	for i in range(pops.size() - 1, -1, -1):
+		pops[i].t = float(pops[i].t) - sim.dt
+		if float(pops[i].t) <= 0.0:
+			pops.remove_at(i)
+	var s = style()
+	if s == null or sim.player == null or not sim.player.alive:
+		greet = -1
+		return
+	var dn = c.get("click", c.get("lmb_down", null))
+	var moved: bool = (c.get("move", Vector2.ZERO) as Vector2).length() > 0.2
+	if att.is_empty() and s.greets(self):
+		if dn != null:
+			var w = wild_at(dn.pos)
+			greet = -1
+			if w != null:
+				match s.greet(self, w):
+					"walk":
+						greet = w.id
+						greet_t = 99.0                     # the first order goes out at once
+					"start":
+						start(w, true)
+		elif moved or c.has("rclick") or c.has("rmb_down"):
+			greet = -1
+		if greet >= 0:
+			var gw = sim.blob_by_id(greet)
+			if gw == null or not gw.alive or not (gw.wild or gw.yielding):
+				greet = -1
+			elif dn == null:
+				greet_t += sim.dt
+				if greet_t >= 0.4:                         # re-aim the walk: a creature moves
+					greet_t = 0.0
+					var from: Vector2 = sim.player.pos - gw.pos
+					var gp: Vector2 = gw.pos + (from.normalized() if from.length() > 0.01 else Vector2(0, -1)) * (s.greet_m(self) * 0.8 + gw.r)
+					c["move_to"] = gp
+	elif not att.is_empty():
+		greet = -1
+
+## The gait (0 walk, 1 run, 2 sprint) the bonding style wants for a click-move with `remaining` metres to go; -1 = the pointer's own.
+func click_gait(b, remaining: float) -> int:
+	var s = style()
+	if s == null or b != sim.player:
+		return -1
+	return s.click_gait(self, att, remaining)
+
+func halt_player() -> void:
+	var st = sim.player.rs.get("pt", null)
+	if st != null:
+		st.dest = null
+		st.hold = false
+
+## A word over a creature for 1.4 s (a style says why trust dropped).
+func pop(w, text: String) -> void:
+	for q in pops:
+		if int(q.id) == w.id and str(q.text) == text:
+			q.t = 1.4
+			return
+	pops.append({"id": w.id, "text": text, "t": 1.4})
+
+## What the style draws on the ground (the 3D view calls it after the fight style's own).
+func draw_ground(view) -> void:
+	var s = style()
+	if s == null:
+		return
+	var w = sim.blob_by_id(int(att.wild)) if not att.is_empty() else nearest_wild()
+	s.ground(view, self, att, w)
 
 # ---- attempts -----------------------------------------------------------------------------------------------------------
 
@@ -305,6 +393,12 @@ func step(dt: float) -> void:
 	var s = style()
 	if s == null:
 		return
+	if greet >= 0 and att.is_empty():
+		var gw = sim.blob_by_id(greet)
+		if gw != null and sim.gap(sim.player, gw) <= s.greet_m(self):
+			greet = -1
+			if start(gw, true):
+				halt_player()
 	if att.is_empty():
 		var w = nearest_wild(sim.tuning.get_f("bond.range"))
 		if w != null and not w.yielding and sim.time > float(w.brain_mem.get("leave_until", 0.0)) and s.auto_start(self, w):

@@ -411,6 +411,7 @@ func step(step_dt: float) -> void:
 		fight.t += dt
 	var ctrl_player := player_ctrl
 	player_ctrl = {}                 # edges (fire, dodge, dash) are consumed here; held keys are re-sent by the lab each tick
+	bonding.pre_step(ctrl_player)    # the mouse bonding styles read the clicks here (and may add a walk order)
 	for b in blobs:
 		if b.alive:
 			_step_blob(b, dt, ctrl_player)

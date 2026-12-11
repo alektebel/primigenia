@@ -56,12 +56,12 @@ func _registry(t) -> void:
 	for s in ["song", "mirror", "gift", "playfight", "example"]:
 		t.check(reg.get_item("bonds", s) != null, "bond %s is registered" % s)
 	var bc = made.sim.bonding
-	t.eq(bc.style_ids(), ["song", "mirror", "gift", "playfight"], "the cycle lists the four styles (example is not in it)")
+	t.eq(bc.style_ids(), ["song", "mirror", "gift", "playfight", "copy"], "the cycle lists the five styles (example is not in it)")
 	t.eq(bc.style_id, "", "no bonding style is on at the start")
 	var order: Array = []
-	for i in 6:
+	for i in 7:
 		order.append(bc.cycle(1))
-	t.eq(order, ["song", "mirror", "gift", "playfight", "", "song"], "N cycles off, song, mirror, gift, playfight, off, song")
+	t.eq(order, ["song", "mirror", "gift", "playfight", "copy", "", "song"], "N cycles off, song, mirror, gift, playfight, copy, off, song")
 	t.eq(bc.cycle(-1), "", "Shift+N goes back")
 	for id in bc.style_ids():
 		var s = reg.get_item("bonds", id)
@@ -870,6 +870,7 @@ func _lab_scene(t) -> void:
 	lab.sim.player.pos = food.pos + Vector2(0.4, 0)
 	_key(lab, KEY_E)
 	t.check(str(lab.sim.bonding.food.state) == "carried", "E near the food picks it up")
+	_key(lab, KEY_N)
 	_key(lab, KEY_N)
 	_key(lab, KEY_N)
 	t.eq(lab.sim.bonding.style_id, "", "N cycles back to off")

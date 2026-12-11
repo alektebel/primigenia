@@ -510,6 +510,9 @@ func _sync_shapes() -> void:
 	if sim.style != null:
 		sim.style.draw(self, sim)
 		any = true
+	if sim.bonding != null and sim.bonding.style_id != "":
+		sim.bonding.draw_ground(self)
+		any = true
 	if fx != null:
 		fx.draw(self)
 	var p = sim.player

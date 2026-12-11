@@ -8,7 +8,8 @@ var streams := {}
 var next := 0
 
 func _ready() -> void:
-	streams = {0: _tone(261.63, 0.45), 1: _tone(329.63, 0.45), -1: _tone(110.0, 0.08, 0.5), -2: _tone(196.0, 0.15), -3: _tone(392.0, 0.12), -4: _tone(150.0, 0.1), -5: _tone(520.0, 0.18)}
+	streams = {0: _tone(261.63, 0.45), 1: _tone(329.63, 0.45), -1: _tone(110.0, 0.08, 0.5), -2: _tone(196.0, 0.15), -3: _tone(392.0, 0.12), -4: _tone(150.0, 0.1), -5: _tone(520.0, 0.18),
+			-6: _tone(300.0, 0.12), -7: _tone(660.0, 0.08), -8: _tone(140.0, 0.25), -9: _tone(440.0, 0.3), -10: _tone(784.0, 0.35), -11: _tone(120.0, 0.2)}      # copy: step, dash, bow, spin, yes, no
 	for i in 6:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = -8.0

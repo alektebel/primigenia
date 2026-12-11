@@ -59,3 +59,23 @@ func draw(_h, _bc, _att: Dictionary, _w) -> void:
 ## One short status line for the HUD block (what to do right now).
 func status(_bc, _att: Dictionary, _w) -> String:
 	return ""
+
+## True when a left click on a calm wild blob (or a yielded foe) greets it with this style (the mouse styles: copy, gift).
+func greets(_bc) -> bool:
+	return false
+
+## What a click on creature `w` does: "walk" (the blob walks to greet_m of it, then the attempt starts), "start" (the attempt starts at once), "" (nothing).
+func greet(_bc, _w) -> String:
+	return "walk"
+
+## How near (surface gap, metres) the blob must be for a greeting to start the attempt.
+func greet_m(_bc) -> float:
+	return 4.5
+
+## The gait of a click-move with `remaining` metres to go while this style is on (0 walk, 1 run, 2 sprint); -1 keeps the pointer's own.
+func click_gait(_bc, _att: Dictionary, _remaining: float) -> int:
+	return -1
+
+## Rings and lines on the ground for the 3D view (`view._ring(c, r, col, w)`, `view._ribbon(pts, col, w, closed, dy)`). `w` is the creature of the attempt or the nearest wild one.
+func ground(_view, _bc, _att: Dictionary, _w) -> void:
+	pass
