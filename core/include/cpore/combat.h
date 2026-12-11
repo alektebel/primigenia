@@ -385,6 +385,7 @@ int   cp_combat_pt_invuln(const CpCombatCreature *c);          /* ticks of the u
 #define CB_PT_KB_LIGHT     7.2f      /* knockback start speed m/s of a light hit, a heavy one and a dash hit: with the x0.4 decay per tick they slide 1.2 / 2.5 / 4.0 m (lab impact.json, starting values) */
 #define CB_PT_KB_HEAVY     15.0f
 #define CB_PT_KB_DASH      24.0f
+#define CB_PT_SOFT_PLAYER  0.1f      /* separation: the pointer player gives way this share of an overlap with a foe, the foe the rest (starting value, tests/test_pointer.c) */
 #define CB_PT_INT_STAGGER  5         /* ticks a heavy hit staggers a foe it cancels */
 /* the chase speed of a fighter in m/s (what a foe closes at): its run gait x slow, x the stage sprint when it runs in under the stage context */
 float cp_combat_chase_speed(const CpCombatCreature *c);

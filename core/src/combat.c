@@ -1571,7 +1571,7 @@ typedef struct {
 
 static void separate(CpCombatWorld *w)
 {
-    for (int pass = 0; pass < (w->c[0].pt_on ? 12 : 2); pass++) {   /* A232 pointer-4: knocked bodies pile into each other; ten more passes keep the clump apart */
+    for (int pass = 0; pass < (w->c[0].pt_on ? 24 : 2); pass++) {   /* A232 pointer-4: knocked bodies pile into each other; many more passes keep the clump apart (a soft player, A232 item 5, resolves a chain slowly) */
         for (int i = 0; i < w->n; i++) {
             if (!w->c[i].alive) continue;
             for (int j = i + 1; j < w->n; j++) {
@@ -1586,9 +1586,11 @@ static void separate(CpCombatWorld *w)
                 float nx, ny, d;
                 if (d2 < 1e-10f) { nx = 1.0f; ny = 0.0f; d = 0.0f; }
                 else { d = sqrtf(d2); nx = dx / d; ny = dy / d; }
-                float push = (min - d) * 0.5f;
-                a->x -= nx * push; a->y -= ny * push;
-                b->x += nx * push; b->y += ny * push;
+                float pa = 0.5f, pb = 0.5f;   /* the share of the overlap each body gives way */
+                if (w->c[0].pt_on && a->team != b->team && (i == 0 || j == 0)) { if (i == 0) { pa = CB_PT_SOFT_PLAYER; pb = 1.0f - CB_PT_SOFT_PLAYER; } else { pb = CB_PT_SOFT_PLAYER; pa = 1.0f - CB_PT_SOFT_PLAYER; } }   /* A232 pointer-4 item 5: the player takes 0.1 of the overlap with a foe, the foe 0.9 (friends 0.5), so a ring of foes cannot pin it */
+                const float over = min - d;
+                a->x -= nx * over * pa; a->y -= ny * over * pa;
+                b->x += nx * over * pb; b->y += ny * over * pb;
             }
         }
         for (int i = 0; i < w->n; i++) {

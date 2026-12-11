@@ -778,6 +778,45 @@ static void giveup(void){
     }
     PASS("give-up: a hit the foe lands, and a hit it takes, resets the chase count");
 }
+
+/* ---- pointer-4 item 5: the soft push ---------------------------------------------------------------------------------------------------------------------------------------------------- */
+/* six idle foes in a ring (centres 1.25 m from the player, touching), the player walks out with a heading order: the ticks until it stands 3 m from where it began (past the ring: foes at 1.25 m, bodies 0.6 m; the foe in its way is shoved ahead, which costs it a tenth of its speed); `share` is the player's part of an
+ * overlap (the old rule 0.5, the soft push CB_PT_SOFT_PLAYER). Foes that are not under orders only get pushed, which is the worst case for a ring that pins. */
+static int ring_exit(int six,float *dist_out){
+    float pos[28];
+    pos[0]=20;pos[1]=20;pos[2]=1;pos[3]=0;
+    for(int k=0;k<six;k++){const float a=6.2831853f*(float)k/(float)six;pos[4+4*k]=20.f+1.25f*cosf(a);pos[5+4*k]=20.f+1.25f*sinf(a);pos[6+4*k]=-cosf(a);pos[7+4*k]=-sinf(a);}
+    cmk(six+1,pos);
+    cp_combat_fo_enable(&cw,0,1);
+    for(int k=1;k<=six;k++){cp_combat_fo_enable(&cw,k,0);cw.c[k].prof.hp=100000;}
+    CpCombatAction a={0};a.verb=CB_V_MOVE;a.dir=-1;a.heading_x=32767;a.heading_y=0;
+    int t=0;
+    for(;t<60;t++){
+        assert(cp_combat_order(&cw,0,&a)==CB_OK);
+        for(int k=1;k<=six;k++)cp_combat_fo_lock(&cw,k,0);
+        cp_combat_step(&cw);
+        if(cw.c[0].x-20.f>=3.0f){t++;break;}   /* 3 m from where it stood: past the ring (foes 1.25 m out, bodies 0.6 m) */
+    }
+    *dist_out=cw.c[0].x-20.f;
+    return t;
+}
+static void soft_push(void){
+    float d;
+    const int t=ring_exit(6,&d);
+    printf("  a ring of six foes: the player is 3 m out of the ring after %d ticks (%.1f s), %.2f m east of the start\n",t,(float)t*CB_DT,d);
+    assert(t<=30);
+    /* the share: the player gives way 0.1 of an overlap with a foe, 0.5 of one with a friend */
+    static const float pos[16]={20,20,1,0, 20.6f,20,-1,0, 20,20,1,0, 20,20,1,0};
+    for(int friend=0;friend<2;friend++){
+        cmk(2,pos);cw.c[1].team=friend?0:1;
+        cp_combat_step(&cw);
+        const float moved_p=fabsf(cw.c[0].x-20.f),moved_o=fabsf(cw.c[1].x-20.6f);
+        printf("  overlap with a %s: the player gave way %.3f m, the other %.3f m\n",friend?"friend":"foe",moved_p,moved_o);
+        if(friend)assert(fabsf(moved_p-moved_o)<1e-4f);
+        else assert(moved_p>0&&fabsf(moved_p/(moved_p+moved_o)-CB_PT_SOFT_PLAYER)<1e-3f);
+    }
+    PASS("soft push: the player takes 0.1 of an overlap with a foe (the foe 0.9, friends 0.5 each); a player in a ring of six foes walks out within 3 s");
+}
 int main(void){setvbuf(stdout,NULL,_IONBF,0);
     free_move();
     escape();
@@ -800,6 +839,7 @@ int main(void){setvbuf(stdout,NULL,_IONBF,0);
     knockback();
     knockback_sea();
     giveup();
+    soft_push();
     printf("test_pointer: all passed\n");
     return 0;
 }
