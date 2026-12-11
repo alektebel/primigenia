@@ -19,6 +19,16 @@ func run(t) -> void:
 	_right_dash(t)
 	_right_charge(t)
 	_mouse_and_key(t)
+	_charges(t)
+	_invuln(t)
+	_opening(t)
+	_giveup(t)
+	_no_trap(t)
+	_no_slow(t)
+	_escape_speed(t)
+	_escapes_card(t)
+	_runner(t)
+	_layout0_replays(t)
 
 ## A lab-free fight, layout 1: your blob at (0, -7), foes of the dummy brain (they stand still, 1000 hp) at the given spots.
 func _arena(foes: Array, brain := "dummy", seed_value := 5) -> Dictionary:
@@ -234,3 +244,199 @@ func _mouse_and_key(t) -> void:
 		for f in d.get_files():
 			DirAccess.remove_absolute("%s/%s" % [TEST_DIR, f])
 	DirAccess.remove_absolute(TEST_DIR)
+
+# ---- part 2: escaping is easy ---------------------------------------------------------------------------------------------
+
+func _charges(t) -> void:
+	var a := _arena([Vector2(15, 15)])
+	var sim = a.sim
+	var st = null
+	_tick(sim, {"rclick": {"pos": Vector2(0, 10)}})
+	st = sim.player.rs.pt
+	t.eq(int(st.charges), 1, "charges: the first dash leaves one")
+	_run(sim, 0.4)
+	_tick(sim, {"rclick": {"pos": Vector2(0, 10)}})
+	t.eq(int(st.charges), 0, "charges: the second dash leaves none")
+	_run(sim, 0.4)
+	var used := int(st.dash_used)
+	_tick(sim, {"rclick": {"pos": Vector2(0, 10)}})
+	t.eq(int(st.dash_used), used, "charges: a third dash with none left does nothing")
+	_run(sim, 0.7)
+	t.eq(int(st.charges), 0, "charges: still none before the first refill (1.6 s)")
+	_run(sim, 0.5)
+	t.eq(int(st.charges), 1, "charges: one comes back after 1.6 s")
+	_run(sim, 1.0)
+	t.eq(int(st.charges), 1, "charges: they come back one at a time (the second is not there yet)")
+	_run(sim, 0.9)
+	t.eq(int(st.charges), 2, "charges: the second comes back 1.6 s after the first")
+	_run(sim, 3.0)
+	t.eq(int(st.charges), 2, "charges: never more than the maximum")
+
+func _invuln(t) -> void:
+	var a := _arena([Vector2(0, -4.0)])
+	var sim = a.sim
+	var f = _foes(sim)[0]
+	var p = sim.player
+	var mv: Dictionary = sim._snapshot(sim.tuning.move("bite"))
+	_tick(sim, {"rclick": {"pos": Vector2(8, -7)}})
+	var hp0: float = p.hp
+	var r1: Dictionary = sim.resolve_hit(f, p, mv, 1.0, false)
+	t.eq(r1.effect, "invulnerable", "invulnerable start: a hit in the first 0.15 s of a dash is swallowed")
+	t.eq(p.hp, hp0, "invulnerable start: no damage")
+	_run(sim, 0.25)
+	var r2: Dictionary = sim.resolve_hit(f, p, mv, 1.0, false)
+	t.check(bool(r2.hit) and p.hp < hp0, "invulnerable start: after 0.15 s the blob can be hit again")
+	var b := _arena([Vector2(0, -4.0)])
+	b.sim.tuning.set_value("pointer.dash_invuln_s", 0.0)
+	_tick(b.sim, {"rclick": {"pos": Vector2(8, -7)}})
+	var r3: Dictionary = b.sim.resolve_hit(_foes(b.sim)[0], b.sim.player, mv, 1.0, false)
+	t.check(bool(r3.hit), "invulnerable start: 0 turns it off")
+
+## A foe winds up on you, you dash out sideways: it is an opening (impact on), also when the dash's start swallowed the hit.
+func _opening(t) -> void:
+	var a := _arena([Vector2(0, -5.2)])
+	var sim = a.sim
+	sim.tuning.set_value("impact.on", 1)
+	var f = _foes(sim)[0]
+	f.yaw = PI                                              # faces the player (south)
+	sim.start_move(f, "bite")
+	_run(sim, 0.18)
+	t.check(f.move == "bite" and f.phase == 1, "opening: the foe is winding up on the player")
+	_tick(sim, {"rclick": {"pos": Vector2(6, -7)}})
+	_run(sim, 1.6)
+	t.eq(sim.impact.n_openings, 1, "opening: a dash out of a wind-up that ends outside the wedge opens the foe")
+	t.check(sim.player.hp >= sim.player.hp_max - 0.01, "opening: and no hit landed")
+
+func _giveup(t) -> void:
+	var a := _arena([Vector2(0, 17)], "bruiser")
+	var sim = a.sim
+	sim.tuning.set_value("pointer.giveup_chase_s", 4.0)
+	var f = _foes(sim)[0]
+	var gave := -1.0
+	var back := -1.0
+	for i in int(12.0 * 60.0):
+		f.slow = 100.0                                      # half speed: a chase of more than 4 s over 24 m
+		_tick(sim)
+		if gave < 0.0 and sim.time < 1e9 and float(f.brain_mem.get("giveup_until", 0.0)) > 0.0:
+			gave = sim.time
+		if gave >= 0.0 and back < 0.0 and sim.time >= float(f.brain_mem.giveup_until):
+			back = sim.time
+		if gave >= 0.0 and sim.time < float(f.brain_mem.giveup_until):
+			t.check(f.move == "", "give-up: it does not attack while it circles")
+	t.check(gave > 3.5 and gave < 4.6, "give-up: after about 4 s of chase (at %.2f s)" % gave)
+	t.check(back > 0.0 and absf((back - gave) - 2.0) < 0.1, "give-up: it lasts 2 s (%.2f s)" % (back - gave))
+	var b := _arena([Vector2(0, 17)], "bruiser")
+	b.sim.tuning.set_value("pointer.giveup_chase_s", 0.0)
+	var f2 = _foes(b.sim)[0]
+	for i in int(6.0 * 60.0):
+		f2.slow = 100.0
+		_tick(b.sim)
+	t.check(float(f2.brain_mem.get("giveup_until", 0.0)) == 0.0, "give-up: 0 turns it off")
+	var c := _arena([Vector2(0, 17)], "bruiser")
+	c.sim.tuning.set_value("pointer.layout", 0)
+	var f3 = _foes(c.sim)[0]
+	for i in int(6.0 * 60.0):
+		f3.slow = 100.0
+		_tick(c.sim)
+	t.check(float(f3.brain_mem.get("giveup_until", 0.0)) == 0.0, "give-up: layout 0 has none")
+
+func _ring(sim, n: int, rad: float) -> void:
+	var fl := _foes(sim)
+	for i in fl.size():
+		var ang := TAU * float(i) / float(n)
+		fl[i].pos = sim.player.pos + Vector2(sin(ang), cos(ang)) * rad
+
+func _no_trap(t) -> void:
+	var ys := []
+	for soft in [0.1, 1.0]:
+		var a := _arena([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+		var sim = a.sim
+		sim.tuning.set_value("pointer.soft_push", soft)
+		sim.player.pos = Vector2(0, 0)
+		_ring(sim, 6, 1.25)
+		_tick(sim, {"click": {"pos": Vector2(0, 14), "pick": -2}})
+		_run(sim, 3.0)
+		ys.append(sim.player.pos.y)
+	t.check(ys[0] > 6.0, "no body trap: a ring of six does not pin a moving blob (y %.1f)" % ys[0])
+	t.check(ys[0] > ys[1] + 0.5, "no body trap: the soft push gets it further than the old half-and-half push (%.1f vs %.1f m)" % [ys[0], ys[1]])
+
+func _no_slow(t) -> void:
+	var a := _arena([Vector2(0, 5)])
+	var sim = a.sim
+	var mv: Dictionary = sim._snapshot(sim.tuning.move("bite"))
+	mv["status"] = "slow"
+	mv["status_ticks"] = 30
+	sim.resolve_hit(_foes(sim)[0], sim.player, mv, 1.0, false)
+	t.eq(sim.player.slow, 0.0, "no slow: a hit with a slow status does not slow you (layout 1)")
+	sim.tuning.set_value("pointer.hit_slow", 1)
+	sim.resolve_hit(_foes(sim)[0], sim.player, mv, 1.0, false)
+	t.check(sim.player.slow > 0.0, "no slow: hit_slow 1 brings it back")
+	var b := _arena([Vector2(0, 5)])
+	b.sim.tuning.set_value("pointer.layout", 0)
+	b.sim.resolve_hit(_foes(b.sim)[0], b.sim.player, mv, 1.0, false)
+	t.check(b.sim.player.slow > 0.0, "no slow: layout 0 is as before")
+	# a hit does not root or stun either: a bite on a walking blob leaves it walking
+	var c := _arena([Vector2(0, -5.5)])
+	var f = _foes(c.sim)[0]
+	_tick(c.sim, {"click": {"pos": Vector2(0, -12), "pick": -2}})
+	c.sim.resolve_hit(f, c.sim.player, c.sim._snapshot(c.sim.tuning.move("bite")), 1.0, false)
+	t.check(c.sim.player.controllable(), "no slow: a hit does not stagger or stun the blob")
+
+func _escape_speed(t) -> void:
+	var a := _arena([Vector2(15, 0)])
+	var sim = a.sim
+	sim.player.pos = Vector2(-10, -18)
+	_tick(sim, {"click": {"pos": Vector2(-10, 18), "pick": -2}})
+	var sp := 0.0
+	for i in 240:
+		_tick(sim)
+		sp = maxf(sp, sim.player.vel.length())
+	t.check(absf(sp - 9.9) < 0.3, "escape speed: out of every foe's reach the click-move is 10 %% above the sprint (%.2f m/s)" % sp)
+	var b := _arena([Vector2(-10, -16)])
+	b.sim.player.pos = Vector2(-10, -18)
+	_tick(b.sim, {"click": {"pos": Vector2(-10, 18), "pick": -2}})
+	var sp2 := 0.0
+	for i in 36:
+		_tick(b.sim)
+		sp2 = maxf(sp2, b.sim.player.vel.length())
+	t.check(sp2 <= 9.01, "escape speed: not above the sprint inside a foe's reach (%.2f m/s)" % sp2)
+
+func _escapes_card(t) -> void:
+	var a := _arena([Vector2(0, -5.0)])
+	var sim = a.sim
+	sim.player.pos = Vector2(0, -7)
+	_run(sim, 0.5)
+	_tick(sim, {"click": {"pos": Vector2(-15, -14), "pick": -2}})
+	_run(sim, 5.0)
+	var c: Dictionary = sim.style.card_extra(sim)
+	t.eq(c.escapes, 1, "card: escapes counts the move from inside a foe's reach to outside all for 1.5 s")
+	t.eq(c.dash_used, 0, "card: dash_used counts dashes")
+	_tick(sim, {"rclick": {"pos": Vector2(0, 10)}})
+	t.eq(sim.style.card_extra(sim).dash_used, 1, "card: a dash is counted")
+
+func _runner(t) -> void:
+	var ok := 0
+	var n := 5
+	OS.set_environment("RUNNER_T", "6")
+	for s in n:
+		var r: Dictionary = Bots.run("swarm", "runner", 1000 + s, 40.0)
+		ok += 1 if r.runner_ok else 0
+	OS.set_environment("RUNNER_T", "")
+	t.check(ok >= 4, "runner: it leaves the ring of six small foes (swarm) and survives 15 s more in %d of %d fights" % [ok, n])
+
+func _layout0_replays(t) -> void:
+	var f := FileAccess.open("res://lab/blobs/tests/fixture/impact_off_cards.json", FileAccess.READ)
+	var want = JSON.parse_string(f.get_as_text())
+	f.close()
+	OS.set_environment("EXP_TUNE", "impact.on=0;pointer.layout=0")
+	var same := 0
+	for key in want:
+		var got: Dictionary = Bots.run("pointer", key.get_slice("_", 0), int(key.get_slice("_", 1)), 130.0)
+		var ok := true
+		for k in want[key]:
+			if str(got[k]) != str(want[key][k]) and not (typeof(got[k]) in [TYPE_FLOAT, TYPE_INT] and absf(float(got[k]) - float(want[key][k])) < 0.0001):
+				ok = false
+		same += 1 if ok else 0
+		t.eq(got.layout, 0, "layout 0: %s ran on the old layout" % key)
+	OS.set_environment("EXP_TUNE", "")
+	t.eq(same, want.size(), "layout 0: replays all %d fixture fight cards of the pointer brief exactly" % want.size())

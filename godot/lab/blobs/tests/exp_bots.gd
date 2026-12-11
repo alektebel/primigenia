@@ -14,6 +14,8 @@ const Blob := preload("res://lab/blobs/core/blob.gd")
 static var tune := {}                  # numbers a caller sets on every fight made here (the layout 0 tests set {"pointer.layout": 0})
 const DT := 1.0 / 60.0
 const MAX_S := 130.0
+const RUN_HP := 0.4                    # pointer_runner fights until it is under this share of its health, then runs
+const RUN_SURVIVE_S := 15.0            # and must be alive this long after it began to run
 const REACT_S := 0.15                  # careful sees a wind-up this late
 
 static func make(exp_id: String, seed_value: int) -> Dictionary:
@@ -35,16 +37,26 @@ static func run(exp_id: String, kind: String, seed_value: int, max_s := MAX_S) -
 	var made := make(exp_id, seed_value)
 	var sim = made.sim
 	var mem := {}
+	var runner_done := false
 	while sim.fight.state == "on" and sim.fight.t < max_s:
 		sim.player_ctrl = ctrl(sim, kind, mem)
 		sim.step(DT)
 		sim.clear_events()
-	var timeout: bool = sim.fight.state == "on"
-	var card: Dictionary = sim.last_card if not timeout else sim.stats.finish(sim)
+		if kind == "runner" and mem.has("run_t0") and sim.fight.t >= float(mem.run_t0) + RUN_SURVIVE_S and sim.player.alive:
+			runner_done = true                                  # it got away and stayed alive for the 15 s: that is the test
+			break
+	var timeout: bool = sim.fight.state == "on" and not runner_done
+	var card: Dictionary = sim.last_card if (sim.fight.state != "on") else sim.stats.finish(sim)
 	card = card.duplicate(true)
 	card["timeout"] = timeout
 	card["survived_s"] = card.seconds if not timeout or sim.player.alive else float(sim.fight.t)
 	card["hp_left"] = snappedf(sim.player.hp, 0.1)
+	if kind == "runner":
+		card["runner_t0"] = float(mem.get("run_t0", -1.0))          # when it began to run (under RUN_HP of its health); -1: it won before
+		card["runner_ok"] = runner_done or (card.runner_t0 < 0.0 and bool(card.won))
+		card["runner_ran"] = card.runner_t0 >= 0.0
+		if runner_done:
+			card["timeout"] = false
 	return card
 
 static func ctrl(sim, kind: String, mem: Dictionary) -> Dictionary:
@@ -294,6 +306,13 @@ static func _jaws(sim, p, tgt, u: Vector2, g: float, c: Dictionary, latched: boo
 ## Neither uses charge or swipe (the careful one could charge a foe in recovery; it does not). `opening` (pointer_opening, the impact pass): lunges out of a wedge only with
 ## the lunge, then bites whichever foe the lunge left open (a free heavy hit); it never steps aside by hand.
 static func _pointer(sim, p, foes: Array, kind: String, mem: Dictionary) -> Dictionary:
+	if kind == "runner":
+		var stress_t: float = float(OS.get_environment("RUNNER_T")) if OS.get_environment("RUNNER_T") != "" else 1e9         # RUNNER_T=6: the stress table, it runs at 6 s whatever its health (a ring has closed by then)
+		if not mem.has("run_t0") and (p.hp < RUN_HP * p.hp_max or sim.fight.t >= stress_t):
+			mem["run_t0"] = sim.fight.t
+		if mem.has("run_t0"):
+			return _runner_escape(sim, p, foes, mem)
+		kind = "careful"                                        # until then it fights like the careful bot
 	var near = foes[0]
 	for e in foes:
 		if p.pos.distance_to(e.pos) < p.pos.distance_to(near.pos):
@@ -381,6 +400,19 @@ static func _pointer(sim, p, foes: Array, kind: String, mem: Dictionary) -> Dict
 		if first != null and second != null:
 			c.merge(_dash_click(sim, p.pos + (first.pos - p.pos).normalized() * len))
 			c["pick"] = near.id
+	return c
+
+## The runner's escape: click-move to a point away from the foes (curving along the walls, `_away`), a fresh click every 0.3 s, and dash away through a foe that is winding up on it.
+static func _runner_escape(sim, p, foes: Array, mem: Dictionary) -> Dictionary:
+	var c := {"move": Vector2.ZERO, "gait": 2}
+	var dir := _away(sim, p, foes)
+	if sim.time - float(mem.get("last_click", -9.0)) >= 0.3:
+		mem["last_click"] = sim.time
+		c["click"] = {"pos": _clamp_arena(p.pos + dir * 12.0), "pick": -2}
+	var th = _threat(sim, p, foes)
+	if th != null and _dash_ready(sim, p) and not is_same(mem.get("handled", null), th.mv):
+		mem["handled"] = th.mv
+		c.merge(_dash_click(sim, _clamp_arena(p.pos + dir * sim.tuning.get_f("pointer.lunge_len"))))
 	return c
 
 ## A ground click that lunges (layout 0) or a right click that dashes (layout 1; the move-dash brief): `pos` is the point to dash at.

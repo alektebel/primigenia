@@ -7,7 +7,7 @@
  "kit": "biter",
  "player_size": "medium",
  "lines": [
-  "Left click a part: attack it.  Click the ground: lunge.  Right click: move.  F: lunge / spit / leap.",
+  "Left click a part: attack it.  Click the ground: move.  Right click: dash (hold to charge).  L: old layout.",
   "A titan 5.5 times your size. Its body takes x0.2; its two green-ringed legs take x1; its head (pink ring, only when it is down, stunned or has bitten) takes x2.5.",
   "Every attack is a big filled shape on the ground: leave it. Lure its charge into a rock to stun it."
  ],

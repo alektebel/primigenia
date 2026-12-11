@@ -70,15 +70,29 @@ func _run() -> void:
 	lines.append("%-12s %-15s %5s %7s %9s %9s %7s %8s" % ["experience", "bot", "win%", "secs", "dmg taken", "dmg given", ">120s", "med surv"])
 	for e in (EXPS if only.is_empty() else only):
 		var res := {}
-		var kinds: Array = KINDS + (["opening"] if e in POINTER_IDS else [])          # pointer: the bot that lunges out of wedges and bites the opening (impact pass)
+		var kinds: Array = KINDS + (["opening", "runner"] if e in POINTER_IDS else [])          # pointer: the bot that lunges out of wedges and bites the opening (impact pass)
 		for k in kinds:
 			var rows: Array = []
 			for s in seeds:
 				rows.append(Bots.run(e, k, 1000 + s))
 			res[k] = summarize(rows)
 			var r: Dictionary = res[k]
+			if k == "runner":
+				var ran := 0
+				var ok := 0
+				var okall := 0
+				for row in rows:
+					ran += 1 if row.runner_ran else 0
+					ok += 1 if (row.runner_ran and row.runner_ok) else 0
+					okall += 1 if row.runner_ok else 0
+				r["runner_ran"] = ran
+				r["runner_survived"] = ok
+				r["runner_ok_all"] = okall
 			lines.append("%-12s %-15s %5d %7.1f %9.0f %9.0f %7d %8.1f" % [e, ("pointer_" + k) if (e in POINTER_IDS and k != "idle") else k, int(r.win * 100.0), r.secs, r.dmg_taken, r.dmg_given, r.over120, r.median_survive])
 			print(lines[-1])
+			if k == "runner":
+				lines.append("%-12s %-15s runner ran %d of %d fights, survived the 15 s in %d (%.0f %%); counting the fights it won first as survived: %.0f %%" % [e, "", r.runner_ran, seeds, r.runner_survived, 100.0 * r.runner_survived / maxf(r.runner_ran, 1), 100.0 * r.runner_ok_all / seeds])
+				print(lines[-1])
 		res["flags"] = flags(res)
 		table[e] = res
 		print("  FLAGS %s: %s" % [e, "; ".join(res.flags) if not res.flags.is_empty() else "none"])

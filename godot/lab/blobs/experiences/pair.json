@@ -5,7 +5,7 @@
  "kit": "biter",
  "player_size": "medium",
  "lines": [
-  "Click a foe: attack it. Click the ground: lunge there. Right click: move. F: lunge / spit / leap.",
+  "Left click: move, or attack the foe you click.  Right click: dash (hold to charge).  F: dash / spit / leap.  L: old layout.",
   "A biter that sprints in and a spitter that pokes; a third foe (a biter) arrives at 8 s. Foes telegraph 600 ms.",
   "Leave a wedge by any means and the foe is OPEN for 1.2 s: your next hit is a free heavy one."
  ],

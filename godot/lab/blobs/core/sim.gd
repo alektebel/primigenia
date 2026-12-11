@@ -4,6 +4,7 @@ extends RefCounted
 ## Numbers: the move table and counters are the C ones (core/src/combat.c, copied to data/); the rest is in data/tunables with its source.
 ## Plug-ins used here: style (intent, ready, allows, adjust_move, on_start, camera), mode (move, can_start), foe brains (ctrl).
 
+const Chase := preload("res://lab/blobs/core/chase.gd")
 const Blob := preload("res://lab/blobs/core/blob.gd")
 const Shapes := preload("res://lab/blobs/core/shapes.gd")
 const Arena := preload("res://lab/blobs/core/arena_def.gd")
@@ -303,6 +304,10 @@ func blob_by_id(id: int):
 			return b
 	return null
 
+## The pointer's new mouse layout is on: its escape rules (chase give-up, soft body push, no slow on hit, invulnerable dash start) apply.
+func escape_on() -> bool:
+	return style != null and style.id == "pointer" and tuning.get_i("pointer.layout") == 1
+
 func enemies_of(b) -> Array:
 	var out: Array = []
 	for o in blobs:
@@ -424,6 +429,8 @@ func _step_blob(b, dt: float, ctrl_player: Dictionary) -> void:
 		ctrl = ctrl_player
 	elif b.brain != null:
 		ctrl = b.brain.ctrl(self, b, dt)
+		if b.team == "foe" and escape_on():
+			ctrl = Chase.apply(self, b, ctrl)               # pointer layout 1: a foe that chased too long gives up and circles
 	else:
 		ctrl = {}
 	var it: Dictionary = style.intent(self, b, ctrl) if style != null else {}
@@ -1061,6 +1068,8 @@ func _flank(att, d) -> float:
 ## Applies one hit from `att` on `d` with the move numbers `m` (a snapshot). Returns {hit, dmg, effect}.
 func resolve_hit(att, d, m: Dictionary, dmg_k: float, proj: bool) -> Dictionary:
 	if not d.alive or d.invuln > 0.0:
+		if d == player and att.move != "":
+			d.rs["inv_abs"] = {"id": att.id, "mv": att.mv}         # an attack the start of a dash swallowed: the impact pass counts it as dodged
 		return {"hit": false, "dmg": 0.0, "effect": "invulnerable"}
 	var g := gap(att, d)
 	hit_tags = []
@@ -1164,7 +1173,8 @@ func _status(att, d, m: Dictionary) -> void:
 			d.bleed = maxf(d.bleed, secs)
 			d.status_src = att.id
 		"slow":
-			d.slow = maxf(d.slow, secs)
+			if not (d == player and escape_on() and tuning.get_i("pointer.hit_slow") == 0):          # layout 1: being hit never slows you
+				d.slow = maxf(d.slow, secs)
 		"fear":
 			d.fear = maxf(d.fear, secs)
 			d.fear_src = att.id
@@ -1199,9 +1209,16 @@ func _collide(dt: float) -> void:
 				var l := d.length()
 				var min_d: float = a.r + c.r
 				if l < min_d and l > 0.0001:
-					var push := d / l * (min_d - l) * 0.5
-					a.pos -= push
-					c.pos += push
+					var share_a := 0.5                       # pointer layout 1: a moving player shoves foes aside (soft push), a ring of foes cannot pin it
+					if escape_on():
+						var ps: float = tuning.get_f("pointer.soft_push")
+						if a == player and c.team == "foe" and a.vel.length() > 1.0:
+							share_a = clampf(ps, 0.0, 1.0) * 0.5
+						elif c == player and a.team == "foe" and c.vel.length() > 1.0:
+							share_a = 1.0 - clampf(ps, 0.0, 1.0) * 0.5
+					var push_all := d / l * (min_d - l)
+					a.pos -= push_all * share_a
+					c.pos += push_all * (1.0 - share_a)
 				elif l <= 0.0001:
 					c.pos += Vector2(0.01, 0)
 			if a.z < 2.5 and not a.under:

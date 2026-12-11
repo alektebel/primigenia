@@ -7,7 +7,7 @@
  "kit": "biter",
  "player_size": "medium",
  "lines": [
-  "Left click a foe: attack it.  Click the ground: lunge.  Right click: move.  F: lunge / spit / leap.",
+  "Left click: move, or attack the foe you click.  Right click: dash (hold to charge).  F: dash / spit / leap.  L: old layout.",
   "A raider that reaches an egg runs off with it (slower). Hit it and it drops the egg; stand on a dropped egg to put it back.",
   "Waves at 0.5, 3 and 6 s from three sides. Lose: no egg left, or you fall."
  ],

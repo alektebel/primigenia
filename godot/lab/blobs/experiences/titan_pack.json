@@ -7,7 +7,7 @@
  "kit": "biter",
  "player_size": "medium",
  "lines": [
-  "Left click a part: attack it (your friends attack the part you target).  Right click: move.",
+  "Left click a part: attack it (your friends attack the part you target).  Click the ground: move.  Right click: dash.",
   "Same titan, with two friends that go for the leg you click and the head when it is open.",
   "It walks towards the nearest of you: friends draw its attacks away."
  ],

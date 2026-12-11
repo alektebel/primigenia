@@ -7,7 +7,7 @@
  "kit": "biter",
  "player_size": "medium",
  "lines": [
-  "Right click: move.  Click the ground: lunge or leap.  F: lunge / spit / leap.",
+  "Left click: move.  Right click: dash or leap (F).  L: old layout.",
   "The titan cannot be hurt. Reach the far side of the 60 m arena: leave every telegraphed shape, leap the shockwave ring.",
   "Its charge lane is the longest shape; step out of its side."
  ],

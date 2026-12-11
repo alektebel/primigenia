@@ -7,7 +7,7 @@
  "kit": "biter",
  "player_size": "medium",
  "lines": [
-  "Left click a foe: attack it.  Click the ground: lunge.  Right click: move.  F: lunge / spit / leap.  Try F for the spit.",
+  "Left click: move, or attack the foe you click.  Right click: dash (hold to charge).  F: dash / spit / leap.  L: old layout.  Try F for the spit.",
   "The prey grazes until you come within 8 m (or 12 s pass), then runs for the far edge (the arena is 60 m long) a little slower than you run. Two guards fight you when you come close.",
   "Lunge closes the gap (5 m); spit reaches 12 m. Lose: it gets away."
  ],

@@ -180,7 +180,11 @@ func step(_dt: float) -> void:
 			continue
 		if e.move == "" or e.phase == Blob.PH_RECOVERY:
 			dodgers.erase(id)
-			if not e.hit_set.has(who.id):
+			var swallowed := false                              # layout 1: the invulnerable start of a dash swallowed the hit; it counts as dodged when I now stand outside the wedge
+			var ia = who.rs.get("inv_abs", null)
+			if e.hit_set.has(who.id) and ia != null and int(ia.id) == e.id and is_same(ia.mv, rec.mv) and not FightStats.would_hit(sim, e, who, rec.mv):
+				swallowed = true
+			if not e.hit_set.has(who.id) or swallowed:
 				sim.events.append({"type": "dodge", "id": who.id, "foe": e.id, "pos": who.pos, "t": sim.time})
 				open_foe(e, "dodge")
 	for id in openings.keys():

@@ -759,6 +759,7 @@ func _off_matches_before(t) -> void:
 	t.check(str(on_card.seconds) != str(want["mash_1000"].seconds) or str(on_card.dmg_taken) != str(want["mash_1000"].dmg_taken), "on: and the fight is a different one")
 
 func _bots(t) -> void:
+	Bots.tune = {"pointer.layout": 0}                          # the impact pass's bot table was made on the old layout (on layout 1 an idle runner survives: the foes give up)
 	var taken := {"mash": 0.0, "careful": 0.0, "opening": 0.0}
 	var wins := {"mash": 0, "careful": 0, "opening": 0}
 	var idle_lost := 0
@@ -787,6 +788,7 @@ func _bots(t) -> void:
 	t.check(openings >= 3 and opening_hits >= 1, "bots: the opening bot earns openings and uses them (%d earned, %d used in 6 fights)" % [openings, opening_hits])
 	t.check(idle_lost >= 5, "bots: idle dies (%d of 6 lost)" % idle_lost)
 	t.check(not any_over, "bots: no fight runs over 120 s")
+	Bots.tune = {}
 
 func _clean() -> void:
 	var d := DirAccess.open(TEST_DIR)
