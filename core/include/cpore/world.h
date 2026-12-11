@@ -47,7 +47,7 @@ enum { CP_STAGE_CONTINUE, CP_STAGE_WAIT, CP_STAGE_GO, CP_STAGE_HEADING,
        CP_STAGE_QUEST, CP_STAGE_RECRUIT,
        CP_STAGE_NOTE,
        CP_STAGE_LOCK,
-       CP_STAGE_DASH };   /* A232 verb 25, RESERVED (pointer-1): the dash of the pointer fight; rejected with CP_STAGE_ERR_DASH_RESERVED until its task builds it */   /* CR-1: target = a wild id in the roster of a multi-fighter fight, or 0 = the next foe; the player's lock moves there (instant, never replaces the order) */   /* NOTE (loop lab, A192): move 0..8 = a lane and dir = the millisecond inside the tick (0..99), move -1 = song mode (dir 1 on, 0 off), move -2 = song help (dir 0..2); instant, never replaces the current order (stage_song.c) */   /* QUEST: target = task step, move = DNA; instant, once per step (stage_dig.c); a logged input so replays agree */   /* DIG: no target; digs where the player stands (anywhere dry; harder ground takes longer, A54), takes CP_DIG_TICKS standing still, costs stamina (first-quest, stage_dig.c) */   /* EAT: target = a carcass; bites every 10 ticks until it is gone, the player is full, or another order cancels it */
+       CP_STAGE_DASH };   /* A232 verb 25 (pointer-2): the dash of the pointer fight, instant: hx hz = world heading, dir = charge level 0..6; needs setup.pointer and a fight, else CP_STAGE_ERR_DASH_RESERVED */   /* CR-1: target = a wild id in the roster of a multi-fighter fight, or 0 = the next foe; the player's lock moves there (instant, never replaces the order) */   /* NOTE (loop lab, A192): move 0..8 = a lane and dir = the millisecond inside the tick (0..99), move -1 = song mode (dir 1 on, 0 off), move -2 = song help (dir 0..2); instant, never replaces the current order (stage_song.c) */   /* QUEST: target = task step, move = DNA; instant, once per step (stage_dig.c); a logged input so replays agree */   /* DIG: no target; digs where the player stands (anywhere dry; harder ground takes longer, A54), takes CP_DIG_TICKS standing still, costs stamina (first-quest, stage_dig.c) */   /* EAT: target = a carcass; bites every 10 ticks until it is gone, the player is full, or another order cancels it */
 #define CP_STAGE_NEST_RADIUS 12.f   /* metres from the nest within which the loadout can be changed (tunable) */
 /* Stage order codes added by A21 (-1..-6 are older): the loadout and move errors share the combat numbers. */
 enum { CP_STAGE_ERR_ON_COOLDOWN=-8, CP_STAGE_ERR_NOT_EQUIPPED=-9, CP_STAGE_ERR_BAD_SLOT=-10,
@@ -503,6 +503,8 @@ typedef struct {
     uint8_t wedge[CP_STAGE_MAX_WILD];    /* reserved: 1 = the target was in the foe's wedge when its wind-up began */
     int32_t friend_rest[CP_PACK_MAX];    /* reserved: per pack slot, ticks a resting (broken off) friend has left, 0 fighting */
 } CpStagePointer;
+#define CP_PT_DASH_CHARGES 2    /* pointer mode: dash charges (starting value, tests/test_pointer.c; the lab's pointer.dash_charges) */
+#define CP_PT_DASH_REFILL 16    /* ticks to one charge back, from the first spent (1.6 s; the lab's pointer.dash_refill_s, impact pass) */
 #define CP_PT_BITE_TICKS 8   /* pointer mode: a bite begins every this many ticks while the target is in reach (starting value, tests/test_pointer.c) */
 typedef struct {
     CpStageSetup setup;
