@@ -26,8 +26,8 @@ The owner played the lab on 2026-12-09/10. The five experiences (A228) were not 
 Older, parked: `sim/first-loop-3` (contained in first-loop-5's line), `look/fix-1128` (owner note 5b1ec7: trees by the water float), `anim/body-first-b1`.
 
 ## Next (in order)
-1. Owner plays move/dash + friends; then titans and the other scenarios; owner names the fight style.
-2. Brief the C build of the picked style for bite only, naive animation (A229), existing clips. Pacing bands of first-loop-5 are re-banded then.
+1. **Fight picked 2026-12-11 (A232): pointer fight, left click moves or attacks, right click dashes** (owner: "now it looks good"; titans and other scenarios not yet played with this layout).
+2. **Build it in the game: `docs/plans/pointer-fight.md`** (T1–T7, opt-in pointer mode, cut from `sim/first-loop-5`). **T1 running** (Sonnet, `combat/pointer-1`, worktree `cpore-wt/pointer-1`, brief `docs/briefs/pointer-1.md`). Then T2 (dash, C) and T3 (Godot slice) in parallel; owner plays the slice on the 14th (tracker PF-1).
 3. Bond style: the lab has four (song, mirror, gift, playfight; N / J); owner has not tried them. Pick was due 14 Dec.
 4. Alpha must-fix list: `edit_anywhere` off (`game.gd:24`), clear old-save message (`main_menu.gd:516-520`; the package prints "snapshot format is newer or older"), dev keys off in release, feedback link, end card, first-run time, real Windows test.
 
@@ -43,7 +43,7 @@ Older, parked: `sim/first-loop-3` (contained in first-loop-5's line), `look/fix-
 - Four creatures have no jaw (arponera, globo, tejedora, trampero); mid wind-up pose rears the head up (not polished, A229).
 
 ## Next free ids
-Events: next free **40**. Snapshots: main 23; first-loop-5 uses **24**; next free **25**. CP_STAGE_VERSION 6 on main, 8 on first-loop-5. Terrain version 5.
+Events: 40 OPENED and 41 GAVE_UP taken by pointer-1; next free **42**. Stage verb 25 DASH taken. Snapshots: main 23; first-loop-5 **24**; pointer-1 **25**; next free **26**. CP_STAGE_VERSION 6 on main, 8 on first-loop-5, 9 on pointer-1. Terrain version 5.
 
 ## Session gotchas
 - Owner launch (from the branch's worktree): `DISPLAY=:0 __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only godot --path godot --rendering-method forward_plus --rendering-driver vulkan -- <args>`. User dir is `~/.local/share/primigenia/`.
