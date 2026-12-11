@@ -1441,7 +1441,7 @@ static void start(CpStageWorld *w,int index){
     cp_combat_ctx_enable(&w->combat,0,p->speed);   /* A72/A74: the player's pressed attacks pick a variant by distance and speed */
     if(faceoff_on(w)){cp_combat_fo_enable(&w->combat,0,1);cp_combat_fo_enable(&w->combat,1,0);}   /* A164: both fighters lock on each other */
     w->combat.c[0].ctx_on=CB_CTX_STAGE;
-    if(w->setup.pointer)w->combat.c[0].pt_on=1;   /* A232: pointer mode: free movement and the heavy bite for the player */
+    if(w->setup.pointer){w->combat.c[0].pt_on=1;w->pt.dash_charges=CP_PT_DASH_CHARGES;w->pt.dash_refill=0;}   /* A232: pointer mode: free movement, the heavy bite and the dash for the player (both charges full) */
     w->combat.c[0].vx=p->fx*p->speed;w->combat.c[0].vy=p->fz*p->speed;
     memcpy(w->combat.c[0].cd,w->recipes.cd,sizeof w->recipes.cd);
     w->combat.c[0].calcium=w->recipes.calcium;w->combat.c[0].mineral=w->recipes.mineral;
@@ -1849,14 +1849,36 @@ static void pointer_order(CpStageWorld *w,const CpStageInput *a){
     else if(w->active>=0&&(a->verb==CP_STAGE_GO||a->verb==CP_STAGE_GO_NEST||a->verb==CP_STAGE_HEADING||a->verb==CP_STAGE_WAIT))return;
     else if(a->verb==CP_STAGE_FLEE||w->active<0){p->repeat=p->target=p->heavy=p->moving=p->bite_cd=0;}
 }
+/* A232 verb 25, the dash of the pointer fight: (hx,hz) = the world heading as CP_STAGE_HEADING, dir = the charge level 0..CB_PT_HEAVY_MAX. Instant, like LOCK: the dash starts in the combat world now and
+ * the next step moves it; the standing order and the kept target are untouched, so the heading or the auto-bite carries on when it ends. Needs setup.pointer and a running fight
+ * (CP_STAGE_ERR_DASH_RESERVED otherwise), a charge (CP_STAGE_ERR_ON_COOLDOWN), no stun or stagger (CP_STAGE_ERR_STAGGERED), no wind-up or active bite or dash running (CP_STAGE_ERR_BUSY);
+ * a refusal changes nothing. A bite in its recovery is cancelled by the dash (starting value). */
+static int dash_order(CpStageWorld *w,const CpStageInput *a){
+    if(!w->setup.pointer||w->active<0)return CP_STAGE_ERR_DASH_RESERVED;
+    if((a->hx==0&&a->hz==0)||a->dir<0||a->dir>CB_PT_HEAVY_MAX)return -1;
+    CpStagePointer *p=&w->pt;
+    const CpCombatCreature *c=&w->combat.c[0];
+    if(c->stun_t>0||(c->move==CB_MOVE_NONE&&c->phase==CB_PH_RECOVERY))return CP_STAGE_ERR_STAGGERED;
+    if(cp_combat_pt_dashing(c)||(c->phase!=CB_PH_IDLE&&!(c->move!=CB_MOVE_NONE&&c->phase==CB_PH_RECOVERY)))return CP_STAGE_ERR_BUSY;
+    if(p->dash_charges<=0)return CP_STAGE_ERR_ON_COOLDOWN;
+    const int rc=cp_combat_pt_dash(&w->combat,0,a->hx,a->hz,a->dir);
+    if(rc==CB_PT_DASH_HELPLESS)return CP_STAGE_ERR_STAGGERED;
+    if(rc==CB_PT_DASH_BUSY)return CP_STAGE_ERR_BUSY;
+    if(rc)return rc==CB_PT_DASH_OFF?CP_STAGE_ERR_DASH_RESERVED:-1;
+    if(p->dash_charges==CP_PT_DASH_CHARGES)p->dash_refill=CP_PT_DASH_REFILL;   /* the refill clock runs from the first spent charge; a second dash does not restart it */
+    p->dash_charges--;
+    p->dash_invuln=CB_PT_DASH_INVULN;
+    p->dash_state=1;
+    return 0;
+}
 static int order_apply(CpStageWorld *w,const CpStageInput *a){
     if(!w||!a||!isfinite(a->x)||!isfinite(a->z)||a->verb<0||a->verb>CP_STAGE_DASH||a->sprint<0||a->sprint>1)return -1;
-    if(a->verb==CP_STAGE_DASH)return CP_STAGE_ERR_DASH_RESERVED;   /* A232: reserved, the dash is a later task */
     if(w->parts.lost)return CP_STAGE_ERR_BUSY;
     if(a->verb==CP_STAGE_CONTINUE)return 0;
     if(a->verb==CP_STAGE_NOTE)return cp_stage_song_input(w,a);   /* instant, like QUEST: it never replaces the order */
     if(a->verb==CP_STAGE_LOCK)return lock_order(w,a->target);
     if(w->falling&&a->verb!=CP_STAGE_HEADING&&a->verb!=CP_STAGE_WAIT)return CP_STAGE_ERR_BUSY;
+    if(a->verb==CP_STAGE_DASH)return dash_order(w,a);   /* A232: instant, never replaces the standing order or the kept target */
     {int handled=0;int rc=cp_stage_grazer_order(w,a,&handled);if(handled)return rc;}
     if(a->verb==CP_STAGE_EAT&&a->target>=3000)return cp_stage_stone_eat(w,a->target);
     if(a->verb==CP_STAGE_RECRUIT){
@@ -2079,6 +2101,10 @@ static void fight(CpStageWorld *w){
     if(w->setup.pointer){   /* A232 pointer mode: the kept target and the auto-bite. The bite order is sent only when the 8-tick clock allows it, so the player closes in and bites by itself while it is in reach */
         CpStagePointer *p=&w->pt;
         if(p->bite_cd>0)p->bite_cd--;
+        if(p->dash_charges<CP_PT_DASH_CHARGES){   /* one charge back every CP_PT_DASH_REFILL ticks, counted from the first spent one */
+            if(p->dash_refill>0)p->dash_refill--;
+            if(p->dash_refill<=0){p->dash_charges++;p->dash_refill=p->dash_charges<CP_PT_DASH_CHARGES?CP_PT_DASH_REFILL:0;}
+        }
         const int bite_order=in->verb==CP_STAGE_ATTACK&&in->move==CB_BITE;
         p->moving=in->verb==CP_STAGE_GO||in->verb==CP_STAGE_GO_NEST||in->verb==CP_STAGE_HEADING;
         p->target=p->repeat?w->active+1:0;   /* a lock switch moves the kept target with the lock */
@@ -2143,7 +2169,9 @@ static void fight(CpStageWorld *w){
     const float real_hp=w->combat.c[0].hp;
     if(god)w->combat.c[0].hp=real_hp+1000;
     const int move_before=w->combat.c[0].move,phase_before=w->combat.c[0].phase;
+    const int dash_tick=w->setup.pointer&&cp_combat_pt_dashing(&w->combat.c[0]);   /* A232: this tick moves the player along its dash */
     cp_combat_step(&w->combat);
+    if(w->setup.pointer){w->pt.dash_state=dash_tick;w->pt.dash_invuln=cp_combat_pt_invuln(&w->combat.c[0]);}
     if(w->setup.pointer){const CpCombatCreature *pc=&w->combat.c[0];if(pc->move==CB_BITE&&(move_before!=CB_BITE||phase_before==CB_PH_IDLE)){w->pt.bite_cd=CP_PT_BITE_TICKS;if(pt_bite&&!w->pt.repeat)w->order=(CpStageInput){0};}}   /* a bite began: the next one may begin CP_PT_BITE_TICKS later; a bite order without the repeat flag is spent */
     for(int mv=0;mv<CB_MOVE_COUNT;mv++)w->recipes.cd[mv]=w->combat.c[0].cd[mv]?w->combat.c[0].cd[mv]+1:0;
     if(w->recipes.calcium!=w->combat.c[0].calcium){w->recipes.used=1;w->recipes.calcium=w->combat.c[0].calcium;}
@@ -2218,8 +2246,18 @@ static void fight(CpStageWorld *w){
                 w->blocked_x=w->arena_x+c->x-20;
                 w->blocked_z=w->arena_z+c->y-20;
             }
-            c->x=e->x-w->arena_x+20;
-            c->y=e->z-w->arena_z+20;
+            if(i==0&&dash_tick){   /* A232: a dash that meets the sea, a cliff or the bound stops at the last walkable point of its path (bisected, 8 steps) and ends there */
+                const float fx=e->x,fz=e->z,tx=w->arena_x+c->x-20,tz=w->arena_z+c->y-20,r=cp_combat_body_radius(&e->profile);
+                float lo=0.f,hi=1.f;
+                for(int it=0;it<8;it++){const float mid=(lo+hi)*.5f;if(cp_stage_can_walk(w,fx,fz,fx+(tx-fx)*mid,fz+(tz-fz)*mid,r))lo=mid;else hi=mid;}
+                c->x=fx+(tx-fx)*lo-w->arena_x+20;
+                c->y=fz+(tz-fz)*lo-w->arena_z+20;
+                cp_combat_pt_dash_stop(&w->combat,0);
+            }
+            else{
+                c->x=e->x-w->arena_x+20;
+                c->y=e->z-w->arena_z+20;
+            }
         }
         else if(w->setup.terrain!=CP_STAGE_FIELD){
             /* the walkable square is a hard limit in a fight too (agentplay saw 195.7 with a bound of 195) */
@@ -3104,6 +3142,7 @@ static int parse_text(const char *text,CpStageInput *out){
     if(text&&strcmp(text,"lock")==0){a.verb=CP_STAGE_LOCK;*out=a;return 0;}   /* CR-1: the next foe of a multi-fighter fight */
     if(sscanf(text,"lock #%d %c",&a.target,&extra)==1){a.verb=CP_STAGE_LOCK;*out=a;return 0;}
     if(text&&strcmp(text,"dig")==0){a.verb=CP_STAGE_DIG;*out=a;return 0;}
+    {int lvl=0,hxx=0,hzz=0;if(sscanf(text,"dash %d %d %d %c",&hxx,&hzz,&lvl,&extra)==3||(lvl=0,sscanf(text,"dash %d %d %c",&hxx,&hzz,&extra)==2)){if(hxx<-32767||hxx>32767||hzz<-32767||hzz>32767)return -1;a.verb=CP_STAGE_DASH;a.hx=(int16_t)hxx;a.hz=(int16_t)hzz;a.dir=lvl;*out=a;return 0;}}   /* A232: "dash hx hz [level]" = verb 25, hx hz as the HEADING verb (int16 world direction) */
     const char *buy[]={"buy_part ","buy_level ","buy_tier "};
     for(int k=0;k<3;k++)if(!strncmp(text,buy[k],strlen(buy[k]))){
         if(sscanf(text+strlen(buy[k]),"%31s %c",move_name,&extra)!=1)return -1;
@@ -3236,7 +3275,7 @@ const char *cp_stage_order_error(int code){
         case CP_STAGE_ERR_FULL:return "full";
         case CP_STAGE_ERR_HARD_GROUND:return "hard_ground (only soft soil can be dug)";
         case CP_STAGE_ERR_ALREADY_DUG:return "already_dug";
-        case CP_STAGE_ERR_DASH_RESERVED:return "dash_reserved (verb 25 is not built yet)";
+        case CP_STAGE_ERR_DASH_RESERVED:return "dash_reserved (the dash needs pointer mode and a running fight)";
         default:return "invalid command or value";
     }
 }

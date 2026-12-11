@@ -364,6 +364,21 @@ float cp_combat_foe_bite_damage(void);
 /* the damage factor and the extra recovery ticks of a heavy bite level (0..CB_PT_HEAVY_MAX) */
 float cp_combat_heavy_dmg_k(int level);
 int   cp_combat_heavy_recovery(int level);
+/* A232 dash (pointer-2): starting values from the lab (data/tunables/pointer.json, move-dash brief); tests/test_pointer.c checks them. A level 0..CB_PT_HEAVY_MAX dash covers
+ * 5 m (level 0, 2 active ticks) to 8 m (level 6, 3 active ticks), linear in level, 3 ticks from level 3 up; damage 12 to 18 the same way; the first CB_PT_DASH_INVULN ticks cannot be hit.
+ * A dashing body is a combat creature with move NONE, phase ACTIVE (a stagger is phase RECOVERY), ptick = ticks done, plen = ticks in all, pt_mlvl = the level, dash_x/dash_y = its unit direction. */
+#define CB_PT_DASH_LEN0    5.0f
+#define CB_PT_DASH_LEN6    8.0f
+#define CB_PT_DASH_DMG0    12.0f
+#define CB_PT_DASH_DMG6    18.0f
+#define CB_PT_DASH_LONG_AT 3      /* from this level the dash takes 3 active ticks, below it 2 */
+#define CB_PT_DASH_INVULN  2      /* ticks from the first one in which a hit on the dasher does nothing */
+enum { CB_PT_DASH_OK = 0, CB_PT_DASH_OFF = -100, CB_PT_DASH_HELPLESS = -101, CB_PT_DASH_BUSY = -102 };   /* cp_combat_pt_dash results besides CB_ERR_* */
+float cp_combat_dash_len(int level);
+float cp_combat_dash_damage(int level);
+int   cp_combat_dash_ticks(int level);
+int   cp_combat_pt_dashing(const CpCombatCreature *c);         /* 1 while the dash has ticks left */
+int   cp_combat_pt_invuln(const CpCombatCreature *c);          /* ticks of the unhittable start left (0 outside a dash) */
 /* the chase speed of a fighter in m/s (what a foe closes at): its run gait x slow, x the stage sprint when it runs in under the stage context */
 float cp_combat_chase_speed(const CpCombatCreature *c);
 
@@ -555,6 +570,10 @@ void  cp_combat_move_ticks(const CpCombatCreature *c, int move, int out[3]);
 int   cp_combat_fo_band(const CpCombatWorld *w, int id);
 /* A232: the speed a pointer-mode fighter moves at this tick when it is outside every engaged foe's reach (0 when it is inside reach or has no foe) */
 float cp_combat_escape_speed(const CpCombatWorld *w, int id);
+/* start a dash of `level` toward the heading (hx,hy) (not both 0; the same int16 world direction as a heading order); a bite in its recovery is cancelled; refused while stunned or staggered
+ * (CB_PT_DASH_HELPLESS), in a wind-up or active bite or already dashing (CB_PT_DASH_BUSY), or without pt_on (CB_PT_DASH_OFF); nothing changes on a refusal */
+int   cp_combat_pt_dash(CpCombatWorld *w, int id, int hx, int hy, int level);
+void  cp_combat_pt_dash_stop(CpCombatWorld *w, int id);        /* ends the dash where it stands (the stage uses it when the ground ends) */
 /* shift every combat coordinate by (-dx,-dy) metres (the stage re-centres the frame; whole metres keep the floats exact) */
 void  cp_combat_shift(CpCombatWorld *w, float dx, float dy);
 void  cp_combat_preview(const CpCombatWorld *w, int atk, int move, int tgt,

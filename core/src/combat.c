@@ -1000,6 +1000,38 @@ static float foe_bite_k(const CpCombatWorld *w, const CpCombatCreature *c, int m
 float cp_combat_heavy_dmg_k(int level) { return (float)(CB_PT_HEAVY_MAX + pt_level(level)) / (float)CB_PT_HEAVY_MAX; }
 int cp_combat_heavy_recovery(int level) { return level <= 0 ? 0 : (pt_level(level) + 1) / 3; }
 static float heavy_k(const CpCombatCreature *c, int move) { return (c->pt_mlvl && move == CB_BITE) ? cp_combat_heavy_dmg_k(c->pt_mlvl) : 1.0f; }
+
+float cp_combat_dash_len(int level) { return CB_PT_DASH_LEN0 + (CB_PT_DASH_LEN6 - CB_PT_DASH_LEN0) * (float)pt_level(level) / (float)CB_PT_HEAVY_MAX; }
+float cp_combat_dash_damage(int level) { return CB_PT_DASH_DMG0 + (CB_PT_DASH_DMG6 - CB_PT_DASH_DMG0) * (float)pt_level(level) / (float)CB_PT_HEAVY_MAX; }
+int cp_combat_dash_ticks(int level) { return pt_level(level) >= CB_PT_DASH_LONG_AT ? 3 : 2; }
+int cp_combat_pt_dashing(const CpCombatCreature *c) { return c->pt_on && c->alive && c->move == CB_MOVE_NONE && c->phase == CB_PH_ACTIVE; }
+int cp_combat_pt_invuln(const CpCombatCreature *c) { return cp_combat_pt_dashing(c) && c->ptick < CB_PT_DASH_INVULN ? CB_PT_DASH_INVULN - (int)c->ptick : 0; }
+void cp_combat_pt_dash_stop(CpCombatWorld *w, int id)
+{
+    if (id < 0 || id >= w->n) return;
+    CpCombatCreature *c = &w->c[id];
+    if (!cp_combat_pt_dashing(c)) return;
+    c->phase = CB_PH_IDLE; c->ptick = c->plen = 0; c->pt_mlvl = 0; c->hit_mask = 0;
+}
+int cp_combat_pt_dash(CpCombatWorld *w, int id, int hx, int hy, int level)
+{
+    if (id < 0 || id >= w->n) return CB_ERR_BAD_ID;
+    CpCombatCreature *c = &w->c[id];
+    if (!c->alive) return CB_ERR_DEAD;
+    if (!c->pt_on) return CB_PT_DASH_OFF;
+    if (c->stun_t > 0 || (c->move == CB_MOVE_NONE && c->phase == CB_PH_RECOVERY)) return CB_PT_DASH_HELPLESS;
+    if (c->phase != CB_PH_IDLE && !(c->move != CB_MOVE_NONE && c->phase == CB_PH_RECOVERY)) return CB_PT_DASH_BUSY;   /* dashing already, or a wind-up / active bite */
+    if (hx == 0 && hy == 0) return CB_ERR_BAD_DIR;
+    if (level < 0 || level > CB_PT_HEAVY_MAX) return CB_ERR_BAD_DIR;
+    float ux = (float)hx, uy = (float)hy;
+    const float len = sqrtf(ux * ux + uy * uy);
+    ux /= len; uy /= len;
+    if (c->verb_started && (c->verb == CB_V_ATTACK || c->verb == CB_V_GUARD || c->verb == CB_V_DODGE)) c->verb = CB_V_IDLE;   /* the cancelled move's order is spent, as when it ends */
+    cancel_move(c);
+    c->phase = CB_PH_ACTIVE; c->ptick = 0; c->plen = (uint8_t)cp_combat_dash_ticks(level);
+    c->pt_mlvl = (uint8_t)level; c->dash_x = ux; c->dash_y = uy; c->hit_mask = 0;
+    return CB_PT_DASH_OK;
+}
 static float move_damage(const CpCombatWorld *w,const CpCombatCreature *c,int move){return (cp_combat_move_damage(&c->prof,move)+tier_mod(c,CP_COMBAT_MOVES[move].part)->damage)*foe_bite_k(w,c,move)*heavy_k(c,move);}
 /* run gait before any slow status */
 static float base_speed(const CpCombatCreature *c)
@@ -1540,6 +1572,7 @@ static void separate(CpCombatWorld *w)
             for (int j = i + 1; j < w->n; j++) {
                 if (!w->c[j].alive) continue;
                 CpCombatCreature *a = &w->c[i], *b = &w->c[j];
+                if (cp_combat_pt_dashing(a) || cp_combat_pt_dashing(b)) continue;   /* A232: a dashing body passes through bodies; the dash pushes it clear at its end */
                 /* play-1128 (note 542efd): the player no longer passes through its own side; no two bodies overlap (A108 pass-through retired) */
                 float dx = b->x - a->x, dy = b->y - a->y;
                 float d2 = dx * dx + dy * dy;
@@ -1741,6 +1774,7 @@ static void resolve_hits(CpCombatWorld *w)
 #ifdef CP_COMBAT_TEST
         if (test_fixed_variance) var = 1.0f;
 #endif
+        if (cp_combat_pt_invuln(d)) { h->status = 0; continue; }   /* A232: the unhittable start of a dash: no damage, no counter rule, no payment; the attacker's move is spent and recovers as usual */
         float base = move_damage(w, a, h->move) * (h->move == CB_PECK && standing_peck(a) ? CB_PECK_JAB_K : 1.0f) * h->ev.flank * h->ev.height * var * momentum(a, h) * h->k;
         h->damage = base;
         float *pool = &stamina[h->def];
@@ -1852,6 +1886,60 @@ static void resolve_hits(CpCombatWorld *w)
     }
 }
 
+/* A232: one tick of every dashing body (pointer mode). It moves along its direction by len/ticks, hits each living foe its path segment crosses once (the segment against the foe's
+ * circle of both radii, the foe where this tick's walking left it), and on its last tick is pushed out of any body it ends inside along the dash direction. */
+static void dash_pass(CpCombatWorld *w)
+{
+    for (int i = 0; i < w->n; i++) {
+        CpCombatCreature *c = &w->c[i];
+        if (!cp_combat_pt_dashing(c)) continue;
+        const int level = c->pt_mlvl;
+        const float rad = cp_combat_body_radius(&c->prof), step = cp_combat_dash_len(level) / (float)c->plen;
+        const float ax = c->x, ay = c->y;
+        const float nx = cb_clampf(ax + c->dash_x * step, rad, CB_ARENA_W - rad), ny = cb_clampf(ay + c->dash_y * step, rad, CB_ARENA_H - rad);
+        const float sx = nx - ax, sy = ny - ay, l2 = sx * sx + sy * sy;
+        for (int j = 0; j < w->n; j++) {
+            CpCombatCreature *o = &w->c[j];
+            if (j == i || !o->alive || o->team == c->team || (c->hit_mask & (1u << j))) continue;
+            const float rr = rad + cp_combat_body_radius(&o->prof);
+            float t = l2 > 1e-12f ? ((o->x - ax) * sx + (o->y - ay) * sy) / l2 : 0.0f;
+            t = cb_clampf(t, 0.0f, 1.0f);
+            const float qx = ax + sx * t - o->x, qy = ay + sy * t - o->y;
+            if (qx * qx + qy * qy > rr * rr) continue;
+            c->hit_mask |= (uint8_t)(1u << j);
+            const float dmg = cp_combat_dash_damage(level) * (1.0f - (float)o->mineral * 0.0025f);
+            o->hp -= dmg;
+            if (o->fo_on) o->hurt_t = 0;
+            o->dmg_taken += dmg; o->hits_taken++;
+            c->dmg_dealt += dmg; c->hits++;
+            ev_add(w, CB_EV_HIT, i, j, CB_MOVE_NONE, dmg);   /* move NONE marks a dash hit: the heavy hit of the pointer fight */
+            if (o->hp <= 0.0f) kill(w, j, i);
+        }
+        c->x = nx; c->y = ny;
+        if ((int)c->ptick + 1 >= (int)c->plen) {   /* last tick: leave no body overlapped, pushed on along the dash */
+            for (int pass = 0; pass < CB_MAX_CREATURES; pass++) {
+                int moved = 0;
+                for (int j = 0; j < w->n; j++) {
+                    const CpCombatCreature *o = &w->c[j];
+                    if (j == i || !o->alive) continue;
+                    const float rr = rad + cp_combat_body_radius(&o->prof);
+                    const float vx = c->x - o->x, vy = c->y - o->y, d2 = vx * vx + vy * vy;
+                    if (d2 >= rr * rr) continue;
+                    const float b = vx * c->dash_x + vy * c->dash_y;
+                    float disc = b * b - (d2 - rr * rr);
+                    if (disc < 0.0f) disc = 0.0f;
+                    const float push = -b + sqrtf(disc) + 0.001f;
+                    c->x += c->dash_x * push; c->y += c->dash_y * push;
+                    moved = 1;
+                }
+                if (!moved) break;
+            }
+            c->x = cb_clampf(c->x, rad, CB_ARENA_W - rad); c->y = cb_clampf(c->y, rad, CB_ARENA_H - rad);
+            c->hit_mask = 0; c->pt_mlvl = 0;
+        }
+    }
+}
+
 uint64_t cp_combat_step(CpCombatWorld *w)
 {
     Disp disp[CB_MAX_CREATURES];
@@ -1930,6 +2018,7 @@ uint64_t cp_combat_step(CpCombatWorld *w)
         c->x = cb_clampf(c->x + disp[i].dx, rad, CB_ARENA_W - rad);
         c->y = cb_clampf(c->y + disp[i].dy, rad, CB_ARENA_H - rad);
     }
+    dash_pass(w);
     separate(w);
     for (int i = 0; i < w->n; i++) {                       /* derived velocity (not hashed): what the next press and the projectile lead read */
         CpCombatCreature *c = &w->c[i];
