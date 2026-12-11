@@ -381,6 +381,11 @@ int   cp_combat_pt_dashing(const CpCombatCreature *c);         /* 1 while the da
 int   cp_combat_pt_invuln(const CpCombatCreature *c);          /* ticks of the unhittable start left (0 outside a dash) */
 /* A232 pointer-4 (escape and hit weight): every number is a lab starting value in 10 Hz ticks, tests/test_pointer.c checks it. The opening hit does x CB_PT_OPEN_K. */
 #define CB_PT_OPEN_K       2.0f
+#define CB_PT_HEAVY_FROM   3         /* a bite of this hold level and up is heavy: it interrupts a wind-up (starting value, tests/test_pointer.c) */
+#define CB_PT_KB_LIGHT     7.2f      /* knockback start speed m/s of a light hit, a heavy one and a dash hit: with the x0.4 decay per tick they slide 1.2 / 2.5 / 4.0 m (lab impact.json, starting values) */
+#define CB_PT_KB_HEAVY     15.0f
+#define CB_PT_KB_DASH      24.0f
+#define CB_PT_INT_STAGGER  5         /* ticks a heavy hit staggers a foe it cancels */
 /* the chase speed of a fighter in m/s (what a foe closes at): its run gait x slow, x the stage sprint when it runs in under the stage context */
 float cp_combat_chase_speed(const CpCombatCreature *c);
 

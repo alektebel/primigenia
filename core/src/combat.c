@@ -1571,7 +1571,7 @@ typedef struct {
 
 static void separate(CpCombatWorld *w)
 {
-    for (int pass = 0; pass < 2; pass++) {
+    for (int pass = 0; pass < (w->c[0].pt_on ? 12 : 2); pass++) {   /* A232 pointer-4: knocked bodies pile into each other; ten more passes keep the clump apart */
         for (int i = 0; i < w->n; i++) {
             if (!w->c[i].alive) continue;
             for (int j = i + 1; j < w->n; j++) {
@@ -1748,6 +1748,16 @@ static float momentum(const CpCombatCreature *a, const Hit *h)
 /* A232 pointer-4: the damage factor of an opening hit. `open` has one bit per combat index of a foe the stage holds open; only the pointer-mode player's hits count. */
 static float pt_open_k(const CpCombatCreature *a, int def, uint32_t open) { return (a->pt_on && ((open >> def) & 1u)) ? CB_PT_OPEN_K : 1.0f; }
 
+/* A232 pointer-4 item 2: a heavy player hit (bite level CB_PT_HEAVY_FROM and up, an opening hit, any dash hit) cancels a foe's wind-up and staggers it CB_PT_INT_STAGGER ticks; a light bite does not. */
+static int pt_heavy_bite(const CpCombatCreature *a, int move, float open_k) { return a->pt_on && ((move == CB_BITE && (int)a->pt_mlvl >= CB_PT_HEAVY_FROM) || open_k > 1.0f); }
+static void pt_interrupt(CpCombatWorld *w, int atk, int def, int move)
+{
+    CpCombatCreature *d = &w->c[def];
+    if (!d->alive || d->hp <= 0.0f || d->move == CB_MOVE_NONE || d->phase != CB_PH_WINDUP || (CP_COMBAT_MOVES[d->move].flags & (CB_F_SELF | CB_F_GUARD))) return;
+    stagger(d, CB_PT_INT_STAGGER); d->interrupted++;
+    ev_add(w, CB_EV_INTERRUPTED, atk, def, move, 0.0f);
+}
+
 static void resolve_hits(CpCombatWorld *w, uint32_t open)
 {
     Hit hits[CB_MAX_CREATURES * CB_MAX_CREATURES];
@@ -1878,6 +1888,13 @@ static void resolve_hits(CpCombatWorld *w, uint32_t open)
             a->dmg_dealt += h->damage; a->hits++;
             if (killer[h->def] < 0) killer[h->def] = h->atk;
             ev_add(w, CB_EV_HIT, h->atk, h->def, h->move, h->damage);
+            if (w->c[0].pt_on && h->atk == 0 && !h->proj && pt_heavy_bite(a, h->move, pt_open_k(a, h->def, open))) pt_interrupt(w, h->atk, h->def, h->move);
+            if (w->c[0].pt_on && (h->atk == 0 || h->def == 0)) {          /* A232 pointer-4 item 3: every hit on or by the pointer player knocks the body back along the hit; the A72 cap is lifted here */
+                float kx, ky, v0 = CB_PT_KB_LIGHT;
+                if (h->atk == 0 && pt_heavy_bite(a, h->move, pt_open_k(a, h->def, open))) v0 = CB_PT_KB_HEAVY;
+                dir_to(a, d, &kx, &ky);
+                d->kbx = kx * v0; d->kby = ky * v0;
+            } else
             if (a->ctx_on && a->mctx && !h->proj && !h->blocked) {      /* A72: knockback = base + 0.5 x closing speed; the charge recoils both */
                 float kx, ky, v0 = CB_KB_BASE + 0.5f * a->mspd;
                 if (v0 > CB_KB_MAX) v0 = CB_KB_MAX;
@@ -1921,6 +1938,8 @@ static void dash_pass(CpCombatWorld *w, uint32_t open)
             o->dmg_taken += dmg; o->hits_taken++;
             c->dmg_dealt += dmg; c->hits++;
             ev_add(w, CB_EV_HIT, i, j, CB_MOVE_NONE, dmg);   /* move NONE marks a dash hit: the heavy hit of the pointer fight */
+            o->kbx = c->dash_x * CB_PT_KB_DASH; o->kby = c->dash_y * CB_PT_KB_DASH;   /* A232 pointer-4 item 3: a dash hit knocks the foe on along the dash */
+            if (o->hp > 0.0f) pt_interrupt(w, i, j, CB_MOVE_NONE);   /* A232 pointer-4: any dash hit is heavy */
             if (o->hp <= 0.0f) kill(w, j, i);
         }
         c->x = nx; c->y = ny;
