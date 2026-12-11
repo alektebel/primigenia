@@ -188,21 +188,25 @@ static void heavy(void){
     PASS("heavy bite: damage x1 / x1.5 / x2 and recovery 3 / 4 / 5 ticks at levels 0 / 3 / 6, linear between; the stage carries the level in dir");
 }
 
-/* 5. verb 25 is rejected with its error and changes nothing; events 42 and 43 are reserved and never fire */
+/* 5. verb 25 is refused with its error and changes nothing while the pointer fight is off or no fight runs; events 42 and 43 are reserved and never fire */
 static void reserved(void){
     assert(CP_STAGE_DASH==25&&CP_STAGE_EV_FOE_JOINED==40&&CP_STAGE_EV_FOE_LEFT==41&&CP_STAGE_EV_OPENED==42&&CP_STAGE_EV_GAVE_UP==43);
     for(int pt=0;pt<2;pt++){
         mk(&w,2,ESPINODO,3.2f,pt,1,9);
         CpStageInput d={0};d.verb=CP_STAGE_DASH;d.hx=1;
-        assert(cp_stage_order(&w,&d)==CP_STAGE_ERR_DASH_RESERVED&&w.last_error==CP_STAGE_ERR_DASH_RESERVED);
+        assert(cp_stage_order(&w,&d)==CP_STAGE_ERR_DASH_RESERVED&&w.last_error==CP_STAGE_ERR_DASH_RESERVED);   /* no fight yet, flag on or off */
         assert(strstr(cp_stage_order_error(CP_STAGE_ERR_DASH_RESERVED),"dash_reserved"));
         assert(w.order.verb==CP_STAGE_CONTINUE);
         engage(&w,1,pt?8:0);
-        assert(cp_stage_order(&w,&d)==CP_STAGE_ERR_DASH_RESERVED&&w.order.verb==CP_STAGE_ATTACK);   /* a fight's standing order is untouched */
+        const int rc=cp_stage_order(&w,&d);
+        if(!pt)assert(rc==CP_STAGE_ERR_DASH_RESERVED&&w.order.verb==CP_STAGE_ATTACK&&!w.combat.c[0].pt_on);   /* flag off: refused in a fight, the fight's standing order is untouched */
+        else assert(rc==0&&w.order.verb==CP_STAGE_ATTACK);                                                     /* flag on: accepted, and still the standing order is untouched */
         for(int t=0;t<400&&w.active>=0;t++){CpStageInput in=t%90<50?bite(w.active+1,pt?8:0):heading(-32767,0,0);stepw(&w,&in);}
         assert(evc[42]==0&&evc[43]==0&&evc[40]>=1);   /* the CR-1 joins (40) do fire; 42 and 43 never */
     }
-    PASS("verb 25 is rejected with dash_reserved, events 42 and 43 never fire (40 and 41 are CR-1's FOE_JOINED and FOE_LEFT)");
+    mk(&w,1,ESPINODO,40.f,1,0,9);   /* pointer on, a foe far away: still no fight */
+    {CpStageInput d={0};d.verb=CP_STAGE_DASH;d.hx=1;assert(w.active<0&&cp_stage_order(&w,&d)==CP_STAGE_ERR_DASH_RESERVED);}
+    PASS("verb 25 is refused with dash_reserved without the pointer flag or outside a fight (kept name: the code now means 'the dash needs pointer mode and a fight'); events 42 and 43 never fire");
 }
 
 /* 6. replay and snapshot with the flag on; the flag off leaves every pointer field zero */
@@ -256,6 +260,290 @@ static void replay(void){
     }
     PASS("pointer off: every pointer field stays zero through the same orders");
 }
+
+/* ---- pointer-2 (A232 / PF-1): the dash, verb 25. Every number is a starting value from the lab (move-dash brief): 2 charges, one back every 16 ticks, 2 active ticks x 2.5 m at level 0
+ * and 3 ticks and 8 m at level 6 (linear between, 3 ticks from level 3), damage 12 to 18, the first 2 ticks unhittable. ---- */
+static CpCombatWorld cw;
+static CpStageInput dashin(int hx,int hz,int lvl){CpStageInput in={0};in.verb=CP_STAGE_DASH;in.hx=(int16_t)hx;in.hz=(int16_t)hz;in.dir=lvl;return in;}
+/* a combat world: creature 0 (the player, pointer mode) and the others as (x,y,fx,fy) of team 1, all default bodies with 1000 hp, no face-off */
+static void cmk(int n,const float *pos){
+    CpCombatSetup su={0};su.seed=3;su.n=n;su.flat=1;
+    for(int i=0;i<n;i++){
+        cp_combat_profile_default(&su.c[i].prof);su.c[i].prof.hp=1000;su.c[i].team=(uint8_t)(i?1:0);
+        su.c[i].x=pos[4*i];su.c[i].y=pos[4*i+1];su.c[i].fx=pos[4*i+2];su.c[i].fy=pos[4*i+3];
+    }
+    cp_combat_reset(&cw,&su);
+    cw.c[0].pt_on=1;
+}
+static int dash_hits_on(int def){int n=0;for(int k=0;k<cw.n_ev;k++)if(cw.ev[k].type==CB_EV_HIT&&cw.ev[k].a==0&&cw.ev[k].b==def&&cw.ev[k].move==CB_MOVE_NONE)n++;return n;}
+
+/* 7. combat layer: distance, ticks and damage at levels 0, 3, 6 and between */
+static void dash_geometry(void){
+    static const float far_[8]={10,20,1,0, 35,20,-1,0};
+    for(int lvl=0;lvl<=6;lvl++){
+        const int want_ticks=lvl>=3?3:2;const float want_len=5.f+.5f*(float)lvl;
+        assert(cp_combat_dash_ticks(lvl)==want_ticks&&fabsf(cp_combat_dash_len(lvl)-want_len)<1e-5f&&fabsf(cp_combat_dash_damage(lvl)-(12.f+(float)lvl))<1e-5f);
+        cmk(2,far_);
+        assert(cp_combat_pt_dash(&cw,0,32767,0,lvl)==CB_PT_DASH_OK&&cp_combat_pt_dashing(&cw.c[0])&&cp_combat_pt_invuln(&cw.c[0])==2);
+        int n=0;float prev=cw.c[0].x;
+        while(cp_combat_pt_dashing(&cw.c[0])&&n<8){
+            cp_combat_step(&cw);n++;
+            const float st=cw.c[0].x-prev;prev=cw.c[0].x;
+            assert(fabsf(st-want_len/(float)want_ticks)<.05f*want_len/(float)want_ticks);
+        }
+        const float dist=cw.c[0].x-10.f;
+        printf("  dash level %d: %d ticks, %.3f m (expected %d ticks, %.2f m), then phase %d\n",lvl,n,dist,want_ticks,want_len,cw.c[0].phase);
+        assert(n==want_ticks&&fabsf(dist-want_len)<=.05f*want_len&&cw.c[0].phase==CB_PH_IDLE&&cw.c[0].pt_mlvl==0&&fabsf(cw.c[0].y-20.f)<1e-4f);
+    }
+    PASS("dash: level 0 / 3 / 6 (and between) cover 5 / 6.5 / 8 m in 2 / 3 / 3 active ticks, damage 12 / 15 / 18, within 5 %");
+}
+/* 8. combat layer: through bodies, each crossed foe once, a foe beside the path untouched, the end inside a foe pushed out along the dash */
+static void dash_hits(void){
+    /* the player at 10, dash level 6 (8 m, 3 ticks of 2.667) to 18; foe A at 15.5 (the player overlaps it on the way), foe B at 17.5 (the dash ends inside it), foe C beside the path, foe D behind the start */
+    static const float pos[20]={10,20,1,0, 15.5f,20,-1,0, 17.5f,20,-1,0, 15.5f,23.5f,-1,0, 4,20,1,0};
+    cmk(5,pos);
+    assert(cp_combat_pt_dash(&cw,0,32767,0,6)==0);
+    int hits[5]={0};float lowest_gap=1e9f;
+    for(int t=0;t<3;t++){
+        cp_combat_step(&cw);
+        for(int d=1;d<5;d++)hits[d]+=dash_hits_on(d);
+        const float dx=cw.c[0].x-cw.c[1].x,dy=cw.c[0].y-cw.c[1].y;const float g=sqrtf(dx*dx+dy*dy);if(g<lowest_gap)lowest_gap=g;
+    }
+    const float r=cp_combat_body_radius(&cw.c[0].prof)+cp_combat_body_radius(&cw.c[1].prof);
+    printf("  dash through foes: hits A %d B %d C(beside) %d D(behind) %d, hp A %.1f B %.1f C %.1f D %.1f, closest to A %.2f (touching at %.2f), player ends at x=%.3f\n",hits[1],hits[2],hits[3],hits[4],cw.c[1].hp,cw.c[2].hp,cw.c[3].hp,cw.c[4].hp,lowest_gap,r,cw.c[0].x);
+    assert(hits[1]==1&&hits[2]==1&&hits[3]==0&&hits[4]==0);
+    assert(fabsf(cw.c[1].hp-982.f)<1e-3f&&fabsf(cw.c[2].hp-982.f)<1e-3f&&cw.c[3].hp==1000.f&&cw.c[4].hp==1000.f);   /* 18 each, once */
+    assert(lowest_gap<r*.5f);                                    /* it really overlapped foe A on the way: bodies are passed through */
+    assert(cw.c[0].x>=17.5f+r&&cw.c[0].phase==CB_PH_IDLE);        /* pushed on along the dash out of foe B */
+    cp_combat_step(&cw);                                          /* one tick after: nothing overlaps (the normal separation runs again) */
+    for(int j=1;j<5;j++){
+        const float dx=cw.c[0].x-cw.c[j].x,dy=cw.c[0].y-cw.c[j].y,rr=cp_combat_body_radius(&cw.c[0].prof)+cp_combat_body_radius(&cw.c[j].prof);
+        assert(dx*dx+dy*dy>=rr*rr*.9999f);
+    }
+    for(int t=0;t<5;t++){cp_combat_step(&cw);for(int d=1;d<5;d++)assert(dash_hits_on(d)==0);}   /* no second hit after the dash */
+    /* a level 0 dash does 12 */
+    cmk(5,pos);assert(cp_combat_pt_dash(&cw,0,32767,0,0)==0);cp_combat_step(&cw);cp_combat_step(&cw);
+    assert(fabsf(cw.c[1].hp-988.f)<1e-3f&&cw.c[2].hp==1000.f);   /* 5 m: ends at 15 inside A's reach only */
+    PASS("dash: passes through bodies, hits each crossed foe once (12 / 18 damage), spares a foe beside the path, and ends outside every body (pushed on along the dash)");
+}
+/* 9. combat layer: the unhittable start. A foe bite that is active on dash tick 1 or 2 does nothing; on tick 3 it hits; both cost the foe its normal recovery. The foe's bite is put in its
+ * active tick by hand (a foe that walks in would need the player in reach at its wind-up too, which a 2.7 m per tick dash never keeps), then real rules run: reach, cone, counters, recovery. */
+static float bite_world(float px,float py,float fx_,float fy_,int dash_level,int bite_at,int *foe_rec){
+    float pos[8]={px,py,1,0, fx_,fy_,-1,0};
+    cmk(2,pos);
+    const float hp0=cw.c[0].hp;*foe_rec=0;
+    if(dash_level>=0)assert(cp_combat_pt_dash(&cw,0,32767,0,dash_level)==CB_PT_DASH_OK);
+    for(int t=0;t<6;t++){
+        if(t==bite_at){CpCombatCreature *f=&cw.c[1];f->move=CB_BITE;f->phase=CB_PH_ACTIVE;f->ptick=0;f->plen=CP_COMBAT_MOVES[CB_BITE].active;f->hit_mask=0;f->verb=CB_V_ATTACK;f->verb_target=0;f->verb_move=CB_BITE;f->verb_started=1;}
+        cp_combat_step(&cw);
+        if(t==bite_at)*foe_rec=(cw.c[1].hit_mask&1u)&&cw.c[1].phase==CB_PH_RECOVERY;   /* the bite is spent and now recovers: damage or not */
+    }
+    return hp0-cw.c[0].hp;
+}
+static void dash_invuln(void){
+    const float step=8.f/3.f;
+    for(int k=1;k<=3;k++){   /* control: no dash, the player stands where the dash's tick k ends, the foe stands 1.3 m ahead of it on the dash line, facing it */
+        int rec;const float lost=bite_world(10.f+step*(float)k,20,10.f+step*(float)k+1.3f,20,-1,0,&rec);
+        assert(lost>0&&rec);
+    }
+    for(int k=1;k<=3;k++){
+        int rec;const float lost=bite_world(10.f,20,10.f+step*(float)k+1.3f,20,6,k-1,&rec);   /* level 6: the bite's active tick is the dash's tick k */
+        printf("  bite on dash tick %d: player lost %.2f hp, foe's bite spent and recovering %d\n",k,lost,rec);
+        if(k<=2)assert(lost==0.f);
+        else assert(lost>0.f);
+        assert(rec);   /* the foe recovers as usual, hit or not */
+    }
+    {   /* level 0: only 2 ticks, both unhittable */
+        int rec;
+        for(int k=1;k<=2;k++){const float lost=bite_world(10.f,20,10.f+2.5f*(float)k+1.3f,20,0,k-1,&rec);assert(lost==0.f&&rec);}
+    }
+    PASS("dash: a bite whose active tick falls in the dash's first 2 ticks does no damage (the foe still recovers), the same bite on tick 3 does");
+}
+
+/* ---- stage layer ---- */
+/* a fight with one foe `dist` m east of the player (foe hp huge, the player a god), the player standing still */
+static void dash_fight(float dist,int seed,int multi){
+    mk(&w,1,ESPINODO,dist,1,multi,(uint32_t)seed);
+    engage(&w,1,dist<6.f?8:0);
+    CpStageInput in=wait_();for(int t=0;t<3;t++)stepw(&w,t?NULL:&in);
+}
+/* 10. stage: verb 25 end to end: encoding, distance and timing at levels 0 / 3 / 6, the bridge fields, the hit event */
+static void dash_stage(void){
+    for(int lvl=0;lvl<=6;lvl+=3){
+        dash_fight(18.f,13,0);
+        const float x0=w.player.x,z0=w.player.z;
+        CpStageInput d=dashin(-32767,0,lvl);
+        assert(cp_stage_order(&w,&d)==0&&w.last_error==0&&w.pt.dash_charges==1&&w.pt.dash_refill==CP_PT_DASH_REFILL&&w.pt.dash_invuln==2&&w.pt.dash_state==1);
+        assert(w.order.verb==CP_STAGE_WAIT);   /* the standing order is untouched */
+        int n=0,inv[4]={0};
+        for(;n<6;n++){stepw(&w,NULL);if(!w.pt.dash_state)break;inv[n]=w.pt.dash_invuln;}
+        const float dist=sqrtf((w.player.x-x0)*(w.player.x-x0)+(w.player.z-z0)*(w.player.z-z0));
+        const int want_ticks=lvl>=3?3:2;const float want=5.f+.5f*(float)lvl;
+        printf("  stage dash level %d: %d ticks, %.3f m (expected %d, %.2f m), invulnerable left per tick %d %d %d, charges %d refill %d\n",lvl,n,dist,want_ticks,want,inv[0],inv[1],inv[2],w.pt.dash_charges,w.pt.dash_refill);
+        assert(n==want_ticks&&fabsf(dist-want)<=.05f*want&&inv[0]==1&&inv[1]==0&&w.pt.dash_state==0&&w.pt.dash_invuln==0);
+        assert(fabsf(w.player.z-z0)<1e-3f&&w.player.x<x0);
+    }
+    /* through a foe: a level 6 dash east hits it once with the dash's own event (move -1 = the heavy hit T4 reads) */
+    dash_fight(7.f,17,0);
+    const float hp0=w.wild[0].hp;
+    const float ddx=w.wild[0].x-w.player.x,ddz=w.wild[0].z-w.player.z,dl=sqrtf(ddx*ddx+ddz*ddz);
+    CpStageInput d=dashin((int)(ddx/dl*32767.f),(int)(ddz/dl*32767.f),6);   /* straight at the foe */
+    assert(cp_stage_order(&w,&d)==0);
+    int ev=0,bites=0;
+    for(int t2=0;t2<6;t2++){
+        stepw(&w,NULL);
+        for(unsigned e=w.ev_total>8?w.ev_total-8:0;e<w.ev_total;e++){
+            const CpStageEvent *x=&w.events[e%CP_STAGE_MAX_EVENTS];
+            if(x->type==CP_STAGE_EV_HIT&&x->by==0&&x->target==1&&x->tick==w.tick-1){if(x->move==-1){ev++;assert(fabsf(x->value-18.f)<1e-3f);}else bites++;}
+        }
+    }
+    printf("  stage dash through the foe: %d dash hit event(s) of 18, %d bites, foe hp %.1f -> %.1f\n",ev,bites,hp0,w.wild[0].hp);
+    assert(ev==1&&hp0-w.wild[0].hp>=18.f-1e-3f);
+    /* the text form and the argument checks */
+    CpStageInput p;
+    assert(cp_stage_parse("dash -32767 0 4",&p)==0&&p.verb==CP_STAGE_DASH&&p.hx==-32767&&p.hz==0&&p.dir==4);
+    assert(cp_stage_parse("dash 100 -100",&p)==0&&p.verb==CP_STAGE_DASH&&p.hx==100&&p.hz==-100&&p.dir==0);
+    assert(cp_stage_parse("dash",&p)!=0);
+    dash_fight(18.f,13,0);
+    {CpStageInput z=dashin(0,0,3),hi=dashin(1,0,7),lo=dashin(1,0,-1);
+     assert(cp_stage_order(&w,&z)==-1&&cp_stage_order(&w,&hi)==-1&&cp_stage_order(&w,&lo)==-1&&w.pt.dash_charges==2&&!cp_combat_pt_dashing(&w.combat.c[0]));}
+    assert(cp_stage_command(&w,"dash 32767 0 2")==0&&w.pt.dash_charges==1);
+    PASS("dash: verb 25 moves the player along the heading, 5 / 6.5 / 8 m in 2 / 3 / 3 ticks, hx hz = the HEADING encoding, dir = level 0..6; the standing order stays; one dash event per crossed foe; text form 'dash hx hz [level]'");
+}
+/* 11. stage: two charges, one back every 16 ticks; a third dash is refused without any state change; refusals while busy, stunned, staggered */
+static void dash_charges(void){
+    dash_fight(18.f,13,0);
+    /* t = steps since the first order */
+    CpStageInput d=dashin(-32767,0,0);
+    int charges_at[40],refill_at[40];
+    int refused_third=0,third_rc=0,t=0;
+    CpStagePointer before;uint64_t chash=0;
+    for(;t<40;t++){
+        charges_at[t]=w.pt.dash_charges;refill_at[t]=w.pt.dash_refill;
+        if(t==0)assert(cp_stage_order(&w,&d)==0);
+        if(t==1)assert(cp_stage_order(&w,&d)==CP_STAGE_ERR_BUSY);   /* the first dash is still running */
+        if(t==2)assert(cp_stage_order(&w,&d)==0&&w.pt.dash_charges==0);
+        if(t==5){before=w.pt;chash=cp_combat_hash(&w.combat);third_rc=cp_stage_order(&w,&d);refused_third=1;
+            assert(third_rc==CP_STAGE_ERR_ON_COOLDOWN&&!memcmp(&before,&w.pt,sizeof before)&&chash==cp_combat_hash(&w.combat)&&!cp_combat_pt_dashing(&w.combat.c[0]));}
+        if(t==15){CpStageInput x=dashin(-32767,0,0);before=w.pt;assert(cp_stage_order(&w,&x)==CP_STAGE_ERR_ON_COOLDOWN&&!memcmp(&before,&w.pt,sizeof before));}   /* 15 ticks after the first: still refused */
+        stepw(&w,NULL);
+    }
+    printf("  charges by tick: t0 %d, t3 %d, t15 %d, t16 %d, t31 %d, t32 %d, t39 %d (refill clock at t16: %d)\n",charges_at[0],charges_at[3],charges_at[15],charges_at[16],charges_at[31],charges_at[32],charges_at[39],refill_at[16]);
+    assert(refused_third&&charges_at[0]==2&&charges_at[3]==0&&charges_at[15]==0&&charges_at[16]==1&&charges_at[31]==1&&charges_at[32]==2&&charges_at[39]==2&&refill_at[32]==0&&refill_at[16]==CP_PT_DASH_REFILL);
+    /* the third dash is allowed on tick 16 */
+    dash_fight(18.f,13,0);
+    for(t=0;t<17;t++){
+        if(t==0||t==2)assert(cp_stage_order(&w,&d)==0);
+        if(t==16)assert(cp_stage_order(&w,&d)==0);
+        stepw(&w,NULL);
+    }
+    /* busy, stunned, staggered: refused and nothing changes */
+    dash_fight(18.f,13,0);
+    CpStageInput x=dashin(-32767,0,3);
+    w.combat.c[0].stun_t=3;before=w.pt;chash=cp_combat_hash(&w.combat);
+    assert(cp_stage_order(&w,&x)==CP_STAGE_ERR_STAGGERED&&!memcmp(&before,&w.pt,sizeof before)&&chash==cp_combat_hash(&w.combat));
+    w.combat.c[0].stun_t=0;
+    w.combat.c[0].phase=CB_PH_RECOVERY;w.combat.c[0].ptick=0;w.combat.c[0].plen=3;before=w.pt;chash=cp_combat_hash(&w.combat);   /* a stagger: no move, recovering */
+    assert(cp_stage_order(&w,&x)==CP_STAGE_ERR_STAGGERED&&!memcmp(&before,&w.pt,sizeof before)&&chash==cp_combat_hash(&w.combat));
+    PASS("dash: 2 charges, the third refused (no state change) until 16 ticks after the first, both back after 32; refused while stunned or staggered or already dashing");
+}
+/* 12. stage: a dash in a bite's recovery cancels it, in its wind-up is refused; the auto-bite is suspended during the dash and resumes on the kept target */
+static void dash_order_interplay(void){
+    mk(&w,1,ESPINODO,3.2f,1,0,5);
+    engage(&w,1,8);
+    int windup_refused=0,recovery_taken=0,bites_before=0;
+    for(int t=0;t<80&&!recovery_taken;t++){
+        const CpCombatCreature *pc=&w.combat.c[0];
+        if(pc->move==CB_BITE&&pc->phase==CB_PH_WINDUP&&!windup_refused){CpStageInput d=dashin(-32767,0,3);assert(cp_stage_order(&w,&d)==CP_STAGE_ERR_BUSY&&!cp_combat_pt_dashing(pc));windup_refused=1;}
+        if(pc->move==CB_BITE&&pc->phase==CB_PH_RECOVERY&&windup_refused){
+            assert(w.pt.target==1&&w.pt.repeat);
+            CpStageInput d=dashin(-32767,0,3);
+            assert(cp_stage_order(&w,&d)==0);
+            assert(w.combat.c[0].move==CB_MOVE_NONE&&cp_combat_pt_dashing(&w.combat.c[0])&&w.combat.c[0].verb==CB_V_IDLE);   /* the recovery is gone, its order spent */
+            recovery_taken=1;break;
+        }
+        stepw(&w,NULL);
+        if(w.pt.bite_cd==CP_PT_BITE_TICKS)bites_before++;   /* a bite began this tick */
+    }
+    assert(windup_refused&&recovery_taken);
+    /* during the dash no bite starts, the kept target stays; afterwards the bites go on at the same foe */
+    int in_dash=0,bite_in_dash=0,resumed=0,after=0;
+    for(int t=0;t<80;t++){
+        const int dashing=cp_combat_pt_dashing(&w.combat.c[0]);
+        stepw(&w,NULL);
+        if(dashing||w.pt.dash_state){in_dash++;if(w.combat.c[0].move==CB_BITE||w.pt.bite_cd==CP_PT_BITE_TICKS)bite_in_dash++;assert(w.pt.target==1&&w.pt.repeat);}
+        else{after++;if(w.pt.bite_cd==CP_PT_BITE_TICKS)resumed++;}
+    }
+    printf("  dash and the auto-bite: %d bites before, dash ticks %d (bites started inside: %d), %d bites started in the next %d ticks on the kept target %d\n",bites_before,in_dash,bite_in_dash,resumed,after,w.pt.target);
+    assert(in_dash>=3&&bite_in_dash==0&&resumed>=2&&w.pt.target==1&&w.pt.repeat);
+    PASS("dash: refused in a bite's wind-up, cancels a bite's recovery; the auto-bite pauses for the dash and resumes on the kept target");
+}
+/* 13. stage: a dash toward the sea stops on land (a FIELD island: land west of x=0, sea east) */
+static void dash_sea(void){
+    enum { N=64 };
+    static float h[N*N];static CpStageField fld;
+    for(int j=0;j<N;j++)for(int i=0;i<N;i++)h[j*N+i]=i<32?3.f:-4.f;
+    fld=(CpStageField){N,N*4.f,4.f,N*4.f/2,h,NULL,0x9e3779b97f4a7c15ULL};
+    CpStageSetup su;
+    cp_stage_setup_default(&su,31);
+    su.terrain=CP_STAGE_FIELD;su.nest_x=-6.f;su.nest_z=0;su.n=1;su.pointer=1;su.player.hp=100000;
+    su.wild[0]=spawn(ESPINODO,-20.f,0.f);
+    memset(&w,0,sizeof w);
+    assert(cp_stage_attach_field(&w,&fld)==0&&cp_stage_reset(&w,&su)==0);
+    w.grace_until=1;w.debug_flags|=CP_STAGE_FLAG_GOD;evseen=0;memset(evc,0,sizeof evc);
+    assert(cp_stage_ground(&w,-6.f,0)>0&&cp_stage_ground(&w,6.f,0)<0);
+    engage(&w,1,0);
+    CpStageInput in=wait_();for(int t=0;t<3;t++)stepw(&w,t?NULL:&in);
+    const float x0=w.player.x,z0=w.player.z;
+    assert(w.active>=0&&cp_stage_ground(&w,x0,z0)>0);
+    CpStageInput d=dashin(32767,0,6);
+    assert(cp_stage_order(&w,&d)==0);
+    for(int t=0;t<6;t++){
+        stepw(&w,NULL);
+        assert(cp_stage_ground(&w,w.player.x,w.player.z)>0);                       /* never in the sea, any tick */
+        assert(cp_stage_can_walk(&w,x0,z0,w.player.x,w.player.z,cp_combat_body_radius(&w.player.profile)));
+    }
+    const float moved=w.player.x-x0;
+    printf("  dash toward the sea: from x=%.2f a level 6 dash (8 m) ended at x=%.2f (moved %.2f m, ground %.2f), blocked reason %d, dashing %d\n",x0,w.player.x,moved,cp_stage_ground(&w,w.player.x,w.player.z),w.blocked_reason,cp_combat_pt_dashing(&w.combat.c[0]));
+    assert(moved>1.f&&moved<7.f&&!cp_combat_pt_dashing(&w.combat.c[0])&&w.pt.dash_state==0);
+    PASS("dash: toward the sea it stops at the last walkable point, on land, and ends");
+}
+/* 14. replay and snapshot with dashes in the log; snapshot taken in the middle of a dash */
+static void dash_replay(void){
+    CpStageSetup su;
+    cp_stage_setup_default(&su,23);
+    su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.n=2;su.multi=1;su.pointer=1;su.player.hp=100000;
+    for(int i=0;i<2;i++){su.wild[i]=spawn(ESPINODO,6.f+1.6f*(float)i,(float)i*1.4f);su.wild[i].profile.hp=900;su.group[i]=1;}
+    CpStageLogEntry log[16];int n=0;
+    #define LOG(tk,in) log[n++]=(CpStageLogEntry){.tick=(tk),.input=(in)}
+    LOG(0,bite(1,8));
+    LOG(40,dashin(32767,0,6));LOG(60,dashin(-32767,0,0));LOG(63,dashin(-20000,20000,3));LOG(66,dashin(1,1,5));   /* the third spent charge is refused in the log too */
+    LOG(120,heading(0,-32767,1));LOG(130,dashin(32767,0,4));LOG(200,bite(2,8|2));LOG(230,dashin(0,32767,6));LOG(246,dashin(-32767,0,1));
+    static uint64_t h1[400],h2[400];
+    const uint64_t a=cp_stage_replay(&su,log,n,400,h1),b=cp_stage_replay(&su,log,n,400,h2);
+    assert(a&&a==b&&!memcmp(h1,h2,sizeof h1));
+    assert(cp_stage_reset(&w,&su)==0);w.grace_until=0;
+    int c=0,snap_tick=-1,dash_ticks=0,mid=0;static uint8_t snap[1<<20];size_t snap_len=0;
+    for(uint32_t t=0;t<400;t++){
+        while(c<n&&log[c].tick==t)cp_stage_order(&w,&log[c++].input);
+        assert(cp_stage_step(&w,NULL)==h1[t]);
+        if(w.pt.dash_state)dash_ticks++;
+        if(snap_tick<0&&t>=40&&w.pt.dash_state&&cp_combat_pt_dashing(&w.combat.c[0])){   /* inside a dash: more ticks to come */
+            const int r=cp_stage_snapshot(&w,snap,sizeof snap);assert(r>0);snap_len=(size_t)r;snap_tick=(int)t;mid=w.combat.c[0].ptick;
+        }
+    }
+    assert(snap_tick>=40&&dash_ticks>=8);
+    printf("  dash replay: 400 ticks, %d dash ticks, snapshot at tick %d (dash tick %d done), final hash %016llx, identical twice and by hand\n",dash_ticks,snap_tick,mid,(unsigned long long)a);
+    PASS("dash: the same input log (with verb 25) gives the same hash twice");
+    CpStageWorld *y=&w2;memset(y,0,sizeof *y);
+    assert(cp_stage_restore(y,snap,snap_len,NULL)==CP_STAGE_SNAP_OK&&y->hash==h1[snap_tick]&&cp_combat_pt_dashing(&y->combat.c[0])&&y->pt.dash_state==1);
+    for(int k=0;k<n;k++)(void)k;
+    for(uint32_t t=(uint32_t)snap_tick+1;t<400;t++){
+        for(int k=0;k<n;k++)if(log[k].tick==t)cp_stage_order(y,&log[k].input);
+        assert(cp_stage_step(y,NULL)==h1[t]);
+    }
+    PASS("dash: a snapshot taken in the middle of a dash restores and replays to the same hashes (no snapshot change)");
+}
 int main(void){setvbuf(stdout,NULL,_IONBF,0);
     free_move();
     escape();
@@ -264,6 +552,14 @@ int main(void){setvbuf(stdout,NULL,_IONBF,0);
     heavy();
     reserved();
     replay();
+    dash_geometry();
+    dash_hits();
+    dash_invuln();
+    dash_stage();
+    dash_charges();
+    dash_order_interplay();
+    dash_sea();
+    dash_replay();
     printf("test_pointer: all passed\n");
     return 0;
 }

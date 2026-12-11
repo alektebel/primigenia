@@ -782,7 +782,15 @@ Dictionary CporeWorld::state() const {
             f["charges"] = pt && mine ? w.pt.dash_charges : 0; f["refill"] = pt && mine ? w.pt.dash_refill : 0; f["invulnerable"] = pt && mine ? w.pt.dash_invuln : 0;
             f["open_ticks"] = pt && wid >= 1 && wid <= CP_STAGE_MAX_WILD ? int(w.pt.open_t[wid - 1]) : 0;
             f["repeat"] = pt && mine && w.pt.repeat != 0; f["kept_target"] = pt && mine ? w.pt.target : 0;
-            f["bite_cd"] = pt && mine ? w.pt.bite_cd : 0; f["heavy"] = int(c.pt_mlvl); f["pointer"] = c.pt_on != 0;
+            f["bite_cd"] = pt && mine ? w.pt.bite_cd : 0; f["heavy"] = c.move == CB_BITE ? int(c.pt_mlvl) : 0; f["pointer"] = c.pt_on != 0;   // heavy: the bite that runs (pt_mlvl also carries a dash's level while it runs)
+            // pointer-2 (dash): `dashing` = the player's last tick moved along a dash (also the dash's final tick); the tick's path runs from dash_from to dash_to in world metres (the end is where the body
+            // stands after the tick; the start is the end minus the metres moved along dash_dir, so a tick cut short by the ground or the arena edge draws its real length); zeros when not dashing.
+            const bool dashing = pt && mine && w.pt.dash_state != 0;
+            const double dmoved = dashing ? double(w.player.speed) * 0.1 : 0.0;
+            f["dashing"] = dashing;
+            f["dash_dir_x"] = dashing ? double(c.dash_x) : 0.0; f["dash_dir_z"] = dashing ? double(c.dash_y) : 0.0;
+            f["dash_from_x"] = dashing ? double(w.arena_x + c.x - 20) - double(c.dash_x) * dmoved : 0.0; f["dash_from_z"] = dashing ? double(w.arena_z + c.y - 20) - double(c.dash_y) * dmoved : 0.0;
+            f["dash_to_x"] = dashing ? double(w.arena_x + c.x - 20) : 0.0; f["dash_to_z"] = dashing ? double(w.arena_z + c.y - 20) : 0.0;
             fighters.append(f);
         }
     }
