@@ -127,6 +127,10 @@ static func _count(n: int) -> String:
 ## The plain words of a finished fight from its card: {lead, reason, kind}. `card` has: won, scenario, foes_start, friends_start, foe_left_frac, hit_k, dash_used (layout 1),
 ## dmg_taken, player_hp_max, dmg_given, friend_dmg.
 static func words(sim, card: Dictionary) -> Dictionary:
+	if str(card.get("scenario", "")) == "titan_angry":                   # the angry titan has its own words (rules/titan_angry.gd)
+		var tr = sim.rule("titan_angry")
+		if tr != null:
+			return tr.words(sim, card)
 	if bool(card.get("won", false)):
 		var fd := float(card.get("friend_dmg", 0.0))
 		var share := fd / maxf(float(card.get("dmg_given", 0.0)) + fd, 1.0)

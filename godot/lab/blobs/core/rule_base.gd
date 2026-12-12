@@ -78,6 +78,27 @@ func danger_dir(_sim, _p) -> Vector2:
 func friend_target(_sim, _b):
 	return null
 
+## A bonding attempt on blob `w` is about to start: "" lets it, any other text refuses it (said on screen). (angry titan: it cannot be greeted while angry)
+func bond_refuse(_sim, _w) -> String:
+	return ""
+
+## A bonding attempt on `w` ended (`kind`: bonded gave_up scared hostile stopped; `out` is the outcome the log gets, the rule may add keys). true = the rule dealt with `w`, the default
+## (walks off, turns hostile ...) is skipped. Called after the attempt is cleared and before a bond makes `w` a friend.
+func bond_end(_sim, _w, _kind: String, _why: String, _out: Dictionary) -> bool:
+	return false
+
+## The player's left click this tick before the bonding style or the pointer sees it. true = the rule used it (the blob does not also walk there).
+func click(_sim, _c: Dictionary, _dn) -> bool:
+	return false
+
+## A coach for the bond HUD: {} none, or {step, steps, title, line, sub} (shown instead of the style's own one-line explanation).
+func coach(_sim) -> Dictionary:
+	return {}
+
+## True when the friends must not attack now (the friends brain keeps close and waits).
+func friend_hold(_sim, _b) -> bool:
+	return false
+
 func draw(_view, _sim) -> void:
 	pass
 

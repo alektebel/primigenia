@@ -18,7 +18,7 @@ func title() -> String:
 
 func reset(sim) -> void:
 	st = {"atk": "", "t": 0.0, "wind": 1.0, "dir": Vector2(0, 1), "c": Vector2.ZERO, "foot": 0, "wave": null, "hit": {}, "head_until": 0.0, "head_at": Vector2.ZERO, "stun_until": 0.0,
-			"topple_until": 0.0, "pause_until": sim.time + 1.5, "last": "", "step_t": 0.0, "recover_until": 0.0, "dist": 0.0, "last_state": ""}
+			"topple_until": 0.0, "pause_until": sim.time + 1.5, "last": "", "step_t": 0.0, "recover_until": 0.0, "dist": 0.0, "last_state": "", "hold": false, "landed": false}
 	counters_d = {"titan_attacks": 0, "stomps": 0, "sweeps": 0, "bites": 0, "charges": 0, "rock_stuns": 0, "topples": 0, "legs_broken": 0}
 	parts = {"legs": [], "head": -1}
 	titan_id = -1
@@ -123,6 +123,11 @@ func brain_ctrl(sim, t) -> Dictionary:
 		return {"face": atan2(fu.x, fu.y), "gait": 0}
 	if toppled(sim) or stunned(sim):
 		return {}
+	var ar = sim.rule("titan_angry")                                                       # the angry titan scenario: it walks to a fruit, or stands and watches
+	if ar != null:
+		var ov = ar.brain_override(sim, t, tg)
+		if ov != null:
+			return ov
 	var gap: float = t.pos.distance_to(tg.pos) - t.r
 	var out := {"face": atan2(u.x, u.y), "gait": 1, "move": Vector2.ZERO}
 	if gap > 2.0:
@@ -145,7 +150,16 @@ func _snap(sim, base: String, id: String, dmg: float, status := "none", ticks :=
 ## One hit of the titan on `v` (resolve_hit: counters, hit-stop, knockback, the number and the sound all work as for any foe).
 func _hit(sim, t, v, base: String, id: String, dmg: float, status := "none", ticks := 0) -> void:
 	if v.alive and v.invuln <= 0.0:
-		sim.resolve_hit(t, v, _snap(sim, base, id, dmg, status, ticks), 1.0, false)
+		var res: Dictionary = sim.resolve_hit(t, v, _snap(sim, base, id, dmg, status, ticks), 1.0, false)
+		if float(res.get("dmg", 0.0)) > 0.0:
+			st["landed"] = true                                                              # a strike that hurt someone (the angry titan counts the ones that missed)
+
+## A strike is over (its shape and shockwave are gone): the angry titan rule learns whether it hit anyone.
+func _strike_end(sim) -> void:
+	var ar = sim.rule("titan_angry")
+	if ar != null:
+		ar.strike_end(sim, bool(st.get("landed", false)))
+	st["landed"] = false
 
 func _victims(sim) -> Array:
 	return sim.blobs.filter(func(o): return o.alive and o.team != "foe" and o.carried_by < 0)
@@ -169,6 +183,7 @@ func _begin(sim, t, tg) -> void:
 		pick = opts[(opts.find(pick) + 1 + sim.rng.randi() % (opts.size() - 1)) % opts.size()] if false else opts[sim.rng.randi() % opts.size()]
 	var u: Vector2 = (tg.pos - t.pos).normalized() if tg.pos.distance_to(t.pos) > 0.01 else t.fwd()
 	st.atk = pick
+	st["landed"] = false
 	st.t = 0.0
 	st.hit = {}
 	st.dir = u
@@ -221,6 +236,7 @@ func _resolve(sim, t) -> void:
 			sim.events.append({"type": "quake", "k": 0.5, "pos": o, "t": sim.time})
 			st.recover_until = sim.time + f(sim, "recover_s")
 			st.atk = ""
+			_strike_end(sim)
 		"bite_down":
 			counters_d.bites += 1
 			var c2: Vector2 = st.c
@@ -232,6 +248,7 @@ func _resolve(sim, t) -> void:
 			sim.events.append({"type": "quake", "k": 0.7, "pos": c2, "t": sim.time})
 			st.recover_until = sim.time + f(sim, "recover_s")
 			st.atk = ""
+			_strike_end(sim)
 		"charge":
 			counters_d.charges += 1
 			st.atk = "charging"
@@ -258,9 +275,11 @@ func _charge_step(sim, t, dt: float) -> void:
 		sim.events.append({"type": "quake", "k": 1.0, "pos": t.pos, "t": sim.time})
 		st.atk = ""
 		st.recover_until = sim.time
+		_strike_end(sim)
 	elif float(st.dist) >= f(sim, "charge_len") - 0.001 or absf(t.pos.x) > Arena.HALF - t.r - 0.3 or absf(t.pos.y) > Arena.layout_half_z - t.r - 0.3:
 		st.atk = ""
 		st.recover_until = sim.time + f(sim, "recover_s")
+		_strike_end(sim)
 
 func step(sim, dt: float) -> void:
 	var t = tbody(sim)
@@ -279,6 +298,9 @@ func step(sim, dt: float) -> void:
 			b.rs.erase("ikb")
 	if not t.alive:
 		_titan_dead(sim)
+		return
+	if t.team == "friend":                                                                 # bonded (angry titan scenario): it is yours, the shapes are gone
+		_place(sim)
 		return
 	_mirror_damage(sim, t)
 	if t.hp <= 0.0 and t.alive:
@@ -314,7 +336,7 @@ func step(sim, dt: float) -> void:
 			_resolve(sim, t)
 	elif st.atk == "charging":
 		_charge_step(sim, t, dt)
-	elif not toppled(sim) and not stunned(sim) and sim.time >= float(st.pause_until) and sim.time >= float(st.recover_until):
+	elif not toppled(sim) and not stunned(sim) and sim.time >= float(st.pause_until) and sim.time >= float(st.recover_until) and not bool(st.get("hold", false)):
 		var tg = target(sim, t)
 		if tg != null:
 			_begin(sim, t, tg)
@@ -331,6 +353,7 @@ func step(sim, dt: float) -> void:
 				_hit(sim, t, v, "stomp", "shockwave", f(sim, "wave_dmg"))
 		if float(w.r) >= f(sim, "wave_max"):
 			st.wave = null
+			_strike_end(sim)
 	# steps shake the camera
 	if t.vel.length() > 0.3 and st.atk == "":
 		st.step_t = float(st.step_t) + dt

@@ -130,6 +130,12 @@ func pre_step(c: Dictionary) -> void:
 					c["move_to"] = _greet_point(s, gw)
 	elif not att.is_empty():
 		greet = -1
+	if dn != null:
+		for r in sim.rules_on():
+			if r.click(sim, c, dn):
+				c.erase("click")
+				c.erase("lmb_down")
+				return
 	if dn != null and s.clicks(self, c, dn):
 		c.erase("click")                                   # the style took this click (a fruit put down): the blob does not also walk there
 		c.erase("lmb_down")
@@ -231,6 +237,13 @@ func start(target = null, quiet := false) -> bool:
 		if not quiet:
 			say("no wild blob near (a foe that yields also counts)")
 		return false
+	for r in sim.rules_on():                               # a scenario rule may refuse a greeting (the angry titan)
+		var why: String = r.bond_refuse(sim, w)
+		if why != "":
+			if not quiet:
+				say(why)
+			pop(w, why)
+			return false
 	attempts += 1
 	var head: float = sim.tuning.get_f("bond.yield_head") if w.yielding else 0.0
 	att = {"n": attempts, "wild": w.id, "t": 0.0, "trust": head, "misses": 0, "style": style_id, "from_yield": w.yielding, "start_time": sim.time, "last_gain": 0.0}
@@ -264,7 +277,12 @@ func finish(kind: String, why: String = "") -> void:
 	var s = sim.registry.get_item("bonds", str(att.style))
 	att = {}
 	last = out
+	var handled := false
 	if w != null and w.alive:
+		for r in sim.rules_on():
+			if r.bond_end(sim, w, kind, why, out):
+				handled = true
+	if w != null and w.alive and not handled:
 		match kind:
 			"bonded":
 				_make_friend(w)

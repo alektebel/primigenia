@@ -65,33 +65,43 @@ func _all(lab) -> void:
 	_pops(bc)
 	var a: Dictionary = bc.att
 	var w = sim.blob_by_id(int(a.wild)) if not a.is_empty() else null
-	# the one line, the status and the note: a column of at most 620 px under the status block (the middle of the screen stays free for the blobs)
-	var y := 222.0
-	var txt: String = s.line()
-	var ls := _wrap(txt, 14, 600.0)
-	draw_rect(Rect2(6, y - 14, 628, 20.0 * ls.size() + 8.0), Color(0.05, 0.15, 0.08, 0.8))
-	for l in ls:
-		_text(Vector2(14, y), l, GOOD, 14)
-		y += 20.0
-	y += 14.0
-	var st := ""
-	if not a.is_empty():
-		st = "bonding with %s: %s    trust %d    J stops" % [w.name, s.status(bc, a, w), int(a.trust)]
+	var coach := {}
+	for r in sim.rules_on():                                                  # a scenario rule may coach in place of the style's own line (the angry titan)
+		coach = r.coach(sim)
+		if not coach.is_empty():
+			break
+	if not coach.is_empty():
+		_coach(coach)
+		if bc.note != "" and bc.note_t > 0.0:
+			_text(Vector2(14, 308), bc.note, WHITE, 15)
 	else:
-		st = "N next style   J starts a bond (a grey-green wild blob, or a foe that yielded)"
-		if START_HINT.has(s.id):
-			st = "N next style   %s" % START_HINT[s.id]
-	for l in _wrap("bond   %s   -   %s" % [s.id, st], 14, 610.0):
-		_text(Vector2(14, y), l, WARN, 14)
-		y += 20.0
-	if a.is_empty() and START_HINT.has(s.id) and not (s.id == "gift" and bc.carried >= 0):
-		var hw: float = hud.font.get_string_size(START_HINT[s.id], HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-		draw_rect(Rect2(size.x * 0.5 - hw * 0.5 - 14, size.y - 230, hw + 28, 40), Color(0.04, 0.05, 0.09, 0.85))
-		_text(Vector2(size.x * 0.5 - hw * 0.5, size.y - 202), START_HINT[s.id], Color(1.0, 0.9, 0.5), 22)
-	if bc.note != "" and bc.note_t > 0.0:
-		for l in _wrap(bc.note, 15, 610.0):
-			_text(Vector2(14, y), l, WHITE, 15)
+		# the one line, the status and the note: a column of at most 620 px under the status block (the middle of the screen stays free for the blobs)
+		var y := 222.0
+		var txt: String = s.line()
+		var ls := _wrap(txt, 14, 600.0)
+		draw_rect(Rect2(6, y - 14, 628, 20.0 * ls.size() + 8.0), Color(0.05, 0.15, 0.08, 0.8))
+		for l in ls:
+			_text(Vector2(14, y), l, GOOD, 14)
 			y += 20.0
+		y += 14.0
+		var st := ""
+		if not a.is_empty():
+			st = "bonding with %s: %s    trust %d    J stops" % [w.name, s.status(bc, a, w), int(a.trust)]
+		else:
+			st = "N next style   J starts a bond (a grey-green wild blob, or a foe that yielded)"
+			if START_HINT.has(s.id):
+				st = "N next style   %s" % START_HINT[s.id]
+		for l in _wrap("bond   %s   -   %s" % [s.id, st], 14, 610.0):
+			_text(Vector2(14, y), l, WARN, 14)
+			y += 20.0
+		if a.is_empty() and START_HINT.has(s.id) and not (s.id == "gift" and bc.carried >= 0):
+			var hw: float = hud.font.get_string_size(START_HINT[s.id], HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+			draw_rect(Rect2(size.x * 0.5 - hw * 0.5 - 14, size.y - 230, hw + 28, 40), Color(0.04, 0.05, 0.09, 0.85))
+			_text(Vector2(size.x * 0.5 - hw * 0.5, size.y - 202), START_HINT[s.id], Color(1.0, 0.9, 0.5), 22)
+		if bc.note != "" and bc.note_t > 0.0:
+			for l in _wrap(bc.note, 15, 610.0):
+				_text(Vector2(14, y), l, WHITE, 15)
+				y += 20.0
 	if not a.is_empty():
 		s.draw(self, bc, a, w)
 		if s.has_method("draw_over"):
@@ -135,6 +145,27 @@ func _wild_labels(lab, bc) -> void:
 				_text(Vector2(mr.end.x + 4, mr.position.y + 9), "scared", Color(1.0, 0.55, 0.5), 11)
 			var tt := "trust %d" % int(at.trust)
 			_text(Vector2(sp.x - hud.font.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x * 0.5, sp.y - 84), tt, WHITE, 12)
+
+## A scenario coach: the steps 1 - 2 - 3 with the one line to do now (and one that says what just happened).
+func _coach(c: Dictionary) -> void:
+	var R := Rect2(6, 208, 628, 76)
+	draw_rect(R, Color(0.05, 0.12, 0.08, 0.88))
+	for i in int(c.steps):
+		var b := Rect2(R.position.x + 10.0 + float(i) * 34.0, R.position.y + 8.0, 28.0, 26.0)
+		var cur: bool = int(c.step) == i + 1
+		draw_rect(b, Color(1.0, 0.75, 0.25) if cur else (Color(0.25, 0.5, 0.3) if int(c.step) > i + 1 else Color(0.16, 0.18, 0.24)))
+		_text(b.position + Vector2(9, 20), str(i + 1), Color(0.1, 0.1, 0.1) if cur else WHITE, 17)
+	_text(R.position + Vector2(120, 28), str(c.title), Color(1.0, 0.85, 0.35), 18)
+	var ls := _wrap(str(c.line), 15, 600.0)
+	for j in ls.size():
+		_text(R.position + Vector2(12, 52.0 + float(j) * 18.0), ls[j], WHITE, 15)
+	if str(c.get("flash", "")) != "":
+		var fl := _wrap(str(c.flash), 15, 600.0)
+		draw_rect(Rect2(6, R.end.y + 2, 628, 20.0 * fl.size() + 6), Color(0.35, 0.1, 0.05, 0.9))
+		for j in fl.size():
+			_text(Vector2(14, R.end.y + 19.0 + float(j) * 20.0), fl[j], Color(1.0, 0.85, 0.5), 15)
+	elif str(c.get("sub", "")) != "":
+		_text(R.position + Vector2(12, 52.0 + float(ls.size()) * 18.0), str(c.sub), DIM, 13)
 
 ## A word over a creature that says why trust dropped.
 func _pops(bc) -> void:

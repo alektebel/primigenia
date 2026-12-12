@@ -72,7 +72,7 @@ func _add_kit(id: String, arr: Array) -> void:
 		kit_order.append(id)
 	kits[id] = slots
 
-const SCENARIOS := ["loop", "duel", "pair", "swarm", "pack", "nest", "hunt", "ambush", "titan", "titan_pack", "titan_flee"]      # the scenario picker order
+const SCENARIOS := ["loop", "duel", "pair", "swarm", "pack", "nest", "hunt", "ambush", "titan", "titan_pack", "titan_flee", "titan_angry"]      # the scenario picker order
 const EXP_ORDER := ["duelist", "brawler", "hunter", "pack_leader", "jaws", "pointer"]      # F6 F7 F8 F10 F11 F12, then any other file, then the user's saved ones
 
 ## Reads experiences/<id>.json (shipped) and, when `user_dir` is given, the owner's saved ones there. A file starting with "_" is skipped.
@@ -96,7 +96,7 @@ func load_experiences(user_dir := "") -> void:
 	scenario_exp.clear()
 	for id in experience_order:
 		var sc := str(experiences[id].get("scenario", ""))
-		if sc != "":
+		if sc != "" and not experiences[id].has("variant"):        # a variant (titan_angry with friends) shares its scenario id and is not the picker's entry
 			scenario_exp[sc] = id
 	for sc in SCENARIOS:
 		if scenario_exp.has(sc):

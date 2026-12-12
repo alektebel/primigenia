@@ -8,6 +8,12 @@ func title() -> String:
 	return "friend: follows you, helps in a fight (obeys the call rule)"
 
 func ctrl(sim, b, _dt: float) -> Dictionary:
+	for r in sim.rules_on():                                                       # a rule may hold the friends back (the angry titan: do not undo its calming)
+		if r.friend_hold(sim, b):
+			var pl = sim.player
+			if pl != null and pl.alive and sim.gap(b, pl) > 3.0:
+				return {"move": U.steer_around_rocks(b.pos, U.to(b, pl)), "gait": 1, "fire": -1}
+			return {"fire": -1}
 	if sim.tuning.get_i("friend.fight_on") == 1:
 		return _fight(sim, b)
 	var p = sim.player

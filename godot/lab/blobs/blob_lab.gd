@@ -64,7 +64,9 @@ func _ready() -> void:
 				args = a.substr(11)
 	var parts := args.split(":")
 	var exp_id := ""
+	var exp_var := ""
 	if parts.size() > 0 and parts[0] == "x":                                         # --blob-lab=x:<experience id>
+		exp_var = parts[2] if parts.size() > 2 else ""
 		exp_id = parts[1] if parts.size() > 1 and parts[1] != "" else "duelist"
 		parts = PackedStringArray([])
 	var style_id: String = parts[0] if parts.size() > 0 and parts[0] != "" else "melee"
@@ -93,6 +95,8 @@ func _ready() -> void:
 	marks.build = _build_id()
 	data.load_experiences(marks.experiences_dir())
 	if exp_id != "":
+		if exp_var != "" and data.experiences.has(exp_id + exp_var):          # --blob-lab=x:titan_angry:2 is the variant preset titan_angry2
+			exp_id += exp_var
 		if not Experience.apply(sim, exp_id, false, self):
 			last_mark = "no experience called '%s' (F6..F11 and Shift+Tab pick one)" % exp_id
 		style = sim.style

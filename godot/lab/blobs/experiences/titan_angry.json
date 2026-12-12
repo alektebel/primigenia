@@ -1,0 +1,61 @@
+{
+ "title": "titan_angry",
+ "scenario": "titan_angry",
+ "goal": "An angry titan, hard to befriend: tire it out by dodging, feed it, then copy its moves. Do not hit it.",
+ "note": "Every number below is a starting value (docs/briefs/blob-lab-angry-titan.md, LAB-3) unless a source is named; the owner's hands decide.",
+ "style": "pointer",
+ "kit": "biter",
+ "player_size": "medium",
+ "lines": [
+  "Left click: move.  Right click: dash.  Click a fruit to pick it up, click beside the titan to put it down.  The coach (left) says what to do next.",
+  "It is angry from the start and cannot be greeted. 1: dodge its strikes (each miss tires it). 2: under half anger it eats fruit. 3: at zero it is wary: click it and copy its moves.",
+  "Hitting it makes it angrier. One failed copy sequence and it is angry again (anger 40)."
+ ],
+ "foes": [
+  {
+   "brain": "titan",
+   "kit": "bite_only",
+   "size": "medium",
+   "at": [
+    0,
+    10
+   ],
+   "name": "titan"
+  }
+ ],
+ "friends": 0,
+ "rules": [
+  "telegraph",
+  "titan",
+  "titan_angry"
+ ],
+ "numbers": {
+  "telegraph.windup_s": 0.6,
+  "global.hit_pause_ms": 80,
+  "global.pushback_m": 0.6,
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 2.25,
+  "global.foe_hp_k": 1.0,
+  "bruiser.pause_s": 0.6,
+  "bruiser.stagger_s": 0.9,
+  "impact.on": 1,
+  "gift.classic": 0,
+  "copy.len_start": 4,
+  "copy.max_len": 6,
+  "copy.window_s": 2.0,
+  "copy.miss_limit": 1,
+  "copy.guided": 0
+ },
+ "bond": "gift",
+ "bond_cycle": [
+  "gift"
+ ],
+ "player_at": [
+  0,
+  -20
+ ],
+ "cam_zoom": 0.5,
+ "arena": {
+  "half_z": 30
+ }
+}
