@@ -21,6 +21,7 @@ func run(t) -> void:
 	_copy_greet(t)
 	_copy_bots(t)
 	_copy_lab(t)
+	_teaching(t)
 	_gift_basics(t)
 	_gift_fetch_start(t)
 	_gift_zone(t)
@@ -46,7 +47,7 @@ func _tick(sim, ctrl := {}, n := 1) -> void:
 		sim.clear_events()
 
 ## An attempt of the copy style with the sequence `seq` already shown: it is YOUR TURN.
-func _turn(seq: Array, seed_value := 5) -> Dictionary:
+func _turn(seq: Array, seed_value := 5, guided := false) -> Dictionary:
 	var a := Bots.arena("copy", seed_value)
 	var sim = a.sim
 	var bc = sim.bonding
@@ -56,6 +57,7 @@ func _turn(seq: Array, seed_value := 5) -> Dictionary:
 	w.brain_mem["goal"] = w.pos
 	bc.start()
 	bc.att.seq = seq
+	bc.att["guided"] = guided                           # these tests set up an attempt by hand: the guided first sequence has its own tests (_copy_guided)
 	bc.att.ph = "copy"
 	bc.att.ph_t = 0.0
 	bc.att.i = 0
@@ -228,20 +230,20 @@ func _copy_rules(t) -> void:
 	t.check(bc.att.is_empty() and not bool(bc.last.bonded) and bool(bc.last.gave_up), "three misses in one sequence and it gives up")
 	t.check(not bool(bc.last.turned_hostile) and w.team == "foe" and w.wild, "...it walks off, it does not turn hostile")
 	t.eq(int(bc.last.misses), 3, "the log has the three misses")
-	# a hint after two misses; none before
+	# the cue (the gesture to do now) comes back after ONE miss (copy.hint_after 1); the legend is always drawn, so the cue is what adds lines
 	a = _turn(["left", "dash"])
 	sim = a.sim
 	att = sim.bonding.att
-	t.eq(int(att.seq_misses), 0, "no misses, no hint")
+	t.eq(int(att.seq_misses), 0, "no misses, no cue")
 	var cp = sim.registry.get_item("bonds", "copy")
-	var hud_calls := []
 	var fake := FakeHud.new()
 	cp.draw(fake, sim.bonding, att, a.w)
-	t.eq(fake.lines, 0, "during your turn nothing hints the next gesture before two misses")
-	att.seq_misses = 2
+	var base_lines: int = fake.lines
+	t.check(base_lines > 20, "the legend is drawn during your turn (%d lines)" % base_lines)
+	att.seq_misses = 1
 	fake = FakeHud.new()
 	cp.draw(fake, sim.bonding, att, a.w)
-	t.check(fake.lines >= 4, "after two misses the first gesture is hinted (its icon is drawn)")
+	t.check(fake.lines > base_lines, "after ONE miss the cue for the current gesture is drawn (%d lines more)" % (fake.lines - base_lines))
 	# show again: free once per sequence, then it costs a miss
 	a = _turn(["left", "dash"])
 	sim = a.sim
@@ -394,6 +396,81 @@ func _clear_dir() -> void:
 	DirAccess.remove_absolute(TEST_DIR)
 
 ## The real mouse path of the lab: a middle click while a copy attempt runs is the spin fallback (it does not reset the camera), the right click and the left press become the edges the style reads.
+## The owner's teaching asks (2026-12-12): a guided first sequence, the cue after one miss, the legend, the key caps, the start hints.
+func _teaching(t) -> void:
+	var a := Bots.arena("copy", 5)
+	var sim = a.sim
+	var bc = sim.bonding
+	var w = sim.blobs[1]
+	w.pos = Vector2(0, -2.5)
+	w.brain_mem["home"] = w.pos
+	w.brain_mem["goal"] = w.pos
+	bc.start()
+	var att: Dictionary = bc.att
+	t.check(bool(att.guided), "guided: the first sequence of an attempt is guided")
+	att.seq = ["left", "dash", "bow"]
+	att.ph = "copy"
+	att.ph_t = 0.0
+	att.i = 0
+	att.deadline = sim.tuning.get_f("copy.window_s")
+	var cp = sim.registry.get_item("bonds", "copy")
+	var fake := FakeHud.new()
+	cp.draw(fake, bc, att, w)
+	t.check("HOW TO ANSWER" in fake.words and "Dash" in fake.words and "Spin" in fake.words and "YOUR TURN - repeat it" in fake.words, "legend: the gestures and YOUR TURN are drawn during an attempt")
+	t.check(fake.words.any(func(x): return x.begins_with("NOW: STEP LEFT")), "guided: the cue names the gesture to do now")
+	_tick(sim, {"rclick": {"pos": sim.player.pos + Vector2(3, 0)}})
+	t.eq([int(att.misses), int(att.seq_misses), str(att.ph), int(att.i)], [0, 0, "copy", 0], "guided: a wrong input costs no miss and the turn goes on")
+	t.check(str(att.fb.text) == "read: dash, wanted: step left" and not bool(att.fb.ok), "feedback: it says what was read (%s)" % str(att.fb.get("text", "")))
+	att.ph_t = float(att.deadline) + 0.1
+	_tick(sim)
+	t.eq([int(att.misses), str(att.ph)], [0, "copy"], "guided: too slow costs no miss either")
+	for i in 3:                                                 # a sequence done right: stage 2 is from memory
+		var g: String = att.seq[int(att.i)]
+		_tick(sim, Bots.copy_gesture(sim, w, g, {}, "mmb") if g != "bow" else {"lmb_down": {"pos": sim.player.pos, "pick": -2}})
+		if g == "bow":
+			_tick(sim, {}, 40)
+			_tick(sim, {"lmb_up": {"pos": sim.player.pos}})
+	_tick(sim, {}, 90)
+	t.check(int(att.stage) == 2 and not bool(att.guided), "from the second sequence it is from memory (no guide)")
+	att.ph = "copy"
+	att.ph_t = 0.0
+	att.i = 0
+	att.seq = ["left", "dash"]
+	att.deadline = 9.0
+	fake = FakeHud.new()
+	cp.draw(fake, bc, att, w)
+	t.check(not fake.words.any(func(x): return x.begins_with("NOW:")), "from memory: no cue before a miss")
+	_tick(sim, {"rclick": {"pos": sim.player.pos + Vector2(3, 0)}})
+	t.eq(int(att.misses), 1, "from memory: a wrong input costs a miss")
+	att.ph = "copy"
+	att.i = 0
+	fake = FakeHud.new()
+	cp.draw(fake, bc, att, w)
+	t.check(fake.words.any(func(x): return x.begins_with("NOW: STEP LEFT")), "from memory: after ONE miss the cue for the current gesture is back")
+	# the owner can switch the guide off
+	var b2 := Bots.arena("copy", 5)
+	b2.sim.tuning.set_value("copy.guided", 0)
+	b2.bc.start()
+	t.check(not bool(b2.bc.att.guided), "copy.guided 0: no guided sequence")
+	# song: key caps, big words, the start hint
+	var s2 := Bots.arena("song", 5)
+	var sb = s2.bc
+	var sp = s2.sim.registry.get_item("bonds", "song")
+	sb.start()
+	var sf := FakeHud.new()
+	sp.draw(sf, sb, sb.att, s2.sim.blobs[1])
+	t.check("LISTEN" in sf.words and "1" in sf.words and "2" in sf.words, "song: LISTEN and the two key caps (1, 2) are drawn")
+	sb.att.t = float(sb.att.round.t_ans) + 0.2
+	sf = FakeHud.new()
+	sp.draw(sf, sb, sb.att, s2.sim.blobs[1])
+	t.check("YOUR TURN" in sf.words and sf.words.any(func(x): return x.contains("press 1 / 2")), "song: YOUR TURN - press 1 / 2 as each note touches the line")
+	sp.key(sb, sb.att, s2.sim.blobs[1], "2", sb.att.t)
+	t.check(float(sb.att.key_t[1]) == float(sb.att.t) and float(sb.att.key_t[0]) < 0.0, "song: key cap 2 lights when 2 is pressed")
+	t.eq(s2.sim.tuning.get_i("song.guide"), 0, "song: the default guide is the one that shows the most (full)")
+	var BondHud = load("res://lab/blobs/view/bond_hud.gd")
+	for id in ["song", "gift", "copy"]:
+		t.check(str(BondHud.START_HINT.get(id, "")) != "", "start hint: %s has its one line" % id)
+
 func _copy_lab(t) -> void:
 	DirAccess.make_dir_recursive_absolute(TEST_DIR)
 	var lab = _lab("x:pointer")
@@ -1069,19 +1146,22 @@ func _loop_bots(t) -> void:
 class FakeHud:
 	extends RefCounted
 	const WHITE := Color(1, 1, 1)
+	const FS_SMALL := 13
 	const DIM := Color(0.8, 0.82, 0.85)
 	var size := Vector2(1280, 720)
 	var lines := 0
 	var icons := 0
 	var rects := 0
 	var texts := 0
+	var words: Array = []
 	func draw_rect(_r, _c, _f = true, _w = -1.0) -> void:
 		rects += 1
 	func _wrap(text: String, _fs: int, _w: float) -> Array:
 		return [text]
 	func draw_line(_a, _b, _c, _w = 1.0) -> void:
 		lines += 1
-	func _text(_p, _s, _c = WHITE, _fs = 15) -> void:
+	func _text(_p, s, _c = WHITE, _fs = 15) -> void:
 		texts += 1
+		words.append(str(s))
 	func bar(_r, _f, _c, _m = -1.0) -> void:
 		pass

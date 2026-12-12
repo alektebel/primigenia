@@ -68,7 +68,7 @@ func _run() -> void:
 	for i in range(1, args.size()):
 		only.append(str(args[i]))
 	DirAccess.make_dir_recursive_absolute(out)
-	for part in ["copy", "gift", "strength", "loss", "loop"]:
+	for part in ["copy", "gift", "strength", "loss", "loop", "teach"]:
 		if (only.is_empty() or part in only) and has_method("_" + part):
 			await call("_" + part)
 	quit()
@@ -98,6 +98,55 @@ func _copy() -> void:
 	lab.sim.player_ctrl = {"click": {"pos": p.pos + Vector2(1, 0) * 2.5, "pick": -2}}      # step left (the player's left is +x facing north)
 	await _frames(40)
 	await _grab(out + "/still_copy_turn.jpg")
+
+## The teaching stills (owner, 2026-12-12): the copy legend and WATCH, the guided YOUR TURN, the song LISTEN and the song YOUR TURN with key caps.
+## Steps the sim one tick with no drawing (the software renderer is slow).
+func _quiet() -> void:
+	lab.sim.step(DT)
+	lab.sim.clear_events()
+
+func _teach() -> void:
+	await _make("x:pointer", "copy")
+	var bc = lab.sim.bonding
+	_place(Vector2(0, 0), Vector2(0, 4.5))
+	await _frames(20)
+	bc.start()
+	var att: Dictionary = bc.att
+	att["seq"] = ["left", "dash", "bow", "spin"]
+	var guard := 0
+	while not (str(att.ph) == "show" and int(att.i) == 1 and str(att.sub) == "do" and float(att.ph_t) > 0.25) and guard < 3000:
+		_quiet()
+		guard += 1
+	await _frames(3)
+	await _grab(out + "/still_teach_copy_watch.jpg")
+	guard = 0
+	while str(att.ph) != "copy" and guard < 3000:
+		_quiet()
+		guard += 1
+	bc.ctrl = {}
+	lab.sim.player_ctrl = {"rclick": {"pos": lab.sim.player.pos + Vector2(3, 0)}}                 # a wrong input: it says what was read, the cue stays, no miss
+	await _frames(30)
+	await _grab(out + "/still_teach_copy_turn_guided.jpg")
+	await _make("x:pointer", "song")
+	bc = lab.sim.bonding
+	_place(Vector2(0, 0), Vector2(0, 4.5))
+	await _frames(20)
+	await _grab(out + "/still_teach_song_hint.jpg")
+	bc.start()
+	att = bc.att
+	guard = 0
+	while float(att.t) < 1.6 and guard < 3000:
+		_quiet()
+		guard += 1
+	await _frames(3)
+	await _grab(out + "/still_teach_song_listen.jpg")
+	guard = 0
+	while float(att.t) < float(att.round.t_ans) + 0.35 and guard < 3000:
+		_quiet()
+		guard += 1
+	bc.on_key("1", bc.now(0.5))
+	await _frames(2)
+	await _grab(out + "/still_teach_song_turn.jpg")
 
 func _gift() -> void:
 	await _make("x:pointer", "gift")

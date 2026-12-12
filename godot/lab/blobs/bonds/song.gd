@@ -35,6 +35,7 @@ func begin(bc, att: Dictionary, _w) -> void:
 	att["perfect"] = 0
 	att["good"] = 0
 	att["last_judge"] = {}
+	att["key_t"] = [-9.0, -9.0]                      # screen only: when key 1 and key 2 were last pressed (the key caps light)
 	att["round"] = _plan(bc, att, lookahead(bc))
 
 func lookahead(bc) -> float:
@@ -190,6 +191,8 @@ func key(bc, att: Dictionary, _w, k: String, stamp: float) -> void:
 	sim.events.append({"type": "sound", "lane": lane, "who": "you"})
 	if att.is_empty():
 		return
+	if att.has("key_t") and lane >= 0 and lane < 2:
+		att.key_t[lane] = float(att.t)
 	var t: float = stamp - sim.tuning.get_f("song.latency_ms") / 1000.0
 	var best = null
 	var bd := 1e9
@@ -216,22 +219,24 @@ func wild_ctrl(bc, _att: Dictionary, w, _dt: float) -> Variant:
 func draw(h, bc, att: Dictionary, _w) -> void:
 	var r: Dictionary = att.round
 	var c: float = att.t
-	var R := Rect2(h.size.x - 300.0, 76.0, 284.0, 440.0)
-	h.draw_rect(R, Color(0.04, 0.05, 0.09, 0.82))
+	var R := Rect2(h.size.x - 330.0, 214.0, 314.0, 486.0)
+	h.draw_rect(R, Color(0.04, 0.05, 0.09, 0.86))
 	var ph := phase(att)
 	var big: String = {"ready": "LISTEN", "call": "LISTEN", "count": "GET READY", "answer": "YOUR TURN", "rest": "REST"}[ph]
 	var kind_s: String = "WHOLE SONG" if str(r.kind) == "whole" else "part %s" % str(r.kind)
-	h._text(R.position + Vector2(14, 28), big, Color(1.0, 0.85, 0.35) if ph == "answer" else Color(0.75, 0.95, 0.8), 22)
-	h._text(R.position + Vector2(14, 48), "%s     round %d     guide: %s" % [kind_s, int(att.rounds) + 1, GUIDES[bc.sim.tuning.get_i("song.guide")] if bc.sim.tuning.get_i("song.guide") != 1 else "auto (%s)" % guide_level(bc, att)], h.DIM, h.FS_SMALL)
-	var top := R.position.y + 66.0
-	var line_y := R.end.y - 118.0
+	h._text(R.position + Vector2(14, 36), big, Color(1.0, 0.85, 0.35) if ph == "answer" else Color(0.75, 0.95, 0.8), 34)
+	var what: String = {"ready": "it sings: watch the notes fall", "call": "it sings: watch the notes fall", "count": "count in: your turn starts on the 3rd beat", "answer": "press 1 / 2 as each note touches the line", "rest": "rest: the next call is coming"}[ph]
+	for k in h._wrap(what, 16, 286.0).size():
+		h._text(R.position + Vector2(14, 62.0 + 20.0 * float(k)), h._wrap(what, 16, 286.0)[k], Color(1.0, 0.95, 0.75) if ph == "answer" else h.DIM, 16)
+	h._text(R.position + Vector2(14, 104), "%s     round %d     guide: %s" % [kind_s, int(att.rounds) + 1, GUIDES[bc.sim.tuning.get_i("song.guide")] if bc.sim.tuning.get_i("song.guide") != 1 else "auto (%s)" % guide_level(bc, att)], h.DIM, h.FS_SMALL)
+	var top := R.position.y + 124.0
+	var line_y := R.end.y - 190.0
 	var fall := line_y - top
 	var la := lookahead(bc)
-	var lane_x := [R.position.x + 28.0, R.position.x + 148.0]
+	var lane_x := [R.position.x + 40.0, R.position.x + 166.0]
 	var lane_w := 108.0
 	for i in 2:
 		h.draw_rect(Rect2(lane_x[i], top, lane_w, fall + 26.0), Color(0.12, 0.14, 0.2, 0.9))
-		h._text(Vector2(lane_x[i] + 10, line_y + 62), "%d  %s" % [i + 1, ["do", "mi"][i]], Color(1, 1, 1), 20)
 	var guide := guide_level(bc, att)
 	var b := beat(bc)
 	var wild_col := Color(0.62, 0.74, 0.55)
@@ -252,14 +257,25 @@ func draw(h, bc, att: Dictionary, _w) -> void:
 				continue
 			_note(h, lane_x[int(n.lane)], lane_w, line_y, fall, float(n.t) - c, la, own_col, guide == "ghost", 1.0)
 	h.draw_rect(Rect2(lane_x[0] - 6, line_y - 2, lane_x[1] + lane_w - lane_x[0] + 12, 5), Color(1, 1, 1, 0.9))
+	# the two key caps under the lanes: they light when the key is pressed
+	var kt: Array = att.get("key_t", [-9.0, -9.0])
+	for i in 2:
+		var cap := Rect2(lane_x[i] + 14.0, line_y + 14.0, lane_w - 28.0, 56.0)
+		var on: bool = c - float(kt[i]) < 0.18
+		h.draw_rect(cap, Color(1.0, 0.85, 0.3, 0.98) if on else Color(0.2, 0.22, 0.3, 0.98))
+		h.draw_rect(cap, Color(0.9, 0.92, 0.96), false, 3.0)
+		h._text(cap.position + Vector2(cap.size.x * 0.5 - 9.0, 40), str(i + 1), Color(0.1, 0.1, 0.12) if on else Color(1, 1, 1), 34)
+		h._text(Vector2(lane_x[i] + 30.0, line_y + 90), ["low  (do)", "high  (mi)"][i], h.DIM, 14)
 	if ph == "count":
-		var kb := int((c - float(r.t_count)) / b) + 1
-		h._text(Vector2(R.position.x + 112, line_y - 60), str(clampi(kb, 1, 2)), Color(1, 1, 1, 0.9), 54)
+		var kb := clampi(int((c - float(r.t_count)) / b) + 1, 1, 2)
+		h._text(Vector2(R.position.x + 80, line_y - 56), "count", h.DIM, 16)
+		for k in 2:
+			h._text(Vector2(R.position.x + 146 + 50.0 * float(k), line_y - 46), str(k + 1), Color(1.0, 0.9, 0.3) if k + 1 == kb else Color(1, 1, 1, 0.35), 54)
 	var j: Dictionary = att.last_judge
-	if not j.is_empty() and c - float(j.at) < 0.8:
+	if not j.is_empty() and c - float(j.at) < 0.9:
 		var col: Color = {"perfect": Color(1.0, 0.9, 0.3), "good": Color(0.6, 1.0, 0.6), "miss": Color(1.0, 0.4, 0.4)}[j.res]
-		col.a = clampf(1.0 - (c - float(j.at)) / 0.8, 0.0, 1.0)
-		h._text(Vector2(R.position.x + 40, line_y + 26), "%s  %+d ms" % [str(j.res).to_upper(), int(j.err_ms)] if j.res != "miss" else "MISS", col, 18)
+		col.a = clampf(1.0 - (c - float(j.at)) / 0.9, 0.0, 1.0)
+		h._text(Vector2(R.position.x + 40, line_y - 12), ("%s  %+d ms" % [str(j.res).to_upper(), int(j.err_ms)]) if j.res != "miss" else "MISS", col, 26)
 	var y2 := R.end.y - 40.0
 	h.bar(Rect2(R.position.x + 14, y2, R.size.x - 28, 14), float(att.trust) / 100.0, Color(0.5, 0.85, 0.5), 0.6)
 	h._text(Vector2(R.position.x + 14, y2 + 32), "trust %d  (whole song at the mark)   miss %d" % [int(att.trust), int(att.misses)], h.WHITE, h.FS_SMALL)

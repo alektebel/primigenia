@@ -10,6 +10,13 @@ const WARN := Color(1.0, 0.8, 0.3)
 const FS_SMALL := 13
 const MOODS := {"calm": Color(0.4, 0.9, 0.5), "wary": Color(1.0, 0.85, 0.3), "scared": Color(0.5, 0.7, 1.0), "angry": Color(1.0, 0.3, 0.25), "yield": Color(0.95, 0.95, 0.95)}
 
+## One line for a style that is on while no attempt runs: what to do first (owner, 2026-12-12: "idk how to replicate movements or sing").
+const START_HINT := {
+	"song": "Song: go near a creature and press J, then answer with keys 1 and 2",
+	"gift": "Gift: click a fruit to pick it up",
+	"copy": "Copy: click a calm creature to greet it, then repeat its moves",
+}
+
 var hud
 var size := Vector2.ZERO
 
@@ -72,15 +79,23 @@ func _all(lab) -> void:
 		st = "bonding with %s: %s    trust %d    J stops" % [w.name, s.status(bc, a, w), int(a.trust)]
 	else:
 		st = "N next style   J starts a bond (a grey-green wild blob, or a foe that yielded)"
+		if START_HINT.has(s.id):
+			st = "N next style   %s" % START_HINT[s.id]
 	for l in _wrap("bond   %s   -   %s" % [s.id, st], 14, 610.0):
 		_text(Vector2(14, y), l, WARN, 14)
 		y += 20.0
+	if a.is_empty() and START_HINT.has(s.id) and not (s.id == "gift" and bc.carried >= 0):
+		var hw: float = hud.font.get_string_size(START_HINT[s.id], HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		draw_rect(Rect2(size.x * 0.5 - hw * 0.5 - 14, size.y - 230, hw + 28, 40), Color(0.04, 0.05, 0.09, 0.85))
+		_text(Vector2(size.x * 0.5 - hw * 0.5, size.y - 202), START_HINT[s.id], Color(1.0, 0.9, 0.5), 22)
 	if bc.note != "" and bc.note_t > 0.0:
 		for l in _wrap(bc.note, 15, 610.0):
 			_text(Vector2(14, y), l, WHITE, 15)
 			y += 20.0
 	if not a.is_empty():
 		s.draw(self, bc, a, w)
+		if s.has_method("draw_over"):
+			s.draw_over(self, bc, a, w)
 	elif s.id == "gift":
 		s.draw(self, bc, a, null)
 	if sim.fight.state == "bonded":
@@ -100,6 +115,12 @@ func _wild_labels(lab, bc) -> void:
 		var tw: float = hud.font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 		_text(Vector2(sp.x - tw * 0.5, sp.y - 52), word, col, 14)
 		var at = bc.attempt_for(b)
+		var cur = bc.ctrl.get("cursor", null)
+		if at == null and bc.att.is_empty() and cur != null and bc.style_id == "copy" and (cur as Vector2).distance_to(b.pos) <= b.r + 0.8:
+			var gt := "click to greet"
+			var gw: float = hud.font.get_string_size(gt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+			draw_rect(Rect2(sp.x - gw * 0.5 - 8, sp.y - 96, gw + 16, 28), Color(0.05, 0.2, 0.1, 0.9))
+			_text(Vector2(sp.x - gw * 0.5, sp.y - 76), gt, GOOD, 20)
 		if at != null:
 			var r := Rect2(sp.x - 45, sp.y - 80, 90, 9)
 			bar(r, float(at.trust) / 100.0, Color(0.4, 0.9, 0.45) if float(at.trust) >= 99.0 else Color(0.95, 0.8, 0.3))
