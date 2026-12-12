@@ -15476,5 +15476,44 @@
     }
    }
   ]
+ },
+ {
+  "id": "A239",
+  "date": "2026-12-12",
+  "title": "The space civilization can build interstellar portals",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A239.1",
+    "text": "In the space stage the civilization can build interstellar portals: paired gates between two stars; what enters one leaves the other at once.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "S0",
+     "note": "space design session; nothing built before the creature stage ships (A17)"
+    }
+   },
+   {
+    "id": "A239.2",
+    "text": "Proposal for the space design session: both ends must be built (the first trip is the slow way), a portal is a megaproject needing a large power source at each end, and linked stars act as neighbours for trade, fleets and seed capsules.",
+    "area": "world",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "S0",
+     "note": "space design session; nothing built before the creature stage ships (A17)"
+    }
+   }
+  ]
  }
 ]

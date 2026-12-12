@@ -191,6 +191,28 @@ and **sometimes argue or refuse** if an order clashes with their character.
   we measure how well it delegates, checks and coordinates. That is exactly
   what this project does in the real world with Codex, Sonnet and Fable.
 
+### 5.2b Interstellar portals (owner, 2026-12-12, A239)
+
+The civilization can **build portals between stars**. A portal is a pair of
+gates, one at each end; ships, trade and seed capsules that enter one leave
+the other at once.
+
+What follows is a proposal to settle in the space design session (S0):
+
+- **Both ends must be built.** The first trip to a star is always the slow
+  way (ramjet, sail, seed capsule). A portal rewards a place you already
+  reached; it does not replace exploring.
+- **A megaproject, not a button.** It sits in the Exotic tier of the ladder
+  (§8) and needs a large power source at each end (a Dyson swarm, or a black
+  hole through the Penrose process).
+- **It changes Steer.** Linked stars act as neighbours: trade lanes shorten,
+  fleets answer faster, and a gate becomes the place worth defending or
+  cutting. A mind can be given the intent "hold this gate".
+- **It serves Seed.** A capsule sent through a gate arrives now instead of
+  after centuries, so the player can garden far worlds within one sitting.
+- **Open:** whether rivals can use, capture or close your gates; whether the
+  makers of the capsule (§4) left old gates to find and repair.
+
 ### 5.3 Space lore (owner's decision: the homages as actual lore)
 
 Owner decision A4: the science-fiction homages appear **as lore in the space
@@ -369,7 +391,7 @@ spiders weave it). Same idea for other traits:
 | Near | fusion reactor, space elevator, orbital ring, mass driver, solar sails, asteroid mining |
 | Far | **Bussard ramjet** (scoops interstellar hydrogen as fuel), **Astrophage drive** (§5.3c, lore file), O'Neill habitats, terraforming engines, genetic adaptation, ship minds |
 | Stellar | **Dyson swarm → Dyson sphere** around your star, stellar engine (moves a star), worldsmithing |
-| Exotic | **Penrose process** (draws rotational energy from a black hole), the black sphere's secrets (Excession node) |
+| Exotic | **Penrose process** (draws rotational energy from a black hole), the black sphere's secrets (Excession node), **interstellar portals** (paired gates between stars, §5.2b) |
 
 These are real physics ideas or genre-wide concepts, so they need no lore-file
 renaming. Names from specific books (Children of Time and others) go in the
