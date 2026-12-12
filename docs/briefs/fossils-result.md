@@ -35,3 +35,23 @@ LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 600 xvfb-run -a godot \
 - All three new or changed GDScripts passed `--check-only`.
 - The focused spined-fossil interaction passed 7/7 checks in Godot with the C world. A viewport E press started inspection of find 3000, the marker was visible on tick 19, and tick 20 hid it and unlocked `espinas_dorsales`. The first-quest E2E has a separate dig-bed step.
 - Owner comparison in tracker FOS-1 is pending.
+
+## Verification by Sonnet (2026-12-12)
+
+**Audit of fef45695: within the brief.** Mesh building only; no gameplay change (positions, label height, `_tick` visibility, E handling untouched); model choice is a pure function of clue, kind and id (`form_for`), no random state; meshes cached per form; `part_nodes.gd` change is confined to `_find_marker` plus one preload and the removal of the old quest-spike block in `setup` (the spikes now live in the spine mesh). Budgets met (612 to 1,326 triangles, 2 surfaces). The marker keeps the same `{mesh, label}` record, so hide-on-inspect still works.
+
+**Defect fixed.** In the real island render the bone surface clipped to pure white under full sun (`d4c3a0` vertex colour, not "weathered", no form visible). Bone vertex colour is now scaled by 0.68 (`gain` in `fossil_models.gd`); stone is unchanged. Shapes and geometry untouched.
+
+**Checks.** `--check-only` passed on `fossil_models.gd`, `part_nodes.gd`, `fossil_evidence.gd`. Extension built (`make godot`).
+- `make godot-test`: failed, M0 tests 4269 checks, 3 failures. All three are `test_first_loop.gd` "W13 generation + maps <= 10s" (got 16.8 s, 15.0 s, 12.2 s). That is terrain generation time on a loaded machine (other Godot windows and agents open), unrelated to fossil meshes. Not re-run on the parent; the other suites in the target did not report failures.
+- `make godot-first-quest-e2e`: failed, task 1 passes, then "task 2 a creature of another species is a friend" never completes (12,061 ticks), so tasks 3 and 4 (dig, fossil bed gives wing_vane) are never reached. **The identical four FAIL lines occur with the parent `part_nodes.gd` restored** (run in this worktree), so this failure is not caused by the fossil change. The fossil-bed step of the e2e is therefore still unverified here; the Codex 7/7 focused spined-fossil interaction check is the only evidence for it.
+
+**Island stills** (software GL, Xvfb, real island, seed 1, 5 m, 30 degrees, noon), in `docs/evidence/look/fossils/`: `island-{spine,ribs,shell,skull,claw}-medium.jpg`, `island-spine-low.jpg`, `island-spine-high.jpg`.
+- Spine: reads clearly at that distance; three tall spines over a row of vertebrae on a pale slab. Grass blades pass in front of the lowest vertebrae but do not hide it. Low and high look the same apart from grass density; high adds a few tufts.
+- Ribs: reads as a rib cage; it is the one under fog haze and bone is pale grey-white there; grass partly covers the base of the ribs.
+- Shell: the whorl reads as a coil on a slab, small but clear; a skull is also in frame behind it.
+- Skull: in the capture a large dark green terrain block from the capture camera position covers most of the frame and the skull is half hidden. That is the camera sitting by a terrain chunk edge/LOD wall in this framing, not the fossil; the skull's silhouette with eye socket and snout is visible at the edge. The skull is not judged as well as the others and needs a recapture from another bearing.
+- Claw: reads as a three-clawed hand/limb; low grass blades overlap the forearm; readable.
+- Overall the slabs are sand-coloured and stand out strongly from the meadow; the bone is still bright, so FOS-1 "muted palette" is the owner's call. Fossils are small (about 1.5 m) and only read well inside about 8 m.
+
+**Unverified.** First-quest e2e past task 2 (pre-existing failure); `godot-test` timing failures on the parent; skull still unobstructed; night lighting; grass occlusion from a walking-height gameplay camera (stills are from the evidence camera); real GPU rendering.

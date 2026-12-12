@@ -6,6 +6,7 @@ static var _meshes := {}
 static var _materials := {}
 var surface := SurfaceTool.new()
 var pigment := Color.WHITE
+var gain := 1.0   # bone is dimmed: full-sun lit bone clipped to pure white in the island captures
 
 static func form_for(find: Dictionary) -> Form:
 	if find.get("clue") == "spined_fossil":
@@ -43,7 +44,7 @@ func _finish(mesh: ArrayMesh, surface_name: String) -> void:
 func _vertex(p: Vector3) -> void:
 	# Silt in the buried surfaces, patchy mineral staining on the exposed ridges.
 	var stain := 0.08 * sin(p.x * 17 + p.z * 9) + 0.045 * cos(p.y * 19 - p.z * 28)
-	surface.set_color(pigment.darkened(clampf(0.19 - p.y * 0.48 + stain, 0.0, 0.36)))
+	surface.set_color(Color(pigment.r * gain, pigment.g * gain, pigment.b * gain).darkened(clampf(0.19 - p.y * 0.48 + stain, 0.0, 0.36)))
 	surface.add_vertex(p)
 
 func _triangle(a: Vector3, b: Vector3, c: Vector3) -> void:
@@ -201,6 +202,7 @@ func _build(form: Form) -> ArrayMesh:
 	_stone(form)
 	_finish(mesh, "Stone")
 	_begin("Bone")
+	gain = 0.68
 	pigment = Color("d4c3a0")
 	match form:
 		Form.SHELL: _shell()
