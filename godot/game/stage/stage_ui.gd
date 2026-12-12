@@ -1389,6 +1389,7 @@ func _update_world_signs(state: Dictionary) -> void:
 		var e: Dictionary = state.entities[i]
 		if bool(e.get("hostile", false)) and not bool(e.dead) and Vector2(float(e.x) - float(p.x), float(e.z) - float(p.z)).length() < 40.0:
 			hunters.append(i)
+	island.ground_marks.calm = pf.enabled and int(state.active) >= 0        # A238: no ring, disc or threat ring on the ground in the pointer fight
 	island.ground_marks.set_threats(hunters)
 
 # CR-1 off-lock tells: a ring on every foe that winds up on the player without being the locked one, and a chevron on the screen edge when it is off screen.
@@ -1399,7 +1400,7 @@ func _update_aim_marks(state: Dictionary) -> void:
 		ui.root.add_child(aim_chevrons)
 		aim_chevrons.camera = Game.camera
 	var list: Array = []
-	if int(state.active) >= 0 and state.get("combat", {}).has("roster"):
+	if int(state.active) >= 0 and state.get("combat", {}).has("roster") and not pf.enabled:      # A238: the pointer fight reads a wind-up from the foe's body, not from a ring
 		for f in state.combat.fighters:
 			var id := int(f.world_id)
 			if id <= 0 or id == int(state.active) + 1 or not bool(f.alive) or int(f.get("aim", -1)) != 0:

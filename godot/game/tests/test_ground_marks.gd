@@ -66,4 +66,28 @@ func run(t) -> void:
 	gm.move_blocked(Vector3(7, 0, 7))
 	t.check(gm._blocked_mark.is_shown() and not gm.move_visible(), "a blocked click shows the cut ring")
 	gm.free()
+	# A238: in the pointer fight (calm) the selection ring, its wind-up disc and the threat rings stay off the ground, and come back after
+	var gc = GroundMarks.new()
+	gc._ready()
+	gc.select(1, 0.6)
+	for k in 5:
+		gc.sel_mark._process(0.1)
+	t.check(gc.sel_mark.alpha > 0.9, "a selected creature has its ring")
+	gc.set_windup(0.5)
+	t.check(gc._windup_val == 0.5, "and its wind-up disc")
+	gc.calm = true
+	gc._process_selection(0.1)
+	gc.set_windup(0.7)
+	for k in 5:
+		gc.sel_mark._process(0.1)
+	t.check(not gc.sel_mark.is_shown() and not gc.sel_mark.visible, "calm: the selection ring is gone from the ground")
+	t.check(gc._windup_val < 0.0, "calm: no wind-up disc")
+	gc.set_threats([2, 3])
+	t.check(gc.threat_marks.is_empty(), "calm: no threat rings under the foes")
+	gc.calm = false
+	gc._process_selection(0.1)
+	for k in 5:
+		gc.sel_mark._process(0.1)
+	t.check(gc.sel_mark.is_shown() and gc.sel_mark.alpha > 0.9, "calm over: the ring is back")
+	gc.free()
 	game.data = old

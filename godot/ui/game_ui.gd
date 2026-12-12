@@ -563,7 +563,7 @@ func _profile__process(dt: float) -> void:
 	signs.fade_all = maxf(veil.death, book)
 	minimap.modulate.a = 1.0 - book
 	marker.label_dx = (petals.petal_radius() / maxf(Style.u(1.0), 0.001) + 26.0) if petals.visible and not petals.bar_mode() else 22.0
-	note.modulate.a = 0.0 if marker.locked_id >= 0 else 1.0      # the marker carries the name and relation of a locked target
+	note.modulate.a = 0.0 if (marker.locked_id >= 0 or (pointer_calm and fight)) else 1.0      # the marker carries the name and relation of a locked target; the pointer fight shows neither (A238: one label at most, the info card)
 	var calm: bool = not (paused or journal.visible or stub.open or dying or loadout_panel.visible_open)
 	verb_bar.visible = calm
 	nest_prompt.want = calm and loadout_available and not fight and not dying

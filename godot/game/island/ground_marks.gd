@@ -269,7 +269,18 @@ func _front_of(id: int) -> float:
 		return atan2(float(e.fx), -float(e.fz))
 	return 0.0
 
+## A238: in the pointer fight the selection ring, its wind-up disc and the threat rings stay off the ground (the screen reads from the bodies and the health bars).
+var calm := false
+var _calm_hidden := false
+
 func _process_selection(dt: float) -> void:
+	if calm and sel_id >= 0 and sel_mark.alpha_target > 0.0:
+		sel_mark.alpha_target = 0.0
+		_calm_hidden = true
+	elif not calm and _calm_hidden:
+		_calm_hidden = false
+		if sel_id >= 0:
+			sel_mark.fade_in()
 	if sel_id < 0:
 		return
 	sel_mark.place(_entity_pos(sel_id))
@@ -304,6 +315,8 @@ func set_beat(beat_in: int, in_win: bool) -> void:
 
 ## The attacker's wind-up: an ember disc grows inside the ring; negative hides it.
 func set_windup(progress: float) -> void:
+	if calm:
+		progress = -1.0
 	_windup_val = progress
 	if progress < 0.0:
 		sel_mark.set_param("disc", 0.0)
@@ -411,7 +424,8 @@ func _process_fx(dt: float) -> void:
 		hover_mark.place(_entity_pos(hover_id))
 
 ## Thin toothed ember rings (0.5) under the creatures that hunt you, whether or not one of them is selected.
-func set_threats(ids: Array) -> void:
+func set_threats(ids_in: Array) -> void:
+	var ids: Array = [] if calm else ids_in
 	for id in threat_marks.keys():
 		if not ids.has(id):
 			threat_marks[id].fade_out(Style.OUT, true)
