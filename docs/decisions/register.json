@@ -14898,5 +14898,622 @@
     }
    }
   ]
+ },
+ {
+  "id": "A230",
+  "date": "2026-12-09",
+  "title": "Raiders bite at normal strength (starting value)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A230.1",
+    "text": "A fighter with the raider profile bites at x1.0; every other foe keeps the A223 factor.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "raider_bite_factor": 1.0
+    },
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "tests/test_nest.c",
+     "note": "fl3_raider_bite_factor, on sim/first-loop-5 until it merges"
+    }
+   },
+   {
+    "id": "A230.2",
+    "text": "The three route pacing checks that fail under the 600 ms wind-up are not re-banded until the fight style is picked.",
+    "area": "combat",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "M10.1",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A231",
+  "date": "2026-12-09",
+  "title": "Pointer fight with impact is the leading fight style",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A232",
+   "A238"
+  ],
+  "rules": [
+   {
+    "id": "A231.1",
+    "text": "The fight is mouse-led: left click on a foe targets it and the creature bites on its own; left click on the ground is a second aimed attack; hold charges; right click moves.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A232.1"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   },
+   {
+    "id": "A231.2",
+    "text": "Every hit is felt (freeze on contact, knockback, flash, numbers, shake, sound) and the fight moves (foes reposition, a ground wedge shows where a bite lands, leaving it opens the foe).",
+    "area": "combat",
+    "kind": "taste",
+    "status": "replaced",
+    "replaced_by": [
+     "A238.1"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   },
+   {
+    "id": "A231.3",
+    "text": "The fight style is not final until the owner has played it across scenarios and against titans in the blob lab.",
+    "area": "combat",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A232",
+  "date": "2026-12-11",
+  "title": "The fight is the pointer fight: left click moves or attacks, right click dashes",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A232.1",
+    "text": "Left click on the ground moves; left click on a foe targets it and the creature bites on its own rhythm; right click dashes toward the cursor and damages what it crosses; holding charges.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   },
+   {
+    "id": "A232.2",
+    "text": "Escaping is easy: two dash charges, a short unhittable start, the player slightly outruns a chase, a foe gives up a chase without a hit, bodies do not pin the player.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "dash_charges": 2,
+     "dash_refill_s": 1.6,
+     "dash_invuln_s": 0.15,
+     "escape_k": 1.1,
+     "giveup_chase_s": 4
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   },
+   {
+    "id": "A232.3",
+    "text": "Friends attack the foe the player clicks and each ties up a different foe otherwise; a hurt friend backs off, recovers and returns.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   },
+   {
+    "id": "A232.4",
+    "text": "The alpha builds this style in the game for bite first, with naive animation; lab numbers are starting values re-measured in the game.",
+    "area": "combat",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A233",
+  "date": "2026-12-11",
+  "title": "Befriending: copy first, gift made clear, song waits for the owner's design; a lost fight tells you to get stronger",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A233.1",
+    "text": "A lost fight tells the player plainly that they need to get stronger and how; a foe's strength is readable before the fight.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": ""
+    }
+   },
+   {
+    "id": "A233.2",
+    "text": "The alpha's bonding style is copy: the creature shows a short sequence of moves and the player repeats it from memory; the sequence grows.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": ""
+    }
+   },
+   {
+    "id": "A233.3",
+    "text": "Gift (approach calmly, leave food, back off) must explain itself on screen; it is built after copy if time allows.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": ""
+    }
+   },
+   {
+    "id": "A233.4",
+    "text": "Song is not built further until the owner delivers their own design for it.",
+    "area": "social",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": ""
+    }
+   },
+   {
+    "id": "A233.5",
+    "text": "Copy and gift use the mouse layout of the pointer fight.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A234",
+  "date": "2026-12-11",
+  "title": "Sound organs: string, wind, percussion; players program songs for creatures",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A234.1",
+    "text": "A creature's sound organ belongs to one of three families (string, wind, percussion); the family sets the timbre.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A234.2",
+    "text": "Upgrading a sound organ adds notes the creature can play, and possibly speed, and changes the sound.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A234.3",
+    "text": "Players can perform songs in the world with creatures by programming the notes each one plays.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A234.4",
+    "text": "Sound organs and programmed songs are after the alpha and feed the owner's own song design.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A235",
+  "date": "2026-12-11",
+  "title": "One note per organ level, teach an ally a melody, a social call makes the pack play",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A235.1",
+    "text": "Each level of a sound organ adds one note, until the creature has the whole scale.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A235.2",
+    "text": "At a certain organ level the player can click an ally to make it remember a melody.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A235.3",
+    "text": "A social call used as an ability makes every ally play its remembered part at the same time.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A236",
+  "date": "2026-12-11",
+  "title": "What a pack performance is for, and the string family",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A236.1",
+    "text": "Nothing of sound organs, programmed melodies or pack performances is built for the alpha.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A236.2",
+    "text": "A pack performance can win the trust of a whole group of creatures at once.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A236.3",
+    "text": "Complex species can ask for a given piece before they accept the player, which opens the next stage.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   },
+   {
+    "id": "A236.4",
+    "text": "Grasshopper legs are the first organ of the string family.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-3",
+     "note": "after the alpha"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A237",
+  "date": "2026-12-11",
+  "title": "The main path is a graph with free order; progress without pins",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A237.1",
+    "text": "The pass is the only hard door of the main path; after it nothing is required but the ending's counts (30 species understood and 5 phrases).",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": "entry added by the fight session so the check passes; the main-path session may refine it"
+    }
+   },
+   {
+    "id": "A237.2",
+    "text": "The main path can be played in several orders; the quest bar retires at the pass and the Path page shows progress without map pins.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "LAB-4",
+     "note": "entry added by the fight session so the check passes; the main-path session may refine it"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A238",
+  "date": "2026-12-12",
+  "title": "The fight screen is calm; prompts are a mark, not text",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A238.1",
+    "text": "Every hit is felt (freeze on contact, knockback, flash, numbers, shake, sound) and the fight moves, but the pointer fight draws no wedges, rings or arcs on the ground for attack range; a strike is read from the foe's body, and leaving its strike still opens the foe.",
+    "area": "combat",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PF-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A238.2",
+    "text": "Health bars stay in the fight, one per fighter.",
+    "area": "ui",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PF-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A238.3",
+    "text": "The face-off action bar is not shown in the pointer fight.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PF-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A238.4",
+    "text": "An interactable shows an exclamation mark above it instead of a text line; E interacts and works in pointer mode.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PF-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A238.5",
+    "text": "Starting values: friend target lines show for 0.6 s only when a friend changes target; in pointer mode a left click on a marked object also interacts.",
+    "area": "ui",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "friend_line_s": 0.6
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PF-2",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A239",
+  "date": "2026-12-12",
+  "title": "The space civilization can build interstellar portals",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A239.1",
+    "text": "In the space stage the civilization can build interstellar portals: paired gates between two stars; what enters one leaves the other at once.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "S0",
+     "note": "space design session; nothing built before the creature stage ships (A17)"
+    }
+   },
+   {
+    "id": "A239.2",
+    "text": "Proposal for the space design session: both ends must be built (the first trip is the slow way), a portal is a megaproject needing a large power source at each end, and linked stars act as neighbours for trade, fleets and seed capsules.",
+    "area": "world",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "S0",
+     "note": "space design session; nothing built before the creature stage ships (A17)"
+    }
+   }
+  ]
  }
 ]
