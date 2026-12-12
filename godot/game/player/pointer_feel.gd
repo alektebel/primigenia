@@ -1,6 +1,6 @@
 extends RefCounted
-# A232 / A231.2 pointer fight, the feel (pointer-5 / T5). Pure numbers and rules, no scene: what a hit is worth (hit-stop tier, trauma, class), the kill slow
-# motion, the wedge a foe's wind-up draws, the opening ring, the defeat reason and the strength word. The scene pieces (island.gd, pointer_fx.gd,
+# A232 / A238.1 pointer fight, the feel (pointer-5 / T5; pointer-calm). Pure numbers and rules, no scene: what a hit is worth (hit-stop tier, trauma, class), the kill slow
+# motion, what a foe's body shows (wind-up flash, held tint while open; nothing on the ground), the defeat reason and the strength word. The scene pieces (island.gd, pointer_fx.gd,
 # stage_ui.gd, chase_camera.gd) call these; game/tests/pointer_fight_test.gd checks them. Every number is a STARTING VALUE from the lab's
 # data/tunables/impact.json (blob-lab LAB-4) unless a source is named; PF-2 is the tracker test that checks them by hand.
 

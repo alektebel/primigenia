@@ -64,7 +64,7 @@ var target = null            # Vector3, eased look-at point
 var boom = null              # float, eased boom length
 var fight_blend := 0.0
 
-# pointer-5 (A231.2): the lab's trauma model. Hits add trauma (0..1, capped); the shake is trauma squared, so a small hit is a tick and a big one lands; trauma falls TRAUMA_DECAY a second.
+# pointer-5 (A238.1): the lab's trauma model. Hits add trauma (0..1, capped); the shake is trauma squared, so a small hit is a tick and a big one lands; trauma falls TRAUMA_DECAY a second.
 # Only pointer mode adds any, so without it these stay 0 and the camera is untouched. `shake_on` false (the setting camera/shake) turns it off: the offset and roll are zero.
 const TRAUMA_DECAY := 1.5       # per second (lab impact.trauma_decay)
 const SHAKE_M := 0.35           # m of camera offset at trauma 1 (lab impact.shake_m, a starting value)
