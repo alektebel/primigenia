@@ -6,7 +6,9 @@ static var _meshes := {}
 static var _materials := {}
 var surface := SurfaceTool.new()
 var pigment := Color.WHITE
-var gain := 1.0   # bone is dimmed: full-sun lit bone clipped to pure white in the island captures
+## The island's sun (4.4) and ambient (1.5) are tuned for the shader-lit world; a StandardMaterial3D at texture-like
+## albedo clips to white there. Gains bring vertex albedo to the rock range of the island props (about 0.18 to 0.30 linear).
+var gain := 0.5
 
 static func form_for(find: Dictionary) -> Form:
 	if find.get("clue") == "spined_fossil":
@@ -31,6 +33,7 @@ func _begin(kind: String) -> void:
 		mat.vertex_color_use_as_albedo = true
 		mat.vertex_color_is_srgb = true
 		mat.roughness = 0.97
+		mat.metallic_specular = 0.15
 		_materials[kind] = mat
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_material(_materials[kind])
@@ -102,7 +105,7 @@ func _stone(form: Form) -> void:
 				p.y *= 0.88 + 0.18 * cos(j * 2.2 + form)
 				y -= 0.045 + 0.044 * sin(j + form)
 			ring.append(Vector3(p.x, y, p.y))
-		pigment = [Color("70624f"), Color("786b58"), Color("aa9677"), Color("92816a")][layer]
+		pigment = [Color("6a645a"), Color("726c61"), Color("9c9482"), Color("857e6e")][layer]
 		for j in rim.size():
 			var k := (j + 1) % rim.size()
 			if layer > 0:
@@ -198,11 +201,12 @@ func _claw() -> void:
 func _build(form: Form) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	mesh.resource_name = Form.keys()[form].to_lower()
+	gain = 0.5
 	_begin("Stone")
 	_stone(form)
 	_finish(mesh, "Stone")
 	_begin("Bone")
-	gain = 0.68
+	gain = 0.55
 	pigment = Color("d4c3a0")
 	match form:
 		Form.SHELL: _shell()

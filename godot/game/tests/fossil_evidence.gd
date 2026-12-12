@@ -9,8 +9,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 2 or not args[1] in ["low", "medium", "high"]:
-		printerr("Pass a JPG directory and quality tier after --")
+	if args.size() < 2 or not args[1] in ["low", "medium", "high"]:
+		printerr("Pass a JPG directory, a quality tier and optionally dusk and turn:DEGREES after --")
 		quit(2)
 		return
 	var out := args[0]
@@ -32,9 +32,14 @@ func _run() -> void:
 	assert(finds != null)
 	island.set_process(false)
 	game.stage.paused = true
-	island.day_night.force_hour = 12.5
-	island.day_night.force_light = 1.0
-	island.day_night.k = 1.0
+	var dusk := "dusk" in args
+	var turn := 0.0
+	for a in args:
+		if a.begins_with("turn:"):
+			turn = float(a.substr(5))
+	island.day_night.force_hour = 18.3 if dusk else 12.5
+	island.day_night.force_light = 0.5 if dusk else 1.0
+	island.day_night.k = 0.5 if dusk else 1.0
 	island.day_night.update_now()
 	for layer in root.find_children("*", "CanvasLayer", true, false):
 		layer.visible = false
@@ -51,8 +56,10 @@ func _run() -> void:
 			continue
 		seen[form] = true
 		var target := marker.global_position + Vector3.UP * 0.18
-		var bearing := Vector3(0.38, 0, 0.925).normalized().rotated(Vector3.UP, marker.rotation.y)
-		camera.global_position = target + 5.0 * (bearing * cos(PI / 6) + Vector3.UP * sin(PI / 6))
+		# The seeded bearing, turned by the optional turn:DEGREES argument when terrain LOD blocks that side.
+		var bearing := Vector3(0.38, 0, 0.925).normalized().rotated(Vector3.UP, marker.rotation.y + deg_to_rad(turn))
+		var best_pos := target + 5.0 * (bearing * cos(PI / 6) + Vector3.UP * sin(PI / 6))
+		camera.global_position = best_pos
 		camera.look_at(target)
 		record.label.visible = false
 		island.terrain_chunks.update_lods(camera.global_position, true)

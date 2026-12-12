@@ -40,18 +40,33 @@ LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 600 xvfb-run -a godot \
 
 **Audit of fef45695: within the brief.** Mesh building only; no gameplay change (positions, label height, `_tick` visibility, E handling untouched); model choice is a pure function of clue, kind and id (`form_for`), no random state; meshes cached per form; `part_nodes.gd` change is confined to `_find_marker` plus one preload and the removal of the old quest-spike block in `setup` (the spikes now live in the spine mesh). Budgets met (612 to 1,326 triangles, 2 surfaces). The marker keeps the same `{mesh, label}` record, so hide-on-inspect still works.
 
-**Defect fixed.** In the real island render the bone surface clipped to pure white under full sun (`d4c3a0` vertex colour, not "weathered", no form visible). Bone vertex colour is now scaled by 0.68 (`gain` in `fossil_models.gd`); stone is unchanged. Shapes and geometry untouched.
+**Defect fixed (see the second pass below).**
 
 **Checks.** `--check-only` passed on `fossil_models.gd`, `part_nodes.gd`, `fossil_evidence.gd`. Extension built (`make godot`).
 - `make godot-test`: failed, M0 tests 4269 checks, 3 failures. All three are `test_first_loop.gd` "W13 generation + maps <= 10s" (got 16.8 s, 15.0 s, 12.2 s). That is terrain generation time on a loaded machine (other Godot windows and agents open), unrelated to fossil meshes. Not re-run on the parent; the other suites in the target did not report failures.
 - `make godot-first-quest-e2e`: failed, task 1 passes, then "task 2 a creature of another species is a friend" never completes (12,061 ticks), so tasks 3 and 4 (dig, fossil bed gives wing_vane) are never reached. **The identical four FAIL lines occur with the parent `part_nodes.gd` restored** (run in this worktree), so this failure is not caused by the fossil change. The fossil-bed step of the e2e is therefore still unverified here; the Codex 7/7 focused spined-fossil interaction check is the only evidence for it.
 
-**Island stills** (software GL, Xvfb, real island, seed 1, 5 m, 30 degrees, noon), in `docs/evidence/look/fossils/`: `island-{spine,ribs,shell,skull,claw}-medium.jpg`, `island-spine-low.jpg`, `island-spine-high.jpg`.
-- Spine: reads clearly at that distance; three tall spines over a row of vertebrae on a pale slab. Grass blades pass in front of the lowest vertebrae but do not hide it. Low and high look the same apart from grass density; high adds a few tufts.
-- Ribs: reads as a rib cage; it is the one under fog haze and bone is pale grey-white there; grass partly covers the base of the ribs.
-- Shell: the whorl reads as a coil on a slab, small but clear; a skull is also in frame behind it.
-- Skull: in the capture a large dark green terrain block from the capture camera position covers most of the frame and the skull is half hidden. That is the camera sitting by a terrain chunk edge/LOD wall in this framing, not the fossil; the skull's silhouette with eye socket and snout is visible at the edge. The skull is not judged as well as the others and needs a recapture from another bearing.
-- Claw: reads as a three-clawed hand/limb; low grass blades overlap the forearm; readable.
-- Overall the slabs are sand-coloured and stand out strongly from the meadow; the bone is still bright, so FOS-1 "muted palette" is the owner's call. Fossils are small (about 1.5 m) and only read well inside about 8 m.
+**Island stills:** replaced by the second pass below.
 
-**Unverified.** First-quest e2e past task 2 (pre-existing failure); `godot-test` timing failures on the parent; skull still unobstructed; night lighting; grass occlusion from a walking-height gameplay camera (stills are from the evidence camera); real GPU rendering.
+**Unverified.** First-quest e2e past task 2 (pre-existing failure); `godot-test` timing failures on the parent; night lighting; grass occlusion from a walking-height gameplay camera (stills are from the evidence camera); real GPU rendering.
+
+### Second pass: tone and skull capture (2026-12-12)
+
+**Cause of the white-out.** Not an sRGB mistake: `vertex_color_is_srgb` is right. The island's non-HQ lighting is the creature set, sun 4.4 plus ambient 1.5 (`CREATURE_SUN_ENERGY`, `CREATURE_AMBIENT_ENERGY` in `Look`), tuned for the shader-lit world and creature skins. A plain StandardMaterial3D with texture-like albedo (stone `aa9677`, bone `d4c3a0`, 0.3 to 0.6 linear) goes past 1.0 before the ACES tonemap and clips; only the 0.68 scale of the first pass hid half of it. The vertex colours also carry only the height-based darkening, no real occlusion.
+
+**Change.** `fossil_models.gd`: surface gains bring albedo into the island's rock range (valley props use `796d60`, stone nodes `cbb68b` under the same light): stone x0.5, bone x0.55; stone pigments moved from brown-tan to grey-brown (`6a645a`, `726c61`, `9c9482`, `857e6e`); `metallic_specular` 0.15 so the sun does not add a white sheen. Geometry unchanged. `fossil_evidence.gd`: optional `dusk` (18:18, light 0.5) and `turn:DEGREES` arguments. Checks: `--check-only` passes on both scripts; no suites re-run, as asked.
+
+**Skull blocker.** It was a tree canopy between the seeded bearing and the skull, not terrain. `turn:90` clears it.
+
+**Stills** (`docs/evidence/look/fossils/island-*.jpg`, old files replaced): `island-{spine,ribs,shell,claw}-medium.jpg`, `island-skull-medium.jpg` (turn 90), `island-spine-dusk.jpg`, `island-spine-low.jpg`, `island-spine-high.jpg`. Honest read, noon, medium:
+- Spine: bone is now ivory with shaded undersides, nothing clipped, spines read as before. Stone is a dark red-brown slab, clearly darker than the bone. It reads warmer and redder than "grey-brown": the warm sun tints it. Still a bit clean and flat, vertex colour only.
+- Ribs: sits in haze; bone pale grey-ivory, slab dark. Reads as a rib cage, contrast with the fog is low.
+- Shell: the best one: whorl in cream on a dark slab, the aperture shadow shows. The skull behind it also reads.
+- Skull: clear now, snout, orbit and teeth line visible from above; tree shadow top left only.
+- Claw: three claws and forearm read; slab nearly black in its shade side, a little too dark.
+- Dusk spine: bone goes cold grey-blue with warm rim, slab almost black-blue, long shadow; reads as an object, loses all warmth. Acceptable, not pretty.
+- Low and high: not re-viewed individually beyond the same tone; the earlier note stands (high adds tufts).
+
+**Comparison sheet** (`comparison.jpg`, `*-terrain.jpg`): not regenerated. Its NEW column was rendered with Codex's own simplified shading and no longer matches the island's tone (it is lighter). The sheet's tool is not in the repo, so I left it; treat the island stills as the truth for tone.
+
+**Still unverified.** Slab colour is redder than the target, and no stone/bone value measurement beyond eye and a clipped-pixel count (none in the spine crop). Real-GPU tone, other quality tiers' lighting (lit/HQ tier uses sun 1.0, exposure 0.85, so the fossils may be darker there), grass hiding from walking height.
