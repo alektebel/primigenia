@@ -66,7 +66,7 @@ static func action_name(text_key: String) -> String:
 
 ## Height over the ground (m) at which the mark floats for an item.
 static func mark_height(it: Dictionary) -> float:
-	return 1.9 if str(it.kind) == "shard" else (1.1 if str(it.kind) == "stone" else 1.45)
+	return 1.9 if str(it.kind) == "shard" else (1.0 if str(it.kind) == "stone" else 1.2)
 
 ## Those inside NOTICE, nearest first.
 static func noticed(list: Array) -> Array:

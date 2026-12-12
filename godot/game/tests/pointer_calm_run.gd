@@ -139,6 +139,33 @@ func _run() -> void:
 	await frames(40)
 	var ents: Array = isl.stage.cur.entities
 	say("island up; entities %d; pack %d; foes %s; friends=%d play=%s" % [ents.size(), (isl.stage.cur.get("pack", []) as Array).size(), str(ents.slice(1).filter(func(e): return not bool(e.get("family", false))).map(func(e): return int(e.hp_max))), friends, play])
+	if mode == "fossil":
+		# the "!" mark over the first surface find (the spined fossil): in reach without hover, with the cursor on it, and while the inspect runs
+		var n0: Dictionary = isl.stage.cur.parts.nodes[0]
+		isl.stage.debug_now({"op": 1, "id": 0, "x": float(n0.x) + 1.2, "z": float(n0.z) + 0.6})
+		await frames(90)
+		var mk = isl.stage_ui.ui.interact_mark
+		say("fossil: marks %s, items %d" % [str(mk.visible_keys()), mk.items.size()])
+		await shot("calm-4-mark-fossil")
+		if mk.items.size() > 0:
+			var sp = mk.screen_pos(mk.items[0])
+			if sp != null:
+				root.warp_mouse(sp as Vector2)
+				await frames(30)
+				await shot("calm-5-mark-fossil-hover")
+				var e := InputEventMouseButton.new()
+				e.button_index = MOUSE_BUTTON_LEFT
+				e.pressed = true
+				e.position = sp as Vector2
+				isl.stage_ui.ui._unhandled_input(e)           # a click on the mark: interacts (no move order is queued)
+				e.pressed = false
+				isl.stage_ui.ui._unhandled_input(e)
+				await frames(60)
+				say("fossil: after the click inspecting=%d ticks=%d" % [int(isl.stage.cur.parts.inspecting), int(isl.stage.cur.parts.inspect_ticks)])
+				await shot("calm-6-mark-inspecting")
+		say("RESULT done")
+		quit(0)
+		return
 	var t0 := Time.get_ticks_msec()
 	var foe_id := 1
 	for i in range(1, ents.size()):

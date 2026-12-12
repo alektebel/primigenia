@@ -198,12 +198,17 @@ func update(dt: float, island: Node3D, ui) -> void:
 	_shake = maxf(_shake - dt, 0.0)
 	# dash pips (HUD): fill with `charges`, the next one grows with `refill`
 	if _pips != null:
-		_pips.charges = int(fighter.get("charges", 0))
-		_pips.refill = int(fighter.get("refill", 0))
-		_pips.alpha = approach(_pips.alpha, 1.0 if fight else 0.0, dt)
-		_pips.shake = Style.ease_out(_shake / SHAKE_S) if _shake > 0.0 else 0.0
-		_pips.visible = _pips.alpha > 0.01
-		_pips.queue_redraw()
+		var ch := int(fighter.get("charges", 0))
+		var rf := int(fighter.get("refill", 0))
+		var al: float = approach(_pips.alpha, 1.0 if fight else 0.0, dt)
+		var sh: float = Style.ease_out(_shake / SHAKE_S) if _shake > 0.0 else 0.0
+		if ch != _pips.charges or rf != _pips.refill or al != _pips.alpha or sh != _pips.shake:     # redraw only when something changed
+			_pips.charges = ch
+			_pips.refill = rf
+			_pips.alpha = al
+			_pips.shake = sh
+			_pips.visible = al > 0.01
+			_pips.queue_redraw()
 
 ## Per foe: its body says what it is about to do. One short warm flash when a wind-up of a move that hurts starts, a pale tint held while the foe is open (A238).
 ## An overlay material on the foe's meshes; the 80 ms hit flash (action_layer) wins while it runs.
