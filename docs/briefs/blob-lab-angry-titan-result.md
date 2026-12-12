@@ -31,7 +31,7 @@ One tuning round: miss_dmg 12 -> 8 and calm_dps 1 -> 0.5 (brief values were 12 a
 Not changed (the design is as briefed): the numbers above are the starting values to look at with your hands.
 
 ## Suites
-Lab: test_blob_lab_titan_angry 69 checks 0 failures (new); befriend 238/0, bonds 190/0, merged 116/0, scenarios 334/0 (re-run after the teaching change). Full `run_devtools_tests`: 6530 checks, 20 failures, all in `test_curated.gd` (creature/island recipes, "made on island version 5.0 ... this build generates ...": unrelated to the lab; not checked against a clean baseline). `run_m0_tests`: 4269 checks, 0 failures.
+Lab: test_blob_lab_titan_angry 68 checks 0 failures (new); befriend 238/0, bonds 190/0, merged 116/0, scenarios 334/0 (re-run after the teaching change). Full `run_devtools_tests`: 6530 checks, 20 failures, all in `test_curated.gd` (creature/island recipes, "made on island version 5.0 ... this build generates ...": unrelated to the lab; not checked against a clean baseline). `run_m0_tests`: 4269 checks, 0 failures.
 
 ## Unverified
 - Not played by hand; every number is bot-driven. The coach layout and the greeting click on the titan were only seen in software-GL stills.
