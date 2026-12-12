@@ -14946,7 +14946,8 @@
   "title": "Pointer fight with impact is the leading fight style",
   "status": "partly_replaced",
   "replaced_by": [
-   "A232"
+   "A232",
+   "A238"
   ],
   "rules": [
    {
@@ -14971,8 +14972,10 @@
     "text": "Every hit is felt (freeze on contact, knockback, flash, numbers, shake, sound) and the fight moves (foes reposition, a ground wedge shows where a bite lands, leaving it opens the foe).",
     "area": "combat",
     "kind": "taste",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A238.1"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -15384,6 +15387,92 @@
      "type": "owner",
      "ref": "LAB-4",
      "note": "entry added by the fight session so the check passes; the main-path session may refine it"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A238",
+  "date": "2026-12-12",
+  "title": "The fight screen is calm; prompts are a mark, not text",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A238.1",
+    "text": "Every hit is felt (freeze on contact, knockback, flash, numbers, shake, sound) and the fight moves, but the pointer fight draws no wedges, rings or arcs on the ground for attack range; a strike is read from the foe's body, and leaving its strike still opens the foe.",
+    "area": "combat",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PF-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A238.2",
+    "text": "Health bars stay in the fight, one per fighter.",
+    "area": "ui",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PF-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A238.3",
+    "text": "The face-off action bar is not shown in the pointer fight.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PF-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A238.4",
+    "text": "An interactable shows an exclamation mark above it instead of a text line; E interacts and works in pointer mode.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PF-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A238.5",
+    "text": "Starting values: friend target lines show for 0.6 s only when a friend changes target; in pointer mode a left click on a marked object also interacts.",
+    "area": "ui",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "friend_line_s": 0.6
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PF-2",
+     "note": ""
     }
    }
   ]
