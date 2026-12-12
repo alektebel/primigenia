@@ -106,7 +106,7 @@ func _all(lab) -> void:
 		s.draw(self, bc, a, w)
 		if s.has_method("draw_over"):
 			s.draw_over(self, bc, a, w)
-	elif s.id == "gift":
+	elif s.id == "gift" and coach.is_empty():
 		s.draw(self, bc, a, null)
 	if sim.fight.state == "bonded":
 		var msg := "BONDED in %.1f s: it is your friend now   (R restarts, G / B marks this)" % float(bc.last.get("seconds", 0.0))
