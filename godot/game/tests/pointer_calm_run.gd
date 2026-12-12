@@ -33,11 +33,14 @@ func frames(n: int) -> void:
 	for i in n:
 		await process_frame
 
-func shot(name: String) -> void:
+func shot(name: String, delay: int = 3) -> void:
 	if shots == "" or shots_done.has(name):
 		return
 	shots_done[name] = true
-	await frames(3)
+	if delay > 0:
+		await frames(delay)
+	else:
+		await RenderingServer.frame_post_draw
 	var img: Image = root.get_texture().get_image()
 	DirAccess.make_dir_recursive_absolute(shots)
 	img.save_jpg(shots.path_join(name + ".jpg"), 0.88)
@@ -192,6 +195,27 @@ func _run() -> void:
 		if foe < 0:
 			break
 		var tk := int(isl.stage.cur.tick) - tick0
+		if mode == "tint" and tk >= 6 and shots != "":
+			# stills of the foe's body: the state is the real fight's, the stage is held and the live foe's fields are set for the picture only (a wind-up, then an open foe)
+			isl.stage.paused = true
+			var ff: Dictionary = {}
+			for f2 in fighters():
+				if int(f2.get("team", 0)) == 1 and bool(f2.alive) and int(f2.world_id) > 0:
+					ff = f2
+					break
+			ff.phase = 1
+			ff.move = 0
+			await process_frame
+			await shot("calm-2-windup", 0)
+			ff.phase = 0
+			await frames(20)
+			ff.open_ticks = 12
+			await frames(20)
+			await shot("calm-3-open", 0)
+			say("tint stills done (forced fields on foe %d, for the pictures only)" % int(ff.world_id))
+			say("RESULT done")
+			quit(0)
+			return
 		var sample := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 		cpu.append(sample)
 		var any_wind := false
