@@ -23,6 +23,7 @@ var hover_id := -1
 var hover_mode: StringName = Modes.NONE
 var hover_label := ""
 var label_dx := 22.0                 # how far (u) the name sits to the side of the head: the stage clears the hotbar petals
+var text_off := false                # A238: pointer fight: the chevrons stay, the name / relation / hint text over the head does not
 var last_marks := 0                  # marks (chevrons, texts) the last _draw put on the canvas: tests read it to prove nothing stays behind
 var _a := 0.0                        # fade of the lock, 0..1
 var _clock := 0.0
@@ -130,6 +131,8 @@ func _draw() -> void:
 		var tip := hp + Vector2(0, -Style.u(8.0) - Style.u(15.0) * sc * i + bob)
 		_chevron(tip, Vector2.DOWN, Color(col, (1.0 - 0.28 * i) * k), Style.u(15.0) * sc, Style.u(12.0) * sc)
 		last_marks += 1
+	if text_off:
+		return
 	var f := Style.font_sans(true)
 	var x := hp.x + Style.u(label_dx)
 	var y := hp.y - Style.u(36.0)

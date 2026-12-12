@@ -1,6 +1,6 @@
 extends Node3D
 ## The five meteor shards (W10, G68). The C world places them and counts them (state().shards); this draws a glowing iron-nickel
-## cluster at each one that is still on the ground, a small cold light, and the E prompt within 8 m. E collects within 2.5 m:
+## cluster at each one that is still on the ground, a small cold light. E (or a click on its "!" mark, interact.gd) collects within 2.5 m:
 ## the story line comes back as the shard_found event (stage_ui.gd). The Hierroflor violet is the glow colour.
 const Strings := preload("res://ui/strings.gd")
 const GLOW := Color(0.62, 0.36, 1.0)
@@ -24,17 +24,7 @@ func setup(bridge: Node, ground: Callable) -> void:
 		light.omni_range = 9.0
 		light.shadow_enabled = false
 		root.add_child(light)
-		var label := Label3D.new()
-		label.text = Strings.t("act_shard")
-		label.position.y = 1.65   # just above the tallest prism (1.5 m)
-		label.font_size = 22
-		label.pixel_size = 0.005   # 0.11 m of type (was 32 px = 0.16 m)
-		label.outline_size = 8
-		label.outline_modulate = Color(0.05, 0.04, 0.03, 0.95)
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.no_depth_test = true
-		root.add_child(label)
-		markers[int(item.id)] = {"root": root, "label": label, "light": light}
+		markers[int(item.id)] = {"root": root, "light": light}
 	stage.ticked.connect(_tick)
 
 # A cluster of tapered six-sided prisms leaning out of the ground: dark metal with a violet glow along the ridges.
@@ -95,22 +85,9 @@ func _process(delta: float) -> void:
 			m.light.light_energy = 1.1 + 0.5 * sin(_t * 1.7 + float(id))
 
 func _tick(state: Dictionary) -> void:
-	var p: Dictionary = state.entities[0]
 	for item in state.get("shards", {}).get("items", []):
 		var m = markers.get(int(item.id))
 		if m == null:
 			continue
 		m.root.visible = not bool(item.found)
 		m.light.visible = not bool(item.found)
-		m.label.visible = not bool(item.found) and Vector2(float(p.x) - float(item.x), float(p.z) - float(item.z)).length() < 8.0
-
-func _unhandled_key_input(event: InputEvent) -> void:
-	if stage == null or stage.paused or not event is InputEventKey or not event.pressed or event.echo or event.physical_keycode != KEY_E:
-		return
-	var state: Dictionary = stage.world.state()
-	var p: Dictionary = state.entities[0]
-	for item in state.get("shards", {}).get("items", []):
-		if not bool(item.found) and Vector2(float(p.x) - float(item.x), float(p.z) - float(item.z)).length() <= 2.5:
-			stage.queue_order({"verb": 16, "target": int(item.id)})
-			get_viewport().set_input_as_handled()
-			return

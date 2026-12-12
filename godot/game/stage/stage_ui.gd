@@ -142,6 +142,7 @@ func setup(island_node: Node3D, name_text: String) -> void:
 	ui.loadout_panel.assign.connect(assign_loadout)
 	ui.loadout_requested.connect(toggle_loadout_panel)
 	ui.nest_requested.connect(open_nest_editor)
+	ui.interact_activated.connect(_interact_key)
 	ui.menu.setting_changed.connect(func(key: String, v) -> void:
 		if key == "edit_anywhere":
 			stage.edit_anywhere = bool(v))
@@ -203,6 +204,8 @@ func _setup_pointer() -> void:
 	pf.player_xz = func() -> Vector2: return Vector2(float(stage.cur.entities[0].x), float(stage.cur.entities[0].z))
 	pf.kept_target = kept_target
 	pf.send = pointer_orders
+	if ui != null:
+		ui.pointer_calm = pf.enabled           # A238: no face-off bar (hotbar, Q/E/Space marks, hint line) in the pointer fight
 	if pf.enabled and ui != null and ui.bars != null:
 		ui.bars.lost_drain = 0.4          # pointer-5 item 11: the lost chunk of a health bar stays pale, then drains over 0.4 s
 
@@ -390,10 +393,10 @@ func strength_of(id: int) -> String:
 ## The label the cursor shows over a foe: its name and the strength word before a fight, or OPEN while it is open.
 func foe_hover_label(id: int) -> String:
 	var nm := str(info_for(id).name)
+	if in_fight():
+		return Strings.t("pointer_open") if int(_open_now.get(id, 0)) > 0 else ""      # A238: in a fight the name is on the info card and the target marker is only a mark; the word OPEN is the one thing the cursor adds
 	if int(_open_now.get(id, 0)) > 0:
 		return "%s · %s" % [nm, Strings.t("pointer_open")]
-	if in_fight():
-		return nm
 	return "%s · %s" % [nm, Strings.t("pointer_strength_" + strength_of(id))]
 
 ## The creature a left press goes to: a living, hostile (or already fighting) one under the mouse. Anything else (a calm creature, a plant, the ground) is -1:
@@ -1026,6 +1029,7 @@ func _fight_selection(state: Dictionary) -> void:
 var _slip_hint_shown := false
 
 func _on_tick(state: Dictionary) -> void:
+	_update_interact(state)
 	if pack_slots != null:
 		pack_slots.visible = Game.pack_enabled() or bool(Game.settings.get("first_loop", false))
 		pack_slots.refresh(state, island._genome, int(Game.settings.seed))
@@ -1420,10 +1424,14 @@ func _update_bars(state: Dictionary) -> void:
 		if not pe.is_empty() and float(pe.hp) < float(pe.hp_max) - 0.01:
 			wounded[int(c.id)] = true
 	var rows: Array = []
+	var pointer_fight: bool = pf.enabled and int(state.active) >= 0
+	ui.marker.text_off = pointer_fight       # the locked foe keeps its chevrons; its name, relation and hint are not repeated in the fight
 	for i in range(1, state.entities.size()):
 		var e: Dictionary = state.entities[i]
 		if bool(e.dead):
 			continue
+		if pointer_fight and not fighting.has(i):
+			continue        # A238: one bar per fighter. The idle hostile creatures standing around (and a selected bystander) draw none while the fight runs
 		var focus: bool = fighting.has(i) or i == selected_id or wounded.has(i)
 		var hostile: bool = bool(e.get("hostile", false))
 		if not focus and not hostile:
@@ -1763,3 +1771,50 @@ func return_to_last_save() -> String:
 		_lineage_end = null
 	stage.paused = false
 	return ""
+
+
+# --- A238: what E (or a click on the "!" mark) acts on ----------------------------------------------------------------------------------------
+const Interact := preload("res://game/stage/interact.gd")
+var _interact_items: Array = []
+
+## Every tick: the objects E can act on, as marks over them. The mark carries the action's name for the hover and the progress of a running inspect.
+func _update_interact(state: Dictionary) -> void:
+	if ui == null or ui.interact_mark == null:
+		return
+	_interact_items = Interact.items(state)
+	var marks: Array = []
+	for it in Interact.noticed(_interact_items):
+		var y: float = Game.visual_ground(float(it.x), float(it.z)) + Interact.mark_height(it)
+		marks.append({"key": it.key, "world": Vector3(float(it.x), y, float(it.z)), "text": it.text, "in_reach": it.in_reach, "progress": it.progress})
+	ui.interact_mark.set_items(marks)
+
+## E, from the keyboard (before every other handler: part finds and shards are E's; the fight's dodge is for fights only). Handled when it did something or was already doing it.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if stage == null or stage.paused or not event is InputEventKey or not event.pressed or event.echo or event.physical_keycode != KEY_E:
+		return
+	if _interact_key(""):
+		get_viewport().set_input_as_handled()
+
+## The order of the nearest object in reach (`key` "" ), or of the one named `key` (a click on its mark). True when E was used.
+func _interact_key(key: String) -> bool:
+	if stage == null or stage.cur.is_empty():
+		return false
+	_interact_items = Interact.items(stage.cur)
+	var it := {}
+	if key == "":
+		it = Interact.in_reach(_interact_items)
+		if it.is_empty():
+			if not Interact.noticed(_interact_items).is_empty() and not (ui != null and ui.loadout_available) and int(stage.cur.active) < 0:
+				ui.show_message(Strings.t("interact_closer"), "info")       # the mark is shown from 8 m, E works inside 2.5 m: say so instead of doing nothing
+				return true
+			return false
+	else:
+		for c in _interact_items:
+			if str(c.key) == key and bool(c.in_reach):
+				it = c
+		if it.is_empty():
+			return false
+	var order := Interact.order_for(it)
+	if not order.is_empty():
+		stage.queue_order(order)
+	return true

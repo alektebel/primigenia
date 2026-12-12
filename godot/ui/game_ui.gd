@@ -17,6 +17,7 @@ const Words := preload("res://ui/words.gd")
 const Veil := preload("res://ui/veil.gd")
 const RingFx := preload("res://ui/ring_fx.gd")
 const CreatureBars := preload("res://ui/creature_bars.gd")
+const InteractMark := preload("res://ui/interact_mark.gd")
 const StaminaRing := preload("res://ui/stamina_ring.gd")
 const Note := preload("res://ui/field_note.gd")
 const Menu := preload("res://ui/menu.gd")
@@ -68,6 +69,7 @@ var motes
 var words
 var veil
 var ring_fx
+var interact_mark                   # InteractMark: the "!" over what E can act on (A238)
 var bars                            # CreatureBars: health lines over hostile, fighting and selected creatures
 var menu
 var stub
@@ -80,6 +82,7 @@ var stamina_ring                   # StaminaRing: the run bar beside the player'
 var marker                          # TargetMarker: red or green arrows on the locked creature
 var nest_prompt                     # NestPrompt: "E: Edit creature" while inside the nest radius
 signal dig_pressed
+signal interact_activated(key: String)      # a left click on a "!" mark in reach (the stage does what E does)
 var quest_card                      # QuestCard: the task note, top-left (first-quest)
 var info_card                       # InfoCard: the targeted creature, top-left, in place of the task note
 var facts := KnownFacts.new()       # what the player knows per species (GDScript stand-in for the C journal facts)
@@ -98,6 +101,7 @@ var anchor_fn := Callable():
 		if stamina_ring != null:
 			stamina_ring.anchor_fn = v
 var fight := false
+var pointer_calm := false            # A238: pointer mode: the face-off bar (hotbar petals, Q / E / Space marks, the fight hint) never shows
 var player_name := ""
 var dying := false
 var loadout_available := false
@@ -144,6 +148,10 @@ func _ready() -> void:
 	root.add_child(bars)
 	bars.anchor_fn = anchor_fn
 	bars.camera = camera
+	interact_mark = InteractMark.new()
+	root.add_child(interact_mark)
+	interact_mark.camera = camera
+	interact_mark.activated.connect(func(key: String) -> void: interact_activated.emit(key))
 	marker = TargetMarker.new()
 	root.add_child(marker)
 	marker.camera = camera
@@ -219,6 +227,8 @@ func set_camera(cam: Camera3D) -> void:
 		bars.camera = cam
 	if marker != null:
 		marker.camera = cam
+	if interact_mark != null:
+		interact_mark.camera = cam
 	if stamina_ring != null:
 		stamina_ring.camera = cam
 
@@ -323,7 +333,7 @@ func set_befriend_song(on: bool) -> void:
 ## Replace the move bar content: Array of {id, name, stamina?, enabled?}, max 4.
 func set_abilities(list: Array) -> void:
 	abilities = list.slice(0, 4)
-	petals.set_items(abilities, mode)
+	petals.set_items([] if (pointer_calm and mode == Modes.ATTACK) else abilities, mode)      # the keys 1-4 still press `abilities`; only the drawing is gone
 	_sync_defence()
 
 ## The hotbar of Attack mode: 4 entries {id, name, move, role, stamina, cooldown, empty?}, in slot order (keys 1-4).
@@ -350,7 +360,7 @@ func set_fight(on: bool) -> void:
 	_sync_defence()
 
 func _sync_defence() -> void:
-	defence.set_shown(fight or mode == Modes.ATTACK)
+	defence.set_shown((fight or mode == Modes.ATTACK) and not pointer_calm)
 
 ## Open the mode ring on the selected creature (Tab reopens it); pos is a screen position, used when no camera can project
 ## the creature.
@@ -559,6 +569,7 @@ func _profile__process(dt: float) -> void:
 	nest_prompt.want = calm and loadout_available and not fight and not dying
 	nest_prompt.modulate.a = 1.0 if calm else 0.0
 	marker.visible = calm
+	interact_mark.want = calm and not fight and not dying
 	stamina_ring.calm = calm
 	var covered: bool = paused or journal.visible or stub.open or dying or loadout_panel.visible_open
 	info_card.hide_now = covered
@@ -617,7 +628,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if e is InputEventMouseButton or e is InputEventMouseMotion:
-		if nest_prompt.handle_input(e) or verb_bar.handle_input(e) or dig_chip.handle_input(e) or signs.handle_input(e) or ring.handle_input(e) or petals.handle_input(e) or defence.handle_input(e):
+		if interact_mark.handle_input(e) or nest_prompt.handle_input(e) or verb_bar.handle_input(e) or dig_chip.handle_input(e) or signs.handle_input(e) or ring.handle_input(e) or petals.handle_input(e) or defence.handle_input(e):
 			get_viewport().set_input_as_handled()
 		return
 	if not (e is InputEventKey) or not e.pressed or e.echo:
@@ -687,7 +698,7 @@ func _unpin_keys() -> void:
 
 # The hint line: one at a time, from the situation (docs 7.15); silent in menus and once everything is learned.
 func _onboard(dt: float) -> void:
-	var sit := {"ring": ring.visible, "mode": mode != Modes.NONE, "fight": fight,
+	var sit := {"ring": ring.visible, "mode": mode != Modes.NONE, "fight": fight and not pointer_calm,
 		"carcass": int(selected.get("carcass_meat", -1)) >= 0, "nest": loadout_available}
 	var h: Dictionary = onboarding.update(dt, sit) if not paused and not stub.open and not journal.open and not dying else {}
 	words.set_hint(h.get("text", ""), h.get("keys", ""))

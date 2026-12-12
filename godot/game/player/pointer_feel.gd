@@ -71,51 +71,31 @@ static func squash_scale(t: float, k: float) -> Vector3:
 	var d := SQUASH_K * k * e
 	return Vector3(1.0 + 0.5 * d, 1.0 + 0.5 * d, 1.0 - d)
 
-# --- the wedge a wind-up draws -----------------------------------------------------------------------------------------------
+# --- what a foe's body says (A238: nothing on the ground) --------------------------------------------------------------------
+
+const WIND_FLASH_S := 0.12             # one short warm flash when a wind-up that hurts starts (starting value; PF-2 checks it)
+const WIND_TINT := Color(1.0, 0.55, 0.22, 0.55)    # warm
+const OPEN_TINT := Color(1.0, 0.96, 0.88, 0.35)    # pale, 35 % mix, held for as long as the foe is open (starting value; PF-2)
+const OPEN_TICKS := 12                 # CP_PT_OPEN_TICKS (pointer-4)
 
 ## The move table row by id (CporeWorld.moves()), or {}.
 static func move_row(moves: Array, id: int) -> Dictionary:
 	return moves[id] if id >= 0 and id < moves.size() else {}
 
-## The wedge of a foe fighter (a bridge fighters entry) that is in the wind-up of a move that hurts: {origin: Vector2, face: Vector2, reach, arc, progress 0..1, bright, inside}.
-## `reach` is the move's reach plus `target_r` (the core measures the gap to the target's surface); the arc is the move's full angle (a full circle at >= 2 pi).
-## `progress` fills over the wind-up; `bright` is the last tick of it (100 ms); `inside` is the bridge's in_wedge (the player stands in it). {} when the foe is not winding up.
-static func wedge_of(f: Dictionary, moves: Array, target_r: float) -> Dictionary:
+## True while a foe fighter (a bridge fighters entry) is in the wind-up of a move that hurts.
+static func winding(f: Dictionary, moves: Array) -> bool:
 	if int(f.get("team", 0)) != 1 or not bool(f.get("alive", true)) or int(f.get("phase", 0)) != 1:
-		return {}
+		return false
 	var m := move_row(moves, int(f.get("move", -1)))
-	if m.is_empty() or float(m.get("damage", 0.0)) <= 0.0 or float(m.get("reach", 0.0)) <= 0.0:
-		return {}
-	var len_t := maxf(float(f.get("phase_length", 1)), 1.0)
-	var tick := float(f.get("phase_tick", 0))
-	var face := Vector2(float(f.get("fx", 0.0)), float(f.get("fz", 1.0)))
-	return {"origin": Vector2(float(f.x), float(f.z)), "face": face.normalized() if face.length() > 1e-6 else Vector2(0, 1),
-		"reach": float(m.reach) + target_r, "arc": float(m.arc), "progress": clampf((tick + 1.0) / len_t, 0.0, 1.0),
-		"bright": tick >= len_t - 1.0, "inside": bool(f.get("in_wedge", false))}
+	return not m.is_empty() and float(m.get("damage", 0.0)) > 0.0 and float(m.get("reach", 0.0)) > 0.0
 
-## The outline of a wedge on the ground (x, z): the origin, then `n` + 1 points along the arc at `radius`; a full circle has no origin vertex. Facing (fx, fz) is the middle of the arc.
-static func wedge_points(origin: Vector2, face: Vector2, radius: float, arc: float, n: int) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	var full := arc >= TAU - 0.01
-	var a0 := atan2(face.x, face.y) - arc * 0.5      # ring angle: x = sin, z = cos (the same as pointer_fx's rings)
-	if not full:
-		pts.append(origin)
-	for k in n + 1:
-		var a := a0 + arc * float(k) / float(n)
-		pts.append(origin + Vector2(sin(a), cos(a)) * radius)
-	return pts
-
-# --- the opening -------------------------------------------------------------------------------------------------------------
-
-const OPEN_TICKS := 12                 # CP_PT_OPEN_TICKS (pointer-4)
-
-## Seconds the gold ring has left for `open_ticks` ticks left (the ring's life is the opening's life).
-static func open_life(open_ticks: int) -> float:
-	return float(clampi(open_ticks, 0, OPEN_TICKS)) * TICK_S
-
-## Ring size factor 1 .. 0.5 from the fresh opening to its last tick (it shrinks, and never starts from nothing).
-static func open_shrink(life_s: float) -> float:
-	return 0.5 + 0.5 * clampf(life_s / (float(OPEN_TICKS) * TICK_S), 0.0, 1.0)
+## The overlay tint of a foe's body: the wind-up flash (`flash_left` s of WIND_FLASH_S left, fading ease-out, starting at its full strength) over the held pale tint of an open foe. alpha 0 = none.
+static func foe_tint(flash_left: float, opened: bool) -> Color:
+	if flash_left > 0.0:
+		var k := clampf(flash_left / WIND_FLASH_S, 0.0, 1.0)
+		var e := 1.0 - (1.0 - k) * (1.0 - k)         # ease-out: stays strong first, fades at the end
+		return Color(WIND_TINT.r, WIND_TINT.g, WIND_TINT.b, WIND_TINT.a * e)
+	return OPEN_TINT if opened else Color(OPEN_TINT.r, OPEN_TINT.g, OPEN_TINT.b, 0.0)
 
 # --- why you lost ------------------------------------------------------------------------------------------------------------
 

@@ -16,6 +16,7 @@ const TABLE := {
 	"act_fossil": ["E: examine the fossil", "E: examinar el fósil"],
 	"act_bones": ["E: examine the bones", "E: examinar los huesos"],
 	"act_shard": ["E: pick up the shard", "E: recoger la esquirla"],
+	"interact_closer": ["Get closer", "Acércate más"],
 	"recipe_hinted": ["Bone, jaw, spines… there is a pattern.", "Hueso, mandíbula, espinas… hay un patrón."],
 	"recipe_known": ["Back spines and a carnivore jaw turn bones into darts.", "Las espinas dorsales y la mandíbula carnívora convierten huesos en dardos."],
 	"recipe_mastered": ["The bones fly true.", "Los huesos vuelan certeros."],

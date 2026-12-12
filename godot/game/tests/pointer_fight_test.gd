@@ -15,6 +15,9 @@ const Pointer := preload("res://game/player/pointer.gd")
 const PointerFeel := preload("res://game/player/pointer_feel.gd")
 const CreatureBars := preload("res://ui/creature_bars.gd")
 const Veil := preload("res://ui/veil.gd")
+const GameUI := preload("res://ui/game_ui.gd")
+const TargetMarker := preload("res://ui/target_marker.gd")
+const Modes := preload("res://ui/modes.gd")
 const PointerFx := preload("res://game/island/pointer_fx.gd")
 
 # The slice of stage_ui.gd the island's button handler touches.
@@ -649,58 +652,274 @@ func _slow_motion(t) -> void:
 	h.free()
 	isl.free()
 
+## A238 (pointer-calm): no ground mark of an attack's range, the foe's body says what it is doing, one bar per fighter, no face-off bar, the friend line is short.
 func _wedge_and_opening(t) -> void:
 	var moves: Array = CporeWorld.moves()
 	var foe := {"team": 1, "alive": true, "phase": 1, "move": 0, "phase_tick": 1, "phase_length": 3, "x": 2.0, "z": -1.0, "fx": 0.0, "fz": 1.0, "in_wedge": false}
-	var w := PointerFeel.wedge_of(foe, moves, 0.4)
-	t.check(not w.is_empty(), "a foe in a bite wind-up has a wedge")
-	t.check(absf(float(w.reach) - (1.8 + 0.4)) < 1e-4 and absf(float(w.arc) - 1.0) < 1e-4, "reach is the move's 1.8 m plus the target's radius, arc 1.0 rad")
-	t.check(absf(float(w.progress) - 2.0 / 3.0) < 1e-6 and not bool(w.bright), "it fills over the wind-up (tick 1 of 3: 2/3), not bright yet")
-	foe.phase_tick = 2
-	w = PointerFeel.wedge_of(foe, moves, 0.4)
-	t.check(bool(w.bright) and absf(float(w.progress) - 1.0) < 1e-6, "the last tick of the wind-up (the last 100 ms) is bright and full")
-	foe.in_wedge = true
-	t.check(bool(PointerFeel.wedge_of(foe, moves, 0.4).inside), "in_wedge tints the wedge (the player is inside)")
-	var pts := PointerFeel.wedge_points(Vector2(w.origin), Vector2(w.face), float(w.reach), float(w.arc), 8)
-	t.eq(pts.size(), 10, "the wedge outline is the origin plus 9 arc points")
-	t.check(pts[0] == Vector2(2.0, -1.0), "its first vertex is the foe")
-	var mid: Vector2 = pts[5] - pts[0]
-	var edge_a: float = (pts[1] - pts[0]).angle_to(pts[9] - pts[0])
-	t.check(absf(mid.length() - 2.2) < 1e-4 and mid.normalized().distance_to(Vector2(0, 1)) < 0.2 and absf(absf(edge_a) - 1.0) < 1e-3, "the arc is 2.2 m out, centred on the facing, 1.0 rad wide")
-	var all_in := true
-	for i in range(1, pts.size()):
-		all_in = all_in and absf((pts[i] - pts[0]).length() - 2.2) < 1e-4
-	t.check(all_in, "every arc vertex is at the reach")
-	var full := PointerFeel.wedge_points(Vector2.ZERO, Vector2(0, 1), 3.0, TAU, 12)
-	t.eq(full.size(), 13, "a full circle (a roar) has no origin vertex")
+	t.check(PointerFeel.winding(foe, moves), "a foe in a bite wind-up is winding")
 	foe.phase = 0
-	t.check(PointerFeel.wedge_of(foe, moves, 0.4).is_empty(), "no wind-up, no wedge")
+	t.check(not PointerFeel.winding(foe, moves), "no wind-up, not winding")
 	foe.phase = 1
 	foe.move = 2
-	t.check(PointerFeel.wedge_of(foe, moves, 0.4).is_empty(), "a move that does no damage (guard) draws none")
+	t.check(not PointerFeel.winding(foe, moves), "a move that does no damage (guard) is not a strike")
 	foe.move = 0
 	foe.team = 0
-	t.check(PointerFeel.wedge_of(foe, moves, 0.4).is_empty(), "only foes draw wedges")
-	# the open ring's life is the opening's life
-	t.check(absf(PointerFeel.open_life(12) - 1.2) < 1e-9 and PointerFeel.open_life(0) == 0.0 and absf(PointerFeel.open_life(5) - 0.5) < 1e-9, "the open ring lives open_ticks x 0.1 s (12 -> 1.2 s)")
-	t.check(absf(PointerFeel.open_shrink(1.2) - 1.0) < 1e-9 and absf(PointerFeel.open_shrink(0.6) - 0.75) < 1e-9 and absf(PointerFeel.open_shrink(0.0) - 0.5) < 1e-9, "it shrinks from 1 to half its size and never to nothing")
-	# against the real core: a foe's wind-up shows a wedge from the bridge's own numbers
+	t.check(not PointerFeel.winding(foe, moves), "only foes wind up")
+	# the tint: a warm flash for 0.12 s, then (open) the pale held tint, else nothing
+	var fl := PointerFeel.foe_tint(PointerFeel.WIND_FLASH_S, false)
+	t.check(fl.a > 0.4 and fl.r > fl.b + 0.3, "the wind-up flash is warm and strong at its start")
+	t.check(PointerFeel.foe_tint(0.06, false).a < fl.a and PointerFeel.foe_tint(0.06, false).a > 0.0, "and fades over its 0.12 s")
+	t.check(PointerFeel.foe_tint(0.0, false).a == 0.0, "no flash, not open: no tint")
+	var op := PointerFeel.foe_tint(0.0, true)
+	t.check(absf(op.a - 0.35) < 1e-6 and op.b > 0.8, "an open foe is held pale at 35 %")
+	t.check(PointerFeel.foe_tint(0.1, true).r > op.r - 1e-6 and PointerFeel.foe_tint(0.1, true).b < op.b, "a wind-up flash shows over the open tint while it lasts")
+	t.check(PointerFeel.WIND_FLASH_S <= 0.25, "the flash is inside the 250 ms UI motion rule")
+	# against the real core: wind-ups are seen through the bridge keys the flash reads
 	var sw := _world(1, 100000.0)
-	t.check(_engage(sw), "wedge world: the fight starts")
+	t.check(_engage(sw), "calm world: the fight starts")
 	var seen := false
-	var open_seen := 0
 	for i in 160:
 		sw.step_once()
 		for f in sw.cur.combat.fighters:
-			if int(f.world_id) == 1:
-				var ww := PointerFeel.wedge_of(f, moves, 0.4)
-				if not ww.is_empty():
-					seen = true
-					t.check(float(ww.reach) > 0.4 and float(ww.progress) > 0.0 and float(ww.progress) <= 1.0 and (ww.origin as Vector2).distance_to(Vector2(float(f.x), float(f.z))) < 1e-6, "a real wind-up gives a sane wedge")
-				open_seen = maxi(open_seen, int(f.open_ticks))
-	t.check(seen, "a real foe winds up inside 16 s and the bridge's fields make a wedge")
-	t.check(open_seen >= 0 and open_seen <= 12, "open_ticks stays within 0..12")
+			if int(f.world_id) == 1 and PointerFeel.winding(f, moves):
+				seen = true
+	t.check(seen, "a real foe winds up inside 16 s (the bridge's phase and move make the flash)")
 	sw.free()
+	_calm_fx(t, moves)
+	_calm_ui(t)
+	_interact(t)
+
+## The fx node on a fake island: no ground range mesh exists, the foe's body gets the flash and the held tint, the friend line shows 0.6 s.
+func _calm_fx(t, moves: Array) -> void:
+	var fx := PointerFx.new()
+	fx._ready()
+	fx._ground = func(_x: float, _z: float) -> float: return 0.0
+	for name in ["_target_ring", "_charge_ring", "_wedges"]:
+		t.check(not (name in fx), "pointer_fx has no %s any more (nothing on the ground shows a range)" % name)
+	var isl := FakeIsland.new()
+	var host := FakeHost.new()
+	var mi := MeshInstance3D.new()
+	mi.mesh = BoxMesh.new()
+	host.add_child(mi)
+	isl.hosts[1] = host
+	var ui := FakeUI.new()
+	ui.setup(true)
+	isl.stage_ui = ui
+	var st := {"entities": [{"x": 0.0, "z": 0.0, "hp": 100.0, "hp_max": 100.0}, {"x": 3.0, "z": 0.0, "hp": 45.0, "hp_max": 45.0}],
+		"combat": {"fighters": [{"world_id": 1, "team": 1, "alive": true, "phase": 0, "move": 0, "open_ticks": 0}]}}
+	fx._moves = moves
+	var fighter: Dictionary = st.combat.fighters[0]
+	fx._update_foes(1.0 / 60.0, isl, st, true)
+	t.check(mi.material_overlay == null, "an idle foe is not tinted")
+	fighter.phase = 1
+	fx._update_foes(1.0 / 60.0, isl, st, true)
+	t.check(mi.material_overlay != null and (mi.material_overlay as StandardMaterial3D).albedo_color.a > 0.3, "a wind-up starts: the foe's body flashes")
+	for i in 12:
+		fx._update_foes(1.0 / 60.0, isl, st, true)
+	t.check(mi.material_overlay == null, "the flash is over after 0.12 s even though the wind-up goes on")
+	fighter.phase = 0
+	fighter.open_ticks = 12
+	fx._update_foes(1.0 / 60.0, isl, st, true)
+	var held: StandardMaterial3D = mi.material_overlay
+	t.check(held != null and absf(held.albedo_color.a - 0.35) < 1e-6, "an open foe is held pale (35 %)")
+	for i in 60:
+		fx._update_foes(1.0 / 60.0, isl, st, true)
+	t.check(mi.material_overlay == held, "and it stays for as long as it is open")
+	fighter.open_ticks = 0
+	fx._update_foes(1.0 / 60.0, isl, st, true)
+	t.check(mi.material_overlay == null, "closed again: the tint is gone")
+	# the hit flash (80 ms, the layer's) wins while it runs, and the tint is not fought over
+	var layer := FakeLayer.new()
+	host.layer_obj = layer
+	fighter.open_ticks = 12
+	layer.flash = 0.5
+	fx._update_foes(1.0 / 60.0, isl, st, true)
+	t.check(mi.material_overlay == null, "while the hit flash runs the held tint waits")
+	layer.flash = 0.0
+	fx._update_foes(1.0 / 60.0, isl, st, true)
+	t.check(mi.material_overlay != null, "and comes back after it")
+	# no mesh of the fx node shows during a fight (a ground range shape would be a visible MeshInstance3D)
+	fx._update_friends(1.0 / 60.0, isl, st, true)
+	var shown := 0
+	for c in fx.get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).visible:
+			shown += 1
+	t.eq(shown, 0, "no ground mesh is visible during a fight with nothing aimed or dashed")
+	var meshes := 0
+	for c in fx.get_children():
+		if c is MeshInstance3D:
+			meshes += 1
+	t.eq(meshes, 2, "the fx node owns two meshes: the dash aim line and the dash streak (nothing else, no friends here)")
+	fx.free()
+	host.free()
+	isl.free()
+	# the friend line: 0.6 s after a retarget, then gone
+	var fx2 := PointerFx.new()
+	fx2._ground = func(_x: float, _z: float) -> float: return 0.0
+	var isl2 := FakeIsland.new()
+	var ui2 := FakeUI.new()
+	ui2.setup(true)
+	isl2.stage_ui = ui2
+	var st2 := {"entities": [{"x": 0.0, "z": 0.0, "hp": 100.0, "hp_max": 100.0}, {"x": 6.0, "z": 0.0, "hp": 50.0, "hp_max": 50.0}, {"x": 6.0, "z": 6.0, "hp": 50.0, "hp_max": 50.0}, {"x": -2.0, "z": 0.0, "hp": 90.0, "hp_max": 100.0}],
+		"combat": {"fighters": [{"world_id": 3, "team": 0, "alive": true, "friend_target": 1, "resting": false}]}}
+	for i in 12:
+		fx2._update_friends(1.0 / 60.0, isl2, st2, true)
+	var slot: Dictionary = fx2._friends[3]
+	t.check((slot.line as MeshInstance3D).visible and float(slot.line_a) > 0.5, "a friend that took a target shows its line")
+	for i in 24:
+		fx2._update_friends(1.0 / 60.0, isl2, st2, true)           # 0.2 + 0.4 = 0.6 s since the line began
+	t.check((slot.line as MeshInstance3D).visible, "still there around 0.6 s")
+	for i in 30:
+		fx2._update_friends(1.0 / 60.0, isl2, st2, true)           # + 0.5 s: faded (<= 250 ms) and hidden
+	t.check(not (slot.line as MeshInstance3D).visible and float(slot.line_a) <= 0.01, "the line is hidden after the 0.6 s and its fade")
+	st2.combat.fighters[0].friend_target = 2
+	fx2._update_friends(1.0 / 60.0, isl2, st2, true)
+	for i in 12:
+		fx2._update_friends(1.0 / 60.0, isl2, st2, true)
+	t.check((slot.line as MeshInstance3D).visible and float(slot.line_a) > 0.5, "a changed target shows the line again for 0.6 s")
+	fx2.free()
+	isl2.free()
+
+## One bar per fighter and no face-off bar in the pointer fight (the real GameUI and the stage's bar rows).
+func _calm_ui(t) -> void:
+	var gui := GameUI.new()
+	gui.pointer_calm = true
+	gui._ready()           # no tree needed: the scene is only asked about its own widgets
+	gui.set_abilities([{"id": "a", "name": "Bite", "move": 0}, {"id": "b", "name": "Guard", "move": 2}, {"id": "c", "name": "Charge", "move": 3}, {"id": "d", "name": "Tail", "move": 4}])
+	gui.set_mode(Modes.ATTACK)
+	gui.set_fight(true)
+	t.check(not gui.defence.shown, "pointer fight: the Q / E / Space marks are not shown")
+	t.check(not gui.petals.shown, "pointer fight: the 1-4 hotbar is not shown")
+	t.eq(gui.abilities.size(), 4, "the keys 1-4 still press their moves (only the drawing is gone)")
+	var sit_fight: bool = gui.fight and not gui.pointer_calm
+	t.check(not sit_fight, "the fight hint line (Space guards, Q and E dodge) is not offered")
+	gui.pointer_calm = false
+	gui.set_abilities(gui.abilities)
+	gui.set_fight(true)
+	t.check(gui.defence.shown and gui.petals.shown, "pointer off: the face-off bar shows as before")
+	gui.free()
+	# one bar per fighter: the stage builds rows only for the fighters while a pointer fight runs
+	var su := StageUI.new()
+	su.pf.enabled = true
+	var fake := FakeGameUI.new()
+	su.ui = fake
+	var ents: Array = [{"x": 0.0, "z": 0.0, "hp": 100.0, "hp_max": 100.0, "dead": false}]
+	for i in range(1, 7):
+		ents.append({"x": float(i), "z": 0.0, "hp": 45.0, "hp_max": 45.0, "dead": false, "hostile": true})
+	var state := {"active": 0, "entities": ents, "pack": [{"id": 4}, {"id": 5}],
+		"combat": {"fighters": [{"world_id": 0}, {"world_id": 1}, {"world_id": 2}, {"world_id": 3}, {"world_id": 4}, {"world_id": 5}]}}
+	su._update_bars(state)
+	var ids: Array = []
+	for r in fake.bars.last_rows:
+		ids.append(int(r.id))
+	ids.sort()
+	t.eq(ids, [1, 2, 3, 4, 5], "three foes and two friends in the fight: five bars, one each; the idle hostiles 6 draws none")
+	t.check(fake.marker.text_off, "the locked foe's marker is chevrons only in the fight (no second name label)")
+	state.active = -1
+	su._update_bars(state)
+	var ids2: Array = []
+	for r in fake.bars.last_rows:
+		ids2.append(int(r.id))
+	t.check(ids2.has(6), "outside a fight the idle hostile creature keeps its bar")
+	t.check(not fake.marker.text_off, "and the marker has its text again")
+	su.free()
+	for n in [fake.marker, fake.veil, fake]:
+		n.free()
+
+const Interact := preload("res://game/stage/interact.gd")
+const InteractMark := preload("res://ui/interact_mark.gd")
+
+func _fossil_state(px: float, shard_at := Vector2(1000, 1000)) -> Dictionary:
+	return {"entities": [{"x": px, "z": 0.0}], "parts": {"inspecting": 0, "inspect_ticks": 0, "nodes": [{"id": 3000, "kind": 3, "clue": "spined_fossil", "x": 0.0, "z": 0.0, "inspected": false}, {"id": 3001, "kind": 4, "clue": "", "x": 50.0, "z": 0.0, "inspected": false}]},
+		"recipes": {"stones": [], "old_carcasses": []}, "shards": {"items": [{"id": 5000, "x": shard_at.x, "z": shard_at.y, "found": false}]}}
+
+## E and the "!" mark (A238): reach and notice radii, the mark's life, the hover text, the click, and E on a real fossil in a real world (pointer mode on).
+func _interact(t) -> void:
+	var near := Interact.items(_fossil_state(2.0))
+	var fossil := Interact.in_reach(near)
+	t.check(not fossil.is_empty() and int(fossil.id) == 3000 and bool(fossil.in_reach), "the spined fossil 2 m away is in reach")
+	t.eq(str(fossil.text), Strings.t("act_spined_fossil").substr(3), "its hover text is the action without the E: prefix")
+	t.eq(Interact.order_for(fossil), {"verb": 16, "target": 3000}, "E at it sends the inspect order the old handler sent")
+	var mid := Interact.items(_fossil_state(5.0))
+	t.check(Interact.in_reach(mid).is_empty() and Interact.noticed(mid).size() == 1, "5 m away: noticed (the mark shows, dim) but not in reach (E would do nothing)")
+	t.check(Interact.noticed(Interact.items(_fossil_state(12.0))).is_empty(), "12 m away: no mark")
+	var running := _fossil_state(1.0)
+	running.parts.inspecting = 3000
+	running.parts.inspect_ticks = 10
+	var rit: Dictionary = Interact.in_reach(Interact.items(running))
+	t.check(bool(rit.running) and absf(float(rit.progress) - 0.5) < 1e-9, "a running inspect reports its progress (10 of 20 ticks)")
+	t.eq(Interact.order_for(rit), {}, "a second E on a running inspect sends nothing (C would restart its 20 ticks)")
+	var shard := Interact.items(_fossil_state(900.0, Vector2(901.0, 0.0)))
+	t.check(Interact.in_reach(shard).kind == "shard" and Interact.in_reach(shard).text == Strings.t("act_shard").substr(3), "a meteor shard in reach: E picks it up")
+	# the mark: shows in reach (full), dim when noticed, gone out of range; the hover text only on a mark in reach; a click on it
+	var mk := InteractMark.new()
+	mk.project = func(w: Vector3) -> Variant: return Vector2(w.x * 100.0 + 500.0, 300.0)
+	var mouse := Vector2(-1000, -1000)
+	mk.mouse_fn = func() -> Vector2: return mouse
+	var m_in := {"key": "part3000", "world": Vector3(0, 1.4, 0), "text": "examine the spined fossil", "in_reach": true, "progress": -1.0}
+	mk.set_items([m_in])
+	for i in 30:
+		mk._process(1.0 / 60.0)
+	t.check(mk.visible_keys() == ["part3000"] and mk.alpha_of("part3000") > 0.99, "the mark fades in (0.18 s) to full alpha in reach")
+	m_in.in_reach = false
+	for i in 30:
+		mk._process(1.0 / 60.0)
+	t.check(absf(mk.alpha_of("part3000") - InteractMark.DIM) < 0.01, "out of reach but noticed: dimmed")
+	t.check(mk.hit(Vector2(500, 300)) == "", "a dim mark takes no click (the click is a walk as usual)")
+	m_in.in_reach = true
+	for i in 30:
+		mk._process(1.0 / 60.0)
+	var got: Array = []
+	mk.activated.connect(func(k: String) -> void: got.append(k))
+	t.check(not mk.handle_input(btn(MOUSE_BUTTON_LEFT, true, Vector2(900, 700))) and got.is_empty(), "a click away from the mark is not taken")
+	t.check(mk.handle_input(btn(MOUSE_BUTTON_LEFT, true, Vector2(505, 300))) and got == ["part3000"], "a left click on the mark in reach interacts and is taken (the island never sees it: no move order)")
+	t.check(mk.handle_input(btn(MOUSE_BUTTON_LEFT, false, Vector2(505, 300))), "and its release is taken too")
+	t.check(not mk.handle_input(btn(MOUSE_BUTTON_LEFT, false, Vector2(505, 300))), "a stray release after that is not")
+	mk.set_items([])
+	for i in 40:
+		mk._process(1.0 / 60.0)
+	t.check(mk.visible_keys().is_empty(), "out of range the mark is gone")
+	mk.free()
+	# a real world: stand on the first find (pointer mode on) and press E (the stage's handler), then again mid-inspect
+	var sw := _world(1, 100000.0)
+	var nodes: Array = sw.cur.get("parts", {}).get("nodes", [])
+	t.check(not nodes.is_empty(), "the world has surface finds")
+	if not nodes.is_empty():
+		var n0: Dictionary = nodes[0]
+		sw.debug_now({"op": 1, "id": 0, "x": float(n0.x) + 0.5, "z": float(n0.z)})
+		sw.step_once()
+		var su := StageUI.new()
+		su.pf.enabled = true
+		su.stage = sw
+		t.check(su._interact_key(""), "E at the find is taken")
+		sw.step_once()
+		t.eq(int(sw.cur.parts.inspecting), int(n0.id), "pointer mode on: the inspect has started")
+		for i in 8:
+			sw.step_once()
+		var before := int(sw.cur.parts.inspect_ticks)
+		t.check(su._interact_key(""), "E again mid-inspect is taken")
+		sw.step_once()
+		t.check(int(sw.cur.parts.inspect_ticks) == before + 1, "and does not restart the inspect (%d -> %d ticks)" % [before, int(sw.cur.parts.inspect_ticks)])
+		for i in 25:
+			sw.step_once()
+		var done := false
+		for n in sw.cur.parts.nodes:
+			if int(n.id) == int(n0.id):
+				done = bool(n.get("inspected", false))
+		t.check(done, "left alone it finishes in 20 ticks")
+		su.free()
+	sw.free()
+
+class FakeBars extends RefCounted:
+	var last_rows: Array = []
+	var lost_drain := 0.2
+	func set_creatures(rows: Array) -> void:
+		last_rows = rows
+
+class FakeGameUI extends CanvasLayer:
+	var bars := FakeBars.new()
+	var marker := TargetMarker.new()
+	var veil := Veil.new()
 
 func _defeat_and_strength(t) -> void:
 	var base := {"foes_start": 1, "friends_start": 0, "foe_left_frac": 0.7, "hit_k": 0.8, "dash_used": 1, "dmg_taken": 100.0, "player_hp_max": 100.0}

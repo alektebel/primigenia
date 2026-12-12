@@ -1,5 +1,5 @@
 extends Node3D
-## Surface finds. E inspects a nearby node; the 20-tick completion and loot stay in C.
+## Surface finds, drawn. E and the "!" mark over a find are game/stage/interact.gd and stage_ui.gd (A238); the 20-tick completion and loot stay in C.
 const Strings := preload("res://ui/strings.gd")
 var stage: Node
 var markers := {}
@@ -120,28 +120,8 @@ func setup(bridge: Node, ground: Callable) -> void:
 				spike.material_override = material
 				spike.position = Vector3((k - 1) * 0.25, 0.35, 0)
 				mesh.add_child(spike)
-		var label := Label3D.new()
-		label.text = _label(node)
-		label.position.y = 1.05   # just above the find (mound 0.1 m, spined fossil tips 0.9 m)
-		label.font_size = 22
-		label.pixel_size = 0.005   # 0.11 m of type (was 32 px = 0.16 m)
-		label.outline_size = 8
-		label.outline_modulate = Color(0.05, 0.04, 0.03, 0.95)
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.no_depth_test = true
-		mesh.add_child(label)
-		markers[int(node.id)] = {"mesh": mesh, "label": label}
+		markers[int(node.id)] = {"mesh": mesh}
 	stage.ticked.connect(_tick)
-func _label(node: Dictionary) -> String:
-	var key: String = str(node.get("clue", ""))
-	if bool(node.get("edible", false)):
-		key = "eat_bones"
-	elif int(node.id) >= 4000:
-		key = "stones"
-	elif key == "":
-		key = "fossil" if int(node.get("kind", -1)) == 3 else "bones"
-	return Strings.t("act_" + key) if Strings.TABLE.has("act_" + key) else Strings.t("act_bones")
-
 func _nodes(state: Dictionary) -> Array:
 	var nodes: Array = state.get("parts", {}).get("nodes", []).duplicate(true)
 	var remains: Array = state.get("recipes", {}).get("old_carcasses", [])
@@ -155,23 +135,9 @@ func _nodes(state: Dictionary) -> Array:
 	return nodes
 
 func _tick(state: Dictionary) -> void:
-	var player: Dictionary = state.entities[0]
 	var nodes: Array = _nodes(state)
 	for node in nodes:
 		if not markers.has(int(node.id)):
 			continue
 		var marker: Dictionary = markers[int(node.id)]
-		marker.label.text = _label(node)
 		marker.mesh.visible = not bool(node.get("inspected", int(node.get("units", 0)) <= 0))
-		marker.label.visible = Vector2(player.x - node.x, player.z - node.z).length() < 8.0
-func _unhandled_key_input(event: InputEvent) -> void:
-	if stage == null or stage.paused or not event is InputEventKey or not event.pressed or event.echo or event.physical_keycode != KEY_E:
-		return
-	var state: Dictionary = stage.world.state()
-	var player: Dictionary = state.entities[0]
-	var nodes: Array = _nodes(state)
-	for node in nodes:
-		if not bool(node.get("inspected", int(node.get("units", 0)) <= 0)) and Vector2(player.x - node.x, player.z - node.z).length() <= 2.5:
-			stage.queue_order({"verb": 15 if int(node.id) >= 4000 or bool(node.get("edible", false)) else 16, "target": int(node.id)})
-			get_viewport().set_input_as_handled()
-			return
