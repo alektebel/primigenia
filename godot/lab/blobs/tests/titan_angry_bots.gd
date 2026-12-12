@@ -67,7 +67,7 @@ static func _ctrl(sim, kind: String, mem: Dictionary) -> Dictionary:
 	var bc = sim.bonding
 	if kind == "greedy":
 		return _greedy(sim, p, t, ar, mem)
-	if ar.anger < float(ar.half(sim)):
+	if ar.anger <= float(ar.half(sim)):
 		return _feed(sim, p, t, ar, mem)
 	return _kite(sim, p, t)
 

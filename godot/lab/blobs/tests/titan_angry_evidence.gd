@@ -64,9 +64,8 @@ func _run() -> void:
 	await _show()
 	await _grab(out + "/still_2_eating.jpg")
 	ar.eat = {}
-	ar.strike_end(sim, false)
-	ar.anger = 0.5
-	ar.strike_end(sim, false)
+	ar.eat = {}
+	ar._set_angry(sim, 0.0)
 	_quiet("patient", 2.0)
 	await _show()
 	await _grab(out + "/still_3_wary.jpg")

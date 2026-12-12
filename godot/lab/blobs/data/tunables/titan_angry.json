@@ -1,16 +1,121 @@
 {
- "titan_angry.on":         {"v": 1, "min": 0, "max": 1, "step": 1, "note": "switch (the rule of the angry titan scenario)"},
- "titan_angry.start":      {"v": 100, "min": 20, "max": 200, "step": 10, "note": "brief (angry titan, 2026-12-12): anger starts full; starting value"},
- "titan_angry.miss_dmg":   {"v": 8, "min": 1, "max": 40, "step": 1, "note": "tuned (round 1, the brief said 12): anger lost when one of its strikes misses because you left the shape in time"},
- "titan_angry.calm_dps":   {"v": 0.5, "min": 0.0, "max": 5.0, "step": 0.25, "note": "tuned (round 1, the brief said 1): anger lost per second while you stay out of its reach without hitting it"},
- "titan_angry.reach_m":    {"v": 12.0, "min": 6.0, "max": 25.0, "step": 1.0, "note": "starting value: 'out of reach' = more than this many metres from its edge (its sweep reaches 9 m, titan.sweep_reach)"},
- "titan_angry.hit_up":     {"v": 15, "min": 1, "max": 60, "step": 1, "note": "starting value (brief): anger gained when you or a friend hit it"},
- "titan_angry.hold_s":     {"v": 5.0, "min": 1.0, "max": 20.0, "step": 0.5, "note": "starting value (brief): no calming drain for this long after you hit it; friends fight only this long after your last hit"},
- "titan_angry.fruit_below": {"v": 50, "min": 10, "max": 100, "step": 5, "note": "starting value (brief): it notices fruit below this anger; above it the fruit is trampled"},
- "titan_angry.fruit_dmg":  {"v": 25, "min": 5, "max": 100, "step": 5, "note": "starting value (brief): anger lost per fruit eaten"},
- "titan_angry.eat_s":      {"v": 3.0, "min": 0.5, "max": 8.0, "step": 0.5, "note": "starting value: it eats this long and does not attack; a hit then makes it furious"},
- "titan_angry.walk_mps_k": {"v": 1.5, "min": 0.5, "max": 3.0, "step": 0.25, "note": "starting value: it walks to a fruit this many times its normal walk"},
- "titan_angry.fail_anger": {"v": 40, "min": 1, "max": 100, "step": 5, "note": "starting value (brief): a failed copy sequence makes it angry again at this anger"},
- "titan_angry.drop_m":     {"v": 3.0, "min": 1.0, "max": 8.0, "step": 0.5, "note": "starting value: a fruit goes down by a click within this many metres of its edge"},
- "titan_angry.flee_s":     {"v": 2.0, "min": 0.5, "max": 10.0, "step": 0.5, "note": "starting value: pressed against the arena wall this long counts as running away"}
+ "titan_angry.on": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "switch (the rule of the angry titan scenario)"
+ },
+ "titan_angry.start": {
+  "v": 100,
+  "min": 20,
+  "max": 200,
+  "step": 10,
+  "note": "brief (angry titan, 2026-12-12): anger starts full; starting value"
+ },
+ "titan_angry.miss_dmg": {
+  "v": 8,
+  "min": 1,
+  "max": 40,
+  "step": 1,
+  "note": "tuned (round 1, the brief said 12): anger lost when one of its strikes misses because you left the shape in time"
+ },
+ "titan_angry.calm_dps": {
+  "v": 0.5,
+  "min": 0.0,
+  "max": 5.0,
+  "step": 0.25,
+  "note": "tuned (round 1, the brief said 1): anger lost per second while you stay out of its reach without hitting it"
+ },
+ "titan_angry.reach_m": {
+  "v": 12.0,
+  "min": 6.0,
+  "max": 25.0,
+  "step": 1.0,
+  "note": "starting value: 'out of reach' = more than this many metres from its edge (its sweep reaches 9 m, titan.sweep_reach)"
+ },
+ "titan_angry.hit_up": {
+  "v": 15,
+  "min": 1,
+  "max": 60,
+  "step": 1,
+  "note": "starting value (brief): anger gained when you or a friend hit it"
+ },
+ "titan_angry.hold_s": {
+  "v": 5.0,
+  "min": 1.0,
+  "max": 20.0,
+  "step": 0.5,
+  "note": "starting value (brief): no calming drain for this long after you hit it; friends fight only this long after your last hit"
+ },
+ "titan_angry.fruit_below": {
+  "v": 50,
+  "min": 10,
+  "max": 100,
+  "step": 5,
+  "note": "starting value (brief): it eats fruit at or below this anger; above it the fruit is trampled. Dodging and waiting cannot take anger below it (second pass): only fruit can"
+ },
+ "titan_angry.fruit_dmg": {
+  "v": 25,
+  "min": 5,
+  "max": 100,
+  "step": 5,
+  "note": "starting value (brief): anger lost per fruit eaten"
+ },
+ "titan_angry.eat_s": {
+  "v": 3.0,
+  "min": 0.5,
+  "max": 8.0,
+  "step": 0.5,
+  "note": "starting value: it eats this long and does not attack; a hit then makes it furious"
+ },
+ "titan_angry.walk_mps_k": {
+  "v": 1.5,
+  "min": 0.5,
+  "max": 3.0,
+  "step": 0.25,
+  "note": "starting value: it walks to a fruit this many times its normal walk"
+ },
+ "titan_angry.fail_anger": {
+  "v": 60,
+  "min": 1,
+  "max": 100,
+  "step": 5,
+  "note": "second pass (owner): a failed copy sequence makes it angry again at this anger (was 40)"
+ },
+ "titan_angry.drop_m": {
+  "v": 3.0,
+  "min": 1.0,
+  "max": 8.0,
+  "step": 0.5,
+  "note": "starting value: a fruit goes down by a click within this many metres of its edge"
+ },
+ "titan_angry.flee_s": {
+  "v": 2.0,
+  "min": 0.5,
+  "max": 10.0,
+  "step": 0.5,
+  "note": "starting value: pressed against the arena wall this long counts as running away"
+ },
+ "titan_angry.creep_dps": {
+  "v": 2.0,
+  "min": 0.0,
+  "max": 10.0,
+  "step": 0.5,
+  "note": "second pass (owner): anger rises this much per second while you are inside its reach and it is not eating (below half, or wary and not greeting)"
+ },
+ "titan_angry.trample_up": {
+  "v": 20,
+  "min": 0,
+  "max": 60,
+  "step": 5,
+  "note": "second pass (owner): anger gained when a fruit put down above half anger is trampled"
+ },
+ "titan_angry.wary_grace_s": {
+  "v": 5.0,
+  "min": 0.0,
+  "max": 30.0,
+  "step": 0.5,
+  "note": "starting value: seconds it stays wary before the creep (creep_dps) starts, so the player has time to walk in and click"
+ }
 }

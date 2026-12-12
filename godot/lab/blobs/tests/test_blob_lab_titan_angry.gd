@@ -5,7 +5,9 @@ extends RefCounted
 
 const Bots := preload("res://lab/blobs/tests/titan_angry_bots.gd")
 const Factory := preload("res://lab/blobs/core/factory.gd")
+const LabScript := preload("res://lab/blobs/blob_lab.gd")
 const DT := 1.0 / 60.0
+const TEST_DIR := "user://blob_lab_test_titan_angry"
 
 func _tick(sim, ctrl := {}, n := 1) -> void:
 	for i in n:
@@ -27,6 +29,7 @@ func run(t) -> void:
 	_reset_and_bond(t)
 	_ends(t)
 	_friends(t)
+	_second_pass(t)
 	_bots(t)
 
 func _setup(t) -> void:
@@ -112,6 +115,15 @@ func _fruit(t) -> void:
 	_drop(sim, tb.pos + Vector2(0, -(tb.r + 2.0)))
 	_tick(sim, {}, 3)
 	t.eq([str(sim.bonding.fruits[0].state), ar.trampled], ["eaten", 1], "fruit: put down above half anger it is trampled")
+	var m1b := _made()
+	var s1b = m1b.sim
+	var a1b = s1b.rule("titan_angry")
+	a1b.anger = 70.0
+	s1b.rule("titan").st["pause_until"] = 1e9
+	_tick(s1b)
+	_drop(s1b, a1b.tb(s1b).pos + Vector2(0, -(a1b.tb(s1b).r + 2.0)))
+	_tick(s1b, {}, 3)
+	t.check(a1b.anger > 87.0 and a1b.anger <= 90.0, "fruit: ... and a trampled fruit makes it angrier (+20, now %.1f)" % a1b.anger)
 	t.check(ar.coach(sim).get("flash", "").contains("trampled"), "fruit: the coach line says why it was trampled")
 	# below half: it walks over (the player is far) and eats, 25 off, and does not attack while it eats
 	var m2 := _made()
@@ -167,7 +179,7 @@ func _wary_made(seed_value := 7) -> Dictionary:
 	var ar = sim.rule("titan_angry")
 	sim.rule("titan").st["pause_until"] = 1e9
 	ar.anger = 0.5
-	ar.strike_end(sim, false)
+	ar._set_angry(sim, 0.0)
 	_tick(sim)
 	m["ar"] = ar
 	m["tb"] = ar.tb(sim)
@@ -179,7 +191,7 @@ func _greet(t) -> void:
 	var ar = sim.rule("titan_angry")
 	var tb = ar.tb(sim)
 	t.check(not sim.bonding.start(tb, false), "greet: refused while it is angry (start)")
-	t.check(sim.bonding.note.contains("too angry"), "greet: it says why (%s)" % sim.bonding.note)
+	t.check(sim.bonding.note.contains("still angry"), "greet: it says why (%s)" % sim.bonding.note)
 	sim.player.pos = tb.pos + Vector2(0, -(tb.r + 3.0))
 	_tick(sim, {"click": {"pos": tb.pos, "pick": -2}}, 3)
 	t.check(sim.bonding.att.is_empty() and sim.bonding.wild_blobs().is_empty(), "greet: a click on it while angry greets nothing")
@@ -212,7 +224,7 @@ func _reset_and_bond(t) -> void:
 	_tick(sim, {"click": {"pos": sim.player.pos + Vector2(0, 0.2), "pick": -2}})
 	_tick(sim, {"mmb": true})                                                      # a spin where a dash was wanted: one miss = failed sequence
 	var ar = w.ar
-	t.eq([ar.mode, int(ar.anger), ar.resets], ["angry", 40, 1], "copy: one failed sequence: angry again at 40, one reset")
+	t.eq([ar.mode, int(ar.anger), ar.resets], ["angry", 60, 1], "copy: one failed sequence: angry again at 60, one reset")
 	t.check(w.tb.brain_id == "titan" and not w.tb.wild and not w.tb.passive and w.tb.team == "foe", "copy: it is still the titan, angry, an enemy (not walked off, not a brawler)")
 	_tick(sim, {}, 5)
 	t.eq(bc.style_id, "gift", "copy: back to stage 1-2: the fruit verbs are on again")
@@ -290,6 +302,82 @@ func _friends(t) -> void:
 		s2.clear_events()
 	var fh: int = int(s2.stats.friend_hits)
 	t.eq(fh, 0, "friends: 40 s of dodging: the friends landed no hit (they would have undone the calming)")
+
+func _second_pass(t) -> void:
+	# a: dodging and waiting have a floor at half anger
+	var m := _made()
+	var sim = m.sim
+	var ar = sim.rule("titan_angry")
+	ar.anger = 54.0
+	ar.strike_end(sim, false)
+	t.eq(int(ar.anger), 50, "floor: a dodged strike cannot take anger under 50")
+	ar.strike_end(sim, false)
+	t.eq(int(ar.anger), 50, "floor: ... however many it dodges")
+	var m2 := _made()
+	var s2 = m2.sim
+	var a2 = s2.rule("titan_angry")
+	s2.rule("titan").st["pause_until"] = 1e9
+	a2.tb(s2).pos = Vector2(0, 26)
+	s2.player.pos = Vector2(0, -10)
+	_tick(s2, {}, 60 * 120)
+	t.check(int(a2.anger) == 50, "floor: two minutes out of its reach (waiting): anger stops at 50 (%.1f)" % a2.anger)
+	# fruit takes it under
+	a2.eat = {"phase": "eat", "fruit": 0, "t": 0.0}
+	a2.eat.t = a2.f(s2, "eat_s")
+	_tick(s2)
+	t.eq(int(a2.anger), 25, "floor: only fruit takes it under 50 (-25 each)")
+	# c: it creeps back while you stand in reach below half
+	var m3 := _made()
+	var s3 = m3.sim
+	var a3 = s3.rule("titan_angry")
+	s3.rule("titan").st["pause_until"] = 1e9
+	a3.anger = 25.0
+	s3.player.pos = a3.tb(s3).pos + Vector2(0, -(a3.tb(s3).r + 8.0))
+	_tick(s3, {}, 60 * 5)
+	t.check(a3.anger > 34.0 and a3.anger < 36.0, "creep: 5 s inside its reach: +2 per second (%.1f)" % a3.anger)
+	_tick(s3, {}, 60 * 30)
+	t.check(int(a3.anger) == 50, "creep: ... up to half and no further")
+	# b: a greeting click while angry is a provocation
+	var m4 := _made()
+	var s4 = m4.sim
+	var a4 = s4.rule("titan_angry")
+	var t4 = a4.tb(s4)
+	a4.anger = 70.0
+	s4.player.pos = t4.pos + Vector2(0, -(t4.r + 6.0))
+	_tick(s4, {"click": {"pos": t4.pos, "pick": -2}})
+	t.eq([int(a4.anger), a4.provoked], [100, 1], "provoke: a greeting click while angry puts anger back to full")
+	_tick(s4, {}, 3)
+	t.check(str(s4.rule("titan").st.atk) in ["charge", "charging"], "provoke: it charges at once (%s)" % str(s4.rule("titan").st.atk))
+	t.check(a4.coach(s4).get("flash", "").contains("still angry"), "provoke: the coach says 'It is still angry'")
+	# d: ordinary creatures keep the guided first sequence; the titan does not
+	var m0 := Factory.make("melee", "biter", "ground", 3)
+	t.eq(m0.tuning.get_i("copy.guided"), 1, "copy: ordinary creatures keep the guided first sequence")
+	t.eq(m.tuning.get_i("copy.guided"), 0, "copy: the titan preset turns it off")
+	t.eq(int(m.tuning.get_f("titan_angry.fail_anger")), 60, "copy: a failed sequence sets it to 60")
+	# e: Try again only: the stronger button does nothing here
+	DirAccess.make_dir_recursive_absolute(TEST_DIR)
+	var lab = LabScript.new()
+	lab.args = "x:titan_angry"
+	Engine.get_main_loop().root.add_child(lab)
+	lab.marks.dir = TEST_DIR
+	for i in 3:
+		lab._physics_process(DT)
+		lab._process(DT)
+	lab.sim.player.hp = 0.0
+	lab.sim.player.alive = false
+	for i in 4:
+		lab._physics_process(DT)
+		lab._process(DT)
+	lab.card_button("stronger")
+	t.check(int(lab.sim.config.n_wild) == 0 and not bool(lab.sim.config.get("carry", false)), "card: Get stronger adds no calm creature in this scenario (n_wild %s, style %s)" % [str(lab.sim.config.n_wild), lab.sim.bonding.style_id])
+	var hud_card: Array = lab.view.hud.layout_card() if lab.view != null and lab.view.get("hud") != null else []
+	t.check(hud_card.is_empty() or (hud_card.size() == 1 and hud_card[0].id == "retry"), "card: only 'Try again' is offered after a loss")
+	lab.card_button("retry")
+	t.eq(lab.sim.fight.state, "on", "card: Try again restarts the fight")
+	lab.free()
+	for f in (DirAccess.open(TEST_DIR).get_files() if DirAccess.open(TEST_DIR) != null else PackedStringArray()):
+		DirAccess.remove_absolute("%s/%s" % [TEST_DIR, f])
+	DirAccess.remove_absolute(TEST_DIR)
 
 func _bots(t) -> void:
 	var f: Dictionary = Bots.run("fighter", 5, 120.0)

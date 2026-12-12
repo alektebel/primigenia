@@ -37,3 +37,29 @@ Lab: test_blob_lab_titan_angry 68 checks 0 failures (new); befriend 238/0, bonds
 - Not played by hand; every number is bot-driven. The coach layout and the greeting click on the titan were only seen in software-GL stills.
 - "Get stronger" on the loss card adds a calm creature (generic behaviour), which makes no sense here.
 - Flee = pressed against the arena wall for 2 s (my reading of "leaves the arena edge").
+
+
+## Second pass (owner: "too easy")
+
+Design changes, all in `rules/titan_angry.gd`, `data/tunables/titan_angry.json` and the card:
+- Floor: dodging and waiting cannot take anger under 50. Only fruit (-25 each, so at least two) goes lower.
+- Provocation: a greeting click on it while it is angry puts anger back to full and it charges at once (coach line "It is still angry"). A fruit put down above 50 is trampled and adds 20 (`titan_angry.trample_up`).
+- Creep: +2 per second (`titan_angry.creep_dps`) while you are inside its reach and it is not eating, below half; while wary it starts after `titan_angry.wary_grace_s` (5 s, starting value: without it the bot had no time to walk in and click, a wary titan went angry at once).
+- A failed sequence resets to 60 (`fail_anger`). Copy stays 4, 5, 6 with a 2.0 s window; the guided first sequence is off in this scenario only.
+- The loss card offers "Try again" only; the "stronger" button is a plain retry here.
+
+Bot table, 20 seeds (100-119), cap 300 s, round 1 (no second tuning round needed):
+
+| | alone | | | two friends | | |
+|---|---|---|---|---|---|---|
+| bot | bonded | dead | bond s | bonded | dead | bond s |
+| patient | 95 % | 5 % | median ~130 (95-177) | 85 % | 15 % | median ~130 (114-258) |
+| greedy | 0 % | 100 % | - | 0 % | 100 % | - |
+| fighter | 0 % | 100 % | - | 0 % (35 % kill it) | 65 % | - |
+| idle | 0 % | 0 % (it ran off at ~34 s: shoved to the wall, "You ran off") | - | 0 % | 0 % | - |
+
+Targets: patient >= 70 % in 120-240 s met (a few bonds at 95-118 s are under 120); greedy <= 10 % met; fighter and idle never met. Patient deaths are strike hits while it carries fruit in reach.
+
+Assertions changed in `test_blob_lab_titan_angry.gd`: fail reset 40 -> 60; greet refusal text now "still angry" (it provokes); trample boundary is `> half`, not `>=`; two direct `strike_end` calls that drove anger to 0 became `_set_angry(0)`. New `_second_pass` suite (floor, creep, provocation, trample +20, guided off, Try again only). Bot `_feed` uses `<=` half.
+
+Curated check: `test_curated.gd` alone on baseline `eb2bf0d2` (scratch worktree, removed): 61 checks, 0 failures. On this branch the full devtools run is now 6546 checks, 0 failures; the 20 hash mismatches seen earlier did not recur, so I cannot say what caused them (unverified; the earlier runs were made while a rebuild or other runs may have been going).

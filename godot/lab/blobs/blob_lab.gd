@@ -386,7 +386,7 @@ func apply_experience(id: String, rules_only: bool) -> void:
 ## A button of the result panel: "retry" restarts the fight, "stronger" sends you to get stronger.
 func card_button(id: String) -> void:
 	note_input()
-	if id == "stronger":
+	if id == "stronger" and sim.scenario_id != "titan_angry":
 		get_stronger()
 	else:
 		sim.reset_fight()

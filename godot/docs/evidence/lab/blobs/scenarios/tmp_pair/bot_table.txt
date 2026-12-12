@@ -1,7 +1,0 @@
-experience   bot              win%    secs dmg taken dmg given   >120s med surv
-pair         pointer_mash       55    20.1       198       267       0     20.3
-pair         pointer_careful   100    22.2        73       321       0     21.7
-pair         idle                0    37.5       231         0       0     36.8
-pair         pointer_opening   100    25.6        91       319       0     25.9
-
-pair flags: none

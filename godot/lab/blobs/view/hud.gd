@@ -278,6 +278,8 @@ func layout_card() -> Array:
 	var x := 12.0
 	var y := 262.0
 	var ids: Array = [["retry", "Retry  (R)"], ["stronger", "Get stronger"]] if sim.fight.state == "lost" else [["retry", "Again  (R)"]]
+	if sim.fight.state == "lost" and sim.scenario_id == "titan_angry":                  # a calm creature would not help here: try again only
+		ids = [["retry", "Try again  (R)"]]
 	for i in ids.size():
 		var bw := 250.0 if ids.size() == 2 else 200.0
 		out.append({"id": ids[i][0], "text": ids[i][1], "rect": Rect2(x + 20.0 + float(i) * (bw + 20.0), y + 128.0, bw, 40.0)})

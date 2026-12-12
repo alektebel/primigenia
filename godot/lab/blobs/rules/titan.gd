@@ -179,6 +179,9 @@ func _begin(sim, t, tg) -> void:
 	if opts.is_empty():
 		opts = ["stomp"]
 	var pick: String = opts[sim.rng.randi() % opts.size()]
+	if str(st.get("force", "")) != "":                                                   # the angry titan was provoked: it charges at once
+		pick = str(st.force)
+		st["force"] = ""
 	if pick == str(st.last) and opts.size() > 1:
 		pick = opts[(opts.find(pick) + 1 + sim.rng.randi() % (opts.size() - 1)) % opts.size()] if false else opts[sim.rng.randi() % opts.size()]
 	var u: Vector2 = (tg.pos - t.pos).normalized() if tg.pos.distance_to(t.pos) > 0.01 else t.fwd()

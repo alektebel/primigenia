@@ -6,6 +6,9 @@ extends "res://lab/blobs/core/rule_base.gd"
 ##                      titan_angry.back_off_m: it walks over and eats (titan_angry.eat_s, no attacks), anger -titan_angry.fruit_dmg. Above that anger the fruit is trampled.
 ##   3 greet it         at anger 0 it is wary (yellow ring, passive, no attacks): a left click on it starts copy with long sequences (copy.len_start .. copy.max_len, window copy.window_s,
 ##                      copy.miss_limit 1). One failed sequence: angry again at titan_angry.fail_anger. All sequences done: it is a friend.
+## Second pass (owner, 2026-12-12, "very hard to befriend"): dodging and waiting cannot take anger under fruit_below (only fruit can); a greeting click while it is angry is a provocation (anger full,
+## it charges at once); a fruit put down above half anger is trampled and costs trample_up; below half (and while wary, outside a greeting) anger creeps back creep_dps per second while you
+## are inside its reach and it is not eating; a failed sequence sets it to fail_anger (60).
 ## Friends (the variant) hold back (friend_hold): they only fight in the titan_angry.hold_s seconds after YOU last hit it, so they do not undo the calming.
 ## The bonding style is gift in stages 1-2 (fruit, picking up) and copy in stage 3; this rule switches it. The titan blob is `wild` and `passive` only while it is wary (so the bond layer
 ## sees it as a creature to greet and the pointer cannot attack it); its strikes live in rules/titan.gd (this rule listens to strike_end).
@@ -26,6 +29,8 @@ var flash_t := 0.0
 var edge_t := 0.0
 var fled := false
 var wary_since := -1.0
+var last_provoke_t := -99.0
+var provoked := 0
 
 func title() -> String:
 	return "titan_angry: tire it, feed it, then greet it"
@@ -47,6 +52,8 @@ func reset(sim) -> void:
 	edge_t = 0.0
 	fled = false
 	wary_since = -1.0
+	last_provoke_t = -99.0
+	provoked = 0
 	var t = tb(sim)
 	if t != null:
 		_mood(sim, t)
@@ -62,7 +69,7 @@ func tb(sim):
 	return r.tbody(sim) if r != null else null
 
 func counters() -> Dictionary:
-	return {"anger": int(round(anger)), "angry_mode": mode, "fruit_used": fruit_used, "anger_resets": resets, "strikes_dodged": dodged, "strikes_landed": landed, "fruit_trampled": trampled,
+	return {"anger": int(round(anger)), "angry_mode": mode, "fruit_used": fruit_used, "anger_resets": resets, "strikes_dodged": dodged, "strikes_landed": landed, "fruit_trampled": trampled, "provoked": provoked,
 			"bonded": 1 if mode == "bonded" else 0, "killed": 1 if killed else 0, "fled": 1 if fled else 0}
 
 func say(text: String) -> void:
@@ -84,8 +91,10 @@ func _mood(sim, t) -> void:
 	if r != null:
 		r.st["hold"] = mode != "angry" or not eat.is_empty()
 
-func _set_angry(sim, value: float, why := "") -> void:
+func _set_angry(sim, value: float, why := "", floor_v := -1.0) -> void:
 	var t = tb(sim)
+	if floor_v >= 0.0:
+		value = maxf(value, minf(anger, floor_v))                  # dodging and waiting only bring it down to floor_v (never below where it already is)
 	anger = clampf(value, 0.0, f(sim, "start"))
 	if mode == "wary" and anger > 0.0 and t != null:
 		mode = "angry"
@@ -116,7 +125,7 @@ func strike_end(sim, hit: bool) -> void:
 		landed += 1
 		return
 	dodged += 1
-	_set_angry(sim, anger - f(sim, "miss_dmg"))
+	_set_angry(sim, anger - f(sim, "miss_dmg"), "", half(sim))
 
 func on_hit(sim, att, d, _dmg: float, _m: Dictionary) -> void:
 	var r = trule(sim)
@@ -163,13 +172,31 @@ func click(sim, _c: Dictionary, dn) -> bool:
 		sim.events.append({"type": "sound", "lane": -4, "who": "you"})
 		return true
 	if mode == "angry" and d <= t.r + 0.8 and bc.carried < 0:
-		bc.pop(t, "too angry to greet")
+		provoke(sim)
 	return false
+
+## A greeting click (or J) while it is angry reads as a provocation: anger full, and it charges at once.
+func provoke(sim) -> void:
+	var t = tb(sim)
+	var r = trule(sim)
+	if t == null or r == null or mode != "angry" or sim.time - last_provoke_t < 2.0:
+		return
+	last_provoke_t = sim.time
+	provoked += 1
+	eat = {}
+	anger = f(sim, "start")
+	r.st["pause_until"] = sim.time
+	r.st["recover_until"] = sim.time
+	r.st["force"] = "charge"
+	_mood(sim, t)
+	sim.bonding.pop(t, "It is still angry")
+	say("It is still angry: it took your greeting as a challenge")
 
 func bond_refuse(sim, w) -> String:
 	var t = tb(sim)
 	if t != null and w == t and mode == "angry":
-		return "It is too angry to greet: tire it out first"
+		provoke(sim)
+		return "It is still angry"
 	return ""
 
 func bond_end(sim, w, kind: String, why: String, out: Dictionary) -> bool:
@@ -231,8 +258,12 @@ func step(sim, dt: float) -> void:
 		if p0 != null and p0.alive and sim.time - last_hit_t >= f(sim, "hold_s") and eat.is_empty():
 			var gap: float = p0.pos.distance_to(t.pos) - t.r
 			if gap > f(sim, "reach_m"):
-				_set_angry(sim, anger - f(sim, "calm_dps") * dt)
+				_set_angry(sim, anger - f(sim, "calm_dps") * dt, "", half(sim))
 		_fruit_step(sim, t, dt)
+		if anger <= half(sim) and eat.is_empty() and p0 != null and p0.alive and p0.pos.distance_to(t.pos) - t.r <= f(sim, "reach_m"):
+			anger = minf(anger + f(sim, "creep_dps") * dt, half(sim))        # it calms down only while you keep feeding it: standing in reach lets it simmer again
+	elif mode == "wary" and sim.time - wary_since > f(sim, "wary_grace_s") and bc.att.is_empty() and bc.greet < 0 and p0 != null and p0.alive and p0.pos.distance_to(t.pos) - t.r <= f(sim, "reach_m"):
+		_set_angry(sim, anger + f(sim, "creep_dps") * dt, "You waited too long in its reach: it is angry again")
 	_mood(sim, t)
 
 func _fruit_step(sim, t, dt: float) -> void:
@@ -242,11 +273,12 @@ func _fruit_step(sim, t, dt: float) -> void:
 		if i < 0 or mode != "angry":
 			return
 		var fr: Dictionary = bc.fruits[i]
-		if anger >= half(sim):
+		if anger > half(sim):
 			fr.state = "eaten"
 			fr.t = 0.0
 			trampled += 1
-			say("It trampled the fruit: it is too angry to eat (its anger must be under %d, now %d)" % [int(half(sim)), int(anger)])
+			_set_angry(sim, anger + f(sim, "trample_up"))
+			say("It trampled the fruit and got angrier: it is too angry to eat (anger must be %d or less, now %d)" % [int(half(sim)), int(anger)])
 			bc.pop(t, "trampled it")
 			return
 		if sim.player.pos.distance_to(fr.pos) >= sim.tuning.get_f("gift.back_off_m"):
@@ -320,10 +352,10 @@ func coach(sim) -> Dictionary:
 				c["line"] = "3  Copy what it does, in order. One mistake and it is angry again."
 				c["sub"] = "Watch the whole sequence, then repeat it with the mouse (see HOW TO ANSWER)."
 		_:
-			if anger >= half(sim):
+			if anger > half(sim):
 				c["title"] = "Tire it out"
 				c["line"] = "1  It is furious. Do not hit it: dodge its strikes. Each one that misses tires it."
-				c["sub"] = "Anger %d. Staying out of its reach tires it slowly. Under %d it will notice fruit." % [int(anger), int(half(sim))]
+				c["sub"] = "Anger %d. Staying out of its reach tires it slowly. Dodging only takes it to %d: after that it needs fruit." % [int(anger), int(half(sim))]
 			else:
 				c["step"] = 2
 				c["title"] = "Feed it"
@@ -352,7 +384,7 @@ func blob_hud(h, sim, b, sp: Vector2) -> void:
 	var r := Rect2(sp.x - w * 0.5, sp.y - 46.0, w, 14.0)
 	h.draw_rect(r, Color(0, 0, 0, 0.8))
 	var k: float = clampf(anger / maxf(f(sim, "start"), 1.0), 0.0, 1.0)
-	h.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2((w - 2.0) * k, r.size.y - 2.0)), Color(1.0, 0.3, 0.2) if anger >= half(sim) else (Color(1.0, 0.75, 0.25) if anger > 0.0 else Color(0.5, 0.9, 0.5)))
+	h.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2((w - 2.0) * k, r.size.y - 2.0)), Color(1.0, 0.3, 0.2) if anger > half(sim) else (Color(1.0, 0.75, 0.25) if anger > 0.0 else Color(0.5, 0.9, 0.5)))
 	var hx: float = r.position.x + w * half(sim) / maxf(f(sim, "start"), 1.0)
 	h.draw_line(Vector2(hx, r.position.y - 3), Vector2(hx, r.end.y + 3), Color(1, 1, 1), 2.0)
 	h._text(Vector2(r.position.x, r.position.y - 6), "ANGER %d" % int(anger) if mode == "angry" else ("WARY" if mode == "wary" else "FRIEND"), Color(1.0, 0.85, 0.8), 14)
@@ -382,7 +414,7 @@ func words(sim, card: Dictionary) -> Dictionary:
 		return {"lead": "You killed it", "reason": "It is dead, not a friend: you beat it, you did not befriend it.", "kind": "kill"}
 	if fled:
 		return {"lead": "You ran off", "reason": "You left by the arena edge: it is still angry.", "kind": "flee"}
-	if anger >= half(sim):
+	if anger > half(sim):
 		return {"lead": "It was still angry", "reason": "Dodge its strikes to tire it", "kind": "angry"}
 	if mode == "angry" and resets > 0:
 		return {"lead": "It turned angry again", "reason": "Tire it out, then feed it before you greet it", "kind": "reset"}
