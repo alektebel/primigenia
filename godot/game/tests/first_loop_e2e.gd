@@ -385,7 +385,7 @@ func _pointer_fight() -> void:
 	while int(state().active) >= 0 and tick() - f0 < 900 and not lineage_over(state().parts):
 		var id := int(state().active) + 1
 		if OS.has_environment("E2E_TRACE") and tick() % 50 == 0:
-			print("   pf t%d hp %.0f foe#%d hp %.0f kept %d paused %s ts %.1f" % [tick(), float(me().hp), id, float(ent(id).hp), sui.pf.kept_target.call(), str(game.stage.paused), game.stage.timescale])
+			print("   pf t%d hp %.0f foe#%d hp %.0f kept %d paused %s ts %.1f dist %.1f foe %.1f,%.1f me %.1f,%.1f phase %s" % [tick(), float(me().hp), id, float(ent(id).hp), sui.pf.kept_target.call(), str(game.stage.paused), game.stage.timescale, dist_to(id), float(ent(id).x), float(ent(id).z), float(me().x), float(me().z), str(state().combat.fighters.map(func(f): return [int(f.world_id), int(f.phase), bool(f.alive)]))])
 		if float(me().hp) < 25.0 and float(ent(id).hp) > 10.0:
 			sui._send({"verb": 6}, "flee")
 		else:
