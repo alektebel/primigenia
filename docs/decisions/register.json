@@ -14744,16 +14744,20 @@
   "id": "A227",
   "date": "2026-12-09",
   "title": "The alpha moves to about 2026-12-23 and the core loop comes from the blob lab",
-  "status": "active",
-  "replaced_by": [],
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A240"
+  ],
   "rules": [
    {
     "id": "A227.1",
     "text": "The alpha goes live about 2026-12-23 (two weeks from 2026-12-09; day to be confirmed by the owner); feature freeze 2026-12-19, release candidate 2026-12-21, private upload 2026-12-22.",
     "area": "process",
     "kind": "number",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A240.1"
+    ],
     "values": {
      "live": "2026-12-23",
      "freeze": "2026-12-19"
@@ -15512,6 +15516,62 @@
      "type": "owner",
      "ref": "S0",
      "note": "space design session; nothing built before the creature stage ships (A17)"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A240",
+  "date": "2026-12-16",
+  "title": "Alpha on Sunday 20 December with the pointer fight and the current song",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A240.1",
+    "text": "The alpha goes out on 2026-12-20: content closes on the 18th, packages on the 19th, private upload on the 20th after the owner's go.",
+    "area": "process",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "alpha_date": "2026-12-20"
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-8",
+     "note": ""
+    }
+   },
+   {
+    "id": "A240.2",
+    "text": "The pointer fight is on by default in the prologue; if it is not balanced by 2026-12-18 the old duel ships.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PF-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A240.3",
+    "text": "Befriending in the alpha is the song duel already in the game; copy and gift come after the alpha.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-1",
+     "note": ""
     }
    }
   ]

@@ -1,8 +1,8 @@
 # Status
 
-Updated 2026-12-11. Rewritten at the end of every session; keep it to one page. **Resume rule:** stop at 95 % of the weekly Claude quota (owner 2026-11-28) and resume from this file. Codex (separate subscription) carries work when Claude quota is low; it can't commit, so Claude commits its work.
+Updated 2026-12-16. Rewritten at the end of every session; keep it to one page. **Resume rule:** stop at 95 % of the weekly Claude quota (owner 2026-11-28) and resume from this file. Codex (separate subscription) carries work when Claude quota is low; it can't commit, so Claude commits its work.
 
-**Deadline: alpha on itch.io about 2026-12-23 (A227; my reading of the owner's "two weeks"). Dated plan: first section of `docs/plans/alpha.md`. Freeze 19 Dec, release candidate 21, private upload 22. Fight pick was due 12 Dec, bond pick 14 Dec.**
+**Deadline: alpha on Sunday 2026-12-20 (A240). Dated plan: first section of `docs/plans/alpha.md`. `game/pointer-3` (with `sim/first-loop-5`) merged to main 2026-12-16, owner OK. Running: ALPHA-1 `game/alpha-fight`, ALPHA-2 `game/alpha-release`. Finished and waiting: `lab/blobs` 3abb7cbe, `art/fossils` 58cbd3d7 (FOS-1), `tools/movement-label`. Keep agent use low. Sections below that still call first-loop-5 or pointer-3 unmerged are older.**
 
 ## Main (`claude/v0.1-restore`)
 - DESIGN up to **A231**; register 231 decisions, 795 rules (`python3 tools/decisions/check.py holds|coverage|check`).

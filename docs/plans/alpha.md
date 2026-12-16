@@ -1,6 +1,17 @@
 # Alpha plan
 
-## Ship plan to about 2026-12-23 (owner 2026-12-09, A227; this section wins over everything below)
+## Ship plan to Sunday 2026-12-20 (owner 2026-12-16, A240; this section wins over everything below)
+**Ships:** the valley prologue with the pointer fight (old duel if it is not balanced by Friday), the song duel the game already has, an end card, Linux and Windows builds (Windows marked untested unless someone runs it). **Out:** copy, gift, new song, angry titan, sound organs.
+
+| Day | Work | Owner |
+|---|---|---|
+| Wed 16 | `game/pointer-3` merged to main; ALPHA-1 pointer fight on in the prologue, bots and bands; ALPHA-2 release clean-up | play the calm raid |
+| Thu 17 | review and merge both; first package | play the prologue start to end |
+| Fri 18 | fixes from that play; **content closed**; go / no-go on the pointer fight | say if it is fun |
+| Sat 19 | release packages, frame rate, page text, licence and AI-use notes | second play, with the package; Windows tester |
+| Sun 20 | private upload, download and test | go to upload |
+
+## Ship plan to about 2026-12-23 (owner 2026-12-09, A227; replaced by A240)
 **Ships:** the valley prologue with a goal and an end card; one fight style and one bonding style picked in the blob lab (A226), built in C (bite only); Linux and Windows builds; tester notes.
 **Rule:** the core loop is minimally playable first. Polish, extra attacks, movement modes and looks come after.
 An Opus review (2026-12-09) found the old plan needed about 12 agent-days of game code in 6 days and that only song-world had reached main since 30 Nov; the dates below assume at most 2 game-code tasks land per day.
