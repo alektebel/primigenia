@@ -123,6 +123,7 @@ const TABLE := {
 	"leg_size_large": ["large", "grande"],
 	"creator": ["Creator", "Creador"],
 	"continue": ["Continue", "Continuar"],
+	"save_old": ["This save is from an older version. Start a new game.", "Esta partida es de una versión anterior. Empieza una partida nueva."],
 	"quit": ["Quit", "Salir"],
 	"loading_island": ["Preparing the island", "Preparando la isla"],
 	# menu

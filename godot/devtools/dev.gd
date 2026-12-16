@@ -61,7 +61,26 @@ var questions: CanvasLayer    # owner question cards and the pause-menu list
 var sites                     # Sites for the running island (built when it is ready)
 var console: CanvasLayer     # console.console.registry is the command registry (also used by the agent socket)
 
+## Command-line flags a release build still honours after "--" (A240, ALPHA-2); every other flag is dropped.
+const RELEASE_ARGS := ["--ship-check", "--menu", "--classic-menu", "--pointer", "--grey"]
+
+## The user args of this run. In a release export only RELEASE_ARGS survive: --dev, --fast, --arena, --blob-lab,
+## --play, --agent, --scenario, --cell, --zoo-case, --genome and the rest are ignored. Editor and debug runs see all of them.
+static func user_args(debug_build: bool = OS.is_debug_build(), args: PackedStringArray = OS.get_cmdline_user_args()) -> PackedStringArray:
+	if debug_build:
+		return args
+	var out := PackedStringArray()
+	for a in args:
+		if a in RELEASE_ARGS:
+			out.append(a)
+	return out
+
+## The player note key (N, Ctrl+N) works in every build; it is the tester's feedback path. Nothing else does in release.
+var notes_on := false
+
 static func compute_enabled(args: PackedStringArray, debug_build: bool) -> bool:
+	if not debug_build:
+		return false      # a release export: no dev tool, not even with --dev
 	if "--no-dev" in args:
 		return false
 	if "--dev" in args:
@@ -70,12 +89,17 @@ static func compute_enabled(args: PackedStringArray, debug_build: bool) -> bool:
 
 func _ready() -> void:
 	enabled = compute_enabled(OS.get_cmdline_user_args(), OS.is_debug_build())
+	notes_on = true
 	loop = LoopRecorder.new()
 	loop.name = "LoopRecorder"
 	add_child(loop)
 	legend = Legend.new()
 	legend.name = "Legend"
 	add_child(legend)
+	if not enabled:
+		note_card = NoteCard.new()      # release: the player note key only
+		note_card.name = "NoteCard"
+		add_child(note_card)
 	if enabled:
 		Feedback.install_logger()
 		feedback = Feedback.new()

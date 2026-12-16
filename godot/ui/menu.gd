@@ -75,7 +75,7 @@ func _build_rows() -> void:
 func _page_rows(which: String) -> Array:
 	if which == "camera":
 		return _camera_rows()
-	return [
+	var out := [
 		{"key": "language", "label": "language", "kind": "choice", "options": ["english", "spanish"]},
 		{"key": "ui_scale", "label": "size_signs", "kind": "slider", "min": 0.85, "max": 1.5},
 		{"key": "names_always", "label": "names_signs", "kind": "choice", "options": ["on_hover", "always"]},
@@ -92,6 +92,9 @@ func _page_rows(which: String) -> Array:
 		{"key": "mute", "label": "mute", "kind": "choice", "options": ["off", "on"]},
 		{"key": "show_hints", "label": "show_hints", "kind": "action"},
 	]
+	if not OS.is_debug_build():
+		out = out.filter(func(r): return r.key != "edit_anywhere")   # release: the creature is edited at the nest (A240)
+	return out
 
 ## The camera page (briefs/camera-free.md): follow, the sliders (live: the island applies Game.settings every frame), the views.
 func _camera_rows() -> Array:
@@ -161,7 +164,7 @@ func value_of(key: String) -> Variant:
 	if key.begins_with("camera/"):
 		var d: Variant = CameraSettings.defaults()[key]
 		return _game_settings().get(key, d)
-	return _game_settings().get(key, (key == "edit_anywhere") if key != "ui_scale" else 1.0)
+	return _game_settings().get(key, false if key != "ui_scale" else 1.0)
 
 func choice_index(row: Dictionary) -> int:
 	var v: Variant = value_of(row.key)
