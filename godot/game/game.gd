@@ -15,6 +15,8 @@ const TerrainCache := preload("res://game/island/terrain_cache.gd")
 const TestIsolation := preload("res://devtools/test_isolation.gd")
 ## The one version string: the main menu shows it; tools/ship presets carry the same text.
 const VERSION := "0.1.0-alpha"
+## Where testers send notes online. Empty until the owner gives one: then the pause menu shows no link.
+const FEEDBACK_URL := ""
 static var SETTINGS_PATH := TestIsolation.user("settings.cfg")
 
 # controls/strafe_latch: WASD is relative to the camera as it was when the keys changed (a held S or A runs

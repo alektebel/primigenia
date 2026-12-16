@@ -135,6 +135,8 @@ const TABLE := {
 	"settings": ["Settings", "Ajustes"],
 	"keys": ["Keys", "Teclas"],
 	"questions": ["Questions", "Preguntas"],
+	"notes_folder": ["Open notes folder", "Abrir la carpeta de notas"],
+	"note_how": ["Press N at any moment to leave a note; it is saved in the notes folder.", "Pulsa N en cualquier momento para dejar una nota; se guarda en la carpeta de notas."],
 	"save": ["Save", "Guardar"],
 	"load": ["Load", "Cargar"],
 	"main_menu": ["Main menu", "Menú principal"],
