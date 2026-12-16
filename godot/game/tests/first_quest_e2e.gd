@@ -407,6 +407,28 @@ func _pbite(id: int) -> void:
 	sui.pf.foe_id = id
 	sui.pf.left_release()
 
+## Careful play: dash sideways out of a wind-up that has the player in its wedge (the pointer fight's answer to a lunge). DASH needs a heading, so it goes as an order, not a click.
+var _dashed_tick := -1
+func _dash_out() -> void:
+	var fs: Array = state().get("combat", {}).get("fighters", [])
+	var mine := {}
+	for f in fs:
+		if int(f.get("world_id", -1)) == 0:
+			mine = f
+	if mine.is_empty() or int(mine.get("charges", 0)) <= 0 or _dashed_tick == tick():
+		return
+	for f in fs:
+		if int(f.get("team", 0)) != 1 or not bool(f.get("alive", false)) or not bool(f.get("in_wedge", false)) or int(f.get("phase", 0)) != 1:
+			continue
+		var dx := float(me().x) - float(f.x)
+		var dz := float(me().z) - float(f.z)
+		var l := sqrt(dx * dx + dz * dz)
+		if l < 0.01:
+			continue
+		_dashed_tick = tick()
+		sui.pointer_orders([{"verb": 25, "hx": int(-dz / l * 32767.0), "hz": int(dx / l * 32767.0), "dir": 0}], "e2e dash")
+		return
+
 func _fight_out(t0: int) -> void:
 	var f0 := tick()
 	while int(state().active) >= 0 and tick() - f0 < 900:
@@ -484,22 +506,40 @@ func _duel() -> void:
 	if not check(target > 0, "Garfio lives in the valley"):
 		return _finish()
 	var hp0 := float(me().hp)
-	_key(KEY_F)
-	sui.lock_target(target)
 	var p0 := tick()
-	await until(func(): return int(state().active) >= 0 or tick() - p0 > 2500 or bool(ent(target).dead), 40000)
+	if game.pointer_mode:
+		# a click only claims a foe in sight: walk up to 12 m first (the player's hands), then click it
+		await until(func():
+			island.player_input.set_destination(Vector2(float(ent(target).x), float(ent(target).z)))
+			return dist_to(target) < 12.0 or tick() - p0 > 2500, 40000)
+		island.player_input.clear_destination()
+		_pbite(target)
+	else:
+		_key(KEY_F)
+		sui.lock_target(target)
+	await until(func():
+		if OS.has_environment("E2E_TRACE") and tick() % 10 == 0:
+			print("   w t%d active %d dist %.1f order %d foe hp %.0f" % [tick(), int(state().active), dist_to(target), int(state().order.verb), float(ent(target).hp)])
+		return int(state().active) >= 0 or tick() - p0 > 2500 or bool(ent(target).dead), 40000)
 	var f0 := tick()
 	while tick() - f0 < 1200 and (int(state().active) >= 0 or tick() - f0 < 20):
 		if int(state().active) >= 0:
+			if OS.has_environment("E2E_TRACE"):
+				print("   t%d active %d hp %.0f foe %.0f kept %d" % [tick(), int(state().active), float(me().hp), float(ent(target).hp), sui.pf.kept_target.call()])
 			if sui.selected_id != int(state().active) + 1:
 				sui.select_id(int(state().active) + 1)
 			if ui.mode != &"attack":
 				ui.set_mode(&"attack")
-			var slot := _pick_slot()
-			if slot >= 0:
-				ui._press(slot)
+			if game.pointer_mode:
+				_pbite(int(state().active) + 1)
+				_dash_out()
+			else:
+				var slot := _pick_slot()
+				if slot >= 0:
+					ui._press(slot)
 		await frames(6)
 	var won := bool(ent(target).dead)
+	print("   duel end: outcome %d active %d player hp %.0f dead %s" % [int(state().outcome), int(state().active), float(me().hp), str(me().get("dead", false))])
 	print("duel seed=%d result=%s hp_start=%.0f hp_end=%.0f garfio_hp=%.0f ticks=%d" % [seed_n, "win" if won else "loss", hp0, float(me().hp), float(ent(target).hp), tick() - f0])
 	check(true, "the duel ended")
 	_finish()
