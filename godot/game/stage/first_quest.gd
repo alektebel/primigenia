@@ -138,7 +138,9 @@ func _complete(id: String, state: Dictionary) -> void:
 	if quest.finished():
 		_pending.append(Strings.t("quest_done_whisper"))
 		if str(quest.chain.id) == "first":
-			get_tree().create_timer(END_CARD_DELAY).timeout.connect(func() -> void: ui.end_card.show_card())    # after the last whisper (A240)
+			get_tree().create_timer(END_CARD_DELAY).timeout.connect(func() -> void:
+				if is_instance_valid(self) and is_inside_tree() and is_instance_valid(ui):
+					ui.end_card.show_card())    # after the last whisper (A240)
 	ui.show_moment(Strings.t("quest_task_done", [quest.text_of(step.title, lang)]), "journal")
 	task_done.emit(id)
 	Game.loop_event.emit("quest_done:" + id, {})
