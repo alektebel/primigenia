@@ -38,7 +38,9 @@ func _run() -> void:
 	game.settings.merge({"seed": seed_n, "first_loop": true, "island": loop_island, "grass": 0,
 		"wild": true, "herds": true, "secrets": false, "quality": "low", "onboarding": 0x1ff}, true)
 	for arg in OS.get_cmdline_user_args():
-		if arg == "spawn-only":
+		if arg == "faceoff":      # ALPHA-1: the old duel fight (the default is the pointer fight, Game.POINTER_DEFAULT); keeps the fallback proven
+			game.pointer_mode = false
+		elif arg == "spawn-only":
 			spawn_only = true
 		elif arg == "capture-long-fight":
 			capture_long_fight = true
@@ -165,8 +167,11 @@ func _loop_raid() -> void:
 		game.world_ticked.disconnect(on_raid)
 		return
 	sui.select_id(scout[0])
-	ui.set_mode(&"attack")
-	ui._press(0)
+	if game.pointer_mode:
+		_pbite(scout[0])          # pointer fight: click the foe = LOCK + repeating ATTACK
+	else:
+		ui.set_mode(&"attack")
+		ui._press(0)
 	await until(func(): return int(state().active) >= 0, 100)
 	if int(state().active) >= 0:
 		loop_fight = tick()
@@ -321,6 +326,8 @@ static func fight_verb(player: Dictionary, foe: Dictionary) -> int:
 ## Like first_quest_e2e's `_fight_out`, but a player out of breath stops pressing (any press spends or restarts the regen delay: two exhausted
 ## fighters that keep pressing stand 17 m apart for 5000 ticks) and lets the stamina come back before the next bite.
 func _fight_catching_breath() -> void:
+	if game.pointer_mode:
+		return await _pointer_fight()
 	var f0 := tick()
 	game.stage.timescale = minf(TIMESCALE, 4.0)
 	sui._pending_attack = null
@@ -368,6 +375,47 @@ func _fight_catching_breath() -> void:
 			ui._press(0)
 		await frames(1)
 
+	game.stage.timescale = TIMESCALE
+
+## Pointer fight (A232): the careful player. Click the foe (the kept target then bites by itself), dash sideways out of a wind-up that has the player in its wedge, flee under 25 hp.
+func _pbite(id: int) -> void:
+	if int(state().active) >= 0 and sui.pf.kept_target.call() == id:
+		return
+	sui.pf.foe_id = id
+	sui.pf.left_release()
+
+var _dashed_tick := -1
+func _dash_out() -> void:
+	var fs: Array = state().get("combat", {}).get("fighters", [])
+	var mine := {}
+	for f in fs:
+		if int(f.get("world_id", -1)) == 0:
+			mine = f
+	if mine.is_empty() or int(mine.get("charges", 0)) <= 0 or _dashed_tick == tick():
+		return
+	for f in fs:
+		if int(f.get("team", 0)) != 1 or not bool(f.get("alive", false)) or not bool(f.get("in_wedge", false)) or int(f.get("phase", 0)) != 1:
+			continue
+		var dx := float(me().x) - float(f.x)
+		var dz := float(me().z) - float(f.z)
+		var l := sqrt(dx * dx + dz * dz)
+		if l < 0.01:
+			continue
+		_dashed_tick = tick()
+		sui.pointer_orders([{"verb": 25, "hx": int(-dz / l * 32767.0), "hz": int(dx / l * 32767.0), "dir": 0}], "e2e dash")
+		return
+
+func _pointer_fight() -> void:
+	var f0 := tick()
+	game.stage.timescale = minf(TIMESCALE, 4.0)
+	while int(state().active) >= 0 and tick() - f0 < 900 and not lineage_over(state().parts):
+		var id := int(state().active) + 1
+		if float(me().hp) < 25.0 and float(ent(id).hp) > 10.0:
+			sui._send({"verb": 6}, "flee")
+		else:
+			_pbite(id)
+			_dash_out()
+		await frames(1)
 	game.stage.timescale = TIMESCALE
 
 func _fight_out(_start: int) -> void:
