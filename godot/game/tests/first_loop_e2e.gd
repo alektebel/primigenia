@@ -381,9 +381,11 @@ func _fight_catching_breath() -> void:
 ## Pointer fight (A232): the careful player (`_pbite`, `_dash_out` come from first_quest_e2e). Click the foe, dash out of a wedge, flee under 25 hp.
 func _pointer_fight() -> void:
 	var f0 := tick()
-	game.stage.timescale = minf(TIMESCALE, 4.0)
+	game.stage.timescale = minf(TIMESCALE, 8.0)
 	while int(state().active) >= 0 and tick() - f0 < 900 and not lineage_over(state().parts):
 		var id := int(state().active) + 1
+		if OS.has_environment("E2E_TRACE") and tick() % 50 == 0:
+			print("   pf t%d hp %.0f foe#%d hp %.0f kept %d paused %s ts %.1f" % [tick(), float(me().hp), id, float(ent(id).hp), sui.pf.kept_target.call(), str(game.stage.paused), game.stage.timescale])
 		if float(me().hp) < 25.0 and float(ent(id).hp) > 10.0:
 			sui._send({"verb": 6}, "flee")
 		else:
