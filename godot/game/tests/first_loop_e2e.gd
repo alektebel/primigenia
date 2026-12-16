@@ -327,7 +327,8 @@ static func fight_verb(player: Dictionary, foe: Dictionary) -> int:
 ## fighters that keep pressing stand 17 m apart for 5000 ticks) and lets the stamina come back before the next bite.
 func _fight_catching_breath() -> void:
 	if game.pointer_mode:
-		return await _pointer_fight()
+		await _pointer_fight()
+		return
 	var f0 := tick()
 	game.stage.timescale = minf(TIMESCALE, 4.0)
 	sui._pending_attack = null
@@ -377,34 +378,7 @@ func _fight_catching_breath() -> void:
 
 	game.stage.timescale = TIMESCALE
 
-## Pointer fight (A232): the careful player. Click the foe (the kept target then bites by itself), dash sideways out of a wind-up that has the player in its wedge, flee under 25 hp.
-func _pbite(id: int) -> void:
-	if int(state().active) >= 0 and sui.pf.kept_target.call() == id:
-		return
-	sui.pf.foe_id = id
-	sui.pf.left_release()
-
-var _dashed_tick := -1
-func _dash_out() -> void:
-	var fs: Array = state().get("combat", {}).get("fighters", [])
-	var mine := {}
-	for f in fs:
-		if int(f.get("world_id", -1)) == 0:
-			mine = f
-	if mine.is_empty() or int(mine.get("charges", 0)) <= 0 or _dashed_tick == tick():
-		return
-	for f in fs:
-		if int(f.get("team", 0)) != 1 or not bool(f.get("alive", false)) or not bool(f.get("in_wedge", false)) or int(f.get("phase", 0)) != 1:
-			continue
-		var dx := float(me().x) - float(f.x)
-		var dz := float(me().z) - float(f.z)
-		var l := sqrt(dx * dx + dz * dz)
-		if l < 0.01:
-			continue
-		_dashed_tick = tick()
-		sui.pointer_orders([{"verb": 25, "hx": int(-dz / l * 32767.0), "hz": int(dx / l * 32767.0), "dir": 0}], "e2e dash")
-		return
-
+## Pointer fight (A232): the careful player (`_pbite`, `_dash_out` come from first_quest_e2e). Click the foe, dash out of a wedge, flee under 25 hp.
 func _pointer_fight() -> void:
 	var f0 := tick()
 	game.stage.timescale = minf(TIMESCALE, 4.0)
