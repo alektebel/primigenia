@@ -59,6 +59,9 @@ func _ready() -> void:
 	keep_button = _button(row, "end_keep", keep)
 	_texts()
 
+func _game() -> Node:
+	return get_node("/root/Game")
+
 func _label(text: String, size: int, color: Color) -> Label:
 	var l := Label.new()
 	l.text = text
@@ -94,7 +97,7 @@ func show_card() -> void:
 	_texts()
 	open = true
 	visible = true
-	Game.modal_open = true
+	_game().modal_open = true
 	if _tween != null:
 		_tween.kill()
 	if Style.reduced_motion():
@@ -110,7 +113,7 @@ func keep() -> void:
 		return
 	open = false
 	visible = false
-	Game.modal_open = false
+	_game().modal_open = false
 	keep_playing.emit()
 
 ## Esc or Enter with the card open keeps playing (a key press: no animation).

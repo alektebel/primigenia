@@ -458,8 +458,9 @@ func _draw() -> void:
 			Style.text(self, Style.font_italic(), Vector2(Style.u(KEY_X + 34.0), y), Strings.t("at_nest"), Style.u(14.0), Color(Palette.FOG, _alpha * 0.8))
 	var hy := list_y(ITEMS.size() - 1) + Style.u(30.0)
 	Style.text(self, Style.font_italic(), Vector2(Style.u(LIST_X), hy), Strings.t("note_how"), Style.u(14.0), Color(Palette.FOG, _alpha * 0.9))
-	if Game.FEEDBACK_URL != "":
-		Style.text(self, Style.font_italic(), Vector2(Style.u(LIST_X), hy + Style.u(18.0)), Game.FEEDBACK_URL, Style.u(14.0), Color(Palette.FOG, _alpha * 0.9))
+	var url := str(get_node("/root/Game").FEEDBACK_URL)
+	if url != "":
+		Style.text(self, Style.font_italic(), Vector2(Style.u(LIST_X), hy + Style.u(18.0)), url, Style.u(14.0), Color(Palette.FOG, _alpha * 0.9))
 	if column == 1:
 		_draw_settings()
 

@@ -128,4 +128,4 @@ func run(t) -> void:
 	# Dev.compute_enabled: --dev / --no-dev override the debug-build default.
 	var Dev := load("res://devtools/dev.gd")
 	t.check(Dev.compute_enabled(PackedStringArray(), true) and not Dev.compute_enabled(PackedStringArray(), false), "dev tools follow the debug build")
-	t.check(Dev.compute_enabled(PackedStringArray(["--dev"]), true) and not Dev.compute_enabled(PackedStringArray(["--dev", "--no-dev"]), true) and not Dev.compute_enabled(PackedStringArray(["--dev"]), false), "--no-dev overrides; --dev does nothing in a release build (ALPHA-2)"
+	t.check(Dev.compute_enabled(PackedStringArray(["--dev"]), true) and not Dev.compute_enabled(PackedStringArray(["--dev", "--no-dev"]), true) and not Dev.compute_enabled(PackedStringArray(["--dev"]), false), "--no-dev overrides; --dev does nothing in a release build (ALPHA-2)")

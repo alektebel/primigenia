@@ -6,6 +6,7 @@ var MainMenu
 var Menu
 var EndCard
 var Scenario
+var CliArgs
 
 var checks := 0
 var failures := 0
@@ -26,6 +27,7 @@ func _run() -> void:
 	Menu = load("res://ui/menu.gd")
 	EndCard = load("res://ui/end_card.gd")
 	Scenario = load("res://devtools/scenario.gd")
+	CliArgs = load("res://devtools/cli_args.gd")
 	var game = root.get_node("Game")
 	# 1. free editing
 	check(not bool(game.settings.get("edit_anywhere", true)), "edit_anywhere defaults to false")
@@ -39,9 +41,9 @@ func _run() -> void:
 	check(not dev.compute_enabled(PackedStringArray(["--dev"]), false), "--dev does nothing in a release build")
 	check(dev.compute_enabled(PackedStringArray(), true), "a debug build keeps the dev tools")
 	var all := PackedStringArray(["--fast", "--arena=fight", "--blob-lab", "--play", "--agent", "--scenario=x", "--cell", "--zoo-case=a:b", "--genome=g", "--dev", "--opts=a=b", "--ship-check", "--menu"])
-	var rel: PackedStringArray = dev.user_args(false, all)
+	var rel: PackedStringArray = CliArgs.user_args(false, all)
 	check(rel == PackedStringArray(["--ship-check", "--menu"]), "release keeps only the allow-listed flags: %s" % [rel])
-	check(dev.user_args(true, all) == all, "a debug run sees every flag")
+	check(CliArgs.user_args(true, all) == all, "a debug run sees every flag")
 	var keys := 0
 	for a in ProjectSettings.get_property_list():
 		if str(a.name).begins_with("input/dev_"):

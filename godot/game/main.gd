@@ -5,12 +5,13 @@ extends Node
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
 const LoadingScene := preload("res://game/loading/loading_screen.tscn")
 const Scenario := preload("res://devtools/scenario.gd")
+const CliArgs := preload("res://devtools/cli_args.gd")
 const ShipCheck := preload("res://game/ship_check.gd")
 const StageSetup := preload("res://game/stage/stage_setup.gd")
 
 # `--scenario <name>` (or --scenario=<name>) after "--": a scenario under res://scenarios/, user://scenarios/, or a path.
 func _scenario_arg() -> String:
-	var args := Dev.user_args()
+	var args := CliArgs.user_args()
 	for i in args.size():
 		if args[i] == "--scenario" and i + 1 < args.size():
 			return args[i + 1]
@@ -19,7 +20,7 @@ func _scenario_arg() -> String:
 	return ""
 
 func _skips_menu() -> bool:
-	var args := Dev.user_args()
+	var args := CliArgs.user_args()
 	if "--menu" in args:
 		return false
 	return "--play" in args or "--fast" in args or (Dev.fast_playtest != null and Dev.fast_playtest.pending_beat != "") or "--agent" in args or not Game.pending_scenario.is_empty()
@@ -29,17 +30,17 @@ func _next() -> void:
 
 func _ready() -> void:
 	# `--ship-check` after "--": the build determinism self-check (SHIP-1), prints one SHIP_CHECK line and quits.
-	if "--ship-check" in Dev.user_args():
+	if "--ship-check" in CliArgs.user_args():
 		get_tree().quit(ShipCheck.run())
 		return
 	# `--cell` after "--": straight into the cell stage, no terrain (tests and evidence).
-	if "--cell" in Dev.user_args():
+	if "--cell" in CliArgs.user_args():
 		Game.goto_cell.call_deferred()
 		return
 	# `--pointer` after "--": pointer mode (A232) in the new game; `--arena=pointer`: the starter against one Espinodo, pointer mode on (the real island, no menu)
-	if "--pointer" in Dev.user_args():
+	if "--pointer" in CliArgs.user_args():
 		Game.pointer_mode = true
-	for a in Dev.user_args():
+	for a in CliArgs.user_args():
 		if a == "--arena=pointer" or a.begins_with("--arena=pointer:"):
 			Game.pointer_mode = true
 			Game.pointer_arena = true
@@ -53,17 +54,17 @@ func _ready() -> void:
 			Game.enter_island()
 			return
 	# `--arena=fight|song` after "--": the loop lab (devtools/arena), straight from the command line
-	for a in Dev.user_args():
+	for a in CliArgs.user_args():
 		if a.begins_with("--arena="):
 			Game.goto_arena.call_deferred(a.substr(8))
 			return
 	# `--zoo-case=<body>:<course>` after "--": live replay of one movement-eval case (devtools/zoo/motion_replay.gd)
-	for a in Dev.user_args():
+	for a in CliArgs.user_args():
 		if a.begins_with("--zoo-case="):
 			get_tree().change_scene_to_file.call_deferred("res://devtools/zoo/motion_replay.tscn")
 			return
 	var sc_name := _scenario_arg()
-	if "--fast" in Dev.user_args() and sc_name == "":
+	if "--fast" in CliArgs.user_args() and sc_name == "":
 		Game.settings.first_loop = true
 		Game.settings.island = "greybox"
 	if sc_name != "":

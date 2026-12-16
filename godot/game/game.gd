@@ -12,6 +12,7 @@ signal creature_clicked(id: int, world_pos: Vector3)
 
 const TerrainData := preload("res://game/island/terrain_data.gd")
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
+const CliArgs := preload("res://devtools/cli_args.gd")
 const TestIsolation := preload("res://devtools/test_isolation.gd")
 ## The one version string: the main menu shows it; tools/ship presets carry the same text.
 const VERSION := "0.1.0-alpha"
@@ -379,7 +380,7 @@ func player_genome() -> Dictionary:
 	var sc_genome: Dictionary = pending_scenario.get("dict", {}).get("genome", {})
 	if not sc_genome.is_empty():
 		return sc_genome
-	for arg in Dev.user_args():
+	for arg in CliArgs.user_args():
 		if arg.begins_with("--genome="):
 			var g := _read_genome(arg.substr(9))
 			if not g.is_empty():
