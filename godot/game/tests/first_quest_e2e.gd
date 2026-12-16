@@ -29,6 +29,7 @@ var sui
 var ui
 var fq
 var seed_n := 1
+var faceoff := false       # `faceoff`: pointer mode off for this run (the fallback variant)
 var duel_only := false     # `duel`: boot, fight Garfio once at full hp, print the result, quit (make godot-loop-duel)
 var wall_limit_s := 780.0  # a hang (the sim paused in an editor, a wait on ticks that never come) fails the run instead of waiting for the make timeout
 var evidence_dir := ""
@@ -90,6 +91,8 @@ func _initialize() -> void:
 			evidence_dir = a.substr(9)
 		elif a == "duel":
 			duel_only = true
+		elif a == "faceoff":      # ALPHA-1: the old face-off duel (Game.POINTER_DEFAULT is the pointer fight); proves the fallback
+			faceoff = true
 	var t_boot := Time.get_ticks_msec()
 	process_frame.connect(func():     # wall clock, not engine time: --fixed-fps runs many engine seconds per wall second
 		if float(Time.get_ticks_msec() - t_boot) / 1000.0 > wall_limit_s:
@@ -124,6 +127,8 @@ func _run() -> void:
 	game = root.get_node("Game")
 	root.size = Vector2i(1280, 720)
 	game.persist_settings = false
+	if faceoff:
+		game.pointer_mode = false
 	game.settings.first_loop = false
 	game.settings.island = "star"
 	game.settings.seed = seed_n
@@ -278,9 +283,12 @@ func _hunt() -> void:
 		var e: Dictionary = ent(target)
 		say("lock creature #%d at %.0f m" % [target, dist_to(target)])
 		# verb first, then the creature: F arms Attack, a click locks it; the stage pursues and starts the fight by itself
-		_key(KEY_F)
-		if int(state().active) < 0 and not sui.lock_target(target):
-			say("could not lock #%d" % target)
+		if game.pointer_mode:
+			_pbite(target)                   # pointer fight: click the foe = LOCK + repeating ATTACK, no verb armed
+		else:
+			_key(KEY_F)
+			if int(state().active) < 0 and not sui.lock_target(target):
+				say("could not lock #%d" % target)
 		var p0 := tick()
 		await until(func(): return int(state().active) >= 0 or bool(ent(target).dead) or tick() - p0 > 1500 or task_ticks.has("hunt"), 20000)
 		# fight until it ends
@@ -293,7 +301,10 @@ func _hunt() -> void:
 					ui.set_mode(&"attack")
 				var hp: float = float(me().hp)
 				# bite, spit when the body is spent
-				ui._press(0 if float(me().stamina) > 12.0 else 1)
+				if game.pointer_mode:
+					_pbite(int(state().active) + 1)
+				else:
+					ui._press(0 if float(me().stamina) > 12.0 else 1)
 			elif state().outcome != 0 and tick() - f0 > 30:
 				break
 			else:
@@ -388,14 +399,25 @@ func _friend() -> void:
 	await _shot("task2_friend")
 
 # Finishes a fight that was not wanted: bite until it ends or the body is weak; flee then.
+## Pointer fight: a click on the foe (LOCK when it is another foe in a fight, then ATTACK with the repeat bit). A kept target keeps biting by itself, so it is sent only
+## when the core is not already on this foe.
+func _pbite(id: int) -> void:
+	if int(state().active) >= 0 and sui.pf.kept_target.call() == id:
+		return
+	sui.pf.foe_id = id
+	sui.pf.left_release()
+
 func _fight_out(t0: int) -> void:
 	var f0 := tick()
 	while int(state().active) >= 0 and tick() - f0 < 900:
 		var id := int(state().active) + 1
 		if sui.selected_id != id:
 			sui.select_id(id)
-		ui.set_mode(&"attack")
-		ui._press(0 if float(me().stamina) > 12.0 else 1)
+		if game.pointer_mode:
+			_pbite(id)
+		else:
+			ui.set_mode(&"attack")
+			ui._press(0 if float(me().stamina) > 12.0 else 1)
 		if float(me().hp) < 25.0:
 			sui._send({"verb": 6}, "flee")
 		await frames(6)

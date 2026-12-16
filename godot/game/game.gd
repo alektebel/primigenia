@@ -330,7 +330,9 @@ func goto_zoo(morphs: Array = [], course: String = "all", run: float = 1.0) -> v
 
 ## A232 pointer mode (T3): `-- --pointer` turns it on for the new game (the default stays off, T7 flips it); `-- --arena=pointer` is the starter against one
 ## Espinodo with pointer mode on. Read once by island.gd when it builds the C setup (StageSetup.apply_pointer).
-var pointer_mode := false
+## ALPHA-1 (A240): the pointer fight is the default for a new game. ONE-LINE NO-GO: set POINTER_DEFAULT to false (the duel is back); `-- --duel` gets the duel for one launch.
+const POINTER_DEFAULT := true
+var pointer_mode := POINTER_DEFAULT
 var pointer_arena := false
 var pointer_arena_foes := 1           # `--arena=pointer:F:N`, F 1..3 foes (Espinodo, a Garfio, a second Espinodo)
 var pointer_arena_friends := 0        # N 0..2 friends, the starter's own kind, already in the pack (pointer-6b)
