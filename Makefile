@@ -1189,3 +1189,7 @@ pointer-test: $(BUILD)/pointer_test
 	nice -n 10 ./$(BUILD)/pointer_test
 $(BUILD)/pointer_test: tests/test_pointer.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+
+.PHONY: godot-alpha-release-test
+godot-alpha-release-test: godot
+	nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/alpha_release_test.gd
