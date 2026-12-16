@@ -1232,7 +1232,7 @@ static void pmk(CpStageWorld *x,int kind,int nfr,uint32_t seed){
     if(x==&w){evseen=0;memset(evc,0,sizeof evc);}
 }
 typedef struct { int win,died,ticks; float hp; } BRun;
-/* style 0 careful, 1 masher, 2 runner (win = alive and the fight over 15 s after the flight began, with the fight not won) */
+/* style 0 careful, 1 masher, 2 runner (fights 6 s then leaves), 3 runner2s (fights 2 s then leaves) (win = alive and the fight over 15 s after the flight began, with the fight not won) */
 static BRun brun(int style,int kind,int nfr,uint32_t seed){
     BRun r={0};
     pmk(&w,kind,nfr,seed);
@@ -1240,10 +1240,10 @@ static BRun brun(int style,int kind,int nfr,uint32_t seed){
     int t=0;
     for(;t<80&&w.active<0;t++)fstep(&w,t?NULL:&in);
     const uint32_t t0=w.tick;
-    if(style==2){
+    if(style>=2){const int fight_t=style==2?60:20;
         if(w.active<0){r.win=w.player.hp>0;r.hp=w.player.hp;return r;}
-        for(;w.tick<t0+60+150;){
-            CpStageInput x=w.tick<t0+60?bite(w.active+1,8):heading(-32767,0,0);
+        for(;w.tick<t0+fight_t+150;){
+            CpStageInput x=w.tick<t0+fight_t?bite(w.active+1,8):heading(-32767,0,0);
             if(w.active<0)break;
             fstep(&w,&x);
             if(w.player.hp<=0||w.outcome==CP_STAGE_DEATH)break;
@@ -1268,15 +1268,15 @@ static double bot_row(const char *style,int st,int kind,int nfr,double *time_out
     }
     const double pct=wins*5.;
     printf("  BOT %-7s %-22s friends %d: %s %3.0f %%, time %.1f s mean over %s (%.1f s over all), hp left %.0f (mean over %s), died %2d of 20\n",
-        style,kind==0?"egg scout alone":"raid (2 scouts+raider)",nfr,st==2?"escaped":"win",pct,wins?secs/wins:0.,st==2?"escapes":"wins",secs_all/20,wins?hp/wins:0.,st==2?"escapes":"wins",deaths);
+        style,kind==0?"egg scout alone":"raid (2 scouts+raider)",nfr,st>=2?"escaped":"win",pct,wins?secs/wins:0.,st>=2?"escapes":"wins",secs_all/20,wins?hp/wins:0.,st>=2?"escapes":"wins",deaths);
     if(time_out)*time_out=wins?secs/wins:0.;
     return pct;
 }
 static void bots_table(void){
     double t=0;
     /* the brief's targets (starting values; the owner's play decides): the bands are printed beside the numbers, nothing here is asserted but the table running */
-    bot_row("careful",0,0,0,&t);bot_row("masher",1,0,0,NULL);bot_row("runner",2,0,0,NULL);
-    bot_row("careful",0,1,0,NULL);bot_row("masher",1,1,0,NULL);bot_row("runner",2,1,0,NULL);
+    bot_row("careful",0,0,0,&t);bot_row("masher",1,0,0,NULL);bot_row("runner",2,0,0,NULL);bot_row("runner2s",3,0,0,NULL);
+    bot_row("careful",0,1,0,NULL);bot_row("masher",1,1,0,NULL);bot_row("runner",2,1,0,NULL);bot_row("runner2s",3,1,0,NULL);
     bot_row("careful",0,1,1,NULL);bot_row("masher",1,1,1,NULL);
     bot_row("careful",0,1,2,NULL);bot_row("masher",1,1,2,NULL);
     PASS("ALPHA-1 bot table printed (careful, masher, runner against the scout, the raid, the raid with one and two friends; 20 seeds each)");
