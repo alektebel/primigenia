@@ -81,6 +81,7 @@ func _run() -> void:
 	game.studio_dir = studio_dir
 	root.size = Vector2i(1280, 720)
 	game.persist_settings = false
+	game.pointer_mode = false            # ALPHA-1: this suite plays the face-off duel (petals, wind-up tell, click-to-move in a fight); the pointer fight has pointer_fight_test.gd and the e2e bots
 	game.settings.first_loop = false
 	game.settings.island = "star"
 	game.legacy_path = "user://cell_legacy_play_test_none.json"     # the owner's real legacy would be applied by the menu's new game

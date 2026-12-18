@@ -1215,6 +1215,72 @@ static void friends_replay(void){
     (void)fscript;
     PASS("pointer-6: a snapshot taken while a friend rests restores and replays to the same hashes");
 }
+/* ---- ALPHA-1: bots against what the prologue throws at the player (the egg scout alone, the raid alone, the raid with one and two friends) ----------------------------------------------- */
+/* careful = pscript with dashes (dashes out of a wedge while a wind-up has it inside), masher = keeps the target and bites only, runner = fights 6 s then heads away for 15 s.
+ * kind 0: one raider scout; 1: the first-loop raid (two scouts and a raider). The player is the real 100 hp starter, not a god; friends are bonded Garfio. */
+static void pmk(CpStageWorld *x,int kind,int nfr,uint32_t seed){
+    static const int roles[2][3]={{0,0,0},{0,0,1}};
+    const int nf=kind==0?1:3;
+    CpStageSetup su;
+    cp_stage_setup_default(&su,seed);
+    su.terrain=CP_STAGE_FLAT;su.nest_x=su.nest_z=0;su.pointer=1;su.multi=nf>1;su.n=nf+nfr;
+    for(int i=0;i<nf;i++){su.wild[i]=spawn(RAIDER+roles[kind][i],5.f+1.6f*(float)i,1.4f*(float)i);su.wild[i].profile=cp_stage_raider_profile(roles[kind][i]);su.group[i]=(uint8_t)(nf>1);}
+    for(int j=0;j<nfr;j++)su.wild[nf+j]=friend_spawn(-2.5f,(j&1?1.8f:-1.8f));
+    assert(cp_stage_reset(x,&su)==0);
+    x->grace_until=1;
+    for(int j=0;j<nfr;j++){x->social.c[nf+j].bonded=1;x->social.c[nf+j].trust=60;assert(cp_stage_pack_add(x,nf+j)>=0);}
+    if(x==&w){evseen=0;memset(evc,0,sizeof evc);}
+}
+typedef struct { int win,died,ticks; float hp; } BRun;
+/* style 0 careful, 1 masher, 2 runner (fights 6 s then leaves), 3 runner2s (fights 2 s then leaves) (win = alive and the fight over 15 s after the flight began, with the fight not won) */
+static BRun brun(int style,int kind,int nfr,uint32_t seed){
+    BRun r={0};
+    pmk(&w,kind,nfr,seed);
+    CpStageInput in=bite(1,8);
+    int t=0;
+    for(;t<80&&w.active<0;t++)fstep(&w,t?NULL:&in);
+    const uint32_t t0=w.tick;
+    if(style>=2){const int fight_t=style==2?60:20;
+        if(w.active<0){r.win=w.player.hp>0;r.hp=w.player.hp;return r;}
+        for(;w.tick<t0+fight_t+150;){
+            CpStageInput x=w.tick<t0+fight_t?bite(w.active+1,8):heading(-32767,0,0);
+            if(w.active<0)break;
+            fstep(&w,&x);
+            if(w.player.hp<=0||w.outcome==CP_STAGE_DEATH)break;
+        }
+        r.died=w.player.hp<=0||w.outcome==CP_STAGE_DEATH;r.win=!r.died;r.ticks=(int)(w.tick-t0);r.hp=w.player.hp;
+        return r;
+    }
+    script_dash=style==0;
+    for(;w.active>=0&&w.tick<t0+900;){CpStageInput x=pscript(&w);fstep(&w,&x);}
+    script_dash=1;
+    r.ticks=(int)(w.tick-t0);
+    r.win=w.active<0&&w.outcome==CP_STAGE_VICTORY;r.died=w.outcome==CP_STAGE_DEATH;
+    r.hp=r.died?0.f:w.player.hp;
+    return r;
+}
+static double bot_row(const char *style,int st,int kind,int nfr,double *time_out){
+    int wins=0,deaths=0;double secs=0,hp=0,secs_all=0;
+    for(uint32_t seed=1;seed<=20;seed++){
+        const BRun r=brun(st,kind,nfr,seed);
+        wins+=r.win;deaths+=r.died;secs_all+=r.ticks*.1;
+        if(r.win){secs+=r.ticks*.1;hp+=r.hp;}
+    }
+    const double pct=wins*5.;
+    printf("  BOT %-7s %-22s friends %d: %s %3.0f %%, time %.1f s mean over %s (%.1f s over all), hp left %.0f (mean over %s), died %2d of 20\n",
+        style,kind==0?"egg scout alone":"raid (2 scouts+raider)",nfr,st>=2?"escaped":"win",pct,wins?secs/wins:0.,st>=2?"escapes":"wins",secs_all/20,wins?hp/wins:0.,st>=2?"escapes":"wins",deaths);
+    if(time_out)*time_out=wins?secs/wins:0.;
+    return pct;
+}
+static void bots_table(void){
+    double t=0;
+    /* the brief's targets (starting values; the owner's play decides): the bands are printed beside the numbers, nothing here is asserted but the table running */
+    bot_row("careful",0,0,0,&t);bot_row("masher",1,0,0,NULL);bot_row("runner",2,0,0,NULL);bot_row("runner2s",3,0,0,NULL);
+    bot_row("careful",0,1,0,NULL);bot_row("masher",1,1,0,NULL);bot_row("runner",2,1,0,NULL);bot_row("runner2s",3,1,0,NULL);
+    bot_row("careful",0,1,1,NULL);bot_row("masher",1,1,1,NULL);
+    bot_row("careful",0,1,2,NULL);bot_row("masher",1,1,2,NULL);
+    PASS("ALPHA-1 bot table printed (careful, masher, runner against the scout, the raid, the raid with one and two friends; 20 seeds each)");
+}
 int main(void){setvbuf(stdout,NULL,_IONBF,0);
     free_move();
     escape();
@@ -1249,6 +1315,7 @@ int main(void){setvbuf(stdout,NULL,_IONBF,0);
     friends_off();
     friends_replay();
     friends_table();
+    bots_table();
     printf("test_pointer: all passed\n");
     return 0;
 }

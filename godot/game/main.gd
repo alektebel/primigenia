@@ -40,6 +40,9 @@ func _ready() -> void:
 	# `--pointer` after "--": pointer mode (A232) in the new game; `--arena=pointer`: the starter against one Espinodo, pointer mode on (the real island, no menu)
 	if "--pointer" in CliArgs.user_args():
 		Game.pointer_mode = true
+	# `--duel` after "--": the old face-off duel for this launch (ALPHA-1), whatever Game.POINTER_DEFAULT says
+	if "--duel" in CliArgs.user_args():
+		Game.pointer_mode = false
 	for a in CliArgs.user_args():
 		if a == "--arena=pointer" or a.begins_with("--arena=pointer:"):
 			Game.pointer_mode = true
