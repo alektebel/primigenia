@@ -45,6 +45,8 @@ var creator_button: Button
 var plain_button: Button     # "Sin herencia": a new creature game that ignores the cell's legacy; null without a legacy
 var continue_button: Button  # null without a save
 var quit_button: Button
+var version_label: Label
+var notice_label: Label      # one calm line above the bottom edge (an old save)
 var genome_label: Label
 var cards: Array[Button] = []
 var cell_available := false
@@ -69,6 +71,35 @@ func _ready() -> void:
 		(cell_button if cell_available else play_button).grab_focus.call_deferred()
 	else:
 		_build_start()
+	_add_corner_labels()
+
+## The version (bottom right) and the one-line notice (bottom centre; empty until a save cannot be continued).
+func _add_corner_labels() -> void:
+	version_label = Label.new()
+	version_label.name = "Version"
+	version_label.text = Game.VERSION
+	version_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	version_label.add_theme_font_size_override("font_size", 14)
+	version_label.add_theme_color_override("font_color", Palette.MUTED)
+	version_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	version_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	version_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	version_label.offset_right = -16
+	version_label.offset_bottom = -10
+	add_child(version_label)
+	notice_label = Label.new()
+	notice_label.name = "Notice"
+	notice_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notice_label.add_theme_font_size_override("font_size", 18)
+	notice_label.add_theme_color_override("font_color", Palette.GOLD)
+	notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	notice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	notice_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	notice_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	notice_label.custom_minimum_size = Vector2(560, 0)
+	notice_label.offset_bottom = -40
+	add_child(notice_label)
 
 ## The old card menu stays for one release: `Game.settings["classic_menu"] = true` or `--classic-menu` after "--".
 static func classic() -> bool:
@@ -517,6 +548,9 @@ func continue_game() -> void:
 	var parsed := Scenario.read("%s/%s" % [Scenario.save_dir, Scenario.SAVE_SLOT])
 	if not parsed.ok:
 		push_warning("continue: %s" % parsed.error)
+		return
+	if Scenario.state_is_old(parsed.state):
+		notice_label.text = Strings.t("save_old")      # the file stays as it is; the player starts a new game
 		return
 	Game.pending_scenario = parsed
 	Game.creature_legacy = {}

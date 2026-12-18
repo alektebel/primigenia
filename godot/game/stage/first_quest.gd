@@ -9,6 +9,7 @@ const FlameFx := preload("res://game/actors/flame_fx.gd")
 const Strings := preload("res://ui/strings.gd")
 const Palette := preload("res://ui/palette.gd")
 
+const END_CARD_DELAY := 5.0
 const V_DIG := 20
 const V_QUEST := 21
 const EV_DUG := 30
@@ -136,6 +137,10 @@ func _complete(id: String, state: Dictionary) -> void:
 	_pending.append(quest.text_of(step.get("done", ""), lang))
 	if quest.finished():
 		_pending.append(Strings.t("quest_done_whisper"))
+		if str(quest.chain.id) == "first":
+			get_tree().create_timer(END_CARD_DELAY).timeout.connect(func() -> void:
+				if is_instance_valid(self) and is_inside_tree() and is_instance_valid(ui):
+					ui.end_card.show_card())    # after the last whisper (A240)
 	ui.show_moment(Strings.t("quest_task_done", [quest.text_of(step.title, lang)]), "journal")
 	task_done.emit(id)
 	Game.loop_event.emit("quest_done:" + id, {})

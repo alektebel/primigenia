@@ -505,7 +505,7 @@ typedef struct {
 } CpStagePointer;
 #define CP_PT_DASH_CHARGES 2    /* pointer mode: dash charges (starting value, tests/test_pointer.c; the lab's pointer.dash_charges) */
 #define CP_PT_DASH_REFILL 16    /* ticks to one charge back, from the first spent (1.6 s; the lab's pointer.dash_refill_s, impact pass) */
-/* pointer-4 (A231.2, A232.2): escape and hit weight. Lab starting values in 10 Hz ticks; tests/test_pointer.c checks each. */
+/* pointer-4 (A238.1, A232.2): escape and hit weight. Lab starting values in 10 Hz ticks; tests/test_pointer.c checks each. */
 #define CP_PT_OPEN_TICKS 12     /* a foe whose bite found nobody (the player left its wedge) stays open to the free heavy hit this long */
 #define CP_PT_OPEN_STAGGER 5    /* ... and is staggered this long when it opens */
 #define CP_PT_GIVEUP_AT 40      /* ticks a foe chases (out of its reach, moving toward the player) since its last landed or taken hit before it gives up */

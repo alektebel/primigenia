@@ -406,7 +406,7 @@ func _build_stage() -> void:
 				paint_forest.name = "PaintForest"
 				add_child(paint_forest)
 				paint_forest.build(Game.data, int(Game.terrain.seed), setup.nest, clampi(_props_tier() - 1, 0, 2))
-	stage.edit_anywhere = bool(Game.settings.get("edit_anywhere", true))
+	stage.edit_anywhere = bool(Game.settings.get("edit_anywhere", false))
 	stage.process_priority = -10     # the world ticks before the actors read it (action timing, G77)
 	add_child(stage)
 	_stage_was_paused = stage.paused

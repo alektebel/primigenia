@@ -1799,7 +1799,7 @@ static void resolve_hits(CpCombatWorld *w, uint32_t open)
         if (test_fixed_variance) var = 1.0f;
 #endif
         if (cp_combat_pt_invuln(d)) { h->status = 0; continue; }   /* A232: the unhittable start of a dash: no damage, no counter rule, no payment; the attacker's move is spent and recovers as usual */
-        float base = move_damage(w, a, h->move) * (h->move == CB_PECK && standing_peck(a) ? CB_PECK_JAB_K : 1.0f) * h->ev.flank * h->ev.height * var * momentum(a, h) * h->k * pt_open_k(a, h->def, open);
+        float base = move_damage(w, a, h->move) * (h->move == CB_PECK && standing_peck(a) ? CB_PECK_JAB_K : 1.0f) * h->ev.flank * h->ev.height * var * momentum(a, h) * h->k * pt_open_k(a, h->def, open) * (a->pt_on ? CB_PT_BITE_K : 1.0f);
         h->damage = base;
         float *pool = &stamina[h->def];
         const CpCombatCounter *r = h->ev.rule;

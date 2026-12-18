@@ -155,6 +155,16 @@ static func read(path: String) -> Dictionary:
 		recipe = FileAccess.get_file_as_string(base.path_join(str(v.recipe)))
 	return {"ok": true, "dict": v, "state": FileAccess.get_file_as_bytes(sp), "recipe": recipe, "path": jp, "error": ""}
 
+## True when the state file is a world snapshot made by another engine version or struct layout: the game cannot load it
+## (snapshots are exact-version, no migration). Reads the 48-byte header only (core/src/stage_world.c cp_stage_snapshot).
+static func state_is_old(state: PackedByteArray) -> bool:
+	if state.size() < 48 or state.slice(0, 7).get_string_from_ascii() != "CPSTAGE":
+		return false          # not a snapshot at all: the normal error path reports it
+	if state.decode_u32(12) != CporeWorld.version():
+		return true
+	var w := CporeWorld.new()
+	return int(state.decode_u64(16)) != int(w.layout())
+
 static func validate(d: Dictionary, label: String = "scenario") -> String:
 	var fmt := str(d.get("format", ""))
 	if not fmt.begins_with("primigenia.scenario/"):

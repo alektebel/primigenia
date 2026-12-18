@@ -61,7 +61,12 @@ var questions: CanvasLayer    # owner question cards and the pause-menu list
 var sites                     # Sites for the running island (built when it is ready)
 var console: CanvasLayer     # console.console.registry is the command registry (also used by the agent socket)
 
+## The player note key (N, Ctrl+N) works in every build; it is the tester's feedback path. Nothing else does in release.
+var notes_on := false
+
 static func compute_enabled(args: PackedStringArray, debug_build: bool) -> bool:
+	if not debug_build:
+		return false      # a release export: no dev tool, not even with --dev
 	if "--no-dev" in args:
 		return false
 	if "--dev" in args:
@@ -70,12 +75,17 @@ static func compute_enabled(args: PackedStringArray, debug_build: bool) -> bool:
 
 func _ready() -> void:
 	enabled = compute_enabled(OS.get_cmdline_user_args(), OS.is_debug_build())
+	notes_on = true
 	loop = LoopRecorder.new()
 	loop.name = "LoopRecorder"
 	add_child(loop)
 	legend = Legend.new()
 	legend.name = "Legend"
 	add_child(legend)
+	if not enabled:
+		note_card = NoteCard.new()      # release: the player note key only
+		note_card.name = "NoteCard"
+		add_child(note_card)
 	if enabled:
 		Feedback.install_logger()
 		feedback = Feedback.new()

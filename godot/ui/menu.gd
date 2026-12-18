@@ -10,6 +10,7 @@ const Palette := preload("res://ui/palette.gd")
 const Style := preload("res://ui/style.gd")
 const Strings := preload("res://ui/strings.gd")
 const Scenario := preload("res://devtools/scenario.gd")
+const NoteStore := preload("res://devtools/notes/note_store.gd")
 const CameraSettings := preload("res://game/player/camera_settings.gd")
 
 signal resume_requested
@@ -75,7 +76,7 @@ func _build_rows() -> void:
 func _page_rows(which: String) -> Array:
 	if which == "camera":
 		return _camera_rows()
-	return [
+	var out := [
 		{"key": "language", "label": "language", "kind": "choice", "options": ["english", "spanish"]},
 		{"key": "ui_scale", "label": "size_signs", "kind": "slider", "min": 0.85, "max": 1.5},
 		{"key": "names_always", "label": "names_signs", "kind": "choice", "options": ["on_hover", "always"]},
@@ -92,6 +93,9 @@ func _page_rows(which: String) -> Array:
 		{"key": "mute", "label": "mute", "kind": "choice", "options": ["off", "on"]},
 		{"key": "show_hints", "label": "show_hints", "kind": "action"},
 	]
+	if not OS.is_debug_build():
+		out = out.filter(func(r): return r.key != "edit_anywhere")   # release: the creature is edited at the nest (A240)
+	return out
 
 ## The camera page (briefs/camera-free.md): follow, the sliders (live: the island applies Game.settings every frame), the views.
 func _camera_rows() -> Array:
@@ -128,10 +132,24 @@ func item_enabled(id: String) -> bool:
 		"nest_edit":
 			return nest_edit_available
 		"questions":
-			return question_count() > 0
+			return notes_slot() or question_count() > 0
 		"family_tree", "journal", "keys":
 			return true
 	return true
+
+## In a build without dev tools the "questions" slot of the list is the notes-folder button instead (no owner questions there).
+func notes_slot() -> bool:
+	var dev = get_node_or_null("/root/Dev")
+	return dev == null or not dev.enabled
+
+## The folder the player's notes are saved in (the N key writes there).
+func notes_folder() -> String:
+	return NoteStore.notes_dir()
+
+func open_notes_folder() -> void:
+	var dir := notes_folder()
+	DirAccess.make_dir_recursive_absolute(dir)
+	OS.shell_open(ProjectSettings.globalize_path(dir))
 
 ## Pending owner questions (dev tools only; 0 in builds without them).
 func question_count() -> int:
@@ -161,7 +179,7 @@ func value_of(key: String) -> Variant:
 	if key.begins_with("camera/"):
 		var d: Variant = CameraSettings.defaults()[key]
 		return _game_settings().get(key, d)
-	return _game_settings().get(key, (key == "edit_anywhere") if key != "ui_scale" else 1.0)
+	return _game_settings().get(key, false if key != "ui_scale" else 1.0)
 
 func choice_index(row: Dictionary) -> int:
 	var v: Variant = value_of(row.key)
@@ -231,7 +249,10 @@ func activate(id: String) -> void:
 		"keys":
 			keys_requested.emit()
 		"questions":
-			questions_requested.emit()
+			if notes_slot():
+				open_notes_folder()
+			else:
+				questions_requested.emit()
 		"save":
 			save_requested.emit()
 		"load":
@@ -426,14 +447,20 @@ func _draw() -> void:
 		var col := Color(Palette.BONE, a)
 		if focused:
 			Style.line(self, Vector2(Style.u(LIST_X - 22.0), y - Style.u(7.0)), Vector2(Style.u(LIST_X - 8.0), y - Style.u(7.0)), Color(Palette.COPPER, _alpha), Style.u(2.0))
-		Style.text(self, fm if focused else f, Vector2(Style.u(LIST_X), y), Strings.t(ITEMS[i][1]), s, col)
+		var label_key: String = "notes_folder" if id == "questions" and notes_slot() else ITEMS[i][1]
+		Style.text(self, fm if focused else f, Vector2(Style.u(LIST_X), y), Strings.t(label_key), s, col)
 		var kh: String = ITEMS[i][2]
 		if id == "questions":
-			kh = "(%d)" % question_count()
+			kh = "" if notes_slot() else "(%d)" % question_count()
 		if kh != "":
 			Style.text(self, f, Vector2(Style.u(KEY_X), y), kh, Style.u(13.5), Color(Palette.FOG, a))
 		if not on and id == "loadout":
 			Style.text(self, Style.font_italic(), Vector2(Style.u(KEY_X + 34.0), y), Strings.t("at_nest"), Style.u(14.0), Color(Palette.FOG, _alpha * 0.8))
+	var hy := list_y(ITEMS.size() - 1) + Style.u(30.0)
+	Style.text(self, Style.font_italic(), Vector2(Style.u(LIST_X), hy), Strings.t("note_how"), Style.u(14.0), Color(Palette.FOG, _alpha * 0.9))
+	var url := str(get_node("/root/Game").FEEDBACK_URL)
+	if url != "":
+		Style.text(self, Style.font_italic(), Vector2(Style.u(LIST_X), hy + Style.u(18.0)), url, Style.u(14.0), Color(Palette.FOG, _alpha * 0.9))
 	if column == 1:
 		_draw_settings()
 

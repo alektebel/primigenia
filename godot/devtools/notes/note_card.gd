@@ -151,8 +151,8 @@ func typing_in_field() -> bool:
 
 ## Why N would do nothing right now, or "".
 func blocked_reason() -> String:
-	if not Dev.enabled:
-		return "dev tools are off"
+	if not Dev.notes_on:
+		return "notes are off"
 	if is_open:
 		return "the card is open"
 	if Game.console_open:
@@ -412,7 +412,7 @@ func handle_key(e: InputEventKey) -> bool:
 	return begin()
 
 func _input(e: InputEvent) -> void:
-	if not Dev.enabled:
+	if not Dev.notes_on:
 		return
 	if e is InputEventKey:
 		if handle_key(e):

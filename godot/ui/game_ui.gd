@@ -22,6 +22,7 @@ const StaminaRing := preload("res://ui/stamina_ring.gd")
 const Note := preload("res://ui/field_note.gd")
 const Menu := preload("res://ui/menu.gd")
 const Stub := preload("res://ui/stub_view.gd")
+const EndCard := preload("res://ui/end_card.gd")
 const JournalView := preload("res://ui/journal_view.gd")
 const Onboarding := preload("res://ui/onboarding.gd")
 const LoadoutSheet := preload("res://ui/loadout_sheet.gd")
@@ -73,6 +74,7 @@ var interact_mark                   # InteractMark: the "!" over what E can act 
 var bars                            # CreatureBars: health lines over hostile, fighting and selected creatures
 var menu
 var stub
+var end_card                       # EndCard: the end of the alpha, shown once when the prologue is done
 var journal
 var onboarding
 var loadout_panel
@@ -178,6 +180,11 @@ func _ready() -> void:
 	root.add_child(stub)
 	journal = JournalView.new()
 	root.add_child(journal)
+	end_card = EndCard.new()
+	root.add_child(end_card)
+	end_card.main_menu_requested.connect(func() -> void:
+		end_card.keep()
+		menu_requested.emit())
 	onboarding = Onboarding.new(get_node_or_null("/root/Game"))
 	loadout_panel = LoadoutSheet.new()
 	root.add_child(loadout_panel)
@@ -605,6 +612,10 @@ func _press(i: int, animate := false) -> void:
 	ability_pressed.emit(i, abilities[i])
 
 func _unhandled_input(e: InputEvent) -> void:
+	if end_card.open:
+		if end_card.handle_input(e):
+			get_viewport().set_input_as_handled()
+		return
 	if keys_pinned and e is InputEventKey and e.pressed and e.is_action_pressed("pause_menu"):
 		_unpin_keys()
 		get_viewport().set_input_as_handled()

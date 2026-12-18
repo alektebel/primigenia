@@ -12,7 +12,12 @@ signal creature_clicked(id: int, world_pos: Vector3)
 
 const TerrainData := preload("res://game/island/terrain_data.gd")
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
+const CliArgs := preload("res://devtools/cli_args.gd")
 const TestIsolation := preload("res://devtools/test_isolation.gd")
+## The one version string: the main menu shows it; tools/ship presets carry the same text.
+const VERSION := "0.1.0-alpha"
+## Where testers send notes online. Empty until the owner gives one: then the pause menu shows no link.
+const FEEDBACK_URL := ""
 static var SETTINGS_PATH := TestIsolation.user("settings.cfg")
 
 # controls/strafe_latch: WASD is relative to the camera as it was when the keys changed (a held S or A runs
@@ -21,7 +26,7 @@ static var SETTINGS_PATH := TestIsolation.user("settings.cfg")
 var settings: Dictionary = {"seed": 1, "grass": 252000, "flora_density": -1.0, "flora_lod_scale": 1.0, "quality": "auto", "sun_shadows": false, "wild": true,
 	"controls/strafe_latch": true, "controls/tank": false, "camera/kick": true,
 	"ui_scale": 1.0, "language": "", "names_always": false, "numbers": false, "strong_outlines": false, "reduced_motion": false,
-	"onboarding": 0, "minimap": true, "edit_anywhere": true, "hint_dig_seen": false,
+	"onboarding": 0, "minimap": true, "edit_anywhere": false, "hint_dig_seen": false,
 	"first_loop": true, "island": "auto", "valley/look": "dressed",
 	"renderer": "auto", "camera/free_orbit": false}   # auto | forward_plus | compatibility, read at launch by RenderChoice (relaunches into Forward+ on discrete GPUs)
 var terrain: Dictionary = {}
@@ -70,8 +75,14 @@ func load_settings() -> void:
 	for key in settings.keys():
 		if cfg.has_section_key("game", key):
 			settings[key] = cfg.get_value("game", key)
+	apply_release_rules()
 	# Migration of the FL1 key `greybox/look` (bool, default true): it had no UI and every save wrote it, so a stored true is the old default, not a
 	# choice, and becomes the new default (dressed); nothing is forced to grey. A stored false (someone edited it) is dressed as well.
+
+## A release export never keeps free editing on, whatever an old settings file says (A240). `debug_build` is a parameter for tests.
+func apply_release_rules(debug_build: bool = OS.is_debug_build()) -> void:
+	if not debug_build:
+		settings["edit_anywhere"] = false
 
 ## Tests and evidence set this false so they never write the player's settings file.
 var persist_settings := true
@@ -330,7 +341,9 @@ func goto_zoo(morphs: Array = [], course: String = "all", run: float = 1.0) -> v
 
 ## A232 pointer mode (T3): `-- --pointer` turns it on for the new game (the default stays off, T7 flips it); `-- --arena=pointer` is the starter against one
 ## Espinodo with pointer mode on. Read once by island.gd when it builds the C setup (StageSetup.apply_pointer).
-var pointer_mode := false
+## ALPHA-1 (A240): the pointer fight is the default for a new game. ONE-LINE NO-GO: set POINTER_DEFAULT to false (the duel is back); `-- --duel` gets the duel for one launch.
+const POINTER_DEFAULT := true
+var pointer_mode := POINTER_DEFAULT
 var pointer_arena := false
 var pointer_arena_foes := 1           # `--arena=pointer:F:N`, F 1..3 foes (Espinodo, a Garfio, a second Espinodo)
 var pointer_arena_friends := 0        # N 0..2 friends, the starter's own kind, already in the pack (pointer-6b)
@@ -369,7 +382,7 @@ func player_genome() -> Dictionary:
 	var sc_genome: Dictionary = pending_scenario.get("dict", {}).get("genome", {})
 	if not sc_genome.is_empty():
 		return sc_genome
-	for arg in OS.get_cmdline_user_args():
+	for arg in CliArgs.user_args():
 		if arg.begins_with("--genome="):
 			var g := _read_genome(arg.substr(9))
 			if not g.is_empty():

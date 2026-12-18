@@ -29,6 +29,7 @@ var sui
 var ui
 var fq
 var seed_n := 1
+var faceoff := false       # `faceoff`: pointer mode off for this run (the fallback variant)
 var duel_only := false     # `duel`: boot, fight Garfio once at full hp, print the result, quit (make godot-loop-duel)
 var wall_limit_s := 780.0  # a hang (the sim paused in an editor, a wait on ticks that never come) fails the run instead of waiting for the make timeout
 var evidence_dir := ""
@@ -90,6 +91,8 @@ func _initialize() -> void:
 			evidence_dir = a.substr(9)
 		elif a == "duel":
 			duel_only = true
+		elif a == "faceoff":      # ALPHA-1: the old face-off duel (Game.POINTER_DEFAULT is the pointer fight); proves the fallback
+			faceoff = true
 	var t_boot := Time.get_ticks_msec()
 	process_frame.connect(func():     # wall clock, not engine time: --fixed-fps runs many engine seconds per wall second
 		if float(Time.get_ticks_msec() - t_boot) / 1000.0 > wall_limit_s:
@@ -124,6 +127,8 @@ func _run() -> void:
 	game = root.get_node("Game")
 	root.size = Vector2i(1280, 720)
 	game.persist_settings = false
+	if faceoff:
+		game.pointer_mode = false
 	game.settings.first_loop = false
 	game.settings.island = "star"
 	game.settings.seed = seed_n
@@ -278,9 +283,12 @@ func _hunt() -> void:
 		var e: Dictionary = ent(target)
 		say("lock creature #%d at %.0f m" % [target, dist_to(target)])
 		# verb first, then the creature: F arms Attack, a click locks it; the stage pursues and starts the fight by itself
-		_key(KEY_F)
-		if int(state().active) < 0 and not sui.lock_target(target):
-			say("could not lock #%d" % target)
+		if game.pointer_mode:
+			_pbite(target)                   # pointer fight: click the foe = LOCK + repeating ATTACK, no verb armed
+		else:
+			_key(KEY_F)
+			if int(state().active) < 0 and not sui.lock_target(target):
+				say("could not lock #%d" % target)
 		var p0 := tick()
 		await until(func(): return int(state().active) >= 0 or bool(ent(target).dead) or tick() - p0 > 1500 or task_ticks.has("hunt"), 20000)
 		# fight until it ends
@@ -293,7 +301,10 @@ func _hunt() -> void:
 					ui.set_mode(&"attack")
 				var hp: float = float(me().hp)
 				# bite, spit when the body is spent
-				ui._press(0 if float(me().stamina) > 12.0 else 1)
+				if game.pointer_mode:
+					_pbite(int(state().active) + 1)
+				else:
+					ui._press(0 if float(me().stamina) > 12.0 else 1)
 			elif state().outcome != 0 and tick() - f0 > 30:
 				break
 			else:
@@ -388,14 +399,47 @@ func _friend() -> void:
 	await _shot("task2_friend")
 
 # Finishes a fight that was not wanted: bite until it ends or the body is weak; flee then.
+## Pointer fight: a click on the foe (LOCK when it is another foe in a fight, then ATTACK with the repeat bit). A kept target keeps biting by itself, so it is sent only
+## when the core is not already on this foe.
+func _pbite(id: int) -> void:
+	if int(state().active) >= 0 and sui.pf.kept_target.call() == id:
+		return
+	sui.pf.foe_id = id
+	sui.pf.left_release()
+
+## Careful play: dash sideways out of a wind-up that has the player in its wedge (the pointer fight's answer to a lunge). DASH needs a heading, so it goes as an order, not a click.
+var _dashed_tick := -1
+func _dash_out() -> void:
+	var fs: Array = state().get("combat", {}).get("fighters", [])
+	var mine := {}
+	for f in fs:
+		if int(f.get("world_id", -1)) == 0:
+			mine = f
+	if mine.is_empty() or int(mine.get("charges", 0)) <= 0 or _dashed_tick == tick():
+		return
+	for f in fs:
+		if int(f.get("team", 0)) != 1 or not bool(f.get("alive", false)) or not bool(f.get("in_wedge", false)) or int(f.get("phase", 0)) != 1:
+			continue
+		var dx := float(me().x) - float(f.x)
+		var dz := float(me().z) - float(f.z)
+		var l := sqrt(dx * dx + dz * dz)
+		if l < 0.01:
+			continue
+		_dashed_tick = tick()
+		sui.pointer_orders([{"verb": 25, "hx": int(-dz / l * 32767.0), "hz": int(dx / l * 32767.0), "dir": 0}], "e2e dash")
+		return
+
 func _fight_out(t0: int) -> void:
 	var f0 := tick()
 	while int(state().active) >= 0 and tick() - f0 < 900:
 		var id := int(state().active) + 1
 		if sui.selected_id != id:
 			sui.select_id(id)
-		ui.set_mode(&"attack")
-		ui._press(0 if float(me().stamina) > 12.0 else 1)
+		if game.pointer_mode:
+			_pbite(id)
+		else:
+			ui.set_mode(&"attack")
+			ui._press(0 if float(me().stamina) > 12.0 else 1)
 		if float(me().hp) < 25.0:
 			sui._send({"verb": 6}, "flee")
 		await frames(6)
@@ -462,22 +506,40 @@ func _duel() -> void:
 	if not check(target > 0, "Garfio lives in the valley"):
 		return _finish()
 	var hp0 := float(me().hp)
-	_key(KEY_F)
-	sui.lock_target(target)
 	var p0 := tick()
-	await until(func(): return int(state().active) >= 0 or tick() - p0 > 2500 or bool(ent(target).dead), 40000)
+	if game.pointer_mode:
+		# a click only claims a foe in sight: walk up to 12 m first (the player's hands), then click it
+		await until(func():
+			island.player_input.set_destination(Vector2(float(ent(target).x), float(ent(target).z)))
+			return dist_to(target) < 12.0 or tick() - p0 > 2500, 40000)
+		island.player_input.clear_destination()
+		_pbite(target)
+	else:
+		_key(KEY_F)
+		sui.lock_target(target)
+	await until(func():
+		if OS.has_environment("E2E_TRACE") and tick() % 10 == 0:
+			print("   w t%d active %d dist %.1f order %d foe hp %.0f" % [tick(), int(state().active), dist_to(target), int(state().order.verb), float(ent(target).hp)])
+		return int(state().active) >= 0 or tick() - p0 > 2500 or bool(ent(target).dead), 40000)
 	var f0 := tick()
 	while tick() - f0 < 1200 and (int(state().active) >= 0 or tick() - f0 < 20):
 		if int(state().active) >= 0:
+			if OS.has_environment("E2E_TRACE"):
+				print("   t%d active %d hp %.0f foe %.0f kept %d" % [tick(), int(state().active), float(me().hp), float(ent(target).hp), sui.pf.kept_target.call()])
 			if sui.selected_id != int(state().active) + 1:
 				sui.select_id(int(state().active) + 1)
 			if ui.mode != &"attack":
 				ui.set_mode(&"attack")
-			var slot := _pick_slot()
-			if slot >= 0:
-				ui._press(slot)
+			if game.pointer_mode:
+				_pbite(int(state().active) + 1)
+				_dash_out()
+			else:
+				var slot := _pick_slot()
+				if slot >= 0:
+					ui._press(slot)
 		await frames(6)
 	var won := bool(ent(target).dead)
+	print("   duel end: outcome %d active %d player hp %.0f dead %s" % [int(state().outcome), int(state().active), float(me().hp), str(me().get("dead", false))])
 	print("duel seed=%d result=%s hp_start=%.0f hp_end=%.0f garfio_hp=%.0f ticks=%d" % [seed_n, "win" if won else "loss", hp0, float(me().hp), float(ent(target).hp), tick() - f0])
 	check(true, "the duel ended")
 	_finish()
