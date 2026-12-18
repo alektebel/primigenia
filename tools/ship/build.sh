@@ -66,7 +66,9 @@ nice -n 10 timeout 900 "$GODOT" --headless --audio-driver Dummy --path godot --e
 grep -l 'ERROR' "$OUT"/export-*.log 2>/dev/null && echo "ship: export logs contain ERROR lines, read them" >&2 || true
 
 echo "== 5/5 zip"
+[ -f "$ROOT/tools/ship/CREDITS.txt" ] || fail "tools/ship/CREDITS.txt missing (licences and credits ship in both packages)"
 for p in linux windows; do
+  cp "$ROOT/tools/ship/CREDITS.txt" "$OUT/primigenia-$p/CREDITS.txt"
   printf 'Primigenia %s (%s)\nbuilt %s from %s\n' "$VERSION" "$p" "$(date -u +%F)" "$(git rev-parse --short HEAD 2>/dev/null || echo unknown)" > "$OUT/primigenia-$p/VERSION.txt"
   rm -f "$OUT/primigenia-$p.zip"
   python3 -I "$ROOT/tools/ship/zipdir.py" "$OUT/primigenia-$p" "$OUT/primigenia-$p.zip"

@@ -1,0 +1,214 @@
+PRIMIGENIA 0.1.0-alpha - LICENCES AND CREDITS
+============================================
+
+1. PRIMIGENIA
+-------------
+Code: MIT License (file LICENSE in the source repository). Full text:
+
+MIT License
+
+Copyright (c) 2026 Diego Rodríguez Atencia
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Art and other creative assets: Creative Commons Attribution 4.0 International
+(CC BY 4.0) unless a file or its folder says otherwise (file LICENSE-ART.md).
+Third-party code keeps its own licence and copyright notice. The Creature
+Creator mesh port is MIT-licensed, Copyright 2020 Daniel Lochner.
+
+2. GODOT ENGINE 4.7.2 AND GODOT-CPP
+-------------------------------
+Godot Engine (MIT License):
+
+Copyright (c) 2014-present Godot Engine contributors.
+Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The engine includes third-party components whose notices are at
+https://godotengine.org/license
+
+godot-cpp (MIT License): same copyright holders and same licence text as above.
+
+3. FONTS
+--------
+Alegreya and Alegreya Sans, SIL Open Font License 1.1.
+
+Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)
+Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)
+
+Full licence text:
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+4. SOUNDS
+---------
+All files CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+Format: file | author | source | licence
+
+- step-0.ogg | Kenney | Impact Sounds <https://kenney.nl/assets/impact-sounds>, footstep_grass_000.ogg; individual-file mirror <https://raw.githubusercontent.com/liamgh/FlopperFlinger/main/footstep_grass_000.ogg> | CC0 1.0
+- step-1.ogg | Kenney | Impact Sounds <https://kenney.nl/assets/impact-sounds>, footstep_grass_001.ogg mirror <https://forge.apps.education.fr/blender-edutech/ropy/ropy/-/raw/v2.6/asset/sounds/kenney_impactsounds/footstep_grass_001.ogg> | CC0 1.0
+- step-2.ogg | Kenney | Impact Sounds <https://kenney.nl/assets/impact-sounds>, footstep_grass_002.ogg mirror <https://forge.apps.education.fr/blender-edutech/ropy/ropy/-/raw/v2.6/asset/sounds/kenney_impactsounds/footstep_grass_002.ogg> | CC0 1.0
+- grass-rustle.ogg | Delta12 Studio | Rpg Sound Effect Pack <https://opengameart.org/content/rpg-sound-effect-pack>, grass_1.ogg <https://opengameart.org/sites/default/files/grass_1.ogg> | CC0 1.0
+- hurt.ogg | Delta12 Studio | Rpg Sound Effect Pack <https://opengameart.org/content/rpg-sound-effect-pack>, hurt_1.ogg <https://opengameart.org/sites/default/files/hurt_1.ogg> | CC0 1.0
+- hit.ogg | Delta12 Studio | Rpg Sound Effect Pack <https://opengameart.org/content/rpg-sound-effect-pack>, punch_1.ogg <https://opengameart.org/sites/default/files/punch_1.ogg> | CC0 1.0
+- block.ogg | Delta12 Studio | Rpg Sound Effect Pack <https://opengameart.org/content/rpg-sound-effect-pack>, baseballbat_1.ogg <https://opengameart.org/sites/default/files/baseballbat_1.ogg> | CC0 1.0
+- dodge.ogg | Delta12 Studio | Rpg Sound Effect Pack <https://opengameart.org/content/rpg-sound-effect-pack>, bat.ogg <https://opengameart.org/sites/default/files/bat.ogg> | CC0 1.0
+- spit.ogg | Delta12 Studio | Rpg Sound Effect Pack <https://opengameart.org/content/rpg-sound-effect-pack>, bee_2.ogg <https://opengameart.org/sites/default/files/bee_2.ogg> | CC0 1.0
+- click.ogg | Delta12 Studio | Rpg Sound Effect Pack <https://opengameart.org/content/rpg-sound-effect-pack>, item_1.ogg <https://opengameart.org/sites/default/files/item_1.ogg> | CC0 1.0
+- meadow.ogg | Spring Spring; public-domain bird recordings by isaiah658, syncopika, pauliuw | Birds and Wind <https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth>, Birds and Wind - Ambient_1.ogg <https://opengameart.org/sites/default/files/Birds%20and%20Wind%20-%20Ambient_1.ogg> | CC0 1.0
+- wind.ogg | Spring Spring; isaiah658, syncopika, pauliuw | Same Birds and Wind ambient recording <https://opengameart.org/sites/default/files/Birds%20and%20Wind%20-%20Ambient_1.ogg> | CC0 1.0
+- idle.ogg | mikeask | Monster <https://opengameart.org/content/monster-5>, Monster.wav <https://opengameart.org/sites/default/files/Monster.wav> | CC0 1.0
+- aggro.ogg | mikeask | Monster <https://opengameart.org/content/monster-5>, Monster.wav <https://opengameart.org/sites/default/files/Monster.wav> | CC0 1.0
+- death.ogg | mikeask | Monster <https://opengameart.org/content/monster-5>, Monster.wav <https://opengameart.org/sites/default/files/Monster.wav> | CC0 1.0
+
+5. TEXTURES
+------------
+Ground materials from ambientCG (https://ambientcg.com, Lennart Demes,
+Struffelproductions), CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+
+ambientCG layers (layer | name in the game | asset | URL | capture):
+- 0 | andesite (cliffs, ridges) | Rock048 | https://ambientcg.com/a/Rock048 | photogrammetry
+- 1 | bedded strata (bedded faces, cap rock) | Rock022 | https://ambientcg.com/a/Rock022 | photogrammetry
+- 2 | basalt (volcanic flows) | Rock050 | https://ambientcg.com/a/Rock050 | photogrammetry
+- 3 | tuff (warm cracked patches) | Rock061 | https://ambientcg.com/a/Rock061 | procedural (PBR)
+- 4 | scree (gravel) | Gravel040 | https://ambientcg.com/a/Gravel040 | photogrammetry
+- 5 | talus (coarse debris, deposition fans) | Ground108 | https://ambientcg.com/a/Ground108 | photogrammetry
+- 6 | volcanic soil (bare ground, steep turf edges) | Ground039 | https://ambientcg.com/a/Ground039 | photogrammetry
+- 7 | sediment (beach and river sand) | Ground079S | https://ambientcg.com/a/Ground079S | photogrammetry
+
+Painted trees: bark_pine (Poly Haven pine_bark) and bark_broad (Poly Haven
+bark_brown_02), CC0 1.0, albedo layer only.
+
+Ground PBR layers from Poly Haven (https://polyhaven.com/textures), CC0 1.0
+(layer | name | Poly Haven asset | note):
+- 0 | grass | leafy_grass | height derived from albedo luminance (the lab file has no height)
+- 1 | forest_floor | forest_leaves_04 | height derived from albedo luminance
+- 2 | rock | rock_wall_02
+- 3 | moss | rocky_terrain_02 | height derived from albedo luminance
+- 4 | mud | mud_forest
+- 5 | pebbles | river_small_rocks
+- 6 | litter | forest_leaves_02 | twigs, needles, moss
+- 7 | dry_soil | dry_ground_01
