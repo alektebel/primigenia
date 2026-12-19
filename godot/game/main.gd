@@ -66,6 +66,11 @@ func _ready() -> void:
 		if a.begins_with("--zoo-case="):
 			get_tree().change_scene_to_file.call_deferred("res://devtools/zoo/motion_replay.tscn")
 			return
+	# `--label[=fight|all|pairs]` after "--": the owner labels movement clips good or off (devtools/zoo/label_mode.gd, A224)
+	for a in OS.get_cmdline_user_args():
+		if a == "--label" or a.begins_with("--label="):
+			get_tree().change_scene_to_file.call_deferred("res://devtools/zoo/label_mode.tscn")
+			return
 	var sc_name := _scenario_arg()
 	if "--fast" in CliArgs.user_args() and sc_name == "":
 		Game.settings.first_loop = true
