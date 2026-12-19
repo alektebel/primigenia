@@ -15648,5 +15648,211 @@
     }
    }
   ]
+ },
+ {
+  "id": "A242",
+  "date": "2026-12-19",
+  "title": "Island: nine conflicts settled, order of work, pass faces east, nests 1.2-2.5 km; first growth costs 60 lifetime DNA",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A242.1",
+    "text": "The island is 8.3 km by 8.5 km (A200, A211); older sizes of 3.6 km and 5 km no longer apply.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "island_we_km": 8.3,
+     "island_ns_km": 8.5
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A242.2",
+    "text": "The start valley is at the centre of the island, not at its east.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A242.3",
+    "text": "The meteor crater rim is 90 to 105 m high and is the valley's south-east wall.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "crater_rim_m_min": 90,
+     "crater_rim_m_max": 105
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A242.4",
+    "text": "The home island is authored as data features, not drawn by hand; its terrain is the same in every seed and only the life varies.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A242.5",
+    "text": "Hondero Mayor guards the lasing crystal at the Oklo site.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A242.6",
+    "text": "There are 10 old-one candidates, 6 to 8 per seed, and the old Coloso at the pass is in every seed.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "old_one_candidates": 10,
+     "old_ones_per_seed_min": 6,
+     "old_ones_per_seed_max": 8
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A242.7",
+    "text": "On the island, nests are 1.2 to 2.5 km apart; 400 to 700 m applies inside the valley only.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "island_nest_gap_km_min": 1.2,
+     "island_nest_gap_km_max": 2.5
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A242.8",
+    "text": "The valley's pass faces east, as the island plan draws it; the shipped valley is turned to match when it is set inside the island (step ISL-C), and the prologue tests are rerun.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A242.9",
+    "text": "A biome is budgeted at about 62 minutes: 40 for its site and 22 for travel and small finds.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "biome_minutes": 62
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A242.10",
+    "text": "Order of island work after the alpha: ISL-B island loads empty and is measured; ISL-C valley inside the island with the pass reveal; ISL-D creatures simulated around the player anywhere; ISL-E pass gorge and desert edge with Vinagron; then one site at a time. Each step is its own tracker test and brief.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A242.11",
+    "text": "The first growth at the family nest needs 60 lifetime DNA (was 100). Starting value: the owner reached that task with 63, the weakest of six scripted players with 94, and the earlier task rewards add up to 45. Checked by the DNA-at-each-task eval (A241.3).",
+    "area": "progression",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "first_growth_lifetime_dna": 60
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "EV-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A242.12",
+    "text": "The editor's spine drawn as one continuous curved tube instead of balls joined by lines waits until after the alpha.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-1",
+     "note": ""
+    }
+   }
+  ]
  }
 ]

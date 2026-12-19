@@ -2,7 +2,7 @@
 
 Status: **plan, revision 2 (2026-11-29). Nothing here is approved to build.** Opus planner, no code. Queue: `docs/briefs/atlas-queue.md`.
 Pillars: **4** (exploration pulls you), **1** (befriend or kill), **2** (creatures that need a strategy), **6** (your body), **7** (real biology, bent).
-**Alpha first:** nothing here blocks the alpha (A177, A178). The alpha ships the valley and the desert as `docs/plans/alpha.md` says; the atlas adds to the island after it ships. The only possible exception is the info card (§8.3, owner question 5).
+**Alpha first:** nothing here blocks the alpha (A177, A178). The alpha ships the valley alone (A241); the desert is the first place built after it (A242, `docs/plans/island-design.md`). The only possible exception is the info card (§8.3, owner question 5).
 
 Owner, 2026-11-28: "I want the game to feel a little like botw, such that you can spend time and explore, you are not forced to explore, but you can have fun improving your creature in order to deal with the next level".
 Owner, 2026-11-29 (A201): "should we focus on giants or perhaps in discovering new species? Maybe giants could be there as well, just not be anything. Otherwise it's much like botw", then "okey this is cool".
@@ -313,7 +313,7 @@ It sits under the Tasks card, or replaces it while a creature is targeted (A202 
 - **Godot presents**: the card, the journal screen, the sketch render (a portrait from the pack-slot portrait path, FL7, with a pencil shader), the text from the lore files.
 
 ## 9. Species variety per seed
-The island's shape is the same in every seed (one hand-drawn home island, A163; topography rev 3). **The seed varies the life on it**, so a second playthrough is a new journal, not the same map with the same answers.
+The island's shape is the same in every seed (one home island authored as data features, not drawn by hand: A211, A242.4; topography rev 3). **The seed varies the life on it**, so a second playthrough is a new journal, not the same map with the same answers.
 
 ### 9.1 Which species live where
 Each species in the atlas data has a **presence class** and a list of the sites (habitats) it may live in:
