@@ -62,7 +62,7 @@ func _ready() -> void:
 			Game.goto_arena.call_deferred(a.substr(8))
 			return
 	# `--blob-lab[=<style>[:<kit>[:<mode>]]]` after "--": the blob lab (lab/blobs), a grey-box fight-style lab (GDScript only)
-	for a in OS.get_cmdline_user_args():
+	for a in CliArgs.user_args():
 		if a == "--blob-lab" or a.begins_with("--blob-lab="):
 			get_tree().change_scene_to_file.call_deferred("res://lab/blobs/blob_lab.tscn")
 			return
