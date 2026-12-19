@@ -17,6 +17,12 @@ const KEEP_NEST := 15.0
 const KEEP_MARK := 12.0
 const KEEP_GUARD := 20.0
 const KEEP_LANE := 4.0
+## The bush mesh (PaintTree S1) does not start at its origin: its lowest vertex is at y = 0.1795 (variant 0) / 0.1988 (variant 1) mesh units (measured by
+## test_paint_forest.gd, which fails if the mesh changes). Scaled by sy (3-7 for a 1-2.5 m bush) that is 0.5-1.4 m of air under every bush: the owner's
+## "bushes float" note 155114. The planner lowers a bush by this, and onto the lowest ground under its crown (BUSH_RING of the crown half width).
+const S1_BOTTOM := [0.1795, 0.1988]
+const S1_HALF := 0.6        # the bush mesh's half width in mesh units (aabb -0.59..0.62)
+const BUSH_RING := 0.35
 const SIGHT_HALF := 10.0   # the pass corridor to the far needle stays clear this far each side of x = 0
 
 var chunks_total := 0
@@ -178,6 +184,14 @@ static func plan(data, world_seed: int, nest: Vector2, density: float = 1.0) -> 
 					rec[key] = PackedFloat32Array()
 				var buf: PackedFloat32Array = rec[key]
 				var sink := 0.1 + 0.25 * minf(slope / MAX_SLOPE_DEG, 1.0)   # trunk base sits in the slope
+				if arch == "S1":
+					var base_y := y
+					var ring := S1_HALF * sxz2 * BUSH_RING
+					for q in 6:
+						var qa := q * TAU / 6.0
+						base_y = minf(base_y, data.visual_ground(x + cos(qa) * ring, z + sin(qa) * ring))
+					y = base_y - float(S1_BOTTOM[variant]) * sy   # the crown's lowest vertex lands on the lowest ground under it, then 0.1 m into it
+					sink = 0.1
 				var sx := sxz2
 				buf.append_array([c * sx, 0.0, s * sx, x, 0.0, sy, 0.0, y - sink, -s * sx, 0.0, c * sx, z, 0.5, 0.5, 0.5, rj])
 				rec[key] = buf
