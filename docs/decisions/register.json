@@ -16109,5 +16109,62 @@
     }
    }
   ]
+ },
+ {
+  "id": "A246",
+  "date": "2026-12-20",
+  "title": "Body parts redone to a higher standard, starting with four exemplars",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A246.1",
+    "text": "Body parts are redone to be more detailed and more believable, as original designs drawn from real animals; no part of another game is copied or imitated.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PART-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A246.2",
+    "text": "Four exemplar parts come first (eye, grip claw, starter mouth, horn); the owner approves the recipe on them before the other parts are redone.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PART-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A246.3",
+    "text": "A part is at most 2,500 triangles at the high tier and 800 at the low tier. Starting values.",
+    "area": "creator",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "part_tris_high": 2500,
+     "part_tris_low": 800
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PART-1",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
