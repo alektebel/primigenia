@@ -17,6 +17,7 @@ const EV_SONG := 39
 const EV_BOND_MADE := 12
 const EV_FRIEND_JOINED := 32
 const ENGAGE_M := 16.0            # core CP_SONG_ENGAGE_M
+const BOND_CLOSE_MS := 3500           # STARTING VALUE: the song screen closes this long after the bond (time to read it and press U); checked by recruit_song_test
 const LANE_PITCH := [0, 1, 2, 0, 2]   # the voice lane a body lane borrows for its sound (a low thump for the step, a bright note for the show-off)
 
 signal changed(on: bool)
@@ -33,6 +34,7 @@ var _sung_k := 0
 var _players := {}                # entity id -> AudioStreamPlayer3D at its mouth
 var _last_phrase := -1
 var with_visuals := true
+var _bond_close := false         # the pending close is the bond's: say what U does once the screen is gone
 var _leave_at := -1               # msec: the duel ends a moment after a walk-off or a scare (the last Miss and the message stay readable)
 
 func setup(stage_node: Node, island_node: Node3D, ui_node) -> void:
@@ -116,6 +118,7 @@ func leave() -> void:
 		return
 	want = false
 	target = -1
+	_bond_close = false
 	stage.queue_order({"verb": V_NOTE, "move": -1, "dir": 0})
 	highway.active = false
 	island.duel_modes.clear()
@@ -173,6 +176,8 @@ func on_event(ev: Dictionary) -> void:
 	if t == EV_BOND_MADE and want and int(ev.target) == target:
 		_trigger(int(ev.target), "bond_hop", {})
 		_trigger(0, "bond_hop", {})
+		_leave_at = Time.get_ticks_msec() + BOND_CLOSE_MS       # the screen ends on the bond; U still works until then and after (alpha playtest 154234)
+		_bond_close = true
 		return
 	if t == EV_FRIEND_JOINED and want and int(ev.by) == target:
 		_trigger(int(ev.by), "recruit_trot", {})
@@ -215,6 +220,8 @@ func _process(_dt: float) -> void:
 	var st: Dictionary = stage.cur
 	if _leave_at >= 0 and Time.get_ticks_msec() >= _leave_at:
 		_leave_at = -1
+		if _bond_close:
+			ui.show_message(Strings.t("song_press_u"))
 		leave()                                           # it walked off or was scared: song mode ends, you can move again
 		return
 	if int(st.active) >= 0:                               # a fight starts: the duel is over

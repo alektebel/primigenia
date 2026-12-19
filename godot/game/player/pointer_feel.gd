@@ -31,6 +31,10 @@ static func hit_class(move: int, amount: float, level: int, opened: bool) -> Str
 		return CLASS_HEAVY
 	return CLASS_LIGHT
 
+## A body that took its killing blow neither flashes nor squashes back: it stops, so it reads as dead at once (alpha playtest 154825).
+static func body_reacts(kill: bool) -> bool:
+	return not kill
+
 ## Seconds of hit-stop for a hit of class `cls`; the killing blow is longer than any.
 static func hit_stop(cls: String, kill: bool) -> float:
 	if kill:

@@ -322,7 +322,8 @@ func _pointer_hit(ev: Dictionary, state: Dictionary, audio) -> void:
 			_pointer_heavy_sound = true
 		elif heavy:
 			audio.pointer_cue("hit_heavy", vpos, clampf(audio.size_rate(radius) / audio.size_rate(60.0), 0.6, 1.5))
-			audio.cry("hurt", vpos, radius, 0.35)
+			if not kill:
+				audio.cry("hurt", vpos, radius, 0.35)          # a creature that just died does not cry out
 			_pointer_heavy_sound = true
 
 const FRIEND_POP_SCALE := 0.6        # a friend's hit number against 1.0 (the player's light hit) and 1.6 (heavy): small on purpose (pointer-6b, starting value)
@@ -420,6 +421,9 @@ func is_foe(id: int) -> bool:
 		return false
 	if bool(e.get("bonded", false)) or bool(e.get("family", false)):
 		return false
+	for m in stage.cur.get("pack", []):             # a pack member is never a foe, whatever its flags say (alpha playtest 154854)
+		if int(m.id) == id:
+			return false
 	return bool(e.get("hostile", false)) or (int(stage.cur.active) >= 0 and (id == int(stage.cur.active) + 1 or in_roster(stage.cur, id)))
 
 func pointer_ground(mouse: Vector2) -> Variant:
@@ -465,6 +469,13 @@ func arm_verb(mode: StringName) -> void:
 	if mode == Modes.BEFRIEND and duel.want:
 		duel.leave()                      # B again leaves song mode
 		return
+	if mode == Modes.RECRUIT and duel.want:
+		# U on the song screen ("U: ask it to join you"): provide() sends only WAIT while the duel is on, so a recruit sent now would be
+		# dropped. Take the singer, close the screen, and send the order (alpha playtest 155726).
+		var singer: int = duel.target
+		duel.leave()
+		if singer > 0 and _valid_for(Modes.RECRUIT, singer):
+			locked_id = singer            # the normal path below re-sends the order for it
 	verb = mode
 	ui.verb_bar.arm(mode)
 	if locked_id > 0 and _valid_for(mode, locked_id):
@@ -474,11 +485,28 @@ func arm_verb(mode: StringName) -> void:
 	elif locked_id > 0:
 		_drop_lock()
 		ui.clear_selection()
+	if mode == Modes.RECRUIT and locked_id <= 0:
+		var mate: int = _nearest_bonded(16.0)       # U with nobody picked: the nearest bonded creature within 16 m (as B does for a singer)
+		if mate > 0:
+			lock_target(mate)
 	if mode == Modes.BEFRIEND and locked_id <= 0:
 		# B near a calm singer: it is the creature (the nearest one within 16 m, or the selected one); no click needed
 		var near: int = duel.candidate(selected_id)
 		if near > 0:
 			lock_target(near)
+
+func _nearest_bonded(radius: float) -> int:
+	var ents: Array = stage.cur.entities
+	var best := -1
+	var bd := radius
+	for id in range(1, ents.size()):
+		if not _valid_for(Modes.RECRUIT, id):
+			continue
+		var d := Vector2(float(ents[id].x) - float(ents[0].x), float(ents[id].z) - float(ents[0].z)).length()
+		if d <= bd:
+			best = id
+			bd = d
+	return best
 
 # Esc or a right click: the verb, the lock, the pursuit and the selection all go; the creature stops where it is.
 func cancel_verb() -> void:

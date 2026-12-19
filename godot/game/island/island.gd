@@ -1292,10 +1292,11 @@ func pointer_hit(d: Dictionary) -> void:
 		# a friend's bite: the victim's flash and a light squash, nothing of the player's own feel (no hit-stop, trauma or kill slow motion)
 		var fh = hosts.get(int(d.victim))
 		var fl = fh.layer() if fh != null else null
-		if fl != null:
+		if fl != null and PointerFeel.body_reacts(bool(d.get("kill", false))):
 			fl.flash_life = PointerFeel.FLASH_S
 			fl.flash = maxf(fl.flash, ImpactFx.flash_strength(float(d.amount)))
-		_squash[int(d.victim)] = {"t": PointerFeel.SQUASH_S, "k": 0.5}
+		if PointerFeel.body_reacts(bool(d.get("kill", false))):
+			_squash[int(d.victim)] = {"t": PointerFeel.SQUASH_S, "k": 0.5}
 		return
 	var stop: float = PointerFeel.hit_stop(str(d.cls), bool(d.kill))
 	for id in [int(d.victim), int(d.attacker)]:
@@ -1303,10 +1304,11 @@ func pointer_hit(d: Dictionary) -> void:
 		var layer = h.layer() if h != null else null
 		if layer != null:
 			layer.hit_pause(stop)
-			if id == int(d.victim):
+			if id == int(d.victim) and PointerFeel.body_reacts(bool(d.kill)):
 				layer.flash_life = PointerFeel.FLASH_S
 				layer.flash = maxf(layer.flash, ImpactFx.flash_strength(float(d.amount)))
-	_squash[int(d.victim)] = {"t": PointerFeel.SQUASH_S, "k": 1.0 if str(d.cls) == PointerFeel.CLASS_HEAVY else 0.6}
+	if PointerFeel.body_reacts(bool(d.kill)):
+		_squash[int(d.victim)] = {"t": PointerFeel.SQUASH_S, "k": 1.0 if str(d.cls) == PointerFeel.CLASS_HEAVY else 0.6}
 	if chase != null:
 		chase.add_trauma(PointerFeel.trauma_for(str(d.cls), bool(d.to_player)))
 	if bool(d.kill) and Game.settings.get("pointer/slowmo", true) != false and not _slowmo.active():

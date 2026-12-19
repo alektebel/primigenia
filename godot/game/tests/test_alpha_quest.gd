@@ -7,6 +7,12 @@ const Quest := preload("res://game/stage/quest.gd")
 const Strings := preload("res://ui/strings.gd")
 const InteractMark := preload("res://ui/interact_mark.gd")
 
+class FakeStage extends Node:
+	var cur := {}
+
+func _ents(flags: Dictionary) -> Array:
+	return [{"x": 0.0, "z": 0.0}, {"x": 3.0, "z": 0.0, "dead": false, "hidden": false, "hostile": true}.merged(flags, true)]
+
 func _state(raid_kind: int, eggs_held: int, mask: int, food_left: int, nest_state := "alive") -> Dictionary:
 	var ents := [{"x": 0.0, "z": 0.0, "radius_cm": 60}]
 	for i in 3:
@@ -58,3 +64,21 @@ func run(t) -> void:
 	var q := Quest.new("res://game/data/quests/first.json")
 	t.eq(q.update(_state(3, 1, 0, 0)), [], "egg not back: the task stays")
 	t.eq(q.update(_state(3, 0, 0, 0, "broken")), ["egg_back"], "a broken mound completes 'Get your egg back'")
+	# item 3: a left click in the pointer fight never picks a friend as a foe (it walks there instead)
+	var sui = load("res://game/stage/stage_ui.gd").new()
+	var fs := FakeStage.new()
+	sui.stage = fs
+	fs.cur = {"active": 5, "entities": _ents({}), "pack": [], "combat": {}}
+	t.check(sui.is_foe(1), "a hostile creature is a foe")
+	fs.cur.pack = [{"id": 1}]
+	t.check(not sui.is_foe(1), "a pack member is never a foe, even flagged hostile in a fight")
+	fs.cur.pack = []
+	fs.cur.entities = _ents({"bonded": true})
+	t.check(not sui.is_foe(1), "a bonded creature is never a foe")
+	fs.cur.entities = _ents({"family": true})
+	t.check(not sui.is_foe(1), "a family member is never a foe")
+	sui.free()
+	fs.free()
+	# item 4: a killing blow leaves a body that stops (no flash / squash rebound); an ordinary hit still reacts
+	var PF := load("res://game/player/pointer_feel.gd")
+	t.check(PF.body_reacts(false) and not PF.body_reacts(true), "a killed body does not react; a living one does")
