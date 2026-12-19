@@ -5,6 +5,7 @@ extends Control
 
 const Palette := preload("res://ui/palette.gd")
 const Style := preload("res://ui/style.gd")
+const Strings := preload("res://ui/strings.gd")
 
 signal activated(key: String)
 
@@ -63,6 +64,16 @@ func hit(pos: Vector2) -> String:
 			return str(it.key)
 	return ""
 
+## The key of the mark under `pos` in reach or not (hover only): out of reach it says "come closer".
+func hover_key(pos: Vector2) -> String:
+	for it in items:
+		if alpha_of(str(it.key)) < 0.3:
+			continue
+		var sp = screen_pos(it)
+		if sp != null and (sp as Vector2).distance_to(pos) <= Style.u(HIT_R):
+			return str(it.key)
+	return ""
+
 func handle_input(e: InputEvent) -> bool:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
@@ -92,7 +103,7 @@ func _process(dt: float) -> void:
 		mouse = mouse_fn.call()
 	elif is_inside_tree():
 		mouse = get_viewport().get_mouse_position()
-	_hover = hit(mouse) if not _alpha.is_empty() else ""
+	_hover = hover_key(mouse) if not _alpha.is_empty() else ""
 	_hover_a = Style.approach(_hover_a, 1.0 if _hover != "" else 0.0, dt, FADE_S)
 	visible = not _alpha.is_empty()
 	if visible:
@@ -111,13 +122,17 @@ func _draw() -> void:
 		var r := Style.u(R)
 		var f := Style.font_sans(true)
 		draw_circle(c, r, Color(Palette.INK, 0.5 * a))
-		Style.circle_outline(self, c, r, Color(Palette.BONE, 0.9 * a), Style.u(1.6))
+		if bool(it.in_reach):
+			Style.circle_outline(self, c, r, Color(Palette.BONE, 0.9 * a), Style.u(1.6))
+		else:                               # out of reach: a broken ring, "not yet" (come closer)
+			for q in 8:
+				Style.arc(self, c, r, q * 45.0, q * 45.0 + 24.0, Color(Palette.BONE, 0.9 * a), Style.u(1.6), false)
 		var w := Style.text_width(f, "!", Style.u(20.0))
 		Style.text(self, f, c + Vector2(-w * 0.5, Style.u(7.0)), "!", Style.u(20.0), Color(Palette.BONE, a))
 		var prog := float(it.get("progress", -1.0))
 		if prog >= 0.0:
 			Style.arc(self, c, r + Style.u(5.0), 0.0, maxf(prog, 0.02) * 359.0, Color(Palette.COPPER, a), Style.u(2.2), false)
 		if k == _hover and _hover_a > 0.01:
-			var s := str(it.text)
+			var s := str(it.text) if bool(it.in_reach) else Strings.t("come_closer")
 			var sz := Style.u(16.0)
 			Style.text(self, f, c + Vector2(r + Style.u(10.0), Style.u(5.0)), s, sz, Color(Palette.BONE, Style.ease_out(_hover_a)))

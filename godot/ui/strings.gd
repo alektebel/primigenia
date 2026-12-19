@@ -9,6 +9,7 @@ const TABLE := {
 	"eat_bones": ["Eat bones", "Comer huesos"],
 	"stones": ["Eat stones", "Comer piedras"],
 	# what E does at a surface find (part_nodes.gd, shard_nodes.gd): a plain action, never just the name of the thing
+	"come_closer": ["Come closer", "Acércate"],
 	"act_spined_fossil": ["E: examine the spined fossil", "E: examinar el fósil espinoso"],
 	"act_quill_wounds": ["E: examine the quill-marked bones", "E: examinar los huesos marcados por púas"],
 	"act_eat_bones": ["E: eat the bones", "E: comer los huesos"],
@@ -219,7 +220,7 @@ const TABLE := {
 	"bonded": ["{0}: a bond is made", "{0}: un vínculo"],
 	"bond_broken": ["The bond is broken", "El vínculo se rompe"],
 	"alliance": ["{0}: an alliance", "{0}: una alianza"],
-	"dominated": ["{0}: dominated", "{0}: dominada"],
+	"dominated": ["You beat every {0}: +20 DNA", "Has vencido a la especie {0}: +20 ADN"],
 	"trace_of_life": ["A new trace of life", "Un nuevo rastro de vida"],
 	"species_resolved": ["Species resolved", "Especies resueltas"],
 	"bones_left": ["Nothing left but bones", "Solo quedan huesos"],

@@ -485,6 +485,7 @@ godot-agent-test: godot
 godot-studio-test:
 	@mkdir -p $(BUILD)/studio-godot
 	nice -n 10 timeout 600 $(GODOT) --headless --path godot/studio --script res://tests/test_studio.gd
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_editor_pass.gd
 	node godot/studio/tests/node_check.js
 # Creator direct manipulation (wheel scale, joints, spine arrows, actuator ring), real view, real input path.
 .PHONY: godot-studio-ix-test godot-studio-ix-evidence
