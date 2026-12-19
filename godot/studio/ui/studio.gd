@@ -373,7 +373,9 @@ func request_done(from_mouse := false) -> void:
 		return
 	var cost := nest_pending_cost()
 	var have := int(nest_world.state().social.dna_balance)
-	if cost > have:
+	if _nest_growth_gap() > 0:
+		_show_confirm(_nest_refusal_text(-24), [[T("Seguir editando"), Callable(), true], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse)
+	elif cost > have:
 		_show_confirm(T("Evolucionar cuesta %d ADN y tienes %d.") % [cost, have], [[T("Seguir editando"), Callable(), true], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse)
 	else:
 		_show_confirm((T("Evolucionar por %d ADN y volver al nido") % cost), [[T("Evolucionar") + " · %d ADN" % cost, _nest_confirm, true], [T("Seguir editando"), Callable(), false], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse)
@@ -2435,9 +2437,9 @@ func _nest_labels() -> void:
 	nest_cost.text = ("Pendiente: %d ADN de %d" if lang == "es" else "Pending: %d DNA of %d") % [cost, int(nest_world.state().social.dna_balance)]
 	var growth: bool = not nest_world.get_setup().get("family", []).is_empty() and int(nest_world.state().get("ancestry", {}).get("count", 0)) == 1
 	var lifetime := int(nest_world.state().social.dna_total)
-	nest_evolve_button.disabled = cost > int(nest_world.state().social.dna_balance) or (growth and lifetime < 100)
-	if growth and lifetime < 100:
-		nest_evolve_button.text = ("Crecer · %d/100 ADN total" if lang == "es" else "Grow · %d/100 lifetime DNA") % lifetime
+	nest_evolve_button.disabled = cost > int(nest_world.state().social.dna_balance) or (growth and lifetime < _growth_need())
+	if growth and lifetime < _growth_need():
+		nest_evolve_button.text = ("Crecer · %d/%d ADN total" if lang == "es" else "Grow · %d/%d lifetime DNA") % [lifetime, _growth_need()]
 	if nest_rows.is_empty():
 		return
 	var row: Dictionary = nest_rows[nest_choice.selected]
@@ -2473,6 +2475,36 @@ func _nest_doc() -> Dictionary:
 		part["tier"] = want.tier if nest_tiers_on else 0
 	return doc
 
+## DNA still missing for the first growth (the first Evolve of a family nest needs the core's social.first_growth_dna lifetime DNA, A242.11); 0 when it is allowed.
+func _nest_growth_gap() -> int:
+	if nest_world == null or nest_world.get_setup().get("family", []).is_empty():
+		return 0
+	if int(nest_world.state().get("ancestry", {}).get("count", 0)) != 1:
+		return 0
+	return maxi(0, _growth_need() - int(nest_world.state().social.dna_total))
+
+## The core's lifetime-DNA threshold of the first growth (CP_STAGE_FIRST_GROWTH_DNA, exported in the state).
+func _growth_need() -> int:
+	return int(nest_world.state().social.first_growth_dna)
+
+## What a refused nest edit says, in words (alpha note 154752 showed the raw code "-24"). The code only goes to the console.
+func _nest_refusal_text(rc: int) -> String:
+	var gap := _nest_growth_gap()
+	var have := int(nest_world.state().social.dna_balance) if nest_world != null else 0
+	match rc:
+		-24:
+			if gap > 0:
+				var total := _growth_need() - gap
+				return ("Aún no puedes crecer: hacen falta %d ADN en total y llevas %d. Sigue explorando y vuelve." % [_growth_need(), total]) if lang == "es" else ("You cannot grow yet: it takes %d DNA earned in total and you have %d. Keep exploring and come back." % [_growth_need(), total])
+			return ("No tienes ADN suficiente: tienes %d y el cambio cuesta %d." % [have, nest_pending_cost()]) if lang == "es" else ("Not enough DNA: you have %d and the change costs %d." % [have, nest_pending_cost()])
+		-23:
+			return "Este cambio altera piezas o niveles: usa Evolucionar." if lang == "es" else "This change alters parts or levels: use Evolve."
+		-13:
+			return "Solo puedes editar tu cuerpo en el nido." if lang == "es" else "You can only edit your body at the nest."
+		-11:
+			return "Esa pieza aún no la has descubierto." if lang == "es" else "You have not discovered that part yet."
+	return "Esa combinación de piezas no encaja. Quita la última pieza o cámbiala de sitio." if lang == "es" else "That combination of parts does not fit. Remove the last part or move it."
+
 func _nest_apply() -> int:
 	var doc := _nest_doc()
 	var rc: int = nest_world.nest_apply(JSON.stringify(doc))
@@ -2480,7 +2512,8 @@ func _nest_apply() -> int:
 		nest_status.text = "Este cambio altera piezas o niveles: usa Evolucionar." if lang == "es" else "This change alters parts or levels: use Evolve."
 		return rc
 	if rc != 0:
-		nest_status.text = "Cambio rechazado (%d)." % rc if lang == "es" else "Change refused (%d)." % rc
+		print("nest_apply refused: code %d" % rc)
+		nest_status.text = _nest_refusal_text(rc)
 		return rc
 	applied_genome = doc
 	nest_status.text = "Aplicado: misma generación, sin coste." if lang == "es" else "Applied: same generation, no cost."
@@ -2491,11 +2524,9 @@ func _nest_confirm() -> void:
 	var doc := _nest_doc()
 	var rc: int = nest_world.nest_edit(JSON.stringify(doc))
 	if rc != 0:
-		call_deferred("_flash", "Edición rechazada (%d)." % rc if lang == "es" else "Evolution refused (%d)." % rc)
-		if rc == -24:
-			nest_status.text = "Edición rechazada: ADN insuficiente." if lang == "es" else "Evolution refused: not enough DNA."
-		else:
-			nest_status.text = "Edición rechazada (%d). Revisa las piezas, hitos y el espacio para un primo." % rc if lang == "es" else "Evolution refused (%d). Check parts, milestones and room for a cousin." % rc
+		print("nest_edit refused: code %d" % rc)
+		nest_status.text = _nest_refusal_text(rc)
+		call_deferred("_flash", nest_status.text)
 		return
 	var loop_game := get_node_or_null("/root/Game")      # not the global: scripts run by --script compile before the autoload exists
 	if loop_game != null:

@@ -113,12 +113,12 @@ static void opening_growth(void){
  reset(303);CpStageSetup s=w.setup;s.n_family=1;s.family[0]=(CpStageSpawn){.x=s.nest_x+1,.z=s.nest_z};
  s.n_nests=1;s.nests[0]=(CpStageNestSpawn){.kind=CP_NEST_HOME,.x=s.nest_x,.z=s.nest_z,.leader=-1};
  assert(!cp_stage_reset(&w,&s));assert(!cp_stage_start_genome(&w,body));
- w.social.dna_total=99;w.social.dna_balance=1000;
+ w.social.dna_total=CP_STAGE_FIRST_GROWTH_DNA-1;w.social.dna_balance=1000;
  uint64_t before=cp_stage_hash(&w);
  assert(cp_stage_edit(&w,body)==CP_STAGE_ERR_NO_DNA&&cp_stage_hash(&w)==before&&w.ancestry.count==1);
- w.social.dna_total=100;w.social.dna_balance=0;
- assert(!cp_stage_edit(&w,body)&&w.ancestry.count==2&&w.social.dna_total==100);
- puts("GL-0 opening: threshold is 100 lifetime DNA, independently of spendable balance");
+ w.social.dna_total=CP_STAGE_FIRST_GROWTH_DNA;w.social.dna_balance=0;
+ assert(!cp_stage_edit(&w,body)&&w.ancestry.count==2&&w.social.dna_total==CP_STAGE_FIRST_GROWTH_DNA);
+ puts("GL-0 opening (A242.11): threshold is 60 lifetime DNA, independently of spendable balance");
 }
 int main(void){
  opening_growth();genomes();dev_grant();a25();tiers();saved_inspection();

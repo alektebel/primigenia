@@ -227,7 +227,7 @@ func add_part(type: String, t := -1.0, ang := NAN, params := {}) -> int:
 	begin()
 	var p: Dictionary = parts_db.defaults(type)
 	if t >= 0.0:
-		p["t"] = clampf(t, 0.0, 1.0)
+		p["t"] = parts_db.eye_snap_t(type, clampf(t, 0.0, 1.0))
 	if not is_nan(ang):
 		p["ang"] = _fit_ang(type, ang)
 	fit_default_size(p)                      # A73: the part starts in proportion to the creature
@@ -331,7 +331,7 @@ func remove_part(i: int) -> bool:
 func place_part(i: int, t: float, ang: float) -> void:
 	begin()
 	var p: Dictionary = doc["parts"][i]
-	p["t"] = clampf(t, 0.0, 1.0)
+	p["t"] = parts_db.eye_snap_t(p["type"], clampf(t, 0.0, 1.0))
 	p["ang"] = _fit_ang(p["type"], ang)
 	_touch()
 	end()

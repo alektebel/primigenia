@@ -35,7 +35,7 @@ func run() -> void:
 	assert(editor.nest_actions.size() == 3 and not editor.palette_buttons.pua.visible)
 	editor.set_lang("es")
 	editor._nest_confirm()
-	assert(editor.nest_status.text.contains("rechazada"))
+	assert(editor.nest_status.text != "" and not editor.nest_status.text.contains("-1") and not editor.nest_status.text.contains("(-"))   # a refusal is words, never a raw code (alpha note 154752)
 	var starter: Dictionary = migrated.genome.duplicate(true)
 	starter.parts = [{"type": "pico", "t": 1.0, "ang": 0.0, "size": 1.0, "level": 1, "tier": 0}]
 	var profile := Profile.from_studio(starter, Profile.load_json("res://game/data/parts.json"))

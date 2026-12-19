@@ -881,8 +881,8 @@ int cp_stage_social_creature_json(const CpStageWorld *w,int i,char *out,size_t c
 int cp_stage_social_json(const CpStageWorld *w,char *out,size_t cap){
     const CpStageSocial *s=&w->social;
     Buf b={out,cap,0,0};
-    bp(&b,"{\"dna_total\":%d,\"dna_balance\":%d,\"dna_sources\":{\"kill\":%d,\"bond\":%d,\"ally\":%d,\"dominate\":%d,\"carcass\":%d,\"explore\":%d,\"species_seen\":%d,\"duplicate_part\":%d,\"fossil\":%d,\"old_carcass\":%d,\"shard\":%d},",
-       s->dna_total,s->dna_balance,s->dna_by_source[CP_DNA_KILL],s->dna_by_source[CP_DNA_BOND],s->dna_by_source[CP_DNA_ALLY],s->dna_by_source[CP_DNA_DOMINATE],
+    bp(&b,"{\"first_growth_dna\":%d,\"dna_total\":%d,\"dna_balance\":%d,\"dna_sources\":{\"kill\":%d,\"bond\":%d,\"ally\":%d,\"dominate\":%d,\"carcass\":%d,\"explore\":%d,\"species_seen\":%d,\"duplicate_part\":%d,\"fossil\":%d,\"old_carcass\":%d,\"shard\":%d},",
+       CP_STAGE_FIRST_GROWTH_DNA,s->dna_total,s->dna_balance,s->dna_by_source[CP_DNA_KILL],s->dna_by_source[CP_DNA_BOND],s->dna_by_source[CP_DNA_ALLY],s->dna_by_source[CP_DNA_DOMINATE],
        s->dna_by_source[CP_DNA_CARCASS],s->dna_by_source[CP_DNA_EXPLORE],s->dna_by_source[CP_DNA_SEEN],s->dna_by_source[CP_DNA_DUPLICATE],s->dna_by_source[CP_DNA_FOSSIL],s->dna_by_source[CP_DNA_OLD_CARCASS],s->dna_by_source[CP_DNA_SHARD]);
     bp(&b,"\"food\":{\"meter\":%d,\"max\":%d,\"diet\":\"%s\"},",s->food,CP_SOC_FOOD_MAX,s->diet==CP_DIET_HERBIVORE?"herbivore":s->diet==CP_DIET_CARNIVORE?"carnivore":"omnivore");
     bp(&b,"\"inventory\":{");

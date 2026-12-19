@@ -286,12 +286,12 @@ func _fl5(t) -> void:
 	t.eq(q.update(st), [], "FL5 owned spines alone are no evolution")
 	st.ancestry.count = 2
 	t.eq(q.update(st), ["evolve"], "FL5 evolution requires lifetime DNA and new generation")
-	t.check(q.holds({"type": "evolved", "dna": 100}, st), "FL5 stage test reads lifetime DNA")
-	st.social.dna_total = 99
-	t.check(not q.holds({"type": "evolved", "dna": 100}, st), "GL-0 S2 needs all 100 lifetime DNA")
-	st.social.dna_total = 100
+	t.check(q.holds({"type": "evolved", "dna": 60}, st), "FL5 stage test reads lifetime DNA")
+	st.social.dna_total = 59
+	t.check(not q.holds({"type": "evolved", "dna": 60}, st), "GL-0 S2 needs all 60 lifetime DNA")
+	st.social.dna_total = 60
 	st.social.dna_balance = 0
-	t.check(q.holds({"type": "evolved", "dna": 100}, st), "FL5 spending never delays threshold")
+	t.check(q.holds({"type": "evolved", "dna": 60}, st), "FL5 spending never delays threshold")
 	st.parts.discovered[0].owned = false
 	t.check(not q.holds({"type": "part_owned", "id": "pua"}, st), "FL5 discovery alone is not ownership")
 	st.entities[1].dead = true

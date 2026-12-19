@@ -216,7 +216,7 @@ static void flame_tests(void){
     {CpStageInput in={.verb=CP_STAGE_ATTACK,.target=1,.move=CB_FLAME};OK(cp_stage_order(&w,&in)==-3,"the flame is refused without the gland");}
     OK(cp_stage_edit(&w,with_gland)==CP_STAGE_ERR_NOT_KNOWN,"the gland cannot be added before it is found");
     OK(!cp_stage_part_find(&w,cp_stage_part_id("fire_gland"),CP_PART_FOSSIL),"found");
-    w.social.dna_balance=100;w.social.dna_total=100;
+    w.social.dna_balance=100;w.social.dna_total=CP_STAGE_FIRST_GROWTH_DNA;
     OK(!cp_stage_edit(&w,with_gland),"the editor evolves the creature with the gland");
     OK(w.player.profile.fire==1&&(cp_stage_known_moves(&w)&(1u<<CB_FLAME)),"the profile has fire 1 and the move is known");
     OK(cp_combat_loadout_slot_of(&w.loadout,CB_FLAME)>=0,"the flamethrower sits in the loadout (the default slots were free)");

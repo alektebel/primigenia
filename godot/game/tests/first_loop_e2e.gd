@@ -626,7 +626,8 @@ func _loop_evolve() -> void:
 	if int(state().active) >= 0:
 		await _fight_catching_breath()
 		await walk_to(island._nest, 5.0, 2500)
-	check(int(state().social.dna_total) >= 100, "A205 first growth lifetime threshold reached")
+	print("first_loop dna at the nest, before the growth: total=%d balance=%d tick=%d" % [int(state().social.dna_total), int(state().social.dna_balance), tick()])
+	check(int(state().social.dna_total) >= int(state().social.first_growth_dna), "A205 first growth lifetime threshold reached (core first_growth_dna, A242.11)")
 	sui.open_nest_editor()
 	await frames(10)
 	var editor = _editor()

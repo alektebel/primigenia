@@ -12,6 +12,8 @@
  *   ROSTER_CAP (24)   slots the island setup may fill (radial animals, night and slug species)
  *   RESERVE_COUSIN 4  kept free for cousins, one per evolve (the 3 evolves of a chain leave 3 cousins)
  *   RESERVE_FAMILY 4  kept for the nest family, reused for the new body on evolution */
+/* Lifetime DNA the first growth at a family nest needs. A242.11 (2026-12-19): 60, was 100; starting value, checked by the DNA-at-each-task eval (A241.3). The one home of the number: the state JSON exports it as social.first_growth_dna. */
+#define CP_STAGE_FIRST_GROWTH_DNA 60
 #define CP_STAGE_MAX_WILD 32
 #define CP_STAGE_RESERVE_COUSIN 4
 #define CP_STAGE_RESERVE_FAMILY 4
