@@ -284,6 +284,7 @@ const TABLE := {
 	"jt_tasks": ["Tasks", "Tareas"],
 	"quest_done": ["All the tasks are done", "Todas las tareas cumplidas"],
 	"quest_done_whisper": ["The first steps are behind you.", "Los primeros pasos quedan atrás."],
+	"quest_dna_missing": ["You need {0} more DNA: eat, befriend or win fights.", "Te faltan {0} ADN: come, haz amigos o gana peleas."],
 	"quest_task_done": ["Task done: {0}", "Tarea cumplida: {0}"],
 	"q_sub_egg_back": ["recover the egg or defeat its scout", "recupera el huevo o derrota al explorador"],
 	"q_sub_pack_species": ["grazers in your pack", "herbívoros en tu manada"],

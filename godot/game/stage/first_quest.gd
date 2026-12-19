@@ -154,6 +154,18 @@ func task_rows() -> Array:
 			"status": "done" if quest.done_at.has(String(s.id)) else ("now" if quest.active_steps().has(s) else "later")})
 	return out
 
+## DNA still missing for an "evolved" condition inside `cond` (0 when none, or when the lifetime DNA already covers it).
+func dna_gap(cond: Dictionary, state: Dictionary) -> int:
+	var need := -1
+	if String(cond.get("type", "")) == "evolved":
+		need = int(cond.get("dna", 100))
+	for c in cond.get("of", []):
+		if c is Dictionary and String(c.get("type", "")) == "evolved":
+			need = int(c.get("dna", 100))
+	if need < 0:
+		return 0
+	return maxi(0, need - int(state.get("social", {}).get("dna_total", 0)))
+
 ## The card's model and the minimap ping, from the quest and the state.
 func _refresh(state: Dictionary) -> void:
 	var lang := Strings.language()
@@ -166,6 +178,9 @@ func _refresh(state: Dictionary) -> void:
 		var s: Dictionary = quest.current()
 		m.step_title = quest.text_of(s.title, lang)
 		m.hint = quest.text_of(s.hint, lang)
+		var gap := dna_gap(s.get("cond", {}), state)
+		if gap > 0:
+			m.hint += "\n" + Strings.t("quest_dna_missing", [gap])
 		if bool(quest.chain.get("parallel", false)):
 			var titles: PackedStringArray = []
 			for active in quest.active_steps():

@@ -106,5 +106,15 @@ func run() -> void:
 	check(is_equal_approx(m.doc.parts[j].t, .3), "an eye dropped on the tail stays where it was put")
 	var k: int = m.add_part("pua", .8, .9)
 	check(is_equal_approx(m.doc.parts[k].t, .8), "other parts are not moved")
+	# the task card says how much DNA is missing
+	var fq = load("res://game/stage/first_quest.gd").new()
+	var ev := {"type": "all", "of": [{"type": "evolved", "dna": 100}, {"type": "part_owned", "id": "pua"}]}
+	check(fq.dna_gap(ev, {"social": {"dna_total": 63}}) == 37, "the card counts 37 DNA missing at 63")
+	check(fq.dna_gap(ev, {"social": {"dna_total": 120}}) == 0 and fq.dna_gap({"type": "kill"}, {}) == 0, "no line once covered, none for other tasks")
+	for lang in ["en", "es"]:
+		root.get_node("Game").settings["language"] = lang
+		var line: String = load("res://ui/strings.gd").t("quest_dna_missing", [37])
+		check(line.contains("37") and not line.contains("{"), "the missing-DNA line reads in %s: %s" % [lang, line])
+	fq.free()
 	print("nest edit test: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
