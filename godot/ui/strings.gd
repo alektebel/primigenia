@@ -44,6 +44,7 @@ const TABLE := {
 	"pack_recall": ["Stays bonded; recruit again within 15 m", "Sigue siendo tu aliado; recluta de nuevo a 15 m"],
 	"recruit": ["Recruit / send home", "Reclutar / enviar a casa"],
 	"remains": ["remains", "restos"],
+	"fell": ["Down", "Caído"],
 	# verb-first targeting: relation shown beside the target marker, and what to press
 	"rel_prey": ["prey", "presa"],
 	"rel_hostile": ["hostile", "hostil"],
@@ -141,6 +142,9 @@ const TABLE := {
 	"raid_dropped": ["The egg is on the ground. Walk to it and press E.", "El huevo está en el suelo. Acércate y pulsa E."],
 	"raid_returned": ["Egg returned to your nest.", "Huevo devuelto a tu nido."],
 	"raid_grazers": ["The raiders are chasing the grazers.", "Los saqueadores persiguen a los herbívoros."],
+	"mound_name": ["Raider mound", "Montículo saqueador"],
+	"egg_label": ["Egg · click to return", "Huevo · clic para devolverlo"],
+	"reeds_label": ["Sap reeds · click to pick", "Cañas de savia · clic para recoger"],
 	"vital_hunger": ["Food", "Comida"],
 	"vital_hunger_tip": ["Eat to fill it. It drops slowly with time.", "Come para llenarla. Baja despacio con el tiempo."],
 	"vital_health": ["Health", "Salud"],

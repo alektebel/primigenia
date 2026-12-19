@@ -35,6 +35,12 @@ static func hit_class(move: int, amount: float, level: int, opened: bool) -> Str
 static func body_reacts(kill: bool) -> bool:
 	return not kill
 
+## ALPHA-6 (note 154825): a body that dies says so in words above it, once per death (`last_tick` = the tick of its last word; a second killing event of the same
+## tick or the corpse hit again does not repeat it). Never for the player's own body (that has the fog) and never twice within FELL_GAP ticks.
+const FELL_GAP := 200
+static func fell_word_due(kill: bool, to_player: bool, tick: int, last_tick: int) -> bool:
+	return kill and not to_player and tick - last_tick > FELL_GAP
+
 ## Seconds of hit-stop for a hit of class `cls`; the killing blow is longer than any.
 static func hit_stop(cls: String, kill: bool) -> float:
 	if kill:

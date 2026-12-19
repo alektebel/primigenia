@@ -306,6 +306,10 @@ func _pointer_hit(ev: Dictionary, state: Dictionary, audio) -> void:
 	var contact := vpos - dir * (float(victim.get("radius_cm", 60)) * 0.005) + Vector3(0, vheight * 0.5, 0)
 	island.pointer_hit({"victim": vid, "attacker": aid, "cls": cls, "kill": kill, "to_player": to_player, "amount": float(ev.amount),
 		"pos": contact, "dir": dir, "burst": int(ev.move) == -1, "friend": friend_hit})
+	if PointerFeel.fell_word_due(kill, to_player, int(state.tick), int(_fell_at.get(vid, -1000))):
+		# ALPHA-6 (note 154825): a body that dies says so, once, in words above it (the remains stay selectable as "remains")
+		_fell_at[vid] = int(state.tick)
+		ui.show_pop(vpos + Vector3(0, vheight * 1.1 + 1.0, 0), Strings.t("fell"), Palette.BONE, 1.3)
 	if friend_hit:
 		# a friend's hit: a small number in the friend's colour, off to the side of the foe's own numbers (the player's style is for the player's hits)
 		ui.show_pop(vpos + Vector3(0.35, vheight * 0.9 + 0.2, 0), str(int(round(float(ev.amount)))), PointerFx.FRIEND, FRIEND_POP_SCALE)
@@ -327,6 +331,7 @@ func _pointer_hit(ev: Dictionary, state: Dictionary, audio) -> void:
 				audio.cry("hurt", vpos, radius, 0.35)          # a creature that just died does not cry out
 			_pointer_heavy_sound = true
 
+var _fell_at := {}                   # world id -> tick of its "Down" word (one per death)
 const FRIEND_POP_SCALE := 0.6        # a friend's hit number against 1.0 (the player's light hit) and 1.6 (heavy): small on purpose (pointer-6b, starting value)
 
 ## True when `id` (a world id) is in the player's pack.
