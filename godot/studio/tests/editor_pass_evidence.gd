@@ -1,0 +1,59 @@
+extends SceneTree
+## ALPHA-4 evidence: spine overlay, category bar, palette. Same camera before and after.
+##   xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 godot --rendering-driver opengl3 --audio-driver Dummy --resolution 1280x720 --path godot --script res://studio/tests/editor_pass_evidence.gd -- <out_dir> <tag>
+
+const Studio := preload("../ui/studio.gd")
+var ui
+var m
+var out := "/tmp"
+var tag := "after"
+
+func _init() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		out = args[0]
+	if args.size() > 1:
+		tag = args[1]
+	DirAccess.make_dir_recursive_absolute(out)
+	ui = Studio.new()
+	root.add_child(ui)
+	await _frames(8)
+	m = ui.model
+	m.new_from_seed("Merodeador")
+	m.select(-1)
+	await _frames(10)
+	var pts: PackedVector3Array = ui.view.spine_node_positions()
+	var body: Vector2 = ui.camera.unproject_position(pts[4])
+	_move(Vector2(30, 30))
+	_move(body)
+	await _frames(40)
+	await _shot("spine-hover")
+	# hover a node
+	var n3: Vector2 = ui.camera.unproject_position(pts[2])
+	_move(n3)
+	await _frames(40)
+	await _shot("spine-node-hot")
+	ui.select_category("weapons" if ui.category_tabs.has("weapons") else ui.category_tabs.keys()[0])
+	await _frames(20)
+	await _shot("category-bar")
+	quit()
+
+func _mm(pos: Vector2) -> InputEventMouseMotion:
+	var e := InputEventMouseMotion.new()
+	e.position = pos
+	e.global_position = pos
+	return e
+
+func _move(pos: Vector2) -> void:
+	ui._stage_input(_mm(pos))
+
+func _frames(k: int) -> void:
+	for i in k:
+		await process_frame
+
+func _shot(name: String) -> void:
+	await _frames(2)
+	var img := root.get_texture().get_image()
+	var path := out.path_join("%s-%s.jpg" % [name, tag])
+	img.save_jpg(path, 0.9)
+	print("saved ", path, " ", img.get_size())
