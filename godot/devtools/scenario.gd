@@ -163,7 +163,9 @@ static func state_is_old(state: PackedByteArray) -> bool:
 	if state.decode_u32(12) != CporeWorld.version():
 		return true
 	var w := CporeWorld.new()
-	return int(state.decode_u64(16)) != int(w.layout())
+	# CporeWorld.layout() is a 16-digit lowercase hex String of the u64 fingerprint (int() of it is garbage): compare as text.
+	var stored := "%08x%08x" % [state.decode_u32(20), state.decode_u32(16)]
+	return stored != str(w.layout())
 
 static func validate(d: Dictionary, label: String = "scenario") -> String:
 	var fmt := str(d.get("format", ""))

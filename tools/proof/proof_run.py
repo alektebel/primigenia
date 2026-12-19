@@ -14,12 +14,12 @@ tie_bin = sys.argv[1] if len(sys.argv) > 1 else "build/prologue_tie"
 bad = []
 
 print("== 1. the model, the herd left alone ==")
-for need in (100, 60):
-    m.NEED_CAP[0] = max(need, 100)
+for need in sorted({m.NEED, 100}, reverse=True):   # the core's value, and the old 100 as a stricter regression
+    m.NEED_CAP[0] = max(need, m.NEED)
     ok, n, e, *_ = m.run(m.Rules(need=need, harm=False), f"need {need}")
     if not ok:
         bad.append(f"properties failed with need {need}")
-m.NEED_CAP[0] = 100
+m.NEED_CAP[0] = m.NEED
 
 print("\n== 2. the model, the herd harmed (a grazer dies, a friend is lost): dead ends are findings ==")
 ok, n, e, dead, stuck, states, parent = m.run(m.Rules(harm=True), "herd harmed")
@@ -71,4 +71,4 @@ if bad:
     for b in bad:
         print("  -", b)
     sys.exit(1)
-print("PROOF OK: properties hold in the model (herd left alone, need 100 and 60); the old rule is caught; the real core agrees with every tied transition")
+print("PROOF OK: properties hold in the model (herd left alone, the core value and the old 100); the old rule is caught; the real core agrees with every tied transition")

@@ -14,13 +14,22 @@ Run:  python3 tools/proof/prologue_model.py                 explore, prove, prin
       python3 tools/proof/prologue_model.py --bug=egg-in-mound   the old rule: must FAIL with the shortest path
       python3 tools/proof/prologue_model.py --check-tie FILE      compare the real core's before/after lines with the model
 """
-import sys
+import os, re, sys
 from collections import deque, namedtuple
 
 # ---- parameters (starting values read back from the real core by tests/test_prologue_tie.c, which asserts they are equal) ----------
 
 EGGS0 = 3          # stage_parts.c parts_reset: p->eggs=3
-NEED = 100         # stage_genome.c cp_stage_edit: dna_total<100 refuses the first evolve (A242.11 will make it 60: run with --need=60)
+def _core_need():
+    """The first-growth DNA need, read from the core's one home (CP_STAGE_FIRST_GROWTH_DNA in core/include/cpore/world.h), never copied."""
+    h = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "core", "include", "cpore", "world.h")
+    m = re.search(r"#define\s+CP_STAGE_FIRST_GROWTH_DNA\s+(\d+)", open(h).read())
+    if not m:
+        raise SystemExit("CP_STAGE_FIRST_GROWTH_DNA not found in world.h")
+    return int(m.group(1))
+
+
+NEED = _core_need()   # stage_genome.c cp_stage_edit: dna_total < this refuses the first evolve (60 since A242.11)
 PUA_COST = 8       # stage_parts.c CP_STAGE_PARTS "pua"
 BOND_DNA = 6       # stage_social.c encounter_reward(i,8,6)=6*opening_tier; a grazer is tier 1 (only raiders have tiers 1-3 by radius)
 ALLY_DNA = 12      # stage_social.c cp_stage_social_recruit_reward 12*opening_tier

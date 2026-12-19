@@ -17,7 +17,7 @@
 static CpStageWorld w, w2;
 static CpStageSetup su;
 static int flag_egg, done_mask, checks;
-enum { NEED_MODEL = 100, PUA_COST_MODEL = 8, EXTRA_UNITS_MODEL = 9, UNIT_MODEL = 12 };
+enum { NEED_MODEL = CP_STAGE_FIRST_GROWTH_DNA, PUA_COST_MODEL = 8, EXTRA_UNITS_MODEL = 9, UNIT_MODEL = 12 };
 enum { G0 = 0, SC0 = 4, SC1 = 5, GUARD0 = 6, LEADER_R = 8, SIB0 = 9 };
 enum { RK = 2 };  /* index of the raider nest in setup.nests */
 #define CHECK(c, what) do { checks++; if (!(c)) { printf("FAIL tie: %s (line %d)\n", what, __LINE__); exit(1); } } while (0)
@@ -324,7 +324,7 @@ int main(void) {
       CHECK(bite_mound_to_break(), "mound broken, pua found");
       w.player.x = w.setup.nest_x; w.player.z = w.setup.nest_z; w.active = -1;
       w.social.dna_total = NEED_MODEL; w.social.dna_balance = PUA_COST_MODEL;
-      before(); CHECK(!cp_stage_edit(&w, gen), "evolve with spines at 100 DNA and 8 spendable"); after("evolve", R_EVOLVE);
+      before(); CHECK(!cp_stage_edit(&w, gen), "evolve with spines at the first-growth DNA and 8 spendable"); after("evolve", R_EVOLVE);
       CHECK(w.ancestry.count == 2 && cp_stage_pack_count(&w) == 3 && !in_pack(fr) && w.social.c[fr].bonded, "evolve: new pack of siblings, the friend stays bonded outside");
       /* and with less than 8 spendable it is refused */
       world(7); CHECK(!cp_stage_start_genome(&w, plain), "start genome"); cp_stage_part_find(&w, cp_stage_part_id("pua"), CP_PART_NEST);

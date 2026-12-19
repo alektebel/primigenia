@@ -40,6 +40,18 @@ def main():
         if d is None:
             rows.append((r["note"], r["rule"], "SKIP", "no note with that time in %s" % base))
             continue
+        if r["type"] == "godot-suite":
+            if not os.path.exists(os.path.join(ROOT, r["needs_file"])):
+                rows.append((r["note"], r["rule"], "SKIP", "%s is missing" % r["needs_file"]))
+                continue
+            rc, out = godot(["--fixed-fps", "60", "--script", "res://game/tests/run_m0_tests.gd", "--", "only=" + r["only"]], tmp)
+            last = [l for l in out.splitlines() if l.startswith("M0 tests:")]
+            if rc == 0 and last and last[-1].endswith(" 0 failures"):
+                rows.append((r["note"], r["rule"], "PASS", last[-1]))
+            else:
+                rows.append((r["note"], r["rule"], "FAIL", (last[-1] if last else "exit %d" % rc) + "; " + "; ".join(l.strip() for l in out.splitlines() if "FAIL" in l)[:250]))
+                bad += 1
+            continue
         if r["type"] == "skip-unless":
             if not os.path.exists(os.path.join(ROOT, r["needs_file"])):
                 rows.append((r["note"], r["rule"], "SKIP", "the branch with the check is not merged here (%s is missing)" % r["needs_file"]))
