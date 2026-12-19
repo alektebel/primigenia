@@ -124,6 +124,7 @@ int main(void){
     assert(huge&&fabsf(huge->value-(6000-cp_stage_safe_drop(&w))*10)<(6000-cp_stage_safe_drop(&w))*10*.01f);
     /* A31 cap: 60 % of max HP unless the air since the last ground contact exceeds 2x the safe drop (a slide keeps touching ground). */
     reset(0);assert(w.player.profile.hp>0);float cap=w.player.profile.hp*.6f;
+    w.heal_t=100000;   /* ALPHA-5 (A243.2): health returns out of a fight; hold that clock so that this measures the fall alone */
     w.falling=1;w.fall_y_mm=w.fall_start_mm=ground_mm0()+100;w.fall_v_mm_s=-60000;
     while(w.falling)cp_stage_step(&w,NULL);
     assert(fabsf((w.player.profile.hp-w.player.hp)-cap)<.01f&&w.outcome==0);   /* a slide-like landing at huge speed: capped, survives */
