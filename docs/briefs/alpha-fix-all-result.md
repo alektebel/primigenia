@@ -3,7 +3,7 @@
 Branch `game/alpha-fix-all` (worktree `/home/diego/Desarrollo/cpore-wt/alpha-fix-all`). Not merged into main, not pushed.
 
 ## Handoff (kept current)
-- Merges and fixes are committed. The suite table below is being filled by `/tmp/.../rest.sh` (a background chain); if the table says "pending", rerun that row alone.
+- Everything is committed on `game/alpha-fix-all`; all suites below were run on the final tree. Nothing is running. Nothing waits on the owner except the merge decision and the two EV-1 game findings.
 - Build products (`build/`, `godot/bin/`) are ignored. Never commit `godot/scenarios/creature/after_first_loop.*`, `feedback/`.
 
 ## What was merged
@@ -23,4 +23,23 @@ Answer: YES, it was wrong, a release blocker. Probe on a fresh `CporeWorld.snaps
 - Not verified: the owner's 24 note states in the real Continue screen.
 
 ## Suites
-PENDING
+| suite | result |
+|---|---|
+| `make -k test` | 98178 checks 0 failed (C suites) + 973122 checks 0 failures (another suite); the only failure is `routes_test` at `tests/test_routes.c:79` (accepted). Run alone, about 15 min. |
+| `make godot-test` | 4616 checks, 0 failures (first run, no timing failures) |
+| `make godot-first-quest-e2e` | 27 checks, 0 failures |
+| `make godot-play-test` | 251 checks, 0 failures |
+| `make godot-alpha-release-test` | 32 checks, 0 failures (2 new checks; 2 failures before the item 3 fix) |
+| `make godot-nest-edit-test` | 20 checks, 0 failures |
+| `make godot-devtools-test` | 4339 checks, 0 failures |
+| `make proof` | PASS (need 60 and old 100; 31 tie checks, 0 failed; quest tie 48 cases, 0 failures) |
+| `make eval-dna` | PASS: need 60 read from the core; weakest player at the body change 130 DNA, margin +70 |
+| `make eval-clumsy` | FAIL as expected, 8 of 160 runs: never-dash seeds 1, 2, 5, 7, 10, 12, 13 (lineage lost) and wrong-targets seed 1 (grazers-gone). The set is identical to EV-1's (same seeds). |
+| `make eval-notes` | OK: 4 pass, 0 fail, 0 skipped |
+| `python3 tools/decisions/check.py check` | OK: 242 decisions, 843 rules, 0 stale citations (651 warnings, partly-replaced rules) |
+
+## Still failing / not verified
+- `routes_test` line 79 (accepted); `eval-clumsy` findings above (game decisions, not patched).
+- Not run here: `nest_family_test` (6 failures on base per part B), `first_loop_e2e` pacing checks, `make godot-studio-test`, `test_stats_tile` (3 failures on untouched code, per part B). Not verified visually: night light, bush placement, editor eyes (software GL, no screenshots taken here).
+- `after_first_loop.*` was not regenerated in the tree (git status clean of it).
+- The 24 owner note states were not loaded through the Continue screen after the `state_is_old` fix.
