@@ -11,17 +11,17 @@ Branch `eval/prologue-proof`. Brief: `prologue-proof.md`. Tracker test: EV-1.
 ## Part 1
 
 ### What was modelled
-`tools/proof/prologue_model.py`: the facts the five tasks of `first.json` read (`quest.gd` `holds` and `_remember`) and the events of the C core that change them. 26 rules, each citing the C function it abstracts. State vector (21 numbers): eggs the player holds, raid phase, scouts alive, scout on the raid, where the egg is (player / scout / mound / ground), mound broken, the quest's `egg_back` flag, herd (leader alive, free grazers, ever bonded, bonded outside the pack, of those never in the pack, in the pack), siblings in pack and at home, lifetime and spendable DNA (capped at the thresholds they are compared with), spare DNA sources, evolved, tasks done, lineage lost.
+`tools/proof/prologue_model.py`: the facts the five tasks of `first.json` read (`quest.gd` `holds` and `_remember`) and the events of the C core that change them. 24 rules, each citing the C function it abstracts. State vector (21 numbers): eggs the player holds, raid phase, scouts alive, scout on the raid, where the egg is (player / scout / mound / ground), mound broken, the quest's `egg_back` flag, herd (leader alive, free grazers, ever bonded, bonded outside the pack, of those never in the pack, in the pack), siblings in pack and at home, lifetime and spendable DNA (capped at the thresholds they are compared with), spare DNA sources, evolved, tasks done, lineage lost.
 
 ### Size and time
 | run | states | transitions |
 |---|---|---|
 | branch rules, herd left alone (DNA need 100) | 45 498 | 346 904 |
-| same, need 60 (A242.11) | about the same, see `make proof` output | |
-| herd harmed (a grazer or the leader dies, a friend is lost, DNA spent) | 557 085 | about 5.3 M |
-| old rule (`--bug=egg-in-mound`), herd left alone | 49 703 | 367 178 |
+| same, need 60 (A242.11) | 48 813 | 367 570 |
+| herd harmed (a grazer or the leader dies, a friend is lost, DNA spent) | 931 447 | 9 175 764 |
+| old rule (`--bug=egg-in-mound`), herd left alone | 49 702 | 367 178 |
 
-Exploration is a breadth-first search in plain Python: 1 s for the main run, about 40 s for the harmed-herd run. `make proof` as a whole takes about 45 s.
+Exploration is a breadth-first search in plain Python: 1 s for the main run, about 35 s for the harmed-herd run. `make proof` as a whole takes about 45 s.
 
 ### Properties proved (in the model, herd left alone; both DNA needs 100 and 60)
 - **No dead end**: from every reachable state with the lineage alive, "all five tasks done" is still reachable.
@@ -36,13 +36,13 @@ Shortest path to a dead end for the owner's event: raid fires, the scout reaches
 1. **The herd leader dies** (before the first friend). Path: one event. The leader is the only one the gift and the call go to, and the call needs it alive and watching: with it dead the call is never made in 660 ticks, so no grazer ever bonds. "Make a friend", "A second grazer" and so "Grow with the spines" can never be finished. Real core line: `FINDING leader-dead: ... call_n=0, bonds=0`.
 2. **Only two grazers can ever bond.** The herd offers the call only while fewer than two of its members have ever bonded (`stage_nest.c grazer_step`, `bonds<2`), and a bond that breaks or a friend that dies still counts. If either of the two friends dies or the player attacks it (the bond breaks), "A second grazer" can never be finished. Real core line: `FINDING friend-lost: two bonds used, one friend dead -> no call in 800 ticks`.
 3. Killing grazers before they bond: three non-leader grazers exist and two are needed, so killing two of them is the same dead end (model path: two `a not yet bonded grazer dies` events).
-4. Not a dead end but long: a player who kills both scouts before the raid leaves "Get your egg back" with nothing to do; the task closes only when the mound is broken (the dead-scout rule in `quest.gd _remember` cannot fire: the core clears a dead scout from the raid in the same step, so the public state never shows it).
+4. Not a dead end but long: a player who kills both scouts before the raid leaves "Get your egg back" with nothing to do; the task closes only when the mound is broken (the dead-scout rule in `quest.gd _remember` can hardly fire: `fight()` runs before `cp_stage_nest_step` in the same step, which clears a dead scout from the raid, so the public state does not show it; the model leaves that rule out).
 5. Spending: a player who spends all DNA in the shop and then uses every other DNA source cannot pay for the spines (8). Extreme; the model treats it as a harm rule.
 
 All of these need a deliberate or clumsy act against the herd or the DNA; nothing in the normal course of play forces them. The brief asks for no patches.
 
 ### Tie-in table (real core, `build/prologue_tie`, each line checked by `prologue_model.py --check-tie`)
-All 26 rules are tied. 31 cases. Every case prints the real before/after in the model's vocabulary and the model must contain the real after. DNA: the real core also pays a little incidental DNA (a species seen, exploring), so the model's DNA is a lower bound and the check is "real >= model"; every other field must be equal.
+All 24 rules are tied. 31 cases. Every case prints the real before/after in the model's vocabulary and the model must contain the real after. DNA: the real core also pays a little incidental DNA (a species seen, exploring), so the model's DNA is a lower bound and the check is "real >= model"; every other field must be equal.
 
 | model rule | real check (case) | pass |
 |---|---|---|
