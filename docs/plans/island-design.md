@@ -1,6 +1,6 @@
 # Island design: from the valley to the island (A241.2)
 
-Draft 1, 2026-12-19, by the planner. Nothing here is approved to build. No island code before the alpha is out (A241.2). Tracker test: ISL-1 (owner reads this page and answers the five questions at the end).
+Draft 1, 2026-12-19, by the planner. **Owner answered the five questions on 2026-12-19 ("si a todo, empieza el paso 1"): recorded as A242; the recommended reading of every row in §5 and every question in §6 stands. Step ISL-A is done (A242, and the corrected lines in VISION, TERRAIN and the atlas).** Steps ISL-B onward are still not approved to build one by one. No island code before the alpha is out (A241.2). Tracker test: ISL-1 (owner reads this page and answers the five questions at the end).
 
 **Finding that changes the task:** the island is already designed. `docs/plans/topography.md` rev 3 (shape, heights, regions, times), `docs/plans/world-atlas.md` rev 2 (sites, species, old ones, organs; A195, A204), `docs/plans/main-path.md` (A237) and the draft data `data/islands/primigenia.island.draft.json` (96 features, 30 marks, 23 regions, 14 trails) cover it. What is missing is not a map. It is (1) the documents disagree in nine places, (2) the engine cannot yet hold that island, and (3) nobody has said which piece comes first. This page does those three. It adds no new region and no new species.
 
