@@ -15946,5 +15946,44 @@
     }
    }
   ]
+ },
+ {
+  "id": "A244",
+  "date": "2026-12-19",
+  "title": "The starter creature has only a default mouth and legs; eyes and everything else are added by the player",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A244.1",
+    "text": "The creature the player hatches as has a body, one default mouth and one pair of default legs, and no other part: no eyes, no spike, no tail weapon. Eyes and every other part are added by the player in the nest editor.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ED-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A244.2",
+    "text": "A starter without eyes must still play the prologue: if eyes drive sight in the sim, the starter keeps today's sight until the senses are designed around parts.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "test",
+     "ref": "godot-first-quest-e2e",
+     "note": "my proposal, not the owner's words"
+    }
+   }
+  ]
  }
 ]

@@ -59,7 +59,7 @@ The disk was full. With the owner's OK, 248 merged and clean worktrees were remo
 - Four creatures have no jaw (arponera, globo, tejedora, trampero).
 
 ## Next free ids
-Decision **A244**. Events next free **44**. Stage verb 25 DASH taken. Snapshot on main 25, next free **26**. CP_STAGE_VERSION 9. Terrain version 5.
+Decision **A245**. Events next free **44**. Stage verb 25 DASH taken. Snapshot on main 25, next free **26**. CP_STAGE_VERSION 9. Terrain version 5.
 
 ## Session gotchas
 - Owner launch (from the branch's worktree, only when the owner asks): `DISPLAY=:0 __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only godot --path godot --rendering-method forward_plus --rendering-driver vulkan -- <args>`. Arena: `--arena=pointer:F:N`, `--arena=pointer:raid`. Lab: `--blob-lab=x:<scenario>` from `cpore-wt/blob-lab`. User dir `~/.local/share/primigenia/`.
