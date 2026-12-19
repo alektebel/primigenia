@@ -224,9 +224,61 @@ static int watched(const CpStageWorld *w,const CpStageNest *n){
     float dx=w->player.x-l->x,dz=w->player.z-l->z,d=len2(dx,dz);
     return d<=15.f&&(d<.001f||dx*l->fx+dz*l->fz>=.5f*d);
 }
+/* A243.1 (starting values; the model is tools/proof/prologue_model.py, the checks tests/test_prologue_tie.c): the herd never ends the game.
+ *  - Friends are the LIVING bonded members. The call is offered while fewer than CP_HERD_FRIENDS_MAX of them live, so a friend that dies or loses its
+ *    bond gives its place back (the old rule counted every grazer that had ever bonded, so two fixed grazers were the only chance).
+ *  - Any living member that is not bonded and not the leader can be befriended, one whose bond an attack broke included (it pays no bond DNA twice).
+ *  - When the leader is dead the lead passes to a living unbonded member (never-bonded first, then the lowest index); no event, the nest keeps `leader`.
+ *  - At the next dawn a dead member is replaced by a new grazer that walks in from CP_HERD_WALKIN_M out, while the herd is under its starting size
+ *    and fewer living unbonded grazers (leader not counted) are left than the ritual still needs, or the herd has no leader. */
+#define CP_HERD_FRIENDS_MAX 2        /* A243.1 starting value: the two grazers "Make a friend" and "A second grazer" ask for */
+#define CP_HERD_WALKIN_M 40.f        /* A243.1 starting value: metres from the herd's nest where the new grazer appears (the herd keeps within 12 m of the nest) */
+#define CP_HERD_DAWN_CLOCK 2500      /* A243.1: 05:00, the start of dawn (stage_secrets.c: 500 ticks an hour) */
+static int herd_alive(const CpStageWorld *w,int i){return i>=0&&i<w->setup.n&&!w->wild[i].dead&&w->wild[i].hp>0;}
+static int herd_free(const CpStageWorld *w,const CpStageNest *n,int i){
+    return i!=n->leader&&(n->members&(1u<<i))&&herd_alive(w,i)&&!w->social.c[i].bonded;
+}
 static int bonds(const CpStageWorld *w,const CpStageNest *n){
-    int b=0;for(int i=0;i<w->setup.n&&i<32;i++)if(i!=n->leader&&(n->members&(1u<<i))&&w->social.c[i].ever_bonded)b++;
+    int b=0;for(int i=0;i<w->setup.n&&i<32;i++)if(i!=n->leader&&(n->members&(1u<<i))&&herd_alive(w,i)&&w->social.c[i].bonded)b++;
     return b;
+}
+static int herd_free_n(const CpStageWorld *w,const CpStageNest *n){
+    int f=0;for(int i=0;i<w->setup.n&&i<32;i++)f+=herd_free(w,n,i);
+    return f;
+}
+/* A243.1: a dead leader hands the lead on (see above). */
+static void herd_lead(CpStageWorld *w,CpStageNest *n){
+    if(herd_alive(w,n->leader))return;
+    for(int pass=0;pass<2;pass++)
+        for(int i=0;i<w->setup.n&&i<32;i++){
+            if(i==n->leader||!(n->members&(1u<<i))||!herd_alive(w,i)||w->social.c[i].bonded)continue;
+            if(pass==0&&w->social.c[i].ever_bonded)continue;
+            n->leader=i;return;
+        }
+}
+/* A243.1: the dawn walk-in (rule above). One new grazer per herd per dawn: the lowest-index dead member is made new where the herd is not looking. */
+static void herd_walk_in(CpStageWorld *w,CpStageNest *n){
+    int size=0,alive=0,dead=-1;
+    for(int i=0;i<w->setup.n&&i<32;i++)if(n->members&(1u<<i)){size++;if(herd_alive(w,i))alive++;else if(dead<0)dead=i;}
+    if(dead<0||alive>=size)return;
+    if(herd_alive(w,n->leader)){
+        int need=CP_HERD_FRIENDS_MAX-bonds(w,n);if(need<0)need=0;
+        if(herd_free_n(w,n)>=need)return;
+    }
+    float x=n->x,z=n->z;
+    for(int r=0;r<3;r++){
+        int found=0;
+        for(int j=0;j<360&&!found;j++){
+            float a=(float)((int)((float)dead*137.50776f)+j)*.0174532925199433f,d=CP_HERD_WALKIN_M-10.f*(float)r;
+            float cx=n->x+cosf(a)*d,cz=n->z+sinf(a)*d;
+            if(cp_stage_water_depth(w,cx,cz)>.001f||!cp_stage_walkable_from_nest(w,cx,cz))continue;
+            if(len2(cx-w->player.x,cz-w->player.z)<12.f)continue;   /* never pops up next to the player */
+            x=cx;z=cz;found=1;
+        }
+        if(found)break;
+    }
+    cp_stage_wild_respawn(w,dead,x,z);
+    herd_lead(w,n);
 }
 static void beat_event(CpStageWorld *w,int k,int move,float value){
     CpStageNest *n=&w->nests.nest[k];event(w,CP_STAGE_EV_BEAT,n->leader+1,CP_NEST_ID+k,move,value,n->x,n->z);
@@ -266,6 +318,8 @@ static int opening_raid_resolved(const CpStageWorld *w){
 static void grazer_step(CpStageWorld *w){
     for(int k=0;k<w->nests.n;k++){
         CpStageNest *n=&w->nests.nest[k];if(n->kind!=CP_NEST_GRAZER||n->leader<0||n->leader>=w->setup.n)continue;
+        herd_lead(w,n);   /* A243.1 */
+        if(w->clock%CP_STAGE_DAY_TICKS==CP_HERD_DAWN_CLOCK&&w->setup.n_family)herd_walk_in(w,n);   /* A243.1; only the prologue's herd (n_family) */
         if(n->scatter_t>0){if(--n->scatter_t==0)n->scatter_t=-199;continue;}
         if(n->scatter_t<0){n->scatter_t++;continue;}
         float d=len2(w->player.x-w->wild[n->leader].x,w->player.z-w->wild[n->leader].z);
@@ -276,7 +330,7 @@ static void grazer_step(CpStageWorld *w){
             else n->beat_t=0;
         }
         if(n->call_n){if(!watched(w,n)||++n->beat_t>40)scatter(w,k);continue;}
-        if(n->beat>=2&&bonds(w,n)<2&&watched(w,n)){
+        if(n->beat>=2&&bonds(w,n)<CP_HERD_FRIENDS_MAX&&herd_free_n(w,n)>0&&watched(w,n)){   /* A243.1: living friends, and someone left to befriend */
             n->call_n=bonds(w,n)?4:3;n->call_i=n->beat_t=0;int packed=0;
             for(int j=0;j<n->call_n;j++){n->call[j]=(int)(cp_rng_u32(&w->nests.rng)%CP_SOC_COUNT);packed|=n->call[j]<<(2*j);}
             beat_event(w,k,4,(float)packed);
@@ -335,7 +389,7 @@ int cp_stage_grazer_order(CpStageWorld *w,const CpStageInput *a,int *handled){
         n->beat_t=0;
         if(++n->call_i==n->call_n){
             int best=-1;
-            for(int i=0;i<w->setup.n&&i<32;i++)if(i!=n->leader&&(n->members&(1u<<i))&&!w->wild[i].dead&&!w->social.c[i].ever_bonded&&(best<0||w->social.c[i].trust>w->social.c[best].trust))best=i;
+            for(int i=0;i<w->setup.n&&i<32;i++)if(herd_free(w,n,i)&&(best<0||w->social.c[i].trust>w->social.c[best].trust))best=i;
             if(best>=0){cp_stage_social_nest_trust(w,best,0,1);n->beat=w->setup.n_family&&bonds(w,n)==1?1:3;beat_event(w,k,3,(float)(best+1));beat_event(w,k,6,(float)(best+1));}
             n->call_n=n->call_i=n->beat_t=0;
         }

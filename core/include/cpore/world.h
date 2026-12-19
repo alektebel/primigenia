@@ -712,6 +712,8 @@ int cp_stage_grazer_nest(const CpStageWorld *w,int index);
 int cp_stage_grazer_order(CpStageWorld *w,const CpStageInput *a,int *handled);
 void cp_stage_grazer_reset(CpStageWorld *w);
 void cp_stage_grazer_danger(CpStageWorld *w);
+void cp_stage_wild_respawn(CpStageWorld *w,int index,float x,float z);   /* A243.1: a new grazer replaces a dead member of a herd */
+void cp_stage_social_forget(CpStageWorld *w,int index);                  /* A243.1: slot index is a new creature: no trust, no bond */
 void cp_stage_social_nest_skill(CpStageWorld *w,int index,int skill);
 int cp_stage_grazer_motion(CpStageWorld *w,int index,float *x,float *z);
 void cp_stage_social_nest_trust(CpStageWorld *w,int index,int delta,int bond);

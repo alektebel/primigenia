@@ -907,6 +907,20 @@ static void creature(CpStageCreature *c,float x,float z,int species,const CpComb
     c->stamina=p->stamina;
     c->species=species;
 }
+/* A243.1: a new grazer walks in. Slot i (a dead member of a herd) becomes a living creature of its authored profile at (x,z); its home stays where the
+ * setup put it (the nest), so the herd's own rule (keep within 12 m of the nest) walks it in. Nothing of the old one is kept: no trust, no bond. */
+void cp_stage_wild_respawn(CpStageWorld *w,int i,float x,float z){
+    if(i<0||i>=w->setup.n)return;
+    const CpStageSpawn *c=&w->setup.wild[i];
+    creature(&w->wild[i],x,z,c->species,&c->profile);
+    w->wild[i].home_x=c->home_x;
+    w->wild[i].home_z=c->home_z;
+    w->wild[i].fz=-1;
+    w->wild[i].legs=c->legs;
+    w->wild[i].roam_ticks=10;
+    w->wake_until[i]=0;
+    cp_stage_social_forget(w,i);
+}
 int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
     if(!w||!s||s->n<0||s->n>CP_STAGE_MAX_WILD||s->n_obstacles<0||s->n_obstacles>CP_STAGE_MAX_OBSTACLES||s->terrain<0||s->terrain>CP_STAGE_FIELD||!profile_valid(&s->player))return -1;
     if(s->terrain==CP_STAGE_FIELD&&!(w->field&&field_ok(w->field)))return -1; /* FIELD needs cp_stage_attach_field() first */
