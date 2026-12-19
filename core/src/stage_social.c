@@ -690,6 +690,7 @@ void cp_stage_social_step(CpStageWorld *w){
                 s->food=s->food+bite>CP_SOC_FOOD_MAX?CP_SOC_FOOD_MAX:s->food+bite;
                 c->eaten++;
                 cp_stage_meter_add(w,0,CP_STAGE_METERS[0].refill);
+                if(w->player.hp>0){w->player.hp+=CP_SOC_BITE_HEAL;if(w->player.hp>w->player.profile.hp)w->player.hp=w->player.profile.hp;}   /* A243.2 */
                 if(!c->carcass_seen){c->carcass_seen=1;award(w,encounter_reward(w,i,3,6),CP_DNA_CARCASS,i+1);}
                 const int left=CP_SOC_CARCASS_BITES-c->eaten;
                 if(left<=0)s->items[CP_ITEM_BONE]++;

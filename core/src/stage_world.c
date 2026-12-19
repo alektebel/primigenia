@@ -2983,6 +2983,19 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         if(engage&&w->active<0&&!w->cooldown_ticks&&(((hostile&&!cp_stage_social_shielded(w,i)&&!e->returning))||targeted)&&dist(&w->player,e)<(targeted?engage_range(w):5.5f))start(w,i);   /* a returning creature does not start fights, but the player's order engages it (play-1128 eef720) */
     }
 }
+/* A243.2 (starting values in world.h): the player's health returns out of a fight. A fight resets the calm; after CP_HEAL_CALM_TICKS without one, 1 hp every
+ * CP_HEAL_PERIOD_TICKS up to CP_HEAL_CAP of the maximum. Not while down (respawn restores hp), not while engaged. */
+static void heal_step(CpStageWorld *w){
+    if(w->active>=0){w->heal_t=CP_HEAL_CALM_TICKS;return;}
+    if(w->respawn_ticks>0||w->parts.lost||w->player.hp<=0)return;
+    if(w->heal_t>0){w->heal_t--;return;}
+    if(w->heal_t<0){w->heal_t++;return;}
+    const float cap=CP_HEAL_CAP*w->player.profile.hp;
+    if(w->player.hp<cap){
+        w->player.hp=w->player.hp+1.f>cap?cap:w->player.hp+1.f;
+        w->heal_t=-(CP_HEAL_PERIOD_TICKS-1);
+    }
+}
 uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
     if(w->parts.lost)return w->hash=cp_stage_hash(w);
     int32_t lineage_x=(int32_t)(w->player.x*100),lineage_z=(int32_t)(w->player.z*100);
@@ -3199,6 +3212,7 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
         w->player.stamina=clamp(w->player.stamina+(sprint?-1.4f:1),0,w->player.profile.stamina);
         if(w->cooldown_ticks>0)w->cooldown_ticks--;
     }
+    heal_step(w);
     if(w->jump_cd>0)w->jump_cd--;
     if(!run_moved&&w->run_stamina<1000){w->run_stamina+=5;if(w->run_stamina>1000)w->run_stamina=1000;}
     if(w->falling||w->respawn_ticks||w->parts.lost)engage=0;
@@ -3331,6 +3345,7 @@ uint64_t cp_stage_hash(const CpStageWorld *w){
     u32(&h,w->outcome);
     u32(&h,w->respawn_ticks);
     u32(&h,w->cooldown_ticks);
+    if(w->heal_t)u32(&h,(uint32_t)w->heal_t);   /* A243.2 */
     fl(&h,w->arena_x);
     fl(&h,w->arena_z);
     u32(&h,w->bot.kind);

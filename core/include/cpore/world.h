@@ -25,7 +25,7 @@
 #define CP_STAGE_GRACE_TICKS 600 /* 60 seconds at 10 Hz */
 #define CP_STAGE_WAKE_RADIUS 6.f
 #define CP_STAGE_WAKE_TICKS 150 /* 15 seconds since the last approach */
-#define CP_STAGE_SNAPSHOT_VERSION 25   /* 25: pointer-1 (A232): setup.pointer, CpStagePointer (kept target, dash, per-foe chase/give-up/wedge/open/reposition clocks, per-friend rest), CpCombatCreature pt_on/pt_lvl/pt_mlvl, verb 25 and events 42/43 reserved; 24: merge of 22 (CR-1 fight roster: CpStageFight, setup.multi and group, combat tokens; raid nests) and 23 (species-id: tested/liked are per-species bytes, 12 species, no 64-bit shift); neither 22 nor 23 was released alone; 21: FL2 nests, FL7 family, loop-lab song; 19: face-off (CpStageBot sidestep_first, stalk_t, stalk_sw, stalk_dir, fo_atk, side_st, side_t from faceoff-3; CpCombatCreature fo_on, lock, fo_mode, hurt_t, back_t, ret_t, lost_t, circle_gap, lunge); 18: FL2/FL7 unreleased; 20: reserved FL6; 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
+#define CP_STAGE_SNAPSHOT_VERSION 26   /* 26: ALPHA-5 (A243.2): CpStageWorld.heal_t, the player's health-return clock (hashed only while not 0); 25: pointer-1 (A232): setup.pointer, CpStagePointer (kept target, dash, per-foe chase/give-up/wedge/open/reposition clocks, per-friend rest), CpCombatCreature pt_on/pt_lvl/pt_mlvl, verb 25 and events 42/43 reserved; 24: merge of 22 (CR-1 fight roster: CpStageFight, setup.multi and group, combat tokens; raid nests) and 23 (species-id: tested/liked are per-species bytes, 12 species, no 64-bit shift); neither 22 nor 23 was released alone; 21: FL2 nests, FL7 family, loop-lab song; 19: face-off (CpStageBot sidestep_first, stalk_t, stalk_sw, stalk_dir, fo_atk, side_st, side_t from faceoff-3; CpCombatCreature fo_on, lock, fo_mode, hurt_t, back_t, ret_t, lost_t, circle_gap, lunge); 18: FL2/FL7 unreleased; 20: reserved FL6; 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
 /* A31 fall damage: 10 HP per metre beyond the safe drop, capped at 60 % of max HP unless the fall is free (air above 2x the safe drop). */
 #define CP_FALL_CAP_PERMILLE 600
 #define CP_FALL_FREE_X 2
@@ -71,6 +71,11 @@ enum { CP_STAGE_ERR_ON_COOLDOWN=-8, CP_STAGE_ERR_NOT_EQUIPPED=-9, CP_STAGE_ERR_B
 enum { CP_DIET_HERBIVORE, CP_DIET_CARNIVORE, CP_DIET_OMNIVORE };
 #define CP_SOC_CARCASS_BITES 4    /* bites in a carcass */
 #define CP_SOC_BITE_TICKS 5      /* ticks per bite */
+/* A243.2 (starting values, checked by the owner's play; 10 ticks = 1 s): out of a fight, health returns. */
+#define CP_HEAL_CALM_TICKS 100      /* no foe engaged for 10 s */
+#define CP_HEAL_PERIOD_TICKS 10     /* then 1 hp per second */
+#define CP_HEAL_CAP 0.6f            /* up to 60 % of the maximum (eating can go to 100 %) */
+#define CP_SOC_BITE_HEAL 4.f        /* A243.2 starting value: hp per bite of meat (a bite is 12 food); a full carcass heals 4 x CP_SOC_CARCASS_BITES */
 #define CP_SOC_BITE_FOOD 12       /* food per bite of meat */
 #define CP_SOC_FOOD_MAX 100
 #define CP_SOC_FOOD_START 70
@@ -536,6 +541,7 @@ typedef struct {
     CpStageCreature player,wild[CP_STAGE_MAX_WILD];
     CpStageInput order;
     int32_t active,started,outcome,respawn_ticks,cooldown_ticks;
+    int32_t heal_t;   /* A243.2 (snapshot 26): >0 = ticks left of the calm after a fight, 0 = health returns now, <0 = ticks to the next point; hashed only while not 0 */
     float arena_x,arena_z;
     CpCombatWorld combat;
     CpStageBot bot;
