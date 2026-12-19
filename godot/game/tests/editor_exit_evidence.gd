@@ -122,9 +122,9 @@ func _run() -> void:
 	await settle(6)
 	check(ed.confirm_open(), "Cancel with unsaved changes asks in game")
 	await shot("03_discard_panel")
-	ed._unhandled_key_input(key(KEY_ESCAPE))
+	(ed._confirm.find_child("*Primary*", true, false) as Button).pressed.emit()      # "Seguir editando" (Esc now discards and leaves, EV-3)
 	await settle(3)
-	check(not ed.confirm_open(), "Esc keeps editing")
+	check(not ed.confirm_open(), "Keep editing closes the panel")
 	ed.model.undo()
 	# a free repaint: Done applies, the editor closes, the new body hatches
 	var doc: Dictionary = ed.model.get_doc()

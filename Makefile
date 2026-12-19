@@ -596,6 +596,7 @@ godot-nest-family-evidence: godot
 .PHONY: godot-editor-exit-test godot-editor-exit-evidence
 godot-editor-exit-test: godot
 	nice -n 10 timeout 300 $(GODOT) --headless --path godot --script res://game/tests/editor_exit_test.gd
+	nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/editor_exit_owner_test.gd
 godot-editor-exit-evidence: godot
 	@mkdir -p docs/evidence/godot/editor-exit
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --rendering-driver opengl3 --resolution 1280x720 --path godot \
