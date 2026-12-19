@@ -59,6 +59,12 @@ func _init() -> void:
 	m.select(-1)
 	await _frames(20)
 	await _shot("head-eyes")
+	# A244: the starter the player hatches as, in the editor
+	m.new_from_seed("Starter E")
+	m.select(-1)
+	ui.frame_creature()
+	await _frames(30)
+	await _shot("starter-hatchling")
 	quit()
 
 func _mm(pos: Vector2) -> InputEventMouseMotion:

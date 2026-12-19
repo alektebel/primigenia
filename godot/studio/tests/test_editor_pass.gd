@@ -26,6 +26,7 @@ func _init() -> void:
 	await t_spine_tube()
 	await t_category_bar()
 	await t_head_drop()
+	t_starter_blank()
 	print("editor pass checks: %d, failures: %d" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -150,3 +151,13 @@ func t_head_drop() -> void:
 		for k in mini(before_parts.size(), m.doc["parts"].size()):
 			same = same and is_equal_approx(float(m.doc["parts"][k]["t"]), float(before_parts[k]["t"])) and is_equal_approx(float(m.doc["parts"][k]["ang"]), float(before_parts[k]["ang"]))
 		ok(same, "%s: head parts keep t and ang through save and reload" % seed_name)
+
+## A244: the creature the player hatches as (Starter E, the first-loop starter) is a body, one mouth and one pair of legs: no eyes, no spike, no tail weapon.
+func t_starter_blank() -> void:
+	m.new_from_seed("Starter E")
+	var kinds: Array = []
+	for p in m.doc["parts"]:
+		kinds.append(p["type"])
+	kinds.sort()
+	ok(kinds == ["fauces", "pata", "pata"], "the starter carries a mouth and two legs only (%s)" % str(kinds))
+	ok(not kinds.has("ojo"), "the starter has no eye part")
