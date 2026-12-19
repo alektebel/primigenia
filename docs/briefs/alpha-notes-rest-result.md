@@ -3,7 +3,7 @@
 Branch `game/alpha-notes-rest` (worktree `/home/diego/Desarrollo/cpore-wt/alpha-notes-rest`). Not merged, not pushed. Pillar: the first twenty minutes must be clear (A241). Tracker test AL-7.
 
 ## Handoff (kept current)
-- State: items 1 to 3 written; fixes committed. Suites: see the Suites section (filled when each run ends).
+- State: DONE. Items 1 to 3 written, fixes committed, suites green (Suites section). Nothing is running. Nothing waits on the owner except the section 1 totals and the section 3 choices. Not merged.
 - Build: `make godot` run in this worktree (`godot/bin` untracked). Scratch files are in the session scratchpad under `notes-rest/` (bench logs, stills), not in the repo.
 - Never committed: the owner's `feedback/` notes (read in place from `~/.local/share/primigenia/feedback/notes/20261219-*`).
 - To restart: a Sonnet agent in this worktree: read AGENTS.md, this note and the brief `docs/briefs/alpha-notes-rest.md`; `git status`; continue from "Suites".
@@ -67,7 +67,18 @@ Each screenshot was looked at (contact sheets of the 25 `screenshot.jpg`, plus `
 **After the prologue: something to do or explore, and the landscape shown (154020 and 153910, "like in BotW").** The brief's reading: they are one request: when the player leaves the crater there is no pull. Options: (a) a one-time "reveal": when the player first crosses the crater gap, a short camera move (6 to 12 s, skippable with any key, never on keyboard actions of play, ease-out) frames the caldera and the plug (the atlas §11 reveal shot) and the task card gets a new line ("Find where the old giant came from"); needs only a trigger and a camera path; (b) a cheap pull without cutscenes: three or four marked landmarks that appear on the minimap as question marks when the player first sees the plug, the lake and the rim, each opening a journal line; (c) wait for the caldera content (species, the first part that changes where the body can go, §8.1 step 3), which is the real "something to do". Recommendation: (a) plus (b) for the alpha (one day, no new gameplay), (c) is ISL-B.
 
 ## Suites
-(Filled when the runs end; see the Handoff.)
+Run on the final tree (after the last code change), software GL or headless, other agents loading the machine; every run exit 0:
+- `make godot-test`: 4666 checks, 0 failures (includes the new `test_alpha_notes.gd`, 43 checks).
+- `make godot-play-test`: 251 checks, 0 failures.
+- `make godot-first-quest-e2e`: 27 checks, 0 failures (replay same hash).
+- `make godot-alpha-release-test`: 32 checks, 0 failures.
+- `make godot-devtools-test`: 4339 checks, 0 failures.
+- `make godot-studio-test`: 909 checks and 300 editor-pass checks, 0 failures (run because ALPHA-4's checks cover notes 11 to 13; I changed no studio code).
+- `make proof`: PROOF OK (31 tie checks, 48 quest-tie cases).
+- `make eval-notes`: 4 pass, 0 fail.
+- `recruit_song_test.gd` on note 155726's own scenario: 4 checks, 0 failures.
+- Existing assertions changed: none. Core (`core/`) untouched, so no event id or snapshot number was taken (next free event 44, snapshot 26 as in STATUS; ALPHA-5 has its own on its branch).
+- Not run: `make -k test` (C core untouched), the six-route `first_loop_e2e` (pacing failures known and old).
 
 ## Not verified
 - Nothing in this task was seen on the RTX (Forward+): not the bar tips, the mound label, the "Down" word, the moment lines, nor the night and bush fixes of earlier tasks.
