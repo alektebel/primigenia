@@ -2,7 +2,7 @@
 
 ## Handoff
 
-Built and inspected romo, jaw_nipper, tail_hammer and leg_sprinter on art/parts-valley-b. Owner PART-2 judgement and live rendering remain open. No merge. Git rejected staging because the worktree index.lock is read-only. Work is unstaged. The supplied parts-valley.md was untracked at entry. Leave STATUS and other lots alone. Suites are running.
+Audited by Claude on 2026-12-20; see the Audit section at the end. Built, rendered in Godot, merged with lot A on `art/parts-valley-ab`. Not merged into main. Nothing running.
 
 Open **build/parts-review/B.blend** locally or [the board](../evidence/parts-valley/B/board.jpg). I reopened the ignored Blender file and verified 16 collections and zero external resources. It uses CPU Cycles with approximate pigments and independent framing per cell. I changed the old nipper's board angle to show the teeth. Use the matched Godot sheets for scale.
 
@@ -47,3 +47,21 @@ Xvfb could not start here. I used the exemplar CPU rasteriser inside headless Go
 5. High 2,211, low 621, 13 draws including the haunch. Historical F10 leg 5,592.
 
 Times are rounded active modelling and correction estimates. Shared import, inspection tooling, rendering and suites are additional.
+
+
+## Audit (Claude, 2026-12-20)
+
+**Handoff (audit):** audited and rendered in Godot (software GL). Combined branch `art/parts-valley-ab` (A + B merged) is where the suites run. Next step: the shape round for `romo`, `jaw_nipper`, `tail_hammer` (list below) and a decision on head-part scale; owner compares `docs/evidence/parts-valley/B/godot/*`. Nothing running. Not merged into main.
+
+Diff review: no sim, id, cost, anchor or genome change. Meshes built once per creature build and cached; detail levels switch (Godot, high / low): romo 2,148 / 564, jaw_nipper 2,388 / 664, tail_hammer 2,048 (max 2,148) / 512, leg_sprinter 2,211 / 621. All within 2,500 / 800. `valley_b_proof.gd` is a near copy of `part_proof.gd` (about 120 duplicated lines); fold it into one tool in the next round. Conflicts with lot A are listed in the A note and resolved in `art/parts-valley-ab`.
+
+Godot renders: `docs/evidence/parts-valley/B/godot/` (`<part>-bodies.jpg`, `species-chase.jpg`, `species-close.jpg`, `nest-editor.jpg`, `jaw_nipper-pinch.jpg` rest/half/wide, `head-seam-starter.jpg`: no part, romo, nipper). The "old" column switches the whole animal to joints level 0.
+
+Verdicts:
+- **romo: needs shape work.** Face is not hidden (eyes stay), but the pale boss reads as a bone cap and the head shrinks: Rondo head width 0.66 m old, 0.32 m new; `c_sprawler` 0.26 to 0.07 m. A visible zigzag seam where the plain-skin cap meets the spotted neck (starter).
+- **jaw_nipper: needs shape work (confirms your read).** The skin dome dominates and the two teeth per blade cannot be seen; on Acechalunas it is 40 % of the old size and reads as a small beak, less a mouth than before. The pinch rig works (tips meet at rest, open wide with the jaw action). Same cap seam as romo.
+- **tail_hammer: needs shape work.** Reads as a club on Espinodo and is larger (0.95 m against 0.75 m), but is pale lumpy bone with a black clump of scutes, a stair-step where plate meets core, and wider than the hips from behind.
+- **leg_sprinter: unchanged at game distance.** Two-toed foot with a cleat shows only close up. It now takes the body colour (the old foot was pale) and the sole sits at zero. No species carries it.
+
+Integration fault not fixed (shared pipeline, owner of `creature.gd` is the exemplar audit): parts standing past the head cap get pattern coordinates frozen at the pole (`_body_coords`), so their skin has no spots and a hard edge. Adding the distance past the last node to the arc continues the pattern (tested, spots appear but distorted); not kept because it also changes the PART-1 mouth. Head-part scale also needs a decision: new parts scale with mount radius, old head parts with `p.size`.
+
