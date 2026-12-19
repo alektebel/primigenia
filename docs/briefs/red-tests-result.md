@@ -1,10 +1,12 @@
 # QA-1 result: the tests that are red on main
 
 ## Handoff (kept current)
-Worktree `/home/diego/Desarrollo/cpore-wt/red-tests`, branch `fix/red-tests`. GDExtension built there (`make godot`).
-Done so far (committed): routes seed 7 fixture re-exported; stats tile probe and test fixed.
-Open: routes seed 1/42 full runs (load made seed 1 time out at 600 s), actions test, nest_family_test, six e2e routes on main and on `game/alpha-no-dead-ends`.
-To resume: read the table below and continue with the first row marked "open".
+Worktree `/home/diego/Desarrollo/cpore-wt/red-tests`, branch `fix/red-tests`. GDExtension built there (`make godot`). Aux worktree already removed.
+Done and committed: routes seed 7 fixture re-exported (seed 42 passes 294/294 on main code; seed 7 rerun after the fixture is NOT yet confirmed); stats tile probe and test fixed (330 checks, only the 100 ms wall-clock check red under load 40; rerun when quiet).
+Diagnosed, not fixed: godot-actions-test 555 checks, 2 fail (Zancuda spit bone speed 25.2 > 25; Garfio charge chain joint -0.043 < -0.04); already red at 489/2 before bite-jaw (2026-12-09), green around 2026-11-27 (fl7-validation); not bisected yet.
+Running when this was written (pids not recorded by me, tool background jobs): `routes_test --island star 7` (verify fixture) and `nest_family_test` (output in the task output files). Both die with the machine; just rerun.
+Not started: routes seed 1 alone (timed out at 600 s under load), six-route first_loop_e2e on main and on `game/alpha-no-dead-ends` (make godot-first-loop-e2e uses seed=N order=friend_first|nest_first; use a detached second worktree `red-tests-aux`), nest_family_test analysis.
+Next step: rerun `./build/routes_test --island star 7`, then `star 1`; then bisect the actions test; then nest_family; then e2e.
 
 ## Table
 | Test | Cause | Class | State |
