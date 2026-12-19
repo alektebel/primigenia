@@ -24,6 +24,7 @@ func _init() -> void:
 	await _frames(6)
 	m = ui.model
 	await t_spine_tube()
+	await t_category_bar()
 	print("editor pass checks: %d, failures: %d" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -58,3 +59,40 @@ func t_spine_tube() -> void:
 	_tube_passes(view)
 	# no ball larger than the tube: pips are small
 	ok(view.SPHERE_PX <= 7.0, "node pips are small (<= 7 px radius)")
+
+func t_category_bar() -> void:
+	for lg in ["es", "en"]:
+		ui.set_lang(lg)
+		await _frames(4)
+		for c in ui.parts_db.categories:
+			var tb: Button = ui.category_tabs[c]
+			ok(tb.text == ui.i18n.category(c) and tb.text != c, "category %s has a name in %s (%s)" % [c, lg, tb.text])
+			ok(tb.icon != null, "category %s has a glyph" % c)
+			ok(tb.get_theme_constant("icon_max_width") >= 20, "category %s glyph is drawn at 20 px or more" % c)
+			ok(tb.get_theme_font_size("font_size") >= 14, "category %s name is 14 px or more" % c)
+			var info: String = ui.category_info_text(c)
+			ok(info != "" and not info.contains("%"), "category %s says how many parts (%s)" % [c, lg])
+	ui.set_lang("es")
+	await _frames(3)
+	var cats: Array = ui.parts_db.categories
+	ok(ui.category_tabs[cats[0]].text == "Bocas", "Spanish name is Bocas")
+	ui.set_lang("en")
+	await _frames(3)
+	ok(ui.category_tabs[cats[0]].text == "Mouths", "English name is Mouths")
+	# one-part and empty categories explain themselves (ES first, then EN)
+	var cat: String = "weapons"
+	for lg in ["es", "en"]:
+		ui.set_lang(lg)
+		await _frames(3)
+		var es: bool = lg == "es"
+		for id in ui.parts_db.ids_in(cat):
+			ui.palette_buttons[id].visible = false
+		ok(ui.category_info_text(cat).contains("Aún no" if es else "no part"), "empty category says so (%s)" % lg)
+		ok(ui.category_info_text(cat).contains("descubrir" if es else "discover"), "empty category says what unlocks the parts (%s)" % lg)
+		ui.palette_buttons[ui.parts_db.ids_in(cat)[0]].visible = true
+		ok(ui.category_info_text(cat).begins_with("1 pieza." if es else "1 part."), "one-part category says 1 part (%s)" % lg)
+		ok(ui.category_info_text(cat).contains("descubrir" if es else "discover"), "and what unlocks the rest (%s)" % lg)
+		ui.update_category_info()
+		ui.select_category(cat)
+		ok(ui.cat_info.text == ui.category_info_text(cat), "the palette shows the line (%s)" % lg)
+	ui.set_lang("es")

@@ -33,9 +33,16 @@ func _init() -> void:
 	_move(n3)
 	await _frames(40)
 	await _shot("spine-node-hot")
-	ui.select_category("weapons" if ui.category_tabs.has("weapons") else ui.category_tabs.keys()[0])
+	_move(Vector2(700, 650))
+	await _frames(30)
+	await _shot("category-bar-closed")
+	ui.select_category("weapons")
+	ui.set_palette_open(true)
 	await _frames(20)
-	await _shot("category-bar")
+	await _shot("category-bar-open")
+	ui.select_category("wings")
+	await _frames(10)
+	await _shot("category-wings")
 	quit()
 
 func _mm(pos: Vector2) -> InputEventMouseMotion:
