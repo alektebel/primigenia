@@ -15824,7 +15824,7 @@
    {
     "id": "A242.11",
     "text": "The first growth at the family nest needs 60 lifetime DNA (was 100). Starting value: the owner reached that task with 63, the weakest of six scripted players with 94, and the earlier task rewards add up to 45. Checked by the DNA-at-each-task eval (A241.3).",
-    "area": "progression",
+    "area": "growth",
     "kind": "number",
     "status": "active",
     "replaced_by": [],
