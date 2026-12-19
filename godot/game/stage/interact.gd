@@ -45,7 +45,10 @@ static func items(state: Dictionary) -> Array:
 		out.append(_item(p, it, "shard", V_INSPECT, "act_shard", inspecting, itick))
 	# ALPHA-3: the egg task's marks (the scout that carries the egg, the dropped egg): shown from any distance, the egg is E's inside the mound's bite reach.
 	var egg_reach := float(p.get("radius_cm", 60)) * 0.01 + 1.5 - 0.15       # stage_nest.c cp_stage_nest_reach: body radius + CP_NEST_REACH, less a hair
-	out.append_array(EggTask.items(state, p, egg_reach))
+	for eg in EggTask.items(state, p, egg_reach):
+		if not eg.has("text"):
+			eg["text"] = action_name(str(eg.get("text_key", "")))       # every item carries its hover text (the mark reads it)
+		out.append(eg)
 	return out
 
 static func _part_key(node: Dictionary, edible: bool) -> String:
