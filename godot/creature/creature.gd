@@ -455,10 +455,37 @@ func _build_parts() -> void:
 					q = q * Quaternion(X0, tilt)
 				xf.basis = Basis(q) * Basis.from_scale(Vector3(sg, 1, 1))
 			g.transform = xf
+			if p.type == "ojo" and CreatureJoints.level > 0:
+				var gaze := g.get_node("eye/Gaze") as Node3D
+				var ahead: Vector3 = xf.basis.inverse() * A.t
+				gaze.quaternion = Quaternion(Vector3.BACK, (Vector3.BACK + ahead * .48).normalized())
+				g.get_node("eye/Lids").quaternion = gaze.quaternion
+			if p.type in ["ojo", "fauces", "cuerno"] and CreatureJoints.level > 0:
+				_project_skin(g, Transform3D.IDENTITY)
 			var bone := _attach(g, p["t"])
 			parts.append({"index": pi, "type": p["type"], "category": m.get("category", ""), "side": sg, "node": g,
 				"t": float(p["t"]), "ang": float(p["ang"]), "size": float(p.get("size", 1.0)), "bone": bone,
 				"mount": mount if mount != "" else "radial", "mount_radius": mount_radius(p["t"]), "hooks": _hooks(g)})
+
+
+## Sample the same rest-space pattern and countershading as the body at the socket.
+func _project_skin(node: Node3D, parent_xf: Transform3D) -> void:
+	var xf := parent_xf * node.transform
+	if node is MeshInstance3D and node.material_override == materials.skin:
+		var geo: CreatureGeo = node.get_meta("geo")
+		geo.skin.resize(geo.pos.size() * 4)
+		for i in geo.pos.size():
+			var point := xf * geo.pos[i]
+			var coords := _body_coords(point)
+			geo.skin[i * 4] = point.x
+			geo.skin[i * 4 + 1] = point.y
+			geo.skin[i * 4 + 2] = point.z
+			geo.skin[i * 4 + 3] = coords.dd
+			geo.uv.append(coords.uv)
+			geo.uv2.append(coords.uv2)
+		node.material_override = materials.skin_body
+	for child in node.get_children():
+		_project_skin(child, xf)
 
 
 func _hooks(g: Node3D) -> Dictionary:
@@ -508,6 +535,7 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	var mode := float(bio["limbs"][pi]["mode"]) if bio.get("limbs", {}).has(pi) else 1.0
 	var segs := maker.make_leg(p["type"], pose, A["p"], a, b, inward_local if CreatureJoints.level > 0 else Vector3.ZERO, mode, clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0), _torso_radius_at(A) if radial == null else 0.0, CreatureParts.root_colour_gap(genome["skin"], clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0)))   # `today` = the old straight-up root
 	if CreatureJoints.level > 0 and radial == null and segs["ridge"]:
+		segs["grip"] = p.type == "pata"
 		_add_haunch(A, float(segs["hip_r"]), segs, kd)
 	var leg := CreatureLegChain.new()
 	leg.upper_mat = _limb_skin(segs["up"], 1, a, mode)
@@ -555,6 +583,8 @@ func _add_haunch(A: Dictionary, r: float, segs: Dictionary, leg_dir: Vector3) ->
 	var t: Vector3 = A["t"]
 	var g := CreatureParts.haunch_ridge(r, t, n, up, _torso_radius_at(A))
 	var hip_pos: Vector3 = A["p"]
+	if segs.get("grip", false):
+		g = CreatureParts.Exemplars.resample(g, 7 if CreatureParts.Exemplars.low_detail() else 10, 7 if CreatureParts.Exemplars.low_detail() else 14)
 	var n_v := g.pos.size()
 	g.skin.resize(n_v * 4)
 	for i in n_v:
