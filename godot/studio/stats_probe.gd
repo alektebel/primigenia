@@ -138,6 +138,9 @@ func measure(doc: Dictionary) -> Dictionary:
 	else:
 		out["jump_cost"] = -1.0                        # the core refused a jump (no stamina, busy): no row
 	w.debug({"op": 4, "id": 0, "x": -1.0, "z": -1.0})  # CP_STAGE_DBG_HEAL: full hp and stamina again
+	# The sprint bar only drains while the body moves. The Merodeador sprints 19.5 m/s (game speed multiplier, CP_STAGE_VERSION 5), so from the
+	# origin of the 200 m flat field it reached the edge before the bar emptied and the last ticks were free (10.3 s instead of 10.0).
+	w.debug({"op": 1, "id": 0, "x": 0.0, "z": -100.0})    # CP_STAGE_DBG_TELEPORT: room for 300 m of heading 0
 	var wk := _speed_after(w, 0)
 	out["walk"] = wk.speed
 	out["walk_ticks"] = wk.ticks
