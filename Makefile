@@ -1193,3 +1193,10 @@ $(BUILD)/pointer_test: tests/test_pointer.c $(HDRS) $(BUILD)/libcpore.a
 .PHONY: godot-alpha-release-test
 godot-alpha-release-test: godot
 	nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/alpha_release_test.gd
+
+# EV-1 (docs/briefs/prologue-proof.md): the prologue task model explored in full, tied to the real core. `make proof` fails on any violation.
+$(BUILD)/prologue_tie: tests/test_prologue_tie.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+.PHONY: proof
+proof: $(BUILD)/prologue_tie
+	nice -n 10 python3 tools/proof/proof_run.py $(BUILD)/prologue_tie

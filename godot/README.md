@@ -83,6 +83,8 @@ Measurements and the before and after table: [docs/godot/FEEL.md](../docs/godot/
 | `make godot-test` | M0 headless tests (`godot/game/tests/run_m0_tests.gd`), 301 checks |
 | `make godot-ui-test`, `godot-studio-test`, `godot-creature-test`, `godot-loco-test` | the module tests (132, 800, 1456, 192 checks) |
 | `make godot-play-test` | the whole game headless: menu, Play, 10 s walk, click Garfio, radial, encounter, HUD, audio, rig contract on the real rig, studio add part + save, Play uses it, no engine errors (`godot/game/tests/play_test.gd`) |
+| `make proof` | EV-1: the prologue task model explored in full (`tools/proof/prologue_model.py`), the old egg bug it must catch, the real core driven through every transition (`tests/test_prologue_tie.c`) and `quest.gd` checked against the model's table (`godot/game/tests/prologue_quest_tie.gd`); about 45 s, fails on any violation |
+| `make eval-clumsy`, `make eval-notes`, `make eval-dna` | EV-1 part 2 evals (see `docs/briefs/prologue-proof-result.md`) |
 | `make godot-render-test` | software-GL render tests (tone-map calibration gate, sky, contact shadow, LOD cracks) |
 | `make godot-evidence`, `make godot-wire-evidence` | screenshots into `docs/evidence/godot/m0/` and `docs/evidence/godot/wire/` (xvfb + llvmpipe, never the GPU) |
 

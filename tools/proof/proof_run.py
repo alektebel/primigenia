@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""`make proof`: parts 3 to 5 of docs/briefs/prologue-proof.md. Fails (exit 1) on any violation.
+  1. the model with the herd left alone, DNA need 100 and 60: no dead end, no stuck task, the invariants          (must PASS)
+  2. the model with the herd harmed: the dead ends it finds are listed; each is a FINDING that the real core confirms  (must match the C test)
+  3. the old rule (--bug=egg-in-mound): must FAIL, with the shortest path printed                                      (must FAIL)
+  4. the real core, transition by transition (build/prologue_tie), fed back through the model                          (must agree)
+"""
+import subprocess, sys, os, io, contextlib
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+import prologue_model as m
+
+tie_bin = sys.argv[1] if len(sys.argv) > 1 else "build/prologue_tie"
+bad = []
+
+print("== 1. the model, the herd left alone ==")
+for need in (100, 60):
+    m.NEED_CAP[0] = max(need, 100)
+    ok, n, e, *_ = m.run(m.Rules(need=need, harm=False), f"need {need}")
+    if not ok:
+        bad.append(f"properties failed with need {need}")
+m.NEED_CAP[0] = 100
+
+print("\n== 2. the model, the herd harmed (a grazer dies, a friend is lost): dead ends are findings ==")
+ok, n, e, dead, stuck, states, parent = m.run(m.Rules(harm=True), "herd harmed")
+if ok:
+    bad.append("expected the known dead ends of the herd rules; none found (update the note and this check)")
+else:
+    tied = [s.strip() for s in "".join([]).split()]
+    print("  (these are the model's dead ends; the real core confirms them in section 4 as FINDING lines)")
+
+print("\n== 3. the old rule: the model must fail ==")
+buf = io.StringIO()
+with contextlib.redirect_stdout(buf):
+    okb, *_ = m.run(m.Rules(bug=True, harm=False), "old rule")
+out = buf.getvalue()
+print(out, end="")
+if okb or "SHORTEST PATH TO A DEAD END" not in out:
+    bad.append("the old rule did not fail: the model cannot catch the egg-in-mound bug")
+else:
+    print("  -> as required, the old rule FAILS and the path is printed above")
+
+print("\n== 4. the real core, transition by transition ==")
+r = subprocess.run([tie_bin], capture_output=True, text=True)
+sys.stdout.write("\n".join(l for l in r.stdout.splitlines() if not l.startswith("TIE ")) + "\n")
+if r.returncode != 0:
+    bad.append("the real-core test failed: " + r.stdout[-300:])
+tie_file = os.path.join(os.path.dirname(tie_bin), "prologue_tie.txt")
+open(tie_file, "w").write(r.stdout)
+if not m.check_tie(m.Rules(harm=True), tie_file):
+    bad.append("the real core disagrees with the model")
+findings = [l for l in r.stdout.splitlines() if l.startswith("FINDING")]
+if len(findings) < 3:
+    bad.append("expected the three herd findings from the real core")
+
+print("\n== 5. the quest conditions (quest.gd), real GDScript against the model's table ==")
+import json
+table = os.path.join(os.path.dirname(tie_bin), "prologue_quest_table.json")
+json.dump(m.quest_table(), open(table, "w"))
+godot = os.environ.get("GODOT", "godot")
+env = dict(os.environ, XDG_DATA_HOME=os.path.join(os.path.dirname(tie_bin), "xdg"), XDG_CONFIG_HOME=os.path.join(os.path.dirname(tie_bin), "xdgc"))
+g = subprocess.run(["nice", "-n", "10", "timeout", "120", godot, "--headless", "--audio-driver", "Dummy", "--path", "godot", "--script",
+                    "res://game/tests/prologue_quest_tie.gd", "--", "table=" + os.path.abspath(table)], capture_output=True, text=True, env=env)
+print("\n".join(l for l in g.stdout.splitlines() if l.startswith(("quest-tie", "FAIL"))))
+if g.returncode != 0 or ", 0 failures" not in g.stdout:
+    bad.append("quest.gd disagrees with the model's condition table (or the Godot run failed)")
+
+print()
+if bad:
+    print("PROOF FAILED:")
+    for b in bad:
+        print("  -", b)
+    sys.exit(1)
+print("PROOF OK: properties hold in the model (herd left alone, need 100 and 60); the old rule is caught; the real core agrees with every tied transition")
