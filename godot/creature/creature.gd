@@ -460,7 +460,7 @@ func _build_parts() -> void:
 				var ahead: Vector3 = xf.basis.inverse() * A.t
 				gaze.quaternion = Quaternion(Vector3.BACK, (Vector3.BACK + ahead * .48).normalized())
 				g.get_node("eye/Lids").quaternion = gaze.quaternion
-			if p.type in ["ojo", "fauces", "cuerno", "pua", "tail_spike", "placa", "cresta"] and CreatureJoints.level > 0:
+			if p.type in ["ojo", "fauces", "cuerno", "pua", "tail_spike", "placa", "cresta", "romo", "jaw_nipper", "tail_hammer"] and CreatureJoints.level > 0:
 				_project_skin(g, Transform3D.IDENTITY)
 			var bone := _attach(g, p["t"])
 			parts.append({"index": pi, "type": p["type"], "category": m.get("category", ""), "side": sg, "node": g,
@@ -535,7 +535,7 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	var mode := float(bio["limbs"][pi]["mode"]) if bio.get("limbs", {}).has(pi) else 1.0
 	var segs := maker.make_leg(p["type"], pose, A["p"], a, b, inward_local if CreatureJoints.level > 0 else Vector3.ZERO, mode, clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0), _torso_radius_at(A) if radial == null else 0.0, CreatureParts.root_colour_gap(genome["skin"], clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0)))   # `today` = the old straight-up root
 	if CreatureJoints.level > 0 and radial == null and segs["ridge"]:
-		segs["grip"] = p.type == "pata"
+		segs["grip"] = p.type in ["pata", "leg_sprinter"]
 		_add_haunch(A, float(segs["hip_r"]), segs, kd)
 	var leg := CreatureLegChain.new()
 	leg.upper_mat = _limb_skin(segs["up"], 1, a, mode)
