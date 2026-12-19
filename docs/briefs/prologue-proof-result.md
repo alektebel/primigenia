@@ -3,10 +3,11 @@
 Branch `eval/prologue-proof`. Brief: `prologue-proof.md`. Tracker test: EV-1.
 
 ## Handoff (kept current; read this first if the machine was turned off)
-- Part 1 (model, proof, tie-ins, `make proof`): **done and committed**. `make proof` passes (about 45 s).
-- Part 2 evals: not started (see the end of this note for the state as it moves).
-- Never commit `godot/scenarios/creature/after_first_loop.*` if a test run regenerates it. Never commit `feedback/`.
-- Build products live in `build/` (ignored). The Godot extension was built here with `make godot` (needs `_agent/godot-cpp`).
+- Everything is committed on `eval/prologue-proof` (not merged, not pushed). Part 1 (`make proof`, about 45 s) and Part 2 (`make eval-clumsy` about 12 min, `make eval-notes`, `make eval-dna`) are all built and were run.
+- State of the checks on this branch: `make proof` PASS; `make eval-clumsy` FAIL (8 of 160 runs, see below: a deliberate-harm dead end and lineages lost without dashing); `make eval-notes` FAIL on note 154752 (the editor still prints the core's number); `make eval-dna` PASS.
+- Needs the extension built once (`make godot`; `godot/bin/libcpore.linux.template_debug.x86_64.so`). Build products are in `build/` (ignored).
+- Never commit `godot/scenarios/creature/after_first_loop.*` if a test run regenerates it. Never commit `feedback/` or the owner's notes (eval-notes only reads them).
+- Nothing waits on the owner except the merge decision. Open choices for the owner: whether `make eval-clumsy` should stay red until the two game findings are decided (leader and grazers), and whether a player who never dashes should be able to lose the lineage at the raiders' mound.
 
 ## Part 1
 
@@ -74,3 +75,70 @@ Completion conditions: `godot/game/tests/prologue_quest_tie.gd` runs the real `q
 - The quest glue `first_quest.gd` (QUEST payment) is replicated in the C test, not run; the quest flag logic in the C test is a replica of `quest.gd _remember`. `quest.gd` itself is checked by the GDScript tie.
 - `tot`/`bal` equality is lower-bound only.
 - "Eventually" events (the next raid 2400 ticks later, the sortie end) are treated as events that can always be waited for.
+
+## Part 2: the three evals
+
+All three run the real C core and the real `quest.gd` (no scene): `godot/game/tests/prologue_lab.gd` builds the first-loop world the way `island.gd` does (same island, seed, roster, lineage install), steps it, and evaluates `quest.gd` every tick, paying the quest rewards through the real QUEST order like `first_quest.gd`. The bots (`prologue_bots.gd`, `prologue_clumsy.gd`) play only through real verbs (GO, HEADING, ATTACK, EAT, GIFT, BEFRIEND, RECRUIT, DASH) and the nest edit; nothing changes the world another way. A run takes about 1.4 s to build and 15 to 60 s to play.
+
+The competent bot is state-driven (not a fixed script): it plays what is missing from the quest, from any state. Its choices came from the lab: it walks into the raiders' hollow with GO and bites the mound with the bite order (like `first_loop_e2e.gd`), it does not flee, because the player's hp never comes back (only a respawn restores it, `stage_world.c`), and a bot that fled at 18 hp never broke the mound (seed 18, 20 000 ticks). When the planner refuses a GO from a steep cell ("unreachable", error -4) it walks by heading and turns 45 degrees each 60 ticks it stands still.
+
+### eval-clumsy (`make eval-clumsy`, 20 seeds per bot, budget 16 000 ticks = about 4 times the competent median)
+Pass: every run reaches the last task in the budget and no run ends in a dead-end state of the model (read from the real state: no live herd leader, or fewer live grazers than friends still needed). Median tick is over the runs that reached that task.
+
+| bot (the bad stretch, then the competent bot) | seeds finished | lineage lost | dead end | egg_back | friend | recruit | nest | evolve |
+|---|---|---|---|---|---|---|---|---|
+| competent (no bad stretch) | 20/20 | 0 | 0 | 1012 | 1978 | 2275 | 3759 | 3886 |
+| scout-far (kills both scouts at the mound before the raid) | 20/20 | 0 | 0 | 3899 | 5155 | 5463 | 3901 | 5824 |
+| scout-mound (does nothing until the scout is home) | 20/20 | 0 | 0 | 2054 | 3340 | 3644 | 2056 | 4011 |
+| dies-in-raid (stands still in the guards' fight until dead once; 1 death) | 20/20 | 0 | 0 | 994 | 1951 | 2257 | 3686 | 3812 |
+| ignore-3000 (wanders 3000 ticks) | 20/20 | 0 | 0 | 4005 | 5287 | 5592 | 4007 | 5959 |
+| friend-first (the herd ritual before the raid, until tick 1500) | 20/20 | 0 | 0 | 3016 | 3845 | 4142 | 3018 | 4504 |
+| never-dash (competent bot with the dash switched off for the whole run) | 13/20 | 7 | 0 | 990 | 1971 | 2273 | 4024 (13/20) | 4147 (13/20) |
+| wrong-targets (bites two random grazers or Zanco, the leader included) | 19/20 | 0 | 1 | 2033 | 3319 | 3634 (19/20) | 2241 (19/20) | 4045 (19/20) |
+
+Result: **FAIL, 8 of 160 runs**, both real and both kept (no patch):
+1. **wrong-targets seed 1: dead end ("grazers-gone").** The bot bit two grazers dead; with the leader alive but only one other grazer left, "A second grazer" (two grazers in the pack) can never finish. This is the model's finding 3 happening in the real game (run stopped at tick 2150, task done: egg_back, friend).
+2. **never-dash: the lineage is lost in 7 of 20 seeds (1, 2, 5, 7, 10, 12, 13) at the raiders' mound,** after egg_back, friend and recruit, with three deaths (the three eggs are the lives). Without dashing, the guards win the mound fight. Not a logical dead end (lineage lost is the designed end), but "never dashes" is a bad player the brief wants to pass and it does not. Whether the competent bot's dash is what saves the other 13 is the likely reason (it dashed 20 to 25 times per run in the runs I printed); not measured per seed.
+Other things the runs showed:
+- Every other bot finishes, and the slow ones by a wide margin (ignore-3000: about 6000 ticks, 1.5 times the competent run): the chain does not punish time.
+- **The player's hp does not regenerate.** After a hard mound fight a player at 18 hp has no way to heal except to die (respawn restores hp, costs an egg). A bot that flees from such a fight cannot ever finish the mound (found as seed 18).
+- **A steep cell can refuse GO** ("unreachable", -4): after the bite order walked the player to a grazer (wrong-targets seeds 1 and 4) the player stood on a cell with grade 1.15 to 2.0 where every GO and GO_NEST was refused and a heading toward the mound did not move. Turning the heading by 45 degrees every 60 ticks freed it (seed 4 then finished). A player who only clicks to move would be stuck there until the bite order or a heading moved them.
+
+### eval-notes (`make eval-notes NOTES=<dir>`; default `~/.local/share/primigenia/feedback/notes`; rules in `tools/eval/notes_rules.json`)
+| note (time in the folder name) | rule | result |
+|---|---|---|
+| 154955 | the egg task can be finished from the saved state | PASS: from tick 4135 (egg in the mound, scout dead, 1 egg left) the competent bot breaks the mound and finishes in 568 ticks |
+| 155726 | U recruits the bonded creature and the song screen closes | PASS: the existing scene test `recruit_song_test.gd` run on the note's scenario, 4 checks, 0 failures |
+| 154752 | the editor refusal shows words and no code | **FAIL**: in that state the core refuses the evolve with -24 (not enough DNA, 63 DNA) and `studio.gd` (`_nest_confirm`, `_nest_apply`) prints the number in 3 refusal lines, for example `"Evolution refused (%d)."`; the status line has words for -24, the toast under it still has the code. Checked on the text of `studio.gd`, not by running the editor |
+| 155114 | no bush more than 0.25 m off the ground | SKIPPED, not passed: the branch with a bush-height check is not in this tree (`godot/game/island/bush_ground_check.gd` is the file the rule waits for) |
+
+With the directory missing: prints `SKIP: the notes directory does not exist` and exits 0 (tried with `/nonexistent/dir`). The notes are only read. The ids in the brief are the times in the folder names (`20261219-154955-23d1d8`), found by that part.
+Observation, not investigated: `Scenario.state_is_old` (`godot/devtools/scenario.gd`) answered true for all 24 notes, though each restores cleanly with a matching hash; it compares the layout with `int(w.layout())`, and `layout()` returns a hex string.
+
+### eval-dna (`make eval-dna`; reads the runs eval-clumsy just played, or plays them)
+The need is read from the core: `prologue_threshold.gd` grants the spines, pays DNA through the real QUEST order and bisects the real nest edit: refused with ERR_NO_DNA below, decided on other grounds at or above. Result on this branch: **100 lifetime DNA** (60 after A242.11 changes the literal in `stage_genome.c`; the eval would read it without edits).
+
+| bot | DNA when "Make a friend" opens (min / median / max) | when "Grow with the spines" opens |
+|---|---|---|
+| competent | 28 / 28 / 29 | 131 / 244 / 251 |
+| scout-far | 67 / 118 / 147 | 142 / 194 / 222 |
+| scout-mound | 78 / 170 / 179 | 154 / 246 / 255 |
+| dies-in-raid | 29 / 30 / 33 | 143 / 222 / 250 |
+| ignore-3000 | 139 / 176 / 189 | 213 / 250 / 260 |
+| friend-first | 59 / 175 / 184 | 130 / 246 / 255 |
+| never-dash (13 runs got there) | 27 / 28 / 28 | 188 / 211 / 255 |
+| wrong-targets (19 runs) | 57 / 183 / 208 | 176 / 260 / 282 |
+
+Weakest player at the body-change task: **130 DNA** (friend-first, seed 8), need 100, margin +30. **PASS.** The other tasks have no DNA gate (`egg_back`, `friend`, `recruit`, `nest`), so the table only shows what the player holds. The margin is larger than the model's 106 because breaking the mound means killing its guards, and every kill pays DNA; with the need at 60 (A242.11) the margin is +70. The players who never opened the task (7 never-dash lineages lost, 1 wrong-targets dead end) are counted in eval-clumsy, not here.
+
+### Existing assertions changed
+None. No game file was edited: the change is new files (`tools/proof/`, `tools/eval/`, `tests/test_prologue_tie.c`, `godot/game/tests/prologue_*.gd`), `Makefile` targets and `godot/README.md` rows.
+
+### What I did not verify
+- The proof covers the abstract model. Real transitions I did not model stay invisible to it (see "What is NOT tied").
+- The eval bots play on greybox seeds 1 to 20 only (the first-loop island); other islands and the seed set of a real player are not covered. 20 seeds per bot is a sample, not an exhaustive search.
+- The model's second finding (only two grazers can ever bond, `bonds<2`) is confirmed on the core by the tie test but no clumsy bot reached it (the real runs ended earlier or finished).
+- Why 7 never-dash runs died (the dash is the likely cause) was not isolated by changing only the dash.
+- The `dies-in-raid` bot died once in the seeds I printed; the table does not show deaths per run.
+- `make eval-notes` rule 154752 reads the refusal text from `studio.gd`; the editor was not run. Rule 155114 was not run (its branch is absent).
+- Not run: the full `make godot-test` / `make test` suites; I added no code to the game, only new files. `make proof` was rerun after the last model change (PROOF OK).
