@@ -373,7 +373,9 @@ func request_done(from_mouse := false) -> void:
 		return
 	var cost := nest_pending_cost()
 	var have := int(nest_world.state().social.dna_balance)
-	if cost > have:
+	if _nest_growth_gap() > 0:
+		_show_confirm(_nest_refusal_text(-24), [[T("Seguir editando"), Callable(), true], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse)
+	elif cost > have:
 		_show_confirm(T("Evolucionar cuesta %d ADN y tienes %d.") % [cost, have], [[T("Seguir editando"), Callable(), true], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse)
 	else:
 		_show_confirm((T("Evolucionar por %d ADN y volver al nido") % cost), [[T("Evolucionar") + " · %d ADN" % cost, _nest_confirm, true], [T("Seguir editando"), Callable(), false], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse)
@@ -2473,6 +2475,32 @@ func _nest_doc() -> Dictionary:
 		part["tier"] = want.tier if nest_tiers_on else 0
 	return doc
 
+## DNA still missing for the first growth (the first Evolve of a family nest needs 100 lifetime DNA, GL-0 S2); 0 when it is allowed.
+func _nest_growth_gap() -> int:
+	if nest_world == null or nest_world.get_setup().get("family", []).is_empty():
+		return 0
+	if int(nest_world.state().get("ancestry", {}).get("count", 0)) != 1:
+		return 0
+	return maxi(0, 100 - int(nest_world.state().social.dna_total))
+
+## What a refused nest edit says, in words (alpha note 154752 showed the raw code "-24"). The code only goes to the console.
+func _nest_refusal_text(rc: int) -> String:
+	var gap := _nest_growth_gap()
+	var have := int(nest_world.state().social.dna_balance) if nest_world != null else 0
+	match rc:
+		-24:
+			if gap > 0:
+				var total := 100 - gap
+				return ("Aún no puedes crecer: hacen falta 100 ADN en total y llevas %d. Sigue explorando y vuelve." % total) if lang == "es" else ("You cannot grow yet: it takes 100 DNA earned in total and you have %d. Keep exploring and come back." % total)
+			return ("No tienes ADN suficiente: tienes %d y el cambio cuesta %d." % [have, nest_pending_cost()]) if lang == "es" else ("Not enough DNA: you have %d and the change costs %d." % [have, nest_pending_cost()])
+		-23:
+			return "Este cambio altera piezas o niveles: usa Evolucionar." if lang == "es" else "This change alters parts or levels: use Evolve."
+		-13:
+			return "Solo puedes editar tu cuerpo en el nido." if lang == "es" else "You can only edit your body at the nest."
+		-11:
+			return "Esa pieza aún no la has descubierto." if lang == "es" else "You have not discovered that part yet."
+	return "Esa combinación de piezas no encaja. Quita la última pieza o cámbiala de sitio." if lang == "es" else "That combination of parts does not fit. Remove the last part or move it."
+
 func _nest_apply() -> int:
 	var doc := _nest_doc()
 	var rc: int = nest_world.nest_apply(JSON.stringify(doc))
@@ -2480,7 +2508,8 @@ func _nest_apply() -> int:
 		nest_status.text = "Este cambio altera piezas o niveles: usa Evolucionar." if lang == "es" else "This change alters parts or levels: use Evolve."
 		return rc
 	if rc != 0:
-		nest_status.text = "Cambio rechazado (%d)." % rc if lang == "es" else "Change refused (%d)." % rc
+		print("nest_apply refused: code %d" % rc)
+		nest_status.text = _nest_refusal_text(rc)
 		return rc
 	applied_genome = doc
 	nest_status.text = "Aplicado: misma generación, sin coste." if lang == "es" else "Applied: same generation, no cost."
@@ -2491,11 +2520,9 @@ func _nest_confirm() -> void:
 	var doc := _nest_doc()
 	var rc: int = nest_world.nest_edit(JSON.stringify(doc))
 	if rc != 0:
-		call_deferred("_flash", "Edición rechazada (%d)." % rc if lang == "es" else "Evolution refused (%d)." % rc)
-		if rc == -24:
-			nest_status.text = "Edición rechazada: ADN insuficiente." if lang == "es" else "Evolution refused: not enough DNA."
-		else:
-			nest_status.text = "Edición rechazada (%d). Revisa las piezas, hitos y el espacio para un primo." % rc if lang == "es" else "Evolution refused (%d). Check parts, milestones and room for a cousin." % rc
+		print("nest_edit refused: code %d" % rc)
+		nest_status.text = _nest_refusal_text(rc)
+		call_deferred("_flash", nest_status.text)
 		return
 	var loop_game := get_node_or_null("/root/Game")      # not the global: scripts run by --script compile before the autoload exists
 	if loop_game != null:

@@ -52,6 +52,19 @@ func param_keys(type: String) -> Array:
 	keys.append_array(["rot", "tilt"])
 	return keys
 
+const HEAD_T := .9                   # spine position of the head (starters put their eyes at .88 to .94)
+const HEAD_FROM := .7                # an eye dropped at or beyond this t counts as "on the head"
+const EYE_TYPES := ["ojo", "tallo", "eye_triad"]
+
+func is_eye(type: String) -> bool:
+	return EYE_TYPES.has(type)
+
+## Where an eye dropped at spine position t ends up: on or near the head (t >= HEAD_FROM) it sits on the head band; elsewhere it stays where it was put.
+func eye_snap_t(type: String, t: float) -> float:
+	if is_eye(type) and t >= HEAD_FROM:
+		return clampf(t, HEAD_T - .04, HEAD_T + .04)
+	return t
+
 ## Default part dictionary, mirroring `defaults(type)` in web/creature/rig.js.
 func defaults(type: String) -> Dictionary:
 	var cat: String = by_id[type]["category"]
@@ -61,6 +74,7 @@ func defaults(type: String) -> Dictionary:
 	if cat == "mouths": t = 1.0
 	elif type.begins_with("tail_"): t = .12
 	elif type == "eye_triad": t = .92
+	elif is_eye(type): t = HEAD_T      # alpha note 154540: a fresh eye starts on the head, not mid-body
 	elif type == "sac_spitter": t = 1.0
 	elif type.begins_with("arm_"): t = .72
 	elif cat == "wings": t = .72
@@ -68,6 +82,7 @@ func defaults(type: String) -> Dictionary:
 	var ang := 0.0
 	if cat == "mouths" or type == "eye_triad": ang = 0.0
 	elif leg or fitted: ang = 2.1
+	elif is_eye(type): ang = .95
 	elif cat == "wings": ang = 1.3
 	elif type.begins_with("arm_"): ang = .95
 	var p := {"type": type, "t": t, "ang": ang, "level": 1, "tier": 0}
