@@ -39,8 +39,25 @@ func _init() -> void:
 		for id in IDS:
 			line += " dna_at_%s=%d" % [id, int(lab.active_at.get(id, {}).get("dna_total", -1))]
 		line += " dna_end=%d" % int(lab.cur.social.dna_total)
+		var hd: Dictionary = lab.herd()
+		var leader_alive := 0
+		var free_ng := 0
+		var live_friends := 0
+		for mid in hd.get("members", []):
+			var me_: Dictionary = lab.ent(int(mid))
+			var dead_: bool = bool(me_.get("dead", false))
+			if int(mid) == int(hd.get("leader", -1)) and not dead_:
+				leader_alive = 1
+			elif not dead_ and not bool(me_.get("bonded", false)):
+				free_ng += 1
+			elif not dead_:
+				live_friends += 1
+		line += " dead_end=%s dashes=%d detours=%d" % [bot.end_reason if bot.end_reason != "" else "none", bot.dashes, bot.detours]
+		line += " leader_alive=%d free_grazers=%d friends_alive=%d eggs=%d mound=%s" % [leader_alive, free_ng, live_friends, int(lab.cur.parts.eggs), str(lab.mound().get("state", "?"))]
 		if verbose or not lab.finished():
 			var m: Dictionary = lab.mound()
 			line += " | me=(%.0f,%.0f) hp=%.0f mound=%s hp=%.0f at (%.0f,%.0f) order=%d eggs=%s pack=%d" % [float(lab.me().x), float(lab.me().z), float(lab.me().hp), str(m.get("state")), float(m.get("hp", 0)), float(m.get("x", 0)), float(m.get("z", 0)), int(lab.cur.order.verb), str(lab.cur.parts.eggs), lab.cur.pack.size()]
 		print(line)
+		if verbose and not lab.finished():
+			print("STATE own=", JSON.stringify(lab.cur.get("blocked")), " me=", JSON.stringify(lab.me()).substr(0, 500), " order=", JSON.stringify(lab.cur.order), " error=", JSON.stringify(lab.cur.error), " cd=", lab.cur.cooldown_ticks, " accepted=", JSON.stringify(lab.cur.accepted), " outcome=", JSON.stringify(lab.cur.outcome), " pack=", JSON.stringify(lab.cur.pack).substr(0,300), " flags=", JSON.stringify(lab.cur.flags), " keys=", lab.cur.keys())
 	quit()

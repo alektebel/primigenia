@@ -1200,3 +1200,12 @@ $(BUILD)/prologue_tie: tests/test_prologue_tie.c $(HDRS) $(BUILD)/libcpore.a
 .PHONY: proof
 proof: $(BUILD)/prologue_tie
 	nice -n 10 python3 tools/proof/proof_run.py $(BUILD)/prologue_tie
+
+# EV-1 part 2: the three evals of the prologue (tools/eval/, godot/game/tests/prologue_*.gd). Software GL, silent, niced.
+.PHONY: eval-clumsy
+eval-clumsy:
+	nice -n 10 python3 tools/eval/eval_clumsy.py --seeds $(or $(SEEDS),20) --budget $(or $(BUDGET),16000)
+
+.PHONY: eval-notes
+eval-notes:
+	nice -n 10 python3 tools/eval/eval_notes.py "$(NOTES)"

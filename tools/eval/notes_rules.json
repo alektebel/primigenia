@@ -1,0 +1,14 @@
+{
+  "format": "primigenia.eval-notes-rules/1",
+  "note": "The owner's notes are never committed. A note is found by the time in its folder name (<date>-<HHMMSS>-<id>); the rule is checked on the note's saved scenario.json + scenario.cpstate.",
+  "rules": [
+    {"note": "154955", "rule": "egg-task-finishable", "type": "godot-rule",
+     "what": "From the saved state the 'Get your egg back' task can still be finished by a competent player within 3000 ticks (pickup or a broken mound)."},
+    {"note": "155726", "rule": "recruit-closes-song", "type": "godot-script", "script": "res://game/tests/recruit_song_test.gd", "pass_text": " 0 failures",
+     "what": "U recruits the bonded creature and the song screen closes (the existing scene test recruit_song_test.gd, given the note's scenario.json)."},
+    {"note": "154752", "rule": "refusal-in-words", "type": "godot-rule",
+     "what": "The editor's refusal of a body change shows words and no numeric code."},
+    {"note": "155114", "rule": "bush-near-ground", "type": "skip-unless", "needs_file": "godot/game/island/bush_ground_check.gd",
+     "what": "No bush is more than 0.25 m off the ground. Needs the branch that adds the bush-height validation; skipped, not passed, when it is not merged here."}
+  ]
+}

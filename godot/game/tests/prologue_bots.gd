@@ -20,7 +20,10 @@ var note_wait := 0
 var edit_done := false
 var last_edit_try := -1000
 var fight_sent := -100
-var resting := false
+var dashes := 0
+var end_reason := ""
+var heading_until := -1
+var detours := 0
 
 func _init(l, seed_value := 1) -> void:
 	lab = l
@@ -47,6 +50,17 @@ func go(p: Vector2, radius: float, walk := false) -> Array:
 	var d := me_xz().distance_to(p)
 	if d <= radius:
 		return [true, {}]
+	# A GO the planner refuses ("unreachable", error -4: seen where the bite walked the player onto a steep cell, seed 1 of wrong-targets) leaves the player standing:
+	# walk by heading (the keyboard's way) for 60 ticks, then try the planner again.
+	if int(lab.cur.error) == -4 and heading_until < lab.tick():
+		heading_until = lab.tick() + 60
+		detours += 1
+	if heading_until >= lab.tick():
+		var dv := p - me_xz()
+		var l := dv.length()
+		if lab.tick() % 20 == 0 or int(lab.cur.order.verb) != Lab.V_HEADING:
+			return [false, {"verb": Lab.V_HEADING, "hx": int(dv.x / l * 32767.0), "hz": int(dv.y / l * 32767.0)}]
+		return [false, {}]
 	var inp := {}
 	var order: Dictionary = lab.cur.order
 	var same := int(order.verb) == Lab.V_GO and Vector2(float(order.x), float(order.z)).distance_to(p) < 1.0
@@ -99,6 +113,31 @@ func pack_species(sp: int) -> Array:
 			out.append(int(c.id))
 	return out
 
+## The model's dead ends that can be read from the real state (tools/proof/prologue_model.py, run "herd harmed"): "" while the chain can still be finished.
+## friend: the herd has no live leader to make the call, or fewer live non-leader grazers than the friends still needed (1 for "friend", 2 for "recruit").
+func dead_end() -> String:
+	var done: Dictionary = lab.quest.done_at
+	var need := 1 if not done.has("friend") else (2 if not done.has("recruit") else 0)
+	if need == 0:
+		return ""
+	var n: Dictionary = lab.herd()
+	var leader := int(n.get("leader", -1))
+	var friends := 0
+	var free := 0
+	for id in n.get("members", []):
+		var e: Dictionary = lab.ent(int(id))
+		if int(id) == leader or bool(e.get("dead", false)):
+			continue
+		if bool(e.get("bonded", false)):
+			friends += 1
+		else:
+			free += 1
+	if friends + free < need:
+		return "grazers-gone"
+	if not alive(leader) and friends < need:
+		return "leader-dead"
+	return ""
+
 func competent() -> Dictionary:
 	if lab.lost() or lab.finished():
 		return {}
@@ -150,8 +189,8 @@ func break_mound() -> Dictionary:
 	if m.is_empty() or str(m.state) == "broken":
 		return {}
 	var mp := Vector2(float(m.x), float(m.z))
-	if me_xz().distance_to(mp) > 4.0:
-		return go(mp, 3.5)[1]
+	if me_xz().distance_to(mp) > 6.0:          # first_loop_e2e.gd: the planner brings the player into the hollow, then the bite order itself walks in
+		return go(mp, 4.0)[1]
 	if int(lab.cur.order.verb) == Lab.V_ATTACK:
 		return {}
 	return {"verb": Lab.V_ATTACK, "target": Lab.MOUND_ID, "move": 0}
@@ -251,9 +290,13 @@ func recruit(id: int) -> Dictionary:
 # ---- running a bot -----------------------------------------------------------------------------------------------------
 
 ## Plays `budget` ticks: `bad` is a Callable(bot) -> Variant: a Dictionary input while the bad stretch lasts, null once it is over.
-func play(budget: int, bad: Callable = Callable()) -> void:
+func play(budget: int, bad: Callable = Callable(), until := "") -> void:
 	var bad_over := not bad.is_valid()
-	while lab.tick_count < budget and not lab.finished() and not lab.lost():
+	while lab.tick_count < budget and not lab.finished() and not lab.lost() and (until == "" or lab.task_tick(until) < 0):
+		if lab.tick() % 50 == 0:
+			end_reason = dead_end()
+			if end_reason != "":
+				break
 		var inp: Dictionary = {}
 		if not bad_over:
 			var r = bad.call(self)
@@ -264,4 +307,9 @@ func play(budget: int, bad: Callable = Callable()) -> void:
 				inp = r
 		if bad_over:
 			inp = competent()
+		if verbose and lab.tick() % 1000 == 0:
+			var m: Dictionary = lab.mound()
+			say("me=(%.0f,%.0f) hp=%.0f order=%s %s,%s phase=%s eggs=%s mound=%s raid_kind=%s eggs_held=%s food_left=%s pack=%d active=%d err=%s inp=%s" % [float(lab.me().x), float(lab.me().z), float(lab.me().hp), lab.cur.order.verb, lab.cur.order.x, lab.cur.order.z, EggTask.phase(lab.cur), lab.cur.parts.eggs, m.get("state"), m.get("raid_kind"), m.get("eggs_held"), m.get("food_left"), lab.cur.pack.size(), lab.cur.active, lab.cur.get("last_error", ""), inp])
+		if inp.get("verb", 0) == Lab.V_DASH:
+			dashes += 1
 		lab.step(inp)

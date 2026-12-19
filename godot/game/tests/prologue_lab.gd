@@ -37,6 +37,7 @@ var deaths := 0
 var _was_dead := false
 var _paid := {}
 var tick_count := 0
+var note: Dictionary = {}
 
 func _init(seed_value: int, island := "greybox") -> void:
 	seed_n = seed_value
@@ -63,6 +64,26 @@ func _init(seed_value: int, island := "greybox") -> void:
 	quest = Quest.new("res://game/data/quests/first.json")
 	cur = world.state()
 	_update_quest()
+
+## Loads an owner's note: `dir` holds scenario.json and scenario.cpstate. The world is rebuilt for the note's island and seed, the saved state restored over it (the
+## hash must match) and the quest put where the note had it. Returns "" or what went wrong.
+static func load_note(dir: String):
+	var jp := dir.path_join("scenario.json")
+	var sp := dir.path_join("scenario.cpstate")
+	if not FileAccess.file_exists(jp) or not FileAccess.file_exists(sp):
+		return "no scenario.json / scenario.cpstate"
+	var d = JSON.parse_string(FileAccess.get_file_as_string(jp))
+	if typeof(d) != TYPE_DICTIONARY:
+		return "scenario.json is not a JSON object"
+	var lab = (load("res://game/tests/prologue_lab.gd")).new(int(d.get("island", {}).get("seed", 1)), str(d.get("island", {}).get("id", "greybox")))
+	var rc: int = lab.restore_from(FileAccess.get_file_as_bytes(sp))
+	if rc != 0:
+		return "the saved state does not load in this build: " + CporeWorld.snapshot_error(rc)
+	if str(lab.cur.hash) != str(d.get("hash", "")):
+		return "the saved state and its .json disagree (hash)"
+	lab.quest.from_dict(d.get("quest", {}))
+	lab.note = d
+	return lab
 
 func restore_from(bytes: PackedByteArray) -> int:     # what LineageSession.install asks of the stage
 	var rc := world.restore(bytes)
@@ -101,7 +122,7 @@ func step(input := {}) -> void:
 		return
 	cur = world.state()
 	tick_count += 1
-	var dead := bool(me().get("dead", false))
+	var dead := float(me().hp) <= 0.0 or int(cur.respawn_ticks) > 0
 	if dead and not _was_dead:
 		deaths += 1
 	_was_dead = dead
