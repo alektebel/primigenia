@@ -511,6 +511,8 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 				spike.position.x = (k - 1) * .22 * s
 			return g
 		"pua":
+			if CreatureJoints.level > 0:
+				return preload("res://creature/pua.gd").new(self).build(p, mount_r)
 			var g := Node3D.new()
 			var L: float = p["len"]
 			_mesh(_cone_z(.16 * s, L, L / 2 - .06), "bone", g)
@@ -525,12 +527,16 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 				set_euler(c, 0, 0, a - PI / 2)
 			return g
 		"placa":
+			if CreatureJoints.level > 0:
+				return preload("res://creature/placa.gd").new(self).build(p, mount_r)
 			var g := Node3D.new()
 			var ge := CreatureGeo.octahedron().scale(.06 * s, .34 * s, .52 * s).translate(0, 0, .36 * s)
 			ge.flat_normals()
 			_mesh(ge, "bone", g)
 			return g
 		"cresta":
+			if CreatureJoints.level > 0:
+				return preload("res://creature/cresta.gd").new(self).build(p, mount_r)
 			var g := Node3D.new()
 			var sw := _group(g, "sway")
 			g.set_meta("sway", sw)
@@ -730,6 +736,8 @@ func _wing_shape(type: String, p: Dictionary, g: Node3D) -> void:
 
 
 func _creator_shape(type: String, p: Dictionary, r: float, s: float, context: Dictionary) -> Node3D:
+	if type == "tail_spike" and CreatureJoints.level > 0:
+		return preload("res://creature/tail_spike.gd").new(self).build(r / s)
 	var g := Node3D.new()
 	var size: float = p.get("size", 1.0)
 	match type:
