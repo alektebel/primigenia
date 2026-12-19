@@ -15524,16 +15524,20 @@
   "id": "A240",
   "date": "2026-12-16",
   "title": "Alpha on Sunday 20 December with the pointer fight and the current song",
-  "status": "active",
-  "replaced_by": [],
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A241"
+  ],
   "rules": [
    {
     "id": "A240.1",
     "text": "The alpha goes out on 2026-12-20: content closes on the 18th, packages on the 19th, private upload on the 20th after the owner's go.",
     "area": "process",
     "kind": "number",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A241.1"
+    ],
     "values": {
      "alpha_date": "2026-12-20"
     },
@@ -15571,6 +15575,75 @@
     "check": {
      "type": "owner",
      "ref": "AL-1",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A241",
+  "date": "2026-12-19",
+  "title": "Private alpha of the valley only; island designed on paper in parallel; no-dead-end model and three evals",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A241.1",
+    "text": "The alpha is private (link only) and is the valley prologue alone. It ships when the owner has finished the prologue in the package and said go; there is no fixed day.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-8",
+     "note": ""
+    }
+   },
+   {
+    "id": "A241.2",
+    "text": "The island past the pass is designed as data and documents by the planner while the alpha is finished; no island code is written before the alpha is out.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-1",
+     "note": "docs/plans/island-design.md"
+    }
+   },
+   {
+    "id": "A241.3",
+    "text": "After the ALPHA-3 fixes, one task builds a small model of the prologue tasks explored in full (every reachable state can still finish every task) and three evals: a clumsy player bot, a replay of the owner's saved notes, and the DNA a player has at each task against what the task asks.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "EV-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A241.4",
+    "text": "Installing a bounded model checker for the C core (CBMC) waits for the owner's approval; not before the alpha.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "EV-2",
      "note": ""
     }
    }
