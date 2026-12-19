@@ -338,6 +338,7 @@ static int water_clear(const CpStageWorld *w,float x,float z,float nx,float nz,f
 /* Shared planning/shortcut/following rule: directional climb, full-gradient holding limit and lateral clearance.
  * Clearance keeps inertial steering away from bank facets that the centre line alone could skirt. */
 static void ground_grad(const CpStageWorld *w,float x,float z,float *gx,float *gz,float h);
+#define CP_LEAVE_STEEP_M 2.f   /* A243.3 starting value */
 static int walk_ok(const CpStageWorld *w,float x,float z,float nx,float nz,float radius,float climb,float grip){
     /* Keep the planner's existing conservative contour margin, capped by actual grip.
      * Larger holding ability must not route inertial bodies along bank edges. */
@@ -350,18 +351,22 @@ static int walk_ok(const CpStageWorld *w,float x,float z,float nx,float nz,float
     const float run=distance/steps;
     const float px=distance>0?-dz/distance:0,pz=distance>0?dx/distance:0;
     const float hold2=hold*hold;
+    /* A243.3 (starting value 2 m): a body that stands on ground steeper than it climbs (a bite or a push put it there; it holds, grade < grip) may always walk DOWN off it:
+     * for the first CP_LEAVE_STEEP_M metres the lateral-clearance probes are waived and the climb test too on a step that does not rise. The centre line must still hold (grade <= grip) and water, trunks, obstacles are unchanged. */
+    int leaving=0;
+    {float gx0,gz0;ground_grad(w,x,z,&gx0,&gz0,.25f);leaving=gx0*gx0+gz0*gz0>climb*climb&&gx0*gx0+gz0*gz0<=hold2;}
     for(int i=0;i<=steps;i++){
         const float t=(float)i/steps,height=cp_stage_ground(w,x+dx*t,z+dz*t);
         float gx,gz;
         ground_grad(w,x+dx*t,z+dz*t,&gx,&gz,.25f);
         if(gx*gx+gz*gz>hold2)return 0;
-        if(distance>0){
+        if(distance>0&&!(leaving&&(float)i*run<=CP_LEAVE_STEEP_M)){
             ground_grad(w,x+dx*t+px,z+dz*t+pz,&gx,&gz,.25f);
             if(gx*gx+gz*gz>hold2)return 0;
             ground_grad(w,x+dx*t-px,z+dz*t-pz,&gx,&gz,.25f);
             if(gx*gx+gz*gz>hold2)return 0;
         }
-        if(ab(height-previous)>(climb+.0001f)*run)return 0;
+        if(ab(height-previous)>(climb+.0001f)*run&&!(leaving&&height<=previous&&(float)i*run<=CP_LEAVE_STEEP_M))return 0;
         previous=height;
     }
     if(trunk_in_way(w,x,z,nx-x,nz-z,trunk_clear(radius),1)>=0)return 0;   /* the body does not hold a line to the centimetre: keep clear of the trunks too */
