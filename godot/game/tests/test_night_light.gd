@@ -21,7 +21,7 @@ func run(t) -> void:
 	var ld := _lum(day)
 	print("night ground linear ", night, " lum ", ln, " srgb ", _srgb(ln), " | day ", day, " lum ", ld, " srgb ", _srgb(ld))
 	t.check(ln >= MIN_NIGHT_LUM, "midnight ground luminance %.4f is at least %.3f (clearly above black)" % [ln, MIN_NIGHT_LUM])
-	t.check(_srgb(ln) >= 0.15, "midnight ground shows at least sRGB 0.15 before the tone map (%.3f)" % _srgb(ln))
+	t.check(_srgb(ln) >= 0.15, "midnight ground shows at least sRGB 0.15 before the tone map (AgX then gives about (14,27,55)/255, measured) (%.3f)" % _srgb(ln))
 	t.check(ln <= MAX_NIGHT_OVER_DAY * ld, "night %.4f stays under %.0f%% of midday %.4f" % [ln, MAX_NIGHT_OVER_DAY * 100.0, ld])
 	t.check(night.z >= 1.5 * night.x, "night ground is bluer than red (b %.4f, r %.4f)" % [night.z, night.x])
 	t.check(night.z / maxf(night.x, 1e-6) > day.z / maxf(day.x, 1e-6), "night is bluer than day")
