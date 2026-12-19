@@ -305,9 +305,11 @@ func _fl5(t) -> void:
 	t.check(restored.finished(), "FL5 parallel completions survive save")
 	var early = preload("res://game/stage/quest.gd").new()
 	st.social_events = []
+	st.nests[0].state = "alive"       # ALPHA-3: a broken mound now also gives the egg back, so this case needs the mound standing
 	t.eq(early.update(st), [], "FL5 nest and friends wait for scout step")
 	early.skip()
 	t.eq(early.active_steps().map(func(s): return s.id), ["friend", "nest"], "FL5 card offers both paths")
+	st.nests[0].state = "broken"
 	early.update(st)
 	var partial = preload("res://game/stage/quest.gd").new()
 	partial.from_dict(early.to_dict())
