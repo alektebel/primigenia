@@ -3,10 +3,12 @@
 Branch `eval/proof-save-editor`. Brief: `proof-save-editor.md`. Tracker test: EV-3.
 
 ## Handoff (kept current; read this first if the machine was turned off)
-- Part 0 is DONE and committed (cause found, reproduced on the played package and on main, fixed, test added). Part 1 (editor in the model) and Part 2 (save / continue in the model): not started yet when this was written.
-- Needs the extension built once: `make godot GODOT_JOBS=3` (done in this worktree; `godot/bin/` is ignored).
-- A scratch worktree of the played package exists at `/home/diego/Desarrollo/cpore-wt/_ev3-pkg-dbc582f1` (detached at `dbc582f1`, built, holds an untracked copy of `editor_exit_owner_test.gd`); remove it with `git worktree remove --force` when the report is read.
-- Never commit `feedback/` or the owner's notes (they are only read from `~/.local/share/primigenia/feedback/notes/20261219-*`).
+- Part 0 DONE and committed (below). WIP committed for Parts 1 and 2; not finished, not merged, not pushed.
+- Part 1 built: `tools/proof/editor_model.py` (screen automaton, composite prologue x editor 836k states at need 60, 588k at need 100, all properties PROVED; the four `--bug=` modes FAIL as required), `tests/test_editor_tie.c` (6144 cases, model agrees on all, `make build/editor_tie`), `godot/game/tests/editor_screen_tie.gd` (48/0, table from `editor_model.py --screen-table`).
+- Part 2 built: model section C (save/continue projection: PROVED; `--bug=flag-in-memory` FAILS), `godot/game/tests/save_continue_tie.gd` + `tools/proof/save_continue_run.py` (two processes). The first full run was IN PROGRESS when this was written: the save phase wrote 11 save points; load phase result unknown. Next step: `python3 tools/proof/save_continue_run.py`, read failures.
+- Small fixes applied, NOT yet tested: island.save_game (refuse lost lineage, drain queued orders, never save paused), stage_world.drain_orders, continue notices (main_menu.gd, island.gd), strings. Needs a test each and the suites.
+- Still to do: wire stages into tools/proof/proof_run.py and `make proof` (editor model, bug modes, editor_tie check, screen tie, save tie), run suites, merge main (alpha-no-dead-ends changes prologue rules), finish result note (findings: body without mouth/legs accepted by core; silent continue failures; queued reward lost on save; lost-lineage save loop; saved paused flag).
+- Scratch worktree `/home/diego/Desarrollo/cpore-wt/_ev3-pkg-dbc582f1` can be removed.
 
 ## Part 0: the owner could not leave the editor
 

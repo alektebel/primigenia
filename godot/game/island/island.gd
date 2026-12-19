@@ -586,6 +586,8 @@ func _build_stage() -> void:
 		if err != "":
 			Game.startup_error = err
 			push_error(err)
+			if stage_ui != null:
+				stage_ui.ui.show_message(Strings.t("continue_failed"), "warn")      # EV-3: the player used to land in a fresh world with no word
 
 # --- scenarios and saves (devtools/scenario.gd) ------------------------------------------------------
 
@@ -626,7 +628,13 @@ func save_scenario(path: String, kind: String, note: String) -> String:
 	return Scenario.save(stage, scenario_ctx(), path, kind, note)
 
 func save_game() -> String:
-	return Scenario.save(stage, scenario_ctx(), "%s/%s" % [Scenario.save_dir, Scenario.SAVE_SLOT], "save", "")
+	# EV-3 (docs/briefs/proof-save-editor-result.md): a save is the world as it stands. Three things the file must never carry:
+	if bool(stage.cur.get("parts", {}).get("lost", false)):
+		return Strings.t("save_lost")                # a lost lineage saved over the last good save made "return to the last save" load the end card again, for ever
+	stage.drain_orders()                              # the quest's reward payment is queued for the next tick; the file would hold the task done and the DNA unpaid
+	var ctx := scenario_ctx()
+	ctx["time"] = {"timescale": stage.timescale, "paused": false}      # saved during the editor or the hatch (the sim waits there): Continue must not start frozen
+	return Scenario.save(stage, ctx, "%s/%s" % [Scenario.save_dir, Scenario.SAVE_SLOT], "save", "")
 
 func load_game() -> String:
 	var parsed := Scenario.read("%s/%s" % [Scenario.save_dir, Scenario.SAVE_SLOT])

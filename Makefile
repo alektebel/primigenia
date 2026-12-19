@@ -1202,9 +1202,11 @@ godot-alpha-release-test: godot
 # EV-1 (docs/briefs/prologue-proof.md): the prologue task model explored in full, tied to the real core. `make proof` fails on any violation.
 $(BUILD)/prologue_tie: tests/test_prologue_tie.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+$(BUILD)/editor_tie: tests/test_editor_tie.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 .PHONY: proof
-proof: $(BUILD)/prologue_tie
-	nice -n 10 python3 tools/proof/proof_run.py $(BUILD)/prologue_tie
+proof: $(BUILD)/prologue_tie $(BUILD)/editor_tie
+	nice -n 10 python3 tools/proof/proof_run.py $(BUILD)/prologue_tie $(BUILD)/editor_tie
 
 # EV-1 part 2: the three evals of the prologue (tools/eval/, godot/game/tests/prologue_*.gd). Software GL, silent, niced.
 .PHONY: eval-clumsy

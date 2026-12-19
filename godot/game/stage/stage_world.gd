@@ -156,6 +156,11 @@ func replay_recipe(parsed: Dictionary) -> int:
 func queue_order(input: Dictionary) -> void:
 	_order_queue.append(input)
 
+## Applies the orders that are queued for the next ticks now, one tick each (a save must not leave a reward payment in memory only).
+func drain_orders() -> void:
+	while not _order_queue.is_empty():
+		step_once()
+
 func _apply_debug() -> void:
 	var queue := _debug_queue
 	_debug_queue = []
