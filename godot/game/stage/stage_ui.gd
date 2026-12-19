@@ -1784,9 +1784,13 @@ func _update_interact(state: Dictionary) -> void:
 		return
 	_interact_items = Interact.items(state)
 	var marks: Array = []
-	for it in Interact.noticed(_interact_items):
+	var shown: Array = Interact.noticed(_interact_items)
+	for it in Interact.far(_interact_items):
+		if not shown.has(it):
+			shown.append(it)
+	for it in shown:
 		var y: float = Game.visual_ground(float(it.x), float(it.z)) + Interact.mark_height(it)
-		marks.append({"key": it.key, "world": Vector3(float(it.x), y, float(it.z)), "text": it.text, "in_reach": it.in_reach, "progress": it.progress})
+		marks.append({"key": it.key, "world": Vector3(float(it.x), y, float(it.z)), "text": it.text, "in_reach": it.in_reach, "progress": it.progress, "edge": bool(it.get("far", false))})
 	ui.interact_mark.set_items(marks)
 
 ## E, from the keyboard (before every other handler: part finds and shards are E's; the fight's dodge is for fights only). Handled when it did something or was already doing it.

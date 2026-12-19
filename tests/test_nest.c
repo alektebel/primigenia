@@ -481,6 +481,14 @@ static void fl3(void){
     raid_setup(7);n=&w.nests.nest[0];steps(n->raid_t+1);i=0;while(!(n->raider&(1u<<i)))i++;
     w.wild[i].x=w.wild[i].z=0;steps(1);w.wild[i].x=n->x;w.wild[i].z=n->z;steps(1);
     assert(n->eggs_held==1);cp_stage_raid_hit(&w,i);assert(n->eggs_held==1&&!n->food_left);
+    /* ALPHA-3: the scout dies on its way back without a hit event (a kill by an ally, a fall): the egg drops where it died and can be picked up. */
+    {raid_setup(7);n=&w.nests.nest[0];int eg=w.parts.eggs;steps(n->raid_t+1);i=0;while(!(n->raider&(1u<<i)))i++;
+     w.wild[i].x=w.wild[i].z=0;steps(1);assert(n->eggs_held==1&&n->raid_kind==CP_RAID_RETURN);
+     w.wild[i].x=-5;w.wild[i].z=-6;w.wild[i].dead=1;w.wild[i].hp=0;steps(1);
+     assert(!n->eggs_held&&n->food_left==1&&n->raid_kind==CP_RAID_DONE&&ev_count(35,2)==1);
+     assert(n->food_x==-5.f&&n->food_z==-6.f);
+     w.player.x=n->food_x;w.player.z=n->food_z;
+     CpStageInput pk={.verb=CP_STAGE_EAT,.target=3300};assert(!cp_stage_order(&w,&pk));assert(w.parts.eggs==eg&&ev_count(35,3)==1);}
     /* Broken mound returns the stolen egg; existing FL2 break tests cover reward and flight. */
     w.player.x=n->x;w.player.z=n->z;w.debug_flags=CP_STAGE_FLAG_AI_OFF;
     for(int j=0;j<3;j++)w.wild[j].dead=1;
