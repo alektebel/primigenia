@@ -25,6 +25,7 @@ func _init() -> void:
 	m = ui.model
 	await t_spine_tube()
 	await t_category_bar()
+	await t_head_drop()
 	print("editor pass checks: %d, failures: %d" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -96,3 +97,56 @@ func t_category_bar() -> void:
 		ui.select_category(cat)
 		ok(ui.cat_info.text == ui.category_info_text(cat), "the palette shows the line (%s)" % lg)
 	ui.set_lang("es")
+
+## Item 2: an eye dropped anywhere on the head surface keeps its point (what the pick gave), survives save and reload.
+func t_head_drop() -> void:
+	ui.set_lang("es")
+	for seed_name in ["Merodeador", "Hatchling"]:
+		m.new_from_seed(seed_name)
+		ui.frame_creature()
+		m.select(-1)
+		await _frames(4)
+		var view = ui.view
+		var cr = view.creature
+		var worst_pick := 0.0
+		var worst_keep := 0.0
+		var tested := 0
+		var tops := 0
+		for t in [.74, .8, .86, .92, .97]:
+			for ang in [0.0, .35, .7, 1.0, 1.4]:
+				var A: Dictionary = cr.anchor(t, ang)
+				var P: Vector3 = cr.transform * A["p"]
+				var N: Vector3 = (cr.transform.basis * A["n"]).normalized()
+				var h: Dictionary = view.hit_body(P + N * .8, -N)
+				if h.is_empty():
+					continue
+				tested += 1
+				var picked: Vector3 = cr.transform * cr.anchor(h["t"], absf(h["ang"]))["p"]
+				worst_pick = maxf(worst_pick, picked.distance_to(P))
+				var before: int = m.doc["parts"].size()
+				var i: int = m.add_part("ojo", h["t"], h["ang"])
+				ok(i >= 0 and m.doc["parts"].size() == before + 1, "eye added at t %.2f ang %.2f" % [t, ang])
+				var part: Dictionary = m.doc["parts"][i]
+				var kept: Vector3 = cr.transform * cr.anchor(part["t"], part["ang"])["p"]
+				var keep_err := kept.distance_to(picked)
+				worst_keep = maxf(worst_keep, keep_err)
+				ok(keep_err < .05, "eye keeps its picked point (t %.2f ang %.2f, moved %.3f m)" % [t, ang, keep_err])
+				if absf(sin(float(part["ang"]))) < .14:
+					tops += 1
+				# the same through a drag: place_part moves it to another point and back
+				m.place_part(i, .3, 1.0)
+				m.place_part(i, h["t"], h["ang"])
+				var again: Vector3 = cr.transform * cr.anchor(m.doc["parts"][i]["t"], m.doc["parts"][i]["ang"])["p"]
+				ok(again.distance_to(kept) < 1e-4, "dragging an eye away and back lands on the same point")
+		ok(tested >= 12, "%s: the head was hit at %d probe points" % [seed_name, tested])
+		ok(worst_pick < .12, "%s: the pick maps back to the clicked head point (worst %.3f m)" % [seed_name, worst_pick])
+		print(seed_name, " head drops: tested ", tested, " worst pick error ", snappedf(worst_pick, .001), " worst kept error ", snappedf(worst_keep, .001), " midline ", tops)
+		# save and reload keeps every part position exactly
+		var text := JSON.stringify(m.get_doc())
+		var back = JSON.parse_string(text)
+		var before_parts: Array = m.doc["parts"].duplicate(true)
+		ok(m.import_doc(back)["ok"], "the edited genome imports again")
+		var same: bool = m.doc["parts"].size() == before_parts.size()
+		for k in mini(before_parts.size(), m.doc["parts"].size()):
+			same = same and is_equal_approx(float(m.doc["parts"][k]["t"]), float(before_parts[k]["t"])) and is_equal_approx(float(m.doc["parts"][k]["ang"]), float(before_parts[k]["ang"]))
+		ok(same, "%s: head parts keep t and ang through save and reload" % seed_name)

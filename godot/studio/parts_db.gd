@@ -53,16 +53,15 @@ func param_keys(type: String) -> Array:
 	return keys
 
 const HEAD_T := .9                   # spine position of the head (starters put their eyes at .88 to .94)
-const HEAD_FROM := .7                # an eye dropped at or beyond this t counts as "on the head"
 const EYE_TYPES := ["ojo", "tallo", "eye_triad"]
 
 func is_eye(type: String) -> bool:
 	return EYE_TYPES.has(type)
 
-## Where an eye dropped at spine position t ends up: on or near the head (t >= HEAD_FROM) it sits on the head band; elsewhere it stays where it was put.
-func eye_snap_t(type: String, t: float) -> float:
-	if is_eye(type) and t >= HEAD_FROM:
-		return clampf(t, HEAD_T - .04, HEAD_T + .04)
+## ALPHA-4 item 2 (note 154540): an eye is NOT moved to a fixed head slot. It stays at the (t, ang) the pick gave, anywhere on the head surface
+## (top, side or front); the core anchors it on the skin there, facing outward, and mirrors it across the middle plane. Kept as the one
+## place a head rule would go; returns `t` unchanged.
+func eye_snap_t(_type: String, t: float) -> float:
 	return t
 
 ## Default part dictionary, mirroring `defaults(type)` in web/creature/rig.js.

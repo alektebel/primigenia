@@ -43,6 +43,22 @@ func _init() -> void:
 	ui.select_category("wings")
 	await _frames(10)
 	await _shot("category-wings")
+	# eyes dropped on the head top / side / front (item 2), through the real pick
+	m.new_from_seed("Merodeador")
+	m.select(-1)
+	ui.set_palette_open(false)
+	await _frames(10)
+	var cr = ui.view.creature
+	for pr in [[.8, .0], [.86, .5], [.93, 1.2], [.76, .45]]:
+		var A: Dictionary = cr.anchor(pr[0], pr[1])
+		var P: Vector3 = cr.transform * A["p"]
+		var N: Vector3 = (cr.transform.basis * A["n"]).normalized()
+		var h: Dictionary = ui.view.hit_body(P + N * .8, -N)
+		if not h.is_empty():
+			m.add_part("ojo", h["t"], h["ang"])
+	m.select(-1)
+	await _frames(20)
+	await _shot("head-eyes")
 	quit()
 
 func _mm(pos: Vector2) -> InputEventMouseMotion:
