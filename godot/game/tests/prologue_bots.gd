@@ -23,6 +23,9 @@ var fight_sent := -100
 var dashes := 0
 var end_reason := ""
 var heading_until := -1
+var escape_k := 0
+var pos_mark := Vector2.INF
+var pos_tick := -1000
 var detours := 0
 
 func _init(l, seed_value := 1) -> void:
@@ -56,8 +59,14 @@ func go(p: Vector2, radius: float, walk := false) -> Array:
 		heading_until = lab.tick() + 60
 		detours += 1
 	if heading_until >= lab.tick():
-		var dv := p - me_xz()
-		var l := dv.length()
+		if lab.tick() - pos_tick >= 60:           # standing still for 60 ticks of heading: turn 45 degrees more each time (a steep cell may only be left one way)
+			escape_k = escape_k + 1 if me_xz().distance_to(pos_mark) < 0.5 else 0
+			pos_mark = me_xz()
+			pos_tick = lab.tick()
+			if escape_k > 0:
+				heading_until = lab.tick() + 60
+		var dv := (p - me_xz()).rotated(float(escape_k) * PI / 4.0)
+		var l := maxf(dv.length(), 0.001)
 		if lab.tick() % 20 == 0 or int(lab.cur.order.verb) != Lab.V_HEADING:
 			return [false, {"verb": Lab.V_HEADING, "hx": int(dv.x / l * 32767.0), "hz": int(dv.y / l * 32767.0)}]
 		return [false, {}]

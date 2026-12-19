@@ -35,6 +35,33 @@ def run_chunk(bot, seeds, budget, godot, tmp):
     return bot, rows, out
 
 
+def collect(bots, seeds, budget, jobs, godot):
+    """Runs every bot over seeds 1..seeds in chunks of 5, `jobs` Godot processes at a time. Returns ({bot: [row dict]}, [raw EVAL lines])."""
+    tmp = tempfile.mkdtemp(prefix="evclumsy")
+    work = []
+    for b in bots:
+        for s in range(1, seeds + 1, 5):
+            work.append((b, list(range(s, min(s + 5, seeds + 1)))))
+    results = {b: [] for b in bots}
+    raw = []
+    with ThreadPoolExecutor(max_workers=jobs) as ex:
+        futs = [ex.submit(run_chunk, b, s, budget, godot, tmp) for b, s in work]
+        for f in futs:
+            b, rows, out = f.result()
+            results[b] += rows
+            raw += [l for l in out.splitlines() if l.startswith("EVAL ")]
+    return results, raw
+
+
+def parse_raw(lines):
+    results = {}
+    for line in lines:
+        if line.startswith("EVAL "):
+            d = dict(kv.split("=", 1) for kv in line[5:].split(" | ")[0].split() if "=" in kv)
+            results.setdefault(d["bot"], []).append(d)
+    return results
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=20)
@@ -44,21 +71,9 @@ def main():
     ap.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
     ap.add_argument("--out", default="")
     a = ap.parse_args()
-    tmp = tempfile.mkdtemp(prefix="evclumsy")
     bots = a.bots.split(",")
-    jobs = []
-    per = 5
-    for b in bots:
-        for s in range(1, a.seeds + 1, per):
-            jobs.append((b, list(range(s, min(s + per, a.seeds + 1)))))
-    results = {b: [] for b in bots}
-    logs = []
-    with ThreadPoolExecutor(max_workers=a.jobs) as ex:
-        futs = [ex.submit(run_chunk, b, s, a.budget, a.godot, tmp) for b, s in jobs]
-        for f in futs:
-            b, rows, out = f.result()
-            results[b] += rows
-            logs.append(out)
+    results, raw = collect(bots, a.seeds, a.budget, a.jobs, a.godot)
+    logs = [raw_line for raw_line in raw]
     lines = []
     lines.append("eval-clumsy: %d seeds per bot, budget %d ticks (10 ticks = 1 s of play)" % (a.seeds, a.budget))
     lines.append("")
@@ -97,8 +112,9 @@ def main():
     print(text)
     if a.out:
         open(a.out, "w").write(text + "\n")
-        open(a.out + ".raw", "w").write("\n".join(l for out in logs for l in out.splitlines() if l.startswith("EVAL ")) + "\n")
+        open(a.out + ".raw", "w").write("\n".join(logs) + "\n")
     sys.exit(1 if fails else 0)
 
 
-main()
+if __name__ == "__main__":
+    main()
