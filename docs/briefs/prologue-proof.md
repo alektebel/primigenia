@@ -1,0 +1,27 @@
+# EV-1: the prologue can always be finished (model explored in full) and three evals
+
+Pillar: core loop playable. Decisions A241.3, A242.11. Tracker test: EV-1. Branch `eval/prologue-proof`, cut from `game/alpha-fix-quest` (it holds the egg, recruit and friend-click fixes) with main merged in.
+
+**Why:** on 2026-12-19 the owner played the package and after about 8000 ticks was still on the first task. The raiding scout had died while carrying the egg, the egg stayed inside the raider mound, and nothing in the game could end the task. No test caught it because every scripted player plays well. The owner asked for proof that some things can never happen.
+
+Rules: `AGENTS.md`. No installs (plain C and Python 3 standard library only; no z3, no CBMC). Headless or software GL, Dummy audio, `timeout`, `nice -n 10`, recorded pids only. No gameplay numbers changed. Never commit the owner's notes.
+
+## Part 1: the task model, explored in full (the proof)
+1. Read how the first chain of tasks really works: the task steps and their completion conditions (`godot/game/stage/first_quest.gd` and what it reads from the core: `stage_nest.c`, `stage_dig.c`, `stage_social.c`, `stage_pack.c`, `stage_fight.c`). Write the list of facts each condition depends on (where the egg is, scout alive or dead, mound alive or broken, friend bonded, friend in pack, lifetime DNA band, nest edited, player alive or respawned, and whatever else the code uses).
+2. Build a small abstract model of exactly those facts and the events that change them (scout takes egg, scout dies, scout reaches mound, mound broken, player dies and respawns, creature bonded, recruited, friend dies, DNA gained, edit made, night falls if it matters, and so on), in Python under `tools/proof/prologue_model.py`. Each transition cites the file and function it abstracts.
+3. Explore every reachable state from the start (breadth-first; the state space must be small enough to finish in seconds, say so with the count). Prove and print:
+   - **No dead end:** from every reachable state, the state "all tasks done" is still reachable.
+   - **No stuck task:** for every reachable state and every unfinished task, some sequence of events finishes it.
+   - Any other "never" the code already intends (for example: the egg is never in two places; a task is never paid twice).
+   On failure print the shortest path of events to the bad state, in words.
+4. **The model must be shown to catch the real bug:** a switch `--bug=egg-in-mound` restores the old rule (a scout that dies carrying the egg leaves it in the mound, and a broken mound does not end the task) and the run must fail with that path. Put both runs in the test target.
+5. **The model must be tied to the code, or it proves nothing about the game.** For every transition and every completion condition, one small check that drives the real core (C test or headless GDScript) into that situation and asserts the real game agrees with the model. List any transition you could not tie, by name, in the result note. Be plain in the note about what the proof covers: the abstract model, not the C code.
+6. `make proof` runs parts 3 to 5 and fails on any violation. Add it to the list of suites in the repo's test documentation.
+
+## Part 2: three evals
+1. **Clumsy player** (`make eval-clumsy`): scripted players that play badly on purpose in the real game, headless, at least 20 seeds each: kills the scout far from the nest; lets the scout reach the mound; dies during the raid and respawns; ignores the task and wanders 3000 ticks first; befriends before the raid; never dashes; attacks the wrong creatures. After the bad stretch a competent bot takes over. Pass: every run can still finish every task (it reaches the last task within a stated tick budget), and no run ends in a state the Part 1 model calls a dead end. Report a table: bot, seeds finished, median ticks to each task.
+2. **Replay of the owner's notes** (`make eval-notes NOTES=<dir>`): load each saved `scenario.json` / `scenario.cpstate` under the given directory (default `~/.local/share/primigenia/feedback/notes`), and for the notes that have a rule attached in a small committed table (`tools/eval/notes_rules.json`: note id, rule name, what must hold), check it: 154955 the egg task can be finished from this state; 155726 U recruits the bonded creature and the song screen closes; 154752 the editor refusal shows words and no code; 155114 no bush is more than 0.25 m off the ground (if that branch is not merged here, mark it skipped, not passed). The notes themselves are never committed; the target skips cleanly when the directory is missing and says so.
+3. **DNA at each task** (`make eval-dna`): for the competent bots and the clumsy ones, lifetime DNA when each task becomes active against what that task needs. Fail when the weakest player is below the need at the body-change task. The threshold is read from the core, not copied (it is 100 on this branch until `game/alpha-fix-editor` merges; A242.11 makes it 60).
+
+## Evidence and report
+Result note `docs/briefs/prologue-proof-result.md`: the model's state and transition counts, the properties proved, the failing path printed for the old bug, the tie-in table (transition, real check, pass), the three eval tables, every bad state or failure found in the current game (a found dead end is a finding to report, not something to hide or patch around: stop and report it), existing assertions changed, and what was not verified. Commit to the branch; do not merge.

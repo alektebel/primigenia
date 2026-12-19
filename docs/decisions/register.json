@@ -15653,8 +15653,10 @@
   "id": "A242",
   "date": "2026-12-19",
   "title": "Island: nine conflicts settled, order of work, pass faces east, nests 1.2-2.5 km; first growth costs 60 lifetime DNA",
-  "status": "active",
-  "replaced_by": [],
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A243"
+  ],
   "rules": [
    {
     "id": "A242.1",
@@ -15843,13 +15845,103 @@
     "text": "The editor's spine drawn as one continuous curved tube instead of balls joined by lines waits until after the alpha.",
     "area": "process",
     "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A243.4"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-1",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A243",
+  "date": "2026-12-20",
+  "title": "Prologue dead ends closed; health returns out of fights; editor first pass before the alpha",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A243.1",
+    "text": "Any living grazer of the herd can be befriended, and when fewer unbonded grazers live than the open tasks need, one new grazer arrives at the next dawn, up to the herd's starting size.",
+    "area": "social",
+    "kind": "behaviour",
     "status": "active",
     "replaced_by": [],
     "values": {},
     "source": [],
     "check": {
      "type": "owner",
-     "ref": "ISL-1",
+     "ref": "EV-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A243.2",
+    "text": "Out of a fight (no foe engaged for 10 s) the player's health returns at 1 point per second up to 60 % of the maximum, and eating returns health; none while a foe is engaged. Starting values.",
+    "area": "combat",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "regen_delay_s": 10,
+     "regen_hp_per_s": 1,
+     "regen_cap_frac": 0.6
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "EV-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A243.3",
+    "text": "The player can always walk off the cell they stand on.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "EV-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A243.4",
+    "text": "The nest editor gets a first pass before the alpha: spine drawn as one continuous tube, eyes stay where they are dropped on the head, a readable category bar with names, a list of placeholder part art. The alpha is not opened to the owner for a second play before it.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ED-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A243.5",
+    "text": "Whether the raider mound is too hard for a player who never dashes is decided after the owner plays.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PF-2",
      "note": ""
     }
    }
