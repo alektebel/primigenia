@@ -10,6 +10,7 @@ var anchor := Vector3.ZERO
 var clock := 0.0
 var ready_to_fly := false
 var look := "dressed"   # BENCH_LOOK=grey measures the bare grey valley (the AL-5 base)
+var grass_count := -1   # grass=N: blades for this run (default: the game setting); ALPHA-6 density trial
 var ablate := false     # BENCH_ABLATE=1: re-run every spot once per feature switched off (RenderTier.FEATURES)
 
 func _initialize() -> void:
@@ -37,6 +38,8 @@ func _run() -> void:
 			look = "grey" if a.trim_prefix("look=") == "grey" else "dressed"
 		elif a.begins_with("ablate="):
 			ablate = a.trim_prefix("ablate=") == "1"
+		elif a.begins_with("grass="):
+			grass_count = int(a.trim_prefix("grass="))
 	if DisplayServer.get_name() == "headless":
 		print("BENCH HEADLESS: control-flow smoke only; frame times exclude rendering and rendering counters are zero.")
 	Engine.max_fps = 0
@@ -49,6 +52,8 @@ func _run() -> void:
 	game.settings.first_loop = true
 	game.settings.island = "greybox"
 	game.settings.seed = 1
+	if grass_count >= 0:
+		game.settings.grass = grass_count
 	game.settings["valley/look"] = look
 	var params := Cache.game_params(1, "greybox")
 	var entry := Cache.load_entry(params)

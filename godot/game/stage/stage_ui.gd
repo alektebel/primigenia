@@ -18,6 +18,7 @@ const GameUI := preload("res://ui/game_ui.gd")
 const Modes := preload("res://ui/modes.gd")
 const Palette := preload("res://ui/palette.gd")
 const Strings := preload("res://ui/strings.gd")
+const EggTask := preload("res://game/stage/egg_task.gd")
 const Glyphs := preload("res://ui/glyphs.gd")
 const Style := preload("res://ui/style.gd")
 const Pointer := preload("res://game/player/pointer.gd")
@@ -1550,15 +1551,19 @@ func _social_event(ev: Dictionary, state: Dictionary) -> void:
 		ui.show_message(Strings.t("cave_chamber" if int(ev.move) == 2 else "cave_passage"), "info")
 		return
 	if int(ev.type) == 35:
+		var cue := EggTask.raid_cue(int(ev.move))
+		if not cue.is_empty():
+			if bool(cue[1]):
+				ui.show_moment(Strings.t(cue[0]), "attack")
+			else:
+				ui.show_message(Strings.t(cue[0]), "good" if int(ev.move) == 3 else ("warn" if int(ev.move) == 4 else "info"))
 		match int(ev.move):
 			0:
-				ui.show_message("A raider scout is coming for an egg.", "warn")
 				ui.minimap.raid_ping = Vector2(float(ev.x), float(ev.z))      # the event carries the raider mound (its source); `by` is 0 here, which used to fall back to the player
 				ui.minimap.raid_left = 8.0
-			1: ui.show_message("The scout took an egg. Hit it to make it drop the egg.", "warn")
-			2: ui.show_message("The egg is on the ground. Click it to return it.", "info")
-			3: ui.show_message("Egg returned to your nest.", "good")
-			4: ui.show_message("The raiders are chasing the grazers.", "warn")
+			1:
+				ui.minimap.raid_ping = Vector2(float(ev.x), float(ev.z))      # where the scout stood when it took the egg: the map pings it too
+				ui.minimap.raid_left = 8.0
 		return
 	if int(ev.type) == 36:
 		for n in state.get("nests", []):
