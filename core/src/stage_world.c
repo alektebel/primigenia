@@ -353,9 +353,9 @@ static int walk_ok(const CpStageWorld *w,float x,float z,float nx,float nz,float
     const float px=distance>0?-dz/distance:0,pz=distance>0?dx/distance:0;
     const float hold2=hold*hold;
     /* A243.3 (starting value 2 m): a body that stands on ground steeper than it climbs (a bite or a push put it there; it holds, grade < grip) may always walk DOWN off it:
-     * for the first CP_LEAVE_STEEP_M metres, and only in the player's own plan and walk (walk_leave), the lateral-clearance probes are waived and the climb test too on a step that does not rise. The centre line must still hold (grade <= grip) and water, trunks, obstacles are unchanged. */
+     * for the first CP_LEAVE_STEEP_M metres, and only in the player's own plan and walk (walk_leave) and only for the segment that starts exactly where the player stands, the lateral-clearance probes are waived and the climb test too on a step that does not rise. The centre line must still hold (grade <= grip) and water, trunks, obstacles are unchanged. */
     int leaving=0;
-    {float gx0,gz0;ground_grad(w,x,z,&gx0,&gz0,.25f);leaving=walk_leave&&gx0*gx0+gz0*gz0>climb*climb&&gx0*gx0+gz0*gz0<=hold2;}
+    {float gx0,gz0;ground_grad(w,x,z,&gx0,&gz0,.25f);leaving=walk_leave&&x==w->player.x&&z==w->player.z&&gx0*gx0+gz0*gz0>climb*climb&&gx0*gx0+gz0*gz0<=hold2;}
     for(int i=0;i<=steps;i++){
         const float t=(float)i/steps,height=cp_stage_ground(w,x+dx*t,z+dz*t);
         float gx,gz;

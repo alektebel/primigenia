@@ -6,10 +6,10 @@
 		"yaw": -0.147262116250601,
 		"z_target": 0.15
 	},
-	"created": "2026-12-11T18:03:36",
+	"created": "2026-12-20T00:34:05",
 	"engine": {
 		"build": "unknown",
-		"layout": "b17482e22e7b1122",
+		"layout": "43cc571bb3c3422b",
 		"snapshot_version": 3,
 		"stage_version": 9
 	},
@@ -133,7 +133,7 @@
 			"wet": 0.08
 		}
 	},
-	"hash": "911f2b28627467a8",
+	"hash": "a0010d9eba3a9468",
 	"island": {
 		"id": "greybox",
 		"seed": 1,
@@ -149,7 +149,7 @@
 			"building": 0.0,
 			"deep_dives": 0.0,
 			"digging": 0.0,
-			"distance_cm": 0.0,
+			"distance_cm": 31.0,
 			"fights_fled": 0.0,
 			"fights_started": 0.0,
 			"flight_ticks": 0.0,
@@ -162,7 +162,7 @@
 			"meat": 0.0,
 			"nest_ticks": 80.0,
 			"new_places": 0.0,
-			"night_ticks": 0.0,
+			"night_ticks": 6.0,
 			"observations": 0.0,
 			"plants": 0.0,
 			"stealth": 0.0,
@@ -170,13 +170,13 @@
 			"void_ticks": 0.0
 		},
 		"deeds": {
-			"befriends": 2.0,
+			"befriends": 1.0,
 			"bigger_approaches": 0.0,
 			"building": 0.0,
 			"deep_dives": 0.0,
 			"digging": 0.0,
-			"distance_cm": 135560.0,
-			"fights_fled": 1.0,
+			"distance_cm": 143853.0,
+			"fights_fled": 0.0,
 			"fights_started": 1.0,
 			"flight_ticks": 0.0,
 			"foraging": 0.0,
@@ -184,18 +184,18 @@
 			"hoarding": 0.0,
 			"hunts": 0.0,
 			"intimidations": 0.0,
-			"kills": 2.0,
-			"meat": 8.0,
-			"nest_ticks": 1450.0,
+			"kills": 1.0,
+			"meat": 4.0,
+			"nest_ticks": 1415.0,
 			"new_places": 0.0,
-			"night_ticks": 628.0,
+			"night_ticks": 282.0,
 			"observations": 0.0,
 			"plants": 0.0,
 			"stealth": 0.0,
 			"swimming_ticks": 0.0,
 			"void_ticks": 0.0
 		},
-		"deeds_aggregated": 5253.0,
+		"deeds_aggregated": 4216.0,
 		"enabled": true,
 		"entries": [
 			{
@@ -3655,19 +3655,10 @@
 				"z": 0.0
 			},
 			{
-				"cause": 0.0,
-				"id": 2.0,
-				"kind": "trait_earned",
-				"tick": 5618.0,
-				"value": 1.0,
-				"x": -155.0,
-				"z": -402.0
-			},
-			{
 				"cause": 1.0,
 				"id": 15.0,
 				"kind": "part_gained",
-				"tick": 5662.0,
+				"tick": 5292.0,
 				"value": 1.0,
 				"x": 0.0,
 				"z": 0.0
@@ -3676,16 +3667,16 @@
 				"cause": 0.0,
 				"id": 1.0,
 				"kind": "evolved",
-				"tick": 5662.0,
+				"tick": 5292.0,
 				"value": 2.0,
 				"x": 0.0,
 				"z": 0.0
 			},
 			{
 				"cause": 1.0,
-				"id": 96.0,
+				"id": 224.0,
 				"kind": "type",
-				"tick": 5662.0,
+				"tick": 5292.0,
 				"value": 1.0,
 				"x": 0.0,
 				"z": 0.0
@@ -3707,10 +3698,10 @@
 				"name": "Starter E: First loop gen 1",
 				"species_key": "cousin:1",
 				"temperament": 0.0,
-				"trait_mask": 4.0,
+				"trait_mask": 0.0,
 				"trust_bonus": 20.0,
-				"type": 96.0,
-				"type_code": "?-H-R-?",
+				"type": 224.0,
+				"type_code": "?-H-R-B",
 				"type_name": "Undetermined"
 			},
 			{
@@ -3729,14 +3720,14 @@
 				"trait_mask": 0.0,
 				"trust_bonus": 0.0,
 				"type": -1.0,
-				"type_code": "?-H-R-?",
+				"type_code": "?-H-R-B",
 				"type_name": "Undetermined"
 			}
 		],
 		"live_type": {
-			"code": "?-H-R-?",
+			"code": "?-H-R-B",
 			"description": "Your deeds have not yet decided what this body becomes.",
-			"index": 96.0,
+			"index": 224.0,
 			"name": "Undetermined",
 			"perk": -1.0,
 			"scores": [
@@ -3749,7 +3740,7 @@
 		"species": [
 			{
 				"befriended": false,
-				"first_met": 1327.0,
+				"first_met": 1339.0,
 				"index": 0.0,
 				"name": "Rondo",
 				"resolution": 0.0,
@@ -3820,9 +3811,7 @@
 				"slug": "corona"
 			}
 		],
-		"traits": [
-			"nocturnal"
-		]
+		"traits": []
 	},
 	"name": "after_first_loop",
 	"note": "FL5 seed 1 after first evolution",
@@ -3831,18 +3820,17 @@
 	"quest": {
 		"collapsed": false,
 		"done_at": {
-			"friend": 0,
-			"hunt": 0
+			"egg_back": 1107,
+			"friend": 2097,
+			"nest": 4256
 		},
 		"flags": {
+			"egg_back": 1,
 			"killed_species": 2
 		},
-		"id": "second",
-		"skipped": {
-			"friend": true,
-			"hunt": true
-		},
-		"step": 2
+		"id": "first",
+		"skipped": {},
+		"step": 3
 	},
 	"setup": {
 		"family": [
@@ -3925,6 +3913,7 @@
 			"tail": 0
 		},
 		"player_legs": 0,
+		"pointer": 1,
 		"secrets": 0,
 		"seed": 1,
 		"start_clock": 4000,
@@ -4570,7 +4559,7 @@
 	},
 	"stage": "creature",
 	"state": "after_first_loop.cpstate",
-	"tick": 5742,
+	"tick": 5372,
 	"time": {
 		"paused": false,
 		"timescale": 16.0
