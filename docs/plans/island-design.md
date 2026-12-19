@@ -78,3 +78,68 @@ Where it meets earlier decisions (to settle before any build):
 - "Each site has a soft gate with at least 2 keys, at least one of them not an organ" (atlas §3). One part as the only key breaks it.
 - "The island must not feel like a clearing ringed by mountains" (A83), and note 7.1 above: a second ring is one more wall around the player.
 Planner's proposal, not decided: keep the idea, change where it sits. (a) Make it the valley's own way out instead of a new ring: the crater rim is climbable with claws (slopes of 70 % and more need the part), so the pass now has two keys, the old Coloso or the climb, and the player who climbs comes out high on the rim with the whole island below (the reveal shot). (b) Then use "this slope needs this much grip" as the island's general soft gate: mesas, the frost mesa, the spine, each with a second way round. That keeps the fantasy (I took its claws and now I can go where I could not) without a second wall. Needs: which species carries the claws in the valley (Garfio is the apex there), the exact slope a clawless body holds and a clawed one holds (numbers with a test), and a climbing motion (movement references: Muybridge and papers only, A217).
+
+## 8. The caldera: the centre of the island redrawn (A245, owner 2026-12-19/20)
+Owner: "realmente es un volcan apagado bastante grande, y sales del volcan no?"; "sera primero crater, apartar al gigante, y luego volcan y salir trepando"; to the sequence below: "si, registra la caldera y redibuja el centro de la isla". This replaces §7.2 and the one-door reading of §1. It is a design on paper: the draft data file is not changed yet (its 96 feature slots are full, 40 of them the valley's buttresses; see 8.7). Coordinates are metres, x east and y south, as in topography rev 3.
+
+### 8.1 The sequence the player lives
+1. **The crater** (today's valley, unchanged in size: floor radius 175 m). It is the meteor crater: the meteor fell inside the old volcano. Prologue, 20 min.
+2. **The giant.** The old Coloso stands in the crater's only gap, 16 m wide, facing east. Keys as decided: pit, rocks, the Low step (A204).
+3. **The caldera.** Outside the crater the player is on the floor of a much older, dead volcano, about 2 km across, walled all round. About 40 to 60 min. New species, and the first part that changes where the body can go.
+4. **The way out.** Three keys (8.4). The climb tops out on the rim with the island below: the reveal shot (12 s, atlas §11).
+5. **The island**, with no further required door. 6. **The ending**: home, in the crater where the player hatched.
+
+### 8.2 Shape (a somma: an old caldera with a young cone on its flank, as at Somma-Vesuvius and Las Cañadas-Teide)
+| Piece | Where | Numbers (starting values) |
+|---|---|---|
+| Caldera rim | ellipse centred (250, 50), 1,000 m east-west radius, 900 m north-south | crest 260 to 340 m, highest on the north; floor 85 to 125 m, so 150 to 230 m of wall. Floor area about 2.8 km², about 30 times the crater's |
+| The crater (valley) | (0, 0), west of the caldera's centre | as today; its outer wall stands 40 to 50 m over the caldera floor, so from the caldera it is a low ring, not a mountain |
+| West side | x about -750 | here the old rim is buried under the young volcano's lava and scree (the volcano's base already reaches x -250 in topography §2.4). No wall to climb: loose scree and old flows, the hard way |
+| The plug (was the "grey needle") | (770, 5) | now inside the caldera: the dead volcano's neck, about 90 m tall. Seen from the crater's gap behind the Coloso: the first thing half-seen (A154) |
+| Caldera lake | about (650, 450), 250 by 150 m | fed by the crater's spillway stream and the rain; shallow |
+| The falls | east rim at about (1240, 320) | the lake's outlet: a slot 6 m wide cut through the rim, then a 60 m drop into a plunge pool at the head of the pass gorge. The gorge to the east coast stays as planned; it now starts here |
+| Fumarole flat | about (-350, 350), under the western scree | warm ground, steam, mud pots. Warm at night |
+| Lava tube | mouth about (300, -550), under the north wall | a cave; one of the "lava-tube caves, any ring" of the atlas |
+| Windows in the rim | east notch above the falls; south-west notch at about (-300, 800) | two V notches hanging 80 to 100 m over the floor: through the east one the dune sea, through the south-west one the young volcano's plume. Seen, not walked |
+Relief inside (so it is not a bowl): the plug, two old lava ridges 25 to 40 m high running from the west scree toward the lake, the crater's outer ring, a wooded hollow on the wet west side and scrub on the east in the rim's rain shadow.
+
+### 8.3 The wall and the grip numbers
+The owner's figure was "about 70 %". **In the game's own numbers that would not stop anybody:** 70 % is 35 degrees, and a plain body already holds 51.6 degrees; claws add 10 (A66). So the gate has to sit between the two: **the wall has a continuous band of 54 to 60 degrees (about 140 to 170 %), at least 60 m high, all round the caldera except the western scree.** A plain body slides off it (A59, with the visible slip of A117); a body with claws (61.6 degrees) holds. Above and below the band the wall is ordinary steep ground or cliff. Three climbing lines are less sheer than the rest and marked by rib-like buttresses: north (tops out facing the uplands and the frost mesa), east (beside the falls, facing the desert and dunes), south (facing the sea and the islet). Which one the player takes chooses their first view and their first region. Check when built: a plain-body bot cannot leave by any path; a clawed bot leaves by each of the three lines.
+
+### 8.4 The three keys (the rule of two keys, one not an organ, kept: atlas §3)
+| Key | Kind | How |
+|---|---|---|
+| **Claws** | a part | from the wall-climbing species (8.5), got the three usual ways: beat it, befriend it, or find the bones of a fallen one at the foot of the wall (G37, A25). Then climb any of the three lines |
+| **The falls** | nerve and health | ride the outlet over the 60 m drop into the pool. One way: you arrive hurt and cannot come back up without claws. Health needed to survive is shown before the jump |
+| **A climbing friend** | a phrase | a befriended climber carries the player up a line when called with its motif |
+So the fantasy the owner asked for is the main road (take another creature's claws and go where you could not), and nobody is stuck behind one part.
+
+### 8.5 Who lives in the caldera
+| Species | State today | Role here |
+|---|---|---|
+| **Saltarroca** (rock jumper) | planned, not in the sim | lives on the walls; the player watches it go where they slide off. **Carries the claws.** One new species to build |
+| Acechalunas | defined in the core, used only on the old island | night ambusher at the lava tube's mouth |
+| Babosa | defined in the core, used only on the old island | dusk digger on the fumarole flat; a prey and a grazer for the pack |
+| Rondo, Zanco, Garfio, Espinodo | in the alpha | stay in the crater; a few grazers wander out once the gap is open |
+Two of the three caldera species already exist in the core, so the caldera needs one new species, not a roster.
+
+### 8.6 What moves on the map and which decisions change
+- **The separate meteor crater at (180, 480) goes.** The crater is the valley itself; the ending is sung at home (changes atlas §7's "the crater by the valley" and A242.3: the rim that mattered there is now the valley's own wall).
+- **The five shards** start in the crater and their ray leaves through the east notch; shard 1 moves from (650, 742) to the caldera floor near the plug.
+- **Herd ridge** (1.1 to 1.4 km north of the valley) would sit on the north rim: it moves out to 1.6 to 1.9 km, or is dropped; the rim does its job as the skyline.
+- **Knoll chain**: its middle third is now caldera floor relief (the lava ridges).
+- **Plain gorge** (west of the valley): runs in the trough between the old rim and the young cone.
+- **Desert edge (1300, 300), butte (1395, -605), rock arch (1580, 232)** stay: they are just outside the east rim, which is what the east climb looks down on.
+- **Cliff share** was already 16 % of land against a target of 12 %; the rim adds about 1 km². To recount when drawn.
+- **Two required doors instead of one** (changes A204 and A237's "the pass is the one hard door"): both are in the first 80 minutes; after the rim nothing is required except the ending's counts.
+- **First place after the prologue is the caldera**, not the desert edge (changes A182.1 and A242.10's step ISL-E). The desert becomes the first region for those who climb out east.
+- **The alpha is not affected**: it is the crater alone.
+
+### 8.7 Order of work, revised (replaces §4 steps 3 to 5; nothing built before the alpha)
+ISL-B island loads empty and is measured, as before. **ISL-C the crater inside the caldera**: the valley's 40 buttress features are replaced by one eroded ring (this also frees feature slots and is the cure for "the mountains are too wally"), the caldera rim, plug, lake and falls are added; the prologue plays the same; from the gap the plug is seen. ISL-D creatures around the player anywhere. **ISL-E the caldera as a place**: Saltarroca and its claws, Acechalunas and Babosa placed, the three keys, the reveal shot. ISL-F onward: one region at a time, starting with whichever side the rim opens to.
+
+### 8.8 Open with the owner
+1. The wall at 54 to 60 degrees instead of "70 %" (8.3): right reading?
+2. The falls as a one-way second key: wanted, or should claws and the carrying friend be the only ways?
+3. Saltarroca as the claws carrier, or Garfio (whose name already means hook) moved out of the crater to the caldera?
+4. Caldera 2 km across and 40 to 60 min: the right size for "bastante grande"?
