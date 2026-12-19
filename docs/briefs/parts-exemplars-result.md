@@ -8,7 +8,14 @@ Creature samples the rest spine at t and signed angle, builds both sides unless 
 
 Skinify supplies local position plus offset and a shading weight. Sharing skin gets the palette and pattern texture, but the body samples arc UVs so the pattern can jump. Use procedural meshes, project collar vertices into the rest tube’s pattern coordinates, and keep the existing attachment and animation hooks. Add two mesh resolutions and seed detail from creature biology. The current eye already has a cornea, iris shader, three pupil shapes and lids. Inspect their visibility at scale. No new genome fields, catalogue edits or downloaded assets.
 
-## Handoff
+## Handoff (audit, 2026-12-21 early)
+
+- Done: Godot renders (software GL) of all four parts on three bodies, old vs new (build tree of the parent commit as "before"), in `docs/evidence/parts-exemplars/godot/*-compare.jpg`; species before/after in `docs/evidence/parts-exemplars/species/`; whole-creature cost; suites (godot-test 4731/0, studio 909/0 + editor pass 300/0, nest-edit 20/0, play 251/0, first-quest e2e 27/0 with tick 5968 hash a57d2965db48b3a6, actions 555 with the same 2 known failures).
+- Fixes made: eye sunk .12 r instead of .21 r (Rondo's eye was fully hidden); `Exemplars.NEW_MOUTH := false` keeps the old mouth in the game (owner has not approved the new one); skin projection of `fauces` only with the new mouth.
+- In progress: two background Godot runs (`part_context.gd -- starter <dir> --wild`) writing valley / nest / wild-group shots to `build/ctx_after` and `build/ctx_before`; may be dead if the machine restarted. Next step: rerun `species_audit.gd` for before (parent-commit tree) and after into `build/sp_*` after the eye change, recompose with the PIL snippets, copy the ctx shots into `docs/evidence/parts-exemplars/godot/`, then write the "Audit" and "Species" sections below this line.
+- Not yet written: the Audit and Species sections of this note.
+
+## Handoff (Codex, original)
 
 All four built in sequence and inspected. PART-1 awaits live framebuffer checks and owner review. Do not extend the recipe to the other 46 yet. The local, ignored build/parts-review/parts-exemplars.blend reopened with 16 collections and zero external resources. Rebuild it with the commands below if build/ is cleared. See board.jpg for the CPU render. No display opened.
 

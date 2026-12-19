@@ -4,6 +4,8 @@ var maker
 var mats: CreatureMaterials
 var low: bool
 var seed: int
+## The owner has not approved the exemplar mouth (to be redone from a skull scan): `fauces` keeps its old mouth until this is true.
+static var NEW_MOUTH := false
 
 static func low_detail() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -28,7 +30,8 @@ func eye(p: Dictionary, radius: float) -> Node3D:
 	var root := Node3D.new()
 	var eye_root: Node3D = maker._group(root, "eye")
 	var r := radius * .53 * pow(float(p.size), .72)
-	eye_root.position.z = .015 - .21 * r
+	# Sunk .12 r (was .21 r): at .21 Rondo's eye sat entirely behind its muzzle and the thick body's lids wore a hard rim.
+	eye_root.position.z = .015 - .12 * r
 	var n := 10 if low else 20
 	var h := 5 if low else 9
 	var kind := str(p.get("pupil", "auto"))

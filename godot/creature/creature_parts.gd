@@ -430,7 +430,7 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 	var s: float = p.get("size", 1.0)
 	match type:
 		"fauces", "romo", "pico":
-			if type == "fauces" and CreatureJoints.level > 0:
+			if type == "fauces" and CreatureJoints.level > 0 and Exemplars.NEW_MOUTH:
 				return Exemplars.new(self).mouth(p, mount_r)
 			return _mouth(type, p, o)
 		"ojo":

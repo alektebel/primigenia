@@ -38,6 +38,16 @@ func run() -> void:
 	for i in 45:
 		await process_frame
 	await shot("valley", current_scene.hosts[0].body, current_scene.camera)
+	if "--wild" in args:
+		# The prologue's wild groups at the game camera: walk the player (debug teleport) to the grazers' and the raiders' sites.
+		for who in ["grazer", "raider"]:
+			print("wild ", who, " sites ", current_scene.first_loop_sites.keys())
+			var site: Vector2 = current_scene.first_loop_sites[who].pos
+			game.stage.debug_now({"op":1, "id":0, "x":site.x + 7, "z":site.y + 7})
+			game.stage.step_ticks(3)
+			for i in 40:
+				await process_frame
+			await shot("wild-" + who, current_scene.hosts[0].body, current_scene.camera)
 	var nest: Vector2 = game.stage.world.get_setup().nest
 	game.stage.debug_now({"op":1, "id":0, "x":nest.x + 2, "z":nest.y + 2})
 	game.stage.step_ticks(3)

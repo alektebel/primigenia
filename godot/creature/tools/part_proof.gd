@@ -28,6 +28,7 @@ func run() -> void:
 	part = args[0]
 	pass_name = args[1]
 	out = args[2]
+	CreatureParts.Exemplars.NEW_MOUTH = true   # the proof shows the exemplar mouth even while the game keeps the old one
 	DirAccess.make_dir_recursive_absolute(out)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	root.size = Vector2i(480, 360)
@@ -124,6 +125,8 @@ func capture(body: int, variant: int) -> void:
 	if part == "fauces":
 		center.z += .05
 	span *= [1.0, 1.3, 1.0][body] if part != "pata" else 1.0
+	if OS.get_environment("PZOOM") != "":
+		span *= float(OS.get_environment("PZOOM"))
 	var angles := [Vector3.BACK, Vector3.RIGHT, Vector3(0, 1, .001), Vector3(.9, .48, 1), Vector3(.5, -1, 1)]
 	if variant != -1:
 		if part == "cuerno":
