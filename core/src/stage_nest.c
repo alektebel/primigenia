@@ -463,7 +463,15 @@ static void raid_step(CpStageWorld *w){
         for(int i=0;i<w->setup.n&&i<32;i++){
             if(!((uint32_t)n->raider&(1u<<i)))continue;
             CpStageCreature *e=&w->wild[i];
-            if(e->dead||e->hp<=0||w->social.c[i].bonded){n->raider&=~(1u<<i);continue;}
+            if(e->dead||e->hp<=0||w->social.c[i].bonded){
+                /* ALPHA-3: a scout that dies (or is bonded) on its way back with the egg drops it where it stands, as a hit would; without this the
+                 * egg stays on the mound and "Get your egg back" cannot be finished (owner's play, 2026-12-19). */
+                if(n->raid_kind==CP_RAID_RETURN&&n->eggs_held){
+                    n->eggs_held--;n->food_left=1;n->food_x=e->x;n->food_z=e->z;n->raid_kind=CP_RAID_DONE;
+                    event(w,CP_STAGE_EV_RAID,i+1,CP_EGG_ID,2,1,n->food_x,n->food_z);
+                }
+                n->raider&=~(1u<<i);continue;
+            }
             if(i==w->active||cp_stage_foe_fighting(w,i))continue;
             if(n->raid_kind==CP_RAID_HOME&&len2(e->x-w->setup.nest_x,e->z-w->setup.nest_z)<=3.f){
                 if(w->parts.eggs>1){w->parts.eggs--;n->eggs_held++;event(w,CP_STAGE_EV_RAID,i+1,CP_NEST_ID+k,1,1,e->x,e->z);}

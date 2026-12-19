@@ -1197,3 +1197,24 @@ $(BUILD)/pointer_test: tests/test_pointer.c $(HDRS) $(BUILD)/libcpore.a
 .PHONY: godot-alpha-release-test
 godot-alpha-release-test: godot
 	nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/alpha_release_test.gd
+
+# EV-1 (docs/briefs/prologue-proof.md): the prologue task model explored in full, tied to the real core. `make proof` fails on any violation.
+$(BUILD)/prologue_tie: tests/test_prologue_tie.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+.PHONY: proof
+proof: $(BUILD)/prologue_tie
+	nice -n 10 python3 tools/proof/proof_run.py $(BUILD)/prologue_tie
+
+# EV-1 part 2: the three evals of the prologue (tools/eval/, godot/game/tests/prologue_*.gd). Software GL, silent, niced.
+.PHONY: eval-clumsy
+eval-clumsy:
+	mkdir -p $(BUILD)
+	nice -n 10 python3 tools/eval/eval_clumsy.py --seeds $(or $(SEEDS),20) --budget $(or $(BUDGET),16000) --out $(BUILD)/eval_clumsy.txt
+
+.PHONY: eval-notes
+eval-notes:
+	nice -n 10 python3 tools/eval/eval_notes.py "$(NOTES)"
+
+.PHONY: eval-dna
+eval-dna:
+	nice -n 10 python3 tools/eval/eval_dna.py --raw $(BUILD)/eval_clumsy.txt.raw --seeds $(or $(SEEDS),10)

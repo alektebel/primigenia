@@ -141,6 +141,8 @@ func _remember(state: Dictionary) -> void:
 	# The scout is the raider referenced by the public mound state.
 	for n in state.get("nests", []):
 		if str(n.kind) == "raider":
+			if str(n.get("state", "alive")) == "broken":
+				flags.egg_back = 1      # ALPHA-3: a broken mound gives a stolen egg back (C, nest_break) with no egg event; the task must not stay open forever
 			var id := int(n.get("raiders", 0))
 			for i in state.get("entities", []).size():
 				if i > 0 and (id & (1 << (i - 1))) and bool(state.entities[i].get("dead", false)):

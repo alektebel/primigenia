@@ -64,3 +64,17 @@ v1 by VISION:25 is the prologue, the island, 2 or 3 old ones and one legendary o
 3. **Distance between nests on the island:** 400 to 700 m or 1.2 to 2.5 km? (Recommended: 1.2 to 2.5 km on the island, because at 6 m/s that is 3 to 7 minutes of travel, and 400 to 700 m in the valley only.)
 4. **May step ISL-A start now** (documents only)?
 5. **Do you still want the island terrain identical in every seed, with only the life changing** (A204)? Everything above assumes yes.
+
+## 7. Owner notes of 2026-12-19, recorded, not decided
+### 7.1 The valley's mountains read as walls (note 153932)
+Not fixed for the alpha as things stand: the cure in §4 (ISL-C, the valley inside the island) comes after it. Options put to the owner: (1) leave it for ISL-C; (2) a short trial on the shipped valley: erosion on, the buttresses most visible from the nest replaced by slopes with a foot, before and after stills from the note's viewpoints, the owner decides whether to go on (my recommendation; estimate 1 to 2 agent-days, not measured; every prologue test reruns because erosion can move ground under nests and routes); (3) bring ISL-B and ISL-C before the alpha (weeks). Owner: "anota". No trial launched.
+
+### 7.2 A ring of mountains after the valley that only claws can climb (owner idea)
+Owner: "podriamos hacer tambien que despues del valle estes dentro de un circulo de montañas que solo puedas escapar consiguiendo la parte de garras de otra criatura que te de el agarre suficiente para trepar (algo como pendiente +70%".
+What it is: past the valley the player is inside a second ring; its slopes are steeper than a body without claws can hold (about 70 % and up); the claws part, taken from another creature, gives the grip to climb out.
+What already exists that it can use: slope grip as a body trait and wildlife fall state (A59, snapshot 13); parts won from creatures by fighting, befriending or bones (G37, A25).
+Where it meets earlier decisions (to settle before any build):
+- "The pass is the only hard door; after it nothing is required except 30 species and 5 phrases" (A204, A237). A claws-only ring is a second hard door.
+- "Each site has a soft gate with at least 2 keys, at least one of them not an organ" (atlas §3). One part as the only key breaks it.
+- "The island must not feel like a clearing ringed by mountains" (A83), and note 7.1 above: a second ring is one more wall around the player.
+Planner's proposal, not decided: keep the idea, change where it sits. (a) Make it the valley's own way out instead of a new ring: the crater rim is climbable with claws (slopes of 70 % and more need the part), so the pass now has two keys, the old Coloso or the climb, and the player who climbs comes out high on the rim with the whole island below (the reveal shot). (b) Then use "this slope needs this much grip" as the island's general soft gate: mesas, the frost mesa, the spine, each with a second way round. That keeps the fantasy (I took its claws and now I can go where I could not) without a second wall. Needs: which species carries the claws in the valley (Garfio is the apex there), the exact slope a clawless body holds and a clawed one holds (numbers with a test), and a climbing motion (movement references: Muybridge and papers only, A217).

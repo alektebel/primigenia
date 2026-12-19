@@ -34,7 +34,7 @@ func set_items(list: Array) -> void:
 func goal_of(it: Dictionary) -> float:
 	if not want:
 		return 0.0
-	return 1.0 if bool(it.in_reach) else DIM
+	return 1.0 if bool(it.in_reach) or bool(it.get("edge", false)) else DIM       # an "edge" mark (the egg task, ALPHA-3) is never dimmed
 
 ## Keys whose mark is on screen now (alpha above a hair): for tests.
 func visible_keys() -> Array:
@@ -47,12 +47,38 @@ func visible_keys() -> Array:
 func alpha_of(key: String) -> float:
 	return float(_alpha.get(key, 0.0))
 
+const EDGE_INSET := 44.0             # u, how far from the screen edge an off-screen "edge" mark sits
+
 func screen_pos(it: Dictionary) -> Variant:
+	var edge := bool(it.get("edge", false))
+	var sp: Variant = null
+	var behind := false
 	if project.is_valid():
-		return project.call(it.world)
-	if camera == null or camera.is_position_behind(it.world):
+		sp = project.call(it.world)
+	elif camera != null:
+		behind = camera.is_position_behind(it.world)
+		if not behind or edge:
+			sp = camera.unproject_position(it.world)
+	if not edge:
+		return null if behind else sp
+	if sp == null:
 		return null
-	return camera.unproject_position(it.world)
+	return edge_clamp(sp, behind)
+
+## An off-screen mark of the egg task sits on the screen edge, on the line from the centre to where it is (mirrored when it is behind the camera).
+func edge_clamp(sp: Vector2, behind: bool) -> Vector2:
+	var centre := size * 0.5
+	var d := sp - centre
+	if behind:
+		d = -d
+		if d.length() < 1.0:
+			d = Vector2(0.0, size.y)         # straight behind: the bottom edge
+	var m := Style.u(EDGE_INSET)
+	var half := centre - Vector2(m, m)
+	if not behind and absf(d.x) <= half.x and absf(d.y) <= half.y:
+		return sp
+	var k := minf(half.x / maxf(absf(d.x), 0.001), half.y / maxf(absf(d.y), 0.001))
+	return centre + d * k
 
 ## The key of the mark under `pos` (screen), only for one in reach; "".
 func hit(pos: Vector2) -> String:

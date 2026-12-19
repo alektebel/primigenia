@@ -5,6 +5,7 @@ extends RefCounted
 ## Reach 2.5 m is the C world's (stage_parts.c cp_stage_parts_order). The mark is noticed from NOTICE m (the old label's radius) and acts only inside REACH.
 
 const Strings := preload("res://ui/strings.gd")
+const EggTask := preload("res://game/stage/egg_task.gd")
 
 const REACH := 2.5                    # m: C refuses an inspect or a pick-up from further away
 const NOTICE := 8.0                   # m: the mark shows (dimmed past REACH) inside this
@@ -42,6 +43,9 @@ static func items(state: Dictionary) -> Array:
 		if bool(it.found):
 			continue
 		out.append(_item(p, it, "shard", V_INSPECT, "act_shard", inspecting, itick))
+	# ALPHA-3: the egg task's marks (the scout that carries the egg, the dropped egg): shown from any distance, the egg is E's inside the mound's bite reach.
+	var egg_reach := float(p.get("radius_cm", 60)) * 0.01 + 1.5 - 0.15       # stage_nest.c cp_stage_nest_reach: body radius + CP_NEST_REACH, less a hair
+	out.append_array(EggTask.items(state, p, egg_reach))
 	return out
 
 static func _part_key(node: Dictionary, edible: bool) -> String:
@@ -66,13 +70,21 @@ static func action_name(text_key: String) -> String:
 
 ## Height over the ground (m) at which the mark floats for an item.
 static func mark_height(it: Dictionary) -> float:
-	return 1.9 if str(it.kind) == "shard" else (1.0 if str(it.kind) == "stone" else 1.2)
+	return 1.9 if str(it.kind) == "shard" else (1.0 if str(it.kind) == "stone" or str(it.kind) == "egg" else (1.6 if str(it.kind) == "scout" else 1.2))
+
+## The items shown at any distance (and at the screen edge when off screen): the egg task's.
+static func far(list: Array) -> Array:
+	var out: Array = []
+	for it in list:
+		if bool(it.get("far", false)):
+			out.append(it)
+	return out
 
 ## Those inside NOTICE, nearest first.
 static func noticed(list: Array) -> Array:
 	var out: Array = []
 	for it in list:
-		if float(it.dist) <= NOTICE:
+		if float(it.dist) <= NOTICE and str(it.kind) != "scout":
 			out.append(it)
 	out.sort_custom(func(a, b) -> bool: return float(a.dist) < float(b.dist))
 	return out

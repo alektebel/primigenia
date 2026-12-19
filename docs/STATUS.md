@@ -2,33 +2,29 @@
 
 Updated 2026-12-19. Rewritten at the end of every session; keep it to one page. **Resume rule:** stop at 95 % of the weekly Claude quota (owner 2026-11-28) and resume from this file. Codex (separate subscription; `gpt-6.2-astra` works, 6.3 is refused on this account) carries work when Claude quota is low; it can't commit, so Claude commits its work. Keep agent use low (owner 2026-12-16).
 
-**Deadline: the alpha will not ship on Sunday 2026-12-20 (A240). The owner played the Linux package on 2026-12-19 for about 20 minutes and never got past the first task ("Get your egg back"). New day to be set after the owner's second play, once the fixes below are in. Owner's words on the fixes: "do them".**
+**No fixed day for the alpha (A241): private, the valley alone; it ships when the owner has finished the prologue in the package and says go. Owner 2026-12-19: do not open the package for a second play until the nest editor has had its pass (A243.4).**
 
-## HANDOFF (2026-12-19, PC turned off mid-task): restart these three agents
-Brief for all three: `docs/briefs/alpha-playfix.md` (ALPHA-3, tracker AL-6). The owner's 25 notes with screenshots and saved game states: `~/.local/share/primigenia/feedback/notes/20261219-*` (never commit). Each agent was told to commit WIP and write a "Handoff" section in its result note before the shutdown; if the note is missing, the agent did not get that far: read `git log` and `git status` in its worktree.
-| Part | Branch / worktree | Result note with its handoff | What it fixes |
+## HANDOFF (2026-12-19 late): two agents in flight, restart them if the session dies
+| Task | Branch / worktree | Brief | Result note (has a Handoff section) |
 |---|---|---|---|
-| A | `game/alpha-fix-quest` / `cpore-wt/alpha-fix-quest` | `docs/briefs/alpha-playfix-A-result.md` | "!" mark on the egg scout and the dropped egg, clearer task text; U (recruit) stuck after the bond; no attacking friends by mistake; death reads as death; report on "Espinodo dominated" |
-| B | `game/alpha-fix-editor` / `cpore-wt/alpha-fix-editor` | `docs/briefs/alpha-playfix-B-result.md` | nest editor "Edición rechazada (-24)"; eyes land on the body, not the head; the body-change task finishable |
-| C | `look/alpha-fix-night` / `cpore-wt/alpha-fix-night` | `docs/briefs/alpha-playfix-C-result.md` | night ground is black; bushes float, plus a check that catches it |
-**State at shutdown (all committed, trees clean):** A `e894c73d`: item 1 done and tested (cause verified: the scout died carrying the egg, so the egg stayed in the mound and the task could not end; now it drops the egg, a broken mound closes the task, "!" marks, new text); items 2-5 not done (recruit: probably the song screen drops the order, unverified); the brief's four suites not run. B `e7428e52`: -24 = first growth needs 100 lifetime DNA and the owner had 63, now said in words and Evolve not offered; eyes start on the head and snap to it; **owner's call: should the body-change task need 100 DNA?**; spine report and godot-test / e2e not done. After the handoff note was written: `test_studio` 909/0, but `nest_family_test` fails 6 of 36 (five about the sibling family count being 0, one "Evolve is enabled only when the DNA balance covers the cost", which is in the changed area); not compared with the base commit, do that first. C `597962ce`: bushes fixed and checked (mesh sat 0.18 units above its origin; worst float 1.23 m to -0.10 m); night not started; grass report, full godot-test and stills not done.
-**To restart:** for each part, launch one Sonnet agent in its worktree with: "Read AGENTS.md, `docs/briefs/alpha-playfix.md` (your part only) and the Handoff section of your result note; commit any uncommitted work first; continue from the next step written there; do not merge." Then: review each, merge main in, run godot-test, first-quest e2e, play test, alpha-release test, `make ship`, and open the package for the owner's second play (they must reach the end card).
-**After these (owner 2026-12-19, to confirm it was meant):** only three verbs F / B / O; hover on the food and stamina bars shows their state; the scout is seen taking the egg. Bigger notes need a design proposal first: reveal shot when leaving the start zone, wall-like mountains, the small creature's movement, something to do after the prologue, part art and default mouth and legs, progress timeline, cold at night.
-**Also open with the owner:** who made the 6 menu card images (`godot/game/menu/art/`) and with what tool (AI-use note); their name is in `CREDITS.txt` through the LICENSE line (alias instead?); private or public; itch account; Windows tester; feedback address.
+| ALPHA-4 editor pass (ED-1) | `game/alpha-editor-pass` / `cpore-wt/alpha-editor-pass` | `docs/briefs/alpha-editor-pass.md` | `docs/briefs/alpha-editor-pass-result.md`. Done: spine as one tube, category bar with names. Left: eyes stay where dropped on the head, two texts, contact sheet of part art, suites |
+| ALPHA-5 no dead ends (EV-1) | `game/alpha-no-dead-ends` / `cpore-wt/alpha-no-dead-ends` | `docs/briefs/alpha-no-dead-ends.md` | `docs/briefs/alpha-no-dead-ends-result.md`. Done: model with the herd harmed. Left: grazer rules in C, health return, steep cell, suites |
+**To restart one:** a Sonnet agent in its worktree: "Read AGENTS.md, the brief and the Handoff section of the result note; read `git diff` and commit any uncommitted work as WIP first; continue; do not merge."
+**Then:** review both, merge main in, run the suites and `make proof` / `make eval-*`, merge (the owner asked for these fixes: "do them", "finish up this work", "sigue"), `make ship`, and tell the owner the editor is ready to look at. Do not open anything on their screen unless they ask.
+**Waiting on the owner:** what "why is it including eyes?" and "start with a default mouth and default legs" mean (editor notes 154703, 154540); the raider mound for a player who never dashes (7 of 20 seeds lose the lineage; A243.5); night brightness and the 60 DNA on the RTX; who made the 6 menu card images and with what tool; their name in `CREDITS.txt` (alias?); itch account; Windows tester; feedback address; CBMC install (A241.4).
+**Island (A242):** `docs/plans/island-design.md`; step ISL-A (documents agree) done; ISL-B onward after the alpha, each with its own brief.
+**After the alpha, from the owner's notes:** three verbs only (F, B, O); hover states on the food and stamina bars; the scout seen taking the egg; part art redone; progress timeline; cold at night; denser grass (try `grass` 400000).
 
-## Main (`claude/v0.1-restore`)
-- DESIGN up to **A240**; register 240 decisions, 827 rules, 0 stale citations (`python3 tools/decisions/check.py holds|coverage|check`).
-- Merged 2026-12-16: `game/pointer-3` (with `sim/first-loop-5`: the prologue goal, raid, quest bar; the pointer fight A232; the calm fight screen A238).
-- Merged 2026-12-18: `game/alpha-fight` (ALPHA-1) and `game/alpha-release` (ALPHA-2), owner OK of 2026-12-16 for the plan.
-  - Pointer fight is on by default (`Game.POINTER_DEFAULT` in `godot/game/game.gd`; one line to go back; `-- --duel` for one launch, kept in release builds).
-  - Pointer player's damage factor `CB_PT_BITE_K` 0.85 (starting value; bots in `make pointer-test`).
-  - Release rules: free editing off, dev keys and harness flags off in release (`godot/devtools/cli_args.gd`), old-save line, note hint and "open notes folder" in the pause menu, end card, version `0.1.0-alpha`.
-- Suites on the merged tree (2026-12-18): godot-test 4564/0, first quest e2e 27/0, alpha-release test 30/0, play test 251/0 (pins the duel), devtools 4339/0, pointer-test pass, decisions check OK.
-- `ship/credits` merged 2026-12-19: `CREDITS.txt` in both packages.
-- Package: `make ship`, built 2026-12-19 in `cpore-wt/ship-credits/build/ship/` (played by the owner on the RTX); older one in `cpore-wt/alpha-release/build/ship/` (Linux zip 142 MB, Windows zip 151 MB). Linux package passes `--ship-check` headless. Not played with a window by anyone; Windows not started since the merge.
+## Main (`claude/v0.1-restore`, b9b0eb2a + docs)
+- DESIGN up to **A243**; register 243 decisions, 848 rules, 0 stale citations.
+- Merged 2026-12-16/18: pointer fight on by default (`Game.POINTER_DEFAULT`, `-- --duel`), release rules (ALPHA-2), `CREDITS.txt` in packages.
+- Merged 2026-12-19 (`game/alpha-fix-all`): ALPHA-3 fixes from the owner's play (egg task can always end and has "!" marks; U recruits from the song screen, which closes 3.5 s after the bond; pack members cannot be attacked; a kill does not play the hurt reaction; editor refusal in words; eyes default to the head; first growth 60 lifetime DNA, `CP_STAGE_FIRST_GROWTH_DNA`; bushes on the ground with a check; night ground lit, `LIT_MOON_ENERGY` 0.35); EV-1 (`make proof`, `make eval-clumsy`, `make eval-notes`, `make eval-dna`); **Continue no longer calls every save old** (`Scenario.state_is_old` compared a hex string through `int()`).
+- Suites on that tree: godot-test 4616/0, first quest e2e 27/0, play 251/0, alpha-release 32/0, nest-edit 20/0, devtools 4339/0, `make -k test` only `tests/test_routes.c:79`, proof pass, eval-dna pass (+70), eval-notes 4/4, eval-clumsy 152 of 160 (never-dash seeds 1, 2, 5, 7, 10, 12, 13; wrong-targets seed 1).
+- Not run there: the six-route `first_loop_e2e` (pacing fails, old), `nest_family_test` (6 of 36 fail, also on the base), `test_stats_tile` (3 fail on the base).
+- Package: last built 2026-12-19 before these fixes (`cpore-wt/ship-credits/build/ship/`); rebuild before any play.
 
 ## What nobody has checked
-- No play with a real mouse, GPU or sound of the merged game. Last owner number: about 22.7 fps in the fight on the RTX (note of 12 Dec, before the calm screen).
+- The owner played the package once (2026-12-19, 20 min, stuck on the first task); nothing merged since has been seen on a real GPU: night light, bush placement, the marks, the editor texts, Continue with a real save. Last frame-rate number: about 22.7 fps in the fight on the RTX (note of 12 Dec).
 - A won scout fight lasts 4-6.5 s for the bots (target was 8-25 s); longer needs values the duel shares.
 - Six-route bot: the raider-nest mound is never broken in seed 7 friend_first and seed 42 nest_first; seed 1 now fails pacing bands too. The agent believes it is the bot (never falls back to friends); not checked. Bands not edited.
 - The end card has not been seen after finishing the real prologue; "open notes folder" not run; no real Windows PC.
@@ -54,7 +50,7 @@ After the alpha: copy and gift bonding in the game (A233), owner's song design, 
 - Tracker: PF-1..3, FOS-1, AL-6, AL-7. Starting values not confirmed: A223 x1.55, A230 raiders x1.0, `CB_PT_BITE_K` 0.85.
 - rcedit (not approved). Old open decisions: D-12 arms, D-04 head bob, D-03 Truebones, D-22.
 
-## Disk (2026-12-18)
+## Disk (2026-12-18; 114 GB free on 2026-12-19)
 The disk was full. With the owner's OK, 248 merged and clean worktrees were removed (branches kept); 153 GB free after. Owner notes found in them were copied first to `/home/diego/Desarrollo/cpore-feedback-backup/` (7 folders, 91 files). 62 worktrees remain (30 unmerged, 30 with uncommitted changes, the two alpha ones).
 
 ## Known failures
@@ -63,7 +59,7 @@ The disk was full. With the owner's OK, 248 merged and clean worktrees were remo
 - Four creatures have no jaw (arponera, globo, tejedora, trampero).
 
 ## Next free ids
-Decision **A241**. Events next free **44**. Stage verb 25 DASH taken. Snapshot on main 25, next free **26**. CP_STAGE_VERSION 9. Terrain version 5.
+Decision **A245**. Events next free **44**. Stage verb 25 DASH taken. Snapshot on main 25, next free **26**. CP_STAGE_VERSION 9. Terrain version 5.
 
 ## Session gotchas
 - Owner launch (from the branch's worktree, only when the owner asks): `DISPLAY=:0 __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only godot --path godot --rendering-method forward_plus --rendering-driver vulkan -- <args>`. Arena: `--arena=pointer:F:N`, `--arena=pointer:raid`. Lab: `--blob-lab=x:<scenario>` from `cpore-wt/blob-lab`. User dir `~/.local/share/primigenia/`.

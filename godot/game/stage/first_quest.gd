@@ -4,6 +4,7 @@ extends Node
 ## minimap ping. The world is C's; this node only reads `stage.cur` once per tick and sends the same orders a player would.
 
 const Quest := preload("res://game/stage/quest.gd")
+const EggTask := preload("res://game/stage/egg_task.gd")
 const DigSite := preload("res://game/stage/dig_site.gd")
 const FlameFx := preload("res://game/actors/flame_fx.gd")
 const Strings := preload("res://ui/strings.gd")
@@ -192,6 +193,10 @@ func _refresh(state: Dictionary) -> void:
 		var s: Dictionary = quest.current()
 		m.step_title = quest.text_of(s.title, lang)
 		m.hint = quest.text_of(_with_dna(s.hint), lang)
+		if String(s.get("id", "")) == "egg_back":       # ALPHA-3: say what to do now (where the egg is), not the whole story
+			var ph := EggTask.phase(state)
+			if ph != "":
+				m.hint = Strings.t("egg_hint_" + ph)
 		var gap := dna_gap(s.get("cond", {}), state)
 		if gap > 0:
 			m.hint += "\n" + Strings.t("quest_dna_missing", [gap])

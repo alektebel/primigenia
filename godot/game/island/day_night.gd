@@ -8,6 +8,12 @@ const Look := preload("res://game/island/look.gd")
 const DUSK := Color(1.0, 0.52, 0.30)
 const MOON := Color(0.55, 0.68, 1.0)
 const NIGHT_AMBIENT := Color(0.28, 0.36, 0.72)
+# Engine-lit tier night fill (alpha-playfix C1, note 155613: the ground was pure black at night on Forward+). STARTING VALUES, to be judged on the RTX.
+# Before: moon energy 0.12 * HQ_SUN_ENERGY, ambient only from the painted night sky (energy 0.65, contribution 0.85, sky ~0.03-0.1): the ground got ~0.005-0.012
+# linear at midnight, which the AgX toe crushes to black. Now the ambient at night is a fixed blue colour (NIGHT_AMBIENT) instead of the sky, and the moon is stronger.
+const LIT_MOON_ENERGY := 0.35            # sun.light_energy factor at night (was 0.12)
+const LIT_NIGHT_AMBIENT_ENERGY := 0.9    # env.ambient_light_energy at night (was 0.65, from the sky)
+const LIT_SKY_CONTRIBUTION := 0.85       # share of the ambient that comes from the sky by day; 0 at night so the fill does not depend on the painted sky
 var env: Environment
 var sun: DirectionalLight3D
 var k := 1.0           # smoothed light 0..1
@@ -99,6 +105,33 @@ func _profile__process(delta: float) -> void:
 	inside = lerpf(inside, _inside, clampf(delta * 5.0, 0.0, 1.0))
 	update_now()
 
+## The engine-lit tier's light numbers for a day factor (0 night .. 1 day) and cave factor. One place for update_now and the night test.
+static func lit_params(day: float, inside_k: float) -> Dictionary:
+	return {
+		"sun_energy": Look.HQ_SUN_ENERGY * lerpf(LIT_MOON_ENERGY, 1.0, day) * (1.0 - inside_k),
+		"ambient_color": NIGHT_AMBIENT.lerp(Color.BLACK, day),
+		"sky_contribution": LIT_SKY_CONTRIBUTION * day,
+		"ambient_energy": lerpf(LIT_NIGHT_AMBIENT_ENERGY, 1.0, day) * lerpf(1.0, 0.3, inside_k),
+		"exposure": Look.HQ_EXPOSURE * lerpf(0.68, 1.0, day) * lerpf(1.0, 0.8, inside_k),
+	}
+
+## Linear light on flat ground of the given albedo (outside the cave) at an hour, engine-lit tier: albedo * (sun * N.L + ambient) * exposure.
+## The sky share of the ambient is approximated by the palette's mid-sky colour. Used by the night test; not a render.
+static func lit_ground_linear(hour: float, albedo: float) -> Vector3:
+	var pal := palette(hour)
+	var day := smoothstep(0.0, 0.8, _light_at(hour))
+	var lp := lit_params(day, 0.0)
+	var ndl: float = maxf((pal.sun_dir as Vector3).y, 0.0)
+	var sun_c := Vector3(MOON.r, MOON.g, MOON.b).lerp(Vector3(1.0, 1.0, 1.0), day)   # warm colour is neutral by midday
+	var amb_c: Color = lp.ambient_color
+	var sky: Vector3 = pal.sky_mid
+	var amb: Vector3 = Vector3(amb_c.r, amb_c.g, amb_c.b).lerp(sky, lp.sky_contribution) * lp.ambient_energy
+	return albedo * (sun_c * (lp.sun_energy * ndl) + amb) * lp.exposure
+
+## The C clock's light 0..1 for an hour (0.5 at 06:00 and 19:00, 1 from ~09:00 to ~16:00, 0 at night): a smooth stand-in for tests.
+static func _light_at(hour: float) -> float:
+	return smoothstep(-6.0, 12.0, sun_elevation(hour))
+
 func update_now() -> void:
 	if env == null or sun == null:
 		return
@@ -111,11 +144,14 @@ func update_now() -> void:
 	RenderingServer.global_shader_parameter_set("moon_k", 1.0 - day)   # creature skins: moonlight fill and rim (skin v1)
 	sun.light_color = warm
 	if RenderTier.lit():
+		var lp := lit_params(day, inside)
 		# Engine-lit (I1): the sun and the exposure follow the clock; the ambient comes from the sky (the environment's sky source), only dimmed
 		# at night and in the cave; the haze colour follows the palette.
-		sun.light_energy = Look.HQ_SUN_ENERGY * lerpf(0.12, 1.0, day) * (1.0 - inside)
-		env.ambient_light_energy = lerpf(0.65, 1.0, day) * lerpf(1.0, 0.3, inside)
-		env.tonemap_exposure = Look.HQ_EXPOSURE * lerpf(0.68, 1.0, day) * lerpf(1.0, 0.8, inside)
+		sun.light_energy = lp.sun_energy
+		env.ambient_light_color = lp.ambient_color
+		env.ambient_light_sky_contribution = lp.sky_contribution
+		env.ambient_light_energy = lp.ambient_energy
+		env.tonemap_exposure = lp.exposure
 		var fc: Vector3 = pal.fog_color
 		env.fog_light_color = Color(fc.x, fc.y, fc.z)
 		return
