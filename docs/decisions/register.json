@@ -15612,9 +15612,9 @@
     "values": {},
     "source": [],
     "check": {
-     "type": "doc",
-     "ref": "docs/plans/island-design.md",
-     "note": ""
+     "type": "owner",
+     "ref": "ISL-1",
+     "note": "docs/plans/island-design.md"
     }
    },
    {
