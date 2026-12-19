@@ -22,7 +22,7 @@ You hatch weak, with legs and a mouth, in a closed valley, on an island full of 
 5. **The gathering:** with enough species understood and phrases learned, you sing at the meteor crater and every species you befriended comes: the first herd, the Band stage (A195, A201). Old ones (rare ancient individuals) are landmarks on the way, never a gate.
 
 ## Length targets (owner 2026-11-27)
-Main path **6-10 h** (A200; topography rev 3 estimates 7.9 h); everything (10 legendary organs, about 10 old ones, 8 biomes, every species understood) about **20 h**; v1/MVP (prologue, the island, 2-3 old ones, one legendary organ) about **3-5 h**. Budget per piece: prologue 20 min, biome 45-75 min, apex species or old one 15-30 min, legendary organ 15-40 min. Measured with e2e bot runs and owner playtests, then cut or padded from the numbers.
+Main path **6-10 h** (A200; topography rev 3 estimates 7.9 h); everything (10 legendary organs, about 10 old ones, 8 biomes, every species understood) about **20 h**; v1/MVP (prologue, the island, 2-3 old ones, one legendary organ) about **3-5 h**. Budget per piece: prologue 20 min, biome about 62 min (40 to understand its site + 22 of travel and small finds, A242.9), apex species or old one 15-30 min, legendary organ 15-40 min. Measured with e2e bot runs and owner playtests, then cut or padded from the numbers.
 
 ## Long arc
 Six stages: Cell → Creature → Band → Realm → Industry → Space. Earlier choices reach space (A1, A3). **One stage at a time:** the creature stage ships complete before any later stage is built (A17). The MVP is the cell plus the creature's first hour (`docs/MVP-PLAN.md`).
@@ -30,7 +30,7 @@ Six stages: Cell → Creature → Band → Realm → Industry → Space. Earlier
 ## Not now
 - Building later stages before the creature stage is fun (A17).
 - New mechanics for swamp and volcano: looks only for now (A173).
-- Hand-designing every planet: the procedural engine stays for that; only the home continent is drawn by hand (A163).
+- Hand-designing every planet: the procedural engine stays for that; only the home island is authored, as data features and not drawn by hand (A211, A242.4).
 - Photo-real grass beside toy creatures: land and creatures share one look (A161).
 - A boss per region that unlocks the next (that is BotW's divine beasts, A201): old ones are optional.
 

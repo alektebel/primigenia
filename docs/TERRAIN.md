@@ -1,5 +1,7 @@
 # Eroded terrain (W11–W18 + rivers, generator version 4)
 
+> **Out of date as a description of the game's island (2026-12-19, A242).** This page describes the seeded v4 ring island (about 3.2 km), which the game no longer starts on. The shipped valley is the grey box (`data/islands/greybox.island.json`); the island being planned is 8.3 by 8.5 km (`docs/plans/topography.md` rev 3, `docs/plans/island-design.md`). The generator notes below are still correct.
+
 The default is **v2 + cliffs + caves** (W20 owner choice in the task brief), using the v2+ generator in
 `core/include/cpore/terrain.h` and `core/src/terrain.c`. It retains v2's massif
 construction, multiscale stream power, droplets and scree sweeps. Seven
