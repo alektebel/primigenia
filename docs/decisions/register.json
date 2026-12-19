@@ -15655,7 +15655,8 @@
   "title": "Island: nine conflicts settled, order of work, pass faces east, nests 1.2-2.5 km; first growth costs 60 lifetime DNA",
   "status": "partly_replaced",
   "replaced_by": [
-   "A243"
+   "A243",
+   "A245"
   ],
   "rules": [
    {
@@ -15696,8 +15697,10 @@
     "text": "The meteor crater rim is 90 to 105 m high and is the valley's south-east wall.",
     "area": "world",
     "kind": "number",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A245.6"
+    ],
     "values": {
      "crater_rim_m_min": 90,
      "crater_rim_m_max": 105
@@ -15982,6 +15985,127 @@
      "type": "test",
      "ref": "godot/game/tests/first_quest_e2e.gd",
      "note": "my proposal, not the owner's words"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A245",
+  "date": "2026-12-19",
+  "title": "The valley is a meteor crater inside the caldera of a large extinct volcano; out of the crater past the giant, out of the caldera by climbing",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A245.1",
+    "text": "The start valley is a meteor crater that lies inside the caldera of a large extinct volcano; the young active volcano stands on the old one's west flank.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A245.2",
+    "text": "The player leaves the crater past the old Coloso (pit, rocks or the Low step), then is inside the caldera, and leaves the caldera by climbing its wall with claws taken from another creature.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A245.3",
+    "text": "The caldera wall has a band a plain body cannot hold and a clawed body can: 54 to 60 degrees, between the plain limit of 51.6 and the clawed limit of 61.6 (A66). Starting values; the owner said about 70 %.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "wall_band_deg_min": 54,
+     "wall_band_deg_max": 60
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A245.4",
+    "text": "The caldera has more than one way out so nobody is stuck behind one part: claws, plus the planner's proposals of a one-way ride over the outlet falls and a climbing friend that carries the player. The two extra keys are proposals until the owner confirms them.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A245.5",
+    "text": "There are two required doors, the crater's gap and the caldera's rim; after the rim nothing is required except the ending's counts.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A245.6",
+    "text": "The ending is sung in the crater where the player hatched; the separate meteor crater beside the valley is dropped.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A245.7",
+    "text": "The first place after the prologue is the caldera, not the desert edge; the caldera is about 2 km across and budgeted at 40 to 60 minutes. Starting values.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "caldera_km": 2,
+     "caldera_minutes_min": 40,
+     "caldera_minutes_max": 60
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-2",
+     "note": ""
     }
    }
   ]
