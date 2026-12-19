@@ -339,6 +339,7 @@ static int water_clear(const CpStageWorld *w,float x,float z,float nx,float nz,f
  * Clearance keeps inertial steering away from bank facets that the centre line alone could skirt. */
 static void ground_grad(const CpStageWorld *w,float x,float z,float *gx,float *gz,float h);
 #define CP_LEAVE_STEEP_M 2.f   /* A243.3 starting value */
+static int walk_leave;   /* A243.3: 1 only while the PLAYER's own plan and walk run (companions and wild creatures keep the old rule: their paths decide fights) */
 static int walk_ok(const CpStageWorld *w,float x,float z,float nx,float nz,float radius,float climb,float grip){
     /* Keep the planner's existing conservative contour margin, capped by actual grip.
      * Larger holding ability must not route inertial bodies along bank edges. */
@@ -352,9 +353,9 @@ static int walk_ok(const CpStageWorld *w,float x,float z,float nx,float nz,float
     const float px=distance>0?-dz/distance:0,pz=distance>0?dx/distance:0;
     const float hold2=hold*hold;
     /* A243.3 (starting value 2 m): a body that stands on ground steeper than it climbs (a bite or a push put it there; it holds, grade < grip) may always walk DOWN off it:
-     * for the first CP_LEAVE_STEEP_M metres the lateral-clearance probes are waived and the climb test too on a step that does not rise. The centre line must still hold (grade <= grip) and water, trunks, obstacles are unchanged. */
+     * for the first CP_LEAVE_STEEP_M metres, and only in the player's own plan and walk (walk_leave), the lateral-clearance probes are waived and the climb test too on a step that does not rise. The centre line must still hold (grade <= grip) and water, trunks, obstacles are unchanged. */
     int leaving=0;
-    {float gx0,gz0;ground_grad(w,x,z,&gx0,&gz0,.25f);leaving=gx0*gx0+gz0*gz0>climb*climb&&gx0*gx0+gz0*gz0<=hold2;}
+    {float gx0,gz0;ground_grad(w,x,z,&gx0,&gz0,.25f);leaving=walk_leave&&gx0*gx0+gz0*gz0>climb*climb&&gx0*gx0+gz0*gz0<=hold2;}
     for(int i=0;i<=steps;i++){
         const float t=(float)i/steps,height=cp_stage_ground(w,x+dx*t,z+dz*t);
         float gx,gz;
@@ -840,7 +841,10 @@ static int plan_path(CpStageWorld *w,float tx,float tz){
     float pp[CP_STAGE_MAX_PATH][2],length_m=0;
     int n=0;
     if(!nav_ready(w))return CP_STAGE_BLOCK_UNREACHABLE;   /* builds nav.climb and nav.grip, which the call below reads */
-    if(plan_core(w,w->player.x,w->player.z,cp_combat_body_radius(&w->player.profile),nav.climb,nav.grip,tx,tz,pp,&n,&length_m))return CP_STAGE_BLOCK_UNREACHABLE;
+    walk_leave=1;
+    const int pc=plan_core(w,w->player.x,w->player.z,cp_combat_body_radius(&w->player.profile),nav.climb,nav.grip,tx,tz,pp,&n,&length_m);
+    walk_leave=0;
+    if(pc)return CP_STAGE_BLOCK_UNREACHABLE;
     const float ex=tx,ez=tz;
     memset(w->path,0,sizeof w->path);
     memcpy(w->path,pp,(size_t)n*sizeof *pp);
@@ -3028,6 +3032,7 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
     else if(w->falling){fall_tick(w);}
     else{
         CpStageInput *a=&w->order;
+        walk_leave=1;   /* A243.3: reset below, at the end of this branch */
         float dx=0,dz=0,remaining=10000;
         if(a->verb==CP_STAGE_HEADING){
             dx=a->hx/32767.f;
@@ -3216,6 +3221,7 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
         }
         w->player.stamina=clamp(w->player.stamina+(sprint?-1.4f:1),0,w->player.profile.stamina);
         if(w->cooldown_ticks>0)w->cooldown_ticks--;
+        walk_leave=0;
     }
     heal_step(w);
     if(w->jump_cd>0)w->jump_cd--;
