@@ -4,15 +4,15 @@ Updated 2026-12-19. Rewritten at the end of every session; keep it to one page. 
 
 **No fixed day for the alpha (A241): private, the valley alone; it ships when the owner has finished the prologue in the package and says go. Owner 2026-12-19: do not open the package for a second play until the nest editor has had its pass (A243.4).**
 
-## HANDOFF (2026-12-19 late): two agents in flight, restart them if the session dies
+## HANDOFF (2026-12-20): two tasks in flight; ALPHA-4 editor pass merged to main 2026-12-20 (ED-1 waits for the owner to look), restart them if the session dies
 | Task | Branch / worktree | Brief | Result note (has a Handoff section) |
 |---|---|---|---|
-| ALPHA-4 editor pass (ED-1) | `game/alpha-editor-pass` / `cpore-wt/alpha-editor-pass` | `docs/briefs/alpha-editor-pass.md` | `docs/briefs/alpha-editor-pass-result.md`. Done: spine as one tube, category bar with names. Left: eyes stay where dropped on the head, two texts, contact sheet of part art, suites |
+| PARTS-1 four exemplar parts (PART-1) | `art/parts-exemplars` / `cpore-wt/parts-exemplars` | `docs/briefs/parts-exemplars.md` | `docs/briefs/parts-exemplars-result.md`. Run by Codex `gpt-6.3-astra` (log and pid in the session scratchpad; it may not be able to commit: a Claude agent commits and audits). Restart: `codex exec -m gpt-6.3-astra -s workspace-write --add-dir /home/diego/Desarrollo/cpore/.git "<read AGENTS.md, the brief, the Handoff; continue>" < /dev/null` from the worktree |
 | ALPHA-5 no dead ends (EV-1) | `game/alpha-no-dead-ends` / `cpore-wt/alpha-no-dead-ends` | `docs/briefs/alpha-no-dead-ends.md` | `docs/briefs/alpha-no-dead-ends-result.md`. Done: model with the herd harmed. Left: grazer rules in C, health return, steep cell, suites |
 **To restart one:** a Sonnet agent in its worktree: "Read AGENTS.md, the brief and the Handoff section of the result note; read `git diff` and commit any uncommitted work as WIP first; continue; do not merge."
 **Then:** review both, merge main in, run the suites and `make proof` / `make eval-*`, merge (the owner asked for these fixes: "do them", "finish up this work", "sigue"), `make ship`, and tell the owner the editor is ready to look at. Do not open anything on their screen unless they ask.
 **Waiting on the owner:** what "why is it including eyes?" and "start with a default mouth and default legs" mean (editor notes 154703, 154540); the raider mound for a player who never dashes (7 of 20 seeds lose the lineage; A243.5); night brightness and the 60 DNA on the RTX; who made the 6 menu card images and with what tool; their name in `CREDITS.txt` (alias?); itch account; Windows tester; feedback address; CBMC install (A241.4).
-**Island (A242):** `docs/plans/island-design.md`; step ISL-A (documents agree) done; ISL-B onward after the alpha, each with its own brief.
+**Island (A242, A245):** `docs/plans/island-design.md`; the valley is a meteor crater inside an extinct volcano's caldera (§8, four questions open in §8.8); step ISL-A done; ISL-B onward after the alpha, each with its own brief.
 **After the alpha, from the owner's notes:** three verbs only (F, B, O); hover states on the food and stamina bars; the scout seen taking the egg; part art redone; progress timeline; cold at night; denser grass (try `grass` 400000).
 
 ## Main (`claude/v0.1-restore`, b9b0eb2a + docs)
