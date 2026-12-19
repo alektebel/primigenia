@@ -314,6 +314,8 @@ func make(p: Dictionary, off: Vector3, r := .6, context := {}) -> Node3D:
 	var m := meta(type)
 	if context.is_empty():
 		context = {"head": .6, "body": .6, "height": 2.0, "mouthHeight": 2.2}
+	if type == "jaw_nipper" and CreatureJoints.level > 0:
+		return preload("res://creature/jaw_nipper.gd").new(self).build(p, r)
 	if m.get("glb", false):
 		return _make_glb(type, p, off)
 	if m.get("responsive", false):
@@ -430,6 +432,8 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 	var s: float = p.get("size", 1.0)
 	match type:
 		"fauces", "romo", "pico":
+			if type == "romo" and CreatureJoints.level > 0:
+				return preload("res://creature/romo.gd").new(self).build(p, mount_r)
 			if type == "fauces" and CreatureJoints.level > 0:
 				return Exemplars.new(self).mouth(p, mount_r)
 			return _mouth(type, p, o)
@@ -602,6 +606,8 @@ func _make_creator(type: String, p: Dictionary, off: Vector3, r: float, context:
 		var wp: Dictionary = WingData.params(type, p)
 		if float(wp.span) > 0.0:
 			s = float(p.get("size", 1.0)) * float(wp.span) / float(WingData.family(type).base_tip)   # the genome states the span in metres
+	if type == "tail_hammer" and CreatureJoints.level > 0:
+		return preload("res://creature/tail_hammer.gd").new(self).build(r, s)
 	var g := _creator_shape(type, p, r, s, context)
 	_scale_tree(g, s, off, true)
 	if WingData.is_wing(type) and g.has_meta("wing_base"):
@@ -925,7 +931,7 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		haunch = haunch and not plain
 		var ug := _upper_limb(w, a, rj, inward, thigh, haunch)
 		var lg := _lower_limb(w, b, rj)
-		var grip := type == "pata"
+		var grip := type in ["pata", "leg_sprinter"]
 		var low := grip and Exemplars.low_detail()
 		if grip:
 			ug = Exemplars.resample(ug, 7 if low else 11, 7 if low else 14)
@@ -943,6 +949,8 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 	if type == "pata" and CreatureJoints.level > 0:
 		var form := int(mats.bio.get("seed", 0)) % 3
 		Exemplars.new(self).grip(ft, w, o, 3, [.52, .68, .39][form], [1.6, 1.38, 1.85][form])
+	elif type == "leg_sprinter" and CreatureJoints.level > 0:
+		preload("res://creature/leg_sprinter.gd").new(self).build(lo, ft, w, b, o)
 	elif kind in ["runner", "sucker", "spring", "cloven", "gecko"]:
 		_creator_foot(kind, w, o, lo, ft, b)
 	elif kind == "pezuna":

@@ -10,6 +10,9 @@ from mathutils import Euler, Vector
 
 folder = Path(sys.argv[sys.argv.index("--") + 1])
 specimens = json.loads((folder / "parts.json").read_text())
+valley_b = specimens[0]["id"] == "romo"
+rows = list(dict.fromkeys(item["id"] for item in specimens))
+titles = ["ROMO", "PINZA", "MAZA", "SPRINT"] if valley_b else ["OJO", "GARRA", "FAUCES", "CUERNO"]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
@@ -103,15 +106,19 @@ def add_piece(piece, group, rotation):
 
 for i, title in enumerate(["ANTES", "A", "B", "C"]):
     label(title, -3.65 + 2.85*i, 4.52, .31)
-for i, title in enumerate(["OJO", "GARRA", "FAUCES", "CUERNO"]):
+for i, title in enumerate(titles):
     label(title, -5.84, 3.18 - 2.19*i)
 for item in specimens:
     key = item["id"]
-    row = ["ojo", "pata", "fauces", "cuerno"].index(key)
+    row = rows.index(key)
     column = item["variant"] + 1
     group = bpy.data.collections.new(key + " · " + ["antes", "A", "B", "C"][column])
     scene.collection.children.link(group)
     rotation = Euler([(.05, .02, 0), (.68, -.57, 0), (-.18, -.56, 0), (0, -1.32, -1.57)][row]).to_matrix()
+    if valley_b:
+        rotation = Euler([(-.44, -.62, 0), (1.26, -.43, 0), (2.03, .41, 0), (.34, -.86, 0)][row]).to_matrix()
+        if row == 1 and column == 0:
+            rotation = Euler((.32, -.93, 0)).to_matrix()
     objects = [add_piece(p, group, rotation) for p in item["pieces"]]
     points = [v.co for obj in objects for v in obj.data.vertices]
     lo = Vector(min(p[j] for p in points) for j in range(3))
@@ -121,7 +128,7 @@ for item in specimens:
     for obj in objects:
         obj.scale *= factor
         obj.location = center - (hi+lo)*(.5*factor)
-label("PRIMIGENIA    /    PART-1                                      Escala individual por pieza", 0, -4.64, .19)
+label("PRIMIGENIA    /    " + ("PART-2 B" if valley_b else "PART-1") + "                                      Escala individual por pieza", 0, -4.64, .19)
 for screen in bpy.data.screens:
     for area in screen.areas:
         if area.type == "VIEW_3D":
@@ -134,5 +141,5 @@ scene.render.image_settings.file_format = "JPEG"
 scene.render.image_settings.quality = 94
 scene.render.filepath = str(folder / "board.jpg")
 bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(folder / "parts-exemplars.blend"), compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(folder / ("B.blend" if valley_b else "parts-exemplars.blend")), compress=True)
 bpy.ops.render.render(write_still=True)
