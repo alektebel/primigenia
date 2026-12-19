@@ -2437,9 +2437,9 @@ func _nest_labels() -> void:
 	nest_cost.text = ("Pendiente: %d ADN de %d" if lang == "es" else "Pending: %d DNA of %d") % [cost, int(nest_world.state().social.dna_balance)]
 	var growth: bool = not nest_world.get_setup().get("family", []).is_empty() and int(nest_world.state().get("ancestry", {}).get("count", 0)) == 1
 	var lifetime := int(nest_world.state().social.dna_total)
-	nest_evolve_button.disabled = cost > int(nest_world.state().social.dna_balance) or (growth and lifetime < 100)
-	if growth and lifetime < 100:
-		nest_evolve_button.text = ("Crecer · %d/100 ADN total" if lang == "es" else "Grow · %d/100 lifetime DNA") % lifetime
+	nest_evolve_button.disabled = cost > int(nest_world.state().social.dna_balance) or (growth and lifetime < _growth_need())
+	if growth and lifetime < _growth_need():
+		nest_evolve_button.text = ("Crecer · %d/%d ADN total" if lang == "es" else "Grow · %d/%d lifetime DNA") % [lifetime, _growth_need()]
 	if nest_rows.is_empty():
 		return
 	var row: Dictionary = nest_rows[nest_choice.selected]
@@ -2475,13 +2475,17 @@ func _nest_doc() -> Dictionary:
 		part["tier"] = want.tier if nest_tiers_on else 0
 	return doc
 
-## DNA still missing for the first growth (the first Evolve of a family nest needs 100 lifetime DNA, GL-0 S2); 0 when it is allowed.
+## DNA still missing for the first growth (the first Evolve of a family nest needs the core's social.first_growth_dna lifetime DNA, A242.11); 0 when it is allowed.
 func _nest_growth_gap() -> int:
 	if nest_world == null or nest_world.get_setup().get("family", []).is_empty():
 		return 0
 	if int(nest_world.state().get("ancestry", {}).get("count", 0)) != 1:
 		return 0
-	return maxi(0, 100 - int(nest_world.state().social.dna_total))
+	return maxi(0, _growth_need() - int(nest_world.state().social.dna_total))
+
+## The core's lifetime-DNA threshold of the first growth (CP_STAGE_FIRST_GROWTH_DNA, exported in the state).
+func _growth_need() -> int:
+	return int(nest_world.state().social.first_growth_dna)
 
 ## What a refused nest edit says, in words (alpha note 154752 showed the raw code "-24"). The code only goes to the console.
 func _nest_refusal_text(rc: int) -> String:
@@ -2490,8 +2494,8 @@ func _nest_refusal_text(rc: int) -> String:
 	match rc:
 		-24:
 			if gap > 0:
-				var total := 100 - gap
-				return ("Aún no puedes crecer: hacen falta 100 ADN en total y llevas %d. Sigue explorando y vuelve." % total) if lang == "es" else ("You cannot grow yet: it takes 100 DNA earned in total and you have %d. Keep exploring and come back." % total)
+				var total := _growth_need() - gap
+				return ("Aún no puedes crecer: hacen falta %d ADN en total y llevas %d. Sigue explorando y vuelve." % [_growth_need(), total]) if lang == "es" else ("You cannot grow yet: it takes %d DNA earned in total and you have %d. Keep exploring and come back." % [_growth_need(), total])
 			return ("No tienes ADN suficiente: tienes %d y el cambio cuesta %d." % [have, nest_pending_cost()]) if lang == "es" else ("Not enough DNA: you have %d and the change costs %d." % [have, nest_pending_cost()])
 		-23:
 			return "Este cambio altera piezas o niveles: usa Evolucionar." if lang == "es" else "This change alters parts or levels: use Evolve."

@@ -297,7 +297,7 @@ static void fl5_quiet(void){
     PASS("FL5 leader holds position during the initial quiet approach");
 }
 /* FL5 [S] opening content: raid before trust, two reeds for the herd,
- * then a fresh reed/call for its second friend. GL-0 S2 remains 100 lifetime DNA. */
+ * then a fresh reed/call for its second friend. the first growth needs 60 lifetime DNA (A242.11). */
 static void fl5_content(void){
     grazer(42);
     su.n_family=1;su.family[0]=(CpStageSpawn){.x=1,.z=0};

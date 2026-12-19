@@ -13,6 +13,8 @@ extends RefCounted
 ##   move_used {move,count}   the move was started (the flamethrower counter)   state.dig.flames
 ##   all {of}            every sub-condition at once
 
+## Only for state dictionaries without the core field social.first_growth_dna (hand-made test states); the real number lives in core CP_STAGE_FIRST_GROWTH_DNA (A242.11).
+const FIRST_GROWTH_DNA_FALLBACK := 60
 const CHAIN_PATH := "res://game/data/quests/first.json"
 
 var chain: Dictionary = {}
@@ -86,7 +88,7 @@ func holds(cond: Dictionary, state: Dictionary) -> bool:
 					return true
 			return false
 		"evolved":
-			return int(state.get("ancestry", {}).get("count", 0)) > 1 and int(state.get("social", {}).get("dna_total", 0)) >= int(cond.get("dna", 100))
+			return int(state.get("ancestry", {}).get("count", 0)) > 1 and int(state.get("social", {}).get("dna_total", 0)) >= int(cond.get("dna", int(state.get("social", {}).get("first_growth_dna", FIRST_GROWTH_DNA_FALLBACK))))
 		"part_owned":
 			for p in state.get("parts", {}).get("discovered", []):
 				if str(p.id) == str(cond.id) and bool(p.get("owned", false)):

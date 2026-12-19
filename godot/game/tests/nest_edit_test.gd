@@ -1,9 +1,9 @@
 extends SceneTree
 # make godot-nest-edit-test: alpha note 154540..154752 (docs/briefs/alpha-playfix.md part B).
-#   1. a refused evolve never shows a raw code: below 100 lifetime DNA the first growth says why, in ES and EN
+#   1. a refused evolve never shows a raw code: below 60 lifetime DNA the first growth says why, in ES and EN
 #   2. "Done" with a paid edit below that threshold does not offer an Evolve that cannot succeed
 #   3. an eye part starts on the head and an eye dropped on or near the head snaps onto it
-#   4. a new player can finish the nest edit: one free apply, then one legal evolve once the 100 lifetime DNA are in, back at the nest
+#   4. a new player can finish the nest edit: one free apply, then one legal evolve once the 60 lifetime DNA are in, back at the nest
 # godot --headless --audio-driver Dummy --path godot --script res://game/tests/nest_edit_test.gd
 const Parts := preload("res://studio/parts_db.gd")
 const Studio := preload("res://studio/ui/studio.gd")
@@ -42,7 +42,7 @@ func run() -> void:
 	var rc0: int = w.reset(setup)
 	print("reset rc ", rc0, " ", w.last_error())
 	check(rc0 == 0, "world resets with a nest family (first growth gate on)")
-	check(w.quest_award(0, 63) == 0 and int(w.state().social.dna_balance) == 63 and int(w.state().social.dna_total) == 63, "63 DNA earned (the owner's balance in the note)")
+	check(w.quest_award(0, 45) == 0 and int(w.state().social.dna_balance) == 45 and int(w.state().social.dna_total) == 45 and int(w.state().social.first_growth_dna) == 60, "45 DNA earned (the task rewards before the growth) and the core says the first growth needs 60 (A242.11)")
 	var db := Parts.new()
 	var genome: Dictionary = Genome.parse(Profile.load_json("res://game/data/merodeador.json"), db.by_id).genome
 	var starter: Dictionary = genome.duplicate(true)
@@ -63,15 +63,15 @@ func run() -> void:
 	# a priced edit: level an owned part up
 	editor.nest_choice.select(0)
 	editor._nest_try(0)
-	check(editor.nest_pending_cost() > 0 and editor.nest_pending_cost() <= 63, "the edit costs %d, which 63 DNA pays" % editor.nest_pending_cost())
+	check(editor.nest_pending_cost() > 0 and editor.nest_pending_cost() <= 45, "the edit costs %d, which 45 DNA pays" % editor.nest_pending_cost())
 	editor._nest_confirm()
 	var es: String = editor.nest_status.text
-	check(not has_code(es) and es.contains("100") and es.contains("63"), "ES: refusal says why, no raw code ('%s')" % es)
+	check(not has_code(es) and es.contains("60") and es.contains("45"), "ES: refusal says why, no raw code ('%s')" % es)
 	editor.set_lang("en")
 	editor._nest_confirm()
 	var en: String = editor.nest_status.text
-	check(not has_code(en) and en.contains("100") and en.contains("63"), "EN: refusal says why, no raw code ('%s')" % en)
-	check(JSON.parse_string(w.lineage()).generations.size() == 1 and int(w.state().social.dna_balance) == 63, "nothing was spent or created by the refusal")
+	check(not has_code(en) and en.contains("60") and en.contains("45"), "EN: refusal says why, no raw code ('%s')" % en)
+	check(JSON.parse_string(w.lineage()).generations.size() == 1 and int(w.state().social.dna_balance) == 45, "nothing was spent or created by the refusal")
 	editor.request_done(false)
 	await process_frame
 	var panel = editor.get("_confirm")
@@ -86,14 +86,14 @@ func run() -> void:
 	var paint: Dictionary = editor.model.get_doc()
 	paint.skin.cA = "#00ff00"
 	editor.model.import_doc(paint)
-	check(editor._nest_apply() == 0 and editor.applied_genome.skin.cA == "#00ff00", "a free paint change applies at 63 DNA")
-	# 100 lifetime DNA: the same edit is legal
-	check(w.quest_award(1, 40) == 0, "40 more DNA earned")
+	check(editor._nest_apply() == 0 and editor.applied_genome.skin.cA == "#00ff00", "a free paint change applies at 45 DNA")
+	# 60 lifetime DNA: the same edit is legal
+	check(w.quest_award(1, 15) == 0, "15 more DNA earned (60 in total)")
 	editor._nest_try(0)
 	var confirmed := [false]
 	editor.nest_confirmed.connect(func(_g: Dictionary) -> void: confirmed[0] = true)
 	editor._nest_confirm()
-	check(confirmed[0] and JSON.parse_string(w.lineage()).generations.size() == 2, "with 103 lifetime DNA the edit evolves and the editor hands back to the nest")
+	check(confirmed[0] and JSON.parse_string(w.lineage()).generations.size() == 2, "with 60 lifetime DNA the edit evolves and the editor hands back to the nest")
 	editor.queue_free()
 	await process_frame
 	# eyes
@@ -108,9 +108,9 @@ func run() -> void:
 	check(is_equal_approx(m.doc.parts[k].t, .8), "other parts are not moved")
 	# the task card says how much DNA is missing
 	var fq = load("res://game/stage/first_quest.gd").new()
-	var ev := {"type": "all", "of": [{"type": "evolved", "dna": 100}, {"type": "part_owned", "id": "pua"}]}
-	check(fq.dna_gap(ev, {"social": {"dna_total": 63}}) == 37, "the card counts 37 DNA missing at 63")
-	check(fq.dna_gap(ev, {"social": {"dna_total": 120}}) == 0 and fq.dna_gap({"type": "kill"}, {}) == 0, "no line once covered, none for other tasks")
+	var ev := {"type": "all", "of": [{"type": "evolved"}, {"type": "part_owned", "id": "pua"}]}
+	check(fq.dna_gap(ev, {"social": {"dna_total": 45, "first_growth_dna": 60}}) == 15, "the card counts 15 DNA missing at 45")
+	check(fq.dna_gap(ev, {"social": {"dna_total": 120, "first_growth_dna": 60}}) == 0 and fq.dna_gap({"type": "kill"}, {}) == 0, "no line once covered, none for other tasks")
 	for lang in ["en", "es"]:
 		root.get_node("Game").settings["language"] = lang
 		var line: String = load("res://ui/strings.gd").t("quest_dna_missing", [37])

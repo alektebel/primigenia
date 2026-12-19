@@ -9,6 +9,7 @@ const FlameFx := preload("res://game/actors/flame_fx.gd")
 const Strings := preload("res://ui/strings.gd")
 const Palette := preload("res://ui/palette.gd")
 
+var growth_dna := Quest.FIRST_GROWTH_DNA_FALLBACK   # read from the core state (social.first_growth_dna) on every refresh
 const END_CARD_DELAY := 5.0
 const V_DIG := 20
 const V_QUEST := 21
@@ -150,18 +151,30 @@ func task_rows() -> Array:
 	var out: Array = []
 	for i in quest.steps().size():
 		var s: Dictionary = quest.steps()[i]
-		out.append({"title": s.title, "hint": s.hint, "done": s.done, "reward": int(s.get("reward", {}).get("dna", 0)),
+		out.append({"title": s.title, "hint": _with_dna(s.hint), "done": s.done, "reward": int(s.get("reward", {}).get("dna", 0)),
 			"status": "done" if quest.done_at.has(String(s.id)) else ("now" if quest.active_steps().has(s) else "later")})
 	return out
 
 ## DNA still missing for an "evolved" condition inside `cond` (0 when none, or when the lifetime DNA already covers it).
+func _growth_of(state: Dictionary) -> int:
+	return int(state.get("social", {}).get("first_growth_dna", Quest.FIRST_GROWTH_DNA_FALLBACK))
+
+## Fills {dna} in a quest text (en/es dictionary or string) with the core threshold.
+func _with_dna(v: Variant) -> Variant:
+	if v is Dictionary:
+		var o := {}
+		for k in v:
+			o[k] = String(v[k]).replace("{dna}", str(growth_dna))
+		return o
+	return String(v).replace("{dna}", str(growth_dna))
+
 func dna_gap(cond: Dictionary, state: Dictionary) -> int:
 	var need := -1
 	if String(cond.get("type", "")) == "evolved":
-		need = int(cond.get("dna", 100))
+		need = int(cond.get("dna", _growth_of(state)))
 	for c in cond.get("of", []):
 		if c is Dictionary and String(c.get("type", "")) == "evolved":
-			need = int(c.get("dna", 100))
+			need = int(c.get("dna", _growth_of(state)))
 	if need < 0:
 		return 0
 	return maxi(0, need - int(state.get("social", {}).get("dna_total", 0)))
@@ -172,12 +185,13 @@ func _refresh(state: Dictionary) -> void:
 	var marks: Array = []
 	for i in quest.steps().size():
 		marks.append(quest.done_at.has(String(quest.steps()[i].id)))
+	growth_dna = _growth_of(state)
 	var m := {"title": quest.text_of(quest.chain.get("title", ""), lang), "index": quest.step, "total": quest.steps().size(),
 		"marks": marks, "finished": quest.finished(), "step_title": "", "hint": "", "parts": []}
 	if not quest.finished():
 		var s: Dictionary = quest.current()
 		m.step_title = quest.text_of(s.title, lang)
-		m.hint = quest.text_of(s.hint, lang)
+		m.hint = quest.text_of(_with_dna(s.hint), lang)
 		var gap := dna_gap(s.get("cond", {}), state)
 		if gap > 0:
 			m.hint += "\n" + Strings.t("quest_dna_missing", [gap])
@@ -189,7 +203,7 @@ func _refresh(state: Dictionary) -> void:
 				m.step_title = quest.text_of(quest.chain.title, lang)
 		var parts: Array = []
 		for p in quest.parts_of(state):
-			parts.append({"text": Strings.t("q_sub_" + String(p.type)), "done": bool(p.done)})
+			parts.append({"text": Strings.t("q_sub_" + String(p.type), [growth_dna]), "done": bool(p.done)})
 		if quest.active_steps().size() > 1:
 			parts = []
 			for active in quest.active_steps():

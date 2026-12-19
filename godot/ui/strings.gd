@@ -289,7 +289,7 @@ const TABLE := {
 	"q_sub_egg_back": ["recover the egg or defeat its scout", "recupera el huevo o derrota al explorador"],
 	"q_sub_pack_species": ["grazers in your pack", "herbívoros en tu manada"],
 	"q_sub_nest_broken": ["raider nest broken", "nido saqueador destruido"],
-	"q_sub_evolved": ["grow after 100 lifetime DNA", "crece tras 100 ADN total"],
+	"q_sub_evolved": ["grow after {0} lifetime DNA", "crece tras {0} ADN total"],
 	"q_sub_part_owned": ["spines owned", "púas conseguidas"],
 	"q_sub_move_known": ["fire gland in your body", "glándula ígnea en tu cuerpo"],
 	"q_sub_move_used": ["use the Flamethrower", "usa el Lanzallamas"],

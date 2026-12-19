@@ -183,9 +183,9 @@ int cp_stage_genome_form(const char *json,CpLineageForm *out){
  * (new parts, higher levels, tiers when enabled) is priced here and charged atomically with the evolve. */
 int cp_stage_edit(CpStageWorld *w,const char *genome){
  if(!cp_stage_can_edit(w))return CP_STAGE_ERR_NOT_AT_NEST;
- /* GL-0 retuned growth-curve.json S2: 100 lifetime DNA. Opening only;
+ /* First growth: CP_STAGE_FIRST_GROWTH_DNA lifetime DNA (A242.11: 60, was 100; starting value). Opening only;
   * later body stages and free combat-part Molt remain GL-2. */
- if(w->setup.n_family&&w->ancestry.count==1&&w->social.dna_total<100)return CP_STAGE_ERR_NO_DNA;
+ if(w->setup.n_family&&w->ancestry.count==1&&w->social.dna_total<CP_STAGE_FIRST_GROWTH_DNA)return CP_STAGE_ERR_NO_DNA;
  CpLineageForm f;if(cp_stage_genome_form(genome,&f))return -1;
  if(!w->ancestry.count)return -1;
  Json *j=calloc(1,sizeof *j);if(!j)return -1;j->s=genome;if(value(j)<0){free(j);return -1;}

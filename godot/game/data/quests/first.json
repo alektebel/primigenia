@@ -117,8 +117,8 @@
 				"es": "Crece con las púas"
 			},
 			"hint": {
-				"en": "At your nest, grow after earning 100 lifetime DNA, with spines owned. Spending DNA never slows growth.",
-				"es": "En tu nido, crece tras ganar 100 ADN total y conseguir las púas. Gastar ADN no frena el crecimiento."
+				"en": "At your nest, grow after earning {dna} lifetime DNA, with spines owned. Spending DNA never slows growth.",
+				"es": "En tu nido, crece tras ganar {dna} ADN total y conseguir las púas. Gastar ADN no frena el crecimiento."
 			},
 			"done": {
 				"en": "Grow with the spines ✓",
@@ -128,8 +128,7 @@
 				"type": "all",
 				"of": [
 					{
-						"type": "evolved",
-						"dna": 100
+						"type": "evolved"
 					},
 					{
 						"type": "part_owned",

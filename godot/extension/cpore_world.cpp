@@ -323,6 +323,7 @@ Dictionary social_to_dict(const CpStageWorld &w) {
     const CpStageSocial &s = w.social;
     Dictionary d;
     d["used"] = s.used != 0;
+    d["first_growth_dna"] = CP_STAGE_FIRST_GROWTH_DNA;   // A242.11: the one number, from the core
     d["dna_total"] = s.dna_total; d["dna_balance"] = s.dna_balance;
     d["food"] = s.food; d["food_max"] = CP_SOC_FOOD_MAX; d["diet"] = s.diet;
     Array items;
