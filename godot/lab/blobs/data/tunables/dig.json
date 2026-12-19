@@ -1,0 +1,52 @@
+{
+ "_about": "Tunables of the dig mode: soft ground at the DigGround anchor.",
+ "dig.windup_s": {
+  "v": 0.6,
+  "min": 0.1,
+  "max": 2.0,
+  "step": 0.1,
+  "note": "starting value: digging in; the blob is vulnerable and cannot move"
+ },
+ "dig.speed_mps": {
+  "v": 2.0,
+  "min": 0.5,
+  "max": 6.0,
+  "step": 0.5,
+  "note": "starting value: underground speed (the walk gait is 2 m/s)"
+ },
+ "dig.surface_s": {
+  "v": 0.3,
+  "min": 0.1,
+  "max": 1.5,
+  "step": 0.1,
+  "note": "starting value: X surfaces with a short pop-up"
+ },
+ "dig.max_s": {
+  "v": 12.0,
+  "min": 2.0,
+  "max": 60.0,
+  "step": 1.0,
+  "note": "starting value: seconds underground before it is pushed up"
+ },
+ "dig.foe_sees": {
+  "v": 0,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "0: foes do not see a dug-in blob (they stop looking); 1: they do"
+ },
+ "dig.foe_mound": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "1: a dug-in FOE shows as a moving mound on screen; 0: nothing (your own blob is always a dashed outline)"
+ },
+ "dig.anywhere": {
+  "v": 0,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "0: you can dig in only on the soft ground (the brown patch); 1: anywhere"
+ }
+}

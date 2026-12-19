@@ -1,0 +1,6 @@
+{
+ "target.close_k":     {"v": 0.8, "min": 0.3, "max": 1.0, "step": 0.05, "note": "starting value: the blob closes to this x the reach of the first slot move"},
+ "target.queue_s":     {"v": 2.5, "min": 0.0, "max": 5.0, "step": 0.25, "note": "starting value: a press out of range waits this long for the blob to close in"},
+ "target.pick_m":      {"v": 2.5, "min": 0.5, "max": 8.0, "step": 0.5, "note": "a click picks the foe nearest the ground point within this many metres"},
+ "target.auto_close":  {"v": 1, "min": 0, "max": 1, "step": 1, "note": "1: with no key held the blob runs to the target by itself"}
+}

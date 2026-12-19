@@ -1,0 +1,81 @@
+{
+ "title": "pack",
+ "scenario": "pack",
+ "goal": "You and two friends against four foes: click a foe and the friends focus it. A hurt friend rests and comes back.",
+ "note": "Every number below is a starting value (docs/briefs/blob-lab-scenarios.md, LAB-4) unless a source is named; the owner's hands decide.",
+ "style": "pointer",
+ "kit": "biter",
+ "player_size": "medium",
+ "lines": [
+  "Left click: move, or attack the foe you click.  Right click: dash (hold to charge).  F: dash / spit / leap.  L: old layout.",
+  "Two friends fight on their own; the foe you click is the one they all attack (the call rule). A friend under 25 % health breaks off, rests and comes back at 50 %.",
+  "Three biters and a spitter. Losing the friends is not a loss; losing you is."
+ ],
+ "foes": [
+  {
+   "brain": "bruiser",
+   "kit": "bite_only",
+   "size": "medium",
+   "at": [
+    -6,
+    9
+   ]
+  },
+  {
+   "brain": "bruiser",
+   "kit": "bite_only",
+   "size": "medium",
+   "at": [
+    0,
+    11
+   ]
+  },
+  {
+   "brain": "bruiser",
+   "kit": "bite_only",
+   "size": "medium",
+   "at": [
+    6,
+    9
+   ]
+  },
+  {
+   "brain": "skirmisher",
+   "kit": "spitter",
+   "size": "medium",
+   "at": [
+    0,
+    14
+   ]
+  }
+ ],
+ "friends": 2,
+ "rules": [
+  "telegraph",
+  "call"
+ ],
+ "numbers": {
+  "telegraph.windup_s": 0.6,
+  "global.hit_pause_ms": 80,
+  "global.pushback_m": 0.6,
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 2.25,
+  "global.foe_hp_k": 1.6,
+  "bruiser.pause_s": 0.6,
+  "bruiser.stagger_s": 0.9,
+  "impact.on": 1,
+  "call.follow_target": 1,
+  "friend.back_off_hp": 0.25,
+  "impact.foe_dmg_k": 2.0
+ },
+ "friends_at": [
+  [
+   -2.5,
+   -8
+  ],
+  [
+   2.5,
+   -8
+  ]
+ ]
+}

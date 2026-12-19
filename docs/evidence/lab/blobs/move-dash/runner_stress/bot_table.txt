@@ -1,0 +1,14 @@
+experience   bot              win%    secs dmg taken dmg given   >120s med surv
+duel         pointer_runner      0    21.0         3       130       0     21.0
+duel                         runner ran 20 of 20 fights, survived the 15 s in 20 (100 %); counting the fights it won first as survived: 100 %
+pair         pointer_runner      0    21.0         6        85       0     21.0
+pair                         runner ran 20 of 20 fights, survived the 15 s in 20 (100 %); counting the fights it won first as survived: 100 %
+swarm        pointer_runner      0    21.0        11       114       0     21.0
+swarm                        runner ran 20 of 20 fights, survived the 15 s in 20 (100 %); counting the fights it won first as survived: 100 %
+pack         pointer_runner      0    21.0         7       100       0     21.0
+pack                         runner ran 20 of 20 fights, survived the 15 s in 20 (100 %); counting the fights it won first as survived: 100 %
+
+duel flags: none
+pair flags: none
+swarm flags: none
+pack flags: none

@@ -1,0 +1,66 @@
+{
+	"duel": {
+		"flags": [],
+		"runner": {
+			"dmg_given": 130.3,
+			"dmg_taken": 3.17,
+			"median_survive": 21.0,
+			"n": 20,
+			"over120": 0,
+			"runner_ok_all": 20,
+			"runner_ran": 20,
+			"runner_survived": 20,
+			"secs": 21.0,
+			"timeouts": 0,
+			"win": 0.0
+		}
+	},
+	"pack": {
+		"flags": [],
+		"runner": {
+			"dmg_given": 99.93,
+			"dmg_taken": 7.235,
+			"median_survive": 21.0,
+			"n": 20,
+			"over120": 0,
+			"runner_ok_all": 20,
+			"runner_ran": 20,
+			"runner_survived": 20,
+			"secs": 21.0,
+			"timeouts": 0,
+			"win": 0.0
+		}
+	},
+	"pair": {
+		"flags": [],
+		"runner": {
+			"dmg_given": 85.39,
+			"dmg_taken": 6.02,
+			"median_survive": 21.0,
+			"n": 20,
+			"over120": 0,
+			"runner_ok_all": 20,
+			"runner_ran": 20,
+			"runner_survived": 20,
+			"secs": 21.0,
+			"timeouts": 0,
+			"win": 0.0
+		}
+	},
+	"swarm": {
+		"flags": [],
+		"runner": {
+			"dmg_given": 114.25,
+			"dmg_taken": 10.92,
+			"median_survive": 21.0,
+			"n": 20,
+			"over120": 0,
+			"runner_ok_all": 20,
+			"runner_ran": 20,
+			"runner_survived": 20,
+			"secs": 21.0,
+			"timeouts": 0,
+			"win": 0.0
+		}
+	}
+}

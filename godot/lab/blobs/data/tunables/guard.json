@@ -1,0 +1,16 @@
+{
+ "guard.stand_m": {
+  "v": 3.0,
+  "min": 1,
+  "max": 8,
+  "step": 0.5,
+  "note": "starting value (scenarios brief, LAB-4): a guard stands this far from the prey, on the line to you"
+ },
+ "guard.engage_m": {
+  "v": 6.0,
+  "min": 1,
+  "max": 20,
+  "step": 1,
+  "note": "starting value (scenarios brief, LAB-4): a guard fights when you come this close to it (surface gap)"
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "stamina.on": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "1: the rule is on"
+ },
+ "stamina.drain_s": {
+  "v": 22.0,
+  "min": 5.0,
+  "max": 80.0,
+  "step": 1.0,
+  "note": "starting value: bar points per second of sprint (about 4.5 s from full)"
+ },
+ "stamina.refill_s": {
+  "v": 18.0,
+  "min": 5.0,
+  "max": 80.0,
+  "step": 1.0,
+  "note": "starting value: bar points per second standing or walking"
+ },
+ "stamina.resume": {
+  "v": 25.0,
+  "min": 0.0,
+  "max": 100.0,
+  "step": 5.0,
+  "note": "starting value: sprint comes back above this"
+ },
+ "stamina.slow_k": {
+  "v": 1.5,
+  "min": 1.0,
+  "max": 3.0,
+  "step": 0.1,
+  "note": "starting value: wind-up and recovery x this while the bar is empty"
+ }
+}
