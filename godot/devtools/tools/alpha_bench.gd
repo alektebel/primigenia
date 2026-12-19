@@ -10,6 +10,7 @@ var anchor := Vector3.ZERO
 var clock := 0.0
 var ready_to_fly := false
 var look := "dressed"   # BENCH_LOOK=grey measures the bare grey valley (the AL-5 base)
+var shots := ""         # shots=DIR: one JPG per spot (off="" only) at the end of its measurement
 var grass_count := -1   # grass=N: blades for this run (default: the game setting); ALPHA-6 density trial
 var ablate := false     # BENCH_ABLATE=1: re-run every spot once per feature switched off (RenderTier.FEATURES)
 
@@ -38,6 +39,8 @@ func _run() -> void:
 			look = "grey" if a.trim_prefix("look=") == "grey" else "dressed"
 		elif a.begins_with("ablate="):
 			ablate = a.trim_prefix("ablate=") == "1"
+		elif a.begins_with("shots="):
+			shots = a.trim_prefix("shots=")
 		elif a.begins_with("grass="):
 			grass_count = int(a.trim_prefix("grass="))
 	if DisplayServer.get_name() == "headless":
@@ -182,6 +185,9 @@ func _run() -> void:
 	quit()
 
 ## One spot: tp, settle, then `seconds` of samples. `off_key` is the ablated feature ("" = everything on).
+func game_grass() -> int:
+	return int(root.get_node("Game").settings.grass)
+
 func _measure(point: Dictionary, dev, off_key: String) -> Dictionary:
 	anchor = point.position
 	# Keep avatar-relative grass, visibility and creature LOD near the camera.
@@ -215,6 +221,10 @@ func _measure(point: Dictionary, dev, off_key: String) -> Dictionary:
 		gpu_sum += gpu_ms
 		gpu_samples.append(gpu_ms)
 		cpu_sum += RenderingServer.viewport_get_measured_render_time_cpu(vp)
+	if shots != "" and off_key == "":
+		await RenderingServer.frame_post_draw
+		DirAccess.make_dir_recursive_absolute(shots)
+		root.get_texture().get_image().save_jpg(shots.path_join("%s-grass%d.jpg" % [point.name, int(game_grass())]), 0.9)
 	var elapsed := (previous - start) / 1000000.0
 	samples.sort()
 	gpu_samples.sort()
