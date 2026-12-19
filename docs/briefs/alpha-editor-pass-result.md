@@ -33,7 +33,7 @@
 ## 4. Placeholder part art (listed, not redone)
 - Contact sheet: `docs/evidence/alpha/editor/part-sheet.jpg` (every part in `parts.json`, 50, each alone on the Hatchling, same light and yaw/pitch, distance fitted to the part). Data: `part_sheet.tsv`. Script: `godot/studio/tests/part_sheet.gd` (command in its header). Triangle count = triangles of the part's meshes as the editor draws them (a mirrored pair counts both sides; legs count three segments). The brief's "alpha player can place" is read as every part in the table; the nest hides locked ones.
 - Verdicts are from this one sheet at default placement and size, not from the part in play.
-- Headlines: 14 fine/rough shapes are fine to ship; 13 parts are not visible at all at default placement on the hatchling (arm_grasper, arm_smasher, tail_*, sac_spitter, fire_gland, wings x4, frill_fan, eye_triad): they need either a larger default size or a placement fix before an owner can see what they bought. The four leg GLBs weigh 10 to 35k triangles for a thin stilt, the heaviest in the set (foot_gecko 34.6k).
+- Headlines: 8 parts are fine, 22 rough, 20 placeholder. Of the placeholders, 13 are not visible at all at default placement on the hatchling (arm_grasper, arm_smasher, tail_*, sac_spitter, fire_gland, wings x4, frill_fan, eye_triad): they need either a larger default size or a placement fix before an owner can see what they bought. The four leg GLBs weigh 10 to 35k triangles for a thin stilt, the heaviest in the set (foot_gecko 34.6k).
 
 | part | category | file | triangles | verdict | why |
 |---|---|---|---|---|---|
