@@ -122,29 +122,10 @@ func pack_species(sp: int) -> Array:
 			out.append(int(c.id))
 	return out
 
-## The model's dead ends that can be read from the real state (tools/proof/prologue_model.py, run "herd harmed"): "" while the chain can still be finished.
-## friend: the herd has no live leader to make the call, or fewer live non-leader grazers than the friends still needed (1 for "friend", 2 for "recruit").
+## The model's dead ends that can be read from the real state (tools/proof/prologue_model.py). A243.1 (ALPHA-5): with the herd harmed there is none left. A herd without a leader or
+## without a free grazer is a state the game leaves by itself (the lead passes on at once; a new grazer walks in at the next dawn), so it is never a dead end and the run goes on:
+## a run that does not finish is caught by the budget. The function stays so the eval keeps its column ("none" in every run).
 func dead_end() -> String:
-	var done: Dictionary = lab.quest.done_at
-	var need := 1 if not done.has("friend") else (2 if not done.has("recruit") else 0)
-	if need == 0:
-		return ""
-	var n: Dictionary = lab.herd()
-	var leader := int(n.get("leader", -1))
-	var friends := 0
-	var free := 0
-	for id in n.get("members", []):
-		var e: Dictionary = lab.ent(int(id))
-		if int(id) == leader or bool(e.get("dead", false)):
-			continue
-		if bool(e.get("bonded", false)):
-			friends += 1
-		else:
-			free += 1
-	if friends + free < need:
-		return "grazers-gone"
-	if not alive(leader) and friends < need:
-		return "leader-dead"
 	return ""
 
 func competent() -> Dictionary:
