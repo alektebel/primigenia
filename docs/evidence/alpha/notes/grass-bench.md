@@ -11,7 +11,7 @@
 | befriend-nest | 0.48, 0.33 | 2680k | 0.42, 0.20 | 3139k |
 | raider-nest | 0.44, 0.06 | 3221k | 0.39, 0.16 | 3532k |
 
-- Cost, exact: +444k triangles at every spot (grass 0.76 M to 1.2 M), which is +14 % to +24 % of the frame's primitives. Draw calls unchanged (one MultiMesh).
+- Cost, exact: +310k to +460k triangles per frame depending on the spot (grass 0.76 M to 1.2 M in total, the rest is culled), which is +10 % to +24 % of the frame's primitives. Draw calls unchanged (one MultiMesh).
 - Cost, measured but noisy: round 1 (lower load) mean 0.438 fps against 0.412 fps, about -6 %; round 2 (load 27) is not usable.
 - Look (`grass-252k-vs-400k.jpg`, same camera, software GL self-lit tier): no visible difference; both are already a lush carpet. The owner's screenshots (Forward+ lit tier, sparse dark blades) are another look that software GL cannot reproduce, so whether 400000 helps there is not answered.
-- Decision: **default left at 252000.** Not a free change (+21 % triangles for no difference I can show). To try it on the RTX: set `grass=400000` under `[game]` in `~/.local/share/primigenia/settings.cfg`, or cheaper, raise only the near share (`grass.gd` splits 52000 far / 200000 near).
+- Decision: **default left at 252000.** Not a free change (+10 to +24 % triangles for no difference I can show). To try it on the RTX: set `grass=400000` under `[game]` in `~/.local/share/primigenia/settings.cfg`, or cheaper, raise only the near share (`grass.gd` splits 52000 far / 200000 near).
