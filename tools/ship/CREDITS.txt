@@ -212,3 +212,9 @@ Ground PBR layers from Poly Haven (https://polyhaven.com/textures), CC0 1.0
 - 5 | pebbles | river_small_rocks
 - 6 | litter | forest_leaves_02 | twigs, needles, moss
 - 7 | dry_soil | dry_ground_01
+
+Fauces — derived cross-sections and normal map, Smithsonian Institution,
+National Museum of Natural History, Smithsonian Open Access (CC0 1.0).
+Papio hamadryas, USNM 258502 cranium and USNM A49732 mandible.
+http://n2t.net/ark:/65665/32e614c13-3ce2-48e3-8e9a-d3f38811bad0
+http://n2t.net/ark:/65665/37588e26d-da72-47d9-adbb-260285b91010
