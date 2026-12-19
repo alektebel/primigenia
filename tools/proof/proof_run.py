@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """`make proof`: parts 3 to 5 of docs/briefs/prologue-proof.md. Fails (exit 1) on any violation.
-  1. the model with the herd left alone, DNA need 100 and 60: no dead end, no stuck task, the invariants          (must PASS)
-  2. the model with the herd harmed: the dead ends it finds are listed; each is a FINDING that the real core confirms  (must match the C test)
-  3. the old rule (--bug=egg-in-mound): must FAIL, with the shortest path printed                                      (must FAIL)
+  1. the model with the herd left alone, DNA need 60 (the core's value) and 100: no dead end, no stuck task, the invariants          (must PASS)
+  2. the model with the herd harmed (A243.1: a dead leader, dead or attacked friends, too few grazers, all DNA spent): no dead end, no stuck task (must PASS)
+  3. each old rule on its own (egg-in-mound, leader, ritual, walk-in): must FAIL, with the shortest path printed       (must FAIL)
   4. the real core, transition by transition (build/prologue_tie), fed back through the model                          (must agree)
 """
 import subprocess, sys, os, io, contextlib
@@ -16,29 +16,27 @@ bad = []
 print("== 1. the model, the herd left alone ==")
 for need in sorted({m.NEED, 100}, reverse=True):   # the core's value, and the old 100 as a stricter regression
     m.NEED_CAP[0] = max(need, m.NEED)
-    ok, n, e, *_ = m.run(m.Rules(need=need, harm=False), f"need {need}")
+    ok, n, e, *_ = m.run(m.Rules(need=need, harm=False, spend=False), f"need {need}")
     if not ok:
         bad.append(f"properties failed with need {need}")
 m.NEED_CAP[0] = m.NEED
 
-print("\n== 2. the model, the herd harmed (a grazer dies, a friend is lost): dead ends are findings ==")
-ok, n, e, dead, stuck, states, parent = m.run(m.Rules(harm=True), "herd harmed")
-if ok:
-    bad.append("expected the known dead ends of the herd rules; none found (update the note and this check)")
-else:
-    tied = [s.strip() for s in "".join([]).split()]
-    print("  (these are the model's dead ends; the real core confirms them in section 4 as FINDING lines)")
+print("\n== 2. the model, the herd harmed (a grazer or the leader dies, a friend is lost or attacked, all the DNA spent) ==")
+ok, n, e, dead, stuck, states, parent = m.run(m.herd_rules(None, spend=True), "herd harmed")
+if not ok:
+    bad.append("with the herd harmed the model has a dead end or a stuck task (A243.1 is meant to remove them)")
 
-print("\n== 3. the old rule: the model must fail ==")
-buf = io.StringIO()
-with contextlib.redirect_stdout(buf):
-    okb, *_ = m.run(m.Rules(bug=True, harm=False), "old rule")
-out = buf.getvalue()
-print(out, end="")
-if okb or "SHORTEST PATH TO A DEAD END" not in out:
-    bad.append("the old rule did not fail: the model cannot catch the egg-in-mound bug")
-else:
-    print("  -> as required, the old rule FAILS and the path is printed above")
+print("\n== 3. the old rules, one switch each: the model must fail ==")
+for bug, harm in (("egg-in-mound", False), ("leader", True), ("ritual", True), ("walk-in", True)):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        okb, *_ = m.run(m.herd_rules(bug, harm=harm), "old rule " + bug)
+    out = buf.getvalue()
+    print(out, end="")
+    if okb or "SHORTEST PATH TO A DEAD END" not in out:
+        bad.append("the old rule '%s' did not fail: the model cannot catch it" % bug)
+    else:
+        print("  -> as required, the old rule '%s' (%s) FAILS and the path is printed above" % (bug, m.BUGS[bug]))
 
 print("\n== 4. the real core, transition by transition ==")
 r = subprocess.run([tie_bin], capture_output=True, text=True)
@@ -47,11 +45,11 @@ if r.returncode != 0:
     bad.append("the real-core test failed: " + r.stdout[-300:])
 tie_file = os.path.join(os.path.dirname(tie_bin), "prologue_tie.txt")
 open(tie_file, "w").write(r.stdout)
-if not m.check_tie(m.Rules(harm=True), tie_file):
+if not m.check_tie(m.herd_rules(None, spend=True), tie_file):
     bad.append("the real core disagrees with the model")
-findings = [l for l in r.stdout.splitlines() if l.startswith("FINDING")]
-if len(findings) < 3:
-    bad.append("expected the three herd findings from the real core")
+fixed = [l for l in r.stdout.splitlines() if l.startswith("FIXED")]
+if len(fixed) < 3:
+    bad.append("expected the three herd findings of EV-1 (leader, ritual limit, too few grazers) to be shown fixed on the real core")
 
 print("\n== 5. the quest conditions (quest.gd), real GDScript against the model's table ==")
 import json
