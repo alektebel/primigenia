@@ -2,7 +2,7 @@
 
 ## Handoff
 
-All four built in sequence and inspected. All 36 variant and quality combinations passed the mesh checks. Suites running. Git staging failed on read-only index.lock. Leave changes for Claude. Xvfb failed to open a display. Using the PART-1 headless rasteriser and CPU Cycles. Owner comparison pending.
+Audited by Claude on 2026-12-20; see the Audit section at the end. Built, rendered in Godot, merged with lot B on `art/parts-valley-ab`. Not merged into main. Nothing running.
 
 ## Pipeline
 
@@ -47,3 +47,21 @@ I inspected the JPGs in docs/evidence/parts-valley/A. Turn sheets pair old then 
 Xvfb could not start here. Headless Godot captured the actual meshes with the PART-1 CPU rasteriser. Nest and valley use the scene cameras at about 2.71 and 11.80 m. I checked all three tiers and kept high JPGs. These omit UI, landscape, bone motion and accurate shader lighting, including membrane transmission. Live joins during animation and the final materials need a framebuffer review. The valley views show scale and do not establish detailed readability.
 
 No new textures. All reuse the 48² single-channel pattern (2,304 base bytes). Skin inherits palette, pattern, wetness and view-dependent specular. Keratin uses the shared logarithmic spiral for points, decay .48, roughness .72 − .30 × gloss with fibre and tip polish, specular .5. Draws count meshes per instance before shadows. Timings are rough active modelling and preview minutes, excluding shared setup, board and suites.
+
+
+## Audit (Claude, 2026-12-20)
+
+**Handoff (audit):** audited and rendered in Godot (software GL). Combined branch `art/parts-valley-ab` (A + B merged) is where the suites run; its results are in the final report of the audit agent and in the commit message there. Next step: owner compares `docs/evidence/parts-valley/A/godot/*` and the board; shape notes below go to the next design round. Nothing running. Not merged into main.
+
+Diff review: no sim, id, cost, anchor or genome change (only `godot/creature/*` visual files, the proof tool and the Blender board script). Meshes are built once per creature build and cached (`CreatureCache` key includes the low-detail flag); nothing is rebuilt per frame. Detail levels switch (high vs low measured in Godot): pua 2,462 / 675, tail_spike 1,764 (max 2,278) / 502, placa 1,368 (max 2,448) / 400, cresta 1,684 (max 2,418) / 504. All within 2,500 / 800. Medium and high share geometry (two real levels). Conflicts with lot B: `creature.gd` (one line, the `_project_skin` part list), `tools/blender-mcp/parts_exemplars.py` (title/row/rotation/label/save name); `creature_parts.gd` merges cleanly. Resolved in `art/parts-valley-ab`.
+
+Godot renders: `docs/evidence/parts-valley/A/godot/` (`<part>-bodies.jpg` old/new on starter, thick, thin, 5 views; `species-chase.jpg`, `species-close.jpg`, `starter-c-sprawler.jpg`, `nest-editor.jpg`). Tool: `godot/creature/tools/part_audit_shots.gd`. The "old" column switches the whole animal to joints level 0, so mouths and feet differ too.
+
+Verdicts (no part code was changed by the audit):
+- **pua: ship as is.** Blends on all three bodies; the dark follicle ring is deliberate colour and reads as a socket. Clear improvement on Espinodo (about 0.94 m wide against 0.62 m old). Head-on the neck hides it. Scales with mount radius: on the tiny starter `c_sprawler` it is 0.07 m against 0.12 m old, hard to see at game distance.
+- **tail_spike: ship as is, with shape notes.** Reads on Acechalunas and Garfio. The knob is a flat terracotta ball that does not take body colour and looks like a bulb; barbs are shorter than the old forward prongs.
+- **placa: ship as is.** Overlapping scutes read well close and mid; much smaller than the old giant diamond (0.07 x 0.11 m against 0.2 x 0.16 m on `c_sprawler`), and no valley species carries it.
+- **cresta: ship as is.** Clear improvement in game (Rondo, Acechalunas, Garfio): taller, red rays with a dark web. The web is faint on the starter body.
+
+Cost and open points: see the board counts above. Colour and feel on a real GPU are the owner's to judge.
+
