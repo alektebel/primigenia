@@ -3,12 +3,10 @@
 Branch `eval/proof-save-editor`. Brief: `proof-save-editor.md`. Tracker test: EV-3.
 
 ## Handoff (kept current; read this first if the machine was turned off)
-- Part 0 DONE and committed (below). WIP committed for Parts 1 and 2; not finished, not merged, not pushed.
-- Part 1 built: `tools/proof/editor_model.py` (screen automaton, composite prologue x editor 836k states at need 60, 588k at need 100, all properties PROVED; the four `--bug=` modes FAIL as required), `tests/test_editor_tie.c` (6144 cases, model agrees on all, `make build/editor_tie`), `godot/game/tests/editor_screen_tie.gd` (48/0, table from `editor_model.py --screen-table`).
-- Part 2 built: model section C (save/continue projection: PROVED; `--bug=flag-in-memory` FAILS), `godot/game/tests/save_continue_tie.gd` + `tools/proof/save_continue_run.py` (two processes). The first full run was IN PROGRESS when this was written: the save phase wrote 11 save points; load phase result unknown. Next step: `python3 tools/proof/save_continue_run.py`, read failures.
-- Small fixes applied, NOT yet tested: island.save_game (refuse lost lineage, drain queued orders, never save paused), stage_world.drain_orders, continue notices (main_menu.gd, island.gd), strings. Needs a test each and the suites.
-- Still to do: wire stages into tools/proof/proof_run.py and `make proof` (editor model, bug modes, editor_tie check, screen tie, save tie), run suites, merge main (alpha-no-dead-ends changes prologue rules), finish result note (findings: body without mouth/legs accepted by core; silent continue failures; queued reward lost on save; lost-lineage save loop; saved paused flag).
-- Scratch worktree `/home/diego/Desarrollo/cpore-wt/_ev3-pkg-dbc582f1` can be removed.
+- **Branch `eval/proof-save-editor` is finished and ready to merge** (it already contains main `6214ec23` and `game/alpha-no-dead-ends` `7a1a72d1`; if that branch is merged first, this merges clean on top; if it is not merged, merge it first: the proof depends on its prologue model).
+- Parts 0, 1, 2 done; `make proof` OK (see the table below); the suites are listed under "Suites".
+- Needs the owner: (1) play the editor once with Esc, Esc (EV-3 test); (2) decide the two open findings F1 and F6 below; (3) `make proof` now takes about 7 minutes on the 2-core cloud machine (the brief asked for about 3): the prologue model with the herd harmed alone is 1.9M states and about 2.5 minutes; say if you want the old-rule bug runs or need 100 dropped from the default.
+- Do not commit `godot/scenarios/creature/after_first_loop.*` from a test run (this branch does not touch it).
 
 ## Part 0: the owner could not leave the editor
 
@@ -66,3 +64,51 @@ The package's Done panel offered `Evolucionar · 40 ADN` as default; main's offe
 ### Not done in Part 0
 - Enter alone still does not leave when the change cannot be paid (it would otherwise spend DNA; each press explains why). Esc, Esc is the way.
 - Not tried in the real island scene (needs the GPU-free render path and the full island); the editor is tested standalone on a real core world and the host's exit handler (`stage_ui.gd` `exit_requested`) was only read.
+
+## Part 1 and 2: the models (rules merged with `game/alpha-no-dead-ends`)
+
+Files: `tools/proof/editor_model.py` (three models: A the editor screen, B the composite prologue x editor, C save / continue), `tests/test_editor_tie.c`, `godot/game/tests/editor_screen_tie.gd`, `godot/game/tests/save_continue_tie.gd` with `tools/proof/save_continue_run.py`, `godot/game/tests/save_fixes_test.gd`. All wired into `make proof` (`tools/proof/proof_run.py`, stages 6 to 10; the editor model runs in a second process beside the prologue model).
+
+| model | states | result |
+|---|---|---|
+| A, editor screen (Enter, Esc, Done, Cancel, panel rows, edits) | 13 | way out with keys alone and with the mouse from every state: PROVED; no panel offers an action the core refuses: PROVED |
+| B, composite prologue x editor (DNA need 60, herd left alone, the editor's own spending) | 836 089 (10.0M edges) | no dead end with the editor in, DNA never negative, a part owned is never lost, a body change is a new generation: PROVED; the editor's confirm is reachable and finishes the body-change task |
+| C, save at every state of B | 836 088 | continue returns a state the model already reaches; quest facts, eggs, pack, DNA, owned parts equal; no memory-only fact is read by a task: PROVED |
+| bugs, each must FAIL | | `esc-keeps-editing` (6 states), `done-offers-refused-evolve`, `own-follows-body` (63 539 dead states), `flag-in-memory`: all FAIL as required |
+
+Ties: core editor 6144 cases, model agrees on all (2288 accepted, 2128 refused, 960 unknown part, 768 free); real `studio.gd` keys and mouse 48/0; real `Scenario` save, new process, Continue: 11 save points (new game, scout on its way, egg on the scout, in the mound, on the ground, after each of the five quest steps, lineage lost) 11/0 on state hash, quest facts, DNA, pack, owned parts, and the same hash and quest after 600 more ticks.
+
+**Which rules of the model moved with alpha-no-dead-ends:** the prologue model is the merged one (friend replacement, leader succession, dawn walk-in, reeds). The composite takes the herd-left-alone rules; the herd-harmed rules multiplied by the editor would be about 15M states, too many for Python, so **the composite with the herd harmed is not explored** (the prologue model alone is, 1.9M states, proved). The "player spends all the DNA in the shop" move of the prologue model is left out of the composite on purpose: with the herd left alone and the finite DNA pool of the model (`extra` = 9 units, a lower bound) it makes a 375-state dead end that is a model artefact (the real pool is open: kills, carcasses, finds), exactly the reason `proof_run.py` already runs it only with the herd harmed. The editor's own spending (the other part, 10 DNA, before the spines, 8) is in and proved.
+
+## Findings
+
+| # | finding | real-code confirmation | fixed? | test |
+|---|---|---|---|---|
+| F1 | A body with no mouth and no legs is accepted by the core (`cp_stage_edit`) | `test_editor_tie.c`: 1144 of the 6144 cases are such bodies; accepted, the sim still walks and keeps its diet (0 sim failures) | **No, not a bug in the sim**; the editor (studio.gd) is what A244 relies on. Owner decision: should the core refuse it? | tie asserts the behaviour |
+| F2 | Continue failed silently: a missing / half-written save did nothing on the button; a state that could not be restored dropped the player into a fresh world with no word | `save_fixes_test.gd` on the real main menu and the real island | **Fixed**: `main_menu.gd continue_game` and `island.gd _build_stage` say `continue_failed` (English, Spanish); file untouched | 5 checks (menu both languages, half-written JSON, island whisper and `Game.startup_error`) |
+| F3 | A queued quest reward was lost on save: the reward payment waits in the order queue until the next tick; the file held the task done and the DNA unpaid | real island: queue a reward, `save_game()`, DNA before / after, hash of the file = hash of the world | **Fixed**: `stage_world.drain_orders()` called by `island.save_game` | drain_orders (queue empty, one tick per order, rewards paid, empty queue steps nothing) and save_game (3 checks); mutation check: removing the call fails 2 checks |
+| F4 | Lost-lineage save loop: saving after the third death overwrote the last good save, so "return to the last save" loaded the end card for ever | real island: lineage lost, `save_game()` | **Fixed**: refused with `save_lost`, last save byte-identical | 3 checks (English, Spanish, file untouched); mutation check fails 2 |
+| F5 | The saved `paused` flag: a save made in the editor or during the hatch (the sim waits there) made Continue start frozen | real island, paused game, file read back | **Fixed**: `save_game` writes `paused: false` and leaves the running game paused | 2 checks; mutation check fails 1 |
+| F6 | `make proof` cost: 7 min on 2 cores (brief: about 3) | `time make proof` | Not fixed, see Handoff | |
+| F7 | While the island handles a failed Continue, `scenario_ctx` raises `Nonexistent 'float' constructor` in `devtools/tuning/registry.gd:151` (211 logged errors in the test, with Dev disabled) | seen in `save_fixes_test.gd` | **Not fixed**, outside this task; only seen on the failed-load path | the test does not use the e2e "no errors" check for that reason |
+
+The brief's likeliest suspect, a `_remember` flag kept only in memory (`egg_back`): checked, it is saved in the quest dict (`quest.flags`) and comes back; the model keeps `flag` in the quest dict and `--bug=flag-in-memory` shows what would have happened.
+
+## Suites (this branch, after both merges)
+
+| suite | result |
+|---|---|
+| `make proof` | OK, about 7 min |
+| `make -k test -o launch-test -o senses-test` | all C suites pass except `routes_test` at `tests/test_routes.c:79` (known, accepted in earlier result notes; `Result: 294/294 reached` for the routes it does run) |
+| `make godot-test` | rc 0 |
+| `make godot-editor-exit-test` | 37 checks 0 failures; owner case 10 checks 0 failures |
+| `make godot-nest-edit-test` | 20/0 |
+| `make godot-studio-test` | 909 checks 0 failures, validator 36 files 0 failures |
+| `make godot-play-test` | 251/0 |
+| `make godot-alpha-release-test` | 32/0 |
+| `make godot-devtools-test` | 6791/0 |
+| `make godot-save-fixes-test` (new) | 26/0 |
+| `make eval-dna`, `make godot-first-quest-e2e` | see the last line of this section |
+
+## What the model does not cover
+The herd harmed x editor (too large); the island's props, hosts, the genome reload, the camera on Continue (the real tie builds the world, not the island scene, except `save_fixes_test.gd`); a native file dialog in the editor; the real autosave timing (the game writes only when the player saves or returns to the menu, as far as the code shows); a save from an older version beyond the existing `state_is_old` checks.
