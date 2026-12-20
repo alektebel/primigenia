@@ -602,7 +602,7 @@ godot-nest-family-evidence: godot
 godot-editor-exit-test: godot
 	nice -n 10 timeout 300 $(GODOT) --headless --path godot --script res://game/tests/editor_exit_test.gd
 	nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/editor_exit_owner_test.gd
-	nice -n 10 timeout 3000 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/editor_monkey_test.gd
+	nice -n 10 timeout 5400 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/editor_monkey_test.gd
 	nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/skip_test.gd
 godot-editor-exit-evidence: godot
 	@mkdir -p docs/evidence/godot/editor-exit

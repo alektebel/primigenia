@@ -97,7 +97,10 @@ func motion(pos: Vector2) -> InputEventMouseMotion:
 func random_input(editor, rng: RandomNumberGenerator) -> void:
 	var pos := Vector2(rng.randf_range(0, 1150), rng.randf_range(0, 640))
 	var ids: Array = editor.palette_buttons.keys()
-	match rng.randi() % 22:
+	var pick := rng.randi() % 22
+	if pick <= 6 and rng.randi() % 8 != 0:
+		pick = 9 + rng.randi() % 12        # the keys and buttons that leave are pressed one time in eight, so the monkey stays in long enough to be stuck somewhere
+	match pick:
 		0: editor._unhandled_key_input(key(KEY_ENTER))
 		1, 2: editor._unhandled_key_input(key(KEY_ESCAPE))
 		3: editor.done_button.pressed.emit()
