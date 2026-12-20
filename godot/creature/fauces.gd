@@ -133,7 +133,7 @@ func steps_for() -> int:
 	return s
 
 func skin_sides() -> int:
-	return maxi(8 - cut, 6) if low else maxi(14 - 2 * cut, 8)
+	return maxi(8 - cut, 5) if low else maxi(14 - 2 * cut, 8)
 
 func lining_sides() -> int:
 	return maxi(4 - maxi(cut - 2, 0), 3) if low else (8 if cut == 0 else (6 if cut < 3 else 5))
@@ -296,7 +296,7 @@ func mouth(p: Dictionary, radius: float) -> Node3D:
 	L = Looks.params(look_name(p))
 	var budget := 800 if low else 2500
 	var root: Node3D
-	for step in 5:
+	for step in 8:
 		cut = step
 		if OS.get_environment("MOUTH_CUT") != "":
 			cut = int(OS.get_environment("MOUTH_CUT"))
@@ -304,7 +304,7 @@ func mouth(p: Dictionary, radius: float) -> Node3D:
 		var tris := 0
 		for mesh in root.find_children("*", "MeshInstance3D", true, false):
 			tris += mesh.get_meta("geo").idx.size() / 3
-		if tris <= budget or step == 4:
+		if tris <= budget or step == 7:
 			root.set_meta("tris", tris)
 			break
 		root.free()
@@ -349,7 +349,8 @@ func build(p: Dictionary, radius: float) -> Node3D:
 		piece(muzzle, "Collar", ell(collar_r * r, COLLAR_CENTER * r, 6 if low else 10, 4 if low else 5), mats.skin)
 	var tl := minf(length, 1.9)
 	var tongue := ell(Vector3(.245, .119, tl * .38) * r, (Vector3(0, -.078, tl * .40) - pivot) * r, 5 if low else 8, 3 if low else 4)
-	piece(jaw, "Tongue", tongue, CreatureMaterials.phys("73383a", .44, .24))
+	if cut < 5:
+		piece(jaw, "Tongue", tongue, CreatureMaterials.phys("73383a", .44, .24))
 	# Nostrils: small slits on the front of the nose pad; on top of the muzzle when there is no pad.
 	var rg := ring_t(true, false, .94)
 	var nares := CreatureGeo.new()
@@ -366,7 +367,8 @@ func build(p: Dictionary, radius: float) -> Node3D:
 			nostril.scale(1.4, 1.0, 2.0)
 			var at := vert(rg, true, false, side * .5, .8)
 			nares.append(nostril.translate(at.x * r, at.y * r, (at.z + .02) * r))
-	piece(muzzle, "Nares", nares, recess)
+	if cut < 4:
+		piece(muzzle, "Nares", nares, recess)
 	var tip := front_at(true, 0.0)
 	if fl("nose") > 0.0:
 		var rt := ring_t(true, false, 1.0)
@@ -421,14 +423,14 @@ func build(p: Dictionary, radius: float) -> Node3D:
 
 func build_teeth(parent: Node3D, upper: bool, offset: Vector3, r: float, mat) -> void:
 	var sy := 1.0 if upper else -1.0
-	var stride := 1 + (1 if (low or cut >= 2) else 0) + (1 if cut >= 3 else 0)
+	var stride := 1 + (1 if (low or cut >= 2) else 0) + (1 if cut >= 3 else 0) + (1 if cut >= 6 else 0)
 	var index := 0
 	var wear_of := func(i: int) -> float:
 		return .94 + .011 * ((seed + i * 7) % 10)
 	var down := Vector3(0, -sy, 0)
 	# Incisors across the front.
 	var pairs := int(L.incisors)
-	if low:
+	if low or cut >= 6:
 		pairs = mini(pairs, 1)
 	if pairs > 0 and fl("incisor") > 0.0:
 		var len := fl("incisor")
