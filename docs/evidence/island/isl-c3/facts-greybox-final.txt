@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.6-arch1.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 23.1.4, 256 bits)
+
+renderer: gl_compatibility (blocked (headless, script, explicit method or already relaunched))
+FACTS-BIOMES greybox seed=1 biome_histogram={ 0: 183538, 12: 4776, 1: 7883, 6: 35302, 2: 1041, 3: 29483, 7: 121 } veg_mean(canopy,under,grass,litter)=(0.0, 0.0, 0.073884, 0.012689)
+FACTS greybox seed=1 has_climate=true trunks=1 n=512 vn=2048 vcell=0.7812 size_m=1600 water_cells=43355 pond_cells=34 hash=a3cf584f632226f0 vhash=c1dda4bbb74df8ac ground_sha=fadf83fbcb25e475
+FACTS-BIOMES greybox seed=7 biome_histogram={ 0: 184737, 12: 5060, 1: 8550, 2: 1422, 6: 34282, 3: 28086, 7: 7 } veg_mean(canopy,under,grass,litter)=(0.0, 0.0, 0.070214, 0.012383)
+FACTS greybox seed=7 has_climate=true trunks=1 n=512 vn=2048 vcell=0.7812 size_m=1600 water_cells=42761 pond_cells=37 hash=cb2e7fd26e1b8404 vhash=c4947766f9cf871b ground_sha=588b370b449982b3
+FACTS-BIOMES greybox seed=42 biome_histogram={ 0: 182557, 12: 4946, 1: 9251, 2: 1485, 6: 34477, 3: 28484, 7: 944 } veg_mean(canopy,under,grass,litter)=(0.0, 0.0, 0.071955, 0.012489)
+FACTS greybox seed=42 has_climate=true trunks=1 n=512 vn=2048 vcell=0.7812 size_m=1600 water_cells=43550 pond_cells=35 hash=0dbccb25ef7809cc vhash=f4085a082eab5f10 ground_sha=d1455d2fbbe44359
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 14 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 8 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

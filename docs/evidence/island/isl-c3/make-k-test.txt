@@ -1,0 +1,1545 @@
+node tools/island/freeze.mjs --check
+checked godot/game/data/islands/star_massif.isl (4504 bytes, crc 4741cef1), core/src/islands/star_massif.inc, web/gaitlab/island/star_massif.island.json
+node tools/island/check-greybox.mjs
+checked godot/game/data/islands/greybox.isl (4832 bytes)
+node tools/island/check-caldera.mjs
+checked data/islands/caldera.prologue.json
+checked godot/game/data/islands/caldera.isl (75296 bytes, 74 features, 11 marks)
+node tools/island/caldera_look.mjs --check
+checked godot/game/data/looks/caldera.look.json
+nice -n 10 ./build/island_star_test
+island-star: embedded blob 4504 bytes == godot/game/data/islands/star_massif.isl, desc hash eab02da256cfeae6
+island-star seed 1 n=512: 1f37f0f0001c8e6a climate 39a6d94461db54ca match
+island-star seed 7 n=512: 579e957bbd2d690a climate 22881b02d77f7ad0 match
+island-star seed 42 n=512: 3e7ed9de54c56fce climate 3278e3de31b15b48 match
+nice -n 10 ./build/island_test build/island/star_f0.isl
+island: crc and header ok
+island: parse errors ok
+island: limits and round trip ok
+island: n  256  layout 1 22b9a96a06a0f163  desc 64296879b26a6621  desc arrays 22b9a96a06a0f163  identical
+island: n  512  layout 1 3ce8a977023b7d04  desc 1f37f0f0001c8e6a  desc arrays 3ce8a977023b7d04  identical
+island: parity ok
+island: spline evaluator ok
+island: spline blob ok
+island: masks ok
+island: terrain v5 hash ok
+island: splined terrain ok
+island: protect  left half max |h - authored| 0.5000 m (unprotected 653.87 m); right half vs eroded 0.0e+00
+island: erosion mask 0 -> total change 108324 m vs 1321351 m neutral
+island: erosion mask 192 -> total change 1510894 m vs 1321351 m neutral
+island: protect and erosion masks ok
+island: trail  249 cells regraded; corridor walkable at grade 0.31 (the carve limit is 0.30): with the trail 1, without 0
+island: trails ok
+island: all ok
+nice -n 10 ./build/terrain_climate_test build/island/star_f0.isl
+climate: add-on, stable, re-run reproduces
+climate: goldens match
+climate wind: NE trade  NE quarter 591 mm, SW quarter 120 mm; SW wind  NE 97, SW 607
+climate calibration: rain_scale 60 -> 342 mm, 240 -> 622 mm; zero block == no block
+climate calibration block: round trip, hashed, optional
+climate: small grids ok
+terrain climate tests passed
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_climate.c build/libcpore.a -o build/climate_test -lm
+nice -n 10 ./build/climate_test
+climate kernel v1
+  (a) wind (8, 0): max S 27.225 mm/h, rel err 9.11e-07
+  (a) wind (-5, 6): max S 26.559 mm/h, rel err 7.54e-07
+  (a) wind (0, -9): max S 30.628 mm/h, rel err 7.47e-07
+  (b) gauss  n=64 max P 2.252 mm/h: P err 3.18e-07, qc err 2.17e-07 of max
+  (b) ridge  n=64 max P 2.943 mm/h: P err 2.84e-07, qc err 2.83e-07 of max
+  (b) bumpy  n=64 max P 4.977 mm/h: P err 1.92e-07, qc err 2.56e-07 of max
+  (b) island n=64 max P 0.779 mm/h: P err 4.21e-07, qc err 3.57e-07 of max
+  (c) truncate=0: rel err 1.68e-07
+  (c) truncate=1: rel err 1.68e-07
+  (d) hash lt=ee917a7172d34a5e climate=b788bd3cf2542707
+  island: land precip max 3577 mm/yr at (136,120), min 142 mm/yr, ratio 25.3
+  biomes: 0:24656 1:7943 2:3675 3:9721 4:4088 5:7150 6:3956 7:3737 8:0 9:602 10:8 11:0 12:0
+  scale_z 5: 1898 snow cells
+  timing 256^2 (padded 512^2), best of 15: LT precip 5.02 ms, LT + qc 7.60 ms, whole pipeline (2 regimes + qc + maps) 17.34 ms
+98178 checks, 0 failed
+climate hash gcc -O0:   (d) hash lt=ee917a7172d34a5e climate=b788bd3cf2542707
+climate hash gcc -O2:   (d) hash lt=ee917a7172d34a5e climate=b788bd3cf2542707
+climate hash: clang not installed, skipped
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_launch.c build/libcpore.a -o build/launch_test -lm
+nice -n 10 ./build/launch_test
+best arm length 850 mm, range 46 m (lab: 900 mm, 46.5 m)
+launch fuzz 1e6 done, worst relative v difference to the unrounded reference (largest where v is near 0 and lift near 1) 0.9821
+flight vs lab, 3020 random cases (rocks 0.03-5 kg), worst 0.207 % (case 1356), 0 over 0.5 %
+launch hash 839990135bd3ecbe
+test_launch: all passed
+gcc -O0: launch hash 839990135bd3ecbe
+gcc -O2: launch hash 839990135bd3ecbe
+launch hash: clang not installed, skipped
+test_launch: all passed
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_run_fall.c build/libcpore.a -o build/run_fall_test -lm
+tests/test_run_fall.c:10:1: warning: falta el inicializador para el campo ‘cover’ de ‘CpStageField’ [-Wmissing-field-initializers]
+   10 | static CpStageField field={256,128,.5f,64,heights,NULL,987};
+      | ^~~~~~
+In file included from tests/test_run_fall.c:1:
+core/include/cpore/world.h:244:20: note: ‘cover’ se declara aquí
+  244 |     const uint8_t *cover;            /* n*n undergrowth 0..255 at the field's resolution; 0 ONLY on a game trail (off the trails it is at least 1) */
+      |                    ^~~~~
+tests/test_run_fall.c: En la función ‘main’:
+tests/test_run_fall.c:32:5: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+   32 |     for(int i=0;i<30;i++)cp_stage_step(&w,&east);float walk=w.player.speed;assert(w.run_stamina==1000);
+      |     ^~~
+tests/test_run_fall.c:32:50: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+   32 |     for(int i=0;i<30;i++)cp_stage_step(&w,&east);float walk=w.player.speed;assert(w.run_stamina==1000);
+      |                                                  ^~~~~
+tests/test_run_fall.c:240:65: warning: ‘/*’ dentro de un comentario [-Wcomment]
+  240 |             assert((w.player.x-x0)>=.9f*sp*.1f*n);              /* along the run: the jump does not stop dead */
+tests/test_run_fall.c:235:43: warning: variable ‘x0’ sin usar [-Wunused-variable]
+  235 |             const float sp=w.player.speed,x0=w.player.x;assert(sp>1.5f);
+      |                                           ^~
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_parts_nest.c build/libcpore.a -o build/parts_nest_test -lm
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_plan.c build/libcpore.a -o build/plan_test -lm
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_social.c build/libcpore.a -o build/social_test -lm
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off apps/world_cli.c build/libcpore.a -o build/world_cli -lm
+apps/world_cli.c: En la función ‘make_field’:
+apps/world_cli.c:47:5: warning: falta el inicializador para el campo ‘cover’ de ‘CpStageField’ [-Wmissing-field-initializers]
+   47 |     field=(CpStageField){n,size_m,size_m/(float)n,size_m*.5f,terrain.height,workspace.scratch,hash};
+      |     ^~~~~
+In file included from apps/world_cli.c:2:
+core/include/cpore/world.h:244:20: note: ‘cover’ se declara aquí
+  244 |     const uint8_t *cover;            /* n*n undergrowth 0..255 at the field's resolution; 0 ONLY on a game trail (off the trails it is at least 1) */
+      |                    ^~~~~
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_world.c build/libcpore.a -o build/world_test -lm
+tests/test_world.c: En la función ‘reset’:
+tests/test_world.c:15:27: warning: faltan llaves alrededor del inicializador [-Wmissing-braces]
+   15 |     setup.wild[0].profile=(CpCombatProfile){2,1,0,1,0,100,100,4,0,0};setup.wild[0].bot=2;
+      |                           ^
+      |                                                                   {}
+tests/test_world.c:15:5: warning: falta el inicializador para el campo ‘carnivore’ de ‘CpCombatProfile’ [-Wmissing-field-initializers]
+   15 |     setup.wild[0].profile=(CpCombatProfile){2,1,0,1,0,100,100,4,0,0};setup.wild[0].bot=2;
+      |     ^~~~~
+In file included from core/include/cpore/world.h:4,
+                 from tests/test_world.c:1:
+core/include/cpore/combat.h:153:13: note: ‘carnivore’ se declara aquí
+  153 |     uint8_t carnivore; /* derived from genome mouths, not host diet */
+      |             ^~~~~~~~~
+tests/test_world.c: En la función ‘field_build’:
+tests/test_world.c:521:5: warning: falta el inicializador para el campo ‘cover’ de ‘CpStageField’ [-Wmissing-field-initializers]
+  521 |     fld=(CpStageField){FN,FN*FCELL,FCELL,FN*FCELL/2,fh,fl_,0x1234abcdULL+kind};
+      |     ^~~
+core/include/cpore/world.h:244:20: note: ‘cover’ se declara aquí
+  244 |     const uint8_t *cover;            /* n*n undergrowth 0..255 at the field's resolution; 0 ONLY on a game trail (off the trails it is at least 1) */
+      |                    ^~~~~
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_terrain.c build/libcpore.a -o build/terrain_test -lm
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_core.c build/libcpore.a -o build/cpore_test -lm
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off -DCP_COMBAT_TEST -Iapps tests/test_combat.c core/src/combat.c build/apps/combat_bots.o build/libcpore.a -o build/combat_test -lm
+tests/test_combat.c: En la función ‘edges_and_verbs’:
+tests/test_combat.c:471:5: warning: falta el inicializador para el campo ‘hold’ de ‘CpCombatAction’ [-Wmissing-field-initializers]
+  471 |     CpCombatAction bad[] = {{255,0,0,0,0,0}, {CB_V_ATTACK, CB_GUARD,1,0,0,0}, {CB_V_ATTACK,99,1,0,0,0},
+      |     ^~~~~~~~~~~~~~
+In file included from apps/combat_bots.h:8,
+                 from tests/test_combat.c:1:
+core/include/cpore/combat.h:223:13: note: ‘hold’ se declara aquí
+  223 |     uint8_t hold;     /* A74/A75: spit charged glob/lob; roar set B bellow in stride; ignored by other moves */
+      |             ^~~~
+tests/test_combat.c:471:5: warning: falta el inicializador para el campo ‘hold’ de ‘CpCombatAction’ [-Wmissing-field-initializers]
+  471 |     CpCombatAction bad[] = {{255,0,0,0,0,0}, {CB_V_ATTACK, CB_GUARD,1,0,0,0}, {CB_V_ATTACK,99,1,0,0,0},
+      |     ^~~~~~~~~~~~~~
+core/include/cpore/combat.h:223:13: note: ‘hold’ se declara aquí
+  223 |     uint8_t hold;     /* A74/A75: spit charged glob/lob; roar set B bellow in stride; ignored by other moves */
+      |             ^~~~
+tests/test_combat.c:471:5: warning: falta el inicializador para el campo ‘hold’ de ‘CpCombatAction’ [-Wmissing-field-initializers]
+  471 |     CpCombatAction bad[] = {{255,0,0,0,0,0}, {CB_V_ATTACK, CB_GUARD,1,0,0,0}, {CB_V_ATTACK,99,1,0,0,0},
+      |     ^~~~~~~~~~~~~~
+core/include/cpore/combat.h:223:13: note: ‘hold’ se declara aquí
+  223 |     uint8_t hold;     /* A74/A75: spit charged glob/lob; roar set B bellow in stride; ignored by other moves */
+      |             ^~~~
+tests/test_combat.c:472:29: warning: falta el inicializador para el campo ‘hold’ de ‘CpCombatAction’ [-Wmissing-field-initializers]
+  472 |                             {CB_V_ATTACK,CB_BITE,0,0,0,0}, {CB_V_DODGE,0,0,8,0,0}};
+      |                             ^
+core/include/cpore/combat.h:223:13: note: ‘hold’ se declara aquí
+  223 |     uint8_t hold;     /* A74/A75: spit charged glob/lob; roar set B bellow in stride; ignored by other moves */
+      |             ^~~~
+tests/test_combat.c:472:29: warning: falta el inicializador para el campo ‘hold’ de ‘CpCombatAction’ [-Wmissing-field-initializers]
+  472 |                             {CB_V_ATTACK,CB_BITE,0,0,0,0}, {CB_V_DODGE,0,0,8,0,0}};
+      |                             ^
+core/include/cpore/combat.h:223:13: note: ‘hold’ se declara aquí
+  223 |     uint8_t hold;     /* A74/A75: spit charged glob/lob; roar set B bellow in stride; ignored by other moves */
+      |             ^~~~
+tests/test_combat.c: En la función ‘geometry_and_setup’:
+tests/test_combat.c:555:23: warning: faltan llaves alrededor del inicializador [-Wmissing-braces]
+  555 |         s.c[i].prof = (CpCombatProfile){255,255,255,255,255, -5, -1, 100, 0, 0};
+      |                       ^
+      |                                                                              {}
+tests/test_combat.c:555:9: warning: falta el inicializador para el campo ‘carnivore’ de ‘CpCombatProfile’ [-Wmissing-field-initializers]
+  555 |         s.c[i].prof = (CpCombatProfile){255,255,255,255,255, -5, -1, 100, 0, 0};
+      |         ^
+core/include/cpore/combat.h:153:13: note: ‘carnivore’ se declara aquí
+  153 |     uint8_t carnivore; /* derived from genome mouths, not host diet */
+      |             ^~~~~~~~~
+tests/test_combat.c: En la función ‘directional_movement’:
+tests/test_combat.c:634:9: warning: falta el inicializador para el campo ‘hold’ de ‘CpCombatAction’ [-Wmissing-field-initializers]
+  634 |         CpCombatAction a = {CB_V_MOVE, 0, -1, (int8_t)dir, 0, 0 };
+      |         ^~~~~~~~~~~~~~
+core/include/cpore/combat.h:223:13: note: ‘hold’ se declara aquí
+  223 |     uint8_t hold;     /* A74/A75: spit charged glob/lob; roar set B bellow in stride; ignored by other moves */
+      |             ^~~~
+tests/test_combat.c:655:5: warning: falta el inicializador para el campo ‘hold’ de ‘CpCombatAction’ [-Wmissing-field-initializers]
+  655 |     CpCombatAction a = {CB_V_MOVE, 0, -1, 0, 0, 0 };
+      |     ^~~~~~~~~~~~~~
+core/include/cpore/combat.h:223:13: note: ‘hold’ se declara aquí
+  223 |     uint8_t hold;     /* A74/A75: spit charged glob/lob; roar set B bellow in stride; ignored by other moves */
+      |             ^~~~
+tests/test_combat.c: En la función ‘galloping_peck’:
+tests/test_combat.c:827:11: warning: variable ‘hp1’ sin usar [-Wunused-variable]
+  827 |     float hp1 = w.c[1].hp;
+      |           ^~~
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off -Iapps tests/test_combat_tourney.c build/apps/combat_bots.o build/libcpore.a -o build/combat_tourney_test -lm
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off -Iapps tests/combat_golden.c build/apps/combat_bots.o build/libcpore.a -o build/combat_golden -lm
+tests/combat_golden.c: En la función ‘main’:
+tests/combat_golden.c:67:13: warning: falta el inicializador para el campo ‘hold’ de ‘CpCombatAction’ [-Wmissing-field-initializers]
+   67 |             log_entries[n++] = (CpCombatLogEntry){tick, (uint8_t)id, {(uint8_t)verb, (int8_t)move, (int8_t)target, (int8_t)dir, 0, 0}};
+      |             ^~~~~~~~~~~
+In file included from apps/combat_bots.h:8,
+                 from tests/combat_golden.c:3:
+core/include/cpore/combat.h:223:13: note: ‘hold’ se declara aquí
+  223 |     uint8_t hold;     /* A74/A75: spit charged glob/lob; roar set B bellow in stride; ignored by other moves */
+      |             ^~~~
+cc -shared -o build/libcpore.so build/core/src/aqua.o build/core/src/aqua_env.o build/core/src/aqua_genome.o build/core/src/civ.o build/core/src/civ_env.o build/core/src/climate.o build/core/src/codex.o build/core/src/combat.o build/core/src/creature_types.o build/core/src/env.o build/core/src/flora_place.o build/core/src/genome.o build/core/src/genome_codec.o build/core/src/island_desc.o build/core/src/land.o build/core/src/land_env.o build/core/src/land_genome.o build/core/src/launch.o build/core/src/lineage.o build/core/src/lineage_world.o build/core/src/policy.o build/core/src/rng.o build/core/src/senses.o build/core/src/space.o build/core/src/space_env.o build/core/src/stage_dig.o build/core/src/stage_fight.o build/core/src/stage_genome.o build/core/src/stage_nest.o build/core/src/stage_pack.o build/core/src/stage_parts.o build/core/src/stage_recipes.o build/core/src/stage_secrets.o build/core/src/stage_social.o build/core/src/stage_song.o build/core/src/stage_world.o build/core/src/steer.o build/core/src/terrain.o build/core/src/tribe.o build/core/src/vec.o build/core/src/world.o build/apps/combat_bots.o -lm
+core: libc + libm only
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off -O2 tests/test_nav.c build/libcpore.a -o build/nav_test -lm
+In file included from tests/test_nav.c:7:
+tests/island_gen.h: En la función ‘island_field_ex’:
+tests/island_gen.h:80:5: warning: falta el inicializador para el campo ‘cover’ de ‘CpStageField’ [-Wmissing-field-initializers]
+   80 |     CpStageField f = {p->n, p->size_m, p->size_m / (float)p->n, p->size_m * .5f, t->height, level, 0};
+      |     ^~~~~~~~~~~~
+In file included from tests/test_nav.c:5:
+core/include/cpore/world.h:244:20: note: ‘cover’ se declara aquí
+  244 |     const uint8_t *cover;            /* n*n undergrowth 0..255 at the field's resolution; 0 ONLY on a game trail (off the trails it is at least 1) */
+      |                    ^~~~~
+tests/test_nav.c: En la función ‘forest_cases’:
+tests/test_nav.c:119:10: warning: se define la variable ‘total_ticks’ pero no se usa [-Wunused-but-set-variable=]
+  119 |     long total_ticks=0;
+      |          ^~~~~~~~~~~
+tests/island_gen.h: En el nivel principal:
+tests/island_gen.h:115:13: warning: se define ‘island_nest_of’ pero no se usa [-Wunused-function]
+  115 | static void island_nest_of(const CpStageField *f,float *nx,float *nz){
+      |             ^~~~~~~~~~~~~~
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_steer.c build/libcpore.a -o build/steer_test -lm
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_routes.c build/libcpore.a -o build/routes_test -lm
+In file included from tests/test_routes.c:7:
+tests/island_gen.h: En la función ‘island_field_ex’:
+tests/island_gen.h:80:5: warning: falta el inicializador para el campo ‘cover’ de ‘CpStageField’ [-Wmissing-field-initializers]
+   80 |     CpStageField f = {p->n, p->size_m, p->size_m / (float)p->n, p->size_m * .5f, t->height, level, 0};
+      |     ^~~~~~~~~~~~
+In file included from tests/test_routes.c:4:
+core/include/cpore/world.h:244:20: note: ‘cover’ se declara aquí
+  244 |     const uint8_t *cover;            /* n*n undergrowth 0..255 at the field's resolution; 0 ONLY on a game trail (off the trails it is at least 1) */
+      |                    ^~~~~
+tests/test_routes.c: En la función ‘reset’:
+tests/test_routes.c:28:14: warning: faltan llaves alrededor del inicializador [-Wmissing-braces]
+   28 |     s.player=(CpCombatProfile){2,4,0,0,0,100,100,4,(uint16_t)radius,0};
+      |              ^
+      |                                                                     {}
+tests/test_routes.c:28:5: warning: falta el inicializador para el campo ‘carnivore’ de ‘CpCombatProfile’ [-Wmissing-field-initializers]
+   28 |     s.player=(CpCombatProfile){2,4,0,0,0,100,100,4,(uint16_t)radius,0};
+      |     ^
+In file included from core/include/cpore/world.h:4:
+core/include/cpore/combat.h:153:13: note: ‘carnivore’ se declara aquí
+  153 |     uint8_t carnivore; /* derived from genome mouths, not host diet */
+      |             ^~~~~~~~~
+tests/island_gen.h: En el nivel principal:
+tests/island_gen.h:115:13: warning: se define ‘island_nest_of’ pero no se usa [-Wunused-function]
+  115 | static void island_nest_of(const CpStageField *f,float *nx,float *nz){
+      |             ^~~~~~~~~~~~~~
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_species_id.c build/libcpore.a -o build/species_id_test -lm
+./build/species_id_test
+PASS species-id
+gcc -O1 -g -std=c99 -fsanitize=undefined,address -fno-sanitize-recover=all -Icore/include -D_POSIX_C_SOURCE=200809L -ffp-contract=off tests/test_species_id.c apps/combat_bots.c core/src/aqua.c core/src/aqua_env.c core/src/aqua_genome.c core/src/civ.c core/src/civ_env.c core/src/climate.c core/src/codex.c core/src/combat.c core/src/creature_types.c core/src/env.c core/src/flora_place.c core/src/genome.c core/src/genome_codec.c core/src/island_desc.c core/src/land.c core/src/land_env.c core/src/land_genome.c core/src/launch.c core/src/lineage.c core/src/lineage_world.c core/src/policy.c core/src/rng.c core/src/senses.c core/src/space.c core/src/space_env.c core/src/stage_dig.c core/src/stage_fight.c core/src/stage_genome.c core/src/stage_nest.c core/src/stage_pack.c core/src/stage_parts.c core/src/stage_recipes.c core/src/stage_secrets.c core/src/stage_social.c core/src/stage_song.c core/src/stage_world.c core/src/steer.c core/src/terrain.c core/src/tribe.c core/src/vec.c core/src/world.c -o build/species_id_san -lm && nice -n 10 ./build/species_id_san
+PASS species-id
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_secrets.c build/libcpore.a -o build/secrets_test -lm
+In file included from tests/test_secrets.c:6:
+tests/island_gen.h: En la función ‘island_field_ex’:
+tests/island_gen.h:80:5: warning: falta el inicializador para el campo ‘cover’ de ‘CpStageField’ [-Wmissing-field-initializers]
+   80 |     CpStageField f = {p->n, p->size_m, p->size_m / (float)p->n, p->size_m * .5f, t->height, level, 0};
+      |     ^~~~~~~~~~~~
+In file included from tests/test_secrets.c:4:
+core/include/cpore/world.h:244:20: note: ‘cover’ se declara aquí
+  244 |     const uint8_t *cover;            /* n*n undergrowth 0..255 at the field's resolution; 0 ONLY on a game trail (off the trails it is at least 1) */
+      |                    ^~~~~
+tests/test_secrets.c: En la función ‘setup’:
+tests/test_secrets.c:29:15: warning: faltan llaves alrededor del inicializador [-Wmissing-braces]
+   29 |     s->player=(CpCombatProfile){2,4,0,0,0,100,100,4,(uint16_t)radius,0};
+      |               ^
+      |                                                                      {}
+tests/test_secrets.c:29:5: warning: falta el inicializador para el campo ‘carnivore’ de ‘CpCombatProfile’ [-Wmissing-field-initializers]
+   29 |     s->player=(CpCombatProfile){2,4,0,0,0,100,100,4,(uint16_t)radius,0};
+      |     ^
+In file included from core/include/cpore/world.h:4:
+core/include/cpore/combat.h:153:13: note: ‘carnivore’ se declara aquí
+  153 |     uint8_t carnivore; /* derived from genome mouths, not host diet */
+      |             ^~~~~~~~~
+nice -n 10 ./build/secrets_test flat
+PASS secrets: eight species, with their daily rhythm
+PASS secrets: daylight curve and start clock
+PASS secrets: by day the nocturnal creature sleeps: hidden, untargetable, motionless
+PASS secrets: a nocturnal creature can be befriended in the dark
+  sing gain: dark 18, dusk 12
+PASS secrets: befriending bonus in the dark is +50% on trust gain
+PASS secrets: Babosa hunkers in the noon light and moves at night
+PASS secrets: Acechalunas counts as a species for the ally loop (Q43)
+PASS secrets: original species unchanged
+PASS secrets: secrets off: nothing placed, ground untouched
+  seed 1 shard 0 at (44.0, 118.9), 44 m from the nest
+  seed 1 shard 1 at (118.9, 168.7), 130 m from the nest
+  seed 1 shard 2 at (218.6, 218.6), 242 m from the nest
+  seed 1 shard 3 at (280.9, 393.2), 395 m from the nest
+  seed 1 shard 4 at (393.2, 505.4), 554 m from the nest
+  seed 1 crater end (393, 505), scale 40%
+PASS secrets: five shards placed, ordered outward along one ray, deterministic
+  seed 1: all five shards walked to in 502 ticks (default 4-leg body)
+PASS secrets: all five shards reachable on foot, collected once, story + DNA events
+PASS secrets: a shard cannot be collected from afar
+PASS secrets: found shards survive snapshot/restore; the run stays in step
+  seed 1: cave floor 85.0, mouth (-362.0,-91.1) chamber (-374.4,-111.7), walked in 35 ticks
+PASS secrets: hidden cave: the chamber is walkable by the real planner, entered once, its fossil can be inspected
+PASS secrets: cave walls block
+PASS secrets: cave-only mode: chamber walkable, no shards
+PASS secrets: hash covers secrets only when enabled
+PASS secrets: secrets off: nothing placed, ground untouched
+  seed 7 shard 0 at (131.3, 131.3), 94 m from the nest
+  seed 7 shard 1 at (305.9, 243.5), 287 m from the nest
+  seed 7 shard 2 at (492.9, 430.6), 551 m from the nest
+  seed 7 shard 3 at (842.0, 368.2), 809 m from the nest
+  seed 7 shard 4 at (1166.2, 530.3), 1171 m from the nest
+  seed 7 crater end (1166, 530), scale 85%
+PASS secrets: five shards placed, ordered outward along one ray, deterministic
+  seed 7: all five shards walked to in 1170 ticks (default 4-leg body)
+PASS secrets: all five shards reachable on foot, collected once, story + DNA events
+PASS secrets: a shard cannot be collected from afar
+PASS secrets: found shards survive snapshot/restore; the run stays in step
+  seed 7: cave floor 104.6, mouth (-398.4,-112.0) chamber (-396.3,-135.9), walked in 37 ticks
+PASS secrets: hidden cave: the chamber is walkable by the real planner, entered once, its fossil can be inspected
+PASS secrets: cave walls block
+PASS secrets: cave-only mode: chamber walkable, no shards
+PASS secrets: hash covers secrets only when enabled
+PASS secrets: secrets off: nothing placed, ground untouched
+  seed 42 shard 0 at (6.6, 206.1), 91 m from the nest
+  seed 42 shard 1 at (231.1, 343.3), 325 m from the nest
+  seed 42 shard 2 at (455.5, 580.2), 651 m from the nest
+  seed 42 shard 3 at (916.8, 492.9), 992 m from the nest
+  seed 42 shard 4 at (1253.5, 667.5), 1370 m from the nest
+  seed 42 crater end (1254, 667), scale 100%
+PASS secrets: five shards placed, ordered outward along one ray, deterministic
+  seed 42: all five shards walked to in 1364 ticks (default 4-leg body)
+PASS secrets: all five shards reachable on foot, collected once, story + DNA events
+PASS secrets: a shard cannot be collected from afar
+PASS secrets: found shards survive snapshot/restore; the run stays in step
+  seed 42: cave floor 100.2, mouth (-388.0,-158.9) chamber (-401.4,-178.8), walked in 33 ticks
+PASS secrets: hidden cave: the chamber is walkable by the real planner, entered once, its fossil can be inspected
+PASS secrets: cave walls block
+PASS secrets: cave-only mode: chamber walkable, no shards
+PASS secrets: hash covers secrets only when enabled
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_first_quest.c build/libcpore.a -o build/first_quest_test -lm
+In file included from tests/test_first_quest.c:6:
+tests/island_gen.h: En la función ‘island_field_ex’:
+tests/island_gen.h:80:5: warning: falta el inicializador para el campo ‘cover’ de ‘CpStageField’ [-Wmissing-field-initializers]
+   80 |     CpStageField f = {p->n, p->size_m, p->size_m / (float)p->n, p->size_m * .5f, t->height, level, 0};
+      |     ^~~~~~~~~~~~
+In file included from tests/test_first_quest.c:4:
+core/include/cpore/world.h:244:20: note: ‘cover’ se declara aquí
+  244 |     const uint8_t *cover;            /* n*n undergrowth 0..255 at the field's resolution; 0 ONLY on a game trail (off the trails it is at least 1) */
+      |                    ^~~~~
+tests/test_first_quest.c: En la función ‘setup’:
+tests/test_first_quest.c:32:15: warning: faltan llaves alrededor del inicializador [-Wmissing-braces]
+   32 |     s->player=(CpCombatProfile){2,4,0,0,0,100,100,4,300,0};
+      |               ^
+      |                                                         {}
+tests/test_first_quest.c:32:5: warning: falta el inicializador para el campo ‘carnivore’ de ‘CpCombatProfile’ [-Wmissing-field-initializers]
+   32 |     s->player=(CpCombatProfile){2,4,0,0,0,100,100,4,300,0};
+      |     ^
+In file included from core/include/cpore/world.h:4:
+core/include/cpore/combat.h:153:13: note: ‘carnivore’ se declara aquí
+  153 |     uint8_t carnivore; /* derived from genome mouths, not host diet */
+      |             ^~~~~~~~~
+nice -n 10 ./build/first_quest_test flat
+PASS first-quest: the fire gland is a part that adds the flamethrower to the loadout
+  flame: hit left 395.2 hp, burned 78 ticks, ended 351.1 hp
+PASS first-quest: the flamethrower: cone, burn over time, event, cooldown, deterministic
+first-quest (flat): 140 checks
+  seed 1: wing bed at (27.6, 142.6), 39 m from the nest, 3 bed(s) in all
+PASS first-quest: wing bed placed near the start, soft, walkable, deterministic
+  seed 1: walked 41 ticks, dug in 20 ticks
+PASS first-quest: the wing bed is walked to, dug in 2 s, and gives wing_vane + fire_gland + DNA
+PASS first-quest: water refuses; steep and hard ground dig slowly (5 s, 3.5 s); tiredness and interruption cancel the dig
+  seed 1: 40 spots dug: 1 grubs, 4 pebbles, 35 nothing
+PASS first-quest: ordinary soil finds, hash, snapshot mid-dig, replay and observation
+first-quest (seed 1): 92 checks
+  seed 7: wing bed at (132.6, 42.1), 31 m from the nest, 3 bed(s) in all
+PASS first-quest: wing bed placed near the start, soft, walkable, deterministic
+  seed 7: walked 40 ticks, dug in 20 ticks
+PASS first-quest: the wing bed is walked to, dug in 2 s, and gives wing_vane + fire_gland + DNA
+PASS first-quest: water refuses; steep and hard ground dig slowly (5 s, 3.5 s); tiredness and interruption cancel the dig
+  seed 7: 40 spots dug: 3 grubs, 7 pebbles, 30 nothing
+PASS first-quest: ordinary soil finds, hash, snapshot mid-dig, replay and observation
+first-quest (seed 7): 92 checks
+  seed 42: wing bed at (-32.5, 82.5), 46 m from the nest, 3 bed(s) in all
+PASS first-quest: wing bed placed near the start, soft, walkable, deterministic
+  seed 42: walked 51 ticks, dug in 20 ticks
+PASS first-quest: the wing bed is walked to, dug in 2 s, and gives wing_vane + fire_gland + DNA
+PASS first-quest: water refuses; steep and hard ground dig slowly (5 s, 3.5 s); tiredness and interruption cancel the dig
+  seed 42: 40 spots dug: 4 grubs, 3 pebbles, 33 nothing
+PASS first-quest: ordinary soil finds, hash, snapshot mid-dig, replay and observation
+first-quest (seed 42): 92 checks
+gcc -O1 -std=c99 -Wall -Wextra -fno-fast-math -ffp-contract=off -Icore/include -Itests -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -fsanitize=undefined -fno-sanitize-recover=undefined tests/test_senses.c core/src/senses.c -o build/senses/t_ubsan -lm
+nice -n 10 ./build/senses/t_ubsan
+vectors: 935 rows
+plan numbers: ok
+properties: ok
+fuzz: 1000000 calls
+hash senses=f6b8b068cb33e343
+973122 checks, 0 failures
+senses hash gcc -O0: hash senses=f6b8b068cb33e343
+senses hash gcc -O2: hash senses=f6b8b068cb33e343
+senses hash gcc -m32: hash senses=f6b8b068cb33e343
+senses hash: clang not installed, skipped
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_pack.c build/libcpore.a -o build/pack_test -lm
+nice -n 10 ./build/pack_test
+PASS pack: FL7 family, AL-3 evolve, recruit/disband, death and snapshot replay
+PASS pack: a new world has three free slots and an unhashed pack
+PASS pack: bonds fill the slots oldest first; the fourth stays bonded and outside
+PASS pack: the pack is in the state JSON
+PASS pack: snapshot 21 restores the pack and the run continues identically; 17-20 are refused
+PASS pack: attacking a bonded creature breaks the bond and frees its slot
+PASS pack: a freed slot is reused; a creature joins the pack once
+PASS pack: a dead companion leaves the pack
+PASS pack: evolving empties the pack and keeps the bonds
+PASS pack: a companion keeps within the band while the player walks and settles when it stops
+PASS pack: it waits while the player stands
+PASS pack: far behind it runs, then settles inside the band
+PASS pack: beyond 60 m it roams home; the player within 30 m brings it back
+PASS pack: a companion never stands in the player's way (1.5 body radii)
+PASS pack: two companions do not stall against each other
+PASS pack: a following pack is deterministic
+PASS pack: a companion beyond a wall plans a route through the gap and arrives
+PASS pack: cp_combat_add makes the world a reset with one more fighter would
+PASS pack: a full world refuses a fighter; a random-placement spawn is refused
+PASS pack: no friendly fire in combat; cp_combat_remove retires a fighter without a kill
+PASS pack: no body passes through another, the player and its own team included
+PASS pack: a friend within 25 m joins at its own position, on the player's team, with a world id
+PASS pack: 24 m joins by running in and entering the arena later; 26 m does not join at the start
+PASS pack: under 30 % hp does not join, a timid friend runs from the fight, kin of the target stays out of a fight the player starts on it
+PASS pack: attacking a bonded creature breaks its bond, frees its slot, and no companion helps
+PASS pack: hit events carry world ids, team 0 hits only the wild one, hp persists in the stage
+PASS pack: a snapshot in the middle of a two-companion fight continues bit for bit
+PASS pack: each companion has its own bot stream; the world's streams are not drawn from
+PASS pack: the wild attacks the friend that is nearer to it
+PASS pack: the wild picks its target by threat and nearness, with a margin before it switches
+PASS pack: a friend on top of the player joins without pushing it
+PASS pack: a pack fight is deterministic
+PASS pack: when the wild one dies the friends follow again; one kill, one reward, to the player
+PASS pack: under 30 % hp it retreats at a run and does not rejoin; its wounds stay
+PASS pack: when the wild one flees the friends let it go
+PASS pack: a companion can die: remains, free slot, event
+PASS pack: when the player dies the friends flee home
+PASS pack: a wild creature that starts on the player is fought by the player and its friends
+PASS pack: a fight the player starts on another species is joined
+balance (hp x1.000 Garfio, 200 seeds): starter alone 45.5 %, with one equal friend 79.0 %, idle player + friend 0.0 %, idle alone 0.0 %
+skill (Garfio, alone, 200 seeds): bot that bites on every order and never dodges 45.5 %, bot that dodges 250 ms after the first sign and bites in the recovery 96.0 %; largest foe bite 26.2 % of the starter's health (mean of the per-fight largest 25.0 %)
+skill (Espinodo, alone, 200 seeds): bot that bites on every order and never dodges 0.0 %, bot that dodges 250 ms after the first sign and bites in the recovery 0.0 %; largest foe bite 0.0 % of the starter's health (mean of the per-fight largest 0.0 %)
+PASS pack: balance: a fight won half the time alone is won 70 to 80 % with one equal friend; friends alone win at most 60 %
+cost: 3.81 us per tick in a 1v1 fight, 6.60 us with 3 companions fighting (x1.73); best of 40 runs of 100 ticks, alternating, the same four creatures in both worlds
+PASS pack: a fight with 3 companions costs at most 2x a 1v1 tick
+fuzz: 10000 ticks, 8 bonds, 25 kills, 0 teleports, 16 fights, 85 restores, up to 4 fighters, 0 companions in the pack at the end
+PASS pack: 10 000 ticks of random bonds, deaths, flights, saves and restores: invariants hold, restored runs hash equal
+pack: all passed
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_multifight.c build/libcpore.a -o build/multifight_test -lm
+tests/test_multifight.c:43:12: warning: se define ‘until_end’ pero no se usa [-Wunused-function]
+   43 | static int until_end(CpStageWorld *x,int max){
+      |            ^~~~~~~~~
+nice -n 10 ./build/multifight_test
+  roster: max_f 4 joins 4 max_q 3
+PASS multifight: up to 4 foes fight at once, the delay holds back the joiners, the rest wait in the ring
+PASS multifight: the roster is cleared when the fight ends
+  nest: most foes at once 4, most waiting 1
+PASS multifight: a nest's members join as one group, up to the cap, the remaining defenders wait in the ring
+  pile-on: 0 of 2474 ticks over 2; spacing breaks 0
+PASS multifight: at most 2 wind-ups on the player on 99 % of ticks, never two within 0.4 s
+PASS multifight: the LOCK order moves the lock to the next foe; slot 1 follows it
+PASS multifight: an order on another foe of the fight moves the lock there
+PASS multifight: an attack held towards a foe within 30 degrees in the strike band retargets the lock
+  end: active -1 outcome 1 tick 201 fighting 0 hp 98972
+  kills 1, handovers 1, left events 3
+PASS multifight: the lock hands over when the locked foe dies; every kill is booked once
+  routed=1 gone=1 left_events=1
+PASS multifight: losing the leader breaks the hurt foes; the rest fight on
+PASS multifight: the fight ends in a victory
+PASS multifight: one foe with multi on is trace-identical to multi off (positions, hp, speeds)
+PASS multifight: with a companion too
+  max combat slots 8
+PASS multifight: the player, 3 friends and 4 foes share the 8 combat slots
+PASS multifight: snapshot and restore through a 5-foe fight give equal hashes
+PASS multifight: two runs of the same fight agree on every tick
+  COST fighters=2: mean 3.41 us per stage tick, p95 3.8 us, worst 7.0 us (4092 ticks)
+  COST fighters=4: mean 6.88 us per stage tick, p95 7.7 us, worst 20.0 us (4092 ticks)
+  COST fighters=6: mean 9.80 us per stage tick, p95 10.7 us, worst 54.5 us (4092 ticks)
+  COST fighters=8: mean 12.89 us per stage tick, p95 14.0 us, worst 17.2 us (4092 ticks)
+PASS multifight: the stage tick with 8 fighters stays under 50 us mean
+test_multifight: all passed
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_pointer.c build/libcpore.a -o build/pointer_test -lm
+tests/test_pointer.c: En la función ‘dash_sea’:
+tests/test_pointer.c:495:5: warning: falta el inicializador para el campo ‘cover’ de ‘CpStageField’ [-Wmissing-field-initializers]
+  495 |     fld=(CpStageField){N,N*4.f,4.f,N*4.f/2,h,NULL,0x9e3779b97f4a7c15ULL};
+      |     ^~~
+In file included from tests/test_pointer.c:5:
+core/include/cpore/world.h:244:20: note: ‘cover’ se declara aquí
+  244 |     const uint8_t *cover;            /* n*n undergrowth 0..255 at the field's resolution; 0 ONLY on a game trail (off the trails it is at least 1) */
+      |                    ^~~~~
+tests/test_pointer.c: En la función ‘knockback_sea’:
+tests/test_pointer.c:699:5: warning: falta el inicializador para el campo ‘cover’ de ‘CpStageField’ [-Wmissing-field-initializers]
+  699 |     fld=(CpStageField){N,N*4.f,4.f,N*4.f/2,h,NULL,0x9e3779b97f4a7c15ULL};
+      |     ^~~
+core/include/cpore/world.h:244:20: note: ‘cover’ se declara aquí
+  244 |     const uint8_t *cover;            /* n*n undergrowth 0..255 at the field's resolution; 0 ONLY on a game trail (off the trails it is at least 1) */
+      |                    ^~~~~
+nice -n 10 ./build/pointer_test
+  heading away, pointer 0: moved 0.63 m in 10 ticks (first tick -0.000 m, run 5.82 m/s = 0.582 m/tick), gap now 1.76
+  heading away, pointer 1: moved 8.43 m in 10 ticks (first tick 0.582 m, run 5.82 m/s = 0.582 m/tick), gap now 6.89
+PASS pointer: pointer on: a heading straight away moves the player at run speed from tick 1; off: the old stand-still
+  Garfio: foe ctx_on 0, foe prof.speed 5.82 m/s, chase speed 5.82; player run 5.82, sprint 8.72, escape 8.72 (1.1 x chase, floor sprint)
+    5 s of heading away: gap 7.76 -> 28.12 m, slowest player/chase ratio outside reach 1.500, foe's top speed outside an attack 5.82 m/s
+  Espinodo: foe ctx_on 0, foe prof.speed 5.82 m/s, chase speed 5.82; player run 5.82, sprint 8.72, escape 8.72 (1.1 x chase, floor sprint)
+    5 s of heading away: gap 7.76 -> 28.12 m, slowest player/chase ratio outside reach 1.500, foe's top speed outside an attack 5.82 m/s
+  raider scout: foe ctx_on 0, foe prof.speed 4.87 m/s, chase speed 4.87; player run 5.82, sprint 8.72, escape 8.72 (1.1 x chase, floor sprint)
+    5 s of heading away: gap 7.94 -> 31.22 m, slowest player/chase ratio outside reach 1.793, foe's top speed outside an attack 331.16 m/s
+  raider: foe ctx_on 0, foe prof.speed 5.82 m/s, chase speed 5.82; player run 5.82, sprint 8.72, escape 8.72 (1.1 x chase, floor sprint)
+    5 s of heading away: gap 7.76 -> 28.12 m, slowest player/chase ratio outside reach 1.500, foe's top speed outside an attack 5.82 m/s
+  raider guard: foe ctx_on 0, foe prof.speed 6.88 m/s, chase speed 6.88; player run 5.82, sprint 8.72, escape 8.72 (1.1 x chase, floor sprint)
+    5 s of heading away: gap 7.52 -> 23.61 m, slowest player/chase ratio outside reach 1.268, foe's top speed outside an attack 6.88 m/s
+PASS pointer: outside reach the player runs at 1.1 x the chaser's speed or more (Garfio, Espinodo, raider) and the gap grows over 5 s
+  auto-bite: 10 bites in 10 s, gaps of exactly 8 ticks 0 of 9, shortest gap 9, gaps explained by the time the knocked-back target spent out of reach (+3 to close and wind up) 9
+PASS pointer: one attack order with the repeat flag bites every 8 ticks for 10 s while the target is in reach
+PASS pointer: a move order suspends the auto-bite and keeps the target
+  after the move: gap 9.54 -> 0.51, 6 new bites in 6 s
+PASS pointer: biting resumes when the move ends: the player closes in by itself
+  lock switch: kept target 1 -> 2; player hits after the switch: 6 on the new foe, 0 on the old
+PASS pointer: a lock on a second foe moves the kept target and the bites follow it
+  heavy bite (damage, recovery ticks): L0 10.376 x1.000 3  L1 12.106 x1.167 3  L2 13.835 x1.333 4  L3 15.565 x1.500 4  L4 17.294 x1.667 4  L5 19.024 x1.833 5  L6 20.753 x2.000 5  
+PASS pointer: heavy bite: damage x1 / x1.5 / x2 and recovery 3 / 4 / 5 ticks at levels 0 / 3 / 6, linear between; the stage carries the level in dir
+PASS pointer: verb 25 is refused with dash_reserved without the pointer flag or outside a fight (kept name: the code now means 'the dash needs pointer mode and a fight'); events 42 and 43 never fire with the flag off
+  replay: pointer on, 700 ticks, 700 in a fight, final hash ed02281f8b28dae9, identical twice and stepped by hand
+PASS pointer: pointer on: the same input log gives the same hash twice (cp_stage_replay)
+PASS pointer: pointer on: a snapshot taken mid-fight restores and replays to the same hashes (snapshot 25)
+PASS pointer: pointer off: every pointer field stays zero through the same orders
+  dash level 0: 2 ticks, 5.000 m (expected 2 ticks, 5.00 m), then phase 0
+  dash level 1: 2 ticks, 5.500 m (expected 2 ticks, 5.50 m), then phase 0
+  dash level 2: 2 ticks, 6.000 m (expected 2 ticks, 6.00 m), then phase 0
+  dash level 3: 3 ticks, 6.500 m (expected 3 ticks, 6.50 m), then phase 0
+  dash level 4: 3 ticks, 7.000 m (expected 3 ticks, 7.00 m), then phase 0
+  dash level 5: 3 ticks, 7.500 m (expected 3 ticks, 7.50 m), then phase 0
+  dash level 6: 3 ticks, 8.000 m (expected 3 ticks, 8.00 m), then phase 0
+PASS pointer: dash: level 0 / 3 / 6 (and between) cover 5 / 6.5 / 8 m in 2 / 3 / 3 active ticks, damage 12 / 15 / 18, within 5 %
+  dash through foes: hits A 1 B 1 C(beside) 0 D(behind) 0, hp A 982.0 B 982.0 C 1000.0 D 1000.0, closest to A 0.17 (touching at 1.20), player ends at x=18.701
+PASS pointer: dash: passes through bodies, hits each crossed foe once (12 / 18 damage), spares a foe beside the path, and ends outside every body (pushed on along the dash)
+  bite on dash tick 1: player lost 0.00 hp, foe's bite spent and recovering 1
+  bite on dash tick 2: player lost 0.00 hp, foe's bite spent and recovering 1
+  bite on dash tick 3: player lost 14.01 hp, foe's bite spent and recovering 1
+PASS pointer: dash: a bite whose active tick falls in the dash's first 2 ticks does no damage (the foe still recovers), the same bite on tick 3 does
+  stage dash level 0: 2 ticks, 5.000 m (expected 2, 5.00 m), invulnerable left per tick 1 0 0, charges 1 refill 13
+  stage dash level 3: 3 ticks, 6.500 m (expected 3, 6.50 m), invulnerable left per tick 1 0 0, charges 1 refill 12
+  stage dash level 6: 3 ticks, 8.000 m (expected 3, 8.00 m), invulnerable left per tick 1 0 0, charges 1 refill 12
+  stage dash through the foe: 1 dash hit event(s) of 18, 0 bites, foe hp 100000.0 -> 99982.0
+PASS pointer: dash: verb 25 moves the player along the heading, 5 / 6.5 / 8 m in 2 / 3 / 3 ticks, hx hz = the HEADING encoding, dir = level 0..6; the standing order stays; one dash event per crossed foe; text form 'dash hx hz [level]'
+  charges by tick: t0 2, t3 0, t15 0, t16 1, t31 1, t32 2, t39 2 (refill clock at t16: 16)
+PASS pointer: dash: 2 charges, the third refused (no state change) until 16 ticks after the first, both back after 32; refused while stunned or staggered or already dashing
+  dash and the auto-bite: 1 bites before, dash ticks 3 (bites started inside: 0), 6 bites started in the next 77 ticks on the kept target 1
+PASS pointer: dash: refused in a bite's wind-up, cancels a bite's recovery; the auto-bite pauses for the dash and resumes on the kept target
+  dash toward the sea: from x=-6.04 a level 6 dash (8 m) ended at x=-1.83 (moved 4.21 m, ground 2.71), blocked reason 0, dashing 0
+PASS pointer: dash: toward the sea it stops at the last walkable point, on land, and ends
+  dash replay: 400 ticks, 12 dash ticks, snapshot at tick 40 (dash tick 1 done), final hash cb28f2633da86fbc, identical twice and by hand
+PASS pointer: dash: the same input log (with verb 25) gives the same hash twice
+PASS pointer: dash: a snapshot taken in the middle of a dash restores and replays to the same hashes (no snapshot change)
+  seed 1: wedge at tick 42, event 42 at 56 (1 times), open 12, foe phase 3 move -1 plen 5 after it
+  seed 2: wedge at tick 50, event 42 at 64 (1 times), open 12, foe phase 3 move -1 plen 5 after it
+  seed 3: wedge at tick 40, event 42 at 54 (1 times), open 12, foe phase 3 move -1 plen 5 after it
+PASS pointer: opening: the player inside the wedge at wind-up start who walks out (or dashes out) opens the foe 12 ticks and staggers it 5 once; one who stays gets none
+PASS pointer: opening: a player who was never inside a wedge opens nobody
+  open 0: first hit took 11.938 hp at step 24, open_t now 0
+  open 1: first hit took 23.875 hp at step 24, open_t now 0
+PASS pointer: opening: the next player hit on an open foe does x2 and clears the opening
+PASS pointer: opening: untouched, the opening runs out after exactly 12 ticks
+  bite 0: wind-up kept, hit took 10.38 hp, knockback start 7.2 m/s
+  bite 1: wind-up kept, hit took 12.11 hp, knockback start 7.2 m/s
+  bite 2: wind-up kept, hit took 13.84 hp, knockback start 7.2 m/s
+  bite 3: wind-up cancelled, hit took 15.56 hp, knockback start 15.0 m/s
+  bite 4: wind-up cancelled, hit took 17.29 hp, knockback start 15.0 m/s
+  bite 5: wind-up cancelled, hit took 19.02 hp, knockback start 15.0 m/s
+  bite 6: wind-up cancelled, hit took 20.75 hp, knockback start 15.0 m/s
+  opening hit (level 0 on an open foe): cancelled, hit took 20.75 hp, knockback 15.0 m/s
+  level 3 dash: cancelled, hit took 15.00 hp, knockback 24.0 m/s
+PASS pointer: heavy hits interrupt: bites of level 0..2 leave a wind-up alone; levels 3..6, an opening hit and any dash hit cancel it and stagger the foe 5 ticks
+  light bite: the foe slid 1.20 m after the hit (want 1.2 +-10%)
+  heavy bite (level 3): the foe slid 2.50 m after the hit (want 2.5 +-10%)
+  heavy bite (level 6): the foe slid 2.50 m after the hit (want 2.5 +-10%)
+  dash: the foe slid 3.99 m after the hit (want 4.0 +-10%)
+PASS pointer: knockback: a light hit slides the foe 1.2 m, a heavy one 2.5 m, a dash 4.0 m (within 10 %), the A72 cap of 4.5 m/s lifted
+  knockback toward the sea: 8 foe hits, 3 ticks of knockback on the player, furthest east x=-1.37 (ground 1.89)
+PASS pointer: knockback: a body pushed toward the sea stays on walkable ground (the put-back), tick by tick
+  give-up: the count began at tick 0, the foe gave up at tick 39 after 40 counted ticks (0 ticks not counted: an attack or a hit in between), clock 20, event 43 x 1
+PASS pointer: give-up: a foe that runs after a runner out of its reach gives up on the 40th counted tick (clock 20, event 43 once)
+  during the clock: 0 foe attack ticks in 20 ticks with the player in reach; after it 25 in 40
+  the foe circles a standing player at gap 1.95 m (it holds the gap it has: the face-off movement drops a backward heading; beyond 6.0 m it holds still)
+PASS pointer: give-up: during the 20 ticks the foe does not attack (it circles at the gap it has, or holds beyond the circle gap), then it attacks again
+PASS pointer: give-up: a hit the foe lands, and a hit it takes, resets the chase count
+  a ring of six foes: the player is 3 m out of the ring after 9 ticks (0.9 s), 3.24 m east of the start
+  overlap with a foe: the player gave way 0.060 m, the other 0.540 m
+  overlap with a friend: the player gave way 0.300 m, the other 0.300 m
+PASS pointer: soft push: the player takes 0.1 of an overlap with a foe (the foe 0.9, friends 0.5 each); a player in a ring of six foes walks out within 3 s
+  reposition: 161 attack ends drew a clock; values 6..12 seen: 6:x25 7:x21 8:x31 9:x16 10:x20 11:x29 12:x19; shortest wait to the next attack 8 ticks, waits shorter than their clock 0
+PASS pointer: reposition: after an attack a foe waits 6..12 ticks (drawn from its bot's stream) before the next one while the player is within 4 m
+  level 6 bite on the foe in front: the foe behind was staggered (move -1 phase 3 plen 3); the player staggered 0
+  light bite on the foe in front: the foe behind was staggered (move -1 phase 3 plen 3); the player staggered 0
+PASS pointer: bump: a body knocked (>= 3 m/s) into another staggers it 3 ticks
+  runner vs Garfio: survived 18 of 20 seeds (18 fights ended as a flight, 2 deaths)
+  runner vs Espinodo: survived 19 of 20 seeds (19 fights ended as a flight, 1 deaths)
+  runner vs raider trio: survived 20 of 20 seeds (20 fights ended as a flight, 0 deaths)
+PASS pointer: runner: a scripted player that fights 6 s then runs survives the next 15 s against Garfio, Espinodo and a raider trio in at least 80 % of 20 seeds each
+  seed 1: snapshot at tick 111 with clocks (give-up/open/reposition/chase bits 9), replay identical to tick 500
+  seed 2: snapshot at tick 74 with clocks (give-up/open/reposition/chase bits 14), replay identical to tick 500
+  seed 3: snapshot at tick 37 with clocks (give-up/open/reposition/chase bits 6), replay identical to tick 500
+  seed 4: snapshot at tick 87 with clocks (give-up/open/reposition/chase bits 10), replay identical to tick 500
+  seed 5: snapshot at tick 118 with clocks (give-up/open/reposition/chase bits 9), replay identical to tick 500
+  seed 6: snapshot at tick 120 with clocks (give-up/open/reposition/chase bits 9), replay identical to tick 500
+PASS pointer: pointer-4: a snapshot taken while the give-up, opening, reposition or chase clocks run restores and replays to the same hashes
+  charging: 0 bites in 20 ticks while holding (in reach 1)
+  release: heavy bite began at tick 45, 5 bites in the next 60 ticks, foe hp 100000.0 -> 99945.1
+PASS pointer: charging: dir bit 4 pauses the auto-bite (kept target and repeat stay); the release bites heavy at once and the cadence resumes; a move order, a dash and a flee clear it; pointer off ignores it
+  follow the click, seed 1: friends landed 14 hits on the clicked foe 1 in 10 s
+  follow the click, seed 2: friends landed 15 hits on the clicked foe 1 in 10 s
+  follow the click, seed 3: friends landed 13 hits on the clicked foe 1 in 10 s
+  follow the click, seed 4: friends landed 11 hits on the clicked foe 1 in 10 s
+  follow the click, seed 5: friends landed 16 hits on the clicked foe 1 in 10 s
+  follow the click, seed 6: friends landed 13 hits on the clicked foe 1 in 10 s
+  follow the click, seed 7: friends landed 14 hits on the clicked foe 1 in 10 s
+  follow the click, seed 8: friends landed 14 hits on the clicked foe 1 in 10 s
+  follow the click: mean 13.8 hits in 10 s over 8 seeds, 8 of 8 seeds reached 10, fewest 11
+  switch: both friends ordered onto foe 2 after 0 ticks, first friend hit on it after 17 ticks (limit 20)
+PASS pointer: friends land >= 10 hits on the clicked foe in 10 s; a new kept target moves them within 2 s
+  spread: two friends on two different foes 500 of 500 ticks (100 %); a foe a friend is on within 2.5 m goes for that friend 777 of 925 friend-ticks (84 %)
+PASS pointer: with no kept target two friends are on two different foes >= 70 % of ticks, and the foes they are on within reach go for them (>= 70 %)
+  rest: friend at 72 of 300 hp rested, 51 ticks farther than 6 m from every foe (healed 1.5 hp a tick on 50 of 50, foes aimed at it on 0, hits on it 0), back in the fight at tick 53 with 150.0 hp
+PASS pointer: a friend under 25 % rests (not the permanent leave), heals 1.5 hp a tick while far from every foe, is not attacked while far, and bites again from 50 %
+PASS pointer: pointer off: friend_rest stays zero with friends fighting
+  seed 2: snapshot at tick 31 with a friend resting, replay identical to tick 700
+  seed 4: snapshot at tick 232 with a friend resting, replay identical to tick 700
+PASS pointer: pointer-6: a snapshot taken while a friend rests restores and replays to the same hashes
+  TABLE dashes raider trio (scout, raider, guard)   friends 0: win  15 %, fight 11.4 s mean over wins (9.4 s over all), player died 17 of 20 (9.0 s mean), friend damage share 0 %, friends dead 0
+  TABLE dashes raider trio (scout, raider, guard)   friends 1: win  80 %, fight 8.9 s mean over wins (8.3 s over all), player died  4 of 20 (6.2 s mean), friend damage share 30 %, friends dead 1
+  TABLE dashes raider trio (scout, raider, guard)   friends 2: win  90 %, fight 6.8 s mean over wins (6.8 s over all), player died  2 of 20 (6.8 s mean), friend damage share 52 %, friends dead 3
+  TABLE dashes first-loop raid (2 scouts, raider)   friends 0: win  45 %, fight 11.4 s mean over wins (9.0 s over all), player died 11 of 20 (6.9 s mean), friend damage share 0 %, friends dead 0
+  TABLE dashes first-loop raid (2 scouts, raider)   friends 1: win 100 %, fight 7.7 s mean over wins (7.7 s over all), player died  0 of 20 (0.0 s mean), friend damage share 32 %, friends dead 3
+  TABLE dashes first-loop raid (2 scouts, raider)   friends 2: win  90 %, fight 6.8 s mean over wins (6.8 s over all), player died  2 of 20 (7.2 s mean), friend damage share 53 %, friends dead 1
+  TABLE no dash raider trio (scout, raider, guard)   friends 0: win   5 %, fight 3.8 s mean over wins (4.6 s over all), player died 19 of 20 (4.6 s mean), friend damage share 0 %, friends dead 0
+  TABLE no dash raider trio (scout, raider, guard)   friends 1: win  55 %, fight 6.1 s mean over wins (5.5 s over all), player died  9 of 20 (4.7 s mean), friend damage share 13 %, friends dead 1
+  TABLE no dash raider trio (scout, raider, guard)   friends 2: win  55 %, fight 5.5 s mean over wins (5.3 s over all), player died  9 of 20 (5.1 s mean), friend damage share 36 %, friends dead 0
+  TABLE no dash first-loop raid (2 scouts, raider)   friends 0: win  20 %, fight 5.1 s mean over wins (4.7 s over all), player died 16 of 20 (4.5 s mean), friend damage share 0 %, friends dead 0
+  TABLE no dash first-loop raid (2 scouts, raider)   friends 1: win  55 %, fight 5.7 s mean over wins (4.9 s over all), player died  9 of 20 (4.0 s mean), friend damage share 13 %, friends dead 0
+  TABLE no dash first-loop raid (2 scouts, raider)   friends 2: win  75 %, fight 5.4 s mean over wins (5.0 s over all), player died  5 of 20 (3.8 s mean), friend damage share 29 %, friends dead 0
+PASS pointer: item 7 table printed (a measurement; the share of the trio with two friends is the brief's 30-50 % check, reported not tuned)
+  BOT careful egg scout alone        friends 0: win  95 %, time 6.5 s mean over wins (6.7 s over all), hp left 47 (mean over wins), died  1 of 20
+  BOT masher  egg scout alone        friends 0: win  80 %, time 4.0 s mean over wins (4.0 s over all), hp left 47 (mean over wins), died  4 of 20
+  BOT runner  egg scout alone        friends 0: escaped  80 %, time 4.0 s mean over escapes (4.0 s over all), hp left 47 (mean over escapes), died  4 of 20
+  BOT runner2s egg scout alone        friends 0: escaped 100 %, time 8.1 s mean over escapes (8.1 s over all), hp left 47 (mean over escapes), died  0 of 20
+  BOT careful raid (2 scouts+raider) friends 0: win  45 %, time 11.4 s mean over wins (9.0 s over all), hp left 32 (mean over wins), died 11 of 20
+  BOT masher  raid (2 scouts+raider) friends 0: win  20 %, time 5.1 s mean over wins (4.7 s over all), hp left 45 (mean over wins), died 16 of 20
+  BOT runner  raid (2 scouts+raider) friends 0: escaped  35 %, time 8.4 s mean over escapes (5.5 s over all), hp left 40 (mean over escapes), died 13 of 20
+  BOT runner2s raid (2 scouts+raider) friends 0: escaped 100 %, time 9.4 s mean over escapes (9.4 s over all), hp left 47 (mean over escapes), died  0 of 20
+  BOT careful raid (2 scouts+raider) friends 1: win 100 %, time 7.7 s mean over wins (7.7 s over all), hp left 81 (mean over wins), died  0 of 20
+  BOT masher  raid (2 scouts+raider) friends 1: win  55 %, time 5.7 s mean over wins (4.9 s over all), hp left 47 (mean over wins), died  9 of 20
+  BOT careful raid (2 scouts+raider) friends 2: win  90 %, time 6.8 s mean over wins (6.8 s over all), hp left 79 (mean over wins), died  2 of 20
+  BOT masher  raid (2 scouts+raider) friends 2: win  75 %, time 5.4 s mean over wins (5.0 s over all), hp left 47 (mean over wins), died  5 of 20
+PASS pointer: ALPHA-1 bot table printed (careful, masher, runner against the scout, the raid, the raid with one and two friends; 20 seeds each)
+test_pointer: all passed
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_heal.c build/libcpore.a -o build/heal_test -lm
+nice -n 10 ./build/heal_test
+PASS heal: 1 hp every 10 ticks up to exactly 60 % of the maximum, then nothing
+PASS heal: above the 60 % line health is never lowered nor raised
+PASS heal: after a fight: calm for CP_HEAL_CALM_TICKS, then 1 hp per CP_HEAL_PERIOD_TICKS
+PASS heal: engaged: the clock is held at CP_HEAL_CALM_TICKS and health never rises
+PASS heal: down: nothing returns before the respawn
+PASS heal: eating: each bite heals 4 hp, a whole carcass 16
+PASS heal: eating never goes past the maximum
+PASS heal: replay and snapshot 26 identical; the clock is hashed only while not 0
+heal: all passed
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_steep.c build/libcpore.a -o build/steep_test -lm
+nice -n 10 ./build/steep_test
+GO off the steep step: command rc 0, last_error 0, player x -30.1 (from 0)
+PASS steep: a body on ground steeper than its climb can walk down off it
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off -Iapps tests/test_faceoff.c build/libcpore.a -o build/faceoff_test -lm
+tests/test_faceoff.c: En la función ‘test_circle’:
+tests/test_faceoff.c:111:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  111 |             if(g<lo)lo=g;if(g>hi)hi=g;
+      |             ^~
+tests/test_faceoff.c:111:26: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  111 |             if(g<lo)lo=g;if(g>hi)hi=g;
+      |                          ^~
+tests/test_faceoff.c: En la función ‘test_foe_bite_windup’:
+tests/test_faceoff.c:238:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  238 |                 if(a>worst)worst=a;total+=a;seen++;
+      |                 ^~
+tests/test_faceoff.c:238:36: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  238 |                 if(a>worst)worst=a;total+=a;seen++;
+      |                                    ^~~~~
+tests/test_faceoff.c: En el nivel principal:
+tests/test_faceoff.c:675:15: warning: se define ‘bal_rows’ pero no se usa [-Wunused-variable]
+  675 | static BalRow bal_rows[5];
+      |               ^~~~~~~~
+tests/test_faceoff.c:287:17: warning: se define ‘rnd’ pero no se usa [-Wunused-function]
+  287 | static uint32_t rnd(void){rs=rs*1664525u+1013904223u;return rs>>8;}
+      |                 ^~~
+nice -n 10 ./build/faceoff_test
+  facing r 0.40 m, strafe right: worst angle to the target after 3 ticks 0.000 rad
+  facing r 0.40 m, strafe left: worst angle to the target after 3 ticks 0.000 rad
+  facing r 0.60 m, strafe right: worst angle to the target after 3 ticks 0.001 rad
+  facing r 0.60 m, strafe left: worst angle to the target after 3 ticks 0.001 rad
+  facing r 1.50 m, strafe right: worst angle to the target after 3 ticks 0.001 rad
+  facing r 1.50 m, strafe left: worst angle to the target after 3 ticks 0.001 rad
+  facing r 3.00 m, strafe right: worst angle to the target after 3 ticks 0.000 rad
+  facing r 3.00 m, strafe left: worst angle to the target after 3 ticks 0.000 rad
+PASS faceoff: a strafing fighter's facing stays within 0.05 rad of the target after 3 ticks (4 radii, both ways)
+  hurt retreat: 1.000 m back, facing off by 0.0000 rad
+PASS faceoff: S alone holds ground; S within 0.5 s of a hit is a 1 m hurt retreat with the face kept; S + sprint for 0.5 s is a flee, back turned
+  circle from a 1.5 m gap: full circle 6.36 rad, gap 1.500 .. 1.500 m (held 1.500)
+  circle from a 3.0 m gap: full circle 6.30 rad, gap 3.000 .. 3.000 m (held 3.000)
+  circle from a 6.0 m gap: full circle 6.30 rad, gap 6.000 .. 6.000 m (held 6.000)
+PASS faceoff: a strafe holds its gap within +-0.3 m over a full circle (gaps 1.5, 3, 6 m)
+  bite         1000 attacks: 3996 active/recovery ticks, facing changed 0 times; wind-up min 6 ticks, worst wind-up turn 0.075 rad
+  claw_swipe   1000 attacks: 3996 active/recovery ticks, facing changed 0 times; wind-up min 3 ticks, worst wind-up turn 0.150 rad
+  pounce       1000 attacks: 8991 active/recovery ticks, facing changed 0 times; wind-up min 8 ticks, worst wind-up turn 0.150 rad
+  charge       1000 attacks: 8991 active/recovery ticks, facing changed 0 times; wind-up min 10 ticks, worst wind-up turn 0.150 rad
+  tail_strike  1000 attacks: 5994 active/recovery ticks, facing changed 0 times; wind-up min 3 ticks, worst wind-up turn 0.150 rad
+  peck         1000 attacks: 5994 active/recovery ticks, facing changed 0 times; wind-up min 6 ticks, worst wind-up turn 0.067 rad
+PASS faceoff: commit: facing identical over every active and recovery tick (6 moves x 1000 attacks), wind-up turn <= 0.15 rad/tick, wind-ups >= 3 (engage >= 6)
+  foe bite wind-up 6 ticks, the player's own 3, spit 6 and claw 3 unchanged
+PASS faceoff: A222: a foe's bite winds up 6 ticks (600 ms), the player's own bite stays 3, other moves are not touched
+  | foe wind-up | measured | dodge pressed before tick k after the wind-up began: avoided (of 10) k=1..9 | 250 ms bot (k=3) |
+  | 3 ticks = 300 ms | 300 ms | 10 10 0 0 0 0 0 0 0 | 0 / 10 |   (no dodge: 0 / 10 not hit)
+  | 5 ticks = 500 ms | 500 ms | 10 10 10 10 0 0 0 0 0 | 10 / 10 |   (no dodge: 0 / 10 not hit)
+  | 6 ticks = 600 ms | 600 ms | 10 10 10 10 10 0 0 0 0 | 10 / 10 |   (no dodge: 0 / 10 not hit)
+  | 8 ticks = 800 ms | 800 ms | 10 10 10 10 10 10 10 0 0 | 10 / 10 |   (no dodge: 0 / 10 not hit)
+PASS faceoff: A222: a dodge pressed up to one tick before the bite lands avoids it (every choice); the 250 ms reaction bot fails at 300 ms and succeeds at 500, 600, 800 ms
+  tracking at 3 ticks: 2 wind-up ticks, worst 0.1454 rad per tick, total 0.2908 rad
+  tracking at 5 ticks: 4 wind-up ticks, worst 0.0900 rad per tick, total 0.3600 rad
+  tracking at 6 ticks: 5 wind-up ticks, worst 0.0750 rad per tick, total 0.3750 rad
+  tracking at 8 ticks: 7 wind-up ticks, worst 0.0562 rad per tick, total 0.3937 rad
+  foe bite damage over 10 fights: foe 202.7, the player's own 135.6 (x1.494; the factor is 1.55)
+PASS faceoff: A223: a foe's bite hits CB_FOE_BITE_DAMAGE times harder than the player's own
+PASS faceoff: A222: the foe's tracking over a wind-up of 3, 5, 6 or 8 ticks totals at most 0.45 rad (the 3-tick figure), 0.15 rad per tick at most
+PASS faceoff: fo_on = 0: nothing is hashed or changed
+PASS faceoff: the stage turns the face-off on for every fighter and the debug flag turns it off
+  lock range: 20 fights ended FLED, 20 of them exactly 10 ticks after the gap passed 24 m
+PASS faceoff: FLED needs the 24 m surface gap held for exactly 10 ticks; the player is the leaver
+  chase: 899 ticks inside a fight, player ended at x 195.0, hash 2e9e5f9df195ec91, replay 2e9e5f9df195ec91
+PASS faceoff: the combat frame re-centres: a long chase never meets a wall and replays with identical hashes
+stalk (idle player, 20 seeds x 600 ticks per species): stalk ticks, in the circle band, angular speed around the player
+| species   | stalk ticks | in band % | rad/s | attacks begun |
+| Rondo     |        9031 |       0.0 |  0.22 |           269 |
+| Zanco     |        9031 |       0.0 |  0.22 |           269 |
+| Espinodo  |         819 |     100.0 |  0.47 |           797 |
+| Garfio    |         293 |     100.0 |  0.46 |           823 |
+| species4  |         326 |     100.0 |  0.46 |           856 |
+| species5  |        9031 |       0.0 |  0.22 |           269 |
+| species6  |       11640 |     100.0 |  0.37 |             0 |
+| species7  |        9031 |       0.0 |  0.11 |           269 |
+PASS faceoff: stalk: at least 70 % of a wild fighter's stalk ticks are in the circle band, at 0.4 rad/s or more around the player (in proportion for bodies slower than 4 m/s)
+  scan 1000 face-off duels (greedy/counter/spam/random bots, five profiles): 111130 orders, 0 CB_V_FLEE orders, 294 back dodges
+  scan 1000 duels with sidestep_first: 194 engage moves, 194 after a lateral dodge and a >= 3-tick hold, 0 not
+  without sidestep_first: 265 engage moves, 0 led by a lateral dodge and hold
+PASS faceoff: no CB_V_FLEE order from a face-off bot in 1000 fights; with sidestep_first every engage move follows a lateral dodge and a 3-tick hold
+  stage: wild Espinodo with sidestep_first: 40 engage moves, 40 after a lateral dodge and a 3-tick hold
+PASS faceoff: sidestep_first survives the stage's bot store/load: every engage move of the wild fighter follows a lateral dodge and a 3-tick hold
+=== old rules (CP_STAGE_FLAG_NO_FACEOFF) ===
+| opponent  |   ticks | away% | back% | w.away | w.back | turn-back% | commit bad/n | short wind/eng | fled | edge | gap<24 |
+| runner    |    4000 | 94.44 | 94.44 |  0.00 |  0.00 |      0.00 |     0/1000   |     0/0     |  200 | 200 |   0 |
+| dummy     |   51400 | 34.55 | 20.74 | 53.23 |  0.00 |      0.00 |     0/6800   |     0/600   |  200 | 200 |   0 |
+| Rondo     |   44600 | 30.77 | 13.26 |  3.19 |  3.19 |      0.00 |     0/16800  |     0/400   |    0 |   0 |   0 |
+| Zanco     |   46771 | 34.48 | 14.16 |  0.81 |  3.25 |      0.00 |   600/15515  |     0/200   |    0 |   0 |   0 |
+| Espinodo  |   25605 | 34.94 | 29.23 |  9.37 | 10.10 |      0.00 |  1600/9407   |     0/0     |    0 |   0 |   0 |
+| Garfio    |   20000 | 42.86 | 25.49 |  1.00 |  0.00 |      0.00 |   800/8200   |     0/0     |    0 |   0 |   0 |
+| species4  |   19200 | 41.18 | 33.33 |  0.00 |  0.00 |      0.00 |   800/8000   |     0/0     |    0 |   0 |   0 |
+| species5  |   59124 | 32.97 | 14.38 |  2.85 |  2.85 |      0.00 |     0/19886  |     0/521   |    0 |   0 |   0 |
+| species6  |   22812 | 35.04 | 26.71 |  1.75 |  0.00 |      0.00 |  1000/3677   |     0/0     |    0 |   0 |   0 |
+| species7  |   25252 | 29.59 | 12.41 |  4.54 |  4.54 |      0.00 |     0/6040   |     0/400   |    0 |   0 |   0 |
+=== face-off rules (this build) ===
+| opponent  |   ticks | away% | back% | w.away | w.back | turn-back% | commit bad/n | short wind/eng | fled | edge | gap<24 |
+| runner    |   10800 |  0.00 |  0.00 |  0.00 |  0.00 |      0.00 |     0/0      |     0/0     |  200 |   0 |   0 |
+| dummy     |  140000 |  0.00 |  0.00 |  0.00 |  0.00 |      0.00 |     0/21400  |     0/0     |    0 |   0 |   0 |
+| Rondo     |   62890 |  0.00 |  0.00 |  0.00 |  0.04 |      0.00 |     0/11358  |     0/0     |    0 |   0 |   0 |
+| Zanco     |   26586 |  0.00 |  0.00 |  0.00 |  1.27 |      0.00 |     0/9774   |     0/0     |    0 |   0 |   0 |
+| Espinodo  |   14462 |  0.00 |  0.00 |  0.00 |  0.00 |      0.00 |     0/4765   |     0/0     |    0 |   0 |   0 |
+| Garfio    |   14561 |  0.00 |  0.00 |  0.00 |  2.01 |      0.00 |     0/5218   |     0/0     |    0 |   0 |   0 |
+| species4  |   15871 |  0.00 |  0.00 |  0.00 |  1.97 |      0.00 |     0/6026   |     0/0     |    0 |   0 |   0 |
+| species5  |   87799 |  0.00 |  0.00 |  0.00 |  0.04 |      0.00 |     0/13308  |     0/0     |    0 |   0 |   0 |
+| species6  |   25967 |  0.00 |  0.00 |  0.00 |  0.00 |      0.00 |     0/4998   |     0/0     |    0 |   0 |   0 |
+| species7  |   24361 |  0.00 |  0.00 |  0.00 |  0.00 |      0.00 |     0/7166   |     0/0     |    0 |   0 |   0 |
+PASS faceoff: FO1 + FO2 (wild fighters too): facing away <= 2 %, backward <= 3 %, commit 0, wind-ups >= 3 (engage >= 6), 0 edge exits, every FLED holds the 24 m gap for 10 ticks
+balance, shipped hp (scripted greedy player: bite on every order; starter vs each species and the mirror; 200 seeds)
+| opponent | old win % | new win % | delta | old ticks/kill | new ticks/kill | ratio |
+| Rondo    |     100.0 |     100.0 |  +0.0 |           40.6 |           65.4 |  1.61 |
+| Zanco    |     100.0 |     100.0 |  +0.0 |           49.7 |           78.0 |  1.57 |
+| Espinodo |       2.0 |      96.5 | +94.5 |           43.2 |           50.0 |  1.16 |
+| Garfio   |       0.5 |       0.0 |  -0.5 |           42.0 |            0.0 |  0.00 |
+| mirror   |     100.0 |      98.0 |  -2.0 |           49.0 |           63.3 |  1.29 |
+skill, shipped hp, 200 seeds: win % of the bot that bites on every order and never dodges | of the bot that dodges 250 ms after the first sign and bites in the recovery
+| Espinodo |  96.5 |   0.0 |
+| Garfio   |   0.0 |  24.0 |
+| mirror   |  98.0 |   0.0 |
+balance, the hp at which the starter wins about half (200 seeds at that hp)
+| opponent | hp x old | win % | hp x new | win % | hp shift |
+| Espinodo |    0.951 |  52.0 |    1.195 |  62.0 |  +25.7 % |
+| Garfio   |    0.960 |  47.0 |    0.664 |  46.0 |  -30.8 % |
+| mirror   |    1.401 |  62.0 |    1.183 |  61.0 |  -15.6 % |
+faceoff: all passed (223595 checks)
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_nest.c build/libcpore.a -o build/nest_test -lm
+nice -n 10 ./build/nest_test
+PASS nest: FL5 raid-gated herd reeds, renewed second friend and nonfarmable GL-0 DNA
+PASS nest: FL5 leader holds position during the initial quiet approach
+PASS nest: FL3 a telegraphed lunge stays committed when the target closes
+PASS nest: FL3 a raider's bite does x1.0, another foe's bite the A223 factor
+FL3 starter mouth=2 carnivore=1 radius=64 hp=100
+FL3 balance row=0 foes=1 friends=2 dodge=0 wins=100.0% siblings_lost=0.000
+  charges=200 accepted_dodges=0
+FL3 balance row=1 foes=1 friends=2 dodge=0 wins=100.0% siblings_lost=0.000
+  charges=244 accepted_dodges=0
+FL3 balance row=2 foes=3 friends=2 dodge=0 wins=50.0% siblings_lost=0.170
+  charges=426 accepted_dodges=0
+FL3 balance row=3 foes=3 friends=3 dodge=0 wins=70.0% siblings_lost=0.195
+  charges=424 accepted_dodges=0
+FL3 balance row=4 foes=1 friends=0 dodge=0 wins=50.5% siblings_lost=0.000
+  charges=392 accepted_dodges=0
+FL3 balance row=5 foes=1 friends=0 dodge=1 wins=69.5% siblings_lost=0.000
+  charges=465 accepted_dodges=362
+PASS nest: FL3 all six 200-seed balance bands and mean sibling loss <=0.7
+PASS nest: FL3 50 seed timing/replay, theft, last egg, drop/pick, home custody, break, grazer cadence
+PASS nest: FL3 a raider that is sung to holds while the duel does and resumes its walk home when it ends
+PASS nest: FL3 moving grazer raid scatters without killing; CR-1 tick-zero party and real victory help hook
+PASS nest: FL7 HOME membership, stable reset, opt-out hash and authored 11m bound
+PASS nest: no nests: the 10 000 tick fuzz hashes are bit-identical to the stage-7 baseline (seeds 1, 7, 42)
+PASS nest: a world with a nest hashes the block
+PASS nest: a bite on the nest lowers its hp by the bite damage and pushes event 34/0
+PASS nest: the bite cooldown is respected
+PASS nest: out of reach (100 m) is refused with -2; 20 m is walked to and bitten
+PASS nest: a bite order during a fight is refused (CP_STAGE_ERR_IN_FIGHT)
+PASS nest: a guard 20 m away starts a fight at the first bite
+PASS nest: a guard 26 m away does not
+PASS nest: a HOME nest is never a target and never breaks
+nest: hp 300 breaks in 28 bites, 1081 ticks (108.1 s) with the starter's bite (11.0 dmg, 9.0 stamina)
+PASS nest: hp 300 breaks in 25-35 bites
+PASS nest: the break: event 34/1, spines found with source 5, +25 DNA, eggs back, the mound stays and is no longer a target
+nest: all three survivors gone after 399 ticks (gone mask 7, d=193 192 192)
+PASS nest: survivors run away, become gone within 400 ticks, never target, fight or return; DNA paid once
+PASS nest: save at every 50th tick of a full break run, restore, run on: hashes equal
+PASS nest: the nests are in the state JSON
+PASS nest: FL4 approach, 50 seed reeds, deterministic calls, two bonds, full slots, wrong/behind/run scatter
+nest: all passed
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_song.c build/libcpore.a -o build/song_test -lm
+tests/test_song.c: En la función ‘lt2’:
+tests/test_song.c:123:9: warning: se define la variable ‘fav_seen’ pero no se usa [-Wunused-but-set-variable=]
+  123 |     int fav_seen=0;
+      |         ^~~~~~~~
+nice -n 10 ./build/song_test
+PASS song: ids: event 39, NOTE after RECRUIT, text commands, the observation song block
+  phrase cycle 60 ticks (6.0 s)
+PASS song: LT2 phrase: deterministic on 50 seeds, lanes < 3, favourite lane present, 600 ms notes, cycle 5.5-6.5 s
+PASS song: LT3 judging: presses late by 0/60/70/71/150 ms give P/P/P/G/G
+PASS song: LT3 judging: early presses, wrong lane, stray press, every dir 0..99, the closing Miss, the help windows
+  all-Perfect: bonded after 3 phrases, 8 notes, trust 64
+  Good-only: bonded after 4 phrases, 12 notes
+PASS song: LT4 trust: all-Perfect bonds in 3 phrases (+8), Good-only in 4 (+5), event 39/1 = notes pressed + missed, no auto-join
+  walk-off at tick 44: Rondo 15.5 m away after 15 s, trust 25
+  scare: Rondo 25.6 m away, trust 20
+PASS song: LT5 walk-off (3 misses, 15 m, -5, 200 ticks) and scare (sprint or bite, 25 m, -10); a walker is ignored
+PASS song: LT6 recruit: a bonded Rondo waits, U joins a free slot (32), is refused when full, send home (33/7, home in 600 ticks), then joins
+PASS song: LT6b own species: kin waits unbonded at the nest, U joins it with no song, refused when full; a sent-home sibling is recalled, also across the nest
+PASS song: LT7 inert: with no NOTE input the song block is never hashed or touched
+PASS song: LT8 save/restore every 50th tick through walk-off, bond, refused recruit, send home and recruit: hashes equal; snapshots 17-20 refused
+PASS song: LT9a motifs: a hash of (seed, species), favourite lane kept, one dance gem (Zanco) or show-off gem (Espinodo), star gems only (Garfio), no song for species 5-7
+PASS song: LT9b engaged: a Zanco that runs from a walker stops, faces you and stays within 10 m for 600 ticks of singing; its phrase is 4 notes at 400 ms
+PASS song: LT9c ring and release: a farther creature walks in to the ring, you leave and it is released, a species with no song is not engaged (old beat UI)
+PASS song: LT9d body lanes: the dance gem (lane 3) and the show-off gem (lane 4) are judged like a note and pay the species' liking for dance / show-off
+PASS song: LT9f nest members: a Rondo of a grazer nest is not engaged by song (the nest's beats bond it)
+PASS song: LT9e replay: a duel restored from a snapshot stays bit-identical; the bond waits for U
+song: all passed
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_attack.c build/libcpore.a -o build/attack_test -lm
+nice -n 10 ./build/attack_test
+  species 0 returning 0: fight started at tick 0, shoved 0.00 m before it, hp lost 60.0
+  species 0 returning 1: fight started at tick 0, shoved 0.00 m before it, hp lost 60.0
+  species 1 returning 0: fight started at tick 0, shoved 0.00 m before it, hp lost 70.0
+  species 1 returning 1: fight started at tick 0, shoved 0.00 m before it, hp lost 70.0
+  species 2 returning 0: fight started at tick 0, shoved 0.00 m before it, hp lost 100.0
+  species 2 returning 1: fight started at tick 0, shoved 0.00 m before it, hp lost 100.0
+  species 3 returning 0: fight started at tick 0, shoved 0.00 m before it, hp lost 100.6
+  species 3 returning 1: fight started at tick 0, shoved 0.00 m before it, hp lost 100.6
+PASS attack: an ATTACK order starts the fight and lands a hit on a standing or a returning creature
+  after a fight: started 79, hp lost 60.0
+PASS attack: an ATTACK order during the post-fight cooldown still lands once the cooldown ends
+  species 0: closest centre distance 1.08 m (radii 0.60 + 0.60)
+  species 1: closest centre distance 1.08 m (radii 0.60 + 0.60)
+PASS attack: the player cannot walk through a standing wild creature
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_bodies.c build/libcpore.a -o build/bodies_test -lm
+nice -n 10 ./build/bodies_test
+fought 400 active 0 n 4 mode 3
+PASS bodies: a dropped cluster settles apart and stays apart (wild with wild)
+PASS bodies: the player walking into creatures never overlaps one
+PASS bodies: a fight with companions: player, allies and foe never overlap
+bodies-test ok
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_flee.c build/libcpore.a -o build/flee_test -lm
+nice -n 10 ./build/flee_test
+flee chase bite  : foe dead in 40/40 chases, 160 hits (160 while it was fleeing), 4440 fleeing ticks, mean 11.5 s to kill
+PASS flee: a hurt fleeing creature is caught and killed in at least 90 % of chases, in 14 s on average (22 s before the fix)
+flee-test ok
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_spit.c build/libcpore.a -o build/spit_test -lm
+nice -n 10 ./build/spit_test
+spit from 15 m: 11 shots, first launched at 13.2 m, longest 13.2 m, 4 hits, shortest flight 5 ticks
+PASS spit: the player's spit launches from far away and lands after its flight
+spit from 24 m: first launched at 14.9 m
+PASS spit: nothing is spat from beyond the range ceiling
+wild spitter: 219 shots (168 from 8 m or more), longest 11.2 m, 192 hits on the player
+PASS spit: a wild spitter shoots from range, not only from the circle band
+with a dodge timed on each flight: 257 shots, 0 hits on the player (was 192)
+PASS spit: a dodge made during the flight avoids the hit
+spit-test ok
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off apps/fight_matrix.c build/libcpore.a -o build/fight_matrix -lm
+python3 tools/fightmatrix/test_cover.py
+PASS cover: 45 fight and 20 social scenarios, every pair covered, rules obeyed, owner picks present, stand-ins marked, same seed same file
+nice -n 10 ./build/fight_matrix --selftest
+  dummy out of reach: contact 0% -> drop 'no_contact'
+  one-hit kill: median fight 0.6 s -> drop 'under_3s'
+  two guarders: median fight 100.0 s, runs over 90 s 3 of 3 -> drop 'over_90s'
+  foe pinned, player idle: stuck runs 3 of 3 -> drop 'stuck'
+  Garfio 1v1: drop '', decent win 17%
+PASS fight matrix: the four drop filters fire on built bad cases, a normal fight passes, two runs hash the same (6 checks)
+FM_NO_TIME=1 nice -n 10 ./build/fight_matrix --seeds 12 --json build/fm_a.json --md build/fm_a.md >/dev/null 2>&1
+FM_NO_TIME=1 nice -n 10 ./build/fight_matrix --seeds 12 --json build/fm_b.json --md build/fm_b.md >/dev/null 2>&1
+cmp build/fm_a.json build/fm_b.json && cmp build/fm_a.md build/fm_b.md && echo "PASS fight matrix: two pre-pass runs give identical JSON and report"
+PASS fight matrix: two pre-pass runs give identical JSON and report
+python3 tools/combatgrid/test_grid.py
+PASS combat grid: the data, the flag rules on built cells, and two three-column runs give the same bytes
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_lineage_ledger.c build/libcpore.a -o build/lineage_test -lm
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_lineage_evolution.c build/libcpore.a -o build/lineage_evolution_test -lm
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_lineage_social.c build/libcpore.a -o build/lineage_social_test -lm
+./build/lineage_social_test
+PASS lineage social: gifts and the first bond are ledger deeds
+PASS lineage social: observed clues are deeds
+PASS lineage social: no ledger, no deeds
+PASS lineage social: Wary type watches 20% faster
+PASS lineage social: Social type adds +10 trust on first meeting only
+PASS lineage social: Hunter-line type gets +10% food per bite; meat is a deed
+PASS lineage social: a cousin starts with +20 trust, once
+lineage social: all passed
+./build/lineage_test
+lineage ledger: passed
+./build/lineage_evolution_test
+lineage evolution: passed
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_creature_types.c build/libcpore.a -o build/creature_types_test -lm
+./build/creature_types_test
+creature types: 16 vectors, dead zone, saturation and perk idempotence passed
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off -DCP_COMBAT_TEST tests/test_moves_recipes.c core/src/combat.c build/libcpore.a -o build/moves_recipes_test -lm
+tests/test_moves_recipes.c: En la función ‘genome_and_observe’:
+tests/test_moves_recipes.c:118:2: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+  118 |  for(int i=0;i<100&&w->recipes.quill_carcass[0];i++)cp_stage_step(w,NULL);assert(!w->recipes.quill_carcass[0]);
+      |  ^~~
+In file included from tests/test_moves_recipes.c:2:
+tests/test_moves_recipes.c:118:75: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  118 |  for(int i=0;i<100&&w->recipes.quill_carcass[0];i++)cp_stage_step(w,NULL);assert(!w->recipes.quill_carcass[0]);
+      |                                                                           ^~~~~~
+tests/test_moves_recipes.c:122:2: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+  122 |  for(int i=0;i<100&&!w->wild[0].dead;i++)cp_stage_step(w,NULL);assert(w->wild[0].dead&&w->recipes.quill_carcass[0]);
+      |  ^~~
+tests/test_moves_recipes.c:122:64: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  122 |  for(int i=0;i<100&&!w->wild[0].dead;i++)cp_stage_step(w,NULL);assert(w->wild[0].dead&&w->recipes.quill_carcass[0]);
+      |                                                                ^~~~~~
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_speeds.c build/libcpore.a -o build/speeds_test -lm
+tests/test_speeds.c:12:1: warning: falta el inicializador para el campo ‘cover’ de ‘CpStageField’ [-Wmissing-field-initializers]
+   12 | static CpStageField field={256,128,.5f,64,heights,NULL,987};
+      | ^~~~~~
+In file included from tests/test_speeds.c:4:
+core/include/cpore/world.h:244:20: note: ‘cover’ se declara aquí
+  244 |     const uint8_t *cover;            /* n*n undergrowth 0..255 at the field's resolution; 0 ONLY on a game trail (off the trails it is at least 1) */
+      |                    ^~~~~
+./build/speeds_test
+real starter (r 0.64): walk 1.98 run 6.01 sprint 9.01 m/s
+  r 0.45 m: walk 1.66 (law 1.66) run 5.04 (law 5.04) sprint 7.56 (law 7.56)
+  r 0.60 m: walk 1.92 (law 1.92) run 5.82 (law 5.82) sprint 8.72 (law 8.72)
+  r 0.64 m: walk 1.98 (law 1.98) run 6.01 (law 6.01) sprint 9.01 (law 9.01)
+  r 0.85 m: walk 2.29 (law 2.29) run 6.92 (law 6.92) sprint 10.38 (law 10.38)
+  r 1.50 m: walk 3.04 (law 3.04) run 9.20 (law 9.20) sprint 13.80 (law 13.80)
+  r 3.00 m: walk 4.30 (law 4.30) run 13.01 (law 13.01) sprint 19.51 (law 19.51)
+stand to 95 % of run: 5 ticks (0.5 s)
+jump (r cm, gait): length m / air ticks
+  r 60: walk 0.96 m (5 ticks), run 2.91 m (5), sprint 4.36 m (5), standing 0.00 m (5)
+  r 85: walk 1.37 m (6 ticks), run 4.15 m (6), sprint 6.23 m (6), standing 0.00 m (6)
+  r 64: walk 0.99 m (5 ticks), run 3.01 m (5), sprint 4.51 m (5), standing 0.00 m (5)
+fight profile speed: player 6.92 (run 6.92), wild 5.82 (run 5.82)
+PASS speeds (48 checks)
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_radial_species.c build/libcpore.a -o build/radial_species_test -lm
+./build/radial_species_test
+PASS species: radial tables, roam/flee speed and social verbs including bit 63
+PASS species: Garfio patrol, grace, expiry, provocation, hatchling respawn and saved clock
+PASS species: Acechalunas day wake radius, temperament, sleep delay and snapshot
+./build/run_fall_test
+grip case 1: x=0.000000 slide=0 fall=0 limit=1.849462
+grip case 2: x=0.000000 slide=0 fall=0 limit=3.732053
+PASS run/fall
+nice -n 10 ./build/terrain_test
+delta 0: 19171 changed cells
+delta 1: 33247 changed cells
+delta 2: 1302 changed cells
+rivers seed 1: stream 1079 shallow 121 deep 49; max cut 1.49 m; reachable land 41049 -> 41000
+rivers seed 7: stream 1143 shallow 180 deep 37; max cut 1.57 m; reachable land 42305 -> 42268
+rivers seed 42: stream 1122 shallow 162 deep 44; max cut 1.54 m; reachable land 41867 -> 41823
+terrain: PASS
+./build/world_test
+PASS A59 profile limits and canonical hash
+world motion law: jog 4.57 sprint 13.85, circle radius 5.43 m
+PASS golden logs, snapshot/restore round trips, snapshot errors and hash compatibility
+PASS field mode: ground formula, slope, wall, pond, sea, bound, determinism, snapshot
+PASS trunk field: hash covers cover, trunks and tunings; obstacles; speed factors
+  trunk wall with a 14 m opening: rc 0, 103 ticks, 0 stalled, 0.1 m from the goal
+  trunk wall without an opening: rc -4, 0 ticks, 0 stalled, 80.0 m from the goal, order verb 0
+PASS trunk wall: through the opening round the trunks, refused or ended where the gap is too narrow
+PASS field fights stop at cliffs and water
+PASS debug ops, god, ai off, param, replay_ex and the world-debug-42 golden
+PASS loadout: slots, errors, nest and fight rules, observation, replay and snapshot determinism
+PASS context attacks: far band starts the fight, far bite is the charge, hold reaches C
+PASS world movement, collision, arrival, atomic rejection, replay and observation
+./build/social_test
+PASS social: bond at trust 60, +8 DNA once
+PASS social: bond latch survives trust decay
+PASS social: rhythm window +-2 of a 12 tick beat (x1.5)
+PASS social: combos 1.5 then 2.0, capped at 2.0 with rhythm
+PASS social: habituation 50% then 25%
+PASS social: aggressive creature refuses social skills until calmed by a liked gift
+PASS social: no befriending a creature in a fight
+PASS social: error codes: bad skill, no item, bad target
+PASS social: hunting a herd member lowers the herd's trust
+PASS social: ally at 3 bonded: +20 DNA, species resolved 1/1
+PASS social: attacking a bonded individual breaks the bond and the alliance
+PASS social: dominate at 3 kills: 6 DNA per kill, +20 DNA
+PASS social: observing the 3 clues completes the chain and teaches the move
+PASS social: observing needs the target unseen
+PASS social: intimidate: no DNA, no trust change, success drives the target away
+PASS social: dna_total never decreases; spending only lowers dna_balance
+PASS social: eat: carcass depletes over bites, food rises, carcass DNA once
+PASS social: eat: interrupted by another order
+PASS social: eat: diet matters
+PASS social: social state is deterministic and survives snapshot/restore
+PASS social: hash ignores the social block until a social verb is used
+social: all passed
+star island: terrain seed 1 n 1536 generated in 23605 ms
+field: 21396 trunks (M3), cover yes, hash 3afceed8429f9709
+nest (0.0,115.0) bound 3989.6 nav cell 0.000 m
+  #00 (  326.7,  963.7) REACHED plan 0.20 ms, 1 waypoints, 1956 ticks, 0.0 m left
+  #01 (-1295.5, -326.2) REACHED plan 2.58 ms, 9 waypoints, 3045 ticks, 0.1 m left
+  #02 ( 1273.5,  759.8) REACHED plan 2.87 ms, 2 waypoints, 2655 ticks, 0.0 m left
+  #03 ( 1130.1,  653.6) REACHED plan 0.29 ms, 1 waypoints, 2320 ticks, 0.0 m left
+  #04 (  936.1,  740.6) REACHED plan 0.25 ms, 1 waypoints, 1980 ticks, 0.0 m left
+  #05 (-1392.3,  808.7) REACHED plan 3.10 ms, 4 waypoints, 3209 ticks, 0.0 m left
+  #06 ( 1163.9,  202.0) REACHED plan 2.44 ms, 3 waypoints, 2295 ticks, 0.0 m left
+  #07 (  608.1, 1090.8) REACHED plan 0.24 ms, 1 waypoints, 2154 ticks, 0.0 m left
+  #08 (   37.9, 1402.0) REACHED plan 2.37 ms, 27 waypoints, 2643 ticks, 0.0 m left
+  #09 ( -545.3, 1461.9) REACHED plan 3.09 ms, 15 waypoints, 3205 ticks, 0.0 m left
+  #10 (  256.3, -473.7) REACHED plan 0.85 ms, 8 waypoints, 1273 ticks, 0.0 m left
+  #11 (  457.2,-1283.3) REACHED plan 3.03 ms, 39 waypoints, 2951 ticks, 0.1 m left
+  #12 (  308.8, -408.9) REACHED plan 3.49 ms, 7 waypoints, 1174 ticks, 0.1 m left
+  #13 (  610.7,  768.0) REACHED plan 0.32 ms, 1 waypoints, 1629 ticks, 0.0 m left
+  #14 ( -790.8,   89.7) REACHED plan 5.76 ms, 2 waypoints, 1441 ticks, 0.0 m left
+  #15 (  793.9,  828.7) REACHED plan 7.81 ms, 1 waypoints, 1904 ticks, 0.0 m left
+  #16 (-1264.8,  503.8) REACHED plan 45.94 ms, 6 waypoints, 2727 ticks, 0.1 m left
+  #17 (  796.5, 1208.2) REACHED plan 44.48 ms, 4 waypoints, 2503 ticks, 0.0 m left
+  #18 ( 1526.4, -127.7) REACHED plan 7.29 ms, 13 waypoints, 3068 ticks, 0.0 m left
+  #19 (  326.3,  875.5) REACHED plan 3.44 ms, 2 waypoints, 1582 ticks, 0.0 m left
+RESULT reached 20/20 (rejected unreachable 0, planned 20); A* plan time mean 6.99 ms worst 45.94 ms
+warm-grid plan time worst 6.69 ms (cell 7.792 m)
+determinism: two runs, cp_stage_replay_ex and a snapshot restored at tick 400 (path of 9 waypoints) all give the 1500 hashes of target #1
+sea target (-1700,1580): code -4 'unreachable' in 0.11 ms
+forest: 21396 trunks (21395 nieblon, 1 spring tree), identical on a second placement and in the field
+  forest crossing 0: (1642,-83) -> (1440,-88) 202 m: REACHED in 424 ticks
+  forest crossing 1: (-1311,-1549) -> (-1312,-1821) 272 m: REACHED in 541 ticks
+  forest crossing 2: (269,-653) -> (54,-520) 252 m: REACHED in 444 ticks
+  forest crossing 3: (574,-1597) -> (381,-1871) 335 m: REACHED in 824 ticks
+  forest crossing 4: (713,-415) -> (578,-521) 172 m: REACHED in 413 ticks
+  forest crossing 5: (744,-696) -> (1088,-663) 346 m: REACHED in 846 ticks
+trail crossing (260 m through the forest vale, multipliers ON): by trail 385 ticks (reached), off trail 657 ticks (reached), shipped (off) 444 ticks (reached): trail/off-trail = 0.59
+PASS nav forest
+PASS nav
+star island: terrain seed 7 n 1536 generated in 32048 ms
+field: 19880 trunks (M3), cover yes, hash 5f4843a7a3565711
+nest (101.6,42.1) bound 3989.6 nav cell 0.000 m
+  #00 (  678.7, -135.0) REACHED plan 0.23 ms, 1 waypoints, 1231 ticks, 0.0 m left
+  #01 ( 1547.0,  159.2) REACHED plan 66.90 ms, 7 waypoints, 2778 ticks, 0.0 m left
+  #02 (  568.7,  533.7) REACHED plan 0.25 ms, 1 waypoints, 1183 ticks, 0.0 m left
+  #03 ( -572.0,  723.0) REACHED plan 33.24 ms, 4 waypoints, 1947 ticks, 0.0 m left
+  #04 (  258.6,  888.8) REACHED plan 45.59 ms, 3 waypoints, 1862 ticks, 0.0 m left
+  #05 (  823.7,-1214.3) REACHED plan 173.43 ms, 38 waypoints, 3213 ticks, 0.0 m left
+  #06 ( -482.0,  996.7) REACHED plan 38.01 ms, 7 waypoints, 2513 ticks, 0.1 m left
+  #07 ( 1008.5,-1101.3) REACHED plan 4.43 ms, 44 waypoints, 2941 ticks, 0.1 m left
+  #08 ( 1273.5,  759.8) REACHED plan 0.51 ms, 1 waypoints, 2607 ticks, 0.0 m left
+  #09 ( 1065.3, -435.9) REACHED plan 34.43 ms, 20 waypoints, 2303 ticks, 0.0 m left
+  #10 ( 1130.1,  653.6) REACHED plan 0.45 ms, 1 waypoints, 2305 ticks, 0.0 m left
+  #11 (-1318.2,  268.0) REACHED plan 44.07 ms, 7 waypoints, 2759 ticks, 0.0 m left
+  #12 ( -760.1,  952.1) REACHED plan 26.23 ms, 7 waypoints, 2734 ticks, 0.0 m left
+  #13 (  783.9, -419.5) REACHED plan 2.00 ms, 8 waypoints, 1589 ticks, 0.0 m left
+  #14 (  936.1,  740.6) REACHED plan 0.41 ms, 1 waypoints, 1944 ticks, 0.1 m left
+  #15 ( 1163.9,  202.0) REACHED plan 4.60 ms, 3 waypoints, 2092 ticks, 0.0 m left
+  #16 (  608.1, 1090.8) REACHED plan 35.87 ms, 2 waypoints, 2212 ticks, 0.1 m left
+  #17 (   37.9, 1402.0) REACHED plan 49.40 ms, 33 waypoints, 3211 ticks, 0.1 m left
+  #18 ( -545.3, 1461.9) REACHED plan 16.45 ms, 23 waypoints, 3332 ticks, 0.0 m left
+  #19 ( -646.6,-1074.3) REACHED plan 995.23 ms, 64 waypoints, 8835 ticks, 0.1 m left
+RESULT reached 20/20 (rejected unreachable 0, planned 20); A* plan time mean 78.59 ms worst 995.23 ms
+warm-grid plan time worst 53.93 ms (cell 7.792 m)
+determinism: two runs, cp_stage_replay_ex and a snapshot restored at tick 400 (path of 7 waypoints) all give the 1500 hashes of target #1
+sea target (-1700,-1700): code -4 'unreachable' in 0.02 ms
+forest: 19880 trunks (19879 nieblon, 1 spring tree), identical on a second placement and in the field
+  forest crossing 0: (441,-597) -> (248,-881) 343 m: REACHED in 761 ticks
+  forest crossing 1: (617,-1381) -> (761,-1295) 168 m: REACHED in 297 ticks
+  forest crossing 2: (581,-1292) -> (835,-1302) 254 m: REACHED in 504 ticks
+  forest crossing 3: (82,-1179) -> (-114,-1378) 279 m: REACHED in 634 ticks
+  forest crossing 4: (643,-823) -> (294,-721) 364 m: REACHED in 740 ticks
+  forest crossing 5: (422,-1940) -> (137,-1826) 307 m: REACHED in 741 ticks
+trail crossing (260 m through the forest vale, multipliers ON): by trail 390 ticks (reached), off trail 661 ticks (reached), shipped (off) 454 ticks (reached): trail/off-trail = 0.59
+PASS nav forest
+e2e seed 7 stand-off: GO (142.2,-77.5) -> (142.1,-86.5): REACHED in 27 ticks
+PASS nav
+star island: terrain seed 42 n 1536 generated in 28413 ms
+field: 20916 trunks (M3), cover yes, hash e538988a19ed69e4
+nest (0.0,115.0) bound 3989.6 nav cell 0.000 m
+  #00 (  326.7,  963.7) REACHED plan 39.62 ms, 2 waypoints, 1917 ticks, 0.1 m left
+  #01 (  248.1, 1571.7) REACHED plan 155.60 ms, 14 waypoints, 3488 ticks, 0.0 m left
+  #02 (  568.7,  533.7) REACHED plan 0.27 ms, 1 waypoints, 1266 ticks, 0.1 m left
+  #03 (  419.6,-1151.8) REACHED plan 64.93 ms, 29 waypoints, 2719 ticks, 0.1 m left
+  #04 (   71.4, 1267.2) REACHED plan 4.09 ms, 9 waypoints, 2546 ticks, 0.0 m left
+  #05 ( -368.5, 1447.2) REACHED plan 82.30 ms, 15 waypoints, 3299 ticks, 0.0 m left
+  #06 ( -482.0,  996.7) REACHED plan 3.77 ms, 11 waypoints, 2326 ticks, 0.1 m left
+  #07 ( 1008.5,-1101.3) REACHED plan 58.85 ms, 45 waypoints, 3083 ticks, 0.0 m left
+  #08 ( 1273.5,  759.8) REACHED plan 96.46 ms, 3 waypoints, 2646 ticks, 0.0 m left
+  #09 ( -367.4, 1258.0) REACHED plan 4.86 ms, 14 waypoints, 2867 ticks, 0.0 m left
+  #10 ( 1130.1,  653.6) REACHED plan 0.48 ms, 1 waypoints, 2301 ticks, 0.1 m left
+  #11 (  936.1,  740.6) REACHED plan 0.44 ms, 1 waypoints, 2023 ticks, 0.0 m left
+  #12 ( 1163.9,  202.0) REACHED plan 23.73 ms, 2 waypoints, 2320 ticks, 0.0 m left
+  #13 (   37.9, 1402.0) REACHED plan 4.05 ms, 11 waypoints, 2741 ticks, 0.1 m left
+  #14 (  764.1,  348.6) REACHED plan 0.30 ms, 1 waypoints, 1500 ticks, 0.1 m left
+  #15 (  457.2,-1283.3) REACHED plan 26.79 ms, 37 waypoints, 3043 ticks, 0.0 m left
+  #16 ( -774.9,  920.9) REACHED plan 10.83 ms, 4 waypoints, 2335 ticks, 0.0 m left
+  #17 (  793.9,  828.7) REACHED plan 0.39 ms, 1 waypoints, 1865 ticks, 0.0 m left
+  #18 ( 1133.4,   68.9) REACHED plan 27.87 ms, 10 waypoints, 2364 ticks, 0.1 m left
+  #19 (  326.3,  875.5) REACHED plan 2.74 ms, 2 waypoints, 1730 ticks, 0.1 m left
+RESULT reached 20/20 (rejected unreachable 0, planned 20); A* plan time mean 30.42 ms worst 155.60 ms
+warm-grid plan time worst 8.26 ms (cell 7.792 m)
+determinism: two runs, cp_stage_replay_ex and a snapshot restored at tick 400 (path of 14 waypoints) all give the 1500 hashes of target #1
+sea target (-180,60): code -4 'unreachable' in 0.04 ms
+forest: 20916 trunks (20915 nieblon, 1 spring tree), identical on a second placement and in the field
+  forest crossing 0: (-842,-1639) -> (-698,-1454) 234 m: REACHED in 522 ticks
+  forest crossing 1: (-1265,-1760) -> (-1321,-1578) 191 m: REACHED in 352 ticks
+  (pair (294,-1932) -> (21,-2053) is not joined without trunks either: skipped)
+  forest crossing 2: (-1820,-1519) -> (-1600,-1507) 221 m: REACHED in 579 ticks
+  forest crossing 3: (312,-874) -> (553,-755) 269 m: REACHED in 533 ticks
+  forest crossing 4: (444,-1059) -> (701,-1238) 313 m: REACHED in 590 ticks
+  forest crossing 5: (36,-888) -> (165,-542) 368 m: REACHED in 773 ticks
+trail crossing (260 m through the forest vale, multipliers ON): by trail 401 ticks (reached), off trail 665 ticks (reached), shipped (off) 464 ticks (reached): trail/off-trail = 0.60
+PASS nav forest
+PASS nav
+./build/steer_test
+path speed
+turns
+  r=0.50 m: extent 0.25 m, faces the target after 6 ticks, min speed 0.36, pivot 0
+  r=0.60 m: extent 0.25 m, faces the target after 6 ticks, min speed 0.37, pivot 0
+  r=1.20 m: extent 0.55 m, faces the target after 9 ticks, min speed 0.45, pivot 0
+  r=2.00 m: extent 0.97 m, faces the target after 12 ticks, min speed 0.48, pivot 0
+  r=3.00 m: extent 1.34 m, faces the target after 14 ticks, min speed 0.55, pivot 0
+  r=4.00 m: extent 1.79 m, faces the target after 16 ticks, min speed 0.76, pivot 0
+no heading snap
+  r=0.60: first-tick yaw 0.229 rad, max yaw/tick 0.364, max d(omega)/tick 3.10 (alpha 22.89), max speed drop/tick 0.40
+  r=3.00: first-tick yaw 0.046 rad, max yaw/tick 0.163, max d(omega)/tick 0.78 (alpha 4.58), max speed drop/tick 0.65
+pivot rule
+  U-turn: small 9 ticks (pivot), big 24 ticks (min speed 0.58)
+slopes
+  flat jog 0.89 m/s
+  4 legs up grade 0.176: 0.83 m/s, x 27.0
+  4 legs up grade 0.364: 0.77 m/s, x 26.5
+  4 legs up grade 0.577: 0.68 m/s, x 25.7
+  4 legs up grade 0.839: 0.56 m/s, x 24.7
+  4 legs down grade 0.176: 1.01 m/s
+  4 legs down grade 0.839: 0.36 m/s
+  40 degrees: 8 legs reach x 78.0, 2 legs stop at x 20.4 (speed 0.39)
+  2 legs placed on grade 1.19: x 23.0 -> 20.4, slid 1
+player ceiling
+route feedback
+determinism
+PASS steer (264 checks)
+world_cli replays match the golden hashes
+sh tests/check_log_v4.sh build/world_cli tests/golden/world-42.log build
+input log v4: run=0 equals v2, the run column changes the hashes from its tick on, a bad run value is refused
+a field log with an edited hash is refused
+python3 tests/test_terrain_metrics.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
+./build/cpore_test
+cpore core tests
+  ok    identical seeds produce identical trajectories
+  ok    different seeds diverge
+  ok    restore reproduces the branch exactly
+  ok    observations are finite and in range under random genomes
+  ok    no build ever exceeds its generation's DNA budget
+  ok    no build ends up unable to eat
+  ok    no genome slot holds an out-of-range part type
+  ok    design head decodes to a legal genome for any policy output
+        spike forward: dealt 600 taken 624 | spike aft: dealt 0 taken 760
+  ok    a spike damages only what it is pointing at
+  ok    a spike facing the attacker also absorbs the hit
+        jet aft thrust 165 | jet forward thrust 0
+  ok    only a jet's rearward component contributes thrust
+        cell sightings over 1200 steps - blind: 1479 | two eyes: 2881
+  ok    two eyes see substantially more of the pool than none
+        gen 1 parts: 3 -> gen 4 parts: 12 (3 design events)
+  ok    the editor opens at least once per run
+  ok    later generations are more complex
+  ok    the live genome respects its generation's budget
+  ok    every episode reaches a terminal state
+
+cpore aquatic-stage tests
+  ok    aquatic: identical seeds produce identical trajectories
+  ok    aquatic: restore reproduces the branch exactly
+  ok    aquatic: observations are finite and in range
+  ok    aquatic: 6000 rounds of mutation never break the budget
+  ok    aquatic: mutation never produces an animal with no mouth
+        jaw forward: dealt 13770 | jaw astern: dealt 0 (13769.9x)
+  ok    aquatic: a jaw bites what it points at, and little else
+        over 5 oceans: mean generation 6.1, mouths +0.94, tails +0.49
+  ok    aquatic: several generations turn over per episode
+  ok    aquatic: selection raises the population's mouth count
+  ok    aquatic: selection raises the population's tail count
+
+-- land --
+        terrain y range -120 .. 56 over 400 probes, 400/400 differ by seed
+  ok    land: terrain is a pure function of position
+  ok    land: a different seed grows a different world
+  ok    land: the world has real relief, not a plain
+  ok    land: terrain normals are unit length and point at the sky
+  ok    land: the same seed replays exactly
+  ok    land: restore reproduces the future exactly
+        200/200 random builds stand clear of their own widest segment
+  ok    land: every body plan stands clear of the ground
+  ok    land: normalise never exceeds the generation budget
+  ok    land: every normalised genome keeps a mouth
+  ok    land: every normalised genome keeps a way to move
+  ok    land: the observation writes exactly CP4_OBS_DIM floats
+  ok    land: the day reaches both midnight and noon
+  ok    land: the light changes smoothly, not in steps
+        eyes see 640 by day and 269 at night; ears 260 and 510
+  ok    land: eyes beat ears in daylight
+  ok    land: ears beat eyes after dark
+        a song is worth +1.0000 standing per listener at first and +0.0000 by the fourth round (fatigue peaked 1.00)
+  ok    land: a species hears you sing
+  ok    land: repeating a display tires an audience
+  ok    land: the same song is worth less the fourth time
+        being attacked: wary 0.99, guard 0.99; left alone it fades to 0.00
+  ok    land: being attacked makes a species wary
+  ok    land: striking from behind teaches it to face you
+  ok    land: wariness fades - it is a mood, not a grudge
+        biggest single biome share 52%, fertility spans 0.16..1.15
+  ok    land: every biome occurs somewhere
+  ok    land: no seed is one biome wearing a hat
+  ok    land: biomes are regions, not noise
+  ok    land: a biome changes what grows, not just the colour
+        grazer    ground 94%  water  4%  air  0%  under  0%
+        predator  ground 87%  water 11%  air  0%  under  0%
+        charmer   ground 93%  water  5%  air  0%  under  0%
+        swimmer   ground  0%  water 96%  air  2%  under  0%
+        flyer     ground 85%  water  7%  air  6%  under  0%
+        burrower  ground 66%  water  6%  air  0%  under 26%
+        ate 189 kelp and 26 tubers, built 25 nests, hatched 3, found 147
+  ok    land: a finned build spends its life in the water
+  ok    land: a winged build actually uses the sky
+  ok    land: a clawed build actually lives underground
+  ok    land: the water feeds what lives in it
+  ok    land: the soil feeds what lives in it
+  ok    land: the player can build a nest
+  ok    land: a nest hatches followers
+  ok    land: new species are met by going somewhere
+  ok    land: no part, no medium - swim, fly and dig are gates
+        walked 7800 units from the start and the world came with it
+  ok    land: the animal can leave the starting region
+  ok    land: observations stay finite however far you go
+  ok    land: the world streams along with the player
+        grazer   reached half the meter 4/6, songs  89, kills  0
+        predator reached half the meter 4/6, songs   0, kills 18
+        charmer  reached half the meter 4/6, songs  77, kills  0
+  ok    land: the grazing build is viable
+  ok    land: the predator build is viable
+  ok    land: the charmer build is viable
+  ok    land: the charmer wins by impressing, not by eating
+  ok    land: the predator wins by eating, not by impressing
+        over 5 worlds: mean generation 6.1, feeding +1.04
+  ok    land: generations turn over inside an episode
+  ok    land: selection raises the population's ability to feed itself
+
+-- civilisation --
+        12 cities and 12 spice on the stage-3 heightfield
+  ok    civ: the map fills with cities
+  ok    civ: every city stands on the same world's dry land
+  ok    civ: cities are places, not one blob
+  ok    civ: the same seed replays exactly
+  ok    civ: restore reproduces the future exactly
+  ok    civ: observations are finite and in range
+        force  took 106 cities over 6 seeds, mean pop held 50
+        trade  took  53 cities over 6 seeds, mean pop held 80
+        faith  took  25 cities over 6 seeds, mean pop held 60
+  ok    civ: cities can be taken by force
+  ok    civ: cities can be bought
+  ok    civ: cities can be converted
+        predator -> M1.44 E1.05 R0.80 | charmer -> M0.80 E1.04 R1.42
+  ok    civ: a predator arrives as a military power
+  ok    civ: a charmer arrives as a missionary power
+  ok    civ: every episode reaches a terminal state
+  ok    civ: the city ledger matches the cities on the map
+  ok    lineage: every stage it writes is inside that stage's budget
+  ok    lineage: diet survives three changes of medium
+  ok    lineage: what a creature was good at is still what it is good at
+  ok    lineage: no stage repaints a colour it cannot see
+  ok    lineage: a body becomes the doctrine it earned
+  ok    lineage: legacy lands in the same range civ already accepts
+
+-- tribe --
+  ok    tribe: the same seed replays exactly
+  ok    tribe: restore reproduces the future exactly
+  ok    tribe: observations are finite and in range
+  ok    tribe: every episode reaches a terminal state
+        charm: 10 allied (328 gifts) | raid: 19 razed (678 raids)
+  ok    tribe: gifts befriend neighbours
+  ok    tribe: raids eliminate neighbours
+  ok    tribe: imported genomes found rival tribes
+
+-- vec --
+  ok    vec: cell batch lanes match single envs exactly
+  ok    vec: land batch lanes match single envs exactly
+
+-- codec --
+  ok    codec: cell share codes round-trip and reject corruption
+  ok    codec: land share codes round-trip byte-exact
+
+-- codex --
+  ok    codex: first sightings fire, repeats count, it caps
+
+-- redesign --
+  ok    redesign: the live cell rebuilds toward the style in budget
+
+-- space --
+  ok    space: the same seed replays exactly
+  ok    space: restore reproduces the future exactly
+  ok    space: observations are finite and in range
+  ok    space: every episode reaches a terminal state
+  ok    space: a settling species can win by settling
+  ok    space: a trading species can win by buying loyalty
+  ok    space: a warlike species can win by conquest
+  ok    space: the settler actually settles
+  ok    space: the trader actually trades
+  ok    space: the warlord actually conquers
+  ok    space: a warlike nation arrives a conquering power
+  ok    space: a devout nation arrives a settling power
+  ok    space: the homeworld is the campaign planet, addressable
+
+all tests passed
+./build/combat_test
+cpore combat tests
+  spit exchange 1.6 m: mean damage margin -65.46 HP (80 paired-seat duels)
+  spit exchange 7.0 m: mean damage margin +15.83 HP (80 paired-seat duels)
+  counter execution (reaction delays 0..3; 1 = executed):
+    row 0: 0 0 0 0
+    row 1: 1 1 1 0
+    row 2: 1 1 1 1
+    row 3: 1 1 1 0
+    row 4: 1 1 1 0
+    row 5: 1 1 1 1
+    row 6: 1 1 1 1
+  canary greedy : idle wins 0 draws 0/2000, random wins 72 draws 6/2000, smart wins 1922/2000
+  canary counter: idle wins 0 draws 0/2000, random wins 16 draws 1/2000, smart wins 1983/2000
+combat: 0 failure(s)
+./build/moves_recipes_test
+recipe hash f7fd8a4dc1acd9db; combat hash c5b8ceaf7a062f95
+moves/recipes: PASS
+./build/parts_nest_test
+GL-0 opening (A242.11): threshold is 60 lifetime DNA, independently of spendable balance
+evolution hash 51496653a55d14d1
+A25 adjustments PASS
+inspection hash 03af89a0153c5c1d
+drop rates /2000 common=420 rare=737
+shop hash f2873e03a2460940
+parts/nest rules PASS
+./build/plan_test
+plan genome cases: 32 checked, 0 wrong
+./build/combat_tourney_test
+combat tournament arithmetic: passed (balance acceptance runs via make tourney)
+python3 tests/test_combat_golden.py ./build/combat_golden
+golden seed 0: 10,000 tick hashes match in a fresh process
+golden seed 1: 10,000 tick hashes match in a fresh process
+golden seed 42: 10,000 tick hashes match in a fresh process
+golden seed 987654321: 10,000 tick hashes match in a fresh process
+golden seed 4294967295: 10,000 tick hashes match in a fresh process
+python3 tools/routes/fixtures.py --check
+# Routes seed 1 (star island) — terrain v5, n=1536, hash 3afceed8429f9709
+
+| Body (legs/radius m) | Route | Reached | Ticks | Plan m | Walk m | Max grade | Fords | Stalls | Replans | Cold ms | Warm ms |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4/3.00 | nest → Garfio | yes | 58 | 60.00 | 60.35 | 0.1020 | 0 | 0 | 0 | 0.020 | 0.019 |
+| 4/3.00 | Garfio → nest | yes | 63 | 60.00 | 60.15 | 0.1019 | 0 | 0 | 0 | 0.020 | 0.018 |
+| 4/3.00 | nest → Rondo | yes | 81 | 85.00 | 85.90 | 0.0485 | 0 | 0 | 0 | 0.025 | 0.025 |
+| 4/3.00 | Rondo → nest | yes | 81 | 85.00 | 85.90 | 0.0485 | 0 | 0 | 0 | 0.026 | 0.023 |
+| 4/3.00 | nest → Zanco | yes | 99 | 110.00 | 110.80 | 0.0824 | 0 | 0 | 0 | 0.087 | 0.083 |
+| 4/3.00 | Zanco → nest | yes | 102 | 110.00 | 111.08 | 0.0824 | 0 | 0 | 0 | 0.082 | 0.084 |
+| 4/3.00 | nest → Espinodo | yes | 115 | 140.00 | 140.02 | 0.3932 | 0 | 0 | 0 | 0.044 | 0.044 |
+| 4/3.00 | Espinodo → nest | yes | 131 | 140.00 | 140.06 | 0.3932 | 0 | 0 | 0 | 0.045 | 0.043 |
+| 4/3.00 | nest → Acechalunas | yes | 350 | 416.71 | 415.53 | 0.6240 | 1 | 0 | 0 | 0.589 | 0.580 |
+| 4/3.00 | Acechalunas → nest | yes | 335 | 417.15 | 416.46 | 0.5319 | 1 | 0 | 0 | 0.695 | 0.412 |
+| 4/3.00 | nest → Babosa | yes | 100 | 125.00 | 125.07 | 0.4837 | 0 | 0 | 0 | 0.042 | 0.040 |
+| 4/3.00 | Babosa → nest | yes | 119 | 125.00 | 125.06 | 0.4837 | 0 | 0 | 0 | 0.041 | 0.039 |
+| 4/3.00 | nest → exit-1-river-valley | yes | 439 | 543.62 | 543.93 | 0.8229 | 0 | 0 | 0 | 0.184 | 0.179 |
+| 4/3.00 | exit-1-river-valley → nest | yes | 452 | 543.62 | 543.76 | 0.8229 | 0 | 0 | 0 | 0.163 | 0.160 |
+| 4/3.00 | nest → exit-2-north-pass | yes | 452 | 533.23 | 531.24 | 0.9566 | 0 | 0 | 0 | 1.411 | 1.455 |
+| 4/3.00 | exit-2-north-pass → nest | yes | 466 | 524.83 | 523.40 | 1.0132 | 0 | 0 | 0 | 1.703 | 1.739 |
+| 4/3.00 | nest → exit-3-south-pass | yes | 216 | 243.69 | 242.11 | 0.8917 | 1 | 0 | 0 | 0.319 | 0.321 |
+| 4/3.00 | exit-3-south-pass → nest | yes | 224 | 246.01 | 244.63 | 0.8965 | 1 | 0 | 0 | 1.658 | 0.305 |
+| 4/3.00 | nest → exit-4-west-saddle | yes | 251 | 302.85 | 302.98 | 0.5699 | 1 | 0 | 0 | 0.868 | 0.899 |
+| 4/3.00 | exit-4-west-saddle → nest | yes | 247 | 302.71 | 302.78 | 0.6352 | 1 | 0 | 0 | 1.114 | 23.214 |
+| 4/3.00 | nest → hidden-cave-entrance | yes | 353 | 420.36 | 418.62 | 0.6240 | 1 | 0 | 0 | 1.172 | 8.572 |
+| 4/3.00 | hidden-cave-entrance → nest | yes | 337 | 419.96 | 419.20 | 0.5319 | 0 | 0 | 0 | 22.500 | 20.956 |
+| 4/3.00 | nest → shard-1 | yes | 50 | 44.21 | 45.04 | 0.0394 | 0 | 0 | 0 | 0.015 | 0.015 |
+| 4/3.00 | shard-1 → nest | yes | 51 | 44.21 | 45.25 | 0.0397 | 0 | 0 | 0 | 0.016 | 0.014 |
+| 4/3.00 | nest → shard-2 | yes | 108 | 130.43 | 130.92 | 0.2357 | 0 | 0 | 0 | 0.040 | 0.066 |
+| 4/3.00 | shard-2 → nest | yes | 122 | 130.43 | 131.55 | 0.2652 | 0 | 0 | 0 | 0.072 | 0.068 |
+| 4/3.00 | nest → shard-3 | yes | 194 | 241.91 | 242.42 | 0.7224 | 0 | 0 | 0 | 0.129 | 0.130 |
+| 4/3.00 | shard-3 → nest | yes | 211 | 241.91 | 242.96 | 0.7224 | 0 | 0 | 0 | 0.125 | 0.129 |
+| 4/3.00 | nest → shard-4 | yes | 343 | 395.35 | 395.53 | 0.8543 | 0 | 0 | 0 | 0.286 | 0.284 |
+| 4/3.00 | shard-4 → nest | yes | 347 | 395.35 | 395.46 | 0.9395 | 0 | 0 | 0 | 0.306 | 0.291 |
+| 4/3.00 | nest → shard-5 | yes | 462 | 554.05 | 554.20 | 0.7842 | 0 | 0 | 0 | 0.281 | 0.272 |
+| 4/3.00 | shard-5 → nest | yes | 470 | 554.05 | 554.16 | 0.8987 | 0 | 0 | 0 | 0.285 | 0.268 |
+| 4/3.00 | hidden-cave-entrance → cave-chamber | yes | 41 | 30.00 | 30.04 | 0.3000 | 0 | 0 | 0 | 0.023 | 0.019 |
+| 4/3.00 | cave-chamber → hidden-cave-entrance | yes | 33 | 30.00 | 30.08 | 0.3000 | 0 | 0 | 0 | 0.022 | 0.018 |
+| 2/0.50 | nest → Garfio | yes | 116 | 60.00 | 60.00 | 0.1011 | 0 | 0 | 0 | 0.036 | 0.034 |
+| 2/0.50 | Garfio → nest | yes | 122 | 60.00 | 60.00 | 0.1013 | 0 | 0 | 0 | 0.048 | 0.145 |
+| 2/0.50 | nest → Rondo | yes | 167 | 85.00 | 85.10 | 0.0485 | 0 | 0 | 0 | 0.065 | 0.061 |
+| 2/0.50 | Rondo → nest | yes | 167 | 85.00 | 85.09 | 0.0485 | 0 | 0 | 0 | 0.030 | 0.025 |
+| 2/0.50 | nest → Zanco | yes | 212 | 110.00 | 110.09 | 0.0824 | 0 | 0 | 0 | 0.036 | 0.033 |
+| 2/0.50 | Zanco → nest | yes | 215 | 110.00 | 110.05 | 0.0824 | 0 | 0 | 0 | 0.084 | 0.082 |
+| 2/0.50 | nest → Espinodo | yes | 260 | 140.00 | 139.90 | 0.3932 | 0 | 0 | 0 | 0.109 | 0.105 |
+| 2/0.50 | Espinodo → nest | yes | 301 | 140.00 | 140.03 | 0.3932 | 0 | 0 | 0 | 0.043 | 0.043 |
+| 2/0.50 | nest → Acechalunas | yes | 860 | 416.70 | 416.06 | 0.5382 | 1 | 0 | 0 | 1.384 | 0.552 |
+| 2/0.50 | Acechalunas → nest | yes | 794 | 419.44 | 418.50 | 0.6110 | 0 | 0 | 0 | 0.773 | 11.775 |
+| 2/0.50 | nest → Babosa | yes | 226 | 125.00 | 125.03 | 0.4837 | 0 | 0 | 0 | 0.093 | 0.091 |
+| 2/0.50 | Babosa → nest | yes | 265 | 125.00 | 125.02 | 0.4837 | 0 | 0 | 0 | 0.095 | 0.090 |
+| 2/0.50 | nest → exit-1-river-valley | yes | 1055 | 546.11 | 545.97 | 0.8089 | 0 | 0 | 0 | 9.473 | 1.825 |
+| 2/0.50 | exit-1-river-valley → nest | yes | 1095 | 546.99 | 546.63 | 0.8325 | 0 | 0 | 0 | 1.498 | 1.494 |
+| 2/0.50 | nest → hidden-cave-entrance | yes | 867 | 419.41 | 418.74 | 0.5382 | 1 | 0 | 0 | 1.574 | 0.600 |
+| 2/0.50 | hidden-cave-entrance → nest | yes | 800 | 418.93 | 418.37 | 0.5382 | 1 | 0 | 0 | 0.737 | 0.747 |
+| 2/0.50 | nest → shard-1 | yes | 90 | 44.21 | 44.27 | 0.0398 | 0 | 0 | 0 | 0.029 | 0.025 |
+| 2/0.50 | shard-1 → nest | yes | 90 | 44.21 | 44.30 | 0.0398 | 0 | 0 | 0 | 0.025 | 0.025 |
+| 2/0.50 | nest → shard-2 | yes | 239 | 130.43 | 130.51 | 0.2357 | 0 | 0 | 0 | 0.068 | 0.070 |
+| 2/0.50 | shard-2 → nest | yes | 267 | 130.43 | 130.55 | 0.2357 | 0 | 0 | 0 | 0.068 | 0.071 |
+| 2/0.50 | nest → shard-3 | yes | 453 | 241.91 | 242.00 | 0.7224 | 0 | 0 | 0 | 0.134 | 0.127 |
+| 2/0.50 | shard-3 → nest | yes | 489 | 241.91 | 241.95 | 0.7224 | 0 | 0 | 0 | 0.072 | 0.069 |
+| 2/0.50 | nest → shard-4 | yes | 811 | 407.23 | 404.87 | 0.7872 | 0 | 0 | 0 | 2.426 | 0.679 |
+| 2/0.50 | shard-4 → nest | yes | 842 | 406.59 | 405.76 | 0.8106 | 0 | 0 | 0 | 0.586 | 0.576 |
+| 2/0.50 | nest → shard-5 | yes | 1076 | 560.42 | 560.30 | 0.8106 | 0 | 0 | 0 | 4.500 | 1.295 |
+| 2/0.50 | shard-5 → nest | yes | 1135 | 560.29 | 560.20 | 0.8106 | 0 | 0 | 0 | 2.592 | 1.073 |
+| 2/0.50 | hidden-cave-entrance → cave-chamber | yes | 68 | 30.00 | 30.00 | 0.3000 | 0 | 0 | 0 | 0.047 | 0.030 |
+| 2/0.50 | cave-chamber → hidden-cave-entrance | yes | 60 | 30.00 | 30.00 | 0.3000 | 0 | 0 | 0 | 0.029 | 0.030 |
+| 2/4.00 | nest → Garfio | yes | 54 | 60.00 | 60.37 | 0.1013 | 0 | 0 | 0 | 0.043 | 0.058 |
+| 2/4.00 | Garfio → nest | yes | 64 | 60.00 | 61.50 | 0.1124 | 0 | 0 | 0 | 0.019 | 0.019 |
+| 2/4.00 | nest → Rondo | yes | 76 | 85.00 | 86.09 | 0.0485 | 0 | 0 | 0 | 0.046 | 0.044 |
+| 2/4.00 | Rondo → nest | yes | 76 | 85.00 | 86.09 | 0.0485 | 0 | 0 | 0 | 0.027 | 0.025 |
+| 2/4.00 | nest → Zanco | yes | 91 | 110.00 | 110.93 | 0.0824 | 0 | 0 | 0 | 0.073 | 0.071 |
+| 2/4.00 | Zanco → nest | yes | 94 | 110.00 | 111.23 | 0.0824 | 0 | 0 | 0 | 0.060 | 0.058 |
+| 2/4.00 | nest → Espinodo | yes | 107 | 140.00 | 140.02 | 0.3932 | 0 | 0 | 0 | 0.105 | 0.113 |
+| 2/4.00 | Espinodo → nest | yes | 132 | 140.00 | 141.37 | 0.3958 | 0 | 0 | 0 | 0.108 | 0.107 |
+| 2/4.00 | nest → Acechalunas | yes | 369 | 434.17 | 432.20 | 0.3459 | 1 | 0 | 0 | 0.955 | 1.164 |
+| 2/4.00 | Acechalunas → nest | yes | 312 | 428.41 | 426.88 | 0.3522 | 0 | 0 | 0 | 0.623 | 0.595 |
+| 2/4.00 | nest → Babosa | yes | 90 | 125.00 | 125.08 | 0.4543 | 0 | 0 | 0 | 0.040 | 0.038 |
+| 2/4.00 | Babosa → nest | yes | 121 | 125.00 | 127.02 | 0.4457 | 0 | 0 | 0 | 0.037 | 0.038 |
+| 2/4.00 | nest → exit-1-river-valley | yes | 384 | 557.11 | 555.36 | 0.6910 | 0 | 0 | 0 | 1.563 | 1.540 |
+| 2/4.00 | exit-1-river-valley → nest | yes | 403 | 551.36 | 551.64 | 0.6910 | 0 | 0 | 0 | 1.854 | 1.638 |
+| 2/4.00 | nest → hidden-cave-entrance | yes | 372 | 438.01 | 435.71 | 0.3459 | 1 | 0 | 0 | 21.469 | 1.147 |
+| 2/4.00 | hidden-cave-entrance → nest | yes | 312 | 431.31 | 429.25 | 0.3761 | 0 | 0 | 0 | 0.601 | 0.759 |
+| 2/4.00 | nest → shard-1 | yes | 48 | 44.21 | 45.11 | 0.0394 | 0 | 0 | 0 | 0.017 | 0.016 |
+| 2/4.00 | shard-1 → nest | yes | 49 | 44.21 | 45.36 | 0.0398 | 0 | 0 | 0 | 0.016 | 0.015 |
+| 2/4.00 | nest → shard-2 | yes | 98 | 130.43 | 131.06 | 0.2357 | 0 | 0 | 0 | 0.043 | 0.040 |
+| 2/4.00 | shard-2 → nest | yes | 115 | 130.43 | 131.85 | 0.2653 | 0 | 0 | 0 | 0.039 | 0.038 |
+| 2/4.00 | nest → shard-3 | yes | 172 | 242.55 | 242.90 | 0.6101 | 0 | 0 | 0 | 0.781 | 0.819 |
+| 2/4.00 | shard-3 → nest | yes | 193 | 242.39 | 243.71 | 0.6101 | 0 | 0 | 0 | 0.748 | 0.444 |
+| 2/4.00 | nest → shard-4 | yes | 292 | 418.99 | 416.68 | 0.5944 | 0 | 0 | 0 | 0.819 | 0.833 |
+| 2/4.00 | shard-4 → nest | yes | 321 | 419.52 | 419.26 | 0.6721 | 0 | 0 | 0 | 0.661 | 0.638 |
+| 2/4.00 | nest → shard-5 | yes | 389 | 569.06 | 568.81 | 0.5942 | 0 | 0 | 0 | 0.738 | 0.753 |
+| 2/4.00 | shard-5 → nest | yes | 419 | 569.95 | 570.58 | 0.6722 | 0 | 0 | 0 | 7.843 | 0.911 |
+| 2/4.00 | hidden-cave-entrance → cave-chamber | yes | 48 | 30.00 | 31.82 | 0.3000 | 0 | 0 | 0 | 0.022 | 0.023 |
+| 2/4.00 | cave-chamber → hidden-cave-entrance | yes | 32 | 30.00 | 30.07 | 0.3000 | 0 | 0 | 0 | 0.020 | 0.019 |
+| 4/0.50 | nest → Garfio | yes | 116 | 60.00 | 60.01 | 0.1013 | 0 | 0 | 0 | 0.029 | 0.021 |
+| 4/0.50 | Garfio → nest | yes | 121 | 60.00 | 59.99 | 0.1013 | 0 | 0 | 0 | 0.020 | 0.019 |
+| 4/0.50 | nest → Rondo | yes | 166 | 85.00 | 85.05 | 0.0485 | 0 | 0 | 0 | 0.026 | 0.026 |
+| 4/0.50 | Rondo → nest | yes | 166 | 85.00 | 85.03 | 0.0485 | 0 | 0 | 0 | 0.028 | 0.025 |
+| 4/0.50 | nest → Zanco | yes | 211 | 110.00 | 110.03 | 0.0824 | 0 | 0 | 0 | 0.060 | 0.059 |
+| 4/0.50 | Zanco → nest | yes | 215 | 110.00 | 110.11 | 0.0824 | 0 | 0 | 0 | 0.061 | 0.057 |
+| 4/0.50 | nest → Espinodo | yes | 258 | 140.00 | 139.96 | 0.3932 | 0 | 0 | 0 | 0.072 | 0.076 |
+| 4/0.50 | Espinodo → nest | yes | 285 | 140.00 | 140.01 | 0.3932 | 0 | 0 | 0 | 0.079 | 0.074 |
+| 4/0.50 | nest → Acechalunas | yes | 818 | 416.70 | 416.08 | 0.5382 | 1 | 0 | 0 | 1.006 | 1.039 |
+| 4/0.50 | Acechalunas → nest | yes | 790 | 419.44 | 418.53 | 0.6110 | 0 | 0 | 0 | 1.306 | 0.759 |
+| 4/0.50 | nest → Babosa | yes | 225 | 125.00 | 125.03 | 0.4837 | 0 | 0 | 0 | 0.091 | 0.092 |
+| 4/0.50 | Babosa → nest | yes | 254 | 125.00 | 125.02 | 0.4837 | 0 | 0 | 0 | 0.061 | 0.056 |
+| 4/0.50 | nest → exit-1-river-valley | yes | 1049 | 543.62 | 543.65 | 0.8229 | 0 | 0 | 0 | 0.156 | 0.158 |
+| 4/0.50 | exit-1-river-valley → nest | yes | 1074 | 543.62 | 543.65 | 0.8229 | 0 | 0 | 0 | 0.157 | 0.155 |
+| 4/0.50 | nest → exit-2-north-pass | yes | 1065 | 527.13 | 525.64 | 0.9772 | 0 | 0 | 0 | 0.680 | 0.712 |
+| 4/0.50 | exit-2-north-pass → nest | yes | 1073 | 527.73 | 525.61 | 0.9744 | 0 | 0 | 0 | 0.626 | 0.619 |
+| 4/0.50 | nest → exit-3-south-pass | yes | 497 | 240.19 | 240.13 | 1.0459 | 1 | 0 | 0 | 0.120 | 0.122 |
+| 4/0.50 | exit-3-south-pass → nest | yes | 496 | 240.19 | 240.15 | 1.0459 | 1 | 0 | 0 | 0.118 | 0.120 |
+| 4/0.50 | nest → exit-4-west-saddle | yes | 578 | 302.66 | 302.05 | 0.5816 | 1 | 0 | 0 | 0.885 | 0.851 |
+| 4/0.50 | exit-4-west-saddle → nest | yes | 572 | 302.43 | 302.09 | 0.5808 | 1 | 0 | 0 | 1.632 | 0.829 |
+| 4/0.50 | nest → hidden-cave-entrance | yes | 824 | 419.41 | 418.74 | 0.5382 | 1 | 0 | 0 | 0.585 | 0.605 |
+| 4/0.50 | hidden-cave-entrance → nest | yes | 796 | 418.93 | 418.38 | 0.5382 | 1 | 0 | 0 | 0.719 | 0.414 |
+| 4/0.50 | nest → shard-1 | yes | 90 | 44.21 | 44.28 | 0.0398 | 0 | 0 | 0 | 0.036 | 0.035 |
+| 4/0.50 | shard-1 → nest | yes | 90 | 44.21 | 44.30 | 0.0398 | 0 | 0 | 0 | 0.028 | 0.027 |
+| 4/0.50 | nest → shard-2 | yes | 239 | 130.43 | 130.52 | 0.2357 | 0 | 0 | 0 | 0.057 | 0.042 |
+| 4/0.50 | shard-2 → nest | yes | 260 | 130.43 | 130.52 | 0.2357 | 0 | 0 | 0 | 0.042 | 0.040 |
+| 4/0.50 | nest → shard-3 | yes | 448 | 241.91 | 242.00 | 0.7224 | 0 | 0 | 0 | 0.122 | 0.125 |
+| 4/0.50 | shard-3 → nest | yes | 474 | 241.91 | 241.97 | 0.7224 | 0 | 0 | 0 | 0.128 | 0.128 |
+| 4/0.50 | nest → shard-4 | yes | 820 | 395.35 | 395.36 | 0.9395 | 0 | 0 | 0 | 0.110 | 0.110 |
+| 4/0.50 | shard-4 → nest | yes | 812 | 395.35 | 395.37 | 0.9395 | 0 | 0 | 0 | 0.105 | 0.103 |
+| 4/0.50 | nest → shard-5 | yes | 1113 | 554.05 | 554.02 | 0.9343 | 0 | 0 | 0 | 0.145 | 0.148 |
+| 4/0.50 | shard-5 → nest | yes | 1113 | 554.05 | 554.03 | 0.9395 | 0 | 0 | 0 | 0.145 | 0.229 |
+| 4/0.50 | hidden-cave-entrance → cave-chamber | yes | 66 | 30.00 | 29.98 | 0.3000 | 0 | 0 | 0 | 0.014 | 0.012 |
+| 4/0.50 | cave-chamber → hidden-cave-entrance | yes | 60 | 30.00 | 30.00 | 0.3000 | 0 | 0 | 0 | 0.012 | 0.011 |
+| 4/4.00 | nest → Garfio | yes | 54 | 60.00 | 60.43 | 0.1016 | 0 | 0 | 0 | 0.020 | 0.019 |
+| 4/4.00 | Garfio → nest | yes | 64 | 60.00 | 61.71 | 0.1124 | 0 | 0 | 0 | 0.019 | 0.017 |
+| 4/4.00 | nest → Rondo | yes | 76 | 85.00 | 86.22 | 0.0485 | 0 | 0 | 0 | 0.023 | 0.022 |
+| 4/4.00 | Rondo → nest | yes | 76 | 85.00 | 86.21 | 0.0485 | 0 | 0 | 0 | 0.023 | 0.022 |
+| 4/4.00 | nest → Zanco | yes | 91 | 110.00 | 111.04 | 0.0824 | 0 | 0 | 0 | 0.032 | 0.031 |
+| 4/4.00 | Zanco → nest | yes | 93 | 110.00 | 111.30 | 0.0824 | 0 | 0 | 0 | 0.032 | 0.031 |
+| 4/4.00 | nest → Espinodo | yes | 104 | 140.00 | 140.08 | 0.3932 | 0 | 0 | 0 | 0.041 | 0.040 |
+| 4/4.00 | Espinodo → nest | yes | 125 | 140.00 | 141.76 | 0.4253 | 0 | 0 | 0 | 0.040 | 0.041 |
+| 4/4.00 | nest → Acechalunas | yes | 335 | 429.92 | 426.73 | 0.6240 | 1 | 1 | 0 | 4.860 | 0.563 |
+| 4/4.00 | Acechalunas → nest | yes | 311 | 422.15 | 420.63 | 0.6240 | 0 | 0 | 0 | 0.885 | 0.536 |
+| 4/4.00 | nest → Babosa | yes | 89 | 125.00 | 125.01 | 0.4480 | 0 | 0 | 0 | 0.037 | 0.035 |
+| 4/4.00 | Babosa → nest | yes | 117 | 125.00 | 127.47 | 0.4457 | 0 | 0 | 0 | 0.035 | 0.035 |
+| 4/4.00 | nest → exit-1-river-valley | yes | 384 | 543.62 | 544.05 | 0.8229 | 0 | 0 | 0 | 0.155 | 0.148 |
+| 4/4.00 | exit-1-river-valley → nest | yes | 401 | 543.62 | 545.16 | 0.8325 | 0 | 0 | 0 | 0.155 | 0.148 |
+| 4/4.00 | nest → exit-2-north-pass | yes | 413 | 541.39 | 539.46 | 0.9129 | 0 | 0 | 0 | 0.866 | 0.864 |
+| 4/4.00 | exit-2-north-pass → nest | yes | 399 | 535.73 | 533.91 | 0.9110 | 0 | 0 | 0 | 0.747 | 0.749 |
+| 4/4.00 | nest → exit-3-south-pass | yes | 198 | 244.89 | 243.87 | 0.9122 | 1 | 0 | 0 | 0.313 | 0.311 |
+| 4/4.00 | exit-3-south-pass → nest | yes | 203 | 246.00 | 245.40 | 0.9517 | 2 | 0 | 0 | 1.706 | 0.309 |
+| 4/4.00 | nest → exit-4-west-saddle | yes | 223 | 302.93 | 303.34 | 0.5711 | 1 | 0 | 0 | 0.474 | 0.332 |
+| 4/4.00 | exit-4-west-saddle → nest | yes | 220 | 303.12 | 303.30 | 0.7277 | 2 | 0 | 0 | 1.324 | 0.342 |
+| 4/4.00 | nest → hidden-cave-entrance | yes | 335 | 430.64 | 428.48 | 0.6240 | 1 | 1 | 0 | 5.131 | 0.566 |
+| 4/4.00 | hidden-cave-entrance → nest | yes | 314 | 425.05 | 423.46 | 0.6240 | 0 | 0 | 0 | 0.879 | 0.517 |
+| 4/4.00 | nest → shard-1 | yes | 48 | 44.21 | 45.25 | 0.0394 | 0 | 0 | 0 | 0.014 | 0.016 |
+| 4/4.00 | shard-1 → nest | yes | 49 | 44.21 | 45.50 | 0.0398 | 0 | 0 | 0 | 0.015 | 0.014 |
+| 4/4.00 | nest → shard-2 | yes | 98 | 130.43 | 131.16 | 0.2357 | 0 | 0 | 0 | 0.038 | 0.036 |
+| 4/4.00 | shard-2 → nest | yes | 112 | 130.43 | 132.00 | 0.2653 | 0 | 0 | 0 | 0.039 | 0.037 |
+| 4/4.00 | nest → shard-3 | yes | 172 | 241.91 | 242.51 | 0.7224 | 0 | 0 | 0 | 0.069 | 0.065 |
+| 4/4.00 | shard-3 → nest | yes | 190 | 241.91 | 243.44 | 0.6030 | 0 | 0 | 0 | 0.064 | 0.064 |
+| 4/4.00 | nest → shard-4 | yes | 300 | 395.35 | 395.59 | 0.7842 | 0 | 0 | 0 | 0.106 | 0.101 |
+| 4/4.00 | shard-4 → nest | yes | 312 | 395.35 | 397.14 | 0.7882 | 0 | 0 | 0 | 0.106 | 0.099 |
+| 4/4.00 | nest → shard-5 | yes | 403 | 554.05 | 554.27 | 0.7842 | 0 | 0 | 0 | 0.144 | 0.139 |

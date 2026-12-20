@@ -1,0 +1,1 @@
+{"plug_top_m":234.9,"from_nest":true,"from_pass_guard":true,"from_gap_mouth":true,"hidden_from_inner_foot_pct":86.9,"caldera_crest_seen_from_nest":{"visible_samples":22,"of":294,"arcs":3,"saddles_ok":true},"void_check_lo

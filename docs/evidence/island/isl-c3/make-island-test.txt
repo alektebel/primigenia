@@ -1,0 +1,48 @@
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_island.c build/libcpore.a -o build/island_test -lm
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_terrain_climate.c build/libcpore.a -o build/terrain_climate_test -lm
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_island_star.c build/libcpore.a -o build/island_star_test -lm
+node tools/island/from_layout.mjs > build/island/star_f0.island.json
+node tools/island/pack.mjs build/island/star_f0.island.json build/island/star_f0.isl
+build/island/star_f0.isl: 4504 bytes, crc 4741cef1
+node tools/island/freeze.mjs --check
+checked godot/game/data/islands/star_massif.isl (4504 bytes, crc 4741cef1), core/src/islands/star_massif.inc, web/gaitlab/island/star_massif.island.json
+node tools/island/check-greybox.mjs
+checked godot/game/data/islands/greybox.isl (4832 bytes)
+node tools/island/check-caldera.mjs
+checked data/islands/caldera.prologue.json
+checked godot/game/data/islands/caldera.isl (75296 bytes, 74 features, 11 marks)
+node tools/island/caldera_look.mjs --check
+checked godot/game/data/looks/caldera.look.json
+nice -n 10 ./build/island_star_test
+island-star: embedded blob 4504 bytes == godot/game/data/islands/star_massif.isl, desc hash eab02da256cfeae6
+island-star seed 1 n=512: 1f37f0f0001c8e6a climate 39a6d94461db54ca match
+island-star seed 7 n=512: 579e957bbd2d690a climate 22881b02d77f7ad0 match
+island-star seed 42 n=512: 3e7ed9de54c56fce climate 3278e3de31b15b48 match
+nice -n 10 ./build/island_test build/island/star_f0.isl
+island: crc and header ok
+island: parse errors ok
+island: limits and round trip ok
+island: n  256  layout 1 22b9a96a06a0f163  desc 64296879b26a6621  desc arrays 22b9a96a06a0f163  identical
+island: n  512  layout 1 3ce8a977023b7d04  desc 1f37f0f0001c8e6a  desc arrays 3ce8a977023b7d04  identical
+island: parity ok
+island: spline evaluator ok
+island: spline blob ok
+island: masks ok
+island: terrain v5 hash ok
+island: splined terrain ok
+island: protect  left half max |h - authored| 0.5000 m (unprotected 653.87 m); right half vs eroded 0.0e+00
+island: erosion mask 0 -> total change 108324 m vs 1321351 m neutral
+island: erosion mask 192 -> total change 1510894 m vs 1321351 m neutral
+island: protect and erosion masks ok
+island: trail  249 cells regraded; corridor walkable at grade 0.31 (the carve limit is 0.30): with the trail 1, without 0
+island: trails ok
+island: all ok
+nice -n 10 ./build/terrain_climate_test build/island/star_f0.isl
+climate: add-on, stable, re-run reproduces
+climate: goldens match
+climate wind: NE trade  NE quarter 591 mm, SW quarter 120 mm; SW wind  NE 97, SW 607
+climate calibration: rain_scale 60 -> 342 mm, 240 -> 622 mm; zero block == no block
+climate calibration block: round trip, hashed, optional
+climate: small grids ok
+terrain climate tests passed
+exit 0

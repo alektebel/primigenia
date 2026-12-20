@@ -1,0 +1,10 @@
+node tools/island/freeze.mjs --check
+checked godot/game/data/islands/star_massif.isl (4504 bytes, crc 4741cef1), core/src/islands/star_massif.inc, web/gaitlab/island/star_massif.island.json
+node tools/island/check-greybox.mjs
+checked godot/game/data/islands/greybox.isl (4832 bytes)
+node tools/island/check-caldera.mjs
+checked data/islands/caldera.prologue.json
+checked godot/game/data/islands/caldera.isl (75296 bytes, 74 features, 11 marks)
+node tools/island/caldera_look.mjs --check
+checked godot/game/data/looks/caldera.look.json
+exit 0

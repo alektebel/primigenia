@@ -1,0 +1,47 @@
+[
+ {
+  "name": "crater-r3",
+  "note": "Round 3 crater orbit (240 frames)",
+  "file": "../../../../build/isl-c3/videos/crater-r3.mp4"
+ },
+ {
+  "name": "caldera-r3",
+  "note": "Round 3 caldera orbit (240 frames)",
+  "file": "../../../../build/isl-c3/videos/caldera-r3.mp4"
+ },
+ {
+  "name": "caldera-r3-gate",
+  "note": "Round 3 caldera, slope bands as the sim reads them",
+  "file": "../../../../build/isl-c3/videos/caldera-r3-gate.mp4"
+ },
+ {
+  "name": "crater-r2-r3",
+  "note": "Crater, round 2 | round 3",
+  "file": "../../../../build/isl-c3/videos/crater-r2-r3.mp4"
+ },
+ {
+  "name": "caldera-r2-r3",
+  "note": "Caldera, round 2 | round 3",
+  "file": "../../../../build/isl-c3/videos/caldera-r2-r3.mp4"
+ },
+ {
+  "name": "crater-r2",
+  "note": "Crater round 2",
+  "file": "../../../../build/isl-c3/videos/crater-r2.mp4"
+ },
+ {
+  "name": "crater-r1",
+  "note": "Crater round 1",
+  "file": "../../../../build/isl-c3/videos/crater-r1.mp4"
+ },
+ {
+  "name": "crater-grey",
+  "note": "Crater greybox",
+  "file": "../../../../build/isl-c3/videos/crater-grey.mp4"
+ },
+ {
+  "name": "caldera-r2",
+  "note": "Caldera round 2",
+  "file": "../../../../build/isl-c3/videos/caldera-r2.mp4"
+ }
+]
