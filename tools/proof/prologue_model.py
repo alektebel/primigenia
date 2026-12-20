@@ -691,7 +691,7 @@ def reed_successors(s, regrow=True):
     if bt == 0:
         out.append(("a quiet approach", (1, rd, f, u)))
     if regrow and bt == 1 and rd == 0 and f < RITUAL_MAX:
-        out.append(("at dawn a reed regrows", (bt, 1, f, u)))
+        out.append(("a reed regrows after a minute of waiting", (bt, 1, f, u)))
     return out
 
 
@@ -739,15 +739,15 @@ def check_reed_tie(path):
         a = tuple(int(x) for x in pre.split(","))
         b = tuple(int(x) for x in post.split(","))
         succ = [t for nm, t in reed_successors(a) if nm == rule]
-        if rule == "at dawn a reed regrows" and not succ:
-            succ = [a]          # not enabled: the dawn changes nothing (the real reed does not grow)
+        if rule == "a reed regrows after a minute of waiting" and not succ:
+            succ = [a]          # not enabled: the wait changes nothing (the real reed does not grow)
         ok = b in succ
         seen.add(rule)
         print(f"RTIE {'ok  ' if ok else 'FAIL'} {case}: {rule}")
         if not ok:
             bad += 1
             print(f"     pre {a} real post {b} model {succ}")
-    need = {"a reed is picked and given to the leader", "the call is answered: a grazer befriends", "at dawn a reed regrows"}
+    need = {"a reed is picked and given to the leader", "the call is answered: a grazer befriends", "a reed regrows after a minute of waiting"}
     missing = need - seen
     print(f"RTIE checks: {n}, failed {bad}; reed rules without a real-core check: {sorted(missing)}")
     return bad == 0 and not missing

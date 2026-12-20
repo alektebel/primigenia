@@ -225,7 +225,7 @@ static void rafter(const char *cs, const char *rule) {
 }
 #define RR_GIFT "a reed is picked and given to the leader"
 #define RR_BOND "the call is answered: a grazer befriends"
-#define RR_DAWN "at dawn a reed regrows"
+#define RR_DAWN "a reed regrows after a minute of waiting"
 static void gift_one(void) {
     CpStageNest *n = herd(); const int L = n->leader;
     w.player.x = n->food_x; w.player.z = n->food_z;
@@ -401,11 +401,11 @@ int main(void) {
       rbefore(); int f2 = call_and_answer(); rafter("reed-bond-2", RR_BOND);
       CHECK(f2 >= 0 && f2 != f1, "the replacement friend is made with the last reed");
       CHECK(n->beat == 1 && !(n->food_left & 3), "the herd waits for a reed gift and no reed is left (the old dead end)");
-      w.clock = 2400; run(50); CHECK(!(n->food_left & 3), "A243.1: no reed regrows before dawn");
-      rbefore(); dawn(); rafter("reed-dawn", RR_DAWN); CHECK((n->food_left & 3) == 1, "A243.1: a reed regrows at dawn when the ritual still needs one");
+      rbefore(); run(300); CHECK(!(n->food_left & 3), "A243.1: no reed regrows in the first half minute");
+      run(400); rafter("reed-regrows", RR_DAWN); CHECK((n->food_left & 3) == 1, "A243.1: a reed regrows after a minute when the ritual still needs one");
       gift_one(); int f3 = call_and_answer(); CHECK(f3 >= 0 && f3 != f1 && f3 != f2, "A243.1: and the second living friend can be made");
-      rbefore(); dawn(); rafter("reed-dawn-two-friends", RR_DAWN); CHECK(!(n->food_left & 3), "no reed regrows when two living friends exist");
-      printf("FIXED reeds-gone: friend %d lost, friend %d used the last reed, a reed grew at dawn, friend %d bonded\n", f1, f2, f3); }
+      rbefore(); run(900); rafter("reed-none-two-friends", RR_DAWN); CHECK(!(n->food_left & 3), "no reed regrows when two living friends exist");
+      printf("FIXED reeds-gone: friend %d lost, friend %d used the last reed, a reed grew after a minute, friend %d bonded\n", f1, f2, f3); }
 
     /* ---- the evolve threshold, read from the core by bisection ---- */
     int T = -1;

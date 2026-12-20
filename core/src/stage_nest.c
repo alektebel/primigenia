@@ -256,11 +256,14 @@ static void herd_lead(CpStageWorld *w,CpStageNest *n){
             n->leader=i;return;
         }
 }
-/* A243.1 (reeds): the ritual spends three reeds (two for the first welcome, one for the second invitation). When a friend was lost, the ritual needs
- * another invitation: at the next dawn a reed regrows at the herd's food spot when the herd waits for a reed gift (beat 1), none is left or carried, and
- * fewer than CP_HERD_FRIENDS_MAX living friends exist. Without it the replacement friend's invitation could never be paid (a dead end). Prologue herd only. */
+/* A243.1 (reeds): the ritual spends three reeds (two for the first welcome, one for the second invitation). When a friend was lost, or the herd was scared
+ * back a step, the ritual needs another invitation than the reeds left: while the herd waits for a reed gift (beat 1), none is left or carried, and fewer than
+ * CP_HERD_FRIENDS_MAX living friends exist, a reed regrows after CP_HERD_REED_TICKS (starting value, one minute; checked by the owner's play). Without it the
+ * replacement friend's invitation could never be paid (a dead end). beat_t is free at beat 1 and counts the wait. Prologue herd only. */
+#define CP_HERD_REED_TICKS 600
 static void herd_reed(CpStageWorld *w,CpStageNest *n){
-    if(n->beat==1&&!(n->food_left&3)&&!(n->food_left&CP_REED_CARRIED)&&bonds(w,n)<CP_HERD_FRIENDS_MAX)n->food_left=(n->food_left&~3)|1;
+    if(n->beat!=1||(n->food_left&3)||(n->food_left&CP_REED_CARRIED)||bonds(w,n)>=CP_HERD_FRIENDS_MAX){if(n->beat==1)n->beat_t=0;return;}
+    if(++n->beat_t>=CP_HERD_REED_TICKS){n->food_left=(n->food_left&~3)|1;n->beat_t=0;}
 }
 /* A243.1: the dawn walk-in (rule above). One new grazer per herd per dawn: the lowest-index dead member is made new where the herd is not looking. */
 static void herd_walk_in(CpStageWorld *w,CpStageNest *n){
@@ -325,7 +328,8 @@ static void grazer_step(CpStageWorld *w){
     for(int k=0;k<w->nests.n;k++){
         CpStageNest *n=&w->nests.nest[k];if(n->kind!=CP_NEST_GRAZER||n->leader<0||n->leader>=w->setup.n)continue;
         herd_lead(w,n);   /* A243.1 */
-        if(w->clock%CP_STAGE_DAY_TICKS==CP_HERD_DAWN_CLOCK&&w->setup.n_family){herd_walk_in(w,n);herd_reed(w,n);}   /* A243.1; only the prologue's herd (n_family) */
+        if(w->clock%CP_STAGE_DAY_TICKS==CP_HERD_DAWN_CLOCK&&w->setup.n_family)herd_walk_in(w,n);   /* A243.1; only the prologue's herd (n_family) */
+        if(w->setup.n_family&&n->scatter_t==0)herd_reed(w,n);   /* A243.1 reeds */
         if(n->scatter_t>0){if(--n->scatter_t==0)n->scatter_t=-199;continue;}
         if(n->scatter_t<0){n->scatter_t++;continue;}
         float d=len2(w->player.x-w->wild[n->leader].x,w->player.z-w->wild[n->leader].z);
