@@ -763,7 +763,7 @@ lore-refcheck:
 
 $(BUILD)/lineage_test: tests/test_lineage_ledger.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
-test: lineage-test
+ci-fast: lineage-test
 .PHONY: lineage-test
 lineage-test: $(BUILD)/lineage_test $(BUILD)/lineage_evolution_test $(BUILD)/lineage_social_test
 	./$(BUILD)/lineage_social_test
@@ -777,7 +777,7 @@ $(BUILD)/lineage_social_test: tests/test_lineage_social.c $(HDRS) $(BUILD)/libcp
 
 $(BUILD)/creature_types_test: tests/test_creature_types.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
-test: creature-types-test
+ci-fast: creature-types-test
 .PHONY: creature-types-test
 creature-types-test: $(BUILD)/creature_types_test
 	./$(BUILD)/creature_types_test
@@ -880,7 +880,7 @@ godot-route-events-test: godot
 
 $(BUILD)/moves_recipes_test: tests/test_moves_recipes.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) -DCP_COMBAT_TEST $< core/src/combat.c $(BUILD)/libcpore.a -o $@ $(LDLIBS)
-test: $(BUILD)/moves_recipes_test
+ci-fast: $(BUILD)/moves_recipes_test
 
 .PHONY: godot-moves-recipes-test
 godot-moves-recipes-test:
@@ -1001,7 +1001,7 @@ $(BUILD)/speeds_test: tests/test_speeds.c $(HDRS) $(BUILD)/libcpore.a
 .PHONY: speeds-test
 speeds-test: $(BUILD)/speeds_test
 	./$(BUILD)/speeds_test
-test: speeds-test
+ci-fast: speeds-test
 
 .PHONY: godot-eat-evidence
 godot-eat-evidence:
@@ -1084,7 +1084,7 @@ $(BUILD)/radial_species_test: tests/test_radial_species.c $(HDRS) $(BUILD)/libcp
 .PHONY: radial-species-test
 radial-species-test: $(BUILD)/radial_species_test
 	./$(BUILD)/radial_species_test
-test: radial-species-test
+ci-fast: radial-species-test
 
 # T15 visual CPU frame buckets. Software/headless only; startup/warmup excluded.
 # FRAME_MODE=baseline replays the old full-rate/yaw+unused-integral paths for comparison.
