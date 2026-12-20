@@ -1,72 +1,60 @@
 # Status
 
-Updated 2026-12-19. Rewritten at the end of every session; keep it to one page. **Resume rule:** stop at 95 % of the weekly Claude quota (owner 2026-11-28) and resume from this file. Codex (separate subscription; `gpt-6.2-astra` works, 6.3 is refused on this account) carries work when Claude quota is low; it can't commit, so Claude commits its work. Keep agent use low (owner 2026-12-16).
+Updated 2026-12-20 (night). Rewritten at the end of every session; keep it to one page. **Everything below is pushed to `origin` (owner 2026-12-20: "push all the changes to the repo + the remaining tasks so that i can trigger a cloud job to finish them").** All local agents were stopped after committing; nothing is running on the owner's machine.
 
-**Deadline: the alpha will not ship on Sunday 2026-12-20 (A240). The owner played the Linux package on 2026-12-19 for about 20 minutes and never got past the first task ("Get your egg back"). New day to be set after the owner's second play, once the fixes below are in. Owner's words on the fixes: "do them".**
+**No fixed day for the alpha (A241): private, the valley alone; it ships when the owner has finished the prologue in the package and says go. Do not open the package for a second play until the owner has looked at the nest editor (A243.4).** Agent cap: 6 Claude implementation agents (owner 2026-12-20; `CLAUDE.md`). Claude quota is not a reason to hold back agents (owner 2026-12-20).
 
-## HANDOFF (2026-12-19, PC turned off mid-task): restart these three agents
-Brief for all three: `docs/briefs/alpha-playfix.md` (ALPHA-3, tracker AL-6). The owner's 25 notes with screenshots and saved game states: `~/.local/share/primigenia/feedback/notes/20261219-*` (never commit). Each agent was told to commit WIP and write a "Handoff" section in its result note before the shutdown; if the note is missing, the agent did not get that far: read `git log` and `git status` in its worktree.
-| Part | Branch / worktree | Result note with its handoff | What it fixes |
-|---|---|---|---|
-| A | `game/alpha-fix-quest` / `cpore-wt/alpha-fix-quest` | `docs/briefs/alpha-playfix-A-result.md` | "!" mark on the egg scout and the dropped egg, clearer task text; U (recruit) stuck after the bond; no attacking friends by mistake; death reads as death; report on "Espinodo dominated" |
-| B | `game/alpha-fix-editor` / `cpore-wt/alpha-fix-editor` | `docs/briefs/alpha-playfix-B-result.md` | nest editor "Edición rechazada (-24)"; eyes land on the body, not the head; the body-change task finishable |
-| C | `look/alpha-fix-night` / `cpore-wt/alpha-fix-night` | `docs/briefs/alpha-playfix-C-result.md` | night ground is black; bushes float, plus a check that catches it |
-**State at shutdown (all committed, trees clean):** A `e894c73d`: item 1 done and tested (cause verified: the scout died carrying the egg, so the egg stayed in the mound and the task could not end; now it drops the egg, a broken mound closes the task, "!" marks, new text); items 2-5 not done (recruit: probably the song screen drops the order, unverified); the brief's four suites not run. B `e7428e52`: -24 = first growth needs 100 lifetime DNA and the owner had 63, now said in words and Evolve not offered; eyes start on the head and snap to it; **owner's call: should the body-change task need 100 DNA?**; spine report and godot-test / e2e not done. After the handoff note was written: `test_studio` 909/0, but `nest_family_test` fails 6 of 36 (five about the sibling family count being 0, one "Evolve is enabled only when the DNA balance covers the cost", which is in the changed area); not compared with the base commit, do that first. C `597962ce`: bushes fixed and checked (mesh sat 0.18 units above its origin; worst float 1.23 m to -0.10 m); night not started; grass report, full godot-test and stills not done.
-**To restart:** for each part, launch one Sonnet agent in its worktree with: "Read AGENTS.md, `docs/briefs/alpha-playfix.md` (your part only) and the Handoff section of your result note; commit any uncommitted work first; continue from the next step written there; do not merge." Then: review each, merge main in, run godot-test, first-quest e2e, play test, alpha-release test, `make ship`, and open the package for the owner's second play (they must reach the end card).
-**After these (owner 2026-12-19, to confirm it was meant):** only three verbs F / B / O; hover on the food and stamina bars shows their state; the scout is seen taking the egg. Bigger notes need a design proposal first: reveal shot when leaving the start zone, wall-like mountains, the small creature's movement, something to do after the prologue, part art and default mouth and legs, progress timeline, cold at night.
-**Also open with the owner:** who made the 6 menu card images (`godot/game/menu/art/`) and with what tool (AI-use note); their name is in `CREDITS.txt` through the LICENSE line (alias instead?); private or public; itch account; Windows tester; feedback address.
+## REMAINING TASKS (for the cloud job, or the next session)
+Each task: read `AGENTS.md`, its brief, and the **Handoff section of its result note**; continue on its branch; commit as you go; **do not merge into `claude/v0.1-restore`** unless the row says the owner approved it. Do one row at a time or one agent per row.
+
+| # | Task (tracker test) | Branch | Brief | Result note | State and exact next step |
+|---|---|---|---|---|---|
+| 1 | Backlog merge (owner approved: "si, fusiona") | `integrate/backlog-3` | none (see note) | `docs/briefs/integrate-backlog-result.md` | fossils, movement-label and blobs merged with main; suites equal to main, first-quest hash unchanged. **Next:** finish `make -k test` (only `tests/test_routes.c:79` may be red), merge current main in, then merge into `claude/v0.1-restore` |
+| 2 | ALPHA-5 no dead ends (EV-1) | `game/alpha-no-dead-ends` | `alpha-no-dead-ends.md` | `alpha-no-dead-ends-result.md` | grazer rules, health return, steep cell and the eval detector done. **Next:** run the first-loop e2e alone for a valid `after_first_loop`, full suites, `make proof` and the evals, final report. Owner asked for these fixes ("do them", "sigue"): merge after review |
+| 3 | EV-3 proof: editor, save / continue | `eval/proof-save-editor` | `proof-save-editor.md` | `proof-save-editor-result.md` | **Part 0 done:** the owner could not leave the editor because Esc and Enter looped with changes pending (keyboard only; reproduced on the played package and on main); fixed, Esc Esc always leaves; test `editor_exit_owner_test.gd`. **Next:** Part 1 (editor in the model), Part 2 (save / continue; a run was in progress) |
+| 4 | QA-1 red tests | `fix/red-tests` | `red-tests.md` | `red-tests-result.md` | `test_routes` seed 7 (stale fixture, re-exported) and `test_stats_tile` fixed. **Next:** confirm seed 7 and seed 1 alone; `godot-actions-test` 2 failures (red since before 2026-12-09, not bisected); `nest_family_test` 6 of 36; the six-route `first_loop_e2e` on main and on row 2's branch; is the replay-hash failure a determinism bug? |
+| 5 | PARTS-1 audit and species (PART-1) | `art/parts-exemplars` | `parts-exemplars.md` | `parts-exemplars-result.md` | Codex built eye, grip claw, mouth, horn; owner: eye, claw, horn A/B/C "tienen bastante buena pinta, salvo la boca". Audit in progress: Godot renders, eye sink fix, species wearing the new eye, claw and horn (species keep the old mouth). **Next:** finish the species lineup before / after, suites, audit section |
+| 6 | PARTS-2 lots A and B audit (PART-2) | `art/parts-valley-ab` (from `-a` + `-b`) | `parts-valley.md` | `parts-valley-A-result.md`, `-B-result.md` | Codex built pua, tail_spike, placa, cresta, romo, jaw_nipper, tail_hammer, leg_sprinter (CPU previews only). Claude's read of the boards: pua, placa, cresta clearly better; `leg_sprinter` unchanged; `jaw_nipper` worse (pincers hidden under a ball); `romo` covers the head. **Next:** render each in the game on three bodies, confirm or contradict, fix integration, suites on the combined branch |
+| 7 | PARTS-2 lot C: mouth from a skull | `art/parts-mouth-skull` | `parts-valley.md` | `parts-valley-C-result.md` | half done by Codex (usage limit); board `docs/evidence/parts-valley/C/board-wip.jpg` reads as an animal's muzzle, still flat. **Needs the CC0 scans**, which are not in the repo: fetch them again from the mirror in `docs/RESOURCES.md` (Smithsonian section; baboon cranium and mandible) into a folder outside the repo |
+| 8 | ALPHA-6 rest of the play notes (AL-8) | `game/alpha-notes-rest` | `alpha-notes-rest.md` | `alpha-notes-rest-result.md` | **finished**, suites green, not merged, nothing seen on a GPU. Waits for review and the owner's OK to merge |
+| 9 | Island ISL-B, ISL-C part A | not created | `isl-b.md`, `isl-c.md` | none | **not launched: waits for the owner** (does "remaining tasks in parallel" lift A241.2, no island code before the alpha?; caldera size; who may climb the wall) |
+
+After rows 1 to 6: merge main into each, run every suite plus `make proof` and `make eval-*`, merge what the owner approved, `make ship`, and tell the owner the editor is ready to look at.
+
+**A cloud machine cannot do:** anything on the owner's RTX (colour, night light, frame rate, `make island-bench`); read the owner's play notes (`~/.local/share/primigenia/feedback/notes/`, never committed) or the reference folder `~/Desarrollo/cpore-refs/`; open Blender for the owner. It needs Godot 4.7.2, a C toolchain and Blender 5.3 already present (no installs without the owner's OK), software GL only (`LIBGL_ALWAYS_SOFTWARE=1`, `xvfb-run -a`, `--rendering-driver opengl3`, `--audio-driver Dummy`). Codex `gpt-6.3-astra` answered on 2026-12-20 and hit its usage limit that night.
 
 ## Main (`claude/v0.1-restore`)
-- DESIGN up to **A240**; register 240 decisions, 827 rules, 0 stale citations (`python3 tools/decisions/check.py holds|coverage|check`).
-- Merged 2026-12-16: `game/pointer-3` (with `sim/first-loop-5`: the prologue goal, raid, quest bar; the pointer fight A232; the calm fight screen A238).
-- Merged 2026-12-18: `game/alpha-fight` (ALPHA-1) and `game/alpha-release` (ALPHA-2), owner OK of 2026-12-16 for the plan.
-  - Pointer fight is on by default (`Game.POINTER_DEFAULT` in `godot/game/game.gd`; one line to go back; `-- --duel` for one launch, kept in release builds).
-  - Pointer player's damage factor `CB_PT_BITE_K` 0.85 (starting value; bots in `make pointer-test`).
-  - Release rules: free editing off, dev keys and harness flags off in release (`godot/devtools/cli_args.gd`), old-save line, note hint and "open notes folder" in the pause menu, end card, version `0.1.0-alpha`.
-- Suites on the merged tree (2026-12-18): godot-test 4564/0, first quest e2e 27/0, alpha-release test 30/0, play test 251/0 (pins the duel), devtools 4339/0, pointer-test pass, decisions check OK.
-- `ship/credits` merged 2026-12-19: `CREDITS.txt` in both packages.
-- Package: `make ship`, built 2026-12-19 in `cpore-wt/ship-credits/build/ship/` (played by the owner on the RTX); older one in `cpore-wt/alpha-release/build/ship/` (Linux zip 142 MB, Windows zip 151 MB). Linux package passes `--ship-check` headless. Not played with a window by anyone; Windows not started since the merge.
+- DESIGN up to **A246**; register 246 decisions, 860 rules, 0 stale citations.
+- Merged 2026-12-19/20: ALPHA-3 fixes from the owner's play and EV-1 (`make proof`, `make eval-clumsy|notes|dna`); ALPHA-4 editor pass (continuous spine, eye stays where dropped, category bar with names, starter = mouth and legs, far marks fixed); the caldera decision A245 and `docs/plans/island-design.md` §8; A246 parts redone; nine CC0 Smithsonian scans recorded in `docs/RESOURCES.md`; Creature Creator licence note (MIT snapshot ported; the original is GPL-3.0 today, port nothing more from it).
+- Suites last run on main's code: godot-test 4622/0, studio 909 + 300/0, nest-edit 20/0, editor-exit 37/0, play 251/0, first-quest e2e 27/0 (hash a57d2965db48b3a6), alpha-release 32/0, devtools 4339/0, proof pass, eval-dna pass, eval-notes 4/4, eval-clumsy 152 of 160.
+- Package: last built 2026-12-19 before all of this (`cpore-wt/ship-credits/build/ship/`, local only); rebuild before any play.
 
 ## What nobody has checked
-- No play with a real mouse, GPU or sound of the merged game. Last owner number: about 22.7 fps in the fight on the RTX (note of 12 Dec, before the calm screen).
-- A won scout fight lasts 4-6.5 s for the bots (target was 8-25 s); longer needs values the duel shares.
-- Six-route bot: the raider-nest mound is never broken in seed 7 friend_first and seed 42 nest_first; seed 1 now fails pacing bands too. The agent believes it is the bot (never falls back to friends); not checked. Bands not edited.
-- The end card has not been seen after finishing the real prologue; "open notes folder" not run; no real Windows PC.
-- `godot-ui-test`: one failure, "Befriend keeps the petals around the target", also on the base before ALPHA-2.
-
-## Finished, not merged
-| Branch | State | Waits for |
-|---|---|---|
-| `lab/blobs` 3abb7cbe (`cpore-wt/blob-lab`) | copy / song / gift teaching panels, angry titan scenario (patient bot 95 %, others 0 %) | after the alpha; owner's verdicts on copy, gift, angry titan |
-| `art/fossils` 58cbd3d7 (`cpore-wt/fossils`) | fossil models, stills in `docs/evidence/look/fossils/`; cut from old main, merge main in and rerun the e2e before review | owner verdict FOS-1; ships only if liked as is |
-| `tools/movement-label` 89eb35ae | labelling mode `--label` | owner: keys or just closed? |
-Parked: `look/fix-1128` (trees by the water float), `anim/body-first-b1`.
-
-## Next (in order)
-1. Finish ALPHA-3 (handoff above), rebuild the package.
-2. Owner plays again to the end card. Go / no-go on the pointer fight; is it fun; frame rate. The first play gave no verdict on the fight.
-3. Page: text draft in `docs/release/itch-page.md`; licence and AI-use notes from the asset audit (run 2026-12-19); screenshots from the owner's GPU.
-4. Upload only after the owner's explicit go.
-After the alpha: copy and gift bonding in the game (A233), owner's song design, sound organs (A234-A236), portals (A239), fossil detail, nest prompt as a "!" mark, pacing bands.
+- Nothing merged since the owner's play (2026-12-19, 20 min, stuck on task 1) has been seen on a real GPU: night light, marks, editor, bar tips, mound label, Continue with a real save.
+- No new part has been judged in the game by the owner; Codex's images are CPU previews. The owner saw the first four in Blender only.
+- The valley's species: only a lineup from 2026-11-19 exists; which species spawn in the alpha's valley and what body the old Coloso uses were asked of row 5 and not yet answered.
+- Causes still inferred, not reproduced: attacking an ally by mistake (note 154854), unclear death (154825).
+- No real Windows PC has run the package.
 
 ## Waiting on the owner
-- The play above. Private or public alpha (advice: private link). itch.io account. A Windows tester. A feedback address or form (`Game.FEEDBACK_URL` is empty).
-- Tracker: PF-1..3, FOS-1, AL-6, AL-7. Starting values not confirmed: A223 x1.55, A230 raiders x1.0, `CB_PT_BITE_K` 0.85.
-- rcedit (not approved). Old open decisions: D-12 arms, D-04 head bob, D-03 Truebones, D-22.
+- Island: permission to start (row 9); caldera questions in `island-design.md` §8.8 and in `isl-c.md` (band starts at 55° not 54°; six-legged or sprawling bodies climb without claws; two-legged heavy bodies cannot climb even with claws; can claws be had before the Coloso?).
+- Parts: verdict on lots A and B once rendered; wait for Codex or let Claude finish the skull mouth; the other 39 parts wait.
+- Editor: is the spine acceptable or should the body itself be the handle; two legs or four on the starter; what eyes should give.
+- Design notes left as options in `alpha-notes-rest-result.md`: three verbs (F, B, O), progress timeline, cold at night, something to see after the prologue; grass 252000 or 400000 (judge on the RTX).
+- Still open from before: the raider mound for a player who never dashes (A243.5); night brightness and 60 DNA on the RTX; who made the 6 menu card images; their name in `CREDITS.txt`; itch account; Windows tester; feedback address; CBMC install (A241.4); rcedit; PF-1..3; D-12, D-04, D-03, D-22.
+- **The GitHub repository is public.** The alpha is meant to be private (A241): say if the repository should be made private.
 
-## Disk (2026-12-18)
-The disk was full. With the owner's OK, 248 merged and clean worktrees were removed (branches kept); 153 GB free after. Owner notes found in them were copied first to `/home/diego/Desarrollo/cpore-feedback-backup/` (7 folders, 91 files). 62 worktrees remain (30 unmerged, 30 with uncommitted changes, the two alpha ones).
+## Parked
+`look/fix-1128` (trees by the water float), `anim/body-first-b1`. Local scratch worktree `cpore-wt/_ev3-pkg-dbc582f1` (the played package, built) can be removed with `git worktree remove --force`.
 
 ## Known failures
-- `tests/test_routes.c:79` (seed-7 shard), accepted.
-- `godot-actions-test`: 555 checks, 2 failures ("Zancuda spit" bone speed, "Garfio charge" chain joint).
-- Four creatures have no jaw (arponera, globo, tejedora, trampero).
+`tests/test_routes.c:79` (fixed on `fix/red-tests`, not on main); `godot-actions-test` 2 of 555; `godot-ui-test` 1 ("Befriend keeps the petals around the target"); four creatures have no jaw (arponera, globo, tejedora, trampero).
 
 ## Next free ids
-Decision **A241**. Events next free **44**. Stage verb 25 DASH taken. Snapshot on main 25, next free **26**. CP_STAGE_VERSION 9. Terrain version 5.
+Decision **A247**. Events next free **44** and snapshot next free **26** on main: `game/alpha-no-dead-ends` took some, read its result note before taking another. Stage verb 25 DASH taken. CP_STAGE_VERSION 9. Terrain version 5. Tracker tests added 2026-12-20: ED-1, EV-1, EV-3, QA-1, PART-1, PART-2, AL-8, ISL-B, ISL-C.
 
 ## Session gotchas
-- Owner launch (from the branch's worktree, only when the owner asks): `DISPLAY=:0 __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only godot --path godot --rendering-method forward_plus --rendering-driver vulkan -- <args>`. Arena: `--arena=pointer:F:N`, `--arena=pointer:raid`. Lab: `--blob-lab=x:<scenario>` from `cpore-wt/blob-lab`. User dir `~/.local/share/primigenia/`.
-- In-game notes are saved in the worktree the game ran from (`<worktree>/feedback/notes`), so `tools/feedback/notes.py list` from another folder finds nothing.
-- Kill only recorded pids. Judge colour and feel on the RTX, not software GL. Agents: software GL, Dummy audio.
-- Tracker artifact slug `4cd80776-895d-4b53-b4ab-284c1e45bf6c`, collection `tests`.
+- Owner launch (only when the owner asks): `DISPLAY=:0 __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only godot --path godot --rendering-method forward_plus --rendering-driver vulkan -- <args>`. User dir `~/.local/share/primigenia/`; package notes land in `~/.local/share/primigenia/feedback/notes/`.
+- Parts for the owner in Blender (they asked: "enseñame las piezas luego en blender"): each lot keeps `build/parts-review/*.blend` in its worktree (ignored, local only).
+- Kill only recorded pids. Judge colour and feel on the RTX, not software GL.
+- Tracker artifact slug `4cd80776-895d-4b53-b4ab-284c1e45bf6c`, collection `tests`. Run `python3 tools/decisions/check.py check` before committing the register.

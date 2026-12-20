@@ -79,6 +79,7 @@ var camera: Camera3D
 var env_node: Node3D
 var baker: Node
 var cat_title: Label
+var cat_info: Label
 var part_thumbs := {}                 # part id -> TextureRect
 var _hover_part_id := ""
 var _click_sound: AudioStreamPlayer
@@ -818,10 +819,23 @@ func _stats_preview(id: String, on: bool) -> void:
 		return
 	stats_tile.set_preview(id, scratch.doc)
 
+const PALETTE_TABS_W := 124
+const PALETTE_TAB_H := 34
+const CAT_GLYPH := {"mouths": "bite", "senses": "observe", "legs": "cat_legs", "arms": "cat_arms", "weapons": "cat_weapons",
+	"wings": "cat_wings", "fins": "cat_fins", "digging_claws": "dig", "details": "cat_details"}
+
+## Glyph for a part category from the in-house set (godot/ui/glyphs); null when this project has no `res://ui/glyphs`.
+func category_glyph(c: String) -> Texture2D:
+	var path := "res://ui/glyphs/%s.svg" % CAT_GLYPH.get(c, "pose")
+	return load(path) if ResourceLoader.exists(path) else null
+
 func set_palette_open(on: bool) -> void:
 	palette_open = on
 	palette_body.visible = on
-	palette_card.offset_right = 314 if on else 76
+	palette_card.offset_right = (PALETTE_TABS_W + 14 + 6 + 240 + 20) if on else (PALETTE_TABS_W + 14 + 20)
+	# Collapsed, the card is only as tall as the category list (keeps the closed HUD small); open, it runs down the screen.
+	palette_card.anchor_bottom = 1.0 if on else 0.0
+	palette_card.offset_bottom = -16 if on else (palette_card.offset_top + parts_db.categories.size() * (PALETTE_TAB_H + 3) + 24)
 	if on and _palette_timer != null: _palette_timer.stop()
 
 func _maybe_close_palette() -> void:
@@ -845,12 +859,12 @@ func _build_palette() -> void:
 	row.add_theme_constant_override("separation", 8)
 	card.add_child(row)
 	var tab_scroll := ScrollContainer.new()
-	tab_scroll.custom_minimum_size.x = 42
+	tab_scroll.custom_minimum_size.x = PALETTE_TABS_W
 	tab_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	tab_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_child(tab_scroll)
 	var tabs := VBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 4)
+	tabs.add_theme_constant_override("separation", 3)
 	tab_scroll.add_child(tabs)
 	var col := VBoxContainer.new()
 	palette_body = col
@@ -861,6 +875,12 @@ func _build_palette() -> void:
 	cat_title.name = "CategoryTitle"
 	cat_title.add_theme_font_size_override("font_size", 20)
 	col.add_child(cat_title)
+	cat_info = Label.new()
+	cat_info.name = "CategoryInfo"
+	cat_info.add_theme_font_size_override("font_size", 14)
+	cat_info.add_theme_color_override("font_color", Color(.78, .84, .82))
+	cat_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(cat_info)
 	_palette_timer = Timer.new()
 	_palette_timer.one_shot = true
 	_palette_timer.wait_time = .18
@@ -887,14 +907,22 @@ func _build_palette() -> void:
 		tb.button_group = group
 		tb.button_pressed = c == current_category
 		tb.tooltip_text = i18n.category(c)
-		tb.custom_minimum_size = Vector2(38, 38)
-		tb.icon = _thumb_tex(parts_db.ids_in(c)[0], c)
+		tb.text = i18n.category(c)
+		tb.custom_minimum_size = Vector2(PALETTE_TABS_W - 4, PALETTE_TAB_H)
+		tb.icon = category_glyph(c)
+		if tb.icon == null:
+			tb.icon = _thumb_tex(parts_db.ids_in(c)[0], c)
 		tb.expand_icon = true
-		tb.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tb.add_theme_stylebox_override("normal", ThemeFactory.box(Color(1, 1, 1, .07), Color(0, 0, 0, 0), 19))
-		tb.add_theme_stylebox_override("hover", ThemeFactory.box(Color(1, 1, 1, .16), Color(0, 0, 0, 0), 19))
-		tb.add_theme_stylebox_override("pressed", ThemeFactory.box(Color(ThemeFactory.AMBER, .18), ThemeFactory.AMBER, 19, 2))
-		tb.add_theme_stylebox_override("hover_pressed", ThemeFactory.box(Color(ThemeFactory.AMBER, .26), ThemeFactory.AMBER, 19, 2))
+		tb.add_theme_constant_override("icon_max_width", 22)
+		tb.add_theme_constant_override("h_separation", 8)
+		tb.add_theme_font_size_override("font_size", 14)
+		tb.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		tb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		tb.clip_text = true
+		tb.add_theme_stylebox_override("normal", ThemeFactory.box(Color(1, 1, 1, .07), Color(0, 0, 0, 0), 12))
+		tb.add_theme_stylebox_override("hover", ThemeFactory.box(Color(1, 1, 1, .16), Color(0, 0, 0, 0), 12))
+		tb.add_theme_stylebox_override("pressed", ThemeFactory.box(Color(ThemeFactory.AMBER, .22), ThemeFactory.AMBER, 12, 2))
+		tb.add_theme_stylebox_override("hover_pressed", ThemeFactory.box(Color(ThemeFactory.AMBER, .3), ThemeFactory.AMBER, 12, 2))
 		tb.pressed.connect(func(): select_category(c); set_palette_open(true))
 		tb.mouse_entered.connect(func(): if model.mode == "build": select_category(c); set_palette_open(true))
 		tb.focus_entered.connect(func(): if model.mode == "build": select_category(c); set_palette_open(true))
@@ -911,6 +939,7 @@ func _build_palette() -> void:
 			grid.add_child(_make_part_button(id, c))
 	cat_title.text = i18n.category(current_category)
 	_request_category(current_category)
+	update_category_info()
 	set_palette_open(false)
 
 ## Compact top-right DNA budget: "129 / 320" and a bar that flashes red when over budget.
@@ -1068,13 +1097,46 @@ func _on_thumb_baked(id: String) -> void:
 	if part_thumbs.has(id) and _hover_part_id != id:
 		part_thumbs[id].texture = baker.textures[id]
 	if category_tabs.has(cat) and parts_db.ids_in(cat)[0] == id:
-		category_tabs[cat].icon = baker.textures[id]
+		if category_glyph(cat) == null:
+			category_tabs[cat].icon = baker.textures[id]
 
 ## Integration hook: replace a placeholder thumbnail with a real render.
 func set_thumbnail(id: String, tex: Texture2D) -> void:
 	thumbnails[id] = tex
 	if part_thumbs.has(id):
 		part_thumbs[id].texture = tex
+
+## Parts the player can place in a category now, and how many the category has in all.
+func category_parts(c: String) -> Dictionary:
+	var have := 0
+	var ids: Array = parts_db.ids_in(c)
+	for id in ids:
+		if not palette_buttons.has(id) or palette_buttons[id].visible:
+			have += 1
+	return {"have": have, "total": ids.size()}
+
+## The line under the category title: how many parts, and what unlocks the rest (so a one-part or empty category does not look broken).
+func category_info_text(c: String) -> String:
+	var n := category_parts(c)
+	var have: int = n.have
+	var total: int = n.total
+	var es: bool = i18n.lang == "es"
+	var t: String
+	if have == 0:
+		t = "Aún no tienes ninguna pieza de esta categoría." if es else "You have no part in this category yet."
+	elif have == 1:
+		t = "1 pieza." if es else "1 part."
+	else:
+		t = ("%d piezas." if es else "%d parts.") % have
+	if have < total:
+		t += (" Quedan %d por descubrir: gánalas en peleas, hazte amigo de criaturas o busca huesos y fósiles." if es else " %d more to discover: win them in fights, befriend creatures, or find bones and fossils.") % (total - have)
+	return t
+
+func update_category_info() -> void:
+	if cat_info != null:
+		cat_info.text = category_info_text(current_category)
+	for c in category_tabs:
+		category_tabs[c].modulate = Color(1, 1, 1, 1.0 if int(category_parts(c).have) > 0 else .55)
 
 func palette_button_count() -> int:
 	return palette_buttons.size()
@@ -1092,6 +1154,7 @@ func select_category(c: String) -> void:
 		category_tabs[k].set_pressed_no_signal(k == c)
 	if cat_title:
 		cat_title.text = i18n.category(c)
+	update_category_info()
 	_request_category(c)
 
 # =================================================================== right panel
@@ -2422,6 +2485,7 @@ func _nest_refresh() -> void:
 	for id in palette_buttons:
 		palette_buttons[id].visible = unlocked.has(id)
 		palette_buttons[id].disabled = not unlocked.has(id)
+	update_category_info()
 	for part in model.doc.parts:
 		if unlocked.has(part.type):
 			var want := _nest_target(part.type)

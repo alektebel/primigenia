@@ -1,0 +1,51 @@
+id	category	source	file	triangles	extent_m
+fauces	mouths	procedural		3216	0.79
+romo	mouths	procedural		2640	0.66
+pico	mouths	procedural		524	0.65
+ojo	senses	procedural		5304	0.50
+tallo	senses	procedural		5664	0.84
+antena	senses	procedural		836	0.56
+trompa	mouths	procedural		1080	0.89
+pinzas	mouths	procedural		1180	0.88
+oreja	senses	procedural		1320	0.55
+pata	legs	procedural		5568	0.86
+zanca	legs	procedural		4296	0.73
+pezuna	legs	procedural		4216	0.85
+asta	weapons	procedural		484	0.62
+aguijon	weapons	procedural		2010	0.70
+cuerno	weapons	procedural		312	0.45
+pua	weapons	procedural		30	0.45
+maza	weapons	procedural		804	0.86
+placa	details	procedural		8	0.45
+cresta	details	procedural		90	0.45
+bulbo	details	procedural		700	0.45
+aleta	fins	procedural		26	0.95
+excavadora	digging_claws	procedural		750	0.52
+eye_stalk	senses	glb	eye_stalk.glb	2100	0.54
+eye_triad	senses	procedural	eye_triad.glb	8616	0.45
+jaw_nipper	mouths	glb	jaw_nipper.glb	3952	0.74
+horn_crown	weapons	glb	horn_crown.glb	1656	0.65
+shell_plate	details	glb	shell_plate.glb	2004	0.63
+leg_sprinter	legs	procedural	leg_sprinter.glb	11248	0.46
+leg_sucker	legs	procedural	leg_sucker.glb	28528	0.47
+arm_grasper	arms	procedural	arm_grasper.glb	9960	0.45
+tail_paddle	fins	procedural	tail_paddle.glb	1848	0.45
+tail_spike	weapons	procedural	tail_spike.glb	3060	0.45
+wing_glider	wings	procedural	wing_glider.glb	7416	0.47
+frill_fan	details	procedural	frill_fan.glb	3708	0.45
+beak_crusher	mouths	procedural	beak_crusher.glb	6972	0.45
+mandible_shear	mouths	glb	mandible_shear.glb	2152	0.78
+snout_trumpet	mouths	glb	snout_trumpet.glb	2838	0.78
+tongue_spring	mouths	glb	tongue_spring.glb	2872	0.97
+sac_spitter	weapons	procedural	sac_spitter.glb	7080	0.45
+arm_smasher	arms	procedural	arm_smasher.glb	9960	0.45
+foot_spring	legs	procedural	foot_spring.glb	10104	0.45
+foot_hoof	legs	procedural	foot_hoof.glb	9088	0.45
+foot_gecko	legs	procedural	foot_gecko.glb	34648	0.48
+lure_lantern	senses	glb	lure_lantern.glb	1772	0.70
+wing_insect	wings	procedural	wing_insect.glb	13512	0.48
+wing_vane	wings	procedural		9096	0.45
+wing_flap	wings	procedural		7416	0.45
+tail_hammer	weapons	procedural	tail_hammer.glb	5580	0.45
+espinas_dorsales	weapons	procedural		90	0.45
+fire_gland	weapons	procedural		3780	0.45

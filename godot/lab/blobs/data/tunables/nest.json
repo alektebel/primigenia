@@ -1,0 +1,30 @@
+{
+ "nest.on": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "1: the rule is on"
+ },
+ "nest.carry_k": {
+  "v": 0.75,
+  "min": 0.3,
+  "max": 1.2,
+  "step": 0.05,
+  "note": "starting value (scenarios brief, LAB-4): a raider carrying an egg runs at this share of the sprint speed"
+ },
+ "nest.regrab_s": {
+  "v": 1.5,
+  "min": 0,
+  "max": 6,
+  "step": 0.5,
+  "note": "starting value (scenarios brief, LAB-4): a raider that dropped an egg cannot take one again for this long"
+ },
+ "nest.return_s": {
+  "v": 3.0,
+  "min": 0.5,
+  "max": 15,
+  "step": 0.5,
+  "note": "starting value (scenarios brief, LAB-4): a dropped egg goes back to the nest by itself after this long"
+ }
+}

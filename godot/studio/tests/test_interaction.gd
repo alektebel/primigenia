@@ -593,7 +593,7 @@ func t_topbar() -> void:
 			ok(st.palette_body.visible and st.palette_card.size.x > 250, "parts expand on demand (%s)" % tag)
 			st.set_palette_open(false)
 			await _frames(3)
-			ok(st.palette_card.size.x <= 64, "parts collapse back to an icon strip (%s)" % tag)
+			ok(st.palette_card.size.x <= 150, "parts collapse back to the category bar (%s)" % tag)
 			st.frame_creature()
 			var box: AABB = st.creature_bounds()
 			var lo := INF

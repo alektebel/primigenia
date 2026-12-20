@@ -40,6 +40,7 @@ func run(t) -> void:
 	t.eq(scouts.size(), 1, "the scout that carries the egg has a mark")
 	t.check(scouts.size() == 1 and float(scouts[0].dist) > 200.0 and Interact.far(list).has(scouts[0]) and Interact.noticed(list).is_empty(), "it is shown from far away, and is not an E target")
 	t.check(Interact.in_reach(list).is_empty(), "the scout is never in reach (no order)")
+	t.check(Interact.far(list).all(func(it): return it.has("text") and str(it.text) != ""), "every far mark carries its hover text (stage_ui reads it.text; was a script error)")
 	var egg := _state(3, 0, 0, 1)
 	egg.entities[0].x = 7.0
 	egg.entities[0].z = -3.0

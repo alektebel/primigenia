@@ -1,0 +1,32 @@
+experience   bot              win%    secs dmg taken dmg given   >120s med surv
+duel         pointer_runner    100    18.4         2       409       0     18.2
+duel                         runner ran 0 of 20 fights, survived the 15 s in 0 (0 %); counting the fights it won first as survived: 100 %
+pair         pointer_runner    100    21.0        17       320       0     21.7
+pair                         runner ran 0 of 20 fights, survived the 15 s in 0 (0 %); counting the fights it won first as survived: 100 %
+swarm        pointer_runner    100    18.9        36       367       0     19.2
+swarm                        runner ran 0 of 20 fights, survived the 15 s in 0 (0 %); counting the fights it won first as survived: 100 %
+pack         pointer_runner    100    26.8        46       439       0     27.1
+pack                         runner ran 2 of 20 fights, survived the 15 s in 2 (100 %); counting the fights it won first as survived: 100 %
+nest         pointer_runner     85    19.5        26       246       0     19.8
+nest                         runner ran 0 of 20 fights, survived the 15 s in 0 (0 %); counting the fights it won first as survived: 85 %
+hunt         pointer_runner     80     9.1         2       102       0      9.0
+hunt                         runner ran 0 of 20 fights, survived the 15 s in 0 (0 %); counting the fights it won first as survived: 80 %
+ambush       pointer_runner    100     4.0         0        12       0      4.0
+ambush                       runner ran 0 of 20 fights, survived the 15 s in 0 (0 %); counting the fights it won first as survived: 100 %
+titan        pointer_runner     10    60.4       147       433       0     60.4
+titan                        runner ran 18 of 20 fights, survived the 15 s in 18 (100 %); counting the fights it won first as survived: 100 %
+titan_pack   pointer_runner     30    54.0       121       592       0     56.8
+titan_pack                   runner ran 14 of 20 fights, survived the 15 s in 14 (100 %); counting the fights it won first as survived: 100 %
+titan_flee   pointer_runner    100    12.1        41         0       0     11.4
+titan_flee                   runner ran 0 of 20 fights, survived the 15 s in 0 (0 %); counting the fights it won first as survived: 100 %
+
+duel flags: none
+pair flags: none
+swarm flags: none
+pack flags: none
+nest flags: none
+hunt flags: none
+ambush flags: none
+titan flags: none
+titan_pack flags: none
+titan_flee flags: none

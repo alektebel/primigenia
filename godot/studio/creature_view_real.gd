@@ -50,7 +50,9 @@ var _pose_t := -1.0                   # >=0 while the one-shot pose plays (0..PO
 var _last_pose := -100.0
 const POSE_LEN := .55
 const HANDLE_FADE := .12              # s, handles reach full opacity in 120 ms (linear: it is only an opacity ramp)
-const SPHERE_PX := 11.0               # vertebra sphere radius on screen, constant at any camera distance
+const SPHERE_PX := 6.0                # node pip radius on screen, constant at any camera distance (ALPHA-4: a pip on the tube, was 11 px balls)
+const TUBE_SIDES := 10
+const TUBE_STEPS := 10                # samples per spine segment
 var _sphere_group: Node3D
 var _spheres: Array = []              # MeshInstance3D per vertebra
 var _sphere_mat: StandardMaterial3D
@@ -110,6 +112,7 @@ func _init(_db: RefCounted = null) -> void:
 	_cord_mat.albedo_color = Color("ffc04a", 0.0)
 	_cord_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_cord_mat.no_depth_test = true
+	_cord_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_cord_mat.render_priority = 14
 	_sphere_group = Node3D.new()
 	_sphere_group.name = "VertebraSpheres"
@@ -350,25 +353,81 @@ func _build_handles() -> void:
 			sc.position = Vector3(sx * (r + .03 + r * .25), 0, 0)
 		_handles.add_child(vg)
 		_verts.append(vg)
-		if i > 0:
-			var q = N[i - 1]
-			var d := Vector2(float(n.y) - float(q.y), float(n.z) - float(q.z)).length()
-			var cm := CylinderMesh.new()
-			cm.top_radius = .028
-			cm.bottom_radius = .028
-			cm.height = maxf(d, .001)
-			cm.radial_segments = 8
-			cm.rings = 1
-			var c := MeshInstance3D.new()
-			c.mesh = cm
-			c.material_override = _cord_mat
-			c.position = Vector3(0, (float(n.y) + float(q.y)) / 2, (float(n.z) + float(q.z)) / 2)
-			var dir := Vector3(0, float(n.y) - float(q.y), float(n.z) - float(q.z)).normalized()
-			if dir.length() > .5:
-				c.basis = Basis(Quaternion(Vector3.UP, dir)) if dir.dot(Vector3.UP) > -0.999 else Basis(Vector3.RIGHT, PI)
-			c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			_handles.add_child(c)
+	if N.size() >= 2:
+		var tube := MeshInstance3D.new()
+		tube.mesh = spine_tube_mesh()
+		tube.material_override = _cord_mat
+		tube.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_handles.add_child(tube)
 	_handles.visible = _spine_alpha > .02 and not _playing
+
+## Points of the one smooth curve through every spine node (Catmull-Rom in the y,z plane). Index k * TUBE_STEPS is node k exactly.
+func spine_curve() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var N: Array = genome.get("nodes", [])
+	var n := N.size()
+	if n == 0:
+		return out
+	var P: Array = []
+	for nd in N:
+		P.append(Vector3(0.0, float(nd.y), float(nd.z)))
+	for i in n - 1:
+		var p0: Vector3 = P[maxi(i - 1, 0)]
+		var p1: Vector3 = P[i]
+		var p2: Vector3 = P[i + 1]
+		var p3: Vector3 = P[mini(i + 2, n - 1)]
+		for k in TUBE_STEPS:
+			var t := float(k) / TUBE_STEPS
+			out.append(.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t * t + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t * t * t))
+	out.append(P[n - 1])
+	return out
+
+## Tube radius at curve sample j: node radius blended along the curve, a little thinner at both ends.
+func spine_tube_radius(j: int, count: int) -> float:
+	var N: Array = genome.get("nodes", [])
+	var f := float(j) / TUBE_STEPS
+	var i := clampi(int(floor(f)), 0, maxi(N.size() - 2, 0))
+	var r0 := float(N[i].r)
+	var r1 := float(N[mini(i + 1, N.size() - 1)].r)
+	var rad := .018 + lerpf(r0, r1, f - i) * .03
+	var edge := minf(float(j), float(count - 1 - j)) / float(TUBE_STEPS)
+	return rad * lerpf(.6, 1.0, clampf(edge, 0.0, 1.0))
+
+## One continuous tapered tube along `spine_curve()`.
+func spine_tube_mesh() -> ArrayMesh:
+	var C := spine_curve()
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var idx := PackedInt32Array()
+	for j in C.size():
+		var tan_v := (C[mini(j + 1, C.size() - 1)] - C[maxi(j - 1, 0)]).normalized()
+		if tan_v.length() < .5:
+			tan_v = Vector3.UP
+		var side := Vector3.RIGHT   # the curve lies in the y,z plane, so X is always across it
+		var up := side.cross(tan_v).normalized()
+		var rad := spine_tube_radius(j, C.size())
+		for s in TUBE_SIDES:
+			var a := TAU * float(s) / TUBE_SIDES
+			var nrm := side * cos(a) + up * sin(a)
+			verts.append(C[j] + nrm * rad)
+			norms.append(nrm)
+	for j in C.size() - 1:
+		for s in TUBE_SIDES:
+			var s2 := (s + 1) % TUBE_SIDES
+			var a0 := j * TUBE_SIDES + s
+			var a1 := j * TUBE_SIDES + s2
+			var b0 := (j + 1) * TUBE_SIDES + s
+			var b1 := (j + 1) * TUBE_SIDES + s2
+			idx.append_array([a0, b0, a1, a1, b0, b1])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = norms
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	if verts.size() > 0:
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return mesh
 
 ## A cylinder / cone piece of a vertebra: bottom radius, top radius, height. (top 0 = cone apex up.)
 func _vert_part(parent: Node3D, top: float, bottom: float, h: float, y: float) -> MeshInstance3D:

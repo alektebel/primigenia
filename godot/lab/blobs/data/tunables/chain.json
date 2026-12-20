@@ -1,0 +1,23 @@
+{
+ "chain.on": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "1: the rule is on"
+ },
+ "chain.window_s": {
+  "v": 0.9,
+  "min": 0.3,
+  "max": 2.0,
+  "step": 0.1,
+  "note": "starting value: three bites within this long of each other"
+ },
+ "chain.push_m": {
+  "v": 1.8,
+  "min": 0.0,
+  "max": 5.0,
+  "step": 0.2,
+  "note": "brief: the third bite pushes further than the usual global.pushback_m. Starting value"
+ }
+}

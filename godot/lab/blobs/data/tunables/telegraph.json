@@ -1,0 +1,16 @@
+{
+ "telegraph.on": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "1: the rule is on (the experience lists it)"
+ },
+ "telegraph.windup_s": {
+  "v": 0.6,
+  "min": 0.15,
+  "max": 1.5,
+  "step": 0.05,
+  "note": "A222: the shortest foe attack lasts 600 ms (the brawler preset sets 0.5). Starting value, checked by LAB-4"
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "windup": 4,
+ "active": 6,
+ "recovery": 8,
+ "reach": 9.0,
+ "arc": 0.7,
+ "stamina": 16.0,
+ "damage": 20.0,
+ "status": "stun",
+ "status_ticks": 4,
+ "flags": [
+  "dash",
+  "air"
+ ],
+ "role": "engage",
+ "meter_cost": 0,
+ "max_targets": 0,
+ "cooldown": 40,
+ "lab": {
+  "kind": "dash",
+  "air": true,
+  "mode": "climb",
+  "state": "wall",
+  "slope": 0.6,
+  "keep_dir": true,
+  "dmg_per_m": 1.5
+ },
+ "source": "starting value (stage 2): the C table has no such move"
+}

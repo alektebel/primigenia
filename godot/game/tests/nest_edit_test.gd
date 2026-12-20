@@ -2,7 +2,7 @@ extends SceneTree
 # make godot-nest-edit-test: alpha note 154540..154752 (docs/briefs/alpha-playfix.md part B).
 #   1. a refused evolve never shows a raw code: below 60 lifetime DNA the first growth says why, in ES and EN
 #   2. "Done" with a paid edit below that threshold does not offer an Evolve that cannot succeed
-#   3. an eye part starts on the head and an eye dropped on or near the head snaps onto it
+#   3. an eye part starts on the head and an eye dropped on the head stays where it was dropped (ALPHA-4: no snap to a fixed slot)
 #   4. a new player can finish the nest edit: one free apply, then one legal evolve once the 60 lifetime DNA are in, back at the nest
 # godot --headless --audio-driver Dummy --path godot --script res://game/tests/nest_edit_test.gd
 const Parts := preload("res://studio/parts_db.gd")
@@ -101,7 +101,7 @@ func run() -> void:
 	var m = load("res://studio/model.gd").new(db)
 	m.import_doc(genome.duplicate(true))
 	var i: int = m.add_part("ojo", .78, .9)
-	check(m.doc.parts[i].t >= .86 and m.doc.parts[i].t <= .94, "an eye dropped near the head snaps onto it (t %.2f)" % m.doc.parts[i].t)
+	check(is_equal_approx(m.doc.parts[i].t, .78), "an eye dropped on the head stays where it was put (t %.2f)" % m.doc.parts[i].t)
 	var j: int = m.add_part("ojo", .3, .9)
 	check(is_equal_approx(m.doc.parts[j].t, .3), "an eye dropped on the tail stays where it was put")
 	var k: int = m.add_part("pua", .8, .9)

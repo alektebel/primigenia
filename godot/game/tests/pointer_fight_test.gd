@@ -866,6 +866,12 @@ func _interact(t) -> void:
 		mk._process(1.0 / 60.0)
 	t.check(absf(mk.alpha_of("part3000") - InteractMark.DIM) < 0.01, "out of reach but noticed: dimmed")
 	t.check(mk.hit(Vector2(500, 300)) == "", "a dim mark takes no click (the click is a walk as usual)")
+	t.check(mk.hover_key(Vector2(505, 300)) == "part3000", "ALPHA-4: a dim mark can still be hovered (it says come closer)")
+	t.check(mk.hover_key(Vector2(900, 700)) == "", "ALPHA-4: away from the mark nothing is hovered")
+	for k in ["come_closer", "dominated"]:
+		t.check(Strings.has(k) and Strings.TABLE[k][0] != "" and Strings.TABLE[k][1] != "" and Strings.TABLE[k][0] != Strings.TABLE[k][1], "ALPHA-4: %s exists in EN and ES" % k)
+	t.check(Strings.TABLE["dominated"][0].replace("{0}", "Espinodo") == "You beat every Espinodo: +20 DNA", "ALPHA-4: the dominated message says what happened and what it gave (EN)")
+	t.check("+20 ADN" in Strings.TABLE["dominated"][1] and "{0}" in Strings.TABLE["dominated"][1], "ALPHA-4: and in ES")
 	m_in.in_reach = true
 	for i in 30:
 		mk._process(1.0 / 60.0)

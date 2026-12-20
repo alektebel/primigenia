@@ -1,0 +1,18 @@
+{
+ "song.beat_ms":      {"v": 600, "min": 300, "max": 1000, "step": 50, "note": "song-repeat plan section 1.1: Rondo beat 600 ms"},
+ "song.perfect_ms":   {"v": 70, "min": 20, "max": 150, "step": 10, "note": "A220 / stage_song.c: Perfect within 70 ms"},
+ "song.good_ms":      {"v": 150, "min": 50, "max": 300, "step": 10, "note": "A220 / stage_song.c: Good within 150 ms"},
+ "song.crowd":        {"v": 1, "min": 0, "max": 1, "step": 1, "note": "families.json crowding rule: Perfect = min(70, 12 % of the gap to the nearest note), Good = min(150, 30 %)"},
+ "song.lookahead_s":  {"v": 1.2, "min": 0.6, "max": 3.0, "step": 0.2, "note": "starting value: how long a note falls (the 2-beat rest is as long, so the next call is already falling)"},
+ "song.trust_perfect": {"v": 8, "min": 1, "max": 30, "step": 1, "note": "plan 1.1: Perfect = 70 % of Rondo's liking 12 = 8"},
+ "song.trust_good":   {"v": 5, "min": 1, "max": 30, "step": 1, "note": "plan 1.1: Good = 40 % of liking 12 = 5"},
+ "song.whole_trust":  {"v": 60, "min": 20, "max": 95, "step": 5, "note": "CP_SOC_BOND_TRUST 60: from here it sings the whole song"},
+ "song.fail_trust":   {"v": 40, "min": 0, "max": 90, "step": 5, "note": "starting value: a missed whole song sends trust back to teaching"},
+ "song.miss_limit":   {"v": 3, "min": 1, "max": 9, "step": 1, "note": "stage_song.c: three misses since the last clean phrase and it walks off"},
+ "song.bored_rounds": {"v": 10, "min": 3, "max": 30, "step": 1, "note": "plan 0.6: ten phrases without a bond and it leaves"},
+ "song.scare_m":      {"v": 10.0, "min": 3.0, "max": 20.0, "step": 1.0, "note": "stage_song.c: sprinting or biting within 10 m scares it"},
+ "song.scare_trust":  {"v": 10, "min": 0, "max": 40, "step": 1, "note": "stage_song.c: scare costs 10 trust"},
+ "song.latency_ms":   {"v": 0, "min": -200, "max": 200, "step": 10, "note": "plan: audio and input delay correction applied to the stamp of a press (0 until measured on the owner's machine)"},
+ "song.guide":        {"v": 0, "min": 0, "max": 3, "step": 1, "note": "L cycles: 0 full, 1 auto (full, then ghost, whole = ghost), 2 ghost, 3 beat lines only"},
+ "song.hostile":      {"v": 0, "min": 0, "max": 1, "step": 1, "note": "1 = a blob that gives up turns hostile instead of walking away"}
+}

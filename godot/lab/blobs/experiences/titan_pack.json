@@ -1,0 +1,61 @@
+{
+ "title": "titan_pack",
+ "scenario": "titan_pack",
+ "goal": "With two friends: they hit the part you target. Break the legs, then the head.",
+ "note": "Every number below is a starting value (docs/briefs/blob-lab-scenarios.md, LAB-4) unless a source is named; the owner's hands decide.",
+ "style": "pointer",
+ "kit": "biter",
+ "player_size": "medium",
+ "lines": [
+  "Left click a part: attack it (your friends attack the part you target).  Click the ground: move.  Right click: dash.",
+  "Same titan, with two friends that go for the leg you click and the head when it is open.",
+  "It walks towards the nearest of you: friends draw its attacks away."
+ ],
+ "foes": [
+  {
+   "brain": "titan",
+   "kit": "bite_only",
+   "size": "medium",
+   "at": [
+    0,
+    12
+   ],
+   "name": "titan"
+  }
+ ],
+ "friends": 2,
+ "rules": [
+  "telegraph",
+  "titan",
+  "call"
+ ],
+ "numbers": {
+  "telegraph.windup_s": 0.6,
+  "global.hit_pause_ms": 80,
+  "global.pushback_m": 0.6,
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 2.25,
+  "global.foe_hp_k": 1.0,
+  "bruiser.pause_s": 0.6,
+  "bruiser.stagger_s": 0.9,
+  "impact.on": 1,
+  "call.follow_target": 1,
+  "titan.hp": 1000,
+  "titan.leg_hp": 100
+ },
+ "player_at": [
+  0,
+  -8
+ ],
+ "cam_zoom": 0.5,
+ "friends_at": [
+  [
+   -3,
+   -9
+  ],
+  [
+   3,
+   -9
+  ]
+ ]
+}
