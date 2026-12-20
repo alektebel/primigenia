@@ -43,6 +43,10 @@ export function build(prologue, gates, params, masks, opts = {}) {
     const [x, y] = polar(c0, m.az, m.R);
     massif(`Rim buttress ${i + 1}`, x, y, m.across, m.along, m.az + 90 + (m.skew || 0), m.h);
   }
+  for (const [i, m] of (C.crags || []).entries()) {   // round 3: smooth cones on the crown (no spur noise): crags of unequal size at unequal spacing
+    const [x, y] = polar(c0, m.az, m.R);
+    cone(`Rim crag ${i + 1}`, x, y, m.reach, m.h);
+  }
   for (const [i, b] of C.ribs.entries()) {
     const [x0, y0] = polar(c0, b.az, b.r0), [x1, y1] = polar(c0, b.az + (b.bend || 0), b.r1);
     range(`Rim rib ${i + 1}`, [[x0, y0, b.hw, b.h0], [x1, y1, b.hw, b.h1]], b.k ?? 300, false);
