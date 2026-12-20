@@ -1,0 +1,12 @@
+{
+ "_about": "A kit is four slots (keys 1..4). '' is an empty slot. One more kit = one more file in kits/<id>.json (same shape as one entry here) or an entry below. 'custom' is edited in the picker (U).",
+ "kits": {
+  "bite_only": ["bite", "", "", ""],
+  "biter": ["bite", "claw_swipe", "dodge", "guard"],
+  "charger": ["charge", "pounce", "stomp", "bite"],
+  "spitter": ["spit", "quill_volley", "bite", "dodge"],
+  "tail": ["tail_strike", "roar", "bite", "curl_up"],
+  "fire": ["flame", "bite", "dodge", "guard"],
+  "custom": ["bite", "peck", "spine_volley", "stomp"]
+ }
+}

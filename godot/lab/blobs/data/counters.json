@@ -1,0 +1,309 @@
+{
+ "_about": "CP_COMBAT_COUNTERS rows (first match wins). phases are the defender's. ticks = stagger. source_line is the row.",
+ "source": "core/src/combat.c",
+ "counters": [
+  {
+   "attack": "tail_strike",
+   "defend": "dodge",
+   "phases": [
+    "active"
+   ],
+   "effect": "interrupt",
+   "ticks": 3,
+   "max_gap": 0.0,
+   "mult": 1.0,
+   "stamina": 0.0,
+   "source_line": 85
+  },
+  {
+   "attack": null,
+   "defend": "dodge",
+   "phases": [
+    "active"
+   ],
+   "effect": "avoid",
+   "ticks": 5,
+   "max_gap": 0.0,
+   "mult": 0.0,
+   "stamina": 2.0,
+   "source_line": 86
+  },
+  {
+   "attack": "charge",
+   "defend": "guard",
+   "phases": [
+    "active"
+   ],
+   "effect": "break",
+   "ticks": 5,
+   "max_gap": 0.0,
+   "mult": 0.6,
+   "stamina": 20.0,
+   "source_line": 87
+  },
+  {
+   "attack": "bite",
+   "defend": "guard",
+   "phases": [
+    "active"
+   ],
+   "effect": "negate",
+   "ticks": 5,
+   "max_gap": 0.0,
+   "mult": 0.0,
+   "stamina": 0.1,
+   "source_line": 88
+  },
+  {
+   "attack": "tail_strike",
+   "defend": "guard",
+   "phases": [
+    "active"
+   ],
+   "effect": "reduce",
+   "ticks": 5,
+   "max_gap": 0.0,
+   "mult": 0.25,
+   "stamina": 0.1,
+   "source_line": 89
+  },
+  {
+   "attack": "spit",
+   "defend": "charge",
+   "phases": [
+    "windup"
+   ],
+   "effect": "interrupt",
+   "ticks": 6,
+   "max_gap": 0.0,
+   "mult": 1.0,
+   "stamina": 0.0,
+   "source_line": 90
+  },
+  {
+   "attack": "bite",
+   "defend": "spit",
+   "phases": [
+    "windup",
+    "active"
+   ],
+   "effect": "interrupt",
+   "ticks": 4,
+   "max_gap": 2.0,
+   "mult": 1.25,
+   "stamina": 0.0,
+   "source_line": 91
+  },
+  {
+   "attack": "spine_volley",
+   "defend": "guard",
+   "phases": [
+    "active"
+   ],
+   "effect": "pierce",
+   "ticks": 0,
+   "max_gap": 0.0,
+   "mult": 0.6,
+   "stamina": 1.0,
+   "source_line": 93
+  },
+  {
+   "attack": "bite",
+   "defend": "spine_volley",
+   "phases": [
+    "windup",
+    "active"
+   ],
+   "effect": "interrupt",
+   "ticks": 4,
+   "max_gap": 2.0,
+   "mult": 1.25,
+   "stamina": 0.0,
+   "source_line": 94
+  },
+  {
+   "attack": "claw_swipe",
+   "defend": "guard",
+   "phases": [
+    "active"
+   ],
+   "effect": "negate",
+   "ticks": 5,
+   "max_gap": 0.0,
+   "mult": 0.0,
+   "stamina": 0.1,
+   "source_line": 95
+  },
+  {
+   "attack": "claw_swipe",
+   "defend": "pounce",
+   "phases": [
+    "windup"
+   ],
+   "effect": "interrupt",
+   "ticks": 4,
+   "max_gap": 2.0,
+   "mult": 1.25,
+   "stamina": 0.0,
+   "source_line": 96
+  },
+  {
+   "attack": "peck",
+   "defend": "guard",
+   "phases": [
+    "active"
+   ],
+   "effect": "negate",
+   "ticks": 5,
+   "max_gap": 0.0,
+   "mult": 0.0,
+   "stamina": 0.1,
+   "source_line": 97
+  },
+  {
+   "attack": "pounce",
+   "defend": "guard",
+   "phases": [
+    "active"
+   ],
+   "effect": "break",
+   "ticks": 5,
+   "max_gap": 0.0,
+   "mult": 0.6,
+   "stamina": 20.0,
+   "source_line": 98
+  },
+  {
+   "attack": "quill_volley",
+   "defend": "charge",
+   "phases": [
+    "windup"
+   ],
+   "effect": "interrupt",
+   "ticks": 6,
+   "max_gap": 0.0,
+   "mult": 1.0,
+   "stamina": 0.0,
+   "source_line": 99
+  },
+  {
+   "attack": "bite",
+   "defend": "quill_volley",
+   "phases": [
+    "windup",
+    "active"
+   ],
+   "effect": "interrupt",
+   "ticks": 4,
+   "max_gap": 2.0,
+   "mult": 1.25,
+   "stamina": 0.0,
+   "source_line": 100
+  },
+  {
+   "attack": "roar",
+   "defend": "charge",
+   "phases": [
+    "windup"
+   ],
+   "effect": "interrupt",
+   "ticks": 4,
+   "max_gap": 0.0,
+   "mult": 1.0,
+   "stamina": 0.0,
+   "source_line": 101
+  },
+  {
+   "attack": "peck",
+   "defend": "roar",
+   "phases": [
+    "windup"
+   ],
+   "effect": "interrupt",
+   "ticks": 4,
+   "max_gap": 2.0,
+   "mult": 1.25,
+   "stamina": 0.0,
+   "source_line": 102
+  },
+  {
+   "attack": "stomp",
+   "defend": "pounce",
+   "phases": [
+    "active"
+   ],
+   "effect": "interrupt",
+   "ticks": 4,
+   "max_gap": 0.0,
+   "mult": 1.0,
+   "stamina": 0.0,
+   "source_line": 103
+  },
+  {
+   "attack": "charge",
+   "defend": "stomp",
+   "phases": [
+    "windup"
+   ],
+   "effect": "interrupt",
+   "ticks": 4,
+   "max_gap": 0.0,
+   "mult": 1.0,
+   "stamina": 0.0,
+   "source_line": 104
+  },
+  {
+   "attack": "charge",
+   "defend": "curl_up",
+   "phases": [
+    "active"
+   ],
+   "effect": "break",
+   "ticks": 5,
+   "max_gap": 0.0,
+   "mult": 0.6,
+   "stamina": 20.0,
+   "source_line": 105
+  },
+  {
+   "attack": null,
+   "defend": "curl_up",
+   "phases": [
+    "active"
+   ],
+   "effect": "reduce",
+   "ticks": 5,
+   "max_gap": 0.0,
+   "mult": 0.25,
+   "stamina": 0.1,
+   "source_line": 106
+  },
+  {
+   "attack": "flame",
+   "defend": "guard",
+   "phases": [
+    "active"
+   ],
+   "effect": "reduce",
+   "ticks": 5,
+   "max_gap": 0.0,
+   "mult": 0.5,
+   "stamina": 0.1,
+   "source_line": 107
+  },
+  {
+   "attack": "bite",
+   "defend": "flame",
+   "phases": [
+    "windup",
+    "active"
+   ],
+   "effect": "interrupt",
+   "ticks": 4,
+   "max_gap": 2.0,
+   "mult": 1.25,
+   "stamina": 0.0,
+   "source_line": 108
+  }
+ ]
+}

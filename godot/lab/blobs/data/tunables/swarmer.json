@@ -1,0 +1,23 @@
+{
+ "swarmer.pause_s": {
+  "v": 1.4,
+  "min": 0,
+  "max": 5,
+  "step": 0.1,
+  "note": "starting value (scenarios brief, LAB-4): a swarmer's pause after its own attack"
+ },
+ "swarmer.stagger_s": {
+  "v": 0.35,
+  "min": 0,
+  "max": 2,
+  "step": 0.05,
+  "note": "starting value (scenarios brief, LAB-4): no two swarmers start an attack within this many seconds"
+ },
+ "swarmer.orbit": {
+  "v": 0.25,
+  "min": 0,
+  "max": 2,
+  "step": 0.05,
+  "note": "starting value (scenarios brief, LAB-4): rad/s the ring turns round you"
+ }
+}

@@ -1,0 +1,7 @@
+experience   bot              win%    secs dmg taken dmg given   >120s med surv
+pointer      pointer_mash      100    14.0       124       211       0     13.1
+pointer      pointer_careful   100    20.0        78       208       0     19.1
+pointer      idle                0    45.7       228         0       0     46.5
+pointer      pointer_opening   100    14.2        83       203       0     14.1
+
+pointer flags: mash wins 100% (over 90)

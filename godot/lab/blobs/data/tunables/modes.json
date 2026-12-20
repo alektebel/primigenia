@@ -1,0 +1,31 @@
+{
+ "_about": "Numbers shared by the movement modes (stage 2).",
+ "global.reach_h": {
+  "v": 1.6,
+  "min": 0.5,
+  "max": 4.0,
+  "step": 0.1,
+  "note": "starting value: cones, circles and dashes reach a target only if its height differs from the attacker's by at most this (a flyer above it is out of reach of a bite)"
+ },
+ "global.gravity": {
+  "v": 9.81,
+  "min": 2.0,
+  "max": 20.0,
+  "step": 0.5,
+  "note": "flight_test.gd G 9.81 m/s2: falls (drop_attack, jumps, slips)"
+ },
+ "global.proj_lead": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "starting value: a projectile aimed at a flyer is aimed where it will be when it arrives (1) or where it is (0)"
+ },
+ "global.fall_dmg_per_m": {
+  "v": 6.0,
+  "min": 0.0,
+  "max": 20.0,
+  "step": 1.0,
+  "note": "flight_test.gd DAMAGE_PER_M 6 hp per metre above SAFE_DROP 2 m (a placeholder there, so a starting value here)"
+ }
+}
