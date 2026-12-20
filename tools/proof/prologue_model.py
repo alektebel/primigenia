@@ -11,7 +11,8 @@ transition and prints the real before/after in the model's own vocabulary; `make
 listed in docs/briefs/prologue-proof-result.md.
 
 Run:  python3 tools/proof/prologue_model.py                 explore, prove, print
-      python3 tools/proof/prologue_model.py --bug=egg-in-mound   the old rule: must FAIL with the shortest path
+      python3 tools/proof/prologue_model.py --bug=egg-in-mound   the old egg rule: must FAIL with the shortest path
+      python3 tools/proof/prologue_model.py --bug=leader|ritual|walk-in   one old herd rule (A243.1) back on, herd harmed: each must FAIL
       python3 tools/proof/prologue_model.py --check-tie FILE      compare the real core's before/after lines with the model
 """
 import os, re, sys
@@ -41,7 +42,8 @@ GRAZERS = 4        # stage_setup.gd add_first_loop: leader + 3 others
 SCOUTS = 2         # two scouts of radius 42 cm
 SIBS = 3           # stage_setup.gd setup.family
 PACK_MAX = 3       # world.h CP_PACK_MAX
-RITUAL_MAX = 2     # stage_nest.c grazer_step: `bonds(w,n)<2`
+RITUAL_MAX = 2     # stage_nest.c grazer_step: the call is offered while fewer than 2 LIVING friends (A243.1, starting value; was `ever bonded<2`)
+HERD = GRAZERS     # A243.1: a new grazer walks in only while the herd is under its starting size (4 members)
 CAP = 255
 NEED_CAP = [NEED]   # set by main() when --need is given (the cap must be the largest need that is checked)
 
@@ -54,20 +56,28 @@ WAIT, HOME, RETURN, DONE, GRAZER = 0, 1, 2, 3, 4
 RNAME = ("wait", "home", "return", "done", "grazer-sortie")
 LNAME = ("with the player", "on the scout", "in the mound", "on the ground")
 
-F = ("eggs", "raid", "scouts", "sin", "egg", "mound", "flag", "gl", "gu", "ever", "gb", "gn", "gp", "sp", "so", "tot", "bal", "extra",
+# gl: a living leader (A243.1: when the leader dies the herd passes the lead to a living unbonded member); gu: living, never bonded, not the leader;
+# gx: living, not bonded, bonded once before (its bond was broken by an attack: it can be befriended again, pays no bond DNA); ever: distinct grazers
+# ever bonded (counted by the OLD ritual rule only; always 0 under the rules of this branch); gb/gp: living friends outside/inside the pack; gn: of gb, those never recruited.
+F = ("eggs", "raid", "scouts", "sin", "egg", "mound", "flag", "gl", "gu", "gx", "ever", "gb", "gn", "gp", "sp", "so", "tot", "bal", "extra",
      "evolved", "done", "lost")
 S = namedtuple("S", F)
 
-START = S(eggs=EGGS0, raid=WAIT, scouts=SCOUTS, sin=0, egg=HOMEEGG, mound=0, flag=0, gl=1, gu=GRAZERS - 1, ever=0, gb=0, gn=0, gp=0,
+START = S(eggs=EGGS0, raid=WAIT, scouts=SCOUTS, sin=0, egg=HOMEEGG, mound=0, flag=0, gl=1, gu=GRAZERS - 1, gx=0, ever=0, gb=0, gn=0, gp=0,
           sp=SIBS, so=0, tot=0, bal=0, extra=EXTRA_UNITS, evolved=0, done=0, lost=0)
 
 
 class Rules:
     """The switches. Default = the code of this branch (alpha-fix-quest). bug = the rule before the fix."""
-    def __init__(self, bug=False, need=NEED, harm=True):
+    def __init__(self, bug=False, need=NEED, harm=True, spend=True, old_leader=False, old_ritual=False, old_walkin=False):
         self.harm = harm            # False: the herd is never harmed (no grazer dies, no friend is lost)
+        self.spend = spend          # False: the player never spends the DNA in the shop (it is a harm to the DNA, not to the herd)
         self.bug = bug              # a scout that dies carrying the egg leaves it in the mound; a broken mound does not end the task
         self.need = need
+        # the three OLD herd rules, one switch each (A243.1): the model must fail with any of them on
+        self.old_leader = old_leader    # the leader's death is final: no other grazer takes the lead
+        self.old_ritual = old_ritual    # only two grazers can ever bond (`ever bonded < 2`), a broken bond cannot be made again
+        self.old_walkin = old_walkin    # no grazer walks in at dawn
 
 
 def room(s):
@@ -115,14 +125,15 @@ def quest_tick(s, rules, pay=True):
 TRANS = []
 
 
-HARM = ("a friend grazer is lost", "a bonded grazer outside the pack is lost", "a not yet bonded grazer", "the herd leader dies",
-        "the player spends all the DNA")
+HARM = ("a friend grazer", "a bonded grazer outside the pack", "a not yet bonded grazer", "an ex-friend grazer", "the herd leader dies")
+SPEND = ("the player spends all the DNA",)
 
 
 def T(name):
     def deco(f):
         f.tname = name
         f.harm = name.startswith(HARM)
+        f.spend = name.startswith(SPEND)
         TRANS.append(f)
         return f
     return deco
@@ -240,18 +251,41 @@ def player_dies(s, r):
     return [s._replace(eggs=s.eggs - 1)]
 
 
+def friends(s):
+    return s.gb + s.gp
+
+
+def joins(s, pay_ally=True):
+    """check_bond -> pack_add: a new friend joins the pack when there is room, else waits bonded (U); the ALLY reward is paid once per grazer."""
+    if room(s):
+        return s._replace(gp=s.gp + 1, **(gain(s, ALLY_DNA) if pay_ally else {}))
+    return s._replace(gb=s.gb + 1, gn=s.gn + (1 if pay_ally else 0))
+
+
 @T("the herd's first welcome and call: a grazer befriends")
 def bond(s, r):
-    # stage_nest.c grazer_step / cp_stage_grazer_order (beats, reeds, call), stage_social.c check_bond: a non-leader never bonded, leader alive and
-    # watching, `bonds<2`, opening_raid_resolved; +BOND_DNA; joins the pack when there is room (check_bond -> pack_add), else waits bonded (U)
-    if s.lost or not s.gl or s.ever >= RITUAL_MAX or s.gu < 1 or not resolved(s):
+    # stage_nest.c grazer_step / cp_stage_grazer_order (beats, reeds, call), stage_social.c check_bond: leader alive and watching, opening_raid_resolved.
+    # A243.1 (starting value): the call is offered while fewer than RITUAL_MAX LIVING friends (the old rule counted every grazer that ever bonded, so a
+    # dead or lost friend used one of the two for good); the one befriended is any living, unbonded grazer that is not the leader, so a grazer whose bond
+    # an attack broke can be befriended again (it pays no bond DNA a second time). +BOND_DNA once per grazer; joins the pack when there is room.
+    if s.lost or not s.gl or not resolved(s):
         return []
-    s2 = s._replace(gu=s.gu - 1, ever=s.ever + 1, **gain(s, BOND_DNA))
-    if room(s2):
-        s2 = s2._replace(gp=s2.gp + 1, **gain(s2, ALLY_DNA))
-    else:
-        s2 = s2._replace(gb=s2.gb + 1, gn=s2.gn + 1)
-    return [quest_tick(s2, r)]
+    out = []
+    if r.old_ritual:
+        if s.ever >= RITUAL_MAX or s.gu < 1:
+            return []
+        s2 = s._replace(gu=s.gu - 1, ever=s.ever + 1, **gain(s, BOND_DNA))
+        s2 = joins(s2)
+        return [quest_tick(s2, r)]
+    if friends(s) >= RITUAL_MAX:
+        return []
+    if s.gu > 0:
+        s2 = s._replace(gu=s.gu - 1, **gain(s, BOND_DNA))
+        out.append(quest_tick(joins(s2), r))
+    if s.gx > 0:
+        # no bond DNA again; the ALLY reward was paid when it first joined (conservative: the model counts nothing for it)
+        out.append(quest_tick(joins(s._replace(gx=s.gx - 1), pay_ally=False), r))
+    return out
 
 
 @T("U on a bonded grazer outside the pack: recruit")
@@ -289,16 +323,24 @@ def rejoin_sib(s, r):
     return [s._replace(so=s.so - 1, sp=s.sp + 1)]
 
 
-@T("a friend grazer is lost (dies in a fight, or the player attacks it and the bond breaks)")
-def friend_lost_pack(s, r):
-    # stage_world.c fight end (CP_PACK_LEFT_DIED) / stage_social.c cp_stage_social_on_fight (bond broken): ever_bonded stays set
+@T("a friend grazer in the pack dies")
+def friend_dies_pack(s, r):
+    # stage_world.c fight end (CP_PACK_LEFT_DIED): the slot is freed, the grazer is gone (A243.1: it no longer counts against the ritual)
     if s.gp < 1:
         return []
     return [s._replace(gp=s.gp - 1)]
 
 
-@T("a bonded grazer outside the pack is lost")
-def friend_lost_out(s, r):
+@T("a friend grazer in the pack is attacked by the player: the bond breaks")
+def friend_attacked_pack(s, r):
+    # stage_social.c cp_stage_social_on_fight (bond broken, trust 0): alive, unbonded, bonded once before
+    if s.gp < 1:
+        return []
+    return [s._replace(gp=s.gp - 1, gx=s.gx + 1)]
+
+
+@T("a bonded grazer outside the pack dies")
+def friend_dies_out(s, r):
     if s.gb < 1:
         return []
     out = []
@@ -309,6 +351,18 @@ def friend_lost_out(s, r):
     return out
 
 
+@T("a bonded grazer outside the pack is attacked by the player: the bond breaks")
+def friend_attacked_out(s, r):
+    if s.gb < 1:
+        return []
+    out = []
+    if s.gn > 0:
+        out.append(s._replace(gb=s.gb - 1, gn=s.gn - 1, gx=s.gx + 1))
+    if s.gb - s.gn > 0:
+        out.append(s._replace(gb=s.gb - 1, gx=s.gx + 1))
+    return out
+
+
 @T("a not yet bonded grazer (not the leader) dies")
 def grazer_dies(s, r):
     if s.gu < 1:
@@ -316,12 +370,43 @@ def grazer_dies(s, r):
     return [s._replace(gu=s.gu - 1)]
 
 
+@T("an ex-friend grazer (its bond was broken) dies")
+def exfriend_dies(s, r):
+    if s.gx < 1:
+        return []
+    return [s._replace(gx=s.gx - 1)]
+
+
 @T("the herd leader dies")
 def leader_dies(s, r):
-    # cp_stage_grazer_order answers only the leader (`a->target!=n->leader+1`), grazer_step `watched()` needs it alive
+    # cp_stage_grazer_order answers only the leader (`a->target!=n->leader+1`), grazer_step `watched()` needs it alive.
+    # A243.1: herd_lead() passes the lead to the living unbonded member of the lowest index, a never-bonded one first (the model keeps both outcomes
+    # as "the successor is one of gu, else one of gx"); with none the herd has no leader until a grazer walks in.
     if not s.gl:
         return []
+    if not r.old_leader:
+        if s.gu > 0:
+            return [s._replace(gu=s.gu - 1)]
+        if s.gx > 0:
+            return [s._replace(gx=s.gx - 1)]
     return [s._replace(gl=0)]
+
+
+@T("at dawn a new grazer walks in from the herd's home")
+def walk_in(s, r):
+    # A243.1 (starting values), stage_nest.c herd_walk_in at clock%DAY==2500: a dead member of the herd is replaced by a new grazer 40 m out when the
+    # herd is under its starting size and fewer living unbonded grazers (not counting the leader) are left than the ritual still needs
+    # (RITUAL_MAX minus the living friends), or the herd has no leader. Disbanded friends and siblings are not "needed".
+    if r.old_walkin or s.lost:
+        return []
+    alive = s.gl + s.gu + s.gx + s.gb + s.gp
+    if alive >= HERD:
+        return []
+    if s.gl:
+        if s.gu + s.gx >= max(0, RITUAL_MAX - friends(s)):
+            return []
+        return [s._replace(gu=s.gu + 1)]
+    return [s._replace(gu=s.gu + 1)] if r.old_leader else [s._replace(gl=1)]
 
 
 @T("other DNA: a kill, a carcass, a find (12)")
@@ -348,14 +433,14 @@ def evolve(s, r):
     return [quest_tick(s2, r)]
 
 
-LOST = START._replace(eggs=0, raid=0, scouts=0, sin=0, egg=0, mound=0, flag=0, gl=0, gu=0, ever=0, gb=0, gn=0, gp=0, sp=0, so=0, tot=0, bal=0,
+LOST = START._replace(eggs=0, raid=0, scouts=0, sin=0, egg=0, mound=0, flag=0, gl=0, gu=0, gx=0, ever=0, gb=0, gn=0, gp=0, sp=0, so=0, tot=0, bal=0,
                       extra=0, evolved=0, done=0, lost=1)
 
 
 def successors(s, rules):
     out = []
     for f in TRANS:
-        if f.harm and not rules.harm:
+        if (f.harm and not rules.harm) or (f.spend and not rules.spend):
             continue
         for t in f(s, rules):
             # a lost lineage is the end of the run: every such state is the same state (the done tasks are forgotten on purpose)
@@ -367,7 +452,7 @@ def sname(s):
     """Plain words for the facts of a state."""
     bits = [f"eggs with player {s.eggs}", f"raid {RNAME[s.raid]}", f"scouts alive {s.scouts}", f"the egg is {LNAME[s.egg]}",
             "mound broken" if s.mound else "mound alive",
-            f"herd: leader {'alive' if s.gl else 'dead'}, free {s.gu}, bonded ever {s.ever}, bonded outside pack {s.gb}, in pack {s.gp}",
+            f"herd: leader {'alive' if s.gl else 'dead'}, free never-bonded {s.gu}, free ex-friends {s.gx}, bonded ever {s.ever}, bonded outside pack {s.gb}, in pack {s.gp}",
             f"siblings in pack {s.sp}, home {s.so}", f"DNA {s.tot} (spendable {s.bal})",
             "evolved" if s.evolved else "not evolved",
             "tasks done: " + (", ".join(t for i, t in enumerate(TASKS) if s.done >> i & 1) or "none")]
@@ -434,7 +519,7 @@ def run(rules, label, verbose=True):
         used[name] = used.get(name, 0) + 1
     failures = []
     out = print if verbose else (lambda *a, **k: None)
-    unused = [f.tname for f in TRANS if f.tname not in used and (rules.harm or not f.harm)]
+    unused = [f.tname for f in TRANS if f.tname not in used and (rules.harm or not f.harm) and (rules.spend or not f.spend)]
     out(f"[{label}] states {n}, transitions (edges) {len(edges)}, rules {len(TRANS)}, every rule used: "
         f"{'yes' if not unused else 'NO ' + str(unused)}")
 
@@ -453,8 +538,12 @@ def run(rules, label, verbose=True):
             bad.append("the mound is broken but still holds the egg")
         if s.eggs + (1 if s.egg else 0) > EGGS0:
             bad.append("more eggs than the player ever had (an egg in two places)")
-        if s.gn > s.gb or s.ever < s.gb + s.gp:
-            bad.append("more friends than ever bonded")
+        if s.gn > s.gb:
+            bad.append("more never-recruited friends than friends outside the pack")
+        if s.gl + s.gu + s.gx + s.gb + s.gp > HERD:
+            bad.append("the herd is bigger than its starting size")
+        if friends(s) > RITUAL_MAX:
+            bad.append("more living friends than the ritual allows")
         if s.done & 16 and not (s.done & 4 and s.done & 8):
             bad.append("body change done before the second grazer and the nest")
         if (s.done & 4 and s.done & 8) and s.tot < rules.need:
@@ -570,23 +659,143 @@ def check_tie(rules, path):
     return bad == 0
 
 
+# ---- the reed ritual (A243.1, reeds): a small model of its own ------------------------------------------------------------------------
+# The first-loop herd's ritual spends reeds (stage_nest.c cp_stage_grazer_order GIFT/EAT, grazer_step): beat 1 waits for a reed gift, beat 2 offers the call,
+# beat 3 is "done". Three reeds grow at the food spot. The first welcome takes two when nobody has bonded (the gift keeps beat 1 while more than one reed is
+# left), each later invitation one; a bond that makes exactly one living friend sends the herd back to beat 1. When a friend is lost the replacement
+# used the last reed and the second invitation had none. It is kept apart from the big model because it does not interact with the egg, the pack or the
+# DNA: it reads only the living friends (f) and the free grazers (u), and the big model would multiply its states by the reed phases.
+# State: (bt beat 0..3, rd reeds 0..3, f living friends 0..2, u living free grazers 0..3). The leader lives (a dead leader is the big model's case).
+RSTART = (1, 3, 0, 3)
+
+
+def reed_successors(s, regrow=True):
+    bt, rd, f, u = s
+    out = []
+    if bt == 1 and rd >= 1:
+        rd2 = rd - 1
+        out.append(("a reed is picked and given to the leader", (1 if f == 0 and rd2 > 1 else 2, rd2, f, u)))
+    if bt >= 2 and f < RITUAL_MAX and u >= 1:
+        f2 = f + 1
+        out.append(("the call is answered: a grazer befriends", (1 if f2 == 1 else 3, rd, f2, u - 1)))
+    if f >= 1:
+        out.append(("a friend dies", (bt, rd, f - 1, u)))
+        out.append(("a friend is attacked: the bond breaks", (bt, rd, f - 1, u + 1)))
+    if u >= 1:
+        out.append(("a free grazer dies", (bt, rd, f, u - 1)))
+    if 1 + f + u < HERD and u < max(0, RITUAL_MAX - f):
+        out.append(("at dawn a new grazer walks in", (bt, rd, f, u + 1)))
+    if bt >= 1:   # stage_nest.c scatter(): the beat steps back; at beat 1 with no reed one is given back
+        b2 = bt - 1
+        out.append(("the player scares the herd", (b2, 1 if (b2 == 1 and rd == 0) else rd, f, u)))
+    if bt == 0:
+        out.append(("a quiet approach", (1, rd, f, u)))
+    if regrow and bt == 1 and rd == 0 and f < RITUAL_MAX:
+        out.append(("a reed regrows after a minute of waiting", (bt, 1, f, u)))
+    return out
+
+
+def run_reeds(regrow=True, label="reed ritual", verbose=True):
+    """Every state reachable: two living friends must stay reachable (no dead end)."""
+    out = print if verbose else (lambda *a, **k: None)
+    idx = {RSTART: 0}
+    states = [RSTART]
+    parent = [(-1, None)]
+    edges = []
+    q = deque([0])
+    while q:
+        i = q.popleft()
+        for name, t in reed_successors(states[i], regrow):
+            j = idx.get(t)
+            if j is None:
+                j = len(states)
+                idx[t] = j
+                states.append(t)
+                parent.append((i, name))
+                q.append(j)
+            edges.append((i, j, name))
+    ok_goal = backward_reach(lambda i: states[i][2] == RITUAL_MAX, len(states), edges)
+    dead = [i for i in range(len(states)) if not ok_goal[i]]
+    out(f"[{label}] states {len(states)}, transitions {len(edges)}; two living friends reachable from every state: "
+        f"{'PROVED' if not dead else 'FAILED, %d states' % len(dead)}")
+    if dead:
+        first = min(dead, key=lambda i: len(path_to(i, parent, states)))
+        out("  SHORTEST PATH TO A DEAD END (the ritual can no longer end; SHORTEST PATH TO A DEAD END):")
+        for k, (nm, st) in enumerate(path_to(first, parent, states), 1):
+            out(f"    {k}. {nm}   -> beat {st[0]}, reeds {st[1]}, friends {st[2]}, free {st[3]}")
+    return not dead
+
+
+def check_reed_tie(path):
+    """RTIE <case> <rule> | bt,rd,f,u | bt,rd,f,u : the real core's before/after must be among the reed model's successors of the same rule."""
+    bad = n = 0
+    seen = set()
+    for line in open(path):
+        if not line.startswith("RTIE "):
+            continue
+        n += 1
+        head, pre, post = [x.strip() for x in line[5:].split("|")]
+        case, rule = head.split(" ", 1)
+        a = tuple(int(x) for x in pre.split(","))
+        b = tuple(int(x) for x in post.split(","))
+        succ = [t for nm, t in reed_successors(a) if nm == rule]
+        if rule == "a reed regrows after a minute of waiting" and not succ:
+            succ = [a]          # not enabled: the wait changes nothing (the real reed does not grow)
+        ok = b in succ
+        seen.add(rule)
+        print(f"RTIE {'ok  ' if ok else 'FAIL'} {case}: {rule}")
+        if not ok:
+            bad += 1
+            print(f"     pre {a} real post {b} model {succ}")
+    need = {"a reed is picked and given to the leader", "the call is answered: a grazer befriends", "a reed regrows after a minute of waiting"}
+    missing = need - seen
+    print(f"RTIE checks: {n}, failed {bad}; reed rules without a real-core check: {sorted(missing)}")
+    return bad == 0 and not missing
+
+
+BUGS = {"egg-in-mound": "the scout that dies carrying the egg leaves it in the mound (ALPHA-3)",
+        "leader": "the herd leader's death is final (A243.1 old rule)",
+        "ritual": "only two grazers can ever bond; a lost friend uses one for good (A243.1 old rule)",
+        "walk-in": "no grazer ever walks in to replace a dead one (A243.1 old rule)",
+        "reed": "no reed regrows: the three reeds of the ritual are all there is (A243.1 reeds, old rule)"}
+
+
 def main(argv):
-    bug = "--bug=egg-in-mound" in argv
+    bug = None
     need = NEED
     tie = None
     for i, a in enumerate(argv):
+        if a.startswith("--bug="):
+            bug = a.split("=")[1]
+            if bug not in BUGS:
+                raise SystemExit("unknown --bug=%s; one of %s" % (bug, ", ".join(BUGS)))
         if a.startswith("--need="):
             need = int(a.split("=")[1])
         if a == "--check-tie":
             tie = argv[i + 1]
     NEED_CAP[0] = max(need, NEED)
-    rules = Rules(bug=bug, need=need, harm=True)
+    rules = herd_rules(bug, need)
     if tie:
-        return 0 if check_tie(rules, tie) else 1
-    print(f"prologue model: rule set = {'OLD (egg-in-mound)' if bug else 'this branch'}, DNA need for the body change = {need}")
-    ok, n, e, *_ = run(rules, "old rule" if bug else "this branch")
+        a = check_tie(rules, tie)
+        b = check_reed_tie(tie)
+        return 0 if a and b else 1
+    if bug == "reed":
+        print("prologue model: reed ritual with the old rule (no reed regrows)")
+        ok = run_reeds(regrow=False, label="old rule reed")
+        print("RESULT:", "all properties hold" if ok else "PROPERTY VIOLATED (see the path above)")
+        return 0 if ok else 1
+    print(f"prologue model: rule set = {'OLD (' + bug + '): ' + BUGS[bug] if bug else 'this branch'}, DNA need for the body change = {need}")
+    ok, n, e, *_ = run(rules, "old rule " + bug if bug else "this branch")
+    ok = run_reeds() and ok
     print("RESULT:", "all properties hold" if ok else "PROPERTY VIOLATED (see the path above)")
     return 0 if ok else 1
+
+
+def herd_rules(bug, need=NEED, harm=True, spend=False):
+    """The rules of this branch with the herd harmed (a grazer or the leader dies, a friend is lost). Spending all the DNA in the shop is a separate
+    harm to the DNA, not to the herd (finding 5 of EV-1): off unless asked for."""
+    return Rules(bug=bug == "egg-in-mound", need=need, harm=harm, spend=spend, old_leader=bug == "leader", old_ritual=bug == "ritual",
+                 old_walkin=bug == "walk-in")
 
 
 if __name__ == "__main__":

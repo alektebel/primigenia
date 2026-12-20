@@ -40,7 +40,7 @@ func _run() -> void:
 	var dev = root.get_node("Dev")
 	check(not dev.compute_enabled(PackedStringArray(["--dev"]), false), "--dev does nothing in a release build")
 	check(dev.compute_enabled(PackedStringArray(), true), "a debug build keeps the dev tools")
-	var all := PackedStringArray(["--fast", "--arena=fight", "--blob-lab", "--play", "--agent", "--scenario=x", "--cell", "--zoo-case=a:b", "--genome=g", "--dev", "--opts=a=b", "--ship-check", "--menu"])
+	var all := PackedStringArray(["--fast", "--arena=fight", "--blob-lab", "--label", "--label=fight", "--play", "--agent", "--scenario=x", "--cell", "--zoo-case=a:b", "--genome=g", "--dev", "--opts=a=b", "--ship-check", "--menu"])
 	var rel: PackedStringArray = CliArgs.user_args(false, all)
 	check(rel == PackedStringArray(["--ship-check", "--menu"]), "release keeps only the allow-listed flags: %s" % [rel])
 	check(CliArgs.user_args(true, all) == all, "a debug run sees every flag")

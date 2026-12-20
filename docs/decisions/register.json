@@ -15584,7 +15584,7 @@
   "id": "A241",
   "date": "2026-12-19",
   "title": "Private alpha of the valley only; island designed on paper in parallel; no-dead-end model and three evals",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -15607,8 +15607,10 @@
     "text": "The island past the pass is designed as data and documents by the planner while the alpha is finished; no island code is written before the alpha is out.",
     "area": "process",
     "kind": "behaviour",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A247.1"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -16162,6 +16164,47 @@
     "check": {
      "type": "owner",
      "ref": "PART-1",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A247",
+  "date": "2026-12-20",
+  "title": "Island work starts before the alpha; the caldera is 2 km",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A247.1",
+    "text": "Island code may be written before the alpha is out, as long as it does not change the alpha's valley: step ISL-B (the draft island loads and is measured) and ISL-C part A (the crater inside the caldera as a separate, opt-in island) start now.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-C",
+     "note": "docs/briefs/isl-b.md, docs/briefs/isl-c.md"
+    }
+   },
+   {
+    "id": "A247.2",
+    "text": "The caldera is about 2 km across (confirmed by the owner; A245.7 gave it as a proposal).",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "caldera_km": 2
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ISL-C",
      "note": ""
     }
    }

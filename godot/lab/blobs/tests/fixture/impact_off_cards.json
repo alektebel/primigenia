@@ -1,0 +1,74 @@
+{
+	"careful_1000": {
+		"avoidable": 16,
+		"avoided": 10,
+		"distance": 91.0,
+		"dmg_given": 211.9,
+		"dmg_taken": 102.3,
+		"foe_attacks": 18,
+		"hits_given": 15,
+		"hits_taken": 9,
+		"seconds": 21.0,
+		"won": true
+	},
+	"careful_1001": {
+		"avoidable": 20,
+		"avoided": 12,
+		"distance": 120.1,
+		"dmg_given": 210.4,
+		"dmg_taken": 104.2,
+		"foe_attacks": 20,
+		"hits_given": 15,
+		"hits_taken": 10,
+		"seconds": 27.1,
+		"won": true
+	},
+	"careful_1002": {
+		"avoidable": 16,
+		"avoided": 9,
+		"distance": 99.6,
+		"dmg_given": 215.4,
+		"dmg_taken": 128.3,
+		"foe_attacks": 19,
+		"hits_given": 16,
+		"hits_taken": 13,
+		"seconds": 23.2,
+		"won": true
+	},
+	"mash_1000": {
+		"avoidable": 13,
+		"avoided": 7,
+		"distance": 27.6,
+		"dmg_given": 206.4,
+		"dmg_taken": 109.3,
+		"foe_attacks": 14,
+		"hits_given": 13,
+		"hits_taken": 11,
+		"seconds": 12.9,
+		"won": true
+	},
+	"mash_1001": {
+		"avoidable": 15,
+		"avoided": 7,
+		"distance": 28.5,
+		"dmg_given": 213.6,
+		"dmg_taken": 123.7,
+		"foe_attacks": 15,
+		"hits_given": 13,
+		"hits_taken": 12,
+		"seconds": 13.6,
+		"won": true
+	},
+	"mash_1002": {
+		"avoidable": 14,
+		"avoided": 6,
+		"distance": 24.6,
+		"dmg_given": 206.2,
+		"dmg_taken": 118.5,
+		"foe_attacks": 14,
+		"hits_given": 13,
+		"hits_taken": 12,
+		"seconds": 12.0,
+		"won": true
+	}
+}

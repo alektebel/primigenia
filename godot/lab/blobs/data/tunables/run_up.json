@@ -1,0 +1,30 @@
+{
+ "run_up.on": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "1: the rule is on"
+ },
+ "run_up.k": {
+  "v": 0.6,
+  "min": 0.0,
+  "max": 2.0,
+  "step": 0.1,
+  "note": "brief: damage x(1 + k x speed share). Starting value"
+ },
+ "run_up.min_mps": {
+  "v": 5.0,
+  "min": 2.0,
+  "max": 9.0,
+  "step": 0.5,
+  "note": "starting value: below this speed (x size) there is no run-up and pounce / charge do not start (run is 6 m/s)"
+ },
+ "run_up.lunge_m": {
+  "v": 1.0,
+  "min": 0.0,
+  "max": 3.0,
+  "step": 0.25,
+  "note": "brief: a longer lunge. Starting value: metres added at full speed share"
+ }
+}

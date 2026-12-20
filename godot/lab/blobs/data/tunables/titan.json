@@ -1,0 +1,261 @@
+{
+ "titan.on": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "1: the rule is on"
+ },
+ "titan.hp": {
+  "v": 550,
+  "min": 100,
+  "max": 5000,
+  "step": 50,
+  "note": "starting value (scenarios brief, LAB-4): the titan's health (huge: the player's is 225)"
+ },
+ "titan.leg_hp": {
+  "v": 75,
+  "min": 10,
+  "max": 500,
+  "step": 10,
+  "note": "starting value (scenarios brief, LAB-4): health of each leg (a leg that breaks stays broken until the titan has toppled and got up)"
+ },
+ "titan.r_k": {
+  "v": 5.5,
+  "min": 3,
+  "max": 8,
+  "step": 0.5,
+  "note": "starting value (scenarios brief, LAB-4): its radius as a multiple of yours (0.6 m): 5 to 6 in the brief"
+ },
+ "titan.leg_r": {
+  "v": 0.9,
+  "min": 0.4,
+  "max": 2,
+  "step": 0.1,
+  "note": "starting value (scenarios brief, LAB-4): a leg's hit circle, m"
+ },
+ "titan.head_r": {
+  "v": 1.2,
+  "min": 0.5,
+  "max": 3,
+  "step": 0.1,
+  "note": "starting value (scenarios brief, LAB-4): the head's hit circle, m"
+ },
+ "titan.walk_mps": {
+  "v": 2.0,
+  "min": 0.5,
+  "max": 6,
+  "step": 0.5,
+  "note": "starting value (scenarios brief, LAB-4): slow: it walks at this speed towards the nearest of you and your friends"
+ },
+ "titan.turn_rad_s": {
+  "v": 0.8,
+  "min": 0.2,
+  "max": 3.7,
+  "step": 0.1,
+  "note": "starting value (scenarios brief, LAB-4): how fast it turns"
+ },
+ "titan.pause_s": {
+  "v": 1.8,
+  "min": 0,
+  "max": 6,
+  "step": 0.25,
+  "note": "starting value (scenarios brief, LAB-4): pause after an attack's effect before the next starts"
+ },
+ "titan.recover_s": {
+  "v": 0.8,
+  "min": 0,
+  "max": 3,
+  "step": 0.1,
+  "note": "starting value (scenarios brief, LAB-4): after an effect it stands this long"
+ },
+ "titan.stomp_wind_s": {
+  "v": 1.2,
+  "min": 0.5,
+  "max": 3,
+  "step": 0.1,
+  "note": "starting value (scenarios brief, LAB-4): stomp telegraph (a circle round a foot, the foot lifts)"
+ },
+ "titan.stomp_r": {
+  "v": 4.0,
+  "min": 1,
+  "max": 8,
+  "step": 0.5,
+  "note": "starting value (scenarios brief, LAB-4): stomp circle radius, m"
+ },
+ "titan.stomp_dmg": {
+  "v": 14,
+  "min": 0,
+  "max": 100,
+  "step": 2,
+  "note": "starting value (scenarios brief, LAB-4): stomp damage (x the foe damage multiplier of the scenario)"
+ },
+ "titan.wave_dmg": {
+  "v": 6,
+  "min": 0,
+  "max": 100,
+  "step": 2,
+  "note": "starting value (scenarios brief, LAB-4): damage of the shockwave ring"
+ },
+ "titan.wave_speed": {
+  "v": 6.0,
+  "min": 1,
+  "max": 20,
+  "step": 0.5,
+  "note": "starting value (scenarios brief, LAB-4): the ring expands at this speed (your run is 6, sprint 9): leave it or leap it"
+ },
+ "titan.wave_max": {
+  "v": 10.0,
+  "min": 4,
+  "max": 20,
+  "step": 0.5,
+  "note": "starting value (scenarios brief, LAB-4): the ring dies at this radius"
+ },
+ "titan.sweep_wind_s": {
+  "v": 1.1,
+  "min": 0.5,
+  "max": 3,
+  "step": 0.1,
+  "note": "starting value (scenarios brief, LAB-4): sweep telegraph (a wide arc in front)"
+ },
+ "titan.sweep_reach": {
+  "v": 9.0,
+  "min": 2,
+  "max": 16,
+  "step": 0.5,
+  "note": "starting value (scenarios brief, LAB-4): sweep reach, m"
+ },
+ "titan.sweep_arc_deg": {
+  "v": 160,
+  "min": 40,
+  "max": 300,
+  "step": 10,
+  "note": "starting value (scenarios brief, LAB-4): sweep arc width, degrees"
+ },
+ "titan.sweep_dmg": {
+  "v": 14,
+  "min": 0,
+  "max": 100,
+  "step": 2,
+  "note": "starting value (scenarios brief, LAB-4): sweep damage"
+ },
+ "titan.bite_wind_s": {
+  "v": 1.0,
+  "min": 0.5,
+  "max": 3,
+  "step": 0.1,
+  "note": "starting value (scenarios brief, LAB-4): bite-down telegraph (a circle where you stood when it began)"
+ },
+ "titan.bite_r": {
+  "v": 2.8,
+  "min": 1,
+  "max": 6,
+  "step": 0.2,
+  "note": "starting value (scenarios brief, LAB-4): bite-down circle radius, m"
+ },
+ "titan.bite_dmg": {
+  "v": 18,
+  "min": 0,
+  "max": 100,
+  "step": 2,
+  "note": "starting value (scenarios brief, LAB-4): bite-down damage"
+ },
+ "titan.head_down_s": {
+  "v": 1.5,
+  "min": 0,
+  "max": 5,
+  "step": 0.25,
+  "note": "starting value (scenarios brief, LAB-4): the head stays down (hittable, x head_k) this long after the bite"
+ },
+ "titan.charge_wind_s": {
+  "v": 1.4,
+  "min": 0.5,
+  "max": 3,
+  "step": 0.1,
+  "note": "starting value (scenarios brief, LAB-4): charge telegraph (a long lane)"
+ },
+ "titan.charge_len": {
+  "v": 22,
+  "min": 5,
+  "max": 40,
+  "step": 1,
+  "note": "starting value (scenarios brief, LAB-4): charge distance, m"
+ },
+ "titan.charge_speed": {
+  "v": 14,
+  "min": 4,
+  "max": 30,
+  "step": 1,
+  "note": "starting value (scenarios brief, LAB-4): charge speed, m/s"
+ },
+ "titan.charge_dmg": {
+  "v": 18,
+  "min": 0,
+  "max": 100,
+  "step": 2,
+  "note": "starting value (scenarios brief, LAB-4): charge damage"
+ },
+ "titan.stun_s": {
+  "v": 2.0,
+  "min": 0.5,
+  "max": 6,
+  "step": 0.25,
+  "note": "starting value (scenarios brief, LAB-4): a charge into a rock stuns it this long (head exposed)"
+ },
+ "titan.body_k": {
+  "v": 0.2,
+  "min": 0,
+  "max": 1,
+  "step": 0.05,
+  "note": "starting value (scenarios brief, LAB-4): damage multiplier on the body (brief: x0.2)"
+ },
+ "titan.leg_k": {
+  "v": 1.0,
+  "min": 0,
+  "max": 3,
+  "step": 0.1,
+  "note": "starting value (scenarios brief, LAB-4): damage multiplier on a leg (brief: x1)"
+ },
+ "titan.head_k": {
+  "v": 2.5,
+  "min": 0,
+  "max": 6,
+  "step": 0.25,
+  "note": "starting value (scenarios brief, LAB-4): damage multiplier on the head (brief: x2.5)"
+ },
+ "titan.leg_through_k": {
+  "v": 0.4,
+  "min": 0,
+  "max": 1,
+  "step": 0.05,
+  "note": "starting value (scenarios brief, LAB-4): a leg's lost health also costs the titan this share of it"
+ },
+ "titan.topple_s": {
+  "v": 4.0,
+  "min": 1,
+  "max": 10,
+  "step": 0.5,
+  "note": "starting value (scenarios brief, LAB-4): both legs broken: it is down this long, head on the ground (brief: 4 s)"
+ },
+ "titan.step_s": {
+  "v": 0.8,
+  "min": 0.3,
+  "max": 3,
+  "step": 0.1,
+  "note": "starting value (scenarios brief, LAB-4): seconds between its steps (each shakes the camera)"
+ },
+ "titan.shake_k": {
+  "v": 0.18,
+  "min": 0,
+  "max": 1,
+  "step": 0.02,
+  "note": "starting value (scenarios brief, LAB-4): camera trauma of one step (impact.shake scales it, 0 = off)"
+ },
+ "titan.invuln": {
+  "v": 0,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "starting value (scenarios brief, LAB-4): 1: it cannot be hurt (the titan_flee scenario)"
+ }
+}

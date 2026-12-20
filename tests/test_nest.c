@@ -86,8 +86,10 @@ static void t1(void){
     /* hashes of a world with no nests. Re-recorded 2026-12-09 at stage 8 / snapshot 24 after the merge of main's bite work (foe wind-up 6 ticks, foe bite x1.55,
      * core/include/cpore/combat.h): with the knobs at their old values (cp_combat_set_foe_bite_windup(3), cp_combat_set_foe_bite_damage(1.0)) the previous
      * values (seed 1 final 0x008a20a6a2ea1a09, seed 7 0xa571d9df0e54dcf9, seed 42 0x7d4bd97b06ea5eaf) are reproduced exactly, so the FL3/CR-1 code does not touch a nest-less world. */
+    /* Re-recorded 2026-12-19 (ALPHA-5, A243.2): the player's health now returns out of a fight (core/src/stage_world.c heal_step, snapshot 26). The fuzz player fights, so its hp,
+     * and with it the hashes, differ from here on; with heal_step switched off the values above are reproduced exactly (checked), so nothing else touched a nest-less world. */
     static const struct {uint32_t seed;uint64_t final,acc;} MAIN[3]={
-        {1,0xb167a58bd35698b6ULL,0x4c447aeb1ebde1c6ULL},{7,0xe0855f49c1ef7c2dULL,0xc0d95ad42f88f1d7ULL},{42,0xbdca3a0bc7d62088ULL,0xa5c0d4b336f56e42ULL}};
+        {1,0x32eae0f32c68a38aULL,0x57aef92213508f2eULL},{7,0xb016cc05184e0991ULL,0xa1b674f0ca0e3265ULL},{42,0xb559db84d9ede00fULL,0x3fe47a4634ca27faULL}};
     for(int i=0;i<3;i++){
         uint64_t f,a;
         fuzz_world(MAIN[i].seed,&f,&a);
@@ -269,7 +271,7 @@ static void t7(void){
     assert(cp_stage_observe_v(&w,ob,1<<17,2)>0&&strstr(ob,"\"nests\":[{\"id\":3200,\"kind\":\"raider\"")&&strstr(ob,"\"state\":\"broken\""));
     free(ob);
     PASS("the nests are in the state JSON");
-    assert(CP_STAGE_SNAPSHOT_VERSION==25);
+    assert(CP_STAGE_SNAPSHOT_VERSION==26);
 }
 /* FL4 fixtures keep AI still to isolate the beats from wandering. */
 static void grazer(uint32_t seed){

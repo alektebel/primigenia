@@ -1,0 +1,27 @@
+{
+ "windup": 4,
+ "active": 6,
+ "recovery": 6,
+ "reach": 7.0,
+ "arc": 0.5,
+ "stamina": 10.0,
+ "damage": 6.0,
+ "status": "knockdown",
+ "status_ticks": 3,
+ "flags": [
+  "dash",
+  "air"
+ ],
+ "role": "engage",
+ "meter_cost": 0,
+ "max_targets": 0,
+ "cooldown": 50,
+ "lab": {
+  "kind": "dash",
+  "air": true,
+  "swoop": true,
+  "mode": "fly",
+  "min_z": 0.5
+ },
+ "source": "starting value (stage 2): the C table has no such move"
+}

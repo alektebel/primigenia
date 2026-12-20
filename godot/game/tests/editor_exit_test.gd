@@ -68,25 +68,25 @@ func run() -> void:
 	editor.request_cancel()
 	ok(editor.confirm_open() and left[0] == 2, "Cancel with changes opens the confirm panel, does not leave")
 	editor._unhandled_key_input(key(KEY_ESCAPE))
-	ok(not editor.confirm_open() and left[0] == 2, "Esc on the panel keeps editing")
+	ok(not editor.confirm_open() and left[0] == 3 and editor.applied_genome.is_empty(), "Esc on the cancel panel discards and leaves (EV-3: Esc, Esc always gets out)")
 	editor.request_cancel()
 	var secondary := editor._confirm.find_child("ConfirmSecondary", true, false) as Button
 	ok(secondary != null and secondary.text == "Descartar y salir", "the panel offers Discard")
 	secondary.pressed.emit()
-	ok(left[0] == 3 and editor.applied_genome.is_empty() and not editor.confirm_open(), "Discard leaves without applying")
+	ok(left[0] == 4 and editor.applied_genome.is_empty() and not editor.confirm_open(), "Discard leaves without applying")
 	# 3. Enter does the same as the Done button: a repaint is free, applies and leaves
 	editor._unhandled_key_input(key(KEY_ENTER))
-	ok(left[0] == 4 and editor.applied_genome.skin.cA == "#00ff00" and not editor.confirm_open(), "Enter = Done: the free repaint is applied and the editor leaves")
+	ok(left[0] == 5 and editor.applied_genome.skin.cA == "#00ff00" and not editor.confirm_open(), "Enter = Done: the free repaint is applied and the editor leaves")
 	# 4. a level-up needs Evolve and DNA: Done asks, with the cost; with no DNA it only offers to keep editing or discard
 	editor.applied_genome = {}
 	editor.nest_choice.select(0)
 	editor._nest_try(0)
 	ok(editor.nest_pending_cost() > 0, "a level-up has a price")
 	editor.request_done()
-	ok(editor.confirm_open() and left[0] == 4, "Done on a priced change asks first")
+	ok(editor.confirm_open() and left[0] == 5, "Done on a priced change asks first")
 	ok(editor._confirm.find_child("ConfirmPrimary", true, false).text.contains("Seguir"), "with no DNA the default is Keep editing")
 	editor._unhandled_key_input(key(KEY_ENTER))
-	ok(not editor.confirm_open() and left[0] == 4, "Enter on the panel presses its default (keep editing here)")
+	ok(not editor.confirm_open() and left[0] == 5, "Enter on the panel presses its default (keep editing here)")
 	editor.queue_free()
 	await process_frame
 	await _hatch()

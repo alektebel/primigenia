@@ -1,0 +1,12 @@
+{
+ "melee.aim_turn_deg": {"v": 25.0, "min": 0.0, "max": 90.0, "step": 5.0, "note": "brief: N degrees of turn toward the nearest foe when an attack is pressed; 0 = no help. Starting value"},
+ "melee.aim_cone_deg": {"v": 60.0, "min": 0.0, "max": 180.0, "step": 10.0, "note": "half-width of the cone in which a foe counts for the aim help. Starting value"},
+ "melee.dash_m":       {"v": 3.0, "min": 0.5, "max": 8.0, "step": 0.5, "note": "starting value (the C dodge row is 2.2 m over 3 ticks)"},
+ "melee.dash_s":       {"v": 0.2, "min": 0.05, "max": 0.6, "step": 0.05, "note": "starting value"},
+ "melee.dash_cd_s":    {"v": 1.5, "min": 0.0, "max": 6.0, "step": 0.25, "note": "starting value"},
+ "melee.dash_invuln":  {"v": 0, "min": 0, "max": 1, "step": 1, "note": "brief: invulnerable frames during the dash, default none"},
+ "melee.windup_move_k": {"v": 0.5, "min": 0.0, "max": 1.0, "step": 0.1, "note": "starting value: share of walking speed kept during a wind-up (avoid by moving)"},
+ "melee.active_move_k": {"v": 0.0, "min": 0.0, "max": 1.0, "step": 0.1, "note": "starting value: share kept during the active frames"},
+ "melee.recovery_move_k": {"v": 0.4, "min": 0.0, "max": 1.0, "step": 0.1, "note": "starting value: share kept during recovery"},
+ "melee.turn_windup_k": {"v": 0.4, "min": 0.0, "max": 1.0, "step": 0.1, "note": "starting value: share of the free turn rate kept during a wind-up"}
+}

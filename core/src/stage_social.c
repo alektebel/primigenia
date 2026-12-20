@@ -283,6 +283,20 @@ static int opening_tier(const CpStageWorld *w,int i){
 static int encounter_reward(const CpStageWorld *w,int i,int legacy,int base){
     return w->setup.n_family&&w->nests.n>=3?base*opening_tier(w,i):legacy;
 }
+/* A243.1: slot i is a new creature (a grazer that walked in): drop its trust, bond and memory. A bond it held still counts in `latched`: give it back. */
+void cp_stage_social_forget(CpStageWorld *w,int i){
+    CpStageSocial *s=&w->social;
+    CpStageSocialCreature *c=&s->c[i];
+    if(c->bonded&&!cp_stage_family(w,i)){
+        const int sp=w->wild[i].species;
+        if(sp>=0&&sp<CP_SOC_SPECIES){
+            if(s->latched[sp]>0)s->latched[sp]--;
+            if(s->resolution[sp]==CP_RES_ALLY)s->resolution[sp]=CP_RES_OPEN;
+        }
+    }
+    cp_stage_pack_remove(w,i);
+    memset(c,0,sizeof *c);
+}
 void cp_stage_social_recruit_reward(CpStageWorld *w,int i){
     if(!w->setup.n_family||w->nests.n<3||cp_stage_family(w,i)||!w->social.c[i].bonded||(w->social.c[i].ever_bonded&2))return;
     w->social.c[i].ever_bonded|=2;
@@ -676,6 +690,7 @@ void cp_stage_social_step(CpStageWorld *w){
                 s->food=s->food+bite>CP_SOC_FOOD_MAX?CP_SOC_FOOD_MAX:s->food+bite;
                 c->eaten++;
                 cp_stage_meter_add(w,0,CP_STAGE_METERS[0].refill);
+                if(w->player.hp>0){w->player.hp+=CP_SOC_BITE_HEAL;if(w->player.hp>w->player.profile.hp)w->player.hp=w->player.profile.hp;}   /* A243.2 */
                 if(!c->carcass_seen){c->carcass_seen=1;award(w,encounter_reward(w,i,3,6),CP_DNA_CARCASS,i+1);}
                 const int left=CP_SOC_CARCASS_BITES-c->eaten;
                 if(left<=0)s->items[CP_ITEM_BONE]++;

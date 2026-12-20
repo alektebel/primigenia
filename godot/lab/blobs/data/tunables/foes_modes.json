@@ -1,0 +1,52 @@
+{
+ "_about": "Tunables of the three mode foe brains (flyer, burrower, percher) and the climber. Starting values.",
+ "flyer.circle_r": {
+  "v": 6.5,
+  "min": 3.0,
+  "max": 16.0,
+  "step": 1.0,
+  "note": "starting value: the radius the flyer circles you at; a dive reaches the ground about as far ahead as it is high (slope 1), so about its height"
+ },
+ "flyer.alt": {
+  "v": 6.0,
+  "min": 3.0,
+  "max": 11.0,
+  "step": 1.0,
+  "note": "starting value: the height it circles at"
+ },
+ "flyer.dive_cd_s": {
+  "v": 4.0,
+  "min": 1.0,
+  "max": 15.0,
+  "step": 0.5,
+  "note": "starting value: seconds between its dives"
+ },
+ "burrower.trigger_m": {
+  "v": 1.5,
+  "min": 0.5,
+  "max": 3.0,
+  "step": 0.25,
+  "note": "starting value: it rises when this close (centre to centre) above you"
+ },
+ "burrower.fight_s": {
+  "v": 6.0,
+  "min": 1.0,
+  "max": 20.0,
+  "step": 1.0,
+  "note": "starting value: seconds it fights on the surface after an ambush before it digs in again"
+ },
+ "percher.shoot_m": {
+  "v": 9.0,
+  "min": 3.0,
+  "max": 14.0,
+  "step": 1.0,
+  "note": "starting value: it shoots when you are within this distance on the ground"
+ },
+ "percher.drop_m": {
+  "v": 1.4,
+  "min": 0.5,
+  "max": 3.0,
+  "step": 0.1,
+  "note": "starting value: it drops on you when it is this close above you (a little less than the drop circle)"
+ }
+}
