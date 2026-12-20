@@ -69,7 +69,7 @@ $(BUILD)/combat_golden: tests/combat_golden.c apps/combat_bots.h $(BUILD)/apps/c
 
 # Correctness regressions. Balance acceptance is a separate measured gate:
 # run make tourney as well before claiming P2 acceptance.
-test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test species-id-test secrets-test first-quest-test senses-test pack-test multifight-test pointer-test faceoff-test nest-test song-test attack-test bodies-test flee-test spit-test fight-matrix-test combat-grid-test
+test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test species-id-test secrets-test first-quest-test senses-test pack-test multifight-test pointer-test heal-test steep-test faceoff-test nest-test song-test attack-test bodies-test flee-test spit-test fight-matrix-test combat-grid-test
 	./$(BUILD)/run_fall_test
 	nice -n 10 ./$(BUILD)/terrain_test
 	./$(BUILD)/world_test
@@ -1193,6 +1193,20 @@ ship:
 pointer-test: $(BUILD)/pointer_test
 	nice -n 10 ./$(BUILD)/pointer_test
 $(BUILD)/pointer_test: tests/test_pointer.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+
+# ALPHA-5 (A243.2): health returns out of a fight, eating heals.
+.PHONY: heal-test
+heal-test: $(BUILD)/heal_test
+	nice -n 10 ./$(BUILD)/heal_test
+$(BUILD)/heal_test: tests/test_heal.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+
+# ALPHA-5 (A243.3): a body on ground steeper than it climbs can walk off it.
+.PHONY: steep-test
+steep-test: $(BUILD)/steep_test
+	nice -n 10 ./$(BUILD)/steep_test
+$(BUILD)/steep_test: tests/test_steep.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 
 .PHONY: godot-alpha-release-test
