@@ -156,7 +156,10 @@ static void properties(void) {
     /* heavier rock slower; bracing never hurts; wider stance never worse; more muscle never slower: random bodies */
     int bad_rock = 0, bad_brace = 0, bad_stance = 0, bad_muscle = 0, n = 0;
     for (int i = 0; i < 200000; i++) {
-        CpLaunchIn a = { rr(8000, 400000), rr(100, 1200), rr(200, 3000), rr(300, 3000), 0, rr(100, 5000), rr(1, 2), rr(0, 500) };
+        /* C leaves the order of the rr() calls inside an initialiser or an argument list unspecified (gcc and clang differ): draw them one statement at a time. */
+        CpLaunchIn a = { 0 };
+        a.body_g = rr(8000, 400000); a.stance_mm = rr(100, 1200); a.height_mm = rr(200, 3000); a.limb_mm = rr(300, 3000);
+        a.rock_g = rr(100, 5000); a.arms = rr(1, 2); a.brace_pm = rr(0, 500);
         a.muscle_g = a.body_g / 100 * rr(4, 25);
         CpLaunchIn c = a; CpLaunchOut p, q;
         cp_launch_calc(&a, &p); n++;
@@ -175,7 +178,9 @@ static void properties(void) {
     CHECK(bad_muscle == 0, "more muscle slower in %d of %d", bad_muscle, n);
     /* energy used never exceeds the stored energy 0.6 x 60 J/kg x m_thr: 0.5 (m + mA/3) v^2 <= 36 m_thr (+ rounding) */
     for (int i = 0; i < 100000; i++) {
-        CpLaunchIn a = { rr(8000, 400000), 300, 1000, rr(300, 3000), 0, rr(100, 5000), 1, 0 }; a.muscle_g = a.body_g / 100 * rr(4, 25);
+        CpLaunchIn a = { 0 };
+        a.body_g = rr(8000, 400000); a.stance_mm = 300; a.height_mm = 1000; a.limb_mm = rr(300, 3000); a.rock_g = rr(100, 5000); a.arms = 1; a.brace_pm = 0;
+        a.muscle_g = a.body_g / 100 * rr(4, 25);
         cp_launch_calc(&a, &o);
         long double v = o.v / 1000.0L, used = 0.5L * (a.rock_g / 1000.0L + o.limb_mass_g / 3000.0L) * v * v, stored = 36.0L * a.muscle_g / 1000.0L;
         CHECK(used <= stored * 1.001L + 0.01L, "energy used %.2Lf J > stored %.2Lf J", used, stored);
@@ -274,7 +279,8 @@ static void flights(void) {
     int fbad = 0;
     for (int i = 0; i < 100000; i++) {
         CpLaunchFlight q; int32_t hx = rr(-32768, 32768), hz = rr(-32768, 32768);
-        cp_launch_fly(rr(0, 65535), rr(-10, 100), rr(0, 6000), rr(-5, 25000), hx, hz, &q);
+        int32_t fm = rr(-5, 25000), fh = rr(0, 6000), fe = rr(-10, 100), fv = rr(0, 65535);   /* the order gcc evaluated the old argument list in, which keeps the canonical hash */
+        cp_launch_fly(fv, fe, fh, fm, hx, hz, &q);
         if (q.steps < 1 || q.steps > CP_LAUNCH_MAX_STEPS || q.apex_y < 0) fbad++;
         hash(q.land_x); hash(q.land_z); hash(q.steps);
     }
