@@ -191,10 +191,17 @@ func handle_input(e: InputEvent) -> bool:
 func sign_at(pos: Vector2) -> String:
 	if fade_all >= 0.5 or menu_open:
 		return ""
+	var dc := dna_center()                                   # the DNA number and its species rings (top-left)
+	if pos.x >= dc.x - Style.u(20.0) and pos.x <= dc.x + Style.u(200.0) and absf(pos.y - dc.y) <= Style.u(16.0):
+		return "dna"
 	var x0 := Style.u(LINE_X)
 	if pos.x < x0 - Style.u(18.0) or pos.x > x0 + Style.u(LINE_LEN) + Style.u(10.0):
 		return ""
 	var shown: Array = ["health", "hunger"]
+	if recipe_seen or calcium > 0:
+		shown.append("calcium")
+	if mineral > 0:
+		shown.append("mineral")
 	if stamina_visible:
 		shown.append("stamina")
 	if run_visible:
@@ -215,6 +222,12 @@ func tip_lines(sign: String) -> Array:
 			return ["%s  %d%%" % [Strings.t("vital_stamina"), roundi(stamina_frac * 100.0)], Strings.t("vital_stamina_tip")]
 		"run":
 			return ["%s  %d%%" % [Strings.t("vital_run"), roundi(run_frac * 100.0)], Strings.t("vital_run_tip")]
+		"calcium":
+			return ["%s  %d / 100" % [Strings.t("vital_calcium"), calcium], Strings.t("vital_calcium_tip")]
+		"mineral":
+			return ["%s  %d / 100" % [Strings.t("vital_mineral"), mineral], Strings.t("vital_mineral_tip")]
+		"dna":
+			return ["%s  %d   ·   %s" % [Strings.t("vital_dna"), dna_balance, Strings.t("vital_dna_rings", [pips_filled, pips_total])], Strings.t("vital_dna_tip")]
 	return []
 
 # --- per frame -----------------------------------------------------------------------------------------------------
@@ -378,7 +391,9 @@ func _draw_tip() -> void:
 	var w := maxf(Style.text_width(Style.font_sans(true), lines[0], fs), Style.text_width(f, lines[1], fs * 0.92)) + Style.u(20.0)
 	var h := Style.u(46.0)
 	var x := Style.u(LINE_X) + Style.u(LINE_LEN) + Style.u(18.0)
-	var y := line_y(hover_sign) - h + Style.u(14.0)
+	var y := line_y(hover_sign) - h + Style.u(14.0) if hover_sign != "dna" else dna_center().y + Style.u(22.0)
+	if hover_sign == "dna":
+		x = dna_center().x - Style.u(20.0)
 	draw_rect(Rect2(x, y, w, h), Color(Palette.INK, 0.86))
 	Style.text(self, Style.font_sans(true), Vector2(x + Style.u(10.0), y + Style.u(19.0)), lines[0], fs, Palette.BONE)
 	Style.text(self, f, Vector2(x + Style.u(10.0), y + Style.u(37.0)), lines[1], fs * 0.92, Palette.FOG)

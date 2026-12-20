@@ -489,6 +489,7 @@ godot-studio-test:
 	nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_spine_chain.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_picking_order.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_budget.gd
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/bar_names_test.gd
 	node godot/studio/tests/node_check.js
 # Creator direct manipulation (wheel scale, joints, spine arrows, actuator ring), real view, real input path.
 .PHONY: godot-studio-ix-test godot-studio-ix-evidence

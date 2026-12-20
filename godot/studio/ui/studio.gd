@@ -1001,6 +1001,27 @@ func _build_dna_card() -> void:
 
 # ---- ED-2 budget. One place says what a body costs and what is left; the model refuses every add that would pass it.
 ## Cost of a whole body in the DNA the player spends: in the nest the pending cost of the changes (owned parts are free), else the sum of the parts.
+## The DNA card and its bar name themselves on hover, in words and numbers (ED-2 item 5).
+func dna_tip_text() -> String:
+	if nest_world != null:
+		var bal := int(nest_world.state().social.dna_balance)
+		var pend := nest_pending_cost()
+		return ("ADN: lo que tienes para gastar en el nido. Tienes %d y este cambio cuesta %d." % [bal, pend]) if lang == "es" else ("DNA: what you have to spend at the nest. You have %d and this change costs %d." % [bal, pend])
+	var v := dna_value()
+	return ("ADN del cuerpo: %d de %d. Cada pieza y cada vértebra de más cuesta ADN; con la barra llena no cabe nada más." % [v, DNA_BUDGET]) if lang == "es" else ("Body DNA: %d of %d. Every part and every extra vertebra costs DNA; when the bar is full nothing more fits." % [v, DNA_BUDGET])
+
+func _dna_tip() -> void:
+	var tip := dna_tip_text()
+	var card := _dna_panel()
+	if card != null:
+		card.tooltip_text = tip
+	if dna_track != null:
+		dna_track.tooltip_text = tip
+		dna_track.mouse_filter = Control.MOUSE_FILTER_PASS
+	if dna_label != null:
+		dna_label.tooltip_text = tip
+		dna_label.mouse_filter = Control.MOUSE_FILTER_PASS
+
 func _body_cost(d: Dictionary) -> int:
 	return nest_pending_cost(d) if nest_world != null else model.standalone_cost(d)
 
@@ -1062,9 +1083,11 @@ func _update_dna() -> void:
 		return
 	if nest_world != null:
 		dna_label.text = "ADN  %d" % int(nest_world.state().social.dna_balance)
+		_dna_tip()
 		return
 	var v := dna_value()
 	dna_label.text = "%d / %d" % [v, DNA_BUDGET]
+	_dna_tip()
 	dna_fill.anchor_right = clampf(float(v) / DNA_BUDGET, 0.0, 1.0)
 	dna_fill.color = ThemeFactory.AMBER if v <= DNA_BUDGET else Color("e0533d")
 
