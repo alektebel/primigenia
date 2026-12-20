@@ -12,9 +12,26 @@ const Setup := preload("res://game/stage/stage_setup.gd")
 const GRIP := 1.2617          # tan(51.6 degrees): CP_GRIP_BASE_DEG, rounded upward as test_first_loop_valley.gd does
 const BLOBS := {"draft": "res://game/data/islands/primigenia-draft.isl", "greybox": "res://game/data/islands/greybox.isl"}
 const GOAT := {"draft": "V Goat path", "greybox": "Goat path"}
+## The ring the pass cuts through, in metres from the nest: the greybox's cliff ring (FL6a uses 210 m) and the draft's "V Cliff crest shelf"
+## (r_dm 1571 x 0.156 m per dm = 245.1 m; its cliff, 20 m wide, is the valley's inner face). Taken from the authored features, not guessed from a mark.
+const RING_M := {"draft": 245.1, "greybox": 210.0}
+## The inner face is scanned from RING - FACE_FROM to RING + FACE_TO (greybox: the 170..220 m of FL6a). The draft's plateau radius carries +-14 % noise
+## (topography.md section 1), +-34 m at 245 m, so its band is wider.
+const FACE_FROM := {"draft": 70.0, "greybox": 40.0}
+const FACE_TO := {"draft": 45.0, "greybox": 10.0}
 const SEAL_HALF := 20.0       # metres either side of the pass line that a sealed flood may not cross
 const OUTSIDE := 35.0         # metres beyond the pass radius that count as exterior
 
+## Terrain parameter variants (merged over TerrainCache.game_params): "default" is what the game loads (the draft's erosion block is 0, which the C
+## generator reads as "the caller's tuning": stream 48, droplets 80000, thermal 8, coordinate warp 240 m, rivers, caves, sea cliffs). "nowarp" only
+## switches the warp off (topography.md section 1: a warped channel "does not stay where it was drawn"). "shape" is the greybox's recipe on any
+## island: warp, rivers, caves, sea cliffs and every erosion pass off, so only the grid resolution is under test.
+const VARIANTS := {
+	"default": {},
+	"nowarp": {"warp_m": 0.0},
+	"shape": {"stream_iters": 0, "droplets": 0, "thermal_iters": 0, "warp_m": 0.0, "rivers": 0.0, "caves": 0.0, "sea_cliffs": 0.0},
+}
+var variant := "default"
 var island_id := "draft"
 var seeds := [1, 7, 42]
 var cache_dir := "user://terrain"
@@ -32,6 +49,8 @@ func _run() -> void:
 			seeds = []
 			for s in a.trim_prefix("seeds=").split(","):
 				seeds.append(int(s))
+		elif a.begins_with("variant="):
+			variant = a.trim_prefix("variant=") if VARIANTS.has(a.trim_prefix("variant=")) else "default"
 		elif a.begins_with("cache_dir="):
 			cache_dir = a.trim_prefix("cache_dir=")
 		elif a.begins_with("out="):
@@ -46,15 +65,16 @@ func _run() -> void:
 	var guard: Vector2 = marks["Pass guard"]
 	var pout: Vector2 = marks["Pass out"]
 	var lip: Vector2 = marks["Ledge lip"]
-	var dir := (pout - guard).normalized()                       # the pass direction, from the marks
+	var dir := pout.normalized()                                 # the pass direction: from the nest (the origin on both islands) to the Pass out mark
 	var perp := Vector2(-dir.y, dir.x)
-	var radius := pout.length()                                  # the ring the pass crosses
+	var radius: float = RING_M[island_id]                        # the ring the pass crosses
 	var reports: Array = []
 	var failures := 0
 	var absolute := ProjectSettings.globalize_path(out_dir)
 	DirAccess.make_dir_recursive_absolute(absolute)
 	for seed_n in seeds:
 		var params := Cache.game_params(seed_n, island_id)
+		params.merge(VARIANTS[variant], true)
 		var res := Cache.get_or_build(params, cache_dir)
 		var entry: Dictionary = res.entry
 		if entry.get("error", -1) != 0:
@@ -66,7 +86,7 @@ func _run() -> void:
 		var probe := CporeWorld.new()
 		probe.set_field(entry)
 		probe.reset({"terrain": 2})
-		var r := {"seed": seed_n, "island": island_id, "cell_m": data.cell, "terrain_hash": entry.hash, "generated_ms": res.ms, "cache_hit": res.hit}
+		var r := {"seed": seed_n, "island": island_id, "variant": variant, "cell_m": data.cell, "terrain_hash": entry.hash, "generated_ms": res.ms, "cache_hit": res.hit}
 		var nest: Vector2 = Setup.find_nest(data)
 		r["nest_m"] = [nest.x, nest.y]
 		r["pass_direction"] = [dir.x, dir.y]
@@ -107,7 +127,7 @@ func _run() -> void:
 			if absf(axis.dot(perp)) < 0.065 and axis.dot(dir) > 0.0:
 				continue
 			var steepest := 0.0
-			for rr in range(int(radius) - 45, int(radius) + 11):
+			for rr in range(int(radius) - int(FACE_FROM[island_id]), int(radius) + int(FACE_TO[island_id]) + 1):
 				var p := axis * rr
 				steepest = maxf(steepest, data.ground(p.x + axis.x, p.y + axis.y) - data.ground(p.x, p.y))
 			var deg := rad_to_deg(atan(steepest))
@@ -152,11 +172,11 @@ func _run() -> void:
 		for key in ["Grazer hollow", "Raider hollow"]:
 			if marks.has(key):
 				r["mark_" + key.to_lower().replace(" ", "_")] = [marks[key].x, marks[key].y]
-		_map(data, open, ctx, absolute.path_join("flood-%s-seed%d.jpg" % [island_id, seed_n]), marks)
+		_map(data, open, ctx, absolute.path_join("flood-%s-%s-seed%d.jpg" % [island_id, variant, seed_n]), marks)
 		print("PROBE ", JSON.stringify(r))
 		reports.append(r)
-	var file := FileAccess.open(absolute.path_join("valley-probe-%s.json" % island_id), FileAccess.WRITE)
-	file.store_string(JSON.stringify({"island": island_id, "grip_tan": GRIP, "seal_half_m": SEAL_HALF, "outside_beyond_m": OUTSIDE, "reports": reports}, "\t") + "\n")
+	var file := FileAccess.open(absolute.path_join("valley-probe-%s-%s.json" % [island_id, variant]), FileAccess.WRITE)
+	file.store_string(JSON.stringify({"island": island_id, "variant": variant, "grip_tan": GRIP, "seal_half_m": SEAL_HALF, "outside_beyond_m": OUTSIDE, "reports": reports}, "\t") + "\n")
 	file.close()
 	quit(failures)
 

@@ -1,0 +1,278 @@
+{
+	"grip_tan": 1.2617,
+	"island": "draft",
+	"outside_beyond_m": 35.0,
+	"reports": [
+		{
+			"cache_hit": true,
+			"can_walk_guard_to_out": false,
+			"can_walk_out_to_guard": false,
+			"cell_m": 7.8125,
+			"flood_crossings_m": [
+				[
+					171.9,
+					179.7
+				],
+				[
+					171.9,
+					187.5
+				],
+				[
+					179.7,
+					171.9
+				],
+				[
+					179.7,
+					179.7
+				]
+			],
+			"flood_crossings_off_pass": 4,
+			"flood_open_exterior_cells": 35,
+			"flood_open_reached_cells": 1683,
+			"flood_sealed_exterior_cells": 35,
+			"generated_ms": 700,
+			"goat_path_max_grade": 1.37172576026171,
+			"goat_path_points": 3,
+			"goat_path_walkable": false,
+			"inner_face_min_deg": 1.10284381826296,
+			"inner_face_worst_azimuth_deg": 43.0,
+			"island": "draft",
+			"ledge_rise_m": 4.36876527032479,
+			"mark_grazer_hollow": [
+				37.439998626709,
+				-65.052001953125
+			],
+			"mark_raider_hollow": [
+				37.439998626709,
+				65.052001953125
+			],
+			"nest_m": [
+				0.0,
+				0.0
+			],
+			"nest_sites_found": 1,
+			"nest_sites_m": [
+				[
+					11.0047855377197,
+					-74.1882400512695
+				]
+			],
+			"pass_direction": [
+				1.0,
+				0.0
+			],
+			"pass_floor_cells_median": 9,
+			"pass_floor_cells_min": 2,
+			"pass_floor_cells_per_station": [
+				2,
+				3,
+				7,
+				9,
+				13,
+				15,
+				19
+			],
+			"pass_floor_m_min": 15.625,
+			"pass_radius_m": 245.1,
+			"seed": 1,
+			"terrain_hash": "77a9d40e95d6cbd9",
+			"variant": "default"
+		},
+		{
+			"cache_hit": true,
+			"can_walk_guard_to_out": false,
+			"can_walk_out_to_guard": false,
+			"cell_m": 7.8125,
+			"flood_crossings_m": [
+				[
+					250.0,
+					15.6
+				]
+			],
+			"flood_crossings_off_pass": 0,
+			"flood_open_exterior_cells": 0,
+			"flood_open_reached_cells": 1499,
+			"flood_sealed_exterior_cells": 0,
+			"generated_ms": 543,
+			"goat_path_max_grade": 0.258801531182721,
+			"goat_path_points": 3,
+			"goat_path_walkable": true,
+			"inner_face_min_deg": 43.2586421480467,
+			"inner_face_worst_azimuth_deg": 85.0,
+			"island": "draft",
+			"ledge_rise_m": -0.157676667111929,
+			"mark_grazer_hollow": [
+				37.439998626709,
+				-65.052001953125
+			],
+			"mark_raider_hollow": [
+				37.439998626709,
+				65.052001953125
+			],
+			"nest_m": [
+				0.0,
+				0.0
+			],
+			"nest_sites_found": 2,
+			"nest_sites_m": [
+				[
+					7.35128545761108,
+					74.6388549804688
+				],
+				[
+					47.5794944763184,
+					-57.9757843017578
+				]
+			],
+			"pass_direction": [
+				1.0,
+				0.0
+			],
+			"pass_floor_cells_median": 4,
+			"pass_floor_cells_min": 1,
+			"pass_floor_cells_per_station": [
+				1,
+				1,
+				3,
+				4,
+				5,
+				31,
+				41
+			],
+			"pass_floor_m_min": 7.8125,
+			"pass_radius_m": 245.1,
+			"seed": 7,
+			"terrain_hash": "60cf639210d730bd",
+			"variant": "default"
+		},
+		{
+			"cache_hit": true,
+			"can_walk_guard_to_out": false,
+			"can_walk_out_to_guard": false,
+			"cell_m": 7.8125,
+			"flood_crossings_m": [
+				[
+					-148.4,
+					195.3
+				],
+				[
+					-125.0,
+					210.9
+				],
+				[
+					-101.6,
+					226.6
+				],
+				[
+					-62.5,
+					242.2
+				],
+				[
+					-54.7,
+					242.2
+				],
+				[
+					-46.9,
+					242.2
+				],
+				[
+					-148.4,
+					-195.3
+				],
+				[
+					-125.0,
+					-210.9
+				],
+				[
+					-93.7,
+					-226.6
+				],
+				[
+					-78.1,
+					-234.4
+				],
+				[
+					-46.9,
+					-242.2
+				],
+				[
+					-39.1,
+					-242.2
+				],
+				[
+					7.8,
+					-250.0
+				],
+				[
+					39.1,
+					-242.2
+				],
+				[
+					78.1,
+					-234.4
+				],
+				[
+					93.8,
+					-226.6
+				]
+			],
+			"flood_crossings_off_pass": 16,
+			"flood_open_exterior_cells": 51,
+			"flood_open_reached_cells": 2459,
+			"flood_sealed_exterior_cells": 51,
+			"generated_ms": 608,
+			"goat_path_max_grade": 0.29413247961988,
+			"goat_path_points": 3,
+			"goat_path_walkable": true,
+			"inner_face_min_deg": 2.44302717226689,
+			"inner_face_worst_azimuth_deg": 157.0,
+			"island": "draft",
+			"ledge_rise_m": -0.235925085023922,
+			"mark_grazer_hollow": [
+				37.439998626709,
+				-65.052001953125
+			],
+			"mark_raider_hollow": [
+				37.439998626709,
+				65.052001953125
+			],
+			"nest_m": [
+				0.0,
+				0.0
+			],
+			"nest_sites_found": 2,
+			"nest_sites_m": [
+				[
+					32.0666313171387,
+					67.799201965332
+				],
+				[
+					53.0330085754395,
+					-53.0330085754395
+				]
+			],
+			"pass_direction": [
+				1.0,
+				0.0
+			],
+			"pass_floor_cells_median": 1,
+			"pass_floor_cells_min": 1,
+			"pass_floor_cells_per_station": [
+				1,
+				1,
+				1,
+				1,
+				6,
+				20,
+				40
+			],
+			"pass_floor_m_min": 7.8125,
+			"pass_radius_m": 245.1,
+			"seed": 42,
+			"terrain_hash": "b85551db16ec2171",
+			"variant": "default"
+		}
+	],
+	"seal_half_m": 20.0,
+	"variant": "default"
+}

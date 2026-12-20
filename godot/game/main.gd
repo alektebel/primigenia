@@ -133,7 +133,7 @@ func _install_flyover() -> void:
 	for i in 10:
 		var scene := get_tree().current_scene
 		if scene != null and scene.has_method("kit_nodes"):
-			preload("res://devtools/fly_camera.gd").install(scene)
+			preload("res://devtools/fly_camera.gd").install(scene, Game)
 			return
 		await get_tree().process_frame
 	push_warning("flyover: the island scene never became current")

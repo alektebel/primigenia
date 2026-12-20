@@ -14,7 +14,7 @@ var pitch := 0.0
 var scripted := false             # the bench and the stills drive the camera themselves: input is ignored
 
 ## Puts a fly camera into `island` (an island.gd node) and makes it the one in use. Returns it, or null in a release build.
-static func install(island: Node) -> Camera3D:
+static func install(island: Node, game: Node) -> Camera3D:       # `game` is the Game autoload (a script loaded by --script cannot name it)
 	if not OS.is_debug_build():
 		return null
 	var cam: Camera3D = load("res://devtools/fly_camera.gd").new()
@@ -23,16 +23,16 @@ static func install(island: Node) -> Camera3D:
 	cam.fov = 60.0
 	cam.near = island.camera.near
 	cam.far = island.camera.far
-	cam.global_position = Vector3(0.0, Game.visual_ground(0.0, 0.0) + 3.0, 0.0)
+	cam.global_position = Vector3(0.0, game.visual_ground(0.0, 0.0) + 3.0, 0.0)
 	cam.yaw = -PI * 0.5            # looks east, towards the pass
 	cam.current = true
 	island.chase_enabled = false
 	island._hidden[0] = true                  # the player's body exists (the stage needs it) but is not drawn
-	if island.stage_ui != null:
-		island.stage_ui.visible = false
+	if island.stage_ui != null and island.stage_ui.ui != null:
+		island.stage_ui.ui.visible = false       # the game's HUD layer: stills and the bench show only the world
 	island.camera = cam
 	island.debug_camera = cam
-	Game.camera = cam
+	game.camera = cam
 	return cam
 
 func _ready() -> void:

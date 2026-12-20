@@ -1,0 +1,195 @@
+{
+	"grip_tan": 1.2617,
+	"island": "draft",
+	"outside_beyond_m": 35.0,
+	"reports": [
+		{
+			"cache_hit": true,
+			"can_walk_guard_to_out": false,
+			"can_walk_out_to_guard": false,
+			"cell_m": 7.8125,
+			"flood_crossings_m": [],
+			"flood_crossings_off_pass": 0,
+			"flood_open_exterior_cells": 0,
+			"flood_open_reached_cells": 1522,
+			"flood_sealed_exterior_cells": 0,
+			"generated_ms": 690,
+			"goat_path_max_grade": 1.15249327934583,
+			"goat_path_points": 3,
+			"goat_path_walkable": true,
+			"inner_face_min_deg": 66.1118342395384,
+			"inner_face_worst_azimuth_deg": 45.0,
+			"island": "draft",
+			"ledge_rise_m": 0.780020529220053,
+			"mark_grazer_hollow": [
+				37.439998626709,
+				-65.052001953125
+			],
+			"mark_raider_hollow": [
+				37.439998626709,
+				65.052001953125
+			],
+			"nest_m": [
+				0.0,
+				0.0
+			],
+			"nest_sites_found": 2,
+			"nest_sites_m": [
+				[
+					32.0666313171387,
+					67.799201965332
+				],
+				[
+					18.2235145568848,
+					-72.7523422241211
+				]
+			],
+			"pass_direction": [
+				1.0,
+				0.0
+			],
+			"pass_floor_cells_median": 7,
+			"pass_floor_cells_min": 1,
+			"pass_floor_cells_per_station": [
+				1,
+				1,
+				4,
+				7,
+				13,
+				15,
+				19
+			],
+			"pass_floor_m_min": 7.8125,
+			"pass_radius_m": 245.1,
+			"seed": 1,
+			"terrain_hash": "b5da4ceb5145fa5b",
+			"variant": "shape"
+		},
+		{
+			"cache_hit": true,
+			"can_walk_guard_to_out": false,
+			"can_walk_out_to_guard": false,
+			"cell_m": 7.8125,
+			"flood_crossings_m": [],
+			"flood_crossings_off_pass": 0,
+			"flood_open_exterior_cells": 0,
+			"flood_open_reached_cells": 1331,
+			"flood_sealed_exterior_cells": 0,
+			"generated_ms": 535,
+			"goat_path_max_grade": 0.331864905121215,
+			"goat_path_points": 3,
+			"goat_path_walkable": true,
+			"inner_face_min_deg": 64.1856688645538,
+			"inner_face_worst_azimuth_deg": 327.0,
+			"island": "draft",
+			"ledge_rise_m": 0.00699186194968604,
+			"mark_grazer_hollow": [
+				37.439998626709,
+				-65.052001953125
+			],
+			"mark_raider_hollow": [
+				37.439998626709,
+				65.052001953125
+			],
+			"nest_m": [
+				0.0,
+				0.0
+			],
+			"nest_sites_found": 2,
+			"nest_sites_m": [
+				[
+					7.35128545761108,
+					74.6388549804688
+				],
+				[
+					47.5794944763184,
+					-57.9757843017578
+				]
+			],
+			"pass_direction": [
+				1.0,
+				0.0
+			],
+			"pass_floor_cells_median": 3,
+			"pass_floor_cells_min": 1,
+			"pass_floor_cells_per_station": [
+				1,
+				1,
+				1,
+				3,
+				3,
+				10,
+				40
+			],
+			"pass_floor_m_min": 7.8125,
+			"pass_radius_m": 245.1,
+			"seed": 7,
+			"terrain_hash": "c7e34707d00b8f46",
+			"variant": "shape"
+		},
+		{
+			"cache_hit": true,
+			"can_walk_guard_to_out": false,
+			"can_walk_out_to_guard": false,
+			"cell_m": 7.8125,
+			"flood_crossings_m": [],
+			"flood_crossings_off_pass": 0,
+			"flood_open_exterior_cells": 0,
+			"flood_open_reached_cells": 1395,
+			"flood_sealed_exterior_cells": 0,
+			"generated_ms": 573,
+			"goat_path_max_grade": 0.260275703543531,
+			"goat_path_points": 3,
+			"goat_path_walkable": true,
+			"inner_face_min_deg": 2.4003699281344,
+			"inner_face_worst_azimuth_deg": 151.0,
+			"island": "draft",
+			"ledge_rise_m": -2.05688190418537,
+			"mark_grazer_hollow": [
+				37.439998626709,
+				-65.052001953125
+			],
+			"mark_raider_hollow": [
+				37.439998626709,
+				65.052001953125
+			],
+			"nest_m": [
+				0.0,
+				0.0
+			],
+			"nest_sites_found": 2,
+			"nest_sites_m": [
+				[
+					32.0666313171387,
+					67.799201965332
+				],
+				[
+					53.0330085754395,
+					-53.0330085754395
+				]
+			],
+			"pass_direction": [
+				1.0,
+				0.0
+			],
+			"pass_floor_cells_median": 2,
+			"pass_floor_cells_min": 1,
+			"pass_floor_cells_per_station": [
+				1,
+				1,
+				1,
+				2,
+				6,
+				20,
+				40
+			],
+			"pass_floor_m_min": 7.8125,
+			"pass_radius_m": 245.1,
+			"seed": 42,
+			"terrain_hash": "2420b7b3860a4eab",
+			"variant": "shape"
+		}
+	],
+	"seal_half_m": 20.0,
+	"variant": "shape"
+}

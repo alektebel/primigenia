@@ -1,0 +1,283 @@
+{
+	"adapter": "llvmpipe (LLVM 23.1.4, 256 bits)",
+	"arguments": [
+		"--script",
+		"res://devtools/tools/island_bench.gd"
+	],
+	"date": "2026-12-20T14-22-44",
+	"display": "X11",
+	"driver": "opengl3",
+	"godot": "4.7.2-stable (official)",
+	"host": "diego-nitroanv1462",
+	"island": "draft",
+	"load": {
+		"cache_dir": "/home/diego/Desarrollo/cpore-wt/isl-b/build/island/cache-cold",
+		"cache_file": "/home/diego/Desarrollo/cpore-wt/isl-b/build/island/cache-cold/island-1-t5-r5-g4e41cb67-iprimigenia-draft-db8ee1bf49887e070-c1-94856ca07ec1a42d.bin",
+		"cache_file_mb": 32.7572250366211,
+		"cold_generate_ms": 123134,
+		"cold_prepare_total_ms": 4484,
+		"cold_save_ms": 853,
+		"cold_surface_maps_ms": 1068,
+		"cold_total_ms": 132725,
+		"cold_visual_maps_ms": 3185,
+		"counts": {
+			"chunks": 1024,
+			"chunks_per_side": 32,
+			"grass_instances": 252000,
+			"n": 2048,
+			"sim_field_bytes": 135184084,
+			"size_m": 16000.0,
+			"terrain_hash": "77a9d40e95d6cbd9",
+			"trunk_records": 34801,
+			"visual_grid_bytes": 50331648,
+			"visual_n": 4096
+		},
+		"enter_to_first_frame_ms": 32960,
+		"island": "draft",
+		"island_build_cpu_ms": {
+			"camera": 0.29,
+			"creatures": 447.53,
+			"environment": 8.418,
+			"grass": 158.011,
+			"nav_warm": 5708.578,
+			"props_flora": 13792.945,
+			"rivers": 789.733,
+			"shader_warmup": 0.038,
+			"stage_reset": 63.7,
+			"stage_setup": 207.313,
+			"terrain_meshes": 108.825,
+			"ui_and_rest": 356.141,
+			"water": 7927.302
+		},
+		"island_build_ms": {
+			"camera": 0.29,
+			"creatures": 447.53,
+			"environment": 8.418,
+			"grass": 158.011,
+			"nav_warm": 0.02,
+			"props_flora": 13792.945,
+			"rivers": 789.733,
+			"shader_warmup": 0.038,
+			"stage_reset": 63.7,
+			"stage_setup": 207.313,
+			"terrain_meshes": 108.825,
+			"total": 23860.929,
+			"ui_and_rest": 356.141,
+			"water": 7927.302
+		},
+		"rss_after_cold": {
+			"vm_hwm_mb": 975.7109375,
+			"vm_rss_mb": 623.75
+		},
+		"rss_after_generate": {
+			"vm_hwm_mb": 534.1640625,
+			"vm_rss_mb": 456.84375
+		},
+		"rss_after_island": {
+			"vm_hwm_mb": 2440.24609375,
+			"vm_rss_mb": 2440.24609375
+		},
+		"rss_after_prepare": {
+			"vm_hwm_mb": 813.90234375,
+			"vm_rss_mb": 623.57421875
+		},
+		"rss_after_warm_load": {
+			"vm_hwm_mb": 975.7109375,
+			"vm_rss_mb": 717.1875
+		},
+		"rss_before_warm_load": {
+			"vm_hwm_mb": 975.7109375,
+			"vm_rss_mb": 623.75
+		},
+		"rss_start": {
+			"vm_hwm_mb": 358.76171875,
+			"vm_rss_mb": 358.76171875
+		},
+		"scene_nodes": 39219.0,
+		"set_island_ms": 58,
+		"warm_hit": true,
+		"warm_load_ms": 646
+	},
+	"method": "Wall-clock frame intervals; avg=count/elapsed; nearest-rank p95/p99; arithmetic mean RenderingServer counters; uncapped, vsync disabled. 2 s warm-up per spot excluded, then a fixed lateral sweep of +-sweep metres. Nothing lives in the world (no creatures); grass and flora stay. Sim continues at 1x.",
+	"rendered": true,
+	"renderer": "gl_compatibility",
+	"resolution": [
+		640,
+		360
+	],
+	"seconds_per_spot": 6.0,
+	"seed": 1,
+	"settings": {
+		"camera/distance": 1.0,
+		"camera/follow": "stays",
+		"camera/fov": 48.0,
+		"camera/free_orbit": false,
+		"camera/height": 0.0,
+		"camera/invert_y": false,
+		"camera/keep_angle": false,
+		"camera/kick": true,
+		"camera/lock": true,
+		"camera/sensitivity": 1.0,
+		"camera/side": 0.0,
+		"camera/smooth": 1.0,
+		"camera/tilt": 0.0,
+		"camera/view1": {},
+		"camera/view2": {},
+		"camera/view3": {},
+		"controls/strafe_latch": true,
+		"controls/tank": false,
+		"edit_anywhere": false,
+		"first_loop": false,
+		"flora_density": -1.0,
+		"flora_lod_scale": 1.0,
+		"grass": 252000,
+		"herds": false,
+		"hint_dig_seen": false,
+		"island": "draft",
+		"language": "",
+		"minimap": true,
+		"names_always": false,
+		"numbers": false,
+		"onboarding": 0,
+		"quality": "auto",
+		"reduced_motion": false,
+		"renderer": "auto",
+		"secrets": false,
+		"seed": 1,
+		"strong_outlines": false,
+		"sun_shadows": false,
+		"ui_scale": 1.0,
+		"valley/look": "dressed",
+		"wild": false
+	},
+	"smoke_only": true,
+	"spots": [
+		{
+			"avg_fps": 0.479519789701801,
+			"buffer_mb": 62.7527523040771,
+			"cpu_ms_avg": 0.0,
+			"draw_calls_avg": 858.0,
+			"gpu_ms_avg": 0.0,
+			"gpu_ms_p95": 0.0,
+			"looks_at": [
+				250.0,
+				73.573127746582,
+				0.0
+			],
+			"mean_ms": 2085.41966666667,
+			"name": "nest",
+			"objects_avg": 858.0,
+			"p95_ms": 2351.684,
+			"p99_ms": 2351.684,
+			"position": [
+				0.0,
+				80.4437103271484,
+				0.0
+			],
+			"primitives_avg": 1136590.0,
+			"process_ms_avg": 2085.30033333333,
+			"samples": 3,
+			"seconds": 6.256259,
+			"spot": "V1",
+			"stresses": "near detail, valley walls",
+			"texture_mb": 204.240968704224,
+			"video_mb": 266.993721008301
+		},
+		{
+			"avg_fps": 0.777963105877667,
+			"buffer_mb": 68.8472805023193,
+			"cpu_ms_avg": 2011.96638183594,
+			"draw_calls_avg": 599.2,
+			"gpu_ms_avg": 2011.16162109375,
+			"gpu_ms_p95": 2340.34008789062,
+			"looks_at": [
+				1581.0,
+				41.7583541870117,
+				232.0
+			],
+			"mean_ms": 1285.408,
+			"name": "pass out",
+			"objects_avg": 599.2,
+			"p95_ms": 1467.986,
+			"p99_ms": 1467.986,
+			"position": [
+				250.0,
+				74.073127746582,
+				0.0
+			],
+			"primitives_avg": 958374.4,
+			"process_ms_avg": 1285.216,
+			"samples": 5,
+			"seconds": 6.42704,
+			"spot": "V2",
+			"stresses": "mid field along the gorge",
+			"texture_mb": 204.240968704224,
+			"video_mb": 273.088249206543
+		},
+		{
+			"avg_fps": 0.535611395721617,
+			"buffer_mb": 68.8472805023193,
+			"cpu_ms_avg": 1251.27328491211,
+			"draw_calls_avg": 1025.25,
+			"gpu_ms_avg": 1252.18923950195,
+			"gpu_ms_p95": 1452.56396484375,
+			"looks_at": [
+				2000.0,
+				48.0683174133301,
+				0.0
+			],
+			"mean_ms": 1867.02525,
+			"name": "volcano",
+			"objects_avg": 1025.25,
+			"p95_ms": 2699.201,
+			"p99_ms": 2699.201,
+			"position": [
+				-1953.0,
+				820.793640136719,
+				744.0
+			],
+			"primitives_avg": 1035426.0,
+			"process_ms_avg": 1866.8365,
+			"samples": 4,
+			"seconds": 7.468101,
+			"spot": "V3",
+			"stresses": "the whole island in view, worst far field",
+			"texture_mb": 204.240968704224,
+			"video_mb": 273.088249206543
+		},
+		{
+			"avg_fps": 0.92366124539093,
+			"buffer_mb": 68.8472805023193,
+			"cpu_ms_avg": 1675.77766927083,
+			"draw_calls_avg": 1137.0,
+			"gpu_ms_avg": 1675.00002034505,
+			"gpu_ms_p95": 2686.63208007812,
+			"looks_at": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"mean_ms": 1082.648,
+			"name": "aerial",
+			"objects_avg": 1137.0,
+			"p95_ms": 1230.15,
+			"p99_ms": 1230.15,
+			"position": [
+				-3000.0,
+				1200.0,
+				3000.0
+			],
+			"primitives_avg": 940176.666666667,
+			"process_ms_avg": 1082.47833333333,
+			"samples": 6,
+			"seconds": 6.495888,
+			"spot": "V4",
+			"stresses": "every chunk at once, fly-over",
+			"texture_mb": 204.240968704224,
+			"video_mb": 273.088249206543
+		}
+	],
+	"terrain_hash": "77a9d40e95d6cbd9",
+	"tier": "sw",
+	"warmup_seconds": 1.0
+}

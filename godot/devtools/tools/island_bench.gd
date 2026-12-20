@@ -49,7 +49,11 @@ func _process(_delta: float) -> bool:
 
 static func mem() -> Dictionary:
 	var r := {"vm_hwm_mb": 0.0, "vm_rss_mb": 0.0}
-	for line in FileAccess.get_file_as_string("/proc/self/status").split("\n"):
+	var f := FileAccess.open("/proc/self/status", FileAccess.READ)      # procfs reports length 0: read it line by line
+	if f == null:
+		return r
+	while not f.eof_reached():
+		var line := f.get_line()
 		for pair in [["VmHWM:", "vm_hwm_mb"], ["VmRSS:", "vm_rss_mb"]]:
 			if line.begins_with(pair[0]):
 				r[pair[1]] = float(line.substr(pair[0].length()).strip_edges().split(" ")[0]) / 1024.0
@@ -213,7 +217,7 @@ func _run() -> void:
 		printerr("island bench: island startup failed: ", game.startup_error)
 		quit(1)
 		return
-	fly = FlyCamera.install(island)
+	fly = FlyCamera.install(island, game)
 	if fly == null:
 		printerr("island bench: no fly camera (release build?)")
 		quit(1)
