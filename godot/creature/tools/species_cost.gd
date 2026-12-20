@@ -1,6 +1,6 @@
 extends SceneTree
 ## Triangles and mesh draws (one per visible mesh surface, before shadows) of each species, per quality tier.
-## godot --headless --path godot --script res://creature/tools/species_cost.gd -- <high|low> [out.csv]
+## godot --headless --path godot --script res://creature/tools/species_cost.gd -- <high|low> [out.csv] [merge]
 const IDS := ["rondo", "zanco", "espinodo", "garfio", "acechalunas", "babosa", "brujula", "corona", "hatchling", "merodeador"]
 
 func _initialize() -> void:
@@ -17,6 +17,8 @@ func run() -> void:
 		var c := Creature.new()
 		root.add_child(c)
 		c.load_genome(g)
+		if a.size() > 2 and a[2] == "merge":
+			preload("res://creature/draw_merge.gd").merge(c)
 		var tris := 0
 		var draws := 0
 		for mi in c.find_children("*", "MeshInstance3D", true, false):

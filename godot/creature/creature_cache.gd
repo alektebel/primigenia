@@ -17,6 +17,8 @@ func instantiate(genome: Dictionary) -> Creature:
 			var oldest = _templates.keys()[0]
 			_templates[oldest].free()
 			_templates.erase(oldest)
+		# Draw calls: the rigid pieces of each part frame and material become one mesh (look-only, see draw_merge.gd).
+		preload("res://creature/draw_merge.gd").merge(template)
 		_templates[key] = template
 		builds += 1
 	return _clone(_templates[key])
