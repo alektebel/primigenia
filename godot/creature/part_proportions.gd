@@ -17,8 +17,8 @@ const EYE_SIZE_EXP := 0.35
 const EYE_SIZE_CLAMP := Vector2(0.9, 1.2)
 
 ## The skull/mouth fills the head end. Muzzle width as a share of the head diameter at the join, then the look's own length per width.
-const MOUTH_WIDTH_FRAC := 0.95    ## starting value (owner brief: 85-100 %).
-const MOUTH_WIDTH_RANGE := Vector2(0.78, 1.0)
+const MOUTH_WIDTH_FRAC := 0.90    ## starting value (owner brief: 85-100 %).
+const MOUTH_WIDTH_RANGE := Vector2(0.75, 0.92)
 const MOUTH_UNIT_WIDTH := 1.38    ## muzzle width in units of the mouth's own r, measured on the starter look with tools/proportions.gd
 const MOUTH_SIZE_REF := 0.5
 const MOUTH_SIZE_EXP := 0.25

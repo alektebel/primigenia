@@ -301,11 +301,13 @@ func _species_stage(spec: Dictionary, size: Vector2i) -> Dictionary:
 	var id: String = spec.id
 	var stage := CreaturePreview.new(self, size)
 	var g = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/%s.json" % id))
-	load("res://creature/exemplars.gd").set("NEW_MOUTH", bool(spec.get("new_mouth", false)))   # per panel: the creature is built right here
+	if ResourceLoader.exists("res://creature/exemplars.gd"):   # main has no such file
+		load("res://creature/exemplars.gd").set("NEW_MOUTH", bool(spec.get("new_mouth", false)))   # per panel: the creature is built right here
 	var c := Creature.new()
 	stage.world_root.add_child(c)
 	c.load_genome(g)
-	load("res://creature/exemplars.gd").set("NEW_MOUTH", false)
+	if ResourceLoader.exists("res://creature/exemplars.gd"):
+		load("res://creature/exemplars.gd").set("NEW_MOUTH", false)
 	c.scale = Vector3.ONE * float(SCALE[id])
 	for i in 4:
 		await process_frame

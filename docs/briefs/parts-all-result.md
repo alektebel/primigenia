@@ -5,7 +5,8 @@ Decision A246. Branch `art/parts-all` (worktree `cpore-wt/parts-all`), from main
 ## Handoff
 - Done: merged `origin/art/parts-exemplars` and `origin/art/parts-valley-ab`; integration fixes; `leg_sprinter` redesigned (3 forms); evidence; Blender review file; suites; costs.
 - Review file (local, git-ignored): `/home/diego/Desarrollo/cpore-wt/parts-all/build/parts-review/all.blend`. Open it in Blender yourself; I did not open it on a display. Collection "PARTS" is a 12 x 4 grid (old, A, B, C, each labelled, solid vertex-colour shading, camera framed on the grid). Collection "SPECIES" (before and after, 10 bodies, exported from the game's generated meshes, to the right of the grid, outside the camera frame) is in the same file. Rebuild: `tools/blender-mcp/parts_all.py` (header lists the Godot exports it needs).
-- Nothing running. Temporary worktree `cpore-wt/parts-all-base` (main tip, used for the "before" shots and baselines) can be removed with `git worktree remove`.
+- Round 2 (below) done; nothing running. Temporary worktrees to remove with `git worktree remove --force`: `cpore-wt/parts-all-base`, `cpore-wt/turn-base` (main tip 7a6be86b, "before" shots, baselines, each has a copy of godot/bin and godot/.godot) and `cpore-wt/prop-base` (this branch before the proportion heuristic). The turntable page `build/parts-review/turntables/index.html` has the new sections "Especies con la boca nueva" and "Proporciones".
+- `Exemplars.NEW_MOUTH` is still `false`: the game draws the old mouth. Flip that ONE constant (`godot/creature/exemplars.gd` line 6) for the planner's test build; see Round 2 for what to expect (one editor-test failure).
 
 ## Merge
 Both merges `--no-ff`. Conflicts in `creature.gd` (skin-projection part list) and `creature_parts.gd` (dispatch): kept every part of both branches. `art/parts-valley-ab` had re-enabled the PART-1 mouth for `fauces` (it branched before the audit fix); I restored the guard.
@@ -94,3 +95,71 @@ Colour, gloss, wetness and feel (software GL); animation (blink, nipper bite, cl
 
 ## How to rebuild
 Godot tools in `godot/creature/tools/`: `parts_all_shots.gd` (lineup, front, valley), `species_audit.gd`, `part_proof.gd` / `valley_b_proof.gd` (sheets, `blender` pass), `studio_shot.gd`, `species_cost.gd`, `species_export.gd`, `sprinter_cost.gd`, `part_sizes.gd`. Blender: `tools/blender-mcp/parts_all.py`.
+
+# Round 2 (2026-12-20)
+
+## What merged
+`claude/v0.1-restore` (2c5fa7c2) and `art/parts-mouth-skull` (0fc3fb6c) into `art/parts-all`, both pipelines kept (the skull mouth with its eight looks lives in `fauces.gd`; `Exemplars.NEW_MOUTH` is the one switch and stays `false`, `exemplars.gd` line 6). Conflicts: `creature.gd` (skin-projection part list: the welded mouth is in it only under `NEW_MOUTH`) and `creature_parts.gd` (dispatch). The duplicate `NEW_MOUTH` was removed. Checked: with the switch off the old `fauces` is drawn on Espinodo, Garfio, Merodeador and the starter; with `NEW_MOUTH = true; Fauces.look_override = "<name>"` each of the 8 looks (starter wolf cat croc horse boar rodent bear) builds (`creature/tools/mouth_sheet.gd stats`, and the mouth videos from the skull branch).
+
+## Draw calls (`creature/tools/species_cost.gd`; csv in `docs/evidence/parts-all/cost/`, final run `build/cost-final-*.csv` logs)
+Merging is done in `CreatureCache` only (`creature/draw_merge.gd`): the studio, tests and tools still get one node per part (hide/scale/hit test need it). Surfaces with the same material, shadow and layer setting are appended into one mesh per animated frame (body, each bone attachment, each foot, each animated hook); transparent, animated and skinned-through-children meshes are left alone; triangles do not change; both detail tiers.
+
+| 8 valley species (rondo, zanco, espinodo, garfio, acechalunas, babosa, merodeador, hatchling) | triangles | mesh draws |
+|---|---|---|
+| main (7a6be86b) | 209,164 | 515 |
+| this branch before the merge | 219,650 (incl. brujula, corona) | 763 |
+| this branch after (high tier) | 219,134 | **381** |
+| this branch after (low tier) | 152,758 | **381** |
+
+Per species draws, main -> before -> after (high): rondo 62 -> 90 -> 50, zanco 56 -> 56 -> 39, espinodo 102 -> 182 -> 80, garfio 101 -> 134 -> 55, acechalunas 77 -> 107 -> 60, babosa 76 -> 97 -> 50, brujula 30 -> 61 -> 33, corona 11 -> 36 -> 14, hatchling 49 -> 73 -> 39, merodeador 84 -> 124 -> 57. Triangles per species main -> after (high): rondo 25,998 -> 23,500; zanco 20,570 -> 20,570; espinodo 30,468 -> 35,306; garfio 35,314 -> 36,105; acechalunas 31,258 -> 29,406; babosa 34,382 -> 33,512; hatchling 20,088 -> 16,176; merodeador 25,622 -> 31,698 (brujula 15,250 -> 21,433, corona 15,924 -> 19,302). Each species ends below main's draws except brujula (33 vs 30) and corona (14 vs 11); the 8-species frame is -26 % against main.
+"Nothing may look different", measured: the same creature rendered unmerged and then merged in place (shader `breathe` frozen, software GL, 960x540, quarter / side / head views, both tiers): control (same creature twice) = 0 difference.
+
+| creature | largest per-channel difference | pixels that differ (of 518,400) |
+|---|---|---|
+| starter | 111 (94 at the high tier) | 126-161 |
+| Espinodo | 17 | 535-972 |
+
+The differing pixels are the silhouette pixels of claw and tooth tips (float rounding of the premultiplied transforms), see the x8 difference images next to the renders: `docs/evidence/parts-all/draw-merge/`.
+
+## Head-end seams (romo, jaw_nipper)
+Cause: the skin domes were separate ellipsoids sitting over the head's end cap; the body's skin projection freezes at the pole, the dome used its own projection, so a crack and a colour break showed. Fix: a collar loft (`Exemplars.head_dome`) whose ring 0 IS the head's last ring (same positions, same normals), a slope-matched extrusion into the dome shape, the old cap collapsed behind it (`Creature._hide_head_cap`), the dome shaded with the body's `smooth_skin` part projection so the pattern is continuous. Only built where the part is at the centred head end with joints on and no welded mouth (`HEAD_JOIN`). Proof: `docs/evidence/parts-all/seams/{romo,jaw_nipper}-{A,B,C}-{skin-flat,normals}.jpg`: each shows old beside new on a thin, the starter and a thick body (skin shaded, flat grey, normals). I looked at romo A/B/C and jaw_nipper A/B/C: the romo crack is gone on all three bodies, the jaw_nipper dome no longer has the ring seam and variant C's cap carries the same pattern as the head. What remains: on the thickest body the normals sheet shows a soft gradient at the join (the head's analytic normals and the dome's geometric normals differ by about 8 degrees at ring 0), not an edge. Creatures that carry neither part render identically (mesh hashes, `creature/tools/mesh_hash.gd`: only Rondo and Acechalunas changed; zanco, espinodo, garfio, babosa, brujula, corona, hatchling, merodeador identical, both tiers).
+
+## The four species (look and scale only; no part added or removed, no sim number; `Exemplars.SPECIES_LOOK` keyed by genome name, so players' creatures are not affected)
+Before (main) / current / fixed: `build/species-{main,cur,t}` and the re-rendered turntables `build/parts-review/turntables/species/{rondo,garfio,acechalunas,merodeador}.mp4`, sheets in `docs/evidence/parts-all/turntables/`. Looked at them:
+- **Rondo**: the romo is now a horny boss on the brow / nose bridge (smaller, set up on the dome, tinted from the skin); the muzzle, nose and mouth are visible again. Verdict: reads right.
+- **Acechalunas**: nipper x2.1 of before, pincers read from the side and the front; eye x1.3 inside the heuristic (it is a night animal). Verdict: reads as a head with jaws; the pincers are still light against the big ears.
+- **Garfio**: crest x2.1, dark and straight spikes, no web (the web was what made it look soft). Verdict: height and menace back.
+- **Merodeador**: the eye moved up and out of the hump's shadow (x1.15 size, lifted .45 r). Verdict: visible from the side and the quarter view; from straight ahead the horn still covers part of it.
+
+## Mouth look per species (look only; `MouthLooks.BY_NAME` in `creature/mouth_looks.gd`, carried in `bio.mouth`; used only when `NEW_MOUTH` is true)
+| creature | carries | look | why |
+|---|---|---|---|
+| starter e_first (the only starter with `fauces`) and any creature built in the nest | fauces | `starter` | the recommended all-round mouth |
+| Espinodo | fauces | `boar` | heavy tusked snout |
+| Garfio | fauces | `wolf` | long narrow muzzle for the long thin body |
+| Merodeador | fauces | `cat` | short wide jaw for the stalking hunter |
+| hatchling, starters a-d, Zanco, Rondo, Acechalunas, Babosa | pico / romo / jaw_nipper / nothing | none | no `fauces` to draw |
+`look_name`: part `look` -> `bio.mouth` -> `starter`. The genome part-key whitelist has no `look` key, so the choice is code-side by name (the genome format is untouched).
+Head-end conflict rule: when a welded mouth and another head-end part (romo, jaw_nipper) share the head tip, the welded mouth wins and the other part keeps its old unjoined collar (`_weld_part < 0` check). A fauces that is not at the head end (t < .95 or off the midline) gets the new mouth's own collar piece, not the old mouth. The jaw hook is the same node (`meta "jaw"`) driven by the same `ActionRig.apply_parts` (rest .06, bite/eat/sing open it up to .6): rendered closed and open for every fauces creature (`creature/tools/mouth_on_check.gd`, sheets in `docs/evidence/parts-all/proportions/`). Videos: page section "Especies con la boca nueva" (`build/parts-review/turntables/mouthsp/`).
+
+## Proportion heuristic (owner 2026-12-20: eyes too big, skulls too small) - `godot/creature/part_proportions.gd`
+Measured first (`creature/tools/proportions.gd`, csv in `docs/evidence/parts-all/proportions/`; the columns are the drawn part's extent over the head diameter at its attach point = 2 x the local ring radius). Cause: eyes were `clamp(radius*.61*size^.72, [.75, 1.25] x (.2*size))`, i.e. the ceiling and floor were an ABSOLUTE eye, so on small heads the clamp (the "75 % of the old size" floor) won: eyes were 54-73 % of the head diameter on the starters and hatchling (bug eyes) and 108 % on Acechalunas, 43 % on Espinodo. The skull was `.55*size` with a soft cap, independent of the head: muzzle width 61-73 % of the head on Espinodo / Merodeador / Garfio (a small snout on a big head).
+
+Rules (all named constants, every one marked as a starting value in the file; the sim never reads them):
+- Eye globe diameter = `EYE_FRAC` .30 of the head diameter at head diameter .40, falling as head_d^-.25 (eye size grows slower than body size: allometry, eye axis about mass^.2-.25; hatchlings and thin heads keep a bigger share), the gene size moves it +-10-20 % (`EYE_SIZE_CLAMP` .9-1.2), final share clamped .17-.34, species multiplier on top (`SPECIES_LOOK`).
+- Mouth: muzzle width = `MOUTH_WIDTH_FRAC` .90 of the head diameter at the join, the gene size moving it inside .75-.92; its length per width stays the look's own (croc long, cat short). The welded head end follows, so a thin head end widens toward the skull.
+- Horns, crests, bosses, nippers, beaks: the gene size is clamped (`SIZE_CLAMP`): cuerno/asta .2-1, cresta .1-.7, romo .3-.9, jaw_nipper .35-.6, pico .15-.7. Everything else was already scaled from the local ring radius (feet from the leg's own thickness).
+- Replaced / removed: the eye's `clamp(..., minf(.75*old, .8*radius), 1.25*old)` and its `old := .2*size` (exemplars.gd `eye`), the skull's `r = .55*size` with the `r > radius` soft cap (fauces.gd `build`), nothing else. The old (switch-off) `fauces` mouth is NOT touched: it is the mouth being replaced.
+
+Ratio table (drawn extent / head diameter; width w, height h, length l; before -> after; switch off, from `ratios-before.csv` / `ratios-after.csv`):
+| creature | part | w before -> after | h | l |
+|---|---|---|---|---|
+| Rondo | eye | .54 -> .39 | .51 -> .37 | .44 -> .32 |
+| Espinodo | eye | .43 -> .34 | .40 -> .33 | .35 -> .28 |
+| Garfio | eye | .59 -> .39 | .56 -> .37 | .49 -> .32 |
+| Acechalunas | eye | 1.08 -> .46 (then x1.3 look) | 1.02 -> .44 | .89 -> .38 |
+| Merodeador | eye | .71 -> .43 | .68 -> .41 | .59 -> .36 |
+| hatchling | eye | .49 -> .41 | .46 -> .38 | .40 -> .33 |
+| starters a, b, c, d | eye | .66 / .63 / .73 / .62 -> .44 / .45 / .46 / .43 | .62 / .60 / .69 / .58 -> .42 / .43 / .44 / .41 | |
+The eye extents include lids and socket (about 1.5 x the globe diameter, so the globe is about .27-.30 of the head). Mouth ON (`ratios-*-mouth-on.csv`): Espinodo fauces .61 -> .82 wide, Garfio .69 -> .83, Merodeador .73 -> 1.02 at the earlier .95 setting (.90 now: re-measure below), starter e_first .74 -> .83; mouth lengths per width .15-.5 longer. The "before" eye columns of the mouth-on csv were taken after the eye change, use the switch-off ones.
+Judged by eye (`docs/evidence/parts-all/proportions/heads-*.jpg`, rows = creature, columns = old mouth before, new mouth before, old mouth after, new mouth after with the jaw open): no bug eyes left except none intended; no tiny skull: the welded skulls now fill the head end on the starter, Espinodo, Garfio and Merodeador; hatchling and starters keep proportionally larger eyes and still read young, not grotesque. Slightly too small to my eye: the starter c_sprawler eye at game distance (could take `EYE_MIN` .19).

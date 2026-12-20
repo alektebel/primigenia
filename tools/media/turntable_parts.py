@@ -421,6 +421,33 @@ def do_species(args):
             cleanup(s[2], args.keep_frames)
 
 
+# ------------------------------------------------------------------ species heads with the new mouth
+
+# id in res://game/data, Spanish name, the look the species gets (creature_bio.gd / mouth_looks.gd BY_NAME)
+MOUTH_SPECIES = [("starters/e_first", "inicial", "starter", "Inicial (Starter E)"), ("espinodo", "espinodo", "boar", "Espinodo"),
+                 ("garfio", "garfio", "wolf", "Garfio"), ("merodeador", "merodeador", "cat", "Merodeador")]
+
+
+def do_mouthsp(args):
+    size = (960, 540)
+    frames = args.fps * 4 if not args.frames else args.frames
+    for sid, key, look, name in MOUTH_SPECIES:
+        if args.only and key not in args.only:
+            continue
+        framing = FRAMES_DIR / f"framing-mouthsp-{key}.json"
+        framing.unlink(missing_ok=True)
+        fdir = FRAMES_DIR / f"mouthsp-{key}"
+        panels = [{"kind": "species", "id": sid, "view": "head", "framing": str(framing), "new_mouth": False},
+                  {"kind": "species", "id": sid, "view": "head", "framing": str(framing), "new_mouth": True}]
+        render(REPO, [(f"mouthsp-{key}", fdir, panels, size)], frames)
+        mp4 = OUT / "mouthsp" / f"{key}.mp4"
+        mp4.parent.mkdir(parents=True, exist_ok=True)
+        encode([str(fdir / "p0"), str(fdir / "p1")], ["antes: boca de antes", f"despues: boca nueva ({look})"], f"{name}: cabeza", mp4, args.fps, size[0], size[1])
+        sh = sheet([("antes", fdir / "p0", frames), (f"despues ({look})", fdir / "p1", frames)], OUT / "mouthsp" / f"{key}.jpg", (240, 135))
+        finish("mouthsp", key, name, f"Cabeza con el interruptor Exemplars.NEW_MOUTH activado; mirada de boca: {look}. Mismo encuadre antes y despues.", mp4, sh, args.evidence)
+        cleanup(fdir, args.keep_frames)
+
+
 # ------------------------------------------------------------------ page
 
 def do_index(_args=None):
@@ -434,7 +461,7 @@ def do_index(_args=None):
            "<div class=\"how\"><p>1. Cada vídeo da una vuelta completa en bucle; clic para pausar y usa la barra para ir a un fotograma.</p>",
            "<p>2. Partes: antes / A / B / C sobre el cuerpo inicial, misma luz y cámara. Bocas: cerrada y luego abierta. Especies: antes (main) a la izquierda, después a la derecha, cuerpo entero y luego cabeza.</p>",
            "<p>3. Debajo de cada vídeo hay una hoja de 8 fotogramas por fila (enlace «hoja») para verlo de un vistazo.</p></div>"]
-    sections = [("mouth", "Mouth · Bocas nuevas", ["boca-inicial"] + list(MOUTH_SETS)), ("parts", "Parts · Partes", PART_ORDER), ("species", "Species · Especies", SPECIES_ORDER)]
+    sections = [("mouthsp", "Especies con la boca nueva", [m[1] for m in MOUTH_SPECIES]), ("mouth", "Mouth · Bocas nuevas", ["boca-inicial"] + list(MOUTH_SETS)), ("parts", "Parts · Partes", PART_ORDER), ("species", "Species · Especies", SPECIES_ORDER)]
     count = 0
     for sec, heading, order in sections:
         out.append(f"<h2>{heading}</h2>")
@@ -448,6 +475,12 @@ def do_index(_args=None):
             out.append(f"<h3>{html.escape(e['title'])}</h3>")
             out.append(f"<video controls loop muted autoplay playsinline preload=\"metadata\" src=\"{e['video']}\"></video>")
             out.append(f"<p class=\"n\">{html.escape(e['note'])} <a href=\"{e['sheet']}\">hoja</a> · {e['mb']} MB</p>")
+    prop = sorted((OUT / "proporciones").glob("*.jpg")) if (OUT / "proporciones").exists() else []
+    if prop:
+        out.append("<h2>Proporciones</h2>")
+        out.append("<p class=\"n\">Partes de la cabeza dimensionadas desde la propia cabeza (creature/part_proportions.gd). Cada fila: boca de antes antes, boca nueva antes, boca de antes despues, boca nueva despues (mandibula abierta).</p>")
+        for f in prop:
+            out.append(f"<h3>{html.escape(f.stem)}</h3><img style=\"width:100%\" src=\"proporciones/{f.name}\">")
     out.append("</body></html>")
     (OUT / "index.html").write_text("\n".join(out), encoding="utf-8")
     log("index.html", count, "videos")
@@ -455,7 +488,7 @@ def do_index(_args=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["parts", "mouth", "species", "index", "all"])
+    ap.add_argument("what", choices=["parts", "mouth", "species", "mouthsp", "index", "all"])
     ap.add_argument("--only", nargs="*", help="part or species ids")
     ap.add_argument("--fps", type=int, default=FPS)
     ap.add_argument("--frames", type=int, default=0, help="override frames per turn (quick tests)")
@@ -472,6 +505,8 @@ def main():
         do_mouth(args)
     if args.what in ("species", "all"):
         do_species(args)
+    if args.what in ("mouthsp", "all"):
+        do_mouthsp(args)
     do_index()
 
 
