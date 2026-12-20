@@ -49,8 +49,22 @@ static func grey_blob() -> PackedByteArray:
 		_grey_blob = blob
 	return _grey_blob
 
+# ISL-C (docs/briefs/isl-c.md): the caldera island, chosen only explicitly (Game.island_choice, `-- --island=caldera`).
+const CALDERA_BLOB_PATH := "res://game/data/islands/caldera.isl"
+static var _caldera_blob := PackedByteArray()
+
+static func caldera_blob() -> PackedByteArray:
+	if _caldera_blob.is_empty():
+		var blob := FileAccess.get_file_as_bytes(CALDERA_BLOB_PATH)
+		var info: Dictionary = CporeTerrain.island_info(blob)
+		if info.get("error", -1) != 0:
+			push_error("the caldera island does not parse")
+			return PackedByteArray()
+		_caldera_blob = blob
+	return _caldera_blob
+
 static func game_params(seed: int = 1, island: String = "star") -> Dictionary:
-	var blob := grey_blob() if island == "greybox" else star_blob()
+	var blob := grey_blob() if island == "greybox" else (caldera_blob() if island == "caldera" else star_blob())
 	var info: Dictionary = CporeTerrain.island_info(blob)
 	var params := {"seed": seed, "n": int(info.get("n", 0)), "island_blob": blob}
 	if island == "greybox":
@@ -58,6 +72,10 @@ static func game_params(seed: int = 1, island: String = "star") -> Dictionary:
 		# coordinate warp, caves or rivers. X2 takes over shaping this island.
 		params.merge({"stream_iters": 0, "droplets": 0, "thermal_iters": 0,
 			"warp_m": 0.0, "rivers": 0.0, "caves": 0.0, "sea_cliffs": 0.0})
+	elif island == "caldera":
+		# Erosion comes from the island's own block (hydraulic droplets; stream power is off because it fills the closed caldera up to its rim)
+		# and its EROSION and PROTECT masks; the authored faces are protected. Warp, rivers, caves and sea cliffs stay off, as greybox.
+		params.merge({"stream_iters": 0, "warp_m": 0.0, "rivers": 0.0, "caves": 0.0, "sea_cliffs": 0.0, "hard_rock": 0.0})
 	return params
 
 const MAGIC := 0x30304D43  # "CM00"

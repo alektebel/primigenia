@@ -259,9 +259,24 @@ island-test-heavy: $(BUILD)/island_test $(BUILD)/terrain_climate_test $(BUILD)/i
 island-pack:
 	node tools/island/freeze.mjs
 	node tools/island/pack.mjs data/islands/greybox.island.json godot/game/data/islands/greybox.isl
+	node tools/island/pack.mjs data/islands/caldera.island.json godot/game/data/islands/caldera.isl
 island-pack-check:
 	node tools/island/freeze.mjs --check
 	node tools/island/check-greybox.mjs
+	node tools/island/check-caldera.mjs
+
+# ISL-C (docs/briefs/isl-c.md): the caldera island. caldera-build derives the crater from greybox, builds the rim, lines and
+# masks (it needs build/terrain_cli: the masks are made from the generated shape) and packs it; island-pack-check fails when
+# any of the three derived files is stale. Gate numbers live in data/islands/caldera.gates.json.
+.PHONY: caldera-build caldera-gate-test caldera-metrics
+caldera-build: $(BUILD)/terrain_cli
+	nice -n 10 tools/island/caldera_build.sh $(BUILD)/island/caldera --write
+$(BUILD)/caldera_gate_test: tests/test_caldera_gate.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+caldera-gate-test: $(BUILD)/caldera_gate_test
+	nice -n 10 ./$(BUILD)/caldera_gate_test godot/game/data/islands/caldera.isl data/islands/caldera.gates.json $(CALDERA_GATE_ARGS)
+caldera-metrics: $(BUILD)/terrain_cli
+	nice -n 10 tools/island/caldera_metrics.sh
 $(BUILD)/island_star_test: tests/test_island_star.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 

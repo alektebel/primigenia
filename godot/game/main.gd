@@ -76,6 +76,10 @@ func _ready() -> void:
 		if a == "--label" or a.begins_with("--label="):
 			get_tree().change_scene_to_file.call_deferred("res://devtools/zoo/label_mode.tscn")
 			return
+	# `--island=caldera` after "--": the new loop on the caldera island (ISL-C; the prologue code that still names greybox is ported in step 10)
+	if "--island=caldera" in CliArgs.user_args():
+		Game.settings.first_loop = true
+		Game.settings.island = "caldera"
 	var sc_name := _scenario_arg()
 	if "--fast" in CliArgs.user_args() and sc_name == "":
 		Game.settings.first_loop = true

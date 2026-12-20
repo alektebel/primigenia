@@ -96,6 +96,7 @@ static void apply_overrides(CpTerrainParams *p, int argc, char **argv)
     p->volcano=arg_f(argc,argv,"--volcano",p->volcano);
     p->caves=arg_f(argc,argv,"--caves",p->caves);
     p->rivers=arg_f(argc,argv,"--rivers",p->rivers);
+    p->warp_m=arg_f(argc,argv,"--warp",p->warp_m);   /* island-C probes: the game's authored islands run with warp 0 */
     p->layout=arg_f(argc,argv,"--layout",p->layout);
     p->stream_iters = stream;
     p->stream_k=arg_f(argc,argv,"--stream-k",p->stream_k);

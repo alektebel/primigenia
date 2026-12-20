@@ -1,0 +1,18 @@
+{
+  "_what": "ISL-C gate data (docs/briefs/isl-c.md). The only home of the wall band and the other gate numbers. Edit here, then `make caldera-build` and `make caldera-gate-test`. All angles in degrees, lengths in metres.",
+  "wall_band_deg": [55, 60],
+  "wall_band_min_m": 60,
+  "cliff_margin_deg": 6,
+  "falls_slot_width_m": 6,
+  "west_scree_open": false,
+  "line_max_rule": "min(wall_band_deg[1], clawed 4-leg climb - 0.5), computed by caldera-gate-test from C; never typed",
+  "crater_hold_rule": "highest stall of a body reachable in the prologue + 2, computed by caldera-gate-test from C; never typed",
+  "prologue_grips": [
+    {"body": "4 legs plain (the starter e_first)", "traits": [], "legs": 4, "why": "the starter"},
+    {"body": "6 legs plain", "traits": [], "legs": 6, "why": "pata is a starter part; the code has no leg cap (stage_genome.c cp_stage_grip_project); the editor's own cap is not checked here"},
+    {"body": "4 legs arm_grasper", "traits": ["ARM"], "legs": 4, "why": "starter d_knuckle carries an arm_grasper; fossil beds drop it (stage_parts.c fossils[]); Garfio's body has one"},
+    {"body": "4 legs low sprawl", "traits": ["LOW"], "legs": 4, "why": "a shape, not a part"},
+    {"body": "6 legs arm_grasper low sprawl", "traits": ["ARM", "LOW"], "legs": 6, "why": "all three together: the highest reachable (grip capped at 70)"}
+  ],
+  "not_reachable_in_prologue": ["excavadora (claws): no wild drop, no fossil, no shop rule found", "leg_sucker: drop of Brujula, a coastal species the crater has no coast for", "foot_gecko: no source found"]
+}

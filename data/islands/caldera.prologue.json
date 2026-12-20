@@ -1,0 +1,287 @@
+{
+ "_what": "DERIVED from data/islands/greybox.island.json by tools/island/caldera_from_greybox.mjs. Do not edit; edit greybox or the tool.",
+ "lift_cm": 6000,
+ "turn": "(x, y) -> (-y, x)",
+ "nest": {
+  "r_dm": 10,
+  "floor_cm": 9200,
+  "lake": {
+   "x_dm": -400,
+   "y_dm": 0,
+   "r_dm": 60,
+   "depth_cm": 1000
+  }
+ },
+ "features": [
+  {
+   "kind": "plateau",
+   "x_dm": 0,
+   "y_dm": 0,
+   "r_dm": 17500,
+   "cliff_dm": 1000,
+   "top_cm": 10500,
+   "name": "Gentle first ring"
+  },
+  {
+   "kind": "plateau",
+   "x_dm": 0,
+   "y_dm": 0,
+   "r_dm": 1200,
+   "cliff_dm": 1600,
+   "top_cm": 10000,
+   "name": "Home hollow"
+  },
+  {
+   "kind": "plateau",
+   "x_dm": 3750,
+   "y_dm": -6500,
+   "r_dm": 1200,
+   "cliff_dm": 1600,
+   "top_cm": 9700,
+   "name": "Grazer hollow"
+  },
+  {
+   "kind": "plateau",
+   "x_dm": 3750,
+   "y_dm": 6500,
+   "r_dm": 1200,
+   "cliff_dm": 1600,
+   "top_cm": 9700,
+   "name": "Raider hollow"
+  },
+  {
+   "kind": "cone",
+   "x_dm": 6500,
+   "y_dm": 0,
+   "reach_dm": 2200,
+   "h_cm": 180,
+   "name": "Half-see knoll"
+  },
+  {
+   "kind": "channel",
+   "pts": [
+    [
+     0,
+     0,
+     1000,
+     9900
+    ],
+    [
+     3750,
+     -6500,
+     1200,
+     9500
+    ],
+    [
+     6000,
+     -9000,
+     1200,
+     9400
+    ],
+    [
+     11000,
+     -9000,
+     1200,
+     9350
+    ],
+    [
+     13000,
+     0,
+     600,
+     9300
+    ]
+   ],
+   "wall_dm": 800,
+   "name": "Grazer approach and drainage"
+  },
+  {
+   "kind": "channel",
+   "pts": [
+    [
+     0,
+     0,
+     1000,
+     9900
+    ],
+    [
+     3750,
+     6500,
+     1200,
+     9500
+    ],
+    [
+     6000,
+     9000,
+     1200,
+     9400
+    ],
+    [
+     11000,
+     9000,
+     1200,
+     9350
+    ],
+    [
+     13000,
+     0,
+     600,
+     9300
+    ]
+   ],
+   "wall_dm": 800,
+   "name": "Raider approach and drainage"
+  },
+  {
+   "kind": "channel",
+   "pts": [
+    [
+     0,
+     0,
+     600,
+     9900
+    ],
+    [
+     16500,
+     0,
+     600,
+     9200
+    ],
+    [
+     19500,
+     0,
+     600,
+     9190
+    ],
+    [
+     22500,
+     0,
+     600,
+     9180
+    ],
+    [
+     26500,
+     0,
+     600,
+     9170
+    ],
+    [
+     28500,
+     0,
+     600,
+     9100
+    ],
+    [
+     35000,
+     -10000,
+     1000,
+     8000
+    ],
+    [
+     55000,
+     -30000,
+     1500,
+     5000
+    ]
+   ],
+   "wall_dm": 350,
+   "name": "Only northern pass"
+  },
+  {
+   "kind": "plateau",
+   "x_dm": 17500,
+   "y_dm": 1800,
+   "r_dm": 600,
+   "cliff_dm": 3600,
+   "top_cm": 11100,
+   "name": "Pass ledge"
+  },
+  {
+   "kind": "range",
+   "pts": [
+    [
+     16800,
+     1800,
+     900,
+     1900
+    ],
+    [
+     15300,
+     4200,
+     900,
+     950
+    ],
+    [
+     13700,
+     6500,
+     900,
+     0
+    ]
+   ],
+   "rugged_pm": 0,
+   "name": "Goat path"
+  },
+  {
+   "kind": "channel",
+   "pts": [
+    [
+     18000,
+     300,
+     400,
+     9200
+    ],
+    [
+     16000,
+     850,
+     600,
+     9300
+    ],
+    [
+     14900,
+     1300,
+     600,
+     9400
+    ]
+   ],
+   "wall_dm": 150,
+   "name": "Sinkhole lure approach"
+  }
+ ],
+ "marks": [
+  {
+   "name": "Grazer hollow",
+   "kind": "nest",
+   "x_dm": 3750,
+   "y_dm": -6500
+  },
+  {
+   "name": "Raider hollow",
+   "kind": "nest",
+   "x_dm": 3750,
+   "y_dm": 6500
+  },
+  {
+   "name": "Pass guard",
+   "kind": "pass",
+   "x_dm": 17400,
+   "y_dm": 500
+  },
+  {
+   "name": "Pass out",
+   "kind": "pass",
+   "x_dm": 25000,
+   "y_dm": 0
+  },
+  {
+   "name": "Ledge lip",
+   "kind": "ledge",
+   "x_dm": 17400,
+   "y_dm": 1100
+  },
+  {
+   "name": "Sinkhole",
+   "kind": "pit",
+   "x_dm": 14900,
+   "y_dm": 1300
+  }
+ ]
+}

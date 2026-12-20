@@ -445,7 +445,7 @@ func _read_genome(path: String) -> Dictionary:
 # Explicit island choices override the first-loop default (FL5 ports to Star massif).
 func island_choice() -> String:
 	var choice := str(settings.get("island", "auto"))
-	return choice if choice in ["greybox", "star"] else ("greybox" if bool(settings.get("first_loop", false)) else "star")
+	return choice if choice in ["greybox", "star", "caldera"] else ("greybox" if bool(settings.get("first_loop", false)) else "star")
 
 # A174/A136/AL-3: the 3 siblings, the slots panel and U recruit exist in every new game. A scenario saved before this had none
 # (its C layout has no family), so it keeps the world it was saved with: only a scenario with "pack": true, or a first-loop one, has them.

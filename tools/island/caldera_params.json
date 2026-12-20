@@ -1,0 +1,325 @@
+{
+ "erosion": {
+  "stream_iters": 0,
+  "droplets": 30000
+ },
+ "crater": {
+  "apron_w": 26,
+  "lip": 3,
+  "flank_w": 105,
+  "band_top": 118,
+  "band_w": 3,
+  "lobes": [
+   {
+    "theta": 70,
+    "d": 16,
+    "R": 230,
+    "crest": 152
+   },
+   {
+    "theta": 190,
+    "d": 14,
+    "R": 226,
+    "crest": 146
+   },
+   {
+    "theta": 300,
+    "d": 18,
+    "R": 228,
+    "crest": 158
+   }
+  ],
+  "slumps": [
+   {
+    "theta": 120,
+    "r": 222,
+    "flat": 38
+   },
+   {
+    "theta": 235,
+    "r": 218,
+    "flat": 26
+   }
+  ],
+  "saddles": [
+   {
+    "theta": 40,
+    "r0": 214,
+    "r1": 270,
+    "hw": 5,
+    "wall": 26,
+    "floor": 140
+   },
+   {
+    "theta": 268,
+    "r0": 214,
+    "r1": 270,
+    "hw": 5,
+    "wall": 26,
+    "floor": 141
+   }
+  ],
+  "shoulder_w": 14,
+  "shoulder_drop": 9,
+  "m1": 2,
+  "m2": 5
+ },
+ "caldera": {
+  "band_w": 150,
+  "ledge_gap": 60,
+  "cliff_w": 22,
+  "ledge_top": 262,
+  "uplands": [
+   {
+    "name": "Caldera upland",
+    "x": 250,
+    "y": 50,
+    "flat": 1050,
+    "cliff": 380,
+    "top": 310
+   },
+   {
+    "name": "Northern crest",
+    "x": 250,
+    "y": -800,
+    "flat": 200,
+    "cliff": 380,
+    "top": 345
+   },
+   {
+    "name": "Volcano foothills",
+    "x": -860,
+    "y": 120,
+    "flat": 330,
+    "cliff": 320,
+    "top": 335
+   },
+   {
+    "name": "Young volcano",
+    "x": -1010,
+    "y": 130,
+    "flat": 80,
+    "cliff": 480,
+    "top": 480
+   }
+  ],
+  "scallops": [
+   {
+    "x": 250,
+    "y": 50,
+    "R": 400,
+    "floor": 96
+   },
+   {
+    "x": -20,
+    "y": -150,
+    "R": 340,
+    "floor": 120
+   },
+   {
+    "x": 600,
+    "y": -120,
+    "R": 300,
+    "floor": 104
+   },
+   {
+    "x": 560,
+    "y": 330,
+    "R": 320,
+    "floor": 92
+   },
+   {
+    "x": 30,
+    "y": 330,
+    "R": 300,
+    "floor": 98
+   }
+  ],
+  "lake": {
+   "x": 650,
+   "y": 450,
+   "flat": 90,
+   "cliff": 70,
+   "top": 72
+  },
+  "plug": {
+   "x": 770,
+   "y": 5,
+   "flat": 10,
+   "cliff": 75,
+   "top": 186
+  },
+  "centre": [
+   250,
+   50
+  ],
+  "floor_ref": 130,
+  "channels": {
+   "spillway": [
+    [
+     285,
+     0,
+     6,
+     91
+    ],
+    [
+     330,
+     60,
+     8,
+     90
+    ],
+    [
+     420,
+     170,
+     9,
+     89
+    ],
+    [
+     520,
+     290,
+     9,
+     87
+    ],
+    [
+     610,
+     400,
+     9,
+     85
+    ]
+   ],
+   "spillway_wall": 14,
+   "falls": [
+    [
+     650,
+     450,
+     85
+    ],
+    [
+     900,
+     400,
+     85
+    ],
+    [
+     1100,
+     360,
+     85
+    ],
+    [
+     1240,
+     320,
+     85
+    ],
+    [
+     1310,
+     305,
+     85
+    ],
+    [
+     1350,
+     300,
+     25
+    ]
+   ],
+   "falls_wall": 22,
+   "notches": [
+    {
+     "pts": [
+      [
+       1130,
+       300
+      ],
+      [
+       1330,
+       290
+      ]
+     ],
+     "hw": 9,
+     "floor": 205,
+     "wall": 40
+    },
+    {
+     "pts": [
+      [
+       -170,
+       690
+      ],
+      [
+       -380,
+       900
+      ]
+     ],
+     "hw": 9,
+     "floor": 190,
+     "wall": 40
+    }
+   ]
+  },
+  "lines": [
+   {
+    "name": "north",
+    "az": -92,
+    "deg": 56,
+    "hw": 4,
+    "wall": 14,
+    "tail": 90
+   },
+   {
+    "name": "east",
+    "az": -8,
+    "deg": 56,
+    "hw": 4,
+    "wall": 14,
+    "tail": 90
+   },
+   {
+    "name": "south",
+    "az": 96,
+    "deg": 56,
+    "hw": 4,
+    "wall": 14,
+    "tail": 90
+   }
+  ],
+  "marks": [
+   {
+    "name": "Plug",
+    "kind": "spire",
+    "x": 770,
+    "y": 5
+   },
+   {
+    "name": "Lava-tube mouth",
+    "kind": "cave",
+    "x": 300,
+    "y": -550
+   },
+   {
+    "name": "Fumarole flat",
+    "kind": "fumarole",
+    "x": -350,
+    "y": 350
+   },
+   {
+    "name": "Falls slot",
+    "kind": "falls",
+    "x": 1240,
+    "y": 320
+   },
+   {
+    "name": "Lake",
+    "kind": "lake",
+    "x": 650,
+    "y": 450
+   }
+  ]
+ },
+ "masks": {
+  "steep_deg": 55,
+  "protect_d": 22,
+  "floor_r": 172,
+  "crater_flank_r": 420,
+  "shoulder_erosion": 160,
+  "floor_erosion": 64,
+  "floor_max_h": 130
+ }
+}
