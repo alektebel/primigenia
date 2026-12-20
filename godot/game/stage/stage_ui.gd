@@ -83,6 +83,19 @@ var _loadout_key := ""                # last loadout state pushed to the hotbar 
 var _ambience_started := false
 var _fight_prev := false
 var _dying := false
+const SkipGateDeath := preload("res://ui/skip_gate.gd")
+var _death_gate = SkipGateDeath.new()
+
+## The death fog is only a veil (the C sim respawns the player on its own ticks): any key, click or gamepad button ends it now, Esc included.
+func skip_death() -> bool:
+	if not _dying:
+		return false
+	_death_clock = 2.61
+	return true
+
+func _input(event: InputEvent) -> void:
+	if _dying and _death_gate.wants_skip(event):
+		skip_death()
 var _death_clock := 0.0
 var _last_pressed := -1
 var _whispers := {}                   # how many times a rule whisper was shown (only the first two)
@@ -1139,6 +1152,8 @@ func _on_tick(state: Dictionary) -> void:
 				ui.begin_death()
 				_death_clock = 0.0
 				_dying = true
+				_death_gate.begin()
+				ui.show_message(SkipGateDeath.hint(true), "info")       # the fog lasts 2.6 s: the way out is said at once
 			3:
 				pass          # the wild creature goes home: its ring fades as it leaves, no text
 

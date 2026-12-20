@@ -8,6 +8,8 @@ extends Node3D
 ## No random numbers from the sim: the shell pieces use a private RNG with a fixed seed.
 
 signal finished
+const SkipGate := preload("res://ui/skip_gate.gd")
+var gate = SkipGate.new()
 
 ## Dev option "hatch" (F10): which hatch plays. `current` is the A73 original and stays the default until the owner picks;
 ## wriggle / burst / peck are the candidates in hatch_anim.gd (brief docs/briefs/hatch-anim.md).
@@ -59,6 +61,7 @@ var _tb := T_BURST                # when the shell gives way (camera knock)
 
 ## `force` plays it even headless (tests); otherwise a headless run skips straight to `finished`.
 func start(isl: Node3D, force := false) -> void:
+	gate.begin()
 	island = isl
 	host = isl.hosts.get(0)
 	camera = isl.camera
@@ -172,7 +175,7 @@ func _build_hint() -> void:
 	layer.layer = 45
 	add_child(layer)
 	_hint = Label.new()
-	_hint.text = "Pulsa una tecla para saltar" if str(Game.settings.get("language", "es")) == "es" else "Press any key to skip"
+	_hint.text = SkipGate.hint()
 	_hint.add_theme_font_size_override("font_size", 15)
 	_hint.add_theme_color_override("font_color", Color(0.93, 0.89, 0.78, 0.7))
 	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -184,7 +187,7 @@ func _build_hint() -> void:
 func _input(e: InputEvent) -> void:
 	if done:
 		return
-	if (e is InputEventKey and e.pressed and not e.echo) or (e is InputEventMouseButton and e.pressed):
+	if gate.wants_skip(e):         # any key, click or gamepad button, Esc always; a key held from before does not
 		skipped = true
 		get_viewport().set_input_as_handled()
 		_finish()

@@ -153,6 +153,8 @@ const TABLE := {
 	"vital_stamina_tip": ["Attacks and jumps spend it; it comes back when you stop.", "Atacar y saltar lo gastan; vuelve cuando paras."],
 	"vital_run": ["Sprint", "Carrera"],
 	"vital_run_tip": ["Sprinting spends it; it refills while you walk or stand still.", "Correr lo gasta; se rellena al caminar o estar quieto."],
+	"skip_hint": ["Press any key to skip", "Pulsa una tecla para saltar"],
+	"skip_hint_continue": ["Press any key to continue", "Pulsa una tecla para continuar"],
 	"vital_calcium": ["Calcium", "Calcio"],
 	"vital_calcium_tip": ["Bone you took from remains. Bone spines spend it; eat remains to fill it.", "Hueso que sacas de los restos. Las espinas óseas lo gastan; come restos para llenarlo."],
 	"vital_mineral": ["Rock armour", "Armadura de roca"],
