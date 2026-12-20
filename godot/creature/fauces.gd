@@ -345,8 +345,7 @@ func build(p: Dictionary, radius: float) -> Node3D:
 	var throat := ell(Vector3(.42, .475, .39) * squeeze * r, (Vector3(0, .115, .16) - pivot) * r, 6 if low else 8, 3 if low else 4)
 	piece(jaw, "Pharynx", throat, recess)
 	var collar_r := COLLAR_RADII * Vector3(.8 + .2 * fl("cheek") * fl("width"), 1, 1)
-	if OS.get_environment("MOUTH_NOCOLLAR") == "":
-		piece(muzzle, "Collar", ell(collar_r * r, COLLAR_CENTER * r, 6 if low else 10, 4 if low else 5), mats.skin)
+	piece(muzzle, "Collar", ell(collar_r * r, COLLAR_CENTER * r, 6 if low else 10, 4 if low else 5), mats.skin).set_meta("smooth_skin", OS.get_environment("MOUTH_OLDSKIN") == "")
 	var tl := minf(length, 1.9)
 	var tongue := ell(Vector3(.245, .119, tl * .38) * r, (Vector3(0, -.078, tl * .40) - pivot) * r, 5 if low else 8, 3 if low else 4)
 	if cut < 5:

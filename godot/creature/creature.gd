@@ -476,7 +476,7 @@ func _project_skin(node: Node3D, parent_xf: Transform3D) -> void:
 		geo.skin.resize(geo.pos.size() * 4)
 		for i in geo.pos.size():
 			var point := xf * geo.pos[i]
-			var coords := _body_coords(point)
+			var coords := _part_coords(point, xf.basis * geo.nrm[i]) if node.get_meta("smooth_skin", false) else _body_coords(point)
 			geo.skin[i * 4] = point.x
 			geo.skin[i * 4 + 1] = point.y
 			geo.skin[i * 4 + 2] = point.z
@@ -629,6 +629,54 @@ func _body_coords(p: Vector3) -> Dictionary:
 	for i in range(1, bi + 1):
 		arc += rest[i].distance_to(rest[i - 1])
 	return {"dd": dd, "uv": Vector2(arc, acos(dd) * rad[bi]), "uv2": Vector2(rad[bi], float(bi) / (NS - 1))}
+
+
+## Pattern coordinates for a part that runs on past the head (a muzzle). Continuous along the spine (no jump between
+## nearest rings), the arc keeps growing ahead of the last ring, and the countershading follows the surface normal
+## (as on the body tube) instead of the offset from the axis, which flips on a muzzle that lies along it.
+func _part_coords(p: Vector3, n: Vector3) -> Dictionary:
+	var last := NC + NSP - 1
+	var best := 1e18
+	var bi := NC
+	var bk := 0.0
+	for i in range(NC, last):
+		var a: Vector3 = rest[i]
+		var ab: Vector3 = rest[i + 1] - a
+		var l2 := ab.length_squared()
+		var k := clampf((p - a).dot(ab) / l2, 0.0, 1.0) if l2 > 1e-12 else 0.0
+		var d := p.distance_squared_to(a + ab * k)
+		if d < best:
+			best = d
+			bi = i
+			bk = k
+	var arc_last := 0.0
+	var arc_i := 0.0
+	for i in range(1, last + 1):
+		arc_last += (rest[i] as Vector3).distance_to(rest[i - 1])
+		if i == bi:
+			arc_i = arc_last
+	var arc: float
+	var r: float
+	var tail: Vector3 = frames[last]["t"]
+	var ahead: float = (p - (rest[last] as Vector3)).dot(tail)
+	if bi == last - 1 and bk >= 1.0 and ahead > 0.0:
+		arc = arc_last + ahead
+		r = rad[last]
+	else:
+		arc = arc_i + bk * (rest[bi] as Vector3).distance_to(rest[bi + 1])
+		r = lerpf(rad[bi], rad[bi + 1], bk)
+	var fr: Dictionary = frames[bi + 1 if bk > .5 else bi]
+	var angle := acos(clampf(n.normalized().dot(fr["u"]), -1.0, 1.0))
+	# Where the point is well off the axis, the angle round the ring is better read from its position (a flat top
+	# has one normal but many positions, which would stretch the pattern into a band).
+	var axis_pt: Vector3 = (rest[bi] as Vector3).lerp(rest[bi + 1], clampf(bk, 0.0, 1.0)) if arc != arc_last + ahead else rest[last]
+	var off: Vector3 = p - axis_pt
+	off -= (fr["t"] as Vector3) * off.dot(fr["t"])
+	var w := smoothstep(.3 * r, .8 * r, off.length())
+	var angle_pos := atan2(absf(off.dot(fr["s"])), off.dot(fr["u"]))
+	angle = lerpf(angle, angle_pos, w)
+	var dd := cos(angle)
+	return {"dd": dd, "uv": Vector2(arc, angle * r), "uv2": Vector2(r, float(bi) / (NS - 1))}
 
 
 ## Gives the skin meshes of one limb segment their own copy of the skin material (the flex uniform is per segment).

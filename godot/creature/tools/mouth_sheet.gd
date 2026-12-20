@@ -119,6 +119,8 @@ func run() -> void:
 			if OS.get_environment("MOUTH_FIXED") != "":
 				dist = float(OS.get_environment("MOUTH_FIXED"))
 			var c2 := b2.get_center()
+			if OS.get_environment("MOUTH_JOIN") != "":
+				c2 = node.global_position + muzzle.global_basis.z * float(OS.get_environment("MOUTH_JOIN"))
 			camera.position = c2 + (views[v][0] as Vector3).normalized() * dist
 			camera.look_at(c2, muzzle.global_basis.y)
 			await snap("%s-%d-%s" % [name, body, v])
