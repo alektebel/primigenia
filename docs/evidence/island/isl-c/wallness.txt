@@ -1,9 +1,9 @@
 greybox seed 1: crestH range 5.6 sd 1.3 | crestR sd 2.1 181-191 | harm>8 h 0.003 r 0.082 | elev range 2.6 | zones 0 % band 100 % riseMin 23.8 meanRise 34.8 steepestMin 78.5
-caldera seed 1 (hold 70): crestH range 21.0 sd 4.0 | crestR sd 8.8 222-266 | harm>8 h 0.049 r 0.028 | elev range 5.3 | zones 27 % band 83 % riseMin 2.8 meanRise 21.2 steepestMin 74.4
-caldera seed 1 (hold 76.1): crestH range 21.0 sd 4.0 | crestR sd 8.8 222-266 | harm>8 h 0.049 r 0.028 | elev range 5.3 | zones 20 % band 68 % riseMin 0.0 meanRise 18.3 steepestMin 74.4
+caldera seed 1 (hold 70): crestH range 21.0 sd 4.0 | crestR sd 8.8 222-266 | harm>8 h 0.049 r 0.028 | elev range 5.3 | zones 41 % band 83 % riseMin 2.8 meanRise 21.2 steepestMin 74.4
+caldera seed 1 (hold 76.1): crestH range 21.0 sd 4.0 | crestR sd 8.8 222-266 | harm>8 h 0.049 r 0.028 | elev range 5.3 | zones 33 % band 68 % riseMin 0.0 meanRise 18.3 steepestMin 74.4
 greybox seed 7: crestH range 3.8 sd 0.9 | crestR sd 2.4 177-188 | harm>8 h 0.011 r 0.003 | elev range 1.8 | zones 0 % band 100 % riseMin 25.1 meanRise 34.8 steepestMin 75.1
-caldera seed 7 (hold 70): crestH range 20.3 sd 3.9 | crestR sd 8.7 212-265 | harm>8 h 0.057 r 0.032 | elev range 4.4 | zones 44 % band 82 % riseMin 5.6 meanRise 20.7 steepestMin 75.6
-caldera seed 7 (hold 76.1): crestH range 20.3 sd 3.9 | crestR sd 8.7 212-265 | harm>8 h 0.057 r 0.032 | elev range 4.4 | zones 31 % band 64 % riseMin 0.0 meanRise 17.5 steepestMin 75.6
+caldera seed 7 (hold 70): crestH range 20.3 sd 3.9 | crestR sd 8.7 212-265 | harm>8 h 0.057 r 0.032 | elev range 4.4 | zones 32 % band 82 % riseMin 5.6 meanRise 20.7 steepestMin 75.6
+caldera seed 7 (hold 76.1): crestH range 20.3 sd 3.9 | crestR sd 8.7 212-265 | harm>8 h 0.057 r 0.032 | elev range 4.4 | zones 27 % band 64 % riseMin 0.0 meanRise 17.5 steepestMin 75.6
 greybox seed 42: crestH range 2.5 sd 0.6 | crestR sd 4.3 172-188 | harm>8 h 0.015 r 0.017 | elev range 1.6 | zones 0 % band 88 % riseMin 4.5 meanRise 29.6 steepestMin 76.5
-caldera seed 42 (hold 70): crestH range 19.5 sd 3.7 | crestR sd 9.0 214-262 | harm>8 h 0.075 r 0.041 | elev range 4.7 | zones 32 % band 78 % riseMin 5.6 meanRise 19.7 steepestMin 73.7
-caldera seed 42 (hold 76.1): crestH range 19.5 sd 3.7 | crestR sd 9.0 214-262 | harm>8 h 0.075 r 0.041 | elev range 4.7 | zones 26 % band 57 % riseMin 0.0 meanRise 16.4 steepestMin 73.7
+caldera seed 42 (hold 70): crestH range 19.5 sd 3.7 | crestR sd 9.0 214-262 | harm>8 h 0.075 r 0.041 | elev range 4.7 | zones 29 % band 78 % riseMin 5.6 meanRise 19.7 steepestMin 73.7
+caldera seed 42 (hold 76.1): crestH range 19.5 sd 3.7 | crestR sd 9.0 214-262 | harm>8 h 0.075 r 0.041 | elev range 4.7 | zones 23 % band 57 % riseMin 0.0 meanRise 16.4 steepestMin 73.7

@@ -3,7 +3,7 @@
  "hold_deg": 70,
  "gap_az": 0,
  "crest_height_range_m": 20.260336138038042,
- "crest_height_std_m": 3.8829492415167923,
+ "crest_height_std_m": 3.8829493049424033,
  "crest_radius_std_m": 8.694875286073621,
  "crest_radius_min_max_m": [
   212,
@@ -28,10 +28,10 @@
   ]
  },
  "crest_elevation_range_deg": 4.421004813806459,
- "three_zones_pct": 44.24778761061947,
+ "three_zones_pct": 31.858407079646017,
  "band_present_pct": 81.71091445427729,
- "band_rise_min_m": 5.639965923269045,
- "band_rise_mean_m": 20.669542870014364,
+ "band_rise_min_m": 5.6435258382462195,
+ "band_rise_mean_m": 20.669481458632493,
  "steepest_deg_min_over_azimuths": 75.59304337926615,
  "crest_height_min_max_m": [
   140.41760037521087,
