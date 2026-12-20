@@ -29,9 +29,17 @@ Fixed one draw per statement in gcc's order. gcc evaluates function arguments ri
 Proof no hash moved: the old and new `test_pack` were built with gcc, every command and debug op the fuzz issues was traced (7800 lines), and the traces are identical
 apart from the timing line. Declarator lists (`int a=rnd(),b=rnd()`) are sequenced by the language and were left alone.
 
-## Suites
-See the Handoff section below (filled as they finish).
+## Suites (gcc, software GL/headless, this branch)
+- `make -k test`: exit 0, 282 PASS lines; `launch hash 839990135bd3ecbe` at gcc -O0 and -O2 (unchanged); clang is not installed on this machine: **the clang hash was not checked**.
+- `make godot-test`: 4666 checks, 0 failures. `make godot-first-quest-e2e`: 27 checks, 0 failures, hash 842cb0e89089d1c4. `make godot-play-test`: 251 checks, 0 failures.
+- `make proof`: PROOF OK. `make eval-dna`: EVAL-DNA OK (weakest 130 DNA, need 60).
+- `make eval-notes`: 4 pass, 0 fail, 0 skipped, both with the owner's notes folder and with `NOTES=/nonexistent` (exit 0 both times).
+
+## Not verified
+- clang (not installed): that the launch hash is now 839990135bd3ecbe under clang is expected from the one-draw-per-statement rewrite, not run.
+- The owner's exact save of note 155726 at the old build; the skip exit code 2 path (no rule can skip now that all four are authored; the code is a few lines, not exercised).
+- That the authored egg rule would fail on the pre-fix core (not tried; the fix is ALPHA-playfix-A's).
+- `eval-dna` ran on whatever `build/eval_clumsy.txt.raw` it found or produced; `eval-clumsy` was not rerun.
 
 ## Handoff
-- Done and committed: items 1 to 3 as above.
-- Open: the full suites (make -k test, godot-test, first-quest e2e hash 842cb0e89089d1c4, play-test, proof, eval-notes, eval-dna) are being run; results below when they are in.
+- Done and committed on `fix/eval-notes`: items 1 to 3. Nothing in flight; no processes left running. Not merged.
