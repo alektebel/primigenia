@@ -44,7 +44,7 @@ const atCrest = (c, x, z, h) => { const k = azIdx(azOf(c.cx, c.cz, x, z)), r = M
 // returns { lab: Float32Array bottleneck (Infinity = unreached), CAL, CRA }; sealed: the pass corridor is a wall; terminal: crest cells of the caldera are not expanded
 export function bottleneck(T, EG, { nest = [0, 0], cal = [250, 50], sealed = false, sealFalls = true, expandCrest = false } = {}) {
   const n = T.n, nn = n * n, nx = i => (i + .5) * T.cell - T.half;
-  const CAL = crestTable(T, cal[0], cal[1], 500, 1200, nest), CRA = crestTable(T, nest[0], nest[1], 180, NEST_OUT, null);
+  const CAL = crestTable(T, cal[0], cal[1], 650, 1200, nest), CRA = crestTable(T, nest[0], nest[1], 180, NEST_OUT, null);
   const parent = new Int32Array(nn).fill(-1), lab = new Float32Array(nn).fill(Infinity), done = new Uint8Array(nn), isCrest = new Uint8Array(nn), isOut = new Uint8Array(nn);
   const inGap = (x, z) => x >= 190 && x <= 300 && Math.abs(z - nest[1]) < 30;
   const inFalls = (x, z) => { if (x < 1150 || x > 1370) return false; const zc = 360 - (x - 1100) * (60 / 260); return Math.abs(z - zc) < 45; };

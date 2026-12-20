@@ -36,6 +36,8 @@
 #define RAD(d) ((d) * PI_F / 180.f)
 #define NEST_OUT 400.f          /* start: the crater's outer flank ends 400 m from the nest (brief: crater r 180 to 400); the caldera crest search starts beyond it */
 #define FLOOR_H 135.f           /* start: the caldera floor is at about 100 m; a wall foot is the last floor point below this */
+/* round 3: the caldera crest search starts at r 650 from its centre (was 500): the plug (770,5) is at r 522, stood taller than the rim on the rays over it and
+ * counted as a crest there; it is not a rim. The rim's lowest crest radius is about 870. */
 #define CREST_R_TOL 6.f         /* "reaches the crest": within 6 m of the crest radius ... */
 #define CREST_H_TOL 4.f         /* ... and within 4 m of its height, or beyond it */
 #define GAP_X0 190.f            /* the pass corridor the sealed flood closes: x 190 to 300, |z| < 30 (the pass runs east, A242.8) */
@@ -352,7 +354,7 @@ static int run_terrain(uint32_t seed, int gated, int nobots, const char *only, c
         FS = F; FS.height = HS;
     }
     const clock_t e0 = clock();
-    build_crest(&CAL, G.cal_x, G.cal_z, 500.f, 1200.f, 1); build_crest(&CRA, G.nest_x, G.nest_z, 180.f, NEST_OUT, 0);
+    build_crest(&CAL, G.cal_x, G.cal_z, 650.f, 1200.f, 1); build_crest(&CRA, G.nest_x, G.nest_z, 180.f, NEST_OUT, 0);
     build_edges();
     printf("\n== terrain seed %u%s: n %d, terrain hash %016llx, generation %.1f s, crest and edge tables %.1f s\n", seed, gated ? "" : " (FRAGILITY CHECK, not gated)", F.n, (unsigned long long)hash, secs, (double)(clock() - e0) / CLOCKS_PER_SEC);
     { CpStageWorld *w = &W; CpStageSetup su0; cp_stage_setup_default(&su0, 5); su0.terrain = CP_STAGE_FIELD; su0.n = 0; memset(w, 0, sizeof *w); assert(cp_stage_attach_field(w, &F) == 0); assert(cp_stage_reset(w, &su0) == 0);
@@ -375,10 +377,12 @@ static int run_terrain(uint32_t seed, int gated, int nobots, const char *only, c
     for (int b = 0; b < NB; b++) {
         if (only && !body_match(BODIES[b].name, only)) continue;
         Flood fs, fo, ff;
-        flood(hold[b], 1, 1, &fs); flood(hold[b], 0, 1, &fo); flood(hold[b], 0, 0, &ff);
+        const int doors_only = getenv("CALDERA_DOORS_ONLY") != NULL, dbg = getenv("CALDERA_DOOR_DEBUG") != NULL;   /* round 3: iterate on the doors alone */
+        memset(&fs, 0, sizeof fs); memset(&fo, 0, sizeof fo); memset(&ff, 0, sizeof ff);
+        if (!doors_only) { flood(hold[b], 1, 1, &fs); flood(hold[b], 0, 1, &fo); flood(hold[b], 0, 0, &ff); }
         /* crater bots: from the nest outward, every 5 degrees (sprint) and 10 (GO, jump), but the gap sector */
         int cs = 0, cg = 0, cj = 0, ns_ = 0, ng = 0; char cwhere[96] = ""; int cl = 0;
-        const int do_crater = !nobots && (b < 6 || BODIES[b].claws_gate);
+        const int do_crater = !nobots && !doors_only && (b < 6 || BODIES[b].claws_gate);
         if (do_crater) for (int a = -180; a < 180; a += 5) {
             if (in_gap_az((float)a)) continue;
             float top; ns_++;
@@ -391,7 +395,7 @@ static int run_terrain(uint32_t seed, int gated, int nobots, const char *only, c
         }
         /* caldera ring bots: from the floor's foot, sprint every 5 degrees, GO and jump every 10 */
         int rs = 0, rg = 0, rj = 0, rn5 = 0, rn10 = 0; char rwhere[96] = ""; int rl = 0;
-        const int do_ring = !nobots && (BODIES[b].gate_caldera || BODIES[b].claws_gate || b < 6);
+        const int do_ring = !nobots && !doors_only && (BODIES[b].gate_caldera || BODIES[b].claws_gate || b < 6);
         if (do_ring) for (int a = -180; a < 180; a += 5) {
             float top; int r = ring_bot(&BODIES[b], M_SPRINT, (float)a, &top);
             if (r >= 0) rn5++;
@@ -413,8 +417,10 @@ static int run_terrain(uint32_t seed, int gated, int nobots, const char *only, c
                     if (!wall_foot(RAD(az), &x0, &z0)) continue;
                     const int k = az_idx(az); const float a = RAD(az);
                     const float tx = G.cal_x + cosf(a) * (CAL.r[k] + 40.f), tz = G.cal_z + sinf(a) * (CAL.r[k] + 40.f); int rc;
-                    if (run_bot(&BODIES[b], M_GO, x0, z0, &CAL, a, tx, tz, 0, &rc, &top) == 1) gok[s]++;
-                    if (run_bot(&BODIES[b], M_ZIGZAG, x0, z0, &CAL, a, tx, tz, 0, &rc, &top) == 1) zok[s]++;
+                    float topg = 0, topz = 0; const int rg_ = run_bot(&BODIES[b], M_GO, x0, z0, &CAL, a, tx, tz, 0, &rc, &topg), rz_ = run_bot(&BODIES[b], M_ZIGZAG, x0, z0, &CAL, a, tx, tz, 0, &rc, &topz);
+                    if (rg_ == 1) gok[s]++;
+                    if (rz_ == 1) zok[s]++;
+                    if (dbg) printf("    door %-22s %-6s ray %2d az %7.1f foot (%.0f,%.0f) h %.1f -> crest h %.1f: GO %d (top %.1f) zigzag %d (top %.1f)\n", BODIES[b].name, G.sec[s].name, i, az, x0, z0, gnd(x0, z0), CAL.h[k], rg_, topg, rz_, topz);
                     if (i == NRAYS / 2) {
                         sok[s] = run_bot(&BODIES[b], M_SPRINT, x0, z0, &CAL, a, tx, tz, 0, &rc, &top) == 1;
                         jok[s] = run_bot(&BODIES[b], M_JUMP, x0, z0, &CAL, a, tx, tz, 0, &rc, &top) == 1;
@@ -499,7 +505,7 @@ int main(int argc, char **argv) {
     /* leak margin of hold_deg: the crater flood sealed at hold_deg and at the round-1 stall + 2 (76.1), for the highest-grip prologue body, on the main terrain */
     if (!only || body_match("6 legs arm low", only)) {
         uint64_t hash; double secs; generate(G.seed, &hash, &secs);
-        build_crest(&CAL, G.cal_x, G.cal_z, 500.f, 1200.f, 1); build_crest(&CRA, G.nest_x, G.nest_z, 180.f, NEST_OUT, 0); build_edges();
+        build_crest(&CAL, G.cal_x, G.cal_z, 650.f, 1200.f, 1); build_crest(&CRA, G.nest_x, G.nest_z, 180.f, NEST_OUT, 0); build_edges();
         const float lims[2] = {tanf(RAD(G.hold_deg)), tanf(RAD(76.1f))};
         for (int k = 0; k < 2; k++) { Flood f; flood(lims[k], 1, 1, &f); printf("leak margin (report): sealed crater flood at slope limit %.1f deg: %d cells outside the rim, floor %s\n", k ? 76.1f : G.hold_deg, f.crater_out, f.floor_reached ? "reached" : "no"); }
         for (int d = 0; d < 4; d++) { free(EG[d]); EG[d] = NULL; }

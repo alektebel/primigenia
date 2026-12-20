@@ -11,7 +11,7 @@ import { loadDump } from './terrain_dump.mjs';
 import { edgeTable, bottleneck, crestByAz, craterByAz, azIdx } from './caldera_bottleneck.mjs';
 
 const a = process.argv.slice(2), o = (k, d) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : d; };
-const ITERS = Number(o('--iters', 25)), GOAL = Number(o('--goal', 73)), OK = Number(o('--ok', 71)), LO = Number(o('--crux-lo', 54.0)), HI = Number(o('--crux-hi', 55.3)), logPath = o('--log');
+const ITERS = Number(o('--iters', 25)), GOAL = Number(o('--goal', 73)), OK = Number(o('--ok', 71)), LO = Number(o('--crux-lo', 53.4)), HI = Number(o('--crux-hi', 54.4)), logPath = o('--log');
 const LIM = { crater: { hw_min: Number(o('--hw-min-c', 10)), rise_max: Number(o('--rise-c', 48)) }, caldera: { hw_min: Number(o('--hw-min-k', 12)), rise_max: Number(o('--rise-k', 60)) } };
 const all = readAll(), { params } = all, log = [], say = s => { console.log(s); log.push(s); };
 const norm = x => ((x + 180) % 360 + 360) % 360 - 180, tan = d => Math.tan(d * Math.PI / 180);
