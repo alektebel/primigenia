@@ -4,6 +4,7 @@ extends SceneTree
 ## or a jump cannot hide in the pattern).
 ## xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy --path godot --script res://creature/tools/seam_proof.gd -- <outdir> <part> [variants A,B,C] [bodies 0,1,2] [shades skin,flat,normals] [views side,quarter,top,back,front]
 const DB := preload("res://studio/parts_db.gd")
+const Exemplars := preload("res://creature/exemplars.gd")
 var camera := Camera3D.new()
 
 func _initialize() -> void:
@@ -39,6 +40,7 @@ func _run() -> void:
 	var shades: Array = Array((a[4] if a.size() > 4 else "skin,flat,normals").split(","))
 	var want: Array = Array((a[5] if a.size() > 5 else "side,quarter,top,back").split(","))
 	DirAccess.make_dir_recursive_absolute(out)
+	Exemplars.HEAD_JOIN = OS.get_environment("SEAM_OLD") == ""   # SEAM_OLD=1: the collar over the head, as before this round
 	root.get_node("Game").settings.quality = OS.get_environment("SEAM_TIER") if OS.get_environment("SEAM_TIER") != "" else "high"
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	root.size = Vector2i(480, 360)

@@ -144,6 +144,8 @@ static func derive(genome: Dictionary, is_leg: Callable, lib: Dictionary) -> Dic
 		"actuation": {"endo": "muscle", "exo": "exo", "hydro": "hydrostatic"}[skel],   # body class for the body shader
 		"toxic": venom, "diet": diet, "seed": seed_, "pat": pat, "pupil": pupil,
 		"legs": legs_total, "plates": plates, "wet": float(skin["wet"]), "body_r": max_r,
+		"name": str(genome.get("name", "")),
+		"mouth": preload("res://creature/mouth_looks.gd").for_name(str(genome.get("name", ""))),   # look of the new mouth (look only)
 	}
 	out["palette"] = palette(skin, venom, diet, float(skin["wet"]))
 	return out

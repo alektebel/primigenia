@@ -38,7 +38,8 @@ func build(p: Dictionary, radius: float) -> Node3D:
 		v.y *= 1.0 - .16 * cleft + .04 * flute
 		boss.pos[i] = v
 		boss.uv.append(Vector2(.5 + .48 * v.z, v.x))
-	boss.compute_vertex_normals().scale(width*r, .65*r, depth*r).translate(0, .38*r, .88*r)
+	# A horny boss on the brow and nose bridge, not a helmet over the face: smaller, set up on the dome, so the nose and the mouth under it stay visible.
+	boss.compute_vertex_normals().scale(width * r * .84, .5 * r, depth * r * .74).translate(0, .66 * r, .34 * r)
 	# Horn, not ivory: the shield takes the dark root colour of the keratin and the animal's own skin colour, so it does not read as
 	# a bone cap on a differently coloured head.
 	var shield_mat := mats.bone.duplicate() as ShaderMaterial

@@ -1,10 +1,14 @@
 extends RefCounted
 ## Visual recipes only. Dimensions in metres, +Z along the surface normal.
-## The game draws the OLD mouth until the owner approves the skull mouths (PART-2 C). Proof tools set it.
+## THE ONE SWITCH for the skull mouths (PART-2 C): flip this constant to true to make every `fauces` the new welded mouth.
+## The game draws the OLD mouth until the owner approves them. Each species' look: MouthLooks.BY_NAME (anything else: "starter").
+## A creature that has a new mouth at its head tip AND a romo / jaw_nipper there keeps the welded mouth; the other part falls back to its own collar.
 static var NEW_MOUTH := false
 ## Look-only: with NEW_MOUTH, a mouth at the head tip is welded into the body mesh (the head front cap is pulled in
 ## and the muzzle skin continues the head ring). Tools switch it off to compare.
 static var WELD := true
+## Look-only: romo and jaw_nipper on a head tip grow their skin dome out of the head's last ring (head_dome); tools switch it off to compare.
+static var HEAD_JOIN := true
 var maker
 var mats: CreatureMaterials
 var low: bool
@@ -13,6 +17,17 @@ var seed: int
 const HORN_SPLAY := .55
 ## More instances of one part than this on a creature and each is built at the low-detail level (cost, not design).
 const CROWD_LOW := 3
+
+## Per-species look tuning (look only: no sim number, no part added or removed): scale and a few style switches by creature name and part id.
+## Creatures the player builds have other names and get none of it. Read with `look_of`.
+const SPECIES_LOOK := {
+	"Acechalunas": {"jaw_nipper": {"scale": 2.1}},                                               # its old toothed jaws were as long as the head
+	"Garfio": {"cresta": {"scale": 2.1, "dark": 1.0, "straight": 1.0, "web": 0.0}},              # tall dark spikes, as before the redo
+	"Merodeador": {"ojo": {"scale": 1.15, "lift": .45}},                                            # the eye sat under its hump
+}
+
+func look_of(type: String, key: String, default := 1.0) -> float:
+	return float(SPECIES_LOOK.get(str(mats.bio.get("name", "")), {}).get(type, {}).get(key, default))
 
 static func low_detail() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -119,9 +134,9 @@ func eye(p: Dictionary, radius: float) -> Node3D:
 	# Size follows the head it sits on, but never shrinks below 75 % of the old absolute eye (80 % of the head at most) nor grows past
 	# 125 % of it: a thin head used to get an eye the size of a pea that nobody could find at game camera distance.
 	var old := .2 * float(p.size)
-	var r := clampf(radius * .61 * pow(float(p.size), .72), minf(.75 * old, .8 * radius), 1.25 * old)
+	var r := clampf(radius * .61 * pow(float(p.size), .72), minf(.75 * old, .8 * radius), 1.25 * old) * look_of("ojo", "scale")
 	# Sunk .12 r (was .21 r): at .21 Rondo's eye sat entirely behind its muzzle and the thick body's lids wore a hard rim.
-	eye_root.position.z = .015 - .12 * r
+	eye_root.position.z = .015 - .12 * r + look_of("ojo", "lift", 0.0) * r
 	var n := 10 if low else 20
 	var h := 5 if low else 9
 	var kind := str(p.get("pupil", "auto"))

@@ -4,7 +4,7 @@ func build(p: Dictionary, radius: float) -> Node3D:
 	var root := Node3D.new()
 	var face: Node3D = maker._group(root, "Clypeus")
 	face.rotation.x = .62
-	var r := radius * pow(float(p.size), .68)
+	var r := radius * pow(float(p.size), .68) * look_of("jaw_nipper", "scale")
 	var form := seed % 3
 	var reach: float = [1.71, 1.46, 1.95][form]
 	var bend: float = [1.61, 1.86, 1.42][form]

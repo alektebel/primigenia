@@ -472,7 +472,7 @@ func _build_parts() -> void:
 					q = q * Quaternion(X0, tilt)
 				xf.basis = Basis(q) * Basis.from_scale(Vector3(sg, 1, 1))
 			var pp := p
-			if p["type"] in ["romo", "jaw_nipper"] and float(p["t"]) >= .95 and _centered(p) and CreatureJoints.level > 0:
+			if p["type"] in ["romo", "jaw_nipper"] and float(p["t"]) >= .95 and _centered(p) and CreatureJoints.level > 0 and CreatureParts.Exemplars.HEAD_JOIN and _weld_part < 0:
 				pp = p.duplicate()
 				_hide_head_cap()
 				pp["_join"] = _head_join(xf)

@@ -5,6 +5,18 @@ extends RefCounted
 ## Every parameter is a smooth deformation applied to the skull's sections and tooth row before
 ## the mesh is built. Lengths are in head units (r). Defaults reproduce the neutral baboon-derived
 ## shape. Safe range in brackets; outside it the mesh is still valid but the joins start to show.
+## Which look a named species wears when its `fauces` is the new mouth. Look only: the sim never reads it. A creature whose name is not here
+## (anything the player builds in the nest) gets "starter" (decision A244). Rondo has a romo and Acechalunas a jaw_nipper, so they take no look.
+const BY_NAME := {
+	"Starter E: First loop": "starter",
+	"Espinodo": "boar",      # armoured, low, tusked forager
+	"Garfio": "wolf",        # the aggressive hunter: long strong muzzle, big canines
+	"Merodeador": "cat",     # the player's stalker: short deep muzzle, big curved canines
+}
+
+static func for_name(creature_name: String) -> String:
+	return str(BY_NAME.get(creature_name, ""))
+
 const PARAMS := {
 	"length": 1.19,     # [.6 - 3.4] muzzle length. Only the stations ahead of the cheek teeth stretch; the hinge and the cheek stay put.
 	"width": 1.0,       # [.45 - 1.3] muzzle width (whole muzzle, cheek excluded).
