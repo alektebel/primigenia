@@ -1,5 +1,5 @@
 extends SceneTree
-## PARTS-all evidence. godot --rendering-driver opengl3 --path godot --script res://creature/tools/parts_all_shots.gd -- <mode> <outdir> [joints level]
+## PARTS-all evidence. godot --rendering-driver opengl3 --path godot --script res://creature/tools/parts_all_shots.gd -- <mode> <outdir> [joints level] [width]
 ##   front   one head-on view per species (horns and eyes seen from ahead)
 ##   valley  all eight valley species in the game's relative sizes, camera at the valley distance (about 11.8 m)
 ## Same camera and light as species_audit.gd, so before (main) and after (this branch) compare directly.
@@ -25,7 +25,8 @@ func _run() -> void:
 	if a.size() > 2:
 		CreatureJoints.level = int(a[2])
 	DirAccess.make_dir_recursive_absolute(out)
-	var stage := CreaturePreview.new(self, Vector2i(960, 540))
+	var w := int(a[3]) if a.size() > 3 else 960
+	var stage := CreaturePreview.new(self, Vector2i(w, w * 9 / 16))
 	if mode == "front":
 		for id in SCALE:
 			var c := _load(stage, id, Vector3.ZERO)
@@ -50,8 +51,6 @@ func _run() -> void:
 			cs.append(c)
 		for i in 6:
 			await process_frame
-		for fov in [48.0, 30.0]:
-			var dist := 11.8
-			stage.orbit(Vector3(.3, .55, 0), .35, .42, dist, fov)
-			(await stage.capture(self, 4)).save_jpg("%s/valley_fov%d.jpg" % [out, int(fov)], .92)
+		stage.orbit(Vector3(.3, .55, 0), .35, .42, 11.8, 48.0)
+		(await stage.capture(self, 4)).save_jpg("%s/valley.jpg" % out, .92)
 	quit()

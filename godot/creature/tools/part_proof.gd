@@ -64,6 +64,8 @@ func run() -> void:
 		CreatureJoints.level = 0
 	for body in 3:
 		await capture(body, -1)
+	if pass_name == "before":
+		await capture(0, 0)   # the old part framed like the variants of the sheet
 	if pass_name == "after":
 		for variant in 3:
 			await capture(0, variant)

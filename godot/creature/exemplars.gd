@@ -8,6 +8,8 @@ var seed: int
 static var NEW_MOUTH := false
 ## Roll of the horn's sweep plane (radians, mirrored with the side): look only.
 const HORN_SPLAY := .55
+## More instances of one part than this on a creature and each is built at the low-detail level (cost, not design).
+const CROWD_LOW := 3
 
 static func low_detail() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -17,7 +19,7 @@ static func low_detail() -> bool:
 func _init(builder) -> void:
 	maker = builder
 	mats = builder.mats
-	low = low_detail()
+	low = low_detail() or int(builder.get("crowd")) > CROWD_LOW
 	seed = int(mats.bio.get("seed", 0))
 
 func piece(parent: Node3D, label: String, geo: CreatureGeo, material) -> MeshInstance3D:
@@ -31,10 +33,10 @@ func ell(radii: Vector3, center: Vector3, sides: int, rings: int) -> CreatureGeo
 func eye(p: Dictionary, radius: float) -> Node3D:
 	var root := Node3D.new()
 	var eye_root: Node3D = maker._group(root, "eye")
-	# Size follows the head it sits on, but never shrinks below 60 % of the old absolute eye (80 % of the head at most) nor grows past
+	# Size follows the head it sits on, but never shrinks below 75 % of the old absolute eye (80 % of the head at most) nor grows past
 	# 125 % of it: a thin head used to get an eye the size of a pea that nobody could find at game camera distance.
 	var old := .2 * float(p.size)
-	var r := clampf(radius * .53 * pow(float(p.size), .72), minf(.6 * old, .8 * radius), 1.25 * old)
+	var r := clampf(radius * .61 * pow(float(p.size), .72), minf(.75 * old, .8 * radius), 1.25 * old)
 	# Sunk .12 r (was .21 r): at .21 Rondo's eye sat entirely behind its muzzle and the thick body's lids wore a hard rim.
 	eye_root.position.z = .015 - .12 * r
 	var n := 10 if low else 20

@@ -419,6 +419,16 @@ func _centered(p: Dictionary) -> bool:
 	return not maker.is_leg(p["type"]) and abs(sin(float(p["ang"]))) < .14
 
 
+## Instances of one part type on this creature (each non-centred part is built on both sides, `sides` = 2; radial bodies pass their
+## fold). Many copies of a part (a porcupine's quills) are built at the low-detail level, so the whole animal stays light.
+func _crowd(plist: Array, type: String, copies: int) -> int:
+	var n := 0
+	for q in plist:
+		if q["type"] == type:
+			n += 1 if _centered(q) or int(q.get("single", 0)) != 0 else copies
+	return n
+
+
 func _build_parts() -> void:
 	var nodes: Array = genome["nodes"]
 	var max_r := 0.0
@@ -438,7 +448,9 @@ func _build_parts() -> void:
 				_make_leg(pi, p, sg, A)
 				continue
 			var ctx := {"head": float(nodes[-1]["r"]), "body": max_r, "height": o.y + ground_offset, "mouthHeight": float(nodes[-1]["y"]) + ground_offset}
+			maker.crowd = _crowd(plist, p["type"], 2)
 			var g := maker.make(p, o, mount_radius(p["t"]), ctx)
+			maker.crowd = 1
 			g.name = "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]
 			var sink := 0.0 if String(p["type"]).begins_with("tail_") else .015
 			var rot := float(p.get("rot", 0.0))

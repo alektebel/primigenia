@@ -309,6 +309,10 @@ static func finalize(root: Node) -> void:
 
 ## rig.js LIB[type].make(p, off, r, context). Returns the part root.
 ## context: {head, body, height, mouthHeight}.
+## Instances of the part type being made on this creature (set by the creature before `make`): see Creature._crowd.
+var crowd := 1
+
+
 func make(p: Dictionary, off: Vector3, r := .6, context := {}) -> Node3D:
 	var type: String = p["type"]
 	var m := meta(type)
