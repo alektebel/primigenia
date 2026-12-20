@@ -1,6 +1,7 @@
 extends SceneTree
 ## PART-1. Arguments: part, pass (before/after/blender), output directory.
 const DB := preload("res://studio/parts_db.gd")
+const VALLEY_A := ["pua", "tail_spike", "placa", "cresta"]
 var part: String
 var pass_name: String
 var out: String
@@ -14,7 +15,7 @@ func specimen(body: int, variant: int) -> Dictionary:
 	for node in g.nodes:
 		node.r *= [1.0, 1.8, .68][body]
 		node.z *= [1.0, 1.0, 1.45][body]
-	if part in ["ojo", "cuerno"]:
+	if part in ["ojo", "cuerno"] or part in VALLEY_A:
 		g.parts.append(DB.new().defaults(part))
 	if part == "ojo" and variant >= 0:
 		g.parts.back().pupil = ["round", "slit", "bar"][variant]
@@ -49,7 +50,7 @@ func run() -> void:
 	await process_frame
 	if pass_name == "blender":
 		var layout := []
-		for id in ["ojo", "pata", "fauces", "cuerno"]:
+		for id in (VALLEY_A if part == "A" else ["ojo", "pata", "fauces", "cuerno"]):
 			part = id
 			for variant in [-1, 0, 1, 2]:
 				CreatureJoints.level = 0 if variant < 0 else 3
@@ -119,7 +120,7 @@ func capture(body: int, variant: int) -> void:
 	if pass_name == "after":
 		assert(triangles > 0 and triangles <= (800 if CreatureParts.Exemplars.low_detail() else 2500))
 	print(part, " ", body, " ", variant, " tris ", triangles, " draws ", meshes.size(), " center ", center)
-	var span: float = {"ojo":.66, "pata":.36, "fauces":.42, "cuerno":1.22}[part]
+	var span: float = {"ojo":.66, "pata":.36, "fauces":.42, "cuerno":1.22}.get(part, 1.0)
 	if part == "cuerno":
 		center.y += .31
 	if part == "fauces":
@@ -133,8 +134,21 @@ func capture(body: int, variant: int) -> void:
 			center += Vector3(0, -.16, -.075)
 			span = .61
 		angles = [Vector3(.9, .48, 1)]
+	if part in VALLEY_A:
+		var scale: float = [1., 1.8, .68][body]
+		if part == "tail_spike":
+			center += Vector3(0, .04, -.16) * scale
+			span = .49 * scale
+			if variant == -1:
+				angles.append(Vector3.FORWARD)
+			angles[3 if variant == -1 else 0] = Vector3(.58, 1, -.9)
+		else:
+			span = {"pua":.75, "placa":1.19, "cresta":1.38}[part] if variant == -1 else .46
+			center.y += span * .29
+			if variant != -1:
+				angles[0] = Vector3(1, .65, -.55)
 	for i in angles.size():
-		var distance := span * 1.5
+		var distance := 3.2 if part in VALLEY_A and variant == -1 and i == 0 else span * 1.5
 		if part == "ojo" and variant >= 0:
 			distance = .2
 			span = .165
