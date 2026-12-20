@@ -10,6 +10,8 @@ var out: String
 var camera := Camera3D.new()
 
 func _initialize() -> void:
+	if OS.get_environment("MOUTH_SHADE") == "wire":
+		RenderingServer.set_debug_generate_wireframes(true)
 	run.call_deferred()
 
 ## Starter body (0), thick (1) or thin and long (2).
@@ -59,6 +61,7 @@ func run() -> void:
 	var tier := args[4] if args.size() > 4 else "high"
 	DirAccess.make_dir_recursive_absolute(out)
 	Exemplars.NEW_MOUTH = true
+	Exemplars.WELD = OS.get_environment("MOUTH_NOWELD") == ""
 	root.get_node("Game").settings.quality = tier
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	root.size = Vector2i(1920, 1080) if mode == "game" else Vector2i(480, 360)
@@ -76,6 +79,8 @@ func run() -> void:
 		root.add_child(light)
 		light.rotation_degrees = rot
 		light.light_energy = 1.15 if rot.y > 0 else .7
+	if OS.get_environment("MOUTH_SHADE") == "wire":
+		root.debug_draw = Viewport.DEBUG_DRAW_WIREFRAME
 	await process_frame
 	for name in names:
 		Fauces.look_override = name
@@ -83,6 +88,49 @@ func run() -> void:
 		root.add_child(animal)
 		animal.build(specimen(body))
 		animal.pose_legs_rest()
+		# Proof renders: one flat grey material, or the world-space normals as colour (a break cannot hide in the pattern).
+		var shade := OS.get_environment("MOUTH_SHADE")
+		if shade != "":
+			var override: Material
+			if shade == "wire":
+				override = null
+			elif shade == "normals":
+				var sh := Shader.new()
+				sh.code = "shader_type spatial; render_mode unshaded; varying vec3 wn; void vertex(){ wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); } void fragment(){ ALBEDO = normalize(wn) * 0.5 + 0.5; }"
+				override = ShaderMaterial.new()
+				(override as ShaderMaterial).shader = sh
+			else:
+				override = StandardMaterial3D.new()
+				(override as StandardMaterial3D).albedo_color = Color(.72, .72, .72)
+				(override as StandardMaterial3D).roughness = .9
+			for mi in animal.find_children("*", "MeshInstance3D", true, false):
+				if not mi.has_meta("tooth") and override != null:
+					mi.material_override = override
+		if OS.get_environment("WELD_DEBUG") != "":
+			var sk: Skeleton3D = animal.skeleton
+			for b in sk.get_bone_count():
+				if not sk.get_bone_pose(b).is_equal_approx(sk.get_bone_rest(b)):
+					print("POSED bone ", b)
+			var arr: Array = animal.body_mesh.mesh.surface_get_arrays(0)
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var ymax := -1e9
+			var zmax := -1e9
+			for v in vs:
+				if v.z > .5:
+					ymax = maxf(ymax, v.y)
+					zmax = maxf(zmax, v.z)
+			print("mesh verts ", vs.size(), " ymax(z>.5) ", ymax, " zmax ", zmax, " aabb ", animal.body_mesh.mesh.get_aabb())
+			for nm in ["MaxillaSkin", "NosePad", "Lip", "MandibleSkin"]:
+				var nd := mouth_of(animal).find_child(nm, true, false) as MeshInstance3D
+				var gg: CreatureGeo = nd.get_meta("geo")
+				var bb := AABB()
+				var first := true
+				for v in gg.pos:
+					var wv: Vector3 = nd.global_transform * v
+					bb = AABB(wv, Vector3.ZERO) if first else bb.expand(wv)
+					first = false
+				print("DBG ", nm, " y ", bb.position.y, "..", bb.end.y, " z ", bb.position.z, "..", bb.end.z)
+			print("bones ", sk.get_bone_count(), " body_mesh global ", animal.body_mesh.global_transform, " node global ", mouth_of(animal).global_transform)
 		var node := mouth_of(animal)
 		var jaw: Node3D = node.get_meta("jaw")
 		var muzzle: Node3D = node.find_child("Muzzle", true, false)
@@ -109,16 +157,19 @@ func run() -> void:
 		var center := box.get_center()
 		var span := box.size.length()
 		var open: float = float(node.get_meta("open"))
-		var views := {"side": [muzzle.global_basis.x, 0.0], "quarter": [(muzzle.global_basis.x * .8 + muzzle.global_basis.z * .65 + muzzle.global_basis.y * .3), 0.0],
-			"front": [muzzle.global_basis.z + muzzle.global_basis.y * .08, 0.0], "open": [(muzzle.global_basis.x + muzzle.global_basis.z * .38 + muzzle.global_basis.y * .12), open]}
+		var mb: Basis = muzzle.global_basis
+		if OS.get_environment("MOUTH_WORLD") != "":
+			mb = Basis.IDENTITY.rotated(Vector3.RIGHT, -float(OS.get_environment("MOUTH_WORLD")))
+		var views := {"side": [mb.x, 0.0], "quarter": [(mb.x * .8 + mb.z * .65 + mb.y * .3), 0.0],
+			"front": [mb.z + mb.y * .08, 0.0], "open": [(mb.x + mb.z * .38 + mb.y * .12), open]}
 		if mode == "game":
 			views = {"side": views.side, "quarter": views.quarter}
 		if mode == "side":
 			views = {"side": views.side}
 		elif mode == "one":
 			views = {"side": views.side, "quarter": views.quarter, "front": views.front, "open": views.open,
-				"top": [muzzle.global_basis.y + muzzle.global_basis.z * .05, 0.0], "below": [-muzzle.global_basis.y + muzzle.global_basis.z * .2 + muzzle.global_basis.x * .2, 0.0],
-				"openq": [(muzzle.global_basis.x * .8 + muzzle.global_basis.z * .65 + muzzle.global_basis.y * .3), open]}
+				"top": [mb.y + mb.z * .05, 0.0], "below": [-mb.y + mb.z * .2 + mb.x * .2, 0.0],
+				"openq": [(mb.x * .8 + mb.z * .65 + mb.y * .3), open]}
 		for v in views:
 			jaw.rotation.x = views[v][1]
 			var b2 := bounds(node)
@@ -130,9 +181,9 @@ func run() -> void:
 				dist = float(OS.get_environment("MOUTH_FIXED"))
 			var c2 := b2.get_center()
 			if OS.get_environment("MOUTH_JOIN") != "":
-				c2 = node.global_position + muzzle.global_basis.z * float(OS.get_environment("MOUTH_JOIN"))
+				c2 = node.global_position + mb.z * float(OS.get_environment("MOUTH_JOIN"))
 			camera.position = c2 + (views[v][0] as Vector3).normalized() * dist
-			camera.look_at(c2, muzzle.global_basis.y)
+			camera.look_at(c2, mb.y)
 			await snap("%s-%d-%s" % [name, body, v])
 		animal.free()
 		await process_frame

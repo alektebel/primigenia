@@ -2,6 +2,9 @@ extends RefCounted
 ## Visual recipes only. Dimensions in metres, +Z along the surface normal.
 ## The game draws the OLD mouth until the owner approves the skull mouths (PART-2 C). Proof tools set it.
 static var NEW_MOUTH := false
+## Look-only: with NEW_MOUTH, a mouth at the head tip is welded into the body mesh (the head front cap is pulled in
+## and the muzzle skin continues the head ring). Tools switch it off to compare.
+static var WELD := true
 var maker
 var mats: CreatureMaterials
 var low: bool

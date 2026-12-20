@@ -12,6 +12,7 @@ const SIDE := .70711
 ## Tools only: force one look for every mouth built (the game picks from the creature's biology).
 static var look_override := ""
 var L: Dictionary
+var weld := false  ## the maxilla skin is welded into the body mesh by Creature (see Creature._weld_mouth)
 var cut := 0       ## detail steps taken off to fit the triangle budget
 
 # The oral lining uses a lateral projection. Supply its tangent frame without
@@ -140,6 +141,20 @@ func vert(rg: Dictionary, upper: bool, lining: bool, x: float, y: float) -> Vect
 		v.z += float(rg.nose) * (.049 - .045 * x * x - .068 * h)
 	return v
 
+## Vertices of the closed section that form the outer (top and sides) skin, as [psi, j] sorted by psi,
+## psi = 0 at the top centre, negative toward +x. Down to just below the lip line.
+func top_arc(sides: int) -> Array:
+	var res := []
+	for j in sides:
+		var a := TAU * j / sides
+		if sin(a) <= .8:
+			res.append([wrapf(1.5 * PI - a, -PI, PI), j])
+	res.sort_custom(func(x, y): return x[0] < y[0])
+	return res
+
+func in_top(j: int, sides: int) -> bool:
+	return sin(TAU * j / sides) <= .8
+
 func steps_for() -> int:
 	var s := 6 if low else 12
 	if fl("length") > 1.8:
@@ -177,6 +192,8 @@ func loft(upper: bool, lining: bool) -> CreatureGeo:
 			if i > first:
 				var b := (i - first - 1) * sides + j
 				var c := (i - first - 1) * sides + (j + 1) % sides
+				if weld and upper and not lining and in_top(j, sides) and in_top((j + 1) % sides, sides):
+					continue   # this part of the skin is the welded strip
 				geo.idx.append_array([b, b + sides, c, c, b + sides, c + sides])
 	var end := (steps - first) * sides
 	for j in range(1, sides - 1):
@@ -328,6 +345,7 @@ func mouth(p: Dictionary, radius: float) -> Node3D:
 
 func build(p: Dictionary, radius: float) -> Node3D:
 	var root := Node3D.new()
+	weld = WELD and float(p.get("t", 0.0)) >= .95 and absf(sin(float(p.get("ang", 0.0)))) < .14
 	var muzzle: Node3D = maker._group(root, "Muzzle")
 	var r := .55 * float(p.size)
 	if r > radius:
@@ -361,7 +379,8 @@ func build(p: Dictionary, radius: float) -> Node3D:
 	var throat := ell(Vector3(.42, .475, .39) * squeeze * r, (Vector3(0, .115, .16) - pivot) * r, 6 if low else 8, 3 if low else 4)
 	piece(jaw, "Pharynx", throat, recess)
 	var collar_r := COLLAR_RADII * Vector3(.8 + .2 * fl("cheek") * fl("width"), 1, 1)
-	piece(muzzle, "Collar", ell(collar_r * r, COLLAR_CENTER * r, 6 if low else 10, 4 if low else 5), mats.skin).set_meta("smooth_skin", OS.get_environment("MOUTH_OLDSKIN") == "")
+	if not weld:
+		piece(muzzle, "Collar", ell(collar_r * r, COLLAR_CENTER * r, 6 if low else 10, 4 if low else 5), mats.skin).set_meta("smooth_skin", OS.get_environment("MOUTH_OLDSKIN") == "")
 	var tl := minf(length, 1.9)
 	var tongue := ell(Vector3(.245, .119, tl * .38) * r, (Vector3(0, -.078, tl * .40) - pivot) * r, 5 if low else 8, 3 if low else 4)
 	if cut < 5:
@@ -413,10 +432,21 @@ func build(p: Dictionary, radius: float) -> Node3D:
 				var line := rim(upper, 3)
 				piece(parent, "Lip", line.translate(-offset.x, -offset.y, -offset.z).scale_all(r), lip)
 			geo.translate(-offset.x, -offset.y, -offset.z).scale_all(r)
+			if weld and upper and not lining:
+				var sides := skin_sides()
+				var arc := top_arc(sides)
+				var psi := PackedFloat32Array()
+				for e in arc:
+					psi.append(e[0])
+				var stations := []
+				for k in range(steps_for() + 1):
+					var ring := PackedVector3Array()
+					for e in arc:
+						ring.append(geo.pos[(k + 2) * sides + int(e[1])])
+					stations.append(ring)
+				root.set_meta("weld", {"rings": stations, "psi": psi, "xf": muzzle.transform})
 			var label := "Maxilla" if upper else "Mandible"
-			var skin_piece := piece(parent, label + ("Gum" if lining else "Skin"), geo, gum if lining else mats.skin)
-			if not lining:
-				skin_piece
+			piece(parent, label + ("Gum" if lining else "Skin"), geo, gum if lining else mats.skin)
 		if fl("beak") > 0.0:
 			var line := margin_line(upper, 4 if low else 7, .34)
 			var bw := []
