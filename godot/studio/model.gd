@@ -23,6 +23,11 @@ var _fut: Array = []
 var _depth := 0
 var _tx_start := ""
 var dirty := false
+## ED-2 budget: the studio sets this to a Callable(doc) -> bool, true when that body costs more DNA than there is. Every path that can add
+## cost (add_part, add_vertebra, a spine end drag) asks it first and refuses; `last_refusal` says why in numbers for the UI line.
+var budget_check: Callable = Callable()
+var cost_fn: Callable = Callable()          # (doc) -> int, the cost of a whole body (shown in the refusal line)
+var last_refusal := {}
 var _chain_s := .8                    # the body's own segment length when the open edit began (ED-2: the chain invariant is relative to it)
 var selected_region := -1             # index into doc.regions (UI state, not in the history)
 
@@ -223,9 +228,28 @@ func _fit_ang(type: String, ang: float) -> float:
 		a = 0.0 if cos(a) > 0 else PI
 	return a
 
+## Standalone body cost, the same sum as creature.gd stats: part costs plus 5 per vertebra beyond six.
+func standalone_cost(d: Dictionary) -> int:
+	var c := 0
+	for p in d["parts"]:
+		c += int(parts_db.by_id.get(p["type"], {}).get("dna_cost", 0))
+	return c + maxi(0, d["nodes"].size() - 6) * 5
+
+func over_budget(d: Dictionary) -> bool:
+	return budget_check.is_valid() and bool(budget_check.call(d))
+
+func _refuse(what: String, d: Dictionary) -> void:
+	last_refusal = {"what": what, "cost": int(cost_fn.call(d)) if cost_fn.is_valid() else standalone_cost(d)}
+
 func add_part(type: String, t := -1.0, ang := NAN, params := {}) -> int:
 	if not parts_db.has(type) or doc["parts"].size() >= 256:
 		return -1
+	if budget_check.is_valid():
+		var cand: Dictionary = doc.duplicate(true)
+		cand["parts"].append(parts_db.defaults(type))
+		if over_budget(cand):
+			_refuse(type, cand)
+			return -1
 	begin()
 	var p: Dictionary = parts_db.defaults(type)
 	if t >= 0.0:
@@ -575,7 +599,7 @@ func _move_node(i: int, y: float, z: float) -> int:
 		var j := 1 if i == 0 else N.size() - 2
 		var m: Dictionary = N[j]
 		var d := Vector2(n["y"] - m["y"], n["z"] - m["z"]).length()
-		if d > 1.3 * _chain_s and N.size() < MAX_NODES_EDIT:
+		if d > 1.3 * _chain_s and N.size() < MAX_NODES_EDIT and not (budget_check.is_valid() and over_budget(_with_extra_node())):
 			N.insert(1 if i == 0 else N.size() - 1, {"y": (n["y"] + m["y"]) / 2, "z": (n["z"] + m["z"]) / 2, "r": (n["r"] + m["r"]) / 2})
 			if i != 0:
 				out = N.size() - 1
@@ -589,6 +613,11 @@ func _move_node(i: int, y: float, z: float) -> int:
 	_close_chain(_chain_s)
 	_touch()
 	return out
+
+func _with_extra_node() -> Dictionary:
+	var c: Dictionary = doc.duplicate(true)
+	c["nodes"].append({"y": 0.0, "z": 0.0, "r": .1})
+	return c
 
 ## Interior vertebra drag with a soft chain: the vertebra goes to (y, z) and its neighbours follow with FALLOFF weights
 ## (up to three each side), each placed at its original distance from the previous one, so the curve stays natural: no kinks, no
@@ -707,6 +736,16 @@ func bend_end(i: int, y: float, z: float) -> int:
 	var endp := anchor + dir * span
 	end_node["y"] = maxf(endp.x, float(end_node["r"]) + .1)
 	end_node["z"] = endp.y
+	# ED-2: the vertebrae the drag generates cost DNA: drop them from the far end until the body fits (like the vertebra cap)
+	if budget_check.is_valid() and not gen.is_empty():
+		var test_doc: Dictionary = doc.duplicate(true)
+		while not gen.is_empty():
+			test_doc["nodes"] = keep + gen + [end_node]
+			if not over_budget(test_doc):
+				break
+			gen.pop_back()
+			end_capped = true
+			_refuse("vertebra", test_doc)
 	keep.append_array(gen)
 	keep.append(end_node)
 	if not head:
@@ -734,6 +773,12 @@ func add_vertebra(i: int) -> bool:
 	var N: Array = doc["nodes"]
 	if not can_add_vertebra() or i < 0 or i >= N.size() - 1:
 		return false
+	if budget_check.is_valid():
+		var cand: Dictionary = doc.duplicate(true)
+		cand["nodes"].append({"y": 0.0, "z": 0.0, "r": .1})
+		if over_budget(cand):
+			_refuse("vertebra", cand)
+			return false
 	begin()
 	var a: Dictionary = N[i]; var b: Dictionary = N[i + 1]
 	# ED-2: a new vertebra adds a segment of the body's own length (halving the segment would crowd the chain: ten adds in one place

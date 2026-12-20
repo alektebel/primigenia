@@ -178,6 +178,8 @@ func _ready() -> void:
 	stats_open = _stats_flag(null)
 	model = Model.new(parts_db)
 	model.new_from_seed(_starter_seed(), false)       # the starter body (A29); Merodeador stays a seed in the list
+	model.budget_check = Callable(self, "_body_over_budget")
+	model.cost_fn = Callable(self, "_body_cost")
 	model.changed.connect(_on_model_changed)
 	model.selection_changed.connect(_on_selection_changed)
 	model.history_changed.connect(_sync_history)
@@ -631,12 +633,14 @@ func _build_hud() -> void:
 	hint_label = Label.new()
 	hint_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)   # contextual feedback only; persistent instructions live on Help
 	hint_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	hint_label.offset_left = 88; hint_label.offset_right = -400
+	hint_label.offset_left = 420; hint_label.offset_right = -400      # clear of the open palette card (ends at x = 403)
 	hint_label.offset_bottom = -16
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint_label.add_theme_color_override("font_color", ThemeFactory.MUTED)
 	hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint_label.add_theme_color_override("font_outline_color", Color(.05, .09, .12, .9))
+	hint_label.add_theme_constant_override("outline_size", 5)
 	hud.add_child(hint_label)
 	_set_hint("")
 	_rebuild_panel()
@@ -995,11 +999,65 @@ func _build_dna_card() -> void:
 	col.add_child(dna_track)
 	_update_dna()
 
+# ---- ED-2 budget. One place says what a body costs and what is left; the model refuses every add that would pass it.
+## Cost of a whole body in the DNA the player spends: in the nest the pending cost of the changes (owned parts are free), else the sum of the parts.
+func _body_cost(d: Dictionary) -> int:
+	return nest_pending_cost(d) if nest_world != null else model.standalone_cost(d)
+
+## DNA available for this body: the nest balance, or the standalone budget.
+func dna_available() -> int:
+	return int(nest_world.state().social.dna_balance) if nest_world != null else DNA_BUDGET
+
+func _body_over_budget(d: Dictionary) -> bool:
+	return _body_cost(d) > dna_available()
+
+func dna_left() -> int:
+	return dna_available() - _body_cost(model.doc)
+
+## What adding one more `id` would cost now (0 when the nest already owns or already counts that part).
+func part_add_cost(id: String) -> int:
+	if nest_world == null:
+		return int(parts_db.by_id[id].get("dna_cost", 0))
+	var cand: Dictionary = model.doc.duplicate(true)
+	cand["parts"].append(parts_db.defaults(id))
+	return _body_cost(cand) - _body_cost(model.doc)
+
+func can_afford(id: String) -> bool:
+	return part_add_cost(id) <= dna_left()
+
+func refusal_text(id: String) -> String:
+	var c := part_add_cost(id)
+	var left := maxi(0, dna_left())
+	return ("%s cuesta %d ADN y te quedan %d." % [i18n.part_name(id), c, left]) if lang == "es" else ("%s costs %d DNA and you have %d left." % [i18n.part_name(id), c, left])
+
+## Dim the palette entries that no longer fit, with the cost in the warning colour (they still answer a press, with the reason in words).
+func _refresh_budget() -> void:
+	if model == null or palette_buttons.is_empty():
+		return
+	for id in palette_buttons:
+		var b: Button = palette_buttons[id]
+		var cost_lbl: Label = b.get_node_or_null("Cost")
+		var fits := can_afford(id)
+		b.modulate = Color.WHITE if fits else Color(1, 1, 1, .5)
+		b.set_meta("fits", fits)
+		if cost_lbl != null:
+			cost_lbl.text = str(part_add_cost(id)) if nest_world != null else cost_lbl.text
+			cost_lbl.add_theme_stylebox_override("normal", ThemeFactory.box(ThemeFactory.AMBER if fits else Color("e0533d"), Color(0, 0, 0, 0), 9))
+			cost_lbl.add_theme_color_override("font_color", ThemeFactory.INK if fits else Color.WHITE)
+		b.tooltip_text = _part_tooltip(id) + ("" if fits else "\n" + refusal_text(id))
+
+## A refused add: the counter shakes (as the old over-budget drop did) and the line says what it costs and what is left.
+func _refuse_add(id: String) -> void:
+	_flash(refusal_text(id), true)
+	_tick_counter(true)
+	creator_ev("add_refused", {"part": id})
+
 func dna_value() -> int:
 	var st: Dictionary = view.stats() if view != null and view.has_method("stats") else {}
 	return int(st.get("dna", 0))
 
 func _update_dna() -> void:
+	_refresh_budget()
 	if dna_label == null:
 		return
 	if nest_world != null:
@@ -1726,10 +1784,13 @@ func _open_dialog(kind: String) -> void:
 func _set_hint(t: String) -> void:
 	if hint_label == null:
 		return
+	hint_label.remove_theme_color_override("font_color")
+	hint_label.add_theme_color_override("font_color", ThemeFactory.MUTED)
 	hint_label.text = T(t)
 	hint_label.visible = t != ""
 
-func _flash(t: String) -> void:
+func _flash(t: String, warn := false) -> void:
+	hint_label.add_theme_color_override("font_color", Color("ff8a73") if warn else ThemeFactory.MUTED)
 	hint_label.text = t
 	hint_label.show()
 	_flash_timer = 2.6
@@ -1829,6 +1890,11 @@ func _palette_input(e: InputEvent, id: String) -> void:
 		return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
 		_cancel_drag()
+		if not can_afford(id):               # ED-2: a part that costs more than the DNA left does not start a drag
+			_pending_type = ""
+			_click()
+			_refuse_add(id)
+			return
 		_drag = {"kind": "new", "type": id, "start": get_viewport().get_mouse_position(), "moved": false, "idx": -1, "tx": false, "over": false}
 		_pending_type = ""
 		_ghost.texture = _thumb_tex(id, parts_db.by_id[id]["category"])
@@ -1855,6 +1921,8 @@ func _update_new_drag(gpos: Vector2) -> void:
 			model.begin()
 			d["tx"] = true
 			d["idx"] = model.add_part(d["type"], h["t"], h["ang"])
+			if d["idx"] < 0:
+				_refuse_add(d["type"])
 		else:
 			model.place_part(d["idx"], h["t"], h["ang"])
 			model.refit_part(d["idx"])           # A73: the part keeps its proportion to the body under the cursor
@@ -2108,9 +2176,13 @@ func _stage_press(e: InputEventMouseButton) -> void:
 		var h := _hit_body(pos)
 		if not h.is_empty():
 			var idx: int = model.add_part(_pending_type, h["t"], h["ang"])
-			_dropped(idx, h["point"])
+			if idx < 0:
+				_refuse_add(_pending_type)
+			else:
+				_dropped(idx, h["point"])
 			_pending_type = ""
-			_set_hint("")
+			if idx >= 0:
+				_set_hint("")
 		else:
 			_flash(T("Llévala hasta el cuerpo de la criatura"))
 		return
@@ -2479,10 +2551,10 @@ func _nest_target(id: String) -> Dictionary:
 	return {"level": int(t.get("level", row.get("level", 1) if row.get("owned", false) else 1)), "tier": int(t.get("tier", row.get("tier", 0) if row.get("owned", false) else 0))}
 
 ## Pending DNA of everything the sketch adds (display only; C prices it again on Evolve).
-func nest_pending_cost() -> int:
+func nest_pending_cost(d: Dictionary = {}) -> int:
 	var seen := {}
 	var total := 0
-	for part in model.doc.parts:
+	for part in (d if not d.is_empty() else model.doc).parts:
 		var id: String = part.type
 		if seen.has(id):
 			continue
