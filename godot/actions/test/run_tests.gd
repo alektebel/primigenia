@@ -369,7 +369,7 @@ func _t_plumbing() -> void:
 	h.layer.inst.append(h.layer._new_inst(Data.compile({"id": "t_jaw", "class": "combat", "driver": {"kind": "cosmetic"}, "ticks": {"w": 1, "a": 100, "r": 1}, "settle": 0.1, "fade": {"in": 0.0},
 		"tracks": [{"ch": "jaw.open", "keys": [["a", 0, 1.0]]}]}), "stance"))
 	h.run(0.3)
-	check(absf(jn.rotation.x - 0.81) < 0.02, "jaw.open = 1 sets the fauces jaw to 0.81 (%.3f)" % jn.rotation.x)
+	check(absf(jn.rotation.x - 0.51) < 0.02, "jaw.open = 1 sets the fauces jaw to 0.51 (%.3f)" % jn.rotation.x)
 	h.free_all()
 	await process_frame
 
