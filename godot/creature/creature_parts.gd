@@ -914,7 +914,7 @@ func _creator_shape(type: String, p: Dictionary, r: float, s: float, context: Di
 
 ## rig.js legMeshes(): returns {up, lo, ft} Node3D groups. `up` hangs from the
 ## hip along local -Y for length a, `lo` from the knee for b, `ft` sits at the sole.
-func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inward := Vector3.ZERO, mode := 1.0, hip_dd := 0.15, torso_r := 0.0, root_gap := Vector2.ZERO) -> Dictionary:
+func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inward := Vector3.ZERO, mode := 1.0, hip_dd := 0.15, torso_r := 0.0, root_gap := Vector2.ZERO, load_s := 0.0) -> Dictionary:
 	var w: float = p["w"]
 	var kind: String = meta(type).get("foot", "garra")
 	var up := Node3D.new()
@@ -982,6 +982,12 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 			var c := _mesh(CreatureGeo.cone(w * .27, w * .95, 8).translate(0, w * .45, 0), "bone", ft)
 			c.position = Vector3(cx * w, w * .3, w * (2.25 - abs(cx) * .4))
 			set_euler(c, 1.85, 0, -cx * .35)
+	if CreatureJoints.level > 0 and load_s > 0.0:   # foot size from the leg's thickness and the body it carries (round 3, look only)
+		var fk: float = preload("res://creature/part_proportions.gd").foot_scale(w, load_s)
+		if not is_equal_approx(fk, 1.0):
+			for c in ft.get_children():
+				(c as Node3D).scale *= fk
+				(c as Node3D).position *= fk
 	return {"up": up, "lo": lo, "ft": ft, "hip_r": hip_r, "ridge": haunch}
 
 
