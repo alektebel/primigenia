@@ -5,6 +5,7 @@ name: release
 on:
   push:
     tags: ['v*']
+    branches: ['ci/release-test']   # TEMP: test run, removed after
   workflow_dispatch:
 
 concurrency:
