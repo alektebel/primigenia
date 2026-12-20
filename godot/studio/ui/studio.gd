@@ -389,6 +389,7 @@ func request_cancel(from_mouse := false) -> void:
 		return
 	creator_ev("exit", {"kind": "cancel", "changes": has_changes()})
 	_cancel_drag()
+	_pending_type = ""                   # ED-2: as Done does; found by the never-stuck tie (a clicked palette part stayed armed behind the panel)
 	if not has_changes():
 		_on_exit()
 		return
@@ -1030,7 +1031,10 @@ func dna_available() -> int:
 	return int(nest_world.state().social.dna_balance) if nest_world != null else DNA_BUDGET
 
 func _body_over_budget(d: Dictionary) -> bool:
-	return _body_cost(d) > dna_available()
+	# refused only when the candidate costs more than there is AND more than the body already does (a free add is never refused, even when the
+	# pending change already costs more than the balance: the player must still be able to fix that by editing)
+	var c := _body_cost(d)
+	return c > dna_available() and c > _body_cost(model.doc)
 
 func dna_left() -> int:
 	return dna_available() - _body_cost(model.doc)
@@ -1044,7 +1048,8 @@ func part_add_cost(id: String) -> int:
 	return _body_cost(cand) - _body_cost(model.doc)
 
 func can_afford(id: String) -> bool:
-	return part_add_cost(id) <= dna_left()
+	var c := part_add_cost(id)
+	return c <= 0 or c <= dna_left()
 
 func refusal_text(id: String) -> String:
 	var c := part_add_cost(id)
