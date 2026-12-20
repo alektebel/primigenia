@@ -460,7 +460,7 @@ func _build_parts() -> void:
 				var ahead: Vector3 = xf.basis.inverse() * A.t
 				gaze.quaternion = Quaternion(Vector3.BACK, (Vector3.BACK + ahead * .48).normalized())
 				g.get_node("eye/Lids").quaternion = gaze.quaternion
-			if p.type in ["ojo", "fauces", "cuerno"] and CreatureJoints.level > 0:
+			if p.type in ["ojo", "fauces", "cuerno"] and CreatureJoints.level > 0 and (p.type != "fauces" or CreatureParts.Exemplars.NEW_MOUTH):
 				_project_skin(g, Transform3D.IDENTITY)
 			var bone := _attach(g, p["t"])
 			parts.append({"index": pi, "type": p["type"], "category": m.get("category", ""), "side": sg, "node": g,

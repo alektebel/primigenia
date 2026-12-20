@@ -1,5 +1,7 @@
 extends RefCounted
 ## Visual recipes only. Dimensions in metres, +Z along the surface normal.
+## The game draws the OLD mouth until the owner approves the skull mouths (PART-2 C). Proof tools set it.
+static var NEW_MOUTH := false
 var maker
 var mats: CreatureMaterials
 var low: bool
