@@ -232,7 +232,7 @@ def composite_successors(state, rules, bug):
     for f in pm.TRANS:
         if f is pm.evolve:
             continue                  # replaced by the editor
-        if f.harm and not rules.harm:
+        if (f.harm and not rules.harm) or (f.spend and not rules.spend):
             continue
         for t in f(s, rules):
             lost = t.lost
@@ -517,7 +517,7 @@ def main(argv):
             return 0
     pm.PUA_COST = GAIN_CAP                 # pm.gain() caps spendable DNA at this value: the largest sum of costs
     pm.NEED_CAP[0] = max(need, pm.NEED)
-    rules = pm.Rules(need=need, harm=False)
+    rules = pm.Rules(need=need, harm=False, spend=False)   # spending is modelled by the editor itself (the other part costs DNA); the shop-spend of the prologue model is a harm there
     if tie:
         return 0 if check_tie(tie, need) else 1
     if bug in ("esc-keeps-editing", "done-offers-refused-evolve"):

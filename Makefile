@@ -1218,6 +1218,11 @@ $(BUILD)/prologue_tie: tests/test_prologue_tie.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 $(BUILD)/editor_tie: tests/test_editor_tie.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+.PHONY: godot-save-fixes-test
+godot-save-fixes-test: godot
+	mkdir -p $(BUILD)/xdg $(BUILD)/xdgc
+	XDG_DATA_HOME=$(CURDIR)/$(BUILD)/xdg XDG_CONFIG_HOME=$(CURDIR)/$(BUILD)/xdgc nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/save_fixes_test.gd
+
 .PHONY: proof
 proof: $(BUILD)/prologue_tie $(BUILD)/editor_tie
 	nice -n 10 python3 tools/proof/proof_run.py $(BUILD)/prologue_tie $(BUILD)/editor_tie

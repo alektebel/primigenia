@@ -161,7 +161,7 @@ func _load() -> void:
 		lab.cur = lab.world.state()
 		lab.quest = lab.quest.get_script().new("res://game/data/quests/first.json")
 		lab.quest.from_dict(parsed.dict.get("quest", {}))
-		var got := facts(lab)
+		var got: Dictionary = JSON.parse_string(JSON.stringify(facts(lab)))   # through JSON like the saved side: 1 and 1.0 are the same fact
 		var w: Dictionary = want[name]
 		var bad := []
 		for k in ["hash", "tick", "eggs", "pack", "dna_total", "dna_balance", "owned", "generation", "mound", "raid_kind", "eggs_held", "food_left", "lost", "step"]:
@@ -179,7 +179,7 @@ func _load() -> void:
 		lab.steps(600)
 		if str(lab.cur.hash) != str(w["hash_after_600"]):
 			bad.append("600 ticks after Continue the world differs from the world that went on without a restart")
-		var g2 := facts(lab)
+		var g2: Dictionary = JSON.parse_string(JSON.stringify(facts(lab)))
 		var wa: Dictionary = w["facts_after_600"]
 		gd = g2["done"]
 		gd.sort()
