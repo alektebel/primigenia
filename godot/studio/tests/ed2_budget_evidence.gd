@@ -17,14 +17,14 @@ func _init() -> void:
 	await _frames(8)
 	ui.model.new_from_seed("Merodeador")
 	var g := 0
-	while ui.dna_left() >= 25 and g < 40:
+	while (ui.DNA_BUDGET - ui.dna_value()) >= 25 and g < 40:
 		ui.drop_part_at_t("fauces", .5, 0.0)
 		g += 1
 	ui.model.select(-1)
 	ui.select_category("mouths")
 	ui.set_palette_open(true)
 	await _frames(30)
-	print("dna ", ui.dna_value(), " left ", ui.dna_left())
+	print("dna ", ui.dna_value(), " left ", (ui.DNA_BUDGET - ui.dna_value()))
 	await _shot("palette-dimmed")
 	var e := InputEventMouseButton.new()
 	e.button_index = MOUSE_BUTTON_LEFT
