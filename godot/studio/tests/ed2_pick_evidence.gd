@@ -85,7 +85,7 @@ func _init() -> void:
 		if i == 3 and p.distance_to(P) > 70.0:
 			_move(p)
 			await _frames(40)
-			print("beside: node ", i, " at ", p, " " hover part ", ui.view._hover_part, " hover node ", ui._hover_node)
+			print("beside: node ", i, " at ", p, " hover part ", ui.view._hover_part, " hover node ", ui._hover_node)
 			await _shot("hover-vertebra-beside")
 			break
 	quit()
