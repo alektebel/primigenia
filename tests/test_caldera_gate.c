@@ -137,7 +137,13 @@ typedef struct {
 static float LINE_AZ[3] = {-92.f, -8.f, 96.f};
 static int LINES_N;
 static int in_gap(float x, float z) { return x >= GAP_X0 && x <= GAP_X1 && fabsf(z) < GAP_HW; }
-static void flood(float limit, int sealed, Flood *r) {
+/* the falls slot: a 6 m trench from the lake to the window's edge; ISL-E builds what is beyond it, so the gates close it (a wall across x 1150 to 1360) and the table reports it open */
+static int in_falls(float x, float z) {
+    if (x < 1150.f || x > 1370.f) return 0;
+    const float zc = 360.f - (x - 1100.f) * (60.f / 260.f);
+    return fabsf(z - zc) < 25.f;
+}
+static void flood(float limit, int sealed, int seal_falls, Flood *r) {
     const int n = F.n; const size_t nn = (size_t)n * n;
     int *q = malloc(nn * sizeof(int)); uint8_t *seen = calloc(nn, 1);
     int qh = 0, qt = 0; const int start = (int)((0 + F.half) / F.cell) * n + (int)((0 + F.half) / F.cell);
@@ -152,6 +158,7 @@ static void flood(float limit, int sealed, Flood *r) {
             if (seen[nk]) continue;
             const float bx = node_x(ni), bz = node_x(nj);
             if (sealed && (in_gap(ax, az) || in_gap(bx, bz))) continue;   /* the corridor is a wall */
+            if (seal_falls && (in_falls(ax, az) || in_falls(bx, bz))) continue;
             float g;
             if (d < 4) g = EG[d][k]; else g = EG[d == 4 ? 0 : d == 5 ? 1 : d == 6 ? 2 : 3][nk];
             if (g > limit) continue;
@@ -256,8 +263,8 @@ int main(int argc, char **argv) {
           for (int k = 0; k < 8; k++) { const float x = -90.f + 37.f * k, z = 120.f - 29.f * k; assert(fabsf(cp_stage_ground(w, x, z) - gnd(x, z)) < 1e-3f); } }
         printf("%-24s %5s %5s %5s %5s | %-26s | %-34s | bots (az step %d, 60 s sprint)\n", "body", "grip", "climb", "stall", "slide", "crater: sealed / open", "caldera exits (open gap)", BOT_STEP);
         for (int b = 0; b < NB; b++) {
-            Flood fs, fo;
-            flood(hold[b], 1, &fs); flood(hold[b], 0, &fo);
+            Flood fs, fo, ff;
+            flood(hold[b], 1, 1, &fs); flood(hold[b], 0, 1, &fo); flood(hold[b], 0, 0, &ff);
             /* the crater bots: from the nest outward, every 5 degrees but the pass sector (+-10 degrees of east) */
             float cmax = 0; int cbad = 0;
             if (!nobots && (b < 6 || BODIES[b].claws_gate)) for (int a = 0; a < 360; a += BOT_STEP) {
@@ -280,7 +287,7 @@ int main(int argc, char **argv) {
                    BODIES[b].name, DEG(grip[b]), DEG(sb[b].climb), DEG(sb[b].stall), DEG(sb[b].slide),
                    BODIES[b].prologue ? "P" : " ", fs.crater_out, " ", fo.crater_out,
                    fo.upland, fo.line_hits[0], fo.line_hits[1], fo.line_hits[2], fo.other_hits, fo.other_hits ? " first at x,z " : "", fo.other_hits ? fo.other_x : 0.f, fo.other_hits ? fo.other_z : 0.f,
-                   fo.falls ? "reached" : "no", fo.floor_reached ? "reached" : "no", cmax, cbad, wup, wn, wmax, where);
+                   ff.falls ? "reached" : "no", fo.floor_reached ? "reached" : "no", cmax, cbad, wup, wn, wmax, where);
             /* gates */
             if (BODIES[b].prologue && fs.crater_out) { printf("  FAIL crater: %s reaches %d cells outside with the gap sealed (seed %u)\n", BODIES[b].name, fs.crater_out, seeds[s]); fails++; }
             if (BODIES[b].prologue && cbad) { printf("  FAIL crater bots: %s gets out of the crater at %d azimuths outside the pass (seed %u)\n", BODIES[b].name, cbad, seeds[s]); fails++; }
@@ -290,7 +297,7 @@ int main(int argc, char **argv) {
                 for (int l = 0; l < 3; l++) if (!fo.line_hits[l]) { printf("  FAIL claws: %s does not cross onto the upland by line %d (seed %u)\n", BODIES[b].name, l, seeds[s]); fails++; }
                 if (fo.other_hits) { printf("  FAIL claws: %s crosses onto the upland elsewhere (%d cells, first at az %.0f, x %.0f z %.0f) (seed %u)\n", BODIES[b].name, fo.other_hits, fo.other_az, fo.other_x, fo.other_z, seeds[s]); fails++; }
             }
-            free(fs.seen); free(fo.seen);
+            free(fs.seen); free(fo.seen); free(ff.seen);
         }
     }
     printf("\n%s: %d gate failure(s)\n", fails ? "FAIL" : "PASS caldera gates", fails);

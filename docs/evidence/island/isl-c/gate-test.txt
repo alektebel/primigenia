@@ -1,0 +1,72 @@
+derived from C: line_max_deg 57.3 (min(band 55..60 upper, clawed 4-leg climb 57.8 - 0.5)); crater_hold_deg 76.1 (highest prologue stall 74.1 + 2)
+
+== seed 1: n 1024, terrain hash e5fc1603c37cb218, generation 6.0 s, edge table 3.9 s
+body                      grip climb stall slide | crater: sealed / open      | caldera exits (open gap)           | bots (az step 5, 60 s sprint)
+4 legs plain (starter)    51.6  45.0  54.5  51.6 | P out     0 /   out 166302   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 123 m, 0 out; caldera bots 0/71 upland, max 146 m []
+2 legs plain              51.6  28.8  37.6  40.3 |   out     0 /   out 98689   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 109 m, 0 out; caldera bots 0/71 upland, max 136 m []
+6 legs plain              59.6  59.6  68.0  59.6 | P out     0 /   out 193581   | upland 30 (lines 5 13 12, other 00,0) falls reached floor reached | crater bots max 123 m, 0 out; caldera bots 0/71 upland, max 268 m []
+4 legs arm                59.6  55.3  61.5  59.6 | P out     0 /   out 193581   | upland 30 (lines 5 13 12, other 00,0) falls reached floor reached | crater bots max 123 m, 0 out; caldera bots 0/71 upland, max 266 m []
+4 legs low sprawl         56.6  51.5  58.9  56.6 | P out     0 /   out 182906   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 123 m, 0 out; caldera bots 0/71 upland, max 165 m []
+6 legs arm low            70.0  70.0  74.1  70.0 | P out     0 /   out 806315   | upland 3539 (lines 186 205 175, other 2973 first at x,z -323,720) falls reached floor reached | crater bots max 124 m, 0 out; caldera bots 0/71 upland, max 280 m []
+4 legs claws (light)      61.6  57.8  63.3  61.6 |   out     0 /   out 199270   | upland 33 (lines 7 13 13, other 00,0) falls reached floor reached | crater bots max 123 m, 0 out; caldera bots 0/71 upland, max 269 m []
+2 legs claws              61.6  48.7  53.7  55.2 |   out     0 /   out 171595   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+6 legs claws              69.6  69.6  73.9  69.6 |   out     0 /   out 805940   | upland 3476 (lines 186 199 175, other 2916 first at x,z -345,705) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+4 legs tail               56.6  51.5  58.9  56.6 |   out     0 /   out 182906   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+6 legs arm                67.6  67.6  72.6  67.6 |   out     0 /   out 802867   | upland 3249 (lines 186 167 173, other 2723 first at x,z 1102,-245) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+4 legs arm low            64.6  61.6  66.0  64.6 |   out     0 /   out 799801   | upland 3156 (lines 183 155 173, other 2645 first at x,z 1305,239) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+4 legs arm low tail       69.6  67.6  70.5  69.6 |   out     0 /   out 805940   | upland 3476 (lines 186 199 175, other 2916 first at x,z -345,705) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+4 legs claws arm          69.6  67.6  70.5  69.6 |   out     0 /   out 805940   | upland 3476 (lines 186 199 175, other 2916 first at x,z -345,705) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+8 legs plain              59.6  59.6  72.1  59.6 |   out     0 /   out 193581   | upland 30 (lines 5 13 12, other 00,0) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+3 legs plain              51.6  37.8  47.3  50.0 |   out     0 /   out 108138   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+4 legs hoof               51.6  45.0  54.5  51.6 |   out     0 /   out 166302   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+foot_gecko (cling)        75.0  75.0  75.5  75.0 |   out     0 /   out 811107   | upland 4854 (lines 189 267 260, other 4138 first at x,z 839,-555) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+
+== seed 7: n 1024, terrain hash 77f9a5db4e883fae, generation 7.4 s, edge table 4.5 s
+body                      grip climb stall slide | crater: sealed / open      | caldera exits (open gap)           | bots (az step 5, 60 s sprint)
+4 legs plain (starter)    51.6  45.0  54.5  51.6 | P out     0 /   out 170083   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 123 m, 0 out; caldera bots 0/71 upland, max 158 m []
+2 legs plain              51.6  28.8  37.6  40.3 |   out     0 /   out 98785   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 100 m, 0 out; caldera bots 0/71 upland, max 138 m []
+6 legs plain              59.6  59.6  68.0  59.6 | P out     0 /   out 194860   | upland 18 (lines 0 0 0, other 18 first at x,z 820,-636) falls reached floor reached | crater bots max 123 m, 0 out; caldera bots 0/71 upland, max 285 m []
+4 legs arm                59.6  55.3  61.5  59.6 | P out     0 /   out 194860   | upland 18 (lines 0 0 0, other 18 first at x,z 820,-636) falls reached floor reached | crater bots max 124 m, 0 out; caldera bots 0/71 upland, max 284 m []
+4 legs low sprawl         56.6  51.5  58.9  56.6 | P out     0 /   out 185652   | upland 7 (lines 0 0 0, other 7 first at x,z -402,-530) falls reached floor reached | crater bots max 123 m, 0 out; caldera bots 0/71 upland, max 267 m []
+6 legs arm low            70.0  70.0  74.1  70.0 | P out     0 /   out 202286   | upland 501 (lines 0 18 60, other 423 first at x,z 880,-595) falls reached floor reached | crater bots max 124 m, 0 out; caldera bots 4/71 upland, max 312 m [55 140 210 235 ]
+4 legs claws (light)      61.6  57.8  63.3  61.6 |   out     0 /   out 198441   | upland 73 (lines 0 14 0, other 59 first at x,z 877,-598) falls reached floor reached | crater bots max 124 m, 0 out; caldera bots 0/71 upland, max 287 m []
+  FAIL claws: 4 legs claws (light) does not cross onto the upland by line 0 (seed 7)
+  FAIL claws: 4 legs claws (light) does not cross onto the upland by line 2 (seed 7)
+  FAIL claws: 4 legs claws (light) crosses onto the upland elsewhere (59 cells, first at az -46, x 877 z -598) (seed 7)
+2 legs claws              61.6  48.7  53.7  55.2 |   out     0 /   out 175958   | upland 2 (lines 0 0 0, other 2 first at x,z -408,-530) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+6 legs claws              69.6  69.6  73.9  69.6 |   out     0 /   out 202098   | upland 450 (lines 0 18 52, other 380 first at x,z 880,-595) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+4 legs tail               56.6  51.5  58.9  56.6 |   out     0 /   out 185652   | upland 7 (lines 0 0 0, other 7 first at x,z -402,-530) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+6 legs arm                67.6  67.6  72.6  67.6 |   out     0 /   out 201215   | upland 293 (lines 0 17 16, other 260 first at x,z 877,-598) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+4 legs arm low            64.6  61.6  66.0  64.6 |   out     0 /   out 200138   | upland 94 (lines 0 17 0, other 77 first at x,z 877,-598) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+4 legs arm low tail       69.6  67.6  70.5  69.6 |   out     0 /   out 202098   | upland 450 (lines 0 18 52, other 380 first at x,z 880,-595) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+4 legs claws arm          69.6  67.6  70.5  69.6 |   out     0 /   out 202098   | upland 450 (lines 0 18 52, other 380 first at x,z 880,-595) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+8 legs plain              59.6  59.6  72.1  59.6 |   out     0 /   out 194860   | upland 18 (lines 0 0 0, other 18 first at x,z 820,-636) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+3 legs plain              51.6  37.8  47.3  50.0 |   out     0 /   out 108894   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+4 legs hoof               51.6  45.0  54.5  51.6 |   out     0 /   out 170083   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+foot_gecko (cling)        75.0  75.0  75.5  75.0 |   out     0 /   out 205346   | upland 1447 (lines 0 125 107, other 1215 first at x,z 889,-583) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+
+== seed 42: n 1024, terrain hash 428cadc1a140b9af, generation 6.0 s, edge table 3.4 s
+body                      grip climb stall slide | crater: sealed / open      | caldera exits (open gap)           | bots (az step 5, 60 s sprint)
+4 legs plain (starter)    51.6  45.0  54.5  51.6 | P out     0 /   out 113663   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 122 m, 0 out; caldera bots 0/70 upland, max 144 m []
+2 legs plain              51.6  28.8  37.6  40.3 |   out     0 /   out 100220   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 101 m, 0 out; caldera bots 0/70 upland, max 136 m []
+6 legs plain              59.6  59.6  68.0  59.6 | P out     0 /   out 200981   | upland 26 (lines 0 13 0, other 13 first at x,z 752,852) falls reached floor reached | crater bots max 124 m, 0 out; caldera bots 0/70 upland, max 270 m []
+4 legs arm                59.6  55.3  61.5  59.6 | P out     0 /   out 200981   | upland 26 (lines 0 13 0, other 13 first at x,z 752,852) falls reached floor reached | crater bots max 124 m, 0 out; caldera bots 0/70 upland, max 269 m []
+4 legs low sprawl         56.6  51.5  58.9  56.6 | P out     0 /   out 190322   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 122 m, 0 out; caldera bots 0/70 upland, max 163 m []
+6 legs arm low            70.0  70.0  74.1  70.0 | P out     0 /   out 814499   | upland 3562 (lines 161 207 158, other 3036 first at x,z 1055,-405) falls reached floor reached | crater bots max 124 m, 0 out; caldera bots 0/70 upland, max 294 m []
+4 legs claws (light)      61.6  57.8  63.3  61.6 |   out     0 /   out 203013   | upland 36 (lines 0 14 0, other 22 first at x,z 752,852) falls reached floor reached | crater bots max 124 m, 0 out; caldera bots 0/70 upland, max 270 m []
+  FAIL claws: 4 legs claws (light) does not cross onto the upland by line 0 (seed 42)
+  FAIL claws: 4 legs claws (light) does not cross onto the upland by line 2 (seed 42)
+  FAIL claws: 4 legs claws (light) crosses onto the upland elsewhere (22 cells, first at az 58, x 752 z 852) (seed 42)
+2 legs claws              61.6  48.7  53.7  55.2 |   out     0 /   out 176894   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+6 legs claws              69.6  69.6  73.9  69.6 |   out     0 /   out 814158   | upland 3506 (lines 161 183 158, other 3004 first at x,z 1061,-398) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+4 legs tail               56.6  51.5  58.9  56.6 |   out     0 /   out 190322   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+6 legs arm                67.6  67.6  72.6  67.6 |   out     0 /   out 205148   | upland 133 (lines 0 26 0, other 107 first at x,z 1092,142) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+4 legs arm low            64.6  61.6  66.0  64.6 |   out     0 /   out 204183   | upland 47 (lines 0 14 0, other 33 first at x,z 752,852) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+4 legs arm low tail       69.6  67.6  70.5  69.6 |   out     0 /   out 814158   | upland 3506 (lines 161 183 158, other 3004 first at x,z 1061,-398) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+4 legs claws arm          69.6  67.6  70.5  69.6 |   out     0 /   out 814158   | upland 3506 (lines 161 183 158, other 3004 first at x,z 1061,-398) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+8 legs plain              59.6  59.6  72.1  59.6 |   out     0 /   out 200981   | upland 26 (lines 0 13 0, other 13 first at x,z 752,852) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+3 legs plain              51.6  37.8  47.3  50.0 |   out     0 /   out 109691   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+4 legs hoof               51.6  45.0  54.5  51.6 |   out     0 /   out 113663   | upland 0 (lines 0 0 0, other 00,0) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+foot_gecko (cling)        75.0  75.0  75.5  75.0 |   out 818182 /   out 819007   | upland 4794 (lines 161 273 266, other 4094 first at x,z -364,-580) falls reached floor reached | crater bots max 0 m, 0 out; caldera bots 0/0 upland, max 0 m []
+
+FAIL: 6 gate failure(s)

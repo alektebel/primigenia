@@ -67,14 +67,14 @@
  "caldera": {
   "band_w": 150,
   "ledge_gap": 60,
-  "cliff_w": 22,
+  "cliff_w": 16,
   "ledge_top": 262,
   "uplands": [
    {
     "name": "Caldera upland",
     "x": 250,
     "y": 50,
-    "flat": 1050,
+    "flat": 1250,
     "cliff": 380,
     "top": 310
    },
@@ -258,7 +258,7 @@
    {
     "name": "north",
     "az": -92,
-    "deg": 49,
+    "deg": 48,
     "hw": 5,
     "wall": 14,
     "tail": 90
@@ -266,7 +266,7 @@
    {
     "name": "east",
     "az": -8,
-    "deg": 49,
+    "deg": 48,
     "hw": 5,
     "wall": 14,
     "tail": 90
@@ -274,7 +274,7 @@
    {
     "name": "south",
     "az": 96,
-    "deg": 49,
+    "deg": 48,
     "hw": 5,
     "wall": 14,
     "tail": 90
@@ -320,6 +320,7 @@
   "crater_flank_r": 420,
   "shoulder_erosion": 160,
   "floor_erosion": 64,
-  "floor_max_h": 130
+  "floor_max_h": 130,
+  "line_protect_d": 14
  }
 }

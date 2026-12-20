@@ -47,31 +47,35 @@ export function build(prologue, gates, masks, shape) {
   for (const [i, n] of ch.notches.entries()) channel(`Notch ${i + 1}`, n.pts.map(([x, y]) => [x, y, n.hw, n.floor]), n.wall);
   // the climbing lines: a 56 degree gorge floor from the crest down to the foot, then flat out across the wall's skirt
   const lines = [];
-  if (shape) for (const L of K.lines) {
+  // `shape` is a list of shape dumps of the same island (no lines) at different seeds: the route must be cut in every seed.
+  if (shape && shape.length) for (const L of K.lines) {
     const dir = [Math.cos(rad(L.az)), Math.sin(rad(L.az))], c0 = K.centre;
-    // crest of the upland on this ray: the highest ground between the rim ledge and the outside, first within 3 m of the maximum
-    let best = -1e9, rc = 0; for (let r = 300; r < 1450; r += 2) { const h = shape.ground(c0[0] + dir[0] * r, c0[1] + dir[1] * r); if (h > best) { best = h; rc = r; } }
-    let r1 = 300; while (shape.ground(c0[0] + dir[0] * r1, c0[1] + dir[1] * r1) < best - 3) r1 += 2;
-    const pc = [c0[0] + dir[0] * r1, c0[1] + dir[1] * r1], hc = shape.ground(pc[0], pc[1]);
-    // the floor: walk inward until the ground is within 6 m of its value 50 m inside the wall
-    let r2 = r1; while (r2 > 100 && shape.ground(c0[0] + dir[0] * r2, c0[1] + dir[1] * r2) > K.floor_ref + 8) r2 -= 2;
-    const pg = [c0[0] + dir[0] * r2, c0[1] + dir[1] * r2], hg = shape.ground(pg[0], pg[1]) + 1;
-    // the floor of the route follows the ground where the ground is gentler than L.deg and is cut to a L.deg ramp where it is steeper:
-    // f(s) = min(ground(s), f(s - ds) + ds * tan(deg)), from the foot out past the crest until it meets the upland again. A channel only
-    // lowers ground, so a ramp that would stand above a tier (the ledge) is not asked for: the route walks the tier and ramps the next face.
-    const grade = Math.tan(rad(L.deg)), ds = 3, pts = [];
-    let f = hg, rr = r2 - L.tail, cut = 0;
     const at = r => [c0[0] + dir[0] * r, c0[1] + dir[1] * r];
-    pts.push([...at(rr), L.hw, hg]);
-    for (rr = r2; rr < r1 + 260; rr += ds) {
-      const [x, y] = at(rr), g = shape.ground(x, y); f = Math.min(g, f + ds * grade);
-      if (g - f > 0.4) cut++;
-      if (pts.length === 1 || Math.round((rr - r2) / ds) % 2 === 0) pts.push([x, y, L.hw, f]);
-      if (rr > r1 && g - f < 0.3) break;
+    const gAt = (T, r) => { const [x, y] = at(r); return T.ground(x, y); };
+    const gmin = r => Math.min(...shape.map(T => gAt(T, r)));          // the lowest ground over the seeds at this distance
+    // crest of the upland on this ray (seed 1 decides where the line ends: first point within 3 m of the maximum)
+    let best = -1e9; for (let r = 300; r < 1450; r += 2) best = Math.max(best, gAt(shape[0], r));
+    let r1 = 300; while (gAt(shape[0], r1) < best - 3) r1 += 2;
+    let r2 = r1; while (r2 > 100 && Math.max(...shape.map(T => gAt(T, r2))) > K.floor_ref + 8) r2 -= 2;   // the foot: the floor, in every seed
+    const hg = gmin(r2) + 1, hc = gAt(shape[0], r1);
+    // the route's floor: the suffix minimum of the lowest ground (so it never rises into a seed's dip and then drops), then limited to L.deg
+    // going up from the foot. A channel only lowers ground, so the floor is always at or below the ground in every seed and the route is cut
+    // wherever a seed's ground is higher: a tier is crossed flat, the faces above and below it are ramped.
+    const grade = Math.tan(rad(L.deg)), ds = 3, rs = [];
+    for (let r = r2; r < r1 + 300; r += ds) rs.push(r);
+    // i1: 36 m past the seed-1 crest, because the cliff edge moves by 15 m or more between seeds
+    const g0 = rs.map(gmin), i1 = rs.findIndex(r => r >= r1 + 36), top = Math.min(...g0.slice(Math.max(0, i1 - 2), i1 + 3));
+    const suf = g0.map((g, i) => i <= i1 ? g : top);                 // beyond the crest the ground falls to the outside: the route only has to reach the top
+    for (let i = i1 - 1; i >= 0; i--) suf[i] = Math.min(suf[i], suf[i + 1]);
+    const pts = [[...at(r2 - L.tail), L.hw, hg]]; let f = hg, cut = 0;
+    for (let i = 0; i < rs.length; i++) {
+      f = Math.min(suf[i], f + ds * grade); if (g0[i] - f > 0.4) cut++;
+      if (i % 2 === 0) pts.push([...at(rs[i]), L.hw, f]);
+      if (i > i1 && suf[i] - f < 0.3) break;
     }
     channel(`Climbing line ${L.name}`, pts, L.wall);
-    const pf = at(r2);
-    lines.push({ name: L.name, az: L.az, crest: pc, foot: pf, deg: L.deg, crest_h: hc, foot_h: hg, points: pts.length, cut_samples: cut });
+    const pc = at(r1), pf = at(r2);
+    lines.push({ name: L.name, az: L.az, crest: pc, foot: pf, deg: L.deg, crest_h: hc, foot_h: hg, points: pts.length, cut_samples: cut, hw: L.hw, route: pts.map(([x, y, , h]) => [+x.toFixed(2), +y.toFixed(2), +h.toFixed(2)]) });
   }
 
   // ---- the prologue (derived) -----------------------------------------------------------------------------------------------
@@ -95,7 +99,7 @@ if (process.argv[1] && /caldera_rim\.mjs$/.test(process.argv[1])) {
   const mi = process.argv.indexOf('--masks');
   const masks = mi > 0 ? JSON.parse(fs.readFileSync(process.argv[mi + 1], 'utf8')) : null;
   const si = process.argv.indexOf('--shape');
-  let shape = null; if (si > 0) shape = loadDump(process.argv[si + 1]);
+  let shape = null; if (si > 0) shape = process.argv[si + 1].split(',').map(loadDump);
   const out = build(prologue, gates, masks, shape);
   const lines = out._lines; delete out._lines;
   if (lines && lines.length) fs.writeFileSync(path0(process.argv) + '.lines.json', JSON.stringify(lines, null, 1));

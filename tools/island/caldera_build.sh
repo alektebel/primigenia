@@ -8,11 +8,15 @@ CLI="build/terrain_cli dump --seed 1 --base --warp 0 --rivers 0 --caves 0 --sea-
 node tools/island/caldera_rim.mjs --out $out/p0.json >/dev/null
 node tools/island/pack.mjs $out/p0.json $out/p0.isl >/dev/null
 $CLI --desc $out/p0.isl --out $out/p0.dump >/dev/null
-node tools/island/caldera_rim.mjs --shape $out/p0.dump --out $out/p1.json >/dev/null
+shapes=$out/p0.dump
+for sd in 7 42 2 3 5; do build/terrain_cli dump --seed $sd --base --warp 0 --rivers 0 --caves 0 --sea-cliffs 0 --desc $out/p0.isl --out $out/p0s$sd.dump >/dev/null; shapes=$shapes,$out/p0s$sd.dump; done
+node tools/island/caldera_rim.mjs --shape $shapes --out $out/p1.json >/dev/null
 node tools/island/pack.mjs $out/p1.json $out/p1.isl >/dev/null
 $CLI --desc $out/p1.isl --out $out/p1.dump >/dev/null
-node tools/island/caldera_masks.mjs $out/p1.dump tools/island/caldera_params.json $out/masks.json
-node tools/island/caldera_rim.mjs --shape $out/p0.dump --masks $out/masks.json --out $out/final.json >/dev/null
+mshapes=$out/p1.dump
+for sd in 7 42 2 3 5; do build/terrain_cli dump --seed $sd --base --warp 0 --rivers 0 --caves 0 --sea-cliffs 0 --desc $out/p1.isl --out $out/p1s$sd.dump >/dev/null; mshapes=$mshapes,$out/p1s$sd.dump; done
+node tools/island/caldera_masks.mjs $mshapes tools/island/caldera_params.json $out/masks.json $out/p1.json.lines.json
+node tools/island/caldera_rim.mjs --shape $shapes --masks $out/masks.json --out $out/final.json >/dev/null
 node tools/island/pack.mjs $out/final.json $out/final.isl
 if [ "$2" = "--write" ]; then
   cp $out/final.json data/islands/caldera.island.json
