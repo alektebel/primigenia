@@ -17,6 +17,7 @@ const PARAMS := {
 	"smile": 0.0,       # [-.1 - .12] curve of the tooth line: + the mouth corners rise (smile), - they droop.
 	"under": .94,       # [.85 - 1.08] lower jaw length / upper jaw length: <1 normal, 1 edge to edge, >1 undershot (bulldog).
 	"canine": .30,      # [0 - .9] canine length. 0 = none (horse, rodent).
+	"curve": .36,       # [.2 - .8] how much the canines curve back (cat .65, wolf .4, boar tusk uses its own).
 	"canine_w": 1.0,    # [.6 - 1.6] canine thickness.
 	"incisor": .14,     # [0 - .75] incisor length. Rodent .6.
 	"incisors": 2,      # [0 - 3] incisor pairs across the front of each jaw.
@@ -50,8 +51,8 @@ const LOOKS := {
 		"under": .96, "canine": 0.8, "canine_w": .85, "incisor": .17, "incisors": 3, "cheek_teeth": 5, "cheek_size": .24,
 		"cheek_kind": 1, "cheek_from": .56, "lip": 0.8, "nose": .8, "open": .5},
 	# Lion / leopard, Panthera: short broad deep muzzle, huge canines, few shearing cheek teeth.
-	"cat": {"tilt": -0.08, "scale": 0.95, "length": 0.5, "width": 1.05, "taper": .15, "depth": 1.25, "jaw_depth": 1.1, "corner": .8, "cheek": 1.4, "smile": .0,
-		"under": .96, "canine": 0.85, "canine_w": 1.3, "incisor": .13, "incisors": 3, "cheek_teeth": 2, "cheek_size": .27,
+	"cat": {"bulb": 0.35, "curve": 0.7, "tilt": -0.08, "scale": 0.95, "length": 0.5, "width": 1.05, "taper": .15, "depth": 1.25, "jaw_depth": 1.35, "corner": .8, "cheek": 1.5, "smile": .0,
+		"under": 1.0, "canine": 0.85, "canine_w": 1.0, "incisor": .13, "incisors": 3, "cheek_teeth": 2, "cheek_size": .27,
 		"cheek_kind": 1, "cheek_from": .62, "lip": 0.75, "nose": .55, "nose_col": "a8645f", "open": .62},
 	# Nile crocodile, Crocodylus niloticus: very long flat jaws, many conical teeth, visible and interlocking at rest.
 	"croc": {"tilt": 0.06, "length": 3.1, "width": 1.35, "taper": .12, "bulb": .3, "depth": 1.0, "jaw_depth": 0.85, "corner": -.3, "cheek": .9,
@@ -70,9 +71,9 @@ const LOOKS := {
 		"under": 1.0, "canine": 0.0, "incisor": .5, "incisors": 1, "cheek_teeth": 3, "cheek_size": .14,
 		"cheek_kind": 2, "cheek_from": .36, "lip": .85, "nose": .38, "tooth_col": "e0912c", "nose_col": "b06a63", "open": .5},
 	# Brown bear, Ursus arctos: broad deep muzzle, blunt mixed teeth, big nose.
-	"bear": {"skull": "dog", "scale": 1.3, "length": 1.5, "width": 1.25, "taper": 0.1, "depth": 1.1, "jaw_depth": 1.0, "corner": .55, "cheek": 1.2, "smile": .0,
-		"under": .95, "canine": 0.8, "canine_w": 1.15, "incisor": .18, "incisors": 3, "cheek_teeth": 4, "cheek_size": .2,
-		"cheek_kind": 2, "cheek_from": .55, "lip": 0.75, "nose": 1.2, "open": .55},
+	"bear": {"skull": "dog", "scale": 1.3, "length": 1.5, "width": 1.45, "taper": -0.05, "depth": 0.85, "jaw_depth": 1.35, "corner": 0.7, "cheek": 1.2, "smile": .0,
+		"under": .95, "canine": 0.55, "canine_w": 1.15, "incisor": .18, "incisors": 3, "cheek_teeth": 4, "cheek_size": .2,
+		"cheek_kind": 2, "cheek_from": .55, "lip": 1.0, "nose": 1.9, "open": .55},
 	# Extra, not asked for: a horny rim instead of the front teeth (tortoise, parrot, ceratopsian).
 	"beak": {"length": .98, "width": .6, "taper": .45, "depth": 1.05, "jaw_depth": .9, "corner": .1, "cheek": 1.0, "under": 1.0,
 		"canine": 0.0, "incisor": 0.0, "incisors": 0, "cheek_teeth": 0, "beak": 1.0, "lip": .0, "nose": .0, "open": .5},

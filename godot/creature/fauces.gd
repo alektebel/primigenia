@@ -8,10 +8,12 @@ const DETAIL := preload("res://creature/assets/parts/papio_normal.png")
 const Looks := preload("res://creature/mouth_looks.gd")
 const Dog := preload("res://creature/assets/parts/dog_sections.gd")
 const SIDE := .70711
+const WELD_TUCK := .62   ## the welded head covers the cheek: the mandible's rear rings tuck further inside it
 
 ## Tools only: force one look for every mouth built (the game picks from the creature's biology).
 static var look_override := ""
 var L: Dictionary
+var contrast := OS.get_environment("MOUTH_PLAINTEETH") == ""  ## game-distance read: dark mouth line, pale enamel band, bigger canines
 var weld := false  ## the maxilla skin is welded into the body mesh by Creature (see Creature._weld_mouth)
 var cut := 0       ## detail steps taken off to fit the triangle budget
 
@@ -102,11 +104,13 @@ func ring_t(upper: bool, lining: bool, t: float, back := 0, bone := false) -> Di
 	sdepth *= lerpf(1.0, fl("depth") if upper else fl("jaw_depth"), zone)
 	var tuck := lerpf(float(OS.get_environment("MOUTH_TUCK")) if OS.get_environment("MOUTH_TUCK") != "" else .88, 1.0, smoothstep(0.0, .5, t))
 	swidth *= tuck
+	if weld and not upper:
+		swidth *= lerpf(.7, 1.0, smoothstep(0.0, .55, t))   # keep the jaw inside the welded head at the cheek
 	sdepth *= tuck
 	if back < 0:
 		z = -.43 if back == -1 else -.78
-		swidth *= .89 if back == -1 else .46
-		sdepth *= .90 if back == -1 else .48
+		swidth *= (.89 if back == -1 else .46) * (WELD_TUCK if (weld and not upper) else 1.0)
+		sdepth *= (.90 if back == -1 else .48) * (WELD_TUCK if (weld and not upper) else 1.0)
 		sedge -= .08 if back == -1 else .055
 	sedge += smile
 	var lip := 0.0 if bone else fl("lip")
@@ -159,8 +163,8 @@ func steps_for() -> int:
 	var s := 6 if low else 12
 	if fl("length") > 1.8:
 		s += 1 if low else 2
-	if fl("length") > 2.7:
-		s += 1 if low else 2
+	if fl("length") > 2.7 and not low:
+		s += 2
 	return s
 
 func skin_sides() -> int:
@@ -244,9 +248,31 @@ func rim(upper: bool, radial: int) -> CreatureGeo:
 			t = lerpf(.3, 1.0, float(k) / (count - 1))
 		elif k >= pts.size() - count:
 			t = lerpf(1.0, .3, float(k - (pts.size() - count)) / (count - 1))
-		widths.append(.021 * smoothstep(.22, .55, t))
+		widths.append((.042 if contrast else .021) * smoothstep(.22, .55, t))
 	var geo := CreatureGeo.alloc_tube(pts.size(), radial)
 	geo.fill_tube(pts, widths, radial, Vector3.UP, false)
+	return geo
+
+## A pale enamel band along the lip margin, just inside the dark lip line. At the low tier it is ridged and stands in for
+## the cheek teeth (one draw, one strip).
+func band(upper: bool, ridged: bool) -> CreatureGeo:
+	var count := (6 if low else 9) if ridged else (4 if low else 7)
+	var pts := margin_line(upper, count, .2)
+	var sy := 1.0 if upper else -1.0
+	var widths := []
+	for k in pts.size():
+		pts[k].y -= sy * .05
+		var t := 1.0
+		if k < count:
+			t = lerpf(.2, 1.0, float(k) / (count - 1))
+		elif k >= pts.size() - count:
+			t = lerpf(1.0, .2, float(k - (pts.size() - count)) / (count - 1))
+		var w := .04 * smoothstep(.1, .4, t)
+		if ridged and t < .85:
+			w *= 1.0 if k % 2 == 0 else .45
+		widths.append(w)
+	var geo := CreatureGeo.alloc_tube(pts.size(), 3 if low else 4)
+	geo.fill_tube(pts, widths, 3 if low else 4, Vector3.UP, false)
 	return geo
 
 ## Squat grinding tooth: a flat-topped block, wider along the row.
@@ -275,7 +301,7 @@ func tooth_geo(kind: String, size: float, rad: float, wear: float) -> CreatureGe
 	var g: CreatureGeo
 	match kind:
 		"fang":
-			g = spiral(size, .36, rad, rings, sides, 2, wear)
+			g = spiral(size, float(L.get("curve", .36)), rad, rings, sides, 2, wear)
 		"tusk":
 			g = spiral(size, .95, rad, rings, sides, 2, wear)
 		"cone", "blade":
@@ -335,6 +361,10 @@ func mouth(p: Dictionary, radius: float) -> Node3D:
 			cut = int(OS.get_environment("MOUTH_CUT"))
 		root = build(p, radius)
 		var tris := 0
+		if weld:
+			# The welded strip lives in the body mesh: (rings appended after the cap) x (13 columns - 1) x 2 triangles.
+			var st := steps_for()
+			tris += maxi(st - int(roundf(st * .4)), 0) * 24
 		for mesh in root.find_children("*", "MeshInstance3D", true, false):
 			tris += mesh.get_meta("geo").idx.size() / 3
 		if tris <= budget or step == 7:
@@ -364,7 +394,7 @@ func build(p: Dictionary, radius: float) -> Node3D:
 	gum.normal_enabled = true
 	gum.normal_texture = DETAIL
 	gum.normal_scale = .32
-	var lip := CreatureMaterials.phys("613b36", .49, .2)
+	var lip := CreatureMaterials.phys("3a1d20" if contrast else "613b36", .55, .1)
 	var recess := CreatureMaterials.phys("371f24", .69, 0)
 	# Enamel is its own material: the shared keratin shader bands along the tooth, which at this size reads as dirt.
 	var tooth_mat := CreatureMaterials.phys("f3ecd8", .34, .4)
@@ -463,6 +493,9 @@ func build(p: Dictionary, radius: float) -> Node3D:
 				var h := piece(parent, "BeakHook", hook, mats.beak)
 				h.rotation.z = PI
 				h.position = (front_at(true, 0.0) + Vector3(0, .03, -.04)) * r
+		if contrast:
+			var bnd := band(upper, low)
+			piece(parent, "EnamelBand", bnd.translate(-offset.x, -offset.y, -offset.z).scale_all(r), tooth_ref).set_meta("tooth", true)
 		build_teeth(parent, upper, offset, r, tooth_ref)
 	return root
 
@@ -501,6 +534,8 @@ func build_teeth(parent: Node3D, upper: bool, offset: Vector3, r: float, mat) ->
 	var cl := fl("canine")
 	if cl > 0.0 and not low or (cl > 0.0 and low):
 		var tc := .76 if upper else .69
+		if fl("tusk") > 0.0:
+			tc = .6 if upper else .9   # boar: small upper pair behind, the big lower tusks out at the snout corners
 		for s in [-1, 1]:
 			var wear: float = wear_of.call(index)
 			var size := cl * (1.0 if upper else .84) * wear
@@ -510,14 +545,20 @@ func build_teeth(parent: Node3D, upper: bool, offset: Vector3, r: float, mat) ->
 			at.x *= (.97 if upper else .92) if tusk == 0.0 else (1.0 if upper else 1.12)
 			at.x -= s * .045
 			var axis := Vector3(s * (-.05 + tusk * (.75 if not upper else .55)), -sy, -.1)
+			if tusk > 0.0 and upper:
+				size *= .4   # boar: the lower tusks are the big ones, the upper pair stays small
 			if not upper and tusk > 0.0:
-				axis = Vector3(s * .62 * tusk, 1.0, -.12)
+				# Babirusa/boar: the lower tusk comes up outside the snout and curves up and back, never crossing the upper one.
+				axis = Vector3(s * .3 * tusk, 1.0, -.1)
+				at.x *= 1.14
 			var geo := tooth_geo("tusk" if tusk > 0.0 else "fang", size, rad, wear)
 			var can := place_tooth(parent, "Tooth%d" % index, geo, mat, at - offset, axis, Vector3(0, 0, -1), r)
 			can.set_meta("kind", "canine")
 			index += 1
 	# Cheek teeth.
 	var n := int(L.cheek_teeth)
+	if low and contrast:
+		n = 0   # the ridged enamel band stands in for the cheek teeth
 	if n > 0:
 		var kinds := ["cone", "blade", "block"]
 		var kind: String = kinds[int(L.cheek_kind)]

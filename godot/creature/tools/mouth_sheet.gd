@@ -147,7 +147,7 @@ func run() -> void:
 			var key := str(mi.name).rstrip("0123456789")
 			by[key] = int(by.get(key, 0)) + mi.get_meta("geo").idx.size() / 3
 		print("   ", by)
-		print("LOOK ", name, " tier ", tier, " tris ", tris, " draws ", draws, " teeth ", teeth)
+		print("LOOK ", name, " tier ", tier, " tris ", tris, " draws ", draws, " teeth ", teeth, " budgeted_total(with welded strip) ", node.get_meta("tris", -1))
 		if mode == "stats":
 			var fit := CreatureFit.measure(animal)
 			print("   fit teeth ", fit.summary.teeth, " out ", fit.summary.teeth_out)
