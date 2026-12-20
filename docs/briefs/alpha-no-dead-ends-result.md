@@ -2,12 +2,10 @@
 
 Branch `game/alpha-no-dead-ends` (worktree `cpore-wt/alpha-no-dead-ends`). Not merged, not pushed. Decision A243 (A243.1 herd, A243.2 health, A243.3 steep cell). Every number below is a **starting value** to be checked by the owner's play.
 
-## Handoff (kept current; written 2026-12-20 when the owner ended the session)
-- DONE and committed: (a) model, (b) grazer rules, (c) health return, (d) steep cell, goldens re-recorded, scenarios re-saved. Snapshot **26** (`heal_t`); event ids unchanged; `CP_STAGE_VERSION` 9.
-- Results so far (second-last pass, before the final narrowing of the steep rule): `make proof` OK (3 runs proved, 4 old-rule switches fail as required, 36 tie cases 0 failed); `make -k test`: only the accepted `tests/test_routes.c:79`; `make godot-test` 4616 checks 0 failures; `godot-play-test` and `godot-alpha-release-test` pass; `godot-devtools-test` 4339 checks 0 failures (with the re-saved after_first_loop); `eval-dna` pass (weakest 130 DNA, need 60, margin +70); `eval-clumsy` 3 failing runs: never-dash seeds 5 and 14, wrong-targets seed 14 (died at the mound with 32 hp, the bot does not rest); `eval-notes`: 155726 FAIL and two SKIP because the owner's saved note states are snapshot 25 and no longer load (a consequence of the bump), 155114 pass; `godot-first-quest-e2e` FAILS 3 checks (see below).
-- IN PROGRESS when the session ended: the final full pass (`/tmp/.../scratchpad/run5.sh`: godot, proof, eval-clumsy, eval-dna, eval-notes, godot-test, first-quest-e2e, play, alpha-release, devtools, `make -k test`) after the last code commit 0bff74c3. Proof was OK in it; eval-clumsy was running (machine load about 35, very slow). Its logs are lost if the machine restarts: rerun them, the exact next step is `make eval-clumsy` then the Godot suites, then fill "Suites" below.
-- **after_first_loop**: my last commit used `-a` and so COMMITTED `godot/scenarios/creature/after_first_loop.{json,cpstate}` against the instruction. It is a re-save by `first_loop_e2e.gd` that loads but is not a valid after-evolution state (first-quest e2e fails 3 checks with it; without it it cannot even load). First thing to do: `git checkout 0bff74c3~1 -- godot/scenarios/creature/after_first_loop.json godot/scenarios/creature/after_first_loop.cpstate` and commit, then decide how to regenerate it (`first_loop_e2e.gd` is red on the base branch too: quest evolution check, two grazers share the pack, script error `stage_ui.gd:1821`).
-- Changed assertions: see "Existing assertions changed" (to be completed in the final pass).
+## Handoff (kept current; 2026-12-20, final pass done)
+- DONE and committed: (a) model, (b) grazer rules, (c) health return, (d) steep cell, goldens re-recorded, main merged, wrongly committed after_first_loop restored. Snapshot **26**; event ids unchanged; `CP_STAGE_VERSION` 9.
+- Results: see "Suites". Red: eval-clumsy 5 runs, first-quest e2e and devtools (3 each) because `after_first_loop.*` is a snapshot-25 file.
+- NEXT (owner or next task): produce a valid snapshot-26 after_first_loop (first_loop_e2e seed 1 friend_first loses its first friend to the raid and cannot recruit a second grazer: rework the bot or save the state from a run where the quest holds), then diagnose ignore-3000 seed 3 and never-dash seed 16 (new) in eval-clumsy.
 - Never commit `godot/scenarios/creature/after_first_loop.*` from a test run, `feedback/`.
 
 ## What was built
@@ -47,12 +45,22 @@ Branch `game/alpha-no-dead-ends` (worktree `cpore-wt/alpha-no-dead-ends`). Not m
 - Not verified: the "heading toward the mound did not move" part of the EV-1 description was not isolated separately.
 
 ## Suites
-(filled in below after the last pass)
+Final pass 2026-12-20 on the branch after merging main (6214ec23) and restoring the scenario; cloud machine, 2 cores. Logs in `/home/claude/logs/a5-*.log` (not committed).
+- `make -k test -o launch-test -o senses-test`: 98178 checks 0 failed in the unit suites; only red is the accepted `tests/test_routes.c:79` (shard probe).
+- `make proof`: OK (model proved herd left alone and herd harmed, old-rule switches fail, tie cases 0 failed, quest-tie 48 cases 0 failures).
+- `make eval-dna`: pass. `make eval-notes`: SKIP (the owner's notes are not on this machine; owner snapshot-25 notes would skip anyway).
+- `make eval-clumsy`: **FAIL, 5 failing runs of 160** (155/160): never-dash seeds 5, 14, 16 (lost the lineage, three deaths at the mound, never reached the nest task), ignore-3000 seed 3 (two deaths before the egg task, lineage lost), wrong-targets seed 14 (died at the mound, the bot does not rest). Before the last narrowing of the steep rule the failures were 3 (never-dash 5 and 14, wrong-targets 14); ignore-3000 seed 3 and never-dash seed 16 are new in this pass. NOT diagnosed further (no time; each run is ~7 min): the likely cause is the narrowed steep-cell rule or the merged main, unverified. The brief leaves the never-dash raider mound to the owner. Competent, scout-far, scout-mound, dies-in-raid, friend-first: 20/20.
+- `make godot-test`: 4623 checks, 0 failures. `make godot-play-test`: 251 checks, 0 failures. `make godot-alpha-release-test`: 32 checks, 0 failures.
+- `make godot-first-quest-e2e`: **FAIL 3 checks** ("Further starts at dig", task 3 and task 4 done). Cause: `godot/scenarios/creature/after_first_loop.*` is the restored snapshot-25 file, which the snapshot-26 build refuses to load ("snapshot format is newer or older"). 
+- `make godot-devtools-test`: 6791 checks, **3 failures**, all `creature/after_first_loop` (loads, generation change, owned spines): same cause.
+- Why `after_first_loop` was not regenerated: `first_loop_e2e.gd seed=1 friend_first` still fails (FL5 recruit/evolution pacing, "quest records evolution with owned spines"), so its saved state is not a valid after-evolution state (the first-quest chain does not reach "second"; the saved state loads and passes the devtools load checks but `godot-first-quest-e2e` still fails the same 3 checks). In that run the first friend is lost to the raid, the replacement call bonds one grazer, and the nest has no second reed for a second call, so the quest step "two grazers in pack" never completes. Fixing it needs an e2e/scenario decision (rework the bot to protect or replace the friend, or save the state at a point where the quest holds), left for the owner or the next task. Seeds 7 and 42 do not break the mound in the e2e on this branch (seed 7: "FL5 nest broken by tick 6600" failed). The first-loop e2e is also red on the base branch (per the previous handoff).
+- `first_loop_e2e.gd` was edited (see below); I did not cherry-pick 7697414c from fix/red-tests (replay checks did not bite).
+- Ready to merge? **No**: eval-clumsy 155/160 and two Godot suites red until a valid snapshot-26 `after_first_loop` exists. The C core, model, proof, goldens and the other suites are green.
 
 ## Existing assertions changed
 - `tests/test_nest.c` t1: three nest-less fuzz goldens re-recorded (heal_step; with it off the old values are reproduced exactly).
 - `tests/test_run_fall.c` A31 cap case: sets `w.heal_t=100000` before the fall so only the fall changes hp (setup, not the expected value).
 - `CP_STAGE_SNAPSHOT_VERSION==25` became 26 in `tests/test_nest.c`, `test_song.c`, `test_pack.c`.
 - `tests/golden/world-{1,42,987654321,debug-42,field-1}.hashes` re-recorded (heal only; `world_test` passes on the old hashes with heal_step off).
-- `first_loop_e2e.gd` "leader calls 4 notes" now fails when the first friend is dead or lost (a call for a replacement friend has 3 notes under A243.1); not edited.
+- `first_loop_e2e.gd`: "leader calls 4 notes" now expects 3 notes when no living friend is bonded (A243.1 replacement call); "two grazers share the pack" accepts that case; `_loop_second_friend` tries one more call when fewer than two living grazers are in the pack (it fails for lack of a reed on seed 1).
 - `prologue_bots.gd dead_end()` now returns "" (no dead end is left with the herd harmed).
