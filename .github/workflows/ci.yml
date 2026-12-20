@@ -1,0 +1,44 @@
+# Fast CI: every push and pull request, all branches. The slow suites (routes_test seeds, proof, eval-*) are not run here;
+# `make ci-fast` lists what is. See docs/briefs/ci-actions-result.md.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  c-tests:
+    name: C tests (${{ matrix.cc }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-multilib clang nodejs python3 ccache
+      - name: ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ matrix.cc }}-${{ github.sha }}
+          restore-keys: ccache-${{ matrix.cc }}-
+      - name: Build and run the fast C tests
+        run: |
+          export PATH=/usr/lib/ccache:$PATH
+          make -j"$(nproc)" ci-fast CC="${CC}" REQUIRE_M32=1
+        # launch-test (gcc and clang at -O0/-O2 must print one hash), senses-test (-m32 too) and
+        # core-deps-check (libc/libm only, DESIGN Q50) are part of ci-fast.

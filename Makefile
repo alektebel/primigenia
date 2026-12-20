@@ -10,6 +10,8 @@ BUILD   := build
 
 CORE_SRC := $(wildcard core/src/*.c)
 CORE_OBJ := $(CORE_SRC:%.c=$(BUILD)/%.o)
+empty :=
+space := $(empty) $(empty)
 HDRS     := $(wildcard core/include/cpore/*.h)
 
 .PHONY: all core lib test bench tourney smoke studio blender blender-mcp-setup blender-mcp-smoke blender-sample-parts clean check-core serve play check
@@ -69,7 +71,9 @@ $(BUILD)/combat_golden: tests/combat_golden.c apps/combat_bots.h $(BUILD)/apps/c
 
 # Correctness regressions. Balance acceptance is a separate measured gate:
 # run make tourney as well before claiming P2 acceptance.
-test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test $(BUILD)/routes_test species-id-test secrets-test first-quest-test senses-test pack-test multifight-test pointer-test heal-test steep-test faceoff-test nest-test song-test attack-test bodies-test flee-test spit-test fight-matrix-test combat-grid-test
+# ci-fast: everything `test` runs except the slow routes_test seeds (tens of minutes). GitHub Actions runs this on every push;
+# `make test` is ci-fast plus routes-slow.
+ci-fast: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts_nest_test $(BUILD)/plan_test $(BUILD)/social_test $(BUILD)/world_cli $(BUILD)/world_test $(BUILD)/terrain_test $(BUILD)/cpore_test $(BUILD)/combat_test $(BUILD)/combat_tourney_test $(BUILD)/combat_golden check-core $(BUILD)/nav_test $(BUILD)/steer_test species-id-test secrets-test first-quest-test senses-test pack-test multifight-test pointer-test heal-test steep-test faceoff-test nest-test song-test attack-test bodies-test flee-test spit-test fight-matrix-test combat-grid-test core-deps-check
 	./$(BUILD)/run_fall_test
 	nice -n 10 ./$(BUILD)/terrain_test
 	./$(BUILD)/world_test
@@ -88,7 +92,10 @@ test: island-test climate-test launch-test $(BUILD)/run_fall_test $(BUILD)/parts
 	./$(BUILD)/combat_tourney_test
 	python3 tests/test_combat_golden.py ./$(BUILD)/combat_golden
 	python3 tools/routes/fixtures.py --check
+.PHONY: ci-fast routes-slow
+routes-slow: $(BUILD)/routes_test
 	@failed=0; for seed in 1 7 42; do nice -n 10 ./$(BUILD)/routes_test --island star $$seed || failed=1; done; test $$failed -eq 0
+test: ci-fast routes-slow
 tourney: $(BUILD)/combat_tourney
 	./$(BUILD)/combat_tourney
 core-bench: $(BUILD)/cpore_bench
@@ -108,6 +115,19 @@ check-core: $(BUILD)/libcpore.so
 	@! grep -l -E '#include *[<"](SDL|GL|epoxy|X11)' core/src/*.c core/include/cpore/*.h \
 	  || (echo "core includes a graphics header"; exit 1)
 	@echo "core: libc + libm only"
+
+# DESIGN Q50, stronger than check-core: every undefined symbol of every core object must be libc/libm (allow list below),
+# and no core source may include a header outside the C standard library and POSIX basics.
+CORE_ALLOWED_INC := assert complex ctype errno fenv float inttypes iso646 limits locale math setjmp signal stdalign stdarg stdbool stddef stdint stdio stdlib string strings time wchar wctype
+.PHONY: core-deps-check
+core-deps-check: $(BUILD)/libcpore.a
+	@ld -r --whole-archive $(BUILD)/libcpore.a -o $(BUILD)/core_all.o
+	@bad=`nm -u --format=posix $(BUILD)/core_all.o | awk '$$2=="U" {print $$1}' | sort -u | sed -E 's/@.*//' | \
+	  grep -v -x -E '_GLOBAL_OFFSET_TABLE_|__(assert_fail|ctype_b_loc|isoc99_[a-z]+|[a-z]+_chk|stack_chk_fail)|f?(abs|sqrt|cbrt|pow|exp|exp2|log|log2|log10|sin|cos|sincos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|hypot|floor|ceil|round|trunc|fmod|fmin|fmax|copysign|ldexp|frexp|modf|lround|lrint|rint|nearbyint)[fl]?|mem(cpy|set|move|cmp|chr)|str(len|cmp|ncmp|casecmp|cpy|ncpy|chr|rchr|cat|ncat|str|dup|tod|tol|toul|toll)|abs|labs|llabs|qsort|bsearch|malloc|calloc|realloc|free|abort|exit|snprintf|vsnprintf|sprintf|printf|puts|putchar|fputs|fputc|fwrite|fflush|stderr|stdout|clock|time'`; \
+	  if [ -n "$$bad" ]; then echo "core-deps-check: libcpore.a references symbols outside the libc/libm allow list:"; echo "$$bad"; exit 1; fi
+	@inc=`grep -h -o -E '^[[:space:]]*#[[:space:]]*include[[:space:]]*<[^>]+>' core/src/*.c core/include/cpore/*.h | sed -E 's/.*<([^>]+)>/\1/' | sort -u | sed -E 's/\.h$$//' | grep -v -x -E '$(subst $(space),|,$(CORE_ALLOWED_INC))' || true`; \
+	  if [ -n "$$inc" ]; then echo "core-deps-check: core includes headers outside the C library: $$inc"; exit 1; fi
+	@echo "core-deps-check: core objects use libc/libm symbols only"
 
 # Transitional: the SDL creature studio until it moves to web/ (DESIGN.md Q49).
 studio:
@@ -184,15 +204,19 @@ studio-test:
 
 # S0 senses maths (docs/plans/senses.md): pure integer, tests/test_senses.c against tools/senses/ref.py vectors.
 # senses-test runs the suite with ubsan (1e6 fuzz), then requires the same "hash senses=" on gcc -O0, -O2 and -m32
-# (and clang when installed). Regenerate the vectors with: python3 tools/senses/ref.py vectors
+# (and clang when installed; the -m32 run is skipped with a message when gcc-multilib is missing, unless REQUIRE_M32=1, which CI sets).
+# Regenerate the vectors with: python3 tools/senses/ref.py vectors
 SENSES_FLAGS := -std=c99 -Wall -Wextra -fno-fast-math -ffp-contract=off -Icore/include -Itests -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE
 .PHONY: senses-test
 senses-test: tests/test_senses.c core/src/senses.c core/include/cpore/senses.h tests/fixtures/senses_vectors.inc
 	@mkdir -p $(BUILD)/senses
 	gcc -O1 $(SENSES_FLAGS) -fsanitize=undefined -fno-sanitize-recover=undefined tests/test_senses.c core/src/senses.c -o $(BUILD)/senses/t_ubsan -lm
 	nice -n 10 ./$(BUILD)/senses/t_ubsan
-	@ref=; for cc in gcc clang; do command -v $$cc >/dev/null 2>&1 || { echo "senses hash: $$cc not installed, skipped"; continue; }; \
-	  for o in -O0 -O2 -m32; do \
+	@m32=-m32; echo 'int main(void){return 0;}' | gcc -m32 -x c - -o $(BUILD)/senses/m32probe >/dev/null 2>&1 || { \
+	  if [ -n "$(REQUIRE_M32)" ]; then echo "senses: -m32 cannot link (install gcc-multilib)"; exit 1; fi; \
+	  m32=; echo "senses hash: -m32 cannot link here (install gcc-multilib), 32-bit run skipped"; }; \
+	ref=; for cc in gcc clang; do command -v $$cc >/dev/null 2>&1 || { echo "senses hash: $$cc not installed, skipped"; continue; }; \
+	  for o in -O0 -O2 $$m32; do \
 	    $$cc $$o $(SENSES_FLAGS) tests/test_senses.c core/src/senses.c -o $(BUILD)/senses/t_$$cc$$o -lm || { echo "senses: $$cc $$o did not build"; exit 1; }; \
 	    h=`nice -n 10 ./$(BUILD)/senses/t_$$cc$$o | grep 'hash senses='`; \
 	    echo "senses hash $$cc $$o: $$h"; \
