@@ -6,15 +6,15 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 36.5 s, crest and edge tables 3.3 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 25.6 s, crest and edge tables 3.4 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-4 legs plain (starter)  51.6  45.0  54.5  51.6 | P      0 / 181379             | no / floor | [0 0 0 0] 0 beyond 0 (first other az 0 x,z 0,0) falls no | crater 0/65 sprint, 0/33 GO, 0/33 jump []; ring 0/64 sprint, 0/31 GO, 0 jump []
+4 legs plain (starter)  51.6  45.0  54.5  51.6 | P      0 / 179154             | no / floor | [0 0 0 0] 0 beyond 0 (first other az 0 x,z 0,0) falls no | crater 0/65 sprint, 0/33 GO, 0/33 jump []; ring 0/64 sprint, 0/31 GO, 0 jump []
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
 4 legs plain (starter) | north: GO 0/5 zigzag 0/5 sprint 0 jump 0 | east: GO 0/5 zigzag 0/5 sprint 0 jump 0 | south: GO 0/5 zigzag 0/5 sprint 0 jump 0 |
@@ -27,15 +27,15 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 36.9 s, crest and edge tables 3.6 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 23.7 s, crest and edge tables 1.9 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-2 legs plain            51.6  28.8  37.6  40.3 |        0 / 123126             | no / floor | [0 0 0 0] 0 beyond 0 (first other az 0 x,z 0,0) falls no | crater 0/65 sprint, 0/33 GO, 0/33 jump []; ring 0/64 sprint, 0/31 GO, 0 jump []
+2 legs plain            51.6  28.8  37.6  40.3 |        0 / 121346             | no / floor | [0 0 0 0] 0 beyond 0 (first other az 0 x,z 0,0) falls no | crater 0/65 sprint, 0/33 GO, 0/33 jump []; ring 0/64 sprint, 0/31 GO, 0 jump []
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
 2 legs plain           | north: GO 0/5 zigzag 0/5 sprint 0 jump 0 | east: GO 0/5 zigzag 0/5 sprint 0 jump 0 | south: GO 0/5 zigzag 0/5 sprint 0 jump 0 |
@@ -48,18 +48,18 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 36.4 s, crest and edge tables 3.5 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 27.5 s, crest and edge tables 3.0 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-6 legs plain            59.6  59.6  68.0  59.6 | P      0 / 200508             | no / floor | [225 188 185 0] 52 beyond 190 (first other az -85 x,z 320,-811) falls no | crater 0/65 sprint, 0/33 GO, 0/33 jump []; ring 0/64 sprint, 19/31 GO, 0 jump [g-170 g-100 g-90 g-80 g-70 g-60 g-50 g-40 g-30 g-20 g-10 g0 g10 g20 g40 g70 g90 ]
+6 legs plain            59.6  59.6  68.0  59.6 | P      0 / 199383             | no / floor | [225 189 185 0] 56 beyond 195 (first other az -85 x,z 320,-811) falls no | crater 0/65 sprint, 0/33 GO, 0/33 jump []; ring 0/64 sprint, 19/31 GO, 0 jump [g-170 g-100 g-90 g-80 g-70 g-60 g-50 g-40 g-30 g-20 g-10 g0 g10 g20 g40 g70 g90 ]
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
-6 legs plain           | north: GO 5/5 zigzag 3/5 sprint 0 jump 0 | east: GO 4/5 zigzag 2/5 sprint 1 jump 1 | south: GO 5/5 zigzag 2/5 sprint 0 jump 0 |
+6 legs plain           | north: GO 5/5 zigzag 2/5 sprint 0 jump 0 | east: GO 4/5 zigzag 3/5 sprint 1 jump 1 | south: GO 5/5 zigzag 2/5 sprint 0 jump 0 |
 
 PASS caldera gates: 0 gate failure(s)
 
@@ -69,18 +69,18 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 37.2 s, crest and edge tables 3.6 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 29.0 s, crest and edge tables 1.9 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-4 legs arm              59.6  55.3  61.5  59.6 | P      0 / 200508             | no / floor | [225 188 185 0] 52 beyond 190 (first other az -85 x,z 320,-811) falls no | crater 0/65 sprint, 0/33 GO, 0/33 jump []; ring 0/64 sprint, 19/31 GO, 0 jump [g-170 g-100 g-90 g-80 g-70 g-60 g-50 g-40 g-30 g-20 g-10 g0 g10 g20 g40 g70 g90 ]
+4 legs arm              59.6  55.3  61.5  59.6 | P      0 / 199383             | no / floor | [225 189 185 0] 56 beyond 195 (first other az -85 x,z 320,-811) falls no | crater 0/65 sprint, 0/33 GO, 0/33 jump []; ring 0/64 sprint, 19/31 GO, 0 jump [g-170 g-100 g-90 g-80 g-70 g-60 g-50 g-40 g-30 g-20 g-10 g0 g10 g20 g40 g70 g90 ]
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
-4 legs arm             | north: GO 5/5 zigzag 1/5 sprint 0 jump 0 | east: GO 4/5 zigzag 3/5 sprint 0 jump 0 | south: GO 5/5 zigzag 1/5 sprint 0 jump 0 |
+4 legs arm             | north: GO 5/5 zigzag 0/5 sprint 0 jump 0 | east: GO 4/5 zigzag 3/5 sprint 0 jump 0 | south: GO 5/5 zigzag 1/5 sprint 0 jump 0 |
 
 PASS caldera gates: 0 gate failure(s)
 
@@ -90,15 +90,15 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 38.7 s, crest and edge tables 3.3 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 28.9 s, crest and edge tables 1.9 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-4 legs low sprawl       56.6  51.5  58.9  56.6 | P      0 / 193861             | no / floor | [220 173 164 0] 41 beyond 156 (first other az -85 x,z 320,-811) falls no | crater 0/65 sprint, 0/33 GO, 0/33 jump []; ring 0/64 sprint, 15/31 GO, 0 jump [g-100 g-90 g-80 g-70 g-60 g-50 g-40 g-30 g-20 g-10 g10 g20 g40 g90 g100 ]
+4 legs low sprawl       56.6  51.5  58.9  56.6 | P      0 / 192143             | no / floor | [220 172 164 0] 44 beyond 157 (first other az -85 x,z 320,-811) falls no | crater 0/65 sprint, 0/33 GO, 0/33 jump []; ring 0/64 sprint, 15/31 GO, 0 jump [g-100 g-90 g-80 g-70 g-60 g-50 g-40 g-30 g-20 g-10 g10 g20 g40 g90 g100 ]
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
 4 legs low sprawl      | north: GO 5/5 zigzag 0/5 sprint 0 jump 0 | east: GO 4/5 zigzag 0/5 sprint 0 jump 0 | south: GO 5/5 zigzag 1/5 sprint 0 jump 0 |
@@ -111,20 +111,20 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 39.4 s, crest and edge tables 3.3 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 23.6 s, crest and edge tables 2.0 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-6 legs arm low          70.0  70.0  74.1  70.0 | P      0 / 220303             | no / floor | [246 240 215 345] 140 beyond 467 (first other az -85 x,z 327,-811) falls no | crater 0/65 sprint, 0/33 GO, 0/33 jump []; ring 4/64 sprint, 26/31 GO, 2 jump [g-170 g-160 g-150 g-140 g-100 g-80 g-70 g-60 g-50 g-40 g-30 g-20 s-10 g-10 j-10 ]
+6 legs arm low          70.0  70.0  74.1  70.0 | P      0 / 221002             | no / floor | [246 239 215 345] 143 beyond 468 (first other az -85 x,z 327,-811) falls no | crater 0/65 sprint, 0/33 GO, 0/33 jump []; ring 4/64 sprint, 26/31 GO, 2 jump [g-170 g-160 g-150 g-140 g-100 g-80 g-70 g-60 g-50 g-40 g-30 g-20 s-10 g-10 j-10 ]
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
-6 legs arm low         | north: GO 4/5 zigzag 5/5 sprint 0 jump 0 | east: GO 4/5 zigzag 5/5 sprint 1 jump 1 | south: GO 5/5 zigzag 4/5 sprint 1 jump 1 |
+6 legs arm low         | north: GO 4/5 zigzag 5/5 sprint 0 jump 0 | east: GO 3/5 zigzag 5/5 sprint 1 jump 1 | south: GO 5/5 zigzag 4/5 sprint 1 jump 1 |
 leak margin (report): sealed crater flood at slope limit 72.0 deg: 0 cells outside the rim, floor no
-leak margin (report): sealed crater flood at slope limit 76.1 deg: 227377 cells outside the rim, floor reached
+leak margin (report): sealed crater flood at slope limit 76.1 deg: 228279 cells outside the rim, floor reached
 
 PASS caldera gates: 0 gate failure(s)
 
@@ -134,15 +134,15 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 40.8 s, crest and edge tables 4.0 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 36.8 s, crest and edge tables 4.2 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-4 legs claws (light)    61.6  57.8  63.3  61.6 |        0 / 204758             | no / floor | [237 214 200 0] 71 beyond 231 (first other az -85 x,z 323,-811) falls no | crater 0/65 sprint, 0/33 GO, 0/33 jump []; ring 1/64 sprint, 19/31 GO, 1 jump [g-170 g-100 g-90 g-80 g-70 g-60 g-50 g-40 g-30 g-20 s-10 g-10 j-10 g0 g10 g20 g40 ]
+4 legs claws (light)    61.6  57.8  63.3  61.6 |        0 / 203931             | no / floor | [237 213 200 0] 77 beyond 234 (first other az -85 x,z 323,-811) falls no | crater 0/65 sprint, 0/33 GO, 0/33 jump []; ring 1/64 sprint, 19/31 GO, 1 jump [g-170 g-100 g-90 g-80 g-70 g-60 g-50 g-40 g-30 g-20 s-10 g-10 j-10 g0 g10 g20 g40 ]
   SHORT keys (not a failure; owner item, see isl-c3-result.md): 4 legs claws (light) reaches the crest of sector north by the zig-zag keyboard bot on 1/5 rays, the brief wants 4/5
   SHORT keys (not a failure; owner item, see isl-c3-result.md): 4 legs claws (light) reaches the crest of sector east by the zig-zag keyboard bot on 3/5 rays, the brief wants 4/5
 
@@ -157,18 +157,18 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 39.6 s, crest and edge tables 3.4 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 42.6 s, crest and edge tables 2.9 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-2 legs claws            61.6  48.7  53.7  55.2 |        0 / 186262             | no / floor | [127 0 0 0] 3 beyond 44 (first other az -99 x,z 117,-836) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
+2 legs claws            61.6  48.7  53.7  55.2 |        0 / 184223             | no / floor | [127 0 0 0] 3 beyond 44 (first other az -99 x,z 117,-836) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
-2 legs claws           | north: GO 0/5 zigzag 0/5 sprint 0 jump 0 | east: GO 0/5 zigzag 0/5 sprint 0 jump 0 | south: GO 2/5 zigzag 0/5 sprint 0 jump 0 |
+2 legs claws           | north: GO 0/5 zigzag 0/5 sprint 0 jump 0 | east: GO 1/5 zigzag 0/5 sprint 0 jump 0 | south: GO 2/5 zigzag 0/5 sprint 0 jump 0 |
 
 PASS caldera gates: 0 gate failure(s)
 
@@ -178,18 +178,18 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 45.7 s, crest and edge tables 3.4 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 38.8 s, crest and edge tables 3.7 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-6 legs claws            69.6  69.6  73.9  69.6 |        0 / 219942             | no / floor | [246 239 215 342] 134 beyond 464 (first other az -85 x,z 327,-811) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
+6 legs claws            69.6  69.6  73.9  69.6 |        0 / 220626             | no / floor | [246 238 215 342] 137 beyond 465 (first other az -85 x,z 327,-811) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
-6 legs claws           | north: GO 4/5 zigzag 3/5 sprint 0 jump 0 | east: GO 5/5 zigzag 3/5 sprint 1 jump 1 | south: GO 5/5 zigzag 4/5 sprint 1 jump 1 |
+6 legs claws           | north: GO 4/5 zigzag 3/5 sprint 0 jump 0 | east: GO 3/5 zigzag 4/5 sprint 1 jump 1 | south: GO 5/5 zigzag 4/5 sprint 1 jump 1 |
 
 PASS caldera gates: 0 gate failure(s)
 
@@ -199,15 +199,15 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 40.4 s, crest and edge tables 3.5 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 36.6 s, crest and edge tables 3.3 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-4 legs tail             56.6  51.5  58.9  56.6 |        0 / 193861             | no / floor | [220 173 164 0] 41 beyond 156 (first other az -85 x,z 320,-811) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
+4 legs tail             56.6  51.5  58.9  56.6 |        0 / 192143             | no / floor | [220 172 164 0] 44 beyond 157 (first other az -85 x,z 320,-811) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
 4 legs tail            | north: GO 5/5 zigzag 0/5 sprint 0 jump 0 | east: GO 4/5 zigzag 0/5 sprint 0 jump 0 | south: GO 5/5 zigzag 1/5 sprint 0 jump 0 |
@@ -220,18 +220,18 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 43.2 s, crest and edge tables 2.9 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 40.9 s, crest and edge tables 4.2 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-6 legs arm              67.6  67.6  72.6  67.6 |        0 / 217183             | no / floor | [246 238 215 149] 114 beyond 394 (first other az -85 x,z 327,-811) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
+6 legs arm              67.6  67.6  72.6  67.6 |        0 / 217675             | no / floor | [246 237 215 149] 116 beyond 394 (first other az -85 x,z 327,-811) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
-6 legs arm             | north: GO 4/5 zigzag 3/5 sprint 0 jump 0 | east: GO 5/5 zigzag 4/5 sprint 1 jump 1 | south: GO 5/5 zigzag 4/5 sprint 1 jump 1 |
+6 legs arm             | north: GO 4/5 zigzag 3/5 sprint 0 jump 0 | east: GO 4/5 zigzag 4/5 sprint 1 jump 1 | south: GO 5/5 zigzag 4/5 sprint 1 jump 1 |
 
 PASS caldera gates: 0 gate failure(s)
 
@@ -241,15 +241,15 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 44.5 s, crest and edge tables 4.0 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 41.4 s, crest and edge tables 3.6 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-4 legs arm low          64.6  61.6  66.0  64.6 |        0 / 209074             | no / floor | [245 231 211 0] 92 beyond 270 (first other az -85 x,z 327,-811) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
+4 legs arm low          64.6  61.6  66.0  64.6 |        0 / 208954             | no / floor | [245 232 211 0] 96 beyond 273 (first other az -85 x,z 327,-811) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
 4 legs arm low         | north: GO 4/5 zigzag 3/5 sprint 0 jump 0 | east: GO 5/5 zigzag 3/5 sprint 1 jump 1 | south: GO 5/5 zigzag 4/5 sprint 1 jump 1 |
@@ -262,15 +262,15 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 43.4 s, crest and edge tables 4.2 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 38.8 s, crest and edge tables 3.9 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-4 legs arm low tail     69.6  67.6  70.5  69.6 |        0 / 219942             | no / floor | [246 239 215 342] 134 beyond 464 (first other az -85 x,z 327,-811) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
+4 legs arm low tail     69.6  67.6  70.5  69.6 |        0 / 220626             | no / floor | [246 238 215 342] 137 beyond 465 (first other az -85 x,z 327,-811) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
 4 legs arm low tail    | north: GO 4/5 zigzag 4/5 sprint 0 jump 0 | east: GO 5/5 zigzag 4/5 sprint 1 jump 1 | south: GO 5/5 zigzag 4/5 sprint 1 jump 1 |
@@ -283,15 +283,15 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 41.5 s, crest and edge tables 3.6 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 40.6 s, crest and edge tables 4.3 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-4 legs claws arm        69.6  67.6  70.5  69.6 |        0 / 219942             | no / floor | [246 239 215 342] 134 beyond 464 (first other az -85 x,z 327,-811) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
+4 legs claws arm        69.6  67.6  70.5  69.6 |        0 / 220626             | no / floor | [246 238 215 342] 137 beyond 465 (first other az -85 x,z 327,-811) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
 4 legs claws arm       | north: GO 4/5 zigzag 4/5 sprint 0 jump 0 | east: GO 5/5 zigzag 4/5 sprint 1 jump 1 | south: GO 5/5 zigzag 4/5 sprint 1 jump 1 |
@@ -304,18 +304,18 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 42.3 s, crest and edge tables 3.1 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 35.0 s, crest and edge tables 3.8 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-8 legs plain            59.6  59.6  72.1  59.6 |        0 / 200508             | no / floor | [225 188 185 0] 52 beyond 190 (first other az -85 x,z 320,-811) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
+8 legs plain            59.6  59.6  72.1  59.6 |        0 / 199383             | no / floor | [225 189 185 0] 56 beyond 195 (first other az -85 x,z 320,-811) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
-8 legs plain           | north: GO 5/5 zigzag 2/5 sprint 0 jump 0 | east: GO 4/5 zigzag 3/5 sprint 1 jump 1 | south: GO 5/5 zigzag 2/5 sprint 0 jump 0 |
+8 legs plain           | north: GO 5/5 zigzag 1/5 sprint 0 jump 0 | east: GO 4/5 zigzag 3/5 sprint 1 jump 1 | south: GO 5/5 zigzag 2/5 sprint 0 jump 0 |
 
 PASS caldera gates: 0 gate failure(s)
 
@@ -325,15 +325,15 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 42.7 s, crest and edge tables 3.3 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 36.0 s, crest and edge tables 4.3 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-3 legs plain            51.6  37.8  47.3  50.0 |        0 / 168823             | no / floor | [0 0 0 0] 0 beyond 0 (first other az 0 x,z 0,0) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/64 sprint, 0/31 GO, 0 jump []
+3 legs plain            51.6  37.8  47.3  50.0 |        0 / 166394             | no / floor | [0 0 0 0] 0 beyond 0 (first other az 0 x,z 0,0) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/64 sprint, 0/31 GO, 0 jump []
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
 3 legs plain           | north: GO 0/5 zigzag 0/5 sprint 0 jump 0 | east: GO 0/5 zigzag 0/5 sprint 0 jump 0 | south: GO 0/5 zigzag 0/5 sprint 0 jump 0 |
@@ -346,15 +346,15 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 43.7 s, crest and edge tables 3.9 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 39.4 s, crest and edge tables 3.7 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-4 legs hoof             51.6  45.0  54.5  51.6 |        0 / 181379             | no / floor | [0 0 0 0] 0 beyond 0 (first other az 0 x,z 0,0) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/64 sprint, 0/31 GO, 0 jump []
+4 legs hoof             51.6  45.0  54.5  51.6 |        0 / 179154             | no / floor | [0 0 0 0] 0 beyond 0 (first other az 0 x,z 0,0) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/64 sprint, 0/31 GO, 0 jump []
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
 4 legs hoof            | north: GO 0/5 zigzag 0/5 sprint 0 jump 0 | east: GO 0/5 zigzag 0/5 sprint 0 jump 0 | south: GO 0/5 zigzag 0/5 sprint 0 jump 0 |
@@ -367,17 +367,17 @@ derived from C: plain starter hold (grip) 51.6, clawed 4-leg keyboard climb 57.8
   wall_band_deg [54, 57]: lower end must be > plain hold + 2 = 53.6, upper end < clawed climb - 0.5 = 57.3
   hold_deg 72 in the json: highest prologue grip + 2 = 72.0 (flood limit is min(grip, stall); the steep_up and the planner stop at grip)
 
-== terrain seed 1: n 1024, terrain hash bd6a27af0855bb0a, generation 41.7 s, crest and edge tables 3.7 s
+== terrain seed 1: n 1024, terrain hash 9a07f7f2d0df08ef, generation 36.2 s, crest and edge tables 1.9 s
 sectors (caldera centre 250,50; crater gap az 0 +-15 from the nest at 0,0):
   north  climb az   -92 +- 6: crest r  874 h 270.7 on the centre ray, crest h 246.2..287.6 over the sector; floor foot h 132.4 (178 m from the crest)
-  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.7 over the sector; floor foot h 132.4 (309 m from the crest)
+  east   climb az    -8 +- 6: crest r  967 h 219.5 on the centre ray, crest h 215.3..247.8 over the sector; floor foot h 132.4 (309 m from the crest)
   south  climb az    96 +- 6: crest r  921 h 198.4 on the centre ray, crest h 198.4..220.4 over the sector; floor foot h 133.7 (147 m from the crest)
   west   hold  az   180 +-30: crest r 1189 h 612.2 on the centre ray, crest h 307.5..695.4 over the sector; floor foot none
 
 body                    grip climb stall slide | crater out: sealed / open      | floor sealed/open      | flood: crest cells by sector [north east south west] other beyond | bots reaching the crest (sprint / GO / jump)
-foot_gecko (cling)      75.0  75.0  75.5  75.0 |   226232 / 226232             | floor / floor | [252 244 215 962] 902 beyond 1002 (first other az -148 x,z -583,-480) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
+foot_gecko (cling)      75.0  75.0  75.5  75.0 |   227120 / 227120             | floor / floor | [252 243 215 962] 909 beyond 1003 (first other az -148 x,z -583,-480) falls no | crater 0/0 sprint, 0/0 GO, 0/0 jump []; ring 0/0 sprint, 0/0 GO, 0 jump []
 
 DOOR TABLE (report, not gated): per body and climbable sector, the bots that reach the crest. GO and zigzag: rays reached of 5 (at -0.8 .. +0.8 of the sector half width); sprint and jump: the centre ray only, 1 = yes
-foot_gecko (cling)     | north: GO 4/5 zigzag 5/5 sprint 0 jump 0 | east: GO 5/5 zigzag 4/5 sprint 1 jump 1 | south: GO 5/5 zigzag 5/5 sprint 1 jump 1 |
+foot_gecko (cling)     | north: GO 4/5 zigzag 5/5 sprint 0 jump 0 | east: GO 4/5 zigzag 3/5 sprint 1 jump 1 | south: GO 5/5 zigzag 5/5 sprint 1 jump 1 |
 
 PASS caldera gates: 0 gate failure(s)
