@@ -82,3 +82,5 @@ Names and loading call are unchanged: `Exemplars.NEW_MOUTH = true; Fauces.look_o
 Counts after round 2: high 2104–2420 tris (≤2500), low 728–786 (≤800).
 
 **Recommendation for the starter's first mouth:** `starter` (dog-based): short, plain, small canines, not uncanny. Fix the cheek seam first.
+
+Suites after round 2: `make godot-test` 4731 checks 0 failures; `godot-studio-test` web validator 45 files 0 failures; `godot-nest-edit-test` 20/0; `godot-first-quest-e2e` 27/0, final tick 7398 hash 842cb0e89089d1c4 (matches main). The game still draws the old mouth by default, so these suites do not exercise the new mouth.
