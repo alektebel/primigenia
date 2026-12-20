@@ -630,8 +630,8 @@ func _handle_stances(sig: Dictionary, ctx: Dictionary) -> void:
 				cur = i
 			if id == "windup":
 				cur.amp = clampf(0.5 + 0.75 * map.height, 0.75, 1.6)      # the pose is the same for every attack (a short gather needs all of it to read); a body near the ground crouches less, a tall one more (a joint must not go under the ground)
-				if int(sig.get("plen", 0)) > 3:      # A222: a longer wind-up (a foe's bite, 6 ticks) keeps coiling slowly toward the bite instead of freezing: up to 15 % deeper at its last tick (QA-1: 20 % sank a Garfio charge joint 4.3 cm under the ground and pushed a Zancuda spit bone to 25.2 rad/s; capped at the 1.6 amp ceiling). Visual only; the first change is as early as for 3 ticks
-					cur.amp = minf(cur.amp * (1.0 + 0.15 * clampf(float(sig.get("tau", 0.0)) / float(sig.plen), 0.0, 1.0)), 1.6)
+				if int(sig.get("plen", 0)) > 3:      # A222: a longer wind-up (a foe's bite, 6 ticks) keeps coiling slowly toward the bite instead of freezing: up to 10 % deeper at its last tick (QA-1: 20 % sank a Garfio charge joint 4.3 cm under the ground and pushed a Zancuda spit bone to 25.2 rad/s; capped at the 1.6 amp ceiling). Visual only; the first change is as early as for 3 ticks
+					cur.amp = minf(cur.amp * (1.0 + 0.1 * clampf(float(sig.get("tau", 0.0)) / float(sig.plen), 0.0, 1.0)), 1.6)
 		elif not cur.is_empty():
 			_fade(cur, _fade_len(cur, "out", 0.25))
 	# rooted cosmetic actions are cancelled by moving
