@@ -134,6 +134,13 @@ func _run() -> void:
 
 	# --- 2. family in the scene ---------------------------------------------------------------------------------------
 	var fam = island.family
+	# Since 85f7f9a3 (2026-11-28, pack in every new game) the C pack replaces this visual family on a new game; the visual one is only built for old saves.
+	# This suite tests the visual Family node itself, so set it up here the way island.gd does for an old save (QA-1).
+	if fam != null and fam.sibs.is_empty():
+		fam.setup(game.player_genome().duplicate(true), int(game.settings.seed), island._nest, Callable(game, "visual_ground"),
+			func() -> Vector3: return island.player_pos,
+			func(p: Vector2) -> bool: return island.walk_blocked(Vector3(p.x, 0.0, p.y)))
+		await settle(5)
 	check(fam != null and fam.sibs.size() >= 2 and fam.sibs.size() <= 4, "the island has a family of %d siblings" % (fam.sibs.size() if fam != null else 0))
 	check(fam.sibs.size() == n_seed or fam.sibs.size() >= 2, "...as many as the spots allowed (%d of %d)" % [fam.sibs.size(), n_seed])
 	var nest: Vector2 = island._nest
@@ -239,7 +246,9 @@ func _run() -> void:
 	var cost_text: String = ed.nest_cost.text
 	check(cost_text.contains("DNA") or cost_text.contains("ADN"), "adding the part shows its DNA cost: '%s'" % cost_text)
 	print("   dna balance %d, evolve button disabled: %s" % [dna0, str(ed.nest_evolve_button.disabled)])
-	check(ed.nest_evolve_button.disabled == (int(cost_text.get_slice(":", 1).strip_edges().get_slice(" ", 0)) > dna0), "Evolve is enabled only when the DNA balance covers the cost")
+	# The growth gate (a new game's first evolution needs lifetime DNA, studio.gd _nest_labels) also disables the button; its text then reads "Crecer/Grow".
+	var growth_gated: bool = ed.nest_evolve_button.text.begins_with("Crecer") or ed.nest_evolve_button.text.begins_with("Grow")
+	check(ed.nest_evolve_button.disabled == ((int(cost_text.get_slice(":", 1).strip_edges().get_slice(" ", 0)) > dna0) or growth_gated), "Evolve is enabled only when the DNA balance covers the cost (and the growth gate is open)")
 	# leave without evolving: the same time of day, back at the nest
 	ed.exit_requested.emit()
 	await settle(30)
