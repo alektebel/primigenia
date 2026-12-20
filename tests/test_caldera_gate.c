@@ -337,6 +337,8 @@ static int crater_bot(const Body *b, Mode mode, float az_deg, float *top) {
     const float tx = G.nest_x + cosf(a) * (CRA.r[k] + 40.f), tz = G.nest_z + sinf(a) * (CRA.r[k] + 40.f);
     return run_bot(b, mode, G.nest_x, G.nest_z, &CRA, a, tx, tz, 1, &rc, top);
 }
+/* CALDERA_BODY: a substring of the name, or =exact name */
+static int body_match(const char *name, const char *only) { return only[0] == '=' ? !strcmp(name, only + 1) : strstr(name, only) != NULL; }
 static float ray_az(const Sector *s, int i) { return s->az + s->half * (-.8f + .4f * (float)i); }
 
 /* ---- one terrain: every table and gate. `gated` is 0 for the fragility seeds ---- */
@@ -371,7 +373,7 @@ static int run_terrain(uint32_t seed, int gated, int nobots, const char *only, c
     /* ---- per body ---- */
     static char doors[NB][1024]; static int have_door[NB];
     for (int b = 0; b < NB; b++) {
-        if (only && !strstr(BODIES[b].name, only)) continue;
+        if (only && !body_match(BODIES[b].name, only)) continue;
         Flood fs, fo, ff;
         flood(hold[b], 1, 1, &fs); flood(hold[b], 0, 1, &fo); flood(hold[b], 0, 0, &ff);
         /* crater bots: from the nest outward, every 5 degrees (sprint) and 10 (GO, jump), but the gap sector */
@@ -495,7 +497,7 @@ int main(int argc, char **argv) {
 
     fails += run_terrain(G.seed, 1, nobots, only, sb, grip, hold, NULL);
     /* leak margin of hold_deg: the crater flood sealed at hold_deg and at the round-1 stall + 2 (76.1), for the highest-grip prologue body, on the main terrain */
-    if (!only || strstr("6 legs arm low", only)) {
+    if (!only || body_match("6 legs arm low", only)) {
         uint64_t hash; double secs; generate(G.seed, &hash, &secs);
         build_crest(&CAL, G.cal_x, G.cal_z, 500.f, 1200.f, 1); build_crest(&CRA, G.nest_x, G.nest_z, 180.f, NEST_OUT, 0); build_edges();
         const float lims[2] = {tanf(RAD(G.hold_deg)), tanf(RAD(76.1f))};
