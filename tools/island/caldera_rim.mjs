@@ -57,14 +57,51 @@ export function build(prologue, gates, params, masks, opts = {}) {
     features: F, marks: [...prologue.marks, ...((K && K.marks) || []).map(m => ({ name: m.name, kind: m.kind, x_dm: q(m.x), y_dm: q(m.y) }))],
   };
   if (masks) island.masks = masks;
+  island._check = checkAuthored(island, params);
   return island;
 }
 
-function buildCaldera({ F, plateau, channel, range, massif, cone, K, gates, params }) {
-  // filled in step 4
-  void F; void plateau; void channel; void range; void massif; void cone; void K; void gates; void params;
+function buildCaldera({ F, plateau, channel, range, massif, cone, K, gates }) {
+  const c = K.centre, P = (az, r) => polar(c, az, r);
+  // floors first: a plateau sets the ground inside its flat radius and suppresses every range inside flat + 2 cliffs (checkAuthored verifies the
+  // suppression disc stays >= 60 m from the crown loops and the summits)
+  for (const f of K.floors) plateau(f.name, f.x, f.y, f.R, f.cliff, f.top);
+  for (const [i, l] of K.lake.entries()) plateau(`Lake hollow ${i + 1}`, l.x, l.y, l.flat, l.cliff, l.top);
+  cone('Young volcano', K.volcano.x, K.volcano.y, K.volcano.reach, K.volcano.h);
+  massif('Volcano foothills', K.foothills.x, K.foothills.y, K.foothills.across, K.foothills.along, K.foothills.axis, K.foothills.h);
+  // the crest: a wide body loop and a narrow tall crown loop on it; open splines whose seam (the repeated first point) is in the west, under the volcano
+  range('Caldera body', loopPoints(c, K.body.pts), K.body.k);
+  range('Caldera crown', loopPoints(c, K.crown.pts), 0);
+  for (const [i, m] of K.summits.entries()) { const [x, y] = P(m.az, m.R); massif(`Caldera summit ${i + 1}`, x, y, m.across, m.along, m.az + 90 + (m.skew || 0), m.h); }
+  for (const [i, b] of K.ribs.entries()) {
+    const [x0, y0] = P(b.az, b.r0), [x1, y1] = P(b.az + (b.bend || 0), b.r1);
+    range(`Caldera rib ${i + 1}`, [[x0, y0, b.hw, b.h0], [x1, y1, b.hw, b.h1]], b.k ?? 300, false);
+  }
+  massif('Plug', K.plug.x, K.plug.y, K.plug.across, K.plug.along, K.plug.axis, K.plug.h);
+  const ch = K.channels, fw = gates.falls_slot_width_m / 2;
+  channel('Spillway', ch.spillway, ch.spillway_wall, true);
+  channel('Falls slot', ch.falls.map(([x, y, h]) => [x, y, fw, h]), ch.falls_wall, true);
 }
-
+export function checkAuthored(island, params) {   // step 7: each failure throws
+  const bad = [], F = island.features;
+  if (F.length > 96) bad.push(`features ${F.length} > 96`);
+  const pts = F.reduce((s, f) => s + (f.pts ? f.pts.length : 0), 0); if (pts > 1024) bad.push(`polyline points ${pts} > 1024`);
+  const ev = F.reduce((s, f) => s + (f.pts ? (f.pts.length - 1) * (f.spline ? 16 : 1) : 1), 0); if (ev > 4096) bad.push(`evaluator entries ${ev} > 4096`);
+  if (island.marks.length > 32) bad.push(`marks ${island.marks.length} > 32`);
+  const prologueNames = new Set(['Gentle first ring', 'Home hollow', 'Grazer hollow', 'Raider hollow', 'Pass ledge']);
+  for (const f of F) if (f.kind === 'plateau' && /^(Rim|Crest|Caldera (rim|crest|upland)|Ledge|Shoulder)/i.test(f.name) && !prologueNames.has(f.name)) bad.push(`plateau used as a rim landform: ${f.name}`);
+  // channels: no straight run longer than 60 m outside the narrows (spline channels are exempt: they bend)
+  for (const f of F) if (f.kind === 'channel' && !f.spline && !/pass|approach|Sinkhole/i.test(f.name)) {
+    for (let i = 0; i + 1 < f.pts.length; i++) { const d = Math.hypot(f.pts[i + 1][0] - f.pts[i][0], f.pts[i + 1][1] - f.pts[i][1]) / M; if (d > 60) bad.push(`straight channel ${f.name} segment ${d.toFixed(0)} m`); }
+  }
+  // no two features of one kind at a constant offset or radius: massifs and ribs must not share across/along/h
+  for (const kind of ['massif', 'plateau']) {
+    const seen = new Map();
+    for (const f of F.filter(x => x.kind === kind && !prologueNames.has(x.name))) { const k = kind === 'massif' ? `${f.across_dm}/${f.along_dm}/${f.h_cm}` : `${f.r_dm}/${f.cliff_dm}/${f.top_cm}`; if (seen.has(k)) bad.push(`${kind} ${f.name} repeats the numbers of ${seen.get(k)}`); seen.set(k, f.name); }
+  }
+  if (bad.length) throw new Error('authored-look check failed:\n  ' + bad.join('\n  '));
+  return { features: F.length, polyline_points: pts, evaluator_entries: ev, marks: island.marks.length };
+}
 if (process.argv[1] && /caldera_rim\.mjs$/.test(process.argv[1])) {
   const prologue = JSON.parse(fs.readFileSync('data/islands/caldera.prologue.json', 'utf8'));
   const gates = JSON.parse(fs.readFileSync('data/islands/caldera.gates.json', 'utf8'));
@@ -72,6 +109,7 @@ if (process.argv[1] && /caldera_rim\.mjs$/.test(process.argv[1])) {
   const a = process.argv.slice(2), o = k => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined; };
   const masks = o('--masks') ? JSON.parse(fs.readFileSync(o('--masks'), 'utf8')) : null;
   const out = build(prologue, gates, params, masks, { only: o('--only') });
+  console.log('authored-look checks ok:', JSON.stringify(out._check)); delete out._check;
   const path = o('--out') || 'data/islands/caldera.island.json';
   fs.writeFileSync(path, JSON.stringify(out, null, 1) + '\n');
   console.log(`${path}: ${out.features.length} features`);

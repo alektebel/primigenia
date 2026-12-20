@@ -19,11 +19,11 @@ export function run({ prologue, gates, params }, outDir, opts = {}) {
   dump(f('p0.isl'), f('shape.dump'), { block: gates.terrain, base: true });
   const shape = loadDump(f('shape.dump'));
   const { masks, stats } = makeMasks(shape, { ...params.masks, caldera_centre: params.caldera?.centre ?? [250, 50], caldera_radii: params.caldera?.radii ?? [1000, 900] });
-  const island = build(prologue, gates, params, masks, opts);
+  const island = build(prologue, gates, params, masks, opts), check = island._check; delete island._check;
   fs.writeFileSync(f('final.json'), JSON.stringify(island, null, 1) + '\n');
   fs.writeFileSync(f('final.isl'), packIsland(island));
   if (!opts.noFull) dump(f('final.isl'), f('final.dump'), { block: gates.terrain });
-  return { island, isl: f('final.isl'), json: f('final.json'), shape: f('shape.dump'), full: f('final.dump'), maskStats: stats };
+  return { check, island, isl: f('final.isl'), json: f('final.json'), shape: f('shape.dump'), full: f('final.dump'), maskStats: stats };
 }
 if (process.argv[1] && /caldera_pipe\.mjs$/.test(process.argv[1])) {
   const a = process.argv.slice(2), out = a[0] || 'build/island/caldera', r = run(readAll(), out, { only: a.includes('--only-crater') ? 'crater' : undefined });

@@ -271,7 +271,7 @@ island-pack-check:
 # any of the three derived files is stale. Gate numbers live in data/islands/caldera.gates.json.
 .PHONY: caldera-build caldera-gate-test caldera-metrics
 caldera-build: $(BUILD)/terrain_cli
-	nice -n 10 tools/island/caldera_build.sh $(BUILD)/island/caldera --write
+	nice -n 10 node tools/island/caldera_build.mjs $(BUILD)/island/caldera --write
 	node tools/island/caldera_look.mjs
 $(BUILD)/caldera_gate_test: tests/test_caldera_gate.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)

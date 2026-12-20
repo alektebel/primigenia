@@ -63,6 +63,19 @@ static func caldera_blob() -> PackedByteArray:
 		_caldera_blob = blob
 	return _caldera_blob
 
+# ISL-C round 2 (A242.4): ONE terrain for every life seed. caldera.terrain.json is the derived copy of the `terrain` block of
+# data/islands/caldera.gates.json (island-pack-check fails when they differ); game_params("caldera") ignores the life seed.
+const CALDERA_TERRAIN_PATH := "res://game/data/islands/caldera.terrain.json"
+static var _caldera_terrain := {}
+static func caldera_terrain() -> Dictionary:
+	if _caldera_terrain.is_empty():
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(CALDERA_TERRAIN_PATH))
+		if typeof(parsed) != TYPE_DICTIONARY:
+			push_error("caldera.terrain.json does not parse")
+			return {}
+		_caldera_terrain = parsed
+	return _caldera_terrain
+
 static func game_params(seed: int = 1, island: String = "star") -> Dictionary:
 	var blob := grey_blob() if island == "greybox" else (caldera_blob() if island == "caldera" else star_blob())
 	var info: Dictionary = CporeTerrain.island_info(blob)
@@ -73,9 +86,13 @@ static func game_params(seed: int = 1, island: String = "star") -> Dictionary:
 		params.merge({"stream_iters": 0, "droplets": 0, "thermal_iters": 0,
 			"warp_m": 0.0, "rivers": 0.0, "caves": 0.0, "sea_cliffs": 0.0})
 	elif island == "caldera":
-		# Erosion comes from the island's own block (hydraulic droplets; stream power is off because it fills the closed caldera up to its rim)
-		# and its EROSION and PROTECT masks; the authored faces are protected. Warp, rivers, caves and sea cliffs stay off, as greybox.
-		params.merge({"stream_iters": 0, "warp_m": 0.0, "rivers": 0.0, "caves": 0.0, "sea_cliffs": 0.0})
+		# One terrain whatever the life seed (A242.4): seed, warp, thermal passes, talus and stream power come from caldera.terrain.json; droplets
+		# come from the island blob's own erosion block, shaped by its EROSION and PROTECT masks (the crowns and the crux are held). Rivers, caves and
+		# sea cliffs stay off, as greybox.
+		var t := caldera_terrain()
+		params.merge({"seed": int(t.get("seed", 1)), "stream_iters": int(t.get("stream_iters", 0)), "warp_m": float(t.get("warp_m", 0.0)),
+			"thermal_iters": int(t.get("thermal_iters", 8)), "talus_deg": float(t.get("talus_deg", 38.0)),
+			"rivers": 0.0, "caves": 0.0, "sea_cliffs": 0.0})
 	return params
 
 const MAGIC := 0x30304D43  # "CM00"

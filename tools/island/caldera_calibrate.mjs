@@ -1,54 +1,88 @@
 // ISL-C round 2 step 5: calibrate every crown control point on the ONE terrain.  Runs the real pipeline (caldera_pipe.mjs), measures each crown
-// control point's sector as the sim reads it (the steepest cell per downhill line), and adjusts that point's h and hw proportionally
-// (slope of the crown cusp is about 1.5 h / hw). Stops when every sector meets its row or after --iters iterations (25).
-//   node tools/island/caldera_calibrate.mjs [--only crater] [--iters 25] [--log docs/evidence/island/isl-c2/calibration.txt] [--write]
-// --write stores the calibrated per-point numbers in tools/island/caldera_params.json.
+// control point's sector as the sim reads it, and adjusts that point's h and hw proportionally (the crown's cusp slope is about 1.5 h / hw):
+//   hold sectors:      the steepest cell on every downhill line must be >= hold_deg + margin (72 + .5; aim 74)
+//   climbable sectors: the steepest cell on every downhill line must be inside wall_band_deg (aim: its middle)
+// Stops when every point meets its row or after --iters iterations (25). Writes the per-point numbers and the iteration log.
+//   node tools/island/caldera_calibrate.mjs [--only crater|caldera] [--iters 25] [--log file] [--write]
 import fs from 'node:fs';
 import { readAll, run } from './caldera_pipe.mjs';
 import { loadDump, deg } from './terrain_dump.mjs';
 
 const a = process.argv.slice(2), o = k => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined; };
 const only = o('--only'), ITERS = Number(o('--iters') ?? 25), logPath = o('--log');
-const all = readAll(), { params, gates } = all, hold = gates.hold_deg, aim = hold + 2;
+const all = readAll(), { params, gates } = all, hold = gates.hold_deg, aim = hold + 2, [bLo, bHi] = gates.wall_band_deg, bMid = (bLo + bHi) / 2;
 const log = []; const say = s => { console.log(s); log.push(s); };
-const angDiff = (x, y) => ((x - y + 540) % 360) - 180;
+const norm = x => ((x + 180) % 360 + 360) % 360 - 180;
+const pct = (v, p) => { const s = [...v].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 
-// ---- the crater: crown points [az, R, hw, h, dip] ------------------------------------------------------------------------------
+function interp(pts, az, idx) { const e = pts.map(p => [p[0], p[idx]]); e.push([e[0][0] + 360, e[0][1]]); az = ((az % 360) + 360) % 360 - (pts[0][0] < 0 ? 180 : 0);
+  for (let i = 0; i + 1 < e.length; i++) for (const aa of [az, az + 360]) if (e[i][0] <= aa && aa <= e[i + 1][0]) return e[i][1] + (e[i + 1][1] - e[i][1]) * (aa - e[i][0]) / (e[i + 1][0] - e[i][0]); return e[0][1]; }
+
+// the windows of a loop's crown points: [mid to the previous point, mid to the next], in degrees (the seam's two end points get half windows)
+function windows(pts) { return pts.map((p, k) => { const az = p[0], lo = k > 0 ? az + norm(pts[k - 1][0] - az) / 2 : az, hi = k + 1 < pts.length ? az + norm(pts[k + 1][0] - az) / 2 : az; return [lo, hi]; }); }
+
+// ---- crater: steepest cell within the crown's strip on rays from the nest ----------------------------------------------------------
 function craterMeasure(T) {
-  const C = params.crater, pts = C.crown.pts, res = [];
-  for (let k = 0; k < pts.length; k++) {
-    const az = pts[k][0], prev = pts[(k + pts.length - 1) % pts.length][0], next = pts[(k + 1) % pts.length][0];
-    const lo = az + angDiff(prev, az) / 2, hi = az + angDiff(next, az) / 2;
-    const vals = [];
-    for (let d = Math.ceil(lo); d <= Math.floor(hi); d += .5) {
+  const pts = params.crater.crown.pts, W = windows(pts), res = [];
+  for (const [k, p] of pts.entries()) {
+    const vals = [], [lo, hi] = W[k];
+    for (let d = Math.ceil(lo * 2) / 2; d <= hi; d += .5) {
       const cs = Math.cos(d * Math.PI / 180), sn = Math.sin(d * Math.PI / 180);
-      const R = pts[k][1];
-      let mg = 0; for (let r = R - 30; r <= R + 30; r += .5) mg = Math.max(mg, deg(T.grade(r * cs, r * sn)));
+      let mg = 0; for (let r = p[1] - 30; r <= p[1] + 30; r += .5) mg = Math.max(mg, deg(T.grade(r * cs, r * sn)));
       vals.push(mg);
     }
-    vals.sort((x, y) => x - y);
-    res.push({ k, az, p10: vals[Math.floor(vals.length * .1)], min: vals[0], med: vals[Math.floor(vals.length / 2)] });
+    res.push({ k, az: p[0], kind: 'hold', min: Math.min(...vals), p10: pct(vals, .1), med: pct(vals, .5), p90: pct(vals, .9) });
   }
   return res;
 }
-const pointsOf = () => params.crater;
-for (let it = 0; it <= ITERS; it++) {
-  const r = run(all, 'build/isl-c2/cal', { only });
-  const T = loadDump(r.full), m = craterMeasure(T);
-  const bad = m.filter(x => x.min < hold + .5 && !(x.az < 18 || x.az > 345));
-  say(`iter ${it}: crown points below hold ${hold}: ${bad.length}/${m.length}   min ${m.map(x => x.min.toFixed(0)).join(' ')}`);
-  if (!bad.length || it === ITERS) break;
+// ---- caldera: rays from the caldera centre; the crest of a ray is its first local maximum (the crown), the strip is the 40 m below it --------
+function caldMeasure(T) {
+  const K = params.caldera, c = K.centre, pts = K.crown.pts, W = windows(pts), res = [];
+  for (const [k, p] of pts.entries()) {
+    const sec = K.sectors.find(s => Math.abs(norm(p[0] - s.az)) <= s.half + 1.2), vals = [], cru = [], [lo, hi] = W[k], west = Math.abs(p[0]) > 150;
+    for (let d = Math.ceil(lo * 2) / 2; d <= hi; d += .5) {
+      const cs = Math.cos(d * Math.PI / 180), sn = Math.sin(d * Math.PI / 180), G = r => T.ground(c[0] + r * cs, c[1] + r * sn), GR = r => deg(T.grade(c[0] + r * cs, c[1] + r * sn));
+      let rc;
+      if (west) rc = p[1];
+      else { let run = -1e9, ra = 0; for (let r = p[1] - 300; r <= p[1] + 140; r += 1) { const h = G(r); if (h > run) { run = h; ra = r; } else if (h < run - 6 && run - G(p[1] - 300) > 40) break; } rc = ra; }
+      let mg = 0; const lim = west ? 55 : 40;
+      for (let r = rc - lim; r <= rc + (west ? 55 : 2); r += 1) { const g = GR(r); mg = Math.max(mg, g); if (g >= 52) cru.push(g); }
+      vals.push(mg);
+    }
+    res.push({ k, az: p[0], kind: sec ? 'climb' : 'hold', sector: sec?.name, min: Math.min(...vals), max: Math.max(...vals), p10: pct(vals, .1), med: pct(vals, .5), p90: pct(vals, .9), cruxIn: cru.length ? cru.filter(g => g >= bLo - .5 && g <= bHi + .5).length / cru.length : 0 });
+  }
+  return res;
+}
+const bodyH = (loop, az) => interp(params[loop].body.pts, az, 3);
+function adjust(loop, m, limits) {
+  const pts = params[loop].crown.pts;
   for (const x of m) {
-    const P = pointsOf().crown.pts[x.k], miss = aim - x.p10;
-    if (x.min >= hold + .5 && x.p10 >= aim - 1) continue;
-    // proportional: slope about 1.5 h / hw  =>  scale hw by tan(aim)/tan(measured) of the 10th percentile; cap the step
-    const f = Math.min(1.15, Math.max(.85, Math.tan(x.p10 * Math.PI / 180) / Math.tan(aim * Math.PI / 180)));
-    // the crown's hw (index 2) shrinks to steepen (floor 17 m); at the floor, h (index 3) rises (the rise over the body stays <= 25)
-    const body = params.crater.body.pts[x.k];
-    let hw = P[2] * f; if (hw < 17) { hw = 17; if (P[3] - body[3] < 25) P[3] += 1.5; }
-    P[2] = +hw.toFixed(2); P[3] = +Math.min(P[3], body[3] + 25).toFixed(2);
+    const P = pts[x.k]; let f;
+    if (x.kind === 'hold') { if (x.min >= hold + .5 && x.p10 >= aim - 1) continue; f = Math.tan(Math.min(x.min + 2, x.p10) * Math.PI / 180) / Math.tan(aim * Math.PI / 180); }
+    else { if (x.min >= bLo + .3 && x.max <= bHi + 1.2 && x.med > bLo + .8 && x.med < bHi - .3) continue; f = Math.tan(x.med * Math.PI / 180) / Math.tan(bMid * Math.PI / 180); }
+    f = Math.min(1.15, Math.max(.85, f));
+    const bh = bodyH(loop, P[0]);
+    if (x.kind === 'hold') {   // steepen: narrow the crown to hw_min, then raise it to the rise cap
+      let hw = P[2] * f; if (hw < limits.hw_min) { hw = limits.hw_min; if (P[3] - bh < limits.rise_max) P[3] += loop === 'crater' ? 1.5 : 3; }
+      P[2] = +hw.toFixed(2); P[3] = +Math.min(P[3], bh + limits.rise_max).toFixed(2);
+    } else { P[2] = +(P[2] * f).toFixed(2); }   // a crux: only the width turns
   }
 }
-say('final crown points: ' + JSON.stringify(params.crater.crown.pts));
+const lim = { crater: { hw_min: params.crater.calib?.hw_min ?? 15, rise_max: params.crater.calib?.rise_max ?? 28 }, caldera: { hw_min: params.caldera?.calib?.hw_min ?? 40, rise_max: params.caldera?.calib?.rise_max ?? 44 } };
+const inGapSec = x => x.az < 18 || x.az > 345;
+for (let it = 0; it <= ITERS; it++) {
+  const r = run(all, 'build/isl-c2/cal', { only: only === 'crater' ? 'crater' : undefined }), T = loadDump(r.full);
+  const mc = only === 'caldera' ? [] : craterMeasure(T).filter(x => !inGapSec(x)), md = (only === 'crater' || !params.caldera) ? [] : caldMeasure(T);
+  const badC = mc.filter(x => x.min < hold + .5), badD = md.filter(x => x.kind === 'hold' ? x.min < hold + .5 : !(x.min >= bLo + .3 && x.max <= bHi + 1.2));
+  say(`iter ${it}: crater points under ${hold}: ${badC.length}/${mc.length}; caldera points off their row: ${badD.length}/${md.length} (hold ${md.filter(x => x.kind === 'hold').length}, climb ${md.filter(x => x.kind === 'climb').length})`);
+  if (md.length) say('  caldera ' + md.map(x => `${x.az}${x.kind === 'climb' ? 'c' : ''}:${x.min.toFixed(0)}${x.kind === 'climb' ? '-' + x.max.toFixed(0) : ''}`).join(' '));
+  if (mc.length) say('  crater ' + mc.map(x => `${x.az.toFixed(0)}:${x.min.toFixed(0)}`).join(' '));
+  if ((!badC.length && !badD.length) || it === ITERS) { if (it === ITERS) say('stopped at the iteration limit'); break; }
+  if (mc.length) adjust('crater', mc, lim.crater);
+  if (md.length) adjust('caldera', md, lim.caldera);
+  if (a.includes('--write')) fs.writeFileSync('tools/island/caldera_params.json', JSON.stringify(params, null, 1) + '\n');   // keep progress if the run is stopped
+}
+say('crater crown (az, R, hw, h): ' + JSON.stringify(params.crater.crown.pts));
+if (params.caldera) say('caldera crown (az, R, hw, h): ' + JSON.stringify(params.caldera.crown.pts));
 if (logPath) fs.writeFileSync(logPath, log.join('\n') + '\n');
 if (a.includes('--write')) fs.writeFileSync('tools/island/caldera_params.json', JSON.stringify(params, null, 1) + '\n');
