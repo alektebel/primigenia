@@ -1,0 +1,40 @@
+{
+ "file": "build/island/wn/cal1.dump",
+ "hold_deg": 70,
+ "gap_az": 0,
+ "crest_height_range_m": 20.977279200898238,
+ "crest_height_std_m": 3.964989225929487,
+ "crest_radius_std_m": 8.79711699420815,
+ "crest_radius_min_max_m": [
+  222,
+  266
+ ],
+ "crest_height_harmonics": {
+  "max_share_above_8": 0.049,
+  "at_cycles": 14,
+  "top": [
+   "2:0.201",
+   "1:0.132",
+   "5:0.087"
+  ]
+ },
+ "crest_radius_harmonics": {
+  "max_share_above_8": 0.028,
+  "at_cycles": 11,
+  "top": [
+   "1:0.317",
+   "2:0.273",
+   "6:0.081"
+  ]
+ },
+ "crest_elevation_range_deg": 5.327404723881733,
+ "three_zones_pct": 26.843657817109143,
+ "band_present_pct": 82.59587020648968,
+ "band_rise_min_m": 2.76071864925197,
+ "band_rise_mean_m": 21.173336730050906,
+ "steepest_deg_min_over_azimuths": 74.39648074832482,
+ "crest_height_min_max_m": [
+  140.7590501618496,
+  161.73632936274782
+ ]
+}

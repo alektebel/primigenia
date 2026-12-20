@@ -1,0 +1,40 @@
+{
+ "file": "build/island/wn/gb42.dump",
+ "hold_deg": 55,
+ "gap_az": 270,
+ "crest_height_range_m": 2.5386065522193633,
+ "crest_height_std_m": 0.5915317407054351,
+ "crest_radius_std_m": 4.327981538286855,
+ "crest_radius_min_max_m": [
+  172,
+  188
+ ],
+ "crest_height_harmonics": {
+  "max_share_above_8": 0.015,
+  "at_cycles": 9,
+  "top": [
+   "1:0.35",
+   "3:0.223",
+   "2:0.173"
+  ]
+ },
+ "crest_radius_harmonics": {
+  "max_share_above_8": 0.017,
+  "at_cycles": 9,
+  "top": [
+   "1:0.691",
+   "3:0.066",
+   "4:0.039"
+  ]
+ },
+ "crest_elevation_range_deg": 1.6059579905237147,
+ "three_zones_pct": 0,
+ "band_present_pct": 88.20058997050147,
+ "band_rise_min_m": 4.511990454999577,
+ "band_rise_mean_m": 29.634723701878702,
+ "steepest_deg_min_over_azimuths": 76.53294444187112,
+ "crest_height_min_max_m": [
+  85.19698555512518,
+  87.73559210734454
+ ]
+}

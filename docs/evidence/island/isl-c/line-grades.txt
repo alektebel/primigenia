@@ -1,0 +1,9 @@
+seed 1 north n 343 median 28 p90 55 max 64 | >51.6: 15% >61.6: 2%
+seed 1 east  n 268 median 29 p90 58 max 65 | >51.6: 16% >61.6: 2%
+seed 1 south n 307 median 26 p90 59 max 64 | >51.6: 22% >61.6: 4%
+seed 7 north n 343 median 22 p90 53 max 63 | >51.6: 12% >61.6: 3%
+seed 7 east  n 268 median 28 p90 59 max 63 | >51.6: 21% >61.6: 4%
+seed 7 south n 307 median 31 p90 58 max 64 | >51.6: 19% >61.6: 5%
+seed 42 north n 343 median 30 p90 55 max 64 | >51.6: 13% >61.6: 2%
+seed 42 east  n 268 median 32 p90 60 max 64 | >51.6: 20% >61.6: 5%
+seed 42 south n 307 median 29 p90 58 max 62 | >51.6: 18% >61.6: 1%

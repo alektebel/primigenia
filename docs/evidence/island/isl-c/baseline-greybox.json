@@ -1,0 +1,74 @@
+{
+ "_what": "ISL-C step 1: greybox before any change, branch point 99040d01 (a clean copy of the tree). Raw logs were in a scratch copy; the pass/fail facts are here. Known failing on greybox (STATUS.md): the six-route pacing checks. Parity target for step 11 is case by case against this.",
+ "greybox_hashes_game_pipeline": {
+  "1": {
+   "terrain_hash": "a3cf584f632226f0",
+   "vhash": "c1dda4bbb74df8ac",
+   "ground_sha": "fadf83fbcb25e475"
+  },
+  "7": {
+   "terrain_hash": "cb2e7fd26e1b8404",
+   "vhash": "c4947766f9cf871b",
+   "ground_sha": "588b370b449982b3"
+  },
+  "42": {
+   "terrain_hash": "0dbccb25ef7809cc",
+   "vhash": "f4085a082eab5f10",
+   "ground_sha": "d1455d2fbbe44359"
+  }
+ },
+ "greybox_terrain_hash_terrain_cli": {
+  "1": "a3cf584f632226f0",
+  "7": "cb2e7fd26e1b8404",
+  "42": "0dbccb25ef7809cc"
+ },
+ "godot_first_loop_valley_check": [
+  "fl6a seed=1 face_min=77.60 ledge=19.12 goat_grade=0.234 needle_hidden=346/360 open_outside=3 sealed_outside=0 crossings=[(-3.125, -212.5), (0.0, -212.5), (3.125, -212.5)]",
+  "fl6a seed=7 face_min=74.39 ledge=19.96 goat_grade=0.234 needle_hidden=313/360 open_outside=3 sealed_outside=0 crossings=[(-6.25, -212.5), (-3.125, -212.5), (0.0, -212.5)]",
+  "fl6a seed=42 face_min=71.86 ledge=21.17 goat_grade=0.304 needle_hidden=299/360 open_outside=3 sealed_outside=0 crossings=[(-3.125, -212.5), (0.0, -212.5), (3.125, -212.5)]",
+  "M0 tests: 388 checks, 0 failures"
+ ],
+ "godot_first_loop_e2e": {
+  "ok_lines": 389,
+  "fail_lines": {
+   "FAIL: FL5 first friend in pack pacing 1800\u20133600 ticks": 2,
+   "FAIL: FL5 recruit pacing 3000\u20134800 ticks": 1,
+   "FAIL: FL5 evolution pacing 5400\u20137200 ticks": 2,
+   "FAIL: raider mound breaks with siblings": 1,
+   "FAIL: broken mound discovers pua": 1,
+   "FAIL: broken mound grants 25 DNA": 1,
+   "FAIL: FL5 nest broken by tick 6600": 1,
+   "FAIL: wall-clock guard: the bot did not finish in 1400 s (tick 3419)": 1
+  },
+  "note": "exit 1 (make error). One failure is the 1400 s wall-clock guard under load (a rerun alone is needed before calling it real); the others are the known pacing and raider-mound checks."
+ },
+ "eval_clumsy_seeds20": {
+  "exit": "FAILED (make error)",
+  "lines": [
+   "| bot | seeds finished | lineage lost | dead end | not finished | median tick: egg_back | median tick: friend | median tick: recruit | median tick: nest | median tick: evolve |",
+   "|---|---|---|---|---|---|---|---|---|---|",
+   "| competent | 20/20 | 0 | 0 | 0 | 1012 (20/20) | 1978 (20/20) | 2275 (20/20) | 3761 (20/20) | 3888 (20/20) |",
+   "| scout-far | 20/20 | 0 | 0 | 0 | 3899 (20/20) | 5155 (20/20) | 5463 (20/20) | 3901 (20/20) | 5824 (20/20) |",
+   "| scout-mound | 20/20 | 0 | 0 | 0 | 2054 (20/20) | 3341 (20/20) | 3644 (20/20) | 2056 (20/20) | 4011 (20/20) |",
+   "| dies-in-raid | 20/20 | 0 | 0 | 0 | 994 (20/20) | 1951 (20/20) | 2257 (20/20) | 3689 (20/20) | 3814 (20/20) |",
+   "| ignore-3000 | 19/20 | 1 | 0 | 0 | 3993 (19/20) | 5259 (19/20) | 5554 (19/20) | 3995 (19/20) | 5924 (19/20) |",
+   "| friend-first | 20/20 | 0 | 0 | 0 | 3016 (20/20) | 3845 (20/20) | 4142 (20/20) | 3018 (20/20) | 4504 (20/20) |",
+   "| never-dash | 17/20 | 3 | 0 | 0 | 990 (20/20) | 1971 (20/20) | 2273 (20/20) | 4021 (17/20) | 4147 (17/20) |",
+   "| wrong-targets | 19/20 | 1 | 0 | 0 | 2003 (19/20) | 3268 (19/20) | 3641 (19/20) | 2205 (19/20) | 4049 (19/20) |",
+   "  ignore-3000 seed 3: not finished after 3397 ticks, lineage lost (three deaths); tasks done at egg_back=-1 friend=-1 recruit=-1 nest=-1 evolve=-1, deaths 2, eggs 0",
+   "  never-dash seed 5: not finished after 3552 ticks, lineage lost (three deaths); tasks done at egg_back=907 friend=1881 recruit=2189 nest=-1 evolve=-1, deaths 3, eggs 0",
+   "  never-dash seed 14: not finished after 3371 ticks, lineage lost (three deaths); tasks done at egg_back=988 friend=1938 recruit=2236 nest=-1 evolve=-1, deaths 3, eggs 0",
+   "  never-dash seed 16: not finished after 3426 ticks, lineage lost (three deaths); tasks done at egg_back=972 friend=1935 recruit=2239 nest=-1 evolve=-1, deaths 3, eggs 0",
+   "  wrong-targets seed 14: not finished after 1535 ticks, lineage lost (three deaths); tasks done at egg_back=-1 friend=-1 recruit=-1 nest=-1 evolve=-1, deaths 2, eggs 0",
+   "EVAL-CLUMSY FAILED"
+  ]
+ },
+ "eval_dna": [
+  "weakest player at the body-change task: 130 DNA (friend-first, seed 8); need 60; margin +70",
+  "EVAL-DNA OK"
+ ],
+ "alpha_tools_test_tail": [
+  "alpha-tools: 35 checks, 0 failures",
+  "alpha-tools: 36 checks, 0 failures"
+ ]
+}
