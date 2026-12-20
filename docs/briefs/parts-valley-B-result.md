@@ -65,3 +65,15 @@ Verdicts:
 
 Integration fault not fixed (shared pipeline, owner of `creature.gd` is the exemplar audit): parts standing past the head cap get pattern coordinates frozen at the pole (`_body_coords`), so their skin has no spots and a hard edge. Adding the distance past the last node to the arc continues the pattern (tested, spots appear but distorted); not kept because it also changes the PART-1 mouth. Head-part scale also needs a decision: new parts scale with mount radius, old head parts with `p.size`.
 
+
+## Audit, second pass (Claude, 2026-12-20, cloud job, software GL)
+
+Scope: the in-game check of the four lot B parts on three bodies (starter, thick, thin) in Godot. The renders already exist from the first audit (`docs/evidence/parts-valley/B/godot/<part>-bodies.jpg`, old row above new row, five views each, same camera); I looked at all four again after merging main (6214ec23) and did not re-render, because the merge brought in no change to `godot/creature` part code. **Colour, gloss and feel cannot be judged on software GL; this is shape and placement only.**
+
+Board read against the game:
+- **Romo: board "covers the head" is not confirmed, but the head shrinks.** The face and eyes stay visible; the new boss is a small pale bone cap with a dark nose, sitting on a much smaller head than the old oval (old head was about as wide as the neck mass, new one is a third of it). On the thick body it reads as a chef's hat; the pattern stops at the cap edge. Needs shape work: the boss should be sized from the head's own width, not the mount radius. Not a one-line integration bug, so not changed.
+- **Jaw nipper: board "worse, pincers hidden under a ball" is contradicted.** The pincers are not hidden: both curved blades show from above, below and in the oblique views, and meet at rest. What is worse is head-on, where a dark horizontal labrum bar looks like sunglasses, and the skin dome around the mount is large. Better than the old part from above and below (the old one was a huge pale bulb with two flat wedges). Needs shape work for the front view; no fix made.
+- **Tail hammer: board "better" confirmed in silhouette.** Two paired plates with a dark scute ridge on a handle; clearly a club from every view, larger than the old one and wider than the hips on the thin body seen from behind. Pale, lumpy surface, hard step where plate meets core. Ship as a base; shape polish later.
+- **Leg sprinter: board "unchanged" confirmed.** Foot gains two toes and a cleat (best from below and the oblique), the old pale foot becomes body-coloured; leg silhouette is the same at game distance. No species carries it.
+
+Fixes made: none. No part code changed in this pass, so no re-render was needed; the verdicts above stand on the first audit's renders.
