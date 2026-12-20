@@ -2,7 +2,7 @@ extends RefCounted
 ## Writes the action layer's part values into the real rig's hook nodes (docs/godot/PLAN-actions.md 1.4.5,
 ## constants from web/creature/rig.js lines 469-475). Stateless: every hook is written every frame.
 
-const GAPE := {"pico": 0.7, "romo": 0.6}
+const GAPE := {"pico": 0.7, "romo": 0.6, "fauces": 0.6}
 
 ## act: {parts: {jaw, tremble, lids, sacs, display, arms, inflate, time}, ...}
 static func apply_parts(c, act: Dictionary) -> void:

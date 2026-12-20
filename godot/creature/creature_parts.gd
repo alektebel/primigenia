@@ -439,7 +439,7 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 			if type == "romo" and CreatureJoints.level > 0:
 				return preload("res://creature/romo.gd").new(self).build(p, mount_r)
 			if type == "fauces" and CreatureJoints.level > 0 and Exemplars.NEW_MOUTH:
-				return Exemplars.new(self).mouth(p, mount_r)
+				return preload("res://creature/fauces.gd").new(self).mouth(p, mount_r)
 			return _mouth(type, p, o)
 		"ojo":
 			if CreatureJoints.level == 0:
