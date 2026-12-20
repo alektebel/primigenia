@@ -1,6 +1,7 @@
 extends SceneTree
 ## PARTS-all evidence. godot --rendering-driver opengl3 --path godot --script res://creature/tools/parts_all_shots.gd -- <mode> <outdir> [joints level] [width]
 ##   front   one head-on view per species (horns and eyes seen from ahead)
+##   lineup  eight valley species plus the starter, two rows, three-quarter and side
 ##   valley  all eight valley species in the game's relative sizes, camera at the valley distance (about 11.8 m)
 ## Same camera and light as species_audit.gd, so before (main) and after (this branch) compare directly.
 const SCALE := {"rondo": .8, "zanco": .75, "espinodo": .65, "garfio": 1.0, "acechalunas": .8, "babosa": .85, "brujula": .6, "corona": .55, "merodeador": 1.0, "hatchling": 1.0}
@@ -40,6 +41,26 @@ func _run() -> void:
 			stage.orbit(head + Vector3(0, .02, 0), -.5, .3, d, 34.0)
 			(await stage.capture(self, 4)).save_jpg("%s/%s_front34.jpg" % [out, id], .9)
 			c.queue_free()
+	elif mode == "lineup":
+		# The eight valley species and the starter (hatchling) in two rows, the game's relative sizes. Three-quarter and side view.
+		var rows := [["rondo", "zanco", "espinodo", "garfio", "acechalunas"], ["babosa", "brujula", "corona", "hatchling", "merodeador"]]
+		var animals := []
+		for r in rows.size():
+			for k in rows[r].size():
+				var c := _load(stage, rows[r][k], Vector3(k * 4.6 - 9.2, 0, -r * 5.5))
+				animals.append(c)
+		for c in animals:
+			c.rotation.y = .62
+		for i in 6:
+			await process_frame
+		stage.orbit(Vector3(0, .6, -2.4), 0.0, .3, 21.5, 40.0)
+		(await stage.capture(self, 4)).save_jpg("%s/lineup.jpg" % out, .92)
+		for c in animals:
+			c.rotation.y = PI / 2
+		for i in 4:
+			await process_frame
+		stage.orbit(Vector3(0, .6, -2.4), 0.0, .14, 21.5, 40.0)
+		(await stage.capture(self, 4)).save_jpg("%s/lineup_side.jpg" % out, .92)
 	elif mode == "valley":
 		# A loose herd: two rows of four, facing the camera at an angle, like the wild groups the player meets.
 		var spots := [Vector3(-5.2, 0, 1.5), Vector3(-1.8, 0, 2.6), Vector3(1.8, 0, 1.2), Vector3(5.4, 0, 2.4),

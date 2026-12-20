@@ -21,7 +21,7 @@ ROT = {
     "romo": (-.44, -.62, 0), "jaw_nipper": (1.26, -.43, 0), "tail_hammer": (2.03, .41, 0), "leg_sprinter": (.34, -.86, 0),
 }
 TITLE = {
-    "ojo": "OJO · eye", "pata": "PATA · grip claw", "fauces": "FAUCES · mouth (PART-1, rejected, not in game)", "cuerno": "CUERNO · horn",
+    "ojo": "OJO · eye", "pata": "PATA · grip claw", "fauces": "FAUCES · mouth (rejected)", "cuerno": "CUERNO · horn",
     "pua": "PÚA · spine", "tail_spike": "COLA · tail spike", "placa": "PLACA · plate", "cresta": "CRESTA · crest",
     "romo": "ROMO · boss", "jaw_nipper": "PINZA · jaw nipper", "tail_hammer": "MAZA · tail hammer", "leg_sprinter": "SPRINT · running leg",
 }

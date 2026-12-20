@@ -154,7 +154,7 @@ func capture(body: int, variant: int) -> void:
 		if part == "ojo" and variant >= 0:
 			distance = .2
 			span = .165
-			angles[i] = node.get_node("eye/Gaze").global_basis.z
+			angles[i] = (node.get_node("eye/Gaze") if node.has_node("eye/Gaze") else node).global_basis.z
 		camera.fov = rad_to_deg(2 * atan(span * .5 / distance))
 		camera.position = center + angles[i].normalized() * distance
 		camera.look_at(center)
