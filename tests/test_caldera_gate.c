@@ -135,6 +135,7 @@ typedef struct {
     int falls;                     /* reached the falls slot's outer end */
 } Flood;
 static float LINE_AZ[3] = {-92.f, -8.f, 96.f};
+static float LINE_R[3] = {700.f, 890.f, 780.f};   /* about where each line tops out, from the caldera centre (data/islands/caldera.lines.json) */
 static int LINES_N;
 static int in_gap(float x, float z) { return x >= GAP_X0 && x <= GAP_X1 && fabsf(z) < GAP_HW; }
 /* the falls slot: a 6 m trench from the lake to the window's edge; ISL-E builds what is beyond it, so the gates close it (a wall across x 1150 to 1360) and the table reports it open */
@@ -204,6 +205,20 @@ static float run_bot(const Body *b, float x0, float z0, float az_rad, float *max
     *max_r_nest = rmax;
     return top;
 }
+/* a GO order (the planner walks at the body's `climb` and refuses ground it cannot hold) from the wall foot to a point past the line's crest */
+static float run_go(const Body *b, float x0, float z0, float tx, float tz, int *rc_out) {
+    CpStageSetup su; cp_stage_setup_default(&su, 5); su.terrain = CP_STAGE_FIELD; su.n = 0; su.nest_x = 0; su.nest_z = 0; su.player.radius_cm = 60;
+    memset(&W, 0, sizeof W);
+    assert(cp_stage_attach_field(&W, &F) == 0);
+    assert(cp_stage_reset(&W, &su) == 0);
+    bot_body(b);
+    W.player.x = x0; W.player.z = z0;
+    char cmd[64]; snprintf(cmd, sizeof cmd, "go %.1f %.1f", tx, tz);
+    *rc_out = cp_stage_command(&W, cmd);
+    float top = cp_stage_ground(&W, x0, z0);
+    for (int t = 0; t < BOT_TICKS * 2; t++) { cp_stage_step(&W, NULL); const float h = cp_stage_ground(&W, W.player.x, W.player.z); if (h > top) top = h; }
+    return top;
+}
 /* the caldera wall's foot on the ray from the centre: the last point of the floor (ground < 135 m, no more than 1 m below the start's) before the wall */
 static int wall_foot(float az_rad, float *x, float *z) {
     float r = 60.f, lastx = 0, lastz = 0; int have = 0;
@@ -262,7 +277,9 @@ int main(int argc, char **argv) {
         { CpStageWorld *w = &W; CpStageSetup su0; cp_stage_setup_default(&su0, 5); su0.terrain = CP_STAGE_FIELD; su0.n = 0; memset(w, 0, sizeof *w); assert(cp_stage_attach_field(w, &F) == 0); assert(cp_stage_reset(w, &su0) == 0);
           for (int k = 0; k < 8; k++) { const float x = -90.f + 37.f * k, z = 120.f - 29.f * k; assert(fabsf(cp_stage_ground(w, x, z) - gnd(x, z)) < 1e-3f); } }
         printf("%-24s %5s %5s %5s %5s | %-26s | %-34s | bots (az step %d, 60 s sprint)\n", "body", "grip", "climb", "stall", "slide", "crater: sealed / open", "caldera exits (open gap)", BOT_STEP);
+        const char *only = getenv("CALDERA_BODY");   /* a substring of a body's name: run only that body (fast iteration) */
         for (int b = 0; b < NB; b++) {
+            if (only && !strstr(BODIES[b].name, only)) continue;
             Flood fs, fo, ff;
             flood(hold[b], 1, 1, &fs); flood(hold[b], 0, 1, &fo); flood(hold[b], 0, 0, &ff);
             /* the crater bots: from the nest outward, every 5 degrees but the pass sector (+-10 degrees of east) */
@@ -283,11 +300,17 @@ int main(int argc, char **argv) {
                 if (top > wmax) wmax = top;
                 if (top >= UPLAND_H) { wup++; if (wl < 80) wl += snprintf(where + wl, sizeof where - wl, "%d ", a); }
             }
-            printf("%-24s %5.1f %5.1f %5.1f %5.1f | %s out %5d / %s out %5d   | upland %d (lines %d %d %d, other %d%s%.0f,%.0f) falls %s floor %s | crater bots max %.0f m, %d out; caldera bots %d/%d upland, max %.0f m [%s]\n",
+            /* the lines' own azimuths: a 5 degree step misses a 10 m wide route 700 m out, so every body that has bots also runs along each line */
+            float lbot[3] = {0, 0, 0}, lgo[3] = {0, 0, 0}; int lrc[3] = {0, 0, 0};
+            if (!nobots && (BODIES[b].gate_caldera || BODIES[b].claws_gate || b < 6)) for (int l = 0; l < LINES_N; l++) {
+                float x0, z0, rm; const float az = LINE_AZ[l] * PI_F / 180.f;
+                if (wall_foot(az, &x0, &z0)) { lbot[l] = run_bot(&BODIES[b], x0, z0, az, &rm); lgo[l] = run_go(&BODIES[b], x0, z0, CAL_X + cosf(az) * (LINE_R[l] + 40.f), CAL_Z + sinf(az) * (LINE_R[l] + 40.f), &lrc[l]); }
+            }
+            printf("%-24s %5.1f %5.1f %5.1f %5.1f | %s out %5d / %s out %5d   | upland %d (lines %d %d %d, other %d%s%.0f,%.0f) falls %s floor %s | crater bots max %.0f m, %d out; caldera bots %d/%d upland, max %.0f m [%s]; line sprint %.0f %.0f %.0f m, line GO %.0f %.0f %.0f m (rc %d %d %d)\n",
                    BODIES[b].name, DEG(grip[b]), DEG(sb[b].climb), DEG(sb[b].stall), DEG(sb[b].slide),
                    BODIES[b].prologue ? "P" : " ", fs.crater_out, " ", fo.crater_out,
                    fo.upland, fo.line_hits[0], fo.line_hits[1], fo.line_hits[2], fo.other_hits, fo.other_hits ? " first at x,z " : "", fo.other_hits ? fo.other_x : 0.f, fo.other_hits ? fo.other_z : 0.f,
-                   ff.falls ? "reached" : "no", fo.floor_reached ? "reached" : "no", cmax, cbad, wup, wn, wmax, where);
+                   ff.falls ? "reached" : "no", fo.floor_reached ? "reached" : "no", cmax, cbad, wup, wn, wmax, where, lbot[0], lbot[1], lbot[2], lgo[0], lgo[1], lgo[2], lrc[0], lrc[1], lrc[2]);
             /* gates */
             if (BODIES[b].prologue && fs.crater_out) { printf("  FAIL crater: %s reaches %d cells outside with the gap sealed (seed %u)\n", BODIES[b].name, fs.crater_out, seeds[s]); fails++; }
             if (BODIES[b].prologue && cbad) { printf("  FAIL crater bots: %s gets out of the crater at %d azimuths outside the pass (seed %u)\n", BODIES[b].name, cbad, seeds[s]); fails++; }

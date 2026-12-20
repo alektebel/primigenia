@@ -321,6 +321,6 @@
   "shoulder_erosion": 160,
   "floor_erosion": 64,
   "floor_max_h": 130,
-  "line_protect_d": 14
+  "line_protect_d": 28
  }
 }

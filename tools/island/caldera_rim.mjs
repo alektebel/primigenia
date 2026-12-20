@@ -67,11 +67,14 @@ export function build(prologue, gates, masks, shape) {
     const g0 = rs.map(gmin), i1 = rs.findIndex(r => r >= r1 + 36), top = Math.min(...g0.slice(Math.max(0, i1 - 2), i1 + 3));
     const suf = g0.map((g, i) => i <= i1 ? g : top);                 // beyond the crest the ground falls to the outside: the route only has to reach the top
     for (let i = i1 - 1; i >= 0; i--) suf[i] = Math.min(suf[i], suf[i + 1]);
-    const pts = [[...at(r2 - L.tail), L.hw, hg]]; let f = hg, cut = 0;
+    const pts = [[...at(r2 - L.tail), L.hw, hg]]; let f = hg, cut = 0, done = -1;
     for (let i = 0; i < rs.length; i++) {
-      f = Math.min(suf[i], f + ds * grade); if (g0[i] - f > 0.4) cut++;
+      f = done < 0 ? Math.min(suf[i], f + ds * grade) : f + ds * grade; if (g0[i] - f > 0.4) cut++;
       if (i % 2 === 0) pts.push([...at(rs[i]), L.hw, f]);
-      if (i > i1 && suf[i] - f < 0.3) break;
+      // the evaluator adds 1.5 x its "hills" noise (a few metres, smooth) to every channel floor, so the cut ends 5 to 8 m short of where
+      // f meets the top: keep climbing 18 m past it, above the ground, so the cut closes by itself and no step is left at the lip
+      if (done < 0 && i > i1 && suf[i] - f < 0.3) done = i;
+      if (done >= 0 && i >= done + 6) break;
     }
     channel(`Climbing line ${L.name}`, pts, L.wall);
     const pc = at(r1), pf = at(r2);
