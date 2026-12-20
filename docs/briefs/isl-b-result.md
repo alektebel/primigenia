@@ -102,7 +102,7 @@ The Handoff below lists what I did not verify.
 ## Other checks
 
 - **The alpha's valley is byte for byte unchanged.** Before/after: `first_loop_e2e` seed 1 world hash `216b5a005d5a84f4` both times; `first_quest_e2e` seed 1 hash `842cb0e89089d1c4` both times; `docs/evidence/first-loop/fl6a-metrics.json` (terrain hashes of the greybox at seeds 1, 7, 42) unchanged by `make godot-first-loop-valley-check`; greybox `terrain_cli` hashes b59d5bb28b92f0cf, 6f9cb5608470ac1a, f7e7642010767b23. Seed 7 "before" did not finish (see Handoff).
-- Suites: `make island-pack-check` ok; `make island-test` ok; `make godot-test` 4623 checks, 0 failures; `make godot-first-loop-valley-check` 388 checks, 0 failures; `make alpha-tools-test` ok; `make -k test` and the alpha `make bench` smoke: see the last lines of Handoff.
+- Suites: `make island-pack-check` ok; `make island-test` ok; `make godot-test` 4623 checks, 0 failures; `make godot-first-loop-valley-check` 388 checks, 0 failures; `make alpha-tools-test` ok; the alpha `make bench` smoke (BENCH_SECONDS=0.5, 640x360) runs, exit 0; `make -k test` (C suites) had passed everything up to `routes_test` when I stopped waiting (no failure printed; it was still running; no C file changed on this branch, so the known `tests/test_routes.c:79` is the only expected red). The real flyover path `-- --island=draft --flyover` under xvfb entered the island ("island entry (flyover): 125746 ms" on a loaded llvmpipe, no errors) and left `~/.local/share/primigenia/settings.cfg` byte-identical (run with `XDG_DATA_HOME` in scratch for the cache).
 
 ## The owner's RTX run (about 6 minutes the first time, 3 after)
 
