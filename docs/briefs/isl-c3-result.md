@@ -20,7 +20,7 @@ GO / zig-zag, rays reached of 5 per sector (north / east / south); sprint and ju
 | 6 legs arm low (grip 70) | 4 / 5 | 3 / 5 | 5 / 4 | **0** (leaked in round 2) |
 | 4 legs arm / low sprawl / tail (no claws, grip 56 to 60) | GO 4 to 5 | GO 4 to 5 | GO 5 | 0 |
 
-(The 4 legs arm, low sprawl, 4 legs tail and 6 legs plain bodies reach the caldera crest by GO but not by zig-zag; the caldera was never meant to stop grip >= 56.6, only the starter class.) The starter, 2-leg, 3-leg and hoof flood, GO, zig-zag, sprint and jump are zero in the caldera and in the crater. 6-leg arm-low leaks nothing from the crater.
+(Rows are the gate output grouped: claws and arm bodies are the keys; the unclawed 4-leg arm / low sprawl / tail and 6-leg/8-leg plain bodies reach the caldera crest by GO and mostly not by zig-zag, which the caldera does not forbid: it stops the starter class, not grip >= 56.6. Every crater cell in the gate output is 0.) The starter, 2-leg, 3-leg and hoof flood, GO, zig-zag, sprint and jump are zero in the caldera and in the crater. 6-leg arm-low leaks nothing from the crater.
 
 ### Zig-zag conflict (item 1, last bullet): numbers, stopped for the owner
 Clawed 4-leg bodies need zig-zag >= 4/5 per sector; the starter must not reach. Today the light-claw 4-leg is 1/5 north, 3/5 east, 4/5 south. Reason from the trace (`CALDERA_TRACE=1`): the keyboard bot stalls on local cells above the keyboard climb limit (claws: 57.8 degrees), e.g. at the north ramp, an 8 m crag at 73 degrees at r 765, and on the east ramp a 58 degree patch at (727,-13) where it sits for 1700 ticks. The ramp noise (additive ridged noise, spur modulation; cell grade sd about 4 degrees) puts cells above 57.8 even where the band is calibrated at 53.4 to 54.4. The room between the plain hold (51.6 starter) and the claw keyboard climb (57.8) is 6 degrees, and the noise on a 3.1 m grid is larger than that. To fix it from data I would have to lower the whole ramp to about 50, which the starter would then climb; or the grip table would have to change (claws keyboard climb 57.8 up, or starter 51.6 down). That is a core/tuning decision for the owner. Nothing was changed.
@@ -60,7 +60,7 @@ The crater got steeper in round 3 (W3 .27 to .54, W4 26.7 to 54.8, W5 81 to 66) 
 ### Item 4
 - Plug top 234.9 m (target 235; round 2 was 227). Sight (`sight.txt`): seen from the nest, the Pass guard and the gap mouth; hidden from 86.9 % of the inner foot; crest seen from the nest in 3 arcs, saddles ok.
 - Memory (`memory.txt`): `terrain_cli dump` n=1024 with the caldera blob: peak RSS 33 MB (greybox 34 MB); caldera.isl 75 KB. Wall time 41 s on the loaded machine (5 to 13 s unloaded).
-- `make island-pack-check` exit 0, `make island-test` exit 0 (`make-island-*.txt`). `make -k test` and `make proof`: see `make-k-test.txt`, `make-proof.txt`.
+- `make island-pack-check` exit 0, `make island-test` exit 0 (`make-island-*.txt`). `make -k test` exit 0 (no failing suite this run, including `tests/test_routes.c`), `make proof` exit 0 (`PROOF OK`): `make-k-test.txt`, `make-proof.txt`.
 - Godot `look_facts islands=greybox`: hashes a3cf584f632226f0, cb2e7fd26e1b8404, 0dbccb25ef7809cc, ground_sha fadf83fbcb25e475 / 588b370b449982b3 / d1455d2fbbe44359: identical to the baseline (`facts-greybox-final.txt`). `git diff` of `core/`, greybox.isl, greybox.island.json, greybox.look.json since the merge base is empty.
 
 ### Item 5: evidence
@@ -72,7 +72,6 @@ The crater got steeper in round 3 (W3 .27 to .54, W4 26.7 to 54.8, W5 81 to 66) 
 - Round 1 in Godot software GL.
 - Fragility seeds 7 and 42 of the gate test were not rerun on the final terrain. (Erosion is one terrain for every life seed, A242.4.)
 - Full-game memory in Godot was not measured; only `terrain_cli`.
-- `make -k test` known failure `tests/test_routes.c:79` is pre-existing (see make-k-test.txt).
 
 ## Handoff
 State: data final and built (`tools/island/caldera_params.json`, `data/islands/caldera.*`, `godot/game/data/islands/caldera.isl`); do NOT edit any island data without recalibrating (`caldera_calibrate3.mjs --ok 72 --write --body-step 1`) and rebuilding (`node tools/island/caldera_build.mjs build/island/caldera --write`): erosion is chaotic and the gates move. Rerun the gate with `tools/island/caldera_gate_par.sh <out>` (about 25 min). Owner decision pending: the zig-zag conflict (grip table or ramp). To redo evidence: `tools/island/isl_c3_videos.sh`, `tools/island/isl_c3_stills.sh`, `tools/island/make_godot_sheets.sh`, `node tools/island/make_review.mjs`.

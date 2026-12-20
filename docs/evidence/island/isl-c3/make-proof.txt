@@ -1,0 +1,291 @@
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_prologue_tie.c build/libcpore.a -o build/prologue_tie -lm
+tests/test_prologue_tie.c: En la función ‘main’:
+tests/test_prologue_tie.c:421:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  421 |         if (rc != CP_STAGE_ERR_NO_DNA) printf("DBG k=%d rc=%d\n", k, rc); CHECK(rc == CP_STAGE_ERR_NO_DNA, "below the threshold the refusal is NO_DNA");
+      |         ^~
+tests/test_prologue_tie.c:23:24: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   23 | #define CHECK(c, what) do { checks++; if (!(c)) { printf("FAIL tie: %s (line %d)\n", what, __LINE__); exit(1); } } while (0)
+      |                        ^~
+tests/test_prologue_tie.c:421:75: note: in expansion of macro ‘CHECK’
+  421 |         if (rc != CP_STAGE_ERR_NO_DNA) printf("DBG k=%d rc=%d\n", k, rc); CHECK(rc == CP_STAGE_ERR_NO_DNA, "below the threshold the refusal is NO_DNA");
+      |                                                                           ^~~~~
+tests/test_prologue_tie.c: En el nivel principal:
+tests/test_prologue_tie.c:26:13: warning: se define ‘steps’ pero no se usa [-Wunused-function]
+   26 | static void steps(int n) { for (int i = 0; i < n; i++) { cp_stage_step(&w, NULL); } }
+      |             ^~~~~
+cc -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -fno-fast-math -Icore/include -D_POSIX_C_SOURCE=200809L -fno-fast-math -ffp-contract=off tests/test_editor_tie.c build/libcpore.a -o build/editor_tie -lm
+nice -n 10 python3 tools/proof/proof_run.py build/prologue_tie build/editor_tie
+== 1. the model, the herd left alone ==
+[need 100] states 45498, transitions (edges) 346904, rules 28, every rule used: NO ["at dawn a new grazer walks in from the herd's home"]
+[need 100] reachable states with the lineage alive: 45497; lineage lost: 1 (the designed end of a run: the third death with no egg left)
+[need 100] no dead end (all tasks done reachable from every reachable state, lineage alive): PROVED
+[need 100] no stuck task 'egg_back' (finished by some sequence from every reachable state where it is open): PROVED
+[need 100] no stuck task 'friend' (finished by some sequence from every reachable state where it is open): PROVED
+[need 100] no stuck task 'recruit' (finished by some sequence from every reachable state where it is open): PROVED
+[need 100] no stuck task 'nest' (finished by some sequence from every reachable state where it is open): PROVED
+[need 100] no stuck task 'evolve' (finished by some sequence from every reachable state where it is open): PROVED
+[need 100] invariants (pack <= 3, an egg in one place only, no egg left in a broken mound, DNA >= need whenever the body change opens, a task never undone): PROVED
+[need 100] shortest way to lose the lineage: the player dies and hatches again (an egg is spent) -> the player dies and hatches again (an egg is spent) -> the player dies and hatches again (an egg is spent)
+[need 60] states 48813, transitions (edges) 367570, rules 28, every rule used: NO ["at dawn a new grazer walks in from the herd's home"]
+[need 60] reachable states with the lineage alive: 48812; lineage lost: 1 (the designed end of a run: the third death with no egg left)
+[need 60] no dead end (all tasks done reachable from every reachable state, lineage alive): PROVED
+[need 60] no stuck task 'egg_back' (finished by some sequence from every reachable state where it is open): PROVED
+[need 60] no stuck task 'friend' (finished by some sequence from every reachable state where it is open): PROVED
+[need 60] no stuck task 'recruit' (finished by some sequence from every reachable state where it is open): PROVED
+[need 60] no stuck task 'nest' (finished by some sequence from every reachable state where it is open): PROVED
+[need 60] no stuck task 'evolve' (finished by some sequence from every reachable state where it is open): PROVED
+[need 60] invariants (pack <= 3, an egg in one place only, no egg left in a broken mound, DNA >= need whenever the body change opens, a task never undone): PROVED
+[need 60] shortest way to lose the lineage: the player dies and hatches again (an egg is spent) -> the player dies and hatches again (an egg is spent) -> the player dies and hatches again (an egg is spent)
+
+== 2. the model, the herd harmed (a grazer or the leader dies, a friend is lost or attacked, all the DNA spent) ==
+[herd harmed] states 1912259, transitions (edges) 23495926, rules 28, every rule used: yes
+[herd harmed] reachable states with the lineage alive: 1912258; lineage lost: 1 (the designed end of a run: the third death with no egg left)
+[herd harmed] no dead end (all tasks done reachable from every reachable state, lineage alive): PROVED
+[herd harmed] no stuck task 'egg_back' (finished by some sequence from every reachable state where it is open): PROVED
+[herd harmed] no stuck task 'friend' (finished by some sequence from every reachable state where it is open): PROVED
+[herd harmed] no stuck task 'recruit' (finished by some sequence from every reachable state where it is open): PROVED
+[herd harmed] no stuck task 'nest' (finished by some sequence from every reachable state where it is open): PROVED
+[herd harmed] no stuck task 'evolve' (finished by some sequence from every reachable state where it is open): PROVED
+[herd harmed] invariants (pack <= 3, an egg in one place only, no egg left in a broken mound, DNA >= need whenever the body change opens, a task never undone): PROVED
+[herd harmed] shortest way to lose the lineage: the player dies and hatches again (an egg is spent) -> the player dies and hatches again (an egg is spent) -> the player dies and hatches again (an egg is spent)
+
+== 2b. the reed ritual (A243.1 reeds), its own small model ==
+[reed ritual] states 70, transitions 236; two living friends reachable from every state: PROVED
+
+== 3. the old rules, one switch each: the model must fail ==
+[old rule egg-in-mound] states 56548, transitions (edges) 409266, rules 28, every rule used: NO ["at dawn a new grazer walks in from the herd's home"]
+[old rule egg-in-mound] reachable states with the lineage alive: 56547; lineage lost: 1 (the designed end of a run: the third death with no egg left)
+[old rule egg-in-mound] no dead end (all tasks done reachable from every reachable state, lineage alive): FAILED, 24029 states
+[old rule egg-in-mound] no stuck task 'egg_back' (finished by some sequence from every reachable state where it is open): FAILED, 24029 states
+[old rule egg-in-mound] no stuck task 'friend' (finished by some sequence from every reachable state where it is open): FAILED, 24029 states
+[old rule egg-in-mound] no stuck task 'recruit' (finished by some sequence from every reachable state where it is open): FAILED, 24029 states
+[old rule egg-in-mound] no stuck task 'nest' (finished by some sequence from every reachable state where it is open): FAILED, 24029 states
+[old rule egg-in-mound] no stuck task 'evolve' (finished by some sequence from every reachable state where it is open): FAILED, 24029 states
+[old rule egg-in-mound] invariants (pack <= 3, an egg in one place only, no egg left in a broken mound, DNA >= need whenever the body change opens, a task never undone): PROVED
+[old rule egg-in-mound] shortest way to lose the lineage: the player dies and hatches again (an egg is spent) -> the player dies and hatches again (an egg is spent) -> the player dies and hatches again (an egg is spent)
+  SHORTEST PATH TO A DEAD END (24029 dead states; from there 'all tasks done' can no longer be reached):
+    1. the raider mound is broken
+    state: eggs with player 3; raid done; scouts alive 2; the egg is with the player; mound broken; herd: leader alive, free never-bonded 3, free ex-friends 0, bonded ever 0, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 25 (spendable 8); not evolved; tasks done: none
+  SHORTEST PATH TO A STATE WHERE TASK 'egg_back' CAN NEVER FINISH (24029 states):
+    1. the raider mound is broken
+    state: eggs with player 3; raid done; scouts alive 2; the egg is with the player; mound broken; herd: leader alive, free never-bonded 3, free ex-friends 0, bonded ever 0, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 25 (spendable 8); not evolved; tasks done: none
+  SHORTEST PATH TO A STATE WHERE TASK 'friend' CAN NEVER FINISH (24029 states):
+    1. the raider mound is broken
+    state: eggs with player 3; raid done; scouts alive 2; the egg is with the player; mound broken; herd: leader alive, free never-bonded 3, free ex-friends 0, bonded ever 0, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 25 (spendable 8); not evolved; tasks done: none
+  SHORTEST PATH TO A STATE WHERE TASK 'recruit' CAN NEVER FINISH (24029 states):
+    1. the raider mound is broken
+    state: eggs with player 3; raid done; scouts alive 2; the egg is with the player; mound broken; herd: leader alive, free never-bonded 3, free ex-friends 0, bonded ever 0, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 25 (spendable 8); not evolved; tasks done: none
+  SHORTEST PATH TO A STATE WHERE TASK 'nest' CAN NEVER FINISH (24029 states):
+    1. the raider mound is broken
+    state: eggs with player 3; raid done; scouts alive 2; the egg is with the player; mound broken; herd: leader alive, free never-bonded 3, free ex-friends 0, bonded ever 0, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 25 (spendable 8); not evolved; tasks done: none
+  SHORTEST PATH TO A STATE WHERE TASK 'evolve' CAN NEVER FINISH (24029 states):
+    1. the raider mound is broken
+    state: eggs with player 3; raid done; scouts alive 2; the egg is with the player; mound broken; herd: leader alive, free never-bonded 3, free ex-friends 0, bonded ever 0, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 25 (spendable 8); not evolved; tasks done: none
+  SHORTEST DEAD END THAT USES THE OWNER'S EVENT (the scout dies carrying the egg):
+    1. raid fires: a scout leaves for the player's nest
+    2. the scout reaches the player's nest (and steals the egg when the player has more than one)
+    3. the scout dies (or is befriended) carrying the egg
+    state: eggs with player 2; raid return; scouts alive 1; the egg is in the mound; mound alive; herd: leader alive, free never-bonded 3, free ex-friends 0, bonded ever 0, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 0 (spendable 0); not evolved; tasks done: none
+  -> as required, the old rule 'egg-in-mound' (the scout that dies carrying the egg leaves it in the mound (ALPHA-3)) FAILS and the path is printed above
+[old rule leader] states 1462391, transitions (edges) 16388086, rules 28, every rule used: yes
+[old rule leader] reachable states with the lineage alive: 1462390; lineage lost: 1 (the designed end of a run: the third death with no egg left)
+[old rule leader] no dead end (all tasks done reachable from every reachable state, lineage alive): FAILED, 521812 states
+[old rule leader] no stuck task 'egg_back' (finished by some sequence from every reachable state where it is open): PROVED
+[old rule leader] no stuck task 'friend' (finished by some sequence from every reachable state where it is open): FAILED, 155508 states
+[old rule leader] no stuck task 'recruit' (finished by some sequence from every reachable state where it is open): FAILED, 521812 states
+[old rule leader] no stuck task 'nest' (finished by some sequence from every reachable state where it is open): PROVED
+[old rule leader] no stuck task 'evolve' (finished by some sequence from every reachable state where it is open): FAILED, 521812 states
+[old rule leader] invariants (pack <= 3, an egg in one place only, no egg left in a broken mound, DNA >= need whenever the body change opens, a task never undone): PROVED
+[old rule leader] shortest way to lose the lineage: the player dies and hatches again (an egg is spent) -> the player dies and hatches again (an egg is spent) -> the player dies and hatches again (an egg is spent)
+  SHORTEST PATH TO A DEAD END (521812 dead states; from there 'all tasks done' can no longer be reached):
+    1. the herd leader dies
+    state: eggs with player 3; raid wait; scouts alive 2; the egg is with the player; mound alive; herd: leader dead, free never-bonded 3, free ex-friends 0, bonded ever 0, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 0 (spendable 0); not evolved; tasks done: none
+  SHORTEST PATH TO A STATE WHERE TASK 'friend' CAN NEVER FINISH (155508 states):
+    1. the herd leader dies
+    state: eggs with player 3; raid wait; scouts alive 2; the egg is with the player; mound alive; herd: leader dead, free never-bonded 3, free ex-friends 0, bonded ever 0, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 0 (spendable 0); not evolved; tasks done: none
+  SHORTEST PATH TO A STATE WHERE TASK 'recruit' CAN NEVER FINISH (521812 states):
+    1. the herd leader dies
+    state: eggs with player 3; raid wait; scouts alive 2; the egg is with the player; mound alive; herd: leader dead, free never-bonded 3, free ex-friends 0, bonded ever 0, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 0 (spendable 0); not evolved; tasks done: none
+  SHORTEST PATH TO A STATE WHERE TASK 'evolve' CAN NEVER FINISH (521812 states):
+    1. the herd leader dies
+    state: eggs with player 3; raid wait; scouts alive 2; the egg is with the player; mound alive; herd: leader dead, free never-bonded 3, free ex-friends 0, bonded ever 0, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 0 (spendable 0); not evolved; tasks done: none
+  -> as required, the old rule 'leader' (the herd leader's death is final (A243.1 old rule)) FAILS and the path is printed above
+[old rule ritual] states 500071, transitions (edges) 5089586, rules 28, every rule used: yes
+[old rule ritual] reachable states with the lineage alive: 500070; lineage lost: 1 (the designed end of a run: the third death with no egg left)
+[old rule ritual] no dead end (all tasks done reachable from every reachable state, lineage alive): FAILED, 283880 states
+[old rule ritual] no stuck task 'egg_back' (finished by some sequence from every reachable state where it is open): PROVED
+[old rule ritual] no stuck task 'friend' (finished by some sequence from every reachable state where it is open): FAILED, 60200 states
+[old rule ritual] no stuck task 'recruit' (finished by some sequence from every reachable state where it is open): FAILED, 283880 states
+[old rule ritual] no stuck task 'nest' (finished by some sequence from every reachable state where it is open): PROVED
+[old rule ritual] no stuck task 'evolve' (finished by some sequence from every reachable state where it is open): FAILED, 283880 states
+[old rule ritual] invariants (pack <= 3, an egg in one place only, no egg left in a broken mound, DNA >= need whenever the body change opens, a task never undone): PROVED
+[old rule ritual] shortest way to lose the lineage: the player dies and hatches again (an egg is spent) -> the player dies and hatches again (an egg is spent) -> the player dies and hatches again (an egg is spent)
+  SHORTEST PATH TO A DEAD END (283880 dead states; from there 'all tasks done' can no longer be reached):
+    1. the raider mound is broken
+    2. the herd's first welcome and call: a grazer befriends
+    3. a bonded grazer outside the pack dies
+    state: eggs with player 3; raid done; scouts alive 2; the egg is with the player; mound broken; herd: leader alive, free never-bonded 2, free ex-friends 0, bonded ever 1, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 60 (spendable 8); not evolved; tasks done: egg_back, nest
+  SHORTEST PATH TO A STATE WHERE TASK 'friend' CAN NEVER FINISH (60200 states):
+    1. the raider mound is broken
+    2. the herd's first welcome and call: a grazer befriends
+    3. the herd's first welcome and call: a grazer befriends
+    4. a bonded grazer outside the pack dies
+    5. a bonded grazer outside the pack dies
+    state: eggs with player 3; raid done; scouts alive 2; the egg is with the player; mound broken; herd: leader alive, free never-bonded 1, free ex-friends 0, bonded ever 2, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 60 (spendable 8); not evolved; tasks done: egg_back, nest
+  SHORTEST PATH TO A STATE WHERE TASK 'recruit' CAN NEVER FINISH (283880 states):
+    1. the raider mound is broken
+    2. the herd's first welcome and call: a grazer befriends
+    3. a bonded grazer outside the pack dies
+    state: eggs with player 3; raid done; scouts alive 2; the egg is with the player; mound broken; herd: leader alive, free never-bonded 2, free ex-friends 0, bonded ever 1, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 60 (spendable 8); not evolved; tasks done: egg_back, nest
+  SHORTEST PATH TO A STATE WHERE TASK 'evolve' CAN NEVER FINISH (283880 states):
+    1. the raider mound is broken
+    2. the herd's first welcome and call: a grazer befriends
+    3. a bonded grazer outside the pack dies
+    state: eggs with player 3; raid done; scouts alive 2; the egg is with the player; mound broken; herd: leader alive, free never-bonded 2, free ex-friends 0, bonded ever 1, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 60 (spendable 8); not evolved; tasks done: egg_back, nest
+  -> as required, the old rule 'ritual' (only two grazers can ever bond; a lost friend uses one for good (A243.1 old rule)) FAILS and the path is printed above
+[old rule walk-in] states 665371, transitions (edges) 7245208, rules 28, every rule used: NO ["at dawn a new grazer walks in from the herd's home"]
+[old rule walk-in] reachable states with the lineage alive: 665370; lineage lost: 1 (the designed end of a run: the third death with no egg left)
+[old rule walk-in] no dead end (all tasks done reachable from every reachable state, lineage alive): FAILED, 188720 states
+[old rule walk-in] no stuck task 'egg_back' (finished by some sequence from every reachable state where it is open): PROVED
+[old rule walk-in] no stuck task 'friend' (finished by some sequence from every reachable state where it is open): FAILED, 42728 states
+[old rule walk-in] no stuck task 'recruit' (finished by some sequence from every reachable state where it is open): FAILED, 188720 states
+[old rule walk-in] no stuck task 'nest' (finished by some sequence from every reachable state where it is open): PROVED
+[old rule walk-in] no stuck task 'evolve' (finished by some sequence from every reachable state where it is open): FAILED, 188720 states
+[old rule walk-in] invariants (pack <= 3, an egg in one place only, no egg left in a broken mound, DNA >= need whenever the body change opens, a task never undone): PROVED
+[old rule walk-in] shortest way to lose the lineage: the player dies and hatches again (an egg is spent) -> the player dies and hatches again (an egg is spent) -> the player dies and hatches again (an egg is spent)
+  SHORTEST PATH TO A DEAD END (188720 dead states; from there 'all tasks done' can no longer be reached):
+    1. a not yet bonded grazer (not the leader) dies
+    2. a not yet bonded grazer (not the leader) dies
+    state: eggs with player 3; raid wait; scouts alive 2; the egg is with the player; mound alive; herd: leader alive, free never-bonded 1, free ex-friends 0, bonded ever 0, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 0 (spendable 0); not evolved; tasks done: none
+  SHORTEST PATH TO A STATE WHERE TASK 'friend' CAN NEVER FINISH (42728 states):
+    1. a not yet bonded grazer (not the leader) dies
+    2. a not yet bonded grazer (not the leader) dies
+    3. a not yet bonded grazer (not the leader) dies
+    state: eggs with player 3; raid wait; scouts alive 2; the egg is with the player; mound alive; herd: leader alive, free never-bonded 0, free ex-friends 0, bonded ever 0, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 0 (spendable 0); not evolved; tasks done: none
+  SHORTEST PATH TO A STATE WHERE TASK 'recruit' CAN NEVER FINISH (188720 states):
+    1. a not yet bonded grazer (not the leader) dies
+    2. a not yet bonded grazer (not the leader) dies
+    state: eggs with player 3; raid wait; scouts alive 2; the egg is with the player; mound alive; herd: leader alive, free never-bonded 1, free ex-friends 0, bonded ever 0, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 0 (spendable 0); not evolved; tasks done: none
+  SHORTEST PATH TO A STATE WHERE TASK 'evolve' CAN NEVER FINISH (188720 states):
+    1. a not yet bonded grazer (not the leader) dies
+    2. a not yet bonded grazer (not the leader) dies
+    state: eggs with player 3; raid wait; scouts alive 2; the egg is with the player; mound alive; herd: leader alive, free never-bonded 1, free ex-friends 0, bonded ever 0, bonded outside pack 0, in pack 0; siblings in pack 3, home 0; DNA 0 (spendable 0); not evolved; tasks done: none
+  -> as required, the old rule 'walk-in' (no grazer ever walks in to replace a dead one (A243.1 old rule)) FAILS and the path is printed above
+[old rule reed] states 70, transitions 229; two living friends reachable from every state: FAILED, 30 states
+  SHORTEST PATH TO A DEAD END (the ritual can no longer end; SHORTEST PATH TO A DEAD END):
+    1. a reed is picked and given to the leader   -> beat 1, reeds 2, friends 0, free 3
+    2. a reed is picked and given to the leader   -> beat 2, reeds 1, friends 0, free 3
+    3. the player scares the herd   -> beat 1, reeds 1, friends 0, free 3
+  -> as required, the old rule 'reed' (no reed regrows: the three reeds of the ritual are all there is (A243.1 reeds, old rule)) FAILS and the path is printed above
+
+== 4. the real core, transition by transition ==
+TIECONST eggs=3 pack=3 pua_cost=8 scout_kill=12 raider_kill_pool=108
+FIXED leader-dead: the old leader is dead, grazer 1 leads, friend 2 bonded
+FIXED friend-lost: two bonds made, one friend dead -> the herd called again (calls=1) and grazer 3 bonded
+FIXED grazers-gone: two free grazers killed, a new one walked in at dawn, friends 1 and 3 bonded
+FIXED reeds-gone: friend 1 lost, friend 2 used the last reed, a reed grew after a minute, friend 3 bonded
+TIECONST evolve_need=60
+TIE-DONE checks=706
+TIE ok   raid-with-scouts: raid fires: a scout leaves for the player's nest
+TIE ok   raid-no-scout: raid fires: a scout leaves for the player's nest
+TIE ok   steals: the scout reaches the player's nest (and steals the egg when the player has more than one)
+TIE ok   last-egg-kept: the scout reaches the player's nest (and steals the egg when the player has more than one)
+TIE ok   reaches-mound: the scout reaches the mound with the egg
+TIE ok   hit: the player hits the scout that carries the egg: the egg drops
+TIE ok   dies-carrying: the scout dies (or is befriended) carrying the egg
+TIE ok   dies-empty: the scout dies on its way to the nest (nothing carried)
+TIE ok   idle-dies: a scout that is not on the raid dies
+TIE ok   pickup: the player picks the egg up from the ground
+TIE ok   break-egg-in-mound: the raider mound is broken
+TIE ok   break-egg-on-scout: the raider mound is broken
+TIE ok   break-plain: the raider mound is broken
+TIE ok   sortie: a later raid (2400 ticks on) starts a sortie against the herd
+TIE ok   sortie-end: the sortie ends (600 ticks)
+TIE ok   death-1: the player dies and hatches again (an egg is spent)
+TIE ok   death-last: the player dies and hatches again (an egg is spent)
+TIE ok   bond-pack-full: the herd's first welcome and call: a grazer befriends
+TIE ok   bond-room: the herd's first welcome and call: a grazer befriends
+TIE ok   recruit: U on a bonded grazer outside the pack: recruit
+TIE ok   disband-friend: U on a grazer in the pack: it goes home (slot freed)
+TIE ok   disband-sibling: U on a sibling in the pack: it goes home (slot freed)
+TIE ok   rejoin-sibling: U on a sibling at home: it rejoins
+TIE ok   friend-dies: a friend grazer in the pack dies
+TIE ok   friend-attacked: a friend grazer in the pack is attacked by the player: the bond breaks
+TIE ok   outside-friend-dies: a bonded grazer outside the pack dies
+TIE ok   grazer-dies: a not yet bonded grazer (not the leader) dies
+TIE ok   leader-dies: the herd leader dies
+TIE ok   other-dna: other DNA: a kill, a carcass, a find (12)
+TIE ok   spend-all: the player spends all the DNA in the nest shop
+TIE ok   outside-friend-attacked: a bonded grazer outside the pack is attacked by the player: the bond breaks
+TIE ok   ex-friend-dies: an ex-friend grazer (its bond was broken) dies
+TIE ok   walk-in-grazer: at dawn a new grazer walks in from the herd's home
+TIE ok   walk-in-leader: at dawn a new grazer walks in from the herd's home
+TIE ok   rebond-ex-friend: the herd's first welcome and call: a grazer befriends
+TIE ok   evolve: at the nest: edit with the spines and evolve (a new body, a new pack)
+TIE checks: 36, failed 0; model rules without a real-core check: 0
+RTIE ok   reed-gift-1: a reed is picked and given to the leader
+RTIE ok   reed-gift-2: a reed is picked and given to the leader
+RTIE ok   reed-bond-1: the call is answered: a grazer befriends
+RTIE ok   reed-gift-3: a reed is picked and given to the leader
+RTIE ok   reed-bond-2: the call is answered: a grazer befriends
+RTIE ok   reed-regrows: a reed regrows after a minute of waiting
+RTIE ok   reed-none-two-friends: a reed regrows after a minute of waiting
+RTIE checks: 7, failed 0; reed rules without a real-core check: []
+
+== 5. the quest conditions (quest.gd), real GDScript against the model's table ==
+quest-tie: real state has 4 grazers, 3 nests, pack 3
+quest-tie: 48 cases, 0 failures
+
+== 6. EV-3: the nest editor's screen, the composite prologue x editor, save / continue (tools/proof/editor_model.py, DNA need 60) ==
+[editor screen] reachable screen states 13, inputs: Enter, Esc, Done, Cancel, panel rows, edits
+[editor screen] a way out with Enter and Esc alone from every state: PROVED
+[editor screen] a way out with the mouse from every state: PROVED
+[editor screen] no panel offers an action the core refuses (a refusal is shown before, with its reason, never after pressing the default): PROVED
+[composite] states 836089, edges 10028429, rules 27 (each editor body is a rule), every prologue rule used: NO ["at dawn a new grazer walks in from the herd's home", 'the player spends all the DNA in the nest shop']
+[composite] no dead end with the editor in (all five tasks reachable from every reachable state, lineage alive; 836088 states): PROVED
+[composite] editor invariants (DNA never negative; the body only holds owned parts; a part owned is never lost; a change of body is a new generation; the body-change task only with the new generation, the spines and the DNA): PROVED
+[composite] the editor's confirm is reachable and finishes the body-change task: yes
+[save / continue] a save at each of the 836088 reachable states (every quest step, the egg on a scout, on the ground, in the mound, mid-raid, with the editor's body)
+[save / continue] facts kept only in memory that a task reads: none
+[save / continue] continue returns a state the model already reaches (no state exists only after a load), quest facts, eggs, pack, DNA and owned parts equal: PROVED
+[save / continue] no dead end after continue (it follows: every continued state is a reachable state, and the composite has no dead end): PROVED
+RESULT: all properties hold
+
+== 7. EV-3: the known bugs, one switch each: the model must fail ==
+  -> as required, 'esc-keeps-editing' FAILS: [editor screen] a way out with Enter and Esc alone from every state: FAILED, 6 states
+  -> as required, 'done-offers-refused-evolve' FAILS: [editor screen] no panel offers an action the core refuses (a refusal is shown before, with its reason, never after pressing the default): FAILED, 1 s
+  -> as required, 'own-follows-body' FAILS: [composite] no dead end with the editor in (all five tasks reachable from every reachable state, lineage alive; 150000 states): FAILED, 63539 states
+  -> as required, 'flag-in-memory' FAILS: [save / continue] continue returns a state the model already reaches (no state exists only after a load), quest facts, eggs, pack, DNA and owned parts
+
+== 8. EV-3: the real core's editor, case by case (build/editor_tie) ==
+TIECONST cost_spines=8 cost_other=10 need=60
+TIECONST editor_cases=6144 accepted=2288 refused=2128 unknown=960 free=768 bodies_without_mouth_legs=1144 sim_failures=0
+TIE-DONE checks=33510
+TIE editor checks: 6144, failed 0; results seen: ['accepted', 'dna', 'free', 'gap', 'unknown']
+
+== 9. EV-3: the real editor (studio.gd), keys and mouse, against the model's screen table ==
+editor-screen-tie: 48 checks, 0 failures
+
+== 10. EV-3: the real Scenario save, restart the process, Continue (save_continue_run.py) ==
+save phase: 11 save points written
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+   at: cleanup (core/object/object.cpp:2536)
+   at: clear (core/io/resource.cpp:822)
+SAVETIE c00_new_game ok  (tick 0, done [], flags {  })
+SAVETIE c01_scout_on_its_way ok  (tick 881, done [], flags {  })
+SAVETIE c02_egg_on_the_scout ok  (tick 1044, done [], flags {  })
+SAVETIE c03_egg_in_the_mound ok  (tick 1187, done [], flags {  })
+SAVETIE c04_egg_on_the_ground ok  (tick 1074, done [], flags {  })
+SAVETIE c05_after_egg_back ok  (tick 1106, done ["egg_back"], flags { "egg_back": 1.0, "killed_species": 2.0 })
+SAVETIE c06_after_friend ok  (tick 2069, done ["egg_back", "friend"], flags { "egg_back": 1.0, "killed_species": 2.0 })
+SAVETIE c07_after_recruit ok  (tick 2372, done ["egg_back", "friend", "recruit"], flags { "egg_back": 1.0, "killed_species": 2.0 })
+SAVETIE c08_after_nest ok  (tick 3853, done ["egg_back", "friend", "nest", "recruit"], flags { "egg_back": 1.0, "killed_species": 2.0 })
+SAVETIE c09_after_evolve ok  (tick 3979, done ["egg_back", "evolve", "friend", "nest", "recruit"], flags { "egg_back": 1.0, "killed_species": 2.0 })
+SAVETIE c10_lineage_lost ok  (tick 1200, done [], flags {  })
+save-continue-tie: 11 save points continued, 0 failures
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+   at: cleanup (core/object/object.cpp:2536)
+   at: clear (core/io/resource.cpp:822)
+
+PROOF OK: properties hold in the model (herd left alone, the core value and the old 100); the old rule is caught; the real core agrees with every tied transition
+exit 0
