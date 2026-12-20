@@ -135,9 +135,9 @@ static void spawn_food_random(Cp3World *w, int i)
     float depth;
     if (type == CP3_FOOD_PLANKTON) depth = CP3_H * (u * u) * 0.60f;        /* shallow */
     else                           depth = CP3_H * (0.45f + 0.55f * u);    /* deep    */
-    spawn_food(w, i, type, v3(cp_rng_range(&w->rng, 30.0f, CP3_W - 30.0f),
-                              clampf(depth, 12.0f, CP3_H - 12.0f),
-                              cp_rng_range(&w->rng, 30.0f, CP3_D - 30.0f)));
+    float fz = cp_rng_range(&w->rng, 30.0f, CP3_D - 30.0f);   /* z first: the order gcc used for the argument list (open in C; the goldens pin it) */
+    float fx = cp_rng_range(&w->rng, 30.0f, CP3_W - 30.0f);
+    spawn_food(w, i, type, v3(fx, clampf(depth, 12.0f, CP3_H - 12.0f), fz));
 }
 
 static void fish_from_genome(Cp3Fish *f)
@@ -197,9 +197,10 @@ void cp3_world_reset(Cp3World *w, uint32_t seed, const Cp3Genome *genome)
     for (int i = 0; i < CP3_MAX_FISH; i++) {
         Cp3Genome fg;
         cp3_genome_random(&fg, &w->rng, CP3_GEN_BUDGET[1]);
-        Cp3Vec pos = v3(cp_rng_range(&w->rng, 40.0f, CP3_W - 40.0f),
-                        cp_rng_range(&w->rng, 30.0f, CP3_H - 30.0f),
-                        cp_rng_range(&w->rng, 40.0f, CP3_D - 40.0f));
+        float pz = cp_rng_range(&w->rng, 40.0f, CP3_D - 40.0f);   /* z, y, x: the order gcc used for the argument list (open in C; the goldens pin it) */
+        float py = cp_rng_range(&w->rng, 30.0f, CP3_H - 30.0f);
+        float px = cp_rng_range(&w->rng, 40.0f, CP3_W - 40.0f);
+        Cp3Vec pos = v3(px, py, pz);
         spawn_fish(w, i, pos, &fg, 0);
     }
     w->status = CP3_RUN;
@@ -309,9 +310,10 @@ static void fish_think(Cp3World *w, Cp3Fish *f, int idx)
     if (!f->has_target) {
         /* drift toward the depth band its diet lives in */
         float want = eats_p ? CP3_H * 0.22f : CP3_H * 0.72f;
-        f->des = v3(cp_rng_range(&w->rng, 60.0f, CP3_W - 60.0f),
-                    clampf(want + cp_rng_range(&w->rng, -90.0f, 90.0f), 20.0f, CP3_H - 20.0f),
-                    cp_rng_range(&w->rng, 60.0f, CP3_D - 60.0f));
+        float dz = cp_rng_range(&w->rng, 60.0f, CP3_D - 60.0f);   /* z, y, x: the order gcc used for the argument list (open in C; the goldens pin it) */
+        float dy = cp_rng_range(&w->rng, -90.0f, 90.0f);
+        float dx = cp_rng_range(&w->rng, 60.0f, CP3_W - 60.0f);
+        f->des = v3(dx, clampf(want + dy, 20.0f, CP3_H - 20.0f), dz);
         f->has_target = 1;
     }
 }
@@ -370,10 +372,13 @@ static void kill_fish(Cp3World *w, Cp3Fish *f)
     for (int k = 0; k < chunks; k++) {
         int slot = alloc_food(w);
         if (slot < 0) break;
+        float dz = cp_rng_range(&w->rng, -14.0f, 14.0f);   /* z, y, x: the order gcc used for the argument list (open in C; the goldens pin it) */
+        float dy = cp_rng_range(&w->rng, -6.0f, 22.0f);
+        float dx = cp_rng_range(&w->rng, -14.0f, 14.0f);
         spawn_food(w, slot, CP3_FOOD_CARRION,
-                   v3(clampf(f->p.x + cp_rng_range(&w->rng, -14.0f, 14.0f), 8.0f, CP3_W - 8.0f),
-                      clampf(f->p.y + cp_rng_range(&w->rng, -6.0f, 22.0f), 8.0f, CP3_H - 8.0f),
-                      clampf(f->p.z + cp_rng_range(&w->rng, -14.0f, 14.0f), 8.0f, CP3_D - 8.0f)));
+                   v3(clampf(f->p.x + dx, 8.0f, CP3_W - 8.0f),
+                      clampf(f->p.y + dy, 8.0f, CP3_H - 8.0f),
+                      clampf(f->p.z + dz, 8.0f, CP3_D - 8.0f)));
         w->n_food++;
     }
 }
@@ -527,9 +532,12 @@ void cp3_world_step(Cp3World *w, const float act[CP3_ACT_DIM])
             if (slot >= 0) {
                 Cp3Genome child = f->g;
                 cp3_genome_mutate(&child, &w->rng, CP3_GEN_BUDGET[1], MUT_RATE);
-                Cp3Vec pos = v3(clampf(f->p.x + cp_rng_range(&w->rng, -25.0f, 25.0f), 20.0f, CP3_W - 20.0f),
-                                clampf(f->p.y + cp_rng_range(&w->rng, -25.0f, 25.0f), 20.0f, CP3_H - 20.0f),
-                                clampf(f->p.z + cp_rng_range(&w->rng, -25.0f, 25.0f), 20.0f, CP3_D - 20.0f));
+                float dz = cp_rng_range(&w->rng, -25.0f, 25.0f);   /* z, y, x: the order gcc used for the argument list (open in C; the goldens pin it) */
+                float dy = cp_rng_range(&w->rng, -25.0f, 25.0f);
+                float dx = cp_rng_range(&w->rng, -25.0f, 25.0f);
+                Cp3Vec pos = v3(clampf(f->p.x + dx, 20.0f, CP3_W - 20.0f),
+                                clampf(f->p.y + dy, 20.0f, CP3_H - 20.0f),
+                                clampf(f->p.z + dz, 20.0f, CP3_D - 20.0f));
                 uint8_t gen = (uint8_t)(f->gen < 250 ? f->gen + 1 : 250);
                 spawn_fish(w, slot, pos, &child, gen);
                 w->fish[slot].lineage = f->lineage;
@@ -605,9 +613,10 @@ void cp3_world_step(Cp3World *w, const float act[CP3_ACT_DIM])
                 if (w->fish[i].alive) continue;
                 Cp3Genome fg;
                 cp3_genome_random(&fg, &w->rng, CP3_GEN_BUDGET[1]);
-                spawn_fish(w, i, v3(cp_rng_range(&w->rng, 40.0f, CP3_W - 40.0f),
-                                    cp_rng_range(&w->rng, 30.0f, CP3_H - 30.0f),
-                                    cp_rng_range(&w->rng, 40.0f, CP3_D - 40.0f)), &fg, 0);
+                float pz = cp_rng_range(&w->rng, 40.0f, CP3_D - 40.0f);   /* z, y, x: the order gcc used for the argument list (open in C; the goldens pin it) */
+                float py = cp_rng_range(&w->rng, 30.0f, CP3_H - 30.0f);
+                float px = cp_rng_range(&w->rng, 40.0f, CP3_W - 40.0f);
+                spawn_fish(w, i, v3(px, py, pz), &fg, 0);
                 w->pop++;
             }
         }

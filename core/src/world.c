@@ -524,9 +524,11 @@ static void kill_cell(CpWorld *w, CpCell *c)
     for (int k = 0; k < chunks; k++) {
         int slot = alloc_food_slot(w);
         if (slot < 0) break;
+        float dy = cp_rng_range(&w->rng, -18.0f, 18.0f);   /* y first: the order gcc used for the argument list (open in C; the goldens pin it) */
+        float dx = cp_rng_range(&w->rng, -18.0f, 18.0f);
         spawn_food(w, slot, CP_FOOD_MEAT,
-                   clampf(c->x + cp_rng_range(&w->rng, -18.0f, 18.0f), 10.0f, CP_WORLD_W - 10.0f),
-                   clampf(c->y + cp_rng_range(&w->rng, -18.0f, 18.0f), 10.0f, CP_WORLD_H - 10.0f));
+                   clampf(c->x + dx, 10.0f, CP_WORLD_W - 10.0f),
+                   clampf(c->y + dy, 10.0f, CP_WORLD_H - 10.0f));
         w->n_food++;
     }
 }
