@@ -910,8 +910,9 @@ void cp4_world_reset(Cp4World *w, uint32_t seed, const Cp4Genome *genome)
 
     for (int i = 0; i < CP4_MAX_BEASTS; i++) {
         int k = i % CP4_MAX_NESTS;
-        Cp4Vec at = v4(w->nest[k].p.x + cp_rng_range(&w->rng, -140.0f, 140.0f), 0.0f,
-                       w->nest[k].p.z + cp_rng_range(&w->rng, -140.0f, 140.0f));
+        float dz = cp_rng_range(&w->rng, -140.0f, 140.0f);   /* one draw per statement, z first: the order gcc used (argument order is open in C; the goldens pin it) */
+        float dx = cp_rng_range(&w->rng, -140.0f, 140.0f);
+        Cp4Vec at = v4(w->nest[k].p.x + dx, 0.0f, w->nest[k].p.z + dz);
         spawn_beast(w, i, at, &w->nest[k].g, (uint8_t)k, 0);
         w->nest[k].members++;
     }
@@ -951,8 +952,9 @@ static void stream_world(Cp4World *w)
         if (!b->alive || b->nest == CP4_OWN_NEST) continue;
         if (flat2(b->p, p->p) < RECYCLE * RECYCLE * 2.25f) continue;
         int k = b->nest % CP4_MAX_NESTS;
-        Cp4Vec at = v4(w->nest[k].p.x + cp_rng_range(&w->rng, -140.0f, 140.0f), 0.0f,
-                       w->nest[k].p.z + cp_rng_range(&w->rng, -140.0f, 140.0f));
+        float dz = cp_rng_range(&w->rng, -140.0f, 140.0f);   /* one draw per statement, z first: the order gcc used (argument order is open in C; the goldens pin it) */
+        float dx = cp_rng_range(&w->rng, -140.0f, 140.0f);
+        Cp4Vec at = v4(w->nest[k].p.x + dx, 0.0f, w->nest[k].p.z + dz);
         Cp4Genome ng = w->nest[k].g;
         spawn_beast(w, i, at, &ng, (uint8_t)k, b->gen);
     }
@@ -1319,9 +1321,11 @@ static void beast_think(Cp4World *w, Cp4Beast *b, int idx)
     if (!b->has_target) {
         /* drift home: a nest is a place its members come back to */
         const Cp4Nest *nst = &w->nest[b->nest % CP4_MAX_NESTS];
+        float dz = cp_rng_range(&w->rng, -180.0f, 180.0f);   /* z first: see the note in the first spawn loop */
+        float dx = cp_rng_range(&w->rng, -180.0f, 180.0f);
         b->des = dry_spot(w->seed,
-                          clampf(nst->p.x + cp_rng_range(&w->rng, -180.0f, 180.0f), 60.0f, CP4_W - 60.0f),
-                          clampf(nst->p.z + cp_rng_range(&w->rng, -180.0f, 180.0f), 60.0f, CP4_D - 60.0f),
+                          clampf(nst->p.x + dx, 60.0f, CP4_W - 60.0f),
+                          clampf(nst->p.z + dz, 60.0f, CP4_D - 60.0f),
                           8.0f);
         b->has_target = 1;
     }
@@ -1555,8 +1559,9 @@ void cp4_world_step(Cp4World *w, const float act[CP4_ACT_DIM])
             if (slot >= 0) {
                 Cp4Genome child = b->g;
                 cp4_genome_mutate(&child, &w->rng, CP4_GEN_BUDGET[1], MUT_RATE);
-                Cp4Vec at = v4(b->p.x + cp_rng_range(&w->rng, -40.0f, 40.0f), 0.0f,
-                               b->p.z + cp_rng_range(&w->rng, -40.0f, 40.0f));
+                float dz = cp_rng_range(&w->rng, -40.0f, 40.0f);   /* z first: see the note in the first spawn loop */
+                float dx = cp_rng_range(&w->rng, -40.0f, 40.0f);
+                Cp4Vec at = v4(b->p.x + dx, 0.0f, b->p.z + dz);
                 spawn_beast(w, slot, at, &child, b->nest, (uint8_t)(b->gen < 250 ? b->gen + 1 : 250));
                 w->beast[slot].energy = BREED_COST * 0.8f;
                 if (b->nest != CP4_OWN_NEST) w->nest[b->nest % CP4_MAX_NESTS].members++;
@@ -1734,8 +1739,9 @@ void cp4_world_step(Cp4World *w, const float act[CP4_ACT_DIM])
             if (slot >= 0) {
                 Cp4Genome child = p->g;
                 cp4_genome_mutate(&child, &w->rng, CP4_GEN_BUDGET[w->generation], 0.14f);
-                Cp4Vec at = v4(w->home.p.x + cp_rng_range(&w->rng, -30.0f, 30.0f), 0.0f,
-                               w->home.p.z + cp_rng_range(&w->rng, -30.0f, 30.0f));
+                float dz = cp_rng_range(&w->rng, -30.0f, 30.0f);   /* z first: see the note in the first spawn loop */
+                float dx = cp_rng_range(&w->rng, -30.0f, 30.0f);
+                Cp4Vec at = v4(w->home.p.x + dx, 0.0f, w->home.p.z + dz);
                 spawn_beast(w, slot, at, &child, CP4_OWN_NEST, (uint8_t)w->generation);
                 w->home.store -= 60.0f;
                 w->home.eggs++;
@@ -1788,8 +1794,9 @@ void cp4_world_step(Cp4World *w, const float act[CP4_ACT_DIM])
             for (int i = 0; i < CP4_MAX_BEASTS && w->pop < 16; i++) {
                 if (w->beast[i].alive) continue;
                 int k = i % CP4_MAX_NESTS;
-                Cp4Vec at = v4(w->nest[k].p.x + cp_rng_range(&w->rng, -120.0f, 120.0f), 0.0f,
-                               w->nest[k].p.z + cp_rng_range(&w->rng, -120.0f, 120.0f));
+                float dz = cp_rng_range(&w->rng, -120.0f, 120.0f);   /* z first: see the note in the first spawn loop */
+                float dx = cp_rng_range(&w->rng, -120.0f, 120.0f);
+                Cp4Vec at = v4(w->nest[k].p.x + dx, 0.0f, w->nest[k].p.z + dz);
                 Cp4Genome fg = w->nest[k].g;
                 cp4_genome_mutate(&fg, &w->rng, CP4_GEN_BUDGET[1], 0.3f);
                 spawn_beast(w, i, at, &fg, (uint8_t)k, 0);

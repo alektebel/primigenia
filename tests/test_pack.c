@@ -720,12 +720,12 @@ static void fuzz(void){
         char cmd[64];
         if(r<30){const int i=(int)(rnd()%8);if(!w.wild[i].dead&&!w.social.c[i].bonded&&i!=(w.active)){w.social.c[i].bonded=1;w.social.c[i].trust=60;if(cp_stage_pack_add(&w,i)>=0)bonds++;}}
         else if(r<33){const int i=(int)(rnd()%8);CpStageDebug d={CP_STAGE_DBG_KILL,i+1,0,0,0,0};if(cp_stage_debug(&w,&d)==0)kills++;}
-        else if(r<20){CpStageDebug d={CP_STAGE_DBG_TELEPORT,0,0,(float)((int)(rnd()%120)-60),(float)((int)(rnd()%120)-60),0};if(cp_stage_debug(&w,&d)==0)teleports++;}
+        else if(r<20){const int tx=(int)(rnd()%120)-60,tz=(int)(rnd()%120)-60;/* one draw per declarator, in the order gcc used for the old initialiser (clang may differ) */CpStageDebug d={CP_STAGE_DBG_TELEPORT,0,0,(float)tx,(float)tz,0};if(cp_stage_debug(&w,&d)==0)teleports++;}
         else if(r<40){snprintf(cmd,sizeof cmd,"attack #%u bite",rnd()%8+1);cp_stage_command(&w,cmd);}
-        else if(r<60){snprintf(cmd,sizeof cmd,"go %d %d",(int)(rnd()%100)-50,(int)(rnd()%100)-50);cp_stage_command(&w,cmd);}
+        else if(r<60){const int gz=(int)(rnd()%100)-50,gx=(int)(rnd()%100)-50;snprintf(cmd,sizeof cmd,"go %d %d",gx,gz);cp_stage_command(&w,cmd);}
         else if(r<66)cp_stage_command(&w,"flee");
-        else if(r<70){CpStageDebug d={CP_STAGE_DBG_HEAL,(int)(rnd()%9),0,(float)(rnd()%90+5),-1,0};cp_stage_debug(&w,&d);}
-        else if(r<74){CpStageDebug d={CP_STAGE_DBG_SPAWN,0,(int)(rnd()%4),(float)((int)(rnd()%80)-40),(float)((int)(rnd()%80)-40),0};if(w.setup.n<20)cp_stage_debug(&w,&d);}
+        else if(r<70){const int hi=(int)(rnd()%9);const unsigned hb=rnd()%90+5;CpStageDebug d={CP_STAGE_DBG_HEAL,hi,0,(float)hb,-1,0};cp_stage_debug(&w,&d);}
+        else if(r<74){const int sk=(int)(rnd()%4),sx=(int)(rnd()%80)-40,sz=(int)(rnd()%80)-40;CpStageDebug d={CP_STAGE_DBG_SPAWN,0,sk,(float)sx,(float)sz,0};if(w.setup.n<20)cp_stage_debug(&w,&d);}
         if(r>=990){   /* save, restore into the other world, and both go on for a while: the hashes must agree */
             assert(cp_stage_snapshot(&w,snap,sz)>0);
             assert(cp_stage_restore(&w2,snap,sz,NULL)==0);

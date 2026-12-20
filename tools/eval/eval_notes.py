@@ -4,7 +4,8 @@
   python3 tools/eval/eval_notes.py [NOTES_DIR]        (default ~/.local/share/primigenia/feedback/notes)
 
 Each note folder holds scenario.json + scenario.cpstate (a saved world). A rule says what must hold in that world. The notes themselves are never committed;
-a missing directory (or a missing note) is a clean SKIP that says so. Exit 1 only on a FAIL. Results: PASS, FAIL or SKIP with the reason.
+QA-2: every rule also runs with no note at all, on a situation authored at the current snapshot version (the owner's old saves cannot load: snapshots have no
+migration, and a cloud machine cannot read his files). A SKIP is never a pass: it prints loudly and the exit code is 2 (1 on a FAIL), unless --allow-skip.
 """
 import json, os, subprocess, sys, tempfile
 
@@ -27,17 +28,18 @@ def godot(args, tmp, timeout=600):
 
 
 def main():
-    base = os.path.expanduser(sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] else "~/.local/share/primigenia/feedback/notes")
+    args = [a for a in sys.argv[1:] if a != "--allow-skip"]
+    allow_skip = "--allow-skip" in sys.argv[1:]
+    base = os.path.expanduser(args[0] if args and args[0] else "~/.local/share/primigenia/feedback/notes")
     rules = json.load(open(os.path.join(ROOT, "tools", "eval", "notes_rules.json")))["rules"]
     print("eval-notes: notes in %s, %d rules (tools/eval/notes_rules.json)" % (base, len(rules)))
     if not os.path.isdir(base):
-        print("SKIP: the notes directory does not exist, nothing to replay (the notes are the owner's and are never committed)")
-        return 0
+        print("note: the notes directory does not exist; the rules run on their authored situations (the notes are the owner's and are never committed)")
     tmp = tempfile.mkdtemp(prefix="evnotes")
     rows, bad = [], 0
     for r in rules:
-        d = find_note(base, r["note"])
-        if d is None:
+        d = find_note(base, r["note"]) if os.path.isdir(base) else None
+        if d is None and not r.get("authored", False):
             rows.append((r["note"], r["rule"], "SKIP", "no note with that time in %s" % base))
             continue
         if r["type"] == "godot-suite":
@@ -59,7 +61,7 @@ def main():
                 rows.append((r["note"], r["rule"], "SKIP", "the check exists (%s) but eval-notes has no runner for it yet" % r["needs_file"]))
             continue
         if r["type"] == "godot-rule":
-            rc, out = godot(["--script", "res://game/tests/prologue_notes.gd", "--", "rule=" + r["rule"], "dir=" + d], tmp)
+            rc, out = godot(["--script", "res://game/tests/prologue_notes.gd", "--", "rule=" + r["rule"], "dir=" + (d or "")], tmp)
             line = [l for l in out.splitlines() if l.startswith("NOTE ")]
             if not line:
                 rows.append((r["note"], r["rule"], "FAIL", "the Godot run printed no result (exit %d): %s" % (rc, out.strip().splitlines()[-1] if out.strip() else "")))
@@ -69,7 +71,8 @@ def main():
             rows.append((r["note"], r["rule"], parts[2], parts[3] if len(parts) > 3 else ""))
             bad += parts[2] == "FAIL"
         elif r["type"] == "godot-script":
-            rc, out = godot(["--headless", "--fixed-fps", "60", "--script", r["script"], "--", os.path.join(d, "scenario.json")], tmp)
+            extra = [] if r.get("authored", False) else [os.path.join(d, "scenario.json")]
+            rc, out = godot(["--headless", "--fixed-fps", "60", "--script", r["script"]] + (["--"] + extra if extra else []), tmp)
             if "skip" in out.lower() and r["pass_text"] not in out:
                 rows.append((r["note"], r["rule"], "SKIP", "the script skipped"))
             elif rc == 0 and r["pass_text"] in out:
@@ -83,8 +86,10 @@ def main():
     for n, ru, res, why in rows:
         print("| %s | %s | %s | %s |" % (n, ru, res, why))
     print("")
-    print("EVAL-NOTES %s (%d pass, %d fail, %d skipped)" % ("FAILED" if bad else "OK", sum(1 for x in rows if x[2] == "PASS"), bad, sum(1 for x in rows if x[2] == "SKIP")))
-    return 1 if bad else 0
+    skipped = sum(1 for x in rows if x[2] == "SKIP")
+    verdict = "FAILED" if bad else ("INCOMPLETE: %d rule(s) SKIPPED, a skip is not a pass" % skipped if skipped and not allow_skip else "OK")
+    print("EVAL-NOTES %s (%d pass, %d fail, %d skipped)" % (verdict, sum(1 for x in rows if x[2] == "PASS"), bad, skipped))
+    return 1 if bad else (2 if skipped and not allow_skip else 0)
 
 
 sys.exit(main())
