@@ -32,11 +32,11 @@ func _run() -> void:
 	while not _scene_is("island.gd"):
 		await process_frame
 	island = current_scene
-	await frames(120)
+	await frames(150)
 	var fq = island.first_quest
 	var report := []
 	for i in 6:
-		await frames(40)
+		await frames(20)
 		var q = fq.quest
 		var act: Array = []
 		for s in q.active_steps():
