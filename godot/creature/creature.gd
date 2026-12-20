@@ -476,6 +476,12 @@ func _build_parts() -> void:
 				pp = p.duplicate()
 				_hide_head_cap()
 				pp["_join"] = _head_join(xf)
+			# Head parts keep their drawn height inside a share of the head (part_proportions.gd). Look only: `parts` below keeps the gene's size.
+			var fitted: float = preload("res://creature/part_proportions.gd").clamp_size(str(p["type"]), float(p.get("size", 1.0)))
+			if not is_equal_approx(fitted, float(p.get("size", 1.0))):
+				if pp == p:
+					pp = p.duplicate()
+				pp["size"] = fitted
 			maker.crowd = _crowd(plist, p["type"], 2)
 			var g := maker.make(pp, o, mount_radius(p["t"]), ctx)
 			maker.crowd = 1

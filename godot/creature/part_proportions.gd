@@ -25,8 +25,8 @@ const MOUTH_SIZE_EXP := 0.25
 
 ## Horns, crests, bosses, nippers: the gene size is clamped so the drawn height stays a share of the head. Starting values.
 const SIZE_CLAMP := {
-	"cuerno": Vector2(0.3, 1.0), "asta": Vector2(0.3, 1.0), "cresta": Vector2(0.25, 0.7),
-	"romo": Vector2(0.3, 0.9), "jaw_nipper": Vector2(0.35, 0.6), "pico": Vector2(0.3, 0.7),
+	"cuerno": Vector2(0.2, 1.0), "asta": Vector2(0.2, 1.0), "cresta": Vector2(0.1, 0.7),
+	"romo": Vector2(0.3, 0.9), "jaw_nipper": Vector2(0.35, 0.6), "pico": Vector2(0.15, 0.7),
 }
 
 ## Eye globe radius for a head of ring radius `radius`, gene size `size`, species multiplier `look` (Exemplars.look_of).
