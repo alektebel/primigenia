@@ -8,12 +8,13 @@ Creature samples the rest spine at t and signed angle, builds both sides unless 
 
 Skinify supplies local position plus offset and a shading weight. Sharing skin gets the palette and pattern texture, but the body samples arc UVs so the pattern can jump. Use procedural meshes, project collar vertices into the rest tube’s pattern coordinates, and keep the existing attachment and animation hooks. Add two mesh resolutions and seed detail from creature biology. The current eye already has a cornea, iris shader, three pupil shapes and lids. Inspect their visibility at scale. No new genome fields, catalogue edits or downloaded assets.
 
-## Handoff (audit, 2026-12-21 early)
+## Handoff (audit, 2026-12-20, cloud job)
 
-- Done: Godot renders (software GL) of all four parts on three bodies, old vs new (build tree of the parent commit as "before"), in `docs/evidence/parts-exemplars/godot/*-compare.jpg`; species before/after in `docs/evidence/parts-exemplars/species/`; whole-creature cost; suites (godot-test 4731/0, studio 909/0 + editor pass 300/0, nest-edit 20/0, play 251/0, first-quest e2e 27/0 with tick 5968 hash a57d2965db48b3a6, actions 555 with the same 2 known failures).
-- Fixes made: eye sunk .12 r instead of .21 r (Rondo's eye was fully hidden); `Exemplars.NEW_MOUTH := false` keeps the old mouth in the game (owner has not approved the new one); skin projection of `fauces` only with the new mouth.
-- In progress: two background Godot runs (`part_context.gd -- starter <dir> --wild`) writing valley / nest / wild-group shots to `build/ctx_after` and `build/ctx_before`; may be dead if the machine restarted. Next step: rerun `species_audit.gd` for before (parent-commit tree) and after into `build/sp_*` after the eye change, recompose with the PIL snippets, copy the ctx shots into `docs/evidence/parts-exemplars/godot/`, then write the "Audit" and "Species" sections below this line.
-- Not yet written: the Audit and Species sections of this note.
+- Done: merged main (6214ec23) into `art/parts-exemplars`; rebuilt GDExtension; species before/after rerun after the eye-sink change (before = detached worktree of the parent commit 2946da1f, built and removed); valley / wild-group / nest shots before and after; Audit and Species sections below written; suites listed in "Suites after the audit".
+- Evidence: `docs/evidence/parts-exemplars/godot/*-compare.jpg` (four parts on three bodies, old vs new), `godot/ctx-*-before-after.jpg` (game cameras), `species/before-after-1.jpg`, `before-after-2.jpg`, `species/lineup*-before-after.jpg`.
+- Fixes made in the earlier audit: eye sunk .12 r instead of .21 r; `Exemplars.NEW_MOUTH := false` (owner has not approved the new mouth); skin projection of `fauces` only with the new mouth. No code change in this pass.
+- Software GL only: **colour, gloss, wetness and feel cannot be judged here; only shape and placement.**
+- Nothing running. Not pushed, not merged into main.
 
 ## Handoff (Codex, original)
 
@@ -104,3 +105,37 @@ timeout 180 nice -n 10 blender -noaudio -b --factory-startup -t 4 --python-exit-
 ```
 
 The Blender board is a separate CPU Cycles inspection. Every cell is individually fitted for shape comparison. Collections retain selectable pieces with approximate vertex pigments. The transparent shells are hidden for inspection and the iris triangles subdivided for sampling. No runtime mesh depends on Blender.
+
+
+## Audit (Claude, 2026-12-20, cloud job, software GL)
+
+Method: Godot 4.7.2 under xvfb with software GL, same camera before and after. "Before" is a detached tree at the parent commit (the old parts); "after" is this branch. The `*-compare.jpg` sheets were rendered with the mouth flag on, so the mouth rows show the new mouth, which the game does not use. Judged on shape and placement only.
+
+- **Eye (`ojo`): clear improvement, with one open problem.** Espinodo, Garfio, Acechalunas, the hatchling: the eye now sits in a socket with a lid line, a slit or round pupil and a catchlight, and no longer swallows the head. On the old thick-body sheet the globe floated outside the head with a hard texture seam; the new one is set into the skin. Open problem: **Rondo** (side view) the eye is almost gone after the sink fix, only a small light mark shows where the old one was visible. Merodeador's eye is under the dark hump and cannot be judged. Acechalunas' eye is much smaller than the old one; it reads as an animal eye, but the old bold look is lost. The skin around the socket on the thick body still shows a visible pattern jump.
+- **Grip claw (`pata`): clear improvement, the best of the four.** Every legged species (Rondo, Espinodo, Garfio, Acechalunas, Babosa, hatchling, Merodeador's rear foot) now has spread toes, curved ringed claws and pads, in place of a flat oval with spikes. It reads as "can hold on to rock" in the nest and in the species close-ups. In the valley at game distance the claws cannot be resolved. Zanco's stilt feet are not this part and did not change.
+- **Starter mouth (`fauces`): not approved, not in the game.** `NEW_MOUTH` stays `false`. In the compare sheet the new mouth reads as a smile made of two thick red tubes around a row of small screw-like teeth; it is a cartoon, not a jaw, which agrees with the owner. The jaw of the old mouth is what the game and all the species shots show.
+- **Horn (`cuerno`): improvement from the side, weak head-on.** Espinodo: a ringed, curved horn on a collar, shorter and thicker than the old needle, with a more readable silhouette. On the thin long body it is small, and from straight ahead it is hidden by the head. On the tiny starter a catalogue-default horn is small. The old needle was more visible but looked like a stick.
+
+Not checked here: shader quality, translucency, wetness, animation (blink, claws opening), seams under bone deformation.
+
+## Species (valley)
+
+Which species spawn in the alpha's valley (from `godot/game/stage/stage_setup.gd`): Garfio (species 3, entity 1); herds of Rondo (0, 4 animals), Zanco (1, 4) and Espinodo (2, 3; also the raiders of the first quest, with Rondo as the grazers); Acechalunas (4, nocturnal, near the hidden cave); Babosa (5, the damp slope); and the radial animals Brujula (6) and Corona (7) on the coast. The player's own body is the Merodeador (adult) or the hatchling; both are in the lineup.
+
+The old Coloso has **no body in the code or data**: it appears only as lore (`lore/creatures/coloso.json`), a name in `OLD_ONE_SPECIES` on the info card, a quest gate text ("the old Coloso blocks the 16 m slot", `quests/island.json`) and a mock. No genome, species slot or spawn exists, so there is nothing to render; the question in STATUS row 5 can be closed as "no body yet".
+
+Before/after (head, head side, feet, 10 species): `docs/evidence/parts-exemplars/species/before-after-1.jpg` and `-2.jpg`; lineups `lineup-before-after.jpg`, `lineup_side-before-after.jpg`; game cameras (valley, grazer herd, raider group, nest editor) `godot/ctx-*-before-after.jpg`. What they show:
+- Feet changed on every legged species (see grip claw above). Heads: eyes and horns changed; mouths did not (flag off).
+- Brujula and Corona (radial, no eyes or claws of these parts) show no change, as expected.
+- In the lineup and at game distance the differences are almost invisible: the animals are a few dozen pixels high. The new parts are an editor and close-up improvement.
+- Valley view, wild groups: the new parts cannot be told from the old at that distance.
+
+## Suites after the audit (cloud job, merged with main 6214ec23, software GL)
+
+- `make godot-test`: 4731 checks, 0 failures.
+- `make godot-studio-test`: 909 checks, 0 failures; editor pass 300/0; web validator cross-check 36 files, 0 failures. The standalone studio project still cannot load `res://devtools/test_isolation.gd` or `CporeWorld`, so `test_studio.gd` reports a compile error for those sections (same as before this branch; environment of the standalone project, not this change).
+- `make godot-nest-edit-test`: 20/0.
+- `make godot-play-test`: 251/0.
+- `make godot-first-quest-e2e`: 27/0, replay equal, tick 5968, hash a57d2965db48b3a6 (unchanged).
+- `make godot-actions-test`: 555 checks, 2 failures, the two already recorded in STATUS: Zancuda spit max bone speed 25.2 rad/s < 25, Garfio charge chain joint under the ground (-0.043, rest 0.128).
+- No existing assertion changed.
