@@ -17,7 +17,7 @@ extends SceneTree
 ##   frame_file   optional: the first run writes the part camera there, later runs reuse it (open jaw after closed jaw)
 const DB := preload("res://studio/parts_db.gd")
 const SCALE := {"starters/e_first": 1.0, "rondo": .8, "zanco": .75, "espinodo": .65, "garfio": 1.0, "acechalunas": .8, "babosa": .85, "brujula": .6, "corona": .55, "merodeador": 1.0, "hatchling": 1.0}
-const HEAD_DIST := {"zanco": 1.9, "garfio": 2.2, "acechalunas": 2.6}   ## head-pass camera distance where the head ring radius says too little (eye stalks)
+const HEAD_DIST := {"starters/e_first": .6, "zanco": 1.9, "garfio": 2.2, "acechalunas": 2.6}   ## head-pass camera distance where the head ring radius says too little (eye stalks)
 const PART_VALLEY_A := ["pua", "tail_spike", "placa", "cresta"]
 const BG := Color("3a444d")
 const ELEVATION := 14.0   ## degrees, parts

@@ -161,5 +161,28 @@ Ratio table (drawn extent / head diameter; width w, height h, length l; before -
 | Merodeador | eye | .71 -> .43 | .68 -> .41 | .59 -> .36 |
 | hatchling | eye | .49 -> .41 | .46 -> .38 | .40 -> .33 |
 | starters a, b, c, d | eye | .66 / .63 / .73 / .62 -> .44 / .45 / .46 / .43 | .62 / .60 / .69 / .58 -> .42 / .43 / .44 / .41 | |
-The eye extents include lids and socket (about 1.5 x the globe diameter, so the globe is about .27-.30 of the head). Mouth ON (`ratios-*-mouth-on.csv`): Espinodo fauces .61 -> .82 wide, Garfio .69 -> .83, Merodeador .73 -> 1.02 at the earlier .95 setting (.90 now: re-measure below), starter e_first .74 -> .83; mouth lengths per width .15-.5 longer. The "before" eye columns of the mouth-on csv were taken after the eye change, use the switch-off ones.
+The eye extents include lids and socket (about 1.5 x the globe diameter, so the globe is about .27-.30 of the head). Mouth ON (`ratios-*-mouth-on.csv`): (final constants) Espinodo fauces .61 -> .77 wide, Garfio .69 -> .79, Merodeador .73 -> .94, starter e_first .74 -> .78; length per head width: Espinodo 1.58 -> 2.00, Garfio 2.07 -> 2.36, Merodeador 1.02 -> 1.32, starter 1.38 -> 1.45. The "before" eye columns of the mouth-on csv were taken after the eye change, use the switch-off ones.
 Judged by eye (`docs/evidence/parts-all/proportions/heads-*.jpg`, rows = creature, columns = old mouth before, new mouth before, old mouth after, new mouth after with the jaw open): no bug eyes left except none intended; no tiny skull: the welded skulls now fill the head end on the starter, Espinodo, Garfio and Merodeador; hatchling and starters keep proportionally larger eyes and still read young, not grotesque. Slightly too small to my eye: the starter c_sprawler eye at game distance (could take `EYE_MIN` .19).
+
+## Suites (software GL, headless, this branch after the last code change; logs `build/suites-off`, `build/suites-on`)
+| suite | switch OFF (`NEW_MOUTH=false`, as committed) | switch ON |
+|---|---|---|
+| `godot-test` | 4848 checks, 0 failures | 4880 checks, 0 failures |
+| `godot-studio-test` | 909 + 300 (editor pass), 0 failures | 909 + 300, **1 failure** |
+| `godot-nest-edit-test` | 20 checks, 0 failures | 20, 0 |
+| `godot-editor-exit-test` | 37 + 10, 0 failures | 37 + 10, 0 |
+| `godot-play-test` | 251, 0 failures | 251, 0 |
+| `godot-first-quest-e2e` | tick 7398, hash 842cb0e89089d1c4 (second run identical) | same, hash did not move |
+| `godot-actions-test` | 555, 0 failures (the two earlier failures, Zanco spit 25.2 and Garfio charge chain, did not recur) | 555, 0 |
+| `godot-alpha-release-test` | 32, 0 failures | 32, 0 |
+Main's first-quest value re-measured on main's tip in `cpore-wt/turn-base`: tick 7398, hash 842cb0e89089d1c4. Equal.
+**The one ON failure** (`studio/tests/test_editor_pass.gd`, "Merodeador: the pick maps back to the clicked head point, worst 0.320 m"): with the new mouth welded, a ray from above the head at t .97-1.0 hits the welded muzzle, up to .32-.38 m above where `anchor(t, ang)` puts the surface (the anchor still follows the old head rings). In the nest editor this means an eye dropped on the top of the head end with the new mouth lands under the skin of the muzzle. I reproduced it on a clean copy of this branch BEFORE the proportion heuristic, so it is not caused by it (the skull branch's own tests did not cover it). The pick of the starter and hatchling heads passes. Not fixed here (it needs `anchor` to follow the welded head end, which touches the editor's anchor rule); flag for the planner before the test build goes to the owner. Note: a sibling worktree whose `.godot` cache was copied from an older import showed this test passing; trust the clean copy.
+
+## What I did not verify
+- Nothing was played in the real game window or on a GPU: all captures are software GL stills and turntable videos.
+- The new-mouth jaw was checked by rendering the jaw hook closed and open (and by reading `ActionRig.apply_parts`, same hook, same sign), not by watching a bite / eat / sing animation play.
+- Nest editor with the new mouth: palette and body show it through the same part pipeline and the studio tests pass (except the pick above); I did not drag the mouth along the body by hand. A fauces dragged off the head end falls back to the new mouth's own collar piece (`smooth_skin`), not to the old mouth; not rendered.
+- A weld between the new mouth and romo / jaw_nipper at the same head tip: rule written and coded (welded mouth wins), no creature in the roster has both, not rendered.
+- The `jaw_nipper` seam on the thickest body keeps a soft shading gradient at the join (see above).
+- Proportion heuristic: starting values judged by eye on 13 creatures at one camera; no player-edited bodies other than the five starter bodies, no extreme sizes.
+- Starters a-d have no `fauces`, so their mouth look is untouched; the old (switch-off) mouth was not rescaled.
