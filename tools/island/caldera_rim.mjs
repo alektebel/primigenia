@@ -99,6 +99,17 @@ export function checkAuthored(island, params) {   // step 7: each failure throws
     const seen = new Map();
     for (const f of F.filter(x => x.kind === kind && !prologueNames.has(x.name))) { const k = kind === 'massif' ? `${f.across_dm}/${f.along_dm}/${f.h_cm}` : `${f.r_dm}/${f.cliff_dm}/${f.top_cm}`; if (seen.has(k)) bad.push(`${kind} ${f.name} repeats the numbers of ${seen.get(k)}`); seen.set(k, f.name); }
   }
+  // round 3: a floor plateau flattens every range inside its flat radius and thins them out to flat + 2 cliffs; the crown and the summits must stay >= 50 m outside that reach
+  // (round 2 left the SE floor 63 m from the crown: its crest was flattened and the starter walked out there)
+  if (params.caldera) {
+    const K = params.caldera, c = K.centre, pol = (az, r) => [c[0] + r * Math.cos(rad(az)), c[1] + r * Math.sin(rad(az))], dense = [];
+    for (let i = 0; i + 1 < K.crown.pts.length; i++) { const a = K.crown.pts[i], b = K.crown.pts[i + 1]; for (let t = 0; t < 1; t += .1) dense.push(pol(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)); }
+    for (const m of K.summits) dense.push(pol(m.az, m.R));
+    for (const f of [...K.floors, ...K.lake.map((l, i) => ({ name: `Lake hollow ${i + 1}`, x: l.x, y: l.y, R: l.flat, cliff: l.cliff }))]) {
+      const reach = f.R + 2 * f.cliff, d = Math.min(...dense.map(([x, y]) => Math.hypot(x - f.x, y - f.y)));
+      if (d - reach < 50) bad.push(`${f.name}: suppression reach ${reach.toFixed(0)} m is within ${(d - reach).toFixed(0)} m of the crown or a summit (need >= 50)`);
+    }
+  }
   if (bad.length) throw new Error('authored-look check failed:\n  ' + bad.join('\n  '));
   return { features: F.length, polyline_points: pts, evaluator_entries: ev, marks: island.marks.length };
 }
