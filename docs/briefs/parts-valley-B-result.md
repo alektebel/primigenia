@@ -77,3 +77,10 @@ Board read against the game:
 - **Leg sprinter: board "unchanged" confirmed.** Foot gains two toes and a cleat (best from below and the oblique), the old pale foot becomes body-coloured; leg silhouette is the same at game distance. No species carries it.
 
 Fixes made: none. No part code changed in this pass, so no re-render was needed; the verdicts above stand on the first audit's renders.
+
+### Suites on the combined branch `art/parts-valley-ab` (A + B + main 6214ec23, software GL)
+- `make godot-test`: 4757 checks, 0 failures.
+- `make godot-studio-test`: 909/0, editor pass 300/0 (standalone `test_studio.gd` still cannot load `test_isolation.gd`/`CporeWorld`, as on main).
+- `make godot-nest-edit-test`: 20/0. `make godot-play-test`: 251/0.
+- `make godot-first-quest-e2e`: 27/0, tick 5968, hash a57d2965db48b3a6.
+- `make godot-actions-test`: 555 checks, 2 failures, the two known ones (Zancuda spit 25.2 rad/s < 25; Garfio charge chain joint -0.043 under rest 0.128).
