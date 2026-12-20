@@ -14,7 +14,19 @@ func build(p: Dictionary, radius: float) -> Node3D:
 	var depth: float = [.72, .57, .86][form]
 	var n := 10 if low else 18
 	var h := 6 if low else 10
-	piece(face, "Mantle", ell(Vector3(.96, .88, 1.12) * r, Vector3(0, .02, .04) * r, n, h), "skin")
+	if p.has("_join"):
+		# On a head tip the skin dome starts on the head's own last ring (see Exemplars.head_dome): no collar, no rim.
+		var xf := Transform3D(Basis(Vector3.RIGHT, face.rotation.x), face.position) * Transform3D(Basis(), Vector3(0, .02, .04) * r)
+		# CreatureParts.make shifts a mouth-category part .3 x size back (the "inner" wrapper): the head ring sits that much further on.
+		var join: Dictionary = p["_join"].duplicate()
+		var ring: PackedVector3Array = join["ring"].duplicate()
+		for i in ring.size():
+			ring[i] += Vector3(0, 0, .3 * float(p.size))
+		join["ring"] = ring
+		var dome := head_dome(xf, Vector3(.96, .88, 1.12) * r, 6 if low else 10, join)
+		piece(root, "Mantle", dome, "skin").set_meta("smooth_skin", true)
+	else:
+		piece(face, "Mantle", ell(Vector3(.96, .88, 1.12) * r, Vector3(0, .02, .04) * r, n, h), "skin")
 	var boss := CreatureGeo.sphere(1, 16 if low else 36, 7 if low else 14)
 	# Paired growth centres. The midline sinks between radiating flutes.
 	for i in boss.pos.size():

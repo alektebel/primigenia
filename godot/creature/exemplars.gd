@@ -25,6 +25,86 @@ func _init(builder) -> void:
 	low = low_detail() or int(builder.get("crowd")) > CROWD_LOW
 	seed = int(mats.bio.get("seed", 0))
 
+## A skin dome whose first ring IS the head's last ring (`join`, from Creature._head_join: same positions, same normals, same
+## vertex count and order as the body tube) and that grows from the head's own cross-section into an ellipsoid (`xf` places the unit
+## sphere in the part frame, `radii` scale it). No collar overlaps the head, so there is no rim or step to show; the part's skin material is
+## projected with the continuous `smooth_skin` coordinates so the body's pattern runs across the join.
+func head_dome(xf: Transform3D, radii: Vector3, rings: int, join: Dictionary) -> CreatureGeo:
+	var ring: PackedVector3Array = join["ring"]
+	var hn: PackedVector3Array = join["nrm"]
+	var sides := ring.size()
+	var c0 := Vector3.ZERO
+	for q in ring:
+		c0 += q
+	c0 /= sides
+	# The head's own direction at the join: the normal of ring L's plane (towards +z), so the dome leaves the head tangentially.
+	var axis := (ring[sides / 4] - ring[0]).cross(ring[sides / 2] - ring[sides / 4]).normalized()
+	if axis.z < 0.0:
+		axis = -axis
+	var inv := xf.affine_inverse()
+	var b := xf.basis
+	var ez := sqrt(pow(b.x.z * radii.x, 2) + pow(b.y.z * radii.y, 2) + pow(b.z.z * radii.z, 2))
+	var z_lo := xf.origin.z - ez
+	var z_hi := xf.origin.z + ez
+	var z_end := z_hi - .12 * ez
+	var grown := z_lo + 1.05 * ez
+	var begin := maxf(z_lo + .2 * ez, c0.z)   # the dome has no influence before its own rear section (no clamp kink)
+	var geo := CreatureGeo.alloc_tube(rings + 1, sides)
+	for k in rings + 1:
+		var z := lerpf(c0.z, z_end, float(k) / rings)
+		var zq := clampf(z, z_lo + .2 * ez, z_hi - .15 * ez)
+		var s := smoothstep(0.0, 1.0, clampf((z - begin) / maxf(grown - begin, .001), 0.0, 1.0))
+		var o := Vector3(c0.x, lerpf(c0.y, xf.origin.y, s), zq)
+		for j in sides:
+			var d2 := Vector2(ring[j].x - c0.x, ring[j].y - c0.y)
+			d2 = d2.normalized() if d2.length() > 1e-6 else Vector2(0, 1)
+			var d := Vector3(d2.x, d2.y, 0)
+			var ou := inv * o / radii
+			var du := inv.basis * d / radii
+			var qa := du.length_squared()
+			var qb := 2.0 * ou.dot(du)
+			var qc := ou.length_squared() - 1.0
+			var rho := .004
+			if qc < 0.0:
+				rho = maxf((-qb + sqrt(qb * qb - 4.0 * qa * qc)) / (2.0 * qa), .004)
+			var p_dome := o + d * rho
+			var adv := (z - c0.z) / maxf(axis.z, .3)
+			var fade := adv * (1.0 - s)
+			var p_head := ring[j] + axis * adv + Vector3(d.x, d.y, 0) * (float(join.get("slope", 0.0)) * fade)
+			var pu := inv * p_dome / radii
+			var n_dome := (inv.basis.transposed() * (pu / radii)).normalized()
+			geo.pos[k * sides + j] = p_head.lerp(p_dome, s)
+			geo.nrm[k * sides + j] = hn[j].lerp(n_dome, s).normalized()
+	# Close the front with a fan to the dome's tip (the nose covers it).
+	var tip := geo.pos.size()
+	geo.pos.append(Vector3(xf.origin.x, xf.origin.y, z_hi - .02 * ez))
+	geo.nrm.append(b.z.normalized())
+	for j in sides:
+		var a := rings * sides + j
+		var bb := rings * sides + (j + 1) % sides
+		geo.idx.append_array([a, tip, bb])
+	# Normals from the finished surface (with the head's previous ring in front of ring 0, so ring 0 is shaded as part of one surface),
+	# fading in over the first four rings so ring 0 keeps the head's own.
+	var lead := CreatureGeo.alloc_tube(rings + 2, sides)
+	var prev: PackedVector3Array = join["prev"]
+	for j in sides:
+		lead.pos[j] = prev[j]
+	for k in rings + 1:
+		for j in sides:
+			lead.pos[(k + 1) * sides + j] = geo.pos[k * sides + j]
+	lead.compute_vertex_normals()
+	var dots := 0.0
+	for k in rings + 1:
+		var w := smoothstep(0.0, 1.0, float(k) / 4.0)
+		for j in sides:
+			var gn := lead.nrm[(k + 1) * sides + j]
+			if k == 0:
+				dots += gn.dot(hn[j])
+			geo.nrm[k * sides + j] = hn[j].lerp(gn, w).normalized()
+	if OS.get_environment("DOME_DEBUG") != "":
+		print("DOME hn vs geometry at ring 0: mean dot ", dots / sides)
+	return geo
+
 func piece(parent: Node3D, label: String, geo: CreatureGeo, material) -> MeshInstance3D:
 	var mesh: MeshInstance3D = maker._mesh(geo, material, parent)
 	mesh.name = label

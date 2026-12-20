@@ -179,6 +179,7 @@ func build(g: Dictionary) -> void:
 
 
 func _clear() -> void:
+	_cap_hidden = false
 	plan_kind = "bilateral"
 	radial = null
 	for c in get_children():
@@ -456,10 +457,6 @@ func _build_parts() -> void:
 				_make_leg(pi, p, sg, A)
 				continue
 			var ctx := {"head": float(nodes[-1]["r"]), "body": max_r, "height": o.y + ground_offset, "mouthHeight": float(nodes[-1]["y"]) + ground_offset}
-			maker.crowd = _crowd(plist, p["type"], 2)
-			var g := maker.make(p, o, mount_radius(p["t"]), ctx)
-			maker.crowd = 1
-			g.name = "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]
 			var sink := 0.0 if String(p["type"]).begins_with("tail_") else .015
 			var rot := float(p.get("rot", 0.0))
 			var tilt := float(p.get("tilt", 0.0))
@@ -474,6 +471,15 @@ func _build_parts() -> void:
 				if tilt != 0.0:
 					q = q * Quaternion(X0, tilt)
 				xf.basis = Basis(q) * Basis.from_scale(Vector3(sg, 1, 1))
+			var pp := p
+			if p["type"] in ["romo", "jaw_nipper"] and float(p["t"]) >= .95 and _centered(p) and CreatureJoints.level > 0:
+				pp = p.duplicate()
+				_hide_head_cap()
+				pp["_join"] = _head_join(xf)
+			maker.crowd = _crowd(plist, p["type"], 2)
+			var g := maker.make(pp, o, mount_radius(p["t"]), ctx)
+			maker.crowd = 1
+			g.name = "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]
 			g.transform = xf
 			if pi == _weld_part:
 				_weld_mouth(g, xf, bone_for_t(p["t"]))
@@ -488,6 +494,77 @@ func _build_parts() -> void:
 			parts.append({"index": pi, "type": p["type"], "category": m.get("category", ""), "side": sg, "node": g,
 				"t": float(p["t"]), "ang": float(p["ang"]), "size": float(p.get("size", 1.0)), "bone": bone,
 				"mount": mount if mount != "" else "radial", "mount_radius": mount_radius(p["t"]), "hooks": _hooks(g)})
+
+
+## The head's last real ring (every vertex, position and normal) in the frame of a head-end part, for a skin dome that starts exactly
+## on it (romo, jaw_nipper: Exemplars.head_dome). Look-only.
+func _head_join(xf: Transform3D) -> Dictionary:
+	var last := NC + NSP - 1
+	var inv := xf.affine_inverse()
+	var ring := PackedVector3Array()
+	var nrm := PackedVector3Array()
+	for j in RN:
+		ring.append(inv * _body_geo.pos[last * RN + j])
+		nrm.append((inv.basis * _body_geo.nrm[last * RN + j]).normalized())
+	if OS.get_environment("DOME_DEBUG") != "":
+		for q in range(last - 5, last + NC + 1):
+			var cc := Vector3.ZERO
+			for j in RN:
+				cc += _body_geo.pos[q * RN + j]
+			cc /= RN
+			print("RING ", q, " centre ", cc, " radius ", _body_geo.pos[q * RN].distance_to(cc))
+	# How fast the head's radius was changing going into the join (metres per metre), so the dome leaves it with the same slope.
+	var r1 := 0.0
+	var r0 := 0.0
+	var c1 := Vector3.ZERO
+	var c0 := Vector3.ZERO
+	for j in RN:
+		c1 += _body_geo.pos[last * RN + j]
+		c0 += _body_geo.pos[(last - 1) * RN + j]
+	c1 /= RN
+	c0 /= RN
+	for j in RN:
+		r1 += _body_geo.pos[last * RN + j].distance_to(c1)
+		r0 += _body_geo.pos[(last - 1) * RN + j].distance_to(c0)
+	var prev := PackedVector3Array()
+	for j in RN:
+		prev.append(inv * _body_geo.pos[(last - 1) * RN + j])
+	return {"ring": ring, "nrm": nrm, "prev": prev, "slope": clampf((r1 - r0) / RN / maxf(c1.distance_to(c0), 1e-4), -1.0, 1.0)}
+
+
+## A head-end skin dome (_head_join) replaces the head's rounded end: collapse the cap rings into the head's last ring so the old cap cannot
+## poke through the dome where the spine bends. Look-only, once.
+var _cap_hidden := false
+
+func _hide_head_cap() -> void:
+	if _cap_hidden:
+		return
+	_cap_hidden = true
+	var geo := _body_geo
+	var last := NC + NSP - 1
+	var centre := Vector3.ZERO
+	for j in RN:
+		centre += geo.pos[last * RN + j]
+	centre /= RN
+	for m in range(1, NC + 1):
+		var k := 1.0 - float(m) / NC
+		for j in RN:
+			geo.pos[(last + m) * RN + j] = centre + (geo.pos[last * RN + j] - centre) * k * .9
+	# Re-shade the last rings from the surface itself (backward differences along the spine): the head's own normals deviate from it by a few
+	# degrees, which would show as a line where the dome continues them.
+	for m in range(0, 3):
+		var i := last - m
+		var w := 1.0 - float(m) / 3.0
+		for j in RN:
+			var along: Vector3 = geo.pos[i * RN + j] - geo.pos[(i - 1) * RN + j]
+			var around: Vector3 = geo.pos[i * RN + (j + 1) % RN] - geo.pos[i * RN + (j + RN - 1) % RN]
+			var n := around.cross(along).normalized()
+			if n.dot(geo.nrm[i * RN + j]) < 0.0:
+				n = -n
+			geo.nrm[i * RN + j] = geo.nrm[i * RN + j].lerp(n, w).normalized()
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, geo.to_arrays(_body_bones, _body_weights), [], {}, CreatureGeo.SURFACE_FLAGS)
+	body_mesh.mesh = mesh
 
 
 ## The mouth part (index) that is welded into the head: new mouths only, one centred at the head tip.
