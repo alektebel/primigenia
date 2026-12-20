@@ -839,6 +839,12 @@ $(BUILD)/plan_test: tests/test_plan.c $(HDRS) $(BUILD)/libcpore.a
 $(BUILD)/parts_nest_test: tests/test_parts_nest.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 
+# Owner review videos: every part (old/A/B/C), the mouth candidates and before/after species, rotating, drawn by the game
+# in software GL. Output build/parts-review/turntables/index.html (git-ignored). See tools/media/turntable_parts.py.
+.PHONY: parts-turntables
+parts-turntables:
+	python3 tools/media/turntable_parts.py all
+
 .PHONY: godot-parts-nest-test
 godot-parts-nest-test:
 	$(GODOT) --headless --path godot --check-only --script res://game/tests/parts_nest_test.gd
