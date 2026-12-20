@@ -34,20 +34,19 @@ export function measure(T0, o) {
     res.views = [[0, 0], ...Array.from({ length: 8 }, (_, k) => [150 * Math.cos(k * Math.PI / 4), 150 * Math.sin(k * Math.PI / 4)])];
     res.isRim = (x, z) => { const r = Math.hypot(x, z); return r > R0 + 8 && r < R1 && !inGap(Math.atan2(z, x) * 180 / Math.PI); };
   } else {
-    const c = o.centre ?? [250, 50], R0 = 300, R1 = 1500, rows = [], N = 360;
-    const bad = (x, z) => Math.hypot(x, z) < 450;
-    const floorH = o.floorH ?? 100;
+    const c = o.centre ?? [250, 50], R1 = 1500, rows = [], N = 360;
+    const prm = JSON.parse(fs.readFileSync('tools/island/caldera_params.json', 'utf8')).caldera, floorH = o.floorH ?? 105;
+    const nomR = az => { const e = prm.crown.pts.map(p => [p[0], p[1]]); e.push([e[0][0] + 360, e[0][1]]); const a = ((az + 180) % 360 + 360) % 360 - 180; for (let i = 0; i + 1 < e.length; i++) for (const aa of [a, a + 360]) if (e[i][0] <= aa && aa <= e[i + 1][0]) return e[i][1] + (e[i + 1][1] - e[i][1]) * (aa - e[i][0]) / (e[i + 1][0] - e[i][0]); return e[0][1]; };
     for (let a = 0; a < N; a++) {
-      const cs = Math.cos(a * Math.PI / 180), sn = Math.sin(a * Math.PI / 180), prof = [];
-      for (let r = 0; r <= R1; r += 2) { const x = c[0] + r * cs, z = c[1] + r * sn; prof.push({ r, h: G(x, z), g: GR(x, z), skip: bad(x, z) }); }
-      let ic = -1, ang = -9;
-      for (let i = 0; i < prof.length; i++) { const p = prof[i]; if (p.r < R0 || p.skip) continue; const e = Math.atan2(p.h - (floorH + eyeH), p.r) * 180 / Math.PI; if (e > ang) { ang = e; ic = i; } }
-      // the floor edge: the last point before the crest, going down from the crest, with ground within 12 m of the floor level
-      let i0 = ic; while (i0 > 0 && (prof[i0].h > floorH + 12 || prof[i0].skip)) i0--;
-      rows.push(rowStats(prof.map(p => p), i0, ic, a, ang, true));
+      const az = a > 180 ? a - 360 : a, cs = Math.cos(a * Math.PI / 180), sn = Math.sin(a * Math.PI / 180), prof = [], rn = nomR(az);
+      for (let r = 0; r <= R1; r += 2) { const x = c[0] + r * cs, z = c[1] + r * sn; prof.push({ r, h: G(x, z), g: GR(x, z) }); }
+      let ic = -1, ang = -9;   // the crest: the highest elevation angle within 150 m of the crown's nominal radius (a summit set back behind it, or the volcano, does not count)
+      for (let i = 0; i < prof.length; i++) { const p = prof[i]; if (p.r < rn - 150 || p.r > rn + 150) continue; const e = Math.atan2(p.h - (floorH + eyeH), p.r) * 180 / Math.PI; if (e > ang) { ang = e; ic = i; } }
+      let i0 = ic; while (i0 > 0 && prof[i0].h > floorH + 20) i0--;     // the floor edge: coming down from the crest, the ground at floor level + 20 m
+      rows.push(rowStats(prof, i0, ic, az, ang));
     }
     res.rows = rows; res.use = rows; res.views = o.views ?? [[700, 120], [520, -330], [520, 430], [-90, 520], [-300, -300]];
-    res.isRim = (x, z) => Math.hypot(x - c[0], z - c[1]) > 320 && Math.hypot(x, z) > 450 && G(x, z) > floorH + 14;
+    res.isRim = (x, z) => Math.hypot(x, z) > 450 && G(x, z) > floorH + 25 && Math.hypot(x - c[0], z - c[1]) > 300;
   }
   const use = res.use, H = use.map(r => r.crestH), Rr = use.map(r => r.crestR), E = use.map(r => r.elev);
   const filled = key => { const f = res.rows.map(r => r[key]); if (mode === 'crater') for (let a = 0; a < 360; a++) if (inGap(a)) { let lo = a, hi = a; while (inGap(lo)) lo = (lo + 359) % 360; while (inGap(hi)) hi = (hi + 1) % 360; const span = (hi - lo + 360) % 360, t = ((a - lo + 360) % 360) / span; f[a] = f[lo] * (1 - t) + f[hi] * t; } return f; };

@@ -75,7 +75,8 @@ function adjust(loop, m, limits) {
 const lim = { crater: { hw_min: params.crater.calib?.hw_min ?? 15, rise_max: params.crater.calib?.rise_max ?? 28 }, caldera: { hw_min: params.caldera?.calib?.hw_min ?? 40, rise_max: params.caldera?.calib?.rise_max ?? 44 } };
 const inGapSec = x => x.az < 18 || x.az > 345;
 for (let it = 0; it <= ITERS; it++) {
-  const r = run(all, 'build/isl-c2/cal', { only: only === 'crater' ? 'crater' : undefined }), T = loadDump(r.full);
+  // the crowns and the crux are PROTECT-held to +-0.5 m of the authored (shape) height, so the shape dump (no erosion, 4 s) measures them; --full measures the real pipeline (45 s)
+  const full = a.includes('--full'), r = run(all, 'build/isl-c2/cal', { only: only === 'crater' ? 'crater' : undefined, noFull: !full }), T = loadDump(full ? r.full : r.shape);
   const mc = only === 'caldera' ? [] : craterMeasure(T).filter(x => !inGapSec(x)), md = (only === 'crater' || !params.caldera) ? [] : caldMeasure(T);
   const badC = mc.filter(x => x.min < hold + .5), badD = md.filter(x => x.kind === 'hold' ? x.min < hold + .5 : !(x.min >= 52.8 && x.p10 <= 57.2 && x.med >= 54 && x.med <= 57.5));
   say(`iter ${it}: crater points under ${hold}: ${badC.length}/${mc.length}; caldera points off their row: ${badD.length}/${md.length} (hold ${md.filter(x => x.kind === 'hold').length}, climb ${md.filter(x => x.kind === 'climb').length})`);
