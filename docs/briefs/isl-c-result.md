@@ -168,7 +168,22 @@ Evidence: `docs/evidence/island/isl-c/` (`gate-test.txt` is the whole table, 3 s
 
 ## 6. What still reads as a wall, and why
 
-@@WALL@@
+I looked at the stills (`docs/evidence/island/isl-c/stills/before-after-*.jpg`, greybox left, caldera right; the greybox renders in the dark grey look and its own light, the caldera in rock, so the material is not comparable, the shapes are). **Plainly: the rim still reads as a wall.** It reads as a much less regular one, not as a different thing.
+
+What changed for the better, and shows in the stills:
+- The skyline is no longer one circle at one height: the crest wanders 20 m in height and 54 m in radius (212 to 266), there are two saddles and two slump benches, and from the nest at 2 m (`caldera-nest-S`) the face steps back in layers with fluted chutes and a notch at the right. The 40 identical discs, the 3.5 m scallops and the perfect circle are gone.
+- The gap is a canyon with a rock spire at its end (`caldera-pass-guard-out`, `caldera-coloso-in`): that view works, and the plug is visible from the nest and the Pass guard and hidden from 75 to 85% of the inner foot.
+- Strata and fluting from the v5 rock look carry the faces.
+
+What still reads as a wall, and why:
+1. **The hold band is a wall by definition.** The gate asks for a continuous step of 15 m or more at 74 degrees or more all round, so that no prologue body can climb it. A 20 to 30 m near-vertical face on every side is what a wall is; at 2 m eye height (`caldera-nest-E`, `-W`, `caldera-valley-floor`) the face fills the sky-line as a tall flat slab. The numbers say 78 to 83% of the ring has it. Breaking it (more slumps, talus fans running up to the crest) means somewhere a body can climb: that is the owner's decision, not a tuning detail.
+2. **The crest tops are flat.** Each lobe's crest is a plateau shelf (+6 m of noise on 150 m), so the skyline is a horizontal line that ends in a vertical cut (`caldera-caldera-floor-back`: a mesa with a square end). A rounded, ridged crest needs a cone or range feature, and those are suppressed inside plateaus; I did not find a data-only way.
+3. **The crest teeth are regular.** The fluting shows as evenly spaced teeth along the crest in `caldera-nest-W`, which reads as battlements. It comes from the v5 visual erosion, not from this island's data.
+4. **Long straight stretches.** Between the lobes, the face runs 100 m or more without a re-entrant; slump discs are two (the brief asks 3 to 5) and each is a bench, not a bite.
+5. **Close up it is no smaller.** The crater walls stand 50 to 65 m over the floor (crest 146 to 162 m, floor 92 to 105 m) and fill the frame at 2 m; the greybox's equivalent (`greybox-valley-floor`) is the same kind of straight cliff with a gap in it, and the rock texture now makes the caldera's heavier. In the first minutes the walls are the first thing in the frame; the change is in the layers and the skyline, not in how much wall there is.
+
+Not done: dressed-look stills (grass, forest, props); the stills are the grey look with software GL and the game's HUD in frame. The aerial and `owner-note-153932` stills are only as listed in the stills folder (the run was still going when I stopped; whatever is missing is missing).
+
 
 ## Handoff
 
