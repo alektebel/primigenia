@@ -87,6 +87,10 @@ func apply_release_rules(debug_build: bool = OS.is_debug_build()) -> void:
 ## Tests and evidence set this false so they never write the player's settings file.
 var persist_settings := true
 
+## ISL-B (docs/briefs/isl-b.md), dev builds: `-- --island=draft --flyover`. The draft island with nothing living on it and a free camera.
+## Never persisted (persist_settings is false), never set by the menu or a save.
+var flyover := false
+
 func save_settings() -> void:
 	if not persist_settings:
 		return
@@ -445,11 +449,13 @@ func _read_genome(path: String) -> Dictionary:
 # Explicit island choices override the first-loop default (FL5 ports to Star massif).
 func island_choice() -> String:
 	var choice := str(settings.get("island", "auto"))
-	return choice if choice in ["greybox", "star"] else ("greybox" if bool(settings.get("first_loop", false)) else "star")
+	return choice if choice in ["greybox", "star", "draft"] else ("greybox" if bool(settings.get("first_loop", false)) else "star")
 
 # A174/A136/AL-3: the 3 siblings, the slots panel and U recruit exist in every new game. A scenario saved before this had none
 # (its C layout has no family), so it keeps the world it was saved with: only a scenario with "pack": true, or a first-loop one, has them.
 func pack_enabled() -> bool:
+	if flyover:
+		return false
 	if pending_scenario.is_empty():
 		return true
 	var saved: Dictionary = pending_scenario.get("dict", {})

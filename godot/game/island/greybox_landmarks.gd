@@ -3,8 +3,8 @@ extends RefCounted
 # Layout: core/include/cpore/island.h; feature/mark coordinates use design scale.
 const BLOB := "res://game/data/islands/greybox.isl"
 
-static func read() -> Dictionary:
-	var b := FileAccess.get_file_as_bytes(BLOB)
+static func read(blob_path: String = BLOB) -> Dictionary:     # ISL-B: any packed island (the probe reads the draft's marks the same way)
+	var b := FileAccess.get_file_as_bytes(blob_path)
 	if CporeTerrain.island_info(b).get("error", -1) != 0:
 		return {}
 	var scale := b.decode_s32(28) / 1000.0

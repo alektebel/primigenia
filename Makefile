@@ -259,9 +259,13 @@ island-test-heavy: $(BUILD)/island_test $(BUILD)/terrain_climate_test $(BUILD)/i
 island-pack:
 	node tools/island/freeze.mjs
 	node tools/island/pack.mjs data/islands/greybox.island.json godot/game/data/islands/greybox.isl
+	node tools/island/pack.mjs data/islands/primigenia.island.draft.json godot/game/data/islands/primigenia-draft.isl
 island-pack-check:
 	node tools/island/freeze.mjs --check
 	node tools/island/check-greybox.mjs
+	@mkdir -p $(BUILD)/island
+	node tools/island/pack.mjs data/islands/primigenia.island.draft.json $(BUILD)/island/draft-check.isl > /dev/null
+	cmp $(BUILD)/island/draft-check.isl godot/game/data/islands/primigenia-draft.isl || { echo "primigenia-draft.isl is stale: run make island-pack"; exit 1; }
 $(BUILD)/island_star_test: tests/test_island_star.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 
@@ -1240,3 +1244,25 @@ eval-notes:
 .PHONY: eval-dna
 eval-dna:
 	nice -n 10 python3 tools/eval/eval_dna.py --raw $(BUILD)/eval_clumsy.txt.raw --seeds $(or $(SEEDS),10)
+
+# ISL-B (docs/briefs/isl-b.md): the draft Primigenia island loaded with nothing living on it, measured at four fixed viewpoints.
+# Dev run by hand: godot --path godot -- --island=draft --flyover   (WASD, mouse, Shift fast; never writes the saved settings).
+ISL_ISLAND ?= draft
+ISL_OUT ?= $(CURDIR)/docs/evidence/island/isl-b
+ISL_CACHE ?= $(CURDIR)/build/island/cache
+.PHONY: island-bench island-bench-sw island-valley-probe
+# THE OWNER'S RUN (RTX, about 3 min with a warm cache, about 6 with a cold one: the first run generates and caches the island, ~120 s):
+#   DISPLAY=:0 __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only make island-bench
+# Forward+, Vulkan, 1920x1080, 10 s per viewpoint after 2 s warm-up. Writes docs/evidence/island/isl-b/bench-draft-high-<host>.json/.md and one JPG per spot.
+# Read: the "p95 ms" column of every row of the .md table (target <= 20 ms at V1..V4); then "load.cold_total_ms", "load.warm_load_ms", "rss_after_island.vm_rss_mb".
+# Agents never run this target.
+island-bench: godot
+	nice -n 10 timeout 1800 $(GODOT) --audio-driver Dummy --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1920x1080 --script res://devtools/tools/island_bench.gd -- island=draft tier=high seconds=10 warmup=2 stills=1 out=$(ISL_OUT)
+# Agent smoke: llvmpipe, 640x360, 0.5 s per viewpoint: proves the script runs and gives ratios (draft against greybox), never a frame-rate result.
+#   make island-bench-sw ISL_ISLAND=greybox    for the alpha valley beside it
+island-bench-sw: godot
+	@mkdir -p $(ISL_CACHE)
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 3000 xvfb-run -a $(GODOT) --audio-driver Dummy --path godot --rendering-driver opengl3 --resolution 640x360 --script res://devtools/tools/island_bench.gd -- island=$(ISL_ISLAND) tier=sw seconds=0.5 warmup=0.5 cache_dir=$(ISL_CACHE) out=$(ISL_OUT)
+island-valley-probe: godot
+	@mkdir -p $(ISL_CACHE)
+	nice -n 10 timeout 3000 $(GODOT) --headless --audio-driver Dummy --path godot --script res://devtools/tools/island_valley_probe.gd -- island=$(ISL_ISLAND) seeds=1,7,42 cache_dir=$(ISL_CACHE) out=$(ISL_OUT)

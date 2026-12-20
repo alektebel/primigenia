@@ -37,6 +37,28 @@ func _ready() -> void:
 	if "--cell" in CliArgs.user_args():
 		Game.goto_cell.call_deferred()
 		return
+	# `--island=<greybox|star|draft>` and `--flyover` after "--" (ISL-B, dev builds only: a release export drops both, see cli_args.gd).
+	# `--island=draft --flyover` loads the draft Primigenia island with nothing living on it and a free camera (WASD, mouse, Shift fast).
+	# Neither flag ever writes the saved settings. Without `--flyover`, `--island=draft` is a normal new game on the draft (unsupported, dev only).
+	for a in CliArgs.user_args():
+		if a.begins_with("--island="):
+			var choice := a.substr(9)
+			if choice in ["greybox", "star", "draft"]:
+				Game.persist_settings = false
+				Game.settings.island = choice
+	if "--flyover" in CliArgs.user_args():
+		Game.persist_settings = false
+		Game.flyover = true
+		Game.pending_scenario = {}
+		if str(Game.settings.get("island", "")) != "draft" and str(Game.settings.get("island", "")) != "greybox":
+			Game.settings.island = "draft"
+		Game.settings.first_loop = false
+		Game.settings.wild = false
+		Game.settings.herds = false
+		Game.settings.secrets = false
+		Game.island_ready.connect(_install_flyover, CONNECT_ONE_SHOT)
+		Game.enter_island("flyover")
+		return
 	# `--pointer` after "--": pointer mode (A232) in the new game; `--arena=pointer`: the starter against one Espinodo, pointer mode on (the real island, no menu)
 	if "--pointer" in CliArgs.user_args():
 		Game.pointer_mode = true
@@ -105,3 +127,13 @@ func _ready() -> void:
 		Game.goto_menu.call_deferred()
 		return
 	Game.enter_island()       # the terrain cache or generation and the island build, under the one loading screen
+
+## ISL-B: the island is built; put the free camera in it (the scene change may land a frame later than the signal).
+func _install_flyover() -> void:
+	for i in 10:
+		var scene := get_tree().current_scene
+		if scene != null and scene.has_method("kit_nodes"):
+			preload("res://devtools/fly_camera.gd").install(scene)
+			return
+		await get_tree().process_frame
+	push_warning("flyover: the island scene never became current")

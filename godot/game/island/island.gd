@@ -475,7 +475,7 @@ func _build_stage() -> void:
 	family = preload("res://game/island/family.gd").new()
 	family.name = "Family"
 	add_child(family)
-	if not Game.pack_enabled() and not bool(Game.settings.get("first_loop", false)):   # old saves only: a visual family; the C family replaces it
+	if not Game.pack_enabled() and not Game.flyover and not bool(Game.settings.get("first_loop", false)):   # old saves only: a visual family; the C family replaces it
 		family.setup(genome, int(Game.settings.seed), setup.nest, ground, func() -> Vector3: return player_pos,
 			func(p: Vector2) -> bool: return walk_blocked(Vector3(p.x, 0.0, p.y)))
 	await _slice()
@@ -889,7 +889,7 @@ func _profile__update_actors(dt: float) -> void:
 	if flight != null:
 		flight.post_update(dt)
 	var p: Dictionary = player_sample() if flight != null else player_pose
-	player_pos = p.pos
+	player_pos = camera.global_position if Game.flyover and camera != null else p.pos     # ISL-B flyover: grass, flora focus and creature LOD follow the free camera
 	RenderingServer.global_shader_parameter_set("foliage_focus", Color(player_pos.x, player_pos.y + 0.7, player_pos.z, 1.0))   # flora.gdshader dithers foliage out of the line of sight
 	var occ := []
 	if occluders_enabled:

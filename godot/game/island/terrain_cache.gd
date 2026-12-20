@@ -49,8 +49,22 @@ static func grey_blob() -> PackedByteArray:
 		_grey_blob = blob
 	return _grey_blob
 
+# ISL-B (docs/briefs/isl-b.md): the draft Primigenia island (16 km square, n 2048), a dev-only choice. Never a default; the flyover CLI picks it.
+const DRAFT_BLOB_PATH := "res://game/data/islands/primigenia-draft.isl"
+static var _draft_blob := PackedByteArray()
+
+static func draft_blob() -> PackedByteArray:
+	if _draft_blob.is_empty():
+		var blob := FileAccess.get_file_as_bytes(DRAFT_BLOB_PATH)
+		var info: Dictionary = CporeTerrain.island_info(blob)
+		if info.get("error", -1) != 0:
+			push_error("the draft island does not parse")
+			return PackedByteArray()
+		_draft_blob = blob
+	return _draft_blob
+
 static func game_params(seed: int = 1, island: String = "star") -> Dictionary:
-	var blob := grey_blob() if island == "greybox" else star_blob()
+	var blob := grey_blob() if island == "greybox" else (draft_blob() if island == "draft" else star_blob())
 	var info: Dictionary = CporeTerrain.island_info(blob)
 	var params := {"seed": seed, "n": int(info.get("n", 0)), "island_blob": blob}
 	if island == "greybox":
