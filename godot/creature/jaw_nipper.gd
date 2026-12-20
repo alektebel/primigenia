@@ -13,8 +13,7 @@ func build(p: Dictionary, radius: float) -> Node3D:
 	if p.has("_join"):
 		var xf := Transform3D(Basis(Vector3.RIGHT, face.rotation.x), face.position) * Transform3D(Basis(), Vector3(0, 0, .12) * r)
 		var dome := head_dome(xf, Vector3(1, .74, .94) * r, 6 if low else 10, p["_join"])
-		if OS.get_environment("NO_DOME") == "":
-			piece(root, "Adductors", dome, "skin").set_meta("smooth_skin", true)
+		piece(root, "Adductors", dome, "skin").set_meta("smooth_skin", true)
 	else:
 		piece(face, "Adductors", ell(Vector3(1, .74, .94)*r, Vector3(0, 0, .12)*r, n, h), "skin")
 	piece(face, "Labrum", ell(Vector3(.56, .28, .34)*r, Vector3(0, -.09, .89)*r, n, h), "dark")

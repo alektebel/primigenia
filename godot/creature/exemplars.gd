@@ -131,10 +131,8 @@ func ell(radii: Vector3, center: Vector3, sides: int, rings: int) -> CreatureGeo
 func eye(p: Dictionary, radius: float) -> Node3D:
 	var root := Node3D.new()
 	var eye_root: Node3D = maker._group(root, "eye")
-	# Size follows the head it sits on, but never shrinks below 75 % of the old absolute eye (80 % of the head at most) nor grows past
-	# 125 % of it: a thin head used to get an eye the size of a pea that nobody could find at game camera distance.
-	var old := .2 * float(p.size)
-	var r := clampf(radius * .61 * pow(float(p.size), .72), minf(.75 * old, .8 * radius), 1.25 * old) * look_of("ojo", "scale")
+	# Size from the head's own girth (part_proportions.gd): replaces the old floor/ceiling of 75 %/125 % of an absolute eye.
+	var r := preload("res://creature/part_proportions.gd").eye_radius(radius, float(p.size), look_of("ojo", "scale"))
 	# Sunk .12 r (was .21 r): at .21 Rondo's eye sat entirely behind its muzzle and the thick body's lids wore a hard rim.
 	eye_root.position.z = .015 - .12 * r + look_of("ojo", "lift", 0.0) * r
 	var n := 10 if low else 20

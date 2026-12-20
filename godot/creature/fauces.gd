@@ -377,10 +377,8 @@ func build(p: Dictionary, radius: float) -> Node3D:
 	var root := Node3D.new()
 	weld = WELD and float(p.get("t", 0.0)) >= .95 and absf(sin(float(p.get("ang", 0.0)))) < .14
 	var muzzle: Node3D = maker._group(root, "Muzzle")
-	var r := .55 * float(p.size)
-	if r > radius:
-		r = radius * pow(r / radius, .22)
-	r *= fl("scale")
+	# The skull fills the head end (part_proportions.gd): replaces .55 x size with a soft cap that left big heads with a small snout.
+	var r := preload("res://creature/part_proportions.gd").mouth_r(radius, float(p.size), 1.0 / maxf(fl("scale"), .01))
 	muzzle.position.z = .3 * float(p.size)
 	muzzle.rotation.x = .69 + fl("tilt")
 	var jaw: Node3D = maker._group(muzzle, "jaw")

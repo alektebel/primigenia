@@ -16,7 +16,7 @@ extends SceneTree
 ##         (AFTER side) and read by the BEFORE side so both use exactly the same camera.
 ##   frame_file   optional: the first run writes the part camera there, later runs reuse it (open jaw after closed jaw)
 const DB := preload("res://studio/parts_db.gd")
-const SCALE := {"rondo": .8, "zanco": .75, "espinodo": .65, "garfio": 1.0, "acechalunas": .8, "babosa": .85, "brujula": .6, "corona": .55, "merodeador": 1.0, "hatchling": 1.0}
+const SCALE := {"starters/e_first": 1.0, "rondo": .8, "zanco": .75, "espinodo": .65, "garfio": 1.0, "acechalunas": .8, "babosa": .85, "brujula": .6, "corona": .55, "merodeador": 1.0, "hatchling": 1.0}
 const HEAD_DIST := {"zanco": 1.9, "garfio": 2.2, "acechalunas": 2.6}   ## head-pass camera distance where the head ring radius says too little (eye stalks)
 const PART_VALLEY_A := ["pua", "tail_spike", "placa", "cresta"]
 const BG := Color("3a444d")
@@ -301,9 +301,11 @@ func _species_stage(spec: Dictionary, size: Vector2i) -> Dictionary:
 	var id: String = spec.id
 	var stage := CreaturePreview.new(self, size)
 	var g = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/%s.json" % id))
+	load("res://creature/exemplars.gd").set("NEW_MOUTH", bool(spec.get("new_mouth", false)))   # per panel: the creature is built right here
 	var c := Creature.new()
 	stage.world_root.add_child(c)
 	c.load_genome(g)
+	load("res://creature/exemplars.gd").set("NEW_MOUTH", false)
 	c.scale = Vector3.ONE * float(SCALE[id])
 	for i in 4:
 		await process_frame
