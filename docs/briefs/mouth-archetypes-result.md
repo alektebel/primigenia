@@ -3,8 +3,8 @@
 Branch `art/parts-mouth-skull` (main `claude/v0.1-restore` merged in). Not merged anywhere, not pushed. The game still draws the OLD mouth: `Exemplars.NEW_MOUTH := false` (`exemplars.gd`); `creature_parts.gd` and the skin projection in `creature.gd` check it. Proof tools set it.
 
 ## Handoff
-- Done: warp parameters, nine looks, sheet tool, evidence, budgets, result note. Suites: see "Suites" (filled in when they finished).
-- Not done: the seam where the muzzle leaves the head (see "Still wrong"); a second skull; low-tier teeth are few; no sim/rig change (gape is the shared GAPE table).
+- Done (round 3): the muzzle is welded into the head (see "Round 3"); contrast teeth; boar/bear/cat reworked. Suites: see the end of this note.
+- Not done: the lower jaw still meets the throat with an overlap edge (it rotates, so it cannot be welded); a faint ring where the cap morph ends; the babirusa/komodo meshes were never used for geometry; teeth at valley size still weak on short muzzles.
 - Nothing running.
 
 ## What it is
@@ -84,3 +84,26 @@ Counts after round 2: high 2104–2420 tris (≤2500), low 728–786 (≤800).
 **Recommendation for the starter's first mouth:** `starter` (dog-based): short, plain, small canines, not uncanny. Fix the cheek seam first.
 
 Suites after round 2: `make godot-test` 4731 checks 0 failures; `godot-studio-test` web validator 45 files 0 failures; `godot-nest-edit-test` 20/0; `godot-first-quest-e2e` 27/0, final tick 7398 hash 842cb0e89089d1c4 (matches main). The game still draws the old mouth by default, so these suites do not exercise the new mouth.
+
+
+## Round 3 (2026-12-20): the join is structural
+**What the weld is.** `Creature._weld_mouth` (`creature.gd`, called from `_build_parts` for a new mouth centred at the head tip) turns the head's own end-cap rings into the muzzle: the 13 body columns that cover the top and sides (about +-98 degrees from the dorsal line) of rings L..L+6 (L = last real ring) are morphed, with a smooth weight that starts with zero slope (so the surface leaves ring L exactly as the head does, C1), into the skull-derived top-arc sections of the muzzle; further rings are appended after the cap for the remaining muzzle stations, as extra vertices of the same mesh. Same vertex array, same skeleton weights, same material (`skin_body`), pattern coordinates continued along the surface (arc along, arc from the dorsal line with the radius blended), normals: ring L keeps the head's analytic normals, later rings fade to the new surface. The lower columns of the cap stay as the head's chin/cheek dome. In `fauces.gd` the maxilla skin loses its top-arc band faces and the collar (nothing overlaps the head any more); the mandible's rear rings tuck further in (`WELD_TUCK`) and its cheek is narrower so the jaw stays inside the head. Look-only hook, off by default with the new mouth (`Exemplars.WELD`, tool env `MOUTH_NOWELD=1` for the old overlap).
+
+**Proof.** `join-before-after.jpg` (old overlap vs welded; thin, starter, thick; side, quarter, below), `join-textured.jpg` (welded; side, quarter, top, below, open three-quarter), `join-flat-normals.jpg` (flat grey and world-space normals as colour, same views, three bodies). On every body the crack is gone from the top, the sides and the quarter view; the spots run across the join; the normals are continuous. Counts: `make godot-test` etc. below. Creatures without the new mouth: `godot/creature/tools/mesh_hash.gd` hashes every mesh array of the five starters at high and low tier: identical before and after the weld work (total 1736281507 both times); the weld code runs only when `NEW_MOUTH` is on.
+
+**Where a join is still visible (honest).**
+1. The lower jaw meets the throat with an overlap edge (`join-flat-normals.jpg`, "below" views, and the flat renders). The mandible is a separate piece that rotates about the hinge; it cannot share vertices with the head. It is tucked as far in as the closed pose allows; it is a creased overlap, not a crack, and it moves with the jaw.
+2. A faint ring across the top where the cap morph ends and the appended muzzle rings start (visible in the normals "top" views as a slightly different green band). Not visible in the textured views.
+3. The thick body shows a grey translucent patch on the cheek: it is the existing eye part (also in the old render, `join-before-after.jpg`), not the mouth.
+
+**Teeth at game distance.** A pale enamel band runs along both lips (bigger and brighter than a tooth), the lip line is darker and thicker (`3a1d20`), canines are 35% larger; at the low tier the cheek teeth are replaced by one ridged strip (one draw). `game-distance-before.jpg` / `game-distance-after.jpg`: the valley-size head (150x100 px crop, 4x) shows a pale line on the long muzzles (wolf, croc, horse) and a pale bite mark on the others; the short muzzles (starter, cat, bear) still do not read a canine at that size, only the mouth line. `MOUTH_PLAINTEETH=1` renders the old look.
+
+**Boar.** Lower tusks now emerge at the snout corners and curve up and back; the upper pair is small and set further back, so the two no longer cross. The babirusa mandible was run through `skull_sections.py` (`landmarks/babirusa.json`) but the sections were not trusted (tusk vertices inflate the width at the tip, and the scan lacks the upper skull), so only its tusk curvature was used as a guide; its jaw line was not used.
+
+**Bear vs starter.** Bear: width 1.45, depth .85 (flat), big black nose pad, jaw depth 1.35, lip 1.0. Starter unchanged (small, plain). **Cat:** canines curve (`curve` .7, thinner), jaw 1.35, bulb .35 (fuller muzzle pad), cheek 1.5.
+
+**Triangles** (mouth node plus the appended strip): high 2240-2492, low 754-794.
+
+**Tools added.** `mesh_sheet` env: `MOUTH_SHADE=flat|normals|wire`, `MOUTH_WORLD=<deg>` (world-aligned cameras), `MOUTH_NOWELD`, `MOUTH_PLAINTEETH`, `WELD_COLS`. `creature/tools/mesh_hash.gd`.
+
+Suites after round 3: `make godot-test` 4731 checks 0 failures (the log also prints some "Error when trying to encode/decode Variant" lines from the test harness; the result line is clean); `godot-studio-test` web validator 45 files 0 failures; `godot-nest-edit-test` 20/0; `godot-first-quest-e2e` 27/0, final tick 7398 hash 842cb0e89089d1c4 (matches main). The game still draws the old mouth by default, so these suites do not exercise the new mouth; the mesh-hash tool above does show the old path is untouched.
