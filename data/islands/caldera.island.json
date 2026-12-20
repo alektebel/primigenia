@@ -7,7 +7,7 @@
  "scale_pm": 100,
  "erosion": {
   "stream_iters": 0,
-  "droplets": 30000
+  "droplets": 120000
  },
  "nest": {
   "r_dm": 10,
@@ -22,129 +22,75 @@
  "features": [
   {
    "kind": "plateau",
-   "x_dm": 25000,
-   "y_dm": 5000,
-   "r_dm": 125000,
-   "cliff_dm": 38000,
-   "top_cm": 31000,
-   "name": "Caldera upland"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": 25000,
-   "y_dm": -80000,
-   "r_dm": 20000,
-   "cliff_dm": 38000,
-   "top_cm": 34500,
-   "name": "Northern crest"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": -86000,
-   "y_dm": 12000,
-   "r_dm": 33000,
-   "cliff_dm": 32000,
-   "top_cm": 33500,
-   "name": "Volcano foothills"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": -101000,
-   "y_dm": 13000,
-   "r_dm": 8000,
-   "cliff_dm": 48000,
-   "top_cm": 48000,
-   "name": "Young volcano"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": 25000,
-   "y_dm": 5000,
-   "r_dm": 61000,
-   "cliff_dm": 1600,
-   "top_cm": 26200,
-   "name": "Ledge 1"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": -2000,
-   "y_dm": -15000,
-   "r_dm": 55000,
-   "cliff_dm": 1600,
-   "top_cm": 26200,
-   "name": "Ledge 2"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": 60000,
-   "y_dm": -12000,
-   "r_dm": 51000,
-   "cliff_dm": 1600,
-   "top_cm": 26200,
-   "name": "Ledge 3"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": 56000,
-   "y_dm": 33000,
-   "r_dm": 53000,
-   "cliff_dm": 1600,
-   "top_cm": 26200,
-   "name": "Ledge 4"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": 3000,
-   "y_dm": 33000,
-   "r_dm": 51000,
-   "cliff_dm": 1600,
-   "top_cm": 26200,
-   "name": "Ledge 5"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": 25000,
-   "y_dm": 5000,
-   "r_dm": 40000,
-   "cliff_dm": 15000,
-   "top_cm": 9600,
-   "name": "Collapse 1"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": -2000,
-   "y_dm": -15000,
-   "r_dm": 34000,
-   "cliff_dm": 15000,
-   "top_cm": 12000,
-   "name": "Collapse 2"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": 60000,
-   "y_dm": -12000,
-   "r_dm": 30000,
-   "cliff_dm": 15000,
+   "x_dm": 30000,
+   "y_dm": -56500,
+   "r_dm": 15000,
+   "cliff_dm": 9500,
    "top_cm": 10400,
-   "name": "Collapse 3"
+   "name": "Collapse floor N"
   },
   {
    "kind": "plateau",
-   "x_dm": 56000,
-   "y_dm": 33000,
-   "r_dm": 32000,
-   "cliff_dm": 15000,
-   "top_cm": 9200,
-   "name": "Collapse 4"
+   "x_dm": 40800,
+   "y_dm": -52200,
+   "r_dm": 8800,
+   "cliff_dm": 5800,
+   "top_cm": 9900,
+   "name": "Collapse floor N2"
   },
   {
    "kind": "plateau",
-   "x_dm": 3000,
-   "y_dm": 33000,
-   "r_dm": 30000,
-   "cliff_dm": 15000,
+   "x_dm": 80000,
+   "y_dm": -38000,
+   "r_dm": 13800,
+   "cliff_dm": 7200,
    "top_cm": 9800,
-   "name": "Collapse 5"
+   "name": "Collapse floor NE"
+  },
+  {
+   "kind": "plateau",
+   "x_dm": 86600,
+   "y_dm": -29200,
+   "r_dm": 6600,
+   "cliff_dm": 4700,
+   "top_cm": 10300,
+   "name": "Collapse floor NE2"
+  },
+  {
+   "kind": "plateau",
+   "x_dm": 17000,
+   "y_dm": 61200,
+   "r_dm": 16200,
+   "cliff_dm": 9000,
+   "top_cm": 10000,
+   "name": "Collapse floor S"
+  },
+  {
+   "kind": "plateau",
+   "x_dm": 28400,
+   "y_dm": 58600,
+   "r_dm": 9300,
+   "cliff_dm": 5400,
+   "top_cm": 10600,
+   "name": "Collapse floor S2"
+  },
+  {
+   "kind": "plateau",
+   "x_dm": 90500,
+   "y_dm": 65500,
+   "r_dm": 11500,
+   "cliff_dm": 6100,
+   "top_cm": 9200,
+   "name": "Collapse floor SE"
+  },
+  {
+   "kind": "plateau",
+   "x_dm": -54000,
+   "y_dm": 30000,
+   "r_dm": 11200,
+   "cliff_dm": 6400,
+   "top_cm": 11200,
+   "name": "Collapse floor W"
   },
   {
    "kind": "plateau",
@@ -153,199 +99,1025 @@
    "r_dm": 9000,
    "cliff_dm": 7000,
    "top_cm": 7200,
-   "name": "Lake hollow"
+   "name": "Lake hollow 1"
   },
   {
    "kind": "plateau",
-   "x_dm": 77000,
-   "y_dm": 500,
-   "r_dm": 1000,
-   "cliff_dm": 7500,
-   "top_cm": 23500,
-   "name": "Plug"
+   "x_dm": 71200,
+   "y_dm": 52200,
+   "r_dm": 5800,
+   "cliff_dm": 6000,
+   "top_cm": 7000,
+   "name": "Lake hollow 2"
   },
   {
    "kind": "plateau",
-   "x_dm": 547,
-   "y_dm": 1504,
-   "r_dm": 22700,
-   "cliff_dm": 10500,
-   "top_cm": 15200,
-   "name": "Rim shelf 1"
+   "x_dm": 59000,
+   "y_dm": 40800,
+   "r_dm": 4400,
+   "cliff_dm": 5200,
+   "top_cm": 7400,
+   "name": "Lake hollow 3"
   },
   {
-   "kind": "plateau",
-   "x_dm": -1379,
-   "y_dm": -243,
-   "r_dm": 22300,
-   "cliff_dm": 10500,
-   "top_cm": 14600,
-   "name": "Rim shelf 2"
+   "kind": "cone",
+   "x_dm": -101000,
+   "y_dm": 13000,
+   "reach_dm": 60000,
+   "h_cm": 48000,
+   "name": "Young volcano"
   },
   {
-   "kind": "plateau",
-   "x_dm": 900,
-   "y_dm": -1559,
-   "r_dm": 22500,
-   "cliff_dm": 10500,
-   "top_cm": 15800,
-   "name": "Rim shelf 3"
+   "kind": "massif",
+   "x_dm": -91000,
+   "y_dm": 12000,
+   "across_dm": 22000,
+   "along_dm": 33000,
+   "axis_mdeg": 12000,
+   "h_cm": 15000,
+   "name": "Volcano foothills"
   },
   {
-   "kind": "plateau",
-   "x_dm": 547,
-   "y_dm": 1504,
-   "r_dm": 21100,
-   "cliff_dm": 1400,
-   "top_cm": 14300,
-   "name": "Rim shoulder 1"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": -1379,
-   "y_dm": -243,
-   "r_dm": 20700,
-   "cliff_dm": 1400,
-   "top_cm": 13700,
-   "name": "Rim shoulder 2"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": 900,
-   "y_dm": -1559,
-   "r_dm": 20900,
-   "cliff_dm": 1400,
-   "top_cm": 14900,
-   "name": "Rim shoulder 3"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": 547,
-   "y_dm": 1504,
-   "r_dm": 20300,
-   "cliff_dm": 300,
-   "top_cm": 11800,
-   "name": "Rim band 1"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": -1379,
-   "y_dm": -243,
-   "r_dm": 19900,
-   "cliff_dm": 300,
-   "top_cm": 11800,
-   "name": "Rim band 2"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": 900,
-   "y_dm": -1559,
-   "r_dm": 20100,
-   "cliff_dm": 300,
-   "top_cm": 11800,
-   "name": "Rim band 3"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": -11100,
-   "y_dm": 19226,
-   "r_dm": 3800,
-   "cliff_dm": 300,
-   "top_cm": 11800,
-   "name": "Slump 1"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": -12504,
-   "y_dm": -17858,
-   "r_dm": 2600,
-   "cliff_dm": 300,
-   "top_cm": 11800,
-   "name": "Slump 2"
-  },
-  {
-   "kind": "channel",
+   "kind": "range",
+   "rugged_pm": 120,
    "pts": [
     [
-     16393,
-     13756,
-     500,
-     14000
+     -71824,
+     -8780,
+     23500,
+     16440
     ],
     [
-     20683,
-     17355,
-     500,
-     14000
-    ]
-   ],
-   "wall_dm": 2600,
-   "name": "Crest saddle 1"
-  },
-  {
-   "kind": "channel",
-   "pts": [
-    [
-     -747,
-     -21387,
-     500,
-     14100
+     -62722,
+     -37785,
+     23500,
+     18390
     ],
     [
-     -942,
-     -26984,
-     500,
-     14100
-    ]
-   ],
-   "wall_dm": 2600,
-   "name": "Crest saddle 2"
-  },
-  {
-   "kind": "plateau",
-   "x_dm": 0,
-   "y_dm": 0,
-   "r_dm": 17500,
-   "cliff_dm": 2600,
-   "top_cm": 10500,
-   "name": "Rim apron"
-  },
-  {
-   "kind": "channel",
-   "pts": [
+     -49905,
+     -59885,
+     23500,
+     17640
+    ],
     [
+     -35343,
+     -73357,
+     23500,
+     19840
+    ],
+    [
+     -4746,
+     -79942,
+     39100,
+     16960
+    ],
+    [
+     18007,
+     -81919,
+     40000,
+     13320
+    ],
+    [
+     36958,
+     -81174,
+     40000,
+     12540
+    ],
+    [
+     57173,
+     -81511,
+     35300,
+     18350
+    ],
+    [
+     83765,
+     -75293,
+     38400,
+     19800
+    ],
+    [
+     96231,
+     -52272,
+     36800,
+     18260
+    ],
+    [
+     112691,
+     -25366,
+     36000,
+     11440
+    ],
+    [
+     120543,
+     -11160,
+     39200,
+     11210
+    ],
+    [
+     121247,
+     17842,
+     33800,
+     13380
+    ],
+    [
+     120393,
+     46676,
+     28600,
+     14150
+    ],
+    [
+     99817,
+     66894,
+     25000,
+     13140
+    ],
+    [
+     77496,
+     78596,
+     25000,
+     13600
+    ],
+    [
+     56250,
+     86836,
+     25300,
+     12520
+    ],
+    [
+     39709,
+     95817,
+     26800,
+     9640
+    ],
+    [
+     14202,
+     95558,
+     26300,
+     7900
+    ],
+    [
+     -8710,
+     91461,
      28500,
-     0,
-     600,
-     9100
+     10500
     ],
     [
+     -32720,
+     79951,
+     23500,
+     12090
+    ],
+    [
+     -49375,
+     62484,
+     23500,
+     13580
+    ],
+    [
+     -68935,
+     42381,
+     23500,
+     14680
+    ],
+    [
+     -71824,
+     -8780,
+     23500,
+     16440
+    ]
+   ],
+   "name": "Caldera body",
+   "spline": true
+  },
+  {
+   "kind": "range",
+   "rugged_pm": 0,
+   "pts": [
+    [
+     -71719,
+     -8593,
+     8490,
+     18860
+    ],
+    [
+     -70289,
+     -16300,
+     8910,
+     19790
+    ],
+    [
+     -67758,
+     -26217,
+     9300,
+     20680
+    ],
+    [
+     -64729,
+     -33829,
+     9590,
+     21310
+    ],
+    [
+     -60164,
+     -43184,
+     9730,
+     21610
+    ],
+    [
+     -55329,
+     -52298,
+     6979,
+     21080
+    ],
+    [
+     -50086,
+     -59584,
+     9230,
+     20520
+    ],
+    [
+     -43812,
+     -66008,
+     9740,
+     21630
+    ],
+    [
+     -35957,
+     -72741,
+     10300,
+     22880
+    ],
+    [
+     -27874,
+     -76108,
+     2600,
+     23532
+    ],
+    [
+     -18878,
+     -78221,
+     9640,
+     21420
+    ],
+    [
+     -9747,
+     -79721,
+     2600,
+     21832
+    ],
+    [
+     -822,
+     -80527,
+     2600,
+     20741
+    ],
+    [
+     2576,
+     -81087,
+     7510,
+     19170
+    ],
+    [
+     5927,
+     -81748,
+     5165,
+     18630
+    ],
+    [
+     9372,
+     -81855,
+     2600,
+     19107
+    ],
+    [
+     12801,
+     -81797,
      33000,
+     15000
+    ],
+    [
+     16184,
+     -81793,
      6000,
-     800,
+     14680
+    ],
+    [
+     19538,
+     -81818,
+     6000,
+     14110
+    ],
+    [
+     22870,
+     -82134,
+     33000,
+     14220
+    ],
+    [
+     26219,
+     -82291,
+     30659,
+     13860
+    ],
+    [
+     29562,
+     -82051,
+     33000,
+     13880
+    ],
+    [
+     32895,
+     -81751,
+     33000,
+     13740
+    ],
+    [
+     36201,
+     -81246,
+     2600,
+     16971
+    ],
+    [
+     39649,
+     -81610,
+     4664,
+     16670
+    ],
+    [
+     43167,
+     -81963,
+     6037,
+     17000
+    ],
+    [
+     46681,
+     -81958,
+     6964,
+     18000
+    ],
+    [
+     54897,
+     -81827,
+     8046,
+     20630
+    ],
+    [
+     62545,
+     -80936,
+     2600,
+     23044
+    ],
+    [
+     72362,
+     -79055,
+     2600,
+     23576
+    ],
+    [
+     81602,
+     -76138,
+     4589,
+     23040
+    ],
+    [
+     87404,
+     -69900,
+     2600,
+     23830
+    ],
+    [
+     92395,
+     -61229,
+     7421,
+     21850
+    ],
+    [
+     95687,
+     -53477,
+     4348,
+     21770
+    ],
+    [
+     100315,
+     -47540,
+     7625,
+     19930
+    ],
+    [
+     105404,
+     -39569,
+     8120,
+     18050
+    ],
+    [
+     109585,
+     -32660,
+     6888,
+     15940
+    ],
+    [
+     113474,
+     -23918,
+     2600,
+     15816
+    ],
+    [
+     115635,
+     -20818,
+     2600,
+     15763
+    ],
+    [
+     117229,
+     -17483,
+     13325,
+     12120
+    ],
+    [
+     119308,
+     -14187,
+     9520,
+     12260
+    ],
+    [
+     120794,
+     -10687,
+     11491,
+     12230
+    ],
+    [
+     121018,
+     -6960,
+     12732,
+     12580
+    ],
+    [
+     121476,
+     -3271,
+     17413,
+     12810
+    ],
+    [
+     122032,
+     424,
+     8079,
+     13120
+    ],
+    [
+     121826,
+     4155,
+     33000,
+     13670
+    ],
+    [
+     122127,
+     7883,
+     2600,
+     17036
+    ],
+    [
+     121885,
+     11605,
+     2600,
+     17313
+    ],
+    [
+     121500,
+     15313,
+     2600,
+     17591
+    ],
+    [
+     121360,
+     19057,
+     2600,
+     17814
+    ],
+    [
+     121760,
+     29484,
+     2600,
+     18098
+    ],
+    [
+     121508,
+     39175,
+     2600,
+     18353
+    ],
+    [
+     118958,
+     48216,
+     2600,
+     18481
+    ],
+    [
+     113332,
+     54773,
+     2600,
+     18184
+    ],
+    [
+     105995,
+     62136,
+     2600,
+     17818
+    ],
+    [
+     97666,
+     68391,
+     2600,
+     17586
+    ],
+    [
+     90750,
+     72612,
+     2600,
+     17731
+    ],
+    [
+     82654,
+     76707,
+     2600,
+     17898
+    ],
+    [
+     74204,
+     80192,
+     2600,
+     17830
+    ],
+    [
+     66466,
+     83648,
+     2600,
+     17430
+    ],
+    [
+     58290,
+     86169,
+     6471,
+     15510
+    ],
+    [
+     50727,
+     90211,
+     2600,
+     15911
+    ],
+    [
+     42274,
+     94702,
+     2600,
+     14458
+    ],
+    [
+     34924,
+     96353,
+     2600,
+     13714
+    ],
+    [
+     31403,
+     96566,
+     4947,
+     11990
+    ],
+    [
+     27880,
+     96635,
+     3507,
+     11870
+    ],
+    [
+     24361,
+     96598,
+     13127,
+     9400
+    ],
+    [
+     20857,
+     96246,
+     12071,
+     9340
+    ],
+    [
+     17347,
+     96139,
+     9649,
      9000
     ],
     [
-     42000,
-     17000,
+     13903,
+     95381,
+     8821,
+     8740
+    ],
+    [
+     10358,
+     95402,
+     10472,
+     9220
+    ],
+    [
+     6873,
+     94901,
+     18676,
+     9750
+    ],
+    [
+     3400,
+     94284,
+     25129,
+     10540
+    ],
+    [
+     -145,
+     93861,
+     2600,
+     13914
+    ],
+    [
+     -3507,
+     92735,
+     5540,
+     12310
+    ],
+    [
+     -6954,
+     91848,
+     6080,
+     13520
+    ],
+    [
+     -10470,
+     91057,
+     2600,
+     15007
+    ],
+    [
+     -19423,
+     87159,
+     2600,
+     15593
+    ],
+    [
+     -27840,
+     83045,
+     2600,
+     16149
+    ],
+    [
+     -34791,
+     78051,
+     6950,
+     15450
+    ],
+    [
+     -40464,
+     73027,
+     2600,
+     17129
+    ],
+    [
+     -45765,
+     67388,
+     6090,
+     16210
+    ],
+    [
+     -51322,
+     60859,
+     7490,
+     16650
+    ],
+    [
+     -58544,
+     54408,
+     2600,
+     18468
+    ],
+    [
+     -64857,
+     47475,
+     7590,
+     16860
+    ],
+    [
+     -70239,
+     38352,
+     8200,
+     18220
+    ],
+    [
+     -72958,
+     29969,
+     7850,
+     17440
+    ],
+    [
+     -74752,
+     21514,
+     7990,
+     17750
+    ],
+    [
+     -71719,
+     -8593,
+     8490,
+     18860
+    ]
+   ],
+   "name": "Caldera crown",
+   "spline": true
+  },
+  {
+   "kind": "massif",
+   "x_dm": -38536,
+   "y_dm": -76323,
+   "across_dm": 15000,
+   "along_dm": 23900,
+   "axis_mdeg": -43000,
+   "h_cm": 21200,
+   "name": "Caldera summit 1"
+  },
+  {
+   "kind": "massif",
+   "x_dm": 74576,
+   "y_dm": -88239,
+   "across_dm": 14600,
+   "along_dm": 24000,
+   "axis_mdeg": 27000,
+   "h_cm": 18100,
+   "name": "Caldera summit 2"
+  },
+  {
+   "kind": "massif",
+   "x_dm": 127957,
+   "y_dm": -40839,
+   "across_dm": 16000,
+   "along_dm": 29200,
+   "axis_mdeg": 65000,
+   "h_cm": 18500,
+   "name": "Caldera summit 3"
+  },
+  {
+   "kind": "massif",
+   "x_dm": 108844,
+   "y_dm": 70506,
+   "across_dm": 17200,
+   "along_dm": 37000,
+   "axis_mdeg": 119000,
+   "h_cm": 15800,
+   "name": "Caldera summit 4"
+  },
+  {
+   "kind": "massif",
+   "x_dm": 52757,
+   "y_dm": 101799,
+   "across_dm": 15800,
+   "along_dm": 27500,
+   "axis_mdeg": 175000,
+   "h_cm": 16000,
+   "name": "Caldera summit 5"
+  },
+  {
+   "kind": "massif",
+   "x_dm": -25750,
+   "y_dm": 92902,
+   "across_dm": 12200,
+   "along_dm": 29300,
+   "axis_mdeg": 204000,
+   "h_cm": 14000,
+   "name": "Caldera summit 6"
+  },
+  {
+   "kind": "massif",
+   "x_dm": -69397,
+   "y_dm": 59500,
+   "across_dm": 18000,
+   "along_dm": 34400,
+   "axis_mdeg": 235000,
+   "h_cm": 15500,
+   "name": "Caldera summit 7"
+  },
+  {
+   "kind": "range",
+   "rugged_pm": 350,
+   "pts": [
+    [
+     -24798,
+     -21478,
+     9400,
+     1500
+    ],
+    [
+     -58228,
+     -35593,
+     9400,
+     15900
+    ]
+   ],
+   "name": "Caldera rib 1"
+  },
+  {
+   "kind": "range",
+   "rugged_pm": 350,
+   "pts": [
+    [
+     -2452,
+     -40687,
+     8900,
+     2000
+    ],
+    [
+     -23594,
+     -67043,
+     8900,
+     14500
+    ]
+   ],
+   "name": "Caldera rib 2"
+  },
+  {
+   "kind": "range",
+   "rugged_pm": 350,
+   "pts": [
+    [
+     46150,
+     -42504,
+     7400,
+     1800
+    ],
+    [
+     65133,
+     -73765,
+     7400,
+     15900
+    ]
+   ],
+   "name": "Caldera rib 3"
+  },
+  {
+   "kind": "range",
+   "rugged_pm": 350,
+   "pts": [
+    [
+     68024,
+     -22940,
+     8000,
+     2300
+    ],
+    [
+     99079,
+     -34389,
+     8000,
+     14200
+    ]
+   ],
+   "name": "Caldera rib 4"
+  },
+  {
+   "kind": "range",
+   "rugged_pm": 350,
+   "pts": [
+    [
+     84062,
+     28862,
+     7300,
+     2000
+    ],
+    [
+     115030,
+     41374,
+     7300,
+     12600
+    ]
+   ],
+   "name": "Caldera rib 5"
+  },
+  {
+   "kind": "range",
+   "rugged_pm": 350,
+   "pts": [
+    [
+     48369,
+     42399,
+     7400,
+     2400
+    ],
+    [
+     70859,
+     75616,
+     7400,
+     10300
+    ]
+   ],
+   "name": "Caldera rib 6"
+  },
+  {
+   "kind": "range",
+   "rugged_pm": 350,
+   "pts": [
+    [
+     -9723,
+     49444,
+     7000,
+     2500
+    ],
+    [
+     -25373,
+     74333,
+     7000,
+     10400
+    ]
+   ],
+   "name": "Caldera rib 7"
+  },
+  {
+   "kind": "range",
+   "rugged_pm": 350,
+   "pts": [
+    [
+     -27302,
+     33992,
+     8800,
+     2200
+    ],
+    [
+     -53462,
+     50300,
+     8800,
+     11800
+    ]
+   ],
+   "name": "Caldera rib 8"
+  },
+  {
+   "kind": "massif",
+   "x_dm": 77000,
+   "y_dm": 500,
+   "across_dm": 5800,
+   "along_dm": 9600,
+   "axis_mdeg": 38000,
+   "h_cm": 11500,
+   "name": "Plug"
+  },
+  {
+   "kind": "channel",
+   "pts": [
+    [
+     29000,
+     800,
+     700,
+     9150
+    ],
+    [
+     34600,
+     4400,
+     800,
+     9100
+    ],
+    [
+     40400,
+     12200,
+     850,
+     9000
+    ],
+    [
+     46600,
+     17800,
      900,
      8900
     ],
     [
-     52000,
-     29000,
+     52800,
+     26800,
+     900,
+     8800
+    ],
+    [
+     58600,
+     33600,
      900,
      8700
     ],
     [
-     61000,
-     40000,
+     62200,
+     41000,
+     900,
+     8550
+    ],
+    [
+     65000,
+     44800,
      900,
      8500
     ]
    ],
    "wall_dm": 1400,
-   "name": "Spillway"
+   "name": "Spillway",
+   "spline": true
   },
   {
    "kind": "channel",
@@ -357,985 +1129,497 @@
      8500
     ],
     [
+     79000,
+     42800,
+     300,
+     8500
+    ],
+    [
      90000,
-     40000,
+     40800,
      300,
      8500
     ],
     [
-     110000,
-     36000,
+     101000,
+     39200,
      300,
      8500
     ],
     [
-     124000,
-     32000,
+     112000,
+     35200,
      300,
      8500
     ],
     [
-     131000,
-     30500,
+     123600,
+     32200,
      300,
      8500
     ],
     [
-     135000,
+     131200,
+     30600,
+     300,
+     8500
+    ],
+    [
+     135200,
      30000,
      300,
      2500
     ]
    ],
    "wall_dm": 2200,
-   "name": "Falls slot"
+   "name": "Falls slot",
+   "spline": true
+  },
+  {
+   "kind": "range",
+   "rugged_pm": 120,
+   "pts": [
+    [
+     25184,
+     9166,
+     10400,
+     5800
+    ],
+    [
+     20551,
+     19164,
+     11800,
+     6400
+    ],
+    [
+     12039,
+     27041,
+     12600,
+     5200
+    ],
+    [
+     503,
+     28796,
+     7920,
+     4320
+    ],
+    [
+     -10302,
+     25498,
+     9800,
+     6600
+    ],
+    [
+     -22087,
+     20596,
+     13200,
+     5500
+    ],
+    [
+     -29506,
+     10739,
+     9660,
+     4900
+    ],
+    [
+     -29827,
+     -2086,
+     12100,
+     5000
+    ],
+    [
+     -25305,
+     -12893,
+     10800,
+     6200
+    ],
+    [
+     -17055,
+     -21061,
+     7200,
+     4280
+    ],
+    [
+     -8076,
+     -28165,
+     12200,
+     6800
+    ],
+    [
+     4849,
+     -30618,
+     13400,
+     5300
+    ],
+    [
+     16121,
+     -24825,
+     7620,
+     4280
+    ],
+    [
+     23130,
+     -15601,
+     10000,
+     5900
+    ],
+    [
+     24918,
+     -8096,
+     9200,
+     5600
+    ],
+    [
+     25184,
+     9166,
+     10400,
+     5800
+    ]
+   ],
+   "name": "Rim body",
+   "spline": true
+  },
+  {
+   "kind": "range",
+   "rugged_pm": 0,
+   "pts": [
+    [
+     25174,
+     9163,
+     2550,
+     7650
+    ],
+    [
+     23589,
+     14174,
+     1500,
+     8310
+    ],
+    [
+     20812,
+     18805,
+     2013,
+     8250
+    ],
+    [
+     17220,
+     22935,
+     2730,
+     7680
+    ],
+    [
+     12890,
+     26546,
+     2954,
+     7330
+    ],
+    [
+     7454,
+     28212,
+     1997,
+     6490
+    ],
+    [
+     1909,
+     28737,
+     2155,
+     6470
+    ],
+    [
+     -3557,
+     28156,
+     1609,
+     6720
+    ],
+    [
+     -8735,
+     26413,
+     2460,
+     8410
+    ],
+    [
+     -13864,
+     24706,
+     2830,
+     8170
+    ],
+    [
+     -19009,
+     22415,
+     2188,
+     7210
+    ],
+    [
+     -23789,
+     18991,
+     2876,
+     6830
+    ],
+    [
+     -27410,
+     14330,
+     2465,
+     6690
+    ],
+    [
+     -29775,
+     8876,
+     2828,
+     6690
+    ],
+    [
+     -30340,
+     2921,
+     2604,
+     7030
+    ],
+    [
+     -29673,
+     -2857,
+     2222,
+     6990
+    ],
+    [
+     -27868,
+     -8308,
+     2665,
+     7590
+    ],
+    [
+     -25133,
+     -13139,
+     1500,
+     8220
+    ],
+    [
+     -21797,
+     -17400,
+     3028,
+     7470
+    ],
+    [
+     -17625,
+     -20783,
+     1551,
+     6500
+    ],
+    [
+     -13693,
+     -24400,
+     1500,
+     7680
+    ],
+    [
+     -9115,
+     -27562,
+     1542,
+     8900
+    ],
+    [
+     -3755,
+     -29724,
+     1500,
+     9040
+    ],
+    [
+     2037,
+     -30662,
+     1500,
+     7920
+    ],
+    [
+     7860,
+     -29749,
+     2478,
+     7130
+    ],
+    [
+     13056,
+     -26888,
+     2630,
+     6150
+    ],
+    [
+     17658,
+     -23519,
+     2660,
+     6330
+    ],
+    [
+     21228,
+     -19181,
+     2970,
+     7050
+    ],
+    [
+     23555,
+     -14153,
+     3020,
+     7750
+    ],
+    [
+     24883,
+     -9057,
+     1500,
+     8438
+    ],
+    [
+     25174,
+     9163,
+     2550,
+     7650
+    ]
+   ],
+   "name": "Rim crown",
+   "spline": true
+  },
+  {
+   "kind": "massif",
+   "x_dm": 20809,
+   "y_dm": 26635,
+   "across_dm": 7800,
+   "along_dm": 15000,
+   "axis_mdeg": 148000,
+   "h_cm": 8400,
+   "name": "Rim summit 1"
+  },
+  {
+   "kind": "massif",
+   "x_dm": -23093,
+   "y_dm": 26566,
+   "across_dm": 9600,
+   "along_dm": 11800,
+   "axis_mdeg": 213000,
+   "h_cm": 8600,
+   "name": "Rim summit 2"
+  },
+  {
+   "kind": "massif",
+   "x_dm": -26698,
+   "y_dm": -19397,
+   "across_dm": 7000,
+   "along_dm": 17600,
+   "axis_mdeg": 310000,
+   "h_cm": 8800,
+   "name": "Rim summit 3"
+  },
+  {
+   "kind": "massif",
+   "x_dm": 11265,
+   "y_dm": -32715,
+   "across_dm": 8800,
+   "along_dm": 13200,
+   "axis_mdeg": 374000,
+   "h_cm": 8200,
+   "name": "Rim summit 4"
+  },
+  {
+   "kind": "range",
+   "rugged_pm": 300,
+   "pts": [
+    [
+     13094,
+     14042,
+     2200,
+     600
+    ],
+    [
+     16129,
+     21403,
+     2200,
+     1500
+    ]
+   ],
+   "name": "Rim rib 1"
+  },
+  {
+   "kind": "range",
+   "rugged_pm": 300,
+   "pts": [
+    [
+     -4742,
+     19018,
+     2700,
+     700
+    ],
+    [
+     -4099,
+     25877,
+     2700,
+     1300
+    ]
+   ],
+   "name": "Rim rib 2"
+  },
+  {
+   "kind": "range",
+   "rugged_pm": 300,
+   "pts": [
+    [
+     -18070,
+     -5871,
+     1900,
+     600
+    ],
+    [
+     -25219,
+     -10189,
+     1900,
+     1400
+    ]
+   ],
+   "name": "Rim rib 3"
+  },
+  {
+   "kind": "range",
+   "rugged_pm": 300,
+   "pts": [
+    [
+     -691,
+     -19788,
+     2400,
+     800
+    ],
+    [
+     -4036,
+     -25482,
+     2400,
+     1200
+    ]
+   ],
+   "name": "Rim rib 4"
   },
   {
    "kind": "channel",
    "pts": [
     [
-     113000,
-     30000,
-     900,
-     20500
+     28600,
+     400,
+     1200,
+     10000
     ],
     [
-     133000,
-     29000,
-     900,
-     20500
+     32000,
+     400,
+     1500,
+     10400
+    ],
+    [
+     36000,
+     400,
+     1900,
+     10800
+    ],
+    [
+     40000,
+     400,
+     2400,
+     11200
     ]
    ],
-   "wall_dm": 4000,
-   "name": "Notch 1"
-  },
-  {
-   "kind": "channel",
-   "pts": [
-    [
-     -33000,
-     85000,
-     900,
-     19000
-    ],
-    [
-     -47000,
-     101000,
-     900,
-     19000
-    ]
-   ],
-   "wall_dm": 4000,
-   "name": "Notch 2"
-  },
-  {
-   "kind": "channel",
-   "pts": [
-    [
-     23660,
-     -33377,
-     500,
-     12609
-    ],
-    [
-     23346,
-     -42371,
-     500,
-     12509
-    ],
-    [
-     23325,
-     -42971,
-     500,
-     12792
-    ],
-    [
-     23304,
-     -43570,
-     500,
-     13148
-    ],
-    [
-     23283,
-     -44170,
-     500,
-     13582
-    ],
-    [
-     23262,
-     -44770,
-     500,
-     14079
-    ],
-    [
-     23241,
-     -45369,
-     500,
-     14641
-    ],
-    [
-     23220,
-     -45969,
-     500,
-     15267
-    ],
-    [
-     23199,
-     -46569,
-     500,
-     15933
-    ],
-    [
-     23178,
-     -47168,
-     500,
-     16600
-    ],
-    [
-     23157,
-     -47768,
-     500,
-     17266
-    ],
-    [
-     23136,
-     -48367,
-     500,
-     17932
-    ],
-    [
-     23115,
-     -48967,
-     500,
-     18599
-    ],
-    [
-     23094,
-     -49567,
-     500,
-     19265
-    ],
-    [
-     23074,
-     -50166,
-     500,
-     19928
-    ],
-    [
-     23053,
-     -50766,
-     500,
-     20568
-    ],
-    [
-     23032,
-     -51366,
-     500,
-     21207
-    ],
-    [
-     23011,
-     -51965,
-     500,
-     21814
-    ],
-    [
-     22990,
-     -52565,
-     500,
-     22377
-    ],
-    [
-     22969,
-     -53165,
-     500,
-     22956
-    ],
-    [
-     22948,
-     -53764,
-     500,
-     23530
-    ],
-    [
-     22927,
-     -54364,
-     500,
-     24078
-    ],
-    [
-     22906,
-     -54963,
-     500,
-     24588
-    ],
-    [
-     22885,
-     -55563,
-     500,
-     25049
-    ],
-    [
-     22864,
-     -56163,
-     500,
-     25437
-    ],
-    [
-     22843,
-     -56762,
-     500,
-     25723
-    ],
-    [
-     22822,
-     -57362,
-     500,
-     25960
-    ],
-    [
-     22801,
-     -57962,
-     500,
-     26121
-    ],
-    [
-     22780,
-     -58561,
-     500,
-     26121
-    ],
-    [
-     22759,
-     -59161,
-     500,
-     26121
-    ],
-    [
-     22739,
-     -59761,
-     500,
-     26121
-    ],
-    [
-     22718,
-     -60360,
-     500,
-     26121
-    ],
-    [
-     22697,
-     -60960,
-     500,
-     26121
-    ],
-    [
-     22676,
-     -61559,
-     500,
-     26121
-    ],
-    [
-     22655,
-     -62159,
-     500,
-     26121
-    ],
-    [
-     22634,
-     -62759,
-     500,
-     26121
-    ],
-    [
-     22613,
-     -63358,
-     500,
-     26121
-    ],
-    [
-     22592,
-     -63958,
-     500,
-     26121
-    ],
-    [
-     22571,
-     -64558,
-     500,
-     26121
-    ],
-    [
-     22550,
-     -65157,
-     500,
-     26121
-    ],
-    [
-     22529,
-     -65757,
-     500,
-     26605
-    ],
-    [
-     22508,
-     -66357,
-     500,
-     27271
-    ],
-    [
-     22487,
-     -66956,
-     500,
-     27938
-    ],
-    [
-     22466,
-     -67556,
-     500,
-     28604
-    ],
-    [
-     22445,
-     -68155,
-     500,
-     29270
-    ],
-    [
-     22424,
-     -68755,
-     500,
-     29937
-    ],
-    [
-     22403,
-     -69355,
-     500,
-     30603
-    ],
-    [
-     22383,
-     -69954,
-     500,
-     31269
-    ],
-    [
-     22362,
-     -70554,
-     500,
-     31936
-    ],
-    [
-     22341,
-     -71154,
-     500,
-     32602
-    ],
-    [
-     22320,
-     -71753,
-     500,
-     33269
-    ],
-    [
-     22299,
-     -72353,
-     500,
-     33935
-    ],
-    [
-     22278,
-     -72952,
-     500,
-     34343
-    ],
-    [
-     22257,
-     -73552,
-     500,
-     35009
-    ],
-    [
-     22236,
-     -74152,
-     500,
-     35675
-    ]
-   ],
-   "wall_dm": 1400,
-   "name": "Climbing line north"
-  },
-  {
-   "kind": "channel",
-   "pts": [
-    [
-     83822,
-     -3267,
-     500,
-     11825
-    ],
-    [
-     92734,
-     -4519,
-     500,
-     11725
-    ],
-    [
-     93328,
-     -4603,
-     500,
-     12370
-    ],
-    [
-     93923,
-     -4686,
-     500,
-     13036
-    ],
-    [
-     94517,
-     -4770,
-     500,
-     13703
-    ],
-    [
-     95111,
-     -4853,
-     500,
-     14369
-    ],
-    [
-     95705,
-     -4937,
-     500,
-     15035
-    ],
-    [
-     96299,
-     -5020,
-     500,
-     15702
-    ],
-    [
-     96893,
-     -5104,
-     500,
-     16368
-    ],
-    [
-     97488,
-     -5187,
-     500,
-     17034
-    ],
-    [
-     98082,
-     -5271,
-     500,
-     17701
-    ],
-    [
-     98676,
-     -5354,
-     500,
-     18367
-    ],
-    [
-     99270,
-     -5438,
-     500,
-     19033
-    ],
-    [
-     99864,
-     -5521,
-     500,
-     19700
-    ],
-    [
-     100458,
-     -5605,
-     500,
-     20366
-    ],
-    [
-     101053,
-     -5688,
-     500,
-     21033
-    ],
-    [
-     101647,
-     -5772,
-     500,
-     21699
-    ],
-    [
-     102241,
-     -5856,
-     500,
-     22365
-    ],
-    [
-     102835,
-     -5939,
-     500,
-     23032
-    ],
-    [
-     103429,
-     -6023,
-     500,
-     23698
-    ],
-    [
-     104023,
-     -6106,
-     500,
-     24364
-    ],
-    [
-     104618,
-     -6190,
-     500,
-     25031
-    ],
-    [
-     105212,
-     -6273,
-     500,
-     25697
-    ],
-    [
-     105806,
-     -6357,
-     500,
-     26146
-    ],
-    [
-     106400,
-     -6440,
-     500,
-     26172
-    ],
-    [
-     106994,
-     -6524,
-     500,
-     26172
-    ],
-    [
-     107588,
-     -6607,
-     500,
-     26172
-    ],
-    [
-     108183,
-     -6691,
-     500,
-     26177
-    ],
-    [
-     108777,
-     -6774,
-     500,
-     26186
-    ],
-    [
-     109371,
-     -6858,
-     500,
-     26195
-    ],
-    [
-     109965,
-     -6941,
-     500,
-     26207
-    ],
-    [
-     110559,
-     -7025,
-     500,
-     26222
-    ],
-    [
-     111153,
-     -7108,
-     500,
-     26237
-    ],
-    [
-     111747,
-     -7192,
-     500,
-     26250
-    ],
-    [
-     112342,
-     -7275,
-     500,
-     26671
-    ],
-    [
-     112936,
-     -7359,
-     500,
-     27338
-    ],
-    [
-     113530,
-     -7442,
-     500,
-     28004
-    ],
-    [
-     114124,
-     -7526,
-     500,
-     28671
-    ],
-    [
-     114718,
-     -7609,
-     500,
-     29337
-    ],
-    [
-     115312,
-     -7693,
-     500,
-     30003
-    ],
-    [
-     115907,
-     -7776,
-     500,
-     30670
-    ],
-    [
-     116501,
-     -7860,
-     500,
-     30986
-    ],
-    [
-     117095,
-     -7943,
-     500,
-     31315
-    ],
-    [
-     117689,
-     -8027,
-     500,
-     31982
-    ],
-    [
-     118283,
-     -8110,
-     500,
-     32648
-    ]
-   ],
-   "wall_dm": 1400,
-   "name": "Climbing line east"
-  },
-  {
-   "kind": "channel",
-   "pts": [
-    [
-     19983,
-     52737,
-     500,
-     11127
-    ],
-    [
-     19042,
-     61688,
-     500,
-     11027
-    ],
-    [
-     18979,
-     62284,
-     500,
-     11404
-    ],
-    [
-     18916,
-     62881,
-     500,
-     11824
-    ],
-    [
-     18854,
-     63478,
-     500,
-     12300
-    ],
-    [
-     18791,
-     64075,
-     500,
-     12826
-    ],
-    [
-     18728,
-     64671,
-     500,
-     13395
-    ],
-    [
-     18666,
-     65268,
-     500,
-     14005
-    ],
-    [
-     18603,
-     65865,
-     500,
-     14656
-    ],
-    [
-     18540,
-     66461,
-     500,
-     15322
-    ],
-    [
-     18477,
-     67058,
-     500,
-     15988
-    ],
-    [
-     18415,
-     67655,
-     500,
-     16655
-    ],
-    [
-     18352,
-     68252,
-     500,
-     17321
-    ],
-    [
-     18289,
-     68848,
-     500,
-     17987
-    ],
-    [
-     18227,
-     69445,
-     500,
-     18654
-    ],
-    [
-     18164,
-     70042,
-     500,
-     19320
-    ],
-    [
-     18101,
-     70638,
-     500,
-     19986
-    ],
-    [
-     18038,
-     71235,
-     500,
-     20653
-    ],
-    [
-     17976,
-     71832,
-     500,
-     21319
-    ],
-    [
-     17913,
-     72429,
-     500,
-     21986
-    ],
-    [
-     17850,
-     73025,
-     500,
-     22652
-    ],
-    [
-     17788,
-     73622,
-     500,
-     23318
-    ],
-    [
-     17725,
-     74219,
-     500,
-     23985
-    ],
-    [
-     17662,
-     74815,
-     500,
-     24651
-    ],
-    [
-     17599,
-     75412,
-     500,
-     25317
-    ],
-    [
-     17537,
-     76009,
-     500,
-     25982
-    ],
-    [
-     17474,
-     76606,
-     500,
-     26186
-    ],
-    [
-     17411,
-     77202,
-     500,
-     26186
-    ],
-    [
-     17349,
-     77799,
-     500,
-     26192
-    ],
-    [
-     17286,
-     78396,
-     500,
-     26194
-    ],
-    [
-     17223,
-     78992,
-     500,
-     26194
-    ],
-    [
-     17160,
-     79589,
-     500,
-     26196
-    ],
-    [
-     17098,
-     80186,
-     500,
-     26196
-    ],
-    [
-     17035,
-     80783,
-     500,
-     26200
-    ],
-    [
-     16972,
-     81379,
-     500,
-     26218
-    ],
-    [
-     16909,
-     81976,
-     500,
-     26236
-    ],
-    [
-     16847,
-     82573,
-     500,
-     26257
-    ],
-    [
-     16784,
-     83169,
-     500,
-     26277
-    ],
-    [
-     16721,
-     83766,
-     500,
-     26598
-    ],
-    [
-     16659,
-     84363,
-     500,
-     27264
-    ],
-    [
-     16596,
-     84960,
-     500,
-     27930
-    ],
-    [
-     16533,
-     85556,
-     500,
-     28597
-    ],
-    [
-     16470,
-     86153,
-     500,
-     29263
-    ],
-    [
-     16408,
-     86750,
-     500,
-     29930
-    ],
-    [
-     16345,
-     87346,
-     500,
-     30596
-    ],
-    [
-     16282,
-     87943,
-     500,
-     31262
-    ],
-    [
-     16220,
-     88540,
-     500,
-     31929
-    ],
-    [
-     16157,
-     89137,
-     500,
-     32595
-    ]
-   ],
-   "wall_dm": 1400,
-   "name": "Climbing line south"
+   "wall_dm": 4500,
+   "name": "Breach 1",
+   "spline": true
   },
   {
    "kind": "plateau",
@@ -1642,7 +1926,7 @@
   "res": 128,
   "climate_bias": "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==",
   "canopy": "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==",
-  "erosion": "QEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAACAgICAgICAgICAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAACAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAACAgICAgIAAAAAAAAAAAAAAgICAgIAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAgICAgICAgICAgICAgAAAAAAAAAAAgIAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAACAgICAgIAAAAAAAAAAAICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAgICAgAAAAAAAAAAAAAAAAAAAgIAAAAAAAAAAAAAAAAAAAACAgICAgAAAAAAAAAAAgICAgICAgICAgICAgICAgIAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgIAAAAAAAAAAgICAgICAgICAgICAgICAgAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAACAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgAAAAAAAAACAgICAAAAAAAAAgICAgICAgICAgICAgICAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAIAAAAAAAAAAAAAAAICAgICAgAAAAAAAAACAgICAgICAAAAAAAAAAAAAAAAAAICAAAAAAAAAgICAgICAgICAgICAgIAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAACAAAAAAAAAAAAAAEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgAAAAAAAAICAgICAgICAgICAgAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAgICAgACAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAgIAAAAAAAAAAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgIAAAAAAAICAgICAgICAgICAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQECAgAAAAICAgICAgICAgICAgICAgICAgICAgIAAAAAAAICAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAACAgIAAAAAAgICAgICAgICAgIAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAgIAAAAAAgICAgICAgICAgICAgICAgICAgICAAAAAAACAgAAAAAAAAEBAQEBAQECgoKCgoKBAQEBAQAAAAAAAAAAAAAAAAEBAQEBAQEBAQAAAAAAAAACAgIAAAAAAgICAgICAgICAgAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQECAAAAAAAAAgICAgICAgICAgICAgICAgICAgIAAAAAAgICAAAAAAABAQEBAQKCgoKCgoKCgoKCgoEBAAAAAQAAAAAAAQEBAQEBAQEBAQEBAQEAAAAAAAACAgIAAAAAAgICAgICAgICAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAgAAAAAAAAACAgICAgICAgICAgICAgICAgICAgAAAAICAgAAAAABAQEBAQKCgoKCgoKCgoKCgoKCgoKAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAACAgAAAAAAAgICAgICAgIAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgIAAAAAAgICAAAAAAEBAQKCgoKCgoKCgoKCgoKCgoKCgoAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAACAgAAAAACAgICAgICAgAAAAAAAAABAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgAAAAICAgAAAAABAQECgoKCgoKCgoKCgoKCgoKCgoKCgAACgQEBAQEBAQEBAAAAAQEBAQEBAQEBAQEAAAAAAAACAgAAAAACAgICAgICAAAAAAAAAAEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAAAAAgICAAAAAAEBAoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgQEBAQEBAQAAAAABAQEBAQEBAQEBAQEAAAAAAAICAAAAAAICAgICAgIAAAAAAAAAAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgAAAAACAgAAAAAAAQKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgQEBAQEAAAAAAAEBAQEBAQEBAQEBAQEAAAAAAgIAAAAAAgICAgICAgAAAAAAAAABAQEBAQEBAQEBAQEAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAAAAAAICAAAAAAECgoKCgoKCgoKCgAAAAAAAAAACgoKCgoKCgoKCgQEBAQAAAAABAQEBAQEBAQEBAQEBAQAAAAAAAgIAAAACAgICAgICAAAAAAAAAAEBAQEBAQEBAQEBAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgIAAAAAAgIAAAAAAQKCgoKCgoKAAAAAAAAAAAAAAAAAAoKCgoKCgoKBAQEAAAAAAQEBAQEBAQEBAQEBAQEBAAAAAAACAgAAAAICAgICAgIAAAAAAAAAAQEBAQEBAQEBAQEAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgAAAAACAgAAAAACgoKCgoKCgoAAAAAAAAAAAAAAAAAAAoKCgoKCgoKAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAAAAAAICAAAAAgICAgICAgAAAAAAAAABAQEBAQEBAQEBAQAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAICAAAAAAKCgoKCgoKAAAAAAAAAAAAAAAAAAAAAAoKCgoKCgAAAAAABAQEBAQEBAQEBAQEBAQEBAQEAAAAAAgIAAAACAgICAgICAAAAAAAAAAEBAQEBAQEBAQEAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAgIAAAAAAoKCgoKCgAAAAAAAAAAAAAAAAAAAAAAAAoKCgoAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAACAgAAAAICAgICAgIAAAAAAAAAAQEBAQEBAQEBAQAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAACAgAAAAACgoKCgoAAAAAAAAAAAAAAAAAAAAAAAAACgoKCgAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAICAAAAAAACAgICAgAAAAAAAAABAQEBAQEBAQEBAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAICAAAAAAKCgoKCgAAAAAAAAAAAAAAAAAAAAAAAAAACgoAAAAABAQEBAQEBAQEBAQEBAQABAQEBAQEAAAAAAAAAAAAAAAACAgICAAAAAAAAAAEBAQEBAQEBAQEAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAgIAAAAAAoKCgoKAAAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAoKBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgIAAAAAAAAAAQEBAQEBAQEBAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAACAgIAAAACgoKCgoAAAAAAAAAAAAAAAAAAAAAAAAAAAoAAAAKCgoEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgAAAAAAAAABAQEBAQEBAQEAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAACAgAAAAKCgoKCgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgoKCgQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAgIAAAACAgICAgICAAAAAAAAAAEBAQEBAQEBAQAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAICAAAAAAKCgoKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgoKBAQEBAQEBAQEBAAAAAAAAAAABAAAAAAICAAAAAAICAgICAgIAAAAAAAAAAQEBAQEBAQEBAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAICAAAAAoKCgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCgoEBAQEBAQEBAQEAAAAAAAAAAQAAAAAAAgIAAAAAAgICAgICAgAAAAAAAAABAQEBAQEBAQEAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAgIAAAACgoKCgAAAAAAAAAAAAAAAAAAAAAAAAAACgAAAAoKCgQEBAQEBAQEBAQEAAAAAAAABAAAAAAACAgAAAAACAgICAgICAAAAAAAAAAEBAQEBAQEBAQAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAACAgAAAAAAAoKAAAAAAAAAAAAAAAAAAAAAAAAAAAKCgAACgoEBAQEBAQEBAQEBAQEAAAAAAQAAAAAAAgIAAAAAAgICAgICAgIAAAAAAAAAAQEBAQEBAQEBAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAACAgAAAAACgoKAAAAAAAAAAAAAAAAAAAAAAAACgoKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAAAAAAACAgAAAAACAgICAgICAgAAAAAAAAABAQEBAQEBAQEAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAICAAAAAAACgoAAAAAAAAAAAAAAAAACgAAAAAKCgoKCgoKBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAICAgICAgICAAAAAAAAAAEBAQEBAQEBAQAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAIAAAAAAAKCgoAAAAAAAAAAAAAAAoAAAAKCgoKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAICAgICAgIAAAAAAAAAAQEBAQEBAQEBAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAgIAAAAAAoKCgoAAAoAAAAAAAAAAAAAAAoKCgoKCgoKBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAgICAgICAgAAAAAAAAABAQEBAQEBAQEAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAACAgAAAAACgoKCgAAAAAAAAAAAAAAAAoKCgoKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAACAAAAAAACAgICAgICAAAAAAAAAAEBAQEBAQEBAQAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAICAAAAAAKCgoKCgAAAAAAAAAAAAoKCgoKCgoKCgoKBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAgAAAAAAAoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAACAAAAAAACgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAIAAAAAAQKCgoKCgoKCgoKCgoKCgoKCgoKCgoKBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAgAAAAABAQKCgoKCgoKCgoKCgoKCgoKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAACAAAAAAEBAQECgoKCgoKCgoKCgoKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAICAAAAAAAAAAEBAQEBAQEBAQEAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAIAAAAAAQEBAQEBAoKCgoKCgoKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAACAgICAgIAAAAAAAAAAQEBAQEBAQEBAQEAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAgAAAAAAAQEBAQEBAQECgoKCgoKBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAgICAgICAgAAAAAAAAABAQEBAQEBAQEBAQAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAACAgAAAAACAgICAgICAAAAAAAAAAEBAQEBAQEBAQEBAQAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAIAAAAAAgICAgICAgIAAAAAAAAAAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAIAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAACAgAAAAICAgICAgICAgAAAAAAAAABAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAICAAAAAgICAgICAgICAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAACAgAAAAICAgICAgICAgIAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgAAAAACAAAAAAAAAAEBAQEBAQEBAQEBAQEBAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAICAAAAAgICAgICAgICAgAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAAAAAAICAAAAAAAAAAABAQEBAQEBAQEBAQAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAACAgAAAAACAgICAgICAgICAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAAAAAAICAAAAAAAAAAABAQEBAQEBAQEBAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQEAAAAAAAAAAgICAAAAAgICAgICAgICAgIAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAAAAAgICAAAAAAAAAAAAAQEBAQEBAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAAAAAAAAAAACAgIAAAACAgICAgICAgICAgAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAAAAAgICAgICAgICAgICAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAgICAgIAAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgAAAAICAgICAgICAgICAgIAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAgICAgAAAAAAAAAAAAAAAAAAAAACAgICAAAAAAAAAAAAAAAAAAAAAAAAAAICAgAAAAAAAgICAgICAgICAgICAgAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAICAgICAAAAAAAAAAAAAAAAAAICAgICAAAAAAAAAAAAAAAAAAAAAAACAgIAAAAAAAICAgICAgICAgICAgICAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAACAgICAgICAgIAAAICAAAAAgICAgICAgICAAAAAAAAAAAAAAICAgIAAAAAAAACAgICAgICAgICAgICAgAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAACAgAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAAAAAAAAAAAAAgICAgICAgICAgICAgICAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgIAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAgICAgICAgAAAAAAAAAAAAAAAAACAgIAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAACAgICAgICAgICAgIAAAICAAAAAgICAgICAgAAAAACAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAgICAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgIAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgICAgICAgICAgICAgICAgAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgIAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAACAgICAgIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAICAgICAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAgICAgIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAACAAICAgICAgICAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAICAgICAgICAgEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAACAAACAgAAAAACAgICAgICAgIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQA==",
-  "protect": "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////////////////////////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/gICAgICA/////////////////////////////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////+A//////////////////////////////////////////////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////////////////////////////////////////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////////////////////////////////////////////////////////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////////////////////////////////////////////////////////////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////////////////////////////////////////////////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////+AgICAgICAgICA//+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////////+AgICAgID//4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////////////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////+AgICAgID/////////////gICAgID///////////////////+AgICAgICAgICAgICAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////////gICAgICAgICAgICAgP//////////gID/////////////////////////gICAgICAgICAgICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////+AgICAgID//////////4CAgICA/////////////////////////////////////4CAgICAgICAgICAgICAgICA/////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////gICAgP//////////////////gID///////////////////+AgICAgP//////////gICAgICAgICAgICAgICAgID/////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////4CAgP//////////////////////////////////////gICAgICAgICAgID/////////gICAgICAgICAgICAgICAgP////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////+AgID/////////////////////////////gICAgICAgICAgP////////+AgICA////////gICAgICAgICAgICAgICA/////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////4D//////////////4CAgICAgP////////+AgICAgICA/////////////////4CA////////gICAgICAgICAgICAgID/////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////+A/////////////4CAgICAgICAgP////////////////////////////////////+AgP///////4CAgICAgICAgICAgP////////+AgICAgICAgICAgICAgICAgICAgICAgP+AgICAgICAgICAgICAgICAgICAgICAgP//////gID/////////gICAgICAgICAgICAgP////////////////////////////////////+AgID//////4CAgICAgICAgICA/////////4CAgICAgICAgICAgICAgICAgICAgP///4CAgICAgICAgICAgICAgICAgICAgID//////4CA////////gICAgICAgICAgICAgICAgID/////////////////////gID///////////+AgID/////gICAgICAgICAgID/////////gICAgICAgICAgICAgICAgICAgID/////gICAgICAgICAgICAgICAgICAgICA//////+AgP///////4CAgICAgICAgICAgICAgICAgP///////////////4CAgICAgICAgP////////+AgID/////gICAgICAgICAgP////////+AgICAgICAgICAgICAgICAgICA////////gICAgICAgICAgICAgICAgICAgID/////gICA//////+AgICAgICAgICAgICAgICAgICA////gP//////gICAgICAgICAgICAgID///////+AgID/////gICAgICAgICA/////////4CAgICAgICAgICAgICAgICAgP////////+AgICAgICAgICAgICAgICAgICAgP///4CAgP////+AgICAgICAgICAgICAgICAgICAgID///+AgICAgICAgICAgICAgICAgICAgID///////+AgP//////gICAgICAgID/////////gICAgICAgICAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgID/////gICA/////4CAgICAgICAgICAgICAgICAgICAgP///4CAgICAgICAgICAgICAgICAgICAgID///////+AgP////+AgICAgICAgP////////+AgICAgICAgICAgICAgID///////////+AgICAgICAgICAgICAgICAgICAgP///4CAgP////+AgICAgICAgICAgICAgICAgICAgICA//+AgICAgICAgICA////gICAgICAgICAgID///////+AgP////+AgICAgICA/////////4CAgICAgICAgICAgICA/////////////4CAgICAgICAgICAgICAgICAgICA////gICA/////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////+AgICAgICAgICAgID//////4CA/////4CAgICAgID/////////gICAgICAgICAgICAgP////////////+AgICAgICAgICAgICAgICAgICAgP////+AgP//////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////4CAgICAgICAgICAgID/////gID/////gICAgICAgP////////+AgICAgICAgICAgID/////////////gICAgICAgICAgICAgICAgICAgICA/////4CA/////4CAgICAgICAgICA//////////+AgICAgICAgICAgICAgP////+AgICAgICAgICAgICAgP//////gID///+AgICAgICA/////////4CAgICAgICAgICA/////////////4CAgICAgICAgICAgICAgICAgICAgID/////gID/////gICAgICAgID/////////////////gICAgICAgICAgID/////gICAgICAgICAgICAgICA//////+AgP///4CAgICAgID/////////gICAgICAgICAgID///////////+AgICAgICAgICAgICAgICAgICAgICAgP////+AgP////+AgICAgICAgP//////////////////gICAgICAgID//////4CAgICAgICAgICAgICAgICA/////4CA////gICAgICAgP////////+AgICAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICA/////4CA/////4CAgICAgID/////////////////////gICAgICA//////+AgICAgICAgICAgICAgICAgID/////gID///+AgICAgICA/////////4CAgICAgICAgID//////////4CAgICAgICAgICAgICAgICAgICAgICAgID/////gID/////gICAgICA////////////////////////gICAgP//////gICAgICAgICAgICAgICAgICAgP////+AgP///4CAgICAgID/////////gICAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgP////+AgP////+AgICAgP////////////////////////+AgICA/////4CAgICAgICAgICAgICAgICAgICA/////4CA//////+AgICAgP////////+AgICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICA/////4CA/////4CAgICA//////////////////////////+AgP////+AgICAgICAgICAgICAgP+AgICAgID///////////////+AgICA/////////4CAgICAgICAgID/////////gICAgICAgICAgICAgICAgICAgICAgICAgICA////gID/////gICAgID//////////////////////////4D/////gICAgICAgICAgICAgP//////////////////////////gICAgID/////////gICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgID///+AgID///+AgICAgP//////////////////////////gP///4CAgICAgICAgICAgID/////////////////////////gICAgICAgP////////+AgICAgICAgID//////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgP////+AgP///4CAgICA//////////////////////////////+AgICAgICAgICAgICAgP//////////////////gID///+AgICAgICA/////////4CAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICA/////4CA/////4CAgID///////////////////////////////+AgICAgICAgICAgICA//////////+A/////4CA/////4CAgICAgID/////////gICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgID//////4CA////gICAgP///////////////////////////////4CAgICAgICAgICAgID/////////gP//////gID/////gICAgICAgP////////+AgICAgICAgID//////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgID/////gID///+AgICA//////////////////////////+A////gICAgICAgICAgICAgID///////+A//////+AgP////+AgICAgICA/////////4CAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgP////+AgP//////gID//////////////////////////4CA//+AgICAgICAgICAgICAgID/////gP//////gID/////gICAgICAgID/////////gICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICA//////+AgP////+AgID///////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICA//////+AgP////+AgICAgICAgP////////+AgICAgICAgID//////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgID//////4CA//////+AgP////////////////+A/////4CAgICAgICAgICAgICAgICAgICAgICAgID//////////////4CAgICAgICA/////////4CAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////4D//////4CAgP//////////////gP///4CAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////////4CAgICAgID/////////gICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////gID/////gICAgP//gP//////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////////gICAgICAgP////////+AgICAgICAgID//////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////+AgP////+AgICA////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////+A//////+AgICAgICA/////////4CAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////4CA/////4CAgICA////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////4D/////////////////////////gICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////gP//////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////4D///////////////////////+AgICAgICAgID//////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////+A//////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////gP///////////////////////4CAgICAgICAgID/////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////4D/////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////+A////////////////////////gICAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////gP////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////////////////////////+AgICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICA//////+A/////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////////////4CA/////////4CAgICAgICAgID///////////+AgICAgICAgICAgICAgICAgICAgICAgICAgID//////4D/////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////////+AgICAgID/////////gICAgICAgICAgID///////////+AgICAgICAgICAgICAgICAgICAgICAgICAgID/////gP//////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////////gICAgICAgP////////+AgICAgICAgICAgP////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgP////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////+AgP////+AgICAgICA/////////4CAgICAgICAgICAgP////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgP////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////4D/////gICAgICAgID/////////gICAgICAgICAgICAgP////////////+AgICAgICAgICAgICAgICAgICAgICAgICA/////4D//////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////+AgP///4CAgICAgICAgP////////+AgICAgICAgICAgICAgP///////////4CAgICAgICAgICAgICAgICAgICAgICAgID//////////////4CAgICAgICAgICAgICAgID//4CAgICAgICAgICAgICAgICAgICAgICAgP///////4CA////gICAgICAgICA/////////4CAgICAgICAgICAgICAgP///////////4CAgICAgICAgICAgICAgICAgICAgICAgID//////////////4CAgICAgICAgICAgICAgP//gICAgICAgICAgICAgICAgICAgICAgID///////+AgP///4CAgICAgICAgID/////////gICAgICAgICAgICAgICAgP///////////4CAgICAgICAgICAgICAgICAgICAgICAgP////+A/////////4CAgICAgICAgICAgICA//+AgICAgICAgICAgICAgICAgICAgICA/////////4CA////gICAgICAgICAgP////////+AgICAgICAgICAgICAgICAgP///////////4CAgICAgICAgICAgICAgICAgICAgICA/////4CA//////////+AgICAgICAgICAgP////+AgICAgICAgICAgICAgICAgICAgP////////+AgP////+AgICAgICAgICA/////////4CAgICAgICAgICAgICAgICA/////////////4CAgICAgICAgICAgICAgICAgICAgICA/////4CA//////////+AgICAgICAgICA////////////gICAgICAgICAgICAgID/////////gICA////gICAgICAgICAgID/////////gICAgICAgICAgICAgICAgICA////////////gICAgICAgICAgICAgICAgICAgICAgICA////gICA////////////gICAgICA//////////////////+AgICAgICAgICA//////////+AgID///+AgICAgICAgICAgP////////+AgICAgICAgICAgICAgICAgICA////////////gICAgICAgICAgICAgICAgICAgICAgID/////gICA////////////////////////////////////////////////////////////gICA////gICAgICAgICAgICA/////////4CAgICAgICAgICAgICAgICAgICAgICAgID/gICAgICAgICAgICAgICAgICAgICAgICAgID/////gICAgP///////////////////////////////////////////////////////4CAgP///4CAgICAgICAgICAgID/////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////gICAgP////////////////////+AgICA/////////////////////////4CAgP//////gICAgICAgICAgICAgP////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////4CAgICA/////////////////4CAgICA//////////////////////+AgID//////4CAgICAgICAgICAgICA/////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////+AgICAgICAgID//4CA////gICAgICAgICA/////////////4CAgID///////+AgICAgICAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////////////+AgP////////////////+AgICAgICAgICAgICA////////////gICAgICAgICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////+A//////////////////////////////////////+AgP///////////////////4CAgICAgICAgICAgICAgID//////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////4CAgP///////////////////////////////////////////////////////4CAgICAgICAgICAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////gICAgICAgP////////////////+AgID/////////////////////////gICAgICAgICAgICAgICAgICAgID//////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////////+AgICAgICAgICAgID//4CA////gICAgICAgP////+A////////////gICAgICAgICAgICAgICAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////////gICAgICAgICAgICAgICAgID//4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//+A/4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////+A//+AgP////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////////////////////////////////////////////////////////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////////////////////////////////////////////////////////////////////////////////gP////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////////////////////////////////////////////////////////////////////////////////+A/////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////////////////////////////////////////////////////////////////////////////////////gID/////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////////////////////////////////////////////////////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////////////////////////////////////////////////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////////////////////////////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////////////////////4D/////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=="
+  "erosion": "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoKCgoKCgoKCgoKCgoKCgoKCgoKCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoKCgoKCgAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCgoKBAQEBAQEBAQEBAQECgoKCgAAAAAAAAAAAAAAAAAAAAAACgoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAACgoKCgoKCgoKCgQEBAQEBAQEBAQEBAQECgoKCgoKCgoKAAAAAAAAAAAAAAAACgoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAoKCgoKCgoKCgoKCgoEBAQEBAQEBAQEBAQEBAQECgoKCgoKCgoKCgoAAAAAAAAAAAAACgoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAACgoKCgoKCgoKCgoKCgoKCgQEBAQEBAQEBAQEBAQEBAQKCgoKCgoKCgoKCgAAAAAAAAAAAAAKCgoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAoKCgoKCgoKCgoKCgoKCgoKBAQEBAQEBAQEBAQEBAQEBAQKCgoKCgoKCgoKCgAAAAAAAAAAAAAKCgoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAKCgoKCgoKCgoKCgoKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAoKCgoKCgoKCgoKCgAAAAAAAAAAAAoKCgoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgAAAAAAAAAAAAAACgoKCgoKCgoKCgoKCgoKCgoKBAQEBAQEBAQEBAQEBAQEBAQECgoKCgoKCgoKCgQKAAAAAAAAAAAACgoKCgoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoAAAAAAAAAAAAAAAoKCgoKCgoKCgoKCgoKCgoKCgoEBAQEBAQEBAQEBAQEBAQEBAQKCgoKCgoEBAQEBAQEAAAAAAAAAAAAAAoKCgoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAAKCgoKCgQKCgoKCgoKCgoKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQKCgQEBAQEBAQEBAQAAAAAAAAAAAAACgoKCgoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoAAAAAAAAAAAAACgoKCgQEBAQECgoKCgoKCgoKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAoEBAQEBAQEBAQEBAQAAAAAAAAAAAAACgoKCggICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAoKCgoKBAQEBAQEBAoKCgoKCgoKCgoKBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAKCgoKCggICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgoAAAAAAAAAAAAACgoKCgQEBAQEBAQECgoKCgoKCgoKCgoKCgoEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAKCgoKCggICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAoKCgoEBAQEBAQECgoKCgoKCgoKCgoKCgoKCgoKBAQEBAQEBAQEBAQKCgQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAKCgoKCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgoAAAAAAAAAAAAACgoKBAQEBAQECgoKCgoKCgoAAAAAAAAAAAoKCgoKCgQEBAQEBAQKCgoEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAoKCgoKCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAoKCgoEBAQEBAoKCgoKCgoAAAAAAAAAAAAAAAAKCgoKCgQEBAQEBAoKBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAoKCgoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgoAAAAAAAAAAAAACgoKCgQEBAQKCgoKCgoKAAAAAAAAAAAAAAAAAAAKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAACgoKCgoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAoKCgoKCgoECgoKCgoAAAoAAAAAAAAAAAAAAAAAAAAKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAACgoKCggICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoKAAAAAAAAAAAACgoKCgoKCgoKCgoKAAAAAAAAAAAAAAAAAAAAAAAAAAoKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAoAAAAAAAAAAAAKCgoKCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAAKCgoKCgoKCgoKCgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECgAAAAAAAAAAAAoKCgoKCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoKAAAAAAAAAAAACgoKCgoKCgoKCgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCgoKBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAoKCgAAAAAAAAAACgoKCgoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgoAAAAAAAAAAAAKCgoECgoKCgoKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCgoKBAQEBAQEBAQEBAoEBAQEBAQEBAQKCgoKCgAAAAAAAAoKCgoKCggICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoKCgAAAAAAAAAACgoKCgQECgoKCgAAAAAAAAAAAAAAAAAKCgoKAAAAAAAAAAAAAAoKCgoEBAQEBAQEBAQECgoEBAQEBAQKCgoKCgoKCgoKAAAACgoKCgoKBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgoKAAAAAAAAAAAKCgoKCgQKCgoKAAAAAAAAAAAACgoKAAAAAAoKCgAAAAAAAAAACgoKCgoEBAQEBAQEBAQEBAQEBAoKBAoKCgoKCgoKCgoAAAAACgoKCgoECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAoKCgoKBAoKCgAAAAAAAAAAAAAKAAAAAAAAAAAKAAAAAAAAAAAACgoKCgQEBAQEBAQEBAQEBAQKBAQKCgoKCgoKCgoKCgoAAAAKCgoKCgQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoKAAAAAAAAAAAACgoKCgoECgoKAAAAAAAAAAAACgAAAAAAAAAAAAAKAAAAAAAAAAAKCgoKBAQEBAQEBAQEBAQEBAQKBAoKCgoKCgoKCgoKCgoAAAAAAAoKBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgoAAAAAAAAAAAAKCgoKCgQKCgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoKCgoEBAQEBAQEBAQEBAQEBAQKBAoKCgoKCgoKCgoKCgAAAAAAAAoEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoKCgAAAAAAAAAAAAoKCgoKCgoKCgAAAAAAAAAACgAAAAAAAAAAAAAAAAAAAAAAAAAACgoKCgoEBAQEBAQEBAQEBAQEBAoECgoKCgoKCgoKCgoAAAAAAAAKCgQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgoKCgAAAAAAAAAKCgoKCgoKCgoKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCgoKCgQEBAQEBAQEBAQKCgQECgoKCgoKCgoKCgoKAAAAAAAAAAAKBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgoKAAAAAAAACgoKCgoKCgoKCgoAAAAAAAAACgAAAAAAAAAAAAAAAAAAAAAAAAAAAAoKCgoKBAQEBAQEBAQECgoKCgoEBAoKCgoKCgoKCgoAAAAAAAAAAAoEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoKCgoKCgAAAAoKCgoKCgoKCgoKAAAAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAAAACgoKCgoEBAQEBAQEBAQECgoKCgQKCgoKCgoKCgoKCgAAAAAAAAAACgQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgoKCgoKCgoKCgoKCgoKCgoKCgoAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCgoKCgQEBAQEBAQEBAQKCgoKCgoKCgoKCgoKCgoKAAAAAAAAAAAKBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgoKCgoKCgoKCgoKCgoKCgoKCgoKAAAAAAAACgoAAAAAAAAAAAAAAAAKAAAAAAAAAAoKCgoKBAQEBAQEBAQEBAQECgoEBAoKCgoKCgoKCgAAAAAAAAAAAAoEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoKCgoKCgoKCgoKCgoKCgoKCgoKCgoAAAAAAAAKCgAAAAAAAAAAAAAAAAAAAAAAAAAACgoKCgQEBAQEBAQEBAQEBAQEBAQECgoKCgoKCgoKCgAAAAAAAAAACgQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgoKCgoAAAoKCgoKCgoKCgoKCgoKCgAAAAAAAAoKCgAAAAAAAAAAAAAAAAAAAAAAAAAKCgoKBAQEBAQEBAQEBAQEBAQEBAQKCgoKCgoKCgoKAAAAAAAAAAAKBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgoAAAAAAAAKCgoKCgoKCgoKCgoKAAAAAAAACgoACgAAAAAAAAAACgAAAAAAAAAACgoKCgoEBAQEBAQEBAQEBAQEBAQEBAQKCgoKCgoKCgoAAAAAAAAAAAoEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoKAAAAAAAAAAAKCgoKCgoKCgoKCgAAAAAAAAAAAAAACgoAAAAACgoAAAAAAAAAAAAKCgoKCgQEBAQEBAQEBAQEBAQEBAQECgoKCgoKCgoKAAAAAAAAAAAACgQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgoAAAAAAAAAAAoKBAQEBAQEBAoKAAAAAAAAAAAAAAAAAAAKCgoKCgAAAAAAAAAAAAoKCgoEBAQEBAQEBAQEBAQEBAQEBAQEBAoKCgoKCgoAAAAAAAAAAAAKBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgAAAAAAAAAACgQEBAQEBAQECgoKCgAAAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAAACgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAoKCgoKCgAAAAAAAAAAAAoECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKAAAAAAAAAAAABAQEBAQEBAQECgoKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoKCgoEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAoKCgoKAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoAAAAAAAAAAAAEBAQEBAQEBAQKCgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQKBAoKCgoKAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgAAAAAAAAAAAAQEBAQEBAQEBAQKCgoKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoKCgoEBAQEBAQEBAQEBAQEBAQEBAQKCgoKBAQKCgoKCgAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgAAAAAAAAAABAQEBAQEBAQEBAQKCgoKAAAAAAAAAAAAAAAAAAAAAAAAAAAKCgoKBAQEBAQEBAQEBAQEBAQEBAQEBAoKCgoKCgQKAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKAAAAAAAAAAAEBAQEBAQEBAQEBAoKCgoKCgoAAAAAAAAKCgoKCgAAAAAKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAoKCgoAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoAAAAAAAAAAAAEBAQEBAQEBAQKCgoKCgoKCgoKCgoKCgoKCgoKCgAKCgoKCgoKBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoAAAAAAAAAAAAEBAQEBAQECgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgAAAAAAAAAAAAAEBAQECgoKCgoKCgQECgoKCgoKCgoKCgoKCgoKCgoKBAQECgoEBAQKCgoEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKAAAAAAAAAAAAAAQEBAoKCgoKBAQEBAQEBAoKCgoKCgoKCgoKCgoKBAQEBAQECgQEBAoKCgQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAACggICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKAAAAAAAAAAAAAAoKCgoKCgQEBAQEBAQEBAoKCgoKCgoKCgQEBAQEBAQEBAQEBAQECgoKBAQEBAQEBAQEBAAAAAAAAAAAAAAKCgoAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoAAAAAAAAAAAAAAAoKCgoKCgQEBAQEBAQECgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAoEBAQEBAQEBAQEBAAABAQEBAQKCgoKAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoAAAAAAAAAAAAAAAAKCgoKCgQEBAQEBAoKCgoEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECgAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgoAAAAAAAAAAAAAAAAKCgoEBAQEBAQKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgoAAAAAAAAAAAAAAAAKCgoEBAQEBAoKCgoEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgAAAAAAAAAAAAAAAAoKCgQEBAoKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECgoEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAAAAAoKCgoECgoKCgoEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQKCgoKBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAAAAAoKCgoKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQKCgoKCgoKBAQEBAQEBAQEBAAAAAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgoAAAAAAAAAAAAAAAoKCgoKCgoEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAoKCgoKCgoEBAQEBAQEBAQEAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgoAAAAAAAAAAAAAAAoKCgoKBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAoKCgoKCgoKCgoKCgAABAQEBAQEBAQAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAAAAAAKCgoKCgoKCgQEBAQEBAQEBAQEBAQEBAQEBAQKCgoKCgoKCgoKAAAAAAAEBAQEBAQEBAAAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAAAAAAKCgoKCgoKBAQEBAQEBAQEBAQEBAQEBAQEBAoKCgoKCgoKAAAAAAAAAAAABAQEBAQAAAAACggICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAAAAAAKCgoKCgoKBAQEBAQEBAQEBAQEBAQEBAoKCgoKCgoAAAAAAAAAAAAAAAAABAQEBAAAAAoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAAAAAAAAAoKCgoKCgQEBAQEBAQEBAQEBAQKCgoKCgoAAAAAAAAAAAAAAAAAAAAAAAAEBAoKCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAAAAAAAAAAKCgoKCgoEBAQEBAQEBAQKCgoKCgoAAAAAAAAAAAAAAAAAAAAAAAAAAAoKCggICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAAAAAAAAAAAAAAKCgoKBAQEBAoKCgoKCgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCgoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCgoKCgoACgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCgoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCgoKCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoAAAAAAAAAAAAAAAAAAAAAAAAAAAoKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoKCgoKCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoKCgoKCggICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgoKCgoKCggICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgoKCgoKCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKCgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgoKCgoKCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoKCgAAAAAAAAAAAAAAAAAAAAAAAAAACgoKCgoICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoKCgoKCgAACgAKAAAACgAKCgoKCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==",
+  "protect": "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////////////4D/////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////////////////////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////////////////////////////////////////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////////////////////////////////////////////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////////////////////////////////////////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////////////////////////////////////////////////////////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////////////////////////////////////////////////////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////////////////////////////////4CAgP//////////////////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////////////////////////4CAgICAgICAgICAgICAgICAgICA//////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////////////+AgICAgICAgICAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////gICAgICAgICAgICAgICAgP///////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////////////+AgICAgICAgICAgICAgID//////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////gICAgICAgICAgICAgP//gP///////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////+AgICAgICAgICAgID/////////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////4CAgICAgICAgICA/////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////+AgICAgICAgICAgP///////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////4CAgICAgICAgID//////////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////+AgICAgICAgICA/////////////////4CAgID/////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////4CAgICAgICAgID///////////+AgID/////gICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////gICAgICAgICA/////////////4D//////////4D///////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////+AgICAgICAgID///////////+A/////////////4D//////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////4CAgICAgICAgP//////////////////////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////gICAgICAgICA//////////+A//////////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////4CAgICAgICAgID//////////////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////+AgICAgICAgICAgP////////+A////////////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////gICAgICAgICAgID//////////4D///////////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////gP///////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////+AgP///////////////4D/////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////4CA//////////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//gICAgICAgICAgICAgICA////////gICA/////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////4CAgICAgICAgICAgID///////+AgP+A//////////+A//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////4CAgICAgICAgICA//////////////+AgP////+AgP///////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////gICAgICAgICAgID//////////////////4CAgICA////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////+AgICAgICAgICAgICA/////////////////4D///////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////+AgICAgICAgICAgID/////////////////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////4CAgICAgICAgICAgP///////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////gICAgICAgICAgICAgID/////////////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////+AgICAgICAgICAgICAgID//////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////4CAgICAgICAgICAgICAgICAgP///////4CAgICA/////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICA/4CAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////////////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////4CAgP///////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//+AgICAgICAgID/////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//+AgICAgICAgP///////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////4CAgICAgICA//////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID///////////+AgICAgP////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////////////////+AgICA////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgP///////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////////////4CAgICAgICAgICAgICAgICAgICAgP//////////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA/////////////////////////4CAgICAgICAgICAgICAgP///////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////////////////////4CAgICAgP+A/////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP///////////////////////////4CAgP///////////////////////////////4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP//////////////////////////gID/////////////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID/////////////////////////////////////////////////////gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////////////////////////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////////////////////////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgP////////////////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//////////////////////////+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA//+A/4D///+A/4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=="
  }
 }

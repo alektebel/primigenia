@@ -1,0 +1,50 @@
+{
+ "_what": "DERIVED by tools/island/caldera_build.mjs from caldera_params.json and caldera.gates.json. Azimuths are atan2(z - 50, x - 250) in degrees seen from the caldera centre (x east, z south).",
+ "caldera_centre": [
+  250,
+  50
+ ],
+ "crater": {
+  "centre": [
+   0,
+   0
+  ],
+  "gap_az_deg": 0,
+  "gap_half_deg": 15
+ },
+ "sectors": [
+  {
+   "name": "north",
+   "kind": "climb",
+   "az_deg": -92,
+   "half_deg": 6.5
+  },
+  {
+   "name": "east",
+   "kind": "climb",
+   "az_deg": -8,
+   "half_deg": 6.5
+  },
+  {
+   "name": "south",
+   "kind": "climb",
+   "az_deg": 96,
+   "half_deg": 6.5
+  },
+  {
+   "name": "west",
+   "kind": "hold",
+   "az_deg": 180,
+   "half_deg": 30
+  }
+ ],
+ "falls": {
+  "x": 1240,
+  "z": 320
+ },
+ "wall_band_deg": [
+  54,
+  57
+ ],
+ "hold_deg": 72
+}

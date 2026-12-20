@@ -1,0 +1,8 @@
+{
+ "seed": 1,
+ "warp_m": 40,
+ "thermal_iters": 16,
+ "talus_deg": 36,
+ "droplets": 120000,
+ "stream_iters": 0
+}
