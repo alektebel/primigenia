@@ -39,6 +39,7 @@ var pips_filled := 0
 var fight := false
 var hungry := false
 var seed_hover := false
+var hover_sign := ""                # ALPHA-6 (note 154338): the vitals line under the pointer ("" none); its name, numbers and one line of why are drawn beside it
 var menu_open := false
 var fade_all := 0.0                 # 1 = every sign hidden (the death fog), 0 = visible
 
@@ -174,6 +175,7 @@ func line_y(sign: String) -> float:
 func handle_input(e: InputEvent) -> bool:
 	if e is InputEventMouseMotion:
 		seed_hover = e.position.distance_to(seed_center()) <= Style.u(22.0)
+		hover_sign = sign_at(e.position)
 		return false
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed and e.position.distance_to(seed_center()) <= Style.u(22.0):
@@ -184,6 +186,36 @@ func handle_input(e: InputEvent) -> bool:
 			_press_consumed = false
 			return true
 	return false
+
+## Which vitals line is shown under `pos` ("" none). Only lines that are drawn count: stamina and run are hidden at full.
+func sign_at(pos: Vector2) -> String:
+	if fade_all >= 0.5 or menu_open:
+		return ""
+	var x0 := Style.u(LINE_X)
+	if pos.x < x0 - Style.u(18.0) or pos.x > x0 + Style.u(LINE_LEN) + Style.u(10.0):
+		return ""
+	var shown: Array = ["health", "hunger"]
+	if stamina_visible:
+		shown.append("stamina")
+	if run_visible:
+		shown.append("run")
+	for k in shown:
+		if absf(pos.y - line_y(k)) <= Style.u(6.0):
+			return k
+	return ""
+
+## The tooltip of a vitals line: [title with its numbers, one line of why]. Words only; the numbers are the same the line stands for.
+func tip_lines(sign: String) -> Array:
+	match sign:
+		"hunger":
+			return ["%s  %d / %d" % [Strings.t("vital_hunger"), food, food_max], Strings.t("vital_hunger_tip")]
+		"health":
+			return ["%s  %d / %d" % [Strings.t("vital_health"), ceili(hp), ceili(hp_max)], Strings.t("vital_health_tip")]
+		"stamina":
+			return ["%s  %d%%" % [Strings.t("vital_stamina"), roundi(stamina_frac * 100.0)], Strings.t("vital_stamina_tip")]
+		"run":
+			return ["%s  %d%%" % [Strings.t("vital_run"), roundi(run_frac * 100.0)], Strings.t("vital_run_tip")]
+	return []
 
 # --- per frame -----------------------------------------------------------------------------------------------------
 
@@ -202,6 +234,9 @@ func _process(dt: float) -> void:
 	if seed_hover or menu_open:
 		_bright["seed"] = 1.0
 		_act["seed"] = 0.0
+	if hover_sign != "" and not (hover_sign == "stamina" and not stamina_visible) and not (hover_sign == "run" and not run_visible):
+		_bright[hover_sign] = 1.0
+		_act[hover_sign] = 0.0
 	for k in _delta.keys():
 		_delta[k].t += dt / 0.8
 		if _delta[k].t >= 1.0:
@@ -230,6 +265,7 @@ func _draw() -> void:
 	_draw_seed()
 	_draw_lines()
 	_draw_dna()
+	_draw_tip()
 
 func _draw_seed() -> void:
 	var a := sign_alpha("seed")
@@ -329,3 +365,20 @@ func _draw_dna() -> void:
 		x += per_row * Style.u(13.0) + Style.u(6.0)
 	if _plus > 0:
 		Style.text(self, Style.font_sans(true), Vector2(x, c.y + Style.u(6.0)), "+%d" % _plus, Style.u(16.0), Color(Palette.COPPER, minf(_plus_t / 0.4, 1.0)))
+
+## The tooltip beside the hovered line: a dark plate, the title in bone, the reason in fog. No animation (it is read on a pointer move, A238 style).
+func _draw_tip() -> void:
+	if hover_sign == "" or menu_open:
+		return
+	var lines := tip_lines(hover_sign)
+	if lines.is_empty():
+		return
+	var fs := Style.u(15.0)
+	var f := Style.font_sans()
+	var w := maxf(Style.text_width(Style.font_sans(true), lines[0], fs), Style.text_width(f, lines[1], fs * 0.92)) + Style.u(20.0)
+	var h := Style.u(46.0)
+	var x := Style.u(LINE_X) + Style.u(LINE_LEN) + Style.u(18.0)
+	var y := line_y(hover_sign) - h + Style.u(14.0)
+	draw_rect(Rect2(x, y, w, h), Color(Palette.INK, 0.86))
+	Style.text(self, Style.font_sans(true), Vector2(x + Style.u(10.0), y + Style.u(19.0)), lines[0], fs, Palette.BONE)
+	Style.text(self, f, Vector2(x + Style.u(10.0), y + Style.u(37.0)), lines[1], fs * 0.92, Palette.FOG)

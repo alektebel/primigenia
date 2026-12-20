@@ -3,11 +3,13 @@ extends Node3D
 # FL2: the C nest state (state.nests, ids 3200+k) drives a bar above a living raider mound that drops with each bite, and the mound turns to
 # flat remains when it breaks (event 34, move 1). The grazers' nest and the home have no bar (hp 0 in C: never a target).
 const Generator := preload("res://game/island/flora_mesh.gd")
+const Strings := preload("res://ui/strings.gd")
 var reeds := {}
 var terrain_data
 var markers := {}
 var bars := {}            # kind -> MeshInstance3D (the hp bar fill)
 var broken := {}          # kind -> true once the remains mesh is shown
+var names := {}           # kind -> Label3D that says what the lump is (ALPHA-6, note 154955 "what is this?")
 const BAR_W := 2.4
 
 ## The bar model: fill 0..1 of a nest dictionary from the C state (hp / hp_max); 0 for a nest with no hp, and "show" only while it stands.
@@ -47,7 +49,7 @@ func apply_state(nests: Array) -> void:
 				reed.position = Vector3(float(n.food_x), terrain_data.ground(float(n.food_x), float(n.food_z)), float(n.food_z))
 				add_child(reed)
 				var label := Label3D.new()
-				label.text = "Egg · click to return" if str(n.kind) == "raider" else "Sap reeds · click to pick"
+				label.text = Strings.t("egg_label") if str(n.kind) == "raider" else Strings.t("reeds_label")
 				label.position.y = 2.5
 				label.font_size = 32
 				label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -63,6 +65,8 @@ func apply_state(nests: Array) -> void:
 			var bar: MeshInstance3D = bars[kind]
 			bar.visible = bool(model.show)
 			bar.scale.x = maxf(0.001, float(model.fill))
+		if names.has(kind):
+			names[kind].visible = bool(model.show)
 		if str(n.get("state", "alive")) == "broken" and not broken.has(kind):
 			broken[kind] = true
 			markers[kind].mesh = remains_geometry(kind)
@@ -117,3 +121,14 @@ func build(data, sites: Dictionary) -> void:
 			bar.visible = false
 			node.add_child(bar)
 			bars[kind] = bar
+			var name_label := Label3D.new()
+			name_label.name = "MoundName"
+			name_label.text = Strings.t("mound_name")
+			name_label.font_size = 48
+			name_label.pixel_size = 0.009     # about 0.4 m a line: readable from the path to the mound
+			name_label.outline_size = 10
+			name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			name_label.no_depth_test = true
+			name_label.position = Vector3(0, 3.9, 0)
+			node.add_child(name_label)
+			names[kind] = name_label
