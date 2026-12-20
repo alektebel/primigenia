@@ -655,11 +655,16 @@ func _loop_evolve() -> void:
 	editor.model.add_part("pua")
 	editor._nest_refresh()
 	await frames(3)
-	replay_segments.append({"inputs": game.stage.log_inputs.slice(replay_from).duplicate(true), "edit": JSON.stringify(editor._nest_doc())})
+	var edit_seg := {"inputs": game.stage.log_inputs.slice(replay_from).duplicate(true), "edit": JSON.stringify(editor._nest_doc())}
+	var count0 := int(state().get("ancestry", {}).get("count", 0))
 	editor.nest_evolve_button.pressed.emit()
 	if int(state().get("ancestry", {}).get("count", 0)) > 1:
 		loop_evolve = tick()
-	replay_from = 0
+	# QA-1: a refused edit changes nothing in the world and does not restart the input log, so it is not a replay segment (recording it replayed the inputs twice
+	# and read as a determinism failure in seed 42 nest_first, where the nest never broke and the edit was refused with -11).
+	if int(state().get("ancestry", {}).get("count", 0)) > count0:
+		replay_segments.append(edit_seg)
+		replay_from = 0
 	await frames(30)
 	check(_editor() == null, "spines accepted at nest")
 	check(loop_evolve >= 5400 and loop_evolve <= 7200, "FL5 evolution pacing 5400–7200 ticks")
