@@ -23,6 +23,7 @@ var _fut: Array = []
 var _depth := 0
 var _tx_start := ""
 var dirty := false
+var _chain_s := .8                    # the body's own segment length when the open edit began (ED-2: the chain invariant is relative to it)
 var selected_region := -1             # index into doc.regions (UI state, not in the history)
 
 const STARTER_SEEDS := {"e_first": "Starter E", "hatchling": "Hatchling", "a_grazer": "Starter A", "b_runner": "Starter B", "c_sprawler": "Starter C", "d_knuckle": "Starter D"}
@@ -84,6 +85,7 @@ func snapshot() -> String:
 func begin() -> void:
 	if _depth == 0:
 		_tx_start = snapshot()
+		_chain_s = chain_spacing(doc.get("nodes", []))
 	_depth += 1
 
 func end() -> void:
@@ -468,6 +470,79 @@ func _set_part_key(i: int, key: String, value) -> void:
 		p[key] = int(value) if key == "single" else str(value)
 
 # ---------------------------------------------------------------- spine
+## ED-2 chain invariant (numbers, enforced in `_close_chain`, called at the end of every spine edit):
+##   every segment between neighbouring vertebra centres is CHAIN_LO .. CHAIN_HI times the body's own segment length `s`
+##   (s = the median segment length of the chain), so no gap wider than 1.5 s, no doubled vertebrae closer than .5 s, at any length, thickness
+##   and bend, and the chain never folds back on itself (no inverted segment: neighbouring segments turn less than CHAIN_TURN_COS).
+## The drawn discs fill 90 % of the shorter neighbouring segment (creature_view_real `DISC_FILL`), so neighbours touch within 10 %.
+const CHAIN_LO := .5
+const CHAIN_ABS_MIN := .06             # the validator refuses neighbours closer than .05
+const CHAIN_HI := 1.5
+const CHAIN_TURN_COS := -.35          # cos of the largest turn between two neighbouring segments (about 110 degrees)
+
+static func chain_spacing(N: Array) -> float:
+	# the body's segment length: the median segment (a property of the chain itself, so the invariant needs no memory of earlier edits)
+	if N.size() < 2:
+		return .8
+	var L := []
+	for k in N.size() - 1:
+		L.append(Vector2(N[k + 1]["y"] - N[k]["y"], N[k + 1]["z"] - N[k]["z"]).length())
+	L.sort()
+	return maxf(float(L[L.size() / 2]), .05)
+
+## Violations of the invariant for a node list and its segment length s (`chain_spacing`, the median): [] when the chain is contiguous.
+static func chain_violations(N: Array, s: float) -> Array:
+	var out := []
+	for k in N.size() - 1:
+		var v := Vector2(N[k + 1]["y"] - N[k]["y"], N[k + 1]["z"] - N[k]["z"])
+		var d := v.length()
+		if d < CHAIN_LO * s - 1e-4:
+			out.append("segment %d too short (%.3f < %.3f)" % [k, d, CHAIN_LO * s])
+		elif d > CHAIN_HI * s + 1e-4:
+			out.append("segment %d too long (%.3f > %.3f)" % [k, d, CHAIN_HI * s])
+		if k > 0 and d > 1e-6:
+			var u := Vector2(N[k]["y"] - N[k - 1]["y"], N[k]["z"] - N[k - 1]["z"])
+			if u.length() > 1e-6 and u.normalized().dot(v / d) < CHAIN_TURN_COS - 1e-4:
+				out.append("segment %d folds back (turn cos %.2f)" % [k, u.normalized().dot(v / d)])
+	return out
+
+## Make the chain contiguous: a segment outside CHAIN_LO..CHAIN_HI of `s` is brought to the nearest bound by sliding everything behind it
+## along the segment (a rigid shift: the tail keeps its shape, parts hang on the spine by t and follow).
+func _close_chain(_s_unused := 0.0) -> void:
+	for pass_i in 8:                 # the median moves a little when a segment is brought in: repeat until the chain meets the invariant
+		_close_chain_pass(chain_spacing(doc["nodes"]))
+		if chain_violations(doc["nodes"], chain_spacing(doc["nodes"])).is_empty():
+			return
+
+func _close_chain_pass(s: float) -> void:
+	var N: Array = doc["nodes"]
+	for k in range(1, N.size()):
+		var a := Vector2(N[k - 1]["y"], N[k - 1]["z"])
+		var b := Vector2(N[k]["y"], N[k]["z"])
+		var v := b - a
+		var d := v.length()
+		var dir := v / d if d > 1e-6 else (Vector2(N[k - 1]["y"] - N[maxi(k - 2, 0)]["y"], N[k - 1]["z"] - N[maxi(k - 2, 0)]["z"]).normalized() if k > 1 else Vector2(1, 0))
+		if dir.length() < .5:
+			dir = Vector2(1, 0)
+		if k > 1:                      # fold-back: turn the segment to the widest allowed turn from the one before
+			var u := Vector2(N[k - 1]["y"] - N[k - 2]["y"], N[k - 1]["z"] - N[k - 2]["z"]).normalized()
+			if u.dot(dir) < CHAIN_TURN_COS:
+				var ang := acos(CHAIN_TURN_COS)
+				var sgn := 1.0 if u.cross(dir) >= 0.0 else -1.0
+				dir = u.rotated(sgn * ang)
+				d = clampf(d, maxf(CHAIN_LO * s * 1.1, CHAIN_ABS_MIN), CHAIN_HI * s * .97)
+				var nb := a + dir * d
+				var sh := nb - b
+				for j in range(k, N.size()):
+					N[j]["y"] += sh.x
+					N[j]["z"] += sh.y
+				continue
+		var target := clampf(d, maxf(CHAIN_LO * s * 1.1, CHAIN_ABS_MIN), CHAIN_HI * s * .97)
+		if absf(target - d) > 1e-6:
+			var shift := dir * target - v
+			for j in range(k, N.size()):
+				N[j]["y"] += shift.x
+				N[j]["z"] += shift.y
 ## Port of moveNode(): neighbour distance clamp .3..1.95, grows or shrinks the end vertebrae.
 ## Returns the index of the node being dragged (it changes when a vertebra is added at an end).
 func move_node(i: int, y: float, z: float) -> int:
@@ -490,8 +565,8 @@ func _move_node(i: int, y: float, z: float) -> int:
 			continue
 		var b := Vector2(N[j]["y"], N[j]["z"])
 		var d := a.distance_to(b)
-		if d < .3 or d > 1.95:
-			a = b + (a - b).normalized() * clampf(d, .3, 1.95)
+		if d < CHAIN_LO * _chain_s or d > CHAIN_HI * _chain_s:
+			a = b + (a - b).normalized() * clampf(d, CHAIN_LO * _chain_s, CHAIN_HI * _chain_s)
 	n["y"] = clampf(a.x, n["r"] + .1, 20.0)
 	n["z"] = clampf(a.y, -30.0, 30.0)
 	var out := i
@@ -500,17 +575,18 @@ func _move_node(i: int, y: float, z: float) -> int:
 		var j := 1 if i == 0 else N.size() - 2
 		var m: Dictionary = N[j]
 		var d := Vector2(n["y"] - m["y"], n["z"] - m["z"]).length()
-		if d > 1.5 and N.size() < MAX_NODES_EDIT:
+		if d > 1.3 * _chain_s and N.size() < MAX_NODES_EDIT:
 			N.insert(1 if i == 0 else N.size() - 1, {"y": (n["y"] + m["y"]) / 2, "z": (n["z"] + m["z"]) / 2, "r": (n["r"] + m["r"]) / 2})
 			if i != 0:
 				out = N.size() - 1
-		elif d < .34 and N.size() > 4:
+		elif d < CHAIN_LO * _chain_s * 1.05 and N.size() > 4:
 			var k := 2 if i == 0 else N.size() - 3
 			var q: Dictionary = N[k]
-			if Vector2(n["y"] - q["y"], n["z"] - q["z"]).length() < 1.45:
+			if Vector2(n["y"] - q["y"], n["z"] - q["z"]).length() < 1.45 * _chain_s:
 				N.remove_at(j)
 				if i != 0:
 					out = N.size() - 1
+	_close_chain(_chain_s)
 	_touch()
 	return out
 
@@ -548,7 +624,7 @@ func _drag_interior(i: int, y: float, z: float) -> int:
 			if j < 0 or j >= N.size() or last < 0 or last >= N.size():
 				continue
 			var d: float = (pos[last] as Vector2).distance_to(pos[j])
-			if d < .3 or d > 1.95:
+			if d < CHAIN_LO * _chain_s or d > CHAIN_HI * _chain_s:
 				ok = false
 		var floors_ok := true
 		for j in N.size():
@@ -558,6 +634,7 @@ func _drag_interior(i: int, y: float, z: float) -> int:
 			for j in N.size():
 				N[j]["y"] = pos[j].x
 				N[j]["z"] = pos[j].y
+			_close_chain(_chain_s)
 			_touch()
 			return i
 		scale *= .85
@@ -575,7 +652,7 @@ func natural_spacing(N: Array) -> float:
 	var sum := 0.0
 	for k in N.size() - 1:
 		sum += Vector2(N[k + 1]["y"] - N[k]["y"], N[k + 1]["z"] - N[k]["z"]).length()
-	return clampf(sum / maxf(float(N.size() - 1), 1.0), .4, 1.2)
+	return clampf(sum / maxf(float(N.size() - 1), 1.0), .05, 1.2)     # ED-2: the body's own spacing (the .4 floor doubled the starter's)
 
 func bend_end(i: int, y: float, z: float) -> int:
 	if i != 0 and doc["nodes"].size() > 0 and i != doc["nodes"].size() - 1 and _depth == 0:
@@ -635,6 +712,7 @@ func bend_end(i: int, y: float, z: float) -> int:
 	if not head:
 		keep.reverse()
 	doc["nodes"] = keep
+	_close_chain(_chain_s)
 	_touch()
 	end()
 	return keep.size() - 1 if head else 0
@@ -658,7 +736,22 @@ func add_vertebra(i: int) -> bool:
 		return false
 	begin()
 	var a: Dictionary = N[i]; var b: Dictionary = N[i + 1]
-	N.insert(i + 1, {"y": (a["y"] + b["y"]) / 2, "z": (a["z"] + b["z"]) / 2, "r": (a["r"] + b["r"]) / 2})
+	# ED-2: a new vertebra adds a segment of the body's own length (halving the segment would crowd the chain: ten adds in one place
+	# made segments of a fifth of the body's length); the rest of the chain slides back along the segment to make room.
+	var av := Vector2(a["y"], a["z"])
+	var bv := Vector2(b["y"], b["z"])
+	var seg := bv - av
+	var L := seg.length()
+	var s := chain_spacing(N)
+	var half := maxf(L / 2.0, .8 * s)
+	var dir := seg / L if L > 1e-6 else Vector2(1, 0)
+	var np := av + dir * half
+	var shift := dir * (2.0 * half - L)
+	for j in range(i + 1, N.size()):
+		N[j]["y"] += shift.x
+		N[j]["z"] += shift.y
+	N.insert(i + 1, {"y": np.x, "z": np.y, "r": (a["r"] + b["r"]) / 2})
+	_close_chain(_chain_s)
 	_touch()
 	end()
 	return true
@@ -669,6 +762,7 @@ func remove_vertebra(i: int) -> bool:
 		return false
 	begin()
 	N.remove_at(i)
+	_close_chain(_chain_s)
 	_touch()
 	end()
 	return true

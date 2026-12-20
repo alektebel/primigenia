@@ -51,6 +51,7 @@ var _last_pose := -100.0
 const POSE_LEN := .55
 const HANDLE_FADE := .12              # s, handles reach full opacity in 120 ms (linear: it is only an opacity ramp)
 const SPHERE_PX := 6.0                # node pip radius on screen, constant at any camera distance (ALPHA-4: a pip on the tube, was 11 px balls)
+const DISC_FILL := .9                 # ED-2: a drawn vertebra is this fraction of the shorter neighbouring segment long, so neighbours touch within 10 %
 const TUBE_SIDES := 10
 const TUBE_STEPS := 10                # samples per spine segment
 var _sphere_group: Node3D
@@ -339,11 +340,17 @@ func _build_handles() -> void:
 		# Owner 456212 "vertebras are too big": F10 option `joints` keeps 75 / 55 / 40 % of the excess over a floor (a vertebra still seen, a handle still grabbed; hit radii unchanged).
 		# The picking radius stays today's; only the drawn vertebra shrinks. The inner node carries it so g.scale stays the hover pulse.
 		var g := Node3D.new()
-		g.scale = Vector3.ONE * (_joint_size(r, .01 + r * .05) / r)
+		var k: float = _joint_size(r, .01 + r * .05) / r
+		g.scale = Vector3.ONE * k
 		vg.add_child(g)
-		_vert_part(g, r, r, .13, 0.0)
-		_vert_part(g, r * 1.12, r * 1.12, .025, .065)
-		_vert_part(g, r * 1.12, r * 1.12, .025, -.065)
+		var seg_min := INF                  # ED-2: the disc fills the segment (in g-local units g.scale cancels out)
+		for j in [i - 1, i]:
+			if j >= 0 and j < N.size() - 1:
+				seg_min = minf(seg_min, Vector2(float(N[j + 1].y) - float(N[j].y), float(N[j + 1].z) - float(N[j].z)).length())
+		var h := DISC_FILL * seg_min / k if seg_min < INF else .13
+		_vert_part(g, r, r, h, 0.0)
+		_vert_part(g, r * 1.12, r * 1.12, .025, h / 2.0)
+		_vert_part(g, r * 1.12, r * 1.12, .025, -h / 2.0)
 		var sp := _vert_part(g, .0, .04 + r * .14, .1 + r * .75, 0.0)
 		sp.rotation.x = -PI / 2
 		sp.position = Vector3(0, 0, -(r + .05 + r * .37))
