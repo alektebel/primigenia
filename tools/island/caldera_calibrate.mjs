@@ -59,7 +59,11 @@ function adjust(loop, m, limits) {
   for (const x of m) {
     const P = pts[x.k]; let f;
     if (x.kind === 'hold') { if (x.min >= hold + .5 && x.p10 >= aim - 1) continue; f = Math.tan(Math.min(x.min + 2, x.p10) * Math.PI / 180) / Math.tan(aim * Math.PI / 180); }
-    else { if (x.min >= bLo + .3 && x.max <= bHi + 1.2 && x.med > bLo + .8 && x.med < bHi - .3) continue; f = Math.tan(x.med * Math.PI / 180) / Math.tan(bMid * Math.PI / 180); }
+    else {   // a crux: the flood needs every line over the plain hold (min >= 52.8) and the claws need some lines under their climb (p10 <= 57.2)
+      if (x.min >= 52.8 && x.p10 <= 57.2 && x.med >= 54 && x.med <= 57.5) continue;
+      const f1 = Math.tan(x.med * Math.PI / 180) / Math.tan(bMid * Math.PI / 180), f2 = Math.tan((x.min + 2) * Math.PI / 180) / Math.tan(53.5 * Math.PI / 180);
+      f = x.min < 52.8 ? Math.min(f1, f2) : f1;
+    }
     f = Math.min(1.15, Math.max(.85, f));
     const bh = bodyH(loop, P[0]);
     if (x.kind === 'hold') {   // steepen: narrow the crown to hw_min, then raise it to the rise cap
@@ -73,9 +77,9 @@ const inGapSec = x => x.az < 18 || x.az > 345;
 for (let it = 0; it <= ITERS; it++) {
   const r = run(all, 'build/isl-c2/cal', { only: only === 'crater' ? 'crater' : undefined }), T = loadDump(r.full);
   const mc = only === 'caldera' ? [] : craterMeasure(T).filter(x => !inGapSec(x)), md = (only === 'crater' || !params.caldera) ? [] : caldMeasure(T);
-  const badC = mc.filter(x => x.min < hold + .5), badD = md.filter(x => x.kind === 'hold' ? x.min < hold + .5 : !(x.min >= bLo + .3 && x.max <= bHi + 1.2));
+  const badC = mc.filter(x => x.min < hold + .5), badD = md.filter(x => x.kind === 'hold' ? x.min < hold + .5 : !(x.min >= 52.8 && x.p10 <= 57.2 && x.med >= 54 && x.med <= 57.5));
   say(`iter ${it}: crater points under ${hold}: ${badC.length}/${mc.length}; caldera points off their row: ${badD.length}/${md.length} (hold ${md.filter(x => x.kind === 'hold').length}, climb ${md.filter(x => x.kind === 'climb').length})`);
-  if (md.length) say('  caldera ' + md.map(x => `${x.az}${x.kind === 'climb' ? 'c' : ''}:${x.min.toFixed(0)}${x.kind === 'climb' ? '-' + x.max.toFixed(0) : ''}`).join(' '));
+  if (md.length) say('  caldera ' + md.map(x => `${x.az}${x.kind === 'climb' ? 'c' : ''}:${x.min.toFixed(0)}${x.kind === 'climb' ? '/' + x.med.toFixed(0) + '/' + x.max.toFixed(0) : ''}`).join(' '));
   if (mc.length) say('  crater ' + mc.map(x => `${x.az.toFixed(0)}:${x.min.toFixed(0)}`).join(' '));
   if ((!badC.length && !badD.length) || it === ITERS) { if (it === ITERS) say('stopped at the iteration limit'); break; }
   if (mc.length) adjust('crater', mc, lim.crater);

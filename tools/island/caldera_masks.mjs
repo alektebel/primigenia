@@ -12,24 +12,31 @@ import { loadDump, deg } from './terrain_dump.mjs';
 export function makeMasks(T, P) {
   const R = 128, texel = T.size / R, tx = i => (i + .5) * texel - T.half, n = T.n;
   const prot = new Uint8Array(R * R).fill(128), ero = new Uint8Array(R * R).fill(128), neutral = new Uint8Array(R * R).fill(128);
-  const bucket = new Map(), key = (a, b) => a * 1000 + b;
-  let steep = 0;
+  // PROTECT holds only what is authored steep: steep cells near a crown loop (the cusp lies within the warp's reach of its control points), the narrows'
+  // walls and the falls slot. Everywhere else thermal talus and droplets work freely (they are what turns the ridged noise into scree and gullies).
+  const segDist = (x, z, [ax, az_], [bx, bz]) => { const dx = bx - ax, dz = bz - az_, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az_) * dz) / l2)) : 0; return Math.hypot(x - ax - dx * t, z - az_ - dz * t); };
+  const lineDist = (x, z, L) => { let m = 1e9; for (let i = 0; i + 1 < L.length; i++) m = Math.min(m, segDist(x, z, L[i], L[i + 1])); return m; };
+  const crowns = P.crown_lines, falls = P.falls_line;
+  const prot_steep = (x, z, g) => (g >= P.steep_deg && crowns.some(L => lineDist(x, z, L) <= P.crown_reach))
+    || (g >= 58 && lineDist(x, z, falls) <= 40) || (g >= 55 && x > 150 && x < 320 && Math.abs(z) < 45);
+  let steep = 0; const hot = new Uint8Array(R * R);
   for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) {
-    const gx = (T.h[j * n + i + 1] - T.h[j * n + i - 1]) / (2 * T.cell), gz = (T.h[(j + 1) * n + i] - T.h[(j - 1) * n + i]) / (2 * T.cell);
-    if (deg(Math.hypot(gx, gz)) < P.steep_deg) continue;
     const x = (i + .5) * T.cell - T.half, z = (j + .5) * T.cell - T.half;
-    const a = Math.floor((x + T.half) / texel), b = Math.floor((z + T.half) / texel), k = key(a, b);
-    if (!bucket.has(k)) bucket.set(k, []); bucket.get(k).push([x, z]); steep++;
+    if (Math.abs(x) > 1400 || Math.abs(z) > 1400) continue;                  // the window's sea fade is not authored
+    if (i % 2 || j % 2) continue;                                            // every other cell is plenty for a 25 m texel
+    const gx = (T.h[j * n + i + 1] - T.h[j * n + i - 1]) / (2 * T.cell), gz = (T.h[(j + 1) * n + i] - T.h[(j - 1) * n + i]) / (2 * T.cell), g = deg(Math.hypot(gx, gz));
+    if (g < P.steep_deg || !prot_steep(x, z, g)) continue;
+    const a0 = Math.floor((x - P.protect_d + T.half) / texel), a1 = Math.floor((x + P.protect_d + T.half) / texel), b0 = Math.floor((z - P.protect_d + T.half) / texel), b1 = Math.floor((z + P.protect_d + T.half) / texel);
+    for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) if (a >= 0 && b >= 0 && a < R && b < R && Math.hypot(tx(a) - x, tx(b) - z) <= P.protect_d + texel * .5) hot[b * R + a] = 1;
+    steep++;
   }
-  const near = (x, z, d) => { const a0 = Math.floor((x - d + T.half) / texel), a1 = Math.floor((x + d + T.half) / texel), b0 = Math.floor((z - d + T.half) / texel), b1 = Math.floor((z + d + T.half) / texel);
-    for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) for (const p of bucket.get(key(a, b)) || []) if (Math.hypot(p[0] - x, p[1] - z) <= d) return true; return false; };
   const [cx, cz] = P.caldera_centre, ex = P.caldera_radii[0] * P.caldera_flank, ez = P.caldera_radii[1] * P.caldera_flank;
   for (let j = 0; j < R; j++) for (let i = 0; i < R; i++) {
     const x = tx(i), z = tx(j), r = Math.hypot(x, z), g = T.ground(x, z);
     let p = 128, e = 128;
     const inCal = ((x - cx) / ex) ** 2 + ((z - cz) / ez) ** 2 < 1;
     if (r < P.floor_r) { p = 255; e = 0; }                                   // the prologue floor, hollows and channels: exactly as authored
-    else if (near(x, z, P.protect_d)) { p = 255; e = 0; }                    // crowns, crux, slot, lava fronts
+    else if (hot[j * R + i]) { p = 255; e = 0; }                              // crowns, crux, slot, falls slot
     else if (r < P.crater_flank_r) e = P.crater_erosion;                     // apron, mid slope and outer flank of the crater: gullies and fans
     else if (inCal && g < P.floor_max_h) e = P.floor_erosion;                // the caldera floors
     else if (inCal) e = P.caldera_erosion;                                   // the caldera's slopes

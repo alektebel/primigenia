@@ -18,7 +18,11 @@ export function run({ prologue, gates, params }, outDir, opts = {}) {
   fs.writeFileSync(f('p0.isl'), packIsland(p0));
   dump(f('p0.isl'), f('shape.dump'), { block: gates.terrain, base: true });
   const shape = loadDump(f('shape.dump'));
-  const { masks, stats } = makeMasks(shape, { ...params.masks, caldera_centre: params.caldera?.centre ?? [250, 50], caldera_radii: params.caldera?.radii ?? [1000, 900] });
+  const polar = (c, az, r) => [c[0] + r * Math.cos(az * Math.PI / 180), c[1] + r * Math.sin(az * Math.PI / 180)];
+  const crown_lines = [params.crater.crown.pts.map(([az, R]) => polar([0, 0], az, R))];
+  if (params.caldera && !opts.only) crown_lines.push(params.caldera.crown.pts.map(([az, R]) => polar(params.caldera.centre, az, R)));
+  const falls_line = params.caldera ? params.caldera.channels.falls.map(([x, y]) => [x, y]) : [[0, 0], [0, 1]];
+  const { masks, stats } = makeMasks(shape, { ...params.masks, crown_lines, falls_line, caldera_centre: params.caldera?.centre ?? [250, 50], caldera_radii: params.caldera?.radii ?? [1000, 900] });
   const island = build(prologue, gates, params, masks, opts), check = island._check; delete island._check;
   fs.writeFileSync(f('final.json'), JSON.stringify(island, null, 1) + '\n');
   fs.writeFileSync(f('final.isl'), packIsland(island));
