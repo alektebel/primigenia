@@ -107,6 +107,13 @@ func _run() -> void:
 			"caldera-floor-back": [Vector2(420, 120), 1.8, Vector2(0, 0), 60.0],
 			"aerial-crater": [Vector2(-300, 0), 300.0, Vector2(100, 0), 0.0],
 		}
+		# round 3: the foot of each climbable sector looking up at its crest, and the crest looking back over the caldera (caldera centre 250,50;
+		# crest radii of the round-2 gate test: north 930, east 967, south 921; the foot camera stands 230 m inside the crest, the crest camera 12 m inside it)
+		var cc := Vector2(250, 50)
+		for sec in [["north", -92.0, 930.0], ["east", -8.0, 967.0], ["south", 96.0, 921.0]]:
+			var dir := Vector2(cos(deg_to_rad(float(sec[1]))), sin(deg_to_rad(float(sec[1]))))
+			presets["foot-" + str(sec[0])] = [cc + dir * (float(sec[2]) - 230.0), 1.8, cc + dir * float(sec[2]), 25.0]
+			presets["crest-" + str(sec[0])] = [cc + dir * (float(sec[2]) - 12.0), 1.8, cc, 30.0]
 	for key in presets:
 		if only.size() > 0 and not (key in only):
 			continue

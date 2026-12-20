@@ -39,6 +39,18 @@ function measureCrater(cr) {
   });
 }
 const good = x => x.kind === 'hold' ? x.v >= OK : (x.v >= LO && x.v <= HI);
+// a crown that is at its narrowest and tallest and still leaks sits on a body that is already as high as the crown: lower the body there (the crest keeps its
+// height through the crown, the cliff above the body grows). Body points inside a climbable sector are left alone; none goes under BODY_MIN of its first value.
+const CAP = new Map(), BODY0 = new Map(), BODY_MIN = Number(o('--body-min', .6)), BODY_STEP = Number(o('--body-step', .94));
+function lowerBody(loop, az) {
+  const body = params[loop].body.pts, sec = params[loop].sectors || [];
+  const near = [...body.keys()].sort((i, j) => Math.abs(norm(body[i][0] - az)) - Math.abs(norm(body[j][0] - az))).slice(0, 1);
+  for (const i of near) {
+    if (sec.some(s => Math.abs(norm(body[i][0] - s.az)) <= s.half + 9)) continue;
+    const key = loop + i; if (!BODY0.has(key)) BODY0.set(key, body[i][3]);
+    body[i][3] = +Math.max(BODY0.get(key) * BODY_MIN, body[i][3] * BODY_STEP).toFixed(2);
+  }
+}
 function adjust(loop, m) {
   const pts = params[loop].crown.pts, L = LIM[loop]; let stuck = 0;
   for (const x of m) {
@@ -46,7 +58,7 @@ function adjust(loop, m) {
     if (x.kind === 'hold') {
       if (v > GOAL + 6) continue;
       const R = Math.min(1.5, Math.max(1, tan(GOAL) / tan(v))); let hw = P[2] / R ** 1.2;
-      if (hw < L.hw_min) { hw = L.hw_min; if (rise < L.rise_max - .05) P[3] = +(bh + Math.min(L.rise_max, rise * Math.min(1.3, R))).toFixed(2); else stuck++; }
+      if (hw < L.hw_min) { hw = L.hw_min; const cap = CAP.get(loop + x.k) ?? L.rise_max; if (rise < cap - .05) P[3] = +(bh + Math.min(cap, rise * Math.min(1.3, R))).toFixed(2); else { stuck++; lowerBody(loop, P[0]); CAP.set(loop + x.k, (CAP.get(loop + x.k) ?? L.rise_max) + 6); P[3] = +(P[3] + 6).toFixed(2); } }
       P[2] = +Math.min(330, hw).toFixed(2);
     } else {
       const mid = (LO + HI) / 2, r = (tan(mid) / tan(v)) ** 1.1, rr = Math.min(1.5, Math.max(1 / 1.5, r));
