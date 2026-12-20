@@ -15,8 +15,12 @@ const log = []; const say = s => { console.log(s); log.push(s); };
 const norm = x => ((x + 180) % 360 + 360) % 360 - 180;
 const pct = (v, p) => { const s = [...v].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 
-function interp(pts, az, idx) { const e = pts.map(p => [p[0], p[idx]]); e.push([e[0][0] + 360, e[0][1]]); az = ((az % 360) + 360) % 360 - (pts[0][0] < 0 ? 180 : 0);
-  for (let i = 0; i + 1 < e.length; i++) for (const aa of [az, az + 360]) if (e[i][0] <= aa && aa <= e[i + 1][0]) return e[i][1] + (e[i + 1][1] - e[i][1]) * (aa - e[i][0]) / (e[i + 1][0] - e[i][0]); return e[0][1]; }
+function interp(pts, az, idx) {   // linear in azimuth over the loop's own body points; the domain is [-180,180) for the caldera and [0,360) for the crater
+  const neg = pts[0][0] < 0, e = pts.map(p => [p[0], p[idx]]); e.push([e[0][0] + 360, e[0][1]]);
+  az = neg ? ((az + 180) % 360 + 360) % 360 - 180 : ((az % 360) + 360) % 360;
+  for (let i = 0; i + 1 < e.length; i++) if (e[i][0] <= az && az <= e[i + 1][0]) return e[i][1] + (e[i + 1][1] - e[i][1]) * (az - e[i][0]) / (e[i + 1][0] - e[i][0]);
+  return e[e.length - 2][1] + (e[0][1] - e[e.length - 2][1]) * (az - e[e.length - 2][0]) / (e[0][0] + 360 - e[e.length - 2][0]);
+}
 
 // the windows of a loop's crown points: [mid to the previous point, mid to the next], in degrees (the seam's two end points get half windows)
 function windows(pts) { return pts.map((p, k) => { const az = p[0], lo = k > 0 ? az + norm(pts[k - 1][0] - az) / 2 : az, hi = k + 1 < pts.length ? az + norm(pts[k + 1][0] - az) / 2 : az; return [lo, hi]; }); }
