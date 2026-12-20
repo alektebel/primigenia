@@ -1,0 +1,34 @@
+{
+ "title": "jaws",
+ "note": "Every number below is a starting value (docs/briefs/blob-lab-experiences.md, LAB-4) unless a source is named; the owner's hands decide.",
+ "style": "melee",
+ "kit": "jaws",
+ "player_size": "medium",
+ "lines": [
+  "One large foe. HOLD the bite (1) through the bite and you latch on: you ride it and chew while you hold.",
+  "Its thrash ring fills; when it swells (400 ms) it throws you off: damage and a 1 s stun. LET GO before that.",
+  "Friends (I) latch too. Three biters pin a large foe. Shrink it (Z) and mash X to shake it for a finisher."
+ ],
+ "foes": [
+  {
+   "brain": "brawler",
+   "kit": "bite_only",
+   "size": "large"
+  }
+ ],
+ "friends": 0,
+ "rules": [
+  "latch"
+ ],
+ "numbers": {
+  "latch.dps": 18,
+  "latch.thrash_s": 0.2,
+  "latch.telegraph_s": 0.4,
+  "latch.fling_dmg": 40,
+  "latch.stun_s": 1.0,
+  "global.hit_pause_ms": 60,
+  "global.pushback_m": 0.3,
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 2.0
+ }
+}

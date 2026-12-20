@@ -1,0 +1,23 @@
+{
+ "prey.alert_m": {
+  "v": 9.0,
+  "min": 2,
+  "max": 30,
+  "step": 1,
+  "note": "starting value (scenarios brief, LAB-4): the prey runs when you are this close (surface gap) or it is hit"
+ },
+ "prey.speed_k": {
+  "v": 0.7,
+  "min": 0.3,
+  "max": 1.2,
+  "step": 0.05,
+  "note": "starting value (scenarios brief, LAB-4): its speed as a share of the run speed (6 m/s)"
+ },
+ "prey.alert_after_s": {
+  "v": 12,
+  "min": 2,
+  "max": 60,
+  "step": 1,
+  "note": "starting value (scenarios brief, LAB-4): the prey runs after this many seconds even if you have not come near (so a fight cannot hang)"
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "call.on": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "1: the rule is on"
+ },
+ "call.back_s": {
+  "v": 5.0,
+  "min": 1.0,
+  "max": 15.0,
+  "step": 1.0,
+  "note": "starting value: friends hold fire this long after 'back to me'"
+ },
+ "call.follow_target": {
+  "v": 0,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "starting value (scenarios brief): 1 = the foe you click (your pointer target) is the call: the friends focus it"
+ }
+}

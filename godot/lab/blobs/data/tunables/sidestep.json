@@ -1,0 +1,16 @@
+{
+ "sidestep.on": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "1: the rule is on"
+ },
+ "sidestep.invuln_s": {
+  "v": 0.25,
+  "min": 0.0,
+  "max": 0.6,
+  "step": 0.05,
+  "note": "brief LAB-4: a short invulnerable window in the sidestep. Starting value"
+ }
+}

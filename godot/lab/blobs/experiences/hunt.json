@@ -1,0 +1,73 @@
+{
+ "title": "hunt",
+ "scenario": "hunt",
+ "goal": "Kill the prey before it reaches the arena edge; two guards stand in your way.",
+ "note": "Every number below is a starting value (docs/briefs/blob-lab-scenarios.md, LAB-4) unless a source is named; the owner's hands decide.",
+ "style": "pointer",
+ "kit": "biter",
+ "player_size": "medium",
+ "lines": [
+  "Left click: move, or attack the foe you click.  Right click: dash (hold to charge).  F: dash / spit / leap.  L: old layout.  Try F for the spit.",
+  "The prey grazes until you come within 8 m (or 12 s pass), then runs for the far edge (the arena is 60 m long) a little slower than you run. Two guards fight you when you come close.",
+  "Lunge closes the gap (5 m); spit reaches 12 m. Lose: it gets away."
+ ],
+ "foes": [
+  {
+   "brain": "prey",
+   "kit": "bite_only",
+   "size": "medium",
+   "at": [
+    0,
+    0
+   ],
+   "hp": 45,
+   "name": "prey"
+  },
+  {
+   "brain": "guard",
+   "kit": "bite_only",
+   "size": "medium",
+   "at": [
+    -3,
+    -3
+   ],
+   "name": "guard1"
+  },
+  {
+   "brain": "guard",
+   "kit": "bite_only",
+   "size": "medium",
+   "at": [
+    3,
+    -3
+   ],
+   "name": "guard2"
+  }
+ ],
+ "friends": 0,
+ "rules": [
+  "telegraph",
+  "hunt"
+ ],
+ "numbers": {
+  "telegraph.windup_s": 0.6,
+  "global.hit_pause_ms": 80,
+  "global.pushback_m": 0.6,
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 2.25,
+  "global.foe_hp_k": 1.0,
+  "bruiser.pause_s": 0.6,
+  "bruiser.stagger_s": 0.9,
+  "impact.on": 1,
+  "prey.speed_k": 0.55,
+  "prey.alert_m": 8,
+  "prey.alert_after_s": 12
+ },
+ "player_at": [
+  0,
+  -14
+ ],
+ "arena": {
+  "half_z": 30
+ }
+}

@@ -1,0 +1,162 @@
+{
+	"ambush": {
+		"flags": [],
+		"runner": {
+			"dmg_given": 11.99,
+			"dmg_taken": 0.0,
+			"median_survive": 4.0,
+			"n": 20,
+			"over120": 0,
+			"runner_ok_all": 20,
+			"runner_ran": 0,
+			"runner_survived": 0,
+			"secs": 4.0,
+			"timeouts": 0,
+			"win": 1.0
+		}
+	},
+	"duel": {
+		"flags": [],
+		"runner": {
+			"dmg_given": 408.58,
+			"dmg_taken": 2.225,
+			"median_survive": 18.2,
+			"n": 20,
+			"over120": 0,
+			"runner_ok_all": 20,
+			"runner_ran": 0,
+			"runner_survived": 0,
+			"secs": 18.37,
+			"timeouts": 0,
+			"win": 1.0
+		}
+	},
+	"hunt": {
+		"flags": [],
+		"runner": {
+			"dmg_given": 101.815,
+			"dmg_taken": 2.23,
+			"median_survive": 9.0,
+			"n": 20,
+			"over120": 0,
+			"runner_ok_all": 16,
+			"runner_ran": 0,
+			"runner_survived": 0,
+			"secs": 9.135,
+			"timeouts": 0,
+			"win": 0.8
+		}
+	},
+	"nest": {
+		"flags": [],
+		"runner": {
+			"dmg_given": 245.695,
+			"dmg_taken": 25.9,
+			"median_survive": 19.8,
+			"n": 20,
+			"over120": 0,
+			"runner_ok_all": 17,
+			"runner_ran": 0,
+			"runner_survived": 0,
+			"secs": 19.47,
+			"timeouts": 0,
+			"win": 0.85
+		}
+	},
+	"pack": {
+		"flags": [],
+		"runner": {
+			"dmg_given": 438.775,
+			"dmg_taken": 45.84,
+			"median_survive": 27.1,
+			"n": 20,
+			"over120": 0,
+			"runner_ok_all": 20,
+			"runner_ran": 2,
+			"runner_survived": 2,
+			"secs": 26.785,
+			"timeouts": 0,
+			"win": 1.0
+		}
+	},
+	"pair": {
+		"flags": [],
+		"runner": {
+			"dmg_given": 320.255,
+			"dmg_taken": 16.71,
+			"median_survive": 21.7,
+			"n": 20,
+			"over120": 0,
+			"runner_ok_all": 20,
+			"runner_ran": 0,
+			"runner_survived": 0,
+			"secs": 21.045,
+			"timeouts": 0,
+			"win": 1.0
+		}
+	},
+	"swarm": {
+		"flags": [],
+		"runner": {
+			"dmg_given": 366.87,
+			"dmg_taken": 36.4,
+			"median_survive": 19.2,
+			"n": 20,
+			"over120": 0,
+			"runner_ok_all": 20,
+			"runner_ran": 0,
+			"runner_survived": 0,
+			"secs": 18.935,
+			"timeouts": 0,
+			"win": 1.0
+		}
+	},
+	"titan": {
+		"flags": [],
+		"runner": {
+			"dmg_given": 432.76,
+			"dmg_taken": 146.725,
+			"median_survive": 60.4,
+			"n": 20,
+			"over120": 0,
+			"runner_ok_all": 20,
+			"runner_ran": 18,
+			"runner_survived": 18,
+			"secs": 60.375,
+			"timeouts": 0,
+			"win": 0.1
+		}
+	},
+	"titan_flee": {
+		"flags": [],
+		"runner": {
+			"dmg_given": 0.0,
+			"dmg_taken": 40.805,
+			"median_survive": 11.4,
+			"n": 20,
+			"over120": 0,
+			"runner_ok_all": 20,
+			"runner_ran": 0,
+			"runner_survived": 0,
+			"secs": 12.12,
+			"timeouts": 0,
+			"win": 1.0
+		}
+	},
+	"titan_pack": {
+		"flags": [],
+		"runner": {
+			"dmg_given": 591.805,
+			"dmg_taken": 121.285,
+			"median_survive": 56.8,
+			"n": 20,
+			"over120": 0,
+			"runner_ok_all": 20,
+			"runner_ran": 14,
+			"runner_survived": 14,
+			"secs": 54.005,
+			"timeouts": 0,
+			"win": 0.3
+		}
+	}
+}
