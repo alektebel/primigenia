@@ -108,7 +108,8 @@ The brief's likeliest suspect, a `_remember` flag kept only in memory (`egg_back
 | `make godot-alpha-release-test` | 32/0 |
 | `make godot-devtools-test` | 6791/0 |
 | `make godot-save-fixes-test` (new) | 26/0 |
-| `make eval-dna`, `make godot-first-quest-e2e` | see the last line of this section |
+| `make eval-dna` | EVAL-DNA OK (weakest 130 DNA, need 60, margin +70) |
+| `make godot-first-quest-e2e` | 27/0, replay ends at the same tick and hash |
 
 ## What the model does not cover
 The herd harmed x editor (too large); the island's props, hosts, the genome reload, the camera on Continue (the real tie builds the world, not the island scene, except `save_fixes_test.gd`); a native file dialog in the editor; the real autosave timing (the game writes only when the player saves or returns to the menu, as far as the code shows); a save from an older version beyond the existing `state_is_old` checks.
