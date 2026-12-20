@@ -67,9 +67,9 @@ function adjust(loop, m, limits) {
     f = Math.min(1.15, Math.max(.85, f));
     const bh = bodyH(loop, P[0]);
     if (x.kind === 'hold') {   // steepen: narrow the crown to hw_min, then raise it to the rise cap
-      let hw = P[2] * f; if (hw < limits.hw_min) { hw = limits.hw_min; if (P[3] - bh < limits.rise_max) P[3] += loop === 'crater' ? 1.5 : 3; }
+      let hw = Math.min(330, P[2] * f); if (hw < limits.hw_min) { hw = limits.hw_min; if (P[3] - bh < limits.rise_max) P[3] += loop === 'crater' ? 1.5 : 3; }
       P[2] = +hw.toFixed(2); P[3] = +Math.min(P[3], bh + limits.rise_max).toFixed(2);
-    } else { P[2] = +(P[2] * f).toFixed(2); }   // a crux: only the width turns
+    } else { P[2] = +Math.min(330, Math.max(60, P[2] * f)).toFixed(2); }   // a crux: only the width turns
   }
 }
 const lim = { crater: { hw_min: params.crater.calib?.hw_min ?? 15, rise_max: params.crater.calib?.rise_max ?? 28 }, caldera: { hw_min: params.caldera?.calib?.hw_min ?? 40, rise_max: params.caldera?.calib?.rise_max ?? 44 } };

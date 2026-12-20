@@ -1,0 +1,7 @@
+# ISL-C round 2 result (WORK IN PROGRESS; the Handoff is current, the rest is written at the end)
+
+## Handoff (updated while working)
+State at 2026-12-20 17:40: branch `island/isl-c-caldera`, worktree `/home/diego/Desarrollo/cpore-wt/isl-c`, main merged. Greybox hash proof at step 0 equal (`docs/evidence/island/isl-c2/facts-greybox-step0.txt`, terrain_cli hashes equal).
+Done: gates json (terrain block, band 54-57, hold 72), `caldera_gen.mjs` (one terrain), new `caldera_rim.mjs` (two RANGE spline loops body+crown, massif summits, ribs, floors), `caldera_pipe.mjs`, `caldera_masks.mjs` (PROTECT only on crowns/slots/falls), `caldera_calibrate.mjs`, `caldera_walls.mjs` (W1-W5), `caldera_sight.mjs`, `orbit_render.mjs` (helper agent), `make_triptychs.mjs`, `make_review.mjs`, gate test extension (helper agent), step-1 movement table.
+Crater crown calibrated (30 points, all >= 72 on the shape). Caldera calibration running: `node tools/island/caldera_calibrate.mjs --iters 40 --write` (writes tools/island/caldera_params.json every iteration; do not edit that file while it runs; log build/isl-c2/cal-all.out).
+Next: finish calibration; add plug h (summit 235 m) and the east breach channel (sight line from the Pass guard to the plug); `node tools/island/caldera_build.mjs --write`; `make island-pack-check`; gate test (`tools/island/caldera_gate_par.sh`); W numbers (`caldera_walls.mjs`, greybox with `--turn-greybox`); videos (`orbit_render.mjs --orbit`); triptychs (`make_triptychs.mjs`); `make_review.mjs`; this note.

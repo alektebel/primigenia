@@ -15,7 +15,9 @@ const crest = az => 300 - 40 * Math.sin(az * Math.PI / 180) + jit(-14, 14) - (Ma
 const body = [], R = {}, H = {}, HW = {};
 for (let az = -172; az <= 172; az += 15) {
   const a = az + jit(-3, 3), r = ell(a) + jit(-70, 70) * (rnd() < .5 ? 1 : .5);
-  const h = (crest(a) - 122) / 1.10, hw = Math.min(400, Math.max(250, 2.0 * h + jit(-25, 25)));
+  // a climbable sector sits on a LOWER, gentler stretch of the crest (body slope about 1.65 N h / hw must stay near 0.55, or the crux is 100 m of rise: measured)
+  const bump = (() => { const u = Math.max(0, Math.min(1, (24 - near(a)) / 16)); return u * u * (3 - 2 * u); })();
+  const h = (crest(a) - 122) / 1.10 * (1 - .36 * bump), hw = Math.min(400, Math.max(250, (2.0 * h + jit(-25, 25)) * (1 + .6 * bump)));
   body.push([+a.toFixed(1), +r.toFixed(0), +hw.toFixed(0), +h.toFixed(1)]);
 }
 const interp = (az, i) => { const e = body.map(p => [p[0], p[i]]); for (let k = 0; k + 1 < e.length; k++) if (e[k][0] <= az && az <= e[k + 1][0]) return e[k][1] + (e[k + 1][1] - e[k][1]) * (az - e[k][0]) / (e[k + 1][0] - e[k][0]); return az < e[0][0] ? e[0][1] : e[e.length - 1][1]; };
