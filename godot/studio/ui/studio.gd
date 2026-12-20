@@ -2312,6 +2312,9 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 				_drag["moved"] = true
 				model.begin()
 				_drag["tx"] = true
+			if int(_drag["part"]) < 0 or int(_drag["part"]) >= model.doc["parts"].size():
+				_cancel_drag()                  # ED-2 (found by the monkey run): Delete or Undo during the drag removed the part being dragged
+				return
 			var h := _hit_body(pos)
 			_drag["over"] = not h.is_empty()
 			if _drag["over"]:

@@ -355,6 +355,8 @@ func remove_part(i: int) -> bool:
 	return true
 
 func place_part(i: int, t: float, ang: float) -> void:
+	if i < 0 or i >= doc["parts"].size():
+		return
 	begin()
 	var p: Dictionary = doc["parts"][i]
 	p["t"] = parts_db.eye_snap_t(p["type"], clampf(t, 0.0, 1.0))

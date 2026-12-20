@@ -58,7 +58,7 @@ Not tied (modelled by assumption): the OS file dialog (`FileDialog.use_native_di
 | `studio/tests/test_budget.gd` | godot-studio-test | 425 |
 | `game/tests/bar_names_test.gd` | godot-studio-test | 58 |
 | `game/tests/editor_eye_test.gd` | godot-nest-edit-test | 15 |
-| `game/tests/editor_monkey_test.gd` (3 seeds x 20,000 inputs, asked to leave every 100 to 600 inputs, must leave within 4 Esc presses) | godot-editor-exit-test | see below |
+| `game/tests/editor_monkey_test.gd` (3 seeds x 20,000 inputs, asked to leave every 100 to 600 inputs, must leave within 4 Esc presses) | godot-editor-exit-test | 60,564 inputs, 438 sessions, 84 leave requests, worst 4 Esc presses, 0 failures |
 | `game/tests/editor_states_tie.gd`, `skip_test.gd` | make proof (13), skip_test also in godot-editor-exit-test | 185, 62 |
 | `game/tests/where_to_go_test.gd` | run by hand | 4 |
 | `editor_exit_owner_test.gd` (the owner's trap) | godot-editor-exit-test | 10, green |
@@ -66,3 +66,26 @@ Not tied (modelled by assumption): the OS file dialog (`FileDialog.use_native_di
 ## Item 8: the two notes outside the editor
 **"Saltar" = skip** (owner's correction): every wait audited and made skippable; the table is `docs/briefs/editor-pass-2-skip-table.md` (copied here in short): hatch after an editor change (any key, click, gamepad, Esc from frame 0; a key held from "Done" does not skip until released; hint at frame 0 in both languages), start opening (was skippable only in its first 3.5 s, no hint: now whole, with hint), death fog (was not skippable: any key, click, gamepad, Esc; toast), end-of-alpha card (also Space and gamepad A/B; a stray letter does not dismiss it: owner decision, safe default kept), loading screen (**not skippable: it is the island build itself**, with a bar and tips), the rest not blocking. Shared helper `godot/ui/skip_gate.gd`; hint strings `skip_hint`, `skip_hint_continue` (ES/EN). Test `godot/game/tests/skip_test.gd` (62 checks): each skippable sequence skipped at its first frame, mid-way and on its last frame ends in the same state as the full run; a held key does not skip. The first-quest e2e hash is unchanged. "Jump" investigation dropped as instructed.
 **"Es lioso a dónde hay que ir"**: `docs/briefs/editor-pass-2-where-to-go.md`. The minimap only pinged the first open task and the last task (evolve) had no marker; fixed (UI only): every open task is pinged and the evolve task pings the home nest (`quest.gd markers()`, `minimap.gd quest_pings`, `first.json`). Three more signs are proposed, not built (brighten the map once when a task is added; a world-space ring on the mound of an open task). Only task 1 has a screenshot (software GL for the others timed out on the loaded machine).
+
+## Monkey run: one real bug found and fixed
+The first full monkey run printed a script error: Delete or Undo during a part drag removed the part being dragged and the next pointer move indexed past the end (`model.place_part`, via `studio.gd _stage_motion`). Fixed (a guard in `place_part`, and `_stage_motion` cancels a drag whose part is gone). The first 60,000-input run never asked to leave (Esc and Done ended each session first); the monkey now presses the keys that leave one time in eight so it is stuck somewhere when asked. Final run: 3 seeds (11, 22, 33), 60,564 inputs, 438 sessions, 84 leave requests, every one left within 4 Esc presses, 0 failures, no script errors.
+
+## Status of the runs (this branch, software GL / headless, loaded machine)
+| suite | result |
+|---|---|
+| godot-studio-test (test_studio 909, editor pass 300, spine 54,000, picking 31, budget 425, bar names 58, web cross-check 36 files) | 0 failures |
+| godot-studio-ix (test_interaction) | 202 checks, 0 failures (one flaky "spine fades out when the pointer leaves" under load; passes on rerun, also flaky on main) |
+| godot-nest-edit-test | 20 + eye test 15, 0 failures |
+| godot-editor-exit-test | editor exit 37, owner case 10, skip 62, monkey: 0 failures |
+| godot-test (M0) | 4,666 checks, 0 failures |
+| godot-play-test | 251 checks, 0 failures |
+| godot-alpha-release-test | 32 checks, 0 failures |
+| first-quest e2e (two runs) | `tick=7398 hash=842cb0e89089d1c4`, same on main (`../eval-notes`), 27 checks, 0 failures. Run before the where-to-go commit's later suites? No: run after it (head `ff0b5b5f`), the `home` marker did not move it |
+| `make proof` | PROOF OK, 663 s; stages 11 to 13 are new (4,546 states, model 0.2 s) |
+After the monkey fix I re-ran studio, nest-edit, editor-exit, interaction and the editor-states tie (all green); `make proof` and M0 / play / e2e were not re-run after that two-line guard.
+
+## Not verified
+- No real gamepad, held key or windowed run; no screenshots of the hatch / opening hints, the double minimap ping, or the editor's native tooltips.
+- The OS file dialog (modelled by assumption), the loading screen (not skippable by design).
+- `check-only` of `stage_ui.gd` fails on the `Game` autoload (as before).
+- Nothing touches `core/`, no event id, no snapshot number.
