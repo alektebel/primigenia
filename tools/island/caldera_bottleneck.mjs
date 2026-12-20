@@ -47,7 +47,7 @@ export function bottleneck(T, EG, { nest = [0, 0], cal = [250, 50], sealed = fal
   const CAL = crestTable(T, cal[0], cal[1], 500, 1200, nest), CRA = crestTable(T, nest[0], nest[1], 180, NEST_OUT, null);
   const parent = new Int32Array(nn).fill(-1), lab = new Float32Array(nn).fill(Infinity), done = new Uint8Array(nn), isCrest = new Uint8Array(nn), isOut = new Uint8Array(nn);
   const inGap = (x, z) => x >= 190 && x <= 300 && Math.abs(z - nest[1]) < 30;
-  const inFalls = (x, z) => { if (x < 1150 || x > 1370) return false; const zc = 360 - (x - 1100) * (60 / 260); return Math.abs(z - zc) < 25; };
+  const inFalls = (x, z) => { if (x < 1150 || x > 1370) return false; const zc = 360 - (x - 1100) * (60 / 260); return Math.abs(z - zc) < 45; };
   const B = 1801, buckets = Array.from({ length: B }, () => []);
   const start = Math.floor((nest[0] + T.half) / T.cell) + Math.floor((nest[1] + T.half) / T.cell) * n;
   lab[start] = 0; buckets[0].push(start);

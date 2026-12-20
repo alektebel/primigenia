@@ -230,11 +230,11 @@ typedef struct {
     float first_az, first_x, first_z; /* the first crest cell outside every sector */
 } Flood;
 static int in_gap(float x, float z) { return x >= GAP_X0 && x <= GAP_X1 && fabsf(z - G.nest_z) < GAP_HW; }
-/* the falls slot: a 6 m trench from the lake to the window's edge; ISL-E builds what is beyond it, so the gates close it (a wall across x 1150 to 1370) and the table reports it open */
+/* the falls slot: a 6 m trench from the lake to the window's edge; ISL-E builds what is beyond it, so the gates close it (a wall across x 1150 to 1370) and the table reports it open (round 3: the band is 45 m each side: the slot walls and the crown notch the slot cuts are its rim, not a door) */
 static int in_falls(float x, float z) {
     if (x < 1150.f || x > 1370.f) return 0;
     const float zc = 360.f - (x - 1100.f) * (60.f / 260.f);
-    return fabsf(z - zc) < 25.f;
+    return fabsf(z - zc) < 45.f;
 }
 static void flood(float limit, int sealed, int seal_falls, Flood *r) {
     const int n = F.n; const size_t nn = (size_t)n * n;

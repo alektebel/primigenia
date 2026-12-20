@@ -28,7 +28,7 @@ function measureCaldera(c) {
   return pts.map((p, k) => {
     const sec = K.sectors.find(s => Math.abs(norm(p[0] - s.az)) <= s.half + 1.2); let v = Infinity;
     for (let d = Math.ceil(W[k][0] * 2) / 2; d <= W[k][1]; d += .5) v = Math.min(v, c.out[azIdx(d)]);
-    return { k, az: p[0], kind: sec ? 'climb' : 'hold', sector: sec?.name, v: v === Infinity ? 90 : v };
+    return { loop: 'caldera', k, az: p[0], kind: sec ? 'climb' : 'hold', sector: sec?.name, v: v === Infinity ? 90 : v };
   });
 }
 function measureCrater(cr) {
@@ -38,7 +38,8 @@ function measureCrater(cr) {
     return { k, az: p[0], kind: 'hold', v: v === Infinity ? 90 : v };
   });
 }
-const good = x => x.kind === 'hold' ? x.v >= OK : (x.v >= LO && x.v <= HI);
+const OKK = Number(o('--ok-k', 62));
+const good = x => x.kind === 'hold' ? x.v >= (x.loop === 'caldera' ? OKK : OK) : (x.v >= LO && x.v <= HI);
 // a crown that is at its narrowest and tallest and still leaks sits on a body that is already as high as the crown: lower the body there (the crest keeps its
 // height through the crown, the cliff above the body grows). Body points inside a climbable sector are left alone; none goes under BODY_MIN of its first value.
 const CAP = new Map(), BODY0 = new Map(), BODY_MIN = Number(o('--body-min', .6)), BODY_STEP = Number(o('--body-step', .94));
@@ -63,6 +64,7 @@ function adjust(loop, m) {
     } else {
       const mid = (LO + HI) / 2, r = (tan(mid) / tan(v)) ** 1.1, rr = Math.min(1.5, Math.max(1 / 1.5, r));
       let hw = P[2] / rr; if (hw < 30) { hw = 30; if (rr > 1 && rise < L.rise_max - .05) P[3] = +(bh + Math.min(L.rise_max, rise * Math.min(1.3, rr))).toFixed(2); else stuck++; }
+      if (rr < 1 && P[2] >= 150) P[3] = +(bh + Math.max(6, rise * Math.max(.75, rr))).toFixed(2);   // too steep with a wide crown already: lower the crown's rise instead
       P[2] = +Math.min(330, hw).toFixed(2);
     }
   }
