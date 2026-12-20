@@ -69,3 +69,16 @@ Without the override the look comes from `p.look`, then `biology.mouth`, then `"
 - Teeth are simple spirals/blocks; the cat canines are straight; the rodent incisor is a flat blade; beak look not good.
 - Open angle uses the shared GAPE table; long jaws (croc, horse) swing their tips far at the shared angle.
 - Starter, boar and bear are close from the side at game size.
+
+## Round 2 (2026-12-20)
+Names and loading call are unchanged: `Exemplars.NEW_MOUTH = true; Fauces.look_override = "<name>"` with names `starter wolf cat croc horse boar rodent bear` (`beak` stays an extra, not good). New: `starter_baboon`, `wolf_baboon`, `bear_baboon` load the same way (the baboon-warped versions, kept for comparison). Old mouth is still the default.
+
+1. **Seam.** Cause found: the body's skin-pattern coordinates (`_body_coords`, nearest ring) jump where the muzzle leaves the head. New `Creature._part_coords` (continuous arc along the spine, angle from normal/position) is used only by meshes with meta `smooth_skin` (collar and skin lofts of the new mouth). Before/after: `docs/evidence/parts-valley/C/seam-before-after.jpg` (bear, thin/starter/thick, side/top/below). **Not fully fixed:** the large stepped crack is gone on top/below, but a thin dark zigzag remains at the cheek in side views (see the sheet). Needs a follow-up (match the head surface itself, not only the pattern).
+2. **Teeth.** Thicker (radius ×1.4–1.5), roots 0.05 sunk in the gum, bigger canines. Game-size sheet (valley camera fov 48, 150×100 px crop at 4×): `archetypes-game-distance.jpg`. At that size canines show only as a few white pixels; only croc/horse/wolf read as different heads. Low tier is no better. Not solved for real.
+3. **Silhouettes.** `archetypes-silhouettes.jpg` (black, side). Boar now has a shorter, deeper snout and large crossing tusks (too big, X-shaped when seen from the side); wolf/croc/boar are told apart by length and tusks, starter/bear differ by depth (bear is deeper) but are still close.
+4. **Dog scan.** `tools/blender-mcp/skull_sections.py` + `landmarks/dog.json` (any skull; auto-detects axes, tip and dorsal side; flags in the JSON if wrong) wrote `assets/parts/dog_sections.gd`. Wolf, bear, starter use the dog upper jaw (`"skull": "dog"`) with the baboon mandible whose width is fitted to the dog's. Comparison `dog-vs-baboon.jpg`. Verdict: dog is better for **wolf** (flatter, broader muzzle like a real canid, no ape bulge) and **starter** (rounder, friendlier); for **bear** it is about the same. The extraction used a crude dental-plane guess and one landmark file; depth values near the tip are noisy.
+5. **Babirusa/komodo.** Only measured: the babirusa tusk curvature informed the boar tusk (`tusk` spiral); its mandible mesh was **not** used for the boar lower jaw and the komodo scan was **not** used. Credits added to `tools/ship/CREDITS.txt`.
+
+Counts after round 2: high 2104–2420 tris (≤2500), low 728–786 (≤800).
+
+**Recommendation for the starter's first mouth:** `starter` (dog-based): short, plain, small canines, not uncanny. Fix the cheek seam first.

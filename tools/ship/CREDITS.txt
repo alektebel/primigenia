@@ -218,3 +218,8 @@ National Museum of Natural History, Smithsonian Open Access (CC0 1.0).
 Papio hamadryas, USNM 258502 cranium and USNM A49732 mandible.
 http://n2t.net/ark:/65665/32e614c13-3ce2-48e3-8e9a-d3f38811bad0
 http://n2t.net/ark:/65665/37588e26d-da72-47d9-adbb-260285b91010
+
+Fauces (round 2) — derived upper-jaw cross-sections of a dog cranium: NIH 3D
+model 3DPX-000282 (3D Systems / NIH 3D Print Exchange), public domain.
+Boar tusk curvature was measured on the Smithsonian NMNH babirusa mandible
+(Babyrousa babyrussa, USNM 218066, CC0 1.0); no mesh is shipped.

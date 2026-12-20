@@ -42,7 +42,13 @@ func bounds(node: Node3D) -> AABB:
 
 func snap(file: String) -> void:
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_jpg(out.path_join(file + ".jpg"), .94)
+	var img := root.get_texture().get_image()
+	if root.size.x > 1000:
+		var w := 150
+		var h := 100
+		img = img.get_region(Rect2i(root.size.x / 2 - w / 2, root.size.y / 2 - h / 2, w, h))
+		img.resize(w * 4, h * 4, Image.INTERPOLATE_NEAREST)
+	img.save_jpg(out.path_join(file + ".jpg"), .94)
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -55,7 +61,7 @@ func run() -> void:
 	Exemplars.NEW_MOUTH = true
 	root.get_node("Game").settings.quality = tier
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
-	root.size = Vector2i(480, 360)
+	root.size = Vector2i(1920, 1080) if mode == "game" else Vector2i(480, 360)
 	root.msaa_3d = Viewport.MSAA_4X
 	root.add_child(camera)
 	camera.near = .002
@@ -105,6 +111,8 @@ func run() -> void:
 		var open: float = float(node.get_meta("open"))
 		var views := {"side": [muzzle.global_basis.x, 0.0], "quarter": [(muzzle.global_basis.x * .8 + muzzle.global_basis.z * .65 + muzzle.global_basis.y * .3), 0.0],
 			"front": [muzzle.global_basis.z + muzzle.global_basis.y * .08, 0.0], "open": [(muzzle.global_basis.x + muzzle.global_basis.z * .38 + muzzle.global_basis.y * .12), open]}
+		if mode == "game":
+			views = {"side": views.side, "quarter": views.quarter}
 		if mode == "side":
 			views = {"side": views.side}
 		elif mode == "one":
@@ -114,8 +122,10 @@ func run() -> void:
 		for v in views:
 			jaw.rotation.x = views[v][1]
 			var b2 := bounds(node)
-			camera.fov = 32
+			camera.fov = 48 if mode == "game" else 32
 			var dist := maxf(span, b2.size.length()) * .5 / tan(deg_to_rad(16)) * 1.12 * (float(OS.get_environment("MOUTH_ZOOM")) if OS.get_environment("MOUTH_ZOOM") != "" else 1.0)
+			if mode == "game":
+				dist = 11.87
 			if OS.get_environment("MOUTH_FIXED") != "":
 				dist = float(OS.get_environment("MOUTH_FIXED"))
 			var c2 := b2.get_center()

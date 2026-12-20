@@ -6,6 +6,7 @@ const COLLAR_CENTER := Vector3(0, .15, -.29)
 const Scan := preload("res://creature/assets/parts/papio_sections.gd")
 const DETAIL := preload("res://creature/assets/parts/papio_normal.png")
 const Looks := preload("res://creature/mouth_looks.gd")
+const Dog := preload("res://creature/assets/parts/dog_sections.gd")
 const SIDE := .70711
 
 ## Tools only: force one look for every mouth built (the game picks from the creature's biology).
@@ -36,20 +37,35 @@ func look_name(p: Dictionary) -> String:
 		n = str(p.get("look", ""))
 	if n == "":
 		n = str(mats.bio.get("mouth", "starter"))
-	return n if Looks.LOOKS.has(n) else "starter"
+	return n if Looks.LOOKS.has(n.trim_suffix("_baboon")) else "starter"
 
 func reach_of(upper: bool) -> float:
 	return fl("length") * (1.0 if upper else fl("under"))
 
 ## Millimetres [left, right, depth] at fraction t along the jaw, between the 13 scan stations.
 func scan_row(upper: bool, t: float) -> Array:
-	var rows: Array = Scan.MAXILLA if upper else Scan.MANDIBLE
+	var dog := str(L.get("skull", "")) == "dog"
+	var rows: Array = Dog.MAXILLA if (dog and upper) else (Scan.MAXILLA if upper else Scan.MANDIBLE)
 	var f := clampf(t, 0.0, 1.0) * 12.0
 	var i := mini(int(f), 11)
 	var k := f - i
 	var a: Array = rows[i]
 	var b: Array = rows[i + 1]
-	return [lerpf(a[0], b[0], k), lerpf(a[1], b[1], k), lerpf(a[2], b[2], k)]
+	var row := [lerpf(a[0], b[0], k), lerpf(a[1], b[1], k), lerpf(a[2], b[2], k)]
+	if dog and not upper:
+		# The baboon mandible is paired with the dog's upper jaw: its width follows the dog's outline.
+		var bab: Array = Scan.MAXILLA
+		var ba: Array = bab[i]
+		var bb: Array = bab[i + 1]
+		var bw := lerpf(float(ba[1]) - float(ba[0]), float(bb[1]) - float(bb[0]), k)
+		var dw := float(row[1]) - float(row[0])
+		var dgw := (float(Dog.MAXILLA[i][1]) - float(Dog.MAXILLA[i][0])) * (1.0 - k) + (float(Dog.MAXILLA[i + 1][1]) - float(Dog.MAXILLA[i + 1][0])) * k
+		var f2 := dgw / maxf(bw, 1.0)
+		var mw := lerpf(float(Scan.MANDIBLE[i][1]) - float(Scan.MANDIBLE[i][0]), float(Scan.MANDIBLE[i + 1][1]) - float(Scan.MANDIBLE[i + 1][0]), k)
+		var mc := lerpf(float(Scan.MANDIBLE[i][1]) + float(Scan.MANDIBLE[i][0]), float(Scan.MANDIBLE[i + 1][1]) + float(Scan.MANDIBLE[i + 1][0]), k) * .5
+		var src: Array = Scan.MANDIBLE[i]
+		row = [mc - mw * f2 * .5, mc + mw * f2 * .5, lerpf(float(src[2]), float(Scan.MANDIBLE[i + 1][2]), k)]
+	return row
 
 ## One transverse section of a jaw. `back` is -1 or -2 for the two rings that carry the cut
 ## back over the ramus. `bone` skips the lip so teeth can be seated on the same section.
@@ -289,7 +305,7 @@ func place_tooth(parent: Node3D, label: String, geo: CreatureGeo, mat, root: Vec
 	geo.scale_all(r)
 	var tooth := piece(parent, label, geo, mat)
 	tooth.set_meta("tooth", true)
-	tooth.transform = Transform3D(Basis(x, y, z), root * r)
+	tooth.transform = Transform3D(Basis(x, y, z), (root - y * .05) * r)
 	return tooth
 
 func mouth(p: Dictionary, radius: float) -> Node3D:
@@ -433,7 +449,7 @@ func build_teeth(parent: Node3D, upper: bool, offset: Vector3, r: float, mat) ->
 		pairs = mini(pairs, 1)
 	if pairs > 0 and fl("incisor") > 0.0:
 		var len := fl("incisor")
-		var rad := .03 + .036 * len
+		var rad := .045 + .05 * len
 		var kind := "rodent" if len > .4 else ("chisel" if fl("cheek_kind") == 2 else "cone")
 		var r0 := margin_at(upper, 1.0, 1.0).x
 		var du := clampf(rad * 2.1 / maxf(r0, .02), .12, .5)
@@ -458,7 +474,7 @@ func build_teeth(parent: Node3D, upper: bool, offset: Vector3, r: float, mat) ->
 		for s in [-1, 1]:
 			var wear: float = wear_of.call(index)
 			var size := cl * (1.0 if upper else .84) * wear
-			var rad := .07 * fl("canine_w") * (.8 + .6 * cl)
+			var rad := .105 * fl("canine_w") * (.8 + .6 * cl)
 			var at := margin_at(upper, tc, s, true)
 			var tusk := fl("tusk")
 			at.x *= (.97 if upper else .92) if tusk == 0.0 else (1.0 if upper else 1.12)
@@ -490,7 +506,7 @@ func build_teeth(parent: Node3D, upper: bool, offset: Vector3, r: float, mat) ->
 			for s in [-1, 1]:
 				var wear: float = wear_of.call(index)
 				var h := size * gain * wear * (.82 + .36 * float((seed * 3 + index * 11) % 9) / 8.0)
-				var rad := size * (.45 if kind == "cone" else (.45 if kind == "block" else .34)) * (.85 + .3 * float((seed + index * 5) % 7) / 6.0)
+				var rad := size * (.6 if kind == "cone" else (.55 if kind == "block" else .42)) * (.85 + .3 * float((seed + index * 5) % 7) / 6.0)
 				var at := margin_at(upper, t, s, true)
 				at.x *= .97 if upper else .9
 				at.x -= s * .04
