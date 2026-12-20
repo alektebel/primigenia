@@ -56,10 +56,22 @@ export function build(prologue, gates, masks, shape) {
     // the floor: walk inward until the ground is within 6 m of its value 50 m inside the wall
     let r2 = r1; while (r2 > 100 && shape.ground(c0[0] + dir[0] * r2, c0[1] + dir[1] * r2) > K.floor_ref + 8) r2 -= 2;
     const pg = [c0[0] + dir[0] * r2, c0[1] + dir[1] * r2], hg = shape.ground(pg[0], pg[1]) + 1;
-    const grade = Math.tan(rad(L.deg)), len = (hc - hg) / grade;
-    const pf = [pc[0] - dir[0] * len, pc[1] - dir[1] * len], tail = [pf[0] - dir[0] * L.tail, pf[1] - dir[1] * L.tail];
-    channel(`Climbing line ${L.name}`, [[pc[0] + dir[0] * 6, pc[1] + dir[1] * 6, L.hw, hc], [pf[0], pf[1], L.hw, hg], [tail[0], tail[1], L.hw, hg]], L.wall);
-    lines.push({ name: L.name, az: L.az, crest: pc, foot: pf, deg: L.deg, crest_h: hc, foot_h: hg });
+    // the floor of the route follows the ground where the ground is gentler than L.deg and is cut to a L.deg ramp where it is steeper:
+    // f(s) = min(ground(s), f(s - ds) + ds * tan(deg)), from the foot out past the crest until it meets the upland again. A channel only
+    // lowers ground, so a ramp that would stand above a tier (the ledge) is not asked for: the route walks the tier and ramps the next face.
+    const grade = Math.tan(rad(L.deg)), ds = 3, pts = [];
+    let f = hg, rr = r2 - L.tail, cut = 0;
+    const at = r => [c0[0] + dir[0] * r, c0[1] + dir[1] * r];
+    pts.push([...at(rr), L.hw, hg]);
+    for (rr = r2; rr < r1 + 260; rr += ds) {
+      const [x, y] = at(rr), g = shape.ground(x, y); f = Math.min(g, f + ds * grade);
+      if (g - f > 0.4) cut++;
+      if (pts.length === 1 || Math.round((rr - r2) / ds) % 2 === 0) pts.push([x, y, L.hw, f]);
+      if (rr > r1 && g - f < 0.3) break;
+    }
+    channel(`Climbing line ${L.name}`, pts, L.wall);
+    const pf = at(r2);
+    lines.push({ name: L.name, az: L.az, crest: pc, foot: pf, deg: L.deg, crest_h: hc, foot_h: hg, points: pts.length, cut_samples: cut });
   }
 
   // ---- the prologue (derived) -----------------------------------------------------------------------------------------------

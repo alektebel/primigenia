@@ -264,6 +264,7 @@ island-pack-check:
 	node tools/island/freeze.mjs --check
 	node tools/island/check-greybox.mjs
 	node tools/island/check-caldera.mjs
+	node tools/island/caldera_look.mjs --check
 
 # ISL-C (docs/briefs/isl-c.md): the caldera island. caldera-build derives the crater from greybox, builds the rim, lines and
 # masks (it needs build/terrain_cli: the masks are made from the generated shape) and packs it; island-pack-check fails when
@@ -271,6 +272,7 @@ island-pack-check:
 .PHONY: caldera-build caldera-gate-test caldera-metrics
 caldera-build: $(BUILD)/terrain_cli
 	nice -n 10 tools/island/caldera_build.sh $(BUILD)/island/caldera --write
+	node tools/island/caldera_look.mjs
 $(BUILD)/caldera_gate_test: tests/test_caldera_gate.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 caldera-gate-test: $(BUILD)/caldera_gate_test

@@ -75,7 +75,7 @@ static func game_params(seed: int = 1, island: String = "star") -> Dictionary:
 	elif island == "caldera":
 		# Erosion comes from the island's own block (hydraulic droplets; stream power is off because it fills the closed caldera up to its rim)
 		# and its EROSION and PROTECT masks; the authored faces are protected. Warp, rivers, caves and sea cliffs stay off, as greybox.
-		params.merge({"stream_iters": 0, "warp_m": 0.0, "rivers": 0.0, "caves": 0.0, "sea_cliffs": 0.0, "hard_rock": 0.0})
+		params.merge({"stream_iters": 0, "warp_m": 0.0, "rivers": 0.0, "caves": 0.0, "sea_cliffs": 0.0})
 	return params
 
 const MAGIC := 0x30304D43  # "CM00"

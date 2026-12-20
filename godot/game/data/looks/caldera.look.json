@@ -1,0 +1,522 @@
+{
+ "_doc": "Look map of the caldera island (docs/briefs/isl-c.md step 7). Derived by tools/island/caldera_look.mjs from greybox.look.json turned (x, z) -> (-z, x), plus the caldera zones. Same file format as greybox.look.json. Rules the zones cannot express yet (slope is not an input of the look map) are listed in `rules` for the loader port (step 10).",
+ "version": 1,
+ "island": "caldera",
+ "zones": [
+  {
+   "id": "outside_valley",
+   "layer": "forest",
+   "shape": "ring",
+   "x": 0,
+   "z": 0,
+   "r0": 176,
+   "r1": 100000,
+   "feather": 10,
+   "strength": 1
+  },
+  {
+   "id": "grazer_channel_walls",
+   "layer": "forest",
+   "shape": "polyline",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     37.5,
+     -65
+    ],
+    [
+     60,
+     -90
+    ],
+    [
+     110,
+     -90
+    ],
+    [
+     130,
+     0
+    ]
+   ],
+   "half_width": 26,
+   "inner": 12,
+   "feather": 10,
+   "strength": 0.6
+  },
+  {
+   "id": "raider_channel_walls",
+   "layer": "forest",
+   "shape": "polyline",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     37.5,
+     65
+    ],
+    [
+     60,
+     90
+    ],
+    [
+     110,
+     90
+    ],
+    [
+     130,
+     0
+    ]
+   ],
+   "half_width": 26,
+   "inner": 12,
+   "feather": 10,
+   "strength": 0.6
+  },
+  {
+   "id": "pass_channel_walls",
+   "layer": "forest",
+   "shape": "polyline",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     165,
+     0
+    ],
+    [
+     195,
+     0
+    ],
+    [
+     225,
+     0
+    ],
+    [
+     265,
+     0
+    ],
+    [
+     285,
+     0
+    ],
+    [
+     0,
+     285
+    ]
+   ],
+   "half_width": 20,
+   "inner": 8,
+   "feather": 8,
+   "strength": 0.7
+  },
+  {
+   "id": "home_floor",
+   "layer": "meadow",
+   "shape": "circle",
+   "x": 0,
+   "z": 0,
+   "r": 40,
+   "feather": 22,
+   "strength": 1
+  },
+  {
+   "id": "grazer_hollow_floor",
+   "layer": "meadow",
+   "shape": "circle",
+   "x": 37.5,
+   "z": -65,
+   "r": 40,
+   "feather": 22,
+   "strength": 1
+  },
+  {
+   "id": "raider_hollow_floor",
+   "layer": "meadow",
+   "shape": "circle",
+   "x": 37.5,
+   "z": 65,
+   "r": 40,
+   "feather": 22,
+   "strength": 1
+  },
+  {
+   "id": "grazer_channel_floor",
+   "layer": "meadow",
+   "shape": "polyline",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     37.5,
+     -65
+    ],
+    [
+     60,
+     -90
+    ],
+    [
+     110,
+     -90
+    ],
+    [
+     130,
+     0
+    ]
+   ],
+   "half_width": 10,
+   "inner": 0,
+   "feather": 8,
+   "strength": 1
+  },
+  {
+   "id": "raider_channel_floor",
+   "layer": "meadow",
+   "shape": "polyline",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     37.5,
+     65
+    ],
+    [
+     60,
+     90
+    ],
+    [
+     110,
+     90
+    ],
+    [
+     130,
+     0
+    ]
+   ],
+   "half_width": 10,
+   "inner": 0,
+   "feather": 8,
+   "strength": 1
+  },
+  {
+   "id": "pass_channel_floor",
+   "layer": "meadow",
+   "shape": "polyline",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     165,
+     0
+    ],
+    [
+     195,
+     0
+    ],
+    [
+     225,
+     0
+    ],
+    [
+     265,
+     0
+    ],
+    [
+     285,
+     0
+    ],
+    [
+     0,
+     285
+    ]
+   ],
+   "half_width": 6,
+   "inner": 0,
+   "feather": 6,
+   "strength": 1
+  },
+  {
+   "id": "pond_bank",
+   "layer": "bank",
+   "shape": "circle",
+   "x": -40,
+   "z": 0,
+   "r": 9,
+   "feather": 5,
+   "strength": 1
+  },
+  {
+   "id": "sinkhole_rim",
+   "layer": "bank",
+   "shape": "circle",
+   "x": 149,
+   "z": 13,
+   "r": 8,
+   "feather": 4,
+   "strength": 0.8
+  },
+  {
+   "id": "half_see_knoll_clearing",
+   "layer": "clearing",
+   "shape": "circle",
+   "x": 65,
+   "z": 0,
+   "r": 22,
+   "feather": 10,
+   "strength": 1
+  },
+  {
+   "id": "pass_guard_clearing",
+   "layer": "clearing",
+   "shape": "circle",
+   "x": 174,
+   "z": 5,
+   "r": 22,
+   "feather": 8,
+   "strength": 0.8
+  },
+  {
+   "id": "caldera_lake_bank",
+   "layer": "bank",
+   "shape": "circle",
+   "x": 650,
+   "z": 450,
+   "r": 60,
+   "feather": 30,
+   "strength": 0.9
+  },
+  {
+   "id": "caldera_floor_meadow",
+   "layer": "meadow",
+   "shape": "circle",
+   "x": 250,
+   "z": 50,
+   "r": 260,
+   "feather": 120,
+   "strength": 0.7
+  },
+  {
+   "id": "spillway_floor",
+   "layer": "meadow",
+   "shape": "polyline",
+   "pts": [
+    [
+     285,
+     0
+    ],
+    [
+     330,
+     60
+    ],
+    [
+     420,
+     170
+    ],
+    [
+     520,
+     290
+    ],
+    [
+     610,
+     400
+    ]
+   ],
+   "half_width": 8,
+   "inner": 0,
+   "feather": 8,
+   "strength": 0.8
+  },
+  {
+   "id": "plug_clearing",
+   "layer": "clearing",
+   "shape": "circle",
+   "x": 770,
+   "z": 5,
+   "r": 40,
+   "feather": 30,
+   "strength": 0.9
+  },
+  {
+   "id": "fumarole_flat",
+   "layer": "clearing",
+   "shape": "circle",
+   "x": -350,
+   "z": 350,
+   "r": 60,
+   "feather": 30,
+   "strength": 0.9
+  }
+ ],
+ "keep_out": [
+  {
+   "id": "nest",
+   "shape": "circle",
+   "x": 0,
+   "z": 0,
+   "r": 15
+  },
+  {
+   "id": "mark_grazer_hollow",
+   "shape": "circle",
+   "x": 37.5,
+   "z": -65,
+   "r": 12
+  },
+  {
+   "id": "mark_raider_hollow",
+   "shape": "circle",
+   "x": 37.5,
+   "z": 65,
+   "r": 12
+  },
+  {
+   "id": "mark_pass_guard",
+   "shape": "circle",
+   "x": 174,
+   "z": 5,
+   "r": 20
+  },
+  {
+   "id": "mark_pass_out",
+   "shape": "circle",
+   "x": 250,
+   "z": 0,
+   "r": 12
+  },
+  {
+   "id": "mark_ledge_lip",
+   "shape": "circle",
+   "x": 174,
+   "z": 11,
+   "r": 12
+  },
+  {
+   "id": "mark_sinkhole",
+   "shape": "circle",
+   "x": 149,
+   "z": 13,
+   "r": 12
+  },
+  {
+   "id": "channel_grazer",
+   "shape": "polyline",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     37.5,
+     -65
+    ],
+    [
+     60,
+     -90
+    ],
+    [
+     110,
+     -90
+    ],
+    [
+     130,
+     0
+    ]
+   ],
+   "half_width": 4
+  },
+  {
+   "id": "channel_raider",
+   "shape": "polyline",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     37.5,
+     65
+    ],
+    [
+     60,
+     90
+    ],
+    [
+     110,
+     90
+    ],
+    [
+     130,
+     0
+    ]
+   ],
+   "half_width": 4
+  },
+  {
+   "id": "channel_pass",
+   "shape": "polyline",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     165,
+     0
+    ],
+    [
+     195,
+     0
+    ],
+    [
+     225,
+     0
+    ],
+    [
+     265,
+     0
+    ],
+    [
+     285,
+     0
+    ],
+    [
+     0,
+     285
+    ]
+   ],
+   "half_width": 4
+  },
+  {
+   "id": "mark_plug",
+   "shape": "circle",
+   "x": 770,
+   "z": 5,
+   "r": 14
+  },
+  {
+   "id": "mark_lake",
+   "shape": "circle",
+   "x": 650,
+   "z": 450,
+   "r": 40
+  }
+ ],
+ "rules": {
+  "forest_max_slope_deg": 40,
+  "bare_rock_above_slope_deg": 45,
+  "scrub_on_apron": "sparse",
+  "crest_and_outer_flank": "scrub and grass",
+  "boulders_on_apron": "visual props only (valley_props.gd)"
+ }
+}
