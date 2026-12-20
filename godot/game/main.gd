@@ -61,10 +61,20 @@ func _ready() -> void:
 		if a.begins_with("--arena="):
 			Game.goto_arena.call_deferred(a.substr(8))
 			return
+	# `--blob-lab[=<style>[:<kit>[:<mode>]]]` after "--": the blob lab (lab/blobs), a grey-box fight-style lab (GDScript only)
+	for a in CliArgs.user_args():
+		if a == "--blob-lab" or a.begins_with("--blob-lab="):
+			get_tree().change_scene_to_file.call_deferred("res://lab/blobs/blob_lab.tscn")
+			return
 	# `--zoo-case=<body>:<course>` after "--": live replay of one movement-eval case (devtools/zoo/motion_replay.gd)
 	for a in CliArgs.user_args():
 		if a.begins_with("--zoo-case="):
 			get_tree().change_scene_to_file.call_deferred("res://devtools/zoo/motion_replay.tscn")
+			return
+	# `--label[=fight|all|pairs]` after "--": the owner labels movement clips good or off (devtools/zoo/label_mode.gd, A224)
+	for a in CliArgs.user_args():
+		if a == "--label" or a.begins_with("--label="):
+			get_tree().change_scene_to_file.call_deferred("res://devtools/zoo/label_mode.tscn")
 			return
 	var sc_name := _scenario_arg()
 	if "--fast" in CliArgs.user_args() and sc_name == "":

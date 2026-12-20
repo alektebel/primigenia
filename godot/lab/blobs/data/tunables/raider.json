@@ -1,0 +1,9 @@
+{
+ "raider.fight_m": {
+  "v": 3.5,
+  "min": 0,
+  "max": 12,
+  "step": 0.5,
+  "note": "starting value (scenarios brief, LAB-4): a raider with no egg fights you when you are this close"
+ }
+}

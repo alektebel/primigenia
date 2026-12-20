@@ -1,0 +1,5 @@
+{"time":"2026-12-09T10:00:00","build":"fixture","verdict":"good","why":[],"text":"","style":"melee","kit":"biter","foe_kit":"bite_only","foe_brain":"brawler","mode":"ground","n_foes":1}
+{"time":"2026-12-09T10:05:00","build":"fixture","verdict":"off","why":["too slow","boring"],"text":"","style":"melee","kit":"biter","foe_kit":"bite_only","foe_brain":"brawler","mode":"ground","n_foes":1}
+{"time":"2026-12-09T10:10:00","build":"fixture","verdict":"good","why":[],"text":"","style":"duel","kit":"charger","foe_kit":"bite_only","foe_brain":"brawler","mode":"ground","n_foes":2}
+{"time":"2026-12-09T10:11:00","build":"fixture","verdict":"unsure","why":[],"text":"","style":"duel","kit":"charger","foe_kit":"bite_only","foe_brain":"brawler","mode":"ground","n_foes":2}
+{"time":"2026-12-09T10:12:00","build":"fixture","verdict":"note","why":[],"text":"the charge reads well","style":"duel","kit":"charger","foe_kit":"bite_only","foe_brain":"brawler","mode":"ground","n_foes":2}

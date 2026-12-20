@@ -1,0 +1,47 @@
+{
+ "title": "titan",
+ "scenario": "titan",
+ "goal": "Break both legs (green rings); when it topples, hit the head for x2.5. Lure its charge into a rock to stun it.",
+ "note": "Every number below is a starting value (docs/briefs/blob-lab-scenarios.md, LAB-4) unless a source is named; the owner's hands decide.",
+ "style": "pointer",
+ "kit": "biter",
+ "player_size": "medium",
+ "lines": [
+  "Left click a part: attack it.  Click the ground: move.  Right click: dash (hold to charge).  L: old layout.",
+  "A titan 5.5 times your size. Its body takes x0.2; its two green-ringed legs take x1; its head (pink ring, only when it is down, stunned or has bitten) takes x2.5.",
+  "Every attack is a big filled shape on the ground: leave it. Lure its charge into a rock to stun it."
+ ],
+ "foes": [
+  {
+   "brain": "titan",
+   "kit": "bite_only",
+   "size": "medium",
+   "at": [
+    0,
+    12
+   ],
+   "name": "titan"
+  }
+ ],
+ "friends": 0,
+ "rules": [
+  "telegraph",
+  "titan"
+ ],
+ "numbers": {
+  "telegraph.windup_s": 0.6,
+  "global.hit_pause_ms": 80,
+  "global.pushback_m": 0.6,
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 2.25,
+  "global.foe_hp_k": 1.0,
+  "bruiser.pause_s": 0.6,
+  "bruiser.stagger_s": 0.9,
+  "impact.on": 1
+ },
+ "player_at": [
+  0,
+  -8
+ ],
+ "cam_zoom": 0.5
+}

@@ -1,0 +1,23 @@
+{
+ "punish.on": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "1: the rule is on"
+ },
+ "punish.k": {
+  "v": 1.5,
+  "min": 1.0,
+  "max": 3.0,
+  "step": 0.25,
+  "note": "brief LAB-4: damage x1.5 on an open foe. Starting value"
+ },
+ "punish.extra_s": {
+  "v": 0.6,
+  "min": 0.0,
+  "max": 1.5,
+  "step": 0.1,
+  "note": "brief: open for its recovery plus this. Starting value"
+ }
+}

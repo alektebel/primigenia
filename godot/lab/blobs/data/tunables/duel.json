@@ -1,0 +1,11 @@
+{
+ "duel.lock_range":   {"v": 10.0, "min": 3.0, "max": 24.0, "step": 1.0, "note": "starting value: the surface gap at which two fighters lock into a face-off"},
+ "duel.lost_range":   {"v": 24.0, "min": 8.0, "max": 40.0, "step": 1.0, "note": "CB_FO_LOCK_RANGE 24 m"},
+ "duel.lost_s":       {"v": 1.0, "min": 0.1, "max": 5.0, "step": 0.1, "note": "CB_FO_LOST_TICKS 10 = 1 s"},
+ "duel.circle_k":     {"v": 0.5, "min": 0.2, "max": 1.0, "step": 0.05, "note": "CB_FO_CIRCLE_K 0.5: a strafe moves at this x the run speed"},
+ "duel.turn_rad_s":   {"v": 4.0, "min": 1.0, "max": 10.0, "step": 0.5, "note": "CB_FO_TURN_RAD 0.4 / tick = 4 rad/s for a 0.6 m body (bigger x sqrt(0.6/r))"},
+ "duel.windup_turn_rad_s": {"v": 1.5, "min": 0.0, "max": 6.0, "step": 0.5, "note": "CB_FO_WINDUP_COS/SIN: 1.5 rad/s left in a wind-up"},
+ "duel.retreat_m":    {"v": 1.0, "min": 0.0, "max": 4.0, "step": 0.25, "note": "CB_FO_RETREAT_M 1 m over CB_FO_RETREAT_TICKS 4 (S within 5 ticks of a hit)"},
+ "duel.committed":    {"v": 1, "min": 0, "max": 1, "step": 1, "note": "1: no walking during wind-up, active and recovery (committed attacks, A164)"},
+ "duel.dodge_key_moves": {"v": 1, "min": 0, "max": 1, "step": 1, "note": "1: Q/E fire the dodge move even when the kit has none"}
+}

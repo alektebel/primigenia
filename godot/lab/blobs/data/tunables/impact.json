@@ -1,0 +1,268 @@
+{
+ "impact.on": {
+  "v": 0,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "master toggle (key . in the lab): 1 = the impact pass is on. Every number below is a starting value (docs/briefs/blob-lab-impact.md, LAB-4); the pointer experience turns it on, other experiences start with it off"
+ },
+ "impact.hitstop_light_ms": {
+  "v": 60,
+  "min": 0,
+  "max": 300,
+  "step": 10,
+  "note": "starting value (brief A1): both bodies freeze this long on a landed light hit (sim time; replaces global.hit_pause_ms while impact is on)"
+ },
+ "impact.hitstop_heavy_ms": {
+  "v": 110,
+  "min": 0,
+  "max": 300,
+  "step": 10,
+  "note": "starting value (brief A1): freeze on a heavy (charged, opening, big-damage) or lunge hit"
+ },
+ "impact.hitstop_kill_ms": {
+  "v": 140,
+  "min": 0,
+  "max": 400,
+  "step": 10,
+  "note": "starting value (brief A1): freeze on the killing blow"
+ },
+ "impact.kb_light_m": {
+  "v": 1.2,
+  "min": 0,
+  "max": 6,
+  "step": 0.1,
+  "note": "starting value (brief A2): metres the body hit by a light hit is pushed along the hit direction (replaces global.pushback_m while impact is on)"
+ },
+ "impact.kb_heavy_m": {
+  "v": 2.5,
+  "min": 0,
+  "max": 8,
+  "step": 0.1,
+  "note": "starting value (brief A2): knockback of a heavy hit"
+ },
+ "impact.kb_lunge_m": {
+  "v": 4.0,
+  "min": 0,
+  "max": 10,
+  "step": 0.25,
+  "note": "starting value (brief A2): knockback of a lunge or leap hit"
+ },
+ "impact.kb_s": {
+  "v": 0.18,
+  "min": 0.05,
+  "max": 0.6,
+  "step": 0.01,
+  "note": "starting value (brief A2): the knockback is eased out over this many seconds"
+ },
+ "impact.bump_stagger_s": {
+  "v": 0.35,
+  "min": 0,
+  "max": 1.5,
+  "step": 0.05,
+  "note": "starting value (brief A2): a foe knocked into another one staggers the one it hits for this long"
+ },
+ "impact.interrupt_s": {
+  "v": 0.5,
+  "min": 0,
+  "max": 2,
+  "step": 0.05,
+  "note": "starting value (brief A2): stagger after a wind-up is cancelled by a heavy bite or a lunge (light hits never interrupt)"
+ },
+ "impact.heavy_dmg": {
+  "v": 18,
+  "min": 1,
+  "max": 100,
+  "step": 1,
+  "note": "starting value: a move with this much damage or more counts as heavy for hit-stop, knockback and interrupt (a full-charge bite is 22)"
+ },
+ "impact.squash": {
+  "v": 1.0,
+  "min": 0,
+  "max": 2,
+  "step": 0.1,
+  "note": "starting value (brief A3): strength of the squash and stretch (0 = none); visual only"
+ },
+ "impact.flash_ms": {
+  "v": 80,
+  "min": 0,
+  "max": 300,
+  "step": 10,
+  "note": "starting value (brief A4): the victim flashes white this long"
+ },
+ "impact.burst_n": {
+  "v": 8,
+  "min": 0,
+  "max": 16,
+  "step": 1,
+  "note": "starting value (brief A4): particles in the burst at the contact point (6 to 10 asked); visual only"
+ },
+ "impact.numbers": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "starting value (brief A5): damage numbers pop at the contact point (1) or not (0)"
+ },
+ "impact.shake": {
+  "v": 1.0,
+  "min": 0,
+  "max": 3,
+  "step": 0.1,
+  "note": "starting value (brief A6): camera shake strength (0 turns shake off); trauma squared drives it"
+ },
+ "impact.trauma_light": {
+  "v": 0.2,
+  "min": 0,
+  "max": 1,
+  "step": 0.05,
+  "note": "starting value (brief A6): trauma added by a light hit"
+ },
+ "impact.trauma_heavy": {
+  "v": 0.45,
+  "min": 0,
+  "max": 1,
+  "step": 0.05,
+  "note": "starting value (brief A6): trauma added by a heavy hit or a lunge"
+ },
+ "impact.trauma_hurt": {
+  "v": 0.35,
+  "min": 0,
+  "max": 1,
+  "step": 0.05,
+  "note": "starting value (brief A6): trauma added when you are hit"
+ },
+ "impact.trauma_decay": {
+  "v": 1.5,
+  "min": 0.2,
+  "max": 6,
+  "step": 0.1,
+  "note": "starting value (brief A6): trauma lost per second"
+ },
+ "impact.shake_m": {
+  "v": 0.35,
+  "min": 0,
+  "max": 1,
+  "step": 0.05,
+  "note": "starting value: camera offset in metres at trauma 1 (squared)"
+ },
+ "impact.shake_deg": {
+  "v": 2.5,
+  "min": 0,
+  "max": 10,
+  "step": 0.5,
+  "note": "starting value: camera roll in degrees at trauma 1 (squared)"
+ },
+ "impact.zoom_punch": {
+  "v": 3.0,
+  "min": 0,
+  "max": 10,
+  "step": 0.5,
+  "note": "starting value (brief A6): degrees the field of view narrows on a heavy hit, then eases back (0 = off)"
+ },
+ "impact.slowmo_s": {
+  "v": 0.25,
+  "min": 0,
+  "max": 1,
+  "step": 0.05,
+  "note": "starting value (brief A6): real seconds of slow motion on the killing blow"
+ },
+ "impact.slowmo_scale": {
+  "v": 0.35,
+  "min": 0.1,
+  "max": 1,
+  "step": 0.05,
+  "note": "starting value (brief A6): time scale during that slow motion"
+ },
+ "impact.volume": {
+  "v": 0.6,
+  "min": 0,
+  "max": 1,
+  "step": 0.05,
+  "note": "starting value (brief A7): volume of the impact sounds (0 = silent)"
+ },
+ "impact.hop_m": {
+  "v": 0.8,
+  "min": 0,
+  "max": 2,
+  "step": 0.1,
+  "note": "starting value (brief B8): metres your auto-bite hops into the target, then back out to reach distance"
+ },
+ "impact.repo_min_s": {
+  "v": 0.6,
+  "min": 0,
+  "max": 3,
+  "step": 0.1,
+  "note": "starting value (brief B9): a foe steps back or circles at least this long after an attack"
+ },
+ "impact.repo_max_s": {
+  "v": 1.2,
+  "min": 0,
+  "max": 3,
+  "step": 0.1,
+  "note": "starting value (brief B9): ... and at most this long"
+ },
+ "impact.wedge_flash_ms": {
+  "v": 100,
+  "min": 0,
+  "max": 300,
+  "step": 10,
+  "note": "starting value (brief B10): the wedge of a wind-up turns bright for its last this many ms"
+ },
+ "impact.opening_s": {
+  "v": 1.2,
+  "min": 0,
+  "max": 3,
+  "step": 0.1,
+  "note": "starting value (scenarios brief fix 1, was 0.8): the window in which the next hit on an open foe is the free heavy one"
+ },
+ "impact.opening_dmg_k": {
+  "v": 2.0,
+  "min": 1,
+  "max": 4,
+  "step": 0.25,
+  "note": "starting value (brief B11): damage x of the free heavy hit (the full-charge bite is 2.0)"
+ },
+ "impact.lunge_cd": {
+  "v": 1.6,
+  "min": 0,
+  "max": 10,
+  "step": 0.1,
+  "note": "starting value (brief B12): lunge cooldown while impact is on (pointer.lunge_cd, 2.5 s, stays for impact off)"
+ },
+ "impact.hp_drain_s": {
+  "v": 0.4,
+  "min": 0.1,
+  "max": 2,
+  "step": 0.05,
+  "note": "starting value (brief C13): the lost chunk of a health bar stays white, then drains over this many seconds"
+ },
+ "impact.vignette_hp": {
+  "v": 0.25,
+  "min": 0,
+  "max": 1,
+  "step": 0.05,
+  "note": "starting value (brief C13): below this share of health the screen edge reddens and the bar pulses"
+ },
+ "impact.foe_dmg_k": {
+  "v": 1.5,
+  "min": 0.5,
+  "max": 4,
+  "step": 0.25,
+  "note": "starting value (scenarios brief fix 2, was 2.0): foes' damage x while impact is on; the pressure comes from a third foe, not from raw damage"
+ },
+ "impact.open_hang_s": {
+  "v": 0.5,
+  "min": 0,
+  "max": 2,
+  "step": 0.1,
+  "note": "starting value (scenarios brief fix 1): an open foe stumbles and hangs this long (a short stagger) so the free hit is reachable"
+ },
+ "impact.open_stumble_m": {
+  "v": 0.6,
+  "min": 0,
+  "max": 3,
+  "step": 0.1,
+  "note": "starting value (scenarios brief fix 1): metres an open foe stumbles forward"
+ }
+}

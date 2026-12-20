@@ -18,4 +18,4 @@
 ## Delegation
 - Implementation: Agent tool with model `sonnet` (give it its worktree path), or Codex: `codex exec -m gpt-6.1-sol -s workspace-write --add-dir /home/diego/Desarrollo/cpore/.git "<brief>" < /dev/null` from the worktree.
 - Hard planning: Agent model `opus`; Fable only when Opus is stuck.
-- Keep at most 3 Claude implementation agents at once.
+- Keep at most 6 Claude implementation agents at once (owner 2026-12-20: "sube a mas agentes en paralelo, para las remaining tasks"; 6 is Claude's reading, the owner gave no number; it was 3).
