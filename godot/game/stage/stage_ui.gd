@@ -18,6 +18,7 @@ const GameUI := preload("res://ui/game_ui.gd")
 const Modes := preload("res://ui/modes.gd")
 const Palette := preload("res://ui/palette.gd")
 const Strings := preload("res://ui/strings.gd")
+const EggTask := preload("res://game/stage/egg_task.gd")
 const Glyphs := preload("res://ui/glyphs.gd")
 const Style := preload("res://ui/style.gd")
 const Pointer := preload("res://game/player/pointer.gd")
@@ -305,6 +306,10 @@ func _pointer_hit(ev: Dictionary, state: Dictionary, audio) -> void:
 	var contact := vpos - dir * (float(victim.get("radius_cm", 60)) * 0.005) + Vector3(0, vheight * 0.5, 0)
 	island.pointer_hit({"victim": vid, "attacker": aid, "cls": cls, "kill": kill, "to_player": to_player, "amount": float(ev.amount),
 		"pos": contact, "dir": dir, "burst": int(ev.move) == -1, "friend": friend_hit})
+	if PointerFeel.fell_word_due(kill, to_player, int(state.tick), int(_fell_at.get(vid, -1000))):
+		# ALPHA-6 (note 154825): a body that dies says so, once, in words above it (the remains stay selectable as "remains")
+		_fell_at[vid] = int(state.tick)
+		ui.show_pop(vpos + Vector3(0, vheight * 1.1 + 1.0, 0), Strings.t("fell"), Palette.BONE, 1.3)
 	if friend_hit:
 		# a friend's hit: a small number in the friend's colour, off to the side of the foe's own numbers (the player's style is for the player's hits)
 		ui.show_pop(vpos + Vector3(0.35, vheight * 0.9 + 0.2, 0), str(int(round(float(ev.amount)))), PointerFx.FRIEND, FRIEND_POP_SCALE)
@@ -326,6 +331,7 @@ func _pointer_hit(ev: Dictionary, state: Dictionary, audio) -> void:
 				audio.cry("hurt", vpos, radius, 0.35)          # a creature that just died does not cry out
 			_pointer_heavy_sound = true
 
+var _fell_at := {}                   # world id -> tick of its "Down" word (one per death)
 const FRIEND_POP_SCALE := 0.6        # a friend's hit number against 1.0 (the player's light hit) and 1.6 (heavy): small on purpose (pointer-6b, starting value)
 
 ## True when `id` (a world id) is in the player's pack.
@@ -1550,15 +1556,19 @@ func _social_event(ev: Dictionary, state: Dictionary) -> void:
 		ui.show_message(Strings.t("cave_chamber" if int(ev.move) == 2 else "cave_passage"), "info")
 		return
 	if int(ev.type) == 35:
+		var cue := EggTask.raid_cue(int(ev.move))
+		if not cue.is_empty():
+			if bool(cue[1]):
+				ui.show_moment(Strings.t(cue[0]), "attack")
+			else:
+				ui.show_message(Strings.t(cue[0]), "good" if int(ev.move) == 3 else ("warn" if int(ev.move) == 4 else "info"))
 		match int(ev.move):
 			0:
-				ui.show_message("A raider scout is coming for an egg.", "warn")
 				ui.minimap.raid_ping = Vector2(float(ev.x), float(ev.z))      # the event carries the raider mound (its source); `by` is 0 here, which used to fall back to the player
 				ui.minimap.raid_left = 8.0
-			1: ui.show_message("The scout took an egg. Hit it to make it drop the egg.", "warn")
-			2: ui.show_message("The egg is on the ground. Click it to return it.", "info")
-			3: ui.show_message("Egg returned to your nest.", "good")
-			4: ui.show_message("The raiders are chasing the grazers.", "warn")
+			1:
+				ui.minimap.raid_ping = Vector2(float(ev.x), float(ev.z))      # where the scout stood when it took the egg: the map pings it too
+				ui.minimap.raid_left = 8.0
 		return
 	if int(ev.type) == 36:
 		for n in state.get("nests", []):

@@ -47,7 +47,7 @@ Cloud machine: Godot 4.7.2 official (checksum verified), godot-cpp 2a4c066e, SCo
 `tests/test_routes.c:79` (fixed on `fix/red-tests`, not on main); `godot-actions-test` 2 of 555; `godot-ui-test` 1 ("Befriend keeps the petals around the target"); four creatures have no jaw (arponera, globo, tejedora, trampero).
 
 ## Next free ids
-Decision **A247**. Events next free **44** and snapshot next free **26** on main: `game/alpha-no-dead-ends` took some, read its result note before taking another. Stage verb 25 DASH taken. CP_STAGE_VERSION 9. Terrain version 5. Tracker tests added 2026-12-20: ED-1, EV-1, EV-3, QA-1, PART-1, PART-2, AL-8, ISL-B, ISL-C.
+Decision **A248**. Events next free **44** and snapshot next free **26** on main: `game/alpha-no-dead-ends` took some, read its result note before taking another. Stage verb 25 DASH taken. CP_STAGE_VERSION 9. Terrain version 5. Tracker tests added 2026-12-20: ED-1, EV-1, EV-3, QA-1, PART-1, PART-2, AL-8, ISL-B, ISL-C.
 
 ## Session gotchas
 - Owner launch (only when the owner asks): `DISPLAY=:0 __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only godot --path godot --rendering-method forward_plus --rendering-driver vulkan -- <args>`. User dir `~/.local/share/primigenia/`; package notes land in `~/.local/share/primigenia/feedback/notes/`.
