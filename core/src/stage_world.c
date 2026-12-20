@@ -338,6 +338,8 @@ static int water_clear(const CpStageWorld *w,float x,float z,float nx,float nz,f
 /* Shared planning/shortcut/following rule: directional climb, full-gradient holding limit and lateral clearance.
  * Clearance keeps inertial steering away from bank facets that the centre line alone could skirt. */
 static void ground_grad(const CpStageWorld *w,float x,float z,float *gx,float *gz,float h);
+#define CP_LEAVE_STEEP_M 2.f   /* A243.3 starting value */
+static int walk_leave;   /* A243.3: 1 only while the PLAYER's own plan and walk run (companions and wild creatures keep the old rule: their paths decide fights) */
 static int walk_ok(const CpStageWorld *w,float x,float z,float nx,float nz,float radius,float climb,float grip){
     /* Keep the planner's existing conservative contour margin, capped by actual grip.
      * Larger holding ability must not route inertial bodies along bank edges. */
@@ -350,18 +352,22 @@ static int walk_ok(const CpStageWorld *w,float x,float z,float nx,float nz,float
     const float run=distance/steps;
     const float px=distance>0?-dz/distance:0,pz=distance>0?dx/distance:0;
     const float hold2=hold*hold;
+    /* A243.3 (starting value 2 m): a body that stands on ground steeper than it climbs (a bite or a push put it there; it holds, grade < grip) may always walk DOWN off it:
+     * for the first CP_LEAVE_STEEP_M metres, and only in the player's own plan and walk (walk_leave) and only for the segment that starts exactly where the player stands, the lateral-clearance probes are waived and the climb test too on a step that does not rise. The centre line must still hold (grade <= grip) and water, trunks, obstacles are unchanged. */
+    int leaving=0;
+    {float gx0,gz0;ground_grad(w,x,z,&gx0,&gz0,.25f);leaving=walk_leave&&x==w->player.x&&z==w->player.z&&gx0*gx0+gz0*gz0>climb*climb&&gx0*gx0+gz0*gz0<=hold2;}
     for(int i=0;i<=steps;i++){
         const float t=(float)i/steps,height=cp_stage_ground(w,x+dx*t,z+dz*t);
         float gx,gz;
         ground_grad(w,x+dx*t,z+dz*t,&gx,&gz,.25f);
         if(gx*gx+gz*gz>hold2)return 0;
-        if(distance>0){
+        if(distance>0&&!(leaving&&(float)i*run<=CP_LEAVE_STEEP_M)){
             ground_grad(w,x+dx*t+px,z+dz*t+pz,&gx,&gz,.25f);
             if(gx*gx+gz*gz>hold2)return 0;
             ground_grad(w,x+dx*t-px,z+dz*t-pz,&gx,&gz,.25f);
             if(gx*gx+gz*gz>hold2)return 0;
         }
-        if(ab(height-previous)>(climb+.0001f)*run)return 0;
+        if(ab(height-previous)>(climb+.0001f)*run&&!(leaving&&height<=previous&&(float)i*run<=CP_LEAVE_STEEP_M))return 0;
         previous=height;
     }
     if(trunk_in_way(w,x,z,nx-x,nz-z,trunk_clear(radius),1)>=0)return 0;   /* the body does not hold a line to the centimetre: keep clear of the trunks too */
@@ -835,7 +841,10 @@ static int plan_path(CpStageWorld *w,float tx,float tz){
     float pp[CP_STAGE_MAX_PATH][2],length_m=0;
     int n=0;
     if(!nav_ready(w))return CP_STAGE_BLOCK_UNREACHABLE;   /* builds nav.climb and nav.grip, which the call below reads */
-    if(plan_core(w,w->player.x,w->player.z,cp_combat_body_radius(&w->player.profile),nav.climb,nav.grip,tx,tz,pp,&n,&length_m))return CP_STAGE_BLOCK_UNREACHABLE;
+    walk_leave=1;
+    const int pc=plan_core(w,w->player.x,w->player.z,cp_combat_body_radius(&w->player.profile),nav.climb,nav.grip,tx,tz,pp,&n,&length_m);
+    walk_leave=0;
+    if(pc)return CP_STAGE_BLOCK_UNREACHABLE;
     const float ex=tx,ez=tz;
     memset(w->path,0,sizeof w->path);
     memcpy(w->path,pp,(size_t)n*sizeof *pp);
@@ -906,6 +915,20 @@ static void creature(CpStageCreature *c,float x,float z,int species,const CpComb
     c->hp=p->hp;
     c->stamina=p->stamina;
     c->species=species;
+}
+/* A243.1: a new grazer walks in. Slot i (a dead member of a herd) becomes a living creature of its authored profile at (x,z); its home stays where the
+ * setup put it (the nest), so the herd's own rule (keep within 12 m of the nest) walks it in. Nothing of the old one is kept: no trust, no bond. */
+void cp_stage_wild_respawn(CpStageWorld *w,int i,float x,float z){
+    if(i<0||i>=w->setup.n)return;
+    const CpStageSpawn *c=&w->setup.wild[i];
+    creature(&w->wild[i],x,z,c->species,&c->profile);
+    w->wild[i].home_x=c->home_x;
+    w->wild[i].home_z=c->home_z;
+    w->wild[i].fz=-1;
+    w->wild[i].legs=c->legs;
+    w->wild[i].roam_ticks=10;
+    w->wake_until[i]=0;
+    cp_stage_social_forget(w,i);
 }
 int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
     if(!w||!s||s->n<0||s->n>CP_STAGE_MAX_WILD||s->n_obstacles<0||s->n_obstacles>CP_STAGE_MAX_OBSTACLES||s->terrain<0||s->terrain>CP_STAGE_FIELD||!profile_valid(&s->player))return -1;
@@ -2969,6 +2992,19 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         if(engage&&w->active<0&&!w->cooldown_ticks&&(((hostile&&!cp_stage_social_shielded(w,i)&&!e->returning))||targeted)&&dist(&w->player,e)<(targeted?engage_range(w):5.5f))start(w,i);   /* a returning creature does not start fights, but the player's order engages it (play-1128 eef720) */
     }
 }
+/* A243.2 (starting values in world.h): the player's health returns out of a fight. A fight resets the calm; after CP_HEAL_CALM_TICKS without one, 1 hp every
+ * CP_HEAL_PERIOD_TICKS up to CP_HEAL_CAP of the maximum. Not while down (respawn restores hp), not while engaged. */
+static void heal_step(CpStageWorld *w){
+    if(w->active>=0){w->heal_t=CP_HEAL_CALM_TICKS;return;}
+    if(w->respawn_ticks>0||w->parts.lost||w->player.hp<=0)return;
+    if(w->heal_t>0){w->heal_t--;return;}
+    if(w->heal_t<0){w->heal_t++;return;}
+    const float cap=CP_HEAL_CAP*w->player.profile.hp;
+    if(w->player.hp<cap){
+        w->player.hp=w->player.hp+1.f>cap?cap:w->player.hp+1.f;
+        w->heal_t=-(CP_HEAL_PERIOD_TICKS-1);
+    }
+}
 uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
     if(w->parts.lost)return w->hash=cp_stage_hash(w);
     int32_t lineage_x=(int32_t)(w->player.x*100),lineage_z=(int32_t)(w->player.z*100);
@@ -2996,6 +3032,7 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
     else if(w->falling){fall_tick(w);}
     else{
         CpStageInput *a=&w->order;
+        walk_leave=1;   /* A243.3: reset below, at the end of this branch */
         float dx=0,dz=0,remaining=10000;
         if(a->verb==CP_STAGE_HEADING){
             dx=a->hx/32767.f;
@@ -3184,7 +3221,9 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
         }
         w->player.stamina=clamp(w->player.stamina+(sprint?-1.4f:1),0,w->player.profile.stamina);
         if(w->cooldown_ticks>0)w->cooldown_ticks--;
+        walk_leave=0;
     }
+    heal_step(w);
     if(w->jump_cd>0)w->jump_cd--;
     if(!run_moved&&w->run_stamina<1000){w->run_stamina+=5;if(w->run_stamina>1000)w->run_stamina=1000;}
     if(w->falling||w->respawn_ticks||w->parts.lost)engage=0;
@@ -3317,6 +3356,7 @@ uint64_t cp_stage_hash(const CpStageWorld *w){
     u32(&h,w->outcome);
     u32(&h,w->respawn_ticks);
     u32(&h,w->cooldown_ticks);
+    if(w->heal_t)u32(&h,(uint32_t)w->heal_t);   /* A243.2 */
     fl(&h,w->arena_x);
     fl(&h,w->arena_z);
     u32(&h,w->bot.kind);

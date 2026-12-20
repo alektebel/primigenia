@@ -416,6 +416,8 @@ static func reed_on_approach(home: Vector2, leader: Vector2, reed: Vector2) -> b
 	# A reed beyond the herd still belongs to the later foraging journey.
 	return home.distance_to(reed) + reed.distance_to(leader) <= home.distance_to(leader) * 1.1
 
+var loop_replaced := false
+
 func _loop_befriend(second := false) -> void:
 	var n := _grazer_nest()
 	if not check(not n.is_empty(), "grazer nest exists"):
@@ -450,6 +452,10 @@ func _loop_befriend(second := false) -> void:
 	print("first_loop approach seed=%d second=%s tick=%d beat=%d scatter=%d" % [seed_n, second, tick(), int(n.beat), int(n.scatter_t)])
 	if not check(int(n.beat) >= 1 and int(n.scatter_t) == 0, "beat1 quiet approach (or nearby raid help)"):
 		return
+	# A243.1: when the reeds are used up (a friend was lost) one regrows after a minute
+	var reed_wait := tick()
+	while int(_grazer_nest().beat) == 1 and not bool(_grazer_nest().carried_reed) and int(_grazer_nest().food_left) == 0 and tick() - reed_wait < 800:
+		await frames(1)
 	while int(_grazer_nest().beat) == 1:
 		n = _grazer_nest()
 		print("first_loop reed tick=%d left=%d leader=(%.1f,%.1f) reed=(%.1f,%.1f)" % [tick(), int(n.food_left), float(ent(leader).x), float(ent(leader).z), float(n.food_x), float(n.food_z)])
@@ -478,7 +484,9 @@ func _loop_befriend(second := false) -> void:
 	while tick() - started < 100 and int(_grazer_nest().call_n) == 0:
 		await frames(1)
 	n = _grazer_nest()
-	var count := 4 if second else 3
+	# A243.1: a call for a replacement friend has 3 notes; the 4-note call is for a second living friend.
+	var living_friends: Array = n.members.filter(func(id): return bool(ent(int(id)).bonded) and not bool(ent(int(id)).get("dead", false)))
+	var count := 4 if second and not living_friends.is_empty() else 3
 	if not check(int(n.call_n) == count, "leader calls %d notes" % count):
 		return
 	for note in n.call.slice(0, count):
@@ -494,8 +502,11 @@ func _loop_befriend(second := false) -> void:
 	await _join_grazer(friend)
 	if second:
 		loop_recruit = tick()
-		check(_in_pack(friend) and existing.any(func(id): return _in_pack(int(id))), "two grazers share the pack")
-		check(loop_recruit >= 3000 and loop_recruit <= 4800, "FL5 recruit pacing 3000–4800 ticks")
+		check(_in_pack(friend) and (count == 3 or existing.any(func(id): return _in_pack(int(id)))), "two grazers share the pack")
+		# a replacement call (the first friend was lost, A243.1) waits for a regrown reed: the pacing window is for the plain second invitation
+		if count == 3:
+			loop_replaced = true
+		check(loop_replaced or (loop_recruit >= 3000 and loop_recruit <= 4800), "FL5 recruit pacing 3000–4800 ticks")
 	else:
 		loop_friend = tick()
 		check(_in_pack(friend), "first grazer travels in pack")
@@ -505,6 +516,14 @@ func _loop_befriend(second := false) -> void:
 
 func _loop_second_friend() -> void:
 	await _loop_befriend(true)
+	# A243.1: when the first friend was lost, the call above bonded a replacement; call once more for the second friend.
+	var grazers := 0
+	for c in state().get("pack", []):
+		var e := ent(int(c.id))
+		if bool(e.get("bonded", false)) and not bool(e.get("dead", false)) and not bool(e.get("family", false)):
+			grazers += 1
+	if grazers < 2:
+		await _loop_befriend(true)
 
 func _join_grazer(id: int) -> void:
 	if _in_pack(id):
