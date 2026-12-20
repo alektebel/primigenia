@@ -94,16 +94,19 @@ func capture(body: int, variant: int) -> void:
 		var bottom := INF
 		for mi in node.find_children("*", "MeshInstance3D", true, false):
 			for vertex in mi.get_meta("geo").pos:
-				bottom = minf(bottom, (node.global_transform.affine_inverse() * mi.global_transform * vertex).y)
+				var y: float = (node.global_transform.affine_inverse() * mi.global_transform * vertex).y
+				if y < -.0001:
+					print("below the sole: ", mi.name, " ", y)
+				bottom = minf(bottom, y)
+		print("sole minimum ", bottom)
 		if pass_name == "after":
 			assert(absf(bottom) < .0001)
-		print("sole minimum ", bottom)
 	var meshes := pieces_of(animal, node)
 	for mi in meshes:
 		triangles += mi.get_meta("geo").idx.size() / 3
+	print(part, " ", body, " ", variant, " tris ", triangles, " draws ", meshes.size(), " center ", center)
 	if pass_name == "after":
 		assert(triangles > 0 and triangles <= (800 if CreatureParts.Exemplars.low_detail() else 2500))
-	print(part, " ", body, " ", variant, " tris ", triangles, " draws ", meshes.size(), " center ", center)
 	if pass_name.begins_with("wide-"):
 		span = 1.65 if part == "romo" else 2.6
 		center += node.global_basis.z * .16

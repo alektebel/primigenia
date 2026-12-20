@@ -6,6 +6,8 @@ var low: bool
 var seed: int
 ## The owner has not approved the exemplar mouth (to be redone from a skull scan): `fauces` keeps its old mouth until this is true.
 static var NEW_MOUTH := false
+## Roll of the horn's sweep plane (radians, mirrored with the side): look only.
+const HORN_SPLAY := .55
 
 static func low_detail() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -29,7 +31,10 @@ func ell(radii: Vector3, center: Vector3, sides: int, rings: int) -> CreatureGeo
 func eye(p: Dictionary, radius: float) -> Node3D:
 	var root := Node3D.new()
 	var eye_root: Node3D = maker._group(root, "eye")
-	var r := radius * .53 * pow(float(p.size), .72)
+	# Size follows the head it sits on, but never shrinks below 60 % of the old absolute eye (80 % of the head at most) nor grows past
+	# 125 % of it: a thin head used to get an eye the size of a pea that nobody could find at game camera distance.
+	var old := .2 * float(p.size)
+	var r := clampf(radius * .53 * pow(float(p.size), .72), minf(.6 * old, .8 * radius), 1.25 * old)
 	# Sunk .12 r (was .21 r): at .21 Rondo's eye sat entirely behind its muzzle and the thick body's lids wore a hard rim.
 	eye_root.position.z = .015 - .12 * r
 	var n := 10 if low else 20
@@ -210,6 +215,9 @@ func horn(p: Dictionary, radius: float) -> Node3D:
 				ridge -= .4
 			shaft.pos[k] += (shaft.pos[k] - center) * ridge
 			shaft.pos[k].x += width * t * t * (.38 if seed % 2 else -.38)
+	# Splay: the sweep plane is rolled about the horn's own axis so the tip leans outward as well as back; from straight ahead the
+	# two horns then diverge into a V instead of lining up behind the head.
+	shaft.rotate_z(HORN_SPLAY)
 	var horn_mat := mats.bone.duplicate() as ShaderMaterial
 	horn_mat.set_shader_parameter("gloss", .88)
 	horn_mat.set_shader_parameter("ridge_freq", 58.0)

@@ -613,7 +613,7 @@ func _make_creator(type: String, p: Dictionary, off: Vector3, r: float, context:
 		if float(wp.span) > 0.0:
 			s = float(p.get("size", 1.0)) * float(wp.span) / float(WingData.family(type).base_tip)   # the genome states the span in metres
 	if type == "tail_hammer" and CreatureJoints.level > 0:
-		return preload("res://creature/tail_hammer.gd").new(self).build(r, s)
+		return preload("res://creature/tail_hammer.gd").new(self).build(r, s, float(context["body"]) * .8)
 	var g := _creator_shape(type, p, r, s, context)
 	_scale_tree(g, s, off, true)
 	if WingData.is_wing(type) and g.has_meta("wing_base"):

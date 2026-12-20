@@ -5,7 +5,10 @@ func build(p: Dictionary, radius: float) -> Node3D:
 	var face: Node3D = maker._group(root, "Forehead")
 	face.position.z = .3 * float(p.size)
 	face.rotation.x = .75
-	var r := radius * pow(float(p.size), .65)
+	# The boss is the head of a grazer, not a cap on it: its size is the geometric mean of what the mount radius allows and what the
+	# old muzzle covered (.46 x size per side), capped at 1.5 times the mount-based size so a tiny head does not get a balloon.
+	var base := radius * pow(float(p.size), .65)
+	var r := minf(sqrt(base * .46 * float(p.size)), base * 1.5)
 	var form := seed % 3
 	var width: float = [.94, 1.09, .82][form]
 	var depth: float = [.72, .57, .86][form]
@@ -24,7 +27,15 @@ func build(p: Dictionary, radius: float) -> Node3D:
 		boss.pos[i] = v
 		boss.uv.append(Vector2(.5 + .48 * v.z, v.x))
 	boss.compute_vertex_normals().scale(width*r, .65*r, depth*r).translate(0, .38*r, .88*r)
-	piece(face, "Shield", boss, "bone")
+	# Horn, not ivory: the shield takes the dark root colour of the keratin and the animal's own skin colour, so it does not read as
+	# a bone cap on a differently coloured head.
+	var shield_mat := mats.bone.duplicate() as ShaderMaterial
+	var root_col: Color = shield_mat.get_shader_parameter("root_col")
+	var skin_col: Color = mats.skin.get_shader_parameter("cA")
+	shield_mat.set_shader_parameter("flat_col", (shield_mat.get_shader_parameter("flat_col") as Color).lerp(skin_col.darkened(.25), .62))
+	shield_mat.set_shader_parameter("tip_col", (shield_mat.get_shader_parameter("tip_col") as Color).lerp(skin_col.darkened(.12), .78))
+	shield_mat.set_shader_parameter("root_col", root_col.lerp(skin_col.darkened(.4), .5))
+	piece(face, "Shield", boss, shield_mat)
 	var jaw: Node3D = maker._group(face, "jaw")
 	root.set_meta("jaw", jaw)
 	jaw.position.y = -.47 * r
