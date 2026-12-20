@@ -211,6 +211,31 @@ static int answer_call(void) {
     for (int i = 0; i < 4; i++) if (i != L && w.social.c[i].bonded && !(was >> i & 1)) f = i;
     return f;
 }
+/* the reed ritual in the reed sub-model's vocabulary (beat, reeds left, living friends, free grazers), see run_reeds in prologue_model.py */
+static void reedS(int o[4]) {
+    const int L = herd()->leader; int fr = 0, fe = 0;
+    for (int i = 0; i < 4; i++) if (i != L && !w.wild[i].dead) { if (w.social.c[i].bonded) fr++; else fe++; }
+    o[0] = herd()->beat; o[1] = herd()->food_left & 3; o[2] = fr; o[3] = fe;
+}
+static int rpre[4];
+static void rbefore(void) { reedS(rpre); }
+static void rafter(const char *cs, const char *rule) {
+    int q[4]; reedS(q);
+    printf("RTIE %s %s | %d,%d,%d,%d | %d,%d,%d,%d\n", cs, rule, rpre[0], rpre[1], rpre[2], rpre[3], q[0], q[1], q[2], q[3]);
+}
+#define RR_GIFT "a reed is picked and given to the leader"
+#define RR_BOND "the call is answered: a grazer befriends"
+#define RR_DAWN "at dawn a reed regrows"
+static void gift_one(void) {
+    CpStageNest *n = herd(); const int L = n->leader;
+    w.player.x = n->food_x; w.player.z = n->food_z;
+    CpStageInput pick = { .verb = CP_STAGE_EAT, .target = CP_REED_ID + 1 };
+    CHECK(!cp_stage_order(&w, &pick), "a reed is picked");
+    w.player.x = w.wild[L].x - 1; w.player.z = w.wild[L].z;
+    CpStageInput gift = { .verb = CP_STAGE_GIFT, .target = L + 1 };
+    CHECK(!cp_stage_order(&w, &gift), "the reed is given to the leader");
+}
+static int call_and_answer(void) { face_leader(); run(1); face_leader(); CHECK(herd()->call_n == 3 || herd()->call_n == 4, "the leader calls"); return answer_call(); }
 /* A quiet approach (when `approach`), `reeds` shared with the leader, then the call answered. */
 static int befriend(int approach, int reeds) {
     CpStageNest *n = herd();
@@ -364,6 +389,23 @@ int main(void) {
       recruit_order(SIB0, 0); int fr = befriend(1, 2); CHECK(fr >= 0, "a first friend");
       int f2 = befriend(0, 1); CHECK(f2 >= 0 && f2 != fr, "A243.1: and a second friend");
       printf("FIXED grazers-gone: two free grazers killed, a new one walked in at dawn, friends %d and %d bonded\n", fr, f2); }
+
+    { /* FIXED 4 (reeds): the ritual spends three reeds; with the first friend dead the replacement used the last one, and the second invitation had no reed */
+      world(7); recruit_order(SIB0, 0); CpStageNest *n = herd(); prepare_herd();
+      w.player.x = w.wild[0].x - 3; w.player.z = w.wild[0].z; w.wild[0].fx = 1; w.wild[0].fz = 0; run(60); CHECK(n->beat == 1, "quiet approach");
+      rbefore(); gift_one(); rafter("reed-gift-1", RR_GIFT);
+      rbefore(); gift_one(); rafter("reed-gift-2", RR_GIFT);
+      rbefore(); int f1 = call_and_answer(); rafter("reed-bond-1", RR_BOND); CHECK(f1 >= 0 && n->beat == 1, "the first friend: the herd waits for the next reed");
+      kill_op(f1); run(1);
+      rbefore(); gift_one(); rafter("reed-gift-3", RR_GIFT);
+      rbefore(); int f2 = call_and_answer(); rafter("reed-bond-2", RR_BOND);
+      CHECK(f2 >= 0 && f2 != f1, "the replacement friend is made with the last reed");
+      CHECK(n->beat == 1 && !(n->food_left & 3), "the herd waits for a reed gift and no reed is left (the old dead end)");
+      w.clock = 2400; run(50); CHECK(!(n->food_left & 3), "A243.1: no reed regrows before dawn");
+      rbefore(); dawn(); rafter("reed-dawn", RR_DAWN); CHECK((n->food_left & 3) == 1, "A243.1: a reed regrows at dawn when the ritual still needs one");
+      gift_one(); int f3 = call_and_answer(); CHECK(f3 >= 0 && f3 != f1 && f3 != f2, "A243.1: and the second living friend can be made");
+      rbefore(); dawn(); rafter("reed-dawn-two-friends", RR_DAWN); CHECK(!(n->food_left & 3), "no reed regrows when two living friends exist");
+      printf("FIXED reeds-gone: friend %d lost, friend %d used the last reed, a reed grew at dawn, friend %d bonded\n", f1, f2, f3); }
 
     /* ---- the evolve threshold, read from the core by bisection ---- */
     int T = -1;

@@ -659,10 +659,105 @@ def check_tie(rules, path):
     return bad == 0
 
 
+# ---- the reed ritual (A243.1, reeds): a small model of its own ------------------------------------------------------------------------
+# The first-loop herd's ritual spends reeds (stage_nest.c cp_stage_grazer_order GIFT/EAT, grazer_step): beat 1 waits for a reed gift, beat 2 offers the call,
+# beat 3 is "done". Three reeds grow at the food spot. The first welcome takes two when nobody has bonded (the gift keeps beat 1 while more than one reed is
+# left), each later invitation one; a bond that makes exactly one living friend sends the herd back to beat 1. When a friend is lost the replacement
+# used the last reed and the second invitation had none. It is kept apart from the big model because it does not interact with the egg, the pack or the
+# DNA: it reads only the living friends (f) and the free grazers (u), and the big model would multiply its states by the reed phases.
+# State: (bt beat 0..3, rd reeds 0..3, f living friends 0..2, u living free grazers 0..3). The leader lives (a dead leader is the big model's case).
+RSTART = (1, 3, 0, 3)
+
+
+def reed_successors(s, regrow=True):
+    bt, rd, f, u = s
+    out = []
+    if bt == 1 and rd >= 1:
+        rd2 = rd - 1
+        out.append(("a reed is picked and given to the leader", (1 if f == 0 and rd2 > 1 else 2, rd2, f, u)))
+    if bt >= 2 and f < RITUAL_MAX and u >= 1:
+        f2 = f + 1
+        out.append(("the call is answered: a grazer befriends", (1 if f2 == 1 else 3, rd, f2, u - 1)))
+    if f >= 1:
+        out.append(("a friend dies", (bt, rd, f - 1, u)))
+        out.append(("a friend is attacked: the bond breaks", (bt, rd, f - 1, u + 1)))
+    if u >= 1:
+        out.append(("a free grazer dies", (bt, rd, f, u - 1)))
+    if 1 + f + u < HERD and u < max(0, RITUAL_MAX - f):
+        out.append(("at dawn a new grazer walks in", (bt, rd, f, u + 1)))
+    if bt >= 1:   # stage_nest.c scatter(): the beat steps back; at beat 1 with no reed one is given back
+        b2 = bt - 1
+        out.append(("the player scares the herd", (b2, 1 if (b2 == 1 and rd == 0) else rd, f, u)))
+    if bt == 0:
+        out.append(("a quiet approach", (1, rd, f, u)))
+    if regrow and bt == 1 and rd == 0 and f < RITUAL_MAX:
+        out.append(("at dawn a reed regrows", (bt, 1, f, u)))
+    return out
+
+
+def run_reeds(regrow=True, label="reed ritual", verbose=True):
+    """Every state reachable: two living friends must stay reachable (no dead end)."""
+    out = print if verbose else (lambda *a, **k: None)
+    idx = {RSTART: 0}
+    states = [RSTART]
+    parent = [(-1, None)]
+    edges = []
+    q = deque([0])
+    while q:
+        i = q.popleft()
+        for name, t in reed_successors(states[i], regrow):
+            j = idx.get(t)
+            if j is None:
+                j = len(states)
+                idx[t] = j
+                states.append(t)
+                parent.append((i, name))
+                q.append(j)
+            edges.append((i, j, name))
+    ok_goal = backward_reach(lambda i: states[i][2] == RITUAL_MAX, len(states), edges)
+    dead = [i for i in range(len(states)) if not ok_goal[i]]
+    out(f"[{label}] states {len(states)}, transitions {len(edges)}; two living friends reachable from every state: "
+        f"{'PROVED' if not dead else 'FAILED, %d states' % len(dead)}")
+    if dead:
+        first = min(dead, key=lambda i: len(path_to(i, parent, states)))
+        out("  SHORTEST PATH TO A DEAD END (the ritual can no longer end; SHORTEST PATH TO A DEAD END):")
+        for k, (nm, st) in enumerate(path_to(first, parent, states), 1):
+            out(f"    {k}. {nm}   -> beat {st[0]}, reeds {st[1]}, friends {st[2]}, free {st[3]}")
+    return not dead
+
+
+def check_reed_tie(path):
+    """RTIE <case> <rule> | bt,rd,f,u | bt,rd,f,u : the real core's before/after must be among the reed model's successors of the same rule."""
+    bad = n = 0
+    seen = set()
+    for line in open(path):
+        if not line.startswith("RTIE "):
+            continue
+        n += 1
+        head, pre, post = [x.strip() for x in line[5:].split("|")]
+        case, rule = head.split(" ", 1)
+        a = tuple(int(x) for x in pre.split(","))
+        b = tuple(int(x) for x in post.split(","))
+        succ = [t for nm, t in reed_successors(a) if nm == rule]
+        if rule == "at dawn a reed regrows" and not succ:
+            succ = [a]          # not enabled: the dawn changes nothing (the real reed does not grow)
+        ok = b in succ
+        seen.add(rule)
+        print(f"RTIE {'ok  ' if ok else 'FAIL'} {case}: {rule}")
+        if not ok:
+            bad += 1
+            print(f"     pre {a} real post {b} model {succ}")
+    need = {"a reed is picked and given to the leader", "the call is answered: a grazer befriends", "at dawn a reed regrows"}
+    missing = need - seen
+    print(f"RTIE checks: {n}, failed {bad}; reed rules without a real-core check: {sorted(missing)}")
+    return bad == 0 and not missing
+
+
 BUGS = {"egg-in-mound": "the scout that dies carrying the egg leaves it in the mound (ALPHA-3)",
         "leader": "the herd leader's death is final (A243.1 old rule)",
         "ritual": "only two grazers can ever bond; a lost friend uses one for good (A243.1 old rule)",
-        "walk-in": "no grazer ever walks in to replace a dead one (A243.1 old rule)"}
+        "walk-in": "no grazer ever walks in to replace a dead one (A243.1 old rule)",
+        "reed": "no reed regrows: the three reeds of the ritual are all there is (A243.1 reeds, old rule)"}
 
 
 def main(argv):
@@ -681,9 +776,17 @@ def main(argv):
     NEED_CAP[0] = max(need, NEED)
     rules = herd_rules(bug, need)
     if tie:
-        return 0 if check_tie(rules, tie) else 1
+        a = check_tie(rules, tie)
+        b = check_reed_tie(tie)
+        return 0 if a and b else 1
+    if bug == "reed":
+        print("prologue model: reed ritual with the old rule (no reed regrows)")
+        ok = run_reeds(regrow=False, label="old rule reed")
+        print("RESULT:", "all properties hold" if ok else "PROPERTY VIOLATED (see the path above)")
+        return 0 if ok else 1
     print(f"prologue model: rule set = {'OLD (' + bug + '): ' + BUGS[bug] if bug else 'this branch'}, DNA need for the body change = {need}")
     ok, n, e, *_ = run(rules, "old rule " + bug if bug else "this branch")
+    ok = run_reeds() and ok
     print("RESULT:", "all properties hold" if ok else "PROPERTY VIOLATED (see the path above)")
     return 0 if ok else 1
 

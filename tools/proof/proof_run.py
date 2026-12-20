@@ -26,6 +26,10 @@ ok, n, e, dead, stuck, states, parent = m.run(m.herd_rules(None, spend=True), "h
 if not ok:
     bad.append("with the herd harmed the model has a dead end or a stuck task (A243.1 is meant to remove them)")
 
+print("\n== 2b. the reed ritual (A243.1 reeds), its own small model ==")
+if not m.run_reeds():
+    bad.append("the reed ritual has a dead end")
+
 print("\n== 3. the old rules, one switch each: the model must fail ==")
 for bug, harm in (("egg-in-mound", False), ("leader", True), ("ritual", True), ("walk-in", True)):
     buf = io.StringIO()
@@ -38,17 +42,29 @@ for bug, harm in (("egg-in-mound", False), ("leader", True), ("ritual", True), (
     else:
         print("  -> as required, the old rule '%s' (%s) FAILS and the path is printed above" % (bug, m.BUGS[bug]))
 
+buf = io.StringIO()
+with contextlib.redirect_stdout(buf):
+    okr = m.run_reeds(regrow=False, label="old rule reed")
+out = buf.getvalue()
+print(out, end="")
+if okr or "SHORTEST PATH TO A DEAD END" not in out:
+    bad.append("the old rule 'reed' did not fail: the model cannot catch it")
+else:
+    print("  -> as required, the old rule 'reed' (%s) FAILS and the path is printed above" % m.BUGS["reed"])
+
 print("\n== 4. the real core, transition by transition ==")
 r = subprocess.run([tie_bin], capture_output=True, text=True)
-sys.stdout.write("\n".join(l for l in r.stdout.splitlines() if not l.startswith("TIE ")) + "\n")
+sys.stdout.write("\n".join(l for l in r.stdout.splitlines() if not l.startswith(("TIE ", "RTIE "))) + "\n")
 if r.returncode != 0:
     bad.append("the real-core test failed: " + r.stdout[-300:])
 tie_file = os.path.join(os.path.dirname(tie_bin), "prologue_tie.txt")
 open(tie_file, "w").write(r.stdout)
 if not m.check_tie(m.herd_rules(None, spend=True), tie_file):
     bad.append("the real core disagrees with the model")
+if not m.check_reed_tie(tie_file):
+    bad.append("the real core disagrees with the reed model")
 fixed = [l for l in r.stdout.splitlines() if l.startswith("FIXED")]
-if len(fixed) < 3:
+if len(fixed) < 4:
     bad.append("expected the three herd findings of EV-1 (leader, ritual limit, too few grazers) to be shown fixed on the real core")
 
 print("\n== 5. the quest conditions (quest.gd), real GDScript against the model's table ==")
