@@ -4,7 +4,7 @@
 Branch `fix/red-tests` (cloud worktree `/home/claude/cpore-wt/fix-red-tests`), main (6214ec23) merged in cleanly; `make` and `make godot` built.
 Green on this branch: `routes_test --island star 7` and `star 1` (fixture re-exported earlier), `make -k test -o launch-test -o senses-test` (exit 0), `godot-actions-test` 555/0, `godot-nest-family-test` 36/0.
 First-loop e2e (six routes) is NOT green; failures are pacing/quest outcomes of the game on main (see table), not a determinism bug: after the harness fix every replay-hash check passes. They belong to the first-loop balance work (`game/alpha-no-dead-ends` changes health and grazer rules; not run here: other branch).
-Not done: e2e on `game/alpha-no-dead-ends`. `godot-test` result: see table row.
+Not done: e2e on `game/alpha-no-dead-ends`. `make godot-test`: exit 0 (no FAIL lines).
 Do NOT commit `godot/scenarios/creature/after_first_loop.*` from an e2e run (it rewrites them; reverted here).
 
 ## Table
