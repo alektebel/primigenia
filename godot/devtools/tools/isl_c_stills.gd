@@ -128,6 +128,7 @@ func _run() -> void:
 		Engine.time_scale = 1.0
 		fly.position = cpos
 		fly.look_at(Vector3(look_xz.x, game.visual_ground(look_xz.x, look_xz.y) + float(p[3]), look_xz.y))
+		print("CAM %s pos %s ground_here %.1f look_ground %.1f nest %s" % [key, cpos, game.visual_ground(cxz.x, cxz.y), game.visual_ground(look_xz.x, look_xz.y), nest])
 		for i in settle:
 			var tf := Time.get_ticks_msec()
 			await process_frame
