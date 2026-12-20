@@ -548,6 +548,7 @@ func continue_game() -> void:
 	var parsed := Scenario.read("%s/%s" % [Scenario.save_dir, Scenario.SAVE_SLOT])
 	if not parsed.ok:
 		push_warning("continue: %s" % parsed.error)
+		notice_label.text = Strings.t("continue_failed")      # EV-3: the button used to do nothing at all (a missing or half-written file)
 		return
 	if Scenario.state_is_old(parsed.state):
 		notice_label.text = Strings.t("save_old")      # the file stays as it is; the player starts a new game

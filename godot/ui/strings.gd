@@ -223,6 +223,8 @@ const TABLE := {
 	"wont_listen": ["It will not listen until it is calm", "No te escuchará hasta que se calme"],
 	"only_nest": ["Only at the nest", "Solo en el nido"],
 	"saved": ["Game saved", "Partida guardada"],
+	"save_lost": ["Your lineage has ended: there is nothing to save. Return to the last save.", "Tu linaje ha terminado: no hay nada que guardar. Vuelve a la última partida."],
+	"continue_failed": ["That save could not be loaded. Your file was not touched; start a new game.", "No se pudo cargar esa partida. El archivo sigue intacto; empieza una partida nueva."],
 	"loaded": ["Game loaded", "Partida cargada"],
 	"bonded": ["{0}: a bond is made", "{0}: un vínculo"],
 	"bond_broken": ["The bond is broken", "El vínculo se rompe"],

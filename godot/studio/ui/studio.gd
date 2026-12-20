@@ -390,14 +390,17 @@ func request_cancel(from_mouse := false) -> void:
 	if not has_changes():
 		_on_exit()
 		return
-	_show_confirm(T("¿Descartar los cambios?"), [[T("Seguir editando"), Callable(), true], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse)
+	# EV-3 part 0 (owner: "no me dejaba salir del editor"): Esc, Esc must always get out. The first Esc asks, the second one discards and leaves.
+	var hint := "Esc otra vez descarta y sale." if lang == "es" else "Esc again discards and leaves."
+	_show_confirm(T("¿Descartar los cambios?") + "\n" + hint, [[T("Seguir editando"), Callable(), true], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse, _discard_and_leave)
 
 func _discard_and_leave() -> void:
 	_on_exit()
 
-## rows: [label, callable (empty = just close), is_default]. Enter presses the default row, Esc always means "keep editing".
-func _show_confirm(text: String, rows: Array, animate: bool) -> void:
+## rows: [label, callable (empty = just close), is_default]. Enter presses the default row; Esc means "keep editing" unless `on_esc` is given (the cancel panel: Esc leaves).
+func _show_confirm(text: String, rows: Array, animate: bool, on_esc := Callable()) -> void:
 	_close_confirm()
+	_confirm_esc = on_esc
 	var root := Control.new()
 	root.name = "ConfirmPanel"
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -452,7 +455,10 @@ func _show_confirm(text: String, rows: Array, animate: bool) -> void:
 		var tw := root.create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 		tw.tween_property(root, "modulate:a", 1.0, .15)
 
+var _confirm_esc := Callable()
+
 func _close_confirm() -> void:
+	_confirm_esc = Callable()
 	if _confirm != null and is_instance_valid(_confirm):
 		_confirm.queue_free()
 	_confirm = null
@@ -1750,7 +1756,10 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	var ctrl: bool = e.ctrl_pressed or e.meta_pressed
 	if _confirm != null:                   # the confirm panel owns the keyboard: Enter = its default, Esc = keep editing
 		if e.keycode == KEY_ESCAPE:
+			var on_esc := _confirm_esc
 			_close_confirm()
+			if on_esc.is_valid():
+				on_esc.call()
 			get_viewport().set_input_as_handled()
 		elif e.keycode == KEY_ENTER or e.keycode == KEY_KP_ENTER:
 			var d := _confirm.find_child("ConfirmPrimary", true, false) as Button

@@ -596,6 +596,7 @@ godot-nest-family-evidence: godot
 .PHONY: godot-editor-exit-test godot-editor-exit-evidence
 godot-editor-exit-test: godot
 	nice -n 10 timeout 300 $(GODOT) --headless --path godot --script res://game/tests/editor_exit_test.gd
+	nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/editor_exit_owner_test.gd
 godot-editor-exit-evidence: godot
 	@mkdir -p docs/evidence/godot/editor-exit
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --rendering-driver opengl3 --resolution 1280x720 --path godot \
@@ -1215,9 +1216,16 @@ godot-alpha-release-test: godot
 # EV-1 (docs/briefs/prologue-proof.md): the prologue task model explored in full, tied to the real core. `make proof` fails on any violation.
 $(BUILD)/prologue_tie: tests/test_prologue_tie.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+$(BUILD)/editor_tie: tests/test_editor_tie.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+.PHONY: godot-save-fixes-test
+godot-save-fixes-test: godot
+	mkdir -p $(BUILD)/xdg $(BUILD)/xdgc
+	XDG_DATA_HOME=$(CURDIR)/$(BUILD)/xdg XDG_CONFIG_HOME=$(CURDIR)/$(BUILD)/xdgc nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/save_fixes_test.gd
+
 .PHONY: proof
-proof: $(BUILD)/prologue_tie
-	nice -n 10 python3 tools/proof/proof_run.py $(BUILD)/prologue_tie
+proof: $(BUILD)/prologue_tie $(BUILD)/editor_tie
+	nice -n 10 python3 tools/proof/proof_run.py $(BUILD)/prologue_tie $(BUILD)/editor_tie
 
 # EV-1 part 2: the three evals of the prologue (tools/eval/, godot/game/tests/prologue_*.gd). Software GL, silent, niced.
 .PHONY: eval-clumsy
