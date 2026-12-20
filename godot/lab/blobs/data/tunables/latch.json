@@ -1,0 +1,135 @@
+{
+ "latch.on": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "1: the rule is on"
+ },
+ "latch.dps": {
+  "v": 12.0,
+  "min": 2.0,
+  "max": 60.0,
+  "step": 2.0,
+  "note": "starting value: hp per second while latched and the key is held (a bite is 11 per 0.5 s)"
+ },
+ "latch.thrash_s": {
+  "v": 0.2,
+  "min": 0.05,
+  "max": 1.0,
+  "step": 0.05,
+  "note": "starting value: thrash meter per second for a medium foe (x radius / 0.6: bigger is faster)"
+ },
+ "latch.telegraph_s": {
+  "v": 0.4,
+  "min": 0.1,
+  "max": 1.0,
+  "step": 0.1,
+  "note": "brief: the throw-off swell lasts 400 ms"
+ },
+ "latch.fling_dmg": {
+  "v": 15.0,
+  "min": 0.0,
+  "max": 50.0,
+  "step": 5.0,
+  "note": "starting value: damage of being thrown off"
+ },
+ "latch.stun_s": {
+  "v": 1.0,
+  "min": 0.0,
+  "max": 3.0,
+  "step": 0.25,
+  "note": "brief: 1 s stun after the fling"
+ },
+ "latch.fling_m": {
+  "v": 3.0,
+  "min": 0.5,
+  "max": 8.0,
+  "step": 0.5,
+  "note": "starting value: metres flung"
+ },
+ "latch.burst_s": {
+  "v": 0.8,
+  "min": 0.0,
+  "max": 3.0,
+  "step": 0.2,
+  "note": "starting value: the speed burst after a safe release"
+ },
+ "latch.burst_k": {
+  "v": 1.6,
+  "min": 1.0,
+  "max": 3.0,
+  "step": 0.1,
+  "note": "starting value: speed x during the burst"
+ },
+ "latch.slow_per": {
+  "v": 0.2,
+  "min": 0.0,
+  "max": 0.6,
+  "step": 0.05,
+  "note": "starting value: foe speed lost per biter x (radius / 0.6): a large foe (1.0 m) with three biters is pinned"
+ },
+ "latch.thrash_speed": {
+  "v": 0.6,
+  "min": 0.0,
+  "max": 2.0,
+  "step": 0.1,
+  "note": "starting value: the foe moves up to this much faster at a full thrash meter"
+ },
+ "latch.foe_dmg_k": {
+  "v": 0.4,
+  "min": 0.0,
+  "max": 1.0,
+  "step": 0.1,
+  "note": "starting value: the foe's own attacks on a biter hanging on it do this share"
+ },
+ "latch.friends": {
+  "v": 1,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "1: a friend's bite latches too"
+ },
+ "latch.friend_s": {
+  "v": 2.5,
+  "min": 0.5,
+  "max": 10.0,
+  "step": 0.5,
+  "note": "starting value: a friend lets go after this long"
+ },
+ "latch.friend_release": {
+  "v": 0.75,
+  "min": 0.2,
+  "max": 1.0,
+  "step": 0.05,
+  "note": "starting value: a friend lets go when the thrash meter is over this"
+ },
+ "latch.shake_hold": {
+  "v": 0,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "0: mash X to shake a small foe; 1: hold X (tunable, the owner picks)"
+ },
+ "latch.shake_n": {
+  "v": 5.0,
+  "min": 2.0,
+  "max": 15.0,
+  "step": 1.0,
+  "note": "starting value: presses to shake a latched small foe loose (a finisher)"
+ },
+ "latch.shake_hold_s": {
+  "v": 0.8,
+  "min": 0.2,
+  "max": 3.0,
+  "step": 0.1,
+  "note": "starting value: seconds of holding X for the finisher"
+ },
+ "latch.finish_dmg": {
+  "v": 35.0,
+  "min": 5.0,
+  "max": 100.0,
+  "step": 5.0,
+  "note": "starting value: damage of the finisher"
+ }
+}

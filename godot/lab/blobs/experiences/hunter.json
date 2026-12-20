@@ -1,0 +1,45 @@
+{
+ "title": "hunter",
+ "note": "Every number below is a starting value (docs/briefs/blob-lab-experiences.md, LAB-4) unless a source is named; the owner's hands decide.",
+ "style": "melee",
+ "kit": "hunter",
+ "player_size": "medium",
+ "lines": [
+  "Run up to your prey: an attack from speed does more damage and lunges further. Pounce and charge need a run.",
+  "Sprint (Shift) drains a bar; stand or walk (Alt) to refill. Empty: no sprint and slow attacks.",
+  "A foe under 40 % health runs for 4 s, then comes back with a little health. Catch it and hit it from behind: knockdown."
+ ],
+ "foes": [
+  {
+   "brain": "skirmisher",
+   "kit": "spitter",
+   "size": "medium"
+  },
+  {
+   "brain": "bruiser",
+   "kit": "bite_only",
+   "size": "medium"
+  }
+ ],
+ "friends": 0,
+ "rules": [
+  "run_up",
+  "stamina",
+  "flee"
+ ],
+ "numbers": {
+  "run_up.k": 0.6,
+  "run_up.min_mps": 5.0,
+  "stamina.drain_s": 22,
+  "flee.hp_k": 0.4,
+  "global.hit_pause_ms": 40,
+  "global.pushback_m": 0.5,
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 3.0,
+  "global.foe_sprint_gap": 4,
+  "skirmisher.commit_s": 1.5,
+  "skirmisher.poke_s": 2.0,
+  "flee.regain_k": 0.25,
+  "flee.s": 4.0
+ }
+}

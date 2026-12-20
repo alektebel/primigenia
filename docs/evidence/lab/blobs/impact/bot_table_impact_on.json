@@ -1,0 +1,45 @@
+{
+	"pointer": {
+		"careful": {
+			"dmg_given": 209.985,
+			"dmg_taken": 65.605,
+			"median_survive": 18.0,
+			"n": 20,
+			"over120": 0,
+			"secs": 18.18,
+			"timeouts": 0,
+			"win": 1.0
+		},
+		"flags": [],
+		"idle": {
+			"dmg_given": 0.0,
+			"dmg_taken": 239.92,
+			"median_survive": 53.5,
+			"n": 20,
+			"over120": 0,
+			"secs": 53.265,
+			"timeouts": 0,
+			"win": 0.0
+		},
+		"mash": {
+			"dmg_given": 199.055,
+			"dmg_taken": 156.76,
+			"median_survive": 15.6,
+			"n": 20,
+			"over120": 0,
+			"secs": 16.47,
+			"timeouts": 0,
+			"win": 0.85
+		},
+		"opening": {
+			"dmg_given": 207.74,
+			"dmg_taken": 81.595,
+			"median_survive": 16.8,
+			"n": 20,
+			"over120": 0,
+			"secs": 17.1,
+			"timeouts": 0,
+			"win": 1.0
+		}
+	}
+}

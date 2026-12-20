@@ -1,0 +1,5 @@
+{"verdict":"good","style":"melee","kit":"biter","bond":"song","why":[],"bond_outcome":{"bonded":true,"seconds":26.0,"misses":0,"gave_up":false,"turned_hostile":false}}
+{"verdict":"off","style":"melee","kit":"biter","bond":"song","why":["too hard","cannot read what it wants"],"bond_outcome":{"bonded":false,"seconds":7.0,"misses":4,"gave_up":true,"turned_hostile":false}}
+{"verdict":"good","style":"melee","kit":"biter","bond":"gift","why":[],"bond_outcome":{"bonded":true,"seconds":50.0,"misses":0,"gave_up":false,"turned_hostile":false}}
+{"verdict":"off","style":"melee","kit":"biter","bond":"playfight","why":["boring"],"bond_outcome":{"bonded":false,"seconds":4.0,"misses":0,"gave_up":false,"turned_hostile":true}}
+{"verdict":"good","style":"melee","kit":"biter","bond":"song","why":[],"bond_outcome":{"bonded":true,"seconds":30.0,"misses":1,"gave_up":false,"turned_hostile":false}}

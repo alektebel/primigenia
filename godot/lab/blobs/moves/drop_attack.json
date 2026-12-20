@@ -1,0 +1,22 @@
+{
+ "windup": 5,
+ "active": 30,
+ "recovery": 6,
+ "reach": 2.2,
+ "arc": 6.2832,
+ "stamina": 14.0,
+ "damage": 14.0,
+ "status": "knockdown",
+ "status_ticks": 5,
+ "flags": [],
+ "role": "control",
+ "meter_cost": 0,
+ "max_targets": 0,
+ "cooldown": 40,
+ "lab": {
+  "kind": "drop",
+  "min_z": 2.0,
+  "dmg_per_m": 2.5
+ },
+ "source": "starting value (stage 2): the C table has no such move"
+}

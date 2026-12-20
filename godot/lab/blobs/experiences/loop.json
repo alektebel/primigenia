@@ -1,0 +1,106 @@
+{
+ "title": "loop",
+ "scenario": "loop",
+ "goal": "Befriend, then fight. Guards hold the way north and they are too strong alone: win two calm blobs over (copy their moves or bring fruit), then fight with your friends.",
+ "note": "Every number below is a starting value (docs/briefs/blob-lab-befriend.md) unless a source is named; the owner's hands decide.",
+ "style": "pointer",
+ "kit": "biter",
+ "player_size": "medium",
+ "lines": [
+  "Click a calm blob to greet it and copy its moves (N: copy / gift). Gift: fetch fruit, calm approach, put it down.",
+  "Three guards wake when you come within 9 m. Alone they are deadly (look at the pips and the cursor word); with two friends they are tough and winnable.",
+  "Friends stay with you through retries. Lose and the card says what to fix: Get stronger sends you back to the calm blobs."
+ ],
+ "foes": [
+  {
+   "brain": "sentry",
+   "kit": "bite_only",
+   "size": "medium",
+   "name": "guard",
+   "at": [
+    -3.5,
+    12
+   ]
+  },
+  {
+   "brain": "sentry",
+   "kit": "bite_only",
+   "size": "medium",
+   "name": "guard",
+   "at": [
+    0,
+    13.5
+   ]
+  },
+  {
+   "brain": "sentry",
+   "kit": "bite_only",
+   "size": "medium",
+   "name": "guard",
+   "at": [
+    3.5,
+    12
+   ]
+  },
+  {
+   "brain": "sentry",
+   "kit": "bite_only",
+   "size": "medium",
+   "name": "guard",
+   "at": [
+    -7,
+    10
+   ]
+  },
+  {
+   "brain": "wild",
+   "kit": "bite_only",
+   "size": "medium",
+   "name": "calm1",
+   "at": [
+    -8,
+    -5
+   ]
+  },
+  {
+   "brain": "wild",
+   "kit": "bite_only",
+   "size": "medium",
+   "name": "calm2",
+   "at": [
+    8,
+    -5
+   ]
+  }
+ ],
+ "friends": 0,
+ "rules": [
+  "telegraph",
+  "call"
+ ],
+ "numbers": {
+  "telegraph.windup_s": 0.6,
+  "global.hit_pause_ms": 80,
+  "global.pushback_m": 0.6,
+  "global.auto_reset_s": 6,
+  "global.player_hp_k": 2.25,
+  "global.foe_hp_k": 3.0,
+  "bruiser.pause_s": 0.4,
+  "bruiser.stagger_s": 0.6,
+  "impact.on": 1,
+  "call.follow_target": 1,
+  "friend.back_off_hp": 0.25,
+  "impact.foe_dmg_k": 4.0,
+  "gift.classic": 0
+ },
+ "bond": "copy",
+ "bond_cycle": [
+  "copy",
+  "gift"
+ ],
+ "carry": true,
+ "player_at": [
+  0,
+  -7
+ ]
+}

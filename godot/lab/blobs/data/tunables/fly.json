@@ -1,0 +1,115 @@
+{
+ "_about": "Tunables of the fly mode. Numbers from godot/game/player/flight_mode.gd and flight_test.gd, scaled to a 40 m arena where a note says so.",
+ "fly.stall_mps": {
+  "v": 7.0,
+  "min": 3.0,
+  "max": 14.0,
+  "step": 0.5,
+  "note": "lab scale of flight_test.gd stall speed (starter B about 11.9 m/s); 7 so a turn fits in a 40 m arena. Starting value"
+ },
+ "fly.cruise_mps": {
+  "v": 9.0,
+  "min": 4.0,
+  "max": 16.0,
+  "step": 0.5,
+  "note": "flight_test.gd FG_CRUISE 1.3 x stall (= 9.1 m/s here). Run gait"
+ },
+ "fly.max_mps": {
+  "v": 12.0,
+  "min": 5.0,
+  "max": 20.0,
+  "step": 0.5,
+  "note": "starting value: sprint gait, about 1.7 x stall (a dive reaches more)"
+ },
+ "fly.accel": {
+  "v": 3.0,
+  "min": 0.5,
+  "max": 12.0,
+  "step": 0.5,
+  "note": "starting value: m/s2 toward the gait's speed"
+ },
+ "fly.bank_max_tan": {
+  "v": 1.732,
+  "min": 0.3,
+  "max": 3.0,
+  "step": 0.1,
+  "note": "flight_test.gd BANK_MAX_T tan(60 deg): the sharpest bank. Turn radius = v^2 / (g * tan bank)"
+ },
+ "fly.roll_rate_tan": {
+  "v": 1.1,
+  "min": 0.2,
+  "max": 4.0,
+  "step": 0.1,
+  "note": "flight_test.gd ROLL_RATE_T 1.1: d tan(bank)/dt while a turn is wanted"
+ },
+ "fly.climb_mps": {
+  "v": 3.0,
+  "min": 0.5,
+  "max": 8.0,
+  "step": 0.5,
+  "note": "starting value: Space held climbs at this rate (flight_mode FG_CLIMB 2.5 m/s of held energy)"
+ },
+ "fly.sink_mps": {
+  "v": 4.0,
+  "min": 0.5,
+  "max": 10.0,
+  "step": 0.5,
+  "note": "starting value: X held descends at this rate"
+ },
+ "fly.ceiling_m": {
+  "v": 12.0,
+  "min": 4.0,
+  "max": 25.0,
+  "step": 1.0,
+  "note": "starting value; the Air anchor of the arena is at 8 m"
+ },
+ "fly.hover": {
+  "v": 0,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "0: a flyer cannot slow below the stall speed (it must keep moving); 1: it can hover (speed may drop to 0 with no input)"
+ },
+ "fly.takeoff_run_mps": {
+  "v": 3.0,
+  "min": 0.0,
+  "max": 9.0,
+  "step": 0.5,
+  "note": "starting value: speed on the ground needed for Space to take off (flight_mode: a run helps). 0 = a standing jump takeoff"
+ },
+ "fly.aloft_s": {
+  "v": 0.0,
+  "min": 0.0,
+  "max": 60.0,
+  "step": 1.0,
+  "note": "0 = unlimited (so the feel is judged first). Above 0: seconds aloft, then it must land (flight_test STAMINA_DRAIN full power in about 12 s)"
+ },
+ "fly.land_max_mps": {
+  "v": 12.0,
+  "min": 3.0,
+  "max": 20.0,
+  "step": 1.0,
+  "note": "starting value: the landing is a short run at the speed it had, braked on the ground (RUN_DECEL 6 m/s2)"
+ },
+ "fly.swoop_z": {
+  "v": 1.0,
+  "min": 0.5,
+  "max": 3.0,
+  "step": 0.25,
+  "note": "starting value: height a swoop_grab pass levels out at (must be within global.reach_h of a foe on the ground)"
+ },
+ "fly.start_aloft": {
+  "v": 0,
+  "min": 0,
+  "max": 1,
+  "step": 1,
+  "note": "1: the blob starts a fight already in the air (a foe flyer always does)"
+ },
+ "fly.dive_aim_deg": {
+  "v": 100.0,
+  "min": 0.0,
+  "max": 120.0,
+  "step": 5.0,
+  "note": "starting value: like the melee aim help, the dive line turns up to this far (half-cone, degrees) toward the nearest foe ahead; 0 = it goes straight along the heading"
+ }
+}
