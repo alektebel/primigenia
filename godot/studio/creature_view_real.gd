@@ -236,6 +236,104 @@ func hit_part(origin: Vector3, dir: Vector3) -> int:
 			best = l.part_index
 	return best
 
+const PICK_MIN_PX := 24.0             # ED-2: every part can be picked from a square at least this wide on screen, at any zoom
+const PICK_SMALL_PX := 48.0           # parts whose projected box is smaller than this also get the padded area
+
+## ED-2 picking: the part under the pointer for camera `cam` at stage position `pos`.
+## Exact = the ray hits the part's mesh; padded = the pointer is inside the part's projected box grown to PICK_MIN_PX (small parts only).
+## Order: exact before padded; then nearest to the camera, and within 5 % of that the smallest on screen first (padded areas: nearest centre first).
+## Returns {part, exact, t, area} or {}.
+func pick_part(cam: Camera3D, pos: Vector2, min_px := PICK_MIN_PX) -> Dictionary:
+	var o := cam.project_ray_origin(pos)
+	var d := cam.project_ray_normal(pos)
+	var cands := []
+	var entries := {}                 # part index -> nodes
+	for e in creature.parts:
+		if e.get("node") != null:
+			entries[e.index] = entries.get(e.index, []) + [e.node]
+	for l in creature.legs:
+		entries[l.part_index] = entries.get(l.part_index, []) + [l.upper, l.lower, l.foot]
+	for idx in entries:
+		if idx == _hidden_part:
+			continue
+		var nodes: Array = entries[idx]
+		var t := _hit_nodes(nodes, o, d)
+		var rect := _screen_box(cam, nodes)
+		if rect.size.x < 0.0:
+			continue
+		var exact := t >= 0.0
+		var padded := false
+		if not exact and max(rect.size.x, rect.size.y) < PICK_SMALL_PX:
+			var c := rect.get_center()
+			var half := Vector2(maxf(rect.size.x, min_px), maxf(rect.size.y, min_px)) / 2.0
+			padded = absf(pos.x - c.x) <= half.x and absf(pos.y - c.y) <= half.y
+		if not exact and not padded:
+			continue
+		if not exact:
+			t = _nodes_distance(cam, nodes)
+		cands.append({"part": idx, "exact": exact, "t": t, "area": rect.size.x * rect.size.y, "cd": rect.get_center().distance_to(pos)})
+	if cands.is_empty():
+		return {}
+	cands.sort_custom(func(a, b):
+		if a.exact != b.exact:
+			return a.exact
+		if not a.exact and absf(a.cd - b.cd) > .5:      # two padded areas overlap: the one whose centre is nearer the pointer
+			return a.cd < b.cd
+		if absf(a.t - b.t) > .05 * maxf(a.t, b.t):
+			return a.t < b.t
+		return a.area < b.area)
+	return cands[0]
+
+func _nodes_distance(cam: Camera3D, nodes: Array) -> float:
+	var best := INF
+	for n in nodes:
+		if n != null:
+			best = minf(best, cam.global_position.distance_to((n as Node3D).global_position))
+	return best
+
+## Projected screen box of the meshes under `nodes`; size.x < 0 when nothing is in front of the camera.
+func _screen_box(cam: Camera3D, nodes: Array) -> Rect2:
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for n in nodes:
+		if n == null:
+			continue
+		for mi in _meshes_under(n):
+			var m: MeshInstance3D = mi
+			if m.mesh == null:
+				continue
+			var bb := m.mesh.get_aabb()
+			for k in 8:
+				var corner := bb.position + Vector3(bb.size.x * (k & 1), bb.size.y * ((k >> 1) & 1), bb.size.z * ((k >> 2) & 1))
+				var w := m.global_transform * corner
+				if cam.is_position_behind(w):
+					continue
+				var sp := cam.unproject_position(w)
+				lo = Vector2(minf(lo.x, sp.x), minf(lo.y, sp.y))
+				hi = Vector2(maxf(hi.x, sp.x), maxf(hi.y, sp.y))
+	if lo.x == INF:
+		return Rect2(Vector2.ZERO, Vector2(-1, -1))
+	return Rect2(lo, hi - lo)
+
+## ED-2: a vertebra is picked when the pointer is within `px` of its handle on screen, or the ray goes through the vertebra's own sphere
+## (no .2 floor any more: on the starter, whose segments are .2 long, that floor covered the whole body and stole every pick).
+func pick_node(cam: Camera3D, pos: Vector2, px := 14.0) -> int:
+	var pts := spine_node_positions()
+	var best := -1
+	var bd := INF
+	for i in pts.size():
+		var w := to_global(pts[i])
+		if cam.is_position_behind(w):
+			continue
+		var sp := cam.unproject_position(w)
+		var dd := sp.distance_to(pos)
+		var vr := _vert_radius(i) if i < genome.nodes.size() else 0.0      # the drawn vertebra's own radius on screen, capped
+		var reach := clampf(sp.distance_to(cam.unproject_position(w + cam.global_transform.basis.x * vr)), px, 2.0 * px)
+		if dd <= reach and dd < bd:
+			bd = dd
+			best = i
+	return best
+
 func hit_node(origin: Vector3, dir: Vector3) -> int:
 	var pts := spine_node_positions()
 	var o := to_global(origin)

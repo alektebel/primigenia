@@ -2071,6 +2071,29 @@ func _arrow_at(pos: Vector2, radius: float) -> String:
 			best = k
 	return best
 
+## ED-2 picking order under the pointer (the one function press AND hover use, so hover shows exactly what a click takes):
+## 1. a spine arrow's own disc (18 px; the glyph is drawn beyond the head and tail, over the mouth: a part cannot hide it);
+## 2. a part the ray hits (eyes included), nearest to the camera, smallest first;  3. a small part's padded area (at least 24 px square
+## at any zoom);  4. a vertebra;  else nothing. The vertebra handles never win over a part.
+## Returns {kind: "part"|"arrow"|"node"|"none", part, arrow, node}.
+func _pick(pos: Vector2) -> Dictionary:
+	var out := {"kind": "none", "part": -1, "arrow": "", "node": -1}
+	var arrow := _arrow_at(pos, ARROW_PX) if (_spine_hover or view.spine_alpha() > .3) else ""
+	if arrow != "":
+		out["kind"] = "arrow"
+		out["arrow"] = arrow
+		return out
+	var pp: Dictionary = view.pick_part(camera, pos)
+	if not pp.is_empty():
+		out["kind"] = "part"
+		out["part"] = pp["part"]
+		return out
+	var n: int = view.pick_node(camera, pos)
+	if n >= 0:
+		out["kind"] = "node"
+		out["node"] = n
+	return out
+
 func _click() -> void:
 	if _click_sound != null and _click_sound.stream != null:
 		_click_sound.play()
@@ -2108,27 +2131,26 @@ func _stage_press(e: InputEventMouseButton) -> void:
 		model.begin()
 		_drag = {"kind": "joint", "tx": true, "joint": jh["joint"], "side": jh["side"], "leg": jh["leg"]}
 		return
-	var ak := _arrow_at(pos, ARROW_PX) if (_spine_hover or view.spine_alpha() > .3) else ""
-	if ak != "":
-		var arr: Dictionary = spine_arrows()[ak]
-		model.begin()
-		_drag = {"kind": "end", "tx": true, "head": ak == "head", "off": arr["off"]}
-		view.set_active_node(arr["node"])
-		_set_hint("Suelta para fijar")
-		return
-	var r := _stage_ray(pos)
-	var n: int = view.hit_node(r[0], r[1])
-	if n >= 0:
-		model.begin()
-		_drag = {"kind": "node", "node": n, "tx": true}
-		view.set_active_node(n)
-		_set_hint("Suelta para fijar")
-		return
-	var pi: int = view.hit_part(r[0], r[1])
-	if pi >= 0:
-		model.select(pi)
-		_drag = {"kind": "part", "part": pi, "start": pos, "moved": false, "t0": Time.get_ticks_msec()}
-		return
+	var pk := _pick(pos)
+	match pk["kind"]:
+		"part":
+			model.select(pk["part"])
+			_drag = {"kind": "part", "part": pk["part"], "start": pos, "moved": false, "t0": Time.get_ticks_msec()}
+			return
+		"arrow":
+			var ak: String = pk["arrow"]
+			var arr: Dictionary = spine_arrows()[ak]
+			model.begin()
+			_drag = {"kind": "end", "tx": true, "head": ak == "head", "off": arr["off"]}
+			view.set_active_node(arr["node"])
+			_set_hint("Suelta para fijar")
+			return
+		"node":
+			model.begin()
+			_drag = {"kind": "node", "node": pk["node"], "tx": true}
+			view.set_active_node(pk["node"])
+			_set_hint("Suelta para fijar")
+			return
 	_drag = {"kind": "cam", "last": pos, "moved": false}
 
 func _stage_motion(e: InputEventMouseMotion) -> void:
@@ -2139,10 +2161,10 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 			var over_hud := _over_hud(e.global_position)
 			if model.mode == "build" and not over_hud:
 				var r := _stage_ray(pos)
-				var n: int = view.hit_node(r[0], r[1])
 				var hs := _handles()
 				var bead: bool = hs.has("rot") and pos.distance_to(hs["rot"]) < 14.0
 				var joint: bool = not _near_joint(pos).is_empty()
+				var pk := _pick(pos)
 				var raw: int = view.hit_part(r[0], r[1])
 				var leg: int = raw if (raw >= 0 and parts_db.is_leg(model.doc["parts"][raw]["type"])) else -1
 				if leg < 0 and joint:
@@ -2150,8 +2172,9 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 				if leg != _hover_leg:
 					_hover_leg = leg
 					view.set_hover_leg(leg)
-				var arrow := _arrow_at(pos, ARROW_PX) if (_spine_hover or view.spine_alpha() > .3) else ""
-				var pi: int = -1 if (n >= 0 or bead or joint or arrow != "") else raw
+				var n: int = pk["node"] if (pk["kind"] == "node" and not bead and not joint) else -1
+				var arrow: String = pk["arrow"] if pk["kind"] == "arrow" else ""
+				var pi: int = pk["part"] if (pk["kind"] == "part" and not bead and not joint) else -1
 				var over_body: bool = n >= 0 or not view.hit_body(r[0], r[1]).is_empty()
 				_hover_node = n
 				view.set_hover_node(n)
