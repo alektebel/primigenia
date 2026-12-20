@@ -39,6 +39,10 @@ export function build(prologue, gates, params, masks, opts = {}) {
     const [x, y] = polar(c0, m.az, m.R);
     massif(`Rim summit ${i + 1}`, x, y, m.across, m.along, m.az + 90 + (m.skew || 0), m.h);   // along axis tangent to the crest
   }
+  for (const [i, m] of (C.buttress || []).entries()) {   // round 3: broad masses right behind the crown
+    const [x, y] = polar(c0, m.az, m.R);
+    massif(`Rim buttress ${i + 1}`, x, y, m.across, m.along, m.az + 90 + (m.skew || 0), m.h);
+  }
   for (const [i, b] of C.ribs.entries()) {
     const [x0, y0] = polar(c0, b.az, b.r0), [x1, y1] = polar(c0, b.az + (b.bend || 0), b.r1);
     range(`Rim rib ${i + 1}`, [[x0, y0, b.hw, b.h0], [x1, y1, b.hw, b.h1]], b.k ?? 300, false);

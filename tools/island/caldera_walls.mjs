@@ -45,8 +45,9 @@ export function measure(T0, o) {
       let i0 = ic; while (i0 > 0 && prof[i0].h > floorH + 20) i0--;     // the floor edge: coming down from the crest, the ground at floor level + 20 m
       rows.push(rowStats(prof, i0, ic, az, ang));
     }
-    res.rows = rows; res.use = rows; res.views = o.views ?? [[700, 120], [520, -330], [520, 430], [-90, 520], [-300, -300]];
-    res.isRim = (x, z) => Math.hypot(x, z) > 450 && G(x, z) > floorH + 25 && Math.hypot(x - c[0], z - c[1]) > 300;
+    const exW = a => o.excludeWest && angDiff(a, 180) <= 30;   // round 3: the western volcano sector (az 180 +- 30 from the caldera centre) reported apart
+    res.rows = rows; res.use = rows.filter(r => !exW(r.a)); res.views = o.views ?? [[700, 120], [520, -330], [520, 430], [-90, 520], [-300, -300]];
+    res.isRim = (x, z) => Math.hypot(x, z) > 450 && G(x, z) > floorH + 25 && Math.hypot(x - c[0], z - c[1]) > 300 && !exW(Math.atan2(z - c[1], x - c[0]) * 180 / Math.PI);
   }
   const use = res.use, H = use.map(r => r.crestH), Rr = use.map(r => r.crestR), E = use.map(r => r.elev);
   const filled = key => { const f = res.rows.map(r => r[key]); if (mode === 'crater') for (let a = 0; a < 360; a++) if (inGap(a)) { let lo = a, hi = a; while (inGap(lo)) lo = (lo + 359) % 360; while (inGap(hi)) hi = (hi + 1) % 360; const span = (hi - lo + 360) % 360, t = ((a - lo + 360) % 360) / span; f[a] = f[lo] * (1 - t) + f[hi] * t; } return f; };
@@ -103,7 +104,7 @@ function panorama(T, res, azStep = .5, elStep = .25, elLo = -6, elHi = 40) {
 if (process.argv[1] && /caldera_walls\.mjs$/.test(process.argv[1])) {
   const a = process.argv.slice(2), o = k => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined; };
   const T = loadDump(a[0]);
-  const out = measure(T, { mode: o('--mode') || 'crater', gapAz: Number(o('--gap-az') ?? 0), gapHalf: Number(o('--gap-half') ?? 15), turn: a.includes('--turn-greybox'), floorH: o('--floor-h') ? Number(o('--floor-h')) : undefined });
+  const out = measure(T, { mode: o('--mode') || 'crater', gapAz: Number(o('--gap-az') ?? 0), gapHalf: Number(o('--gap-half') ?? 15), turn: a.includes('--turn-greybox'), excludeWest: a.includes('--exclude-west'), floorH: o('--floor-h') ? Number(o('--floor-h')) : undefined });
   console.log(JSON.stringify(out, null, 1));
   if (o('--json')) fs.writeFileSync(o('--json'), JSON.stringify(out, null, 1));
 }
