@@ -60,7 +60,14 @@ func run() -> void:
 	for e in vc.creature.parts:
 		if e.index == eye:
 			nodes.append(e.node)
-	var c: Vector2 = vc._screen_box(ui.camera, nodes).get_center()
+	# The combined box centre can be empty space between mirrored eyes.
+	var c := Vector2.ZERO
+	for node in nodes:
+		var center: Vector2 = vc._screen_box(ui.camera, [node]).get_center()
+		if ui._pick(center).part == eye:
+			c = center
+			break
+	check(c != Vector2.ZERO, "the pointer picks an actual eye")
 	_mouse(ui, c, true, false)
 	_mouse(ui, c + Vector2(30, -30), false, true)
 	_mouse(ui, Vector2(1100, 600), false, true)       # far off the body

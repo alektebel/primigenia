@@ -53,6 +53,10 @@ func part_pos(i: int) -> Vector2:
 	for l in v.creature.legs:
 		if l.part_index == i:
 			nodes.append_array([l.upper, l.lower, l.foot])
+	if m.doc.parts[i].type == "ojo" and nodes.size() > 1:
+		# Aim at the nearer eye instead of the gap between the pair.
+		nodes.sort_custom(func(a, b): return ui.camera.global_position.distance_to(a.global_position) < ui.camera.global_position.distance_to(b.global_position))
+		nodes.resize(1)
 	var box: Rect2 = v._screen_box(ui.camera, nodes)
 	return box.get_center()
 
@@ -80,6 +84,7 @@ func _init() -> void:
 	await t_hover()
 	await t_overlap()
 	await t_mouth_vs_arrow()
+	await t_fine_grab()
 	print("picking order checks: %d, failures: %d" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -163,7 +168,7 @@ func t_hit_area() -> void:
 			var vp: Dictionary = ui.view.pick_part(ui.camera, c + off)
 			# 24 px reach: the eye is picked, unless another part's mesh is exactly under that pointer (it wins by the order rule)
 			ok(pk["kind"] == "part" and (pk["part"] == eye or (not vp.is_empty() and vp["exact"])), "zoom %.0f: 10 px from an eye's centre picks the eye or an exact part (%s)" % [dist, str(pk)])
-		ok(ui._pick(c)["part"] == eye or ui.view.pick_part(ui.camera, c)["exact"], "zoom %.0f: the eye's own centre picks it" % dist)
+		ok(ui._pick(c)["part"] == eye or ui.view.pick_part(ui.camera, c).get("exact", false), "zoom %.0f: the eye's own centre picks it" % dist)
 
 func t_hover() -> void:
 	await fresh("Starter E")
@@ -216,3 +221,51 @@ func t_mouth_vs_arrow() -> void:
 		var c := part_pos(mouth)
 		var pk: Dictionary = ui._pick(c)
 		ok(pk["kind"] == "part" and pk["part"] == mouth, "pointer on the mouth picks the mouth (not an arrow or vertebra): %s" % str(pk))
+
+func t_fine_grab() -> void:
+	await fresh("Starter E")
+	ui._yaw = PI / 2
+	ui._pitch = .09
+	ui.frame_creature()
+	var v = ui.view
+	var column = v.column
+	var mid: int = column.points.size() / 2
+	var p: Vector3 = column.points[mid]
+	var pos := screen(p)
+	var start: String = m.snapshot()
+	motion(pos)
+	ok(v.hovered_node() == mid and ui._pick(pos).node == mid, "exact fine hover and pick")
+	ok(v.pick_node(ui.camera, pos + Vector2.UP * 23) >= 0, "24 px reach")
+	button(pos, true)
+	ok(ui._drag.kind == "node", "real mid-body press")
+	for i in 8:
+		var target := p + Vector3(0, .04, .016) * (i + 1)
+		motion(screen(target))
+		var active: int = v._active_node
+		ok(active >= 0 and column.points[active].distance_to(target) < .03, "visible link follows pointer at frame %d" % i)
+	button(pos, false)
+	ok(m.undo() and m.snapshot() == start, "one undo restores the exact starter")
+	var control: int = v.control_for(mid)
+	var radius: float = m.doc.nodes[control].r
+	ui._stage_wheel(1, pos)
+	ui._close_wheel_tx()
+	ok(m.doc.nodes[control].r > radius, "scroll changes the nearest radius")
+	m.undo()
+	# Without occluding parts, every spool including both ends must be addressable.
+	while m.doc.parts.size() > 0:
+		m.remove_part(0)
+	for i in column.points.size():
+		var at := screen(column.points[i])
+		ok(ui._pick(at).node == i, "unobscured spool %d picks itself" % i)
+	for tail in [true, false]:
+		var end: Vector3 = column.points[0 if tail else -1]
+		var at := screen(end)
+		var count: int = column.points.size()
+		button(at, true)
+		ok(ui._drag.kind == "end", "direct end press")
+		for step in 12:
+			motion(screen(end + Vector3(0, 0, -1 if tail else 1)))
+			ok(absi(column.points.size() - count) <= 1, "one visible link per step")
+			count = column.points.size()
+		button(at, false)
+		m.undo()
