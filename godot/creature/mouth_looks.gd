@@ -14,8 +14,19 @@ const BY_NAME := {
 	"Merodeador": "cat",     # the player's stalker: short deep muzzle, big curved canines
 }
 
+const Over := preload("res://creature/look_overrides.gd")
+
 static func for_name(creature_name: String) -> String:
-	return str(BY_NAME.get(creature_name, ""))
+	return Over.wears(creature_name, str(BY_NAME.get(creature_name, "")))
+
+## The documented safe range of every numeric PARAMS key, the numbers in the brackets of the comments below (tools/look tuner sliders use exactly these;
+## test: godot/devtools/look_tuner/tests/look_tuner_test.gd reads the comments and compares). Looks may sit outside it (cat length .5, boar nose 1.8).
+const RANGES := {
+	"length": [.6, 3.4], "width": [.45, 1.3], "taper": [-.2, .6], "bulb": [0.0, .5], "depth": [.4, 1.5], "jaw_depth": [.4, 1.5], "corner": [-.5, 1.0],
+	"cheek": [.5, 1.6], "smile": [-.1, .12], "under": [.85, 1.08], "canine": [0.0, .9], "curve": [.2, .8], "canine_w": [.6, 1.6], "incisor": [0.0, .75],
+	"incisors": [0, 3], "cheek_teeth": [0, 9], "cheek_size": [.08, .3], "cheek_from": [.3, .8], "tusk": [0.0, 1.0], "beak": [0.0, 1.0], "lip": [0.0, .95],
+	"nose": [0.0, 1.2], "tilt": [-.2, .2], "scale": [.7, 1.3], "open": [.2, 1.0],
+}
 
 const PARAMS := {
 	"length": 1.19,     # [.6 - 3.4] muzzle length. Only the stations ahead of the cheek teeth stretch; the hinge and the cheek stay put.
@@ -47,7 +58,7 @@ const PARAMS := {
 	"nose_col": "2c2124", # nose pad colour
 	"tilt": 0.0,        # [-.2 - .2] pitch of the muzzle against the head (horse nose down, boar snout up). Radians.
 	"scale": 1.0,       # [.7 - 1.3] size of the whole mouth against the head (rodent small, horse and bear big).
-	"open": .5,         # rest of the family: a good open angle in radians for stills (not a warp)
+	"open": .5,         # [.2 - 1] rest of the family: a good open angle in radians for stills (not a warp; the range is a starting value).
 }
 
 ## Look order. `starter` is first on purpose: it is everybody's first mouth (decision A244).
@@ -94,14 +105,37 @@ const LOOKS := {
 ## `<look>_baboon` (starter, wolf, bear) is the same look warped from the baboon upper jaw instead of the dog's (for comparison).
 const COMPARE := ["starter_baboon", "wolf_baboon", "bear_baboon"]
 
-static func params(look: String) -> Dictionary:
+## Every look name: the built-in ORDER, then the owner's own (look tuner "Guardar como nuevo aspecto").
+static func names() -> Array:
+	var out: Array = ORDER.duplicate()
+	for k in Over.new_looks():
+		if not out.has(k):
+			out.append(k)
+	return out
+
+static func has_look(look: String) -> bool:
+	var base := look.trim_suffix("_baboon")
+	return LOOKS.has(base) or Over.new_looks().has(base)
+
+## The built-in values of a look (PARAMS under the look's own), with no owner override.
+static func builtin(look: String) -> Dictionary:
 	var d := PARAMS.duplicate()
 	var base := look.trim_suffix("_baboon")
-	d.merge(LOOKS.get(base, LOOKS.starter), true)
+	d.merge(LOOKS.get(base, Over.new_looks().get(base, LOOKS.starter)), true)
+	return d
+
+static func params(look: String) -> Dictionary:
+	var base := look.trim_suffix("_baboon")
+	var d := builtin(look)
+	# The owner's override (look tuner): same keys as PARAMS, values coerced to the type of the built-in one (JSON has no ints).
+	for k in Over.mouth(base):
+		if d.has(k):
+			var v = Over.mouth(base)[k]
+			d[k] = int(v) if d[k] is int else (float(v) if d[k] is float else str(v))
 	if look.ends_with("_baboon"):
 		d["skull"] = ""
 		d.merge(BABOON.get(base, {}), true)
-	d["name"] = look if (LOOKS.has(base)) else "starter"
+	d["name"] = look if has_look(look) else "starter"
 	return d
 
 ## Values the baboon-warped versions need that differ from the dog-based ones.

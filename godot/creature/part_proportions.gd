@@ -6,6 +6,15 @@ extends RefCounted
 ## Sources for the shape of the rule: real animals' eyes are a smaller share of the head on bigger animals (eye size grows slower than body size,
 ## Kiltie 1982 / Howland et al. 2004, eye-axis ~ mass^0.2-0.25), and cartoon creatures stay readable with a bigger share than real ones.
 
+## Every constant below is the BUILT-IN value. The owner's overrides (godot/data/looks/overrides.json, "proportions", made with the look tuner) are read
+## through `ov` / `ovr` at the point of use; with no file they return the built-in value untouched. Names: the constant's own ("EYE_FRAC"), or
+## "SIZE_CLAMP.<type>", "FIT.<type>.len" / "FIT.<type>.wid" for a table entry.
+const Over := preload("res://creature/look_overrides.gd")
+static func ov(name: String, default: float) -> float:
+	return Over.prop(name, default)
+static func ovr(name: String, default: Vector2) -> Vector2:
+	return Over.prop_range(name, default)
+
 ## Eye globe diameter as a share of the head diameter (2 x ring radius), at the reference head. Starting value.
 const EYE_FRAC := 0.30
 const EYE_REF_HEAD := 0.40        ## head diameter (game units) where EYE_FRAC applies. Starting value.
@@ -32,20 +41,23 @@ const SIZE_CLAMP := {
 ## Eye globe radius for a head of ring radius `radius`, gene size `size`, species multiplier `look` (Exemplars.look_of).
 static func eye_radius(radius: float, size: float, look := 1.0) -> float:
 	var head_d := 2.0 * radius
-	var share := EYE_FRAC * pow(head_d / EYE_REF_HEAD, -EYE_ALLOMETRY)
-	share *= clampf(pow(maxf(size, .05) / EYE_SIZE_REF, EYE_SIZE_EXP), EYE_SIZE_CLAMP.x, EYE_SIZE_CLAMP.y)
-	share = clampf(share, EYE_MIN, EYE_MAX) * look
+	var share := ov("EYE_FRAC", EYE_FRAC) * pow(head_d / ov("EYE_REF_HEAD", EYE_REF_HEAD), -ov("EYE_ALLOMETRY", EYE_ALLOMETRY))
+	var sc := ovr("EYE_SIZE_CLAMP", EYE_SIZE_CLAMP)
+	share *= clampf(pow(maxf(size, .05) / EYE_SIZE_REF, EYE_SIZE_EXP), sc.x, sc.y)
+	share = clampf(share, ov("EYE_MIN", EYE_MIN), ov("EYE_MAX", EYE_MAX)) * look
 	return share * radius   # globe diameter = share x head diameter, so globe radius = share x head radius
 
 ## Mouth r (the unit the whole skull is built in) so the muzzle is MOUTH_WIDTH_FRAC of the head, the player's size moving it inside the range.
 static func mouth_r(radius: float, size: float, look_scale := 1.0) -> float:
-	var f := MOUTH_WIDTH_FRAC * clampf(pow(maxf(size, .05) / MOUTH_SIZE_REF, MOUTH_SIZE_EXP), .85, 1.12)
-	f = clampf(f, MOUTH_WIDTH_RANGE.x, MOUTH_WIDTH_RANGE.y)
+	var f := ov("MOUTH_WIDTH_FRAC", MOUTH_WIDTH_FRAC) * clampf(pow(maxf(size, .05) / MOUTH_SIZE_REF, MOUTH_SIZE_EXP), .85, 1.12)
+	var wr := ovr("MOUTH_WIDTH_RANGE", MOUTH_WIDTH_RANGE)
+	f = clampf(f, wr.x, wr.y)
 	return f * 2.0 * radius / MOUTH_UNIT_WIDTH / look_scale
 
 static func clamp_size(type: String, size: float) -> float:
 	if SIZE_CLAMP.has(type):
-		return clampf(size, SIZE_CLAMP[type].x, SIZE_CLAMP[type].y)
+		var c := ovr("SIZE_CLAMP." + type, SIZE_CLAMP[type])
+		return clampf(size, c.x, c.y)
 	return size
 
 
@@ -137,13 +149,13 @@ static func fit(type: String, root: Node3D, dims: Dictionary) -> Vector3:
 	var u := 1.0
 	for k in [["len", len_r], ["wid", wid_r]]:
 		if rule.has(k[0]) and k[1] > 1e-4:
-			var rg: Vector2 = rule[k[0]]
+			var rg: Vector2 = ovr("FIT.%s.%s" % [type, k[0]], rule[k[0]])
 			if k[1] > rg.y:
 				u = minf(u, rg.y / k[1])
 	if u == 1.0:   # nothing too big: lift what is too small (the smallest lift that satisfies every limit)
 		for k in [["len", len_r], ["wid", wid_r]]:
 			if rule.has(k[0]) and k[1] > 1e-4:
-				var rg: Vector2 = rule[k[0]]
+				var rg: Vector2 = ovr("FIT.%s.%s" % [type, k[0]], rule[k[0]])
 				if k[1] < rg.x:
 					u = maxf(u, rg.x / k[1])
 	var s := Vector3(u, u, u)
@@ -159,13 +171,15 @@ static func fit(type: String, root: Node3D, dims: Dictionary) -> Vector3:
 static func leg_width(w: float, torso_d: float) -> float:
 	if not ROUND3 or torso_d <= 1e-4:
 		return w
-	return clampf(w, LEG_W_OVER_TORSO.x * torso_d, LEG_W_OVER_TORSO.y * torso_d)
+	var lw := ovr("LEG_W_OVER_TORSO", LEG_W_OVER_TORSO)
+	return clampf(w, lw.x * torso_d, lw.y * torso_d)
 
 ## Foot scale from the leg width `w` and the body volume per leg `s_load` (cube root, metres).
 static func foot_scale(w: float, s_load: float) -> float:
 	if not ROUND3 or w <= 1e-4 or s_load <= 1e-4:
 		return 1.0
-	return clampf(pow(s_load / (FOOT_K * w), FOOT_EXP), FOOT_CLAMP.x, FOOT_CLAMP.y)
+	var fc := ovr("FOOT_CLAMP", FOOT_CLAMP)
+	return clampf(pow(s_load / (ov("FOOT_K", FOOT_K) * w), ov("FOOT_EXP", FOOT_EXP)), fc.x, fc.y)
 
 ## Stalk eyes (Zanco's `tallo`): the ball is the same share of the head as any eye times this (a snail or a crab's eye on its stalk is bigger than a
 ## sunk eye of the same head, but never the size of the head). Starting value.
@@ -173,4 +187,4 @@ const STALK_EYE_MULT := 2.4
 static func stalk_eye_radius(radius: float, size: float) -> float:
 	if not ROUND3:
 		return .2 * size
-	return eye_radius(radius, size, STALK_EYE_MULT)
+	return eye_radius(radius, size, ov("STALK_EYE_MULT", STALK_EYE_MULT))

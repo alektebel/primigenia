@@ -69,7 +69,7 @@ func tr_(s: String) -> String:
 	if s.begins_with("migration.extra:"):
 		return ("Preserved without conversion: " if lang == "en" else "Se conserva sin migrar: ") + s.substr(16)
 	if lang == "en":
-		return EN.get(s, s)
+		return EN.get(s, preload("res://studio/look_strings.gd").EN.get(s, s))
 	return ES.get(s, s)
 
 func category(id: String) -> String:
