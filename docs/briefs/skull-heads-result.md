@@ -42,11 +42,20 @@ Longer snout x1.7: good on the coyote (fox/wolf), the beaver loses its incisor. 
 - Authoring: each new skull needs hand-set seed boxes for the jaw split, a join value and sometimes drops (antlers); about 30 minutes each once the tooling exists.
 
 ## Known defects
-Skinned looks leave bone slivers (the trimmed skull and teeth) above the lip; the nose cap is a flat disc and reads as a hook (the last tweak, a shorter cap, was not re-rendered); eyes are not moved to the orbits (they stay where the genome puts them on the body head); the page's renders and videos were made before that tweak and before some bighorn changes were re-rendered only for the bighorn.
+Skinned looks leave bone slivers (the trimmed skull and teeth) above the lip; the nose cap is a flat disc and reads as a hook (the last tweak, a shorter cap, was not re-rendered); eyes are not moved to the orbits (they stay where the genome puts them on the body head); the six-creature page renders were made before that tweak (the Garfio section was rendered after it).
 
 ## Suites
 Mouth switch off, `make -o godot <target>`, extension library copied from `all-fixes`, `build/` copied from `all-fixes`:
-RESULTS_PLACEHOLDER
+| Suite | switch off | `CPORE_NEW_MOUTH=1` |
+|---|---|---|
+| godot-test | rc 0, M0 4848 checks, 0 failures | rc 0, M0 4880 checks, 0 failures |
+| godot-studio-test | rc 0, 944 checks, 0 failures (weld 807, editor pass 300, budget 425) | rc 0, 944 checks, 0 failures |
+| godot-nest-edit-test | rc 0, 20 checks, 0 failures (eye test 16) | rc 0, 20 checks, 0 failures |
+| godot-play-test | rc 0, 251 checks, 0 failures | rc 0, 251 checks, 0 failures |
+| godot-first-quest-e2e | rc 0, 27 checks, 0 failures, tick 7398 hash 842cb0e89089d1c4 | same, same hash |
+| skull_heads_test (9 animals x bone/skin x 2 tiers) | n/a | 324 checks, 0 failures |
+
+The first full run (6 animals) predates the Garfio additions (hyena, smilodon, wolf assets, `skull_scale`, TUNE, a devtool key). After them I reran godot-test (off), first-quest-e2e (off and on) and play-test (on) with the same results above; studio and nest-edit were not rerun after the additions. `mesh_hashes.gd` shows the same two stale-fixture diffs (Babosa, Zancuda) as the base commit `integrate/all-fixes`.
 
 ## Handoff
 - State: converter, loader, six assets, test and page done and committed; switch stays off; not merged.
