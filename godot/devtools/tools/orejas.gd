@@ -119,8 +119,8 @@ func _framing() -> Dictionary:
 	centre = (centre * 2.0 + head + Vector3(0, hr * .3, 0)) / 3.0
 	rad = maxf(rad * 1.15, hr * 2.4)
 	if str(job.id) == "family":
-		centre = head + Vector3(0, hr * .35, -hr * .3)
-		rad = hr * float(job.get("family_rad", 2.0))
+		centre = box.get_center() * .55 + (head + Vector3(0, hr * .2, 0)) * .45
+		rad = maxf(maxf(box.size.x, box.size.y), box.size.z) * .5 + hr * 1.3
 	var fov := 30.0
 	var d := rad / tan(deg_to_rad(fov) * .5) * 1.05 / minf(1.0, float(size.x) / size.y)
 	return {"centre": centre, "dist": d, "fov": fov, "head": head, "hr": hr}

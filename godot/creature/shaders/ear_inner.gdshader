@@ -7,7 +7,7 @@ render_mode cull_back;
 uniform vec3 col_pale : source_color = vec3(0.86, 0.62, 0.56);
 uniform vec3 col_mid : source_color = vec3(0.62, 0.38, 0.34);
 uniform vec3 col_deep : source_color = vec3(0.10, 0.06, 0.06);
-uniform float glow = 0.5;                // translucency strength
+uniform float glow = 0.22;                // translucency strength
 uniform float roughness = 0.62;
 global uniform float moon_k;             // 0 day .. 1 night (day_night.gd)
 varying float vDepth;
