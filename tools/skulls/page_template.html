@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Cráneos reales como cabezas (prueba)</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;background:#16181c;color:#e6e6e6;margin:0 auto;max-width:1500px;padding:24px}
+h1{margin:.2em 0}h2{margin-top:2em;border-top:1px solid #333;padding-top:1em}small{color:#9aa}
+.row{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}figure{margin:0}figure img{display:block;max-width:100%;height:auto;image-rendering:auto}
+.row.small img{width:540px}.row figure img{width:480px}figcaption{font-size:13px;color:#9ab}
+.cap,.line{color:#ccc}.line{background:#22262d;padding:8px 12px;border-left:4px solid #d4a54a}
+img.wide{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #444;padding:4px 10px;text-align:left}
+.verdict{background:#1f2630;padding:12px 18px;border-left:4px solid #5aa7ff}
+</style></head><body>
+<h1>Cráneos reales como cabezas de criaturas <small>prueba, no es el juego</small></h1>
+<p>Pregunta del dueño: ¿se pueden usar directamente estas mallas, simplificadas, para tener muchísima variedad de cráneos y cabezas? Aquí hay seis ejemplos hechos con
+«Lowpoly animal skulls - 1» de Loïc Norgeot (CC BY 4.0). Cada uno se ve en dos versiones: <b>hueso</b> (el cráneo desnudo como cabeza) y <b>con piel</b> (una capa de piel de la criatura encima, dientes y borde de la mandíbula al aire), junto a la boca generada que tiene hoy esa criatura.</p>
+<div class="verdict"><h2 style="border:0;margin-top:0">Veredicto</h2>
+<p><b>Como máscara de hueso, sí funciona y es mucho más variada que nuestras bocas generadas</b>: el castor, el caribú, el puma y el coyote se distinguen a primera vista, la mandíbula abre sobre el cóndilo real y se suelda al cuerpo como las bocas actuales. <b>Con piel todavía no es mejor</b>: la piel por encima del cráneo borra casi toda la personalidad (el oso y el castor quedan como bultos) y deja astillas de hueso en el morro; las mandíbulas del archivo salen rotas (23 de 35 cráneos traen mandíbula, pero pegada y a trozos).</p>
+<p><b>Para qué animales:</b> los de hocico largo o con dientes grandes (coyote, lobo, puma, castor) como hueso; los de cara larga (caribú) como máscara; los de cabeza ancha (oso) no merecen la pena con piel. <b>Qué cuesta:</b> unos 0,95 MB de archivos para los seis (sin comprimir; cada uno 115-176 KB); 1.200-2.230 triángulos por boca en alto y 450-750 en bajo (dentro de 2.500 y 800); 3-4 dibujos por boca (la boca generada tiene más); <b>se pierden los deslizadores del afinador</b> (largo, ancho, profundidad…) porque la forma ya no se calcula: solo quedan los estiramientos hechos al construir (más abajo).</p></div>
+%%SKULLS%%
+<h2>Estirar un cráneo (idea del dueño: «un cráneo de primate puede ser de otro animal alargándolo»)</h2>
+<p>Tres estirones suaves hechos al construir (parámetros, no a mano): hocico ×1,7, mandíbula más profunda ×1,6, mejillas más anchas ×1,4. Coyote primero, castor debajo.</p>
+<img class="wide" src="deform-coyote.jpg" alt="coyote estirado"><img class="wide" src="deform-beaver.jpg" alt="castor estirado">
+<p class="line"><b>¿Sigue pareciendo real?</b> El hocico largo del coyote sí (parece un zorro o un lobo de hocico fino) y es el estirón útil. La mandíbula profunda se ve forzada (el borde roto de los dientes se estira y parece un oso mal hecho). Las mejillas anchas ensanchan un lado más que el otro porque el cráneo original no es simétrico. En el castor el hocico largo hace perder el incisivo y las mejillas dejan un arco muy fino: no aguanta bien.</p>
+<h2>Los 35 cráneos del archivo</h2>
+<p>23 de 35 traen mandíbula (todas pegadas al cráneo, cerrada y rota en el borde); 12 son solo cráneo. Vista lateral, frontal, inferior y un corte por la mitad para ver si hay mandíbula.</p>
+<img class="wide" src="inventario_1.jpg"><img class="wide" src="inventario_2.jpg"><img class="wide" src="inventario_3.jpg"><img class="wide" src="inventario_4.jpg"><img class="wide" src="inventario_5.jpg"><img class="wide" src="inventario_6.jpg">
+<p class="cap">Mallas: «Lowpoly animal skulls - 1», Loïc Norgeot, CC BY 4.0, https://sketchfab.com/3d-models/lowpoly-animal-skulls-1-2938b8237531482d9750ce2717fbe099. Las imágenes son renders nuestros.</p>
+</body></html>

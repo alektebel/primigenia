@@ -82,7 +82,7 @@ func _shell_geo(rings: Array, r: float, shift: Vector3, cap_front: bool, cap_bac
 	center = center / n * r - shift
 	if cap_front:
 		var apex := g.pos.size()
-		g.pos.append(center + Vector3(0, 0, .07 * r))
+		g.pos.append(center + Vector3(0, 0, .03 * r))
 		g.nrm.append(Vector3.BACK)
 		for j in n - 1:
 			var a := (S - 1) * n + j
