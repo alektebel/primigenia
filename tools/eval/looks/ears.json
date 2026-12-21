@@ -1,0 +1,32 @@
+{
+  "format": "primigenia.eval-looks/1",
+  "family": "ears",
+  "note": "Rules for the ear (oreja) in the style of the generic look validator (tools/eval/looks/<family>.json: id, family, statement, measure, min/max or per_look, unit, source). Measured by godot/creature/tools/ear_probe.gd on every creature that has ears (their own look) and on the family looks, both tiers. Every range is a STARTING VALUE chosen so that the plain faults of the old flat ear fail, then checked by eye; the rules are a screen, not the judge: where a rule and the eye disagree the eye wins and the disagreement is written in docs/briefs/ears-result.md. Ranges quoted from the literature are published proportions, not measured on our own scans. `measure` is evaluated on one ear's row (fields of the probe).",
+  "rules": [
+    {"id": "E1", "family": "geometry", "statement": "The ear has thickness: a median blade thickness over blade width above a floor (not a zero-volume sheet)",
+     "measure": "thickness_over_width", "min": 0.04, "unit": "thickness / width", "source": "Starting value: pinna cartilage is 1-3 mm on a 3-10 cm ear (Evans & de Lahunta), skin both sides; the game scale exaggerates it a little."},
+    {"id": "E2", "family": "geometry", "statement": "The ear is a closed solid, not a single-sided sheet: at least this share of rays through the blade cross it twice",
+     "measure": "closed_share", "min": 0.7, "unit": "share of rays", "source": "Starting value."},
+    {"id": "E3", "family": "geometry", "statement": "The ear is cupped: the blade's depth along its smallest axis minus twice its thickness, over its width, above a floor (a disc or a plate fails)",
+     "measure": "cup_over_width", "min": 0.08, "unit": "depth / width", "source": "Starting value: every mammal pinna is a funnel (concha); even the round ears of a bear or a mouse are bowls."},
+    {"id": "E4", "family": "geometry", "statement": "The root is welded to the head: the nearest ear vertex lies within a small share of the head radius of the body surface (no gap, no floating base)",
+     "measure": "root_gap_over_r", "max": 0.08, "unit": "share of head radius", "source": "Starting value."},
+    {"id": "E5", "family": "geometry", "statement": "...and the skin runs on: the normals of the ear vertices on the body surface follow the body's (a disc stuck onto a ball cuts it at a steep angle)",
+     "measure": "root_normal_dot", "min": 0.8, "unit": "mean |dot| of normals", "source": "Starting value; the head-dome join of romo and jaw_nipper measures .95+."},
+    {"id": "E6", "family": "colour", "statement": "The inside colour is the creature's own: its distance from the nearest colour of the creature's palette stays small",
+     "measure": "colour['palette_distance'] if colour['found'] else 9", "max": 0.45, "unit": "RGB distance (0-1.73)", "source": "Starting value: lighter and pinker version of the skin, never a foreign colour."},
+    {"id": "E7", "family": "colour", "statement": "...and it is lighter than the skin (inner skin is paler than the outer)",
+     "measure": "colour['inner_lum'] - colour['skin_lum'] if colour['found'] else -9", "min": -0.02, "unit": "luminance", "source": "Starting value; mammal inner pinna skin is unpigmented or thinly furred."},
+    {"id": "E8", "family": "size", "statement": "Ear length over head diameter stays inside the look's own range (a little tolerance); never above 2.4 (the family heuristic's ceiling)",
+     "measure": "length_over_D", "per_look_from_row": ["len_lo", "len_hi"], "tolerance": [0.8, 1.3], "max": 2.4, "unit": "ear length / head diameter",
+     "source": "Ranges in ear_looks.gd: bear ear .25-.4 of head width, wolf .7-1.0, fennec and hare 1.5-2 (Vulpes zerda: ear 15 cm on a 7 cm head). Starting values."},
+    {"id": "E9", "family": "geometry", "statement": "The ear does not run through the eyes, horns, crest or mouth: share of its visible vertices inside another head part",
+     "measure": "hits['share']", "max": 0.02, "unit": "share of vertices", "source": "Starting value."},
+    {"id": "E10", "family": "shape", "statement": "Not two flaps: the face-on silhouette of the ear is not an ellipse (intersection over union with the best-fit ellipse, same centre, area and spread)",
+     "measure": "ellipse_iou", "max": 0.96, "unit": "IoU", "source": "Starting value: an ellipse gives .98-1.0; a pinna with a base tube, a pointed or notched tip or a drooping fold gives .7-.95."},
+    {"id": "E11", "family": "symmetry", "statement": "The two ears are mirror images (worst vertex distance to the mirrored ear, over the ear length)",
+     "measure": "symmetry", "max": 0.02, "unit": "share of length", "scope": "creature", "source": "Owner brief: placed symmetric."},
+    {"id": "E12", "family": "cost", "statement": "Triangles per ear within the part budget (2,500 high, 800 low)",
+     "measure": "tris", "max_by_tier": {"high": 2500, "low": 800}, "unit": "triangles", "source": "docs/briefs/parts-exemplars.md."}
+  ]
+}

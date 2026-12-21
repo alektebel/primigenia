@@ -292,7 +292,7 @@ func _inner_material() -> ShaderMaterial:
 	if mats.has_meta(key):
 		return mats.get_meta(key)
 	var a: Color = mats.skin.get_shader_parameter("cA")
-	var pale := a.lerp(Color(.95, .70, .66), .38).lightened(.1)
+	var pale := a.lerp(Color(.92, .62, .58), .3).lightened(.05)
 	var mid := a.lerp(Color(.7, .38, .36), .35).darkened(.3)
 	var deep := a.darkened(.82)
 	var m := ShaderMaterial.new()

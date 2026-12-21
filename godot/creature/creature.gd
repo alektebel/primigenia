@@ -512,6 +512,44 @@ func _spacing(plist: Array, pi: int) -> float:
 	return best
 
 
+## Where an ear sits (t, ang): the gene's place, moved up the head and then back until it clears every eye, horn and crest by the size of
+## their roots and the other ear by its own root (look only; ear_looks.gd gives the root size). The head's own girth sets every size.
+func _ear_place(plist: Array, pi: int) -> Vector2:
+	var p: Dictionary = plist[pi]
+	var Looks := preload("res://creature/ear_looks.gd")
+	var rb_k: float = float(Looks.params(Looks.look_for(p, str(genome.get("name", ""))))["base"]) * .5
+	var t := minf(float(p["t"]), .895)   # behind the head's rounded end (HEAD_T .915), where a cylinder of the head ring radius is the head
+	var ang := minf(float(p["ang"]), .9)   # the upper part of the skull
+	for it in 14:
+		var r := mount_radius(t)
+		var here: Vector3 = anchor(t, ang)["p"]
+		var ok := true
+		var need_ears := 2.2 * rb_k * r * 2.0
+		if here.distance_to(anchor(t, -ang)["p"]) < need_ears:
+			ok = false
+		for qi in plist.size():
+			var q: Dictionary = plist[qi]
+			var qt: String = q["type"]
+			var qr := 0.0
+			if qt == "ojo":
+				qr = preload("res://creature/part_proportions.gd").eye_radius(mount_radius(float(q["t"])), float(q.get("size", .5))) * 1.5
+			elif qt in ["cuerno", "asta"]:
+				qr = .3 * mount_radius(float(q["t"])) * clampf(float(q.get("size", 1.0)), .3, 1.2)
+			elif qt == "cresta":
+				qr = .4 * mount_radius(float(q["t"]))
+			else:
+				continue
+			for sg in [1.0, -1.0]:
+				if here.distance_to(anchor(float(q["t"]), sg * float(q["ang"]))["p"]) < qr + rb_k * r * 2.0 * 1.1:
+					ok = false
+		if ok:
+			break
+		ang = maxf(ang - .07, .3)
+		if it >= 3:
+			t = maxf(t - .012, .5)
+	return Vector2(t, ang)
+
+
 func _build_parts() -> void:
 	var nodes: Array = genome["nodes"]
 	var max_r := 0.0
@@ -530,8 +568,14 @@ func _build_parts() -> void:
 		var sides := [1] if _centered(p) else [1, -1]
 		if int(p.get("single", 0)) != 0 and not maker.is_leg(p["type"]) and not _centered(p):
 			sides = [int(p["single"])]    # one giant claw, one eye: the creator made this part single (A24)
+		var pt := float(p["t"])
+		var pang := float(p["ang"])
+		if p["type"] == "oreja" and CreatureJoints.level > 0 and radial == null and preload("res://creature/oreja.gd").NEW:
+			var ep := _ear_place(plist, pi)    # look only: the ear clears the eyes, horns and crest and the other ear (the gene's t and ang stay as they are)
+			pt = ep.x
+			pang = ep.y
 		for sg in sides:
-			var A := anchor(p["t"], sg * p["ang"])
+			var A := anchor(pt, sg * pang)
 			var o: Vector3 = A["p"]
 			if maker.is_leg(p["type"]):
 				_make_leg(pi, p, sg, A)
@@ -568,7 +612,7 @@ func _build_parts() -> void:
 					pp = p.duplicate()
 				pp["size"] = fitted
 			maker.crowd = _crowd(plist, p["type"], 2)
-			var g := maker.make(pp, o, mount_radius(p["t"]), ctx)
+			var g := maker.make(pp, o, mount_radius(pt), ctx)
 			maker.crowd = 1
 			g.name = "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]
 			if CreatureJoints.level > 0 and radial == null and not new_ear:   # every other family stays inside its share of the girth it sits on (round 3, look only)
@@ -586,7 +630,7 @@ func _build_parts() -> void:
 				g.get_node("eye/Lids").quaternion = gaze.quaternion
 			if (p.type in ["ojo", "cuerno", "pua", "tail_spike", "placa", "cresta", "romo", "jaw_nipper", "tail_hammer"] or new_ear or (p.type == "fauces" and CreatureParts.Exemplars.NEW_MOUTH)) and CreatureJoints.level > 0:
 				_project_skin(g, Transform3D.IDENTITY)
-			var bone := _attach(g, p["t"])
+			var bone := _attach(g, pt)
 			parts.append({"index": pi, "type": p["type"], "category": m.get("category", ""), "side": sg, "node": g,
 				"t": float(p["t"]), "ang": float(p["ang"]), "size": float(p.get("size", 1.0)), "bone": bone,
 				"mount": mount if mount != "" else "radial", "mount_radius": mount_radius(p["t"]), "hooks": _hooks(g)})
