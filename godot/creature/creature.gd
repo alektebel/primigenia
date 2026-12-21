@@ -552,6 +552,10 @@ func _build_parts() -> void:
 					q = q * Quaternion(X0, tilt)
 				xf.basis = Basis(q) * Basis.from_scale(Vector3(sg, 1, 1))
 			var pp := p
+			var new_ear: bool = p["type"] == "oreja" and CreatureJoints.level > 0 and preload("res://creature/oreja.gd").NEW
+			if new_ear:   # the ear is built with x = forward: tell it which way the part frame's x runs on this side (look only)
+				pp = p.duplicate()
+				pp["_fwd"] = 1.0 if xf.basis.x.dot(A["t"]) >= 0.0 else -1.0
 			if p["type"] in ["romo", "jaw_nipper"] and float(p["t"]) >= .95 and _centered(p) and CreatureJoints.level > 0 and CreatureParts.Exemplars.HEAD_JOIN and _weld_part < 0:
 				pp = p.duplicate()
 				_hide_head_cap()
@@ -566,7 +570,7 @@ func _build_parts() -> void:
 			var g := maker.make(pp, o, mount_radius(p["t"]), ctx)
 			maker.crowd = 1
 			g.name = "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]
-			if CreatureJoints.level > 0 and radial == null:   # every other family stays inside its share of the girth it sits on (round 3, look only)
+			if CreatureJoints.level > 0 and radial == null and not new_ear:   # every other family stays inside its share of the girth it sits on (round 3, look only)
 				var fit_s: Vector3 = preload("res://creature/part_proportions.gd").fit(str(p["type"]), g, {"D": mount_radius(p["t"]) * 2.0, "B": max_r * 2.0,
 					"L": rest[0].distance_to(rest[NS - 1]), "spacing": _spacing(plist, pi)})
 				if fit_s != Vector3.ONE:
@@ -579,7 +583,7 @@ func _build_parts() -> void:
 				var ahead: Vector3 = xf.basis.inverse() * A.t
 				gaze.quaternion = Quaternion(Vector3.BACK, (Vector3.BACK + ahead * .48).normalized())
 				g.get_node("eye/Lids").quaternion = gaze.quaternion
-			if (p.type in ["ojo", "cuerno", "pua", "tail_spike", "placa", "cresta", "romo", "jaw_nipper", "tail_hammer"] or (p.type == "fauces" and CreatureParts.Exemplars.NEW_MOUTH)) and CreatureJoints.level > 0:
+			if (p.type in ["ojo", "cuerno", "pua", "tail_spike", "placa", "cresta", "romo", "jaw_nipper", "tail_hammer"] or new_ear or (p.type == "fauces" and CreatureParts.Exemplars.NEW_MOUTH)) and CreatureJoints.level > 0:
 				_project_skin(g, Transform3D.IDENTITY)
 			var bone := _attach(g, p["t"])
 			parts.append({"index": pi, "type": p["type"], "category": m.get("category", ""), "side": sg, "node": g,
@@ -878,7 +882,7 @@ func _project_skin(node: Node3D, parent_xf: Transform3D) -> void:
 
 func _hooks(g: Node3D) -> Dictionary:
 	var h := {}
-	for k in ["jaw", "lid", "sway", "pinch", "wing", "arm", "tail", "sacs"]:
+	for k in ["jaw", "lid", "sway", "ear", "pinch", "wing", "arm", "tail", "sacs"]:
 		if g.has_meta(k):
 			h[k] = g.get_meta(k)
 	return h
