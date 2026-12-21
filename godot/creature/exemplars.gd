@@ -235,7 +235,7 @@ static func toe_loft(rows: Array, sides: int, p := 2.6) -> CreatureGeo:
 	var last: Array = rows[n - 1]
 	g.pos.append(Vector3(0, (float(last[2]) + float(last[3])) * .5, float(last[0]) + float(last[1]) * .5))
 	for j in sides:
-		g.idx.append_array([(n - 1) * sides + (j + 1) % sides, tip, (n - 1) * sides + j])
+		g.idx.append_array([(n - 1) * sides + j, tip, (n - 1) * sides + (j + 1) % sides])
 	g.nrm.resize(g.pos.size())
 	g.compute_vertex_normals()
 	return g

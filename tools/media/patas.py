@@ -66,6 +66,8 @@ CASES = {
     "corredor": ("starters/b_runner", "Corredor (Inicial B)", [OLD, NEW], ["turn", "walk", "run", "feet_side", "feet_front", "stills"]),
     "variantes": ("starters/b_runner", "Corredor con cada pie", VARS, ["walk", "feet_side", "feet_front", "stills"]),
     "zanco": ("zanco", "Zanco", [OLD, NEW], ["turn", "walk", "stills"]),
+    "reptante": ("starters/c_sprawler", "Reptante (Inicial C)", [("antes", "antes", {"pata_old": True}), NEW], ["feet_side", "feet_front", "stills"]),
+    "rondo": ("rondo", "Rondo (otra criatura con pata)", [("antes", "antes", {"pata_old": True}), NEW], ["stills"]),
 }
 
 
@@ -138,7 +140,8 @@ def videos():
                                      ("run", "Corriendo, de lado", 30), ("run", "Corriendo, de lado, a mitad de velocidad", 15),
                                      ("feet_side", "Los pies plantándose, de lado (mitad de velocidad)", 15), ("feet_front", "Los pies plantándose, de frente (mitad de velocidad)", 15)]),
                        ("variantes", [("walk", "Caminando, de lado", 30), ("feet_side", "Pies de lado (mitad de velocidad)", 15), ("feet_front", "Pies de frente (mitad de velocidad)", 15)]),
-                       ("zanco", [("turn", "Giro completo", 30), ("walk", "Caminando, de lado", 30)])):
+                       ("zanco", [("turn", "Giro completo", 30), ("walk", "Caminando, de lado", 30)]),
+                       ("reptante", [("feet_side", "Los pies caminando, de lado (mitad de velocidad)", 15), ("feet_front", "Los pies caminando, de frente (mitad de velocidad)", 15)])):
         vers = CASES[case][2]
         for seg, title, fps in rows:
             stem = f"{case}-{seg}-{fps}"
@@ -197,7 +200,7 @@ video,img{width:100%;border-radius:6px;background:#000;display:block}.note{color
 table{border-collapse:collapse;margin:10px 0}td,th{border:1px solid #444;padding:4px 10px;text-align:right}th{background:#262a33}td:first-child,th:first-child{text-align:left}
 .fail{color:#ff8a80;font-weight:bold}.ok{color:#9be29b}nav a{color:#9cc2ff;margin-right:14px}</style><body>
 <h1>Patas y pies</h1><p class="note">Todo se ve en el propio juego (render por software, sin sonido). Los vídeos se cargan al llegar a ellos; usa los controles para pausar o ir cuadro a cuadro. Cada vídeo muestra «antes | después».</p>
-<nav><a href="#corredor">1 Corredor</a><a href="#variantes">2 Los tres pies</a><a href="#zanco">3 Zanco</a><a href="#reglas">4 Reglas</a><a href="#reptante">5 Reptante</a></nav>"""]
+<nav><a href="#corredor">1 Corredor</a><a href="#variantes">2 Los tres pies</a><a href="#zanco">3 Zanco</a><a href="#reglas">4 Reglas</a><a href="#reptante">5 Reptante</a><a href="#rondo">5b Rondo</a></nav>"""]
     n = [0]
 
     def vid(v):
@@ -226,7 +229,8 @@ table{border-collapse:collapse;margin:10px 0}td,th{border:1px solid #444;padding
     section("variantes", "2. Los tres pies en el Corredor: A | B | C", "variantes", notes.get("variantes", ""))
     section("zanco", "3. Zanco: antes | después", "zanco", notes.get("zanco", ""))
     html.append("<h2 id='reglas'>4. Reglas de patas</h2>" + notes.get("reglas", "<p class='note'>(pendiente)</p>"))
-    html.append("<h2 id='reptante'>5. Reptante: bordes de los dedos</h2>" + notes.get("reptante", "<p class='note'>(pendiente)</p>"))
+    section("reptante", "5. Reptante: bordes de los dedos", "reptante", notes.get("reptante", ""))
+    section("rondo", "5b. Otra criatura con la misma pata: Rondo", "rondo", notes.get("rondo", ""))
     html.append("""<script>const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{rootMargin:'200px'});document.querySelectorAll('video').forEach(v=>io.observe(v));</script></body></html>""")
     (OUT / "index.html").write_text("\n".join(html), encoding="utf-8")
     log("page", OUT / "index.html")

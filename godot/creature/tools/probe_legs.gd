@@ -116,6 +116,16 @@ func _leg_static(c: Creature, l: CreatureLegChain) -> Dictionary:
 	res["contact_area"] = contact
 	res["contact_over_S2"] = contact / maxf(S * S, 1e-9)
 	res["foot_min_y"] = ymin
+	var flo := Vector3(1e9, 1e9, 1e9)
+	var fhi := -flo
+	for mi in _meshes(ft):
+		for v in _verts(mi, ft):
+			flo = flo.min(v)
+			fhi = fhi.max(v)
+	res["foot_len_over_w"] = (fhi.z - flo.z) / w
+	res["foot_wid_over_w"] = (fhi.x - flo.x) / w
+	res["foot_height_over_w"] = (fhi.y - flo.y) / w
+	res["foot_front_over_w"] = fhi.z / w
 	# toes: groups named Digit*/Hoof* (new), else the mesh pieces of the beak material (old cones)
 	var toes := []
 	for ch in ft.get_children():
