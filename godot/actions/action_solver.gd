@@ -13,6 +13,7 @@ var rdy := PackedFloat32Array()     # reach (CCD) deltas, warm start
 var rdp := PackedFloat32Array()
 var debug := {}
 var _prev_err := 0.0
+var debug_gc := false
 
 func setup(body_map, ground_offset: float) -> void:
 	map = body_map
@@ -69,15 +70,19 @@ func apply(pose: Dictionary, ch: Dictionary, goals: Dictionary, dt: float, movin
 	var reach_goal = to_local.call(goals.get("head.reach"))
 	_reach(float(ch["head.reach"]), reach_goal, dy, dp, dr, dt)
 	_tail(ch, dy, dp)
+	_clamp_head(dy, dp)          # first: the ground rule must start from what the neck can really do (COLL-1)
 	_ground_clear(dy, dp, R1, float(pose.get("ground_y", 0.0)))
+	_clamp_head(dy, dp)
+	_rate_limit(dy, dp, dr, dt)
+	debug["mouth"] = map.mouth_point(map.fk(dy, dp, dr))
+	return {"bone_dy": dy, "bone_dp": dp, "bone_dr": dr, "root_delta": Rd, "k": k}
+
+func _clamp_head(dy: PackedFloat32Array, dp: PackedFloat32Array) -> void:
 	for i in map.head_chain.size():
 		var hb: int = map.head_chain[i]
 		var lm: float = 1.15 * map.head_limit[i]
 		dy[hb] = clampf(dy[hb], -lm, lm)
 		dp[hb] = clampf(dp[hb], -lm, lm)
-	_rate_limit(dy, dp, dr, dt)
-	debug["mouth"] = map.mouth_point(map.fk(dy, dp, dr))
-	return {"bone_dy": dy, "bone_dp": dp, "bone_dr": dr, "root_delta": Rd, "k": k}
 
 func _guard(pose: Dictionary, R0: Transform3D, piv: Vector3, rq: Quaternion, trans: Vector3, B: Basis, lift: float, dt: float, ground_y: float) -> float:
 	var hips: PackedVector3Array = pose.hips
@@ -143,7 +148,7 @@ func _trunk() -> PackedInt32Array:
 
 ## Height of the lowest point of bone b's ball over the ground, for a body root `r` (rest pose of the bones).
 func _low_of(b: int, r: Transform3D, ground_y: float) -> float:
-	return (r * ((map.rest_global[b] as Transform3D).origin + Vector3(0.0, go, 0.0))).y - ground_y - map.radius[b]
+	return map.low_of(b, r * Transform3D(Basis(), Vector3(0.0, go, 0.0)) * (map.rest_global[b] as Transform3D)) - ground_y
 
 func _hip_rad(j: int) -> float:
 	return map.leg_rad[j] if j < map.leg_rad.size() else 0.0
@@ -301,8 +306,7 @@ func _ground_clear(dy: PackedFloat32Array, dp: PackedFloat32Array, R1: Transform
 			var wneed := 0.0
 			for i in range(1, chain.size()):
 				var b: int = chain[i]
-				var wp: Vector3 = R1 * ((g[b] as Transform3D).origin + Vector3(0.0, go, 0.0))
-				var low: float = wp.y - ground_y - map.radius[b]
+				var low: float = map.low_of(b, R1 * Transform3D(Basis(), Vector3(0.0, go, 0.0)) * (g[b] as Transform3D)) - ground_y
 				var need: float = minf(0.01, map.rest_low[b]) - low
 				if need > wneed:
 					wneed = need
@@ -322,6 +326,11 @@ func _ground_clear(dy: PackedFloat32Array, dp: PackedFloat32Array, R1: Transform
 					break
 		if not moved:
 			break
+	if debug_gc:
+		var g2: Array = map.fk(dy, dp, _zeros())
+		var b2: int = map.head_chain[map.head_chain.size() - 1]
+		debug["gc_low"] = map.low_of(b2, R1 * Transform3D(Basis(), Vector3(0.0, go, 0.0)) * (g2[b2] as Transform3D)) - ground_y
+		debug["gc_dp"] = dp.duplicate()
 
 const MAX_RATE := 16.0       # rad/s per bone: a snap of the data is spread over a few frames, never a pop
 var _last_dy := PackedFloat32Array()

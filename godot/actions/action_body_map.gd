@@ -36,7 +36,16 @@ var reach_back := 0.3
 var leg_rad := PackedFloat32Array()      # per described leg: radius of the thigh at the hip (the girth the leg keeps off the ground)
 var leg_len := PackedFloat32Array()      # per described leg: upper + lower (the controller's, with its margin)
 var neck_len := 0.0
+var reach_pts := {}                      # bone -> extreme points of the mouth part on it, in the bone's frame (metres)
 var rest_low := PackedFloat32Array()     # per bone: clearance of the rest pose (y - radius, creature space)
+
+## Height of the lowest point of bone b (its ball, and the mouth part on it) for the bone's frame `t` (world or creature space, y up).
+func low_of(b: int, t: Transform3D) -> float:
+	var lo := t.origin.y - radius[b]
+	if reach_pts.has(b):
+		for q in (reach_pts[b] as PackedVector3Array):
+			lo = minf(lo, (t * q).y)
+	return lo
 
 static func from_rig(c, desc: Dictionary, morph = null) -> RefCounted:
 	var m: RefCounted = load("res://actions/action_body_map.gd").new()
@@ -53,25 +62,18 @@ func _build(c, desc: Dictionary, morph) -> void:
 		rest_local.append(sk.get_bone_rest(b))
 		rest_global.append(c.bone_rest_global(b))
 		radius[b] = float(c.rad[c.bone_ring[b]]) * float(desc.unit)
-	# COLL-1: a mouth hangs well below its bone's ring (a jaw, a beak): the ground clearance of that bone is the reach of the mouth part
-	for e in c.parts:
-		if str(e.get("category", "")) != "mouths" or e.get("node") == null:
-			continue
-		var bb: int = int(e.bone)
-		var reach := 0.0
-		for mi in (e.node as Node3D).find_children("*", "MeshInstance3D", true, false):
-			var m := mi as MeshInstance3D
-			if m.mesh == null:
-				continue
-			var rel: Transform3D = (e.node as Node3D).transform * ((e.node as Node3D).global_transform.affine_inverse() * m.global_transform if (e.node as Node3D).is_inside_tree() else Transform3D.IDENTITY)
-			for si in m.mesh.get_surface_count():
-				for v in (m.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
-					reach = maxf(reach, (rel * v).length())
-		radius[bb] = maxf(radius[bb], reach * float(desc.unit))
+	# COLL-1: a mouth hangs well below its bone's ring (a jaw, a beak, a long snout): its extreme points, in the frame of its bone, so the ground
+	# clearance of that bone is the real lowest point of the mouth and not a sphere.
+	var rp: Dictionary = load("res://creature/creature_reach.gd").points(c)
+	for bb in rp:
+		var arr := PackedVector3Array()
+		for q in (rp[bb] as PackedVector3Array):
+			arr.append(q * float(desc.unit))
+		reach_pts[bb] = arr
 	root_bone = c.root_bone
 	rest_low.resize(n)
 	for b in n:
-		rest_low[b] = (rest_global[b] as Transform3D).origin.y + float(c.ground_offset) - radius[b]
+		rest_low[b] = low_of(b, Transform3D(Basis(), Vector3(0.0, float(c.ground_offset), 0.0)) * (rest_global[b] as Transform3D))
 	_order()
 	var legs: Array = c.legs
 	var hip_bones := []
