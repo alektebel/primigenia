@@ -54,7 +54,7 @@ Page: `build/parts-review/agua/index.html` (not committed; stills, slider compar
 | first-quest e2e with `CPORE_WATER=c` | same tick and hash (the variant is visual only) |
 | Water draw calls | +0 (same meshes, new material) |
 
-Suites ran on SUITES_COMMIT (headless; the commits after it touch only shaders, the A/B scene and the test).
+Suites ran twice: on 2ffec440 (this branch with the final water.gd, rivers.gd and water_look.gd; later commits add only evidence, page tools and .uid files) and earlier on 0b8bd0f-era WIP; all exit 0. `make water-test` reran on the final tree: exit 0.
 
 ## Frank lines (software render)
 - **A**: a pale-blue plastic sheet: hides the bed, reflects no bank or creature; in the valley the straight seams of the quads show. Only the colour says water.
