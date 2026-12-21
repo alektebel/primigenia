@@ -443,6 +443,10 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 			if type == "romo" and CreatureJoints.level > 0:
 				return preload("res://creature/romo.gd").new(self).build(p, mount_r)
 			if type == "fauces" and CreatureJoints.level > 0 and Exemplars.NEW_MOUTH:
+				var skull_head := preload("res://creature/skull_head.gd")
+				var sk: Dictionary = skull_head.look_info(skull_head.raw_look(p, mats.bio))
+				if not sk.is_empty():
+					return skull_head.new(self).head(p, mount_r, sk)
 				return preload("res://creature/fauces.gd").new(self).mouth(p, mount_r)
 			return _mouth(type, p, o)
 		"ojo":

@@ -1,0 +1,227 @@
+{
+ "_comment": "One entry per derived head look. node = mesh node name in the .glb. All lengths in the oriented source frame are normalised: u = 0 rear .. 1 nose along the skull, v = 0 bottom .. 1 top of the whole piece.",
+ "cougar": {
+  "node": "09_cougar_09_cougar_0",
+  "title": "Cougar (Puma concolor)",
+  "has_jaw": true,
+  "seeds": {
+   "upper": [
+    [
+     0,
+     0.3,
+     0,
+     1
+    ],
+    [
+     0.3,
+     1,
+     0.22,
+     1
+    ],
+    [
+     0.55,
+     0.95,
+     0.15,
+     0.2
+    ]
+   ],
+   "lower": [
+    [
+     0.38,
+     0.55,
+     0,
+     0.1
+    ],
+    [
+     0.5,
+     0.95,
+     0,
+     0.07
+    ]
+   ]
+  },
+  "join": 0.62
+ },
+ "coyote": {
+  "node": "30_coyote_30_coyote_0",
+  "title": "Coyote (Canis latrans)",
+  "has_jaw": true,
+  "seeds": {
+   "upper": [
+    [
+     0,
+     0.26,
+     0,
+     1
+    ],
+    [
+     0.26,
+     1,
+     0.215,
+     1
+    ],
+    [
+     0.6,
+     0.95,
+     0.165,
+     0.2
+    ]
+   ],
+   "lower": [
+    [
+     0.3,
+     0.55,
+     0,
+     0.12
+    ],
+    [
+     0.5,
+     0.95,
+     0,
+     0.1
+    ]
+   ]
+  },
+  "join": 0.5
+ },
+ "beaver": {
+  "node": "17_beaver_17_beaver_0",
+  "title": "Beaver (Castor canadensis)",
+  "has_jaw": true,
+  "seeds": {
+   "upper": [
+    [
+     0,
+     0.3,
+     0,
+     1
+    ],
+    [
+     0.3,
+     1,
+     0.27,
+     1
+    ]
+   ],
+   "lower": [
+    [
+     0.42,
+     0.6,
+     0,
+     0.1
+    ],
+    [
+     0.5,
+     0.85,
+     0,
+     0.08
+    ]
+   ]
+  },
+  "join": 0.5
+ },
+ "caribou": {
+  "node": "15_caribou_15_caribou_0",
+  "title": "Caribou (Rangifer tarandus)",
+  "has_jaw": true,
+  "seeds": {
+   "upper": [
+    [
+     0,
+     0.35,
+     0,
+     1
+    ],
+    [
+     0.35,
+     1,
+     0.2,
+     1
+    ]
+   ],
+   "lower": [
+    [
+     0.45,
+     0.95,
+     0,
+     0.05
+    ]
+   ]
+  },
+  "join": 0.5,
+  "drop": [
+   [
+    0,
+    0.8,
+    0.34,
+    2
+   ]
+  ],
+  "cut_low": [
+   [
+    -0.1,
+    0.05
+   ]
+  ]
+ },
+ "bighorn": {
+  "node": "14_bighorn_sheep_14_bighorn_sheep_0",
+  "title": "Bighorn sheep (Ovis canadensis)",
+  "has_jaw": false,
+  "join": 0.55,
+  "wu": [
+   0.45,
+   0.7
+  ],
+  "hull_exclude": [
+   [
+    -2,
+    0.3,
+    0.42,
+    9
+   ]
+  ]
+ },
+ "bear": {
+  "node": "32_bear_32_bear_0",
+  "title": "Bear (Ursus)",
+  "has_jaw": true,
+  "seeds": {
+   "upper": [
+    [
+     0,
+     0.3,
+     0,
+     1
+    ],
+    [
+     0.3,
+     1,
+     0.22,
+     1
+    ],
+    [
+     0.6,
+     0.95,
+     0.17,
+     0.2
+    ]
+   ],
+   "lower": [
+    [
+     0.32,
+     0.55,
+     0,
+     0.1
+    ],
+    [
+     0.5,
+     0.95,
+     0,
+     0.09
+    ]
+   ]
+  },
+  "join": 0.5
+ }
+}
