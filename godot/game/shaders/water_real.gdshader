@@ -152,7 +152,7 @@ void fragment() {
 	// foam streaks: the low-frequency layer stretched 4x along the flow, advected the same way; strong where the bed drops and at the banks
 	float fa = texture(wave_tex, vec2(fuv.x * 0.25, fuv.y * 1.2) - vec2(ph0 * speed * 0.5, 0.0)).a;
 	float fb = texture(wave_tex, vec2(fuv.x * 0.25, fuv.y * 1.2) + vec2(0.5, 0.3) - vec2(ph1 * speed * 0.5, 0.0)).a;
-	foam_streak = smoothstep(0.55, 0.85, mix(fa, fb, wph)) * (0.25 + 0.75 * smoothstep(0.08, 0.4, drop)) + smoothstep(0.75, 1.0, abs(st.y)) * 0.35;
+	foam_streak = smoothstep(0.55, 0.85, mix(fa, fb, wph)) * (0.25 + 0.75 * smoothstep(0.08, 0.4, drop)) + smoothstep(0.8, 1.0, abs(st.y)) * 0.1;
 #else
 	slope = wave_slope(q / 3.1 + wd * t * 0.021) * 0.6;
 	slope += wave_slope(mat2(vec2(0.8, -0.6), vec2(0.6, 0.8)) * q / 1.37 - wd.yx * t * 0.033);
@@ -253,7 +253,12 @@ void fragment() {
 #endif
 
 	// still water has almost no edge foam: a faint broken line (more with wind, level 3+)
-	float foam = clamp(contact * (0.12 + 0.3 * gust) * smoothstep(0.35, 0.65, texture(wave_tex, q / 1.3).a) + foam_streak, 0.0, 1.0);
+#ifdef WATER_FLOW
+	float contact_k = 0.7;   // running water foams where it meets a rock or a bank
+#else
+	float contact_k = 0.12 + 0.3 * gust;
+#endif
+	float foam = clamp(contact * contact_k * smoothstep(0.35, 0.65, texture(wave_tex, q / 1.3).a) + foam_streak, 0.0, 1.0);
 	if (debug_mode == 1) {
 		T = vec3(1.0);
 		F = 0.0;

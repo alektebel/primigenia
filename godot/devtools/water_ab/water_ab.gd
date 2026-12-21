@@ -34,6 +34,7 @@ const VIEWS := [
 	["shore", "orilla de cerca", Vector3(8.6, 0.75, 3.6), Vector3(4.6, -0.05, 0.4)],
 	["across", "al otro lado", Vector3(-13.0, 1.9, 6.5), Vector3(2.5, -0.2, -1.0)],
 	["above", "desde arriba", Vector3(1.0, 15.0, 8.5), Vector3(0.0, -0.5, -1.0)],
+	["stream", "el arroyo", Vector3(-2.2, 1.3, -8.2), Vector3(-5.6, 0.5, -14.5)],
 ]
 const DEBUG_VIEWS := [["se_shore", "", Vector3(6.0, 4.0, 7.5), Vector3(5.5, 0.0, 5.0)]]
 const WADE_C := Vector2(5.3, 0.6)     # the wader walks an ellipse in the east shallows
@@ -236,6 +237,7 @@ func _ground() -> void:
 	mi.name = "Ground"
 	mi.mesh = mesh
 	mi.material_override = ground_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # gentle slopes shadowing themselves draw acne stripes; nothing here needs it
 	add_child(mi)
 	# a ring to the horizon at the hills' height (the heightmap ends 80 m out)
 	var ring := PackedVector3Array()
