@@ -36,6 +36,8 @@ func _run() -> void:
 			await _stills()
 		"tile":
 			await _tile()
+		"round2":
+			await _round2()
 	quit()
 
 func _build() -> void:
@@ -227,3 +229,17 @@ func _tile() -> void:
 	for k in 3:
 		await RenderingServer.frame_post_draw
 	await _save("tile")
+
+## Second round: head close-ups at rest and alert, from the front and three-quarters.
+func _round2() -> void:
+	_metrics()
+	for k in 3:
+		await RenderingServer.frame_post_draw
+	var view := {"front": [0.0, .1], "tq": [PI * .25, .12]}
+	for name in view:
+		stage.orbit(fr.hctr, view[name][0], view[name][1], fr.hd * .8, 34.0)
+		for st in ["rest", "alert"]:
+			_lids(0.0, 1.0 if st == "alert" else 0.0)
+			for k in 2:
+				await RenderingServer.frame_post_draw
+			await _save("%s_%s" % [name, st])

@@ -16,6 +16,7 @@ FR = REPO / "build/parts-review/ojos_frames"
 EVID = REPO / "docs/evidence/parts-all/ojos"
 GODOT = os.environ.get("GODOT") or shutil.which("godot") or "/home/diego/.local/bin/godot"
 SCRIPT = "res://devtools/tools/ojos.gd"
+CODEX = "/home/diego/Desarrollo/cpore-wt/eyes-codex"
 FPS = 30
 FRAMES = 180
 HALF = (800, 900)
@@ -50,10 +51,12 @@ def run_job(job, tag, tree, procs):
     env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1")
     cmd = ["nice", "-n", "10", "timeout", "3000", "xvfb-run", "-n", str(free_display()), "-s", "-screen 0 1280x720x24", GODOT,
            "--rendering-driver", "opengl3", "--audio-driver", "Dummy", "--path", str(Path(tree) / "godot"), "--script", SCRIPT, "--", str(jf)]
-    with open(FR / f"{tag}.log", "w") as lf:
-        p = subprocess.Popen(cmd, env=env, stdout=lf, stderr=subprocess.STDOUT, start_new_session=True)
-        procs.append(p)
-        rc = p.wait()
+    import shlex
+    # Godot's log is capped at 50 MB (a runaway log filled the disk once): the pipe closes and godot gets SIGPIPE.
+    sh = " ".join(shlex.quote(c) for c in cmd) + " 2>&1 | head -c 50000000 > " + shlex.quote(str(FR / f"{tag}.log"))
+    p = subprocess.Popen(["bash", "-o", "pipefail", "-c", sh], env=env, start_new_session=True)
+    procs.append(p)
+    rc = p.wait()
     if rc != 0 or "SCRIPT ERROR" in (FR / f"{tag}.log").read_text():
         raise RuntimeError(f"{tag} failed ({rc}), see {FR / (tag + '.log')}")
 
@@ -71,6 +74,10 @@ def render(e, trees, procs):
             futs.append(("video", side, tree, dict(id=gid, segment="video", out=str(d / "video"), frames=FRAMES, size=list(HALF))))
         if not (d / "stills" / "game.jpg").exists():
             futs.append(("stills", side, tree, dict(id=gid, segment="stills", out=str(d / "stills"), frames=1, size=[1600, 900])))
+    for side, tree in {"before": trees["before"], "codex": CODEX, "after": str(REPO)}.items():
+        d = FR / slug / side
+        if not (d / "round2" / "tq_alert.jpg").exists():
+            futs.append(("round2", side, tree, dict(id=gid, segment="round2", out=str(d / "round2"), frames=1, size=[1200, 750])))
     return futs
 
 
@@ -85,7 +92,7 @@ def encode(e):
     d = FR / slug
     ff = subprocess.run(["fc-match", "DejaVu Sans:bold", "-f", "%{file}"], capture_output=True, text=True).stdout.strip()
     labs = []
-    for i, t in enumerate(("antes", "después")):
+    for i, t in enumerate(("antes", "ahora")):
         p = FR / f"lab-{slug}-{i}.txt"
         p.write_text(t, encoding="utf-8")
         labs.append(p)
@@ -118,12 +125,35 @@ def stills(e):
     dr = ImageDraw.Draw(sheet)
     for r, side in enumerate(("before", "after")):
         y = r * (h + 34)
-        dr.text((10, y + 4), f"{name} / {'antes' if side == 'before' else 'después'}", font=f, fill=(240, 240, 240))
+        dr.text((10, y + 4), f"{name} / {'antes' if side == 'before' else 'ahora'}", font=f, fill=(240, 240, 240))
         for i, (k, lab) in enumerate(STILLS):
             im = Image.open(d / side / "stills" / f"{k}.jpg").resize((w, h)) if k != "game" else Image.open(d / side / "stills" / f"{k}.jpg").resize((w, h))
             sheet.paste(im, (i * w, y + 34))
     EVID.mkdir(parents=True, exist_ok=True)
     sheet.save(EVID / f"{slug}.jpg", quality=86)
+
+
+def round2(e):
+    gid, slug, name = e
+    d = FR / slug
+    w, h = 520, 325
+    f = font(22)
+    cols = [("before", "antes (all-fixes)"), ("codex", "Codex"), ("after", "ahora")]
+    rows = [("front_rest", "de frente, en reposo"), ("front_alert", "de frente, alerta"), ("tq_rest", "tres cuartos, en reposo"), ("tq_alert", "tres cuartos, alerta")]
+    sh = Image.new("RGB", (w * 3, 34 + (h + 0) * len(rows)), (26, 28, 31))
+    dr = ImageDraw.Draw(sh)
+    for c, (side, lab) in enumerate(cols):
+        dr.text((c * w + 8, 4), f"{name} · {lab}", font=f, fill=(240, 240, 240))
+        for r, (k, _) in enumerate(rows):
+            im = Image.open(d / side / "round2" / f"{k}.jpg").convert("RGB").resize((w, h))
+            sh.paste(im, (c * w, 34 + r * h))
+    sh.save(OUT / f"ronda2-{slug}.jpg", quality=85)
+    EVID.mkdir(parents=True, exist_ok=True)
+    sh.save(EVID / f"ronda2-{slug}.jpg", quality=85)
+    for side in ("before", "codex", "after"):
+        m = d / side / "round2" / "metrics.json"
+        if m.exists():
+            shutil.copy(m, OUT / f"{slug}-{side}.r2metrics.json")
 
 
 def tiles(tree, procs, workers):
@@ -191,6 +221,7 @@ def main():
             for f in fs:
                 f.result()
             stills(e)
+            round2(e)
             encode(e)
             shutil.rmtree(FR / e[1], ignore_errors=True)
             log("done", e[1])
@@ -212,7 +243,7 @@ def page():
             secs.append("\n".join(s)); continue
         s.append(f'<video controls loop muted playsinline preload="none" poster="{slug}-poster.jpg" data-src="{slug}.mp4"></video>')
         s.append('<div class="grid">')
-        for side, lab in (("before", "antes"), ("after", "después")):
+        for side, lab in (("before", "antes"), ("after", "ahora")):
             for k, kl in STILLS:
                 s.append(f'<figure><img loading="lazy" src="{slug}-{side}-{k}.jpg" alt="{name}, {lab}, {kl}"><figcaption>{lab} · {kl}</figcaption></figure>')
         s.append('</div>')
@@ -230,7 +261,7 @@ header{padding:18px 24px 6px;max-width:1400px;margin:auto}h1{margin:0 0 4px;font
 nav{position:sticky;top:0;z-index:10;background:#101214ee;padding:10px 24px;border-bottom:1px solid #333;display:flex;flex-wrap:wrap;gap:6px 14px}
 nav a{color:#9cc4ff;text-decoration:none;white-space:nowrap}
 section{padding:24px;border-bottom:1px solid #2a2d31;max-width:1400px;margin:auto;scroll-margin-top:56px}
-h2{margin:0 0 12px;font-size:22px}h2 span{color:#8fb;margin-right:8px}
+h2{margin:0 0 12px;font-size:22px}h3{margin:18px 0 6px}h2 span{color:#8fb;margin-right:8px}
 video{width:100%;max-width:1200px;display:block;background:#000;border-radius:6px}
 img.fam{width:100%;max-width:1400px;border-radius:6px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;max-width:1400px}
@@ -238,6 +269,7 @@ figure{margin:0}figure img{width:100%;border-radius:4px;display:block}figcaption
 .facts{margin:10px 0 0;color:#ccd}.note{margin:8px 0 0;color:#e9d7a0;max-width:1100px}.pending{color:#889}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}"""
     fam = '<section id="familia"><h2>Los ojos nuevos, en la misma cabeza</h2><img class="fam" src="familia.jpg" alt="Tipos de ojo y de pupila"><p class="facts">Misma cabeza (la de la Cría), cada tipo de ojo con cada pupila. La pupila en W no se puede pedir desde el genoma (solo auto, redonda, rendija, barra): aquí se fuerza el mismo material que usa Babosa.</p></section>' if (OUT / "familia.jpg").exists() else ""
+    r2 = '<section id="ronda2"><h2>Segunda ronda</h2><p class="facts">Tres columnas por criatura: <b>antes</b> (integrate/all-fixes), <b>Codex</b> (su rama tal cual) y <b>ahora</b>. Filas: de frente y tres cuartos, en reposo y en alerta (el ojo viejo no tiene alerta: se repite el reposo). Cambios de esta ronda: los párpados en reposo tapan ~16 % del ojo (antes 50 %); cada ojo vuelve a su sitio del genoma; el globo de Zanco y Babosa recupera su tamaño. Los cuernos que atraviesan el ojo en Garfio, Merodeador e Inicial A ya lo hacían en el original.</p>' + "".join(f'<h3>{n}</h3><img class="fam" loading="lazy" src="ronda2-{sl}.jpg" alt="Segunda ronda, {n}">' for (g, sl, n) in ROSTER if sl not in NOEYES and (OUT / f"ronda2-{sl}.jpg").exists()) + '</section>'
     abiertos = '<section id="abiertos"><h2>Una duda para ti: párpados más abiertos</h2><img class="fam" src="parpados-abiertos.jpg" alt="Antes, después y después con párpados más abiertos"><p class="facts">Ahora, en reposo, los párpados tapan la mitad del ojo (50 %). Es la medida de la regla nueva, pero hace caras serias o cansadas (Rondo, Inicial A). Aquí, a la derecha, la misma cabeza con la abertura al 63 % (solo cambian dos números en eye_looks.gd). No lo he aplicado: es decisión tuya.</p></section>' if (OUT / "parpados-abiertos.jpg").exists() else ""
     js = """<script>
 const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const v=en.target;if(!v.src){v.src=v.dataset.src;v.preload='metadata';}io.unobserve(v);}})},{rootMargin:'600px'});
@@ -246,7 +278,7 @@ document.querySelectorAll('video[data-src]').forEach(v=>io.observe(v));
     intro = (notes.get("_intro") or "")
     html = (f'<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ojos: antes y después</title>'
             f'<style>{css}</style><header><h1>Ojos: antes y después</h1><p class="lead">Ojos nuevos (cuenca, párpados, pupilas por especie, ojos de tallo). Cada vídeo: la cabeza gira despacio, parpadea tres veces y al final abre los ojos (alerta). A la izquierda cómo estaba, a la derecha cómo queda. {intro}</p></header>'
-            f'<nav><a href="#familia">familia de ojos</a><a href="#abiertos">párpados abiertos</a>{"".join(nav)}</nav>{fam}{abiertos}' + "\n".join(secs) + js + "</html>")
+            f'<nav><a href="#ronda2">segunda ronda</a><a href="#familia">familia de ojos</a><a href="#abiertos">párpados abiertos</a>{"".join(nav)}</nav>{r2}{fam}{abiertos}' + "\n".join(secs) + js + "</html>")
     (OUT / "index.html").write_text(html)
 
 

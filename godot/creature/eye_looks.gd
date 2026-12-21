@@ -12,28 +12,17 @@ const BY_NAME := {
 const KINDS := ["round", "slit", "bar", "w"]
 const IRIS := .84
 const SINK := .26
-
-## Only the shipped pair at its original station and angle gets a flank
-## correction. Never move a dropped copy or change the editor's part frame.
-const FLANK := {
-	"Merodeador": [1, .90, .95, 1.43],
-	"Garfio": [1, .92, 1.05, 1.52],
-	"Starter A: Grazer-hunter": [1, .90, .95, 1.17],
-}
+## Rest aperture in globe radii: upper lid margin just at the top of the iris (IRIS = .84), lower margin at the bottom of it. The lids then cover
+## 16 % of the globe's height, the owner's/coordinator's 10-25 % for round-eyed creatures (2026-12-21). Starting values, see tools/eval/looks/eyes.json.
+const REST_TOP := .84
+const REST_BOTTOM := .84
+## Extra opening of the margins in the alert pose (listen, observe), in radii.
+const ALERT_OPEN := .10
 
 static func frame(c, p: Dictionary, index: int, side: int, mount: Transform3D) -> Dictionary:
 	var xf := mount
 	# The welded cap slopes more steeply than the ring behind it.
 	var lift := -.09 if c._weld_half > 0 and p.t >= c.HEAD_T else 0.0
-	var name := str(c.genome.name)
-	var spec: Array = FLANK.get(name, [])
-	if p.type == "ojo" and not spec.is_empty() and spec[0] == index and is_equal_approx(p.t, spec[1]) and is_equal_approx(p.ang, spec[2]) and not p.has("single"):
-		var station := .90 if name == "Garfio" and c._weld_part >= 0 else float(p.t)
-		lift = 0.0
-		xf = c.orient(c.anchor(station, side * spec[3]), .015, float(p.get("rot", 0)) * side, float(p.get("tilt", 0)))
-		# The old jaw's upper ellipsoid is wider than Garfio's entire head.
-		if name == "Garfio" and c._weld_part < 0:
-			lift = 1.94
 	# Limit the yaw correction on arbitrary editor mounts. A rear-facing
 	# or dorsal eye must still look out through the skin it was dropped on.
 	var target := Vector3(.79 * side, .07, .84).normalized()
@@ -57,10 +46,16 @@ static func build(ex, p: Dictionary, radius: float, ctx: Dictionary) -> Node3D:
 	var r := Fit.stalk_eye_radius(radius, size) if stalk else Fit.eye_radius(radius, size, ex.look_of("ojo", "scale"))
 	var view: Basis = ctx.get("view", Basis.IDENTITY)
 	eye.basis = view
-	eye.position = Vector3.BACK * (.015 + (float(ctx.get("lift", 0)) - SINK) * r)
+	eye.position = Vector3.BACK * (.015 + (float(ctx.get("lift", 0)) + (ex.look_of("ojo", "lift", 0.0) if not stalk else 0.0) - SINK) * r)
 	if stalk:
-		var length := float(p.get("len", radius * 2.9))
-		eye.position = Vector3(0, length * .22, length)
+		# Where the old parts put the tip, in the part frame: tallo (y = .35 L at z = L); the old eye_stalk glb (measured on Babosa, at its own
+		# fit scale): y = -.47 z with the tip 2.5 head radii out.
+		var old_glb: bool = p.type == "eye_stalk"
+		var length := float(p.get("len", radius * (2.5 if old_glb else 2.9)))
+		eye.position = Vector3(0, length * (-.47 if old_glb else .35), length)
+		# The fit pass (part_proportions.fit) measures drawn extents. The cup and lids make them bigger than the old bare ball, which shrank the
+		# whole eye (Zanco .78, Babosa .4 of the old size). Report the extents of the knob and the stalk as the old part measured them (cup width 2.3 r).
+		root.set_meta("fit_extents", Vector3(2.3 * r, 2.3 * r, length + 1.13 * r))
 	var bio: Dictionary = ex.mats.bio
 	var kind := str(p.get("pupil", "auto"))
 	if kind == "auto":
@@ -128,7 +123,7 @@ static func orbit(n: int, r: float, stalk: bool, cheek: float, ctx: Dictionary, 
 		var bottom := maxf(-y, 0)
 		var nasal := -x * side
 		var tear := pow(maxf(nasal, 0), 10)
-		var edge := Vector2(.88 * x - .06 * tear * side, (.54 * top - .45 * bottom) * (1 - .26 * x * x) - .085 * nasal)
+		var edge := Vector2(.88 * x - .06 * tear * side, (REST_TOP * top - REST_BOTTOM * bottom) * (1 - .26 * x * x) - .085 * nasal)
 		var z := sqrt(maxf(.01, 1 - edge.length_squared()))
 		var lip := Vector3(edge.x, edge.y, z + .075 * smoothstep(.52, 1, z))
 		var arch := Vector3(1.09 * x, .94 * y - .065 * nasal, .38 + .39 * top + .10 * bottom * cheek)
@@ -200,7 +195,7 @@ static func lid_mesh(geo: CreatureGeo, n: int, radius: float) -> ArrayMesh:
 			for k in 4:
 				var i := k * n + j
 				var v := geo.pos[i]
-				var delta := (seam - v.y - .04 * radius * y * y) if closed else .19 * radius * y
+				var delta := (seam - v.y - .04 * radius * y * y) if closed else ALERT_OPEN * radius * y
 				v.y += delta * (.56 if k == 3 else 1.0)
 				v.z = sqrt(maxf(0, geo.pos[i].length_squared() - v.x * v.x - v.y * v.y))
 				if closed:

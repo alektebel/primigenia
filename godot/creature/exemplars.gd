@@ -32,7 +32,7 @@ const CROWD_LOW := 3
 const SPECIES_LOOK := {
 	"Acechalunas": {"jaw_nipper": {"scale": 2.1}, "ojo": {"scale": 1.3}},                                               # its old toothed jaws were as long as the head
 	"Garfio": {"cresta": {"scale": 2.1, "dark": 1.0, "straight": 1.0, "web": 0.0}},              # tall dark spikes, as before the redo
-	"Merodeador": {"ojo": {"scale": 1.15}},                                            # the eye sat under its hump
+	"Merodeador": {"ojo": {"scale": 1.15, "lift": .45}},                                            # the eye sat under its hump
 }
 
 func look_of(type: String, key: String, default := 1.0) -> float:

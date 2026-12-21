@@ -42,9 +42,33 @@ func _run() -> void:
 		root.get_node("Game").settings.quality = tier
 		for id in IDS:
 			var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/%s.json" % id))
+			if id == "starters/e_first":   # ships without eyes: the review pair, as in eye_review.gd
+				doc.parts.append({"type": "ojo", "t": .90, "ang": 1.0, "size": .3})
 			var c := Creature.new()
 			root.add_child(c)
 			assert(c.load_genome(doc).ok)
+			var centres := []
+			for p in c.parts:
+				if str(p.type) in EYES:
+					var globe: MeshInstance3D = null
+					for m in (p.node as Node3D).find_children("*", "MeshInstance3D", true, false):
+						if m.mesh == null:
+							continue
+						if m.name == "Globe" or m.material_override == c.materials.eye_white:
+							globe = m
+							break
+					if globe == null:   # the old eye_stalk is a glb: its eyeball is the mesh with the iris shader
+						for m in (p.node as Node3D).find_children("*", "MeshInstance3D", true, false):
+							if m.mesh != null and m.material_override is ShaderMaterial and m.material_override.shader.resource_path.ends_with("eye_iris.gdshader"):
+								globe = m
+								break
+					if globe != null:
+						var box: AABB = globe.mesh.get_aabb()
+						var ctr: Vector3 = globe.global_transform * box.get_center()
+						var rad: float = minf(box.size.x, box.size.y) * .5 * globe.global_basis.x.length()
+						var ex: Vector3 = preload("res://creature/part_proportions.gd").extents(p.node)
+						var d: float = float(p.mount_radius) * 2.0
+						centres.append({"type": str(p.type), "c": [ctr.x, ctr.y, ctr.z], "r": rad, "wid": maxf(ex.x, ex.y) / d, "globe_d": rad * 2.0 / d})
 			var eye_meshes := {}
 			for p in c.parts:
 				if str(p.type) in EYES:
@@ -71,6 +95,7 @@ func _run() -> void:
 				if m.mesh and m.visible:
 					draws += m.mesh.get_surface_count()
 			row.draws = draws
+			row.centres = centres
 			rows.append(row)
 			c.free()
 	FileAccess.open(args[0], FileAccess.WRITE).store_string(JSON.stringify(rows, "  "))
