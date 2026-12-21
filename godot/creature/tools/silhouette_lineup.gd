@@ -3,6 +3,8 @@ extends SceneTree
 ## each at its game scale. Two rows: the OLD genomes (a directory of <id>.json, e.g. `git show main:...` copies) above the current ones
 ## (res://game/data). Side view and front view, one JPG each.
 ##   godot --rendering-driver opengl3 --audio-driver Dummy --path godot --script res://creature/tools/silhouette_lineup.gd -- <outdir> <old_dir> [width] [ids]
+## rows (optional 5th arg): both (default) | old | new. Run `old` inside a worktree of main (so the OLD look tables apply) and `new` here, then take the
+## darker of the two JPGs per pixel (tools/media/sp1_lineup.py): everything is black on white, so the min is the union.
 ## ids: comma list of `id` or `id*factor` (factor multiplies the species scale: the raid draws Espinodo at 0.7, 1.0 and 1.4); default is the SP-1 cast.
 const SPECIES_SCALE := {"rondo": .8, "zanco": .75, "espinodo": .65, "garfio": 1.0, "acechalunas": .8, "babosa": .85, "brujula": .6, "corona": .55}
 const NAMES := {"rondo": "Rondo", "zanco": "Zanco", "espinodo": "Espinodo", "garfio": "Garfio", "acechalunas": "Acechalunas", "babosa": "Babosa", "brujula": "Brújula", "corona": "Corona"}
@@ -28,10 +30,11 @@ func _run() -> void:
 	var out := a[0]
 	var old_dir := a[1]
 	var w := int(a[2]) if a.size() > 2 else 1920
-	var entries := _entries(a[3] if a.size() > 3 else DEFAULT_IDS)
+	var entries := _entries(a[3] if a.size() > 3 and a[3] != "" else DEFAULT_IDS)
+	var rows_mode: String = a[4] if a.size() > 4 else "both"
 	DirAccess.make_dir_recursive_absolute(out)
 	for view in ["side", "front"]:
-		await _shoot(out, old_dir, w, entries, view)
+		await _shoot(out, old_dir, w, entries, view, rows_mode)
 	quit()
 
 func _black() -> StandardMaterial3D:
@@ -41,7 +44,7 @@ func _black() -> StandardMaterial3D:
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return m
 
-func _shoot(out: String, old_dir: String, w: int, entries: Array, view: String) -> void:
+func _shoot(out: String, old_dir: String, w: int, entries: Array, view: String, rows_mode := "both") -> void:
 	var n := entries.size()
 	var width_m := n * SLOT + 1.6
 	var height_m := ROW_GAP * 2 + 1.4
@@ -67,6 +70,8 @@ func _shoot(out: String, old_dir: String, w: int, entries: Array, view: String) 
 	var base_old := ROW_GAP
 	var labels := []
 	for row in 2:
+		if (row == 0 and rows_mode == "new") or (row == 1 and rows_mode == "old"):
+			continue
 		var y0 := base_old if row == 0 else 0.0
 		for i in n:
 			var e: Dictionary = entries[i]
