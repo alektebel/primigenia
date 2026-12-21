@@ -7,9 +7,14 @@ extends "res://creature/exemplars.gd"
 ##   2  cheetah (Acinonyx jubatus): four compact toes with pads and short blunt non-retractile claws, a raised dewclaw
 ## Foot frame: +Z along the toes, +Y up, the sole at y = 0 (every sole is clamped to it).
 const TENDON := "cbb88e"
+## Owner 2026-12-21 (A250): the cheetah foot "looks bad" (edges need care). Off: a seed that would pick it (seed % 3 == 2) wears the ostrich foot instead.
+## The code stays; `CHEETAH_ON = true` brings it back (tools: `ZancaLeg.form_override` is the zanca equivalent). Follow-up: polish its edges.
+static var CHEETAH_ON := false
 
 func build(shin: Node3D, foot: Node3D, w: float, length: float, off: Vector3) -> void:
 	var form := seed % 3
+	if form == 2 and not CHEETAH_ON:
+		form = 0
 	var n := 6 if low else 11
 	var h := 4 if low else 6
 	var cannon: float = [2.15, 2.0, 1.85][form]     # knuckle distance ahead of the hock, in widths
