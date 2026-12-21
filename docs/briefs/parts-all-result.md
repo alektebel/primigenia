@@ -346,3 +346,8 @@ No time-limit failure. `NEW_MOUTH` is false in the commit.
 - Page: `build/parts-review/criaturas/index.html`. Resume or redo: `python3 tools/media/criaturas.py run` (skips finished frames and videos; delete a creature's folder under `_frames/` to redo it), tools: `godot/devtools/tools/criaturas.gd`, `tools/media/criaturas.py`, `tools/media/ratio_table.py`.
 - Ratio tables: `godot --headless --path godot --script res://creature/tools/proportions_all.gd -- <csv> - [off]`.
 - Owner's next step: say "N: ..." per creature; likely edits: skull choice per creature (one line in the ROSTER of `criaturas.py`), range values in `part_proportions.gd`.
+
+## Handoff: creatures in Blender
+- `make parts-blend` exports the 15 creatures (24 GLB: "como está" and "con cráneo") headless (`godot/devtools/tools/criaturas_glb.gd`, `tools/blender-mcp/criaturas_export.py`) and builds `build/parts-review/blender/criaturas.blend` (`tools/blender-mcp/criaturas_blend.py`); check renders: `blender -b criaturas.blend --python tools/blender-mcp/criaturas_blend.py -- <dir> check`.
+- Carries over: final meshes (heuristic, skull mouths ON, high tier, rest pose) and flat base colours. Does not: skin pattern, eye shine/iris shader, wobble/animation (static rest pose).
+- Row along X in roster order, pairs along Y (front con cráneo, back como está); one collection per creature (`01 Rondo` ...); labels are `Etiqueta NN Name`.

@@ -12,7 +12,7 @@ CORE_SRC := $(wildcard core/src/*.c)
 CORE_OBJ := $(CORE_SRC:%.c=$(BUILD)/%.o)
 HDRS     := $(wildcard core/include/cpore/*.h)
 
-.PHONY: all core lib test bench tourney smoke studio blender blender-mcp-setup blender-mcp-smoke blender-sample-parts clean check-core serve play check
+.PHONY: parts-blend all core lib test bench tourney smoke studio blender blender-mcp-setup blender-mcp-smoke blender-sample-parts clean check-core serve play check
 all: $(BUILD)/world_cli core $(BUILD)/cpore_test $(BUILD)/cpore_bench $(BUILD)/combat_test $(BUILD)/combat_tourney
 
 core: $(BUILD)/libcpore.a $(BUILD)/libcpore.so
@@ -121,6 +121,10 @@ blender:
 
 blender-mcp-smoke:
 	npm --prefix tools/blender-mcp run smoke
+
+parts-blend:
+	python3 tools/blender-mcp/criaturas_export.py
+	cd build/parts-review/blender && nice -n 10 blender -b --python $(CURDIR)/tools/blender-mcp/criaturas_blend.py -- $(CURDIR)/build/parts-review/blender
 
 blender-sample-parts:
 	blender --background --python tools/blender-mcp/sample_parts.py
