@@ -1,7 +1,7 @@
 extends SceneTree
-## ED-2 / PART-2. Baselines from 20b4ddef, single-precision Vector3 bytes. espinodo_jabali = the old Espinodo body (SP-1 gave Espinodo pincers, no welded mouth); garfio re-recorded after its SP-1 body (A250 batch-2).
+## ED-2 / PART-2. Baselines from 20b4ddef, single-precision Vector3 bytes. espinodo_jabali = the old Espinodo body (SP-1 gave Espinodo pincers, no welded mouth); garfio re-recorded after its SP-1 body (A250 batch-2). Starter E resized in A251.
 const BASELINE := {
-	"starters/e_first": "59f3b38c4c01d11b623b9b62a3a6a78298b1cf54a2f95c02d67c91d260f00ee8",
+	"starters/e_first": "6f4628f7d7fd8069bac8e646512002397d9e9c4e030ef3c849c14579520cfe11",
 	"espinodo_jabali": "a2c519a851170de1bfdfb661ecc9cee14c67acd6c56dd5b04ea773ba9c50a15e",
 	"garfio": "894be19eb66f320ac0805c177390864aecfaca387c925ab61030ac8ff8e56d86",
 	"merodeador": "b8468d8546a879d9060047d64ba712392b632d68690911a1162acc9754ee573b",

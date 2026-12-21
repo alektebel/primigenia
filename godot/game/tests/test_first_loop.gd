@@ -92,12 +92,18 @@ func _starter(t) -> void:
 	t.eq(legs, 4, "starter has four legs")
 	var model := preload("res://studio/model.gd")
 	t.check(model.STARTER_SEEDS.has("e_first"), "creator recognizes first-loop starter")
-	var base := profile_script.from_studio(profile_script.load_json("res://game/data/starters/b_runner.json"), manifest)
-	t.check(absf(float(converted.profile.radius_cm) / float(base.profile.radius_cm) - 1.0) <= 0.1, "starter keeps runner radius within 10 percent")
+	t.eq(int(converted.profile.radius_cm), 51, "A251 starter E projects to a 51 cm radius")
 	var world := CporeWorld.new()
 	var setup: Dictionary = CporeWorld.default_setup(1)
 	setup.player = converted.profile
 	t.eq(world.reset(setup), 0, "starter world reset")
+	var player: Dictionary = world.state().entities[0]
+	var egg := {"kind": "raider", "food_left": 1, "food_x": player.x + 1.85, "food_z": player.z}
+	var sample := {"entities": [player], "nests": [egg]}
+	var interact := preload("res://game/stage/interact.gd")
+	t.check(interact.items(sample)[0].in_reach, "starter can collect an egg just inside 1.86 m")
+	egg.food_x = player.x + 1.87
+	t.check(not interact.items(sample)[0].in_reach, "starter egg prompt keeps the 15 cm safety margin")
 	t.eq(world.state().loadout.known, 1 << 0, "starter knows bite only (CB_BITE=0)")
 	var setup_script := preload("res://game/stage/stage_setup.gd")
 	if not t.check(setup_script.new().has_method("apply_starter_parts"), "new game grants the jaws through legacy API"):

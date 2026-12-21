@@ -46,9 +46,76 @@ static float jump_len(int radius_cm,int gait,int *air){
     int n=0;while(w.falling&&n<100){cp_stage_step(&w,gait==3?NULL:&east);n++;}
     *air=n;return w.player.x-x0;
 }
+/* RULE-1 / A251. Drive the real steering on flat ground. Roam toward +x,
+ * flee from a player behind, or chase a player just inside the territory. */
+static float wild_speed(int species,int radius,int intent){
+    CpStageSetup s;cp_stage_setup_default(&s,1);
+    s.terrain=CP_STAGE_FLAT;s.n=1;s.nest_x=-30;s.nest_z=0;s.player.radius_cm=51;
+    s.wild[0]=(CpStageSpawn){.species=species,.bot=-1,.profile=CP_STAGE_SPECIES[species].profile};
+    s.wild[0].profile.radius_cm=(uint16_t)radius;
+    memset(&w,0,sizeof w);CHECK(!cp_stage_reset(&w,&s));
+    w.player.x=intent>0?8:-30;w.player.z=0;
+    w.tick=CP_STAGE_GRACE_TICKS+1;
+    if(intent<0)w.social.c[0].leave_ticks=40;
+    CpStageCreature *e=&w.wild[0];
+    e->fx=1;e->fz=0;e->goal_x=20;e->goal_z=0;e->roam_ticks=40;
+    for(int t=0;t<7;t++)cp_stage_step(&w,NULL);
+    CHECK(w.active<0&&e->x>0);
+    return e->speed;
+}
+static void rule_one(void){
+    const int sizes[]={42,60,84};
+    for(int i=0;i<3;i++){
+        int r=sizes[i];
+        float walk=wild_speed(2,r,0),flee=wild_speed(2,r,-1);
+        CHECK(fabsf(walk/wild_speed(0,r,0)-.6f)<.005f);
+        CHECK(fabsf(flee/wild_speed(0,r,-1)-.6f)<.005f);
+        CHECK(fabsf(wild_speed(2,r,1)-flee)<.005f);
+        for(int t=0;t<30&&w.active<0;t++)cp_stage_step(&w,NULL);
+        CHECK(w.active==0);
+        CHECK(fabsf(w.combat.c[1].prof.speed-law(2.2f,r))<.005f);
+        /* A raid uses the pack planner and the undamped sprint gait. */
+        CpStageSetup s;cp_stage_setup_default(&s,1);
+        s.terrain=CP_STAGE_FLAT;s.n=1;s.n_nests=2;
+        s.wild[0]=(CpStageSpawn){.x=70,.home_x=70,.species=2,.bot=-1,.profile=CP_STAGE_SPECIES[2].profile};
+        s.wild[0].profile.radius_cm=r;
+        s.nests[0]=(CpStageNestSpawn){.kind=CP_NEST_RAIDER,.x=70,.hp=300,.leader=0,.members=1};
+        s.nests[1]=(CpStageNestSpawn){.kind=CP_NEST_HOME,.leader=-1};
+        CHECK(!cp_stage_reset(&w,&s));
+        w.nests.nest[0].raid_kind=CP_RAID_HOME;
+        w.nests.nest[0].raider=1;
+        w.wild[0].fx=-1;w.wild[0].fz=0;
+        for(int t=0;t<20;t++)cp_stage_step(&w,NULL);
+        CHECK(fabsf(w.wild[0].speed/law(2.2f,r)-.6f)<.005f);
+        printf("Espinodo %d cm walk %.3f chase/flee %.3f m/s\n",r,walk,flee);
+    }
+    float starter=steady(51,CP_GAIT_WALK,40);
+    CHECK(fabsf(cp_stage_nest_reach(&w)-2.01f)<.001f);
+    CHECK(fabsf(starter/law(.24f,64)-sqrtf(51.f/64))<.005f);
+    float chase=wild_speed(2,60,1),garfio=wild_speed(3,50,1);
+    printf("starter walk %.3f vs Espinodo %.3f and Garfio %.3f m/s\n",starter,chase,garfio);
+    CHECK(chase<starter&&starter<garfio);
+    /* Click-to-bite with the projected starter against each valley body.
+     * Garfio uses garfio_profile (50 cm), the other three use 60 cm. */
+    for(int sp=0;sp<4;sp++){
+        CpStageSetup s;cp_stage_setup_default(&s,1);
+        s.terrain=CP_STAGE_FLAT;s.n=1;s.pointer=1;s.nest_x=s.nest_z=0;
+        s.player=(CpCombatProfile){.radius_cm=51,.mouth=2,.hp=100,.stamina=100,.speed=4,.carnivore=1};
+        s.wild[0]=(CpStageSpawn){.x=3,.home_x=3,.species=sp,.bot=-1,.profile=CP_STAGE_SPECIES[sp].profile};
+        s.wild[0].profile.radius_cm=sp==3?50:60;
+        CHECK(!cp_stage_reset(&w,&s));
+        CpStageInput eat={.verb=CP_STAGE_EAT,.target=1};
+        CHECK(cp_stage_social_reach(&w,&eat)>.51f+cp_combat_body_radius(&w.wild[0].profile));
+        CpStageInput bite={.verb=CP_STAGE_ATTACK,.target=1,.move=CB_BITE,.dir=8};
+        const float hp=w.wild[0].hp;
+        for(int t=0;t<80&&w.wild[0].hp>=hp;t++)cp_stage_step(&w,t?NULL:&bite);
+        CHECK(w.wild[0].hp<hp);
+    }
+}
 int main(void){
     for(int j=0;j<256;j++)for(int i=0;i<256;i++)heights[j*256+i]=0;
-    /* 1. the real starters (b_runner, e_first: C profile radius 64 cm, hip 0.358 m): walk / run / sprint 2.0 / 6.0 / 9.0 +- 0.1 m/s on flat ground (owner numbers, M = 2.16) */
+    rule_one();
+    /* 1. Starter B (b_runner: C profile radius 64 cm, hip 0.358 m): walk / run / sprint 2.0 / 6.0 / 9.0 +- 0.1 m/s on flat ground (owner numbers, M = 2.16) */
     const float walkB=steady(64,CP_GAIT_WALK,40),runB=steady(64,CP_GAIT_RUN,40),sprintB=steady(64,CP_GAIT_SPRINT,40);
     printf("real starter (r 0.64): walk %.2f run %.2f sprint %.2f m/s\n",walkB,runB,sprintB);
     CHECK(fabsf(walkB-2.0f)<.1f&&fabsf(runB-6.0f)<.1f&&fabsf(sprintB-9.0f)<.1f);
@@ -78,7 +145,7 @@ int main(void){
     CHECK(t95>=5&&t95<=6);
     /* 5. a running jump covers 2.4-3.2 m, a standing one stays under 0.1 m (the jump itself is unchanged: apex 0.8 x hip) */
     printf("jump (r cm, gait): length m / air ticks\n");
-    const int jr[]={60,85,64};   /* 64 cm is the C profile radius of the real starters (b_runner, e_first) */
+    const int jr[]={60,85,64};   /* 64 cm is the C profile radius of Starter B (b_runner) */
     for(int k=0;k<3;k++){
         int a0,a1,a2,a3;
         const float lw=jump_len(jr[k],CP_GAIT_WALK,&a0),lr=jump_len(jr[k],CP_GAIT_RUN,&a1),ls=jump_len(jr[k],CP_GAIT_SPRINT,&a2),lz=jump_len(jr[k],3,&a3);

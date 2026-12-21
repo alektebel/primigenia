@@ -381,6 +381,9 @@ func _fight_catching_breath() -> void:
 ## Pointer fight (A232): the careful player (`_pbite`, `_dash_out` come from first_quest_e2e). Click the foe, dash out of a wedge, flee under 25 hp.
 func _pointer_fight() -> void:
 	var f0 := tick()
+	var last_progress := f0
+	var last_target := -1
+	var last_hp := 0.0
 	game.stage.timescale = minf(TIMESCALE, 8.0)
 	while int(state().active) >= 0 and tick() - f0 < 900 and not lineage_over(state().parts):
 		var id := int(state().active) + 1
@@ -390,7 +393,15 @@ func _pointer_fight() -> void:
 			sui._send({"verb": 6}, "flee")
 		else:
 			_pbite(id)
-			_dash_out()
+			# RULE-1: the smaller starter can dodge the same scout forever.
+			# After the FL3 long-fight window without damage, commit to the bite.
+			var hp := float(ent(id).hp)
+			if id != last_target or hp < last_hp:
+				last_progress = tick()
+			last_target = id
+			last_hp = hp
+			if tick() - last_progress < 300:
+				_dash_out()
 		await frames(1)
 	game.stage.timescale = TIMESCALE
 

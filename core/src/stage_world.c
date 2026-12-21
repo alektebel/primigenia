@@ -1066,6 +1066,12 @@ static int pack_join_delay(const CpStageWorld *w,int i){
 #endif
 #define CP_PACK_THREAT_DECAY .99f  /* per tick: half after 7 s */
 static float gait_speed(const CpCombatProfile *p,float fr);
+/* A251 / RULE-1: scale outdoor gaits once, including pack and raid movement.
+ * The separate A164 fight speed, player and authored speeds stay unchanged. */
+static float species_factor(int species){return species==2?.6f:1.f;}
+static float wild_gait(const CpStageCreature *e,float fr){
+    return gait_speed(&e->profile,fr)*species_factor(e->species);
+}
 static int pack_in_arena(const CpStageWorld *w,const CpStageCreature *e){
     const float r=cp_combat_body_radius(&e->profile),x=e->x-w->arena_x+20,y=e->z-w->arena_z+20;
     return x>=r+.5f&&x<=40-r-.5f&&y>=r+.5f&&y<=40-r-.5f;
@@ -2694,8 +2700,8 @@ static void bodies_separate(CpStageWorld *w){
  * the gaits are the player's law (Froude number by body size, motion.jog_k) without the wild damping, so an equal body keeps pace. */
 static void pack_gaits(const CpStageWorld *w,const CpStageCreature *e,float *jog,float *run){
     if(e->species<6){
-        *jog=gait_speed(&e->profile,w->motion.walk_fr)*w->motion.jog_k;
-        *run=gait_speed(&e->profile,w->motion.sprint_k)*w->motion.jog_k;
+        *jog=wild_gait(e,w->motion.walk_fr)*w->motion.jog_k;
+        *run=wild_gait(e,w->motion.sprint_k)*w->motion.jog_k;
     }
     else{*jog=e->profile.speed*w->motion.jog_k;*run=*jog*1.5f;}   /* star, slug, radial: their authored speed */
 }
@@ -2850,8 +2856,8 @@ static void nest_flee(CpStageWorld *w,CpStageCreature *e){
     }
     const int by_size=e->species<6;
     const float k=w->motion.wild_k*w->motion.jog_k;
-    const float jog=by_size?gait_speed(&e->profile,w->motion.walk_fr)*k:e->profile.speed;
-    const float run=by_size?gait_speed(&e->profile,w->motion.sprint_k)*w->motion.jog_k:jog;   /* a sprint at the player's own scale, not the slow wild chase */
+    const float jog=by_size?wild_gait(e,w->motion.walk_fr)*k:e->profile.speed;
+    const float run=by_size?wild_gait(e,w->motion.sprint_k)*w->motion.jog_k:jog;   /* a sprint at the player's own scale, not the slow wild chase */
     walk(w,e,tx-e->x,tz-e->z,run,jog);
 }
 static void wild_tick(CpStageWorld *w,int skip,int engage){
@@ -2921,7 +2927,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
             /* FL4 starting return walk 2 m/s: 35 m / 20 s plus turning;
              * checked by test_nest's home-within-400-ticks test. */
             const int scattering=w->nests.nest[cp_stage_grazer_nest(w,i)].scatter_t>0;
-            float speed=scattering?run:fmaxf(jog,2.f);
+            float speed=scattering?run:fmaxf(jog,2.f*species_factor(e->species));
             speed=d>.2f?fminf(speed,sqrtf(fmaxf(0,d-.1f)*12.f)):0;
             walk(w,e,dx,dz,speed,jog); /* settle to idle at the goal, including a waiting leader */
             continue;
@@ -2929,7 +2935,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         if(cp_stage_family(w,i)){
             const float dx=e->home_x-e->x,dz=e->home_z-e->z,d=length(dx,dz);
             float jog,run;pack_gaits(w,e,&jog,&run);
-            walk(w,e,dx,dz,d>.6f?fminf(fmaxf(jog,2.f),d/CP_STAGE_DT):0,jog);
+            walk(w,e,dx,dz,d>.6f?fminf(fmaxf(jog,2.f*species_factor(e->species)),d/CP_STAGE_DT):0,jog);
             continue;
         }
         if(cp_stage_creature_hidden(w,i))continue;   /* asleep by day (W8): it neither walks nor engages */
@@ -2978,9 +2984,9 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         /* species >= 6 (star, slug, radial) keep their own authored speeds; the daytime and night bodies follow the Froude law */
         const int by_size=e->species<6;
         const float k=w->motion.wild_k*w->motion.jog_k;
-        float jog=by_size?gait_speed(&e->profile,w->motion.walk_fr)*k:e->profile.speed*w->motion.jog_k,espeed=jog;
+        float jog=by_size?wild_gait(e,w->motion.walk_fr)*k:e->profile.speed*w->motion.jog_k,espeed=jog;
         /* chasing or fleeing is a run; roaming, returning home and hunkering are walks */
-        if(by_size&&!e->returning&&(hostile||cp_stage_social_leaving(w,i)||timid_flee))espeed=gait_speed(&e->profile,CP_STAGE_WILD_RUN_FR)*k;
+        if(by_size&&!e->returning&&(hostile||cp_stage_social_leaving(w,i)||timid_flee))espeed=wild_gait(e,CP_STAGE_WILD_RUN_FR)*k;
         /* A star probes slowly on tube feet, and rows at full speed when driven off or provoked. */
         if(e->species==6&&!hostile&&!e->returning&&!cp_stage_social_leaving(w,i))espeed=.3f*w->motion.jog_k;
         if(cp_stage_song_arrived(w,i))espeed=0;   /* a walk-off or a scare ends at its distance and waits there */

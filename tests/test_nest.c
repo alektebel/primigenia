@@ -88,14 +88,15 @@ static void t1(void){
      * values (seed 1 final 0x008a20a6a2ea1a09, seed 7 0xa571d9df0e54dcf9, seed 42 0x7d4bd97b06ea5eaf) are reproduced exactly, so the FL3/CR-1 code does not touch a nest-less world. */
     /* Re-recorded 2026-12-19 (ALPHA-5, A243.2): the player's health now returns out of a fight (core/src/stage_world.c heal_step, snapshot 26). The fuzz player fights, so its hp,
      * and with it the hashes, differ from here on; with heal_step switched off the values above are reproduced exactly (checked), so nothing else touched a nest-less world. */
+    /* A251: even without nests this roster includes two roaming Espinodos. */
     static const struct {uint32_t seed;uint64_t final,acc;} MAIN[3]={
-        {1,0x32eae0f32c68a38aULL,0x57aef92213508f2eULL},{7,0xb016cc05184e0991ULL,0xa1b674f0ca0e3265ULL},{42,0xb559db84d9ede00fULL,0x3fe47a4634ca27faULL}};
+        {1,0x66f0ee1b988cd49cULL,0xdc55e365e2b3141cULL},{7,0x6bbb5cffa0777ab5ULL,0x5f022e3b80343ee6ULL},{42,0xec38206173b78a1bULL,0x6ddcc5d4e71e2b26ULL}};
     for(int i=0;i<3;i++){
         uint64_t f,a;
         fuzz_world(MAIN[i].seed,&f,&a);
         assert(f==MAIN[i].final&&a==MAIN[i].acc);
     }
-    PASS("no nests: the 10 000 tick fuzz hashes are bit-identical to the stage-7 baseline (seeds 1, 7, 42)");
+    PASS("no nests: the 10 000 tick fuzz hashes are bit-identical to the stage-10 baseline (seeds 1, 7, 42)");
     float d[1]={9};
     mk(1,d,300,CP_NEST_RAIDER,0);
     assert(w.nests.used&&w.nests.n==1&&w.nests.nest[0].hp==300&&w.nests.nest[0].hp_max==300&&w.nests.nest[0].state==CP_NEST_ALIVE);
@@ -600,6 +601,7 @@ static void fl3_starter(void){
     char json[16384];FILE *f=fopen("godot/game/data/starters/e_first.json","rb");assert(f);
     size_t n=fread(json,1,sizeof json-1,f);fclose(f);json[n]=0;
     CpLineageForm form;assert(!cp_stage_genome_form(json,&form));fl3_player=form.profile;
+    assert(fl3_player.radius_cm==51);   /* A251, same projection as Profile.from_studio */
     printf("FL3 starter mouth=%d carnivore=%d radius=%d hp=%.0f\n",fl3_player.mouth,fl3_player.carnivore,fl3_player.radius_cm,fl3_player.hp);
 }
 static int raid_duel(uint32_t seed,int foes,int friends,int dodge,int scout,int *lost){

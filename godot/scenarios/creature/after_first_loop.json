@@ -1,17 +1,17 @@
 {
 	"camera": {
-		"distance": 11.7889726161957,
+		"distance": 9.32348728179932,
 		"orbit_pitch": 0.0,
 		"pitch": 0.261799387799149,
 		"yaw": -0.147262116250601,
 		"z_target": 0.15
 	},
-	"created": "2026-12-20T06:49:38",
+	"created": "2026-12-21T23:41:27",
 	"engine": {
 		"build": "unknown",
 		"layout": "43cc571bb3c3422b",
 		"snapshot_version": 3,
-		"stage_version": 9
+		"stage_version": 10
 	},
 	"first_loop": true,
 	"format": "primigenia.scenario/1",
@@ -20,50 +20,50 @@
 		"nodes": [
 			{
 				"r": 0.03,
-				"y": 0.58,
-				"z": -0.7
+				"y": 0.464,
+				"z": -0.56
 			},
 			{
-				"r": 0.046,
-				"y": 0.6,
-				"z": -0.52
+				"r": 0.0368,
+				"y": 0.48,
+				"z": -0.416
+			},
+			{
+				"r": 0.0736,
+				"y": 0.504,
+				"z": -0.256
+			},
+			{
+				"r": 0.096,
+				"y": 0.528,
+				"z": -0.08
 			},
 			{
 				"r": 0.092,
-				"y": 0.63,
-				"z": -0.32
+				"y": 0.544,
+				"z": 0.096
 			},
 			{
-				"r": 0.12,
-				"y": 0.66,
-				"z": -0.1
+				"r": 0.0696,
+				"y": 0.576,
+				"z": 0.24
 			},
 			{
-				"r": 0.115,
-				"y": 0.68,
-				"z": 0.12
+				"r": 0.048,
+				"y": 0.704,
+				"z": 0.352
 			},
 			{
-				"r": 0.087,
-				"y": 0.72,
-				"z": 0.3
-			},
-			{
-				"r": 0.06,
-				"y": 0.88,
-				"z": 0.44
-			},
-			{
-				"r": 0.087,
-				"y": 0.98,
-				"z": 0.58
+				"r": 0.0696,
+				"y": 0.784,
+				"z": 0.464
 			}
 		],
 		"parts": [
 			{
 				"ang": 0.0,
 				"level": 1,
-				"size": 0.2,
+				"size": 0.16,
 				"t": 1.0,
 				"tier": 0,
 				"type": "fauces"
@@ -71,14 +71,14 @@
 			{
 				"ang": 2.1,
 				"f": [
-					0.07,
-					-0.58,
-					-0.02
+					0.056,
+					-0.464,
+					-0.016
 				],
 				"k": [
-					0.05,
-					-0.28,
-					0.14
+					0.04,
+					-0.224,
+					0.112
 				],
 				"level": 1,
 				"t": 0.36,
@@ -89,14 +89,14 @@
 			{
 				"ang": 2.1,
 				"f": [
-					0.07,
-					-0.62,
-					0.02
+					0.056,
+					-0.496,
+					0.016
 				],
 				"k": [
-					0.05,
-					-0.3,
-					-0.12
+					0.04,
+					-0.24,
+					-0.096
 				],
 				"level": 1,
 				"t": 0.62,
@@ -106,9 +106,9 @@
 			},
 			{
 				"ang": 0.0,
-				"len": 0.182298236086363,
+				"len": 0.150802640087035,
 				"level": 1,
-				"size": 0.331451338338841,
+				"size": 0.274186618340063,
 				"t": 0.62,
 				"tier": 0,
 				"type": "pua"
@@ -125,7 +125,7 @@
 			"wet": 0.08
 		}
 	},
-	"hash": "216b5a005d5a84f4",
+	"hash": "a7c2e0e4eed4e091",
 	"island": {
 		"id": "greybox",
 		"seed": 1,
@@ -141,7 +141,7 @@
 			"building": 0.0,
 			"deep_dives": 0.0,
 			"digging": 0.0,
-			"distance_cm": 31.0,
+			"distance_cm": 21.0,
 			"fights_fled": 0.0,
 			"fights_started": 0.0,
 			"flight_ticks": 0.0,
@@ -154,7 +154,7 @@
 			"meat": 0.0,
 			"nest_ticks": 80.0,
 			"new_places": 0.0,
-			"night_ticks": 7.0,
+			"night_ticks": 0.0,
 			"observations": 0.0,
 			"plants": 0.0,
 			"stealth": 0.0,
@@ -167,8 +167,8 @@
 			"building": 0.0,
 			"deep_dives": 0.0,
 			"digging": 0.0,
-			"distance_cm": 169723.0,
-			"fights_fled": 0.0,
+			"distance_cm": 195598.0,
+			"fights_fled": 2.0,
 			"fights_started": 1.0,
 			"flight_ticks": 0.0,
 			"foraging": 0.0,
@@ -178,16 +178,16 @@
 			"intimidations": 0.0,
 			"kills": 1.0,
 			"meat": 4.0,
-			"nest_ticks": 1694.0,
+			"nest_ticks": 1756.0,
 			"new_places": 0.0,
-			"night_ticks": 1055.0,
+			"night_ticks": 1898.0,
 			"observations": 0.0,
 			"plants": 0.0,
 			"stealth": 0.0,
 			"swimming_ticks": 0.0,
 			"void_ticks": 0.0
 		},
-		"deeds_aggregated": 6030.0,
+		"deeds_aggregated": 7632.0,
 		"enabled": true,
 		"entries": [
 			{
@@ -3650,25 +3650,25 @@
 				"cause": 0.0,
 				"id": 2.0,
 				"kind": "trait_earned",
-				"tick": 6612.0,
+				"tick": 5672.0,
 				"value": 1.0,
-				"x": 6949.0,
-				"z": -3737.0
+				"x": 6881.0,
+				"z": -3986.0
 			},
 			{
 				"cause": 5.0,
 				"id": 1.0,
 				"kind": "trait_earned",
-				"tick": 6663.0,
+				"tick": 7604.0,
 				"value": 1.0,
-				"x": 6955.0,
-				"z": -3043.0
+				"x": 6926.0,
+				"z": -2988.0
 			},
 			{
 				"cause": 1.0,
 				"id": 15.0,
 				"kind": "part_gained",
-				"tick": 7092.0,
+				"tick": 8057.0,
 				"value": 1.0,
 				"x": 0.0,
 				"z": 0.0
@@ -3677,16 +3677,16 @@
 				"cause": 0.0,
 				"id": 1.0,
 				"kind": "evolved",
-				"tick": 7092.0,
+				"tick": 8057.0,
 				"value": 2.0,
 				"x": 0.0,
 				"z": 0.0
 			},
 			{
 				"cause": 1.0,
-				"id": 241.0,
+				"id": 249.0,
 				"kind": "type",
-				"tick": 7092.0,
+				"tick": 8057.0,
 				"value": 1.0,
 				"x": 0.0,
 				"z": 0.0
@@ -3696,7 +3696,7 @@
 		"generation": 2.0,
 		"generations": [
 			{
-				"body_json": "{\"name\":\"Starter E: First loop\",\"nodes\":[{\"r\":0.03,\"y\":0.58,\"z\":-0.7},{\"r\":0.046,\"y\":0.6,\"z\":-0.52},{\"r\":0.092,\"y\":0.63,\"z\":-0.32},{\"r\":0.12,\"y\":0.66,\"z\":-0.1},{\"r\":0.115,\"y\":0.68,\"z\":0.12},{\"r\":0.087,\"y\":0.72,\"z\":0.3},{\"r\":0.06,\"y\":0.88,\"z\":0.44},{\"r\":0.087,\"y\":0.98,\"z\":0.58}],\"parts\":[{\"ang\":0.0,\"level\":1,\"size\":0.2,\"t\":1.0,\"tier\":0,\"type\":\"fauces\"},{\"ang\":2.1,\"f\":[0.07,-0.58,-0.02],\"k\":[0.05,-0.28,0.14],\"level\":1,\"t\":0.36,\"tier\":0,\"type\":\"pata\",\"w\":0.05},{\"ang\":2.1,\"f\":[0.07,-0.62,0.02],\"k\":[0.05,-0.3,-0.12],\"level\":1,\"t\":0.62,\"tier\":0,\"type\":\"pata\",\"w\":0.05}],\"regions\":[],\"schema\":\"cpore.creature/5\",\"skin\":{\"cA\":\"#b98f5a\",\"cB\":\"#5a4026\",\"cC\":\"#eadfc4\",\"pat\":2.0,\"scale\":8.0,\"wet\":0.08}}",
+				"body_json": "{\"name\":\"Starter E: First loop\",\"nodes\":[{\"r\":0.03,\"y\":0.464,\"z\":-0.56},{\"r\":0.0368,\"y\":0.48,\"z\":-0.416},{\"r\":0.0736,\"y\":0.504,\"z\":-0.256},{\"r\":0.096,\"y\":0.528,\"z\":-0.08},{\"r\":0.092,\"y\":0.544,\"z\":0.096},{\"r\":0.0696,\"y\":0.576,\"z\":0.24},{\"r\":0.048,\"y\":0.704,\"z\":0.352},{\"r\":0.0696,\"y\":0.784,\"z\":0.464}],\"parts\":[{\"ang\":0.0,\"level\":1,\"size\":0.16,\"t\":1.0,\"tier\":0,\"type\":\"fauces\"},{\"ang\":2.1,\"f\":[0.056,-0.464,-0.016],\"k\":[0.04,-0.224,0.112],\"level\":1,\"t\":0.36,\"tier\":0,\"type\":\"pata\",\"w\":0.05},{\"ang\":2.1,\"f\":[0.056,-0.496,0.016],\"k\":[0.04,-0.24,-0.096],\"level\":1,\"t\":0.62,\"tier\":0,\"type\":\"pata\",\"w\":0.05}],\"regions\":[],\"schema\":\"cpore.creature/5\",\"skin\":{\"cA\":\"#b98f5a\",\"cB\":\"#5a4026\",\"cC\":\"#eadfc4\",\"pat\":2.0,\"scale\":8.0,\"wet\":0.08}}",
 				"counts_progress": false,
 				"cousin_id": 18.0,
 				"diet": 1.0,
@@ -3710,12 +3710,12 @@
 				"temperament": 0.0,
 				"trait_mask": 6.0,
 				"trust_bonus": 20.0,
-				"type": 241.0,
-				"type_code": "S-H-R-B",
-				"type_name": "Hearth Fang"
+				"type": 249.0,
+				"type_code": "S-H-R-W",
+				"type_name": "Quiet Companion"
 			},
 			{
-				"body_json": "{\"name\":\"Starter E: First loop\",\"nodes\":[{\"r\":0.03,\"y\":0.58,\"z\":-0.7},{\"r\":0.046,\"y\":0.6,\"z\":-0.52},{\"r\":0.092,\"y\":0.63,\"z\":-0.32},{\"r\":0.12,\"y\":0.66,\"z\":-0.1},{\"r\":0.115,\"y\":0.68,\"z\":0.12},{\"r\":0.087,\"y\":0.72,\"z\":0.3},{\"r\":0.06,\"y\":0.88,\"z\":0.44},{\"r\":0.087,\"y\":0.98,\"z\":0.58}],\"parts\":[{\"ang\":0.0,\"level\":1,\"size\":0.2,\"t\":1.0,\"tier\":0,\"type\":\"fauces\"},{\"ang\":2.1,\"f\":[0.07,-0.58,-0.02],\"k\":[0.05,-0.28,0.14],\"level\":1,\"t\":0.36,\"tier\":0,\"type\":\"pata\",\"w\":0.05},{\"ang\":2.1,\"f\":[0.07,-0.62,0.02],\"k\":[0.05,-0.3,-0.12],\"level\":1,\"t\":0.62,\"tier\":0,\"type\":\"pata\",\"w\":0.05},{\"ang\":0.0,\"len\":0.182298236086363,\"level\":1,\"size\":0.331451338338841,\"t\":0.62,\"tier\":0,\"type\":\"pua\"}],\"regions\":[],\"schema\":\"cpore.creature/5\",\"skin\":{\"cA\":\"#b98f5a\",\"cB\":\"#5a4026\",\"cC\":\"#eadfc4\",\"pat\":2.0,\"scale\":8.0,\"wet\":0.08}}",
+				"body_json": "{\"name\":\"Starter E: First loop\",\"nodes\":[{\"r\":0.03,\"y\":0.464,\"z\":-0.56},{\"r\":0.0368,\"y\":0.48,\"z\":-0.416},{\"r\":0.0736,\"y\":0.504,\"z\":-0.256},{\"r\":0.096,\"y\":0.528,\"z\":-0.08},{\"r\":0.092,\"y\":0.544,\"z\":0.096},{\"r\":0.0696,\"y\":0.576,\"z\":0.24},{\"r\":0.048,\"y\":0.704,\"z\":0.352},{\"r\":0.0696,\"y\":0.784,\"z\":0.464}],\"parts\":[{\"ang\":0.0,\"level\":1,\"size\":0.16,\"t\":1.0,\"tier\":0,\"type\":\"fauces\"},{\"ang\":2.1,\"f\":[0.056,-0.464,-0.016],\"k\":[0.04,-0.224,0.112],\"level\":1,\"t\":0.36,\"tier\":0,\"type\":\"pata\",\"w\":0.05},{\"ang\":2.1,\"f\":[0.056,-0.496,0.016],\"k\":[0.04,-0.24,-0.096],\"level\":1,\"t\":0.62,\"tier\":0,\"type\":\"pata\",\"w\":0.05},{\"ang\":0.0,\"len\":0.150802640087035,\"level\":1,\"size\":0.274186618340063,\"t\":0.62,\"tier\":0,\"type\":\"pua\"}],\"regions\":[],\"schema\":\"cpore.creature/5\",\"skin\":{\"cA\":\"#b98f5a\",\"cB\":\"#5a4026\",\"cC\":\"#eadfc4\",\"pat\":2.0,\"scale\":8.0,\"wet\":0.08}}",
 				"counts_progress": false,
 				"cousin_id": 0.0,
 				"diet": 0.0,
@@ -3730,16 +3730,16 @@
 				"trait_mask": 0.0,
 				"trust_bonus": 0.0,
 				"type": -1.0,
-				"type_code": "S-H-R-B",
-				"type_name": "Hearth Fang"
+				"type_code": "S-H-R-W",
+				"type_name": "Quiet Companion"
 			}
 		],
 		"live_type": {
-			"code": "S-H-R-B",
-			"description": "Shares the hunt and stands beside companions.",
-			"index": 241.0,
-			"name": "Hearth Fang",
-			"perk": 0.0,
+			"code": "S-H-R-W",
+			"description": "Travels with companions and watches before acting.",
+			"index": 249.0,
+			"name": "Quiet Companion",
+			"perk": 3.0,
 			"scores": [
 				0.0,
 				0.0,
@@ -3750,7 +3750,7 @@
 		"species": [
 			{
 				"befriended": true,
-				"first_met": 1339.0,
+				"first_met": 1398.0,
 				"index": 0.0,
 				"name": "Rondo",
 				"resolution": 1.0,
@@ -3759,16 +3759,16 @@
 			},
 			{
 				"befriended": false,
-				"first_met": 0.0,
+				"first_met": 4165.0,
 				"index": 1.0,
 				"name": "Zanco",
 				"resolution": 0.0,
-				"seen": false,
+				"seen": true,
 				"slug": "zanco"
 			},
 			{
 				"befriended": false,
-				"first_met": 987.0,
+				"first_met": 1049.0,
 				"index": 2.0,
 				"name": "Espinodo",
 				"resolution": 0.0,
@@ -3921,7 +3921,7 @@
 			"guard": 0,
 			"hp": 100.0,
 			"mouth": 2,
-			"radius_cm": 64,
+			"radius_cm": 51,
 			"speed": 4.0,
 			"spit": 0,
 			"stamina": 100.0,
@@ -4455,7 +4455,7 @@
 					"guard": 0,
 					"hp": 100.0,
 					"mouth": 2,
-					"radius_cm": 64,
+					"radius_cm": 51,
 					"speed": 4.0,
 					"spit": 0,
 					"stamina": 100.0,
@@ -4490,7 +4490,7 @@
 					"guard": 0,
 					"hp": 100.0,
 					"mouth": 2,
-					"radius_cm": 64,
+					"radius_cm": 51,
 					"speed": 4.0,
 					"spit": 0,
 					"stamina": 100.0,
@@ -4525,7 +4525,7 @@
 					"guard": 0,
 					"hp": 100.0,
 					"mouth": 2,
-					"radius_cm": 64,
+					"radius_cm": 51,
 					"speed": 4.0,
 					"spit": 0,
 					"stamina": 100.0,
@@ -4560,7 +4560,7 @@
 					"guard": 0,
 					"hp": 100.0,
 					"mouth": 2,
-					"radius_cm": 64,
+					"radius_cm": 51,
 					"speed": 4.0,
 					"spit": 0,
 					"stamina": 100.0,
@@ -4574,7 +4574,7 @@
 	},
 	"stage": "creature",
 	"state": "after_first_loop.cpstate",
-	"tick": 7172,
+	"tick": 8137,
 	"time": {
 		"paused": false,
 		"timescale": 16.0

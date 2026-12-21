@@ -1,0 +1,127 @@
+# RULE-1 · A251 · SP-1
+
+Branch `rules/espinodo-starter`, based on `claude/v0.1-restore`. Uncommitted. Owner review pending.
+
+**First quest, seed 1 at 10 Hz.** Both baseline runs ended at tick **7398**, hash `842cb0e89089d1c4`. Both final runs ended at tick **8371**, hash `70589d78ff8dd7a9`. That is 739.8 → 837.1 s on the world clock (+97.3 s). The bot starts from the post-evolution continuation. Its own timed chain used 210 → 218 ticks, **21.0 → 21.8 s**. The rest of the difference comes from the later save. Both final runs completed dig at 8173, wings at 8266 and fire at 8365.
+
+## Rules and files
+
+- `core/include/cpore/world.h` raises CP_STAGE_VERSION 9 → **10**. Layout `43cc571bb3c3422b` stays the same. No event or snapshot allocation.
+- `core/src/stage_world.c` multiplies Espinodo's outdoor Froude gait by 0.6 before steering. Other species keep a factor of one. This covers roaming, returning, territorial chase, social flight, pack follow and catch-up, raid travel, scatter and the sprint from a broken mound. The return speed floor scales too. The steering, territory, engagement, stamina and timing rules are unchanged. The ordinary chase uses Fr 1.5 with wild damping. Raids and broken-nest flight still use their faster, undamped Fr 2.2 gait with the same species factor. The separate A164 in-fight speed stays unchanged, including joiners. An initial trial also scaled fights and broke the roster, shoreline knockback and circling checks.
+- `godot/game/data/starters/e_first.json` scales spine coordinates, radii, leg offsets and jaw size. The tail tip and leg widths remain at the genome validator minima of 0.03 and 0.05 m. Built length 1.491 → 1.197 m, height 1.168 → 0.932 m, width 0.566 → 0.487 m. File SHA-256 `88aa4b6bf5bbcb09fb04892fe3de2758c82d31357670804b6f92982d3aef84aa` → `57f408257deb7d0bbc40fab0f76df31a1e4eda54ec9cbc348918e8b151fae107`.
+- `tests/test_speeds.c`, `tests/test_nest.c`, `godot/game/tests/test_first_loop.gd` and `godot/game/tests/test_world.gd` cover the gait ratio at 42/60/84 cm, territorial engagement, escape, starter movement, bites and food interaction distances, the C and Godot genome projections, egg prompt and version. The old ±10% comparison to Starter B is superseded by 51 cm.
+- `godot/studio/tests/test_picking_order.gd` aims the hover test at the eye mount and verifies the mesh hit first. On the smaller starter the projected box centre hit empty space (ray result −1, mount hit part 3). The production picker and the 24 px target policy are unchanged.
+- `docs/STATUS.md` tracks the replay. Other changed files are this note and the fixtures below.
+
+## Play and motion
+
+Both C and Godot project 64 → 51 cm. On flat ground the starter walks at 1.771 m/s (formerly 1.98), just above a standard chasing Espinodo (1.722) and below the 50 cm Garfio (2.619). An 84 cm raider can still outrun that walk. The 7-tick steering probe measured Espinodo walk and chase/flee at 0.570/1.440, 0.681/1.722 and 0.806/2.037 m/s in size order. Each walk and flee ratio to Rondo was within 0.005 of 0.6. A stationary intruder 8 m from home triggered a fight at every size. Broken-nest survivors moved 168–170 m before removal at 399 ticks.
+
+The starter landed a pointer bite against each of Rondo, Zanco, Espinodo and Garfio on a flat field. Carcass interaction reach exceeds the sum of radii for each. The actual mound bite and egg pickup limit is radius + 1.5 m, 2.14 → 2.01 m. The brief's 1.99 → 1.86 m is the egg prompt in `interact.gd`, which reserves 15 cm. The 0.6 m selection and pick floors remain for accessibility. They do not enlarge collision or bite reach. The grip projection stays at four legs, zero traits and 51.6°. The studio model opened Starter E, edited a vertebra, serialized and reimported the edit with validation. Standalone cost stayed at 85 DNA.
+
+Headless L0 via `sp1_measure.gd` at 30 fps, walk and straight jog. `SP1_WILD=k` for the starter, `SP1_WILD=1` with `SP1_VSCALE=1` then `0.6` for Espinodo. These are unit-scale zoo rigs driven at game speeds. All eight samples had 0 cm p95 stance slip, 0 cm p95 penetration and zero knee flips.
+
+| Body and gait | Speed m/s | Stride m | Cadence Hz |
+|---|---|---|---|
+| Espinodo walk | 1.151 → 0.691 | 0.344 → 0.349 | 3.344 → 1.979 |
+| Espinodo chase | 2.882 → 1.729 | 0.399 → 0.398 | 7.229 → 4.340 |
+| Starter walk | 1.978 → 1.767 | 0.672 → 0.542 | 2.943 → 3.262 |
+| Starter run | 5.997 → 5.363 | 2.133 → 1.678 | 2.814 → 3.195 |
+
+## Re-recorded fixtures
+
+The world logs retain all inputs. Only the tick hashes after Espinodo starts moving changed. The table shows the last of 3,000 hashes and the first differing tick. `world-field-1` stayed at `2e241f8004c91195` (all 300 equal).
+
+| File under tests/golden | First difference | Old final → new final |
+|---|---:|---|
+| world-1.hashes | 42 | 7a2bf071d3abf5e5 → bfbadf352253e1de |
+| world-42.hashes | 29 | 7d1b5f0b8e0c2a6e → aded64037b81b3d1 |
+| world-987654321.hashes | 28 | 63a59589a248e827 → ef4140c14c998789 |
+| world-debug-42.hashes | 29 | fcc91921bbe083be → a8144fe4212ddf31 |
+
+The nestless 10,000-tick fuzz roster in `tests/test_nest.c` contains two Espinodos. Its final and accumulated hashes changed as follows.
+
+| Seed | Final | Accumulated |
+|---|---|---|
+| 1 | 32eae0f32c68a38a → 66f0ee1b988cd49c | 57aef92213508f2e → dc55e365e2b3141c |
+| 7 | b016cc05184e0991 → 6bbb5cffa0777ab5 | a1b674f0ca0e3265 → 5f022e3b80343ee6 |
+| 42 | b559db84d9ede00f → ec38206173b78a1b | 3fe47a4634ca27fa → 6ddcc5d4e71e2b26 |
+
+`godot/studio/tests/test_weld.gd` Starter E head anchors only, `59f3b38c4c01d11b623b9b62a3a6a78298b1cf54a2f95c02d67c91d260f00ee8` → `6f4628f7d7fd8069bac8e646512002397d9e9c4e030ef3c849c14579520cfe11`. All three other digests matched.
+
+The checkout tracks 11 binary scenarios. Direct loading requires matching stage versions. For each name below both `godot/scenarios/creature/<name>.json` and `.cpstate` moved from v9 to v10. Ten were rebuilt from their unchanged recipes. Their state hashes stayed identical. A byte comparison found only the version byte at offset 12 changed in each of these ten binaries.
+
+The eleventh pair, `after_first_loop.json` and `after_first_loop.cpstate`, has no reset recipe. Seed 1 friend-first saved it through the real nest edit at tick 7172 → 8137, hash `216b5a005d5a84f4` → `a7c2e0e4eed4e091`. Saved camera distance went from 11.789 to 9.323 m. The headless opening projections placed both markers and the giant inside the 1280×720 frame on all six routes.
+
+| Scenario | Old = new |
+|---|---|
+| cliff_crossing | 21d96998bb6dbc24 |
+| crowd | c888e79a5c2d62f2 |
+| dusk_meadow | d5c348bbfe2069bd |
+| far_meadow | be9b76a432ee6450 |
+| flight_cliff | 58627c27a36f907c |
+| garfio_close | dd0aee5c0671ea65 |
+| garfio_low_hp | 91d4b05540179244 |
+| nest_start | 2f241f53f6993892 |
+| player_low_hp | fd49a912baedc004 |
+| water_edge | afded57afd0eb8e2 |
+
+Launch hash `839990135bd3ecbe` stayed identical. Seed 1 Star `21bdd31b1ce706a5` and greybox `a3cf584f632226f0` stayed identical. The change touches stage motion and the player genome, with no change to artillery, terrain generation or island blobs.
+
+## Test findings
+
+`godot/game/tests/first_loop_e2e.gd` now stops dashing after 300 ticks without hurting the same target, using FL3's existing long-fight window. It still sends the normal bite and low-health flee inputs. The original seed 1 friend-first bot kept dodging scout 7 with both HP values fixed at 36 and 27 for over 3,000 ticks. It failed to break the mound (73 checks, 5 failures, exit 1). The fallback changes the bot only. No timing limit or balance assertion was relaxed.
+
+The clearest remaining gameplay regression is FL3 single combat. These are wins in the six existing 200-seed rows, measured against the old source and old genome in a private build, then against the final source and genome.
+
+| Raid duel | Before | After |
+|---|---:|---:|
+| Scout and two siblings on the player's side | 100% | 100% |
+| Guard and two siblings | 100% | 100% |
+| Three foes, two friends | 50% | 58.5% |
+| Three foes, three friends | 70% | 75% |
+| Guard alone, no dodge | 50.5% | 83.5% |
+| Guard alone, dodge | 69.5% | 60.5% |
+
+The last two rows violate the 40–60% solo band and the required +10 percentage points from dodging. A diagnostic with only the smaller starter and the original movement code also produced 83.5% without dodging. Retuning attacks, damage or balance targets would go beyond A251.
+
+## Verification
+
+The default SCons invocation could not write the shared godot-cpp tree (exit 2). A worktree-local copy built successfully. Import and a checked `ClassDB.class_exists("CporeWorld")` probe both exited 0 before suites, including after rebuilds. Runs used software rendering, headless, Dummy audio, timeout, nice 10 and a 50 MB output cap. The engine reported socket-listener restrictions during import and cleanup warnings on exit.
+
+| Suite | Exit | Checks and observations |
+|---|---:|---|
+| `make -k test` | 2 | Initial run hit LeakSanitizer under ptrace, 32-bit senses, three combat checks and FL3. Final run with leak detection disabled passed species-id, multifight, pointer and faceoff. Remaining failures are senses and nest. The senses UBSan, GCC -O0 and -O2 hashes match. The sandbox terminated the GCC -m32 binary with SIGSYS (159), leaving no hash. No aggregate count. Reported counts include 973,122 senses, 98,178 climate, 223,595 faceoff, 140 flat first-quest plus 92 each on 1/7/42, 6 fight matrix and 112 speed checks. |
+| `make speeds-test` | 0 | 118/0 with six further checks driving actual raid movement at all three radii. |
+| `make nest-test` | 2 | Four groups pass before the 1,200-duel balance assertion aborts. A separate diagnostic running the rest without the balance function exited 0 (23 passing groups), including all three 10,000-tick fuzz replays, egg custody, snapshot and herd checks. |
+| `make proof` | 0 | All 13 stages. EV-1 no dead end at 60 or 100 DNA, nor in 1,912,259 harmed-herd states. 706 core checks, 36 rule ties and 7 reed ties, 48 quest cases, 33,510 editor core checks, 6,144 editor ties, 48 screen checks, 11 save/continue cases, 185 editor-state and 62 skip checks. |
+| `godot-play-test` | 0 | 251/0 on the final rerun. A concurrent attempt missed the stage boot deadline (exit 2, 148/3). |
+| `godot-actions-test` | 0 | 555/0 |
+| `godot-studio-test` | 0 | Studio 944, editor pass 300, weld 807, chain 72,000, vertebrae 11,795, spine V 183,497, picking 98, budget 425, bar names 58 and web validation 45 files. Zero failures. First run stopped at picking (97/1, exit 2). |
+| L0 movement | 0 | Eight scorecards, metrics above. Geometry and editor probe exited 0 with five editor assertions. |
+| `godot-devtools-test` | 2 | Timed out at 600 s (124) in the blob lab after the curated test. No aggregate count. |
+| Curated scenario test alone | 0 | 67/0 on the final 11 pairs |
+| `godot-test` | 0 | 4,826/0. An earlier run loaded the combat experiment while the goldens were being regenerated and returned 2 (4,826/2). |
+| `godot-first-quest-e2e` | 0 | Before and after, two runs each, 27/0 per run, matching final lines. |
+| `eval-notes` | 0 | 4/4 rules passed, no skips. Egg task 15/32 ticks, recruitment 7/0, refusal wording passed, forest 47/0. The egg and refusal rules used authored situations because the older saves could not load. |
+
+### First-loop e2e
+
+The six `first_loop_e2e.gd` invocations used the Makefile arguments and a 360 s timeout per seed 7 order. Both finished. Each run recovered the egg, broke the mound, ate, evolved, had zero deaths and reproduced its hash on replay. The group fails on pacing. All exit codes below are individual script codes.
+
+| Seed | Order | Exit | Checks / failures | Fight / egg / mound / evolution tick | Hash | Missed window |
+|---|---|---:|---|---|---|---|
+| 1 | friend_first | 1 | 79/1 | 1146 / 1176 / 5068 / 8057 | a7c2e0e4eed4e091 | Evolution after 7200 |
+| 1 | nest_first | 1 | 68/2 | 1146 / 1176 / 2409 / 6332 | e4ce0c286856d980 | Friend 3812 > 3600, recruit 5094 > 4800 |
+| 7 | friend_first | 0 | 78/0 | 1160 / 1190 / 4005 / 6547 | f1e0ff1ff5dd8415 | None |
+| 7 | nest_first | 1 | 69/1 | 1160 / 1190 / 2233 / 5324 | 72b3316473585333 | Evolution before 5400 |
+| 42 | friend_first | 0 | 78/0 | 1021 / 1049 / 3414 / 5900 | 7c1619374516457b | None |
+| 42 | nest_first | 1 | 66/2 | 1021 / 1049 / 2990 / 5705 | a4770c8ac1a60ce9 | Friend 4044 > 3600, recruit 5268 > 4800 |
+
+## Additional checks
+
+The failing prerequisites of `make -k test` suppress its final recipe. A separate run of that recipe passed the world, terrain, social, navigation, steering (264 checks), all five world log comparisons, v4 log validation, terrain metrics, simulation, move, parts, plan, combat and tournament tests, combat goldens and route fixture validation. The separate recipe exited 0. All 882 Star routes reached their destinations and replayed identically, 294/294 per seed. Terrain v5 hashes were `3afceed8429f9709` (1), `5f4843a7a3565711` (7) and `e538988a19ed69e4` (42).
+
+## Not verified
+
+No Xvfb or video capture. Sonnet still needs the in-game walk/chase clip and starter comparison beside each valley species. No visual review of island foot contact, slopes or camera composition, no GPU or owner playthrough, no tracker sign-off. The movement measurements cover the headless courses. No release or Windows build. No commit, merge or push.
