@@ -13,7 +13,6 @@ var rdy := PackedFloat32Array()     # reach (CCD) deltas, warm start
 var rdp := PackedFloat32Array()
 var debug := {}
 var _prev_err := 0.0
-var debug_gc := false
 
 func setup(body_map, ground_offset: float) -> void:
 	map = body_map
@@ -326,11 +325,6 @@ func _ground_clear(dy: PackedFloat32Array, dp: PackedFloat32Array, R1: Transform
 					break
 		if not moved:
 			break
-	if debug_gc:
-		var g2: Array = map.fk(dy, dp, _zeros())
-		var b2: int = map.head_chain[map.head_chain.size() - 1]
-		debug["gc_low"] = map.low_of(b2, R1 * Transform3D(Basis(), Vector3(0.0, go, 0.0)) * (g2[b2] as Transform3D)) - ground_y
-		debug["gc_dp"] = dp.duplicate()
 
 const MAX_RATE := 16.0       # rad/s per bone: a snap of the data is spread over a few frames, never a pop
 var _last_dy := PackedFloat32Array()

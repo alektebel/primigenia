@@ -112,7 +112,21 @@ func solve_local(sole: Vector3, yaw_local := 0.0, pitch := 0.0, body_basis := Ba
 	var up_local := body_basis.inverse() * Vector3(0, 1, 0) if body_basis != Basis() else Vector3(0, 1, 0)
 	var a_pt := sole + up_local * (width * .6)
 	if not body_pts.is_empty():
-		a_pt = _ankle_out(a_pt, yaw_local + side * toe_out, pitch, body_basis)
+		var moved := _ankle_out(a_pt, yaw_local + side * toe_out, pitch, body_basis)
+		if not allow_stretch:
+			# a leg stretched to its reach cannot take the sidestep without lifting the sole off the ground: keep the largest part of it that is reachable
+			var reach := upper_length + lower_length - 0.012
+			if (moved - hip).length() > reach:
+				var lo := 0.0
+				var hi := 1.0
+				for _i in 8:
+					var mid := 0.5 * (lo + hi)
+					if (a_pt.lerp(moved, mid) - hip).length() <= reach:
+						lo = mid
+					else:
+						hi = mid
+				moved = a_pt.lerp(moved, lo)
+		a_pt = moved
 	var dv := a_pt - hip
 	var d := dv.length()
 	dv = dv / d if d > 1e-6 else DOWN
@@ -173,7 +187,7 @@ func _ankle_out(p: Vector3, yaw: float, pitch: float, body_basis: Basis) -> Vect
 	var toe := fb * Vector3(0.0, 0.0, foot_length())
 	# a foot target that crossed the midline (a turn in place, legs crossing under the belly) goes back to this leg's own side
 	var own := float(side)
-	if p.x * own < 0.6 * absf(hip.x):
+	if swinging and p.x * own < 0.6 * absf(hip.x):
 		p.x = own * 0.6 * absf(hip.x)
 	if swinging:
 		p = _clear_of_peers(p, toe)
@@ -181,6 +195,19 @@ func _ankle_out(p: Vector3, yaw: float, pitch: float, body_basis: Basis) -> Vect
 	if dist >= need - ANKLE_SLACK:
 		return p
 	var dir := Vector3(own, 0.0, 0.0)
+	if body_basis != Basis():
+		# the push stays level with the ground: with the body rolled (death, a dodge) the creature's own sideways axis points up or down
+		var wd: Vector3 = body_basis * dir
+		wd.y = 0.0
+		if wd.length() < 0.5:
+			var c := Vector3.ZERO
+			for q in body_pts:
+				c += q
+			c /= float(body_pts.size())
+			wd = body_basis * (p - c)
+			wd.y = 0.0
+		if wd.length() > 1e-4:
+			dir = body_basis.inverse() * wd.normalized()
 	for _i in 6:
 		p += dir * (need - dist + 0.005)
 		dist = minf(body_clearance(p), body_clearance(p + toe))
