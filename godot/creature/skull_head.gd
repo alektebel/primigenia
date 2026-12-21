@@ -133,7 +133,8 @@ func head(p: Dictionary, radius: float, info: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	weld = skinned and WELD and float(p.get("t", 0.0)) >= .95 and absf(sin(float(p.get("ang", 0.0)))) < .14
 	var muzzle: Node3D = maker._group(root, "Muzzle")
-	var r: float = preload("res://creature/part_proportions.gd").mouth_r(radius, float(p.size), 1.0)
+	# `skull_scale` (a part key, 1 = the usual muzzle width): a skull that is the head's centrepiece, e.g. Garfio's, may be larger than a generated mouth
+	var r: float = preload("res://creature/part_proportions.gd").mouth_r(radius, float(p.size), 1.0 / maxf(float(p.get("skull_scale", 1.0)), .3))
 	muzzle.position.z = .3 * float(p.size)
 	muzzle.rotation.x = .69
 	var jaw: Node3D = maker._group(muzzle, "jaw")
@@ -148,8 +149,7 @@ func head(p: Dictionary, radius: float, info: Dictionary) -> Node3D:
 	var tris := 0
 	# ---- upper skull
 	var ukey: String = T.meshes["under" if skinned else "upper"]
-	if OS.get_environment("SKULL_NOUNDER") == "":
-		piece(muzzle, "Skull", _geo(d, ukey, r), bone)
+	piece(muzzle, "Skull", _geo(d, ukey, r), bone)
 	tris += int(T.tris["under" if skinned else "upper"])
 	# ---- lower jaw
 	if has_jaw:

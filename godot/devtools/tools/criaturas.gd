@@ -72,6 +72,7 @@ func _build() -> void:
 			if g.parts[i].type in MOUTH_PARTS:
 				var old: Dictionary = g.parts[i]
 				g.parts[i] = {"type": "fauces", "t": old.t, "ang": old.get("ang", 0.0), "size": float(job.get("swap_size", .5))}
+				g.parts[i].merge(job.get("swap_extra", {}))
 				done = true
 				break
 		if not done:   # no mouth part at all (the slug): the skull is added at the head end

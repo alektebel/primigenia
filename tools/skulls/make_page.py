@@ -17,6 +17,26 @@ def sz(src, dst, w=560, crop=None):
     if crop: im = im.crop(crop)
     if im.width > w: im = im.resize((w, int(im.height * w / im.width)))
     im.save(dst, quality=80)
+import json
+GAR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "garfio_lines.json")))
+gh = ['<section id="garfio"><h2>Garfio: elige cráneo</h2><p>Garfio con el cuerpo jorobado nuevo. Mismo tamaño y misma posición para todos; cada cráneo en hueso (izquierda) y con piel (derecha). La primera fila es la boca generada que tiene hoy.</p>']
+def stillg(name, cap):
+    sz(f"{R}/gk_{name}/side.jpg", f"{O}/garfio/{name}_side.jpg", 520, crop=(60, 170, 460, 470))
+    sz(f"{R}/gk_{name}/head_open.jpg", f"{O}/garfio/{name}_open.jpg", 520)
+    return name
+os.makedirs(os.path.join(O, "garfio"), exist_ok=True)
+for key, title in [("old", "Hoy: boca generada (lobo)")] + [(k, t) for k, t in GAR["order"]]:
+    if key == "old":
+        stillg("old", "")
+        gh.append(f'<h3>{title}</h3><video controls loop muted preload="none" poster="garfio-old-poster.jpg" width="480"><source src="garfio-old.mp4" type="video/mp4"></video><div class="row"><figure><img src="garfio/old_side.jpg" alt="hoy perfil"></figure><figure><img src="garfio/old_open.jpg" alt="hoy abierta"></figure></div>')
+        continue
+    for t in ("bone", "skin"):
+        stillg(f"{key}_{t}", "")
+    gh.append(f'<h3>{title}</h3><video controls loop muted preload="none" poster="garfio-{key}-poster.jpg" width="960" style="max-width:100%"><source src="garfio-{key}.mp4" type="video/mp4"></video>'
+              f'<div class="row"><figure><img src="garfio/{key}_bone_side.jpg" alt="hueso perfil"><figcaption>hueso, perfil</figcaption></figure><figure><img src="garfio/{key}_bone_open.jpg" alt="hueso abierta"><figcaption>hueso, abierta</figcaption></figure>'
+              f'<figure><img src="garfio/{key}_skin_side.jpg" alt="piel perfil"><figcaption>con piel, perfil</figcaption></figure><figure><img src="garfio/{key}_skin_open.jpg" alt="piel abierta"><figcaption>con piel, abierta</figcaption></figure></div>'
+              f'<p class="line"><b>Qué falla:</b> {GAR["lines"][key]}</p>')
+gh.append("</section>")
 html = []
 for a, title, host, line in SK:
     d = os.path.join(O, a); os.makedirs(d, exist_ok=True)
@@ -40,5 +60,5 @@ for f in ("deform-coyote.jpg", "deform-beaver.jpg"):
 for i in range(1, 7):
     sz(os.path.join(EV, f"inventario_{i}.jpg"), f"{O}/inventario_{i}.jpg", 1500)
 tpl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "page_template.html")).read()
-open(os.path.join(O, "index.html"), "w").write(tpl.replace("%%SKULLS%%", "\n".join(html)))
+open(os.path.join(O, "index.html"), "w").write(tpl.replace("%%GARFIO%%", "\n".join(gh)).replace("%%SKULLS%%", "\n".join(html)))
 print("page written")

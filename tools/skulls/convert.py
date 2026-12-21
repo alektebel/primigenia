@@ -56,7 +56,7 @@ def decimate(verts, faces, target):
     bpy.context.scene.collection.objects.link(ob)
     md = ob.modifiers.new("dec", "DECIMATE")
     md.decimate_type = "COLLAPSE"
-    md.ratio = max(.02, min(1.0, target / len(faces)))
+    md.ratio = max(.001, min(1.0, target / len(faces)))
     md.use_collapse_triangulate = True
     dg = bpy.context.evaluated_depsgraph_get()
     ev = ob.evaluated_get(dg)
