@@ -40,7 +40,7 @@ func look_name(p: Dictionary) -> String:
 		n = str(p.get("look", ""))
 	if n == "":
 		n = str(mats.bio.get("mouth", "starter"))
-	return n if Looks.LOOKS.has(n.trim_suffix("_baboon")) else "starter"
+	return n if Looks.has_look(n) else "starter"
 
 func reach_of(upper: bool) -> float:
 	return fl("length") * (1.0 if upper else fl("under"))

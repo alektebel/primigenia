@@ -36,7 +36,9 @@ const SPECIES_LOOK := {
 }
 
 func look_of(type: String, key: String, default := 1.0) -> float:
-	return float(SPECIES_LOOK.get(str(mats.bio.get("name", "")), {}).get(type, {}).get(key, default))
+	var who := str(mats.bio.get("name", ""))
+	# The owner's overrides (look tuner, godot/data/looks/overrides.json) win over the built-in table; no file, no change.
+	return preload("res://creature/look_overrides.gd").species(who, type, key, float(SPECIES_LOOK.get(who, {}).get(type, {}).get(key, default)))
 
 static func low_detail() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -304,7 +306,7 @@ func mouth(p: Dictionary, radius: float) -> Node3D:
 func horn(p: Dictionary, radius: float) -> Node3D:
 	var root := Node3D.new()
 	var form := seed % 3
-	var length := minf(radius * 4.45, 1.35) * float(p.len)
+	var length := minf(radius * 4.45, 1.35) * float(p.len) * look_of("cuerno", "scale")
 	var width := minf(.39 * radius * pow(float(p.size), .72), length * .24)
 	var turn: float = float(p.curve)*[2.95, 1.94, 3.98][form]
 	var rings := 23 if low else 69

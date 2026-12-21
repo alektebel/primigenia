@@ -7,7 +7,7 @@ func build(p: Dictionary, radius: float) -> Node3D:
 	face.rotation.x = .75
 	# The boss is the head of a grazer, not a cap on it: its size is the geometric mean of what the mount radius allows and what the
 	# old muzzle covered (.46 x size per side), capped at 1.5 times the mount-based size so a tiny head does not get a balloon.
-	var base := radius * pow(float(p.size), .65)
+	var base := radius * pow(float(p.size), .65) * look_of("romo", "scale")
 	var r := minf(sqrt(base * .46 * float(p.size)), base * 1.5)
 	var form := seed % 3
 	var width: float = [.94, 1.09, .82][form]
