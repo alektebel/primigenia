@@ -50,7 +50,7 @@ func _build() -> void:
 				if p.type == "tallo":
 					p.len = .5
 				p.ang = .9
-				p.pupil = "round"
+				p.pupil = str(job.pupil) if str(job.pupil) in ["round", "slit", "bar"] else "round"
 	else:
 		g = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/%s.json" % gid))
 		if gid == "starters/e_first":   # ships without eyes: the review copy gets the same pair in both builds
@@ -214,9 +214,16 @@ func _stills() -> void:
 
 func _tile() -> void:
 	_lids(0.0, 0.0)
-	var ctr: Vector3 = (fr.elo + fr.ehi) * .5
-	# the camera looks along the eye's own axis: front of the head, from the side the eye faces
-	stage.orbit(ctr, PI * .12, .06, maxf((fr.ehi - fr.elo).length() * 2.6, .25), 24.0)
+	var globe: MeshInstance3D
+	for e in c.parts:
+		if str(e.type) in EYES:
+			var g := (e.node as Node3D).find_child("Globe", true, false) as MeshInstance3D
+			if g != null and (globe == null or g.global_position.x > globe.global_position.x):
+				globe = g
+	var r := float(globe.get_meta("eye_radius")) * globe.global_basis.x.length()
+	var ctr := globe.global_position
+	var dist := r * (6.5 if str(job.kind) == "ojo" else 11.0)
+	stage.orbit(ctr, .8, .05, dist, 24.0)
 	for k in 3:
 		await RenderingServer.frame_post_draw
 	await _save("tile")

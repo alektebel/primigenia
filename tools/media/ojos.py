@@ -27,7 +27,7 @@ ROSTER = [("rondo", "rondo", "Rondo"), ("zanco", "zanco", "Zanco"), ("espinodo",
           ("starters/c_sprawler", "inicial-c", "Inicial C (reptante)"), ("starters/d_knuckle", "inicial-d", "Inicial D (nudillos)"),
           ("starters/e_first", "inicial-e", "Inicial E (primer bucle)")]
 NOEYES = {"brujula", "corona"}
-KINDS = [("ojo", "ojo clásico"), ("tallo", "ojo de tallo (Zanco)"), ("eye_stalk", "antena de babosa")]
+KINDS = [("ojo", "ojo clásico"), ("tallo", "ojo de tallo"), ("eye_stalk", "antena")]
 PUPILS = [("round", "redonda"), ("slit", "rendija vertical"), ("bar", "barra horizontal"), ("w", "en W")]
 STILLS = [("front", "de frente"), ("side", "de lado"), ("three_quarter", "tres cuartos"), ("game", "a distancia de juego (recorte)")]
 
@@ -54,8 +54,8 @@ def run_job(job, tag, tree, procs):
         p = subprocess.Popen(cmd, env=env, stdout=lf, stderr=subprocess.STDOUT, start_new_session=True)
         procs.append(p)
         rc = p.wait()
-    if rc != 0:
-        raise RuntimeError(f"{tag} failed ({rc})")
+    if rc != 0 or "SCRIPT ERROR" in (FR / f"{tag}.log").read_text():
+        raise RuntimeError(f"{tag} failed ({rc}), see {FR / (tag + '.log')}")
 
 
 def have_frames(d, n):

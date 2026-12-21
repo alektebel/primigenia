@@ -36,6 +36,6 @@ void fragment() {
 	// Soft occlusion beneath the upper lid. The specular lobe follows the light.
 	ALBEDO = col * (1.0 - .38 * smoothstep(.25, .75, vD.y));
 	ROUGHNESS = mix(.16, .37, smoothstep(.95, 1.1, r));
-	SPECULAR = .82;
+	SPECULAR = .40;
 	METALLIC = 0.0;
 }
