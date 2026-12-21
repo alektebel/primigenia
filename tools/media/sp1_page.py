@@ -15,7 +15,10 @@ VALLEY = {"old": REPO / "build/parts-review/_valley-old", "new": REPO / "build/p
 
 # one honest line per species (written after looking at the media)
 LINES = {
-    "rondo": "", "zanco": "", "espinodo": "", "garfio": "",
+    "rondo": "Una bola verde con cara de hipopótamo y patas cortas: de lado y de lejos ya no se parece al animal de antes. Mal: a 11,8 m casi no tiene rasgos y al andar los muslos asoman como placas planas bajo la barriga.",
+    "zanco": "El único bípedo y lo más alto del valle: anda como un ave y se equilibra. Mal: el paso es corto y algo rígido, el abanico de la cola se ve arrugado y el pico, ya ajustado a la cabeza, queda pequeño.",
+    "espinodo": "Ancho y plano, con pinzas pequeñas al frente y un fleco de púas por los lados: desde arriba es una estrella. Mal: de lado es una cuña baja y las púas casi no se ven, y desde arriba las más largas parecen patas.",
+    "garfio": "Joroba alta y cabeza baja, pero al andar parece una bestia agachada de patas largas, no una hiena. Mal: la cola tuvo que subir para pasar la prueba de acciones, así que la pendiente hacia la grupa quedó corta, y la melena es solo un fleco.",
 }
 TITLES = {"rondo": "Rondo", "zanco": "Zanco", "espinodo": "Espinodo", "garfio": "Garfio"}
 SCENE = {"rondo": "herd", "zanco": "zanco", "espinodo": "raid", "garfio": "garfio"}
