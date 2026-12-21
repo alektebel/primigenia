@@ -188,6 +188,7 @@ static func _profile_loco_apply(creature, pose: Dictionary, desc: Dictionary, gr
 		var up: float = SOLE * l.width * unit
 		l.foot_target = (pose.feet[j] as Vector3) - Vector3.UP * up
 		l.floor_y = floor_y
+		l.swinging = not contact
 		if contact:
 			l.foot_pitch = pose.foot_pitch[j]             # heel raised = toe down = +X rotation
 			l.foot_tilt = pose.foot_slope[j] if pose.has("foot_slope") else Vector2.ZERO
@@ -297,7 +298,7 @@ static func _pose_bones(sk, nb: int, yaw_abs: PackedFloat32Array, pit_abs: Packe
 		if root_b != null and b >= int(root_b):
 			gpose[b] = (gpose[par] as Quaternion) * q if gpose.has(par) else q
 
-const HEAD_CLEAR := 0.01            # m: the head (ball of each neck bone, extreme points of the mouth) stays this high over the ground in an action
+const HEAD_CLEAR := -0.03          # m: the lowest point of a neck bone's skin or of the mouth may be this far under the ground before the neck is lifted (the points are an estimate: the skin blends two bones, the estimate was up to 4 cm low)
 const HEAD_CLEAR_MAX := 0.9         # rad: the most extra pitch the ground rule adds to one joint
 
 ## COLL-1: the real skeleton is posed (loco carriage + action deltas); if a neck bone or the mouth dips under the ground, pitch the joints before it up,
@@ -320,13 +321,15 @@ static func _head_clear(creature, sk, nb: int, yaw_abs: PackedFloat32Array, pit_
 		var worst := 0.0
 		var wi := -1
 		var wpos := Vector3.ZERO
-		for k in chain.size():
+		for k in range(1, chain.size()):
 			var b: int = chain[k]
 			var T: Transform3D = base * (sk.get_bone_global_pose(b) as Transform3D)
-			var low: float = T.origin.y - float(creature.rad[creature.bone_ring[b]]) * unit
+			var low := 1e9
 			if reach.has(b):
 				for q in (reach[b] as PackedVector3Array):
 					low = minf(low, (T * (q * unit)).y)
+			else:
+				low = T.origin.y - 0.9 * float(creature.rad[creature.bone_ring[b]]) * unit
 			var need: float = ground_y + HEAD_CLEAR - low
 			if need > worst:
 				worst = need
@@ -336,7 +339,7 @@ static func _head_clear(creature, sk, nb: int, yaw_abs: PackedFloat32Array, pit_
 			break
 		var left := worst
 		var tip: Vector3 = wpos
-		for kk in range(wi, -1, -1):
+		for kk in range(wi - 1, -1, -1):
 			var jb: int = chain[kk]
 			var jo: Vector3 = (base * (sk.get_bone_global_pose(jb) as Transform3D)).origin
 			var lever := maxf(jo.distance_to(tip), 0.05)

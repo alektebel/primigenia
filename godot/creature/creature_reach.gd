@@ -43,5 +43,44 @@ static func points(c) -> Dictionary:
 			if best[k] > -1e8:
 				list.append(pts[k])
 		out[bb] = list
+	# the body skin: the extreme points of the vertices each bone carries alone (weight >= 0.8: the rings on the bone; the rings between two bones blend them) (a ring's circle is not the skin: a tilted neck, a flat belly)
+	if c.get("_body_geo") != null and c.get("_body_bones") != null and c.skeleton != null:
+		var geo = c._body_geo
+		var bones: PackedInt32Array = c._body_bones
+		var wts: PackedFloat32Array = c._body_weights
+		var nvert: int = mini(geo.pos.size(), bones.size() / 4)
+		var inv := []
+		for b in c.skeleton.get_bone_count():
+			inv.append((c.skeleton.get_bone_global_rest(b) as Transform3D).affine_inverse())
+		var sbest := {}
+		var spts := {}
+		for v in nvert:
+			for k in 2:
+				var b: int = bones[v * 4 + k]
+				if wts[v * 4 + k] < 0.8:
+					continue
+				var q: Vector3 = (inv[b] as Transform3D) * (geo.pos[v] as Vector3)
+				if not sbest.has(b):
+					var bl := PackedFloat32Array()
+					bl.resize(dirs.size())
+					bl.fill(-1e9)
+					sbest[b] = bl
+					var pl := PackedVector3Array()
+					pl.resize(dirs.size())
+					spts[b] = pl
+				var bl: PackedFloat32Array = sbest[b]
+				var pl: PackedVector3Array = spts[b]
+				for d in dirs.size():
+					var dd := q.dot(dirs[d])
+					if dd > bl[d]:
+						bl[d] = dd
+						pl[d] = q
+		for b in sbest:
+			var list: PackedVector3Array = out.get(b, PackedVector3Array())
+			var bl2: PackedFloat32Array = sbest[b]
+			for d in dirs.size():
+				if bl2[d] > -1e8:
+					list.append((spts[b] as PackedVector3Array)[d])
+			out[b] = list
 	c.set_meta(META, out)
 	return out

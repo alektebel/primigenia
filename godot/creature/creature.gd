@@ -1216,7 +1216,17 @@ func pose_legs_rest() -> void:
 
 ## Solves every leg towards its foot_target (see CreatureLegChain).
 func solve_legs() -> void:
+	# COLL-1: the body's capsule chain for the knees (CreatureLegChain._lift_knee), once per frame
+	var pts := PackedVector3Array()
+	var rads := PackedFloat32Array()
+	if skeleton != null and not legs.is_empty():
+		for b in skeleton.get_bone_count():
+			pts.append((skeleton.get_bone_global_pose(b) as Transform3D).origin + Vector3(0, ground_offset, 0))
+			rads.append(float(rad[bone_ring[b]]))
 	for l in legs:
+		l.body_pts = pts
+		l.body_rad = rads
+		l.peers = legs
 		l.solve()
 
 

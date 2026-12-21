@@ -41,11 +41,13 @@ var rest_low := PackedFloat32Array()     # per bone: clearance of the rest pose 
 
 ## Height of the lowest point of bone b (its ball, and the mouth part on it) for the bone's frame `t` (world or creature space, y up).
 func low_of(b: int, t: Transform3D) -> float:
-	var lo := t.origin.y - radius[b]
-	if reach_pts.has(b):
+	var tz := t.basis.z.normalized()       # the ring is a circle square to the spine: its lowest point is r * cos(tilt) under the centre
+	if reach_pts.has(b):       # the extreme points of the skin the bone carries (and of the mouth part on it)
+		var lo := 1e9
 		for q in (reach_pts[b] as PackedVector3Array):
 			lo = minf(lo, (t * q).y)
-	return lo
+		return lo
+	return t.origin.y - radius[b] * sqrt(maxf(0.0, 1.0 - tz.y * tz.y))
 
 static func from_rig(c, desc: Dictionary, morph = null) -> RefCounted:
 	var m: RefCounted = load("res://actions/action_body_map.gd").new()

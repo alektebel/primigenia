@@ -111,6 +111,8 @@ func solve_local(sole: Vector3, yaw_local := 0.0, pitch := 0.0, body_basis := Ba
 	# the foot is now laid on the ground, not on the body, so the two must agree or the planted sole slides as the body rocks)
 	var up_local := body_basis.inverse() * Vector3(0, 1, 0) if body_basis != Basis() else Vector3(0, 1, 0)
 	var a_pt := sole + up_local * (width * .6)
+	if not body_pts.is_empty():
+		a_pt = _ankle_out(a_pt, yaw_local + side * toe_out, pitch, body_basis)
 	var dv := a_pt - hip
 	var d := dv.length()
 	dv = dv / d if d > 1e-6 else DOWN
@@ -127,8 +129,8 @@ func solve_local(sole: Vector3, yaw_local := 0.0, pitch := 0.0, body_basis := Ba
 		pl = Vector3(0, 0, 1)
 	pl = pl.normalized()
 	knee = hip + dv * x + pl * h
-	if floor_y > -1e8 and h > 1e-4 and creature.is_inside_tree():
-		knee = _lift_knee(hip + dv * x, dv, pl, h)
+	if h > 1e-4 and ((floor_y > -1e8 and creature.is_inside_tree()) or not body_pts.is_empty()):
+		knee = _lift_knee(hip + dv * x, dv, pl, h, hip + dv * d)
 	ankle = hip + dv * d
 	_apply(yaw_local, pitch, extension, body_basis)
 	return d / (la + lb)
@@ -157,34 +159,145 @@ func thigh_radius() -> float:
 		_thigh_r = r
 	return _thigh_r
 
-const KNEE_TURN_MAX := 1.4       ## rad: the most the knee swings about the hip-ankle line to clear the ground (past it the leg would bend the wrong way)
+const ANKLE_BODY := 0.9          ## share of the segment girth the ankle keeps outside the body's capsule chain
+const ANKLE_SLACK := 0.02        ## m the ankle may be short of clear before it is moved sideways
 
-## COLL-1: the knee is free to turn about the hip-ankle line (two-bone IK has that one degree of freedom). When the pole puts it below the
-## floor (a pitched or rolled body: pounce, bite, death) turn it the shortest way that clears the floor, never more than KNEE_TURN_MAX.
+## COLL-1: a foot target (a swing foot tucked high in a gallop, a turn that crosses the legs) that falls inside the body is moved sideways, out of the
+## capsule chain, along the body's lateral axis (creature space). Visual only: the gait and the root motion are the controller's.
+func _ankle_out(p: Vector3, yaw: float, pitch: float, body_basis: Basis) -> Vector3:
+	var need := ANKLE_BODY * width
+	var fb := Basis(Vector3(0, 1, 0), yaw) * Basis(Vector3(1, 0, 0), pitch - atan(foot_tilt.x)) * Basis(Vector3(0, 0, 1), atan(foot_tilt.y))
+	if body_basis != Basis():       # as _apply: the foot lies on the ground, the body's own rotation is taken out
+		var yaw_c := atan2(body_basis.z.x, body_basis.z.z)
+		fb = body_basis.inverse() * Basis(Vector3(0, 1, 0), yaw_c + yaw) * (Basis(Vector3(1, 0, 0), pitch - atan(foot_tilt.x)) * Basis(Vector3(0, 0, 1), atan(foot_tilt.y)))
+	var toe := fb * Vector3(0.0, 0.0, foot_length())
+	# a foot target that crossed the midline (a turn in place, legs crossing under the belly) goes back to this leg's own side
+	var own := float(side)
+	if p.x * own < 0.6 * absf(hip.x):
+		p.x = own * 0.6 * absf(hip.x)
+	if swinging:
+		p = _clear_of_peers(p, toe)
+	var dist := minf(body_clearance(p), body_clearance(p + toe))
+	if dist >= need - ANKLE_SLACK:
+		return p
+	var dir := Vector3(own, 0.0, 0.0)
+	for _i in 6:
+		p += dir * (need - dist + 0.005)
+		dist = minf(body_clearance(p), body_clearance(p + toe))
+		if dist >= need:
+			break
+	return p
+
+var _foot_len := -1.0
+
+## Reach of the foot mesh from the ankle along the ground (creature space, measured once on the built meshes).
+func foot_length() -> float:
+	if _foot_len >= 0.0:
+		return _foot_len
+	_foot_len = 1.5 * width
+	if foot == null or not foot.is_inside_tree():
+		return _foot_len
+	var r := 0.0
+	for mi in foot.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null:
+			continue
+		var xf: Transform3D = foot.global_transform.affine_inverse() * m.global_transform
+		for si in m.mesh.get_surface_count():
+			for v in (m.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+				var q := xf * v
+				r = maxf(r, maxf(q.z, 0.0))
+	if r > 0.0:
+		_foot_len = r
+	return _foot_len
+
+const PEER_GAP := 0.9            ## share of the two segment girths two legs keep between their foot, shin and ankle lines
+
+## COLL-1: a swinging foot that would pass through another leg of its own side (fore and hind feet in a gallop, crossing legs in a turn) is moved
+## outward, away from the body, until the two keep PEER_GAP of their girths. The other leg is where it was solved last (this frame or the one before).
+func _clear_of_peers(p: Vector3, toe: Vector3) -> Vector3:
+	var own := float(side)
+	for _i in 3:
+		var worst := 0.0
+		for o in peers:
+			if o == self or int(o.side) != side:
+				continue
+			var gap: float = PEER_GAP * (width + float(o.width))
+			# the foot (ankle to toe tip) against the other leg's shin and foot (knee to ankle, ankle to its toe)
+			var d := minf(_seg_dist(p, p + toe, o.knee, o.ankle), _seg_dist(p, p + toe, o.ankle, o.foot_tip()))
+			worst = maxf(worst, gap - d)
+		if worst <= 0.0:
+			break
+		p.x += own * (worst + 0.005)
+	return p
+
+## Tip of the foot as last placed (creature space).
+func foot_tip() -> Vector3:
+	return ankle + foot.transform.basis * Vector3(0.0, 0.0, foot_length())
+
+static func _seg_dist(a0: Vector3, a1: Vector3, b0: Vector3, b1: Vector3) -> float:
+	# distance between two segments (sampled: five points on each, enough for girth-scale gaps)
+	var best := 1e9
+	for i in 5:
+		var pa := a0.lerp(a1, i / 4.0)
+		var ab := b1 - b0
+		var t := clampf((pa - b0).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
+		best = minf(best, (pa - (b0 + ab * t)).length())
+	return best
+
+const KNEE_TURN_MAX := 1.4       ## rad: the most the knee swings about the hip-ankle line to clear the ground or the body (past it the leg would bend the wrong way)
+const KNEE_STEP := 0.2           ## rad between the knee positions tried
+const KNEE_SLACK := 0.02         ## m the pole position may be short of clear before the knee is moved (the rest pose stays as authored)
+const KNEE_BODY := 0.8           ## share of the segment girth the knee (and mid-shin) keeps outside the body's capsule chain
+
+## Capsule chain of the body in creature space (bone heads and their ring radii), written by Creature.solve_legs once per frame for every leg.
+var swinging := false         ## set by the locomotion adapter: this foot is in the air
+var peers: Array = []         ## the other legs of the creature (set by Creature.solve_legs)
+var body_pts := PackedVector3Array()
+var body_rad := PackedFloat32Array()
+
+## Distance from `p` (creature space) to the body capsule chain minus the local radius: negative = inside the body.
+func body_clearance(p: Vector3) -> float:
+	var best := 1e9
+	for k in body_pts.size() - 1:
+		var a := body_pts[k]
+		var e := body_pts[k + 1]
+		var ab := e - a
+		var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
+		best = minf(best, (p - (a + ab * t)).length() - lerpf(body_rad[k], body_rad[k + 1], t))
+	return best
+
+## COLL-1: the knee is free to turn about the hip-ankle line (two-bone IK has that one degree of freedom). The pole puts it where a leg normally
+## bends, but a pitched or rolled body (pounce, bite, death) or a tucked swing leg (gallop) can put it under the floor or inside the body:
+## then take the position nearest the pole that clears both, never turning more than KNEE_TURN_MAX; if none does, the one that clears most.
 ## `centre` is the point of the hip-ankle line the knee circle is centred on, `pl` the pole (unit, perpendicular to `dv`), `h` the circle radius.
-func _lift_knee(centre: Vector3, dv: Vector3, pl: Vector3, h: float) -> Vector3:
+func _lift_knee(centre: Vector3, dv: Vector3, pl: Vector3, h: float, ankle_pt: Vector3) -> Vector3:
 	var g := creature.global_transform
+	var use_floor := floor_y > -1e8 and creature.is_inside_tree()
 	var need := floor_y + KNEE_CLEAR * width
-	var qa := g.basis * pl
-	var qb := g.basis * dv.cross(pl)
-	var y_c := (g * centre).y
-	var amp := sqrt(qa.y * qa.y + qb.y * qb.y) * h
-	if y_c + qa.y * h >= need:
-		return centre + pl * h
-	if amp < 1e-5:
-		return centre + pl * h
-	var phi0 := atan2(qb.y, qa.y)
-	var m := (need - y_c) / amp
-	var phi := phi0
-	if m < 1.0:
-		var dl := acos(clampf(m, -1.0, 1.0))
-		var c1 := wrapf(phi0 - dl, -PI, PI)
-		var c2 := wrapf(phi0 + dl, -PI, PI)
-		phi = c1 if absf(c1) < absf(c2) else c2
-	phi = clampf(phi, -KNEE_TURN_MAX, KNEE_TURN_MAX)
-	var rot := Basis(dv, phi)
-	return centre + (rot * pl) * h
-
+	var body_need := KNEE_BODY * width
+	var best := centre + pl * h
+	var best_score := -1e9
+	var tried := [0.0]
+	var n := int(KNEE_TURN_MAX / KNEE_STEP)
+	for k in range(1, n + 1):
+		tried.append(k * KNEE_STEP)
+		tried.append(-k * KNEE_STEP)
+	for phi in tried:
+		var kn: Vector3 = centre + (Basis(dv, phi) * pl) * h
+		var sc := 1e9
+		if use_floor:
+			sc = minf(sc, (g * kn).y - need)
+		if not body_pts.is_empty():
+			sc = minf(sc, body_clearance(kn) - body_need)
+			sc = minf(sc, body_clearance(0.5 * (kn + ankle_pt)) - body_need)
+			sc = minf(sc, body_clearance(0.75 * kn + 0.25 * ankle_pt) - body_need)
+		if sc >= (-KNEE_SLACK if phi == 0.0 else 0.0):
+			return kn
+		if sc > best_score:
+			best_score = sc
+			best = kn
+	return best
 
 func _apply(yaw_local: float, pitch: float, extension: float, body_basis := Basis()) -> void:
 	_update_flex()
