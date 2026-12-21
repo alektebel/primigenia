@@ -5,6 +5,7 @@ Decision A246. Branch `art/parts-all` (worktree `cpore-wt/parts-all`), from main
 ## Handoff
 - Done: merged `origin/art/parts-exemplars` and `origin/art/parts-valley-ab`; integration fixes; `leg_sprinter` redesigned (3 forms); evidence; Blender review file; suites; costs.
 - Review file (local, git-ignored): `/home/diego/Desarrollo/cpore-wt/parts-all/build/parts-review/all.blend`. Open it in Blender yourself; I did not open it on a display. Collection "PARTS" is a 12 x 4 grid (old, A, B, C, each labelled, solid vertex-colour shading, camera framed on the grid). Collection "SPECIES" (before and after, 10 bodies, exported from the game's generated meshes, to the right of the grid, outside the camera frame) is in the same file. Rebuild: `tools/blender-mcp/parts_all.py` (header lists the Godot exports it needs).
+- Round 3 (below, last section) done: review page `build/parts-review/criaturas/index.html`; nothing running.
 - Round 2 (below) done; nothing running. Temporary worktrees to remove with `git worktree remove --force`: `cpore-wt/parts-all-base`, `cpore-wt/turn-base` (main tip 7a6be86b, "before" shots, baselines, each has a copy of godot/bin and godot/.godot) and `cpore-wt/prop-base` (this branch before the proportion heuristic). The turntable page `build/parts-review/turntables/index.html` has the new sections "Especies con la boca nueva" and "Proporciones".
 - `Exemplars.NEW_MOUTH` is still `false`: the game draws the old mouth. Flip that ONE constant (`godot/creature/exemplars.gd` line 6) for the planner's test build; see Round 2 for what to expect (one editor-test failure).
 
@@ -186,3 +187,162 @@ Main's first-quest value re-measured on main's tip in `cpore-wt/turn-base`: tick
 - The `jaw_nipper` seam on the thickest body keeps a soft shading gradient at the join (see above).
 - Proportion heuristic: starting values judged by eye on 13 creatures at one camera; no player-edited bodies other than the five starter bodies, no extreme sizes.
 - Starters a-d have no `fauces`, so their mouth look is untouched; the old (switch-off) mouth was not rescaled.
+
+
+## Round 3 (owner 2026-12-21: "show me each creature separated... new craniums... size heuristics to each body part")
+### Part 1: size heuristic for every other family (`part_proportions.gd`, look only)
+Method as round 2: measured first (`creature/tools/proportions_all.gd`, csv `docs/evidence/parts-all/proportions/ratios-r3-before.csv` / `-after.csv`; the "before" is the same build with `PartProportions.ROUND3 = false`). Columns: the part's extent in its own frame (x, y across; z out of the skin or along the tail) over D (2 x ring radius at the attach point) and over B (body's widest diameter); legs: width over torso diameter, foot length and width over leg width; spiny parts: distance to the nearest part of the same type over the part's width.
+Rules (all named constants marked as starting values with the animal they come from, in the file):
+- `FIT` table: oreja (length .5-2.4 D: fennec / rabbit ear about 2 head widths), tallo and eye_stalk (length .6-2.5 D, eye_stalk width .2-.55 D: snail optic tentacle), antena, aleta (tail fan up to 1.0 B: tuna), cresta (up to .85 B), pua / placa / espinas_dorsales (height .1-.7 B and the width limited to 1.25 x the spacing to the nearest of its type: `PACK`), tail_spike (length 1-3 D, width .8-2.4 D), tail_hammer (length 2-4 D, width 1.5-3.2 D: ankylosaur club about 3 x the tail beside it), tail_paddle, arms, lure, glands, wings and sails (span over body length .5-2.6), a catch-all of nothing else. A part outside its range is scaled uniformly (spines: only across, the height stays) about its mount point; `Exemplars.SPECIES_LOOK` multipliers act inside, so the final size is always inside the range. Applied in `Creature._build_parts` after the part is built (measured on its meshes), only at joints level > 0 and not for radial bodies (their spines were already inside the range).
+- Legs: width clamped to .12-.30 of the torso diameter at the hip (`LEG_W_OVER_TORSO`); foot scale = (S / (6 w))^.3 clamped .9-1.25, S = cube root of the body volume per leg (`foot_scale`), applied to the foot's children. Foot length over leg width went from a constant 4.1 (pata) to 3.7-4.6.
+- Stalk eyes (Zanco `tallo`): ball radius from the head like any eye x 2.4 (`STALK_EYE_MULT`), stalk thinner than the ball. Before: ball diameter 1.56 x the head's.
+- The sim reads none of it: first-quest hash unchanged.
+What changed (side +1 only, before -> after; the full csv has every row):
+| creature | part | what | before | after |
+|---|---|---|---|---|
+| rondo | pata t0.30 | foot length / leg width | 4.59 | 4.51 |
+| rondo | pata t0.68 | foot length / leg width | 4.59 | 4.62 |
+| zanco | tallo t0.93 | across x / ring diameter | 1.56 | 0.76 |
+| zanco | tallo t0.93 | across y / ring diameter | 2.16 | 1.39 |
+| zanco | tallo t0.93 | height-length / ring diameter | 3.33 | 2.50 |
+| zanco | tallo t0.93 | height-length / body diameter | 1.11 | 0.83 |
+| zanco | oreja t0.88 | across x / ring diameter | 0.39 | 0.35 |
+| zanco | oreja t0.88 | across y / ring diameter | 1.46 | 1.32 |
+| zanco | oreja t0.88 | height-length / ring diameter | 2.64 | 2.40 |
+| zanco | oreja t0.88 | height-length / body diameter | 0.82 | 0.74 |
+| zanco | zanca t0.30 | foot length / leg width | 5.20 | 5.51 |
+| zanco | zanca t0.62 | foot length / leg width | 5.20 | 5.62 |
+| espinodo | pua t0.35 | across x / ring diameter | 0.44 | 0.33 |
+| espinodo | pua t0.35 | across y / ring diameter | 0.60 | 0.45 |
+| espinodo | pua t0.35 | spacing / base width | 0.60 | 0.80 |
+| espinodo | pua t0.50 | across x / ring diameter | 0.44 | 0.30 |
+| espinodo | pua t0.50 | across y / ring diameter | 0.55 | 0.37 |
+| espinodo | pua t0.50 | spacing / base width | 0.54 | 0.80 |
+| espinodo | pua t0.65 | across x / ring diameter | 0.44 | 0.33 |
+| espinodo | pua t0.65 | across y / ring diameter | 0.56 | 0.41 |
+| espinodo | pua t0.65 | spacing / base width | 0.59 | 0.80 |
+| espinodo | pua t0.42 | across x / ring diameter | 0.49 | 0.39 |
+| espinodo | pua t0.42 | across y / ring diameter | 0.58 | 0.46 |
+| espinodo | pua t0.42 | spacing / base width | 0.64 | 0.80 |
+| espinodo | pua t0.72 | across x / ring diameter | 0.44 | 0.40 |
+| espinodo | pua t0.72 | across y / ring diameter | 0.55 | 0.50 |
+| espinodo | pua t0.72 | spacing / base width | 0.73 | 0.80 |
+| espinodo | tail_hammer t0.05 | across x / ring diameter | 3.86 | 3.20 |
+| espinodo | tail_hammer t0.05 | across y / ring diameter | 2.39 | 1.99 |
+| espinodo | tail_hammer t0.05 | height-length / ring diameter | 4.70 | 3.90 |
+| espinodo | tail_hammer t0.05 | height-length / body diameter | 0.94 | 0.78 |
+| espinodo | pua t0.30 | across x / ring diameter | 0.40 | 0.38 |
+| espinodo | pua t0.30 | across y / ring diameter | 0.55 | 0.53 |
+| espinodo | pua t0.30 | spacing / base width | 0.77 | 0.80 |
+| espinodo | pua t0.58 | across x / ring diameter | 0.38 | 0.32 |
+| espinodo | pua t0.58 | across y / ring diameter | 0.45 | 0.37 |
+| espinodo | pua t0.58 | spacing / base width | 0.67 | 0.80 |
+| espinodo | pata t0.30 | foot length / leg width | 4.12 | 4.09 |
+| espinodo | pata t0.70 | foot length / leg width | 4.12 | 4.19 |
+| garfio | cresta t0.86 | across x / ring diameter | 0.61 | 0.50 |
+| garfio | cresta t0.86 | across y / ring diameter | 2.11 | 1.71 |
+| garfio | cresta t0.86 | height-length / ring diameter | 2.27 | 1.84 |
+| garfio | cresta t0.86 | height-length / body diameter | 1.05 | 0.85 |
+| garfio | pata t0.42 | foot length / leg width | 4.34 | 4.11 |
+| garfio | pata t0.24 | foot length / leg width | 4.34 | 4.23 |
+| acechalunas | oreja t0.80 | across x / ring diameter | 0.47 | 0.35 |
+| acechalunas | oreja t0.80 | across y / ring diameter | 1.75 | 1.32 |
+| acechalunas | oreja t0.80 | height-length / ring diameter | 3.18 | 2.40 |
+| acechalunas | oreja t0.80 | height-length / body diameter | 1.72 | 1.30 |
+| acechalunas | cresta t0.48 | across x / ring diameter | 0.22 | 0.21 |
+| acechalunas | cresta t0.48 | across y / ring diameter | 0.79 | 0.75 |
+| acechalunas | cresta t0.48 | height-length / ring diameter | 0.89 | 0.84 |
+| acechalunas | cresta t0.48 | height-length / body diameter | 0.89 | 0.85 |
+| acechalunas | cresta t0.48 | spacing / base width | 1.33 | 1.39 |
+| acechalunas | lure_lantern t0.50 | across x / ring diameter | 0.33 | 0.32 |
+| acechalunas | lure_lantern t0.50 | across y / ring diameter | 0.75 | 0.73 |
+| acechalunas | lure_lantern t0.50 | height-length / ring diameter | 0.92 | 0.90 |
+| acechalunas | lure_lantern t0.50 | height-length / body diameter | 0.92 | 0.90 |
+| acechalunas | tail_spike t0.04 | across x / ring diameter | 3.15 | 2.40 |
+| acechalunas | tail_spike t0.04 | across y / ring diameter | 1.62 | 1.23 |
+| acechalunas | tail_spike t0.04 | height-length / ring diameter | 3.13 | 2.38 |
+| acechalunas | tail_spike t0.04 | height-length / body diameter | 0.73 | 0.56 |
+| acechalunas | pata t0.30 | foot length / leg width | 4.14 | 4.21 |
+| acechalunas | pata t0.68 | foot length / leg width | 4.14 | 4.29 |
+| flyer | pata t0.44 | leg width / torso diameter | 0.44 | 0.30 |
+| flyer | pata t0.44 | foot length / leg width | 4.12 | 3.71 |
+| flyer | pata t0.70 | leg width / torso diameter | 0.48 | 0.30 |
+| flyer | pata t0.70 | foot length / leg width | 4.12 | 3.90 |
+| babosa | eye_stalk t0.92 | across x / ring diameter | 0.80 | 0.43 |
+| babosa | eye_stalk t0.92 | across y / ring diameter | 1.02 | 0.55 |
+| babosa | eye_stalk t0.92 | height-length / ring diameter | 1.91 | 1.03 |
+| babosa | eye_stalk t0.92 | height-length / body diameter | 1.00 | 0.54 |
+| babosa | pata t0.30 | foot length / leg width | 4.11 | 3.90 |
+| merodeador | pua t0.58 | across y / ring diameter | 0.44 | 0.43 |
+| merodeador | pua t0.58 | spacing / base width | 0.79 | 0.80 |
+| merodeador | pata t0.44 | foot length / leg width | 4.36 | 4.45 |
+| merodeador | pata t0.70 | foot length / leg width | 4.36 | 4.64 |
+| hatchling | pata t0.44 | foot length / leg width | 4.13 | 3.93 |
+| starter_a_grazer | pezuna t0.36 | leg width / torso diameter | 0.34 | 0.30 |
+| starter_a_grazer | pezuna t0.36 | foot length / leg width | 2.10 | 1.89 |
+| starter_a_grazer | pezuna t0.68 | leg width / torso diameter | 0.32 | 0.30 |
+| starter_b_runner | zanca t0.36 | foot length / leg width | 5.20 | 4.95 |
+| starter_c_sprawler | pata t0.38 | foot length / leg width | 4.58 | 4.18 |
+| starter_c_sprawler | pata t0.70 | foot length / leg width | 4.58 | 4.20 |
+| starter_d_knuckle | pata t0.30 | leg width / torso diameter | 0.33 | 0.30 |
+| starter_d_knuckle | pata t0.30 | foot length / leg width | 4.12 | 3.79 |
+| starter_d_knuckle | pata t0.66 | foot length / leg width | 4.12 | 3.71 |
+| starter_e_first | pata t0.36 | foot length / leg width | 4.11 | 3.92 |
+
+No change (inside the ranges already): Rondo and Garfio spines/plates/arms, Merodeador, hatchling, every starter except the two leg widths and the feet, Brújula, Corona.
+
+### Part 2: the creature review page
+`build/parts-review/criaturas/index.html` (git-ignored with the videos; open the file yourself, I opened nothing on a screen). Rendered with `python3 tools/media/criaturas.py run` (resumable; `page` rebuilds only the page), by `godot/devtools/tools/criaturas.gd` on the game's preview stage, software GL, `Exemplars.NEW_MOUTH = true` set by the tool (the committed constant stays false). Per creature: one video 1920x1080, H.264 yuv420p, 30 fps, no audio, 6.7-9.1 MB: giro completo 8 s, caminando 4 s (loco controller at Froude .22, side view, camera follows, ground stripes), cabeza 6 s (3 s closed, 3 s open, one turn each), and for the nine two-version creatures all three for each version plus a 5 s "como está | con cráneo" head pass. Contact sheet per creature (front, side, three-quarter, top, head closed and open; copies in `docs/evidence/parts-all/criaturas/`).
+"Con cráneo" is a preview override in the tool only: the creature's mouth part (pico / romo / jaw_nipper) is replaced by a `fauces` with the named look; Babosa has no mouth part at all, so one is added at the head end. No genome or data file is touched.
+| creature | own mouth | "con cráneo" | why |
+|---|---|---|---|
+| Rondo | romo | bear | horse was tried and is too long (anteater); bear is broad and blunt |
+| Zanco | pico | horse | long thin head on a long neck |
+| Acechalunas | jaw_nipper | croc | ambusher; long flat jaws |
+| Babosa | none | rodent | small soft animal; barely visible, mouth under the body |
+| Cría | pico | rodent | small round head |
+| Inicial A | romo | horse | hoofed grazer |
+| Inicial B | pico | wolf | long-legged runner |
+| Inicial C | romo | croc | sprawler |
+| Inicial D | romo | bear | knuckle-walker |
+Carry `fauces` (one version, its game look): Espinodo boar, Garfio wolf, Merodeador cat, Inicial E starter. Brújula and Corona: radial, no head, one version; the "head" pass is a close-up of the centre disc and the walk is a slide (no steps).
+I looked at every contact sheet and at 12 frames of every video. One honest line each:
+- **1 Rondo**: Lee bien: cabeza ancha, ojos proporcionados, bulto de la nariz claro. Con cráneo de oso el hocico es romo y le queda; el de caballo le salía largo como un oso hormiguero. En la cabeza girando el borde derecho se corta un poco en el medio giro.
+- **2 Zanco**: Lee bien: patas finas y largas, ojos de tallo ahora pequeños (antes eran del tamaño de la cabeza; quizá demasiado pequeños ahora). Con cráneo de caballo la cabeza fina le sienta bien. Su pico original es un cono grande y oscuro.
+- **3 Espinodo**: Lee bien: púas más delgadas y sin cruzarse, maza de cola más estrecha. Las púas siguen muy apretadas desde arriba. Cráneo de jabalí con colmillos: encaja. En el giro de cabeza el hocico a veces sale por el borde del encuadre.
+- **4 Garfio**: Lee bien: cresta más baja (ya no pasa el grosor del cuerpo), hocico de lobo largo y con dientes. De frente el cuello y la cabeza quedan muy altos y finos. Al abrir la boca se ve el cráneo entero.
+- **5 Acechalunas**: Las orejas siguen siendo enormes (bajan a 1,3 veces el grosor del cuerpo, es su rasgo). Cráneo de cocodrilo: largo y plano, le va a un emboscador pero queda más largo que la cabeza. La linterna es un disco blanco plano, sin brillo suave.
+- **6 Babosa**: Ojos de tallo más pequeños y con sentido. Las antenas acaban en dos bolas blancas planas y grandes (material de brillo sin halo), no tocadas. Con cráneo de roedor casi no se ve: la boca queda bajo el cuerpo, tapada por las antenas; no le sienta.
+- **7 Brújula**: Cuerpo radial sin cabeza: el cráneo nuevo no le llega y no hay marcha, solo se desliza. Lee bien: brazos, púas separadas por pares. Las púas del centro se amontonan un poco.
+- **8 Corona**: Cuerpo radial sin cabeza, una sola versión. Se ve bien desde arriba; de lado es plano y oscuro, las púas casi no se leen. No camina, se desliza.
+- **9 Merodeador**: Lee bien: hocico de gato corto y ancho con colmillos, cuernos grandes. El ojo queda algo tapado por el cuerno desde delante. Es el más grande (6,7 m) y en el vídeo de caminar se ve pequeño.
+- **10 Cría**: Su pico es un cono grande, casi del largo de la cabeza (cabeza redonda de cría): se lee como zanahoria. Con cráneo de roedor la cara se ve mejor pero los dientes naranjas quedan pequeños.
+- **11 Inicial A**: Pezuñas y patas finas, orejas y cuernecitos pequeños. Con cráneo de caballo el hocico es largo y la boca abre muy grande, un poco tapir. Al caminar el cuerpo se ve muy bajo y estirado (la marcha del bucle), no tocado.
+- **12 Inicial B**: Patas largas y cuello fino de ave: se lee ágil. Con cráneo de lobo la cara es más creíble que con el pico cónico, que es enorme frente a la cabeza.
+- **13 Inicial C**: Cuerpo segmentado con bandas fuertes, patas abiertas. Con cráneo de cocodrilo el hocico es larguísimo, más de un tercio del cuerpo; reptil sí, pero exagerado.
+- **14 Inicial D**: Brazos largos de nudillos, andar de gorila, bulto de nariz claro. Con cráneo de oso la cabeza se ensancha mucho (parece mandíbula de rana ancha); sirve pero grande.
+- **15 Inicial E**: El único inicial con boca de cráneo propia (inicial): hocico de perro suave, proporcionado a la cabeza. Sin partes extra: se lee simple y limpio.
+Fixed on the way: the head close-up framing (it used the head ring, which cut skulls), the head view of radial bodies, stalk eyes and eye_stalk size, the side-by-side head frame (wider). Not fixed (listed above): flat white glow bulbs (Babosa, Acechalunas), the pico of the hatchling and Inicial B, the loco walk of Inicial A, long croc / horse skulls on small heads.
+
+### Suites (round 3, software GL, headless, after the last code change; logs `build/suites-r3`)
+| suite | switch OFF (committed) |
+|---|---|
+| `godot-test` | 4848 checks, 0 failures |
+| `godot-studio-test` | 909 + 300 (editor pass), 0 failures (its first project, `godot/studio`, prints a parse error about `devtools/test_isolation.gd` and still reports 909 / 0, as before) |
+| `godot-nest-edit-test` | 20, 0 failures |
+| `godot-play-test` | 251, 0 failures |
+| `godot-first-quest-e2e` | tick 7398, hash 842cb0e89089d1c4, second run identical; equal to main's |
+No time-limit failure. `NEW_MOUTH` is false in the commit.
+
+### What I did not verify (round 3)
+- No GPU, no real game window; everything is software GL.
+- The new heuristic with the skull mouths ON was not run through the suites (they ran with the switch off, as asked).
+- Winged or sail parts (wing_*, frill_fan, tail_paddle, arm_smasher, fire_gland): rules written, no creature in the roster carries them (the flyer was measured, only its legs changed).
+- Ranges are starting values judged on 15 bodies; player-built bodies and extreme sizes were not tried. Spine spacing was judged by eye from the sheets, not by a mesh intersection test.
+- Walk videos: Inicial A's low posture comes from the loco controller, not from this change.
+
+### Handoff (round 3)
+- Done: heuristic for every family, 15 creature videos and sheets, page, notes, suites. Commit on `art/parts-all`, not merged, not pushed.
+- Page: `build/parts-review/criaturas/index.html`. Resume or redo: `python3 tools/media/criaturas.py run` (skips finished frames and videos; delete a creature's folder under `_frames/` to redo it), tools: `godot/devtools/tools/criaturas.gd`, `tools/media/criaturas.py`, `tools/media/ratio_table.py`.
+- Ratio tables: `godot --headless --path godot --script res://creature/tools/proportions_all.gd -- <csv> - [off]`.
+- Owner's next step: say "N: ..." per creature; likely edits: skull choice per creature (one line in the ROSTER of `criaturas.py`), range values in `part_proportions.gd`.

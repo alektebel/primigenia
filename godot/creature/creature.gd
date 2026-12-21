@@ -500,6 +500,18 @@ func _crowd(plist: Array, type: String, copies: int) -> int:
 	return n
 
 
+## Distance on the skin from part `pi` to the nearest other part of its type (not its own mirror), INF when alone. For the spacing rule of spines and plates.
+func _spacing(plist: Array, pi: int) -> float:
+	var p: Dictionary = plist[pi]
+	var here: Vector3 = anchor(float(p["t"]), float(p["ang"]))["p"]
+	var best := INF
+	for qi in plist.size():
+		if qi != pi and plist[qi]["type"] == p["type"]:
+			best = minf(best, here.distance_to(anchor(float(plist[qi]["t"]), float(plist[qi]["ang"]))["p"]))
+			best = minf(best, here.distance_to(anchor(float(plist[qi]["t"]), -float(plist[qi]["ang"]))["p"]))
+	return best
+
+
 func _build_parts() -> void:
 	var nodes: Array = genome["nodes"]
 	var max_r := 0.0
@@ -554,6 +566,11 @@ func _build_parts() -> void:
 			var g := maker.make(pp, o, mount_radius(p["t"]), ctx)
 			maker.crowd = 1
 			g.name = "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]
+			if CreatureJoints.level > 0 and radial == null:   # every other family stays inside its share of the girth it sits on (round 3, look only)
+				var fit_s: Vector3 = preload("res://creature/part_proportions.gd").fit(str(p["type"]), g, {"D": mount_radius(p["t"]) * 2.0, "B": max_r * 2.0,
+					"L": rest[0].distance_to(rest[NS - 1]), "spacing": _spacing(plist, pi)})
+				if fit_s != Vector3.ONE:
+					xf.basis = xf.basis * Basis.from_scale(fit_s)
 			g.transform = xf
 			if pi == _weld_part:
 				_weld_mouth(g, xf, bone_for_t(p["t"]))
@@ -882,6 +899,15 @@ func _fitted_pose(p: Dictionary, height: float, r: float) -> Dictionary:
 	return out
 
 
+## Cube root of the body volume each leg carries (metres), for the foot size (part_proportions.gd `foot_scale`). Look only.
+func _load_per_leg() -> float:
+	var max_r := 0.0
+	for n in genome["nodes"]:
+		max_r = maxf(max_r, float(n["r"]))
+	var vol: float = .785 * pow(max_r * 2.0, 2) * rest[0].distance_to(rest[NS - 1])
+	return pow(vol / maxf(float(bio.get("legs", 4)), 1.0), 1.0 / 3.0)
+
+
 func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	var m := maker.meta(p["type"])
 	var fitted: bool = m.get("fitted_leg", false)
@@ -894,6 +920,8 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	pose["k"] = pose["k"].duplicate()
 	pose["f"][1] = -(A["p"].y + ground_offset) + float(pose["w"]) * .6
 	pose["k"][1] = max(float(pose["k"][1]), float(pose["f"][1]) + .12)
+	if CreatureJoints.level > 0 and radial == null:   # leg thickness against the torso it hangs from (round 3, look only)
+		pose["w"] = preload("res://creature/part_proportions.gd").leg_width(float(pose["w"]), mount_radius(float(p["t"])) * 2.0)
 	var kv := Vector3(pose["k"][0], pose["k"][1], pose["k"][2])
 	var fv := Vector3(pose["f"][0], pose["f"][1], pose["f"][2])
 	var a: float = max(.12, kv.length())
@@ -904,7 +932,7 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	if fitted and sg < 0:
 		inward_local.x = -inward_local.x
 	var mode := float(bio["limbs"][pi]["mode"]) if bio.get("limbs", {}).has(pi) else 1.0
-	var segs := maker.make_leg(p["type"], pose, A["p"], a, b, inward_local if CreatureJoints.level > 0 else Vector3.ZERO, mode, clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0), _torso_radius_at(A) if radial == null else 0.0, CreatureParts.root_colour_gap(genome["skin"], clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0)))   # `today` = the old straight-up root
+	var segs := maker.make_leg(p["type"], pose, A["p"], a, b, inward_local if CreatureJoints.level > 0 else Vector3.ZERO, mode, clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0), _torso_radius_at(A) if radial == null else 0.0, CreatureParts.root_colour_gap(genome["skin"], clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0)), _load_per_leg())   # `today` = the old straight-up root
 	if CreatureJoints.level > 0 and radial == null and segs["ridge"]:
 		segs["grip"] = p.type in ["pata", "leg_sprinter"]
 		_add_haunch(A, float(segs["hip_r"]), segs, kd)
