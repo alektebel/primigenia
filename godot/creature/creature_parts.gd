@@ -952,11 +952,12 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		var runner := type == "zanca" and not ZancaLeg.legacy
 		var ug := _upper_limb(w, a, rj, inward, thigh, haunch, runner)
 		var lg := _lower_limb(w, b, rj) if not runner else null
-		var grip := type in ["pata", "leg_sprinter"]
+		var grip := type in ["pata", "leg_sprinter", "zanca"]   # resampled thigh, light knee balls
 		var low := grip and Exemplars.low_detail()
 		if grip:
 			ug = Exemplars.resample(ug, 7 if low else 11, 7 if low else 14)
-			lg = Exemplars.resample(lg, 4 if low else 7, 7 if low else 14)
+			if lg != null:
+				lg = Exemplars.resample(lg, 4 if low else 7, 7 if low else 14)
 		ug.skinify(o, .15)
 		if mode < 1.5 and not plain:
 			blend_root_shade(ug, a, w, hip_dd if haunch else lerpf(hip_dd, .15, .5), 1.5 if haunch else 1.0)
@@ -973,7 +974,7 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		Exemplars.new(self).grip(ft, w, o, 3, [.52, .68, .39][form], [1.6, 1.38, 1.85][form])
 	elif type == "zanca" and CreatureJoints.level > 0 and not ZancaLeg.legacy:
 		var zl = ZancaLeg.new(self)
-		zl.lower_leg(lo, w, b, knee_end_radius(w), o)
+		zl.lower_leg(lo, w, a, b, knee_end_radius(w), o)
 		var zf := ZancaLeg.form_of(p)
 		zl.build_foot(ft, w, o, zf, ZancaLeg.foot_fit(zf, w, load_s))
 		load_s = 0.0   # the foot is sized by its own contact-area rule

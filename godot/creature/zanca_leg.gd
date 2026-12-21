@@ -102,18 +102,24 @@ static func _scaled(rows: Array, k: float, w: float) -> Array:
 ## Radii of the lower leg in w along u (0 knee .. 1 fetlock): [u, half width, half depth]. Calf high, thin above the hock, lean cannon.
 const SHIN := [[0.0, .75, .75], [.08, .76, .8], [.2, .8, .86], [.32, .6, .6], [.44, .4, .4], [.5, .36, .38], [.545, .44, .46], [.6, .3, .32], [.72, .26, .3], [.86, .25, .29], [.96, .3, .34], [1.0, .33, .36]]
 const HOCK_U := .52
+const HEEL_SHARE_MIN := .3   ## the hock stands at least this share of the whole leg above the sole (ostrich ~.5, horse ~.4, cheetah ~.35), so a leg with a long thigh gets a long cannon
+
+## Where the hock sits along the lower tube (0 knee .. 1 fetlock).
+static func hock_u(w: float, a: float, b: float) -> float:
+	return clampf(1.0 - (HEEL_SHARE_MIN * (a + b) - .6 * w) / maxf(b, 1e-4), .26, HOCK_U)
 
 ## Axis of the lower leg in the mesh frame (knee at the origin, -Y down, +Z forward): knee -> hock (behind) -> fetlock (under the knee line).
-static func shin_axis(b: float, w: float, u: float) -> Vector3:
+static func shin_axis(b: float, w: float, u: float, uh := HOCK_U) -> Vector3:
 	var hb := .85 * w * clampf(b / (7.0 * w), .7, 1.25)
 	var z := 0.0
-	if u <= HOCK_U:
-		z = -hb * smoothstep(0.0, 1.0, u / HOCK_U)
+	if u <= uh:
+		z = -hb * smoothstep(0.0, 1.0, u / uh)
 	else:
-		z = -hb * (1.0 - smoothstep(0.0, 1.0, (u - HOCK_U) / (1.0 - HOCK_U)))
+		z = -hb * (1.0 - smoothstep(0.0, 1.0, (u - uh) / (1.0 - uh)))
 	return Vector3(0, -b * u, z)
 
-static func shin_radius(u: float) -> Vector2:
+static func shin_radius(u0: float, uh := HOCK_U) -> Vector2:
+	var u := u0 * HOCK_U / uh if u0 <= uh else HOCK_U + (u0 - uh) * (1.0 - HOCK_U) / (1.0 - uh)   # the profile is drawn for a hock at HOCK_U
 	for i in SHIN.size() - 1:
 		var a: Array = SHIN[i]
 		var c: Array = SHIN[i + 1]
@@ -122,7 +128,8 @@ static func shin_radius(u: float) -> Vector2:
 			return Vector2(lerpf(float(a[1]), float(c[1]), k), lerpf(float(a[2]), float(c[2]), k))
 	return Vector2(float(SHIN[-1][1]), float(SHIN[-1][2]))
 
-func lower_leg(lo: Node3D, w: float, b: float, rj: float, off: Vector3) -> void:
+func lower_leg(lo: Node3D, w: float, a: float, b: float, rj: float, off: Vector3) -> void:
+	var uh := hock_u(w, a, b)
 	var rings := 9 if low else 16
 	var sides := 7 if low else 12
 	var pts := []
@@ -131,32 +138,33 @@ func lower_leg(lo: Node3D, w: float, b: float, rj: float, off: Vector3) -> void:
 	var k_knee := rj / (w * float(SHIN[0][1]))
 	for i in rings:
 		var u := float(i) / (rings - 1)
-		var r := shin_radius(u)
+		var r := shin_radius(u, uh)
 		var f := lerpf(k_knee, 1.0, smoothstep(0.0, .2, u))
-		pts.append(shin_axis(b, w, u))
+		pts.append(shin_axis(b, w, u, uh))
 		rx.append(r.x * w * f)
 		rn.append(r.y * w * f)
 	piece(lo, "Shin", axis_tube(pts, rx, rn, sides, 2.2).skinify(off, .05), "skin")
 	# The heel: the calcaneus stands up and back from the hock; the Achilles tendon is a cord from the calf to it (same skin, it reads by form).
-	var hock := shin_axis(b, w, HOCK_U)
-	var hr := shin_radius(HOCK_U)
+	var hock := shin_axis(b, w, uh, uh)
+	var hr := shin_radius(uh, uh)
 	piece(lo, "Heel", ell(Vector3(.2, .48, .26) * w, hock + Vector3(0, .28 * w, -(hr.y + .02) * w), 7 if low else 10, 5 if low else 7).skinify(off, .05), "skin")
 	var ach := []
 	var ar := []
-	for u in [.16, .26, .36, .44, .5]:
-		var q := shin_radius(u)
-		ach.append(shin_axis(b, w, u) + Vector3(0, 0, -q.y * w * .82))
+	for k in [.3, .5, .7, .85, .96]:
+		var u: float = uh * k
+		var q := shin_radius(u, uh)
+		ach.append(shin_axis(b, w, u, uh) + Vector3(0, 0, -q.y * w * .82))
 		ar.append(.15 * w)
 	ach.append(hock + Vector3(0, .62 * w, -(hr.y + .0) * w))
 	ar.append(.14 * w)
 	piece(lo, "Achilles", axis_tube(ach, ar, ar, 5 if low else 7).skinify(off, .05), "skin")
 	if not low:   # scutes: a row of plates down the front of the cannon, the leg's tougher skin
 		var sc := CreatureGeo.new()
-		for i in 6:
-			var u := lerpf(.64, .94, float(i) / 5.0)
-			var r := shin_radius(u)
-			var c := shin_axis(b, w, u) + Vector3(0, 0, r.y * w * .93)
-			sc.append(ell(Vector3(r.x * .8, .115, .06) * w, c, 8, 4))
+		for i in 5:
+			var u := lerpf(uh + .1 * (1.0 - uh), .94, float(i) / 4.0)
+			var r := shin_radius(u, uh)
+			var c := shin_axis(b, w, u, uh) + Vector3(0, 0, r.y * w * .93)
+			sc.append(ell(Vector3(r.x * .8, .13, .06) * w, c, 6, 3))
 		piece(lo, "Scutes", sc.skinify(off, .05), "skin")
 
 # ---------------------------------------------------------------- feet

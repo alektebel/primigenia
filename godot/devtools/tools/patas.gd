@@ -94,6 +94,14 @@ func _build() -> void:
 	if c.has_method("pose_legs_rest"):
 		c.pose_legs_rest()
 
+## Like stage.orbit but without its 30 cm floor on the camera height (the feet are lower than that).
+func _low(target: Vector3, yaw: float, pitch: float, dist: float, fov := 30.0) -> void:
+	stage.camera.fov = fov
+	var aspect := float(size.x) / size.y
+	var d := dist * maxf(1.0, .9 / aspect)
+	var cp := cos(pitch)
+	stage.camera.look_at_from_position(Vector3(target.x + sin(yaw) * cp * d, target.y + sin(pitch) * d, target.z + cos(yaw) * cp * d), target)
+
 func _leg_len() -> float:
 	var l := 0.0
 	for g in c.legs:
@@ -252,7 +260,7 @@ func _walk(cam: String) -> void:
 				stage.orbit(Vector3(pos.x, maxf(height * .45, .15), pos.z), PI * .5, .1, dist, 30.0)
 			else:   # a low camera on the feet, from the side or from in front, riding with the body
 				var fl := _leg_len()
-				stage.orbit(Vector3(pos.x, fl * .22, pos.z), PI * .5 if cam == "side" else 0.0, .03, fl * (1.6 if cam == "side" else 1.9), 30.0)
+				_low(Vector3(pos.x, fl * .2, pos.z), PI * .5 if cam == "side" else 0.0, .03, fl * (1.5 if cam == "side" else 1.8), 30.0)
 			await _save("%04d" % f)
 
 ## Light stripes across the ground, so a walk in a plain field reads as moving.
@@ -287,9 +295,9 @@ func _stills() -> void:
 			feet = c.global_transform * (l.hip_local() + l.rest_foot * 1.0)
 			feet.y = fl * .17
 			break
-	stage.orbit(feet, PI * .25, .12, fl * 1.1, 30.0)
+	_low(feet, PI * .25, .12, fl * 1.1, 30.0)
 	await _save("low34")
-	stage.orbit(feet, PI * .5, -.02, fl * 1.1, 30.0)
+	_low(feet, PI * .5, -.02, fl * 1.1, 30.0)
 	await _save("foot_side")
 	var lg = null
 	for l in c.legs:
@@ -301,12 +309,19 @@ func _stills() -> void:
 	await _save("leg_side")
 	stage.orbit(mid, PI * .5 + .5, .1, fl * 1.5, 30.0)
 	await _save("leg_34")
-	stage.orbit(feet, 0.0, .03, fl * 1.5, 30.0)
+	_low(feet, 0.0, .03, fl * 1.5, 30.0)
 	await _save("foot_front")
-	stage.orbit(feet, PI * .25, 1.25, fl * .9, 30.0)
+	_low(feet, PI * .25, 1.25, fl * .9, 30.0)
 	await _save("foot_top")
-	stage.orbit(Vector3(feet.x, .02, feet.z), PI * .3, -.9, fl * 1.0, 30.0)
+	var grounds := []
+	for n in stage.world_root.get_children():
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh is PlaneMesh:
+			grounds.append(n)
+			n.visible = false
+	_low(Vector3(feet.x, .0, feet.z), PI * .3, -.75, fl * 1.0, 30.0)
 	await _save("under")
+	for n in grounds:
+		n.visible = true
 	stage.orbit(fr.mid, PI * .3, .2, fr.dist * 2.4, 30.0)
 	await _save("game")
 	# The leg alone, straight under the hip like at mid-stance: nothing else in the way.
