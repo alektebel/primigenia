@@ -2,9 +2,10 @@ extends RefCounted
 ## Editor-only coordinates. A fractional address i+u lives between controls i and i+1.
 ## ED-2 starting values, in genome units. Never serialized.
 const STEPS := 10
-const PITCH_RATIO := .35
-const MIN_PITCH := .045
-const MAX_PITCH := .22
+## SPINE-V: one fixed spacing between vertebra centres, in genome units, whatever the thickness
+## (owner 2026-12-21: scrolling changes body thickness, never the size of a vertebra). Starting value:
+## the starter's spine is about 1.4 units long, so .08 gives the starters 12 to 18 vertebrae; the long Merodeador (6.2) gets about 77.
+const PITCH := .08
 const FILL := .88
 const BLEND_LINKS := 6
 
@@ -13,8 +14,8 @@ var addresses := PackedFloat32Array()
 var lengths := PackedFloat32Array()
 var curve := PackedVector3Array()
 
-static func pitch(radius: float) -> float:
-	return clampf(radius * PITCH_RATIO, MIN_PITCH, MAX_PITCH)
+static func pitch(_radius := 0.0) -> float:
+	return PITCH
 
 static func position(n: Dictionary) -> Vector3:
 	return Vector3(0, n.y, n.z)
