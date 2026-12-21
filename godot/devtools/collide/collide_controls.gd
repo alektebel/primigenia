@@ -60,7 +60,7 @@ static func make(name: String) -> Dictionary:
 				for e in c.parts:
 					if e.type == "cuerno" and e.side > 0:
 						var n: Node3D = e.node
-						n.transform = Transform3D(n.transform.basis * Basis(Vector3.RIGHT, PI), n.transform.origin)}
+						n.transform = Transform3D(n.transform.basis * Basis(Vector3.RIGHT, PI) * Basis.from_scale(Vector3(.6, .6, .6)), n.transform.origin)}
 		"canine_long":
 			var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/merodeador.json"))
 			return {"genome": g, "look": "cat", "motions_only": ["static"], "post": func(c, _h):
