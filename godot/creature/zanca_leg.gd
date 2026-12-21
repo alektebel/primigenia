@@ -100,7 +100,7 @@ static func _scaled(rows: Array, k: float, w: float) -> Array:
 # ---------------------------------------------------------------- the leg above the foot
 
 ## Radii of the lower leg in w along u (0 knee .. 1 fetlock): [u, half width, half depth]. Calf high, thin above the hock, lean cannon.
-const SHIN := [[0.0, .75, .75], [.08, .76, .8], [.2, .8, .86], [.32, .6, .6], [.44, .4, .4], [.5, .36, .38], [.545, .44, .46], [.6, .3, .32], [.72, .26, .3], [.86, .25, .29], [.96, .3, .34], [1.0, .33, .36]]
+const SHIN := [[0.0, .75, .75], [.08, .76, .8], [.2, .8, .86], [.32, .6, .6], [.44, .4, .4], [.5, .36, .38], [.545, .44, .46], [.6, .34, .34], [.72, .31, .32], [.86, .3, .31], [.96, .35, .36], [1.0, .38, .39]]
 const HOCK_U := .52
 const HEEL_SHARE_MIN := .3   ## the hock stands at least this share of the whole leg above the sole (ostrich ~.5, horse ~.4, cheetah ~.35), so a leg with a long thigh gets a long cannon
 
