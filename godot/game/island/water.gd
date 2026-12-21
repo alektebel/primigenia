@@ -3,9 +3,14 @@ extends Node3D
 
 const WorldLight := preload("res://game/island/world_light.gd")
 const WATER_SHADER := preload("res://game/shaders/water.gdshader")
+const WaterLook := preload("res://game/island/water_look.gd")
 
 var material: ShaderMaterial
 var tier := 2                    # terrain tier (WorldLight): 1 = unshaded, 2/3 = receives the sun shadow map
+## Water look (water_look.gd): "a" today's shader (the default), "b"/"c"/"d" the realistic variants, chosen with CPORE_WATER for the A/B.
+var variant := WaterLook.game_variant()
+var _data = null
+var _host_last := {}             # creature id -> last position (ripple amplitude follows the speed)
 var sea: MeshInstance3D
 var lakes: MeshInstance3D
 
@@ -86,8 +91,12 @@ static func lake_arrays(data) -> Dictionary:
 
 ## `lakes_in`: the lake mesh data when already computed (`lake_arrays`, on a worker thread, see island.gd); else computed here.
 func build(data, lakes_in = null) -> void:
-	material = ShaderMaterial.new()
-	material.shader = WorldLight.shader_for(WATER_SHADER, tier)
+	_data = data
+	if variant == "a":
+		material = ShaderMaterial.new()
+		material.shader = WorldLight.shader_for(WATER_SHADER, tier)
+	else:
+		material = WaterLook.material(variant, tier)
 	material.set_shader_parameter("height_tex", data.height_tex)
 	material.set_shader_parameter("level_tex", data.level_tex)
 	material.set_shader_parameter("surface_tex", data.surface_tex)
@@ -125,3 +134,36 @@ func build(data, lakes_in = null) -> void:
 	lakes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lakes.custom_aabb = AABB(Vector3(-data.half, -100, -data.half), Vector3(data.half * 2.0, 2000, data.half * 2.0))   # the whole field (the 8 km Star massif is wider than the old +-2 km)
 	add_child(lakes)
+
+
+## Water level at (x, z) for the ripple sources: the routing level on pond cells, NAN elsewhere.
+func level_at(x: float, z: float) -> float:
+	if _data == null:
+		return NAN
+	var k: int = _data.cell_index(x, z)
+	return _data.water_level[k] if _data.is_pond(k) else NAN
+
+
+## Variants c and d: ripple rings around the creatures that stand or walk in a lake, and around any node registered with WaterLook.
+func _process(delta: float) -> void:
+	if variant != "c" and variant != "d" or material == null:
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var extra: Array = []
+	var hosts = get_parent().get("hosts")
+	if hosts is Dictionary:
+		for id in hosts:
+			var h = hosts[id]
+			if not is_instance_valid(h):
+				continue
+			var p: Vector3 = h.global_position
+			if is_nan(level_at(p.x, p.z)):
+				_host_last.erase(id)
+				continue
+			var last: Vector3 = _host_last.get(id, p)
+			_host_last[id] = p
+			var speed := Vector2(p.x - last.x, p.z - last.z).length() / maxf(delta, 1e-3)
+			extra.append({"pos": p, "strength": clampf(0.25 + speed * 0.6, 0.0, 1.0)})
+	WaterLook.apply_ripples(material, WaterLook.ripple_pack(delta, cam.global_position, extra, level_at))

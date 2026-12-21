@@ -27,7 +27,7 @@ uniform sampler2D caustic_tex : filter_linear_mipmap, repeat_enable;            
 // 650 / 550 / 450 nm) plus dissolved organic matter that absorbs blue (a pond, not the open sea), so the deeps go green-brown, not blue.
 uniform vec3 absorb = vec3(0.42, 0.10, 0.16);
 uniform float turbidity = 0.32;                 // scattering coefficient, 1/m, the same for every channel (silt, plankton)
-uniform float body_gain = 0.16;                 // single-scatter albedo scale: how bright the water body is in full light
+uniform float body_gain = 0.06;                 // reflectance of deep water (natural waters: about 0.02-0.05): dark, so the bed reads through
 uniform float wave_amp = 0.10;                  // slope of the calm detail layers
 uniform float refraction = 0.035;               // screen-space offset per metre of water (capped)
 uniform float wind = 0.0;                       // 0 calm .. 1 breezy (level 3+)
@@ -217,8 +217,8 @@ void fragment() {
 			vec3 p = VERTEX;
 			float stp = 0.2 + cam_d * 0.025;
 			for (int i = 0; i < 12; i++) {
+				vec3 p0 = p;
 				p += rv * stp;
-				stp *= 1.45;
 				vec4 cp = PROJECTION_MATRIX * vec4(p, 1.0);
 				vec2 uv = cp.xy / cp.w * 0.5 + 0.5;
 				if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0 || p.z > -0.05) {
@@ -227,11 +227,26 @@ void fragment() {
 				vec3 sp = view_at(uv, INV_PROJECTION_MATRIX);
 				float behind = sp.z - p.z;   // > 0: the ray went behind the visible surface
 				if (behind > 0.0 && behind < stp * 1.6 + 0.3) {
+					// three bisection steps between the last point in front and this one
+					vec3 a = p0;
+					vec3 b = p;
+					for (int k = 0; k < 3; k++) {
+						vec3 m = (a + b) * 0.5;
+						vec4 cm = PROJECTION_MATRIX * vec4(m, 1.0);
+						vec2 um = cm.xy / cm.w * 0.5 + 0.5;
+						if (view_at(um, INV_PROJECTION_MATRIX).z - m.z > 0.0) {
+							b = m;
+							uv = um;
+						} else {
+							a = m;
+						}
+					}
 					vec2 e = smoothstep(vec2(0.0), vec2(0.08), uv) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - uv);
 					ssr = screen_lin(textureLod(screen_tex, uv, 0.0).rgb);
-					ssr_w = e.x * e.y * (1.0 - float(i) / 12.0) * (1.0 - calm);
+					ssr_w = e.x * e.y * (1.0 - smoothstep(8.0, 12.0, float(i))) * (1.0 - calm);
 					break;
 				}
+				stp *= 1.45;
 			}
 		}
 	}
@@ -274,14 +289,17 @@ void fragment() {
 #else
 	// Self-lit (Compatibility, the low tier): everything in display-linear, then one display_out like the other world shaders.
 	vec3 light = sun_color * mix(0.2, 1.0, sun_vis) + ambient_color;
-	vec3 body = tm(body_albedo * light * 2.2);
+	vec3 body = body_albedo * light * 0.6;   // the ground of albedo ~0.13 shows about 0.07 display-linear here
 	vec3 under = bed * T + body * (1.0 - T);
 	vec3 sky = srgb_decode(sky_display(reflect(-Vw, n)));
 	vec3 refl = mix(sky, ssr, ssr_w);
 	vec3 c = mix(under, refl, F);
-	float glint = pow(max(dot(n, normalize(Vw + sun_dir)), 0.0), 500.0) * 3.0;
-	c += vec3(1.0, 0.95, 0.85) * glint * mix(0.25, 1.0, sun_vis) * (1.0 - ssr_w) * (1.0 - calm) * (debug_mode == 1 ? 0.0 : 1.0);
+	float glint = pow(max(dot(n, normalize(Vw + sun_dir)), 0.0), 1400.0) * 2.0;
+	c += vec3(1.0, 0.95, 0.85) * glint * mix(0.06, 1.0, sun_vis) * (1.0 - ssr_w) * (1.0 - calm) * (debug_mode == 1 ? 0.0 : 1.0);
 	c = mix(c, tm(vec3(0.82) * light * 1.3), foam);
+	if (debug_mode == 2) {
+		c = vec3(ssr_w, F, 0.0);
+	}
 	vec3 disp = srgb_encode(min(c, vec3(0.95)));
 	disp = mix(disp, aerial(disp, wp, CAMERA_POSITION_WORLD), 1.0 - exp(-cam_d / 300.0));
 	disp = mix(disp, horizon_color(normalize(ray)), far_t);

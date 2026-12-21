@@ -323,7 +323,7 @@ func _water() -> void:
 	for i in VARIANTS.size():
 		var v: String = VARIANTS[i]
 		var pm := WaterLook.material(v, tier)
-		var sm := WaterLook.material(v, tier, true)
+		var sm := WaterLook.material("d" if v == "d" else "a", tier, true)   # as in the game: only D changes the streams
 		_terrain_uniforms(pm)
 		_terrain_uniforms(sm)
 		var pond := MeshInstance3D.new()
