@@ -947,6 +947,9 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	leg.upper = segs["up"]
 	leg.lower = segs["lo"]
 	leg.foot = segs["ft"]
+	if float(segs.get("reach", 0.0)) > 0.0:   # the running foot: toes forward, never splayed, toe tip kept off the ground in heel-off
+		leg.toe_out = .05
+		leg.toe_reach = float(segs["reach"])
 	leg.upper_length = a
 	leg.lower_length = b
 	leg.width = pose["w"]

@@ -32,6 +32,9 @@ var hang := 0.0               ## sole height above ground at rest (0 for grounde
 var mirrored_mesh := false    ## fitted G48 legs mirror their meshes by side
 var pair_index := 0           ## index of this leg's mount t among the sorted leg mounts
 var front := false            ## mount in the front half of the leg mounts
+var toe_out := .18            ## toe-out of the planted foot per side (rad); the running foot (zanca) points forward
+var toe_reach := 0.0          ## > 0: length of the foot ahead of the ankle; the heel-off pitch is capped so the toe tip sinks at most TOE_SINK
+const TOE_SINK := .008
 
 ## Inputs written by locomotion.
 var foot_target := Vector3()  ## GLOBAL point under the sole
@@ -134,7 +137,9 @@ func _apply(yaw_local: float, pitch: float, extension: float, body_basis := Basi
 	upper.transform.basis = Basis(_arc(DOWN, (knee - hip).normalized())) * Basis.from_scale(Vector3(sx, extension, 1))
 	lower.position = knee
 	lower.transform.basis = Basis(_arc(DOWN, (ankle - knee).normalized())) * Basis.from_scale(Vector3(sx, extension, 1))
-	var y := yaw_local + side * .18
+	var y := yaw_local + side * toe_out
+	if toe_reach > 0.0 and pitch > 0.0:   # look only: the foot turns about the ankle, so a long toe would dig in during heel-off
+		pitch = minf(pitch, atan2(TOE_SINK, toe_reach))
 	var fb := Basis(Vector3(0, 1, 0), y) * Basis(Vector3(1, 0, 0), pitch - atan(foot_tilt.x)) * Basis(Vector3(0, 0, 1), atan(foot_tilt.y))
 	# A54: the foot lies on the ground, not on the body: when the body pitches, rolls or rocks (gallop) the foot is expressed in the
 	# creature's frame through the body's own rotation, so the toe does not dig in (1-2.4 cm on starter B's hooves before)
