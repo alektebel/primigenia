@@ -143,7 +143,10 @@ func t_eye_on_spine() -> void:
 				far = i
 		ok(far >= 0, "%s: setup: a vertebra away from the eye exists" % seed_name)
 		if far >= 0:
-			ok(press_kind(node_pos(far)) == "node", "%s: beside the eye the vertebra is picked (got %s)" % [seed_name, press_kind(node_pos(far))])
+			# The first and last vertebra are the spine's ends: pressing one starts an end drag (studio.gd, pk.kind node, i == 0 or last).
+			# With the welded mouth no part covers the last vertebra any more, so it can be the one found here.
+			var want := "end" if (far == 0 or far == N.size() - 1) else "node"
+			ok(press_kind(node_pos(far)) == want, "%s: beside the eye the vertebra is picked (got %s, want %s)" % [seed_name, press_kind(node_pos(far)), want])
 		# the eye can be removed once picked (no rule keeps it): select by click, Delete
 		press_kind(c)
 		m.select(eye)
