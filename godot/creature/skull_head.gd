@@ -150,11 +150,11 @@ func head(p: Dictionary, radius: float, info: Dictionary) -> Node3D:
 	var ukey: String = T.meshes["under" if skinned else "upper"]
 	if OS.get_environment("SKULL_NOUNDER") == "":
 		piece(muzzle, "Skull", _geo(d, ukey, r), bone)
-	tris += int(T.tris["under" if skinned else "upper"]) / 3
+	tris += int(T.tris["under" if skinned else "upper"])
 	# ---- lower jaw
 	if has_jaw:
 		piece(jaw, "Mandible", _geo(d, T.meshes.lower, r, hinge * r), bone)
-		tris += int(T.tris.lower) / 3
+		tris += int(T.tris.lower)
 	else:
 		tris += _generated_jaw(jaw, d, r, hinge, skinned, bone, p, id)
 	# ---- skin
@@ -208,7 +208,9 @@ func _generated_jaw(jaw: Node3D, d: Dictionary, r: float, hinge: Vector3, skinne
 	var saved: String = F.look_override
 	F.look_override = ""
 	var q := {"look": str(TUNE.get(id, {}).get("jaw", "horse")), "size": float(p.size), "t": 0.0, "ang": 1.0}
-	var old: Node3D = F.new(maker).mouth(q, 1.0)
+	var gen = F.new(maker)
+	gen.low = true   # the generated jaw only fills a gap: its low-detail teeth and skin
+	var old: Node3D = gen.mouth(q, 1.0)
 	F.look_override = saved
 	var ojaw: Node3D = old.get_meta("jaw")
 	var Scan = load("res://creature/assets/parts/papio_sections.gd")
@@ -220,11 +222,18 @@ func _generated_jaw(jaw: Node3D, d: Dictionary, r: float, hinge: Vector3, skinne
 				front = maxf(front, (mi.transform * v).z)
 	var s := ((float(d.info.nose_z) - hinge.z) * .98 * r) / maxf(front, 1e-4)
 	var tris := 0
+	var teeth := CreatureGeo.new()
 	for mi in ojaw.get_children():
 		if not (mi is MeshInstance3D) or not mi.has_meta("geo"):
 			continue
 		var nm := str(mi.name)
-		if nm == "Pharynx" or (nm == "Tongue" and not skinned):
+		if nm.begins_with("Tooth"):
+			var tg: CreatureGeo = (mi.get_meta("geo") as CreatureGeo).clone()
+			tg.apply_transform(Transform3D(Basis.from_scale(Vector3.ONE * s), Vector3.ZERO) * mi.transform)
+			tg.skin = PackedFloat32Array()
+			teeth.append(tg)
+			continue
+		if nm != "MandibleSkin":
 			continue
 		var g: CreatureGeo = (mi.get_meta("geo") as CreatureGeo).clone()
 		g.apply_transform(Transform3D(Basis.from_scale(Vector3.ONE * s), Vector3.ZERO) * mi.transform)
@@ -235,5 +244,9 @@ func _generated_jaw(jaw: Node3D, d: Dictionary, r: float, hinge: Vector3, skinne
 		var np := piece(jaw, nm, g, mat)
 		np.set_meta("smooth_skin", false)
 		tris += g.idx.size() / 3
+	if not teeth.idx.is_empty():
+		teeth.compute_vertex_normals()
+		piece(jaw, "Teeth", teeth, CreatureMaterials.phys("f3ecd8", .4, 0))
+		tris += teeth.idx.size() / 3
 	old.free()
 	return tris
