@@ -12,7 +12,7 @@ extends "res://creature/exemplars.gd"
 ##    swings (hook "ear"), about a pivot inside the mound, so the blade never leaves a gap when it moves.
 ##
 ## Frame: the part frame (z out of the skin, y towards the midline along the surface, x along the spine). The ear is built with x = FORWARD
-## and mirrored when the part frame's x runs backwards (`_fwd`, set by Creature), so the two ears are mirror images whatever the anchor's handedness.
+## and carried into the part frame by a basis (a mirror on one side): the two ears are mirror images whatever the anchor's handedness.
 
 const Looks := preload("res://creature/ear_looks.gd")
 
@@ -155,8 +155,16 @@ func build(p: Dictionary, radius: float) -> Node3D:
 	W0 = minf(L * float(q.aspect), D * 1.15)
 	rb = minf(float(q.base) * D * .5, W0 * .62)
 	rb = maxf(rb, .012)
-	var fwd := float(p.get("_fwd", 1.0))
-	tilt = clampf(float(p.get("ang", .5)) - float(q.out), -1.0, 1.45)
+	# the part frame's own directions: z out of the skin; "up" (towards the top of the head) and "forward" along the surface, as Creature passed them
+	var ez := Vector3(0, 0, 1)
+	var up: Vector3 = p.get("_up", Vector3(0, 1, 0))
+	var fv: Vector3 = p.get("_fv", Vector3(1, 0, 0))
+	var ey := up - ez * ez.dot(up)
+	ey = ey.normalized() if ey.length() > .2 else fv.cross(ez).normalized()
+	var ex := fv - ez * ez.dot(fv) - ey * ey.dot(fv)
+	ex = ex.normalized() if ex.length() > .1 else ey.cross(ez).normalized()
+	var frame_m := Basis(ex, ey, ez)    # canonical (x forward, y up, z out) -> part frame; a mirror on one side (the renderer flips the culling)
+	tilt = clampf(acos(clampf(ez.dot(up.normalized()), -1.0, 1.0)) - float(q.out), -1.0, 1.45)
 	_path()
 	var n_side := 12 if low else 28
 	var n_mound := 10 if low else 20
@@ -182,16 +190,18 @@ func build(p: Dictionary, radius: float) -> Node3D:
 			var pos := mound.pos[i * n_mound + j]
 			var hn := Vector3(0, pos.y, pos.z + radius).normalized()
 			mound.nrm[i * n_mound + j] = mound.nrm[i * n_mound + j].lerp(hn, wgt).normalized()
-	_place(mound, fwd, Vector3.ZERO)
-	var m_mesh := piece(root, "Mound", mound, "skin")
+	var fr_node: Node3D = maker._group(root, "frame")
+	fr_node.transform = Transform3D(frame_m, Vector3.ZERO)
+	var m_mesh := piece(fr_node, "Mound", mound, "skin")
 	m_mesh.set_meta("smooth_skin", true)
 
 	# ---- the blade (swings about a pivot inside the mound)
 	var pivot_fr := _frame(U_PIVOT)
 	var pivot: Vector3 = pivot_fr[0]
-	var pivot_m := Vector3(pivot.x * fwd, pivot.y, pivot.z)
-	var blade_g: Node3D = maker._group(root, "ear")
-	blade_g.position = pivot_m
+	var pivot_m := pivot
+	var hinge: Node3D = maker._group(fr_node, "hinge")
+	hinge.position = pivot_m
+	var blade_g: Node3D = maker._group(hinge, "ear")
 	var us := PackedFloat32Array()
 	for i in p_stations:
 		us.append(1.0 - (1.0 - U_BLADE) * pow(1.0 - float(i) / (p_stations - 1), 1.3))
@@ -223,18 +233,17 @@ func build(p: Dictionary, radius: float) -> Node3D:
 				tri += 3
 	var outer := _subset(tube, skin_idx, null)
 	var inside := _subset(tube, in_idx, wts)
-	_place(outer, fwd, pivot_m)
-	_place(inside, fwd, pivot_m)
+	_place(outer, pivot_m)
+	_place(inside, pivot_m)
 	var b_mesh := piece(blade_g, "Blade", outer, "skin")
 	b_mesh.set_meta("smooth_skin", true)
 	if inside.idx.size() > 0:
 		piece(blade_g, "Inner", inside, _inner_material())
 	if float(q.tuft) > 0.0:
-		_tuft(blade_g, fwd, pivot_m)
+		_tuft(blade_g, pivot_m)
 	root.set_meta("sway", blade_g)    # old hook name, so the action layer still counts a part that sways
 	root.set_meta("ear", blade_g)
-	blade_g.set_meta("fwd", fwd)
-	root.set_meta("ear_info", {"look": look, "L": L, "W0": W0, "D": D, "rb": rb, "fwd": fwd, "tilt": tilt})
+	root.set_meta("ear_info", {"look": look, "L": L, "W0": W0, "D": D, "rb": rb, "tilt": tilt})
 	return root
 
 ## Head surface height (a cylinder of the head ring radius `R` round the spine, normal at z = 0) at lateral offset y.
@@ -258,17 +267,10 @@ func _orient(g: CreatureGeo, rows: int, cols: int) -> void:
 	if s < 0.0:
 		g.flip_winding()
 
-## Mirror to the part frame (x runs backwards where fwd < 0) and move the origin.
-func _place(g: CreatureGeo, fwd: float, origin: Vector3) -> void:
+## Move the origin (the blade's vertices are relative to its hinge).
+func _place(g: CreatureGeo, origin: Vector3) -> void:
 	for i in g.pos.size():
-		var v := g.pos[i]
-		v.x *= fwd
-		g.pos[i] = v - origin
-		var n := g.nrm[i]
-		n.x *= fwd
-		g.nrm[i] = n
-	if fwd < 0.0:
-		g.flip_winding()
+		g.pos[i] -= origin
 
 ## The triangles `idx` of a loft as a mesh of its own (vertices renumbered); with `wts` the vertex depth goes to CUSTOM0.w for the inner shader.
 func _subset(src: CreatureGeo, idx: PackedInt32Array, wts) -> CreatureGeo:
@@ -290,7 +292,7 @@ func _inner_material() -> ShaderMaterial:
 	if mats.has_meta(key):
 		return mats.get_meta(key)
 	var a: Color = mats.skin.get_shader_parameter("cA")
-	var pale := a.lerp(Color(.95, .70, .66), .5).lightened(.1)
+	var pale := a.lerp(Color(.95, .70, .66), .38).lightened(.1)
 	var mid := a.lerp(Color(.7, .38, .36), .35).darkened(.3)
 	var deep := a.darkened(.82)
 	var m := ShaderMaterial.new()
@@ -302,21 +304,21 @@ func _inner_material() -> ShaderMaterial:
 	return m
 
 ## Strands of dark hair at the tip (lynx, caracal): thin tapering tubes in the inner material at full depth (nearly black).
-func _tuft(par: Node3D, fwd: float, origin: Vector3) -> void:
-	var fr := _frame(1.0)
+func _tuft(par: Node3D, origin: Vector3) -> void:
+	var fr := _frame(.9)
 	var tip: Vector3 = fr[0]
 	var tn: Vector3 = fr[1]
 	var cn: Vector3 = fr[2]
 	var wn: Vector3 = fr[3]
 	var n := 3 if low else 7
-	var len_ := float(q.tuft) * .35 * L
+	var len_ := float(q.tuft) * .4 * L
 	var all := CreatureGeo.new()
 	for i in n:
 		var a := float(i) / (n - 1) - .5          # -.5 .. .5 across the tip
 		var shape := 1.0 - 1.4 * absf(a) * absf(a) * 2.0
 		var dir := (tn * cos(.18) + (wn * a * 1.7 + cn * .15) * sin(.5)).normalized()
 		var l := len_ * (.55 + .45 * clampf(shape, 0.0, 1.0))
-		var base := tip - tn * L * .02 + wn * a * W0 * .22
+		var base := tip + wn * a * W0 * .12 - cn * D * .004
 		var g := CreatureGeo.curve_tube(func(u): return base + dir * l * u + tn * l * .0 + cn * l * .12 * u * u, D * .016, 5, 5, CreatureGeo.Y)
 		all.append(g)
 	all.skin.resize(all.pos.size() * 4)
@@ -325,5 +327,5 @@ func _tuft(par: Node3D, fwd: float, origin: Vector3) -> void:
 		all.skin[i * 4 + 1] = all.pos[i].y
 		all.skin[i * 4 + 2] = all.pos[i].z
 		all.skin[i * 4 + 3] = 1.0
-	_place(all, fwd, origin)
+	_place(all, origin)
 	piece(par, "Tuft", all, _inner_material())

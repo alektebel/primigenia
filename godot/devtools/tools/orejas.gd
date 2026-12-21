@@ -52,7 +52,7 @@ func _run() -> void:
 func _genome() -> Dictionary:
 	var id := str(job.id)
 	if id == "family":
-		var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/starters/e_first.json"))
+		var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/starters/a_grazer.json"))
 		var keep := []
 		for p in g.parts:
 			if p.type == "ojo":
@@ -119,7 +119,7 @@ func _framing() -> Dictionary:
 	rad = maxf(rad * 1.15, hr * 2.4)
 	if str(job.id) == "family":
 		centre = head + Vector3(0, hr * .35, -hr * .3)
-		rad = hr * float(job.get("family_rad", 3.2))
+		rad = hr * float(job.get("family_rad", 2.0))
 	var fov := 30.0
 	var d := rad / tan(deg_to_rad(fov) * .5) * 1.05 / minf(1.0, float(size.x) / size.y)
 	return {"centre": centre, "dist": d, "fov": fov, "head": head, "hr": hr}

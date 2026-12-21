@@ -555,7 +555,8 @@ func _build_parts() -> void:
 			var new_ear: bool = p["type"] == "oreja" and CreatureJoints.level > 0 and preload("res://creature/oreja.gd").NEW
 			if new_ear:   # the ear is built with x = forward: tell it which way the part frame's x runs on this side (look only)
 				pp = p.duplicate()
-				pp["_fwd"] = 1.0 if xf.basis.x.dot(A["t"]) >= 0.0 else -1.0
+				pp["_up"] = xf.basis.inverse() * (A["u"] as Vector3)
+				pp["_fv"] = xf.basis.inverse() * (A["t"] as Vector3)
 			if p["type"] in ["romo", "jaw_nipper"] and float(p["t"]) >= .95 and _centered(p) and CreatureJoints.level > 0 and CreatureParts.Exemplars.HEAD_JOIN and _weld_part < 0:
 				pp = p.duplicate()
 				_hide_head_cap()

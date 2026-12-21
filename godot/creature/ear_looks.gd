@@ -57,26 +57,26 @@ const PARAMS := {
 
 const LOOKS := {
 	# Brown bear, Ursus arctos, and a house mouse: a short round blade as wide as it is long, thick rolled rim, no point.
-	"round": {"len_lo": .38, "len_hi": .75, "aspect": .95, "base": .30, "wide_at": .5, "point": 0.0, "cup": .22, "thick": .10, "rim": .65,
-		"folds": 1, "fold_amp": .45, "set": .1, "out": .55, "face": .5, "rag": .015, "pit": .5},
+	"round": {"len_lo": .38, "len_hi": .75, "aspect": .95, "base": .30, "wide_at": .5, "point": 0.0, "cup": .22, "thick": 0.16, "rim": .65,
+		"folds": 1, "fold_amp": .45, "set": .1, "out": .55, "face": 1.0, "rag": .015, "pit": .5},
 	# Grey wolf, Canis lupus, and red fox, Vulpes vulpes: upright, a narrow triangle with a sharp tip, tipped slightly forward.
-	"pointed": {"len_lo": .75, "len_hi": 1.2, "aspect": .55, "base": .32, "wide_at": .25, "point": .85, "cup": .3, "thick": .075, "rim": .35,
-		"folds": 1, "fold_amp": .5, "set": .12, "out": .25, "face": .75, "rag": .01, "pit": .6},
+	"pointed": {"len_lo": .75, "len_hi": 1.2, "aspect": .55, "base": .32, "wide_at": .25, "point": .85, "cup": .3, "thick": 0.11, "rim": .35,
+		"folds": 1, "fold_amp": .5, "set": .12, "out": .25, "face": 1.1, "rag": .01, "pit": .6},
 	# European hare, Lepus europaeus, and donkey, Equus asinus: very long and narrow, a rounded tip, tall thin cartilage with two folds, a floppy tip.
-	"long": {"len_lo": 1.3, "len_hi": 2.1, "aspect": .30, "base": .22, "wide_at": .45, "point": .25, "cup": .38, "thick": .07, "rim": .3,
-		"folds": 2, "fold_amp": .5, "fold_shear": .2, "set": .3, "out": .4, "face": .85, "twist": .35, "droop": .18, "rag": .012, "pit": .55, "neck": .85},
+	"long": {"len_lo": 1.3, "len_hi": 2.1, "aspect": .30, "base": .22, "wide_at": .45, "point": .25, "cup": .38, "thick": 0.09, "rim": .3,
+		"folds": 2, "fold_amp": .5, "fold_shear": .2, "set": .3, "out": .4, "face": 1.2, "twist": .35, "droop": .18, "rag": .012, "pit": .55, "neck": .85},
 	# Fennec fox, Vulpes zerda, and greater mouse-eared bat, Myotis myotis: broad leaf, wide opening, transverse ridges, thin skin.
-	"leaf": {"len_lo": 1.0, "len_hi": 1.7, "aspect": .68, "base": .38, "wide_at": .33, "point": .5, "cup": .38, "thick": .05, "rim": .25,
-		"folds": 2, "fold_amp": .35, "fold_shear": .8, "set": .18, "out": .45, "face": .85, "twist": .15, "rag": .008, "pit": .8, "neck": .9},
+	"leaf": {"len_lo": 1.0, "len_hi": 1.7, "aspect": .68, "base": .38, "wide_at": .33, "point": .5, "cup": .38, "thick": 0.08, "rim": .25,
+		"folds": 2, "fold_amp": .35, "fold_shear": .8, "set": .18, "out": .45, "face": 1.2, "twist": .15, "rag": .008, "pit": .8, "neck": .9},
 	# Otter, Lutra lutra, and hippopotamus, Hippopotamus amphibius: a small thick rounded flap stuck out sideways, set low, fat rim, no ridge.
-	"small": {"len_lo": .22, "len_hi": .42, "aspect": .9, "base": .36, "wide_at": .5, "point": .05, "cup": .12, "thick": .2, "rim": .85,
-		"folds": 0, "set": 0.0, "out": 1.05, "face": .25, "rag": .02, "pit": .35, "neck": 1.15},
+	"small": {"len_lo": .3, "len_hi": .5, "aspect": .9, "base": .36, "wide_at": .5, "point": .05, "cup": .12, "thick": 0.24, "rim": .85,
+		"folds": 0, "set": 0.0, "out": 1.05, "face": 0.55, "rag": .02, "pit": .35, "neck": 1.15},
 	# Beagle, Canis familiaris, and domestic goat, Capra hircus: a broad flap attached high on the skull that hangs over beside the cheek.
-	"droop": {"len_lo": .8, "len_hi": 1.25, "aspect": .62, "base": .46, "wide_at": .4, "point": .15, "cup": .12, "thick": .09, "rim": .5,
-		"folds": 1, "fold_amp": .35, "set": .45, "out": .75, "face": 1.2, "droop": .82, "rag": .02, "pit": .4, "neck": 1.1},
+	"droop": {"len_lo": .8, "len_hi": 1.25, "aspect": .62, "base": .46, "wide_at": .4, "point": .15, "cup": .12, "thick": 0.13, "rim": .5,
+		"folds": 1, "fold_amp": .35, "set": .45, "out": .75, "face": 1.4, "droop": .82, "rag": .02, "pit": .4, "neck": 1.1},
 	# Eurasian lynx, Lynx lynx, and caracal, Caracal caracal: pointed upright with a black brush at the tip.
-	"tufted": {"len_lo": .7, "len_hi": 1.1, "aspect": .55, "base": .30, "wide_at": .3, "point": .85, "cup": .3, "thick": .075, "rim": .4,
-		"folds": 1, "fold_amp": .45, "set": .1, "out": .25, "face": .7, "tuft": .95, "rag": .012, "pit": .6},
+	"tufted": {"len_lo": .7, "len_hi": 1.1, "aspect": .55, "base": .30, "wide_at": .3, "point": .7, "cup": .3, "thick": 0.11, "rim": .4,
+		"folds": 1, "fold_amp": .45, "set": .1, "out": .25, "face": 1.1, "tuft": .95, "rag": .012, "pit": .6},
 }
 
 ## Set by tools to force one look on every ear (the family sheets, the before/after pages); "" = each creature's own.
