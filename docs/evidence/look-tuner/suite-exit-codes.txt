@@ -1,0 +1,5 @@
+godot-test exit=0
+godot-studio-test exit=0
+godot-first-quest-e2e exit=0
+godot-look-tuner-test exit=0
+done

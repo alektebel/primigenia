@@ -24,7 +24,7 @@ const EN := {
 	"Pieza elegida": "Chosen part", "Haz clic en una pieza de la criatura (se ilumina) para ver la regla de proporciones de su familia.": "Click a part of the creature (it lights up) to see its family's proportion rule.",
 	"sin regla de proporciones": "no proportion rule", "Esto cambia a TODAS las criaturas, no solo a esta.": "This changes ALL creatures, not just this one.",
 	"Esta familia no tiene una regla de proporciones que ajustar.": "This family has no proportion rule to adjust.", "Cuerpo: su forma se edita en el editor del nido.": "Body: its shape is edited in the nest editor.",
-	"mandril": "baboon", "perro": "dog", "común": "plain", "mínimo": "minimum", "máximo": "maximum",
+	"mandril": "baboon", "perro": "dog", "común": "plain", "mín.": "min.", "máx.": "max.",
 	"mouth": "mouth",
 	# looks
 	"inicial": "starter", "lobo": "wolf", "gato": "cat", "cocodrilo": "crocodile", "caballo": "horse", "jabalí": "boar", "roedor": "rodent", "oso": "bear", "pico": "beak",

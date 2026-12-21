@@ -510,6 +510,7 @@ func pick_at(pos: Vector2) -> void:
 			sel_body = true
 	_highlight()
 	_build_panel()
+	(panel_box.get_parent() as ScrollContainer).scroll_vertical = 0
 	_update_status()
 
 func _raycast(pos: Vector2) -> Dictionary:
@@ -736,6 +737,9 @@ func _build_panel() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	pad.add_child(col)
+	if sel_part >= 0:
+		_part_section(col)   # the clicked part first: no scrolling to find its rule
+		col.add_child(HSeparator.new())
 	# ---- (a) the mouth look this creature wears
 	_section_title(tr_("Boca de esta criatura"), col)
 	var radial: bool = rec.get("radial", false)
@@ -786,7 +790,11 @@ func _build_panel() -> void:
 			shown += 1
 	if shown == 0:
 		_note(tr_("Esta criatura no lleva piezas con multiplicador."), body_s)
-	# ---- (c) the clicked part's family
+	if sel_part < 0:
+		_part_section(col)
+	_update_title()
+
+func _part_section(col: VBoxContainer) -> void:
 	col.add_child(HSeparator.new())
 	_section_title(tr_("Pieza elegida"), col)
 	if sel_part < 0:
@@ -805,7 +813,6 @@ func _build_panel() -> void:
 			_add_prop_rows(col, it)
 	if sel_body:
 		_note(tr_("Cuerpo: su forma se edita en el editor del nido."), col)
-	_update_title()
 
 func _fam_title(fam: String) -> String:
 	if fam.begins_with("size:") or fam.begins_with("fit:"):
@@ -913,8 +920,8 @@ func _add_prop_rows(parent: Control, it: Array) -> void:
 			_release()
 			_after_edit())
 	else:
-		var lo := _prop_row(parent, name + ":min", tr_(it[1]) + " · " + tr_("mínimo"), tr_(it[2]), it, def.x, cur_v.x)
-		var hi := _prop_row(parent, name + ":max", tr_(it[1]) + " · " + tr_("máximo"), "", it, def.y, cur_v.y)
+		var lo := _prop_row(parent, name + ":min", tr_(it[1]) + " · " + tr_("mín."), tr_(it[2]), it, def.x, cur_v.x)
+		var hi := _prop_row(parent, name + ":max", tr_(it[1]) + " · " + tr_("máx."), "", it, def.y, cur_v.y)
 		var upd := func(src: String):
 			var v: Vector2 = state.prop_value(name)
 			var a := float(lo.get_meta("v", v.x))

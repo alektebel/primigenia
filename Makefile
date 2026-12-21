@@ -1254,3 +1254,14 @@ eval-notes:
 .PHONY: eval-dna
 eval-dna:
 	nice -n 10 python3 tools/eval/eval_dna.py --raw $(BUILD)/eval_clumsy.txt.raw --seeds $(or $(SEEDS),10)
+
+# Look tuner (Taller de aspecto): the owner's tool to adjust creature looks; edits go to godot/data/looks/overrides.json (guide: docs/guides/taller-de-aspecto.md).
+# `make look-tuner` is for agents (software GL, a virtual screen). The owner runs tools/look-tuner.sh (discrete GPU).
+.PHONY: look-tuner godot-look-tuner-test
+look-tuner:
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 3600 xvfb-run -a -s "-screen 0 1600x900x24" \
+	  $(GODOT) --rendering-driver opengl3 --audio-driver Dummy --resolution 1600x900 --path godot res://devtools/look_tuner/look_tuner.tscn
+# Headless: overrides file round trip, no file = identical meshes, slider ranges, every slider at min and max on three creatures, undo/redo, picking, English.
+godot-look-tuner-test: godot
+	nice -n 10 timeout 60 $(GODOT) --headless --path godot --check-only --script res://devtools/look_tuner/look_tuner.gd
+	nice -n 10 timeout 1800 $(GODOT) --headless --audio-driver Dummy --path godot --script res://devtools/look_tuner/tests/look_tuner_test.gd

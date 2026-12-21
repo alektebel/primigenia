@@ -161,7 +161,7 @@ static func family_items(fam: String) -> Array:
 			]
 	if fam.begins_with("size:"):
 		var t := fam.substr(5)
-		return [["SIZE_CLAMP." + t, "Tamaño permitido de «%s»" % t, "Mínimo y máximo del tamaño del gen: la altura dibujada es una parte de la cabeza.", .05, 2.0, .01, "r"]]
+		return [["SIZE_CLAMP." + t, "Tamaño de «%s»" % t, "Mínimo y máximo del tamaño del gen: la altura dibujada es una parte de la cabeza.", .05, 2.0, .01, "r"]]
 	if fam.begins_with("fit:"):
 		var t := fam.substr(4)
 		var out: Array = []

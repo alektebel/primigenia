@@ -1,0 +1,57 @@
+# Look tuner ("Taller de aspecto") — result
+
+Branch `tools/look-tuner` (from `integrate/all-fixes` 202946e6). Owner guide: `docs/guides/taller-de-aspecto.md`. Look only: no sim number, part id, event id or snapshot touched; the sim never reads the overrides file.
+
+## Handoff
+- **Evidence:** `docs/evidence/look-tuner/` (`merodeador-cuerno.jpg` horn selected and its rule on top, `merodeador-boca.jpg` mouth selected / head close-up / jaw open, `inicial-a-lado.jpg`, `inicial-a-mandibula.jpg` jaw_depth 1.4 edited with the default tick and the unsaved mark, two frames of the video, mesh hashes, suite exit codes). Video: `build/look/video.mp4` (20 s, 300 frames at 15 fps, 1600x900, software GL: `jaw_depth` of Inicial A's horse skull, jaw open, 1.0 → 1.5 → 0.4 → 1.0; frames are rendered one by one so it plays faster than the tool runs, a rebuild is 200-400 ms in software GL).
+- **Done, not merged.** Everything below is committed on `tools/look-tuner`. Nothing is running. The video lives in `build/look/video.mp4` (git-ignored); screenshots are in `docs/evidence/look-tuner/`.
+- **Owner launches:** `tools/look-tuner.sh` (discrete GPU; not run by any agent). Agents: `make look-tuner` (software GL, xvfb).
+- **Not verified (nobody ran them):** the tool on the discrete GPU / Vulkan Forward+ (tested only on software GL, OpenGL compatibility renderer: the materials there are the compatibility ones, e.g. the skin's subsurface shader warns "only available in Forward+"); a real mouse drag (the tests drive the sliders through the same row handlers a drag calls, but no mouse event reaches the HSlider); the file dialog / clipboard paths of "Exportar nota" (the file is written, the clipboard call is untested headless); "Guardar como nuevo aspecto" dialog (the data function is tested, the popup was not clicked).
+- **Merge notes:** touches `creature/mouth_looks.gd`, `part_proportions.gd`, `exemplars.gd`, `fauces.gd`, `romo.gd`, `studio/i18n.gd` (one fallback line) and the Makefile (appended). Branches that edit the same lines (`mouth-teeth`, `fixes-after`, `art/eyes`) will conflict only textually.
+- Rebuild of the creature on every slider change is the whole creature (about 150-300 ms in software GL), throttled to one rebuild per 120 ms while dragging, "…" shown meanwhile. Rebuilding only the affected meshes was not cheap (the mouth is welded into the head mesh and `draw_merge` is not used here), so it was not done.
+
+- **Stage:** the centre view uses `CreaturePreview` (the clean preview stage of the review renders: golden-hour sun, sky, grass, the creature's real materials), not the island's world lighting.
+
+## What was built
+| Piece | File |
+|---|---|
+| Overrides reader (game and every render tool) | `godot/creature/look_overrides.gd` |
+| Hooks | `mouth_looks.gd` (`params`, `for_name`, `names`, `has_look`, `builtin`, `RANGES`), `part_proportions.gd` (`ov` / `ovr` at the point of use of every constant), `exemplars.gd` (`look_of` reads species overrides; new multipliers `cuerno.scale` and `romo.scale`, 1.0 = unchanged), `fauces.gd`, `romo.gd` |
+| Tuner scene and scripts | `godot/devtools/look_tuner/` (`look_tuner.tscn/.gd` screen, `look_row.gd` slider row, `look_state.gd` data/undo/save/note, `look_schema.gd` what is editable and the Spanish text, `look_build.gd` builds a creature exactly like `criaturas.gd`) |
+| English | `godot/studio/look_strings.gd`, read by `studio/i18n.gd` as a fallback |
+| Launch | `tools/look-tuner.sh`, `make look-tuner` |
+| Tests | `make godot-look-tuner-test` → `devtools/look_tuner/tests/look_tuner_test.gd` (718 checks) |
+| Proof tools | `creature/tools/look_hash.gd` (mesh hash of the 15 creatures), `devtools/look_tuner/tests/look_tuner_shots.gd` (screenshots / frames of the tool itself) |
+
+### File format (`godot/data/looks/overrides.json`, missing or `{}` = no change)
+`mouth.<look>.<PARAMS key>`, `new_looks.<name>.<every PARAMS key>`, `wears.<creature name>` (which look a skull wears), `species.<creature name>.<part type>.<key>` (SPECIES_LOOK multipliers), `proportions.<PartProportions name>` as a number or `[min, max]` (`EYE_FRAC`, `FIT.oreja.len`, `SIZE_CLAMP.cuerno`, …). Only values different from the built-in ones are written. The file is read lazily at the first look query, so the game and the render tools see it at start.
+
+### What is editable
+- **Mouth look** (all 9 built-in looks and any new one): every numeric PARAMS key inside its documented range (`MouthLooks.RANGES`, equal to the `[a - b]` in the PARAMS comments; checked by a test that reads the source), `cheek_kind` dropdown, `skull` dropdown, the three colours as pickers, `tooth_col` also "común". Where a look's own value sits outside the documented range (cat length .5, boar nose 1.8, bear nose 1.9, wolf/rodent tilt…) that slider is widened just enough to show it; the documented range itself is unchanged.
+- **Which look a creature wears** (dropdown; stored in `wears`). For creatures whose mouth part is a pico / romo / jaw_nipper this is a preview only, as in the review page.
+- **Species multipliers**: `ojo.scale`, `ojo.lift`, `cuerno.scale`, `cresta.scale/web/dark/straight`, `romo.scale`, `jaw_nipper.scale` (those the creature has), ranges .4-2.5 and the lift/switch ranges in `look_schema.gd` (starting values, nothing documents them).
+- **Global proportion rules** of the clicked part's family: eyes (`EYE_FRAC`, `EYE_ALLOMETRY`, `EYE_MIN`, `EYE_MAX`), skull mouth (`MOUTH_WIDTH_FRAC`, `MOUTH_WIDTH_RANGE`), legs and feet (`LEG_W_OVER_TORSO`, `FOOT_CLAMP`), stalks (`FIT.tallo.len`, `FIT.eye_stalk.len/wid`, `STALK_EYE_MULT`), horn/crest/boss/nipper/beak (`SIZE_CLAMP.<type>`), and every `FIT.<type>.len/wid` family (ears, crests, spines, plates, tails, arms, glands, wings…), slider top = twice the built-in ceiling (min .02 steps). Marked "esto cambia a TODAS las criaturas".
+
+### What is NOT editable
+Body shape (spine, thickness), which parts a creature has and where (that is the nest editor, see below); the sim; part geometry of parts other than through their size rules; `EYE_REF_HEAD`, `EYE_SIZE_*`, `MOUTH_UNIT_WIDTH`, `PACK`, `FOOT_K` stay in code (they are read through `ov()` and can be put in the file by hand, but the tool has no slider); the `Exemplars.NEW_MOUTH` switch (the game still draws the old mouths until the owner flips it; the tool has its own "Boca nueva" toggle).
+
+## Proofs
+- **No file = no change.** `creature/tools/look_hash.gd` (SHA-256 of node paths, transforms and every mesh surface array, 15 creatures x mouth off and on) on the tree **before** this change (a `git archive` copy of 202946e6) and on this branch with no file: `ALL b20fbe9cb3eaa3ad` both, 30 of 30 hashes identical (`docs/evidence/look-tuner/mesh-hashes-before.txt`, `mesh-hashes-after-nofile.txt`). The test additionally checks, inside one process, that an `{}` file and a file that only repeats built-in values give the same 30 hashes, and that a real change (cat length) moves exactly one (Merodeador with the new mouth).
+- **The game's default path is read**: with a real `godot/data/looks/overrides.json` (`{"mouth": {"cat": {"length": 1.5}}}`, removed afterwards) the hash tool changes exactly one of 30 hashes (Merodeador, mouth on: `0bcd10bddb76aad6`); and `devtools/tools/criaturas.gd` (the review-page renderer) with `CPORE_LOOK_OVERRIDES=<file with horse jaw_depth 1.5>` draws Inicial A's horse skull with the deeper lower jaw (`docs/evidence/look-tuner/criaturas-render-reads-file.jpg`, left no file, right the file).
+- **First-quest e2e hash** `842cb0e89089d1c4`, both runs (27 checks x 2).
+- **Suites** (this branch, exit codes): `make godot-test` 0 — 4,848 checks, 0 failures; `make godot-studio-test` 0 — 944 + 300 + 807 + 54,000 + 43 + 425 + 58 = 56,577 checks, 0 failures, plus 45 web files; `make godot-first-quest-e2e` 0 — 27 x 2; `make godot-look-tuner-test` 0 — 718 checks, 0 failures. They were run with `make -o godot` (the engine library was copied from the `all-fixes` worktree, same commit, no scons).
+- **Sliders at min and max:** on Merodeador, Inicial A, Espinodo: 85 + 96 + 91 = 272 builds (every mouth control, every species multiplier the creature has, every proportion slider of every family present, min, max and, for ranges, min/min, max/max, min/max): no NaN or inf vertex, triangles and area > 0, extent within 3x of the built-in creature (worst 1.29x).
+- **Ranges = documented**: the test reads `mouth_looks.gd`, parses the `# [a - b]` of every numeric PARAMS key and compares with `RANGES`, with the schema and with the slider on screen.
+- **Undo / redo / compare / reset / picking / English** are tested through the real scene (headless).
+
+## Notes for the planner
+- The skull mouths are still off in the game. Whatever the owner saves for `fauces` creatures only shows once `NEW_MOUTH` is on; the proportion and species rules show now (eyes, horns, crests…).
+- Slider values are in the units of the code (head units `r`, radians for tilt). The one-line hints are the PARAMS comments in plain Spanish.
+- `Looks.params()` is called once per mouth build; the override read is a dictionary lookup, no measurable cost.
+- A static-variable trap found on the way: assigning `Over.path_override = x` from another script before the script's first function call is silently undone by its initialiser; use `LookOverrides.use_file(path)`.
+
+## Item 8: can the nest editor open a valley species or a starter and save it back?
+See the final report of the run (copied here): **Open: yes. Save back as that species: no.**
+- Open: `godot/studio/` is the nest editor (`studio/ui/studio.tscn`; from the game: the menu's "studio" entry, `Game.goto_studio()`). File menu → **Importar JSON** (a native OS file dialog on the real file system) → choose `godot/game/data/<id>.json` (`rondo`, `zanco`, `espinodo`, `garfio`, `acechalunas`, `babosa`, `brujula`, `corona`, `merodeador`, `hatchling`, `starters/a_grazer` … `e_first`). `Genome.parse` accepts all 15 (checked headless: ok, no warnings; schema `cpore.creature/4` is migrated to `/5` and every part gets `level: 1, tier: 0`). Spine, thickness and parts can then be edited. The "new" menu only offers the current starter seed (`Model.STARTER_SEEDS`), not the species.
+- Save: **Guardar** (`save_current`) writes `user://studio/<slug-of-name>.json` (`~/.local/share/godot/app_userdata/<project>/studio/`), which the game reads as the player's creature (newest file wins). **Exportar JSON** writes to any path, including `godot/game/data/<id>.json`, but nothing re-reads the species from the studio, the schema would be `/5` with `level/tier` fields the species files do not have (not checked against the species loader `Profile.load_json` / `island.gd SPECIES_BODY`), and valley species keep their identity by the genome's `name` (looks, `wears`, `SPECIES_LOOK` are keyed by it).
+- Smallest change to allow it (not built): in `studio/ui/studio.gd` add two File-menu items, "Abrir especie del valle" (a list of the 15 ids → `import_path("res://game/data/<id>.json")`) and, only when `OS.is_debug_build()`, "Guardar como especie" (writes the document back to `res://game/data/<id>.json` in schema `/4` format, dropping `level`/`tier`, keeping `name`), about 40 lines plus one round-trip test (open → save → the file is byte-identical for an unedited species, the first-quest hash and `godot-test` unchanged). The first-quest hash needs checking because species bodies feed `Profile`.
