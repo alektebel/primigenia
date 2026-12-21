@@ -135,7 +135,7 @@ func lower_leg(lo: Node3D, w: float, a: float, b: float, rj: float, off: Vector3
 	var pts := []
 	var rx := []
 	var rn := []
-	var k_knee := rj / (w * float(SHIN[0][1]))
+	var k_knee := .76 * rj / (w * float(SHIN[0][1]))   # a little inside the knee ball: the first ring is not centred on the joint
 	for i in rings:
 		var u := float(i) / (rings - 1)
 		var r := shin_radius(u, uh)
