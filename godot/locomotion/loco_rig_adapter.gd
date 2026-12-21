@@ -263,9 +263,13 @@ static func _bend_spine(creature, pose: Dictionary, desc: Dictionary) -> void:
 	if root_b != null and sk.has_method("get_bone_global_rest") and creature.neck_bones.size() > 0 and creature.neck_bones[0] > int(root_b):
 		from_creature = int(creature.neck_bones[0])
 	var extra := PackedFloat32Array()
+	var clear_on: bool = not act.is_empty() and pose.has("ground_y") and creature.get("head_bone") != null and not (desc.leg_ids as Array).is_empty()
+	if clear_on and creature.has_meta(&"hc_extra"):
+		extra = creature.get_meta(&"hc_extra")
 	_pose_bones(sk, nb, yaw_abs, pit_abs, act, extra, root_b, from_creature)
-	if not act.is_empty() and pose.has("ground_y") and creature.get("head_bone") != null:
-		_head_clear(creature, sk, nb, yaw_abs, pit_abs, act, root_b, from_creature, float(pose.ground_y), desc)
+	if clear_on:
+		_head_clear(creature, sk, nb, yaw_abs, pit_abs, act, root_b, from_creature, float(pose.ground_y), desc, extra)
+		creature.set_meta(&"hc_extra", extra)
 
 ## Writes every bone's pose rotation: the loco pose (absolute yaw/pitch per bone) plus the action layer's deltas plus `extra_dp` (extra pitch per bone, may be empty).
 static func _pose_bones(sk, nb: int, yaw_abs: PackedFloat32Array, pit_abs: PackedFloat32Array, act: Dictionary, extra_dp: PackedFloat32Array, root_b, from_creature: int) -> void:
@@ -299,11 +303,12 @@ static func _pose_bones(sk, nb: int, yaw_abs: PackedFloat32Array, pit_abs: Packe
 			gpose[b] = (gpose[par] as Quaternion) * q if gpose.has(par) else q
 
 const HEAD_CLEAR := -0.03          # m: the lowest point of a neck bone's skin or of the mouth may be this far under the ground before the neck is lifted (the points are an estimate: the skin blends two bones, the estimate was up to 4 cm low)
+const HEAD_RELEASE := 0.03          # rad per frame the extra pitch is let go when the head is clear again
 const HEAD_CLEAR_MAX := 0.9         # rad: the most extra pitch the ground rule adds to one joint
 
 ## COLL-1: the real skeleton is posed (loco carriage + action deltas); if a neck bone or the mouth dips under the ground, pitch the joints before it up,
 ## nearest the tip first, and re-pose (at most 4 passes). The action solver does the same on its rest-skeleton model, which does not know the loco head carriage.
-static func _head_clear(creature, sk, nb: int, yaw_abs: PackedFloat32Array, pit_abs: PackedFloat32Array, act: Dictionary, root_b, from_creature: int, ground_y: float, desc: Dictionary) -> void:
+static func _head_clear(creature, sk, nb: int, yaw_abs: PackedFloat32Array, pit_abs: PackedFloat32Array, act: Dictionary, root_b, from_creature: int, ground_y: float, desc: Dictionary, extra: PackedFloat32Array) -> void:
 	var chain: Array = []
 	for nbn in creature.neck_bones:
 		chain.append(int(nbn))
@@ -314,9 +319,10 @@ static func _head_clear(creature, sk, nb: int, yaw_abs: PackedFloat32Array, pit_
 	var unit: float = desc.unit
 	var reach: Dictionary = load("res://creature/creature_reach.gd").points(creature)
 	var go := float(creature.ground_offset)
-	var extra := PackedFloat32Array()
-	extra.resize(nb)
-	for _pass in 4:
+	if extra.size() != nb:
+		extra.resize(nb)
+	var released := false
+	for _pass in 5:
 		var base: Transform3D = (creature.global_transform as Transform3D) * Transform3D(Basis(), Vector3(0.0, go, 0.0))
 		var worst := 0.0
 		var wi := -1
@@ -336,6 +342,17 @@ static func _head_clear(creature, sk, nb: int, yaw_abs: PackedFloat32Array, pit_
 				wi = k
 				wpos = T.origin
 		if wi < 0 or worst < 0.002:
+			# nothing under the ground: let the correction go, a little per frame (it never pops back to the action's own pose)
+			if not released:
+				released = true
+				var any := false
+				for q in chain:
+					if absf(extra[q]) > 1e-4:
+						extra[q] = move_toward(extra[q], 0.0, HEAD_RELEASE)
+						any = true
+				if any:
+					_pose_bones(sk, nb, yaw_abs, pit_abs, act, extra, root_b, from_creature)
+					continue
 			break
 		var left := worst
 		var tip: Vector3 = wpos
