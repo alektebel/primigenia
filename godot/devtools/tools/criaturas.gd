@@ -185,7 +185,7 @@ func _head_target() -> Vector3:
 func _head(pair: bool) -> void:
 	var n := int(job.frames)
 	var base := c.transform
-	stage.orbit(_head_target(), 0.0, fr.hpitch, fr.hd * (1.3 if pair else 1.0), 34.0)   # the half-width frame of the side-by-side is narrow: more room
+	stage.orbit(_head_target(), 0.0, fr.hpitch, fr.hd * (1.6 if pair else 1.0), 34.0)   # the half-width frame of the side-by-side is narrow: more room
 	for k in 3:
 		await RenderingServer.frame_post_draw
 	for f in n:
