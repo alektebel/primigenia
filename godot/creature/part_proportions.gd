@@ -166,3 +166,11 @@ static func foot_scale(w: float, s_load: float) -> float:
 	if not ROUND3 or w <= 1e-4 or s_load <= 1e-4:
 		return 1.0
 	return clampf(pow(s_load / (FOOT_K * w), FOOT_EXP), FOOT_CLAMP.x, FOOT_CLAMP.y)
+
+## Stalk eyes (Zanco's `tallo`): the ball is the same share of the head as any eye times this (a snail or a crab's eye on its stalk is bigger than a
+## sunk eye of the same head, but never the size of the head). Starting value.
+const STALK_EYE_MULT := 1.7
+static func stalk_eye_radius(radius: float, size: float) -> float:
+	if not ROUND3:
+		return .2 * size
+	return eye_radius(radius, size, STALK_EYE_MULT)

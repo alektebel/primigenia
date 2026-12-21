@@ -397,13 +397,17 @@ func _mouth(kind: String, p: Dictionary, off: Vector3) -> Node3D:
 	return g
 
 
-func _eye(p: Dictionary, off: Vector3, stalk: bool) -> Node3D:
+func _eye(p: Dictionary, off: Vector3, stalk: bool, mount_r := 0.0) -> Node3D:
 	var g := Node3D.new()
 	var er: float = .2 * p["size"]
+	var stalk_r: float = .09 * p["size"]
+	if stalk and CreatureJoints.level > 0 and mount_r > 0.0:   # round 3: the ball on a stalk follows the head like any eye, a bit bigger (part_proportions.gd STALK_EYE_MULT)
+		er = preload("res://creature/part_proportions.gd").stalk_eye_radius(mount_r, float(p["size"]))
+		stalk_r = minf(stalk_r, er * .55)
 	var e := _group(g, "eye")
 	if stalk:
 		var L: float = p["len"]
-		_mesh(CreatureGeo.curve_tube(func(u): return Vector3(0, L * .35 * u * u, L * u), .09 * p["size"], 10, 10, X0).skinify(off, .3), "skin", g)
+		_mesh(CreatureGeo.curve_tube(func(u): return Vector3(0, L * .35 * u * u, L * u), stalk_r, 10, 10, X0).skinify(off, .3), "skin", g)
 		e.position = Vector3(0, L * .35, L)
 	else:
 		e.position.z = -er * .3   # sunk in a socket: about a third of the ball is outside the skin, the lids close over the rest
@@ -446,7 +450,7 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 				return _eye(p, o, false)
 			return Exemplars.new(self).eye(p, mount_r)
 		"tallo":
-			return _eye(p, o, true)
+			return _eye(p, o, true, mount_r)
 		"antena":
 			var g := Node3D.new()
 			var L: float = p["len"]
