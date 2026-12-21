@@ -1,0 +1,14 @@
+rule                  ratite/corredor   ratite/zanco      
+taper                 ok   4.4          ok   4.84         
+heel_share            ok   0.333        ok   0.291        
+foot_area_over_S2     ok   0.119        ok   0.126        
+toe_count             ok   3            ok   3            
+toe_width             ok   0.624        ok   0.948        
+toe_angle             ok   18.3         ok   18.3         
+triangles_high        ok   2.24e+03     ok   2.24e+03     
+triangles_low         ok   745          ok   745          
+contact_height_walk   ok   0.0449       ok   0.768        
+contact_height_run    ok   0.045        ok   0.768        
+slip                  ok   0.000143     ok   0.000286     
+old config fails: []
+new configs fail: none

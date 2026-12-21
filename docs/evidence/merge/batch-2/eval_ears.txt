@@ -1,0 +1,36 @@
+rule  statement                                                                                         old          new
+E1    The ear has thickness: a median blade thickness over blade width above a floor (not a ze           ok           ok
+E2    The ear is a closed solid, not a single-sided sheet: at least this share of rays through           ok           ok
+E3    The ear is cupped: the blade's depth along its smallest axis minus twice its thickness,    FAIL 36/36    FAIL 4/36
+E4    The root is welded to the head: the nearest ear vertex lies within a small share of the     FAIL 4/36    FAIL 4/36
+E5    ...and the skin runs on: the normals of the ear vertices on the body surface follow the    FAIL 36/36   FAIL 18/36
+E6    The inside colour is the creature's own: its distance from the nearest colour of the cre    FAIL 4/36    FAIL 4/36
+E7    ...and it is lighter than the skin (inner skin is paler than the outer)                    FAIL 20/36    FAIL 4/36
+E8    Ear reach (the farthest blade vertex from the root) over head diameter stays inside the     FAIL 4/36    FAIL 4/36
+E9    The ear does not run through the eyes, horns, crest or mouth: share of its mesh edges th    FAIL 6/36   FAIL 14/36
+E10   Not two flaps: the face-on silhouette of the ear is not an ellipse (intersection over un   FAIL 36/36    FAIL 4/36
+E11   The two ears are mirror images (worst vertex distance to the mirrored ear, over the ear    FAIL 18/18    FAIL 2/18
+E12   Triangles per ear within the part budget (2,500 high, 800 low)                             FAIL 18/36    FAIL 2/36
+
+creature            tier  look      tris old -> new      merged draws old -> new
+rondo               high             20990 ->   21150        41 ->   41
+zanco               high             11732 ->   11732        18 ->   18
+acechalunas         high             29818 ->   29978        55 ->   55
+starters/a_grazer   high             26313 ->   26473        44 ->   44
+starters/b_runner   high             20647 ->   20807        37 ->   37
+canon/atalaya       high             19826 ->   19826        37 ->   37
+canon/hondero       high             26152 ->   26872        32 ->   32
+canon/lanudo        high             45142 ->   45302        49 ->   49
+canon/odrero        high             20890 ->   21050        38 ->   38
+canon/saltarroca    high             19826 ->   19986        37 ->   37
+rondo               low              10098 ->    8074        41 ->   41
+zanco               low               6164 ->    6164        18 ->   18
+acechalunas         low              13984 ->   11960        55 ->   55
+starters/a_grazer   low              17982 ->   15958        44 ->   44
+starters/b_runner   low              10972 ->    8948        37 ->   37
+canon/atalaya       low              16034 ->   16034        37 ->   37
+canon/hondero       low              18810 ->   17026        32 ->   32
+canon/lanudo        low              38246 ->   36222        49 ->   49
+canon/odrero        low              17098 ->   15074        38 ->   38
+canon/saltarroca    low              16034 ->   14010        37 ->   37
+creatures with more merged draws than before: 0
