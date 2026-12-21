@@ -1,0 +1,44 @@
+# SP-1: four alpha species become four different animals (look only)
+
+Tracker test: **SP-1** (to add: "At game distance and in a black silhouette lineup, Rondo, Zanco, Espinodo and Garfio read as four different animals; first-quest hash unchanged"). Pillar 4 (exploration, species by species) and 7 (real biology) of `docs/VISION.md`. Branch `art/species-sp1`, worktree `/home/diego/Desarrollo/cpore-wt/species-sp1`, from main `claude/v0.1-restore`. Plan: `species-variety.md` (planner, 2026-12-21), sections 0, 3 (alpha species) and 4.
+Source: the owner (2026-12-21): "we are repeating the same creature format for all the creatures. be more creative"; "I liked Acechalunas' mouth as it was. Retrieve it as well for other creatures."
+
+## Read first
+`AGENTS.md`; `species-variety.md` sections 0, 2 and the four alpha concepts in 3; `docs/briefs/parts-all-result.md` (SPECIES_LOOK, proportions, mesh hashes, evidence tools); the genomes `godot/game/data/{rondo,zanco,espinodo,garfio}.json`; `godot/creature/exemplars.gd` (`SPECIES_LOOK`), `godot/creature/part_proportions.gd`, `godot/creature/jaw_nipper.gd`; `godot/game/island/island.gd` 698-716 (`SPECIES_BODY`, `SPECIES_SCALE`, the 0.6 m collision note); `godot/game/stage/stage_setup.gd` 222-228 (`garfio_profile`) and 433-475 (who the first loop spawns); `godot/game/stage/profile.gd`; `core/src/stage_genome.c` 291-316 (`cp_stage_grip_project`); `godot/locomotion/loco_morphology.gd` (`_classify`); the contact sheets `cpore-wt/parts-all/build/parts-review/criaturas/0[1-4]-*.jpg` (today's bodies).
+
+## Why these four are look-only (or provably safe)
+- Rondo, Zanco and Espinodo: the C sim takes their numbers from `CP_STAGE_SPECIES` in `core/src/stage_world.c`, gives them the 0.6 m collision radius and their leg count from the setup; their `game/data` genome is only drawn. Changing nodes, parts and leg count changes no sim value.
+- Garfio: its genome passes through `Profile.from_studio`; `garfio-combat.json` overwrites mouth, charge, spit, tail, hp, stamina, speed. What the genome still decides, and what you must keep exactly: `radius_cm` 50 (node z from −0.5 to 0.5, largest node radius ≤ 0.5), `grip_legs` 4 (exactly two leg parts, both `pata`, no `single`), `grip_traits` 0 (no sprawl: every leg `|f.x| < 0.4 × |f.y|`; no `pezuna`/`foot_hoof`/`leg_sucker`/`foot_gecko`/`excavadora`; no arm with `1.5 × size ≥ stand + node y span`), `guard` 0 and `fire` 0 (no `placa`, `shell_plate`, `fire_gland`). Print the profile before and after (`Profile.from_studio` with `game/data/parts.json`) and show they are equal key by key.
+
+## Work
+1. **Rondo: "a humming boulder with a knob on its nose".** Rebuild `rondo.json` to the plan's sketch: a barrel almost as tall as it is long, no neck, a stub tail, the head half sunk into the front, two short thick `pata` pairs under the belly, `romo` kept (its signature), eyes high on the head, tiny ears, no crest; pale throat and belly by countershading (`cs` ~0.8, pale `cC`). Keep `SPECIES_SCALE` 0.8 unless the footprint (length after scale) exceeds 1.45 m; then lower the scale, never raise the footprint.
+2. **Zanco: "a walking stilt with a periscope neck".** One `zanca` pair at t ≈ 0.5 under the centre of mass (a biped: `loco_morphology` will class it `horizontal_biped` or `upright_biped`; either is fine), a small egg body high up, a near-vertical long neck to a head top of ~2.8 m after scale, stalk eyes (`tallo`) and `pico` kept, a raised tail fan (`aleta` at t ≈ 0.04), no ears.
+3. **Espinodo: "a spiny doormat that lies flat and snaps".** Wide, flat, low body, legs sprawled out to the sides (lizard push-up elbows), **`jaw_nipper` instead of `fauces`** at the head tip (add `"Espinodo": {"jaw_nipper": {"scale": ...}}` to `SPECIES_LOOK`, start at 1.6, judge by eye against Acechalunas' 2.1), two short brow horns, the quills as a sideways fringe around the flanks (fewer than today: at most 8 pairs + 2 on the spine), `tail_hammer` kept. Its unscaled rest height must stay above 0.5 m (`creature/tests/test_creature.gd` 470). It is drawn at 0.7, 1.0 and 1.4 of its size in the raid: check all three.
+4. **Garfio: "a hunchbacked bone-cracker with a mane"** under the SAFE rule above: shoulders about 1.5 × the hips, back sloping down to a short rump, head at shoulder height and forward, long front legs and short hind legs, the dark `cresta` as a mane along neck and hump (keep its `SPECIES_LOOK`), `fauces` kept (signature), remove the small `arm_grasper`, short `tail_spike`. Copy the final file byte-equal to `web/stage/species/garfio.json` (`game/tests/test_profile.gd` 36-39). **If `make godot-actions-test` or `make godot-play-test` fails on Garfio and the cause is the body, revert Garfio to main's file, keep the other three, and say so in the result.**
+5. **Acechalunas is not touched** (the owner likes its mouth as it is).
+6. **Silhouette lineup tool** `godot/creature/tools/silhouette_lineup.gd`: every creature of a list drawn unshaded black on white, orthographic, side view and front view, ground line, a 1 m bar, each at its game scale (`SPECIES_SCALE` and the raid's 0.7/1.0/1.4 for Espinodo), names under them. Two rows: main's bodies (read them from a git worktree of main or from `git show main:godot/game/data/<id>.json` into a temp dir) above this branch's. Output JPG.
+7. **Videos:** re-render the four turntables with `godot/devtools/tools/turntable.gd` (body and head views) and add a section "SP-1: especies nuevas" to the review page under `build/parts-review/` (copy the page pattern of `build/parts-review/turntables/index.html`; old beside new). Also a short walking clip per species (walk and run on flat ground: a zoo course is enough) so the owner sees the biped and the sprawler move.
+8. **Valley stills at game distance:** the camera at 11.8 m from the herd, the raid mound and Garfio's home on the greybox first loop, before and after (`godot/creature/tools/parts_all_shots.gd` has a valley preview stage).
+9. **Mesh-hash fixture:** `creature/tests/test_radial.gd` checks `creature/tests/fixtures/bilateral_mesh_hashes.json`. Re-record only the keys of the species you changed (`species:rondo`, `species:zanco`, `species:espinodo`, `species:garfio`) with `creature/tools/mesh_hashes.gd`; every other key must stay byte-identical. Write the old and new values in the result.
+
+## Guards
+- Look only. No change under `core/`, no event id, no snapshot number, no change to `CP_STAGE_SPECIES`, `stage_setup.gd`, `island.gd` logic (a `SPECIES_SCALE` value may change only to keep a footprint ≤ 1.45 m), `game.gd`, any starter file, `merodeador.json`, `acechalunas.json`, `babosa.json`, `brujula.json`, `corona.json`.
+- **First-quest e2e hash must stay 842cb0e89089d1c4** (tick 7398), measured on this branch after the last change, second run identical. `make godot-first-loop-e2e` hashes equal to main's.
+- Garfio's profile dictionary equal key by key before and after (print both in the result).
+- No existing assertion changed except the four mesh-hash keys in item 9.
+- Parts: use existing parts only; no new part id, no change to `parts.json`.
+- Motion: no change to `locomotion/` or `actions/`. If a body cannot walk without a motion change, simplify the body, do not touch the animation, and report it.
+- Machine rules of `AGENTS.md`: software GL (`LIBGL_ALWAYS_SOFTWARE=1`, `xvfb-run -a`, `--rendering-driver opengl3`), `--audio-driver Dummy`, `timeout`, `nice -n 10`, `--check-only` first for the new script, kill only your recorded pids, never `pkill`.
+
+## Suites (all on this branch after the last change; rerun a failure alone before it counts)
+`make godot-test`, `make godot-studio-test`, `make godot-play-test`, `make godot-actions-test`, `make godot-first-quest-e2e`, `make godot-alpha-release-test`, `make godot-first-loop-e2e` (compare its hashes with the same target run on main), `make godot-first-loop-valley-check`, `make proof`. Capture exit codes and each "checks, failures" line.
+
+## Evidence (JPG, not PNG; local media under `build/parts-review/sp1/`, stills committed under `docs/evidence/species/sp1/`)
+- `lineup-side.jpg`, `lineup-front.jpg`: black silhouettes, main above, branch below, same scale.
+- turntables and walking clips on the review page section "SP-1: especies nuevas".
+- `valley-before-after.jpg` at 11.8 m.
+- A one-line verdict per species in the result: does it read as a different animal at 11.8 m? Say plainly where it does not.
+
+## Result note
+`docs/briefs/species-variety-stage1-result.md` with a Handoff section kept current: what changed per species (genome diff summary), Garfio's profile before/after, the four mesh-hash keys old → new, suite lines, the hash, what you did not verify (colour and gloss under software GL; bipeds on slopes; the raid at 1.4 in a fight), and anything reverted.
+Commit WIP to the branch before stopping. **Do not merge.** Merge main into the branch before asking for review.
