@@ -238,8 +238,8 @@ func _round2() -> void:
 	var view := {"front": [0.0, .1], "tq": [PI * .25, .12]}
 	for name in view:
 		stage.orbit(fr.hctr, view[name][0], view[name][1], fr.hd * .8, 34.0)
-		for st in ["rest", "alert"]:
-			_lids(0.0, 1.0 if st == "alert" else 0.0)
+		for st in ["rest", "alert", "blink"]:   # blink (batch-2): lids closed
+			_lids(1.0 if st == "blink" else 0.0, 1.0 if st == "alert" else 0.0)
 			for k in 2:
 				await RenderingServer.frame_post_draw
 			await _save("%s_%s" % [name, st])
