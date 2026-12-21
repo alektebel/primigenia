@@ -26,9 +26,9 @@ func _initialize() -> void:
 	_run()
 
 
-func _ring_radius(pos: PackedVector3Array, from: int) -> float:
+func _ring_radius(pos: PackedVector3Array, from: int, sides := 14) -> float:
 	var r := 0.0
-	for j in 14:
+	for j in sides:
 		r = maxf(r, Vector2(pos[from + j].x, pos[from + j].z).length())
 	return r
 
@@ -57,10 +57,19 @@ func _run() -> void:
 				CreatureFit._meshes(l.upper, ms_up)
 				CreatureFit._meshes(l.lower, ms_lo)
 				var up_pos: PackedVector3Array = (ms_up[0].get_meta("geo") as CreatureGeo).pos
-				var lo_pos: PackedVector3Array = (ms_lo[0].get_meta("geo") as CreatureGeo).pos
+				# The runner's lower leg (zanca) is one lofted mesh named Shin (12 sides) after the knee ball; the other legs start with their tube.
+				var tube_i := 0
+				var ball_i := 1
+				var lo_sides := 14
+				for k in ms_lo.size():
+					if ms_lo[k].name == "Shin":
+						tube_i = k
+						ball_i = 0
+						lo_sides = 12 if (ms_lo[k].get_meta("geo") as CreatureGeo).pos.size() % 12 == 0 and (ms_lo[k].get_meta("geo") as CreatureGeo).pos.size() % 14 != 0 else 14
+				var lo_pos: PackedVector3Array = (ms_lo[tube_i].get_meta("geo") as CreatureGeo).pos
 				var ru := _ring_radius(up_pos, up_pos.size() - 14)
-				var rl := _ring_radius(lo_pos, 0)
-				var rs: float = (ms_lo[1].get_meta("geo") as CreatureGeo).aabb().size.x * .5
+				var rl := _ring_radius(lo_pos, 0, lo_sides)
+				var rs: float = (ms_lo[ball_i].get_meta("geo") as CreatureGeo).aabb().size.x * .5
 				var over := rs / maxf(ru, rl)
 				worst_over = maxf(worst_over, over)
 				var tag := "%s %s side %d level %d" % [e[0], l.type, l.side, level]
@@ -79,8 +88,10 @@ func _run() -> void:
 					var gap := 0.0
 					for j in 14:
 						var pu: Vector3 = l.upper.transform * up_pos[up_pos.size() - 14 + j]
+						gap = maxf(gap, pu.distance_to(l.knee) - rs * l.upper.transform.basis.get_scale().y)
+					for j in lo_sides:
 						var pl: Vector3 = l.lower.transform * lo_pos[j]
-						gap = maxf(gap, maxf(pu.distance_to(l.knee), pl.distance_to(l.knee)) - rs * l.upper.transform.basis.get_scale().y)
+						gap = maxf(gap, pl.distance_to(l.knee) - rs * l.upper.transform.basis.get_scale().y)
 					worst_gap = maxf(worst_gap, gap)
 					check(gap <= rs * .02 + 1e-4, "%s bend %d: a tube end sticks %.4f out of the ball" % [tag, int(bend), gap])
 			c.queue_free()

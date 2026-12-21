@@ -12,6 +12,7 @@ extends RefCounted
 ## Leg parts are built by make_leg() instead (they are IK chains).
 
 const Exemplars := preload("res://creature/exemplars.gd")
+const ZancaLeg := preload("res://creature/zanca_leg.gd")
 const DEFAULT_ASSET_DIR := "res://creature/assets/"
 const WingData := preload("res://creature/creature_wing.gd")
 const X0 := Vector3(1, 0, 0)
@@ -931,6 +932,7 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 	ft.name = "foot"
 	var hip_r := 0.0
 	var haunch := false
+	var reach := 0.0
 	var ankle_r := w * .7           # the garra ankle ball; `dedos` uses .8 w
 	if CreatureJoints.level == 0:
 		# F10 `today`: the old knee ball (1.08 w) and straight tubes. Kept byte for byte for the radial mesh-hash guard.
@@ -943,23 +945,28 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		# both limb ends, the calf starts full behind and tapers. Cursorial mammals and birds (cheetah, ostrich): the joint is narrow.
 		var rj := knee_end_radius(w)
 		var thigh := minf(w * 1.3, rj * 1.34)
+		if type == "zanca" and not ZancaLeg.legacy:
+			thigh = rj * 1.6   # drumstick, clamped to the bulge limit inside _upper_limb
 		haunch = mode < 1.5 and torso_r > 0.0 and thigh <= HAUNCH_RHO_MAX * torso_r   # only limbs of muscle on bone: arthropod sclerites have no gluteal mass
 		# Round 4: a strongly two-coloured body keeps the round 2 root (no ridge, no hip colour blend): see root_colour_gap.
 		var plain := torso_r > 0.0 and root_clash(root_gap)
 		haunch = haunch and not plain
-		var ug := _upper_limb(w, a, rj, inward, thigh, haunch)
-		var lg := _lower_limb(w, b, rj)
-		var grip := type in ["pata", "leg_sprinter"]
+		var runner := type == "zanca" and not ZancaLeg.legacy
+		var ug := _upper_limb(w, a, rj, inward, thigh, haunch, runner)
+		var lg := _lower_limb(w, b, rj) if not runner else null
+		var grip := type in ["pata", "leg_sprinter", "zanca"]   # resampled thigh, light knee balls
 		var low := grip and Exemplars.low_detail()
 		if grip:
 			ug = Exemplars.resample(ug, 7 if low else 11, 7 if low else 14)
-			lg = Exemplars.resample(lg, 4 if low else 7, 7 if low else 14)
+			if lg != null:
+				lg = Exemplars.resample(lg, 4 if low else 7, 7 if low else 14)
 		ug.skinify(o, .15)
 		if mode < 1.5 and not plain:
 			blend_root_shade(ug, a, w, hip_dd if haunch else lerpf(hip_dd, .15, .5), 1.5 if haunch else 1.0)
 		_mesh(ug, "skin", up)
 		hip_r = float(ug.get_meta("hip_r"))
-		_mesh(lg.skinify(o, .05), "skin", lo)
+		if lg != null:
+			_mesh(lg.skinify(o, .05), "skin", lo)
 		var rs := rj * KNEE_OVER
 		_mesh(CreatureGeo.sphere(1.0, 8 if low else (12 if grip else 20), 4 if low else (6 if grip else 12)).scale(rs, rs, rs).skinify(o, .1), "skin", lo)
 		_mesh(CreatureGeo.sphere(1.0, 6 if low else (8 if grip else 12), 4 if low else (5 if grip else 8)).scale(rs * .4, rs * .36, rs * .3).translate(0, rs * .06, rs * .78).skinify(o, .1), "skin", lo)
@@ -967,6 +974,13 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 	if type == "pata" and CreatureJoints.level > 0:
 		var form := int(mats.bio.get("seed", 0)) % 3
 		Exemplars.new(self).grip(ft, w, o, 3, [.52, .68, .39][form], [1.6, 1.38, 1.85][form])
+	elif type == "zanca" and CreatureJoints.level > 0 and not ZancaLeg.legacy:
+		var zl = ZancaLeg.new(self)
+		zl.lower_leg(lo, w, a, b, knee_end_radius(w), o)
+		var zf := ZancaLeg.form_of(p)
+		zl.build_foot(ft, w, o, zf, ZancaLeg.foot_fit(zf, w, load_s))
+		load_s = 0.0   # the foot is sized by its own contact-area rule
+		reach = ZancaLeg.reach_of(ft)
 	elif type == "leg_sprinter" and CreatureJoints.level > 0:
 		preload("res://creature/leg_sprinter.gd").new(self).build(lo, ft, w, b, o)
 	elif kind in ["runner", "sucker", "spring", "cloven", "gecko"]:
@@ -994,7 +1008,7 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 			for c in ft.get_children():
 				(c as Node3D).scale *= fk
 				(c as Node3D).position *= fk
-	return {"up": up, "lo": lo, "ft": ft, "hip_r": hip_r, "ridge": haunch}
+	return {"up": up, "lo": lo, "ft": ft, "hip_r": hip_r, "ridge": haunch, "reach": reach}
 
 
 ## Knee end radius of both limb tubes at the current F10 `joints` level: the old ball radius (1.08 w at `today`) shrunk to keep that
@@ -1150,7 +1164,7 @@ static func haunch_ridge(r: float, t: Vector3, n: Vector3, up: Vector3, big_r: f
 ## taper to the knee and a mild muscle swell. Replaces the old cylinder + thigh ellipsoid that read as a separate blob.
 ## `thigh` (rounded levels): the thigh radius at the top; the root fillet then decays over about one limb width and the thigh tapers
 ## into the knee. Negative = today's shape.
-static func _upper_limb(w: float, a: float, knee_r: float = -1.0, inward := Vector3.ZERO, thigh := -1.0, ball_top := false) -> CreatureGeo:
+static func _upper_limb(w: float, a: float, knee_r: float = -1.0, inward := Vector3.ZERO, thigh := -1.0, ball_top := false, drum := false) -> CreatureGeo:
 	if knee_r < 0.0:
 		knee_r = w * 1.02
 	var n := 14
@@ -1183,6 +1197,9 @@ static func _upper_limb(w: float, a: float, knee_r: float = -1.0, inward := Vect
 			var flare := 1.0 + .3 * (1.0 - smoothstep(0.0, 1.0, d))
 			var taper := lerpf(thigh, knee_r, u * u * (3.0 - 2.0 * u))
 			var swell := 1.0 + .05 * sin(PI * clampf(u / .75, 0.0, 1.0))
+			if drum:   # drumstick: the muscle is thickest high under the flank and thins quickly to the knee
+				taper = lerpf(thigh, knee_r, pow(smoothstep(0.0, 1.0, u), .72))
+				swell = 1.0 + .16 * sin(PI * clampf(u / .6, 0.0, 1.0))
 			pts.append(Vector3(0, -a * u, 0))
 			rad.append(taper * swell * flare)
 			continue
@@ -1195,7 +1212,7 @@ static func _upper_limb(w: float, a: float, knee_r: float = -1.0, inward := Vect
 		# A short leg cannot fit a fillet of a whole limb width and still taper, and the rings next to the hip are tilted (the root
 		# runs inward, the limb down), so their top view is wider than their radius. Scale the excess over the knee end so that what
 		# part-fit measures (widest top view of the vertices between 10 % and 60 % of the limb) is at most UPPER_OVER x the knee end.
-		var limit := UPPER_OVER * knee_r
+		var limit := (UPPER_OVER + (.08 if drum else 0.0)) * knee_r
 		for _it in 6:
 			var probe := CreatureGeo.alloc_tube(pts.size(), 14)
 			probe.fill_tube(pts, rad, 14, X0, false)
