@@ -49,7 +49,7 @@ Nothing since 2026-12-19 has been judged on the GPU at full power; no new part, 
 `_ev3-pkg-dbc582f1`, `turn-base`, `prop-base`, `parts-all-base`, `parts-clip-main`, `fixes-before` (keep `fixes-after`, `parts-clip`, `parts-all` while their pages are in use).
 
 ## Next free ids
-Decision **A249**. Events next free **44**; snapshot next free 27. CP_STAGE_VERSION 9. Terrain version 5. Tracker tests to add: **ED-2, SP-1, SP-2, OCT-1**; results to write on PART-1/2, ISL-B/C, QA-1.
+Decision **A250**. Events next free **44**; snapshot next free 27. CP_STAGE_VERSION 9. Terrain version 5. Tracker tests to add: **ED-2, SP-1, SP-2, OCT-1**; results to write on PART-1/2, ISL-B/C, QA-1.
 
 ## Session gotchas
 - Owner launch (only when asked), package: `cd <package dir> && DISPLAY=:0 __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only ./primigenia.x86_64`.

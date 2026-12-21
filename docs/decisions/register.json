@@ -16295,5 +16295,74 @@
     }
    }
   ]
+ },
+ {
+  "id": "A249",
+  "date": "2026-12-21",
+  "title": "Gecko pads: a late, costly foot that climbs anything short of an overhang; licence rules for downloaded models",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A249.1",
+    "text": "A gecko-pad foot part lets a creature climb any slope short of an overhang; it is a late and expensive part and is slow on flat ground, so that the caldera wall still matters. Slope limit, DNA cost, unlock point and flat-ground speed are starting values to be set by the plan and checked by its test.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "GECKO-1",
+     "note": "plan pending"
+    }
+   },
+   {
+    "id": "A249.2",
+    "text": "The gecko foot and a gecko eye (large, lidless, vertical slit pupil) are built by us from anatomy; the downloaded gecko scan is CC BY-NC and is looked at only, never used as a mesh.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "GECKO-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A249.3",
+    "text": "Downloaded models are filed by licence under ~/Desarrollo/cpore-refs/scans/sketchfab: parts may be derived only from CC0, public domain or CC BY files; NonCommercial, ShareAlike and NoDerivatives files are reference only; models taken from commercial games or films are not used at all, not even as design reference.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "INDEX.md in that folder"
+    }
+   },
+   {
+    "id": "A249.4",
+    "text": "Ideas recorded, not planned: a human-like jaw and teeth as an unlockable mouth; humans as a later species.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "owner 2026-12-21"
+    }
+   }
+  ]
  }
 ]
