@@ -144,7 +144,6 @@ const ARROW_PX := 18.0
 const ARROW_NEAR_PX := 56.0
 var _drop_fx := {}                    # {point: Vector3 (view space), t: seconds}
 var _flash_dna := 0.0
-var _girth_fx := 0.0
 var palette_card: PanelContainer
 var palette_body: VBoxContainer
 var palette_open := false
@@ -199,6 +198,8 @@ func _ready() -> void:
 	_baseline = model.snapshot()
 
 func _process(dt: float) -> void:
+	if _drag.get("kind") == "end" and _drag.has("goal"):
+		_follow_end()
 	if _flash_timer > 0.0:
 		_flash_timer -= dt
 		if _flash_timer <= 0.0:
@@ -211,7 +212,6 @@ func _process(dt: float) -> void:
 		_drop_fx["t"] += dt
 		if _drop_fx["t"] > .5:
 			_drop_fx = {}
-	_girth_fx = maxf(0.0, _girth_fx - dt)
 	if not _scale_fx.is_empty():
 		_scale_fx["t"] -= dt
 		if _scale_fx["t"] <= 0.0:
@@ -1467,6 +1467,7 @@ func _panel_build() -> void:
 		panel_box.add_child(_note(T("Toca una pieza de la criatura para ajustarla. Arrástrala fuera del cuerpo para quitarla.")))
 	panel_box.add_child(HSeparator.new())
 	panel_box.add_child(_h2(T("Columna")))
+	panel_box.add_child(_note(_spine_hint()))
 	var nrow := VBoxContainer.new()
 	var addb := Button.new()
 	addb.text = "+ " + T("Añadir vértebra")
@@ -2152,6 +2153,13 @@ func spine_arrows() -> Dictionary:
 			continue
 		var sp := camera.unproject_position(pts[i])
 		var sa := camera.unproject_position(pts[i] + off3)
+		# Keep the glyph clear of a protruding muzzle even in a foreshortened view.
+		if head:
+			for step in 10:
+				if view.hit_part(camera.project_ray_origin(sa), camera.project_ray_normal(sa)) < 0:
+					break
+				off3 += d3 * pixel_world * 20.0
+				sa = camera.unproject_position(pts[i] + off3)
 		var dir := (sa - sp).normalized() if sa.distance_to(sp) > 1.0 else Vector2.RIGHT
 		out["head" if head else "tail"] = {"pos": sa, "dir": dir, "node": i, "off": Vector2(off3.y, off3.z)}
 	return out
@@ -2167,22 +2175,21 @@ func _arrow_at(pos: Vector2, radius: float) -> String:
 			best = k
 	return best
 
-## ED-2 picking order under the pointer (the one function press AND hover use, so hover shows exactly what a click takes):
-## 1. a spine arrow's own disc (18 px; the glyph is drawn beyond the head and tail, over the mouth: a part cannot hide it);
-## 2. a part the ray hits (eyes included), nearest to the camera, smallest first;  3. a small part's padded area (at least 24 px square
-## at any zoom);  4. a vertebra;  else nothing. The vertebra handles never win over a part.
-## Returns {kind: "part"|"arrow"|"node"|"none", part, arrow, node}.
+func _spine_hint() -> String:
+	return "Arrastra para doblar · Rueda para cambiar el grosor" if lang == "es" else "Drag to bend · Scroll to change thickness"
+
+## One order for hover, press and wheel, including where a mouth covers an arrow.
 func _pick(pos: Vector2) -> Dictionary:
 	var out := {"kind": "none", "part": -1, "arrow": "", "node": -1}
-	var arrow := _arrow_at(pos, ARROW_PX) if (_spine_hover or view.spine_alpha() > .3) else ""
-	if arrow != "":
-		out["kind"] = "arrow"
-		out["arrow"] = arrow
-		return out
 	var pp: Dictionary = view.pick_part(camera, pos)
 	if not pp.is_empty():
 		out["kind"] = "part"
 		out["part"] = pp["part"]
+		return out
+	var arrow := _arrow_at(pos, ARROW_PX) if (_spine_hover or view.spine_alpha() > .3) else ""
+	if arrow != "":
+		out["kind"] = "arrow"
+		out["arrow"] = arrow
 		return out
 	var n: int = view.pick_node(camera, pos)
 	if n >= 0:
@@ -2242,13 +2249,21 @@ func _stage_press(e: InputEventMouseButton) -> void:
 			var arr: Dictionary = spine_arrows()[ak]
 			model.begin()
 			_drag = {"kind": "end", "tx": true, "head": ak == "head", "off": arr["off"]}
-			view.set_active_node(arr["node"])
+			view.growing_tail = ak == "tail"
+			view.set_active_node(0 if view.growing_tail else view.column.points.size() - 1)
 			_set_hint("Suelta para fijar")
 			return
 		"node":
 			model.begin()
-			_drag = {"kind": "node", "node": pk["node"], "tx": true}
-			view.set_active_node(pk["node"])
+			var i: int = pk.node
+			var p: Vector3 = view.column.points[i]
+			var offset := camera.unproject_position(p) - pos
+			if i == 0 or i == view.column.points.size() - 1:
+				view.growing_tail = i == 0
+				_drag = {"kind": "end", "tx": true, "head": i > 0, "off": Vector2.ZERO, "offset": offset}
+			else:
+				_drag = {"kind": "node", "address": view.column.addresses[i], "offset": offset, "tx": true}
+			view.set_active_node(i)
 			_set_hint("Suelta para fijar")
 			return
 	_drag = {"kind": "cam", "last": pos, "moved": false}
@@ -2262,7 +2277,7 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 			if model.mode == "build" and not over_hud:
 				var r := _stage_ray(pos)
 				var hs := _handles()
-				var bead: bool = hs.has("rot") and pos.distance_to(hs["rot"]) < 14.0
+				var bead: bool = (hs.has("rot") and pos.distance_to(hs["rot"]) < 14.0) or (hs.has("tilt") and pos.distance_to(hs["tilt"]) < 11.0)
 				var joint: bool = not _near_joint(pos).is_empty()
 				var pk := _pick(pos)
 				var raw: int = view.hit_part(r[0], r[1])
@@ -2276,7 +2291,7 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 				var arrow: String = pk["arrow"] if pk["kind"] == "arrow" else ""
 				var pi: int = pk["part"] if (pk["kind"] == "part" and not bead and not joint) else -1
 				var over_body: bool = n >= 0 or not view.hit_body(r[0], r[1]).is_empty()
-				_hover_node = n
+				_hover_node = view.control_for(n)
 				view.set_hover_node(n)
 				view.set_hover_part(pi)
 				view.set_bead_hot(bead)
@@ -2298,13 +2313,12 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 			_pitch = clampf(_pitch + e.relative.y * .004, -.02, 1.2)
 			_drag["moved"] = true
 		"node":
-			var o: Vector3 = _stage_ray(pos)[0]
-			var d: Vector3 = _stage_ray(pos)[1]
-			if absf(d.x) > 1e-4:
-				var s := -o.x / d.x
-				if s > 0.0:
-					_drag["node"] = model.move_node(_drag["node"], o.y + d.y * s, o.z + d.z * s)
-					view.set_active_node(_drag["node"])
+			var ray := _stage_ray(pos + _drag.offset)
+			var o: Vector3 = ray[0]
+			var d: Vector3 = ray[1]
+			if absf(d.x) > 1e-4 and -o.x / d.x > 0:
+				model.pull(_drag.address, o - d * (o.x / d.x))
+				view.set_active_node(view.column.closest(_drag.address))
 		"part":
 			if not _drag["moved"] and pos.distance_to(_drag["start"]) < CLICK_PX:
 				return
@@ -2337,21 +2351,32 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 		"tilt":
 			model.set_param(model.selected, "tilt", -(pos.y - _drag["origin"].y) / 40.0)
 		"end":
-			var re := _stage_ray(pos)
+			var re := _stage_ray(pos + _drag.get("offset", Vector2.ZERO))
 			if absf(re[1].x) > 1e-4:
 				var se: float = -re[0].x / re[1].x
 				if se > 0.0:
-					var idx: int = model.doc["nodes"].size() - 1 if _drag["head"] else 0
-					var o2: Vector2 = _drag["off"]
-					idx = model.bend_end(idx, re[0].y + re[1].y * se - o2.x, re[0].z + re[1].z * se - o2.y)
-					view.set_active_node(idx)
-					_set_hint("Columna: %d vértebras · límite" % model.doc["nodes"].size() if model.end_capped else "")
+					_drag.goal = Vector2(re[0].y + re[1].y * se, re[0].z + re[1].z * se) - _drag.off
+					_follow_end()
 		"joint":
 			var r3 := _stage_ray(pos)
 			var res: Dictionary = view.leg_drag(_drag["leg"], _drag["joint"], _drag["side"], r3[0], r3[1], -camera.global_transform.basis.z)
 			if not res.is_empty():
 				model.set_leg_joint(_drag["leg"], res["key"], res["value"])
 			_set_hint("El pie se desliza por el suelo" if _drag["joint"] == "f" else "Suelta para fijar la rodilla")
+
+## Limit a large pointer jump to one local pitch per step. Continue toward
+## the latest target on held frames, even if the pointer has stopped moving.
+func _follow_end() -> void:
+	var idx: int = model.doc.nodes.size() - 1 if _drag.head else 0
+	var end: Dictionary = model.doc.nodes[idx]
+	var last: Vector2 = _drag.get("last_goal", Vector2(end.y, end.z))
+	var next: Vector2 = last.move_toward(_drag.goal, view.Column.pitch(end.r) * .95)
+	_drag.last_goal = next
+	if next.is_equal_approx(_drag.goal):
+		_drag.erase("goal")
+	model.bend_end(idx, next.x, next.y)
+	view.set_active_node(0 if view.growing_tail else view.column.points.size() - 1)
+	_set_hint(T("límite") if model.end_capped else "")
 
 func _stage_release(_e: InputEventMouseButton) -> void:
 	var d := _drag
@@ -2383,16 +2408,17 @@ func _stage_release(_e: InputEventMouseButton) -> void:
 
 func _stage_wheel(dir: float, pos: Vector2) -> void:
 	if model.mode == "build" and not model.playing:
-		var r := _stage_ray(pos)
-		var n: int = view.hit_node(r[0], r[1])
-		if n >= 0:
-			_wheel_tx()
-			_girth_fx = .6
-			model.set_node_radius(n, model.doc["nodes"][n]["r"] * (1.0 + dir * .08))
+		if not _drag.is_empty():
 			return
-		var pi: int = view.hit_part(r[0], r[1])
-		if pi >= 0 and pi < model.doc["parts"].size():
-			wheel_scale_part(pi, dir, pos)
+		var pick := _pick(pos)
+		if pick.kind == "part":
+			wheel_scale_part(pick.part, dir, pos)
+			return
+		if pick.kind == "node":
+			_wheel_tx()
+			var n: int = view.control_for(pick.node)
+			model.set_node_radius(n, model.doc.nodes[n].r * (1.0 + dir * .08))
+			view.set_hover_node(view.pick_node(camera, pos))
 			return
 	_dist_goal = clampf(_dist_goal * (1.0 - dir * .08), DIST_MIN, DIST_MAX)
 
@@ -2517,13 +2543,13 @@ func _draw_overlay() -> void:
 		for i in 9:
 			var a := float(i) / 9.0 * TAU + .4
 			overlay.draw_circle(pc + Vector2(cos(a), sin(a) * .7) * (8.0 + 30.0 * pe), 4.0 + 6.0 * pe, Color(.96, .94, .88, .55 * (1.0 - pk)))
-	if _girth_fx > 0.0 and _hover_node >= 0:
-		var pts: PackedVector3Array = view.spine_node_positions()
-		if _hover_node < pts.size() and not camera.is_position_behind(pts[_hover_node]):
-			var rr: float = model.doc["nodes"][_hover_node]["r"]
-			var sp3 := camera.unproject_position(pts[_hover_node]) + off
-			var edge := camera.unproject_position(pts[_hover_node] + camera.global_transform.basis.x * rr) + off
-			overlay.draw_arc(sp3, sp3.distance_to(edge), 0, TAU, 48, Color(ThemeFactory.AMBER, clampf(_girth_fx / .6, 0.0, 1.0)), 2.5, true)
+	if _hover_node >= 0 and _drag.is_empty() and _pending_type == "" and model.mode == "build":
+		var hint := _spine_hint()
+		var font := ThemeDB.fallback_font
+		var extent := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14)
+		var p := Vector2((overlay.size.x - extent.x) * .5, overlay.size.y - 36)
+		overlay.draw_rect(Rect2(p - Vector2(9, extent.y), extent + Vector2(18, 8)), ThemeFactory.GLASS)
+		overlay.draw_string(font, p, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, ThemeFactory.PAPER)
 
 
 # A25: the world stays paused. Trying parts, levels, paint and layout is free; "Aplicar" (apply) keeps the

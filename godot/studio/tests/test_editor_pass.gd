@@ -59,8 +59,7 @@ func t_spine_tube() -> void:
 	view.genome.nodes[2].y = float(view.genome.nodes[2].y) + .13
 	view._build_handles()
 	_tube_passes(view)
-	# no ball larger than the tube: pips are small
-	ok(view.SPHERE_PX <= 7.0, "node pips are small (<= 7 px radius)")
+	ok(view._bones.instance_count > view.node_count, "fine vertebrae replace the node pips")
 
 func t_category_bar() -> void:
 	for lg in ["es", "en"]:

@@ -20,8 +20,12 @@ var _selected := -1
 var _spine_on := true
 var _playing := false
 var _handles: Node3D                  # vertebrae + cords (spine overlay)
-var _verts: Array = []                # Node3D per vertebra
-var _vert_mats: Array = []            # StandardMaterial3D shared by all vertebra meshes, cord material
+const Column := preload("vertebrae.gd")
+var column := Column.new()
+var growing_tail := false
+var _bones := MultiMesh.new()
+var _hot := -1
+var _cord := MeshInstance3D.new()
 var _cord_mat: StandardMaterial3D
 var _vert_mat: StandardMaterial3D
 var _spine_alpha := 0.0
@@ -50,15 +54,8 @@ var _pose_t := -1.0                   # >=0 while the one-shot pose plays (0..PO
 var _last_pose := -100.0
 const POSE_LEN := .55
 const HANDLE_FADE := .12              # s, handles reach full opacity in 120 ms (linear: it is only an opacity ramp)
-const SPHERE_PX := 6.0                # node pip radius on screen, constant at any camera distance (ALPHA-4: a pip on the tube, was 11 px balls)
-const DISC_FILL := .9                 # ED-2: a drawn vertebra is this fraction of the shorter neighbouring segment long, so neighbours touch within 10 %
 const TUBE_SIDES := 10
-const TUBE_STEPS := 10                # samples per spine segment
-var _sphere_group: Node3D
-var _spheres: Array = []              # MeshInstance3D per vertebra
-var _sphere_mat: StandardMaterial3D
-var _sphere_hot_mat: StandardMaterial3D
-var _sphere_alpha := 0.0
+const TUBE_STEPS := Column.STEPS
 var _ring_green: MeshInstance3D
 var _ring_mat: StandardMaterial3D
 var _ring_alpha := 0.0
@@ -101,7 +98,6 @@ func _init(_db: RefCounted = null) -> void:
 	_hover_mat.albedo_color = Color(1.0, 0.85, 0.5, 0.2)
 	_hover_mat.no_depth_test = true
 	_vert_mat = StandardMaterial3D.new()
-	_vert_mat.albedo_color = Color("eadfc2", 0.0)
 	_vert_mat.emission_enabled = true
 	_vert_mat.emission = Color("4a3c24")
 	_vert_mat.roughness = .5
@@ -115,11 +111,19 @@ func _init(_db: RefCounted = null) -> void:
 	_cord_mat.no_depth_test = true
 	_cord_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_cord_mat.render_priority = 14
-	_sphere_group = Node3D.new()
-	_sphere_group.name = "VertebraSpheres"
-	add_child(_sphere_group)
-	_sphere_mat = _handle_mat(Color("3d8bff"))
-	_sphere_hot_mat = _handle_mat(Color("ffd23f"))
+	_vert_mat.vertex_color_use_as_albedo = true
+	_vert_mat.albedo_color = Color.WHITE
+	_bones.transform_format = MultiMesh.TRANSFORM_3D
+	_bones.use_colors = true
+	_bones.mesh = Column.spool()
+	var bones := MultiMeshInstance3D.new()
+	bones.multimesh = _bones
+	bones.material_override = _vert_mat
+	bones.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_handles.add_child(bones)
+	_cord.material_override = _cord_mat
+	_cord.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_handles.add_child(_cord)
 	_ring_mat = _handle_mat(Color("6fe05a"))
 	_ring_green = MeshInstance3D.new()
 	var tm := TorusMesh.new()
@@ -321,24 +325,21 @@ func _screen_box(cam: Camera3D, nodes: Array) -> Rect2:
 		return Rect2(Vector2.ZERO, Vector2(-1, -1))
 	return Rect2(lo, hi - lo)
 
-## ED-2: a vertebra is picked when the pointer is within `px` of its handle on screen, or the ray goes through the vertebra's own sphere
-## (no .2 floor any more: on the starter, whose segments are .2 long, that floor covered the whole body and stole every pick).
-func pick_node(cam: Camera3D, pos: Vector2, px := 14.0) -> int:
-	var pts := spine_node_positions()
+## Screen-space reach is independent of the tiny physical size of a spool.
+func pick_node(cam: Camera3D, pos: Vector2, px := 24.0) -> int:
 	var best := -1
-	var bd := INF
-	for i in pts.size():
-		var w := to_global(pts[i])
-		if cam.is_position_behind(w):
-			continue
-		var sp := cam.unproject_position(w)
-		var dd := sp.distance_to(pos)
-		var vr := _vert_radius(i) if i < genome.nodes.size() else 0.0      # the drawn vertebra's own radius on screen, capped
-		var reach := clampf(sp.distance_to(cam.unproject_position(w + cam.global_transform.basis.x * vr)), px, 2.0 * px)
-		if dd <= reach and dd < bd:
-			bd = dd
-			best = i
+	var bd := px * px
+	for i in column.points.size():
+		var w := to_global(column.points[i])
+		if not cam.is_position_behind(w):
+			var dd := cam.unproject_position(w).distance_squared_to(pos)
+			if dd <= bd:
+				bd = dd
+				best = i
 	return best
+
+func control_for(i: int) -> int:
+	return roundi(column.addresses[i]) if i >= 0 and i < column.points.size() else -1
 
 func hit_node(origin: Vector3, dir: Vector3) -> int:
 	var pts := spine_node_positions()
@@ -412,101 +413,33 @@ func _handle_mat(c: Color) -> StandardMaterial3D:
 	return m
 
 func _build_handles() -> void:
-	for c in _handles.get_children():
-		c.queue_free()
-	_verts.clear()
-	for c in _sphere_group.get_children():
-		c.queue_free()
-	_spheres.clear()
-	for nd in genome.get("nodes", []):
-		var sm := SphereMesh.new()
-		sm.radius = 1.0
-		sm.height = 2.0
-		sm.radial_segments = 20
-		sm.rings = 10
-		var mi := MeshInstance3D.new()
-		mi.mesh = sm
-		mi.material_override = _sphere_mat
-		mi.position = Vector3(0, float(nd.y), float(nd.z))
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_sphere_group.add_child(mi)
-		_spheres.append(mi)
-	var N: Array = genome.get("nodes", [])
-	for i in N.size():
-		var n = N[i]
-		var a = N[maxi(i - 1, 0)]
-		var b = N[mini(i + 1, N.size() - 1)]
-		var t := Vector3(0, float(b.y) - float(a.y), float(b.z) - float(a.z)).normalized()
-		var r := _vert_radius(i)
-		var vg := Node3D.new()
-		vg.position = Vector3(0, n.y, n.z)
-		vg.basis = Basis(Quaternion(Vector3.UP, t)) if t.dot(Vector3.UP) > -0.999 else Basis(Vector3.RIGHT, PI)
-		# Owner 456212 "vertebras are too big": F10 option `joints` keeps 75 / 55 / 40 % of the excess over a floor (a vertebra still seen, a handle still grabbed; hit radii unchanged).
-		# The picking radius stays today's; only the drawn vertebra shrinks. The inner node carries it so g.scale stays the hover pulse.
-		var g := Node3D.new()
-		var k: float = _joint_size(r, .01 + r * .05) / r
-		g.scale = Vector3.ONE * k
-		vg.add_child(g)
-		var seg_min := INF                  # ED-2: the disc fills the segment (in g-local units g.scale cancels out)
-		for j in [i - 1, i]:
-			if j >= 0 and j < N.size() - 1:
-				seg_min = minf(seg_min, Vector2(float(N[j + 1].y) - float(N[j].y), float(N[j + 1].z) - float(N[j].z)).length())
-		var h := DISC_FILL * seg_min / k if seg_min < INF else .13
-		_vert_part(g, r, r, h, 0.0)
-		_vert_part(g, r * 1.12, r * 1.12, .025, h / 2.0)
-		_vert_part(g, r * 1.12, r * 1.12, .025, -h / 2.0)
-		var sp := _vert_part(g, .0, .04 + r * .14, .1 + r * .75, 0.0)
-		sp.rotation.x = -PI / 2
-		sp.position = Vector3(0, 0, -(r + .05 + r * .37))
-		for sx in [-1.0, 1.0]:
-			var sc := _vert_part(g, .0, .03 + r * .1, .06 + r * .5, 0.0)
-			sc.rotation.z = -sx * PI / 2
-			sc.position = Vector3(sx * (r + .03 + r * .25), 0, 0)
-		_handles.add_child(vg)
-		_verts.append(vg)
-	if N.size() >= 2:
-		var tube := MeshInstance3D.new()
-		tube.mesh = spine_tube_mesh()
-		tube.material_override = _cord_mat
-		tube.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_handles.add_child(tube)
+	column.rebuild(genome.nodes, growing_tail)
+	var pts := column.points
+	if _bones.instance_count != pts.size():
+		_bones.instance_count = pts.size()
+	_hot = -1
+	var width := _joint_size(.68, .39)
+	for i in pts.size():
+		_bones.set_instance_transform(i, column.transform_at(i, width))
+		_bones.set_instance_color(i, Color("f6e5c4"))
+	_cord.mesh = spine_tube_mesh()
 	_handles.visible = _spine_alpha > .02 and not _playing
 
-## Points of the one smooth curve through every spine node (Catmull-Rom in the y,z plane). Index k * TUBE_STEPS is node k exactly.
 func spine_curve() -> PackedVector3Array:
-	var out := PackedVector3Array()
-	var N: Array = genome.get("nodes", [])
-	var n := N.size()
-	if n == 0:
-		return out
-	var P: Array = []
-	for nd in N:
-		P.append(Vector3(0.0, float(nd.y), float(nd.z)))
-	for i in n - 1:
-		var p0: Vector3 = P[maxi(i - 1, 0)]
-		var p1: Vector3 = P[i]
-		var p2: Vector3 = P[i + 1]
-		var p3: Vector3 = P[mini(i + 2, n - 1)]
-		for k in TUBE_STEPS:
-			var t := float(k) / TUBE_STEPS
-			out.append(.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t * t + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t * t * t))
-	out.append(P[n - 1])
-	return out
+	return Column.path(genome.nodes)
 
-## Tube radius at curve sample j: node radius blended along the curve, a little thinner at both ends.
-func spine_tube_radius(j: int, count: int) -> float:
+## Tube radius at curve sample j: thin connecting tissue between spools.
+func spine_tube_radius(j: int) -> float:
 	var N: Array = genome.get("nodes", [])
 	var f := float(j) / TUBE_STEPS
 	var i := clampi(int(floor(f)), 0, maxi(N.size() - 2, 0))
 	var r0 := float(N[i].r)
 	var r1 := float(N[mini(i + 1, N.size() - 1)].r)
-	var rad := .018 + lerpf(r0, r1, f - i) * .03
-	var edge := minf(float(j), float(count - 1 - j)) / float(TUBE_STEPS)
-	return rad * lerpf(.6, 1.0, clampf(edge, 0.0, 1.0))
+	return Column.pitch(lerpf(r0, r1, f - i)) * .16
 
 ## One continuous tapered tube along `spine_curve()`.
 func spine_tube_mesh() -> ArrayMesh:
-	var C := spine_curve()
+	var C := column.curve
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var idx := PackedInt32Array()
@@ -516,7 +449,7 @@ func spine_tube_mesh() -> ArrayMesh:
 			tan_v = Vector3.UP
 		var side := Vector3.RIGHT   # the curve lies in the y,z plane, so X is always across it
 		var up := side.cross(tan_v).normalized()
-		var rad := spine_tube_radius(j, C.size())
+		var rad := spine_tube_radius(j)
 		for s in TUBE_SIDES:
 			var a := TAU * float(s) / TUBE_SIDES
 			var nrm := side * cos(a) + up * sin(a)
@@ -539,22 +472,6 @@ func spine_tube_mesh() -> ArrayMesh:
 	if verts.size() > 0:
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return mesh
-
-## A cylinder / cone piece of a vertebra: bottom radius, top radius, height. (top 0 = cone apex up.)
-func _vert_part(parent: Node3D, top: float, bottom: float, h: float, y: float) -> MeshInstance3D:
-	var cm := CylinderMesh.new()
-	cm.top_radius = top
-	cm.bottom_radius = bottom
-	cm.height = h
-	cm.radial_segments = 16
-	cm.rings = 1
-	var m := MeshInstance3D.new()
-	m.mesh = cm
-	m.material_override = _vert_mat
-	m.position.y = y
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(m)
-	return m
 
 func _part_meshes(index: int) -> Array:
 	var out := []
@@ -689,33 +606,23 @@ func set_active_node(i: int) -> void:
 
 func _tick_spine(dt: float) -> void:
 	var want := 1.0 if (_spine_on and not _playing) or _active_node >= 0 else 0.0
-	_spine_alpha = lerpf(_spine_alpha, want, 1.0 - pow(.0004, dt))
-	_vert_mat.albedo_color.a = _spine_alpha * .96
-	_cord_mat.albedo_color.a = _spine_alpha * .85
-	_handles.visible = _spine_alpha > .02 and not _playing
-	for i in _verts.size():
-		var target := 1.3 if (i == _hover_node or i == _active_node) else 1.0
-		var g: Node3D = _verts[i]
-		g.scale = g.scale.lerp(Vector3.ONE * target, 1.0 - pow(.001, dt))
+	if want > 0 and _spine_alpha == 0:
+		handle_shown.emit("vertebra_sphere", HANDLE_FADE * 1000.0)
+	_spine_alpha = move_toward(_spine_alpha, want, dt / HANDLE_FADE)
+	var alpha := 1.0 - pow(1.0 - _spine_alpha, 2)
+	_vert_mat.albedo_color.a = alpha * .97
+	_cord_mat.albedo_color.a = alpha * .85
+	_handles.visible = alpha > .02 and not _playing
+	var hot := _active_node if _active_node >= 0 else _hover_node
+	if hot != _hot:
+		if _hot >= 0 and _hot < _bones.instance_count:
+			_bones.set_instance_color(_hot, Color("f6e5c4"))
+		if hot >= 0 and hot < _bones.instance_count:
+			_bones.set_instance_color(hot, Color("ffac12"))
+		_hot = hot
 
-## Blue vertebra spheres (yellow when hovered or dragged) and the green part ring: fade in 120 ms, constant screen size.
 func _tick_handles(dt: float) -> void:
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
-	var want := 1.0 if ((_spine_on and not _playing) or _active_node >= 0) else 0.0
-	if want > 0.0 and _sphere_alpha <= .01:
-		handle_shown.emit("vertebra_sphere", HANDLE_FADE * 1000.0)
-	_sphere_alpha = move_toward(_sphere_alpha, want, dt / HANDLE_FADE)
-	_sphere_mat.albedo_color.a = _sphere_alpha
-	_sphere_hot_mat.albedo_color.a = _sphere_alpha
-	_sphere_group.visible = _sphere_alpha > .01
-	if _sphere_group.visible and cam != null:
-		var px := 2.0 * tan(deg_to_rad(cam.fov) / 2.0) / maxf(get_viewport().get_visible_rect().size.y, 1.0) * SPHERE_PX
-		for i in _spheres.size():
-			var sp: MeshInstance3D = _spheres[i]
-			var hot := i == _hover_node or i == _active_node
-			sp.material_override = _sphere_hot_mat if hot else _sphere_mat
-			var d := cam.global_position.distance_to(sp.global_position)
-			sp.scale = Vector3.ONE * d * px * (1.3 if hot else 1.0)
 	var rp := _hover_part if _hover_part >= 0 else _selected
 	var want_ring := 1.0 if (rp >= 0 and rp < genome.get("parts", []).size() and not _playing) else 0.0
 	if want_ring > 0.0 and _ring_alpha <= .01:
@@ -805,7 +712,7 @@ func _look_goal() -> float:
 
 ## Probe for the scorecard.
 func sphere_count() -> int:
-	return _spheres.size() if _sphere_alpha > .5 else 0
+	return _bones.instance_count if _spine_alpha > .5 else 0
 
 func ring_visible() -> bool:
 	return _ring_green.visible and _ring_alpha > .5
@@ -815,9 +722,6 @@ func spine_alpha() -> float:
 
 func hovered_node() -> int:
 	return _hover_node
-
-func vertebra_scale(i: int) -> float:
-	return (_verts[i] as Node3D).scale.x if i >= 0 and i < _verts.size() else 0.0
 
 # ------------------------------------------------------------------ hover highlight, drag helpers
 func set_hover_part(i: int) -> void:
