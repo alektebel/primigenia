@@ -14,6 +14,9 @@ render_mode ambient_light_disabled, specular_disabled, blend_mix, depth_draw_opa
 // reflects the sky and draws the sun glint) and WORLD_LIT / unshaded (Compatibility: self-lit, display-space colour like water.gdshader).
 // Renderer differences handled below: the depth texture's NDC range, and what the screen texture holds (Forward+: linear HDR;
 // Compatibility: the tone-mapped display colour).
+// A shadow on water darkens only the light scattered in the water body and the glint, not the sky's reflection or the bed (which is
+// already shadowed on screen): the self-lit path gets a light shadow tint instead of the ground's (world_light.gdshaderinc).
+#define WORLD_SHADOW_TINT vec3(0.80, 0.83, 0.88)
 #include "res://game/shaders/look.gdshaderinc"
 #include "res://game/shaders/terrain_maps.gdshaderinc"
 #include "res://game/shaders/world_light.gdshaderinc"
@@ -179,6 +182,9 @@ void fragment() {
 	vec3 nv = (VIEW_MATRIX * vec4(n, 0.0)).xyz;
 	vec2 ruv = SCREEN_UV + (VIEW_MATRIX * vec4(n.x, 0.0, n.z, 0.0)).xy * refraction * clamp(path0, 0.0, 1.5) / (1.0 + cam_d * 0.04);
 	ruv = clamp(ruv, vec2(0.001), vec2(0.999));
+	if (debug_mode == 1) {
+		ruv = SCREEN_UV;
+	}
 	vec3 vr = view_at(ruv, INV_PROJECTION_MATRIX);
 	if (length(vr) < frag_len) {   // the refracted sample is something in front of the water (a leg above the surface): use the straight one
 		ruv = SCREEN_UV;

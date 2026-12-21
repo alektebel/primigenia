@@ -44,7 +44,7 @@ void fragment() {
 	vec3 meadow = mix(vec3(0.08, 0.14, 0.04), vec3(0.15, 0.20, 0.07), n1) * mix(0.8, 1.15, n2);
 	vec3 dirt = mix(vec3(0.22, 0.17, 0.11), vec3(0.30, 0.23, 0.15), n2);
 	vec3 mud = mix(vec3(0.12, 0.095, 0.07), vec3(0.17, 0.14, 0.10), n2);
-	vec3 silt = mix(vec3(0.24, 0.21, 0.16), vec3(0.18, 0.16, 0.12), n1);
+	vec3 silt = mix(vec3(0.34, 0.30, 0.22), vec3(0.26, 0.23, 0.17), n1);   // sandy silt: a pond bed that reads through clear water
 	float above = wp.y - water_level;
 	vec3 c = mix(meadow, dirt, smoothstep(0.12, 0.3, slope + (n2 - 0.5) * 0.15));
 	// the bank: bare mud within ~0.35 m above the water, darker and glossier (wet) within the lapping band
@@ -55,7 +55,7 @@ void fragment() {
 	float peb = pebbles(q * 7.0) * smoothstep(-0.9, -0.05, above) * (1.0 - smoothstep(0.3, 0.9, fwidth(q.x * 7.0)));
 	vec3 bed = mix(silt, vec3(0.30, 0.28, 0.25) * mix(0.7, 1.2, hash(floor(q * 7.0))), peb);
 	c = mix(c, bed, 1.0 - smoothstep(-0.12, 0.02, above));
-	c *= mix(1.0, 0.55, wet);
+	c *= mix(1.0, above > 0.0 ? 0.55 : 0.75, wet);   // wet soil darkens; under water the bed is already wet sand
 	ALBEDO = c;
 	ROUGHNESS = mix(0.92, 0.35, wet * step(0.0, above));
 	SPECULAR = 0.4;
