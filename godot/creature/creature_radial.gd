@@ -405,6 +405,16 @@ func _skeleton(g: CreatureGeo, dw: Array) -> void:
 
 # ================================================================ parts
 
+## Instances of one part type, counting every replica of the fold (see Creature._crowd).
+func _crowd(plist: Array, type: String) -> int:
+	var n := 0
+	for q in plist:
+		if q["type"] == type:
+			var t := float(q["t"])
+			n += 1 if (t <= .04 or t >= .96 or int(q.get("single", 0)) != 0) else fold
+	return n
+
+
 func _parts() -> void:
 	var nodes: Array = c.genome["nodes"]
 	var plist: Array = c.genome["parts"]
@@ -419,7 +429,9 @@ func _parts() -> void:
 			var A := anchor(t, ang)
 			var ctx := {"head": float(nodes[-1]["r"]), "body": max_r, "height": (A["p"] as Vector3).y + c.ground_offset,
 				"mouthHeight": float(nodes[-1]["y"]) + c.ground_offset}
+			c.maker.crowd = _crowd(plist, p["type"])
 			var g := c.maker.make(p, A["p"], c.mount_radius(t), ctx)
+			c.maker.crowd = 1
 			g.name = "%s_%d_r%d" % [p["type"], pi, k]
 			var sink := .015
 			var xf := c.orient(A, sink, float(p.get("rot", 0.0)), float(p.get("tilt", 0.0)))

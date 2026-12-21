@@ -11,6 +11,7 @@ extends RefCounted
 ##   var node := maker.make(part_dict, skin_offset, mount_radius, context)
 ## Leg parts are built by make_leg() instead (they are IK chains).
 
+const Exemplars := preload("res://creature/exemplars.gd")
 const DEFAULT_ASSET_DIR := "res://creature/assets/"
 const WingData := preload("res://creature/creature_wing.gd")
 const X0 := Vector3(1, 0, 0)
@@ -297,7 +298,7 @@ static func finalize(root: Node) -> void:
 	if root is MeshInstance3D and root.has_meta("geo"):
 		var geo: CreatureGeo = root.get_meta("geo")
 		var mat = root.material_override
-		if mat is ShaderMaterial and mat.shader.resource_path.ends_with("keratin.gdshader"):
+		if mat is ShaderMaterial and mat.shader.resource_path.ends_with("keratin.gdshader") and geo.uv.is_empty():
 			geo.compute_along()
 		elif mat is ShaderMaterial and mat.shader.resource_path.ends_with("eye_iris.gdshader"):
 			geo.compute_disc()
@@ -308,11 +309,17 @@ static func finalize(root: Node) -> void:
 
 ## rig.js LIB[type].make(p, off, r, context). Returns the part root.
 ## context: {head, body, height, mouthHeight}.
+## Instances of the part type being made on this creature (set by the creature before `make`): see Creature._crowd.
+var crowd := 1
+
+
 func make(p: Dictionary, off: Vector3, r := .6, context := {}) -> Node3D:
 	var type: String = p["type"]
 	var m := meta(type)
 	if context.is_empty():
 		context = {"head": .6, "body": .6, "height": 2.0, "mouthHeight": 2.2}
+	if type == "jaw_nipper" and CreatureJoints.level > 0:
+		return preload("res://creature/jaw_nipper.gd").new(self).build(p, r)
 	if m.get("glb", false):
 		return _make_glb(type, p, off)
 	if m.get("responsive", false):
@@ -429,9 +436,15 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 	var s: float = p.get("size", 1.0)
 	match type:
 		"fauces", "romo", "pico":
+			if type == "romo" and CreatureJoints.level > 0:
+				return preload("res://creature/romo.gd").new(self).build(p, mount_r)
+			if type == "fauces" and CreatureJoints.level > 0 and Exemplars.NEW_MOUTH:
+				return preload("res://creature/fauces.gd").new(self).mouth(p, mount_r)
 			return _mouth(type, p, o)
 		"ojo":
-			return _eye(p, o, false)
+			if CreatureJoints.level == 0:
+				return _eye(p, o, false)
+			return Exemplars.new(self).eye(p, mount_r)
 		"tallo":
 			return _eye(p, o, true)
 		"antena":
@@ -492,6 +505,8 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 			set_euler(c, .5, 0, 0)
 			return g
 		"cuerno":
+			if CreatureJoints.level > 0:
+				return Exemplars.new(self).horn(p, mount_r)
 			var g := Node3D.new()
 			var L: float = p["len"]
 			var c: float = p["curve"]
@@ -504,6 +519,8 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 				spike.position.x = (k - 1) * .22 * s
 			return g
 		"pua":
+			if CreatureJoints.level > 0:
+				return preload("res://creature/pua.gd").new(self).build(p, mount_r)
 			var g := Node3D.new()
 			var L: float = p["len"]
 			_mesh(_cone_z(.16 * s, L, L / 2 - .06), "bone", g)
@@ -518,12 +535,16 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 				set_euler(c, 0, 0, a - PI / 2)
 			return g
 		"placa":
+			if CreatureJoints.level > 0:
+				return preload("res://creature/placa.gd").new(self).build(p, mount_r)
 			var g := Node3D.new()
 			var ge := CreatureGeo.octahedron().scale(.06 * s, .34 * s, .52 * s).translate(0, 0, .36 * s)
 			ge.flat_normals()
 			_mesh(ge, "bone", g)
 			return g
 		"cresta":
+			if CreatureJoints.level > 0:
+				return preload("res://creature/cresta.gd").new(self).build(p, mount_r)
 			var g := Node3D.new()
 			var sw := _group(g, "sway")
 			g.set_meta("sway", sw)
@@ -595,6 +616,8 @@ func _make_creator(type: String, p: Dictionary, off: Vector3, r: float, context:
 		var wp: Dictionary = WingData.params(type, p)
 		if float(wp.span) > 0.0:
 			s = float(p.get("size", 1.0)) * float(wp.span) / float(WingData.family(type).base_tip)   # the genome states the span in metres
+	if type == "tail_hammer" and CreatureJoints.level > 0:
+		return preload("res://creature/tail_hammer.gd").new(self).build(r, s, float(context["body"]) * .8)
 	var g := _creator_shape(type, p, r, s, context)
 	_scale_tree(g, s, off, true)
 	if WingData.is_wing(type) and g.has_meta("wing_base"):
@@ -723,6 +746,8 @@ func _wing_shape(type: String, p: Dictionary, g: Node3D) -> void:
 
 
 func _creator_shape(type: String, p: Dictionary, r: float, s: float, context: Dictionary) -> Node3D:
+	if type == "tail_spike" and CreatureJoints.level > 0:
+		return preload("res://creature/tail_spike.gd").new(self).build(r / s)
 	var g := Node3D.new()
 	var size: float = p.get("size", 1.0)
 	match type:
@@ -916,17 +941,29 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		# Round 4: a strongly two-coloured body keeps the round 2 root (no ridge, no hip colour blend): see root_colour_gap.
 		var plain := torso_r > 0.0 and root_clash(root_gap)
 		haunch = haunch and not plain
-		var ug := _upper_limb(w, a, rj, inward, thigh, haunch).skinify(o, .15)
+		var ug := _upper_limb(w, a, rj, inward, thigh, haunch)
+		var lg := _lower_limb(w, b, rj)
+		var grip := type in ["pata", "leg_sprinter"]
+		var low := grip and Exemplars.low_detail()
+		if grip:
+			ug = Exemplars.resample(ug, 7 if low else 11, 7 if low else 14)
+			lg = Exemplars.resample(lg, 4 if low else 7, 7 if low else 14)
+		ug.skinify(o, .15)
 		if mode < 1.5 and not plain:
 			blend_root_shade(ug, a, w, hip_dd if haunch else lerpf(hip_dd, .15, .5), 1.5 if haunch else 1.0)
 		_mesh(ug, "skin", up)
 		hip_r = float(ug.get_meta("hip_r"))
-		_mesh(_lower_limb(w, b, rj).skinify(o, .05), "skin", lo)
+		_mesh(lg.skinify(o, .05), "skin", lo)
 		var rs := rj * KNEE_OVER
-		_mesh(CreatureGeo.sphere(1.0, 20, 12).scale(rs, rs, rs).skinify(o, .1), "skin", lo)
-		_mesh(CreatureGeo.sphere(1.0, 12, 8).scale(rs * .4, rs * .36, rs * .3).translate(0, rs * .06, rs * .78).skinify(o, .1), "skin", lo)
+		_mesh(CreatureGeo.sphere(1.0, 8 if low else (12 if grip else 20), 4 if low else (6 if grip else 12)).scale(rs, rs, rs).skinify(o, .1), "skin", lo)
+		_mesh(CreatureGeo.sphere(1.0, 6 if low else (8 if grip else 12), 4 if low else (5 if grip else 8)).scale(rs * .4, rs * .36, rs * .3).translate(0, rs * .06, rs * .78).skinify(o, .1), "skin", lo)
 		ankle_r = ankle_ball_radius(w, mode)
-	if kind in ["runner", "sucker", "spring", "cloven", "gecko"]:
+	if type == "pata" and CreatureJoints.level > 0:
+		var form := int(mats.bio.get("seed", 0)) % 3
+		Exemplars.new(self).grip(ft, w, o, 3, [.52, .68, .39][form], [1.6, 1.38, 1.85][form])
+	elif type == "leg_sprinter" and CreatureJoints.level > 0:
+		preload("res://creature/leg_sprinter.gd").new(self).build(lo, ft, w, b, o)
+	elif kind in ["runner", "sucker", "spring", "cloven", "gecko"]:
 		_creator_foot(kind, w, o, lo, ft, b)
 	elif kind == "pezuna":
 		_mesh(CreatureGeo.cylinder(w * .72, w * 1.05, w * 1.1, 14).translate(0, w * .55, w * .12), "dark", ft)
