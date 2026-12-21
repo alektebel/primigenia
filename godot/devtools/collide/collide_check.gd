@@ -663,6 +663,8 @@ func _part_vs_part(out: Array) -> void:
 				continue
 			if ua.embedded and ub.embedded:
 				continue
+			if radial and (ua.kind == "other" or ub.kind == "other"):
+				continue      # a radial body's own mesh is not a skinned body here: it lands in 'other' and every dome/disc sits in it by design
 			var nb := _neighbour(ua, ub)
 			if nb != "":
 				continue      # consecutive segments of one limb (thigh/shin/foot with its tendon sheaths) are one declared contact: the joint overlaps by design

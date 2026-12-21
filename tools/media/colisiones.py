@@ -21,15 +21,24 @@ CLS_ES = {"part-part": "dos partes se atraviesan", "part-body": "una parte atrav
           "ground": "algo bajo el suelo", "foot-float": "pie en el aire", "mouth": "diente atraviesa piel, labio o mandíbula", "root-gap": "la base de la parte queda fuera de la piel"}
 
 
+CAP = {"ground": 2, "part-body": 3, "part-part": 2, "body-body": 2, "mouth": 2}
+
+
 def pick(a):
     rep = json.loads(Path(a.report).read_text())
     seen, out = set(), []
-    per_body = {}
+    per_body, per_cls, seen_base = {}, {}, {}
     for f in sorted(rep["faults"], key=lambda f: -f["rel"]):
         a_t = f["a"].split("_")[0].split(".")[0].split("/")[0]
         key = (f["body"], f["cls"], a_t, f["b"].split("_")[0].split("/")[0])
-        if key in seen or per_body.get(f["body"], 0) >= 3 or f["cls"] == "root-gap":
+        if key in seen or per_body.get(f["body"], 0) >= 2 or per_cls.get(f["cls"], 0) >= CAP.get(f["cls"], 1) or f["cls"] == "root-gap" or not f["body"].startswith("review:"):
             continue
+        # one creature once, even with its swapped look (the same body)
+        base = f["body"].split(":")[1]
+        if base in seen_base:
+            continue
+        seen_base[base] = seen_base.get(base, 0) + 1
+        per_cls[f["cls"]] = per_cls.get(f["cls"], 0) + 1
         seen.add(key)
         per_body[f["body"]] = per_body.get(f["body"], 0) + 1
         out.append(f)
@@ -70,6 +79,7 @@ def render(a):
             src = d / f"{name}_{k}_{f['i']:03d}.jpg"
             if src.exists():
                 shutil.copy(src, EVID / f"{fid}-{f['body'].replace(':', '_').replace('/', '_')}-{'ab'[k]}.jpg")
+                shutil.copy(src, OUT / f"{fid}-{'ab'[k]}.jpg")
         k0, k1 = max(0, f["i"] - 14), f["i"] + 14
         run_godot(dict(base, size=[640, 426], range=[k0, k1], angles=[[1.0, 0.45 if body_case else 1.0]], pitch=0.25), name + "_clip")
         frames = sorted(d.glob(f"{name}_c_*.jpg"))
@@ -108,7 +118,7 @@ def page(a):
     cards = []
     for p in picks:
         v = verd.get(p["id"], {})
-        tag = "sin revisar" if not v else ("falta real" if v.get("real") else "falsa alarma del comprobador")
+        tag = "sin revisar" if not v else ("falta real" if v.get("real") else ("sin confirmar a ojo" if v.get("real") is None else "falsa alarma del comprobador"))
         cards.append(f"""<section class="card"><h3>{p['id']} · {html.escape(p['body'])} · {html.escape(p['motion'])}</h3>
 <p><b>{html.escape(CLS_ES[p['cls']])}</b>: <code>{html.escape(p['a'])}</code> con <code>{html.escape(p['b'])}</code>, hasta <b>{p['worst']*100:.1f} cm</b>
 ({p['rel']*100:.2f} % del largo del cuerpo), en {p['over']} de las muestras. Rojo = la primera parte, azul = la segunda, punto amarillo = el peor punto.</p>
@@ -127,7 +137,7 @@ table{{border-collapse:collapse;width:100%;font-size:14px}}td,th{{border-bottom:
 si una parte atraviesa a otra, si una parte atraviesa el cuerpo fuera de su base, si el cuerpo se atraviesa a sí mismo (curvas cerradas, cuello) y si algo queda bajo el suelo.
 Mide cuánto se atraviesan (en cm y en % del largo del cuerpo). Cuenta como falta lo que pasa del umbral en dos muestras seguidas. Esta tarea solo construye el instrumento: no arregla nada.</p>
 <p><b>Resultado de esta pasada:</b> {len(faults)} faltas en {len(per_body)} de {len(infos)} cuerpos ({', '.join(f'{CLS_ES[k]}: {v}' for k, v in by_cls.most_common())}).
-De las {len(picks)} peores, miradas una a una: <b>{nreal} de {nchk} son faltas reales</b>.</p>
+De las {len(picks)} peores, miradas una a una: <b>{nreal} de {nchk} son faltas reales a simple vista</b> (las demás no se aprecian con claridad en la imagen).</p>
 <h2>Las criaturas del juego</h2>
 <table><tr><th>criatura</th><th>faltas</th><th>la peor</th></tr>{''.join(rows)}</table>
 <h2>Las {len(picks)} peores, con vídeo</h2>

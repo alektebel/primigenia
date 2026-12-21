@@ -31,6 +31,9 @@ QUICK = ["review:merodeador", "review:garfio", "review:zanco", "review:babosa", 
 QUICK_MOTIONS = ["idle", "walk", "run", "walk_turn_l", "back", "walk_up", "act:bite", "act:charge", "act:death", "act:roar"]
 
 
+RB_SAMPLES = 100     # random/bank bodies: the reduced motion set, at most 100 samples each (keeps 260 bodies inside the time budget)
+
+
 def bodies_for(sets):
     out = []
     if "named" in sets:
@@ -63,7 +66,7 @@ def run_shard(idx, specs, motions, out_dir, new_mouth, max_samples):
     for s in specs:
         groups[json.dumps(motions_for(s, motions))].append(s)
     for gi, (m, ss) in enumerate(groups.items()):
-        job = {"out": str(out_dir / f"shard{idx}_{gi}.json"), "bodies": ss, "motions": json.loads(m), "new_mouth": new_mouth, "max_samples": max_samples}
+        job = {"out": str(out_dir / f"shard{idx}_{gi}.json"), "bodies": ss, "motions": json.loads(m), "new_mouth": new_mouth, "max_samples": (min(max_samples, RB_SAMPLES) if json.loads(m) == "reduced" else max_samples)}
         jp = out_dir / f"job{idx}_{gi}.json"
         jp.write_text(json.dumps(job))
         log = open(out_dir / f"shard{idx}_{gi}.log", "w")

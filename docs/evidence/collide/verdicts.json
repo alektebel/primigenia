@@ -1,0 +1,42 @@
+{
+ "01": {
+  "real": true,
+  "nota": "El ala atraviesa el suelo al morir."
+ },
+ "02": {
+  "real": true,
+  "nota": "La pata baja hasta 1,3 m bajo el suelo al morir (en esta criatura el mapa del cuerpo de las acciones falla al construirse: error en action_body_map.gd)."
+ },
+ "03": {
+  "real": true,
+  "nota": "El pie cruza la barriga."
+ },
+ "04": {
+  "real": true,
+  "nota": "El pie cruza el cuerpo al galopar."
+ },
+ "05": {
+  "real": true,
+  "nota": "El cuerno apunta hacia dentro del cuerpo."
+ },
+ "06": {
+  "real": null,
+  "nota": "Cuerpo plegado sobre sí mismo al morir; desde fuera no se aprecia con claridad en la imagen: sin confirmar a ojo."
+ },
+ "07": {
+  "real": null,
+  "nota": "Cuello y cola cruzados en un giro con rugido; no se aprecia con claridad en la imagen: sin confirmar a ojo."
+ },
+ "08": {
+  "real": true,
+  "nota": "El farol del señuelo pasa por el pie."
+ },
+ "09": {
+  "real": true,
+  "nota": "Las dos patas delanteras bajas se cruzan al girar."
+ },
+ "10": {
+  "real": true,
+  "nota": "El colmillo atraviesa el labio."
+ }
+}
