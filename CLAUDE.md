@@ -18,4 +18,5 @@
 ## Delegation
 - Implementation: Agent tool with model `sonnet` (give it its worktree path), or Codex: `codex exec -m gpt-6.1-sol -s workspace-write --add-dir /home/diego/Desarrollo/cpore/.git "<brief>" < /dev/null` from the worktree.
 - Hard planning: Agent model `opus`; Fable only when Opus is stuck.
+- Opus may also write code where a Sonnet agent is stuck or the task is hard (owner 2026-12-21: "switch the sonnets to opus if needed"); this relaxes "Opus and Fable plan; they do not write project code" in `AGENTS.md` for Opus subagents only. Fable still does not write project code.
 - Keep at most 6 Claude implementation agents at once (owner 2026-12-20: "sube a mas agentes en paralelo, para las remaining tasks"; 6 is Claude's reading, the owner gave no number; it was 3).
