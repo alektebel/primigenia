@@ -10,7 +10,7 @@ mouth,stage,id,tier,nearest,sink,brow,cover,seam,leaks,alert,kind,iris,pupil,cle
 0,before,acechalunas,high,oreja,0.617223,0.0,0.3,,,,slit,0.73,0.6225,False,0.0,0.250794,0.422713,1.861689,1928,60
 0,after,acechalunas,high,oreja,0.38,0.29,0.16,0.0,0,0.94,slit,0.84,0.67,True,0.0,0.264331,0.550489,1.858301,1672,55
 0,before,babosa,high,,,,,,,,,,,False,,,,,2100,50
-0,after,babosa,high,,0.38,0.29,0.16,0.0,0,0.94,w,0.84,0.7,True,0.0,0.443366,0.493548,100.0,1896,50
+0,after,babosa,high,,0.38,0.29,0.16,0.0,0,0.94,w,0.84,0.7,True,0.0,0.533981,0.493548,100.0,1896,50
 0,before,merodeador,high,cuerno,0.617223,0.0,0.28,,,,slit,0.73,0.6225,False,0.0,0.094637,0.362776,0.182186,1928,57
 0,after,merodeador,high,cuerno,0.38,0.29,0.16,0.0,0,0.94,slit,0.84,0.67,True,0.0,0.353503,0.642623,0.097061,1672,52
 0,before,hatchling,high,,0.617223,0.0,0.3,,,,round,0.73,0.279,False,0.0,0.082019,0.369906,100.0,1928,39
@@ -36,7 +36,7 @@ mouth,stage,id,tier,nearest,sink,brow,cover,seam,leaks,alert,kind,iris,pupil,cle
 0,before,acechalunas,low,oreja,0.571582,0.0,0.29,,,,slit,0.73,0.6225,False,0.0,0.250784,0.423676,1.927758,548,60
 0,after,acechalunas,low,oreja,0.38,0.29,0.16,0.0,0,0.94,slit,0.84,0.67,True,0.0,0.262295,0.548495,1.858301,544,55
 0,before,babosa,low,,,,,,,,,,,False,,,,,2100,50
-0,after,babosa,low,,0.38,0.29,0.16,0.0,0,0.94,w,0.84,0.7,True,0.0,0.448161,0.493333,100.0,608,50
+0,after,babosa,low,,0.38,0.29,0.16,0.0,0,0.94,w,0.84,0.7,True,0.0,0.538462,0.493333,100.0,608,50
 0,before,merodeador,low,cuerno,0.571582,0.0,0.3,,,,slit,0.73,0.6225,False,0.0,0.098462,0.361371,0.255071,548,57
 0,after,merodeador,low,cuerno,0.38,0.29,0.16,0.0,0,0.94,slit,0.84,0.67,True,0.0,0.358306,0.634551,0.159917,544,52
 0,before,hatchling,low,,0.571582,0.0,0.29,,,,round,0.73,0.279,False,0.0,0.075235,0.365325,100.0,548,39
@@ -62,7 +62,7 @@ mouth,stage,id,tier,nearest,sink,brow,cover,seam,leaks,alert,kind,iris,pupil,cle
 1,before,acechalunas,high,oreja,0.617223,0.0,0.3,,,,slit,0.73,0.6225,False,0.0,0.250794,0.422713,1.861689,1928,60
 1,after,acechalunas,high,oreja,0.38,0.29,0.16,0.0,0,0.94,slit,0.84,0.67,True,0.0,0.264331,0.550489,1.858301,1672,55
 1,before,babosa,high,,,,,,,,,,,False,,,,,2100,50
-1,after,babosa,high,,0.38,0.29,0.16,0.0,0,0.94,w,0.84,0.7,True,0.0,0.443366,0.493548,100.0,1896,50
+1,after,babosa,high,,0.38,0.29,0.16,0.0,0,0.94,w,0.84,0.7,True,0.0,0.533981,0.493548,100.0,1896,50
 1,before,merodeador,high,cuerno,0.617223,0.0,0.28,,,,slit,0.73,0.6225,False,0.0,0.094637,0.362776,0.182186,1928,66
 1,after,merodeador,high,cuerno,0.38,0.24,0.16,0.0,0,0.94,slit,0.84,0.67,True,0.0,0.350318,0.642623,0.097061,1672,61
 1,before,hatchling,high,,0.617223,0.0,0.3,,,,round,0.73,0.279,False,0.0,0.082019,0.369906,100.0,1928,39
@@ -88,7 +88,7 @@ mouth,stage,id,tier,nearest,sink,brow,cover,seam,leaks,alert,kind,iris,pupil,cle
 1,before,acechalunas,low,oreja,0.571582,0.0,0.29,,,,slit,0.73,0.6225,False,0.0,0.250784,0.423676,1.927758,548,60
 1,after,acechalunas,low,oreja,0.38,0.29,0.16,0.0,0,0.94,slit,0.84,0.67,True,0.0,0.262295,0.548495,1.858301,544,55
 1,before,babosa,low,,,,,,,,,,,False,,,,,2100,50
-1,after,babosa,low,,0.38,0.29,0.16,0.0,0,0.94,w,0.84,0.7,True,0.0,0.448161,0.493333,100.0,608,50
+1,after,babosa,low,,0.38,0.29,0.16,0.0,0,0.94,w,0.84,0.7,True,0.0,0.538462,0.493333,100.0,608,50
 1,before,merodeador,low,cuerno,0.571582,0.0,0.3,,,,slit,0.73,0.6225,False,0.0,0.098462,0.361371,0.255071,548,66
 1,after,merodeador,low,cuerno,0.38,0.24,0.16,0.0,0,0.94,slit,0.84,0.67,True,0.0,0.322476,0.634551,0.159917,544,61
 1,before,hatchling,low,,0.571582,0.0,0.29,,,,round,0.73,0.279,False,0.0,0.075235,0.365325,100.0,548,39
