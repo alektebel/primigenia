@@ -35,3 +35,13 @@ Reading of point 3 (scroll = body thickness only, vertebrae constant). Also: pit
 See the Handoff.
 
 ## Handoff
+Done, committed on `fix/spine-vertebrae`, not merged, no push. Suites run with `make -o godot <target>` (extension already built, core identical to main and to `all-fixes`; no second scons run), software GL / headless, Dummy audio:
+- `godot-studio-test` exit 0 (studio 944/0, editor pass 300/0, spine chain 72000/0, vertebrae 12002/0, spine-v 187774/0, picking order 88/0, budget 425/0, bar names 58/0)
+- `godot-nest-edit-test` exit 0 (20/0, eye 16/0; run after the pitch change)
+- `godot-editor-exit-test` exit 0 (exit 37/0, owner case 10/0, monkey 60267 inputs, 446 sessions, worst case 4 Esc, 0 failures, skip 62/0)
+- `godot-play-test` exit 0 (251/0); `godot-test` exit 0 (M0 4848/0)
+- `godot-first-quest-e2e` exit 0, tick 7398 hash 842cb0e89089d1c4 (equals main)
+- `make proof` exit 0 (stage 11: 4546 states, a..e PROVED, tie 185 checks 0 failures; seeded regressions fail as required)
+Not verified: a real mouse; a GPU; frame timings are noisy (shared loaded machine); the last-vertebra / end-arrow drag has no clip (tests only); the Spanish page was not read by the owner.
+Open for the owner: reading of point 3; pitch .08; keep the part rotation bead (it is not on the spine); the restored add/remove vertebra buttons.
+Next free ids: unchanged (no event id, no snapshot).
