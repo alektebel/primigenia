@@ -26,6 +26,39 @@ def load_oriented(path, node):
     return verts, faces
 
 
+def load_groups(path, groups, axes, pre_tris):
+    """Big scans (many chunk meshes): join the chunks of each group, decimate hard, orient. `groups` = {"upper": {"parent": name} or {"nodes": [..]}, "lower": ...}.
+    `axes` = [i, j, k] with sign: mouth x = sign*src[i] ... given as 3 strings like "y", "z", "x" (mouth x, y, z from source axes; a leading "-" negates).
+    Returns {group: (verts, faces)} in the mouth frame, source units."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=path)
+    out = {}
+    for gname, gs in groups.items():
+        objs = [o for o in bpy.data.objects if o.type == "MESH" and ((gs.get("parent") and o.parent and o.parent.name == gs["parent"]) or o.name in gs.get("nodes", []))]
+        bm = bmesh.new()
+        for o in objs:
+            t = bmesh.new(); t.from_mesh(o.data); t.transform(o.matrix_world)
+            tm = bpy.data.meshes.new("t"); t.to_mesh(tm); t.free(); bm.from_mesh(tm)
+        d = max(v.co.length for v in bm.verts) * 2e-6
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=d)
+        me = bpy.data.meshes.new(gname); bm.to_mesh(me); bm.free()
+        ob = bpy.data.objects.new(gname, me); bpy.context.scene.collection.objects.link(ob)
+        bpy.context.view_layer.objects.active = ob
+        m = ob.modifiers.new("d", "DECIMATE"); m.ratio = min(1.0, pre_tris / max(1, len(me.polygons)))
+        bpy.ops.object.modifier_apply(modifier="d")
+        bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.triangulate(bm, faces=bm.faces[:])
+        bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
+        src = np.array([v.co[:] for v in bm.verts], dtype=np.float64)
+        faces = np.array([[v.index for v in f.verts] for f in bm.faces], dtype=np.int64)
+        bm.free()
+        cols = []
+        for a in axes:
+            sg = -1.0 if a.startswith("-") else 1.0
+            cols.append(sg * src[:, "xyz".index(a.lstrip("-"))])
+        out[gname] = (np.stack(cols, 1), faces)
+    return out
+
+
 def island_split(n, faces):
     """Connected components of the triangle list: label per face (0 = largest)."""
     parent = list(range(n))

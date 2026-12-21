@@ -223,5 +223,53 @@
    ]
   },
   "join": 0.5
+ },
+ "hyena": {
+  "glb": "brown_hyena_skull.glb",
+  "title": "Brown hyena (Parahyaena brunnea), University of Dundee",
+  "groups": {
+   "upper": {
+    "parent": "Hyaena brunnea_0"
+   },
+   "lower": {
+    "parent": "Hyaena brunnea_down_1"
+   }
+  },
+  "axes": [
+   "x",
+   "z",
+   "-y"
+  ],
+  "pre_tris": 30000,
+  "join": 0.5,
+  "has_jaw": true,
+  "hinge_auto": true
+ },
+ "smilodon": {
+  "glb": "smilodon_saber-toothed_tiger.glb",
+  "title": "Smilodon (saber-toothed cat)",
+  "groups": {
+   "upper": {
+    "nodes": [
+     "Object_3",
+     "Object_4"
+    ]
+   }
+  },
+  "axes": [
+   "y",
+   "z",
+   "x"
+  ],
+  "pre_tris": 30000,
+  "join": 0.5,
+  "has_jaw": false,
+  "width": 0.62
+ },
+ "wolf": {
+  "node": "25_wolf_25_wolf_0",
+  "title": "Wolf (Canis lupus)",
+  "has_jaw": false,
+  "join": 0.5
  }
 }

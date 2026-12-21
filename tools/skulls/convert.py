@@ -183,7 +183,15 @@ def pack(arrs):
 
 
 def make_skull(sid, sp, glb, out, deform_params, suffix, debug):
-    v, f = skullio.load_oriented(glb, sp["node"])
+    vl_src = None
+    if "groups" in sp:
+        g = skullio.load_groups(os.path.join(os.path.dirname(glb), sp["glb"]), sp["groups"], sp["axes"], sp.get("pre_tris", 30000))
+        v, f = g["upper"]
+        if "lower" in g:
+            vl_src = g["lower"]
+        sp = dict(sp); sp.setdefault("node", sp["glb"])
+    else:
+        v, f = skullio.load_oriented(glb, sp["node"])
     # ---- drop regions (antlers, loose bits): boxes in plot coordinates
     u, w = skullio.norm_uv(v)
     if sp.get("drop"):
@@ -196,7 +204,9 @@ def make_skull(sid, sp, glb, out, deform_params, suffix, debug):
         u, w = skullio.norm_uv(v)
     # ---- split the jaw
     jaw_source = sp.get("has_jaw", False)
-    if jaw_source:
+    if vl_src is not None:
+        Fu, Fl = f, np.zeros((0, 3), dtype=np.int64)
+    elif jaw_source:
         su = skullio.box_select(u, w, sp["seeds"]["upper"]); sl = skullio.box_select(u, w, sp["seeds"]["lower"])
         lab = skullio.geodesic_labels(v, f, [(0, su), (1, sl)])
         fl = (lab[f].sum(1) >= 2)
@@ -205,7 +215,10 @@ def make_skull(sid, sp, glb, out, deform_params, suffix, debug):
         Fu, Fl = f, np.zeros((0, 3), dtype=np.int64)
     Vu, Fu, _ = skullio.compact(v, Fu)
     Vu, Fu = clean_islands(Vu, Fu)
-    if len(Fl):
+    if vl_src is not None:
+        Vl, Fl, _ = skullio.compact(*vl_src)
+        Vl, Fl = clean_islands(Vl, Fl)
+    elif len(Fl):
         Vl, Fl, _ = skullio.compact(v, Fl)
         Vl, Fl = clean_islands(Vl, Fl)
     else:

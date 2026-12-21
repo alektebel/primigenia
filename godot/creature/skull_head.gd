@@ -1,17 +1,17 @@
 extends "res://creature/exemplars.gd"
 ## Heads from real skull meshes (TRIAL, tools/skulls/convert.py). Look only: no sim number, part id or genome key.
-## A look is named `sk_<animal>_<bone|skin>` (animals: cougar coyote beaver caribou bighorn bear); it is picked like any mouth look
+## A look is named `sk_<animal>_<bone|skin>` (animals: cougar coyote beaver caribou bighorn bear hyena smilodon wolf); it is picked like any mouth look
 ## (genome part key "look", the mouth_look biology key, or Fauces.look_override in tools) and only exists behind Exemplars.NEW_MOUTH.
 ## The meshes are derived from "Lowpoly animal skulls - 1" by Loic Norgeot, CC BY 4.0 (credit in tools/ship/CREDITS.txt, provenance next to each file).
 ## bone: the bare skull worn as the head (a skin collar buries its back end). skin: a skin shell over the skull, welded into the head
 ## like the generated mouths, teeth and the jaw edge left bare. Same frame, jaw hook, meta and sizing as fauces.gd.
 const DIR := "res://creature/assets/skulls/"
-const ANIMALS := ["cougar", "coyote", "beaver", "caribou", "bighorn", "bear"]
+const ANIMALS := ["cougar", "coyote", "beaver", "caribou", "bighorn", "bear", "hyena", "smilodon", "wolf"]
 const COLLAR_RADII := Vector3(.76, .64, .62)
 const COLLAR_CENTER := Vector3(0, .15, -.29)
 const BONE_SHADER := "shader_type spatial;\nrender_mode cull_disabled;\nuniform vec3 bone : source_color = vec3(.80,.74,.60);\nuniform vec3 enamel : source_color = vec3(.95,.92,.82);\nvarying vec2 tag;\nvoid vertex(){ tag = vec2(CUSTOM0.x, CUSTOM0.w); }\nvoid fragment(){ vec3 c = mix(bone, enamel, tag.x); ALBEDO = c * mix(.28, 1.0, tag.y); ROUGHNESS = .85; SPECULAR = .12; }\n"
 ## Look-only tuning per animal.
-const TUNE := {"beaver": {"enamel": "e0912c"}, "bighorn": {"jaw": "horse", "hinge_y": .12}}
+const TUNE := {"beaver": {"enamel": "e0912c"}, "bighorn": {"jaw": "horse", "hinge_y": .12}, "wolf": {"jaw": "wolf"}, "smilodon": {"jaw": "cat"}}
 
 static var _cache := {}
 var weld := false
