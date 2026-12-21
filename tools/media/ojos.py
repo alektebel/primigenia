@@ -238,6 +238,7 @@ figure{margin:0}figure img{width:100%;border-radius:4px;display:block}figcaption
 .facts{margin:10px 0 0;color:#ccd}.note{margin:8px 0 0;color:#e9d7a0;max-width:1100px}.pending{color:#889}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}"""
     fam = '<section id="familia"><h2>Los ojos nuevos, en la misma cabeza</h2><img class="fam" src="familia.jpg" alt="Tipos de ojo y de pupila"><p class="facts">Misma cabeza (la de la Cría), cada tipo de ojo con cada pupila. La pupila en W no se puede pedir desde el genoma (solo auto, redonda, rendija, barra): aquí se fuerza el mismo material que usa Babosa.</p></section>' if (OUT / "familia.jpg").exists() else ""
+    abiertos = '<section id="abiertos"><h2>Una duda para ti: párpados más abiertos</h2><img class="fam" src="parpados-abiertos.jpg" alt="Antes, después y después con párpados más abiertos"><p class="facts">Ahora, en reposo, los párpados tapan la mitad del ojo (50 %). Es la medida de la regla nueva, pero hace caras serias o cansadas (Rondo, Inicial A). Aquí, a la derecha, la misma cabeza con la abertura al 63 % (solo cambian dos números en eye_looks.gd). No lo he aplicado: es decisión tuya.</p></section>' if (OUT / "parpados-abiertos.jpg").exists() else ""
     js = """<script>
 const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const v=en.target;if(!v.src){v.src=v.dataset.src;v.preload='metadata';}io.unobserve(v);}})},{rootMargin:'600px'});
 document.querySelectorAll('video[data-src]').forEach(v=>io.observe(v));
@@ -245,7 +246,7 @@ document.querySelectorAll('video[data-src]').forEach(v=>io.observe(v));
     intro = (notes.get("_intro") or "")
     html = (f'<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ojos: antes y después</title>'
             f'<style>{css}</style><header><h1>Ojos: antes y después</h1><p class="lead">Ojos nuevos (cuenca, párpados, pupilas por especie, ojos de tallo). Cada vídeo: la cabeza gira despacio, parpadea tres veces y al final abre los ojos (alerta). A la izquierda cómo estaba, a la derecha cómo queda. {intro}</p></header>'
-            f'<nav><a href="#familia">familia de ojos</a>{"".join(nav)}</nav>{fam}' + "\n".join(secs) + js + "</html>")
+            f'<nav><a href="#familia">familia de ojos</a><a href="#abiertos">párpados abiertos</a>{"".join(nav)}</nav>{fam}{abiertos}' + "\n".join(secs) + js + "</html>")
     (OUT / "index.html").write_text(html)
 
 
