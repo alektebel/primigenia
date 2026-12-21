@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless studio tests: godot --headless --path godot/studio --script res://tests/test_studio.gd
+## Headless studio tests: godot --headless --audio-driver Dummy --path godot --script res://studio/tests/test_studio.gd
 
 const Genome := preload("../genome.gd")
 const Model := preload("../model.gd")
@@ -46,7 +46,7 @@ func _init() -> void:
 
 func test_parts_table() -> void:
 	var web := FileAccess.get_file_as_string(root_dir.path_join("web/studio/parts.json"))
-	var mine := FileAccess.get_file_as_string("res://data/parts.json")
+	var mine := FileAccess.get_file_as_string("res://studio/data/parts.json")
 	# the Godot table is the web one plus the Godot-only parts (entries flagged godot_only: wing_vane, wing_flap, fire_gland)
 	var wj: Dictionary = JSON.parse_string(web)
 	var mj: Dictionary = JSON.parse_string(mine)

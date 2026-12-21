@@ -60,8 +60,10 @@ func run() -> void:
 	for e in vc.creature.parts:
 		if e.index == eye:
 			nodes.append(e.node)
+			break  # Aim at one eye. The centre of the pair can be bare skin.
 	var c: Vector2 = vc._screen_box(ui.camera, nodes).get_center()
 	_mouse(ui, c, true, false)
+	check(ui._drag.get("kind") == "part" and m.selected == eye, "press starts a drag on the eye")
 	_mouse(ui, c + Vector2(30, -30), false, true)
 	_mouse(ui, Vector2(1100, 600), false, true)       # far off the body
 	_mouse(ui, Vector2(1100, 600), false, false)

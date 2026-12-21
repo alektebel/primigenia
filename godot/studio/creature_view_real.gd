@@ -203,6 +203,9 @@ func hit_body(origin: Vector3, dir: Vector3) -> Dictionary:
 	if h.is_empty():
 		return {}
 	var p: Vector3 = to_local(h.point)
+	var weld: Dictionary = creature.weld_pick(h.face, p)
+	if not weld.is_empty():
+		return weld
 	var rest: Array = creature.rest
 	var best := INF
 	var bt := 0.0
@@ -247,16 +250,19 @@ func pick_part(cam: Camera3D, pos: Vector2, min_px := PICK_MIN_PX) -> Dictionary
 	var o := cam.project_ray_origin(pos)
 	var d := cam.project_ray_normal(pos)
 	var cands := []
-	var entries := {}                 # part index -> nodes
+	# A mirrored pair shares one gene, but the gap between the copies is
+	# not part of either target. Measure and pad each visible copy separately.
+	var entries := []
 	for e in creature.parts:
 		if e.get("node") != null:
-			entries[e.index] = entries.get(e.index, []) + [e.node]
+			entries.append([e.index, [e.node]])
 	for l in creature.legs:
-		entries[l.part_index] = entries.get(l.part_index, []) + [l.upper, l.lower, l.foot]
-	for idx in entries:
+		entries.append([l.part_index, [l.upper, l.lower, l.foot]])
+	for entry in entries:
+		var idx: int = entry[0]
 		if idx == _hidden_part:
 			continue
-		var nodes: Array = entries[idx]
+		var nodes: Array = entry[1]
 		var t := _hit_nodes(nodes, o, d)
 		var rect := _screen_box(cam, nodes)
 		if rect.size.x < 0.0:
@@ -602,7 +608,7 @@ func _ray_mesh(mi: MeshInstance3D, origin: Vector3, dir: Vector3) -> Dictionary:
 	if h.is_empty():
 		return {}
 	var gp: Vector3 = mi.global_transform * h.position
-	return {"t": o.distance_to(gp), "point": gp}
+	return {"t": o.distance_to(gp), "point": gp, "face": h.face_index}
 
 func _hit_nodes(nodes: Array, origin: Vector3, dir: Vector3) -> float:
 	var best := -1.0

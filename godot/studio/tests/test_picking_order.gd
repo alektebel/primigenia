@@ -43,13 +43,14 @@ func press_kind(pos: Vector2) -> String:
 func screen(p: Vector3) -> Vector2:
 	return ui.camera.unproject_position(p)
 
-## Screen centre of the part's drawn box (where a player aims).
+## Aim at one drawn copy. The midpoint between mirrored eyes can be bare skin.
 func part_pos(i: int) -> Vector2:
 	var v = ui.view
 	var nodes := []
 	for e in v.creature.parts:
 		if e.index == i:
 			nodes.append(e.node)
+			break
 	for l in v.creature.legs:
 		if l.part_index == i:
 			nodes.append_array([l.upper, l.lower, l.foot])
@@ -151,19 +152,22 @@ func t_hit_area() -> void:
 		var eye: int = m.add_part("ojo", .55, 1.0)
 		m.select(-1)
 		await _frames(10)
-		var c := part_pos(eye)
-		for off in [Vector2(10, 0), Vector2(-10, 0), Vector2(0, 10), Vector2(0, -10)]:
-			var pk: Dictionary = ui._pick(c + off)
-			var nearer := false                # another part's centre is nearer to the pointer: the order rule hands it the pick
-			for oi in m.doc.parts.size():
-				if oi != eye and part_pos(oi).distance_to(c + off) < 10.0:
-					nearer = true
-			if nearer:
+		for e in ui.view.creature.parts:
+			if e.index != eye:
 				continue
-			var vp: Dictionary = ui.view.pick_part(ui.camera, c + off)
-			# 24 px reach: the eye is picked, unless another part's mesh is exactly under that pointer (it wins by the order rule)
-			ok(pk["kind"] == "part" and (pk["part"] == eye or (not vp.is_empty() and vp["exact"])), "zoom %.0f: 10 px from an eye's centre picks the eye or an exact part (%s)" % [dist, str(pk)])
-		ok(ui._pick(c)["part"] == eye or ui.view.pick_part(ui.camera, c)["exact"], "zoom %.0f: the eye's own centre picks it" % dist)
+			var c: Vector2 = ui.view._screen_box(ui.camera, [e.node]).get_center()
+			for off in [Vector2(10, 0), Vector2(-10, 0), Vector2(0, 10), Vector2(0, -10)]:
+				var pk: Dictionary = ui._pick(c + off)
+				var nearer := false                # another part's centre is nearer to the pointer: the order rule hands it the pick
+				for oi in m.doc.parts.size():
+					if oi != eye and part_pos(oi).distance_to(c + off) < 10.0:
+						nearer = true
+				if nearer:
+					continue
+				var vp: Dictionary = ui.view.pick_part(ui.camera, c + off)
+				# 24 px reach: the eye is picked, unless another part's mesh is exactly under that pointer (it wins by the order rule)
+				ok(pk["kind"] == "part" and (pk["part"] == eye or (not vp.is_empty() and vp["exact"])), "zoom %.0f: 10 px from an eye's centre picks the eye or an exact part (%s)" % [dist, str(pk)])
+			ok(ui._pick(c)["part"] == eye or ui.view.pick_part(ui.camera, c).get("exact", false), "zoom %.0f: the eye's own centre picks it" % dist)
 
 func t_hover() -> void:
 	await fresh("Starter E")

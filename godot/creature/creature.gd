@@ -65,6 +65,7 @@ var _attachments := {}
 var _body_geo: CreatureGeo           ## kept so a welded mouth can append its strip to the body mesh
 var _body_bones := PackedInt32Array()
 var _body_weights := PackedFloat32Array()
+var _weld_half := 0                 ## columns on either side of the crown in the actual body mesh
 var _weld_part := -1                 ## index of the mouth part welded into the head, or -1
 
 
@@ -179,6 +180,7 @@ func build(g: Dictionary) -> void:
 
 
 func _clear() -> void:
+	_weld_half = 0
 	_cap_hidden = false
 	plan_kind = "bilateral"
 	radial = null
@@ -228,6 +230,8 @@ func _sample_spine() -> void:
 func anchor(t: float, ang: float, pts = null) -> Dictionary:
 	if radial != null:
 		return radial.anchor(t, ang)
+	if _weld_half > 0 and pts == null and t >= HEAD_T and absf(ang) <= _weld_half * TAU / RN:
+		return _weld_anchor(t, ang)
 	var arr: Array = rest if pts == null else pts
 	var f := clampf(t, 0, 1) * (NS - 1)
 	var i: int = min(int(f), NS - 2)
@@ -240,6 +244,64 @@ func anchor(t: float, ang: float, pts = null) -> Dictionary:
 	var p: Vector3 = arr[i].lerp(arr[i + 1], k) + fr["s"] * sa * r + fr["u"] * ca * wy * r
 	var n: Vector3 = (fr["s"] * sa + fr["u"] * ca - fr["t"] * fr["dr"]).normalized()
 	return {"p": p, "n": n, "t": fr["t"], "u": fr["u"]}
+
+
+# The welded strip uses the cap's parameter interval, including the extra
+# stations beyond the original pole. Sample the very triangles built by
+# alloc_tube and _weld_mouth, both split across the same diagonal.
+const HEAD_RING := NS - 1 - NC
+const HEAD_T := float(HEAD_RING) / (NS - 1)
+
+func _weld_steps() -> int:
+	return NC + (_body_geo.pos.size() - NS * RN) / (2 * _weld_half + 1)
+
+func _weld_anchor(t: float, ang: float) -> Dictionary:
+	var steps := _weld_steps()
+	var row := inverse_lerp(HEAD_T, 1.0, minf(t, 1.0)) * steps
+	var col := ang * RN / TAU
+	var i := mini(floori(row), steps - 1)
+	var j := mini(floori(col), _weld_half - 1)
+	var x := col - j
+	var y := row - i
+	var cell := (HEAD_RING + i) * RN + posmod(j, RN) if i < NC else \
+		(NS - 1) * RN + (i - NC) * 2 * _weld_half + j + _weld_half
+	var second := x + y > 1.0
+	var weights := Vector3(1.0 - x - y, y, x) if not second else Vector3(1.0 - y, 1.0 - x, x + y - 1.0)
+	var offset := cell * 6 + (3 if second else 0)
+	var p := Vector3.ZERO
+	var n := Vector3.ZERO
+	for k in 3:
+		var v := _body_geo.idx[offset + k]
+		p += _body_geo.pos[v] * weights[k]
+		n += _body_geo.nrm[v] * weights[k]
+	var fr: Dictionary = frames[HEAD_RING]
+	return {"p": p, "n": n.normalized(), "t": fr.t, "u": fr.u}
+
+
+## Invert the ray's actual body triangle. Outside the strip keep the old spine projection.
+func weld_pick(face: int, point: Vector3) -> Dictionary:
+	if _weld_half == 0 or face < HEAD_RING * RN * 2:
+		return {}
+	var cell := face / 2
+	var row := cell / RN - HEAD_RING
+	var col := cell % RN
+	if row < NC:
+		if col > RN / 2:
+			col -= RN
+		if col < -_weld_half or col >= _weld_half:
+			return {}
+	else:
+		var extra := cell - (NS - 1) * RN
+		row = NC + extra / (2 * _weld_half)
+		col = extra % (2 * _weld_half) - _weld_half
+	var idx := _body_geo.idx
+	var pos := _body_geo.pos
+	var k := face * 3
+	var w := Geometry3D.get_triangle_barycentric_coords(point, pos[idx[k]], pos[idx[k + 1]], pos[idx[k + 2]])
+	var x := w.z if face % 2 == 0 else 1.0 - w.y
+	var y := w.y if face % 2 == 0 else 1.0 - w.x
+	return {"t": lerpf(HEAD_T, 1.0, (row + clampf(y, 0, 1)) / _weld_steps()),
+		"ang": (col + clampf(x, 0, 1)) * TAU / RN, "point": point}
 
 
 ## Radius of the anatomical spine at t (end caps excluded).
@@ -444,7 +506,13 @@ func _build_parts() -> void:
 	for n in nodes:
 		max_r = max(max_r, float(n["r"]))
 	var plist: Array = genome["parts"]
-	for pi in plist.size():
+	# Build the skull on the original cap before mounting anything on its surface,
+	# even when an imported genome lists an eye before the mouth.
+	var order := range(plist.size())
+	if _weld_part > 0:
+		order.erase(_weld_part)
+		order.push_front(_weld_part)
+	for pi in order:
 		var p: Dictionary = plist[pi]
 		var m: Dictionary = maker.meta(p["type"])
 		var sides := [1] if _centered(p) else [1, -1]
@@ -692,6 +760,7 @@ func _weld_mouth(g: Node3D, xf: Transform3D, attach_bone: int) -> void:
 		ring_pts.append(pts)
 	# Pattern coordinates, bone weights and attributes for the moved and the new vertices.
 	var theta_span := 2.0 * theta_e
+	_weld_half = half
 	var total_rings := ring_pts.size()
 	var path := 0.0
 	for m in total_rings:

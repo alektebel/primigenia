@@ -482,10 +482,11 @@ godot-agent-test: godot
 	nice -n 10 timeout 300 python3 godot/devtools/agent/test_agent.py --godot $(GODOT)
 # G76 M2: Godot studio headless tests, then the web validator cross-check on what Godot wrote.
 .PHONY: godot-studio-test
-godot-studio-test:
+godot-studio-test: godot
 	@mkdir -p $(BUILD)/studio-godot
-	nice -n 10 timeout 600 $(GODOT) --headless --path godot/studio --script res://tests/test_studio.gd
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_studio.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_editor_pass.gd
+	nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_weld.gd
 	nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_spine_chain.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_picking_order.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_budget.gd
@@ -600,7 +601,7 @@ godot-nest-family-evidence: godot
 # A73: the way out of the nest editor (Done / Cancel / Enter / Esc, the confirm panel) and the hatch sequence timeline, headless.
 .PHONY: godot-editor-exit-test godot-editor-exit-evidence
 godot-editor-exit-test: godot
-	nice -n 10 timeout 300 $(GODOT) --headless --path godot --script res://game/tests/editor_exit_test.gd
+	nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/editor_exit_test.gd
 	nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/editor_exit_owner_test.gd
 	nice -n 10 timeout 5400 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/editor_monkey_test.gd
 	nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/skip_test.gd

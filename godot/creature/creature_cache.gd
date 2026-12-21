@@ -7,7 +7,7 @@ var builds := 0
 const LIMIT := 32 # bounded session cache; arbitrary edited genomes cannot grow it forever
 
 func instantiate(genome: Dictionary) -> Creature:
-	var key := [JSON.stringify(genome), CreatureMaterials.realism, CreatureParts.Exemplars.low_detail()]
+	var key := [JSON.stringify(genome), CreatureMaterials.realism, CreatureParts.Exemplars.low_detail(), CreatureParts.Exemplars.NEW_MOUTH, CreatureParts.Exemplars.WELD]
 	if not _templates.has(key):
 		var template := Creature.new()
 		if not template.load_genome(genome).ok:
