@@ -10,6 +10,7 @@ const Profile := preload("res://game/stage/profile.gd")
 const TerrainData := preload("res://game/island/terrain_data.gd")
 
 static func run() -> int:
+	print("SHIP_CHECK_LOOK new_mouth=%s" % str(CreatureParts.Exemplars.NEW_MOUTH))   # look only: never part of the hashes
 	var p: Dictionary = CporeTerrain.defaults()
 	p.n = 256
 	p.seed = 1
