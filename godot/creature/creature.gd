@@ -979,10 +979,12 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 		pose = p.duplicate(true)
 	pose["f"] = pose["f"].duplicate()
 	pose["k"] = pose["k"].duplicate()
-	pose["f"][1] = -(A["p"].y + ground_offset) + float(pose["w"]) * .6
-	pose["k"][1] = max(float(pose["k"][1]), float(pose["f"][1]) + .12)
 	if CreatureJoints.level > 0 and radial == null:   # leg thickness against the torso it hangs from (round 3, look only)
 		pose["w"] = preload("res://creature/part_proportions.gd").leg_width(float(pose["w"]), mount_radius(float(p["t"])) * 2.0)
+	# COLL-1: after the final leg width (the sole sits width * .6 under the ankle): with the width taken before the proportion rule the zanca foot
+	# rested 1-3 cm under the ground (godot-creature-test: 114 "foot on the ground at rest" failures since the feet work)
+	pose["f"][1] = -(A["p"].y + ground_offset) + float(pose["w"]) * .6
+	pose["k"][1] = max(float(pose["k"][1]), float(pose["f"][1]) + .12)
 	var kv := Vector3(pose["k"][0], pose["k"][1], pose["k"][2])
 	var fv := Vector3(pose["f"][0], pose["f"][1], pose["f"][2])
 	var a: float = max(.12, kv.length())
