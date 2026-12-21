@@ -108,6 +108,9 @@ static func _legacy_motion(sw) -> void:
 ## chase or flee sqrt(1.5 g .56 .6) * wild_k * jog_k = 2.88 m/s (stage_world.c, radius .6 m). SP1_VSCALE multiplies both (a proposed speed,
 ## NOT in the game). Env SP1_WILD=1 turns it on.
 static func sp1_wild(sw, radius_cm: int) -> void:
+	if OS.get_environment("SP1_WILD") == "k":      # only M: the player's own speeds, animated as the game animates them
+		load("res://locomotion/loco_gait.gd").game_k = 2.16
+		return
 	if OS.get_environment("SP1_WILD") != "1":
 		return
 	var vs := float(OS.get_environment("SP1_VSCALE")) if OS.get_environment("SP1_VSCALE") != "" else 1.0
