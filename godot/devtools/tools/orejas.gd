@@ -7,6 +7,7 @@ extends SceneTree
 ##   out        directory for frames (<out>/0000.jpg ...) or stills (<out>/<name>.jpg)
 ##   id         "rondo" | "starters/a_grazer" (res://game/data/<id>.json) | "canon/atalaya" (res://data/creatures/canon/atalaya.json)
 ##              | "family" (the neutral head used for the family sheet: the starter body with an eye and two ears)
+##   views      (stills) optional list of names to render; default all
 ##   segment    "turn"    the ears close-up, one full turn, the idle flick running
 ##              "stills"  front, side, back, top, three_quarter close-ups and the whole animal at game distance
 ##              "states"  fixed three-quarter close-up, four states of two seconds: idle, running, alert, hurt
@@ -149,7 +150,10 @@ func _stills() -> void:
 	for k in 3:
 		await RenderingServer.frame_post_draw
 	var views := {"front": [0.0, .22], "side": [PI * .5, .1], "back": [PI, .22], "top": [PI * .5, 1.3], "three_quarter": [PI * .27, .3]}
+	var want: Array = job.get("views", views.keys() + ["game", "game_head"])
 	for name in views:
+		if not want.has(name):
+			continue
 		stage.orbit(fr.centre, views[name][0], views[name][1], fr.dist, fr.fov)
 		await _save(name)
 	# the whole animal as the game sees it (11.8 m), full frame; the page crops the head out of it
@@ -162,12 +166,13 @@ func _stills() -> void:
 		for k in 8:
 			lo = lo.min(box.get_endpoint(k))
 			hi = hi.max(box.get_endpoint(k))
-	stage.orbit((lo + hi) * .5, PI * .3, .3, 11.8, 30.0)
-	await _save("game")
-	stage.orbit((lo + hi) * .5, PI * .3, .3, 11.8, 30.0)
-	var head: Vector3 = fr.head
-	stage.orbit(head, PI * .3, .3, 11.8, 30.0)
-	await _save("game_head")
+	if want.has("game"):
+		stage.orbit((lo + hi) * .5, PI * .3, .3, 11.8, 30.0)
+		await _save("game")
+	if want.has("game_head"):
+		var head: Vector3 = fr.head
+		stage.orbit(head, PI * .3, .3, 11.8, 30.0)
+		await _save("game_head")
 
 func _states() -> void:
 	var fr := _framing()
