@@ -194,6 +194,8 @@ def main():
     ap.add_argument("--max-samples", type=int, default=400)
     ap.add_argument("--update-baseline", action="store_true")
     ap.add_argument("--no-gate", action="store_true")
+    ap.add_argument("--wall", type=float, default=0.0, help="wall seconds to print in a merged report")
+    ap.add_argument("--merge", default="", help="comma list of labels under build/eval-collide: combine their shard files into --label (no run)")
     a = ap.parse_args()
     if a.quick:
         specs, motions = QUICK, ",".join(QUICK_MOTIONS)
@@ -201,6 +203,36 @@ def main():
     else:
         specs = a.bodies.split(",") if a.bodies else bodies_for(set(a.set.split(",")))
         motions = a.motions
+    if a.merge:
+        files = []
+        for lb in a.merge.split(","):
+            files += sorted((REPO / "build/eval-collide" / lb).glob("shard*_*.json"))
+        out = REPO / "build/eval-collide" / a.label
+        out.mkdir(parents=True, exist_ok=True)
+        results, infos, bad = collect(files)
+        seen = {}
+        for i in infos:
+            seen[i["body"]] = i          # a later label replaces an earlier run of the same body
+        keep = set(seen)
+        # drop results of bodies re-run in a later label
+        last = {}
+        for lb in a.merge.split(","):
+            for f in sorted((REPO / "build/eval-collide" / lb).glob("shard*_*.json")):
+                for r in json.loads(f.read_text())["results"]:
+                    last[r["body"]] = lb
+        results = []
+        for lb in a.merge.split(","):
+            for f in sorted((REPO / "build/eval-collide" / lb).glob("shard*_*.json")):
+                results += [r for r in json.loads(f.read_text())["results"] if last[r["body"]] == lb]
+        infos = list(seen.values())
+        write_report(out, results, infos, bad, a.wall, a)
+        faults, by_class, bodies_with, per_body = summarize(results, infos)
+        print(f"merged {len(infos)} bodies, {len(results)} runs; faults {len(faults)} ({dict(by_class)}) on {len(bodies_with)} bodies")
+        if a.update_baseline:
+            BASELINE.write_text(json.dumps(baseline_of(faults, infos), indent=1, sort_keys=True))
+            print("baseline written", BASELINE)
+            return 0
+        return 0 if a.no_gate else gate(faults, infos)
     out = REPO / "build/eval-collide" / a.label
     if out.exists():
         shutil.rmtree(out)

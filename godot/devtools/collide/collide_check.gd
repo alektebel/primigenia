@@ -496,7 +496,7 @@ func update() -> void:
 		var x := Transform3D.IDENTITY
 		for n in cp.chain:
 			x = (n as Node3D).transform * x
-		if cp.bone >= 0:
+		if cp.bone >= 0 and not radial:
 			x = (bone_xf[cp.bone] as Transform3D) * x
 		else:
 			x = c.global_transform * x

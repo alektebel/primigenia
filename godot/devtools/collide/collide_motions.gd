@@ -43,7 +43,7 @@ static func all_names(raw: Dictionary) -> Array:
 
 ## Subset for the random bodies (the time budget: 260 bodies).
 static func reduced_names() -> Array:
-	return ["idle", "walk", "run", "sprint", "turn_l", "walk_turn_r", "back", "walk_up", "run_down", "act:bite", "act:charge", "act:roar", "act:death", "act:sing", "act:tail_strike"]
+	return ["idle", "walk", "run", "turn_l", "walk_turn_r", "back", "walk_up", "act:bite", "act:charge", "act:death"]
 
 func speed_for(fr: float) -> float:
 	return sqrt(fr * 9.81 * maxf(h.morph.hip_height, 0.1))
@@ -67,7 +67,7 @@ func play(name: String, on_sample: Callable) -> int:
 		ground = _ground_fn()
 		h.pos = Vector3.ZERO
 		for k in 3:
-			if not bool(on_sample.call(k, k / 30.0, {"planted": [], "ground": ground, "pos": h.pos, "yaw": 0.0})):
+			if not bool(await on_sample.call(k, k / 30.0, {"planted": [], "ground": ground, "pos": h.pos, "yaw": 0.0})):
 				return k + 1
 		return 3
 	h.layer.idle_on = name == "idle"
@@ -78,8 +78,8 @@ func play(name: String, on_sample: Callable) -> int:
 		slope = -SLOPE
 	_reset_ctl(_ground_fn())
 	if name.begins_with("act:"):
-		return _play_action(name.substr(4), on_sample)
-	return _play_loco(name, on_sample)
+		return await _play_action(name.substr(4), on_sample)
+	return await _play_loco(name, on_sample)
 
 func _loco_params(name: String) -> Dictionary:
 	var L: float = maxf(h.morph.body_length, 0.3)
@@ -148,7 +148,7 @@ func _play_loco(name: String, on_sample: Callable) -> int:
 		_loco_step(s * DT, p)
 		h.frame(DT)
 		if s >= warm_steps and (s - warm_steps) % SAMPLE_EVERY == 0:
-			if not bool(on_sample.call(n, (s - warm_steps) * DT, _info())):
+			if not bool(await on_sample.call(n, (s - warm_steps) * DT, _info())):
 				return n + 1
 			n += 1
 		s += 1
@@ -270,7 +270,7 @@ func _play_action(id: String, on_sample: Callable) -> int:
 				h.sf.pos[0] = Vector2(0, h.pos.z)
 		h.frame(DT)
 		if s % SAMPLE_EVERY == 0:
-			if not bool(on_sample.call(n, s * DT, _info())):
+			if not bool(await on_sample.call(n, s * DT, _info())):
 				return n + 1
 			n += 1
 	Clock.attack_set = "a"

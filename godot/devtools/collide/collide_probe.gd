@@ -30,7 +30,7 @@ func _run() -> void:
 	Exemplars.NEW_MOUTH = bool(job.get("new_mouth", true))
 	var t0 := Time.get_ticks_msec()
 	for spec in job.bodies:
-		_body(str(spec))
+		await _body(str(spec))
 		var f := FileAccess.open(str(job.out), FileAccess.WRITE)
 		f.store_string(JSON.stringify({"results": results, "infos": infos, "elapsed_s": (Time.get_ticks_msec() - t0) / 1000.0, "done": false}))
 		f.close()
@@ -114,6 +114,8 @@ func _body(spec: String) -> void:
 		names = Motions.all_names(raw)
 	if bg.has("motions_only"):
 		names = bg.motions_only
+	if chk.radial:      # no skeleton, so no action body map: the action layer cannot run on it (covered: static, locomotion if it moves)
+		names = names.filter(func(m: String) -> bool: return not m.begins_with("act:"))
 	var mot := Motions.new(h)
 	var rim_every := int(job.get("rim_every", 6))
 	var max_samples := int(job.get("max_samples", 400))
@@ -143,7 +145,7 @@ func _body(spec: String) -> void:
 			counter.i = i + 1
 			counter.ms += (Time.get_ticks_usec() - t2) / 1000.0
 			return i + 1 < max_samples
-		var n := mot.play(m, cb)
+		var n: int = await mot.play(m, cb)
 		var rows: Array = []
 		for k in agg:
 			var a: Dictionary = agg[k]

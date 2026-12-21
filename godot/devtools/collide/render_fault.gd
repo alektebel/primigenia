@@ -63,10 +63,20 @@ func _run() -> void:
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	DirAccess.make_dir_recursive_absolute(job.out)
 	stage = Preview.new(self, size)
+	if str(job.a) == "ground" or str(job.b) == "ground" or str(job.get("a", "")) == "foot-float":
+		for n in stage.world_root.get_children():       # see-through ground: a part below it shows as a part, not as a missing one
+			if n is MeshInstance3D and (n as MeshInstance3D).mesh is PlaneMesh:
+				var gm := (n as MeshInstance3D).material_override as StandardMaterial3D
+				gm.albedo_color = Color(0.23, 0.33, 0.15, 0.32)
+				gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Exemplars.NEW_MOUTH = bool(job.get("new_mouth", true))
 	var raw := H.load_raw()
-	for fi in job.frames:
-		await _frame(int(fi), raw)
+	if job.has("range"):
+		await _clip(raw)
+	else:
+		for fi in job.frames:
+			await _frame(int(fi), raw)
 	quit()
 
 func _frame(k: int, raw: Dictionary) -> void:
@@ -84,12 +94,13 @@ func _frame(k: int, raw: Dictionary) -> void:
 	chk.build(c)
 	var mot := Motions.new(h)
 	var cb := func(i: int, _t: float, _inf: Dictionary) -> bool: return i < k
-	mot.play(str(job.motion), cb)
+	await mot.play(str(job.motion), cb)
 	chk.update()
-	for cp in chk.comps:
-		cp.mi.visible = false
-	if str(job.a) != "body" and str(job.b) != "body":
-		chk.c.body_mesh.visible = false
+	if not bool(job.get("show_all", false)):
+		for cp in chk.comps:
+			cp.mi.visible = false
+		if str(job.a) != "body" and str(job.b) != "body":
+			chk.c.body_mesh.visible = false
 	var ba := _highlight(str(job.a), Color(0.95, 0.12, 0.08))
 	var bb := _highlight(str(job.b), Color(0.1, 0.4, 1.0))
 	var at := Vector3(job.at[0], job.at[1], job.at[2])
@@ -128,3 +139,70 @@ func _frame(k: int, raw: Dictionary) -> void:
 	h.c.queue_free()
 	mk.queue_free()
 	await process_frame
+
+## A clip: one build, the motion played once, a frame saved for every sample in range [k0, k1] (forced draw, no awaiting), camera fixed on the
+## pair's centre at the worst sample so the motion reads against a still view.
+func _clip(raw: Dictionary) -> void:
+	var bg := Probe.body_genome(str(job.body))
+	h = H.new()
+	h.genome_override = bg.genome
+	Fauces.look_override = str(bg.get("look", ""))
+	h.build(stage.world_root, str(job.body), raw)
+	Fauces.look_override = ""
+	var c: Creature = h.c
+	c.pose_legs_rest()
+	if bg.has("post"):
+		(bg.post as Callable).call(c, h)
+	chk = Check.new()
+	chk.build(c)
+	var mot := Motions.new(h)
+	var k0 := int(job.range[0])
+	var k1 := int(job.range[1])
+	var kw := int(job.frames[0])
+	var st := {"fixed": false}
+	var ang: Array = job.angles[0] if job.angles[0] is Array else [job.angles[0], 1.0]
+	var hl := {"ba": AABB(), "bb": AABB(), "done": false}
+	var mk := MeshInstance3D.new()
+	var sp := SphereMesh.new()
+	mk.mesh = sp
+	mk.material_override = _mat(Color(1, 0.95, 0.1, 1), false)
+	stage.world_root.add_child(mk)
+	var cb := func(i: int, _t: float, _inf: Dictionary) -> bool:
+		if i < k0:
+			return true
+		chk.update()
+		if not hl.done:
+			for cp in chk.comps:
+				cp.mi.visible = false
+			if str(job.a) != "body" and str(job.b) != "body":
+				c.body_mesh.visible = false
+			hl.ba = _highlight(str(job.a), Color(0.95, 0.12, 0.08), float(ang[1]))
+			hl.bb = _highlight(str(job.b), Color(0.1, 0.4, 1.0), float(ang[1]))
+			hl.done = true
+		# the box of the pair now (the follow camera keeps the parts in frame)
+		var box := AABB()
+		var first := true
+		for nm: String in [str(job.a), str(job.b)]:
+			var un: String = nm.get_slice("/", 0)
+			if un == "body":
+				continue
+			for u in chk.units:
+				if u.name == un:
+					box = u.waabb if first else box.merge(u.waabb)
+					first = false
+		var at := Vector3(job.at[0], job.at[1], job.at[2])
+		var focus: Vector3 = at if (first or job.has("dist")) else box.get_center()
+		var ext: float = float(job.dist) if job.has("dist") else maxf(box.size.length() * 0.5, 0.25)
+		if i == kw or not st.fixed:
+			pass
+		mk.position = at
+		sp.radius = 0.012 * ext * 4.0
+		sp.height = sp.radius * 2.0
+		mk.visible = absf(i - kw) <= 1
+		stage.orbit(focus, float(ang[0]), float(job.get("pitch", 0.25)), ext * 2.6, 34.0)
+		for z in 2:
+			await RenderingServer.frame_post_draw
+		var img: Image = stage.viewport.get_texture().get_image()
+		img.save_jpg("%s/%s_c_%03d.jpg" % [job.out, job.name, i], .88)
+		return i < k1
+	await mot.play(str(job.motion), cb)
