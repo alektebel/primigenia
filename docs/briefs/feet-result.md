@@ -27,7 +27,7 @@ Branch `art/feet` (from `integrate/all-fixes` 202946e6). Not merged, not pushed.
 | toe angle <= 25 deg | FAIL 44.7 | 18.3 | 5.9 | 5.2 |
 | triangles per leg high <= 2500 | 1390 | 2241 | 2225 | 1809 |
 | triangles low <= 800 | FAIL 966 | 745 | 783 | 679 |
-| foot within 1 cm of ground, walk and run (flat and 12 % slope) | run FAIL 1.42 cm | <= .67 mm... see json (max .665 in the column's unit, below 1) | ok | ok |
+| foot within 1 cm of ground, walk and run (flat and 12 % slope) | run FAIL 1.42 cm | max .67 cm | max .34 cm | max .14 cm |
 | slip while planted <= 2 cm | ok | ok (<.03 cm) | ok | ok |
 Old fails: taper, heel share, foot area, toe width, toe angle, triangles low, contact run. New: none. Zanco values are in the json (taper 4.13, heel .23).
 
