@@ -16209,5 +16209,160 @@
     }
    }
   ]
+ },
+ {
+  "id": "A248",
+  "date": "2026-12-21",
+  "title": "The cast is redesigned for variety; the octopus comes in as an ambient pond creature",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A248.1",
+    "text": "Stage 1 redesigns the four wild species the alpha shows so that no two share a silhouette: Rondo a round barrel on stumps with its romo, Zanco a two-legged stilt walker with a periscope neck, Espinodo a wide flat sprawler with pincers, Garfio a hunched maned bone-cracker that keeps every value the sim reads from its body (50 cm radius, two pata leg parts, no sprawl, no plates) and is reverted if the action or play tests break.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "garfio_radius_cm": 50
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": "docs/briefs/species-variety-stage1.md"
+    }
+   },
+   {
+    "id": "A248.2",
+    "text": "The jaw_nipper pincer mouth stays on Acechalunas and also goes on Espinodo and the hatchling; Garfio keeps a skull mouth; the cast mixes skulls, pincers and beaks.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A248.3",
+    "text": "Starter E stays the plain blank of A244 and is not changed.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A248.4",
+    "text": "Body changes that the sim reads wait until after the alpha, one at a time, each with a re-baseline of the hashes.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A248.5",
+    "text": "An octopus-like creature (working name Remansa) is added as an ambient pond creature with no sim entity, after stage 1 and in the alpha only if ready; the befriendable version waits until after the alpha and its signature part is not leg_sucker.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "OCT-1",
+     "note": "docs/briefs/species-octopus.md"
+    }
+   }
+  ]
+ },
+ {
+  "id": "A249",
+  "date": "2026-12-21",
+  "title": "Gecko pads: a late, costly foot that climbs anything short of an overhang; licence rules for downloaded models",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A249.1",
+    "text": "A gecko-pad foot part lets a creature climb any slope short of an overhang; it is a late and expensive part and is slow on flat ground, so that the caldera wall still matters. Slope limit, DNA cost, unlock point and flat-ground speed are starting values to be set by the plan and checked by its test.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "GECKO-1",
+     "note": "plan pending"
+    }
+   },
+   {
+    "id": "A249.2",
+    "text": "The gecko foot and a gecko eye (large, lidless, vertical slit pupil) are built by us from anatomy; the downloaded gecko scan is CC BY-NC and is looked at only, never used as a mesh.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "GECKO-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A249.3",
+    "text": "Downloaded models are filed by licence under ~/Desarrollo/cpore-refs/scans/sketchfab: parts may be derived only from CC0, public domain or CC BY files; NonCommercial, ShareAlike and NoDerivatives files are reference only; models taken from commercial games or films are not used at all, not even as design reference.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "INDEX.md in that folder"
+    }
+   },
+   {
+    "id": "A249.4",
+    "text": "Ideas recorded, not planned: a human-like jaw and teeth as an unlockable mouth; humans as a later species.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": "owner 2026-12-21"
+    }
+   }
+  ]
  }
 ]

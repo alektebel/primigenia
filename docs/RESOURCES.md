@@ -186,3 +186,44 @@ Other sites: Phenome10K (blocks automated access, Cloudflare 403) and DigiMorph,
 - Each Pisa-series file is CC BY-SA: no CC0/CC BY file in that series was found (about 100 checked of the category listing).
 - Commons search was frequently rate limited ("too busy"), so the Commons sweep is incomplete.
 - Mandible/teeth columns are from the renders (visual), not from analysis.
+
+## Limb, claw and foot scans (fetched 2026-12-21)
+Shape references and bases for claws, feet, hooves and toe bones. Files live outside the repo in `~/Desarrollo/cpore-refs/scans/limbs/` (with `SOURCES.md` and `contact-sheet.jpg`); the raw scans are not committed. Same licence rule as the skulls: CC0, public domain or CC BY only; NonCommercial, ShareAlike and NoDerivatives rejected. Any part derived from a CC BY scan must carry the credit line from `SOURCES.md` in `tools/ship/CREDITS.txt`.
+
+**Downloaded: 12 items, 320 MB**, all from Zenodo (it mirrors Sketchfab CC BY uploads and Dryad CC0 datasets, so no login). For each Sketchfab-origin file I also read the original model's licence through the public Sketchfab API and required it to match Zenodo's. A water buffalo bone set (Zenodo says CC BY 4.0, the author's Sketchfab page now says CC BY-NC-ND) was dropped for that reason.
+
+| item | kind | licence | verdict |
+|---|---|---|---|
+| Moa foot (Scarborough Museums), 1.5M tris | ten articulated foot bones, 3 toes with claws | CC BY 4.0 | best bird foot; decimate and retopo |
+| Velociraptor ungual replica (Dan), 28k | sickle claw, cast | CC BY 4.0 | best claw; game weight |
+| Allosaurus finger claw (Univ. of Wyoming Libraries), 4.3M | fossil claw | CC BY 4.0 | great hook shape; decimate hard |
+| Thescelosaur ungual (raymann), 200k | blunt hoof-like claw | CC BY 4.0 | good |
+| Therizinosaurus claw (Lautenschlager, Dryad), 25k | long scythe claw, digital reconstruction | CC0 | good, CC0 |
+| Megatherium ungual (Museo Regional de Iquique), 343k | giant ground sloth claw | CC BY 4.0 | sloth/digger claw |
+| Mammoth metapodial and metacarpal, 1M and 2.1M | elephantine foot bones | CC BY 4.0 | reference only |
+| Woolly rhino phalanx (Olof Moleman), 94k; deer phalanx (msorrel), 460k | toe bones of hoofed animals | CC BY 4.0 | hoof cores; weak alone |
+| Alligator limb bone (ETSU), 147k | limb shaft | CC BY 4.0 | not a foot |
+| Mosasaur tooth (Cadesius), 531k | tooth in a slab | CC BY 4.0 | poor |
+
+**Gaps:** no lawful, directly downloadable scan was found for a mammal paw with claws (cat, dog, bear), a primate hand or foot, a living-form reptile foot, a carnivore or raptor talon, a complete hoof, or an ostrich/emu foot. All twelve are bone or fossil; none is a skin-covered foot. Smithsonian could not be searched fully (API rate limit, parquet catalogues unreadable without a tool), Wikimedia Commons search was "too busy", NIH 3D and phenome10k gave nothing usable.
+
+**Leads to fetch by hand** (Sketchfab free login; licences read from the API on 2026-12-21; full list with URLs in `SOURCES.md`): ostrich foot dorsal and ventral surface scans (Falkingham, CC BY), RISD Nature Lab chicken foot, duck leg and foot, cow hoof (CC BY), Dundee deer, horse and hippo forefoot skeletons (CC BY), dog paw scan (Laser Design, CC BY), bear paws (CC BY), giant ground sloth claw (UIPaleoRepository, CC BY), chimpanzee hand (Science Friday, CC BY), Antrodemus claws (Yale Peabody, CC BY), moa and great auk tarsometatarsi (Canterbury Museum, CC BY), Pelagornis tarsometatarsi (CC0), Megalonyx PRI 73073 (CC0). Others: UNE raptor talon meshes (licence unclear, email the custodian), MorphoSource dinosaur unguals (CC BY 4.0, free login), Zenodo reindeer metatarsal CT models (CC BY 4.0, 30 GB).
+
+**Rejected on licence:** University of Dundee ox foot, sheep foot and rhino hindfoot (CC BY-NC-SA), Scan the World animal statues (CC BY-NC-SA), the CGTrader, Cults3D and TurboSquid claw and paw models (commercial or unstated).
+
+**Check again before shipping a part:** a Zenodo mirror's licence can be older than the author's current Sketchfab licence. Re-read the Sketchfab page at the time of use.
+
+## Sketchfab models the owner pointed at (2026-12-21)
+Licences read from the Sketchfab API on 2026-12-21; re-check on the model page before a part ships. These are artists' models, not scans: surface only (no bone inside), provenance not verified. Downloads need the owner's login; files go to `~/Desarrollo/cpore-refs/scans/sketchfab/<name>/`, never into the repository; only derived sections enter it, with the credit line in `tools/ship/CREDITS.txt`.
+
+| Model | Author | Licence | Verdict | Wanted for |
+|---|---|---|---|---|
+| Human mouth detailed https://sketchfab.com/3d-models/human-mouth-detailed-522eda0ec0e3413a914b1b298a791320 | Mince | CC BY | usable with credit | a human-like mandible and teeth as an unlockable mouth (owner: "cool and terrorific"); tooth reference for the validator |
+| Male Deer https://sketchfab.com/3d-models/male-deer-animal-3d-model-free-0793c1cf39464dd19fbda9a07c27902e | iRahulRajput | CC BY | usable with credit | antlers, head shape, cloven feet |
+| Golden Retriever https://sketchfab.com/3d-models/golden-retriever-dog-3d-model-free-4d32f856099c4baca05da2da485c24c1 | iRahulRajput | CC BY | usable with credit | head and muzzle surface (not a cranium), ears, paws |
+| Woolly Ram https://sketchfab.com/3d-models/low-poly-realistic-woolly-ram-3d-model-free-519b1325eb774a7fbe3402e207093759 | iRahulRajput | CC BY | usable with credit | horns, climber's hooves, eyes (horizontal pupil) |
+| Realistic Male Character, Survivor https://sketchfab.com/3d-models/realistic-male-character-survivor-e1a2b448d2a84b3db288eff3b619fcdb | Alves | Sketchfab Free Standard | **not in the accepted list** (CC0, public domain, CC BY): owner decision before any use | human body parts; a human species is a future idea, not planned |
+| Snow goose https://sketchfab.com/3d-models/snow-goose-bird-3d-model-free-d2719a2573c348379310eb27d55e9745 | iRahulRajput | CC BY | usable with credit | wings (feather layout), webbed feet (replaces the unusable goose) |
+| Elephant hawk moth https://sketchfab.com/3d-models/elephant-hawk-moth-145cc4a0eb7044af976afe65ebb42387 | Natural AI | CC BY | usable with credit; the author name suggests a generated model: provenance unclear | insect wings, antennae, compound eyes |
+| Baby kangaroo https://sketchfab.com/3d-models/baby-kangaroo-3d-model-0048d4fce4884357917dc8d3f2bfe684 | iRahulRajput | CC BY | usable with credit | eyes; hopping hind legs and feet |
+| Realistic Goose 2.0 https://sketchfab.com/3d-models/realistic-goose-3d-model-20-cc50eaf972e042779801b7acae13ac0e | WildMesh 3D | none stated, not downloadable | **cannot use** | (webbed feet: find another source) |
