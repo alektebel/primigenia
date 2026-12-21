@@ -352,9 +352,15 @@ func _make_glb(type: String, p: Dictionary, off: Vector3) -> Node3D:
 
 # ---------------------------------------------------------------- classic
 
-func _mouth(kind: String, p: Dictionary, off: Vector3) -> Node3D:
+func _mouth(kind: String, p: Dictionary, off: Vector3, mount_r := -1.0) -> Node3D:
 	var g := Node3D.new()
 	var hr: float = .55 * p["size"]
+	# A species look can ask for a beak fitted to the head (look only): base inside the head's own girth, root sunk behind the tip.
+	var fit := kind == "pico" and mount_r > 0.0 and Exemplars.new(self).look_of("pico", "fit", 0.0) > 0.0
+	var z0 := -.2
+	if fit:
+		hr = preload("res://creature/part_proportions.gd").beak_hr(hr, mount_r)
+		z0 = .05
 	var jaw := _group(g, "jaw")
 	g.set_meta("jaw", jaw)
 	# Teeth stand on the rim of the jaw ellipsoid they belong to (base slightly inside it), not on a straight line:
@@ -392,9 +398,9 @@ func _mouth(kind: String, p: Dictionary, off: Vector3) -> Node3D:
 		for sx in [-1, 1]:
 			_mesh(CreatureGeo.ell(hr * .07, hr * .045, hr * .05, sx * hr * .24, hr * .3, hr * .98), "dark", g)
 	else:
-		_mesh(CreatureGeo.curve_tube(func(u): return Vector3(0, hr * .05 - hr * .6 * u * u, hr * (-.2 + 1.7 * u)), hr * .58, 12, 14, Y).scale(.8, 1, 1), "beak", g)
-		jaw.position = Vector3(0, -hr * .25, -hr * .2)
-		_mesh(CreatureGeo.curve_tube(func(u): return Vector3(0, hr * .1 * u, hr * (1.3 * u)), hr * .38, 10, 12, Y).scale(.85, .6, 1), "beak", jaw)
+		_mesh(CreatureGeo.curve_tube(func(u): return Vector3(0, hr * .05 - hr * .6 * u * u, hr * (z0 + (1.5 - z0) * u)), hr * .58, 12, 14, Y).scale(.8, 1, 1), "beak", g)
+		jaw.position = Vector3(0, -hr * (.25 if not fit else .02), -hr * (.2 if not fit else .6))
+		if not fit: _mesh(CreatureGeo.curve_tube(func(u): return Vector3(0, hr * .1 * u, hr * (1.3 * u)), hr * (.38 if not fit else .3), 10, 12, Y).scale(.85, .6, 1), "beak", jaw)
 	return g
 
 
@@ -445,7 +451,7 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 				return preload("res://creature/romo.gd").new(self).build(p, mount_r)
 			if type == "fauces" and CreatureJoints.level > 0 and Exemplars.NEW_MOUTH:
 				return preload("res://creature/fauces.gd").new(self).mouth(p, mount_r)
-			return _mouth(type, p, o)
+			return _mouth(type, p, o, mount_r)
 		"ojo":
 			if CreatureJoints.level == 0:
 				return _eye(p, o, false)
