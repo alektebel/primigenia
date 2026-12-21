@@ -45,7 +45,7 @@ func apply(pose: Dictionary, ch: Dictionary, goals: Dictionary, dt: float, movin
 	var lunge_m: float = ch["root.lunge"] * map.lunge_cap + extra_lunge
 	var trans := Vector3(ch["root.side"] * map.side_cap * ts, 0.0, lunge_m * ts)
 	lift_m *= maxf(ts, 0.35)
-	var k := _guard(pose, R0, piv, rq, trans, B, lift_m, dt)
+	var k := _guard(pose, R0, piv, rq, trans, B, lift_m, dt, float(pose.get("ground_y", 0.0)))
 	var R1 := _root_for(k, R0, piv, rq, trans, B, lift_m)
 	var Rd := R1 * R0.affine_inverse()
 	var hips: PackedVector3Array = pose.hips
@@ -79,7 +79,7 @@ func apply(pose: Dictionary, ch: Dictionary, goals: Dictionary, dt: float, movin
 	debug["mouth"] = map.mouth_point(map.fk(dy, dp, dr))
 	return {"bone_dy": dy, "bone_dp": dp, "bone_dr": dr, "root_delta": Rd, "k": k}
 
-func _guard(pose: Dictionary, R0: Transform3D, piv: Vector3, rq: Quaternion, trans: Vector3, B: Basis, lift: float, dt: float) -> float:
+func _guard(pose: Dictionary, R0: Transform3D, piv: Vector3, rq: Quaternion, trans: Vector3, B: Basis, lift: float, dt: float, ground_y: float) -> float:
 	var hips: PackedVector3Array = pose.hips
 	var feet: PackedVector3Array = pose.feet
 	var contact: Array = pose.contact
@@ -91,10 +91,27 @@ func _guard(pose: Dictionary, R0: Transform3D, piv: Vector3, rq: Quaternion, tra
 		lim.append(maxf(0.985 * L, hips[j].distance_to(feet[j]) + 1e-3))
 		if contact[j]:
 			any = true
+	# COLL-1: the body (every bone ball, the mouth's reach included) must not sink into the ground as the root pitches, rolls or drops: the lowest
+	# point of a bone may not be lower than it was before the action (or 1 cm over the ground), so `k` shrinks the whole action instead.
+	var trunk := _trunk()
+	var low0 := PackedFloat32Array()
+	for b in trunk:
+		low0.append(_low_of(b, R0, ground_y))
+	var hlow0 := PackedFloat32Array()
+	for j in hips.size():
+		hlow0.append(hips[j].y - ground_y - _hip_rad(j))
 	var ok := func(k: float) -> bool:
+		var r := _root_for(k, R0, piv, rq, trans, B, lift)
+		var dh := r * inv0
+		for j in hips.size():       # the thigh's girth too: a rolled body lies on it, it does not sink
+			if (dh * hips[j]).y - ground_y - _hip_rad(j) < minf(0.01, hlow0[j]) - 0.002:
+				return false
+		for q in trunk.size():
+			var b: int = trunk[q]
+			if _low_of(b, r, ground_y) < minf(minf(0.01, map.rest_low[b]), low0[q]) - 0.002:
+				return false
 		if not any:
 			return true
-		var r := _root_for(k, R0, piv, rq, trans, B, lift)
 		var d := r * inv0
 		for j in hips.size():
 			if contact[j] and (d * hips[j]).distance_to(feet[j]) > lim[j]:
@@ -114,6 +131,22 @@ func _guard(pose: Dictionary, R0: Transform3D, piv: Vector3, rq: Quaternion, tra
 	var k_out := k_found if k_found < k_prev else minf(k_found, k_prev + dt / 0.1)
 	k_prev = k_out
 	return k_out
+
+var _trunk_bones := PackedInt32Array()
+
+## Every bone of the rest skeleton (trunk, neck and head with the reach of the mouth part, tail): what the root may not sink into the ground.
+func _trunk() -> PackedInt32Array:
+	if _trunk_bones.is_empty():
+		for b in map.n:
+			_trunk_bones.append(b)
+	return _trunk_bones
+
+## Height of the lowest point of bone b's ball over the ground, for a body root `r` (rest pose of the bones).
+func _low_of(b: int, r: Transform3D, ground_y: float) -> float:
+	return (r * ((map.rest_global[b] as Transform3D).origin + Vector3(0.0, go, 0.0))).y - ground_y - map.radius[b]
+
+func _hip_rad(j: int) -> float:
+	return map.leg_rad[j] if j < map.leg_rad.size() else 0.0
 
 func _posture(ch: Dictionary, dy: PackedFloat32Array, dp: PackedFloat32Array, dr: PackedFloat32Array) -> void:
 	var hc: Array = map.head_chain
@@ -257,20 +290,38 @@ func _reach(v: float, goal, dy: PackedFloat32Array, dp: PackedFloat32Array, dr: 
 	debug["reach_want"] = t_want
 
 func _ground_clear(dy: PackedFloat32Array, dp: PackedFloat32Array, R1: Transform3D, ground_y: float) -> void:
-	for _pass in 2:
+	# COLL-1: a chain bone (its ball, for the head the reach of the mouth part) that dips under the ground is lifted by pitching the joints before it,
+	# the nearest joint first (the old rule moved only the joint next to it: a jaw 30 cm under the ground needs the whole neck).
+	for _pass in 5:
 		var g: Array = map.fk(dy, dp, _zeros())
+		var moved := false
 		for chain_kind in 2:
 			var chain: Array = map.head_chain if chain_kind == 0 else map.tail_chain
+			var wi := -1
+			var wneed := 0.0
 			for i in range(1, chain.size()):
 				var b: int = chain[i]
-				var prev: int = chain[i - 1]
 				var wp: Vector3 = R1 * ((g[b] as Transform3D).origin + Vector3(0.0, go, 0.0))
 				var low: float = wp.y - ground_y - map.radius[b]
-				var floor_c := minf(0.01, map.rest_low[b])
-				if low < floor_c:
-					var seg: float = ((g[b] as Transform3D).origin - (g[prev] as Transform3D).origin).length()
-					var a := asin(clampf((floor_c - low) / maxf(seg, 0.05), 0.0, 0.5))
-					dp[prev] += -a if chain_kind == 0 else a
+				var need: float = minf(0.01, map.rest_low[b]) - low
+				if need > wneed:
+					wneed = need
+					wi = i
+			if wi < 0:
+				continue
+			var b2: int = chain[wi]
+			var left := wneed
+			for jj in range(wi - 1, -1, -1):
+				var jb: int = chain[jj]
+				var lever: float = maxf(((g[b2] as Transform3D).origin - (g[jb] as Transform3D).origin).length(), 0.05)
+				var a := asin(clampf(left / lever, 0.0, 0.45))
+				dp[jb] += -a if chain_kind == 0 else a
+				left -= lever * sin(a)
+				moved = true
+				if left <= 0.002:
+					break
+		if not moved:
+			break
 
 const MAX_RATE := 16.0       # rad/s per bone: a snap of the data is spread over a few frames, never a pop
 var _last_dy := PackedFloat32Array()

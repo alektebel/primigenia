@@ -33,6 +33,7 @@ var side_cap := 0.2
 var belly_clear := 0.3
 var reach_fwd := 0.5
 var reach_back := 0.3
+var leg_rad := PackedFloat32Array()      # per described leg: radius of the thigh at the hip (the girth the leg keeps off the ground)
 var leg_len := PackedFloat32Array()      # per described leg: upper + lower (the controller's, with its margin)
 var neck_len := 0.0
 var rest_low := PackedFloat32Array()     # per bone: clearance of the rest pose (y - radius, creature space)
@@ -52,6 +53,21 @@ func _build(c, desc: Dictionary, morph) -> void:
 		rest_local.append(sk.get_bone_rest(b))
 		rest_global.append(c.bone_rest_global(b))
 		radius[b] = float(c.rad[c.bone_ring[b]]) * float(desc.unit)
+	# COLL-1: a mouth hangs well below its bone's ring (a jaw, a beak): the ground clearance of that bone is the reach of the mouth part
+	for e in c.parts:
+		if str(e.get("category", "")) != "mouths" or e.get("node") == null:
+			continue
+		var bb: int = int(e.bone)
+		var reach := 0.0
+		for mi in (e.node as Node3D).find_children("*", "MeshInstance3D", true, false):
+			var m := mi as MeshInstance3D
+			if m.mesh == null:
+				continue
+			var rel: Transform3D = (e.node as Node3D).transform * ((e.node as Node3D).global_transform.affine_inverse() * m.global_transform if (e.node as Node3D).is_inside_tree() else Transform3D.IDENTITY)
+			for si in m.mesh.get_surface_count():
+				for v in (m.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+					reach = maxf(reach, (rel * v).length())
+		radius[bb] = maxf(radius[bb], reach * float(desc.unit))
 	root_bone = c.root_bone
 	rest_low.resize(n)
 	for b in n:
@@ -102,6 +118,8 @@ func _build(c, desc: Dictionary, morph) -> void:
 		height = maxf(wr * desc.unit, 0.2)
 	for lg in desc.legs:
 		leg_len.append(float(lg.upper) + float(lg.lower))
+	for i in desc.leg_ids:
+		leg_rad.append(float(legs[i].thigh_radius()) * float(desc.unit))
 	# mouth: front-most point of the mouth part, else the tip joint plus its radius ahead
 	mouth_bone = n - 1
 	var mp: Vector3 = (rest_global[n - 1] as Transform3D).origin + (rest_global[n - 1] as Transform3D).basis.z * radius[n - 1]

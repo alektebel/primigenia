@@ -42,6 +42,8 @@ var foot_yaw := 0.0           ## GLOBAL yaw of the foot (rig.js uses the facing)
 var foot_pitch := 0.0         ## toe pitch (rig.js lifts -.5*sin during swing)
 var foot_tilt := Vector2()    ## ground slope under the planted foot: x along the foot's heading (rise per metre), y to its left (A54)
 var allow_stretch := false    ## stretch bones when the target is out of reach (terrain)
+var floor_y := -1e9           ## GLOBAL height of the ground near this leg (set by the locomotion adapter); the knee never goes under it. -1e9 = off
+const KNEE_CLEAR := .5        ## share of the segment girth the knee keeps above floor_y
 
 ## Outputs of the last solve (creature space).
 var upper_mat: ShaderMaterial ## skin copies of the two segments (flex uniform), null without the realism shader
@@ -125,9 +127,63 @@ func solve_local(sole: Vector3, yaw_local := 0.0, pitch := 0.0, body_basis := Ba
 		pl = Vector3(0, 0, 1)
 	pl = pl.normalized()
 	knee = hip + dv * x + pl * h
+	if floor_y > -1e8 and h > 1e-4 and creature.is_inside_tree():
+		knee = _lift_knee(hip + dv * x, dv, pl, h)
 	ankle = hip + dv * d
 	_apply(yaw_local, pitch, extension, body_basis)
 	return d / (la + lb)
+
+
+var _thigh_r := -1.0
+
+## Radius of the thigh mesh about the hip-knee line, haunch included (creature space, measured once on the built meshes): the girth the leg keeps off the ground.
+func thigh_radius() -> float:
+	if _thigh_r >= 0.0:
+		return _thigh_r
+	_thigh_r = 0.5 * width
+	if upper == null:
+		return _thigh_r
+	var r := 0.0
+	for mi in upper.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null:
+			continue
+		var xf: Transform3D = upper.global_transform.affine_inverse() * m.global_transform if upper.is_inside_tree() else Transform3D.IDENTITY
+		for si in m.mesh.get_surface_count():
+			for v in (m.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+				var q := xf * v
+				r = maxf(r, Vector2(q.x, q.z).length())
+	if r > 0.0:
+		_thigh_r = r
+	return _thigh_r
+
+const KNEE_TURN_MAX := 1.4       ## rad: the most the knee swings about the hip-ankle line to clear the ground (past it the leg would bend the wrong way)
+
+## COLL-1: the knee is free to turn about the hip-ankle line (two-bone IK has that one degree of freedom). When the pole puts it below the
+## floor (a pitched or rolled body: pounce, bite, death) turn it the shortest way that clears the floor, never more than KNEE_TURN_MAX.
+## `centre` is the point of the hip-ankle line the knee circle is centred on, `pl` the pole (unit, perpendicular to `dv`), `h` the circle radius.
+func _lift_knee(centre: Vector3, dv: Vector3, pl: Vector3, h: float) -> Vector3:
+	var g := creature.global_transform
+	var need := floor_y + KNEE_CLEAR * width
+	var qa := g.basis * pl
+	var qb := g.basis * dv.cross(pl)
+	var y_c := (g * centre).y
+	var amp := sqrt(qa.y * qa.y + qb.y * qb.y) * h
+	if y_c + qa.y * h >= need:
+		return centre + pl * h
+	if amp < 1e-5:
+		return centre + pl * h
+	var phi0 := atan2(qb.y, qa.y)
+	var m := (need - y_c) / amp
+	var phi := phi0
+	if m < 1.0:
+		var dl := acos(clampf(m, -1.0, 1.0))
+		var c1 := wrapf(phi0 - dl, -PI, PI)
+		var c2 := wrapf(phi0 + dl, -PI, PI)
+		phi = c1 if absf(c1) < absf(c2) else c2
+	phi = clampf(phi, -KNEE_TURN_MAX, KNEE_TURN_MAX)
+	var rot := Basis(dv, phi)
+	return centre + (rot * pl) * h
 
 
 func _apply(yaw_local: float, pitch: float, extension: float, body_basis := Basis()) -> void:

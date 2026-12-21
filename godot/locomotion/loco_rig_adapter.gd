@@ -177,11 +177,17 @@ static func _profile_loco_apply(creature, pose: Dictionary, desc: Dictionary, gr
 	creature.global_transform = Transform3D(root.basis * Basis.from_scale(Vector3.ONE * unit), root.origin - Vector3.UP * float(desc.get("belly_drop", 0.0)))
 	var heading := _yaw_of(root.basis.z)
 	var ids: Array = desc.leg_ids
+	# COLL-1: the ground near the legs, for the knee (CreatureLegChain._lift_knee): the lowest sole target of the body
+	var floor_y := 1e9
+	for j in range(ids.size()):
+		var lj = creature.legs[ids[j]]
+		floor_y = minf(floor_y, (pose.feet[j] as Vector3).y - SOLE * lj.width * unit)
 	for j in range(ids.size()):
 		var l = creature.legs[ids[j]]
 		var contact: bool = pose.contact[j]
 		var up: float = SOLE * l.width * unit
 		l.foot_target = (pose.feet[j] as Vector3) - Vector3.UP * up
+		l.floor_y = floor_y
 		if contact:
 			l.foot_pitch = pose.foot_pitch[j]             # heel raised = toe down = +X rotation
 			l.foot_tilt = pose.foot_slope[j] if pose.has("foot_slope") else Vector2.ZERO
