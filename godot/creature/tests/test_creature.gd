@@ -387,7 +387,10 @@ func _test_every_part() -> void:
 					# Root sits on (or just under) the body surface.
 					var A := c.anchor(e["t"], e["side"] * e["ang"])
 					var root_pos: Vector3 = c.skeleton.get_bone_global_rest(e["bone"]) * e["node"].position
-					check(root_pos.distance_to(A["p"]) < .02, "%s root on the skin (%f)" % [id, root_pos.distance_to(A["p"])])
+					# The new ear slides along the head to clear eyes, horns and the other ear (Creature._ear_place, look only), so its root is
+					# not at the gene's anchor: its own placement is checked by creature/tools/ear_probe.gd (rule E4, root welded).
+					if not (str(e["type"]) == "oreja" and preload("res://creature/oreja.gd").is_new(str(g.get("name", "")))):
+						check(root_pos.distance_to(A["p"]) < .02, "%s root on the skin (%f)" % [id, root_pos.distance_to(A["p"])])
 			for l in c.legs:
 				if l.part_index == pi:
 					nodes += 1
