@@ -103,6 +103,30 @@ static func _legacy_motion(sw) -> void:
 		if want.has(str(p.name)):
 			sw.debug_now({"op": 7, "a": int(p.index), "v": float(want[str(p.name)])})
 
+## SP-1 (look only, devtools): the game's wild walkers. Sets the animation's M (LocoGait.game_k = jog_k, as StageWorld does) and the
+## walk / run Froude params so the zoo body moves at the speed a wild species gets in the game: walk sqrt(.24 g .56 .6) * wild_k * jog_k = 1.15 m/s,
+## chase or flee sqrt(1.5 g .56 .6) * wild_k * jog_k = 2.88 m/s (stage_world.c, radius .6 m). SP1_VSCALE multiplies both (a proposed speed,
+## NOT in the game). Env SP1_WILD=1 turns it on.
+static func sp1_wild(sw, radius_cm: int) -> void:
+	if OS.get_environment("SP1_WILD") != "1":
+		return
+	var vs := float(OS.get_environment("SP1_VSCALE")) if OS.get_environment("SP1_VSCALE") != "" else 1.0
+	var idx := {}
+	for p in CporeWorld.params():
+		idx[str(p.name)] = int(p.index)
+	var jog := 2.16                       # the game's M (motion.jog_k default); the animation keeps it even when the world's own factor is changed below
+	load("res://locomotion/loco_gait.gd").game_k = jog
+	var rad := float(radius_cm if radius_cm > 0 else 60) / 100.0
+	var hip := 9.81 * 0.56 * rad
+	var v_walk := sqrt(0.24 * 9.81 * 0.56 * 0.6) * 0.6 * jog * vs
+	var v_run := sqrt(1.5 * 9.81 * 0.56 * 0.6) * 0.6 * jog * vs
+	# the zoo body is not a .6 m wild body: reach the same m/s with sprint_k at its floor (1) and the world factor jog_k set for the run speed,
+	# then walk_fr for the walk speed (the params have floors: sprint_k >= 1, walk_fr >= .1)
+	var jw: float = v_run / sqrt(hip * 1.0)
+	sw.debug_now({"op": 7, "a": idx["jog_k"], "v": maxf(jw, 0.3)})
+	sw.debug_now({"op": 7, "a": idx["sprint_k"], "v": 1.0})
+	sw.debug_now({"op": 7, "a": idx["walk_fr"], "v": clampf((v_walk / jw) * (v_walk / jw) / hip, 0.1, 1.5)})
+
 static func run_case(parent: Node, body: String, scenario: String, ticks_override: int = 0) -> Dictionary:
 	var cfg: Dictionary = SCEN[scenario]
 	var start := _find_start(parent, body, cfg)
@@ -117,6 +141,7 @@ static func run_case(parent: Node, body: String, scenario: String, ticks_overrid
 	z.set_process(false)             # we drive the ticks and the rig by hand
 	var r: Dictionary = z.runners[0]
 	r.sw.set_process(false)
+	sp1_wild(r.sw, int(r.radius_cm))
 	if OS.get_environment("LOCO_LEGACY") == "1":     # A/B: the world at M = 1 (accel, brake, grip at their pre-A164 values), the animation then follows M = 1 too
 		_legacy_motion(r.sw)
 	var host = r.host

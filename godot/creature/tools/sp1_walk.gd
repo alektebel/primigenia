@@ -35,6 +35,7 @@ func _run() -> void:
 	root.add_child(_zoo)
 	await process_frame
 	var r = _zoo.runners[0]
+	Core.sp1_wild(r.sw, int(r.radius_cm))      # env SP1_WILD=1 / SP1_VSCALE: the game's wild speeds, M as the stage sets it
 	_zoo.step_ticks(int(Core.SCEN[scen].skip) + 20)
 	_zoo.hud.get_parent().visible = false
 	r.label.visible = false
