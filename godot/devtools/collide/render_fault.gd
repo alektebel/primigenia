@@ -20,6 +20,9 @@ var markers: Array = []
 func _initialize() -> void:
 	_run.call_deferred()
 
+func _isbody(n: String) -> bool:
+	return n == "body" or n.begins_with("spine_") or n == "skin-pinch"
+
 func _mat(col: Color, lit := true) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = col
@@ -32,6 +35,8 @@ func _mat(col: Color, lit := true) -> StandardMaterial3D:
 	return m
 
 func _highlight(name: String, col: Color, body_alpha := 1.0) -> AABB:
+	if name.begins_with("spine_") or name == "skin-pinch":
+		name = "body"
 	var box := AABB()
 	var first := true
 	if name == "body":
@@ -99,7 +104,7 @@ func _frame(k: int, raw: Dictionary) -> void:
 	if not bool(job.get("show_all", false)):
 		for cp in chk.comps:
 			cp.mi.visible = false
-		if str(job.a) != "body" and str(job.b) != "body":
+		if not _isbody(str(job.a)) and not _isbody(str(job.b)):
 			chk.c.body_mesh.visible = false
 	var ba := _highlight(str(job.a), Color(0.95, 0.12, 0.08))
 	var bb := _highlight(str(job.b), Color(0.1, 0.4, 1.0))
@@ -126,7 +131,7 @@ func _frame(k: int, raw: Dictionary) -> void:
 	stage.world_root.add_child(mk)
 	for ai in job.angles.size():
 		var ang: Array = job.angles[ai] if job.angles[ai] is Array else [job.angles[ai], 1.0]
-		if str(job.a) == "body" or str(job.b) == "body":
+		if _isbody(str(job.a)) or _isbody(str(job.b)):
 			for cp in chk.comps:
 				cp.mi.visible = false
 			ba = _highlight(str(job.a), Color(0.95, 0.12, 0.08), float(ang[1]))
@@ -174,7 +179,7 @@ func _clip(raw: Dictionary) -> void:
 		if not hl.done:
 			for cp in chk.comps:
 				cp.mi.visible = false
-			if str(job.a) != "body" and str(job.b) != "body":
+			if not _isbody(str(job.a)) and not _isbody(str(job.b)):
 				c.body_mesh.visible = false
 			hl.ba = _highlight(str(job.a), Color(0.95, 0.12, 0.08), float(ang[1]))
 			hl.bb = _highlight(str(job.b), Color(0.1, 0.4, 1.0), float(ang[1]))

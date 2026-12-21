@@ -17,8 +17,8 @@ extends RefCounted
 
 const PTS := 40                  ## surface sample points per component (strided + extremes + root slab)
 const SLAB_PTS := 10             ## root slab points kept for the rim / gap test
-const ZONE_FRAC := 0.30          ## starting value: the root cap = the first 30 % of the part's length ...
-const ZONE_BASE_K := 1.5         ## ... or 1.5 base radii, whichever is longer (the part may be buried as deep as it is wide)
+const ZONE_FRAC := 0.55          ## starting value: the root cap = the first 55 % of the part's length (looked at: crests, sacs and beaks sit with a fat base half-sunk) ...
+const ZONE_BASE_K := 2.0         ## ... or 2 base radii, whichever is longer (the part may be buried as deep as it is wide)
 const LEG_HIP_K := 1.6           ## starting value: a leg is allowed inside the body within 1.6 leg widths of the hip
 const LEG_JOINT_K := 1.4         ## starting value: consecutive leg segments overlap within 1.4 leg widths of the joint
 const SPINE_ARC_K := 0.5 * PI    ## sections closer along the spine than this x (r_i + r_j) are neighbours, never a fold
@@ -586,7 +586,8 @@ func run(ground: Callable, planted: Array, opts := {}) -> Array:
 		_body_fold(out)
 	_part_vs_part(out)
 	_mouth(out)
-	_ground(out, ground, planted)
+	if not radial:      # radial bodies: the harness does not place them like the game does (no ground offset), so the ground test is not validated there
+		_ground(out, ground, planted)
 	if opts.get("rim", false) and not radial:
 		_rim(out)
 	return out
@@ -689,6 +690,8 @@ func _part_vs_part(out: Array) -> void:
 							var q: Vector3 = t.wi * p
 							stats.narrow += 1
 							if _inside(t.tm, t.faces, t.fsign, q):
+								if body_ok and not radial and b_aabb.has_point(p) and _inside(b_tm, b_faces, b_fsign, p):
+									continue      # the overlap is inside the body: nobody can see it (the owner's rule is about what shows)
 								var d := _depth(t.tm, t.faces, q)
 								if d > worst:
 									worst = d
