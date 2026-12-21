@@ -1,0 +1,29 @@
+{
+  "family": "eyes",
+  "probe": "res://creature/tools/eye_review.gd",
+  "note": "Starting visual thresholds. Test the mirrored pair at rest for each mouth mode and detail tier. Missing measurements fail.",
+  "kind": {
+    "rondo": "bar", "zanco": "bar", "espinodo": "slit", "garfio": "slit",
+    "acechalunas": "slit", "babosa": "w", "merodeador": "slit", "hatchling": "round",
+    "starters/a_grazer": "bar", "starters/b_runner": "round", "starters/c_sprawler": "w",
+    "starters/d_knuckle": "round", "starters/e_first": "round"
+  },
+  "rules": [
+    {"metric":"sink", "range":[0.12,0.55], "what":"Mean lateral orbit depth over globe radius"},
+    {"metric":"brow", "range":[0.15,0.5], "what":"Brow projection beyond cheek over radius"},
+    {"metric":"cover", "range":[0.43,0.6], "what":"Covered central diameter at rest"},
+    {"metric":"seam", "range":[0,0.01], "what":"Closed margin gap over globe radius"},
+    {"metric":"leaks", "equals":0, "what":"No uncovered globe at 153 central blink samples"},
+    {"metric":"alert", "range":[0.62,0.85], "what":"Open central diameter when alert"},
+    {"metric":"kind", "what":"Material pupil agrees with the declared species look"},
+    {"metric":"iris", "range":[0.68,0.92], "what":"Iris diameter over globe diameter"},
+    {"metric":"pupil", "range":[0.25,0.78], "what":"Longest pupil axis over iris diameter"},
+    {"metric":"clean", "equals":true, "what":"No pure white or emissive eye material"},
+    {"metric":"symmetry", "range":[0,0.02], "what":"Reflected centre error over radius"},
+    {"metric":"front", "range":[0.1,1], "what":"Lesser visible globe fraction from ahead"},
+    {"metric":"side", "range":[0.2,1], "what":"Lesser visible globe fraction from the respective flank"},
+    {"metric":"clearance", "range":[1.075,100], "what":"Nearest horn, ear or jaw triangle in radii, including corneal allowance. 100 means none nearby"},
+    {"metric":"tris", "max":{"high":2500,"low":800}, "what":"Triangles per copy including stalk"},
+    {"metric":"draws", "what":"Merged creature surfaces no higher than baseline"}
+  ]
+}

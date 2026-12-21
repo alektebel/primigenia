@@ -301,8 +301,12 @@ static func finalize(root: Node) -> void:
 		if mat is ShaderMaterial and mat.shader.resource_path.ends_with("keratin.gdshader") and geo.uv.is_empty():
 			geo.compute_along()
 		elif mat is ShaderMaterial and mat.shader.resource_path.ends_with("eye_iris.gdshader"):
-			geo.compute_disc()
-		root.mesh = geo.to_mesh()
+			if geo.uv.is_empty():
+				geo.compute_disc()
+		if root.has_meta("lid_segments"):
+			root.mesh = preload("res://creature/eye_looks.gd").lid_mesh(geo, root.get_meta("lid_segments"), root.get_meta("lid_radius"))
+		else:
+			root.mesh = geo.to_mesh()
 	for c in root.get_children():
 		finalize(c)
 
@@ -320,6 +324,8 @@ func make(p: Dictionary, off: Vector3, r := .6, context := {}) -> Node3D:
 		context = {"head": .6, "body": .6, "height": 2.0, "mouthHeight": 2.2}
 	if type == "jaw_nipper" and CreatureJoints.level > 0:
 		return preload("res://creature/jaw_nipper.gd").new(self).build(p, r)
+	if type in ["ojo", "eye_stalk", "tallo"] and CreatureJoints.level > 0:
+		return preload("res://creature/eye_looks.gd").build(Exemplars.new(self), p, r, context)
 	if m.get("glb", false):
 		return _make_glb(type, p, off)
 	if m.get("responsive", false):
@@ -397,13 +403,11 @@ func _mouth(kind: String, p: Dictionary, off: Vector3) -> Node3D:
 	return g
 
 
-func _eye(p: Dictionary, off: Vector3, stalk: bool, mount_r := 0.0) -> Node3D:
+## Legacy geometry for the level-zero comparison tools.
+func _eye(p: Dictionary, off: Vector3, stalk: bool) -> Node3D:
 	var g := Node3D.new()
 	var er: float = .2 * p["size"]
 	var stalk_r: float = .09 * p["size"]
-	if stalk and CreatureJoints.level > 0 and mount_r > 0.0:   # round 3: the ball on a stalk follows the head like any eye, a bit bigger (part_proportions.gd STALK_EYE_MULT)
-		er = preload("res://creature/part_proportions.gd").stalk_eye_radius(mount_r, float(p["size"]))
-		stalk_r = minf(stalk_r, er * .55)
 	var e := _group(g, "eye")
 	if stalk:
 		var L: float = p["len"]
@@ -446,11 +450,9 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 				return preload("res://creature/fauces.gd").new(self).mouth(p, mount_r)
 			return _mouth(type, p, o)
 		"ojo":
-			if CreatureJoints.level == 0:
-				return _eye(p, o, false)
-			return Exemplars.new(self).eye(p, mount_r)
+			return _eye(p, o, false)
 		"tallo":
-			return _eye(p, o, true, mount_r)
+			return _eye(p, o, true)
 		"antena":
 			var g := Node3D.new()
 			var L: float = p["len"]

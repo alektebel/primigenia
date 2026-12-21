@@ -28,7 +28,7 @@ const CROWD_LOW := 3
 const SPECIES_LOOK := {
 	"Acechalunas": {"jaw_nipper": {"scale": 2.1}, "ojo": {"scale": 1.3}},                                               # its old toothed jaws were as long as the head
 	"Garfio": {"cresta": {"scale": 2.1, "dark": 1.0, "straight": 1.0, "web": 0.0}},              # tall dark spikes, as before the redo
-	"Merodeador": {"ojo": {"scale": 1.15, "lift": .45}},                                            # the eye sat under its hump
+	"Merodeador": {"ojo": {"scale": 1.15}},                                            # the eye sat under its hump
 }
 
 func look_of(type: String, key: String, default := 1.0) -> float:
@@ -132,48 +132,6 @@ func piece(parent: Node3D, label: String, geo: CreatureGeo, material) -> MeshIns
 
 func ell(radii: Vector3, center: Vector3, sides: int, rings: int) -> CreatureGeo:
 	return CreatureGeo.sphere(1, sides, rings).scale(radii.x, radii.y, radii.z).translate(center.x, center.y, center.z)
-
-func eye(p: Dictionary, radius: float) -> Node3D:
-	var root := Node3D.new()
-	var eye_root: Node3D = maker._group(root, "eye")
-	# Size from the head's own girth (part_proportions.gd): replaces the old floor/ceiling of 75 %/125 % of an absolute eye.
-	var r := preload("res://creature/part_proportions.gd").eye_radius(radius, float(p.size), look_of("ojo", "scale"))
-	# Sunk .12 r (was .21 r): at .21 Rondo's eye sat entirely behind its muzzle and the thick body's lids wore a hard rim.
-	eye_root.position.z = .015 - .12 * r + look_of("ojo", "lift", 0.0) * r
-	var n := 10 if low else 20
-	var h := 5 if low else 9
-	var kind := str(p.get("pupil", "auto"))
-	if kind == "auto":
-		kind = str(mats.bio.get("pupil", "round"))
-	var socket := ell(Vector3(1.37, 1.28, .8) * r, Vector3.FORWARD * .18 * r, n, h)
-	piece(eye_root, "Socket", socket, "skin")
-	var gaze: Node3D = maker._group(eye_root, "Gaze")
-	piece(gaze, "Globe", CreatureGeo.sphere(r, n, h), mats.eye_white)
-	piece(gaze, "Iris", ell(Vector3(.73, .73, .34) * r, Vector3.BACK * r * .76, n, h), mats.iris_for(kind))
-	var cornea := piece(gaze, "Cornea", ell(Vector3(.76, .76, .47) * r, Vector3.BACK * r * .69, n, h), mats.cornea)
-	cornea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var gleam := CreatureMaterials.phys("fff9e4", .04, 1)
-	gleam.emission_enabled = true
-	gleam.emission = Color(.65, .73, .85)
-	piece(gaze, "Catchlight", ell(Vector3(.115, .085, .045) * r, Vector3(-.25, .27, 1.075) * r, 8, 4), gleam)
-	var lids: Node3D = maker._group(eye_root, "Lids")
-	for upper in [true, false]:
-		var edge := 1.0 if upper else 2.19
-		var cap := CreatureGeo.sphere(r * 1.19, n, 5 if low else 8, 0, TAU, 0 if upper else edge, edge if upper else PI - edge)
-		# Pinch the corners and roll the free margin outward.
-		for i in cap.pos.size():
-			var v := cap.pos[i] / r
-			var hem := smoothstep(.47, .67, absf(v.y))
-			v.y *= 1.0 - .68 * v.x * v.x
-			v.z += (.10 * (1 - hem) + .025 * sin(v.x * 6 + seed % 11)) * maxf(v.z, 0)
-			cap.pos[i] = v.normalized() * r * (1.25 + .035 * (1 - hem))
-		var lid := piece(lids, "lid" if upper else "lid_low", cap, "skin")
-		if upper:
-			# ActionRig writes -0.3 at rest. Bake the inverse into the cap, preserving the gaze frame.
-			cap.rotate_x(.3)
-			lid.rotation.x = -.3
-			root.set_meta("lid", lid)
-	return root
 
 ## Take fewer complete cross sections of an existing 14-sided limb, retaining both joint planes.
 static func resample(source: CreatureGeo, rings: int, sides: int) -> CreatureGeo:
