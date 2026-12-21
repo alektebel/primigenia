@@ -126,7 +126,8 @@ func solve_local(sole: Vector3, yaw_local := 0.0, pitch := 0.0, body_basis := Ba
 					else:
 						hi = mid
 				moved = a_pt.lerp(moved, lo)
-		a_pt = moved
+		if swinging:     # a planted foot is a point of the world: it is never moved sideways (the sole would slide); only a foot in the air takes the sidestep
+			a_pt = moved
 	var dv := a_pt - hip
 	var d := dv.length()
 	dv = dv / d if d > 1e-6 else DOWN
