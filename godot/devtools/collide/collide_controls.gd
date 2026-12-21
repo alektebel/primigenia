@@ -50,11 +50,11 @@ static func make(name: String) -> Dictionary:
 		"clean_snake":
 			return {"genome": _snake(), "motions_only": ["static", "idle", "walk", "run", "back"]}
 		"clean_table":
-			return {"genome": _table(false), "motions_only": ["static", "idle", "walk"]}
+			return {"genome": _table(false), "motions_only": ["static", "idle"]}
 		"legs_cross":
 			return {"genome": _table(true), "motions_only": ["static"]}
 		"tail_through_body":
-			return {"genome": _table(false), "motions_only": ["static"], "post": func(c, _h): _tail_bones(c, 190.0, Vector3.RIGHT)}
+			return {"genome": _table(false), "motions_only": ["static"], "post": func(c, _h): _tail_bones(c, -330.0, Vector3.RIGHT)}
 		"horn_in_body":
 			return {"genome": _horned(), "motions_only": ["static"], "post": func(c, _h):
 				for e in c.parts:
@@ -66,13 +66,13 @@ static func make(name: String) -> Dictionary:
 			return {"genome": g, "look": "cat", "motions_only": ["static"], "post": func(c, _h):
 				for mi in c.find_children("*", "MeshInstance3D", true, false):
 					if mi.has_meta("tooth") and str(mi.get_meta("kind", "")) == "canine":
-						mi.transform = Transform3D(mi.transform.basis * Basis.from_scale(Vector3(2.0, 4.5, 2.0)), mi.transform.origin)}
+						mi.transform = Transform3D(mi.transform.basis * Basis(Vector3.RIGHT, -1.5708) * Basis.from_scale(Vector3(1.6, 3.0, 1.6)), mi.transform.origin)}
 		"neck_180":
 			return {"genome": _longneck(), "motions_only": ["static"], "post": func(c, _h):
 				var n: int = c.neck_bones.size()
 				for b in c.neck_bones:
 					var q: Quaternion = c.skeleton.get_bone_pose_rotation(b)
-					c.skeleton.set_bone_pose_rotation(b, Quaternion(Vector3.RIGHT, deg_to_rad(-200.0) / n) * q)}
+					c.skeleton.set_bone_pose_rotation(b, Quaternion(Vector3.RIGHT, deg_to_rad(200.0) / n) * q)}
 		"foot_under_ground":
 			return {"genome": _table(false), "motions_only": ["static"], "post": func(c, _h):
 				var l: CreatureLegChain = c.legs[0]

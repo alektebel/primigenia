@@ -160,6 +160,7 @@ func _units() -> void:
 			u.leg_id = j
 			u.side = l.side
 			u.type = l.type
+			u.embedded = str(pair[1]) == "leg_upper"     # the thigh may be buried (hidden inside the belly is not a visible fault); the shin and the foot may not
 	for g in c.growth:
 		var u := _new_unit("growth_%s" % str(g.region_id), "growth", g.node)
 		u.side = int(g.side)
@@ -599,7 +600,7 @@ func _part_vs_body(out: Array) -> void:
 	var seen := {}
 	for cp: Comp in comps:
 		var u: Unit = units[cp.unit]
-		if u.embedded and u.kind == "leg_hip":
+		if u.embedded:
 			continue
 		if u.mouth:
 			continue      # skull pieces live in the head by design; teeth meet the gum, lip and jaws (see _mouth), not the body mesh
