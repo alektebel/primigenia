@@ -12,7 +12,7 @@ Branch `art/species-variety-1` (worktree `cpore-wt/species-1`), from main 3cd235
 ## What changed per species (genomes in `godot/game/data/`)
 - **Rondo** "humming boulder": 8 nodes, barrel 1.62 long x 1.48 tall (unscaled), head half sunk (last nodes r .36/.27, no neck), `romo` kept, eyes high on the head, tiny ears (.18), no crest, two thick stump `pata` pairs (w .14, f.y -.34), countershading `cs` .8 and cream `cC`. Scale 0.8 kept; footprint 1.3 m.
 - **Zanco** "stilt with a periscope neck": 9 nodes, egg body at y 2.0 and a near-vertical neck to a 2.85 m head top (after scale .75), ONE `zanca` pair at t .5 (biped: the rig walked and ran it as a biped, see the clips), `pico` kept, stalk eyes `tallo` size .6, `aleta` tail fan size .5 at t .04, ears removed. **Beak (owner feedback):** new look-only rule `PartProportions.beak_hr` (base half-height <= .8 x the head's ring radius, length <= 1.25 head diameters), switched on only by `SPECIES_LOOK["Zanco"]["pico"]["fit"]`; the old beak was a cone twice the head's length with its base wider than the head. First I sank the root behind the tip, but its rear then poked out under the chin; the root now starts at the head surface (`z0 .05`) and the lower jaw is smaller. Before/after: `docs/evidence/species/sp1/zanco-pico-antes-despues.jpg`. It is NOT global because `pico` is also on the starter `b_runner`, `hatchling` and `flyer` and on seed Zancuda: a global rule would move their mesh hashes. Making it default is an owner call (re-record those keys).
-- **Espinodo** "spiny doormat": 7 nodes, flatter (y .38-.45, r up to .43), legs sprawled (`f` (.55, -.40)), `jaw_nipper` size .6 at the head tip with `SPECIES_LOOK["Espinodo"]["jaw_nipper"].scale` 1.6 (instead of `fauces`), two short brow horns, quills as a fringe: 4 pairs at t .25/.38/.5/.62 (ang ~1.0, len .7-.8) plus 2 on the spine = 4 pairs + 2 (was 8 pairs + 2 + 3), `tail_hammer` kept. Unscaled rest height > .5 (test_creature passes). Drawn at 0.7/1.0/1.4: all three in the lineup and the raid still.
+- **Espinodo** "spiny doormat": 7 nodes, flatter (y .38-.45, r up to .43), legs sprawled (`f` (.55, -.40)), `jaw_nipper` size .6 at the head tip with `SPECIES_LOOK["Espinodo"]["jaw_nipper"].scale` 1.6 (instead of `fauces`), two short brow horns, quills as a fringe: 4 pairs at t .25/.38/.5/.62 (ang ~1.0, len .7-.8) plus 2 on the spine = 6 `pua` entries (were 8), `tail_hammer` kept. Unscaled rest height > .5 (test_creature passes). Drawn at 0.7/1.0/1.4: all three in the lineup and the raid still.
 - **Garfio** "hunchbacked bone-cracker": 7 nodes, shoulders node y 1.28 (r .34) over a rump at .93 (r .26), long front legs (f.y -1.08) and shorter hind legs (-.88), head forward and low, `fauces` kept, `arm_grasper` removed, `tail_spike` size .35, `cuerno` kept, mane = 4 small `cresta` (size .3) and `SPECIES_LOOK` cresta scale 2.1 -> 0.8 (a ridge of short bristles instead of a fan). `web/stage/species/garfio.json` copied byte-equal (`cmp` ok).
   - **Why the slope is shallow:** the first drafts had a tail root at y .55-.78. `make godot-actions-test` then failed (4 then 2 checks: "no chain joint under the ground", tail bones `spine_06/07` dipping to -0.08..-0.16 m during bite and charge). Raising the tail root to .93 fixed it (555/0). So the actions test limits how far the rump can drop. The SAFE rule itself (radius 50, 2 `pata`, no sprawl, no plates) did not block anything; the 1.0 m body length did (so Garfio gained height, not length).
 - Acechalunas, Babosa, Brújula, Corona, Merodeador untouched.
@@ -33,7 +33,20 @@ after:  {"charge":0.0,"fire":0,"grip_deg":51.5999984741211,"grip_legs":4,"grip_t
 The other six keys are byte-identical. `seed:Babosa` and `seed:Zancuda` already FAIL on main's tip (`test_radial.gd`: 2 failures, same on `cpore-wt/species-1-base`): their fixture values are stale from the parts merge; not touched.
 
 ## Suites (this branch, final bodies; logs in `build/sp1-suites/`)
-SUITES_PLACEHOLDER
+Exit codes are of `make -o godot <target>` (the engine .so is the copied one; C core built by make). Each "checks, failures" line from the log.
+| target | exit | result |
+|---|---|---|
+| `godot-first-quest-e2e` (two runs) | 0 | 27 checks, 0 failures; **tick 7398, hash 842cb0e89089d1c4 both runs**, replay equal |
+| `godot-actions-test` | 0 | 555 checks, 0 failures (after the Garfio tail fix; before it: 4 failures, see Garfio) |
+| `godot-play-test` | 0 | 251 checks, 0 failures (one earlier run showed 11 failures while other agents ran the game at the same time; alone and on main it is 251/0; main on `species-1-base`: 251/0) |
+| `godot-test` | 0 | M0 tests: 4848 checks, 0 failures (after copying garfio.json byte-equal; the first run had that 1 failure) |
+| `godot-studio-test` | 2 | editor pass 300/0, spine chain 54000/0, **picking order 22 checks, 4 failures**: the same 4 ("zoom 4: 10 px from an eye's centre") fail on main (`species-1-base`), not mine |
+| `godot-creature-test` | 2 | creature 1600/0, realism 64/0, **radial 286 checks, 2 failures**: `seed:Babosa`, `seed:Zancuda` mesh fixture; same 2 on main, not mine; my four species keys pass |
+| `godot-alpha-release-test` | 0 | 32 checks, 0 failures |
+| `godot-first-loop-e2e` | stopped | seed 1 friend_first: 79/0, hash 216b5a005d5a84f4 (main: identical); seed 1 nest_first: 65 checks, 3 failures, hash 4e5363124a3a525a (main: identical hash and the same 3 failures: FL5 pacing/mound); seed 7 friend_first still running after 24 min in both main and this branch (main's too), so I stopped the run: **seeds 7 and 42 not measured** |
+| `godot-first-loop-valley-check` | 0 | M0 tests (test_first_loop): 388 checks, 0 failures |
+| `make proof` | 0 | PROOF OK |
+(`make godot-first-loop-valley-check` rewrites tracked `docs/evidence/first-loop/fl6a-map-*.jpg` and `scenarios/creature/after_first_loop.json`: I reverted them with `git checkout`.)
 
 ## What I did not verify
 - Colour and gloss only under software GL; nothing on a GPU or in the owner's window.
