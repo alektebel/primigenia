@@ -45,7 +45,7 @@ Also finished: `island/isl-b-measure` (`isl-b`): draft island loads behind `--is
 `cpore-wt/_ev3-pkg-dbc582f1`, `turn-base`, `prop-base`, `parts-all-base`, `parts-clip-main` (keep `parts-clip` until the X clips are settled).
 
 ## Next free ids
-Decision **A248**. Events next free **44**; snapshot on main **26** (taken), next free 27. CP_STAGE_VERSION 9. Terrain version 5. Tracker tests: ED-1, EV-1, EV-3, QA-1, PART-1, PART-2, AL-8, ISL-B, ISL-C exist; **ED-2 still to add**, and results to write on PART-1/2, ISL-B/C, QA-1.
+Decision **A249**. Events next free **44**; snapshot on main **26** (taken), next free 27. CP_STAGE_VERSION 9. Terrain version 5. Tracker tests: ED-1, EV-1, EV-3, QA-1, PART-1, PART-2, AL-8, ISL-B, ISL-C exist; **ED-2 still to add**, and results to write on PART-1/2, ISL-B/C, QA-1.
 
 ## Session gotchas
 - Owner launch (only when asked), package: `cd <package dir> && DISPLAY=:0 __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only ./primigenia.x86_64` (it relaunches itself on Vulkan Forward+). Notes land in `~/.local/share/primigenia/feedback/notes/`.
