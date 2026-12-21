@@ -51,7 +51,7 @@ func _one(id: String, tier: String, look: String, old: bool) -> Dictionary:
 	root.add_child(c)
 	c.load_genome(_genome(id))
 	await process_frame
-	var inv := c.global_transform.affine_inverse()
+	var inv := c.body_root.global_transform.affine_inverse()   # the body mesh and the rest pose live in body_root's frame (ground offset removed)
 	var out := {"id": id, "tier": tier, "forced_look": look, "old": old, "ears": [], "name": str(c.genome.get("name", ""))}
 	var cA: Color = c.materials.skin.get_shader_parameter("cA")
 	var cB: Color = c.materials.skin.get_shader_parameter("cB")
@@ -82,7 +82,11 @@ func _one(id: String, tier: String, look: String, old: bool) -> Dictionary:
 		var blade := _blade_tris(n, inv, old)
 		var pca := _pca(blade)
 		var ext: Vector3 = pca.ext
-		row["length_over_D"] = ext.x / D
+		var root_p: Vector3 = (inv * n.global_transform).origin
+		var reach := 0.0
+		for q_ in blade:
+			reach = maxf(reach, q_.distance_to(root_p))
+		row["length_over_D"] = reach / D
 		row["width_over_length"] = ext.y / maxf(ext.x, 1e-6)
 		row["thickness_over_width"] = 0.0
 		row["closed_share"] = 0.0
@@ -395,12 +399,19 @@ func _weld(n: Node3D, inv: Transform3D, body: PackedVector3Array, head_r: float)
 		var sf := _surface(verts[i], near)
 		cand.append([sf.d, i, sf.n])
 	cand.sort_custom(func(x, y): return x[0] < y[0])
-	var k := mini(24, cand.size())
+	# the vertices that count for the join are those at the skin or just above it (not the skirt that runs on under it)
+	var xf0: Transform3D = inv * n.global_transform
+	var z_out := xf0.basis.z.normalized()
 	var dots := 0.0
 	var ring := 0
-	for i in k:
-		if cand[i][0] <= head_r * .12:
-			dots += absf((norms[cand[i][1]] as Vector3).dot(cand[i][2]))
+	for cd in cand:
+		if cd[0] > head_r * .05:
+			break
+		var h := ((verts[cd[1]] as Vector3) - xf0.origin).dot(z_out)
+		if OS.get_environment("EAR_DEBUG") != "":
+			print("W d=%.4f h=%.4f dot=%.2f ear_n=%s body_n=%s" % [cd[0], h, (norms[cd[1]] as Vector3).dot(cd[2]), norms[cd[1]], cd[2]])
+		if h >= -.003:
+			dots += absf((norms[cd[1]] as Vector3).dot(cd[2]))
 			ring += 1
 	return {"root_gap_over_r": float(cand[0][0]) / head_r, "root_normal_dot": (dots / ring if ring > 0 else 0.0), "root_vertices": ring}
 
@@ -428,45 +439,41 @@ func _colour(n: Node3D, old: bool) -> Dictionary:
 	var la: Color = pal[0]
 	return {"found": true, "palette_distance": dmin, "inner_lum": .2126 * inner.r + .7152 * inner.g + .0722 * inner.b, "skin_lum": .2126 * la.r + .7152 * la.g + .0722 * la.b}
 
-## Share of the ear's sample points (its triangle corners) inside another head part, and of that part's corners inside the ear.
+## Share of the ear's mesh edges that cross a triangle of another head part (the ear running through an eye, a horn, a crest, the skull mouth).
 func _hits(tris: PackedVector3Array, others: Array, other_tris: Array) -> Dictionary:
 	var worst := 0.0
 	var which := ""
+	var lo := Vector3(INF, INF, INF)
+	var hi := -lo
+	for p in tris:
+		lo = lo.min(p)
+		hi = hi.max(p)
+	var box := AABB(lo, hi - lo).grow(.01)
 	for k in others.size():
 		var ot: PackedVector3Array = other_tris[k]
-		if ot.is_empty():
+		var near := []
+		for i in range(0, ot.size(), 3):
+			var tb := AABB(ot[i], Vector3.ZERO).expand(ot[i + 1]).expand(ot[i + 2])
+			if box.intersects(tb):
+				near.append(i)
+		if near.is_empty():
 			continue
-		var share := _inside_share(tris, ot)
+		var crossed := 0
+		var edges := 0
+		for i in range(0, tris.size(), 3):
+			for e in 3:
+				var a := tris[i + e]
+				var b := tris[i + (e + 1) % 3]
+				edges += 1
+				for ti in near:
+					if Geometry3D.segment_intersects_triangle(a, b, ot[ti], ot[ti + 1], ot[ti + 2]) != null:
+						crossed += 1
+						break
+		var share := float(crossed) / maxf(edges, 1)
 		if share > worst:
 			worst = share
 			which = str(others[k].type)
 	return {"share": worst, "part": which}
-
-func _inside_share(pts_src: PackedVector3Array, mesh: PackedVector3Array) -> float:
-	var lo := Vector3(INF, INF, INF)
-	var hi := -lo
-	for p in mesh:
-		lo = lo.min(p)
-		hi = hi.max(p)
-	var box := AABB(lo, hi - lo)
-	var inside := 0
-	var tested := 0
-	var seen := {}
-	for p in pts_src:
-		if not box.has_point(p):
-			continue
-		var key := Vector3i((p * 4000.0).round())
-		if seen.has(key):
-			continue
-		seen[key] = true
-		tested += 1
-		var odd := 0
-		for d in [Vector3(1, .13, .07), Vector3(.05, 1, .11), Vector3(.09, .12, 1)]:
-			if (_ray_hits(mesh, p, (d as Vector3).normalized()).size() % 2) == 1:
-				odd += 1
-		if odd >= 2:
-			inside += 1
-	return float(inside) / maxf(seen.size() + 0.0, 1.0) if tested > 0 else 0.0
 
 ## How far the two ears are from mirror images: the worst distance between a vertex of one and the nearest vertex of the mirrored other, over the ear length.
 func _symmetry(ears: Array, inv: Transform3D) -> float:

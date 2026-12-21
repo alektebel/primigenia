@@ -183,7 +183,7 @@ func build(p: Dictionary, radius: float) -> Node3D:
 			var pt := _point(u, TAU * j / n_side, _mound_k(u))
 			var pos: Vector3 = pt[0]
 			if u < .12:
-				pos.z += (_head_z(pos.y, radius) - .3 * rb) * (1.0 - smoothstep(0.0, .12, maxf(u, 0.0)))
+				pos.z += (_head_z(pos.y, radius) - .06 * rb) * (1.0 - smoothstep(0.0, .12, maxf(u, 0.0)))
 			tube.pos[i * n_side + j] = pos
 			wts[i * n_side + j] = float(pt[1])
 	_orient(tube, rows, n_side)
