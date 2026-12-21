@@ -885,6 +885,7 @@ func apply(pose: Dictionary, dt: float) -> void:
 		_mouth_world = (pose.root as Transform3D) * ((solver.debug.mouth as Vector3) + Vector3(0.0, solver.go, 0.0))
 	var parts := {"jaw": clampf(out["jaw.open"] * jaw_scale, -0.3, 1.3 * maxf(1.0, jaw_scale)), "tremble": out["jaw.tremble"], "lids": out["lids"], "sacs": out["sacs"],
 		"display": out["display"], "arms": out["arms"], "inflate": clampf(out["body.inflate"], -0.1, 0.1), "time": time, "still": clampf(out["still"], 0.0, 1.0)}
+	parts["alert"] = maxf(weight_of("observe"), weight_of("listen")) * (1.0 - weight_of("hit"))
 	last_act = {"bone_dy": solved.bone_dy, "bone_dp": solved.bone_dp, "bone_dr": solved.bone_dr, "parts": parts, "com": map.com}
 	pose["act"] = last_act
 	_fire_events()

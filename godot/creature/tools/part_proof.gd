@@ -170,7 +170,10 @@ func capture(body: int, variant: int) -> void:
 		frame.save_jpg(out.path_join(file + ".jpg"), .96)
 		if part == "ojo" and variant == 1:
 			var lid: Node3D = node.get_meta("lid")
-			lid.rotation.x = 1.2
+			if lid.has_meta("lid_segments"):
+				lid.set_blend_shape_value(0, 1.0)
+			else:
+				lid.rotation.x = 1.2
 			if DisplayServer.get_name() == "headless":
 				frame = preload("res://creature/tools/part_cpu.gd").new().render(animal, camera)
 			else:

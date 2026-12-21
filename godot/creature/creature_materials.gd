@@ -15,6 +15,7 @@ const SHADER_DIR := "res://creature/shaders/"
 static var realism := OS.get_environment("CPORE_REALISM") != "0"
 
 var skin: ShaderMaterial
+var lid_skin: ShaderMaterial
 var skin_body: ShaderMaterial       ## the skinned body tube: same shader, UV-mapped pattern and actuation on
 var limb_mats: Array = []           ## per-leg-segment copies of skin (flex uniform), rebuilt with each creature
 var bio: Dictionary = {}
@@ -61,6 +62,8 @@ func _init(create: bool = true) -> void:
 	skin = _skin_mat("skin", 1.0, .94)
 	skin_body = _skin_mat("skin", 1.0, .94)
 	skin_body.set_shader_parameter("use_uv", 1.0)
+	lid_skin = _skin_mat("eye_lid", 1.0, .94)
+	lid_skin.set_shader_parameter("use_uv", 1.0)
 	skin2 = _skin_mat("skin_double", 1.0, .94)
 	membrane = _skin_mat("membrane", .82, .94)
 	membrane.set_shader_parameter("clearcoat_amount", 0.0)
@@ -127,15 +130,20 @@ func _keratin(kind: float, flat_hex: String, root_hex: String, tip_hex: String, 
 	return m
 
 
+static func _set_pupil(m: ShaderMaterial, kind: String) -> void:
+	var index := preload("res://creature/eye_looks.gd").KINDS.find(kind)
+	m.set_shader_parameter("pupil_kind", float(index))
+	m.set_shader_parameter("pupil_axes", [Vector2(.37,.37),Vector2(.135,.67),Vector2(.66,.17),Vector2(.7,.12)][index])
+
+
 func _iris(kind: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = _shader("eye_iris")
-	m.set_shader_parameter("pupil_kind", {"round": 0.0, "slit": 1.0, "bar": 2.0}[kind])
-	m.set_shader_parameter("realism", 1.0 if realism else 0.0)
+	_set_pupil(m, kind)
 	return m
 
 
-## Iris material of a pupil shape ("round", "slit", "bar"), shared by the eyes of one creature.
+## Iris material of a pupil shape ("round", "slit", "bar", "w"), shared by the eyes of one creature.
 func iris_for(kind: String) -> ShaderMaterial:
 	if not _iris_by_kind.has(kind):
 		var m := _iris(kind)
@@ -147,7 +155,7 @@ func iris_for(kind: String) -> ShaderMaterial:
 
 
 func skin_materials() -> Array:
-	return [skin, skin_body, skin2, membrane, glider, insect, sac] + limb_mats
+	return [skin, skin_body, lid_skin, skin2, membrane, glider, insect, sac] + limb_mats
 
 
 ## Radial gel bodies (jellyfish, plan.gel > 0): the body skin becomes the translucent skin_gel shader.
@@ -193,7 +201,7 @@ func set_skin(s: Dictionary) -> void:
 		m.set_shader_parameter("tur_ros", float(s.get("ros", 0)))
 		m.set_shader_parameter("tur_tile", maxf(wl * 6.0, .05))
 	var wet_cc := float(s["wet"]) * .8
-	for m in [skin, skin_body, skin2] + limb_mats:
+	for m in [skin, skin_body, lid_skin, skin2] + limb_mats:
 		m.set_shader_parameter("clearcoat_amount", wet_cc)
 	membrane.set_shader_parameter("clearcoat_amount", float(s["wet"]) * .12)
 	# Horns and claws take a trace of the skin so they belong to the animal.
@@ -213,10 +221,12 @@ func configure(b: Dictionary, genome_skin: Dictionary) -> void:
 	_iris_by_kind.clear()
 	var tints := [[Color(.78, .5, .1), Color(.45, .26, .05)], [Color(.72, .72, .2), Color(.3, .38, .06)], [Color(.85, .38, .06), Color(.42, .14, .03)], [Color(.5, .32, .14), Color(.22, .12, .05)]]
 	var tint: Array = tints[int(b["seed"]) % 4]
-	iris.set_shader_parameter("col_in", tint[0])
+	# Genome /4 has no eye pigment field. Grade its seeded iris with the
+	# creature's own pattern pigment, retaining the existing hue family.
+	iris.set_shader_parameter("col_in", (tint[0] as Color).lerp(Color(genome_skin.cB), .18))
 	iris.set_shader_parameter("col_out", tint[1])
 	iris.set_shader_parameter("seed", float(int(b["seed"]) % 97))
-	iris.set_shader_parameter("pupil_kind", {"round": 0.0, "slit": 1.0, "bar": 2.0}[b["pupil"]])
+	_set_pupil(iris, b["pupil"])
 	var mode: float = {"muscle": 1.0, "hydraulic": 2.0, "exo": 3.0, "hydrostatic": 4.0}[b["actuation"]]
 	var kind := int(b["pat"])
 	var seed_: int = b["seed"]

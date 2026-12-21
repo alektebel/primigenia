@@ -177,11 +177,12 @@ static func measure(c: Creature) -> Dictionary:
 			out["teeth"].append({"type": e["type"], "r": inside, "ok": inside <= 1.0, "gap": body_sdf(c, ring, tb)})
 		# Eyeball in its socket.
 		for mi in meshes:
-			if mi.material_override == mats.eye_white:
+			if mi.material_override == mats.eye_white or mi.has_meta("eye_radius"):
 				var geo: CreatureGeo = mi.get_meta("geo")
 				var box := geo.aabb()
-				var er := box.size.x * .5
-				var centre := _body_xf(c, mi) * (box.position + box.size * .5)
+				# The integrated corneal bulge shifts the AABB centre.
+				var er := float(mi.get_meta("eye_radius", box.size.x * .5))
+				var centre := _body_xf(c, mi) * (Vector3.ZERO if mi.has_meta("eye_radius") else box.get_center())
 				var sink := -body_sdf(c, ring, centre) / maxf(er, 1e-5)
 				var stalk := String(e["type"]) in ["tallo", "eye_triad", "eye_stalk"]
 				out["eyes"].append({"type": e["type"], "sink": sink, "radius": er, "head_ratio": er / head_r, "stalk": stalk,

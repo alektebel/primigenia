@@ -115,6 +115,8 @@ const FOOT_CLAMP := Vector2(.9, 1.25)
 
 ## Extent of a built, still unplaced part in its own frame: x, y, z size of the box round every mesh.
 static func extents(root: Node3D) -> Vector3:
+	if root.has_meta("fit_extents"):
+		return root.get_meta("fit_extents")
 	var lo := Vector3(INF, INF, INF)
 	var hi := -lo
 	var stack: Array = [[root, Transform3D.IDENTITY]]
