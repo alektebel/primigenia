@@ -12,6 +12,7 @@ func _run() -> void:
 	var dir: String = a[1] if a.size() > 1 and a[1] != "" else "res://game/data"
 	var ids: PackedStringArray = (a[2] if a.size() > 2 else "rondo,zanco,espinodo,garfio").split(",")
 	var w := int(a[3]) if a.size() > 3 else 800
+	var mode: String = a[4] if a.size() > 4 else "body"
 	DirAccess.make_dir_recursive_absolute(out)
 	var stage := CreaturePreview.new(self, Vector2i(w, w * 9 / 16))
 	for id in ids:
@@ -30,6 +31,15 @@ func _run() -> void:
 			for k in 8:
 				lo = lo.min(box.get_endpoint(k))
 				hi = hi.max(box.get_endpoint(k))
+		if mode == "head":
+			var head: Vector3 = c.global_transform * (c.rest[Creature.NS - 1] + Vector3(0, c.ground_offset, 0))
+			var hr: float = c.rad[Creature.NS - 1 - Creature.NC] * float(SCALE[id]) if c.rad.size() > Creature.NS - 1 - Creature.NC else .15
+			var hd := maxf(hr * 8.0, .4)
+			for v in [["head-side", PI * .5, .08], ["head-front", 0.0, .08], ["head-top", .35, 1.35], ["head-q34", .7, .25]]:
+				stage.orbit(head + Vector3(0, hr * .1, 0), v[1], v[2], hd, 34.0)
+				(await stage.capture(self, 3)).save_jpg("%s/%s-%s.jpg" % [out, id, v[0]], .92)
+			c.queue_free()
+			continue
 		var mid := (lo + hi) * .5
 		var r := maxf(maxf(hi.y - lo.y, hi.z - lo.z), hi.x - lo.x) * .5
 		var d := r / tan(deg_to_rad(15.0)) * 1.15
