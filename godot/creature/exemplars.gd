@@ -8,6 +8,10 @@ static var NEW_MOUTH := false
 static func _static_init() -> void:
 	if OS.is_debug_build() and OS.get_environment("CPORE_NEW_MOUTH") == "1":
 		NEW_MOUTH = true
+	# Packaged "bocas" variant: a file `new_mouth.txt` next to the game executable turns the new mouths on in a
+	# release build (tools/ship/build.sh writes it only into primigenia-linux-bocas). Never read from the editor.
+	elif not OS.has_feature("editor") and FileAccess.file_exists(OS.get_executable_path().get_base_dir().path_join("new_mouth.txt")):
+		NEW_MOUTH = true
 
 ## Look-only: with NEW_MOUTH, a mouth at the head tip is welded into the body mesh (the head front cap is pulled in
 ## and the muzzle skin continues the head ring). Tools switch it off to compare.
