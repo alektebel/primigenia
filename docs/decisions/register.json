@@ -16523,5 +16523,59 @@
     }
    }
   ]
+ },
+ {
+  "id": "A252",
+  "date": "2026-12-22",
+  "title": "Skull-first mouths approved; Garfio gets the hyena-type head; eyes must not bulge",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A252.1",
+    "text": "The skull-first mouth (v3, godot/creature/craneo.gd) is approved as the look for toothed mouths, starting with Merodeador, the starter (omnivore) and Garfio; it becomes their default once suites pass on the merged tree.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PART-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A252.2",
+    "text": "Garfio gets the heavy hyena-type head (deep muzzle, wide cheekbones).",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PART-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A252.3",
+    "text": "Eyes must not look bulbous: the globe sits sunk in a socket, not as a ball on the head. Protrusion and eye-part width follow measured animals (tools/eval/looks/eyes-measured.json), starting values.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PART-2",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
