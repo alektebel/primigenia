@@ -19,6 +19,15 @@ const Looks := preload("res://creature/ear_looks.gd")
 
 ## Look-only switch: false draws the old flat ear (tools use it for the 'before' pictures).
 static var NEW := true
+## Creatures that keep the OLD ear while `OLD_FOR_NAMED` is true (look only). The new ear is built on the head's own "up"; on a raised neck that points
+## backward and the blade lay back as a thin plate (docs/briefs/ears-result.md; render comparison in docs/briefs/batch-2-result.md: neither a pitch blend
+## nor the round / small / leaf looks beat the old ear on Atalaya). Set `OLD_FOR_NAMED = false` (or empty the list) to give them the new ear again.
+## Zanco is listed too: its redesigned body (SP-1) carries no ear now, but if one is added it stays old until it is judged.
+const OLD_NAMES := ["Atalaya", "Zanco"]
+static var OLD_FOR_NAMED := true
+## Which ear a creature of this genome name wears.
+static func is_new(creature_name: String) -> bool:
+	return NEW and not (OLD_FOR_NAMED and OLD_NAMES.has(creature_name))
 
 const NP := 64                 ## samples of the centre line
 const U_INNER := .19           ## the inner skin starts here

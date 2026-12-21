@@ -486,7 +486,7 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 			g.set_meta("pinch", pinch)
 			return g
 		"oreja":
-			if CreatureJoints.level > 0 and preload("res://creature/oreja.gd").NEW:
+			if CreatureJoints.level > 0 and preload("res://creature/oreja.gd").is_new(str(mats.bio.get("name", ""))):
 				return preload("res://creature/oreja.gd").new(self).build(p, mount_r)
 			var g := Node3D.new()
 			var sw := _group(g, "sway")

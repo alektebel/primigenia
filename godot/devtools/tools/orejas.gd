@@ -12,6 +12,7 @@ extends SceneTree
 ##              "stills"  front, side, back, top, three_quarter close-ups and the whole animal at game distance
 ##              "states"  fixed three-quarter close-up, four states of two seconds: idle, running, alert, hurt
 ##   old        true: the old flat ear (before). Default false.
+##   named_old  true: honour Oreja.OLD_NAMES as the game does. Default false (a "new" picture is the new ear).
 ##   look       "" or a look name forced on every ear (EarLooks.look_override)
 ##   frames, size [w, h]
 ##   new_mouth  default true (the skull mouths on for this run only)
@@ -36,6 +37,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(job.out)
 	stage = CreaturePreview.new(self, size)
 	Oreja.NEW = not bool(job.get("old", false))
+	Oreja.OLD_FOR_NAMED = bool(job.get("named_old", false))   # the game keeps the old ear on Atalaya/Zanco; pictures of "new" show the new ear
 	EarLooks.look_override = str(job.get("look", ""))
 	Exemplars.NEW_MOUTH = bool(job.get("new_mouth", true))
 	_build()

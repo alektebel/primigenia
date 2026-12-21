@@ -571,7 +571,7 @@ func _build_parts() -> void:
 			sides = [int(p["single"])]    # one giant claw, one eye: the creator made this part single (A24)
 		var pt := float(p["t"])
 		var pang := float(p["ang"])
-		if p["type"] == "oreja" and CreatureJoints.level > 0 and radial == null and preload("res://creature/oreja.gd").NEW:
+		if p["type"] == "oreja" and CreatureJoints.level > 0 and radial == null and preload("res://creature/oreja.gd").is_new(str(genome.get("name", ""))):
 			var ep := _ear_place(plist, pi)    # look only: the ear clears the eyes, horns and crest and the other ear (the gene's t and ang stay as they are)
 			pt = ep.x
 			pang = ep.y
@@ -597,7 +597,7 @@ func _build_parts() -> void:
 					q = q * Quaternion(X0, tilt)
 				xf.basis = Basis(q) * Basis.from_scale(Vector3(sg, 1, 1))
 			var pp := p
-			var new_ear: bool = p["type"] == "oreja" and CreatureJoints.level > 0 and preload("res://creature/oreja.gd").NEW
+			var new_ear: bool = p["type"] == "oreja" and CreatureJoints.level > 0 and preload("res://creature/oreja.gd").is_new(str(genome.get("name", "")))
 			if new_ear:   # the ear is built with x = forward: tell it which way the part frame's x runs on this side (look only)
 				pp = p.duplicate()
 				pp["_up"] = xf.basis.inverse() * (A["u"] as Vector3)
