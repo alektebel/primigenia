@@ -178,6 +178,8 @@ func _ready() -> void:
 	stats_open = _stats_flag(null)
 	model = Model.new(parts_db)
 	model.new_from_seed(_starter_seed(), false)       # the starter body (A29); Merodeador stays a seed in the list
+	model.budget_check = Callable(self, "_body_over_budget")
+	model.cost_fn = Callable(self, "_body_cost")
 	model.changed.connect(_on_model_changed)
 	model.selection_changed.connect(_on_selection_changed)
 	model.history_changed.connect(_sync_history)
@@ -387,6 +389,7 @@ func request_cancel(from_mouse := false) -> void:
 		return
 	creator_ev("exit", {"kind": "cancel", "changes": has_changes()})
 	_cancel_drag()
+	_pending_type = ""                   # ED-2: as Done does; found by the never-stuck tie (a clicked palette part stayed armed behind the panel)
 	if not has_changes():
 		_on_exit()
 		return
@@ -631,12 +634,14 @@ func _build_hud() -> void:
 	hint_label = Label.new()
 	hint_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)   # contextual feedback only; persistent instructions live on Help
 	hint_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	hint_label.offset_left = 88; hint_label.offset_right = -400
+	hint_label.offset_left = 420; hint_label.offset_right = -400      # clear of the open palette card (ends at x = 403)
 	hint_label.offset_bottom = -16
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint_label.add_theme_color_override("font_color", ThemeFactory.MUTED)
 	hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint_label.add_theme_color_override("font_outline_color", Color(.05, .09, .12, .9))
+	hint_label.add_theme_constant_override("outline_size", 5)
 	hud.add_child(hint_label)
 	_set_hint("")
 	_rebuild_panel()
@@ -995,18 +1000,99 @@ func _build_dna_card() -> void:
 	col.add_child(dna_track)
 	_update_dna()
 
+# ---- ED-2 budget. One place says what a body costs and what is left; the model refuses every add that would pass it.
+## Cost of a whole body in the DNA the player spends: in the nest the pending cost of the changes (owned parts are free), else the sum of the parts.
+## The DNA card and its bar name themselves on hover, in words and numbers (ED-2 item 5).
+func dna_tip_text() -> String:
+	if nest_world != null:
+		var bal := int(nest_world.state().social.dna_balance)
+		var pend := nest_pending_cost()
+		return ("ADN: lo que tienes para gastar en el nido. Tienes %d y este cambio cuesta %d." % [bal, pend]) if lang == "es" else ("DNA: what you have to spend at the nest. You have %d and this change costs %d." % [bal, pend])
+	var v := dna_value()
+	return ("ADN del cuerpo: %d de %d. Cada pieza y cada vértebra de más cuesta ADN; con la barra llena no cabe nada más." % [v, DNA_BUDGET]) if lang == "es" else ("Body DNA: %d of %d. Every part and every extra vertebra costs DNA; when the bar is full nothing more fits." % [v, DNA_BUDGET])
+
+func _dna_tip() -> void:
+	var tip := dna_tip_text()
+	var card := _dna_panel()
+	if card != null:
+		card.tooltip_text = tip
+	if dna_track != null:
+		dna_track.tooltip_text = tip
+		dna_track.mouse_filter = Control.MOUSE_FILTER_PASS
+	if dna_label != null:
+		dna_label.tooltip_text = tip
+		dna_label.mouse_filter = Control.MOUSE_FILTER_PASS
+
+func _body_cost(d: Dictionary) -> int:
+	return nest_pending_cost(d) if nest_world != null else model.standalone_cost(d)
+
+## DNA available for this body: the nest balance, or the standalone budget.
+func dna_available() -> int:
+	return int(nest_world.state().social.dna_balance) if nest_world != null else DNA_BUDGET
+
+func _body_over_budget(d: Dictionary) -> bool:
+	# refused only when the candidate costs more than there is AND more than the body already does (a free add is never refused, even when the
+	# pending change already costs more than the balance: the player must still be able to fix that by editing)
+	var c := _body_cost(d)
+	return c > dna_available() and c > _body_cost(model.doc)
+
+func dna_left() -> int:
+	return dna_available() - _body_cost(model.doc)
+
+## What adding one more `id` would cost now (0 when the nest already owns or already counts that part).
+func part_add_cost(id: String) -> int:
+	if nest_world == null:
+		return int(parts_db.by_id[id].get("dna_cost", 0))
+	var cand: Dictionary = model.doc.duplicate(true)
+	cand["parts"].append(parts_db.defaults(id))
+	return _body_cost(cand) - _body_cost(model.doc)
+
+func can_afford(id: String) -> bool:
+	var c := part_add_cost(id)
+	return c <= 0 or c <= dna_left()
+
+func refusal_text(id: String) -> String:
+	var c := part_add_cost(id)
+	var left := maxi(0, dna_left())
+	return ("%s cuesta %d ADN y te quedan %d." % [i18n.part_name(id), c, left]) if lang == "es" else ("%s costs %d DNA and you have %d left." % [i18n.part_name(id), c, left])
+
+## Dim the palette entries that no longer fit, with the cost in the warning colour (they still answer a press, with the reason in words).
+func _refresh_budget() -> void:
+	if model == null or palette_buttons.is_empty():
+		return
+	for id in palette_buttons:
+		var b: Button = palette_buttons[id]
+		var cost_lbl: Label = b.get_node_or_null("Cost")
+		var fits := can_afford(id)
+		b.modulate = Color.WHITE if fits else Color(1, 1, 1, .5)
+		b.set_meta("fits", fits)
+		if cost_lbl != null:
+			cost_lbl.text = str(part_add_cost(id)) if nest_world != null else cost_lbl.text
+			cost_lbl.add_theme_stylebox_override("normal", ThemeFactory.box(ThemeFactory.AMBER if fits else Color("e0533d"), Color(0, 0, 0, 0), 9))
+			cost_lbl.add_theme_color_override("font_color", ThemeFactory.INK if fits else Color.WHITE)
+		b.tooltip_text = _part_tooltip(id) + ("" if fits else "\n" + refusal_text(id))
+
+## A refused add: the counter shakes (as the old over-budget drop did) and the line says what it costs and what is left.
+func _refuse_add(id: String) -> void:
+	_flash(refusal_text(id), true)
+	_tick_counter(true)
+	creator_ev("add_refused", {"part": id})
+
 func dna_value() -> int:
 	var st: Dictionary = view.stats() if view != null and view.has_method("stats") else {}
 	return int(st.get("dna", 0))
 
 func _update_dna() -> void:
+	_refresh_budget()
 	if dna_label == null:
 		return
 	if nest_world != null:
 		dna_label.text = "ADN  %d" % int(nest_world.state().social.dna_balance)
+		_dna_tip()
 		return
 	var v := dna_value()
 	dna_label.text = "%d / %d" % [v, DNA_BUDGET]
+	_dna_tip()
 	dna_fill.anchor_right = clampf(float(v) / DNA_BUDGET, 0.0, 1.0)
 	dna_fill.color = ThemeFactory.AMBER if v <= DNA_BUDGET else Color("e0533d")
 
@@ -1726,10 +1812,13 @@ func _open_dialog(kind: String) -> void:
 func _set_hint(t: String) -> void:
 	if hint_label == null:
 		return
+	hint_label.remove_theme_color_override("font_color")
+	hint_label.add_theme_color_override("font_color", ThemeFactory.MUTED)
 	hint_label.text = T(t)
 	hint_label.visible = t != ""
 
-func _flash(t: String) -> void:
+func _flash(t: String, warn := false) -> void:
+	hint_label.add_theme_color_override("font_color", Color("ff8a73") if warn else ThemeFactory.MUTED)
 	hint_label.text = t
 	hint_label.show()
 	_flash_timer = 2.6
@@ -1829,6 +1918,11 @@ func _palette_input(e: InputEvent, id: String) -> void:
 		return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
 		_cancel_drag()
+		if not can_afford(id):               # ED-2: a part that costs more than the DNA left does not start a drag
+			_pending_type = ""
+			_click()
+			_refuse_add(id)
+			return
 		_drag = {"kind": "new", "type": id, "start": get_viewport().get_mouse_position(), "moved": false, "idx": -1, "tx": false, "over": false}
 		_pending_type = ""
 		_ghost.texture = _thumb_tex(id, parts_db.by_id[id]["category"])
@@ -1855,6 +1949,8 @@ func _update_new_drag(gpos: Vector2) -> void:
 			model.begin()
 			d["tx"] = true
 			d["idx"] = model.add_part(d["type"], h["t"], h["ang"])
+			if d["idx"] < 0:
+				_refuse_add(d["type"])
 		else:
 			model.place_part(d["idx"], h["t"], h["ang"])
 			model.refit_part(d["idx"])           # A73: the part keeps its proportion to the body under the cursor
@@ -2071,6 +2167,29 @@ func _arrow_at(pos: Vector2, radius: float) -> String:
 			best = k
 	return best
 
+## ED-2 picking order under the pointer (the one function press AND hover use, so hover shows exactly what a click takes):
+## 1. a spine arrow's own disc (18 px; the glyph is drawn beyond the head and tail, over the mouth: a part cannot hide it);
+## 2. a part the ray hits (eyes included), nearest to the camera, smallest first;  3. a small part's padded area (at least 24 px square
+## at any zoom);  4. a vertebra;  else nothing. The vertebra handles never win over a part.
+## Returns {kind: "part"|"arrow"|"node"|"none", part, arrow, node}.
+func _pick(pos: Vector2) -> Dictionary:
+	var out := {"kind": "none", "part": -1, "arrow": "", "node": -1}
+	var arrow := _arrow_at(pos, ARROW_PX) if (_spine_hover or view.spine_alpha() > .3) else ""
+	if arrow != "":
+		out["kind"] = "arrow"
+		out["arrow"] = arrow
+		return out
+	var pp: Dictionary = view.pick_part(camera, pos)
+	if not pp.is_empty():
+		out["kind"] = "part"
+		out["part"] = pp["part"]
+		return out
+	var n: int = view.pick_node(camera, pos)
+	if n >= 0:
+		out["kind"] = "node"
+		out["node"] = n
+	return out
+
 func _click() -> void:
 	if _click_sound != null and _click_sound.stream != null:
 		_click_sound.play()
@@ -2085,9 +2204,13 @@ func _stage_press(e: InputEventMouseButton) -> void:
 		var h := _hit_body(pos)
 		if not h.is_empty():
 			var idx: int = model.add_part(_pending_type, h["t"], h["ang"])
-			_dropped(idx, h["point"])
+			if idx < 0:
+				_refuse_add(_pending_type)
+			else:
+				_dropped(idx, h["point"])
 			_pending_type = ""
-			_set_hint("")
+			if idx >= 0:
+				_set_hint("")
 		else:
 			_flash(T("Llévala hasta el cuerpo de la criatura"))
 		return
@@ -2108,27 +2231,26 @@ func _stage_press(e: InputEventMouseButton) -> void:
 		model.begin()
 		_drag = {"kind": "joint", "tx": true, "joint": jh["joint"], "side": jh["side"], "leg": jh["leg"]}
 		return
-	var ak := _arrow_at(pos, ARROW_PX) if (_spine_hover or view.spine_alpha() > .3) else ""
-	if ak != "":
-		var arr: Dictionary = spine_arrows()[ak]
-		model.begin()
-		_drag = {"kind": "end", "tx": true, "head": ak == "head", "off": arr["off"]}
-		view.set_active_node(arr["node"])
-		_set_hint("Suelta para fijar")
-		return
-	var r := _stage_ray(pos)
-	var n: int = view.hit_node(r[0], r[1])
-	if n >= 0:
-		model.begin()
-		_drag = {"kind": "node", "node": n, "tx": true}
-		view.set_active_node(n)
-		_set_hint("Suelta para fijar")
-		return
-	var pi: int = view.hit_part(r[0], r[1])
-	if pi >= 0:
-		model.select(pi)
-		_drag = {"kind": "part", "part": pi, "start": pos, "moved": false, "t0": Time.get_ticks_msec()}
-		return
+	var pk := _pick(pos)
+	match pk["kind"]:
+		"part":
+			model.select(pk["part"])
+			_drag = {"kind": "part", "part": pk["part"], "start": pos, "moved": false, "t0": Time.get_ticks_msec()}
+			return
+		"arrow":
+			var ak: String = pk["arrow"]
+			var arr: Dictionary = spine_arrows()[ak]
+			model.begin()
+			_drag = {"kind": "end", "tx": true, "head": ak == "head", "off": arr["off"]}
+			view.set_active_node(arr["node"])
+			_set_hint("Suelta para fijar")
+			return
+		"node":
+			model.begin()
+			_drag = {"kind": "node", "node": pk["node"], "tx": true}
+			view.set_active_node(pk["node"])
+			_set_hint("Suelta para fijar")
+			return
 	_drag = {"kind": "cam", "last": pos, "moved": false}
 
 func _stage_motion(e: InputEventMouseMotion) -> void:
@@ -2139,10 +2261,10 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 			var over_hud := _over_hud(e.global_position)
 			if model.mode == "build" and not over_hud:
 				var r := _stage_ray(pos)
-				var n: int = view.hit_node(r[0], r[1])
 				var hs := _handles()
 				var bead: bool = hs.has("rot") and pos.distance_to(hs["rot"]) < 14.0
 				var joint: bool = not _near_joint(pos).is_empty()
+				var pk := _pick(pos)
 				var raw: int = view.hit_part(r[0], r[1])
 				var leg: int = raw if (raw >= 0 and parts_db.is_leg(model.doc["parts"][raw]["type"])) else -1
 				if leg < 0 and joint:
@@ -2150,8 +2272,9 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 				if leg != _hover_leg:
 					_hover_leg = leg
 					view.set_hover_leg(leg)
-				var arrow := _arrow_at(pos, ARROW_PX) if (_spine_hover or view.spine_alpha() > .3) else ""
-				var pi: int = -1 if (n >= 0 or bead or joint or arrow != "") else raw
+				var n: int = pk["node"] if (pk["kind"] == "node" and not bead and not joint) else -1
+				var arrow: String = pk["arrow"] if pk["kind"] == "arrow" else ""
+				var pi: int = pk["part"] if (pk["kind"] == "part" and not bead and not joint) else -1
 				var over_body: bool = n >= 0 or not view.hit_body(r[0], r[1]).is_empty()
 				_hover_node = n
 				view.set_hover_node(n)
@@ -2189,6 +2312,9 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 				_drag["moved"] = true
 				model.begin()
 				_drag["tx"] = true
+			if int(_drag["part"]) < 0 or int(_drag["part"]) >= model.doc["parts"].size():
+				_cancel_drag()                  # ED-2 (found by the monkey run): Delete or Undo during the drag removed the part being dragged
+				return
 			var h := _hit_body(pos)
 			_drag["over"] = not h.is_empty()
 			if _drag["over"]:
@@ -2456,10 +2582,10 @@ func _nest_target(id: String) -> Dictionary:
 	return {"level": int(t.get("level", row.get("level", 1) if row.get("owned", false) else 1)), "tier": int(t.get("tier", row.get("tier", 0) if row.get("owned", false) else 0))}
 
 ## Pending DNA of everything the sketch adds (display only; C prices it again on Evolve).
-func nest_pending_cost() -> int:
+func nest_pending_cost(d: Dictionary = {}) -> int:
 	var seen := {}
 	var total := 0
-	for part in model.doc.parts:
+	for part in (d if not d.is_empty() else model.doc).parts:
 		var id: String = part.type
 		if seen.has(id):
 			continue

@@ -486,6 +486,10 @@ godot-studio-test:
 	@mkdir -p $(BUILD)/studio-godot
 	nice -n 10 timeout 600 $(GODOT) --headless --path godot/studio --script res://tests/test_studio.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_editor_pass.gd
+	nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_spine_chain.gd
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_picking_order.gd
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_budget.gd
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/bar_names_test.gd
 	node godot/studio/tests/node_check.js
 # Creator direct manipulation (wheel scale, joints, spine arrows, actuator ring), real view, real input path.
 .PHONY: godot-studio-ix-test godot-studio-ix-evidence
@@ -584,6 +588,7 @@ godot-verb-target-evidence: godot
 .PHONY: godot-nest-edit-test
 godot-nest-edit-test: godot
 	nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/nest_edit_test.gd
+	nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/editor_eye_test.gd
 .PHONY: godot-nest-family-test godot-nest-family-evidence
 godot-nest-family-test: godot
 	nice -n 10 timeout 900 $(GODOT) --headless --fixed-fps 60 --path godot --script res://game/tests/nest_family_test.gd
@@ -597,6 +602,8 @@ godot-nest-family-evidence: godot
 godot-editor-exit-test: godot
 	nice -n 10 timeout 300 $(GODOT) --headless --path godot --script res://game/tests/editor_exit_test.gd
 	nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/editor_exit_owner_test.gd
+	nice -n 10 timeout 5400 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/editor_monkey_test.gd
+	nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/skip_test.gd
 godot-editor-exit-evidence: godot
 	@mkdir -p docs/evidence/godot/editor-exit
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --rendering-driver opengl3 --resolution 1280x720 --path godot \

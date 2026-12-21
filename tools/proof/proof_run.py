@@ -11,6 +11,15 @@
   8. the real core's editor, case by case (build/editor_tie) fed back through the model                                  (must agree)
   9. the real editor's keys and mouse against the screen table (editor_screen_tie.gd)                                    (must agree)
  10. the real Scenario save, a new process, Continue (save_continue_tie.gd via save_continue_run.py)                     (must agree)
+  ED-2 (tools/proof/editor_states.py, seconds):
+ 11. every reachable editor state (something in hand, a dialog open, any pending change, parts present or missing, budget, a body the core refuses,
+     the hatch after an apply): leave by keyboard alone, by Enter and Esc alone, by mouse alone; no state without an input; no stacked dialog; leaving
+     keeps the creature and never applies a refused body; no unskippable wait                                                                  (must PASS)
+ 12. the open owner decision "the game refuses a body without mouth or legs": with the editor as it is the property FAILS (printed, expected); with the
+     guard rule it PASSES. The six regressions (esc ignored in a drag, a clicked part with no Esc, stacked dialogs, the EV-3 Esc trap, an unskippable
+     hatch, a file dialog with no exit, Done applying a refused body) must FAIL                                                                   (must FAIL)
+ 13. the real editor against the model's busy x pending-class table, the real core against "the game accepts any body" (editor_states_tie.gd), and the
+     hatch skip (skip_test.gd)                                                                                                                  (must agree)
 """
 import subprocess, sys, os, io, contextlib
 here = os.path.dirname(os.path.abspath(__file__))
@@ -133,6 +142,47 @@ r10 = subprocess.run([sys.executable, os.path.join(here, "save_continue_run.py")
 print(r10.stdout.strip())
 if r10.returncode != 0:
     bad.append("save / continue: the continued game differs from the saved one (or the Godot run failed)")
+
+print("\n== 11. ED-2: every reachable editor state (tools/proof/editor_states.py) ==")
+sys.path.insert(0, here)
+import editor_states as es
+ok11, n11, res11 = es.run(refuse=False, guard=False)
+if not ok11:
+    bad.append("the editor-states model has a violated property (never stuck)")
+print("   states explored: %d" % n11)
+
+print("\n== 12. ED-2: the open decision and the regressions, one switch each ==")
+buf12 = io.StringIO()
+with contextlib.redirect_stdout(buf12):
+    ok_r, n_r, _ = es.run(refuse=True, guard=False)
+    ok_g, n_g, _ = es.run(refuse=True, guard=True)
+print("  game refuses a body without mouth or legs, editor as it is: %s (expected FAILED: it is an open owner decision, the editor lets such a body leave)" % ("PROVED" if ok_r else "FAILED"))
+print("  same, with the guard rule (Done with such a body says why and offers Seguir editando / Descartar): %s (%d states)" % ("PROVED" if ok_g else "FAILED", n_g))
+if ok_r or not ok_g:
+    bad.append("the refuse-setting runs did not behave as designed (without the guard must fail, with it must pass)")
+for b in sorted(es.BUGS):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        okb, nb, resb = es.run(bugs=[b])
+    if okb:
+        bad.append("the editor-states bug '%s' did not fail: the model cannot catch it" % b)
+    else:
+        first = [r[0] for r in resb if not r[1]][0]
+        print("  -> as required, '%s' FAILS (%s)" % (b, first))
+
+print("\n== 13. ED-2: the real editor, the real core and the hatch skip against the model ==")
+st = os.path.join(build, "editor_states_table.json")
+subprocess.run([sys.executable, os.path.join(here, "editor_states.py"), "--tie-table", st], check=True)
+g13 = subprocess.run(["nice", "-n", "10", "timeout", "300", godot, "--headless", "--audio-driver", "Dummy", "--path", "godot", "--script",
+                      "res://game/tests/editor_states_tie.gd", "--", "table=" + os.path.abspath(st)], capture_output=True, text=True, env=env)
+print("\n".join(l for l in g13.stdout.splitlines() if l.startswith(("editor-states-tie", "FAIL"))))
+if g13.returncode != 0 or ", 0 failures" not in g13.stdout:
+    bad.append("studio.gd or the core disagrees with the editor-states model (or the Godot run failed)")
+g13b = subprocess.run(["nice", "-n", "10", "timeout", "300", godot, "--headless", "--audio-driver", "Dummy", "--path", "godot", "--script",
+                       "res://game/tests/skip_test.gd"], capture_output=True, text=True, env=env)
+print("\n".join(l for l in (g13b.stdout + g13b.stderr).splitlines() if "skip" in l.lower() and "checks" in l.lower() or l.startswith("FAIL")))
+if g13b.returncode != 0:
+    bad.append("the hatch skip test failed (the model's 'no unskippable wait' rests on it)")
 
 print()
 if bad:

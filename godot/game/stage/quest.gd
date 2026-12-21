@@ -186,8 +186,23 @@ func reward_of(id: String) -> int:
 func marker(state: Dictionary) -> Vector2:
 	if finished():
 		return Vector2.INF
-	var kind := String(current().get("marker", ""))
-	if kind in ["grazer", "raider"]:
+	return marker_of(current(), state)
+
+## ED-2 (note "es lioso a dónde hay que ir"): the map pings the place of EVERY task that is open now, not only the first (the card lists two at once
+## after the egg: the grazers and the raider mound).
+func markers(state: Dictionary) -> Array:
+	var out := []
+	if finished():
+		return out
+	for s in active_steps():
+		var p := marker_of(s, state)
+		if p.x < 1e8 and not out.has(p):
+			out.append(p)
+	return out
+
+func marker_of(step: Dictionary, state: Dictionary) -> Vector2:
+	var kind := String(step.get("marker", ""))
+	if kind in ["grazer", "raider", "home"]:
 		for n in state.get("nests", []):
 			if str(n.kind) == kind:
 				return Vector2(float(n.x), float(n.z))

@@ -116,10 +116,12 @@ func keep() -> void:
 	_game().modal_open = false
 	keep_playing.emit()
 
-## Esc or Enter with the card open keeps playing (a key press: no animation).
+## Esc, Enter or Space (or a gamepad A / B) with the card open keeps playing (a key press: no animation). It is a decision card with two visible buttons, so a stray key does not dismiss it.
 func handle_input(e: InputEvent) -> bool:
 	if not open:
 		return false
-	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_ESCAPE or e.keycode == KEY_ENTER):
+	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_ESCAPE or e.keycode == KEY_ENTER or e.keycode == KEY_KP_ENTER or e.keycode == KEY_SPACE):
+		keep()
+	elif e is InputEventJoypadButton and e.pressed and (e.button_index == JOY_BUTTON_A or e.button_index == JOY_BUTTON_B):
 		keep()
 	return true

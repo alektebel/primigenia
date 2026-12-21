@@ -381,13 +381,16 @@ func _focus_primary() -> void:
 func _input_blocked() -> bool:
 	return opening_active and opening_t < INPUT_LIVE
 
+var gate = preload("res://ui/skip_gate.gd").new()
+var _skip_hint: Label
+
 func _input(event: InputEvent) -> void:
 	if host != null and host.fading:
 		return
+	if opening_active and _skip < 0.0 and gate.wants_skip(event) and not _input_blocked():
+		skip_opening()       # after the buttons go live (3.5 s) a press still ends the last 0.7 s of the opening; the press also reaches the focused button
 	if _input_blocked() and _skip < 0.0:
-		var press: bool = (event is InputEventKey and event.pressed and not event.echo) \
-			or (event is InputEventJoypadButton and event.pressed) \
-			or (event is InputEventMouseButton and event.pressed)
+		var press: bool = gate.wants_skip(event)
 		if press:
 			skip_opening()
 			get_viewport().set_input_as_handled()    # the skipping press does nothing else
@@ -404,6 +407,17 @@ func _input(event: InputEvent) -> void:
 func _begin_opening() -> void:
 	opening_active = true
 	opening_t = 0.0
+	gate.begin()
+	_skip_hint = Label.new()                  # the way out, in words, from the first frame (ES / EN by the setting)
+	_skip_hint.text = preload("res://ui/skip_gate.gd").hint()
+	_skip_hint.add_theme_font_size_override("font_size", 15)
+	_skip_hint.add_theme_color_override("font_color", Color(0.93, 0.89, 0.78, 0.7))
+	_skip_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_skip_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_skip_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_skip_hint.offset_bottom = -22
+	_skip_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_skip_hint)
 	galaxy = GalaxyLayer.new()
 	add_child(galaxy)
 	move_child(galaxy, _ui.get_index())      # above the planet, under the text
@@ -422,6 +436,9 @@ var _skip_text2 := 0.0
 
 func _end_opening() -> void:
 	opening_active = false
+	if _skip_hint != null:
+		_skip_hint.queue_free()
+		_skip_hint = null
 	_skip = -1.0
 	if galaxy != null:
 		galaxy.release()

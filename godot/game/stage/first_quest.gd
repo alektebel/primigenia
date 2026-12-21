@@ -224,6 +224,7 @@ func _refresh(state: Dictionary) -> void:
 		quest.skip()
 		quest.skip()
 	ui.minimap.quest_ping = quest.marker(state) if enabled else Vector2.INF
+	ui.minimap.quest_pings = quest.markers(state) if enabled else []
 	# the dig ring: only the progress while digging; no button or prompt (A54)
 	var dig_state: Dictionary = state.get("dig", {})
 	ui.dig_chip.digging = float(int(dig_state.get("digging", 0))) / float(maxi(int(dig_state.get("ticks", 20)), 1))
