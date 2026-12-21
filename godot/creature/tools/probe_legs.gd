@@ -95,13 +95,8 @@ func _leg_static(c: Creature, l: CreatureLegChain) -> Dictionary:
 	var ankle_world: Vector3 = l.ankle
 	var heel_y: float = ankle_world.y
 	for mi in _meshes(l.lower):
-		if mi.name == "Heel":
-			var vs := _verts(mi, l.lower)
-			var cen := Vector3()
-			for v in vs:
-				cen += v
-			cen /= maxi(vs.size(), 1)
-			heel_y = (l.lower.transform * cen).y
+		if mi.has_meta("heel_local"):
+			heel_y = (l.lower.transform * (mi.transform * (mi.get_meta("heel_local") as Vector3))).y
 	res["heel_share"] = (heel_y - (ankle_world.y - w * .6)) / tl
 	# foot, in its own frame
 	var ft := l.foot
@@ -278,6 +273,19 @@ func _run() -> void:
 					rows.append(r)
 					break
 		c.queue_free()
+		# draw calls of the whole creature as the game draws it (CreatureCache merges the rigid pieces of one frame and material)
+		var c2 := Creature.new()
+		root.add_child(c2)
+		c2.load_genome(JSON.stringify(g))
+		preload("res://creature/draw_merge.gd").merge(c2)
+		var draws := 0
+		for mi in c2.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh != null and mi.is_visible_in_tree():
+				draws += mi.mesh.get_surface_count()
+		for r in rows:
+			if r["id"] == id:
+				r["draw_calls"] = draws
+		c2.queue_free()
 	var f := FileAccess.open(out_path, FileAccess.WRITE)
 	f.store_string(JSON.stringify(rows, " "))
 	f.close()

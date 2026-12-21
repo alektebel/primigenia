@@ -143,11 +143,12 @@ func lower_leg(lo: Node3D, w: float, a: float, b: float, rj: float, off: Vector3
 		pts.append(shin_axis(b, w, u, uh))
 		rx.append(r.x * w * f)
 		rn.append(r.y * w * f)
-	piece(lo, "Shin", axis_tube(pts, rx, rn, sides, 2.2).skinify(off, .05), "skin")
+	# One mesh for shin, heel, tendon and scutes (all the same skin): draw calls stay at the old count.
+	var all := axis_tube(pts, rx, rn, sides, 2.2).skinify(off, .05)
 	# The heel: the calcaneus stands up and back from the hock; the Achilles tendon is a cord from the calf to it (same skin, it reads by form).
 	var hock := shin_axis(b, w, uh, uh)
 	var hr := shin_radius(uh, uh)
-	piece(lo, "Heel", ell(Vector3(.2, .48, .26) * w, hock + Vector3(0, .28 * w, -(hr.y + .02) * w), 6 if low else 10, 4 if low else 7).skinify(off, .05), "skin")
+	all.append(ell(Vector3(.2, .48, .26) * w, hock + Vector3(0, .28 * w, -(hr.y + .02) * w), 6 if low else 10, 4 if low else 7).skinify(off, .05))
 	var ach := []
 	var ar := []
 	for k in [.3, .5, .7, .85, .96]:
@@ -157,7 +158,7 @@ func lower_leg(lo: Node3D, w: float, a: float, b: float, rj: float, off: Vector3
 		ar.append(.15 * w)
 	ach.append(hock + Vector3(0, .62 * w, -(hr.y + .0) * w))
 	ar.append(.14 * w)
-	piece(lo, "Achilles", axis_tube(ach, ar, ar, 4 if low else 7).skinify(off, .05), "skin")
+	all.append(axis_tube(ach, ar, ar, 4 if low else 7).skinify(off, .05))
 	if not low:   # scutes: a row of plates down the front of the cannon, the leg's tougher skin
 		var sc := CreatureGeo.new()
 		for i in 5:
@@ -165,7 +166,9 @@ func lower_leg(lo: Node3D, w: float, a: float, b: float, rj: float, off: Vector3
 			var r := shin_radius(u, uh)
 			var c := shin_axis(b, w, u, uh) + Vector3(0, 0, r.y * w * .93)
 			sc.append(ell(Vector3(r.x * .8, .13, .06) * w, c, 6, 3))
-		piece(lo, "Scutes", sc.skinify(off, .05), "skin")
+		all.append(sc.skinify(off, .05))
+	var shin_mesh := piece(lo, "Shin", all, "skin")
+	shin_mesh.set_meta("heel_local", hock + Vector3(0, .28 * w, -(hr.y + .02) * w))   # where the heel is (the probe reads the heel share from it)
 
 # ---------------------------------------------------------------- feet
 
