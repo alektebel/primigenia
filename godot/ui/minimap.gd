@@ -26,6 +26,7 @@ var raid_ping := Vector2.INF
 var raid_left := 0.0
 var quest_ping := Vector2.INF      # where the current task points (a quiet copper pulse, never an arrow); INF = none
 var _ping_t := 0.0
+var quest_pings: Array = []        # ED-2: every open task's place (Vector2), beside `quest_ping`
 var nest_sites: Array = []         # FL1: {pos, kind}, visual nest icons
 var places: Array = []             # [Vector2] discovered places (drawn as `?`)
 var fade := 0.0                    # 1 = hidden (the strategic camera is on)
@@ -140,6 +141,9 @@ func _profile__draw() -> void:
 		_ping(c, r, raid_ping, a)
 	if quest_ping.x < 1e8:
 		_ping(c, r, quest_ping, a)
+	for qp in quest_pings:                 # ED-2: the other open tasks
+		if qp != quest_ping:
+			_ping(c, r, qp, a)
 	# you: a small arrow pointing along your heading
 	var fwd := Vector2(sin(heading), -cos(heading))
 	var side := Vector2(-fwd.y, fwd.x)

@@ -140,7 +140,7 @@
 				"recruit",
 				"nest"
 			],
-			"marker": "",
+			"marker": "home",
 			"reward": {
 				"dna": 25
 			}

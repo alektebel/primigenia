@@ -111,7 +111,7 @@ func refresh(state: Dictionary, genome: Dictionary, seed: int) -> void:
 		row.health.max_value = float(e.hp_max)
 		row.health.value = float(e.hp)
 		row.health.get_meta("fill").bg_color = Palette.LICHEN if float(e.hp) >= 0.3 * float(e.hp_max) else Color("D9674A")
-		row.health.tooltip_text = "%d / %d" % [e.hp, e.hp_max]
+		row.health.tooltip_text = "%s  %d / %d" % [Strings.t("vital_health"), e.hp, e.hp_max]
 		var distance := Vector2(float(e.x) - float(state.entities[0].x), float(e.z) - float(state.entities[0].z)).length()
 		row.button.disabled = int(state.active) >= 0 or distance > 15.0
 		row.button.tooltip_text = Strings.t("pack_fight") if int(state.active) >= 0 else (Strings.t("pack_range") if distance > 15.0 else Strings.t("pack_recall"))
