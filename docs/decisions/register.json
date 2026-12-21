@@ -16463,5 +16463,65 @@
     }
    }
   ]
+ },
+ {
+  "id": "A251",
+  "date": "2026-12-21",
+  "title": "Heads may grow to fit a skull; Espinodo at 60 % speed; starter at 80 % size",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A251.1",
+    "text": "A creature's head may change shape and grow (up to about a fifth) to fit a real skull in the rebuilt mouths (docs/plans/mouth-rebuild.md).",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "head_growth_max": 0.2
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PART-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A251.2",
+    "text": "Espinodo travels at 60 % of the size-based speed the other wild species use: about 0.7 m/s walking and 1.7 m/s chasing or fleeing (from 1.15 and 2.88). Starting value, checked in play; it changes the sim and needs a new baseline.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "espinodo_speed_factor": 0.6
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A251.3",
+    "text": "The starter is 80 % of its former size (about 1.19 m long, sim radius about 51 cm, walk about 11 % slower), same body plan. It changes the sim and the first-quest baseline. Completes A250.5.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "starter_scale": 0.8
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
