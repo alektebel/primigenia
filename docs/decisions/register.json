@@ -16397,9 +16397,9 @@
     "values": {},
     "source": [],
     "check": {
-     "type": "test",
+     "type": "owner",
      "ref": "COLL-1",
-     "note": "to build"
+     "note": "becomes a test once the checker exists"
     }
    },
    {
