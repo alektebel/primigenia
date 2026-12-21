@@ -302,8 +302,12 @@ static func finalize(root: Node) -> void:
 		if mat is ShaderMaterial and mat.shader.resource_path.ends_with("keratin.gdshader") and geo.uv.is_empty():
 			geo.compute_along()
 		elif mat is ShaderMaterial and mat.shader.resource_path.ends_with("eye_iris.gdshader"):
-			geo.compute_disc()
-		root.mesh = geo.to_mesh()
+			if geo.uv.is_empty():
+				geo.compute_disc()
+		if root.has_meta("lid_segments"):
+			root.mesh = preload("res://creature/eye_looks.gd").lid_mesh(geo, root.get_meta("lid_segments"), root.get_meta("lid_radius"))
+		else:
+			root.mesh = geo.to_mesh()
 	for c in root.get_children():
 		finalize(c)
 
@@ -321,6 +325,8 @@ func make(p: Dictionary, off: Vector3, r := .6, context := {}) -> Node3D:
 		context = {"head": .6, "body": .6, "height": 2.0, "mouthHeight": 2.2}
 	if type == "jaw_nipper" and CreatureJoints.level > 0:
 		return preload("res://creature/jaw_nipper.gd").new(self).build(p, r)
+	if type in ["ojo", "eye_stalk", "tallo"] and CreatureJoints.level > 0:
+		return preload("res://creature/eye_looks.gd").build(Exemplars.new(self), p, r, context)
 	if m.get("glb", false):
 		return _make_glb(type, p, off)
 	if m.get("responsive", false):
@@ -352,9 +358,15 @@ func _make_glb(type: String, p: Dictionary, off: Vector3) -> Node3D:
 
 # ---------------------------------------------------------------- classic
 
-func _mouth(kind: String, p: Dictionary, off: Vector3) -> Node3D:
+func _mouth(kind: String, p: Dictionary, off: Vector3, mount_r := -1.0) -> Node3D:
 	var g := Node3D.new()
 	var hr: float = .55 * p["size"]
+	# A species look can ask for a beak fitted to the head (look only): base inside the head's own girth, root sunk behind the tip.
+	var fit := kind == "pico" and mount_r > 0.0 and Exemplars.new(self).look_of("pico", "fit", 0.0) > 0.0
+	var z0 := -.2
+	if fit:
+		hr = preload("res://creature/part_proportions.gd").beak_hr(hr, mount_r)
+		z0 = .05
 	var jaw := _group(g, "jaw")
 	g.set_meta("jaw", jaw)
 	# Teeth stand on the rim of the jaw ellipsoid they belong to (base slightly inside it), not on a straight line:
@@ -392,19 +404,17 @@ func _mouth(kind: String, p: Dictionary, off: Vector3) -> Node3D:
 		for sx in [-1, 1]:
 			_mesh(CreatureGeo.ell(hr * .07, hr * .045, hr * .05, sx * hr * .24, hr * .3, hr * .98), "dark", g)
 	else:
-		_mesh(CreatureGeo.curve_tube(func(u): return Vector3(0, hr * .05 - hr * .6 * u * u, hr * (-.2 + 1.7 * u)), hr * .58, 12, 14, Y).scale(.8, 1, 1), "beak", g)
-		jaw.position = Vector3(0, -hr * .25, -hr * .2)
-		_mesh(CreatureGeo.curve_tube(func(u): return Vector3(0, hr * .1 * u, hr * (1.3 * u)), hr * .38, 10, 12, Y).scale(.85, .6, 1), "beak", jaw)
+		_mesh(CreatureGeo.curve_tube(func(u): return Vector3(0, hr * .05 - hr * .6 * u * u, hr * (z0 + (1.5 - z0) * u)), hr * .58, 12, 14, Y).scale(.8, 1, 1), "beak", g)
+		jaw.position = Vector3(0, -hr * (.25 if not fit else .02), -hr * (.2 if not fit else .6))
+		if not fit: _mesh(CreatureGeo.curve_tube(func(u): return Vector3(0, hr * .1 * u, hr * (1.3 * u)), hr * (.38 if not fit else .3), 10, 12, Y).scale(.85, .6, 1), "beak", jaw)
 	return g
 
 
-func _eye(p: Dictionary, off: Vector3, stalk: bool, mount_r := 0.0) -> Node3D:
+## Legacy geometry for the level-zero comparison tools.
+func _eye(p: Dictionary, off: Vector3, stalk: bool) -> Node3D:
 	var g := Node3D.new()
 	var er: float = .2 * p["size"]
 	var stalk_r: float = .09 * p["size"]
-	if stalk and CreatureJoints.level > 0 and mount_r > 0.0:   # round 3: the ball on a stalk follows the head like any eye, a bit bigger (part_proportions.gd STALK_EYE_MULT)
-		er = preload("res://creature/part_proportions.gd").stalk_eye_radius(mount_r, float(p["size"]))
-		stalk_r = minf(stalk_r, er * .55)
 	var e := _group(g, "eye")
 	if stalk:
 		var L: float = p["len"]
@@ -445,13 +455,11 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 				return preload("res://creature/romo.gd").new(self).build(p, mount_r)
 			if type == "fauces" and CreatureJoints.level > 0 and Exemplars.NEW_MOUTH:
 				return preload("res://creature/fauces.gd").new(self).mouth(p, mount_r)
-			return _mouth(type, p, o)
+			return _mouth(type, p, o, mount_r)
 		"ojo":
-			if CreatureJoints.level == 0:
-				return _eye(p, o, false)
-			return Exemplars.new(self).eye(p, mount_r)
+			return _eye(p, o, false)
 		"tallo":
-			return _eye(p, o, true, mount_r)
+			return _eye(p, o, true)
 		"antena":
 			var g := Node3D.new()
 			var L: float = p["len"]
@@ -480,7 +488,7 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 			g.set_meta("pinch", pinch)
 			return g
 		"oreja":
-			if CreatureJoints.level > 0 and preload("res://creature/oreja.gd").NEW:
+			if CreatureJoints.level > 0 and preload("res://creature/oreja.gd").is_new(str(mats.bio.get("name", ""))):
 				return preload("res://creature/oreja.gd").new(self).build(p, mount_r)
 			var g := Node3D.new()
 			var sw := _group(g, "sway")

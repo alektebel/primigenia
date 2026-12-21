@@ -16364,5 +16364,164 @@
     }
    }
   ]
+ },
+ {
+  "id": "A250",
+  "date": "2026-12-21",
+  "title": "Second round on parts and species: merge approved; self-collision check; tooth templates; two Espinodos; smaller omnivore starter",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A250.1",
+    "text": "The finished part and species work of 2026-12-21 (look tuner, ears, feet, teeth, eyes, spine, the four species) is approved for merge once each has the owner's corrections of this round applied and its suites pass.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PART-1",
+     "note": "owner: merge the new stuff with this"
+    }
+   },
+   {
+    "id": "A250.2",
+    "text": "A checker proves that a creature does not collide with itself while it moves: every creature, every gait and action, no part passing through another part or through the body; teeth never pierce skin, lip or the opposite jaw at any jaw angle.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "COLL-1",
+     "note": "becomes a test once the checker exists"
+    }
+   },
+   {
+    "id": "A250.3",
+    "text": "Plant-eaters and omnivores wear the broad blunt cheek teeth of Rondo's bear-skull look; meat-eaters keep their own. The rodent cranium is kept. The cat-type running foot (cheetah paw) is dropped; the other feet stay, with cleaner edges.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PART-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A250.4",
+    "text": "Both Espinodo designs are kept: the flat pincer one of SP-1 as Espinodo, and the earlier boar-headed one preserved to become its own species. Zanco's and Espinodo's new varied designs are approved.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A250.5",
+    "text": "The starter keeps its body plan but is smaller and gets an omnivore mouth; this replaces A248.3 (starter unchanged). The size is chosen by the owner from a sheet, and since it feeds the sim it is made as its own rule change with a new baseline.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": "replaces A248.3 in part"
+    }
+   },
+   {
+    "id": "A250.6",
+    "text": "Garfio keeps its humped body and gets a real cranium chosen by the owner from the downloaded skulls. Rondo's earlier run is restored. Espinodo's motion is slowed; its travel speed is a rule the owner decides from a proposal.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A251",
+  "date": "2026-12-21",
+  "title": "Heads may grow to fit a skull; Espinodo at 60 % speed; starter at 80 % size",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A251.1",
+    "text": "A creature's head may change shape and grow (up to about a fifth) to fit a real skull in the rebuilt mouths (docs/plans/mouth-rebuild.md).",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "head_growth_max": 0.2
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PART-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A251.2",
+    "text": "Espinodo travels at 60 % of the size-based speed the other wild species use: about 0.7 m/s walking and 1.7 m/s chasing or fleeing (from 1.15 and 2.88). Starting value, checked in play; it changes the sim and needs a new baseline.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "espinodo_speed_factor": 0.6
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A251.3",
+    "text": "The starter is 80 % of its former size (about 1.19 m long, sim radius about 51 cm, walk about 11 % slower), same body plan. It changes the sim and the first-quest baseline. Completes A250.5.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "starter_scale": 0.8
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   }
+  ]
  }
 ]

@@ -121,6 +121,9 @@ void vertex() {
 				}
 			}
 			k += breathe * 0.013 * sin(TIME * 1.7 + act_phase) * torso;
+#ifdef EYE_LID
+			k *= COLOR.a;
+#endif
 			VERTEX += NORMAL * (k * rad);
 			vAct.y = t;
 		}
@@ -212,6 +215,9 @@ void fragment() {
 		float rgh = dry * mix(1.0, 0.78, smoothstep(0.2, -0.6, dd)) * (1.0 - 0.12 * plate * scale_amt) + (pores - 0.5) * 0.12;
 		if (act_mode > 2.5 && act_mode < 3.5) rgh = mix(rgh, 0.36, 0.7);
 		ROUGHNESS = clamp(mix(rgh, 0.12, wetm), 0.07, 1.0);
+#ifdef EYE_LID
+		sk *= COLOR.rgb;
+#endif
 		ALBEDO = sk;
 		vec3 n = pN(VERTEX, NORMAL, vec2(dFdx(hgt), dFdy(hgt)));
 		NORMAL = n;
@@ -241,7 +247,9 @@ void fragment() {
 		ALPHA = clamp(mix(1.0, 0.38 + 0.55 * fres, gel), 0.0, 1.0);
 		ROUGHNESS = 0.08;
 #endif
+#ifndef EYE_LID
 		EMISSION = em;
+#endif
 		METALLIC = 0.0;
 		SPECULAR = mix(mix(0.03, 0.45, smoothstep(0.15, 0.7, dot(view, n))), 0.5, wetm);   // skin v1: dry skin has a weak sheen, the wet snout keeps full specular
 		CLEARCOAT = clamp(clearcoat_amount * (0.3 + 3.0 * wetm), 0.0, 1.0);
@@ -277,6 +285,9 @@ void fragment() {
 #else
 	ROUGHNESS = clamp(mix(.82, .3, uWet)*mix(1.25, .9, sh), .06, 1.);
 #endif
+#ifdef EYE_LID
+	sk *= COLOR.rgb;
+#endif
 	ALBEDO = sk;
 	vec3 n = pN(VERTEX, NORMAL, vec2(dFdx(bp), dFdy(bp)));
 	NORMAL = n;
@@ -288,7 +299,9 @@ void fragment() {
 	float rim = pow(1. - abs(dot(view, n)), 2.4);
 	em += sk*(thru*.65 + rim*.16);
 #endif
+#ifndef EYE_LID
 	EMISSION = em;
+#endif
 	METALLIC = 0.;
 	CLEARCOAT = clearcoat_amount;
 	CLEARCOAT_ROUGHNESS = clearcoat_rough;

@@ -55,6 +55,8 @@ func render(animal: Creature, camera: Camera3D, width := 480, height := 360) -> 
 					var st := uv[i] * 48.0 / float(mat.get_shader_parameter("tur_tile"))
 					var k := tile.get_pixel(posmod(int(st.y), 48), posmod(int(st.x), 48)).r
 					col = col.lerp(Color(palette.cB), smoothstep(.52, .66, k) * smoothstep(-.4, .3, dd))
+			if a[Mesh.ARRAY_COLOR] != null:
+				col *= a[Mesh.ARRAY_COLOR][i]
 			colors.append(col * (.55 + .52 * maxf(0, n.dot(sun)) + .29 * maxf(0, n.dot(Vector3(-.8, .4, -.5)))))
 		var kind := int(mat.get_shader_parameter("pupil_kind")) if iris else -1
 		for j in range(0, ids.size(), 3):
@@ -88,7 +90,9 @@ func render(animal: Creature, camera: Camera3D, width := 480, height := 360) -> 
 					var col := colors[ia] * u + colors[ib] * v + colors[ic] * w
 					if iris:
 						var t := uv[ia] * u + uv[ib] * v + uv[ic] * w
-						var axes: Vector2 = [Vector2(.28, .28), Vector2(.123, .62), Vector2(.62, .18)][kind]
+						var axes: Vector2 = mat.get_shader_parameter("pupil_axes")
+						if kind == 3:
+							t.y -= .13*cos(t.x*8.7)
 						col *= (1 - .8 * smoothstep(.72, 1, t.length())) * (.92 + .08 * sin(t.angle() * 57))
 						if (t / axes).length() < 1:
 							col = Color("101016")

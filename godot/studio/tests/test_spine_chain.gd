@@ -2,6 +2,7 @@ extends SceneTree
 ## ED-2 item 2: the spine chain stays one unbroken chain at every edit (property test, fixed seeds, 600 random edit sequences).
 ##   godot --headless --audio-driver Dummy --path godot --script res://studio/tests/test_spine_chain.gd
 const Model := preload("../model.gd")
+const Column := preload("../vertebrae.gd")
 const SEQUENCES := 600
 const STEPS := 30
 var fails := 0
@@ -16,6 +17,7 @@ func ok(c: bool, msg: String) -> void:
 
 func _init() -> void:
 	var m = Model.new()
+	var column := Column.new()
 	var seeds := ["Merodeador", "Starter E", "Zancuda", "Babosa", "Hatchling", "Starter C"]
 	for sq in SEQUENCES:
 		var rng := RandomNumberGenerator.new()
@@ -62,7 +64,29 @@ func _init() -> void:
 			var v: Array = Model.chain_violations(m.doc.nodes, Model.chain_spacing(m.doc.nodes))
 			ok(v.is_empty(), "seq %d step %d (%s): %s | %s" % [sq, step, what, str(v), " ".join(log.slice(maxi(0, log.size() - 6)))])
 			ok(m.doc.nodes.size() >= 4 and m.doc.nodes.size() <= 32, "seq %d node count %d" % [sq, m.doc.nodes.size()])
+			column.rebuild(m.doc.nodes)
+			var issue := drawn_error(column, m.doc.nodes)
+			ok(issue == "", "seq %d step %d (%s): %s" % [sq, step, what, issue])
 			var vres: Dictionary = m.validate()
 			ok(vres.get("ok", false), "seq %d step %d (%s) validator: %s" % [sq, step, what, str(vres.get("error", ""))])
 	print("spine chain checks: %d, failures: %d (sequences %d)" % [checks, fails, SEQUENCES])
 	quit(1 if fails > 0 else 0)
+
+## Strict z ordering excludes every non-adjacent crossing, including between
+## control points. Check actual chord distances against local pitch integrated
+## over the same arc, and the two half lengths against their shared space.
+func drawn_error(column: RefCounted, nodes: Array) -> String:
+	for j in range(1, column.curve.size()):
+		if column.curve[j].z <= column.curve[j - 1].z:
+			return "curve doubled back"
+	for j in range(1, column.points.size()):
+		var d: float = column.points[j].distance_to(column.points[j - 1])
+		var span: float = .5 * (column.lengths[j - 1] + column.lengths[j])
+		if span > d * Column.FILL + .00001 or column.points[j].z <= column.points[j - 1].z:
+			return "spool overlap or inversion"
+		var f: float = .5 * (column.addresses[j - 1] + column.addresses[j])
+		var i := int(f)
+		var pitch := Column.pitch(lerpf(nodes[i].r, nodes[i + 1].r, f - i))
+		if d < .70 * pitch or d > 1.30 * pitch:
+			return "spacing %.4f, local pitch %.4f at %.3f" % [d, pitch, f]
+	return ""

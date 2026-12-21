@@ -115,6 +115,8 @@ const FOOT_CLAMP := Vector2(.9, 1.25)
 
 ## Extent of a built, still unplaced part in its own frame: x, y, z size of the box round every mesh.
 static func extents(root: Node3D) -> Vector3:
+	if root.has_meta("fit_extents"):
+		return root.get_meta("fit_extents")
 	var lo := Vector3(INF, INF, INF)
 	var hi := -lo
 	var stack: Array = [[root, Transform3D.IDENTITY]]
@@ -188,3 +190,15 @@ static func stalk_eye_radius(radius: float, size: float) -> float:
 	if not ROUND3:
 		return .2 * size
 	return eye_radius(radius, size, ov("STALK_EYE_MULT", STALK_EYE_MULT))
+
+## A beak (`pico`) fitted to its head, for species whose look asks for it (`SPECIES_LOOK[..]["pico"]["fit"]`; default off, so creatures drawn before keep their meshes).
+## Owner 2026-12-21: "the beak makes sense with the size of the head (internal borders should stay inside the body not out)".
+## The beak's base half-height is .58 x hr and its length 1.5 hr past the attach point. Rule: base half-height <= BEAK_BASE_FRAC x the head's ring radius
+## (so the rim of the base lies inside the skin), length <= BEAK_LEN_FRAC x the head diameter (a bill about as long as the head, not a cone twice as long).
+## Starting values, judged by eye on the Zanco close-ups.
+const BEAK_BASE_FRAC := 0.8
+const BEAK_LEN_FRAC := 1.25
+static func beak_hr(hr_gene: float, head_radius: float) -> float:
+	var by_base := BEAK_BASE_FRAC * head_radius / .58
+	var by_len := BEAK_LEN_FRAC * 2.0 * head_radius / 1.5
+	return minf(hr_gene, minf(by_base, by_len))

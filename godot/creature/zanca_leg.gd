@@ -24,12 +24,17 @@ const AREA_NOMINAL := [5.0, 4.0, 2.0]
 const FIT_CLAMP := Vector2(.65, 1.45)
 const PAD_H := .1                  ## pad thickness under the toes, in w
 static var form_override := -1     ## tools: force a form for every zanca
+## Owner 2026-12-21 (A250): the cheetah-type paw "looks bad" (edges need care). Off: a part that asks for `foot_form: "paw"` wears the ratite foot.
+## No creature in the game asks for it. The code stays; `PAW_ON = true` (or `form_override`, for tools) brings it back. Follow-up: polish its edges.
+static var PAW_ON := false
 static var legacy := false         ## tools: the old twig foot and straight leg (the "before")
 
 static func form_of(p: Dictionary) -> int:
 	if form_override >= 0:
 		return form_override
 	var f := FORMS.find(str(p.get("foot_form", "")))
+	if f == 1 and not PAW_ON:
+		return RATITE_DEFAULT
 	return f if f >= 0 else RATITE_DEFAULT
 
 ## Foot scale from the load: the contact area the heuristic asks for over the form's nominal area, as a length factor.

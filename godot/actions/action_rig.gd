@@ -20,7 +20,12 @@ static func apply_parts(c, act: Dictionary) -> void:
 		if h.has("pinch"):
 			for q in h.pinch:
 				q.rotation.y = float(q.get_meta("sx", 1.0)) * (0.25 - jaw_a * 1.1)
-		if h.has("lid"):
+		if h.has("lid") and h.lid.has_meta("lid_segments"):
+			var blink := clampf(float(p.lids), 0, 1)
+			var alert := float(p.get("alert", 0))
+			h.lid.set_blend_shape_value(0, blink * (1.0 - alert))
+			h.lid.set_blend_shape_value(1, alert)
+		elif h.has("lid"):
 			h.lid.rotation.x = -0.3 + 1.5 * float(p.lids)
 		if h.has("ear") and h.ear is Node3D:
 			_ear(h.ear, e, p, t)

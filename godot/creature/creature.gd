@@ -559,6 +559,7 @@ func _build_parts() -> void:
 	var plist: Array = genome["parts"]
 	# Build the skull on the original cap before mounting anything on its surface,
 	# even when an imported genome lists an eye before the mouth.
+	var eye_surface: TriangleMesh
 	var order := range(plist.size())
 	if _weld_part > 0:
 		order.erase(_weld_part)
@@ -571,7 +572,7 @@ func _build_parts() -> void:
 			sides = [int(p["single"])]    # one giant claw, one eye: the creator made this part single (A24)
 		var pt := float(p["t"])
 		var pang := float(p["ang"])
-		if p["type"] == "oreja" and CreatureJoints.level > 0 and radial == null and preload("res://creature/oreja.gd").NEW:
+		if p["type"] == "oreja" and CreatureJoints.level > 0 and radial == null and preload("res://creature/oreja.gd").is_new(str(genome.get("name", ""))):
 			var ep := _ear_place(plist, pi)    # look only: the ear clears the eyes, horns and crest and the other ear (the gene's t and ang stay as they are)
 			pt = ep.x
 			pang = ep.y
@@ -597,7 +598,7 @@ func _build_parts() -> void:
 					q = q * Quaternion(X0, tilt)
 				xf.basis = Basis(q) * Basis.from_scale(Vector3(sg, 1, 1))
 			var pp := p
-			var new_ear: bool = p["type"] == "oreja" and CreatureJoints.level > 0 and preload("res://creature/oreja.gd").NEW
+			var new_ear: bool = p["type"] == "oreja" and CreatureJoints.level > 0 and preload("res://creature/oreja.gd").is_new(str(genome.get("name", "")))
 			if new_ear:   # the ear is built with x = forward: tell it which way the part frame's x runs on this side (look only)
 				pp = p.duplicate()
 				pp["_up"] = xf.basis.inverse() * (A["u"] as Vector3)
@@ -613,6 +614,13 @@ func _build_parts() -> void:
 					pp = p.duplicate()
 				pp["size"] = fitted
 			maker.crowd = _crowd(plist, p["type"], 2)
+			if p.type in ["ojo", "tallo", "eye_stalk"] and CreatureJoints.level > 0:
+				ctx.merge(preload("res://creature/eye_looks.gd").frame(self, p, pi, sg, xf))
+				if p.type == "ojo" and radial == null:
+					if eye_surface == null:
+						eye_surface = TriangleMesh.new()
+						eye_surface.create_from_faces(body_mesh.mesh.get_faces())
+					ctx.triangles = eye_surface
 			var g := maker.make(pp, o, mount_radius(pt), ctx)
 			maker.crowd = 1
 			g.name = "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]
@@ -624,12 +632,7 @@ func _build_parts() -> void:
 			g.transform = xf
 			if pi == _weld_part:
 				_weld_mouth(g, xf, bone_for_t(p["t"]))
-			if p.type == "ojo" and CreatureJoints.level > 0:
-				var gaze := g.get_node("eye/Gaze") as Node3D
-				var ahead: Vector3 = xf.basis.inverse() * A.t
-				gaze.quaternion = Quaternion(Vector3.BACK, (Vector3.BACK + ahead * .48).normalized())
-				g.get_node("eye/Lids").quaternion = gaze.quaternion
-			if (p.type in ["ojo", "cuerno", "pua", "tail_spike", "placa", "cresta", "romo", "jaw_nipper", "tail_hammer"] or new_ear or (p.type == "fauces" and CreatureParts.Exemplars.NEW_MOUTH)) and CreatureJoints.level > 0:
+			if (p.type in ["ojo", "tallo", "eye_stalk", "cuerno", "pua", "tail_spike", "placa", "cresta", "romo", "jaw_nipper", "tail_hammer"] or new_ear or (p.type == "fauces" and CreatureParts.Exemplars.NEW_MOUTH)) and CreatureJoints.level > 0:
 				_project_skin(g, Transform3D.IDENTITY)
 			var bone := _attach(g, pt)
 			parts.append({"index": pi, "type": p["type"], "category": m.get("category", ""), "side": sg, "node": g,
@@ -921,7 +924,15 @@ func _project_skin(node: Node3D, parent_xf: Transform3D) -> void:
 			geo.skin[i * 4 + 3] = coords.dd
 			geo.uv.append(coords.uv)
 			geo.uv2.append(coords.uv2)
-		node.material_override = materials.skin_body
+		if node.has_meta("orbit_samples"):
+			var samples: Dictionary = node.get_meta("orbit_samples")
+			for i in samples:
+				var sample: Dictionary = samples[i]
+				geo.uv[i] = geo.uv[i].lerp(sample.uv, sample.weight)
+				geo.uv2[i] = geo.uv2[i].lerp(sample.uv2, sample.weight)
+				geo.skin[i*4+3] = lerpf(geo.skin[i*4+3], sample.dd, sample.weight)
+			node.remove_meta("orbit_samples")
+		node.material_override = materials.lid_skin if node.has_meta("lid_segments") else materials.skin_body
 	for child in node.get_children():
 		_project_skin(child, xf)
 

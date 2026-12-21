@@ -22,13 +22,13 @@ var _hist: Array = []
 var _fut: Array = []
 var _depth := 0
 var _tx_start := ""
+var _pull_rest: Array = []
 var dirty := false
 ## ED-2 budget: the studio sets this to a Callable(doc) -> bool, true when that body costs more DNA than there is. Every path that can add
 ## cost (add_part, add_vertebra, a spine end drag) asks it first and refuses; `last_refusal` says why in numbers for the UI line.
 var budget_check: Callable = Callable()
 var cost_fn: Callable = Callable()          # (doc) -> int, the cost of a whole body (shown in the refusal line)
 var last_refusal := {}
-var _chain_s := .8                    # the body's own segment length when the open edit began (ED-2: the chain invariant is relative to it)
 var selected_region := -1             # index into doc.regions (UI state, not in the history)
 
 const STARTER_SEEDS := {"e_first": "Starter E", "hatchling": "Hatchling", "a_grazer": "Starter A", "b_runner": "Starter B", "c_sprawler": "Starter C", "d_knuckle": "Starter D"}
@@ -90,7 +90,7 @@ func snapshot() -> String:
 func begin() -> void:
 	if _depth == 0:
 		_tx_start = snapshot()
-		_chain_s = chain_spacing(doc.get("nodes", []))
+		_pull_rest = []
 	_depth += 1
 
 func end() -> void:
@@ -500,11 +500,28 @@ func _set_part_key(i: int, key: String, value) -> void:
 ##   every segment between neighbouring vertebra centres is CHAIN_LO .. CHAIN_HI times the body's own segment length `s`
 ##   (s = the median segment length of the chain), so no gap wider than 1.5 s, no doubled vertebrae closer than .5 s, at any length, thickness
 ##   and bend, and the chain never folds back on itself (no inverted segment: neighbouring segments turn less than CHAIN_TURN_COS).
-## The drawn discs fill 90 % of the shorter neighbouring segment (creature_view_real `DISC_FILL`), so neighbours touch within 10 %.
+## Editor starting values for ED-2. Positive longitudinal projection makes
+## self intersection impossible even when many consecutive joints turn.
+const Column := preload("vertebrae.gd")
+const MAX_SLOPE := 76.0 * PI / 180.0
+const MAX_BEND := 48.0 * PI / 180.0
+const LEG_BEND := 30.0 * PI / 180.0
+const PULL_WIDTH := 1.45
+const LEG_WIDTH := 2.0
+const CLEARANCE := .1
 const CHAIN_LO := .5
 const CHAIN_ABS_MIN := .06             # the validator refuses neighbours closer than .05
 const CHAIN_HI := 1.5
-const CHAIN_TURN_COS := -.35          # cos of the largest turn between two neighbouring segments (about 110 degrees)
+const CHAIN_TURN_COS := cos(MAX_BEND)
+
+static func point(n: Dictionary) -> Vector2:
+	return Vector2(n.z, n.y)
+
+func bend_limit(i: int, count: int) -> float:
+	for part in doc.parts:
+		if parts_db.is_leg(part.type) and roundi(part.t * (count - 1)) == i:
+			return LEG_BEND
+	return MAX_BEND
 
 static func chain_spacing(N: Array) -> float:
 	# the body's segment length: the median segment (a property of the chain itself, so the invariant needs no memory of earlier edits)
@@ -534,142 +551,96 @@ static func chain_violations(N: Array, s: float) -> Array:
 
 ## Make the chain contiguous: a segment outside CHAIN_LO..CHAIN_HI of `s` is brought to the nearest bound by sliding everything behind it
 ## along the segment (a rigid shift: the tail keeps its shape, parts hang on the spine by t and follow).
-func _close_chain(_s_unused := 0.0) -> void:
+func _close_chain(tail := false) -> void:
 	for pass_i in 8:                 # the median moves a little when a segment is brought in: repeat until the chain meets the invariant
-		_close_chain_pass(chain_spacing(doc["nodes"]))
+		_close_chain_pass(chain_spacing(doc["nodes"]), tail)
 		if chain_violations(doc["nodes"], chain_spacing(doc["nodes"])).is_empty():
 			return
 
-func _close_chain_pass(s: float) -> void:
-	var N: Array = doc["nodes"]
-	for k in range(1, N.size()):
-		var a := Vector2(N[k - 1]["y"], N[k - 1]["z"])
-		var b := Vector2(N[k]["y"], N[k]["z"])
-		var v := b - a
-		var d := v.length()
-		var dir := v / d if d > 1e-6 else (Vector2(N[k - 1]["y"] - N[maxi(k - 2, 0)]["y"], N[k - 1]["z"] - N[maxi(k - 2, 0)]["z"]).normalized() if k > 1 else Vector2(1, 0))
-		if dir.length() < .5:
-			dir = Vector2(1, 0)
-		if k > 1:                      # fold-back: turn the segment to the widest allowed turn from the one before
-			var u := Vector2(N[k - 1]["y"] - N[k - 2]["y"], N[k - 1]["z"] - N[k - 2]["z"]).normalized()
-			if u.dot(dir) < CHAIN_TURN_COS:
-				var ang := acos(CHAIN_TURN_COS)
-				var sgn := 1.0 if u.cross(dir) >= 0.0 else -1.0
-				dir = u.rotated(sgn * ang)
-				d = clampf(d, maxf(CHAIN_LO * s * 1.1, CHAIN_ABS_MIN), CHAIN_HI * s * .97)
-				var nb := a + dir * d
-				var sh := nb - b
-				for j in range(k, N.size()):
-					N[j]["y"] += sh.x
-					N[j]["z"] += sh.y
-				continue
-		var target := clampf(d, maxf(CHAIN_LO * s * 1.1, CHAIN_ABS_MIN), CHAIN_HI * s * .97)
-		if absf(target - d) > 1e-6:
-			var shift := dir * target - v
-			for j in range(k, N.size()):
-				N[j]["y"] += shift.x
-				N[j]["z"] += shift.y
-## Port of moveNode(): neighbour distance clamp .3..1.95, grows or shrinks the end vertebrae.
-## Returns the index of the node being dragged (it changes when a vertebra is added at an end).
+func _close_chain_pass(s: float, tail: bool) -> void:
+	var nodes: Array = doc.nodes
+	var prev := point(nodes[-1 if tail else 0])
+	var pos := prev
+	var angle := 0.0
+	for k in range(1, nodes.size()):
+		var j := nodes.size() - 1 - k if tail else k
+		var current := point(nodes[j])
+		var link := prev - current if tail else current - prev
+		var length := clampf(link.length(), maxf(CHAIN_LO * s, CHAIN_ABS_MIN), CHAIN_HI * s)
+		var limit := bend_limit(j + 1 if tail else j - 1, nodes.size()) if k > 1 else PI
+		angle = clampf(clampf(link.angle(), -MAX_SLOPE, MAX_SLOPE), angle - limit, angle + limit)
+		pos += Vector2.from_angle(angle) * (-length if tail else length)
+		nodes[j].z = pos.x
+		nodes[j].y = pos.y
+		prev = current
+	_fit_bounds(nodes)
+
+## Translate the entire chain at the floor, never stretch an individual link.
+func _fit_bounds(nodes: Array) -> void:
+	var dy := 0.0
+	var dz := clampf(0, -30 - nodes[0].z, 30 - nodes[-1].z)
+	var ceiling := INF
+	for n in nodes:
+		dy = maxf(dy, n.r + CLEARANCE - n.y)
+		ceiling = minf(ceiling, 20 - n.y)
+	for n in nodes:
+		n.y += minf(dy, ceiling)
+		n.z += dz
+
 func move_node(i: int, y: float, z: float) -> int:
-	begin()
-	var out := _move_node(i, y, z)
-	end()
-	return out
-
-## Weights of the vertebrae either side of a dragged one (A31): the chain follows with a soft falloff over three vertebrae.
-const FALLOFF := [1.0, .62, .32, .12]
-
-func _move_node(i: int, y: float, z: float) -> int:
-	var N: Array = doc["nodes"]
-	if i > 0 and i < N.size() - 1:
-		return _drag_interior(i, y, z)
-	var n: Dictionary = N[i]
-	var a := Vector2(y, z)
-	for j in [i - 1, i + 1]:
-		if j < 0 or j >= N.size():
-			continue
-		var b := Vector2(N[j]["y"], N[j]["z"])
-		var d := a.distance_to(b)
-		if d < CHAIN_LO * _chain_s or d > CHAIN_HI * _chain_s:
-			a = b + (a - b).normalized() * clampf(d, CHAIN_LO * _chain_s, CHAIN_HI * _chain_s)
-	n["y"] = clampf(a.x, n["r"] + .1, 20.0)
-	n["z"] = clampf(a.y, -30.0, 30.0)
-	var out := i
-	var is_end: bool = i == 0 or i == N.size() - 1
-	if is_end:
-		var j := 1 if i == 0 else N.size() - 2
-		var m: Dictionary = N[j]
-		var d := Vector2(n["y"] - m["y"], n["z"] - m["z"]).length()
-		if d > 1.3 * _chain_s and N.size() < MAX_NODES_EDIT and not (budget_check.is_valid() and over_budget(_with_extra_node())):
-			N.insert(1 if i == 0 else N.size() - 1, {"y": (n["y"] + m["y"]) / 2, "z": (n["z"] + m["z"]) / 2, "r": (n["r"] + m["r"]) / 2})
-			if i != 0:
-				out = N.size() - 1
-		elif d < CHAIN_LO * _chain_s * 1.05 and N.size() > 4:
-			var k := 2 if i == 0 else N.size() - 3
-			var q: Dictionary = N[k]
-			if Vector2(n["y"] - q["y"], n["z"] - q["z"]).length() < 1.45 * _chain_s:
-				N.remove_at(j)
-				if i != 0:
-					out = N.size() - 1
-	_close_chain(_chain_s)
-	_touch()
-	return out
-
-func _with_extra_node() -> Dictionary:
-	var c: Dictionary = doc.duplicate(true)
-	c["nodes"].append({"y": 0.0, "z": 0.0, "r": .1})
-	return c
-
-## Interior vertebra drag with a soft chain: the vertebra goes to (y, z) and its neighbours follow with FALLOFF weights
-## (up to three each side), each placed at its original distance from the previous one, so the curve stays natural: no kinks, no
-## overlaps, segment lengths inside the chain unchanged. The step is shortened when it would stretch the first untouched
-## segment beyond .3..1.95. Parts hang on the spine by position (t), so limbs and mirrored pairs follow their vertebra.
-func _drag_interior(i: int, y: float, z: float) -> int:
-	var N: Array = doc["nodes"]
-	var old: Array = []
-	for n in N:
-		old.append(Vector2(n["y"], n["z"]))
-	var r: float = N[i]["r"]
-	var target := Vector2(clampf(y, r + .1, 20.0), clampf(z, -30.0, 30.0))
-	var delta: Vector2 = target - (old[i] as Vector2)
-	var scale := 1.0
-	for attempt in 24:
-		var pos: Array = old.duplicate()
-		pos[i] = (old[i] as Vector2) + delta * scale
-		for dir in [-1, 1]:
-			var prev: Vector2 = pos[i]
-			for k in range(1, FALLOFF.size()):
-				var j: int = i + dir * k
-				if j < 0 or j >= N.size():
-					break
-				var want: Vector2 = (old[j] as Vector2) + delta * scale * float(FALLOFF[k])
-				var len_: float = (old[j] as Vector2).distance_to(old[j - dir])
-				var v := want - prev
-				pos[j] = prev + (v.normalized() if v.length() > .0001 else ((old[j] as Vector2) - (old[j - dir] as Vector2)).normalized()) * len_
-				prev = pos[j]
-		var ok := true
-		for dir in [-1, 1]:
-			var j: int = i + dir * FALLOFF.size()
-			var last: int = j - dir
-			if j < 0 or j >= N.size() or last < 0 or last >= N.size():
-				continue
-			var d: float = (pos[last] as Vector2).distance_to(pos[j])
-			if d < CHAIN_LO * _chain_s or d > CHAIN_HI * _chain_s:
-				ok = false
-		var floors_ok := true
-		for j in N.size():
-			if pos[j].x < N[j]["r"] + .1 and j != i:
-				floors_ok = false
-		if ok and floors_ok:
-			for j in N.size():
-				N[j]["y"] = pos[j].x
-				N[j]["z"] = pos[j].y
-			_close_chain(_chain_s)
-			_touch()
-			return i
-		scale *= .85
+	if i == 0 or i == doc.nodes.size() - 1:
+		return bend_end(i, y, z)
+	pull(i, Vector3(0, y, z))
 	return i
+
+## Position based follow, evaluated from the press so event frequency does
+## not change the result. The fractional pivot weights both adjacent goals.
+func pull(address: float, target: Vector3) -> void:
+	begin()
+	if _pull_rest.is_empty():
+		_pull_rest = doc.nodes.duplicate(true)
+	var rest := _pull_rest
+	if address <= 0 or address >= rest.size() - 1 or rest.size() != doc.nodes.size():
+		end()
+		return
+	var origin := Column.sample(rest, address)
+	var delta := Vector2(target.z - origin.z, target.y - origin.y)
+	var pivot := roundi(address)
+	var nodes: Array = rest.duplicate(true)
+	var center := point(rest[pivot]) + delta
+	nodes[pivot].z = center.x
+	nodes[pivot].y = center.y
+	var angle := 0.0
+	var center_angle := 0.0
+	for side: int in [1, -1]:
+		var pos := center
+		for j in range(pivot + side, rest.size() if side > 0 else -1, side):
+			var prev: int = j - side
+			var link := point(rest[j]) - point(rest[prev])
+			var limit := bend_limit(prev, rest.size())
+			var width := LEG_WIDTH if limit == LEG_BEND else PULL_WIDTH
+			var weight := exp(-.5 * pow((j - address) / width, 2))
+			var goal := point(rest[j]) + delta * weight
+			var want := clampf(((goal - pos) * side).angle(), -MAX_SLOPE, MAX_SLOPE)
+			if prev == pivot and (side == 1 or pivot == rest.size() - 1):
+				angle = want
+			else:
+				angle = clampf(want, angle - limit, angle + limit)
+			pos += Vector2.from_angle(angle) * link.length() * side
+			nodes[j].z = pos.x
+			nodes[j].y = pos.y
+			if side == 1 and prev == pivot:
+				center_angle = angle
+		angle = center_angle
+	# Correct the fractional constraint exactly without changing any lengths.
+	var error := target - Column.sample(nodes, address)
+	for n in nodes:
+		n.y += error.y
+		n.z += error.z
+	_fit_bounds(nodes)
+	doc.nodes = nodes
+	_touch()
+	end()
 
 ## Drag of a spine end (neck/head = last node, tail = node 0). A31: the vertebrae never spread. The spacing stays the body's own
 ## (`natural_spacing`, the mean segment length of the spine when the drag began) and the drag generates new vertebrae one by one at
@@ -703,11 +674,15 @@ func bend_end(i: int, y: float, z: float) -> int:
 	var p := Vector2(clampf(y, rad + .1, 20.0), clampf(z, -30.0, 30.0))
 	# the anchor: the last original vertebra the pointer is not on top of (pulled in far enough, vertebrae go away; four stay)
 	var a: int = n0 - 2
-	while a > 2 and p.distance_to(Vector2(N[a]["y"], N[a]["z"])) < .5 * spacing:
+	var axis := (e_old - Vector2(N[n0 - 2].y, N[n0 - 2].z)).normalized()
+	while a > 2 and (p - Vector2(N[a].y, N[a].z)).dot(axis) < .5 * spacing:
 		a -= 1
 	var anchor := Vector2(N[a]["y"], N[a]["z"])
 	# sideways lean of the two vertebrae behind the anchor (the bend); the axial part grows or shrinks the chain
-	var axis := (e_old - Vector2(N[n0 - 2]["y"], N[n0 - 2]["z"])).normalized()
+	# Retraction stops at four controls instead of growing back through the body.
+	var projection := (p - anchor).dot(axis)
+	if projection < .5 * spacing:
+		p += axis * (.5 * spacing - projection)
 	var side := (p - e_old)
 	side -= axis * side.dot(axis)
 	for step in 2:
@@ -724,7 +699,7 @@ func bend_end(i: int, y: float, z: float) -> int:
 	var d := p.distance_to(anchor)
 	var segs: int = maxi(1, int(round(d / spacing)))
 	end_capped = false
-	var room: int = MAX_NODES_EDIT - (a + 1) - 1          # generated vertebrae that still fit besides the end node
+	var room: int = maxi(0, MAX_NODES_EDIT - (a + 1) - 1)          # generated vertebrae that still fit besides the end node
 	if segs - 1 > room:
 		segs = room + 1
 		end_capped = true
@@ -732,7 +707,7 @@ func bend_end(i: int, y: float, z: float) -> int:
 	var span: float = minf(d, (float(segs) - 1.0 + 1.5) * spacing)     # the last segment is at most 1.5 spacings
 	var gen: Array = []
 	for k in range(1, segs):
-		var f := float(k) / float(segs)
+		var f := minf(1, spacing * k / maxf(span, .001))
 		var pt := anchor + dir * (spacing * float(k))
 		gen.append({"y": maxf(pt.x, 0.0), "z": pt.y, "r": lerpf(r_a, float(end_node["r"]), f)})
 	var endp := anchor + dir * span
@@ -753,14 +728,14 @@ func bend_end(i: int, y: float, z: float) -> int:
 	if not head:
 		keep.reverse()
 	doc["nodes"] = keep
-	_close_chain(_chain_s)
+	_close_chain(not head)
 	_touch()
 	end()
 	return keep.size() - 1 if head else 0
 
 func set_node_radius(i: int, r: float) -> void:
 	begin()
-	doc["nodes"][i]["r"] = clampf(r, .05, 1.7)
+	doc["nodes"][i]["r"] = clampf(r, .03, 1.7)
 	_touch()
 	end()
 
@@ -798,7 +773,7 @@ func add_vertebra(i: int) -> bool:
 		N[j]["y"] += shift.x
 		N[j]["z"] += shift.y
 	N.insert(i + 1, {"y": np.x, "z": np.y, "r": (a["r"] + b["r"]) / 2})
-	_close_chain(_chain_s)
+	_close_chain()
 	_touch()
 	end()
 	return true
@@ -809,7 +784,7 @@ func remove_vertebra(i: int) -> bool:
 		return false
 	begin()
 	N.remove_at(i)
-	_close_chain(_chain_s)
+	_close_chain()
 	_touch()
 	end()
 	return true
