@@ -23,7 +23,7 @@ SCRIPT = "res://devtools/tools/criaturas.gd"
 FPS = 30
 W, H = 1920, 1080
 SEG = {"turn": 240, "walk": 120, "head": 180, "pair": 150}   # 8 s, 4 s, 6 s, 5 s
-SEG_ES = {"turn": "giro completo", "walk": "caminando", "head": "cabeza (boca cerrada, luego abierta)", "pair": "cabeza: como está | con cráneo"}
+SEG_ES = {"turn": "giro completo", "walk": "caminando", "head": "cabeza (boca cerrada, luego abierta)", "headr": "centro, de cerca", "pair": "cabeza: como está | con cráneo"}
 LOOK_ES = {"starter": "inicial", "wolf": "lobo", "cat": "gato", "croc": "cocodrilo", "horse": "caballo", "boar": "jabalí",
            "rodent": "roedor", "bear": "oso", "beak": "pico"}
 
@@ -172,6 +172,8 @@ def build_video(e, crf=25):
         for seg in ("turn", "walk", "head"):
             if seg == "walk" and e["radial"]:
                 lab = f"{head} · caminando (cuerpo radial: no hay paso, solo se desplaza)"
+            elif seg == "head" and e["radial"]:
+                lab = f"{head} · centro del cuerpo, de cerca (no tiene cabeza ni boca que abra)"
             else:
                 lab = f"{head} · {SEG_ES[seg]}{tag}"
             o = tmp / f"{k}-{seg}.mp4"
@@ -194,6 +196,8 @@ def build_video(e, crf=25):
 
 def build_sheet(e):
     names = [("front", "de frente"), ("side", "de lado"), ("three_quarter", "tres cuartos"), ("top", "desde arriba"), ("head_closed", "cabeza, boca cerrada"), ("head_open", "cabeza, boca abierta")]
+    if e["radial"]:
+        names[4:] = [("head_closed", "centro, de cerca"), ("head_open", "centro, otro lado")]
     cw, ch = 640, 360
     rows = []
     f = pil_font(22)

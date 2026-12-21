@@ -149,9 +149,15 @@ func _framing() -> Dictionary:
 		var ext := hhi - hlo
 		hrad = maxf(maxf(ext.x, ext.y), ext.z) * .5   # the box is of the parts' own meshes, so a sphere round its longest side is enough
 		hrad = maxf(hrad, hr * 1.6)
+		hctr.y -= hrad * .14   # the open jaw drops below the box of the closed one
 	var hd := float(job.get("head_dist", hrad / tan(deg_to_rad(34.0) * .5) * 1.15 / minf(1.0, float(size.x) / size.y)))
 	var blen: float = c.rest[0].distance_to(c.rest[Creature.NS - 1])
-	return {"px": px, "pz": pz, "mid": mid, "dist": d, "fov": fov, "head": head, "hctr": hctr, "hr": hr, "hd": hd, "len": blen, "lo": lo, "hi": hi}
+	var hpitch := .2
+	if c.plan_kind == "radial":   # no head: the "head" view looks down on the centre disc (spines, mouth side), as the species stage does
+		hctr = Vector3(px, lo.y + hv * .9, pz)
+		hd = r * 1.5
+		hpitch = .6
+	return {"hpitch": hpitch, "px": px, "pz": pz, "mid": mid, "dist": d, "fov": fov, "head": head, "hctr": hctr, "hr": hr, "hd": hd, "len": blen, "lo": lo, "hi": hi}
 
 # ---------------------------------------------------------------- segments
 
@@ -179,7 +185,7 @@ func _head_target() -> Vector3:
 func _head(pair: bool) -> void:
 	var n := int(job.frames)
 	var base := c.transform
-	stage.orbit(_head_target(), 0.0, .2, fr.hd, 34.0)
+	stage.orbit(_head_target(), 0.0, fr.hpitch, fr.hd * (1.3 if pair else 1.0), 34.0)   # the half-width frame of the side-by-side is narrow: more room
 	for k in 3:
 		await RenderingServer.frame_post_draw
 	for f in n:
@@ -254,7 +260,9 @@ func _stills() -> void:
 	for name in body:
 		stage.orbit(fr.mid, body[name][0], body[name][1], fr.dist * .8, fr.fov)
 		await _save(name)
-	stage.orbit(_head_target(), PI * .28, .2, fr.hd, 34.0)
+	stage.orbit(_head_target(), PI * .28, fr.hpitch, fr.hd, 34.0)
 	await _save("head_closed")
 	_jaw(OPEN)
+	if c.plan_kind == "radial":   # nothing opens: show the disc from the other side instead
+		stage.orbit(_head_target(), PI * 1.28, fr.hpitch, fr.hd, 34.0)
 	await _save("head_open")

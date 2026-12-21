@@ -60,7 +60,7 @@ const FIT := {
 	"oreja": {"ref": "D", "len": Vector2(.5, 2.4)},
 	# eye stalks: a snail's optic tentacle is 1.5-2.5 head widths, a fiddler crab's about 1
 	"tallo": {"ref": "D", "len": Vector2(.6, 2.5)},
-	"eye_stalk": {"ref": "D", "len": Vector2(.6, 2.5)},
+	"eye_stalk": {"ref": "D", "len": Vector2(.6, 2.5), "wid": Vector2(.2, .55)},
 	"antena": {"ref": "D", "len": Vector2(.8, 2.6)},
 	# tail fin: a fish's tail fan is about as tall as its body is deep (tuna, mackerel .8-1.2)
 	"aleta": {"ref": "B", "len": Vector2(.15, 1.0)},
@@ -169,7 +169,7 @@ static func foot_scale(w: float, s_load: float) -> float:
 
 ## Stalk eyes (Zanco's `tallo`): the ball is the same share of the head as any eye times this (a snail or a crab's eye on its stalk is bigger than a
 ## sunk eye of the same head, but never the size of the head). Starting value.
-const STALK_EYE_MULT := 1.7
+const STALK_EYE_MULT := 2.4
 static func stalk_eye_radius(radius: float, size: float) -> float:
 	if not ROUND3:
 		return .2 * size
