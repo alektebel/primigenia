@@ -1,7 +1,7 @@
 extends SceneTree
 ## Captures of the water A/B scene for the owner's page (software GL only; the owner's real A/B is tools/water-ab.sh on the RTX):
 ##   LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 24 --resolution 1280x720 \
-##     --path godot --script res://devtools/water_ab/capture.gd -- <out dir> stills|clips|split [variants] [frames]
+##     --path godot --script res://devtools/water_ab/capture.gd -- <out dir> stills|clips|split [variants] [frames] [views 0,1,2]
 ## stills: <out>/<v>_<view>_<tod>.jpg for every variant, the three fixed views, noon and golden hour.
 ## clips:  <out>/clip_<v>/0000.jpg ... shore close-up at noon, the wader walking (encode with ffmpeg at 24 fps).
 ## split:  <out>/split_b_c.jpg, the TAB split screen as the owner will see it.
@@ -19,6 +19,7 @@ func _run() -> void:
 	var mode: String = args[1] if args.size() > 1 else "stills"
 	var variants: PackedStringArray = (args[2] if args.size() > 2 else "a,b,c,d").split(",")
 	var frames := int(args[3]) if args.size() > 3 else 96
+	var views: PackedStringArray = (args[4] if args.size() > 4 else "0,1,2").split(",")
 	DirAccess.make_dir_recursive_absolute(out)
 	root.size = SIZE
 	var ab = load("res://devtools/water_ab/water_ab.tscn").instantiate()
@@ -33,7 +34,8 @@ func _run() -> void:
 			for tod in [0, 1]:
 				ab.set_tod(tod)
 				for v in variants:
-					for view in 3:
+					for vs in views:
+						var view := int(vs)
 						ab.set_variants(v, v)
 						ab.set_view(view)
 						await _save(ab, out.path_join("%s_%s_%s.jpg" % [v, ab.VIEWS[view][0], ab.TODS[tod].id]))
