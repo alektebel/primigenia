@@ -152,11 +152,15 @@ func _mesh_tris(mi: MeshInstance3D, inv: Transform3D) -> PackedVector3Array:
 func _blade_tris(n: Node3D, inv: Transform3D, old: bool) -> PackedVector3Array:
 	if old:
 		return _tris(n, inv)
+	var all := _tris(n, inv)
+	var info: Dictionary = n.get_meta("ear_info", {})
+	var root_p: Vector3 = (inv * n.global_transform).origin
 	var out := PackedVector3Array()
-	for mi in n.find_children("*", "MeshInstance3D", true, false):
-		if mi.mesh == null or str(mi.name) == "Mound":
-			continue
-		out.append_array(_mesh_tris(mi, inv))
+	var cut := float(info.get("L", .3)) * .2
+	for i in range(0, all.size(), 3):
+		var cen := (all[i] + all[i + 1] + all[i + 2]) / 3.0
+		if cen.distance_to(root_p) > cut:
+			out.append_array([all[i], all[i + 1], all[i + 2]])
 	return out
 
 func _body_tris() -> PackedVector3Array:

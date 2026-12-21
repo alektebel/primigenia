@@ -73,7 +73,7 @@ const LOOKS := {
 		"folds": 0, "set": 0.0, "out": 1.05, "face": 0.55, "rag": .02, "pit": .35, "neck": 1.15},
 	# Beagle, Canis familiaris, and domestic goat, Capra hircus: a broad flap attached high on the skull that hangs over beside the cheek.
 	"droop": {"len_lo": .8, "len_hi": 1.25, "aspect": .62, "base": .46, "wide_at": .4, "point": .15, "cup": .12, "thick": 0.13, "rim": .5,
-		"folds": 1, "fold_amp": .35, "set": .45, "out": .75, "face": 1.4, "droop": .82, "rag": .02, "pit": .4, "neck": 1.1},
+		"folds": 1, "fold_amp": .35, "set": .45, "out": .75, "face": 1.4, "droop": .95, "rag": .02, "pit": .4, "neck": 1.1},
 	# Eurasian lynx, Lynx lynx, and caracal, Caracal caracal: pointed upright with a black brush at the tip.
 	"tufted": {"len_lo": .7, "len_hi": 1.1, "aspect": .55, "base": .30, "wide_at": .3, "point": .7, "cup": .3, "thick": 0.11, "rim": .4,
 		"folds": 1, "fold_amp": .45, "set": .1, "out": .25, "face": 1.1, "tuft": .95, "rag": .012, "pit": .6},

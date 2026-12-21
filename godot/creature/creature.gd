@@ -524,7 +524,7 @@ func _ear_place(plist: Array, pi: int) -> Vector2:
 		var r := mount_radius(t)
 		var here: Vector3 = anchor(t, ang)["p"]
 		var ok := true
-		var need_ears := 2.2 * rb_k * r * 2.0
+		var need_ears := 1.3 * rb_k * r * 2.0
 		if here.distance_to(anchor(t, -ang)["p"]) < need_ears:
 			ok = false
 		for qi in plist.size():
@@ -532,7 +532,7 @@ func _ear_place(plist: Array, pi: int) -> Vector2:
 			var qt: String = q["type"]
 			var qr := 0.0
 			if qt == "ojo":
-				qr = preload("res://creature/part_proportions.gd").eye_radius(mount_radius(float(q["t"])), float(q.get("size", .5))) * 1.5
+				qr = preload("res://creature/part_proportions.gd").eye_radius(mount_radius(float(q["t"])), float(q.get("size", .5))) * 1.15
 			elif qt in ["cuerno", "asta"]:
 				qr = .3 * mount_radius(float(q["t"])) * clampf(float(q.get("size", 1.0)), .3, 1.2)
 			elif qt == "cresta":
@@ -540,13 +540,14 @@ func _ear_place(plist: Array, pi: int) -> Vector2:
 			else:
 				continue
 			for sg in [1.0, -1.0]:
-				if here.distance_to(anchor(float(q["t"]), sg * float(q["ang"]))["p"]) < qr + rb_k * r * 2.0 * 1.1:
+				if here.distance_to(anchor(float(q["t"]), sg * float(q["ang"]))["p"]) < qr + rb_k * r * 2.0 * .7:
 					ok = false
 		if ok:
 			break
-		ang = maxf(ang - .07, .3)
-		if it >= 3:
+		if it < 4:
 			t = maxf(t - .012, .5)
+		else:
+			ang = maxf(ang - .07, .45)
 	return Vector2(t, ang)
 
 

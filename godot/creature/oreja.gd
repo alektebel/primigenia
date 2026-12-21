@@ -8,8 +8,9 @@ extends "res://creature/exemplars.gd"
 ##  * the inside (CUSTOM0.w = depth, shader ear_inner.gdshader) is the creature's own skin lighter and warmer, shading to a dark recess where
 ##    the canal opens; the outside and the mound are the body skin (the same shader and pattern projection as the head);
 ##  * the mound is the same section scaled up at the root and flaring into the head: its root ring lies on the head surface (a cylinder of the
-##    head's ring radius, with the head's normals), tangent to it, so the skin runs on with no disc-on-a-ball edge. It is static; only the blade
-##    swings (hook "ear"), about a pivot inside the mound, so the blade never leaves a gap when it moves.
+##    head's ring radius, with the head's normals), tangent to it, so the skin runs on with no disc-on-a-ball edge.
+##  * the ear turns (hook "ear") about its root at the skin; a skirt of the root's own section runs on below the skin, so the wall stays closed
+##    while it turns.
 ##
 ## Frame: the part frame (z out of the skin, y towards the midline along the surface, x along the spine). The ear is built with x = FORWARD
 ## and carried into the part frame by a basis (a mirror on one side): the two ears are mirror images whatever the anchor's handedness.
@@ -20,8 +21,6 @@ const Looks := preload("res://creature/ear_looks.gd")
 static var NEW := true
 
 const NP := 64                 ## samples of the centre line
-const U_PIVOT := .22           ## where along the ear the blade hinges
-const U_BLADE := .12           ## the blade mesh starts here, inside the mound
 const U_INNER := .19           ## the inner skin starts here
 var q: Dictionary
 var D := .4                    ## head diameter at the mount
@@ -34,7 +33,7 @@ var tans := PackedVector3Array()
 var cups := PackedVector3Array()
 
 func _u_alpha(u: float) -> float:
-	return tilt * smoothstep(0.0, .35, u) - float(q.droop) * 2.2 * pow(smoothstep(.2, 1.0, u), 1.2)
+	return tilt * smoothstep(0.0, .35, u) - float(q.droop) * 2.4 * pow(smoothstep(.12, .8, u), 1.1)
 
 func _u_tangent(u: float) -> Vector3:
 	var a := _u_alpha(u)
@@ -58,6 +57,8 @@ func _path() -> void:
 
 ## Centre, tangent, cup direction, width direction at u (0..1).
 func _frame(u: float) -> Array:
+	if u < 0.0:
+		return [tans[0] * L * u, tans[0], cups[0], tans[0].cross(cups[0])]
 	var x := clampf(u, 0.0, 1.0) * NP
 	var i := mini(int(x), NP - 1)
 	var k := x - i
@@ -142,8 +143,7 @@ func _point(u: float, th: float, k: float) -> Array:
 
 ## Mound growth at u: a flare at the root (a square-root profile, so the wall meets the head tangentially), shrinking to inside the blade.
 func _mound_k(u: float) -> float:
-	var flare := .62 * float(q.neck) * (1.0 - sqrt(clampf(u / .12, 0.0, 1.0)))
-	return flare - .3 * smoothstep(.12, .24, u)
+	return .62 * float(q.neck) * (1.0 - sqrt(clampf(u / .12, 0.0, 1.0)))
 
 func build(p: Dictionary, radius: float) -> Node3D:
 	var root := Node3D.new()
@@ -166,65 +166,45 @@ func build(p: Dictionary, radius: float) -> Node3D:
 	var frame_m := Basis(ex, ey, ez)    # canonical (x forward, y up, z out) -> part frame; a mirror on one side (the renderer flips the culling)
 	tilt = clampf(acos(clampf(ez.dot(up.normalized()), -1.0, 1.0)) - float(q.out), -1.0, 1.45)
 	_path()
-	var n_side := 12 if low else 28
-	var n_mound := 10 if low else 20
-	var m_us: Array = [0.0, .012, .055, .13, .24] if low else [0.0, .004, .014, .03, .055, .09, .13, .18, .24]
-	var p_stations := 9 if low else 21
-
-	# ---- the mound (static, in the bone frame)
-	var mound := CreatureGeo.alloc_tube(m_us.size(), n_mound)
-	for i in m_us.size():
-		var u: float = m_us[i]
-		for j in n_mound:
-			var th := TAU * j / n_mound
-			var pt := _point(u, th, _mound_k(u))
+	var n_side := 14 if low else 28
+	# One loft from below the skin to the tip. Below the skin a skirt (the root's own section, straight down) keeps the wall closed when the ear
+	# turns about its root; at the skin the flared root meets the head tangentially; above it the section flattens into the blade.
+	var us: Array = [-.10, 0.0, .03, .09] if low else [-.12, -.05, 0.0, .004, .014, .03, .055, .09]
+	var nb := 8 if low else 18
+	for i in range(1, nb + 1):
+		us.append(.12 + .88 * (1.0 - pow(1.0 - float(i) / nb, 1.3)))
+	var rows := us.size()
+	var tube := CreatureGeo.alloc_tube(rows, n_side)
+	var wts := PackedFloat32Array()
+	wts.resize(rows * n_side)
+	for i in rows:
+		var u: float = us[i]
+		for j in n_side:
+			var pt := _point(u, TAU * j / n_side, _mound_k(u))
 			var pos: Vector3 = pt[0]
 			if u < .12:
-				pos.z += (_head_z(pos.y, radius) - .3 * rb) * (1.0 - smoothstep(0.0, .12, u))
-			mound.pos[i * n_mound + j] = pos
-	_orient(mound, m_us.size(), n_mound)
-	mound.compute_vertex_normals()
-	for i in 3:   # the first rings take the head's own normals (a cylinder of the head's ring radius round the spine)
-		var wgt := 1.0 - float(i) / 3.0
-		for j in n_mound:
-			var pos := mound.pos[i * n_mound + j]
-			var hn := Vector3(0, pos.y, pos.z + radius).normalized()
-			mound.nrm[i * n_mound + j] = mound.nrm[i * n_mound + j].lerp(hn, wgt).normalized()
-	var fr_node: Node3D = maker._group(root, "frame")
-	fr_node.transform = Transform3D(frame_m, Vector3.ZERO)
-	var m_mesh := piece(fr_node, "Mound", mound, "skin")
-	m_mesh.set_meta("smooth_skin", true)
-
-	# ---- the blade (swings about a pivot inside the mound)
-	var pivot_fr := _frame(U_PIVOT)
-	var pivot: Vector3 = pivot_fr[0]
-	var pivot_m := pivot
-	var hinge: Node3D = maker._group(fr_node, "hinge")
-	hinge.position = pivot_m
-	var blade_g: Node3D = maker._group(hinge, "ear")
-	var us := PackedFloat32Array()
-	for i in p_stations:
-		us.append(1.0 - (1.0 - U_BLADE) * pow(1.0 - float(i) / (p_stations - 1), 1.3))
-	var tube := CreatureGeo.alloc_tube(p_stations, n_side)
-	var wts := PackedFloat32Array()
-	wts.resize(p_stations * n_side)
-	for i in p_stations:
-		for j in n_side:
-			var pt := _point(us[i], TAU * j / n_side, 0.0)
-			tube.pos[i * n_side + j] = pt[0]
+				pos.z += (_head_z(pos.y, radius) - .3 * rb) * (1.0 - smoothstep(0.0, .12, maxf(u, 0.0)))
+			tube.pos[i * n_side + j] = pos
 			wts[i * n_side + j] = float(pt[1])
-	_orient(tube, p_stations, n_side)
+	_orient(tube, rows, n_side)
 	tube.compute_vertex_normals()
+	var i_root := us.find(0.0)
+	for i in range(0, i_root + 4):   # skirt and root rings take the head's own normals (a cylinder of the head's ring radius round the spine)
+		var wgt := 1.0 if i <= i_root else 1.0 - float(i - i_root) / 4.0
+		for j in n_side:
+			var pos := tube.pos[i * n_side + j]
+			var hn := Vector3(0, pos.y, pos.z + radius).normalized()
+			tube.nrm[i * n_side + j] = tube.nrm[i * n_side + j].lerp(hn, wgt).normalized()
 	# split: inner skin (lighter, with the opening) on the cupped face between the rolled rims, outer skin everywhere else
 	var i_in := 0
-	for i in p_stations:
+	for i in rows:
 		if us[i] >= U_INNER:
 			i_in = i
 			break
 	var skin_idx := PackedInt32Array()
 	var in_idx := PackedInt32Array()
 	var tri := 0
-	for i in p_stations - 1:
+	for i in rows - 1:
 		for j in n_side:
 			var inner: bool = i >= i_in and j >= 1 and j <= n_side / 2 - 2
 			for k in 2:
@@ -233,14 +213,15 @@ func build(p: Dictionary, radius: float) -> Node3D:
 				tri += 3
 	var outer := _subset(tube, skin_idx, null)
 	var inside := _subset(tube, in_idx, wts)
-	_place(outer, pivot_m)
-	_place(inside, pivot_m)
-	var b_mesh := piece(blade_g, "Blade", outer, "skin")
+	var fr_node: Node3D = maker._group(root, "frame")
+	fr_node.transform = Transform3D(frame_m, Vector3.ZERO)
+	var blade_g: Node3D = maker._group(fr_node, "ear")    # turns about the root, at the skin
+	var b_mesh := piece(blade_g, "Ear", outer, "skin")
 	b_mesh.set_meta("smooth_skin", true)
 	if inside.idx.size() > 0:
 		piece(blade_g, "Inner", inside, _inner_material())
 	if float(q.tuft) > 0.0:
-		_tuft(blade_g, pivot_m)
+		_tuft(blade_g, Vector3.ZERO)
 	root.set_meta("sway", blade_g)    # old hook name, so the action layer still counts a part that sways
 	root.set_meta("ear", blade_g)
 	root.set_meta("ear_info", {"look": look, "L": L, "W0": W0, "D": D, "rb": rb, "tilt": tilt})
