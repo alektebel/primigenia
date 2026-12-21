@@ -126,7 +126,7 @@ func _t_identity() -> void:
 	ok(none == empty, "empty {} file: the 30 mesh hashes are identical to no file")
 	# explicit default values (what a careless file could hold) are still the defaults
 	f = FileAccess.open(TMP, FileAccess.WRITE)
-	f.store_string(JSON.stringify({"mouth": {"cat": {"length": 0.5, "incisors": 3}}, "proportions": {"EYE_FRAC": 0.3, "FIT.oreja.len": [0.5, 2.4]}, "species": {"Garfio": {"cresta": {"scale": 2.1}}}}))
+	f.store_string(JSON.stringify({"mouth": {"cat": {"length": 0.5, "incisors": 3}}, "proportions": {"EYE_FRAC": 0.3, "FIT.oreja.len": [0.5, 2.4]}, "species": {"Garfio": {"cresta": {"scale": 0.8}}}}))
 	f.close()
 	_fresh(ProjectSettings.globalize_path(TMP))
 	ok(none == _hashes(), "a file that only repeats the built-in values changes no mesh")
