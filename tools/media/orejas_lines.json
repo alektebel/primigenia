@@ -1,0 +1,23 @@
+{
+ "looks": {
+  "round": "Redonda: la oreja amable de un oso o un ratón. Cuenco poco profundo, borde enrollado grueso, abertura del oído oscura. Se lee como oreja desde todos los lados; es la oreja por defecto.",
+  "pointed": "Puntiaguda: la oreja recta de un lobo. De frente es un triángulo con cuenco, no una elipse. Algo fina en la punta, que se ve bien de cerca y menos a la distancia del juego.",
+  "long": "Larga: la oreja de una liebre o un burro. Es la más alta y estrecha; el borde enrollado se nota. En cabezas pequeñas queda fina de lado.",
+  "leaf": "Hoja ancha: la oreja de un fénec o un murciélago. La que mejor lee: se ve el cuenco, la parte de dentro más clara y la abertura oscura. Es la más grande (hasta 1,7 diámetros de cabeza; antes llegaba a 2,4).",
+  "small": "Pequeña y baja: la oreja de un hipopótamo. Es a propósito la más discreta, un poco más grande que en la primera prueba porque casi no se veía. A distancia del juego es un detalle pequeño.",
+  "droop": "Caída: la oreja de una oveja. Se dobla hacia abajo y hacia fuera; de lado se ve colgar, de frente se parece a la redonda. Es la más débil de las siete.",
+  "tufted": "Con pincel: la oreja del lince. Puntiaguda con un pincel de pelos oscuros en la punta; el pincel está unido a la punta (antes flotaba), y es el que más se ve a distancia."
+ },
+ "creatures": {
+  "rondo": "Rondo: oreja pequeña, a propósito. Antes eran dos discos enormes; ahora son dos orejas pequeñas pero claras, con borde y abertura, pegadas a la cabeza. Más discretas que antes, como corresponde a un animal pesado.",
+  "zanco": "Zanco: oreja larga, pero su cabeza es muy pequeña y el cuello va levantado, así que la oreja (que sigue la cabeza) queda inclinada hacia atrás y fina de lado. Mejora de cerca; a distancia del juego se ve poco. Podría pedir una oreja más ancha.",
+  "acechalunas": "Acechalunas: la mejor. Dos orejas anchas con cuenco, de forma que se ve el interior más claro, ya no son discos sino orejas. Más pequeñas que las de antes (hasta 1,7 diámetros de cabeza en lugar de 2,4) y no tocan el cuerno de la espalda.",
+  "inicial-a": "Inicial A: oreja redonda, pequeña y bien pegada a la cabeza. Más discreta que la de antes, con grosor y abertura. A distancia del juego se parece mucho a antes.",
+  "inicial-b": "Inicial B: oreja puntiaguda. Se lee como una oreja de corredor, aunque a distancia del juego es pequeña (la cabeza es pequeña).",
+  "atalaya": "Atalaya: la que sale peor. Con el cuello vertical, la oreja (construida respecto a la cabeza, no al mundo) apunta hacia atrás y de lado, como una aleta. Antes eran dos orejas grandes y rectas que se veían mejor. No está resuelto: haría falta que la oreja conozca la inclinación de la cabeza.",
+  "hondero": "Hondero: oreja con pincel, muy reconocible, bien plantada sobre la cabeza y lejos de los ojos. Se ve a distancia del juego.",
+  "lanudo": "Lanudo: oreja caída, abierta hacia los lados y bajas, sin chocar con los cuernos ni las púas. Se lee como oreja de oveja de frente; de lado y a distancia es un bulto.",
+  "odrero": "Odrero: oreja ancha de fénec, grande y clara a distancia del juego; es de las que mejor funciona.",
+  "saltarroca": "Saltarroca: oreja redonda, pequeña, de pika; erguida y sin tocar los ojos."
+ }
+}
