@@ -69,8 +69,8 @@ const LOOKS := {
 	"leaf": {"len_lo": 1.0, "len_hi": 1.7, "aspect": .68, "base": .38, "wide_at": .33, "point": .5, "cup": .38, "thick": 0.08, "rim": .25,
 		"folds": 2, "fold_amp": .35, "fold_shear": .8, "set": .18, "out": .45, "face": 1.2, "twist": .15, "rag": .008, "pit": .8, "neck": .9},
 	# Otter, Lutra lutra, and hippopotamus, Hippopotamus amphibius: a small thick rounded flap stuck out sideways, set low, fat rim, no ridge.
-	"small": {"len_lo": .3, "len_hi": .5, "aspect": .9, "base": .36, "wide_at": .5, "point": .05, "cup": .12, "thick": 0.24, "rim": .85,
-		"folds": 0, "set": 0.0, "out": 1.05, "face": 0.55, "rag": .02, "pit": .35, "neck": 1.15},
+	"small": {"len_lo": .4, "len_hi": .62, "aspect": .9, "base": .36, "wide_at": .5, "point": .05, "cup": .12, "thick": 0.24, "rim": .85,
+		"folds": 0, "set": 0.0, "out": 1.05, "face": 0.8, "rag": .02, "pit": .35, "neck": 1.15},
 	# Beagle, Canis familiaris, and domestic goat, Capra hircus: a broad flap attached high on the skull that hangs over beside the cheek.
 	"droop": {"len_lo": .6, "len_hi": .95, "aspect": .7, "base": .44, "wide_at": .4, "point": .15, "cup": .12, "thick": 0.13, "rim": .5,
 		"folds": 1, "fold_amp": .35, "set": .8, "out": .75, "face": 1.4, "droop": .95, "rag": .02, "pit": .4, "neck": 1.1},
