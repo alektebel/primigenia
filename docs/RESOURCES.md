@@ -212,3 +212,15 @@ Shape references and bases for claws, feet, hooves and toe bones. Files live out
 **Rejected on licence:** University of Dundee ox foot, sheep foot and rhino hindfoot (CC BY-NC-SA), Scan the World animal statues (CC BY-NC-SA), the CGTrader, Cults3D and TurboSquid claw and paw models (commercial or unstated).
 
 **Check again before shipping a part:** a Zenodo mirror's licence can be older than the author's current Sketchfab licence. Re-read the Sketchfab page at the time of use.
+
+## Sketchfab models the owner pointed at (2026-12-21)
+Licences read from the Sketchfab API on 2026-12-21; re-check on the model page before a part ships. These are artists' models, not scans: surface only (no bone inside), provenance not verified. Downloads need the owner's login; files go to `~/Desarrollo/cpore-refs/scans/sketchfab/<name>/`, never into the repository; only derived sections enter it, with the credit line in `tools/ship/CREDITS.txt`.
+
+| Model | Author | Licence | Verdict | Wanted for |
+|---|---|---|---|---|
+| Human mouth detailed https://sketchfab.com/3d-models/human-mouth-detailed-522eda0ec0e3413a914b1b298a791320 | Mince | CC BY | usable with credit | a human-like mandible and teeth as an unlockable mouth (owner: "cool and terrorific"); tooth reference for the validator |
+| Male Deer https://sketchfab.com/3d-models/male-deer-animal-3d-model-free-0793c1cf39464dd19fbda9a07c27902e | iRahulRajput | CC BY | usable with credit | antlers, head shape, cloven feet |
+| Golden Retriever https://sketchfab.com/3d-models/golden-retriever-dog-3d-model-free-4d32f856099c4baca05da2da485c24c1 | iRahulRajput | CC BY | usable with credit | head and muzzle surface (not a cranium), ears, paws |
+| Woolly Ram https://sketchfab.com/3d-models/low-poly-realistic-woolly-ram-3d-model-free-519b1325eb774a7fbe3402e207093759 | iRahulRajput | CC BY | usable with credit | horns, climber's hooves, eyes (horizontal pupil) |
+| Realistic Male Character, Survivor https://sketchfab.com/3d-models/realistic-male-character-survivor-e1a2b448d2a84b3db288eff3b619fcdb | Alves | Sketchfab Free Standard | **not in the accepted list** (CC0, public domain, CC BY): owner decision before any use | human body parts; a human species is a future idea, not planned |
+| Realistic Goose 2.0 https://sketchfab.com/3d-models/realistic-goose-3d-model-20-cc50eaf972e042779801b7acae13ac0e | WildMesh 3D | none stated, not downloadable | **cannot use** | (webbed feet: find another source) |
