@@ -215,7 +215,86 @@ func spiral(length: float, turn: float, radius: float, rings: int, sides: int, b
 		geo.idx.append_array([end, end + j + 1, end + j])
 	return geo
 
+## A toe-like solid along +Z: rows of [z, half width, y bottom, y top] (metres), rounded section (`p` > 2 squares it), closed at the far end.
+## One smooth surface: no creases where two ellipsoids meet. Used by the running foot (zanca_leg.gd) and the grip foot's toes.
+static func toe_loft(rows: Array, sides: int, p := 2.6) -> CreatureGeo:
+	var n := rows.size()
+	var g := CreatureGeo.alloc_tube(n, sides)
+	for i in n:
+		var r: Array = rows[i]
+		var yc: float = (float(r[2]) + float(r[3])) * .5
+		var ry: float = (float(r[3]) - float(r[2])) * .5
+		for j in sides:
+			var an := float(j) / sides * TAU
+			var sx := sin(an)
+			var cy := cos(an)
+			sx = signf(sx) * pow(absf(sx), 2.0 / p)
+			cy = signf(cy) * pow(absf(cy), 2.0 / p)
+			g.pos[i * sides + j] = Vector3(sx * float(r[1]), yc + cy * ry, float(r[0]))
+	var tip := g.pos.size()
+	var last: Array = rows[n - 1]
+	g.pos.append(Vector3(0, (float(last[2]) + float(last[3])) * .5, float(last[0]) + float(last[1]) * .5))
+	for j in sides:
+		g.idx.append_array([(n - 1) * sides + (j + 1) % sides, tip, (n - 1) * sides + j])
+	g.nrm.resize(g.pos.size())
+	g.compute_vertex_normals()
+	return g
+
+## Set by tools: the grip foot as it was before the toe-edge polish (owner 2026-12-21), for the before | after pictures and the proportion check.
+static var GRIP_OLD := false
+
 func grip(foot: Node3D, w: float, off: Vector3, count := 3, spread := .52, reach := 1.6) -> void:
+	if GRIP_OLD:
+		_grip_old(foot, w, off, count, spread, reach)
+		return
+	# Owner 2026-12-21: "the reptante foot is good at the moment, perhaps with a little more care on the edges of the fingers". Same palm,
+	# same toe positions, lengths, spread, pads and claws; only the edges change: every toe is ONE rounded solid (a knuckle swell, a flatter
+	# underside over its pad) instead of two ellipsoids with a crease between them; a short skin sheath with a cuticle ring carries the claw out
+	# of the toe tip (the claw used to start with a hard step); a soft web joins neighbouring toe bases; more sides all round.
+	var n := 5 if low else 12   # toe sides
+	var h := 4 if low else 6
+	var pn := 5 if low else 10   # palm and pad sides
+	var ph := 4 if low else 7
+	var palm := ell(Vector3(1.04, .58, 1.27) * w, Vector3(0, .59, .56) * w, pn, ph)
+	palm.append(ell(Vector3(.68, .76, .72) * w, Vector3(0, .79, 0) * w, pn, ph))
+	piece(foot, "Palm", palm.skinify(off, .05), "skin")
+	var pad := CreatureMaterials.phys("714137", .81, 0)
+	pad.metallic_specular = .22
+	var bases := []
+	for i in count:
+		var angle := (i - (count - 1) * .5) * spread
+		var toe: Node3D = maker._group(foot, "Digit%d" % i)
+		toe.position = Vector3(sin(angle) * .85, 0, 1.03) * w
+		toe.rotation.y = angle
+		bases.append(toe.position)
+		var length := reach * (1 - .18 * absf(angle))
+		var wear := .8 + float((seed + i * 7) % 13) / 26
+		var claw_len := w * (1.15 + .09 * wear)
+		# the same envelope as the two ellipsoids it replaces: half width .36 w, centre height .48 w, radius .39 w, ending where the old tip ended
+		var zt := length * .88 + .06   # in w: where the toe proper ends and the sheath begins (the sheath ends where the old tip ended)
+		var rows := [
+			[-.12, .3, .15, .8], [.12, .36, .1, .86], [.42, .39, .09, .87],     # base and knuckle swell
+			[length * .5, .36, .09, .85], [length * .78, .34, .12, .84], [zt, .31, .24, .86],
+			[zt + .14, .3, .27, .85], [zt + .24, .315, .25, .87],               # cuticle ring: a hair wider than the sheath, the claw grows from inside it
+			[zt + .42, .27, .3, .82]]
+		var scaled := []
+		for r in rows:
+			scaled.append([float(r[0]) * w, float(r[1]) * w, float(r[2]) * w, float(r[3]) * w])
+		if low:
+			scaled = [scaled[0], scaled[2], scaled[4], scaled[5], scaled[8]]
+		piece(toe, "FlexorAndSheath", toe_loft(scaled, n, 2.4).skinify(off, .05), "skin")
+		piece(toe, "Pad", ell(Vector3(.34, .18, .55) * w, Vector3(0, .18, length * .78) * w, 5 if low else 9, 4 if low else 6), pad)
+		var claw := spiral(claw_len, 1.58, w * .26, 5 if low else 11, 5 if low else 9, 3, wear)
+		claw.rotate_x(-.24).translate(0, w * .56, w * (zt + .12))
+		piece(toe, "Hook", claw, "bone")
+	# Soft web: skin between neighbouring toe bases, low and flat, so the toes grow out of the palm instead of standing on it.
+	if not low:
+		for i in count - 1:
+			var mid: Vector3 = (bases[i] + bases[i + 1]) * .5
+			var web := ell(Vector3(.34, .17, .36) * w, mid + Vector3(0, .26 * w, .3 * w), 7, 4)
+			piece(foot, "Web%d" % i, web.skinify(off, .05), "skin")
+
+func _grip_old(foot: Node3D, w: float, off: Vector3, count: int, spread: float, reach: float) -> void:
 	var n := 5 if low else 9
 	var h := 4 if low else 6
 	var palm := ell(Vector3(1.04, .58, 1.27) * w, Vector3(0, .59, .56) * w, n, h)

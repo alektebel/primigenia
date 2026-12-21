@@ -1,0 +1,27 @@
+{
+ "format": "primigenia.eval-looks/1",
+ "family": "legs",
+ "note": "Limb rules for running legs (zanca; the same rules read pata, leg_sprinter and pezuna with --types). Every range is a STARTING VALUE: set so that the plain faults of the old zanca (a stick leg, a twig foot) fail, then checked by eye on renders. The rules are a screen, not the judge: where a rule and a human disagree, the human wins and the rule is retuned (written in docs/briefs/feet-result.md). Ranges quoted from animals are from published body proportions and standing foot areas, not measured on scans.",
+ "creatures": {
+  "corredor": {"id": "starters/b_runner"},
+  "zanco": {"id": "zanco"}
+ },
+ "rules": [
+  {"id": "taper", "metric": "taper", "min": 3.2, "tier": "high",
+   "why": "thigh girth over cannon girth, as the eye sees it (shader included). A stick is under ~2.5 (old zanca 2.0-2.3). Ostrich ~5, greyhound ~4, gazelle ~4. Over the fit limit CreatureFit.HIP_BULGE_MAX the thigh cannot grow, so the cannon is what gets thin."},
+  {"id": "heel_share", "metric": "heel_share", "min": 0.2, "max": 0.5, "tier": "high",
+   "why": "height of the heel (hock) over the sole as a share of the whole leg in the rest stance. Cheetah ~.35, horse ~.4, ostrich ~.5; a plantigrade or twig foot has ~.05 (old zanca .03-.05)."},
+  {"id": "foot_area_over_S2", "metric": "contact_over_S2", "min": 0.04, "max": 0.18, "tier": "high",
+   "why": "pad contact area over S^2, S = cube root of the body volume per leg. Ostrich .14, emu .12, cheetah .074, greyhound .078, pronghorn .074, gazelle .058 (standing foot areas, mass at 1 kg/l). The twig foot touches the ground along lines (old zanca 0)."},
+  {"id": "toe_count", "metric": "toe_count", "min": 2, "max": 4, "tier": "high", "why": "forward toes of a runner: 2 (ostrich, hoofed), 3 (emu, rhea), 4 (cat, dog)."},
+  {"id": "toe_width", "metric": "toe_width_over_w", "min": 0.5, "tier": "high",
+   "why": "mean toe width (top-view area over length) over the leg width w. A spike is under ~.4 (old zanca .35-.39)."},
+  {"id": "toe_angle", "metric": "toe_angle_max_deg", "max": 25, "tier": "high",
+   "why": "forward toes within this angle of the heading, with the foot's toe-out added (running animals point their feet forward; old zanca 45)."},
+  {"id": "triangles_high", "metric": "triangles", "max": 2500, "tier": "high", "why": "budget per leg part, parts-exemplars.md"},
+  {"id": "triangles_low", "metric": "triangles", "max": 800, "tier": "low", "why": "budget per leg part, low tier"},
+  {"id": "contact_height_walk", "metric": "walk.contact_height_cm", "max": 1.0, "tier": "high", "why": "lowest foot vertex against the ground over a walk cycle, planted frames: within 1 cm above or below"},
+  {"id": "contact_height_run", "metric": "run.contact_height_cm", "max": 1.0, "tier": "high", "why": "the same at a run"},
+  {"id": "slip", "metric": "walk.slip_cm", "max": 2.0, "tier": "high", "why": "horizontal drift of a planted foot while it is planted (cm)"}
+ ]
+}

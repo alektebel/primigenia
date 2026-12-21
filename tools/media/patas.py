@@ -48,8 +48,9 @@ def run_job(job, tag, procs):
         p = subprocess.Popen(cmd, env=env, stdout=lf, stderr=subprocess.STDOUT, start_new_session=True)
         procs.append(p)
         rc = p.wait()
-    if rc != 0:
-        raise RuntimeError(f"{tag} failed ({rc})")
+    bad = "SCRIPT ERROR" in (FR / f"{tag}.log").read_text(errors="ignore")
+    if rc != 0 or bad:
+        raise RuntimeError(f"{tag} failed (rc {rc}, script error {bad}): see {FR / (tag + '.log')}")
 
 
 def have(d, n):

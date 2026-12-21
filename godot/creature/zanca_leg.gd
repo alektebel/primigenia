@@ -20,8 +20,8 @@ const RATITE_DEFAULT := 0
 ##   pronghorn 50 kg, ~40 cm2 -> .074   gazelle 25 kg, ~19 cm2 -> .058
 const AREA_K := [.12, .075, .062]
 ## Nominal contact area of each form at fit scale 1, in w^2 (measured by tools/eval/probe_legs.gd, rewritten there when the shapes change).
-const AREA_NOMINAL := [5.6, 4.9, 3.2]
-const FIT_CLAMP := Vector2(.8, 1.45)
+const AREA_NOMINAL := [5.0, 4.0, 2.0]
+const FIT_CLAMP := Vector2(.65, 1.45)
 const PAD_H := .1                  ## pad thickness under the toes, in w
 static var form_override := -1     ## tools: force a form for every zanca
 static var legacy := false         ## tools: the old twig foot and straight leg (the "before")
@@ -147,7 +147,7 @@ func lower_leg(lo: Node3D, w: float, a: float, b: float, rj: float, off: Vector3
 	# The heel: the calcaneus stands up and back from the hock; the Achilles tendon is a cord from the calf to it (same skin, it reads by form).
 	var hock := shin_axis(b, w, uh, uh)
 	var hr := shin_radius(uh, uh)
-	piece(lo, "Heel", ell(Vector3(.2, .48, .26) * w, hock + Vector3(0, .28 * w, -(hr.y + .02) * w), 7 if low else 10, 5 if low else 7).skinify(off, .05), "skin")
+	piece(lo, "Heel", ell(Vector3(.2, .48, .26) * w, hock + Vector3(0, .28 * w, -(hr.y + .02) * w), 6 if low else 10, 4 if low else 7).skinify(off, .05), "skin")
 	var ach := []
 	var ar := []
 	for k in [.3, .5, .7, .85, .96]:
@@ -157,7 +157,7 @@ func lower_leg(lo: Node3D, w: float, a: float, b: float, rj: float, off: Vector3
 		ar.append(.15 * w)
 	ach.append(hock + Vector3(0, .62 * w, -(hr.y + .0) * w))
 	ar.append(.14 * w)
-	piece(lo, "Achilles", axis_tube(ach, ar, ar, 5 if low else 7).skinify(off, .05), "skin")
+	piece(lo, "Achilles", axis_tube(ach, ar, ar, 4 if low else 7).skinify(off, .05), "skin")
 	if not low:   # scutes: a row of plates down the front of the cannon, the leg's tougher skin
 		var sc := CreatureGeo.new()
 		for i in 5:
@@ -170,8 +170,8 @@ func lower_leg(lo: Node3D, w: float, a: float, b: float, rj: float, off: Vector3
 # ---------------------------------------------------------------- feet
 
 func build_foot(ft: Node3D, w: float, off: Vector3, form: int, fit: float) -> void:
-	var n := 7 if low else 12
-	piece(ft, "Fetlock", ell(Vector3(.42, .45, .5) * w, Vector3(0, .62, .04) * w, 7 if low else 10, 5 if low else 7).skinify(off, .05), "skin")
+	var n := 6 if low else 12
+	piece(ft, "Fetlock", ell(Vector3(.42, .45, .5) * w, Vector3(0, .62, .04) * w, 6 if low else 10, 4 if low else 7).skinify(off, .05), "skin")
 	match form:
 		0:
 			_ratite(ft, w, off, fit, n)
@@ -200,21 +200,26 @@ func _ratite(ft: Node3D, w: float, off: Vector3, fit: float, n: int) -> void:
 		for r in rows:
 			scaled.append([float(r[0]) * L * w, float(r[1]) * W * w, float(r[2]) * w, float(r[3]) * w * (.8 + .2 * W)])
 		if low:
-			scaled = [scaled[0], scaled[1], scaled[3], scaled[5], scaled[6]]
+			scaled = [scaled[0], scaled[2], scaled[4], scaled[5], scaled[6]]
 		piece(d, "Toe", loft(scaled, n).skinify(off, .05), "skin")
 		# Broad pad under the toe, a little wider than it.
 		var prow := [[0.0, .5, 0.0, PAD_H * 2.2], [1.0, .62, 0.0, PAD_H * 2.2], [2.2, .56, 0.0, PAD_H * 2.2], [3.3, .42, 0.0, PAD_H * 2.0]]
 		var ps := []
 		for r in prow:
 			ps.append([float(r[0]) * L * w, float(r[1]) * W * w * .9, float(r[2]) * w, float(r[3]) * w])
-		piece(d, "Pad", loft(ps, 8 if low else 10, 3.2), "dark")
+		if low:
+			ps = [ps[0], ps[1], ps[3]]
+		piece(d, "Pad", loft(ps, 6 if low else 10, 3.2), "dark")
 		# A blunt, heavy nail: a broad cap grown over the toe tip, not a claw (the side toes' are smaller).
 		var nrows := [[2.95, .43, .13, .57], [3.3, .4, .11, .52], [3.7, .31, .09, .37], [3.95, .16, .08, .2]]
 		var ns := []
 		for r in nrows:
 			ns.append([float(r[0]) * L * w, float(r[1]) * W * w, float(r[2]) * w, float(r[3]) * w * (.8 + .2 * W)])
-		piece(d, "Nail", loft(ns, 8 if low else 10, 2.8), "dark")
-	piece(ft, "HeelPad", ell(Vector3(.5, .17, .55) * w * fit, Vector3(0, .17 * w, -.35 * w * fit), 8 if low else 10, 4 if low else 5), "dark")
+		if low:
+			ns = [ns[0], ns[1], ns[3]]
+		piece(d, "Nail", loft(ns, 6 if low else 10, 2.8), "dark")
+	if not low:
+		piece(ft, "HeelPad", ell(Vector3(.5, .17, .55) * w * fit, Vector3(0, .17 * w, -.35 * w * fit), 10, 5), "dark")
 
 func _paw(ft: Node3D, w: float, off: Vector3, fit: float, n: int) -> void:
 	# Four toes side by side, the middle pair longer; every toe has a pad and a short blunt claw; a big central pad behind them.
@@ -230,20 +235,21 @@ func _paw(ft: Node3D, w: float, off: Vector3, fit: float, n: int) -> void:
 		for r in rows:
 			scaled.append([float(r[0]) * L * w, float(r[1]) * (W / (.5 * fit)) * fit * w, float(r[2]) * w, float(r[3]) * w])
 		if low:
-			scaled = [scaled[0], scaled[2], scaled[3], scaled[4]]
+			scaled = [scaled[0], scaled[2], scaled[4]]
 		piece(d, "Toe", loft(scaled, n).skinify(off, .05), "skin")
 		var pr := [[0.0, .46 * W * 2.0, 0.0, PAD_H * 2.4], [.8, .54 * W * 2.0, 0.0, PAD_H * 2.4], [1.5, .42 * W * 2.0, 0.0, PAD_H * 2.2]]
 		var ps := []
 		for r in pr:
 			ps.append([float(r[0]) * L * w, float(r[1]) * w, float(r[2]) * w, float(r[3]) * w])
-		piece(d, "Pad", loft(ps, 8, 3.0), "dark")
-		var claw := ell(Vector3(.16, .15, .42) * w * fit, Vector3(0, .3 * w, 1.6 * L * w + .08 * w), 7, 4)
+		if not low:   # the low tier keeps the big shared pad only
+			piece(d, "Pad", loft(ps, 8, 3.0), "dark")
+		var claw := ell(Vector3(.16, .15, .42) * w * fit, Vector3(0, .3 * w, 1.6 * L * w + .08 * w), 5 if low else 7, 3 if low else 4)
 		for k in claw.pos.size():
 			claw.pos[k].y = maxf(claw.pos[k].y, .08 * w)
 		piece(d, "Claw", claw, "dark")
 	# The big central pad (metatarsal), three lobes in one.
 	var big := CreatureGeo.new()
-	big.append(ell(Vector3(1.0, .2, .62) * w * fit, Vector3(0, .2 * w, -.15 * w * fit), 10, 4))
+	big.append(ell(Vector3(1.0, .2, .62) * w * fit, Vector3(0, .2 * w, -.15 * w * fit), 8 if low else 10, 4))
 	big.append(ell(Vector3(.42, .2, .5) * w * fit, Vector3(-.7 * w * fit, .2 * w, -.35 * w * fit), 8, 4))
 	big.append(ell(Vector3(.42, .2, .5) * w * fit, Vector3(.7 * w * fit, .2 * w, -.35 * w * fit), 8, 4))
 	for k in big.pos.size():
@@ -261,13 +267,14 @@ func _hoof(ft: Node3D, w: float, off: Vector3, fit: float, n: int) -> void:
 		var ps := []
 		for r in past:
 			ps.append([float(r[0]) * k * w, float(r[1]) * k * w, float(r[2]) * w, float(r[3]) * w])
-		piece(d, "Pastern", loft(ps, n).skinify(off, .05), "skin")
+		piece(d, "Pastern", loft(ps, 6 if low else n).skinify(off, .05), "skin")
 		var wall := [[.5, .47, 0.0, .8], [1.0, .52, 0.0, .78], [1.5, .47, 0.0, .56], [1.95, .38, 0.0, .3], [2.25, .27, 0.0, .1]]
 		var wr := []
 		for r in wall:
 			wr.append([float(r[0]) * k * w, float(r[1]) * k * w, float(r[2]) * w, float(r[3]) * w])
-		piece(d, "HoofWall", loft(wr, n, 3.0), "dark")
-		piece(d, "Bulb", ell(Vector3(.4, .3, .35) * w * k, Vector3(0, .3 * w, .15 * w * k), 8, 5), "dark")
+		piece(d, "HoofWall", loft(wr, 8 if low else n, 3.0), "dark")
+		if not low:
+			piece(d, "Bulb", ell(Vector3(.4 * k, .3, .35 * k) * w, Vector3(0, .3 * w, .15 * w * k), 8, 5), "dark")
 		piece(ft, "Dewclaw" + ("L" if side < 0 else "R"), ell(Vector3(.11, .13, .22) * w, Vector3(side * .34 * w, .8 * w, -.42 * w), 6, 4), "dark")
 
 ## Longest reach of the foot ahead of the fetlock (frame +Z), from its built meshes: the chain keeps the toe tip off the ground with it.

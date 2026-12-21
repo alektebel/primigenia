@@ -45,6 +45,7 @@ func _run() -> void:
 	size = Vector2i(int(job.size[0]), int(job.size[1]))
 	GAIT_FROUDE = float(job.get("froude", .22))
 	ZancaLeg.legacy = bool(job.get("legacy", false))
+	Exemplars.GRIP_OLD = bool(job.get("pata_old", false))
 	ZancaLeg.form_override = int(job.get("form", -1))
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	DirAccess.make_dir_recursive_absolute(job.out)
@@ -86,11 +87,9 @@ func _build() -> void:
 				break
 		if not done:   # no mouth part at all (the slug): the skull is added at the head end
 			g.parts.append({"type": "fauces", "t": 1.0, "ang": 0.0, "size": float(job.get("swap_size", .5))})
-		Fauces.look_override = swap
 	c = Creature.new()
 	stage.world_root.add_child(c)
 	c.load_genome(g)
-	Fauces.look_override = ""
 	if c.has_method("pose_legs_rest"):
 		c.pose_legs_rest()
 
@@ -101,6 +100,22 @@ func _low(target: Vector3, yaw: float, pitch: float, dist: float, fov := 30.0) -
 	var d := dist * maxf(1.0, .9 / aspect)
 	var cp := cos(pitch)
 	stage.camera.look_at_from_position(Vector3(target.x + sin(yaw) * cp * d, target.y + sin(pitch) * d, target.z + cos(yaw) * cp * d), target)
+
+## Centre and radius of the first right-hand foot's meshes in world space.
+func _foot_box() -> Array:
+	var lo := Vector3(INF, INF, INF)
+	var hi := -lo
+	for l in c.legs:
+		if l.side > 0:
+			for mi in l.foot.find_children("*", "MeshInstance3D", true, false):
+				if mi.mesh == null:
+					continue
+				var box: AABB = mi.global_transform * mi.mesh.get_aabb()
+				for k in 8:
+					lo = lo.min(box.get_endpoint(k))
+					hi = hi.max(box.get_endpoint(k))
+			break
+	return [(lo + hi) * .5, (hi - lo).length() * .5]
 
 func _leg_len() -> float:
 	var l := 0.0
@@ -260,7 +275,7 @@ func _walk(cam: String) -> void:
 				stage.orbit(Vector3(pos.x, maxf(height * .45, .15), pos.z), PI * .5, .1, dist, 30.0)
 			else:   # a low camera on the feet, from the side or from in front, riding with the body
 				var fl := _leg_len()
-				_low(Vector3(pos.x, fl * .2, pos.z), PI * .5 if cam == "side" else 0.0, .03, fl * (1.5 if cam == "side" else 1.8), 30.0)
+				_low(Vector3(pos.x, fl * .2, pos.z), PI * .5 if cam == "side" else 0.0, .03, fl * (1.9 if cam == "side" else 2.1), 30.0)
 			await _save("%04d" % f)
 
 ## Light stripes across the ground, so a walk in a plain field reads as moving.
@@ -289,16 +304,28 @@ func _stills() -> void:
 		stage.orbit(fr.mid, body[name][0], body[name][1], fr.dist * .8, fr.fov)
 		await _save(name)
 	var fl := _leg_len()
-	var feet := Vector3(fr.mid.x, fl * .2, fr.mid.z)
-	for l in c.legs:   # the feet of the nearest side: aim at the mean sole point
-		if l.side > 0:
-			feet = c.global_transform * (l.hip_local() + l.rest_foot * 1.0)
-			feet.y = fl * .17
-			break
-	_low(feet, PI * .25, .12, fl * 1.1, 30.0)
+	var fb := _foot_box()
+	var feet: Vector3 = fb[0]
+	var fr_: float = fb[1] * 2.4   # camera distance for the foot views
+	_low(feet, PI * .25, .12, fr_, 30.0)
 	await _save("low34")
-	_low(feet, PI * .5, -.02, fl * 1.1, 30.0)
+	_low(feet, PI * .5, -.02, fr_, 30.0)
 	await _save("foot_side")
+	_low(feet, 0.0, .03, fr_, 30.0)
+	await _save("foot_front")
+	_low(feet, PI * .25, 1.25, fr_, 30.0)
+	await _save("foot_top")
+	var grounds := []
+	for n in stage.world_root.get_children():
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh is PlaneMesh:
+			grounds.append(n)
+			n.visible = false
+	_low(feet, PI * .3, -.75, fr_, 30.0)
+	await _save("under")
+	for n in grounds:
+		n.visible = true
+	stage.orbit(fr.mid, PI * .3, .2, fr.dist * 2.4, 30.0)
+	await _save("game")
 	var lg = null
 	for l in c.legs:
 		if l.side > 0:
@@ -309,21 +336,6 @@ func _stills() -> void:
 	await _save("leg_side")
 	stage.orbit(mid, PI * .5 + .5, .1, fl * 1.5, 30.0)
 	await _save("leg_34")
-	_low(feet, 0.0, .03, fl * 1.5, 30.0)
-	await _save("foot_front")
-	_low(feet, PI * .25, 1.25, fl * .9, 30.0)
-	await _save("foot_top")
-	var grounds := []
-	for n in stage.world_root.get_children():
-		if n is MeshInstance3D and (n as MeshInstance3D).mesh is PlaneMesh:
-			grounds.append(n)
-			n.visible = false
-	_low(Vector3(feet.x, .0, feet.z), PI * .3, -.75, fl * 1.0, 30.0)
-	await _save("under")
-	for n in grounds:
-		n.visible = true
-	stage.orbit(fr.mid, PI * .3, .2, fr.dist * 2.4, 30.0)
-	await _save("game")
 	# The leg alone, straight under the hip like at mid-stance: nothing else in the way.
 	for mi in c.find_children("*", "MeshInstance3D", true, false):
 		var keep := false

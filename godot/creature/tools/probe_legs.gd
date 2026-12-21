@@ -1,6 +1,7 @@
 extends SceneTree
 ## Leg and foot probe (feet-result.md, rules in tools/eval/looks/legs.json, run by tools/eval/eval_legs.py). Headless, no rendering.
 ##   godot --headless --path godot --script res://creature/tools/probe_legs.gd -- <out.json> <ids,comma,separated> <legacy 0|1> <form -1|0|1|2> [leg types, default zanca] [walk 0|1] [slope 0|1]
+## [quality: low] as 8th argument builds the low tier.
 ## Per leg (the first of each type per creature): static measures from the built meshes at rest, then (walk=1) a walk of the locomotion
 ## controller with the foot's lowest vertex against the ground and the planted foot's drift.
 const ZancaLeg := preload("res://creature/zanca_leg.gd")
@@ -241,10 +242,15 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out_path := a[0]
 	ZancaLeg.legacy = a[2] == "1"
+	preload("res://creature/exemplars.gd").GRIP_OLD = OS.get_environment("PATA_OLD") == "1"   # the grip foot before the toe-edge polish
 	ZancaLeg.form_override = int(a[3])
 	var types: Array = (a[4] if a.size() > 4 else "zanca").split(",")
 	var do_walk: bool = a.size() > 5 and a[5] == "1"
 	var slope: bool = a.size() > 6 and a[6] == "1"
+	if a.size() > 7 and a[7] == "low":   # the low tier: the Game autoload's settings.quality = low, as Exemplars.low_detail reads it
+		var gn := root.get_node_or_null("Game")
+		if gn != null:
+			gn.settings["quality"] = "low"
 	var rows := []
 	for id in a[1].split(","):
 		var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/%s.json" % id))
