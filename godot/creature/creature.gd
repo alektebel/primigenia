@@ -62,6 +62,10 @@ var stats: Dictionary = {}
 var plan_kind := "bilateral"
 var radial: CreatureRadial = null
 var _attachments := {}
+var _body_geo: CreatureGeo           ## kept so a welded mouth can append its strip to the body mesh
+var _body_bones := PackedInt32Array()
+var _body_weights := PackedFloat32Array()
+var _weld_part := -1                 ## index of the mouth part welded into the head, or -1
 
 
 func _init(dir := CreatureParts.DEFAULT_ASSET_DIR) -> void:
@@ -144,6 +148,8 @@ func build(g: Dictionary) -> void:
 			var sym := acos(clampf(cos(float(j) / RN * 6.28318), -1.0, 1.0))
 			body_geo.uv[i * RN + j] = Vector2(arc, sym * rad[i])
 			body_geo.uv2[i * RN + j] = Vector2(rad[i], float(i) / (NS - 1))
+	_body_geo = body_geo
+	_weld_part = _weldable_mouth()
 	var has_leg := false
 	for p in genome["parts"]:
 		if maker.is_leg(p["type"]):
@@ -173,6 +179,7 @@ func build(g: Dictionary) -> void:
 
 
 func _clear() -> void:
+	_cap_hidden = false
 	plan_kind = "bilateral"
 	radial = null
 	for c in get_children():
@@ -365,6 +372,8 @@ func _build_skeleton(body_geo: CreatureGeo) -> void:
 		for j in RN:
 			bones.append_array([k, k + 1, 0, 0])
 			weights.append_array([1.0 - f, f, 0.0, 0.0])
+	_body_bones = bones
+	_body_weights = weights
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, body_geo.to_arrays(bones, weights), [], {}, CreatureGeo.SURFACE_FLAGS)
 	body_mesh = MeshInstance3D.new()
@@ -419,6 +428,16 @@ func _centered(p: Dictionary) -> bool:
 	return not maker.is_leg(p["type"]) and abs(sin(float(p["ang"]))) < .14
 
 
+## Instances of one part type on this creature (each non-centred part is built on both sides, `sides` = 2; radial bodies pass their
+## fold). Many copies of a part (a porcupine's quills) are built at the low-detail level, so the whole animal stays light.
+func _crowd(plist: Array, type: String, copies: int) -> int:
+	var n := 0
+	for q in plist:
+		if q["type"] == type:
+			n += 1 if _centered(q) or int(q.get("single", 0)) != 0 else copies
+	return n
+
+
 func _build_parts() -> void:
 	var nodes: Array = genome["nodes"]
 	var max_r := 0.0
@@ -438,8 +457,6 @@ func _build_parts() -> void:
 				_make_leg(pi, p, sg, A)
 				continue
 			var ctx := {"head": float(nodes[-1]["r"]), "body": max_r, "height": o.y + ground_offset, "mouthHeight": float(nodes[-1]["y"]) + ground_offset}
-			var g := maker.make(p, o, mount_radius(p["t"]), ctx)
-			g.name = "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]
 			var sink := 0.0 if String(p["type"]).begins_with("tail_") else .015
 			var rot := float(p.get("rot", 0.0))
 			var tilt := float(p.get("tilt", 0.0))
@@ -454,11 +471,323 @@ func _build_parts() -> void:
 				if tilt != 0.0:
 					q = q * Quaternion(X0, tilt)
 				xf.basis = Basis(q) * Basis.from_scale(Vector3(sg, 1, 1))
+			var pp := p
+			if p["type"] in ["romo", "jaw_nipper"] and float(p["t"]) >= .95 and _centered(p) and CreatureJoints.level > 0 and CreatureParts.Exemplars.HEAD_JOIN and _weld_part < 0:
+				pp = p.duplicate()
+				_hide_head_cap()
+				pp["_join"] = _head_join(xf)
+			# Head parts keep their drawn height inside a share of the head (part_proportions.gd). Look only: `parts` below keeps the gene's size.
+			var fitted: float = preload("res://creature/part_proportions.gd").clamp_size(str(p["type"]), float(p.get("size", 1.0)))
+			if not is_equal_approx(fitted, float(p.get("size", 1.0))):
+				if pp == p:
+					pp = p.duplicate()
+				pp["size"] = fitted
+			maker.crowd = _crowd(plist, p["type"], 2)
+			var g := maker.make(pp, o, mount_radius(p["t"]), ctx)
+			maker.crowd = 1
+			g.name = "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]
 			g.transform = xf
+			if pi == _weld_part:
+				_weld_mouth(g, xf, bone_for_t(p["t"]))
+			if p.type == "ojo" and CreatureJoints.level > 0:
+				var gaze := g.get_node("eye/Gaze") as Node3D
+				var ahead: Vector3 = xf.basis.inverse() * A.t
+				gaze.quaternion = Quaternion(Vector3.BACK, (Vector3.BACK + ahead * .48).normalized())
+				g.get_node("eye/Lids").quaternion = gaze.quaternion
+			if (p.type in ["ojo", "cuerno", "pua", "tail_spike", "placa", "cresta", "romo", "jaw_nipper", "tail_hammer"] or (p.type == "fauces" and CreatureParts.Exemplars.NEW_MOUTH)) and CreatureJoints.level > 0:
+				_project_skin(g, Transform3D.IDENTITY)
 			var bone := _attach(g, p["t"])
 			parts.append({"index": pi, "type": p["type"], "category": m.get("category", ""), "side": sg, "node": g,
 				"t": float(p["t"]), "ang": float(p["ang"]), "size": float(p.get("size", 1.0)), "bone": bone,
 				"mount": mount if mount != "" else "radial", "mount_radius": mount_radius(p["t"]), "hooks": _hooks(g)})
+
+
+## The head's last real ring (every vertex, position and normal) in the frame of a head-end part, for a skin dome that starts exactly
+## on it (romo, jaw_nipper: Exemplars.head_dome). Look-only.
+func _head_join(xf: Transform3D) -> Dictionary:
+	var last := NC + NSP - 1
+	var inv := xf.affine_inverse()
+	var ring := PackedVector3Array()
+	var nrm := PackedVector3Array()
+	for j in RN:
+		ring.append(inv * _body_geo.pos[last * RN + j])
+		nrm.append((inv.basis * _body_geo.nrm[last * RN + j]).normalized())
+	if OS.get_environment("DOME_DEBUG") != "":
+		for q in range(last - 5, last + NC + 1):
+			var cc := Vector3.ZERO
+			for j in RN:
+				cc += _body_geo.pos[q * RN + j]
+			cc /= RN
+			print("RING ", q, " centre ", cc, " radius ", _body_geo.pos[q * RN].distance_to(cc))
+	# How fast the head's radius was changing going into the join (metres per metre), so the dome leaves it with the same slope.
+	var r1 := 0.0
+	var r0 := 0.0
+	var c1 := Vector3.ZERO
+	var c0 := Vector3.ZERO
+	for j in RN:
+		c1 += _body_geo.pos[last * RN + j]
+		c0 += _body_geo.pos[(last - 1) * RN + j]
+	c1 /= RN
+	c0 /= RN
+	for j in RN:
+		r1 += _body_geo.pos[last * RN + j].distance_to(c1)
+		r0 += _body_geo.pos[(last - 1) * RN + j].distance_to(c0)
+	var prev := PackedVector3Array()
+	for j in RN:
+		prev.append(inv * _body_geo.pos[(last - 1) * RN + j])
+	return {"ring": ring, "nrm": nrm, "prev": prev, "slope": clampf((r1 - r0) / RN / maxf(c1.distance_to(c0), 1e-4), -1.0, 1.0)}
+
+
+## A head-end skin dome (_head_join) replaces the head's rounded end: collapse the cap rings into the head's last ring so the old cap cannot
+## poke through the dome where the spine bends. Look-only, once.
+var _cap_hidden := false
+
+func _hide_head_cap() -> void:
+	if _cap_hidden:
+		return
+	_cap_hidden = true
+	var geo := _body_geo
+	var last := NC + NSP - 1
+	var centre := Vector3.ZERO
+	for j in RN:
+		centre += geo.pos[last * RN + j]
+	centre /= RN
+	for m in range(1, NC + 1):
+		var k := 1.0 - float(m) / NC
+		for j in RN:
+			geo.pos[(last + m) * RN + j] = centre + (geo.pos[last * RN + j] - centre) * k * .9
+	# Re-shade the last rings from the surface itself (backward differences along the spine): the head's own normals deviate from it by a few
+	# degrees, which would show as a line where the dome continues them.
+	for m in range(0, 3):
+		var i := last - m
+		var w := 1.0 - float(m) / 3.0
+		for j in RN:
+			var along: Vector3 = geo.pos[i * RN + j] - geo.pos[(i - 1) * RN + j]
+			var around: Vector3 = geo.pos[i * RN + (j + 1) % RN] - geo.pos[i * RN + (j + RN - 1) % RN]
+			var n := around.cross(along).normalized()
+			if n.dot(geo.nrm[i * RN + j]) < 0.0:
+				n = -n
+			geo.nrm[i * RN + j] = geo.nrm[i * RN + j].lerp(n, w).normalized()
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, geo.to_arrays(_body_bones, _body_weights), [], {}, CreatureGeo.SURFACE_FLAGS)
+	body_mesh.mesh = mesh
+
+
+## The mouth part (index) that is welded into the head: new mouths only, one centred at the head tip.
+func _weldable_mouth() -> int:
+	if not (CreatureParts.Exemplars.NEW_MOUTH and CreatureParts.Exemplars.WELD and CreatureJoints.level > 0):
+		return -1
+	var plist: Array = genome["parts"]
+	for pi in plist.size():
+		var p: Dictionary = plist[pi]
+		if p["type"] == "fauces" and float(p["t"]) >= .95 and _centered(p):
+			return pi
+	return -1
+
+
+## A point of body ring i at fractional vertex index f (wrapping), with every per-vertex attribute.
+func _ring_sample(i: int, f: float) -> Dictionary:
+	var geo := _body_geo
+	var j0 := int(floorf(f)) % RN
+	var j1 := (j0 + 1) % RN
+	var k: float = f - floorf(f)
+	var a := i * RN + j0
+	var b := i * RN + j1
+	var sk := Vector4(geo.skin[a * 4], geo.skin[a * 4 + 1], geo.skin[a * 4 + 2], geo.skin[a * 4 + 3]).lerp(
+		Vector4(geo.skin[b * 4], geo.skin[b * 4 + 1], geo.skin[b * 4 + 2], geo.skin[b * 4 + 3]), k)
+	return {"pos": geo.pos[a].lerp(geo.pos[b], k), "nrm": geo.nrm[a].lerp(geo.nrm[b], k).normalized(),
+		"uv": geo.uv[a].lerp(geo.uv[b], k), "uv2": geo.uv2[a].lerp(geo.uv2[b], k), "skin": sk}
+
+
+## Looks the muzzle's top-arc section up at a fractional station and a signed angle psi (linear along the ring).
+func _muzzle_point(stations: Array, psi: PackedFloat32Array, full: Transform3D, kf: float, ps: float) -> Vector3:
+	var k0 := clampi(int(floorf(kf)), 0, stations.size() - 1)
+	var k1 := mini(k0 + 1, stations.size() - 1)
+	var kk := kf - float(k0)
+	var e := 0
+	while e < psi.size() - 2 and psi[e + 1] < ps:
+		e += 1
+	var u := clampf((ps - psi[e]) / maxf(psi[e + 1] - psi[e], 1e-5), 0.0, 1.0)
+	var r0: PackedVector3Array = stations[k0]
+	var r1: PackedVector3Array = stations[k1]
+	var a := r0[e].lerp(r0[e + 1], u)
+	var b := r1[e].lerp(r1[e + 1], u)
+	return full * a.lerp(b, kk)
+
+
+## Welds the mouth's outer skin into the head: the body's own end-cap rings (and the rings appended after them) are
+## morphed, over the cap, into the skull-derived muzzle sections, so the muzzle is the head's own surface: same
+## vertices, bone weights, pattern coordinates and (at the join ring) normals. The morph weight starts with zero
+## slope, so the surface leaves the last real ring exactly as the head does. Columns below the lip line stay the
+## head's own dome (the chin and cheek), which the lip margin peels away from.
+func _weld_mouth(g: Node3D, xf: Transform3D, attach_bone: int) -> void:
+	var spec: Dictionary = g.get_meta("weld", {})
+	if spec.is_empty():
+		return
+	var geo := _body_geo
+	var last := NC + NSP - 1
+	# The muzzle sits inside the older-mouth wrapper node ("inner"): compose the transforms up to the part root.
+	var mz := g.find_child("Muzzle", true, false) as Node3D
+	var local := mz.transform
+	var par := mz.get_parent() as Node3D
+	while par != null and par != g:
+		local = par.transform * local
+		par = par.get_parent() as Node3D
+	var full: Transform3D = xf * local
+	if OS.get_environment("WELD_DEBUG") != "":
+		print("WELD xf ", xf, " muzzle ", spec["xf"], " rest ", rest[last], " sx basis.x ", full.basis.x, " s ", frames[last]["s"], " psi ", spec["psi"])
+		var sk := (spec["rings"] as Array)[(spec["rings"] as Array).size() - 1] as PackedVector3Array
+		print("WELD last station local ", sk)
+	var stations: Array = spec["rings"]
+	var psi: PackedFloat32Array = spec["psi"]
+	var steps := stations.size() - 1
+	var fr: Dictionary = frames[last]
+	var sx := 1.0 if (full.basis.x as Vector3).dot(fr["s"]) >= 0.0 else -1.0
+	var half := int(OS.get_environment("WELD_COLS")) if OS.get_environment("WELD_COLS") != "" else 6
+	var theta_e := float(half) / RN * TAU
+	var psi_max := maxf(absf(psi[0]), absf(psi[psi.size() - 1]))
+	var cols := PackedInt32Array()
+	for j in range(RN - half, RN):
+		cols.append(j)
+	for j in range(0, half + 1):
+		cols.append(j)
+	var nc := cols.size()
+	var th := PackedFloat32Array()
+	var ps := PackedFloat32Array()
+	for j in cols:
+		var t := float(j) / RN * TAU
+		t = t - TAU if t > PI + .001 else t
+		th.append(t)
+		ps.append(-sx * t / theta_e * psi_max)
+	var kb := maxf(1.0, round(float(steps) * .4))
+	var cap_rings := NC
+	var apex := last + cap_rings
+	var original: PackedVector3Array = geo.pos.duplicate()
+	var arc := (geo.uv[last * RN] as Vector2).x
+	var arc_m := PackedFloat32Array([arc])
+	var ring_pts: Array = []
+	# 1. Morph the cap rings.
+	var prev_mean := Vector3.ZERO
+	for m in range(0, cap_rings + 1):
+		var i := last + m
+		var w := smoothstep(0.0, 1.0, float(m) / cap_rings)
+		var kf := kb * float(m) / cap_rings
+		var pts := PackedVector3Array()
+		for c in nc:
+			var j := cols[c]
+			var P := _muzzle_point(stations, psi, full, kf, ps[c])
+			var q: Vector3 = original[i * RN + j].lerp(P, w)
+			pts.append(q)
+			if m > 0:
+				geo.pos[i * RN + j] = q
+		ring_pts.append(pts)
+	# 2. Rings appended after the cap, one per remaining muzzle station.
+	var base := geo.pos.size()
+	var extra := int(steps - kb)
+	for e in extra:
+		var kf := kb + float(e + 1)
+		var pts := PackedVector3Array()
+		for c in nc:
+			pts.append(_muzzle_point(stations, psi, full, kf, ps[c]))
+		ring_pts.append(pts)
+	# Pattern coordinates, bone weights and attributes for the moved and the new vertices.
+	var theta_span := 2.0 * theta_e
+	var total_rings := ring_pts.size()
+	var path := 0.0
+	for m in total_rings:
+		var pts: PackedVector3Array = ring_pts[m]
+		var mean := Vector3.ZERO
+		for q in pts:
+			mean += q
+		mean /= nc
+		if m > 0:
+			path += mean.distance_to(prev_mean)
+		if OS.get_environment("WELD_DEBUG") != "":
+			print("WELD ring ", m, " top ", pts[nc / 2], " edge0 ", pts[0], " edge1 ", pts[nc - 1])
+		var ring_len := 0.0
+		for c in nc - 1:
+			ring_len += pts[c].distance_to(pts[c + 1])
+		var r_eff := lerpf(rad[last], ring_len / theta_span, smoothstep(0.0, 1.0, float(m) / 2.0))
+		var uv_arc: float = arc + path
+		for c in nc:
+			var j := cols[c]
+			var uvv := Vector2(uv_arc, absf(th[c]) * r_eff)
+			var uv2v := Vector2(r_eff, minf(1.0, float(last + m) / (NS - 1)))
+			var vi: int
+			if m <= cap_rings:
+				vi = (last + m) * RN + j
+				if m > 0:
+					geo.uv[vi] = uvv
+					geo.uv2[vi] = uv2v
+					geo.skin[vi * 4] = pts[c].x
+					geo.skin[vi * 4 + 1] = pts[c].y
+					geo.skin[vi * 4 + 2] = pts[c].z
+			else:
+				vi = geo.pos.size()
+				geo.pos.append(pts[c])
+				geo.nrm.append(Vector3.UP)
+				geo.uv.append(uvv)
+				geo.uv2.append(uv2v)
+				geo.skin.append_array([pts[c].x, pts[c].y, pts[c].z, cos(th[c])])
+				_body_bones.append_array([_body_bones[(NS - 1) * RN * 4], _body_bones[(NS - 1) * RN * 4 + 1], attach_bone, 0])
+				_body_weights.append_array([0.0, 1.0, 0.0, 0.0])
+		prev_mean = mean
+	# Faces of the appended rings (same winding as the body tube).
+	for e in extra:
+		for c in nc - 1:
+			var a0: int = (apex * RN + cols[c]) if e == 0 else base + (e - 1) * nc + c
+			var b0: int = (apex * RN + cols[c + 1]) if e == 0 else base + (e - 1) * nc + c + 1
+			var c0 := base + e * nc + c
+			var d0 := c0 + 1
+			geo.idx.append_array([a0, c0, b0, b0, c0, d0])
+	# Normals: the join ring keeps the head's own; the others follow the new surface, fading in over two rings.
+	var touched := {}
+	for m in range(1, cap_rings + 1):
+		for c in nc:
+			touched[(last + m) * RN + cols[c]] = m
+		touched[(last + m) * RN + (cols[0] + RN - 1) % RN] = m
+		touched[(last + m) * RN + (cols[nc - 1] + 1) % RN] = m
+	for e in extra:
+		for c in nc:
+			touched[base + e * nc + c] = cap_rings + 1 + e
+	var acc := {}
+	for q in range(0, geo.idx.size(), 3):
+		var ia := geo.idx[q]
+		var ib := geo.idx[q + 1]
+		var ic := geo.idx[q + 2]
+		if not (touched.has(ia) or touched.has(ib) or touched.has(ic)):
+			continue
+		var fn := (geo.pos[ic] - geo.pos[ib]).cross(geo.pos[ia] - geo.pos[ib])
+		for v in [ia, ib, ic]:
+			acc[v] = (acc[v] if acc.has(v) else Vector3.ZERO) + fn
+	for v in touched:
+		var gn: Vector3 = (acc[v] as Vector3).normalized() if acc.has(v) and (acc[v] as Vector3).length_squared() > 1e-14 else (geo.nrm[v] if v < base else Vector3.UP)
+		var mm: int = touched[v]
+		var old: Vector3 = geo.nrm[v] if v < base else gn
+		geo.nrm[v] = old.lerp(gn, smoothstep(0.0, 1.0, float(mm) / 2.0)).normalized()
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, geo.to_arrays(_body_bones, _body_weights), [], {}, CreatureGeo.SURFACE_FLAGS)
+	body_mesh.mesh = mesh
+
+
+## Sample the same rest-space pattern and countershading as the body at the socket.
+func _project_skin(node: Node3D, parent_xf: Transform3D) -> void:
+	var xf := parent_xf * node.transform
+	if node is MeshInstance3D and node.material_override == materials.skin:
+		var geo: CreatureGeo = node.get_meta("geo")
+		geo.skin.resize(geo.pos.size() * 4)
+		for i in geo.pos.size():
+			var point := xf * geo.pos[i]
+			var coords := _part_coords(point, xf.basis * geo.nrm[i]) if node.get_meta("smooth_skin", false) else _body_coords(point)
+			geo.skin[i * 4] = point.x
+			geo.skin[i * 4 + 1] = point.y
+			geo.skin[i * 4 + 2] = point.z
+			geo.skin[i * 4 + 3] = coords.dd
+			geo.uv.append(coords.uv)
+			geo.uv2.append(coords.uv2)
+		node.material_override = materials.skin_body
+	for child in node.get_children():
+		_project_skin(child, xf)
 
 
 func _hooks(g: Node3D) -> Dictionary:
@@ -508,6 +837,7 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	var mode := float(bio["limbs"][pi]["mode"]) if bio.get("limbs", {}).has(pi) else 1.0
 	var segs := maker.make_leg(p["type"], pose, A["p"], a, b, inward_local if CreatureJoints.level > 0 else Vector3.ZERO, mode, clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0), _torso_radius_at(A) if radial == null else 0.0, CreatureParts.root_colour_gap(genome["skin"], clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0)))   # `today` = the old straight-up root
 	if CreatureJoints.level > 0 and radial == null and segs["ridge"]:
+		segs["grip"] = p.type in ["pata", "leg_sprinter"]
 		_add_haunch(A, float(segs["hip_r"]), segs, kd)
 	var leg := CreatureLegChain.new()
 	leg.upper_mat = _limb_skin(segs["up"], 1, a, mode)
@@ -555,6 +885,8 @@ func _add_haunch(A: Dictionary, r: float, segs: Dictionary, leg_dir: Vector3) ->
 	var t: Vector3 = A["t"]
 	var g := CreatureParts.haunch_ridge(r, t, n, up, _torso_radius_at(A))
 	var hip_pos: Vector3 = A["p"]
+	if segs.get("grip", false):
+		g = CreatureParts.Exemplars.resample(g, 7 if CreatureParts.Exemplars.low_detail() else 10, 7 if CreatureParts.Exemplars.low_detail() else 14)
 	var n_v := g.pos.size()
 	g.skin.resize(n_v * 4)
 	for i in n_v:
@@ -599,6 +931,54 @@ func _body_coords(p: Vector3) -> Dictionary:
 	for i in range(1, bi + 1):
 		arc += rest[i].distance_to(rest[i - 1])
 	return {"dd": dd, "uv": Vector2(arc, acos(dd) * rad[bi]), "uv2": Vector2(rad[bi], float(bi) / (NS - 1))}
+
+
+## Pattern coordinates for a part that runs on past the head (a muzzle). Continuous along the spine (no jump between
+## nearest rings), the arc keeps growing ahead of the last ring, and the countershading follows the surface normal
+## (as on the body tube) instead of the offset from the axis, which flips on a muzzle that lies along it.
+func _part_coords(p: Vector3, n: Vector3) -> Dictionary:
+	var last := NC + NSP - 1
+	var best := 1e18
+	var bi := NC
+	var bk := 0.0
+	for i in range(NC, last):
+		var a: Vector3 = rest[i]
+		var ab: Vector3 = rest[i + 1] - a
+		var l2 := ab.length_squared()
+		var k := clampf((p - a).dot(ab) / l2, 0.0, 1.0) if l2 > 1e-12 else 0.0
+		var d := p.distance_squared_to(a + ab * k)
+		if d < best:
+			best = d
+			bi = i
+			bk = k
+	var arc_last := 0.0
+	var arc_i := 0.0
+	for i in range(1, last + 1):
+		arc_last += (rest[i] as Vector3).distance_to(rest[i - 1])
+		if i == bi:
+			arc_i = arc_last
+	var arc: float
+	var r: float
+	var tail: Vector3 = frames[last]["t"]
+	var ahead: float = (p - (rest[last] as Vector3)).dot(tail)
+	if bi == last - 1 and bk >= 1.0 and ahead > 0.0:
+		arc = arc_last + ahead
+		r = rad[last]
+	else:
+		arc = arc_i + bk * (rest[bi] as Vector3).distance_to(rest[bi + 1])
+		r = lerpf(rad[bi], rad[bi + 1], bk)
+	var fr: Dictionary = frames[bi + 1 if bk > .5 else bi]
+	var angle := acos(clampf(n.normalized().dot(fr["u"]), -1.0, 1.0))
+	# Where the point is well off the axis, the angle round the ring is better read from its position (a flat top
+	# has one normal but many positions, which would stretch the pattern into a band).
+	var axis_pt: Vector3 = (rest[bi] as Vector3).lerp(rest[bi + 1], clampf(bk, 0.0, 1.0)) if arc != arc_last + ahead else rest[last]
+	var off: Vector3 = p - axis_pt
+	off -= (fr["t"] as Vector3) * off.dot(fr["t"])
+	var w := smoothstep(.3 * r, .8 * r, off.length())
+	var angle_pos := atan2(absf(off.dot(fr["s"])), off.dot(fr["u"]))
+	angle = lerpf(angle, angle_pos, w)
+	var dd := cos(angle)
+	return {"dd": dd, "uv": Vector2(arc, angle * r), "uv2": Vector2(r, float(bi) / (NS - 1))}
 
 
 ## Gives the skin meshes of one limb segment their own copy of the skin material (the flex uniform is per segment).

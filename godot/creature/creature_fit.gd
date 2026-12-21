@@ -165,7 +165,7 @@ static func measure(c: Creature) -> Dictionary:
 		var skin_meshes := []
 		var tooth_meshes := []
 		for mi in meshes:
-			if mi.material_override == mats.tooth:
+			if mi.material_override == mats.tooth or mi.has_meta("tooth"):
 				tooth_meshes.append(mi)
 			elif mi.material_override == mats.skin or mi.material_override == mats.skin_body:
 				skin_meshes.append(mi)
