@@ -7,6 +7,11 @@ uniform vec3 cB : source_color = vec3(0.267);
 uniform vec3 cC : source_color = vec3(0.8);
 uniform float uPat = 1.0;
 uniform float uWet = 0.3;
+// Regional colour of one creature (colour_zones.gd); alpha 0 (every other creature) leaves the colour exactly as it was.
+uniform vec4 zone_saddle : source_color = vec4(0.0);
+uniform vec4 zone_face : source_color = vec4(0.0);
+uniform vec4 zone_z = vec4(0.0);    // saddle z0, z1, chest z0, z1 (body rest space)
+uniform float zone_face_z = 100.0;
 global uniform float moon_k;      // 0 day .. 1 night, set by day_night.gd (skin v1: moonlight response)
 uniform float uScale = 7.0;
 uniform float clearcoat_amount = 0.24;
@@ -168,6 +173,16 @@ void fragment() {
 		sk *= 1.0 - 0.18 * cs * smoothstep(0.2, 1.0, dd) + 0.08 * cs * (1.0 - smoothstep(-0.8, 0.0, dd));
 		sk *= 0.9 + 0.2 * smoothstep(0.3, 1.1, nn);
 		sk = mix(sk, cB, mk * 0.92 * pc);
+		if (leg_part < 0.5 && zone_saddle.a + zone_face.a > 0.0) {
+			float zn = 0.12 * (nn - 0.75);   // a ragged edge, not a painted line
+			float face = smoothstep(zone_face_z - 0.025, zone_face_z + 0.025, rp.z + zn * 0.2) * (1.0 - smoothstep(0.55, 0.9, dd + zn));
+			float chest = smoothstep(zone_z.z - 0.06, zone_z.z + 0.06, rp.z) * (1.0 - smoothstep(zone_z.w - 0.06, zone_z.w + 0.06, rp.z))
+				* (1.0 - smoothstep(-0.55, 0.05, dd + zn));
+			float saddle = smoothstep(zone_z.x - 0.06, zone_z.x + 0.06, rp.z + zn * 0.4) * (1.0 - smoothstep(zone_z.y - 0.06, zone_z.y + 0.06, rp.z + zn * 0.4))
+				* smoothstep(0.1, 0.65, dd + zn * 1.5);
+			sk = mix(sk, zone_saddle.rgb * (0.86 + 0.28 * smoothstep(0.3, 1.1, nn)), saddle * zone_saddle.a);
+			sk = mix(sk, zone_face.rgb * (0.9 + 0.2 * smoothstep(0.3, 1.1, nn)), max(face, chest) * zone_face.a);
+		}
 		// ---- procedural detail height: scales, pores, wrinkles (object space, relative to body size) ----
 		vec2 w1 = wor(rp * freq);
 		float sh = smoothstep(0.0, 0.2, w1.y - w1.x);

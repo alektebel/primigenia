@@ -24,6 +24,7 @@ const FrameProfile := preload("res://devtools/frame_profile.gd")
 ## type, home, hang, hip_bone, foot_target, foot_yaw, foot_pitch.
 
 const Morph = preload("loco_morphology.gd")
+const LongTail := preload("res://creature/long_tail.gd")
 
 ## Provisional part masses: mass = density * k * size^3 (size in metres).
 ## Not measured; replace when the part catalogue has masses.
@@ -78,13 +79,14 @@ static func loco_describe(creature, unit: float, density := 1000.0) -> Dictionar
 	var spine: Array = []
 	var n: int = creature.rest.size()
 	var go: float = creature.ground_offset
+	var tail_k: int = LongTail.nodes_of(creature.genome) if creature.get("genome") != null else 0
 	var i := 0
 	while i < n:
 		var last: bool = i + 4 >= n
 		var idx := n - 1 if last else i
 		var t := float(idx) / float(max(n - 1, 1))
 		var p: Vector3 = (creature.rest[idx] + Vector3(0.0, go, 0.0)) * unit
-		spine.append({"pos": p, "radius": float(creature.rad[idx]) * unit, "region": region_for(t, idx == n - 1)})
+		spine.append({"pos": p, "radius": float(creature.rad[idx]) * unit, "region": region_for(LongTail.body_t(t, tail_k, n, 6), idx == n - 1)})
 		if last:
 			break
 		i += 4

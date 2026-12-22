@@ -16,6 +16,8 @@ extends Node3D
 
 signal built
 
+const LongTail := preload("res://creature/long_tail.gd")
+const ColourZones := preload("res://creature/colour_zones.gd")
 const NSP := 60          ## spine samples between the first and last node
 const NC := 6            ## rounded end-cap rings at each end
 const NS := NSP + 2 * NC ## rings along the body (72)
@@ -172,6 +174,7 @@ func build(g: Dictionary) -> void:
 	_build_skeleton(body_geo)
 	_build_parts()
 	_layout_legs()
+	ColourZones.apply(self)
 	_build_growth()
 	_compute_stats()
 	_setup_actuation()
@@ -613,6 +616,10 @@ func _build_parts() -> void:
 				if pp == p:
 					pp = p.duplicate()
 				pp["size"] = fitted
+			var stalked: bool = p["type"] == "lure_lantern" and radial == null and CreatureParts.LureStalk.wears(str(genome.get("name", "")))
+			if stalked:
+				pp = pp.duplicate()
+				pp["_stalk"] = [str(genome.get("name", "")), xf.basis]
 			maker.crowd = _crowd(plist, p["type"], 2)
 			if p.type in ["ojo", "tallo", "eye_stalk"] and CreatureJoints.level > 0:
 				ctx.merge(preload("res://creature/eye_looks.gd").frame(self, p, pi, sg, xf))
@@ -624,9 +631,9 @@ func _build_parts() -> void:
 			var g := maker.make(pp, o, mount_radius(pt), ctx)
 			maker.crowd = 1
 			g.name = "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]
-			if CreatureJoints.level > 0 and radial == null and not new_ear:   # every other family stays inside its share of the girth it sits on (round 3, look only)
+			if CreatureJoints.level > 0 and radial == null and not new_ear and not stalked:   # every other family stays inside its share of the girth it sits on (round 3, look only)
 				var fit_s: Vector3 = preload("res://creature/part_proportions.gd").fit(str(p["type"]), g, {"D": mount_radius(p["t"]) * 2.0, "B": max_r * 2.0,
-					"L": rest[0].distance_to(rest[NS - 1]), "spacing": _spacing(plist, pi)})
+					"L": body_span(), "spacing": _spacing(plist, pi)})
 				if fit_s != Vector3.ONE:
 					xf.basis = xf.basis * Basis.from_scale(fit_s)
 			g.transform = xf
@@ -960,12 +967,18 @@ func _fitted_pose(p: Dictionary, height: float, r: float) -> Dictionary:
 	return out
 
 
+## Tip to tip of the body itself: a tail of extra spine nodes (long_tail.gd) does not count, so feet and parts keep their size.
+func body_span() -> float:
+	var i := LongTail.first_ring(LongTail.nodes_of(genome), NS, NC)
+	return rest[i].distance_to(rest[NS - 1]) + (rad[i] if i > 0 else 0.0)
+
+
 ## Cube root of the body volume each leg carries (metres), for the foot size (part_proportions.gd `foot_scale`). Look only.
 func _load_per_leg() -> float:
 	var max_r := 0.0
 	for n in genome["nodes"]:
 		max_r = maxf(max_r, float(n["r"]))
-	var vol: float = .785 * pow(max_r * 2.0, 2) * rest[0].distance_to(rest[NS - 1])
+	var vol: float = .785 * pow(max_r * 2.0, 2) * body_span()
 	return pow(vol / maxf(float(bio.get("legs", 4)), 1.0), 1.0 / 3.0)
 
 
@@ -1000,6 +1013,8 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	if fitted and sg < 0:
 		inward_local.x = -inward_local.x
 	var mode := float(bio["limbs"][pi]["mode"]) if bio.get("limbs", {}).has(pi) else 1.0
+	if CreatureParts.KnuckleHand.wears(str(genome.get("name", "")), p):
+		pose["_hand"] = sg
 	var segs := maker.make_leg(p["type"], pose, A["p"], a, b, inward_local if CreatureJoints.level > 0 else Vector3.ZERO, mode, clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0), _torso_radius_at(A) if radial == null else 0.0, CreatureParts.root_colour_gap(genome["skin"], clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0)), _load_per_leg())   # `today` = the old straight-up root
 	if CreatureJoints.level > 0 and radial == null and segs["ridge"]:
 		segs["grip"] = p.type in ["pata", "leg_sprinter"]

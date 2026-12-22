@@ -13,6 +13,8 @@ extends RefCounted
 
 const Exemplars := preload("res://creature/exemplars.gd")
 const ZancaLeg := preload("res://creature/zanca_leg.gd")
+const KnuckleHand := preload("res://creature/knuckle_hand.gd")
+const LureStalk := preload("res://creature/lure_stalk.gd")
 const DEFAULT_ASSET_DIR := "res://creature/assets/"
 const WingData := preload("res://creature/creature_wing.gd")
 const X0 := Vector3(1, 0, 0)
@@ -327,6 +329,8 @@ func make(p: Dictionary, off: Vector3, r := .6, context := {}) -> Node3D:
 		return preload("res://creature/jaw_nipper.gd").new(self).build(p, r)
 	if type in ["ojo", "eye_stalk", "tallo"] and CreatureJoints.level > 0:
 		return preload("res://creature/eye_looks.gd").build(Exemplars.new(self), p, r, context)
+	if p.has("_stalk"):
+		return LureStalk.build(self, str(p["_stalk"][0]), off, p["_stalk"][1])
 	if m.get("glb", false):
 		return _make_glb(type, p, off)
 	if m.get("responsive", false):
@@ -979,7 +983,9 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		_mesh(CreatureGeo.sphere(1.0, 8 if low else (12 if grip else 20), 4 if low else (6 if grip else 12)).scale(rs, rs, rs).skinify(o, .1), "skin", lo)
 		_mesh(CreatureGeo.sphere(1.0, 6 if low else (8 if grip else 12), 4 if low else (5 if grip else 8)).scale(rs * .4, rs * .36, rs * .3).translate(0, rs * .06, rs * .78).skinify(o, .1), "skin", lo)
 		ankle_r = ankle_ball_radius(w, mode)
-	if type == "pata" and CreatureJoints.level > 0:
+	if type == "pata" and CreatureJoints.level > 0 and p.has("_hand"):
+		KnuckleHand.build(self, ft, w, o, int(p["_hand"]))
+	elif type == "pata" and CreatureJoints.level > 0:
 		var form := int(mats.bio.get("seed", 0)) % 3
 		Exemplars.new(self).grip(ft, w, o, 3, [.52, .68, .39][form], [1.6, 1.38, 1.85][form])
 	elif type == "zanca" and CreatureJoints.level > 0 and not ZancaLeg.legacy:
