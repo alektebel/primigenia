@@ -1117,13 +1117,18 @@ func _rules_mark(value: String) -> void:
 # builds the same world again.
 
 const BEAT_SEED := 7
-const BEAT_FOE_Z := 6.0
+const BEAT_FOE_GAP := 5.36           # m from the foe's start to the player's surface: 6 m centre to centre at the 64 cm starter the card was set up with (A251: from the body, not a fixed z)
+const BeatProfile := preload("res://game/stage/profile.gd")
 const BEAT_GRACE := 601               # a Garfio patrols for CP_STAGE_GRACE_TICKS (core/include/cpore/world.h:22, stage_social.c:212) before it hunts: the card steps the world past it, silently, before it shows
 const BEAT_VIEW_LIFT := -1.5          # camera v_offset: the fighters sit above the card at the bottom
 const BEAT_PANEL_MS := 100
 
+## The foe starts BEAT_FOE_GAP from the player's surface, so its run-in ends at the same surface gap whatever the body: the Garfio picks bite or tail on the
+## first tick inside its strike band, and only picks the bite if that tick lands within bite reach of the surface (docs/briefs/rules-espinodo-starter-result.md, round 2).
 func beat_start() -> Dictionary:
-	return {"foes": [{"kind": "charger", "x": 0.0, "z": BEAT_FOE_Z}], "extra": {"family": 0}, "seed": BEAT_SEED}
+	var body: Dictionary = session.genome if session != null else Game.player_genome()   # no session yet on the first open: the build takes the same genome
+	var cm: int = BeatProfile.body_radius_cm(body.get("nodes"))
+	return {"foes": [{"kind": "charger", "x": 0.0, "z": BEAT_FOE_GAP + 0.01 * float(cm if cm > 0 else 60)}], "extra": {"family": 0}, "seed": BEAT_SEED}
 
 ## `--arena=beats[:bite]`: the card's data and marks, before the scene is built.
 func beats_begin() -> void:

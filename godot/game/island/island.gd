@@ -92,6 +92,7 @@ var valley_props: Node3D
 var paint_forest: PaintForest   # PW-1 painted trees of the alpha valley; absent in the bare grey view
 var _nest := Vector2.ZERO
 var family: Node3D                  # Family: the siblings at the nest (visual only, no C slots)
+const FL1_OPEN_M := 11.8            # least opening camera distance: 10 body heights of the former starter (1.17 m), which held the family
 var _den = null
 var _den_seen := false
 var action_feed := ActionFeed.new()   # C state -> action signals (read only)
@@ -505,6 +506,14 @@ func _build_stage() -> void:
 		chase.view_yaw = atan2(setup.nest.x - centre.x, setup.nest.y - centre.y)
 		chase.yaw = chase.view_yaw
 		CameraSettings.apply_look(chase, Game.settings, {"camera/fov": 85.0, "camera/distance": 2.5, "z": 0.15})
+		# The camera's distance is in body heights, but the family stands at fixed metres behind the start (up to 7 m): a small body
+		# (A251) would leave the last one under the bottom edge. The opening view never comes nearer than FL1_OPEN_M.
+		var zz := 0.15
+		while zz < 0.4 and chase.curve_distance(zz) * chase.dist_mul < FL1_OPEN_M:
+			zz += 0.005
+		if zz > 0.15:
+			chase.set_zoom(zz, true)
+			chase.cut()
 	chase.free_orbit = bool(Game.settings.get("camera/free_orbit", false))
 	var occ := CameraOccluders.new()          # trunks, bushes and rocks as camera-only proxies (the flora has no physics)
 	occ.build(props.records, props)

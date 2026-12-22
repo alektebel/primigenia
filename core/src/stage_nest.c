@@ -441,9 +441,10 @@ int cp_stage_grazer_motion(CpStageWorld *w,int i,float *x,float *z){
  * 20 m scatter, grazer damage capped at 70% of full hp. */
 CpCombatProfile cp_stage_raider_profile(int role){
     /* Starting values, FL3 population table in test_nest: all six bands pass.
-     * Size ratios stay FL1's .7 / 1 / 1.4. No combat constants change. */
+     * A251 + owner 2026-12-22 option A: guard and leader are at 80 % size like the
+     * starter (60 -> 48, 84 -> 67 cm); the scout keeps .42 m. No combat constants change. */
     static const float hp[CP_RAIDER_ROLES]={45,81,90};
-    static const uint16_t radius[CP_RAIDER_ROLES]={42,60,84};
+    static const uint16_t radius[CP_RAIDER_ROLES]={42,48,67};
     CpCombatProfile p=CP_STAGE_SPECIES[2].profile;
     if(role<0||role>=CP_RAIDER_ROLES)return p;
     p.hp=hp[role];p.radius_cm=radius[role];p.charge=CB_RAIDER_CHARGE;return p;

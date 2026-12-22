@@ -333,7 +333,7 @@ static void fl5_content(void){
     cp_stage_pack_remove(&w,friend);assert(cp_stage_pack_add(&w,friend)>=0);
     assert(w.social.dna_by_source[CP_DNA_ALLY]==12);
     w.nests.nest[2].members=7;
-    int radii[3]={42,60,84};
+    int radii[3]={42,48,67};   /* A251 + owner 2026-12-22 option A */
     for(int j=0;j<3;j++){w.wild[j].profile.radius_cm=radii[j];cp_stage_social_on_kill(&w,j);}
     assert(w.social.dna_by_source[CP_DNA_KILL]==12+24+36);
     /* Carcass pays the same tier as that creature's kill; one award per carcass. */

@@ -278,7 +278,7 @@ static void award(CpStageWorld *w,int amount,int source,int target){
 static int opening_tier(const CpStageWorld *w,int i){
     if(cp_stage_raider_nest(w,i)<0)return 1;
     int r=w->wild[i].profile.radius_cm;
-    return r==84?3:r==60?2:1;
+    return r==67?3:r==48?2:1;   /* guard 48, leader 67 cm (cp_stage_raider_profile) */
 }
 static int encounter_reward(const CpStageWorld *w,int i,int legacy,int base){
     return w->setup.n_family&&w->nests.n>=3?base*opening_tier(w,i):legacy;

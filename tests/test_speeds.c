@@ -64,7 +64,7 @@ static float wild_speed(int species,int radius,int intent){
     return e->speed;
 }
 static void rule_one(void){
-    const int sizes[]={42,60,84};
+    const int sizes[]={42,48,67};   /* the raid sizes: A251 + owner 2026-12-22 option A */
     for(int i=0;i<3;i++){
         int r=sizes[i];
         float walk=wild_speed(2,r,0),flee=wild_speed(2,r,-1);

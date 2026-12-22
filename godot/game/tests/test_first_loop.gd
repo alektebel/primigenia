@@ -225,7 +225,7 @@ func _spawns(t, script, data, probe, seed_n: int) -> void:
 			hp.append(int(w.profile.hp))
 			radii.append(int(w.profile.radius_cm))
 	t.check(configured.wild.filter(func(w): return w.species == 2).all(func(w): return int(w.profile.charge) == 5), "FL3 raider lunge profile")
-	t.eq(radii, [42, 42, 60, 60, 84], "raider radius scales 0.7/1/1.4")
+	t.eq(radii, [42, 42, 48, 48, 67], "raider radius: scout .42 m, guard and leader at 80 % (A251 + owner 2026-12-22 option A)")
 	t.eq(hp, [45, 45, 81, 81, 90], "FL3 scout, guard and big HP (200-seed C population table)")
 	t.eq(probe.reset(configured), 0, "C accepts FL1 roster")
 	# FL2: the nests are in the C setup and in the state JSON
