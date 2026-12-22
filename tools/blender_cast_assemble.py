@@ -159,6 +159,16 @@ ROW_W = 40.0
 GAP = 1.2
 for c in cast:
     c["rad"] = max(c["w"], c["l"]) * 0.5 + 0.35
+    c["ry"] = c["rad"]
+    if c["l"] > 12 and c["l"] > 3 * c["w"]:   # a very long body lies across the row, so it does not push the cast apart
+        mid = (c["lo"] + c["hi"]) * 0.5
+        turn = Matrix.Translation((mid.x, mid.y, 0)) @ Matrix.Rotation(math.radians(90), 4, "Z") @ Matrix.Translation((-mid.x, -mid.y, 0))
+        for t_ in c["tops"]:
+            t_.matrix_world = turn @ t_.matrix_world
+        bpy.context.view_layer.update()
+        c["lo"], c["hi"] = world_bbox([o for o in c["objs"] if o.type == "MESH"])
+        c["ry"] = c["w"] * 0.5 + 0.8
+        c["w"], c["l"] = c["l"], c["w"]
 normal = [c for c in cast if c["rad"] * 2 < 7.5]
 giants = [c for c in cast if c["rad"] * 2 >= 7.5]
 rows_l = []
@@ -175,7 +185,7 @@ for group in (normal, giants):
         rows_l.append(row)
 ycur = 0.0
 for row in rows_l:
-    rmax = max(c["rad"] for c in row)
+    rmax = max(c["ry"] for c in row)
     cy = ycur - rmax
     xcur = 0.0
     for c in row:
@@ -197,6 +207,7 @@ for c in cast:
     bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=rad, depth=0.05, location=(cx, cy, -0.025))
     d = bpy.context.active_object
     d.name = "suelo " + c["label"]
+    d.scale.y = c["ry"] / rad
     d.data.materials.append(M_GROUND)
     for u in list(d.users_collection):
         u.objects.unlink(d)
@@ -204,7 +215,7 @@ for c in cast:
     d.hide_select = True
     # label under it (in front: -Y)
     ts = min(0.6, max(0.14, rad * 0.16))
-    make_text("etiqueta " + c["label"], c["label"], ts, (cx, cy - rad - ts * 1.1, 0.02), c["coll"])
+    make_text("etiqueta " + c["label"], c["label"], ts, (cx, cy - c["ry"] - ts * 1.1, 0.02), c["coll"])
 cell = max(c["rad"] for c in normal) * 2 + GAP
 
 # ------------------------------------------------------------------ scale pole (1.8 m) at the left of the first row
@@ -245,8 +256,8 @@ make_text("etiqueta poste", "persona 1,8 m", 0.2, (px, py - 0.85, 0.02), coll_sc
 coll_env = new_coll("LUZ Y SUELO")
 gx0 = min([c["pos"].x - c["rad"] for c in cast] + [px - 1]) - 2.0
 gx1 = max(c["pos"].x + c["rad"] for c in cast) + 2.0
-gy0 = min(c["pos"].y - c["rad"] for c in cast) - 3.0
-gy1 = max(c["pos"].y + c["rad"] for c in cast) + 2.0
+gy0 = min(c["pos"].y - c["ry"] for c in cast) - 3.0
+gy1 = max(c["pos"].y + c["ry"] for c in cast) + 2.0
 bpy.ops.mesh.primitive_plane_add(size=1, location=((gx0 + gx1) / 2, (gy0 + gy1) / 2, -0.06))
 gp = bpy.context.active_object
 gp.scale = (gx1 - gx0, gy1 - gy0, 1)
