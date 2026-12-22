@@ -11,6 +11,9 @@
  *   3. a bot with a basic attack lands it (the raiders are left out: their charge comes first, FL3), and
  *   4. a bot never stands off: it does not start the same cooldown-free close attack more than twice running from one spot (it moved less than 0.3 m in between), out of
  *      reach of a basic attack it can pay for. (With the pointer rules each hit throws the player back and the bot walks in again, so the spot changes by itself.)
+ *   5. the same for a fighter that comes tired: the stage gives a fighter as its most the stamina it comes with, so a raider that comes with less than its dodge and its
+ *      charge cost together can never pay for its telegraphed charge. It circled for ever at touching distance, faster than the player can turn to bite: nobody lost hp for
+ *      11,906 ticks (proof bot, seed 1). Start stamina 12 to 60, every bot, gaps 0.6 to 8 m in 20 cm steps, keys and pointer rules.
  * Not asserted: that a circling player gets hit. A committed attack tracks at most 0.15 rad a tick (A164.5), so a tight circle at a run steps out of every bite; that
  * is the face-off's own rule and has nothing to do with reach.
  *
@@ -27,9 +30,10 @@
 static CpStageWorld W;
 static CpStageSetup su;
 static long checks,failures;
+static int tired;
 static void bad(const char *what,const char *who,int rad,int pointer,int circ,float g){
     failures++;
-    if(failures<=20)fprintf(stderr,"FAIL %s: %s against r %d cm, pointer %d, %s, start gap %.2f m\n",what,who,rad,pointer,circ?"circling":"standing",g);
+    if(failures<=20)fprintf(stderr,"FAIL %s: %s against r %d cm, pointer %d, %s, start gap %.2f m, start stamina %d (0 = full)\n",what,who,rad,pointer,circ?"circling":"standing",g,tired);
 }
 typedef struct { const char *name; int species, role; } Who;   /* role >= 0: a raider */
 static const Who WHO[]={{"Rondo",0,-1},{"Zanco",1,-1},{"Espinodo",2,-1},{"Garfio",3,-1},{"Acechalunas",4,-1},{"Babosa",5,-1},{"Brujula",6,-1},{"Corona",7,-1},
@@ -50,9 +54,10 @@ static int reset(const Who *q,int rad,int pointer,float gap){
     return cp_stage_debug(&W,&d);
 }
 static float gap_now(int rad){return hypotf(W.combat.c[0].x-W.combat.c[1].x,W.combat.c[0].y-W.combat.c[1].y)-rad*.01f;}
-static int longest_dry;
+static int longest_dry;   /* tired: 0: the profile's stamina; else the stamina it comes to the fight with (5) */
 static void fight(const Who *q,int rad,int pointer,int circ,float gap){
     if(reset(q,rad,pointer,gap)){bad("setup",q->name,rad,pointer,circ,gap);return;}
+    if(tired)W.wild[0].stamina=(float)tired;
     int basic=0,basic_hit=0,offence=0,run=0,last=-1,fought=0,run_worst=0,far=0,mark=0,dry=0;
     float best=1e9f,lx=1e9f,lz=1e9f;
     for(int t=0;t<TICKS;t++){
@@ -72,6 +77,7 @@ static void fight(const Who *q,int rad,int pointer,int circ,float gap){
         if(!fought){
             fought=1;mark=t;
             for(int m=0;m<CB_MOVE_COUNT;m++)if(!(CP_COMBAT_MOVES[m].flags&(CB_F_SELF|CB_F_GUARD))&&cp_combat_move_available(f,m)&&cp_combat_move_equipped(f,m)){
+                if(tired&&(CP_COMBAT_MOVES[m].role!=CB_ROLE_BASIC||tired<cp_combat_move_stamina(&f->prof,m)))continue;   /* it can always pay for this one */
                 offence=1;
                 if(CP_COMBAT_MOVES[m].role==CB_ROLE_BASIC)basic=1;
             }
@@ -102,7 +108,7 @@ static void fight(const Who *q,int rad,int pointer,int circ,float gap){
     if(!offence||circ)return;
     if(dry>longest_dry)longest_dry=dry;
     checks++;if(dry>DRY_MAX)bad("no progress (no damage, no closing)",q->name,rad,pointer,circ,gap);
-    if(!basic)return;
+    if(!basic||tired)return;
     checks++;if(run_worst>2)bad("stands off with a longer attack while its basic attack is ready",q->name,rad,pointer,circ,gap);
     if(q->role>=0)return;   /* a raider's opener is its charge (FL3), and it can spend all its breath on charges that land */
     checks++;if(!basic_hit)bad("the basic attack never lands on a standing player",q->name,rad,pointer,circ,gap);
@@ -122,6 +128,12 @@ int main(void){
                 for(int e=0;e<2;e++)for(int k=-8;k<=8;k++)fight(&WHO[q],RAD[r],pointer,0,CP_COMBAT_MOVES[m].reach*(e?.92f:1.f)+k*.01f);
             }
         }
+        static const int TIRED[]={12,20,26,32,38,45,60};
+        for(int r=0;r<4;r++)for(int pointer=0;pointer<2;pointer++)for(int i=0;i<7;i++){
+            tired=TIRED[i];
+            for(int k=3;k<=40;k++)fight(&WHO[q],RAD[r],pointer,0,k*.2f);
+        }
+        tired=0;
         printf("  %-14s %7ld checks, %ld failures, longest wait %d ticks\n",WHO[q].name,checks-c0,failures-f0,longest_dry);
     }
     printf("%s bot_reach: %ld checks, %ld failures\n",failures?"FAIL":"PASS",checks,failures);

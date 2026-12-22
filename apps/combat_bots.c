@@ -233,6 +233,18 @@ static int fo_step_in(const CpCombatWorld *w, int self, int foe, int m)
     return m;
 }
 
+/* RULE-1: a raider's charge is preceded by its telegraph (a dodge) and waits until it can pay for both. The stage gives a fighter as its most the stamina it comes
+ * to the fight with, so one that comes with less than the two together would wait for ever: it circled at touching distance, faster than the player turns, and nobody was hurt
+ * again. A fighter that can never pay for the pair fights with its basic attack (-1: get the breath for it first). Checked by tests/test_bot_reach.c (5). */
+static int fo_affordable(const CpCombatCreature *me, int m)
+{
+    if (CP_COMBAT_MOVES[m].role != CB_ROLE_ENGAGE ||
+        me->prof.stamina >= cp_combat_move_stamina(&me->prof, CB_DODGE) + cp_combat_move_stamina(&me->prof, m)) return m;
+    for (int k = 0; k < CB_MOVE_COUNT; k++)
+        if (CP_COMBAT_MOVES[k].role == CB_ROLE_BASIC && offensive(k) && bot_available(me, k) && me->stamina >= cp_combat_move_stamina(&me->prof, k)) return k;
+    return -1;
+}
+
 /* The engage step of a fo_on fighter that wants move m (-1: nothing it can do now). Stalk until the patience is out, then attack. */
 static int fo_engage(CpBot *b, const CpCombatWorld *w, int self, int foe, int m, CpCombatAction *out)
 {
@@ -245,6 +257,7 @@ static int fo_engage(CpBot *b, const CpCombatWorld *w, int self, int foe, int m,
         if(b->side_st&&b->spam_move>=0&&CP_COMBAT_MOVES[b->spam_move].role==CB_ROLE_ENGAGE)m=b->spam_move;
         else if(!b->side_st)b->spam_move=m;
     }
+    if (b->sidestep_first && m >= 0) m = fo_affordable(me, m);
     if (b->timer > 0 && b->kind != BOT_RANDOM) b->timer--;
     if (m < 0) {                       /* nothing it can do now: circle at the stalk gap, or stand its ground (facing) when the foe is already on top of it */
         b->fo_atk = 0; b->side_st = 0;
