@@ -70,6 +70,8 @@ def build(work: Path, ev: Path, page: Path):
     for v in ("side", "q3", "rear", "game"):
         esp.append(row([fig(f"esp_{k}_{v}", f"{k[0]},{k[1]}, {VIEW[v]}") for k in ("07", "10", "13")], 3))
     esp.append("<p class='note'>Al rugir se ve una placa plana bajo la mandíbula: ya pasaba antes y es cosa de la boca.</p>")
+    esp.append("<p class='note'>En el jabalí el mazo todavía se hunde un poco en el suelo al morder lejos, encogerse y mandar a casa "
+               "(8–15 cm; antes eran 27–31 cm).</p>")
     esp += ["<h3>Espinodo jabalí (guardado, no sale en el juego)</h3>",
             row([fig("espj_before_side", "Antes"), fig("espj_after_side", "Ahora")], 2)]
 
