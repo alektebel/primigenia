@@ -28,7 +28,7 @@ VERSIONS = [
     ("today", "En el juego hoy", "lo que hay en el juego ahora"),
     ("mouth", "En curso: boca nueva", "cráneo y dientes nuevos, sin integrar"),
     ("size", "En curso: tamaño 80 %", "más pequeño, sin integrar"),
-    ("coll", "En curso: choques", "piezas recolocadas para no atravesarse, sin integrar"),
+    ("coll", "Ahora: choques arreglados", "ya unido al juego: piezas recolocadas para no atravesarse"),
 ]
 
 
@@ -184,7 +184,10 @@ def build(num, cid):
             same.append(title)
             continue
         cols.append([key, title, what, p])
+    merged = any(c[0] == "coll" for c in cols)   # the collision fixes are in the game now: "today" is the state just before
     for c in cols:
+        if c[0] == "today" and merged:
+            c[1], c[2] = "Antes de los choques", "en el juego hoy, antes de unir el arreglo"
         if c[0] == "today" and same:
             parts = []
             if VERSIONS[0][1] in same:
