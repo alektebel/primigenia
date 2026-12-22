@@ -223,3 +223,9 @@ Fauces (round 2) — derived upper-jaw cross-sections of a dog cranium: NIH 3D
 model 3DPX-000282 (3D Systems / NIH 3D Print Exchange), public domain.
 Boar tusk curvature was measured on the Smithsonian NMNH babirusa mandible
 (Babyrousa babyrussa, USNM 218066, CC0 1.0); no mesh is shipped.
+
+Zanco (posture and one beak proposal) — proportions measured on "Grey Heron – Standing
+Rigged Bird" by Pigcraft (https://sketchfab.com/s8819296), CC BY 4.0
+(http://creativecommons.org/licenses/by/4.0/),
+https://sketchfab.com/3d-models/grey-heron-standing-rigged-bird-0b1f566f0caf4522ad3c87fa5bbb275e
+Only measurements were taken; no mesh or texture is shipped.
