@@ -1,17 +1,13 @@
 extends RefCounted
 ## Visual recipes only. Dimensions in metres, +Z along the surface normal.
 ## THE ONE SWITCH for the skull mouths (PART-2 C): flip this constant to true to make every `fauces` the new welded mouth.
-## The game draws the OLD mouth until the owner approves them. Each species' look: MouthLooks.BY_NAME (anything else: "starter").
+## QA-1 (A252, owner 2026-12-22 "mouth is great finally"): approved, so ON by default. CPORE_NEW_MOUTH=0 (debug builds) turns them off to compare. Each species' look: MouthLooks.BY_NAME (anything else: "starter").
 ## A creature that has a new mouth at its head tip AND a romo / jaw_nipper there keeps the welded mouth; the other part falls back to its own collar.
-static var NEW_MOUTH := false
+static var NEW_MOUTH := true
 
 static func _static_init() -> void:
-	if OS.is_debug_build() and OS.get_environment("CPORE_NEW_MOUTH") == "1":
-		NEW_MOUTH = true
-	# Packaged "bocas" variant: a file `new_mouth.txt` next to the game executable turns the new mouths on in a
-	# release build (tools/ship/build.sh writes it only into primigenia-linux-bocas). Never read from the editor.
-	elif not OS.has_feature("editor") and FileAccess.file_exists(OS.get_executable_path().get_base_dir().path_join("new_mouth.txt")):
-		NEW_MOUTH = true
+	if OS.is_debug_build() and OS.get_environment("CPORE_NEW_MOUTH") == "0":
+		NEW_MOUTH = false
 
 ## Look-only: with NEW_MOUTH, a mouth at the head tip is welded into the body mesh (the head front cap is pulled in
 ## and the muzzle skin continues the head ring). Tools switch it off to compare.

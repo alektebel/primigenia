@@ -1,0 +1,172 @@
+extends SceneTree
+# QA-1: stills and clips of the REAL game (menu -> new game -> island), as a player starts it. Software GL, silent:
+#   XDG_DATA_HOME=<isolated> LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --audio-driver Dummy \
+#     --resolution 1280x720 --path godot --script res://game/tests/game_check_evidence.gd -- <out dir> [steps]
+# steps (comma list, default all): menu,start,species,walk. Frames go to <out>/<name>.png (convert to JPG afterwards); clips: <out>/clip_<species>/%04d.jpg
+var out := ""
+var game
+var island
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func settle(n: int) -> void:
+	for i in n:
+		await process_frame
+
+func shot(name: String) -> void:
+	await settle(4)
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out.path_join(name + ".png"))
+	print("wrote ", name)
+
+func until_ms(cond: Callable, ms: int) -> bool:
+	var t0 := Time.get_ticks_msec()
+	while not cond.call() and Time.get_ticks_msec() - t0 < ms:
+		await process_frame
+	return cond.call()
+
+func scene_is(name: String) -> bool:
+	return current_scene != null and current_scene.get_script() != null and str(current_scene.get_script().resource_path).ends_with(name)
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	out = args[0]
+	var steps: PackedStringArray = (args[1] if args.size() > 1 else "menu,start,species,walk").split(",")
+	DirAccess.make_dir_recursive_absolute(out)
+	root.size = Vector2i(1280, 720)
+	game = root.get_node("Game")
+	game.persist_settings = false
+	game.settings.quality = "high"          # the owner's setting (their settings.cfg); "auto" would pick low under software GL
+	game.settings.language = "es"
+	change_scene_to_file("res://game/main.tscn")
+	if not await until_ms(func(): return scene_is("main_menu.gd") or scene_is("start_screen.gd"), 20000):
+		print("FAIL: no menu, scene=", current_scene)
+		quit(2)
+		return
+	print("menu scene: ", current_scene.get_script().resource_path, " genome label: ", current_scene.get("genome_label").text if current_scene.get("genome_label") != null else "-")
+	await settle(40)
+	await shot("01_menu")
+	var menu = current_scene
+	if menu.get("continue_button") != null:
+		print("continue button present: ", menu.continue_button != null)
+		if menu.continue_button != null:
+			menu.continue_button.pressed.emit()
+			await settle(10)
+			print("continue notice: ", menu.notice_label.text if menu.get("notice_label") != null else "-")
+			await shot("01b_menu_continue_old_save")
+	menu.play_button.pressed.emit()
+	if not await until_ms(func(): return scene_is("island.gd") and game.stage != null, 240000):
+		print("FAIL: island did not boot")
+		quit(3)
+		return
+	island = current_scene
+	print("island up; player genome name: ", island._genome.get("name", "?") if island.get("_genome") != null else "?")
+	var setup: Dictionary = game.stage.world.get_setup()
+	print("nest ", setup.nest, " wild count ", setup.wild.size())
+	for i in setup.wild.size():
+		var h = island.hosts.get(i + 1)
+		print("  wild ", i + 1, " species ", setup.wild[i].species, " home ", Vector2(setup.wild[i].home_x, setup.wild[i].home_z), " body ", h.body.genome.get("name", "?") if h != null and h.body != null and h.body.get("genome") != null else "?", " scale ", h.get_meta("base_scale", 0) if h != null else 0)
+	if "start" in steps:
+		for k in 6:
+			await settle(40)
+			await shot("02_start_%d" % k)
+	await _wait_ready()
+	if "start" in steps:
+		await _closeup_player()
+	if "species" in steps:
+		await _species_stills()
+	if "walk" in steps:
+		await _walk_clips()
+	quit(0)
+
+func _wait_ready() -> void:
+	# the hatch sequence holds the sim; wait until the player can move (hatch_hold gone) or 60 s
+	var t0 := Time.get_ticks_msec()
+	while island.hosts[0].has_meta(&"hatch_hold") and Time.get_ticks_msec() - t0 < 90000:
+		await process_frame
+	await settle(60)
+
+func _closeup_player() -> void:
+	game.stage.debug_now({"op": 6, "a": 3})       # god + AI off while the stills are taken
+	await settle(10)
+	await shot("03_player_chase")
+	island.chase.set_zoom(0.0, true)
+	await settle(25)
+	await shot("04_player_closest")
+	island.chase.set_zoom(island.chase.Z_CHASE, true)
+	await settle(10)
+
+# The wild bodies as the sim spawned them: a still of each one's host with a camera placed by hand at 4 m beside it.
+func _look_at_host(h: Node3D, side: float, dist: float, up: float) -> void:
+	var p: Vector3 = h.global_position
+	var dir := Vector3(sin(h.rotation.y + side), 0, cos(h.rotation.y + side))
+	var c: Camera3D = island.camera
+	c.global_position = p + dir * dist + Vector3(0, up, 0)
+	c.look_at(p + Vector3(0, h.height() * 0.5, 0))
+
+var _hold := Callable()
+
+func _species_stills() -> void:
+	var setup: Dictionary = game.stage.world.get_setup()
+	var seen := {}
+	game.stage.debug_now({"op": 6, "a": 3})       # god, AI off: the wild stand where the sim put them
+	for i in setup.wild.size():
+		var sp := int(setup.wild[i].species)
+		if seen.has(sp):
+			continue
+		seen[sp] = true
+		var h = island.hosts[i + 1]
+		var name: String = ["rondo", "zanco", "espinodo", "garfio", "acechalunas", "babosa", "brujula", "corona"][clampi(sp, 0, 7)]
+		var pos := Vector2(h.global_position.x, h.global_position.z)
+		game.stage.debug_now({"op": 1, "id": 0, "x": pos.x - 14.0, "z": pos.y})
+		game.stage.step_ticks(3)
+		await settle(20)
+		# hand the camera to us for the still: the island moves it every frame, so we set it just before drawing
+		var cb := func() -> void:
+			_look_at_host(h, 0.9, maxf(h.height() * 2.6, 3.2), h.height() * 0.45)
+		RenderingServer.frame_pre_draw.connect(cb)
+		await settle(6)
+		await shot("10_%s_close" % name)
+		RenderingServer.frame_pre_draw.disconnect(cb)
+		var cb2 := func() -> void:
+			_look_at_host(h, -1.4, 5.5 + h.height(), h.height() * 0.9)
+		RenderingServer.frame_pre_draw.connect(cb2)
+		await settle(6)
+		await shot("11_%s_side" % name)
+		RenderingServer.frame_pre_draw.disconnect(cb2)
+		# the default chase camera, as a player sees it from ~14 m
+		await settle(10)
+		await shot("12_%s_player_view" % name)
+
+func _walk_clips() -> void:
+	var setup: Dictionary = game.stage.world.get_setup()
+	var seen := {}
+	game.stage.debug_now({"op": 6, "a": 1})       # god only: the wild walk their own way
+	for i in setup.wild.size():
+		var sp := int(setup.wild[i].species)
+		if seen.has(sp):
+			continue
+		seen[sp] = true
+		var h = island.hosts[i + 1]
+		var name: String = ["rondo", "zanco", "espinodo", "garfio", "acechalunas", "babosa", "brujula", "corona"][clampi(sp, 0, 7)]
+		var pos := Vector2(h.global_position.x, h.global_position.z)
+		game.stage.debug_now({"op": 1, "id": 0, "x": pos.x - 12.0, "z": pos.y})
+		game.stage.step_ticks(3)
+		await settle(20)
+		var dir := out.path_join("clip_" + name)
+		DirAccess.make_dir_recursive_absolute(dir)
+		var cb := func() -> void:
+			_look_at_host(h, 1.1, maxf(h.height() * 3.0, 4.0), h.height() * 0.6)
+		RenderingServer.frame_pre_draw.connect(cb)
+		for f in 90:
+			await process_frame
+			await RenderingServer.frame_post_draw
+			if f % 2 == 0:
+				root.get_texture().get_image().save_jpg(dir.path_join("%04d.jpg" % (f / 2)), 0.85)
+			# the player follows the animal so the sim keeps it in the active area
+			if f % 30 == 0:
+				var q := Vector2(h.global_position.x, h.global_position.z)
+				game.stage.debug_now({"op": 1, "id": 0, "x": q.x - 10.0, "z": q.y})
+		RenderingServer.frame_pre_draw.disconnect(cb)
+		print("clip ", name, " done")
