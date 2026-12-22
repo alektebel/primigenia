@@ -192,7 +192,7 @@ def build(num, cid):
             parts = []
             if VERSIONS[0][1] in same:
                 parts.append("igual que hace una semana")
-            others = [t.replace("En curso: ", "") for t in same if t != VERSIONS[0][1]]
+            others = [t.replace("En curso: ", "").replace("Ahora: ", "") for t in same if t != VERSIONS[0][1]]
             if others:
                 parts.append("sin cambios con: " + ", ".join(others))
             c[2] += "; " + "; ".join(parts)

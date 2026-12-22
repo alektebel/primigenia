@@ -2,7 +2,7 @@
 # Exports the other versions of creatures for the progress .blend files (tools/blender_cast_progress.py).
 #   tools/blender_cast_progress_export.sh <genome id> ...      (ids: e_first rondo merodeador ...; default mouths = "today" come from blender-cast.sh)
 # The sources are plain `git archive` copies of godot/ in build/blender-cast/src/<key> (never another worktree), imported once:
-#   all-fixes = integrate/all-fixes, mouth = art/mouth-teeth, size = rules/espinodo-starter, coll = fix/self-collision-alpha
+#   all-fixes = integrate/all-fixes, mouth = art/mouth-teeth, size = rules/espinodo-starter, coll = main with the merged collision fixes
 set -u
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 BASE="$HERE/build/blender-cast"
@@ -24,7 +24,10 @@ mkdir -p "$BASE"/prog/{all-fixes,mouth,size,coll}
 for id in "$@"; do
   p="$(path_of "$id")"
   echo "all-fixes $p 0 0"
-  echo "mouth $p 1 1"
+  f="$HERE/godot/${p#res://}"
+  # only a fauces (or the Pastor's romo) can wear the new mouth; other creatures would be identical
+  if grep -q '"fauces"' "$f" || [ "$id" = a_grazer ]; then echo "mouth $p 1 1"; fi
   case "$id" in e_first) echo "size $p 0 0" ;; esac
-  case "$id" in merodeador|rondo|b_runner) echo "coll $p 0 0" ;; esac
+  # "coll" = main with the collision fixes: the two moved parts and the stilt legs
+  if [ "$id" = merodeador ] || [ "$id" = rondo ] || grep -q '"zanca"' "$f"; then echo "coll $p 0 0"; fi
 done | xargs -P "$JOBS" -L1 bash -c 'one "$0" "$1" "$2" "$3"'

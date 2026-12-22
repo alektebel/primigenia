@@ -24,6 +24,12 @@ SLUGS = {"e_first": "inicial", "a_grazer": "pastor", "b_runner": "corredor", "c_
 BASE_DIFF = "piel y colores horneados desde el juego; sin brillo/humedad, relieve de escamas ni hinchado de musculos"
 
 
+def source_of(i):
+    """The GLB of creature i as in the game now: a re-export from a newer main (prog/coll) wins over the first export."""
+    newer = os.path.join(GLB_DIR, "..", "prog", "coll", i + ".glb")
+    return newer if os.path.exists(newer) else os.path.join(GLB_DIR, i + ".glb")
+
+
 def read_meta(i):
     with open(os.path.join(GLB_DIR, i + ".json")) as f:
         return json.load(f)
@@ -115,7 +121,7 @@ def build(num, cid):
     lc = bpy.context.view_layer.layer_collection.children[coll.name]
     bpy.context.view_layer.active_layer_collection = lc
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(GLB_DIR, cid + ".glb"))
+    bpy.ops.import_scene.gltf(filepath=source_of(cid))
     new = [o for o in bpy.data.objects if o not in before]
     for o in list(new):
         if o.type == "MESH" and o.parent is None and o.name.startswith("Icosphere"):   # importer's bone shape
