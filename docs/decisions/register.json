@@ -16577,5 +16577,31 @@
     }
    }
   ]
+ },
+ {
+  "id": "A253",
+  "date": "2026-12-22",
+  "title": "Water look: variant C (living pond)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A253.1",
+    "text": "The game's water uses variant C of the water A/B (branch art/water): depth absorption with a visible bed, sky and bank reflection, wind gusts, caustics, ripple rings from creatures. Chosen by the owner on their GPU in the A/B scene. The light tier keeps a cheap version. The valley pond's shape is unchanged for now.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "water_variant": "c"
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "VAL-4",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
