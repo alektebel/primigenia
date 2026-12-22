@@ -11,6 +11,7 @@ extends RefCounted
 ## The channels are eased, so a change of mode never pops; the beat phase is continuous and only advances while flapping.
 ## Hinge only: today's rigid sails flap as a unit; vanes also fan open and closed (W1 will bring the articulated chain).
 
+const WingLooks := preload("res://creature/wing_looks.gd")
 const BEAT_HZ_1KG := 4.5            # f = 4.5 (m / 1 kg)^(-1/6) Hz (Pennycuick 1996, adopted in the plan)
 const BEAT_C_LAB := 4.8             # lab law f = 4.8 m^(-1/3) Hz (geometric similarity, web/gaitlab/flight.html; unchecked, from memory)
 ## Wingbeat scaling, an F10 option (owner to decide, A56): "game" = 4.5 m^-1/6 (2.5 Hz at 36 kg), "lab" = 4.8 m^-1/3 (1.5 Hz at 36 kg).
@@ -64,7 +65,8 @@ func set_mass(mass_kg: float) -> void:
 func bob() -> float:
 	if amp < 0.01:
 		return 0.0
-	var x := 0.5 * phase / DOWNSTROKE if phase < DOWNSTROKE else 0.5 + 0.5 * (phase - DOWNSTROKE) / (1.0 - DOWNSTROKE)
+	var down_share := float(info.get("down", DOWNSTROKE))
+	var x := 0.5 * phase / down_share if phase < down_share else 0.5 + 0.5 * (phase - down_share) / (1.0 - down_share)
 	return -BOB_SPAN * 2.0 * float(info.get("span", 1.0)) * amp * cos(TAU * x)
 
 
@@ -108,12 +110,13 @@ func beat(u: float) -> Dictionary:
 	var wave: float
 	var up := 0.0                       # 0 on the downstroke, bump 0..1 on the upstroke
 	var down := 0.0                     # bump 0..1 on the downstroke
-	if u < DOWNSTROKE:
-		x = u / DOWNSTROKE
+	var down_share := float(info.get("down", DOWNSTROKE))
+	if u < down_share:
+		x = u / down_share
 		wave = lerpf(top, bottom, smooth(x))
 		down = 4.0 * x * (1.0 - x)
 	else:
-		x = (u - DOWNSTROKE) / (1.0 - DOWNSTROKE)
+		x = (u - down_share) / (1.0 - down_share)
 		wave = lerpf(bottom, top, smooth(x))
 		up = 4.0 * x * (1.0 - x)
 	return {"wave": wave, "up": up, "down": down}
@@ -149,6 +152,8 @@ func channels() -> Dictionary:
 		"bank": bank * deploy * (1.0 - fold) * (1.0 - flare),
 		"flap": lerpf(GROUND_FLAP, flap_f, deploy), "sweep": lerpf(GROUND_SWEEP, sweep_f, deploy),
 		"inc": lerpf(0.0, inc_f, deploy), "span": lerpf(1.0, span_f, deploy), "spread": lerpf(1.0, spread_f, deploy),
+		# for our own wings (wing_looks.gd): how far out of the folded pose, the upstroke flex and the dive tuck
+		"open": smoothstep(0.0, 0.45, deploy), "up": float(b.up) * amp, "dive": fold,
 	}
 
 
@@ -168,6 +173,14 @@ static func apply(creature, ch: Dictionary) -> void:
 		var span_k := float(ch.span) * (1.0 - 0.22 * inner if inner > 0.0 else 1.0 - 0.10 * inner)
 		var flap_k := float(ch.flap) + 0.18 * inner
 		var sweep_k := float(ch.sweep) + 0.30 * maxf(inner, 0.0)
+		if w.has_meta("wing_meshes"):
+			# Unfolding, the hinge angles come in with the wing; folded it lies in the part frame, unrotated.
+			var open := float(ch.get("open", 1.0))
+			var q := Basis.from_euler(Vector3(float(ch.inc), sweep_k, flap_k), EULER_ORDER_YXZ).get_rotation_quaternion()
+			w.basis = Basis(Quaternion.IDENTITY.slerp(q, open)) * Basis.from_scale(Vector3(lerpf(1.0, span_k, open), 1.0, 1.0))
+			var flex := float(e.node.get_meta("wing_info", {}).get("flex", 0.0))
+			WingLooks.set_fold(w, maxf(1.0 - open, flex * float(ch.get("up", 0.0)) + 0.4 * float(ch.get("dive", 0.0))))
+			continue
 		w.basis = Basis.from_euler(Vector3(float(ch.inc), sweep_k, flap_k), EULER_ORDER_YXZ) * Basis.from_scale(Vector3(span_k, 1.0, 1.0))
 		if w.has_meta("vanes"):
 			for v in w.get_meta("vanes"):
@@ -182,6 +195,10 @@ static func release(creature) -> void:
 		if not h.has("wing"):
 			continue
 		var w: Node3D = h.wing
+		if w.has_meta("wing_meshes"):
+			w.basis = Basis.IDENTITY
+			WingLooks.set_fold(w, 1.0)
+			continue
 		w.basis = Basis.from_euler(Vector3(0.0, GROUND_SWEEP, GROUND_FLAP), EULER_ORDER_YXZ)
 		if w.has_meta("vanes"):
 			for v in w.get_meta("vanes"):

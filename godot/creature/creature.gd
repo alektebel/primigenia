@@ -1,5 +1,7 @@
 class_name Creature
 extends Node3D
+
+const WingLooks := preload("res://creature/wing_looks.gd")
 ## A creature built from a cpore.creature/4 genome (port of the anatomy in
 ## web/creature/rig.js). This node is the WORLD PLACEMENT: put its origin on
 ## the ground; the creature faces local +Z, +Y is up (same frame as rig.js).
@@ -630,6 +632,10 @@ func _build_parts() -> void:
 				if fit_s != Vector3.ONE:
 					xf.basis = xf.basis * Basis.from_scale(fit_s)
 			g.transform = xf
+			if g.has_meta("wing_info") and radial == null:
+				var wing_look := WingLooks.look(str(genome.get("name", "")), str(p["type"]))
+				if wing_look != "":
+					WingLooks.build(self, g, wing_look, p, sg, pt)
 			if pi == _weld_part:
 				_weld_mouth(g, xf, bone_for_t(p["t"]))
 			if (p.type in ["ojo", "tallo", "eye_stalk", "cuerno", "pua", "tail_spike", "placa", "cresta", "romo", "jaw_nipper", "tail_hammer"] or new_ear or (p.type == "fauces" and CreatureParts.Exemplars.NEW_MOUTH)) and CreatureJoints.level > 0:

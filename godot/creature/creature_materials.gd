@@ -35,6 +35,7 @@ var _iris_by_kind := {}
 var pupil: StandardMaterial3D
 var dark: ShaderMaterial
 var glow: StandardMaterial3D
+var feather: ShaderMaterial        ## our wings' feathers (wing_looks.gd)
 
 static var _shaders := {}
 
@@ -64,6 +65,8 @@ func _init(create: bool = true) -> void:
 	skin_body.set_shader_parameter("use_uv", 1.0)
 	lid_skin = _skin_mat("eye_lid", 1.0, .94)
 	lid_skin.set_shader_parameter("use_uv", 1.0)
+	feather = ShaderMaterial.new()
+	feather.shader = _shader("feather")
 	skin2 = _skin_mat("skin_double", 1.0, .94)
 	membrane = _skin_mat("membrane", .82, .94)
 	membrane.set_shader_parameter("clearcoat_amount", 0.0)
@@ -155,7 +158,7 @@ func iris_for(kind: String) -> ShaderMaterial:
 
 
 func skin_materials() -> Array:
-	return [skin, skin_body, lid_skin, skin2, membrane, glider, insect, sac] + limb_mats
+	return [skin, skin_body, lid_skin, skin2, membrane, glider, insect, sac, feather] + limb_mats
 
 
 ## Radial gel bodies (jellyfish, plan.gel > 0): the body skin becomes the translucent skin_gel shader.

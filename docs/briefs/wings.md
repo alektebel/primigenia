@@ -29,6 +29,7 @@ Branch `art/wings`, worktree `cpore-wt/wings`.
 | beat period | 0.43 s (2.3 Hz); 0.33 s (3 Hz) | `bat.glb`; `bat_attack.glb` |
 | downstroke share; tip elevation | 0.50; +49° to −69° | `bat.glb` |
 | span on the upstroke | 0.64 of the downstroke reach | `bat.glb` |
+| fruit bat flap (cross-check, added later) | 1.1 s per beat (slow, not used); downstroke 0.53; +66° to −24°; reach 0.82 at its lowest; no fold animation | `fruit_bat.glb` (ghosttacticsb03) |
 | pigeon flap; take-off unfold; landing fold | 0.40 s (downstroke 0.37, animator's, not used); 0.13 s; 0.4 s | pigeon (dudecon) animations |
 
 ## Build

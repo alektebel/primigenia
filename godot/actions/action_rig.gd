@@ -2,6 +2,7 @@ extends RefCounted
 ## Writes the action layer's part values into the real rig's hook nodes (docs/godot/PLAN-actions.md 1.4.5,
 ## constants from web/creature/rig.js lines 469-475). Stateless: every hook is written every frame.
 
+const WingLooks := preload("res://creature/wing_looks.gd")
 const GAPE := {"pico": 0.7, "romo": 0.6, "fauces": 0.6}
 
 ## act: {parts: {jaw, tremble, lids, sacs, display, arms, inflate, time}, ...}
@@ -34,8 +35,11 @@ static func apply_parts(c, act: Dictionary) -> void:
 			h.sway.rotation.x = sin(t * 2.2 + float(e.t) * 9.0) * 0.12 * (1.0 - float(p.still)) + disp * 0.5 * float(p.display)
 		if h.has("wing"):
 			var d: float = p.display
-			h.wing.rotation.z = 0.12 + 0.8 * d
-			h.wing.rotation.y = lerpf(0.32, 0.12, d)
+			# Our wings rest folded on the body and open with the display; the older sails only tilt.
+			var folded := 1.0 - clampf(d * 1.25, 0.0, 1.0) if h.wing.has_meta("wing_meshes") else 0.0
+			h.wing.rotation.z = (0.12 + 0.8 * d) * (1.0 - folded)
+			h.wing.rotation.y = lerpf(0.32, 0.12, d) * (1.0 - folded)
+			WingLooks.set_fold(h.wing, folded)
 		if h.has("sacs"):
 			for sac in h.sacs:
 				sac.scale = Vector3.ONE * (1.0 + 0.35 * float(p.sacs))

@@ -223,3 +223,22 @@ Fauces (round 2) — derived upper-jaw cross-sections of a dog cranium: NIH 3D
 model 3DPX-000282 (3D Systems / NIH 3D Print Exchange), public domain.
 Boar tusk curvature was measured on the Smithsonian NMNH babirusa mandible
 (Babyrousa babyrussa, USNM 218066, CC0 1.0); no mesh is shipped.
+
+Wings (membrane, feathered, flipper) — our own procedural meshes. Proportions and
+wing-beat timing were measured on these downloaded models, all CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/); no mesh, texture or animation of
+theirs is shipped:
+- "Animated Bird, Pigeon" by dudecon
+  https://sketchfab.com/3d-models/animated-bird-pigeon-797d27b68af3453e865149435df6aa30
+- "Bald Eagle Flying Bird Model" by Pigcraft
+  https://sketchfab.com/3d-models/bald-eagle-flying-bird-model-30434fd1272f464a8540750a78a5087f
+- "Grey Heron – Standing Rigged Bird" by Pigcraft
+  https://sketchfab.com/3d-models/grey-heron-standing-rigged-bird-0b1f566f0caf4522ad3c87fa5bbb275e
+- "Bat" by Dzimge
+  https://sketchfab.com/3d-models/bat-8719886cf8f645ca9d53d766976baf9c
+- "Bat Attack" by LostBoyz2078
+  https://sketchfab.com/3d-models/bat-attack-c6abf0e73f904f959522f7d9da6891a7
+- "Fruit Bat" by ghosttacticsb03
+  https://sketchfab.com/3d-models/fruit-bat-8884c0ec25614dfb8838e13e052de425
+- "Red dragon" by walidrai85
+  https://sketchfab.com/3d-models/red-dragon-f0cf7642261640f2ab3af190128b0460
