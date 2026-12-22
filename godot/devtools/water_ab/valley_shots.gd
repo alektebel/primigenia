@@ -14,7 +14,7 @@ const VIEWS := [
 	{"name": "arriba", "pos": [3.0, 61.0, 52.0], "look": [0.0, 44.8, 40.0]},
 	{"name": "charca_baja", "pos": [-68.0, 0, 84.0], "agl": 2.2, "look": [-84.0, 44.0, 70.0]},
 ]
-const TODS := {"mediodia": [12.5, 1.0], "dorada": [18.25, 0.72]}
+const TODS := {"mediodia": [12.5, 1.0], "dorada": [18.25, 0.72], "noche": [1.0, 0.0]}
 
 
 func _initialize() -> void:
@@ -41,11 +41,18 @@ func _run() -> void:
 	for layer in root.find_children("*", "CanvasLayer", true, false):
 		layer.visible = false
 	print("water variant: ", island.water.variant if island.water != null else "?")
+	# CPORE_SHOT_TODS / CPORE_SHOT_VIEWS (comma lists of names) limit the run
+	var only_tods := OS.get_environment("CPORE_SHOT_TODS")
+	var only_views := OS.get_environment("CPORE_SHOT_VIEWS")
 	for tod in TODS:
+		if only_tods != "" and not tod in only_tods.split(","):
+			continue
 		island.day_night.force_hour = TODS[tod][0]
 		island.day_night.force_light = TODS[tod][1]
 		island.day_night.k = TODS[tod][1]
 		for v in VIEWS:
+			if only_views != "" and not v.name in only_views.split(","):
+				continue
 			await _shot(island, game, v)
 			for i in 10:
 				await process_frame

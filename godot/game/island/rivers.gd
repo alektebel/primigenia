@@ -135,7 +135,7 @@ func build(data, chains_in = null) -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mat: ShaderMaterial
-	if WaterLook.game_variant() == "d":   # D: flow-mapped streams (water_real.gdshader with WATER_FLOW); a, b, c keep river.gdshader
+	if WaterLook.game_variant() == "d":   # D: flow-mapped streams (water_real.gdshader with WATER_FLOW); a, b, c keep river.gdshader; D is the game default on the lit tier
 		mat = WaterLook.material("d", tier, true)
 	else:
 		mat = ShaderMaterial.new()

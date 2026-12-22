@@ -1,7 +1,8 @@
 extends RefCounted
 ## Water look variants (docs/briefs/water-look.md): A = today's water.gdshader / river.gdshader, B = still pond with absorption, Fresnel and
 ## refraction, C = B + wind, caustics, ripple rings and a short screen-space reflection, D = C + flow-mapped streams.
-## The game picks one with CPORE_WATER=a|b|c|d (default a: nothing changes until the owner chooses); the A/B scene sets it per side.
+## The game picks one with CPORE_WATER=a|b|c|d. Default (owner, A253, 2026-12-22: "I like 4 more", after "I like 3"): D (C on ponds and sea, the flow-following look on rivers) on the engine-lit tier (Forward+), and
+## today's water (A, cheap, never black or pink) on the light tier / Compatibility, where nobody has judged the real shader. The A/B scene sets it per side.
 ##
 ## Ripple sources: any node may call `WaterLook.add_source(node)` (a creature wading, the pond octopus) or `WaterLook.splash(pos, strength)`
 ## (something surfacing). The water node packs the 8 nearest to the camera into the shader each frame (`ripple_uniforms`).
@@ -29,10 +30,12 @@ static var _caustic_tex: ImageTexture = null
 static var _sources: Array = []        # [{node: WeakRef, strength: float}]
 static var _splashes: Array = []       # [{pos: Vector3, strength: float, age: float}]
 
-## The variant the game uses ("a" unless CPORE_WATER says otherwise).
+## The variant the game uses: CPORE_WATER if set, else D on the lit tier (RenderTier.lit()) and A elsewhere.
 static func game_variant() -> String:
 	var v := OS.get_environment("CPORE_WATER").strip_edges().to_lower()
-	return v if v in VARIANTS else "a"
+	if v in VARIANTS:
+		return v
+	return "d" if RenderTier.lit() else "a"
 
 
 ## Shader for a variant and terrain tier. `flow`: the river ribbons (UV.x along the flow, as rivers.gd lays them out).

@@ -39,7 +39,19 @@ func _run() -> void:
 	root.size = Vector2i(1280, 720)   # unproject_position works in the project resolution
 	# 1. default
 	OS.set_environment("CPORE_WATER", "")
-	ok(WaterLook.game_variant() == "a", "the game default is variant a")
+	OS.set_environment("CPORE_LIT", "1")
+	ok(WaterLook.game_variant() == "d", "the game default on the lit tier is variant d (owner, A253)")
+	OS.set_environment("CPORE_LIT", "0")
+	ok(WaterLook.game_variant() == "a", "the game default on the light tier is variant a (today's water)")
+	OS.set_environment("CPORE_LIT", "")
+	ok(WaterLook.game_variant() == "a", "the default on Compatibility is variant a")
+	for v in ["a", "b", "c", "d"]:
+		OS.set_environment("CPORE_LIT", "1")
+		OS.set_environment("CPORE_WATER", v)
+		ok(WaterLook.game_variant() == v, "CPORE_WATER=%s overrides the lit-tier default" % v)
+	OS.set_environment("CPORE_LIT", "")
+	OS.set_environment("CPORE_WATER", "")
+	_ripple_test()
 	var old: Shader = WorldLight.shader_for(preload("res://game/shaders/water.gdshader"), 2)
 	ok(WaterLook.shader("a", 2).code == old.code, "variant a is today's water.gdshader, unchanged")
 	ok(WaterLook.shader("a", 2, true).code == WorldLight.shader_for(preload("res://game/shaders/river.gdshader"), 2).code, "variant a streams are today's river.gdshader")
@@ -55,6 +67,35 @@ func _run() -> void:
 		await _path(lit == "1")
 	print("water variants: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
+
+
+## Ripple sources from creatures in or near the water: the 8 nearest to the camera, only those in a lake (level_at) and within 1.2 m above it.
+func _ripple_test() -> void:
+	var level_at := func(x: float, _z: float) -> float: return 10.0 if x > -50.0 else NAN   # water east of x = -50, none west
+	var extra: Array = []
+	for i in 12:   # twelve creatures in the water at distances 3, 6 ... 36 m east of the camera
+		extra.append({"pos": Vector3(float(i + 1) * 3.0, 10.0, 0.0), "strength": 0.5})
+	extra.append({"pos": Vector3(-60.0, 10.0, 0.0), "strength": 1.0})   # on land: no ripples
+	extra.append({"pos": Vector3(1.0, 20.0, 0.0), "strength": 1.0})     # flying 10 m above the water: none
+	var pk: Array = WaterLook.ripple_pack(0.016, Vector3.ZERO, extra, level_at)
+	var packed: PackedVector4Array = pk[0]
+	ok(pk[1] == 8 and packed.size() == 8, "ripples: 12 creatures in the water pack to 8 sources (%d)" % pk[1])
+	var xs := []
+	for v in packed:
+		xs.append(v.x)
+	xs.sort()
+	ok(xs == [3.0, 6.0, 9.0, 12.0, 15.0, 18.0, 21.0, 24.0], "ripples: the 8 nearest to the camera are kept %s" % [xs])
+	var pk2: Array = WaterLook.ripple_pack(0.016, Vector3.ZERO, [{"pos": Vector3(-60, 10, 0), "strength": 1.0}], level_at)
+	ok(pk2[1] == 0, "ripples: a creature on land makes none")
+	# a node registered with add_source in the water counts, one out of it does not
+	var holder := Node3D.new()
+	root.add_child(holder)
+	holder.global_position = Vector3(2.0, 10.0, 0.0)
+	WaterLook.add_source(holder, 1.0)
+	var pk3: Array = WaterLook.ripple_pack(0.016, Vector3.ZERO, [], level_at)
+	ok(pk3[1] == 1, "ripples: a node registered with add_source makes a ring in the water")
+	WaterLook.remove_source(holder)
+	holder.queue_free()
 
 
 func _path(lit: bool) -> void:

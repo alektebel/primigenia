@@ -7,7 +7,7 @@ const WaterLook := preload("res://game/island/water_look.gd")
 
 var material: ShaderMaterial
 var tier := 2                    # terrain tier (WorldLight): 1 = unshaded, 2/3 = receives the sun shadow map
-## Water look (water_look.gd): "a" today's shader (the default), "b"/"c"/"d" the realistic variants, chosen with CPORE_WATER for the A/B.
+## Water look (water_look.gd): "d" on the lit tier (the owner's pick, A253: C on ponds and sea, flow look on rivers), "a" today's shader on the light tier; CPORE_WATER=a|b|c|d overrides.
 var variant := WaterLook.game_variant()
 var _data = null
 var _host_last := {}             # creature id -> last position (ripple amplitude follows the speed)

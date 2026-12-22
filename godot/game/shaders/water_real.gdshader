@@ -155,7 +155,7 @@ void fragment() {
 	// foam streaks: the low-frequency layer stretched 4x along the flow, advected the same way; strong where the bed drops and at the banks
 	float fa = texture(wave_tex, vec2(fuv.x * 0.25, fuv.y * 1.2) - vec2(ph0 * speed * 0.5, 0.0)).a;
 	float fb = texture(wave_tex, vec2(fuv.x * 0.25, fuv.y * 1.2) + vec2(0.5, 0.3) - vec2(ph1 * speed * 0.5, 0.0)).a;
-	foam_streak = smoothstep(0.55, 0.85, mix(fa, fb, wph)) * (0.25 + 0.75 * smoothstep(0.08, 0.4, drop)) + smoothstep(0.8, 1.0, abs(st.y)) * 0.1;
+	foam_streak = smoothstep(0.55, 0.85, mix(fa, fb, wph)) * (0.25 + 0.75 * smoothstep(0.08, 0.4, drop)) + smoothstep(0.8, 1.0, abs(st.y)) * 0.16;
 #else
 	slope = wave_slope(q / 3.1 + wd * t * 0.021) * 0.6;
 	slope += wave_slope(mat2(vec2(0.8, -0.6), vec2(0.6, 0.8)) * q / 1.37 - wd.yx * t * 0.033);
@@ -172,6 +172,16 @@ void fragment() {
 #endif
 	slope *= 1.0 - calm;
 	vec3 n = normalize(vec3(slope.x, 1.0, slope.y));
+	// Sun glitter: a fine capillary layer that only the glint and the engine's specular see (not the refraction or the ripples above), so the
+	// sun's reflection breaks into sparkles instead of one wide patch. Fades with distance (aliasing) and is stronger in gusts.
+	vec2 spark = vec2(0.0);
+#if WATER_LEVEL >= 3
+	{
+		float sk = (1.0 - smoothstep(25.0, 140.0, cam_d)) * (0.55 + 0.45 * gust) * (1.0 - calm);
+		spark = (wave_slope(q / 0.21 - wd * t * 0.31) + 0.7 * wave_slope(mat2(vec2(0.6, 0.8), vec2(-0.8, 0.6)) * q / 0.13 + wd.yx * t * 0.23)) * 0.30 * sk;
+	}
+#endif
+	vec3 ng = normalize(vec3(slope.x + spark.x, 1.0, slope.y + spark.y));
 	float ndv = max(dot(n, Vw), 0.0);
 	float F = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);   // Schlick, n = 1.33
 
@@ -191,6 +201,18 @@ void fragment() {
 		vr = vs;
 	}
 	float path = max(length(vr) - frag_len, 0.0);
+#ifdef WATER_FLOW
+	// A shallow stream seen from afar is nearly transparent and takes the ground's colour (it vanished in the first A/B): from 20 m on it
+	// behaves as a deeper, slightly turbid channel (more absorption and body colour) and reflects the sky at least a quarter, so it keeps
+	// reading as water at a glance without going back to a flat pale blue (the ripple texture, foam streaks and bank foam stay).
+	float far_stream = smoothstep(20.0, 160.0, cam_d);
+	path = max(path, 2.2 * far_stream);
+	F = max(F, 0.28 * far_stream);
+#else
+	// Clear water a few tens of cm deep over pale ground read as wet sand (the valley's west marsh): real marsh and pond water carries
+	// dissolved colour, so any real water column counts as at least 0.6 m of optical path (full from 25 cm of depth).
+	path += 0.6 * smoothstep(0.03, 0.25, path);
+#endif
 	vec3 bed_w = (INV_VIEW_MATRIX * vec4(vr, 1.0)).xyz;
 	float bed_depth = max(wp.y - bed_w.y, 0.0);
 	vec3 bed = screen_lin(textureLod(screen_tex, ruv, 0.0).rgb);
@@ -211,6 +233,9 @@ void fragment() {
 	vec3 ext = absorb + vec3(turbidity);
 	vec3 T = exp(-ext * path);
 	vec3 body_albedo = body_gain * vec3(turbidity) / ext;   // greener where blue and red are absorbed
+#ifdef WATER_FLOW
+	body_albedo *= 1.0 + 2.5 * far_stream;
+#endif
 	float contact = 1.0 - smoothstep(0.0, 0.05, max(wp.y - (INV_VIEW_MATRIX * vec4(vs, 1.0)).y, 0.0) + (texture(wave_tex, q / 0.9 + t * 0.03).a - 0.5) * 0.05);
 
 	// ---- reflection of the banks (level 3+): a short screen-space march along the reflected ray
@@ -247,9 +272,12 @@ void fragment() {
 							a = m;
 						}
 					}
-					vec2 e = smoothstep(vec2(0.0), vec2(0.08), uv) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - uv);
+					// Confidence: fades towards the screen edge (wide band, so the sky takes over smoothly where there is no screen data),
+					// with a hit that is thick (the ray barely went behind the surface) and with the steps spent.
+					vec2 e = smoothstep(vec2(0.0), vec2(0.18), uv) * smoothstep(vec2(0.0), vec2(0.18), 1.0 - uv);
+					float thick = 1.0 - smoothstep(0.35, 1.0, behind / (stp * 1.6 + 0.3));
 					ssr = screen_lin(textureLod(screen_tex, uv, 0.0).rgb);
-					ssr_w = e.x * e.y * (1.0 - smoothstep(8.0, 12.0, float(i))) * (1.0 - calm);
+					ssr_w = e.x * e.y * thick * (1.0 - smoothstep(5.0, 11.0, float(i))) * (1.0 - calm);
 					break;
 				}
 				stp *= 1.45;
@@ -294,9 +322,9 @@ void fragment() {
 	ALBEDO = godot_albedo(mix(alb, srgb_decode(horizon_color(normalize(ray))), far_t));
 	EMISSION = through * (1.0 - far_t);
 	SPECULAR = debug_mode == 1 ? 0.0 : 0.5 * (1.0 - ssr_w * 0.85) * (1.0 - foam);
-	ROUGHNESS = mix(mix(0.02, 0.09, gust), 0.6, foam);
+	ROUGHNESS = mix(mix(0.03, 0.09, gust), 0.6, foam);
 	ROUGHNESS = mix(ROUGHNESS, 0.4, far_t);
-	NORMAL = normalize(nv);
+	NORMAL = normalize((VIEW_MATRIX * vec4(ng, 0.0)).xyz);
 #else
 	// Self-lit (Compatibility, the low tier): everything in display-linear, then one display_out like the other world shaders.
 	vec3 light = sun_color * mix(0.2, 1.0, sun_vis) + ambient_color;
@@ -305,8 +333,16 @@ void fragment() {
 	vec3 sky = srgb_decode(sky_display(reflect(-Vw, n)));
 	vec3 refl = mix(sky, ssr, ssr_w);
 	vec3 c = mix(under, refl, F);
-	float glint = pow(max(dot(n, normalize(Vw + sun_dir)), 0.0), 1400.0) * 2.0;
-	c += vec3(1.0, 0.95, 0.85) * glint * mix(0.06, 1.0, sun_vis) * (1.0 - ssr_w) * (1.0 - calm) * (debug_mode == 1 ? 0.0 : 1.0);
+	// Glitter: a tight lobe on the sparkle normals (a Blinn-Phong with the energy normalised, (N + 2) / 8 pi, then scaled down: the sun's
+	// disc is not a point), dim at night (the moon is about 1/400000 of the sun: kept as a faint glitter) and 0 where the sun is behind.
+	vec3 Hh = normalize(Vw + sun_dir);
+#if WATER_LEVEL >= 3
+	float glint = min(pow(max(dot(ng, Hh), 0.0), 4500.0) * 3.2, 3.0);
+#else
+	float glint = pow(max(dot(n, Hh), 0.0), 1400.0) * 2.0;
+#endif
+	float sun_lum = dot(sun_color, vec3(0.2126, 0.7152, 0.0722));
+	c += vec3(1.0, 0.95, 0.85) * glint * mix(0.04, 1.0, sun_vis) * min(sun_lum, 1.0) * (1.0 - ssr_w) * (1.0 - calm) * smoothstep(0.0, 0.15, sun_dir.y) * (debug_mode == 1 ? 0.0 : 1.0);
 	c = mix(c, tm(vec3(0.82) * light * 1.3), foam);
 	if (debug_mode == 2) {
 		c = vec3(ssr_w, F, 0.0);
