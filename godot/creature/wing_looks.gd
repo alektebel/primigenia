@@ -10,7 +10,8 @@ extends RefCounted
 ## flank, placed on the body surface by `Body.point`.
 
 ## Look by creature name (look-only); any other creature gets the look of its part type.
-const BY_NAME := {"Planeador": "membrane", "Aceitera": "flipper"}
+const PlaneadorLook := preload("res://creature/planeador_look.gd")
+const BY_NAME := {"Aceitera": "flipper"}
 const BY_TYPE := {"wing_glider": "membrane", "wing_flap": "membrane", "wing_vane": "feather"}
 const DOWN_SHARE := {"membrane": .5}      ## share of a beat on the downstroke (bat.glb); others keep LocoWing.DOWNSTROKE
 const FLEX := {"membrane": .35, "feather": .18, "flipper": 0.0}   ## partial fold on the upstroke (bat: reach 0.64)
@@ -19,6 +20,8 @@ const FLEX := {"membrane": .35, "feather": .18, "flipper": 0.0}   ## partial fol
 static func look(creature_name: String, type: String) -> String:
 	if not BY_TYPE.has(type) or OS.get_environment("CPORE_OLD_WINGS") == "1":   # 1: the old sails, for before/after pictures
 		return ""                                   # insect sails keep their own builder
+	if creature_name == PlaneadorLook.NAME:
+		return PlaneadorLook.wing_variant()
 	return BY_NAME.get(creature_name, BY_TYPE[type])
 
 
@@ -50,21 +53,25 @@ class Body:
 	var th0 := .5               ## angle from the top of the back where the folded wing starts
 	var th_max := 1.9
 	var r_min := .05
+	var prof := {}               ## a look's own body surface (planeador_look.gd), empty for the plain body
 	var tail_dir := Vector3(0, 0, -1)
 
 	func _init(creature, t: float, sg: float, top_angle: float) -> void:
 		c = creature
 		side = sg
 		th0 = top_angle
-		var n: int = c.rest.size()
+		var spine = c.get_meta("look_body").c if c.has_meta("look_body") else c.rest
+		var n: int = spine.size()
 		arc.resize(n)
 		for i in range(1, n):
-			arc[i] = arc[i - 1] + (c.rest[i] as Vector3).distance_to(c.rest[i - 1])
+			arc[i] = arc[i - 1] + (spine[i] as Vector3).distance_to(spine[i - 1])
 		var f := clampf(t, 0.0, 1.0) * (n - 1)
 		var i0 := mini(int(f), n - 2)
 		s0 = lerpf(arc[i0], arc[i0 + 1], f - i0)
 		var max_r := 0.0
-		for r in c.rad:
+		if c.has_meta("look_body"):
+			prof = c.get_meta("look_body")
+		for r in (prof.r if not prof.is_empty() else c.rad):
 			max_r = maxf(max_r, float(r))
 		r_min = max_r * .55
 		tail_dir = ((c.rest[0] as Vector3) - (c.rest[mini(6, n - 1)] as Vector3)).normalized()
@@ -78,9 +85,10 @@ class Body:
 		return 1.0
 
 	func radius(t: float) -> float:
-		var f: float = t * (c.rad.size() - 1)
-		var i: int = mini(int(f), c.rad.size() - 2)
-		return lerpf(c.rad[i], c.rad[i + 1], f - i)
+		var rads = c.rad if prof.is_empty() else prof.r
+		var f: float = t * (rads.size() - 1)
+		var i: int = mini(int(f), rads.size() - 2)
+		return lerpf(rads[i], rads[i + 1], f - i)
 
 	## Creature-space point `lift` metres off the skin, `along` metres behind the shoulder, `down` metres down the flank;
 	## a negative `down` rises straight up over the back (the raised elbow of a folded membrane wing).
@@ -90,7 +98,7 @@ class Body:
 		var over := maxf(end - s, 0.0)
 		var t := t_at(maxf(s, end))
 		var th := clampf(th0 + maxf(down, 0.0) / maxf(radius(t), r_min), .08, th_max)
-		var a: Dictionary = c.anchor(t, side * th)
+		var a: Dictionary = c.anchor(t, side * th) if prof.is_empty() else PlaneadorLook.surface(prof, t, side * th)
 		var p: Vector3 = a["p"] + (a["n"] as Vector3) * lift + Vector3(0, maxf(-down, 0.0), 0)
 		if over > 0.0:
 			p += tail_dir * over
@@ -102,16 +110,22 @@ class Body:
 	func outside(p: Vector3, gap: float) -> Vector3:
 		var best := 1e9
 		var bi := 0
-		for i in range(0, c.rest.size()):
-			var d := p.distance_squared_to(c.rest[i])
+		var centres = c.rest if prof.is_empty() else prof.c
+		var rads = c.rad if prof.is_empty() else prof.r
+		for i in range(0, centres.size()):
+			var d := p.distance_squared_to(centres[i])
 			if d < best:
 				best = d
 				bi = i
-		var v: Vector3 = p - (c.rest[bi] as Vector3)
-		var need: float = float(c.rad[bi]) * 1.06 + gap
+		var v: Vector3 = p - (centres[bi] as Vector3)
+		var tall := 1.0 if prof.is_empty() else float(prof.ru[bi] if v.y > 0.0 else prof.rd[bi])
+		v.y /= tall
+		var need: float = float(rads[bi]) * 1.06 + gap
 		if v.length() >= need:
 			return p
-		return (c.rest[bi] as Vector3) + (v.normalized() if v.length() > 1e-4 else Vector3(side, .5, 0).normalized()) * need
+		v = (v.normalized() if v.length() > 1e-4 else Vector3(side, .5, 0).normalized()) * need
+		v.y *= tall
+		return (centres[bi] as Vector3) + v
 
 
 ## One growing mesh: a list of vertices per pose, built by running the same generator once per pose.
@@ -180,16 +194,25 @@ static func build(creature, entry: Node3D, style: String, part: Dictionary, sg: 
 	var xf := entry.transform
 	var inv := xf.affine_inverse()
 	var top := .42 if style != "flipper" else float(part.get("ang", 1.25)) - .12
+	var deep: bool = creature.has_meta("look_body")
+	if deep:
+		top = .72                                       # the deeper chest: the folded wing lies on the flank, not on top of the back
 	var body := Body.new(creature, shoulder_t, float(sg), top)
 	body.th_max = 1.75 if style == "flipper" else 1.6     # folded wings stay above the hips
 	var shoulder: Vector3 = xf.origin
 	var max_r := 0.0
 	for r in creature.rad:
 		max_r = maxf(max_r, float(r))
+	if creature.has_meta("look_body"):
+		max_r = 0.0
+		for r in creature.get_meta("look_body").r:
+			max_r = maxf(max_r, float(r))
 	var span: float = info.span
 	var chord: float = info.chord
 	var behind := body.s0
 	var fl := clampf(span * .48, .05, behind + .2 * span)
+	if creature.has_meta("look_body"):
+		fl = behind + PlaneadorLook.FOLD_PAST_TAIL
 	var depth := clampf(fl * .34, .03, max_r * 1.9)
 	var poses := []
 	for f in [1.0, .5, 0.0]:                       # base (folded) first, then the two blend shapes
@@ -204,7 +227,7 @@ static func build(creature, entry: Node3D, style: String, part: Dictionary, sg: 
 			var camber := .05 * q.x + .05 * chord * sin(PI * clampf(q.y / maxf(chord * 1.4, 1e-4), 0.0, 1.0))
 			return Vector3(q.x, camber + lift, -q.y)
 		var wrapped := func(q: Vector2, lift: float) -> Vector3:
-			return inv * body.point(q.x, q.y, .012 + lift)
+			return inv * body.point(q.x, maxf(q.y, -.01) if style == "feather" else (q.y * .4 if deep and q.y < 0.0 else q.y), .012 + lift)
 		if f == 1.0:
 			ps.map = wrapped
 		elif f == 0.0:
@@ -459,14 +482,14 @@ static func _feathers(ps: Pose, part: Dictionary) -> Array:
 		if folded:
 			length = lerpf(F * .6, F * .96, u) - root.x
 		var w: float = width.call(lerpf(C * .19, C * .15, u))
-		_feather(vane, ps, root, dir.call(lerpf(14.0, 88.0, pow(u, 1.15)), lerpf(13.0, 1.0, u)), length, w, layer * (.2 + .25 * u), Color(.72, 0, .9 - .12 * (i % 2), 1), .5 if i >= np - 6 and not folded else 0.0, 10)
+		_feather(vane, ps, root, dir.call(lerpf(14.0, 88.0, pow(u, 1.15)), lerpf(13.0, 1.0, u)), length, w, layer * (.2 + .25 * u), Color(1.0, 0, .78 - .14 * (i % 2), 1) if folded else Color(.72, 0, .9 - .12 * (i % 2), 1), .5 if i >= np - 6 and not folded else 0.0, 10)
 	# secondaries along the forearm, tertials along the upper arm
 	var ns := 11
 	for i in ns:
 		var u := float(i) / (ns - 1)
 		var root: Vector2 = back.call(E.lerp(W, u), .1)
 		var length := F * lerpf(.72, .62, u) if folded else C * lerpf(.86, .9, u)
-		_feather(vane, ps, root, dir.call(lerpf(-2.0, 10.0, u), lerpf(20.0, 14.0, u)), length, width.call(E.distance_to(W) / ns * 1.7 if not folded else D * .34), layer * (1.1 - .3 * u), Color(.42, .06, 1.0 - .14 * (i % 2), 1))
+		_feather(vane, ps, root, dir.call(lerpf(-2.0, 10.0, u), lerpf(20.0, 14.0, u)), length, width.call(E.distance_to(W) / ns * 1.7 if not folded else D * .34), layer * (1.1 - .3 * u), Color(.68 if folded else .42, .06, 1.0 - .18 * (i % 2), 1))
 	for i in 5:
 		var u := float(i) / 5.0
 		var root: Vector2 = back.call(S.lerp(E, u), .1)
@@ -495,7 +518,7 @@ static func _feathers(ps: Pose, part: Dictionary) -> Array:
 		for k in NU:
 			var u := float(k) / (NU - 1)
 			var scallop := .06 * absf(sin(PI * u * 13.0)) - .06
-			var depth_c := (.40 + scallop) * (1.0 - .55 * smoothstep(.78, 1.0, u))
+			var depth_c := (.40 + scallop) * (1.0 - .55 * smoothstep(.78, 1.0, u)) * (.55 if folded else 1.0)   # folded: leave the paler covert band and the dark flight feathers showing
 			var q: Vector2 = back.call(line.call(u), lerpf(-.07, depth_c, v))
 			vane.add(ps.map.call(q, layer * 3.0 + layer * sin(PI * v) * .9), Color(.18 + .1 * v, .0, 1.06 - .2 * v, 1), Vector2(sin(u * PI * 26.0) * .7, v * .7))
 	vane.grid(first, NV, NU)
@@ -516,7 +539,7 @@ static func _feathers(ps: Pose, part: Dictionary) -> Array:
 static func _flipper(ps: Pose) -> Array:
 	var sheet := Sheet.new()
 	var fold := ps.folded
-	var length := ps.span * 1.75      # visual length (starting value; the flight model's span is untouched)
+	var length := ps.span * 1.55      # visual length (starting value; the flight model's span is untouched)
 	var width := length * .4
 	var axis: Vector2
 	if fold == 1.0:
@@ -542,14 +565,18 @@ static func _flipper(ps: Pose) -> Array:
 			for k in NW:
 				var v := float(k) / (NW - 1) * 2.0 - 1.0
 				var t := thick * (1.0 - .6 * s) * sqrt(maxf(0.0, 1.0 - v * v)) * (1.0 - .45 * maxf(v, 0.0))
-				sheet.add(at.call(s, v, thick * .5 + face * t * .5), Color(.3 + .35 * maxf(-v, 0.0), 0.0 if face > 0.0 else .6, 1.0, 1), Vector2(v * .4, s * .5))
+				sheet.add(at.call(s, v, thick * .5 + face * t * .5), Color(.3 + .35 * maxf(-v, 0.0), 0.0 if face > 0.0 else .22, 1.0, 1), Vector2(v * .4, s * .5))
 		sheet.grid(first, NL, NW)
-	# rows of scale feathers on the outer face
-	for row in 5:
-		var n := 5 - (1 if row > 2 else 0)
-		for i in n:
-			var v := (float(i) + .5 + .25 * (row % 2)) / (n + .25) * 2.0 - 1.0
-			var s := .08 + .17 * row
-			var root: Vector2 = axis * (length * s) + across * (float(w_at.call(s)) * .45 * v)
-			_feather(sheet, ps, root, axis + across * (.12 * v), length * .2, width * .2, thick * (1.0 - .5 * s) * sqrt(maxf(0.0, 1.0 - v * v * .8)) + thick * .5, Color(.22 + .1 * (row % 2), 0.0, .9 + .14 * ((i + row) % 2), 1), 0.0, 4)
+	# rows of scale feathers on both faces, so neither side reads as a smooth plank
+	for face in [1.0, -1.0]:
+		for row in 5:
+			var n := 5 - (1 if row > 2 else 0)
+			for i in n:
+				var v := (float(i) + .5 + .25 * (row % 2)) / (n + .25) * 2.0 - 1.0
+				var s := .08 + .17 * row
+				var root: Vector2 = axis * (length * s) + across * (float(w_at.call(s)) * .45 * v)
+				var off := thick * (.5 + (1.0 - .5 * s) * sqrt(maxf(0.0, 1.0 - v * v * .8)) * .9)
+				if face < 0.0:
+					off = thick * .5 - (off - thick * .5) - .001
+				_feather(sheet, ps, root, axis + across * (.12 * v), length * .2, width * .2, off, Color(.22 + .1 * (row % 2), 0.0 if face > 0.0 else .18, .9 + .14 * ((i + row) % 2), 1), 0.0, 4)
 	return [sheet]

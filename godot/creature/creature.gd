@@ -2,6 +2,7 @@ class_name Creature
 extends Node3D
 
 const WingLooks := preload("res://creature/wing_looks.gd")
+const PlaneadorLook := preload("res://creature/planeador_look.gd")   ## look only
 ## A creature built from a cpore.creature/4 genome (port of the anatomy in
 ## web/creature/rig.js). This node is the WORLD PLACEMENT: put its origin on
 ## the ground; the creature faces local +Z, +Y is up (same frame as rig.js).
@@ -151,6 +152,10 @@ func build(g: Dictionary) -> void:
 			var sym := acos(clampf(cos(float(j) / RN * 6.28318), -1.0, 1.0))
 			body_geo.uv[i * RN + j] = Vector2(arc, sym * rad[i])
 			body_geo.uv2[i * RN + j] = Vector2(rad[i], float(i) / (NS - 1))
+	if PlaneadorLook.active(genome):
+		PlaneadorLook.shape(self, body_geo)
+	elif has_meta("look_body"):
+		remove_meta("look_body")
 	_body_geo = body_geo
 	_weld_part = _weldable_mouth()
 	var has_leg := false
@@ -174,6 +179,8 @@ func build(g: Dictionary) -> void:
 	_build_skeleton(body_geo)
 	_build_parts()
 	_layout_legs()
+	if has_meta("look_body"):
+		PlaneadorLook.tail(self, WingLooks.Sheet)
 	_build_growth()
 	_compute_stats()
 	_setup_actuation()
@@ -632,10 +639,17 @@ func _build_parts() -> void:
 				if fit_s != Vector3.ONE:
 					xf.basis = xf.basis * Basis.from_scale(fit_s)
 			g.transform = xf
+			var wing_t := pt
+			if has_meta("look_body"):
+				g.transform = PlaneadorLook.place(self, str(p["type"]), sg, xf)
+				if str(p["type"]) == "pico":
+					PlaneadorLook.beak(self, g)
+				elif g.has_meta("wing_info"):
+					wing_t = PlaneadorLook.SHOULDER_T
 			if g.has_meta("wing_info") and radial == null:
 				var wing_look := WingLooks.look(str(genome.get("name", "")), str(p["type"]))
 				if wing_look != "":
-					WingLooks.build(self, g, wing_look, p, sg, pt)
+					WingLooks.build(self, g, wing_look, p, sg, wing_t)
 			if pi == _weld_part:
 				_weld_mouth(g, xf, bone_for_t(p["t"]))
 			if (p.type in ["ojo", "tallo", "eye_stalk", "cuerno", "pua", "tail_spike", "placa", "cresta", "romo", "jaw_nipper", "tail_hammer"] or new_ear or (p.type == "fauces" and CreatureParts.Exemplars.NEW_MOUTH)) and CreatureJoints.level > 0:
@@ -1026,6 +1040,8 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 		leg.toe_reach = float(segs["reach"])
 	leg.upper_length = a
 	leg.lower_length = b
+	if has_meta("look_body"):
+		PlaneadorLook.leg(self, leg)
 	leg.width = pose["w"]
 	leg.mirrored_mesh = fitted
 	var tag := "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]

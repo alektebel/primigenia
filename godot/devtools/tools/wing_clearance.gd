@@ -49,7 +49,9 @@ func _run() -> void:
 func _measure(c: Creature, name: String, pose: String, info: Dictionary) -> void:
 	var spine := []
 	var bx: Transform3D = c.body_root.global_transform
-	for p in c.rest:
+	var look: Dictionary = c.get_meta("look_body") if c.has_meta("look_body") else {}
+	var rads = look.r if not look.is_empty() else c.rad
+	for p in (look.c if not look.is_empty() else c.rest):
 		spine.append(bx * (p as Vector3))
 	var legs := []
 	for l in c.legs:
@@ -85,7 +87,7 @@ func _measure(c: Creature, name: String, pose: String, info: Dictionary) -> void
 				var d := 0.0
 				for k in spine.size() - 1:
 					var q := Geometry3D.get_closest_point_to_segment(v, spine[k], spine[k + 1])
-					d = maxf(d, float(c.rad[k]) * .9 - v.distance_to(q))
+					d = maxf(d, float(rads[k]) * .9 - v.distance_to(q))
 				if d > .01:
 					in_body += 1
 					deep_body = maxf(deep_body, d)

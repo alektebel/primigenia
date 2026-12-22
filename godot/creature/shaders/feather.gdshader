@@ -23,6 +23,7 @@ void fragment() {
 	sk *= 1.0 - 0.12 * barb * fade;
 	sk = mix(sk, sk * 1.5 + vec3(0.03), shaft * 0.55);
 	sk *= 1.0 - 0.3 * smoothstep(0.62, 1.0, abs(UV.x));   // each blade's edge, so the rows read
+	sk = mix(sk, cC, 0.34 * smoothstep(0.84, 0.95, UV.y) * (1.0 - smoothstep(0.55, 0.75, COLOR.r)));   // a pale tip on the body feathers, not on the dark flight feathers
 	ALBEDO = sk;
 	ROUGHNESS = mix(0.86, 0.55, uWet);
 	SPECULAR = 0.12;

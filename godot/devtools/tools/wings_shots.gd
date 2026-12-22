@@ -1,7 +1,7 @@
 extends SceneTree
 ## Stills and clip frames of the winged creatures (docs/briefs/wings.md). Software GL only.
 ##   LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy --path godot \
-##     --script res://devtools/tools/wings_shots.gd -- <genome.json> <out_dir> <frame.json> [stills|clip|stats|sheet:<wing look>]
+##     --script res://devtools/tools/wings_shots.gd -- <genome.json> <out_dir> <frame.json> [stills|clip|stats|land|sizes]
 ## The camera of the first run is written to <frame.json>; later runs (the "after") reuse it. Poses go through the real hooks:
 ## "folded" = the action layer at rest, "spread" = the flight glide pose, "up"/"down" = the ends of the beat.
 const LocoWing := preload("res://locomotion/loco_wing.gd")
@@ -52,11 +52,17 @@ func _run() -> void:
 	var fr := _framing(frame_file)
 	if mode == "clip":
 		await _clip(fr)
+	elif mode == "land":
+		await _land(fr)
+	elif mode == "sizes":
+		await _sizes(g, fr)
 	else:
 		for pose in ["folded", "spread", "up", "down"]:
 			_pose(pose)
 			for view in ["side", "front", "top", "3q", "game"]:
 				await _shot("%s_%s" % [pose, view], view, fr, pose != "folded")
+			if pose == "folded":
+				await _head_shots()
 	quit()
 
 
@@ -170,6 +176,95 @@ func _shot(name: String, view: String, fr: Dictionary, open: bool) -> void:
 	(vp.get_node("floor") as Node3D).visible = view != "top" or not open
 	_camera(view, fr, open)
 	await _save("%s/%s.jpg" % [out, name])
+
+
+## Today's size beside 1.5x, on the ground and gliding. A display scale only: making it bigger in the game would change the sim.
+func _sizes(g: Dictionary, fr: Dictionary) -> void:
+	var big := Creature.new()
+	vp.add_child(big)
+	big.build(g)
+	big.pose_legs_rest()
+	DrawMerge.merge(big)
+	big.scale = Vector3.ONE * 1.5
+	await process_frame
+	var small := animal
+	for pose in ["folded", "spread"]:
+		var gap: float = (float(fr.all_r) if pose == "spread" else float(fr.body_r)) * (1.25 if pose == "spread" else 1.0)
+		for c in [small, big]:
+			animal = c
+			_pose(pose)
+		animal = small
+		var lift := float(fr.all_r) * .6 if pose == "spread" else 0.0
+		small.position = Vector3(-gap, lift, 0)
+		big.position = Vector3(gap, lift, 0)
+		cam.fov = 40.0
+		var r := gap * 2.3
+		var from := Vector3(.55, .42, .75) if pose == "spread" else Vector3(.8, .25, .55)
+		var centre := Vector3(0, lift + .3, 0)
+		if pose == "folded":      # side by side along the view's own right, so neither hides the other
+			var right := Vector3.UP.cross(from).normalized()
+			small.position = -right * gap * 1.3
+			big.position = right * gap * 1.3
+			r *= 1.15
+		cam.position = centre + from.normalized() * (r / sin(deg_to_rad(20.0)) * .72)
+		cam.look_at(centre, Vector3.UP)
+		await _save("%s/sizes_%s.jpg" % [out, pose])
+	big.queue_free()
+
+
+## A short glide and a landing, 30 fps. Scripted for this page (the path is not the game's flight model): the wing shapes, the beat
+## and the fold go through the real hooks; the legs tuck in the air and reach for the ground.
+func _land(fr: Dictionary) -> void:
+	var dt := 1.0 / 30.0
+	var w := LocoWing.new(30.0, wing.info)
+	var rest := []
+	for leg in animal.legs:
+		rest.append((leg.foot_target as Vector3))
+	var top := maxf(float(fr.all_r), .9)
+	var total := 4.4
+	var down_at := 2.6
+	var floor_node := vp.get_node("floor") as Node3D
+	floor_node.visible = true
+	ActionRig.reset(animal)
+	for k in 30:                                   # already gliding when the clip starts
+		w.step(dt, {"mode": "glide"})
+	for n in int(total / dt):
+		var t := n * dt
+		var u := clampf(t / down_at, 0.0, 1.0)
+		var mode := "glide" if t < 1.7 else ("flap" if t < down_at + .1 else "ground")
+		w.step(dt, {"mode": mode})
+		ActionRig.reset(animal)
+		LocoWing.apply(animal, w.channels())
+		var y := top * pow(1.0 - u, 1.6)
+		var z := -2.6 * pow(1.0 - u, 1.35)
+		var hop := .09 * sin(PI * clampf((t - down_at) / .32, 0.0, 1.0))
+		animal.position = Vector3(0, y + hop, z + .12 * clampf((t - down_at) / .32, 0.0, 1.0))
+		animal.rotation.x = -.38 * sin(PI * clampf((t - 1.7) / 1.1, 0.0, 1.0))     # flare: nose up before touching
+		var tuck := 1.0 - smoothstep(1.7, down_at - .1, t)
+		for i in animal.legs.size():
+			var leg = animal.legs[i]
+			var tucked: Vector3 = (rest[i] as Vector3) + Vector3(0, .2, -.13)
+			leg.foot_target = animal.global_transform * (rest[i] as Vector3).lerp(tucked, maxf(tuck, sin(PI * clampf((t - down_at) / .32, 0.0, 1.0)) * .25))
+			leg.solve()
+		cam.fov = 34.0
+		var look := Vector3(0, .3 + y * .7, z * .9)
+		cam.position = look + Vector3(1.0, .28, .5).normalized() * (float(fr.all_r) * 3.1)
+		cam.look_at(look, Vector3.UP)
+		await _save("%s/l_%04d.jpg" % [out, n])
+
+
+## Close-ups of the head from the side and three-quarter, for the beak.
+func _head_shots() -> void:
+	animal.position = Vector3.ZERO
+	for e in animal.parts:
+		if e.type != "pico":
+			continue
+		var c: Vector3 = (e.node as Node3D).global_position + Vector3(0, 0, .04)
+		cam.fov = 30.0
+		for v in [["head_side", Vector3(1, .05, 0)], ["head_3q", Vector3(.7, .2, .7)]]:
+			cam.position = c + (v[1] as Vector3).normalized() * .75
+			cam.look_at(c, Vector3.UP)
+			await _save("%s/%s.jpg" % [out, v[0]])
 
 
 ## 30 fps: rest 0.8 s, take off (unfold), glide 0.7 s, flap 2.4 s, glide, land (fold), rest.
