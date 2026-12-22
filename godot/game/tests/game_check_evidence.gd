@@ -38,7 +38,7 @@ func _run() -> void:
 	out = args[0]
 	var steps: PackedStringArray = (args[1] if args.size() > 1 else "menu,start,species,walk").split(",")
 	DirAccess.make_dir_recursive_absolute(out)
-	root.size = Vector2i(960, 540)
+	root.size = Vector2i(640, 360) if "walk" in steps or "motion" in steps else Vector2i(960, 540)
 	game = root.get_node("Game")
 	game.persist_settings = false
 	game.settings.quality = "high"          # the owner's setting (their settings.cfg); "auto" would pick low under software GL
@@ -183,6 +183,8 @@ func _species_stills() -> void:
 		game.stage.debug_now({"op": 1, "id": i + 1, "x": home.x, "z": home.y})
 
 func _walk_clips() -> void:
+	if island.grass != null:
+		island.grass.visible = false
 	var setup: Dictionary = game.stage.world.get_setup()
 	var seen := {}
 	game.stage.debug_now({"op": 6, "a": 1})       # god only: the wild walk their own way
@@ -200,7 +202,7 @@ func _walk_clips() -> void:
 		var cb := func() -> void:
 			_look_at_host(h, 1.3, 3.2, 0.6)
 		RenderingServer.frame_pre_draw.connect(cb)
-		for f in 36:
+		for f in 24:
 			await settle(1)
 			await process_frame
 			await RenderingServer.frame_post_draw
@@ -275,8 +277,12 @@ func _editor() -> void:
 	await shot("22_editor_spine_bent")
 	ed._stage_release(press)
 	await settle(10)
-	var q: Vector3 = ed.view.column.points[ed.view.column.points.size() / 3]
-	var qp: Vector2 = ed.camera.unproject_position(q)
+	var qp := Vector2.ZERO
+	var cps = ed.view.column.points
+	for k in range(cps.size() - 1, 1, -1):          # a vertebra that no part covers
+		qp = ed.camera.unproject_position(cps[k])
+		if ed._pick(qp).kind == "node":
+			break
 	var before: float = ed.model.doc.nodes.reduce(func(a, n): return a + float(n.r), 0.0)
 	_motion(ed, qp)
 	for i in 6:
@@ -300,6 +306,8 @@ func _editor() -> void:
 
 # A running turn (the player crowds a wild animal so it flees) and a death (debug KILL), for the self-collision fixes.
 func _motion_stills() -> void:
+	if island.grass != null:
+		island.grass.visible = false
 	var setup: Dictionary = game.stage.world.get_setup()
 	for sp in [0, 3]:
 		for i in setup.wild.size():
@@ -319,7 +327,7 @@ func _motion_stills() -> void:
 			RenderingServer.frame_pre_draw.connect(cb)
 			var last := h.rotation.y as float
 			var last_p: Vector3 = h.global_position
-			for f in 40:
+			for f in 24:
 				await settle(3)
 				await process_frame
 				await RenderingServer.frame_post_draw
@@ -335,7 +343,7 @@ func _motion_stills() -> void:
 				game.stage.debug_now({"op": 3, "id": i + 1})
 				var dd := out.path_join("death_" + name)
 				DirAccess.make_dir_recursive_absolute(dd)
-				for f in 24:
+				for f in 16:
 					await settle(3)
 					await process_frame
 					await RenderingServer.frame_post_draw
