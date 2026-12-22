@@ -21,28 +21,32 @@ func _run() -> void:
 	var frames := int(a[3]) if a.size() > 3 else 0
 	DirAccess.make_dir_recursive_absolute(out)
 	var stage := CreaturePreview.new(self, Vector2i(w, w * 9 / 16))
+	var only := a[4] if a.size() > 4 else ""
 	for id in SCALE.keys():
+		if only != "" and id != only:
+			continue
 		var group: Array = []
-		var z := -GAP
+		var z := GAP
 		for spec in [[old_path, 1.0], [NEW_STARTER, 1.0], ["res://game/data/%s.json" % id, float(SCALE[id])]]:
 			var c := Creature.new()
 			stage.world_root.add_child(c)
 			_load(c, spec[0], spec[1])
 			c.position = Vector3(0, 0, z)
-			z += GAP
+			z -= GAP
 			group.append(c)
 		for k in 6:
 			await process_frame
-		var target := Vector3(0, 0.55, 0)
-		stage.orbit(target, PI * .5, .06, 7.6, 40.0)
+		var target := Vector3(0, 1.3 if id == "zanco" else 0.55, 0)   # Zanco is tall: the camera stands farther back
+		var dist := 12.0 if id == "zanco" else 7.6
+		stage.orbit(target, PI * .5, .06, dist, 30.0)
 		(await stage.capture(self, 3)).save_jpg("%s/%s-side.jpg" % [out, id], .9)
-		stage.orbit(target, 0.62, .2, 7.6, 40.0)
+		stage.orbit(target, 0.62, .2, dist, 30.0)
 		(await stage.capture(self, 3)).save_jpg("%s/%s-q34.jpg" % [out, id], .9)
 		if frames > 0:
 			var d := "%s/%s-turn" % [out, id]
 			DirAccess.make_dir_recursive_absolute(d)
 			for f in frames:
-				stage.orbit(target, PI * .5 + TAU * float(f) / float(frames), .16, 7.6, 40.0)
+				stage.orbit(target, PI * .5 + TAU * float(f) / float(frames), .16, dist, 30.0)
 				(await stage.capture(self, 1)).save_jpg("%s/%03d.jpg" % [d, f], .88)
 		for c in group:
 			c.queue_free()

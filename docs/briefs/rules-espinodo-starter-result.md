@@ -125,3 +125,65 @@ The failing prerequisites of `make -k test` suppress its final recipe. A separat
 ## Not verified
 
 No Xvfb or video capture. Sonnet still needs the in-game walk/chase clip and starter comparison beside each valley species. No visual review of island foot contact, slopes or camera composition, no GPU or owner playthrough, no tracker sign-off. The movement measurements cover the headless courses. No release or Windows build. No commit, merge or push.
+
+## Verification by Sonnet (2026-12-22)
+
+Codex's tree was committed unchanged as `a36432e9` (the STATUS.md edit was already only the ids line). "main" below is `e6e5ca47`, the base of this branch. `claude/v0.1-restore` has since moved three docs-only commits (A252, A253).
+
+### New failures against main
+
+| Check | main | this branch | New? | Cause |
+|---|---|---|---|---|
+| `nest-test` FL3 solo duel | passes (50.5 / 69.5 %) | fails (83.5 / 60.5 %) | **yes** | smaller starter |
+| `godot-devtools-test`, `arena/tests/test_beats.gd` | passes | 4 failures, then a script error at line 148 skips the rest of that file (6726 checks, 4 failures overall) | **yes** | smaller starter (fails with main's core plus the new genome; passes with the new core plus the old genome). Why the arena foe lands no bite on the small body is **not diagnosed**. |
+| senses `-m32` | passes | passes (same hash `f6b8b068cb33e343` at O0, O2, m32) | no | Codex's sandbox killed it |
+| LeakSanitizer in `make -k test` | - | passes | no | Codex's sandbox (ptrace) |
+| `godot-creature-test` | 1598/114, radial 286/3 | 1598/114, radial 286/3 | no | known |
+| first-loop pacing | 4 of 6 runs fail | 4 of 6 runs fail | partly, see below | |
+
+Suites on this branch, exit 0: alpha-release 32/0, nest-edit 20/0, eye 16/0, editor-exit 37/0, owner exit 10/0, monkey 60306 inputs 0 failures, skip 62/0, look-tuner 718/0, realism 64/0, fit, joint-fold 1392/0. `make -k test` failed only on FL3; its final recipe, run separately, passed every step (routes: see Handoff).
+
+### FL3 solo duel: mechanism
+
+200 seeds, per duel, "Guard alone, no dodge". "Attempts" are wind-ups.
+
+| | player hits / attempts | player damage | guard hits / attempts | guard damage | wins |
+|---|---|---|---|---|---|
+| 64 cm (old) | 4.51 / 5.92 | 75.0 | 2.46 / 2.93 | 103.2 | 51 % |
+| 51 cm (new) | 4.83 / 5.97 | 80.3 | 2.13 / 2.97 | 85.5 | 83.5 % |
+
+The guard needs about 2.5 landed hits to kill, so losing 13 % of them flips many duels. The player's output (about 80) also sits just under the guard's 81 hp, so outcomes are knife-edged. It is not the bite reach: reach is measured from the attacker's centre to the target's surface, so the guard's window does not depend on the target's size. Four size laws move with the radius: the lock turn rate (`combat.c:897`, faster), the strike band (`combat.c:911`), the lunge stop (`combat.c:2048`) and the gait speed (`stage_world.c` `gait_speed`, slower). Giving any one of them back its 64 cm value lowers the win rate (to 70, 48, 56.5 and 67 %). Applied one at a time to the OLD body the effects do not add up (speed alone gives 16 %), so there is no single cause and no law that "should already scale and does not". **Nothing implemented; the threshold is untouched and the test stays failing.**
+
+Options (wins %, rows: scout+2, guard+2, 3 foes+2, 3 foes+3, guard alone, guard alone with dodge; bands: rows 3 50-75, row 4 >= 70, row 5 40-60, row 6 >= row 5 + 10):
+
+| Option | 1 | 2 | 3 | 4 | 5 | 6 | Passes |
+|---|---|---|---|---|---|---|---|
+| as is | 100 | 100 | 58.5 | 75 | 83.5 | 60.5 | no |
+| **A. raider guard and leader radius x0.8 too** (60 -> 48, 84 -> 67 cm; data table, visibly smaller raiders) | 100 | 100 | 63 | 77 | 51.5 | 70 | yes |
+| **B. strike band and lunge stop use the 64 cm radius for the player** (code law, hard to justify) | 100 | 99.5 | 53 | 77.5 | 42.5 | 56.5 | yes |
+| C. guard radius only x0.8 | 100 | 100 | 61.5 | 83 | 51.5 | 70 | yes |
+| D. guard hp 81 -> 84 | 100 | 100 | 54.5 | 72.5 | 55 | 50 | no (dodge) |
+| E. starter hp x0.85 | 100 | 100 | 45 | 63 | 83.5 | 59 | no |
+| F. starter stamina 80 | 100 | 100 | 58.5 | 75 | 83.5 | 43 | no |
+| G. starter keeps its old gait speed | 100 | 100 | 62.5 | 79 | 67 | 76.5 | no |
+
+A is the one I would take: it keeps the owner's 80 % and the sizes stay proportional. It was measured in a harness (`build/r1/duel.c`), not in the real test, and it moves the raid goldens and the FL1 .7/1/1.4 sizes.
+
+### The "no damage" stalemate
+
+Reproduced with main's bot on this branch, seed 1 friend_first: from about tick 3700 to 8250 both hp stay frozen (36 and 27) with more than 300 dashes. Mechanism: the scout is out of breath (stamina about 10, a bite costs 9), so it attacks as soon as it can; the bot dashes out of every wind-up, which puts it 5-7 m away; bite reach is 1.8 m and the bot never gives a walk order, so it never bites back. A variant bot that, after 300 ticks without damage, keeps the fight but walks in resolves it. **So a human is not hard-locked: walking in (or fleeing) ends it. A player who only dashes and never approaches can keep it going for ever; the game has no timeout.** Codex's bot change (stop dashing) is inert unless that stall happens: on main and on this branch old and new bot give identical hashes in every run that did not stall. It does hide the stall from the e2e. Whether the small starter makes the stall more likely is **not established** (one run of six; a C harness with 200 seeds per body produced none for either).
+
+### First-loop pacing
+
+Windows: friend 1800-3600, recruit 3000-4800, evolution 5400-7200 ticks.
+
+| Run | main | branch | Attribution (starter-only / speed-only trees) |
+|---|---|---|---|
+| s1 friend_first | ok (evo 7092) | evo 8057 late | **new**; speed-only also late (7417); starter-only run failed to break the mound |
+| s7 friend_first | **fails: bot dies at the mound** | ok | fixed |
+| s42 friend_first | ok | ok | |
+| s1 nest_first | friend 5385, recruit 6161, evo 7420 | friend 3812, recruit 5094 | pre-existing |
+| s7 nest_first | friend 3713 | evo 5324 early | **new** window; starter-only also early (5144) |
+| s42 nest_first | evo 4466 early | friend 4044, recruit 5268 | **new** windows; neither change alone does it |
+
+The bot change causes none of them. Every seed diverges within about 50 ticks, so attribution from single seeds is weak. In the hybrid trees 4 of 12 runs could not break the mound or hit the wall guard: the bot is fragile.

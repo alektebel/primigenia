@@ -15,7 +15,8 @@ var _heading := Vector2.ZERO
 var _out := "/tmp/a251"
 var _mode := "clip"
 var _frames := 480
-var _start_tick := 850
+var _start_tick := 885
+var _chase := false   # chase=1: the player is put 14 m from the raider, towards the nest, so it goes after it
 
 func _initialize() -> void:
 	_go.call_deferred()
@@ -58,6 +59,8 @@ func _go() -> void:
 			_out = a.trim_prefix("out=")
 		elif a.begins_with("frames="):
 			_frames = int(a.trim_prefix("frames="))
+		elif a.begins_with("chase="):
+			_chase = a.trim_prefix("chase=") == "1"
 		elif a.begins_with("start="):
 			_start_tick = int(a.trim_prefix("start="))
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -108,10 +111,20 @@ func _raid() -> void:
 	for i in range(1, st().entities.size()):
 		var e: Dictionary = st().entities[i]
 		var dd := Vector2(float(e.x) - float(p.x), float(e.z) - float(p.z)).length()
-		if int(e.species) == 2 and not bool(e.dead) and dd < bd:
+		if int(e.species) == 2 and not bool(e.dead) and dd > 25.0 and dd < bd:   # nearer species-2 bodies are the siblings
 			bd = dd
 			esp = i
 	print("raider #", esp, " at ", bd, " m")
+	if _chase:
+		var r: Dictionary = st().entities[esp]
+		var back := (Vector2(float(p.x), float(p.z)) - Vector2(float(r.x), float(r.z))).normalized()
+		for turn in [0.0, 0.6, -0.6, 1.2, -1.2, 3.14]:
+			var at: Vector2 = Vector2(float(r.x), float(r.z)) + back.rotated(turn) * 14.0
+			var rc: int = stage.debug_now({"op": 1, "id": 0, "x": at.x, "z": at.y})
+			print("teleport rc ", rc)
+			if rc == 0:
+				break
+		stage.step_ticks(1)
 	island.chase_enabled = false
 	var a := Vector2(float(st().entities[0].x), float(st().entities[0].z))
 	var b := Vector2(float(st().entities[esp].x), float(st().entities[esp].z))
@@ -140,14 +153,29 @@ func _raid() -> void:
 			break
 		var pos3 := Vector3(cur.x, game.ground(cur.x, cur.y), cur.y)
 		island.camera.fov = 40.0
-		island.camera.position = pos3 + side * 7.5 + Vector3.UP * 2.0
-		island.camera.look_at(pos3 + Vector3.UP * 0.5)
+		var aim := pos3
+		var back_m := 7.5
+		if _chase:   # both bodies in frame: aim between them, farther the wider the gap
+			var me: Dictionary = s.entities[0]
+			var mp := Vector3(float(me.x), game.ground(float(me.x), float(me.z)), float(me.z))
+			aim = pos3.lerp(mp, 0.5)
+			side = (mp - pos3).normalized().cross(Vector3.UP).normalized() if f == 0 else side
+			back_m = clampf(pos3.distance_to(mp) * 0.9, 6.0, 16.0)
+		island.camera.position = aim + side * back_m + Vector3.UP * 2.2
+		island.camera.look_at(aim + Vector3.UP * 0.5)
 		f += 1
 		await process_frame
 	var sp: Array = speeds.filter(func(x): return x > 0.05)
 	print("RAID frames ", f, " fight active ", int(st().active), " moving samples ", sp.size(), " mean m/s ", _mean(sp), " max ", (sp.max() if sp.size() > 0 else 0))
 	island.chase_enabled = true
-	await settle(90)
+	stage.paused = true
+	var k := 0
+	while int(st().active) < 0 and k < 100:
+		stage.step_ticks(5)
+		k += 1
+	print("FIGHT tick ", int(st().tick), " active ", int(st().active))
+	stage.paused = false
+	await settle(30)
 	await _shot("fight")
 	await settle(60)
 	await _shot("fight2")
