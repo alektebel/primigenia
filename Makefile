@@ -1281,6 +1281,14 @@ look-tuner:
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 3600 xvfb-run -a -s "-screen 0 1600x900x24" \
 	  $(GODOT) --rendering-driver opengl3 --audio-driver Dummy --resolution 1600x900 --path godot res://devtools/look_tuner/look_tuner.tscn
 # Headless: overrides file round trip, no file = identical meshes, slider ranges, every slider at min and max on three creatures, undo/redo, picking, English.
+# Water look variants (docs/briefs/water-look.md): every variant compiles and draws in both light paths, the default is today's water.
+.PHONY: water-test
+water-test:
+	nice -n 10 timeout 60 $(GODOT) --headless --path godot --check-only --script res://devtools/water_ab/water_ab.gd
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --rendering-driver opengl3 --audio-driver Dummy \
+	  --path godot --script res://devtools/water_ab/tests/water_variants_test.gd -- $(CURDIR)/build/water/test-shots 2>&1 | head -c 20000000 > $(BUILD)/water_test.log; \
+	  st=$${PIPESTATUS[0]}; grep -E "^(ok|FAIL)|water variants" $(BUILD)/water_test.log; \
+	  if grep -qE "SHADER ERROR|Shader compilation failed|SCRIPT ERROR" $(BUILD)/water_test.log; then grep -E -A3 "SHADER ERROR|Shader compilation failed|SCRIPT ERROR" $(BUILD)/water_test.log | head -40; exit 1; fi; exit $$st
 godot-look-tuner-test: godot
 	nice -n 10 timeout 60 $(GODOT) --headless --path godot --check-only --script res://devtools/look_tuner/look_tuner.gd
 	nice -n 10 timeout 1800 $(GODOT) --headless --audio-driver Dummy --path godot --script res://devtools/look_tuner/tests/look_tuner_test.gd
