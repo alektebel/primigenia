@@ -60,5 +60,8 @@ Event ids and snapshot versions are shared across branches: check `docs/STATUS.m
 ## UI motion
 Follow the Emil skills: ease-out, ≤250 ms, press scale 0.97, no animation on keyboard actions, never animate from scale 0.
 
+## On-screen text (owner, 2026-12-22)
+"Every piece of on-screen text must fight for its existence." Before adding a label, hint, message or caption, try to say it without words (a marker, a highlight, an animation, a sound, the world itself). Text that stays must be short, shown only while it is needed, and never repeat what another element on screen already says. A change that adds text says in its brief why each line is needed.
+
 ## Numbers
 Every gameplay number cites a source, or is marked as a starting value with the test that will check it.

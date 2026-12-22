@@ -5,7 +5,7 @@ Updated 2026-12-22 (session in progress). Rewritten at the end of every session;
 **Focus (owner 2026-12-22): "lets center on the alpha now. lets finish it".** The alpha is private, the valley alone (A241); it ships when the owner has finished the prologue in the package and says go. The creature review in Blender is paused at 26 of 33 (A255.2); its queue is `docs/briefs/review-followups.md`. Agent cap: 6 Claude implementation agents; Opus may write code where the task is hard (`CLAUDE.md`).
 
 ## Main (`claude/v0.1-restore`)
-- DESIGN up to **A255**.
+- DESIGN up to **A256**.
 - Merged 2026-12-22 on the owner's word: self-collision fixes, water look D (`art/water`, merge c5d510f4).
 - Known on main: `godot-creature-test` exits 2 (two stored radial fixtures, Babosa and Zancuda seeds); the camera suite fails one check (camera snaps); `tools/eval/collide-baseline.json` is stale for garfio (4661 vs 4068) and `a_grazer:horse` (1534 vs 1465); the first-loop pacing check is red (evolution slightly before tick 5400 in about half the runs).
 - First-quest e2e: tick 7398, hash `842cb0e89089d1c4`.
@@ -43,4 +43,4 @@ Updated 2026-12-22 (session in progress). Rewritten at the end of every session;
 - Older: push/repo public or private, itch, Windows tester, CBMC and rcedit installs, whether the game is free.
 
 ## Next free ids
-Decision **A256**. Events 44. Snapshot 27. CP_STAGE_VERSION 9 on main (10 on `rules/espinodo-starter`).
+Decision **A257**. Events 44. Snapshot 27. CP_STAGE_VERSION 9 on main (10 on `rules/espinodo-starter`).
