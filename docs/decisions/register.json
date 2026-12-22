@@ -16870,5 +16870,119 @@
     }
    }
   ]
+ },
+ {
+  "id": "A257",
+  "date": "2026-12-22",
+  "title": "Alpha: review batch, tutorial, social any time, cinematics, valley terrain, the giant",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A257.1",
+    "text": "Hostile playability review (Codex gpt-6.2-astra, docs/reviews/hostile-playability-2026-12-22.md): owner \"Fix em all\". Alpha batch: scout in sight from the hatch, less reed fetching, missed song phrase repeated at once, emptied herd refills quickly, kinder early deaths, stamina cap bug, closer fight camera and bigger pick area, audible song, editor opens on Armas, end card does not open a new task, plus the small look faults. Review problems 6, 8, second half of 9 and 10 wait until after the alpha.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A257.2",
+    "text": "First-steps tutorial at the start, learned by doing, skippable (owner: \"a first step tutorials at the start where the user IS guided through the main things\").",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A257.3",
+    "text": "The player can try to socialise with any creature at any time; when it cannot happen a message says why (owner).",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A257.4",
+    "text": "Short in-engine cinematics for key events: the raider taking the egg, learning to attack, seeing the giant for the first time, and others proposed (owner). Presentation only, skippable, first time only.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A257.5",
+    "text": "Valley terrain reworked, still closed inside the mountains: mountain walls instead of mesas, relief inside (ridge between nest and herd, hollow for the raiders' mound), a stream from the waterfall to the pond, an overlook near the pass, outcrops and denser plants (owner: \"yes to the terrain proposal\").",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A257.6",
+    "text": "The giant is added to the alpha's route: seeing it at the pass is the alpha's last moment before the end card (owner: \"add the giant\"; A167).",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A257.7",
+    "text": "Zanco gets beak A (heron) as the planner's pick; the owner has not chosen between A, B and C.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
