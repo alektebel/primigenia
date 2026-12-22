@@ -35,13 +35,11 @@ static func build(maker, creature_name: String, o: Vector3, frame: Basis) -> Nod
 	for i in n:
 		var u := float(i) / (n - 1)
 		var v := 1.0 - u
-		pts.append(Vector3(0, -.02, 0) * v * v * v + c1 * 3.0 * v * v * u + c2 * 3.0 * v * u * u + end * u * u * u)
+		pts.append(c1 * 3.0 * v * v * u + c2 * 3.0 * v * u * u + end * u * u * u)
 		rad.append(lerpf(float(k.r0), float(k.r1), sqrt(u)))
 	var stalk := CreatureGeo.alloc_tube(n, 10)
 	stalk.fill_tube(pts, rad, 10, Vector3.RIGHT, false)
 	maker._tissue(stalk.skinify(o, .3), "skin", sw)
-	# a swelling where the stalk leaves the skull
-	maker._tissue(CreatureGeo.ell(float(k.r0) * 1.9, float(k.r0) * 1.2, float(k.r0) * 2.3, 0, 0, 0).skinify(o, .4), "skin", sw)
 	# the lantern hangs straight down from the stalk's end: a small cap, then the bulb
 	var top: Vector3 = end
 	maker._tissue(CreatureGeo.ell(br * .52, br * .34, br * .52, top.x, top.y - br * .2, top.z).skinify(o, .2), "skin", sw)

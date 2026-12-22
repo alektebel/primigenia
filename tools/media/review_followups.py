@@ -2,7 +2,7 @@
 """Owner page for the review follow-ups of 2026-12-22 (Acechalunas's lure, Espinodo's tail, Nudillos). Software GL only, one render at a time.
 
   python3 tools/media/review_followups.py stills [ace|esp|nud]   # renders into build/review-followups/img
-  python3 tools/media/review_followups.py walk                   # walk clips (frames deleted after encoding)
+  python3 tools/media/review_followups.py walk [ace|esp|nud]     # walk clips (frames deleted after encoding)
   python3 tools/media/review_followups.py page                   # JPGs to docs/evidence/review-followups, page to build/parts-review/repaso
 
 "Before" = the genome files of BASE with the new looks switched off (godot/devtools/tools/review_shots.gd)."""
@@ -112,7 +112,7 @@ def stills(which):
     godot(P, W / "img", tag=which)
 
 
-def walks():
+def walks(only=()):
     def w(name, genome, cam, view, **kw):
         return panel(name, genome, cam, [], walk=90, walk_view=view, **kw)
     P = [w("ace_before", base("acechalunas"), ACE, "side", lure_off=True), w("ace_after", cur("acechalunas"), ACE, "side"),
@@ -120,6 +120,8 @@ def walks():
          w("nud_before", base("starters/d_knuckle"), NUD, "side", hand_off=True), w("nud_after", cur("starters/d_knuckle"), NUD, "side")]
     out = W / "walk"
     for p in P:
+        if only and p["name"][:3] not in only:
+            continue
         godot([p], out, (640, 360), "w_" + p["name"])
         d = out / (p["name"] + "_walk")
         n = len(list(d.glob("*.jpg")))
@@ -136,7 +138,7 @@ if __name__ == "__main__":
         for k in (sys.argv[2:] or ["ace", "esp", "nud"]):
             stills(k)
     elif cmd == "walk":
-        walks()
+        walks(sys.argv[2:])
     elif cmd == "page":
         sys.path.insert(0, str(Path(__file__).parent))
         import review_followups_page

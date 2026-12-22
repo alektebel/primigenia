@@ -266,6 +266,9 @@ static func _bend_spine(creature, pose: Dictionary, desc: Dictionary) -> void:
 		from_creature = int(creature.neck_bones[0])
 	var extra := PackedFloat32Array()
 	var clear_on: bool = not act.is_empty() and pose.has("ground_y") and creature.get("head_bone") != null and not (desc.leg_ids as Array).is_empty()
+	if not act.is_empty() and creature.get("genome") != null and LongTail.nodes_of(creature.genome) > 0:
+		for b in creature.tail_bones:     # a long club tail is not driven down by an action (cower, lunge): the club would sink into the ground
+			act.bone_dp[b] = maxf(act.bone_dp[b], 0.0)
 	_pose_bones(sk, nb, yaw_abs, pit_abs, act, extra, root_b, from_creature)
 	if clear_on:
 		_head_clear(creature, sk, nb, yaw_abs, pit_abs, act, root_b, from_creature, float(pose.ground_y), desc, extra)
