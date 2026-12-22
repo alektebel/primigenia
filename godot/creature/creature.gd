@@ -599,6 +599,9 @@ func _build_parts() -> void:
 				xf.basis = Basis(q) * Basis.from_scale(Vector3(sg, 1, 1))
 			var pp := p
 			var new_ear: bool = p["type"] == "oreja" and CreatureJoints.level > 0 and preload("res://creature/oreja.gd").is_new(str(genome.get("name", "")))
+			if _centered(p) and p["type"] in CHIRAL:    # a midline horn or quill is built symmetric (owner 2026-12-22)
+				pp = pp.duplicate()
+				pp["_mid"] = true
 			if new_ear:   # the ear is built with x = forward: tell it which way the part frame's x runs on this side (look only)
 				pp = p.duplicate()
 				pp["_up"] = xf.basis.inverse() * (A["u"] as Vector3)
@@ -633,6 +636,8 @@ func _build_parts() -> void:
 				continue
 			var g := maker.make(pp, o, mount_radius(pt), ctx)
 			maker.crowd = 1
+			if sg < 0 and p["type"] in CHIRAL:    # the other side of a pair is the mirror image, not a second copy
+				_mirror_x(g)
 			g.name = "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]
 			if CreatureJoints.level > 0 and radial == null and not new_ear:   # every other family stays inside its share of the girth it sits on (round 3, look only)
 				var fit_s: Vector3 = preload("res://creature/part_proportions.gd").fit(str(p["type"]), g, {"D": mount_radius(p["t"]) * 2.0, "B": max_r * 2.0,
@@ -673,6 +678,21 @@ func _proposal_head(plist: Array) -> Node3D:
 	if BeakProposals.FORMS[BeakProposals.form].face:
 		_hide_head_cap()
 	return BeakProposals.build(maker, {"centre": rest[last], "R": R, "pitch": atan2(axis.y, axis.z), "sides": RN, "brows": brows, "fins": fins})
+
+
+## Parts whose shape is not its own mirror image (a horn's splay and lean, a quill's side quills and yaw).
+const CHIRAL := ["cuerno", "pua"]
+
+## Mirrors a freshly built part across its own x = 0 (geometry and child transforms; `orient` then makes side -1 the exact mirror of side +1).
+func _mirror_x(n: Node3D) -> void:
+	var M := Transform3D(Basis.from_scale(Vector3(-1, 1, 1)), Vector3.ZERO)
+	for ch in n.get_children():
+		if ch is Node3D:
+			ch.transform = M * ch.transform * M
+			_mirror_x(ch)
+	if n is MeshInstance3D and n.has_meta("geo"):
+		var geo: CreatureGeo = n.get_meta("geo")
+		geo.apply_transform(M)    # flips the winding back
 
 
 ## The head's last real ring (every vertex, position and normal) in the frame of a head-end part, for a skin dome that starts exactly

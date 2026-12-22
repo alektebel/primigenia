@@ -362,10 +362,11 @@ func horn(p: Dictionary, radius: float) -> Node3D:
 			if i >= rings - 2 and j == seed % 12:
 				ridge -= .4
 			shaft.pos[k] += (shaft.pos[k] - center) * ridge
-			shaft.pos[k].x += width * t * t * (.38 if seed % 2 else -.38)
+			if not p.get("_mid", false):
+				shaft.pos[k].x += width * t * t * (.38 if seed % 2 else -.38)
 	# Splay: the sweep plane is rolled about the horn's own axis so the tip leans outward as well as back; from straight ahead the
 	# two horns then diverge into a V instead of lining up behind the head.
-	shaft.rotate_z(HORN_SPLAY)
+	shaft.rotate_z(0.0 if p.get("_mid", false) else HORN_SPLAY)
 	var horn_mat := mats.bone.duplicate() as ShaderMaterial
 	horn_mat.set_shader_parameter("gloss", .88)
 	horn_mat.set_shader_parameter("ridge_freq", 58.0)
