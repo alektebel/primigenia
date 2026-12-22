@@ -44,8 +44,8 @@ const StudioDocument = (() => {
     g.parts.forEach(p=>{keys(p,['type','t','ang','size','len','curve','w','k','f','rot','tilt','level','tier','act','single','pupil'],'parts');if(!Object.hasOwn(types,p.type))fail('parts.type');
       if(g.schema==='cpore.creature/5'){integer(p.level,1,5,'parts.level');integer(p.tier,0,2,'parts.tier')}
       number(p.t,0,1,'parts.t');number(p.ang,-Math.PI,Math.PI,'parts.ang');
-      for(const [k,min,max]of [['size',.1,4],['len',.1,5],['curve',-1.5,1.5],['w',.05,.8],['rot',-Math.PI,Math.PI],['tilt',-1.5,1.5]])if(p[k]!==undefined)number(p[k],min,max,'parts.'+k);
-      if(['pata','zanca','pezuna'].includes(p.type)){number(p.w,.05,.8,'parts.w');for(const k of ['k','f']){if(!Array.isArray(p[k])||p[k].length!==3)fail('parts.'+k);p[k].forEach(v=>number(v,-20,20,'parts.'+k))}}
+      for(const [k,min,max]of [['size',.1,4],['len',.1,5],['curve',-1.5,1.5],['w',.04,.8],['rot',-Math.PI,Math.PI],['tilt',-1.5,1.5]])if(p[k]!==undefined)number(p[k],min,max,'parts.'+k);
+      if(['pata','zanca','pezuna'].includes(p.type)){number(p.w,.04,.8,'parts.w');for(const k of ['k','f']){if(!Array.isArray(p[k])||p[k].length!==3)fail('parts.'+k);p[k].forEach(v=>number(v,-20,20,'parts.'+k))}}
       else {number(p.size,.1,4,'parts.size');if(['cuerno','asta','pua','tallo','antena'].includes(p.type))number(p.len,.1,5,'parts.len');if(p.type==='cuerno')number(p.curve,-1.5,1.5,'parts.curve')}
     });
     keys(g.skin,['pat','cA','cB','cC','wet','scale'],'skin');integer(g.skin.pat,0,3,'skin.pat');number(g.skin.wet,0,1,'skin.wet');number(g.skin.scale,3,14,'skin.scale');

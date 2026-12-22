@@ -188,7 +188,7 @@ func _validate(g, types: Dictionary):
 			return null
 		if not (_number(p.get("t"), 0, 1, "parts.t") and _number(p.get("ang"), -PI, PI, "parts.ang")):
 			return null
-		for spec in [["size", .1, 4], ["len", .1, 5], ["curve", -1.5, 1.5], ["w", .05, .8], ["rot", -PI, PI], ["tilt", -1.5, 1.5]]:
+		for spec in [["size", .1, 4], ["len", .1, 5], ["curve", -1.5, 1.5], ["w", .04, .8], ["rot", -PI, PI], ["tilt", -1.5, 1.5]]:
 			if p.has(spec[0]) and not _number(p[spec[0]], spec[1], spec[2], "parts." + spec[0]):
 				return null
 		if p.has("act") and not (p["act"] in ["muscle", "tendon", "spring", "hydrostat", "hydraulic", "peristaltic", "tubefeet", "cilia"]):
@@ -205,7 +205,7 @@ func _validate(g, types: Dictionary):
 			_fail("parts.pupil")
 			return null
 		if p["type"] in LEG_TYPES:
-			if not _number(p.get("w"), .05, .8, "parts.w"):
+			if not _number(p.get("w"), .04, .8, "parts.w"):
 				return null
 			for k in ["k", "f"]:
 				var arr = p.get(k)

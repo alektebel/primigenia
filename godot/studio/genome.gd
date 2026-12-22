@@ -145,7 +145,7 @@ static func _validate(g, types) -> bool:
 			return _fail("parts.type")
 		if not (_num(p.get("t"), 0, 1, "parts.t") and _num(p.get("ang"), -PI, PI, "parts.ang")):
 			return false
-		for spec in [["size", .1, 4], ["len", .1, 5], ["curve", -1.5, 1.5], ["w", .05, .8], ["rot", -PI, PI], ["tilt", -1.5, 1.5]]:
+		for spec in [["size", .1, 4], ["len", .1, 5], ["curve", -1.5, 1.5], ["w", .04, .8], ["rot", -PI, PI], ["tilt", -1.5, 1.5]]:
 			if p.has(spec[0]) and not _num(p[spec[0]], spec[1], spec[2], "parts." + spec[0]):
 				return false
 		if p.has("act") and not (p["act"] in ["muscle", "tendon", "spring", "hydrostat", "hydraulic", "peristaltic", "tubefeet", "cilia"]):
@@ -157,7 +157,7 @@ static func _validate(g, types) -> bool:
 		if p.has("wing") and not _wing(p.get("type"), p["wing"]):
 			return false
 		if LEG_TYPES.has(p["type"]):
-			if not _num(p.get("w"), .05, .8, "parts.w"):
+			if not _num(p.get("w"), .04, .8, "parts.w"):
 				return false
 			for k in ["k", "f"]:
 				if typeof(p.get(k)) != TYPE_ARRAY or p[k].size() != 3:
