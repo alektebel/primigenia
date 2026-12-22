@@ -9,8 +9,9 @@
 - Zanco: rest margin -0.08 -> +0.08; walk mean -0.10 -> +0.01; run mean -0.10 -> -0.11.
 - Body change (`zanco.json`): longer, more level trunk with volume behind the hip, gentler neck S, hip `t` .50 -> .37, knee `k` z/y adjusted. Head height unchanged (3.70).
   The sim reads nothing from this file (wild Zanco's profile is the C species table), so no sim number moved.
-- Legs rules (`eval_legs.py`, ratite): all pass, slip ~0, contact area unchanged. Self-collision, `review:zanco`: 5 faults, same count as the baseline
-  (different pairs: two of them are the shin under the ground in `bite_far`, plus one neck fold each in `bite_gallop` and `eat`). `review:zanco:horse` not re-run on the final body.
+- Legs rules (`eval_legs.py`, ratite): all pass, slip ~0, contact area unchanged. Self-collision: `review:zanco` 5 faults, same count as the baseline
+  (different pairs: two of them are the shin under the ground in `bite_far`, plus one neck fold each in `bite_gallop` and `eat`); `review:zanco:horse` under its
+  baseline of 1146.
 - Fixtures: mesh hash `species:zanco` 8904bb4c... -> ff7e07a2...; eye centres moved 32 mm (head moved back), `eye_positions_base.json` re-recorded for zanco only.
 
 ## Head proposals (off by default; `godot/creature/beak.gd`, `BeakProposals.form`)
@@ -24,7 +25,17 @@
 - `tools/eval/eval_symmetry.py` (+ `symmetry_probe.gd`): 13 asymmetric parts before, 0 after. Cause: paired parts got identical, unmirrored geometry
   (horn splay, lean and worn edge; quill spiral), and midline quills had unequal side quills, a seeded yaw and odd ring counts at low detail.
   The COLL-1 horn move was applied to both sides (one `ang`, used as +/-).
+- Horn pairs take the shape that side -1 had (it splays outward). Copying side +1 instead made `review:garfio` and `a_grazer:horse` collide more.
 - Fix in the builders (`creature.gd` `_mirror_x`, `pua.gd`, `exemplars.gd` horn); no creature data changed. No asymmetry looked intended; none declared.
+
+## Self-collision on the creatures this touches
+Bodies run: merodeador, espinodo, a_grazer, zanco, zanco:horse (together 3299 faults, baseline 3359, none over its own), garfio and a_grazer:horse.
+The last two are over `collide-baseline.json` on main too: garfio 4661 on main, 4601 here (baseline 4068); a_grazer:horse 1534 on main and here (baseline 1465).
+So this branch makes no body worse than main; the stale baseline is main's to fix.
+
+## Alpha and later
+- In the alpha: balance, symmetry, and the Zanco head once the owner picks one (**recommended: A `garza`**; reads at game distance, proportions measured on a heron).
+- Later (after the alpha): Corredor jet head and ears (A254.7, proposals only), Zanco head curl when moving, mouth interior for open beaks.
 
 ## Handoff
 - Not merged, not pushed. Owner page: `build/parts-review/zanco-equilibrio/index.html` (not committed).
