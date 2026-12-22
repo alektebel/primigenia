@@ -621,6 +621,16 @@ func _build_parts() -> void:
 						eye_surface = TriangleMesh.new()
 						eye_surface.create_from_faces(body_mesh.mesh.get_faces())
 					ctx.triangles = eye_surface
+			if p["type"] == "pico" and BeakProposals.form != "" and radial == null and _centered(p):    # A254.3/.7 head proposals (review tools only)
+				maker.crowd = 1
+				var hg := _proposal_head(plist)
+				hg.name = "%s_%d" % [p["type"], pi]
+				_project_skin(hg, Transform3D.IDENTITY)
+				var hbone := _attach(hg, HEAD_T)    # the head ring's bone: the cap-tip bone curls on its own
+				parts.append({"index": pi, "type": p["type"], "category": m.get("category", ""), "side": sg, "node": hg,
+					"t": float(p["t"]), "ang": float(p["ang"]), "size": float(p.get("size", 1.0)), "bone": hbone, "mount": "radial",
+					"mount_radius": mount_radius(p["t"]), "hooks": _hooks(hg)})
+				continue
 			var g := maker.make(pp, o, mount_radius(pt), ctx)
 			maker.crowd = 1
 			g.name = "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]
@@ -638,6 +648,31 @@ func _build_parts() -> void:
 			parts.append({"index": pi, "type": p["type"], "category": m.get("category", ""), "side": sg, "node": g,
 				"t": float(p["t"]), "ang": float(p["ang"]), "size": float(p.get("size", 1.0)), "bone": bone,
 				"mount": mount if mount != "" else "radial", "mount_radius": mount_radius(p["t"]), "hooks": _hooks(g)})
+
+
+## The proposed head/beak (beak.gd) with the places it needs: the head's last ring, a brow over each eye and the two ear fins.
+func _proposal_head(plist: Array) -> Node3D:
+	var last := NC + NSP - 1
+	var R := rad[last]
+	var axis: Vector3 = frames[last]["t"]
+	var brows := []
+	var fins := []
+	for p in plist:
+		if p["type"] == "ojo":
+			for sg in [1.0, -1.0]:
+				var line := []
+				for k in 5:
+					var u := k / 4.0
+					var A := anchor(float(p["t"]) + lerpf(-.045, .05, u), sg * (float(p["ang"]) - .42 - .06 * sin(u * PI)))
+					line.append((A["p"] as Vector3) + (A["n"] as Vector3) * R * (.04 + .24 * sin(u * PI)))
+				brows.append(line)
+	for sg in [1.0, -1.0]:
+		var A := anchor(.872, sg * .62)
+		var out: Vector3 = A["n"]
+		fins.append([(A["p"] as Vector3) - out * R * .05, (A["p"] as Vector3) - (A["t"] as Vector3) * R * 2.7 + out * R * .55, out])
+	if BeakProposals.FORMS[BeakProposals.form].face:
+		_hide_head_cap()
+	return BeakProposals.build(maker, {"centre": rest[last], "R": R, "pitch": atan2(axis.y, axis.z), "sides": RN, "brows": brows, "fins": fins})
 
 
 ## The head's last real ring (every vertex, position and normal) in the frame of a head-end part, for a skin dome that starts exactly
