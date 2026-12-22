@@ -204,7 +204,8 @@ func _walk_clips() -> void:
 		var h = island.hosts[i + 1]
 		var name: String = ["rondo", "zanco", "espinodo", "garfio", "acechalunas", "babosa", "brujula", "corona"][clampi(sp, 0, 7)]
 		var home := Vector2(h.global_position.x, h.global_position.z)
-		_to_meadow(i + 1)
+		game.stage.debug_now({"op": 1, "id": 0, "x": home.x - 9.0, "z": home.y})
+		game.stage.step_ticks(3)
 		await settle(10)
 		var dir := out.path_join("clip_" + name)
 		if DirAccess.dir_exists_absolute(dir) and DirAccess.get_files_at(dir).size() >= 16:
@@ -214,8 +215,6 @@ func _walk_clips() -> void:
 			_look_at_host(h, 1.3, 3.2, 1.0)
 		RenderingServer.frame_pre_draw.connect(cb)
 		for f in 16:
-			if sp != 3:      # the hunter would walk into the other animals' clips
-				game.stage.debug_now({"op": 1, "id": 1, "x": setup.wild[0].home_x, "z": setup.wild[0].home_z})
 			game.stage.step_ticks(3)      # the sim is stepped by hand: it did not advance by itself in this harness
 			await settle(2)
 			await process_frame
@@ -226,8 +225,7 @@ func _walk_clips() -> void:
 				var q := Vector2(h.global_position.x, h.global_position.z)
 				game.stage.debug_now({"op": 1, "id": 0, "x": q.x - 10.0, "z": q.y})
 		RenderingServer.frame_pre_draw.disconnect(cb)
-		game.stage.debug_now({"op": 1, "id": i + 1, "x": home.x, "z": home.y})
-		print("clip ", name, " done")
+		print("clip ", name, " done, moved ", snappedf(Vector2(h.global_position.x, h.global_position.z).distance_to(home), 0.1), " m")
 
 func _find_editor(n: Node) -> Node:
 	if n.get_script() != null and str(n.get_script().resource_path).ends_with("studio/ui/studio.gd"):
@@ -334,7 +332,9 @@ func _motion_stills() -> void:
 			r = i
 	var h = island.hosts[g + 1]
 	game.stage.debug_now({"op": 6, "a": 1})
-	_to_meadow(g + 1)
+	game.stage.debug_now({"op": 1, "id": 0, "x": h.global_position.x + 5.0, "z": h.global_position.z})
+	game.stage.step_ticks(3)
+	await settle(3)
 	var dir := out.path_join("run_garfio")
 	DirAccess.make_dir_recursive_absolute(dir)
 	var cb := func() -> void:
@@ -367,13 +367,16 @@ func _motion_stills() -> void:
 	var cb2 := func() -> void:
 		_look_at_host(rh, 1.3, 3.2, 1.0)
 	RenderingServer.frame_pre_draw.connect(cb2)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_jpg(dd.path_join("0000.jpg"), 0.85)
 	game.stage.debug_now({"op": 3, "id": r + 1})
 	for f in 14:
 		game.stage.step_ticks(5)
 		await settle(4)
 		await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_jpg(dd.path_join("%04d.jpg" % f), 0.85)
+		root.get_texture().get_image().save_jpg(dd.path_join("%04d.jpg" % (f + 1)), 0.85)
 	RenderingServer.frame_pre_draw.disconnect(cb2)
 
 # The nest pond (0, 40), level 44.8 m (docs/briefs/water-look-result.md).
@@ -392,22 +395,18 @@ func _pond() -> void:
 # Which wild animals move by themselves, and do they when the player stands close (headless is enough).
 func _probe() -> void:
 	var setup: Dictionary = game.stage.world.get_setup()
-	for near in [false, true]:
-		for sp in [0, 1, 2, 3]:
-			for i in setup.wild.size():
-				if int(setup.wild[i].species) != sp:
-					continue
-				game.stage.debug_now({"op": 6, "a": 1})
-				var e: Dictionary = game.stage.cur.entities[i + 1]
-				if near:
-					game.stage.debug_now({"op": 1, "id": 0, "x": e.x + 5.0, "z": e.z})
-				var start := Vector2(e.x, e.z)
-				var last := start
-				var path := 0.0
-				for k in 20:
-					game.stage.step_ticks(15)
-					var n: Dictionary = game.stage.cur.entities[i + 1]
-					path += Vector2(n.x, n.z).distance_to(last)
-					last = Vector2(n.x, n.z)
-				print("probe species ", sp, " near ", near, " path ", snappedf(path, 0.1), " net ", snappedf(last.distance_to(start), 0.1), " tick ", game.stage.cur.get("tick", -1))
-				break
+	for i in setup.wild.size():
+		if int(setup.wild[i].species) != 0:
+			continue
+		game.stage.debug_now({"op": 6, "a": 3})
+		_to_meadow(i + 1)
+		var h = island.hosts[i + 1]
+		await settle(10)
+		var before: float = h.body.global_position.y
+		var r = game.stage.debug_now({"op": 3, "id": i + 1})
+		game.stage.step_ticks(5)
+		for k in 90:
+			await process_frame
+		var e: Dictionary = game.stage.cur.entities[i + 1]
+		print("probe kill rc ", r, " dead ", e.get("dead"), " meat ", e.get("meat"), " body y ", before, " -> ", h.body.global_position.y, " roll ", h.body.rotation, " layer ", h.layer())
+		break
