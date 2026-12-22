@@ -9,7 +9,8 @@
 - Zanco: rest margin -0.08 -> +0.08; walk mean -0.10 -> +0.01; run mean -0.10 -> -0.11.
 - Body change (`zanco.json`): longer, more level trunk with volume behind the hip, gentler neck S, hip `t` .50 -> .37, knee `k` z/y adjusted. Head height unchanged (3.70).
   The sim reads nothing from this file (wild Zanco's profile is the C species table), so no sim number moved.
-- Legs rules (`eval_legs.py`, ratite): all pass, slip ~0, contact area unchanged. Self-collision: `review:zanco` 5 faults, same count as the baseline
+- Legs: probe only (`probe_legs.gd`) on the final body: foot contact area unchanged, slip ~0. The full `eval_legs.py` rules were not re-run on it.
+- Self-collision: `review:zanco` 5 faults, same count as the baseline
   (different pairs: two of them are the shin under the ground in `bite_far`, plus one neck fold each in `bite_gallop` and `eat`); `review:zanco:horse` under its
   baseline of 1146.
 - Fixtures: mesh hash `species:zanco` 8904bb4c... -> ff7e07a2...; eye centres moved 32 mm (head moved back), `eye_positions_base.json` re-recorded for zanco only.
