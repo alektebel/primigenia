@@ -16581,19 +16581,19 @@
  {
   "id": "A253",
   "date": "2026-12-22",
-  "title": "Water look: variant C (living pond)",
+  "title": "Water look: variant D (living pond plus flowing streams)",
   "status": "active",
   "replaced_by": [],
   "rules": [
    {
     "id": "A253.1",
-    "text": "The game's water uses variant C of the water A/B (branch art/water): depth absorption with a visible bed, sky and bank reflection, wind gusts, caustics, ripple rings from creatures. Chosen by the owner on their GPU in the A/B scene. The light tier keeps a cheap version. The valley pond's shape is unchanged for now.",
+    "text": "The game's water uses variant D of the water A/B (branch art/water), which is variant C on still water plus flow-following ripples and foam on rivers: depth absorption with a visible bed, sky and bank reflection, wind gusts, caustics, ripple rings from creatures. Chosen by the owner on their GPU in the A/B scene. The light tier keeps a cheap version. The valley pond's shape is unchanged for now.",
     "area": "look",
     "kind": "behaviour",
     "status": "active",
     "replaced_by": [],
     "values": {
-     "water_variant": "c"
+     "water_variant": "d"
     },
     "source": [],
     "check": {
