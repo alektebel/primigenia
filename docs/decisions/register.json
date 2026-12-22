@@ -16702,5 +16702,149 @@
     }
    }
   ]
+ },
+ {
+  "id": "A255",
+  "date": "2026-12-22",
+  "title": "Review round 2 and focus on the alpha: one skull per creature, review paused, Cría retired, water D",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A255.1",
+    "text": "No two creatures share a skull: each head is built from its own skull, and a numeric `distinct` check compares silhouettes. Owner: \"everyone is getting the same cranium. we have plenty of craniums to try\".",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A255.2",
+    "text": "The creature-by-creature review is paused at 26 of 33 (owner: \"lets center on the alpha now. lets finish it\"); work is limited to what the alpha's valley shows. Everything else from the review waits in docs/briefs/review-followups.md.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A255.3",
+    "text": "Cría (hatchling) is retired (owner: \"retire it\"); code removal is a task after the alpha.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A255.4",
+    "text": "Atalaya is a plains giant with a browser's head, eyes higher, and tentacles under the chest as its defence (owner: \"yes tentacles under the chest\"). After the alpha.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A255.5",
+    "text": "Acechalunas's lure light moves to the forehead and gets smaller (owner: \"yes move it to the forehead. smaller\").",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A255.6",
+    "text": "Corredor's head is pointed like a jet, with no ears or aerodynamic ones (owner). After the alpha.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A255.7",
+    "text": "With the starter at 80 % size (A251), the raider guard and leader are also at 80 % so a lone guard stays an even fight (option A; owner: \"ok\", Claude's reading). Numbers checked by the FL3 fight table.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "FL-3",
+     "note": ""
+    }
+   },
+   {
+    "id": "A255.8",
+    "text": "Water look D is the default on the full renderer; the light tier keeps A (owner: \"I think I like 4 more\", \"yes merge the water\").",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A255.9",
+    "text": "Brújula, Corona, Cuarteta, Arponera, sea animals, wings (Planeador, Aceitera), Babosa's toad mouth, Aguijón, Hondero, Globo and Lanudo redesigns wait until after the alpha (owner, per creature; words in docs/briefs/review-followups.md).",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
