@@ -46,3 +46,18 @@ Branch `art/wings`, worktree `cpore-wt/wings`.
 ## Numbers that prove it
 No more draws per wing than before; triangles reported; `eval-collide` for flyer and Aceitera no worse than the baseline;
 the suites; e2e hash unchanged.
+
+## Second pass: the Planeador (owner 2026-12-22 on the Blender view: "it need significant improvements. use the material we have here to improve it.")
+
+Look only, keyed by the name `Planeador` (`godot/creature/planeador_look.gd`). The genome, `rest`, `rad`, the leg chains and `wing_info` are unchanged; only body-tube vertices, part meshes and mounting points move. `CPORE_OLD_WINGS=1` shows the old creature.
+
+| What | Reference (read off my own renders, so ± a fifth) | Built |
+|---|---|---|
+| Keeled chest | eagle and heron side views: deepest just ahead of the middle, belly much deeper than the back | radius 0.114 m at t 0.58, lower half x1.30 |
+| Neck | heron: thin S rising from the chest | radius 0.042 m, head lifted 0.10 m |
+| Tail | eagle top: fan about a quarter of the half-span | 9 feathers 0.30 m, spread 9/20/36 deg; the body's thin tail stem halved |
+| Beak, hooked | eagle: short, deep, tip turned down | about 1.3 head radii past the head |
+| Beak, long | heron: straight, about one head length or more | about 2.9 head radii |
+| Folded wing | heron side: on the flank, tips over the tail | shoulder at t 0.64, tips 0.15 m past the spine end |
+
+Choices for the owner: feathered (default, recommended: the body now reads as a bird) or membrane (`CPORE_PLAN_WING=membrane`); hooked (default) or long beak (`CPORE_PLAN_BEAK=long`). 1.5x size is shown on the page as a display scale only: a bigger animal in the game changes what the sim reads, so it needs its own task.
