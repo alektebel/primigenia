@@ -557,6 +557,11 @@ func _build_parts() -> void:
 	for n in nodes:
 		max_r = max(max_r, float(n["r"]))
 	var plist: Array = genome["parts"]
+	var mounts := []
+	for part in plist:
+		if maker.is_leg(part.type) and not float(part.t) in mounts:
+			mounts.append(float(part.t))
+	mounts.sort()
 	# Build the skull on the original cap before mounting anything on its surface,
 	# even when an imported genome lists an eye before the mouth.
 	var eye_surface: TriangleMesh
@@ -580,7 +585,7 @@ func _build_parts() -> void:
 			var A := anchor(pt, sg * pang)
 			var o: Vector3 = A["p"]
 			if maker.is_leg(p["type"]):
-				_make_leg(pi, p, sg, A)
+				_make_leg(pi, p, sg, A, mounts.find(pt) >= mounts.size() / 2.0)
 				continue
 			var ctx := {"head": float(nodes[-1]["r"]), "body": max_r, "height": o.y + ground_offset, "mouthHeight": float(nodes[-1]["y"]) + ground_offset}
 			var sink := 0.0 if String(p["type"]).begins_with("tail_") else .015
@@ -969,7 +974,7 @@ func _load_per_leg() -> float:
 	return pow(vol / maxf(float(bio.get("legs", 4)), 1.0), 1.0 / 3.0)
 
 
-func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
+func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary, front: bool) -> void:
 	var m := maker.meta(p["type"])
 	var fitted: bool = m.get("fitted_leg", false)
 	var pose: Dictionary
@@ -979,6 +984,7 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 		pose = p.duplicate(true)
 	pose["f"] = pose["f"].duplicate()
 	pose["k"] = pose["k"].duplicate()
+	pose["front"] = front
 	var w_before := float(pose["w"])
 	pose["f"][1] = -(A["p"].y + ground_offset) + w_before * .6
 	pose["k"][1] = max(float(pose["k"][1]), float(pose["f"][1]) + .12)

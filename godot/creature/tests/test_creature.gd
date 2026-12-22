@@ -34,6 +34,7 @@ func _run() -> void:
 	_test_build_robustness()
 	_test_every_part()
 	_test_rig()
+	_test_standard_legs()
 	_test_species_bodies()
 	print("creature tests: %d checks, %d failures (%d ms)" % [checks, failures.size(), Time.get_ticks_msec() - t0])
 	quit(0 if failures.is_empty() else 1)
@@ -478,3 +479,44 @@ func _test_species_bodies() -> void:
 			check(not seen.has(key) or id == "merodeador", "species body %s differs in proportion" % id)
 			seen.append(key)
 		c.queue_free()
+
+
+# LEG-1. Recorded on de644440 before the mesh change. Include both editor width
+# limits as well as the authored pose. No mesh vertices enter the rig fingerprint.
+func _test_standard_legs() -> void:
+	var expected := {
+		"acechalunas": "c7f1699d1c81bbd981fc0e72cb5802d643d16a21b30f042403aea3147b343e97",
+		"babosa": "aa6941fd6d901b642e940fc65dab359e5adb801fc076695529f819c2c53157cc",
+		"espinodo": "30e8a9a8e2dd3f60eb399ada019c54e074b4c0d0ea993d3f20df47025a5d771c",
+		"espinodo_jabali": "6089f4b3336f9e89ffc88c6cb12b9d8ddc535e514acccd4ba6b670011882d524",
+		"flyer": "88f19d87561948e010b68516f697bd9244d710b73ec420655f9c0ad57ffe703d",
+		"garfio": "d5f2d0c82769428f91d97dd39836b2028fcf3e7764c80edda0b511cfde7c73b7",
+		"hatchling": "963fdb1d4bb369e89261564bf02d6b32526c326e92ca3302bc18701d1f5e8433",
+		"merodeador": "f8efa641af0f99e4fee2fab42d740418a3ebf52af5c51745c3acb6e432003f9c",
+		"rondo": "7714a3b5134543423d366396741775afb1d17f7cef70ee7b285642e87660fdc5",
+		"starters/c_sprawler": "5584449a93e5c4e8b80bb54dade6efb2ff656b4ea23d3bf3571d7541eeadd97b",
+		"starters/d_knuckle": "b94760dc374e42693abcd3cae8e2686053464b0dee48278b1e23c15b27476a6f",
+		"starters/e_first": "df33cd1d080aaa3106370aa46be474a859975f6d90ea612015abf2f2aa572696",
+	}
+	for id in expected:
+		var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/%s.json" % id))
+		var rig := []
+		for width in [0.0, .05, .45]:
+			if width > 0.0:
+				for p in g.parts:
+					if p.type == "pata":
+						p.w = width
+			var c := Creature.new()
+			root.add_child(c)
+			check(c.load_genome(g).ok, "%s width %s loads" % [id, width])
+			c.pose_legs_rest()
+			var sk := c.skeleton
+			for i in sk.get_bone_count():
+				rig.append([sk.get_bone_name(i), sk.get_bone_parent(i), sk.get_bone_rest(i)])
+			for l in c.legs:
+				rig.append([l.part_index, l.side, l.hip_bone, l.hip, l.knee, l.ankle,
+					l.rest_knee, l.rest_foot, l.pole, l.hinge, l.front, l.home, l.hang,
+					l.width, l.upper_length, l.lower_length, l.total_length(), l.toe_reach,
+					l.toe_out, l.foot_target, l.foot.transform, c.stride_hint])
+			c.free()
+		check(str(rig).sha256_text() == expected[id], "%s skeleton, joints, contact and reach" % id)

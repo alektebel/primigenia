@@ -1,0 +1,214 @@
+{
+  "body": "trotter",
+  "fps": 30.0,
+  "frames": 720,
+  "metrics": {
+    "airborne_frac": 0.0015,
+    "back_slope_deg": 4.87,
+    "body_pitch_deg": 1.2,
+    "cadence_hz": 2.626,
+    "duty_factor": {
+      "mean": 0.6826,
+      "per_foot": [
+        0.6909,
+        0.6758,
+        0.6833,
+        0.6803
+      ]
+    },
+    "foot_penetration_cm": {
+      "max": 0.103,
+      "mean": 0.042,
+      "p95": 0.103
+    },
+    "foot_slip_cm": {
+      "mean": 0.0,
+      "p95": 0.0,
+      "stances": 249
+    },
+    "foot_spacing_ratio": 0.8869,
+    "footfall": {
+      "contact": [
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        [
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      ],
+      "dt": 0.03333,
+      "labels": [
+        "L0",
+        "R0",
+        "L1",
+        "R1"
+      ],
+      "start_frame": 10,
+      "stride_frames": 11
+    },
+    "gait_frac": {
+      "trot": 0.0139,
+      "walk": 0.9861
+    },
+    "gait_symmetry": 1.036,
+    "ground_slope_deg": 3.83,
+    "head_pitch_deg": {
+      "mean": 0.75,
+      "p95": 7.16
+    },
+    "head_yaw_vs_body_deg": {
+      "mean": 5.34,
+      "p95": 26.11
+    },
+    "knee_flip_frac": 0.0,
+    "leg_extension": 0.6773,
+    "limp": {
+      "drop_ratio": 1.7493,
+      "index": 1.7493,
+      "paired": 2,
+      "per_foot": [
+        {
+          "drop_cm": 2.789,
+          "pair": 0,
+          "roll_deg": 2.961,
+          "samples": 58,
+          "side": 1
+        },
+        {
+          "drop_cm": 2.416,
+          "pair": 0,
+          "roll_deg": 2.979,
+          "samples": 59,
+          "side": -1
+        },
+        {
+          "drop_cm": 1.847,
+          "pair": 1,
+          "roll_deg": 3.388,
+          "samples": 58,
+          "side": 1
+        },
+        {
+          "drop_cm": 3.231,
+          "pair": 1,
+          "roll_deg": 3.384,
+          "samples": 59,
+          "side": -1
+        }
+      ],
+      "roll_ratio": 1.0061
+    },
+    "limp_index": 1.7493,
+    "min_turn_radius_m": 0.51,
+    "moving_frac": 0.9167,
+    "pitch_follow": 0.887,
+    "pivot_frac": 0.0333,
+    "pivot_frac_of_turns": 0.6667,
+    "roll_plant_lag": 0.187,
+    "shoulder_hip_ratio": 1.1474,
+    "slide_frac": 0.0,
+    "speed_mean_mps": 2.9394,
+    "stall_frac": 0.0,
+    "stall_state_frac": 0.0,
+    "steep_slope_deg": 9.87,
+    "stride_len_m": 1.033,
+    "stuck_frac": 0.0,
+    "torso_bob_cm": 3.75,
+    "torso_bob_frac": 0.054,
+    "torso_roll_deg": 3.56
+  },
+  "reasons": {},
+  "scenario": "climb",
+  "start_tick": 445,
+  "ticks": 240
+}

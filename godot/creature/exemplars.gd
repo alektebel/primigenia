@@ -222,7 +222,11 @@ func grip(foot: Node3D, w: float, off: Vector3, count := 3, spread := .52, reach
 	var pn := 5 if low else 10   # palm and pad sides
 	var ph := 4 if low else 7
 	var palm := ell(Vector3(1.04, .58, 1.27) * w, Vector3(0, .59, .56) * w, pn, ph)
-	palm.append(ell(Vector3(.68, .76, .72) * w, Vector3(0, .79, 0) * w, pn, ph))
+	# Flat metacarpal pad and a tapered ankle rising into the shank.
+	for j in palm.pos.size():
+		palm.pos[j].y = maxf(0.0, palm.pos[j].y - .09 * w)
+	palm.compute_vertex_normals()
+	palm.append(ell(Vector3(.55, .67, .63) * w, Vector3(0, .72, 0) * w, pn, ph))
 	piece(foot, "Palm", palm.skinify(off, .05), "skin")
 	var pad := CreatureMaterials.phys("714137", .81, 0)
 	pad.metallic_specular = .22
@@ -231,9 +235,13 @@ func grip(foot: Node3D, w: float, off: Vector3, count := 3, spread := .52, reach
 		var angle := (i - (count - 1) * .5) * spread
 		var toe: Node3D = maker._group(foot, "Digit%d" % i)
 		toe.position = Vector3(sin(angle) * .85, 0, 1.03) * w
-		toe.rotation.y = angle
-		bases.append(toe.position)
 		var length := reach * (1 - .18 * absf(angle))
+		# Turn the digits forward around their original load centres. The
+		# central claw retains its full reach and the foot frame stays put.
+		var pivot := Vector3.BACK * (length * .78 * w)
+		toe.rotation.y = angle * .33
+		toe.position += pivot.rotated(Vector3.UP, angle) - toe.basis * pivot
+		bases.append(toe.position)
 		var wear := .8 + float((seed + i * 7) % 13) / 26
 		var claw_len := w * (1.15 + .09 * wear)
 		# the same envelope as the two ellipsoids it replaces: half width .36 w, centre height .48 w, radius .39 w, ending where the old tip ended
@@ -249,7 +257,10 @@ func grip(foot: Node3D, w: float, off: Vector3, count := 3, spread := .52, reach
 		if low:
 			scaled = [scaled[0], scaled[2], scaled[4], scaled[5], scaled[8]]
 		piece(toe, "FlexorAndSheath", toe_loft(scaled, n, 2.4).skinify(off, .05), "skin")
-		piece(toe, "Pad", ell(Vector3(.34, .18, .55) * w, Vector3(0, .18, length * .78) * w, 5 if low else 9, 4 if low else 6), pad)
+		var sole := ell(Vector3(.34, .22, .55) * w, pivot + Vector3.UP * (.13 * w), 5 if low else 9, 4 if low else 6)
+		for j in sole.pos.size():
+			sole.pos[j].y = maxf(0.0, sole.pos[j].y)
+		piece(toe, "Pad", sole.compute_vertex_normals(), pad)
 		var claw := spiral(claw_len, 1.58, w * .26, 5 if low else 11, 5 if low else 9, 3, wear)
 		claw.rotate_x(-.24).translate(0, w * .56, w * (zt + .12))
 		piece(toe, "Hook", claw, "bone")

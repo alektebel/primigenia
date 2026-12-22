@@ -960,8 +960,12 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		var plain := torso_r > 0.0 and root_clash(root_gap)
 		haunch = haunch and not plain
 		var runner := type == "zanca" and not ZancaLeg.legacy
-		var ug := _upper_limb(w, a, rj, inward, thigh, haunch, runner)
-		var lg := _lower_limb(w, b, rj) if not runner else null
+		var walker := type == "pata"
+		if walker:
+			# Keep the original root eligibility. A fore shoulder is leaner than a haunch.
+			thigh = rj * (1.42 if p.get("front", false) else 1.55)
+		var ug := _upper_limb(w, a, rj, inward, thigh, haunch, runner or walker)
+		var lg := _lower_limb(w, b, rj) if not (runner or walker) else null
 		var grip := type in ["pata", "leg_sprinter", "zanca"]   # resampled thigh, light knee balls
 		var low := grip and Exemplars.low_detail()
 		if grip:
@@ -973,11 +977,14 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 			blend_root_shade(ug, a, w, hip_dd if haunch else lerpf(hip_dd, .15, .5), 1.5 if haunch else 1.0)
 		_mesh(ug, "skin", up)
 		hip_r = float(ug.get_meta("hip_r"))
-		if lg != null:
+		if walker:
+			_walker_shin(lo, p, w, a, b, rj, o, low)
+		elif lg != null:
 			_mesh(lg.skinify(o, .05), "skin", lo)
 		var rs := rj * KNEE_OVER
 		_mesh(CreatureGeo.sphere(1.0, 8 if low else (12 if grip else 20), 4 if low else (6 if grip else 12)).scale(rs, rs, rs).skinify(o, .1), "skin", lo)
-		_mesh(CreatureGeo.sphere(1.0, 6 if low else (8 if grip else 12), 4 if low else (5 if grip else 8)).scale(rs * .4, rs * .36, rs * .3).translate(0, rs * .06, rs * .78).skinify(o, .1), "skin", lo)
+		if not walker:
+			_mesh(CreatureGeo.sphere(1.0, 6 if low else (8 if grip else 12), 4 if low else (5 if grip else 8)).scale(rs * .4, rs * .36, rs * .3).translate(0, rs * .06, rs * .78).skinify(o, .1), "skin", lo)
 		ankle_r = ankle_ball_radius(w, mode)
 	if type == "pata" and CreatureJoints.level > 0:
 		var form := int(mats.bio.get("seed", 0)) % 3
@@ -1049,6 +1056,36 @@ static func shank_end_scale(mode: float) -> float:
 ## Ankle ball: 5 % over the shank end (0.6 w after the shader), never below 0.3 w so the foot still has a joint to turn on.
 static func ankle_ball_radius(w: float, mode: float) -> float:
 	return maxf(w * .6 * shank_end_scale(mode) * 1.05, w * .3)
+
+
+# LEG-1 starting profiles in widths, checked by eval_legs. Parallel rings keep
+# even a short, thick shin from folding over. The heel is part of the silhouette.
+func _walker_shin(lo: Node3D, p: Dictionary, w: float, a: float, b: float, rj: float, off: Vector3, low: bool) -> void:
+	var front := bool(p.get("front", false))
+	# On squat legs the ankle itself is already high relative to the hip.
+	var h := maxf(ZancaLeg.hock_u(w, a, b), lerpf(.52, .68, smoothstep(.45, .9, w / b)))
+	var setback := minf(w * (.22 if front else .55), b * .14)
+	var sides := 7 if low else 14
+	# Fraction along the bone, radius, depth and rearward offset.
+	var rows := [
+		[0.0, rj, rj, 0.0],
+		[h * .35, .78 * w, (.79 if front else .86) * w, setback * .42],
+		[h * .8, .47 * w, .49 * w, setback * .85],
+		[h, .48 * w, .55 * w, setback],
+		[h + .22 * (1.0 - h), .35 * w, .37 * w, setback * .75],
+		[h + .62 * (1.0 - h), .30 * w, .32 * w, setback * .32],
+		[1.0, .41 * w, .43 * w, 0.0],
+	]
+	if low:
+		rows = [rows[0], rows[1], rows[3], rows[5], rows[6]]
+	var g := CreatureGeo.alloc_tube(rows.size(), sides)
+	for i in rows.size():
+		var r: Array = rows[i]
+		for j in sides:
+			var angle := TAU * j / sides
+			g.pos[i * sides + j] = Vector3(sin(angle) * r[1], -b * r[0], cos(angle) * r[2] - r[3])
+	var shin := _mesh(g.compute_vertex_normals().skinify(off, .05), "skin", lo)
+	shin.set_meta("heel_local", Vector3(0, -b * h, -setback))
 
 
 ## Lower limb as one lathe along -Y (rounded levels only): starts at the knee at `rj`, the calf bulges a little behind (-Z, the knee

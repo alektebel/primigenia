@@ -1,0 +1,229 @@
+{
+  "body": "longneck",
+  "fps": 30.0,
+  "frames": 690,
+  "metrics": {
+    "airborne_frac": 0.0,
+    "back_slope_deg": 17.54,
+    "body_pitch_deg": -1.08,
+    "cadence_hz": 2.266,
+    "duty_factor": {
+      "mean": 0.6932,
+      "per_foot": [
+        0.6927,
+        0.7002,
+        0.689,
+        0.6909
+      ]
+    },
+    "foot_penetration_cm": {
+      "max": 8.119,
+      "mean": 0.799,
+      "p95": 4.675
+    },
+    "foot_slip_cm": {
+      "mean": 0.06,
+      "p95": 0.0,
+      "stances": 184
+    },
+    "foot_spacing_ratio": 0.8871,
+    "footfall": {
+      "contact": [
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ]
+      ],
+      "dt": 0.03333,
+      "labels": [
+        "L0",
+        "R0",
+        "L1",
+        "R1"
+      ],
+      "start_frame": 12,
+      "stride_frames": 13
+    },
+    "gait_frac": {
+      "walk": 1.0
+    },
+    "gait_symmetry": 1.034,
+    "ground_slope_deg": 0.67,
+    "head_pitch_deg": {
+      "mean": -1.42,
+      "p95": 10.91
+    },
+    "head_yaw_vs_body_deg": {
+      "mean": 13.06,
+      "p95": 158.06
+    },
+    "knee_flip_frac": 0.0072,
+    "leg_extension": 0.8569,
+    "limp": {
+      "drop_ratio": 1.4349,
+      "index": 1.4349,
+      "paired": 2,
+      "per_foot": [
+        {
+          "drop_cm": 3.491,
+          "pair": 0,
+          "roll_deg": 3.389,
+          "samples": 42,
+          "side": 1
+        },
+        {
+          "drop_cm": 3.965,
+          "pair": 0,
+          "roll_deg": 3.271,
+          "samples": 42,
+          "side": -1
+        },
+        {
+          "drop_cm": 3.67,
+          "pair": 1,
+          "roll_deg": 3.854,
+          "samples": 43,
+          "side": 1
+        },
+        {
+          "drop_cm": 5.266,
+          "pair": 1,
+          "roll_deg": 3.678,
+          "samples": 43,
+          "side": -1
+        }
+      ],
+      "roll_ratio": 1.0479
+    },
+    "limp_index": 1.4349,
+    "min_turn_radius_m": 0.55,
+    "moving_frac": 0.7783,
+    "pitch_follow": 0.275,
+    "pivot_frac": 0.0217,
+    "pivot_frac_of_turns": 0.2632,
+    "roll_plant_lag": 0.177,
+    "shoulder_hip_ratio": 1.5207,
+    "slide_frac": 0.0043,
+    "speed_mean_mps": 3.2516,
+    "stall_frac": 0.1957,
+    "stall_state_frac": 0.0,
+    "steep_slope_deg": 15.15,
+    "stride_len_m": 1.266,
+    "stuck_frac": 0.1957,
+    "torso_bob_cm": 12.81,
+    "torso_bob_frac": 0.0906,
+    "torso_roll_deg": 5.03
+  },
+  "reasons": {},
+  "scenario": "steps",
+  "start_tick": 0,
+  "ticks": 230
+}

@@ -1,0 +1,206 @@
+{
+  "body": "hexapod",
+  "fps": 30.0,
+  "frames": 720,
+  "metrics": {
+    "airborne_frac": 0.0,
+    "back_slope_deg": 8.65,
+    "body_pitch_deg": 3.19,
+    "cadence_hz": 2.87,
+    "duty_factor": {
+      "mean": 0.683,
+      "per_foot": [
+        0.6848,
+        0.6848,
+        0.6818,
+        0.6803
+      ]
+    },
+    "foot_penetration_cm": {
+      "max": 1.79,
+      "mean": 0.038,
+      "p95": 0.087
+    },
+    "foot_slip_cm": {
+      "mean": 0.0,
+      "p95": 0.0,
+      "stances": 273
+    },
+    "foot_spacing_ratio": 0.5653,
+    "footfall": {
+      "contact": [
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        [
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      ],
+      "dt": 0.03333,
+      "labels": [
+        "L1",
+        "R1",
+        "L2",
+        "R2"
+      ],
+      "start_frame": 9,
+      "stride_frames": 10
+    },
+    "gait_frac": {
+      "trot": 0.0139,
+      "walk": 0.9861
+    },
+    "gait_symmetry": 1.059,
+    "ground_slope_deg": 4.5,
+    "head_pitch_deg": {
+      "mean": 0.49,
+      "p95": 6.22
+    },
+    "head_yaw_vs_body_deg": {
+      "mean": 5.12,
+      "p95": 26.31
+    },
+    "knee_flip_frac": 0.0,
+    "leg_extension": 0.6806,
+    "limp": {
+      "drop_ratio": 1.7135,
+      "index": 1.7135,
+      "paired": 2,
+      "per_foot": [
+        {
+          "drop_cm": 2.534,
+          "pair": 1,
+          "roll_deg": 2.679,
+          "samples": 64,
+          "side": 1
+        },
+        {
+          "drop_cm": 1.969,
+          "pair": 1,
+          "roll_deg": 2.598,
+          "samples": 65,
+          "side": -1
+        },
+        {
+          "drop_cm": 1.616,
+          "pair": 2,
+          "roll_deg": 3.132,
+          "samples": 64,
+          "side": 1
+        },
+        {
+          "drop_cm": 2.769,
+          "pair": 2,
+          "roll_deg": 3.134,
+          "samples": 65,
+          "side": -1
+        }
+      ],
+      "roll_ratio": 1.0312
+    },
+    "limp_index": 1.7135,
+    "min_turn_radius_m": 0.44,
+    "moving_frac": 0.9167,
+    "pitch_follow": 0.948,
+    "pivot_frac": 0.0333,
+    "pivot_frac_of_turns": 0.6667,
+    "roll_plant_lag": 0.18,
+    "shoulder_hip_ratio": 1.1992,
+    "slide_frac": 0.0,
+    "speed_mean_mps": 2.7254,
+    "stall_frac": 0.0,
+    "stall_state_frac": 0.0,
+    "steep_slope_deg": 9.85,
+    "stride_len_m": 0.875,
+    "stuck_frac": 0.0,
+    "torso_bob_cm": 2.95,
+    "torso_bob_frac": 0.0477,
+    "torso_roll_deg": 3.25
+  },
+  "reasons": {},
+  "scenario": "climb",
+  "start_tick": 488,
+  "ticks": 240
+}
