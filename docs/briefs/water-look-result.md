@@ -76,3 +76,37 @@ The valley already has water (the nest pit and the west marsh). A natural pond w
 - **Known gaps**: the SSR in C stops at the screen edge; the marsh reads as wet sand (it is 0.5 m deep and clear: lower `turbidity` contrast or a darker marsh bed would help); stream foam does not trail downstream of rocks (only contact foam); the blob lab's pond is untouched.
 - **Not touched**: core/, terrain and greybox data, pond cells, depth, the sim, hashes.
 
+
+# Round 2: D as default (A253, 2026-12-22)
+
+The owner picked C ("I like 3") and then D ("I like 4 more"). **D is the default on the engine-lit tier (Forward+)**: ponds and sea look as C, river ribbons use the flow shader. Light tier / Compatibility keeps A (today's water; the test keeps its code byte-identical). `CPORE_WATER=a|b|c|d` overrides. The valley has no rivers, so there D = C.
+
+## Changes
+- `water_look.gd` `game_variant()`: D if `RenderTier.lit()`, else A.
+- `water_real.gdshader`: sun glitter on a fine capillary normal (also the engine NORMAL on the lit tier; roughness floor 0.02 → 0.03), dimmed by night light; reflection confidence fades over a wider screen edge, with hit thickness and spent steps; streams behave as deeper water and reflect ≥ 28 % sky from 20 m on; a little more bank foam; ponds count at least 0.6 m of optical path once 25 cm deep (wet-sand marsh).
+- Creature ripples were already wired through `island.hosts` (`water.gd` `_process`); the test now checks the 8-nearest packing, land and height rejection, and `add_source`.
+- New tools: `river_shots.gd`, `wade_shots.gd`, `water_counts.gd`; `valley_shots.gd` takes a night time of day and `CPORE_SHOT_VIEWS`/`CPORE_SHOT_TODS`; `water_page.py` adds the "Elegida: D" section.
+
+## Numbers (software GL)
+| Check | Result |
+|---|---|
+| water-test | 45 checks, 0 failures; bed-to-deep gap B 24 %, C 27 % (target ≥ 20 %) |
+| godot-test / play / actions / alpha-release | 4824 / 251 / 555 / 32 checks, 0 failures |
+| first-quest e2e | 27 checks, 0 failures, tick 7398, hash 842cb0e89089d1c4 |
+| first-loop valley check | 388 checks, 0 failures |
+| Draw calls / primitives, A = D | nest 235 / 1368790; pond 322 / 1607392; marsh 178 / 1236462 |
+
+## Seen in software stills (self-lit path, not what the RTX draws)
+- Noon: the glint is now small sparkles. Legs, bed and ripple rings show around the wading player.
+- Golden hour: dim mauve, not black. A straight darker band crosses the pond; A has the same band in the same place.
+- Night: dark, a faint moon glitter, no glow. A (old water, still the light-tier default) stays pale and bright at night.
+- Marsh from about 16 m at a grazing angle: still a pale sheet at noon and golden hour (it reflects the pale horizon sky, not the cliff wall behind: the reflection march does not reach). Close up it reads as water.
+- Rivers: D reads as water from 170 m (grey-blue, duller than A).
+- The wading clip has small square dust puffs (run push-off, `actor_driver.gd` `_dust_kick`), one frame black. Probably not the water; not checked.
+- One `water_counts.gd` run hung at start (7 s of CPU in 6 min) under load 50+ and was killed; the rerun was fine.
+
+## Handoff
+- **State**: committed on `art/water`; not merged.
+- **Not verified**: everything on a GPU (engine lighting, radiance-map sky reflection, glint, TAA, frame time).
+- **Waiting on the owner**: see D in the real valley on the RTX. If the marsh still reads as sand there, the next step is the reflected sky near the horizon.
+- **Page**: `build/parts-review/agua/index.html` (git-ignored), section "Elegida: D".

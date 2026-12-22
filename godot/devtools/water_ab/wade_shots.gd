@@ -33,7 +33,7 @@ func _run() -> void:
 	island.day_night.force_light = 1.0
 	island.day_night.k = 1.0
 	var stage = island.stage
-	print("water variant: ", island.water.variant, " depth at start ", game.stage.world.get_state() if false else "")
+	print("water variant: ", island.water.variant)
 	stage.debug_now({"op": 6, "a": 3})
 	var rc: int = stage.debug_now({"op": 1, "id": 0, "x": -91.0, "z": 70.0})
 	print("teleport rc ", rc)
@@ -47,10 +47,13 @@ func _run() -> void:
 			stage.queue_order({"verb": 3, "hx": 32767, "hz": 0, "sprint": 0})
 		var p: Vector3 = island.hosts[0].global_position
 		var gy: float = game.visual_ground(p.x, p.z)
-		var cam_pos := p + Vector3(1.0, 0.0, 4.0)
-		cam_pos.y = gy + 0.55
+		# above the surface, close and looking down, so the legs under water are visible
+		var lv: float = island.water.level_at(p.x, p.z)
+		var surface: float = gy if is_nan(lv) else maxf(lv, gy)
+		var cam_pos := p + Vector3(0.7, 0.0, 2.7)
+		cam_pos.y = surface + 1.35
 		island.camera.position = cam_pos
-		island.camera.look_at(p + Vector3(0, 0.1, 0))
+		island.camera.look_at(Vector3(p.x, surface, p.z))
 		island.camera.fov = 55.0
 		island.camera.far = 9000.0
 		await process_frame
@@ -58,7 +61,7 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			var path := out_dir.path_join("%s_vadeo_%d.jpg" % [prefix, f])
 			root.get_texture().get_image().save_jpg(path, 0.9)
-			print("shot ", path, " player ", p, " ground ", gy)
+			print("shot ", path, " player ", p, " ground ", gy, " water ", surface, " depth ", surface - gy)
 		if f >= 24:
 			await RenderingServer.frame_post_draw
 			var cdir := out_dir.path_join("%s_wade_clip" % prefix)

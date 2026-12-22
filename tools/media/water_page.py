@@ -61,6 +61,52 @@ def slider(left, right, lname, rname):
 </div>'''
 
 
+def chosen_section():
+    """Round 2 (A253): the chosen water D in the real game, before (A) | after (D). Inputs: build/water/r2 (river_shots.gd, wade_shots.gd,
+    valley_shots.gd) and the A noon / golden stills of round 1 in build/water/valley."""
+    r2 = os.path.join(ROOT, "build", "water", "r2")
+    dst = os.path.join(PAGE, "elegida")
+    os.makedirs(dst, exist_ok=True)
+
+    def take(name):
+        for src in (os.path.join(r2, name), os.path.join(VALLEY_SRC, name)):
+            if os.path.exists(src):
+                shutil.copy2(src, os.path.join(dst, name))
+                break
+        p = os.path.join(dst, name)
+        return rel(p) if os.path.exists(p) else None
+
+    def pair(title, before, after, evid):
+        a, d = take(before), take(after)
+        if not a or not d:
+            print("  section: missing pair", before, after)
+            return ""
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(dst, after), "-vf", "scale=960:-2", "-q:v", "4",
+                        os.path.join(EVIDENCE, f"elegida_{evid}.jpg")], check=True)
+        return (f"<h3>{html.escape(title)}</h3>" + slider(a, d, "antes (A)", "ahora (D)")
+                + f'<div class="grid2" style="margin-top:8px"><figure><img src="{a}" alt="antes" loading="lazy"><figcaption>antes (A) · render por software</figcaption></figure>'
+                + f'<figure><img src="{d}" alt="ahora" loading="lazy"><figcaption>ahora (D) · render por software</figcaption></figure></div>')
+
+    out = [f"""<h2>Elegida: D</h2>
+<p>Elegiste la D. Ya es el agua del juego en la calidad alta (tu tarjeta): charcas y mar con el aspecto de C, ríos con la corriente. En la calidad ligera
+sigue el agua de antes. <code>CPORE_WATER=a</code> (o <code>b</code>, <code>c</code>) la cambia para comparar. El valle no tiene ríos: allí se ve igual que C.</p>
+<div class="soft">Todo esto es render por software (sin tu tarjeta): colores, brillos y reflejos se verán distintos en el juego.</div>"""]
+    for view, vname in [("orilla", "La charca del nido"), ("charca_baja", "La charca baja del oeste (medio metro)")]:
+        for tod, tname in [("mediodia", "mediodía"), ("dorada", "hora dorada"), ("noche", "noche con luna")]:
+            out.append(pair(f"{vname} · {tname}", f"a_{view}_{tod}.jpg", f"d_{view}_{tod}.jpg", f"{view}_{tod}"))
+    out.append("<p class='mut'>El valle no tiene ríos. Estos son de la isla grande, donde sí los hay.</p>")
+    out.append(pair("Un río de cerca (14 m)", "a_rio_cerca.jpg", "d_rio_cerca.jpg", "rio_cerca"))
+    out.append(pair("El mismo río de lejos (170 m)", "a_rio_lejos.jpg", "d_rio_lejos.jpg", "rio_lejos"))
+    out.append(pair("Tu criatura metida en la charca baja", "a_vadeo_14.jpg", "d_vadeo_14.jpg", "vadeo"))
+    mp4 = os.path.join(dst, "vadeo_d.mp4")
+    if encode(os.path.join(r2, "d_wade_clip"), mp4):
+        poster = take("d_vadeo_44.jpg") or take("d_vadeo_14.jpg")
+        out.append(f'<h3>Vídeo: caminando por la charca baja</h3><figure><video src="{rel(mp4)}" poster="{poster}" controls autoplay muted loop playsinline></video>'
+                   '<figcaption>ahora (D) · mediodía · render por software</figcaption></figure>')
+    out.append("<h2>Primera ronda (las cuatro variantes, antes de estos retoques)</h2>")
+    return "\n".join(out)
+
+
 def main():
     notes = {}
     if "--notes" in sys.argv:
@@ -90,10 +136,11 @@ def main():
         p = os.path.join(VALLE, f"{v}_{view}_{tod}.jpg")
         return rel(p) if os.path.exists(p) else None
 
+    chosen = chosen_section()
     out = []
     out.append(f'''<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agua: A/B</title>
+<title>Agua: elegida D</title>
 <style>
 :root {{ color-scheme: dark; --bg:#14171a; --fg:#e8e6e1; --mut:#9aa0a6; --acc:#7cc4d8; }}
 body {{ background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, sans-serif; margin:0; padding:24px; max-width:1500px; margin:auto; }}
@@ -113,9 +160,10 @@ figcaption {{ font-size:13px; color:var(--mut); padding:3px 0 0; }}
 table {{ border-collapse:collapse; }} td, th {{ border-bottom:1px solid #2a2f35; padding:6px 10px; text-align:left; vertical-align:top; }}
 .frank {{ margin:4px 0 4px 0; }}
 </style></head><body>
-<h1>Agua: pruebas A/B</h1>
+<h1>Agua</h1>
 <div class="soft">{SOFT}</div>
-<p>Cuatro variantes del agua. <b>A</b> es la de hoy; nada cambia en el juego hasta que elijas. En el valle se prueba con
+{chosen}
+<p>Cuatro variantes del agua. <b>A</b> era la de antes; la elegida es la D. En el valle se compara con
 <code>CPORE_WATER=b</code> (o <code>c</code>, <code>d</code>) al lanzar el juego.</p>
 <h3>El A/B de verdad, en tu tarjeta</h3>
 <p><code>tools/water-ab.sh</code> abre una charca con orilla, rocas, juncos, un arroyo y dos criaturas (una en la orilla, otra metida en el agua).
