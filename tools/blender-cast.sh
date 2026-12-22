@@ -47,6 +47,13 @@ PY
 )
   { for g in $LIST; do echo "$g _ 0"; echo "$g _new 1"; done; } \
     | sed 's/ _ / "" /' | xargs -P "$JOBS" -L1 bash -c 'export_one "$0" "$1" "$2"' 
+  # one retry, one at a time, for anything that did not come out (a loaded machine can hit the time limit)
+  for g in $LIST; do
+    n="$(basename "$g" .json)"
+    [ -f "$GLB/$n.glb" ] || export_one "$g" "" 0
+    [ -f "$GLB/$n.glb" ] || echo "MISSING $n"
+    [ -f "$GLB/${n}_new.glb" ] || export_one "$g" _new 1
+  done
   # the new-mouth file is kept only where it differs from the default one
   for n in "$GLB"/*_new.glb; do
     b="${n%_new.glb}.glb"

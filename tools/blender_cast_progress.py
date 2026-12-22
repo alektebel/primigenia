@@ -186,7 +186,13 @@ def build(num, cid):
         cols.append([key, title, what, p])
     for c in cols:
         if c[0] == "today" and same:
-            c[2] += "; sin cambios desde / igual que: " + ", ".join(t.replace("En curso: ", "rama ").split(" (")[0] for t in same)
+            parts = []
+            if VERSIONS[0][1] in same:
+                parts.append("igual que hace una semana")
+            others = [t.replace("En curso: ", "") for t in same if t != VERSIONS[0][1]]
+            if others:
+                parts.append("sin cambios con: " + ", ".join(others))
+            c[2] += "; " + "; ".join(parts)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scn = bpy.context.scene
@@ -247,7 +253,7 @@ def build(num, cid):
     width = step * len(items)
     ts = max(width, rad * 3.2) / 52
     front = min(p.y for it in items for p in it["textpts"])
-    block = text("resumen", "\n".join(lines), ts, (0, front - ts * 1.2, 0.01), white, env, (math.radians(35), 0, 0))
+    block = text("resumen", "\n".join(lines), ts, (0, front - ts * 3.5, 0.01), white, env, (math.radians(35), 0, 0))
     bpy.context.view_layer.update()
     block_pts = [block.matrix_world @ Vector(c) for c in block.bound_box]
 
