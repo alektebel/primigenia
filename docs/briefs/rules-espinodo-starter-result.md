@@ -226,3 +226,37 @@ Codex's fallback stays. Detect the stall from state, not from the bot: in `first
 
 ### Build note
 `make -o godot` does not rebuild the GDExtension, and scons was off limits. After the core change the debug library was relinked by hand from the existing glue objects, the new `build/libcpore.a` and the worktree's `libgodot-cpp.a` (`g++ -shared`, same inputs as SConstruct). A normal `make godot` replaces it. The release and Windows libraries are stale.
+
+### Suites after the merge and option A
+| Suite | Exit | Checks, failures | Fails on main too? |
+|---|---:|---|---|
+| `make -k test` | 0 | all pass (FL3 rows above) | |
+| `godot-devtools-test` | 2 | 6726, 4 + script error (`test_beats.gd`) | **no** (main 6791, 0) |
+| `godot-test` | 0 | 4826, 0 | |
+| `godot-play-test` | 0 | 251, 0 | |
+| `godot-actions-test` | 0 | 555, 0 | |
+| `godot-studio-test` | 0 | studio 944, 0 (all its parts 0) | |
+| `godot-nest-edit-test` | 0 | 20, 0 | |
+| `godot-first-quest-e2e` | 0 | 27, 0; tick 8371, `70589d78ff8dd7a9`, replay equal (option A does not move it) | main is 7398 by design |
+| `eval_collide.py --bodies review:starters/e_first,review:espinodo` | gate WORSE | starter **531** faults (baseline 497, +34), Espinodo 107 (= baseline); 638 total | **no**: main's starter gives 497 |
+
+The starter's extra collide faults: it was scaled to 80 % but its leg widths stayed at the validator minima (0.03 / 0.05 m), and the listed faults are mostly leg against leg. That reading is not verified.
+
+### First-loop pacing, six runs (main = `claude/v0.1-restore` rebuilt in a scratch copy, same day)
+Windows: friend 1800-3600, recruit 3000-4800, evolution 5400-7200.
+
+| Run | main | branch |
+|---|---|---|
+| s1 friend_first | pass (evo 7092) | evo 7220 (20 late) |
+| s1 nest_first | friend 5385, recruit 6161, evo 7420 all late | friend 4017, recruit 4836 late |
+| s7 friend_first | **bot dies at the mound**, lineage ends (killed at 900 s) | **mound never broken** (10 failures) |
+| s7 nest_first | friend 3713 late | friend 3788 late, evo 5062 early |
+| s42 friend_first | pass | evo 7736 late |
+| s42 nest_first | evo 4466 early | **mound never broken** (8 failures, new) |
+
+Branch 0 of 6 clean, main 2 of 6. In s7 friend_first on the branch (instrumented copy) the player loses the mound fight, respawns, is followed by the three big raiders towards home, and the 6000-tick mound window runs out; `deaths=0` in the log line misses that death. s42 nest_first shows the same zero-bite line but was not instrumented. One run per seed, and runs diverge within about 50 ticks, so this is weak evidence about difficulty; it is not evidence that the raid got easier for this bot.
+
+## Handoff (round 2)
+- **Not mergeable yet:** `test_beats.gd` (latent bot lock, needs a decision on the C fix); starter collide faults +34; first-loop pacing worse than main on this bot (2 runs cannot break the mound).
+- Done: option A with FL3 passing, camera opening view, stills, merge of `claude/v0.1-restore` (it has since moved by docs only). `DESIGN.md` A255 not written here.
+- Not verified: GPU or real display, owner play, Windows/release libraries (stale), a fresh `make godot` with scons, the cause of the collide increase, the proposed bot fix.
