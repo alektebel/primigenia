@@ -16523,5 +16523,184 @@
     }
    }
   ]
+ },
+ {
+  "id": "A252",
+  "date": "2026-12-22",
+  "title": "Skull-first mouths approved; Garfio gets the hyena-type head; eyes must not bulge",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A252.1",
+    "text": "The skull-first mouth (v3, godot/creature/craneo.gd) is approved as the look for toothed mouths, starting with Merodeador, the starter (omnivore) and Garfio; it becomes their default once suites pass on the merged tree.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PART-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A252.2",
+    "text": "Garfio gets the heavy hyena-type head (deep muzzle, wide cheekbones).",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PART-2",
+     "note": ""
+    }
+   },
+   {
+    "id": "A252.3",
+    "text": "Eyes must not look bulbous: the globe sits sunk in a socket, not as a ball on the head. Protrusion and eye-part width follow measured animals (tools/eval/looks/eyes-measured.json), starting values.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "PART-2",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A253",
+  "date": "2026-12-22",
+  "title": "Water look: variant D (living pond plus flowing streams)",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A253.1",
+    "text": "The game's water uses variant D of the water A/B (branch art/water), which is variant C on still water plus flow-following ripples and foam on rivers: depth absorption with a visible bed, sky and bank reflection, wind gusts, caustics, ripple rings from creatures. Chosen by the owner on their GPU in the A/B scene. The light tier keeps a cheap version. The valley pond's shape is unchanged for now.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "water_variant": "d"
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "VAL-4",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A254",
+  "date": "2026-12-22",
+  "title": "Review in Blender: starter legs, Rondo mouth, Zanco balance and beak, Espinodo tail, quills and tail club",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A254.1",
+    "text": "The starter (and every creature using the standard leg) gets properly shaped legs: muscled thigh, narrower shin, real ankle and foot. Look only. Brief docs/briefs/legs-standard.md.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A254.2",
+    "text": "Rondo's mouth is rebuilt (skull-first, broad-muzzled grazer) instead of keeping the nose boss with a hanging lower lip; its blunt teeth style stays.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A254.3",
+    "text": "Zanco's centre of gravity must sit over its feet (marked important); it gets a better beak or other mouth, chosen from options. Brief docs/briefs/zanco-balance-beak.md.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A254.4",
+    "text": "Espinodo's tail is longer so the club (mazo) makes sense.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A254.5",
+    "text": "Espinodo's quills hurt on contact: a creature that bites or rams its quilled back takes damage. Starting values in docs/briefs/espinodo-quills-tail.md, checked in play.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   },
+   {
+    "id": "A254.6",
+    "text": "Espinodo attacks with its tail club: a swing that damages what is behind or beside it. Starting values in docs/briefs/espinodo-quills-tail.md, checked in play.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "SP-1",
+     "note": ""
+    }
+   }
+  ]
  }
 ]

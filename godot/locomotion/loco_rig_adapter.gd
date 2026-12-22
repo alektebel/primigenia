@@ -177,11 +177,18 @@ static func _profile_loco_apply(creature, pose: Dictionary, desc: Dictionary, gr
 	creature.global_transform = Transform3D(root.basis * Basis.from_scale(Vector3.ONE * unit), root.origin - Vector3.UP * float(desc.get("belly_drop", 0.0)))
 	var heading := _yaw_of(root.basis.z)
 	var ids: Array = desc.leg_ids
+	# COLL-1: the ground near the legs, for the knee (CreatureLegChain._lift_knee): the lowest sole target of the body
+	var floor_y := 1e9
+	for j in range(ids.size()):
+		var lj = creature.legs[ids[j]]
+		floor_y = minf(floor_y, (pose.feet[j] as Vector3).y - SOLE * lj.width * unit)
 	for j in range(ids.size()):
 		var l = creature.legs[ids[j]]
 		var contact: bool = pose.contact[j]
 		var up: float = SOLE * l.width * unit
 		l.foot_target = (pose.feet[j] as Vector3) - Vector3.UP * up
+		l.floor_y = floor_y
+		l.swinging = not contact
 		if contact:
 			l.foot_pitch = pose.foot_pitch[j]             # heel raised = toe down = +X rotation
 			l.foot_tilt = pose.foot_slope[j] if pose.has("foot_slope") else Vector2.ZERO
@@ -255,11 +262,20 @@ static func _bend_spine(creature, pose: Dictionary, desc: Dictionary) -> void:
 	var from_creature: int = nb
 	if root_b != null and sk.has_method("get_bone_global_rest") and creature.neck_bones.size() > 0 and creature.neck_bones[0] > int(root_b):
 		from_creature = int(creature.neck_bones[0])
+	var extra := PackedFloat32Array()
+	var clear_on: bool = not act.is_empty() and pose.has("ground_y") and creature.get("head_bone") != null and not (desc.leg_ids as Array).is_empty()
+	_pose_bones(sk, nb, yaw_abs, pit_abs, act, extra, root_b, from_creature)
+	if clear_on:
+		_head_clear(creature, sk, nb, yaw_abs, pit_abs, act, root_b, from_creature, float(pose.ground_y), desc, extra)
+
+## Writes every bone's pose rotation: the loco pose (absolute yaw/pitch per bone) plus the action layer's deltas plus `extra_dp` (extra pitch per bone, may be empty).
+static func _pose_bones(sk, nb: int, yaw_abs: PackedFloat32Array, pit_abs: PackedFloat32Array, act: Dictionary, extra_dp: PackedFloat32Array, root_b, from_creature: int) -> void:
 	var gpose := {}
 	for b in range(nb):
 		var par: int = sk.get_bone_parent(b)
 		var rest_q: Quaternion = (sk.get_bone_rest(b) as Transform3D).basis.get_rotation_quaternion()
 		var q: Quaternion
+		var xp: float = extra_dp[b] if b < extra_dp.size() else 0.0
 		if b >= from_creature:
 			# rotation relative to the parent about the creature's axes, applied in the parent's actual frame (so the action
 			# layer's rotations on the parent still carry the child along)
@@ -269,19 +285,71 @@ static func _bend_spine(creature, pose: Dictionary, desc: Dictionary) -> void:
 			var gp: Quaternion = gpose[par]
 			q = gp.inverse() * rel * gp * rest_q
 			if not act.is_empty():
-				q = q * Quaternion(Vector3.UP, act.bone_dy[b]) * Quaternion(Vector3.RIGHT, act.bone_dp[b]) * Quaternion(Vector3.BACK, act.bone_dr[b])
+				q = q * Quaternion(Vector3.UP, act.bone_dy[b]) * Quaternion(Vector3.RIGHT, act.bone_dp[b] + xp) * Quaternion(Vector3.BACK, act.bone_dr[b])
 		else:
 			var dy: float = yaw_abs[b] - (yaw_abs[par] if par >= 0 else 0.0)
 			var dp: float = pit_abs[b] - (pit_abs[par] if par >= 0 else 0.0)
 			if not act.is_empty():
 				dy += act.bone_dy[b]
-				dp += act.bone_dp[b]
+				dp += act.bone_dp[b] + xp
 				q = rest_q * Quaternion(Vector3.UP, dy) * Quaternion(Vector3.RIGHT, dp) * Quaternion(Vector3.BACK, act.bone_dr[b])
 			else:
 				q = rest_q * Quaternion(Vector3.UP, dy) * Quaternion(Vector3.RIGHT, dp)
 		sk.set_bone_pose_rotation(b, q)
 		if root_b != null and b >= int(root_b):
 			gpose[b] = (gpose[par] as Quaternion) * q if gpose.has(par) else q
+
+const HEAD_CLEAR := -0.03          # m: the lowest point of a neck bone's skin or of the mouth may be this far under the ground before the neck is lifted (the points are an estimate: the skin blends two bones, the estimate was up to 4 cm low)
+const HEAD_CLEAR_MAX := 0.9         # rad: the most extra pitch the ground rule adds to one joint
+
+## COLL-1: the real skeleton is posed (loco carriage + action deltas); if a neck bone or the mouth dips under the ground, pitch the joints before it up,
+## nearest the tip first, and re-pose (at most 5 passes; computed from scratch every frame, so the correction is as continuous as the depth it answers). The action solver does the same on its rest-skeleton model, which does not know the loco head carriage.
+static func _head_clear(creature, sk, nb: int, yaw_abs: PackedFloat32Array, pit_abs: PackedFloat32Array, act: Dictionary, root_b, from_creature: int, ground_y: float, desc: Dictionary, extra: PackedFloat32Array) -> void:
+	var chain: Array = []
+	for nbn in creature.neck_bones:
+		chain.append(int(nbn))
+	for hb in range(int(creature.head_bone), nb):
+		chain.append(hb)
+	if chain.size() < 2:
+		return
+	var unit: float = desc.unit
+	var reach: Dictionary = load("res://creature/creature_reach.gd").points(creature)
+	var go := float(creature.ground_offset)
+	if extra.size() != nb:
+		extra.resize(nb)
+	for _pass in 5:
+		var base: Transform3D = (creature.global_transform as Transform3D) * Transform3D(Basis(), Vector3(0.0, go, 0.0))
+		var worst := 0.0
+		var wi := -1
+		var wpos := Vector3.ZERO
+		for k in range(1, chain.size()):
+			var b: int = chain[k]
+			var T: Transform3D = base * (sk.get_bone_global_pose(b) as Transform3D)
+			var low := 1e9
+			if reach.has(b):
+				for q in (reach[b] as PackedVector3Array):
+					low = minf(low, (T * (q * unit)).y)
+			else:
+				low = T.origin.y - 0.9 * float(creature.rad[creature.bone_ring[b]]) * unit
+			var need: float = ground_y + HEAD_CLEAR - low
+			if need > worst:
+				worst = need
+				wi = k
+				wpos = T.origin
+		if wi < 0 or worst < 0.002:
+			break
+		var left := worst
+		var tip: Vector3 = wpos
+		for kk in range(wi - 1, -1, -1):
+			var jb: int = chain[kk]
+			var jo: Vector3 = (base * (sk.get_bone_global_pose(jb) as Transform3D)).origin
+			var lever := maxf(jo.distance_to(tip), 0.05)
+			var a := asin(clampf(left / lever, 0.0, 0.45))
+			extra[jb] = clampf(extra[jb] - a, -HEAD_CLEAR_MAX, HEAD_CLEAR_MAX)
+			left -= lever * sin(a)
+			if left <= 0.002:
+				break
+		_pose_bones(sk, nb, yaw_abs, pit_abs, act, extra, root_b, from_creature)
 
 ## Head level (L1, docs/briefs/l1-posture.md). The generated rest mesh itself points the head up (the spine
 ## centreline rises ~19 deg over the last bones on every body, 37 deg on the longneck), so the head is counter-rotated

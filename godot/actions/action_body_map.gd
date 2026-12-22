@@ -33,14 +33,38 @@ var side_cap := 0.2
 var belly_clear := 0.3
 var reach_fwd := 0.5
 var reach_back := 0.3
+var leg_rad := PackedFloat32Array()      # per described leg: radius of the thigh at the hip (the girth the leg keeps off the ground)
 var leg_len := PackedFloat32Array()      # per described leg: upper + lower (the controller's, with its margin)
 var neck_len := 0.0
+var reach_pts := {}                      # bone -> extreme points of the mouth part on it, in the bone's frame (metres)
 var rest_low := PackedFloat32Array()     # per bone: clearance of the rest pose (y - radius, creature space)
+
+## Height of the lowest point of bone b (its ball, and the mouth part on it) for the bone's frame `t` (world or creature space, y up).
+func low_of(b: int, t: Transform3D) -> float:
+	var lo := t.origin.y - radius[b]                    # the ball (what the action tests measure)
+	if reach_pts.has(b):       # and the extreme points of the skin the bone carries (and of the mouth part on it)
+		for q in (reach_pts[b] as PackedVector3Array):
+			lo = minf(lo, (t * q).y)
+	return lo
 
 static func from_rig(c, desc: Dictionary, morph = null) -> RefCounted:
 	var m: RefCounted = load("res://actions/action_body_map.gd").new()
 	m._build(c, desc, morph)
 	return m
+
+## Girth of the body round bone `b` (creature units). A radial body (CreatureRadial: a disc with arms) gives its disc and arm bones the ring -1000
+## ("no spine ring"): indexing the ring radii with it raised `Invalid access of index '-1000'` for every radial body, and left the map half built.
+## The disc takes the widest ring of the body, an arm bone the arm's base radius.
+func _bone_radius(c, b: int) -> float:
+	var ring: int = int(c.bone_ring[b])
+	if ring >= 0:
+		return float(c.rad[ring])
+	if c.radial != null and b != int(c.radial.disc_bone):
+		return float(c.radial.arm_base_r)
+	var widest := 0.0
+	for r in c.rad:
+		widest = maxf(widest, float(r))
+	return widest
 
 func _build(c, desc: Dictionary, morph) -> void:
 	var sk: Skeleton3D = c.skeleton
@@ -51,11 +75,19 @@ func _build(c, desc: Dictionary, morph) -> void:
 		parent[b] = sk.get_bone_parent(b)
 		rest_local.append(sk.get_bone_rest(b))
 		rest_global.append(c.bone_rest_global(b))
-		radius[b] = float(c.rad[c.bone_ring[b]]) * float(desc.unit)
+		radius[b] = _bone_radius(c, b) * float(desc.unit)
+	# COLL-1: a mouth hangs well below its bone's ring (a jaw, a beak, a long snout): its extreme points, in the frame of its bone, so the ground
+	# clearance of that bone is the real lowest point of the mouth and not a sphere.
+	var rp: Dictionary = load("res://creature/creature_reach.gd").points(c)
+	for bb in rp:
+		var arr := PackedVector3Array()
+		for q in (rp[bb] as PackedVector3Array):
+			arr.append(q * float(desc.unit))
+		reach_pts[bb] = arr
 	root_bone = c.root_bone
 	rest_low.resize(n)
 	for b in n:
-		rest_low[b] = (rest_global[b] as Transform3D).origin.y + float(c.ground_offset) - radius[b]
+		rest_low[b] = low_of(b, Transform3D(Basis(), Vector3(0.0, float(c.ground_offset), 0.0)) * (rest_global[b] as Transform3D))
 	_order()
 	var legs: Array = c.legs
 	var hip_bones := []
@@ -102,6 +134,8 @@ func _build(c, desc: Dictionary, morph) -> void:
 		height = maxf(wr * desc.unit, 0.2)
 	for lg in desc.legs:
 		leg_len.append(float(lg.upper) + float(lg.lower))
+	for i in desc.leg_ids:
+		leg_rad.append(float(legs[i].thigh_radius()) * float(desc.unit))
 	# mouth: front-most point of the mouth part, else the tip joint plus its radius ahead
 	mouth_bone = n - 1
 	var mp: Vector3 = (rest_global[n - 1] as Transform3D).origin + (rest_global[n - 1] as Transform3D).basis.z * radius[n - 1]

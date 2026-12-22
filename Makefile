@@ -1257,6 +1257,18 @@ eval-notes:
 eval-dna:
 	nice -n 10 python3 tools/eval/eval_dna.py --raw $(BUILD)/eval_clumsy.txt.raw --seeds $(or $(SEEDS),10)
 
+# COLL-1 (A250.2): self-collision checker, creatures x motions on the real posed meshes (tools/eval/eval_collide.py, godot/devtools/collide/).
+# Headless, no pictures. Exit 1 when a creature has more faults than tools/eval/collide-baseline.json; `--update-baseline` rewrites it on purpose.
+#   make eval-collide            all named creatures + 200 editor random + 60 bank bodies (COLLIDE_WORKERS, default 8)
+#   make eval-collide-quick      6 bodies, 10 motions
+.PHONY: eval-collide eval-collide-quick eval-collide-controls
+eval-collide:
+	python3 tools/eval/eval_collide.py $(COLLIDE_ARGS)
+eval-collide-quick:
+	python3 tools/eval/eval_collide.py --quick $(COLLIDE_ARGS)
+eval-collide-controls:
+	python3 tools/eval/eval_collide.py --set controls --motions reduced --label controls --no-gate $(COLLIDE_ARGS)
+
 # Look tuner (Taller de aspecto): the owner's tool to adjust creature looks; edits go to godot/data/looks/overrides.json (guide: docs/guides/taller-de-aspecto.md).
 # `make look-tuner` is for agents (software GL, a virtual screen). The owner runs tools/look-tuner.sh (discrete GPU).
 .PHONY: look-tuner godot-look-tuner-test
@@ -1264,6 +1276,14 @@ look-tuner:
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 3600 xvfb-run -a -s "-screen 0 1600x900x24" \
 	  $(GODOT) --rendering-driver opengl3 --audio-driver Dummy --resolution 1600x900 --path godot res://devtools/look_tuner/look_tuner.tscn
 # Headless: overrides file round trip, no file = identical meshes, slider ranges, every slider at min and max on three creatures, undo/redo, picking, English.
+# Water look variants (docs/briefs/water-look.md): every variant compiles and draws in both light paths, the default is today's water.
+.PHONY: water-test
+water-test:
+	nice -n 10 timeout 60 $(GODOT) --headless --path godot --check-only --script res://devtools/water_ab/water_ab.gd
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --rendering-driver opengl3 --audio-driver Dummy \
+	  --path godot --script res://devtools/water_ab/tests/water_variants_test.gd -- $(CURDIR)/build/water/test-shots 2>&1 | head -c 20000000 > $(BUILD)/water_test.log; \
+	  st=$${PIPESTATUS[0]}; grep -E "^(ok|FAIL)|water variants" $(BUILD)/water_test.log; \
+	  if grep -qE "SHADER ERROR|Shader compilation failed|SCRIPT ERROR" $(BUILD)/water_test.log; then grep -E -A3 "SHADER ERROR|Shader compilation failed|SCRIPT ERROR" $(BUILD)/water_test.log | head -40; exit 1; fi; exit $$st
 godot-look-tuner-test: godot
 	nice -n 10 timeout 60 $(GODOT) --headless --path godot --check-only --script res://devtools/look_tuner/look_tuner.gd
 	nice -n 10 timeout 1800 $(GODOT) --headless --audio-driver Dummy --path godot --script res://devtools/look_tuner/tests/look_tuner_test.gd
