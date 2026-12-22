@@ -2,6 +2,7 @@ extends RefCounted
 # Combat-only projection of a cpore.creature/4 genome: port of web/engine/profile.js
 # (profileFromStudio). Output keys follow the CporeWorld profile schema (radius_cm).
 
+const LongTail := preload("res://creature/long_tail.gd")
 const RULES := [
 	{"c_type": "CP4_MOUTH_C", "category": "mouths", "mouth": 2},
 	{"c_type": "CP4_MOUTH_O", "category": "mouths", "mouth": 1, "spit": 1},
@@ -63,7 +64,7 @@ static func from_studio(creature: Dictionary, manifest: Dictionary) -> Dictionar
 					result[key] = mini(5, result[key] + int(rule.get(key, 0)) * int(part.get("level", 1)))
 				break
 	result.hp += result.guard * 5
-	result["radius_cm"] = body_radius_cm(creature.get("nodes"))
+	result["radius_cm"] = body_radius_cm(LongTail.core_nodes(creature))
 	result.merge(CporeWorld.grip_profile(JSON.stringify(creature)), true)
 	return {"ok": true, "profile": result}
 

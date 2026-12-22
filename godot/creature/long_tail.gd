@@ -10,6 +10,11 @@ static func nodes_of(genome: Dictionary) -> int:
 	var k: int = EXTRA.get(str(genome.get("name", "")), 0)
 	return k if genome.get("nodes", []).size() == BODY_NODES + k else 0
 
+## The nodes of the body without the tail: what the size measure reads, so a longer tail does not change a creature's radius.
+static func core_nodes(genome: Dictionary) -> Variant:
+	var nodes = genome.get("nodes")
+	return nodes.slice(nodes_of(genome)) if typeof(nodes) == TYPE_ARRAY else nodes
+
 ## Spine parameter of the body without the tail (negative inside the tail). `ns`, `nc`: Creature.NS, Creature.NC.
 static func body_t(t: float, k: int, ns: int, nc: int) -> float:
 	if k == 0:

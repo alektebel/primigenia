@@ -412,7 +412,7 @@ const STARTER_MAX_RADIUS_CM := 120
 var explicit_creature := false    # set by the studio's "Jugar con esta criatura"; cleared when the menu opens again
 const Profile := preload("res://game/stage/profile.gd")
 static func oversize_start(genome: Dictionary) -> bool:
-	var cm := Profile.body_radius_cm(genome.get("nodes"))
+	var cm := Profile.body_radius_cm(preload("res://creature/long_tail.gd").core_nodes(genome))
 	return (60 if cm == 0 else cm) > STARTER_MAX_RADIUS_CM
 
 func _read_genome(path: String) -> Dictionary:
