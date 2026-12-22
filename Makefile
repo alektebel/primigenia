@@ -1257,6 +1257,18 @@ eval-notes:
 eval-dna:
 	nice -n 10 python3 tools/eval/eval_dna.py --raw $(BUILD)/eval_clumsy.txt.raw --seeds $(or $(SEEDS),10)
 
+# COLL-1 (A250.2): self-collision checker, creatures x motions on the real posed meshes (tools/eval/eval_collide.py, godot/devtools/collide/).
+# Headless, no pictures. Exit 1 when a creature has more faults than tools/eval/collide-baseline.json; `--update-baseline` rewrites it on purpose.
+#   make eval-collide            all named creatures + 200 editor random + 60 bank bodies (COLLIDE_WORKERS, default 8)
+#   make eval-collide-quick      6 bodies, 10 motions
+.PHONY: eval-collide eval-collide-quick eval-collide-controls
+eval-collide:
+	python3 tools/eval/eval_collide.py $(COLLIDE_ARGS)
+eval-collide-quick:
+	python3 tools/eval/eval_collide.py --quick $(COLLIDE_ARGS)
+eval-collide-controls:
+	python3 tools/eval/eval_collide.py --set controls --motions reduced --label controls --no-gate $(COLLIDE_ARGS)
+
 # Look tuner (Taller de aspecto): the owner's tool to adjust creature looks; edits go to godot/data/looks/overrides.json (guide: docs/guides/taller-de-aspecto.md).
 # `make look-tuner` is for agents (software GL, a virtual screen). The owner runs tools/look-tuner.sh (discrete GPU).
 .PHONY: look-tuner godot-look-tuner-test
