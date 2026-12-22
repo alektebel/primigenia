@@ -1239,6 +1239,11 @@ godot-save-fixes-test: godot
 	mkdir -p $(BUILD)/xdg $(BUILD)/xdgc
 	XDG_DATA_HOME=$(CURDIR)/$(BUILD)/xdg XDG_CONFIG_HOME=$(CURDIR)/$(BUILD)/xdgc nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/save_fixes_test.gd
 
+.PHONY: godot-stale-creature-test
+godot-stale-creature-test: godot
+	mkdir -p $(BUILD)/xdg $(BUILD)/xdgc
+	XDG_DATA_HOME=$(CURDIR)/$(BUILD)/xdg XDG_CONFIG_HOME=$(CURDIR)/$(BUILD)/xdgc nice -n 10 timeout 120 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/stale_creature_test.gd
+
 .PHONY: proof
 proof: $(BUILD)/prologue_tie $(BUILD)/editor_tie
 	nice -n 10 python3 tools/proof/proof_run.py $(BUILD)/prologue_tie $(BUILD)/editor_tie

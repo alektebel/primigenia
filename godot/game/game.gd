@@ -389,7 +389,10 @@ func player_genome() -> Dictionary:
 				return g
 	var newest := ""
 	var newest_time := 0
-	var dir := DirAccess.open(studio_dir)
+	# QA-1 (owner 2026-12-22, "nothing has changed"): a month-old json in the studio folder used to replace the starter on every new
+	# game. In the prologue a new game starts from the bundled starter; a studio creature plays only when the player chose it
+	# ("Jugar con esta criatura" sets explicit_creature) or continues a save (the scenario genome above).
+	var dir := DirAccess.open(studio_dir) if (explicit_creature or not bool(settings.get("first_loop", false))) else null
 	if dir != null:
 		for f in dir.get_files():
 			if f.get_extension() == "json":
