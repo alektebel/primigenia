@@ -209,6 +209,26 @@ static int fo_stalk(CpBot *b, const CpCombatWorld *w, int self, int foe, float s
     return fo_heading(out, foe, ux, uy, gap > stalk_gap + 0.7f ? 1.0f : 0.0f, (float)b->stalk_dir);
 }
 
+/* RULE-1: step in for the basic attack. best_attack marks down a move that is out of reach by a flat factor, however small the shortfall, so a fighter whose
+ * run-in ended between the reach of its bite (1.8 m) and the reach of its tail (2.2 m) chose the tail, hit from where it stood, and chose it again for ever: against a
+ * standing target it never took the last step and never bit. A longer close-range move that has no cooldown must not take the place of a ready basic attack: the
+ * order becomes the basic attack, and a standing attack order walks in until it reaches (combat.c CB_V_ATTACK). Left alone: ranged moves (they want the room), engage moves
+ * (they cover the distance themselves) and moves with a cooldown (they cannot repeat for ever). Checked by tests/test_bot_reach.c. */
+static int fo_step_in(const CpCombatWorld *w, int self, int foe, int m)
+{
+    const CpCombatMove *mv = &CP_COMBAT_MOVES[m];
+    if (mv->role == CB_ROLE_BASIC || mv->role == CB_ROLE_ENGAGE || (mv->flags & CB_F_RANGED) || mv->cooldown) return m;
+    const CpCombatCreature *me = &w->c[self];
+    for (int k = 0; k < CB_MOVE_COUNT; k++) {
+        if (CP_COMBAT_MOVES[k].role != CB_ROLE_BASIC || CP_COMBAT_MOVES[k].reach >= mv->reach || !bot_available(me, k)) continue;
+        if (me->stamina < cp_combat_move_stamina(&me->prof, k)) continue;
+        CpCombatPreview p;
+        cp_combat_preview(w, self, k, foe, &p);
+        if (!p.in_reach) return k;
+    }
+    return m;
+}
+
 /* The engage step of a fo_on fighter that wants move m (-1: nothing it can do now). Stalk until the patience is out, then attack. */
 static int fo_engage(CpBot *b, const CpCombatWorld *w, int self, int foe, int m, CpCombatAction *out)
 {
@@ -320,7 +340,7 @@ static int punish(const CpCombatWorld *w, int self, int foe, CpCombatAction *out
 static int greedy(CpBot *b, const CpCombatWorld *w, int self, int foe, CpCombatAction *out)
 {
     int m = best_attack(w, self, foe,b->kind==BOT_COUNTER_NAIVE);
-    if (w->c[self].fo_on) return fo_engage(b, w, self, foe, m, out);   /* A164: stalk, then attack; the face-off layer decides where the body is */
+    if (w->c[self].fo_on) return fo_engage(b, w, self, foe, m < 0 ? m : fo_step_in(w, self, foe, m), out);   /* A164: stalk, then attack; the face-off layer decides where the body is */
     if (m < 0) {                                  /* nothing affordable or useful: rest, closing in */
         out->verb = CB_V_APPROACH; out->target = (int8_t)foe; out->move = 0; out->dir = 0;
         const CpCombatCreature *me = &w->c[self];

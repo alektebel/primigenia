@@ -1143,6 +1143,13 @@ $(BUILD)/faceoff_test: tests/test_faceoff.c apps/combat_bots.h $(HDRS) $(BUILD)/
 	$(CC) $(CFLAGS) -Iapps $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 faceoff-test: $(BUILD)/faceoff_test
 	nice -n 10 ./$(BUILD)/faceoff_test
+# RULE-1: every bot closes the distance its attack needs, from every start distance (tests/test_bot_reach.c)
+.PHONY: bot-reach-test
+$(BUILD)/bot_reach_test: tests/test_bot_reach.c apps/combat_bots.h $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) -Iapps $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+bot-reach-test: $(BUILD)/bot_reach_test
+	nice -n 10 ./$(BUILD)/bot_reach_test
+test: bot-reach-test
 
 # AL-5: owner RTX run (default 10 seconds per spot + 2 seconds settling).
 # Agent smoke: LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a make bench BENCH_SECONDS=0.5 BENCH_WARMUP=0.2 BENCH_GODOT_ARGS='--rendering-driver opengl3 --resolution 640x360'
