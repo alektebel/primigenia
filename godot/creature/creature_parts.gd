@@ -966,7 +966,7 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		var grip := type in ["pata", "leg_sprinter", "zanca"]   # resampled thigh, light knee balls
 		var low := grip and Exemplars.low_detail()
 		if walker:   # LEG-1: its own muscle profile, already at the drawn resolution
-			ug = _walker_upper(w, a, rj, inward, haunch, bool(p.get("front", false)), 7 if low else 12, stoutness(w, b))
+			ug = _walker_upper(w, a, rj, inward, haunch, bool(p.get("front", false)), 7 if low else 14, stoutness(w, b))
 		elif grip:
 			ug = Exemplars.resample(ug, 7 if low else 11, 7 if low else 14)
 			if lg != null:
@@ -981,7 +981,7 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		elif lg != null:
 			_mesh(lg.skinify(o, .05), "skin", lo)
 		var rs := rj * (walker_knee(stoutness(w, b)) * 1.02 if walker else KNEE_OVER)
-		_mesh(CreatureGeo.sphere(1.0, 8 if low else (10 if walker else (12 if grip else 20)), 4 if low else (5 if walker else (6 if grip else 12))).scale(rs, rs, rs).skinify(o, .1), "skin", lo)
+		_mesh(CreatureGeo.sphere(1.0, 8 if low else (10 if walker else (12 if grip else 20)), 4 if low else (4 if walker else (6 if grip else 12))).scale(rs, rs, rs).skinify(o, .1), "skin", lo)
 		if not walker:
 			_mesh(CreatureGeo.sphere(1.0, 6 if low else (8 if grip else 12), 4 if low else (5 if grip else 8)).scale(rs * .4, rs * .36, rs * .3).translate(0, rs * .06, rs * .78).skinify(o, .1), "skin", lo)
 		ankle_r = ankle_ball_radius(w, mode)
@@ -1059,12 +1059,12 @@ static func ankle_ball_radius(w: float, mode: float) -> float:
 
 # LEG-1: the standard leg's muscle profiles, starting values checked by eval_legs (taper, heel share) and by eye. Both meshes end on the
 # same knee ring (WALKER_KNEE x the knee end radius), so the joint is one surface with a small bony knob, not a ball on a tube.
-const WALKER_KNEE := 0.8
+const WALKER_KNEE := 0.98   ## the fit rule: thigh at most CreatureFit.HIP_BULGE_MAX (1.6) x the ring just above the knee
 ## Thigh (hind) / upper arm (fore) rows: [u along the bone, half width, half depth, forward offset], all in knee end radii.
-const WALKER_THIGH := [[0.0, 1.05, 1.22, 0.0], [.1, 1.34, 1.46, 0.0], [.24, 1.38, 1.54, .04], [.4, 1.27, 1.42, .06], [.56, .97, 1.12, .04],
-	[.72, .77, .84, 0.0], [.86, .67, .72, 0.0], [.94, .76, .82, .04], [1.0, WALKER_KNEE, WALKER_KNEE, 0.0]]
-const WALKER_ARM := [[0.0, 1.0, 1.15, 0.0], [.1, 1.3, 1.42, -.06], [.24, 1.36, 1.5, -.1], [.4, 1.22, 1.32, -.1], [.56, .9, 1.02, -.08],
-	[.72, .74, .8, -.03], [.86, .68, .7, 0.0], [.94, .77, .82, -.05], [1.0, WALKER_KNEE, WALKER_KNEE, 0.0]]
+const WALKER_THIGH := [[0.0, 1.05, 1.22, 0.0], [.1, 1.34, 1.46, 0.0], [.24, 1.38, 1.49, .04], [.4, 1.27, 1.42, .06], [.56, .97, 1.12, .04],
+	[.72, .9, .98, 0.0], [.86, .84, .9, 0.0], [.94, .94, .99, .02], [1.0, WALKER_KNEE, WALKER_KNEE, 0.0]]
+const WALKER_ARM := [[0.0, 1.0, 1.15, 0.0], [.1, 1.3, 1.42, -.06], [.24, 1.36, 1.44, -.1], [.4, 1.22, 1.32, -.1], [.56, .9, 1.02, -.08],
+	[.72, .88, .96, -.03], [.86, .84, .88, 0.0], [.94, .94, .99, -.03], [1.0, WALKER_KNEE, WALKER_KNEE, 0.0]]
 
 
 ## A short thick leg cannot carry that profile: knee, hock and cannon pile up as rings of knobs (seen on Rondo and Espinodo). From
@@ -1144,11 +1144,11 @@ func _walker_shin(lo: Node3D, p: Dictionary, w: float, a: float, b: float, rj: f
 	var setback := minf(w * (.2 if front else .6), b * (.08 if front else .17)) * (1.0 - .7 * stout)
 	var k := rj * walker_knee(stout)
 	var calf := .9 if front else 1.08
-	var sides := 7 if low else 12
+	var sides := 7 if low else 14
 	# Fraction along the bone, half width, half depth and rearward offset.
 	var rows := [
 		[0.0, k, k, 0.0],
-		[h * .14, rj * .86 * calf, rj * .98 * calf, setback * .12],
+		[h * .14, rj * .94 * calf, rj * 1.04 * calf, setback * .12],
 		[h * .34, rj * .84 * calf, rj * 1.02 * calf, setback * .34],
 		[h * .62, (.62 if front else .56) * w, (.7 if front else .64) * w, setback * .66],
 		[h * .86, .47 * w, .53 * w, setback * .92],
