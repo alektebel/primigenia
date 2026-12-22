@@ -191,7 +191,7 @@ The bot change causes none of them. Every seed diverges within about 50 ticks, s
 ### Evidence and package
 
 - Owner page (not committed, in build/): `build/parts-review/reglas-a251/index.html`. Stills: `docs/evidence/rules/a251/`.
-- Espinodo in the valley: measured 1.24 -> 0.75 m/s around its mound. The stride slows with the body; no sliding seen in the frames.
+- Espinodo in the valley: measured 1.24 -> 0.75 m/s around its mound. An in-game CHASE clip was not obtained (the raider stayed idle for most of the capture); chase speeds come from the zoo rig only. The stride slows with the body; no sliding seen in the frames.
 - The smaller starter is cut off by the bottom edge of the screen at the nest (chase camera frames by body height, `chase_camera.gd`). Needs a camera fix.
 - Linux package: `build/ship/primigenia-linux.zip` (built from `7ad4452f`), `--ship-check` rc 0, `h300=47e0a886f56f6a71`. The same script also wrote the Windows and `-bocas` zips. None run on a real display.
 
