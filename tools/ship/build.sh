@@ -73,6 +73,13 @@ for p in linux windows; do
   rm -f "$OUT/primigenia-$p.zip"
   python3 -I "$ROOT/tools/ship/zipdir.py" "$OUT/primigenia-$p" "$OUT/primigenia-$p.zip"
 done
+# Variant for the owner to judge the new skull mouths (look only; sim hashes are identical): the Linux package again with
+# `new_mouth.txt` next to the executable. godot/creature/exemplars.gd reads it in release builds; the committed switch stays false.
+rm -rf "$OUT/primigenia-linux-bocas" "$OUT/primigenia-linux-bocas.zip"
+cp -a "$OUT/primigenia-linux" "$OUT/primigenia-linux-bocas"
+echo "1" > "$OUT/primigenia-linux-bocas/new_mouth.txt"
+printf 'Primigenia %s (linux, new skull mouths ON)\nbuilt %s from %s\n' "$VERSION" "$(date -u +%F)" "$(git rev-parse --short HEAD 2>/dev/null || echo unknown)" > "$OUT/primigenia-linux-bocas/VERSION.txt"
+python3 -I "$ROOT/tools/ship/zipdir.py" "$OUT/primigenia-linux-bocas" "$OUT/primigenia-linux-bocas.zip"
 ls -l "$OUT"/*.zip
 if strings -a "$OUT"/primigenia-*/libcpore.* | grep -q "$HOME"; then echo "ship: WARNING: a shipped library still contains $HOME" >&2; fi
 echo "ship: done"

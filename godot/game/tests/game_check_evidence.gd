@@ -43,6 +43,11 @@ func _run() -> void:
 	game.persist_settings = false
 	game.settings.quality = "high"          # the owner's setting (their settings.cfg); "auto" would pick low under software GL
 	game.settings.language = "es"
+	var Scenario := load("res://devtools/scenario.gd")
+	if FileAccess.file_exists("user://saves/slot1.json"):     # a copy of an old save placed in the isolated user dir
+		DirAccess.make_dir_recursive_absolute(Scenario.save_dir)
+		for f in ["slot1.json", "slot1.cpstate"]:
+			DirAccess.copy_absolute("user://saves/" + f, Scenario.save_dir + "/" + f)
 	change_scene_to_file("res://game/main.tscn")
 	if not await until_ms(func(): return scene_is("main_menu.gd") or scene_is("start_screen.gd"), 20000):
 		print("FAIL: no menu, scene=", current_scene)
@@ -78,7 +83,7 @@ func _run() -> void:
 		var h = island.hosts.get(i + 1)
 		print("  wild ", i + 1, " species ", setup.wild[i].species, " home ", Vector2(setup.wild[i].home_x, setup.wild[i].home_z), " body ", h.body.genome.get("name", "?") if h != null and h.body != null and h.body.get("genome") != null else "?", " scale ", h.get_meta("base_scale", 0) if h != null else 0)
 	if "start" in steps:
-		for k in 3:
+		for k in 1:
 			await settle(60 if k else 5)
 			await shot("02_start_%d" % k)
 	for i in range(1, game.stage.cur.entities.size()):
@@ -92,6 +97,8 @@ func _run() -> void:
 		await _species_stills()
 	if "walk" in steps:
 		await _walk_clips()
+	if "motion" in steps:
+		await _motion_stills()
 	if "editor" in steps:
 		await _editor()
 	quit(0)
@@ -113,7 +120,7 @@ func _closeup_player() -> void:
 	await settle(25)
 	await shot("04_player_closest")
 	var cb := func() -> void:
-		_look_at_host(island.hosts[0], 0.8, maxf(island.hosts[0].height() * 2.2, 2.2), island.hosts[0].height() * 0.5)
+		_look_at_host(island.hosts[0], 0.8, 2.4, 0.5)
 	RenderingServer.frame_pre_draw.connect(cb)
 	await shot("05_player_close")
 	RenderingServer.frame_pre_draw.disconnect(cb)
@@ -121,46 +128,59 @@ func _closeup_player() -> void:
 	await settle(10)
 
 # The wild bodies as the sim spawned them: a still of each one's host with a camera placed by hand at 4 m beside it.
-func _look_at_host(h: Node3D, side: float, dist: float, up: float) -> void:
+func _look_at_host(h: Node3D, side: float, dist_k: float, up_k: float) -> void:
+	var ab: AABB = h.body.rest_aabb()
+	var sc: float = h.body.global_transform.basis.get_scale().x
+	var r: float = maxf(ab.size.length() * sc * 0.5, 0.4)
 	var p: Vector3 = h.global_position
+	var mid := p + Vector3(0, ab.get_center().y * sc, 0)
 	var dir := Vector3(sin(h.rotation.y + side), 0, cos(h.rotation.y + side))
 	var c: Camera3D = island.camera
-	c.global_position = p + dir * dist + Vector3(0, up, 0)
-	c.look_at(p + Vector3(0, h.height() * 0.5, 0))
+	var from := mid + dir * r * dist_k + Vector3(0, r * up_k, 0)
+	# written straight to the RenderingServer: a Camera3D moved from frame_pre_draw would only be flushed after the draw
+	var xf := Transform3D(Basis.looking_at(mid - from), from)
+	RenderingServer.camera_set_transform(c.get_camera_rid(), xf)
+
+# Move one wild animal (and the player, out of shot) to the open meadow by the nest, so trees and mounds do not hide it.
+func _to_meadow(id: int) -> void:
+	var nest: Vector2 = game.stage.world.get_setup().nest
+	var at := nest + Vector2(-16, 14)
+	game.stage.debug_now({"op": 1, "id": id, "x": at.x, "z": at.y})
+	game.stage.debug_now({"op": 1, "id": 0, "x": at.x + 11.0, "z": at.y - 6.0})
+	game.stage.step_ticks(3)
 
 var _hold := Callable()
 
 func _species_stills() -> void:
 	var setup: Dictionary = game.stage.world.get_setup()
 	var seen := {}
-	game.stage.debug_now({"op": 6, "a": 3})       # god, AI off: the wild stand where the sim put them
+	game.stage.debug_now({"op": 6, "a": 3})       # god, AI off
 	for i in setup.wild.size():
 		var sp := int(setup.wild[i].species)
 		if seen.has(sp):
 			continue
 		seen[sp] = true
 		var h = island.hosts[i + 1]
-		var name: String = ["rondo", "zanco", "espinodo", "garfio", "acechalunas", "babosa", "brujula", "corona"][clampi(sp, 0, 7)]
-		var pos := Vector2(h.global_position.x, h.global_position.z)
-		game.stage.debug_now({"op": 1, "id": 0, "x": pos.x - 14.0, "z": pos.y})
+		var name: String = ["rondo", "zanco", "espinodo", "garfio"][sp]
+		var home := Vector2(h.global_position.x, h.global_position.z)
+		# as a player meets it: at its own home, default chase camera
+		game.stage.debug_now({"op": 1, "id": 0, "x": home.x - 9.0, "z": home.y})
 		game.stage.step_ticks(3)
 		await settle(20)
-		# hand the camera to us for the still: the island moves it every frame, so we set it just before drawing
-		var cb := func() -> void:
-			_look_at_host(h, 0.9, maxf(h.height() * 2.6, 3.2), h.height() * 0.45)
-		RenderingServer.frame_pre_draw.connect(cb)
-		await settle(6)
-		await shot("10_%s_close" % name)
-		RenderingServer.frame_pre_draw.disconnect(cb)
-		var cb2 := func() -> void:
-			_look_at_host(h, -1.4, 5.5 + h.height(), h.height() * 0.9)
-		RenderingServer.frame_pre_draw.connect(cb2)
-		await settle(6)
-		await shot("11_%s_side" % name)
-		RenderingServer.frame_pre_draw.disconnect(cb2)
-		# the default chase camera, as a player sees it from ~14 m
-		await settle(10)
 		await shot("12_%s_player_view" % name)
+		_to_meadow(i + 1)
+		await settle(20)
+		if island.grass != null:
+			island.grass.visible = false
+		for v in [["10_%s_close", 0.7, 2.2, 0.7], ["11_%s_side", -1.5, 2.6, 0.45]]:
+			var cb := func() -> void:
+				_look_at_host(h, v[1], v[2], v[3])
+			RenderingServer.frame_pre_draw.connect(cb)
+			await shot(str(v[0]) % name)
+			RenderingServer.frame_pre_draw.disconnect(cb)
+		if island.grass != null:
+			island.grass.visible = true
+		game.stage.debug_now({"op": 1, "id": i + 1, "x": home.x, "z": home.y})
 
 func _walk_clips() -> void:
 	var setup: Dictionary = game.stage.world.get_setup()
@@ -173,14 +193,12 @@ func _walk_clips() -> void:
 		seen[sp] = true
 		var h = island.hosts[i + 1]
 		var name: String = ["rondo", "zanco", "espinodo", "garfio", "acechalunas", "babosa", "brujula", "corona"][clampi(sp, 0, 7)]
-		var pos := Vector2(h.global_position.x, h.global_position.z)
-		game.stage.debug_now({"op": 1, "id": 0, "x": pos.x - 12.0, "z": pos.y})
-		game.stage.step_ticks(3)
-		await settle(20)
+		_to_meadow(i + 1)
+		await settle(10)
 		var dir := out.path_join("clip_" + name)
 		DirAccess.make_dir_recursive_absolute(dir)
 		var cb := func() -> void:
-			_look_at_host(h, 1.1, maxf(h.height() * 3.0, 4.0), h.height() * 0.6)
+			_look_at_host(h, 1.3, 3.2, 0.6)
 		RenderingServer.frame_pre_draw.connect(cb)
 		for f in 36:
 			await settle(1)
@@ -278,4 +296,49 @@ func _editor() -> void:
 		print("hover part ", ed.model.doc.parts[i].type)
 		await shot("24_editor_hover_%d_%s" % [i, ed.model.doc.parts[i].type])
 		if i >= 3:
+			break
+
+# A running turn (the player crowds a wild animal so it flees) and a death (debug KILL), for the self-collision fixes.
+func _motion_stills() -> void:
+	var setup: Dictionary = game.stage.world.get_setup()
+	for sp in [0, 3]:
+		for i in setup.wild.size():
+			if int(setup.wild[i].species) != sp:
+				continue
+			var h = island.hosts[i + 1]
+			var name: String = ["rondo", "zanco", "espinodo", "garfio"][sp]
+			var dir := out.path_join("run_" + name)
+			DirAccess.make_dir_recursive_absolute(dir)
+			game.stage.debug_now({"op": 6, "a": 1})
+			var p := Vector2(h.global_position.x, h.global_position.z)
+			game.stage.debug_now({"op": 1, "id": 0, "x": p.x - 3.5, "z": p.y})
+			game.stage.step_ticks(3)
+			await settle(10)
+			var cb := func() -> void:
+				_look_at_host(h, 1.3, 3.0, 0.6)
+			RenderingServer.frame_pre_draw.connect(cb)
+			var last := h.rotation.y as float
+			var last_p: Vector3 = h.global_position
+			for f in 40:
+				await settle(3)
+				await process_frame
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_jpg(dir.path_join("%04d.jpg" % f), 0.85)
+				print("run ", name, " f ", f, " speed ", snappedf((h.global_position - last_p).length() / (4.0 / 30.0), 0.1), " turn ", snappedf(angle_difference(last, h.rotation.y), 0.01))
+				last = h.rotation.y
+				last_p = h.global_position
+				if f % 8 == 7:      # keep crowding it
+					var q := Vector2(h.global_position.x, h.global_position.z)
+					game.stage.debug_now({"op": 1, "id": 0, "x": q.x - 3.5, "z": q.y + (2.5 if f % 16 == 7 else -2.5)})
+			if sp == 0:
+				game.stage.debug_now({"op": 6, "a": 3})
+				game.stage.debug_now({"op": 3, "id": i + 1})
+				var dd := out.path_join("death_" + name)
+				DirAccess.make_dir_recursive_absolute(dd)
+				for f in 24:
+					await settle(3)
+					await process_frame
+					await RenderingServer.frame_post_draw
+					root.get_texture().get_image().save_jpg(dd.path_join("%04d.jpg" % f), 0.85)
+			RenderingServer.frame_pre_draw.disconnect(cb)
 			break
