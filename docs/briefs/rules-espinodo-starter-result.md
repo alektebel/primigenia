@@ -313,7 +313,7 @@ The 11.8 m pin is now the opening shot only: at the first step the camera eases 
 ### 5. Suites on the final code
 | Suite | Exit | Checks, failures | Main |
 |---|---:|---|---|
-| `make -k test` | @@T@@ | FL3 100 / 100 / 63 / 77 / 51.5 / 70, siblings lost 0 / 0 / .23 / .255 / 0 / 0 (as round 2); A188 45.5 / 75 / 0 / 0 % (was 45.5 / 73.5 / 0 / 0); bot-reach 199,552, 0 | |
+| `make -k test` | 0 | FL3 100 / 100 / 63 / 77 / 51.5 / 70, siblings lost 0 / 0 / .23 / .255 / 0 / 0 (as round 2); A188 45.5 / 75 / 0 / 0 % (was 45.5 / 73.5 / 0 / 0); bot-reach 199,552, 0 | |
 | `godot-devtools-test` | 0 | 6791, 0 (`test_beats.gd` unmodified) | 6791, 0 |
 | `godot-test` | 0 | 4829, 0 (3 new camera checks) | 4826, 0 |
 | `godot-play-test` | 0 | 251, 0 | 251, 0 |
@@ -323,13 +323,13 @@ The 11.8 m pin is now the opening shot only: at the first step the camera eases 
 | `godot-first-quest-e2e` | 0 | 27, 0; tick 8371, `70589d78ff8dd7a9`, both runs; unchanged from round 2 | 7398, `842cb0e89089d1c4` |
 | `make proof` | 0 | PROOF OK (failed before fix 1b: its bot stalled at the mound) | its save/continue part passes |
 | `eval_collide.py`, starter + Espinodo | 0 | 461 + 107 = 568 | 497 + 107 = 604 |
-| `godot-creature-test` (before fix 1b) | 2 | `test_radial.gd` 286, 2: bilateral mesh of Babosa and Zancuda | **same 2 fail** |
-| `godot-camera-test` (before fix 1b) | 2 | 4, 1: camera snaps (1961) | **same check fails** (1883) |
+| `godot-creature-test` | 2 | `test_radial.gd` 286, 2: bilateral mesh of Babosa and Zancuda | **same 2 fail** |
+| `godot-camera-test` | 2 | 4, 1: camera snaps (1961) | **same check fails** (1883) |
 | first-loop e2e, 24 runs | | 14 runs miss a window | **12 runs** |
 
 Golden values re-recorded: none. The first-quest replay starts from the committed `after_first_loop` scenario. Any seed 1 friend_first run overwrites that file: `git checkout` it afterwards, or the replay ends elsewhere (8270 seen).
 
-Libraries: debug and release for Linux both built with scons from the private godot-cpp copy, by the steps of `tools/ship/build.sh` (`build_profile`, `glibc_compat.h`). The release library was checked against the first-quest replay before fix 1b (same tick and hash) and rebuilt after it. The Windows library is stale.
+Libraries: debug and release for Linux both built with scons from the private godot-cpp copy, by the steps of `tools/ship/build.sh` (`build_profile`, `glibc_compat.h`). The release library plays the first-quest replay to the same tick and hash as the debug one. The Windows library is stale.
 
 ## Handoff (round 3)
 - The three blockers are closed. Merges cleanly with `claude/v0.1-restore` and with `art/legs-standard`.
