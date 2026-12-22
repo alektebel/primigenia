@@ -201,3 +201,28 @@ The bot change causes none of them. Every seed diverges within about 50 ticks, s
 - Also open: first-loop pacing (already failing on main), the dodge-only stalemate (no timeout).
 - Merge note: `claude/v0.1-restore` has moved (docs only); the STATUS.md ids line may conflict.
 - Not verified: GPU or real display, owner play, Windows, eval-collide (not on this branch), the cause inside `test_beats`, a human actually reaching the stall, the camera in a fight.
+
+## Round 2 (Sonnet 5.6, 2026-12-22)
+
+Merged `claude/v0.1-restore` (conflict only in the STATUS.md next-ids line; CP_STAGE_VERSION stays 10, events next free 44, snapshot next free 27).
+
+### Camera: the cut creature was not the starter
+The bottom-edge creature at the nest is the third sibling (Neri, 7 m behind the start), not the player. The player is the small one by the nest and was always whole (projection probe: feet at 0.58 of the frame height). Cause: the opening distance is 10 body heights (`dist_mul` 2.5 x 4h at z 0.15), while the family stands at fixed metres. The smaller starter pulls the camera from 11.8 to 9.3 m and the last sibling falls under the edge. Fix (`island.gd`, `FL1_OPEN_M`): the opening view is never nearer than 11.8 m (z goes 0.15 -> 0.205 for the starter; a body over 1.18 m, such as the Merodeador, is untouched). The zoom is the player's zoom, so the starter's valley walk also stays at 11.9 m until the wheel or Home is used: the same metres as main, and the creature looks 20 % smaller on screen than without the fix. Stills of nest, valley walk, fight and editor, starter and Merodeador, with and without: `docs/evidence/rules/a251/cam-*.jpg` (tool `godot/game/tests/a251_frames.gd`). The walk, fight and editor framings had no cut.
+
+Seen on the way, not changed: `lock_fit_boom` uses the player's height for the foe too.
+
+### `test_beats.gd`: a latent lock in the combat bot, exposed by the new radius. Still failing
+In the card's world the Garfio runs in and attacks on the first tick inside its strike band (surface gap < 1.1 x 1.8 = 1.98 m). The bite only reaches 1.8 m. If that tick lands in the 0.18 m between them, `best_attack` picks the tail strike (reach 2.2), the foe then attacks from where it stands, never steps in, and never bites a standing target. With the card's start (z = 6) the 51 cm body lands at gap 1.885 (tail for ever); the 64 cm body lands inside bite reach. So the card never sees a bite, four checks fail and line 148 errors.
+
+It is not a size rule. Sweeping the foe's start z over 5.6 .. 6.8 in 0.2 steps (7 starts, 120 ticks, god mode): the **old 64 cm body is bitten from only 1 start of 7** (z = 6.0, the card's), the new 51 cm body from 2 of 7 (5.6 and 6.2). Main passes by where the run-in happens to land. I did not move the start distance (that is tuning to luck) and did not touch a threshold.
+
+Proposed fix (not implemented; it is a combat-rule change that moves balance and goldens): in the face-off bot (`apps/combat_bots.c`, `fo_engage`), a melee fighter whose basic attack is ready but out of reach closes to 0.92 x its reach before choosing a longer attack, or the strike band starts at the basic reach instead of 1.1 x it. Unverified.
+
+### Option A (owner 2026-12-22): guard and leader at 80 %
+`core/src/stage_nest.c` radius {42, 48, 67} (was {42, 60, 84}); `stage_social.c` opening DNA tier keyed on 67/48; `stage_setup.gd` dev raid arena 48; tests `test_nest.c`, `test_speeds.c`, `test_first_loop.gd` use the new sizes. The scout (42) is unchanged and now looks nearly the size of the guard. Real `nest-test`, 200 seeds a row, no threshold touched: **100 / 100 / 63 / 77 / 51.5 / 70** (rows as above), mean siblings lost 0 / 0 / 0.23 / 0.255 / 0 / 0. Nestless fuzz hashes and `world-*` goldens did not move (no raiders in them). Stills: `saqueadores-80.jpg`: feet on the ground, no clipping seen.
+
+### The dash stalemate in the end-to-end test (proposal, not implemented)
+Codex's fallback stays. Detect the stall from state, not from the bot: in `first_loop_e2e.gd`, while `active >= 0`, remember the last tick on which either fighter's hp changed; if 300 ticks pass with no change, record a failed check (`stalemate: tick, both hp, stamina, distance, dashes since`), once per fight, and then let the fallback finish the run so the later windows are still measured. A run that needs the fallback then reads as a failure with its cause, instead of passing quietly.
+
+### Build note
+`make -o godot` does not rebuild the GDExtension, and scons was off limits. After the core change the debug library was relinked by hand from the existing glue objects, the new `build/libcpore.a` and the worktree's `libgodot-cpp.a` (`g++ -shared`, same inputs as SConstruct). A normal `make godot` replaces it. The release and Windows libraries are stale.
