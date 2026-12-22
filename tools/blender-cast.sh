@@ -26,6 +26,7 @@ export WT GLB GODOT
 
 if [ -z "${SKIP_EXPORT:-}" ]; then
   rm -f "$GLB"/*.glb "$GLB"/*.json
+  rm -rf "$OUT/prog/coll"   # "newer main" re-exports are stale after a fresh export
   # the export script lives in this repo; put it in the other worktree for the run only
   if [ "$WT" != "$HERE" ]; then
     cp "$HERE/godot/devtools/tools/blender_cast_export.gd" "$WT/godot/devtools/tools/"
@@ -61,9 +62,11 @@ PY
   done
 fi
 
-"$BLENDER" -b --python "$HERE/tools/blender_cast_assemble.py" -- "$GLB" "$OUT/criaturas.blend"
+STILL_ARGS=()
+if [ -n "${STILLS:-}" ]; then STILL_ARGS=(--stills "$HERE/docs/evidence/blender-cast"); fi
+"$BLENDER" -b --python "$HERE/tools/blender_cast_assemble.py" -- "$GLB" "$OUT/criaturas.blend" "${STILL_ARGS[@]}"
+# one file per creature (review order) and its check still
+"$BLENDER" -b --python "$HERE/tools/blender_cast_single.py" -- "$GLB" "$OUT/uno" "$HERE/docs/evidence/blender-cast/uno"
+# versions side by side (not run by default: needs the other branches):
+#   tools/blender_cast_progress_export.sh <ids...> && blender -b --python tools/blender_cast_progress.py -- "$OUT" docs/evidence/blender-cast/progreso
 ls -la "$OUT/criaturas.blend"
-if [ -n "${STILLS:-}" ]; then
-  mkdir -p "$HERE/docs/evidence/blender-cast"
-  "$BLENDER" -b --python "$HERE/tools/blender_cast_assemble.py" -- "$GLB" "$OUT/unused.blend" --stills "$HERE/docs/evidence/blender-cast"
-fi

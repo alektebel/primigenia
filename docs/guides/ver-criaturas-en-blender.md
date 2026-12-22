@@ -10,6 +10,16 @@ blender build/blender-cast/criaturas.blend
 
 (desde la carpeta del proyecto). Se abre ya en vista **Material Preview** (con colores y dibujo de la piel), mirando a todo el grupo: las criaturas están en una cuadrícula, cada una sobre un disco verde, con su nombre delante. A la izquierda hay un poste rojo y blanco de **1,8 m** (una persona) para comparar tamaños.
 
+## Una criatura cada vez, y su evolución
+
+- `build/blender-cast/uno/NN-nombre.blend`: una sola criatura, tal como está en el juego, para validarla. La lista y el orden están en `build/blender-cast/uno/LISTA.txt`.
+- `build/blender-cast/progreso/NN-nombre.blend`: sus versiones en fila (antes, hoy, lo que está en curso), con un texto debajo que dice qué cambió y qué falta. Hay una cámara `camara FILA` y una por versión.
+
+```
+blender build/blender-cast/uno/01-inicial.blend
+blender build/blender-cast/progreso/01-inicial.blend
+```
+
 ## Los cinco controles que necesitas
 
 | Qué quieres | Cómo |

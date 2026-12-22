@@ -249,14 +249,17 @@ def build(num, cid):
         cylinder("marca %s m" % z, 0.06, 0.035, (left, 0, z), white, env, True, 24)
     text("etiqueta poste", "1,8 m", rad * 0.1, (left, -0.35, 0.15), white, env)
 
-    note = NOTES.get(cid, {"cambios": "Misma criatura; ver las columnas.", "pendiente": "Ojos menos saltones, si tiene ojos."})
+    unchanged = VERSIONS[0][1] in same
+    note = NOTES.get(cid, {"cambios": "Su aspecto es igual que hace una semana." if unchanged else "Compara las columnas de izquierda a derecha.",
+                           "pendiente": "Ojos menos saltones, si tiene ojos."})
     lines = ["%02d  %s" % (num, label)]
-    for part in ("Qué cambió: " + note["cambios"], NOTES["_common"].split(" Pendiente")[0], "Pendiente: " + note["pendiente"]):
+    common = [] if unchanged else [NOTES["_common"].split(" Pendiente")[0]]
+    for part in ["Qué cambió: " + note["cambios"], *common, "Pendiente: " + note["pendiente"]]:
         lines += textwrap.wrap(part, 78)
     width = step * len(items)
     ts = max(width, rad * 3.2) / 52
     front = min(p.y for it in items for p in it["textpts"])
-    block = text("resumen", "\n".join(lines), ts, (0, front - ts * 3.5, 0.01), white, env, (math.radians(35), 0, 0))
+    block = text("resumen", "\n".join(lines), ts, (0, front - max(ts * 3.5, rad * 0.6), 0.01), white, env, (math.radians(35), 0, 0))
     bpy.context.view_layer.update()
     block_pts = [block.matrix_world @ Vector(c) for c in block.bound_box]
 
@@ -329,3 +332,8 @@ ids = sorted((i for i in ids if not i.endswith("_new")), key=lambda i: (FIRST.in
 for n, cid in enumerate(ids, 1):
     if not ONLY or n in ONLY:
         build(n, cid)
+
+with open(os.path.join(OUT, "LISTA.txt"), "w") as f:
+    f.write("Evolucion de cada criatura (versiones lado a lado, de izquierda a derecha). Abrir: blender <ruta>\n\n")
+    for p in sorted(glob.glob(os.path.join(OUT, "*.blend"))):
+        f.write("%s | %s\n" % (os.path.basename(p)[:-6], p))

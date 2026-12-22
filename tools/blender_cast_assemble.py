@@ -7,7 +7,7 @@ Reads <glb dir>/<id>.glb (+ <id>.json from the Godot export, name and aabb). Wri
   - a 1.8 m pole for scale, sun + soft world light
   - one camera per creature (cam_<Name>, front three-quarter) and cam_TODAS (the whole cast)
   - the saved viewport: Material Preview, looking at the whole cast. Textures are packed.
-With --stills it renders Workbench stills (an overview and a close shot per creature) for checking, never GPU.
+With --stills it also renders a Workbench overview still for checking, never GPU (close stills: blender_cast_single.py).
 Changes in the .blend never touch the game.
 """
 import bpy, sys, os, json, math, glob
@@ -137,6 +137,9 @@ for bid in base_ids:
     variants = [(bid, ""), (bid + "_new", " (bocas nuevas)")]
     for vid, suf in variants:
         p = os.path.join(GLB_DIR, vid + ".glb")
+        newer = os.path.join(GLB_DIR, "..", "prog", "coll", vid + ".glb")   # a re-export from a newer main wins
+        if os.path.exists(newer):
+            p = newer
         if not os.path.exists(p):
             continue
         label = label_of(bid) + suf
@@ -356,11 +359,12 @@ if STILLS:
         bpy.ops.render.render(write_still=True)
 
     shot(cam_all, os.path.join(STILLS, "00-todas.jpg"), (1920, 1080))
-    for c in cast:
-        shot(c["cam"], os.path.join(STILLS, "close-" + c["id"] + ".jpg"))
-    sys.exit(0)
+    scn.render.engine = "BLENDER_EEVEE"
+    scn.camera = cam_all
+    scn.render.resolution_x, scn.render.resolution_y = 1600, 900
 
 bpy.ops.file.pack_all()
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
+bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True)
 print("SAVED", OUT, os.path.getsize(OUT) // 1024, "KB;", len(cast), "creatures")
