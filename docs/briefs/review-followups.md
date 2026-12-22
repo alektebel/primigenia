@@ -12,6 +12,7 @@ Queue of look tasks not yet assigned to a running job. Each becomes its own brie
 | Pastor | "whats the thing it has on top of the face? is this a herbivore? face doesnt look like it" | long horse-type herbivore head, no nose ball | mouth job |
 | Espinodo | longer tail, quills hurt, tail club | `docs/briefs/espinodo-quills-tail.md` (RULE-2) | unassigned (after RULE-1) |
 | Zanco | centre of gravity (important), better beak | `docs/briefs/zanco-balance-beak.md` | job `art/zanco-balance` |
+| Atalaya | "work on the head, mouth etc. the rest is ok. ok move up the eyes, and also this will be a plain giant ok. any ideas on how it should defend? maybe tentacles because why not?" | browser head with eyes moved up; body stays plain; **defence proposal put to the owner: whip tentacles under the chest guarding its blind spot, a stomp, an alarm call (needs a rule brief)** | mouth job; defence unassigned |
 | Starter | proper legs; new mouth and 80 % size approved | `docs/briefs/legs-standard.md` (Codex); mouth job; RULE-1 | running |
 
 Open questions put to the owner, unanswered: Rondo's crest back?; Rondo's ears; Garfio's horns (clear the eyes?), yellow belly back?, head carried higher?; Merodeador body with more character?; Pastor body redesign?, proper hooves?; Corredor lower legs too thin?; Espinodo jabalí as a second species?; quills hurt on attack only?; player may use quills and club?
