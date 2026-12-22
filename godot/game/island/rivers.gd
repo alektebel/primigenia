@@ -6,6 +6,7 @@ extends Node3D
 
 const WorldLight := preload("res://game/island/world_light.gd")
 const RIVER_SHADER := preload("res://game/shaders/river.gdshader")
+const WaterLook := preload("res://game/island/water_look.gd")
 const DX := [1, 1, 0, -1, -1, -1, 0, 1]
 const DY := [0, 1, 1, 1, 0, -1, -1, -1]
 const LIFT := 0.12
@@ -133,8 +134,12 @@ func build(data, chains_in = null) -> void:
 	arrays[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var mat := ShaderMaterial.new()
-	mat.shader = WorldLight.shader_for(RIVER_SHADER, tier)
+	var mat: ShaderMaterial
+	if WaterLook.game_variant() == "d":   # D: flow-mapped streams (water_real.gdshader with WATER_FLOW); a, b, c keep river.gdshader; D is the game default on the lit tier
+		mat = WaterLook.material("d", tier, true)
+	else:
+		mat = ShaderMaterial.new()
+		mat.shader = WorldLight.shader_for(RIVER_SHADER, tier)
 	mat.set_shader_parameter("height_tex", data.height_tex)
 	mat.set_shader_parameter("MAP_N", data.n)
 	mat.set_shader_parameter("MAP_CELL", data.cell)
