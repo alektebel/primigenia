@@ -3,7 +3,7 @@
 ## Causes of "nothing has changed"
 1. **Stale studio creature (fixed).** `Game.player_genome()` took the newest json in `user://studio` over the starter; the owner had a 2026-11-23 starter there. Now a new prologue game always starts from the bundled e_first; a studio creature plays only via "Jugar con esta criatura" or a continued save. Test `make godot-stale-creature-test` (fails on the old code).
 2. **Approved v3 skull mouths are not merged.** `godot/creature/craneo.gd` is only on `art/mouth-teeth` (A252). `Exemplars.NEW_MOUTH` in main switches the older, unapproved mouths: left off. Needs the owner-approved merge of `art/mouth-teeth`.
-3. **The animals are far.** Homes are about 60-160 m from the nest; from there they are a few pixels tall (stills `12_*_player_view`).
+3. **The animals are far.** Homes are about 75-160 m from the nest; from there they are a few pixels tall (stills `12_*_player_view`).
 
 ## Verdicts (real game, software GL, isolated user dir)
 Start creature e_first: yes. Rondo, Zanco, Espinodo, Garfio: yes, match the review looks. Editor (short vertebrae, drag bends, wheel thickens a free vertebra, wheel over a part resizes it): yes. 3D part hover highlights the part; it shows no name label.
