@@ -1,0 +1,19 @@
+{
+ "_common": "Desde hace una semana: ojos metidos en cuencas, orejas, pies y columna redibujados (ya en el juego). Pendiente para todos los que tienen ojos: que sean menos saltones (ojos hundidos, decidido, sin integrar).",
+ "e_first": {"cambios": "La receta del inicial (cuerpo, boca, patas) es la misma que hace una semana. No tiene ojos A PROPÓSITO: decidiste que el inicial nazca solo con boca y patas; las láminas de ojos le ponían un par de prueba.",
+   "pendiente": "Boca nueva omnívora (aprobada, falta pasar pruebas e integrar). Tamaño al 80 % (hecho en su rama, sin integrar)."},
+ "rondo": {"cambios": "Antes a hoy: cuerpo nuevo, más bola, cabeza hundida y sin cresta. Orejas, pies y ojos redibujados.",
+   "pendiente": "Rama de choques: mueve un poco la oreja (sin integrar). Dientes romos como modelo para herbívoros y omnívoros. Ojos menos saltones."},
+ "zanco": {"cambios": "Antes a hoy: cuerpo nuevo de dos patas, pico ajustado a la cabeza y sin orejas.",
+   "pendiente": "Ojos menos saltones."},
+ "espinodo": {"cambios": "Antes a hoy: diseño más plano, con pinzas en lugar de fauces. El antiguo (cabeza de jabalí) se guarda aparte como Espinodo jabalí.",
+   "pendiente": "Velocidad al 60 % (regla en su rama, sin integrar; no se ve parado). El cuerno se mete en el cuerpo al embestir (23 cm). Ojos menos saltones."},
+ "garfio": {"cambios": "Antes a hoy: cuerpo jorobado; crestas en lugar de los brazos prensiles.",
+   "pendiente": "Cráneo de hiena (aprobado, sin integrar). Fallos conocidos: el cuerno entra 10 cm en el cuerpo y toca el ojo (4 cm); una cresta entra 11 cm. Ojos menos saltones."},
+ "merodeador": {"cambios": "Misma receta que hace una semana; cambian las partes comunes redibujadas.",
+   "pendiente": "Boca nueva (aprobada, sin integrar). El cuerno se mete en el cuerpo cuando agacha la cabeza (la rama de choques lo mueve, pero al morder galopando todavía entra)."},
+ "a_grazer": {"cambios": "Misma receta que hace una semana; cambian las partes comunes redibujadas.",
+   "pendiente": "Boca nueva de caballo (en prueba). Ojos menos saltones."},
+ "b_runner": {"cambios": "Misma receta que hace una semana; cambian las partes comunes redibujadas.",
+   "pendiente": "Rama de choques: los pies de las zancas ya no se hunden en el suelo (sin integrar). Ojos menos saltones."}
+}
