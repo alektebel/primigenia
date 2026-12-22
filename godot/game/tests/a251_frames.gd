@@ -65,7 +65,7 @@ func _go() -> void:
 		entry = TerrainCache.build(params, CporeTerrain.new())
 	game.set_island(entry)
 	game.goto_island()
-	for i in 900:
+	for i in 20000:
 		await process_frame
 		if game.stage != null and current_scene != null and current_scene.get("stage_ui") != null:
 			break
@@ -81,22 +81,25 @@ func _go() -> void:
 	var p: Dictionary = stage.world.state().entities[0]
 	var from := Vector2(float(p.x), float(p.z))
 	var ahead := Vector2(-sin(island.chase.view_yaw), -cos(island.chase.view_yaw))
-	for d in [30.0, 24.0, 36.0, 18.0]:
+	for d in [14.0, 10.0, 18.0]:
 		if stage.debug_now({"op": 1, "id": 0, "x": from.x + ahead.x * d, "z": from.y + ahead.y * d}) == 0:
 			break
 	stage.paused = false
 	await settle(10)
 	var q: Dictionary = stage.world.state().entities[0]
-	island.player_input.set_destination(Vector2(float(q.x), float(q.z)) + ahead * 14.0)
+	island.player_input.set_destination(Vector2(float(q.x), float(q.z)) + ahead * 8.0)
 	await settle(75)
 	await _shot("walk")
 
 	# fight with the raider
 	island.player_input.clear_destination()
 	stage.paused = true
-	stage.step_ticks(885)
 	p = stage.world.state().entities[0]
 	var me := Vector2(float(p.x), float(p.z))
+	if me.distance_to(from) > 25.0:
+		stage.debug_now({"op": 1, "id": 0, "x": from.x + ahead.x * 6.0, "z": from.y + ahead.y * 6.0})
+		p = stage.world.state().entities[0]
+		me = Vector2(float(p.x), float(p.z))
 	var esp := -1
 	var bd := 1e9
 	var ents: Array = stage.world.state().entities
@@ -106,12 +109,18 @@ func _go() -> void:
 		if int(e.species) == 2 and not bool(e.dead) and dd > 25.0 and dd < bd:
 			bd = dd
 			esp = i
-	var r: Dictionary = ents[esp]
-	var back := (me - Vector2(float(r.x), float(r.z))).normalized()
+	# the raider is brought to 6 m in front of the player (debug teleport), so the fight stands on the same ground for both bodies
 	for turn in [0.0, 0.6, -0.6, 1.2, -1.2, 3.14]:
-		var at: Vector2 = Vector2(float(r.x), float(r.z)) + back.rotated(turn) * 9.0
-		if stage.debug_now({"op": 1, "id": 0, "x": at.x, "z": at.y}) == 0:
+		var at: Vector2 = me + ahead.rotated(turn) * 6.0
+		var rc: int = stage.debug_now({"op": 1, "id": esp, "x": at.x, "z": at.y})
+		print("teleport rc ", rc)
+		if rc == 0:
 			break
+	stage.paused = false
+	await settle(5)
+	stage.queue_order({"verb": 5, "target": esp, "move": 0})
+	await settle(60)
+	stage.paused = true
 	var k := 0
 	while int(stage.world.state().active) < 0 and k < 100:
 		stage.step_ticks(5)

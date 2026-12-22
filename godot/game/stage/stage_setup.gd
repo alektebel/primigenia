@@ -359,7 +359,7 @@ static func apply_pointer(setup: Dictionary, data, arena: bool, probe = null, fo
 			# pointer-6's raid: two scouts (role 0, 0.7 x body) and a raider (role 1), the C raid profiles, fighting as one group (setup.multi)
 			var role := 1 if k == 2 else 0
 			profile = (species[2].raid_profiles[role] as Dictionary).duplicate(true)
-			profile.radius_cm = 42 if role == 0 else 60
+			profile.radius_cm = 42 if role == 0 else 48   # the C guard size: A251 + owner 2026-12-22 option A
 		elif sp == 2:
 			profile.radius_cm = 60
 		var spawn := {"x": at.x, "z": at.y, "home_x": at.x, "home_z": at.y, "species": sp, "bot": -1, "profile": profile}
