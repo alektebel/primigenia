@@ -636,8 +636,8 @@ func _build_parts() -> void:
 				continue
 			var g := maker.make(pp, o, mount_radius(pt), ctx)
 			maker.crowd = 1
-			if sg < 0 and p["type"] in CHIRAL:    # the other side of a pair is the mirror image, not a second copy
-				_mirror_x(g)
+			if sides.size() == 2 and p["type"] in CHIRAL and sg == (1 if p["type"] == "cuerno" else -1):
+				_mirror_x(g)    # the two sides of a pair are mirror images. Horns take the -1 side's shape (it splays outward, the intended V, and clears the eyes)
 			g.name = "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]
 			if CreatureJoints.level > 0 and radial == null and not new_ear:   # every other family stays inside its share of the girth it sits on (round 3, look only)
 				var fit_s: Vector3 = preload("res://creature/part_proportions.gd").fit(str(p["type"]), g, {"D": mount_radius(p["t"]) * 2.0, "B": max_r * 2.0,
