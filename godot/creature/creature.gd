@@ -979,10 +979,17 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 		pose = p.duplicate(true)
 	pose["f"] = pose["f"].duplicate()
 	pose["k"] = pose["k"].duplicate()
-	pose["f"][1] = -(A["p"].y + ground_offset) + float(pose["w"]) * .6
+	var w_before := float(pose["w"])
+	pose["f"][1] = -(A["p"].y + ground_offset) + w_before * .6
 	pose["k"][1] = max(float(pose["k"][1]), float(pose["f"][1]) + .12)
 	if CreatureJoints.level > 0 and radial == null:   # leg thickness against the torso it hangs from (round 3, look only)
 		pose["w"] = preload("res://creature/part_proportions.gd").leg_width(float(pose["w"]), mount_radius(float(p["t"])) * 2.0)
+		# COLL-1: the sole sits width * .6 under the ankle. A leg made THICKER by the proportion rule rested its sole 1-3 cm under the ground
+		# (zanca: godot-creature-test, 114 "foot on the ground at rest" failures); the ankle goes up by the difference. A leg made thinner is left
+		# as it was (its sole floats a little: the gait scorecards were set with it).
+		if float(pose["w"]) > w_before:
+			pose["f"][1] = -(A["p"].y + ground_offset) + float(pose["w"]) * .6
+			pose["k"][1] = max(float(pose["k"][1]), float(pose["f"][1]) + .12)
 	var kv := Vector3(pose["k"][0], pose["k"][1], pose["k"][2])
 	var fv := Vector3(pose["f"][0], pose["f"][1], pose["f"][2])
 	var a: float = max(.12, kv.length())
@@ -1216,7 +1223,17 @@ func pose_legs_rest() -> void:
 
 ## Solves every leg towards its foot_target (see CreatureLegChain).
 func solve_legs() -> void:
+	# COLL-1: the body's capsule chain for the knees (CreatureLegChain._lift_knee), once per frame
+	var pts := PackedVector3Array()
+	var rads := PackedFloat32Array()
+	if skeleton != null and not legs.is_empty():
+		for b in skeleton.get_bone_count():
+			pts.append((skeleton.get_bone_global_pose(b) as Transform3D).origin + Vector3(0, ground_offset, 0))
+			rads.append(float(rad[bone_ring[b]]))
 	for l in legs:
+		l.body_pts = pts
+		l.body_rad = rads
+		l.peers = legs
 		l.solve()
 
 
