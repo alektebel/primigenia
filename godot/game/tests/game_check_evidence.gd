@@ -10,12 +10,16 @@ var island
 func _initialize() -> void:
 	_run.call_deferred()
 
+# Sim frames are not drawn (software GL is very slow): only the two frames before a still are.
 func settle(n: int) -> void:
+	RenderingServer.render_loop_enabled = false
 	for i in n:
 		await process_frame
+	RenderingServer.render_loop_enabled = true
 
 func shot(name: String) -> void:
-	await settle(4)
+	for i in 2:
+		await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(out.path_join(name + ".png"))
 	print("wrote ", name)
@@ -34,7 +38,7 @@ func _run() -> void:
 	out = args[0]
 	var steps: PackedStringArray = (args[1] if args.size() > 1 else "menu,start,species,walk").split(",")
 	DirAccess.make_dir_recursive_absolute(out)
-	root.size = Vector2i(1280, 720)
+	root.size = Vector2i(960, 540)
 	game = root.get_node("Game")
 	game.persist_settings = false
 	game.settings.quality = "high"          # the owner's setting (their settings.cfg); "auto" would pick low under software GL
@@ -45,7 +49,13 @@ func _run() -> void:
 		quit(2)
 		return
 	print("menu scene: ", current_scene.get_script().resource_path, " genome label: ", current_scene.get("genome_label").text if current_scene.get("genome_label") != null else "-")
-	await settle(40)
+	for i in 3:
+		await process_frame
+	var ev := InputEventKey.new()         # skips the opening, as the screen asks ("Pulsa una tecla para saltar")
+	ev.keycode = KEY_SPACE
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await settle(120)
 	await shot("01_menu")
 	var menu = current_scene
 	if menu.get("continue_button") != null:
@@ -68,9 +78,13 @@ func _run() -> void:
 		var h = island.hosts.get(i + 1)
 		print("  wild ", i + 1, " species ", setup.wild[i].species, " home ", Vector2(setup.wild[i].home_x, setup.wild[i].home_z), " body ", h.body.genome.get("name", "?") if h != null and h.body != null and h.body.get("genome") != null else "?", " scale ", h.get_meta("base_scale", 0) if h != null else 0)
 	if "start" in steps:
-		for k in 6:
-			await settle(40)
+		for k in 3:
+			await settle(60 if k else 5)
 			await shot("02_start_%d" % k)
+	for i in range(1, game.stage.cur.entities.size()):
+		var e: Dictionary = game.stage.cur.entities[i]
+		if i <= 3 or e.get("family", false):
+			print("  entity ", i, " species ", e.species, " family ", e.get("family", false))
 	await _wait_ready()
 	if "start" in steps:
 		await _closeup_player()
@@ -78,14 +92,18 @@ func _run() -> void:
 		await _species_stills()
 	if "walk" in steps:
 		await _walk_clips()
+	if "editor" in steps:
+		await _editor()
 	quit(0)
 
 func _wait_ready() -> void:
 	# the hatch sequence holds the sim; wait until the player can move (hatch_hold gone) or 60 s
 	var t0 := Time.get_ticks_msec()
+	RenderingServer.render_loop_enabled = false
 	while island.hosts[0].has_meta(&"hatch_hold") and Time.get_ticks_msec() - t0 < 90000:
 		await process_frame
-	await settle(60)
+	RenderingServer.render_loop_enabled = true
+	await settle(90)
 
 func _closeup_player() -> void:
 	game.stage.debug_now({"op": 6, "a": 3})       # god + AI off while the stills are taken
@@ -94,6 +112,11 @@ func _closeup_player() -> void:
 	island.chase.set_zoom(0.0, true)
 	await settle(25)
 	await shot("04_player_closest")
+	var cb := func() -> void:
+		_look_at_host(island.hosts[0], 0.8, maxf(island.hosts[0].height() * 2.2, 2.2), island.hosts[0].height() * 0.5)
+	RenderingServer.frame_pre_draw.connect(cb)
+	await shot("05_player_close")
+	RenderingServer.frame_pre_draw.disconnect(cb)
 	island.chase.set_zoom(island.chase.Z_CHASE, true)
 	await settle(10)
 
@@ -159,14 +182,100 @@ func _walk_clips() -> void:
 		var cb := func() -> void:
 			_look_at_host(h, 1.1, maxf(h.height() * 3.0, 4.0), h.height() * 0.6)
 		RenderingServer.frame_pre_draw.connect(cb)
-		for f in 90:
+		for f in 36:
+			await settle(1)
 			await process_frame
 			await RenderingServer.frame_post_draw
-			if f % 2 == 0:
-				root.get_texture().get_image().save_jpg(dir.path_join("%04d.jpg" % (f / 2)), 0.85)
+			root.get_texture().get_image().save_jpg(dir.path_join("%04d.jpg" % f), 0.85)
 			# the player follows the animal so the sim keeps it in the active area
-			if f % 30 == 0:
+			if f % 12 == 11:
 				var q := Vector2(h.global_position.x, h.global_position.z)
 				game.stage.debug_now({"op": 1, "id": 0, "x": q.x - 10.0, "z": q.y})
 		RenderingServer.frame_pre_draw.disconnect(cb)
 		print("clip ", name, " done")
+
+func _find_editor(n: Node) -> Node:
+	if n.get_script() != null and str(n.get_script().resource_path).ends_with("studio/ui/studio.gd"):
+		return n
+	for c in n.get_children():
+		var f := _find_editor(c)
+		if f != null:
+			return f
+	return null
+
+func _motion(ed, pos: Vector2) -> void:
+	var m := InputEventMouseMotion.new()
+	m.position = pos
+	ed._mouse = pos
+	ed._stage_motion(m)
+
+# The nest editor as the game opens it (E at the nest), on the player's own starter.
+func _editor() -> void:
+	game.stage.debug_now({"op": 6, "a": 3})
+	var nest: Vector2 = game.stage.world.get_setup().nest
+	game.stage.debug_now({"op": 1, "id": 0, "x": nest.x + 1.0, "z": nest.y})
+	game.stage.step_ticks(3)
+	await settle(30)
+	var key := InputEventKey.new()
+	key.keycode = KEY_E
+	key.physical_keycode = KEY_E
+	key.pressed = true
+	Input.parse_input_event(key)
+	await settle(40)
+	var ed := _find_editor(island)
+	if ed == null:
+		print("E did not open the editor; opening it through stage_ui")
+		island.stage_ui.open_nest_editor()
+		await settle(40)
+		ed = _find_editor(island)
+	if ed == null:
+		print("FAIL: no editor (can_edit ", game.stage.world.state().get("parts", {}).get("can_edit", false), ")")
+		return
+	ed._idle = -1000.0
+	await settle(20)
+	await shot("20_editor_open")
+	ed._yaw = PI / 2
+	ed._pitch = 0.09
+	ed.frame_creature()
+	ed._idle = -1000.0
+	await settle(20)
+	var pts = ed.view.column.points
+	print("editor vertebrae points ", pts.size(), " nodes ", ed.model.doc.nodes.size())
+	var mid: Vector3 = pts[pts.size() / 2]
+	_motion(ed, ed.camera.unproject_position(mid))
+	await settle(20)
+	await shot("21_editor_spine")
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = ed.camera.unproject_position(mid)
+	ed._stage_press(press)
+	print("drag kind ", ed._drag.get("kind", "none"))
+	for i in 8:
+		_motion(ed, ed.camera.unproject_position(mid + Vector3(0, 0.05, 0.02) * (i + 1)))
+		await settle(3)
+	await shot("22_editor_spine_bent")
+	ed._stage_release(press)
+	await settle(10)
+	var q: Vector3 = ed.view.column.points[ed.view.column.points.size() / 3]
+	var qp: Vector2 = ed.camera.unproject_position(q)
+	var before: float = ed.model.doc.nodes.reduce(func(a, n): return a + float(n.r), 0.0)
+	_motion(ed, qp)
+	for i in 6:
+		ed._stage_wheel(1.0, qp)
+		await settle(3)
+	print("scroll thickness: radius sum ", before, " -> ", ed.model.doc.nodes.reduce(func(a, n): return a + float(n.r), 0.0))
+	await shot("23_editor_thick")
+	ed._yaw = 0.785
+	ed.frame_creature()
+	await settle(10)
+	for i in ed.model.doc.parts.size():
+		var a: Dictionary = ed.view.part_anchor(i)
+		if a.is_empty() or ed.camera.is_position_behind(a["pos"]):
+			continue
+		_motion(ed, ed.camera.unproject_position(a["pos"]))
+		await settle(12)
+		print("hover part ", ed.model.doc.parts[i].type)
+		await shot("24_editor_hover_%d_%s" % [i, ed.model.doc.parts[i].type])
+		if i >= 3:
+			break
