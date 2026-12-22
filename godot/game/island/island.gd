@@ -92,6 +92,7 @@ var valley_props: Node3D
 var paint_forest: PaintForest   # PW-1 painted trees of the alpha valley; absent in the bare grey view
 var _nest := Vector2.ZERO
 var family: Node3D                  # Family: the siblings at the nest (visual only, no C slots)
+var _open_z := -1.0                 # the zoom of the widened opening shot while it holds; -1 = released
 const FL1_OPEN_M := 11.8            # least opening camera distance: 10 body heights of the former starter (1.17 m), which held the family
 var _den = null
 var _den_seen := false
@@ -507,13 +508,15 @@ func _build_stage() -> void:
 		chase.yaw = chase.view_yaw
 		CameraSettings.apply_look(chase, Game.settings, {"camera/fov": 85.0, "camera/distance": 2.5, "z": 0.15})
 		# The camera's distance is in body heights, but the family stands at fixed metres behind the start (up to 7 m): a small body
-		# (A251) would leave the last one under the bottom edge. The opening view never comes nearer than FL1_OPEN_M.
+		# (A251) would leave the last one under the bottom edge. The opening shot never comes nearer than FL1_OPEN_M; it is let go at the
+		# first step (_release_opening), so a small body is as big on screen while it walks as any other.
 		var zz := 0.15
 		while zz < 0.4 and chase.curve_distance(zz) * chase.dist_mul < FL1_OPEN_M:
 			zz += 0.005
 		if zz > 0.15:
 			chase.set_zoom(zz, true)
 			chase.cut()
+			_open_z = chase.z_target
 	chase.free_orbit = bool(Game.settings.get("camera/free_orbit", false))
 	var occ := CameraOccluders.new()          # trunks, bushes and rocks as camera-only proxies (the flora has no physics)
 	occ.build(props.records, props)
@@ -997,6 +1000,7 @@ func _profile__update_camera(dt: float) -> void:
 	if _cam_prev_player != null and here.distance_to(_cam_prev_player) > CAM_CUT_M:
 		chase.cut()
 	_cam_prev_player = here
+	_release_opening(float(p.speed))
 	var r: Dictionary = chase.update({"x": p.pos.x, "z": p.pos.z, "yaw": p.yaw, "speed": p.speed, "vx": p.vel.x, "vz": p.vel.z}, enemy, fighting, dt, vp.x / maxf(vp.y, 1.0))
 	camera.fov = chase.fov_base + float(r.fov_add)
 	camera.near = clampf(float(r.distance) * 0.012, 0.05, 40.0)       # keep the depth buffer precise at 3 km
@@ -1083,6 +1087,17 @@ func _sync_controls() -> void:
 		var e: Dictionary = stage.cur.entities[0]
 		player_input.facing_yaw = atan2(e.fx, e.fz)
 		player_input.position = Vector2(e.x, e.z)
+
+## The widened opening shot (FL1_OPEN_M) ends when the player first walks: the camera eases in to the default zoom with the wheel's own easing.
+## A zoom the player chose in between is theirs and stays.
+func _release_opening(speed: float) -> void:
+	if _open_z < 0.0:
+		return
+	if absf(chase.z_target - _open_z) > 1e-4:
+		_open_z = -1.0
+	elif speed > 0.4:                 # the camera's own "moving" (chase_camera.gd update)
+		chase.set_zoom(0.15)
+		_open_z = -1.0
 
 func _process(delta: float) -> void:
 	if not FrameProfile.enabled:

@@ -814,6 +814,19 @@ func _editor_return(t) -> void:
 	island.restore_camera(cam_before)
 	t.check(absf(island.chase.z - 0.15) < 1e-6 and absf(island.chase.z_target - 0.15) < 1e-6, "restore_camera puts the zoom back at once, with no glide from the map")
 	t.check(absf(island.chase.yaw - 1.0) < 1e-6, "restore_camera puts the yaw back")
+	# RULE-1: the widened opening shot of a small body holds while it stands, eases (no jump) to the default zoom at the first step, and never overrides the wheel.
+	island.chase.set_zoom(0.205, true)
+	island._open_z = 0.205
+	island._release_opening(0.0)
+	t.check(is_equal_approx(island.chase.z_target, 0.205), "the opening shot holds while the player stands")
+	island._release_opening(1.7)
+	t.check(is_equal_approx(island.chase.z_target, 0.15) and is_equal_approx(island.chase.z, 0.205) and island._open_z < 0.0, "the first step lets it go, with the zoom's own easing")
+	island.chase.set_zoom(0.205, true)
+	island._open_z = 0.205
+	island.chase.set_zoom(0.4)
+	island._release_opening(1.7)
+	t.check(is_equal_approx(island.chase.z_target, 0.4) and island._open_z < 0.0, "a zoom the player chose stays")
+	island.chase.set_zoom(0.15, true)
 	island.editor_open = true
 	var z0: float = island.chase.z_target
 	var ev := InputEventMouseButton.new()

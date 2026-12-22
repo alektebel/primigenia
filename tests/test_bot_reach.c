@@ -9,7 +9,8 @@
  *   1. no attack starts from beyond its own reach (also against a player who circles, with the keys);
  *   2. the fight progresses: never more than DRY_MAX ticks without damage or a new closest distance (a bot that owns no attack is left out: Brujula);
  *   3. a bot with a basic attack lands it (the raiders are left out: their charge comes first, FL3), and
- *   4. never starts the same cooldown-free close attack more than twice running from outside a basic attack it can pay for.
+ *   4. a bot never stands off: it does not start the same cooldown-free close attack more than twice running from one spot (it moved less than 0.3 m in between), out of
+ *      reach of a basic attack it can pay for. (With the pointer rules each hit throws the player back and the bot walks in again, so the spot changes by itself.)
  * Not asserted: that a circling player gets hit. A committed attack tracks at most 0.15 rad a tick (A164.5), so a tight circle at a run steps out of every bite; that
  * is the face-off's own rule and has nothing to do with reach.
  *
@@ -53,7 +54,7 @@ static int longest_dry;
 static void fight(const Who *q,int rad,int pointer,int circ,float gap){
     if(reset(q,rad,pointer,gap)){bad("setup",q->name,rad,pointer,circ,gap);return;}
     int basic=0,basic_hit=0,offence=0,run=0,last=-1,fought=0,run_worst=0,far=0,mark=0,dry=0;
-    float best=1e9f;
+    float best=1e9f,lx=1e9f,lz=1e9f;
     for(int t=0;t<TICKS;t++){
         CpStageInput in={0};
         in.verb=CP_STAGE_WAIT;
@@ -83,7 +84,10 @@ static void fight(const Who *q,int rad,int pointer,int circ,float gap){
             if(!pv.in_reach&&g0>mv->reach)far++;                       /* 1 */
             const int longer=mv->role!=CB_ROLE_BASIC&&mv->role!=CB_ROLE_ENGAGE&&!(mv->flags&CB_F_RANGED)&&!mv->cooldown;
             CpCombatPreview pb;cp_combat_preview(&W.combat,1,CB_BITE,0,&pb);
-            if(longer&&basic&&!pb.in_reach&&pre.stamina>=cp_combat_move_stamina(&pre.prof,CB_BITE)){run=last==f->move?run+1:1;if(run>run_worst)run_worst=run;}
+            if(longer&&basic&&!pb.in_reach&&pre.stamina>=cp_combat_move_stamina(&pre.prof,CB_BITE)){
+                run=last==f->move&&hypotf(W.wild[0].x-lx,W.wild[0].z-lz)<.3f?run+1:1;if(run>run_worst)run_worst=run;
+                lx=W.wild[0].x;lz=W.wild[0].z;
+            }
             else run=0;
             last=f->move;
         }

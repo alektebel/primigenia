@@ -211,13 +211,17 @@ static int fo_stalk(CpBot *b, const CpCombatWorld *w, int self, int foe, float s
 
 /* RULE-1: step in for the basic attack. best_attack marks down a move that is out of reach by a flat factor, however small the shortfall, so a fighter whose
  * run-in ended between the reach of its bite (1.8 m) and the reach of its tail (2.2 m) chose the tail, hit from where it stood, and chose it again for ever: against a
- * standing target it never took the last step and never bit. A longer close-range move that has no cooldown must not take the place of a ready basic attack: the
- * order becomes the basic attack, and a standing attack order walks in until it reaches (combat.c CB_V_ATTACK). Left alone: ranged moves (they want the room), engage moves
- * (they cover the distance themselves) and moves with a cooldown (they cannot repeat for ever). Checked by tests/test_bot_reach.c. */
+ * standing target it never took the last step and never bit. So a longer close-range move without a cooldown is an opener, not a stance: it is not repeated while the slow
+ * it left on the target still runs (a status does not stack, so the repeat buys nothing), nor thrown from outside the strike band (the stalk between
+ * two throws outlasts the slow); the order becomes the ready basic attack, and a standing attack order walks in until it reaches (combat.c CB_V_ATTACK). Left alone: ranged moves (they want the room), engage moves (they cover the distance themselves) and moves with a cooldown (they
+ * cannot repeat for ever). Refusing the first tail strike as well broke the A188 balance: the starter alone against Garfio 45.5 -> 0 % (test_pack.c). Checked by
+ * tests/test_bot_reach.c. */
 static int fo_step_in(const CpCombatWorld *w, int self, int foe, int m)
 {
     const CpCombatMove *mv = &CP_COMBAT_MOVES[m];
     if (mv->role == CB_ROLE_BASIC || mv->role == CB_ROLE_ENGAGE || (mv->flags & CB_F_RANGED) || mv->cooldown) return m;
+    const int band = cp_combat_fo_band(w, self);
+    if (mv->status == CB_ST_SLOW && w->c[foe].slow_t == 0 && (band == CB_FOB_STRIKE || band == CB_FOB_GRAPPLE)) return m;
     const CpCombatCreature *me = &w->c[self];
     for (int k = 0; k < CB_MOVE_COUNT; k++) {
         if (CP_COMBAT_MOVES[k].role != CB_ROLE_BASIC || CP_COMBAT_MOVES[k].reach >= mv->reach || !bot_available(me, k)) continue;

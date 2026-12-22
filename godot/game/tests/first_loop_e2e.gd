@@ -22,6 +22,7 @@ var loop_deaths := 0
 var loop_gap := 0
 var loop_last_stimulus := 0
 var loop_was_dead := false
+var loop_stalls := 0
 
 func _run() -> void:
 	wall_limit_s = 1400.0
@@ -140,7 +141,7 @@ func _run() -> void:
 		if segment.has("edit"):
 			check(replay.nest_edit(segment.edit) == 0, "replay accepts the same nest edit")
 	check(replay.hash() == game.stage.cur.hash, "replay produces the same final hash")
-	print("first_loop seed=%d island=%s order=%s sight=0 raid=%d fight=%d egg=%d friend=%d recruit=%d nest=%d evolve=%d deaths=%d gap=%d bites=%d hash=%s" % [seed_n, loop_island, loop_order, loop_raid, loop_fight, loop_egg, loop_friend, loop_recruit, loop_nest, loop_evolve, loop_deaths, loop_gap, loop_bites, game.stage.cur.hash])
+	print("first_loop seed=%d island=%s order=%s sight=0 raid=%d fight=%d egg=%d friend=%d recruit=%d nest=%d evolve=%d deaths=%d gap=%d bites=%d stalls=%d hash=%s" % [seed_n, loop_island, loop_order, loop_raid, loop_fight, loop_egg, loop_friend, loop_recruit, loop_nest, loop_evolve, loop_deaths, loop_gap, loop_bites, loop_stalls, game.stage.cur.hash])
 	_finish()
 
 ## FL3: wait at HOME, let the scout steal, bite it and return the dropped egg.
@@ -381,27 +382,32 @@ func _fight_catching_breath() -> void:
 ## Pointer fight (A232): the careful player (`_pbite`, `_dash_out` come from first_quest_e2e). Click the foe, dash out of a wedge, flee under 25 hp.
 func _pointer_fight() -> void:
 	var f0 := tick()
-	var last_progress := f0
-	var last_target := -1
-	var last_hp := 0.0
+	var last_damage := f0            # last tick anyone in the fight lost hp
+	var hp_seen := {}                # world id -> hp
+	var stalled := false             # reported once per fight
 	game.stage.timescale = minf(TIMESCALE, 8.0)
 	while int(state().active) >= 0 and tick() - f0 < 900 and not lineage_over(state().parts):
 		var id := int(state().active) + 1
+		for f in state().combat.fighters:
+			var w := int(f.world_id)
+			if float(f.hp) < float(hp_seen.get(w, -1.0)) - 0.01:
+				last_damage = tick()
+			hp_seen[w] = float(f.hp)
 		if OS.has_environment("E2E_TRACE") and tick() % 50 == 0:
 			print("   pf t%d hp %.0f foe#%d hp %.0f kept %d paused %s ts %.1f dist %.1f foe %.1f,%.1f me %.1f,%.1f phase %s" % [tick(), float(me().hp), id, float(ent(id).hp), sui.pf.kept_target.call(), str(game.stage.paused), game.stage.timescale, dist_to(id), float(ent(id).x), float(ent(id).z), float(me().x), float(me().z), str(state().combat.fighters.map(func(f): return [int(f.world_id), int(f.phase), bool(f.alive)]))])
 		if float(me().hp) < 25.0 and float(ent(id).hp) > 10.0:
 			sui._send({"verb": 6}, "flee")
 		else:
 			_pbite(id)
-			# RULE-1: the smaller starter can dodge the same scout forever.
-			# After the FL3 long-fight window without damage, commit to the bite.
-			var hp := float(ent(id).hp)
-			if id != last_target or hp < last_hp:
-				last_progress = tick()
-			last_target = id
-			last_hp = hp
-			if tick() - last_progress < 300:
+			# RULE-1: a player who dashes out of every wind-up and never walks in is never hit and never hits; the game has no timeout for it. 300 ticks (FL3's
+			# long-fight window) in which nobody loses hp is a stall, and a stall is a FAILED run, with its state. The bot then stops dashing until
+			# somebody is hurt, only so that the later windows are still measured.
+			if tick() - last_damage < 300:
 				_dash_out()
+			elif not stalled:
+				stalled = true
+				loop_stalls += 1
+				check(false, "fight stalemate: nobody lost hp for 300 ticks (tick %d, hp %.0f and %.0f of foe %d, stamina %.0f and %.0f, %.1f m apart)" % [tick(), float(me().hp), float(ent(id).hp), id, float(me().stamina), float(ent(id).stamina), dist_to(id)])
 		await frames(1)
 	game.stage.timescale = TIMESCALE
 
