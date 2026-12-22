@@ -52,6 +52,20 @@ static func from_rig(c, desc: Dictionary, morph = null) -> RefCounted:
 	m._build(c, desc, morph)
 	return m
 
+## Girth of the body round bone `b` (creature units). A radial body (CreatureRadial: a disc with arms) gives its disc and arm bones the ring -1000
+## ("no spine ring"): indexing the ring radii with it raised `Invalid access of index '-1000'` for every radial body, and left the map half built.
+## The disc takes the widest ring of the body, an arm bone the arm's base radius.
+func _bone_radius(c, b: int) -> float:
+	var ring: int = int(c.bone_ring[b])
+	if ring >= 0:
+		return float(c.rad[ring])
+	if c.radial != null and b != int(c.radial.disc_bone):
+		return float(c.radial.arm_base_r)
+	var widest := 0.0
+	for r in c.rad:
+		widest = maxf(widest, float(r))
+	return widest
+
 func _build(c, desc: Dictionary, morph) -> void:
 	var sk: Skeleton3D = c.skeleton
 	n = sk.get_bone_count()
@@ -61,7 +75,7 @@ func _build(c, desc: Dictionary, morph) -> void:
 		parent[b] = sk.get_bone_parent(b)
 		rest_local.append(sk.get_bone_rest(b))
 		rest_global.append(c.bone_rest_global(b))
-		radius[b] = float(c.rad[c.bone_ring[b]]) * float(desc.unit)
+		radius[b] = _bone_radius(c, b) * float(desc.unit)
 	# COLL-1: a mouth hangs well below its bone's ring (a jaw, a beak, a long snout): its extreme points, in the frame of its bone, so the ground
 	# clearance of that bone is the real lowest point of the mouth and not a sphere.
 	var rp: Dictionary = load("res://creature/creature_reach.gd").points(c)
