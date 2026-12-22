@@ -106,7 +106,7 @@ The owner picked C ("I like 3") and then D ("I like 4 more"). **D is the default
 - One `water_counts.gd` run hung at start (7 s of CPU in 6 min) under load 50+ and was killed; the rerun was fine.
 
 ## Handoff
-- **State**: committed on `art/water`; not merged.
+- **State**: committed on `art/water`; not merged into main. Main (up to COLL-1) is merged into the branch and all the suites above passed again after that merge (same counts, same hash). The `first-loop` map JPGs that a suite rewrites were restored.
 - **Not verified**: everything on a GPU (engine lighting, radiance-map sky reflection, glint, TAA, frame time).
 - **Waiting on the owner**: see D in the real valley on the RTX. If the marsh still reads as sand there, the next step is the reflected sky near the horizon.
 - **Page**: `build/parts-review/agua/index.html` (git-ignored), section "Elegida: D".
