@@ -1141,9 +1141,9 @@ func _walker_shin(lo: Node3D, p: Dictionary, w: float, a: float, b: float, rj: f
 	# On squat legs the ankle itself is already high relative to the hip.
 	var h := maxf(ZancaLeg.hock_u(w, a, b), lerpf(.52, .68, smoothstep(.45, .9, w / b)))
 	var stout := stoutness(w, b)
-	var setback := minf(w * (.25 if front else .75), b * (.1 if front else .2)) * (1.0 - .7 * stout)
+	var setback := minf(w * (.2 if front else .6), b * (.08 if front else .17)) * (1.0 - .7 * stout)
 	var k := rj * walker_knee(stout)
-	var calf := 1.0 if front else 1.12
+	var calf := .9 if front else 1.08
 	var sides := 7 if low else 12
 	# Fraction along the bone, half width, half depth and rearward offset.
 	var rows := [
