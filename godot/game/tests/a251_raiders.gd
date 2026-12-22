@@ -104,7 +104,7 @@ func _go() -> void:
 		var h = island.hosts[n]
 		var q: Vector3 = h.global_position
 		print("body ", n, " radius_cm ", st.entities[n].radius_cm, " height ", h.height(), " y ", q.y, " ground ", game.ground(q.x, q.z))
-	island.stage_ui.visible = false
+	island.stage_ui.ui.visible = false
 	var mid := Vector3(base.x + 1.0, game.ground(base.x + 1.0, base.y), base.y)
 	var k := 0
 	for side in [Vector3(0.0, 1.1, 5.2), Vector3(2.8, 1.6, 4.4), Vector3(0.0, 0.5, 4.6)]:
