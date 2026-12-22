@@ -33,3 +33,15 @@ Queue of look tasks not yet assigned to a running job. Each becomes its own brie
 | Starter | proper legs; new mouth and 80 % size approved | `docs/briefs/legs-standard.md` (Codex); mouth job; RULE-1 | running |
 
 Open questions put to the owner, unanswered: Rondo's crest back?; Rondo's ears; Garfio's horns (clear the eyes?), yellow belly back?, head carried higher?; Merodeador body with more character?; Pastor body redesign?, proper hooves?; Corredor lower legs too thin?; Espinodo jabalí as a second species?; quills hurt on attack only?; player may use quills and club?
+
+## From the hostile playability review (2026-12-22), not in the alpha batch
+
+Owner: "Fix em all" (the batch: review problems 1–5, 7, first half of 9, end card, plus the small faults). Left for after the alpha, as proposed to the owner before that go:
+
+| Item | Task |
+|---|---|
+| Review #6 | The scout teaches button-mashing: give it one readable wind-up and an opening that rewards a sideways dash (fight balance). |
+| Review #8 | Friends vanish at the ending: the two grazers greet the new brood, each with its own identity. |
+| Review #9, second half | Something to break beside the nest so the new spines are used before the end card. |
+| Review #10 | More decisions and length: an observed herd trait unlocks a different solution at the mound. |
+| Raiders | All five raiders use the Espinodo body; no Merodeador appears in the valley (owner to decide). |
