@@ -10,6 +10,9 @@ const BY_NAME := {
 	"Starter E: First loop": "round",
 }
 const KINDS := ["round", "slit", "bar", "w"]
+## Extra sink in globe radii for a species whose genome position stands proud of the skin (measured `protrusion` .61 against .33-.39 on the rest,
+## tools/eval/looks/eyes.json). Small enough for tools/eval/eye_position_guard.py (.25 r total). Starting value, judged by eye.
+const EXTRA_SINK := {"Merodeador": .10}
 const IRIS := .84
 const SINK := .26
 ## Rest aperture in globe radii: upper lid margin just at the top of the iris (IRIS = .84), lower margin at the bottom of it. The lids then cover
@@ -46,7 +49,8 @@ static func build(ex, p: Dictionary, radius: float, ctx: Dictionary) -> Node3D:
 	var r := Fit.stalk_eye_radius(radius, size) if stalk else Fit.eye_radius(radius, size, ex.look_of("ojo", "scale"))
 	var view: Basis = ctx.get("view", Basis.IDENTITY)
 	eye.basis = view
-	eye.position = Vector3.BACK * (.015 + (float(ctx.get("lift", 0)) + (ex.look_of("ojo", "lift", 0.0) if not stalk else 0.0) - SINK) * r)
+	var extra_sink := float(EXTRA_SINK.get(str(ex.mats.bio.get("name", "")), 0.0)) if not stalk else 0.0
+	eye.position = Vector3.BACK * (.015 + (float(ctx.get("lift", 0)) + (ex.look_of("ojo", "lift", 0.0) if not stalk else 0.0) - SINK - extra_sink) * r)
 	if stalk:
 		# Where the old parts put the tip, in the part frame: tallo (y = .35 L at z = L); the old eye_stalk glb (measured on Babosa, at its own
 		# fit scale): y = -.47 z with the tip 2.5 head radii out.

@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = "202946e6"
+BASE = "e6e5ca47"   # sunk-eye round: "before" = the eyes on main (owner approved their character 2026-12-22)
 WORK = ROOT / "build/eyes"
 SCRIPT = "creature/tools/eye_review.gd"
 DEST = ROOT / "docs/evidence/parts-all/ojos"

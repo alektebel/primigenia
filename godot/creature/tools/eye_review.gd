@@ -109,6 +109,37 @@ func clearance(faces: PackedVector3Array) -> float:
 			best = minf(best, Geometry3D.get_closest_point_to_segment(Vector3.ZERO, faces[i + j], faces[i + (j + 1) % 3]).length())
 	return best
 
+## Closest point of triangle abc to p (Ericson, Real-Time Collision Detection 5.1.5).
+func nearest_on_triangle(p: Vector3, a: Vector3, b: Vector3, c: Vector3) -> Vector3:
+	var ab := b - a
+	var ac := c - a
+	var ap := p - a
+	var d1 := ab.dot(ap)
+	var d2 := ac.dot(ap)
+	if d1 <= 0 and d2 <= 0:
+		return a
+	var bp := p - b
+	var d3 := ab.dot(bp)
+	var d4 := ac.dot(bp)
+	if d3 >= 0 and d4 <= d3:
+		return b
+	var vc := d1 * d4 - d3 * d2
+	if vc <= 0 and d1 >= 0 and d3 <= 0:
+		return a + ab * (d1 / (d1 - d3))
+	var cp := p - c
+	var d5 := ab.dot(cp)
+	var d6 := ac.dot(cp)
+	if d6 >= 0 and d5 <= d6:
+		return c
+	var vb := d5 * d2 - d1 * d6
+	if vb <= 0 and d2 >= 0 and d6 <= 0:
+		return a + ac * (d2 / (d2 - d6))
+	var va := d3 * d6 - d5 * d4
+	if va <= 0 and (d4 - d3) >= 0 and (d5 - d6) >= 0:
+		return b + (c - b) * ((d4 - d3) / ((d4 - d3) + (d5 - d6)))
+	var denom := 1.0 / (va + vb + vc)
+	return a + ab * (vb * denom) + ac * (vc * denom)
+
 func measure(c: Creature, eyes: Array, row: Dictionary) -> void:
 	var e: Node3D = eyes[0].node
 	var globe := e.find_child("Globe", true, false) as MeshInstance3D
@@ -195,6 +226,32 @@ func measure(c: Creature, eyes: Array, row: Dictionary) -> void:
 				if hit.is_empty() or hit.position.z < z + .075 * smoothstep(.52, 1, z) - .01:
 					uncovered += 1
 		row.leaks = uncovered
+	# Sunk-eye rules (tools/eval/looks/eyes-measured.json): protrusion of the globe past the body skin, width of the whole eye part over the head
+	# width (as eye_guard.gd), cup width of a stalk tip over the globe diameter.
+	var ext: Vector3 = preload("res://creature/part_proportions.gd").extents(e)
+	row.part_width = maxf(ext.x, ext.y) / (2.0 * float(eyes[0].mount_radius))
+	if eyes[0].type == "ojo":
+		# Signed distance from the globe centre to the nearest body triangle (+ = centre outside the skin), so a slanted gaze on a
+		# flat-sided head does not read as a dome.
+		var best := {"d": 1e9, "n": Vector3.UP}
+		var faces := c.body_mesh.global_transform * c.body_mesh.mesh.get_faces()
+		for i in range(0, faces.size(), 3):
+			var q := nearest_on_triangle(centre, faces[i], faces[i + 1], faces[i + 2])
+			var dist := centre.distance_to(q)
+			if dist < best.d:
+				best = {"d": dist, "n": (faces[i + 2] - faces[i]).cross(faces[i + 1] - faces[i]).normalized(), "q": q}
+		var side_sign := signf((centre - best.q).dot(best.n))
+		row.protrusion = clampf((r + side_sign * best.d) / (2.0 * r), 0, 1)
+	else:
+		var lids2 := e.find_child("Lids", true, false) as MeshInstance3D
+		var inv := globe.global_transform.affine_inverse()
+		var wide := 0.0
+		var ring := int(lids2.get_meta("lid_segments")) * 10   # the ten orbit rows; what follows is the stem tube
+		var verts: PackedVector3Array = lids2.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for i in ring:
+			var q: Vector3 = (inv * (lids2.global_transform * verts[i])) / radius
+			wide = maxf(wide, Vector2(q.x, q.y).length())
+		row.stalk_tip = wide
 	var xf := Transform3D(Basis.IDENTITY, -centre).scaled(Vector3.ONE / r)
 	var ball := surface((xf * globe.global_transform) * globe.mesh.get_faces())
 	var other := PackedVector3Array()

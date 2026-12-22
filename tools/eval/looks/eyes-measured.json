@@ -1,0 +1,26 @@
+{
+  "what": "Reference numbers behind the eye rules `protrusion`, `part_width` and `stalk_tip` in eyes.json (round 'sunk eyes', 2026-12-22).",
+  "method": "Meshes from the owner's CC BY library (never committed) were dumped with headless Blender (scripts kept outside the repo) and measured with numpy: sphere fits to the scleral vertices, apex distance for the cornea, a thin planar section through the eye for the bear.",
+  "honest_status": "PARTIAL. Measured: 4 isolated eye models and 1 whole animal (an artist's bear, eye flush). NOT measured: orbit diameter over skull width, orbit axis, and globe protrusion on lion, hyena, deer, elephant, T. rex, Neanderthal skulls or the pangolin/echidna/caiman bodies. Skulls carry no eyeball, so protrusion cannot be read off them at all; the skull and whole-animal renders I made (orthographic point renders with a grid) were too noisy to read an orbit rim to better than about 20 %, and I stopped rather than quote numbers I could not stand behind. The caiman model has no eye geometry, the echidna file's bounding box is 1.4 units wide (broken import), the pangolin eye is a flat ring inside scales. The protrusion and part-width windows therefore rest on the sources below marked 'literature' (quoted from memory, not re-checked) and on the game's own earlier eyes. They are STARTING VALUES.",
+  "measured": [
+    {"animal": "human (study model)", "source": "Eye Study, Julia Lemke, CC BY 4.0", "iris_over_globe_diameter": 0.48, "cornea_apex_over_globe_radius": 0.12, "cornea_width_over_globe_diameter": 0.48, "note": "sphere fit to the sclera: R = 99.9 units; cornea apex 12 % of R beyond the fitted sphere"},
+    {"animal": "human", "source": "Realistic Human Eye, Alexander Antipov, CC BY 4.0", "cornea_apex_over_globe_radius": 0.098, "note": "two layers (outer and cornea), .097 and .098"},
+    {"animal": "human", "source": "Eye (Textured), kand8998, CC BY 4.0", "cornea_apex_over_globe_radius": 0.055, "note": "sclera layer; its separate cornea mesh is .025 beyond its own sphere (R .983)"},
+    {"animal": "generic", "source": "Eye, germydan, CC BY 4.0", "cornea_apex_over_globe_radius": 0.0, "note": "plain sphere R 2.03, no cornea modelled: not used for the bulge range"},
+    {"animal": "bear (artist's model, forward eyes, predator)", "source": "Bear, SDPM Esare, CC BY 4.0", "protrusion_over_globe_diameter": 0.0, "note": "section at eye height: the eye is a shallow flush recess, no globe modelled; shows only that low-poly bears do not bulge. Not usable as a window."}
+  ],
+  "literature": [
+    {"claim": "human: only about one sixth of the globe is exposed between the lids; the globe sits inside the orbit with the cornea 12-21 mm in front of the lateral orbital rim (Hertel exophthalmometry normal range)", "use": "forward-eyed predators: protrusion .15-.40", "status": "memory, not re-checked"},
+    {"claim": "prey with lateral eyes (horse, deer, rabbit) carry a more prominent globe than forward-eyed predators; chameleons, frogs and crabs stand a turret", "use": "lateral eyes: protrusion .25-.50; ball on a stalk: the ball is meant to show", "status": "memory, not re-checked"},
+    {"claim": "human iris about 11.7 mm of a 24 mm globe: iris/globe diameter about .49 (agrees with the Eye Study model, .48); animals with big irises (cats, reptiles) fill most of the lid opening", "use": "the game's `iris` rule is iris over globe RADIUS at the lid opening, a cartoon value (.84); not changed", "status": "memory + measured .48"}
+  ],
+  "game_baselines": [
+    {"what": "eye part width over head width BEFORE the socket work (owner-accepted eyes, Rondo .44, Zanco n/a, Espinodo .39, Garfio .47, Merodeador .53, A .55, B .56)", "source": "docs/briefs/eyes-fix-round.md section 4, measured in-game", "use": "part_width window .34-.60 (low .34 from the coordinator's heuristic table, high = old maximum .56 + rounding)"},
+    {"what": "stalk cup no wider than about 1.25 x the globe", "source": "coordinator brief 2026-12-22 (not a measurement)", "use": "stalk_tip max 1.25"}
+  ],
+  "derived_starting_values": {
+    "protrusion": {"forward": [0.15, 0.40], "lateral": [0.25, 0.50]},
+    "part_width": [0.34, 0.60],
+    "stalk_tip": [0.9, 1.25]
+  }
+}

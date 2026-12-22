@@ -223,3 +223,11 @@ Fauces (round 2) — derived upper-jaw cross-sections of a dog cranium: NIH 3D
 model 3DPX-000282 (3D Systems / NIH 3D Print Exchange), public domain.
 Boar tusk curvature was measured on the Smithsonian NMNH babirusa mandible
 (Babyrousa babyrussa, USNM 218066, CC0 1.0); no mesh is shipped.
+
+Eyes (sunk-eye rules, 2026-12) — proportions measured on Sketchfab models (CC BY 4.0); only derived numbers are shipped, no mesh
+(tools/eval/looks/eyes-measured.json):
+- "Eye Study" by Julia Lemke, https://sketchfab.com/3d-models/eye-study-bef9edf20fa84b8c924f92a11411105a
+- "Realistic Human Eye" by Alexander Antipov, https://sketchfab.com/3d-models/realistic-human-eye-417cbd1aac554ea189966250b784ab6f
+- "Eye (Textured)" by kand8998, https://sketchfab.com/3d-models/eye-textured-ad4315627fb04ab3aa2a663973db9f89
+- "Eye" by germydan, https://sketchfab.com/3d-models/eye-07c3674cfc26460d803f8f497f8c0f35
+- "Bear" by SDPM Esare, https://sketchfab.com/3d-models/bear-da9b588f7a7346519f391c3eb9532226

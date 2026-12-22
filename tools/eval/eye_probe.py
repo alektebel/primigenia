@@ -19,8 +19,16 @@ def read(stage, mode):
     return by_key
 
 
+def applies(rule, row):
+    only = rule.get("only")
+    stalk = "stalk_tip" in row
+    return only is None or (only == "stalk") == stalk
+
+
 def passes(rule, row, old):
     key = rule["metric"]
+    if not applies(rule, row):
+        return True
     value = row.get(key)
     if value is None:
         return False
@@ -32,7 +40,7 @@ def passes(rule, row, old):
         return value == rule["equals"]
     if "max" in rule:
         return 0 < value <= rule["max"][row["tier"]]
-    lo, hi = rule["range"]
+    lo, hi = rule["by_kind"][RULES["kind"][row["id"]]] if "by_kind" in rule else rule["range"]
     return lo <= value <= hi
 
 
@@ -71,8 +79,10 @@ def main():
     for rule in RULES["rules"]:
         key = rule["metric"]
         print(f"{key:24s} {count-failed['before',key]:4} {count-failed['after',key]:6}")
-    if not all(failed["before", key] for key in ("brow", "cover")):
-        raise ValueError("Baseline failed to exercise both negative controls")
+    # Both negative controls of the first round (brow, cover) are met by the old art/eyes baseline only. Here "before" is the eyes on main:
+    # the new rules must fail somewhere on it, otherwise they test nothing.
+    if not any(failed["before", key] for key in ("protrusion", "part_width", "stalk_tip")):
+        raise ValueError("Baseline failed to exercise the sunk-eye rules")
     return int(any(n for (stage, _), n in failed.items() if stage == "after"))
 
 

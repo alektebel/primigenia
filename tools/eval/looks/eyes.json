@@ -1,7 +1,7 @@
 {
   "family": "eyes",
   "probe": "res://creature/tools/eye_review.gd",
-  "note": "Starting visual thresholds. 'cover' and 'alert' were replaced on 2026-12-21 (see their source). The other windows are still Codex's untested starting values. Test the mirrored pair at rest for each mouth mode and detail tier. Missing measurements fail.",
+  "note": "Starting visual thresholds. 'cover' and 'alert' were replaced on 2026-12-21 (see their source). The other windows are still Codex's untested starting values. Test the mirrored pair at rest for each mouth mode and detail tier. Missing measurements fail. 2026-12-22: protrusion, part_width and stalk_tip added (sunk-eye round); rules with `only` apply to that fixture type, others count as passed.",
   "kind": {
     "rondo": "bar",
     "zanco": "bar",
@@ -133,6 +133,49 @@
     {
       "metric": "draws",
       "what": "Merged creature surfaces no higher than baseline"
+    },
+    {
+      "metric": "protrusion",
+      "only": "ojo",
+      "by_kind": {
+        "slit": [
+          0.15,
+          0.4
+        ],
+        "round": [
+          0.15,
+          0.4
+        ],
+        "bar": [
+          0.25,
+          0.5
+        ],
+        "w": [
+          0.25,
+          0.5
+        ]
+      },
+      "what": "Fraction of the globe's diameter that stands outside the nearest body skin (signed distance from the globe centre to the closest body triangle). Forward-eyed predators (slit, round pupils) low, lateral prey (bar, W) higher; the kind is a proxy for placement.",
+      "source": "STARTING VALUE, see tools/eval/looks/eyes-measured.json: literature windows (memory, not re-checked); the one measured whole animal (bear) is flush, 0. Not tuned to the game's own values."
+    },
+    {
+      "metric": "part_width",
+      "range": [
+        0.34,
+        0.6
+      ],
+      "what": "Width of the whole eye part (globe, lids, skirt; part_proportions.extents) over head width",
+      "source": "STARTING VALUE: low .34 = coordinator's heuristic table; high .60 = largest measured value of the owner-accepted eyes before the socket work (.56, docs/briefs/eyes-fix-round.md section 4) rounded up. The owner approved the .64-.94 eyes on 2026-12-22, so a failure here is a flag, not a defect."
+    },
+    {
+      "metric": "stalk_tip",
+      "only": "stalk",
+      "range": [
+        0.9,
+        1.25
+      ],
+      "what": "Width of the cup that holds the ball on a stalk over the globe's diameter",
+      "source": "STARTING VALUE: upper limit 1.25 from the coordinator's brief 2026-12-22; lower .9 so the ball is not swallowed. Not measured on a real animal."
     }
   ]
 }
