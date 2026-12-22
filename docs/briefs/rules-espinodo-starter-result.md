@@ -260,3 +260,78 @@ Branch 0 of 6 clean, main 2 of 6. In s7 friend_first on the branch (instrumented
 - **Not mergeable yet:** `test_beats.gd` (latent bot lock, needs a decision on the C fix); starter collide faults +34; first-loop pacing worse than main on this bot (2 runs cannot break the mound).
 - Done: option A with FL3 passing, camera opening view, stills, merge of `claude/v0.1-restore` (it has since moved by docs only). `DESIGN.md` A255 not written here.
 - Not verified: GPU or real display, owner play, Windows/release libraries (stale), a fresh `make godot` with scons, the cause of the collide increase, the proposed bot fix.
+
+## Round 3 (Opus 5.6, 2026-12-22)
+
+Merged `claude/v0.1-restore` again (docs only, no conflict). No threshold and no start position was changed.
+
+### 1. The bot that never closes in: two causes, both in `apps/combat_bots.c`
+**a. Standing off with the tail.** `best_attack` marks an out-of-reach move down by a flat factor, so a fighter whose run-in stopped between its bite's reach (1.8 m) and its tail's (2.2 m) chose the tail for ever. The tail does land; what never came was the bite. It depends on where the run-in stops, not on the player's radius. Garfio and Acechalunas only (mouth, tail and no charge), and only with the keys/duel rules; under the pointer rules, the game's default, each hit throws the player back and the bot walks in again. Fix: `fo_step_in`. The tail may open; it is not repeated while its slow still runs, nor thrown from outside the strike band: the order becomes the ready bite, which walks in. A first version refused the opening tail too and broke A188 (starter alone against Garfio 45.5 -> 0 %).
+
+**b. Waiting for ever to afford the charge (the long stalemate).** The stage gives a fighter as its *maximum* the stamina it comes to the fight with (`stage_world.c`, `prof.stamina = e->stamina`, three places). A raider's charge waits until it can pay for its dodge and the charge together. A raider that came with less could never pay, and circled for ever. At touching distance it circles faster than the player turns, so a clicked bite never lined up either. Fix: `fo_affordable`: a fighter that can never pay for the pair bites.
+
+**Proof.** `tests/test_bot_reach.c` (`make bot-reach-test`, now in `make test`): 11 bots (8 species, 3 raider roles) x radii 42, 51, 64, 80, 48, 60, 67, 84 cm x 0.6 to 8 m, 1 cm steps across every reach edge, keys and pointer, then start stamina 12 to 60. 199,552 checks, 0 failures. Without (a): 1,083 failures. With (a) and without (b): 3,648, all raiders. `test_beats.gd` passes unmodified. The 90-tick limit without progress is a starting value (longest measured wait: 74).
+
+**The stall in the end-to-end test.** `first_loop_e2e.gd` now FAILS a run in which nobody loses hp for 300 ticks, and prints the state. It fires on main (seed 11 friend_first; seed 2 nest_first before the next fix). Part of what it caught was the test bot itself: `_pbite` asked `StageUI.kept_target()`, which falls back to the locked foe, so in a fight the foe started it believed it had clicked and stood still. Fixed in `first_quest_e2e.gd`. This fault, not difficulty, made most of round 2's bad pacing runs.
+
+**Can a person still stall?** Before (b), yes, even while clicking the foe: the proof's bot clicks and dashes like a person and went 11,906 ticks without anyone losing hp (seed 1, branch). Main has the same rule and the same hole. After (b) it was not seen again in any run below. A player who only dashes and never bites can still make a fight last: that is their choice, and a click ends it.
+
+**Left open, for the owner:** the stamina cap itself. It holds for the player and the friends as well: whoever enters a fight tired cannot recover past that level until it ends. It looks like an old mistake (`stamina_max` reads 100 all the while). Restoring the profile's maximum changes every chained fight, so it was not done here and its effect is not measured.
+
+### 2. Starter against itself: 531 -> 461 faults (main 497)
+Everything was scaled to 80 % except the leg width, which stopped at the genome's minimum of 0.05 m, so the legs were 25 % too thick for the body and the lower legs crossed. The width is now 0.04 and the minimum 0.04 (C, GDScript, web, editor slider). Espinodo 107, unchanged. Guard and leader are the Espinodo body drawn at a uniform scale, and the checker's thresholds scale with the body, so 107 stands for them; they were not run separately. Look only: four first-loop runs are tick for tick the same with either width (only the hash moves: it covers the genome text).
+
+Trial merge of `art/legs-standard` (scratch, not kept): no conflicts. There: the new starter and Espinodo together 588 (baseline 604); main's old starter body on the new legs 493.
+
+### 3. First loop
+12 seeds (1 to 11 and 42) x 2 orders on main and on the final branch, the same fixed test bot on both. Ticks, 10 a second.
+
+| Mean of 12 | friend_first main -> branch | nest_first main -> branch |
+|---|---|---|
+| raid fight starts | 980 -> 1073 | 980 -> 1073 |
+| first friend | 2002 -> 2184 | 3087 -> 3181 |
+| second friend | 5233 -> 5130 | 4026 -> 4208 |
+| mound fight, length | 1208 -> 1148 (difference -60, s.e. 101) | 1039 -> 1014 (-25, s.e. 55) |
+| mound broken | 3431 -> 3602 | 2186 -> 2260 |
+| evolution | 6269 -> 6348 (+80, s.e. 323) | 5118 -> 5425 (+307, s.e. 175) |
+| mound broken / deaths / stalls | 12, 0, 1 -> 12, 0, 0 | 12, 0, 0 -> 12, 0, 0 |
+| evolution early / in the window / late | 3 / 8 / 1 -> 2 / 7 / 3 | 7 / 5 / 0 -> 6 / 6 / 0 |
+| runs with every check green | 7 -> 6 | 5 -> 4 |
+
+The loop is not harder. The mound takes the same time and nobody dies. It is about 10 s longer from the start, because the raiders walk at 60 % (A251) and the first fight begins 94 ticks later. The late runs come from the second friend (the herd scatters and the bot asks again), as on main. **No tuning applied or proposed.** This end-to-end test is red on both trees: 12 of 24 runs miss a window on main and 14 of 24 here, mostly by evolving a little before 5400.
+
+A second bot (the proof's, pointer rules, plays to the mound, seeds 1 to 16):
+
+| | main | branch before fix 1b | branch |
+|---|---|---|---|
+| dashes: mound broken / deaths | 16 of 16 / 4 | 15 of 16 / 1 (seed 1 stalled) | 16 of 16 / 0 |
+| never dashes: mound broken / deaths | 13 of 16 / 31 | 15 of 16 / 23 | 14 of 16 / 28 |
+
+### 4. Camera
+The 11.8 m pin is now the opening shot only: at the first step the camera eases to the default zoom with the wheel's own easing (time constant 0.2 s). A zoom the player chose is kept. At the nest nothing changes (11.9 m, all three siblings whole); walking goes from 11.9 to 9.4 m, so the starter is 27 % bigger on screen; in a fight 15.2 -> 12.7 m. Three new checks in `test_camera.gd`. Stills: `docs/evidence/rules/a251/r3-camara-*`.
+
+### 5. Suites on the final code
+| Suite | Exit | Checks, failures | Main |
+|---|---:|---|---|
+| `make -k test` | @@T@@ | FL3 100 / 100 / 63 / 77 / 51.5 / 70, siblings lost 0 / 0 / .23 / .255 / 0 / 0 (as round 2); A188 45.5 / 75 / 0 / 0 % (was 45.5 / 73.5 / 0 / 0); bot-reach 199,552, 0 | |
+| `godot-devtools-test` | 0 | 6791, 0 (`test_beats.gd` unmodified) | 6791, 0 |
+| `godot-test` | 0 | 4829, 0 (3 new camera checks) | 4826, 0 |
+| `godot-play-test` | 0 | 251, 0 | 251, 0 |
+| `godot-actions-test` | 0 | 555, 0 | 555, 0 |
+| `godot-studio-test` | 0 | 944, 0 and its parts | |
+| `godot-nest-edit-test` | 0 | 20, 0 | 20, 0 |
+| `godot-first-quest-e2e` | 0 | 27, 0; tick 8371, `70589d78ff8dd7a9`, both runs; unchanged from round 2 | 7398, `842cb0e89089d1c4` |
+| `make proof` | 0 | PROOF OK (failed before fix 1b: its bot stalled at the mound) | its save/continue part passes |
+| `eval_collide.py`, starter + Espinodo | 0 | 461 + 107 = 568 | 497 + 107 = 604 |
+| `godot-creature-test` (before fix 1b) | 2 | `test_radial.gd` 286, 2: bilateral mesh of Babosa and Zancuda | **same 2 fail** |
+| `godot-camera-test` (before fix 1b) | 2 | 4, 1: camera snaps (1961) | **same check fails** (1883) |
+| first-loop e2e, 24 runs | | 14 runs miss a window | **12 runs** |
+
+Golden values re-recorded: none. The first-quest replay starts from the committed `after_first_loop` scenario. Any seed 1 friend_first run overwrites that file: `git checkout` it afterwards, or the replay ends elsewhere (8270 seen).
+
+Libraries: debug and release for Linux both built with scons from the private godot-cpp copy, by the steps of `tools/ship/build.sh` (`build_profile`, `glibc_compat.h`). The release library was checked against the first-quest replay before fix 1b (same tick and hash) and rebuilt after it. The Windows library is stale.
+
+## Handoff (round 3)
+- The three blockers are closed. Merges cleanly with `claude/v0.1-restore` and with `art/legs-standard`.
+- For the owner: the stamina cap (section 1), and whether the first-loop window should start before 5400.
+- Not verified: a real display or GPU, a person playing, Windows, guard and leader bodies in eval-collide on their own.
