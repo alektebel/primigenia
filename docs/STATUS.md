@@ -1,46 +1,59 @@
 # Status
 
-Updated 2026-12-22 (session in progress). Rewritten at the end of every session; keep it to one page. **Not pushed since 2026-12-20 morning** (main and every branch below are local only; pushing needs the owner's yes).
+Rewritten 2026-12-23. Rewritten at the end of every session; keep it to one page.
 
-**Focus (owner 2026-12-22): "lets center on the alpha now. lets finish it".** The alpha is private, the valley alone (A241); it ships when the owner has finished the prologue in the package and says go. The creature review in Blender is paused at 26 of 33 (A255.2); its queue is `docs/briefs/review-followups.md`. Agent cap: 6 Claude implementation agents; Opus may write code where the task is hard (`CLAUDE.md`).
+**Focus (owner 2026-12-22): "lets center on the alpha now. lets finish it".** The alpha is private, the valley alone (A241). Nothing below is merged into main (`claude/v0.1-restore`). Main on origin is at ea75ba54; later docs commits (A258, A259, this page) are local. Agent cap: 6 Claude implementation agents; Opus may write code where the task is hard (`CLAUDE.md`). No agents are running.
 
-## Main (`claude/v0.1-restore`)
-- DESIGN up to **A258**.
-- Merged 2026-12-22 on the owner's word: self-collision fixes, water look D (`art/water`, merge c5d510f4).
-- Known on main: `godot-creature-test` exits 2 (two stored radial fixtures, Babosa and Zancuda seeds); the camera suite fails one check (camera snaps); `tools/eval/collide-baseline.json` is stale for garfio (4661 vs 4068) and `a_grazer:horse` (1534 vs 1465); the first-loop pacing check is red (evolution slightly before tick 5400 in about half the runs).
-- First-quest e2e: tick 7398, hash `842cb0e89089d1c4`.
+## The package to play
 
-## Finished, waiting for the owner's yes to merge
-| Worktree `cpore-wt/…` (branch, head) | What | Owner page (`build/parts-review/…`) | Notes |
-|---|---|---|---|
-| `game-check` (`fix/game-shows-changes`) | Stale studio starter no longer hides changes | `en-el-juego/` | Old package at `build/ship/primigenia-linux` |
-| `zanco` (`art/zanco-balance`, 8fd2e47c) | Zanco's weight over its feet; symmetrical thorns/horns; `eval_balance.py`, `eval_symmetry.py` | `zanco-equilibrio/` | Beak A/B/C not applied (owner to pick); head curls nose-down when moving |
-| `followups` (`art/review-followups`, 62026963) | Espinodo tail 1.0× body; lure at forehead, 65 %; Nudillos colour and knuckle hands | `repaso/` | Nudillos's hind legs do not step (old bug) |
-| `legs-std` (`art/legs-standard`, f87396d4) | Properly shaped standard leg | `patas/` | Taper rule fails on stout legs; Flyer +25 collisions |
-| `mouth-teeth` (`art/mouth-teeth`, 4272e933) | Mouth v3, one skull each: starter (bear), Merodeador (lion), Garfio (brown hyena), Rondo (young elk); on by default for those four in the last commit | `boca-v3/` | `MOUTH_V3=0` restores old mouths; renamed creature loses the new mouth (being fixed in the candidate); look tuner cannot adjust v3 |
-| `rule-1` (`rules/espinodo-starter`, 5bf7dcbf) | Starter 80 % size, Espinodo 60 % speed, guard and leader 80 % (A255.7); bot range gap and stalemate fixed (`tests/test_bot_reach.c`); camera pin only on the opening shot | `reglas-a251/` | CP_STAGE_VERSION 10; first-quest tick 8371, hash `70589d78ff8dd7a9`; Windows library stale |
+**Package 7**, Linux: `/home/diego/Desarrollo/cpore-wt/alpha-candidate-4/build/ship/package-7/primigenia-linux.zip` (sha256 `226f8681…c6e5`), branch `integration/alpha-candidate-4` at 1a940657, built from 0c712d73. Nobody has played it by hand. Packages 4, 5, 6 sit beside it.
 
-## In flight
-| Worktree (branch) | Who | Task |
-|---|---|---|
-| `alpha-candidate` (`integration/alpha-candidate`) | Opus | Trial merge of the six branches above in that order, rename-loses-mouth fix, all suites, real-valley stills, one Linux package. Nothing goes to main. Result: `docs/briefs/alpha-candidate-result.md`, page `alfa-candidata/` |
+It holds `rules/review-batch`, `ui/text-trial`, `ui/review-feel`, `art/alpha-faults`, `world/valley-terrain`, `quest/giant-seen`, `art/nests`, plus fixes made on the branch: licence clean-up, starter eyes, scout in sight at the hatch, herd lockout, click handling, pond trap, overlook trigger, mid-song load, valley exits, light tier without edge smoothing, eggs inside the bowl, bigger hatchling nest. Result note: `docs/briefs/alpha-candidate-4-result.md` on that branch (passes 1 to 4).
 
-## Parked (after the alpha, or do not merge)
-- `wings` (`art/wings`, a85edb17): Planeador rework, Aceitera flippers; after the alpha.
-- `eyes-2` (`art/eyes-sunk`), `skull-heads`, `isl-c`: do not merge as they are.
-- `tools/blender-cast`: review files (`.blend` not committed).
+First-quest golden on that branch: tick 4015 `013f320e700c9997`. Stage version 11, snapshot 27. **Next free event id 44. Next decision id A260.**
 
-## Next
-1. Owner approves; merge in the candidate's order; rebuild the package from main; owner plays it on their GPU.
-2. Alpha follow-ups: cheap valley look (painted mountains, crags, more plants: VAL-1..3, not started, needs the owner's yes); distant marsh reads as sand; refresh the collide baseline; taper-rule exception for stout legs; editor hover shows no part name; Zanco head curl then beak; fight stamina cap (a fighter cannot recover past the stamina it entered with: old bug, changes balance); evolution window lower edge (5400).
-3. Windows build and the private itch page only after the owner's go.
-4. After the alpha: `docs/briefs/review-followups.md` (resume the review at 27 Odrero).
+Still red there (all older than the merge): camera 1, verb-target 4, ui 1, social 1, heights 2.
+
+## Not in the package
+
+- **Cinematics**: `ui/cinematics` at c1f648da (worktree `cpore-wt/cinematics`). Second rough pass of egg theft, giant, evolving; owner 2026-12-23: "these are cool now!". Next: polish, merge into the integration branch, re-stage on the new valley and for eggs inside the bowl. Both result notes say what to keep and drop: keep eb7f03cb's real eye part and the cinematics' lid, blink and gaze code; one carried egg only; the cinematic's own nest eggs go. Critic's review: `build/critic/CRITIC.md` in that worktree. Still open: Garfio's mouth wide open behind the carried egg, the giant's look against a dark cliff, screen direction flips between giant shots 2 and 3, the evolved body is a test body, each clip about 0.5 s long, sound unheard, nothing seen on a real GPU.
+- **Windows build**: not started.
+
+## Reviews of the package
+
+- Hostile review 2 (on package 4): `build/hostile-review-2/REVIEW-2.md` in the integration worktree. Its bugs A to H are fixed from package 5 on; its design points wait on the owner (below).
+- Soak test: `docs/briefs/soak-4-result.md` on `test/soak-4`. 303 runs, no crashes; it found the pond trap (fixed in package 6). Worktrees `soak-4` and `soak-5` (about 5 GB) can be removed.
 
 ## Waiting on the owner
-- Merge approvals for the six branches; Zanco's beak (A heron / B broad / C casque); start of the valley look.
-- Two credit names to confirm: bat (file says Dzimge, owner pasted "ice9"); Shadow Fin (file says Greeble3d, owner pasted "HighPolyDensity").
-- Skulls still missing from the library: gorilla, frog/toad, crocodile, boar, heron/eagle first.
-- Older: push/repo public or private, itch, Windows tester, CBMC and rcedit installs, whether the game is free.
 
-## Next free ids
-Decision **A259**. Events 44. Snapshot 27. CP_STAGE_VERSION 9 on main (10 on `rules/espinodo-starter`).
+1. Play package 7 on their GPU and hear the sound (nobody has heard it).
+2. Rules from the hostile review: herd before the mound; the mound as a short group fight with the pack biting; a first fight that teaches the dodge. Claude recommends the first two before a stranger plays.
+3. Length: bot about 4 min, reviewer 7 min, old target 20 to 30 min. Accept a short alpha or add content.
+4. Licence: bring the alpha into main as ONE squashed commit (the branches' history holds removed files from non-accepted scans) and never push the alpha branches; whether "derive nothing" covers measurements; two CC BY jaws to download (Ursus arctos mandible, H. amphibius mandible, Univ. of Wyoming Libraries) to replace the interim starter and Rondo jaw values.
+5. Merge approval, then the Windows build, then a private itch upload (only on the owner's go).
+6. Claude's choices to confirm (A259.7): cinematics in fixed late-afternoon light; the evolving cinematic replaces the hatch on the first evolution only; light tier without edge smoothing.
+7. Smaller: scout size at the hatch (35 px); the giant is in view about 34 m before the overlook; Zanco beak A vs B/C; friends replaced by strangers after evolving; the reward spine is tiny.
+
+## Known faults to fix next (Claude's list)
+
+In play: the starter's legs cross standing and running; the egg jumps 3 m from the bowl to the scout's mouth; the mound collapses in one frame; no swim pose (the starter vanishes under water at the deepest wading point); foot sliding never measured; something invisible holds the player 14 to 24 m from the giant; clicking home from the foot of the crags finds no path; the egg hatched after evolving is plain white; the nest is dim at dusk.
+
+## Web page
+
+Published 2026-12-23 on the owner's word: https://diegoatencia.dev/primigenia/ (site repo `alektebel.github.io`, main at cd98050; work tree `/home/diego/Desarrollo/alektebel.github.io-primigenia`). The top clip is the old egg theft: swap it when the cinematics are polished. Not checked on a real phone, Safari or Firefox.
+
+## Local servers left running
+
+- Site preview: pid 4139793, `127.0.0.1:8765`.
+- Cinematics page: pid 4119111, `127.0.0.1:8766`.
+
+## Learned this session
+
+- Every Godot run by an agent needs isolated user data (XDG_DATA_HOME inside the worktree's `build/`); two agents leaked logs into the owner's folder before this was enforced.
+- `pkill` in any form stays forbidden; one agent used `pkill -P <its own pid>` and reported it.
+- The alpha branches must not be pushed (licence). Codex has no quota until 2026-12-26.
+- Tracker rows for this session are not written yet.
+
+## After the alpha
+
+Queue in `docs/briefs/review-followups.md`: creature review from 27 (Odrero), wings, Babosa, pond life, hostile review items 6, 8, 9b, 10, and the rest.
