@@ -17068,5 +17068,119 @@
     }
    }
   ]
+ },
+ {
+  "id": "A259",
+  "date": "2026-12-23",
+  "title": "Alpha: no water creature, starter eyes, overlook 40 m, nests with eggs inside, rough cinematics accepted, page published",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A259.1",
+    "text": "No pond or stream creature in the alpha; pond life and Babosa as amphibian wait until after the alpha.",
+    "area": "world",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A259.2",
+    "text": "The starter has eyes (a real eye part in its data); replaces A244's no-eyes for the starter. Cinematic eye acting drives the creature's eye part; the look-only pair is a fallback.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A259.3",
+    "text": "The overlook sits about 40 m from the giant.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A259.4",
+    "text": "The giant has its own skull and hinged jaw; Garfio takes the egg in its jaws, visible while carried. The three rough cinematics are accepted as the direction; polish and merge follow.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A259.5",
+    "text": "Player's nest: eggs inside the bowl, one per life, a stolen egg leaves its hollow open; the hatchling's nest is drawn at 0.8 of the full nest; Zanco's ground and Garfio's lair stay.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A259.6",
+    "text": "Web page six-stage art: posture rises to upright from Realm on; concept art only. Page published 2026-12-23.",
+    "area": "process",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A259.7",
+    "text": "Claude's choices awaiting the owner: fixed late-afternoon light in cinematics; evolving cinematic replaces the hatch on the first evolution only; light tier without edge smoothing.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
