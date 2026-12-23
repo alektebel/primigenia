@@ -45,3 +45,7 @@ Owner: "Fix em all" (the batch: review problems 1–5, 7, first half of 9, end c
 | Review #9, second half | Something to break beside the nest so the new spines are used before the end card. |
 | Review #10 | More decisions and length: an observed herd trait unlocks a different solution at the mound. |
 | Raiders | All five raiders use the Espinodo body; no Merodeador appears in the valley (owner to decide). |
+
+## Water life (owner 2026-12-23)
+
+"its okay, no water creature for the lapha. center in the rest of the stuff". The pond and the stream stay empty in the alpha. After the alpha: pond and stream life as scenery, and Babosa as the pond's amphibian (toad mouth, tongue, frog feet: see its row above).
