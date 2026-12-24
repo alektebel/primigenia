@@ -17840,5 +17840,119 @@
     }
    }
   ]
+ },
+ {
+  "id": "A266",
+  "date": "2026-12-24",
+  "title": "Seven retouches before the alpha: ending image, sound, fight camera, friends after death, pause screen, laptop performance, name and icon",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A266.1",
+    "text": "The alpha ends on a closing image after the giant that says 'to be continued' without words.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A266.2",
+    "text": "The bite, the herd's song and the giant's call are judged by the owner's ear before the alpha.",
+    "area": "audio",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A266.3",
+    "text": "The camera in fights does not swing and hide the player.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A266.4",
+    "text": "Friends come back after the player dies.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A266.5",
+    "text": "A minimal pause screen: continue, controls, volume, language, quit.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A266.6",
+    "text": "Performance on integrated graphics is measured and held before the alpha.",
+    "area": "tech",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A266.7",
+    "text": "The game's name and icon are on the window and the executable.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
