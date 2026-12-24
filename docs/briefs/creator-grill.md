@@ -32,3 +32,16 @@ After round 2 was put (Q9 to Q19, from `plan/creator-ref:docs/plans/creator-smoo
 | Q17 | Taking a part off | The creature shivers for 0.3 s |
 | Q18 | Sounds | Three of our own: take, place, remove |
 | Q19 | Order | Package 1 first; all three are being built |
+
+## Round 3 (2026-12-24): reshaping the body
+
+The owner on Q3: "mmmmh but it would make sense that the alpha player can replay the body?" Q3's answer is reversed: the player reshapes the body (A261). Six questions, answered "yes, yes, yes, yes, tes, tes":
+
+| # | Question | Answer |
+|---|---|---|
+| Q20 | Spine length and curve, thickness, leg length; head and number of legs fixed | Yes |
+| Q21 | Reshaping is free | Yes |
+| Q22 | Shape is looks only | Yes |
+| Q23 | Handles stop where walking would break; no text | Yes |
+| Q24 | Placed parts move with the skin | Yes |
+| Q25 | Siblings and later eggs take the new shape | Yes |

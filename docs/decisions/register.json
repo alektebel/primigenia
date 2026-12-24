@@ -17225,8 +17225,10 @@
     "text": "Alpha player adds, moves and resizes earned parts; the body is not reshaped.",
     "area": "creator",
     "kind": "behaviour",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A261.1"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -17465,6 +17467,105 @@
     "text": "Built as three packages on fix/creator-solid: part follows the hand (under 8 ms a drag step); hand and camera; in, out and the reward.",
     "area": "creator",
     "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A261",
+  "date": "2026-12-24",
+  "title": "The alpha player reshapes the body",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A261.1",
+    "text": "The alpha player changes the spine's length and curve, the body's thickness and the legs' length; head and number of legs stay.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A261.2",
+    "text": "Reshaping the body is free; DNA is spent on parts only.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A261.3",
+    "text": "Body shape is looks only in the alpha.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A261.4",
+    "text": "Each shape handle stops where the creature could no longer walk, turn or bite; no warning text; the fuzz bot checks shapes inside the limits.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A261.5",
+    "text": "Placed parts stay on their spot of the skin and move with it.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A261.6",
+    "text": "Siblings and later eggs take the new shape on evolving.",
+    "area": "creator",
+    "kind": "behaviour",
     "status": "active",
     "replaced_by": [],
     "values": {},
