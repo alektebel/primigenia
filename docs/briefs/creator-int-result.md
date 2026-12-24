@@ -48,6 +48,7 @@ New `make godot-creator-hand-test` (hand, camera, fade); `godot-studio-test` als
 4015 `013f320e700c9997` -> 4015 `23e7fafb30158c3a`. With weapons back at 1.0 the merged tree gives the old hash. Same tasks at the same ticks (dig 3745, wings 3910, fire 4007), same position, health and DNA; the state is identical at all 143 observed ticks. The snapshots are identical to the byte at dig and wings; after the evolution (3919) only the `size` of the fire gland differs, .274 -> .548, and the hash fields with it.
 
 ## Runs on the merged tree
+Load: from about 19:35 the machine was overloaded (load 20 to 138 on 16 cores). Taken under it: the last `test_hand` run and the bot's seeds 20 to 27. No failure there was a matter of time.
 On the final code unless marked.
 | Run | Result |
 |---|---|
@@ -59,7 +60,7 @@ On the final code unless marked.
 | First-quest e2e | pass, 4015 `23e7fafb30158c3a` (the later fixes do not move it) |
 | `make godot-creator-score` | 64 / 64; gates studio and first quest pass; the interface gate fails on one line, "Befriend keeps the petals around the target", which also fails before us |
 | review-feel, review-rules | pass |
-| `make proof`, creator score, first-steps, `test_hand` and the studio tests | pass, before A263.6 (which touches only the siblings) |
+| `make proof`, creator score, first-steps, `test_hand` and the studio tests | pass, before A263.6, which touches only the siblings and one line of the save. `proof` was started again after it and stopped unfinished (machine overloaded); it models the core, which did not change |
 | goals x7, `test_spine_v`, skip | pass, before the last round of fixes; not run again |
 
 ### Bigger weapons on the six valley bodies
@@ -140,5 +141,6 @@ Dry run with `git merge-tree`, no tree touched.
 - The random-input monkey (60,000 inputs) was started twice and never reached its end. The bot covers the same ground with rules.
 - A release export was not built: the hidden tools were checked with the dev flag off, which is what a release sets.
 - The owner's graphics card, a real mouse, the sounds by ear: everything ran with software drawing and no sound.
+- `make proof`, first-steps and goals after A263.6 (see Runs); the save with the siblings' body is checked by siblings_shape: written, read back, loaded.
 - Loading a saved game in the middle of an edit.
 - `test_hand` spike sizes on the tail were measured on the starter only.
