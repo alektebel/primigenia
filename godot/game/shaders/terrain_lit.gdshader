@@ -65,19 +65,19 @@ vec4 look_at(vec2 xz) {
 	return texture(look_tex, (xz + warp + MAP_HALF) / (2.0 * MAP_HALF));
 }
 
-// Level of the standing water in the 3 x 3 cells around xz (-1e5 when there is none). level_tex holds a routing level on land too (a few cm over the ground),
-// so a cell only counts as water when the level is LIT_WATER_MIN_DEPTH over its own ground.
-const float LIT_WATER_MIN_DEPTH = 0.15;
+// Level of the standing water in the 3 x 3 cells around xz (-1e5 when there is none): the lake quads' own levels (water.gd lake_level_tex), as the grass reads
+// them. It read level_tex before: that is a routing level, 15 cm and more over the floor of every dry hollow, so the nest hollow was drawn as shining mud.
+uniform sampler2D pond_tex : filter_nearest, repeat_disable;
+uniform bool has_ponds = false;
 float water_level_near(vec2 xz) {
-	ivec2 c = ivec2(floor((xz + MAP_HALF) / MAP_CELL));
 	float best = -1.0e5;
+	if (!has_ponds) {
+		return best;
+	}
+	ivec2 c = ivec2(floor((xz + MAP_HALF) / MAP_CELL));
 	for (int dj = -1; dj <= 1; dj++) {
 		for (int di = -1; di <= 1; di++) {
-			ivec2 q = clamp(c + ivec2(di, dj), ivec2(0), ivec2(MAP_N - 1));
-			float lv = texelFetch(level_tex, q, 0).r;
-			if (lv - map_h(q) > LIT_WATER_MIN_DEPTH) {
-				best = max(best, lv);
-			}
+			best = max(best, texelFetch(pond_tex, clamp(c + ivec2(di, dj), ivec2(0), ivec2(MAP_N - 1)), 0).r);
 		}
 	}
 	return best;
@@ -131,9 +131,10 @@ const float LIT_WET_ROUGH = 0.35;   // wetness lowers the roughness by up to thi
 const float LIT_GREY = 0.195;       // the grey box's 0.48 through the Compatibility sRGB conversion (linear), written as emission so it stays flat
 
 // Meadow albedo without the toon light (landRamp, LIT/SHADE, wave): the palette, the tone patches and the fine noise stay.
-vec3 meadow_albedo(vec2 xz) {
-	vec3 c = mix(G0, G1, smoothstep(0.22, 0.8, tone(xz))) * GRASS;
-	return c * (0.78 + 0.3 * landNoise(xz * 0.19) + 0.14 * landNoise(xz * 0.63)) * vec3(0.6, 0.68, 0.54);
+const float SCAN_GAIN = 1.4;   // STARTING VALUE: mud and soil as bright as the self-lit banks (0.12 on the screen at 19:00 by the stream; it was 0.09)
+vec3 meadow_albedo(vec2 xz, float dist) {
+	vec3 c = mix(G0, G1, smoothstep(0.22, 0.8, tone(xz))) * GRASS * 0.85;   // landRamp() at the mid light the blades use
+	return c * (0.78 + 0.3 * landNoise(xz * 0.19) + 0.14 * landNoise(xz * 0.63)) * turf_tone(dist);
 }
 
 // rock_shade() without its light terms (lit mask, ROCK_SHADE/LIT, ph_ramp, top light, ridge light, rim): the colour variation (bedding,
@@ -206,7 +207,7 @@ void fragment() {
 	float pbr_rough = LIT_ROUGH_MEADOW;
 	float pbr_share = 0.0;
 	if (w[0] + sb.g > 0.001) {
-		meadow = meadow_albedo(xz);
+		meadow = meadow_albedo(xz, dist);
 		if (ground_pbr) {
 			float lw[8];
 			pbr_share = ground_look_weights(xz, gn, wet, em, look_v, wetband, lw);
@@ -214,6 +215,11 @@ void fragment() {
 				vec3 g_alb;
 				float g_h;
 				gp_shade(xz, dxz, dyz, dist0, gn.y, lw, g_alb, pbr_tilt, pbr_rough, g_h);
+				// Where grass grows the scan gives the relief and the grain, the meadow's palette the colour: the ground under the blades is their green, not khaki.
+				float layers = lw[0] + lw[1] + lw[2] + lw[3] + lw[4] + lw[5] + lw[6] + lw[7];
+				float green = 0.85 * lw[0] / max(layers, 0.001);
+				vec3 turf = meadow * clamp(dot(g_alb, vec3(0.2126, 0.7152, 0.0722)) / GP_GRASS_LUM, 0.45, 1.9);
+				g_alb = mix(g_alb * SCAN_GAIN, turf, green);
 				meadow = mix(meadow, g_alb, pbr_share);
 				pbr_tilt *= pbr_share;
 				pbr_rough = mix(LIT_ROUGH_MEADOW, pbr_rough, pbr_share);
@@ -269,7 +275,7 @@ void fragment() {
 	}
 	land *= mix(vec3(1.0), WET_TINT, smoothstep(0.0, 0.4, wet) * 0.6);
 	land = mix(land, CHANNEL, smoothstep(0.4, 0.6, wet) * 0.1);
-	land = mix(vec3(dot(land, vec3(0.2126, 0.7152, 0.0722))), land, mix(1.0, 0.7, smoothstep(1.0, 14.0, dist0)));
+	land = mix(vec3(dot(land, vec3(0.2126, 0.7152, 0.0722))), land, mix(1.0, mix(0.7, 1.0, meadow_share), smoothstep(1.0, 14.0, dist0)));   // the turf keeps the blades' green
 
 	float rock_share = clamp(w_rock + w[2] + w[3], 0.0, 1.0);
 	float rough = mix(mix(LIT_ROUGH_MEADOW, pbr_rough, meadow_share), LIT_ROUGH_ROCK, rock_share);
@@ -292,13 +298,15 @@ void fragment() {
 	}
 	vec3 n = normalize(gn + tilt);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	ALBEDO = godot_albedo(land);   // identity outside Compatibility
+	ALBEDO = lit_albedo(land);
+	EMISSION = lit_fill(land);
+	SPECULAR = 0.1 * clamp(max(wetband, smoothstep(0.2, 0.6, wet)), 0.0, 1.0);   // only wet ground mirrors the sky: on dry turf its very bright cube map washed every hill out
 	ROUGHNESS = clamp(rough, 0.05, 1.0);
 	AO = 1.0 - 0.6 * cavity;
 	AO_LIGHT_AFFECT = 0.4;
 	if (ground_pbr && bed_depth > 0.02) {
 		// Caustics on the bed under shallow water: sun light only (night and a low sun fade them out)
-		EMISSION = land * fr_bed_caustics(xz, bed_depth, TIME, clamp(sun_dir.y * 2.0, 0.0, 1.0)) * 0.6;
+		EMISSION += land * fr_bed_caustics(xz, bed_depth, TIME, clamp(sun_dir.y * 2.0, 0.0, 1.0)) * 0.6;
 	}
 	if (lod_debug > 0.5) {
 		ALBEDO = godot_albedo(mix(land, lod_color, 0.7));

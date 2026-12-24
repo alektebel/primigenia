@@ -92,12 +92,18 @@ func _starter(t) -> void:
 	t.eq(legs, 4, "starter has four legs")
 	var model := preload("res://studio/model.gd")
 	t.check(model.STARTER_SEEDS.has("e_first"), "creator recognizes first-loop starter")
-	var base := profile_script.from_studio(profile_script.load_json("res://game/data/starters/b_runner.json"), manifest)
-	t.check(absf(float(converted.profile.radius_cm) / float(base.profile.radius_cm) - 1.0) <= 0.1, "starter keeps runner radius within 10 percent")
+	t.eq(int(converted.profile.radius_cm), 51, "A251 starter E projects to a 51 cm radius")
 	var world := CporeWorld.new()
 	var setup: Dictionary = CporeWorld.default_setup(1)
 	setup.player = converted.profile
 	t.eq(world.reset(setup), 0, "starter world reset")
+	var player: Dictionary = world.state().entities[0]
+	var egg := {"kind": "raider", "food_left": 1, "food_x": player.x + 1.85, "food_z": player.z}
+	var sample := {"entities": [player], "nests": [egg]}
+	var interact := preload("res://game/stage/interact.gd")
+	t.check(interact.items(sample)[0].in_reach, "starter can collect an egg just inside 1.86 m")
+	egg.food_x = player.x + 1.87
+	t.check(not interact.items(sample)[0].in_reach, "starter egg prompt keeps the 15 cm safety margin")
 	t.eq(world.state().loadout.known, 1 << 0, "starter knows bite only (CB_BITE=0)")
 	var setup_script := preload("res://game/stage/stage_setup.gd")
 	if not t.check(setup_script.new().has_method("apply_starter_parts"), "new game grants the jaws through legacy API"):
@@ -150,14 +156,14 @@ func _sites(t, data, entry: Dictionary, seed_n: int) -> void:
 	var nest: Vector2 = setup.find_nest(data)
 	var taken := []
 	for kind in ["grazer", "raider"]:
-		var found = setup.find_nest_site(data, nest, taken, probe)
+		var found = setup.loop_site(data, nest, "Grazer hollow" if kind == "grazer" else "Raider hollow", taken, probe)
 		if not t.check(found != null, "%s site exists seed %d" % [kind, seed_n]):
 			return
 		var p: Vector2 = found
 		var distance := nest.distance_to(p)
-		t.check(distance >= 60.0 - 0.01 and distance <= 90.0 + 0.01, "%s uses primary ring" % kind)
+		t.check(distance >= 60.0 - 0.01 and distance <= 90.0 + 0.01, "%s 60 to 90 m from the nest (A156)" % kind)
 		t.check(setup.hollow_depth(data, p) >= 1.5, "%s is a hollow" % kind)
-		t.check(setup.in_sight(data, nest, p, 2.5), "%s marker in view" % kind)
+		t.check(not setup.in_sight(data, nest, p, 2.5), "%s is found, not seen from the nest (A257)" % kind)
 		t.check(setup.line_dry(data, nest, p) and setup.shore_ok(data, p), "%s dry approach and shore" % kind)
 		t.check(probe.can_walk(nest.x, nest.y, p.x, p.y, 0.6), "%s C probe can walk" % kind)
 		if not taken.is_empty():
@@ -167,6 +173,30 @@ func _sites(t, data, entry: Dictionary, seed_n: int) -> void:
 		print("first_loop site seed=%d kind=%s nest=%s pos=%s d=%.2f depth=%.2f" % [seed_n, kind, nest, p, distance, setup.hollow_depth(data, p)])
 	_spawns(t, setup, data, probe, seed_n)
 
+
+# The prologue's opening on the real valley (alpha-candidate-4: the rules of review-rules on the land of valley-terrain).
+func _opening(t, data, nest: Vector2, state: Dictionary, seed_n: int) -> void:
+	var valley := preload("res://game/tests/test_first_loop_valley.gd")
+	var scout := Vector2.INF
+	var herd := {}
+	for n in state.nests:
+		if String(n.kind) == "grazer":
+			herd = n
+		elif String(n.kind) == "raider":
+			for id in n.members:
+				var p := Vector2(state.entities[int(id)].x, state.entities[int(id)].z)
+				if p.distance_to(nest) < scout.distance_to(nest):
+					scout = p
+	t.check(absf(scout.distance_to(nest) - 14.0) < 0.1, "A263.2 the thief is 14 m from the nest at the first step (%.1f) seed %d" % [scout.distance_to(nest), seed_n])
+	t.check(valley.sees(data, nest, 1.0, scout, 0.6), "R1 and the ridge does not hide it: the player at the nest sees it (%s) seed %d" % [scout, seed_n])
+	var line: Array = preload("res://game/island/nest_markers.gd").raid_trail(nest, Vector2(herd.x, herd.z), Vector2(state.nests.filter(func(n): return String(n.kind) == "raider")[0].x, state.nests.filter(func(n): return String(n.kind) == "raider")[0].z))
+	t.check(scout.distance_to(Geometry2D.get_closest_point_to_segment(scout, line[0], line[1])) < 0.3, "R1 and it stands on the trodden trail, out of the tall grass seed %d" % seed_n)
+	# the easy way in from the nest is the gap the stream runs through, then straight to the herd (docs/evidence/valley-terrain/plan.jpg)
+	var reed := Vector2(herd.food_x, herd.food_z)
+	var at := Vector2(herd.x, herd.z)
+	var gap := Vector2(-44, -6)
+	t.check(reed.distance_to(Geometry2D.get_closest_point_to_segment(reed, gap, at)) < 4.0, "R2 the reed lies on the way in along the stream (%s) seed %d" % [reed, seed_n])
+	t.check(valley.sees(data, gap, 1.0, reed, 1.0), "R2 and is seen from the gap seed %d" % seed_n)
 
 func _spawns(t, script, data, probe, seed_n: int) -> void:
 	if not t.check(script.has_method("add_first_loop"), "first-loop roster exists"):
@@ -178,6 +208,7 @@ func _spawns(t, script, data, probe, seed_n: int) -> void:
 	t.eq(configured.family.size(), 3, "A174 authored family positions")
 	t.eq(probe.reset(configured), 0, "FL7 family setup accepted")
 	var family_state: Dictionary = probe.state()
+	_opening(t, data, configured.nest, family_state, seed_n)
 	t.eq(family_state.pack.size(), 3, "AL-3 three occupied slots")
 	t.eq(family_state.entities.size(), configured.wild.size() + 4, "family appended after roster")
 	for member in family_state.pack:
@@ -206,7 +237,7 @@ func _spawns(t, script, data, probe, seed_n: int) -> void:
 	for w in configured.wild:
 		counts[w.species] = counts.get(w.species, 0) + 1
 	t.eq(counts.get(0, 0), 4, "four Rondo grazers")
-	t.eq(counts.get(1, 0), 4, "four Zanco at the unchanged band")
+	t.eq(counts.get(1, 0), 4, "four Zanco")
 	t.eq(counts.get(2, 0), 5, "five Espinodo raiders")
 	t.eq(counts.get(3, 0), 1, "Garfio remains entity one")
 	t.check(Vector2(configured.wild[0].home_x, configured.wild[0].home_z).distance_to(configured.nest) >= 150.0, "Garfio at least 150m out")
@@ -219,7 +250,7 @@ func _spawns(t, script, data, probe, seed_n: int) -> void:
 			hp.append(int(w.profile.hp))
 			radii.append(int(w.profile.radius_cm))
 	t.check(configured.wild.filter(func(w): return w.species == 2).all(func(w): return int(w.profile.charge) == 5), "FL3 raider lunge profile")
-	t.eq(radii, [42, 42, 60, 60, 84], "raider radius scales 0.7/1/1.4")
+	t.eq(radii, [42, 42, 48, 48, 67], "raider radius: scout .42 m, guard and leader at 80 % (A251 + owner 2026-12-22 option A)")
 	t.eq(hp, [45, 45, 81, 81, 90], "FL3 scout, guard and big HP (200-seed C population table)")
 	t.eq(probe.reset(configured), 0, "C accepts FL1 roster")
 	# FL2: the nests are in the C setup and in the state JSON
@@ -231,9 +262,11 @@ func _spawns(t, script, data, probe, seed_n: int) -> void:
 	t.check(st.has("nests") and st.nests.size() == 3, "FL2 state has the nests")
 	var grazers: Dictionary = st.nests[1]
 	t.eq(int(st.nests[2].food_id), 3300, "FL3 egg uses reserved slot zero")
-	t.check(int(st.nests[2].raid_t) >= 700 and int(st.nests[2].raid_t) <= 1000, "FL3 raid schedule is visible")
+	t.eq([int(st.nests[2].raid_kind), int(st.nests[2].eggs_held), int(st.parts.eggs)], [2, 1, 2], "A263.2: the scout is on its way home with one of the three eggs")
+	var near_scouts := range(st.entities.size()).filter(func(i): return i > 0 and int(st.nests[2].members.find(i)) >= 0 and absf(Vector2(float(st.entities[i].x) - float(st.nests[0].x), float(st.entities[i].z) - float(st.nests[0].z)).length() - 14.0) < 0.5)
+	t.eq(near_scouts.size(), 1, "A263.2: one scout is 14 m from the nest")
 	t.eq(int(grazers.get("food_id", -1)), 3301, "FL4 sap reed target reserved at 3300+k")
-	t.eq(int(grazers.get("food_left", -1)), 3, "FL4 three sap reeds")
+	t.eq(int(grazers.get("food_left", -1)), 1, "R2 one sap reed")
 	t.eq(bool(grazers.get("carried_reed", true)), false, "FL4 starts without a carried reed")
 	var food_pos := Vector2(float(grazers.get("food_x", 0)), float(grazers.get("food_z", 0)))
 	var reed_distance := food_pos.distance_to(Vector2(float(grazers.x), float(grazers.z)))
@@ -273,7 +306,7 @@ func _no_climate(t) -> void:
 
 func _fl5(t) -> void:
 	var q = preload("res://game/stage/quest.gd").new()
-	t.eq(q.steps().map(func(s): return s.id), ["egg_back", "friend", "recruit", "nest", "evolve"], "FL5 first-loop chain")
+	t.eq(q.steps().map(func(s): return s.id), ["egg_back", "friend", "recruit", "nest", "evolve", "giant"], "FL5 first-loop chain, then the giant (A257)")
 	var st := {"tick": 100, "entities": [{}, {"species": 0}, {"species": 0}], "pack": [], "nests": [{"kind": "raider", "state": "alive"}], "social_events": [{"type": 35, "move": 3}], "social": {"dna_total": 100}, "ancestry": {"count": 1}, "parts": {"discovered": [{"id": "pua", "owned": true}]}}
 	t.eq(q.update(st), ["egg_back"], "FL5 returned egg completes first step")
 	st.social_events = []
@@ -286,6 +319,12 @@ func _fl5(t) -> void:
 	t.eq(q.update(st), [], "FL5 owned spines alone are no evolution")
 	st.ancestry.count = 2
 	t.eq(q.update(st), ["evolve"], "FL5 evolution requires lifetime DNA and new generation")
+	t.eq(q.update(st), [], "the giant is not seen from nowhere")
+	st.entities[0] = {"x": 2.0, "z": -134.0}       # greybox_landmarks.gd OVERLOOK
+	st.active = 3
+	t.eq(q.update(st), [], "nor in a fight")
+	st.active = -1
+	t.eq(q.update(st), ["giant"], "the giant is seen from the overlook")
 	t.check(q.holds({"type": "evolved", "dna": 60}, st), "FL5 stage test reads lifetime DNA")
 	st.social.dna_total = 59
 	t.check(not q.holds({"type": "evolved", "dna": 60}, st), "GL-0 S2 needs all 60 lifetime DNA")
@@ -325,8 +364,8 @@ func _fl5(t) -> void:
 	t.check(bar.gift_pos().y > bar.bar_pos(0).y, "FL5 gift second row")
 	bar.call_event({"type": 36, "move": 4, "value": 36}, {"call_n": 3, "call_i": 0})
 	t.eq(bar.call_notes, [0, 1, 2], "FL5 decode leader call")
-	bar.call_event({"type": 36, "move": 5}, {})
-	t.eq(bar.call_results[0], -1, "FL5 failed note red")
+	bar.call_event({"type": 36, "move": 7, "value": 0}, {})
+	t.check(bar._missed == 0 and bar._missed_t > 0.0, "R3: the missed note goes red while the call is said again")
 	bar.set_items([{"id": "bite"}], &"attack")
 	t.eq(bar.bar_pos(0), Vector2(550, 580), "FL5 attack layout stays unchanged at 1280x720")
 	bar.free()

@@ -519,6 +519,7 @@ godot-creature-test:
 	nice -n 10 timeout 600 $(GODOT) --headless --path godot --import >/dev/null 2>&1 || true
 	nice -n 10 timeout 600 $(GODOT) --headless --path godot --script res://creature/tests/test_creature.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --path godot --script res://creature/tests/test_realism.gd
+	nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://creature/tests/test_species_mouth.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --path godot --script res://creature/tests/test_radial.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --path godot --script res://creature/tests/test_fit.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --path godot --script res://creature/tests/test_joint_fold.gd
@@ -822,6 +823,21 @@ godot-ui-diegetic-evidence: godot
 godot-social-test: godot
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" \
 	  $(GODOT) --rendering-driver opengl3 --max-fps 15 --resolution 1280x720 --path godot --script res://game/tests/social_flow.gd
+# "Social any creature at any time, or a message says why not" (docs/briefs/social-any.md): every species and state, on both valleys, headless,
+# in a user folder of its own.
+.PHONY: godot-social-any-test
+godot-social-any-test: godot
+	@for i in star greybox; do \
+	  XDG_DATA_HOME=$(abspath $(BUILD))/social-any-user XDG_CONFIG_HOME=$(abspath $(BUILD))/social-any-user nice -n 10 timeout 1200 \
+	    $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/social_any_test.gd -- island=$$i || exit 1; \
+	done
+.PHONY: godot-social-any-evidence
+godot-social-any-evidence: godot
+	@for i in star greybox; do \
+	  XDG_DATA_HOME=$(abspath $(BUILD))/social-any-user XDG_CONFIG_HOME=$(abspath $(BUILD))/social-any-user LIBGL_ALWAYS_SOFTWARE=1 \
+	    nice -n 10 timeout 1200 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --audio-driver Dummy --rendering-driver opengl3 --resolution 1280x720 \
+	    --path godot --script res://game/tests/social_any_shots.gd -- island=$$i shots=$(CURDIR)/docs/evidence/social-any || exit 1; \
+	done
 # Ten simulated minutes on the real island through the real input path (software GL under xvfb); a strip of JPG frames
 # goes to docs/evidence/godot/soak/. Wall time is 15-25 minutes on a loaded machine. Script errors fail the target.
 .PHONY: godot-soak
@@ -1061,11 +1077,14 @@ first-quest-test: $(BUILD)/first_quest_test
 # First quest: the whole chain played by a bot through the real verbs (kill, befriend, dig, wings, fire gland, flamethrower)
 .PHONY: godot-first-quest-e2e godot-first-quest-evidence
 # Runs the chain twice from the same seed and compares the final tick and world hash: the bot and the world are deterministic.
+# The replay starts from scenarios/creature/after_first_loop: whoever re-saves that scenario re-records this line in the same commit.
+FIRST_QUEST_GOLDEN := tick=4015 hash=013f320e700c9997
 godot-first-quest-e2e: godot
 	nice -n 10 timeout 1500 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_quest_e2e.gd -- $(E2E_ARGS) | tee $(BUILD)/e2e_run1.txt
 	nice -n 10 timeout 1500 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_quest_e2e.gd -- $(E2E_ARGS) > $(BUILD)/e2e_run2.txt
 	@grep "^e2e final" $(BUILD)/e2e_run1.txt > $(BUILD)/e2e_final1.txt; grep "^e2e final" $(BUILD)/e2e_run2.txt > $(BUILD)/e2e_final2.txt; \
 	  test -s $(BUILD)/e2e_final1.txt && diff $(BUILD)/e2e_final1.txt $(BUILD)/e2e_final2.txt && echo "replay: the second run ends at the same tick and world hash"
+	@test -n "$(E2E_ARGS)" || grep -q "^e2e final $(FIRST_QUEST_GOLDEN) " $(BUILD)/e2e_final1.txt || { echo "FAIL first-quest golden: expected $(FIRST_QUEST_GOLDEN), got:"; cat $(BUILD)/e2e_final1.txt; exit 1; }
 godot-first-quest-evidence: godot
 	@mkdir -p docs/evidence/godot/first-quest
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --rendering-driver opengl3 --fixed-fps 60 --resolution 1280x720 --path godot \
@@ -1130,6 +1149,70 @@ godot-first-loop-e2e: godot
 	  LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 1500 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_loop_e2e.gd -- seed=$$seed order=$$order $(E2E_ARGS) || failed=1; \
 	done; done; test $$failed -eq 0
 
+# A263.2: the opening is a chase: three kinds of player on three valleys, how often each catches the thief and after how long.
+.PHONY: godot-opening-chase-test
+godot-opening-chase-test: godot
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/opening_chase_test.gd -- runs=60
+
+# A263.1: the thief as it is drawn: head against egg, the egg in both tusks, clicks on the body, bites, its size when hit (a virtual screen, software GL).
+.PHONY: godot-thief-look-test
+godot-thief-look-test: godot
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/thief_look_test.gd -- seed=1 stills=$(abspath $(BUILD))/thief
+
+.PHONY: godot-first-control-test
+godot-first-control-test: godot
+	@failed=0; for seed in 1 7 42; do \
+	  LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_control_test.gd -- seed=$$seed stills=$(abspath $(BUILD))/first-control || failed=1; \
+	done; exit $$failed
+
+# goals-obvious: a bot that only does what the task card says plays the prologue to the end card; card, marks, done beats and reminder are checked on the way.
+# review-feel: the first fight's framing and picking (F1)
+.PHONY: godot-fight-frame-test
+godot-fight-frame-test: godot
+	@failed=0; for seed in 1 7 42; do \
+	  nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/fight_frame_test.gd -- seed=$$seed || failed=1; \
+	done; test $$failed -eq 0
+
+# hostile review 2: the reviewer's steps at the reed and the mound, with the mouse
+.PHONY: godot-review2-test
+godot-review2-test: godot
+	@failed=0; for seed in 1 7 42; do \
+	  nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/review2_test.gd -- seed=$$seed || failed=1; \
+	done; test $$failed -eq 0
+
+# soak 4: saved while the herd leader calls, loaded: the keys answer at once
+.PHONY: godot-song-load-test
+godot-song-load-test: godot
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/song_load_test.gd -- seed=2 order=friend_first
+
+# soak 4: explore the valley on foot from the nest; no place holds the player, nobody gets past the giant (about 2.5 min a seed)
+.PHONY: godot-trap-sweep
+godot-trap-sweep: godot
+	@failed=0; for seed in 1 7 42; do \
+	  nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/trap_sweep.gd -- seed=$$seed || failed=1; \
+	done; test $$failed -eq 0
+
+# review-feel F2-F7 on one whole prologue
+.PHONY: godot-review-feel-test
+godot-review-feel-test: godot
+	nice -n 10 timeout 1500 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/review_feel_test.gd -- seed=1
+
+.PHONY: godot-goals-test
+godot-goals-test: godot
+	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 60 $(GODOT) --headless --audio-driver Dummy --path godot --check-only --script res://game/tests/goals_test.gd
+	@failed=0; for run in "seed=1 order=friend_first" "seed=1 order=nest_first" "seed=7 order=friend_first" "seed=7 order=nest_first" "seed=42 order=friend_first" "seed=42 order=nest_first" "seed=1 order=friend_first meet" "seed=1 order=nest_first meet" "seed=7 order=friend_first meet" "seed=7 order=nest_first meet" "seed=42 order=friend_first meet" "seed=42 order=nest_first meet" "seed=1 order=friend_first lose" "seed=7 order=friend_first lose"; do \
+	  nice -n 10 timeout 1500 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/goals_test.gd -- $$run || failed=1; \
+	done; test $$failed -eq 0
+
+# The guided first steps (docs/briefs/first-steps.md): a bot that does only what the strip asks, a player who does nothing, skip, replay, save/load.
+# The steps' game runs at 1x while a line is up, so the follow run takes one to two minutes.
+.PHONY: godot-first-steps-test
+godot-first-steps-test: godot
+	@failed=0; for run in "seed=1 mode=idle" "seed=1 mode=skip" "seed=1 mode=save" "seed=1 mode=follow" "seed=7 mode=follow" "seed=42 mode=follow"; do \
+	  XDG_DATA_HOME=$(abspath $(BUILD))/first-steps-user XDG_CONFIG_HOME=$(abspath $(BUILD))/first-steps-user nice -n 10 timeout 1500 \
+	    $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_steps_test.gd -- $$run || failed=1; \
+	done; test $$failed -eq 0
+
 # FL6a: sim-grid closure (open and sealed slot), marks, sight and starter routes.
 .PHONY: godot-first-loop-valley-check
 godot-first-loop-valley-check: godot
@@ -1137,12 +1220,44 @@ godot-first-loop-valley-check: godot
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 180 $(GODOT) --headless --rendering-driver opengl3 --audio-driver Dummy --path godot --script res://game/tests/run_m0_tests.gd -- only=test_first_loop
 	/usr/bin/python3 tools/island/label-greybox-maps.py
 
+# valley-look: the player's creature and the ground round it are readable at 11, 17, 19 and 01 h on both light paths (docs/briefs/valley-look.md), measured on stills.
+.PHONY: godot-valley-look-check
+godot-valley-look-check: godot
+	@failed=0; for lit in 0 1; do \
+	  CPORE_LIT=$$lit XDG_DATA_HOME=$(abspath $(BUILD))/valley-look-user LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 1700 xvfb-run -a -s "-screen 0 960x540x24" \
+	    $(GODOT) --rendering-driver opengl3 --audio-driver Dummy --resolution 960x540 --path godot --script res://game/tests/valley_look_shots.gd -- \
+	    out=$(abspath $(BUILD))/valley-look-$$lit check=1 only=nest,stream,herd,mound,ridge hours=11,17,19,1 || failed=1; \
+	done; test $$failed -eq 0
+
 # faceoff-2 (tracker test FO1): the face-off rules of the C fight, with the old-rules table next to the new one
 .PHONY: faceoff-test
 $(BUILD)/faceoff_test: tests/test_faceoff.c apps/combat_bots.h $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) -Iapps $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 faceoff-test: $(BUILD)/faceoff_test
 	nice -n 10 ./$(BUILD)/faceoff_test
+# RULE-1: every bot closes the distance its attack needs, from every start distance (tests/test_bot_reach.c)
+.PHONY: bot-reach-test
+$(BUILD)/bot_reach_test: tests/test_bot_reach.c apps/combat_bots.h $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) -Iapps $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+bot-reach-test: $(BUILD)/bot_reach_test
+	nice -n 10 ./$(BUILD)/bot_reach_test
+test: bot-reach-test
+
+# A257: the giant of the pass: harmless, solid, and nobody gets past it
+.PHONY: giant-test
+$(BUILD)/giant_test: tests/test_giant.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+giant-test: $(BUILD)/giant_test
+	nice -n 10 ./$(BUILD)/giant_test
+test: giant-test
+
+# review-rules: the prologue rules changed after the hostile playability review, and the review's own reproductions with a bound on each
+.PHONY: review-rules-test
+$(BUILD)/review_rules_test: tests/test_review_rules.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+review-rules-test: $(BUILD)/review_rules_test
+	nice -n 10 ./$(BUILD)/review_rules_test
+test: review-rules-test
 
 # AL-5: owner RTX run (default 10 seconds per spot + 2 seconds settling).
 # Agent smoke: LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a make bench BENCH_SECONDS=0.5 BENCH_WARMUP=0.2 BENCH_GODOT_ARGS='--rendering-driver opengl3 --resolution 640x360'
@@ -1239,6 +1354,11 @@ godot-save-fixes-test: godot
 	mkdir -p $(BUILD)/xdg $(BUILD)/xdgc
 	XDG_DATA_HOME=$(CURDIR)/$(BUILD)/xdg XDG_CONFIG_HOME=$(CURDIR)/$(BUILD)/xdgc nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/save_fixes_test.gd
 
+.PHONY: godot-stale-creature-test
+godot-stale-creature-test: godot
+	mkdir -p $(BUILD)/xdg $(BUILD)/xdgc
+	XDG_DATA_HOME=$(CURDIR)/$(BUILD)/xdg XDG_CONFIG_HOME=$(CURDIR)/$(BUILD)/xdgc nice -n 10 timeout 120 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/stale_creature_test.gd
+
 .PHONY: proof
 proof: $(BUILD)/prologue_tie $(BUILD)/editor_tie
 	nice -n 10 python3 tools/proof/proof_run.py $(BUILD)/prologue_tie $(BUILD)/editor_tie
@@ -1252,6 +1372,16 @@ eval-clumsy:
 .PHONY: eval-notes
 eval-notes:
 	nice -n 10 python3 tools/eval/eval_notes.py "$(NOTES)"
+
+# Look validator (teeth first; ears and eyes add tools/eval/looks/<family>.json). Software GL, silent, niced. TAG names the result file in build/eval-looks/.
+.PHONY: eval-teeth
+eval-teeth:
+	nice -n 10 python3 tools/eval/eval_looks.py --family teeth --tag $(or $(TAG),now) $(EVAL_ARGS)
+	nice -n 10 python3 tools/eval/eval_jaw.py --tag $(or $(TAG),now) --allow-fail $(JAW_ARGS)   # jaw rules are reported here; `make eval-jaw` exits 1 on a failing rule
+
+.PHONY: eval-jaw
+eval-jaw:
+	nice -n 10 python3 tools/eval/eval_jaw.py --tag $(or $(TAG),now) $(JAW_ARGS)
 
 .PHONY: eval-dna
 eval-dna:
@@ -1287,3 +1417,18 @@ water-test:
 godot-look-tuner-test: godot
 	nice -n 10 timeout 60 $(GODOT) --headless --path godot --check-only --script res://devtools/look_tuner/look_tuner.gd
 	nice -n 10 timeout 1800 $(GODOT) --headless --audio-driver Dummy --path godot --script res://devtools/look_tuner/tests/look_tuner_test.gd
+
+# The owner's play notes of 2026-12-24 (docs/briefs/play-notes-1224-result.md): the mound, the mouth, a friend at home, the whole first quest played as they did.
+.PHONY: godot-play-notes-test godot-props-ground-test
+godot-play-notes-test: godot
+	@failed=0; for run in "seed=1 play=mound" "seed=1 play=mouth" "seed=1 play=suri" "seed=1 play=owner" "seed=7 play=owner" "seed=42 play=owner"; do \
+	  XDG_DATA_HOME=$(abspath $(BUILD))/play-notes-user XDG_CONFIG_HOME=$(abspath $(BUILD))/play-notes-user nice -n 10 timeout 2400 \
+	    $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/play_notes_test.gd -- $$run || failed=1; \
+	done; test $$failed -eq 0
+
+# Nothing floats and nothing is buried: every plant, rock and prop of the island, where it is drawn.
+godot-props-ground-test: godot
+	@failed=0; for s in 1 7 42; do \
+	  XDG_DATA_HOME=$(abspath $(BUILD))/props-ground-user XDG_CONFIG_HOME=$(abspath $(BUILD))/props-ground-user nice -n 10 timeout 900 \
+	    $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/props_ground_test.gd -- seed=$$s || failed=1; \
+	done; test $$failed -eq 0

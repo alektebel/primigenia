@@ -37,8 +37,8 @@
 				"es": "Haz un amigo"
 			},
 			"hint": {
-				"en": "Resolve the scout raid, walk quietly to the grazers, share two sap reeds with the herd and echo their call. Send a sibling home to free a slot.",
-				"es": "Resuelve el asalto, acércate despacio, comparte dos cañas con la manada y repite su llamada. Envía un hermano a casa para dejar sitio."
+				"en": "Resolve the scout raid, walk quietly to the grazers, share a sap reed with the herd and echo its call.",
+				"es": "Resuelve el asalto, acércate despacio, comparte una caña con la manada y repite su llamada."
 			},
 			"done": {
 				"en": "Make a friend ✓",
@@ -49,9 +49,7 @@
 				"species": 0,
 				"count": 1
 			},
-			"requires": [
-				"egg_back"
-			],
+			"requires": [],
 			"marker": "grazer",
 			"reward": {
 				"dna": 10
@@ -64,8 +62,8 @@
 				"es": "Un segundo herbívoro"
 			},
 			"hint": {
-				"en": "Share the remaining sap reed and echo the four-note call. Send another sibling home, then U to recruit: bring two grazers together.",
-				"es": "Comparte la caña restante y repite la llamada de cuatro notas. Envía otro hermano a casa y usa U para reclutar: reúne dos herbívoros."
+				"en": "A second grazer comes to you: echo its call. Send a sibling home, then U to recruit: bring two grazers together.",
+				"es": "Un segundo herbívoro se te acerca: repite su llamada. Envía un hermano a casa y usa U para reclutar: reúne dos herbívoros."
 			},
 			"done": {
 				"en": "A second grazer ✓",
@@ -91,8 +89,8 @@
 				"es": "Destruye el nido saqueador"
 			},
 			"hint": {
-				"en": "Attack the raider mound with your pack. You can do this before befriending the grazers.",
-				"es": "Ataca el montículo con tu manada. Puedes hacerlo antes de trabar amistad."
+				"en": "Attack the raider mound with your pack.",
+				"es": "Ataca el montículo con tu manada."
 			},
 			"done": {
 				"en": "Break the raider nest ✓",
@@ -144,6 +142,28 @@
 			"reward": {
 				"dna": 25
 			}
+		},
+		{
+			"id": "giant",
+			"title": {
+				"en": "Go to the pass",
+				"es": "Ve al paso"
+			},
+			"hint": {
+				"en": "Something stands in the only way out.",
+				"es": "Algo tapa la única salida."
+			},
+			"done": {
+				"en": "Go to the pass ✓",
+				"es": "Ve al paso ✓"
+			},
+			"cond": {
+				"type": "giant_seen"
+			},
+			"requires": [
+				"evolve"
+			],
+			"marker": "overlook"
 		}
 	]
 }

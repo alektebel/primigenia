@@ -184,7 +184,7 @@ def after_done(s, refuse, guard, bugs):
     if cls == FREE:
         return HATCH                      # applied (rc 0): the world reloads the body and plays the hatch
     if cls == OK:
-        return ("none", "evolve", cls, sel, bits, bud, inv)
+        return HATCH                      # review-feel F3: Done says the price and evolves at once
     if cls == GAP or cls == COST:
         return ("none", "refuse", cls, sel, bits, bud, inv)
     return s

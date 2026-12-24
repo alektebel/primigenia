@@ -100,7 +100,7 @@ def done(cls, bug):
         return ("panel_done", cls, "evolve-refused" if bug == "done-offers-refused-evolve" else "refuse")
     if cls == COST:
         return ("panel_done", cls, "refuse")
-    return ("panel_done", cls, "evolve")
+    return EXIT                          # review-feel F3: the button reads "Evolucionar · N ADN" and Done evolves at once
 
 
 def cancel(cls):
@@ -170,7 +170,7 @@ def screen_table():
             t = dict(ui_successors(("edit", cls), None))[inp]
             rows.append({"cls": cls, "panel": "", "input": inp, "result": label(t)})
         for panel in (("panel_cancel", cls), ("panel_done", cls, "evolve" if cls == OK else "refuse")):
-            if panel[0] == "panel_done" and cls in (NONE, FREE):
+            if panel[0] == "panel_done" and cls in (NONE, FREE, OK):
                 continue
             if panel[0] == "panel_cancel" and cls == NONE:
                 continue

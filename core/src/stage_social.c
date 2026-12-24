@@ -278,7 +278,7 @@ static void award(CpStageWorld *w,int amount,int source,int target){
 static int opening_tier(const CpStageWorld *w,int i){
     if(cp_stage_raider_nest(w,i)<0)return 1;
     int r=w->wild[i].profile.radius_cm;
-    return r==84?3:r==60?2:1;
+    return r==67?3:r==48?2:1;   /* guard 48, leader 67 cm (cp_stage_raider_profile) */
 }
 static int encounter_reward(const CpStageWorld *w,int i,int legacy,int base){
     return w->setup.n_family&&w->nests.n>=3?base*opening_tier(w,i):legacy;
@@ -309,6 +309,12 @@ static void resolve_species(CpStageWorld *w,int sp,int how,int target){
     push(w,CP_STAGE_EV_SPECIES_RESOLVED,target,sp,(float)how,0,0);
     if(!(w->setup.n_family&&w->nests.n>=3&&how==CP_RES_ALLY))award(w,20,how==CP_RES_ALLY?CP_DNA_ALLY:CP_DNA_DOMINATE,target);
 }
+/* Has this lineage ever made a friend? The deeds outlive a dead friend and a new body; the bodies say it where the ledger is off. */
+static int befriended_before(const CpStageWorld *w){
+    if(w->ledger.enabled&&w->ledger.deeds[CP_DEED_BEFRIENDS])return 1;
+    for(int i=0;i<w->setup.n;i++)if(!cp_stage_family(w,i)&&w->social.c[i].ever_bonded)return 1;
+    return 0;
+}
 static void check_bond(CpStageWorld *w,int i,int nest_beat){
     CpStageSocial *s=&w->social;
     CpStageSocialCreature *c=&s->c[i];
@@ -316,6 +322,7 @@ static void check_bond(CpStageWorld *w,int i,int nest_beat){
     if(c->bonded||c->trust<CP_SOC_BOND_TRUST)return;
     if(cp_stage_family(w,i)){c->bonded=c->ever_bonded=1;cp_stage_pack_add(w,i);return;}
     if(!nest_beat&&cp_stage_grazer_nest(w,i)>=0)return;
+    const int first=w->setup.n_family&&w->nests.n>=3&&!befriended_before(w);   /* only in the prologue */
     c->bonded=1;
     s->latched[sp]++;
     push(w,CP_STAGE_EV_BOND_MADE,i+1,sp,(float)c->trust,0,0);
@@ -325,7 +332,8 @@ static void check_bond(CpStageWorld *w,int i,int nest_beat){
         award(w,encounter_reward(w,i,8,6),CP_DNA_BOND,i+1);
         deed(w,CP_DEED_BEFRIENDS,i+1);
     }
-    if(!w->song.used)cp_stage_pack_add(w,i);
+    if(first)cp_stage_first_friend(w,i);
+    else if(!w->song.used)cp_stage_pack_add(w,i);
     if(s->resolution[sp]==CP_RES_OPEN&&s->latched[sp]>=ALLY_NEED)resolve_species(w,sp,CP_RES_ALLY,i+1);
 }
 static void add_trust(CpStageWorld *w,int i,int delta){
@@ -475,7 +483,7 @@ void cp_stage_social_on_kill(CpStageWorld *w,int index){
     if(cp_stage_family(w,index))return;
     const int sp=species_of(w,index);
     s->kills[sp]++;
-    award(w,encounter_reward(w,index,6,12),CP_DNA_KILL,index+1);
+    if(!(w->parts.kill_paid[index]&&cp_stage_grazer_nest(w,index)>=0))award(w,encounter_reward(w,index,6,12),CP_DNA_KILL,index+1);   /* R4: the herd fills up again in seconds, so each of its places pays once */
     s->items[CP_ITEM_MEAT]++;     /* a meat chunk from the carcass (gifts need a source until pick/eat exist) */
     if(s->resolution[sp]==CP_RES_OPEN&&s->kills[sp]>=HUNT_NEED)resolve_species(w,sp,CP_RES_HUNTED,index+1);
 }

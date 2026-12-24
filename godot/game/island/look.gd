@@ -17,9 +17,13 @@ const CREATURE_SUN_COLOR := Color(1.0, 0.812, 0.604)   # #ffcf9a, sRGB bytes of 
 const CREATURE_SUN_ENERGY := 4.4
 const CREATURE_AMBIENT_COLOR := Color(0.62, 0.75, 0.92)
 const CREATURE_AMBIENT_ENERGY := 1.5
-# Engine-lit (Forward+ high tier, I1) scale of the same lights: the lab's values (forest-real fr_env.gd). Starting values, retuned by the owner on the RTX.
-const HQ_SUN_ENERGY := 1.0
-const HQ_EXPOSURE := 0.85
+# Engine-lit (Forward+, I1): the same light as above, so trees, creatures, nests and ground agree (valley-look). It was the lab's sun 1.0 and exposure 0.85 with
+# AgX: painted trees, which measure the sun against 4.4, drew at 23 % and the sky's fill washed the ground out.
+const HQ_SUN_ENERGY := CREATURE_SUN_ENERGY
+const HQ_EXPOSURE := 0.926
+# The ground's share of that light (shaders/look.gdshaderinc LIT_K: a test compares).
+const LIT_K := 0.33
+const LIT_NIGHT_FILL := 0.44
 const GRASS := Vector3(1.03, 0.96, 0.86)
 const SH_K := 0.42                               # 1 - 0.58 * 1
 const AIR_DENSITY := 0.00052

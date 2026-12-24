@@ -83,12 +83,13 @@ func setup(o: Dictionary) -> void:
 			_tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_tick.draw.connect(_draw_tick)
 			holder.add_child(_tick)
-		"enum", "skull":
+		"enum", "skull", "nose":
 			_opt = OptionButton.new()
 			for it in o.items:
 				_opt.add_item(str(it))
 			_opt.focus_mode = Control.FOCUS_NONE
-			_opt.item_selected.connect(func(i): edited.emit(i if kind == "enum" else ("" if i == 0 else "dog")); released.emit())
+			var items: Array = o.items
+			_opt.item_selected.connect(func(i): edited.emit(i if kind == "enum" else (str(items[i]) if kind == "nose" else ("" if i == 0 else "dog"))); released.emit())
 			add_child(_opt)
 		"col":
 			var hb := HBoxContainer.new()
@@ -128,6 +129,11 @@ func set_value(v) -> void:
 			_val.text = ""
 		"skull":
 			_opt.select(0 if str(v) == "" else 1)
+			_val.text = ""
+		"nose":
+			for i in _opt.item_count:
+				if _opt.get_item_text(i) == str(v):
+					_opt.select(i)
 			_val.text = ""
 		"col":
 			if str(v) == "":

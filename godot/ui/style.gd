@@ -172,7 +172,20 @@ static func arc_styled(c: CanvasItem, centre: Vector2, radius: float, a0: float,
 		_:
 			arc(c, centre, radius, a0, a1, color, width)
 
+## null, or the list every drawn string is written to: the word count of the screen (game/tests/text_census.gd).
+static var census: Variant = null
+
+static func _count(c: CanvasItem, pos: Vector2, s: String, color: Color) -> void:
+	if census != null and s.strip_edges() != "":
+		census.append([c, pos, s, color.a])
+
+## CanvasItem.draw_string, counted.
+static func put(c: CanvasItem, font: Font, pos: Vector2, s: String, align: HorizontalAlignment, width: float, size: int, color: Color) -> void:
+	_count(c, pos, s, color)
+	c.draw_string(font, pos, s, align, width, size, color)
+
 static func text(c: CanvasItem, font: Font, pos: Vector2, s: String, size: float, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
+	_count(c, pos, s, color)
 	var sz := int(round(size))
 	c.draw_string_outline(font, pos, s, align, width, sz, int(u(4.0)), Color(Palette.INK, 0.55 * color.a))
 	c.draw_string(font, pos, s, align, width, sz, color)

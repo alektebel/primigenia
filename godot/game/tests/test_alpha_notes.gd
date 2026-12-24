@@ -54,11 +54,11 @@ func run(t) -> void:
 	hidden.free()
 
 	# --- 154137: the raid is told in big lines ---------------------------------------------------------------------------------------------------------------
-	t.eq(EggTask.raid_cue(0), ["raid_start", true], "the scout starting for the nest is a big line")
+	t.eq(EggTask.raid_cue(0), [], "the scout setting out has no line of its own: it is in sight at the hatch and the card says it (review-rules R1)")
 	t.eq(EggTask.raid_cue(1), ["raid_taken", true], "the scout taking the egg is a big line")
 	t.eq(EggTask.raid_cue(2)[1], false, "the dropped egg is a small line")
 	t.eq(EggTask.raid_cue(9), [], "an unknown move says nothing")
-	for m in 5:
+	for m in range(1, 5):
 		var key: String = EggTask.raid_cue(m)[0]
 		t.check(Strings.has(key) and String(Strings.TABLE[key][0]) != "" and String(Strings.TABLE[key][1]) != "", "raid line %s in English and Spanish" % key)
 

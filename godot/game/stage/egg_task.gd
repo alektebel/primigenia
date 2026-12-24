@@ -63,11 +63,9 @@ static func _item(p: Dictionary, kind: String, id: int, x: float, z: float, reac
 
 
 ## ALPHA-6 (note 154137 "should come to take my egg first, then I go for it"): what the player is told when the raid moves on, as [string key, big]. `big` lines go through
-## the moment queue (large italic, with a glyph) so they are seen even with the camera elsewhere; a whisper is one small line for 3.5 s at the bottom. Move: 0 the scout
-## starts for the nest, 1 it took the egg, 2 it dropped it, 3 the egg is back, 4 the raiders chase the grazers (EV 35, stage_nest.c).
+## the moment queue (large italic, with a glyph) so they are seen even with the camera elsewhere; a whisper is one small line for 3.5 s at the bottom. Move: 1 it took the egg, 2 it dropped it, 3 the egg is back, 4 the raiders chase the grazers (EV 35, stage_nest.c).
 static func raid_cue(move: int) -> Array:
 	match move:
-		0: return ["raid_start", true]
 		1: return ["raid_taken", true]
 		2: return ["raid_dropped", false]
 		3: return ["raid_returned", false]

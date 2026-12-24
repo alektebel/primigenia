@@ -152,7 +152,7 @@ func _region(r):
 
 
 func _validate(g, types: Dictionary):
-	if not _keys(g, ["schema", "name", "nodes", "parts", "skin", "regions", "migration", "plan"], "document"):
+	if not _keys(g, ["schema", "name", "species", "nodes", "parts", "skin", "regions", "migration", "plan"], "document"):
 		return null
 	if g.get("schema") != SCHEMA:
 		_fail("schema")
@@ -160,6 +160,10 @@ func _validate(g, types: Dictionary):
 	var name = g.get("name")
 	if typeof(name) != TYPE_STRING or name.length() > 80 or _regex("[<>\\x{00}-\\x{1f}]").search(name) != null:
 		_fail("name")
+		return null
+	var sp = g.get("species", "")    # optional: the species a renamed creature belongs to (look only, craneo.gd `species`)
+	if typeof(sp) != TYPE_STRING or sp.length() > 80 or _regex("[<>\\x{00}-\\x{1f}]").search(sp) != null:
+		_fail("species")
 		return null
 	var nodes = g.get("nodes")
 	if typeof(nodes) != TYPE_ARRAY or nodes.size() < 4 or nodes.size() > 32:
@@ -188,7 +192,7 @@ func _validate(g, types: Dictionary):
 			return null
 		if not (_number(p.get("t"), 0, 1, "parts.t") and _number(p.get("ang"), -PI, PI, "parts.ang")):
 			return null
-		for spec in [["size", .1, 4], ["len", .1, 5], ["curve", -1.5, 1.5], ["w", .05, .8], ["rot", -PI, PI], ["tilt", -1.5, 1.5]]:
+		for spec in [["size", .1, 4], ["len", .1, 5], ["curve", -1.5, 1.5], ["w", .04, .8], ["rot", -PI, PI], ["tilt", -1.5, 1.5]]:
 			if p.has(spec[0]) and not _number(p[spec[0]], spec[1], spec[2], "parts." + spec[0]):
 				return null
 		if p.has("act") and not (p["act"] in ["muscle", "tendon", "spring", "hydrostat", "hydraulic", "peristaltic", "tubefeet", "cilia"]):
@@ -205,7 +209,7 @@ func _validate(g, types: Dictionary):
 			_fail("parts.pupil")
 			return null
 		if p["type"] in LEG_TYPES:
-			if not _number(p.get("w"), .05, .8, "parts.w"):
+			if not _number(p.get("w"), .04, .8, "parts.w"):
 				return null
 			for k in ["k", "f"]:
 				var arr = p.get(k)

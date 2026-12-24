@@ -4,7 +4,7 @@ extends RefCounted
 # it is the exact surface of the LOD0 mesh (same triangle diagonal). Only the shading normal is smoothed (smooth_normal).
 
 # Bump when the derived maps (surface and relief RGBA8, chunk bounds) change; part of the cache key.
-const RENDER_PREP_VERSION := 5
+const RENDER_PREP_VERSION := 6
 const CHUNK_CELLS := 64
 # Visual heightfield (terrain v5): VISUAL_FACTOR times finer than the sim grid, rendered by the terrain and used for feet, grass and the camera.
 const VISUAL_FACTOR := 4

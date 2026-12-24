@@ -197,9 +197,13 @@ void cp_stage_parts_win(CpStageWorld *w){
   if(equipped&&p->wins[id]<UINT32_MAX){p->wins[id]++;p->used=1;}
  }
 }
+/* R5 (review-rules): while the raiders' mound of the prologue stands, a death costs an egg but not the next try: the new body is an adult at full health, and the last egg is
+ * never spent, so nobody loses the lineage while learning to fight (it was a hatchling at 60 % health for two minutes, and the third death ended the game). */
 void cp_stage_parts_death(CpStageWorld *w){
- CpStageParts *p=&w->parts;p->used=1;if(p->eggs>0)p->eggs--;
+ CpStageParts *p=&w->parts;const int opening=cp_stage_opening(w);
+ p->used=1;if(p->eggs>opening)p->eggs--;
  if(!p->eggs){p->lost=1;w->respawn_ticks=0;w->player.hp=0;return;}
+ if(opening&&p->eggs){w->respawn_ticks=20;return;}
  if(!p->hatchling)p->adult_hp=w->player.profile.hp;
  p->hatchling=1200;w->player.profile.hp=p->adult_hp*3.f/5.f;w->respawn_ticks=20;
 }
