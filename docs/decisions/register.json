@@ -17633,5 +17633,104 @@
     }
    }
   ]
+ },
+ {
+  "id": "A263",
+  "date": "2026-12-24",
+  "title": "Storyboard answers: Espinodo thief, chase opening, first friend joins at once; start at 10:00; siblings reshape on evolving",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A263.1",
+    "text": "The egg thief is an Espinodo in the cinematic, in play and at the mound; it is drawn bigger in play so the egg is not bigger than its head.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A263.2",
+    "text": "The opening ends with the egg already stolen and the thief still in sight; the player chases it.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A263.3",
+    "text": "The first friend joins at once, the first time only; if the pack is full a sibling goes home by itself.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A263.4",
+    "text": "No reminder shot of the pass after evolving; the giant's call is tried first.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A263.5",
+    "text": "The game starts at 10:00.",
+    "area": "world",
+    "kind": "number",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A263.6",
+    "text": "Siblings take a new body shape only when the player evolves.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
