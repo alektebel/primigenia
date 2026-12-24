@@ -14,14 +14,15 @@ Each agent commits as it goes. Start a fresh Opus agent per row, give it the wor
 | Creator combined | `creator-int`, `integration/creator` = `fix/creator-solid` + `ui/creator-live-drag` + `ui/creator-hand-camera` + `ui/creator-fade-reward` | `docs/briefs/creator-int.md`; result `docs/briefs/creator-int-result.md` | **Finished at 7beaa8bb, not merged.** All four branches in; Fauces tile, dev tools, tail spike, red balls, memory leak, A263.6 done; golden there 4015 `23e7fafb30158c3a`. Not rerun after the last changes: `make proof`, first-steps, studio tests, creator score, goals; bot seeds 28 to 30; full `eval-collide`. At the merge with `fix/play-notes-1224`: its `mouth_guard.gd` leaks 0.217 MB per opening (cure: `weakref(model)` in its lambda). Five small removals wait on the owner (page `creator-int/build/parts-review/creador/index.html`) |
 | Cinematics | `cinematics`, `ui/cinematics` | `docs/briefs/cinematics.md` rounds 5 (storyboards, approved) and 6 | Rendering one shot at a time, 35 to 50 s a frame under load (opening: shot 1 of 9 done at 21:30; first friend, egg clip, hints queued; about 15 h at this pace). Closing image drafted: A (the camera rises over the pass to the island, 7.4 s) is the agent's pick, B and C exist; the owner has seen none. Hook `cine.play("beyond")` untested. No tests run this round. Its page `index-2.html` is not ready to show |
 | Save and resume | `save-resume`, `fix/save-resume` (from candidate 5 at 4b379ce4) | `docs/briefs/save-resume.md` | Started |
-| Start screen galaxy | `start-galaxy`, `art/start-galaxy` (same base) | `docs/briefs/start-galaxy.md` | Started; three variants for the owner to pick |
+| Start screen galaxy | `start-galaxy`, `art/start-galaxy` (same base) | `docs/briefs/start-galaxy.md`; result `start-galaxy-result.md` | **Finished at 707ef222, not merged.** Three variants behind `CPORE_GALAXY=a|b|c` (default: today's screen); the agent and Claude prefer c, the owner chooses [D-50]. Its own tests pass (19 + 47 + 20); full suites not run; frame time not measurable under load; on the light tier the galaxy redraws every frame |
 | Pause screen, name and icon, laptop speed | `shell`, `ui/alpha-shell` (same base) | `docs/briefs/alpha-shell.md` | Started |
+| Sound for the owner's ear (A266.2) | `sound-ear`, `audio/sound-ear` (from candidate 5 at d3a59f64) | `docs/briefs/sound-ear.md` | Started 22:40 (Opus), tracker AL-15: one page with a clip per moment of the alpha and three candidates for the bite, the herd's song and the giant's call; changes nothing in the game |
 | Creator body-shape limits (A261) | `creator-limits`, `fix/creator-shape-limits` (from `integration/creator` 7beaa8bb) | `docs/briefs/creator-shape-limits.md` | Started 22:10 (Opus), tracker AL-21: first reruns the creator suites the last agent could not; then shape as looks only in the core, handles that stop inside the survey's box, a leg-length control, parts that keep their spot. No snapshot or stage-version change allowed |
 
 **Queued, no agent yet** (launch as slots free, in this order):
 1. Combat pass on `integration/alpha-candidate-5` after the opening rules report: A265.1 (first fight teaches the dodge), A265.2 (mound as a pack fight), A265.4 (a fight after evolving where the spines are felt; no end card during a fight), A266.3 (fight camera), A266.4 (friends back after death). The opening-rules result note has a section "for the combat pass".
 2. (Launched 22:10: creator body-shape limits, see the table.)
-3. Sound page for the owner's ear (A266.2): bite, herd song, giant's call.
+3. (Launched 22:40: sound page for the owner's ear, see the table.)
 3b. Trailer filming tool (A268, `docs/plans/trailer.md`), after the owner answers D-49 and never ahead of the three above.
 4. Merge into candidate 5, in this order: `integration/creator`, shape limits, `fix/save-resume`, `ui/alpha-shell`, `art/start-galaxy`, `ui/cinematics` (first remove the old jaw picture and tables there and keep candidate 5's jaws in `craneo.gd`; see `delete-git.md` below). Record the first-quest golden ONCE on the merged tree, with every scenario re-made in the same commit.
 5. In-play animation faults (below), scenery from what we own (rocks, log, stump; bones if the owner says yes: tracker D-48), then package 8, a night of automatic play (about 300 bot runs, creator bot, save/load, long sessions), the owner's run, Windows build.
@@ -30,14 +31,15 @@ Each agent commits as it goes. Start a fresh Opus agent per row, give it the wor
 
 **Package 7**, Linux: `cpore-wt/alpha-candidate-4/build/ship/package-7/primigenia-linux.zip` (sha256 `226f8681…c6e5`), branch `integration/alpha-candidate-4` at 1a940657. The owner played it on 2026-12-24: "now the game is actually funny", then got stuck at the mound (bites landed but nothing showed it; fixed on candidate 5). Left beside it and not removed: `primigenia-linux`, its zip and `sin-ojos` (old packages, about 650 MB; the owner has not answered).
 
-First-quest golden on candidate 4: tick 4015 `013f320e700c9997`. Stage version 11, snapshot 27 (unchanged on candidate 5 so far). **Next free event id 44. Next decision id A269.** Decisions of this session: A262 to A268. Next tracker ids: test AL-22, decision D-50.
+First-quest golden on candidate 4: tick 4015 `013f320e700c9997`. Stage version 11, snapshot 27 (unchanged on candidate 5 so far). **Next free event id 44. Next decision id A269.** Decisions of this session: A262 to A268. Next tracker ids: test AL-22, decision D-52.
 
 ## Waiting on the owner (tracker rows in brackets)
 
 1. Run the capture on their graphics card and pick clear, soft or rich [AL-9]: `cd ~/Desarrollo/cpore-wt/valley-look && __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only bash build/gpu_look_capture.sh`. Until then nobody has seen the daytime fix on a real card.
 2. Play package 8 when it exists [ALPHA-PLAY]; hear the sound [AL-15].
 3. The trailer storyboard: the cut and three choices [D-49], page https://claude.ai/artifact/1ZzVV38a8L4AhsvDLTdqFs (A268).
-4. Open decisions: alpha length [D-42]; licence strictness and two CC BY jaws to download [D-43]; Claude's choices in A259.7 [D-44]; cinematic for later friends [D-45]; how testers send notes [D-46]; three CC0 packs [D-47]; bones as scenery [D-48].
+4. Pick the start-screen galaxy [D-50] and say yes or no to five small removals in the creator [D-51]; both pages are served at the owner's machine: `http://127.0.0.1:8765/start-galaxy/build/parts-review/pantalla-inicial/index.html` and `http://127.0.0.1:8765/creator-int/build/parts-review/creador/index.html`.
+4b. Open decisions: alpha length [D-42]; licence strictness and two CC BY jaws to download [D-43]; Claude's choices in A259.7 [D-44]; cinematic for later friends [D-45]; how testers send notes [D-46]; three CC0 packs [D-47]; bones as scenery [D-48].
 5. Remove the three old packages named above. The upload to itch needs their explicit go at that moment.
 
 ## Known faults to fix next (Claude's list)
@@ -66,7 +68,7 @@ https://diegoatencia.dev/primigenia/ (site repo `alektebel.github.io`, main at 4
 - The owner's machine was overloaded on 2026-12-24 (load over 100, swap full, a dozen other sessions): agents run ONE Godot at a time, treat a timeout or a silent death as load before code, and give costs as counts, not timings.
 - The owner's renderer (Forward+) and the agents' (software Compatibility) disagreed on light and textures; a daytime that looks right in agent pictures proved nothing. Anything about looks needs the owner's capture.
 - `tools/feedback/notes.py` looks in the wrong place on this machine: use `--dir ~/.local/share/primigenia/feedback/notes`. Read only; never mark a note done without a fix.
-- Pages for the owner are served over http (`python3 -m http.server <port> --bind 127.0.0.1`, pid recorded); `file://` fails in their browser.
+- Pages for the owner are served over http (`python3 -m http.server <port> --bind 127.0.0.1`, pid recorded); `file://` fails in their browser. One server now serves every worktree: port 8765, rooted at `cpore-wt/`, pid in `cpore-wt/_agent/pages-http.pid` (restart it after a reboot; port 8899 belongs to another of the owner's sessions).
 - Before deleting anything: show the exact list, wait for the yes, push or back up first (owner 2026-12-24).
 - Every Godot run by an agent needs isolated user data; `pkill` in any form stays forbidden; Codex has no quota until 2026-12-26.
 
