@@ -2,7 +2,23 @@
 
 Rewritten 2026-12-23. Rewritten at the end of every session; keep it to one page.
 
-**Focus (owner 2026-12-22): "lets center on the alpha now. lets finish it".** The alpha is private, the valley alone (A241). Nothing below is merged into main (`claude/v0.1-restore`). Main on origin is at ea75ba54; later docs commits (A258, A259, this page) are local. Agent cap: 6 Claude implementation agents; Opus may write code where the task is hard (`CLAUDE.md`). No agents are running.
+## Resume after the reboot of 2026-12-24 (read this first)
+
+Three agents were told to commit work in progress and write a handoff before the reboot. None of their work is merged. To resume, start a fresh agent per task and point it at the two files named; each brief holds the whole task.
+
+| Task | Worktree, branch | Brief and handoff (on that branch) | Next |
+|---|---|---|---|
+| Creator bug hunt (fuzz bot, invariants, fix clear bugs) | `cpore-wt/creator-solid`, `fix/creator-solid` (base 1a940657) | `docs/briefs/creator-solid.md`, `creator-solid-handoff.md` | Opus agent continues; long fuzz run; report |
+| Creator against the reference (audit and plan only, no code) | `cpore-wt/creator-ref`, `plan/creator-ref` (base 1a940657) | `docs/briefs/creator-ref.md`, `creator-ref-handoff.md`; reference sheets outside the repo in `~/Desarrollo/cpore-refs/creator-audit-2026-12-24/` | Opus agent finishes `docs/plans/creator-smooth.md` with owner questions |
+| Cinematics at 720p for the web page | `cpore-wt/cinematics`, `ui/cinematics` | `docs/briefs/cinematics-web-handoff.md`; files in `build/web/` | Finish renders; then put them on the site work tree; Claude checks and publishes (owner asked: "can you upload teh latest cinematics to the page?") |
+
+If a handoff file is missing, the agent was cut off before writing it: check `git log` and `git status` in that worktree and restart the task from its brief; if the brief is missing too, the task text is in the session transcript of 2026-12-24.
+
+Owner grilling on the creator: round 1 (Q1 to Q8) is asked and unanswered: `docs/briefs/creator-grill.md`.
+
+The two local page servers (ports 8765, 8766) die with the reboot; restart only if the owner asks to see those pages.
+
+**Focus (owner 2026-12-22): "lets center on the alpha now. lets finish it".** The alpha is private, the valley alone (A241). Nothing below is merged into main (`claude/v0.1-restore`). Main on origin is at ea75ba54; later docs commits (A258, A259, this page) are local. Agent cap: 6 Claude implementation agents; Opus may write code where the task is hard (`CLAUDE.md`). 
 
 ## The package to play
 
@@ -41,11 +57,6 @@ In play: the starter's legs cross standing and running; the egg jumps 3 m from t
 ## Web page
 
 Published 2026-12-23 on the owner's word: https://diegoatencia.dev/primigenia/ (site repo `alektebel.github.io`, main at cd98050; work tree `/home/diego/Desarrollo/alektebel.github.io-primigenia`). The top clip is the old egg theft: swap it when the cinematics are polished. Not checked on a real phone, Safari or Firefox.
-
-## Local servers left running
-
-- Site preview: pid 4139793, `127.0.0.1:8765`.
-- Cinematics page: pid 4119111, `127.0.0.1:8766`.
 
 ## Learned this session
 
