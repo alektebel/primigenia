@@ -17954,5 +17954,44 @@
     }
    }
   ]
+ },
+ {
+  "id": "A267",
+  "date": "2026-12-24",
+  "title": "Clean snapshots of the alpha on GitHub: `alpha` and `alpha-wip/*`, one commit each; the local alpha branches stay unpushed",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A267.1",
+    "text": "The alpha's content is published as snapshot branches (`alpha`, `alpha-wip/*`), one commit each on top of public main; the local alpha branches are never pushed.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A267.2",
+    "text": "A branch gets a snapshot only when its tree passes the licence, key and path checks; later snapshots are added on top, never forced.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   }
+  ]
  }
 ]

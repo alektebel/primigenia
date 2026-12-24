@@ -28,7 +28,7 @@ Each agent commits as it goes. Start a fresh Opus agent per row, give it the wor
 
 **Package 7**, Linux: `cpore-wt/alpha-candidate-4/build/ship/package-7/primigenia-linux.zip` (sha256 `226f8681…c6e5`), branch `integration/alpha-candidate-4` at 1a940657. The owner played it on 2026-12-24: "now the game is actually funny", then got stuck at the mound (bites landed but nothing showed it; fixed on candidate 5). Left beside it and not removed: `primigenia-linux`, its zip and `sin-ojos` (old packages, about 650 MB; the owner has not answered).
 
-First-quest golden on candidate 4: tick 4015 `013f320e700c9997`. Stage version 11, snapshot 27 (unchanged on candidate 5 so far). **Next free event id 44. Next decision id A267.** Decisions of this session: A262 to A266.
+First-quest golden on candidate 4: tick 4015 `013f320e700c9997`. Stage version 11, snapshot 27 (unchanged on candidate 5 so far). **Next free event id 44. Next decision id A268.** Decisions of this session: A262 to A267.
 
 ## Waiting on the owner (tracker rows in brackets)
 
@@ -49,7 +49,8 @@ In play: the starter's legs still overlap by up to 2.6 cm when moving; the trot 
 
 ## Disk, backups, pushes
 
-- Pushed 2026-12-24 on the owner's word: main (`claude/v0.1-restore`) and 38 clean old branches. Commits after 20:00 on main are local.
+- Pushed 2026-12-24 on the owner's word: main (`claude/v0.1-restore`) and 38 clean old branches.
+- **On GitHub for the trailer and for iterating (A267, owner 2026-12-24 "push everything to the repo"):** clean snapshots, one commit each over main, never the branches themselves: `alpha` = `integration/alpha-candidate-5` (at 51a7688d), `alpha-wip/creator` = `integration/creator`, `alpha-wip/save-resume`, `alpha-wip/start-galaxy`, `alpha-wip/pause-icon` = `ui/alpha-shell`, `alpha-wip/creator-shape`. Not published: `ui/cinematics` (old jaw picture and tables still in its tree). Refresh after each merge or agent report with the checked helper `~/Desarrollo/cpore-refs/audit-2026-12-24/publish_snapshot.sh <local branch> <remote branch> --push` (it builds the tree with `git merge-tree`, runs the licence, key and path checks, commits with `git commit-tree` on top of the remote branch, and refuses to force). If somebody commits on `alpha` on GitHub, fetch and bring it into the local candidate before the next snapshot.
 - Backup of every branch, pushed or not: `/home/diego/Desarrollo/cpore-all-2026-12-24.bundle` (same disk).
 - 51 old worktrees removed (branches kept); 129 GB free.
 
