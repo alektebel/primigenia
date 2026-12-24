@@ -61,6 +61,14 @@ vec3 meadowColor(float t_b, float t_a, float light, float wave, vec2 xz) {
 	return c * (0.78 + 0.3 * landNoise(xz * 0.19) + 0.14 * landNoise(xz * 0.63)) * (1.0 + wave * 0.12);
 }
 
+// The turf under and beyond the blades. Between them it is their shade; where they get few and end (grass.gd RINGS: 64 and 150 m) it takes their own colour,
+// so a far hill is as green as the meadow at the player's feet (valley-look; it was TURF_NEAR everywhere). STARTING VALUES.
+const vec3 TURF_NEAR = vec3(0.6, 0.68, 0.54);
+const vec3 TURF_FAR = vec3(0.92, 0.95, 0.88);
+vec3 turf_tone(float dist) {
+	return mix(TURF_NEAR, TURF_FAR, smoothstep(18.0, 130.0, dist));
+}
+
 // 1 = lit, < 1 = under a creature (contact shadow from the occluder spheres, near centre only).
 // With the sun's shadow map on the ground (WORLD_LIT) creatures cast a real shadow, so this disc only keeps a soft contact darkening.
 #if defined(WORLD_LIT) || defined(LIT_TIER)

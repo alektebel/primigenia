@@ -10,6 +10,7 @@ render_mode ambient_light_disabled, specular_disabled, blend_mix, depth_draw_opa
 varying vec3 wp;
 varying vec2 st;
 varying vec3 cls;
+varying float tail;   // COLOR.a: 1, falling to 0 where the ribbon runs out inside a pond
 
 float rnoise(vec2 p) {
 	vec2 i = floor(p);
@@ -28,6 +29,7 @@ void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	st = UV;
 	cls = COLOR.rgb;
+	tail = COLOR.a;
 }
 
 void fragment() {
@@ -58,7 +60,8 @@ void fragment() {
 	}
 	alpha *= 1.0 - smoothstep(0.5 + 0.4 * cls.x, 1.1 + 0.4 * cls.x, bed);   // never a floating edge
 #ifdef LIT_TIER
-	ALBEDO = godot_albedo(c);   // engine-lit: linear colour, the environment's depth fog does the haze
+	EMISSION = lit_fill(c);
+	ALBEDO = lit_albedo(c);   // engine-lit: linear colour, the environment's depth fog does the haze
 	ROUGHNESS = mix(0.08, 0.5, clamp(foam, 0.0, 1.0));
 	SPECULAR = 0.6;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
@@ -66,5 +69,5 @@ void fragment() {
 	vec3 disp = aerial(srgb_encode(tm(c)), wp, CAMERA_POSITION_WORLD);
 	ALBEDO = display_out(disp);
 #endif
-	ALPHA = alpha;
+	ALPHA = alpha * tail;
 }

@@ -9,7 +9,7 @@ orbit around the creature. Mechanics reference only (Q4): no assets or UI copied
 | Input | Effect |
 |---|---|
 | **Scroll** | Continuous zoom along one curve: over-the-shoulder → chase → high → **strategic map**. Smooth (eased), with a fast flick going farther |
-| **Left drag** (moved more than ~6 px) | Nothing. The left button never moves the camera (creature-fixes 1, CREATURE-FIXES.md); a plain left **click** moves the creature (G57) and the drag threshold only stops a drag from counting as a click |
+| **Left swipe** (quick, more than 24 px) | Nothing (a shorter slip is a click; still down after 150 ms = follow the mouse). The left button never moves the camera (creature-fixes 1, CREATURE-FIXES.md); a plain left **click** moves the creature (G57) and the drag threshold only stops a drag from counting as a click |
 | **Right / middle drag** | Orbit too (already bound to `camera_orbit`) |
 | **Middle click / Home** | Reset behind the creature at the default distance |
 | **Q / E** (optional) | Rotate in steps without the mouse |

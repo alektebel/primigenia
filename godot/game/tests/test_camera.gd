@@ -364,6 +364,9 @@ func _gesture(t) -> void:
 	t.eq(g.release(), "click", "a press that stays put is a click (it moves the creature)")
 	g.press(Vector2(100, 100))
 	t.check(g.motion(Vector2(110, 100)), "10 px away is a drag")
+	t.eq(g.release(), "click", "but a hand that slipped 10 px in a quick click still clicked (review-feel F1)")
+	g.press(Vector2(100, 100))
+	g.motion(Vector2(140, 100))
 	g.motion(Vector2(101, 100))
 	t.eq(g.release(), "drag", "a drag released back on the press point is still a drag (no click)")
 	g.press(Vector2(0, 0))
@@ -377,7 +380,8 @@ func _gesture(t) -> void:
 	g.tick(0.1)
 	g.motion(Vector2(30, 0))
 	g.tick(1.0)
-	t.check(not g.holding, "a drag never turns into a hold")
+	t.check(g.holding and not g.dragging, "a press that moved early and is still down follows the mouse (review-feel F1)")
+	t.eq(g.release(), "hold", "and ends as a hold")
 	g.press(Vector2(0, 0))
 	g.tick(0.2)
 	t.check(g.holding, "0.2 s without moving is a hold")
@@ -790,6 +794,18 @@ func _lock(t) -> void:
 	for i in 30:
 		c3.update(pl, {"x": 0.0, "z": 8.0}, true, 1.0 / 60.0, 1.78)
 	t.check(absf(wrapf(c3.view_yaw - before, -PI, PI)) > 0.2, "the mouse still orbits the locked view")
+	# review-feel F1: the close fight framing keeps the player's own zoom, and only narrows the automatic field of view
+	var booms := []
+	for own: float in [2.5, 5.0]:
+		var c5 = ChaseCamera.new(1.0, 0.0, flat)
+		c5.fight_ref = c5.curve_distance(c5.z) * 2.5
+		c5.fight_auto_fov = c5.fov_base
+		c5.dist_mul = own
+		var out := {}
+		for i in 240:
+			out = c5.update(pl, {"x": 0.0, "z": 2.0, "h": 1.5}, true, 1.0 / 60.0, 1.78)
+		booms.append(out.position.distance_to(out.aim))
+	t.check(booms[1] > booms[0] * 1.4, "fight framing: a player who zoomed out twice as far stays farther in the fight (%.1f m, %.1f m)" % booms)
 	var c4 = ChaseCamera.new(1.0, 0.0, flat)
 	c4.lock_on = false
 	for i in 60:
@@ -814,6 +830,19 @@ func _editor_return(t) -> void:
 	island.restore_camera(cam_before)
 	t.check(absf(island.chase.z - 0.15) < 1e-6 and absf(island.chase.z_target - 0.15) < 1e-6, "restore_camera puts the zoom back at once, with no glide from the map")
 	t.check(absf(island.chase.yaw - 1.0) < 1e-6, "restore_camera puts the yaw back")
+	# RULE-1: the widened opening shot of a small body holds while it stands, eases (no jump) to the default zoom at the first step, and never overrides the wheel.
+	island.chase.set_zoom(0.205, true)
+	island._open_z = 0.205
+	island._release_opening(0.0)
+	t.check(is_equal_approx(island.chase.z_target, 0.205), "the opening shot holds while the player stands")
+	island._release_opening(1.7)
+	t.check(is_equal_approx(island.chase.z_target, 0.15) and is_equal_approx(island.chase.z, 0.205) and island._open_z < 0.0, "the first step lets it go, with the zoom's own easing")
+	island.chase.set_zoom(0.205, true)
+	island._open_z = 0.205
+	island.chase.set_zoom(0.4)
+	island._release_opening(1.7)
+	t.check(is_equal_approx(island.chase.z_target, 0.4) and island._open_z < 0.0, "a zoom the player chose stays")
+	island.chase.set_zoom(0.15, true)
 	island.editor_open = true
 	var z0: float = island.chase.z_target
 	var ev := InputEventMouseButton.new()

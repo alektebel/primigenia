@@ -55,7 +55,7 @@ var fading := false
 var reduced := false
 
 var _fade: ColorRect
-var start: Control                       # the start screen (planet, ruler, opening); null in the classic card menu
+var start: Control                       # the start screen (planet, opening); null in the classic card menu
 var _title: Label
 var _tagline: Label
 var _rise: Array[Control] = []           # entrance targets: the cards and the strip

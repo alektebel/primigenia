@@ -19,7 +19,7 @@ const SLOTS := [
 	{"mode": Modes.EAT, "glyph": "eat", "key": "R", "action": "verb_eat"},
 	{"mode": Modes.OBSERVE, "glyph": "observe", "key": "O", "action": "verb_observe"},
 	{"mode": Modes.INTIMIDATE, "glyph": "intimidate", "key": "I", "action": "verb_intimidate"},
-	{"mode": Modes.RECRUIT, "glyph": "befriend", "key": "U", "action": "verb_recruit"},
+	{"mode": Modes.RECRUIT, "glyph": "nest", "key": "U", "action": "verb_recruit"},
 ]
 
 var armed: StringName = Modes.NONE
@@ -111,7 +111,7 @@ func _draw() -> void:
 		Style.circle_outline(self, c, r, base.lerp(Color(col, 0.95), k), Style.u(1.6) + Style.u(1.2) * k, Color(col, 0.22 * k) if k > 0.0 else Color(Palette.INK, 0.28))
 		Glyphs.draw(self, String(slot.glyph), c, 22.0, Color(Palette.BONE, 0.95).lerp(col, k))
 		var kw := Style.key_cap(self, String(slot.key), c + Vector2(r + Style.u(14.0), Style.u(4.5)), Style.u(12.0), Color(Palette.FOG, 0.85))
-		if hover == i or armed == mode:
+		if hover == i:                       # armed: the colour says it
 			var s := Strings.t(String(mode))
 			var f := Style.font_sans(true)
 			Style.text(self, f, c + Vector2(r + Style.u(14.0) + kw * 0.5 + Style.u(8.0), Style.u(5.0)), s, Style.u(15.0), Color(Palette.BONE, 0.95))

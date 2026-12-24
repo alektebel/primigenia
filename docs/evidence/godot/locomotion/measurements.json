@@ -7,7 +7,7 @@
     "biped 20% climb": {
       "pitch_deg": -2.86,
       "stride_flat_m": 1.149,
-      "stride_uphill_m": 0.871
+      "stride_uphill_m": 1.127
     },
     "biped bank deg at 0.8 rad/s": -7.9,
     "biped run Fr1.5": {
@@ -25,14 +25,14 @@
       "same body 8x mass 1 m/s": 1.331
     },
     "heavy_quadruped 20% climb": {
-      "pitch_deg": -11.31,
+      "pitch_deg": -11.34,
       "stride_flat_m": 1.507,
-      "stride_uphill_m": 1.157
+      "stride_uphill_m": 1.498
     },
     "hexapod 20% climb": {
       "pitch_deg": -11.31,
       "stride_flat_m": 0.289,
-      "stride_uphill_m": 0.224
+      "stride_uphill_m": 0.289
     },
     "horizontal_biped run Fr1.5": {
       "com_excursion_mm": 76.6,
@@ -43,9 +43,9 @@
       "com_single_minus_double_mm": 34.8
     },
     "light_quadruped 20% climb": {
-      "pitch_deg": -11.37,
+      "pitch_deg": -11.41,
       "stride_flat_m": 0.648,
-      "stride_uphill_m": 0.491
+      "stride_uphill_m": 0.635
     },
     "light_quadruped bank deg at 0.8 rad/s": -3.39,
     "light_quadruped pitch range deg": {
@@ -66,7 +66,7 @@
       "com_single_minus_double_mm": 39.2
     }
   },
-  "checks": 449,
+  "checks": 441,
   "failures": 0,
   "feel_turning": {
     "biped": {
@@ -104,7 +104,7 @@
       "slalom at speed": 0.0,
       "slow walk": 0.0,
       "start-stop": 0.0,
-      "steps": 319,
+      "steps": 309,
       "top speed": 0.0,
       "uphill 20%": 0.0,
       "walk": 0.0
@@ -118,7 +118,7 @@
       "slalom at speed": 0.0,
       "slow walk": 0.0,
       "start-stop": 0.0,
-      "steps": 521,
+      "steps": 507,
       "top speed": 0.0,
       "uphill 20%": 0.0,
       "walk": 0.0
@@ -132,7 +132,7 @@
       "slalom at speed": 0.0,
       "slow walk": 0.0,
       "start-stop": 0.0,
-      "steps": 2653,
+      "steps": 2593,
       "top speed": 0.0,
       "uphill 20%": 0.0,
       "walk": 0.0
@@ -146,7 +146,7 @@
       "slalom at speed": 0.0,
       "slow walk": 0.0,
       "start-stop": 0.0,
-      "steps": 311,
+      "steps": 308,
       "top speed": 0.0,
       "uphill 20%": 0.0,
       "walk": 0.0
@@ -160,7 +160,7 @@
       "slalom at speed": 0.0,
       "slow walk": 0.0,
       "start-stop": 0.0,
-      "steps": 1023,
+      "steps": 997,
       "top speed": 0.0,
       "uphill 20%": 0.0,
       "walk": 0.0
@@ -174,7 +174,7 @@
       "slalom at speed": 0.0,
       "slow walk": 0.0,
       "start-stop": 0.0,
-      "steps": 346,
+      "steps": 336,
       "top speed": 0.0,
       "uphill 20%": 0.0,
       "walk": 0.0

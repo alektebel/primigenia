@@ -120,7 +120,8 @@ func soles() -> PackedVector3Array:
 func bone_rotations() -> Array:
 	var out := []
 	for b in c.skeleton.get_bone_count():
-		out.append(c.skeleton.get_bone_pose_rotation(b))
+		# mouth v3: the jaw is a bone but not a spine bone; its snap is a mouth action, not body motion (the spine speed limits do not apply to it)
+		out.append(Quaternion.IDENTITY if b == int(c.jaw_bone) else c.skeleton.get_bone_pose_rotation(b))
 	return out
 
 func mouth_world() -> Vector3:

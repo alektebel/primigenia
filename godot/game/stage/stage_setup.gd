@@ -5,10 +5,11 @@ extends RefCounted
 const RadialFauna := preload("res://game/island/radial_fauna.gd")
 
 const Profile := preload("res://game/stage/profile.gd")
+const PassPlaces := preload("res://game/stage/pass_places.gd")
 
 const BOUND := 195.0               # the valley the nest and the encounter are searched in: a box of this half-width around the nest
 const GARFIO_DISTANCE := 60.0
-const CLOCK_START := 4000          # world clock at tick 0: 08:00 (500 ticks an hour, 0 = midnight), so a new game starts in the morning
+const CLOCK_START := 5000          # world clock at tick 0: 10:00 (A263.5; 500 ticks an hour, 0 = midnight). Dusk begins 6 min 40 s into a game, it is dark at 8 min 20 s and light again at 17 min 30 s
 
 # data: TerrainData. player_profile / garfio_profile: CporeWorld profile dictionaries.
 # probe: a CporeWorld with the field attached and reset into terrain 2, so Garfio's path is also checked with the C walk rule.
@@ -31,6 +32,7 @@ static func build(data, seed: int, player_profile: Dictionary, garfio_profile: D
 			setup.cave = {"x": cave.position.x, "z": cave.position.z, "fx": cave.facing.x, "fz": cave.facing.z}
 	if with_wild and first_loop:
 		add_first_loop(setup, data, nest, seed, garfio_profile, probe, radial_plan_out)
+		setup.obstacles = PassPlaces.obstacle(data.island_id)      # A257: the giant of the pass
 		return setup
 	if with_wild:
 		var home = find_home(data, nest, probe)
@@ -359,7 +361,7 @@ static func apply_pointer(setup: Dictionary, data, arena: bool, probe = null, fo
 			# pointer-6's raid: two scouts (role 0, 0.7 x body) and a raider (role 1), the C raid profiles, fighting as one group (setup.multi)
 			var role := 1 if k == 2 else 0
 			profile = (species[2].raid_profiles[role] as Dictionary).duplicate(true)
-			profile.radius_cm = 42 if role == 0 else 60
+			profile.radius_cm = 42 if role == 0 else 48   # the C guard size: A251 + owner 2026-12-22 option A
 		elif sp == 2:
 			profile.radius_cm = 60
 		var spawn := {"x": at.x, "z": at.y, "home_x": at.x, "home_z": at.y, "species": sp, "bot": -1, "profile": profile}
@@ -419,6 +421,17 @@ static func nest_site_ok(data, nest: Vector2, p: Vector2, taken: Array, probe = 
 			return false
 	return probe == null or probe.can_walk(nest.x, nest.y, p.x, p.y, 0.6)
 
+# The authored valley (greybox) names its places in the island file: the land hides each one from the nest (A257), so the old search for a spot
+# in view of the nest does not apply there. null on any other island. Reach and slopes: test_first_loop_valley.gd.
+static func authored_site(data, name: String):
+	if data.island_id != "greybox":
+		return null
+	return preload("res://game/island/greybox_landmarks.gd").read().get("marks", {}).get(name)
+
+static func loop_site(data, nest: Vector2, name: String, taken: Array, probe = null):
+	var p = authored_site(data, name)
+	return p if p != null else find_nest_site(data, nest, taken, probe)
+
 static func find_nest_site(data, nest: Vector2, taken: Array, probe = null):
 	for radii in [[75.0, 70.0, 80.0, 65.0, 85.0, 60.0, 90.0], [55.0, 95.0, 50.0, 100.0, 105.0, 110.0]]:
 		for distance: float in radii:
@@ -432,13 +445,15 @@ static func find_nest_site(data, nest: Vector2, taken: Array, probe = null):
 # FL2: the nests are in the C setup (setup.nests, CpStageNests): HOME at the player's nest (hp 0, never a target), the grazers' nest, and the
 # raiders' mound (hp RAIDER_NEST_HP, 5 members: the big one leads). `out.first_loop` keeps the presentation tags.
 static func add_first_loop(setup: Dictionary, data, nest: Vector2, seed: int, garfio: Dictionary, probe, out: Dictionary) -> void:
-	var home = find_home(data, nest, probe, 160.0, false) # A158: >=150m; checked by test_first_loop
+	var home = authored_site(data, "Garfio den")
+	if home == null:
+		home = find_home(data, nest, probe, 160.0, false) # A158: >=150m; checked by test_first_loop
 	if home == null:
 		push_error("first_loop: no reachable far Garfio home")
 		return
 	setup.wild.append({"x": home.x, "z": home.y, "home_x": home.x, "home_z": home.y, "species": 3, "bot": -1, "profile": garfio})
-	var grazer = find_nest_site(data, nest, [], probe)
-	var raider = find_nest_site(data, nest, [grazer], probe) if grazer != null else null
+	var grazer = loop_site(data, nest, "Grazer hollow", [], probe)
+	var raider = loop_site(data, nest, "Raider hollow", [grazer], probe) if grazer != null else null
 	if grazer == null or raider == null:
 		push_error("first_loop: missing nest site island=%s seed=%d" % [data.island_id, seed])
 		return
@@ -470,7 +485,9 @@ static func add_first_loop(setup: Dictionary, data, nest: Vector2, seed: int, ga
 	print("first_loop sites island=%s seed=%d grazer=(%.2f,%.2f,%.2f,%.2f) raider=(%.2f,%.2f,%.2f,%.2f) fallback=%d" % [data.island_id, seed,
 		grazer.x, grazer.y, nest.distance_to(grazer), hollow_depth(data, grazer), raider.x, raider.y, nest.distance_to(raider), hollow_depth(data, raider), fallback])
 	# Zanco remains at its old 110m band, as explicitly requested by FL1.
-	var zanco = find_spot(data, nest, 110.0, HERD_ARC[1], probe, [])
+	var zanco = authored_site(data, "Zanco meadow")
+	if zanco == null:
+		zanco = find_spot(data, nest, 110.0, HERD_ARC[1], probe, [])
 	if zanco != null:
 		_add_loop_group(setup, data, zanco, 1, [70, 70, 70, 70], [1.0, 1.0, 1.0, 1.0], species[1].profile)
 

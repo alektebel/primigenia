@@ -11,10 +11,12 @@ extends RefCounted
 ##   part_found {id}     a part discovered                    state.parts.discovered[].id
 ##   move_known {move}   the move is in the known set         state.loadout.known (bit = 1 << move)
 ##   move_used {move,count}   the move was started (the flamethrower counter)   state.dig.flames
+##   giant_seen          at the overlook of the pass, out of a fight     state.entities[0], pass_places.gd
 ##   all {of}            every sub-condition at once
 
 ## Only for state dictionaries without the core field social.first_growth_dna (hand-made test states); the real number lives in core CP_STAGE_FIRST_GROWTH_DNA (A242.11).
 const FIRST_GROWTH_DNA_FALLBACK := 60
+const Places := preload("res://game/stage/pass_places.gd")
 const CHAIN_PATH := "res://game/data/quests/first.json"
 
 var chain: Dictionary = {}
@@ -22,6 +24,7 @@ var step := 0                       # index of the current step; steps.size() on
 var done_at: Dictionary = {}        # step id -> tick of completion
 var flags: Dictionary = {}          # remembered facts: killed_species
 var collapsed := false              # the card is folded to its tab (key K)
+var island_id := "greybox"           # whose places the task "giant" asks for (pass_places.gd); first_quest.gd sets it
 var skipped: Dictionary = {}        # step ids completed by `quest skip` (no reward paid)
 
 static func load_chain(path: String = CHAIN_PATH) -> Dictionary:
@@ -87,6 +90,8 @@ func holds(cond: Dictionary, state: Dictionary) -> bool:
 				if str(n.kind) == str(cond.get("kind", "raider")) and str(n.state) == "broken":
 					return true
 			return false
+		"giant_seen":
+			return Places.seen(state, island_id)
 		"evolved":
 			return int(state.get("ancestry", {}).get("count", 0)) > 1 and int(state.get("social", {}).get("dna_total", 0)) >= int(cond.get("dna", int(state.get("social", {}).get("first_growth_dna", FIRST_GROWTH_DNA_FALLBACK))))
 		"part_owned":
@@ -143,6 +148,7 @@ func _remember(state: Dictionary) -> void:
 		if str(n.kind) == "raider":
 			if str(n.get("state", "alive")) == "broken":
 				flags.egg_back = 1      # ALPHA-3: a broken mound gives a stolen egg back (C, nest_break) with no egg event; the task must not stay open forever
+			_scout_stopped(n, state)
 			var id := int(n.get("raiders", 0))
 			for i in state.get("entities", []).size():
 				if i > 0 and (id & (1 << (i - 1))) and bool(state.entities[i].get("dead", false)):
@@ -153,6 +159,27 @@ func _remember(state: Dictionary) -> void:
 			if int(sp[i].get("kills", 0)) > 0:
 				flags["killed_species"] = i
 				break
+
+## goals-obvious: the scout killed on its way in never takes an egg, and C clears its mask in the same step, so the task used to stay open with "a scout is coming".
+## Whoever walks to the nest (raid_kind 1) is remembered; all of them dead with no egg taken is the egg defended. So is a
+## sortie that ends before it took one, however it ends (C: the scout ran, was befriended or got stuck; hostile review 2).
+func _scout_stopped(n: Dictionary, state: Dictionary) -> void:
+	var ents: Array = state.get("entities", [])
+	var mask := int(flags.get("scouts", 0))
+	if mask != 0 and int(n.get("raid_kind", 0)) >= 3 and int(n.get("eggs_held", 0)) == 0:
+		flags.egg_back = 1
+	if mask != 0 and int(n.get("eggs_held", 0)) == 0 and int(n.get("food_left", 0)) == 0 and int(n.get("raid_kind", 0)) != 2:
+		var alive := false
+		for i in range(1, ents.size()):
+			alive = alive or ((mask & (1 << (i - 1))) != 0 and not bool(ents[i].get("dead", false)))
+		if not alive:
+			flags.egg_back = 1
+	match int(n.get("raid_kind", 0)):
+		1:
+			if int(n.get("raiders", 0)) != 0:
+				flags.scouts = int(n.raiders)
+		2:
+			flags.erase("scouts")
 
 ## One tick: returns the ids of the steps completed by this state (at most one; the next is checked on the next tick, so each
 ## completion gets its own whisper). `tick` is the world tick, kept for the save.
@@ -207,6 +234,8 @@ func marker_of(step: Dictionary, state: Dictionary) -> Vector2:
 			if str(n.kind) == kind:
 				return Vector2(float(n.x), float(n.z))
 		return Vector2.INF
+	if kind == "overlook":
+		return Places.overlook(island_id)
 	if kind == "":
 		return Vector2.INF
 	var ents: Array = state.get("entities", [])

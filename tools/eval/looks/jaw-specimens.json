@@ -1,0 +1,136 @@
+{
+ "format": "primigenia.jaw-specimens/1",
+ "note": "How each downloaded model is turned into a mandible for measuring. Files live outside the repo (cpore-refs/scans/sketchfab); only numbers are kept. fwd/up are world vectors (glb as imported by Blender, Z up) pointing to the chin and to the dorsal side of the mandible; the lateral axis is snapped to the mirror plane. use = 'derive' (CC0, public domain or CC BY: credit in tools/ship/CREDITS.txt). Specimens whose licence is not CC0, public domain or CC BY were removed on 2026-12-23; no number here comes from one.",
+ "specimens": [
+  {
+   "id": "trex_mandible",
+   "file": "1-usable-cc-by/skulls/tyrannosaurus_rex.skull_and_jaw..glb",
+   "title": "Tyrannosaurus Rex.Skull and jaw.",
+   "animal": "Tyrannosaurus rex",
+   "type": "reptile",
+   "author": "ramon.gonzalez.cabrera",
+   "licence": "CC-BY-4.0",
+   "use": "derive",
+   "method": "components",
+   "pick": [
+    1
+   ],
+   "fwd": [
+    1,
+    0,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "horse_mandible",
+   "file": "1-usable-cc-by/skeletons/horse_skeleton.glb",
+   "title": "Horse Skeleton",
+   "animal": "horse (Equus caballus)",
+   "type": "herbivore",
+   "author": "Diego Luj\u00e1n Garc\u00eda",
+   "licence": "CC-BY-4.0",
+   "use": "derive",
+   "method": "components",
+   "pick": [
+    2
+   ],
+   "skull_pick": [
+    0
+   ],
+   "fwd": [
+    0,
+    -0.74,
+    -0.68
+   ],
+   "up": [
+    0,
+    -0.68,
+    0.74
+   ]
+  },
+  {
+   "id": "hyena_mandible",
+   "file": "1-usable-cc-by/skulls/brown_hyena_skull.glb",
+   "title": "Brown Hyena Skull",
+   "animal": "brown hyena (Parahyaena brunnea)",
+   "type": "carnivore",
+   "author": "University of Dundee Museum Collections",
+   "licence": "CC-BY-4.0",
+   "use": "derive",
+   "method": "components",
+   "pick": [
+    1
+   ],
+   "skull_pick": [
+    0
+   ],
+   "fwd": [
+    0,
+    -0.96,
+    -0.28
+   ],
+   "up": [
+    0.09,
+    -0.28,
+    0.96
+   ]
+  }
+ ],
+ "rejected": [
+  {
+   "file": "1-usable-cc-by/skulls/lowpoly_animal_skulls_-_1.glb",
+   "why": "35 low-poly skulls, almost all crania with no lower jaw (docs/evidence/parts-valley/C/jaw/rejected-lowpoly-skulls-below.jpg). The bear has one, fused shut: its body is read by measure_fused_jaw.py."
+  },
+  {
+   "file": "1-usable-cc-by/skulls/lion_skull.glb",
+   "why": "One welded mesh with the jaw fused to the skull; a random-walker split (measure_jaw.py walker_split) did not separate them cleanly (the cut took part of the cranium), so no number from it is trusted."
+  },
+  {
+   "file": "1-usable-cc-by/skulls/smilodon_saber-toothed_tiger.glb",
+   "why": "Two broken scan fragments (not a skull and a jaw); no recognisable mandible."
+  },
+  {
+   "file": "1-usable-cc-by/skulls/neanderthalensis_lineage.glb",
+   "why": "Hominin skulls: not one of our animal types."
+  },
+  {
+   "file": "1-usable-cc-by/skulls/african_forest_elephant_skull.glb",
+   "why": "A mandible exists (second component) but a proboscidean scoop is an outlier for every look, and its frame did not resolve cleanly (two rami plates seen end-on)."
+  },
+  {
+   "file": "1-usable-cc-by/teeth/permanent_dentition.glb",
+   "why": "Human teeth only: not a mandible."
+  }
+ ],
+ "fused": [
+  {
+   "id": "brown_bear_body",
+   "file": "kit/skulls/lowpoly_animal_skulls_1__24_bear/high.glb",
+   "animal": "brown bear, low-poly skull with the jaw fused shut",
+   "type": "omnivore",
+   "licence": "CC-BY-4.0",
+   "author": "Lo\u00efc Norgeot",
+   "title": "Lowpoly Animal Skulls - 1",
+   "use": "derive",
+   "fwd": [
+    0,
+    -1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ],
+   "row": 0.155,
+   "chin_x": 0.025,
+   "back_x": 0.655,
+   "note": "INTERIM (2026-12-23): body depth, chin taper and V angle only; no ramus, no hinge. x and z over the skull's length, z from its lowest point. row = the gaps seen from the side: behind the front teeth .149 and .160, behind the last cheek tooth .154. Re-measure from a real CC BY brown bear mandible when it is in the library."
+  }
+ ]
+}

@@ -62,6 +62,7 @@ func _init(seed_value: int, island := "greybox") -> void:
 	if lineage_error != "":
 		push_error("lab: lineage " + lineage_error)
 	quest = Quest.new("res://game/data/quests/first.json")
+	quest.Places.ground = Callable(data, "ground")
 	cur = world.state()
 	_update_quest()
 

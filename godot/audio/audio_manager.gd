@@ -178,6 +178,14 @@ func dodge(pos: Vector3) -> void:
 func eat_bite(pos: Vector3, last := false) -> void:
 	play_at("step-2" if streams.has("step-2") else "hit", pos, 0.2 if not last else 0.26, 1.5 if not last else 1.25)
 
+## One note of the herd's call (key 0-3) or its sour answer (key -1), made once from call_notes.gd. Counted in `played` as "note-0".."note-3", "note-wrong".
+const CallNotes := preload("res://audio/call_notes.gd")
+func call_note(key: int, pos: Vector3, volume: float = 0.7) -> AudioStreamPlayer3D:
+	var n := CallNotes.WRONG if key < 0 else CallNotes.file(key)
+	if not streams.has(n):
+		streams[n] = CallNotes.stream(n)
+	return play_at(n, pos, volume)
+
 func spit(pos: Vector3) -> void:
 	play_at("spit", pos, 0.4)
 
@@ -202,10 +210,17 @@ static func rustle_gain(height: float, slope: float, speed: float) -> float:
 func update_ambience(player_pos: Vector3, height: float, slope: float, speed: float) -> void:
 	if _wind == null:
 		return
-	_wind.volume_db = linear_to_db(maxf(wind_gain(height), 0.0001))
+	_set_volume(_wind, linear_to_db(maxf(wind_gain(height), 0.0001)))
 	_rustle.global_position = player_pos
 	var g := 0.0 if paused else rustle_gain(height, slope, speed)
-	_rustle.volume_db = linear_to_db(g) if g > 0.001 else -80.0
+	_set_volume(_rustle, linear_to_db(g) if g > 0.001 else -80.0)
+
+## Writes a playing voice's volume only when it moved enough to hear. Each write makes the engine swap that voice's bus data and free the old block a
+## frame or two later, while the audio thread may still be copying it: the signal 11 of the seed 7 bot run (core of 2026-12-22, AudioServer's mix).
+const VOLUME_STEP_DB := 0.25      # STARTING VALUE, well under the ~1 dB a listener notices
+static func _set_volume(p, db: float) -> void:
+	if absf(p.volume_db - db) >= VOLUME_STEP_DB:
+		p.volume_db = db
 
 func set_paused(on: bool) -> void:
 	paused = on
