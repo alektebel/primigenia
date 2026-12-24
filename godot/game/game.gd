@@ -250,7 +250,9 @@ func save_before_quit() -> String:
 
 ## Quit from the game: exactly what closing the window does, after saving.
 func quit_game() -> void:
-	save_before_quit()
+	var why := save_before_quit()
+	if why != "":
+		printerr("quit: the game was not saved: ", why)      # nothing on screen: fix/save-resume owns what a player is told
 	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
 	get_tree().quit()
 

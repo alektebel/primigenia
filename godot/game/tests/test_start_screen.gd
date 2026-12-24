@@ -67,6 +67,12 @@ func _run() -> void:
 	else:
 		ok(m.continue_button == null, "no save: no Continue")
 		ok(s.primary() == s.play_button, "no save: Start is the primary")
+	s.controls_button.pressed.emit()        # A266.5: the picture of the controls from the start screen
+	await _frames(2)
+	ok(s.controls != null, "Controls opens the picture")
+	_key(KEY_ESCAPE)
+	await _frames(2)
+	ok(s.controls == null and is_instance_valid(m) and s.controls_button.has_focus(), "Esc closes it and only it; the focus is back on Controls")
 	ok(m.genome_label.text.begins_with("Your creature: "), "Your creature line from Game")
 	ok(m.legacy_label == null, "no cell legacy: the legacy line does not exist")
 	ok(m.genome_label.visible != s._starter and not s.soon_label.visible, "Creature shows its data (a starter's file name is not data), not 'Coming soon'")

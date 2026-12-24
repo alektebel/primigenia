@@ -82,8 +82,36 @@ func setup(genome: Dictionary, id: int, prof: Dictionary, ground: Callable, cach
 	var bounds: AABB = body.rest_aabb()
 	screen_notifier.aabb = bounds.grow(maxf(_height, 2.0))
 	add_child(screen_notifier)
+	if Quality.tier() == 1:
+		hide_tiny(body)
 	driver.setup(self, body, not uses_module, ground)
 	driver.footfall.connect(func(_leg: int, pos: Vector3) -> void: footfall.emit(entity_id, pos, _speed))
+
+## The light tier draws no part of a creature that is only a speck (A266.6): a body is 23 to 71 meshes, and the 13 creatures beyond 80 m were half of all the draw calls of the
+## nest view. STARTING VALUES: a detail (claw, tooth, eyelid, quill) whose box is s metres corner to corner goes at DETAIL_M x s, where it is 2.6 pixels on a 720-line window at the
+## valley's 85 degrees (720 / (2 tan 42.5) / 150); a piece of a leg at LEG_M x s (1.2 pixels). Longer than TINY_MAX, and the body: always. quality_test.gd, view_counts.gd.
+const Quality := preload("res://game/quality.gd")
+const DETAIL_M := 150.0
+const LEG_M := 330.0
+const TINY_MAX := 0.9
+const NEAR_M := 25.0                # nothing goes nearer than this: the player's own creature is 12 m from the camera
+
+static func hide_tiny(of: Node3D) -> int:
+	var n := 0
+	for g in of.find_children("*", "MeshInstance3D", true, false):
+		if g.mesh == null or g.visibility_range_end > 0.0:
+			continue
+		var t := Transform3D.IDENTITY                      # not in the tree yet: up to the body by hand
+		var at: Node = g
+		while at != of and at is Node3D:
+			t = (at as Node3D).transform * t
+			at = at.get_parent()
+		var s: float = (t * (g.mesh.get_aabb() as AABB)).size.length()
+		if s <= TINY_MAX and g.name != &"Body":
+			var piece := str(g.get_parent().name)
+			g.visibility_range_end = maxf(NEAR_M, s * (LEG_M if piece.ends_with("_upper") or piece.ends_with("_lower") else DETAIL_M))
+			n += 1
+	return n
 
 func _try_module(genome: Dictionary) -> Node3D:
 	if not ResourceLoader.exists(module_path):

@@ -26,6 +26,9 @@ const CHUNK := TerrainData.CHUNK_CELLS * TerrainData.VISUAL_FACTOR   # default f
 const STEPS := [1, 2, 4, 8, 16, 32, 64]
 const THRESHOLDS := [130.0, 280.0, 600.0, 1200.0, 2400.0, 3800.0]   # metres; LOD i is used below THRESHOLDS[i]
 const HYSTERESIS := 0.10
+## The light tier uses every THRESHOLD at this share of its distance (alpha-shell, A266.6): the ground was its largest cost, with 1 m cells up to 130 m. STARTING VALUE:
+## docs/evidence/alpha-shell/ligero-*; the counts are in docs/briefs/alpha-shell-result.md (view_counts.gd).
+const LIGHT_REACH := 0.5
 const UPDATE_PERIOD := 0.25
 const UPDATE_MOVE := 20.0
 
@@ -187,7 +190,7 @@ func build(terrain_data, baked_look: Dictionary = {}) -> void:
 			m.set_shader_parameter("MAP_HALF", data.half)
 			m.set_shader_parameter("lod_color", _lod_color(lod))
 			m.set_shader_parameter("lod_step", STEPS[lod])
-			m.set_shader_parameter("morph_range", THRESHOLDS[lod] if lod < THRESHOLDS.size() else 0.0)
+			m.set_shader_parameter("morph_range", THRESHOLDS[lod] * reach() if lod < THRESHOLDS.size() else 0.0)
 			m.set_shader_parameter("lod_debug", 0.0)
 			if lit:
 				_bind_look(m, look_tex, ground_ah, ground_nr)
@@ -267,12 +270,15 @@ static func aabb_distance(box: AABB, p: Vector3) -> float:
 	var c := p.clamp(box.position, box.end)
 	return p.distance_to(c)
 
+func reach() -> float:
+	return LIGHT_REACH if tier <= 1 else 1.0
+
 func update_lods(cam_pos: Vector3, force: bool = false) -> void:
 	if not force and cam_pos.distance_to(_last_update_pos) < UPDATE_MOVE:
 		return
 	_last_update_pos = cam_pos
 	for c in chunks:
-		var lod := lod_for(aabb_distance(c.aabb, cam_pos), c.lod)
+		var lod := lod_for(aabb_distance(c.aabb, cam_pos) / reach(), c.lod)
 		if lod != c.lod:
 			c.lod = lod
 			c.node.mesh = lod_meshes[lod]

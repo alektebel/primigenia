@@ -67,6 +67,7 @@ func _run() -> void:
 	for i in VIEWS.size():
 		_label.text = "%d s" % int(round((VIEWS.size() - i) * (view_s + settle_s)))
 		rows.append(await _view(VIEWS[i], isl))
+		print("bench ", VIEWS[i])
 	report_path = _write(load_ms, isl)
 	print("BENCH ", ProjectSettings.globalize_path(report_path))
 	done = true
@@ -146,7 +147,7 @@ func text(load_ms: int, isl: Node) -> String:
 	var tier: int = isl.terrain_chunks.tier
 	var out := PackedStringArray(["Primigenia %s   bench" % Game.VERSION,
 		"graphics   %s" % RenderingServer.get_video_adapter_name(),
-		"renderer   %s, OpenGL/Vulkan %s" % [RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_api_version()],
+		"renderer   %s, API %s" % [RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_api_version()],
 		"tier       %s (%s)" % [TIER_NAMES[clampi(tier - 1, 0, 2)], str(Game.settings.quality)],
 		"system     %s, %s, %d threads" % [OS.get_name(), OS.get_processor_name(), OS.get_processor_count()],
 		"window     %d x %d" % [win.x, win.y],

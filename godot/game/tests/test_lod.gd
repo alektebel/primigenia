@@ -26,6 +26,7 @@ func run(t) -> void:
 	t.eq(Chunks.lod_for(1000.0, 0), 3, "1 km is LOD 3")
 	t.eq(Chunks.lod_for(120.0, 1), 1, "120 m stays LOD 1 coming from 1 (10 % margin)")
 	t.eq(Chunks.lod_for(110.0, 1), 0, "110 m returns to LOD 0")
+	t.eq(Chunks.lod_for(75.0 / Chunks.LIGHT_REACH, 0), 1, "75 m on the light tier is LOD 1")
 	t.eq(Chunks.lod_for(9000.0, 0), 6, "far is LOD 6")
 	var sizes := [257, 129, 65, 33, 17, 9, 5]
 	for i in 7:

@@ -1,6 +1,6 @@
 extends SceneTree
 # Soak render cost (measurement only, from valley_terrain_shots.gd): 6 fixed views, median frame time of 9 frames, then an ablation of the worst view.
-#   ... --script res://game/tests/soak_render.gd -- out=/abs/dir quality=low|auto|high [seed=1] [ablate=<view>]
+#   ... --script res://game/tests/soak_render.gd -- out=/abs/dir quality=low|auto|high [seed=1] [ablate=<view>,..|all] [quick] [full] [views=a,b] [fight]
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
 var ablate := ""
 var hud := false
@@ -28,6 +28,7 @@ func _go() -> void:
 		elif a.begins_with("seed="): seed_n = int(a.trim_prefix("seed="))
 		elif a.begins_with("ablate="): ablate = a.trim_prefix("ablate=")
 		elif a.begins_with("quality="): game.settings.quality = a.trim_prefix("quality=")
+		elif a.begins_with("views="): only = a.trim_prefix("views=").split(",")
 		elif a.begins_with("grass="): game.settings.grass = int(a.trim_prefix("grass="))
 	DirAccess.make_dir_recursive_absolute(out)
 	root.size = Vector2i(960, 540)
@@ -35,6 +36,9 @@ func _go() -> void:
 		root.size = Vector2i(480, 270)
 		root.msaa_3d = Viewport.MSAA_DISABLED
 		root.anisotropic_filtering_level = Viewport.ANISOTROPY_DISABLED
+	if "quick" in OS.get_cmdline_user_args() and not "full" in OS.get_cmdline_user_args():      # counts only: a quarter of the pixels, the same mesh LODs
+		root.size = Vector2i(480, 270)
+		root.mesh_lod_threshold = 0.5
 	game.settings.first_loop = true
 	game.settings.island = "greybox"
 	game.settings.seed = seed_n
@@ -69,28 +73,53 @@ func _go() -> void:
 	for pair in [["herd", "grazer"], ["mound", "raider"]]:
 		var site: Vector2 = sites[pair[1]].pos
 		views[pair[0]] = [site - site.normalized() * 22.0, site]
+	views["fight"] = [sites.raider.pos - sites.raider.pos.normalized() * 6.0, sites.raider.pos]      # at the mound with the whole pack
 	print("INFO adapter=%s tier=%d quality=%s grass=%s" % [RenderingServer.get_video_adapter_name(), preload("res://game/island/terrain_chunks.gd").resolve_tier(game.settings.quality, RenderingServer.get_video_adapter_name()), game.settings.quality, str(game.settings.grass)])
 	for name in views:
+		if not only.is_empty() and not only.has(name):
+			continue
 		var at: Vector2 = views[name][0]
 		var look: Vector2 = views[name][1]
 		var rc: int = game.stage.debug_now({"op": 1, "id": 0, "x": at.x, "z": at.y})
 		var d := (look - at).normalized()
 		island.chase.view_yaw = atan2(-d.x, -d.y)
+		if name == "fight":
+			var k := 0
+			for m in game.stage.cur.get("pack", []):
+				k += 1
+				game.stage.debug_now({"op": 1, "id": int(m.id), "x": at.x + 1.5 * k - 3.0, "z": at.y + 1.5})
 		game.stage.step_ticks(2)
 		for i in 3:
 			island.chase.yaw = atan2(-d.x, -d.y)
 			island.chase.view_yaw = island.chase.yaw
 			await settle(20)
-		var m := await _measure(3 if "cpu" in OS.get_cmdline_user_args() else 9)
-		root.get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [out, name], 0.8)
+		var m := await _measure(1 if "quick" in OS.get_cmdline_user_args() else 3 if "cpu" in OS.get_cmdline_user_args() else 9)
+		_shot(name)
 		print("VIEW %s rc=%d at=(%.0f,%.0f) draws=%d prims=%d objects=%d ms=%.0f" % [name, rc, at.x, at.y, m.draws, m.prims, m.objects, m.ms])
-		if name == ablate:
+		if name == (views.keys()[0] if only.is_empty() else only[0]):
+			_memory()
+		if name == ablate or ablate == "all" or name in ablate.split(","):
 			await _ablate(name, m)
 	quit(0)
 
+func _memory() -> void:
+	var mb := func(i): return RenderingServer.get_rendering_info(i) / 1048576.0
+	var parts := 0
+	var lights := 0
+	for p in root.find_children("*", "GPUParticles3D", true, false) + root.find_children("*", "CPUParticles3D", true, false):
+		if p.is_visible_in_tree() and p.emitting:
+			parts += p.amount
+	for l in root.find_children("*", "Light3D", true, false):
+		if l.is_visible_in_tree() and l.shadow_enabled:
+			lights += 1
+	print("MEMORY textures=%.0f buffers=%.0f MB particles=%d shadow_lights=%d" % [mb.call(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED), mb.call(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED), parts, lights])
+
+func _shot(name: String) -> void:
+	root.get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [out, name], 0.8)
+
 func _measure(n_frames := 9) -> Dictionary:
-	await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
+	for i in 1 if "quick" in OS.get_cmdline_user_args() else 2:
+		await RenderingServer.frame_post_draw
 	var times: Array = []
 	var t0 := Time.get_ticks_usec()
 	for i in n_frames:
@@ -109,7 +138,7 @@ func _ablate(view: String, base: Dictionary) -> void:
 			continue
 		n.visible = false
 		await settle(3)
-		var m := await _measure(3)
+		var m := await _measure(1 if "quick" in OS.get_cmdline_user_args() else 3)
 		n.visible = true
 		var label := "%s <%s>" % [n.name, n.get_script().resource_path.get_file() if n.get_script() != null else n.get_class()]
 		print("ABLATE %s draws=%d prims=%d ms=%.0f %s" % [view, base.draws - m.draws, base.prims - m.prims, base.ms - m.ms, label])

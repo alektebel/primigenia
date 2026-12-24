@@ -50,6 +50,13 @@ func _run() -> void:
 	check(Q.resolve("low", "NVIDIA GeForce RTX 5060") == 1 and Q.resolve("high", "") == 3, "the setting wins over the name")
 	game.settings.quality = "low"
 	check(Q.tier() == 1 and load("res://creature/exemplars.gd").low_detail(), "tier 1 also builds the creatures' light parts")
+	var beast = load("res://creature/creature.gd").new()
+	beast.load_genome(game._read_genome(game.STARTER_FILES[game.STARTER]))
+	var hidden: int = load("res://game/actors/actor_host.gd").hide_tiny(beast)
+	var parts: Array = beast.find_children("*", "MeshInstance3D", true, false)
+	check(hidden > 20 and hidden < parts.size(), "tier 1: %d of the starter's %d meshes are not drawn far away" % [hidden, parts.size()])
+	check(parts.all(func(p): return p.visibility_range_end == 0.0 or p.visibility_range_end >= 25.0), "none of them within 25 m")
+	beast.free()
 	game.settings.quality = "auto"
 	print("== the guard")
 	var G = load("res://game/frame_guard.gd")
