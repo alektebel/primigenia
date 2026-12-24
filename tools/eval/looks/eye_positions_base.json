@@ -1,5 +1,5 @@
 {
- "note": "Eye globe centres (world, rest pose, high tier) of the 13 creatures with eyes (Inicial E: the review pair) on integrate/all-fixes 768bf9a4, switch off (0) and CPORE_NEW_MOUTH=1 (1). Measured with godot/devtools/tools/eye_guard.gd. Babosa's old eye is a glb: its centre is its iris mesh, r is that flat disc. Batch-2 (2026-12-21): rondo, zanco, espinodo, garfio re-recorded on integrate/batch-2 after SP-1 changed their bodies (eyes checked by eye in docs/evidence/merge/batch-2/eyes-cast.jpg); the other nine are unchanged.",
+ "note": "Eye globe centres (world, rest pose, high tier) of the 13 creatures with eyes (Inicial E: the review pair) on integrate/all-fixes 768bf9a4, switch off (0) and CPORE_NEW_MOUTH=1 (1). Measured with godot/devtools/tools/eye_guard.gd. Babosa's old eye is a glb: its centre is its iris mesh, r is that flat disc. Batch-2 (2026-12-21): rondo, zanco, espinodo, garfio re-recorded on integrate/batch-2 after SP-1 changed their bodies (eyes checked by eye in docs/evidence/merge/batch-2/eyes-cast.jpg); the other nine are unchanged. A254.3 (2026-12-22): zanco re-recorded, its head moved back with the neck (32 mm, eye stalks unchanged). 2026-12-22 (mouth v3 default): garfio under switch 1 re-recorded: v3 leaves the eyes where the game draws them with switch 0 (0.0 mm); the old entry was the unused v2 mouth's.",
  "0": {
   "rondo": [
    {
@@ -28,23 +28,23 @@
   "zanco": [
    {
     "c": [
-     -0.291554600000381,
-     4.249596118927,
-     0.705889284610748
+     0.333577930927277,
+     4.23374843597412,
+     0.868868708610535
     ],
-    "globe_d": 0.798349003266669,
-    "r": 0.0958018782506613,
+    "globe_d": 0.798348954836755,
+    "r": 0.0958018724390719,
     "type": "tallo",
     "wid": 0.938400026275715
    },
    {
     "c": [
-     0.291554600000381,
-     4.249596118927,
-     0.705889284610748
+     -0.333577930927277,
+     4.23374843597412,
+     0.868868708610535
     ],
-    "globe_d": 0.798349003266669,
-    "r": 0.0958018782506613,
+    "globe_d": 0.798348954836755,
+    "r": 0.0958018724390719,
     "type": "tallo",
     "wid": 0.938400026275715
    }
@@ -261,20 +261,20 @@
    {
     "type": "ojo",
     "c": [
-     0.06712,
-     1.0057,
-     0.53661
+     0.04273,
+     0.82969,
+     0.47954
     ],
-    "r": 0.02751
+    "r": 0.02356
    },
    {
     "type": "ojo",
     "c": [
-     -0.06712,
-     1.0057,
-     0.53661
+     -0.04273,
+     0.82969,
+     0.47954
     ],
-    "r": 0.02751
+    "r": 0.02356
    }
   ]
  },
@@ -306,23 +306,23 @@
   "zanco": [
    {
     "c": [
-     -0.291554600000381,
-     4.249596118927,
-     0.705889284610748
+     0.333577930927277,
+     4.23374843597412,
+     0.868868708610535
     ],
-    "globe_d": 0.798349003266669,
-    "r": 0.0958018782506613,
+    "globe_d": 0.798348954836755,
+    "r": 0.0958018724390719,
     "type": "tallo",
     "wid": 0.938400026275715
    },
    {
     "c": [
-     0.291554600000381,
-     4.249596118927,
-     0.705889284610748
+     -0.333577930927277,
+     4.23374843597412,
+     0.868868708610535
     ],
-    "globe_d": 0.798349003266669,
-    "r": 0.0958018782506613,
+    "globe_d": 0.798348954836755,
+    "r": 0.0958018724390719,
     "type": "tallo",
     "wid": 0.938400026275715
    }
@@ -354,25 +354,25 @@
   "garfio": [
    {
     "c": [
-     -0.205866888165474,
-     1.01616775989532,
-     0.630354166030884
+     0.218387454748154,
+     1.04538333415985,
+     0.604922235012054
     ],
-    "globe_d": 0.249415653746477,
-    "r": 0.0673422291874886,
+    "globe_d": 0.249415638880146,
+    "r": 0.0673422251735789,
     "type": "ojo",
-    "wid": 0.634774485283559
+    "wid": 0.649337058402726
    },
    {
     "c": [
-     0.20600825548172,
-     1.01553511619568,
-     0.630259096622467
+     -0.218387454748154,
+     1.04538333415985,
+     0.604922235012054
     ],
-    "globe_d": 0.24941568347914,
-    "r": 0.0673422372153079,
+    "globe_d": 0.249415638880146,
+    "r": 0.0673422251735789,
     "type": "ojo",
-    "wid": 0.636089429922436
+    "wid": 0.649535133459761
    }
   ],
   "acechalunas": [
@@ -539,20 +539,20 @@
    {
     "type": "ojo",
     "c": [
-     0.06712,
-     1.0057,
-     0.53661
+     0.04273,
+     0.82969,
+     0.47954
     ],
-    "r": 0.02751
+    "r": 0.02356
    },
    {
     "type": "ojo",
     "c": [
-     -0.06712,
-     1.0057,
-     0.53661
+     -0.04273,
+     0.82969,
+     0.47954
     ],
-    "r": 0.02751
+    "r": 0.02356
    }
   ]
  }

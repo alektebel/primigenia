@@ -16,6 +16,7 @@ Se abre en la tarjeta gráfica. Para empezar en una criatura concreta: `tools/lo
 - **Doble clic** sobre un punto: centrar la vista ahí.
 - **Frente / Lado / Arriba / Cabeza**: vistas fijas (Cabeza es el primer plano de la boca).
 - **Mandíbula abierta**, **Caminar** (camina sin moverse de sitio) y **Boca nueva** (el cráneo nuevo encendido o apagado) son interruptores.
+- **La boca de la primera criatura, Merodeador, Garfio y Rondo no se ajusta aquí.** En el juego llevan una boca nueva con calavera propia; el taller muestra y cambia la anterior, así que esos números no se verán en el juego.
 - La **miniatura** de abajo a la derecha enseña la criatura como la ve la cámara del juego (a mitad de escala).
 - **Clic** sobre una pieza: se ilumina y el panel de la derecha pasa a enseñar la regla de proporciones de su familia (arriba del todo).
 

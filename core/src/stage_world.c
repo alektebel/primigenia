@@ -723,6 +723,7 @@ static float point_z(const CpStageWorld *w,int k,int count,float sz,float ez){
 }
 /* Plans from (sx,sz) to (tx,tz) for a body of the given radius on the player's nav grid. 0 = the points are in pp[0..*np) and the length in
  * *lenp, CP_STAGE_BLOCK_UNREACHABLE otherwise. The player's plan and a companion's (A108) are this one function. */
+static int plan_no_start;   /* plan_core refused because no cell can be walked to from the start itself */
 static int plan_core(const CpStageWorld *w,float sx,float sz,float radius,float climb,float grip,float tx,float tz,float pp[][2],int *np,float *lenp){
     if(!nav_ready(w)||!isfinite(tx)||!isfinite(tz))return CP_STAGE_BLOCK_UNREACHABLE;
     float ex=tx,ez=tz;
@@ -750,7 +751,7 @@ static int plan_core(const CpStageWorld *w,float sx,float sz,float radius,float 
                 {float cx,cz;nav_node(w,idx%nav.dim,idx/nav.dim,&cx,&cz);if(walk_ok(w,sx,sz,cx,cz,radius,climb,grip)&&nav_cell(w,idx))start=idx;}
             }
         }
-        if(start<0)return CP_STAGE_BLOCK_UNREACHABLE;
+        if(start<0){plan_no_start=1;return CP_STAGE_BLOCK_UNREACHABLE;}
         /* goal cell: nearest connected cell within 3 cells (~12 m) from which the target itself is walkable,
          * otherwise reject: arrival must refer to the requested destination */
         {
@@ -837,12 +838,37 @@ static int plan_core(const CpStageWorld *w,float sx,float sz,float radius,float 
     return 0;
 }
 /* Plans from the player to (tx,tz). 0 = path stored (and an event), CP_STAGE_BLOCK_UNREACHABLE otherwise. */
+static int bank_rim(const CpStageWorld *w,float *x,float *z);
 static int plan_path(CpStageWorld *w,float tx,float tz){
     float pp[CP_STAGE_MAX_PATH][2],length_m=0;
     int n=0;
     if(!nav_ready(w))return CP_STAGE_BLOCK_UNREACHABLE;   /* builds nav.climb and nav.grip, which the call below reads */
     walk_leave=1;
-    const int pc=plan_core(w,w->player.x,w->player.z,cp_combat_body_radius(&w->player.profile),nav.climb,nav.grip,tx,tz,pp,&n,&length_m);
+    const float r=cp_combat_body_radius(&w->player.profile);
+    plan_no_start=0;
+    int pc=plan_core(w,w->player.x,w->player.z,r,nav.climb,nav.grip,tx,tz,pp,&n,&length_m);
+    if(pc&&plan_no_start){
+        /* The routes keep a margin from deep water and steep ground, and a player can stand inside it (soak 4: on the pond's bank every click was refused). Then the
+         * route starts at the nearest place it can: up the bank when the body rests on one, else 1.5 to 4.5 m away in a straight walk. */
+        float sx=w->player.x,sz=w->player.z;
+        const int rim=bank_rim(w,&sx,&sz);
+        const float bx=sx,bz=sz;
+        for(int k=rim?0:1;k<=24&&pc;k++){
+            if(k){
+                static const float DX[8]={1,.70710678f,0,-.70710678f,-1,-.70710678f,0,.70710678f},DZ[8]={0,.70710678f,1,.70710678f,0,-.70710678f,-1,-.70710678f};
+                const float d=1.5f*(float)(1+(k-1)/8);
+                sx=bx+DX[(k-1)%8]*d;sz=bz+DZ[(k-1)%8]*d;
+                if(!cp_stage_can_walk(w,bx,bz,sx,sz,r))continue;
+            }
+            plan_no_start=0;n=0;
+            pc=plan_core(w,sx,sz,r,nav.climb,nav.grip,tx,tz,pp,&n,&length_m);
+            if(pc&&!plan_no_start)break;      /* it starts well and does not arrive: another start will not help */
+        }
+        if(!pc&&n<CP_STAGE_MAX_PATH){
+            memmove(pp[1],pp[0],(size_t)n*sizeof *pp);n++;
+            pp[0][0]=sx;pp[0][1]=sz;length_m+=length(sx-w->player.x,sz-w->player.z);
+        }
+    }
     walk_leave=0;
     if(pc)return CP_STAGE_BLOCK_UNREACHABLE;
     const float ex=tx,ez=tz;
@@ -1000,6 +1026,7 @@ int cp_stage_reset(CpStageWorld *w,const CpStageSetup *s){
     cp_stage_family_hatch(w);
     cp_stage_recipes_reset(w);
     cp_stage_grazer_reset(w);
+    cp_stage_raid_open(w);
     w->hash=cp_stage_hash(w);
     return 0;
 }
@@ -1066,11 +1093,23 @@ static int pack_join_delay(const CpStageWorld *w,int i){
 #endif
 #define CP_PACK_THREAT_DECAY .99f  /* per tick: half after 7 s */
 static float gait_speed(const CpCombatProfile *p,float fr);
+/* A251 / RULE-1: scale outdoor gaits once, including pack and raid movement.
+ * The separate A164 fight speed, player and authored speeds stay unchanged. */
+static float species_factor(int species){return species==2?.6f:1.f;}
+static float wild_gait(const CpStageCreature *e,float fr){
+    return gait_speed(&e->profile,fr)*species_factor(e->species);
+}
 static int pack_in_arena(const CpStageWorld *w,const CpStageCreature *e){
     const float r=cp_combat_body_radius(&e->profile),x=e->x-w->arena_x+20,y=e->z-w->arena_z+20;
     return x>=r+.5f&&x<=40-r-.5f&&y>=r+.5f&&y<=40-r-.5f;
 }
 static int combat_slot(CpStageWorld *w,const CpCombatSpawn *sp);
+/* R6 (review-rules): a fighter comes to the fight with the stamina it has, and its body's own maximum stays the ceiling. The spawn used to give the current
+ * stamina as the MAXIMUM (prof.stamina), so whoever came tired could never recover past that level until the fight ended (tests/test_heal.c tired_entry). */
+static void enter_tired(CpStageWorld *w,int ci,const CpStageCreature *e){
+    CpCombatCreature *c=&w->combat.c[ci];
+    c->stamina=clamp(e->stamina,0,c->prof.stamina);
+}
 static int pack_join(CpStageWorld *w,int k){
     CpStagePack *pk=&w->pack;
     const int i=pk->slot[k];
@@ -1087,7 +1126,6 @@ static int pack_join(CpStageWorld *w,int k){
     sp.prof.speed=(e->species<6)?gait_speed(&e->profile,w->motion.sprint_k)*w->motion.jog_k:e->profile.speed*w->motion.jog_k;   /* A164: as in start() */
     if(cp_stage_family(w,i)){sp.has_loadout=1;sp.loadout=w->loadout;sp.loadout.known=cp_stage_known_moves(w);}
     sp.prof.hp=e->hp;
-    sp.prof.stamina=e->stamina;
     sp.x=e->x-w->arena_x+20;
     sp.y=e->z-w->arena_z+20;
     sp.fx=en->x-e->x;
@@ -1095,6 +1133,7 @@ static int pack_join(CpStageWorld *w,int k){
     sp.team=0;
     const int ci=combat_slot(w,&sp);
     if(ci<0)return -1;
+    enter_tired(w,ci,e);
     if(faceoff_on(w))cp_combat_fo_enable(&w->combat,ci,1);
     const int generation=cp_stage_cousin_generation(w,i+1);
     if(generation>0&&w->parts.tiers_on)cp_stage_genome_tiers(w->ancestry.forms[generation-1].form.body,w->combat.c[ci].tiers);
@@ -1253,7 +1292,6 @@ static void foe_spawn(const CpStageWorld *w,int i,CpCombatSpawn *sp){
     }
     sp->prof.speed=(e->species<6)?gait_speed(&e->profile,w->motion.sprint_k)*w->motion.jog_k:e->profile.speed*w->motion.jog_k;
     sp->prof.hp=e->hp;
-    sp->prof.stamina=e->stamina;
     sp->x=e->x-w->arena_x+20;
     sp->y=e->z-w->arena_z+20;
     sp->fx=w->player.x-e->x;
@@ -1268,6 +1306,7 @@ static void foe_join(CpStageWorld *w,int k){
     foe_spawn(w,i,&sp);
     const int ci=combat_slot(w,&sp);
     if(ci<0)return;
+    enter_tired(w,ci,e);
     if(faceoff_on(w))cp_combat_fo_enable(&w->combat,ci,1);
     const int generation=cp_stage_cousin_generation(w,i+1);
     if(generation>0&&w->parts.tiers_on)cp_stage_genome_tiers(w->ancestry.forms[generation-1].form.body,w->combat.c[ci].tiers);
@@ -1444,7 +1483,7 @@ static int foe_release(CpStageWorld *w,int k,int reason){
     CpStageCreature *e=&w->wild[i];
     if(f->fci[k]>=0&&reason!=CP_FOE_LEFT_DIED)cp_combat_remove(&w->combat,f->fci[k]);
     if(reason==CP_FOE_LEFT_DIED)foe_killed(w,i);
-    else{e->returning=1;e->speed=0;}
+    else{e->returning=1;e->speed=0;if(reason==CP_FOE_LEFT_ROUT||reason==CP_FOE_LEFT_HP)cp_stage_raid_quit(w,i);}
     ev_push(w,CP_STAGE_EV_FOE_LEFT,i+1,w->active+1,reason,e->hp,e->x,e->z);
     f->gone|=1u<<i;
     const int g=cp_stage_group(w,i);
@@ -1524,7 +1563,6 @@ static void start(CpStageWorld *w,int index){
          * star, slug and radial keep their authored speed x M. Only the stage: the arena's profile speed is its own. */
         s.c[i].prof.speed=(i==0||c[i]->species<6)?gait_speed(&c[i]->profile,w->motion.sprint_k)*w->motion.jog_k:c[i]->profile.speed*w->motion.jog_k;
         s.c[i].prof.hp=c[i]->hp;
-        s.c[i].prof.stamina=c[i]->stamina;
         s.c[i].x=c[i]->x-w->arena_x+20;
         s.c[i].y=c[i]->z-w->arena_z+20;
         s.c[i].fx=c[1-i]->x-c[i]->x;
@@ -1532,6 +1570,7 @@ static void start(CpStageWorld *w,int index){
         s.c[i].team=(uint8_t)i;
     }
     cp_combat_reset(&w->combat,&s);
+    enter_tired(w,0,p);enter_tired(w,1,e);
     cp_combat_ctx_enable(&w->combat,0,p->speed);   /* A72/A74: the player's pressed attacks pick a variant by distance and speed */
     if(faceoff_on(w)){cp_combat_fo_enable(&w->combat,0,1);cp_combat_fo_enable(&w->combat,1,0);}   /* A164: both fighters lock on each other */
     w->combat.c[0].ctx_on=CB_CTX_STAGE;
@@ -1659,6 +1698,22 @@ int cp_stage_jump(CpStageWorld *w){
     return 0;
 }
 static int32_t ground_mm(const CpStageWorld *w,float x,float z){return (int32_t)lroundf(cp_stage_ground(w,x,z)*1000);}
+/* Depth of the water over the ground as it is drawn: cp_stage_water_depth goes by whole cells, and on a bank between a dry cell and a deep one the
+ * ground is already metres under the surface (soak 4: a body slid 5 m down inside a "dry" cell). FIELD only; 0 with no wet cell beside the point. */
+static float wade_depth(const CpStageWorld *w,float x,float z){
+    const CpStageField *f=w->field;
+    if(w->setup.terrain!=CP_STAGE_FIELD||!field_ok(f)||!f->water_level)return 0;
+    float level=0;int wet=0;
+    for(int k=0;k<4;k++){
+        const float px=x+(k&1?.5f:-.5f)*f->cell,pz=z+(k&2?.5f:-.5f)*f->cell;
+        const int i=clampi(floor_int(clamp((px+f->half)/f->cell,-1,(float)f->n)),0,f->n-1),j=clampi(floor_int(clamp((pz+f->half)/f->cell,-1,(float)f->n)),0,f->n-1);
+        const size_t c=(size_t)j*f->n+i;
+        if(f->height[c]>0&&f->water_level[c]-f->height[c]>.7f&&(!wet||f->water_level[c]>level)){level=f->water_level[c];wet=1;}
+    }
+    if(!wet)return 0;
+    const float d=level-cp_stage_ground(w,x,z);
+    return d>0?d:0;
+}
 /* Slope-free collision sweep for direct movement and airborne drift. Water, bounds and obstacles still block. */
 static int fall_clear(const CpStageWorld *w,float x,float z,float nx,float nz,float r){
     if(ab(nx)>cp_stage_bound(w)||ab(nz)>cp_stage_bound(w))return 0;
@@ -1674,23 +1729,68 @@ static int fall_clear(const CpStageWorld *w,float x,float z,float nx,float nz,fl
         if(length(x+dx*t-o->x,z+dz*t-o->z)<o->r+r)return 0;
     }
     if(trunk_in_way(w,x,z,dx,dz,r,1)>=0)return 0;
+    const float deep=wade_depth(w,nx,nz);
+    if(deep>.7f&&deep>wade_depth(w,x,z)+.001f)return 0;   /* no deeper; out of it is always open */
     return 1;
+}
+/* One tick of a fall or a slide. What stops it stops it where it is met: a slide whose whole step does not fit takes half of it, a quarter, and so on down to millimetres (soak 4: a
+ * step longer than what was left to the foot of the slope was refused every tick, and the slide never ended). Returns 0 when it cannot move. */
+static int fall_move(const CpStageWorld *w,CpStageCreature *c,float dx,float dz,float r){
+    for(int k=0;k<8;k++,dx*=.5f,dz*=.5f){
+        if(!fall_clear(w,c->x,c->z,c->x+dx,c->z+dz,r))continue;
+        c->x+=dx;c->z+=dz;return 1;
+    }
+    return 0;
+}
+/* A slide needs somewhere to go. On ground too steep to stand on, whose fall line runs into something that stops the body (deep water, a trunk, a rock, the
+ * foot of a groove) within CP_BANK_DROP metres of height, the body is at rest against it: it stands, and may walk off in any direction. Without this the
+ * slide never ended there and no input was read again (soak 4: the pond held the player for good). A function of the place alone: a save made in such
+ * a spot is free on its first tick. */
+#define CP_BANK_DROP 3.f   /* starting value: the pond's bank is 1 to 2 m from the water line to the rim; checked by trap_sweep.gd */
+static int bank_hold(const CpStageWorld *w,float x,float z,float r,float limit){
+    if(w->setup.terrain!=CP_STAGE_FIELD)return 0;
+    const float top=cp_stage_ground(w,x,z);
+    float h=top;
+    for(int k=0;k<48;k++){
+        float gx,gz;ground_grad(w,x,z,&gx,&gz,.25f);
+        const float g=length(gx,gz);
+        if(g<=limit+.0001f)return 0;             /* it can come to a stop by itself */
+        const float nx=x-gx/g*.25f,nz=z-gz/g*.25f;
+        if(!fall_clear(w,x,z,nx,nz,r)||!fall_clear(w,x,z,x-gx/g*.01f,z-gz/g*.01f,r))return 1;   /* the short one: water goes by cells, and a long step can cut the corner of one */
+        const float nh=cp_stage_ground(w,nx,nz);
+        if(nh>=h-.001f)return 1;
+        if(top-nh>CP_BANK_DROP)return 0;
+        x=nx;z=nz;h=nh;
+    }
+    return 0;
+}
+/* Where a route starts for a player at rest on a bank: the rim above, straight up the slope (walk() goes there first). 1 when it moved the point. */
+static int bank_rim(const CpStageWorld *w,float *x,float *z){
+    CpSteerBody b;cp_steer_creature(&w->motion,&w->player,&b);
+    float gx,gz;ground_grad(w,*x,*z,&gx,&gz,.25f);
+    if(length(gx,gz)<=b.slide+.0001f||!bank_hold(w,*x,*z,b.r,b.slide))return 0;
+    float px=*x,pz=*z;
+    for(int k=0;k<48;k++){
+        const float g=length(gx,gz);
+        if(g<=b.climb){*x=px;*z=pz;return 1;}
+        px+=gx/g*.25f;pz+=gz/g*.25f;
+        ground_grad(w,px,pz,&gx,&gz,.25f);
+    }
+    return 0;
 }
 static void fall_tick(CpStageWorld *w){
     CpStageCreature *c=&w->player;
     float gx,gz;ground_grad(w,c->x,c->z,&gx,&gz,.25f);
     CpSteerBody b;cp_steer_creature(&w->motion,c,&b);
     float limit=w->order.verb==CP_STAGE_HEADING?b.climb:b.slide,g=length(gx,gz);   /* steered by hand: the climb limit (raised by adaptations, steer.c); otherwise the planner's grip */
-    c->sliding=g>limit+.0001f;
+    c->sliding=g>limit+.0001f&&!bank_hold(w,c->x,c->z,b.r,limit);
     if(c->sliding){
         float v=clamp(.4f+w->motion.slide_k*(g-limit),.4f,5);
         w->fall_dx_mm=(int32_t)lroundf(-gx/g*v*100);
         w->fall_dz_mm=(int32_t)lroundf(-gz/g*v*100);
     }
     float ox=c->x,oz=c->z;
-    float nx=c->x+w->fall_dx_mm*.001f,nz=c->z+w->fall_dz_mm*.001f;
-    if(fall_clear(w,c->x,c->z,nx,nz,b.r)){c->x=nx;c->z=nz;}
-    else w->fall_dx_mm=w->fall_dz_mm=0;
+    if(!fall_move(w,c,w->fall_dx_mm*.001f,w->fall_dz_mm*.001f,b.r))w->fall_dx_mm=w->fall_dz_mm=0;
     c->speed=length(c->x-ox,c->z-oz)*10;
     /* Trapezoidal (exact for constant g) at 10 Hz; integer mm and mm/s, g = 9.81 m/s². */
     int32_t prev_y=w->fall_y_mm,prev_v=w->fall_v_mm_s;
@@ -1703,7 +1803,7 @@ static void fall_tick(CpStageWorld *w){
         if(floor>w->fall_start_mm)w->fall_start_mm=floor;
         /* fall_start_mm is the height of the last ground contact (the takeoff, or the last steep slope touched while sliding), so
          * start - floor is the vertical air of this fall since it last touched the ground. */
-        if(length(gx,gz)>limit+.0001f){
+        if(length(gx,gz)>limit+.0001f&&!bank_hold(w,c->x,c->z,b.r,limit)){
             w->fall_start_mm=floor;
             /* Contact friction bounds slide energy to the measured vertical descent. */
             int32_t contact_v=(prev_y-floor)*10;if(contact_v<0)contact_v=0;
@@ -1747,14 +1847,14 @@ static void wild_fall_tick(CpStageWorld *w,CpStageCreature *c,const CpSteerBody 
     float gx,gz;ground_grad(w,c->x,c->z,&gx,&gz,.25f);float g=length(gx,gz);
     c->sliding=g>b->slide+.0001f;
     if(c->sliding){float v=cp_steer_slide(&w->motion,b,g);c->slip_dx=(int32_t)lroundf(-gx/g*v*100);c->slip_dz=(int32_t)lroundf(-gz/g*v*100);}
-    float ox=c->x,oz=c->z,nx=ox+c->slip_dx*.001f,nz=oz+c->slip_dz*.001f;
-    if(fall_clear(w,ox,oz,nx,nz,b->r)){c->x=nx;c->z=nz;}else c->slip_dx=c->slip_dz=0;
+    float ox=c->x,oz=c->z;
+    if(!fall_move(w,c,c->slip_dx*.001f,c->slip_dz*.001f,b->r))c->slip_dx=c->slip_dz=0;
     c->speed=length(c->x-ox,c->z-oz)*10;
     int32_t py=c->slip_y,pv=c->slip_v;c->slip_v-=981;c->slip_y+=(pv+c->slip_v)/20;
     int32_t floor=ground_mm(w,c->x,c->z);ground_grad(w,c->x,c->z,&gx,&gz,.25f);
     if(c->slip_y>floor)return;
     c->slip_y=floor;
-    if(length(gx,gz)>b->slide+.0001f){
+    if(length(gx,gz)>b->slide+.0001f&&!bank_hold(w,c->x,c->z,b->r,b->slide)){
         c->slip_start=floor;int32_t cv=py>floor?(py-floor)*10:0;if(cv>5000)cv=5000;if(c->slip_v < -cv)c->slip_v=-cv;return;
     }
     int drop=c->slip_start>floor?c->slip_start-floor:0;
@@ -1775,10 +1875,12 @@ static void walk(CpStageWorld *w,CpStageCreature *c,float dx,float dz,float spee
     const float ox=c->x,oz=c->z,old=c->speed,r=cp_combat_body_radius(&c->profile);
     CpSteerBody body;
     cp_steer_creature(m,c,&body);
+    int held=0;   /* at rest against water, a trunk or a rock on ground too steep to stand on: it walks off as on a slope at its limit */
     speed*=cp_stage_ground_speed(w,c->x,c->z);   /* undergrowth slows, a game trail speeds (1 unless the field is tuned; island-realism M3) */
     if(c!=&w->player){
         float gx,gz;ground_grad(w,c->x,c->z,&gx,&gz,.25f);
-        if(c->slip_air||length(gx,gz)>body.slide+.0001f){
+        if(!c->slip_air&&length(gx,gz)>body.slide+.0001f)held=bank_hold(w,c->x,c->z,r,body.slide);
+        if(c->slip_air||(length(gx,gz)>body.slide+.0001f&&!held)){
             if(!c->slip_air){c->slip_air=1;c->slip_y=c->slip_start=ground_mm(w,ox,oz);c->slip_v=c->slip_dx=c->slip_dz=0;}
             wild_fall_tick(w,c,&body);return;
         }
@@ -1789,17 +1891,22 @@ static void walk(CpStageWorld *w,CpStageCreature *c,float dx,float dz,float spee
     if(c==&w->player){
         float gx,gz;ground_grad(w,c->x,c->z,&gx,&gz,.25f);
         float limit=w->order.verb==CP_STAGE_HEADING?body.climb:body.slide;
-        if(length(gx,gz)>limit+.0001f){
+        if(length(gx,gz)>limit+.0001f)held=bank_hold(w,c->x,c->z,r,limit);
+        if(length(gx,gz)>limit+.0001f&&!held){
             w->falling=1;w->running=CP_GAIT_RUN;w->fall_y_mm=w->fall_start_mm=ground_mm(w,ox,oz);
             w->fall_v_mm_s=0;w->fall_dx_mm=w->fall_dz_mm=0;
             fall_tick(w);return;
         }
     }
+    if(held&&(dx!=0||dz!=0)&&!(c==&w->player&&w->order.verb==CP_STAGE_HEADING)){   /* an order walks up the bank first; its route starts on the rim */
+        float gx,gz;ground_grad(w,c->x,c->z,&gx,&gz,.25f);dx=gx;dz=gz;
+        if(speed<jog)speed=jog;
+    }
     const float grade=cp_stage_ground(w,c->x+c->fx,c->z+c->fz)-cp_stage_ground(w,c->x,c->z);
     CpSteer st={c->fx,c->fz,c->speed,c->omega,c->pivot};
     const int direct=c==&w->player&&w->order.verb==CP_STAGE_HEADING;
     const float limit=body.climb;
-    const float sf=cp_steer_slope(m,&body,direct&&grade>limit?limit:grade);
+    const float sf=cp_steer_slope(m,&body,(direct||held)&&grade>limit?limit:grade);
     const float v=cp_steer_tick(m,&body,&st,dx,dz,speed,jog,sf);
     c->fx=st.fx;
     c->fz=st.fz;
@@ -1811,13 +1918,17 @@ static void walk(CpStageWorld *w,CpStageCreature *c,float dx,float dz,float spee
         float gx,gz;ground_grad(w,nx,nz,&gx,&gz,.25f);
         float limit=body.climb;
         float h=cp_stage_ground(w,ox,oz),nh=cp_stage_ground(w,nx,nz);
-        if(fall_clear(w,ox,oz,nx,nz,r)&&step>0&&nh<=h&&(length(gx,gz)>limit+.0001f||(h-nh>limit*step+.04f))){
+        if(!held&&fall_clear(w,ox,oz,nx,nz,r)&&step>0&&nh<=h&&(length(gx,gz)>limit+.0001f||(h-nh>limit*step+.04f))&&!bank_hold(w,nx,nz,r,limit)){
             w->falling=1;w->running=CP_GAIT_RUN;w->fall_y_mm=w->fall_start_mm=ground_mm(w,ox,oz);w->fall_v_mm_s=0;
             w->fall_dx_mm=(int32_t)lroundf(c->fx*step*1000);w->fall_dz_mm=(int32_t)lroundf(c->fz*step*1000);
             c->x=nx;c->z=nz;c->sliding=length(gx,gz)>limit+.0001f;c->speed=step*10;return;
         }
     }
-    if(steep_up(w,c,c->x,c->z,nx,nz)){
+    if(held&&fall_clear(w,c->x,c->z,nx,nz,r)){
+        c->x=nx;
+        c->z=nz;
+    }
+    else if(steep_up(w,c,c->x,c->z,nx,nz)){
         /* the cell ahead is above the ceiling and higher than here: refuse it (the same predicate the slide below uses) */
     }
     else if(cp_stage_can_walk(w,c->x,c->z,nx,nz,r)){
@@ -1872,7 +1983,7 @@ static void walk(CpStageWorld *w,CpStageCreature *c,float dx,float dz,float spee
     ground_grad(w,c->x,c->z,&gx,&gz,.5f);
     const float g=length(gx,gz),vs=cp_steer_slide(m,&body,g);
     c->sliding=0;
-    if(vs>0&&g>.00001f){
+    if(vs>0&&g>.00001f&&!bank_hold(w,c->x,c->z,r,body.slide)){
         const float sx=c->x-gx/g*vs*.1f,sz=c->z-gz/g*vs*.1f;
         if(cp_stage_can_walk(w,c->x,c->z,sx,sz,r)){
             c->x=sx;
@@ -2098,6 +2209,7 @@ static void finish(CpStageWorld *w,int outcome){finish_by(w,outcome,0);}
 static void finish_by(CpStageWorld *w,int outcome,int by){
     CpStageCreature *e=&w->wild[w->active];
     if(outcome==CP_STAGE_VICTORY)cp_stage_raid_win(w);
+    if(outcome==CP_STAGE_VICTORY||by==w->active+1)cp_stage_raid_quit(w,w->active);   /* it was beaten, or it is the one that ran */
     w->outcome=outcome;
     w->active=-1;
     memset(&w->pt,0,sizeof w->pt);   /* A232: the kept target and every pointer clock end with the fight (all zero unless setup.pointer) */
@@ -2689,13 +2801,63 @@ static void bodies_separate(CpStageWorld *w){
         (void)moved_a;(void)moved_c;
     }
 }
+/* A257: the giant of the pass (CP_OBSTACLE_GIANT). Everything alive that comes up to it is thrown back towards the nest, CP_GIANT_SHOVE_T ticks of every
+ * CP_GIANT_PERIOD_T; in between nobody gets farther than beside it, so nobody slips past. No damage. The clock is the world's tick, so it keeps no state. In a fight
+ * it throws nobody, but the player still gets no farther than beside it. Returns 1 thrown, 2 only held, 0 not touched. */
+static int giant_shove(CpStageWorld *w,CpStageCreature *c,const CpStageObstacle *o,float ax,float az,int fight){
+    const float dx=c->x-o->x,dz=c->z-o->z,ahead=dx*ax+dz*az;
+    const float off=length(dx,dz);
+    if(off>=CP_GIANT_WALL_M||ahead>=CP_GIANT_REACH_M)return 0;
+    const int thrown=!fight&&off<CP_GIANT_GUARD_M&&w->tick%CP_GIANT_PERIOD_T<CP_GIANT_SHOVE_T;
+    if(!thrown&&ahead>=CP_GIANT_FRONT_M)return 0;
+    float far=CP_GIANT_SHOVE_M;
+    if(!thrown&&CP_GIANT_FRONT_M-ahead<far)far=CP_GIANT_FRONT_M-ahead;
+    /* towards the nest; where a wall or the giant's own legs are in the way, to the side it stands on, then the other; and shorter when nothing longer fits */
+    const float side=dx*-az+dz*ax>=0?1.f:-1.f;
+    static const float turn[5][2]={{1,0},{.7071068f,.7071068f},{.7071068f,-.7071068f},{0,1},{0,-1}};
+    for(int half=0;half<2;half++)for(int k=0;k<5;k++){
+        const float s=(half?.5f:1.f)*far,u=turn[k][0]*s,v=turn[k][1]*s*side;
+        if(body_step(w,c,c->x+ax*u-az*v,c->z+az*u+ax*v))return thrown?1:2;
+    }
+    return 0;
+}
+static void giant_step(CpStageWorld *w){
+    const int fight=w->active>=0;
+    for(int g=0;g<w->setup.n_obstacles;g++){
+        const CpStageObstacle *o=&w->setup.obstacles[g];
+        if(o->type!=CP_OBSTACLE_GIANT)continue;
+        float ax=w->setup.nest_x-o->x,az=w->setup.nest_z-o->z;
+        const float l=length(ax,az);
+        if(l<1.f)continue;
+        ax/=l;az/=l;
+        for(int i=-1;i<(fight?0:w->setup.n);i++){
+            CpStageCreature *c=i<0?&w->player:&w->wild[i];
+            if(i<0&&w->falling&&!w->respawn_ticks&&!w->parts.lost){   /* in the air too (soak 4: a sprint and a jump went by it): it swats the jump back the way it came */
+                const float dx=c->x-o->x,dz=c->z-o->z;
+                const float off=length(dx,dz);
+                if(off<CP_GIANT_WALL_M&&dx*ax+dz*az<(off<CP_GIANT_GUARD_M?CP_GIANT_REACH_M:CP_GIANT_FRONT_M)){
+                    if(w->fall_dx_mm*ax+w->fall_dz_mm*az<0)ev_push(w,CP_STAGE_EV_GIANT,1,1,0,CP_GIANT_SWAT_M*CP_GIANT_SHOVE_T,c->x,c->z);
+                    w->fall_dx_mm=(int32_t)lroundf(ax*CP_GIANT_SWAT_M*1000);w->fall_dz_mm=(int32_t)lroundf(az*CP_GIANT_SWAT_M*1000);
+                }
+                continue;
+            }
+            if(i<0?(w->falling||w->respawn_ticks>0||w->parts.lost):(c->dead||c->slip_air||cp_stage_creature_hidden(w,i)))continue;
+            const int how=giant_shove(w,c,o,ax,az,fight);
+            if(!how)continue;
+            if(fight){w->combat.c[0].x=c->x-w->arena_x+20;w->combat.c[0].y=c->z-w->arena_z+20;continue;}
+            c->speed=0;
+            if(i<0&&w->order.verb==CP_STAGE_GO&&(w->order.x-o->x)*ax+(w->order.z-o->z)*az<CP_GIANT_REACH_M){w->order=(CpStageInput){0};path_clear(w);}   /* a click at it or past it ends there; the click that walks away goes on */
+            if(how==1&&w->tick%CP_GIANT_PERIOD_T==0)ev_push(w,CP_STAGE_EV_GIANT,i+1,i+1,0,CP_GIANT_SHOVE_M*CP_GIANT_SHOVE_T,c->x,c->z);
+        }
+    }
+}
 /* ---- A108 pack: a companion follows the player ----
  * Same body, steering (walk), walkability (walk_ok) and planner (plan_core on the player's nav grid) as any creature; its own grip and speed:
  * the gaits are the player's law (Froude number by body size, motion.jog_k) without the wild damping, so an equal body keeps pace. */
 static void pack_gaits(const CpStageWorld *w,const CpStageCreature *e,float *jog,float *run){
     if(e->species<6){
-        *jog=gait_speed(&e->profile,w->motion.walk_fr)*w->motion.jog_k;
-        *run=gait_speed(&e->profile,w->motion.sprint_k)*w->motion.jog_k;
+        *jog=wild_gait(e,w->motion.walk_fr)*w->motion.jog_k;
+        *run=wild_gait(e,w->motion.sprint_k)*w->motion.jog_k;
     }
     else{*jog=e->profile.speed*w->motion.jog_k;*run=*jog*1.5f;}   /* star, slug, radial: their authored speed */
 }
@@ -2850,8 +3012,8 @@ static void nest_flee(CpStageWorld *w,CpStageCreature *e){
     }
     const int by_size=e->species<6;
     const float k=w->motion.wild_k*w->motion.jog_k;
-    const float jog=by_size?gait_speed(&e->profile,w->motion.walk_fr)*k:e->profile.speed;
-    const float run=by_size?gait_speed(&e->profile,w->motion.sprint_k)*w->motion.jog_k:jog;   /* a sprint at the player's own scale, not the slow wild chase */
+    const float jog=by_size?wild_gait(e,w->motion.walk_fr)*k:e->profile.speed;
+    const float run=by_size?wild_gait(e,w->motion.sprint_k)*w->motion.jog_k:jog;   /* a sprint at the player's own scale, not the slow wild chase */
     walk(w,e,tx-e->x,tz-e->z,run,jog);
 }
 static void wild_tick(CpStageWorld *w,int skip,int engage){
@@ -2921,7 +3083,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
             /* FL4 starting return walk 2 m/s: 35 m / 20 s plus turning;
              * checked by test_nest's home-within-400-ticks test. */
             const int scattering=w->nests.nest[cp_stage_grazer_nest(w,i)].scatter_t>0;
-            float speed=scattering?run:fmaxf(jog,2.f);
+            float speed=scattering?run:fmaxf(jog,2.f*species_factor(e->species));
             speed=d>.2f?fminf(speed,sqrtf(fmaxf(0,d-.1f)*12.f)):0;
             walk(w,e,dx,dz,speed,jog); /* settle to idle at the goal, including a waiting leader */
             continue;
@@ -2929,7 +3091,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         if(cp_stage_family(w,i)){
             const float dx=e->home_x-e->x,dz=e->home_z-e->z,d=length(dx,dz);
             float jog,run;pack_gaits(w,e,&jog,&run);
-            walk(w,e,dx,dz,d>.6f?fminf(fmaxf(jog,2.f),d/CP_STAGE_DT):0,jog);
+            walk(w,e,dx,dz,d>.6f?fminf(fmaxf(jog,2.f*species_factor(e->species)),d/CP_STAGE_DT):0,jog);
             continue;
         }
         if(cp_stage_creature_hidden(w,i))continue;   /* asleep by day (W8): it neither walks nor engages */
@@ -2978,9 +3140,9 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         /* species >= 6 (star, slug, radial) keep their own authored speeds; the daytime and night bodies follow the Froude law */
         const int by_size=e->species<6;
         const float k=w->motion.wild_k*w->motion.jog_k;
-        float jog=by_size?gait_speed(&e->profile,w->motion.walk_fr)*k:e->profile.speed*w->motion.jog_k,espeed=jog;
+        float jog=by_size?wild_gait(e,w->motion.walk_fr)*k:e->profile.speed*w->motion.jog_k,espeed=jog;
         /* chasing or fleeing is a run; roaming, returning home and hunkering are walks */
-        if(by_size&&!e->returning&&(hostile||cp_stage_social_leaving(w,i)||timid_flee))espeed=gait_speed(&e->profile,CP_STAGE_WILD_RUN_FR)*k;
+        if(by_size&&!e->returning&&(hostile||cp_stage_social_leaving(w,i)||timid_flee))espeed=wild_gait(e,CP_STAGE_WILD_RUN_FR)*k;
         /* A star probes slowly on tube feet, and rows at full speed when driven off or provoked. */
         if(e->species==6&&!hostile&&!e->returning&&!cp_stage_social_leaving(w,i))espeed=.3f*w->motion.jog_k;
         if(cp_stage_song_arrived(w,i))espeed=0;   /* a walk-off or a scare ends at its distance and waits there */
@@ -3237,6 +3399,7 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
     if(w->active>=0)engage=0;
     wild_tick(w,skip,engage);
     bodies_separate(w);
+    giant_step(w);
     cp_stage_lineage_tick(w,lineage_x,lineage_z);
     if(w->debug_flags&CP_STAGE_FLAG_INF_STAMINA){   /* debug: never tired (run bar, move stamina, the fight's creature); hp is not touched */
         w->player.stamina=w->player.profile.stamina;
@@ -3967,7 +4130,9 @@ int cp_stage_debug(CpStageWorld *w,const CpStageDebug *d){
         case CP_STAGE_DBG_GRANT:{
             if(d->a<-1||d->a>=CP_STAGE_PART_COUNT)return -1;
             for(int p=d->a<0?0:d->a,end=d->a<0?CP_STAGE_PART_COUNT:d->a+1;p<end;p++){
-                w->parts.discovered|=1ULL<<p;w->parts.owned|=1ULL<<p;
+                w->parts.discovered|=1ULL<<p;
+                if(d->v==1.f)continue;               /* found, not paid: what the first quest and a kill give */
+                w->parts.owned|=1ULL<<p;
                 if(w->parts.level[p]<1)w->parts.level[p]=1;
             }
             w->parts.used=1;
@@ -4103,6 +4268,28 @@ const char *cp_stage_snapshot_error(int code){
         case CP_STAGE_SNAP_ERR_HASH:return "snapshot is corrupt (state hash mismatch)";
         default:return "unknown snapshot error";
     }
+}
+int cp_stage_giant_add(CpStageWorld *w,float x,float z,float r){
+    if(!w||!isfinite(x)||!isfinite(z)||!isfinite(r)||r<=0||ab(x)>1000||ab(z)>1000)return -1;
+    for(int i=0;i<w->setup.n_obstacles;i++)if(w->setup.obstacles[i].type==CP_OBSTACLE_GIANT)return 0;
+    if(w->setup.n_obstacles>=CP_STAGE_MAX_OBSTACLES)return -2;
+    if(w->active>=0)for(int i=-1;i<w->setup.n;i++){        /* a fight keeps its own places: nobody in it is moved */
+        const CpStageCreature *c=i<0?&w->player:&w->wild[i];
+        if(length(c->x-x,c->z-z)<r+cp_combat_body_radius(&c->profile)+.1f)return -3;
+    }
+    float ax=w->setup.nest_x-x,az=w->setup.nest_z-z;
+    const float l=length(ax,az);
+    if(l<1.f)return -1;
+    ax/=l;az/=l;
+    w->setup.obstacles[w->setup.n_obstacles++]=(CpStageObstacle){x,z,r,CP_OBSTACLE_GIANT};
+    for(int i=-1;i<w->setup.n;i++){
+        CpStageCreature *c=i<0?&w->player:&w->wild[i];
+        if(length(c->x-x,c->z-z)>=r+cp_combat_body_radius(&c->profile)+.1f)continue;
+        c->x=x+ax*CP_GIANT_REACH_M;c->z=z+az*CP_GIANT_REACH_M;c->speed=0;
+    }
+    path_clear(w);
+    w->hash=cp_stage_hash(w);
+    return 1;
 }
 int cp_stage_attach_field(CpStageWorld *w,const CpStageField *f){
     if(!w||(f&&!field_ok(f)))return -1;

@@ -22,6 +22,14 @@ var model: Dictionary = {}          # {title, step_title, hint, index, total, ma
 var collapsed := false
 var enabled := true
 var hide_now := false               # menus and the journal cover the card
+var quiet := false:                 # the tutorial strip is speaking: the card keeps its title and holds its line
+	set(v):
+		if v != quiet:
+			quiet = v
+			queue_redraw()
+var beat_title := ""                # the task just done, shown with its tick in the place of the next one for BEAT_S
+var _beat := 0.0
+const BEAT_S := 2.2                 # STARTING VALUE: long enough to look up at the chime (goals_test: each task has its beat)
 var truncated := 0                  # hint lines cut with an ellipsis in the last draw
 var _swap := 1.0                    # 0 -> 1 after the task changed
 var _last_key := ""
@@ -42,6 +50,16 @@ func set_model(m: Dictionary) -> void:
 		_last_key = key
 	queue_redraw()
 
+## A task was done: its title, ticked and green, before the next one takes its place. The chime says look here.
+func done_beat(title: String) -> void:
+	beat_title = title
+	_beat = BEAT_S
+	_flash = 1.0
+	queue_redraw()
+
+func beating() -> bool:
+	return _beat > 0.0
+
 func toggle() -> void:
 	collapsed = not collapsed
 	queue_redraw()
@@ -57,6 +75,11 @@ func _process(dt: float) -> void:
 	_alpha = a
 	_swap = Style.approach(_swap, 1.0, dt, 0.18)
 	_flash = maxf(_flash - dt / 1.6, 0.0)
+	if _beat > 0.0:
+		_beat = maxf(_beat - dt, 0.0)
+		if _beat == 0.0:
+			_swap = 0.0                      # the next task fades in now
+		moving = true
 	visible = _alpha > 0.01
 	if moving:
 		queue_redraw()
@@ -67,10 +90,29 @@ func card_rect() -> Rect2:
 	var h := Style.u(36.0) if collapsed else _height()
 	return Rect2(Vector2(Style.u(MARGIN), Style.u(MARGIN)), Vector2(Style.u(44.0) + Style.u(110.0) if collapsed else w, h))
 
+## Where the next card may start (px), 0 while this one is off.
+func right_edge() -> float:
+	return card_rect().end.x + Style.u(12.0) if visible and enabled and not model.is_empty() else 0.0
+
+## A reminder: the copper line runs once more.
+func nudge() -> void:
+	_flash = 1.0
+
 func _height() -> float:
 	var parts: Array = model.get("parts", [])
 	var lines := _hint_lines()
-	return Style.u(92.0) + Style.u(21.0) * lines.size() + (Style.u(22.0) * parts.size() if parts.size() > 1 else 0.0)
+	if bool(model.get("finished", false)) and not beating():
+		return Style.u(40.0)
+	if _title_only():
+		return Style.u(84.0)
+	return Style.u(92.0) + Style.u(21.0) * lines.size() + (Style.u(22.0) * parts.size() if parts.size() > 1 else 0.0) + Style.u(26.0) * _also().size()
+
+## The other open tasks, by their titles.
+func _also() -> Array:
+	return model.get("also", [])
+
+func _title_only() -> bool:
+	return quiet or beating()
 
 func _hint_lines() -> PackedStringArray:
 	var f := Style.font_sans()
@@ -104,11 +146,11 @@ func _draw() -> void:
 	draw_line(r.position + Vector2(Style.u(14.0), Style.u(3.0)), r.position + Vector2(Style.u(14.0), r.size.y - Style.u(3.0)), Color(COPPER_D, 0.3 * a), 1.0)
 	var x := r.position.x + Style.u(24.0)
 	var y := r.position.y + Style.u(24.0)
-	var head := "K  " + Strings.t("jt_tasks")
+	var head := "K"                  # the key that folds it; the marks beside it say it is the list of tasks
 	if collapsed:
-		draw_string(fm, Vector2(x - Style.u(8.0), y), head, HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(16.0)), Color(COPPER_D, a))
+		Style.put(self, fm, Vector2(x - Style.u(8.0), y), head, HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(16.0)), Color(COPPER_D, a))
 		return
-	draw_string(fm, Vector2(x, y), head, HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(15.0)), Color(COPPER_D, a))
+	Style.put(self, fm, Vector2(x, y), head, HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(15.0)), Color(COPPER_D, a))
 	# the marks of the chain
 	var marks: Array = model.get("marks", [])
 	var mx := r.end.x - Style.u(20.0) - Style.u(16.0) * marks.size()
@@ -125,15 +167,25 @@ func _draw() -> void:
 	var swap := Style.ease_out(_swap)
 	var ca := a * swap
 	y += Style.u(30.0)
-	if bool(model.get("finished", false)):
-		draw_string(fi, Vector2(x, y), Strings.t("quest_done"), HORIZONTAL_ALIGNMENT_LEFT, int(Style.u(WIDTH - 44.0)), int(Style.u(22.0)), Color(INK_T, ca))
+	if beating():
+		var c := Vector2(x + Style.u(8.0), y - Style.u(7.0))
+		draw_polyline(PackedVector2Array([c + Vector2(-Style.u(7.0), 0), c + Vector2(-Style.u(2.0), Style.u(6.0)), c + Vector2(Style.u(8.0), -Style.u(7.0))]), Color(LICHEN_D, a), Style.u(3.0), true)
+		# the tick takes 24 of the line: a long title ("Destruye el nido saqueador") is set a little smaller, never cut
+		var room := Style.u(WIDTH - 62.0)
+		var px := minf(Style.u(24.0), floorf(Style.u(24.0) * room / maxf(Style.text_width(fi, beat_title, Style.u(24.0)), 1.0)))
+		Style.put(self, fi, Vector2(x + Style.u(24.0), y), beat_title, HORIZONTAL_ALIGNMENT_LEFT, -1, int(px), Color(LICHEN_D, a))
+		_flash_line(r, a)
 		return
+	if bool(model.get("finished", false)):
+		return                           # five green marks say it
 	var title := String(model.get("step_title", ""))
-	draw_string(fi, Vector2(x, y), title, HORIZONTAL_ALIGNMENT_LEFT, int(Style.u(WIDTH - 44.0)), int(Style.u(24.0)), Color(INK_T, ca))
+	Style.put(self, fi, Vector2(x, y), title, HORIZONTAL_ALIGNMENT_LEFT, int(Style.u(WIDTH - 44.0)), int(Style.u(24.0)), Color(INK_T, ca))
+	if _title_only():
+		return
 	y += Style.u(8.0)
 	for line in _hint_lines():
 		y += Style.u(21.0)
-		draw_string(fs, Vector2(x, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(15.5)), Color(INK_SOFT, ca))
+		Style.put(self, fs, Vector2(x, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(15.5)), Color(INK_SOFT, ca))
 	var parts: Array = model.get("parts", [])
 	if parts.size() > 1:
 		y += Style.u(8.0)
@@ -144,6 +196,15 @@ func _draw() -> void:
 				draw_circle(c, Style.u(4.5), Color(LICHEN_D, ca))
 			else:
 				draw_arc(c, Style.u(4.5), 0.0, TAU, 16, Color(INK_FAINT, ca), 1.4, true)
-			draw_string(fs, Vector2(x + Style.u(20.0), y), String(p.text), HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(15.5)), Color(INK_T if not bool(p.done) else INK_FAINT, ca))
+			Style.put(self, fs, Vector2(x + Style.u(20.0), y), String(p.text), HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(15.5)), Color(INK_T if not bool(p.done) else INK_FAINT, ca))
+	y += Style.u(4.0) if not _also().is_empty() else 0.0
+	for other in _also():
+		y += Style.u(26.0)
+		draw_arc(Vector2(x + Style.u(6.0), y - Style.u(6.0)), Style.u(5.0), 0.0, TAU, 20, Color(COPPER_D, ca), 1.6, true)      # the same open mark as in the row above
+		Style.put(self, fi, Vector2(x + Style.u(20.0), y), String(other), HORIZONTAL_ALIGNMENT_LEFT, int(Style.u(WIDTH - 64.0)), int(Style.u(19.0)), Color(INK_SOFT, ca))
+	_flash_line(r, a)
+
+func _flash_line(r: Rect2, a: float) -> void:
 	if _flash > 0.0:
+		draw_rect(r.grow(Style.u(1.5)), Color(COPPER_D, _flash * a), false, Style.u(3.0))
 		draw_line(Vector2(r.position.x + Style.u(14.0), r.end.y - Style.u(1.0)), Vector2(r.position.x + Style.u(14.0) + (r.size.x - Style.u(28.0)) * Style.ease_out(1.0 - _flash), r.end.y - Style.u(1.0)), Color(COPPER_D, _flash * a), 2.0)

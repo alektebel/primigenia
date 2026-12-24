@@ -4,120 +4,130 @@
 	"island": "greybox",
 	"zones": [
 		{
-			"id": "outside_valley",
+			"id": "scree_and_outside",
 			"layer": "forest",
 			"shape": "ring",
 			"x": 0,
 			"z": 0,
-			"r0": 176,
+			"r0": 140,
 			"r1": 100000,
-			"feather": 10,
+			"feather": 34,
 			"strength": 1.0
 		},
 		{
-			"id": "grazer_channel_walls",
+			"id": "grazer_ridge",
 			"layer": "forest",
 			"shape": "polyline",
 			"pts": [
 				[
-					0,
-					0
+					-33,
+					-14
 				],
 				[
-					-65,
-					-37.5
+					-40,
+					-46
 				],
 				[
-					-90,
-					-60
+					-50,
+					-72
 				],
 				[
-					-90,
-					-110
-				],
-				[
-					0,
-					-130
+					-86,
+					-128
 				]
 			],
-			"half_width": 26,
-			"inner": 12,
-			"feather": 10,
-			"strength": 0.6
+			"half_width": 7,
+			"inner": 0.0,
+			"feather": 14,
+			"strength": 0.25
 		},
 		{
-			"id": "raider_channel_walls",
+			"id": "grazer_ridge_south",
 			"layer": "forest",
 			"shape": "polyline",
 			"pts": [
 				[
-					0,
-					0
+					-46,
+					37
 				],
 				[
-					65,
-					-37.5
+					-63,
+					59
 				],
 				[
-					90,
-					-60
-				],
-				[
-					90,
-					-110
-				],
-				[
-					0,
-					-130
+					-88,
+					84
 				]
 			],
-			"half_width": 26,
-			"inner": 12,
-			"feather": 10,
-			"strength": 0.6
+			"half_width": 7,
+			"inner": 0.0,
+			"feather": 14,
+			"strength": 0.25
 		},
 		{
-			"id": "pass_channel_walls",
+			"id": "raider_ridge",
 			"layer": "forest",
 			"shape": "polyline",
 			"pts": [
 				[
-					0,
-					0
+					21,
+					-10
 				],
 				[
-					0,
-					-165
+					21,
+					-32
 				],
 				[
-					0,
-					-195
-				],
-				[
-					0,
-					-225
-				],
-				[
-					0,
-					-265
-				],
-				[
-					0,
-					-285
-				],
-				[
-					-100,
-					-350
-				],
-				[
-					-300,
-					-550
+					26,
+					-58
 				]
 			],
-			"half_width": 20,
-			"inner": 8,
-			"feather": 8,
-			"strength": 0.7
+			"half_width": 5,
+			"inner": 0.0,
+			"feather": 14,
+			"strength": 0.25
+		},
+		{
+			"id": "overlook_rise",
+			"layer": "forest",
+			"shape": "polyline",
+			"pts": [
+				[
+					-60,
+					-92
+				],
+				[
+					-28,
+					-98
+				]
+			],
+			"half_width": 7,
+			"inner": 0.0,
+			"feather": 14,
+			"strength": 0.25
+		},
+		{
+			"id": "south_knolls",
+			"layer": "forest",
+			"shape": "polyline",
+			"pts": [
+				[
+					28,
+					54
+				],
+				[
+					46,
+					72
+				],
+				[
+					72,
+					86
+				]
+			],
+			"half_width": 8,
+			"inner": 0.0,
+			"feather": 14,
+			"strength": 0.25
 		},
 		{
 			"id": "home_floor",
@@ -125,9 +135,9 @@
 			"shape": "circle",
 			"x": 0,
 			"z": 0,
-			"r": 40,
-			"feather": 22,
-			"strength": 1.0
+			"r": 18,
+			"feather": 12,
+			"strength": 1
 		},
 		{
 			"id": "grazer_hollow_floor",
@@ -135,124 +145,145 @@
 			"shape": "circle",
 			"x": -65,
 			"z": -37.5,
-			"r": 40,
-			"feather": 22,
-			"strength": 1.0
+			"r": 24,
+			"feather": 14,
+			"strength": 1
 		},
 		{
 			"id": "raider_hollow_floor",
-			"layer": "meadow",
+			"layer": "clearing",
 			"shape": "circle",
 			"x": 65,
 			"z": -37.5,
-			"r": 40,
-			"feather": 22,
-			"strength": 1.0
+			"r": 15,
+			"feather": 10,
+			"strength": 0.9
 		},
 		{
-			"id": "grazer_channel_floor",
-			"layer": "meadow",
+			"id": "stream_bank",
+			"layer": "bank",
 			"shape": "polyline",
 			"pts": [
 				[
-					0,
-					0
+					-164,
+					-31
 				],
 				[
-					-65,
-					-37.5
+					-157,
+					-30
 				],
 				[
-					-90,
-					-60
+					-136,
+					-24
 				],
 				[
-					-90,
+					-110,
+					-14
+				],
+				[
+					-84,
+					-6
+				],
+				[
+					-60,
+					-11
+				],
+				[
+					-44,
+					-6
+				],
+				[
+					-34,
+					5
+				],
+				[
+					-24,
+					22
+				],
+				[
+					-9,
+					34
+				]
+			],
+			"half_width": 5,
+			"inner": 0.0,
+			"feather": 4,
+			"strength": 1
+		},
+		{
+			"id": "outlet_bank",
+			"layer": "bank",
+			"shape": "polyline",
+			"pts": [
+				[
+					8,
+					36
+				],
+				[
+					24,
+					29
+				],
+				[
+					40,
+					16
+				],
+				[
+					51,
+					-10
+				],
+				[
+					53,
+					-38
+				],
+				[
+					57,
+					-62
+				],
+				[
+					56,
+					-88
+				],
+				[
+					47,
 					-110
 				],
 				[
-					0,
-					-130
-				]
-			],
-			"half_width": 10,
-			"inner": 0.0,
-			"feather": 8,
-			"strength": 1.0
-		},
-		{
-			"id": "raider_channel_floor",
-			"layer": "meadow",
-			"shape": "polyline",
-			"pts": [
-				[
-					0,
-					0
+					35,
+					-129
 				],
 				[
-					65,
-					-37.5
+					20,
+					-139
 				],
 				[
-					90,
-					-60
+					3,
+					-147
 				],
 				[
-					90,
-					-110
+					-6,
+					-154
+				],
+				[
+					-8,
+					-166
+				],
+				[
+					-6,
+					-180
 				],
 				[
 					0,
-					-130
-				]
-			],
-			"half_width": 10,
-			"inner": 0.0,
-			"feather": 8,
-			"strength": 1.0
-		},
-		{
-			"id": "pass_channel_floor",
-			"layer": "meadow",
-			"shape": "polyline",
-			"pts": [
-				[
-					0,
-					0
-				],
-				[
-					0,
-					-165
-				],
-				[
-					0,
-					-195
-				],
-				[
-					0,
-					-225
-				],
-				[
-					0,
-					-265
+					-194
 				],
 				[
 					0,
 					-285
-				],
-				[
-					-100,
-					-350
-				],
-				[
-					-300,
-					-550
 				]
 			],
-			"half_width": 6,
+			"half_width": 5,
 			"inner": 0.0,
-			"feather": 6,
-			"strength": 1.0
+			"feather": 4,
+			"strength": 1
 		},
 		{
 			"id": "pond_bank",
@@ -262,7 +293,7 @@
 			"z": 40,
 			"r": 9,
 			"feather": 5,
-			"strength": 1.0
+			"strength": 1
 		},
 		{
 			"id": "sinkhole_rim",
@@ -275,24 +306,24 @@
 			"strength": 0.8
 		},
 		{
-			"id": "half_see_knoll_clearing",
-			"layer": "clearing",
-			"shape": "circle",
-			"x": 0,
-			"z": -65,
-			"r": 22,
-			"feather": 10,
-			"strength": 1.0
-		},
-		{
 			"id": "pass_guard_clearing",
 			"layer": "clearing",
 			"shape": "circle",
-			"x": 5,
-			"z": -174,
-			"r": 22,
+			"x": 3,
+			"z": -170,
+			"r": 20,
+			"feather": 10,
+			"strength": 0.9
+		},
+		{
+			"id": "overlook_clearing",
+			"layer": "clearing",
+			"shape": "circle",
+			"x": 2,
+			"z": -134,
+			"r": 9,
 			"feather": 8,
-			"strength": 0.8
+			"strength": 0.7
 		}
 	],
 	"keep_out": [
@@ -306,141 +337,194 @@
 		{
 			"id": "mark_grazer_hollow",
 			"shape": "circle",
-			"x": -65,
+			"x": -65.0,
 			"z": -37.5,
 			"r": 12
 		},
 		{
 			"id": "mark_raider_hollow",
 			"shape": "circle",
-			"x": 65,
+			"x": 65.0,
 			"z": -37.5,
 			"r": 12
 		},
 		{
 			"id": "mark_far_grey_needle",
 			"shape": "circle",
-			"x": 0,
-			"z": -500,
+			"x": 0.0,
+			"z": -500.0,
 			"r": 12
 		},
 		{
 			"id": "mark_pass_guard",
 			"shape": "circle",
-			"x": 5,
-			"z": -174,
+			"x": 5.0,
+			"z": -174.0,
 			"r": 20
 		},
 		{
 			"id": "mark_pass_out",
 			"shape": "circle",
-			"x": 0,
-			"z": -250,
+			"x": 0.0,
+			"z": -250.0,
 			"r": 12
 		},
 		{
 			"id": "mark_ledge_lip",
 			"shape": "circle",
-			"x": 11,
-			"z": -174,
+			"x": 11.0,
+			"z": -174.0,
 			"r": 12
 		},
 		{
 			"id": "mark_sinkhole",
 			"shape": "circle",
-			"x": 13,
-			"z": -149,
+			"x": 13.0,
+			"z": -149.0,
 			"r": 12
 		},
 		{
-			"id": "channel_grazer",
+			"id": "mark_overlook",
+			"shape": "circle",
+			"x": 2.0,
+			"z": -134.0,
+			"r": 12
+		},
+		{
+			"id": "mark_waterfall",
+			"shape": "circle",
+			"x": -157.0,
+			"z": -30.0,
+			"r": 12
+		},
+		{
+			"id": "mark_zanco_meadow",
+			"shape": "circle",
+			"x": 102.0,
+			"z": 40.0,
+			"r": 12
+		},
+		{
+			"id": "mark_garfio_den",
+			"shape": "circle",
+			"x": -59.0,
+			"z": 143.0,
+			"r": 12
+		},
+		{
+			"id": "stream",
 			"shape": "polyline",
 			"pts": [
 				[
-					0,
-					0
+					-164,
+					-31
 				],
 				[
-					-65,
-					-37.5
+					-157,
+					-30
 				],
 				[
-					-90,
-					-60
+					-136,
+					-24
 				],
 				[
-					-90,
-					-110
+					-110,
+					-14
 				],
 				[
-					0,
-					-130
+					-84,
+					-6
+				],
+				[
+					-60,
+					-11
+				],
+				[
+					-44,
+					-6
+				],
+				[
+					-34,
+					5
+				],
+				[
+					-24,
+					22
+				],
+				[
+					-9,
+					34
 				]
 			],
 			"half_width": 4
 		},
 		{
-			"id": "channel_raider",
+			"id": "outlet",
 			"shape": "polyline",
 			"pts": [
 				[
-					0,
-					0
+					8,
+					36
 				],
 				[
-					65,
-					-37.5
+					24,
+					29
 				],
 				[
-					90,
-					-60
+					40,
+					16
 				],
 				[
-					90,
+					51,
+					-10
+				],
+				[
+					53,
+					-38
+				],
+				[
+					57,
+					-62
+				],
+				[
+					56,
+					-88
+				],
+				[
+					47,
 					-110
 				],
 				[
-					0,
-					-130
-				]
-			],
-			"half_width": 4
-		},
-		{
-			"id": "channel_pass",
-			"shape": "polyline",
-			"pts": [
+					35,
+					-129
+				],
 				[
-					0,
-					0
+					20,
+					-139
+				],
+				[
+					3,
+					-147
+				],
+				[
+					-6,
+					-154
+				],
+				[
+					-8,
+					-166
+				],
+				[
+					-6,
+					-180
 				],
 				[
 					0,
-					-165
-				],
-				[
-					0,
-					-195
-				],
-				[
-					0,
-					-225
-				],
-				[
-					0,
-					-265
+					-194
 				],
 				[
 					0,
 					-285
-				],
-				[
-					-100,
-					-350
-				],
-				[
-					-300,
-					-550
 				]
 			],
 			"half_width": 4

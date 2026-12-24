@@ -145,7 +145,8 @@ static func derive(genome: Dictionary, is_leg: Callable, lib: Dictionary) -> Dic
 		"toxic": venom, "diet": diet, "seed": seed_, "pat": pat, "pupil": pupil,
 		"legs": legs_total, "plates": plates, "wet": float(skin["wet"]), "body_r": max_r,
 		"name": str(genome.get("name", "")),
-		"mouth": preload("res://creature/mouth_looks.gd").for_name(str(genome.get("name", ""))),   # look of the new mouth (look only)
+		"species": str(genome.get("species", genome.get("name", ""))),   # survives a rename (craneo.gd `species`)
+		"mouth": preload("res://creature/mouth_looks.gd").for_name(str(genome.get("species", genome.get("name", "")))),   # look of the new mouth (look only)
 	}
 	out["palette"] = palette(skin, venom, diet, float(skin["wet"]))
 	return out

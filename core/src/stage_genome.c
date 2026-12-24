@@ -97,9 +97,10 @@ int cp_stage_genome_form(const char *json,CpLineageForm *out){
  Json *j=calloc(1,sizeof *j);if(!j)return -1;j->s=json;int ok=0;CpLineageForm f={0};
  if(value(j)!=0)goto done;
  space(j);if(j->s[j->pos])goto done;
- if(!keys(j,0,"|schema||name||nodes||parts||skin||regions||migration||plan|"))goto done;
+ if(!keys(j,0,"|schema||name||species||nodes||parts||skin||regions||migration||plan|"))goto done;
  int version=eq(j,field(j,0,"schema"),"cpore.creature/5")?5:eq(j,field(j,0,"schema"),"cpore.creature/4")?4:0;if(!version)goto done;
  if(!text(j,field(j,0,"name"),f.name,sizeof f.name)||strchr(f.name,'<')||strchr(f.name,'>'))goto done;
+ int species=field(j,0,"species");char kind[sizeof f.name];if(species>=0&&(!text(j,species,kind,sizeof kind)||strchr(kind,'<')||strchr(kind,'>')))goto done; /* look only: unused by the sim */
  int nodes=field(j,0,"nodes");if(nodes<0||j->t[nodes].kind!='['||j->t[nodes].count<4||j->t[nodes].count>32)goto done;
  double minz=1e9,maxz=-1e9,maxr=0,py=0,pz=0;int first=1;
  for(int i=nodes+1;i<j->t[nodes].next;i=j->t[i].next){double y,z,r;
@@ -110,17 +111,26 @@ int cp_stage_genome_form(const char *json,CpLineageForm *out){
  int parts=field(j,0,"parts");if(parts<0||j->t[parts].kind!='['||j->t[parts].count>256)goto done;
  f.profile=(CpCombatProfile){.hp=100,.stamina=100,.speed=4};
  for(int i=parts+1;i<j->t[parts].next;i=j->t[i].next){char name[80];
-  if(!keys(j,i,"|type||t||ang||size||len||curve||w||k||f||rot||tilt||act||single||pupil||level||tier|")||!text(j,field(j,i,"type"),name,sizeof name))goto done;
+  if(!keys(j,i,"|type||t||ang||size||len||curve||w||k||f||rot||tilt||act||single||pupil||level||tier||wing|")||!text(j,field(j,i,"type"),name,sizeof name))goto done;
   int id=cp_stage_part_id(name);if(id<0)goto done;
   if(!num(j,field(j,i,"t"),0,1,NULL)||!num(j,field(j,i,"ang"),-3.141592654,3.141592654,NULL))goto done;
-  const char *ks[]={"size","len","curve","w","rot","tilt"};double lo[]={.1,.1,-1.5,.05,-3.141592654,-1.5},hi[]={4,5,1.5,.8,3.141592654,1.5};for(int k=0;k<6;k++)if(!optional(j,i,ks[k],lo[k],hi[k]))goto done;
+  const char *ks[]={"size","len","curve","w","rot","tilt"};double lo[]={.1,.1,-1.5,.04,-3.141592654,-1.5},hi[]={4,5,1.5,.8,3.141592654,1.5};for(int k=0;k<6;k++)if(!optional(j,i,ks[k],lo[k],hi[k]))goto done;
   int leg=!strcmp(name,"pata")||!strcmp(name,"zanca")||!strcmp(name,"pezuna");
-  if(leg){if(!num(j,field(j,i,"w"),.05,.8,NULL))goto done;const char *v[]={"k","f"};for(int k=0;k<2;k++){int a=field(j,i,v[k]);if(a<0||j->t[a].kind!='['||j->t[a].count!=3)goto done;for(int b=a+1;b<j->t[a].next;b=j->t[b].next)if(!num(j,b,-20,20,NULL))goto done;}}
+  if(leg){if(!num(j,field(j,i,"w"),.04,.8,NULL))goto done;const char *v[]={"k","f"};for(int k=0;k<2;k++){int a=field(j,i,v[k]);if(a<0||j->t[a].kind!='['||j->t[a].count!=3)goto done;for(int b=a+1;b<j->t[a].next;b=j->t[b].next)if(!num(j,b,-20,20,NULL))goto done;}}
   else if(!num(j,field(j,i,"size"),.1,4,NULL))goto done;
   if((!strcmp(name,"cuerno")||!strcmp(name,"asta")||!strcmp(name,"pua")||!strcmp(name,"tallo")||!strcmp(name,"antena"))&&!num(j,field(j,i,"len"),.1,5,NULL))goto done;
   if(!strcmp(name,"cuerno")&&!num(j,field(j,i,"curve"),-1.5,1.5,NULL))goto done;
   int a=field(j,i,"act");if(a>=0&&!oneof(j,a,"|muscle||tendon||spring||hydrostat||hydraulic||peristaltic||tubefeet||cilia|"))goto done;
   a=field(j,i,"pupil");if(a>=0&&!oneof(j,a,"|auto||round||slit||bar|"))goto done;
+  a=field(j,i,"wing");   /* look only (creature_wing.gd validate): the creator's wing drawer writes it */
+  if(a>=0){
+   if(strncmp(name,"wing_",5)||!keys(j,a,"|span||breadth||spars||anchor||mode||fold||muscle|"))goto done;
+   if(!optional(j,a,"span",.3,6)||!optional(j,a,"breadth",.12,1.2)||!optional(j,a,"muscle",.08,.25))goto done;
+   int b=field(j,a,"spars");if(b>=0&&!integer(j,b,1,5))goto done;
+   b=field(j,a,"anchor");if(b>=0&&!oneof(j,b,"|flank||hind||none|"))goto done;
+   b=field(j,a,"mode");if(b>=0&&!oneof(j,b,"|forelimb||extra|"))goto done;
+   b=field(j,a,"fold");if(b>=0&&!oneof(j,b,"|flank||back||spread|"))goto done;
+  }
   a=field(j,i,"single");if(a>=0&&!integer(j,a,-1,1))goto done;
   int level=field(j,i,"level"),tier=field(j,i,"tier");double lv=1;
   if(version==5&&(!integer(j,level,1,5)||!integer(j,tier,0,2)))goto done;

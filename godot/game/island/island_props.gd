@@ -3,11 +3,18 @@ extends Node3D
 const Placement := preload("res://game/island/flora_placement.gd")
 const Generator := preload("res://game/island/flora_mesh.gd")
 const Terrain := preload("res://game/island/terrain_chunks.gd")
+const NestArt := preload("res://game/island/nest_art.gd")
+const Clutch := preload("res://game/island/clutch.gd")
 const ROCK_SHADER := preload("res://game/shaders/prop_rock.gdshader")
 const ROCKS := ["boulder","scree","outcrop"]
 const DENSITY := [0.34, 0.57, 0.87]
 const NEAR := [90.0, 135.0, 190.0]
 const FAR := [460.0, 720.0, 1050.0]
+## The start valley has several times the small plants of any other place (flora_placement.gd dress_valley): they come in smaller chunks and end sooner.
+## A 0.5 m plant is 4 pixels tall at 90 m (starting values; draws and triangles in docs/briefs/valley-terrain-result.md).
+const VALLEY_CHUNK := 48.0
+const VALLEY_SMALL_END := 90.0
+var valley := false
 ## PW-1: the Star massif's tree and shrub forms take the painted generators (style C). The dry shrubs (salvisca, suspiro) keep their meshes until S2 exists.
 const PAINTED := {"caramillo": "B1", "nieblon": "B1", "madre_de_agua": "B1", "perlilla": "S1", "trenza_de_ribera": "S1"}
 
@@ -79,7 +86,7 @@ func batch(items: Array, close: bool, tall: bool) -> void:
 	node.visibility_range_begin = NEAR[tier] * lod_scale * (0.8 if PAINTED.has(item.id) else 1.0) if not close else 0.0   # painted trees fade in from 85 % of NEAR (paint_foliage dither)
 	node.visibility_range_end = NEAR[tier] * lod_scale if close else FAR[tier] * lod_scale
 	if not tall:
-		node.visibility_range_end = NEAR[tier] * lod_scale
+		node.visibility_range_end = minf(NEAR[tier], VALLEY_SMALL_END if valley else INF) * lod_scale
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if tall and close else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 
@@ -111,9 +118,12 @@ func build(d, setup: Dictionary, world_seed: int, quality: int, settings: Dictio
 	density = DENSITY[tier] if density < 0 else clampf(density, 0, 1)
 	lod_scale = clampf(float(settings.get("flora_lod_scale", 1.0)), 0.25, 3.0)
 	records = Placement.generate(d, setup, world_seed, density, rows) if records_in == null else records_in
+	valley = d.island_id == "greybox"
 	for item in records:
 		var point: Vector3 = item.p
 		var chunk_width := minf(64 * d.cell, NEAR[tier] * lod_scale)
+		if valley and not (item.id in ["outcrop", "boulder"] or recipe.get(item.id, {}).get("form", "") in ["tree", "shrub", "vine"]):
+			chunk_width = VALLEY_CHUNK
 		var chunk := Vector2i(floori((point.x + d.half) / chunk_width), floori((point.z + d.half) / chunk_width))
 		var key := [chunk, item.id, item.variant]
 		if not groups.has(key):
@@ -134,35 +144,17 @@ func build(d, setup: Dictionary, world_seed: int, quality: int, settings: Dictio
 			batch(groups[key], false, true)
 	build_nest(d, setup.nest, world_seed)
 
-# The earth and the weave follow the same rounded cross-section. Short fibres
-# cross the ridge tangentially without spanning the hollow.
-func nest_point(d, at: Vector2, base: float, angle: float, radius: float) -> Vector3:
-	var k := _nk
-	var ripple := 0.04 * sin(5.0 * angle) + 0.022 * cos(9.0 * angle)
-	var p := Vector3(cos(angle), 0, sin(angle) * 0.82) * radius
-	var t := clampf(1.0 - absf(radius / k - 1.68 - ripple) / 0.72, 0.0, 1.0)       # the cross-section of the unit nest, scaled by k
-	p.y = d.visual_ground(at.x + p.x, at.y + p.z) - base + 0.025 * k + smoothstep(0.0, 1.0, t) * 0.45 * k
-	return p
-
-# The bank height under a local xz point (the same cross-section as nest_point), plus a layer offset.
-func nest_pile(d, at: Vector2, base: float, q: Vector2, layer: float) -> Vector3:
-	var radius := Vector2(q.x, q.y / 0.82).length()
-	var angle := atan2(q.y / 0.82, q.x)
-	var p := nest_point(d, at, base, angle, radius)
-	p.x = q.x
-	p.z = q.y
-	p.y += layer
-	return p
-
 ## The nest was drawn for the 6 m Merodeador (body radius 3 m); a smaller body gets a proportionally smaller nest.
+## Never under NEST_SCALE_MIN (it was 0.4, about the hatchling's own proportion): three eggs and a hatchling need room in the bowl, and from the game camera the
+## small one read as a brown patch (owner 2026-12-23: it may be drawn bigger). It grows with the body from 192 cm up. STARTING VALUE, judged on the stills.
 const NEST_RADIUS_CM := 300.0
+const NEST_SCALE_MIN := 0.8
 static func nest_scale_for(body_radius_cm: float) -> float:
 	if body_radius_cm <= 0.0:
 		return 1.0
-	return clampf(sqrt(body_radius_cm / NEST_RADIUS_CM), 0.4, 1.0)
+	return clampf(sqrt(body_radius_cm / NEST_RADIUS_CM), NEST_SCALE_MIN, 1.0)
 
 var nest_scale := 1.0              # set before `build`: the scale the nest is (to be) built at
-var _nk := 1.0                     # the scale of the nest being generated
 var _nest_built_scale := -1.0
 
 ## Rebuilds only the nest when the player's body size changed (the flora batches are untouched).
@@ -176,100 +168,60 @@ func set_nest_scale(k: float, d, at: Vector2, world_seed: int) -> void:
 		old.queue_free()
 	build_nest(d, at, world_seed)
 
+const NEST_Q := [0.55, 0.8, 1.0]   # share of the straws drawn per tier (light, medium, high)
+
+## The player's nest (nest_art.gd): the woven bowl, the worn earth round it, and one egg per life left (set_eggs).
 func build_nest(d, at: Vector2, world_seed: int) -> void:
-	_nk = nest_scale
 	_nest_built_scale = nest_scale
-	var k0 := _nk
-	var gen := Generator.new()
-	gen.begin(world_seed)
-	var base: float = d.visual_ground(at.x, at.y)
-	var soil := Color("7b6548").srgb_to_linear()
-	var straw := Color("c5a36a").srgb_to_linear()
-	var radii := [0.94, 1.24, 1.51, 1.70, 1.92, 2.15, 2.42].map(func(r: float) -> float: return r * k0)
-	var rings := []
-	for radius: float in radii:
-		var ring := PackedVector3Array()
-		for j in 48:
-			ring.append(nest_point(d, at, base, TAU * j / 48, radius))
-		rings.append(ring)
-	# Smooth vertex normals from the neighbouring ring and angular samples, so the bed reads as one rounded earth surface.
-	var centre := Vector3.UP * 0.025 * k0
-	var normals := []
-	for i in rings.size():
-		var nr := PackedVector3Array()
-		for j in 48:
-			var inner: Vector3 = rings[i - 1][j] if i > 0 else centre
-			var outer: Vector3 = rings[i + 1][j] if i + 1 < rings.size() else rings[i][j] + (rings[i][j] - inner)
-			var around: Vector3 = rings[i][(j + 1) % 48] - rings[i][(j + 47) % 48]
-			var n := (outer - inner).cross(around)
-			nr.append((n if n.y > 0.0 else -n).normalized())
-		normals.append(nr)
-	for i in rings.size():
-		for j in 48:
-			var k := (j + 1) % 48
-			if i == 0:
-				var a: Vector3 = rings[0][j]
-				var b: Vector3 = rings[0][k]
-				gen.triangle(centre, a, b, soil, -4, 0.0,
-					[Vector2.ZERO, Vector2(a.x,a.z), Vector2(b.x,b.z)], [Vector3.UP, normals[0][j], normals[0][k]])
-			else:
-				var pr: PackedVector3Array = rings[i - 1]
-				var cr: PackedVector3Array = rings[i]
-				gen.triangle(pr[j], cr[j], cr[k], soil, 0, 0.0, [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE], [normals[i-1][j], normals[i][j], normals[i][k]])
-				gen.triangle(pr[j], cr[k], pr[k], soil, 0, 0.0, [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE], [normals[i-1][j], normals[i][k], normals[i-1][k]])
-	# An irregular heap, not a lattice: thousands of loose Paja dulce strands and a few twigs thrown down at random
-	# (seeded, so the same nest every run). Lengths, bearings, gaps and layers all vary; the rim is frayed.
-	for n in 980:          # straw laid on the bank; thicker and denser towards the crest, scattered thin inside
-		var rr := clampf(1.7 + gen.rng.randfn(0.0, 0.42), 0.95, 2.42)
-		var th := gen.rng.randf() * TAU
-		var c := Vector2(cos(th), sin(th) * 0.82) * rr * k0
-		var dir := Vector2.from_angle(th + PI * 0.5 + gen.rng.randfn(0.0, 0.8))   # mostly around the bank, often askew
-		var len := gen.rng.randf_range(0.22, 0.95) * k0
-		var layer := gen.rng.randf_range(0.0, 0.085) * clampf(1.5 - absf(rr - 1.75), 0.0, 1.0) * k0 + 0.02 * k0
-		var wob := gen.rng.randf_range(-0.12, 0.12)
-		var colour := straw.darkened(gen.rng.randf_range(0.0, 0.42))
-		var w := gen.rng.randf_range(0.011, 0.026) * sqrt(k0)
-		var last := nest_pile(d, at, base, c, layer)
-		var segs := 2 + (n & 1)
-		for k in range(1, segs + 1):
-			var f := float(k) / segs
-			var q := c + dir * len * f + dir.orthogonal() * wob * sin(PI * f)
-			if q.length() > 2.6 * k0:
-				break
-			var p := nest_pile(d, at, base, q, layer + 0.012 * k0 * sin(f * 3.0 + n))
-			gen.rod(last, p, w, w * (0.45 if k == segs else 0.9), colour, 3)
-			last = p
-	for n in 34:           # twigs: stouter, darker, a few poking out over the rim
-		var th := gen.rng.randf() * TAU
-		var rr := gen.rng.randf_range(1.25, 2.35)
-		var c := Vector2(cos(th), sin(th) * 0.82) * rr * k0
-		var dir := Vector2.from_angle(gen.rng.randf() * TAU)
-		var len := gen.rng.randf_range(0.35, 0.95) * k0
-		var rise := (gen.rng.randf_range(0.0, 0.16) if rr > 2.0 else 0.0) * k0
-		var a := nest_pile(d, at, base, c, (0.06 + gen.rng.randf() * 0.04) * k0)
-		var m := nest_pile(d, at, base, c + dir * len * 0.55, 0.07 * k0 + rise * 0.4) + Vector3(gen.rng.randf_range(-0.03, 0.03) * k0, 0, 0)
-		var z := nest_pile(d, at, base, c + dir * len, 0.06 * k0 + rise)
-		var tw := gen.rng.randf_range(0.022, 0.04) * sqrt(k0)
-		var wood := gen.bark.lerp(straw, gen.rng.randf_range(0.0, 0.3))
-		gen.rod(a, m, tw, tw * 0.8, wood, 4)
-		gen.rod(m, z, tw * 0.8, tw * 0.35, wood, 4)
-	for n in 160:          # frayed rim: loose straw ends leaving the lip, flopping outwards and up
-		var th := gen.rng.randf() * TAU
-		var rr := gen.rng.randf_range(2.0, 2.4)
-		var c := Vector2(cos(th), sin(th) * 0.82) * rr * k0
-		var out := Vector2.from_angle(th + gen.rng.randfn(0.0, 0.7)) * Vector2(1, 0.82)
-		var a := nest_pile(d, at, base, c, 0.04 * k0)
-		var b := a + Vector3(out.x, 0, out.y) * gen.rng.randf_range(0.12, 0.38) * k0 + Vector3.UP * gen.rng.randf_range(-0.02, 0.1) * k0
-		gen.rod(a, b, 0.013, 0.004, straw.darkened(gen.rng.randf_range(0.05, 0.4)), 3)
-	# Pockets of pale down gather on the inner shoulder around the bare scrape.
-	for j in 90:
-		var angle := gen.rng.randf() * TAU
-		var r := gen.rng.randf_range(0.80, 1.45)
-		var a := nest_point(d, at, base, angle, r * k0) + Vector3.UP * 0.027 * k0
-		var b := nest_point(d, at, base, angle + gen.rng.randf_range(0.11, 0.27), (r + 0.04) * k0) + Vector3.UP * 0.053 * k0
-		gen.blade(a, b, gen.rng.randf_range(0.023, 0.047), 0.023, -3, Color("bcb299").srgb_to_linear())
+	var art := NestArt.new()
+	art.setup(d, at, NEST_Q[tier], world_seed)
 	var nest := MeshInstance3D.new()
 	nest.name = "Nest"
-	nest.mesh = gen.finish()
-	nest.position = Vector3(at.x, base, at.y)
+	nest.mesh = art.home(nest_scale)
+	nest.position = Vector3(at.x, d.visual_ground(at.x, at.y), at.y)
 	add_child(nest)
+	var worn := MeshInstance3D.new()
+	worn.name = "Ground"
+	worn.mesh = NestArt.ground_mesh(d, at, clear_radii().x * 0.62, clear_radii().y + 0.35, Color("5f5538"), 0.78, 0.95, true)
+	worn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	nest.add_child(worn)
+	clutch = Clutch.new()
+	clutch.name = "Clutch"
+	nest.add_child(clutch)
+	clutch.build(NestArt.egg_spots(d, at, nest_scale), 1.3 * nest_scale, _egg_count)
+
+## Where the grass lies flat round the nest (x none, y whole again): the bowl, its cradles, and a step more so that the low bank is seen. STARTING VALUES.
+func clear_radii() -> Vector2:
+	return Vector2(2.42 * nest_scale + 0.75, 2.42 * nest_scale + 1.75)
+
+var clutch: Node3D = null         # clutch.gd: the eggs in the bowl
+var _egg_count := NestArt.EGG_MAX
+
+## The eggs of the lineage (state.parts.eggs, the lives left): what lies in the nest is the true count.
+## `near`: where whoever took it stands (world): the egg nearest to it is the one that goes.
+func set_eggs(n: int, near = null) -> void:
+	if n == _egg_count:
+		return
+	_egg_count = n
+	if clutch != null and is_instance_valid(clutch):
+		clutch.set_count(n, near - _nest_at() if near != null else null)
+
+func _nest_at() -> Vector2:
+	var o: Vector3 = clutch.get_parent().position
+	return Vector2(o.x, o.z)
+
+## The creatures of the state that stand in or by the bowl: the eggs roll out from under them. A body is a capsule: its C radius is half its length.
+func make_way(entities: Array, dt: float) -> void:
+	if clutch == null or not is_instance_valid(clutch):
+		return
+	var at := _nest_at()
+	var bodies := []
+	for e in entities:
+		var p := Vector2(float(e.x), float(e.z)) - at
+		var r := float(e.get("radius_cm", 42)) * 0.01
+		if p.length() > 2.42 * nest_scale + r or bool(e.get("hidden", false)):
+			continue
+		var f := Vector2(float(e.get("fx", 0.0)), float(e.get("fz", 1.0))) * r * 0.85
+		bodies.append([p - f, p + f, r * BODY_WIDE])
+	clutch.make_way(bodies, dt)
+const BODY_WIDE := 0.3       # half the width of the legs, in body radii. STARTING VALUE, judged on the stills

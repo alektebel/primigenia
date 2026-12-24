@@ -24,6 +24,8 @@ var seq: Node3D
 var host: Node3D
 var version := "wriggle"
 var rest: Transform3D
+const NestArt := preload("res://game/island/nest_art.gd")
+const CLUTCH_CLEAR := 0.55             # m from the middle of the clutch to its edge (nest_art.gd CLUTCH_GAP + half an egg)
 var egg_h := 0.8
 var cam_dir := Vector3(0, 0, 1)        # world direction from the egg to the camera (front-right of the creature)
 var t_open := 1.5                      # when the shell first opens (camera shake mark)
@@ -1086,6 +1088,14 @@ func _rest_of_lying(p: Dictionary) -> void:
 	var dir := Vector3(sin(az), 0, cos(az))
 	var rad := Vector2(_fx * dir.x, _fz * dir.z).length()
 	var spot := rest * (dir * (rad + ext * (1.0 if not p.lone else 0.9) + 0.04))
+	if _has_nest and _nest_k > 0.0:            # no shell on the clutch (nest_art.gd): it lands to the side of it
+		var eggs: Vector2 = _nest_at + NestArt.clutch_at(_nest_k)
+		for i in 12:
+			if Vector2(spot.x, spot.z).distance_to(eggs) > ext + CLUTCH_CLEAR:
+				break
+			az += 0.25 * (1.0 if az >= 0.0 else -1.0)
+			dir = Vector3(sin(az), 0, cos(az))
+			spot = rest * (dir * (Vector2(_fx * dir.x, _fz * dir.z).length() + ext + 0.04))
 	var need := -1e9
 	for v in p.verts:
 		var w: Vector3 = Rw * v

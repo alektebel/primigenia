@@ -88,14 +88,18 @@ static void t1(void){
      * values (seed 1 final 0x008a20a6a2ea1a09, seed 7 0xa571d9df0e54dcf9, seed 42 0x7d4bd97b06ea5eaf) are reproduced exactly, so the FL3/CR-1 code does not touch a nest-less world. */
     /* Re-recorded 2026-12-19 (ALPHA-5, A243.2): the player's health now returns out of a fight (core/src/stage_world.c heal_step, snapshot 26). The fuzz player fights, so its hp,
      * and with it the hashes, differ from here on; with heal_step switched off the values above are reproduced exactly (checked), so nothing else touched a nest-less world. */
+    /* A251: even without nests this roster includes two roaming Espinodos. */
+    /* Re-recorded 2026-12-22 (review-rules R6): the fuzz player fights tired, and a fighter's maximum stamina is now its body's own. Before: seed 1 0x66f0ee1b988cd49c /
+     * 0xdc55e365e2b3141c, seed 7 0x6bbb5cffa0777ab5 (final unchanged) / 0x5f022e3b80343ee6, seed 42 0xec38206173b78a1b / 0x6ddcc5d4e71e2b26. */
     static const struct {uint32_t seed;uint64_t final,acc;} MAIN[3]={
-        {1,0x32eae0f32c68a38aULL,0x57aef92213508f2eULL},{7,0xb016cc05184e0991ULL,0xa1b674f0ca0e3265ULL},{42,0xb559db84d9ede00fULL,0x3fe47a4634ca27faULL}};
+        {1,0x543781eccfaa2912ULL,0x81901c79ba18c647ULL},{7,0x6bbb5cffa0777ab5ULL,0xe7d3bbadeeb39fe3ULL},{42,0x36d04f4c91d16168ULL,0x628d0ac4286cb152ULL}};
     for(int i=0;i<3;i++){
         uint64_t f,a;
         fuzz_world(MAIN[i].seed,&f,&a);
+        if(f!=MAIN[i].final||a!=MAIN[i].acc){printf("fuzz seed %u: 0x%016llx, 0x%016llx\n",MAIN[i].seed,(unsigned long long)f,(unsigned long long)a);fflush(stdout);}
         assert(f==MAIN[i].final&&a==MAIN[i].acc);
     }
-    PASS("no nests: the 10 000 tick fuzz hashes are bit-identical to the stage-7 baseline (seeds 1, 7, 42)");
+    PASS("no nests: the 10 000 tick fuzz hashes are bit-identical to the stage-10 baseline (seeds 1, 7, 42)");
     float d[1]={9};
     mk(1,d,300,CP_NEST_RAIDER,0);
     assert(w.nests.used&&w.nests.n==1&&w.nests.nest[0].hp==300&&w.nests.nest[0].hp_max==300&&w.nests.nest[0].state==CP_NEST_ALIVE);
@@ -271,7 +275,7 @@ static void t7(void){
     assert(cp_stage_observe_v(&w,ob,1<<17,2)>0&&strstr(ob,"\"nests\":[{\"id\":3200,\"kind\":\"raider\"")&&strstr(ob,"\"state\":\"broken\""));
     free(ob);
     PASS("the nests are in the state JSON");
-    assert(CP_STAGE_SNAPSHOT_VERSION==26);
+    assert(CP_STAGE_SNAPSHOT_VERSION==27);
 }
 /* FL4 fixtures keep AI still to isolate the beats from wandering. */
 static void grazer(uint32_t seed){
@@ -284,7 +288,7 @@ static void grazer(uint32_t seed){
 }
 static void answer(void){
     CpStageNest *n=&w.nests.nest[0];
-    int count=n->call_n;assert(count==3||count==4);
+    int count=n->call_n;assert(count>=3&&count<=5);
     for(int j=0;j<count;j++){
         CpStageInput a={.verb=CP_STAGE_BEFRIEND,.target=1,.move=n->call[j]};
         assert(!cp_stage_order(&w,&a));steps(1);
@@ -298,8 +302,8 @@ static void fl5_quiet(void){
     assert(x==w.wild[0].x&&z==w.wild[0].z);
     PASS("FL5 leader holds position during the initial quiet approach");
 }
-/* FL5 [S] opening content: raid before trust, two reeds for the herd,
- * then a fresh reed/call for its second friend. the first growth needs 60 lifetime DNA (A242.11). */
+/* FL5 [S] opening content: raid before trust, one reed for the herd (review-rules R2: it was two, and a third for the second friend),
+ * two phrases for the first friend, and the second friend sings for itself. the first growth needs 60 lifetime DNA (A242.11). */
 static void fl5_content(void){
     grazer(42);
     su.n_family=1;su.family[0]=(CpStageSpawn){.x=1,.z=0};
@@ -315,16 +319,19 @@ static void fl5_content(void){
     steps(50);assert(n->beat==1);
     float lx=0,lz=0;assert(cp_stage_grazer_motion(&w,0,&lx,&lz));
     assert(lx==w.wild[0].x&&lz==w.wild[0].z);
-    for(int reed=0;reed<2;reed++){
-        w.player.x=n->food_x;w.player.z=n->food_z;
+    {
+        w.player.x=n->food_x;w.player.z=n->food_z;assert(n->food_left==1);
         CpStageInput pick={.verb=CP_STAGE_EAT,.target=CP_REED_ID};assert(!cp_stage_order(&w,&pick));
         int left=n->food_left;assert(cp_stage_order(&w,&pick)<0&&n->food_left==left);
         w.player.x=w.wild[0].x;w.player.z=w.wild[0].z;
         CpStageInput gift={.verb=CP_STAGE_GIFT,.target=1};assert(!cp_stage_order(&w,&gift));
-        assert(n->beat==(reed?2:1));
+        assert(n->beat==2);
     }
     w.wild[0].fx=1;w.wild[0].fz=0;w.player.x=w.wild[0].x+1;
-    steps(1);answer();assert(n->beat==1);
+    steps(1);assert(n->call_n==3);int first[3];memcpy(first,n->call,sizeof first);
+    answer();assert(n->beat==2&&!w.social.dna_by_source[CP_DNA_BOND]);
+    steps(CP_HERD_AGAIN_T+1);assert(n->call_n==4&&!memcmp(first,n->call,sizeof first));   /* the same phrase and one note more */
+    answer();assert(n->beat==3);
     assert(w.social.dna_by_source[CP_DNA_BOND]==6);
     /* Family fills one slot, so the first grazer automatically recruits. */
     assert(w.social.dna_by_source[CP_DNA_ALLY]==12);
@@ -332,7 +339,7 @@ static void fl5_content(void){
     cp_stage_pack_remove(&w,friend);assert(cp_stage_pack_add(&w,friend)>=0);
     assert(w.social.dna_by_source[CP_DNA_ALLY]==12);
     w.nests.nest[2].members=7;
-    int radii[3]={42,60,84};
+    int radii[3]={42,48,67};   /* A251 + owner 2026-12-22 option A */
     for(int j=0;j<3;j++){w.wild[j].profile.radius_cm=radii[j];cp_stage_social_on_kill(&w,j);}
     assert(w.social.dna_by_source[CP_DNA_KILL]==12+24+36);
     /* Carcass pays the same tier as that creature's kill; one award per carcass. */
@@ -341,7 +348,7 @@ static void fl5_content(void){
     CpStageInput eat={.verb=CP_STAGE_EAT,.target=1};assert(!cp_stage_order(&w,&eat));
     steps(12);assert(w.social.dna_by_source[CP_DNA_CARCASS]==6);
     steps(12);assert(w.social.dna_by_source[CP_DNA_CARCASS]==6);
-    PASS("FL5 raid-gated herd reeds, renewed second friend and nonfarmable GL-0 DNA");
+    PASS("FL5 raid-gated herd, one reed, two phrases and nonfarmable GL-0 DNA");
 }
 static void fl4(void){
     grazer(7);
@@ -379,17 +386,15 @@ static void fl4(void){
     cp_stage_pack_remove(&w,3);assert(cp_stage_pack_add(&w,2)>=0);
     grazer(42);n=&w.nests.nest[0];n->beat=2;steps(1);assert(!memcmp(notes,n->call,3*sizeof(int)));
     CpStageInput wrong={.verb=CP_STAGE_BEFRIEND,.target=1,.move=(n->call[0]+1)%CP_SOC_COUNT};
-    int mood=w.social.c[0].mood;assert(!cp_stage_order(&w,&wrong));assert(w.social.c[0].mood==mood);steps(1);assert(n->scatter_t>0&&n->beat==1&&ev_count(36,5)==1);
-    steps(400);assert(!n->scatter_t);
-    grazer(42);n=&w.nests.nest[0];n->beat=2;steps(1);w.player.x=12;steps(1);assert(n->scatter_t>0&&n->beat==1);
+    /* review-rules R3: a wrong note repeats the call (it scattered the herd and took a beat); so does standing behind the leader (nothing happens at all). */
+    int mood=w.social.c[0].mood;assert(!cp_stage_order(&w,&wrong));assert(w.social.c[0].mood==mood);steps(1);assert(!n->scatter_t&&n->beat==2&&n->call_n==3&&n->misses==1&&ev_count(36,5)==0&&ev_count(36,7)==1&&ev_count(36,4)==2);
+    grazer(42);n=&w.nests.nest[0];n->beat=2;steps(1);w.player.x=12;steps(1);assert(!n->scatter_t&&n->beat==2&&n->call_n==3);
     grazer(42);n=&w.nests.nest[0];w.player.x=-8;
-    CpStageInput run={.verb=CP_STAGE_GO,.x=20,.sprint=1};assert(!cp_stage_order(&w,&run));steps(1);assert(n->scatter_t>0);
-    grazer(42);steps(1);assert(!w.nests.nest[0].scatter_t);cp_stage_set_run(&w,1);steps(1);assert(w.nests.nest[0].scatter_t>0);
-    grazer(7);n=&w.nests.nest[0];n->beat=2;steps(1);
-    for(int j=0;j<2;j++){CpStageInput note={.verb=CP_STAGE_BEFRIEND,.target=1,.move=n->call[j]};assert(!cp_stage_order(&w,&note));}
-    cp_stage_set_run(&w,1);
-    CpStageInput last={.verb=CP_STAGE_BEFRIEND,.target=1,.move=n->call[2]};
-    assert(!cp_stage_order(&w,&last));assert(n->scatter_t&&!w.social.c[1].bonded);
+    CpStageInput run={.verb=CP_STAGE_GO,.x=20,.sprint=1};assert(!cp_stage_order(&w,&run));
+    for(int j=0;j<10&&!n->scatter_t;j++)steps(1);                      /* it takes a stride or two to run at them */
+    assert(n->scatter_t>0);
+    grazer(42);n=&w.nests.nest[0];w.player.x=-8;run.x=-60;assert(!cp_stage_order(&w,&run));steps(20);assert(!n->scatter_t);   /* running away from them does not */
+    grazer(42);n=&w.nests.nest[0];n->beat=2;w.player.x=-8;run.x=2;assert(!cp_stage_order(&w,&run));steps(20);assert(!n->scatter_t&&n->beat==2);   /* nor does running once they took the gift */
     grazer(42);n=&w.nests.nest[0];n->beat=2;w.social.c[1].trust=5;w.social.c[2].trust=30;
     steps(1);answer();assert(w.social.c[2].bonded&&!w.social.c[1].bonded);
     /* Walkers do not trigger the ordinary timid flee branch at 5 m. */
@@ -398,16 +403,20 @@ static void fl4(void){
     for(int j=0;j<3;j++){w.wild[j].goal_x=w.wild[j].x;w.wild[j].goal_z=w.wild[j].z;w.wild[j].roam_ticks=1000;}
     float px=w.wild[0].x,pz=w.wild[0].z;steps(1);
     assert(!n->scatter_t&&hypotf(w.wild[0].x-px,w.wild[0].z-pz)<.5f);   /* it does not walk off; the 1 m test spacing is closer than two bodies, so the keep-apart pass may nudge it (play-1128 542efd) */
-    w.player.x=-3;cp_stage_set_run(&w,1);steps(1);assert(n->scatter_t>0);
+    w.player.x=-8;w.player.speed=0;cp_stage_set_run(&w,1);
+    {CpStageInput at={.verb=CP_STAGE_GO,.x=6};assert(!cp_stage_order(&w,&at));}
+    for(int j=0;j<10&&!n->scatter_t;j++)steps(1);
+    assert(n->scatter_t>0);
     grazer(7);n=&w.nests.nest[0];n->beat=1;
     w.debug_flags&=~CP_STAGE_FLAG_AI_OFF;w.wild[0].speed=1;
     steps(20);assert(w.wild[0].speed<.05f);
-    /* Timeout and bite fail once, keep mood, and lose exactly one beat. */
+    /* R3: a note that never comes repeats the call; a bite scatters, and the gift they took still counts. */
     grazer(7);n=&w.nests.nest[0];n->beat=2;steps(1);
-    steps(41);assert(n->scatter_t&&n->beat==1);
+    steps(41);assert(!n->scatter_t&&n->beat==2&&n->misses==1&&n->call_n==3&&!n->call_i);
     grazer(7);n=&w.nests.nest[0];n->beat=2;
     CpStageInput bite={.verb=CP_STAGE_ATTACK,.target=4,.move=CB_BITE};
-    assert(!cp_stage_order(&w,&bite));steps(1);assert(n->scatter_t&&n->beat==1);
+    assert(!cp_stage_order(&w,&bite));steps(1);assert(!n->scatter_t);      /* #4 is a raider beside them: no threat to them */
+    grazer(7);n=&w.nests.nest[0];n->beat=2;bite.target=2;assert(!cp_stage_order(&w,&bite));steps(1);assert(n->scatter_t&&n->beat==2);
     /* Snapshot halfway through a call retains notes, cursor and deadline. */
     grazer(7);n=&w.nests.nest[0];n->beat=2;steps(1);
     CpStageInput first={.verb=CP_STAGE_BEFRIEND,.target=1,.move=n->call[0]};assert(!cp_stage_order(&w,&first));
@@ -415,8 +424,10 @@ static void fl4(void){
     assert(!cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL));free(snap);
     for(int j=0;j<30;j++){cp_stage_step(&w,NULL);cp_stage_step(&w2,NULL);assert(w.hash==w2.hash);}
     /* AI enabled: scatter runs out, then returns home rather than disappearing. */
-    grazer(7);n=&w.nests.nest[0];n->beat=2;steps(1);
-    CpStageInput bad={.verb=CP_STAGE_BEFRIEND,.target=1,.move=(n->call[0]+1)%4};assert(!cp_stage_order(&w,&bad));
+    grazer(7);n=&w.nests.nest[0];n->beat=1;w.player.x=-9;
+    CpStageInput bad={.verb=CP_STAGE_GO,.x=6};assert(!cp_stage_order(&w,&bad));
+    for(int j=0;j<20&&!n->scatter_t;j++)steps(1);
+    assert(n->scatter_t>0&&w.active<0);w.order=(CpStageInput){0};
     w.debug_flags&=~CP_STAGE_FLAG_AI_OFF;w.player.x=-100;w.player.z=-100;
     steps(180);for(int i=0;i<3;i++)assert(hypotf(w.wild[i].x-n->x,w.wild[i].z-n->z)>=24);
     steps(220);assert(!n->scatter_t&&!n->gone);
@@ -432,7 +443,7 @@ static void fl4(void){
         int slot=cp_stage_pack_slot(&w,1);assert(slot>=0);
         assert(nest?w.pack.mode[slot]==CP_PACK_FIGHT:w.pack.mode[slot]==CP_PACK_RETREAT);
     }
-    PASS("FL4 approach, 50 seed reeds, deterministic calls, two bonds, full slots, wrong/behind/run scatter");
+    PASS("FL4 approach, 50 seed reeds, deterministic calls, two bonds, full slots, wrong/late notes repeat, run-at and bite scatter");
 }
 /* FL7 HOME owns its family, while n_family=0 retains the old setup and hash. */
 static void fl7_home(void){
@@ -596,10 +607,12 @@ static void fl3_party(void){
  * FL3's requested two siblings are measured separately from A174's three at hatch. */
 static int fl3_charges,fl3_dodges;
 static CpCombatProfile fl3_player;
+static float fl3_tired,fl3_tired_foes;   /* R6: the stamina everybody on that side comes with (0 = full) */
 static void fl3_starter(void){
     char json[16384];FILE *f=fopen("godot/game/data/starters/e_first.json","rb");assert(f);
     size_t n=fread(json,1,sizeof json-1,f);fclose(f);json[n]=0;
     CpLineageForm form;assert(!cp_stage_genome_form(json,&form));fl3_player=form.profile;
+    assert(fl3_player.radius_cm==51);   /* A251, same projection as Profile.from_studio */
     printf("FL3 starter mouth=%d carnivore=%d radius=%d hp=%.0f\n",fl3_player.mouth,fl3_player.carnivore,fl3_player.radius_cm,fl3_player.hp);
 }
 static int raid_duel(uint32_t seed,int foes,int friends,int dodge,int scout,int *lost){
@@ -617,6 +630,8 @@ static int raid_duel(uint32_t seed,int foes,int friends,int dodge,int scout,int 
     if(friends==3){su.wild[foes]=(CpStageSpawn){.x=-2,.z=4,.species=0,.bot=-1,.profile=CP_STAGE_SPECIES[0].profile};
         su.n_nests=3;su.nests[2]=(CpStageNestSpawn){.kind=CP_NEST_GRAZER,.leader=foes,.members=1u<<foes,.x=-2,.z=4};}
     assert(!cp_stage_reset(&w,&su));w.grace_until=1;
+    if(fl3_tired>0)w.player.stamina=fl3_tired;
+    if(fl3_tired_foes>0)for(int j=0;j<foes;j++)w.wild[j].stamina=fl3_tired_foes;
     if(friends==3){w.social.c[foes].bonded=1;assert(cp_stage_pack_add(&w,foes)>=0);}
     CpBot reactor;bot_init(&reactor,BOT_SPAM,seed^1234);reactor.spam_move=CB_DODGE;
     for(int t=0;t<1800;t++){
@@ -680,8 +695,19 @@ static void fl3_balance(void){
     assert(losses[2]<=140&&losses[3]<=140);
     PASS("FL3 all six 200-seed balance bands and mean sibling loss <=0.7");
 }
+/* R6 (review-rules): the same fights when a side comes tired from the fight before. The maximum is the body's own, so a tired fighter recovers inside the fight;
+ * before R6 it was whatever it came with. Measured, not banded: only "coming tired is worse than coming rested, and never hopeless" is asked. */
+static void fl3_tired_table(void){
+    static const int foes[]={1,3,3,1},friends[]={0,2,3,2};
+    for(int row=0;row<4;row++)for(int who=0;who<3;who++){
+        fl3_tired=who==1?0:20.f;fl3_tired_foes=who==0?0:20.f;int win=0;
+        for(int seed=1;seed<=200;seed++){int l;win+=raid_duel(seed,foes[row],friends[row],0,0,&l);}
+        printf("R6 tired foes=%d friends=%d %s come with 20 stamina: wins=%.1f%%\n",foes[row],friends[row],who==0?"player":who==1?"raiders":"both",win*.5);
+    }
+    fl3_tired=fl3_tired_foes=0;
+}
 int main(void){
-    fl5_content();fl5_quiet();fl3_committed_tell();fl3_raider_bite_factor();fl3_balance();fl3();fl3_song_over_raid();fl3_party();fl7_home();t1();t2();t3();t4();t5();t6();t7();fl4();
+    fl5_content();fl5_quiet();fl3_committed_tell();fl3_raider_bite_factor();fl3_balance();fl3_tired_table();fl3();fl3_song_over_raid();fl3_party();fl7_home();t1();t2();t3();t4();t5();t6();t7();fl4();
     printf("nest: all passed\n");
     return 0;
 }

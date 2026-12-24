@@ -886,6 +886,10 @@ func apply(pose: Dictionary, dt: float) -> void:
 	var parts := {"jaw": clampf(out["jaw.open"] * jaw_scale, -0.3, 1.3 * maxf(1.0, jaw_scale)), "tremble": out["jaw.tremble"], "lids": out["lids"], "sacs": out["sacs"],
 		"display": out["display"], "arms": out["arms"], "inflate": clampf(out["body.inflate"], -0.1, 0.1), "time": time, "still": clampf(out["still"], 0.0, 1.0)}
 	parts["alert"] = maxf(weight_of("observe"), weight_of("listen")) * (1.0 - weight_of("hit"))
+	parts["strike"] = 0.0      # weight of a strike, not of a stance (loco_rig_adapter.gd: an upright neck strikes about its own joints)
+	for i in inst:
+		if i.act["class"] == "combat":
+			parts["strike"] = clampf(maxf(parts["strike"], _weight(i)), 0.0, 1.0)
 	last_act = {"bone_dy": solved.bone_dy, "bone_dp": solved.bone_dp, "bone_dr": solved.bone_dr, "parts": parts, "com": map.com}
 	pose["act"] = last_act
 	_fire_events()

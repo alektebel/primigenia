@@ -37,6 +37,7 @@ var _sel_group: Node3D                # selection rings, rotation bead, leg hand
 var _rings: Array = []
 var _rot_bead: MeshInstance3D
 var _bead_hot := false
+const BEAD_PX := 9.0                  # radius on screen; starting value, 1.4 x stays inside HANDLE_PX (creator_solid_test bead)
 signal handle_shown(kind: String, fade_ms: float)
 signal head_target_changed(part: int)
 const BREATH_PERIOD := 3.4            # s per breath
@@ -228,11 +229,44 @@ func hit_body(origin: Vector3, dir: Vector3) -> Dictionary:
 	var v := p - bpos
 	return {"t": bt, "ang": atan2(v.dot(fr.s), v.dot(fr.u)), "point": p}
 
+## Mouth v3 (craneo.gd): the snout's skin is appended to the body mesh (vertices from NS * RN on) and the mouth's lining hangs from the
+## skeleton; a ray that hits either belongs to the mouth part. -1 when not v3 or no hit.
+var _v3_idx_mesh: Mesh = null
+var _v3_idx := PackedInt32Array()
+
+func _v3_mouth_hit(origin: Vector3, dir: Vector3) -> float:
+	if creature == null or creature.jaw_bone < 0 or creature._weld_part < 0 or creature.body_mesh == null:
+		return -1.0
+	var best := -1.0
+	var h := _ray_mesh(creature.body_mesh, origin, dir)
+	if not h.is_empty():
+		if _v3_idx_mesh != creature.body_mesh.mesh:
+			_v3_idx_mesh = creature.body_mesh.mesh
+			_v3_idx = _v3_idx_mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+		var f: int = h.face * 3
+		var first := Creature.NS * Creature.RN
+		if f + 2 < _v3_idx.size() and (_v3_idx[f] >= first or _v3_idx[f + 1] >= first or _v3_idx[f + 2] >= first):
+			best = h.t
+	var lining := creature.find_child("MouthLining", true, false)
+	if lining is MeshInstance3D:
+		var hl := _ray_mesh(lining, origin, dir)
+		if not hl.is_empty() and (best < 0.0 or hl.t < best):
+			best = hl.t
+	return best
+
+func _part_hit(index: int, nodes: Array, origin: Vector3, dir: Vector3) -> float:
+	var hit := _hit_nodes(nodes, origin, dir)
+	if index == creature._weld_part and creature.jaw_bone >= 0:
+		var hm := _v3_mouth_hit(origin, dir)
+		if hm >= 0.0 and (hit < 0.0 or hm < hit):
+			hit = hm
+	return hit
+
 func hit_part(origin: Vector3, dir: Vector3) -> int:
 	var best := -1
 	var best_t := INF
 	for e in creature.parts:
-		var hit := _hit_nodes([e.node], origin, dir)
+		var hit := _part_hit(e.index, [e.node], origin, dir)
 		if hit >= 0.0 and hit < best_t:
 			best_t = hit
 			best = e.index
@@ -267,7 +301,7 @@ func pick_part(cam: Camera3D, pos: Vector2, min_px := PICK_MIN_PX) -> Dictionary
 		if idx == _hidden_part:
 			continue
 		var nodes: Array = entry[1]
-		var t := _hit_nodes(nodes, o, d)
+		var t := _part_hit(idx, nodes, o, d)
 		var rect := _screen_box(cam, nodes)
 		if rect.size.x < 0.0:
 			continue
@@ -757,12 +791,14 @@ func _tick_pulses(dt: float) -> void:
 		var sc := 1.0 + .28 * sin(k * PI) * k
 		for e in creature.parts:
 			if e.index == i:
-				(e.node as Node3D).scale = Vector3.ONE * sc
+				if not e.node.has_meta("rest_scale"):          # its own size: many parts are fitted by scaling the node, and ONE made them jump a third bigger after a drop
+					e.node.set_meta("rest_scale", (e.node as Node3D).scale)
+				(e.node as Node3D).scale = e.node.get_meta("rest_scale") * sc
 		if _pulses[i] <= 0.0:
 			_pulses.erase(i)
 			for e in creature.parts:
 				if e.index == i:
-					(e.node as Node3D).scale = Vector3.ONE
+					(e.node as Node3D).scale = e.node.get_meta("rest_scale", (e.node as Node3D).scale)
 
 func pulsing(i: int) -> bool:
 	return _pulses.has(i)
@@ -857,7 +893,12 @@ func _update_sel_nodes() -> void:
 func _tick_selection(dt: float) -> void:
 	_sel_time += dt
 	if _rot_bead.visible:
+		# As wide on screen at any zoom (docs/briefs/creator-flow.md C3), inside the 14 px that answer. It was a fixed 0.1 m: a ball over the whole part on a small body.
 		var s := 1.4 if _bead_hot else 1.0
+		var cam := get_viewport().get_camera_3d()
+		if cam != null:
+			var depth := maxf(-(cam.global_transform.affine_inverse() * _rot_bead.global_position).z, .01)
+			s *= BEAD_PX * 2.0 * depth * tan(deg_to_rad(cam.fov) / 2.0) / maxf(get_viewport().get_visible_rect().size.y, 1.0) / .1
 		_rot_bead.scale = _rot_bead.scale.lerp(Vector3.ONE * s, 1.0 - pow(.001, dt))
 
 func set_bead_hot(on: bool) -> void:

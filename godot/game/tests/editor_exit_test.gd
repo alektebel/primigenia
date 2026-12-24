@@ -50,9 +50,9 @@ func run() -> void:
 	var left := [0]
 	editor.exit_requested.connect(func() -> void: left[0] += 1)
 	ok(editor.done_button != null and editor.done_button.visible, "the Done button exists and is visible")
-	ok(editor.done_button.text == "Hecho · volver al nido", "Done label in Spanish: %s" % editor.done_button.text)
+	ok(editor.done_button.text == "Hecho", "Done label in Spanish: %s" % editor.done_button.text)
 	editor.set_lang("en")
-	ok(editor.done_button.text == "Done · back to the nest" or editor._exit_label() == "Done · back to the nest", "Done label in English: %s" % editor._exit_label())
+	ok(editor.done_button.text == "Done" or editor._exit_label() == "Done", "Done label in English: %s" % editor._exit_label())
 	editor.set_lang("es")
 	# 1. no changes: Done and Cancel leave at once, nothing applied, no panel
 	ok(not editor.has_changes(), "a fresh editor has no changes")

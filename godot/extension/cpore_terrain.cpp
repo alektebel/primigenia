@@ -435,6 +435,8 @@ Dictionary CporeTerrain::surface_maps(const Dictionary &data) {
                     const int ii = i + di, jj = j + dj;
                     if (ii < 0 || jj < 0 || ii >= N || jj >= N || (RV[jj * N + ii] & 3) == 0) continue;
                     const float d = std::sqrt(float(di * di + dj * dj));
+                    if (d < 0.5f) grass = 0.f;              // no blade grows through running water, and few on the first cell of the bank
+                    else if (d < 1.5f) grass = std::min(grass, 0.3f);
                     bank = std::max(bank, ((RV[jj * N + ii] & 3) >= 2 ? 1.f : 0.75f) * (1.f - d / 3.5f));
                 }
                 wet = std::max(wet, bank);

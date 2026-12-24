@@ -28,6 +28,7 @@ const Onboarding := preload("res://ui/onboarding.gd")
 const LoadoutSheet := preload("res://ui/loadout_sheet.gd")
 const QuestCard := preload("res://ui/quest_card.gd")
 const InfoCard := preload("res://ui/info_card.gd")
+const GoalMark := preload("res://ui/goal_mark.gd")
 const KnownFacts := preload("res://ui/known_facts.gd")
 const DigChip := preload("res://ui/dig_chip.gd")
 const VerbBar := preload("res://ui/verb_bar.gd")
@@ -87,6 +88,7 @@ signal dig_pressed
 signal interact_activated(key: String)      # a left click on a "!" mark in reach (the stage does what E does)
 var quest_card                      # QuestCard: the task note, top-left (first-quest)
 var info_card                       # InfoCard: the targeted creature, top-left, in place of the task note
+var goal_mark                       # GoalMark: where the current task is (goals-obvious)
 var facts := KnownFacts.new()       # what the player knows per species (GDScript stand-in for the C journal facts)
 var loadout_abilities: Array = []   # the 4 hotbar entries of Attack mode once the stage knows the loadout
 var audio
@@ -106,6 +108,8 @@ var fight := false
 var pointer_calm := false            # A238: pointer mode: the face-off bar (hotbar petals, Q / E / Space marks, the fight hint) never shows
 var player_name := ""
 var dying := false
+const EggRow := preload("res://ui/egg_row.gd")
+var egg_row: Control               # the eggs left, over the fog of a death
 var loadout_available := false
 var keys_pinned := false
 var last_dna_source := ""
@@ -124,6 +128,8 @@ func _ready() -> void:
 	add_child(root)
 	veil = Veil.new()
 	root.add_child(veil)
+	egg_row = EggRow.new()
+	root.add_child(egg_row)
 	signs = Signs.new()
 	root.add_child(signs)
 	minimap = Minimap.new()
@@ -150,6 +156,9 @@ func _ready() -> void:
 	root.add_child(bars)
 	bars.anchor_fn = anchor_fn
 	bars.camera = camera
+	goal_mark = GoalMark.new()
+	root.add_child(goal_mark)
+	goal_mark.camera = camera
 	interact_mark = InteractMark.new()
 	root.add_child(interact_mark)
 	interact_mark.camera = camera
@@ -236,6 +245,8 @@ func set_camera(cam: Camera3D) -> void:
 		marker.camera = cam
 	if interact_mark != null:
 		interact_mark.camera = cam
+	if goal_mark != null:
+		goal_mark.camera = cam
 	if stamina_ring != null:
 		stamina_ring.camera = cam
 
@@ -391,9 +402,19 @@ func show_message(text: String, kind: String = "info") -> void:
 	if audio and kind != "info" and audio.has_method("ui_click"):
 		audio.ui_click()
 
+## The answer to something the player asked for and cannot have now: the same line, drawn to be read (words.tell).
+func show_answer(text: String) -> void:
+	words.tell(text)
+	if audio and audio.has_method("ui_click"):
+		audio.ui_click()
+
 ## A moment line (rare: a move learned, a bond): Alegreya Italic, with its glyph, queued.
 func show_moment(text: String, glyph: String = "") -> void:
 	words.moment(text, glyph)
+
+## A task was done: this line is shown at once, before older moments.
+func show_moment_now(text: String, glyph: String = "") -> void:
+	words.moment_now(text, glyph)
 
 ## A clue was learned (observe): its text as a whisper, a mote from the creature to the seed (the journal).
 func show_clue(world_pos: Variant, text: String) -> void:
@@ -404,11 +425,15 @@ func show_clue(world_pos: Variant, text: String) -> void:
 	motes.fly(from, signs.seed_center(), "seed", 0)
 
 ## Death: time and colour drain into fog closing in from the edges; every sign but the seed goes (docs 7.12).
-func begin_death() -> void:
+func begin_death(eggs := 0, spent := false) -> void:
 	dying = true
+	egg_row.eggs = eggs
+	egg_row.spent = spent
+	egg_row.want = true
 
 func end_death() -> void:
 	dying = false
+	egg_row.want = false
 
 ## DNA gained: a copper mote flies from `world_pos` (a place in the world; the player if null) to the DNA sign, and the
 ## number waits for it. `source` is only a label for tests and the journal.
@@ -465,6 +490,7 @@ func flash(kind: String) -> void:
 func set_paused(on: bool) -> void:
 	paused = on
 	if on:
+		words.drop_answer()              # it would lie over the settings ("... Esc, Ajustes" sends the player right there)
 		menu.open_menu()
 		veil.set_flat(0.62)
 	else:
@@ -573,14 +599,19 @@ func _profile__process(dt: float) -> void:
 	note.modulate.a = 0.0 if (marker.locked_id >= 0 or (pointer_calm and fight)) else 1.0      # the marker carries the name and relation of a locked target; the pointer fight shows neither (A238: one label at most, the info card)
 	var calm: bool = not (paused or journal.visible or stub.open or dying or loadout_panel.visible_open)
 	verb_bar.visible = calm
-	nest_prompt.want = calm and loadout_available and not fight and not dying
+	nest_prompt.want = calm and loadout_available and not fight and not dying and not end_card.open
 	nest_prompt.modulate.a = 1.0 if calm else 0.0
 	marker.visible = calm
 	interact_mark.want = calm and not fight and not dying
 	stamina_ring.calm = calm
 	var covered: bool = paused or journal.visible or stub.open or dying or loadout_panel.visible_open
-	info_card.hide_now = covered
-	quest_card.hide_now = covered or info_card.active()      # the creature card takes the Tasks card's place
+	info_card.hide_now = covered or end_card.open
+	info_card.fight = fight
+	words.base_lift = 16.0 if petals.gift_visible() and petals.bar_mode() else 44.0      # clear of the gift button and its key
+	quest_card.hide_now = covered or end_card.open
+	verb_bar.visible = calm and not end_card.open
+	info_card.left = quest_card.right_edge()                 # the creature card stands beside the Tasks card: what to do now stays readable with a creature picked
+	goal_mark.want = calm and not fight and not end_card.open and minimap.fade < 0.5
 	if not selected.is_empty():
 		_track_ring()
 		petals.centre = ring.centre
@@ -712,6 +743,8 @@ func _onboard(dt: float) -> void:
 	var sit := {"ring": ring.visible, "mode": mode != Modes.NONE, "fight": fight and not pointer_calm,
 		"carcass": int(selected.get("carcass_meat", -1)) >= 0, "nest": loadout_available}
 	var h: Dictionary = onboarding.update(dt, sit) if not paused and not stub.open and not journal.open and not dying else {}
+	if end_card.open:
+		h = {}                             # the end card is read alone
 	words.set_hint(h.get("text", ""), h.get("keys", ""))
 	ring.names_all = selections <= 3 or onboarding.current == 3
 

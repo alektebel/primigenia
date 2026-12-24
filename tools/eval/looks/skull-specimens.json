@@ -1,0 +1,264 @@
+{
+ "note": "Craniums measured for the v3 heads. Files live outside the repo (cpore-refs/scans); only numbers are kept. fwd / up: Blender axes after import.",
+ "specimens": [
+  {
+   "id": "lion",
+   "animal": "lion (Panthera leo)",
+   "file": "kit/skulls/lion_skull/high.glb",
+   "licence": "CC-BY-4.0",
+   "use": "numbers",
+   "fwd": [
+    -1,
+    0,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ],
+   "row": 0.19,
+   "note": "lower jaw in the mesh (the kit note says otherwise): the tooth row is read between the front teeth"
+  },
+  {
+   "id": "hyena",
+   "animal": "brown hyena",
+   "file": "kit/skulls/brown_hyena_skull/high.glb",
+   "licence": "CC-BY-4.0",
+   "use": "numbers",
+   "fwd": [
+    0,
+    -0.94,
+    -0.34
+   ],
+   "up": [
+    0,
+    -0.34,
+    0.94
+   ],
+   "pick": [
+    0
+   ]
+  },
+  {
+   "id": "bear",
+   "animal": "bear",
+   "file": "kit/skulls/lowpoly_animal_skulls_1__24_bear/high.glb",
+   "licence": "CC-BY-4.0",
+   "use": "numbers",
+   "fwd": [
+    0,
+    -1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ],
+   "row": 0.16,
+   "note": "lower jaw fused: the tooth row is read between the front teeth"
+  },
+  {
+   "id": "moose",
+   "animal": "moose",
+   "file": "kit/skulls/lowpoly_animal_skulls_1__36_moose/high.glb",
+   "licence": "CC-BY-4.0",
+   "use": "numbers",
+   "fwd": [
+    0,
+    -1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "bighorn",
+   "animal": "bighorn sheep",
+   "file": "kit/skulls/lowpoly_animal_skulls_1__14_bighorn_sheep/high.glb",
+   "licence": "CC-BY-4.0",
+   "use": "numbers",
+   "fwd": [
+    0,
+    -1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ],
+   "clip_y": 0.24,
+   "clip_z": 0.5
+  },
+  {
+   "id": "caribou",
+   "animal": "caribou",
+   "file": "kit/skulls/lowpoly_animal_skulls_1__15_caribou/high.glb",
+   "licence": "CC-BY-4.0",
+   "use": "numbers",
+   "fwd": [
+    0,
+    -1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ],
+   "clip_y": 0.24,
+   "clip_z": 0.5
+  },
+  {
+   "id": "elk",
+   "animal": "young elk",
+   "file": "kit/skulls/lowpoly_animal_skulls_1__35_young_elk/high.glb",
+   "licence": "CC-BY-4.0",
+   "use": "numbers",
+   "fwd": [
+    0,
+    -1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "beaver",
+   "animal": "beaver",
+   "file": "kit/skulls/lowpoly_animal_skulls_1__21_beaver/high.glb",
+   "licence": "CC-BY-4.0",
+   "use": "numbers",
+   "fwd": [
+    0,
+    -1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "gorilla",
+   "animal": "western lowland gorilla",
+   "file": "smithsonian/gorilla-cranium/USNM574138_Cranium_-600_dec-150k-1024-low-nondraco.glb",
+   "licence": "CC0",
+   "use": "numbers",
+   "fwd": [
+    0,
+    -1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "baboon",
+   "animal": "hamadryas baboon",
+   "file": "smithsonian/papio-cranium/USNM258502_cranium_-600_dec-150k-1024-low-nondraco.glb",
+   "licence": "CC0",
+   "use": "numbers",
+   "fwd": [
+    0,
+    -1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "horse",
+   "animal": "horse",
+   "file": "sketchfab/1-usable-cc-by/skeletons/horse_skeleton.glb",
+   "licence": "CC-BY-4.0",
+   "use": "numbers",
+   "fwd": [
+    0,
+    -0.74,
+    -0.68
+   ],
+   "up": [
+    0,
+    -0.68,
+    0.74
+   ],
+   "pick": [
+    0
+   ]
+  },
+  {
+   "id": "caiman",
+   "animal": "Purussaurus, giant caiman (artist model with skin)",
+   "file": "sketchfab/1-usable-cc-by/whole-animals/purussaurus.glb",
+   "licence": "CC-BY-4.0",
+   "use": "numbers",
+   "fwd": [
+    0,
+    -1,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ],
+   "box": [
+    0.848,
+    1.0
+   ],
+   "row": 0.3,
+   "note": "skin, mouth open, both jaws: the row is the upper lip at the front"
+  },
+  {
+   "id": "babirusa",
+   "animal": "babirusa mandible, outline from above only",
+   "file": "skulls/si-babirusa-mandible/USNM218066_mandible_-400-150k-1024-low-nondraco.glb",
+   "licence": "CC0",
+   "use": "numbers",
+   "auto_plan": true,
+   "q": 0.8
+  },
+  {
+   "id": "komodo",
+   "animal": "Komodo dragon mandible, outline from above only",
+   "file": "skulls/si-komodo-mandible/USNM101444_mandible_-400-150k-1024-low-nondraco.glb",
+   "licence": "CC0",
+   "use": "numbers",
+   "auto_plan": true,
+   "q": 0.97
+  },
+  {
+   "id": "archaeotherium",
+   "animal": "Archaeotherium, pig-like entelodont: side profile only, the scan is one half",
+   "file": "skulls/commons-archaeotherium-skull/Archaeotherium_mortoni_A_Skull.stl",
+   "licence": "CC0",
+   "use": "numbers",
+   "fwd": [
+    0.75,
+    -0.66,
+    0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

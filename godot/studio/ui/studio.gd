@@ -109,6 +109,7 @@ var _dist_goal := 13.0
 var _target := Vector3(0, 2.0, 0)     # smoothed camera target
 var _target_goal := Vector3(0, 2.0, 0)
 var _framed_bounds := AABB()
+var _zoom := 1.0                 # what the wheel did to the framed distance
 var _frame_pending := false
 var _spine_mid := Vector3(0, 2.0, 0)
 var _theta := 0.0                     # heading of the creature on the Test path (camera follows)
@@ -116,6 +117,7 @@ var _idle := 0.0                      # seconds since the last user input
 const IDLE_ROTATE_AFTER := 6.0
 const IDLE_ROTATE_SPEED := .18
 const DIST_MIN := .6
+const CLEAR_M := .15             # starting value: camera to skin at the closest zoom (creator_solid_test zoom_inside)
 const DIST_MAX := 60.0
 var _drag := {}
 var _pending_type := ""
@@ -167,6 +169,11 @@ func _starter_seed() -> String:
 	var key: String = (str(game.STARTER) if bool(game.settings.get("first_loop", false)) else "b_runner") if game != null and "STARTER" in game else "hatchling"
 	return Model.STARTER_SEEDS.get(key, "Hatchling")
 
+## The release that ends a drag never comes when the window loses the focus: whatever is in the hand goes back.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and not _drag.is_empty():
+		_cancel_drag()
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = ThemeFactory.make()
@@ -194,6 +201,8 @@ func _ready() -> void:
 	frame_creature()
 	if nest_world != null:
 		model.import_doc(nest_genome)
+		model.clear_history()             # the body it opens with is where undo ends: one step further brought back the starter
+		model.dirty = false
 		_build_nest_shop()
 	_baseline = model.snapshot()
 
@@ -309,7 +318,7 @@ func has_changes() -> bool:
 	return model.dirty
 
 func _exit_label() -> String:
-	return T("Hecho · volver al nido") if nest_world != null else T("Hecho")
+	return T("Hecho")
 
 func _build_exit_bar() -> void:
 	var bar := HBoxContainer.new()
@@ -367,6 +376,9 @@ func request_done(from_mouse := false) -> void:
 	if not has_changes():
 		_on_exit()
 		return
+	if _done_evolves():
+		_nest_confirm()
+		return
 	var rc := _nest_apply()
 	if rc == 0:
 		_on_exit()                       # applied_genome is set: the world reloads it and plays the hatch
@@ -381,7 +393,33 @@ func request_done(from_mouse := false) -> void:
 	elif cost > have:
 		_show_confirm(T("Evolucionar cuesta %d ADN y tienes %d.") % [cost, have], [[T("Seguir editando"), Callable(), true], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse)
 	else:
-		_show_confirm((T("Evolucionar por %d ADN y volver al nido") % cost), [[T("Evolucionar") + " · %d ADN" % cost, _nest_confirm, true], [T("Seguir editando"), Callable(), false], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse)
+		_show_confirm("", [[T("Evolucionar") + " · %d ADN" % cost, _nest_confirm, true], [T("Seguir editando"), Callable(), false], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse)
+
+## review-feel F3: a priced change you can pay is evolved by Done itself. The button already says "Evolucionar · N ADN" by then, so a panel with the same words asked twice.
+func _done_evolves() -> bool:
+	return nest_world != null and nest_pending_cost() > 0 and not nest_evolve_button.disabled
+
+func _done_label() -> void:
+	if done_button != null:
+		done_button.text = nest_evolve_button.text if _done_evolves() else _exit_label()
+
+## Opens on one part: its tab, the palette out, and an amber edge on it until the player reaches for a part.
+var shown_part := ""
+func show_part(id: String) -> void:
+	if not palette_buttons.has(id) or not palette_buttons[id].visible:
+		return
+	shown_part = id
+	select_category(String(parts_db.by_id[id].category))
+	set_palette_open(true)
+	var b: Button = palette_buttons[id]
+	b.add_theme_stylebox_override("normal", ThemeFactory.box(Color(ThemeFactory.AMBER, .22), ThemeFactory.AMBER, 16, 3))
+	b.button_down.connect(_unmark_part, CONNECT_ONE_SHOT)
+	b.mouse_exited.connect(_unmark_part, CONNECT_ONE_SHOT)
+
+func _unmark_part() -> void:
+	if palette_buttons.has(shown_part):
+		palette_buttons[shown_part].add_theme_stylebox_override("normal", ThemeFactory.box(Color(.44, .83, 1.0, .08), Color(0, 0, 0, 0), 16, 2))
+	shown_part = ""
 
 ## Cancel / Esc: leave without changes; with unsaved changes an in-game panel asks first.
 func request_cancel(from_mouse := false) -> void:
@@ -428,6 +466,7 @@ func _show_confirm(text: String, rows: Array, animate: bool, on_esc := Callable(
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", 18)
+	l.visible = text != ""               # the buttons say it
 	col.add_child(l)
 	var first_default: Button = null
 	for r in rows:
@@ -549,7 +588,8 @@ func frame_creature(snap := true) -> void:
 			_target += shift
 			_target_goal += shift
 			_spine_mid += shift
-	_dist_goal = _dist
+	_zoom = 1.0 if snap else _zoom
+	_dist_goal = clampf(_dist * _zoom, DIST_MIN, DIST_MAX)      # the player's own zoom outlives a reframe
 	if env_node.has_method("set_extent"):
 		env_node.set_extent(box)
 	if not snap:
@@ -562,12 +602,38 @@ func _place_camera() -> void:
 	var a := _yaw - _theta
 	var floor_y: float = view.floor_y()
 	# The reference keeps the creature right of centre (its parts shelf is on the left): slide the view target sideways.
-	var look := _target - Vector3(cos(a), 0, -sin(a)) * _dist * .17
-	camera.position = look + Vector3(sin(a) * cp, sin(_pitch), cos(a) * cp) * _dist
+	var d := maxf(_dist, _clear_dist())
+	var look := _target - Vector3(cos(a), 0, -sin(a)) * d * .17
+	camera.position = look + Vector3(sin(a) * cp, sin(_pitch), cos(a) * cp) * d
 	camera.position.y = maxf(camera.position.y, floor_y + .3)
 	camera.look_at(look, Vector3.UP)
 	if overlay:
 		overlay.queue_redraw()
+
+## The nearest the camera may stand on its line of view without entering a big body (each vertebra as a ball, and its skin; CLEAR_M beyond).
+func _clear_dist() -> float:
+	if _dist > _framed_bounds.size.length() and _dist_goal > _framed_bounds.size.length():
+		return 0.0                         # far outside
+	var cp := cos(_pitch)
+	var a := _yaw - _theta
+	var way := Vector3(sin(a) * cp, sin(_pitch), cos(a) * cp) - Vector3(cos(a), 0, -sin(a)) * .17
+	var most := 0.0
+	var pts: PackedVector3Array = view.spine_node_positions()
+	var body = view.creature.get("body_root") if "creature" in view and view.creature != null else null
+	if body != null:
+		pts = body.global_transform * pts
+	for i in mini(pts.size(), model.doc.nodes.size()):
+		var to := pts[i] - _target
+		var along := to.dot(way) / way.length_squared()
+		var r := float(model.doc.nodes[i].r) + CLEAR_M
+		var off := (to - way * along).length()
+		if off < r:
+			most = maxf(most, along + sqrt(r * r - off * off) / way.length())
+	var skin := _target + way * 80.0       # and the skin itself, for a snout beyond the last ball
+	var hit: Dictionary = view.hit_body(skin, -way.normalized())
+	if not hit.is_empty():
+		most = maxf(most, ((hit.point as Vector3) - _target).dot(way) / way.length_squared() + CLEAR_M)
+	return most
 
 func _stage_ray(pos: Vector2) -> Array:
 	return [camera.project_ray_origin(pos), camera.project_ray_normal(pos)]
@@ -735,7 +801,7 @@ func _wire_presses(node: Node) -> void:
 		node.gui_input.connect(func(e: InputEvent):
 			if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 				node.pivot_offset = node.size / 2
-				var prev = node.get_meta("flow_tween", null)
+				var prev = node.get_meta("flow_tween") if node.has_meta("flow_tween") else null      # a null default still logs an error
 				if prev is Tween and prev.is_valid(): prev.kill()
 				var tw := node.create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 				node.set_meta("flow_tween", tw)
@@ -897,7 +963,7 @@ func _build_palette() -> void:
 	_palette_timer.wait_time = .18
 	_palette_timer.timeout.connect(_maybe_close_palette)
 	card.add_child(_palette_timer)
-	card.mouse_exited.connect(func(): _palette_timer.start())
+	card.mouse_exited.connect(func(): if _palette_timer.is_inside_tree(): _palette_timer.start())      # leaving the editor also moves the pointer off the card
 	card.mouse_entered.connect(func(): if model.mode == "build": set_palette_open(true))
 	category_tabs.clear()
 	category_grids.clear()
@@ -917,7 +983,6 @@ func _build_palette() -> void:
 		tb.toggle_mode = true
 		tb.button_group = group
 		tb.button_pressed = c == current_category
-		tb.tooltip_text = i18n.category(c)
 		tb.text = i18n.category(c)
 		tb.custom_minimum_size = Vector2(PALETTE_TABS_W - 4, PALETTE_TAB_H)
 		tb.icon = category_glyph(c)
@@ -1087,7 +1152,7 @@ func _update_dna() -> void:
 	if dna_label == null:
 		return
 	if nest_world != null:
-		dna_label.text = "ADN  %d" % int(nest_world.state().social.dna_balance)
+		dna_label.text = "%d" % int(nest_world.state().social.dna_balance)
 		_dna_tip()
 		return
 	var v := dna_value()
@@ -1149,7 +1214,10 @@ func _make_part_button(id: String, category: String) -> Button:
 	badge.add_theme_color_override("font_color", ThemeFactory.INK)
 	badge.add_theme_stylebox_override("normal", ThemeFactory.box(ThemeFactory.AMBER, Color(0, 0, 0, 0), 9))
 	badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	badge.position = Vector2(70, 5)
+	badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	badge.offset_left = -5.0               # from its own tile's right edge: a tile is wider than its minimum, and x = 70 before layout landed on the next one
+	badge.offset_right = -5.0
+	badge.offset_top = 5.0
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(badge)
 	b.gui_input.connect(_palette_input.bind(id))
@@ -1215,18 +1283,21 @@ func category_info_text(c: String) -> String:
 	var es: bool = i18n.lang == "es"
 	var t: String
 	if have == 0:
-		t = "Aún no tienes ninguna pieza de esta categoría." if es else "You have no part in this category yet."
+		t = "Aún no tienes ninguna." if es else "You have no part yet."
 	elif have == 1:
-		t = "1 pieza." if es else "1 part."
+		t = "1 / %d" % total
 	else:
-		t = ("%d piezas." if es else "%d parts.") % have
-	if have < total:
-		t += (" Quedan %d por descubrir: gánalas en peleas, hazte amigo de criaturas o busca huesos y fósiles." if es else " %d more to discover: win them in fights, befriend creatures, or find bones and fossils.") % (total - have)
+		t = "%d / %d" % [have, total]
+	if have < total and have == 0:
+		t += (" %d por descubrir: peleas, amigos, huesos y fósiles." if es else " %d to discover: fights, friends, bones and fossils.") % (total - have)
 	return t
 
 func update_category_info() -> void:
 	if cat_info != null:
 		cat_info.text = category_info_text(current_category)
+		var n := category_parts(current_category)
+		cat_info.mouse_filter = Control.MOUSE_FILTER_PASS
+		cat_info.tooltip_text = "" if int(n.have) >= int(n.total) else ("Gánalas en peleas, con amigos o en huesos y fósiles." if i18n.lang == "es" else "Win them in fights, from friends, or in bones and fossils.")
 	for c in category_tabs:
 		category_tabs[c].modulate = Color(1, 1, 1, 1.0 if int(category_parts(c).have) > 0 else .55)
 
@@ -1268,8 +1339,11 @@ func _build_right_panel() -> void:
 	name_edit.placeholder_text = T("Ponle nombre")
 	name_edit.text = str(model.doc.get("name", ""))
 	name_edit.max_length = 80
-	name_edit.text_submitted.connect(func(t): model.set_name_(t); name_edit.release_focus())
-	name_edit.focus_exited.connect(func(): if name_edit.text != model.doc.get("name", ""): model.set_name_(name_edit.text))
+	name_edit.text_submitted.connect(func(_t): name_edit.release_focus())
+	name_edit.focus_exited.connect(func():
+		if name_edit.text != model.doc.get("name", ""):
+			model.set_name_(name_edit.text)
+			name_edit.text = model.doc["name"])
 	content.add_child(name_edit)
 	var languages := HBoxContainer.new()
 	for l in ["es", "en"]:
@@ -1340,8 +1414,8 @@ func _fit_drawer() -> void:
 	name_edit.visible = model.mode != "paint"
 	drawer_content.get_child(1).visible = model.mode != "paint"
 	if model.mode == "paint":
-		var h := drawer_content.get_combined_minimum_size().y + 20.0
-		scroll.custom_minimum_size.y = h
+		var h := minf(drawer_content.get_combined_minimum_size().y + 20.0, hud.size.y - 84.0 - right_card.offset_top)      # as tall as its content, never over the Done bar
+		scroll.custom_minimum_size.y = 0.0
 		right_card.anchor_bottom = 0.0
 		right_card.offset_bottom = right_card.offset_top + h
 	else:
@@ -1458,6 +1532,11 @@ func _panel_build() -> void:
 			panel_box.add_child(pob)
 		if WingPanel.is_wing(p):
 			WingPanel.build(panel_box, model, view, sel, Callable(self, "T"))
+			if nest_world != null:             # at the nest only the kinds already found: the core refuses the others
+				var fam := panel_box.find_child("WingFamily", true, false) as OptionButton
+				var kinds_: Array = load(WingPanel.WING_PATH).FAMILY_IDS
+				for k in kinds_.size():
+					fam.set_item_disabled(k, not nest_rows.any(func(r): return r.id == kinds_[k]))
 		var del := Button.new()
 		del.text = T("Quitar pieza") + "  (Del)"
 		del.pressed.connect(on_key_delete)
@@ -1741,13 +1820,19 @@ func toggle_play() -> void:
 
 func on_undo() -> void:
 	_cancel_drag()
+	_slider_tx = false                     # a slider in the hand lets go too (the model drops its open edit)
 	model.undo()
 
 func on_redo() -> void:
 	_cancel_drag()
+	_slider_tx = false
 	model.redo()
 
 func on_key_delete() -> void:
+	if _drag.get("kind", "") == "new":     # a part still on its way from the palette is let go; the selected one is not touched
+		_cancel_drag()
+		return
+	_cancel_drag()                         # the hand first: a drag left open would go on with whatever part takes the index
 	if model.mode == "build" and model.selected >= 0:
 		model.remove_part(model.selected)
 
@@ -1837,11 +1922,17 @@ func _set_hover(n: int) -> void:
 		view.set_bead_hot(false)
 		view.set_spine_visible(false)
 
+## Over the world, every key ends here: E opened a second editor, J the journal and B or 1-4 gave orders to the paused world behind.
+## Last of the key handlers (after _unhandled_key_input of the tutorial's strip), first of the game's _unhandled_input (last in the tree).
+func _unhandled_input(e: InputEvent) -> void:
+	if nest_world != null and e is InputEventKey:
+		get_viewport().set_input_as_handled()
+
 func _unhandled_key_input(e: InputEvent) -> void:
 	if not (e is InputEventKey) or not e.pressed:
 		return
 	var focus := get_viewport().gui_get_focus_owner()
-	if focus is LineEdit or focus is TextEdit:
+	if (focus is LineEdit and focus.is_editing()) or focus is TextEdit:      # a name field that is no longer being written does not keep Esc for itself
 		return
 	var ctrl: bool = e.ctrl_pressed or e.meta_pressed
 	if _confirm != null:                   # the confirm panel owns the keyboard: Enter = its default, Esc = keep editing
@@ -1947,8 +2038,9 @@ func _update_new_drag(gpos: Vector2) -> void:
 	d["over"] = not h.is_empty()
 	if d["over"]:
 		if d["idx"] < 0:
-			model.begin()
-			d["tx"] = true
+			if not d["tx"]:                     # once per drag: leaving the body and coming back opened a second edit that nothing closed
+				model.begin()
+				d["tx"] = true
 			d["idx"] = model.add_part(d["type"], h["t"], h["ang"])
 			if d["idx"] < 0:
 				_refuse_add(d["type"])
@@ -2091,8 +2183,9 @@ func _stage_input(e: InputEvent) -> void:
 			if e.pressed: _stage_press(e)
 			else: _stage_release(e)
 		elif e.button_index in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
-			if e.pressed: _drag = {"kind": "cam", "last": e.position, "moved": false}
-			else: _drag = {}
+			# One hand at a time: the camera button does nothing while the left one holds something, and letting it go ends only its own drag.
+			if e.pressed and _drag.is_empty(): _drag = {"kind": "cam", "last": e.position, "moved": false, "by": e.button_index}
+			elif not e.pressed and _drag.get("by", -1) == e.button_index: _drag = {}
 		elif e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and e.pressed:
 			_stage_wheel(1.0 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0, e.position)
 
@@ -2160,6 +2253,8 @@ func spine_arrows() -> Dictionary:
 					break
 				off3 += d3 * pixel_world * 20.0
 				sa = camera.unproject_position(pts[i] + off3)
+		if camera.is_position_behind(pts[i]) or not sa.is_finite() or sa.length() > 1e4:
+			continue                       # that end is beside or behind a close camera: there is no arrow to draw
 		var dir := (sa - sp).normalized() if sa.distance_to(sp) > 1.0 else Vector2.RIGHT
 		out["head" if head else "tail"] = {"pos": sa, "dir": dir, "node": i, "off": Vector2(off3.y, off3.z)}
 	return out
@@ -2379,6 +2474,8 @@ func _follow_end() -> void:
 	_set_hint(T("límite") if model.end_capped else "")
 
 func _stage_release(_e: InputEventMouseButton) -> void:
+	if _drag.has("by"):
+		return                               # the camera button is turning the view: not this button's drag
 	var d := _drag
 	_drag = {}
 	_ghost.visible = false
@@ -2420,7 +2517,9 @@ func _stage_wheel(dir: float, pos: Vector2) -> void:
 			model.set_node_radius(n, model.doc.nodes[n].r * (1.0 + dir * .08))
 			view.set_hover_node(view.pick_node(camera, pos))
 			return
-	_dist_goal = clampf(_dist_goal * (1.0 - dir * .08), DIST_MIN, DIST_MAX)
+	var was := _dist_goal
+	_dist_goal = clampf(_dist_goal * (1.0 - dir * .08), maxf(DIST_MIN, _clear_dist()), DIST_MAX)
+	_zoom *= _dist_goal / was
 
 ## Wheel over a part scales it (up = in = bigger), clamped to the genome limits, both sides of a pair together.
 func wheel_scale_part(pi: int, dir: float, pos := Vector2.ZERO) -> Dictionary:
@@ -2665,6 +2764,7 @@ func _nest_labels() -> void:
 	nest_evolve_button.disabled = cost > int(nest_world.state().social.dna_balance) or (growth and lifetime < _growth_need())
 	if growth and lifetime < _growth_need():
 		nest_evolve_button.text = ("Crecer · %d/%d ADN total" if lang == "es" else "Grow · %d/%d lifetime DNA") % [lifetime, _growth_need()]
+	_done_label()
 	if nest_rows.is_empty():
 		return
 	var row: Dictionary = nest_rows[nest_choice.selected]

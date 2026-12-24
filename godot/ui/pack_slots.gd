@@ -3,6 +3,7 @@ extends Control
 const Style := preload("res://ui/style.gd")
 const Strings := preload("res://ui/strings.gd")
 const Palette := preload("res://ui/palette.gd")
+const Glyphs := preload("res://ui/glyphs.gd")
 const Art := preload("res://ui/journal_art.gd")
 const BODIES := ["rondo", "zanco", "espinodo", "garfio", "acechalunas", "babosa", "brujula", "corona"]
 const NAMES := ["Luma", "Neri", "Tilo", "Sira", "Mora", "Boro", "Numa", "Tara"]
@@ -13,6 +14,9 @@ var _state := {}
 var _genome := {}
 var _seed := 0
 var _portrait_key := ""
+var point_home := false            # the task is "send a sibling home": their buttons wear a copper edge
+
+var column: VBoxContainer          # the cards; the camera keeps a fight clear of them (island.gd)
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -20,7 +24,7 @@ func _ready() -> void:
 	art = Art.new()
 	add_child(art)
 	art.changed.connect(_portraits)
-	var column := VBoxContainer.new()
+	column = VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	column.position = Vector2(-250, 200)
 	column.size.x = 236
@@ -71,7 +75,18 @@ func _ready() -> void:
 		button.add_theme_font_size_override("font_size", 14)
 		button.custom_minimum_size.y = 26
 		details.add_child(button)
-		rows.append({"id": -1, "portrait": portrait, "label": label, "health": health, "button": button, "key": ""})
+		button.modulate.a = 0.0
+		var empty := TextureRect.new()       # a free place: the befriend glyph, faint, instead of "befriend an ally"
+		empty.texture = Glyphs.tex("befriend")
+		empty.custom_minimum_size = Vector2(28, 28)
+		empty.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		empty.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		empty.modulate = Color(Palette.BONE, 0.4)
+		empty.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		empty.visible = false
+		row.add_child(empty)
+		row.move_child(empty, 0)
+		rows.append({"id": -1, "card": card, "empty": empty, "portrait": portrait, "label": label, "health": health, "button": button, "key": ""})
 		button.pressed.connect(func():
 			if int(rows[k].id) > 0:
 				recruit.emit(int(rows[k].id)))
@@ -83,6 +98,12 @@ func _ready() -> void:
 
 static func sibling_name(seed: int, id: int, generation: int = 0) -> String:
 	return NAMES[posmod(seed + id + 3 * generation, NAMES.size())]
+
+## A friend's own name (review-feel F5): both recruited friends were called by their species, "Rondo". From the seed and the creature's id, so a save keeps it with no new
+## data; from its own list, so it is never a sibling's name, now or after the next hatch (sibling names move with the generation). Two ids less than 16 apart never share one.
+const FRIEND_NAMES := ["Rumo", "Tika", "Bruno", "Kela", "Pipo", "Yara", "Dumo", "Suri", "Olmo", "Nela", "Tambo", "Lira", "Koro", "Vera", "Musgo", "Alba"]
+static func friend_name(seed: int, id: int) -> String:
+	return FRIEND_NAMES[posmod(seed + 5 * id, FRIEND_NAMES.size())]
 
 func refresh(state: Dictionary, genome: Dictionary, seed: int) -> void:
 	_state = state
@@ -100,14 +121,17 @@ func refresh(state: Dictionary, genome: Dictionary, seed: int) -> void:
 		var occupied: bool = id > 0 and id < state.entities.size()
 		row.health.visible = occupied
 		row.button.visible = occupied
-		row.label.text = Strings.t("pack_empty") if not occupied else ""
+		row.label.text = ""
+		row.empty.visible = not occupied
 		row.key = ""
 		if not occupied:
 			row.portrait.texture = null
+			row.portrait.visible = false
 			continue
+		row.portrait.visible = true
 		var e: Dictionary = state.entities[id]
 		var family := bool(e.get("family", false))
-		row.label.text = sibling_name(seed, id, int(e.get("lineage_species_id", 0))) if family else BODIES[clampi(int(e.species), 0, BODIES.size() - 1)].capitalize()
+		row.label.text = sibling_name(seed, id, int(e.get("lineage_species_id", 0))) if family else friend_name(seed, id)
 		row.health.max_value = float(e.hp_max)
 		row.health.value = float(e.hp)
 		row.health.get_meta("fill").bg_color = Palette.LICHEN if float(e.hp) >= 0.3 * float(e.hp_max) else Color("D9674A")
@@ -115,6 +139,7 @@ func refresh(state: Dictionary, genome: Dictionary, seed: int) -> void:
 		var distance := Vector2(float(e.x) - float(state.entities[0].x), float(e.z) - float(state.entities[0].z)).length()
 		row.button.disabled = int(state.active) >= 0 or distance > 15.0
 		row.button.tooltip_text = Strings.t("pack_fight") if int(state.active) >= 0 else (Strings.t("pack_range") if distance > 15.0 else Strings.t("pack_recall"))
+		_edge(row.button, point_home and family and not row.button.disabled)
 		if family:
 			row.key = _portrait_key
 			art.request_genome(_portrait_key, genome)
@@ -123,6 +148,25 @@ func refresh(state: Dictionary, genome: Dictionary, seed: int) -> void:
 			row.key = "s:" + body
 			art.request_portrait(body)
 	_portraits()
+
+## "Send home" is written only where it can be wanted: on the card under the pointer, and on the siblings while the task asks for a free place.
+func _process(dt: float) -> void:
+	var mouse := get_viewport().get_mouse_position()
+	for row in rows:
+		var on: bool = row.button.visible and (row.button.has_focus() or row.card.get_global_rect().has_point(mouse) or (point_home and row.button.has_theme_stylebox_override("normal")))
+		row.button.modulate.a = Style.approach(row.button.modulate.a, 1.0 if on else 0.0, dt, 0.12)
+
+func _edge(button: Button, on: bool) -> void:
+	if on == button.has_theme_stylebox_override("normal"):
+		return
+	if not on:
+		button.remove_theme_stylebox_override("normal")
+		return
+	var box: StyleBox = button.get_theme_stylebox("normal").duplicate()
+	if box is StyleBoxFlat:
+		box.border_color = Palette.COPPER
+		box.set_border_width_all(2)
+	button.add_theme_stylebox_override("normal", box)
 
 func _portraits() -> void:
 	for row in rows:

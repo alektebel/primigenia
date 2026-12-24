@@ -278,7 +278,7 @@ static void award(CpStageWorld *w,int amount,int source,int target){
 static int opening_tier(const CpStageWorld *w,int i){
     if(cp_stage_raider_nest(w,i)<0)return 1;
     int r=w->wild[i].profile.radius_cm;
-    return r==84?3:r==60?2:1;
+    return r==67?3:r==48?2:1;   /* guard 48, leader 67 cm (cp_stage_raider_profile) */
 }
 static int encounter_reward(const CpStageWorld *w,int i,int legacy,int base){
     return w->setup.n_family&&w->nests.n>=3?base*opening_tier(w,i):legacy;
@@ -475,7 +475,7 @@ void cp_stage_social_on_kill(CpStageWorld *w,int index){
     if(cp_stage_family(w,index))return;
     const int sp=species_of(w,index);
     s->kills[sp]++;
-    award(w,encounter_reward(w,index,6,12),CP_DNA_KILL,index+1);
+    if(!(w->parts.kill_paid[index]&&cp_stage_grazer_nest(w,index)>=0))award(w,encounter_reward(w,index,6,12),CP_DNA_KILL,index+1);   /* R4: the herd fills up again in seconds, so each of its places pays once */
     s->items[CP_ITEM_MEAT]++;     /* a meat chunk from the carcass (gifts need a source until pick/eat exist) */
     if(s->resolution[sp]==CP_RES_OPEN&&s->kills[sp]>=HUNT_NEED)resolve_species(w,sp,CP_RES_HUNTED,index+1);
 }

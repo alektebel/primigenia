@@ -1,0 +1,11 @@
+{
+ "cat": "Merodeador: ahora son dientes sueltos de marfil con raíz oscura saliendo de un labio rojo con línea oscura; la nariz es un triángulo oscuro con surco. Falla: los incisivos siguen leyéndose como conos pegados a la piel y los colmillos de las mejillas son planos vistos de frente.",
+ "pastor": "Inicial A (pastor): la mandíbula ya tiene rama, cuerpo que se afina y barbilla, y abre poco (máx. .28 rad). Falla: de frente los molares son pocos y aislados, y la boca abierta se ve hueca por el lado.",
+ "wolf": "Garfio: colmillos cónicos y fila de pequeños dientes, interior oscuro con lengua rosa, nariz de cuero oscura. Falla: algunos incisivos superiores asoman por encima del labio en tres cuartos, y de lado abierto los colmillos inferiores se ven cortos.",
+ "boar": "Espinodo: colmillos de jabalí marfil que salen del labio y nariz de disco oscuro. Falla: los colmillos son placas afiladas, poco redondas, y de cerca hay aristas duras.",
+ "starter": "Inicial E: nariz marrón oscura, dientes pequeños sueltos y labio con línea oscura; a distancia de juego casi no se ven dientes. Falla: los dos molares del extremo se ven como bloques sueltos fuera del labio.",
+ "bear": "Rondo (oso): almohadilla ancha oscura con fosas y dientes sueltos con colmillos cortos. Falla: quedan astillas rosas de encía junto al ojo (ya estaban antes, no son dientes) y la almohadilla es muy grande.",
+ "horse": "Zanco (caballo): la boca cerrada es una ranura oscura fina con labio, los molares apenas asoman y la nariz está en los flancos, sin almohadilla; abierta tiene lengua y fila de molares. Falla: a distancia de juego casi no hay dientes (es lo esperable en un caballo) y de lado el borde del labio se ve como una línea dura.",
+ "croc": "Acechalunas (cocodrilo): fila de clavijas irregulares marfil en ambas mandíbulas, labio oscuro y bulto en la punta del hocico. Falla: el interior abierto es naranja brillante (color de encía), demasiado claro frente a una boca oscura, y desde abajo los dientes se aprietan en una sierra.",
+ "rodent": "Cría (roedor): dos incisivos de color naranja/ámbar y nariz pequeña oscura; abierta se ve una lengua y un interior oscuro. Falla: de frente los incisivos son más largos que anchos y sobresalen como colmillos de morsa, y de lado los inferiores son dos astillas finas."
+}
