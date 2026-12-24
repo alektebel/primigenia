@@ -6,6 +6,8 @@ Rewritten 2026-12-24, 20:45, in the middle of a session with six agents running;
 
 ## If the session dies, resume from here
 
+**Stopped 2026-12-25 on the usage limit.** Running when it stopped, each committing as it goes: opening-rules tests (`alpha-candidate-5`), save and resume, creator body-shape limits, combat pass (`combat-pass`, `fix/combat-pass`). Finished and waiting for the owner: sound page (`audio/sound-ear`, AL-15), pause screen and icon (D-52), galaxy (D-50), creator (D-51), trailer storyboards 1 and 2 (D-49). Cinematics: stopped by the owner.
+
 Each agent commits as it goes. Start a fresh Opus agent per row, give it the worktree and the brief (each brief holds the whole task), and tell it to read `git log` and `git status` there first. Worktrees are under `/home/diego/Desarrollo/cpore-wt/`.
 
 | Task | Worktree, branch | Brief (on that branch) | State at 20:45 |
