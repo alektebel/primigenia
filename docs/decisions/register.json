@@ -16989,7 +16989,7 @@
   "id": "A258",
   "date": "2026-12-22",
   "title": "Cinematics process, three cinematics for the alpha, nests redesign, two text cuts",
-  "status": "active",
+  "status": "partly_replaced",
   "replaced_by": [],
   "rules": [
    {
@@ -17012,8 +17012,10 @@
     "text": "Three cinematics for the alpha: egg theft, the giant, evolving. First bite, first friend and the mound are a camera accent of at most 1 s until after the alpha.",
     "area": "ui",
     "kind": "behaviour",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A262.2"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -17565,6 +17567,60 @@
     "id": "A261.6",
     "text": "Siblings and later eggs take the new shape on evolving.",
     "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A262",
+  "date": "2026-12-24",
+  "title": "Opening theft cinematic, first-friend cinematic, the giant hinted from the start and marked at the end",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A262.1",
+    "text": "The game opens with the egg theft as a cinematic; the thief is the same animal in the cinematic, in play and at the mound.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A262.2",
+    "text": "Cinematics for the alpha: opening egg theft, first friend, the giant (far glimpse and the overlook), evolving. First bite, later friends and the mound are a camera accent of at most 1 s.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A262.3",
+    "text": "The giant is hinted from the start (far glimpse, wordless standing hints); the pass is marked as a task only at the end, after evolving.",
+    "area": "ui",
     "kind": "behaviour",
     "status": "active",
     "replaced_by": [],
