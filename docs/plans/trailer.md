@@ -1,0 +1,77 @@
+# Trailer (plan)
+
+Owner 2026-12-24: "start the trailer here, storyboard first" (A268). Tracker: test AL-20, decision D-49.
+
+- Storyboard page, private to the owner: https://claude.ai/artifact/1ZzVV38a8L4AhsvDLTdqFs (press Play to see the timing).
+- The page is built by `~/Desarrollo/cpore-refs/trailer/make_board.py <out dir>` from the shot list below (a helper for an owner page, not project code). Change a shot there and here together.
+
+## What it must do
+
+Someone who has never seen the game watches it once and keeps three things: you hatch small and something was taken from you; you change your own body and you do not go alone; something far bigger is out there.
+
+- It shows only what the alpha contains, in the alpha's own order.
+- It works with the sound off (the site plays its clips muted).
+- Pillars it shows: 1 befriend or kill (the song beside the fights), 3 the pack, 6 your body, 4 exploration pulls (the giant seen from far), 5 the look.
+
+## Format (starting values until the owner answers D-49)
+
+| What | Value | Why |
+|---|---|---|
+| Length | 50 s, 19 shots, 6 beats | A first look; under a minute keeps it whole on the site and the itch page |
+| Picture | 1920 × 1080, 30 fps, H.264 yuv420p | Same as the cinematics; 60 fps doubles the render time |
+| Words | None until the title. Play shots keep the game's own screen, language `en` | A256; the site is in English; the game's screen shows it is played |
+| Sound | Only the game's sounds (`godot/audio/sounds`) and the song's notes; no outside music | "You hear them before you see them" (`docs/VISION.md`); no licence to clear |
+| Footage | Every shot rendered off screen by agents (software GL, `--write-movie`, `.claude/skills/cpore-media`) from the merged alpha, after package 8 passes the owner's run | The opening, the fights and the daytime look change before package 8; nothing made before the licence fix goes in; needs no time on the owner's graphics card |
+
+## Shot list
+
+State: C = cinematic, made or being animated; P = play, to film; F = play, after the fight changes (A265).
+
+| # | Start s | Length s | Beat | What happens | Sound | State |
+|---|---|---|---|---|---|---|
+| 01 | 0.0 | 2.5 | Taken | A nest at first light. Four eggs. | Wind and insects. | C |
+| 02 | 2.5 | 2.0 | Taken | A horned snout slides in between them. | A breath. Shell scrapes on shell. | C |
+| 03 | 4.5 | 1.5 | Taken | It takes one and runs. | Grass rush. A heartbeat starts. | C |
+| 04 | 6.0 | 2.0 | Taken | Your egg cracks from inside. | Three cracks, on the beat. | C |
+| 05 | 8.0 | 2.0 | Taken | You stand up. The thief is still in sight. | Your first call. | C |
+| 06 | 10.0 | 2.5 | Run it down | You and your siblings chase it through the grass and across the stream. | Footfalls turn into the drum. | P |
+| 07 | 12.5 | 3.5 | Run it down | It turns and lunges. You sidestep, bite, and the egg is yours again. | A hiss, a miss, your bite. The drum stops. | F (A265.1) |
+| 08 | 16.0 | 2.5 | Sing | A Rondo lifts its head. You sing its call back. | Its three notes, then yours. | P |
+| 09 | 18.5 | 2.0 | Sing | Nose to nose. | Both voices together. | C |
+| 10 | 20.5 | 1.5 | Sing | It walks with your pack now. | The tune carries on over the steps. | P |
+| 11 | 22.0 | 4.0 | Together | The raiders' mound. Everyone you brought bites with you until it breaks. | The drum comes back, a bite on every beat. | F (A265.2) |
+| 12 | 26.0 | 4.0 | Change | The creator. You drag spines onto your back, turn the body and press Evolve. | Clicks in time. The tune holds one chord. | P |
+| 13 | 30.0 | 2.0 | Change | An egg closes round you. Spines push through the shell. | A muffled heartbeat. | C |
+| 14 | 32.0 | 2.0 | Change | You hatch again and call. Your siblings change with you (A263). | A deeper call than before. | C |
+| 15 | 34.0 | 2.5 | Change | A raider bites you and recoils from the spines. The pack finishes it. | The drum at full. A yelp. | F (A265.4) |
+| 16 | 36.5 | 3.0 | The pass | Far off between the cliffs, something grey moves. | Everything drops to a low rumble. | C |
+| 17 | 39.5 | 3.0 | The pass | Up close, a foot comes down beside your rock. | One footfall. Pebbles. | C |
+| 18 | 42.5 | 4.0 | The pass | Its head turns and finds you. | A breath. Then nothing. | C |
+| 19 | 46.5 | 3.5 | The pass | Black on the next footfall. The name, and "alpha" under it. | The three notes, once. | P (name and icon: A266.7) |
+
+The rhythm: slow (the theft), quick cuts (chase and fight), a breath (the song), a hit (the mound), the longest held shot of the middle (the creator), quick again (the new body in a fight), then slow and low to the end.
+
+## How each kind of shot is made
+
+- **Cinematic shots** (01 to 05, 09, 13, 14, 16 to 18): the game's own cinematics rendered again at 1080p and cut to these lengths. The trailer never asks for a cinematic to change, only to be trimmed.
+- **Play shots** (06, 08, 10, 12): a scripted run with the test harness's input, a follow camera, the real screen. The creator shot uses the creator bot's hand with the pointer visible.
+- **Fight shots** (07, 11, 15): after the combat pass, which changes all three fights.
+- **Title** (19): the name and icon that `ui/alpha-shell` produces.
+
+## The filming tool (brief `docs/briefs/trailer-rig.md`, to write when a slot frees)
+
+A shot-list file (id, start state, script, camera, length) gives one clip per shot through `--write-movie`, then `ffmpeg` joins them with hard cuts and lays the sound. One command redoes one shot; a fixed seed and fixed frame rate make a redone shot match the rest. First test on two shots that will not change: 01 and 18.
+
+Cost, measured by the cinematics agent on 2026-12-24 with the machine overloaded: one finished frame took 35 to 50 s, so 1,500 frames would take 15 to 21 hours. Film on a quiet machine (the night after package 8).
+
+## Order of work
+
+1. The owner answers D-49: the cut, no captions, sound from the game, filmed off screen after package 8.
+2. The rig, when an agent slot frees and the alpha's own queue allows (combat pass, creator shape limits and the sound page come first).
+3. Rough cut at 720p with a first sound sketch, for the owner.
+4. Final cut at 1080p, for the owner. Putting it on the site or the itch page needs the owner's word each time.
+
+## Open after D-49
+
+- The closing image is not chosen yet. If the owner picks the one where the camera rises over the pass and shows the island (cinematics agent's option A), the trailer could end on it instead of on black: ask then. It shows land the alpha does not let you reach.
+- A vertical cut for phones only if the owner asks.
