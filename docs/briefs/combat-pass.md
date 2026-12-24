@@ -42,6 +42,8 @@ Today only the player bites the mound: 190 hp, one bite every 40 ticks, about a 
 | At least one guard engages during the fight | at least 90 % of runs |
 | First-timer dies at the mound | between 3 % and 15 % (the guards are the danger, not a wall) |
 
+- A dead guard lying in front of the mound takes the click meant for the mound today (it becomes an order to eat the body; found by the candidate 5 agent, `review2` seed 7). While the mound stands, a click that hits both goes to the mound. Proof: 0 of 200 clicks on the mound with a body in front give an eat order.
+
 If it costs little: the mound breaks over about half a second instead of in one frame (drawing only).
 
 ## 3. The herd before the mound (A265.3)
