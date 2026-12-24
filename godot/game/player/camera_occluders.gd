@@ -60,6 +60,30 @@ func _add(x: float, z: float, rx: float, rz: float, yaw: float, y0: float, y1: f
 	rows.append_array(PackedFloat32Array([x, z, 1.0 / rx, 1.0 / rz, cos(yaw), sin(yaw), y0, y1]))
 	count += 1
 
+## The raiders' mound (hostile review 2: the camera swung through it in its fight): one more proxy, and a dome no camera goes into. `standing` false when it is broken.
+var dome := Vector4.ZERO           # x, z, radius, top y
+func set_mound(foot: Vector3, radius: float, height: float, standing := true) -> void:
+	if not standing:
+		if dome != Vector4.ZERO:
+			rows[_mound * 8 + 7] = foot.y + 0.3
+			dome = Vector4.ZERO
+		return
+	_mound = count
+	_add(foot.x, foot.z, radius, radius, 0.0, foot.y, foot.y + height)
+	grid.clear()
+	_index()
+	dome = Vector4(foot.x, foot.z, radius + DOME_CLEAR, foot.y + height + DOME_CLEAR)
+
+const DOME_CLEAR := 0.5            # m: STARTING VALUE, more than the camera's near plane; review2_test
+var _mound := -1
+
+## The lowest a camera may be at (x, z): on the dome, or -INF off it.
+func floor_at(x: float, z: float) -> float:
+	if dome == Vector4.ZERO:
+		return -INF
+	var d := Vector2(x - dome.x, z - dome.y).length() / dome.z
+	return -INF if d >= 1.0 else dome.w - (1.0 - sqrt(1.0 - d * d)) * 3.0
+
 func _index() -> void:
 	for i in count:
 		var o := i * 8

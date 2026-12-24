@@ -349,7 +349,7 @@ static void lt8(void){
     assert(cp_stage_snapshot(&w,snap,cp_stage_snapshot_size())>0);
     const uint64_t before=cp_stage_hash(&w2);uint8_t old=snap[8];
     for(int v=17;v<=20;v++){snap[8]=(uint8_t)v;assert(cp_stage_restore(&w2,snap,cp_stage_snapshot_size(),NULL)==CP_STAGE_SNAP_ERR_FORMAT);}
-    snap[8]=old;assert(cp_stage_hash(&w2)==before&&CP_STAGE_SNAPSHOT_VERSION==26);
+    snap[8]=old;assert(cp_stage_hash(&w2)==before&&CP_STAGE_SNAPSHOT_VERSION==27);
     free(snap);
     PASS("LT8 save/restore every 50th tick through walk-off, bond, refused recruit, send home and recruit: hashes equal; snapshots 17-20 refused");
 }
@@ -481,6 +481,29 @@ static void lt9(void){
     PASS("LT9e replay: a duel restored from a snapshot stays bit-identical; the bond waits for U");
 }
 
+/* ---- LT10: a named singer ("social any creature", owner 2026-12-22): "song on" with a target sings to that creature, not to the nearest; without one, the nearest ---- */
+static void lt10(void){
+    for(int named=0;named<2;named++){
+        cp_stage_setup_default(&su,11);su.terrain=CP_STAGE_FLAT;su.n=2;
+        for(int i=0;i<2;i++)su.wild[i]=(CpStageSpawn){.x=6+3*i,.z=0,.home_x=6+3*i,.home_z=0,.species=0,.bot=-1,.profile=CP_STAGE_SPECIES[0].profile};
+        assert(!cp_stage_reset(&w,&su));seen=w.ev_total;
+        CpStageInput on=note(-1,1),off=note(-1,0);
+        on.target=named?2:0;
+        step(&on);until_phrase(60);
+        assert(w.song.singer==(named?1:0));
+        /* leave, and choose the other one beside it: the song goes to the one named, at once */
+        step(&off);assert(!w.song.on);
+        on.target=named?1:0;
+        step(&on);until_phrase(60);
+        assert(w.song.singer==0);
+        /* a target that does not exist is refused; one that cannot sing now (dead) changes nothing */
+        CpStageInput bad=note(-1,1);bad.target=99;
+        assert(cp_stage_song_input(&w,&bad)==-1);
+        w.wild[1].dead=1;bad.target=2;
+        assert(cp_stage_song_input(&w,&bad)==0&&w.song.singer==0);
+    }
+    PASS("LT10 a named singer is the one that sings; no name = the nearest, as before");
+}
 int main(void){
     ids();
     lt2();
@@ -493,6 +516,7 @@ int main(void){
     lt7();
     lt8();
     lt9();
+    lt10();
     printf("song: all passed\n");
     return 0;
 }

@@ -50,9 +50,9 @@ func run() -> void:
 	var left := [0]
 	editor.exit_requested.connect(func() -> void: left[0] += 1)
 	ok(editor.done_button != null and editor.done_button.visible, "the Done button exists and is visible")
-	ok(editor.done_button.text == "Hecho · volver al nido", "Done label in Spanish: %s" % editor.done_button.text)
+	ok(editor.done_button.text == "Hecho", "Done label in Spanish: %s" % editor.done_button.text)
 	editor.set_lang("en")
-	ok(editor.done_button.text == "Done · back to the nest" or editor._exit_label() == "Done · back to the nest", "Done label in English: %s" % editor._exit_label())
+	ok(editor.done_button.text == "Done" or editor._exit_label() == "Done", "Done label in English: %s" % editor._exit_label())
 	editor.set_lang("es")
 	# 1. no changes: Done and Cancel leave at once, nothing applied, no panel
 	ok(not editor.has_changes(), "a fresh editor has no changes")
@@ -60,20 +60,17 @@ func run() -> void:
 	ok(left[0] == 1 and editor.applied_genome.is_empty() and not editor.confirm_open(), "Done without changes leaves, applies nothing")
 	editor.request_cancel()
 	ok(left[0] == 2 and not editor.confirm_open(), "Cancel without changes leaves without asking")
-	# 2. a change, then Cancel: an in-game panel asks; Esc keeps editing; Discard leaves without applying
+	# 2. a change, then Cancel or Esc: leaves at once and in silence, nothing applied, no DNA gone (A260.7: closing without evolving cancels without asking)
 	var doc: Dictionary = editor.model.get_doc()
 	doc.skin.cA = "#00ff00"
 	editor.model.import_doc(doc)
 	ok(editor.has_changes(), "a repaint is a change")
+	var world: String = str(hash(w.snapshot()))
 	editor.request_cancel()
-	ok(editor.confirm_open() and left[0] == 2, "Cancel with changes opens the confirm panel, does not leave")
+	ok(left[0] == 3 and not editor.confirm_open() and editor.applied_genome.is_empty(), "Cancel with changes leaves at once, asks nothing, applies nothing")
 	editor._unhandled_key_input(key(KEY_ESCAPE))
-	ok(not editor.confirm_open() and left[0] == 3 and editor.applied_genome.is_empty(), "Esc on the cancel panel discards and leaves (EV-3: Esc, Esc always gets out)")
-	editor.request_cancel()
-	var secondary := editor._confirm.find_child("ConfirmSecondary", true, false) as Button
-	ok(secondary != null and secondary.text == "Descartar y salir", "the panel offers Discard")
-	secondary.pressed.emit()
-	ok(left[0] == 4 and editor.applied_genome.is_empty() and not editor.confirm_open(), "Discard leaves without applying")
+	ok(left[0] == 4 and not editor.confirm_open() and editor.applied_genome.is_empty(), "Esc with changes does the same")
+	ok(str(hash(w.snapshot())) == world, "the world, its DNA and its body included, is untouched")
 	# 3. Enter does the same as the Done button: a repaint is free, applies and leaves
 	editor._unhandled_key_input(key(KEY_ENTER))
 	ok(left[0] == 5 and editor.applied_genome.skin.cA == "#00ff00" and not editor.confirm_open(), "Enter = Done: the free repaint is applied and the editor leaves")
@@ -89,9 +86,29 @@ func run() -> void:
 	ok(not editor.confirm_open() and left[0] == 5, "Enter on the panel presses its default (keep editing here)")
 	editor.queue_free()
 	await process_frame
+	await _standalone()
 	await _hatch()
 	print("editor exit: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+## The studio as a program of its own (no nest): there a sketch is work that could be lost, so it still asks, and Esc, Esc still gets out (EV-3).
+func _standalone() -> void:
+	var editor = load("res://studio/ui/studio.gd").new()
+	root.add_child(editor)
+	await process_frame
+	await process_frame
+	var left := [0]
+	editor.exit_requested.connect(func() -> void: left[0] += 1)
+	editor.model.set_skin("cA", "#00ff00")
+	ok(editor.has_changes(), "standalone: a repaint is a change")
+	editor.request_cancel()
+	ok(editor.confirm_open() and left[0] == 0, "standalone: Cancel with changes asks")
+	var secondary := editor._confirm.find_child("ConfirmSecondary", true, false) as Button
+	ok(secondary != null and secondary.text == "Descartar y salir", "standalone: the panel offers Discard")
+	editor._unhandled_key_input(key(KEY_ESCAPE))
+	ok(not editor.confirm_open() and left[0] == 1, "standalone: Esc on the panel discards and leaves")
+	editor.queue_free()
+	await process_frame
 
 class FakeHost extends Node3D:
 	func height() -> float:

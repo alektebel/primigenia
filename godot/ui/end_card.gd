@@ -18,6 +18,7 @@ var keep_button: Button
 var menu_button: Button
 var title: Label
 var body: Label
+var done_list: Label
 var notes: Label
 var _panel: PanelContainer
 var _tween: Tween
@@ -50,6 +51,8 @@ func _ready() -> void:
 	notes = _label("", 15, Palette.FOG)
 	col.add_child(title)
 	col.add_child(body)
+	done_list = _label("", 17, Palette.LICHEN)
+	col.add_child(done_list)
 	col.add_child(notes)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", int(Style.u(14.0)))
@@ -87,14 +90,21 @@ func _button(row: Control, key: String, cb: Callable) -> Button:
 func _texts() -> void:
 	title.text = Strings.t("end_title")
 	body.text = Strings.t("end_body")
+	var lines: PackedStringArray = []
+	for id in ["egg_back", "friend", "recruit", "nest", "evolve", "giant"]:
+		lines.append("✓\u00a0" + Strings.t("end_did_" + id))
+	done_list.text = "   ".join(lines)
 	notes.text = Strings.t("end_notes")
 	keep_button.text = Strings.t("end_keep")
 	menu_button.text = Strings.t("end_menu")
 
-func show_card() -> void:
+## `minutes` of play (0 = not said): the card lists what the prologue was, all of it done.
+func show_card(minutes := 0) -> void:
 	if open:
 		return
 	_texts()
+	if minutes > 0:
+		done_list.text += "   " + Strings.t("end_time", [minutes])
 	open = true
 	visible = true
 	_game().modal_open = true

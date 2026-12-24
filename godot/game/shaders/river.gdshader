@@ -10,6 +10,7 @@ render_mode ambient_light_disabled, specular_disabled, blend_mix, depth_draw_opa
 varying vec3 wp;
 varying vec2 st;
 varying vec3 cls;
+varying float tail;   // COLOR.a: 1, falling to 0 where the ribbon runs out inside a pond
 
 float rnoise(vec2 p) {
 	vec2 i = floor(p);
@@ -28,6 +29,7 @@ void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	st = UV;
 	cls = COLOR.rgb;
+	tail = COLOR.a;
 }
 
 void fragment() {
@@ -66,5 +68,5 @@ void fragment() {
 	vec3 disp = aerial(srgb_encode(tm(c)), wp, CAMERA_POSITION_WORLD);
 	ALBEDO = display_out(disp);
 #endif
-	ALPHA = alpha;
+	ALPHA = alpha * tail;
 }

@@ -339,6 +339,8 @@ static func generate(d, setup: Dictionary, world_seed: int, density: float, rows
 					rng.seed = hash(Vector3i(world_seed + pass_i * 7919, x, z))
 					place_cell(d, ctx, rng, out, sp, x, z)
 		append_trunks(d, out, by_zone, world_seed)
+		if d.island_id == "greybox":
+			dress_valley(d, ctx, rng, out)
 		return out
 	var side := ceili(d.size_m / SPACING)
 	for z in side:
@@ -346,6 +348,126 @@ static func generate(d, setup: Dictionary, world_seed: int, density: float, rows
 			rng.seed = hash(Vector3i(world_seed, x, z))
 			place_cell(d, ctx, rng, out, SPACING, x, z)
 	return out
+
+const Landmarks := preload("res://game/island/greybox_landmarks.gd")
+## The start valley (A257): crags in rock pieces, stones and reeds along the stream, and a different plant every few steps instead of a lawn.
+## Look only, no collider: rock taller than SHIN stands on crags alone, where the sim's ground is already too steep to walk, and nothing taller than
+## SHIN stands within ROUTE_CLEAR of a walked line. Densities are starting values, bounded by the counts in docs/briefs/valley-terrain-result.md.
+const SHIN := 0.45
+const ROUTE_CLEAR := 2.6
+const VALLEY_R := 175.0
+const VALLEY_CELL := 5.5
+const VALLEY_STREAM := [["paja_dulce", 0.5], ["pluma_de_sombra", 0.34], ["trenza_de_ribera", 0.16]]
+const VALLEY_MEADOW := ["velilla", "paja_dulce", "hierroflor", "vetirroja", "velilla", "pluma_de_sombra"]
+const VALLEY_HEIGHT := ["hierroflor", "paja_dulce", "pluma_de_sombra", "perlilla"]      # not jara_de_risco: 2400 triangles a bush
+
+static func dress_valley(d, ctx: Dictionary, rng: RandomNumberGenerator, out: Array) -> void:
+	var meta := Landmarks.read()
+	if meta.is_empty():
+		return
+	var rows := {}
+	for zone in ctx.by_zone:
+		for r in ctx.by_zone[zone]:
+			rows[r.id] = r
+	var routes: Array = Landmarks.routes(meta)
+	var nest: Vector2 = ctx.reserved[0]
+	var density := 0.7     # the light tier keeps most of it: small plants, batched by kind
+	var places: Array = meta.marks.values()
+	# the island's own scatter (above) does not know the walked lines: its trees, shrubs, vines and tall rocks come off them and off the places
+	for i in range(out.size() - 1, -1, -1):
+		var r: Dictionary = out[i]
+		if not (rows.get(r.id, {}).get("form", "rock") in ["tree", "shrub", "vine", "rock"]) or r.height <= SHIN:
+			continue
+		var at := Vector2(r.p.x, r.p.z)
+		if at.length() < 270.0 and (places.any(func(m: Vector2) -> bool: return at.distance_to(m) < 12.0)
+				or routes.any(func(line: PackedVector2Array) -> bool: return Landmarks.seg_dist(at, line) < ROUTE_CLEAR)):
+			out.remove_at(i)
+	var channel := PackedByteArray()          # only the water itself: the bank is where the reeds and stones go (river_mask keeps a wide strip bare)
+	channel.resize(d.n * d.n)
+	for k in d.n * d.n:
+		channel[k] = 1 if d.is_river(k) else 0
+	var put := func(id: String, p: Vector2, sizes: Array) -> bool:
+		if p.distance_to(nest) < 9.0:
+			return false
+		var s := site(d, p, [], channel)
+		if s.is_empty():
+			return false
+		if float(sizes[1]) > SHIN:
+			for m: Vector2 in places:
+				if p.distance_to(m) < 12.0:
+					return false
+			if rows.has(id) and rows[id].form == "shrub" and id != "trenza_de_ribera" and p.distance_to(nest) < 24.0:
+				return false                          # the first view stays open: a bush near the camera fills the screen
+			for line in routes:
+				if Landmarks.seg_dist(p, line) < ROUTE_CLEAR:
+					return false
+		out.append(record({"id": id, "height": sizes}, s, rng))
+		return true
+	# a tall rock, only where the ground is steeper than 44 degrees (`site` refuses the steepest faces, where a rock looks best)
+	var crag := func(p: Vector2, sizes: Array) -> bool:
+		var n: Vector3 = d.normal(p.x, p.y)
+		if n.y > 0.72:
+			return false
+		for line in routes:
+			if Landmarks.seg_dist(p, line) < ROUTE_CLEAR + 2.0:
+				return false
+		out.append(record({"id": "outcrop", "height": sizes}, {"p": p, "h": d.visual_ground(p.x, p.y) - 0.4, "up": n.lerp(Vector3.UP, 0.5).normalized()}, rng))
+		return true
+	# crags: rock pieces along each authored crag, on the steep part only
+	for name: String in meta.features:
+		if not name.begins_with("Crag"):
+			continue
+		rng.seed = hash([ctx.world_seed, name])
+		var a := Vector2(meta.features[name].points[0].x, meta.features[name].points[0].z)
+		var b := Vector2(meta.features[name].points[1].x, meta.features[name].points[1].z)
+		for i in 26:
+			var p := a.lerp(b, rng.randf()) + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, 6.5)
+			if not crag.call(p, [1.4, 3.6]):
+				put.call("scree", p, [0.16, 0.42])
+	# the stream: stones in and beside it, water plants in clumps on the banks
+	for k in d.n * d.n:
+		if not d.is_river(k):
+			continue
+		var c := Vector2(d.cell_center(k % d.n), d.cell_center(k / d.n))
+		if c.length() > 190.0:
+			continue
+		rng.seed = hash([ctx.world_seed, "stream", k])
+		for i in 2:
+			if rng.randf() < density:
+				var p := c + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(2.0, 6.5)
+				put.call("scree", p, [0.12, 0.36])
+		if rng.randf() < 0.9 * density:
+			var roll := rng.randf()
+			var id := ""
+			for e in VALLEY_STREAM:
+				roll -= float(e[1])
+				if roll <= 0.0:
+					id = e[0]
+					break
+			if id != "" and rows.has(id):
+				var at := c + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(3.0, 6.0)
+				for m in (1 if rows[id].form == "shrub" else 4):
+					put.call(id, at + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, 1.8), rows[id].height)
+	# the floor and the ridges: a jittered lattice of patches, the plant of each patch chosen by a slow noise so that kinds come in drifts
+	var side := ceili(2.0 * VALLEY_R / VALLEY_CELL)
+	for z in side:
+		for x in side:
+			rng.seed = hash([ctx.world_seed, "valley", x, z])
+			var p := Vector2(x + rng.randf(), z + rng.randf()) * VALLEY_CELL - Vector2.ONE * VALLEY_R
+			if p.length() > VALLEY_R or rng.randf() > 0.8 * density:
+				continue
+			var up: float = d.normal(p.x, p.y).y
+			if up < 0.80:
+				put.call("scree", p, [0.18, 0.7])
+				continue
+			var high: bool = d.ground(p.x, p.y) - d.ground(nest.x, nest.y) > 4.0
+			var list: Array = VALLEY_HEIGHT if high else VALLEY_MEADOW
+			var t: float = ctx.noise.get_noise_2d(p.x * 4.0 + 90.0, p.y * 4.0) * 0.5 + 0.5
+			var id: String = list[clampi(int((t * 1.6 - 0.3) * list.size()) + rng.randi_range(-1, 1), 0, list.size() - 1)]
+			if not rows.has(id):
+				continue
+			for m in (rng.randi_range(1, 2) if rows[id].form == "shrub" else rng.randi_range(2, 5)):
+				put.call(id, p + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, 2.6), rows[id].height)
 
 # One lattice cell. With climate maps (d.has_climate()) the biome sets the acceptance, the vegetation maps weight the zone and the
 # recipe's climate block gates it; without them this is the original rule set draw for draw.

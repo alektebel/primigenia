@@ -1,11 +1,11 @@
 extends SceneTree
-## Headless test of the start screen (game/menu/start_screen.gd, docs/briefs/start-screen.md): epochs by key and ruler, actions per epoch, data lines,
-## ES and EN, locked epochs, the opening (skip, input gate, reduced motion, once per launch), release, and that every launch path is still main_menu.gd's own.
+## Headless test of the start screen (game/menu/start_screen.gd, docs/briefs/start-screen.md): no tagline and no epoch ruler (owner, 2026-12-22),
+## keyboard and mouse on the actions, data lines, ES and EN, the opening (skip, input gate, reduced motion, once per launch), release, and that every launch path is still main_menu.gd's own.
 ## Run: make godot-start-screen-test   (no renderer: the planet is not instantiated headless; test_start_epochs.gd and start_screen_gl_test.gd cover that)
-const KEYS := ["Cell", "Creature", "Band", "Realm", "Industry", "Space"]
 var fails := 0
 var checks := 0
 var game
+var Strings = load("res://ui/strings.gd")
 
 func ok(cond: bool, msg: String) -> void:
 	checks += 1
@@ -54,6 +54,7 @@ func _run() -> void:
 	var save_path := "%s/%s.json" % [Scenario.save_dir, Scenario.SAVE_SLOT]
 	var had_save := FileAccess.file_exists(save_path)
 	ok(not had_save or true, "save slot noted")
+	root.size = Vector2i(1280, 720)       # the headless window is tiny: the mouse needs the design size
 	var m := await _menu()
 	var s = m.start
 	ok(s != null and m.cards.is_empty(), "the new screen is the default, not the cards")
@@ -68,7 +69,7 @@ func _run() -> void:
 		ok(s.primary() == s.play_button, "no save: Start is the primary")
 	ok(m.genome_label.text.begins_with("Your creature: "), "Your creature line from Game")
 	ok(m.legacy_label == null, "no cell legacy: the legacy line does not exist")
-	ok(m.genome_label.visible and not s.soon_label.visible, "Creature shows its data, not 'Coming soon'")
+	ok(m.genome_label.visible != s._starter and not s.soon_label.visible, "Creature shows its data (a starter's file name is not data), not 'Coming soon'")
 	ok(_visible_actions(s).has("Creator") and not _visible_actions(s).has("Start plain"), "Creature: Creator as text, no 'Start plain' without a legacy")
 	# a save makes Continue the primary
 	DirAccess.make_dir_recursive_absolute(Scenario.save_dir)
@@ -85,74 +86,52 @@ func _run() -> void:
 	ok(m.continue_button.get_theme_color("font_color") == Color("E09A5F") and m.play_button.get_theme_color("font_color") != Color("E09A5F"), "copper on the primary only")
 	if not had_save:
 		DirAccess.remove_absolute(save_path)
-	# keyboard: left and right change the epoch; the screen never moves focus sideways
+	# keyboard: up and down walk the actions; left and right do nothing (the epoch ruler is gone)
 	ok(s.primary().has_focus(), "the primary has focus at the start")
-	_key(KEY_RIGHT)
-	await _frames(2)
-	ok(s.epoch_index == 2 and s.name_label.text == "Band", "Right: Band")
-	ok(s.soon_label.visible and s.soon_label.text == "Coming soon" and _visible_actions(s).is_empty(), "Band: name and 'Coming soon', no action")
-	ok(not s.genome_label.visible, "the creature data is not shown on a locked epoch")
-	_key(KEY_RIGHT)
-	_key(KEY_RIGHT)
-	_key(KEY_RIGHT)
-	await _frames(2)
-	ok(s.epoch_index == 5, "Right x4 reaches Space")
-	_key(KEY_RIGHT)
-	await _frames(2)
-	ok(s.epoch_index == 5, "Right at the end stays")
-	_key(KEY_LEFT)
-	await _frames(2)
-	ok(s.epoch_index == 4, "Left: Industry")
-	for i in 3:
-		_key(KEY_LEFT)
-	await _frames(2)
-	ok(s.epoch_index == 1 and s.primary().has_focus(), "back on Creature, the primary has focus again")
-	_key(KEY_LEFT)
-	await _frames(2)
-	var cell_ok: bool = m.cell_available
-	ok(s.epoch_index == 0 and s.name_label.text == "Cell", "Left: Cell")
-	if cell_ok:
-		ok(s.enter_button.visible and s.enter_button.text == "Enter" and s.primary() == s.enter_button, "Cell: one action, Enter")
-	ok(not s.play_button.visible and not s.creator_button.visible, "Cell hides the creature actions")
-	# down reaches Quit, up comes back
 	var first: Control = s.primary()
+	for code in [KEY_RIGHT, KEY_RIGHT, KEY_LEFT, KEY_LEFT, KEY_LEFT]:
+		_key(code)
+		await _frames(2)
+	ok(s.epoch_index == 1 and s.name_label.text == "Creature" and first.has_focus(), "Left and Right keep Creature and the focus")
 	_key(KEY_DOWN)
 	await _frames(2)
-	ok(s.quit_button.has_focus(), "Down reaches Quit (Cell has one action)")
-	_key(KEY_UP)
-	await _frames(2)
-	ok(first.has_focus(), "Up returns to the action")
-	s.select(1)
-	await _frames(2)
-	_key(KEY_DOWN)
-	await _frames(2)
-	ok(s.play_button.has_focus() or s.creator_button.has_focus(), "Creature: Down walks the actions")
-	# ruler: click and drag
-	var ru = s.ruler
-	var ev := InputEventMouseButton.new()
-	ev.button_index = MOUSE_BUTTON_LEFT
-	ev.pressed = true
-	ev.position = Vector2(ru.mark_x(3), 28)
-	ru._gui_input(ev)
-	ok(s.epoch_index == 3, "a click on the ruler selects Realm")
+	ok(s.play_button.has_focus() or s.creator_button.has_focus(), "Down walks the actions")
+	for i in 4:
+		_key(KEY_DOWN)
+		await _frames(2)
+	ok(s.quit_button.has_focus(), "Down reaches Quit")
+	for i in 4:
+		_key(KEY_UP)
+		await _frames(2)
+	ok(first.has_focus(), "Up returns to the primary action")
+	# mouse: the pointer takes the focus, and a real click presses the action
+	await create_timer(0.1).timeout
+	var at: Vector2 = s.creator_button.get_global_rect().get_center()
+	var clicked := [false]
+	for c in s.creator_button.pressed.get_connections():
+		s.creator_button.pressed.disconnect(c.callable)
+	s.creator_button.pressed.connect(func() -> void: clicked[0] = true)
 	var mv := InputEventMouseMotion.new()
-	mv.position = Vector2(ru.mark_x(5), 28)
-	ru._gui_input(mv)
-	ok(s.epoch_index == 5, "dragging along the ruler follows the mark")
-	ev.pressed = false
-	ru._gui_input(ev)
-	mv.position = Vector2(ru.mark_x(0), 28)
-	ru._gui_input(mv)
-	ok(s.epoch_index == 5, "no drag after the release")
-	s.select(1)
-	# last_epoch remembered for the next time the menu opens
-	var SS = load("res://game/menu/start_screen.gd")
-	ok(SS.last_epoch == 1, "the last playable epoch is remembered")
-	# layout: the text column and the ruler sit where the spec puts them; nothing is wider than the column
+	mv.position = at
+	root.push_input(mv)
 	await _frames(2)
+	ok(s.creator_button.has_focus(), "the pointer over Creator focuses it")
+	for down in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = down
+		ev.position = at
+		root.push_input(ev)
+	await _frames(2)
+	ok(clicked[0], "a click on Creator presses it")
+	# layout: the title stays, the block sits where the tagline was, and nothing names a later stage
 	ok(s.title_label.position.is_equal_approx(Vector2(64, 50)), "title at (64, 50)")
-	ok(s.ruler.min_gap(s.ruler.ruler_w) >= 8.0, "English: ruler labels clear each other by 8 px (gap %.1f)" % s.ruler.min_gap(s.ruler.ruler_w))
-	ok(s.ruler_rect().position.x >= 54.0 and s.ruler_rect().end.x <= 64.0 + 448.0 + 20.0, "the ruler is at most 448 wide")
+	ok(s._block.position.is_equal_approx(Vector2(64, 202)), "name and actions moved up to (64, 202)")
+	var texts := []
+	for n in s.find_children("*", "Control", true, false):
+		if (n is Label or n is Button) and n.is_visible_in_tree():
+			texts.append(n.text)
+	ok(not texts.has(Strings.t("tagline")) and ["stage_cell", "stage_band", "stage_realm", "stage_industry", "stage_space"].all(func(k): return not texts.has(Strings.t(k))), "no tagline and no other stage on screen (%s)" % str(texts))
 	m.queue_free()
 	await _frames(2)
 	# Spanish and the legacy data
@@ -164,10 +143,7 @@ func _run() -> void:
 	ok(m.genome_label.text.begins_with("Tu criatura: "), "Spanish: Tu criatura")
 	ok(m.legacy_label != null and m.legacy_label.text == "Herencia de tu célula: cazador · espinas · mediano", "Spanish legacy text (%s)" % (m.legacy_label.text if m.legacy_label != null else "none"))
 	ok(m.plain_button != null and m.plain_button.text == "Sin herencia" and m.plain_button.pressed.get_connections().any(func(c): return c.callable.get_method() == &"play_plain"), "'Sin herencia' is wired to play_plain")
-	s.select(2)
-	ok(s.name_label.text == "Banda" and s.soon_label.text == "Próximamente", "Spanish locked epoch: Banda, Próximamente")
-	ok(not m.legacy_label.visible, "the legacy line hides on a locked epoch")
-	ok(s.ruler.min_gap(s.ruler.ruler_w, s.ruler.font_px) >= 8.0, "Spanish: ruler labels clear each other by 8 px (gap %.1f px at width %.0f, label size %d)" % [s.ruler.min_gap(s.ruler.ruler_w, s.ruler.font_px), s.ruler.ruler_w, s.ruler.font_px])
+	ok(s.name_label.text == "Criatura" and m.legacy_label.visible and not s.soon_label.visible, "Spanish: Criatura with its legacy line, no 'Próximamente'")
 	m.queue_free()
 	await _frames(2)
 	game.settings["language"] = "en"
@@ -179,19 +155,19 @@ func _run() -> void:
 	s = m.start
 	ok(s.opening_active and s.galaxy != null, "the opening runs when forced")
 	ok(s._g_title.modulate.a == 0.0 and s._g_block.modulate.a == 0.0, "text starts hidden")
-	var starting_epoch: int = s.epoch_index
+	var focused: Control = root.gui_get_focus_owner()
 	var fired := [false]
 	m.play_button.pressed.connect(func() -> void: fired[0] = true)
-	_key(KEY_RIGHT)
+	_key(KEY_DOWN)
 	await _frames(2)
 	ok(s._skip >= 0.0 or not s.opening_active, "a press during the opening skips it")
-	ok(s.epoch_index == starting_epoch and not fired[0], "the skipping press does nothing else")
+	ok(root.gui_get_focus_owner() == focused and not fired[0], "the skipping press does nothing else")
 	await create_timer(0.35).timeout
 	ok(not s.opening_active and s.galaxy == null, "the skip blends in 0.2 s and frees the galaxy")
-	ok(s._g_title.modulate.a == 1.0 and s._g_block.modulate.a == 1.0 and s._g_ruler.modulate.a == 1.0, "text visible after the skip")
-	_key(KEY_RIGHT)
+	ok(s._g_title.modulate.a == 1.0 and s._g_block.modulate.a == 1.0 and s._g_foot.modulate.a == 1.0, "text visible after the skip")
+	_key(KEY_DOWN)
 	await _frames(2)
-	ok(s.epoch_index == starting_epoch + 1, "after the opening Right changes the epoch")
+	ok(root.gui_get_focus_owner() != focused, "after the opening Down moves the focus")
 	m.queue_free()
 	await _frames(2)
 	# the timeline itself: seek
@@ -203,7 +179,7 @@ func _run() -> void:
 	s.apply_opening(3.4)
 	ok(s._g_title.modulate.a == 0.0, "t = 3.4 s: text not yet")
 	s.apply_opening(4.1)
-	ok(s._g_title.modulate.a > 0.95 and s._g_ruler.modulate.a > 0.9, "t = 4.1 s: text in")
+	ok(s._g_title.modulate.a > 0.95 and s._g_foot.modulate.a > 0.9, "t = 4.1 s: text in")
 	ok(not s._input_blocked() or s.opening_t < 3.5, "input is gated by opening_t")
 	s.opening_t = 3.6
 	ok(not s._input_blocked(), "input is live from 3.5 s")

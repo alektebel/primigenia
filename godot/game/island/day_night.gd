@@ -12,6 +12,8 @@ const NIGHT_AMBIENT := Color(0.28, 0.36, 0.72)
 # Before: moon energy 0.12 * HQ_SUN_ENERGY, ambient only from the painted night sky (energy 0.65, contribution 0.85, sky ~0.03-0.1): the ground got ~0.005-0.012
 # linear at midnight, which the AgX toe crushes to black. Now the ambient at night is a fixed blue colour (NIGHT_AMBIENT) instead of the sky, and the moon is stronger.
 const LIT_MOON_ENERGY := 0.35            # sun.light_energy factor at night (was 0.12)
+# Engine ambient on a skin over (ambient colour * energy), Compatibility, measured on the starter in shade (docs/briefs/alpha-art-result.md). Starting value.
+const SKIN_AMBIENT_K := 0.8
 const LIT_NIGHT_AMBIENT_ENERGY := 0.9    # env.ambient_light_energy at night (was 0.65, from the sky)
 const LIT_SKY_CONTRIBUTION := 0.85       # share of the ambient that comes from the sky by day; 0 at night so the fill does not depend on the painted sky
 var env: Environment
@@ -151,6 +153,8 @@ func update_now() -> void:
 		env.ambient_light_color = lp.ambient_color
 		env.ambient_light_sky_contribution = lp.sky_contribution
 		env.ambient_light_energy = lp.ambient_energy
+		var ac: Color = lp.ambient_color      # the sky's share is the palette's mid sky, as in lit_ground_linear
+		RenderingServer.global_shader_parameter_set("skin_ambient", Vector3(ac.r, ac.g, ac.b).lerp(pal.sky_mid, lp.sky_contribution) * float(lp.ambient_energy))
 		env.tonemap_exposure = lp.exposure
 		var fc: Vector3 = pal.fog_color
 		env.fog_light_color = Color(fc.x, fc.y, fc.z)
@@ -158,4 +162,6 @@ func update_now() -> void:
 	sun.light_energy = Look.CREATURE_SUN_ENERGY * lerpf(0.12, 1.0, day) * (1.0 - inside)
 	env.ambient_light_color = NIGHT_AMBIENT.lerp(Look.CREATURE_AMBIENT_COLOR, day)
 	env.ambient_light_energy = Look.CREATURE_AMBIENT_ENERGY * lerpf(0.65, 1.0, day) * lerpf(1.0, 0.3, inside)
+	var al := env.ambient_light_color
+	RenderingServer.global_shader_parameter_set("skin_ambient", Vector3(al.r, al.g, al.b) * env.ambient_light_energy * SKIN_AMBIENT_K)
 	env.tonemap_exposure = Look.TONEMAP_EXPOSURE * lerpf(0.68, 1.0, day) * lerpf(1.0, 0.8, inside)

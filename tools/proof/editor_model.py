@@ -60,10 +60,10 @@ def ui_successors(st, bug):
         for inp in ("Enter", "Done"):
             out.append((inp, done(cls, bug)))
         for inp in ("Esc", "Cancel"):
-            out.append((inp, cancel(cls)))
+            out.append((inp, cancel(cls, bug)))
         return out
     if kind == "panel_cancel":
-        # studio.gd request_cancel: "Seguir editando" (default) / "Descartar y salir"; Esc = leave (EV-3), the played package: keep editing
+        # only in the played package: "Seguir editando" (default) / "Descartar y salir", and Esc kept editing. Since A260.7 no such panel opens at the nest
         out.append(("Enter", ("edit", cls)))
         out.append(("Primary", ("edit", cls)))
         out.append(("Secondary", EXIT))
@@ -100,11 +100,12 @@ def done(cls, bug):
         return ("panel_done", cls, "evolve-refused" if bug == "done-offers-refused-evolve" else "refuse")
     if cls == COST:
         return ("panel_done", cls, "refuse")
-    return ("panel_done", cls, "evolve")
+    return EXIT                          # review-feel F3: the button reads "Evolucionar · N ADN" and Done evolves at once
 
 
-def cancel(cls):
-    return EXIT if cls == NONE else ("panel_cancel", cls)
+def cancel(cls, bug=None):
+    """At the nest leaving without evolving drops the sketch and asks nothing (A260.7). The played package asked, and its Esc kept editing: the bug."""
+    return ("panel_cancel", cls) if bug == "esc-keeps-editing" and cls != NONE else EXIT
 
 
 def run_ui(bug=None, verbose=True):
@@ -169,12 +170,10 @@ def screen_table():
         for inp in ("Enter", "Esc", "Done", "Cancel"):
             t = dict(ui_successors(("edit", cls), None))[inp]
             rows.append({"cls": cls, "panel": "", "input": inp, "result": label(t)})
-        for panel in (("panel_cancel", cls), ("panel_done", cls, "evolve" if cls == OK else "refuse")):
-            if panel[0] == "panel_done" and cls in (NONE, FREE):
+        for panel in (("panel_done", cls, "refuse"),):      # the only panel left (A260.7 took the one of Cancel away)
+            if cls in (NONE, FREE, OK):
                 continue
-            if panel[0] == "panel_cancel" and cls == NONE:
-                continue
-            nm = panel[0] if panel[0] == "panel_cancel" else "panel_done:" + panel[2]
+            nm = "panel_done:" + panel[2]
             for inp in ("Enter", "Esc", "Primary", "Secondary"):
                 d = dict(ui_successors(panel, None))
                 rows.append({"cls": cls, "panel": nm, "input": inp, "result": label(d[inp])})

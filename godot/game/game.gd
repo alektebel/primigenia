@@ -26,7 +26,7 @@ static var SETTINGS_PATH := TestIsolation.user("settings.cfg")
 var settings: Dictionary = {"seed": 1, "grass": 252000, "flora_density": -1.0, "flora_lod_scale": 1.0, "quality": "auto", "sun_shadows": false, "wild": true,
 	"controls/strafe_latch": true, "controls/tank": false, "camera/kick": true,
 	"ui_scale": 1.0, "language": "", "names_always": false, "numbers": false, "strong_outlines": false, "reduced_motion": false,
-	"onboarding": 0, "minimap": true, "edit_anywhere": false, "hint_dig_seen": false,
+	"onboarding": 0, "minimap": true, "edit_anywhere": false, "hint_dig_seen": false, "first_steps": true, "first_steps_done": "",
 	"first_loop": true, "island": "auto", "valley/look": "dressed",
 	"renderer": "auto", "camera/free_orbit": false}   # auto | forward_plus | compatibility, read at launch by RenderChoice (relaunches into Forward+ on discrete GPUs)
 var terrain: Dictionary = {}
@@ -389,7 +389,10 @@ func player_genome() -> Dictionary:
 				return g
 	var newest := ""
 	var newest_time := 0
-	var dir := DirAccess.open(studio_dir)
+	# QA-1 (owner 2026-12-22, "nothing has changed"): a month-old json in the studio folder used to replace the starter on every new
+	# game. In the prologue a new game starts from the bundled starter; a studio creature plays only when the player chose it
+	# ("Jugar con esta criatura" sets explicit_creature) or continues a save (the scenario genome above).
+	var dir := DirAccess.open(studio_dir) if (explicit_creature or not bool(settings.get("first_loop", false))) else null
 	if dir != null:
 		for f in dir.get_files():
 			if f.get_extension() == "json":
@@ -412,7 +415,7 @@ const STARTER_MAX_RADIUS_CM := 120
 var explicit_creature := false    # set by the studio's "Jugar con esta criatura"; cleared when the menu opens again
 const Profile := preload("res://game/stage/profile.gd")
 static func oversize_start(genome: Dictionary) -> bool:
-	var cm := Profile.body_radius_cm(genome.get("nodes"))
+	var cm := Profile.body_radius_cm(preload("res://creature/long_tail.gd").core_nodes(genome))
 	return (60 if cm == 0 else cm) > STARTER_MAX_RADIUS_CM
 
 func _read_genome(path: String) -> Dictionary:

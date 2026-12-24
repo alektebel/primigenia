@@ -27,7 +27,7 @@ const EN := {
 	"Nueva": "New", "Diseño cargado": "Design loaded", "Genoma no válido": "Invalid genome", "Guardado": "Saved",
 	"Añadir vértebra": "Add vertebra", "Quitar vértebra": "Remove vertebra", "Columna": "Spine", "Criatura": "Creature",
 	"Menú": "Menu", "Guarda con Ctrl+S; Jugar usa la última criatura guardada": "Save with Ctrl+S; Play uses the last saved creature",
-	"Capacidades": "Abilities", "Velocidad": "Speed", "Mordisco": "Bite", "Canto": "Song", "Salud": "Health",
+	"Capacidades": "Abilities", "Agarre": "Grip", "Velocidad": "Speed", "Mordisco": "Bite", "Canto": "Song", "Salud": "Health",
 	"Sin boca no puede comer ni cantar": "Without a mouth it cannot eat or sing", "Sin ojos va a ciegas": "Without eyes it goes blind",
 	"Sin patas se arrastra": "Without legs it drags itself", "Al azar": "Random", "Copiar genoma": "Copy genome", "Genoma copiado": "Genome copied",
 	"Regiones": "Regions", "Añadir región": "Add region", "Duplicar": "Duplicate", "Eliminar": "Delete", "Forma": "Shape", "Superficie": "Surface",

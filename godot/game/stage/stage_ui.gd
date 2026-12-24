@@ -23,12 +23,15 @@ const Glyphs := preload("res://ui/glyphs.gd")
 const Style := preload("res://ui/style.gd")
 const Pointer := preload("res://game/player/pointer.gd")
 const Profile := preload("res://game/stage/profile.gd")
+const EditorFade := preload("res://game/stage/editor_fade.gd")
 const SongDuel := preload("res://ui/song_duel.gd")
+const Reach := preload("res://game/stage/social_reach.gd")
 const PointerFight := preload("res://game/player/pointer_fight.gd")
 const PointerFeel := preload("res://game/player/pointer_feel.gd")
 const PointerFx := preload("res://game/island/pointer_fx.gd")
 const JournalModel := preload("res://ui/journal_model.gd")
 const V_WAIT := 1
+const NEST_IDS := 3200               # world.h CP_NEST_ID: from here a target is a nest
 const V_APPROACH := 4
 const V_ATTACK := 5
 const V_GUARD := 8
@@ -42,6 +45,7 @@ const MOVE_IDS := ["bite", "charge", "guard", "spit", "tail_strike", "dodge", "c
 const MOVE_NAMES := ["Bite", "Charge", "Guard", "Spit", "Tail strike", "Dodge", "Claw swipe", "Peck", "Pounce", "Quill volley", "Roar", "Stomp", "Curl up", "Bone-spine frenzy", "Flamethrower"]
 
 var pack_slots: Control
+var _pack_on := false
 var duel                              # SongDuel: befriending a creature that sings is a song duel (owner 2026-11-30)
 var ui: CanvasLayer
 var island: Node3D
@@ -85,6 +89,7 @@ var _fight_prev := false
 var _dying := false
 const SkipGateDeath := preload("res://ui/skip_gate.gd")
 var _death_gate = SkipGateDeath.new()
+var _eggs_alive := 0                 # eggs in the nest while the player was up
 
 ## The death fog is only a veil (the C sim respawns the player on its own ticks): any key, click or gamepad button ends it now, Esc included.
 func skip_death() -> bool:
@@ -98,7 +103,6 @@ func _input(event: InputEvent) -> void:
 		skip_death()
 var _death_clock := 0.0
 var _last_pressed := -1
-var _whispers := {}                   # how many times a rule whisper was shown (only the first two)
 var _bonded_species := {}
 var _recipe_state := "unknown"
 var _pearls := 0
@@ -111,6 +115,8 @@ var refusal_shake := 0.0             # seconds left of the pips' shake after a r
 const REFUSAL_SHAKE_S := 0.15        # <= 150 ms (brief pointer-3b item 3)
 const QUIET_REFUSALS := ["dash_reserved", "on_cooldown", "staggered", "busy"]   # pointer-2's refusals of verb 25: no toast, the pips shake instead
 var _dash_tick := -1                 # tick the last dash order was handed to the world (a refusal is quiet: the pips show it)
+var _bite_tick := -1                 # tick the last bite / peck order was handed to the world (a cooldown refusal of it is quiet)
+var _bite_click_tick := -1           # the same for a click on a mound: the pointer mode has no skill bar, so the mound's own bar pulses
 
 func setup(island_node: Node3D, name_text: String) -> void:
 	island = island_node
@@ -128,6 +134,8 @@ func setup(island_node: Node3D, name_text: String) -> void:
 	add_child(duel)
 	duel.setup(stage, island, ui)
 	ui.song_duel = duel
+	duel.on_key = _on_song_key
+	ui.ring.chosen.connect(_on_ring_chosen)
 	pack_slots = preload("res://ui/pack_slots.gd").new()
 	ui.root.add_child(pack_slots)
 	pack_slots.recruit.connect(func(id: int): _send({"verb": 22, "target": id}, "recruit #%d" % id))
@@ -354,6 +362,9 @@ func _is_friend(state: Dictionary, id: int) -> bool:
 			return true
 	return false
 
+const OPEN_SAYS := 3                 # STARTING VALUE: times a game the word "OPEN" is written
+var _open_said := 0
+
 ## Events 42 (a foe opened) and 43 (a foe gave up the chase): a pop over the foe and a sound. The gold ring itself is pointer_fx.gd, from open_ticks.
 func _pointer_social(ev: Dictionary) -> void:
 	var at := Vector3(float(ev.x), Game.ground(float(ev.x), float(ev.z)), float(ev.z))
@@ -361,7 +372,9 @@ func _pointer_social(ev: Dictionary) -> void:
 	var top := (float(h.height()) if h != null else 1.2) * 1.15 + 0.5
 	var audio = get_tree().root.get_node_or_null("Audio")
 	if int(ev.type) == EV_OPENED:
-		ui.show_pop(at + Vector3(0, top, 0), Strings.t("pointer_open"), PointerFeel.OPEN_GOLD, 1.5)
+		if _open_said < OPEN_SAYS:           # the word teaches what the gold ring and the chime mean; after that they say it alone
+			_open_said += 1
+			ui.show_pop(at + Vector3(0, top, 0), Strings.t("pointer_open"), PointerFeel.OPEN_GOLD, 1.5)
 		if audio != null:
 			audio.pointer_cue("open", at)
 	else:
@@ -414,7 +427,7 @@ func strength_of(id: int) -> String:
 func foe_hover_label(id: int) -> String:
 	var nm := str(info_for(id).name)
 	if in_fight():
-		return Strings.t("pointer_open") if int(_open_now.get(id, 0)) > 0 else ""      # A238: in a fight the name is on the info card and the target marker is only a mark; the word OPEN is the one thing the cursor adds
+		return ""      # A238: in a fight the name is on the info card and the target marker is only a mark; the gold ring says OPEN
 	if int(_open_now.get(id, 0)) > 0:
 		return "%s · %s" % [nm, Strings.t("pointer_open")]
 	return "%s · %s" % [nm, Strings.t("pointer_strength_" + strength_of(id))]
@@ -424,11 +437,42 @@ func foe_hover_label(id: int) -> String:
 func pointer_pick_foe(mouse: Vector2) -> int:
 	if Game.camera == null or stage.cur.is_empty():
 		return -1
+	if verb == Modes.BEFRIEND and not in_fight():
+		return -1                 # B is armed: the click is a hello, never a bite (docs/briefs/social-any.md); lock_target says why an angry one will not listen
 	var cam: Camera3D = Game.camera
 	# only the cursor over the foe's body (its drawn radius plus POINTER_PICK_MARGIN m) attacks; anything else is a ground click (no generous screen-space radius)
 	var picked := Pointer.pick_entity(cam.project_ray_origin(mouse), cam.project_ray_normal(mouse), stage.cur.entities, Callable(Game, "visual_ground"), POINTER_PICK_MARGIN)
 	var id := int(picked.get("id", -1)) if not picked.is_empty() else -1
-	return id if is_foe(id) else -1
+	return id if is_foe(id) else _near_foe(mouse)
+
+## review-feel F1: the foe you are after (in the fight, out for the egg, or selected) is also hit through your own animals standing in front of it, and never has less than
+## FOE_PICK_MIN around its middle on screen: a near miss must not become a walk. Every other hostile keeps its exact body (pointer-3b: ground clicks near them are walks).
+const FOE_PICK_MIN := 44.0            # interface units, radius: STARTING VALUE (Apple's 44 pt touch target, doubled because it moves); fight_frame_test checks it
+func _near_foe(mouse: Vector2) -> int:
+	var cam: Camera3D = Game.camera
+	var after: Array = []
+	for i in range(1, stage.cur.entities.size()):
+		if is_foe(i) and (in_fight() or i == selected_id or _on_raid(i)):
+			after.append(stage.cur.entities[i])
+	if after.is_empty():
+		return -1
+	var hit := Pointer.pick_entity(cam.project_ray_origin(mouse), cam.project_ray_normal(mouse), after, Callable(Game, "visual_ground"), POINTER_PICK_MARGIN)
+	if not hit.is_empty():
+		return int(hit.id)
+	var best := -1
+	var best_d := Style.u(FOE_PICK_MIN)
+	for e: Dictionary in after:
+		var a := _anchor(int(e.id))
+		if a.is_empty():
+			continue
+		var mid: Vector3 = a.pos + Vector3.UP * float(a.height) * 0.5
+		if cam.is_position_behind(mid):
+			continue
+		var d := cam.unproject_position(mid).distance_to(mouse)
+		if d < best_d and _drawn(int(e.id), a, cam):
+			best_d = d
+			best = int(e.id)
+	return best
 
 ## A foe: alive, not hidden, and hostile or one of the fight's own (the locked wild one or a roster foe).
 func is_foe(id: int) -> bool:
@@ -443,7 +487,22 @@ func is_foe(id: int) -> bool:
 	for m in stage.cur.get("pack", []):             # a pack member is never a foe, whatever its flags say (alpha playtest 154854)
 		if int(m.id) == id:
 			return false
-	return bool(e.get("hostile", false)) or (int(stage.cur.active) >= 0 and (id == int(stage.cur.active) + 1 or in_roster(stage.cur, id)))
+	return bool(e.get("hostile", false)) or _raider(id) or (int(stage.cur.active) >= 0 and (id == int(stage.cur.active) + 1 or in_roster(stage.cur, id)))
+
+## A raider out on a sortie (the scout that comes for the egg): the core calls it neither hostile nor a fighter until somebody bites, so a click on it opened the
+## creature ring while the task card said "click it to bite it" (found by first_steps_test, whose bot clicks for real).
+## A living raider while its mound stands: an enemy, on a sortie or at home, even while the core has it calm (after a defeat, on cooldown). With B armed it can still be greeted.
+func _raider(id: int) -> bool:
+	for n in stage.cur.get("nests", []):
+		if str(n.get("kind", "")) == "raider" and str(n.get("state", "alive")) == "alive" and (id in n.get("members", []) or float(id) in n.get("members", [])):
+			return true
+	return _on_raid(id)
+
+func _on_raid(id: int) -> bool:
+	for n in stage.cur.get("nests", []):
+		if str(n.get("kind", "")) == "raider" and (int(n.get("raiders", 0)) & (1 << (id - 1))) != 0:
+			return true
+	return false
 
 func pointer_ground(mouse: Vector2) -> Variant:
 	if Game.camera == null:
@@ -495,6 +554,9 @@ func arm_verb(mode: StringName) -> void:
 		duel.leave()
 		if singer > 0 and _valid_for(Modes.RECRUIT, singer):
 			locked_id = singer            # the normal path below re-sends the order for it
+	if mode == Modes.BEFRIEND and (int(stage.cur.active) >= 0 or int(stage.cur.respawn_ticks) > 0):
+		say(social_blocker(locked_id if locked_id > 0 else int(stage.cur.active) + 1))      # nobody can be sung to now: say it, and leave the fight's own keys alone
+		return
 	verb = mode
 	ui.verb_bar.arm(mode)
 	if locked_id > 0 and _valid_for(mode, locked_id):
@@ -514,8 +576,28 @@ func arm_verb(mode: StringName) -> void:
 		if near > 0:
 			lock_target(near)
 
+## goals-obvious: the herd leader calls: it is taken in Befriend, as B and a click would, so the keys 1-4 answer it. Nobody walks up: the player already stands near.
+func hear_call(leader: int) -> void:
+	if int(stage.cur.active) >= 0 or duel.want or (verb == Modes.BEFRIEND and locked_id == leader and selected_id == leader):
+		return
+	arm_verb(Modes.BEFRIEND)
+	if lock_target(leader):
+		_pursuit = null
+
+## The verb of a finished step is put down, so the next click is an ordinary one.
+func release_verb(mode: StringName) -> void:
+	if verb == mode and not duel.want:
+		cancel_verb()
+
+const GoalGuide := preload("res://game/stage/goal_guide.gd")
 func _nearest_bonded(radius: float) -> int:
 	var ents: Array = stage.cur.entities
+	if stage.cur.get("pack", []).size() < 3:       # a free slot: U is for the friend that waits for it, not for the sibling just sent home (goals-obvious)
+		for n in stage.cur.get("nests", []):
+			for id in n.get("members", []) if str(n.get("kind", "")) == "grazer" else []:
+				var i := int(id)
+				if _valid_for(Modes.RECRUIT, i) and not GoalGuide.in_pack(stage.cur, i) and Vector2(float(ents[i].x) - float(ents[0].x), float(ents[i].z) - float(ents[0].z)).length() <= radius:
+					return i
 	var best := -1
 	var bd := radius
 	for id in range(1, ents.size()):
@@ -576,6 +658,8 @@ func _valid_for(mode: StringName, id: int) -> bool:
 func _edible(id: int) -> bool:
 	return _valid_for(Modes.EAT, id) and int(stage.cur.get("social", {}).get("diet", 2)) != 0
 
+const MATE_PICK := 14.0           # UI units: "on the body" of a wild creature when your own walk beside it
+
 # The click / hover pick of an armed verb: the nearest valid creature to the mouse in screen space, generous radius.
 func pick_for_verb(mouse: Vector2, mode: StringName = Modes.NONE) -> int:
 	var m := verb if mode == Modes.NONE else mode
@@ -584,10 +668,16 @@ func pick_for_verb(mouse: Vector2, mode: StringName = Modes.NONE) -> int:
 	var cam: Camera3D = Game.camera
 	var p: Dictionary = stage.cur.entities[0]
 	var cands: Array = []
+	var mates: Array = []
 	for id in range(1, stage.cur.entities.size()):
 		if not _valid_for(m, id):
 			continue
 		var e: Dictionary = stage.cur.entities[id]
+		if m == Modes.BEFRIEND and bool(e.get("family", false)):
+			var fa := _anchor(id)
+			if not fa.is_empty():
+				mates.append({"id": id, "feet": fa.pos, "height": fa.height})      # your own walk in front of the one you mean: the wild one wins when the mouse is on its body
+			continue
 		if Vector2(float(e.x) - float(p.x), float(e.z) - float(p.z)).length() > 160.0:
 			continue
 		var a := _anchor(id)
@@ -598,10 +688,19 @@ func pick_for_verb(mouse: Vector2, mode: StringName = Modes.NONE) -> int:
 		return null if cam.is_position_behind(w) else cam.unproject_position(w)
 	# Nearest to the mouse first (cheap); only that one pays for the drawn test (a ray march). One that is not drawn (no host, asleep, a
 	# speck, behind a ridge) is dropped and the next nearest is tried, so nothing undrawn can be picked or hovered.
+	var wild := cands.duplicate()
+	cands.append_array(mates)
 	while not cands.is_empty():
 		var best: int = Pointer.pick_screen(mouse, cands, project, Style.u(44.0))
 		if best < 0:
 			return -1
+		if is_mate(best):
+			for c in wild:                   # one of your own is nearest: a wild one still wins when the mouse is on its body
+				var mid = project.call(c.feet + Vector3(0, float(c.height) * 0.5, 0))
+				var top = project.call(c.feet + Vector3(0, float(c.height), 0))
+				if mid != null and top != null and (mid as Vector2).distance_to(mouse) <= maxf(Style.u(MATE_PICK), (mid as Vector2).distance_to(top)) \
+						and _drawn(int(c.id), {"pos": c.feet, "height": c.height}, cam):
+					return int(c.id)
 		for i in cands.size():
 			if int(cands[i].id) == best:
 				var c: Dictionary = cands[i]
@@ -649,12 +748,319 @@ func _engage() -> void:
 		Modes.OBSERVE:
 			_pursuit = {"id": locked_id, "stop": 7.0, "then": "observe"}
 		Modes.BEFRIEND:
-			if duel.has_song(locked_id):
-				_pursuit = {"id": locked_id, "stop": 13.0, "then": "song"}      # walk up to the engage range; the song duel takes over (the creature is drawn in to its ring)
+			var why := social_blocker(locked_id)
+			if why != "":
+				say(why, locked_id)
+			elif duel.has_song(locked_id):
+				_pursuit = {"id": locked_id, "stop": SONG_STOP, "then": "song"}      # walk up to the engage range; the song duel takes over (the creature is drawn in to its ring)
 			else:
 				_pursuit = {"id": locked_id, "stop": 4.5, "then": ""}           # no song for this species: the old 1-4 beat UI
+				_say_herd(locked_id)
 		Modes.INTIMIDATE:
 			_pursuit = {"id": locked_id, "stop": 9.0, "then": ""}
+
+# --- "any creature at any time, and if not, say why" (owner 2026-12-22, docs/briefs/social-any.md) ------------------------
+
+const SONG_STOP := 13.0           # inside the core's engage range (CP_SONG_ENGAGE_M 16): the creature then comes to you
+const SONG_NEAR := 6.0            # inside the core's phrase range (CP_SONG_RANGE_M 10): for one that does not come
+const SOCIAL_FAR := 160.0         # as far as a creature can be picked (pick_for_verb)
+const SONG_IDLE_TICKS := 25       # STARTING VALUE: a song screen with nobody singing and nobody coming for this long; checked by social_any_test
+
+## Shows a `soc_*` / `err_*` line; {0} is the creature's name. "" says nothing.
+func say(key: String, id: int = -1) -> void:
+	if key == "":
+		return
+	ui.show_answer(Strings.t(key, [str(info_for(id).name) if id > 0 and id < stage.cur.entities.size() else ""]))
+
+## Why creature `id` cannot be socialised with right now (a Strings key), or "" when it can. The rules are the C world's (cp_stage_social_order_check,
+## the song's eligible()); this only puts words to them, before an order is sent.
+func social_blocker(id: int) -> String:
+	var st: Dictionary = stage.cur
+	if int(st.get("respawn_ticks", 0)) > 0:
+		return "soc_down"
+	if int(st.active) >= 0:
+		return "soc_in_fight"
+	if id <= 0 or id >= st.entities.size():
+		return "err_target"
+	var e: Dictionary = st.entities[id]
+	if bool(e.get("dead", false)):
+		return "soc_dead"
+	if bool(e.get("hidden", false)):
+		return "soc_asleep"
+	for m in st.get("pack", []):
+		if int(m.id) == id:
+			return "soc_in_pack"
+	if bool(e.get("family", false)):
+		return "soc_friend_pack"
+	if bool(e.get("bonded", false)):
+		return "soc_friend"
+	if _flat_dist(id) > SOCIAL_FAR:
+		return "soc_too_far"
+	if bool(e.get("hostile", false)):
+		return "soc_hostile"
+	if duel.has_song(id):
+		return "soc_upset" if int(st.get("song", {}).get("fleeing", 0)) > 0 else ""
+	if (int(e.get("temperament", 1)) == 2 and not bool(e.get("calm", false)) and int(e.get("relationship", 0)) < 2) or int(e.get("mood", 0)) <= -20:
+		return "soc_hostile"
+	return ""
+
+func _flat_dist(id: int) -> float:
+	var a: Dictionary = stage.cur.entities[0]
+	var b: Dictionary = stage.cur.entities[id]
+	return Vector2(float(b.x) - float(a.x), float(b.z) - float(a.z)).length()
+
+## The herd bonds through its leader, in three beats (A243): what it wants from you now. "" for everybody else.
+func _herd_note(id: int) -> String:
+	for n in stage.cur.get("nests", []):
+		if str(n.kind) != "grazer" or not (n.members as Array).has(id):
+			continue
+		if int(n.leader) != id and int(n.get("singer", n.leader)) != id:
+			return "soc_hint_leader"
+		if int(n.scatter_t) != 0:
+			return "soc_herd_scared"
+		if int(n.call_n) > 0 or int(n.beat) >= 2:
+			return "soc_herd_wait"
+		return "soc_herd_reed" if int(n.beat) == 1 else "soc_herd_near"
+	return ""
+
+## The herd's line for `id`, except while it is calling: then the call is on screen and "wait for it to call" would contradict it.
+func _say_herd(id: int) -> void:
+	if not _herd_calls(id):
+		say(_herd_note(id), id)
+
+func _herd_calls(id: int) -> bool:
+	for n in stage.cur.get("nests", []):
+		if int(n.get("singer", n.get("leader", -1))) == id and int(n.get("call_n", 0)) > 0 and int(n.scatter_t) == 0:
+			return true
+	return false
+
+# --- the call you can hear (review-feel F2, audio/call_notes.gd): the leader sings its phrase in step with the glyphs, your key answers with the same note ---
+var _call := {}                      # {by, notes, next, t}: the phrase being sung
+
+func _call_starts(ev: Dictionary, state: Dictionary) -> void:
+	var count := 3
+	for n in state.get("nests", []):
+		if int(n.id) == int(ev.target):
+			count = int(n.call_n)
+	var notes: Array = []
+	for j in count:
+		notes.append((int(ev.value) >> (2 * j)) & 3)
+	_call = {"by": int(ev.by), "notes": notes, "next": 0, "t": 0.0}
+
+func _call_sings(dt: float) -> void:
+	if _call.is_empty() or get_tree().paused:
+		return
+	var k := int(_call.next)
+	if k >= _call.notes.size():
+		_call = {}
+		return
+	if float(_call.t) >= k * ui.petals.CallNotes.STEP_S:
+		_sound_note(int(_call.notes[k]), int(_call.by))
+		_call.next = k + 1
+	_call.t += dt
+
+## The key pressed for the leader's call: its own note, or the sour one when the call asks for another. The leader stops singing: it is your turn.
+func _answer_sounds(key: int) -> void:
+	for n in stage.cur.get("nests", []):
+		if int(n.get("singer", n.get("leader", -1))) == selected_id and int(n.get("call_n", 0)) > 0 and int(n.scatter_t) == 0 and int(n.call_i) < int(n.call_n):
+			_call = {}
+			_sound_note(key if int(n.call[int(n.call_i)]) == key else -1, 0)
+			return
+
+func _sound_note(key: int, who: int) -> void:
+	var audio = get_tree().root.get_node_or_null("Audio")
+	if audio != null:
+		audio.call_note(key, _target_pos(stage.cur, who))
+
+func _herd_leader(id: int) -> bool:
+	for n in stage.cur.get("nests", []):
+		if str(n.kind) == "grazer" and id in [int(n.leader), int(n.get("singer", n.leader))]:
+			return true
+	return false
+
+## Befriend creature `id`, from any input that names one (Tab, the mode ring, keys 1-4, a map icon): the same as B and a click on it.
+func start_social(id: int) -> bool:
+	var why := social_blocker(id)
+	if why != "":
+		say(why, id)
+		return false
+	if duel.has_song(id) and _flat_dist(id) <= duel.ENGAGE_M:
+		return duel.begin(id)
+	if verb != Modes.BEFRIEND:
+		verb = Modes.BEFRIEND
+		ui.verb_bar.arm(verb)
+	return lock_target(id)
+
+# The ring only changes the hotbar for a creature with skills; one that sings has no hotbar, so there the choice is the start.
+func _on_ring_chosen(mode: StringName) -> void:
+	if mode != Modes.BEFRIEND or selected_id <= 0:
+		return
+	var why := social_blocker(selected_id)
+	if why != "":
+		say(why, selected_id)
+	elif duel.has_song(selected_id):
+		start_social(selected_id)
+	else:
+		_say_herd(selected_id)
+
+# Tab with a creature picked goes to that one; with none, to the nearest singer.
+func _on_song_key(id: int) -> void:
+	if id > 0:
+		start_social(id)
+	else:
+		say("soc_nobody")
+
+func is_mate(id: int) -> bool:
+	return id > 0 and id < stage.cur.entities.size() and bool(stage.cur.entities[id].get("family", false))
+
+## A click with B armed that found nobody to befriend: a dead, asleep or far creature, or scenery that looks alive. True when it said so (the click is used).
+func social_miss(mouse: Vector2) -> bool:
+	if verb != Modes.BEFRIEND or Game.camera == null:
+		return false
+	var cam: Camera3D = Game.camera
+	var from := cam.project_ray_origin(mouse)
+	var dir := cam.project_ray_normal(mouse)
+	var cands: Array = []
+	for id in range(1, stage.cur.entities.size()):
+		var e: Dictionary = stage.cur.entities[id]
+		var a := _anchor(id)
+		if not a.is_empty() and not bool(e.get("hidden", false)) and (bool(e.get("dead", false)) or _flat_dist(id) > SOCIAL_FAR) and _drawn(id, a, cam):
+			cands.append({"id": id, "feet": a.pos, "height": a.height})
+	var best: int = Pointer.pick_screen(mouse, cands, func(w: Vector3) -> Variant: return null if cam.is_position_behind(w) else cam.unproject_position(w), Style.u(20.0))
+	if best > 0:
+		say(social_blocker(best), best)
+		return true
+	var scenery := scenery_at(from, dir)
+	say(scenery)
+	return scenery != ""
+
+const BELL_R := 3.0               # metres round a sea bell / a bird that a click counts as "on it"
+const BIRD_R := 1.0
+
+## The line for the ambient animal under this ray (a sea bell, a bird), or "". They are drawings, not creatures of the world: nothing can be sent to them.
+func scenery_at(from: Vector3, dir: Vector3) -> String:
+	var hit = Pointer.march(from, dir, Callable(Game, "visual_ground"))
+	var reach: float = 1e9 if hit == null else from.distance_to(hit) + BELL_R
+	var fauna = island.get_node_or_null("RadialFauna")
+	if fauna != null:
+		for a in fauna.animals:
+			if a.creature.visible and _ray_near(from, dir, a.creature.global_position + Vector3(0, 1.0, 0), BELL_R, reach):
+				return "soc_sea_bell"
+	var fliers = island.get_node_or_null("Fliers")
+	if fliers != null:
+		for b in fliers.birds:
+			if _ray_near(from, dir, b.pos, BIRD_R, reach):
+				return "soc_bird"
+	return ""
+
+static func _ray_near(from: Vector3, dir: Vector3, p: Vector3, r: float, reach: float) -> bool:
+	var along := (p - from).dot(dir)
+	return along > 0.0 and along < minf(reach, 250.0) and (from + dir * along).distance_to(p) <= r
+
+# The pursuit's one step: social_reach.gd walks there or says it cannot. Returns the order, or null when the walk is over.
+func _pursuit_blocked(id: int) -> bool:
+	var why := social_blocker(id)
+	if why == "" or why == "soc_friend":
+		return false
+	say(why, id)
+	return true
+
+func _pursue(st: Dictionary, s: Dictionary) -> Variant:
+	var pu: Dictionary = _pursuit
+	var pid: int = pu.id
+	var singing: bool = pu.then is String and pu.then == "song"
+	var stop: float = pu.stop
+	if not pu.has("walk"):
+		pu["walk"] = Reach.new(pid)
+	var r: Dictionary = pu.walk.step(stage.world, st, _flat_dist(pid) - float(st.entities[pid].get("radius_cm", 60)) * 0.01, stop)
+	if r.has("order"):
+		if int(r.order.verb) == Reach.V_WAIT or int(r.order.verb) == Reach.V_KEEP:
+			return r.order
+		var o: Dictionary = r.order
+		# running at the herd scatters it (cp_stage_grazer_danger), and running at a singer scares it (stage_song.c): the last metres are a walk
+		var herd := _herd_note(pid) != ""
+		o["run"] = 0 if herd else _run_key(s)
+		return _walk_unless_run(o, herd or (singing and _flat_dist(pid) < SONG_STOP + 2.0))
+	_pursuit = null
+	if r.has("fail"):
+		# as near as it gets. A creature with a song can still come to you, if it is in earshot
+		if singing and str(r.fail) == "soc_cant_reach" and _flat_dist(pid) <= duel.ENGAGE_M and not pu.get("again", false):
+			duel.begin(pid)
+			_song_retry = true
+		else:
+			say(str(r.fail), pid)
+		return {"verb": V_WAIT}
+	if singing:
+		duel.begin(pid)
+		_song_retry = bool(pu.get("again", false))
+	elif pu.then is Dictionary:
+		social_order(pu.then.verb, pid, int(pu.then.move))
+		_pending_social["again"] = true
+	elif pu.then == "observe":
+		social_order("observe", pid, 0)
+	if singing or _herd_note(pid) != "":
+		_settle = SETTLE_TICKS
+		return {"verb": V_WAIT, "walk": 1}
+	return null
+
+var _settle := 0                  # the walk gait is held this many ticks after a slow walk ends: one tick at the default gait (a run) this near scares a singer and scatters the herd
+const SETTLE_TICKS := 6           # STARTING VALUE: from 1.8 m/s to a stop; checked by social_any_test (the herd stays)
+var _song_retry := false          # this duel already walked up once: the next silence is an answer
+var _song_idle := 0
+var _song_best := INF
+var _skill_still := 0
+const SKILL_CHASE_TICKS := 40     # STARTING VALUE: C walks after one that walks away just as fast for this long before social_reach takes over; checked by social_any_test
+
+# The song screen is open and nobody sings (the creature cannot come, turned on you, or was taken by another): walk closer once, then say so and close it.
+func _watch_song(st: Dictionary) -> void:
+	var id: int = duel.target
+	if not duel.want or id <= 0 or id >= st.entities.size() or duel.ending() or bool(st.entities[id].get("bonded", false)):
+		_song_idle = 0
+		_song_best = INF
+		return
+	var song: Dictionary = st.get("song", {})
+	var d := _flat_dist(id)
+	if (str(song.get("phase", "idle")) != "idle" and int(song.get("singer", 0)) == id) or d < _song_best - 0.3:
+		_song_idle = 0
+		_song_best = d
+		return
+	_song_idle += 1
+	if _song_idle < SONG_IDLE_TICKS:
+		return
+	_song_idle = 0
+	_song_best = INF
+	duel.leave()
+	var why := social_blocker(id)
+	if why == "" and not _song_retry:
+		if verb != Modes.BEFRIEND:
+			verb = Modes.BEFRIEND
+			ui.verb_bar.arm(verb)
+		if lock_target(id) and _pursuit != null:
+			_pursuit.stop = SONG_NEAR
+			_pursuit["again"] = true
+		return
+	_song_retry = false
+	say(why if why != "" else "soc_no_song", id)
+
+# C walks a skill or a gift in along a straight line, for ever: when that stands still, social_reach takes the walk and the order goes out again after it.
+func _watch_skill(st: Dictionary, ps: Dictionary) -> bool:
+	if int(ps.verb) != 11 and int(ps.verb) != 12:
+		return false
+	var walking: bool = int(st.social.action.verb) == 0 and float(st.entities[0].speed) < 0.2 and not bool(st.player.falling)
+	_skill_still = _skill_still + 1 if walking else 0
+	var d := _flat_dist(int(ps.target))
+	if int(st.social.action.verb) != 0 or d < float(ps.get("best", INF)) - Reach.GAIN_M:
+		ps["best"] = d
+		ps["best_t"] = int(st.tick)
+	if _skill_still < Reach.STALL_TICKS and int(st.tick) - int(ps.get("best_t", st.tick)) < SKILL_CHASE_TICKS:
+		return false
+	_skill_still = 0
+	_pending_social = null
+	if ps.get("again", false):
+		say("soc_cant_reach", int(ps.target))
+	else:
+		_pursuit = {"id": int(ps.target), "stop": 2.0 if int(ps.verb) == 12 else 3.4, "then": {"verb": "gift" if int(ps.verb) == 12 else "befriend", "move": int(ps.move)}}
+	return true
 
 func relation_of(id: int) -> String:
 	var e: Dictionary = stage.cur.entities[id]
@@ -672,6 +1078,8 @@ func relation_of(id: int) -> String:
 func _hint_of(mode: StringName) -> String:
 	match mode:
 		Modes.BEFRIEND:
+			if social_blocker(locked_id) != "":
+				return ""                   # it cannot be sung to now: no keys to offer (the answer line says why)
 			return Strings.t("hint_song" if duel.has_song(locked_id) else "hint_beat")
 		Modes.OBSERVE:
 			return Strings.t("hint_observe")
@@ -730,10 +1138,20 @@ func _on_ability(index: int, ability: Dictionary) -> void:
 		return
 	var verb: String = Modes.VERBS[ui.mode]
 	var move := 0
+	if verb == "befriend":
+		var why := social_blocker(selected_id)
+		if why == "" and _herd_leader(selected_id):
+			why = _herd_note(selected_id)
+			if why == "soc_herd_wait" and _herd_calls(selected_id):
+				why = ""                   # it is calling: the key is the answer
+		if why != "" and why != "soc_friend":      # a friend with no song still enjoys the skills
+			say(why, selected_id)
+			return
 	if verb == "befriend" and duel.has_song(selected_id):
-		duel.begin(selected_id)            # a creature that sings: the song duel, not the 1-4 beat
+		start_social(selected_id)          # a creature that sings: the song duel, not the 1-4 beat
 		return
 	if verb == "befriend":
+		_answer_sounds(index)
 		move = index                       # sing, dance, charm, pose = CP_SOC_*
 	elif verb == "intimidate":
 		_style = str(ability.get("id", "roar"))
@@ -757,6 +1175,7 @@ func give_gift() -> void:
 	var items: Array = stage.cur.social.items
 	if int(items[_gift]) <= 0:
 		ui.petals.refuse(4)
+		say("err_no_item")
 		return
 	social_order("gift", selected_id, _gift)
 
@@ -863,6 +1282,12 @@ func _cooldown_fractions(state: Dictionary, abilities: Array) -> Array:
 # a pending attack is sent every tick (the C verb only lasts while it is re-issued) until movement keys or a
 # click-to-walk replace it, the target dies or the fight ends; guard and dodge are one tick each.
 func provide() -> Dictionary:
+	var o := _next_order()
+	if int(o.get("verb", 0)) == V_ATTACK and int(o.get("move", -1)) in [MOVE_BITE, MOVE_PECK]:
+		_bite_tick = int(stage.cur.tick)
+	return o
+
+func _next_order() -> Dictionary:
 	var s: Dictionary = player_input.sample()
 	if duel.want:
 		# song mode: you stand planted (WASD does nothing, so you never stumble into the creature); Shift or Ctrl leaves it and runs, which scares it
@@ -890,6 +1315,8 @@ func provide() -> Dictionary:
 	if _oneshot != null:
 		var o: Dictionary = _oneshot
 		_oneshot = null
+		if int(o.verb) == V_ATTACK:
+			_bite_click_tick = int(st.tick)          # the one-shot bite is the click on a mound (island._click_nest)
 		return o
 	if _pending_social != null:
 		var ps: Dictionary = _pending_social
@@ -902,6 +1329,8 @@ func provide() -> Dictionary:
 			# befriending does not charge by default: it walks up unless a sprint / run key is held, which runs it (playtest 4f8fe4)
 			return _walk_unless_run({"verb": ps.verb, "target": ps.target, "move": ps.move, "run": _run_key(s)}, true)
 		elif int(st.order.verb) == ps.verb:
+			if _watch_skill(st, ps):
+				return {"verb": V_WAIT}
 			return _walk_unless_run({"verb": 0, "run": _run_key(s)}, true)            # still running in C: keep it (WAIT would cancel it); Shift still latches / releases the run
 		else:
 			_pending_social = null        # finished or rejected
@@ -944,18 +1373,20 @@ func provide() -> Dictionary:
 		var pid: int = pu.id
 		if s.verb == 3 or s.verb == 2 or active or not _valid_for(verb, pid):
 			_pursuit = null                 # keys, a click-walk or a fight cancel the pursuit (the lock stays)
+			if s.verb != 3 and s.verb != 2 and verb == Modes.BEFRIEND:
+				say(social_blocker(pid), pid)        # it was not the player who gave up: a fight began, it died, it fell asleep
+		elif verb == Modes.BEFRIEND and _pursuit_blocked(pid):
+			_pursuit = null                 # it turned on you on the way
+			return {"verb": V_WAIT}
 		else:
-			var pe: Dictionary = st.entities[pid]
-			var me: Dictionary = st.entities[0]
-			var dist := Vector2(float(pe.x) - float(me.x), float(pe.z) - float(me.z)).length() - float(pe.get("radius_cm", 60)) * 0.01
-			if dist <= float(pu.stop):
-				_pursuit = null
-				if pu.then == "observe":
-					social_order("observe", pid, 0)
-				elif pu.then == "song":
-					duel.begin(pid)
-				return s
-			return _walk_unless_run({"verb": V_APPROACH, "target": pid, "run": _run_key(s)}, false)
+			var o = _pursue(st, s)
+			return s if o == null else o
+	if int(s.verb) == V_WAIT and not active and int(st.order.verb) == V_ATTACK and int(st.order.target) >= NEST_IDS:
+		return _walk_unless_run({"verb": 0, "run": _run_key(s)}, false)      # walking up to bite the mound: standing by must not cancel it (one click moved you one tick, hostile review 2)
+	if _settle > 0:
+		_settle -= 1
+		if int(s.verb) == V_WAIT and int(s.get("run", 0)) == 0:
+			s["walk"] = 1
 	return s
 
 func _walk_unless_run(o: Dictionary, slow_default: bool) -> Dictionary:
@@ -1012,9 +1443,15 @@ func info_for(id: int) -> Dictionary:
 	if island.hosts.has(id):
 		h = island.hosts[id].height()
 	var cousin: Dictionary = preload("res://game/stage/lineage_session.gd").cousin(stage.world, id)
-	var shown_name: String = str(sp.get("name", "Creature")) if cousin.is_empty() else str(cousin.name)
+	var shown_name: String = str(sp.get("name", "Creature"))
+	if not cousin.is_empty():
+		shown_name = preload("res://game/stage/lineage_session.gd").shown_name(str(cousin.name))
+		if shown_name == "":                 # nobody named it: it is one of the old family, with a name like theirs
+			shown_name = preload("res://ui/pack_slots.gd").sibling_name(int(Game.settings.seed), id, int(e.get("cousin_generation", 0)))
 	if bool(e.get("family", false)):
 		shown_name = preload("res://ui/pack_slots.gd").sibling_name(int(Game.settings.seed), id, int(e.get("lineage_species_id", 0)))
+	elif bool(e.get("bonded", false)) and cousin.is_empty():
+		shown_name = preload("res://ui/pack_slots.gd").friend_name(int(Game.settings.seed), id)
 	var soc: Dictionary = st.get("social", {})
 	var carcass: bool = bool(e.get("dead", false))
 	var temper := int(e.get("temperament", sp.get("temperament", 1)))
@@ -1032,6 +1469,10 @@ func info_for(id: int) -> Dictionary:
 
 func _on_clicked(id: int, _pos: Vector3) -> void:
 	if id <= 0 or id >= stage.cur.entities.size():
+		return
+	if verb == Modes.BEFRIEND:
+		if not lock_target(id):             # a map icon with B armed: the same as a click on the creature itself
+			say(social_blocker(id), id)
 		return
 	if verb == Modes.NONE and int(stage.cur.active) < 0 and _edible(id):
 		# A65 click to eat: no verb armed and an edible body: the creature walks or runs there and eats (the order verb R sends)
@@ -1054,6 +1495,8 @@ func select_id(id: int, menu_pos: Variant = null) -> void:
 # When C starts a fight the UI selects the attacker in Attack mode directly (no ring); UI state only, no order is sent.
 func _fight_selection(state: Dictionary) -> void:
 	var active: bool = int(state.active) >= 0
+	if active and not _fight_prev and verb == Modes.BEFRIEND and (_pursuit != null or _pending_social != null):
+		say("soc_in_fight")                 # somebody attacked while you walked up to befriend another
 	if active and not _fight_prev:
 		var aid := int(state.active) + 1
 		if aid < state.entities.size():
@@ -1078,11 +1521,11 @@ var _slip_hint_shown := false
 func _on_tick(state: Dictionary) -> void:
 	_update_interact(state)
 	if pack_slots != null:
-		pack_slots.visible = Game.pack_enabled() or bool(Game.settings.get("first_loop", false))
+		_pack_on = Game.pack_enabled() or bool(Game.settings.get("first_loop", false))
 		pack_slots.refresh(state, island._genome, int(Game.settings.seed))
 	if not _slip_hint_shown and bool(state.get("player", {}).get("sliding", false)):
 		_slip_hint_shown = true
-		ui.show_message("Too steep for your feet — claws or suckers would help", "warn")
+		ui.show_message(Strings.t("slip_hint"), "warn")
 	if bool(state.get("parts", {}).get("lost", false)):
 		_lineage_ended()
 	var lo: Dictionary = state.get("loadout", {"slots": [0, 1, 3, 4], "known": 0, "can_edit": false})
@@ -1115,6 +1558,7 @@ func _on_tick(state: Dictionary) -> void:
 	_fight_selection(state)
 	_update_bars(state)
 	_on_social(state)
+	_watch_song(state)
 	if pf.enabled:
 		_pointer_tick(state)
 	_learn_facts(state, get_process_delta_time())
@@ -1124,6 +1568,8 @@ func _on_tick(state: Dictionary) -> void:
 			ui.clear_selection()             # the one you selected fell: its ring breaks; the carcass can be selected next
 			island.ground_marks.break_ring()
 		elif (e.dead and int(e.get("meat", 0)) <= 0) or Vector2(float(e.x) - float(p.x), float(e.z) - float(p.z)).length() > (160.0 if selected_id == locked_id else 60.0):
+			if selected_id == locked_id and verb == Modes.BEFRIEND and not bool(e.dead):
+				say("soc_too_far", selected_id)
 			ui.clear_selection()
 		else:
 			var inf := info_for(selected_id)
@@ -1145,17 +1591,19 @@ func _on_tick(state: Dictionary) -> void:
 		last_outcome = state.outcome
 		match state.outcome:
 			1:
-				ui.show_moment(Strings.t("trace_of_life"), "journal")
+				pass          # won: the foe falls and its DNA flies to you
 			2:
 				if pf.enabled:
 					ui.show_moment(PointerFeel.defeat_text(defeat_reason(state)))       # A233.1: losing tells you why, one reason from the fight (pointer mode only)
-				ui.begin_death()
+				var eggs := int(state.get("parts", {}).get("eggs", 0))
+				ui.begin_death(eggs, eggs < _eggs_alive)
 				_death_clock = 0.0
 				_dying = true
 				_death_gate.begin()
-				ui.show_message(SkipGateDeath.hint(true), "info")       # the fog lasts 2.6 s: the way out is said at once
 			3:
 				pass          # the wild creature goes home: its ring fades as it leaves, no text
+	if not _dying and int(state.get("respawn_ticks", 0)) == 0:
+		_eggs_alive = int(state.get("parts", {}).get("eggs", 0))
 
 func _entity_pos(state: Dictionary, fighter: int) -> Vector3:
 	var id: int = 0 if fighter == 0 else int(state.active) + 1
@@ -1249,13 +1697,15 @@ func _process(dt: float) -> void:
 	FrameProfile.end(&"stage UI/audio")
 
 func _profile__process(dt: float) -> void:
+	_call_sings(dt)
+	ui.marker.calm = locked_id > 0 and int(stage.cur.get("active", -1)) < 0 and _herd_calls(locked_id)      # review-feel F6: the notes over the skill keys say the rest
 	_verb_hover()
+	pack_slots.visible = _pack_on and not (ui.paused or ui.journal.open or ui.stub.open or ui.end_card.open or _lineage_end != null)      # a menu is read alone
 	if _dying:
 		_death_clock += dt
 		if _death_clock > 2.6:
 			_dying = false
 			ui.end_death()
-			ui.show_message(Strings.t("back_at_nest"), "info")
 	Game.journal_open = ui.journal.open
 	Game.modal_open = ui.paused or ui.journal.open or ui.loadout_panel.visible_open     # the ring is not modal: WASD keeps walking
 	Game.radial_open = ui.ring.visible
@@ -1311,6 +1761,7 @@ func _on_social(state: Dictionary) -> void:
 	if _pending_sent_tick >= 0 and int(state.tick) == _pending_sent_tick + 1:
 		_pending_sent_tick = -1
 		if int(state.error) < 0:
+			_refused_tick = int(state.tick)
 			_refuse(int(state.error))
 	ui.set_befriend_song(duel.has_song(selected_id))
 	# rings around the selected creature
@@ -1326,7 +1777,7 @@ func _on_social(state: Dictionary) -> void:
 			trust = float(e.get("trust", 0)) / 100.0 if ui.mode == Modes.BEFRIEND else -1.0
 			if int(soc.observe_target) == selected_id:
 				observe = float(soc.observe_ticks) / maxf(float(soc.observe_ticks_max), 1.0)
-		ui.set_rings(beat, beat_in, observe, trust, bool(e.dead))
+		ui.set_rings(beat and not ui.marker.calm, beat_in, observe, trust, bool(e.dead))
 	else:
 		ui.set_rings(false, 0, -1.0, -1.0)
 	# the creature performs what C is performing (animation is cosmetic, timed by the C action)
@@ -1359,12 +1810,15 @@ func _on_social(state: Dictionary) -> void:
 				au.pointer_cue("dash", island.player_pos)
 		_was_dashing = dashing
 	for ev in state.get("route_events", []):
-		if ev.type == "arrived":
-			ui.show_message("Arrived", "good")
+		if ev.type == "arrived" or _pursuit != null or (int(state.error) < 0 and _refused_tick == int(state.tick)):
+			continue                                 # arriving needs no words (the move marker grows and fades); a pursuit and _refuse say their own
 		elif pf.enabled and dash_refusal(str(ev.reason), int(state.tick)):
 			refusal_shake = REFUSAL_SHAKE_S          # quiet: the pips shake, no toast
+		elif bite_cooling(str(ev.reason), int(ev.tick)):
+			if absi(int(ev.tick) - _bite_click_tick) <= 1 and island.first_loop_markers != null:
+				island.first_loop_markers.refuse()   # no words: the bar over the mound pulses
 		else:
-			ui.show_message("Blocked: %s" % ev.reason, "bad")
+			say(Strings.order_reason(str(ev.reason)))
 	for ev in state.get("social_events", []):
 		_social_event(ev, state)
 
@@ -1372,13 +1826,17 @@ func _on_social(state: Dictionary) -> void:
 func dash_refusal(reason: String, tick: int) -> bool:
 	if reason.begins_with("dash"):
 		return true
-	return _dash_tick >= 0 and tick - _dash_tick <= 2 and reason in QUIET_REFUSALS
+	return _dash_tick >= 0 and tick - _dash_tick <= 2 and reason.get_slice(" (", 0) in QUIET_REFUSALS      # C says "busy (cooldown)" for a dash during a bite
 
-func _error_text(code: int) -> String:
-	return String(CporeWorld.order_error(code)).capitalize()
+## A bite ordered while the bite is cooling down. Owner, 2026-12-22 ("yes to ... the biting line"): no words for this one.
+func bite_cooling(reason: String, tick: int) -> bool:
+	return reason == "on_cooldown" and _bite_tick >= 0 and absi(tick - _bite_tick) <= 1
 
-# C refused an order: show it on the mark first (a petal shakes, a line bumps, the ring flashes), words second and only
-# the first two times (docs/godot/UI-DIEGETIC.md 7.10).
+var _refused_tick := -1
+
+# C refused an order: show it on the mark (a petal shakes, a line bumps, the ring flashes) and say why, every time (owner 2026-12-22;
+# docs/godot/UI-DIEGETIC.md 7.10 had the words only twice). That stands for social refusals and the rest; for the bite's own cooldown the owner chose
+# silence on 2026-12-22 (bite_cooling above).
 func _refuse(code: int) -> void:
 	match code:
 		-25:
@@ -1392,26 +1850,14 @@ func _refuse(code: int) -> void:
 			ui.signs.poke("hunger")
 		-21:                               # cannot digest
 			ui.petals.refuse(0)
-			_whisper_once("cannot_digest")
-		-15:                               # refuses social play
+		-15, -18:                          # refuses social play; staggered by a rival
 			island.ground_marks.flash_ember()
-			_whisper_once("wont_listen")
 		-13:                               # not at the nest
 			ui.minimap.poke()
-			_whisper_once("only_nest")
-		-18:                               # staggered by a rival
-			island.ground_marks.flash_ember()
-		-14, -30:                          # -30: the dash is refused (the core without T2, or no charge left): quiet, the pips show the charges
-			pass
-		_:
-			if code < 0:
-				ui.show_message(_error_text(code), "warn")
-
-func _whisper_once(key: String) -> void:
-	var n: int = int(_whispers.get(key, 0))
-	if n < 2:
-		_whispers[key] = n + 1
-		ui.show_message(Strings.t(key), "info")
+		-30:                               # the dash is refused (the core without T2, or no charge left): quiet, the pips show the charges
+			return
+	if code < 0:
+		say("soc_down" if code == -14 and int(stage.cur.get("respawn_ticks", 0)) > 0 else Strings.order_reason(CporeWorld.order_error(code)))
 
 # Per tick: the round map, the rings under whoever hunts you, the fog of death.
 func _update_world_signs(state: Dictionary) -> void:
@@ -1475,10 +1921,10 @@ func _update_bars(state: Dictionary) -> void:
 			wounded[int(c.id)] = true
 	var rows: Array = []
 	var pointer_fight: bool = pf.enabled and int(state.active) >= 0
-	ui.marker.text_off = pointer_fight       # the locked foe keeps its chevrons; its name, relation and hint are not repeated in the fight
+	ui.marker.text_off = pointer_fight or ui.info_card.active()       # the card has the name, the arrows' colour the relation, the skill keys the keys. the locked foe keeps its chevrons; its name, relation and hint are not repeated in the fight
 	for i in range(1, state.entities.size()):
 		var e: Dictionary = state.entities[i]
-		if bool(e.dead):
+		if bool(e.dead) or (i == locked_id and ui.marker.calm):
 			continue
 		if pointer_fight and not fighting.has(i):
 			continue        # A238: one bar per fighter. The idle hostile creatures standing around (and a selected bystander) draw none while the fight runs
@@ -1538,6 +1984,13 @@ func _landed(drop_m: float, damage: float, state: Dictionary) -> void:
 		ui.show_float(at + Vector3(0, 2.2, 0), "-%d" % int(round(damage)), Palette.EMBER_HOT)
 		ui.flash("hit")
 
+var _part_table = null
+## A part's name as the editor writes it, in the player's language.
+func _part_name(id: String) -> String:
+	if _part_table == null:
+		_part_table = preload("res://studio/parts_db.gd").new()
+	return _part_table.display_name(id, Strings.language()).to_lower() if _part_table.has(id) else id.replace("_", " ")
+
 func _social_event(ev: Dictionary, state: Dictionary) -> void:
 	if pf.enabled and (int(ev.type) == EV_OPENED or int(ev.type) == EV_GAVE_UP):
 		_pointer_social(ev)
@@ -1551,7 +2004,7 @@ func _social_event(ev: Dictionary, state: Dictionary) -> void:
 	if int(ev.type) == 21:
 		for part in state.get("parts", {}).get("discovered", []):
 			if int(part.index) == int(ev.target):
-				var pname := str(part.id).replace("_", " ")
+				var pname := _part_name(str(part.id))
 				ui.show_message(Strings.t("nest_new_part", [pname]), "info")       # a short hint back to the nest
 				if not ui.nest_prompt.new_parts.has(pname):
 					ui.nest_prompt.new_parts.append(pname)
@@ -1572,7 +2025,9 @@ func _social_event(ev: Dictionary, state: Dictionary) -> void:
 		return
 	if int(ev.type) == 35:
 		var cue := EggTask.raid_cue(int(ev.move))
-		if not cue.is_empty():
+		if not cue.is_empty() and int(ev.move) <= 3 and island.first_quest.card_speaks():
+			island.first_quest.nudge()       # the card and the mark have the same news
+		elif not cue.is_empty():
 			if bool(cue[1]):
 				ui.show_moment(Strings.t(cue[0]), "attack")
 			else:
@@ -1586,36 +2041,35 @@ func _social_event(ev: Dictionary, state: Dictionary) -> void:
 				ui.minimap.raid_left = 8.0
 		return
 	if int(ev.type) == 36:
+		if int(ev.move) == 4:
+			_call_starts(ev, state)
 		for n in state.get("nests", []):
 			if int(n.id) == int(ev.target):
 				ui.petals.call_event(ev, n)
+		if island.first_quest.card_speaks():
+			island.first_quest.nudge()
+			return
 		match int(ev.move):
 			1:
-				ui.show_message("Beat 1 · Share sap reeds with the herd. Bring one to the leader (G).", "good")
+				ui.show_message(Strings.t("herd_beat_1"), "good")
 			2:
-				ui.show_message("Beat 2 · Favourite food shared. Answer the leader's call with 1–4.", "good")
+				ui.show_message(Strings.t("herd_beat_2"), "good")
 			3:
-				ui.show_message("Beat 3 · The call answered.", "good")
+				ui.show_message(Strings.t("herd_beat_3"), "good")
 			4:
-				var notes: Array[String] = []
-				var count := 3
-				for n in state.get("nests", []):
-					if int(n.id) == int(ev.target):
-						count = int(n.call_n)
-				for j in count:
-					notes.append(["1 Sing", "2 Dance", "3 Charm", "4 Pose"][(int(ev.value) >> (2 * j)) & 3])
-				ui.show_clue(_target_pos(state, int(ev.by)), "Leader calls: " + " → ".join(notes))
+				pass          # review-feel F6: the call is heard, and its notes and keys stand over the skill bar; no third copy over the animal
 			5:
-				ui.show_message("The herd scatters. Wait for them to return; one beat lost.", "warn")
+				ui.show_message(Strings.t("herd_scatter"), "warn")
 			6:
 				var joined := false
 				for member in state.get("pack", []):
 					if int(member.id) == int(ev.value):
 						joined = true
-				ui.show_message("Beat 3 · A grazer joins you." if joined else "Beat 3 · Your new friend waits at the nest for a free pack slot.", "good")
+				ui.show_message(Strings.t("herd_joined" if joined else "herd_friend_waits"), "good")
 		return
 	if int(ev.type) == EV_EAT and int(ev.target) >= 3300:
-		ui.show_message("Sap reed picked. Select the grazer leader and press G to share it.", "good")
+		if not island.first_quest.card_speaks():
+			ui.show_message(Strings.t("reed_picked"), "good")
 		return
 	var at := _target_pos(state, int(ev.target))
 	var gm = island.ground_marks
@@ -1679,6 +2133,13 @@ func _social_event(ev: Dictionary, state: Dictionary) -> void:
 				gm.flash_bone()
 			elif r < 0 and r != -2:
 				_refuse(r)
+			if int(ev.move) in [11, 12]:           # befriend, gift
+				if r == 2:
+					say("soc_heckled")
+				elif r == 4:
+					say("soc_left", int(ev.target))
+				elif r == -2:
+					say(social_blocker(int(ev.target)), int(ev.target))
 		EV_EAT:
 			var eater := int(ev.get("by", -1))
 			if eater > 0 and eater < state.entities.size():       # seen eating: the diet fact (TODO C event, AT-3 part 2)
@@ -1694,11 +2155,13 @@ func _social_event(ev: Dictionary, state: Dictionary) -> void:
 				island.hosts[0].driver_eat_pulse()
 			# the last bite (ev.move <= 0): the design's rising bone glyph is deferred; the ring is simply gone with the meat
 
+var nest_editor = null             # the open nest editor (studio.gd), else null
 func open_nest_editor() -> void:
 	if not bool(stage.world.state().get("parts", {}).get("can_edit", false)):
 		_refuse(-13)
 		return
 	ui.nest_prompt.new_parts.clear()
+	EditorFade.play(island)              # A260: the valley fades into the editor, which already answers
 	var editor = preload("res://studio/ui/studio.gd").new()
 	editor.nest_world = stage.world
 	editor.nest_genome = island._genome
@@ -1709,35 +2172,61 @@ func open_nest_editor() -> void:
 	layer.layer = 30
 	island.add_child(layer)
 	layer.add_child(editor)
+	nest_editor = editor
+	_open_on_reward(editor)
 	Game.loop_event.emit("editor_open", {"dna": int(stage.cur.get("social", {}).get("dna_balance", 0))})
 	layer.tree_exited.connect(func() -> void:
-		island.editor_open = false
-		island.restore_camera(camera_before)
+		if nest_editor == editor:             # closed and opened again within one frame: the newer editor keeps the screen
+			nest_editor = null
+			island.editor_open = false
+			island.restore_camera(camera_before)
 		Game.loop_event.emit("editor_close", {"dna": int(Game.stage.cur.get("social", {}).get("dna_balance", 0)) if Game.stage != null else -1}))
-	var reload := func(genome: Dictionary) -> void:
+	var reload := func(genome: Dictionary, evolved_now := false) -> void:
+		EditorFade.play(island)              # A260: the editor fades into what comes next
+		var old: Dictionary = island._genome
 		stage.paused = false                 # the scenario records the time state: save it running
 		var built = preload("res://devtools/scenario.gd").build(stage, island.scenario_ctx(), "save", "nest edit", "", false)
 		built.json.genome = genome
+		if evolved_now:
+			built.json.family_genome = genome      # the siblings take the new shape only now, not on "Hecho" (A263.6)
 		built.json.camera = camera_before
 		layer.queue_free()
 		var changed: bool = JSON.stringify(genome) != JSON.stringify(island._genome)
 		island.load_scenario({"dict": built.json, "state": built.state, "recipe": ""})
 		stage.paused = false                 # a loaded scenario starts paused; the nest edit resumes play
 		if changed:
-			play_hatch()
+			hand_over_new_body(old, evolved_now)
 	editor.exit_requested.connect(func() -> void:
 		if not editor.applied_genome.is_empty():
 			reload.call(editor.applied_genome)       # free repaint/rearrange kept on leaving
 			return
+		EditorFade.play(island)
 		stage.restore_from(stage.world.snapshot())
 		stage.paused = false
 		layer.queue_free())
-	editor.nest_confirmed.connect(func(genome: Dictionary) -> void: reload.call(genome))
+	editor.nest_confirmed.connect(func(genome: Dictionary) -> void:
+		if island.first_steps != null:
+			island.first_steps.evolved()
+		reload.call(genome, true))
+
+## review-feel F3: when the task in front is "grow", the editor opens on the spines it is about, not on the mouths.
+func _open_on_reward(editor) -> void:
+	var fq = island.first_quest
+	if fq == null or String(fq.front().get("act", "")) != "edit" or editor.model.doc.parts.any(func(p): return String(p.type) == "pua"):
+		return
+	editor.show_part("pua")
+
+## THE HAND-OVER from the editor to the world with a new body on it: whatever shows the reward starts here, and only here.
+## `old` is the body left behind, `evolved_now` true after Evolve (false: a free repaint kept on leaving). The evolving cinematic
+## (ui/cinematics) takes the first evolution's place of the hatch: `if evolved_now and island.cine != null and island.cine.evolve(old): return`.
+func hand_over_new_body(old: Dictionary, _evolved_now: bool) -> void:
+	play_hatch(hatch_force, old)
 
 ## A73: the new body hatches from an egg at the nest. Purely visual: the C change is already done; the sim waits (stage.paused) while
 ## it plays and resumes when it ends or is skipped. Headless runs skip it unless `force`.
 var hatch: Node3D
-func play_hatch(force := false) -> void:
+var hatch_force := false              # tests: a headless run plays the hatch too
+func play_hatch(force := false, old := {}) -> void:
 	if hatch != null and is_instance_valid(hatch):
 		return
 	hatch = preload("res://game/stage/hatch_sequence.gd").new()
@@ -1747,6 +2236,7 @@ func play_hatch(force := false) -> void:
 		ui.visible = was_visible
 		stage.paused = false
 		hatch = null)
+	hatch.reward_types = hatch.new_parts(old, island._genome)
 	hatch.start(island, force)
 	if hatch != null and not hatch.done:
 		ui.visible = false               # a clean frame: no game HUD while the egg hatches (the dev time-control tag, dev builds only, stays)
@@ -1757,6 +2247,7 @@ func _lineage_ended() -> void:
 	if _lineage_end != null:
 		return
 	stage.paused = true
+	ui.visible = false               # the end is read alone
 	_lineage_end = CanvasLayer.new()
 	_lineage_end.layer = 40
 	island.add_child(_lineage_end)
@@ -1823,6 +2314,7 @@ func return_to_last_save() -> String:
 	if _lineage_end != null:
 		_lineage_end.queue_free()
 		_lineage_end = null
+		ui.visible = true
 	stage.paused = false
 	return ""
 

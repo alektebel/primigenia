@@ -29,9 +29,14 @@ const BAR_LIFT := 140.0                # slot centre above the bottom edge (u): 
 const FILL_ALPHA := 0.5
 const FLASH_S := 0.22
 
+const CallNotes := preload("res://audio/call_notes.gd")
 var call_notes: Array = []
 var call_results: Array = []
 var call_clock := 0.0
+const MISS_S := 0.6                  # STARTING VALUE: the missed note stays red this long while the call is said again
+var _missed := -1
+var _phrase := 0
+var _missed_t := 0.0
 
 func call_event(ev: Dictionary, nest: Dictionary) -> void:
 	if int(ev.get("type", 0)) != 36:
@@ -46,14 +51,15 @@ func call_event(ev: Dictionary, nest: Dictionary) -> void:
 				call_results.append(0)
 		3, 6:
 			call_results.fill(1)
-		5:
-			for j in call_results.size():
-				if call_results[j] == 0:
-					call_results[j] = -1
-					break
+		7:
+			_missed = int(ev.value)
+			_missed_t = MISS_S
 	queue_redraw()
 
 func call_progress(nest: Dictionary) -> void:
+	if int(nest.get("phrase", 0)) > _phrase:
+		call_results.fill(1)                 # the whole phrase is answered; the next one comes in a moment
+	_phrase = int(nest.get("phrase", 0))
 	for j in mini(int(nest.get("call_i", 0)), call_results.size()):
 		call_results[j] = 1
 
@@ -269,6 +275,7 @@ func handle_input(e: InputEvent) -> bool:
 
 func _process(dt: float) -> void:
 	call_clock += dt
+	_missed_t = maxf(_missed_t - dt, 0.0)
 	_alpha = Style.approach(_alpha, 1.0 if shown else 0.0, dt, Style.IN if shown else Style.OUT)
 	if shown:
 		_rise_t += dt
@@ -297,8 +304,8 @@ func _draw() -> void:
 	if mode == Modes.BEFRIEND:
 		for j in call_notes.size():
 			var p := Vector2(_view().x * 0.5 + (j - (call_notes.size() - 1) * 0.5) * Style.u(36), bar_pos(0).y - Style.u(70))
-			var c := Palette.LICHEN if int(call_results[j]) > 0 else (Palette.DANGER if int(call_results[j]) < 0 else Palette.BONE)
-			var lit := call_clock >= j * 0.22
+			var c := Palette.DANGER if j == _missed and _missed_t > 0.0 else (Palette.LICHEN if int(call_results[j]) > 0 else Palette.BONE)
+			var lit := call_clock >= j * CallNotes.STEP_S or (j == _missed and _missed_t > 0.0)      # in step with the sung note
 			var ink := Color(c, _alpha * (1.0 if lit else 0.25))
 			Glyphs.draw(self, ["sing", "dance", "charm", "pose"][int(call_notes[j])], p - Vector2(0, Style.u(10)), 18.0, ink)
 			Style.key_cap(self, str(int(call_notes[j]) + 1), p + Vector2(0, Style.u(12)), Style.u(14), ink)

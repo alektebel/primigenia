@@ -135,14 +135,19 @@ static void judged(CpStageWorld *w,int k,int j,int err){
     if(all&&s->phrase_miss==0)s->misses=0;   /* a clean phrase clears the count */
 }
 
-/* The NOTE input (instant, never replaces the current order): move -1 song mode (dir 1 on, 0 off), -2 song help (dir 0..2), 0..8 a lane
+static int eligible(const CpStageWorld *w,int i,float range);
+/* The NOTE input (instant, never replaces the current order): move -1 song mode (dir 1 on, 0 off; on with a `target` names the creature you sing to, 0 = the
+ * nearest, as before), -2 song help (dir 0..2), 0..8 a lane
  * with dir = the millisecond inside the tick (0..99). The press time is rebuilt as tick*100+dir: tick is the number of steps done, the
  * press happened in the 100 ms that this step ends. */
 int cp_stage_song_input(CpStageWorld *w,const CpStageInput *a){
     CpStageSong *s=&w->song;
     if(a->move==-1){
-        if(a->dir<0||a->dir>1)return -1;
+        if(a->dir<0||a->dir>1||a->target<0||a->target>w->setup.n)return -1;
         s->used=1;
+        if(a->dir&&a->target>0&&s->singer!=a->target-1&&!s->fleeing&&eligible(w,a->target-1,CP_SONG_ENGAGE_M+CP_SONG_LEAVE_M)){
+            s->singer=a->target-1;s->misses=s->phrase_miss=0;s->n=0;phrase_end(s);   /* the step keeps an engaged singer while it is eligible (owner 2026-12-22: "social any creature") */
+        }
         if(s->on!=a->dir){
             s->on=a->dir;
             if(!s->on){s->phase=CP_SONG_IDLE;s->n=0;}

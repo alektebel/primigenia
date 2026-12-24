@@ -48,6 +48,10 @@ moon_k={
 "type": "float",
 "value": 0.0
 }
+skin_ambient={
+"type": "vec3",
+"value": Vector3(0.744, 0.9, 1.104)
+}
 sun_dir={
 "type": "vec3",
 "value": Vector3(-0.6259115, 0.2826697, -0.7268649)

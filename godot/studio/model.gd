@@ -12,6 +12,10 @@ signal message(text: String)
 
 const MAX_HISTORY := 100
 const MAX_NODES_EDIT := 14   # same cap as the web studio's end-of-spine growth
+## A261 (reshape the body, not built yet): where a handle must stop. Seven functions change the shape and every one ends in
+## `_touch(); end()`: bend_end, pull, set_node_radius, add_vertebra, remove_vertebra, scale_part (a leg) and set_leg_joint. A limit belongs
+## there, just before `_touch()`, measured from the body the creature hatched with; the studio needs no change, a handle simply stops
+## following (docs/briefs/creator-int-result.md, "A261").
 
 var parts_db: RefCounted
 var doc: Dictionary = {}
@@ -57,7 +61,7 @@ const SEEDS := {
 		"skin": {"pat": 3, "cA": "#5f6650", "cB": "#2c3024", "cC": "#b9b08a", "wet": 0.2, "scale": 9}},
 	"Starter D": {"name": "Starter D", "nodes": [{"y": 0.52, "z": -0.425, "r": 0.03}, {"y": 0.54, "z": -0.306, "r": 0.058}, {"y": 0.58, "z": -0.17, "r": 0.108}, {"y": 0.64, "z": -0.017, "r": 0.137}, {"y": 0.72, "z": 0.145, "r": 0.151}, {"y": 0.8, "z": 0.289, "r": 0.13}, {"y": 0.84, "z": 0.408, "r": 0.086}, {"y": 0.84, "z": 0.51, "r": 0.101}],
 		"parts": [{"type": "romo", "t": 1, "ang": 0, "size": 0.3}, {"type": "ojo", "t": 0.9, "ang": 0.95, "size": 0.3}, {"type": "pata", "t": 0.3, "ang": 2.1, "w": 0.065, "k": [0.07, -0.18, 0.119], "f": [0.09, -0.4, -0.017]}, {"type": "pata", "t": 0.66, "ang": 2.1, "w": 0.065, "k": [0.07, -0.3, -0.043], "f": [0.09, -0.63, 0.043]}, {"type": "arm_grasper", "t": 0.62, "ang": 1.15, "size": 0.4}, {"type": "cresta", "t": 0.86, "ang": 0, "size": 0.14}],
-		"skin": {"pat": 0, "cA": "#4a4036", "cB": "#231d19", "cC": "#8c7a62", "wet": 0.1, "scale": 5}},
+		"skin": {"pat": 0, "cA": "#453a31", "cB": "#2b241f", "cC": "#7d6a57", "wet": 0.1, "scale": 5}},
 }
 const PALETTES := [["#9a3b28", "#2a1414", "#e6cfa0"], ["#2f8a5a", "#12382c", "#e9e2a8"], ["#3d5fa8", "#8a4fb0", "#f0e6c8"], ["#c9892b", "#4a2a12", "#f3e3b8"], ["#6c7440", "#2f3320", "#d8cfa6"], ["#22313f", "#d9a441", "#c8d2d8"], ["#b84a6a", "#3a1830", "#f2d9c9"]]
 const REGION_DEFAULTS := {"schema": "cpore.growth/1", "family": "horns", "seed": 17, "count": 7, "length": 1.0, "curve": .45, "branches": 1,
@@ -94,6 +98,8 @@ func begin() -> void:
 	_depth += 1
 
 func end() -> void:
+	if _depth == 0:                        # the edit was cancelled or undone while the hand still held it
+		return
 	_depth -= 1
 	if _depth > 0:
 		return
@@ -125,6 +131,7 @@ func can_redo() -> bool:
 	return _fut.size() > 0
 
 func undo() -> bool:
+	cancel()
 	if _hist.is_empty():
 		return false
 	_fut.append(snapshot())
@@ -133,6 +140,7 @@ func undo() -> bool:
 	return true
 
 func redo() -> bool:
+	cancel()
 	if _fut.is_empty():
 		return false
 	_hist.append(snapshot())
@@ -191,9 +199,27 @@ func validate() -> Dictionary:
 func to_json() -> String:
 	return JSON.stringify(doc, " ", true)
 
+## The display name. The species a creature belongs to stays in `species` (look only: which skull it wears), and goes away if the old name comes back.
+## Only a name every reader of the genome takes is kept: with a "<" in it the view refused each later change of the body, and past 79 bytes the core refused the evolution.
+const LEG_REACH := 20.0
+const NAME_BYTES := 79               # core/src/stage_genome.c text(): CpLineageForm.name[80], measured on the JSON text
+static func clean_name(n: String) -> String:
+	var out := ""
+	for c in n:
+		if c != "<" and c != ">" and c.unicode_at(0) >= 32:
+			out += c
+	while JSON.stringify(out).to_utf8_buffer().size() - 2 > NAME_BYTES:
+		out = out.left(-1)
+	return out
+
 func set_name_(n: String) -> void:
 	begin()
-	doc["name"] = n.substr(0, 80)
+	var kind := str(doc.get("species", doc.get("name", "")))
+	doc["name"] = clean_name(n)
+	if kind == "" or kind == doc["name"]:
+		doc.erase("species")
+	else:
+		doc["species"] = kind
 	end()
 
 func select(i: int) -> void:
@@ -272,7 +298,7 @@ func add_part(type: String, t := -1.0, ang := NAN, params := {}) -> int:
 # Starting values, checked against the starters' own hand-tuned part sizes (eye .26 at r .12) by tests/test_studio.gd.
 const REF_RADIUS := .4
 const SIZE_EXP := .85
-const CATEGORY_SIZE := {"details": .7, "arms": .9, "fins": 1.0}
+const CATEGORY_SIZE := {"details": .7, "arms": .9, "fins": 1.0, "weapons": 2.0}      # weapons twice as big, to be seen on a small body (A260.10, amends A73.1); starting value (test_hand spike_seen)
 
 ## Local spine radius at t (0 = tail tip, 1 = head), interpolated along the node polyline by arc length.
 func local_radius(t: float) -> float:
@@ -302,10 +328,20 @@ func local_height(t: float) -> float:
 		return float(N[0]["y"])
 	return lerpf(float(N[i]["y"]), float(N[i + 1]["y"]), f - i)
 
+## On a thin place (the end of a tail) a part is drawn at least this share of what the thickest place of the body would give it: a spike there came out a speck,
+## and a tail is a good place for spikes. Legs keep the thickness of the place. Starting value (test_hand tail_seen).
+const THIN_LEAST := .5
+const DRAWN_BY_GIRTH := ["pua", "cuerno", "placa", "cresta"]      # their builders (creature/pua.gd, exemplars.gd horn...) multiply by the thickness of the place once more
+
 func default_scale_at(type: String, t: float) -> float:
-	var cat: String = parts_db.by_id[type]["category"]
-	var k: float = pow(maxf(local_radius(t), .01) / REF_RADIUS, SIZE_EXP) * float(CATEGORY_SIZE.get(cat, 1.0))
-	return clampf(k, .1, PartsDB.RANGES["size"][1])
+	var at := maxf(local_radius(t), .01)
+	var k := pow(at / REF_RADIUS, SIZE_EXP)
+	if not parts_db.is_leg(type):
+		var thick := at
+		for n in doc.get("nodes", []):
+			thick = maxf(thick, float(n["r"]))
+		k = maxf(k, THIN_LEAST * pow(thick / REF_RADIUS, SIZE_EXP) * (thick / at if type in DRAWN_BY_GIRTH else 1.0))
+	return clampf(k * float(CATEGORY_SIZE.get(parts_db.by_id[type]["category"], 1.0)), .1, PartsDB.RANGES["size"][1])
 
 ## Scale a default part dictionary `p` (from parts_db.defaults) to the creature at its attach point. Legs scale reach (the
 ## knee and foot vectors) to the hip height and thickness to the radius; every other part scales size (and len).
@@ -331,13 +367,16 @@ func fit_default_size(p: Dictionary) -> void:
 func refit_part(i: int) -> void:
 	if i < 0 or i >= doc["parts"].size():
 		return
+	_fit_to_place(i)
+	_touch()
+
+func _fit_to_place(i: int) -> void:
 	var p: Dictionary = parts_db.defaults(doc["parts"][i]["type"])
 	p["t"] = doc["parts"][i]["t"]
 	fit_default_size(p)
 	for key in ["size", "len", "w", "k", "f"]:
 		if p.has(key):
 			doc["parts"][i][key] = p[key]
-	_touch()
 
 func remove_part(i: int) -> bool:
 	if i < 0 or i >= doc["parts"].size():
@@ -354,13 +393,16 @@ func remove_part(i: int) -> bool:
 	end()
 	return true
 
-func place_part(i: int, t: float, ang: float) -> void:
+## `refit`: a new part also takes the size that fits the place, in the same change (one change per mouse event).
+func place_part(i: int, t: float, ang: float, refit := false) -> void:
 	if i < 0 or i >= doc["parts"].size():
 		return
 	begin()
 	var p: Dictionary = doc["parts"][i]
 	p["t"] = parts_db.eye_snap_t(p["type"], clampf(t, 0.0, 1.0))
 	p["ang"] = _fit_ang(p["type"], ang)
+	if refit:
+		_fit_to_place(i)
 	_touch()
 	end()
 
@@ -369,6 +411,8 @@ func set_leg_joint(i: int, key: String, value: Array) -> void:
 	if key != "k" and key != "f":
 		return
 	begin()
+	for n in 3:                            # the genome's own limit (genome.gd parts.k/f): a pointer thrown far off the window made a leg no body accepts
+		value[n] = clampf(value[n], -LEG_REACH, LEG_REACH) if is_finite(value[n]) else doc["parts"][i][key][n]
 	doc["parts"][i][key] = value
 	_touch()
 	end()

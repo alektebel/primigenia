@@ -9,6 +9,7 @@ extends Node3D
 
 signal finished
 const SkipGate := preload("res://ui/skip_gate.gd")
+const EditorFade := preload("res://game/stage/editor_fade.gd")
 var gate = SkipGate.new()
 
 ## Dev option "hatch" (F10): which hatch plays. `current` is the A73 original and stays the default until the owner picks;
@@ -96,6 +97,187 @@ func start(isl: Node3D, force := false) -> void:
 	else:
 		_build_egg()
 	_build_hint()
+
+# --- the reward (docs/briefs/creator-fade-reward.md, A260): what was just earned is seen. When the body has a part it had not, the camera
+# leaves the egg as the creature stands, closes in on that part from the side that shows it best, holds, and the play camera fades back.
+
+const REWARD_IN := 0.25           # s, ease-out push in (AGENTS.md: <= 250 ms)
+const REWARD_HOLD := 1.1          # s held at the end; the brief asks 1 s
+const REWARD_SHARE := 0.12        # the part's width aims at this share of the frame height: 86 px of 720, twice the 40 px bar. Starting value (test_editor_fade.gd)
+const REWARD_TALL := 0.55         # and it is never taller than this share of the frame
+const REWARD_NEAR := 0.05          # m, the lens may come this close; the camera's near plane shrinks with it (put back at the end)
+const REWARD_BODY := 0.6           # the lens stays this share of the creature's height away, so the creature is still in the picture...
+const REWARD_LEAST := 0.078        # ...unless that leaves the part under this share of the frame width in pixels of height (56 of 720: 1.4 x the 40 px bar)
+const REWARD_ELEVATIONS := [12.0, 30.0]      # degrees above the part; starting values
+var reward_types: Array = []      # part types to show; empty: the hatch as before
+var _reward := {}                 # the chosen view: {nodes, az, el, r}
+var _reward_w := 0.0
+var _reward_c := Vector3.ZERO
+var _near_was := 0.0
+
+## The types `now` has more of than `old`: kinds never worn before, or else one more of a kind. Empty with no old body.
+static func new_parts(old: Dictionary, now: Dictionary) -> Array:
+	if old.is_empty():
+		return []
+	var had := {}
+	for p in old.get("parts", []):
+		had[String(p.type)] = int(had.get(String(p.type), 0)) + 1
+	var has := {}
+	for p in now.get("parts", []):
+		has[String(p.type)] = int(has.get(String(p.type), 0)) + 1
+	var fresh: Array = has.keys().filter(func(t): return not had.has(t))
+	if not fresh.is_empty():
+		return fresh
+	return has.keys().filter(func(t): return has[t] > had.get(t, 0))
+
+func _meshes_of(n: Node, out: Array) -> void:
+	if n is MeshInstance3D and n.mesh != null:
+		out.append(n)
+	for c in n.get_children():
+		_meshes_of(c, out)
+
+## Points of a part's meshes, each mesh with its own space, so that they follow the creature as it moves.
+func _points(nodes: Array) -> Array:
+	var out: Array = []
+	for n in nodes:
+		var list: Array = []
+		_meshes_of(n, list)
+		for mi: MeshInstance3D in list:
+			var faces: PackedVector3Array = mi.mesh.get_faces()
+			var step := maxi(1, faces.size() / 90)
+			for i in range(0, faces.size(), step):
+				out.append([mi, faces[i]])
+	return out
+
+func _world(points: Array) -> PackedVector3Array:
+	var w := PackedVector3Array()
+	for p in points:
+		w.append((p[0] as MeshInstance3D).global_transform * (p[1] as Vector3))
+	return w
+
+static func _middle(w: PackedVector3Array) -> Vector3:
+	var box := AABB(w[0], Vector3.ZERO)
+	for p in w:
+		box = box.expand(p)
+	return box.get_center()
+
+## The view of each instance of the new parts from around it: the widest one the body does not hide wins.
+func _pick_reward() -> void:
+	var body = host.get("body")
+	if body == null or body.get("parts") == null:
+		return
+	var instances: Array = []            # [nodes]
+	for e in body.parts:
+		if String(e.type) in reward_types:
+			instances.append([e.node])
+	var genome_parts: Array = body.genome.get("parts", []) if body.get("genome") != null else []
+	for l in body.get("legs") if body.get("legs") != null else []:
+		if l.part_index >= 0 and l.part_index < genome_parts.size() and String(genome_parts[l.part_index].type) in reward_types:
+			instances.append([l.upper, l.lower, l.foot])
+	if instances.is_empty():
+		return
+	var scale_was: Vector3 = host.scale
+	host.scale = Vector3.ONE            # measured standing, not curled
+	var wall: TriangleMesh = null
+	var skin = body.get("body_mesh")
+	if skin != null and skin.mesh != null:
+		wall = skin.mesh.generate_triangle_mesh()
+	var tan_half := tan(deg_to_rad(camera.fov) * 0.5)
+	var middle_body: Vector3 = host.global_position + Vector3.UP * host.height() * 0.5
+	var az_now := atan2(_dir.x, _dir.z)
+	var best := -1.0
+	var all := _world(_points([body]))       # everything drawn: nothing of it may sit on the lens
+	var few := PackedVector3Array()          # a sample is enough, and keeps the choice to one short frame
+	for i in range(0, all.size(), maxi(1, all.size() / 300)):
+		few.append(all[i])
+	for nodes: Array in instances:
+		var pts := _points(nodes)
+		if pts.is_empty():
+			continue
+		var w := _world(pts)
+		var c := _middle(w)
+		var radius := 0.0
+		for p in w:
+			radius = maxf(radius, p.distance_to(c))
+		for el_deg: float in REWARD_ELEVATIONS:
+			for k in 24:
+				var az := TAU * k / 24.0
+				var el := deg_to_rad(el_deg)
+				var back := Vector3(sin(az) * cos(el), sin(el), cos(az) * cos(el))
+				var right := Vector3.UP.cross(back).normalized()
+				var up := back.cross(right)
+				var lo := Vector2(INF, INF)
+				var hi := Vector2(-INF, -INF)
+				for p in w:
+					var q := Vector2((p - c).dot(right), (p - c).dot(up))
+					lo = lo.min(q)
+					hi = hi.max(q)
+				var size := hi - lo
+				var r := maxf(size.x / (2.0 * tan_half * REWARD_SHARE), size.y / (2.0 * tan_half * REWARD_TALL))
+				r = maxf(r, minf(host.height() * REWARD_BODY, size.x / (2.0 * tan_half * REWARD_LEAST)))
+				var r_min := radius * 2.0 + REWARD_NEAR
+				r = clampf(r, r_min, maxf(_dist, r_min))
+				var from := c + back * r
+				if Game.data != null and from.y < Game.visual_ground(from.x, from.z) + 0.1:
+					continue
+				var seen := 1.0
+				if wall != null:
+					var inv: Transform3D = skin.global_transform.affine_inverse()
+					var n := 0
+					var clear := 0
+					for i in range(0, w.size(), maxi(1, w.size() / 24)):
+						n += 1
+						var a: Vector3 = inv * from
+						if wall.intersect_segment(a, a.lerp(inv * w[i], 0.97)).is_empty():
+							clear += 1
+					seen = float(clear) / maxi(1, n)
+				var gap := r
+				for p in few:
+					gap = minf(gap, from.distance_to(p))
+				seen *= clampf((gap / r - 0.25) / 0.35, 0.05, 1.0)
+				var px := minf(size.x / (2.0 * tan_half * r), REWARD_SHARE)
+				var away := (c - middle_body).normalized()
+				var score := px * seen * seen * (1.0 + 0.2 * maxf(0.0, back.dot(away))) * (1.0 - 0.1 * absf(angle_difference(az_now, az)) / PI)
+				if score > best:
+					best = score
+					_reward = {"nodes": nodes, "az": az, "el": el, "r": r}
+	host.scale = scale_was
+
+## Over whatever pose the hatch camera has this frame.
+func _reward_camera(tt: float, dt: float) -> void:
+	if reward_types.is_empty() or host == null or not is_instance_valid(host):
+		return
+	var dur: float = _anim.duration if _anim != null else DURATION
+	var t0 := minf(_tb + 0.1, dur - REWARD_IN - REWARD_HOLD)
+	if tt < t0:
+		return
+	if _reward.is_empty():
+		_pick_reward()
+		if _reward.is_empty():
+			reward_types = []
+			return
+		_reward["points"] = _points(_reward.nodes)
+		_reward_c = _middle(_world(_reward.points))
+		_near_was = camera.near
+		camera.near = minf(camera.near, REWARD_NEAR * 0.5)
+	_reward_w = _out((tt - t0) / REWARD_IN)
+	_reward_c = _reward_c.lerp(_middle(_world(_reward.points)), 1.0 - exp(-14.0 * dt))
+	var xf := camera.global_transform
+	var fwd := -xf.basis.z
+	var c0 := xf.origin + fwd * maxf(0.5, (_focus - xf.origin).dot(fwd))
+	var v := xf.origin - c0
+	var r0 := maxf(v.length(), 0.001)
+	var c := c0.lerp(_reward_c, _reward_w)
+	var az := lerp_angle(atan2(v.x, v.z), float(_reward.az), _reward_w)
+	var el := lerpf(asin(clampf(v.y / r0, -1.0, 1.0)), float(_reward.el), _reward_w)
+	var r := lerpf(r0, float(_reward.r), _reward_w)
+	camera.global_transform = Transform3D(Basis(), c + Vector3(sin(az) * cos(el), sin(el), cos(az) * cos(el)) * r).looking_at(c, Vector3.UP)
+	# the flying shell would cross a lens this close: the crumbs go, and so does any piece between the lens and the creature
+	if _burst != null:
+		_burst.visible = false
+	for p in _pieces:
+		var n: Node3D = p.node
+		n.visible = n.global_position.distance_to(camera.global_position) > float(_reward.r) * 1.3
 
 func _build_egg() -> void:
 	_egg = Node3D.new()
@@ -205,6 +387,7 @@ func _process(dt: float) -> void:
 			_do_burst()
 		_pieces_step(dt)
 		_creature_step(t)
+	_reward_camera(t, dt)
 	if _hint != null:
 		_hint.modulate.a = clampf(1.0 - (t - 2.6) / 0.4, 0.0, 1.0) * clampf(t / 0.4, 0.0, 1.0)
 	if t >= (_anim.duration if _anim != null else DURATION):
@@ -403,6 +586,8 @@ func _finish() -> void:
 	if done:
 		return
 	done = true
+	if _reward_w > 0.0 and island != null and is_instance_valid(island):
+		EditorFade.play(island)          # from the part back to the play camera, without a jump
 	if _anim != null:
 		_anim.finish()
 	if host != null and is_instance_valid(host):
@@ -415,5 +600,7 @@ func _finish() -> void:
 	if camera != null and is_instance_valid(camera) and not _cam_from.origin.is_zero_approx():
 		camera.global_transform = _cam_from
 		camera.fov = _cam_fov
+		if _near_was > 0.0:
+			camera.near = _near_was
 	finished.emit()
 	queue_free()

@@ -268,7 +268,7 @@ func _draw_tabs(s: Rect2) -> void:
 			draw_line(Vector2(r.position.x + 1.5, s.position.y + 1.0), Vector2(r.end.x - 1.5, s.position.y + 1.0), PAPER, 3.0)
 		var col := INK_T if active else INK_SOFT
 		var tw := Style.text_width(f, label, Style.u(20.0))
-		draw_string(f, Vector2(r.position.x + (w - tw) * 0.5, r.end.y - Style.u(10.0)), label, HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(20.0)), col)
+		Style.put(self, f, Vector2(r.position.x + (w - tw) * 0.5, r.end.y - Style.u(10.0)), label, HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(20.0)), col)
 		if not active:
 			# a thin copper tick on the tab under the pointer
 			var mp := get_local_mouse_position()
@@ -314,7 +314,7 @@ func _draw_footer(s: Rect2) -> void:
 # --- text ------------------------------------------------------------------------------------------------------------
 
 func _ink(font: Font, pos: Vector2, s: String, size_u: float, col: Color) -> void:
-	draw_string(font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(Style.u(size_u))), col)
+	Style.put(self, font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(Style.u(size_u))), col)
 
 ## Greedy word wrap into at most `max_lines` lines of `width` px; the last line ends with an ellipsis when cut.
 func wrap_text(font: Font, s: String, size_u: float, width: float, max_lines: int) -> Array:
@@ -362,7 +362,7 @@ func _para(font: Font, pos: Vector2, s: String, size_u: float, width: float, max
 		return 0.0
 	var lines := wrap_text(font, s, size_u, width, n)
 	for i in lines.size():
-		draw_string(font, pos + Vector2(0, lh * (i + 0.8)), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(Style.u(size_u))), col)
+		Style.put(self, font, pos + Vector2(0, lh * (i + 0.8)), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(Style.u(size_u))), col)
 	return lh * lines.size()
 
 ## One line, shortened with an ellipsis to fit `width`.
@@ -396,7 +396,7 @@ func _picture(rect: Rect2, tex: Texture2D, silhouette: bool, mod: Color) -> void
 	if silhouette:
 		var f := Style.font_italic()
 		var w := Style.text_width(f, "?", Style.u(34.0))
-		draw_string(f, c + Vector2(-w * 0.5, Style.u(11.0)), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(34.0)), _c(INK_FAINT, mod))
+		Style.put(self, f, c + Vector2(-w * 0.5, Style.u(11.0)), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(34.0)), _c(INK_FAINT, mod))
 
 func _photo_frame(r: Rect2, mod: Color) -> void:
 	draw_rect(r, _c(Color(PAPER_DARK, 0.55), mod))
@@ -454,8 +454,6 @@ func _species_page(p: Rect2, e: Dictionary, mod: Color) -> void:
 	y += Style.u(26.0)
 	if not seen:
 		_ink(fm, Vector2(p.position.x, y), Strings.t("j_unseen"), 17.0, _c(INK_SOFT, mod))
-		y += Style.u(14.0)
-		_para(fs, Vector2(p.position.x, y), Strings.t("j_unseen_note"), 16.0, p.size.x, p.end.y - y, _c(INK_SOFT, mod))
 		return
 	_ink(fm, Vector2(p.position.x, y), "%s  ·  %s" % [Strings.t("j_temper_%d" % clampi(int(e.temperament), 0, 2)), Strings.t("j_diet_%d" % clampi(int(e.diet), 0, 2))], 17.0, _c(INK_SOFT, mod))
 	y += Style.u(32.0)
@@ -635,7 +633,7 @@ func _draw_fossils(p: Rect2, y: float, fossils: Array, mod: Color) -> float:
 		else:
 			draw_arc(c, Style.u(9.0), 0.0, TAU, 20, _c(INK_FAINT, mod), 1.4, true)
 			var f := Style.font_italic()
-			draw_string(f, c + Vector2(-Style.u(3.5), Style.u(5.5)), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(15.0)), _c(INK_FAINT, mod))
+			Style.put(self, f, c + Vector2(-Style.u(3.5), Style.u(5.5)), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(15.0)), _c(INK_FAINT, mod))
 	var rows := int(ceil(float(fossils.size()) / per_row))
 	return y + step * rows - y0 + Style.u(8.0)
 

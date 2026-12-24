@@ -441,6 +441,30 @@
  "variants": [
   {
    "when": {
+    "has": [
+     "long_tail"
+    ]
+   },
+   "set": [
+    {
+     "ch": "tail.pitch",
+     "keys": [
+      ["w", 0, 0],
+      ["w", 1, 0.9, "out"],
+      ["a", 0, 1.0, "out"],
+      ["a", 1, 1.0],
+      ["r", 1, 0, "inout"]
+     ]
+    },
+    {
+     "ch": "tail.yaw",
+     "osc": {"clock": "time", "hz": 1.2, "amp": 0.35, "shape": "sin"},
+     "env": [["a", 0, 0], ["a", 0.2, 1], ["a", 1, 1], ["r", 0.3, 0]]
+    }
+   ]
+  },
+  {
+   "when": {
     "lacks": [
      "jaw",
      "pinch"
