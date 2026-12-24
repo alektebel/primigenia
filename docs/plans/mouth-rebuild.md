@@ -6,7 +6,7 @@ Planned by Opus from reading `art/mouth-teeth` (code and evidence images); nothi
 - **C1 no cavity, no bone:** each jaw is a closed sausage; a tooth taller than the gap must enter the other jaw.
 - **C2 teeth sit on the skin margin**, not on bone (`margin_at(..., bone=false)`), with absolute lengths that ignore lip height and jaw width: the cat's fang must cross its wider lower jaw.
 - **C3 two heads in one:** only the top 13 columns of the body's end cap are welded (`WELD_COLS`); below the lip line the old rounded cap remains, the mandible hides inside it (`WELD_TUCK`), the canine exits through that cap, and the pierce rule does not even test that mesh. The jaw is a rigid node: the cheek never stretches. This is the "plank".
-- **C4 the skull is fitted to the body:** `part_proportions.mouth_r` takes the unit from the head ring; caps `MAND_CAP_COR`/`MAND_CAP_CON` hold ramus and coronoid below real ratios (wolf coronoid .25 of jaw length vs dog .40). There is no cranium, only the body tube.
+- **C4 the skull is fitted to the body:** `part_proportions.mouth_r` takes the unit from the head ring; caps `MAND_CAP_COR`/`MAND_CAP_CON` hold ramus and coronoid below real ratios (wolf coronoid .25 of jaw length vs hyena .41). There is no cranium, only the body tube.
 - **C5 the lip is a rod** laid on the skin (`rim()`), reads as a dark wire and hides no root.
 Underneath: `ring_t` stacks about 25 warps with no anatomical landmark, so measured ratios cannot be applied.
 
