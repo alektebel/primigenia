@@ -17993,5 +17993,44 @@
     }
    }
   ]
+ },
+ {
+  "id": "A268",
+  "date": "2026-12-24",
+  "title": "The trailer is made here, storyboard first; plan in docs/plans/trailer.md",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A268.1",
+    "text": "The trailer is made in this project, storyboard first; the plan and shot list live in `docs/plans/trailer.md`.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-20",
+     "note": ""
+    }
+   },
+   {
+    "id": "A268.2",
+    "text": "The trailer shows only what the alpha contains; its footage is rendered from the merged alpha, and publishing it needs the owner's word each time.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-20",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
