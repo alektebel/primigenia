@@ -1,70 +1,71 @@
 # Status
 
-Rewritten 2026-12-23. Rewritten at the end of every session; keep it to one page.
+Rewritten 2026-12-24, 20:45, in the middle of a session with six agents running. Rewritten at the end of every session; keep it to one page.
 
-## Resume after the reboot of 2026-12-24 (read this first)
+**Focus (owner 2026-12-22): "lets center on the alpha now. lets finish it".** The alpha is the valley prologue, private, reached with a key (A241, A264). Agent cap: 6 Claude implementation agents; Opus may write code (`CLAUDE.md`). Owner 2026-12-24: use Opus for the retouches.
 
-Three agents were told to commit work in progress and write a handoff before the reboot. None of their work is merged. To resume, start a fresh agent per task and point it at the two files named; each brief holds the whole task.
+## If the session dies, resume from here
 
-| Task | Worktree, branch | Brief and handoff (on that branch) | Next |
+Each agent commits as it goes. Start a fresh Opus agent per row, give it the worktree and the brief (each brief holds the whole task), and tell it to read `git log` and `git status` there first. Worktrees are under `/home/diego/Desarrollo/cpore-wt/`.
+
+| Task | Worktree, branch | Brief (on that branch) | State at 20:45 |
 |---|---|---|---|
-| Creator bug hunt (fuzz bot, invariants, fix clear bugs) | `cpore-wt/creator-solid`, `fix/creator-solid` (base 1a940657) | `docs/briefs/creator-solid.md`, `creator-solid-handoff.md` | Opus agent continues; long fuzz run; report |
-| Creator against the reference (audit and plan only, no code) | `cpore-wt/creator-ref`, `plan/creator-ref` (base 1a940657) | `docs/briefs/creator-ref.md`, `creator-ref-handoff.md`; reference sheets outside the repo in `~/Desarrollo/cpore-refs/creator-audit-2026-12-24/` | Opus agent finishes `docs/plans/creator-smooth.md` with owner questions |
-| Cinematics at 720p for the web page | `cpore-wt/cinematics`, `ui/cinematics` | `docs/briefs/cinematics-web-handoff.md`; files in `build/web/` (egg, egg loop and giant rendered; evolving not) | Render evolving; check every frame of giant and evolving; crop the baked black bars; a bounded try at the dark mark above the giant's eye and the jaw interior in the bite; then the page agent puts the clips on the site work tree; Claude checks and publishes. Owner 2026-12-24: "update the videos on the diegoatencia.dev/primigenia pls" (that is the go-ahead to publish the clips), then "just make the handoff now for everything, and turn them off" |
+| Next test version: opening rules | `alpha-candidate-5`, `integration/alpha-candidate-5` = candidate 4 (1a940657) + `fix/play-notes-1224` + `art/valley-look` | `docs/briefs/opening-rules.md`; result goes to `alpha-candidate-5-result.md` | Built: chase opening (A263.2), thief drawn at 0.726 with the egg in both tusks, first friend joins at once, start at 10:00, herd before the mound (A265.3). Final suites and bot runs under way; golden will be an interim one |
+| Creator combined | `creator-int`, `integration/creator` = `fix/creator-solid` + `ui/creator-live-drag` + `ui/creator-hand-camera` + `ui/creator-fade-reward` | `docs/briefs/creator-int.md`; `creator-int-result.md` (WIP) | Merged and fixing what the random bot finds; golden there 4015 `23e7fafb30158c3a` (weapon size stored in the body) |
+| Cinematics | `cinematics`, `ui/cinematics` | `docs/briefs/cinematics.md` rounds 5 (storyboards, approved) and 6 | Animating: opening 11.8 s, first friend 7.4 s, hints toward the pass, closing image (A266.1, three options as stills first), egg clip with the Espinodo for the web (publish nothing) |
+| Save and resume | `save-resume`, `fix/save-resume` (from candidate 5 at 4b379ce4) | `docs/briefs/save-resume.md` | Started |
+| Start screen galaxy | `start-galaxy`, `art/start-galaxy` (same base) | `docs/briefs/start-galaxy.md` | Started; three variants for the owner to pick |
+| Pause screen, name and icon, laptop speed | `shell`, `ui/alpha-shell` (same base) | `docs/briefs/alpha-shell.md` | Started |
 
-If a handoff file is missing, the agent was cut off before writing it: check `git log` and `git status` in that worktree and restart the task from its brief; if the brief is missing too, the task text is in the session transcript of 2026-12-24.
-
-Owner grilling on the creator: round 1 (Q1 to Q8) is asked and unanswered: `docs/briefs/creator-grill.md`.
-
-All agents and both local page servers (ports 8765, 8766) were stopped on 2026-12-24 on the owner's word; nothing is running. Tracker rows for 2026-12-22 to 24 are not written yet.
-
-**Focus (owner 2026-12-22): "lets center on the alpha now. lets finish it".** The alpha is private, the valley alone (A241). Nothing below is merged into main (`claude/v0.1-restore`). Main on origin is at ea75ba54; later docs commits (A258, A259, this page) are local. Agent cap: 6 Claude implementation agents; Opus may write code where the task is hard (`CLAUDE.md`). 
+**Queued, no agent yet** (launch as slots free, in this order):
+1. Combat pass on `integration/alpha-candidate-5` after the opening rules report: A265.1 (first fight teaches the dodge), A265.2 (mound as a pack fight), A265.4 (a fight after evolving where the spines are felt; no end card during a fight), A266.3 (fight camera), A266.4 (friends back after death). The opening-rules result note has a section "for the combat pass".
+2. Creator body-shape limits (A261, A263.6) on `integration/creator` after it reports: numbers and seams in `docs/briefs/creator-shape-result.md` on `test/creator-shape` (1c826c74); needs the core to keep the hatched radius so shape is looks only.
+3. Sound page for the owner's ear (A266.2): bite, herd song, giant's call.
+4. Merge into candidate 5, in this order: `integration/creator`, shape limits, `fix/save-resume`, `ui/alpha-shell`, `art/start-galaxy`, `ui/cinematics` (first remove the old jaw picture and tables there and keep candidate 5's jaws in `craneo.gd`; see `delete-git.md` below). Record the first-quest golden ONCE on the merged tree, with every scenario re-made in the same commit.
+5. In-play animation faults (below), scenery from what we own (rocks, log, stump; bones if the owner says yes: tracker D-48), then package 8, a night of automatic play (about 300 bot runs, creator bot, save/load, long sessions), the owner's run, Windows build.
 
 ## The package to play
 
-**Package 7**, Linux: `/home/diego/Desarrollo/cpore-wt/alpha-candidate-4/build/ship/package-7/primigenia-linux.zip` (sha256 `226f8681…c6e5`), branch `integration/alpha-candidate-4` at 1a940657, built from 0c712d73. Nobody has played it by hand. Packages 4, 5, 6 sit beside it.
+**Package 7**, Linux: `cpore-wt/alpha-candidate-4/build/ship/package-7/primigenia-linux.zip` (sha256 `226f8681…c6e5`), branch `integration/alpha-candidate-4` at 1a940657. The owner played it on 2026-12-24: "now the game is actually funny", then got stuck at the mound (bites landed but nothing showed it; fixed on candidate 5). Left beside it and not removed: `primigenia-linux`, its zip and `sin-ojos` (old packages, about 650 MB; the owner has not answered).
 
-It holds `rules/review-batch`, `ui/text-trial`, `ui/review-feel`, `art/alpha-faults`, `world/valley-terrain`, `quest/giant-seen`, `art/nests`, plus fixes made on the branch: licence clean-up, starter eyes, scout in sight at the hatch, herd lockout, click handling, pond trap, overlook trigger, mid-song load, valley exits, light tier without edge smoothing, eggs inside the bowl, bigger hatchling nest. Result note: `docs/briefs/alpha-candidate-4-result.md` on that branch (passes 1 to 4).
+First-quest golden on candidate 4: tick 4015 `013f320e700c9997`. Stage version 11, snapshot 27 (unchanged on candidate 5 so far). **Next free event id 44. Next decision id A267.** Decisions of this session: A262 to A266.
 
-First-quest golden on that branch: tick 4015 `013f320e700c9997`. Stage version 11, snapshot 27. **Next free event id 44. Next decision id A267.**
+## Waiting on the owner (tracker rows in brackets)
 
-Still red there (all older than the merge): camera 1, verb-target 4, ui 1, social 1, heights 2.
-
-## Not in the package
-
-- **Cinematics**: `ui/cinematics` at c1f648da (worktree `cpore-wt/cinematics`). Second rough pass of egg theft, giant, evolving; owner 2026-12-23: "these are cool now!". Next: polish, merge into the integration branch, re-stage on the new valley and for eggs inside the bowl. Both result notes say what to keep and drop: keep eb7f03cb's real eye part and the cinematics' lid, blink and gaze code; one carried egg only; the cinematic's own nest eggs go. Critic's review: `build/critic/CRITIC.md` in that worktree. Still open: Garfio's mouth wide open behind the carried egg, the giant's look against a dark cliff, screen direction flips between giant shots 2 and 3, the evolved body is a test body, each clip about 0.5 s long, sound unheard, nothing seen on a real GPU.
-- **Windows build**: not started.
-
-## Reviews of the package
-
-- Hostile review 2 (on package 4): `build/hostile-review-2/REVIEW-2.md` in the integration worktree. Its bugs A to H are fixed from package 5 on; its design points wait on the owner (below).
-- Soak test: `docs/briefs/soak-4-result.md` on `test/soak-4`. 303 runs, no crashes; it found the pond trap (fixed in package 6). Worktrees `soak-4` and `soak-5` (about 5 GB) can be removed.
-
-## Waiting on the owner
-
-1. Play package 7 on their GPU and hear the sound (nobody has heard it).
-2. Rules from the hostile review: herd before the mound; the mound as a short group fight with the pack biting; a first fight that teaches the dodge. Claude recommends the first two before a stranger plays.
-3. Length: bot about 4 min, reviewer 7 min, old target 20 to 30 min. Accept a short alpha or add content.
-4. Licence: bring the alpha into main as ONE squashed commit (the branches' history holds removed files from non-accepted scans) and never push the alpha branches; whether "derive nothing" covers measurements; two CC BY jaws to download (Ursus arctos mandible, H. amphibius mandible, Univ. of Wyoming Libraries) to replace the interim starter and Rondo jaw values.
-5. Merge approval, then the Windows build, then a private itch upload (only on the owner's go).
-6. Claude's choices to confirm (A259.7): cinematics in fixed late-afternoon light; the evolving cinematic replaces the hatch on the first evolution only; light tier without edge smoothing.
-7. Smaller: scout size at the hatch (35 px); the giant is in view about 34 m before the overlook; Zanco beak A vs B/C; friends replaced by strangers after evolving; the reward spine is tiny.
+1. Run the capture on their graphics card and pick clear, soft or rich [AL-9]: `cd ~/Desarrollo/cpore-wt/valley-look && __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only bash build/gpu_look_capture.sh`. Until then nobody has seen the daytime fix on a real card.
+2. Play package 8 when it exists [ALPHA-PLAY]; hear the sound [AL-15].
+3. Open decisions: alpha length [D-42]; licence strictness and two CC BY jaws to download [D-43]; Claude's choices in A259.7 [D-44]; cinematic for later friends [D-45]; how testers send notes [D-46]; three CC0 packs [D-47]; bones as scenery [D-48].
+4. Remove the three old packages named above. The upload to itch needs their explicit go at that moment.
 
 ## Known faults to fix next (Claude's list)
 
-In play: the starter's legs cross standing and running; the egg jumps 3 m from the bowl to the scout's mouth; the mound collapses in one frame; no swim pose (the starter vanishes under water at the deepest wading point); foot sliding never measured; something invisible holds the player 14 to 24 m from the giant; clicking home from the foot of the crags finds no path; the egg hatched after evolving is plain white; the nest is dim at dusk.
+In play: the starter's legs still overlap by up to 2.6 cm when moving; the trot may still feel frantic at speed; the egg jumps 3 m from the bowl to the thief's mouth (the chase opening may have removed this: check); the mound collapses in one frame; no swim pose; foot sliding never measured; something invisible holds the player 14 to 24 m from the giant; clicking home from the foot of the crags finds no path; the egg hatched after evolving is plain white. Creator: a horn whose base is hidden sits 5 px off the pointer; on fitted legs the ring of controls centres on the hip. Old reds on candidate 4: camera 1, verb-target 4, ui 1, social 1, heights 2; seen on the valley-look branch as well: flora-climate 1 (it fails on the base too) and a river statistic in `terrain-test` (not checked on the base).
+
+## Licence state
+
+- Deleted 2026-12-24 on the owner's word: the 30 models we may not use and every derived file outside git. Inventory, keep list with credit lines, questions and terrain candidates: `~/Desarrollo/cpore-refs/audit-2026-12-24/`.
+- Public main is clean. 26 local branches carry the old jaw picture and tables in their history (`delete-git.md` there): **never push them**; the alpha enters main as ONE squashed commit made from the candidate the owner has played and passed, then those branches are deleted (A264).
+- Missing credit: the giant in `ui/cinematics` uses Norgeot's caribou.
+
+## Disk, backups, pushes
+
+- Pushed 2026-12-24 on the owner's word: main (`claude/v0.1-restore`) and 38 clean old branches. Commits after 20:00 on main are local.
+- Backup of every branch, pushed or not: `/home/diego/Desarrollo/cpore-all-2026-12-24.bundle` (same disk).
+- 51 old worktrees removed (branches kept); 129 GB free.
 
 ## Web page
 
-Published 2026-12-23 on the owner's word: https://diegoatencia.dev/primigenia/ (site repo `alektebel.github.io`, main at cd98050; work tree `/home/diego/Desarrollo/alektebel.github.io-primigenia`). The top clip is the old egg theft: swap it when the cinematics are polished. Not checked on a real phone, Safari or Firefox.
+https://diegoatencia.dev/primigenia/ (site repo `alektebel.github.io`, main at 4c390db; work tree `/home/diego/Desarrollo/alektebel.github.io-primigenia`). The egg clip there shows a Garfio as the thief; the Espinodo version is being rendered and needs the owner's word to publish. Fetch and rebase before any push: the owner pushes other work to the same branch.
 
 ## Learned this session
 
-- Every Godot run by an agent needs isolated user data (XDG_DATA_HOME inside the worktree's `build/`); two agents leaked logs into the owner's folder before this was enforced.
-- `pkill` in any form stays forbidden; one agent used `pkill -P <its own pid>` and reported it.
-- The alpha branches must not be pushed (licence). Codex has no quota until 2026-12-26.
-- Tracker rows for this session are not written yet.
+- The owner's machine was overloaded on 2026-12-24 (load over 100, swap full, a dozen other sessions): agents run ONE Godot at a time, treat a timeout or a silent death as load before code, and give costs as counts, not timings.
+- The owner's renderer (Forward+) and the agents' (software Compatibility) disagreed on light and textures; a daytime that looks right in agent pictures proved nothing. Anything about looks needs the owner's capture.
+- `tools/feedback/notes.py` looks in the wrong place on this machine: use `--dir ~/.local/share/primigenia/feedback/notes`. Read only; never mark a note done without a fix.
+- Pages for the owner are served over http (`python3 -m http.server <port> --bind 127.0.0.1`, pid recorded); `file://` fails in their browser.
+- Before deleting anything: show the exact list, wait for the yes, push or back up first (owner 2026-12-24).
+- Every Godot run by an agent needs isolated user data; `pkill` in any form stays forbidden; Codex has no quota until 2026-12-26.
 
 ## After the alpha
 
-Queue in `docs/briefs/review-followups.md`: creature review from 27 (Odrero), wings, Babosa, pond life, hostile review items 6, 8, 9b, 10, and the rest.
+Queue in `docs/briefs/review-followups.md`: creature review from 27 (Odrero), wings, Babosa, pond life, the rest of the design's attacks, hostile review items 6, 8, 9b, 10.
