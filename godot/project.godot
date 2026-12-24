@@ -11,10 +11,15 @@ config_version=5
 [application]
 
 config/name="Primigenia"
+config/version="0.1.0-alpha"
 run/main_scene="res://game/main.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="primigenia"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.0196, 0.0314, 0.0431, 1)
+boot_splash/show_image=false
+config/icon="res://icon.png"
+config/windows_native_icon="res://icon.ico"
 
 [audio]
 
@@ -47,6 +52,10 @@ fog_amount={
 moon_k={
 "type": "float",
 "value": 0.0
+}
+skin_ambient={
+"type": "vec3",
+"value": Vector3(0.744, 0.9, 1.104)
 }
 sun_dir={
 "type": "vec3",

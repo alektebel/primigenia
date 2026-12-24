@@ -1,7 +1,7 @@
 extends SceneTree
 ## Renderer test of the start screen (software GL is fine; never asserts a frame rate):
 ##   LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a nice -n 10 timeout 900 godot --rendering-driver opengl3 --path godot --script res://game/tests/start_screen_gl_test.gd
-## 1. No text, ruler or Quit pixel overlaps a planet pixel brighter than grey 40, six epochs x four window shapes (16:9 at 1x and 1.5x, 21:9, 4:3).
+## 1. No text or Quit pixel overlaps a planet pixel brighter than grey 40, six epochs x four window shapes (16:9 at 1x and 1.5x, 21:9, 4:3).
 ## 2. Leaving frees the planet and stops its viewport; quality low renders at half size and stops updating when idle.
 ## 3. The opening draws and ends with the planet in its rest framing (debug framing reset).
 const SIZES := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1080), Vector2i(1440, 1080)]
@@ -23,7 +23,7 @@ func _grey(c: Color) -> float:
 
 func _text_rects(s) -> Array:
 	var rects: Array = []
-	for l in [s.title_label, s.tagline_label, s.name_label, s.line_label, s.genome_label, s.legacy_label, s.soon_label]:
+	for l in [s.title_label, s.name_label, s.line_label, s.genome_label, s.legacy_label, s.soon_label]:
 		if l == null or not l.visible:
 			continue
 		var f: Font = l.get_theme_font("font")
@@ -36,8 +36,6 @@ func _text_rects(s) -> Array:
 		var f2: Font = b.get_theme_font("font")
 		var fs2: int = b.get_theme_font_size("font_size")
 		rects.append(Rect2(b.global_position + Vector2(-24, 0), Vector2(f2.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x + 24, fs2 * 1.4)))
-	var rr: Rect2 = s.ruler_rect()
-	rects.append(Rect2(rr.position + Vector2(10, 0), Vector2(s.ruler.ruler_w, rr.size.y - 6)))
 	return rects
 
 func _overlap(s, img: Image) -> int:

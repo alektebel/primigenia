@@ -74,7 +74,7 @@ func _run() -> void:
 	await shot("f10-corner-line-day.jpg")
 	tn.set_choice("path", "off")
 	var ui = game.get_tree().current_scene.stage_ui.ui
-	ui.set_paused(true)
+	ui.open_full_menu()
 	await settle(30)
 	ui.show_questions()
 	await settle(10)

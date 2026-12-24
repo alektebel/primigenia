@@ -34,6 +34,7 @@ var _sung_k := 0
 var _players := {}                # entity id -> AudioStreamPlayer3D at its mouth
 var _last_phrase := -1
 var with_visuals := true
+var on_key := Callable()          # stage_ui: Tab named this creature (id), or nobody is near (-1)
 var _bond_close := false         # the pending close is the bond's: say what U does once the screen is gone
 var _leave_at := -1               # msec: the duel ends a moment after a walk-off or a scare (the last Miss and the message stay readable)
 
@@ -66,9 +67,14 @@ func _distance(id: int) -> float:
 	var e: Dictionary = stage.cur.entities[id]
 	return Vector2(float(e.x) - float(p.x), float(e.z) - float(p.z)).length()
 
+## The duel is closing by itself (a bond, a walk-off, a scare): its last message is on the screen.
+func ending() -> bool:
+	return _leave_at >= 0
+
 ## The creature a Tab or B would sing to: the locked or selected one if it sings, else the nearest calm singer inside the engage range.
 func candidate(prefer: int) -> int:
-	if prefer > 0 and has_song(prefer) and _distance(prefer) <= ENGAGE_M + 6.0 and not bool(stage.cur.entities[prefer].get("hostile", false)):
+	if prefer > 0 and has_song(prefer) and _distance(prefer) <= ENGAGE_M + 6.0 and not bool(stage.cur.entities[prefer].get("hostile", false)) \
+			and not bool(stage.cur.entities[prefer].get("bonded", false)):
 		return prefer
 	var best := -1
 	var bd := 1e9
@@ -108,7 +114,7 @@ func begin(id: int) -> bool:
 	highway.bonded = false
 	highway.song = {}
 	highway.active = true
-	stage.queue_order({"verb": V_NOTE, "move": -1, "dir": 1})
+	stage.queue_order({"verb": V_NOTE, "move": -1, "dir": 1, "target": id})      # the target: C sings to this one, not to the nearest
 	_sung_phrase = -1
 	changed.emit(true)
 	return true
@@ -145,7 +151,11 @@ func handle_key(e: InputEventKey, locked: int, selected: int) -> bool:
 				return true
 		return false
 	if code == KEY_TAB:
-		var id := candidate(locked if locked > 0 else selected)
+		var pick := locked if locked > 0 else selected
+		var id := candidate(pick)
+		if on_key.is_valid() and (pick <= 0 or has_song(pick)):
+			on_key.call(pick if pick > 0 else id)     # the stage walks up to it, or says why not (stage_ui.start_social)
+			return true
 		if id > 0:
 			return begin(id)
 	return false

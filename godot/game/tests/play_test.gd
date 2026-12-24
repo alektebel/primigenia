@@ -377,7 +377,7 @@ func _stage() -> void:
 	Scenario.save_dir = "user://play-test/saves"
 	_clean(Scenario.save_dir)
 	var gui = island.stage_ui.ui
-	gui.set_paused(true)
+	gui.open_full_menu()
 	check(not gui.menu.item_enabled("load") and gui.menu.open, "Load is unavailable while the slot is empty")
 	var hash_saved: String = game.stage.world.hash()
 	var tick_saved: int = game.stage.cur.tick
@@ -388,7 +388,7 @@ func _stage() -> void:
 	await sim_ticks(40)
 	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "sprint": false}
 	check(game.stage.world.hash() != hash_saved, "the world moved on after saving")
-	gui.set_paused(true)
+	gui.open_full_menu()
 	check(gui.menu.item_enabled("load"), "Load is available once the slot exists")
 	gui.menu.activate("load")
 	check(game.stage.world.hash() == hash_saved and game.stage.cur.tick == tick_saved, "Load game restores the saved state (tick %d)" % game.stage.cur.tick)

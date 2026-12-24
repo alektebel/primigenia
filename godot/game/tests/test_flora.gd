@@ -102,16 +102,17 @@ func run(t) -> void:
 		has_scrape = has_scrape or uv.x == -4
 	t.check(has_down and has_scrape, "nest down and scraped-earth hollow")
 	t.eq(nest_mesh.get_surface_count(), 1, "nest weave shares a single surface")
-	var nest_tris: int = nest_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() / 3
+	# nests: this used to divide the vertex count of an indexed mesh by 3 and call it triangles (9.4k; the mesh really had 17k). Now it counts triangles.
+	var nest_tris: int = nest_mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size() / 3
 	print("  nest triangles: ", nest_tris)
-	t.check(nest_tris > 7000 and nest_tris < 12000, "nest triangle budget similar to pass 3 (9.4k)")
+	t.check(nest_tris > 5000 and nest_tris < 13000, "nest triangle budget: under the 17k it had, on any tier")
 	var nest_a: PackedVector3Array = nest_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	props.get_node("Nest").free()
 	props.build_nest(d, setup.nest, 1)
 	t.check(props.get_node("Nest").mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] == nest_a, "nest is deterministic")
-	# the nest follows the player's body: a hatchling's nest is smaller, the Merodeador's is the full one
+	# the nest follows the player's body from 192 cm up; under that it keeps 0.8 of the full one (it was 0.41 for the hatchling: a brown patch from the game camera, owner 2026-12-23)
 	var kh: float = props.nest_scale_for(50.0)
-	t.check(is_equal_approx(props.nest_scale_for(300.0), 1.0) and kh > 0.39 and kh < 0.45 and props.nest_scale_for(900.0) == 1.0 and props.nest_scale_for(0.0) == 1.0, "nest scale: 1.0 for the Merodeador (300 cm), %.2f for the hatchling (50 cm), never above 1" % kh)
+	t.check(is_equal_approx(props.nest_scale_for(300.0), 1.0) and is_equal_approx(kh, 0.8) and props.nest_scale_for(240.0) > 0.88 and props.nest_scale_for(240.0) < 0.9 and props.nest_scale_for(900.0) == 1.0 and props.nest_scale_for(0.0) == 1.0, "nest scale: 1.0 for the Merodeador (300 cm), %.2f for the hatchling (50 cm), never above 1" % kh)
 	var extent := func(m: ArrayMesh) -> float:
 		var far := 0.0
 		for v in m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:

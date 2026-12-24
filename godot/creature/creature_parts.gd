@@ -13,6 +13,8 @@ extends RefCounted
 
 const Exemplars := preload("res://creature/exemplars.gd")
 const ZancaLeg := preload("res://creature/zanca_leg.gd")
+const KnuckleHand := preload("res://creature/knuckle_hand.gd")
+const LureStalk := preload("res://creature/lure_stalk.gd")
 const DEFAULT_ASSET_DIR := "res://creature/assets/"
 const WingData := preload("res://creature/creature_wing.gd")
 const X0 := Vector3(1, 0, 0)
@@ -316,6 +318,9 @@ static func finalize(root: Node) -> void:
 ## context: {head, body, height, mouthHeight}.
 ## Instances of the part type being made on this creature (set by the creature before `make`): see Creature._crowd.
 var crowd := 1
+## False for a mouth that is not the one welded into the head tip (a second mouth, or one moved along the body): the v3 mouth is skin of the head and
+## would come out empty there, so it gets the ordinary mouth (set by the creature before `make`).
+var welded := true
 
 
 func make(p: Dictionary, off: Vector3, r := .6, context := {}) -> Node3D:
@@ -327,6 +332,8 @@ func make(p: Dictionary, off: Vector3, r := .6, context := {}) -> Node3D:
 		return preload("res://creature/jaw_nipper.gd").new(self).build(p, r)
 	if type in ["ojo", "eye_stalk", "tallo"] and CreatureJoints.level > 0:
 		return preload("res://creature/eye_looks.gd").build(Exemplars.new(self), p, r, context)
+	if p.has("_stalk"):
+		return LureStalk.build(self, str(p["_stalk"][0]), off, p["_stalk"][1])
 	if m.get("glb", false):
 		return _make_glb(type, p, off)
 	if m.get("responsive", false):
@@ -452,8 +459,13 @@ func _make_classic(type: String, p: Dictionary, o: Vector3, mount_r := .6) -> No
 	match type:
 		"fauces", "romo", "pico":
 			if type == "romo" and CreatureJoints.level > 0:
+				if welded and preload("res://creature/craneo.gd").takes_romo(mats.bio):
+					return preload("res://creature/craneo.gd").new(self).mouth(p, mount_r)
 				return preload("res://creature/romo.gd").new(self).build(p, mount_r)
-			if type == "fauces" and CreatureJoints.level > 0 and Exemplars.NEW_MOUTH:
+			var v3 = preload("res://creature/craneo.gd")
+			if type == "fauces" and CreatureJoints.level > 0 and v3.new_mouth(mats.bio) and (welded or not v3.applies(mats.bio)):
+				if v3.applies(mats.bio):
+					return v3.new(self).mouth(p, mount_r)
 				return preload("res://creature/fauces.gd").new(self).mouth(p, mount_r)
 			return _mouth(type, p, o, mount_r)
 		"ojo":
@@ -960,11 +972,14 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 		var plain := torso_r > 0.0 and root_clash(root_gap)
 		haunch = haunch and not plain
 		var runner := type == "zanca" and not ZancaLeg.legacy
-		var ug := _upper_limb(w, a, rj, inward, thigh, haunch, runner)
-		var lg := _lower_limb(w, b, rj) if not runner else null
+		var walker := type == "pata"
+		var ug: CreatureGeo = null if walker else _upper_limb(w, a, rj, inward, thigh, haunch, runner)
+		var lg := _lower_limb(w, b, rj) if not (runner or walker) else null
 		var grip := type in ["pata", "leg_sprinter", "zanca"]   # resampled thigh, light knee balls
 		var low := grip and Exemplars.low_detail()
-		if grip:
+		if walker:   # LEG-1: its own muscle profile, already at the drawn resolution
+			ug = _walker_upper(w, a, rj, inward, haunch, bool(p.get("front", false)), 7 if low else 14, stoutness(w, b))
+		elif grip:
 			ug = Exemplars.resample(ug, 7 if low else 11, 7 if low else 14)
 			if lg != null:
 				lg = Exemplars.resample(lg, 4 if low else 7, 7 if low else 14)
@@ -973,13 +988,18 @@ func make_leg(type: String, p: Dictionary, o: Vector3, a: float, b: float, inwar
 			blend_root_shade(ug, a, w, hip_dd if haunch else lerpf(hip_dd, .15, .5), 1.5 if haunch else 1.0)
 		_mesh(ug, "skin", up)
 		hip_r = float(ug.get_meta("hip_r"))
-		if lg != null:
+		if walker:
+			_walker_shin(lo, p, w, a, b, rj, o, low)
+		elif lg != null:
 			_mesh(lg.skinify(o, .05), "skin", lo)
-		var rs := rj * KNEE_OVER
-		_mesh(CreatureGeo.sphere(1.0, 8 if low else (12 if grip else 20), 4 if low else (6 if grip else 12)).scale(rs, rs, rs).skinify(o, .1), "skin", lo)
-		_mesh(CreatureGeo.sphere(1.0, 6 if low else (8 if grip else 12), 4 if low else (5 if grip else 8)).scale(rs * .4, rs * .36, rs * .3).translate(0, rs * .06, rs * .78).skinify(o, .1), "skin", lo)
+		var rs := rj * (walker_knee(stoutness(w, b)) * 1.02 if walker else KNEE_OVER)
+		_mesh(CreatureGeo.sphere(1.0, 8 if low else (10 if walker else (12 if grip else 20)), 4 if low else (4 if walker else (6 if grip else 12))).scale(rs, rs, rs).skinify(o, .1), "skin", lo)
+		if not walker:
+			_mesh(CreatureGeo.sphere(1.0, 6 if low else (8 if grip else 12), 4 if low else (5 if grip else 8)).scale(rs * .4, rs * .36, rs * .3).translate(0, rs * .06, rs * .78).skinify(o, .1), "skin", lo)
 		ankle_r = ankle_ball_radius(w, mode)
-	if type == "pata" and CreatureJoints.level > 0:
+	if type == "pata" and CreatureJoints.level > 0 and p.has("_hand"):
+		KnuckleHand.build(self, ft, w, o, int(p["_hand"]))
+	elif type == "pata" and CreatureJoints.level > 0:
 		var form := int(mats.bio.get("seed", 0)) % 3
 		Exemplars.new(self).grip(ft, w, o, 3, [.52, .68, .39][form], [1.6, 1.38, 1.85][form])
 	elif type == "zanca" and CreatureJoints.level > 0 and not ZancaLeg.legacy:
@@ -1049,6 +1069,124 @@ static func shank_end_scale(mode: float) -> float:
 ## Ankle ball: 5 % over the shank end (0.6 w after the shader), never below 0.3 w so the foot still has a joint to turn on.
 static func ankle_ball_radius(w: float, mode: float) -> float:
 	return maxf(w * .6 * shank_end_scale(mode) * 1.05, w * .3)
+
+
+# LEG-1: the standard leg's muscle profiles, starting values checked by eval_legs (taper, heel share) and by eye. Both meshes end on the
+# same knee ring (WALKER_KNEE x the knee end radius), so the joint is one surface with a small bony knob, not a ball on a tube.
+const WALKER_KNEE := 0.98   ## the fit rule: thigh at most CreatureFit.HIP_BULGE_MAX (1.6) x the ring just above the knee
+## Thigh (hind) / upper arm (fore) rows: [u along the bone, half width, half depth, forward offset], all in knee end radii.
+const WALKER_THIGH := [[0.0, 1.05, 1.22, 0.0], [.1, 1.34, 1.46, 0.0], [.24, 1.38, 1.49, .04], [.4, 1.27, 1.42, .06], [.56, .97, 1.12, .04],
+	[.72, .9, .98, 0.0], [.86, .84, .9, 0.0], [.94, .94, .99, .02], [1.0, WALKER_KNEE, WALKER_KNEE, 0.0]]
+const WALKER_ARM := [[0.0, 1.0, 1.15, 0.0], [.1, 1.3, 1.42, -.06], [.24, 1.36, 1.44, -.1], [.4, 1.22, 1.32, -.1], [.56, .9, 1.02, -.08],
+	[.72, .88, .96, -.03], [.86, .84, .88, 0.0], [.94, .94, .99, -.03], [1.0, WALKER_KNEE, WALKER_KNEE, 0.0]]
+
+
+## A short thick leg cannot carry that profile: knee, hock and cannon pile up as rings of knobs (seen on Rondo and Espinodo). From
+## w / shin length STOUT_LO the same rows blend towards a smooth column, fully at STOUT_HI (starter .15, Garfio .25, Rondo .46).
+const STOUT_LO := 0.26
+const STOUT_HI := 0.42
+const STOUT_THIGH := [[0.0, 1.05, 1.18, 0.0], [.1, 1.2, 1.32, 0.0], [.24, 1.24, 1.38, 0.0], [.4, 1.2, 1.32, 0.0], [.56, 1.12, 1.2, 0.0],
+	[.72, 1.04, 1.08, 0.0], [.86, .99, 1.02, 0.0], [.94, .98, 1.0, 0.0], [1.0, .97, .97, 0.0]]
+
+
+## Radius of the shared knee ring, in knee end radii.
+static func walker_knee(stout: float) -> float:
+	return lerpf(WALKER_KNEE, .97, stout)
+
+
+static func stoutness(w: float, b: float) -> float:
+	return smoothstep(STOUT_LO, STOUT_HI, w / maxf(b, 1e-4))
+
+
+static func _walker_upper(w: float, a: float, rj: float, inward: Vector3, ball_top: bool, front: bool, sides: int, stout: float) -> CreatureGeo:
+	var rows: Array = []
+	for i in WALKER_THIGH.size():
+		var thin: Array = (WALKER_ARM if front else WALKER_THIGH)[i]
+		var row := []
+		for k in 4:
+			row.append(lerpf(thin[k], STOUT_THIGH[i][k], stout))
+		rows.append(row)
+	var pts := []
+	var rad := []
+	var depth := []   # depth over width of each ring
+	var dir := Vector3.UP
+	var r0 := rj * 1.0
+	var e0 := w * .9
+	if inward.length_squared() > .01:
+		dir = inward.normalized()
+		e0 = r0 * .95
+	var low := sides < 10
+	if low:
+		rows = [rows[0], rows[2], rows[4], rows[6], rows[8]]
+	var cap_n := 0 if ball_top else (2 if low else 4)
+	for j in cap_n:
+		var ph := 1.36 * float(cap_n - j) / float(cap_n)
+		pts.append(dir * (e0 + r0 * sin(ph)))
+		rad.append(r0 * cos(ph))
+		depth.append(1.0)
+	for row in rows:
+		pts.append(Vector3(0, -a * row[0], rj * row[3]))
+		rad.append(rj * row[1])
+		depth.append(float(row[2]) / float(row[1]))
+	if ball_top:
+		# The thigh turns inside the body-fixed haunch ridge (haunch_ridge), which takes this first ring's radius.
+		var rb: float = rad[0]
+		cap_n = 2 if low else 3
+		for j in cap_n:
+			var ph := 1.3 * float(j + 1) / float(cap_n)
+			pts.push_front(Vector3(0, rb * sin(ph) * .7, 0))
+			rad.push_front(rb * cos(ph))
+			depth.push_front(depth[j])
+	var g := CreatureGeo.alloc_tube(pts.size(), sides)
+	g.fill_tube(pts, rad, sides, X0, false)
+	for i in pts.size():
+		var c: Vector3 = pts[i]
+		for j in sides:
+			var v: Vector3 = g.pos[i * sides + j] - c
+			g.pos[i * sides + j] = c + Vector3(v.x, v.y, v.z * depth[i])
+	g.compute_vertex_normals()
+	g.set_meta("hip_r", rad[cap_n])
+	return g
+
+
+# Parallel rings keep even a short, thick shin from folding over. The hock (wrist on a fore leg) is part of the silhouette.
+func _walker_shin(lo: Node3D, p: Dictionary, w: float, a: float, b: float, rj: float, off: Vector3, low: bool) -> void:
+	var front := bool(p.get("front", false))
+	# On squat legs the ankle itself is already high relative to the hip.
+	var h := maxf(ZancaLeg.hock_u(w, a, b), lerpf(.52, .68, smoothstep(.45, .9, w / b)))
+	var stout := stoutness(w, b)
+	var setback := minf(w * (.2 if front else .6), b * (.08 if front else .17)) * (1.0 - .7 * stout)
+	var k := rj * walker_knee(stout)
+	var calf := .9 if front else 1.08
+	var sides := 7 if low else 14
+	# Fraction along the bone, half width, half depth and rearward offset.
+	var rows := [
+		[0.0, k, k, 0.0],
+		[h * .14, rj * .94 * calf, rj * 1.04 * calf, setback * .12],
+		[h * .34, rj * .84 * calf, rj * 1.02 * calf, setback * .34],
+		[h * .62, (.62 if front else .56) * w, (.7 if front else .64) * w, setback * .66],
+		[h * .86, .47 * w, .53 * w, setback * .92],
+		[h, .51 * w, (.56 if front else .6) * w, setback],
+		[h + .18 * (1.0 - h), .39 * w, .44 * w, setback * .8],
+		[h + .62 * (1.0 - h), .322 * w, .362 * w, setback * .34],
+		[1.0, .5 * w, .55 * w, 0.0],
+	]
+	# The stout column, same u: calf, then a gentle narrowing to the wrist. Half width and depth in w.
+	var column := [[.8, .8], [.79, .84], [.77, .82], [.66, .7], [.6, .64], [.6, .64], [.58, .62], [.57, .61], [.62, .66]]
+	for i in rows.size():
+		rows[i][1] = lerpf(rows[i][1], column[i][0] * w if i > 0 else k, stout)
+		rows[i][2] = lerpf(rows[i][2], column[i][1] * w if i > 0 else k, stout)
+	if low:
+		rows = [rows[0], rows[2], rows[5], rows[7], rows[8]]
+	var g := CreatureGeo.alloc_tube(rows.size(), sides)
+	for i in rows.size():
+		var r: Array = rows[i]
+		for j in sides:
+			var angle := TAU * j / sides
+			g.pos[i * sides + j] = Vector3(sin(angle) * r[1], -b * r[0], cos(angle) * r[2] - r[3])
+	g.compute_vertex_normals()
+	var shin := _mesh(g.skinify(off, .05), "skin", lo)
+	shin.set_meta("heel_local", Vector3(0, -b * h, -setback))
 
 
 ## Lower limb as one lathe along -Y (rounded levels only): starts at the knee at `rj`, the calf bulges a little behind (-Z, the knee

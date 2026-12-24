@@ -27,8 +27,8 @@ func _run() -> void:
 		probe.set_field(entry)
 		probe.reset({"terrain": 2})
 		var nest: Vector2 = setup_script.find_nest(data)
-		var grazer = setup_script.find_nest_site(data, nest, [], probe)
-		var raider = setup_script.find_nest_site(data, nest, [grazer], probe) if grazer != null else null
+		var grazer = setup_script.loop_site(data, nest, "Grazer hollow", [], probe)
+		var raider = setup_script.loop_site(data, nest, "Raider hollow", [grazer], probe) if grazer != null else null
 		print("first_loop sites island=%s seed=%d nest=%s grazer=%s raider=%s ms=%d (Star report only, FL5)" % [island, seed_n, nest, grazer, raider, result.ms])
 		if seed_n == 1 or island == "greybox":
 			_map(data, nest, grazer, raider, island, seed_n)

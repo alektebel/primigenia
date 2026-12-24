@@ -5,6 +5,7 @@ render_mode ambient_light_disabled, specular_disabled, blend_mix, depth_draw_opa
 #include "res://game/shaders/look.gdshaderinc"
 #include "res://game/shaders/terrain_maps.gdshaderinc"
 #include "res://game/shaders/world_light.gdshaderinc"
+#include "res://game/shaders/pond_edge.gdshaderinc"
 
 varying vec3 wp;
 varying float shore;   // lake quads: 1 inside, 0 on the outer corners of the dilation ring (sea: 1)
@@ -18,7 +19,11 @@ void fragment() {
 	vec2 q = wp.xz;
 	bool inside = abs(q.x) < MAP_HALF && abs(q.y) < MAP_HALF;
 	float depth = inside ? wp.y - ground_tri(q) : 60.0;
-	vec3 c = mix(vec3(0.36, 0.8, 0.76), vec3(0.07, 0.32, 0.56), smoothstep(0.0, 7.0, depth));
+	// Lakes (every surface above the sea, alpha-art A4): a wandering edge, water that starts clear and takes a pond's green-brown within half a metre,
+	// no milky ring and no white rim. The sea keeps its own colours.
+	bool lake = inside && wp.y > 0.5;
+	vec3 c = lake ? mix(vec3(0.050, 0.095, 0.070), vec3(0.014, 0.050, 0.068), smoothstep(0.1, 4.0, depth))
+			: mix(vec3(0.36, 0.8, 0.76), vec3(0.07, 0.32, 0.56), smoothstep(0.0, 7.0, depth));
 	vec3 V = normalize(CAMERA_POSITION_WORLD - wp);
 	float t = TIME;
 	vec3 n = normalize(vec3(sin(q.x * 0.6 + t * 1.3) * 0.07 + sin(q.y * 1.7 - t) * 0.04, 1.0,
@@ -30,9 +35,12 @@ void fragment() {
 	c += vec3(1.0, 0.95, 0.8) * pow(max(dot(n, normalize(V + sun_dir)), 0.0), 160.0) * 0.45 * sun_vis;
 #endif
 	float foam = 1.0 - smoothstep(0.0, 0.22, depth + sin(t * 1.4 + q.x * 0.8 + q.y * 0.6) * 0.06);
-	c = mix(c, vec3(1.0), foam * 0.6);
+	c = mix(c, vec3(1.0), lake ? 0.0 : foam * 0.6);
 	c = min(c, vec3(0.9));   // HDR clamp: no clipped white at the spring
 	float alpha = max(mix(0.6, 0.96, smoothstep(0.0, 3.0, depth)), foam);
+	if (lake) {
+		alpha = edge_cover(q, wp.y, depth) * mix(0.78, 0.96, smoothstep(0.1, 1.6, depth));
+	}
 	if (distance(wp, CAMERA_POSITION_WORLD) > 600.0) {
 		alpha = 1.0;
 	}
@@ -41,14 +49,15 @@ void fragment() {
 	}
 	// The foam line fades out into the shore instead of ending in the straight edge of a lake quad: with the old -0.3 m
 	// margin a flat quad over a gently sloping bank showed as a pale slab with square edges (INTEGRATION-QA bug 5).
-	alpha *= smoothstep(-0.06, 0.04, depth) * smoothstep(0.0, 0.6, shore);
+	alpha *= smoothstep(-0.06, 0.04, depth) * (lake ? edge_shore(q, shore) : smoothstep(0.0, 0.6, shore));
 	// Far sea fades into the sky's horizon colour: the plane is cut at the camera far plane (12 km) and the
 	// sky below the horizon is that colour, so no hard line shows in the far view.
 	vec3 ray = wp - CAMERA_POSITION_WORLD;
 	float far_t = smoothstep(5000.0, 11500.0, length(ray));
 #ifdef LIT_TIER
 	// Engine-lit: linear colour, the environment's depth fog does the haze; the far sea still fades into the horizon colour.
-	ALBEDO = godot_albedo(mix(c, srgb_decode(horizon_color(normalize(ray))), far_t));
+	ALBEDO = lit_albedo(mix(c, srgb_decode(horizon_color(normalize(ray))), far_t));
+	EMISSION = lit_fill(mix(c, srgb_decode(horizon_color(normalize(ray))), far_t));
 	ROUGHNESS = mix(0.06, 0.4, far_t);
 	SPECULAR = 0.6;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);

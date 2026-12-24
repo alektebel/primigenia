@@ -102,6 +102,19 @@ func trigger(id: String, args := {}) -> bool:
 	_pending.append([id, args])
 	return true
 
+const BITE_AT_TAU := 1.8       # the bite clip from late in its wind-up: 1.2 ticks (0.12 s) to the contact at w = 3
+var _bite_point = null         # a world point the bite goes for instead of the target (a mound has no body)
+
+## The player's own bite on something that is not a creature (the raider mound): the ordinary bite clip aimed at `at`. Visual only.
+func bite_at(at: Vector3) -> void:
+	if not actions.has("bite"):
+		return
+	var i := _start(actions.bite, "cosmetic")
+	if i.is_empty():
+		return
+	i.tau = BITE_AT_TAU
+	_bite_point = at
+
 ## Impulse reactions (2.2): dir = unit vector from the attacker to this creature in its body frame (x left, z forward).
 func react(kind: String, dir: Vector3, amount: float, move := -1, knock := 1.0) -> void:
 	var m := clampf(amount / 20.0, 0.3, 1.5) * knock
@@ -788,6 +801,10 @@ func _goal_point(kind: String, pose: Dictionary) -> Variant:
 	var theight: float = tgt.get("height", 1.0)
 	match kind:
 		"target_surface":
+			if _bite_point != null:
+				if inst.any(func(i): return i.id == "bite" and i.kind == "cosmetic"):
+					return _bite_point
+				_bite_point = null
 			if not has_t:
 				return pos + fwd * 4.0 + Vector3.UP * map.height
 			var from: Vector3 = _mouth_world if _mouth_world != Vector3.ZERO else pos + Vector3.UP * map.height
@@ -886,6 +903,10 @@ func apply(pose: Dictionary, dt: float) -> void:
 	var parts := {"jaw": clampf(out["jaw.open"] * jaw_scale, -0.3, 1.3 * maxf(1.0, jaw_scale)), "tremble": out["jaw.tremble"], "lids": out["lids"], "sacs": out["sacs"],
 		"display": out["display"], "arms": out["arms"], "inflate": clampf(out["body.inflate"], -0.1, 0.1), "time": time, "still": clampf(out["still"], 0.0, 1.0)}
 	parts["alert"] = maxf(weight_of("observe"), weight_of("listen")) * (1.0 - weight_of("hit"))
+	parts["strike"] = 0.0      # weight of a strike, not of a stance (loco_rig_adapter.gd: an upright neck strikes about its own joints)
+	for i in inst:
+		if i.act["class"] == "combat":
+			parts["strike"] = clampf(maxf(parts["strike"], _weight(i)), 0.0, 1.0)
 	last_act = {"bone_dy": solved.bone_dy, "bone_dp": solved.bone_dp, "bone_dr": solved.bone_dr, "parts": parts, "com": map.com}
 	pose["act"] = last_act
 	_fire_events()

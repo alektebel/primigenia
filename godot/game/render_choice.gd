@@ -9,7 +9,7 @@ extends RefCounted
 ##      process that is already the relaunched child (`--cpore-relaunched`, which also stops any loop);
 ##   2. override: env CPORE_RENDERER = compat | forward_plus, else the setting `renderer` in user://settings.cfg
 ##      ([game] renderer = auto | forward_plus | compatibility);
-##   3. auto: relaunch when the video adapter of the running (GL) context looks like a discrete GPU: adapter type
+##   3. auto: relaunch (only when game/quality.gd also gives it the high tier) when the video adapter of the running (GL) context looks like a discrete GPU: adapter type
 ##      DISCRETE_GPU, or a name with NVIDIA / GeForce / RTX / GTX / Radeon RX / Radeon PRO / Arc; software rasterisers
 ##      (llvmpipe, SwiftShader) and integrated parts stay on Compatibility.
 ## No crash where Vulkan is absent: the child asks for Vulkan, Godot's own fallback (rendering/rendering_device/
@@ -18,6 +18,7 @@ extends RefCounted
 ## Not verified on a GPU here (no Vulkan in the build environment); make godot-play-hq is the manual route.
 
 const TestIsolation := preload("res://devtools/test_isolation.gd")
+const Quality := preload("res://game/quality.gd")      # which cards are strong enough
 static var SETTINGS_PATH := TestIsolation.user("settings.cfg")
 const SOFTWARE := ["llvmpipe", "softpipe", "swiftshader", "software", "microsoft basic"]
 const DISCRETE := ["nvidia", "geforce", "rtx", "gtx", "radeon rx", "radeon pro", "radeon vii", "arc(tm)", "intel(r) arc", "arc a", "arc b"]
@@ -50,6 +51,10 @@ static func looks_discrete(adapter_name: String, adapter_type: int) -> bool:
 	return false
 
 
+static func strong_enough(adapter: String) -> bool:
+	return Quality.auto_tier(adapter) == 3 and Quality.resolve(str(Quality._game().settings.get("quality", "auto")) if Quality._game() != null else "auto", adapter) == 3
+
+
 static func blocked() -> bool:
 	if DisplayServer.get_name() == "headless" or Engine.is_editor_hint():
 		return true
@@ -72,6 +77,8 @@ static func decide(adapter_name := "", adapter_type := -1) -> Dictionary:
 		return {"relaunch": true, "reason": "setting: forward_plus"}
 	var an := adapter_name if adapter_name != "" else RenderingServer.get_video_adapter_name()
 	var at := adapter_type if adapter_type >= 0 else int(RenderingServer.get_video_adapter_type())
+	if looks_discrete(an, at) and not strong_enough(an):      # A266.6: Forward+ on a small or old card is slower than Compatibility and looks no better
+		return {"relaunch": false, "reason": "auto: not strong enough for Forward+ (%s)" % an}
 	if looks_discrete(an, at):
 		return {"relaunch": true, "reason": "auto: discrete GPU (%s)" % an}
 	return {"relaunch": false, "reason": "auto: no discrete GPU (%s)" % an}
@@ -85,4 +92,7 @@ static func maybe_relaunch() -> bool:
 		return false
 	var args := PackedStringArray(OS.get_cmdline_args())
 	args.append_array(["--rendering-method", "forward_plus", "--rendering-driver", "vulkan", "--cpore-relaunched"])
+	if not OS.get_cmdline_user_args().is_empty():      # they are not in get_cmdline_args(): --bench and the rest got lost here
+		args.append("--")
+		args.append_array(OS.get_cmdline_user_args())
 	return OS.create_process(OS.get_executable_path(), args) > 0

@@ -9,11 +9,14 @@ func run(t) -> void:
 	t.eq(Chunks.resolve_tier("low", "NVIDIA GeForce RTX 4090"), 1, "quality low is tier 1")
 	t.eq(Chunks.resolve_tier("medium", "NVIDIA GeForce RTX 4090"), 2, "quality medium is tier 2")
 	t.eq(Chunks.resolve_tier("high", "llvmpipe (LLVM 23.1.4, 256 bits)"), 3, "quality high is tier 3")
-	for a in ["AMD Radeon(TM) 860M Graphics", "AMD Radeon 780M", "AMD Radeon Graphics (radeonsi, gfx1150, LLVM 23.1.4, DRM 3.64)", "Intel(R) UHD Graphics 630", "Intel(R) Arc(TM) Graphics", "Intel Iris Xe Graphics", "llvmpipe (LLVM 23.1.4, 256 bits)", "SwiftShader"]:
-		t.eq(Chunks.resolve_tier("auto", a), 2, "auto on integrated or software GPU '%s' is medium" % a)
+	for a in ["AMD Radeon(TM) 860M Graphics", "Intel(R) UHD Graphics 630", "Intel(R) Arc(TM) Graphics"]:      # A266.6; the whole table is in quality_test.gd
+		t.eq(Chunks.resolve_tier("auto", a), 1, "auto on integrated GPU '%s' is light" % a)
+	for a in ["llvmpipe (LLVM 23.1.4, 256 bits)", "SwiftShader"]:
+		t.eq(Chunks.resolve_tier("auto", a), 2, "auto on software GL '%s' in a tool is medium" % a)
 	for a in ["NVIDIA GeForce RTX 4070 Laptop GPU", "AMD Radeon RX 7900 XTX (radeonsi, navi31)", "AMD Radeon RX 7600M XT", "Apple M2"]:
 		t.eq(Chunks.resolve_tier("auto", a), 3, "auto on discrete GPU '%s' is high" % a)
 	t.eq(Chunks.resolve_tier("bogus", "NVIDIA GeForce RTX 4090"), 3, "an unknown setting behaves as auto")
+	t.eq([Chunks.tier_msaa(1), Chunks.tier_msaa(2), Chunks.tier_msaa(3)], [Viewport.MSAA_DISABLED, Viewport.MSAA_4X, Viewport.MSAA_4X], "only the light tier draws without multisampling")
 	for n in ["low", "medium", "high"]:
 		var sh: Shader = load("res://game/shaders/terrain_%s.gdshader" % n)
 		t.check(sh != null and sh.code.contains("#define ROCK_TIER") and sh.code.contains("terrain_body.gdshaderinc"), "terrain_%s.gdshader is a tier variant of the body" % n)

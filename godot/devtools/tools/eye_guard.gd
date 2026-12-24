@@ -42,8 +42,6 @@ func _run() -> void:
 		root.get_node("Game").settings.quality = tier
 		for id in IDS:
 			var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/%s.json" % id))
-			if id == "starters/e_first":   # ships without eyes: the review pair, as in eye_review.gd
-				doc.parts.append({"type": "ojo", "t": .90, "ang": 1.0, "size": .3})
 			var c := Creature.new()
 			root.add_child(c)
 			assert(c.load_genome(doc).ok)

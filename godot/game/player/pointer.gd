@@ -52,8 +52,35 @@ static func pick_entity(origin: Vector3, dir: Vector3, entities: Array, ground: 
 		var t := tca - sqrt(maxf(r * r - d2, 0.0))
 		if t < best_t and t < ground_t + r:
 			best_t = t
-			best = {"id": e.id, "pos": Vector3(e.x, ground.call(e.x, e.z), e.z)}
+			best = {"id": e.id, "pos": Vector3(e.x, ground.call(e.x, e.z), e.z), "t": t}
 	return best
+
+## A thing that stands in the world (the reed, the egg, the mound) as an upright cylinder: how far along the ray it is hit, or INF.
+static func hit_solid(origin: Vector3, dir: Vector3, foot: Vector3, radius: float, height: float) -> float:
+	var t0 := 0.0
+	var t1 := INF
+	var o := Vector2(origin.x - foot.x, origin.z - foot.z)
+	var d := Vector2(dir.x, dir.z)
+	var a := d.length_squared()
+	if a < 1e-9:
+		if o.length() > radius:
+			return INF
+	else:
+		var b := o.dot(d)
+		var disc := b * b - a * (o.length_squared() - radius * radius)
+		if disc < 0.0:
+			return INF
+		t0 = maxf(t0, (-b - sqrt(disc)) / a)
+		t1 = minf(t1, (-b + sqrt(disc)) / a)
+	if absf(dir.y) < 1e-9:
+		if origin.y < foot.y or origin.y > foot.y + height:
+			return INF
+	else:
+		var ya := (foot.y - origin.y) / dir.y
+		var yb := (foot.y + height - origin.y) / dir.y
+		t0 = maxf(t0, minf(ya, yb))
+		t1 = minf(t1, maxf(ya, yb))
+	return t0 if t0 <= t1 else INF
 
 # Verb-first lock-on (docs/briefs/verb-target.md): the creature whose body is nearest the mouse in SCREEN space, with a generous
 # radius so a moving creature is easy to lock. cands: Array of {id, feet: Vector3, height: float}; project: Callable(Vector3) ->

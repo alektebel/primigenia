@@ -249,7 +249,7 @@ func run(t) -> void:
 
 	# --- the defeat line, both languages
 	var row: Array = Strings.TABLE.get("pointer_defeat", [])
-	t.check(row.size() == 2 and str(row[0]).contains("You need to get stronger: befriend allies or grow before this fight.") and str(row[1]) != "", "the defeat line has an English and a Spanish string")
+	t.check(row.size() == 2 and str(row[0]).contains("Find friends first") and str(row[1]) != "", "the defeat line has an English and a Spanish string")
 
 
 	_dash_in_the_core(t)
@@ -357,6 +357,9 @@ func _dash_in_the_core(t) -> void:
 			quiet = quiet and ui.dash_refusal(str(ev.reason), int(sw.cur.tick))
 	t.check(rej == 1 and quiet, "a third dash with no charge is refused (%d refusals) and none would show a Blocked toast" % rej)
 	t.check(StageUI.new().dash_refusal("on_cooldown", 10) == false, "an on_cooldown refusal far from a dash is not hidden")
+	var asked := StageUI.new()
+	asked._dash_tick = 10
+	t.check(asked.dash_refusal("busy (cooldown)", 11) and not asked.dash_refusal("busy (cooldown)", 40), "a dash refused during a bite is quiet; the same words far from a dash are not")
 	# the pips refill from the real charges / refill: one charge back 16 ticks after the first spend
 	var refill_seen := false
 	var t_first := -1
@@ -822,6 +825,9 @@ func _calm_ui(t) -> void:
 		ids2.append(int(r.id))
 	t.check(ids2.has(6), "outside a fight the idle hostile creature keeps its bar")
 	t.check(not fake.marker.text_off, "and the marker has its text again")
+	fake.info_card.up = true
+	su._update_bars(state)
+	t.check(fake.marker.text_off, "with the info card up the marker is chevrons only: the card has the name")
 	su.free()
 	for n in [fake.marker, fake.veil, fake]:
 		n.free()
@@ -922,7 +928,13 @@ class FakeBars extends RefCounted:
 	func set_creatures(rows: Array) -> void:
 		last_rows = rows
 
+class FakeInfoCard extends RefCounted:
+	var up := false
+	func active() -> bool:
+		return up
+
 class FakeGameUI extends CanvasLayer:
+	var info_card := FakeInfoCard.new()
 	var bars := FakeBars.new()
 	var marker := TargetMarker.new()
 	var veil := Veil.new()
@@ -957,8 +969,8 @@ func _defeat_and_strength(t) -> void:
 	var lang_was = Game.settings.get("language", "")
 	Game.settings["language"] = "en"
 	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(alone)), "They were three against you: befriend allies first", "English alone line")
-	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(strong)), "It hits for much more than your bite: grow first", "English hit line")
-	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(nodash)), "You never dashed out: right click to escape", "English dash line")
+	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(strong)), "It hits much harder than you: find friends first", "English hit line")
+	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(nodash)), "You never dodged (right click)", "English dash line")
 	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(close)), "Close: it had 12 % health left", "English close line")
 	Game.settings["language"] = "es"
 	for c in [close, alone, strong, nodash, base]:

@@ -8,6 +8,7 @@ var _was_paused := false
 var _base_pois: Callable
 
 func setup(owner_island) -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS      # the tree is read while the island stands still (stage_ui.gd _on_pause)
 	island = owner_island
 	_base_pois = island.icons.pois_fn
 	layer = CanvasLayer.new()
@@ -23,7 +24,7 @@ func setup(owner_island) -> void:
 func open() -> void:
 	_was_paused = island.stage_ui.ui.paused
 	island.stage_ui.ui.set_paused(true)
-	island.stage_ui.ui.menu.close_menu()
+	island.stage_ui.ui.pause_screen.close_screen()      # the world waits, the tree is read alone
 	screen.show_lineage(JSON.parse_string(island.stage.world.lineage()), island.get_node("/root/Game").applied_legacy)
 	screen.show()
 

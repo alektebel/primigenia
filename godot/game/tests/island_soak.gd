@@ -295,7 +295,8 @@ func _run() -> void:
 		print("== 6. menu and settings")
 		await tap(KEY_ESCAPE)
 		await settle(4)
-		check(ui.paused and ui.menu.open, "Esc opens the menu")
+		check(ui.paused and ui.pause_screen.open, "Esc opens the pause screen")
+		ui.open_full_menu()
 		ui.menu.column = 1
 		var rows_n: int = ui.menu.rows.size()
 		check(rows_n > 0, "the settings column has rows (%d)" % rows_n)
@@ -310,6 +311,7 @@ func _run() -> void:
 		await settle(3)
 		await shot("menu_settings")
 		ui.menu.column = 0
+		ui.set_paused(true)
 		await tap(KEY_ESCAPE)
 		await settle(4)
 		check(not ui.paused, "Esc resumes")

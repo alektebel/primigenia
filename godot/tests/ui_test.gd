@@ -278,7 +278,7 @@ func test_ui_flow() -> void:
 	await process_frame
 	ok(ui.words.whisper_text == "Hello", "a message is a whisper line (%s)" % ui.words.whisper_text)
 	ui.set_paused(true)
-	ok(ui.menu.visible and ui.menu.open and ui.veil.flat_amount > 0.5, "the menu opens over the veil")
+	ok(ui.pause_screen.visible and ui.pause_screen.open and not ui.menu.open and ui.veil.flat_amount > 0.5, "the pause screen opens over the veil")
 	ui.set_paused(false)
 	# Esc: closes the ring, keeps the selection; then deselects; then the menu
 	ui.select(Mock.creature(2), true, Vector2(500, 380))
@@ -408,8 +408,8 @@ func test_menu_and_onboarding() -> void:
 	ui.bind_audio(am)
 	var m = ui.menu
 	m.size = Vector2(1280, 720)
-	ui.set_paused(true)
-	ok(m.open and m.column == 0 and m.focused_id() == "resume", "the menu opens on Resume")
+	ui.open_full_menu()
+	ok(ui.paused and not ui.pause_screen.open and m.open and m.column == 0 and m.focused_id() == "resume", "the menu opens on Resume")
 	# keyboard reaches every item
 	var seen := {}
 	for i in m.item_ids().size():
@@ -713,7 +713,7 @@ func test_journal() -> void:
 	jv.handle_input(out)
 	ok(not jv.open, "journal: a click outside the sheet closes")
 	# from the menu: the menu steps aside and comes back
-	ui.set_paused(true)
+	ui.open_full_menu()
 	ui.open_view("journal")
 	ok(jv.open and is_zero_approx(ui.menu.modulate.a), "journal: opened from the menu, the menu hides")
 	jv.close_view()

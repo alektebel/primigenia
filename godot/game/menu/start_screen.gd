@@ -1,9 +1,11 @@
 extends Control
-## The start screen (docs/briefs/start-screen.md, start-page.md, start-page-spec.md s4-5): one planet seen in six epochs, text straight on the dark
-## space, a thin ruler of six marks, and the galaxy opening. A child of main_menu.gd, which keeps every launch path (play_creature, play_plain,
-## continue_game, _play_cell, Game.goto_studio, Game.enter_island("menu")); this node only builds the picture and calls them.
+## The start screen (docs/briefs/start-screen.md, start-page.md, start-page-spec.md s4-5): one planet, text straight on the dark space, and the
+## galaxy opening. A child of main_menu.gd, which keeps every launch path (play_creature, play_plain, continue_game, _play_cell, Game.goto_studio,
+## Game.enter_island("menu")); this node only builds the picture and calls them.
+## Owner, 2026-12-22 (docs/briefs/text-trial-result.md, option 4): no tagline and no epoch ruler (the six stage names, so also no way to the
+## cell stage from here). The menu opens on Creature; select() still draws the other epochs for the tests of the planet.
 ## Layout numbers are the 1280x720 design, the canvas stretch scales them to 1080p. Taller or wider windows (expand) keep the text column on the
-## left, the ruler and Quit on the bottom edge, and push the planet right until its disc clears the column.
+## left, Quit on the bottom edge, and push the planet right until its disc clears the column.
 const Palette := preload("res://ui/palette.gd")
 const Style := preload("res://ui/style.gd")
 const Strings := preload("res://ui/strings.gd")
@@ -13,14 +15,13 @@ const GalaxyLayer := preload("res://game/menu/galaxy_layer.gd")
 const SPACE := Color("05080B")
 const COL_X := 64.0
 const COL_W := 360.0
-const CLEAR := 16.0                       # the disc stays this far from the text column and the ruler
+const CLEAR := 16.0                       # the disc stays this far from the text column
+const BLOCK_Y := 202.0                    # the name and its actions, moved up into the place of the removed tagline
 const OPENING_END := 4.2
 const INPUT_LIVE := 3.5
 const KEYS := ["stage_cell", "stage_creature", "stage_band", "stage_realm", "stage_industry", "stage_space"]
-const PLAYABLE := [0, 1]
 
 static var _opening_played := false         # once per game launch, not when the menu is reopened from a stage
-static var last_epoch := 1                  # the epoch the player last used (Cell or Creature)
 
 signal epoch_selected(index: int)
 
@@ -35,7 +36,6 @@ var opening_active := false
 var reduced := false
 var low_quality := false
 var planet_rect := Rect2()
-var ruler: Control
 var cell_button: Button
 var play_button: Button                      # Start (play_creature)
 var continue_button: Button
@@ -43,19 +43,20 @@ var creator_button: Button
 var plain_button: Button
 var quit_button: Button
 var enter_button: Button                     # Cell: Enter
+var controls_button: Button
+var controls: Control                        # ui/controls_picture.gd over a veil
 var name_label: Label
 var line_label: Label
 var genome_label: Label
 var legacy_label: Label
 var soon_label: Label
 var title_label: Label
-var tagline_label: Label
 
 var _holder: Control
 var _ui: Control
 var _g_title: Control
 var _g_block: Control
-var _g_ruler: Control
+var _g_foot: Control
 var _block: VBoxContainer
 var _planet_loading := false
 var _skip := -1.0                            # >= 0: blending to the end state (0.2 s)
@@ -72,12 +73,9 @@ var _ticks: Dictionary = {}
 func setup(h: Control) -> void:
 	host = h
 	reduced = Style.reduced_motion()
-	low_quality = str(Style.setting("quality", "auto")) == "low"
+	low_quality = preload("res://game/quality.gd").tier() == 1
 	_has_save = host._save_exists()
 	_legacy = Game.cell_legacy()
-	epoch_index = last_epoch
-	if epoch_index == 0 and not host.cell_available:
-		epoch_index = 1
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
@@ -157,6 +155,7 @@ func _button(text: String, size: int, color: Color, medium: bool, cb: Callable) 
 	_ticks[b] = tick
 	return b
 
+var _starter := false
 func _build_ui() -> void:
 	_g_title = Control.new()
 	_g_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -164,9 +163,6 @@ func _build_ui() -> void:
 	title_label = _label("Primigenia", 56, Palette.BONE, true)
 	title_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_g_title.add_child(title_label)
-	tagline_label = _label(Strings.t("tagline"), 18, Palette.FOG, false, true)
-	tagline_label.max_lines_visible = 2
-	_g_title.add_child(tagline_label)
 
 	_g_block = Control.new()
 	_g_block.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -180,6 +176,7 @@ func _build_ui() -> void:
 	line_label = _label("", 18, Palette.FOG)
 	_block.add_child(line_label)
 	var gname := str(Game.player_genome().get("name", "Merodeador"))
+	_starter = gname.begins_with("Starter")      # the starting body has only a file's name: nothing to tell the player
 	genome_label = _label(Strings.t("your_creature", [gname]), 18, Palette.FOG)
 	_block.add_child(genome_label)
 	if not _legacy.is_empty():
@@ -206,15 +203,37 @@ func _build_ui() -> void:
 		plain_button = _button(Strings.t("no_legacy"), 18, Palette.FOG, false, host.play_plain)
 		_block.add_child(plain_button)
 
-	_g_ruler = Control.new()
-	_g_ruler.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ui.add_child(_g_ruler)
-	ruler = Ruler.new()
-	ruler.screen = self
-	_g_ruler.add_child(ruler)
+	controls_button = _button(Strings.t("controls"), 18, Palette.FOG, false, _open_controls)
+	_block.add_child(controls_button)
+
+	_g_foot = Control.new()
+	_g_foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(_g_foot)
 	quit_button = _button(Strings.t("quit"), 18, Palette.FOG, false, func() -> void: get_tree().quit())
-	_g_ruler.add_child(quit_button)
+	_g_foot.add_child(quit_button)
 	cell_button = enter_button
+
+## The picture of the controls (A266.5), over the dimmed screen; the focus comes back to its button.
+func _open_controls() -> void:
+	if controls != null:
+		return
+	controls = Control.new()
+	controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	controls.mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(SPACE, 0.88)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	controls.add_child(dim)
+	var pic := preload("res://ui/controls_picture.gd").new()
+	controls.add_child(pic)
+	add_child(controls)
+	controls_button.release_focus()
+	pic.open_picture()
+	pic.closed.connect(func() -> void:
+		controls.queue_free()
+		controls = null
+		controls_button.grab_focus())
 
 # --- layout ------------------------------------------------------------------------------------------------------
 
@@ -243,39 +262,12 @@ func _layout() -> void:
 		galaxy.size = size
 	title_label.position = Vector2(COL_X, 50)
 	title_label.size = Vector2(COL_W, 70)
-	tagline_label.position = Vector2(COL_X, 118)
-	tagline_label.size = Vector2(300, 48)
-	_block.position = Vector2(COL_X, 250)
+	_block.position = Vector2(COL_X, BLOCK_Y)
 	_block.size = Vector2(COL_W, 10)
-	var line_y := h - 92.0
-	var rw := 448.0
-	if true:
-		var c := Vector2(planet_rect.position.x + cxf * planet_rect.size.x, planet_rect.position.y + 0.6 * planet_rect.size.y)
-		if planet != null:
-			var d2: Dictionary = planet.disc()
-			var vp2: Vector2 = planet.get_node("View").size
-			c = planet_rect.position + Vector2(d2.center.x / vp2.x * planet_rect.size.x, d2.center.y / vp2.y * planet_rect.size.y)
-		var rad := rf * h
-		var dy := line_y - c.y
-		var cap := 480.0
-		if absf(dy) < rad:
-			cap = c.x - sqrt(rad * rad - dy * dy) - CLEAR - COL_X
-		cap = maxf(cap, 320.0)
-		rw = minf(448.0, cap)
-		if Ruler.min_gap(rw) < 8.0:
-			rw = minf(rw + 32.0, minf(480.0, cap))     # spec s5: widen to 480 when the labels touch, but never under the lit disc: the disc wins
-	ruler.font_px = Ruler.fit_px(rw)                   # A120: where the disc still caps the width, the labels shrink (18 down to 14 px) until 8 px apart
-	ruler.position = Vector2(COL_X - 10, line_y - Ruler.TOP)
-	ruler.size = Vector2(rw + 20, Ruler.TOP + 14 + 40)
-	ruler.ruler_w = rw
-	ruler.queue_redraw()
 	quit_button.position = Vector2(COL_X, h - 44)
 	quit_button.size = quit_button.get_minimum_size()
 	if planet != null and low_quality:
 		_apply_quality()
-
-func ruler_rect() -> Rect2:
-	return Rect2(ruler.global_position, ruler.size) if ruler != null else Rect2()
 
 # --- epochs ------------------------------------------------------------------------------------------------------
 
@@ -295,17 +287,12 @@ func select(i: int) -> void:
 	if i == epoch_index:
 		return
 	epoch_index = i
-	if PLAYABLE.has(i):
-		last_epoch = i
 	if planet != null:
 		_wake()
 		planet.go_to(float(i))
 	_refresh()
 	_focus_primary()
 	epoch_selected.emit(i)
-
-func step(d: int) -> void:
-	select(epoch_index + d)
 
 func _refresh() -> void:
 	var i := epoch_index
@@ -317,8 +304,8 @@ func _refresh() -> void:
 	if is_cell:
 		line_label.text = Strings.t("stage_cell_line") if host.cell_available else Strings.t("under_construction")
 	elif is_cre:
-		line_label.text = Strings.t("stage_creature_line")
-	genome_label.visible = is_cre
+		line_label.visible = false
+	genome_label.visible = is_cre and not _starter
 	if legacy_label != null:
 		legacy_label.visible = is_cre
 	soon_label.visible = locked
@@ -338,8 +325,6 @@ func _refresh() -> void:
 		_style_button(b, b == prim)
 	_chain()
 	_block.size = Vector2(COL_W, 10)
-	if ruler != null:
-		ruler.queue_redraw()
 
 func _style_button(b: Button, primary_: bool) -> void:
 	var size_ := 28 if primary_ else 18
@@ -349,14 +334,12 @@ func _style_button(b: Button, primary_: bool) -> void:
 	for n in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(n, col)
 
-## Up and down walk the visible actions and then Quit; left and right belong to the epochs, so they never move focus.
+## Up and down walk the visible actions and then Quit; left and right do nothing.
 func _chain() -> void:
 	var items: Array[Control] = []
-	for b in [enter_button, continue_button, play_button, creator_button, plain_button]:
+	for b in [enter_button, continue_button, play_button, creator_button, plain_button, controls_button]:
 		if b != null and b.visible and not b.disabled:
 			items.append(b)
-	if items.is_empty():
-		items.append(ruler)
 	items.append(quit_button)
 	for k in items.size():
 		var c: Control = items[k]
@@ -374,7 +357,7 @@ func _focus_primary() -> void:
 	if p != null:
 		p.grab_focus()
 	else:
-		ruler.grab_focus()
+		quit_button.grab_focus()
 
 # --- input -------------------------------------------------------------------------------------------------------
 
@@ -387,6 +370,10 @@ var _skip_hint: Label
 func _input(event: InputEvent) -> void:
 	if host != null and host.fading:
 		return
+	if controls != null:
+		if controls.get_child(1).handle_input(event):
+			get_viewport().set_input_as_handled()
+		return
 	if opening_active and _skip < 0.0 and gate.wants_skip(event) and not _input_blocked():
 		skip_opening()       # after the buttons go live (3.5 s) a press still ends the last 0.7 s of the opening; the press also reaches the focused button
 	if _input_blocked() and _skip < 0.0:
@@ -395,12 +382,6 @@ func _input(event: InputEvent) -> void:
 			skip_opening()
 			get_viewport().set_input_as_handled()    # the skipping press does nothing else
 		return
-	if event.is_action_pressed("ui_left"):
-		step(-1)
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_right"):
-		step(1)
-		get_viewport().set_input_as_handled()
 
 # --- the opening -------------------------------------------------------------------------------------------------
 
@@ -451,7 +432,7 @@ func _end_opening() -> void:
 func _apply_alphas() -> void:
 	_g_title.modulate.a = _text_a[0]
 	_g_block.modulate.a = _text_a[1]
-	_g_ruler.modulate.a = _text_a[2]
+	_g_foot.modulate.a = _text_a[2]
 	if planet != null:
 		planet.modulate.a = _planet_a
 		planet.visible = _planet_a > 0.001
@@ -590,79 +571,3 @@ func release() -> void:
 func _exit_tree() -> void:
 	if planet != null and is_instance_valid(planet):
 		planet.get_node("View").render_target_update_mode = SubViewport.UPDATE_DISABLED
-
-# --- the ruler ---------------------------------------------------------------------------------------------------
-
-class Ruler extends Control:
-	const TOP := 28.0                     # line y inside the control
-	var screen
-	var ruler_w := 448.0
-	var font_px := 18
-	var _drag := false
-
-	func _init() -> void:
-		focus_mode = Control.FOCUS_ALL
-		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-
-	func mark_x(i: int) -> float:
-		return 10.0 + ruler_w * float(i) / 5.0
-
-	## Smallest gap between two neighbouring labels at ruler width w (first label left-aligned, last right-aligned, the rest centred, size 18).
-	static func min_gap(w: float, px := 18) -> float:
-		var f: Font = Style.font_sans(true)
-		var ws := []
-		for k in KEYS:
-			ws.append(f.get_string_size(Strings.t(k), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
-		var step := w / 5.0
-		var worst := 1e9
-		for i in 5:
-			var right: float = (step * i + ws[i]) if i == 0 else (step * i + ws[i] * 0.5)
-			var left: float = (step * 5 - ws[5]) if i == 4 else (step * (i + 1) - ws[i + 1] * 0.5)
-			worst = minf(worst, left - right)
-		return worst
-
-	## Largest label size, 18 down to 14, that keeps 8 px between neighbours at ruler width w (14 if none does).
-	static func fit_px(w: float) -> int:
-		for px in range(18, 13, -1):
-			if min_gap(w, px) >= 8.0:
-				return px
-		return 14
-
-	func nearest(x: float) -> int:
-		return clampi(roundi((x - 10.0) / ruler_w * 5.0), 0, 5)
-
-	func _gui_input(event: InputEvent) -> void:
-		if screen._input_blocked():
-			return
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-			_drag = event.pressed
-			if event.pressed:
-				screen.select(nearest(event.position.x))
-				accept_event()
-		elif event is InputEventMouseMotion and _drag:
-			screen.select(nearest(event.position.x))
-			accept_event()
-
-	func _draw() -> void:
-		var f: Font = Style.font_sans(false)
-		var fm: Font = Style.font_sans(true)
-		var fog := Palette.FOG
-		var dim := Color(fog, 0.70)
-		draw_line(Vector2(10, TOP + 0.5), Vector2(10 + ruler_w, TOP + 0.5), Color(fog, 0.5), 1.0)
-		for i in 6:
-			var x := mark_x(i)
-			var on: bool = i == screen.epoch_index
-			if on:
-				draw_rect(Rect2(x - 1.5, TOP - 21.0, 3.0, 21.0), Palette.COPPER)
-			else:
-				draw_rect(Rect2(x - 0.5, TOP - 13.0, 1.0, 13.0), dim)
-			var txt: String = Strings.t(KEYS[i])
-			var font: Font = fm if on else f
-			var col: Color = Palette.COPPER if on else dim
-			var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x
-			var lx := x - tw * 0.5
-			if i == 0:
-				lx = x
-			elif i == 5:
-				lx = x - tw
-			draw_string(font, Vector2(lx, TOP + 14.0 + font.get_ascent(font_px)), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, col)

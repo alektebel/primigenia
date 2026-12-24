@@ -1,0 +1,23 @@
+PRIMIGENIA @VERSION@
+Alfa privada: por favor, no la compartas.
+
+EMPEZAR
+  Linux:    ./primigenia.x86_64      (add-to-menu.sh la pone en el menú de aplicaciones)
+  Windows:  primigenia.exe           (si Windows avisa: Más información > Ejecutar de todas formas; el juego no está firmado)
+
+CONTROLES
+  En el juego: Esc > Controles. También en la pantalla de inicio.
+
+PARTIDAS Y NOTAS
+  Linux:    ~/.local/share/primigenia        notas: feedback/notes
+  Windows:  %APPDATA%\primigenia             notas: feedback\notes
+
+CONTARNOS QUÉ TAL
+  Pulsa N mientras juegas y escribe la nota. Al acabar, envía la carpeta de notas a:
+  >>> PENDIENTE: AQUÍ VA LA DIRECCIÓN QUE DECIDA EL AUTOR <<<
+
+SI VA LENTO
+  Linux:    ./primigenia.x86_64 --bench
+  Windows:  bench.bat
+  Un minuto sin tocar nada. Envía también el archivo bench-....txt que deja en la carpeta de partidas: dice qué gráfica y qué
+  procesador tienes y a qué velocidad va el juego. No lleva tu nombre ni ninguna ruta.

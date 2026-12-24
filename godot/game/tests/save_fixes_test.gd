@@ -36,6 +36,7 @@ func _run() -> void:
 		DirAccess.remove_absolute(_slot() + ext)
 
 	# --- stage_world.drain_orders ---------------------------------------------------------------------------------------
+	await until(func(): return tick() >= 3, 600)      # the scout is in sight at the hatch: the DNA for seeing its species is paid on the first tick, not here
 	game.stage.paused = true                      # nothing consumes the queue by itself
 	var t0 := tick()
 	game.stage.queue_order({"verb": V_QUEST_VERB, "target": 30, "move": 7})

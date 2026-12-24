@@ -3,19 +3,19 @@
 		"crossings_m": [
 			[
 				-3.125,
-				-212.5
+				-237.5
 			],
 			[
 				0.0,
-				-212.5
+				-237.5
 			],
 			[
 				3.125,
-				-212.5
+				-237.5
 			]
 		],
-		"face_min_deg": 77.5958810857231,
-		"goat_max_grade": 0.233516878167086,
+		"face_min_deg": 56.7700819248931,
+		"goat_max_grade": 0.279634219023116,
 		"goat_path_m": [
 			[
 				65.0,
@@ -31,11 +31,11 @@
 			]
 		],
 		"grazer_m": [
-			69.2909622192383,
-			-28.7012577056885
+			-65.0,
+			-37.5
 		],
-		"island_hash": "5d50c615c489b42f",
-		"ledge_rise_m": 19.1163599395752,
+		"island_hash": "e28ad9dd5955405f",
+		"ledge_rise_m": 18.0710881042481,
 		"map_cell_m": 3.125,
 		"map_extent_cells": 88,
 		"marks_m": {
@@ -43,13 +43,21 @@
 				0.0,
 				-500.0
 			],
+			"Garfio den": [
+				-59.0,
+				143.0
+			],
 			"Grazer hollow": [
 				-65.0,
 				-37.5
 			],
 			"Ledge lip": [
-				11.0,
-				-174.0
+				14.0,
+				-175.0
+			],
+			"Overlook": [
+				2.0,
+				-134.0
 			],
 			"Pass guard": [
 				5.0,
@@ -66,36 +74,48 @@
 			"Sinkhole": [
 				13.0,
 				-149.0
+			],
+			"Waterfall": [
+				-157.0,
+				-30.0
+			],
+			"Zanco meadow": [
+				102.0,
+				40.0
 			]
 		},
 		"needle_foot_samples": 360,
-		"needle_hidden_samples": 346,
+		"needle_hidden_samples": 263,
 		"open_exterior_cells": 3,
 		"raider_m": [
-			-57.9757843017578,
-			-47.5794944763184
+			65.0,
+			-37.5
 		],
 		"sealed_exterior_cells": 0,
 		"seed": 1,
-		"terrain_hash": "a3cf584f632226f0"
+		"terrain_hash": "fae4bd5b13d951ca"
 	},
 	{
 		"crossings_m": [
 			[
 				-6.25,
-				-212.5
+				-237.5
 			],
 			[
 				-3.125,
-				-212.5
+				-237.5
 			],
 			[
 				0.0,
-				-212.5
+				-237.5
+			],
+			[
+				3.125,
+				-237.5
 			]
 		],
-		"face_min_deg": 74.3861613689041,
-		"goat_max_grade": 0.234223525608142,
+		"face_min_deg": 56.4162524347063,
+		"goat_max_grade": 0.279646397921448,
 		"goat_path_m": [
 			[
 				65.0,
@@ -111,11 +131,11 @@
 			]
 		],
 		"grazer_m": [
-			69.2909622192383,
-			-28.7012577056885
+			-65.0,
+			-37.5
 		],
-		"island_hash": "5d50c615c489b42f",
-		"ledge_rise_m": 19.9566132354736,
+		"island_hash": "e28ad9dd5955405f",
+		"ledge_rise_m": 18.1226037597656,
 		"map_cell_m": 3.125,
 		"map_extent_cells": 88,
 		"marks_m": {
@@ -123,13 +143,21 @@
 				0.0,
 				-500.0
 			],
+			"Garfio den": [
+				-59.0,
+				143.0
+			],
 			"Grazer hollow": [
 				-65.0,
 				-37.5
 			],
 			"Ledge lip": [
-				11.0,
-				-174.0
+				14.0,
+				-175.0
+			],
+			"Overlook": [
+				2.0,
+				-134.0
 			],
 			"Pass guard": [
 				5.0,
@@ -146,36 +174,44 @@
 			"Sinkhole": [
 				13.0,
 				-149.0
+			],
+			"Waterfall": [
+				-157.0,
+				-30.0
+			],
+			"Zanco meadow": [
+				102.0,
+				40.0
 			]
 		},
 		"needle_foot_samples": 360,
-		"needle_hidden_samples": 313,
-		"open_exterior_cells": 3,
+		"needle_hidden_samples": 314,
+		"open_exterior_cells": 4,
 		"raider_m": [
-			-55.5713348388672,
-			-50.3669242858887
+			65.0,
+			-37.5
 		],
 		"sealed_exterior_cells": 0,
 		"seed": 7,
-		"terrain_hash": "cb2e7fd26e1b8404"
+		"terrain_hash": "050baed351b5b7de"
 	},
 	{
 		"crossings_m": [
 			[
 				-3.125,
-				-212.5
+				-237.5
 			],
 			[
 				0.0,
-				-212.5
+				-237.5
 			],
 			[
 				3.125,
-				-212.5
+				-237.5
 			]
 		],
-		"face_min_deg": 71.8604334647239,
-		"goat_max_grade": 0.303877114557205,
+		"face_min_deg": 55.9708337390105,
+		"goat_max_grade": 0.27916763329513,
 		"goat_path_m": [
 			[
 				65.0,
@@ -191,11 +227,11 @@
 			]
 		],
 		"grazer_m": [
-			69.2909622192383,
-			-28.7012577056885
+			-65.0,
+			-37.5
 		],
-		"island_hash": "5d50c615c489b42f",
-		"ledge_rise_m": 21.1671578216553,
+		"island_hash": "e28ad9dd5955405f",
+		"ledge_rise_m": 18.026955947876,
 		"map_cell_m": 3.125,
 		"map_extent_cells": 88,
 		"marks_m": {
@@ -203,13 +239,21 @@
 				0.0,
 				-500.0
 			],
+			"Garfio den": [
+				-59.0,
+				143.0
+			],
 			"Grazer hollow": [
 				-65.0,
 				-37.5
 			],
 			"Ledge lip": [
-				11.0,
-				-174.0
+				14.0,
+				-175.0
+			],
+			"Overlook": [
+				2.0,
+				-134.0
 			],
 			"Pass guard": [
 				5.0,
@@ -226,17 +270,25 @@
 			"Sinkhole": [
 				13.0,
 				-149.0
+			],
+			"Waterfall": [
+				-157.0,
+				-30.0
+			],
+			"Zanco meadow": [
+				102.0,
+				40.0
 			]
 		},
 		"needle_foot_samples": 360,
-		"needle_hidden_samples": 299,
+		"needle_hidden_samples": 293,
 		"open_exterior_cells": 3,
 		"raider_m": [
-			-57.9757843017578,
-			-47.5794944763184
+			65.0,
+			-37.5
 		],
 		"sealed_exterior_cells": 0,
 		"seed": 42,
-		"terrain_hash": "0dbccb25ef7809cc"
+		"terrain_hash": "8c883aea1755a608"
 	}
 ]

@@ -33,6 +33,12 @@ func _ready() -> void:
 	if "--ship-check" in CliArgs.user_args():
 		get_tree().quit(ShipCheck.run())
 		return
+	# `--bench` (with or without "--" before it): 60 s of fixed views and a report (game/bench.gd)
+	if preload("res://game/bench.gd").asked() != "":
+		Game.bench = preload("res://game/bench.gd").new()
+		get_tree().root.add_child.call_deferred(Game.bench)
+		Game.enter_island()
+		return
 	# `--cell` after "--": straight into the cell stage, no terrain (tests and evidence).
 	if "--cell" in CliArgs.user_args():
 		Game.goto_cell.call_deferred()

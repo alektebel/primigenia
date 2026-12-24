@@ -2,7 +2,7 @@ extends RefCounted
 ## The command-line flags of this run (ALPHA-2). Static only; no autoload names here so ui/ and game/ scripts can preload it.
 
 ## Command-line flags a release build still honours after "--" (A240, ALPHA-2); every other flag is dropped.
-const RELEASE_ARGS := ["--ship-check", "--menu", "--classic-menu", "--pointer", "--duel", "--grey"]
+const RELEASE_ARGS := ["--ship-check", "--menu", "--classic-menu", "--pointer", "--duel", "--grey", "--bench", "--bench-light", "--bench-medium", "--bench-high"]
 
 ## The user args of this run. In a release export only RELEASE_ARGS survive: --dev, --fast, --arena, --blob-lab,
 ## --play, --agent, --scenario, --cell, --zoo-case, --genome and the rest are ignored. Editor and debug runs see all of them.

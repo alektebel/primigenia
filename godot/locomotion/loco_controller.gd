@@ -38,6 +38,7 @@ const BURST_CROUCH := 0.10      # share of hip height the body gathers down at f
 const CROSS_Z := 0.26           # of hip height: a trailing-side foot lands this far in front of (hind legs: behind) its mirror foot, so a sidestep crosses instead of colliding
 const LAT_STRIDE := 0.8        # share of the stride a sidestep takes (the crossing foot lands beside the other one, so the leg reaches further than in a straight step)
 const BACK_STRIDE := 0.75       # share of the stride a backward walk takes (a retreat is a short step, not a stride)
+const WALK_DUTY_FLOOR := 0.55   # the shortest stance of a walk (loco_gait.gd duty(): the walk's own lower end)
 const GAIT_DWELL := 0.3         # s: shortest time between gait changes
 const FORCE_GAP := 0.0        # s: at most one forced lift-off per gap
 const STRAIGHT := 0.985         # longest a leg is allowed to get, as a share of its length
@@ -352,10 +353,16 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	var duty_t := Gait.duty(gait, fr_g, Gait.heavy(morph), morph.stations.size() >= 4)
 	var stride_k := pow(gk, GAME_STRIDE_EXP)
 	var leap := 0.0
+	var walk_long := false
 	var stride_t := Gait.stride_length(gait, fr_g, _ref_h) * _stride_mult * stride_k
 	if _style != &"":
 		duty_t = _sd.duty
 		stride_t = Gait.style_stride(_sd, fr_g, _ref_h) * _stride_mult * stride_k
+		if gk > 1.0 and gait == &"walk" and not pivoting:
+			# in the game a walk covers M times the ground (A164): its stride follows the speed over the ground, and the stance gives way (duty 0.70 -> 0.55, still two feet
+			# down) before the reach clips it. With the stride of v / M the starter walked 3 m/s at 4.5 Hz (play note eaa7df, "it feels like a frenzy")
+			stride_t = Gait.style_stride(_sd, Gait.froude(_speed_f, _ref_h), _ref_h) * _stride_mult
+			walk_long = true
 		if Gait.is_bound(Gait.style_class(morph), _style) and not pivoting:
 			# gallop: fewer, longer strides (cadence near constant, Heglund and Taylor 1988) and an occasional long leap
 			stride_t = maxf(stride_t, Gait.bound_stride(_speed_f, fr_g, _ref_h, _style) * _stride_mult * stride_k)
@@ -369,15 +376,17 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 	if Gait.froude_mode and _legs.size() > 4 and _spacing < 1e8:
 		# rule 3: stance travel (stride x duty) stays under 0.9 x the spacing of neighbouring legs, so grounded feet never cross
 		stride_t = minf(stride_t, 0.9 * _spacing / maxf(duty_t, 0.3))
-	# slopes: shorter strides uphill (more) and downhill (less)
-	stride_t *= 1.0 / (1.0 + 1.6 * grade) if grade > 0.0 else 1.0 / (1.0 - 0.6 * grade)
+	# slopes: the same step laid along the ground, so its ground plan shortens by the cosine of the slope. It used to be 1 / (1 + 1.6 grade) uphill, which more than
+	# doubled the cadence on a steep one: 14 cm steps at 6.5 Hz (play notes 2026-12-24, "back legs are dead?"). A trotting horse does not raise its stride
+	# frequency on a 10 % incline (Wickler et al. 2005, as cited in J Exp Biol 211:935).
+	stride_t /= sqrt(1.0 + grade * grade)
 	stride_t *= lerpf(1.0, BACK_STRIDE, back) * lerpf(1.0, LAT_STRIDE, lat)
 	var bounce_t := Gait.bounce(gait)
 	var style_drop := 0.0
 	if not sty.is_empty():
 		# owner style (A42/A43): flight styles bounce, a lower body in the sprawl walks
 		bounce_t = 1.0 if sty.flight else 0.0
-		style_drop = maxf(1.0 - float(sty.height) / Gait.REST_HEIGHT, 0.0)
+		style_drop = morph.knee_room(maxf(1.0 - float(sty.height) / Gait.REST_HEIGHT, 0.0))
 	var guard := duty_t >= 0.5          # walking gaits keep at least half the legs down
 	var need_stance := maxi(1, int(ceil(_legs.size() / 2.0)))
 	# Reach. A walking leg stays straight and the hip vaults over it (step 8),
@@ -406,6 +415,9 @@ func _sub(h: float, p: Vector3, yaw: float, v: Vector3, settle: bool) -> void:
 		if d_half > d_lim and duty_t > Gait.GALLOP_DUTY_FLOOR and Gait.is_bound(Gait.style_class(morph), _style):
 			# a bound gives the stance less of the stride rather than a shorter stride: the legs push for a shorter time and the flight grows
 			duty_t = maxf(Gait.GALLOP_DUTY_FLOOR, 2.0 * 0.92 * d_lim / stride_t)
+			d_half = 0.5 * duty_t * stride_t / 0.92
+		if walk_long and d_half > d_lim and duty_t > WALK_DUTY_FLOOR:
+			duty_t = maxf(WALK_DUTY_FLOOR, 2.0 * 0.92 * d_lim / stride_t)
 			d_half = 0.5 * duty_t * stride_t / 0.92
 		if d_half > d_lim:
 			stride_t = max(2.0 * 0.92 * d_lim, 0.1 * _ref_h) / duty_t

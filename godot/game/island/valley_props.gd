@@ -1,6 +1,7 @@
 extends Node3D
 # FL6a grey-box stand-ins. No colliders, entity ids, ticking or gameplay state.
 const Landmarks := preload("res://game/island/greybox_landmarks.gd")
+const Grounding := preload("res://game/island/grounding.gd")
 const Generator := preload("res://game/island/flora_mesh.gd")
 var marks := {}
 var guard: MeshInstance3D
@@ -45,7 +46,7 @@ func build(data, grey: bool = true) -> void:
 	for k in 8:
 		gen = Generator.new()
 		gen.begin(0)
-		gen.lump(Vector3(0, 0.4, 0), Vector3(0.5, 0.4, 0.45), colour, 8)
+		gen.lump(Vector3(0, -0.18, 0), Vector3(0.6, 1.05, 0.55), colour, 8)
 		_place("LedgeBoulder%d" % k, gen.finish(), marks["Ledge lip"] + Vector2(1.4 + (k % 3) * 1.2, (k / 3 - 1) * 1.2), data)
 
 func _place(label: String, mesh: ArrayMesh, p: Vector2, data, ground: bool = true) -> MeshInstance3D:
@@ -53,6 +54,8 @@ func _place(label: String, mesh: ArrayMesh, p: Vector2, data, ground: bool = tru
 	node.name = label
 	node.mesh = mesh
 	node.position = Vector3(p.x, data.visual_ground(p.x, p.y) if ground else 0.0, p.y)
+	if ground:
+		node.position.y -= maxf(Grounding.gaps(data, node.transform, Grounding.base_of(mesh)).y - 0.8 * Grounding.HANG, 0.0)
 	add_child(node)
 	return node
 

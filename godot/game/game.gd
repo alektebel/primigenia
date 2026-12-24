@@ -23,12 +23,12 @@ static var SETTINGS_PATH := TestIsolation.user("settings.cfg")
 # controls/strafe_latch: WASD is relative to the camera as it was when the keys changed (a held S or A runs
 # straight); off = the live camera (a held S circles). controls/tank: Spore-style steering, A/D turn the
 # creature, W forward, S reverse (overrides the latch).
-var settings: Dictionary = {"seed": 1, "grass": 252000, "flora_density": -1.0, "flora_lod_scale": 1.0, "quality": "auto", "sun_shadows": false, "wild": true,
+var settings: Dictionary = {"seed": 1, "grass": 252000, "flora_density": -1.0, "flora_lod_scale": 1.0, "quality": "auto", "quality_learnt": {}, "sun_shadows": false, "wild": true,
 	"controls/strafe_latch": true, "controls/tank": false, "camera/kick": true,
 	"ui_scale": 1.0, "language": "", "names_always": false, "numbers": false, "strong_outlines": false, "reduced_motion": false,
-	"onboarding": 0, "minimap": true, "edit_anywhere": false, "hint_dig_seen": false,
+	"onboarding": 0, "minimap": true, "edit_anywhere": false, "hint_dig_seen": false, "first_steps": true, "first_steps_done": "",
 	"first_loop": true, "island": "auto", "valley/look": "dressed",
-	"renderer": "auto", "camera/free_orbit": false}   # auto | forward_plus | compatibility, read at launch by RenderChoice (relaunches into Forward+ on discrete GPUs)
+	"renderer": "auto", "world_look": "clear", "camera/free_orbit": false}   # auto | forward_plus | compatibility, read at launch by RenderChoice (relaunches into Forward+ on discrete GPUs)
 var terrain: Dictionary = {}
 var data = null          # TerrainData
 var stage = null         # StageWorld while the island runs
@@ -41,13 +41,22 @@ var options_open := false # the F10 option HUD (devtools/tuning/options_hud.gd):
 var console_open := false # the dev console (devtools/console) sets this while it has the keyboard
 var ring_args: Dictionary = {}          # {preset} for the fight ring (devtools/ring), set by goto_ring (F10 > World > fight ring)
 var zoo_args: Dictionary = {}           # {morphs, course} for the locomotion zoo (devtools/zoo), set by the `zoo` console command
+var bench: Node = null                  # game/bench.gd while `--bench` runs: no guard, no settings written
 var pending_scenario: Dictionary = {}   # a read() scenario (devtools/scenario.gd) the island applies once it is built
 var startup_error := ""                 # set when a --scenario could not be loaded (read by the agent server and tests)
 var studio_dir := TestIsolation.user("studio")   # where the studio saves and Play looks for the newest creature (tests point it elsewhere)
 
 func _ready() -> void:
+	get_window().title = str(ProjectSettings.get_setting("application/config/name"))      # debug builds would say "(DEBUG)"
 	settings.merge(preload("res://game/player/camera_settings.gd").defaults())       # the player-set camera (briefs/camera-free.md)
 	load_settings()
+	var bench_quality: String = preload("res://game/bench.gd").asked()
+	if bench_quality != "":                # before the renderer is chosen: the tier decides it
+		persist_settings = false
+		settings.quality = bench_quality
+		settings.first_loop = true
+		settings.island = "greybox"
+		settings.seed = 1
 	if RenderChoice.maybe_relaunch():
 		get_tree().quit()
 		return
@@ -231,6 +240,20 @@ func begin_creature(plain := false) -> void:
 func enter_island_new(_host: Control = null) -> void:
 	enter_island("cell")
 
+## HOOK for `fix/save-resume`: the one place that puts the running game on disk before the program closes. That branch keeps an `autosave` node on the island
+## and saves on NOTIFICATION_WM_CLOSE_REQUEST, which quit_game() sends; until it is merged, this uses the slot of the old menu. "" = saved or nothing to save.
+func save_before_quit() -> String:
+	var scene := get_tree().current_scene
+	if scene == null or not scene.has_method("save_game") or scene.get("autosave") != null:
+		return ""
+	return str(scene.save_game())
+
+## Quit from the game: exactly what closing the window does, after saving.
+func quit_game() -> void:
+	save_before_quit()
+	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	get_tree().quit()
+
 func goto_menu() -> void:
 	explicit_creature = false
 	park_island()
@@ -389,7 +412,10 @@ func player_genome() -> Dictionary:
 				return g
 	var newest := ""
 	var newest_time := 0
-	var dir := DirAccess.open(studio_dir)
+	# QA-1 (owner 2026-12-22, "nothing has changed"): a month-old json in the studio folder used to replace the starter on every new
+	# game. In the prologue a new game starts from the bundled starter; a studio creature plays only when the player chose it
+	# ("Jugar con esta criatura" sets explicit_creature) or continues a save (the scenario genome above).
+	var dir := DirAccess.open(studio_dir) if (explicit_creature or not bool(settings.get("first_loop", false))) else null
 	if dir != null:
 		for f in dir.get_files():
 			if f.get_extension() == "json":
@@ -412,7 +438,7 @@ const STARTER_MAX_RADIUS_CM := 120
 var explicit_creature := false    # set by the studio's "Jugar con esta criatura"; cleared when the menu opens again
 const Profile := preload("res://game/stage/profile.gd")
 static func oversize_start(genome: Dictionary) -> bool:
-	var cm := Profile.body_radius_cm(genome.get("nodes"))
+	var cm := Profile.body_radius_cm(preload("res://creature/long_tail.gd").core_nodes(genome))
 	return (60 if cm == 0 else cm) > STARTER_MAX_RADIUS_CM
 
 func _read_genome(path: String) -> Dictionary:

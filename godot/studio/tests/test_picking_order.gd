@@ -182,7 +182,15 @@ func t_hover() -> void:
 	var eye: int = m.add_part("ojo", .8, 0.0)
 	m.select(-1)
 	await _frames(10)
+	# A251: the smaller starter's projected eye box has empty space at
+	# its centre. Aim at the mount and verify the ray hits the drawn eye.
 	var c := part_pos(eye)
+	for entry in ui.view.creature.parts:
+		if entry.index == eye:
+			c = screen(entry.node.global_position)
+			break
+	var ray: Array = ui._stage_ray(c)
+	ok(ui.view.hit_part(ray[0], ray[1]) == eye, "hover probe hits the eye mesh")
 	motion(Vector2(5, 5))
 	motion(c)
 	ok(ui.view._hover_part == eye and ui._hover_node == -1, "hover over the eye highlights the eye and no vertebra (part %d node %d)" % [ui.view._hover_part, ui._hover_node])

@@ -172,6 +172,9 @@ func competent() -> Dictionary:
 	# 4. the body change
 	if not done.has("evolve"):
 		return evolve()
+	# 5. the walk to the pass, to see the giant (A257)
+	if not done.has("giant"):
+		return go(q.Places.overlook(q.island_id), 5.0)[1]
 	return {}
 
 func break_mound() -> Dictionary:
@@ -219,7 +222,8 @@ func friends(need: int) -> Dictionary:
 			return recruit(int(id))
 	if have.size() >= need:
 		return {}
-	var lp := ent_xz(leader)
+	var singer := int(n.get("singer", leader))      # R2: the second friend calls for itself
+	var lp := ent_xz(singer if alive(singer) else leader)
 	var bonds := 0
 	for id in n.members:
 		if int(id) != leader and bool(lab.ent(int(id)).get("ever_bonded", false)):
@@ -232,7 +236,7 @@ func friends(need: int) -> Dictionary:
 			note_wait = lab.tick()
 			note_i = int(n.call_i)
 			if note_i < int(n.call_n):
-				return {"verb": Lab.V_BEFRIEND, "target": leader, "move": int(n.call[note_i]), "walk": 1}
+				return {"verb": Lab.V_BEFRIEND, "target": singer, "move": int(n.call[note_i]), "walk": 1}
 		return {"walk": 1}
 	if int(n.beat) == 0 or int(n.scatter_t) != 0:
 		# the quiet approach: walk to within 10 m and wait
